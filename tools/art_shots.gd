@@ -269,6 +269,8 @@ func _moves() -> void:
 	var preset: String = args.get("preset", "barbarian")
 	var moves: Array = args.get("moves", "light,medium,heavy").split(",")
 	var frames := int(args.get("frames", "6"))
+	if args.has("ticks"):
+		frames = args.ticks.split(",").size()
 	var facing := int(args.get("facing", "1"))
 	for row in moves.size():
 		var probe := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
@@ -277,6 +279,8 @@ func _moves() -> void:
 		var length := (a.startup + a.active + a.recovery) if a else 20
 		for col in frames:
 			var at := int(round(float(col) * (length - 1) / maxf(frames - 1, 1)))
+			if args.has("ticks"):
+				at = int(args.ticks.split(",")[col])
 			var sim := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
 			_press(sim, moves[row], at)
 			_cells.append({"sim": sim, "col": col, "row": row,
@@ -360,8 +364,39 @@ func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
 	node.draw_set_transform(Vector2.ZERO)
 	painter.draw(node, f, feet, Y_SCALE, c.get("walk", 0), c.get("tick", sim.tick), Color.WHITE)
 	node.draw_set_transform(Vector2.ZERO)
+	if args.get("hitboxes", "0") == "1":
+		_draw_hitbox(node, sim, f, feet)
 	if c.label != "":
 		node.draw_string(ThemeDB.fallback_font, Vector2(4, 12), c.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, STYLE.bone)
+
+
+## The sim's melee hitbox of the fighter's action over the strip (box and cone; filled in
+## the active frames, an outline otherwise), in the same projection the painter uses.
+func _draw_hitbox(node: Node2D, sim: CombatSim, f: FighterState, feet: Vector2) -> void:
+	if f.status != FighterState.Status.ACTION or not f.action.has_melee_hitbox() or f.action.area_radius > 0:
+		return
+	var to_px := func(p: Vector2i) -> Vector2:
+		return feet + Vector2(p - f.pos).x / CombatSim.UNITS_PER_PX * Vector2.RIGHT \
+			+ Vector2(0.0, float((p - f.pos).y) / CombatSim.UNITS_PER_PX * Y_SCALE)
+	var pts := PackedVector2Array()
+	for corner in sim.hitbox_corners(f):
+		pts.append(to_px.call(corner))
+	var active := f.phase() == FighterState.Phase.ACTIVE
+	if active:
+		node.draw_colored_polygon(pts, STYLE.hitbox_active)
+	pts.append(pts[0])
+	node.draw_polyline(pts, STYLE.hitbox_active if active else STYLE.hitbox_startup, 1.5)
+	var cone := sim.cone_percent_of(f.action)
+	if cone > 0:
+		var length := (f.stats.radius() + f.stats.scaled(f.action.reach)) * CombatSim.UNITS_PER_PX
+		var dir := Facing.VECTORS[f.facing]
+		var tip := Vector2(dir) * length / Facing.SCALE
+		var side := Vector2(-dir.y, dir.x).normalized()
+		var spread := side * tip.length() * cone / 100.0
+		for sgn in [-1.0, 1.0]:
+			var end: Vector2 = tip + spread * sgn
+			node.draw_line(feet, feet + Vector2(end.x, end.y * Y_SCALE) / CombatSim.UNITS_PER_PX,
+				STYLE.hitbox_active, 1.0)
 
 
 func _arena() -> void:

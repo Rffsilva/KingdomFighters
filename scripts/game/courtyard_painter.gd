@@ -7,8 +7,8 @@ extends RefCounted
 ## effects. Art only: where things stand is the CourtyardLayout.
 
 ## How tall things stand, in screen pixels.
-const KEEP_HEIGHT := 104.0
-const TOWER_HEIGHT := 150.0
+const KEEP_HEIGHT := 160.0
+const TOWER_HEIGHT := 206.0
 const TOWER_WIDTH := 90
 const MERLON_WIDTH := 30.0
 const MERLON_HEIGHT := 20.0
@@ -430,10 +430,10 @@ func _draw_keep(canvas: CanvasItem) -> void:
 			_draw_banner(canvas, Vector2(at(Vector2(x, wall.end.y)).x, top + 14))
 	_draw_banner(canvas, Vector2(at(Vector2(-150, wall.end.y)).x, top + 14))
 	_draw_banner(canvas, Vector2(at(Vector2(150, wall.end.y)).x, top + 14))
-	_draw_door(canvas, layout.arena_door_x, "ARENA", false, &"arena")
-	_draw_door(canvas, layout.duel_pit_door_x, "DUEL PIT", false, &"duel_pit")
-	_draw_door(canvas, layout.dungeon_door_x, "DUNGEON", true, &"dungeon")
-	_draw_door(canvas, layout.online_door_x, "ONLINE", false, &"online")
+	_draw_door(canvas, layout.arena_door_x, &"arena")
+	_draw_door(canvas, layout.duel_pit_door_x, &"duel_pit")
+	_draw_door(canvas, layout.dungeon_door_x, &"dungeon")
+	_draw_door(canvas, layout.online_door_x, &"online")
 	for side in [left, right - TOWER_WIDTH]:
 		var tower := Rect2(side, foot_y - TOWER_HEIGHT, TOWER_WIDTH, TOWER_HEIGHT)
 		_stone_rect(canvas, tower, style.keep_dark, int(side))
@@ -459,10 +459,30 @@ func _draw_banner(canvas: CanvasItem, top_mid: Vector2) -> void:
 	canvas.draw_line(top_mid + Vector2(-w / 2 - 4, 0), top_mid + Vector2(w / 2 + 4, 0), style.iron, 3.0)
 
 
-## A door in the keep's wall: an arch with a plaque over it. The Arena's
-## stands open on a sunlit sand floor, the Dungeon's on stairs going down
-## under a raised portcullis.
-func _draw_door(canvas: CanvasItem, x: int, label: String, dungeon: bool, id: StringName) -> void:
+## The four doors' looks, so nobody mixes them up: the frame's stone, the
+## sign board and its trim, the flame of the lights beside the door and the
+## icon on the sign. Colors are the ArtStyle's, tinted here.
+const DOOR_LOOKS := {
+	&"arena": {"label": "ARENA", "frame": Color("8a7050"), "board": Color("7a2a2c"), "trim": Color("e8b84a"),
+		"flame": Color("e8b84a"), "icon": &"swords"},
+	&"duel_pit": {"label": "DUEL PIT", "frame": Color("5b6678"), "board": Color("2c3a52"), "trim": Color("8fd3e8"),
+		"flame": Color("6fb4e8"), "icon": &"fists"},
+	&"dungeon": {"label": "DUNGEON", "frame": Color("3a3341"), "board": Color("1f1c24"), "trim": Color("6f9a4a"),
+		"flame": Color("7bc65a"), "icon": &"skull"},
+	&"online": {"label": "ONLINE", "frame": Color("a8b4c8"), "board": Color("2f5f9a"), "trim": Color("ecdfc4"),
+		"flame": Color("8fd3e8"), "icon": &"globe"},
+}
+const SIGN_SIZE := Vector2(176, 38)
+const SIGN_FONT := 24
+
+
+## A door in the keep's wall, each one built differently: the Arena's
+## colosseum arch with red banners and sand, the Duel Pit's iron gate with
+## chains and cold braziers, the Dungeon's dark arch with a raised portcullis
+## and green lights, Online's pale gate with a lantern and pennants. A big
+## sign board hangs on the wall face over each arch.
+func _draw_door(canvas: CanvasItem, x: int, id: StringName) -> void:
+	var look: Dictionary = DOOR_LOOKS[id]
 	var foot := at(Vector2(x, layout.keep_wall.end.y))
 	var half := layout.door_width / 2.0 - 8.0
 	var arch := PackedVector2Array([foot + Vector2(-half, 0)])
@@ -472,54 +492,131 @@ func _draw_door(canvas: CanvasItem, x: int, label: String, dungeon: bool, id: St
 		arch.append(foot + Vector2(cos(a) * half, -spring + sin(a) * half))
 	arch.append(foot + Vector2(half, 0))
 	var lit := highlight == id
-	# The frame of dressed stone, then the opening.
 	var frame := PackedVector2Array()
 	for p in arch:
 		frame.append(foot + (p - foot) * Vector2(1.16, 1.1))
-	_poly(canvas, frame, style.keep_light)
+	_poly(canvas, frame, look.frame)
 	_poly(canvas, arch, style.void_color)
-	if dungeon:
-		for k in 4:
-			var y := foot.y - 4.0 - k * 9.0
-			var w := half * (0.9 - k * 0.16)
-			canvas.draw_line(Vector2(foot.x - w, y), Vector2(foot.x + w, y), style.keep_stone, 4.0)
-		# The portcullis, raised into the arch.
-		var gate_bottom := foot.y - DOOR_HEIGHT * 0.62
-		TerrainArt.draw_portcullis(canvas, Rect2(foot.x - half + 4.0, foot.y - DOOR_HEIGHT + 4.0, half * 2.0 - 8.0,
-			gate_bottom + 6.0 - (foot.y - DOOR_HEIGHT + 4.0)), style.iron)
-	else:
-		var sand := PackedVector2Array([foot + Vector2(-half, 0), foot + Vector2(half, 0),
-			foot + Vector2(half * 0.6, -26), foot + Vector2(-half * 0.6, -26)])
-		_poly(canvas, sand, style.grace_dark, 0.0)
-		canvas.draw_colored_polygon(arch, Color(style.grace, 0.12))
-		# Both doors swung open against the wall.
-		for side in [-1.0, 1.0]:
-			var hinge := foot + Vector2(side * half, 0)
-			var leaf := PackedVector2Array([hinge, hinge + Vector2(side * 18, 4), hinge + Vector2(side * 18, -spring + 4),
-				hinge + Vector2(0, -spring)])
-			_textured(canvas, leaf, "prop_wood_face", style.wood)
+	match id:
+		&"arena":
+			# Sunlit sand, the leaves swung open, a stone keystone, banners either side.
+			var sand := PackedVector2Array([foot + Vector2(-half, 0), foot + Vector2(half, 0),
+				foot + Vector2(half * 0.6, -26), foot + Vector2(-half * 0.6, -26)])
+			_poly(canvas, sand, style.grace_dark, 0.0)
+			canvas.draw_colored_polygon(arch, Color(style.grace, 0.12))
+			_open_leaves(canvas, foot, half, spring)
+			for side in [-1.0, 1.0]:
+				_draw_banner(canvas, foot + Vector2(side * (half + 30), -DOOR_HEIGHT - 6))
+		&"duel_pit":
+			# A shut iron gate, banded, with chains hanging at the sides.
+			var gate := Rect2(foot.x - half + 3.0, foot.y - DOOR_HEIGHT + 6.0, half * 2.0 - 6.0, DOOR_HEIGHT - 6.0)
+			_poly(canvas, _rect(gate), style.iron.darkened(0.25))
+			for k in 4:
+				var bx := gate.position.x + gate.size.x * (k + 0.5) / 4.0
+				canvas.draw_line(Vector2(bx, gate.position.y), Vector2(bx, gate.end.y), style.iron.lightened(0.1), 3.0)
+			for k in 3:
+				var by := gate.position.y + gate.size.y * (k + 0.7) / 3.5
+				canvas.draw_line(Vector2(gate.position.x, by), Vector2(gate.end.x, by), style.ink, 4.0)
+			canvas.draw_line(Vector2(foot.x, gate.position.y), Vector2(foot.x, gate.end.y), style.ink, 3.0)
+			for side in [-1.0, 1.0]:
+				var top := foot + Vector2(side * (half + 22), -DOOR_HEIGHT * 0.9)
+				for k in 5:
+					canvas.draw_arc(top + Vector2(0, k * 9.0), 4.0, 0.0, TAU, 8, style.iron.lightened(0.2), 2.0)
+		&"dungeon":
+			for k in 4:
+				var y := foot.y - 4.0 - k * 9.0
+				var w := half * (0.9 - k * 0.16)
+				canvas.draw_line(Vector2(foot.x - w, y), Vector2(foot.x + w, y), style.keep_stone, 4.0)
+			var gate_bottom := foot.y - DOOR_HEIGHT * 0.62
+			TerrainArt.draw_portcullis(canvas, Rect2(foot.x - half + 4.0, foot.y - DOOR_HEIGHT + 4.0, half * 2.0 - 8.0,
+				gate_bottom + 6.0 - (foot.y - DOOR_HEIGHT + 4.0)), style.iron)
+		&"online":
+			# Open to a pale blue sky, a lantern hanging in the arch and a step of white stone.
+			canvas.draw_colored_polygon(arch, Color("5f8fcf"))
+			var horizon := PackedVector2Array([foot + Vector2(-half, 0), foot + Vector2(half, 0),
+				foot + Vector2(half, -30), foot + Vector2(-half, -30)])
+			canvas.draw_colored_polygon(horizon, Color("bcd0ea"))
+			canvas.draw_line(foot + Vector2(0, -DOOR_HEIGHT + 4), foot + Vector2(0, -DOOR_HEIGHT + 26), style.iron, 2.0)
+			var lamp := foot + Vector2(0, -DOOR_HEIGHT + 38)
+			_poly(canvas, PackedVector2Array([lamp + Vector2(-8, -10), lamp + Vector2(8, -10), lamp + Vector2(6, 10),
+				lamp + Vector2(-6, 10)]), style.iron, 1.0)
+			canvas.draw_circle(lamp, 5.0, look.flame)
+			for side in [-1.0, 1.0]:
+				_draw_pennant(canvas, foot + Vector2(side * (half + 26), -DOOR_HEIGHT - 6), look.board)
 	if lit:
 		var glow := frame.duplicate()
 		glow.append(frame[0])
 		canvas.draw_polyline(glow, style.grace, 3.0)
-	# The plaque.
-	var plaque := Rect2(foot + Vector2(-58, -DOOR_HEIGHT - 34), Vector2(116, 24))
-	_poly(canvas, _rect(plaque), style.keep_dark)
-	canvas.draw_rect(plaque.grow(-3), style.grace_dark, false, 1.5)
-	_centered(canvas, plaque.get_center() + Vector2(0, 6), label, 16, style.grace if lit else style.bone)
-	# Torches either side.
+	_draw_door_sign(canvas, foot + Vector2(0, -DOOR_HEIGHT * 1.1 - SIGN_SIZE.y / 2.0 - 6.0), look, lit)
+	# Lights either side (the Arena has banners, Online pennants, the Duel Pit braziers).
+	if id == &"dungeon" or id == &"duel_pit":
+		for side in [-1.0, 1.0]:
+			_draw_torch(canvas, foot + Vector2(side * (half + 26), -DOOR_HEIGHT * 0.55), int(side * 7 + x), look.flame)
+
+
+## The two leaves of a double door swung open against the wall.
+func _open_leaves(canvas: CanvasItem, foot: Vector2, half: float, spring: float) -> void:
 	for side in [-1.0, 1.0]:
-		_draw_torch(canvas, foot + Vector2(side * (half + 26), -DOOR_HEIGHT * 0.55), int(side * 7 + x))
+		var hinge := foot + Vector2(side * half, 0)
+		var leaf := PackedVector2Array([hinge, hinge + Vector2(side * 18, 4), hinge + Vector2(side * 18, -spring + 4),
+			hinge + Vector2(0, -spring)])
+		_textured(canvas, leaf, "prop_wood_face", style.wood)
 
 
-func _draw_torch(canvas: CanvasItem, at_point: Vector2, seed: int) -> void:
+func _draw_pennant(canvas: CanvasItem, top: Vector2, color: Color) -> void:
+	canvas.draw_line(top, top + Vector2(0, 60), style.iron, 3.0)
+	_poly(canvas, PackedVector2Array([top + Vector2(0, 2), top + Vector2(26, 12), top + Vector2(0, 24)]), color, 1.0)
+
+
+## The sign: a wide board with a trim, an icon on the left and the name in
+## big letters (it stays readable on a phone). It lights up with the door.
+func _draw_door_sign(canvas: CanvasItem, center: Vector2, look: Dictionary, lit: bool) -> void:
+	var board := Rect2(center - SIGN_SIZE / 2.0, SIGN_SIZE)
+	_poly(canvas, _rect(board), look.board)
+	var trim: Color = style.grace if lit else look.trim
+	canvas.draw_rect(board.grow(-3), trim, false, 2.0)
+	for corner in [board.position, Vector2(board.end.x, board.position.y), board.end, Vector2(board.position.x, board.end.y)]:
+		canvas.draw_circle(corner + (board.get_center() - corner).normalized() * 5.0, 2.0, trim)
+	_draw_door_icon(canvas, Vector2(board.position.x + 22, center.y), look.icon, trim)
+	_centered(canvas, Vector2(center.x + 14, center.y + 8), look.label, SIGN_FONT, style.bone if not lit else style.grace_pale)
+
+
+## The sign's icon, in a few strokes: crossed swords, two fists, a skull or a globe.
+func _draw_door_icon(canvas: CanvasItem, c: Vector2, kind: StringName, color: Color) -> void:
+	match kind:
+		&"swords":
+			for side in [-1.0, 1.0]:
+				canvas.draw_line(c + Vector2(-9 * side, 11), c + Vector2(10 * side, -11), color, 3.0)
+				canvas.draw_line(c + Vector2(-6 * side - 4, 5), c + Vector2(-6 * side + 4, 5) + Vector2(0, 0), color, 2.0)
+		&"fists":
+			for side in [-1.0, 1.0]:
+				var f := c + Vector2(side * 8, 0)
+				canvas.draw_circle(f, 7.0, color)
+				canvas.draw_rect(Rect2(f + Vector2(-5 if side < 0 else -2, -9), Vector2(7, 4)), style.ink)
+		&"skull":
+			canvas.draw_circle(c + Vector2(0, -3), 10.0, color)
+			canvas.draw_rect(Rect2(c + Vector2(-6, 4), Vector2(12, 8)), color)
+			for side in [-1.0, 1.0]:
+				canvas.draw_circle(c + Vector2(side * 4, -3), 2.6, style.ink)
+			canvas.draw_line(c + Vector2(-2, 7), c + Vector2(-2, 12), style.ink, 1.0)
+			canvas.draw_line(c + Vector2(2, 7), c + Vector2(2, 12), style.ink, 1.0)
+		&"globe":
+			canvas.draw_arc(c, 11.0, 0.0, TAU, 20, color, 2.5)
+			canvas.draw_line(c + Vector2(-11, 0), c + Vector2(11, 0), color, 2.0)
+			canvas.draw_arc(c, 11.0, -PI / 2.0, PI / 2.0, 10, color, 0.0)
+			canvas.draw_arc(c + Vector2(-5, 0), 8.0, -PI / 2.0, PI / 2.0, 10, color, 2.0)
+			canvas.draw_arc(c + Vector2(5, 0), 8.0, PI / 2.0, 3.0 * PI / 2.0, 10, color, 2.0)
+
+
+func _draw_torch(canvas: CanvasItem, at_point: Vector2, seed: int, flame_color := Color.TRANSPARENT) -> void:
 	TerrainArt.draw_prop(canvas, "prop_torch", at_point, Color.WHITE, Vector2.ONE, false)
 	var t: int = view.sim.tick if view.sim else 0
 	var flicker := sin(t * 0.3 + seed) * 2.0
 	var flame := PackedVector2Array([at_point + Vector2(-6, 0), at_point + Vector2(-3, -10 - flicker),
 		at_point + Vector2(0, -20 - flicker), at_point + Vector2(4, -9), at_point + Vector2(6, 0)])
-	canvas.draw_circle(at_point - Vector2(0, 8), 18.0, Color(style.grace, 0.12))
-	_poly(canvas, flame, style.grace, 1.0)
+	var fire := style.grace if flame_color.a == 0.0 else flame_color
+	canvas.draw_circle(at_point - Vector2(0, 8), 18.0, Color(fire, 0.12))
+	_poly(canvas, flame, fire, 1.0)
 	canvas.draw_colored_polygon(PackedVector2Array([at_point + Vector2(-3, 0), at_point + Vector2(0, -10 - flicker),
 		at_point + Vector2(3, 0)]), style.grace_pale)
 

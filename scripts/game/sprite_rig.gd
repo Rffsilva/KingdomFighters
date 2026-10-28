@@ -253,6 +253,13 @@ extends Resource
 @export var bow_arrow_length := 26.0
 @export var bow_arrow_fly := 22.0
 
+@export_group("Strike lunge")
+## A melee strike whose drawn weapon would stop short of its hitbox steps the fighter in
+## (render only), so the weapon head reaches this percent of the hitbox's far end.
+@export var strike_lunge_target_percent := 90
+## The most the fighter steps in (px; grows with the body).
+@export var strike_lunge_max := 48.0
+
 @export_group("Two-handed weapons")
 ## Two-handed weapons held in the off hand (bows): drawn centered on the
 ## hand, across the aim, while the main hand draws.
@@ -273,7 +280,7 @@ extends Resource
 const BODY_LENGTHS: Array[StringName] = [&"art_scale", &"hip_height", &"neck_height", &"shoulder_height",
 	&"shoulder_half_width", &"arm_length", &"legs_drop", &"body_drop", &"head_drop", &"head_top_height",
 	&"hair_drop", &"walk_bob", &"lean_startup", &"lean_active", &"lean_hit", &"lean_block", &"breathe_amount",
-	&"kick_length", &"kick_width", &"bow_arrow_length", &"bow_arrow_fly", &"two_hand_grip", &"chain_floor", &"ko_lean"]
+	&"kick_length", &"kick_width", &"bow_arrow_length", &"bow_arrow_fly", &"two_hand_grip", &"chain_floor", &"ko_lean", &"strike_lunge_max"]
 
 
 ## This rig for a body `percent` percent the usual size (races and units

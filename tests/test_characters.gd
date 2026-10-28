@@ -178,17 +178,15 @@ func _test_roster() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
 
-## Every character knows the Skills that require nothing (2026-10-25): new
-## ones from level 1, saved ones when they are loaded, once each.
+## A new character does NOT know the Neutral body Skills (2026-10-28): they
+## only come from the level-up offers. Saved characters keep what they have.
 func _test_free_skills() -> void:
 	var new_c := CharacterSheet.new()
 	new_c.start_as(load("res://data/archetypes/barbarian.tres"))
-	_check(new_c.specials.size() == 12 and new_c.supers.size() == 9 and new_c.ultimates.size() == 6,
-		"a new character knows the 12 Specials, 9 Supers and 6 Ultimates with no requirements")
-	for kind in 3:
-		for a in new_c.learned(kind):
-			_check(not a.has_requirements(), "%s requires nothing" % a.display_name)
-	_check(new_c.grant_free_skills() == 0, "granting again adds nothing")
+	_check(new_c.specials.is_empty() and new_c.supers.is_empty() and new_c.ultimates.is_empty(),
+		"a new character knows no Skills before its first kit is picked")
+	_check(CharacterSheet.from_dict(new_c.to_dict()).specials.is_empty(), "loading grants none either")
+	_check(new_c.grant_free_skills() == 27, "the helper still adds the 27 body Skills when asked")
 	# A saved character from before keeps what it has, with the free Skills after.
 	var pick: ActionData = null
 	for a in CATALOG.specials:
@@ -200,8 +198,8 @@ func _test_free_skills() -> void:
 	old.specials = [pick, CATALOG.specials.filter(func(a): return not a.has_requirements())[0]]
 	var back := CharacterSheet.from_dict(old.to_dict())
 	_check(back.specials[0] == pick, "a Skill it had stays first")
-	_check(back.specials.size() == 12 + 1 and back.supers.size() == 9 and back.ultimates.size() == 6,
-		"a saved character gets the rest, none twice (%d Specials)" % back.specials.size())
+	_check(back.specials.size() == 2 and back.supers.is_empty() and back.ultimates.is_empty(),
+		"a saved character keeps exactly what it had (%d Specials)" % back.specials.size())
 	_check(CharacterSheet.from_dict(back.to_dict()).to_dict() == back.to_dict(), "loading is stable")
 	# A pending offer drops a Skill it now knows.
 	old.offer_level = 5
@@ -305,8 +303,7 @@ func _test_weapons_and_code() -> void:
 	var cheat := CharacterSheet.from_code(JSON.stringify({"name": "X", "level": 99, "stats": [500, 500, 0, 0, 0, 0, 0],
 		"specials": ["res://scripts/game/main_menu.gd", "user://evil.tres"]}), r)
 	_check(cheat.level == 30 and cheat.spent_points() <= 180, "level and stats clamped")
-	_check(cheat.specials.size() == 12 and cheat.specials.all(func(a): return not a.has_requirements()),
-		"only game data is loaded (just the granted Skills)")
+	_check(cheat.specials.is_empty(), "only game data is loaded (nothing else is granted)")
 	_test_online(c)
 
 
@@ -525,7 +522,7 @@ func _test_rerolls(screen) -> void:
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var back: CharacterSheet = saved.slots[1]
-	_check(back.level == 9 and back.specials.size() == 12 + 1, "level 9 saved with its Special")
+	_check(back.level == 9 and back.specials.size() == 1, "level 9 saved with its Special")
 	_check(back.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == 0 and back.offers.is_empty(),
 		"rerolls spent and no offer left after the level")
 	screen.roster.slots[1] = null

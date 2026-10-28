@@ -932,7 +932,7 @@ motions = {
 "barrage": {"barrage": true, "windup": Vector3(-0.4, 0.2, -0.6), "strike": [Vector3(1, 0, 0.05)]},
 "jab": {"windup": Vector3(0.2, 0.1, -0.2), "strike": [Vector3(1, -0.05, 0.1)]},
 "hook": {"windup": Vector3(0.2, 0.9, 0.1), "strike": [Vector3(0.8, -0.6, 0.05)]},
-"haymaker": {"windup": Vector3(-0.6, 0.5, 0.4), "strike": [Vector3(0.6, 0.2, 0.6), Vector3(1, -0.2, -0.1)]},
+"haymaker": {"windup": Vector3(-0.6, 0.5, 0.4), "strike": [Vector3(0.95, 0, 0.3), Vector3(1, -0.2, -0.1)]},
 "thrust": {"windup": Vector3(-0.6, 0.15, -0.1), "strike": [Vector3(1, 0, 0)]},
 "thrust_high": {"windup": Vector3(-0.5, 0.2, 0.4), "strike": [Vector3(1, 0, 0.2)]},
 "spear_lunge": {"windup": Vector3(-0.9, 0.3, 0.2), "strike": [Vector3(1, 0, -0.05)]},
