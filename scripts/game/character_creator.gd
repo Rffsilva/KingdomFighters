@@ -32,8 +32,8 @@ const NEW_STEPS: Array[int] = [Step.ARCHETYPE, Step.WEAPONS, Step.FACE, Step.HAI
 const EDIT_STEPS: Array[int] = [Step.FACE, Step.HAIR, Step.OUTFIT]
 
 ## The archetype tiles: their side and how many in a row.
-const ARCHETYPE_TILE := 96
-const ARCHETYPE_COLUMNS := 5
+const ARCHETYPE_TILE := 68
+const ARCHETYPE_COLUMNS := 10
 ## The head tiles' and color swatches' sides.
 const HEAD_TILE := 68
 const SWATCH := 44
@@ -44,7 +44,7 @@ const SWATCH_COLUMNS := 10
 const PREVIEW_SIZE := Vector2(400, 420)
 const PREVIEW_Y_SCALE := 0.8
 ## How much of the preview the whole body fills.
-const BODY_FILL := 0.52
+const BODY_FILL := 0.46
 ## The face view: the part of the head's height (the rig's head_top_height)
 ## the preview shows, and the point it centers on, as a share of that height
 ## above the neck.
@@ -428,14 +428,15 @@ func _zoom_to(view: float, animate: bool) -> void:
 
 func _build_archetype() -> void:
 	_head_row("Sex", "sex", Appearance.SEX_NAMES)
-	_label("Pick an archetype. It spends your first %d stat points and gives your starting armor and weapons (you can swap the weapons on the next step); your chest starts empty. After that nothing is locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
+	_label("Pick an archetype: it spends your first %d stat points and gives your starting armor (swap the weapons on the next step). Nothing stays locked in: your stats and weapons decide what you become." % rules.stat_points_per_level)
+	# The archetype's card sits above its tiles, so it never falls below the fold.
+	_detail = _label(archetype_text(archetype))
+	_detail.custom_minimum_size = Vector2(0, 100)
 	var grid := GridContainer.new()
 	grid.columns = ARCHETYPE_COLUMNS
-	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 8)
 	_options.add_child(grid)
-	_detail = _label(archetype_text(archetype))
-	_detail.custom_minimum_size = Vector2(0, 96)
 	for a in ARCHETYPES.archetypes:
 		var picked: ArchetypeData = a
 		var tile := ItemTile.of_archetype(picked, picked.display_name, ARCHETYPE_TILE)
@@ -447,7 +448,7 @@ func _build_archetype() -> void:
 		var caption := Label.new()
 		caption.text = picked.display_name
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.add_theme_font_size_override("font_size", 15)
+		caption.add_theme_font_size_override("font_size", 12)
 		cell.add_child(caption)
 		grid.add_child(cell)
 		_archetype_tiles.append(tile)
@@ -588,6 +589,13 @@ func _build_name() -> void:
 	_name_edit.text_submitted.connect(func(_t): finish())
 	TextPrompt.attach(_name_edit, "Name your character")
 	_options.add_child(_name_edit)
+	var limit := _label("Up to %d characters." % _name_edit.max_length)
+	limit.add_theme_font_size_override("font_size", 14)
+	_name_edit.text_changed.connect(func(t: String):
+		var full := t.length() >= _name_edit.max_length
+		limit.text = "That is the longest a name can be (%d characters)." % _name_edit.max_length if full \
+			else "Up to %d characters." % _name_edit.max_length
+		limit.add_theme_color_override("font_color", STYLE.grace_pale if full else STYLE.bone))
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation", 12)
 	_options.add_child(summary)
@@ -595,19 +603,21 @@ func _build_name() -> void:
 	badge.custom_minimum_size = Vector2(72, 72)
 	badge.set_archetype(archetype)
 	summary.add_child(badge)
-	var words := _label(archetype_text(archetype))
+	var words := _label(archetype_text(archetype, weapons))
 	_options.remove_child(words)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	summary.add_child(words)
 
 
-static func archetype_text(a: ArchetypeData) -> String:
+## `picked`: the weapons the player chose (main hand, off hand), in place of the
+## archetype's own.
+static func archetype_text(a: ArchetypeData, picked: Array = []) -> String:
 	var stats := PackedStringArray()
 	for k in a.starting_stats.size():
 		if a.starting_stats[k] > 0:
 			stats.append("%s %d" % [CharacterSheet.STAT_NAMES[k], a.starting_stats[k]])
 	var gear := PackedStringArray()
-	for w in a.weapons:
+	for w in (picked if not picked.is_empty() else a.weapons):
 		if w:
 			gear.append(w.display_name)
 	var armor := a.armor.filter(func(piece): return piece != null)
