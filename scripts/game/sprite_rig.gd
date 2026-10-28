@@ -28,6 +28,9 @@ extends Resource
 @export var shoulder_half_width := 9
 ## Shoulder to hand, when the arm is seen at full length.
 @export var arm_length := 22
+## A held weapon is never drawn shorter than this share of its art when its aim
+## points toward or away from the camera, so every weapon keeps one size in every facing.
+@export var weapon_min_scale := 0.8
 ## How far each part's canvas reaches below its anchor (px): the legs' below
 ## the feet, the body's below the hips (coat tails, capes, skirts), the
 ## head's below the neck (hoods, mantles). 0 = anchored at the bottom.

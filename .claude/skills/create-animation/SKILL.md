@@ -114,3 +114,8 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_s
 ## Hitbox match (built 2026-10-28)
 - A melee strike is drawn where its hitbox is: the **first active frame is the first strike pose** (a longer strike path sweeps through the rest by the last active frame), and `CharacterPainter._strike_lunge` steps the fighter in (render only, `SpriteRig.strike_lunge_*`) when the weapon art is shorter than the reach the rules fix (light 90 / medium 135 / heavy 180).
 - `godot --headless --path . --script res://tools/animation_audit.gd` prints every attack that is drawn short of (SHORT), beyond (LONG) or late to (LATE) its hitbox; `tests/test_animation_hitbox.gd` fails on any (flags: SHORT, LONG, LATE, SIDE). Add `facings=1` for all 8 facings, `skills=1 [weapon=<id>] [projectiles=1]` for the melee Skills (hand, foot or head against the box; a projectile Skill against its spawn point). Run both after changing a motion, a weapon model or a reach. `art_shots.gd moves ... hitboxes=1 ticks=12,13,14,...` draws the sim's hitbox over a strip, one column per action tick.
+
+## Held weapons in front, one size (built 2026-10-28)
+- A plain weapon's arm is drawn **in front of the body** unless the fighter faces away from the camera (N, NE, NW), so a two-hander is never hidden behind the torso (`CharacterPainter._posed`).
+- A weapon is squashed along its length by the aim's foreshortening, but never below `SpriteRig.weapon_min_scale` (0.8) and never stretched, so it keeps one size in every facing.
+- Check: `art_shots.gd holds weapons=<id>,... preset=<name>` (a row per weapon, all 8 facings; `move=light at=6` for a swing). Before / after: `docs/screenshots/animation/holds_*.png`.

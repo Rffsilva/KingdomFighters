@@ -16,6 +16,8 @@ extends SceneTree
 ##   poses: the non-attack poses (a column each: idle, walk, parry, dodge, block hit, hit, KO) of
 ##     each weapon (a row each): weapons=<id>,<id>,... (default: one per preset), or only=<preset>,...;
 ##     facing=0..7, set=2 for the second weapon set.
+##   holds: a row per weapon, a column per facing (all 8), idle; weapons=<id>,... preset=<name>
+##     tick=<n> plays a move instead (move=light, at action tick `at`): how every weapon sits in the hands.
 ##   arena: the arena as the game draws it, `preset` against the dummy,
 ##     `press` pressed and `ticks` ticks played after it (opponent=brigand
 ##     for the AI, gap=<px> between them; race=goblin unit=grunt|champion|elite
@@ -80,6 +82,8 @@ func _initialize() -> void:
 			_moves()
 		"poses":
 			_poses()
+		"holds":
+			_holds()
 		"arena":
 			_arena()
 		"lineup":
@@ -336,6 +340,29 @@ func _poses() -> void:
 			_cells.append({"sim": sim, "col": col, "row": row, "walk": walk, "tick": sim.tick + 8,
 				"label": ("%s" % rows[row].label if col == 0 else states[col])})
 	_show(states.size(), rows.size())
+
+
+## A row per weapon, a column per facing (all 8), idle or `move` at tick `at`.
+func _holds() -> void:
+	_cell_size = Vector2(120, 150)
+	var rows: Array = args.get("weapons", "").split(",")
+	for row in rows.size():
+		for facing in 8:
+			var saved := args.duplicate()
+			args["weapon"] = rows[row]
+			var stats := _player(args.get("preset", "barbarian"))
+			args = saved
+			var sim := _new_sim(stats, facing)
+			if args.has("move"):
+				_press(sim, args.move, int(args.get("at", "6")))
+			else:
+				_press(sim, "", -1)
+			var f := sim.fighters[0]
+			for t in 8:
+				_painter.simulate(f, Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin), Y_SCALE, 0, sim.tick + t + 1)
+			_cells.append({"sim": sim, "col": facing, "row": row, "tick": sim.tick + 8,
+				"label": rows[row] if facing == 0 else str(facing)})
+	_show(8, rows.size())
 
 
 func _show(cols: int, rows: int) -> void:

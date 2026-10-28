@@ -320,6 +320,14 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 			if held and held.is_shield and (f.status == FighterState.Status.BLOCKSTUN
 					or _swing_side(f, f.action) * _lead == arm.side):
 				arm.depth = maxf(arm.depth, 0.0)
+	# A held weapon (and the hand on it) is drawn in front of the body unless the
+	# fighter faces away from the camera: facing sideways or toward it, a weapon
+	# in the far arm would be hidden behind the torso, as if held behind the back.
+	if Facing.VECTORS[facing].y >= 0:
+		for arm in arms:
+			var held := _held_in(f, arm.side)
+			if held and not held.is_shield and not _thrown(f):
+				arm.depth = maxf(arm.depth, 0.0)
 	_update_chains(f, arms, feet, tick)
 	return {"facing": facing, "feet": feet, "squash": squash, "body_shift": body_shift,
 		"head_shift": head_shift, "arms": arms, "order": order}
@@ -1098,7 +1106,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		var tex := _texture(path)
 		if tex:
 			var aim: Vector2 = arm.weapon
-			var aim_scale := Vector2(rig.art_scale * _facing_flip(path), rig.art_scale * maxf(aim.length() / rig.arm_length, 0.25))
+			var aim_scale := Vector2(rig.art_scale * _facing_flip(path), rig.art_scale * clampf(aim.length() / rig.arm_length, rig.weapon_min_scale, 1.0))
 			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
 			# The hand holds the weapon part-way along it (a staff, a spear):
 			# the butt lies behind the hand.
