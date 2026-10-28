@@ -580,6 +580,9 @@ func _test_creator() -> void:
 	_check(not creator._rows.any(func(r): return r.part == "marking_color"), "a scar has no color row")
 	creator.pick("markings", 3)
 	_check(creator._rows.any(func(r): return r.part == "marking_color"), "war paint has one")
+	var marking_row: Dictionary = creator._rows.filter(func(r): return r.part == "markings")[0]
+	_check(creator.get_viewport().gui_get_focus_owner() == marking_row.buttons[3],
+		"a pick that rebuilds the step keeps the focus on the tile just picked")
 	creator.go_to(CharacterCreator.Step.HAIR)
 	_check(creator._rows.any(func(r): return r.part == "facial_hair"), "men pick facial hair")
 	creator.go_to(CharacterCreator.Step.ARCHETYPE)
