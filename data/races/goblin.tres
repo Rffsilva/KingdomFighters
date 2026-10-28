@@ -7,6 +7,19 @@
 [ext_resource type="Resource" path="res://data/weapons/notched_cleaver/notched_cleaver.tres" id="4_notched_cleaver"]
 [ext_resource type="Resource" path="res://data/weapons/warcleaver/warcleaver.tres" id="5_warcleaver"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="6_weapon_script"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="20_armor_script"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_grunt_helm.tres" id="30_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_grunt_chest.tres" id="31_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_grunt_gloves.tres" id="32_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_grunt_pants.tres" id="33_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_champion_helm.tres" id="34_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_champion_chest.tres" id="35_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_champion_gloves.tres" id="36_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_champion_pants.tres" id="37_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_elite_helm.tres" id="38_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_elite_chest.tres" id="39_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_elite_gloves.tres" id="40_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/races/goblin_elite_pants.tres" id="41_armor"]
 
 [resource]
 script = ExtResource("1_script")
@@ -25,3 +38,4 @@ passive_name = "Slippery"
 passive_text = "Their dash goes 20% faster."
 dodge_distance_percent = 120
 soldier_weapons = Array[ExtResource("6_weapon_script")]([ExtResource("2_goblin_cleaver"), ExtResource("3_scrap_bow"), ExtResource("4_notched_cleaver"), ExtResource("5_warcleaver")])
+soldier_armor = Array[ExtResource("20_armor_script")]([ExtResource("30_armor"), ExtResource("31_armor"), ExtResource("32_armor"), ExtResource("33_armor"), ExtResource("34_armor"), ExtResource("35_armor"), ExtResource("36_armor"), ExtResource("37_armor"), ExtResource("38_armor"), ExtResource("39_armor"), ExtResource("40_armor"), ExtResource("41_armor")])

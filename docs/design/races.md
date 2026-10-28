@@ -73,7 +73,7 @@ The four races of the dungeons from level 11 to 30, each with a passive built fr
 
 ### Bodies and soldier armor (built 2026-10-27)
 Every new race, and the goblins, has a body of its own (`tools/lowpoly/race_bodies.py`, `RaceLook.own_body`, art in `art/human/<race>/`): the humans' sizes and places, so every armor piece fits, with the race's build. **Goblin**: wiry in a patched vest, big clawed feet. **Orc**: a barrel chest in a studded harness, knuckle spikes, fur boots. **Troll**: a great belly, warts and moss, bare knobbly feet. **Demon**: a lean ridged torso, shoulder spikes, a spiked tail, hooves. **Dragonkin**: rows of scales, a pale belly, a ridge of fins, a thick tail, claws.
-Orcs, trolls, demons and dragonkin also have **soldier armor of their own**: 4 pieces for each of the Grunt, Champion and Elite (48, `tools/lowpoly/race_soldier_armor.py`, data `data/armor/soldier/races/`, `tools/gen_race_soldier_gear.py`, `RaceData.soldier_armor`, `ArmorData.soldier_unit`), as tough as the shared pieces. A boss keeps its own armor; goblins and skeletons keep the shared pieces.
+Orcs, trolls, demons and dragonkin also have **soldier armor of their own**: 4 pieces for each of the Grunt, Champion and Elite (48, `tools/lowpoly/race_soldier_armor.py`, data `data/armor/soldier/races/`, `tools/gen_race_soldier_gear.py`, `RaceData.soldier_armor`, `ArmorData.soldier_unit`), as tough as the shared pieces. A boss keeps its own armor. Goblins and skeletons got pieces of their own too (2026-10-28, 24 more; humans keep the shared ones).
 
 ## Unit types
 

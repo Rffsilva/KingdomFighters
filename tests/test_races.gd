@@ -574,8 +574,11 @@ func _test_soldier_gear() -> void:
 	_check(cleaver.weapon == grunt_weapons[0] and bow.weapon == grunt_weapons[1] and bow.off_hand == null,
 		"the variant picks the Grunt's weapon")
 	_check(bow.equipped_as_soldier(2).weapon == grunt_weapons[0], "variants wrap around")
-	_check(cleaver.helm == GRUNT.helm and cleaver.gloves == GRUNT.gloves and cleaver.chest == GRUNT.chest
-		and cleaver.pants == GRUNT.pants, "a Grunt wears the Grunt armor")
+	_check(cleaver.helm in GOBLIN.soldier_armor and cleaver.gloves in GOBLIN.soldier_armor
+		and cleaver.chest in GOBLIN.soldier_armor and cleaver.pants in GOBLIN.soldier_armor,
+		"a goblin Grunt wears the goblins' Grunt armor")
+	_check(cleaver.chest.defense == GRUNT.chest.defense and cleaver.chest.soldier_unit == GRUNT.id,
+		"as tough as the shared Grunt armor")
 	_check(DUMMY.equipped_as_soldier().weapon == DUMMY.weapon and DUMMY.equipped_as_soldier().chest == DUMMY.chest,
 		"with no unit nothing changes")
 	var human_grunt: FighterStats = DUMMY.with_race(HUMAN, GRUNT).equipped_as_soldier()
@@ -921,7 +924,10 @@ func _test_race_body_and_armor(race: RaceData, look: RaceLook) -> void:
 		var boss: UnitData = load(boss_path)
 		if boss.id.begins_with(race.id):
 			_check(DUMMY.with_race(race, boss).equipped_as_soldier().chest == boss.chest, "%s keeps its own armor" % boss.id)
-	_check(GOBLIN.soldier_armor.is_empty(), "goblins keep the shared soldier armor")
+	# Goblins and skeletons have soldier armor of their own too (2026-10-28).
+	_check(GOBLIN.soldier_armor.size() == 12, "goblins have soldier armor of their own")
+	_check((load("res://data/races/skeleton.tres") as RaceData).soldier_armor.size() == 12,
+		"skeletons have soldier armor of their own")
 
 
 ## Bloodrage: an orc deals 25% more damage under half Health, and only then.

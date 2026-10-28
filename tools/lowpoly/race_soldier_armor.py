@@ -7,6 +7,8 @@ race's features added (tusks, stone horns, curved horns, crest fins, claws, scal
   troll       moss and stone, blunt stone horns, slab plates, stone knuckles, a shaggy kilt
   demon       soot black with ember red, big curved horns, spiked pauldrons and chains, claws
   dragonkin   teal and gold, a crest of fins, rows of scales, fins on the shoulders, claws
+  goblin      rust and moss, a ring of nails on the helm, a stitched patch plate, a trophy belt (added 2026-10-28)
+  skeleton    cold grey and teal, a rusted crest, ribs over the plate, skull pauldrons (added 2026-10-28)
 
 The pieces are static: nothing added to the legs, which swing, apart from the hips. armor.py merges SETS and
 `PIECES` (id -> display name, slot, defense, weight) is read by tools/gen_race_soldier_gear.py.
@@ -42,6 +44,12 @@ NAMES = {
     "demon": {"grunt": ("Soot Cap", "Scorched Vest", "Cinder Wraps", "Scorched Kilt"),
               "champion": ("Horned Half Helm", "Slag Mail", "Slag Bracers", "Slag Greaves"),
               "elite": ("Hellhelm", "Hellforged Plate", "Hellforged Gauntlets", "Hellforged Greaves")},
+    "goblin": {"grunt": ("Nail Cap", "Patch Vest", "Rag Wraps", "Patch Kilt"),
+               "champion": ("Pot Helm", "Scrap Mail", "Scrap Bracers", "Scrap Greaves"),
+               "elite": ("Nailed Warhelm", "Junker Plate", "Junker Gauntlets", "Junker Greaves")},
+    "skeleton": {"grunt": ("Rusted Cap", "Grave Vest", "Grave Wraps", "Grave Kilt"),
+                 "champion": ("Crested Half Helm", "Bone Mail", "Bone Bracers", "Bone Greaves"),
+                 "elite": ("Wight Warhelm", "Wight Plate", "Wight Gauntlets", "Wight Greaves")},
     "dragonkin": {"grunt": ("Scale Cap", "Hatchling Vest", "Scale Wraps", "Scale Kilt"),
                   "champion": ("Crested Half Helm", "Scale Mail", "Scale Bracers", "Scale Greaves"),
                   "elite": ("Drake Warhelm", "Drake Plate", "Drake Gauntlets", "Drake Greaves")},
@@ -66,6 +74,18 @@ PALETTES = {
         "champion": dict(RUST="#7a2a20", RUST_DARK="#4a1a14", SCRAP="#3a3238", SCRAP_DARK="#241e24", LEATHER="#3a2a24",
                          LEATHER_DARK="#241a16", MAIL="#2e2830", RIVET="#d09a3a", STRAP="#241a16"),
         "elite": dict(WAR_IRON="#241e24", WAR_IRON_MID="#463a42", WAR_IRON_LIGHT="#7a4a30", WAR_RED="#c04010"),
+    },
+    "goblin": {
+        "grunt": dict(RAG="#5a5a2c", RAG_DARK="#3a3a1c", RAG_PATCH="#8a6a30", ROPE_TAN="#b09a5a"),
+        "champion": dict(RUST="#8a4a22", RUST_DARK="#5a2e14", SCRAP="#6a7060", SCRAP_DARK="#444a3c", LEATHER="#4a4a24",
+                         LEATHER_DARK="#303018", MAIL="#5a604c", RIVET="#d0c070", STRAP="#303018"),
+        "elite": dict(WAR_IRON="#5a3a26", WAR_IRON_MID="#7a5236", WAR_IRON_LIGHT="#b58a52", WAR_RED="#6a9a2a"),
+    },
+    "skeleton": {
+        "grunt": dict(RAG="#4a5654", RAG_DARK="#2e3836", RAG_PATCH="#6a7a74", ROPE_TAN="#a8a690"),
+        "champion": dict(RUST="#6a5a4a", RUST_DARK="#463a30", SCRAP="#5a6a6a", SCRAP_DARK="#38444a", LEATHER="#3a4040",
+                         LEATHER_DARK="#252c2c", MAIL="#4a5a5c", RIVET="#cfd8c8", STRAP="#252c2c"),
+        "elite": dict(WAR_IRON="#2a3638", WAR_IRON_MID="#46585a", WAR_IRON_LIGHT="#9ab4aa", WAR_RED="#3ac0a0"),
     },
     "dragonkin": {
         "grunt": dict(RAG="#3a6a58", RAG_DARK="#244a3c", RAG_PATCH="#6a9a70", ROPE_TAN="#b09a6a"),
@@ -133,6 +153,19 @@ def helm_extra(race, rank):
             if r == 2:
                 tip = (base[0] + side * 4.0, base[1] - 5.0, base[2] + 10.0)
                 m += sphere(tip, 1.3, 4, 3, EMBER, glow=True)
+    elif race == "goblin":
+        for k in range(5 + r):
+            a = k * (math.pi * 2 / (5 + r))
+            base = A.on_skull(int(math.cos(a) * 70), A.hz(2.0 + math.sin(a) * 2.0), 1.6)
+            m += cone(base, (base[0], base[1], base[2] + 2.6 + 0.8 * r), 0.9, 3, IRON_LIGHT)
+        if r >= 1:
+            m += sphere(A.on_skull(0, A.hz(-4.0), 2.2), (1.6, 1.0, 1.6), 4, 3, BONE)
+    elif race == "skeleton":
+        for k in range(3 + r):
+            z = A.SKULL_TOP + 0.5 - abs(k - 1.0) * 1.2
+            m += box((0, 4.0 - k * 3.0, z + 2.0), (1.2, 2.0, 4.0 + 1.5 * r), STONE_DARK, top_scale=(0.6, 0.8))
+        for side in (-1, 1):
+            m += cone(A.on_skull(side * 90, A.hz(0.0), 1.2), (side * 9.0, 0.0, A.SKULL_TOP - 1.0), 1.6, 4, BONE_DARK)
     else:
         for k in range(5 + r):
             t = k / (4 + r)
@@ -175,6 +208,23 @@ def chest_extra(race, rank):
             m += tube(pts, [1.0] * 4, 4, IRON_LIGHT)
         if r == 2:
             m += sphere(A.front(40, 2.4), (2.6, 1.4, 2.6), 5, 3, EMBER, glow=True)
+    elif race == "goblin":
+        m += box(A.front(46, 2.0, -3.0), (6.0, 1.2, 5.0), "#8a6a30")
+        m += box(A.front(40, 2.0, 4.0), (5.0, 1.2, 4.0), "#5a6a3a")
+        for k in range(3 + r):
+            m += sphere(A.front(HIP_Z + 6.0, 2.6, -8.0 + k * 5.5), (1.2, 1.0, 1.6), 4, 3, BONE)
+        if r >= 1:
+            for side in (-1, 1):
+                x = side * (SHOULDER_X + 1.0)
+                m += cone((x, 0.4, SHOULDER_Z + 4.0), (x + side * 1.0, 0.4, SHOULDER_Z + 7.0 + 2.0 * r), 1.6, 4, IRON_LIGHT)
+    elif race == "skeleton":
+        for side in (-1, 1):
+            x = side * (SHOULDER_X + 1.0)
+            m += sphere((x, 0.6, SHOULDER_Z + 4.0), (4.0, 3.6, 3.4), 5, 3, BONE)
+            m += cone((x + side * 2.0, 0.6, SHOULDER_Z + 6.0), (x + side * 4.0, 0.6, SHOULDER_Z + 9.0 + 2.0 * r), 1.4, 4, BONE_DARK)
+        for row in range(2 + r):
+            z = 46.0 - row * 3.6
+            m += box(A.front(z, 2.0, 0.0), (11.0 - row * 1.2, 1.0, 1.6), BONE_DARK, top_scale=(1.0, 0.7))
     else:
         for row in range(3 + r):
             z = 36.0 + row * 3.4
@@ -202,6 +252,12 @@ def gloves_extra(race, rank):
         for dx in (-2.4, 0.0, 2.4):
             m += cone((dx, 4.0, FIST_Z - 1.0), (dx, 7.4 + 1.0 * r, FIST_Z - 2.2), 1.0, 3, HORN)
         m += cone((4.0, 0.6, -8.0), (6.4, 0.8, -4.5), 1.4, 3, HORN)
+    elif race == "goblin":
+        for dx in (-2.4, 0.0, 2.4):
+            m += cone((dx, 4.0, FIST_Z - 0.5), (dx, 6.0 + 0.8 * r, FIST_Z - 1.4), 0.9, 3, IRON_LIGHT)
+    elif race == "skeleton":
+        for dx in (-2.4, 0.0, 2.4):
+            m += box((dx, 4.2, FIST_Z + 1.0), (1.4, 1.4, 2.4 + 0.6 * r), BONE, top_scale=(0.8, 0.8))
     else:
         for dx in (-2.6, 0.0, 2.6):
             m += cone((dx, 4.2, FIST_Z - 1.0), (dx, 7.8 + 1.0 * r, FIST_Z - 2.4), 1.1, 3, CLAW)
@@ -225,6 +281,14 @@ def pants_extra(race, rank):
         m += box((0, 9.6, HIP_Z + 1.6), (5.0, 1.4, 4.4), IRON_LIGHT)
         for side in (-1, 1):
             m += cone((side * 10.0, 3.0, HIP_Z + 3), (side * 14.0, 3.0, HIP_Z + 6.0), 1.6, 3, HORN)
+    elif race == "goblin":
+        for dx in (-6.0, -2.0, 2.0, 6.0):
+            m += box((dx, 8.6, HIP_Z - 4.0), (2.6, 1.0, 5.0 + r), "#5a5a2c" if r < 2 else "#5a3a26", top_scale=(1.0, 0.6))
+        m += sphere((-7.0, 9.4, HIP_Z - 1.0), (1.6, 1.0, 1.6), 4, 3, BONE)
+    elif race == "skeleton":
+        for dx in (-6.0, -2.0, 2.0, 6.0):
+            m += box((dx, 8.6, HIP_Z - 3.0), (2.4, 1.0, 5.0 + r), "#46585a", top_scale=(1.0, 0.6))
+        m += box((0, 9.4, HIP_Z + 1.0), (4.0, 1.2, 3.0), BONE_DARK)
     else:
         for k in range(3 + r):
             m += box((0, 9.0 - k * 0.3, HIP_Z + 2.0 - k * 2.0), (8.0 - k * 0.8, 1.0, 2.0),

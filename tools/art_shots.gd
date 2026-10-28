@@ -11,6 +11,8 @@ extends SceneTree
 ##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id>
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
+##     moves also takes hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
+##     needs a connecting hit), and defense, dodge (block or parry, dash).
 ##   poses: the non-attack poses (a column each: idle, walk, parry, dodge, block hit, hit, KO) of
 ##     each weapon (a row each): weapons=<id>,<id>,... (default: one per preset), or only=<preset>,...;
 ##     facing=0..7, set=2 for the second weapon set.
@@ -54,6 +56,8 @@ var args := {}
 var _vp := SubViewport.new()
 var _cells: Array[Dictionary] = []
 var _cell_size := Vector2(150, 170)
+## Room under the feet in a cell; the moves strips leave more, so a hammer's head isn't cut off.
+var _feet_margin := 22.0
 var _zoom := 1.6
 ## Shared by every cell (each cell's fighter keeps its own animation state).
 var _painter := CharacterPainter.new(RIG)
@@ -147,11 +151,17 @@ func _unit(id: String) -> UnitData:
 
 
 func _press(sim: CombatSim, button: String, ticks: int) -> void:
-	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - 22)
+	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin)
 	for t in WARMUP:
 		var idle: Array[SimInput] = [SimInput.new()]
 		sim.step(idle)
 		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
+	if button.begins_with("hit"):
+		# hit1, hit2, hit3: the Combo's hits (a chain needs a hit to connect, so enter them directly).
+		var w := sim.weapon_of(sim.fighters[0])
+		var chain: Array[ActionData] = [w.light_attack, w.medium_attack, w.heavy_attack]
+		sim._enter_action(sim.fighters[0], chain[clampi(int(button.substr(3)), 1, 3) - 1])
+		button = ""
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and button != "":
@@ -254,7 +264,8 @@ func _in_tier(s: FighterStats, tier: int) -> FighterStats:
 
 
 func _moves() -> void:
-	_cell_size = Vector2(170, 190)
+	_cell_size = Vector2(170, 215)
+	_feet_margin = 48.0
 	var preset: String = args.get("preset", "barbarian")
 	var moves: Array = args.get("moves", "light,medium,heavy").split(",")
 	var frames := int(args.get("frames", "6"))
@@ -317,7 +328,7 @@ func _poses() -> void:
 				"KO":
 					f.status = FighterState.Status.KO
 			for t in 8:
-				_painter.simulate(f, Vector2(_cell_size.x * 0.5, _cell_size.y - 22), Y_SCALE, walk, sim.tick + t + 1)
+				_painter.simulate(f, Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin), Y_SCALE, walk, sim.tick + t + 1)
 			_cells.append({"sim": sim, "col": col, "row": row, "walk": walk, "tick": sim.tick + 8,
 				"label": ("%s" % rows[row].label if col == 0 else states[col])})
 	_show(states.size(), rows.size())
@@ -342,7 +353,7 @@ func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
 	if (c.col + c.row) % 2 == 0:
 		node.draw_rect(Rect2(Vector2.ZERO, _cell_size), STYLE.stone_light)
 	var sim: CombatSim = c.sim
-	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - 22)
+	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin)
 	var f: FighterState = sim.fighters[0]
 	node.draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	node.draw_circle(Vector2.ZERO, f.stats.body_radius * RIG.shadow_scale, Color(STYLE.ink, 0.5))
@@ -399,6 +410,8 @@ func _lineup() -> void:
 	sim.add_fighter(_player(args.get("preset", "barbarian")), Vector2i(-540, 0), 0)
 	var x := -440
 	var races: Array = args.get("races", "human,goblin,skeleton").split(",")
+	# Fit the row in the arena: more races than 3 get closer together.
+	var step := mini(90, int(1000.0 / (races.size() * 3.4)))
 	for race in races:
 		for unit in ["grunt", "champion", "elite"]:
 			var o: FighterStats = DUMMY.with_race(_race(race), _unit(unit))
@@ -406,8 +419,8 @@ func _lineup() -> void:
 				o = o.equipped_as_soldier()
 			o.ai_attack_interval = 0
 			sim.add_fighter(o, Vector2i(x, 0), int(args.get("facing", "0")))
-			x += 90
-		x += 30
+			x += step
+		x += step / 3
 	var view := ArenaView.new()
 	view.sim = sim
 	_vp.add_child(view)
@@ -422,12 +435,13 @@ func _fighters() -> void:
 	var list: Array[RaceFighterData] = []
 	for race in races:
 		list.append_array(RaceFighters.of_race(StringName(race)))
-	var x := -(list.size() - 1) * 55
+	var step := mini(110, int(1000.0 / maxi(list.size(), 1)))
+	var x := -(list.size() - 1) * step / 2
 	for f in list:
 		var o := DungeonRunner.named_fighter_stats(f.id, _race(f.race), int(args.get("level", "30")))
 		o.ai_attack_interval = 0
-		sim.add_fighter(o, Vector2i(x, 0), int(args.get("facing", "0")))
-		x += 110
+		sim.add_fighter(o, Vector2i(x, 0), int(args.get("facing", "2")))
+		x += step
 	var view := ArenaView.new()
 	view.sim = sim
 	_vp.add_child(view)

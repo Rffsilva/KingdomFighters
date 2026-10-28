@@ -250,8 +250,10 @@ func upgrade(piece, roll := -1) -> GearUpgrade.Result:
 	match r:
 		GearUpgrade.Result.UPGRADED:
 			message = "Success: %s is now +%d." % [name, piece.gear_level]
+			SoundPlayer.sfx(&"gem_upgrade")
 		GearUpgrade.Result.FAILED:
 			message = "The jewel failed: %s is +%d." % [name, piece.gear_level]
+			SoundPlayer.sfx(&"gem_upgrade_fail")
 		GearUpgrade.Result.DESTROYED:
 			if place_of(piece) == Place.ACCOUNT:
 				account.pieces.erase(piece)
@@ -260,6 +262,7 @@ func upgrade(piece, roll := -1) -> GearUpgrade.Result:
 				sheet.owned.erase(piece)
 			selected = null
 			message = "The Jewel of Chaos failed: %s was destroyed, its gems with it." % name
+			SoundPlayer.sfx(&"gem_destroyed")
 	_save()
 	if visible:
 		_refresh(false)

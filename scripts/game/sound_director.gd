@@ -9,6 +9,16 @@ extends RefCounted
 ## Gold coins taken within this many ticks of each other lift the pitch.
 const COIN_STREAK_TICKS := 20
 const MAP: SoundMap = preload("res://data/audio/sound_map.tres")
+## Levels measured on the sound bank (see docs/design/audio.md, "Levels"): a weapon swing is
+## about 3 dB louder than a hit at the same volume, so swings are trimmed and hits lifted,
+## and the quiet defense feedback is brought up to a swing's level.
+const SWING_VOLUME := 0.7
+const HIT_VOLUME := 1.15
+const BARRIER_VOLUME := 1.3
+const ARMOR_VOLUME := 1.1
+const THORNS_VOLUME := 1.2
+const STAGGER_VOLUME := 1.3
+const DOT_VOLUME := 1.0
 
 var map: SoundMap = MAP
 var _sim_id := 0
@@ -54,7 +64,8 @@ func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
 		_add(out, map.start_extra(a), f.pos)
 	if a.kind == ActionData.Kind.ATTACK and f.action_tick >= a.startup and _swung.get(i, 0) < f.action_serial:
 		_swung[i] = f.action_serial
-		_add(out, map.start_sound(a), f.pos, 1.0, map.pitch_for(a))
+		var swing := map.start_sound(a)
+		_add(out, swing, f.pos, SWING_VOLUME if String(swing).begins_with("swing_") else 1.0, map.pitch_for(a))
 
 
 func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
@@ -68,20 +79,30 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 	if e.type == "summon":
 		_add(out, &"area_roar", sim.fighters[e.fighter].pos, 0.9, 0.75)
 		return
+	match e.type:
+		"fighter_wakes":
+			_add(out, &"area_roar", sim.fighters[e.fighter].pos, 0.5, 1.2)
+			return
+		"reinforcement":
+			_add(out, &"area_roar", sim.fighters[e.fighter].pos, 0.7, 0.9)
+			return
+		"dash_attack":
+			_add(out, &"dash", sim.fighters[e.attacker].pos, 0.7)
+			return
 	if not e.has("target"):
 		return
 	var target: FighterState = sim.fighters[e.target]
 	match e.type:
 		"hit":
-			_add(out, map.hit_sound(e.action, e.poise), target.pos)
+			_add(out, map.hit_sound(e.action, e.poise), target.pos, HIT_VOLUME)
 			_add(out, map.hit_extra(e.gauge, e.poise), target.pos)
 			if e.get("barrier", 0) > 0:
-				_add(out, &"barrier_break" if target.barrier() <= 0 else &"barrier_hit", target.pos, 0.8)
+				_add(out, &"barrier_break" if target.barrier() <= 0 else &"barrier_hit", target.pos, BARRIER_VOLUME)
 			elif e.get("damage", 0) > 0 and target.stats.total_defense(sim.rules) > 0:
-				_add(out, &"armor_clang", target.pos, 0.6)
+				_add(out, &"armor_clang", target.pos, ARMOR_VOLUME)
 			_add(out, map.pain_sound(_race_of(target), e.poise), target.pos, 0.9, _voice_pitch(target))
 		"thorns":
-			_add(out, &"thorns_hit", sim.fighters[e.attacker].pos, 0.7)
+			_add(out, &"thorns_hit", sim.fighters[e.attacker].pos, THORNS_VOLUME)
 		"block":
 			_add(out, map.defense_sound(e.defense, false), target.pos)
 		"parry":
@@ -105,9 +126,15 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"status":
 			_add(out, map.status_sound(e.status), target.pos, 0.8)
 		"dot":
-			_add(out, &"dot_tick", target.pos, 0.6)
+			_add(out, &"dot_tick", target.pos, DOT_VOLUME)
 		"stagger":
-			_add(out, &"stagger", target.pos, 0.8)
+			_add(out, &"stagger", target.pos, STAGGER_VOLUME)
+		"boss_phase":
+			_add(out, &"area_roar", target.pos, 1.0, 0.7)
+		"hazard":
+			_add(out, &"strike_thorns", target.pos, 0.9)
+		"tombstone":
+			_add(out, &"bones_rise", target.pos, 0.8, 0.7)
 		"pickup":
 			if e.kind == &"gold":
 				_coin_streak = _coin_streak + 1 if sim.tick - _coin_tick <= COIN_STREAK_TICKS else 0

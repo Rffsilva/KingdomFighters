@@ -1,7 +1,6 @@
 """The 32/64-bit finish of the sound effects: jingles played by real
 instruments (brass, strings, timpani, a harp, bells, a choir), a room tail on
-the big sounds, a low layer under the heavy blows, and the level of each
-group of sounds (so swings, impacts and defense feedback sit where they should).
+the big sounds, a low layer under the heavy blows, and a trimmed, soft-limited end. (Levels per group are the SoundDirector's volumes, set by the review of 2026-10-28.)
 
 sfx_lib.build() runs every recipe through polish(), at the bank's sample rate.
 """
@@ -10,18 +9,6 @@ import numpy as np
 import synth as s
 import synth32 as s32
 from synth import note, mix
-
-# --- Levels: the loudness (RMS, dB full scale) each group is brought to. ---
-# A rule matches a sound's name exactly or as a prefix ending in '_' (hit_);
-# the first rule that matches wins. Sounds with no rule keep their recipe level.
-LEVELS = [
-    ("hit_super", -10.0), ("hit_", -11.5),
-    ("swing_", -14.5),
-    ("barrier_break", -12.0), ("barrier_hit", -14.0), ("armor_clang", -13.0), ("thorns_hit", -13.5),
-    ("stagger", -14.0), ("dot_tick", -14.5), ("block_", -12.0), ("parry_ok_", -12.0),
-    ("ui_move", -17.0), ("ui_tab", -17.0), ("ui_back", -16.0), ("ui_select", -15.0),
-    ("ui_start", -13.0), ("ui_error", -14.0),
-]
 
 # --- Room tails: (rule, reverb time, wet amount, tail seconds) ---
 ROOMS = [
@@ -100,9 +87,6 @@ def polish(name, x):
     rm = _prefix(ROOMS, name)
     if rm:
         x = room(x, *rm[1:])
-    lv = _prefix(LEVELS, name)
-    if lv:
-        x = x * 10 ** ((lv[1] - rms_db(x)) / 20.0)
     x = trim(x)
     # A soft ceiling instead of a hard clip: peaks bend over, they don't buzz.
     peak = float(np.max(np.abs(x))) if len(x) else 0.0

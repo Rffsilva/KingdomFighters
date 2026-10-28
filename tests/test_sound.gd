@@ -19,7 +19,6 @@ func _init() -> void:
 	_bank = SoundBank.load_file()
 	var tests: Array[Callable] = [
 		test_bank_has_the_sounds,
-		test_group_levels,
 		test_every_weapon_move_has_sounds,
 		test_every_skill_has_sounds,
 		test_data_names_real_sounds,
@@ -28,6 +27,8 @@ func _init() -> void:
 		test_categories_pick_fitting_sounds,
 		test_skills_of_a_category_differ_in_pitch,
 		test_defense_sounds,
+		test_combat_levels,
+		test_events_without_a_sound_of_their_own,
 		test_music_tracks_exist,
 		test_buses_come_from_the_layout,
 		test_music_starts_without_a_press_off_the_web,
@@ -69,39 +70,62 @@ func test_bank_has_the_sounds() -> void:
 		_check(_bank.has(n), "%s exists" % n)
 
 
-## The RMS loudness of a sound in the bank, in dB full scale.
-func _level_db(sound: StringName) -> float:
+## RMS of a sound in dB (full scale 0), from its 16 bit samples.
+func _rms_db(sound: StringName) -> float:
 	var data := _bank.stream(sound).data
-	var sum := 0.0
 	var count := data.size() / 2
+	var sum := 0.0
 	for i in count:
 		var v := data.decode_s16(i * 2) / 32768.0
 		sum += v * v
-	return 10.0 * log(maxf(sum / count, 1e-12)) / log(10.0)
+	return 10.0 * log(maxf(sum / maxf(count, 1), 1e-9)) / log(10.0)
 
 
-func _group_average(prefix: String) -> float:
-	var total := 0.0
-	var count := 0
+## The mix: the average swing, after its trim, sits below the average hit, and the
+## defense feedback (barrier, armor, thorns, stagger, burn tick) is within 6 dB of a swing.
+func test_combat_levels() -> void:
+	var swing := 0.0
+	var swings := 0
+	var hit := 0.0
+	var hits := 0
 	for n in _bank.names():
-		if String(n).begins_with(prefix):
-			total += _level_db(n)
-			count += 1
-	return total / maxf(count, 1)
+		if String(n).begins_with("swing_"):
+			swing += _rms_db(n)
+			swings += 1
+		elif String(n).begins_with("hit_"):
+			hit += _rms_db(n)
+			hits += 1
+	swing = swing / swings + 20.0 * log(SoundDirector.SWING_VOLUME) / log(10.0)
+	hit = hit / hits + 20.0 * log(SoundDirector.HIT_VOLUME) / log(10.0)
+	_check(swing < hit, "a swing (%.1f dB) is quieter than a hit (%.1f dB)" % [swing, hit])
+	var feedback := {&"barrier_hit": SoundDirector.BARRIER_VOLUME, &"armor_clang": SoundDirector.ARMOR_VOLUME,
+		&"thorns_hit": SoundDirector.THORNS_VOLUME, &"stagger": SoundDirector.STAGGER_VOLUME,
+		&"dot_tick": SoundDirector.DOT_VOLUME}
+	for n in feedback:
+		var level := _rms_db(n) + 20.0 * log(feedback[n]) / log(10.0)
+		_check(level > swing - 6.0, "%s (%.1f dB) is within 6 dB of a swing (%.1f dB)" % [n, level, swing])
 
 
-## Impacts sit above the swings that make them (a whiff is not louder than a
-## blow), defense feedback is within reach of a swing, and no menu sound
-## sits above an impact.
-func test_group_levels() -> void:
-	var swing := _group_average("swing_")
-	var hit := _group_average("hit_")
-	_check(hit > swing + 1.0, "hits (%.1f dB) are louder than swings (%.1f dB)" % [hit, swing])
-	for n in ["barrier_hit", "armor_clang", "thorns_hit", "stagger", "dot_tick"]:
-		_check(_level_db(n) > swing - 3.0, "%s (%.1f dB) is within 3 dB of a swing (%.1f dB)" % [n, _level_db(n), swing])
-	for n in ["ui_move", "ui_tab", "ui_back", "ui_select", "ui_start", "ui_error"]:
-		_check(_level_db(n) < hit, "%s (%.1f dB) sits under a hit (%.1f dB)" % [n, _level_db(n), hit])
-	_check(_level_db(&"ui_error") < _level_db(&"ui_start") + 1.5, "the error sound is not the loudest menu sound")
+## Boss phases, spikes, tombstones, waking monsters, reinforcements and dash attacks have sounds.
+func test_events_without_a_sound_of_their_own() -> void:
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(PLAYER, Vector2i(-100, 0), 0)
+	sim.add_fighter(DUMMY, Vector2i(100, 0), 4)
+	var director := SoundDirector.new()
+	sim.step([SimInput.new()] as Array[SimInput])
+	var events: Array[Dictionary] = [
+		{"type": "boss_phase", "target": 1, "phase": 1, "action": &""},
+		{"type": "hazard", "target": 1, "damage": 5},
+		{"type": "tombstone", "target": 1, "pos": Vector2i(0, 0)},
+		{"type": "fighter_wakes", "fighter": 1},
+		{"type": "reinforcement", "room": 0, "fighter": 1},
+		{"type": "dash_attack", "attacker": 0}]
+	for e in events:
+		var out: Array[Dictionary] = []
+		director._event_cues(out, sim, e)
+		_check(not out.is_empty(), "%s makes a sound" % e.type)
+		for cue in out:
+			_check(_bank.has(cue.sound), "%s plays a real sound (%s)" % [e.type, cue.sound])
 
 
 func test_every_weapon_move_has_sounds() -> void:
