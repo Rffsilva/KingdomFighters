@@ -45,6 +45,8 @@ const NAMES := {
 ## The stick: radius, knob, resting place, and touches starting left of this
 ## x steer it. A thumb that drags past the rim pulls the stick along, so it
 ## stays under the thumb.
+## A stick must pass this to count as the pad being used (not drift).
+const PAD_DEADZONE := 0.5
 const STICK_RADIUS := 90.0
 const KNOB_RADIUS := 38.0
 const STICK_HOME := Vector2(170, 560)
@@ -81,6 +83,8 @@ var _stick_touch := -1
 var _stick_center := Vector2.ZERO
 var _stick_offset := Vector2.ZERO
 var _touched := false
+## A gamepad button or stick was used after the last touch.
+var _pad_in_use := false
 ## The layout in use: button centers and radii and the stick.
 var _centers: Array[Vector2] = []
 var _radii: Array[float] = []
@@ -96,6 +100,11 @@ func _ready() -> void:
 	visible = wants_visible()
 	_layout()
 	get_viewport().size_changed.connect(_layout)
+	Input.joy_connection_changed.connect(_on_joy_connection_changed)
+
+
+func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
+	visible = wants_visible()
 
 
 func _process(_delta: float) -> void:
@@ -104,7 +113,11 @@ func _process(_delta: float) -> void:
 		queue_redraw()
 
 
+## Hidden while a gamepad is the device in use: a pad is connected and was the
+## last thing touched. A touch shows the buttons again, and so does unplugging.
 func wants_visible() -> bool:
+	if _pad_in_use and not Input.get_connected_joypads().is_empty():
+		return false
 	return _touched or DisplayServer.is_touchscreen_available()
 
 
@@ -141,8 +154,16 @@ func release_all() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion
+			and absf(event.axis_value) > PAD_DEADZONE):
+		_pad_in_use = true
+		if visible:
+			release_all()
+			visible = false
+		return
 	if event is InputEventScreenTouch:
 		_touched = true
+		_pad_in_use = false
 		visible = true
 		var pos := _to_view(event.position)
 		if event.pressed:

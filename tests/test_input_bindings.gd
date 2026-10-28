@@ -217,6 +217,30 @@ func test_stick_follows_the_thumb() -> void:
 	c.free()
 
 
+## Using a gamepad hides the touch buttons; a touch brings them back.
+func test_gamepad_hides_touch_buttons() -> void:
+	var c := TouchControls.new()
+	c.bindings = InputBindings.new()
+	c._layout()
+	c.visible = true
+	var press := InputEventJoypadButton.new()
+	press.pressed = true
+	c._input(press)
+	_check(not c.visible, "a pad button hides the touch buttons")
+	var drift := InputEventJoypadMotion.new()
+	drift.axis_value = 0.1
+	c.visible = true
+	c._input(drift)
+	_check(c.visible, "stick drift doesn't hide them")
+	var touch := InputEventScreenTouch.new()
+	touch.pressed = true
+	touch.position = Vector2(2000, 2000)
+	c.visible = false
+	c._input(touch)
+	_check(c.visible, "a touch shows them again")
+	c.free()
+
+
 ## The web export carries the rotate card and the landscape lock
 ## (`tools/web/head_include.html` is the source of the preset's head include).
 func test_web_shell_turns_phones_sideways() -> void:
