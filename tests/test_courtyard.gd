@@ -270,9 +270,7 @@ func _test_chest() -> void:
 		_check(piece in GearChest.choices(GearChest.HANDS + piece.slot), "%s is in the chest" % piece.display_name)
 	# Any weapon, whatever the stats.
 	var maul: WeaponData = load("res://data/weapons/greatmaul/greatmaul.tres")
-	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	chest.equip(0, maul)
-	chest.equip(2, wand)
 	_check(c.to_preset(CATALOG.presets, PLAYER).weapon == maul, "a level 1 character wields the Greatmaul")
 	# The main hand takes any weapon (a two-handed one empties the off hand);
 	# the off hand takes only a shield, seal, catalyst or buckler.

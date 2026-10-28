@@ -232,7 +232,7 @@ func _test_to_preset() -> void:
 	var arcane_orb: ActionData = load("res://data/specials/arcane_orb.tres")
 	c.specials = [thorn, pillar, arcane_orb]
 	var p := c.to_preset(CATALOG.presets, PLAYER)
-	var druid: FighterStats = by_name["Druid"]
+	var druid: FighterStats = by_name["Druid Spear"]
 	_check(c.closest_preset(CATALOG.presets) == druid, "Str / Int is closest to the Druid")
 	_check(p.weapon == druid.weapon and p.chest == druid.chest, "the Druid's weapons and armor")
 	_check(p.display_name == "Dru" and p.level == 12 and p.strength == 25 and p.intelligence == 20,
@@ -249,7 +249,7 @@ func _test_to_preset() -> void:
 	# A Precision character dresses like the Ranger.
 	var f := CharacterSheet.new()
 	f.stats = [0, 0, 30, 0, 0, 0]
-	_check(f.closest_preset(CATALOG.presets) == by_name["Ranger"], "Precision is closest to the Ranger")
+	_check(f.closest_preset(CATALOG.presets) in [by_name["Ranger Bow"], by_name["Ranger Knives"]], "Precision is closest to a Ranger")
 	# Saved characters show up for the Training Room and Versus.
 	var roster := CharacterRoster.new(TEST_SAVE)
 	roster.slots[2] = c
