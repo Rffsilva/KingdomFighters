@@ -108,8 +108,7 @@ Melee weapon attacks reach a set **range by button** (a human's; other sizes sca
 | Wasp Hand Crossbow | Light | 34 | 56 | 90 |
 | Windreaper | Light | 78 | 12 | 90 |
 | Bows (Hunting Bow, Galewing Recurve) | Light, Medium, Heavy | 90, 135, 180 (and the arrow) | — | 90, 135, 180 |
-| Throwing Weapons (Kestrel Throwing Knives, Ironleaf Shuriken, Moonring Chakram; Nightfang Kunai's medium and heavy) | Light, Medium, Heavy | 90, 135, 180 (and the thrown blade) | — | 90, 135, 180 |
-| Nightfang Kunai | Light | 44 | 46 | 90 |
+| Throwing Weapons (Kestrel Throwing Knives) | Light, Medium, Heavy | 90, 135, 180 (and the thrown blade) | — | 90, 135, 180 |
 | Rimeblood Kris | Heavy (the Rime Lunge) | 100 | 80 (the lunge) | 180 |
 | Catalyst | Light, Heavy | 90, 180 (and the bolt) | — | 90, 180 |
 | Catalyst | Medium | area radius 114 | — | 90 all around |
