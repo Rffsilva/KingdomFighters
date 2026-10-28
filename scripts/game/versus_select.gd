@@ -269,7 +269,7 @@ func _side_column(side: int) -> Control:
 	header.add_theme_font_size_override("font_size", 24)
 	column.add_child(header)
 
-	var state := "Ready"
+	var state := "Ready: %s  (Back / Esc takes it back)" % presets[setup.pick[side]].display_name
 	if not setup.locked[side]:
 		state = "Waiting for %s" % controller_name(setup.main_controller)
 		for controller in setup.controllers:
@@ -277,6 +277,8 @@ func _side_column(side: int) -> Control:
 				state = "%s is choosing" % controller_name(controller)
 	var status := Label.new()
 	status.text = state
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status.custom_minimum_size = Vector2(200, 0)
 	status.add_theme_color_override("font_color", STYLE.grace_pale if setup.locked[side] else STYLE.bone)
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var status_row := HBoxContainer.new()
@@ -298,20 +300,27 @@ func _side_column(side: int) -> Control:
 	grid.add_theme_constant_override("v_separation", 6)
 	column.add_child(grid)
 	for i in presets.size():
-		var b := _button(presets[i].display_name, func():
+		var b := _button("", func():
 			setup.choose(side, i)
 			if setup.all_locked():
 				finished.emit()
 			else:
 				_rebuild())
-		b.custom_minimum_size = Vector2(0, 44)
-		b.add_theme_font_size_override("font_size", 15)
+		b.custom_minimum_size = Vector2(0, 48)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		# Long names are cut so two columns of five always fit the screen.
+		b.clip_text = true
+		b.icon = ItemIcons.texture(presets[i].main_hand())
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 36)
+		b.tooltip_text = presets[i].display_name
 		b.toggle_mode = true
 		b.button_pressed = setup.pick[side] == i
+		b.disabled = setup.locked[side]
 		grid.add_child(b)
 	var summary := Label.new()
-	summary.text = TrainingMenu.preset_summary(presets[setup.pick[side]], false)
+	summary.text = "%s\n%s" % [presets[setup.pick[side]].display_name,
+		TrainingMenu.preset_summary(presets[setup.pick[side]], false)]
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD
 	summary.custom_minimum_size = Vector2(470, 0)
 	summary.add_theme_font_size_override("font_size", 14)

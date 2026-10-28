@@ -20,7 +20,7 @@ func _ready() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 	var box := PanelContainer.new()
-	box.custom_minimum_size = Vector2(820, 640)
+	box.custom_minimum_size = Vector2(980, 640)
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:

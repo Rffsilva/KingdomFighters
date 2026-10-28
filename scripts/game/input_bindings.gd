@@ -193,10 +193,35 @@ func binding(device: int, action: String) -> Array:
 	return bindings[device].get(action, [])
 
 
-## Rebinds an action (on the gamepad, only the Custom preset changes).
-func set_binding(device: int, action: String, codes: Array) -> void:
-	if is_editable(device):
-		bindings[device][action] = codes.duplicate()
+## Rebinds an action (on the gamepad, only the Custom preset changes). When
+## another action already holds exactly these inputs the two swap, so no
+## input ever does two things; returns that other action's id ("" when none).
+func set_binding(device: int, action: String, codes: Array) -> String:
+	if not is_editable(device):
+		return ""
+	var other := conflict(device, action, codes)
+	if other != "":
+		bindings[device][other] = binding(device, action).duplicate()
+	bindings[device][action] = codes.duplicate()
+	return other
+
+
+## The other action bound to exactly these inputs on a device ("" when none).
+func conflict(device: int, action: String, codes: Array) -> String:
+	if codes.is_empty():
+		return ""
+	for entry in ACTIONS:
+		if entry[0] != action and binding(device, entry[0]) == codes:
+			return entry[0]
+	return ""
+
+
+## An action's menu label.
+static func action_label(action: String) -> String:
+	for entry in ACTIONS:
+		if entry[0] == action:
+			return entry[1]
+	return action
 
 
 # --- Reading input ---

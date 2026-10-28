@@ -120,7 +120,14 @@ func _build() -> void:
 	var actions := VBoxContainer.new()
 	actions.add_theme_constant_override("separation", 10)
 	actions.custom_minimum_size = Vector2(300, 0)
-	row.add_child(actions)
+	actions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Thirteen buttons are taller than the screen: the column scrolls.
+	var actions_scroll := ScrollContainer.new()
+	actions_scroll.follow_focus = true
+	actions_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	actions_scroll.custom_minimum_size = Vector2(320, 0)
+	actions_scroll.add_child(actions)
+	row.add_child(actions_scroll)
 	var title := Label.new()
 	title.text = "Tutorial"
 	title.theme_type_variation = &"TitleLabel"

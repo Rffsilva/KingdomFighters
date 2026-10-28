@@ -348,6 +348,9 @@ func _text_page(bbcode: String) -> ScrollContainer:
 	text.bbcode_enabled = true
 	text.fit_content = true
 	text.scroll_active = false
+	# A label that stops the mouse would swallow the wheel before the scroll
+	# container saw it.
+	text.mouse_filter = Control.MOUSE_FILTER_PASS
 	text.text = bbcode
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	text.add_theme_font_size_override("normal_font_size", 16)
@@ -410,6 +413,7 @@ func _show_settings() -> void:
 func _show_sound_test() -> void:
 	_gallery_from_info = false
 	_settings.visible = false
+	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_sound_test.open()
 
 
@@ -417,6 +421,7 @@ func _show_sound_test() -> void:
 func _show_sound_gallery() -> void:
 	_gallery_from_info = true
 	_info.visible = false
+	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_sound_test.open()
 
 

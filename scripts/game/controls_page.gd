@@ -11,6 +11,8 @@ var bindings: InputBindings
 
 var _binding_buttons := {}
 var _hint: Label
+## A line of news under the hint (a swap or a reset), until the next rebind.
+var _notice := ""
 var _preset: OptionButton
 ## The gamepad setup in progress (null when none), its pad, and its prompt.
 var _setup: GamepadSetup
@@ -110,6 +112,8 @@ func _build() -> void:
 		b.pressed.connect(func():
 			bindings.reset_to_defaults(device)
 			bindings.save()
+			_notice = "Keyboard keys reset to the defaults." if device == InputBindings.Device.KEYBOARD \
+				else "Gamepad buttons reset to the defaults."
 			refresh())
 		buttons.add_child(b)
 	add_child(buttons)
@@ -177,6 +181,8 @@ func refresh() -> void:
 	_hint.text = "Pick a binding, then press a key or button. Esc / %s cancels." % Gamepads.button_name(JOY_BUTTON_START)
 	if not bindings.is_editable(InputBindings.Device.GAMEPAD):
 		_hint.text += "  Pad rebinding: Custom preset."
+	if _notice != "":
+		_hint.text += "\n" + _notice
 	for key in _binding_buttons:
 		_binding_buttons[key].text = bindings.describe(key[0], key[1])
 		# Only the Custom gamepad preset is rebound.
@@ -187,6 +193,7 @@ func refresh() -> void:
 
 func _start_capture(device: int, action: String) -> void:
 	cancel_capture()
+	_notice = ""
 	_capture_device = device
 	_capture_action = action
 	_capture_codes.clear()
@@ -229,7 +236,10 @@ func _capture_input(event: InputEvent) -> void:
 
 
 func _finish_capture() -> void:
-	bindings.set_binding(_capture_device, _capture_action, _capture_codes)
+	var swapped := bindings.set_binding(_capture_device, _capture_action, _capture_codes)
+	if swapped != "":
+		_notice = "%s was on that too: it now has %s's old input." % [
+			InputBindings.action_label(swapped), InputBindings.action_label(_capture_action)]
 	bindings.save()
 	_capture_device = -1
 	refresh()

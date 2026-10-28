@@ -102,6 +102,8 @@ var frame_by_frame := false
 var plain_hud := false
 ## For button names in the HUD.
 var bindings: InputBindings
+## Versus: each side's bindings (null for the AI), for the Skill bars' buttons.
+var side_bindings: Array = []
 ## Versus: each side's name, shown over its bars (P1 left, P2 right) in place
 ## of the Training Room's HUD. Empty in the Training Room.
 var versus_names: Array[String] = []
@@ -2378,10 +2380,10 @@ func _draw_rock(center: Vector2, r: float, spin: float, colors: Array, alpha: fl
 ## resource is short (the bottom strip shows how close) and struck out when
 ## the weapons in hand can't use it. `x` is the bar's left edge; the bar is
 ## SLOT_SIZE.y high and ends at the bottom of the 1280×720 view.
-func _draw_skill_bar(f: FighterState, x: float) -> void:
+func _draw_skill_bar(f: FighterState, x: float, buttons := "") -> void:
 	var y := 720.0 - SLOT_SIZE.y - 10.0
 	for slot in SkillSlots.slots(sim, f):
-		_draw_skill_slot(Rect2(Vector2(x, y), SLOT_SIZE), f, slot)
+		_draw_skill_slot(Rect2(Vector2(x, y), SLOT_SIZE), f, slot, buttons)
 		x += SLOT_SIZE.x + SLOT_GAP
 
 
@@ -2393,7 +2395,7 @@ func _draw_empty_slot_glyph(center: Vector2) -> void:
 	draw_circle(center, 2.0, Color(STYLE.bone, 0.3))
 
 
-func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
+func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons := "") -> void:
 	var state: int = slot.state
 	var skill: ActionData = slot.skill
 	_draw_frame(rect)
@@ -2423,7 +2425,7 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
 	var text_x := rect.position.x + SLOT_ICON + 6.0 + (rect.size.x - SLOT_ICON - 6.0) / 2.0
 	var text_width := rect.size.x - SLOT_ICON - 8.0
 	# The keyboard key and the pad button on two lines, then the cost.
-	var names := _slot_button(slot.action).split(" / ")
+	var names := (_side_button(buttons, slot.action) if buttons != "" else _slot_button(slot.action)).split(" / ")
 	var button_color := Color(STYLE.bone, 0.85 if ready else 0.4)
 	for k in mini(names.size(), 2):
 		_text_centered(Vector2(text_x, rect.position.y + 15 + k * 12), names[k], 10, button_color, text_width)
@@ -2439,6 +2441,20 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary) -> void:
 ## fits, e.g. "J / RB".
 func _slot_button(action: String) -> String:
 	return _button_names(action)
+
+
+## The button of an action for one Versus side ("side0" / "side1" as `side`):
+## the key of a keyboard player, the pad button of a gamepad player, nothing
+## for the AI.
+func _side_button(side: String, action: String) -> String:
+	var k := int(side.trim_prefix("side"))
+	var b: InputBindings = side_bindings[k] if k < side_bindings.size() else null
+	if b == null:
+		return ""
+	var on_keys := b.controller == InputBindings.KEYBOARD_CONTROLLER or b.controller == InputBindings.ANY_CONTROLLER
+	var device := InputBindings.Device.KEYBOARD if on_keys \
+		else InputBindings.Device.GAMEPAD
+	return b.describe(device, action)
 
 
 ## Text centered on `pos.x` (pos.y is the baseline), shrunk to fit `width`.
@@ -2610,7 +2626,7 @@ func _draw_versus_hud() -> void:
 		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
 		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.max_mana(), STYLE.mana)
 		_draw_super_gauge(Vector2(x, 114), f)
-		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH)
+		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH, "side%d" % side)
 		if f.buff:
 			BuffIcons.draw_row(self, STYLE, f.buff, Vector2(270 if side == 0 else 1010, 38), side == 1)
 			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],

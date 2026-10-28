@@ -155,8 +155,11 @@ func confirm(controller: int) -> void:
 		locked[side] = true
 
 
-## Picks a preset for a side straight away (clicked or tapped).
+## Picks a preset for a side straight away (clicked or tapped). A side that
+## is already picked keeps its pick until it is taken back (Back / Esc).
 func choose(side: int, preset: int) -> void:
+	if locked[side]:
+		return
 	pick[side] = preset
 	locked[side] = true
 
