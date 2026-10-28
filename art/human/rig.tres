@@ -1069,7 +1069,7 @@ kick_foot_color = Color(0.227, 0.173, 0.149, 1)
 rest_holds = {
 &"upright": {"pose": Vector3(0.3, 0.4, -0.3), "aim": Vector3(0.12, 0.05, 1), "free_off": true, "sway": 0.1},
 &"lean": {"pose": Vector3(0.35, 0.35, -0.25), "aim": Vector3(0.55, 0.1, 1), "sway": 0.15},
-&"shoulder": {"pose": Vector3(0.3, 0.4, -0.45), "aim": Vector3(0.1, 0.8, 1), "sway": 0.1},
+&"shoulder": {"pose": Vector3(0.3, 0.4, -0.45), "aim": Vector3(0.8, 0.4, 1.0), "sway": 0.1},
 &"ready": {"pose": Vector3(0.45, 0.35, -0.35), "aim": Vector3(0.55, 0.1, 1)},
 &"raised": {"pose": Vector3(0.3, 0.45, -0.3), "aim": Vector3(0.05, 0.3, 1), "sway": 0.1},
 &"dagger": {"pose": Vector3(0.45, 0.3, -0.55), "aim": Vector3(0.8, 0.1, 0.6)},
