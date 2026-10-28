@@ -200,9 +200,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** should casters get Stamina from another stat (Intelligence or Spirit at a lower rate), or should the presets spend those points elsewhere (Dexterity)? Recommended: leave Stamina on Strength and Precision's cost cut, and move the casters' old Endurance points into Dexterity so they gain no melee damage.
 
-- [ ] **Re-solve the weapon tier ladder after the curve change** (`tools/gen_gear_tiers.py` is stale since the combat rework: it looks for `light_attack` references that moved; the four tier 1 to 2 gaps were fixed by hand on 2026-10-27). (added 2026-10-27, stat review thread; design: [design/equipment-and-loot.md](design/equipment-and-loot.md))
-  **Status:** ready · **Size:** M · **Waiting for:** nothing
-
 ## Item icons (see [design/item-icons.md](design/item-icons.md))
 - [x] **Item icons, stage 1** (built 2026-10-25): the icon system, every weapon and armor piece, the gear chest's Equipment tab, icons in the Training Room's Character tab.
 - [x] **Item icons, stage 2: Skills** (built 2026-10-25): 69 glyphs recolored by damage type, in the gear chest's Skills tab, the level-up offers and learned-Skills panel and the fight HUD's Skill bar.

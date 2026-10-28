@@ -344,14 +344,26 @@ def weapons(spec, requirement):
         flat_bonus = _field(text, "melee") == "true" and "strength" in main
         spell = _field(text, "magic") == "true" or _field(text, "holy") == "true"
         percents = []
+        # The chain's three hits (the Unique is not counted); a weapon that never attacks (a
+        # Buckler, since the combat rework) is solved on one notional hit of its base damage.
         for move in ("light_attack", "medium_attack", "heavy_attack"):
-            ref = re.search(r'^%s = ExtResource\("([^"]+)"\)' % move, text, re.M).group(1)
+            found = re.search(r'^%s = ExtResource\("([^"]+)"\)' % move, text, re.M)
+            if not found:
+                continue
+            ref = found.group(1)
             move_path = re.search(r'path="res://([^"]+)" id="%s"' % re.escape(ref), text).group(1)
             percents.append(int(_field(open(os.path.join(ROOT, move_path)).read(), "damage_percent", "100")))
-        bases, weights = weapon_ladder(damage, weight, two_handed, flat_bonus, percents, len(main), requirement,
-                                       spell)
+        if percents:
+            bases, weights = weapon_ladder(damage, weight, two_handed, flat_bonus, percents, len(main), requirement,
+                                           spell)
+        else:  # no attack to solve a step on: the other tiers' files stay as they are
+            bases, weights = [damage] * 4, [weight] * 4
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]
         for t, (wid, name) in enumerate(names):
+            path = "data/weapons/%s/%s.tres" % (family, wid)
+            if not percents and t != 1:  # kept as it is
+                out.append((path, open(os.path.join(ROOT, path)).read(), t + 1, wid))
+                continue
             w = _set(text, "requirement", requirement[t], "damage")
             w = _set(w, "tier", t + 1, "requirement")
             if t != 1:
@@ -362,7 +374,7 @@ def weapons(spec, requirement):
                 # Every stat of the scaling grows alike (a Wand's Precision share too).
                 w = re.sub(SCALING_STATS, lambda m: "%s = %d" % (m.group(1), round(int(m.group(2)) * weights[t] / weight)),
                            w, flags=re.M)
-            out.append(("data/weapons/%s/%s.tres" % (family, wid), w, t + 1, wid))
+            out.append((path, w, t + 1, wid))
     return out
 
 

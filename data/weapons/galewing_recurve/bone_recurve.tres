@@ -10,7 +10,7 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-precision = 136
+precision = 137
 dexterity = 41
 
 [resource]
