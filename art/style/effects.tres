@@ -342,15 +342,6 @@ elements = {
 &"seventh_seal": &"holy",
 &"stilled_eternity_release": &"arcane",
 &"stilled_eternity": &"arcane",
-&"ironleaf_shuriken_light": &"pierce",
-&"ironleaf_shuriken_medium": &"pierce",
-&"ironleaf_shuriken_heavy": &"pierce",
-&"moonring_chakram_light": &"slash",
-&"moonring_chakram_medium": &"slash",
-&"moonring_chakram_heavy": &"slash",
-&"nightfang_kunai_light": &"pierce",
-&"nightfang_kunai_medium": &"pierce",
-&"nightfang_kunai_heavy": &"pierce",
 &"caltrop_scatter": &"pierce",
 &"hamstring_shot": &"pierce",
 &"barbed_quarrel": &"pierce",
@@ -648,14 +639,6 @@ projectile_shapes = {
 &"chained_codex": &"chain",
 &"boundless_verse": &"beam",
 &"seventh_seal": &"pillar",
-&"ironleaf_shuriken_light": &"shuriken",
-&"ironleaf_shuriken_medium": &"shuriken",
-&"ironleaf_shuriken_heavy": &"shuriken",
-&"moonring_chakram_light": &"chakram",
-&"moonring_chakram_medium": &"chakram",
-&"moonring_chakram_heavy": &"chakram",
-&"nightfang_kunai_medium": &"knife",
-&"nightfang_kunai_heavy": &"knife",
 &"hamstring_shot": &"knife",
 &"barbed_quarrel": &"arrow",
 &"quickdraw": &"shuriken",
@@ -955,6 +938,5 @@ status_types = {
 &"bleeding": &"rage", &"staggered": &"blunt"
 }
 defense_shapes = {
-&"kestrel_knives_parry": &"flash", &"ironleaf_shuriken_parry": &"flash", &"moonring_chakram_parry": &"flash",
-&"nightfang_kunai_parry": &"flash", &"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"
+&"kestrel_knives_parry": &"flash", &"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"
 }

@@ -184,6 +184,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
   - **Shurikens**: the fastest and lightest. Small, quick stars (light SF 5), a big shuriken for the heavy.
   - **Chakrams**: slow and wide. Rings with the widest projectiles (radius 14 / 22 / 30), 3 active frames, the most damage and knockback, short flights.
   - **Kunai**: a stab and a chain. The light is a melee stab that steps in, the medium a long fast throw, the heavy a chained kunai that **pulls the target in**.
+- **Shuriken, Chakram and Kunai removed 2026-10-28** (Ricardo: delete them); only the Kestrel Throwing Knives remain. Their notes below are history.
 - **Built** (2026-10-21): **Kestrel Throwing Knives** (the Ranger preset; Flick Knife, Twin Knives, Spinning Hurl, Improved Parry in `data/weapons/kestrel_knives/`), **Ironleaf Shuriken** (Flick Star, Star Volley, Great Shuriken; weight 2), **Moonring Chakram** (Ring Toss, Wide Arc, Reaping Ring; weight 4), **Nightfang Kunai** (Kunai Stab, Kunai Throw, Chain Kunai; weight 3).
 
 **Bows**

@@ -45,9 +45,6 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Dawnfist Wraps (Spirit Fists) | Ranged and Holy | 13 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 2 |
 | Windreaper (Scythe, two-handed) | Ranged and Holy | 15 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 8 |
 | Kestrel Throwing Knives (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
-| Ironleaf Shuriken (Throwing Weapon, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 2 |
-| Moonring Chakram (Throwing Weapon, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
-| Nightfang Kunai (Throwing Weapon, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
 | Wasp Hand Crossbow (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
 | Galewing Recurve (Ranger, 2H) _Proposed_ | Ranged | 18 | Ranged: Prec 100, Dex 30 | 3 |
 | Penitent's Lash (Ceremonial Whip) | Holy | 10 | Holy: Spirit 80 | 2 |
@@ -244,7 +241,7 @@ The Ranger preset's main hand and the first Throwing Weapon (replaced the Silver
 | Spinning Hurl (RT) | 16 / 2 / 22 | 20 | 145% | 30 / 12 | Knife 660 px/s, 30 frames (330 px), radius 10; melee 180 | Push 36 |
 | Improved Parry (LT) | 1 / 11 / 7 | 8 | | | | 1 SF, the saved SF added to its AF (decided 2026-10-21); a yellow flash |
 
-### Ironleaf Shuriken, Moonring Chakram, Nightfang Kunai (Ranged, one-handed): the other Throwing Weapons (2026-10-21)
+### Ironleaf Shuriken, Moonring Chakram, Nightfang Kunai (Ranged, one-handed): the other Throwing Weapons (2026-10-21, **removed 2026-10-28**: Ricardo had them deleted; kept here as history)
 The user narrowed the family to knives, chakrams, shurikens and kunai; each kind got its own move set (**Proposed**), so the four throw differently. Same rules as the knives: one projectile per throw, a melee hitbox at the button's range, the improved parry 1 / 11 / 7.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
