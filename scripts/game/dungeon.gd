@@ -190,6 +190,7 @@ func build() -> void:
 	painter = DungeonPainter.new(map, STYLE, view, sim, run.theme.id, run.online != null)
 	painter.runner = runner
 	painter.party = run.online != null
+	painter.own_seat = me if run.online else -1
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
 	view.center_on(sim.fighters[me].pos)
@@ -564,13 +565,14 @@ func _draw_overlay() -> void:
 	if run.online and not run.online.ready:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
-	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates())
+	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates(), me if run.online else -1)
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))
 	if run.online:
 		_draw_party_names()
+		_draw_own_color()
 	if outcome == "lost":
 		_bubble(Vector2(640, 380), "Press %s to go back up to the gate hall" % bindings.use_names(), STYLE.bone)
 	elif outcome != "":
@@ -585,7 +587,9 @@ func _draw_overlay() -> void:
 			if character.levels_to_pick() > 0:
 				prompt = "Press %s to go back up, then visit the Trainer" % bindings.use_names()
 			if outcome == "cleared" and not runner.chest_opened[me]:
-				prompt = "Press %s by your chest to break it open" % bindings.use_names() if runner.at_chest(me) else "Your chest is by the far wall"
+				var own := "" if not run.online else " (the %s one)" % DungeonMinimap.mate_color_name(me).to_lower()
+				prompt = "Press %s by your chest to break it open" % bindings.use_names() if runner.at_chest(me) \
+					else "Your chest%s is by the far wall" % own
 			_bubble(Vector2(640, 470), prompt, STYLE.bone)
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
@@ -599,6 +603,20 @@ func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85 * alpha))
 	_overlay.draw_rect(rect, Color(STYLE.grace_dark, alpha), false, 2.0)
 	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## This player's seat color: a ring under their feet and a line in the corner,
+## so they know which chest and which minimap dot are theirs.
+func _draw_own_color() -> void:
+	var color := DungeonMinimap.mate_color(STYLE, me)
+	var feet := view.to_screen(sim.fighters[me].pos)
+	_overlay.draw_set_transform(feet + Vector2(0, 6), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	_overlay.draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 28, Color(color, 0.85), 3.0)
+	_overlay.draw_set_transform(Vector2.ZERO)
+	var text := "You are %s: your chest has a %s ring" % [DungeonMinimap.mate_color_name(me), DungeonMinimap.mate_color_name(me).to_lower()]
+	_overlay.draw_rect(Rect2(Vector2(1010, 690), Vector2(14, 14)), STYLE.ink)
+	_overlay.draw_rect(Rect2(Vector2(1012, 692), Vector2(10, 10)), color)
+	_overlay.draw_string(_font, Vector2(1032, 703), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.85))
 
 
 ## The party's names over their heads (this player's own is the HUD's).

@@ -36,9 +36,9 @@ const DUNGEON := "res://scenes/dungeon.tscn"
 const ARENA := "res://scenes/arena.tscn"
 const DUEL_PIT := "res://scenes/duel_pit.tscn"
 const ONLINE_SCENE := "res://scenes/online.tscn"
-## The courtyard's walking speed Increase (2026-10-27: +50%). A courtyard
+## The courtyard's walking speed Increase (2026-10-29: +25% on a fight speed of 260 px/s = 325; was +50% on 173). A courtyard
 ## number: fights, duels and the pen keep the sim's speed.
-const WALK_SPEED_INCREASE_PERCENT := 50
+const WALK_SPEED_INCREASE_PERCENT := 25
 const CHARACTERS := "res://scenes/characters.tscn"
 const YARD_PLACES := {&"online": "Online yard", &"arena": "Arena yard", &"duel_pit": "Duel Pit yard",
 	&"dungeon": "Gate hall"}
@@ -85,6 +85,8 @@ var tour_card: TourCard
 var tour_active := false
 var tour_index := 0
 var _tour_done := false
+## What the tour card open now is: a &"stop", the &"welcome" or the &"finish" card.
+var _card_kind := &"stop"
 var kingdom_bank: KingdomBank
 ## The Kingdom Bank was opened from the gear chest's button: closing it
 ## brings the Armory back.
@@ -172,6 +174,7 @@ func _ready() -> void:
 	layer.add_child(helper)
 	tour_card = TourCard.new()
 	tour_card.continued.connect(_on_tour_card)
+	tour_card.skipped.connect(_on_tour_skipped)
 	layer.add_child(tour_card)
 	gate = DungeonGate.new()
 	gate.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -196,6 +199,8 @@ func _ready() -> void:
 	var at := arrive_at
 	arrive_at = &""
 	start(at)
+	if tour_offered() != null and KingdomTour.should_offer():
+		_offer_tour.call_deferred()
 
 
 ## Builds the courtyard's sim: the character at the spawn point (or by the
@@ -460,13 +465,39 @@ func tour_offered() -> KingdomTour:
 	return TOUR
 
 
-## Starts the tour at the first stop not finished, and closes the Helper.
+## Starts the tour at the first stop not finished, and closes the Helper. A
+## tour with nothing finished yet opens on the welcome card.
 func start_tour() -> void:
 	tour_index = TOUR.first_unfinished(KingdomTour.read_done())
-	tour_active = true
 	_tour_done = false
 	helper.close()
+	if KingdomTour.read_done().is_empty():
+		tour_active = false
+		_show_welcome()
+		return
+	tour_active = true
 	_say("Kingdom tour: %s" % TOUR.stops[tour_index].instruction)
+
+
+## The first-run offer: the welcome card, once.
+func _offer_tour() -> void:
+	if tour_card.is_open() or _menu_up():
+		return
+	KingdomTour.mark_offered()
+	_show_welcome()
+
+
+func _show_welcome() -> void:
+	_card_kind = &"welcome"
+	_pause_for_card()
+	tour_card.open("Kingdom tour", KingdomTour.WELCOME_TITLE, KingdomTour.WELCOME, KingdomTour.WELCOME_GO,
+		KingdomTour.WELCOME_SKIP)
+
+
+func _pause_for_card() -> void:
+	get_tree().paused = true
+	touch.release_all()
+	touch.visible = false
 
 
 ## Whether the character stands where the stop says.
@@ -484,9 +515,8 @@ func _tour_check() -> void:
 
 
 func _show_card(text: String, title: String) -> void:
-	get_tree().paused = true
-	touch.release_all()
-	touch.visible = false
+	_card_kind = &"stop"
+	_pause_for_card()
 	tour_card.open("Kingdom tour  ·  %d of %d" % [tour_index + 1, TOUR.stops.size()], title, text,
 		"Finish" if tour_index == TOUR.stops.size() - 1 else "Continue")
 
@@ -495,20 +525,42 @@ func tour_card_text(stop: TourStop) -> String:
 	return stop.intro.replace("{use}", _use_names())
 
 
-## Continue on a tour card: the stop is finished, the next one is asked for.
+## Continue on a tour card: the welcome card starts the walk, a stop is
+## finished and the next one is asked for, the last card ends the tour.
 func _on_tour_card() -> void:
-	get_tree().paused = false
-	bindings.poll()
-	touch.visible = touch.wants_visible()
-	_use_cooldown = USE_COOLDOWN_TICKS
+	if _card_kind == &"welcome":
+		_resume_after_card()
+		tour_active = true
+		_say("Kingdom tour: %s" % TOUR.stops[tour_index].instruction)
+		return
+	if _card_kind == &"finish":
+		_resume_after_card()
+		return
 	KingdomTour.mark_done(TOUR.stops[tour_index].id)
 	tour_index += 1
 	if tour_index >= TOUR.stops.size():
 		tour_active = false
-		_say(KingdomTour.FINISH)
-		message_ticks = MESSAGE_TICKS * 2
-	else:
-		_say(TOUR.stops[tour_index].instruction)
+		_card_kind = &"finish"
+		_pause_for_card()
+		tour_card.open("Kingdom tour  ·  done", KingdomTour.FINISH_TITLE, KingdomTour.FINISH, KingdomTour.FINISH_GO)
+		return
+	_resume_after_card()
+	_say(TOUR.stops[tour_index].instruction)
+
+
+## The welcome offer turned down.
+func _on_tour_skipped() -> void:
+	_resume_after_card()
+	tour_active = false
+	_say(KingdomTour.SKIPPED)
+	message_ticks = MESSAGE_TICKS * 2
+
+
+func _resume_after_card() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 ## The spot (or the pen) the tour sends the player to now.

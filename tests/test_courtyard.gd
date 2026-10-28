@@ -137,7 +137,7 @@ func _test_walking() -> void:
 	sim.step(inputs)
 	_check(sim.fighters[0].status != FighterState.Status.ACTION and sim.fighters[0].pos != start,
 		"pressing attack out of the pen just walks")
-	# Walking is 50% faster in the courtyard, and not in the pen or in duels.
+	# Walking is 25% faster in the courtyard, and not in the pen or in duels.
 	var plain := CombatSim.new(Courtyard.duel_config(), 1)
 	plain.add_fighter(sim.fighters[0].stats, LAYOUT.spawn, 2)
 	var first := plain.fighters[0].pos
@@ -147,7 +147,7 @@ func _test_walking() -> void:
 	var fast_start := fast.fighters[0].pos
 	fast.step([light_walk] as Array[SimInput])
 	var fast_step := (fast.fighters[0].pos - fast_start).length()
-	_check(absf(fast_step / ref_step - 1.5) < 0.05, "walking is 50%% faster in the courtyard (%s vs %s)" % [fast_step, ref_step])
+	_check(absf(fast_step / ref_step - 1.25) < 0.05, "walking is 25%% faster in the courtyard (%s vs %s)" % [fast_step, ref_step])
 	fast.fighters[0].pos = LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX + Vector2i(-80, 0) * CombatSim.UNITS_PER_PX
 	var in_pen := fast.fighters[0].pos
 	fast.step([light_walk] as Array[SimInput])
@@ -472,7 +472,15 @@ func _test_tour(yard) -> void:
 	KingdomTour.save_path = "user://test_tour.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
 	yard.start_tour()
-	_check(yard.tour_active and yard.tour_index == 0 and not yard.helper.is_open(), "the tour starts at the first stop")
+	_check(yard.tour_card.is_open() and paused and not yard.tour_active and not yard.helper.is_open(),
+		"a tour with nothing finished opens on the welcome card")
+	yard.tour_card.close()
+	yard.tour_card.skipped.emit()
+	_check(not yard.tour_active and not paused and not yard.tour_card.is_open(), "Not now leaves the tour")
+	yard.start_tour()
+	yard.tour_card.close()
+	yard._on_tour_card()
+	_check(yard.tour_active and yard.tour_index == 0 and not paused, "the tour starts at the first stop")
 	yard.sim.fighters[0].pos = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	yard._physics_process(1.0 / 60.0)
 	_check(not yard.tour_card.is_open(), "no card away from the stop")
@@ -488,8 +496,25 @@ func _test_tour(yard) -> void:
 	_check(yard.tour_target() == LAYOUT.gatekeeper.grow(LAYOUT.reach / 2), "the last stop points at the Gatekeeper in the hall")
 	yard.tour_card.close()
 	yard._on_tour_card()
-	_check(not yard.tour_active, "finishing the last stop ends the tour")
+	_check(not yard.tour_active and yard.tour_card.is_open() and paused, "finishing the last stop ends the tour on a closing card")
+	yard.tour_card.close()
+	yard._on_tour_card()
+	_check(not paused, "the closing card resumes the game")
+	KingdomTour.save_path = "user://test_tour_offer.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	KingdomTour.offer_in_headless = true
+	_check(KingdomTour.should_offer(), "a new device is offered the tour")
+	KingdomTour.mark_offered()
+	_check(not KingdomTour.should_offer(), "the offer is made once")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	_check(KingdomTour.should_offer(), "a clean file offers again")
+	KingdomTour.offer_in_headless = false
+	_check(not KingdomTour.should_offer(), "never offered headless unless asked")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	KingdomTour.save_path = "user://test_tour.cfg"
 	yard.start_tour()
+	yard.tour_card.close()
+	yard._on_tour_card()
 	yard.use_spot(&"helper")
 	_check(not yard.tour_active, "talking to the Helper ends the tour")
 	yard.helper.close()
