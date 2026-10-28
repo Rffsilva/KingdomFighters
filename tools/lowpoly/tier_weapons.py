@@ -1010,6 +1010,19 @@ def rusty_dagger():
     return m
 
 
+def crystal_knife():
+    """The Assassin's icon: a short knife cut from one frost crystal, faceted
+    along its ridge, in a dark leather grip with a crystal pommel."""
+    m = shaft(1, -14, 2.2, LEATHER)
+    m += bands((-3, -7, -11), 2.5, BLACK_ICE, 1.2)
+    m += sphere((0, 0, 2.5), 3.0, 6, 3, ICE, glow=True)
+    m += box((0, 0, -15), (9, 3, 2.2), BLACK_ICE)
+    m += blade([(-3.4, -16), (3.4, -16), (4.6, -30), (2.0, -46), (0, -56), (-2.0, -46), (-4.6, -30)],
+               2.6, "#6fd8ff", inset=1.1)
+    m += lit(blade([(-1.2, -19), (1.2, -19), (1.6, -32), (0, -48), (-1.6, -32)], 3.4, ICE, inset=0.5))
+    return m
+
+
 def frostfang_kris():
     """A bone-hilted fang: a curved blade, a fang guard, notched back."""
     m = shaft(1, -14, 2.2, BONE)
