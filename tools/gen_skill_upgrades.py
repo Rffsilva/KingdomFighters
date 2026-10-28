@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes data/skill_upgrades.json: the Skill upgrade trees, the element table
+"""Writes data/skill_upgrades.json: the Skill upgrade trees, the status each Skill purpose
+puts on a target (Affliction)
 (docs/design/skill-upgrades.md). Every number is **Proposed**.
 
     python3 tools/gen_skill_upgrades.py
@@ -19,7 +20,7 @@ numbers (the vocabulary is SkillUpgrades.apply_fx):
   invuln    invulnerable frames added (from the first frame if it had none)
   poise     poise levels added
   move      +% distance moved
-  add_status    the Skill puts the status of its element on a target when it has none
+  add_status    the Skill puts the status of its purpose on a target when it has none
 """
 import json
 import os
@@ -27,20 +28,13 @@ import os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data/skill_upgrades.json")
 
-# damage type (art/style/effects.tres) -> tag, and the status Affliction adds
-ELEMENTS = {
-    "slash": ("Blade", "bleeding"),
-    "pierce": ("Blade", "bleeding"),
-    "blunt": ("Blunt", "staggered"),
-    "fire": ("Fire", "burning"),
-    "ice": ("Ice", "chilled"),
-    "nature": ("Nature", "poisoned"),
-    "lightning": ("Lightning", "dazed"),
-    "holy": ("Holy", "winded"),
-    "sacred": ("Holy", "winded"),
-    "arcane": ("Arcane", "bound"),
-    "ki": ("Ki", "winded"),
+# Skill purpose -> the status Affliction adds (what the status does, not an element)
+PURPOSE_STATUS = {
+    "control": "rooted", "zoning": "slowed", "mobility": "slowed", "starter": "slowed",
+    "extender": "slowed", "displacement": "slowed", "crowd": "burning", "burst": "staggered",
+    "finisher": "staggered", "reversal": "staggered", "poke": "bleeding",
 }
+DEFAULT_STATUS = "poisoned"
 
 # node id -> (tier, name, one line, fx); ids: a / b (tier I), a1 a2 b1 b2 (tier II), a1m a1n a2m a2n b1m b1n b2m b2n (Mutations, two each)
 ATTACK = {
@@ -51,11 +45,11 @@ ATTACK = {
     "b1": (2, "Tempo", "Costs less.", dict(cost=-25)),
     "b2": (2, "Resolve", "Guarded from the first frames.", dict(invuln=6, poise=1)),
     "a1m": (3, "Overreach", "Far wider.", dict(area=50)),
-    "a2m": (3, "Affliction", "Puts its element's status on whoever it hits, and hits harder.", dict(add_status=True, damage=25)),
+    "a2m": (3, "Affliction", "Puts a status that fits its job on whoever it hits, and hits harder.", dict(add_status=True, damage=25)),
     "b1m": (3, "Relentless", "Faster, cheaper and harder.", dict(startup=-3, recovery=-4, cost=-25, damage=15)),
     "b2m": (3, "Bulwark", "Long guard frames and a heavy hit.", dict(invuln=10, poise=1, damage=20)),
     "a1n": (3, "Shockwave", "A wide hit that staggers more.", dict(area=30, hitstun=6, damage=15)),
-    "a2n": (3, "Festering", "Puts its element's status on, for much longer.", dict(add_status=True, status=100, damage=15)),
+    "a2n": (3, "Festering", "Puts that status on, for much longer.", dict(add_status=True, status=100, damage=15)),
     "b1n": (3, "Thrift", "Much cheaper and quicker to recover.", dict(cost=-40, recovery=-3, damage=10)),
     "b2n": (3, "Unyielding", "A very long guard and a harder hit.", dict(invuln=14, damage=10)),
 }
@@ -82,7 +76,8 @@ def tree(nodes):
 
 def main():
     data = dict(
-        elements={k: dict(status=v[1]) for k, v in ELEMENTS.items()},
+        purpose_status=PURPOSE_STATUS,
+        default_status=DEFAULT_STATUS,
         trees=dict(attack=tree(ATTACK), support=tree(SUPPORT)),
     )
     with open(OUT, "w") as f:
