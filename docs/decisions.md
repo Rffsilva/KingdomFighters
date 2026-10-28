@@ -521,3 +521,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-28: The main menu has an **Online** entry again (second, after Play), going straight to the Online lobby (`online.tscn`, the Herald's path). Ricardo asked for it back after Play replaced Kingdom.
 
 - 2026-10-28: **Chests are never lost to the idle close** (Ricardo: players were kicked out of the dungeon and lost their loot). A won dungeon with an unopened chest stays live until it is opened or closed at the Gatekeeper; a chest is marked taken only when it was paid; a server stop keeps the dungeon and opens cut-off players' chests; the idle clock ignores server downtime.
+
+- 2026-10-28: **Dungeon lag on the server** (Ricardo: dungeons still get laggy after a while). Found that the server only relays a descent and the sim does not slow down over time; fixed the server's socket behavior (no-delay, bigger buffers, lossy input relays, flush per tick, `WsServer`); the rest needs the Fly card (trial stops) and a real-browser profile. Details in [design/server.md](design/server.md#lag-and-the-server-2026-10-28).

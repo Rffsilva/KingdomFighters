@@ -123,3 +123,10 @@ Ricardo: "do it as well" (the server running the courtyard). `ServerCourtyard` (
 - Cost: a fighter is about 0.2 ms a tick, so a room of 8 is under 2 ms; a room with nobody in it costs nothing. Needs a server release.
 - Test: `tests/test_server_courtyard.gd` (honest players are followed and never corrected, a made up position is corrected and not followed, the pen, the player's side takes the correction, a leaver is out).
 
+
+
+## Lag and the server (2026-10-28)
+Ricardo's play test: co-op dungeons get laggy after a while. What was found (see [todo.md](../todo.md)):
+- A co-op descent is **not** run by the server: each player's browser plays the dungeon on rollback netcode and the server relays the `Q|` packets (`DungeonReferee.trusting`, no copy). So a bigger machine speeds up the relay, not the fights. `tools/dungeon_soak.gd -- ticks=60000` shows the sim itself does not slow down over time (about 2.4 ms a tick with 37 fighters on a desktop; the web build is several times slower).
+- The server's sockets: accepted connections now have **TCP no-delay**, 512 KB buffers, the game's input and position messages (`inp` channel) are **dropped for a client that already has 16 KB waiting** (`WsServer.send_lossy`; they are sent again every tick, so a fresh one beats a queue of old ones, and a slow tab no longer falls further behind with time), and each tick's messages are **flushed at the end of the tick** (`WsServer.flush`) instead of at the next frame. Control messages are never dropped. `tests/test_ws_backpressure.gd`.
+- The Fly machine is the trial plan's (stops every 5 minutes until a card is added) on **shared-cpu-1x, 512 MB**, which is throttled once its burst is used. Fly prices (check fly.io/docs/about/pricing): shared-cpu-1x 512 MB about $3.5 a month; shared-cpu-2x 1 GB about $8; performance-1x 2 GB about $32 (a dedicated CPU, never throttled). Region `ams` stays right for the players in Europe; a second region only helps players far from it. Memory has been flat at about 160 MB, so RAM is not the limit.

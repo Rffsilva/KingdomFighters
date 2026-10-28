@@ -161,6 +161,8 @@ func tick() -> void:
 		if _waiting[id] > GREETING_TICKS:
 			_waiting.erase(id)
 			ws.kick(id)
+	# What this tick sent leaves now, not at the next frame.
+	ws.flush()
 
 
 func players() -> int:
@@ -508,4 +510,9 @@ func _account_disabled(account_id: int) -> void:
 
 
 func _send_to(id: int, channel: String, text: String) -> void:
-	ws.send(id, ("c" if channel == "ctl" else "i") + text)
+	if channel == "ctl":
+		ws.send(id, "c" + text)
+	else:
+		# Inputs and positions are sent again every tick: a client that is behind
+		# gets the newest, not a queue of old ones.
+		ws.send_lossy(id, "i" + text)
