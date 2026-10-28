@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|tree|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
-## training: the Training Room's menu on the Character tab;
+## training: the Training Room's menu on the Character tab (tab=Presets for the presets);
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
 ## chest_armor: the same on its Chest slot; chest_skills: the Skills tab with
@@ -379,7 +379,8 @@ func _process(_delta: float) -> bool:
 		_room.sim.gold = 245
 	if _frames == 8 and _room and _mode == "dropdown":
 		_room.menu.open()
-		_room.menu._tabs.current_tab = _room.menu._tabs.get_tab_idx_from_control(_room.menu._tabs.get_node("Character"))
+		var tab: String = _args.get("tab", "Character")
+		_room.menu._tabs.current_tab = _room.menu._tabs.get_tab_idx_from_control(_room.menu._tabs.get_node(tab))
 	if _frames == 14 and _room and _mode == "dropdown":
 		for n in _room.menu.find_children("*", "OptionButton", true, false):
 			var ob: OptionButton = n
@@ -388,7 +389,8 @@ func _process(_delta: float) -> bool:
 				break
 	if _frames == 5 and _room and _mode == "training":
 		_room.menu.open()
-		_room.menu._tabs.current_tab = _room.menu._tabs.get_tab_idx_from_control(_room.menu._tabs.get_node("Character"))
+		var tab: String = _args.get("tab", "Character")
+		_room.menu._tabs.current_tab = _room.menu._tabs.get_tab_idx_from_control(_room.menu._tabs.get_node(tab))
 	if _frames == 3 and _chest:
 		_chest.open(_roster, 0)
 		if _mode == "chest_skills":

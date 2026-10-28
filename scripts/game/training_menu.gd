@@ -23,6 +23,9 @@ const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30]
 const ICON_SIDE := 32
 ## The width of the Character tab's gems label, in pixels.
 const GEMS_WIDTH := 520
+## The Presets tab's tile grid.
+const PRESET_COLUMNS := 4
+const PRESET_TILE := 54
 const TrainingRoom := preload("res://scripts/game/training_room.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
@@ -280,30 +283,118 @@ func _build_training_tab() -> Control:
 
 
 func _build_presets_tab() -> Control:
+	var page := HBoxContainer.new()
+	page.name = "Presets"
+	page.add_theme_constant_override("separation", 14)
 	var scroll := ScrollContainer.new()
-	scroll.name = "Presets"
 	scroll.follow_focus = true
-	var column := VBoxContainer.new()
-	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 14)
-	scroll.add_child(column)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(PRESET_COLUMNS * (PRESET_TILE + 6) + 12, 0)
+	page.add_child(scroll)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 6)
+	scroll.add_child(left)
+	var detail := VBoxContainer.new()
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.add_theme_constant_override("separation", 8)
+	page.add_child(detail)
+	var title := _label("")
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 22)
+	detail.add_child(title)
+	var body := _label("")
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD
+	detail.add_child(body)
+	var load_hint := _label("")
+	load_hint.add_theme_color_override("font_color", STYLE.grace_pale)
+	detail.add_child(load_hint)
 	var characters := CharacterRoster.playable(TrainingRoom.CATALOG.presets, TrainingRoom.PLAYER)
-	if not characters.is_empty():
-		var heading := _label("Your characters (from the Characters screen; gear from the closest archetype until picked)")
-		heading.autowrap_mode = TextServer.AUTOWRAP_WORD
-		column.add_child(heading)
-	for p in characters + TrainingRoom.CATALOG.presets:
-		if p == TrainingRoom.CATALOG.presets[0] and not characters.is_empty():
-			column.add_child(_label("Archetype presets"))
-		var load := Button.new()
-		load.text = ("Load %s" if p in characters else "Load the %s") % p.display_name
-		load.custom_minimum_size = Vector2(0, 44)
-		load.pressed.connect(_load_preset.bind(p))
-		column.add_child(load)
-		var summary := _label(preset_summary(p))
-		summary.autowrap_mode = TextServer.AUTOWRAP_WORD
-		column.add_child(summary)
-	return scroll
+	var presets := _by_archetype(TrainingRoom.CATALOG.presets)
+	for group in [["Your characters", characters], ["Presets", presets]]:
+		if group[1].is_empty():
+			continue
+		if not characters.is_empty():
+			left.add_child(_label(group[0]))
+		var grid := GridContainer.new()
+		grid.columns = PRESET_COLUMNS
+		grid.add_theme_constant_override("h_separation", 6)
+		grid.add_theme_constant_override("v_separation", 6)
+		left.add_child(grid)
+		for p in group[1]:
+			var tile := ItemTile.of(p.main_hand(), 0, "", PRESET_TILE)
+			tile.pressed.connect(_load_preset.bind(p))
+			tile.focus_entered.connect(func():
+				title.text = p.display_name
+				body.text = preset_card(p, p in characters)
+				load_hint.text = "%s loads it." % Gamepads.button_name(JOY_BUTTON_A))
+			grid.add_child(tile)
+	return page
+
+
+## The name the worn pieces share ("Jotun King" for "Jotun King Helm" and the
+## rest), or the first piece's when they share none.
+static func _armor_set_name(worn: PackedStringArray) -> String:
+	var words := worn[0].split(" ")
+	var shared := 0
+	while shared < words.size() - 1 and worn.size() > 1:
+		var ok := true
+		for w in worn:
+			var other := w.split(" ")
+			if shared >= other.size() or other[shared] != words[shared]:
+				ok = false
+		if not ok:
+			break
+		shared += 1
+	return " ".join(words.slice(0, shared)) if shared > 0 else worn[0]
+
+
+## The presets with the same archetype side by side (the first word of the
+## name), in the order the archetypes first appear.
+static func _by_archetype(presets: Array[FighterStats]) -> Array[FighterStats]:
+	var order: Array[String] = []
+	for p in presets:
+		var key := p.display_name.get_slice(" ", 0)
+		if key not in order:
+			order.append(key)
+	var out: Array[FighterStats] = []
+	for key in order:
+		for p in presets:
+			if p.display_name.get_slice(" ", 0) == key:
+				out.append(p)
+	return out
+
+
+## The short card shown for the focused preset: weapons, armor, stats, the
+## totals they give and the equipped Skills.
+static func preset_card(p: FighterStats, is_character := false) -> String:
+	var rules: StatRules = TrainingRoom.CONFIG.stat_rules if TrainingRoom.CONFIG.stat_rules else StatRules.new()
+	var stats := PackedStringArray()
+	for k in TrainingRoom.STAT_KEYS.size():
+		var v := int(p.get(TrainingRoom.STAT_KEYS[k]))
+		if v > 0:
+			stats.append("%s %d" % [TrainingRoom.STAT_NAMES[k], v])
+	var hands := PackedStringArray()
+	for w in [p.main_hand(), p.off_hand]:
+		if w:
+			hands.append(w.display_name)
+	var worn := PackedStringArray()
+	for piece in p.armor():
+		worn.append(piece.display_name)
+	var totals := "Health %d  Mana %d  Stamina %d" % [rules.max_health(p), rules.max_mana(p), rules.max_stamina(p)]
+	if p.max_barrier(rules) > 0:
+		totals += "  Barrier %d" % p.max_barrier(rules)
+	if p.total_defense(rules) > 0:
+		totals += "  Defense %d" % p.total_defense(rules)
+	var lines := PackedStringArray(["Level %d  ·  %s" % [p.level, ", ".join(stats) if not stats.is_empty() else "no stats"]])
+	lines.append("Weapons: %s" % (" + ".join(hands) if not hands.is_empty() else "Fists"))
+	lines.append("Armor: %s" % (_armor_set_name(worn) if not worn.is_empty() else "none"))
+	lines.append(totals)
+	lines.append("Specials: %s" % _names(p.specials_of()))
+	lines.append("Super: %s" % _names(p.supers_of()))
+	lines.append("Ultimate: %s" % (p.ultimate_of().display_name if p.ultimate_of() else "None"))
+	if is_character:
+		lines.append("Gear from the closest archetype until picked.")
+	return "\n".join(lines)
 
 
 ## What a preset carries: its level and stats, what they give, its armor,
