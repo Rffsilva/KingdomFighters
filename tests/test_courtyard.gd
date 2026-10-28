@@ -79,19 +79,36 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"arena", &"duel_pit", &"dungeon", &"online", &"hall_stairs", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
-		"the Arena, the Dungeon, the hall's stairs and Gatekeeper, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
-	# The gate hall: reached from the Dungeon door's stairs, walled in, with the Gatekeeper behind his lectern.
-	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door]:
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"stands", &"duel0", &"duel1"],
+		"the four yards' handlers, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
+	# The yards behind the keep's gates: open ground inside, walled in, a handler behind each lectern.
+	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door, LAYOUT.spawn_arena, LAYOUT.spawn_duel_pit]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
-	_check(LAYOUT.in_hall(LAYOUT.hall_arrival) and not LAYOUT.in_hall(LAYOUT.spawn), "the hall is east of the castle")
-	_check(Courtyard.spot_at(LAYOUT.hall_arrival).is_empty(), "the stairs down land in open ground")
-	_check(LAYOUT.hall.encloses(LAYOUT.hall_stairs), "the stairs up are in the hall")
-	_check(LAYOUT.castle_wall in walls and LAYOUT.hall_north() in walls and LAYOUT.hall_south() in walls
-		and LAYOUT.gatekeeper in walls, "the hall is walled and the lectern is solid")
+	_check(LAYOUT.in_hall(LAYOUT.hall_arrival) and not LAYOUT.in_hall(LAYOUT.spawn), "the gate hall is the Dungeon's yard, north of the keep")
+	_check(Courtyard.spot_at(LAYOUT.hall_arrival).is_empty(), "coming back from a dungeon lands in open ground")
+	_check(LAYOUT.hall_north() in walls and LAYOUT.gatekeeper in walls and LAYOUT.arena_master in walls
+		and LAYOUT.pit_marshal in walls and LAYOUT.herald in walls, "the yards are walled and the lecterns are solid")
 	_check(LAYOUT.bounds.encloses(LAYOUT.hall), "the hall is inside the castle's ground")
-	_check(LAYOUT.armory in walls and LAYOUT.keep_wall in walls, "the Armory and the keep are solid")
+	_check(LAYOUT.hall == LAYOUT.yard_rect(LAYOUT.dungeon_door_x), "the gate hall is the Dungeon door's yard")
+	for door in LAYOUT.yard_doors():
+		var yard := LAYOUT.yard_rect(door.x)
+		_check(LAYOUT.yard_at(yard.get_center()) == door.id, "%s's yard is found" % door.id)
+		_check(yard.encloses(LAYOUT.lectern_of(door.id)), "%s's lectern is in its yard" % door.id)
+		# Walk from the front of the gate to the lectern: the gate is a real way in.
+		var sim := Courtyard.make_sim(CharacterSheet.new())
+		sim.fighters[0].pos = Vector2i(door.x, LAYOUT.keep_wall.end.y + 60) * CombatSim.UNITS_PER_PX
+		_walk(sim, 6, 700)
+		var at: Vector2i = sim.fighters[0].pos / CombatSim.UNITS_PER_PX
+		_check(yard.has_point(at), "walking north through the %s gate reaches its yard (at %s)" % [door.id, at])
+		_check(Courtyard.spot_at(at).get("id", &"") == door.id or at.y < LAYOUT.lectern_of(door.id).end.y + 100,
+			"and the handler's lectern")
+	# The walls between: a fighter walking north beside a gate stops at the keep.
+	var blocked := Courtyard.make_sim(CharacterSheet.new())
+	blocked.fighters[0].pos = Vector2i(LAYOUT.arena_door_x + 200, LAYOUT.keep_wall.end.y + 60) * CombatSim.UNITS_PER_PX
+	_walk(blocked, 6, 300)
+	_check(blocked.fighters[0].pos.y / CombatSim.UNITS_PER_PX >= LAYOUT.keep_wall.end.y, "the keep's wall is solid beside the gates")
+	_check(LAYOUT.armory in walls and LAYOUT.keep_segments()[0] in walls, "the Armory and the keep are solid")
 	_check(not (LAYOUT.helper in walls), "the Helper is not solid (the server's walls don't list him)")
 	_check(Courtyard.start_point(&"helper") == LAYOUT.spawn_helper, "back from the Helper the character stands by him")
 	_check(Courtyard.spot_at(LAYOUT.spawn_helper).get("id", &"") == &"helper", "the Helper can be used from where the character returns")
@@ -334,10 +351,10 @@ func _test_scene() -> void:
 	yard.sim.fighters[0].pos = LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX - Vector2i(80, 0) * CombatSim.UNITS_PER_PX
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.in_pen and yard.view.show_hud, "the fight HUD in the pen")
-	yard.sim.fighters[0].pos = LAYOUT.door_spot(LAYOUT.arena_door_x).get_center() * CombatSim.UNITS_PER_PX
+	yard.sim.fighters[0].pos = LAYOUT.arena_master.grow(LAYOUT.reach / 2).get_center() * CombatSim.UNITS_PER_PX
 	yard._physics_process(1.0 / 60.0)
-	_check(yard.spot.get("id") == &"arena", "standing at the Arena's door")
-	_check(yard.arena_blocked() == "", "the Arena's door is open")
+	_check(yard.spot.get("id") == &"arena", "standing at the Arena Master's lectern")
+	_check(yard.arena_blocked() == "", "the Arena is open")
 	_check(yard.duel_pit_blocked() == "", "the Duel Pit's door is always open")
 	# The Training pen page: a change starts the pen again with the dummy it names.
 	var pen: PenOptions = yard.pen_options
@@ -365,8 +382,8 @@ func _test_scene() -> void:
 	yard.pen_options = PenOptions.new()
 	yard.menu.pen = yard.pen_options
 	yard._on_pen_changed()
-	yard.use_spot(&"dungeon")
-	_check(LAYOUT.in_hall(yard.feet()) and yard.feet() == LAYOUT.hall_arrival, "the Dungeon door's stairs lead down to the gate hall")
+	yard.teleport(LAYOUT.hall_arrival, &"hall")
+	_check(LAYOUT.in_hall(yard.feet()) and yard.feet() == LAYOUT.hall_arrival, "back from a dungeon the character is in the gate hall")
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.place == "Gate hall", "the hall has its own name")
 	_check(yard.staging_text() == "In the staging area: 1 of %d" % DungeonRun.MAX_PARTY, "the hall counts who is in the staging area")
@@ -377,8 +394,6 @@ func _test_scene() -> void:
 	_check(not yard.menu.is_open(), "Esc doesn't open the menu over the Gatekeeper")
 	yard.gate.close()
 	_check(not paused, "closing the Gatekeeper's menu resumes")
-	yard.use_spot(&"hall_stairs")
-	_check(yard.feet() == LAYOUT.spawn_door and not LAYOUT.in_hall(yard.feet()), "the stairs up lead back to the courtyard")
 	yard.use_spot(&"armory")
 	_check(yard.chest.visible and paused and yard.chest.sheet == yard.character, "the chest opens its menu, the courtyard waits")
 	var maul: WeaponData = load("res://data/weapons/greatmaul/greatmaul.tres")
@@ -463,9 +478,7 @@ func _test_tour(yard) -> void:
 	_check(tour.progress(KingdomTour.read_done()) == Vector2i(1, tour.stops.size()), "progress counts finished stops")
 	_check(tour.first_unfinished(KingdomTour.read_done()) == 1, "the tour resumes at the first unfinished stop")
 	yard.tour_index = tour.stops.size() - 1
-	_check(yard.tour_target() == LAYOUT.door_spot(LAYOUT.dungeon_door_x), "the hall's stop points at the Dungeon door first")
-	yard.sim.fighters[0].pos = LAYOUT.hall_arrival * CombatSim.UNITS_PER_PX
-	_check(yard.tour_target() == LAYOUT.gatekeeper.grow(LAYOUT.reach / 2), "and at the Gatekeeper in the hall")
+	_check(yard.tour_target() == LAYOUT.gatekeeper.grow(LAYOUT.reach / 2), "the last stop points at the Gatekeeper in the hall")
 	yard.tour_card.close()
 	yard._on_tour_card()
 	_check(not yard.tour_active, "finishing the last stop ends the tour")

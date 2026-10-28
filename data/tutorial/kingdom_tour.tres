@@ -56,17 +56,16 @@ script = ExtResource("2_stop")
 id = &"arena"
 spot = &"arena"
 title = "The Arena"
-intro = "The Arena door leads to waves of soldiers in rounds of 5, with a hard wave every round. It never ends: it only gets harder. You get a chest only if you walk out. The Duel Pit door beside it is for duels against a friend on a second gamepad (the AI is in Versus). The Training pen's page in the Esc menu sets the dummy and endless Stamina, Mana and Super gauge for limit tests. Press {use} to enter when you are ready."
-instruction = "Walk to the Arena door in the keep's wall, on the left."
+intro = "The Arena Master, in the yard behind the Arena door, sends you to waves of soldiers in rounds of 5, with a hard wave every round. It never ends: it only gets harder. You get a chest only if you walk out. The Duel Pit door next to it has its own yard and Pit Marshal, for duels against a friend on a second gamepad (the AI is in Versus). The Training pen's page in the Esc menu sets the dummy and endless Stamina, Mana and Super gauge for limit tests. Press {use} by the Arena Master to enter when you are ready."
+instruction = "Walk through the Arena gate in the keep's wall (red banners, on the left) and up to the Arena Master's lectern."
 
 [sub_resource type="Resource" id="stop_7"]
 script = ExtResource("2_stop")
 id = &"dungeon"
 spot = &"gatekeeper"
-via = &"dungeon"
 title = "The Dungeon"
-intro = "The Dungeon door's stairs lead down to the gate hall. The Gatekeeper there picks the dungeon and its floor, and the monsters' level. At a floor's end an end chest waits: break it with {use} and its loot lands in your Armory. Kills and the chest give XP for the Trainer. Up to 4 friends can go down together online."
-instruction = "Take the Dungeon door in the keep's wall (right) and press {use}, then walk to the Gatekeeper's lectern in the gate hall."
+intro = "The Dungeon gate in the keep's wall opens on the gate hall, the Dungeon's yard. The Gatekeeper there picks the dungeon and its floor, and the monsters' level. At a floor's end an end chest waits: break it with {use} and its loot lands in your Armory. Kills and the chest give XP for the Trainer. Up to 4 friends can go down together online."
+instruction = "Walk through the Dungeon gate in the keep's wall (right, green lights) to the Gatekeeper's lectern in the gate hall."
 
 [resource]
 script = ExtResource("1_tour")

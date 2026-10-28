@@ -7,48 +7,52 @@ extends Resource
 ## fences, the well and the chest are solid (SimConfig.walls); the places the
 ## character can use are `spots`.
 
-## The ground of the castle, the gate hall at its east end included. The sim's
-## arena is as wide as its left and right sides (see half_width); the east
-## border is a solid wall past `bounds`.
-@export var bounds := Rect2i(-1560, -520, 3140, 1240)
-## The keep's wall along the back of the courtyard: its front face is where
-## the Arena and Dungeon doors open.
+## The ground of the castle, the four yards behind the keep's wall included.
+## The sim's arena is as wide as its left and right sides (see half_width);
+## the east border is a solid wall past `bounds`.
+@export var bounds := Rect2i(-1560, -1060, 2380, 1780)
+## The keep's wall along the back of the courtyard. It is low (a gate in it
+## leads to each yard); the doors open in it at `door_x`.
 @export var keep_wall := Rect2i(-1560, -520, 2380, 70)
-## The Arena's and the Dungeon's doors in the keep's wall: their middle (x)
-## and width.
-@export var arena_door_x := -380
-@export var dungeon_door_x := 380
-## The Duel Pit's door, between them (player vs player duels; AI opponents are in Versus).
+## The four doors in the keep's wall: their middle (x). Each is a real gate
+## (door_width wide) into the yard behind it: the character walks through.
+@export var online_door_x := -720
+@export var arena_door_x := -360
+## The Duel Pit's door (player vs player duels; AI opponents are in Versus).
 @export var duel_pit_door_x := 0
-## The Online door (2026-10-27, it was a main menu entry): the courtyard shared
-## with friends. In the keep's wall, west of the Arena.
-@export var online_door_x := -700
+@export var dungeon_door_x := 360
 @export var door_width := 120
 ## How far in front of a door, chest or gate the character can use it.
 @export var reach := 70
 
-## The castle's east wall, 120 thick: the courtyard ends here, and the gate
-## hall lies beyond it. Nobody walks through it; the Dungeon door's stairs
-## lead down to the hall (see `hall`).
-@export var castle_wall := Rect2i(820, -520, 120, 1240)
-## The dungeon's gate hall, east of the castle: the staging area where the
-## party gathers before it descends. Its walls are the slabs north and south
-## of it (see hall_north, hall_south) and the castle's wall to the west.
-@export var hall := Rect2i(940, -330, 640, 560)
-## Where the character appears coming down the Dungeon door's stairs, and the
-## stairs back up (a spot) on the hall's west side.
-@export var hall_arrival := Vector2i(1090, -50)
-@export var hall_stairs := Rect2i(950, -130, 80, 160)
-## The Gatekeeper's lectern (the NPC stands behind it, to the north), in
-## front of the great gate in the hall's north wall: where the party picks
-## its dungeon and level and goes down (dungeon_gate.gd).
-@export var gatekeeper := Rect2i(1210, -150, 80, 30)
-## The great gate's middle (x) in the hall's north wall, and its width.
-@export var great_gate_x := 1250
+## The yards behind the keep (2026-10-28): each door leads to a staging area
+## of its own, `yard_width` wide, from `yard_top` down to the keep's wall,
+## with its handler's lectern at the back. The party gathers there. A solid
+## wall `yard_wall` thick stands between two yards.
+@export var yard_width := 320
+@export var yard_top := -1000
+@export var yard_wall := 40
+## The Dungeon yard, the gate hall: where the party gathers before it
+## descends (the yard of `dungeon_door_x`, see yard_rect).
+@export var hall := Rect2i(200, -1000, 320, 480)
+## Where the character appears coming back from a dungeon: in front of the
+## Gatekeeper, and in front of the door the Dungeon yard opens from.
+@export var hall_arrival := Vector2i(360, -760)
+@export var spawn_door := Vector2i(360, -400)
+## The handlers' lecterns (the NPC stands behind each, to the north), one per
+## yard, at the back of it: the Online Herald, the Arena Master, the Pit
+## Marshal and the Gatekeeper (dungeon_gate.gd), in front of the great gate in
+## the back wall.
+@export var herald := Rect2i(-760, -840, 80, 30)
+@export var arena_master := Rect2i(-400, -840, 80, 30)
+@export var pit_marshal := Rect2i(-40, -840, 80, 30)
+@export var gatekeeper := Rect2i(320, -840, 80, 30)
+## The great gate's middle (x) in the back wall of the Dungeon yard, and its width.
+@export var great_gate_x := 360
 @export var great_gate_width := 200
-## Where the character appears coming back up the stairs: in front of the
-## Dungeon door.
-@export var spawn_door := Vector2i(380, -340)
+## Where the character appears coming back from the Arena or the Duel Pit.
+@export var spawn_arena := Vector2i(-360, -760)
+@export var spawn_duel_pit := Vector2i(0, -760)
 
 ## The training pen: the ground inside its fence, where the fight kit works.
 ## Its gate is a gap in the left side of the fence, from gate_top to
@@ -121,21 +125,41 @@ extends Resource
 @export var spawn_helper := Vector2i(-300, -250)
 
 
-## The doors' ground in front of the keep's wall, where the character uses
-## them: Arena first, then Dungeon, then Online.
-func door_spot(x: int) -> Rect2i:
-	return Rect2i(x - door_width / 2, keep_wall.end.y, door_width, reach)
+## The x of the middle of each yard's door, west to east, with the id of the
+## yard's handler spot.
+func yard_doors() -> Array[Dictionary]:
+	return [
+		{"id": &"online", "x": online_door_x},
+		{"id": &"arena", "x": arena_door_x},
+		{"id": &"duel_pit", "x": duel_pit_door_x},
+		{"id": &"dungeon", "x": dungeon_door_x},
+	]
+
+
+## The ground of the yard behind the door at `x`.
+func yard_rect(x: int) -> Rect2i:
+	return Rect2i(x - yard_width / 2, yard_top, yard_width, keep_wall.position.y - yard_top)
+
+
+## The lectern of a yard's handler by the handler's spot id.
+func lectern_of(id: StringName) -> Rect2i:
+	match id:
+		&"online":
+			return herald
+		&"arena":
+			return arena_master
+		&"duel_pit":
+			return pit_marshal
+	return gatekeeper
 
 
 ## The places the character can use: {id, name, area (Rect2i the character's
-## feet must be in)}. The pen's gate isn't one: walking in is enough.
+## feet must be in)}. The doors aren't one: walking in is enough.
 func spots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
-		{"id": &"arena", "name": "Arena", "area": door_spot(arena_door_x)},
-		{"id": &"duel_pit", "name": "Duel Pit", "area": door_spot(duel_pit_door_x)},
-		{"id": &"dungeon", "name": "Dungeon", "area": door_spot(dungeon_door_x)},
-		{"id": &"online", "name": "Online", "area": door_spot(online_door_x)},
-		{"id": &"hall_stairs", "name": "Stairs up", "area": hall_stairs},
+		{"id": &"online", "name": "Herald", "area": herald.grow(reach / 2)},
+		{"id": &"arena", "name": "Arena Master", "area": arena_master.grow(reach / 2)},
+		{"id": &"duel_pit", "name": "Pit Marshal", "area": pit_marshal.grow(reach / 2)},
 		{"id": &"gatekeeper", "name": "Gatekeeper", "area": gatekeeper.grow(reach / 2)},
 		{"id": &"armory", "name": "Armory", "area": armory.grow(reach / 2)},
 		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
@@ -190,19 +214,57 @@ func duel_fence() -> Array[Rect2i]:
 	return out
 
 
-## The slabs of wall north and south of the gate hall (the castle's top and
-## bottom rows beyond the castle wall).
+## The wall along the back of the yards (tall, dressed stone), and the solid
+## masses of the keep to the west and east of the yards.
 func hall_north() -> Rect2i:
-	return Rect2i(hall.position.x, bounds.position.y, hall.size.x, hall.position.y - bounds.position.y)
+	return Rect2i(bounds.position.x, bounds.position.y, bounds.size.x, yard_top - bounds.position.y)
 
 
-func hall_south() -> Rect2i:
-	return Rect2i(hall.position.x, hall.end.y, hall.size.x, bounds.end.y - hall.end.y)
+func keep_west() -> Rect2i:
+	var edge := yard_rect(online_door_x).position.x
+	return Rect2i(bounds.position.x, yard_top, edge - bounds.position.x, keep_wall.end.y - yard_top)
 
 
-## Whether a point (pixels) is in the gate hall: the staging area.
+func keep_east() -> Rect2i:
+	var edge := yard_rect(dungeon_door_x).end.x
+	return Rect2i(edge, yard_top, bounds.end.x - edge, keep_wall.end.y - yard_top)
+
+
+## The walls between two yards, west to east.
+func yard_dividers() -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	var doors := yard_doors()
+	for k in doors.size() - 1:
+		var left := yard_rect(doors[k].x)
+		var right := yard_rect(doors[k + 1].x)
+		out.append(Rect2i(left.end.x, yard_top, right.position.x - left.end.x, keep_wall.position.y - yard_top))
+	return out
+
+
+## The keep's wall in pieces between the gates: [x from, x to] by door.
+func keep_segments() -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	var from := keep_wall.position.x
+	for door in yard_doors():
+		var gap: int = door.x - door_width / 2
+		out.append(Rect2i(from, keep_wall.position.y, gap - from, keep_wall.size.y))
+		from = door.x + door_width / 2
+	out.append(Rect2i(from, keep_wall.position.y, keep_wall.end.x - from, keep_wall.size.y))
+	return out
+
+
+## Whether a point (pixels) is in a yard (the Dungeon's is the gate hall).
 func in_hall(p: Vector2i) -> bool:
 	return hall.has_point(p)
+
+
+## The id of the yard a point (pixels) is in ("online", "arena", "duel_pit"
+## or "dungeon"), or &"".
+func yard_at(p: Vector2i) -> StringName:
+	for door in yard_doors():
+		if yard_rect(door.x).has_point(p):
+			return door.id
+	return &""
 
 
 ## The wall along the east edge, and everything beyond it.
@@ -210,10 +272,18 @@ func east_wall() -> Rect2i:
 	return Rect2i(bounds.end.x, bounds.position.y, bounds.size.x, bounds.size.y)
 
 
+## The ground south of the castle, solid (the sim's arena is as tall above
+## the middle as below it).
+func south_wall() -> Rect2i:
+	return Rect2i(bounds.position.x, bounds.end.y, bounds.size.x, half_height() - bounds.end.y)
+
+
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [keep_wall, stands, armory, gemsmith, blacksmith, kingdom_bank, trainer, well, east_wall(), castle_wall, hall_north(),
-		hall_south(), gatekeeper]
+	var out: Array[Rect2i] = [stands, armory, gemsmith, blacksmith, kingdom_bank, trainer, well, east_wall(), south_wall(),
+		hall_north(), keep_west(), keep_east(), gatekeeper, herald, arena_master, pit_marshal]
+	out.append_array(keep_segments())
+	out.append_array(yard_dividers())
 	out.append_array(fence())
 	out.append_array(duel_fence())
 	return out
