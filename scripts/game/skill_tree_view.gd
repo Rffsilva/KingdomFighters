@@ -288,7 +288,7 @@ func _press(id: String) -> void:
 	if skill == null:
 		return
 	if _state(id, sheet.upgrade_picks(skill)) != "next" or not can_pick:
-		SoundPlayer.sfx(&"ui_error")
+		SoundPlayer.sfx(&"ui_error", 0.6)
 		return
 	SoundPlayer.sfx(&"ui_select")
 	picked.emit(skill, id)

@@ -167,7 +167,7 @@ func _remote_move(piece: LootItem, putting: bool) -> bool:
 
 func _refused(why: String) -> bool:
 	message = why
-	SoundPlayer.sfx(&"ui_error")
+	SoundPlayer.sfx(&"ui_error", 0.6)
 	if visible:
 		_refresh(false)
 	return false

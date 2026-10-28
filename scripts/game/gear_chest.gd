@@ -699,7 +699,7 @@ func _stat_label(text: String, color: Color, align: HorizontalAlignment) -> Labe
 ## Tells the player why a pick was refused.
 func _say(text: String) -> void:
 	_info.text = text
-	SoundPlayer.sfx(&"ui_error")
+	SoundPlayer.sfx(&"ui_error", 0.6)
 
 
 func _equipment_info(p: FighterStats) -> String:
