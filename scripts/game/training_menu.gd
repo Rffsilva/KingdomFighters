@@ -410,6 +410,7 @@ func _build_character_tab() -> Control:
 	var scroll := ScrollContainer.new()
 	scroll.name = "Character"
 	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -535,6 +536,9 @@ func _add_choice(grid: GridContainer, label: String, options: Array, selected: i
 			choice.add_item(options[k])
 	choice.selected = selected
 	choice.custom_minimum_size = Vector2(260, 44)
+	# Long item names are cut, not widening the page past its labels.
+	choice.fit_to_longest_item = false
+	choice.clip_text = true
 	# Opens when the finger lifts, so a drag that starts on it scrolls the tab.
 	choice.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 	choice.item_selected.connect(on_change)
