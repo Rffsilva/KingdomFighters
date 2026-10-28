@@ -177,6 +177,11 @@ var _painter := CharacterPainter.new(RIG)
 var _painters := {}
 ## Per fighter: {"pos": last position, "ticks": ticks spent walking}.
 var _walking := {}
+## Per fighter: ticks it has lain dead (view only; the body fades after).
+var _dead_ticks := {}
+## An enemy's body lies this long after its fall, then fades over the next ticks.
+const CORPSE_LINGER_TICKS := 120
+const CORPSE_FADE_TICKS := 60
 ## The floor is drawn once into its own texture (the stones alone were more
 ## than a thousand draw calls a frame), redrawn only when the screen or the
 ## arena changes, and shown behind everything else.
@@ -282,6 +287,7 @@ func clear_popups() -> void:
 	_sky_strike_serials.clear()
 	_combos.clear()
 	_walking.clear()
+	_dead_ticks.clear()
 	_painter.forget_fighters()
 	for other in _painters.values():
 		other.forget_fighters()
@@ -338,6 +344,11 @@ func on_step(events: Array[Dictionary]) -> void:
 		w.ticks = w.ticks + 1 if walking else 0
 		w.pos = f.pos
 		_walking[i] = w
+	for i in sim.fighters.size():
+		if sim.fighters[i].lies_dead():
+			_dead_ticks[i] = _dead_ticks.get(i, 0) + 1
+		else:
+			_dead_ticks.erase(i)
 	for i in sim.fighters.size():
 		var hits := sim.fighters[i].combo_hits
 		# A defeated fighter keeps its last count; that isn't a combo going on.
@@ -626,7 +637,19 @@ func _head_top(f: FighterState) -> float:
 	return _painter_of(f).head_top()
 
 
+## How much of an enemy's body is left (1 to 0) once it has lain dead a while.
+## Players and unit-less fighters (the dummy) keep their bodies.
+func corpse_opacity(i: int, f: FighterState) -> float:
+	if f.stats.unit == null or not f.lies_dead():
+		return 1.0
+	var over: int = _dead_ticks.get(i, 0) - CORPSE_LINGER_TICKS
+	return clampf(1.0 - float(over) / CORPSE_FADE_TICKS, 0.0, 1.0)
+
+
 func _draw_fighter(i: int, f: FighterState) -> void:
+	var fade := corpse_opacity(i, f)
+	if fade <= 0.0:
+		return
 	var feet := to_screen(f.pos)
 	var r := float(f.stats.radius())
 	# The fighter that got hit shakes during the hit freeze.
@@ -698,6 +721,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_painter_of(f).trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
+	tint.a *= fade
 	_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 	if f.status != FighterState.Status.KO:
 		_draw_barrier_shell(i, f, feet)
