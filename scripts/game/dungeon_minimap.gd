@@ -46,7 +46,9 @@ func scale_px() -> float:
 ## Draws the map with its top-left corner at `at`; `player` is a tile.
 ## `mates` are the party's other players, wherever they are (seen or not):
 ## {"tile": Vector2i, "seat": int, "down": bool}.
-func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle, mates: Array = []) -> void:
+## `own_seat` (a party seat, -1 when playing alone) dyes the player's own dot
+## and the chest that is theirs.
+func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle, mates: Array = [], own_seat := -1) -> void:
 	var k := scale_px()
 	canvas.draw_rect(Rect2(at - Vector2(4, 4), Vector2(map.size) * k + Vector2(8, 8)), Color(style.ink, 0.75))
 	for y in map.size.y:
@@ -57,7 +59,13 @@ func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle, ma
 	for f in map.features:
 		if f.kind == &"chest" and is_seen(_feature_tile(f)):
 			var c := style.grace
-			canvas.draw_rect(Rect2(at + Vector2(_feature_tile(f)) * k - Vector2(1, 1), Vector2(k + 2, k + 2)), c)
+			var box := Rect2(at + Vector2(_feature_tile(f)) * k - Vector2(1, 1), Vector2(k + 2, k + 2))
+			if own_seat >= 0:
+				c = mate_color(style, f.slot)
+				if f.slot == own_seat:
+					# Your chest: a pale frame around it.
+					canvas.draw_rect(box.grow(2.0), style.grace_pale, false, 2.0)
+			canvas.draw_rect(box, c)
 	for m in mates:
 		var c := at + (Vector2(m.tile) + Vector2(0.5, 0.5)) * k
 		var r := maxf(k, 2.5)
@@ -68,7 +76,12 @@ func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle, ma
 		else:
 			canvas.draw_circle(c, r + 1.0, style.ink)
 			canvas.draw_circle(c, r, mate_color(style, m.seat))
-	canvas.draw_circle(at + (Vector2(player) + Vector2(0.5, 0.5)) * k, maxf(k, 2.5), style.grace_pale)
+	var me_at := at + (Vector2(player) + Vector2(0.5, 0.5)) * k
+	if own_seat >= 0:
+		canvas.draw_circle(me_at, maxf(k, 2.5) + 2.0, style.grace_pale)
+		canvas.draw_circle(me_at, maxf(k, 2.5), mate_color(style, own_seat))
+	else:
+		canvas.draw_circle(me_at, maxf(k, 2.5), style.grace_pale)
 
 
 ## A party seat's dot color (the player's own dot stays pale gold).
