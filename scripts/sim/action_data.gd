@@ -56,7 +56,7 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## away from the user.
 ## A cone in front of the attacker the hit also covers, on top of the
 ## reach / half_width box: the tangent of its half angle in percent (100 = 45
-## degrees). 0 = SimConfig.normal_cone_percent for a melee Combo or Unique.
+## degrees). 0 = SimConfig.normal_cone_percent for a melee Combo; negative = no cone.
 @export var cone_percent := 0
 @export var area_radius := 0
 ## Proximity lock: when the action starts, the character turns to face the

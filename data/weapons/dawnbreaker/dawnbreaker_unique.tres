@@ -21,3 +21,4 @@ push_distance = 26
 push_frames = 12
 gatling_slot = 3
 reach = 24
+cone_percent = -1

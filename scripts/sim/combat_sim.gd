@@ -1652,10 +1652,10 @@ func reach_gem_of(f: FighterState) -> int:
 
 
 ## The cone an action's hit also covers (see SimConfig.normal_cone_percent):
-## its own, or the default for a melee Combo chain attack or Unique.
+## its own (negative = none), or the default for a melee Combo chain attack.
 func cone_percent_of(a: ActionData) -> int:
-	if a.cone_percent > 0:
-		return a.cone_percent
+	if a.cone_percent != 0:
+		return maxi(a.cone_percent, 0)
 	if (a.kind == ActionData.Kind.ATTACK and a.gatling_slot != ActionData.GatlingSlot.NONE
 			and a.area_radius <= 0 and a.projectile == null and not a.is_special and not a.is_gauge_move):
 		return config.normal_cone_percent

@@ -28,3 +28,4 @@ move_start = 0
 move_frames = 22
 stop_in_range = true
 hit_status = ExtResource("9_status")
+cone_percent = -1
