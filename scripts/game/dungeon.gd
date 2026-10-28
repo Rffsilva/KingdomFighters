@@ -530,6 +530,25 @@ func _on_menu_closed() -> void:
 	touch.visible = touch.wants_visible()
 
 
+## The party's other players for the minimap, read from the sim (view only).
+func _mates() -> Array:
+	var out := []
+	if not run.online:
+		return out
+	for slot in runner.players.size():
+		var p: int = runner.players[slot]
+		if p == me or not runner.seated[slot]:
+			continue
+		var f: FighterState = sim.fighters[p]
+		out.append({"tile": _tile_of(f.pos), "seat": slot, "down": f.status == FighterState.Status.KO})
+	return out
+
+
+func _tile_of(pos: Vector2i) -> Vector2i:
+	var px := Vector2i(pos / CombatSim.UNITS_PER_PX) - map.origin_px()
+	return Vector2i(px.x / map.tile_size, px.y / map.tile_size)
+
+
 ## The tile the player stands on.
 func _player_tile() -> Vector2i:
 	var px := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX) - map.origin_px()
@@ -542,7 +561,7 @@ func _draw_overlay() -> void:
 	if run.online and not run.online.ready:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
-	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE)
+	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates())
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],

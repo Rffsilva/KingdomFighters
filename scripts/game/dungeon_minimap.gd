@@ -44,7 +44,9 @@ func scale_px() -> float:
 
 
 ## Draws the map with its top-left corner at `at`; `player` is a tile.
-func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle) -> void:
+## `mates` are the party's other players, wherever they are (seen or not):
+## {"tile": Vector2i, "seat": int, "down": bool}.
+func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle, mates: Array = []) -> void:
 	var k := scale_px()
 	canvas.draw_rect(Rect2(at - Vector2(4, 4), Vector2(map.size) * k + Vector2(8, 8)), Color(style.ink, 0.75))
 	for y in map.size.y:
@@ -56,7 +58,23 @@ func draw(canvas: CanvasItem, at: Vector2, player: Vector2i, style: ArtStyle) ->
 		if f.kind == &"chest" and is_seen(_feature_tile(f)):
 			var c := style.grace
 			canvas.draw_rect(Rect2(at + Vector2(_feature_tile(f)) * k - Vector2(1, 1), Vector2(k + 2, k + 2)), c)
+	for m in mates:
+		var c := at + (Vector2(m.tile) + Vector2(0.5, 0.5)) * k
+		var r := maxf(k, 2.5)
+		if m.down:
+			# A tombstone: a grey cross.
+			canvas.draw_line(c - Vector2(r, r), c + Vector2(r, r), style.ko, 2.0)
+			canvas.draw_line(c + Vector2(-r, r), c + Vector2(r, -r), style.ko, 2.0)
+		else:
+			canvas.draw_circle(c, r + 1.0, style.ink)
+			canvas.draw_circle(c, r, mate_color(style, m.seat))
 	canvas.draw_circle(at + (Vector2(player) + Vector2(0.5, 0.5)) * k, maxf(k, 2.5), style.grace_pale)
+
+
+## A party seat's dot color (the player's own dot stays pale gold).
+static func mate_color(style: ArtStyle, seat: int) -> Color:
+	var colors: Array[Color] = [style.mana, style.stamina, style.barrier, style.parry]
+	return colors[posmod(seat, colors.size())]
 
 
 func _feature_tile(f: Dictionary) -> Vector2i:
