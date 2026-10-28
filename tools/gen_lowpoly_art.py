@@ -22,6 +22,7 @@ import race_heads  # noqa: E402
 import race_bodies  # noqa: E402
 import skeleton  # noqa: E402
 import looks  # noqa: E402
+import fighter_looks  # noqa: E402
 from mesh import YAW, render, render_overlay, render_split  # noqa: E402
 
 ART = Path(__file__).resolve().parent.parent / "art"
@@ -175,6 +176,33 @@ def job_race_head(race, d):
     save(render_part("hair", hair(), d, s, force=True), "human", race, "hair_0_%s.png" % d)
 
 
+def _race_meshes(race):
+    if race == "goblin":
+        return goblin.head_mesh, goblin.hair_mesh
+    if race == "skeleton":
+        return skeleton.head_mesh, skeleton.hair_mesh
+    return race_heads.HEADS[race]
+
+
+def job_fighter_look(race, n, fid, d):
+    """A named race Fighter's head and hair (art/human/<race>/head_<n>, hair_<n>,
+    lowpoly/fighter_looks.py): the race's head with something of its own on it."""
+    head, hair = _race_meshes(race)
+    extra, own_hair = fighter_looks.build(fid)
+    s = standing()
+    s["head"] = None
+    s["body"] = H.base_body(0)
+    full = head() + extra
+    save(render_part("head", full, d, s, force=True), "human", race, "head_%d_%s.png" % (n, d))
+    if own_hair is not None:
+        s["head"] = full
+        save(render_part("hair", own_hair, d, s, force=True), "human", race, "hair_%d_%s.png" % (n, d))
+
+
+def fighter_jobs():
+    return [(job_fighter_look, (race, n, fid, d)) for fid, race, n in fighter_looks.roster() for d in H.DIRS]
+
+
 def job_base_arm():
     save(render_arm(H.base_arm()), "human", "base", "arm.png")
 
@@ -303,6 +331,8 @@ def main(groups):
         jobs += goblin_jobs()
     if not groups or "skeleton" in groups:
         jobs += skeleton_jobs()
+    if not groups or "fighters" in groups:
+        jobs += fighter_jobs()
     races = [r for r in list(race_heads.HEADS) + ["goblin"] if not groups or r in groups or "races" in groups or "bodies" in groups]
     jobs += race_jobs(races)
     try:

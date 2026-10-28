@@ -18,6 +18,24 @@ extends Resource
 ## Who they are, in a few lines: shown on the Glossary and in the Gatekeeper.
 @export_multiline var bio := ""
 
+@export_group("Look")
+## Art only (the sim never reads it). The head and hair pieces it wears are
+## the race's head_<face> / hair_<hair> (art/human/<race>/, made by
+## tools/lowpoly/fighter_looks.py; 0 is the race's plain one). The colors
+## replace the race's (RaceLook) where their alpha is above 0.
+@export_range(0, 4) var face := 0
+@export_range(0, 4) var hair := 0
+@export var skin_color := Color(0, 0, 0, 0)
+@export var eye_color := Color(0, 0, 0, 0)
+@export var hair_color := Color(0, 0, 0, 0)
+@export var clothes_color := Color(0, 0, 0, 0)
+## War paint and tattoos on the head (the mark layer).
+@export var mark_color := Color(0, 0, 0, 0)
+## The armor dye (Appearance.ARMOR_DYE_NAMES; 0 keeps the armor's colors).
+@export_range(0, 10) var armor_dye := 0
+## The line it says when it wakes: shown on its name card.
+@export var intro := ""
+
 @export_group("Gear")
 ## The weapon family of the main hand and of the off hand (the tier 2 weapon's
 ## id, WeaponData.family_id), worn at the tier its level has earned. Empty

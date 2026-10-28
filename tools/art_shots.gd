@@ -32,6 +32,8 @@ extends SceneTree
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes). races=human,goblin,skeleton
 ##     picks the races; bare=1 leaves the soldier gear off; facing=0..7.
+##   fighters: the named race Fighters in a row, level=<n> (default 30), facing=0..7,
+##     races=goblin,skeleton,... (default all).
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -78,6 +80,8 @@ func _initialize() -> void:
 			_arena()
 		"lineup":
 			_lineup()
+		"fighters":
+			_fighters()
 		"drops":
 			_drops()
 		"tiers":
@@ -404,6 +408,26 @@ func _lineup() -> void:
 			sim.add_fighter(o, Vector2i(x, 0), int(args.get("facing", "0")))
 			x += 90
 		x += 30
+	var view := ArenaView.new()
+	view.sim = sim
+	_vp.add_child(view)
+	sim.step([SimInput.new()] as Array[SimInput])
+	view.on_step(sim.events)
+
+
+func _fighters() -> void:
+	_vp.size = Vector2i(1280, 720)
+	var sim := CombatSim.new(CONFIG, 1)
+	var races: Array = args.get("races", "goblin,skeleton,orc,troll,demon,dragonkin").split(",")
+	var list: Array[RaceFighterData] = []
+	for race in races:
+		list.append_array(RaceFighters.of_race(StringName(race)))
+	var x := -(list.size() - 1) * 55
+	for f in list:
+		var o := DungeonRunner.named_fighter_stats(f.id, _race(f.race), int(args.get("level", "30")))
+		o.ai_attack_interval = 0
+		sim.add_fighter(o, Vector2i(x, 0), int(args.get("facing", "0")))
+		x += 110
 	var view := ArenaView.new()
 	view.sim = sim
 	_vp.add_child(view)

@@ -40,6 +40,14 @@ static func pick(race_id: StringName, key: int) -> RaceFighterData:
 	return null if list.is_empty() else list[posmod(key, list.size())]
 
 
+## The name card shown when a Fighter wakes: "Nix Knifewhisper, the Ratcatcher: "Quiet now..."".
+static func name_card(id: StringName) -> String:
+	var f := find(id)
+	if f == null:
+		return ""
+	return "%s, %s%s" % [f.display_name, f.epithet, ": \"%s\"" % f.intro if f.intro != "" else ""]
+
+
 static func tier_at(level: int) -> int:
 	return maxi(RaceFighterRules.reached(RULES.tier_levels, level), 1)
 

@@ -38,6 +38,8 @@ const LEFT := -1
 ## The tints of the fighter being drawn, by layer suffix (TINT_LAYERS):
 ## its skin, clothes, hair (brows and beards too), eyes and markings.
 var _tints := {}
+## The looks of the named race Fighters drawn so far, by id (_fighter_look).
+var _fighter_looks := {}
 ## The armor dye's tint of the fighter being drawn (alpha 0: none).
 var _dye := Color(0, 0, 0, 0)
 ## The tinted layers of a part (<file><suffix>.png), in drawing order, and
@@ -124,11 +126,15 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	var s := f.stats
 	var look: Appearance = s.appearance as Appearance if s.appearance is Appearance else DEFAULT_LOOK
 	var race_look := RACE_LOOKS.look_of(s.race)
+	var fighter: RaceFighterData = null
 	if race_look:
 		look = DEFAULT_LOOK
+		fighter = RaceFighters.find(s.race_fighter) if s.race_fighter != &"" else null
+		if fighter:
+			look = _fighter_look(fighter)
 	_tints = look_tints(look)
 	if race_look:
-		_race_tints(race_look)
+		_race_tints(race_look, fighter)
 	_dye = dye_tint(look)
 	if f.is_bones() and race_look:
 		_draw_bones(canvas, f, feet, posed.squash, tint, race_look)
@@ -998,12 +1004,28 @@ func _base_folder() -> String:
 
 
 ## Puts a race's colors over the tints of the look being drawn.
-func _race_tints(race_look: RaceLook) -> void:
-	for pair in [["_skin", race_look.skin_color], ["_eyes", race_look.eye_color], ["_hair", race_look.hair_color],
-			["_cloth", race_look.clothes_color]]:
+func _race_tints(race_look: RaceLook, fighter: RaceFighterData = null) -> void:
+	var pairs := [["_skin", race_look.skin_color], ["_eyes", race_look.eye_color], ["_hair", race_look.hair_color],
+			["_cloth", race_look.clothes_color]]
+	if fighter:
+		pairs += [["_skin", fighter.skin_color], ["_eyes", fighter.eye_color], ["_hair", fighter.hair_color],
+				["_cloth", fighter.clothes_color], ["_mark", fighter.mark_color]]
+	for pair in pairs:
 		var c: Color = pair[1]
 		if c.a > 0.0:
 			_tints[pair[0]] = Color(c.r / rig.skin_key, c.g / rig.skin_key, c.b / rig.skin_key, 1.0)
+
+
+## The look a named race Fighter is drawn with: its race's head and hair
+## pieces (RaceFighterData.face / hair) and its armor dye.
+func _fighter_look(fighter: RaceFighterData) -> Appearance:
+	if not _fighter_looks.has(fighter.id):
+		var a := Appearance.new()
+		a.face = fighter.face
+		a.hair = fighter.hair
+		a.armor_dye = fighter.armor_dye
+		_fighter_looks[fighter.id] = a
+	return _fighter_looks[fighter.id]
 
 
 ## The color a look's armor dye layers are multiplied by (the dye over the
