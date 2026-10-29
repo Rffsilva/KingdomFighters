@@ -240,10 +240,14 @@ func _test_a_fight() -> void:
 	var foe := DungeonRunner.named_fighter_stats(f.id, load("res://data/races/demon.tres"), 25)
 	sim.add_fighter(foe, Vector2i(60, 0), 6)
 	var before := sim.fighters[0].health_milli
+	var lowest := before
 	for tick in 900:
 		var inputs: Array[SimInput] = [SimInput.new()]
 		sim.step(inputs)
-	_check(sim.fighters[0].health_milli < before, "a level 25 Vex hurts a level 1 hero")
+		lowest = mini(lowest, sim.fighters[0].health_milli)
+	# The hero may be down and back up by the end (faster regen and revive), so
+	# the lowest Health it reached is what shows it was hurt.
+	_check(lowest < before, "a level 25 Vex hurts a level 1 hero")
 
 
 ## A named Fighter pays more XP than a plain one, drops coins and potions, and
