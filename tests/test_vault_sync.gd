@@ -32,6 +32,9 @@ func _ask(op: Dictionary) -> Dictionary:
 
 func _run() -> void:
 	_clean(DIR)
+	# A chest left on the device by an earlier test would be sent first and make
+	# the "a changed file is sent" wait pass before the character is sent.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://account.json"))
 	var rules: ServerRules = BASE_RULES.duplicate()
 	rules.password_rounds = 20
 	_state = ServerState.new(SaveStore.new(DIR), rules)
