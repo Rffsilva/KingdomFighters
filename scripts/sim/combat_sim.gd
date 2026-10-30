@@ -864,6 +864,12 @@ static func _spread(total: Vector2i, k: int, n: int) -> Vector2i:
 
 # --- Hits ---
 
+## A move that fires a projectile and hits more than once (a barrage or a
+## beam): it gives no hit freeze.
+func _multi_hit_projectile(a: ActionData) -> bool:
+	return a.projectile != null and (a.rehit_interval > 0 or a.projectile.max_hits > 1)
+
+
 ## Collects every connection first (melee hitboxes and projectiles), then
 ## applies them, so two attacks that land on the same tick both hit (a trade).
 func _resolve_hits() -> void:
@@ -977,7 +983,8 @@ func _resolve_hits() -> void:
 			t.dormant = false
 			t.provoked_by = r.attacker
 		# A melee attacker always freezes; the defender only if the attack's
-		# poise is enough to make it flinch. Projectiles don't freeze their owner.
+		# poise is enough to make it flinch. A multi-hit projectile move freezes nobody:
+		# each hit would hold its user in place for the whole barrage.
 		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_gem(f, a, GemData.Effect.INCREASE_POISE_DAMAGE)) / 100
 		# A boss is never staggered or interrupted by a hit, whatever its poise.
 		var flinches: bool = not BossRules.is_boss(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
@@ -986,7 +993,8 @@ func _resolve_hits() -> void:
 			apply_buff(f, a.contact_buff)
 		if r.melee:
 			f.contact = true
-			f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
+			if not _multi_hit_projectile(a):
+				f.hitstop_ticks = maxi(f.hitstop_ticks, a.hitstop)
 		elif (r.type != "parry" and f.status == FighterState.Status.ACTION
 				and f.action_serial == r.serial):
 			f.projectile_contact = true
@@ -1003,7 +1011,7 @@ func _resolve_hits() -> void:
 			events.append(guarded)
 			_check_ko(t, r.target)
 			continue
-		if flinches:
+		if flinches and not _multi_hit_projectile(a):
 			t.hitstop_ticks = maxi(t.hitstop_ticks, a.hitstop)
 		if r.type == "block":
 			# No damage. Blockstun, with a short window to cancel it into the

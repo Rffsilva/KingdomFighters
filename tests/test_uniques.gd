@@ -23,6 +23,7 @@ func _init() -> void:
 		test_reviewed_uniques,
 		test_orbiting_censer_ends_in_a_front_swipe,
 		test_combo_cancels_into_marked_uniques,
+		test_a_unique_with_a_projectile_freezes_nobody,
 	]
 	for t in tests:
 		t.call()
@@ -263,3 +264,18 @@ func _unique_weapon(family: StringName) -> WeaponData:
 		if w.id == family:
 			return w
 	return null
+
+
+func test_a_unique_with_a_projectile_freezes_nobody() -> void:
+	var w := _unique_weapon(&"dawnfist_wraps")
+	_check(w != null and w.unique.projectile != null and w.unique.hitstop > 0, "Fist Flurry carries a projectile and a hitstop")
+	var sim := _sim_with(w, 20)
+	var hit := false
+	for i in 80:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		inputs[0].unique = i == 0
+		sim.step(inputs)
+		hit = hit or sim.fighters[1].health_milli < sim.fighters[1].max_health() * 1000
+		_check(sim.fighters[0].hitstop_ticks == 0, "Fist Flurry never freezes its user (tick %d)" % i)
+		_check(sim.fighters[1].hitstop_ticks == 0, "Fist Flurry never freezes its target (tick %d)" % i)
+	_check(hit, "Fist Flurry still hits")
