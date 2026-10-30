@@ -1113,8 +1113,8 @@ func _resolve_hits() -> void:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		var absorbed := _take_damage(t, damage_milli, true)
 		_reduce_stagger(f, damage_milli)
-		# Lifesteal gems: a share of the damage an attack deals comes back as Health.
-		var steal := attack_gem(f, a, GemData.Effect.LIFESTEAL) + skill_gem(f, a, GemData.Effect.SKILL_LIFESTEAL)
+		# Lifesteal gems: a share of all the damage you deal (Combo, Unique, Skills) comes back as Health.
+		var steal := f.stats.set_gem(GemData.Effect.LIFESTEAL) if f.stats.has_weapon_gems() else 0
 		if steal > 0 and f.status != FighterState.Status.KO:
 			heal(f, damage_milli * steal / 100)
 		# Soul Tap gems: a Skill that hits adds Mana.

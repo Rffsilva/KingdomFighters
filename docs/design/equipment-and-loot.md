@@ -685,7 +685,7 @@ A weapon gem works on **either attacks or Skills, never both**. A gem in a **two
 
 | Gem | Effect (X = the value) | Small / medium / large |
 |---|---|---|
-| **Lifesteal** | Heal X% of the damage your attacks deal | 2% / 4% / 8% |
+| **Lifesteal** | Heal X% of all the damage you deal (Combo, Unique and Skills) | 2% / 4% / 8% |
 | **Poise** | Add X poise level(s) to your attacks | 1 / 2 / 4 |
 | **Swiftness** | Increase the attack speed of your attacks by X% | 3% / 6% / 12% |
 | **Concussion** | Add X frame(s) of hitstun to your attacks | 1 / 2 / 4 |
@@ -713,7 +713,7 @@ A weapon gem works on **either attacks or Skills, never both**. A gem in a **two
 | **Lingering** | Increase how long the status effects of your Skills last by X% | 10% / 20% / 40% |
 | **Echo** | X% chance for a Special to cost no Mana | 5% / 10% / 20% |
 | **Quickcast** | Decrease the startup and recovery of your Specials by X% | 5% / 10% / 20% |
-| **Siphon Soul** | Heal X% of the damage your Skills deal | 3% / 6% / 12% |
+| ~~Siphon Soul~~ | Retired 2026-10-30: counts as a Lifesteal of the same size | |
 | **Soul Tap** | Add X Mana every time a Skill hits | 2 / 4 / 8 |
 | **Resonance** | Add X% of a Super bar every time a Special hits | 2% / 4% / 8% |
 | **Wide Cast** | Increase the area of your Skills by X% | 6% / 12% / 24% |
