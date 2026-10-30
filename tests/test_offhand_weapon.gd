@@ -29,6 +29,7 @@ func _init() -> void:
 		test_a_shield_still_blocks,
 		test_the_off_hand_needs_half_the_requirement,
 		test_the_chest_offers_one_handed_weapons_for_the_off_hand,
+		test_the_same_weapon_in_both_hands_is_two_pieces,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -136,3 +137,21 @@ func test_the_chest_offers_one_handed_weapons_for_the_off_hand() -> void:
 	_check(SHIELD in chest.choices(1), "and the shield")
 	_check(HAMMER in chest.choices(0) and not (SHIELD in chest.choices(0)), "the main hand lists the hammer, not the shield")
 	_check(not (GREATMAUL in chest.choices(1)), "no two-handed weapon in the off hand")
+
+
+func test_the_same_weapon_in_both_hands_is_two_pieces() -> void:
+	var a: ArchetypeData = ArchetypeData.new()
+	var picked: Array[WeaponData] = [HAMMER, HAMMER]
+	_check(a.starting_gear(picked).count(HAMMER) == 2, "a starting loadout of one weapon twice owns two pieces")
+	var c := CharacterSheet.new()
+	c.start_as(a, picked)
+	_check(c.owned.count(HAMMER) == 2, "the new character owns both")
+	var gemmed := GearInstance.own(HAMMER)
+	c.replace_item(HAMMER, gemmed)
+	_check(c.weapons[0] == gemmed and c.weapons[1] == HAMMER, "a change to one copy leaves the other hand's alone")
+	# An old save owned one copy for both hands: loading adds the missing one.
+	var d := c.to_dict()
+	d["owned"] = [HAMMER.resource_path]
+	d["weapons"] = [HAMMER.resource_path, HAMMER.resource_path]
+	var loaded := CharacterSheet.from_dict(d)
+	_check(loaded.owned.count(HAMMER) == 2, "an old save is repaired on load")
