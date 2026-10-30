@@ -1,24 +1,34 @@
 class_name QuestLog
 extends CanvasLayer
-## The quest log (docs/design/quests.md), opened from the courtyard's menu: the
-## main chain by chapter, with finished quests ticked, the current one marked
-## and the side quests last. Focusing a quest shows what to do, where, how far
-## along the character is and what it pays. Gamepad: D-pad or stick, B or
-## Start closes. Keyboard: arrows, Esc. Touch: tap, drag to scroll.
+## The quest log (docs/design/quests.md), opened from the courtyard's menu: four
+## tabs (Active: the quests taken, Available: what the Helper offers and the
+## next few of the chain, Done, All) on the left, and on the right the focused
+## quest with what to do, where, a progress bar, its reward and a Track button.
+## Pressing a quest tracks it. Gamepad: D-pad or stick, B or Start closes.
+## Keyboard: arrows, Esc. Touch: tap, drag to scroll.
 
 signal closed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+
+const TABS := ["Active", "Available", "Done", "All"]
+## How many quests of the chain after the next one the Available tab previews.
+const PREVIEW := 3
 
 var sheet: CharacterSheet
 var ctx: QuestBook.Context
 
 var _panel: Control
 var _title: Label
+var _tab_buttons: Array[Button] = []
+var _tab := 0
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _detail: Label
+var _bar: ProgressBar
+var _track: Button
 var _focus: Button
+var _shown: QuestBook.Quest
 var _quests_by_button := {}
 
 
@@ -38,6 +48,7 @@ func open(for_sheet: CharacterSheet, with_ctx: QuestBook.Context) -> void:
 	sheet = for_sheet
 	ctx = with_ctx
 	_panel.visible = true
+	_tab = 0 if not QuestBook.taken(sheet).is_empty() else 1
 	_fill()
 
 
@@ -73,7 +84,7 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.add_child(center)
 	var box := PanelContainer.new()
-	box.custom_minimum_size = Vector2(900, 620)
+	box.custom_minimum_size = Vector2(980, 600)
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -82,31 +93,95 @@ func _build() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
-	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SCROLL, MenuHints.BACK])
+	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.SCROLL, MenuHints.BACK])
 	_title = Label.new()
 	_title.theme_type_variation = &"TitleLabel"
 	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	column.add_child(_title)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	column.add_child(tabs)
+	for i in TABS.size():
+		var t := Button.new()
+		t.custom_minimum_size = Vector2(0, 38)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		t.pressed.connect(_set_tab.bind(i))
+		tabs.add_child(t)
+		_tab_buttons.append(t)
+	var split := HBoxContainer.new()
+	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	split.add_theme_constant_override("separation", 14)
+	column.add_child(split)
 	_scroll = ScrollContainer.new()
-	_scroll.custom_minimum_size = Vector2(0, 330)
-	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_scroll.custom_minimum_size = Vector2(430, 340)
 	_scroll.follow_focus = true
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(_scroll)
+	split.add_child(_scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_theme_constant_override("separation", 4)
 	_scroll.add_child(_list)
+	var side := VBoxContainer.new()
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.add_theme_constant_override("separation", 8)
+	split.add_child(side)
 	_detail = Label.new()
-	_detail.custom_minimum_size = Vector2(0, 140)
+	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.add_theme_font_size_override("font_size", 16)
-	column.add_child(_detail)
+	side.add_child(_detail)
+	_bar = ProgressBar.new()
+	_bar.custom_minimum_size = Vector2(0, 18)
+	_bar.show_percentage = false
+	side.add_child(_bar)
+	_track = Button.new()
+	_track.custom_minimum_size = Vector2(0, 44)
+	_track.pressed.connect(func(): _pick(_shown))
+	side.add_child(_track)
 	var leave := Button.new()
 	leave.text = "Close"
 	leave.custom_minimum_size = Vector2(0, 44)
 	leave.pressed.connect(close)
 	column.add_child(leave)
+
+
+func _set_tab(i: int) -> void:
+	_tab = i
+	_fill()
+
+
+## The quests a tab lists.
+func _tab_quests(tab: int) -> Array[QuestBook.Quest]:
+	var out: Array[QuestBook.Quest] = []
+	match tab:
+		0:
+			out = QuestBook.taken(sheet)
+			var now := QuestBook.active(sheet)
+			if now != null:
+				out.erase(now)
+				out.push_front(now)
+		1:
+			out = QuestBook.offered(sheet)
+			var seen := false
+			var shown := 0
+			for q in QuestBook.main_chain():
+				if QuestBook.is_done(sheet, q):
+					continue
+				if not seen:
+					seen = true
+					continue
+				if shown >= PREVIEW:
+					break
+				if q not in out:
+					out.append(q)
+					shown += 1
+		2:
+			for q in QuestBook.all():
+				if QuestBook.is_done(sheet, q):
+					out.append(q)
+		_:
+			out = QuestBook.all().duplicate()
+	return out
 
 
 func _fill() -> void:
@@ -116,11 +191,16 @@ func _fill() -> void:
 	_quests_by_button.clear()
 	_focus = null
 	var progress := QuestBook.chain_progress(sheet)
-	_title.text = "Quests   %d / %d" % [progress.x, progress.y]
+	_title.text = "Quests   %d / %d done" % [progress.x, progress.y]
+	for i in TABS.size():
+		var count := _tab_quests(i).size() if i != 3 else QuestBook.all().size()
+		_tab_buttons[i].text = "%s (%d)" % [TABS[i], count]
+		_tab_buttons[i].disabled = i == _tab
 	var now := QuestBook.active(sheet)
+	var list := _tab_quests(_tab)
 	var last_chapter := ""
-	for q in QuestBook.all():
-		if q.chapter != last_chapter:
+	for q in list:
+		if _tab >= 2 and q.chapter != last_chapter:
 			last_chapter = q.chapter
 			var head := Label.new()
 			head.text = QuestBook.chapter_name(q.chapter)
@@ -129,43 +209,71 @@ func _fill() -> void:
 			_list.add_child(head)
 		var b := Button.new()
 		var mark := "✓" if QuestBook.is_done(sheet, q) else ("▶" if q == now else ("·" if QuestBook.is_accepted(sheet, q) else "○"))
-		b.text = "%s  %s" % [mark, q.title]
+		b.text = "%s  %s%s" % [mark, q.title, "  (side)" if q.side else ""]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 34)
+		b.custom_minimum_size = Vector2(0, 36)
 		b.focus_entered.connect(_show.bind(q))
 		b.pressed.connect(_pick.bind(q))
 		_list.add_child(b)
 		_quests_by_button[b] = q
-		if q == now or (_focus == null and now == null and q == QuestBook.current(sheet)):
+		if _focus == null or q == now:
 			_focus = b
-	if _focus == null and _list.get_child_count() > 1:
-		_focus = _list.get_child(1)
+	if list.is_empty():
+		var none := Label.new()
+		none.text = "Nothing here yet." if _tab != 0 else "No quest taken. Ask the Helper, or see Available."
+		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_list.add_child(none)
+		_detail.text = ""
+		_bar.visible = false
+		_track.visible = false
+		_shown = null
 	if _focus != null:
 		_focus.grab_focus.call_deferred()
 		_show(_quests_by_button[_focus])
+	else:
+		_tab_buttons[_tab].grab_focus.call_deferred() if not _tab_buttons[_tab].disabled else _tab_buttons[(_tab + 1) % TABS.size()].grab_focus.call_deferred()
 
 
 ## Pressing a taken quest makes it the tracked one.
 func _pick(q: QuestBook.Quest) -> void:
-	if QuestBook.track(sheet, q):
+	if q != null and QuestBook.track(sheet, q):
 		_fill()
-	else:
+		for b in _quests_by_button:
+			if _quests_by_button[b] == q:
+				b.grab_focus.call_deferred()
+	elif q != null:
 		_show(q)
 
 
 func _show(q: QuestBook.Quest) -> void:
-	var lines: Array[String] = [q.title + ("   (side quest)" if q.side else "")]
-	lines.append(q.text)
+	_shown = q
+	var lines: Array[String] = [q.title + ("   (side quest)" if q.side else ""), QuestBook.chapter_name(q.chapter), "", q.text]
 	if q.hint != "":
+		lines.append("")
 		lines.append("Where: " + q.hint)
-	if QuestBook.is_done(sheet, q):
-		lines.append("Done.")
-	elif not QuestBook.is_accepted(sheet, q):
-		lines.append("Not taken yet: ask the Helper.")
-	else:
-		var p := QuestBook.progress_text(sheet, q, ctx)
-		lines.append("Progress: " + (p if p != "" else "not yet") + ("   (tracked)" if q == QuestBook.active(sheet) else "   (press to track)"))
 	var reward := q.reward_text()
 	if reward != "":
 		lines.append("Reward: " + reward)
+	var done := QuestBook.is_done(sheet, q)
+	var taken := QuestBook.is_accepted(sheet, q)
+	_bar.visible = taken and not done
+	if _bar.visible:
+		_bar.max_value = q.target
+		_bar.value = mini(QuestBook.value(sheet, q, ctx), q.target)
+		var p := QuestBook.progress_text(sheet, q, ctx)
+		lines.append("")
+		lines.append("Progress: " + (p if p != "" else "not yet"))
 	_detail.text = "\n".join(lines)
+	_track.visible = true
+	if done:
+		_track.text = "Done"
+		_track.disabled = true
+	elif not taken:
+		_track.text = "Not taken: ask the Helper"
+		_track.disabled = true
+	elif q == QuestBook.active(sheet):
+		_track.text = "Tracked"
+		_track.disabled = true
+	else:
+		_track.text = "Track this quest"
+		_track.disabled = false

@@ -45,6 +45,10 @@
 			"name": "Maxed out"
 		},
 		{
+			"id": "tutorials",
+			"name": "Fight tutorials (optional)"
+		},
+		{
 			"id": "friends",
 			"name": "Friends (side quests)"
 		}
@@ -60,23 +64,6 @@
 			"key": "met_helper",
 			"target": 1,
 			"gold": 25,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": false
-		},
-		{
-			"id": "tutorial_beginner",
-			"chapter": "welcome",
-			"title": "Learn to fight",
-			"text": "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
-			"hint": "Talk to the Helper, south of the keep (or Battle, then Tutorial, in the main menu).",
-			"goal": "tutorial",
-			"key": "0",
-			"target": 1,
-			"gold": 50,
 			"jewels": [
 				0,
 				0,
@@ -417,40 +404,6 @@
 			"key": "",
 			"target": 3,
 			"gold": 250,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": false
-		},
-		{
-			"id": "tutorial_intermediate",
-			"chapter": "skills",
-			"title": "Links and cancels",
-			"text": "Finish the Intermediate tutorial: links, dash attacks, cancels, the shield block and your first Specials.",
-			"hint": "The Helper.",
-			"goal": "tutorial",
-			"key": "1",
-			"target": 1,
-			"gold": 100,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": false
-		},
-		{
-			"id": "tutorial_advanced",
-			"chapter": "skills",
-			"title": "Supers and the Ultimate",
-			"text": "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.",
-			"hint": "The Helper.",
-			"goal": "tutorial",
-			"key": "2",
-			"target": 1,
-			"gold": 100,
 			"jewels": [
 				0,
 				0,
@@ -1120,6 +1073,57 @@
 				3
 			],
 			"side": false
+		},
+		{
+			"id": "tutorial_beginner",
+			"chapter": "tutorials",
+			"title": "Learn to fight",
+			"text": "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
+			"hint": "Talk to the Helper, south of the keep (or Battle, then Tutorial, in the main menu).",
+			"goal": "tutorial",
+			"key": "0",
+			"target": 1,
+			"gold": 50,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "tutorial_intermediate",
+			"chapter": "tutorials",
+			"title": "Links and cancels",
+			"text": "Finish the Intermediate tutorial: links, dash attacks, cancels, the shield block and your first Specials.",
+			"hint": "The Helper.",
+			"goal": "tutorial",
+			"key": "1",
+			"target": 1,
+			"gold": 100,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "tutorial_advanced",
+			"chapter": "tutorials",
+			"title": "Supers and the Ultimate",
+			"text": "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.",
+			"hint": "The Helper.",
+			"goal": "tutorial",
+			"key": "2",
+			"target": 1,
+			"gold": 100,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": true
 		},
 		{
 			"id": "online_visit",
