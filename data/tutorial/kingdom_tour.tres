@@ -24,7 +24,7 @@ script = ExtResource("2_stop")
 id = &"gemsmith"
 spot = &"gemsmith"
 title = "The Gemsmith"
-intro = "Gear has no stats of its own, only gem slots, and gems are what make a piece strong. The Gemsmith sets gems in those slots (Enchant), opens more slots (Prime), breaks gear into gems (Salvage) and combines 3 gems into the next size. Setting a gem can destroy it, so read the odds. Press {use} to see what you could do."
+intro = "Armor and weapons give their own values, and gem slots let you add more on top: gems are what make two pieces of the same kind differ. The Gemsmith sets gems in those slots (Enchant), opens more slots (Prime), breaks gear into gems (Salvage) and combines 3 gems into the next size. Setting a gem can destroy it, so read the odds. Press {use} to see what you could do."
 instruction = "Walk to the Gemsmith's counter, east of the Armory."
 
 [sub_resource type="Resource" id="stop_3"]
