@@ -67,7 +67,22 @@ jobs:
       - name: Import the project
         run: ~/godot/godot --headless --path . --import
 
+      - name: Check for a local test run
+        id: localtests
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The deploy-new-development skill tags a commit `local-tests/<sha>`
+          # after the full suite passed on Ricardo's laptop; then the tests are not repeated here.
+          if gh api "repos/${{ github.repository }}/git/ref/tags/local-tests/${{ github.sha }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Tests passed locally for this commit: skipping the server tests."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Test the server code
+        if: steps.localtests.outputs.skip != 'true'
         run: |
           for t in tests/test_game_server.gd tests/test_ws_echo.gd tests/test_online_world.gd tests/test_rollback.gd tests/test_accounts.gd tests/test_kingdom_server.gd tests/test_kingdoms_screen.gd tests/test_online_kingdoms.gd tests/test_vault.gd tests/test_vault_sync.gd tests/test_vault_merge.gd tests/test_dungeon_referee.gd tests/test_dungeon_gate_server.gd tests/test_server_courtyard.gd; do
             echo "== $t"
