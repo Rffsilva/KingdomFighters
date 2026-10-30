@@ -78,6 +78,9 @@ func _test_zones() -> void:
 	_check(_go(rects, 8, "ui_left", -1.0, zones, areas) == 5,
 		"left from the right pane's edge crosses back, to the row level with it")
 	_check(_go(rects, 9, "ui_up", -1.0, zones, areas) == 1, "up from the right pane goes to the header above its column")
+	_check(MenuNav.zone_jump(rects, 3, 1, zones, areas) == 8, "RT jumps from the left pane to the right one")
+	_check(MenuNav.zone_jump(rects, 9, -1, zones, areas) == 5, "LT jumps back, level with the item")
+	_check(MenuNav.zone_jump(rects, 8, 1, zones, areas) == -1, "RT with no pane to the right does nothing")
 
 
 func _test_rules() -> void:
