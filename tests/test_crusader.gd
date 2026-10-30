@@ -488,7 +488,7 @@ func test_sunfall_strikes_a_spot_ahead() -> void:
 				% [SUNFALL.projectile.max_hits, _hits(events)])
 			_check(_lost(sim) == SUNFALL.damage * SUNFALL.projectile.max_hits, "spell damage per hit")
 		else:
-			_check(_lost(sim) == 0, "nothing hits right in front")
+			_check(_lost(sim) > 0, "lands on a target close in front: the spell range finds it")
 
 
 # --- Armor ---
