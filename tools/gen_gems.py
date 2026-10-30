@@ -27,14 +27,14 @@ EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "DE
 
 # Retired kinds keep their place in the table (a gem is saved as its kind's index) and count as the
 # gem they point to: one Bulwark raises everything a piece gives, so there is no gem per defense.
-RETIRED = {"ward": "bulwark", "quickmend": "bulwark"}
+RETIRED = {"ward": "bulwark", "quickmend": "bulwark", "siphon_soul": "lifesteal"}
 
 # id, name, face, scope, effect, small / medium / large, display divisor, description
 # Armor gems Add (flat) what a build lacks; weapon gems Decrease (a percent of) costs or change what
 # a hit does. The table keeps the first 17 in place: a gem is saved as its kind's index.
 GEMS = [
     ("lifesteal", "Lifesteal", W, ATK, "LIFESTEAL", (2, 4, 8), 1,
-     "Heal {v}% of the damage your attacks deal"),
+     "Heal {v}% of all the damage you deal"),
     ("poise", "Poise", W, ATK, "ADD_POISE", (1, 2, 4), 1,
      "Add {v} poise level(s) to your attacks"),
     ("swiftness", "Swiftness", W, ATK, "INCREASE_ATTACK_SPEED", (3, 6, 12), 1,

@@ -261,14 +261,17 @@ func _test_hit_gems() -> void:
 	var tip_long: int = long_reach.hitbox_corners(long_reach.fighters[0])[1].x
 	var tip_short: int = short_reach.hitbox_corners(short_reach.fighters[0])[1].x
 	_check(tip_long - tip_short == 16 * CombatSim.UNITS_PER_PX, "a large Reach adds 16 px (%d)" % ((tip_long - tip_short) / CombatSim.UNITS_PER_PX))
-	# Siphon Soul: a Skill heals.
-	var siphon := _sim(_gemmed(WAND, [[&"siphon_soul", 2]]))
+	# Lifesteal heals from Skill damage too; an old Siphon Soul counts as a Lifesteal.
+	var siphon := _sim(_gemmed(WAND, [[&"lifesteal", 2]]))
+	var old_siphon := _sim(_gemmed(WAND, [[&"siphon_soul", 2]]))
 	var siphon_plain := _sim(WAND)
-	for s in [siphon, siphon_plain]:
+	for s in [siphon, old_siphon, siphon_plain]:
 		s.fighters[0].health_milli = 50000
 		_press(s, false, true)
 		_idle(s, 120)
-	_check(siphon.fighters[0].health_milli > siphon_plain.fighters[0].health_milli, "Siphon Soul heals from a Special that hits")
+	_check(siphon.fighters[0].health_milli > siphon_plain.fighters[0].health_milli, "Lifesteal heals from a Special that hits")
+	_check(old_siphon.fighters[0].health_milli == siphon.fighters[0].health_milli, "an old Siphon Soul heals like a Lifesteal")
+	_check(not GearGems.TABLE.kinds_of_face(GemData.Face.WEAPON).has(_kind(&"siphon_soul")), "Siphon Soul is no longer rolled or listed")
 	# Soul Tap: a Skill that hits adds Mana.
 	var tap := _sim(_gemmed(WAND, [[&"soul_tap", 2]]))
 	var tap_plain := _sim(WAND)

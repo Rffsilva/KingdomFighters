@@ -11,7 +11,7 @@ face = 0
 scope = 0
 effect = 0
 values = Array[int]([2, 4, 8])
-description = "Heal {v}% of the damage your attacks deal"
+description = "Heal {v}% of all the damage you deal"
 display_divisor = 1
 
 [sub_resource type="Resource" id="Resource_poise"]
@@ -343,6 +343,7 @@ effect = 30
 values = Array[int]([3, 6, 12])
 description = "Heal {v}% of the damage your Skills deal"
 display_divisor = 1
+retired_into = &"lifesteal"
 
 [sub_resource type="Resource" id="Resource_soul_tap"]
 script = ExtResource("2_gem")
