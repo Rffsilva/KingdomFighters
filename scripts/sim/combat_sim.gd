@@ -1558,7 +1558,7 @@ func is_perfect_parry(t: FighterState) -> bool:
 	if a == null or a.kind != ActionData.Kind.PARRY or t.status != FighterState.Status.ACTION:
 		return false
 	var into := t.action_tick - a.startup
-	var frames := a.perfect_frames if a.perfect_frames >= 0 else config.perfect_parry_frames
+	var frames := config.perfect_parry_frames
 	return into >= 0 and into < frames
 
 

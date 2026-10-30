@@ -9,6 +9,6 @@ display_name = "Mace Parry"
 kind = 1
 startup = 2
 active = 14
-recovery = 5
+recovery = 6
 stamina_cost = 10
 damage_percent = 0

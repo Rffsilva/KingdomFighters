@@ -106,12 +106,12 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"block":
 			_add(out, map.defense_sound(e.defense, false), target.pos)
 		"parry":
-			_add(out, map.defense_sound(e.defense, true), target.pos)
 			if e.get("perfect", false):
-				# A Perfect parry rings twice: the parry and a golden ward over it.
-				_add(out, &"block_holy", target.pos, 0.7)
+				_add(out, &"parry_perfect", target.pos)
+			else:
+				_add(out, map.defense_sound(e.defense, true), target.pos)
 		"deflect":
-			_add(out, &"evade", sim.fighters[e.attacker].pos, 0.8)
+			_add(out, &"deflect", sim.fighters[e.attacker].pos, 0.9)
 		"evade":
 			_add(out, &"evade", target.pos, 0.8)
 		"ko":
