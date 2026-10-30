@@ -1835,6 +1835,7 @@ func poise_max_of(t: FighterState) -> int:
 		size = unit.poise_max
 	elif t.stats.effective_rank() != FighterStats.Rank.NORMAL:
 		size = config.rank_poise_max[clampi(t.stats.effective_rank(), 0, config.rank_poise_max.size() - 1)]
+	size = size * rules.coop_percent(t.stats, config.coop_poise_percent_per_player) / 100
 	return size + (t.buff.poise_bonus * config.poise_buff_step if t.buff else 0)
 
 

@@ -123,6 +123,11 @@ const SUPER_SLOTS := 1
 ## walks and acts from the inputs it is sent, but can't hit or be hit, and
 ## nobody's attack locks onto it.
 @export var replica := false
+## How many players the monster was made for (dungeon party, Arena party): a
+## monster made for more than one has more Health and a bigger poise bar
+## (StatRules.coop_health_percent, CombatSim.poise_max_of). Players and
+## everyone in a duel stay at 1, so PvP never changes.
+@export var party_scale := 1
 
 
 # --- Race and unit: multipliers on a human Fighter (percent) ---

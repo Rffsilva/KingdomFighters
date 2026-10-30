@@ -113,3 +113,7 @@ The castle's four doors, west to east: **Online** (the Herald), **Arena** (the A
 **Duel Pit online** (built 2026-10-28): two chalk marks in the Duel Pit yard (`pit_marks`, spot ids `pit0` and `pit1`) are the same two places in the room's duel queue as the dueling ground's marks (`duel_marks`): the first player on P1 and the second on P2 start the one real duel, watched from the stands. Solo, the Pit Marshal's local duel is unchanged.
 
 **Arena online** (built 2026-10-28): the Arena yard's party (up to 4) goes into the pit together, with joining in progress and a kept Arena slot, on the co-op descent's machinery; see [arena.md](arena.md#the-arena-online-built-2026-10-28-numbers-proposed).
+
+## Co-op scaling of monsters (built 2026-10-30, numbers Proposed)
+
+A monster made for a party has **+30% Health and +25% poise bar for each player past the first** (up to 8 players), on top of the extra monsters (`FighterStats.party_scale`; dungeon monsters use the party the dungeon was made for, Arena soldiers the party seated when they spawn). Players and duels are never scaled, so PvP is unchanged. Knobs: `StatRules.coop_health_percent_per_player`, `coop_max_players`, `SimConfig.coop_poise_percent_per_player`. Test: `tests/test_coop_scaling.gd`.
