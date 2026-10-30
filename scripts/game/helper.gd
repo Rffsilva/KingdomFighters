@@ -4,12 +4,16 @@ extends CanvasLayer
 ## level at a time: Beginner, Intermediate and Advanced, each a button with
 ## what it covers and how many of its lessons are done. Picking one opens the
 ## Tutorial on that level alone; its last card comes back to the courtyard.
+## A second tab, Quests, is where quests are taken: the Helper offers the next
+## main quest and the side quests, and the ones taken can be picked to track.
 ## Gamepad: D-pad or left stick, A to pick, Start closes (B does nothing on the top level). Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
 signal closed
 ## The Kingdom button: the courtyard walks the player through the castle.
 signal tour_requested
+## A quest was taken or picked: the courtyard saves and updates its top bar.
+signal quests_changed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const Tutorial := preload("res://scripts/game/tutorial.gd")
@@ -18,6 +22,11 @@ const TUTORIAL := "res://scenes/tutorial.tscn"
 var _panel: Control
 var _levels: VBoxContainer
 var _first: Button
+var _lessons_tab: Button
+var _quests_tab: Button
+var _quests_page := false
+## The character whose quests the Quests tab handles (null: no Quests tab).
+var sheet: CharacterSheet
 ## The Kingdom tour, offered as the last button (null in the Online courtyard).
 var tour: KingdomTour
 
@@ -35,6 +44,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	_panel.visible = true
+	_quests_page = false
 	_fill()
 	_first.grab_focus()
 
@@ -98,6 +108,21 @@ func _build() -> void:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.add_theme_font_size_override("font_size", 17)
 	column.add_child(line)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	column.add_child(tabs)
+	_lessons_tab = Button.new()
+	_lessons_tab.text = "Lessons"
+	_lessons_tab.custom_minimum_size = Vector2(0, 40)
+	_lessons_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lessons_tab.pressed.connect(_show_page.bind(false))
+	tabs.add_child(_lessons_tab)
+	_quests_tab = Button.new()
+	_quests_tab.text = "Quests"
+	_quests_tab.custom_minimum_size = Vector2(0, 40)
+	_quests_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_quests_tab.pressed.connect(_show_page.bind(true))
+	tabs.add_child(_quests_tab)
 	_levels = VBoxContainer.new()
 	_levels.add_theme_constant_override("separation", 8)
 	column.add_child(_levels)
@@ -115,6 +140,12 @@ func _fill() -> void:
 		_levels.remove_child(child)
 		child.queue_free()
 	_first = null
+	_quests_tab.visible = sheet != null
+	_lessons_tab.disabled = not _quests_page
+	_quests_tab.disabled = _quests_page
+	if _quests_page:
+		_fill_quests()
+		return
 	for level in TutorialCourse.LEVEL_NAMES.size():
 		var p := Tutorial.saved_level_progress(level)
 		var b := Button.new()
@@ -139,3 +170,49 @@ func _fill() -> void:
 		k.add_theme_font_size_override("font_size", 16)
 		k.pressed.connect(func(): tour_requested.emit())
 		_levels.add_child(k)
+
+
+func _show_page(quests: bool) -> void:
+	_quests_page = quests
+	_fill()
+	_first.grab_focus()
+
+
+## The Quests tab: what the Helper offers (press to take it), then the quests
+## taken (press to track one).
+func _fill_quests() -> void:
+	var offered := QuestBook.offered(sheet)
+	var taken := QuestBook.taken(sheet)
+	var tracked := QuestBook.active(sheet)
+	for q in offered:
+		_quest_button("Take: %s%s" % [q.title, "   (side quest)" if q.side else ""], q, func():
+			if QuestBook.accept(sheet, q):
+				quests_changed.emit()
+				_fill()
+				_first.grab_focus())
+	for q in taken:
+		var mark := "▶  Tracked: " if q == tracked else "Track: "
+		_quest_button(mark + q.title + ("   (side quest)" if q.side else ""), q, func():
+			if QuestBook.track(sheet, q):
+				quests_changed.emit()
+				_fill()
+				_first.grab_focus())
+	if _first == null:
+		var none := Label.new()
+		none.text = "No quests to give right now. Every quest is done."
+		_levels.add_child(none)
+		_first = _lessons_tab
+
+
+func _quest_button(head: String, q: QuestBook.Quest, on_press: Callable) -> void:
+	var b := Button.new()
+	var reward := q.reward_text()
+	b.text = "%s\n%s%s" % [head, q.text, "   Reward: " + reward if reward != "" else ""]
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(560, 74)
+	b.add_theme_font_size_override("font_size", 16)
+	b.pressed.connect(on_press)
+	_levels.add_child(b)
+	if _first == null:
+		_first = b
