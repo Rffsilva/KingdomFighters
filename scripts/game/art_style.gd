@@ -108,6 +108,8 @@ extends Resource
 ## The zone a boss's telegraphed move will hit, drawn while it winds up (the
 ## fill grows until the hit lands), and a bomb's blast ring.
 @export var telegraph := Color(0.86, 0.2, 0.18, 1.0)
+## The melee timing overlay (Settings): orange, so it never reads as damage red.
+@export var timing := Color(1.0, 0.55, 0.1, 1.0)
 
 @export_group("State tints")
 ## Sprite tints by state, multiplied over the art: keep them light and warm.
