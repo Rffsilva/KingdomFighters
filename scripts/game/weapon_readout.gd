@@ -28,6 +28,10 @@ static func attack_damage_milli(w: WeaponData, a: ActionData, stats: FighterStat
 	var held := hands(w, partner)
 	var flat := rules.melee_bonus_milli(stats) * a.damage_percent / 100 if w.melee else 0
 	var base := (w.attack_damage(a) * 1000 + flat) * GearLevels.percent(w) / 100
+	# A one-handed weapon in the off hand adds a share of its own base (CombatSim.off_hand_base_milli).
+	var off := stats.off_hand_weapon()
+	if off != null and off != w and a.damage_percent > 0:
+		base += off.attack_damage_milli(a) * rules.off_hand_weapon_damage_percent / 100 * GearLevels.percent(off) / 100
 	var scaled := base * (10000 + rules.power(held, stats)) / 10000
 	if held.size() > 1:
 		scaled = scaled * (100 + rules.dual_wield_bonus_percent) / 100
@@ -115,6 +119,28 @@ static func attack_damage_list(w: WeaponData, stats: FighterStats, rules: StatRu
 		attack_damage(w, w.medium_attack, stats, rules, partner),
 		attack_damage(w, w.heavy_attack, stats, rules, partner),
 		attack_damage(w, w.unique_action(), stats, rules, partner)]
+
+
+## What a one-handed weapon does in the off hand (dual wield): its parry and
+## the share of its damage and scaling it adds. `stats` null: the rule only.
+static func dual_text(w: WeaponData, stats: FighterStats, rules: StatRules) -> String:
+	var parry := ""
+	if w.defense:
+		parry = "B parries with its %s (%d / %d / %d)" % [w.defense.display_name, w.defense.startup, w.defense.active, w.defense.recovery]
+	var lines := PackedStringArray([base_text(w), scaling_text(w, rules), parry])
+	if stats == null:
+		lines.append("Off hand: adds %d%% of its base damage and %d%% of its scaling to your attacks" % [
+			rules.off_hand_weapon_damage_percent, rules.off_hand_weapon_scaling_percent])
+	else:
+		var power := w.scaling_bonus(stats, rules) * rules.off_hand_weapon_scaling_percent / 100
+		lines.append("Off hand: +%s base damage on every attack, +%s%% Power" % [
+			String.num(w.damage * rules.off_hand_weapon_damage_percent / 100.0, 1), String.num(power / 100.0, 1)])
+	lines.append("It makes no attacks of its own; needs half its requirement")
+	var out := PackedStringArray()
+	for line in lines:
+		if line != "":
+			out.append(line)
+	return "\n".join(out)
 
 
 ## "25/40/60": the three attacks' damage.

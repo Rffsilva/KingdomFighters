@@ -87,6 +87,14 @@ func is_off_hand() -> bool:
 	return off_hand_kind != OffHand.NONE
 
 
+## Whether a one-handed weapon may go in the off hand (dual wield): it then
+## gives its parry and a share of its damage and scaling. Soldier weapons, the
+## Fists and the training dummy's weapon do not.
+func can_off_hand() -> bool:
+	return (not two_handed and off_hand_kind == OffHand.NONE and soldier_unit == &""
+		and light_attack != null and defense != null and id != &"fists" and id != &"training_dummy")
+
+
 ## The attack on the Unique button.
 func unique_action() -> ActionData:
 	return unique if unique else heavy_attack
@@ -143,6 +151,11 @@ func attack_damage(a: ActionData) -> int:
 	return (damage * a.damage_percent + 50) / 100
 
 
+## The same, ×1000 and not rounded.
+func attack_damage_milli(a: ActionData) -> int:
+	return damage * a.damage_percent * 10
+
+
 func types_text() -> String:
 	var names := PackedStringArray()
 	for c in types():
@@ -177,18 +190,25 @@ func family_id() -> StringName:
 	return family if family != &"" else id
 
 
-func requirements_met(s: FighterStats) -> bool:
+func requirements_met(s: FighterStats, in_off_hand := false) -> bool:
+	var needed := requirement_in(in_off_hand)
 	for key in required_stats():
-		if int(s.get(key)) < requirement:
+		if int(s.get(key)) < needed:
 			return false
 	return true
 
 
+## The points needed in each stat: in the off hand a one-handed weapon needs
+## half (like the off hands that only block), in the main hand all of it.
+func requirement_in(in_off_hand: bool) -> int:
+	return requirement / 2 if in_off_hand and can_off_hand() else requirement
+
+
 ## The requirement as shown in menus, e.g. "Str 10 / Int 10" ("" for none).
-func requirement_text() -> String:
+func requirement_text(in_off_hand := false) -> String:
 	var parts := PackedStringArray()
 	var short := {&"strength": "Str", &"intelligence": "Int", &"precision": "Prec", &"spirit": "Spirit",
 		&"dexterity": "Dex"}
 	for key in required_stats():
-		parts.append("%s %d" % [short[key], requirement])
+		parts.append("%s %d" % [short[key], requirement_in(in_off_hand)])
 	return " / ".join(parts)

@@ -258,13 +258,18 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 
 
 static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
-	return _section("Parry, block, dodge and poise", h, "How to stop or avoid a hit, how hits make a fighter flinch, and the effects that last after a hit.") + """[b]Parry[/b] (B with no off hand): a short window that stops a hit. Fists: %s. A successful parry makes you immune for %d frames after its blockstun, so you can counter-attack and nothing can trade with you. Or press the Combo within %d frames of the parry for a [b]parry counter[/b]: it cuts the blockstun short and is invulnerable during its startup. A parry doesn't push the attacker away: they're left right in front of you.
-[b]Improved parry[/b] (Throwing Weapons): a parry that catches from its very first frames (%s), shown as a yellow flash. Its startup is cut to %d frame and the frames saved are added to its active frames, so it lasts as long as a normal parry.
+	return _section("Parry, block, dodge and poise", h, "How to stop or avoid a hit, how hits make a fighter flinch, and the effects that last after a hit.") + """[b]Parry[/b] (B with no off hand): a short window that stops a hit. Fists: %s. A parry gives back %d%% of its Stamina, and a successful one makes you immune until its recovery ends. A parry that catches the hit in its first %d active frames is [b]Perfect[/b]: it gives back %d%% of its Stamina (more than it cost) and %d%% of what the attacker spent, adds %d%% of the hit's poise damage to the attacker's poise bar (%d%% for a normal parry, and a full bar makes them flinch) and stuns the attacker for %d frames (not a Boss), and your next hit within %d frames deals %d%% more damage (%d%% after a normal parry). Within %d frames of a parry you can cancel into the Combo (the [b]parry counter[/b]), the Unique, a Special, a Super, an Ultimate or a dash: that action is immune through its startup and its first %d active frames. A parry also fills Mana and the Super gauge as if you had dealt %d%% of the hit's damage (%d%% for a Perfect one), and a parried projectile flies back at its shooter for %d%% of its damage (%d%% for a Perfect one). Each Perfect parry in a row adds a stack, up to %d, and a red aura grows with them: every stack adds %d%% to the riposte. A hit taken, or %d seconds without another Perfect parry, ends the run. A parry doesn't push the attacker away: they're left right in front of you.
+[b]Improved parry[/b] (Throwing Weapons): a parry that catches from its very first frames (%s), shown as a yellow flash. Its startup is cut to %d frame and the frames saved are added to its active frames, so it lasts as long as a normal parry; its Perfect window is %d frames.
 [b]Block[/b] (B with an off hand: a Shield, Seal, Catalyst or Buckler): hold to keep it up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the Combo, invulnerable during its startup) or a dash. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
 [b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Precision adds invulnerable frames, taken from its recovery. Projectiles pass through a dodging fighter.
 [b]Dash attack[/b]: press the Combo in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
-		_sf_af_rf(FISTS_PARRY), c.parry_immunity_frames, c.parry_counter_frames, _sf_af_rf(IMPROVED_PARRY),
-		IMPROVED_PARRY.startup, _sf_af_rf(DODGE), c.dash_attack_window_frames]
+		_sf_af_rf(FISTS_PARRY), c.parry_refund_percent, c.perfect_parry_frames, c.perfect_parry_refund_percent,
+		c.perfect_parry_attacker_refund_percent, c.perfect_parry_poise_percent, c.parry_poise_percent,
+		c.perfect_parried_stun_frames, c.parry_riposte_frames, c.perfect_parry_riposte_percent, c.parry_riposte_percent,
+		c.parry_counter_frames, c.parry_cancel_immune_active_cap,
+		c.parry_gauge_percent, c.perfect_parry_gauge_percent, c.deflect_percent, c.perfect_deflect_percent,
+		c.parry_streak_max, c.parry_streak_riposte_percent, c.parry_streak_frames / 60, _sf_af_rf(IMPROVED_PARRY),
+		IMPROVED_PARRY.startup, IMPROVED_PARRY.perfect_frames, _sf_af_rf(DODGE), c.dash_attack_window_frames]
 
 
 static func _poise(c: SimConfig, h: Color) -> String:

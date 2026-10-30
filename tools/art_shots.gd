@@ -113,6 +113,10 @@ func _player(preset: String) -> FighterStats:
 	if weapon != "":
 		s.weapon = load("res://data/weapons/%s/%s.tres" % [weapon, weapon])
 		s.off_hand = null
+	# offweapon=<id>: that one-handed weapon in the off hand (dual wield).
+	var offweapon: String = args.get("offweapon", "")
+	if offweapon != "":
+		s.off_hand = load("res://data/weapons/%s/%s.tres" % [offweapon, offweapon])
 	# special=<id>: puts that Special in the first slot (data/specials/<id>.tres).
 	var special: String = args.get("special", "")
 	if special != "":

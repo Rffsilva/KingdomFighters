@@ -309,12 +309,23 @@ func main_hand() -> WeaponData:
 ## Fists with none.
 func attack_weapons(default_weapon: WeaponData) -> Array[WeaponData]:
 	var out: Array[WeaponData] = []
+	var dual := off_hand_weapon()
 	for w in held_weapons(null):
-		if not w.is_off_hand():
+		if not w.is_off_hand() and w != dual:
 			out.append(w)
 	if out.is_empty() and default_weapon:
 		out.append(default_weapon)
 	return out
+
+
+## The one-handed weapon in the off hand (dual wield), or null: none next to a
+## two-handed weapon, and none for an off hand that blocks. It gives the parry
+## and a share of its damage and scaling (StatRules.power, CombatSim). It is
+## held (its types open Skills, its gems count) but makes no attacks.
+func off_hand_weapon() -> WeaponData:
+	if off_hand and off_hand.can_off_hand() and not (weapon and weapon.two_handed):
+		return off_hand
+	return null
 
 
 ## The off hand that blocks, or null: none next to a two-handed weapon.

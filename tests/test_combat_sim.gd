@@ -113,12 +113,12 @@ func _init() -> void:
 		test_simultaneous_hits_trade,
 		test_same_inputs_give_same_result,
 		test_parry_immunity_lets_you_counter,
-		test_parry_immunity_lasts_set_frames_after_blockstun,
-		test_no_parry_immunity_during_blockstun,
+		test_parry_immunity_lasts_until_the_parrys_recovery_ends,
+		test_parry_immunity_covers_the_blockstun,
 		test_parry_counter_in_the_window,
 		test_parry_counter_wide_window_after_a_heavy,
 		test_parry_counter_window_closes,
-		test_parry_counter_is_the_normal_only,
+		test_parry_cancels_into_the_normal_the_unique_and_the_dash,
 		test_repeated_light_climbs_the_gatling,
 		test_repeated_medium_gives_heavy,
 		test_repeated_light_on_whiff_stays_light,
@@ -707,6 +707,7 @@ func test_gatling_needs_contact() -> void:
 
 func test_gatling_works_on_block() -> void:
 	var sim := _make_sim()
+	_without_parry_punishment(sim)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	dummy.stats.weapon = FISTS
@@ -716,7 +717,9 @@ func test_gatling_works_on_block() -> void:
 		light.startup - FISTS.defense.startup - 1: [null, _input("defense")],
 	})
 	_check(dummy.status == FighterState.Status.BLOCKSTUN, "light was parried")
-	_run(sim, light.hitstop, {sim.tick: [_input("light"), null]})
+	while player.hitstop_ticks > 0:
+		_run(sim, 1)
+	_run(sim, 1, {sim.tick: [_input("light"), null]})
 	_check(player.action == FISTS.medium_attack, "gatling allowed on block")
 
 
@@ -892,7 +895,9 @@ func test_ai_parries_a_projectile_it_sees_coming() -> void:
 		if warning == 0:
 			_check(_has_event(events, "hit"), "with no warning ticks the AI ignores projectiles")
 		else:
-			_check(_has_event(events, "parry") and not _has_event(events, "hit"),
+			# The parried bolt flies back (deflect), so a hit on the shooter is fine.
+			var hit_the_parrier := events.any(func(e): return e.get("type", "") == "hit" and e.get("target", -1) == 1)
+			_check(_has_event(events, "parry") and not hit_the_parrier,
 				"with %d warning ticks it parries the Wand's bolt" % warning)
 
 
@@ -1087,9 +1092,22 @@ func test_ai_match_is_deterministic() -> void:
 	_check(results[0] == results[1], "the same seed gives the same match")
 
 
+## The parry rewards that act on the attacker or the next hit (stun, poise,
+## riposte) off, for tests of the older parry rules (see test_parry_rewards).
+func _without_parry_punishment(sim: CombatSim) -> void:
+	sim.config = CONFIG.duplicate()
+	sim.config.perfect_parried_stun_frames = 0
+	sim.config.parry_poise_percent = 0
+	sim.config.perfect_parry_poise_percent = 0
+	sim.config.parry_riposte_percent = 0
+	sim.config.perfect_parry_riposte_percent = 0
+	sim.config.parry_streak_riposte_percent = 0
+
+
 ## Dummy with Fists attacks the player with a light; the player parries it.
 func _parried_light_sim() -> CombatSim:
 	var sim := _make_sim()
+	_without_parry_punishment(sim)
 	sim.fighters[1].stats.weapon = FISTS
 	_run(sim, FISTS.light_attack.startup + 1, {
 		0: [_input("defense"), _input("light", 4)],
@@ -1103,27 +1121,34 @@ func test_parry_immunity_lets_you_counter() -> void:
 	var dummy := sim.fighters[1]
 	_check(player.status == FighterState.Status.BLOCKSTUN, "the light was parried")
 	# The dummy chains into a medium (allowed on block); the player counters
-	# with a light as soon as the blockstun ends.
+	# with the parry counter (the medium) once the hit freeze is over: it is
+	# immune through its SF and AF.
 	var events: Array[Dictionary] = []
 	_run(sim, 1, {sim.tick: [null, _input("light", 4)]})
-	while player.status == FighterState.Status.BLOCKSTUN or player.hitstop_ticks > 0:
+	while player.hitstop_ticks > 0:
 		events.append_array(_run(sim, 1))
-	events.append_array(_run(sim, 30, {sim.tick: [_input("light"), null]}))
+	events.append_array(_run(sim, 40, {sim.tick: [_input("light"), null]}))
 	_check(_has_event(events, "evade"), "the chained medium hit nothing")
 	_check(player.health() == PLAYER.max_health, "the parrier took no damage")
-	_check(dummy.health() == dummy.stats.max_health - _dmg(FISTS.light_attack), "the counter landed")
+	_check(dummy.health() == dummy.stats.max_health - _dmg(FISTS.medium_attack), "the counter landed")
 
 
-func test_parry_immunity_lasts_set_frames_after_blockstun() -> void:
+func test_parry_immunity_lasts_until_the_parrys_recovery_ends() -> void:
 	var sim := _parried_light_sim()
 	var player := sim.fighters[0]
 	var protected_free_frames := 0
+	var protected_stun_frames := 0
+	_check(player.is_invulnerable(), "immune from the parry on, blockstun included")
 	for _i in 60:
 		_run(sim, 1)
-		if player.status == FighterState.Status.FREE and player.is_invulnerable():
-			protected_free_frames += 1
-	_check(protected_free_frames == CONFIG.parry_immunity_frames,
-		"immune for %d frames after blockstun (got %d)" % [CONFIG.parry_immunity_frames, protected_free_frames])
+		if player.is_invulnerable():
+			if player.status == FighterState.Status.FREE:
+				protected_free_frames += 1
+			elif player.status == FighterState.Status.BLOCKSTUN:
+				protected_stun_frames += 1
+	_check(protected_stun_frames > 0, "immune through the blockstun")
+	_check(protected_free_frames == FISTS.defense.recovery,
+		"immune for the parry's %d recovery frames after blockstun (got %d)" % [FISTS.defense.recovery, protected_free_frames])
 	_check(not player.is_invulnerable(), "immunity is over")
 
 
@@ -1177,15 +1202,15 @@ func test_repeated_light_on_whiff_stays_light() -> void:
 		"a fresh light, not a chain")
 
 
-func test_no_parry_immunity_during_blockstun() -> void:
+func test_parry_immunity_covers_the_blockstun() -> void:
 	var sim := _parried_light_sim()
 	var player := sim.fighters[0]
 	_check(player.status == FighterState.Status.BLOCKSTUN, "the light was parried")
-	_check(not player.is_invulnerable(), "not immune during blockstun")
+	_check(player.is_invulnerable(), "immune during blockstun")
 	while player.status == FighterState.Status.BLOCKSTUN:
 		_run(sim, 1)
 		if player.status == FighterState.Status.BLOCKSTUN:
-			_check(not player.is_invulnerable(), "not immune during blockstun")
+			_check(player.is_invulnerable(), "immune during blockstun")
 	_check(player.is_invulnerable(), "immune right after blockstun")
 
 
@@ -1218,7 +1243,7 @@ func test_parry_counter_in_the_window() -> void:
 			_run(sim, 1)
 			invulnerable_frames += 1
 		_check(invulnerable_frames == FISTS.medium_attack.startup, "through its whole SF (%d frames, got %d)" % [FISTS.medium_attack.startup, invulnerable_frames])
-		_check(not player.is_invulnerable(), "and no longer once it's active")
+		_check(player.is_invulnerable(), "and through its AF as well (the AF is capped at %d frames)" % CONFIG.parry_cancel_immune_active_cap)
 
 
 func test_parry_counter_wide_window_after_a_heavy() -> void:
@@ -1240,10 +1265,10 @@ func test_parry_counter_window_closes() -> void:
 	_check(player.status == FighterState.Status.BLOCKSTUN, "too late: still in blockstun, no counter")
 
 
-func test_parry_counter_is_the_normal_only() -> void:
+func test_parry_cancels_into_the_normal_the_unique_and_the_dash() -> void:
 	var sim := _parried_after_freeze()
 	_run(sim, 1, {sim.tick: [_input("heavy"), null]})
-	_check(sim.fighters[0].status == FighterState.Status.BLOCKSTUN, "the Unique doesn't cancel the parry's blockstun")
+	_check(sim.fighters[0].action == sim.weapon_of(sim.fighters[0]).unique_action(), "the Unique cancels the parry's blockstun")
 	# A successful parry can be dash-cancelled (combat rework).
 	sim = _parried_after_freeze()
 	_run(sim, 1, {sim.tick: [_input("dodge"), null]})

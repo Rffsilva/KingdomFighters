@@ -493,7 +493,7 @@ func choose_weapon(w: WeaponData, hand: int) -> void:
 func _build_weapons() -> void:
 	_label("Pick your weapons. You can wield what your %s starting stats allow; you will find and wear more from the Armory later." % archetype.display_name)
 	for hand in 2:
-		var title := _label("Main hand" if hand == 0 else "Off hand (only blocks)")
+		var title := _label("Main hand" if hand == 0 else "Off hand (blocks, or a one-handed weapon that parries)")
 		title.add_theme_font_size_override("font_size", 18)
 		var grid := GridContainer.new()
 		grid.columns = ARCHETYPE_COLUMNS
@@ -535,7 +535,10 @@ func _show_weapon_detail(w: WeaponData, hand: int) -> void:
 	if w.two_handed:
 		lines.append("Two-handed: no off hand")
 	if w.requirement > 0:
-		lines.append("Needs " + w.requirement_text())
+		lines.append("Needs " + w.requirement_text(hand == 1))
+	if hand == 1 and w.can_off_hand():
+		lines.append("Off hand: it parries, adds %d%% of its damage and %d%% of its scaling" % [
+			rules.off_hand_weapon_damage_percent, rules.off_hand_weapon_scaling_percent])
 	_detail.text = " · ".join(lines)
 
 

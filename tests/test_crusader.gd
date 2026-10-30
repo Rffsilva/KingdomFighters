@@ -33,7 +33,7 @@ const RULES := preload("res://scripts/sim/stat_rules.gd")
 ## loadout (the Flails on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": FLAIL, "off_hand": FLAIL, "specials": [preload("res://data/specials/burning_charge.tres"), preload("res://data/specials/censer_storm.tres"), preload("res://data/specials/hallowed_embers.tres")],
+	"weapon": FLAIL, "off_hand": null, "specials": [preload("res://data/specials/burning_charge.tres"), preload("res://data/specials/censer_storm.tres"), preload("res://data/specials/hallowed_embers.tres")],
 	"supers": [preload("res://data/supers/zealots_fury.tres"), preload("res://data/supers/aegis_of_flame.tres")],
 	"ultimate": preload("res://data/supers/crusade.tres"),
 }
@@ -296,7 +296,7 @@ func test_dawnbreaker_stats() -> void:
 
 
 func test_dual_censer_flails_full_gatling_is_a_true_combo() -> void:
-	_gatling_is_a_true_combo(FLAIL, FLAIL)
+	_gatling_is_a_true_combo(FLAIL, null)
 
 
 func test_dawnbreaker_full_gatling_is_a_true_combo() -> void:

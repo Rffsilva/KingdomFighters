@@ -887,12 +887,12 @@ const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Super", "Ultimate"]
 
 
 ## The weapons a hand can hold: any but an off hand item in the main hand,
-## only a Shield, Seal, Catalyst or Buckler in the off hand (weapons have no
+## a Shield, Seal, Catalyst or Buckler or a one-handed weapon in the off hand (weapons have no
 ## stat requirements since 2026-10-24); null is empty.
 static func hand_choices(hand: int) -> Array:
 	var out: Array = [null]
 	for w in CATALOG.weapons:
-		if w.is_off_hand() == (hand == 1):
+		if w.is_off_hand() == (hand == 1) or (hand == 1 and w.can_off_hand()):
 			out.append(w)
 	return out
 
@@ -928,6 +928,8 @@ func _damage_brief(hand: int, w: WeaponData, s: FighterStats) -> String:
 		return ""
 	if w.is_off_hand():
 		return " - %s" % WeaponReadout.off_hand_text(w, s, rules)
+	if hand == 1:
+		return " - %s" % WeaponReadout.dual_text(w, s, rules).replace("\n", "; ")
 	return " - base %d, Combo %d / %d / %d, Unique %d" % [w.damage,
 		WeaponReadout.attack_damage(w, w.light_attack, s, rules),
 		WeaponReadout.attack_damage(w, w.medium_attack, s, rules),

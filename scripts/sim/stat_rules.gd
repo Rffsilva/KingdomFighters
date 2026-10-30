@@ -76,6 +76,11 @@ extends Resource
 ## When a Skill uses both hands, its damage gets this much extra, in percent
 ## (0 = none; the parked dual wielding bonus).
 @export var dual_wield_bonus_percent := 0
+## A one-handed weapon in the off hand (decided 2026-10-30) adds this percent
+## of its base damage to the base of the wearer's attacks, and this percent of
+## its scaling bonus to the wearer's Power.
+@export var off_hand_weapon_damage_percent := 10
+@export var off_hand_weapon_scaling_percent := 10
 
 @export_group("Off hands")
 ## What an off hand's scaling does for the block (docs/design/combat-rework.md).
@@ -248,7 +253,9 @@ func power(hands: Array[WeaponData], s: FighterStats) -> int:
 	for w in hands:
 		values.append(w.scaling_bonus(s, self))
 		points.append(w.scaling_points(s))
-	return combine_hands(values, points) if not values.is_empty() else 0
+	var main := combine_hands(values, points) if not values.is_empty() else 0
+	var off := s.off_hand_weapon()
+	return main + off.scaling_bonus(s, self) * off_hand_weapon_scaling_percent / 100 if off else main
 
 
 ## Flat damage (×1000) Strength adds to a melee hit's base damage.

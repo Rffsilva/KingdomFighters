@@ -401,7 +401,13 @@ func on_step(events: Array[Dictionary]) -> void:
 			"hazard":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.health))
 			"parry":
-				_popups.append(_popup("PARRY", target.pos, STYLE.parry))
+				var perfect: bool = e.get("perfect", false)
+				var label := "PERFECT" if perfect else "PARRY"
+				if perfect and target.perfect_streak > 1:
+					label = "PERFECT x%d" % target.perfect_streak
+				_popups.append(_popup(label, target.pos, STYLE.parry_aura if perfect else STYLE.parry))
+			"deflect":
+				_popups.append(_popup("DEFLECT", sim.fighters[e.attacker].pos, STYLE.parry))
 			"block":
 				_popups.append(_popup("BLOCK", target.pos, STYLE.tint_blockstun))
 			"evade":
@@ -742,6 +748,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_draw_status(f, feet)
 	if f.buff:
 		_draw_aura_front(f, feet)
+	if f.perfect_streak > 0 and f.status != FighterState.Status.KO:
+		_draw_parry_aura(f, feet)
 
 	var top := feet - Vector2(0, _head_top(f) + _hover_of(f))
 	if f.is_parrying():
@@ -1554,6 +1562,30 @@ func _draw_aura_back(f: FighterState, feet: Vector2) -> void:
 
 ## A buff's aura, in front of the fighter: motes rising from the sigil, and
 ## the type's own accent.
+## The red aura of a Perfect parry streak: a ring on the floor and a flame
+## tongue for every stack, taller and brighter with each one.
+func _draw_parry_aura(f: FighterState, feet: Vector2) -> void:
+	var stacks := f.perfect_streak
+	var r := float(f.stats.radius()) * 1.6
+	var height := _head_top(f)
+	var strength := float(stacks) / maxf(1.0, float(sim.config.parry_streak_max))
+	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+	for k in mini(stacks, 4):
+		draw_arc(Vector2.ZERO, r * (1.0 + 0.18 * k), 0.0, TAU, 40, Color(STYLE.parry_aura, 0.55 - 0.1 * k), 2.0 + k * 0.5)
+	draw_circle(Vector2.ZERO, r, Color(STYLE.parry_aura, 0.08 + 0.18 * strength))
+	draw_set_transform(Vector2.ZERO)
+	var tongues := 3 + stacks * 2
+	for k in tongues:
+		var life := fmod(sim.tick / 40.0 + float(k) / tongues, 1.0)
+		var a := TAU * k / tongues + sim.tick * 0.03
+		var pos := feet + Vector2(cos(a) * r * 0.8, sin(a) * r * 0.8 * Y_SCALE) - Vector2(0, life * height * (0.7 + 0.8 * strength))
+		var alpha := sin(life * PI)
+		var w := 3.0 + 2.0 * (1.0 - life) + 2.0 * strength
+		var tip := pos - Vector2(sin(sim.tick * 0.4 + k) * 2.0, 9.0 + 6.0 * strength + 4.0 * (1.0 - life))
+		draw_colored_polygon(PackedVector2Array([pos + Vector2(-w, 0), tip, pos + Vector2(w, 0), pos + Vector2(0, w * 0.8)]), Color(STYLE.parry_aura, 0.75 * alpha))
+		_facet(pos, w * 0.45, Color(STYLE.parry_aura_core, alpha))
+
+
 func _draw_aura_front(f: FighterState, feet: Vector2) -> void:
 	var colors := _aura_colors(f.buff)
 	var key := LOOKS.buff_type(f.buff.id)

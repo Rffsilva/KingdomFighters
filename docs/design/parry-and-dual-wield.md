@@ -1,0 +1,22 @@
+# Parry rewards and dual wield (decided and built 2026-10-30, numbers Proposed)
+
+Ricardo (2026-10-30): "make parry way more rewarding and also allow for people to use one handed weapons on the offhand so that they can parry and get a 10 percent base damage and scaling for it." The full proposal, with the options that were weighed, is in the project files (`offhand-parry/proposal.md`); this page is what was decided and built. Every number is **Proposed** and lives in `SimConfig` (`data/sim_config.tres`) and `StatRules`, nothing is hard-coded. Tests: `tests/test_parry_rewards.gd`, `tests/test_offhand_weapon.gd`.
+
+## Parry rewards
+- **Perfect parry**: the first `perfect_parry_frames` (5) active frames of a parry catch the hit as a Perfect parry (`ActionData.perfect_frames` overrides it: Improved Parry 4). The rest of the window is a normal parry. The window's length did not change.
+- **Stamina**: a normal parry gives back 100% of its cost, a Perfect one 200% (**Stamina positive**: it pays for itself and a second one) plus 25% of what the attacker's action cost.
+- **The attacker** of a parried melee hit takes poise damage (100% of the blocked hit's, Perfect 250%) and flinches (12 frames) when its bar fills; a Perfect parry stuns it for 20 frames outright, then it cannot be parry-stunned again for 30 frames. **Bosses are never staggered** (see the boss rule), so they only lose the Stamina and give the riposte.
+- **Riposte**: the first hit within 90 frames after a parry deals +40% (Perfect +60%), plus 10% per Perfect-parry stack. Riposte gems add to it.
+- **Mana and SG**: a parry fills both as if it had dealt 50% of the parried hit's damage (Perfect 100%), at the damage dealt rate.
+- **Deflect**: a parried projectile (not a bomb or a beam) flies back at its shooter for 100% of its damage (Perfect 150%), once.
+- **Streak**: each Perfect parry adds a stack, up to **10**, each +10% riposte damage; a hit taken, or 4 seconds without another Perfect parry, ends it. A **red aura** grows with each stack (view only, `ArenaView._draw_parry_aura`, `ArtStyle.parry_aura`), and the popup reads PERFECT x<stacks>.
+- **Immunity**: after a successful parry you are **immune until the end of the parry's own recovery** (the blockstun and then its RF; this replaces the 10 frames after the blockstun), and **any action you cancel into within the 12 frame parry counter window is fully immune through its SF and AF**, the AF capped at 20 frames (`parry_cancel_immune_active_cap`). The window now cancels into the Combo (the parry counter), the Unique, a Special, a Super, an Ultimate and the dash.
+- **Feel**: the hit freeze of a parry is 8 frames, a Perfect one 14, for both fighters. A Perfect parry rings a second, golden sound (existing sounds only: a dedicated parry sound bank entry is on the to-do list).
+- Blocks (shields, Seals, Catalysts, Bucklers) are unchanged: no refund, no stun.
+
+## One-handed weapons in the off hand (dual wield)
+- Any **one-handed weapon** (`WeaponData.can_off_hand()`: not two-handed, not an off hand item, not soldier gear, not Fists) can go in the off hand. B then **parries** with that weapon's parry (it replaces the main hand's), and the weapon adds **10% of its base damage** to the base of every attack and Melee or Ranged Skill (scaled by the attack's percent, before Power, with its upgrade level) and **10% of its scaling bonus to Power** (`StatRules.off_hand_weapon_damage_percent`, `off_hand_weapon_scaling_percent`).
+- It makes **no attacks** and does not average into the main hand's damage. It is still a held weapon: **its types open Skills** (a Wand in a hammer's off hand opens Magic Skills) and its gems count. A Melee or Ranged Skill takes its base from the main hand when both are of its type, so the off hand's share is the 10%. A two-handed main hand ignores it.
+- It needs **half its requirement** (like the off hands that only block); the Armory locks it by that, the creator offers the tier 1 ones the archetype can wield, and the Armory and Characters screens list one-handed weapons for the off hand slot (the piece worn in the main hand is not offered again).
+- The off hand that blocks (Shield, Seal, Catalyst, Buckler) stays the other choice: a holdable block and its effect, against a parry and about +9% damage.
+- Not built: a distinct parry per weapon family (today Knives' Improved Parry would be the pick for everyone), dual wield presets, dedicated sounds, `unparryable` boss moves (see [../todo.md](../todo.md)).

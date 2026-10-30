@@ -47,9 +47,9 @@ func starting_gear(picked: Array[WeaponData] = []) -> Array[Resource]:
 
 ## Whether a new character of this archetype meets `w`'s requirement with its
 ## starting stat points.
-func can_start_with(w: WeaponData) -> bool:
+func can_start_with(w: WeaponData, in_off_hand := false) -> bool:
 	for key in w.required_stats():
-		if starting_stats[CharacterSheet.STAT_KEYS.find(key)] < w.requirement:
+		if starting_stats[CharacterSheet.STAT_KEYS.find(key)] < w.requirement_in(in_off_hand):
 			return false
 	return true
 
@@ -61,6 +61,12 @@ func can_start_with(w: WeaponData) -> bool:
 func starting_weapons(pool: Array[WeaponData], off_hand: bool) -> Array[WeaponData]:
 	var out: Array[WeaponData] = []
 	for w in pool:
-		if w.tier == 1 and w.soldier_unit == &"" and w.is_off_hand() == off_hand and can_start_with(w):
+		if w.tier != 1 or w.soldier_unit != &"":
+			continue
+		# The off hand also takes a one-handed weapon (it parries), for half its requirement.
+		if off_hand and w.can_off_hand():
+			if can_start_with(w, true):
+				out.append(w)
+		elif w.is_off_hand() == off_hand and can_start_with(w):
 			out.append(w)
 	return out

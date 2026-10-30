@@ -48,6 +48,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 - **Proposed** Fists values: light pushes back 8 px, the hook (medium) 12 px, and the heavy **pulls in** 10 px. This keeps light → light → light (light, hook, heavy) connecting, and leaves the target at point blank after the heavy for the heavy → light link.
 
 ## Defense: Parry and Block (LT)
+- **Parry rewards and dual wield (decided and built 2026-10-30)**: a Perfect parry, Stamina back, a stunned attacker, a built-in riposte, Mana and SG, deflected projectiles, a streak of up to 10 with a red aura, and immunity for whatever is cancelled out of a parry replace the older lines below where they differ (in particular, the parrier is immune from the parry until its recovery ends, not for 10 frames after the blockstun). See [parry-and-dual-wield.md](parry-and-dual-wield.md).
 - **Parry is the defense of every weapon. Shields and Seals block instead.**
 - Defending successfully negates the damage and puts the defender in **blockstun instead of hitstun**, as in fighting games.
 - **Parry**: SF, then a **fixed AF window that depends on the weapon**, then RF. During its AF, a parry counts as a block. Costs a fixed amount of Stamina.

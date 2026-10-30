@@ -34,6 +34,8 @@ var ignored: Array[int] = []
 ## Fighters this projectile hit, or a beam counted as hit by its action's
 ## melee hitbox: the beam keeps hitting them, the melee hitbox doesn't.
 var struck: Array[int] = []
+## Sent back by a parry: it can't be deflected a second time.
+var deflected := false
 
 
 func snapshot() -> String:

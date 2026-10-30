@@ -36,6 +36,9 @@ extends Resource
 ## The ring under each fighter: the player's, then the opponents'.
 @export var team_colors: Array[Color] = [Color("e8b84a"), Color("b8323a")]
 @export var parry := Color("8fd3e8")
+## The red aura that grows with every Perfect parry in a row.
+@export var parry_aura := Color("e0343c")
+@export var parry_aura_core := Color("ffb3a0")
 ## The improved parry's flash (Throwing Weapons) and the magic parry's bubble
 ## (Catalysts). The holy block takes the holy element's colors.
 @export var parry_flash := Color("ffd84a")

@@ -216,7 +216,7 @@ func test_litany_scroll_stats() -> void:
 func test_litany_scroll_full_gatling_is_a_true_combo() -> void:
 	var total := SCROLL.attack_damage(SCROLL.light_attack) + SCROLL.attack_damage(SCROLL.medium_attack) \
 		+ SCROLL.attack_damage(SCROLL.heavy_attack)
-	_check_gatling(SCROLL, SCROLL, total, "two Scrolls")
+	_check_gatling(SCROLL, null, total, "two Scrolls")
 	_check_gatling(SCROLL, null, total, "one Scroll")
 
 
@@ -249,12 +249,12 @@ func test_codex_of_ages_full_gatling_is_a_true_combo() -> void:
 # --- Specials ---
 
 func test_glyph_bolt_flies_its_range() -> void:
-	var sim := _sim(SCROLL, SCROLL, Vector2i(380, 0), [GLYPH_BOLT])
+	var sim := _sim(SCROLL, null, Vector2i(380, 0), [GLYPH_BOLT])
 	var events := _run(sim, 80, {0: _input("x")})
 	_check(_hits(events) == 2 and _taken_milli(sim) - _dot_milli(events) == 2 * GLYPH_BOLT.damage * 1000,
 		"hits twice 380 px away for %d each" % GLYPH_BOLT.damage)
 	_check(sim.fighters[0].mana_milli <= (PLAYER.max_mana - GLYPH_BOLT.mana_cost + 5) * 1000, "costs 20 Mana")
-	var far := _sim(SCROLL, SCROLL, Vector2i(520, 0), [GLYPH_BOLT])
+	var far := _sim(SCROLL, null, Vector2i(520, 0), [GLYPH_BOLT])
 	_check(_hits(_run(far, 120, {0: _input("x")})) == 0, "fades before 520 px")
 
 
@@ -304,7 +304,7 @@ func test_circle_of_warding_hits_all_around() -> void:
 # --- Supers ---
 
 func test_thousand_verses_is_a_six_hit_beam() -> void:
-	var sim := _sim(SCROLL, SCROLL, Vector2i(150, 0), [THOUSAND_VERSES])
+	var sim := _sim(SCROLL, null, Vector2i(150, 0), [THOUSAND_VERSES])
 	var player := sim.fighters[0]
 	player.super_milli = BAR
 	_run(sim, 1, {0: _input("s1")})
@@ -316,7 +316,7 @@ func test_thousand_verses_is_a_six_hit_beam() -> void:
 
 
 func test_binding_litany_ends_in_amen() -> void:
-	var sim := _sim(SCROLL, SCROLL, Vector2i(56, 0), [BINDING_LITANY])
+	var sim := _sim(SCROLL, null, Vector2i(56, 0), [BINDING_LITANY])
 	var player := sim.fighters[0]
 	player.super_milli = BAR
 	var saw_amen := false
@@ -364,7 +364,7 @@ func test_sigil_of_judgment_strikes_far_ahead() -> void:
 # --- Ultimates ---
 
 func test_forbidden_chapter_enlightens_on_contact_only() -> void:
-	var sim := _sim(SCROLL, SCROLL, Vector2i(150, 0), [FORBIDDEN_CHAPTER], FighterStats.Rank.BOSS)
+	var sim := _sim(SCROLL, null, Vector2i(150, 0), [FORBIDDEN_CHAPTER], FighterStats.Rank.BOSS)
 	var player := sim.fighters[0]
 	player.super_milli = 3 * BAR
 	_run(sim, 1, {0: _input("ult")})
@@ -379,7 +379,7 @@ func test_forbidden_chapter_enlightens_on_contact_only() -> void:
 	_check(flinched, "a Boss flinches")
 	_check(player.buff == FORBIDDEN_CHAPTER.contact_buff and player.buff.cost_percent == 50,
 		"Enlightened on contact")
-	var whiff := _sim(SCROLL, SCROLL, Vector2i(500, 0), [FORBIDDEN_CHAPTER])
+	var whiff := _sim(SCROLL, null, Vector2i(500, 0), [FORBIDDEN_CHAPTER])
 	whiff.fighters[0].super_milli = 3 * BAR
 	_run(whiff, 80, {0: _input("ult")})
 	_check(whiff.fighters[0].buff == null, "no buff on a whiff")

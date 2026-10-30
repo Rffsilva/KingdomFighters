@@ -1,0 +1,138 @@
+extends SceneTree
+## Headless tests for one-handed weapons in the off hand (decided 2026-10-30):
+## B parries with the off hand weapon's parry, and it adds 10% of its base
+## damage to the wearer's attacks and 10% of its scaling to its Power. Its
+## attacks, types and gems stay out of it. Run with:
+##   godot --headless --path . --script res://tests/test_offhand_weapon.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
+const KNIVES: WeaponData = preload("res://data/weapons/kestrel_knives/kestrel_knives.tres")
+const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
+const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
+const GREATMAUL: WeaponData = preload("res://data/weapons/greatmaul/greatmaul.tres")
+const FISTS: WeaponData = preload("res://data/weapons/fists/fists.tres")
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+func _init() -> void:
+	var tests: Array[Callable] = [
+		test_which_weapons_may_go_in_the_off_hand,
+		test_the_off_hand_weapon_gives_its_parry,
+		test_the_off_hand_weapon_adds_a_share_of_its_damage,
+		test_the_off_hand_weapon_adds_a_share_of_its_scaling,
+		test_the_off_hand_weapon_does_not_attack_but_gives_types,
+		test_a_two_handed_main_hand_ignores_it,
+		test_a_shield_still_blocks,
+		test_the_off_hand_needs_half_the_requirement,
+		test_the_chest_offers_one_handed_weapons_for_the_off_hand,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d checks failed." % _failures.size())
+		quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func _sim(main: WeaponData, off: WeaponData, strength := 30, precision := 30) -> CombatSim:
+	var p: FighterStats = PLAYER.duplicate()
+	p.weapon = main
+	p.off_hand = off
+	p.strength = strength
+	p.precision = precision
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(p, Vector2i(0, 0), 0)
+	return sim
+
+
+func test_which_weapons_may_go_in_the_off_hand() -> void:
+	_check(HAMMER.can_off_hand(), "a one-handed hammer may")
+	_check(KNIVES.can_off_hand(), "knives may")
+	_check(WAND.can_off_hand(), "a wand may")
+	_check(not GREATMAUL.can_off_hand(), "a two-handed weapon may not")
+	_check(not SHIELD.can_off_hand(), "a shield is an off hand already")
+	_check(not FISTS.can_off_hand(), "Fists may not")
+
+
+func test_the_off_hand_weapon_gives_its_parry() -> void:
+	var sim := _sim(HAMMER, KNIVES)
+	var w := sim.weapon_of(sim.fighters[0])
+	_check(w.defense == KNIVES.defense, "B parries with the knives' parry")
+	_check(w.light_attack == HAMMER.light_attack, "the Combo is still the hammer's")
+	_check(w.unique_action() == HAMMER.unique_action(), "and so is the Unique")
+	sim = _sim(HAMMER, null)
+	_check(sim.weapon_of(sim.fighters[0]).defense == HAMMER.defense, "alone, the hammer parries")
+
+
+func test_the_off_hand_weapon_adds_a_share_of_its_damage() -> void:
+	var a := HAMMER.light_attack
+	var plain := _sim(HAMMER, null)
+	var dual := _sim(HAMMER, KNIVES)
+	var base := plain.hit_damage_milli(plain.fighters[0], a, true)
+	var more := dual.hit_damage_milli(dual.fighters[0], a, true)
+	_check(more > base, "the hit is stronger (%d vs %d)" % [more, base])
+	var power: int = dual.power(dual.fighters[0])
+	var flat := dual.rules.melee_bonus_milli(dual.fighters[0].stats) * a.damage_percent / 100
+	var expected := ((HAMMER.attack_damage(a) * 1000 + flat) + KNIVES.damage * 1000 * a.damage_percent / 100 * 10 / 100) * (10000 + power) / 10000
+	_check(absi(more - expected) <= 3, "the base grows by 10%% of the knives' damage (%d, expected %d)" % [more, expected])
+
+
+func test_the_off_hand_weapon_adds_a_share_of_its_scaling() -> void:
+	var plain := _sim(HAMMER, null, 30, 60)
+	var dual := _sim(HAMMER, KNIVES, 30, 60)
+	var knives_bonus := KNIVES.scaling_bonus(dual.fighters[0].stats, dual.rules)
+	_check(knives_bonus > 0, "the knives scale with the wearer's stats")
+	_check(dual.power(dual.fighters[0]) == plain.power(plain.fighters[0]) + knives_bonus / 10, "Power grows by 10%% of the knives' bonus")
+
+
+func test_the_off_hand_weapon_does_not_attack_but_gives_types() -> void:
+	var sim := _sim(HAMMER, WAND)
+	var f := sim.fighters[0]
+	_check(f.stats.held_weapons(null).has(WAND), "it is a held weapon")
+	_check(f.stats.attack_weapons(CONFIG.default_weapon) == [HAMMER], "the hammer is the only attacker")
+	_check(sim.weapons_of_type(f, ActionData.WeaponClass.MAGIC).has(WAND), "its Magic type opens Magic Skills")
+	var twin := _sim(HAMMER, KNIVES)
+	_check(not twin.weapons_of_type(twin.fighters[0], ActionData.WeaponClass.MELEE).has(KNIVES), "but a Melee Skill's base is the main hand's when both are Melee")
+
+
+func test_a_two_handed_main_hand_ignores_it() -> void:
+	var sim := _sim(GREATMAUL, KNIVES)
+	_check(sim.fighters[0].stats.off_hand_weapon() == null, "no off hand weapon next to a two-hander")
+	_check(sim.weapon_of(sim.fighters[0]).defense == GREATMAUL.defense, "the greatmaul parries")
+
+
+func test_a_shield_still_blocks() -> void:
+	var sim := _sim(HAMMER, SHIELD)
+	_check(sim.fighters[0].stats.off_hand_weapon() == null, "a shield is no off hand weapon")
+	_check(sim.weapon_of(sim.fighters[0]).defense == SHIELD.defense, "it blocks")
+
+
+func test_the_off_hand_needs_half_the_requirement() -> void:
+	_check(HAMMER.requirement_in(true) == HAMMER.requirement / 2, "half in the off hand")
+	_check(HAMMER.requirement_in(false) == HAMMER.requirement, "all of it in the main hand")
+	_check(SHIELD.requirement_in(true) == SHIELD.requirement, "an off hand item's own requirement is already its half")
+	var p: FighterStats = PLAYER.duplicate()
+	p.strength = HAMMER.requirement / 2
+	_check(HAMMER.requirements_met(p, true) and not HAMMER.requirements_met(p, false), "wearable in the off hand, not in the main hand")
+
+
+func test_the_chest_offers_one_handed_weapons_for_the_off_hand() -> void:
+	var chest := load("res://scripts/game/gear_chest.gd")
+	_check(HAMMER in chest.choices(1), "the off hand slot lists the hammer")
+	_check(SHIELD in chest.choices(1), "and the shield")
+	_check(HAMMER in chest.choices(0) and not (SHIELD in chest.choices(0)), "the main hand lists the hammer, not the shield")
+	_check(not (GREATMAUL in chest.choices(1)), "no two-handed weapon in the off hand")

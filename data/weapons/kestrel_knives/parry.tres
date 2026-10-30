@@ -11,4 +11,5 @@ startup = 1
 active = 15
 recovery = 7
 stamina_cost = 8
+perfect_frames = 4
 damage_percent = 0
