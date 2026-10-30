@@ -63,6 +63,7 @@ var bindings := InputBindings.new()
 var touch: TouchControls
 var menu: CourtyardMenu
 var xp_bar: XpBar
+var perf: PerfReadout
 var character: CharacterSheet
 var message := ""
 var message_ticks := 0
@@ -152,6 +153,8 @@ func _ready() -> void:
 	layer.add_child(reveal)
 	xp_bar = XpBar.new()
 	layer.add_child(xp_bar)
+	perf = PerfReadout.new()
+	layer.add_child(perf)
 	account = AccountStore.load_saved(account_path)
 	build()
 
@@ -205,6 +208,13 @@ func _exit_tree() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	var started := Time.get_ticks_usec()
+	_tick()
+	if perf != null:
+		perf.record(Time.get_ticks_usec() - started)
+
+
+func _tick() -> void:
 	if sim == null:
 		return
 	var state := bindings.poll()
