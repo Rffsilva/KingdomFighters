@@ -45,6 +45,8 @@ const YARD_PLACES := {&"online": "Online yard", &"arena": "Arena yard", &"duel_p
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 const TOUR: KingdomTour = preload("res://data/tutorial/kingdom_tour.tres")
 ## How much of the way the camera goes to the character each tick.
+## Where the minimap's corner sits on the overlay.
+const MINIMAP_AT := Vector2(1010, 84)
 const CAMERA_FOLLOW := 0.15
 ## Ticks a message (e.g. "Use the door") stays on screen.
 const MESSAGE_TICKS := 150
@@ -85,6 +87,7 @@ var helper: Helper
 var tour_card: TourCard
 var quest_log: QuestLog
 ## The current quest as the top bar shows it, and the ticks to the next check.
+var minimap: CourtyardMinimap
 var _quest_title := ""
 var _quest_lines := ""
 var _quest_ticks := 0
@@ -842,7 +845,8 @@ func _draw_overlay() -> void:
 	if sim == null:
 		return
 	if not in_pen:
-		_overlay.draw_string(_title_font, Vector2(24, 40), character.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26,
+		draw_color_square(Vector2(24, 22), own_color())
+		_overlay.draw_string(_title_font, Vector2(46, 40), character.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26,
 			STYLE.grace)
 		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   %s" % [character.level, place],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
@@ -861,6 +865,10 @@ func _draw_overlay() -> void:
 				Color(STYLE.bone, 0.8))
 	if tour_active and not in_pen:
 		_draw_tour()
+	if not in_pen:
+		if minimap == null:
+			minimap = CourtyardMinimap.new(LAYOUT)
+		minimap.draw(_overlay, MINIMAP_AT, Vector2(feet()), own_color(), STYLE, other_dots())
 	if not spot.is_empty():
 		var text := "%s   (%s)" % [_spot_text(spot.id), _use_names()]
 		# Under the character's feet, so it never leaves the screen at the doors.
@@ -869,6 +877,22 @@ func _draw_overlay() -> void:
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+## The color of this player's square and dot (a player's id picks it online).
+func own_color() -> Color:
+	return DungeonMinimap.player_color(STYLE, 0)
+
+
+## The other players for the minimap: {"pos": Vector2 (castle pixels), "color"}.
+func other_dots() -> Array:
+	return []
+
+
+## A small square in a player's color, its top-left corner at `at`.
+func draw_color_square(at: Vector2, color: Color, size := 16.0) -> void:
+	_overlay.draw_rect(Rect2(at - Vector2(1, 1), Vector2(size + 2, size + 2)), STYLE.ink)
+	_overlay.draw_rect(Rect2(at, Vector2(size, size)), color)
 
 
 ## The tour's line at the top and a marker over the place to go to, or an

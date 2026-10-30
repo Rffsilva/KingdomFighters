@@ -90,6 +90,14 @@ static func mate_color(style: ArtStyle, seat: int) -> Color:
 	return colors[posmod(seat, colors.size())]
 
 
+## A courtyard player's color: one of 8, by their id (the first 4 are the
+## party seat colors).
+static func player_color(style: ArtStyle, id: int) -> Color:
+	var colors: Array[Color] = [style.mana, style.stamina, style.barrier, style.parry, style.health, style.grace,
+		style.wood_light, style.parry_magic]
+	return colors[posmod(id, colors.size())]
+
+
 ## The name of a seat's color, for the HUD ("You are Blue").
 static func mate_color_name(seat: int) -> String:
 	var names: Array[String] = ["Blue", "Green", "Violet", "Ice"]

@@ -647,21 +647,47 @@ func _draw_overlay() -> void:
 	if link.dueling():
 		_bubble(view.to_screen(_duel_middle()) + Vector2(0, -150), "Duel: %s vs %s" % [
 			_name_of(link.duelists[0]), _name_of(link.duelists[1])], STYLE.grace)
-	_name_tag(sim.fighters[0], character.name, STYLE.grace)
+	_name_tag(sim.fighters[0], character.name, STYLE.grace, own_color())
 	for id in link.remotes:
 		var f := world.fighter_of(id)
 		if f:
 			_name_tag(f, link.remotes[id].sheet.name + (" (down the dungeon)" if link.is_delving(id) else ""),
-				STYLE.bone)
-	var y := 150.0
+				STYLE.bone, DungeonMinimap.player_color(STYLE, id))
+	var y := 262.0
 	_overlay.draw_string(_title_font, Vector2(1010, y), "Server %s" % room_code, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
 		STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1010, y + 22), "%d of %d players" % [link.count(), WorldLink.MAX_PLAYERS],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.8))
 	var line := y + 46.0
-	for entry in _player_names():
-		_overlay.draw_string(_font, Vector2(1010, line), entry, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
+	var colors := _player_colors()
+	var names := _player_names()
+	for k in names.size():
+		draw_color_square(Vector2(1010, line - 13), colors[k], 14.0)
+		_overlay.draw_string(_font, Vector2(1032, line), names[k], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
 		line += 20.0
+
+
+func own_color() -> Color:
+	return DungeonMinimap.player_color(STYLE, link.my_id if link and link.my_id >= 0 else 0)
+
+
+func other_dots() -> Array:
+	var out := []
+	if world == null:
+		return out
+	for id in link.remotes:
+		var f := world.fighter_of(id)
+		if f:
+			out.append({"pos": Vector2(f.pos / CombatSim.UNITS_PER_PX), "color": DungeonMinimap.player_color(STYLE, id)})
+	return out
+
+
+## The colors of `_player_names`, in the same order.
+func _player_colors() -> Array[Color]:
+	var out: Array[Color] = [own_color()]
+	for id in link.remotes:
+		out.append(DungeonMinimap.player_color(STYLE, id))
+	return out
 
 
 ## Everybody's name and level, this player first.
@@ -673,8 +699,9 @@ func _player_names() -> Array[String]:
 	return out
 
 
-func _name_tag(f: FighterState, text: String, color: Color) -> void:
+func _name_tag(f: FighterState, text: String, color: Color, square: Color) -> void:
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var at := view.to_screen(f.pos) - Vector2(width / 2.0, NAME_HEIGHT)
+	var at := view.to_screen(f.pos) - Vector2(width / 2.0 - 9.0, NAME_HEIGHT)
+	draw_color_square(at + Vector2(-22, -12), square, 13.0)
 	_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))
 	_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
