@@ -18,6 +18,8 @@ signal quests_changed
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const Tutorial := preload("res://scripts/game/tutorial.gd")
 const TUTORIAL := "res://scenes/tutorial.tscn"
+## Height of the scrolling list of levels or quests, in pixels.
+const LIST_HEIGHT := 330
 
 var _panel: Control
 var _levels: VBoxContainer
@@ -85,6 +87,29 @@ func _input(event: InputEvent) -> void:
 	if back:
 		close()
 		get_viewport().set_input_as_handled()
+		return
+	# LB / RB (or Q / E) switch between the Lessons and Quests tabs.
+	var step := _tab_step(event)
+	if step != 0 and _quests_tab.visible:
+		var to_quests := step > 0
+		if to_quests != _quests_page:
+			_show_page(to_quests)
+		get_viewport().set_input_as_handled()
+
+
+## -1 for the previous tab's button (LB, Q), 1 for the next (RB, E), else 0.
+static func _tab_step(event: InputEvent) -> int:
+	if event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_LEFT_SHOULDER:
+			return -1
+		if event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			return 1
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_Q:
+			return -1
+		if event.physical_keycode == KEY_E:
+			return 1
+	return 0
 
 
 func _build() -> void:
@@ -124,20 +149,27 @@ func _build() -> void:
 	tabs.add_theme_constant_override("separation", 8)
 	column.add_child(tabs)
 	_lessons_tab = Button.new()
-	_lessons_tab.text = "Lessons"
+	_lessons_tab.text = "Lessons  (%s)" % Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER)
 	_lessons_tab.custom_minimum_size = Vector2(0, 40)
 	_lessons_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lessons_tab.pressed.connect(_show_page.bind(false))
 	tabs.add_child(_lessons_tab)
 	_quests_tab = Button.new()
-	_quests_tab.text = "Quests"
+	_quests_tab.text = "Quests  (%s)" % Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)
 	_quests_tab.custom_minimum_size = Vector2(0, 40)
 	_quests_tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_quests_tab.pressed.connect(_show_page.bind(true))
 	tabs.add_child(_quests_tab)
+	# The list scrolls with the focus (the quest list is long).
+	var scroll := ScrollContainer.new()
+	scroll.follow_focus = true
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = Vector2(0, LIST_HEIGHT)
+	column.add_child(scroll)
 	_levels = VBoxContainer.new()
 	_levels.add_theme_constant_override("separation", 8)
-	column.add_child(_levels)
+	_levels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_levels)
 	var leave := Button.new()
 	leave.text = "Close"
 	leave.custom_minimum_size = Vector2(0, 44)
