@@ -1,7 +1,9 @@
 # A push to `live` publishes the web game: it dispatches "Deploy web build" on
 # main for that commit. The github-pages environment only accepts deployments
 # from main, so the deploy can't run from `live` itself. The dispatch runs the
-# full tests: this is the release gate (merges to main run none).
+# full tests: this is the release gate (merges to main run none), unless the
+# deploy-new-development skill already ran them on Ricardo's laptop and tagged
+# the commit `local-tests/<sha>`: then the dispatch passes skip_tests=true.
 name: Release web build
 
 on:
@@ -20,5 +22,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          skip=false
+          if gh api "repos/${{ github.repository }}/git/ref/tags/local-tests/${{ github.sha }}" >/dev/null 2>&1; then
+            skip=true
+            echo "Tests passed locally for this commit (tag local-tests/${{ github.sha }}): skipping the GitHub test gate."
+          else
+            echo "No local test tag for this commit: the GitHub test gate runs."
+          fi
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/deploy-web.yml/dispatches" \
-            -f ref=main -f "inputs[sha]=${{ github.sha }}"
+            -f ref=main -f "inputs[sha]=${{ github.sha }}" -f "inputs[skip_tests]=$skip"

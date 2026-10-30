@@ -3,7 +3,9 @@
 # (the deploy-new-development skill moves it up to main) or by hand. Merges to
 # main run nothing here (2026-10-27, to save Actions minutes): this run is the
 # release gate. A red test, no deploy. The tests run in 4 parallel shards beside
-# the export; a dispatch with skip_tests publishes without them.
+# the export; a dispatch with skip_tests publishes without them (release-web.yml
+# sets it when the commit carries the `local-tests/<sha>` tag, i.e. the tests
+# passed on Ricardo's laptop; the GitHub gate is the fallback).
 # The deploy always runs from main: the github-pages environment only accepts
 # deployments from main, so a run from `live` itself was refused.
 name: Deploy web build

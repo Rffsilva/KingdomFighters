@@ -5,7 +5,7 @@ description: Deploys everything merged on main to the live game server by moving
 
 # Deploy new development to live
 
-The game server on Fly.io (`kingdom-fighters-server`) deploys only from the **`live` branch**; merges to `main` run no workflow at all, to save Actions minutes (decided 2026-10-27; `live` moving is the gate: both deploys build and test first) (`.github/workflows/deploy-server.yml`, [docs/design/server.md](../../../docs/design/server.md#hosting-on-flyio-2026-10-25)). Each deploy restarts the server and drops whoever is online, which is why it waits for Ricardo. This skill is his go-ahead: when he asks for it, do all the steps without asking again. "Master" means `main` in this repo. The web game (`deploy-web.yml`) deploys from `live` too, so moving `live` publishes both; moving `live` runs "Release web build", which dispatches "Deploy web build" on main for that commit (Pages only accepts deployments from main); check that dispatched run (event `workflow_dispatch`, it runs the full tests) as well as the server one.
+The game server on Fly.io (`kingdom-fighters-server`) deploys only from the **`live` branch**; merges to `main` run no workflow at all, to save Actions minutes (decided 2026-10-27; `live` moving is the gate: both deploys build, and test unless the local run was green) (`.github/workflows/deploy-server.yml`, [docs/design/server.md](../../../docs/design/server.md#hosting-on-flyio-2026-10-25)). Each deploy restarts the server and drops whoever is online, which is why it waits for Ricardo. This skill is his go-ahead: when he asks for it, do all the steps without asking again. "Master" means `main` in this repo. The web game (`deploy-web.yml`) deploys from `live` too, so moving `live` publishes both (the tests run locally first, GitHub only as the fallback); moving `live` runs "Release web build", which dispatches "Deploy web build" on main for that commit (Pages only accepts deployments from main); check that dispatched run (event `workflow_dispatch`; it runs the tests only when there was no local test tag) as well as the server one.
 
 Use the GitHub tools (`mcp__github__*`); there is no `gh`. Git push works from the sandbox.
 
@@ -14,15 +14,23 @@ Use the GitHub tools (`mcp__github__*`); there is no `gh`. Git push works from t
 - `git log --oneline origin/live..origin/main` lists what the release carries. If it is empty, tell Ricardo `live` is already up to date and stop.
 - Count the commits and read the merged PR titles for a plain-words summary. Note whether anything touched the Online protocol (`scripts/net/`, `scripts/server/`, `scripts/game/online_*.gd`), because the web game already has it and the server was behind.
 
-## 2. Main has no CI
-- Merges to `main` trigger no workflow (2026-10-27). The release itself is the gate: moving `live` builds and runs the tests for the server (`deploy-server.yml`) and for the web game (`deploy-web.yml`, all tests in 4 shards), and a red test blocks that deploy. Nothing to check before step 3.
+## 2. Run the full test suite locally (preferred), else leave it to GitHub
+Ricardo's rule (2026-10-30): run every test on his laptop before moving `live`, and do not run them again in GitHub. GitHub's gate is only the fallback.
+
+- Check the laptop with `list_devices` / `get_device_info`: Remote Control device env_01NEvEM9Bv5MeV2U96d1oF6s, folder `/Users/ricardo/Documents/Workspace/Kingdom Fighters`. Use `start_remote_control` for a session there (or `device_bash` if it can run Godot) and make sure the checkout is at exactly `origin/main` (`git fetch origin && git checkout --detach origin/main`, clean tree) and `godot --version` works (4.7.x). Run `godot --headless --path . --import` first.
+- Run every test: `for t in tests/test_*.gd; do echo "== $t"; godot --headless --path . --script res://$t; done 2>&1 | tee test.log`. **A script error does not fail a test (exit 0)**, so also read the output: the run is green only if there is no `FAILED`, `SCRIPT ERROR`, `Parse Error`, `ERROR:` or a non-zero exit in `test.log` (grep for them; check each test printed its pass line). Run each test with a clean user data folder if some flake on shared `user://` files, and rerun a flaky one alone before calling it red.
+- **Green:** tag the exact commit so the workflows skip their test gate: `git tag local-tests/$(git rev-parse origin/main) origin/main && git push origin local-tests/<sha>` (from the sandbox, same commit). Only ever tag a commit whose full local run was green.
+- **Red:** do not tag and do not move `live`; tell Ricardo which tests failed (fix in code if it is small).
+- **Laptop unreachable or no Godot:** say so in the final message, do not tag, and carry on: GitHub then runs the tests itself (step 4).
+
+How the tag is used: `release-web.yml` checks for `local-tests/<sha>` on the pushed commit and dispatches "Deploy web build" with `skip_tests=true`; `deploy-server.yml` skips its "Test the server code" step. Without the tag both run their tests as before (web: 4 shards; a red test blocks the deploy).
 
 ## 3. Move `live` up to `main`
 - `git push origin origin/main:refs/heads/live`. That is a fast forward; **never force it**. If it is rejected because `live` holds commits `main` does not, stop and tell Ricardo.
 - If `live` does not exist yet, the same command creates it.
 
 ## 4. Watch the deploy
-- `actions_list` on `deploy-server.yml` with branch `live` finds the new run. Wait for it by ending the turn and checking again when woken or after a few minutes (`send_later`), do not poll in a loop. Red tests mean the deploy did not happen: tell Ricardo which test failed. The last step, "Deploy to Fly.io", is the one that restarts the server.
+- `actions_list` on `deploy-server.yml` with branch `live` finds the new run. Wait for it by ending the turn and checking again when woken or after a few minutes (`send_later`), do not poll in a loop. With the local tag the tests are skipped there; otherwise red tests mean the deploy did not happen: tell Ricardo which test failed. The last step, "Deploy to Fly.io", is the one that restarts the server.
 - Success: tell Ricardo the server is updated, with the number of commits and a few lines of what is in it, and that anyone online was disconnected once and signs back in by themselves when they reopen the Online page.
 - Failure: say which step failed and fix it if it is in the code; a failed deploy leaves the old server running.
 
