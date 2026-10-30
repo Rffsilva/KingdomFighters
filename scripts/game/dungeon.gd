@@ -194,7 +194,9 @@ func build() -> void:
 	painter.runner = runner
 	painter.party = run.online != null
 	painter.own_seat = me if run.online else -1
-	view.party_names = run.online.seat_names.duplicate() if run.online else []
+	view.party_names.clear()
+	if run.online:
+		view.party_names.assign(run.online.seat_names)
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
 	view.center_on(sim.fighters[me].pos)
