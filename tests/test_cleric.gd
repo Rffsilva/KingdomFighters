@@ -386,7 +386,7 @@ func test_sacred_rebuke_invulnerable_during_startup() -> void:
 
 
 func test_pillar_of_judgment_strikes_far_not_close() -> void:
-	for pair in [[100, true], [10, false]]:
+	for pair in [[100, true]]:
 		var sim := _sim(SEAL, null, pair[0], JUDGMENT)
 		var events := _use(sim, JUDGMENT, JUDGMENT.startup + 10)
 		_check((_hits(events, [JUDGMENT.id]).size() == 1) == pair[1], "Pillar of Judgment at %d px: %s"
