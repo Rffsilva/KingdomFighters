@@ -49,8 +49,12 @@
 			"name": "Fight tutorials (optional)"
 		},
 		{
-			"id": "friends",
-			"name": "Friends (side quests)"
+			"id": "gem_craft",
+			"name": "Gem crafting (side questline)"
+		},
+		{
+			"id": "gear_evolve",
+			"name": "Evolve your gear (side questline)"
 		}
 	],
 	"quests": [
@@ -1126,14 +1130,14 @@
 			"side": true
 		},
 		{
-			"id": "online_visit",
-			"chapter": "friends",
-			"title": "Go online",
-			"text": "Walk through the Online door and enter a Kingdom's room.",
-			"hint": "The Herald, the Online door.",
+			"id": "gems_set_3",
+			"chapter": "gem_craft",
+			"title": "Gem crafting I: set three gems",
+			"text": "Set 3 gems in your gear, in any pieces. A medium or large gem can break when it is set.",
+			"hint": "The Gemsmith, Enchant tab.",
 			"goal": "flag",
-			"key": "online_visit",
-			"target": 1,
+			"key": "gems_set",
+			"target": 3,
 			"gold": 100,
 			"jewels": [
 				0,
@@ -1143,31 +1147,167 @@
 			"side": true
 		},
 		{
-			"id": "coop_dungeon",
-			"chapter": "friends",
-			"title": "Down together",
-			"text": "Clear a dungeon floor with another player in your party (up to 4 can go down together).",
-			"hint": "Stand in the gate hall together and ask the Gatekeeper.",
+			"id": "gems_combined_3",
+			"chapter": "gem_craft",
+			"title": "Gem crafting II: three times three",
+			"text": "Combine gems 3 times: 3 equal gems become 1 of the next size.",
+			"hint": "The Gemsmith, Combine tab.",
 			"goal": "flag",
-			"key": "coop_clear",
-			"target": 1,
-			"gold": 300,
+			"key": "gems_combined",
+			"target": 3,
+			"gold": 150,
 			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "gem_prime",
+			"chapter": "gem_craft",
+			"title": "Gem crafting III: prime a piece",
+			"text": "Prime a piece of gear: its gems are lost and its sockets open again.",
+			"hint": "The Gemsmith, Prime button on a piece with gems.",
+			"goal": "flag",
+			"key": "gem_prime",
+			"target": 1,
+			"gold": 150,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "gem_salvage",
+			"chapter": "gem_craft",
+			"title": "Gem crafting IV: break a piece",
+			"text": "Salvage a piece you don't need: it breaks and its gems go to your pouch.",
+			"hint": "The Gemsmith, Salvage button.",
+			"goal": "flag",
+			"key": "gem_salvage",
+			"target": 1,
+			"gold": 150,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "worn_gems_12",
+			"chapter": "gem_craft",
+			"title": "Gem crafting V: twelve worn gems",
+			"text": "Wear 12 gems across your weapon and armor.",
+			"hint": "Rare gear has 3 sockets; merge pieces to raise their rarity.",
+			"goal": "worn_gems",
+			"key": "",
+			"target": 12,
+			"gold": 400,
+			"jewels": [
+				0,
+				1,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "gems_set_20",
+			"chapter": "gem_craft",
+			"title": "Gem crafting VI: a gem setter",
+			"text": "Set 20 gems in all.",
+			"hint": "Gems come from chests; combine the small ones.",
+			"goal": "flag",
+			"key": "gems_set",
+			"target": 20,
+			"gold": 500,
+			"jewels": [
+				0,
 				2,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "upgrades_3",
+			"chapter": "gear_evolve",
+			"title": "Evolve I: three upgrades",
+			"text": "Raise your gear's upgrade level 3 times with the Celestial Blacksmith.",
+			"hint": "The Blacksmith, Upgrade tab.",
+			"goal": "flag",
+			"key": "upgrades_done",
+			"target": 3,
+			"gold": 100,
+			"jewels": [
+				1,
 				0,
 				0
 			],
 			"side": true
 		},
 		{
-			"id": "coop_arena",
-			"chapter": "friends",
-			"title": "Arena party",
-			"text": "Clear a round of the Arena with a party of up to 4.",
-			"hint": "The Arena Master, online.",
+			"id": "evolve_plus_3",
+			"chapter": "gear_evolve",
+			"title": "Evolve II: a piece at +3",
+			"text": "Raise one piece to +3.",
+			"hint": "Jewels of Power come from chests.",
+			"goal": "gear_level",
+			"key": "",
+			"target": 3,
+			"gold": 150,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "evolve_worn_3",
+			"chapter": "gear_evolve",
+			"title": "Evolve III: everything at +3",
+			"text": "Raise your weapon and all 4 armor pieces to at least +3.",
+			"hint": "The Blacksmith.",
+			"goal": "worn_level",
+			"key": "",
+			"target": 3,
+			"gold": 250,
+			"jewels": [
+				3,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "upgrade_failed",
+			"chapter": "gear_evolve",
+			"title": "Evolve IV: a failed jewel",
+			"text": "Lose a Jewel of Chance: from +6 a failure drops a piece back to +6. It happens to every smith.",
+			"hint": "Try for +7 to +9 with a Jewel of Chance.",
 			"goal": "flag",
-			"key": "coop_arena",
+			"key": "upgrade_failed",
 			"target": 1,
+			"gold": 200,
+			"jewels": [
+				0,
+				1,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "merges_2",
+			"chapter": "gear_evolve",
+			"title": "Evolve V: merge twice",
+			"text": "Merge 3 equal pieces into 1 of the next rarity, twice.",
+			"hint": "The Blacksmith, Merge tab.",
+			"goal": "flag",
+			"key": "merges_done",
+			"target": 2,
 			"gold": 300,
 			"jewels": [
 				0,
@@ -1177,19 +1317,36 @@
 			"side": true
 		},
 		{
-			"id": "duel_pit",
-			"chapter": "friends",
-			"title": "Settle it in the Pit",
-			"text": "Fight a duel against a friend on a second gamepad (a round is enough).",
-			"hint": "The Duel Pit door.",
-			"goal": "flag",
-			"key": "duel_played",
-			"target": 1,
-			"gold": 100,
+			"id": "evolve_worn_7",
+			"chapter": "gear_evolve",
+			"title": "Evolve VI: everything at +7",
+			"text": "Raise your weapon and all 4 armor pieces to at least +7. From +7 your gear glints.",
+			"hint": "The Blacksmith.",
+			"goal": "worn_level",
+			"key": "",
+			"target": 7,
+			"gold": 800,
+			"jewels": [
+				0,
+				2,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "evolve_plus_10",
+			"chapter": "gear_evolve",
+			"title": "Evolve VII: a piece at +10",
+			"text": "Raise one piece to +10. From +10 a failure can destroy it.",
+			"hint": "Jewels of Chaos come from chests.",
+			"goal": "gear_level",
+			"key": "",
+			"target": 10,
+			"gold": 1000,
 			"jewels": [
 				0,
 				0,
-				0
+				1
 			],
 			"side": true
 		}

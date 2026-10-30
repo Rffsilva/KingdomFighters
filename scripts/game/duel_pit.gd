@@ -313,7 +313,6 @@ func _check_ko() -> void:
 		return
 	var winner := 1 if down[0] else 0
 	wins[winner] += 1
-	character.note_quest("duel_played")
 	roster.save()
 	view.banner = "Player %d wins round %d" % [winner + 1, round_number]
 	SoundPlayer.sfx(&"jingle_round_win")
