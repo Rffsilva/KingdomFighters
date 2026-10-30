@@ -548,3 +548,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 
 - 2026-10-30: Monsters scale with the party (Health +30%, poise bar +25% per extra player, max 8), never players or PvP. Numbers Proposed. See docs/design/dungeons.md.
 - 2026-10-30: **5 character slots per account** (was 3, Ricardo): `CharacterRoster.SLOTS`.
+
+- **2026-10-30**: AoE Skills cast at a distance have a spell range and land on the nearest opponent in the held direction inside it (fixed distance only when nobody is); standing rule for new Skills. See the Skill design guide.

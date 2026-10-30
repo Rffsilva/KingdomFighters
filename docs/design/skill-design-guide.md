@@ -23,6 +23,8 @@ The star chart is the main tool for understanding a Skill: every Skill is charte
 
 Range is how far a Skill travels; Area is how much space its effect covers. A small fireball has high Range and low Area. An earthquake around the player has high Area and low Range. A thick beam that crosses the whole screen has high Area and high Range.
 
+**Ground casts have a spell range, not a fixed distance** (decided 2026-10-30, built): an area planted where it is cast (Static Shock, Hailstorm, Pillar of Judgment and the like; a projectile with speed 0 and no fuse, spawning farther than 60 px, `CombatSim.is_ground_cast`) does not land a fixed distance ahead. Its `spawn_distance` is the **spell range**: it lands on the nearest opponent inside that range, in the cone of the held direction, not behind a wall; with nobody there it lands at the full distance. Every new area Skill that is cast at a distance follows this.
+
 ### Poise (Specials only)
 
 A **Special** also spends budget on its **Poise**: light, medium or heavy. Supers and Ultimates have their own poise levels (super and ultimate poise), so Poise is not part of their budget; only Specials define it. Poise is worth **light 0, medium 3, heavy 6** points (the user, 2026-10-16), so a heavier Poise takes a big share of a Special's budget.
