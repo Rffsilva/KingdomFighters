@@ -9,7 +9,6 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
-const IMPROVED_PARRY: ActionData = preload("res://data/weapons/kestrel_knives/parry.tres")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -26,9 +25,10 @@ func _init() -> void:
 		test_a_cancel_out_of_a_parry_is_immune_through_sf_and_af,
 		test_the_immune_af_is_capped,
 		test_a_parry_catches_you_immune_until_its_recovery_ends,
-		test_improved_parry_has_a_shorter_perfect_window,
+		test_every_weapon_has_the_same_parry,
 		test_a_perfect_parry_builds_a_streak_that_a_hit_ends,
 		test_the_streak_stops_at_its_maximum,
+		test_an_ultimate_can_be_parried,
 		test_a_parry_fills_mana_and_the_super_gauge,
 		test_a_parried_projectile_flies_back,
 	]
@@ -229,9 +229,20 @@ func test_a_parry_catches_you_immune_until_its_recovery_ends() -> void:
 	_check(player.parry_immunity_ticks >= parry.recovery, "and for at least the parry's recovery")
 
 
-func test_improved_parry_has_a_shorter_perfect_window() -> void:
-	_check(IMPROVED_PARRY.perfect_frames == 4, "Improved Parry's Perfect window is 4 frames")
-	_check(IMPROVED_PARRY.perfect_frames < CONFIG.perfect_parry_frames, "shorter than the default")
+func test_every_weapon_has_the_same_parry() -> void:
+	var fists := preload("res://data/weapons/fists/parry.tres")
+	var n := 0
+	var dir := DirAccess.open("res://data/weapons")
+	for d in dir.get_directories():
+		var path := "res://data/weapons/%s/parry.tres" % d
+		if not ResourceLoader.exists(path):
+			continue
+		var p: ActionData = load(path)
+		n += 1
+		_check(p.startup == fists.startup and p.active == fists.active and p.recovery == fists.recovery \
+			and p.stamina_cost == fists.stamina_cost, "%s: the shared parry" % d)
+	_check(n > 20, "checked %d parries" % n)
+
 
 
 func test_a_perfect_parry_builds_a_streak_that_a_hit_ends() -> void:
@@ -317,3 +328,30 @@ func test_a_parried_projectile_flies_back() -> void:
 				deflections += 1 if p.deflected else 0
 			break
 	_check(found, "a parried projectile was deflected for some timing")
+
+
+## Every move can be parried (decided 2026-10-30): an Ultimate, which ignores
+## nothing, is caught by the Perfect parry like a Combo hit.
+func test_an_ultimate_can_be_parried() -> void:
+	var found := false
+	for delay in range(0, 80):
+		var player: FighterStats = PLAYER.duplicate()
+		var dummy: FighterStats = DUMMY.duplicate()
+		dummy.ai_attack_interval = 0
+		dummy.ultimate = load("res://data/supers/rage_grab.tres")
+		var sim := CombatSim.new(CONFIG)
+		sim.add_fighter(player, Vector2i(0, 0), 0)
+		sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + 10, 0), 4)
+		sim.fighters[1].super_milli = 100000000
+		for i in 120:
+			var p := SimInput.new()
+			var d := SimInput.new()
+			d.ultimate = i == 0
+			p.defense = i == delay
+			sim.step([p, d])
+			for e in sim.events:
+				if e.get("type", "") == "parry" and e.get("perfect", false):
+					found = true
+		if found:
+			break
+	_check(found, "an Ultimate was Perfect parried for some timing")

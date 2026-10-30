@@ -22,7 +22,8 @@ Sound effects and music in the style of the **32 and 64-bit consoles** (PlayStat
 | Heal, buff, dash | `heal`, `buff_<power\|haste\|ward\|nature\|arcane>`, `dash`, `blink` | what the action does, then its element |
 | Super, Ultimate | `super_start` / `ultimate_start` on top, and `hit_super` on its hits | gauge cost |
 | Hit | `hit_<type>_<l\|m\|h>` | the element (every type of the art style has one) and the poise of the hit |
-| Parry that worked | `parry_ok_<plain\|flash\|bubble\|holy>` | the parry's look: the improved parry flashes, the magic parry is a bubble |
+| Parry that worked | `parry_ok_<plain\|flash\|bubble\|holy>` | the parry's look (every parry is plain now; the others stay for blocks) |
+| Perfect parry, deflect | `parry_perfect`, `deflect` | own sounds (2026-10-30): clang, boom, shockwave and rising chime; a ricochet zing |
 | Block | `block_ok`, `block_holy` | the shield or the Seal |
 | Dodge, evade, weapon swap | `dodge`, `evade`, `swap` | |
 | Magic weight | every `cast_<school>`, `hit_<school>_<tier>` and spell strike (pillar, rune, meteor, lightning, flames, thorns) | built with a low layer (`weighty()` in `tools/audio/sfx_lib.py`): a detuned low voice, a sub drop and a rumble under the bright notes, brought back to the old loudness so magic is heavier, not louder |

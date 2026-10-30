@@ -66,7 +66,7 @@ func test_bank_has_the_sounds() -> void:
 		_check(stream.get_length() < 3.5, "%s is short enough (%.2f s)" % [n, stream.get_length()])
 		_check(stream.format == AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit" % n)
 	_check(bytes < 4 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
-	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_enchant", "gem_prime", "gem_salvage", "gem_combine", "gem_merge", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "lever_pull", "gate_open", "gate_chime", "chest_open"]:
+	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_enchant", "gem_prime", "gem_salvage", "gem_combine", "gem_merge", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "lever_pull", "gate_open", "gate_chime", "chest_open", "parry_perfect", "deflect"]:
 		_check(_bank.has(n), "%s exists" % n)
 
 
@@ -233,7 +233,6 @@ func test_skills_of_a_category_differ_in_pitch() -> void:
 
 func test_defense_sounds() -> void:
 	_check(MAP.defense_sound(&"fists_parry", true) == &"parry_ok_plain", "plain parry")
-	_check(MAP.defense_sound(&"kestrel_knives_parry", true) == &"parry_ok_flash", "improved parry")
 	_check(MAP.defense_sound(&"catalyst_guard", true) == &"parry_ok_bubble", "magic parry")
 	_check(MAP.defense_sound(&"round_shield_guard", false) == &"block_ok", "shield block")
 	_check(MAP.defense_sound(&"sunward_seal_guard", false) == &"block_holy", "holy block")

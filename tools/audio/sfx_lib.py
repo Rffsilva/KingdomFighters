@@ -457,6 +457,21 @@ def parry_ok(look):
     return s.finish(out, 0.9)
 
 
+def parry_perfect():
+    """The Perfect parry: a hard clang, a deep boom under it, a shockwave
+    swelling out and a bright rising chime over the top (a longer, bigger
+    sound than parry_ok_plain, which it replaces the golden ward on)."""
+    clang = mix(burst(0.05, 15000, 7000, 0.015) * 1.0, pulse(steps([note("E6"), note("B6"), note("E7")], 0.03), 0.5) * decay(0.3, 0.1) * 0.6)
+    boom = mix(thump(note("A2"), note("A0"), 0.22) * 0.9, (whoosh(0.2, 2500, 9000, 0.3) * 0.5, 0.03))
+    chime = arp_up([note("E6"), note("B6"), note("E7"), note("G7"), note("B7")], 0.045, 0.25, 0.22) * 0.55
+    return s.finish(mix(clang, boom, (chime, 0.07)), 0.95)
+
+
+def deflect():
+    """A parried shot sent back: a bright ricochet zing."""
+    return s.finish(mix(burst(0.03, 14000, 9000, 0.01) * 0.8, blip(note("E5"), note("E7"), 0.16, 0.125, 0.06) * 0.5, whoosh(0.14, 11000, 4000, 0.3) * 0.6), 0.7)
+
+
 def block_ok(holy=False):
     out = mix(thump(note("D2"), note("D1"), 0.14) * 1.0, burst(0.07, 6000, 2000, 0.025) * 0.9, pulse(glide(note("A4"), note("A3"), 0.1), 0.25) * decay(0.1, 0.04) * 0.3)
     if holy:
@@ -883,6 +898,8 @@ def recipes():
     r["block_holy"] = lambda: block_ok(True)
     r["dodge"] = dodge
     r["evade"] = evade
+    r["parry_perfect"] = parry_perfect
+    r["deflect"] = deflect
     r["swap"] = swap
     for kind in STATUSES:
         r["status_%s" % kind] = lambda k=kind: status(k)

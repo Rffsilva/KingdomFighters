@@ -45,7 +45,6 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var blockstun := 0
 ## A parry: how many of its first active frames are a Perfect parry. -1 =
 ## SimConfig.perfect_parry_frames.
-@export var perfect_frames := -1
 @export var poise: Poise = Poise.LIGHT
 ## Frames both fighters freeze on contact (hit or parry). Cancels can be
 ## input during the freeze and come out right after it.

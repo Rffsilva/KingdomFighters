@@ -19,7 +19,7 @@ extends Resource
 @export var parry_counter_frames := 12
 ## Parry rewards (docs: offhand-parry proposal, decided 2026-10-30). A parry
 ## whose first `perfect_parry_frames` active frames catch the hit is Perfect.
-## An action's own `perfect_frames` (0 or more) wins over this.
+## Every parry in the game is the same, so this is the only Perfect window.
 @export var perfect_parry_frames := 5
 ## Stamina a parry gives back, in percent of what it cost: a normal parry a
 ## part of it, a Perfect one more than it cost (Stamina positive), plus a

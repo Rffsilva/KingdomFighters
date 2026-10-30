@@ -32,6 +32,9 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 12
+## A Perfect parry's burst: ticks it lasts, and how far its rings and rays reach.
+const PERFECT_PARRY_LIFE := 28
+const PERFECT_PARRY_REACH := 90.0
 const BURST_LIFE := 22
 ## In-world feedback (view side only, the sim never reads it). Ticks a spark
 ## burst, a Barrier flash and a shattering Barrier stay on screen.
@@ -158,6 +161,8 @@ var _bolts: Array[Dictionary] = []
 var _sky_strikes: Array[Dictionary] = []
 ## Impact bursts where hits land, shaped by element: {pos, type, facing, age}.
 var _impacts: Array[Dictionary] = []
+## Perfect parry bursts: {pos, from, age}.
+var _perfect_parries: Array[Dictionary] = []
 ## Bombs that burst: {pos, radius, age, colors}.
 var _bursts: Array[Dictionary] = []
 ## Gray sparks off a hit armor: {pos, facing, age}. Shards of a Barrier that
@@ -290,6 +295,7 @@ func clear_popups() -> void:
 	_bolts.clear()
 	_sky_strikes.clear()
 	_impacts.clear()
+	_perfect_parries.clear()
 	_sparks.clear()
 	_shards.clear()
 	_barrier_flash.clear()
@@ -324,6 +330,9 @@ func on_step(events: Array[Dictionary]) -> void:
 	for im in _impacts:
 		im.age += 1
 	_impacts = _impacts.filter(func(im): return im.age < IMPACT_LIFE)
+	for pp in _perfect_parries:
+		pp.age += 1
+	_perfect_parries = _perfect_parries.filter(func(pp): return pp.age < PERFECT_PARRY_LIFE)
 	for bu in _bursts:
 		bu.age += 1
 	_bursts = _bursts.filter(func(bu): return bu.age < BURST_LIFE)
@@ -406,6 +415,9 @@ func on_step(events: Array[Dictionary]) -> void:
 				if perfect and target.perfect_streak > 1:
 					label = "PERFECT x%d" % target.perfect_streak
 				_popups.append(_popup(label, target.pos, STYLE.parry_aura if perfect else STYLE.parry))
+				if perfect:
+					_perfect_parries.append({"pos": target.pos, "from": sim.fighters[e.attacker].pos, "age": 0})
+					_shake(int(SHAKE_FULL_HEALTH_PERCENT))
 			"deflect":
 				_popups.append(_popup("DEFLECT", sim.fighters[e.attacker].pos, STYLE.parry))
 			"block":
@@ -533,6 +545,7 @@ func _draw() -> void:
 	_draw_bursts()
 	_draw_sky_strikes()
 	_draw_impacts()
+	_draw_perfect_parries()
 	_draw_sparks()
 	_draw_shards()
 	_draw_bolts()
@@ -1655,6 +1668,43 @@ func _draw_impacts() -> void:
 			_:
 				_facet(center, (8.0 + 20.0 * t) * size, Color(colors[0], 0.3 * alpha))
 				_draw_star(center, (8.0 + 16.0 * t) * size, 8, colors, alpha, im.age)
+
+
+## The Perfect parry's own animation: a white flash, two shockwave rings on the
+## floor, rays and falling sparks around the parrier, and a recoil ring where
+## the stunned attacker stands. Red and gold, from the parry aura's colors.
+func _draw_perfect_parries() -> void:
+	for pp in _perfect_parries:
+		var t := float(pp.age) / PERFECT_PARRY_LIFE
+		var alpha := 1.0 - t
+		var ground := to_screen(pp.pos)
+		var center := ground - Vector2(0, _painter.head_top() * 0.5)
+		var red: Color = STYLE.parry_aura
+		var core: Color = STYLE.parry_aura_core
+		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		for k in 2:
+			var lag := 0.25 * k
+			if t > lag:
+				var u := (t - lag) / (1.0 - lag)
+				_arc(Vector2.ZERO, 14.0 + PERFECT_PARRY_REACH * u, 0.0, TAU, 40, Color(red if k == 0 else core, 0.8 * (1.0 - u)), 5.0 - 3.0 * u)
+		var from_ground := to_screen(pp.from) - ground
+		draw_set_transform(ground + from_ground, 0.0, Vector2(1.0, Y_SCALE))
+		_arc(Vector2.ZERO, 10.0 + 30.0 * t, 0.0, TAU, 24, Color(core, 0.7 * alpha), 3.0)
+		draw_set_transform(Vector2.ZERO)
+		if pp.age < 5:
+			_facet(center, 30.0 * (1.0 - pp.age / 5.0) + 10.0, Color(STYLE.flash, 0.9 - pp.age * 0.15))
+		for k in 12:
+			var ang := TAU * k / 12.0 + 0.2
+			var dir := Vector2(cos(ang), sin(ang) * Y_SCALE)
+			var near := 10.0 + 28.0 * t
+			var far := near + (18.0 if k % 2 == 0 else 9.0) * (1.0 - t)
+			draw_line(center + dir * near, center + dir * far, Color(STYLE.ink, 0.6 * alpha), 4.0)
+			draw_line(center + dir * near, center + dir * far, Color(core if k % 2 == 0 else red, alpha), 2.0)
+		for k in 8:
+			var ang := TAU * k / 8.0 + _hash(k, 7)
+			var dist := (16.0 + 44.0 * _hash(k, 4)) * t
+			var pos := center + Vector2(cos(ang) * dist, sin(ang) * dist * Y_SCALE + 26.0 * t * t)
+			_facet(pos, 2.5 * (1.0 - t) + 1.0, Color(core, alpha))
 
 
 ## A cartoon impact star: `points` spikes in ink with a bright core.

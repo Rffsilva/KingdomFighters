@@ -938,5 +938,5 @@ status_types = {
 &"bleeding": &"rage", &"staggered": &"blunt"
 }
 defense_shapes = {
-&"kestrel_knives_parry": &"flash", &"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"
+&"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"
 }

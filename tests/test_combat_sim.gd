@@ -36,16 +36,6 @@ const GREATMAUL: WeaponData = preload("res://data/weapons/greatmaul/greatmaul.tr
 const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
 const CATALYST: WeaponData = preload("res://data/weapons/catalyst/catalyst.tres")
 const SEAL: WeaponData = preload("res://data/weapons/sunward_seal/sunward_seal.tres")
-## The Throwing Weapons, one per kind: each has the improved parry.
-const THROWING_WEAPONS: Array[WeaponData] = [
-	preload("res://data/weapons/kestrel_knives/kestrel_knives.tres"),
-]
-## The parry the improved and magic parries were made from (2026-10-21):
-## the Throwing Weapons' 3 / 9 / 7 and the Catalyst's 3 / 9 / 6.
-## The improved parry's frames before the wider parry window (2026-10-28 added 4 AF).
-const THROWING_PARRY_BEFORE := [3, 9, 7]
-const PARRY_WINDOW_BONUS := 4
-const CATALYST_PARRY_BEFORE := [3, 9, 6]
 const BLINK: ActionData = preload("res://data/specials/blink.tres")
 const WAR_CRY: ActionData = preload("res://data/specials/war_cry.tres")
 const BONE_CRUSHER: ActionData = preload("res://data/supers/bone_crusher.tres")
@@ -244,8 +234,7 @@ func _init() -> void:
 		test_block_stops_hits_from_the_front,
 		test_block_does_not_stop_hits_from_behind,
 		test_shield_block_does_not_parry,
-		test_improved_parry_frames,
-		test_improved_parry_catches_earlier,
+		test_parry_catches_for_its_active_frames,
 		test_magic_parry_recovers_fast,
 		test_holy_block_is_the_shield_block,
 		test_holy_counter_in_the_window,
@@ -3110,23 +3099,11 @@ func _parry_leads(w: WeaponData) -> Array[int]:
 	return leads
 
 
-func test_improved_parry_frames() -> void:
-	var before: int = THROWING_PARRY_BEFORE.reduce(func(x, y): return x + y)
-	for w in THROWING_WEAPONS:
-		var p := w.defense
-		_check(p.kind == ActionData.Kind.PARRY and p.startup == 1, "%s: improved parry, 1 SF" % w.id)
-		_check(p.recovery == THROWING_PARRY_BEFORE[2], "%s: same RF" % w.id)
-		_check(p.startup + p.active + p.recovery == before + PARRY_WINDOW_BONUS, "%s: the saved SF became AF (%d frames)" % [w.id, before])
-
-
-func test_improved_parry_catches_earlier() -> void:
-	# The window opens later after the press for a normal parry: the improved
-	# parry catches a hit pressed 1 frame before it lands, for the AF.
-	for w in [THROWING_WEAPONS[0], FISTS]:
-		var leads := _parry_leads(w)
-		_check(leads.size() == w.defense.active, "%s: catches for its %d AF (%s)" % [w.id, w.defense.active, leads])
-		_check(not leads.is_empty() and leads[0] == w.defense.startup,
-			"%s: its first catch is %d frames after the press (%s)" % [w.id, w.defense.startup, leads])
+func test_parry_catches_for_its_active_frames() -> void:
+	var leads := _parry_leads(FISTS)
+	_check(leads.size() == FISTS.defense.active, "catches for its %d AF (%s)" % [FISTS.defense.active, leads])
+	_check(not leads.is_empty() and leads[0] == FISTS.defense.startup,
+		"its first catch is %d frames after the press (%s)" % [FISTS.defense.startup, leads])
 
 
 
