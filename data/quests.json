@@ -51,6 +51,23 @@
 	],
 	"quests": [
 		{
+			"id": "meet_helper",
+			"chapter": "welcome",
+			"title": "Meet the Helper",
+			"text": "The Helper, south of the keep, teaches the fighting, walks you through the Kingdom and hands out your quests. Go and say hello.",
+			"hint": "The Helper, south of the keep.",
+			"goal": "flag",
+			"key": "met_helper",
+			"target": 1,
+			"gold": 25,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": false
+		},
+		{
 			"id": "tutorial_beginner",
 			"chapter": "welcome",
 			"title": "Learn to fight",

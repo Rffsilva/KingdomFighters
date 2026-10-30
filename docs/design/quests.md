@@ -3,7 +3,7 @@
 Ricardo (2026-10-28): "create a quest system that will walk you through every element of the Kingdom, from visiting the tutorial, to doing your first dungeon, to upgrading gear and putting gems on it. The quests should guide you through everything you need to do to reach level 30 and max out your gear."
 
 ## What it is
-An **ordered chain of 62 main quests** in 11 chapters, plus **4 side quests** for friends. The chain follows the order a new character meets the Kingdom:
+An **ordered chain of 63 main quests** in 11 chapters, plus **4 side quests** for friends. The chain follows the order a new character meets the Kingdom:
 
 | Chapter | Teaches |
 |---|---|
@@ -26,7 +26,8 @@ The main chain is **playable offline and alone**. Side quests need friends or a 
 - Quests are **data**: `data/quests.json`, written by `python3 tools/gen_quests.py`. A quest is a goal kind (`QuestBook.GOALS`), a key and a target.
 
 ## Where it shows
-- **Tracker**: the top bar of the courtyard (Kingdom and Online) names the current quest ("Quest 12 / 62: Your first +1"), its progress and where to go. It looks again every 10 seconds, when a shop closes, when the character steps into the pen and when the courtyard opens.
+- **Taking and tracking quests** (built 2026-10-30, Ricardo: "we should be able to select the active quest ... the first quest should be meeting the helper ... the helper should have a tab for accepting quests"): the chain starts with **Meet the Helper** (done by talking to him, needs no taking). Every other quest has to be **taken** on the Helper's **Quests tab** (his menu has Lessons and Quests): he offers the next main quest and the side quests; a quest not taken does not finish, and one whose goal was already met finishes the moment it is taken. Several quests can be taken at once; the one **tracked** in the top bar is the last taken or the one picked, on the Helper's tab or by pressing it in the quest log (`CharacterSheet.quests_accepted`, `quest_active`, `QuestBook.offered`, `accept`, `track`, `active`). Saves from before count as having met him. The Helper only teaches offline, so quests are taken in your own castle.
+- **Tracker**: the top bar of the courtyard (Kingdom and Online) names the tracked quest ("Quest 12 / 62: Your first +1"), its progress and where to go. It looks again every 10 seconds, when a shop closes, when the character steps into the pen and when the courtyard opens.
 - **Quest log**: the Quests button in the Esc menu (`quest_log.gd`): quests by chapter, ticked when done, the current one marked, with what to do, where, progress and the reward for the focused one. Pad, keyboard and touch.
 - **Finished quest**: a message ("Quest complete: ... (150 gold, 2 Jewels of Power)") and the level-up jingle.
 - The Kingdom tour's closing card and the Glossary's "Your Kingdom" section mention the quests.

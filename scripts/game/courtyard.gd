@@ -178,6 +178,7 @@ func _ready() -> void:
 	helper.closed.connect(_on_helper_closed)
 	helper.tour = tour_offered()
 	helper.tour_requested.connect(start_tour)
+	helper.quests_changed.connect(_on_helper_quests_changed)
 	layer.add_child(helper)
 	quest_log = QuestLog.new()
 	quest_log.closed.connect(_on_quest_log_closed)
@@ -475,6 +476,8 @@ func use_spot(id: StringName) -> void:
 			get_tree().paused = true
 			touch.release_all()
 			touch.visible = false
+			character.note_quest("met_helper")
+			helper.sheet = character
 			helper.open()
 
 
@@ -638,6 +641,11 @@ func _on_smith_closed() -> void:
 ## Back from the Celestial Blacksmith: the character wears what is left of its
 ## gear (a piece can be destroyed there).
 ## Back from the Helper's menu: the character stands where it was.
+func _on_helper_quests_changed() -> void:
+	roster.save()
+	check_quests()
+
+
 func _on_helper_closed() -> void:
 	check_quests()
 	get_tree().paused = false
@@ -714,13 +722,14 @@ func check_quests() -> void:
 		roster.save()
 		SoundPlayer.sfx(&"jingle_levelup")
 		_say(QuestBook.summary(done))
-	var q := QuestBook.current(character)
+	var q := QuestBook.active(character)
 	if q == null:
-		_quest_title = "All quests done"
-		_quest_lines = ""
+		var next := QuestBook.current(character)
+		_quest_title = "All quests done" if next == null else "No quest taken"
+		_quest_lines = "" if next == null else "Ask the Helper for the next quest."
 	else:
 		var p := QuestBook.chain_progress(character)
-		_quest_title = "Quest %d / %d: %s" % [p.x + 1, p.y, q.title]
+		_quest_title = ("Quest %d / %d: %s" % [p.x + 1, p.y, q.title]) if not q.side else "Side quest: " + q.title
 		var progress := QuestBook.progress_text(character, q, ctx)
 		_quest_lines = (progress + "   " if progress != "" else "") + q.hint
 
@@ -735,6 +744,8 @@ func _open_quests() -> void:
 
 
 func _on_quest_log_closed() -> void:
+	roster.save()
+	check_quests()
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()

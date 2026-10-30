@@ -35,6 +35,9 @@ def q(into, chapter, id_, title, text, hint, goal, key, target, gold, jewels=(0,
 
 
 # --- Welcome ---
+q(M, "welcome", "meet_helper", "Meet the Helper",
+  "The Helper, south of the keep, teaches the fighting, walks you through the Kingdom and hands out your quests. Go and say hello.",
+  "The Helper, south of the keep.", "flag", "met_helper", 1, 25)
 q(M, "welcome", "tutorial_beginner", "Learn to fight",
   "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
   "Talk to the Helper, south of the keep (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)

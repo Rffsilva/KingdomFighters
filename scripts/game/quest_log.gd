@@ -117,7 +117,7 @@ func _fill() -> void:
 	_focus = null
 	var progress := QuestBook.chain_progress(sheet)
 	_title.text = "Quests   %d / %d" % [progress.x, progress.y]
-	var now := QuestBook.current(sheet)
+	var now := QuestBook.active(sheet)
 	var last_chapter := ""
 	for q in QuestBook.all():
 		if q.chapter != last_chapter:
@@ -128,21 +128,29 @@ func _fill() -> void:
 			head.add_theme_font_size_override("font_size", 18)
 			_list.add_child(head)
 		var b := Button.new()
-		var mark := "✓" if QuestBook.is_done(sheet, q) else ("▶" if q == now else "·")
+		var mark := "✓" if QuestBook.is_done(sheet, q) else ("▶" if q == now else ("·" if QuestBook.is_accepted(sheet, q) else "○"))
 		b.text = "%s  %s" % [mark, q.title]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(0, 34)
 		b.focus_entered.connect(_show.bind(q))
-		b.pressed.connect(_show.bind(q))
+		b.pressed.connect(_pick.bind(q))
 		_list.add_child(b)
 		_quests_by_button[b] = q
-		if q == now or (_focus == null and now == null and q.side):
+		if q == now or (_focus == null and now == null and q == QuestBook.current(sheet)):
 			_focus = b
 	if _focus == null and _list.get_child_count() > 1:
 		_focus = _list.get_child(1)
 	if _focus != null:
 		_focus.grab_focus.call_deferred()
 		_show(_quests_by_button[_focus])
+
+
+## Pressing a taken quest makes it the tracked one.
+func _pick(q: QuestBook.Quest) -> void:
+	if QuestBook.track(sheet, q):
+		_fill()
+	else:
+		_show(q)
 
 
 func _show(q: QuestBook.Quest) -> void:
@@ -152,9 +160,11 @@ func _show(q: QuestBook.Quest) -> void:
 		lines.append("Where: " + q.hint)
 	if QuestBook.is_done(sheet, q):
 		lines.append("Done.")
+	elif not QuestBook.is_accepted(sheet, q):
+		lines.append("Not taken yet: ask the Helper.")
 	else:
 		var p := QuestBook.progress_text(sheet, q, ctx)
-		lines.append("Progress: " + (p if p != "" else "not yet"))
+		lines.append("Progress: " + (p if p != "" else "not yet") + ("   (tracked)" if q == QuestBook.active(sheet) else "   (press to track)"))
 	var reward := q.reward_text()
 	if reward != "":
 		lines.append("Reward: " + reward)

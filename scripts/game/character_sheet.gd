@@ -23,6 +23,9 @@ var dungeon_floors := {}
 ## The Kingdom quests (docs/design/quests.md): the ids of the finished ones, and
 ## the best value of each event counter ("arena_round", "visit_armory", ...).
 var quests_done: Array[String] = []
+## Quests taken at the Helper, and the one the top bar tracks ("" = the first taken).
+var quests_accepted: Array[String] = []
+var quest_active := ""
 var quest_flags := {}
 ## When this character was last changed on a device or an account (seconds since
 ## 1970), written by CharacterRoster.save; 0 for a save from before. It lets the
@@ -530,6 +533,8 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"dungeon_floors": dungeon_floors.duplicate(),
 		"quests_done": quests_done.duplicate(),
 		"quest_flags": quest_flags.duplicate(),
+		"quests_accepted": quests_accepted.duplicate(),
+		"quest_active": quest_active,
 		"picked_level": picked(),
 		"stats": stats.duplicate(),
 		"specials": _paths(specials),
@@ -569,6 +574,13 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	for id in d.get("quests_done", []):
 		if str(id) not in c.quests_done:
 			c.quests_done.append(str(id))
+	for id in d.get("quests_accepted", []):
+		if str(id) not in c.quests_accepted:
+			c.quests_accepted.append(str(id))
+	c.quest_active = str(d.get("quest_active", ""))
+	# A character from before the Helper handed out quests has met him.
+	if not c.quests_done.is_empty() and "meet_helper" not in c.quests_done:
+		c.quests_done.append("meet_helper")
 	var flags = d.get("quest_flags", {})
 	if flags is Dictionary:
 		for key in flags:
@@ -647,6 +659,8 @@ func to_code() -> String:
 	d.erase("dungeon_floors")
 	d.erase("quests_done")
 	d.erase("quest_flags")
+	d.erase("quests_accepted")
+	d.erase("quest_active")
 	d.erase("picked_level")
 	d.erase("rerolls_used")
 	d.erase("offer_level")
