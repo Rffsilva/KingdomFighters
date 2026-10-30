@@ -190,17 +190,17 @@ func _scenes() -> void:
 		_check(not shop.visible and yard.sim.fighters.size() == 3, "and closes with the room still there")
 	yard.use_spot(&"online")
 	_check(yard.herald_menu.visible and not paused, "the Herald's menu opens in the room")
-	var went_to := []
-	yard.open_scene = func(path: String): went_to.append(path)
-	yard.herald_menu.online_picked.emit()
-	_check(went_to.is_empty() and not yard.link._over, "picking Online in a room stays in it")
-	yard.use_spot(&"online")
 	yard.herald_menu.close()
 	_check(not yard.herald_menu.visible and yard.sim.fighters.size() == 3, "the Herald's menu closes with the room still there")
 	var left := []
 	yard.open_scene = func(path: String): left.append(path)
 	yard.use_spot(&"trainer")
-	_check(left.is_empty() and not yard.link._over, "the Trainer stays out of a room without a Kingdom")
+	yard.use_spot(&"wardrobe")
+	_check(left.is_empty() and not yard.link._over and OnlineMode.visit_back.is_empty(),
+		"the Trainer and the Wardrobe stay out of a room without a Kingdom")
+	yard.use_spot(&"helper")
+	_check(yard.helper.is_open() and not paused, "the Helper opens without pausing the room")
+	yard.helper.close()
 	yard.open_scene = func(_path: String): pass
 	_check(guest.link.remotes[0].sheet.name == "Una", "and the host's character was sent on")
 	yard._back()
@@ -218,6 +218,24 @@ func _scenes() -> void:
 	_check(not yard.menu.is_open(), "the menu closes")
 	_yard_duel(net, yard, guest)
 	_yard_watch(net, yard, guest)
+	yard.herald_menu.open(true)
+	var lobby_path := []
+	yard.open_scene = func(path: String): lobby_path.append(path)
+	yard.herald_menu.online_picked.emit()
+	_check(lobby_path == [yard.ONLINE] and yard.link._over, "picking Online at the Herald opens the Online lobby")
+	yard.account_room = true
+	yard.kingdom = {"code": "KING"}
+	yard.slot = 0
+	yard.open_scene = func(path: String): left.append(path)
+	yard.use_spot(&"wardrobe")
+	_check(left == [yard.CHARACTERS] and yard.link._over and OnlineMode.visit_back.slot == 0 and Screen.wardrobe_open,
+		"in a Kingdom's room the Wardrobe leaves it and remembers the way back")
+	Screen.wardrobe_open = false
+	_check(OnlineMode.visit_return(1) == yard.ONLINE and OnlineMode.rejoin.slot == 1 and OnlineMode.visit_back.is_empty(),
+		"the visit comes back into the room with the character picked")
+	OnlineMode.rejoin = {}
+	yard.account_room = false
+	yard.kingdom = {}
 	yard.queue_free()
 	ServerEndpoint.forced_off = true
 	var lobby = load("res://scenes/online.tscn").instantiate()

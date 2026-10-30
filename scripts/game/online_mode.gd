@@ -36,6 +36,21 @@ static var rejoin := {}
 ## The next visit puts the courtyard of the same room back at once.
 static var resume := {}
 const REJOIN_TRIES := 8
+## Set by the Online courtyard (a Kingdom's room) before a visit to a screen
+## outside the room, the Wardrobe or the Helper's lessons: {slot, kingdom}.
+## Whoever ends the visit asks `visit_return` where to go.
+static var visit_back := {}
+
+
+## Ends a visit: the scene to open to get back into the room (the lobby goes
+## in by itself, see `rejoin`), with `chosen_slot` as the character when the
+## visit changed it. "" when the visit did not start in a room.
+static func visit_return(chosen_slot := -1) -> String:
+	if visit_back.is_empty():
+		return ""
+	rejoin = {"slot": chosen_slot if chosen_slot >= 0 else int(visit_back.slot), "kingdom": visit_back.kingdom, "tries": 0}
+	visit_back = {}
+	return "res://scenes/online.tscn"
 
 ## The width of a panel's column.
 const PANEL_WIDTH := 520

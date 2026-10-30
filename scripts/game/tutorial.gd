@@ -289,7 +289,9 @@ func leave() -> void:
 	get_tree().paused = false
 	if level_only >= 0:
 		load("res://scripts/game/courtyard.gd").arrive_at = &"helper"
-	get_tree().change_scene_to_file(COURTYARD if level_only >= 0 else MAIN_MENU)
+	# A lesson taught from a server's room goes back into it.
+	var room := OnlineMode.visit_return() if level_only >= 0 else ""
+	get_tree().change_scene_to_file(room if room != "" else COURTYARD if level_only >= 0 else MAIN_MENU)
 
 
 ## Leaves the level's closing card: the next level's first lesson, or the

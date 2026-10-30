@@ -115,11 +115,6 @@ func _physics_process(delta: float) -> void:
 		_watch_tick()
 
 
-## The Helper teaches in your own castle: no Kingdom tour in the room.
-func tour_offered() -> KingdomTour:
-	return null
-
-
 ## The chest opens without pausing the room; a duel mark makes the player
 ## ready (or not).
 func use_spot(id: StringName) -> void:
@@ -136,10 +131,17 @@ func use_spot(id: StringName) -> void:
 		_visit_trainer()
 		return
 	if id == &"wardrobe":
-		_say("The Wardrobe is in your own castle: go offline first.")
+		_visit_wardrobe()
 		return
 	if id == &"helper":
-		_say("The Helper teaches in your own castle: pick Kingdom in the main menu.")
+		# Quests and the tour work in the room; a lesson leaves it (see _on_lesson).
+		tour_active = false
+		touch.release_all()
+		touch.visible = false
+		character.note_quest("met_helper")
+		helper.sheet = character
+		helper.lesson_picked = _on_lesson
+		helper.open()
 		return
 	var shop := _shop_of(id)
 	if shop:
@@ -337,13 +339,52 @@ func _shop_of(id: StringName) -> Control:
 	return null
 
 
-## The Trainer's pages are on the Characters screen: a Kingdom's player
-## leaves the room for them and the lobby takes them back in (the same way
-## it does after a lost connection). Rooms without an account have no vault
-## to pick levels from.
+## Whether a screen outside the room can be visited: a Kingdom's player
+## leaves the room for it and the lobby takes them back in (the same way it
+## does after a lost connection). A room without an account closes with its
+## host, so there is no way back.
+func _can_visit(what: String) -> bool:
+	if account_room and not kingdom.is_empty():
+		return true
+	_say("%s is outside this server: join a Kingdom's room to visit, or go offline." % what)
+	return false
+
+
+## The Wardrobe is the Characters screen: pick, edit or create a character,
+## then back into the room with the one picked.
+func _visit_wardrobe() -> void:
+	if not _can_visit("The Wardrobe"):
+		return
+	OnlineMode.visit_back = {"slot": slot, "kingdom": kingdom}
+	CharactersScreen.courtyard_slot = slot
+	CharactersScreen.wardrobe_open = true
+	link.close()
+	open_scene.call(CHARACTERS)
+
+
+## The Helper's lessons are the Tutorial scene: back into the room after.
+func _on_lesson(level: int) -> void:
+	if not _can_visit("The Helper's lessons"):
+		helper.close()
+		return
+	OnlineMode.visit_back = {"slot": slot, "kingdom": kingdom}
+	link.close()
+	helper.teach_now(level)
+
+
+## The room goes on behind the Helper's menu.
+func _menu_up() -> bool:
+	return super._menu_up() or helper.is_open()
+
+
+func _on_helper_closed() -> void:
+	super._on_helper_closed()
+	link.update_sheet(character)
+
+
+## The Trainer's pages are on the Characters screen.
 func _visit_trainer() -> void:
-	if not account_room or kingdom.is_empty():
-		_say("The Trainer works in your own castle: pick Kingdom in the main menu.")
+	if not _can_visit("The Trainer"):
 		return
 	OnlineMode.rejoin = {"slot": slot, "kingdom": kingdom, "tries": 0}
 	CharactersScreen.trainer_slot = slot
@@ -531,6 +572,18 @@ func _duel_tick() -> void:
 		duel.reported = true
 		link.report_duel(duel.winner_id())
 	_overlay.queue_redraw()
+
+
+## The Herald's Online opens the Online lobby (servers and Kingdoms), leaving the room.
+func _on_herald_online() -> void:
+	if duel:
+		_on_gate_closed()
+		_say("Give up the duel first.")
+		return
+	get_tree().paused = false
+	link.close()
+	OnlineMode.notice = ""
+	open_scene.call(ONLINE)
 
 
 func _on_ended(reason: String) -> void:

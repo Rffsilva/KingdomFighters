@@ -27,7 +27,7 @@ var _quests_tab: Button
 var _quests_page := false
 ## The character whose quests the Quests tab handles (null: no Quests tab).
 var sheet: CharacterSheet
-## The Kingdom tour, offered as the last button (null in the Online courtyard).
+## The Kingdom tour, offered as the last button.
 var tour: KingdomTour
 
 
@@ -56,8 +56,20 @@ func close() -> void:
 	closed.emit()
 
 
+## Where picking a level goes instead of straight into the Tutorial, when set
+## (the Online courtyard leaves its room first).
+var lesson_picked: Callable
+
+
 ## Starts the tutorial on one level.
 func teach(level: int) -> void:
+	if lesson_picked.is_valid():
+		lesson_picked.call(level)
+	else:
+		teach_now(level)
+
+
+func teach_now(level: int) -> void:
 	Tutorial.only_level = level
 	get_tree().paused = false
 	get_tree().change_scene_to_file(TUTORIAL)

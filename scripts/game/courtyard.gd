@@ -481,8 +481,7 @@ func use_spot(id: StringName) -> void:
 			helper.open()
 
 
-## The Kingdom tour, or null where it isn't offered (the Online courtyard
-## teaches in your own castle).
+## The Kingdom tour, or null where it isn't offered.
 func tour_offered() -> KingdomTour:
 	return TOUR
 
@@ -517,7 +516,7 @@ func _show_welcome() -> void:
 
 
 func _pause_for_card() -> void:
-	get_tree().paused = true
+	get_tree().paused = pause_in_menu
 	touch.release_all()
 	touch.visible = false
 
