@@ -1826,7 +1826,8 @@ func projectile_touches(p: ProjectileState, t: FighterState) -> bool:
 
 
 ## The size of `t`'s poise bar: a player's is static; a unit has its own or
-## its rank's; a poise buff adds to it.
+## its rank's; a poise buff adds to it. Gear and gems never change it (no
+## Stoic gem since 2026-10-30), so PvP stays even.
 func poise_max_of(t: FighterState) -> int:
 	var unit := t.stats.unit
 	var size := config.player_poise_max
@@ -1834,7 +1835,7 @@ func poise_max_of(t: FighterState) -> int:
 		size = unit.poise_max
 	elif t.stats.effective_rank() != FighterStats.Rank.NORMAL:
 		size = config.rank_poise_max[clampi(t.stats.effective_rank(), 0, config.rank_poise_max.size() - 1)]
-	return size + (t.buff.poise_bonus * config.poise_buff_step if t.buff else 0) + t.stats.armor_gem(GemData.Effect.ADD_MAX_POISE)
+	return size + (t.buff.poise_bonus * config.poise_buff_step if t.buff else 0)
 
 
 ## The lowest poise level (ActionData.Poise) whose hit fills `t`'s empty bar:
