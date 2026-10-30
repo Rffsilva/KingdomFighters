@@ -636,6 +636,11 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var saved_weapons: Array = d.get("weapons", [])
 	for k in mini(saved_weapons.size(), c.weapons.size()):
 		c.weapons[k] = c._worn(saved_weapons[k]) as WeaponData
+	# Saves from before 2026-10-30 own one copy of a weapon worn in both hands.
+	for k in c.weapons.size():
+		var w := c.weapons[k]
+		if w != null and not GearInstance.is_instance(w) and c.owned.count(w) < c.weapons.count(w):
+			c.owned.append(w)
 	c.weapons_chosen = bool(d.get("weapons_chosen", false))
 	var saved_armor: Array = d.get("armor", [])
 	for k in mini(saved_armor.size(), c.armor.size()):

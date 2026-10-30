@@ -36,11 +36,12 @@ func shelf(kind: int) -> Array[ActionData]:
 
 
 ## Every starting item: weapons (the archetype's, or `picked` ones), then
-## armor, without empties or repeats.
+## armor, without empties. The same weapon in both hands is two pieces (two
+## copies), so gems or unequipping one hand leave the other alone.
 func starting_gear(picked: Array[WeaponData] = []) -> Array[Resource]:
 	var out: Array[Resource] = []
 	for item in (picked if picked.size() == 2 else weapons) + armor:
-		if item and item not in out:
+		if item:
 			out.append(item)
 	return out
 
