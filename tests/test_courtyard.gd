@@ -355,6 +355,20 @@ func _test_scene() -> void:
 	_check(names == TutorialCourse.LEVEL_NAMES.size() + 1, "the Helper offers each tutorial level and the Kingdom tour")
 	_check(menu._levels.get_child(names - 1).text.begins_with("Kingdom"), "the tour is the last button")
 	_check(menu._levels.get_child(0).text.begins_with("Beginner"), "the first is Beginner")
+	menu.sheet = yard.character
+	menu.open()
+	var rb := InputEventJoypadButton.new()
+	rb.button_index = JOY_BUTTON_RIGHT_SHOULDER
+	rb.pressed = true
+	menu._input(rb)
+	_check(menu._quests_page, "RB on the Helper's menu opens the Quests tab")
+	var lb := InputEventJoypadButton.new()
+	lb.button_index = JOY_BUTTON_LEFT_SHOULDER
+	lb.pressed = true
+	menu._input(lb)
+	_check(not menu._quests_page, "LB goes back to the Lessons tab")
+	_check(menu._levels.get_parent() is ScrollContainer and menu._levels.get_parent().follow_focus,
+		"the Helper's list scrolls with the focus")
 	menu.close()
 	await _test_tour(yard)
 	yard.sim.fighters[0].pos = LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX - Vector2i(80, 0) * CombatSim.UNITS_PER_PX

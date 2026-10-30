@@ -72,8 +72,16 @@ script = ExtResource("2_stop")
 id = &"arena"
 spot = &"arena"
 title = "The Arena"
-intro = "The Arena Master sends you to waves of soldiers in rounds of 5, with a harder wave every round. It never ends, it only gets harder, and you get a chest only if you walk out, so leave while you can. It is a quick way to earn XP. The Duel Pit door next to it is for duels against a friend. Press {use} by the Arena Master to enter when you are ready."
+intro = "The Arena Master sends you to waves of soldiers in rounds of 5, with a harder wave every round. It never ends, it only gets harder, and you get a chest only if you walk out, so leave while you can. It is a quick way to earn XP. Press {use} by the Arena Master to enter when you are ready."
 instruction = "Walk through the Arena gate in the keep's wall (red banners, on the left) and up to the Arena Master's lectern."
+
+[sub_resource type="Resource" id="stop_10"]
+script = ExtResource("2_stop")
+id = &"duel_pit"
+spot = &"duel_pit"
+title = "The Duel Pit"
+intro = "The Duel Pit is for player against player: you and a friend on a second gamepad, no computer opponents, no rewards, just a duel to settle who is better. It is always open. The Pit Marshal starts the match, and Esc cancels it. (Fights against the computer are in Versus, on the main menu.) Press {use} by the Pit Marshal to step in."
+instruction = "Walk through the Duel Pit gate in the keep's wall (next to the Arena) to the Pit Marshal."
 
 [sub_resource type="Resource" id="stop_9"]
 script = ExtResource("2_stop")
@@ -85,4 +93,4 @@ instruction = "Walk through the Dungeon gate in the keep's wall (right, green li
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_1"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_5"), SubResource("stop_6"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_1"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_5"), SubResource("stop_6"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
