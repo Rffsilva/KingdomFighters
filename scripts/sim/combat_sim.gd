@@ -52,6 +52,15 @@ var _deciding := false
 var _idle := SimInput.new()
 
 
+## Wall lookup for the clamp (see _build_wall_grid): squares of this many px.
+const WALL_CELL_PX := 128
+const WALL_CELL_UNITS := WALL_CELL_PX * UNITS_PER_PX
+## Below this many walls the plain loop is as fast.
+const WALL_GRID_MIN_WALLS := 24
+var _wall_grid := {}
+var _wall_grid_margin := -1
+var _wall_grid_source: Array[Rect2i] = []
+
 func _init(sim_config: SimConfig, rng_seed := 1) -> void:
 	config = sim_config
 	rules = config.stat_rules if config.stat_rules else StatRules.new()
@@ -2226,17 +2235,68 @@ func _clamp_to_arena(f: FighterState) -> void:
 	var hw := (config.arena_half_width - r) * UNITS_PER_PX
 	var hh := (config.arena_half_height - r) * UNITS_PER_PX
 	f.pos = Vector2i(clampi(f.pos.x, -hw, hw), clampi(f.pos.y, -hh, hh))
-	# Most walls are far away: skip them without a call (the same test as
-	# _push_out_of_wall's first).
 	var x := f.pos.x
 	var y := f.pos.y
-	for wall in config.walls:
+	var walls := config.walls
+	if walls.size() < WALL_GRID_MIN_WALLS:
+		_clamp_to_walls(f, r, 0)
+		return
+	if r > _wall_grid_margin or not is_same(_wall_grid_source, walls):
+		_build_wall_grid(r)
+	# Only the walls registered for this fighter's cell can be near it; a push
+	# moves it, so the first one hands the rest of the list to the full loop
+	# (the same walls in the same order as before).
+	var cell := Vector2i(_floor_div(x, WALL_CELL_UNITS), _floor_div(y, WALL_CELL_UNITS))
+	if not _wall_grid.has(cell):
+		return
+	for index in _wall_grid[cell]:
+		var wall: Rect2i = walls[index]
+		if (x <= (wall.position.x - r) * UNITS_PER_PX or x >= (wall.end.x + r) * UNITS_PER_PX
+				or y <= (wall.position.y - r) * UNITS_PER_PX or y >= (wall.end.y + r) * UNITS_PER_PX):
+			continue
+		_push_out_of_wall(f, wall, r)
+		_clamp_to_walls(f, r, index + 1)
+		return
+
+
+## The rest of the walls from `first`, in order, as the plain loop did.
+func _clamp_to_walls(f: FighterState, r: int, first: int) -> void:
+	var x := f.pos.x
+	var y := f.pos.y
+	var walls := config.walls
+	for index in range(first, walls.size()):
+		var wall: Rect2i = walls[index]
 		if (x <= (wall.position.x - r) * UNITS_PER_PX or x >= (wall.end.x + r) * UNITS_PER_PX
 				or y <= (wall.position.y - r) * UNITS_PER_PX or y >= (wall.end.y + r) * UNITS_PER_PX):
 			continue
 		_push_out_of_wall(f, wall, r)
 		x = f.pos.x
 		y = f.pos.y
+
+
+static func _floor_div(a: int, b: int) -> int:
+	return (a - posmod(a, b)) / b
+
+
+## Lists, for each square of the arena, the walls (by index, in order) a body
+## of up to `radius` pixels standing in it can touch. Not part of the state:
+## it follows from the walls, which never change in a game.
+func _build_wall_grid(radius: int) -> void:
+	_wall_grid_margin = radius
+	_wall_grid_source = config.walls
+	_wall_grid.clear()
+	for index in config.walls.size():
+		var wall := config.walls[index]
+		var first := Vector2i(_floor_div((wall.position.x - radius) * UNITS_PER_PX, WALL_CELL_UNITS),
+				_floor_div((wall.position.y - radius) * UNITS_PER_PX, WALL_CELL_UNITS))
+		var last := Vector2i(_floor_div((wall.end.x + radius) * UNITS_PER_PX, WALL_CELL_UNITS),
+				_floor_div((wall.end.y + radius) * UNITS_PER_PX, WALL_CELL_UNITS))
+		for cy in range(first.y, last.y + 1):
+			for cx in range(first.x, last.x + 1):
+				var cell := Vector2i(cx, cy)
+				if not _wall_grid.has(cell):
+					_wall_grid[cell] = PackedInt32Array()
+				_wall_grid[cell].append(index)
 
 
 ## Moves a fighter whose body overlaps `wall` (in pixels) out of it, along the
