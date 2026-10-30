@@ -149,6 +149,9 @@ var live_floor: Callable
 var halo_bars := true
 ## The fighter the HUD shows (a dungeon party's player).
 var hud_fighter := 0
+## Co-op party seat names by fighter index (empty without a party): a seated
+## player's bar wears the seat color and the name.
+var party_names: Array[String] = []
 ## Whether the camera scrolls up and down too (the dungeon), not only sideways.
 var scroll_vertical := false
 ## How far the camera may look past the ground's top edge, in screen pixels (the
@@ -778,9 +781,28 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	# whose bar is at the top of the screen.
 	if show_hud and BossRules.is_boss(f) and not f.dormant:
 		return
+	var monster := f.stats.unit != null and f.stats.unit.category != UnitData.Category.FIGHTER
+	var seat := party_names.size() > i and party_names[i] != ""
 	var bar := Rect2(top + Vector2(-28, -10), Vector2(56, 6))
-	draw_rect(bar.grow(1.0), STYLE.ink)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.max_health(), bar.size.y)), STYLE.health)
+	if monster:
+		# A monster: a short, thin bar in a dark iron frame, a pip per rank.
+		bar = Rect2(top + Vector2(-20, -8), Vector2(40, 4))
+		draw_rect(bar.grow(1.5), STYLE.iron.darkened(0.5))
+		draw_rect(bar, STYLE.ink)
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.max_health(), bar.size.y)), STYLE.health.darkened(0.15))
+		for k in int(f.stats.unit.rank):
+			var c := bar.position + Vector2(-5.0 - 6.0 * k, 2.0)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -3), c + Vector2(3, 0), c + Vector2(0, 3), c + Vector2(-3, 0)]), STYLE.bone)
+	else:
+		# A player: a long bar in a frame of the seat's color, with the name.
+		var rim := DungeonMinimap.mate_color(STYLE, i) if seat else STYLE.grace_pale
+		bar = Rect2(top + Vector2(-34, -12), Vector2(68, 8))
+		draw_rect(bar.grow(2.0), rim)
+		draw_rect(bar.grow(1.0), STYLE.ink)
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * f.health() / f.max_health(), bar.size.y)), STYLE.health)
+		if seat:
+			var w := _title_font.get_string_size(party_names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+			_title(Vector2(bar.position.x + bar.size.x / 2.0 - w / 2.0, bar.position.y - 6.0), party_names[i], 14, rim)
 	_draw_stagger(bar, f)
 	if f.max_barrier() > 0:
 		var shield := Rect2(bar.position - Vector2(0, 4), Vector2(bar.size.x * f.barrier() / f.max_barrier(), 3))
