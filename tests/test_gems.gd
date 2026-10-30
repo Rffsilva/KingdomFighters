@@ -494,7 +494,32 @@ func _test_gem_summary() -> void:
 	_check(TrainingMenuScript.gems_text(p) != "None" and TrainingMenuScript.gems_text(load("res://data/fighters/player.tres")) == "None", "the Character tab's Gems line")
 
 
+func _test_gemsmith_worn_starting_piece() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	var c := CharacterSheet.new()
+	c.name = "Ivo"
+	c.start_as(preload("res://data/archetypes/barbarian.tres"))
+	roster.slots[0] = c
+	var smith: GemSmith = GemSmith.new()
+	smith.account_path = TEST_ACCOUNT
+	root.add_child(smith)
+	smith.open(roster, 0)
+	var worn: ArmorData = c.armor.filter(func(a): return a != null)[0]
+	var slot := c.armor.find(worn)
+	var code: int = TABLE.code(TABLE.kinds_of_face(GemWorkshop.face_of(worn))[0], 1)
+	smith.account.add_gem(code, 1)
+	smith.account.gold = 5000
+	smith.shop.roll_override = 99
+	_check(smith.enchant(worn, code) == GemWorkshop.Result.OK, "Enchant a worn starting piece")
+	var now: ArmorData = c.armor[slot]
+	_check(GearInstance.is_instance(now) and now.gems == [code], "the worn slot holds the gemmed copy")
+	_check(now in c.owned and not (worn in c.owned), "and so does owned")
+	_check(worn.gems.is_empty(), "the shared data keeps no gems")
+	smith.queue_free()
+
+
 func _test_gemsmith_menu() -> void:
+	_test_gemsmith_worn_starting_piece()
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := CharacterSheet.new()
 	c.name = "Ivo"

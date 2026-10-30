@@ -702,14 +702,14 @@ func salvage(piece) -> GemWorkshop.Result:
 	return r
 
 
-## A character's piece that is still the shared data (a Rare from the
-## catalog) turns into its own copy, so its gems don't go on everyone's.
+## A character's piece that is still the shared data (the starting gear, a
+## catalog piece, whatever its rarity) turns into its own copy, so its gems
+## don't go on everyone's and the worn slot and `owned` both hold the copy.
 func _own_copy(piece):
 	if piece is LootItem or GearInstance.is_instance(piece):
 		return piece
-	var copy: Resource = GearInstance.ensure(piece)
-	if copy != piece:
-		sheet.replace_item(piece, copy)
+	var copy: Resource = GearInstance.own(piece)
+	sheet.replace_item(piece, copy)
 	return copy
 
 
