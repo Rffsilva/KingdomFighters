@@ -304,8 +304,8 @@ func test_ritual_dagger_is_the_fastest_weapon() -> void:
 			"the Kris Stab beats %s's light (SF %d, RF %d)" % [w.display_name, w.light_attack.startup,
 				w.light_attack.recovery])
 	var parry := KRIS.defense
-	_check(parry.active < FISTS.defense.active and parry.recovery < FISTS.defense.recovery,
-		"short parry window, fast recovery")
+	_check(parry.active == FISTS.defense.active and parry.recovery == FISTS.defense.recovery,
+		"the shared parry (every parry is the same since 2026-10-30)")
 
 
 func test_spellblade_stats() -> void:
