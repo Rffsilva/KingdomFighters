@@ -512,7 +512,7 @@ func _gear_detail() -> void:
 			% GEMS.steady_hands_cost_percent
 	var grid: GridContainer = null
 	for code in GEMS.code_count():
-		if no_room or account.gem_count(code) == 0 or GEMS.gem_of(code).face != GemWorkshop.face_of(piece):
+		if no_room or GEMS.is_retired(code) or account.gem_count(code) == 0 or GEMS.gem_of(code).face != GemWorkshop.face_of(piece):
 			continue
 		if grid == null:
 			_small(_detail, "Set a gem from the pouch over one you hold:" if full else "Set a gem from the pouch:")
@@ -751,7 +751,7 @@ func _gems_list() -> Button:
 	var grid: GridContainer = null
 	for code in GEMS.code_count():
 		var n := account.gem_count(code)
-		if n == 0:
+		if n == 0 or GEMS.is_retired(code):
 			continue
 		if grid == null:
 			grid = _grid(_list, GEM_COLUMNS)

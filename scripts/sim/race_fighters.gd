@@ -170,7 +170,7 @@ static func _gems(ids: Array[StringName], rarity: int, size: int) -> Array[int]:
 		var id := ids[slot % ids.size()]
 		for kind in table.gems.size():
 			if table.gems[kind].id == id:
-				out.append(table.code(kind, size))
+				out.append(table.canonical(table.code(kind, size)))
 	return out
 
 

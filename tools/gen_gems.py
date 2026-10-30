@@ -25,6 +25,10 @@ EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "DE
            "ADD_BARRIER", "ADD_BARRIER_REFILL", "ADD_SUPER_WHEN_HIT", "REDUCE_STATUS_TIME", "ADD_MAX_POISE",
            "ADD_POTION_HEALING"]
 
+# Retired kinds keep their place in the table (a gem is saved as its kind's index) and count as the
+# gem they point to: one Bulwark raises everything a piece gives, so there is no gem per defense.
+RETIRED = {"ward": "bulwark", "quickmend": "bulwark"}
+
 # id, name, face, scope, effect, small / medium / large, display divisor, description
 # Armor gems Add (flat) what a build lacks; weapon gems Decrease (a percent of) costs or change what
 # a hit does. The table keeps the first 17 in place: a gem is saved as its kind's index.
@@ -144,7 +148,7 @@ def main():
                   f'effect = {EFFECTS.index(effect)}',
                   f'values = Array[int]([{", ".join(str(v) for v in values)}])',
                   f'description = "{desc}"',
-                  f'display_divisor = {div}', ""]
+                  f'display_divisor = {div}'] + ([f'retired_into = &"{RETIRED[gid]}"'] if gid in RETIRED else []) + [""]
     refs = ", ".join(f'SubResource("Resource_{g[0]}")' for g in GEMS)
     lines += ['[resource]', 'script = ExtResource("1_table")',
               f'gems = Array[ExtResource("2_gem")]([{refs}])', ""]
