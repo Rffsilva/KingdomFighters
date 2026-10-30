@@ -459,6 +459,16 @@ func _select(piece) -> void:
 	selected = piece
 	pending = ""
 	_refresh(false)
+	_focus_detail()
+
+
+## Moves focus into the right column (the first button that can be pressed), so a
+## pad can start the craft right after picking a piece.
+func _focus_detail() -> void:
+	for button in _detail.find_children("*", "Button", true, false):
+		if not button.disabled and button.focus_mode != Control.FOCUS_NONE and button.is_visible_in_tree():
+			button.grab_focus()
+			return
 
 
 func _gear_detail() -> void:
