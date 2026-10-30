@@ -107,7 +107,7 @@ extends Resource
 ## The Wardrobe (2026-10-28), east of the Helper: opens the Characters
 ## screen to pick, edit or create a character (wardrobe in characters_screen.gd).
 ## Not solid, like the Helper (Online's server walls don't list it).
-@export var wardrobe := Rect2i(-230, -300, 60, 24)
+@export var wardrobe := Rect2i(-230, -300, 120, 30)
 
 ## The Kingdom Bank (2026-10-25, it was the kingdom chest), east of the
 ## Celestial Blacksmith's counter: a stone strongroom, the Kingdom's storage as

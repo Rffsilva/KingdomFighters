@@ -7,6 +7,8 @@ extends RefCounted
 ## effects. Art only: where things stand is the CourtyardLayout.
 
 ## How tall things stand, in screen pixels.
+## The Wardrobe cabinet's height in pixels.
+const WARDROBE_HEIGHT := 112.0
 const KEEP_HEIGHT := 160.0
 const KEEP_LOW_HEIGHT := 56.0
 const TOWER_HEIGHT := 206.0
@@ -1093,20 +1095,20 @@ func _draw_trainer_rack(canvas: CanvasItem) -> void:
 ## beside it, and a lit edge while the character stands at it.
 func _draw_wardrobe(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.wardrobe)
-	var cab := Rect2(r.position, Vector2(r.size.x * 0.65, r.size.y))
-	_block(canvas, cab, 64.0, style.wood_light, style.wood, 0.0, true)
+	var cab := Rect2(r.position, Vector2(r.size.x * 0.68, r.size.y))
+	_block(canvas, cab, WARDROBE_HEIGHT, style.wood_light, style.wood, 0.0, true)
 	var fl := at(Vector2(cab.position.x, cab.end.y))
 	var fr := at(cab.end)
 	var mid := (fl.x + fr.x) / 2.0
-	canvas.draw_line(Vector2(mid, fl.y - 6.0), Vector2(mid, fl.y - 58.0), style.wood_dark, 2.0)
-	for dx in [-6.0, 6.0]:
-		canvas.draw_circle(Vector2(mid + dx, fl.y - 30.0), 2.5, style.iron)
-	var mirror := at(Vector2(r.end.x - 8.0, r.end.y))
-	canvas.draw_rect(Rect2(mirror + Vector2(-9.0, -50.0), Vector2(18.0, 46.0)), style.wood_dark)
-	canvas.draw_rect(Rect2(mirror + Vector2(-6.0, -47.0), Vector2(12.0, 40.0)), style.bone.darkened(0.2))
+	canvas.draw_line(Vector2(mid, fl.y - 8.0), Vector2(mid, fl.y - WARDROBE_HEIGHT + 8.0), style.wood_dark, 3.0)
+	for dx in [-9.0, 9.0]:
+		canvas.draw_circle(Vector2(mid + dx, fl.y - WARDROBE_HEIGHT * 0.45), 4.0, style.iron)
+	var mirror := at(Vector2(r.end.x - 12.0, r.end.y))
+	canvas.draw_rect(Rect2(mirror + Vector2(-17.0, -92.0), Vector2(34.0, 88.0)), style.wood_dark)
+	canvas.draw_rect(Rect2(mirror + Vector2(-12.0, -87.0), Vector2(24.0, 78.0)), style.bone.darkened(0.2))
 	if highlight == &"wardrobe":
-		var top := fl - Vector2(0, 64.0)
-		canvas.draw_polyline(PackedVector2Array([fl, top, Vector2(fr.x, top.y), fr]), style.grace, 2.5)
+		var top := fl - Vector2(0, WARDROBE_HEIGHT)
+		canvas.draw_polyline(PackedVector2Array([fl, top, Vector2(fr.x, top.y), fr]), style.grace, 3.0)
 
 
 # --- The gate hall ---

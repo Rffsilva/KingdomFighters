@@ -361,6 +361,15 @@ func _show_kit() -> void:
 	_button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _back_from_kit)
 	if first:
 		first.grab_focus()
+		# The creator's last press can still be taking focus back as this page
+		# opens, which left a pad with no highlight: grab it again next frame.
+		_refocus_next_frame(first)
+
+
+func _refocus_next_frame(control: Control) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(control) and control.is_visible_in_tree() and not control.has_focus():
+		control.grab_focus()
 
 
 func _kit_pick(skill: ActionData) -> void:

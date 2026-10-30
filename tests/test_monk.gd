@@ -28,6 +28,7 @@ const THUNDER_MANTRA: ActionData = preload("res://data/supers/thunder_mantra.tre
 const THUNDER_GOD: ActionData = preload("res://data/supers/thunder_god.tres")
 const EYE_OF_THE_STORM: ActionData = preload("res://data/supers/eye_of_the_storm.tres")
 const NIRVANA_RUSH: ActionData = preload("res://data/supers/nirvana_rush.tres")
+const WESTERN_WIND: ActionData = preload("res://data/supers/western_wind_dragon.tres")
 const BAR := 100 * 1000
 
 var _failures: Array[String] = []
@@ -54,6 +55,7 @@ func _init() -> void:
 		test_ninth_heaven_gale_carries_the_target,
 		test_skyward_dragon_hits_twice,
 		test_thunder_mantra_strikes_at_range,
+		test_western_wind_dragon_hits_everyone_in_its_path,
 		test_monk_supers_invulnerable_during_startup,
 		test_monk_melee_supers_combo_after_the_heavies,
 		test_eye_of_the_storm_pulls_in_then_reaps,
@@ -438,6 +440,20 @@ func test_thunder_mantra_strikes_at_range() -> void:
 	var close := _sim(WRAPS, null, 2, a)
 	_use(close, a)
 	_check(_taken(close) == 0, "misses point blank")
+
+
+func test_western_wind_dragon_hits_everyone_in_its_path() -> void:
+	var a := WESTERN_WIND
+	var sim := _sim(WRAPS, null, 120, a)
+	var extra: FighterStats = DUMMY.duplicate()
+	extra.ai_attack_interval = 0
+	var x := sim.fighters[1].pos.x / CombatSim.UNITS_PER_PX
+	sim.add_fighter(extra, Vector2i(x, 36), 4)
+	sim.add_fighter(extra, Vector2i(x + 50, -36), 4)
+	_use(sim, a, 200)
+	for i in [1, 2, 3]:
+		var f := sim.fighters[i]
+		_check(f.health_milli < f.max_health() * 1000, "the dragon hit fighter %d in its path" % i)
 
 
 func test_monk_supers_invulnerable_during_startup() -> void:
