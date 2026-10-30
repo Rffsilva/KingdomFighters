@@ -204,7 +204,7 @@ func test_druid_sets_use_their_own_skills() -> void:
 # --- Weapons ---
 
 func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
-	for entry in [[CUDGEL, CLUB, 15, 5, false], [ELDERTHORN, SPEAR, 15, 6, true]]:
+	for entry in [[CUDGEL, CLUB, 15, 5, false, 194], [ELDERTHORN, SPEAR, 15, 6, true, 162]]:
 		var w: WeaponData = entry[0]
 		var family: WeaponData = entry[1]
 		_check(w.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC],
@@ -212,8 +212,8 @@ func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
 		_check(w.damage == entry[2] and w.two_handed == entry[4],
 			"%s: base damage %d, weight %d" % [w.display_name, entry[2], entry[3]])
 		for sc in [w.scaling]:
-			_check(sc.strength == 60 and sc.intelligence == 60 and sc.precision == 0 and sc.spirit == 0,
-				"%s scales 60 / 60 with Strength and Intelligence" % w.display_name)
+			_check(sc.strength == entry[5] and sc.intelligence == entry[5] and sc.precision == 0 and sc.spirit == 0,
+				"%s scales %d / %d with Strength and Intelligence" % [w.display_name, entry[5], entry[5]])
 		_check(w.light_attack == family.light_attack and w.medium_attack == family.medium_attack
 			and w.heavy_attack == family.heavy_attack and w.defense == family.defense,
 			"%s shares the %s's move set" % [w.display_name, family.display_name])

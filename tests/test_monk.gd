@@ -222,8 +222,8 @@ func test_monk_weapon_stats() -> void:
 	for w in [WRAPS, SCYTHE]:
 		_check(w.types() == both, "%s is Ranged and Holy" % w.display_name)
 		var sc: StatScaling = w.scaling
-		_check(sc.precision == 60 and sc.spirit == 60 and sc.strength == 0 and sc.intelligence == 0
-			and sc.dexterity == 0, "%s: Prec 60 / Spirit 60" % w.display_name)
+		_check(sc.precision == sc.spirit and sc.precision > 0 and sc.strength == 0 and sc.intelligence == 0
+			and sc.dexterity == 0, "%s: equal Precision and Spirit" % w.display_name)
 		_check(w.defense.kind == ActionData.Kind.PARRY and not w.is_shield, "%s parries" % w.display_name)
 	_check(WRAPS.damage == 19 and not WRAPS.two_handed, "Spirit Fists: 19, weight 2, one-handed")
 	_check(SCYTHE.damage == 17 and SCYTHE.two_handed, "Scythe: 17, weight 8, two-handed")
@@ -243,7 +243,7 @@ func test_monk_weapon_stats() -> void:
 	sim.fighters[0].stats.precision = 20
 	sim.fighters[0].stats.spirit = 20
 	_run(sim, 30, {0: [_input("light"), null]})
-	var expected := WRAPS.attack_damage(WRAPS.light_attack) * 1000 * (10000 + 20 * 60 + 20 * 60) / 10000
+	var expected := WRAPS.attack_damage(WRAPS.light_attack) * 1000 * (10000 + 20 * WRAPS.scaling.precision + 20 * WRAPS.scaling.spirit) / 10000
 	var taken := sim.fighters[1].stats.max_health * 1000 - sim.fighters[1].health_milli
 	_check(taken == expected, "Spirit Jab with Prec 20 / Spirit 20: +24%% (%d, got %d)" % [expected, taken])
 

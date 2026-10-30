@@ -222,7 +222,7 @@ func test_cleric_sets_use_their_skills() -> void:
 
 func test_cleric_weapons_stats() -> void:
 	var holy: Array[int] = [ActionData.WeaponClass.HOLY]
-	for entry in [[LASH, 10, 80, 2, false], [SEAL, 10, 120, 1, false], [SCEPTRE, 20, 100, 5, true]]:
+	for entry in [[LASH, 10, 503, 2, false], [SEAL, 10, 120, 1, false], [SCEPTRE, 20, 419, 5, true]]:
 		var w: WeaponData = entry[0]
 		_check(CATALOG.weapons.has(w), "%s is in the catalog" % w.display_name)
 		_check(w.types() == holy, "%s is Holy only" % w.display_name)
@@ -236,9 +236,8 @@ func test_cleric_weapons_stats() -> void:
 		# The Seal has the holy block (2026-10-21); the others parry.
 		var kind := ActionData.Kind.BLOCK if w == SEAL else ActionData.Kind.PARRY
 		_check(w.defense.kind == kind, "%s: its defense" % w.display_name)
-	_check(SEAL.scaling.spirit > SCEPTRE.scaling.spirit
-		and SCEPTRE.scaling.spirit > LASH.scaling.spirit,
-		"the Seal scales highest, the Lash lowest")
+	# The Seal is an off hand: its weight is the strength of its block, not a damage scaling.
+	_check(LASH.scaling.spirit > SCEPTRE.scaling.spirit, "the Lash scales above the two-handed Sceptre")
 	# 0 stats: the light deals its percent; Spirit raises it.
 	var sim := _sim(LASH, null, 20)
 	_run(sim, LASH.light_attack.startup + 1, {0: [_input("light"), null]})

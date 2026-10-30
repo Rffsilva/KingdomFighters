@@ -1,0 +1,163 @@
+{
+ "bloodsand_axe": {
+  "damage": 13,
+  "scaling": {
+   "precision": 60,
+   "strength": 60
+  }
+ },
+ "catalyst": {
+  "damage": 23,
+  "scaling": {
+   "intelligence": 100,
+   "precision": 20
+  }
+ },
+ "censer_flail": {
+  "damage": 14,
+  "scaling": {
+   "spirit": 60,
+   "strength": 60
+  }
+ },
+ "codex_of_ages": {
+  "damage": 13,
+  "scaling": {
+   "intelligence": 60,
+   "spirit": 60
+  }
+ },
+ "colosseum_halberd": {
+  "damage": 20,
+  "scaling": {
+   "precision": 60,
+   "strength": 60
+  }
+ },
+ "dawnbreaker": {
+  "damage": 10,
+  "scaling": {
+   "spirit": 60,
+   "strength": 60
+  }
+ },
+ "dawnfist_wraps": {
+  "damage": 19,
+  "scaling": {
+   "precision": 60,
+   "spirit": 60
+  }
+ },
+ "elderthorn_spear": {
+  "damage": 15,
+  "scaling": {
+   "intelligence": 60,
+   "strength": 60
+  }
+ },
+ "galewing_recurve": {
+  "damage": 14,
+  "scaling": {
+   "dexterity": 30,
+   "precision": 100
+  }
+ },
+ "gloamfrost_spellblade": {
+  "damage": 10,
+  "scaling": {
+   "intelligence": 60,
+   "precision": 60
+  }
+ },
+ "greatmaul": {
+  "damage": 11,
+  "scaling": {
+   "strength": 100
+  }
+ },
+ "kestrel_knives": {
+  "damage": 15,
+  "scaling": {
+   "dexterity": 30,
+   "precision": 100
+  }
+ },
+ "last_rite_sceptre": {
+  "damage": 20,
+  "scaling": {
+   "spirit": 100
+  }
+ },
+ "litany_scroll": {
+  "damage": 11,
+  "scaling": {
+   "intelligence": 60,
+   "spirit": 60
+  }
+ },
+ "penitent_lash": {
+  "damage": 10,
+  "scaling": {
+   "spirit": 80
+  }
+ },
+ "rimeblood_kris": {
+  "damage": 22,
+  "scaling": {
+   "intelligence": 60,
+   "precision": 60
+  }
+ },
+ "round_shield": {
+  "damage": 9,
+  "scaling": {
+   "strength": 100
+  }
+ },
+ "staff": {
+  "damage": 17,
+  "scaling": {
+   "intelligence": 100,
+   "precision": 20
+  }
+ },
+ "sunward_seal": {
+  "damage": 10,
+  "scaling": {
+   "spirit": 120
+  }
+ },
+ "thornroot_cudgel": {
+  "damage": 15,
+  "scaling": {
+   "intelligence": 60,
+   "strength": 60
+  }
+ },
+ "wand": {
+  "damage": 23,
+  "scaling": {
+   "intelligence": 100,
+   "precision": 20
+  }
+ },
+ "war_hammer": {
+  "damage": 11,
+  "scaling": {
+   "strength": 100
+  }
+ },
+ "wasp_buckler": {
+  "damage": 1,
+  "scaling": {
+   "precision": 100
+  }
+ },
+ "windreaper": {
+  "damage": 17,
+  "scaling": {
+   "precision": 60,
+   "spirit": 60
+  }
+ }
+}

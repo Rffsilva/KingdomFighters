@@ -205,8 +205,8 @@ func test_litany_scroll_stats() -> void:
 	_check(SCROLL.damage == 11 and not SCROLL.two_handed and not SCROLL.is_shield,
 		"one-handed, base damage 11, weight 1")
 	for sc in [SCROLL.scaling]:
-		_check(sc.intelligence == 60 and sc.spirit == 60 and sc.strength == 0 and sc.precision == 0,
-			"each type scales Int 60, Spirit 60")
+		_check(sc.intelligence == 364 and sc.spirit == 364 and sc.strength == 0 and sc.precision == 0,
+			"each type scales Int 364, Spirit 364")
 	_check(SCROLL.attack_damage(SCROLL.light_attack) == 8 and SCROLL.attack_damage(SCROLL.medium_attack) == 15
 		and SCROLL.attack_damage(SCROLL.heavy_attack) == 19, "light 8, medium 15, heavy 19")
 	# The Combo is melee since 2026-10-28; the Scroll's ray is its Unique (Recitation).
@@ -228,7 +228,7 @@ func test_codex_of_ages_stats() -> void:
 	_check(CODEX.types() == [ActionData.WeaponClass.MAGIC, ActionData.WeaponClass.HOLY], "Magic and Holy")
 	_check(CODEX.damage == 13 and CODEX.two_handed, "two-handed, base damage 13, weight 2")
 	for sc in [CODEX.scaling]:
-		_check(sc.intelligence == 60 and sc.spirit == 60, "each type scales Int 60, Spirit 60")
+		_check(sc.intelligence == 303 and sc.spirit == 303, "each type scales Int 303, Spirit 303")
 	_check(CODEX.medium_attack.projectile == null and CODEX.medium_attack.reach > 0, "the medium is a melee strike")
 	_check(CODEX.heavy_attack.area_radius > 0 and CODEX.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY,
 		"the heavy is a Holy glyph around the user")
@@ -237,8 +237,8 @@ func test_codex_of_ages_stats() -> void:
 	s.intelligence = 60
 	s.spirit = 60
 	var rules := StatRules.new()
-	_check(SCROLL.scaling_bonus(s, rules) == 7200, "Scroll: +72% at Int 60 / Spirit 60")
-	_check(CODEX.scaling_bonus(s, rules) == 8640, "Codex: +86.4% (two-handed)")
+	_check(SCROLL.scaling_bonus(s, rules) == 43680, "Scroll: +436.8% at Int 60 / Spirit 60")
+	_check(CODEX.scaling_bonus(s, rules) == 43632, "Codex: +436.3% (two-handed)")
 
 
 func test_codex_of_ages_full_gatling_is_a_true_combo() -> void:

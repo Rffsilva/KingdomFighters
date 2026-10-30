@@ -50,3 +50,13 @@ Each page starts from the character's picks, or the closest archetype's gear (wh
 - The family has **multiple characters**, each with their own stats and Skills.
 - **New family members start at level 1.**
 - Family members can **mentor** each other (see [skills.md](skills.md)).
+
+
+## Damage growth (decided and built 2026-10-30)
+
+Ricardo: a player who puts about **4 of its 6 points a level** into its damage stats should grow in damage like the monsters do, for every attack and Skill, with no scaling that does not come from stats, weapon scaling or armor scaling ("I trust you on the scaling as long as we keep up with the mob level growth"). A soldier's Health is `120 + 22 a level`, x6.3 at level 30, so the target is **90% of that** (x5.7), the other tenth being what gear evolves (upgrade levels, gems).
+
+- **One scaling for every tier.** A weapon's tiers share one scaling weight (the generator may nudge a tier's weight by up to about 20% to make up for whole-point bases) and the **base grows 10% a tier** at each tier's requirement. A Melee or Ranged Skill takes a percent of the weapon's base, so it now grows with the tier instead of shrinking as before. A Magic or Holy weapon keeps its base (its spells use their own) and grows its weight a step a tier. Off hands keep their tier weights (the strength of their block). Level 1's damage is what it was; the weight is solved so a character that follows 6 then 4 points a level deals x5.7 at level 30 (`curve_ladder` in `tools/gen_gear_tiers.py`; `GROWTH_POINTS_PER_LEVEL`, `PLAYER_SHARE_PERCENT`).
+- **Neutral Skills** (their own scaling in `own_scaling`): 4.5x, so 450 a point for a pure archetype, 270 for a hybrid, 135 for the body Skills.
+- **Result (hammer, every point in Strength):** damage x1.27 at level 4, x2.4 at 10, x3.6 at 15, x5.7 at 30; Wizard (Power only) x1.4 / 2.5 / 3.3 / 4.6; hybrid flail x1.3 / 2.0 / 2.9 / 5.6; two-handed bow x1.4 / 2.7 / 3.7 / 5.9. Monsters' Health: x1.55 / 2.65 / 3.7 / 6.3.
+- **Not touched:** Health (200 + 22 a level, x4.2 against monsters' x2.45 damage), armor values and armor scaling. `balance_sim` and `weapon_sim` were not run; do it when Ricardo asks. The review with the tables is in the project folder (`progression/proposal.md`).

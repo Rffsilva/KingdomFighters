@@ -267,7 +267,7 @@ func test_censer_flail_stats() -> void:
 	_check(FLAIL.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
 	_check(FLAIL.damage == 14 and not FLAIL.two_handed, "14 damage, weight 5, one-handed")
 	for sc in [FLAIL.scaling]:
-		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
+		_check(sc.strength == 187 and sc.spirit == 187, "scales Str 187 / Spirit 187")
 	_check(FLAIL.light_attack == MACE.light_attack and FLAIL.medium_attack == MACE.medium_attack
 		and FLAIL.heavy_attack == MACE.heavy_attack and FLAIL.defense == MACE.defense, "the Flails' move set")
 	_check(FLAIL.attack_damage(FLAIL.light_attack) == 9, "light: 9 at 0 stats")
@@ -283,7 +283,7 @@ func test_dawnbreaker_stats() -> void:
 	_check(STAR.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY], "Melee and Holy")
 	_check(STAR.damage == 10 and STAR.two_handed, "10 damage, weight 10, two-handed")
 	for sc in [STAR.scaling]:
-		_check(sc.strength == 60 and sc.spirit == 60, "scales Str 60 / Spirit 60")
+		_check(sc.strength == 125 and sc.spirit == 125, "scales Str 125 / Spirit 125")
 	var moves := [STAR.light_attack, STAR.medium_attack, STAR.heavy_attack]
 	for k in 2:
 		_check(moves[k].damage_percent < moves[k + 1].damage_percent,
