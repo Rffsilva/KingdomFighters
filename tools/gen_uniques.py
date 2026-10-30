@@ -40,7 +40,7 @@ UNIQUES = {
                   dict(startup=30, recovery=22, stamina_cost=40, damage_percent=230, hitstun=40,
                        move_distance=120, push_distance=-40)),
     "bloodsand_axe": ("Arena Cleave", "a wide swing that catches a crowd",
-                      dict(startup=add(-2), damage_percent=x(85), reach=add(10), half_width=add(24), cone_percent=170)),
+                      dict(startup=add(-2), damage_percent=x(85), reach=add(10), half_width=add(24), cone_percent=100)),
     "colosseum_halberd": ("Impaling Sweep", "the halberd's long reach in one hard thrust",
                           dict(startup=add(2), reach=add(50), half_width=24, damage_percent=x(115),
                                move_distance=add(40))),
