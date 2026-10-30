@@ -173,7 +173,9 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
         f.append(("projectile", w.ref(res_path(prel))))
     if typ == 0 and s.get("dmg", 0) > 0:
         stats = ARCHETYPE_STATS[arche]
-        pts = 100 if len(stats) == 1 else 60
+        # Hundredths of a percent a point, 4.5x the old 100 / 60 (2026-10-30): a Neutral Skill's
+        # scaling grows with the stats like a weapon's does (docs/design/progression.md).
+        pts = 450 if len(stats) == 1 else 270
         f.append(("own_scaling", w.sub("res://scripts/sim/stat_scaling.gd", [(STATS[x], pts) for x in stats])))
     for key, field in [("self_buff", "self_buff"), ("contact_buff", "contact_buff")]:
         if key in s:

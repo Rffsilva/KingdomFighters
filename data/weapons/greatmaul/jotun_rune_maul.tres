@@ -10,12 +10,12 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-strength = 195
+strength = 141
 
 [resource]
 script = ExtResource("1_script")
 id = &"jotun_rune_maul"
-damage = 8
+damage = 17
 requirement = 90
 tier = 4
 family = &"greatmaul"

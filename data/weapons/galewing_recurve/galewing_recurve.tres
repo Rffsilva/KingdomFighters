@@ -10,13 +10,13 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-precision = 100
-dexterity = 30
+precision = 387
+dexterity = 116
 
 [resource]
 script = ExtResource("1_script")
 id = &"galewing_recurve"
-damage = 14
+damage = 13
 requirement = 30
 tier = 2
 display_name = "Galewing Recurve"

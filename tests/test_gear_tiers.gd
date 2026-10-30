@@ -93,8 +93,8 @@ func _top_weight(w: WeaponData) -> int:
 
 ## The 3 weapon tiers next to each family's tier 2 weapon: the same moves
 ## and kind, requirements 6 / 30 / 60 / 90 in its main stats (half in each
-## for a hybrid), lower or equal base damage and higher scaling as they
-## climb (a spell weapon keeps its base), all in the catalog and drawn.
+## for a hybrid), a higher base damage and the same scaling as they climb
+## (a spell weapon keeps its base and grows its scaling, an off hand grows its weight), all in the catalog and drawn.
 func _test_weapon_tiers() -> void:
 	var families := _families()
 	_check(families.size() == 24, "24 weapon families have tiers (%d)" % families.size())
@@ -121,9 +121,19 @@ func _test_weapon_tiers() -> void:
 				if below == null:
 					continue
 				var spell := two.magic or two.holy
-				_check(w.damage == below.damage if spell else w.damage <= below.damage,
-					"%s: %s base than %s" % [w.id, "the same" if spell else "a lower", below.id])
-				_check(_top_weight(w) > _top_weight(below), "%s: higher scaling than %s" % [w.id, below.id])
+				if two.is_off_hand():
+					# An off hand's weight is the strength of its block: it grows with the tier.
+					_check(w.damage <= below.damage, "%s: a lower base than %s" % [w.id, below.id])
+					_check(_top_weight(w) > _top_weight(below), "%s: higher scaling than %s" % [w.id, below.id])
+				elif spell:
+					_check(w.damage == below.damage, "%s: the same base as %s" % [w.id, below.id])
+					_check(_top_weight(w) > _top_weight(below), "%s: higher scaling than %s" % [w.id, below.id])
+				else:
+					# About one scaling for every tier (2026-10-30): the base makes the step, the
+					# weight only takes up what whole-point bases miss.
+					_check(w.damage > below.damage, "%s: a higher base than %s" % [w.id, below.id])
+					_check(absi(_top_weight(w) - _top_weight(below)) * 100 <= _top_weight(below) * 20,
+						"%s: about the same scaling as %s" % [w.id, below.id])
 
 
 ## The light, medium and heavy attacks' damage with `w` in hand at `points`

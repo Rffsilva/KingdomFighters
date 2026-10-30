@@ -215,7 +215,7 @@ func test_bloodsand_axe_stats() -> void:
 	_check(AXE.damage == 13 and not AXE.two_handed and not AXE.is_shield,
 		"one-handed, base damage 18, weight 5")
 	for sc in [AXE.scaling]:
-		_check(sc.strength == 60 and sc.precision == 60, "scaling Str 60 / Prec 60")
+		_check(sc.strength == 175 and sc.precision == 175, "scaling Str 175 / Prec 175")
 	_check(AXE.attack_damage(AXE.light_attack) == 9 and AXE.attack_damage(AXE.medium_attack) == 16
 		and AXE.attack_damage(AXE.heavy_attack) == 19, "71 / 124 / 148% of 13")
 	_check(AXE.heavy_attack.projectile == null, "the heavy is a melee chop (the Combo is melee since 2026-10-28)")
@@ -226,7 +226,7 @@ func test_colosseum_halberd_stats() -> void:
 	_check(HALBERD.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
 	_check(HALBERD.damage == 20 and HALBERD.two_handed, "two-handed, 20, weight 10")
 	for sc in [HALBERD.scaling]:
-		_check(sc.strength == 60 and sc.precision == 60, "scaling Str 60 / Prec 60")
+		_check(sc.strength == 178 and sc.precision == 178, "scaling Str 178 / Prec 178")
 	_check(HALBERD.heavy_attack.projectile == null, "the heavy is a melee thrust (the Combo is melee since 2026-10-28)")
 	_check(HALBERD.light_attack.reach > AXE.light_attack.reach and HALBERD.medium_attack.reach > AXE.medium_attack.reach,
 		"the halberd outreaches the axe")

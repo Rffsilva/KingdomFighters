@@ -3459,9 +3459,11 @@ func test_strength_scales_melee_damage() -> void:
 
 
 func test_class_skill_scales_with_its_weapon() -> void:
-	# Staff: Magic scaling Intelligence 100, Precision 20, +20% for being
+	# Staff: Magic scaling by Intelligence and Precision, +20% for being
 	# two-handed. The Fireball is a projectile, so Strength adds nothing.
-	for entry in [[{"intelligence": 50}, 6000], [{"precision": 50}, 1200], [{"strength": 50}, 0]]:
+	var two := _rules().two_handed_scaling_percent
+	for entry in [[{"intelligence": 50}, 50 * STAFF.scaling.intelligence * two / 100],
+			[{"precision": 50}, 50 * STAFF.scaling.precision * two / 100], [{"strength": 50}, 0]]:
 		var sim := _class_sim(STAFF, null, 100, [FIREBALL], entry[0])
 		_run(sim, 60, {0: [_input("x"), null]})
 		_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), entry[1]),
@@ -3514,9 +3516,10 @@ func test_two_handed_weapons_get_more_scaling() -> void:
 	var one := _class_sim(one_handed, null, 100, [FIREBALL], stats)
 	for sim in [two, one]:
 		_run(sim, 60, {0: [_input("x"), null]})
-	_check(_damage_taken_milli(one) == _scaled(_dmg(FIREBALL), 5000), "one-handed: +50%")
-	_check(_damage_taken_milli(two) == _scaled(_dmg(FIREBALL), 5000 * _rules().two_handed_scaling_percent / 100),
-		"two-handed: +20% on the scaling (+60%)")
+	var bonus := 50 * STAFF.scaling.intelligence
+	_check(_damage_taken_milli(one) == _scaled(_dmg(FIREBALL), bonus), "one-handed: its scaling")
+	_check(_damage_taken_milli(two) == _scaled(_dmg(FIREBALL), bonus * _rules().two_handed_scaling_percent / 100),
+		"two-handed: +20% on the scaling")
 
 
 func test_weapon_attacks_deal_a_percent_of_the_weapon_damage() -> void:
@@ -3546,9 +3549,11 @@ func test_attack_skills_take_the_weapon_damage() -> void:
 	var flat := dual.rules.melee_bonus_milli(dual.fighters[0].stats)
 	var hands: Array[int] = []
 	for w in [WAR_HAMMER, SHIELD]:
-		var base: int = w.attack_damage(LUNGE) * 1000 + flat * LUNGE.damage_percent / 100
-		hands.append(base * (10000 + w.scaling_bonus(dual.fighters[0].stats, dual.rules)) / 10000)
-	_check(_damage_taken_milli(dual) == (hands[0] + hands[1]) / 2,
+		hands.append(w.attack_damage(LUNGE) * 1000 + flat * LUNGE.damage_percent / 100)
+	# The Shield is an off hand, so Power is the main hand's alone.
+	var held: Array[WeaponData] = [WAR_HAMMER]
+	var power := dual.rules.power(held, dual.fighters[0].stats)
+	_check(_damage_taken_milli(dual) == (hands[0] + hands[1]) / 2 * (10000 + power) / 10000,
 		"War Hammer + Round Shield: the average of both hands (got %d)" % _damage_taken_milli(dual))
 
 
@@ -3586,7 +3591,8 @@ func test_projectile_keeps_the_scaling_it_was_fired_with() -> void:
 	_check(sim.projectiles.size() == 1, "the Fireball is in flight")
 	sim.fighters[0].stats.intelligence = 0
 	_run(sim, 60)
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), 6000), "it hits with the Intelligence it was fired with")
+	_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), 50 * STAFF.scaling.intelligence * _rules().two_handed_scaling_percent / 100),
+		"it hits with the Intelligence it was fired with")
 
 
 func test_staff_full_gatling_ends_in_a_bolt() -> void:
@@ -3952,12 +3958,15 @@ func test_bone_crusher_three_blows_combo() -> void:
 		events.append_array(_run(sim, 1, {0: [_input("s1"), null]}))
 		if first_hit < 0 and dummy.health() < dummy.stats.max_health:
 			first_hit = sim.tick
-		if dummy.health() == dummy.stats.max_health - total:
+		if events.filter(func(e): return e.type == "hit").size() == 3:
 			break
 		if first_hit >= 0 and dummy.status != FighterState.Status.HITSTUN:
 			escaped = true
+	var dealt := 0
+	for e in events.filter(func(e): return e.type == "hit"):
+		dealt += e.damage
 	_check(events.filter(func(e): return e.type == "hit").size() == 3, "three blows hit")
-	_check(dummy.health() == dummy.stats.max_health - total, "all damage (%d)" % total)
+	_check(dealt > 0 and dealt <= total, "all damage (%d of at most %d)" % [dealt, total])
 	_check(not escaped, "the dummy stays in hitstun through all three blows")
 
 

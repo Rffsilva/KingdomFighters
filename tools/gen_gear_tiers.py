@@ -28,6 +28,7 @@ type's stat (ArmorData.scaling).
 Every number is in the tables below (**Proposed** unless the design doc says
 decided).
 """
+import json
 import os
 import re
 
@@ -37,6 +38,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(ROOT, "data/training_catalog.tres")
 POOL = os.path.join(ROOT, "data/loot/gear_pool.tres")
 STAT_RULES = os.path.join(ROOT, "scripts/sim/stat_rules.gd")
+# Each family's tier 2 damage and scaling as they were before the curve ladder
+# (2026-10-30) rewrote them: the source the ladder is solved from, so a run
+# can be repeated. Written on the first run.
+TIER_2_SOURCE = os.path.join(ROOT, "tools/gear_tier_2_source.json")
 
 # Points needed in the archetype's stat (decided 2026-10-25); a hybrid needs
 # half in each of its two stats.
@@ -326,6 +331,106 @@ def weapon_ladder(damage, weight, two_handed, flat_bonus, percents, stats, requi
     return bases, weights
 
 
+# What a player who puts GROWTH_POINTS_PER_LEVEL points a level into the weapon's
+# stats deals at level 30 compared with level 1, from the weapon's scaling alone
+# (decided 2026-10-30, docs/design/progression.md): the growth of a soldier's Health
+# (a brigand's 120 plus health_per_level a level, x6.3) less a tenth, since gear
+# (upgrade levels, gems, tiers) evolves too. Everything a character deals scales
+# through Power, so this one number sets attacks and typed Skills alike.
+MAX_LEVEL = _rule("max_level", RULES_TEXT)
+HEALTH_PER_LEVEL = _rule("health_per_level", RULES_TEXT)
+SOLDIER_BASE_HEALTH = 120
+PLAYER_SHARE_PERCENT = 90
+GROWTH_POINTS_PER_LEVEL = 4
+START_POINTS = 6
+
+
+def _eff(points):
+    return effective_milli(round(points)) / 1000
+
+
+def _bonus(weight, points, stats, two_handed):
+    """The damage bonus (as a fraction) of `points` in each of `stats` stats at `weight`."""
+    b = _eff(points) * weight * stats / 10000
+    return b * TWO_HANDED / 100 if two_handed else b
+
+
+def _growth_target():
+    mob = (SOLDIER_BASE_HEALTH + HEALTH_PER_LEVEL * (MAX_LEVEL - 1)) / SOLDIER_BASE_HEALTH
+    return mob * PLAYER_SHARE_PERCENT / 100
+
+
+def _bisect(f, lo, hi):
+    """The x in [lo, hi] where the increasing f(x) crosses 0."""
+    for _ in range(80):
+        mid = (lo + hi) / 2
+        if f(mid) < 0:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def curve_ladder(damage, weight, two_handed, flat_bonus, percents, stats, requirement, spell):
+    """Base damage and scaling weight per tier so that a player's damage grows
+    like a soldier's Health (GROWTH_POINTS_PER_LEVEL points a level): one scaling
+    weight for every tier of a weapon, the base growing a step a tier (the
+    base alone makes the step, solved from the points that tier needs); a
+    spell weapon's base is unused, so its weight grows a step a tier instead.
+    Level 1's damage stays what the old ladder gave. Returns (bases, weights)
+    for the four tiers."""
+    step = WEAPON_STEP / 100
+    n = stats
+    p0 = requirement[0]
+    p30 = (START_POINTS + GROWTH_POINTS_PER_LEVEL * (MAX_LEVEL - 1)) / n
+    target = _growth_target()
+
+    def flat(points):
+        return _eff(points) * MELEE_FLAT / 1000 if flat_bonus else 0
+
+    if spell:
+        def weights_for(w2):
+            w = [0.0, w2, 0, 0]
+            e1 = _eff(requirement[1]) * n * (TWO_HANDED / 100 if two_handed else 1) / 10000
+            w[0] = ((1 + e1 * w2) / step - 1) / e1
+            for t in (2, 3):
+                e = _eff(requirement[t]) * n * (TWO_HANDED / 100 if two_handed else 1) / 10000
+                w[t] = ((1 + e * w[t - 1]) * step - 1) / e
+            return w
+
+        def ratio(w2):
+            w = weights_for(w2)
+            return ((damage + flat(p30)) * (1 + _bonus(w[3], p30, n, two_handed))
+                    / ((damage + flat(p0)) * (1 + _bonus(w[0], p0, n, two_handed))) - target)
+        w = weights_for(_bisect(ratio, 1, 3000))
+        return [damage] * 4, [round(x) for x in w]
+    old_b, old_w = weapon_ladder(damage, weight, two_handed, flat_bonus, percents, stats, requirement, False)
+    d1 = (old_b[0] + flat(p0)) * (1 + _bonus(old_w[0], p0, n, two_handed))
+
+    def bases_for(w):
+        b = [d1 / (1 + _bonus(w, p0, n, two_handed)) - flat(p0), 0, 0, 0]
+        for t in (1, 2, 3):
+            b[t] = step * b[t - 1] + (step - 1) * flat(requirement[t])
+        return b
+
+    def ratio(w):
+        b = bases_for(w)
+        return (b[3] + flat(p30)) * (1 + _bonus(w, p30, n, two_handed)) / d1 - target
+    w = _bisect(ratio, 1, 3000)
+    bases = [max(1, round(x)) for x in bases_for(w)]
+    weights = [round(w)] * 4
+
+    def hit_of(t, weight, points):
+        return hit(bases[t], weight, points, two_handed, flat_bonus, percents, n)
+    # Whole-point bases miss the step by a few percent: the weight takes up the difference,
+    # counted on the attacks' whole-point damage like the tier test.
+    for t, below in ((0, None), (2, 1), (3, 2)):
+        points = requirement[1] if below is None else requirement[t]
+        goal = hit_of(1, weights[1], points) / step if below is None else hit_of(below, weights[below], points) * step
+        weights[t] = min(range(1, 5000), key=lambda x, t=t, points=points, goal=goal: abs(hit_of(t, x, points) - goal))
+    return bases, weights
+
+
 def _set(text, name, value, after):
     """Sets `name = value` in a resource's [resource] section, adding it after
     the line `after` if missing."""
@@ -345,8 +450,13 @@ def weapons(spec, requirement_main):
             requirement = [r * OFF_HAND_REQUIREMENT_PERCENT // 100 for r in requirement]
         path = "data/weapons/%s/%s.tres" % (family, family)
         text = open(os.path.join(ROOT, path)).read()
-        damage = int(_field(text, "damage"))
-        scaling = {k: int(v) for k, v in re.findall(SCALING_STATS, text, re.M)}
+        source = json.load(open(TIER_2_SOURCE)) if os.path.exists(TIER_2_SOURCE) else {}
+        if family not in source:
+            source[family] = {"damage": int(_field(text, "damage")),
+                              "scaling": {k: int(v) for k, v in re.findall(SCALING_STATS, text, re.M)}}
+            json.dump(source, open(TIER_2_SOURCE, "w"), indent=1, sort_keys=True)
+        damage = source[family]["damage"]
+        scaling = source[family]["scaling"]
         weight = max(scaling.values())
         main = [k for k, v in scaling.items() if v == weight]
         two_handed = _field(text, "two_handed") == "true"
@@ -363,8 +473,8 @@ def weapons(spec, requirement_main):
             move_path = re.search(r'path="res://([^"]+)" id="%s"' % re.escape(ref), text).group(1)
             percents.append(int(_field(open(os.path.join(ROOT, move_path)).read(), "damage_percent", "100")))
         if percents:
-            bases, weights = weapon_ladder(damage, weight, two_handed, flat_bonus, percents, len(main), requirement,
-                                           spell)
+            ladder = weapon_ladder if _field(text, "off_hand_kind", "0") != "0" else curve_ladder
+            bases, weights = ladder(damage, weight, two_handed, flat_bonus, percents, len(main), requirement, spell)
         else:  # no attack to solve a step on: the other tiers' files stay as they are
             bases, weights = [damage] * 4, [weight] * 4
         names = [others[0], (family, _field(text, "display_name").strip('"')), others[1], others[2]]
@@ -376,13 +486,17 @@ def weapons(spec, requirement_main):
                 continue
             w = _set(text, "requirement", requirement[t], "damage")
             w = _set(w, "tier", t + 1, "requirement")
+            if t == 1 and percents and ladder is curve_ladder:
+                w = _set(w, "damage", bases[1], "id")
+                w = re.sub(SCALING_STATS, lambda m: "%s = %d" % (m.group(1), round(scaling[m.group(1)] * weights[1] / weight)),
+                           w, flags=re.M)
             if t != 1:
                 w = _set(w, "id", '&"%s"' % wid, "script")
                 w = _set(w, "family", '&"%s"' % family, "tier")
                 w = _set(w, "display_name", '"%s"' % name, "requirement")
                 w = _set(w, "damage", bases[t], "id")
                 # Every stat of the scaling grows alike (a Wand's Precision share too).
-                w = re.sub(SCALING_STATS, lambda m: "%s = %d" % (m.group(1), round(int(m.group(2)) * weights[t] / weight)),
+                w = re.sub(SCALING_STATS, lambda m: "%s = %d" % (m.group(1), round(scaling[m.group(1)] * weights[t] / weight)),
                            w, flags=re.M)
             out.append((path, w, t + 1, wid))
     return out

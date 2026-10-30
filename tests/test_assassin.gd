@@ -285,7 +285,7 @@ func test_ritual_dagger_stats() -> void:
 	_check(KRIS.damage == 22 and not KRIS.two_handed and not KRIS.is_shield,
 		"base damage 22, weight 1, one-handed")
 	for sc in [KRIS.scaling]:
-		_check(sc.intelligence == 60 and sc.precision == 60 and sc.strength == 0, "Int 60, Prec 60")
+		_check(sc.intelligence == 364 and sc.precision == 364 and sc.strength == 0, "Int 364, Prec 364")
 	_check(KRIS.attack_damage(KRIS.light_attack) == 9 and KRIS.attack_damage(KRIS.medium_attack) == 18
 		and KRIS.attack_damage(KRIS.heavy_attack) == 32, "light 9, medium 18, heavy 32")
 	_check(KRIS.medium_attack.projectile == null and KRIS.heavy_attack.projectile == null,
@@ -313,7 +313,7 @@ func test_spellblade_stats() -> void:
 	_check(SPELLBLADE.damage == 10 and SPELLBLADE.two_handed,
 		"base damage 10, weight 7, two-handed")
 	for sc in [SPELLBLADE.scaling]:
-		_check(sc.intelligence == 60 and sc.precision == 60, "Int 60, Prec 60")
+		_check(sc.intelligence == 303 and sc.precision == 303, "Int 303, Prec 303")
 	_check(SPELLBLADE.attack_damage(SPELLBLADE.light_attack) == 6
 		and SPELLBLADE.attack_damage(SPELLBLADE.medium_attack) == 10
 		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 13, "light 6, medium 10, heavy 13")
