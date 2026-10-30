@@ -3,14 +3,14 @@
 Ricardo (2026-10-28): "create a quest system that will walk you through every element of the Kingdom, from visiting the tutorial, to doing your first dungeon, to upgrading gear and putting gems on it. The quests should guide you through everything you need to do to reach level 30 and max out your gear."
 
 ## What it is
-An **ordered chain of 63 main quests** in 11 chapters, plus **4 side quests** for friends. The chain follows the order a new character meets the Kingdom:
+An **ordered chain of 60 main quests** in 11 chapters, plus **7 side quests** for friends. The chain follows the order a new character meets the Kingdom:
 
 | Chapter | Teaches |
 |---|---|
-| Welcome | Beginner tutorial, the Kingdom tour, the Armory, the training pen |
+| Welcome | Meeting the Helper, the Kingdom tour, the Armory, the training pen |
 | The first descent | Crypt floors 1 to 3 (the boss), the first loot in the Armory, level 2 and spending it at the Trainer |
 | Gems and the forge | Gemsmith (set a gem, combine, gem three pieces), Celestial Blacksmith (+1, +5, Merge) |
-| Skills and the Bank | Level 3, Skill upgrade and a full tree, the Intermediate and Advanced tutorials, the Kingdom Bank |
+| Skills and the Bank | Level 3, Skill upgrade and a full tree, the Kingdom Bank |
 | The Arena | Rounds 1, 3 and 6, level 5 |
 | The Graveyard, Warcamp, Troll Caverns, Ember Forge, Dragon's Roost | each dungeon's three floors, the level milestones (6, 10, 15, 20, 25, 30), gear tiers 2, 3 and 4 worn on every slot, +9 and +12 pieces, gems worn |
 | Maxed out | every worn piece at +9, every socket full, every worn piece at +12 |
@@ -26,6 +26,8 @@ The main chain is **playable offline and alone**. Side quests need friends or a 
 - Quests are **data**: `data/quests.json`, written by `python3 tools/gen_quests.py`. A quest is a goal kind (`QuestBook.GOALS`), a key and a target.
 
 ## Where it shows
+- **Fight tutorials are optional** (2026-10-30, Ricardo): Beginner, Intermediate and Advanced are three side quests (chapter "Fight tutorials (optional)"), one per difficulty, taken and finished on their own; the main chain no longer waits on them.
+- **Quest log** (redone 2026-10-30, "a bit more user friendly"): tabs Active, Available (what the Helper offers and the next 3 of the chain), Done and All on the left; on the right the focused quest with its text, where, a progress bar, the reward and a Track button.
 - **Taking and tracking quests** (built 2026-10-30, Ricardo: "we should be able to select the active quest ... the first quest should be meeting the helper ... the helper should have a tab for accepting quests"): the chain starts with **Meet the Helper** (done by talking to him, needs no taking). Every other quest has to be **taken** on the Helper's **Quests tab** (his menu has Lessons and Quests): he offers the next main quest and the side quests; a quest not taken does not finish, and one whose goal was already met finishes the moment it is taken. Several quests can be taken at once; the one **tracked** in the top bar is the last taken or the one picked, on the Helper's tab or by pressing it in the quest log (`CharacterSheet.quests_accepted`, `quest_active`, `QuestBook.offered`, `accept`, `track`, `active`). Saves from before count as having met him. The Helper only teaches offline, so quests are taken in your own castle.
 - **Tracker**: the top bar of the courtyard (Kingdom and Online) names the tracked quest ("Quest 12 / 62: Your first +1"), its progress and where to go. It looks again every 10 seconds, when a shop closes, when the character steps into the pen and when the courtyard opens.
 - **Quest log**: the Quests button in the Esc menu (`quest_log.gd`): quests by chapter, ticked when done, the current one marked, with what to do, where, progress and the reward for the focused one. Pad, keyboard and touch.

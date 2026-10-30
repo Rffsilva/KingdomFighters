@@ -21,6 +21,7 @@ CHAPTERS = [
     ("ember", "The Ember Forge (levels 21 to 25)"),
     ("roost", "The Dragon's Roost (levels 26 to 30)"),
     ("legend", "Maxed out"),
+    ("tutorials", "Fight tutorials (optional)"),
     ("friends", "Friends (side quests)"),
 ]
 
@@ -38,9 +39,6 @@ def q(into, chapter, id_, title, text, hint, goal, key, target, gold, jewels=(0,
 q(M, "welcome", "meet_helper", "Meet the Helper",
   "The Helper, south of the keep, teaches the fighting, walks you through the Kingdom and hands out your quests. Go and say hello.",
   "The Helper, south of the keep.", "flag", "met_helper", 1, 25)
-q(M, "welcome", "tutorial_beginner", "Learn to fight",
-  "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
-  "Talk to the Helper, south of the keep (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)
 q(M, "welcome", "tour", "Walk the Kingdom",
   "Take the Kingdom tour: the Helper walks you past every place in the castle.",
   "Talk to the Helper and pick Kingdom.", "tour", "", 1, 50)
@@ -103,12 +101,6 @@ q(M, "skills", "first_upgrade", "Upgrade a Skill",
 q(M, "skills", "full_tree", "A full tree",
   "Take all three upgrades of one Skill: tier I, tier II and a Mutation.",
   "Level 3 and up give picks; the Trainer resets a tree for free.", "tree", "", 3, 250)
-q(M, "skills", "tutorial_intermediate", "Links and cancels",
-  "Finish the Intermediate tutorial: links, dash attacks, cancels, the shield block and your first Specials.",
-  "The Helper.", "tutorial", "1", 1, 100)
-q(M, "skills", "tutorial_advanced", "Supers and the Ultimate",
-  "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.", "The Helper.",
-  "tutorial", "2", 1, 100)
 q(M, "skills", "visit_bank", "Meet the Kingdom Bank",
   "The Bank stores 200 pieces, kept in the Kingdom and shared with friends in an Online Kingdom.",
   "The strongroom east of the Blacksmith's counter.", "flag", "visit_bank", 1, 50)
@@ -213,6 +205,17 @@ q(M, "legend", "full_sockets", "Every socket full",
 q(M, "legend", "worn_plus_12", "Everything at +12",
   "Raise your weapon and all 4 armor pieces to +12: your gear is maxed out.", "The Blacksmith. It can destroy a piece.",
   "worn_level", "", 12, 3000, (0, 0, 3))
+
+# --- Fight tutorials (optional side quests, one per difficulty) ---
+q(S, "tutorials", "tutorial_beginner", "Learn to fight",
+  "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
+  "Talk to the Helper, south of the keep (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)
+q(S, "tutorials", "tutorial_intermediate", "Links and cancels",
+  "Finish the Intermediate tutorial: links, dash attacks, cancels, the shield block and your first Specials.",
+  "The Helper.", "tutorial", "1", 1, 100)
+q(S, "tutorials", "tutorial_advanced", "Supers and the Ultimate",
+  "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.", "The Helper.",
+  "tutorial", "2", 1, 100)
 
 # --- Friends (side quests) ---
 q(S, "friends", "online_visit", "Go online",
