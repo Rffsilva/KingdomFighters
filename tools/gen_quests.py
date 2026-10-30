@@ -69,7 +69,7 @@ q(M, "first_descent", "crypt_3", "The goblin boss",
 
 # --- Gems and the forge ---
 q(M, "forge", "visit_gemsmith", "Meet the Gemsmith",
-  "The Gemsmith sets gems in your gear. Gear has no stats of its own: gems are what it does.",
+  "The Gemsmith sets gems in your gear. Gems add to what a piece already gives, and set the pieces apart.",
   "The counter east of the Armory.", "flag", "visit_gemsmith", 1, 50)
 q(M, "forge", "first_gem", "Set a gem",
   "Set your first gem in a piece of gear. Medium and large gems can break when set.",

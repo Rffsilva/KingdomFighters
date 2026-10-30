@@ -1060,6 +1060,8 @@ static func _armor_text(piece: ArmorData) -> String:
 	if piece == null:
 		return "None"
 	var gives := PackedStringArray()
+	if piece.armor_type != ArmorData.ArmorType.NONE:
+		gives.append(ArmorData.type_name(piece.armor_type))
 	if piece.defense:
 		gives.append("defense %d" % piece.defense)
 	if piece.barrier:

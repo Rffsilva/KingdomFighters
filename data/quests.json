@@ -228,7 +228,7 @@
 			"id": "visit_gemsmith",
 			"chapter": "forge",
 			"title": "Meet the Gemsmith",
-			"text": "The Gemsmith sets gems in your gear. Gear has no stats of its own: gems are what it does.",
+			"text": "The Gemsmith sets gems in your gear. Gems add to what a piece already gives, and set the pieces apart.",
 			"hint": "The counter east of the Armory.",
 			"goal": "flag",
 			"key": "visit_gemsmith",
