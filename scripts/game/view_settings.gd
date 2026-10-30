@@ -14,7 +14,7 @@ static var _loaded := false
 ## during active frames, and the fighter is tinted during recovery.
 enum Timing { OFF, MINE, EVERYONE }
 const TIMING_NAMES := ["Off", "Mine only", "Everyone"]
-static var timing_overlay := Timing.MINE
+static var timing_overlay := Timing.OFF
 
 
 static func load_settings(path := PATH) -> void:
@@ -22,7 +22,7 @@ static func load_settings(path := PATH) -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) == OK:
 		screen_shake = bool(cfg.get_value("view", "screen_shake", true))
-		timing_overlay = clampi(int(cfg.get_value("view", "timing_overlay", Timing.MINE)), Timing.OFF, Timing.EVERYONE)
+		timing_overlay = clampi(int(cfg.get_value("view", "timing_overlay", Timing.OFF)), Timing.OFF, Timing.EVERYONE)
 
 
 static func timing_mode() -> int:

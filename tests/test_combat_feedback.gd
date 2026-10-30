@@ -114,7 +114,7 @@ func _init() -> void:
 	sim = _sim(PLAYER)
 	view = _view(sim)
 	var tcfg := "user://test_timing.cfg"
-	_check(ViewSettings.timing_overlay == ViewSettings.Timing.MINE, "the overlay defaults to mine only")
+	_check(ViewSettings.timing_overlay == ViewSettings.Timing.OFF, "the overlay defaults to off")
 	ViewSettings.set_timing_overlay(ViewSettings.Timing.MINE, tcfg)
 	_check(view._timing_shown(0) and not view._timing_shown(1), "mine only draws the followed fighter")
 	ViewSettings.set_timing_overlay(ViewSettings.Timing.EVERYONE, tcfg)
