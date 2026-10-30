@@ -72,6 +72,18 @@ var steps: Array[int] = []
 var look: Appearance
 ## The new character's archetype (null while changing the look of one made).
 var archetype: ArchetypeData
+## Weapon style help on the Weapons step.
+const STYLE_TWO_HANDED := "Two-handed: fills both hands, so no off hand. Hits harder (its scaling is 20% higher) and still parries with B, but you cannot block."
+const STYLE_ONE_HANDED := "One-handed alone: the other hand stays free. B parries (time it to counter), and you keep the freedom to add an off hand, or a second one-handed weapon, later."
+const STYLE_OFF_HAND := "One-handed plus an off hand: the off hand has no attacks, but B holds a block that soaks hits, safer than a parry. Your damage comes from the main hand only."
+const STYLE_DUAL_WIELD := "Dual wield: a one-handed weapon in the off hand. B parries with it (time it for a Perfect parry), it makes no attacks, and it adds %d%% of its base damage and %d%% of its scaling to your attacks. You give up the block."
+const OFF_HAND_HELP := {
+	WeaponData.OffHand.SHIELD: "Shield (Strength): each blocked hit costs less Stamina.",
+	WeaponData.OffHand.SEAL: "Seal (Spirit): holding the block drains less Stamina.",
+	WeaponData.OffHand.CATALYST: "Catalyst (Intelligence): the block covers a wider arc.",
+	WeaponData.OffHand.BUCKLER: "Buckler (Precision): the block comes up faster.",
+}
+
 ## The new character's weapons: main hand and off hand (null = empty), the
 ## archetype's own until another is picked on the Weapons step.
 var weapons: Array[WeaponData] = [null, null]
@@ -513,7 +525,7 @@ func _build_weapons() -> void:
 			grid.add_child(tile)
 			_weapon_tiles.append(tile)
 	_detail = _label("")
-	_detail.custom_minimum_size = Vector2(0, 72)
+	_detail.custom_minimum_size = Vector2(0, 150)
 	_show_weapon_detail(weapons[0], 0)
 
 
@@ -526,7 +538,7 @@ func _show_weapon_detail(w: WeaponData, hand: int) -> void:
 	if _detail == null or step != Step.WEAPONS:
 		return
 	if w == null:
-		_detail.text = "No off hand."
+		_detail.text = "No off hand\n" + STYLE_ONE_HANDED
 		return
 	var lines := PackedStringArray([w.display_name])
 	var kinds := w.types_text()
@@ -536,10 +548,16 @@ func _show_weapon_detail(w: WeaponData, hand: int) -> void:
 		lines.append("Two-handed: no off hand")
 	if w.requirement > 0:
 		lines.append("Needs " + w.requirement_text(hand == 1))
-	if hand == 1 and w.can_off_hand():
-		lines.append("Off hand: it parries, adds %d%% of its damage and %d%% of its scaling" % [
-			rules.off_hand_weapon_damage_percent, rules.off_hand_weapon_scaling_percent])
-	_detail.text = " · ".join(lines)
+	var text := " · ".join(lines)
+	if w.is_off_hand():
+		text += "\n" + OFF_HAND_HELP[w.off_hand_kind] + "\n" + STYLE_OFF_HAND
+	elif w.two_handed:
+		text += "\n" + STYLE_TWO_HANDED
+	elif hand == 1:
+		text += "\n" + STYLE_DUAL_WIELD % [rules.off_hand_weapon_damage_percent, rules.off_hand_weapon_scaling_percent]
+	else:
+		text += "\n" + STYLE_ONE_HANDED
+	_detail.text = text
 
 
 func _build_face() -> void:
