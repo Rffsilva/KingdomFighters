@@ -91,7 +91,7 @@ func test_idle_player_completes_nothing() -> void:
 		var runner := TutorialRunner.new(l)
 		var s := l.steps[0]
 		# Stamina starts full, so "let it refill" alone would pass.
-		if s.goal == LessonStep.Goal.STAMINA_FULL:
+		if s.goal == LessonStep.Goal.STAMINA_FULL or s.goal == LessonStep.Goal.HURT:
 			continue
 		var done := false
 		for t in 600:
@@ -272,7 +272,7 @@ func test_parry_counter_window() -> void:
 	if l == null:
 		return
 	for delay in [8, 14, 18, 40]:
-		var runner := TutorialRunner.new(l, 2)
+		var runner := TutorialRunner.new(l, 3)
 		var done := false
 		for t in 400:
 			var input := SimInput.new()

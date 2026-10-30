@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/student_dual.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/dummy_greatmaul.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+intro = "A one-handed weapon can go in your off hand. It does not attack on its own, but it parries like any weapon, and it adds a tenth of its damage and scaling to your main hand's hits. Two weapons that fit your stats are stronger than a weapon and an empty hand. A shield, Seal or Buckler in that hand blocks instead and brings a small effect of its own."
+instruction = "You hold a War Hammer with Kestrel Knives in your off hand. Press {defense} as the attack lands to parry it. Parry 2 attacks."
+goal = 2
+count = 2
+demo = Array[String](["116 parry", "266 parry"])
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2")
+intro = "Because the off hand parries like the main hand, a dual wielder gets the Perfect parry too: the same stuns, the same Stamina and Mana back. Your off-hand weapon only changes how hard you hit and what you scale with."
+instruction = "Land a Perfect parry: press {defense} as late as you can, so the attack lands right as the parry starts."
+goal = 2
+perfect = true
+demo = Array[String](["116 parry"])
+
+[resource]
+script = ExtResource("1")
+title = "Off hand weapons"
+chapter = "Defense"
+level = 1
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+opponent_action = &"unique"
+opponent_interval = 150
+opponent_first = 90
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2")])

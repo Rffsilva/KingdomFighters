@@ -176,9 +176,11 @@ func _count(s: LessonStep) -> int:
 			"hit":
 				if e.attacker == 0 and _hit_counts(s, e):
 					n += 1
+				elif e.target == 0 and s.goal == LessonStep.Goal.HURT and (not s.barrier or e.get("barrier", 0) > 0):
+					n += 1
 			"parry":
 				if e.target == 0 and s.goal == LessonStep.Goal.PARRY:
-					if not s.projectile or _is_projectile(e):
+					if (not s.projectile or _is_projectile(e)) and (not s.perfect or e.get("perfect", false)):
 						n += 1
 			"block":
 				if e.target == 0 and s.goal == LessonStep.Goal.BLOCK:

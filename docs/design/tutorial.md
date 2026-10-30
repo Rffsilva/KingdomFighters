@@ -43,6 +43,9 @@ Ricardo's friends had "no idea what to do": what a dungeon is, what to progress,
 
 The combat lessons were checked against the combat rework on the same pass: the Specials card named a third key that no longer exists (`{special_y}`), and the level blurbs and a chapter still spoke of weapon sets. `test_cards_name_real_buttons` now fails when a card names a button that isn't an action or mentions weapon sets.
 
+## Rewrite pass (2026-10-30, wording Proposed)
+Ricardo asked for the tutorial to be remade after a play test. Built so far: the Helper menu scrolls with the focus and LB / RB (Q / E) switch its Lessons and Quests tabs; the Kingdom tour gained a Duel Pit stop (11 stops); the Dodge, parry and counter lesson gained a **Perfect parry** step (`LessonStep.perfect`, reads the parry event's `perfect` flag); the new **Off hand weapons** lesson (Intermediate: a War Hammer with Kestrel Knives, the off hand parries, Perfect parry) and **Barrier** lesson (Advanced: `LessonStep.Goal.HURT` with `barrier`, counts hits the Barrier absorbed). `tests/test_tutorial.gd` plays every step.
+
 ## New player review (built 2026-10-26)
 The user asked for feedback from the tutorial as a new player and then "fix all of it". What changed (wording **Proposed**):
 - The Move lesson's card names the bars (red Health, green Stamina, blue Mana) and the Esc / Start menu.
