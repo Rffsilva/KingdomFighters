@@ -923,6 +923,9 @@ func _resolve_hits() -> void:
 			continue
 		var same_action := (shooter.status == FighterState.Status.ACTION
 			and shooter.action_serial == p.action_serial)
+		# A piercing projectile hits everyone it touches in one volley.
+		var pierce := p.action.projectile.pierce
+		var volley := false
 		for j in fighters.size():
 			var t := fighters[j]
 			if same_action and shooter.connected_with.has(j) and not p.struck.has(j) and not p.ignored.has(j):
@@ -938,12 +941,15 @@ func _resolve_hits() -> void:
 			if t.is_bones() or t.is_tombstone():
 				if not p.struck.has(j):
 					p.struck.append(j)
+				results.append({"type": "bones", "attacker": p.owner, "target": j})
+				if pierce:
+					volley = true
+					continue
 				p.hits_left -= 1
 				if p.hits_left <= 0:
 					p.ticks_left = 0
 				else:
 					p.cooldown = p.action.projectile.hit_interval
-				results.append({"type": "bones", "attacker": p.owner, "target": j})
 				break
 			if t.is_invulnerable():
 				if not p.evaded_by.has(j):
@@ -957,15 +963,24 @@ func _resolve_hits() -> void:
 				shooter.connected_with.append(j)
 			if not p.struck.has(j):
 				p.struck.append(j)
+			results.append({"type": type, "attacker": p.owner, "target": j,
+				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false,
+				"damage_milli": p.damage_milli, "serial": p.action_serial, "projectile": p})
+			if pierce and type != "parry":
+				volley = true
+				continue
 			p.hits_left -= 1
 			if p.hits_left <= 0 or type == "parry":
 				p.ticks_left = 0
 			else:
 				p.cooldown = p.action.projectile.hit_interval
-			results.append({"type": type, "attacker": p.owner, "target": j,
-				"action": p.action, "poise": p.poise, "facing": p.facing, "melee": false,
-				"damage_milli": p.damage_milli, "serial": p.action_serial, "projectile": p})
 			break
+		if volley:
+			p.hits_left -= 1
+			if p.hits_left <= 0:
+				p.ticks_left = 0
+			else:
+				p.cooldown = p.action.projectile.hit_interval
 
 	for r in results:
 		var f := fighters[r.attacker]

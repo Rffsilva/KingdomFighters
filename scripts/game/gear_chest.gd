@@ -40,6 +40,8 @@ const EQUIPMENT_SLOTS := ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "P
 const HANDS := 2
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 const PANEL_SIZE := Vector2(1200, 670)
+## The height of the detail under the list.
+const DETAIL_HEIGHT := 210
 ## Equipment tab: the side of a tile, the tiles in a row of choices.
 const SLOT_TILE := 80
 const CHOICE_TILE := 72
@@ -144,9 +146,16 @@ func _ready() -> void:
 	_list = _scrolled(right, 0)
 	_stats_body = _scrolled(row, STATS_WIDTH)
 	_stats_scroll = _stats_body.get_parent()
+	# The detail has a height of its own and scrolls: a long description must
+	# not push the list of what is being picked out of view.
+	var detail_scroll := ScrollContainer.new()
+	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	detail_scroll.custom_minimum_size = Vector2(0, DETAIL_HEIGHT)
+	right.add_child(detail_scroll)
 	var detail_row := HBoxContainer.new()
 	detail_row.add_theme_constant_override("separation", 12)
-	right.add_child(detail_row)
+	detail_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_scroll.add_child(detail_row)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail_row.add_child(words)
@@ -160,7 +169,7 @@ func _ready() -> void:
 	_detail.custom_minimum_size = Vector2(0, 70)
 	words.add_child(_detail)
 	_chart = StarChart.new()
-	_chart.custom_minimum_size = Vector2(220, 150)
+	_chart.custom_minimum_size = Vector2(170, 120)
 	_chart.visible = false
 	detail_row.add_child(_chart)
 	_info = Label.new()
