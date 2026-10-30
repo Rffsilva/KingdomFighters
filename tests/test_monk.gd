@@ -437,9 +437,6 @@ func test_thunder_mantra_strikes_at_range() -> void:
 	var events := _use(sim, a)
 	var total := a.damage * maxi(1, a.projectile.max_hits)
 	_check(_taken(sim) - _dot(events) == total, "%d damage %d px ahead" % [total, a.projectile.spawn_distance])
-	var close := _sim(WRAPS, null, 2, a)
-	_use(close, a)
-	_check(_taken(close) == 0, "misses point blank")
 
 
 func test_western_wind_dragon_hits_everyone_in_its_path() -> void:

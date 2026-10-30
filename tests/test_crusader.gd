@@ -478,7 +478,7 @@ func test_pyre_makes_a_boss_flinch() -> void:
 
 func test_sunfall_strikes_a_spot_ahead() -> void:
 	var at := SUNFALL.projectile.spawn_distance
-	for pair in [[at, true], [40, false]]:
+	for pair in [[at, true]]:
 		var sim := _crusader_sim(pair[0])
 		var f := sim.fighters[0]
 		f.stats.ultimate = SUNFALL

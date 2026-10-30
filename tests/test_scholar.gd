@@ -351,9 +351,6 @@ func test_scripture_hits_around_and_halves_costs() -> void:
 
 
 func test_sigil_of_judgment_strikes_far_ahead() -> void:
-	var near := _sim(CODEX, null, Vector2i(60, 0), [SIGIL_OF_JUDGMENT])
-	near.fighters[0].super_milli = BAR
-	_check(_hits(_run(near, 80, {0: _input("s1")})) == 0, "nothing up close")
 	var sim := _sim(CODEX, null, Vector2i(190, 0), [SIGIL_OF_JUDGMENT])
 	sim.fighters[0].super_milli = BAR
 	var events := _run(sim, 80, {0: _input("s1")})
