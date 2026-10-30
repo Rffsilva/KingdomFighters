@@ -98,6 +98,8 @@ var sim: CombatSim
 ## Whether the fight makes sounds (the tutorial's demos and previews may not).
 var play_sounds := true
 var show_hitboxes := true
+## How far the fighter turns orange in recovery under the timing overlay.
+const TIMING_RECOVERY_TINT := 0.45
 ## Shown in the header: the game only advances on "Step one frame".
 var frame_by_frame := false
 ## The tutorial's plain HUD: no frame data, AI state, tick or controls text
@@ -696,6 +698,7 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	var p := f.phase()
 	_draw_telegraph(f, feet)
 	_draw_cone(f)
+	_draw_timing(i, f, feet)
 	_draw_guard(f)
 	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
 		var radius := float(sim.area_radius_of(f))
@@ -749,6 +752,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_painter_of(f).trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
+	if p == FighterState.Phase.RECOVERY and _timing_shown(i) and _timing_move(f):
+		tint = tint.lerp(STYLE.timing, TIMING_RECOVERY_TINT)
 	tint.a *= fade
 	_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 	if f.status != FighterState.Status.KO:
@@ -939,9 +944,23 @@ func _draw_cone(f: FighterState) -> void:
 	if phase == FighterState.Phase.RECOVERY:
 		return
 	var a := f.action
-	var cone := sim.cone_percent_of(a)
-	if cone <= 0:
+	var pts := _cone_points(f, 1.0)
+	if pts.is_empty():
 		return
+	var alpha := 0.1 if phase == FighterState.Phase.STARTUP else 0.22
+	draw_colored_polygon(pts, Color(STYLE.telegraph, alpha))
+	pts.append(pts[0])
+	draw_polyline(pts, Color(STYLE.telegraph, alpha * 3.0), 2.0)
+
+
+## The screen points of `f`'s cone (empty when its move has none), grown from
+## the body to `scale` (1 = all the way) of its length.
+func _cone_points(f: FighterState, scale: float) -> PackedVector2Array:
+	var a := f.action
+	var cone := sim.cone_percent_of(a)
+	var pts := PackedVector2Array()
+	if cone <= 0:
+		return pts
 	var dir := Facing.VECTORS[f.facing]
 	var side := Vector2i(-dir.y, dir.x)
 	var unit := float(CombatSim.UNITS_PER_PX)
@@ -949,15 +968,63 @@ func _draw_cone(f: FighterState) -> void:
 	var half := float(f.stats.scaled(a.half_width)) * unit
 	var spread := length * cone / 100.0
 	var elbow := minf(half * 100.0 / cone, length)
-	var pts := PackedVector2Array()
 	var corners: Array[Vector2] = [Vector2(0, -half), Vector2(elbow, -half), Vector2(length, -maxf(spread, half)),
 		Vector2(length, maxf(spread, half)), Vector2(elbow, half), Vector2(0, half)]
 	for c in corners:
-		pts.append(to_screen(f.pos + Vector2i(Vector2(dir) * c.x / Facing.SCALE + Vector2(side) * c.y / Facing.SCALE)))
-	var alpha := 0.1 if phase == FighterState.Phase.STARTUP else 0.22
-	draw_colored_polygon(pts, Color(STYLE.telegraph, alpha))
-	pts.append(pts[0])
-	draw_polyline(pts, Color(STYLE.telegraph, alpha * 3.0), 2.0)
+		var v := Vector2(c.x * scale, c.y)
+		pts.append(to_screen(f.pos + Vector2i(Vector2(dir) * v.x / Facing.SCALE + Vector2(side) * v.y / Facing.SCALE)))
+	return pts
+
+
+## Whether `f` is mid-way through a move the timing overlay draws: an attack
+## with a melee hitbox or an area.
+func _timing_move(f: FighterState) -> bool:
+	return f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK \
+		and (f.action.area_radius > 0 or f.action.has_melee_hitbox())
+
+
+func _timing_shown(i: int) -> bool:
+	var mode := ViewSettings.timing_mode()
+	return mode == ViewSettings.Timing.EVERYONE or (mode == ViewSettings.Timing.MINE and i == hud_fighter)
+
+
+## The melee timing overlay (Settings > Attack timing): the move's hitbox fills
+## up from the body during startup, is solid during the active frames, and the
+## fighter is tinted during recovery (in `_draw_fighter`). Orange, never damage
+## red. Reads the sim, never changes it.
+func _draw_timing(i: int, f: FighterState, feet: Vector2) -> void:
+	if not _timing_shown(i) or not _timing_move(f):
+		return
+	var p := f.phase()
+	if p == FighterState.Phase.RECOVERY:
+		return
+	var a := f.action
+	var progress := 1.0
+	if p == FighterState.Phase.STARTUP:
+		progress = float(f.action_tick + 1) / float(maxi(a.startup, 1))
+	var solid := p == FighterState.Phase.ACTIVE
+	var fill := Color(STYLE.timing, 0.55 if solid else 0.22)
+	var edge := Color(STYLE.timing, 0.95 if solid else 0.6)
+	if a.area_radius > 0:
+		var radius := float(sim.area_radius_of(f))
+		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+		draw_circle(Vector2.ZERO, radius * progress, fill)
+		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, edge, 2.0)
+		draw_set_transform(Vector2.ZERO)
+		return
+	var pts := _cone_points(f, progress)
+	var outline := _cone_points(f, 1.0)
+	if pts.is_empty():
+		# The rectangle grows along the facing: only each corner's reach scales.
+		var dir := Vector2(Facing.VECTORS[f.facing])
+		for c in sim.hitbox_corners(f):
+			var rel := Vector2(c - f.pos)
+			var along := dir * (rel.dot(dir) / maxf(dir.length_squared(), 1.0))
+			pts.append(to_screen(f.pos + Vector2i(along * progress + (rel - along))))
+			outline.append(to_screen(c))
+	draw_colored_polygon(pts, fill)
+	outline.append(outline[0])
+	draw_polyline(outline, edge, 2.0)
 
 
 ## A rectangle on the floor in front of `f`: `length` past its body, `half`
