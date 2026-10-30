@@ -200,6 +200,7 @@ func _save() -> void:
 ## Rebuilds both columns for the tab.
 func _refresh(focus := true) -> void:
 	var kept := _focused_key()
+	var button_text := _focused_button_text()
 	_focus.text = ""
 	for body in [_list, _detail]:
 		for child in body.get_children():
@@ -213,6 +214,36 @@ func _refresh(focus := true) -> void:
 		again.grab_focus()
 	elif focus and first:
 		first.grab_focus()
+	elif button_text != "" and not _has_focus():
+		_refocus_detail(button_text)
+		if first and not _has_focus():
+			first.grab_focus()
+
+
+## The text of the right column's button that has focus ("" if none), so the
+## cursor can come back to it when a press rebuilds the column.
+func _focused_button_text() -> String:
+	if not is_inside_tree():
+		return ""
+	var owner := get_viewport().gui_get_focus_owner()
+	if owner is Button and not owner is ItemTile and _detail.is_ancestor_of(owner):
+		return owner.text
+	return ""
+
+
+func _has_focus() -> bool:
+	var owner := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	return owner != null and is_ancestor_of(owner)
+
+
+## Puts focus back on the button `text` in the rebuilt right column, else on the
+## first button that can be pressed, so a pad is never left without a cursor.
+func _refocus_detail(text: String) -> void:
+	for button in _detail.find_children("*", "Button", true, false):
+		if button.text == text and not button.disabled and button.focus_mode != Control.FOCUS_NONE:
+			button.grab_focus()
+			return
+	_focus_detail()
 
 
 ## The key of the tile that has focus ("" if none).

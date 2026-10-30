@@ -610,6 +610,17 @@ func _test_gemsmith_menu() -> void:
 	smith._cycle_bar(&"sort")
 	_check(smith.sort_by == GemSmith.Sort.TIER, "the sort button goes to the next order")
 	smith.sort_by = GemSmith.Sort.DEFAULT
+	# A press that rebuilds the right column keeps the pad's cursor.
+	smith.show_tab(GemSmith.Tab.GEAR)
+	var keep: LootItem = smith.account.pieces.filter(func(p): return p.rarity > 0)[0]
+	smith.account.add_gem(code, 3)
+	smith.selected = keep
+	smith._refresh(false)
+	smith._focus_detail()
+	var pressed: Button = smith.get_viewport().gui_get_focus_owner() as Button
+	if pressed:
+		pressed.pressed.emit()
+		_check(smith.get_viewport().gui_get_focus_owner() != null, "the cursor stays after a press in the Gemsmith")
 	# Everything was saved.
 	var saved := AccountStore.load_saved(TEST_ACCOUNT)
 	_check(saved.gold == smith.account.gold, "the account is saved")
