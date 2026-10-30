@@ -405,6 +405,20 @@ static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Arr
 	return out
 
 
+## `list` with the pieces the character can use now up front (the empty slot
+## first, then the usable ones, then the locked and too heavy), each group in
+## its order.
+func _usable_first(k: int, list: Array) -> Array:
+	var usable: Array = []
+	var rest: Array = []
+	for item in list:
+		if item == null or (meets(item, k) and (k < HANDS or fits(item, k - HANDS))):
+			usable.append(item)
+		else:
+			rest.append(item)
+	return usable + rest
+
+
 ## Whether weapon `w` may go in hand `k`: an off hand item only in the off
 ## hand, any other weapon in the main hand, and a one-handed weapon in the off
 ## hand too (it parries).
@@ -468,7 +482,7 @@ func _equipment_list(p: FighterStats) -> Button:
 	var grid := _choice_grid()
 	var first: Button = null
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
-	for item in choices(k, sheet, _armory_copies()):
+	for item in _usable_first(k, choices(k, sheet, _armory_copies())):
 		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
 		var locked := not meets(item, k)
 		var detail := _choice_text(k, item, heavy, locked)

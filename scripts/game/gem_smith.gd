@@ -333,16 +333,56 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 		list = ordered(list)
 	var first: Button = null
 	var grid := _grid(parent, PIECE_COLUMNS)
+	list = _worn_first(list)
 	for piece in list:
 		var t := _tile(grid, ItemTile.of(piece, 0, "", PIECE_TILE), text.call(piece), func(): press.call(piece))
 		t.set_meta("key", "piece:%d" % piece.get_instance_id())
 		t.icon_view.selected = piece == selected
-		t.icon_view.set_flags(false, false, is_worn(piece) if place_of(piece) == Place.CHARACTER else false)
+		t.icon_view.check_selected = true
+		var unmet := not meets_piece(piece)
+		var heavy := _too_heavy(piece)
+		t.icon_view.set_flags(unmet or heavy, false, is_worn(piece) if place_of(piece) == Place.CHARACTER else false)
+		t.icon_view.set_unmet(unmet)
 		if piece == selected:
 			first = t
 		if first == null:
 			first = t
 	return first
+
+
+## `list` with what the character wears first, each group in its order.
+func _worn_first(list: Array) -> Array:
+	var worn: Array = []
+	var rest: Array = []
+	for piece in list:
+		if place_of(piece) == Place.CHARACTER and is_worn(piece):
+			worn.append(piece)
+		else:
+			rest.append(piece)
+	return worn + rest
+
+
+## Whether the character's stats meet `piece`'s requirements (always for a
+## character made before archetypes).
+func meets_piece(piece) -> bool:
+	if not sheet.owns_gear():
+		return true
+	var base = piece.item if piece is LootItem else piece
+	var p := sheet.fighter_stats()
+	if base is WeaponData:
+		return base.requirements_met(p, false) or (base.is_off_hand() and base.requirements_met(p, true))
+	return p.meets_requirement(base)
+
+
+## Armor the character couldn't carry in its slot.
+func _too_heavy(piece) -> bool:
+	if not sheet.owns_gear():
+		return false
+	var base = piece.item if piece is LootItem else piece
+	if not (base is ArmorData) or is_worn(piece):
+		return false
+	var cap: int = StatRules.new().carry_capacity(sheet.fighter_stats())
+	return CharacterSheet.armor_weight(sheet.armor) + base.weight > cap and base.weight > cap
 
 
 ## `list` with the filter applied and sorted (the biggest first, or by name);

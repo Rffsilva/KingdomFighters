@@ -22,6 +22,10 @@ var gear_level := 0
 var sockets := 0
 var gems := 0
 var locked := false
+## Locked because the wearer lacks the stats: a red wash under the padlock.
+var unmet := false
+## Shows the check for the selected tile too (the smiths' lists).
+var check_selected := false
 var too_heavy := false
 var equipped := false
 ## How many of it (gems, jewels in the pouch), shown "x3" at the bottom right;
@@ -174,7 +178,14 @@ func set_flags(is_locked: bool, is_too_heavy: bool, is_equipped: bool) -> void:
 	_changed()
 
 
+func set_unmet(value: bool) -> void:
+	unmet = value
+	_changed()
+
+
 func _reset() -> void:
+	unmet = false
+	check_selected = false
 	ghost = false
 	rarity = 0
 	tier = 0
@@ -239,11 +250,13 @@ func _draw_overlay() -> void:
 		_draw_text("x%d" % count, box.end - Vector2(s * 0.06, s * 0.08), s * 0.24, STYLE.grace_pale, true)
 	if weapon_type > 0:
 		IconFrame.draw_weapon_type(_overlay, box, weapon_type)
+	if unmet and locked and not ghost:
+		_overlay.draw_rect(box, Color(STYLE.health, 0.35))
 	if locked and not ghost:
 		_draw_lock(box, s)
 	if too_heavy and not ghost:
 		_draw_weight(box, s)
-	if equipped:
+	if equipped or (check_selected and selected):
 		_draw_check(box, s)
 
 
