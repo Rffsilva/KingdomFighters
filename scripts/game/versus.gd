@@ -52,7 +52,7 @@ var _resume: Button
 var _rematch: Button
 var _menu_main: VBoxContainer
 var _menu_info: VBoxContainer
-var _menu_info_label: Label
+var _menu_info_page: CharacterPage
 var _menu_settings: VBoxContainer
 var _settings: SettingsPage
 var _saved_bindings: InputBindings
@@ -284,7 +284,7 @@ func _build_menu() -> void:
 		_close_menu()
 		_start_fight())
 	_menu_button(_menu_main, "Character", func():
-		_menu_info_label.text = _character_text()
+		_fill_character_page()
 		_show_menu_page(_menu_info))
 	_menu_button(_menu_main, "Settings", func():
 		_settings.refresh()
@@ -301,10 +301,9 @@ func _build_menu() -> void:
 	_menu_info = VBoxContainer.new()
 	_menu_info.add_theme_constant_override("separation", 12)
 	column.add_child(_menu_info)
-	_menu_info_label = Label.new()
-	_menu_info_label.custom_minimum_size = Vector2(640, 0)
-	_menu_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_menu_info.add_child(_menu_info_label)
+	_menu_info_page = CharacterPage.new()
+	_menu_info_page.custom_minimum_size = Vector2(640, 380)
+	_menu_info.add_child(_menu_info_page)
 	_menu_button(_menu_info, "Back", func(): _show_menu_page(null))
 	_menu_settings = VBoxContainer.new()
 	_menu_settings.add_theme_constant_override("separation", 12)
@@ -338,15 +337,16 @@ func _show_menu_page(page: Control) -> void:
 		page.get_child(page.get_child_count() - 1).grab_focus()
 
 
-## Both fighters' weapon sets and defenses, for the Character page.
-func _character_text() -> String:
+## Both fighters on the Character page, a button each.
+func _fill_character_page() -> void:
 	if sim == null:
-		return ""
-	var parts := PackedStringArray()
+		return
+	var list: Array[FighterState] = []
+	list.assign(sim.fighters)
+	var names := PackedStringArray()
 	for side in sim.fighters.size():
-		parts.append("%s\n%s" % [view.versus_names[side] if side < view.versus_names.size() else "Fighter %d" % (side + 1),
-			CharacterInfo.text(sim, sim.fighters[side])])
-	return "\n\n".join(parts)
+		names.append(view.versus_names[side] if side < view.versus_names.size() else "Fighter %d" % (side + 1))
+	_menu_info_page.show_fighters(sim, list, names)
 
 
 ## Pauses. Once the match is won it's the end-of-match menu: no Resume.

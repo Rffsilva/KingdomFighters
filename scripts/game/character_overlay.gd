@@ -1,7 +1,7 @@
 class_name CharacterOverlay
 extends CanvasLayer
 ## The Character page over a game screen (2026-10-27): a modal with the weapon
-## sets and defenses of a fighter (`CharacterInfo`) and a Back button, for the
+## sets and defenses of a fighter (`CharacterPage`) and a Back button, for the
 ## Start menus that have no page of their own (Tutorial, Online Versus). Esc, B
 ## or Start closes it; the screen below stops reading its own Esc while
 ## `is_open`.
@@ -11,7 +11,7 @@ signal closed
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
 var _root: Control
-var _label: Label
+var _page: CharacterPage
 var _back: Button
 
 
@@ -44,10 +44,9 @@ func _ready() -> void:
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	column.add_child(title)
-	_label = Label.new()
-	_label.custom_minimum_size = Vector2(640, 0)
-	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(_label)
+	_page = CharacterPage.new()
+	_page.custom_minimum_size = Vector2(680, 440)
+	column.add_child(_page)
 	_back = Button.new()
 	_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
 	_back.pressed.connect(close)
@@ -59,11 +58,11 @@ func is_open() -> bool:
 	return _root != null and _root.visible
 
 
-## Opens the page with `text` (CharacterInfo.text of the fighter).
-func open(text: String) -> void:
-	_label.text = text
+## Opens the page for `fighters` of `sim`.
+func open(sim: CombatSim, fighters: Array[FighterState], names := PackedStringArray()) -> void:
+	_page.show_fighters(sim, fighters, names)
 	_root.visible = true
-	_back.grab_focus()
+	_page.first_focus().grab_focus()
 
 
 func close() -> void:
