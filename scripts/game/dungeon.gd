@@ -138,7 +138,7 @@ func _ready() -> void:
 	add_child(touch)
 	# The party plays on behind the menu: an online descent never pauses.
 	menu = CourtyardMenu.new(bindings, "Leave the dungeon", run.online == null)
-	menu.info_provider = func(): return CharacterInfo.text(sim, sim.fighters[me])
+	menu.info_provider = func(): return [sim, [sim.fighters[me]]]
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_go_up)
 	add_child(menu)

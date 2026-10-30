@@ -170,7 +170,7 @@ func _build() -> void:
 		TextPrompt.ask(_feedback_edit, "What was unclear or wrong in this step?"))
 	_button(actions, "Character", func():
 		var sim: CombatSim = tutorial.runner.sim
-		_character.open(CharacterInfo.text(sim, sim.fighters[0])))
+		_character.open(sim, [sim.fighters[0]] as Array[FighterState]))
 	_button(actions, "Settings", _settings.open)
 	_back = _button(actions, "Main menu", func():
 		tutorial.leave())

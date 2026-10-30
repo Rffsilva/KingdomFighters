@@ -217,7 +217,7 @@ func _build_ui() -> void:
 	_rematch_button = _button(menu_column, "Rematch", _ask_rematch)
 	_button(menu_column, "Character", func():
 		var sim: CombatSim = match_state.sim
-		_character.open(CharacterInfo.text(sim, sim.fighters[_me()])))
+		_character.open(sim, [sim.fighters[_me()]] as Array[FighterState]))
 	_button(menu_column, "Settings", _settings.open)
 	_button(menu_column, "Leave match", _leave)
 	BuildInfo.add_label(menu_column)

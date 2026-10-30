@@ -23,7 +23,7 @@ var pauses := true
 var leave_text := "Back to Kingdom"
 ## When set, a button above the leave button goes offline (Online mode).
 var offline_text := ""
-## Returns the Character page's text when the menu opens (empty hides the button).
+## Returns [sim, fighters] for the Character page when the menu opens (invalid hides the button).
 var info_provider := Callable()
 ## The Training pen page's settings; null hides the page's button.
 var pen: PenOptions
@@ -38,7 +38,7 @@ var _info_box: Control
 var _pen_box: Control
 var _pen_button: Button
 var _quests_button: Button
-var _info_label: Label
+var _info_page: CharacterPage
 var _resume: Button
 var _info_button: Button
 var _title: Label
@@ -167,10 +167,8 @@ func _build() -> void:
 	_info_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_info_box.add_theme_constant_override("separation", 12)
 	column.add_child(_info_box)
-	_info_label = Label.new()
-	_info_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_info_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info_box.add_child(_info_label)
+	_info_page = CharacterPage.new()
+	_info_box.add_child(_info_page)
 	_button(_info_box, "Back", func(): _show_info(false))
 
 
@@ -206,8 +204,12 @@ func _show_info(show: bool) -> void:
 	_info_box.visible = show
 	_title.text = "Character" if show else "Menu"
 	if show:
-		_info_label.text = info_provider.call() if info_provider.is_valid() else ""
-		_info_box.get_child(_info_box.get_child_count() - 1).grab_focus()
+		if info_provider.is_valid():
+			var shown: Array = info_provider.call()
+			var list: Array[FighterState] = []
+			list.assign(shown[1])
+			_info_page.show_fighters(shown[0], list)
+		_info_page.first_focus().grab_focus()
 	else:
 		_resume.grab_focus()
 

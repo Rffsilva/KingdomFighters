@@ -36,7 +36,7 @@ var _panel: Control
 var _tabs: TabContainer
 var _hint: Label
 var _controls: SettingsPage
-var _info: Label
+var _info: CharacterPage
 var _resume: Button
 ## The Character tab's Power line, refreshed after every change.
 var _power: Label
@@ -64,7 +64,7 @@ func open() -> void:
 	room.touch.release_all()
 	room.touch.visible = false
 	_controls.refresh()
-	_info.text = CharacterInfo.text(room.sim, room.sim.fighters[0])
+	_info.show_fighters(room.sim, [room.sim.fighters[0]] as Array[FighterState])
 	_resume.text = "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
 	_hint.text = "Gamepad: %s / %s switch tabs, %s closes." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER), Gamepads.button_name(JOY_BUTTON_B)]
@@ -201,8 +201,9 @@ func _build() -> void:
 func _build_info_tab() -> Control:
 	var page := VBoxContainer.new()
 	page.name = "Info"
-	_info = Label.new()
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info = CharacterPage.new()
+	# LB / RB already switch this menu's tabs.
+	_info.shoulder_tabs = false
 	page.add_child(_info)
 	return page
 

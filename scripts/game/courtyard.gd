@@ -201,7 +201,7 @@ func _ready() -> void:
 	menu = CourtyardMenu.new(bindings, leave_text, pause_in_menu)
 	menu.offline_text = offline_text
 	menu.offline_pressed.connect(_go_offline)
-	menu.info_provider = func(): return CharacterInfo.text(sim, sim.fighters[0])
+	menu.info_provider = func(): return [sim, [sim.fighters[0]]]
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_leave)
 	menu.pen = pen_options

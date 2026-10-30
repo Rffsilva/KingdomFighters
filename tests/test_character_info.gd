@@ -19,6 +19,17 @@ func _init() -> void:
 	_check(text.contains("Health %d" % f.max_health()), "the maximums are listed")
 	_check(text.contains("Combo hit 1 ") and text.contains("Stamina regen a second ") and text.contains("Carry capacity "),
 		"damage per hit, regeneration and the rest are listed")
+	# The page: Overview cards, then the Skills tab.
+	var page := CharacterPage.new()
+	root.add_child(page)
+	var list: Array[FighterState] = [f]
+	page.show_fighters(sim, list)
+	_check(_texts(page).has("Vitals") and _texts(page).has("Main hand"), "the Overview has its cards and gear")
+	page.show_tab(1)
+	_check(_texts(page).has("Specials") or _texts(page).has("Ultimate"), "the Skills tab lists the Skills")
+	_check(_texts(page).has(f.stats.ultimate_of().display_name), "the Ultimate is named")
+	page.show_tab(2)
+	_check(_texts(page).has("Vitals"), "tabs wrap around")
 	if _failures.is_empty():
 		print("test_character_info: all passed")
 		quit(0)
@@ -31,3 +42,15 @@ func _init() -> void:
 func _check(ok: bool, message: String) -> void:
 	if not ok:
 		_failures.append(message)
+
+
+func _texts(n: Node) -> PackedStringArray:
+	var out := PackedStringArray()
+	for c in n.get_children():
+		if c is Label and not c.is_queued_for_deletion():
+			out.append(c.text)
+		elif c is Button and not c.is_queued_for_deletion():
+			out.append(c.text)
+		if not c.is_queued_for_deletion():
+			out.append_array(_texts(c))
+	return out
