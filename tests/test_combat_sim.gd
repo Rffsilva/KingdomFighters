@@ -81,6 +81,7 @@ func _init() -> void:
 		test_parry_negates_damage_and_causes_blockstun,
 		test_dodge_active_frames_are_invulnerable,
 		test_dodge_is_invulnerable_from_first_frame,
+		test_wall_grid_clamps_like_the_plain_loop,
 		test_action_needs_full_stamina_cost,
 		test_skill_slots_show_what_can_be_used,
 		test_stamina_regen_pauses_during_stamina_actions,
@@ -497,6 +498,35 @@ func test_dodge_is_invulnerable_from_first_frame() -> void:
 	})
 	_check(_has_event(events, "evade"), "evade event on the dodge's first frame")
 	_check(player.health() == PLAYER.max_health, "no damage taken")
+
+
+## The wall lookup grid is a speed-up: every body ends where the plain loop over
+## all the walls would put it, pushes into neighbouring walls included.
+func test_wall_grid_clamps_like_the_plain_loop() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var walls: Array[Rect2i] = []
+	for i in 40:
+		walls.append(Rect2i(rng.randi_range(-400, 400), rng.randi_range(-300, 300), rng.randi_range(8, 90), rng.randi_range(8, 90)))
+	var config: SimConfig = CONFIG.duplicate()
+	config.walls = walls
+	var sim := CombatSim.new(config, 1)
+	sim.add_fighter(PLAYER, Vector2i.ZERO, 0)
+	var f := sim.fighters[0]
+	var r := f.stats.radius()
+	var same := true
+	for n in 600:
+		var start := Vector2i(rng.randi_range(-500, 500), rng.randi_range(-400, 400)) * CombatSim.UNITS_PER_PX
+		f.pos = start
+		sim._clamp_to_arena(f)
+		var got := f.pos
+		f.pos = start
+		f.pos = Vector2i(clampi(f.pos.x, -(config.arena_half_width - r) * CombatSim.UNITS_PER_PX, (config.arena_half_width - r) * CombatSim.UNITS_PER_PX),
+				clampi(f.pos.y, -(config.arena_half_height - r) * CombatSim.UNITS_PER_PX, (config.arena_half_height - r) * CombatSim.UNITS_PER_PX))
+		sim._clamp_to_walls(f, r, 0)
+		if f.pos != got:
+			same = false
+	_check(same, "the grid and the plain loop give the same position")
 
 
 func test_action_needs_full_stamina_cost() -> void:
