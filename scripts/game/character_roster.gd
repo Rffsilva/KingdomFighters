@@ -4,7 +4,7 @@ extends RefCounted
 ## every level so a character can be levelled up over several visits. On the
 ## web build user:// lives in the browser's storage.
 
-const SLOTS := 3
+const SLOTS := 5
 const SAVE_PATH := "user://characters.json"
 
 ## One entry per slot: a CharacterSheet, or null for an empty slot.

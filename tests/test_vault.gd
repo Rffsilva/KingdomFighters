@@ -25,7 +25,8 @@ func _initialize() -> void:
 	_check(_ask(s, {"op": "vault_get", "token": "nope"}).error == "bad_token", "the vault needs a sign-in")
 	var fresh := _ask(s, {"op": "vault_get", "token": ann.token})
 	_check(fresh.ok and fresh.rev == 0, "a new account's vault is at revision 0")
-	_check(fresh.roster.slots == [null, null, null], "with no characters")
+	_check(fresh.roster.slots == [null, null, null, null, null], "with no characters")
+	_check(CharacterRoster.SLOTS == 5 and fresh.roster.slots.size() == 5, "an account has 5 character slots")
 	_check(fresh.chest.pieces.is_empty() and fresh.chest.gold == 0, "and an empty chest")
 
 	var una := CharacterSheet.new()
@@ -36,7 +37,7 @@ func _initialize() -> void:
 	var chest := {"gold": 250, "gems": [0, 2], "jewels": [1, 2, 3],
 			"pieces": [{"path": "res://nothing.tres"}, {"path": "res://scripts/sim/combat_sim.gd"}]}
 	var stale := _ask(s, {"op": "vault_put", "token": ann.token, "rev": 4, "roster": roster, "chest": chest})
-	_check(stale.error == "stale" and stale.rev == 0 and stale.roster.slots == [null, null, null], "a device that is behind is told the server's copy")
+	_check(stale.error == "stale" and stale.rev == 0 and stale.roster.slots == [null, null, null, null, null], "a device that is behind is told the server's copy")
 	var put := _ask(s, {"op": "vault_put", "token": ann.token, "rev": 0, "roster": roster, "chest": chest})
 	_check(put.ok and put.rev == 1, "a put at the right revision is kept")
 	var got := _ask(s, {"op": "vault_get", "token": ann.token})
@@ -53,7 +54,7 @@ func _initialize() -> void:
 	var only_roster := _ask(s, {"op": "vault_put", "token": ann.token, "rev": 1, "roster": {"slots": []}})
 	_check(only_roster.ok and _ask(s, {"op": "vault_get", "token": ann.token}).chest.gold == 250, "a put without a chest keeps the chest")
 
-	_check(_ask(s, {"op": "vault_get", "token": bob.token}).roster.slots == [null, null, null], "another account's vault is its own")
+	_check(_ask(s, {"op": "vault_get", "token": bob.token}).roster.slots == [null, null, null, null, null], "another account's vault is its own")
 	_check(_ask(s, {"op": "vault_put", "token": ann.token, "rev": 2, "roster": "x"}).error == "invalid_vault", "a roster that is not a dictionary is refused")
 	var huge := {"slots": [], "pad": "x".repeat(AccountVault.MAX_BYTES)}
 	_check(_ask(s, {"op": "vault_put", "token": ann.token, "rev": 2, "roster": huge}).error == "too_big", "a vault that is too big is refused")

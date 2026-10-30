@@ -1,5 +1,5 @@
 extends Control
-## The Kingdom screen: 3 character slots (CharacterRoster). An empty slot has
+## The Kingdom screen: 5 character slots (CharacterRoster). An empty slot has
 ## Create (the character creator: archetype, look, then name), a filled one
 ## Rename, Appearance and Delete (only the name and look can change), and its banner opens Kingdom mode for that
 ## character: their castle's courtyard (courtyard.gd), whose gear chest

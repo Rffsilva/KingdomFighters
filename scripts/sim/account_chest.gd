@@ -1,7 +1,7 @@
 class_name AccountChest
 extends RefCounted
 ## The account's storage (docs/design/loot-drops.md, Storage): the Armory, the
-## one normal chest the 3 characters share (`pieces`: the end chests' gear
+## one normal chest the 5 characters share (`pieces`: the end chests' gear
 ## lands here and anything in it can be worn from the courtyard's Armory), the
 ## Kingdom Bank beside it, a pouch of jewels and gems with no limit, and the
 ## wallet. A character's own `owned` list holds only what it wears; the

@@ -547,3 +547,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-30: **Arena Cleave's cone is narrower** (Ricardo, play test: "the animation of arena cleave didn't look even remotely hitting all that area. either change the animation of the attack or change the attack itself"). The Unique's own cone went from 170 to 100 (about 45 degrees half angle instead of 60), so the overhand chop reads closer to what it hits. The motion is unchanged; a sideways sweeping animation is the other way to close the gap.
 
 - 2026-10-30: Monsters scale with the party (Health +30%, poise bar +25% per extra player, max 8), never players or PvP. Numbers Proposed. See docs/design/dungeons.md.
+- 2026-10-30: **5 character slots per account** (was 3, Ricardo): `CharacterRoster.SLOTS`.
