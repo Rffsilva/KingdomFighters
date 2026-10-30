@@ -20,6 +20,8 @@ var gold := 0
 ## Ticks a projectile that has nobody left to hit stays where it is before it
 ## disappears, so a point-blank shot is still seen.
 const PROJECTILE_LINGER_TICKS := 5
+## Planted projectiles spawning farther than this (px) are ground casts.
+const GROUND_CAST_MIN_DISTANCE := 60
 ## The statuses the Rending, Venom, Cinder and Frost gems can put on a target:
 ## [gem effect, status].
 const STATUS_GEMS := [
@@ -1753,7 +1755,11 @@ func _spawn_projectiles() -> void:
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
-		if aim_assisted(f, f.action):
+		if is_ground_cast(f.action):
+			var spot := ground_cast_target(f, data.spawn_distance)
+			if spot != null:
+				p.pos = spot.pos
+		elif aim_assisted(f, f.action):
 			var t := aim_target(f)
 			if t != null:
 				var toward := unit_toward(p.pos, t.pos)
@@ -1763,6 +1769,40 @@ func _spawn_projectiles() -> void:
 					p.dir = toward
 					p.facing = Facing.from_offset(toward.x, toward.y)
 		projectiles.append(p)
+
+
+## A ground-cast Skill: an area planted where it is cast (a projectile that
+## does not move and is no fused bomb) at a distance. That distance is its
+## spell range: it lands on the nearest opponent inside it, else at the
+## fixed distance.
+func is_ground_cast(a: ActionData) -> bool:
+	var data := a.projectile
+	return (data != null and data.speed == 0 and data.burst_radius == 0
+			and data.spawn_distance > GROUND_CAST_MIN_DISTANCE and not a.telegraphed)
+
+
+## The opponent a ground cast of `f` lands on: of those within `spell_range`
+## pixels (centre to centre), inside the cone around the facing (the held
+## direction) and not behind a wall, the nearest. Null with none.
+func ground_cast_target(f: FighterState, spell_range: int) -> FighterState:
+	var range_px := f.stats.scaled(spell_range)
+	var best: FighterState = null
+	var best_dist := 0
+	for t in fighters:
+		if t == f or t.lies_dead() or t.status == FighterState.Status.KO or t.stats.replica or not hostile(f, t):
+			continue
+		var d := t.pos - f.pos
+		var dist := isqrt(d.x * d.x + d.y * d.y)
+		if dist > range_px * UNITS_PER_PX:
+			continue
+		if dist > 0 and _aim_score(f, t, f.facing) < config.aim_assist_cone_cos:
+			continue
+		if not _line_clear(f.pos, t.pos):
+			continue
+		if best == null or dist < best_dist:
+			best = t
+			best_dist = dist
+	return best
 
 
 func _move_projectiles() -> void:
