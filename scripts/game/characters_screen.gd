@@ -255,7 +255,6 @@ func _show_slots(focus_slot := -1) -> void:
 ## Back from the slots: to the main menu, or from the Wardrobe to the courtyard.
 func _leave_slots() -> void:
 	if _from_wardrobe:
-		_from_wardrobe = false
 		_enter_courtyard(courtyard_slot)
 	else:
 		get_tree().change_scene_to_file(MAIN_MENU)
@@ -265,6 +264,12 @@ func _leave_slots() -> void:
 func _enter_courtyard(slot: int) -> void:
 	courtyard_slot = slot
 	if _from_wardrobe:
+		_from_wardrobe = false
+		# From a server's room: back into it.
+		var room := OnlineMode.visit_return(slot)
+		if room != "":
+			open_scene.call(room)
+			return
 		load("res://scripts/game/courtyard.gd").arrive_at = &"wardrobe"
 	open_scene.call(COURTYARD)
 

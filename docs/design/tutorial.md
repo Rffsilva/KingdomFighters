@@ -30,7 +30,7 @@ The coordinator's polish list asked for "a short fourth Kingdom level in the cou
 - While walking, the top of the screen says where to go and a marker bobs over the place (an arrow at the screen's edge when it is off screen). The stop in the gate hall points at the Dungeon door first.
 - On reaching a stop a **card** (`TourCard`, pauses the game like the lesson cards, Continue with Enter or A) says what it is for; Continue saves the stop and asks for the next one. The shops are not forced open: the card invites the player to press Use.
 - Progress is saved in the tutorial's file (`user://tutorial.cfg`, section `kingdom_tour`); the tour starts at the first stop not finished. Talking to the Helper again ends a tour under way.
-- Not in the Online courtyard (the Helper sends players to their own castle there). Tests: `tests/test_courtyard.gd` (`_test_tour`).
+- Also in the Online courtyard (2026-10-30; the card pauses nothing there). Tests: `tests/test_courtyard.gd` (`_test_tour`).
 
 ### Full Kingdom tour (built 2026-10-28, wording Proposed)
 Ricardo's friends had "no idea what to do": what a dungeon is, what to progress, what the items do. The tour grew from 8 to **10 stops** and gained a welcome and a closing card (`KingdomTour`, `data/tutorial/kingdom_tour.tres`, `TourCard`):
