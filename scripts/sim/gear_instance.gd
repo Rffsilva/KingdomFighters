@@ -78,5 +78,5 @@ static func valid_gems(base: Resource, rarity: int, saved: Array) -> Array[int]:
 		var c := int(code)
 		if c >= 0 and c < GearGems.TABLE.code_count() and out.size() < GearGems.TABLE.slots(rarity) \
 				and GearGems.TABLE.gem_of(c).face == GearGems.face_of(base):
-			out.append(c)
+			out.append(GearGems.TABLE.canonical(c))
 	return out

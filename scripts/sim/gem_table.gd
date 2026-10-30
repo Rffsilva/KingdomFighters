@@ -46,8 +46,23 @@ func size_of(code_: int) -> int:
 
 
 func gem_of(code_: int) -> GemData:
+	return gems[canonical(code_) / SIZES] if code_ >= 0 and kind_of(code_) < gems.size() else null
+
+
+## A retired kind's code as the code of the kind it became (same size); any other code as it is.
+func canonical(code_: int) -> int:
 	var k := kind_of(code_)
-	return gems[k] if code_ >= 0 and k < gems.size() else null
+	if code_ < 0 or k >= gems.size() or gems[k].retired_into == &"":
+		return code_
+	for target in gems.size():
+		if gems[target].id == gems[k].retired_into:
+			return code(target, size_of(code_))
+	return code_
+
+
+## True for a kind that no longer exists as its own gem (never rolled, never listed).
+func is_retired(code_: int) -> bool:
+	return canonical(code_) != code_
 
 
 func code_count() -> int:
@@ -80,7 +95,7 @@ func slots(rarity: int) -> int:
 func kinds_of_face(face: int) -> Array[int]:
 	var out: Array[int] = []
 	for k in gems.size():
-		if gems[k].face == face:
+		if gems[k].face == face and gems[k].retired_into == &"":
 			out.append(k)
 	return out
 

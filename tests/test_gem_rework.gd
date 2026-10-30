@@ -315,13 +315,16 @@ func _test_cost_gems() -> void:
 
 func _test_body_gems() -> void:
 	var base := _sim(HAMMER)
-	var worn := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"stamina_reservoir", 2], [&"mana_font", 2], [&"ward", 2]]),
+	var worn := _sim(HAMMER, null, [_gemmed(CHESTPLATE, [[&"stamina_reservoir", 2], [&"mana_font", 2]]),
 		_gemmed(HELM, [[&"stoic", 2], [&"regrowth", 2], [&"vitality", 0]])])
 	var f := worn.fighters[0]
 	var b := base.fighters[0]
 	_check(f.max_stamina() >= b.max_stamina() + 40, "Stamina Reservoir adds max Stamina")
 	_check(f.max_mana() >= b.max_mana() + 40, "Mana Font adds max Mana")
-	_check(f.max_barrier() == b.max_barrier() + 32, "Ward adds Barrier")
+	_check(GearGems.TABLE.canonical(GearGems.TABLE.code(_kind(&"ward"), 2)) == GearGems.TABLE.code(_kind(&"bulwark"), 2),
+		"an old Ward gem is a Bulwark of the same size")
+	_check(GearGems.TABLE.gem_of(GearGems.TABLE.code(_kind(&"quickmend"), 0)).id == &"bulwark", "an old Quickmend is a Bulwark")
+	_check(not GearGems.TABLE.kinds_of_face(GemData.Face.ARMOR).has(_kind(&"ward")), "Ward is no longer rolled or listed")
 	_check(worn.poise_max_of(f) == base.poise_max_of(b) + 20, "Stoic adds to the poise bar")
 	f.health_milli = 10000
 	b.health_milli = 10000
@@ -387,3 +390,10 @@ func _test_drawn_sizes() -> void:
 	_press(reach_plain, true)
 	_check(reach.reach_gem_of(reach.fighters[0]) > 0 and reach_plain.reach_gem_of(reach_plain.fighters[0]) == 0,
 		"Reach adds to the drawn swing")
+
+
+func _kind(id: StringName) -> int:
+	for k in GearGems.TABLE.gems.size():
+		if GearGems.TABLE.gems[k].id == id:
+			return k
+	return -1

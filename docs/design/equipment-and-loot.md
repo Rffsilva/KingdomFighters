@@ -737,8 +737,6 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 | **Stamina Reservoir** | Add X max Stamina | 10 / 20 / 40 |
 | **Mana Font** | Add X max Mana | 10 / 20 / 40 |
 | **Regrowth** | Add X Health regeneration a second | 0.5 / 1 / 2 |
-| **Ward** | Add X max Barrier | 8 / 16 / 32 |
-| **Quickmend** | Add X to how much Barrier refills a second | 1 / 2 / 4 |
 | **Reprisal** | Add X% of a Super bar every time you are hit | 1% / 2% / 4% |
 | **Steadfast** | Reduce how long status effects last on you by X seconds | 0.1 / 0.2 / 0.4 |
 | **Stoic** | Add X to your poise bar | 5 / 10 / 20 |

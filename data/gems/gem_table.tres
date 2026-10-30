@@ -464,6 +464,7 @@ effect = 41
 values = Array[int]([8, 16, 32])
 description = "Add {v} max Barrier"
 display_divisor = 1
+retired_into = &"bulwark"
 
 [sub_resource type="Resource" id="Resource_quickmend"]
 script = ExtResource("2_gem")
@@ -475,6 +476,7 @@ effect = 42
 values = Array[int]([1, 2, 4])
 description = "Add {v} to how much Barrier refills a second"
 display_divisor = 1
+retired_into = &"bulwark"
 
 [sub_resource type="Resource" id="Resource_reprisal"]
 script = ExtResource("2_gem")

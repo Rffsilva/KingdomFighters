@@ -41,6 +41,9 @@ enum Effect {
 @export var description := ""
 ## Shown value = stored value / this (regeneration is stored in thousandths).
 @export var display_divisor := 1
+## A retired kind keeps its place in the table (gems are saved as a kind's index) and counts as
+## the kind with this id, so old gems turn into it: Ward and Quickmend became Bulwark.
+@export var retired_into: StringName = &""
 
 
 ## `description` for a gem of `size` (0 small, 1 medium, 2 large).
