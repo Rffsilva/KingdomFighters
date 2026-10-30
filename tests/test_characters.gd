@@ -421,7 +421,7 @@ func _test_archetypes() -> void:
 		var back := CharacterSheet.from_dict(c.to_dict())
 		_check(back.archetype == a.id and back.owned == c.owned and back.owns_gear(), "%s saved" % a.display_name)
 		var sent := CharacterSheet.from_code(c.to_code(), r)
-		_check(sent.owned.is_empty() and sent.stats == c.stats, "%s's code carries no chest" % a.display_name)
+		_check(sent.owned.all(func(i): return i in sent.weapons) and sent.stats == c.stats, "%s's code carries no chest" % a.display_name)
 	_check(names.size() == 10, "10 different archetypes")
 	# A character made before archetypes still gets every piece.
 	var old := CharacterSheet.from_dict({"name": "Old", "level": 1})

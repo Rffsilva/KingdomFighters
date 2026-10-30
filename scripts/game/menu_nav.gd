@@ -136,12 +136,16 @@ static func zone_jump(rects: Array[Rect2], at: int, side: int, zones: Array[int]
 		return -1
 	var best := -1
 	var best_dy := INF
+	var best_dx := INF
 	for i in rects.size():
 		if (zones[i] if i < zones.size() else 0) != best_zone:
 			continue
 		var dy: float = absf(rects[i].get_center().y - rects[at].get_center().y)
-		if dy < best_dy:
+		var dx: float = absf(rects[i].get_center().x - rects[at].get_center().x)
+		# Level with the item; of tiles equally level, the nearest across.
+		if dy < best_dy or (dy == best_dy and dx < best_dx):
 			best_dy = dy
+			best_dx = dx
 			best = i
 	return best
 

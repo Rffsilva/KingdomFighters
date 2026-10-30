@@ -723,7 +723,9 @@ func _unequip(piece) -> void:
 
 
 func is_worn(item) -> bool:
-	return (item in sheet.weapons) if item is WeaponData else (item in sheet.armor)
+	if item is WeaponData:
+		return item in sheet.weapons
+	return item is ArmorData and item in sheet.armor
 
 
 ## The three jewels with how many the pouch holds, as tiles.
