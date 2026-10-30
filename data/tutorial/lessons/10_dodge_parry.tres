@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
@@ -22,6 +22,15 @@ goal = 2
 count = 3
 demo = Array[String](["114 parry", "264 parry", "414 parry"])
 
+[sub_resource type="Resource" id="step_perfect"]
+script = ExtResource("2")
+intro = "A Perfect parry is a parry pressed at the last moment: the attack must land in the first moments of the parry. It gives back more Stamina than it cost, fills your Mana and Super gauge, stuns the attacker and hits back harder. Perfect parries in a row stack, up to 10, and a red glow shows the streak."
+instruction = "Press {defense} as late as you can, so the attack lands right as your parry starts (a bright flash and a different sound). Land 2 Perfect parries."
+goal = 2
+count = 2
+perfect = true
+demo = Array[String](["116 parry", "266 parry"])
+
 [sub_resource type="Resource" id="step_3"]
 script = ExtResource("2")
 intro = "After a successful parry you have a short window to hit back with the parry counter, your Combo button, or cancel into your Unique, a Special, a Super or an Ultimate. You can't be hit while the move starts."
@@ -42,4 +51,4 @@ opponent_pos = Vector2i(0, 0)
 opponent_action = &"unique"
 opponent_interval = 150
 opponent_first = 90
-steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_perfect"), SubResource("step_3")])

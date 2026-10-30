@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TutorialCourse" load_steps=19 format=3]
+[gd_resource type="Resource" script_class="TutorialCourse" load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/tutorial_course.gd" id="1_script"]
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="2_lesson"]
@@ -17,8 +17,10 @@
 [ext_resource type="Resource" path="res://data/tutorial/lessons/27_slow.tres" id="l13"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/28_root.tres" id="l14"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/29_damage_over_time.tres" id="l15"]
+[ext_resource type="Resource" path="res://data/tutorial/lessons/16_offhand.tres" id="l17"]
+[ext_resource type="Resource" path="res://data/tutorial/lessons/29_barrier.tres" id="l18"]
 [ext_resource type="Resource" path="res://data/tutorial/lessons/30_final.tres" id="l16"]
 
 [resource]
 script = ExtResource("1_script")
-lessons = Array[ExtResource("2_lesson")]([ExtResource("l1"), ExtResource("l2"), ExtResource("l3"), ExtResource("l4"), ExtResource("l5"), ExtResource("l6"), ExtResource("l7"), ExtResource("l8"), ExtResource("l9"), ExtResource("l10"), ExtResource("l11"), ExtResource("l12"), ExtResource("l13"), ExtResource("l14"), ExtResource("l15"), ExtResource("l16")])
+lessons = Array[ExtResource("2_lesson")]([ExtResource("l1"), ExtResource("l2"), ExtResource("l3"), ExtResource("l4"), ExtResource("l5"), ExtResource("l6"), ExtResource("l7"), ExtResource("l17"), ExtResource("l8"), ExtResource("l9"), ExtResource("l10"), ExtResource("l11"), ExtResource("l12"), ExtResource("l13"), ExtResource("l14"), ExtResource("l15"), ExtResource("l18"), ExtResource("l16")])

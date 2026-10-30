@@ -29,6 +29,9 @@ enum Goal {
 	STAMINA_FULL,
 	## Get your Mana to at least `amount`.
 	MANA_AT_LEAST,
+	## Take `count` hits (the opponent's attacks that land on you). With
+	## `barrier` only the hits your Barrier soaked up count.
+	HURT,
 }
 
 ## What the technique is and what it's for: shown on the card that pauses the
@@ -56,6 +59,10 @@ enum Goal {
 @export var near_wall := false
 ## HIT: while still immune from one of your parries (a counter).
 @export var after_parry := false
+## PARRY: only Perfect parries count (the first moments of the parry).
+@export var perfect := false
+## HURT: only hits the Barrier absorbed (some or all of) count.
+@export var barrier := false
 ## PARRY: only projectiles count.
 @export var projectile := false
 ## STATUS: the status ids that count.

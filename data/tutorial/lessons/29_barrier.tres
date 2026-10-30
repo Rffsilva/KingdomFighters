@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="LessonData" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
+[ext_resource type="Resource" path="res://data/presets/wizard_staff.tres" id="3"]
+[ext_resource type="Resource" path="res://data/tutorial/fighters/dummy_greatmaul.tres" id="4"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2")
+intro = "Barrier is a blue shield of energy that Arcane armor gives you. Damage hits it first, so your Health stays safe until it is gone. It refills fully, in 10 seconds, once you have gone 10 seconds without taking damage. Barrier is a second Health bar for dodgers: the more you avoid, the more it saves."
+instruction = "You wear Archmage robes, so you have a Barrier (the blue bar). Stand in front of the dummy and let its attack land: watch the Barrier take the hit instead of your Health. Take a hit."
+goal = 11
+count = 1
+barrier = true
+demo = Array[String](["1-12 E"])
+
+[resource]
+script = ExtResource("1")
+title = "Barrier"
+chapter = "Defense"
+level = 2
+player = ExtResource("3")
+player_pos = Vector2i(-60, 0)
+opponent = ExtResource("4")
+opponent_pos = Vector2i(0, 0)
+opponent_action = &"unique"
+opponent_interval = 150
+opponent_first = 90
+steps = Array[ExtResource("2")]([SubResource("step_1")])

@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="FighterStats" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]
+[ext_resource type="Resource" path="res://data/weapons/war_hammer/war_hammer.tres" id="3_war_hammer"]
+[ext_resource type="Resource" path="res://data/weapons/greatmaul/greatmaul.tres" id="5_greatmaul"]
+[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/kestrel_knives.tres" id="5_knives"]
+[ext_resource type="Resource" path="res://data/armor/warlord/horned_helm.tres" id="6_horned_helm"]
+[ext_resource type="Resource" path="res://data/armor/warlord/iron_bracers.tres" id="7_iron_bracers"]
+[ext_resource type="Resource" path="res://data/armor/warlord/fur_mantle.tres" id="8_fur_mantle"]
+[ext_resource type="Resource" path="res://data/armor/warlord/iron_greaves.tres" id="9_iron_greaves"]
+[ext_resource type="Resource" path="res://data/specials/ground_slam.tres" id="10_ground_slam"]
+[ext_resource type="Resource" path="res://data/specials/shoulder_charge.tres" id="11_shoulder_charge"]
+[ext_resource type="Resource" path="res://data/specials/war_cry.tres" id="12_war_cry"]
+[ext_resource type="Resource" path="res://data/supers/earthsplitter.tres" id="13_earthsplitter"]
+[ext_resource type="Resource" path="res://data/supers/rage_grab.tres" id="15_rage_grab"]
+[ext_resource type="Resource" path="res://data/specials/skull_splitter.tres" id="16_skull_splitter"]
+[ext_resource type="Resource" path="res://data/specials/leap_slam.tres" id="17_leap_slam"]
+[ext_resource type="Resource" path="res://data/specials/earthquake.tres" id="18_earthquake"]
+[ext_resource type="Resource" path="res://data/supers/bone_crusher.tres" id="19_bone_crusher"]
+[ext_resource type="Resource" path="res://data/supers/mountain_breaker.tres" id="20_mountain_breaker"]
+[ext_resource type="Resource" path="res://data/supers/titans_wrath.tres" id="21_titans_wrath"]
+[ext_resource type="Resource" path="res://data/supers/avalanche.tres" id="26_avalanche"]
+[ext_resource type="Resource" path="res://data/actions/dodge.tres" id="29_dodge"]
+
+[resource]
+script = ExtResource("1_script")
+display_name = "You (dual wield)"
+max_health = 200
+max_stamina = 150
+health_regen = true
+max_mana = 100
+move_speed = 260
+body_radius = 24
+level = 30
+strength = 60
+precision = 15
+dexterity = 24
+carry_weight = 20
+weapon = ExtResource("3_war_hammer")
+off_hand = ExtResource("5_knives")
+helm = ExtResource("6_horned_helm")
+gloves = ExtResource("7_iron_bracers")
+chest = ExtResource("8_fur_mantle")
+pants = ExtResource("9_iron_greaves")
+specials = Array[ExtResource("2_action")]([ExtResource("10_ground_slam"), ExtResource("11_shoulder_charge"), ExtResource("12_war_cry")])
+supers = Array[ExtResource("2_action")]([ExtResource("13_earthsplitter"), ExtResource("26_avalanche")])
+ultimate = ExtResource("15_rage_grab")
+dodge = ExtResource("29_dodge")
