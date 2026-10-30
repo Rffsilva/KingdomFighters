@@ -14,6 +14,7 @@ extends Node
 ##   open drop-down keep their own left and right.
 ## - On a page with a single row and a scrolling window (Info), up and down
 ##   scroll the window.
+## LT and RT jump to the zone on the left or right (crafting's two columns).
 ## Tabs: each screen with tabs switches them with the shoulder buttons.
 ## Accept and back: A / Enter and B / Esc, on every menu.
 
@@ -23,11 +24,16 @@ const SCROLL_STEP := 120
 ## height away from the row's center.
 const ROW_TOLERANCE := 0.5
 
+## How far a trigger is pulled to count as a press.
+const TRIGGER_PRESS := 0.6
+
 const DIRECTIONS := ["ui_up", "ui_down", "ui_left", "ui_right"]
 
 ## The control focused after the last move, and the x its column is at.
 var _last: Control
 var _anchor_x := 0.0
+## Which triggers are held, so one press jumps once.
+var _trigger_down := {}
 
 
 func _ready() -> void:
@@ -35,6 +41,10 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	var side := trigger_side(event)
+	if side != 0:
+		_jump_zone(side)
+		return
 	var dir := direction_of(event)
 	if dir == "":
 		return
@@ -67,6 +77,73 @@ func _input(event: InputEvent) -> void:
 	target.grab_focus()
 	_last = target
 	get_viewport().set_input_as_handled()
+
+
+## -1 when the event is the left trigger pressed past `TRIGGER_PRESS`, 1 for the
+## right one, else 0. Releasing in between re-arms it.
+func trigger_side(event: InputEvent) -> int:
+	if not (event is InputEventJoypadMotion):
+		return 0
+	var side := 0
+	if event.axis == JOY_AXIS_TRIGGER_LEFT:
+		side = -1
+	elif event.axis == JOY_AXIS_TRIGGER_RIGHT:
+		side = 1
+	if side == 0:
+		return 0
+	var down: bool = event.axis_value > TRIGGER_PRESS
+	var was: bool = _trigger_down.get(side, false)
+	_trigger_down[side] = down
+	return side if down and not was else 0
+
+
+## LT / RT: jumps to the zone on the left or right (a menu with two areas, like
+## crafting), landing on the item level with the one focused.
+func _jump_zone(side: int) -> void:
+	var current := get_viewport().gui_get_focus_owner()
+	if current == null:
+		return
+	var items := focusables(top_control(current))
+	var at := items.find(current)
+	if at < 0:
+		return
+	var grid := grid_of(items)
+	var to := zone_jump(grid.rects, at, side, grid.zones, grid.zone_rects)
+	if to < 0:
+		return
+	show_in_scroll(items[to])
+	items[to].grab_focus()
+	_last = items[to]
+	_anchor_x = grid.rects[to].get_center().x
+	get_viewport().set_input_as_handled()
+
+
+## The item in the next zone to the left (`side` -1) or right (1) of the zone of
+## item `at`, the one nearest its height; -1 when there is no such zone.
+static func zone_jump(rects: Array[Rect2], at: int, side: int, zones: Array[int], zone_rects: Dictionary) -> int:
+	var z: int = zones[at] if at < zones.size() else 0
+	if not zone_rects.has(z):
+		return -1
+	var x: float = zone_rects[z].get_center().x
+	var best_zone := -1
+	var best_gap := INF
+	for other in zone_rects:
+		var gap: float = (zone_rects[other].get_center().x - x) * side
+		if other != z and gap > 0.0 and gap < best_gap:
+			best_gap = gap
+			best_zone = other
+	if best_zone < 0:
+		return -1
+	var best := -1
+	var best_dy := INF
+	for i in rects.size():
+		if (zones[i] if i < zones.size() else 0) != best_zone:
+			continue
+		var dy: float = absf(rects[i].get_center().y - rects[at].get_center().y)
+		if dy < best_dy:
+			best_dy = dy
+			best = i
+	return best
 
 
 ## "ui_up", "ui_down", "ui_left" or "ui_right" when the event is a press of
