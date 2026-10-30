@@ -21,6 +21,10 @@ extends Resource
 @export var stat_points_per_level := 6
 ## What each level past level 1 adds on top of the fighter's base numbers.
 @export var health_per_level := 22
+## Co-op scaling of monsters (FighterStats.party_scale): percent more Health
+## for each player past the first, and the most players it counts.
+@export var coop_health_percent_per_player := 30
+@export var coop_max_players := 8
 ## Seconds a fighter that regenerates takes to heal from empty to full Health,
 ## the same for everyone (decided 2026-10-27): no stat or gear changes it.
 @export var health_regen_seconds := 60
@@ -189,7 +193,14 @@ func soldier_level_damage_percent(s: FighterStats) -> int:
 ## Base Health, levels and armor (Vestments and its hybrids), times the
 ## race and unit's Health.
 func max_health(s: FighterStats) -> int:
-	return (s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self)) * s.health_percent() / 100
+	return (s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self)) * s.health_percent() * coop_percent(s, coop_health_percent_per_player) / 10000
+
+
+## A monster made for a party has this many percent more Health (and poise,
+## through the same rule in SimConfig) for each player past the first, up to
+## `coop_max_players`. 100 for a monster made for one, and for every player.
+func coop_percent(s: FighterStats, per_extra_player: int) -> int:
+	return 100 + per_extra_player * (clampi(s.party_scale, 1, coop_max_players) - 1)
 
 
 ## Health regenerated a second, in thousandths: max Health over

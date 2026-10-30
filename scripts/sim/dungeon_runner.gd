@@ -132,7 +132,8 @@ func checksum() -> int:
 
 ## The monsters of spawn `index` come into the room, asleep until it is entered.
 func _spawn(index: int) -> void:
-	var s: Dictionary = map.spawns[index]
+	var s: Dictionary = map.spawns[index].duplicate()
+	s.party = map.party_size
 	var stats := monster_stats(theme, s)
 	var room: Rect2i = map.rooms[s.room].rect
 	var toward := map.tile_to_px(room.get_center()) - map.tile_to_px(s.tile)
@@ -153,6 +154,7 @@ static func monster_stats(dungeon_theme: DungeonTheme, spawn: Dictionary) -> Fig
 	var stats := soldier_stats(race, unit_id, spawn.level, spawn.tile.x + spawn.tile.y, true)
 	if spawn.get("fighter", &"") != &"":
 		stats = named_fighter_stats(spawn.fighter, race, spawn.level)
+	stats.party_scale = int(spawn.get("party", 1))
 	if spawn.has("drop") and spawn.drop.kind == &"gold":
 		stats.drop_coins = spawn.drop.coins
 		stats.coin_value = spawn.drop.value
@@ -330,7 +332,7 @@ func _call_reinforcements() -> void:
 				break
 			var spot: Vector2i = spots[(_called * 3 + k * 3) % spots.size()]
 			var recipe := {"rank": unit_id, "unit": unit_id, "tile": spot,
-				"level": clampi(level, 1, theme.max_enemy_level)}
+				"level": clampi(level, 1, theme.max_enemy_level), "party": map.party_size}
 			var stats := monster_stats(theme, recipe)
 			var toward := boss.pos / CombatSim.UNITS_PER_PX - map.tile_to_px(spot)
 			var fighter := sim.add_fighter(stats, map.tile_to_px(spot), Facing.from_offset(toward.x, toward.y))
