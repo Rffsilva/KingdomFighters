@@ -36,7 +36,7 @@ const BAR := 100 * 1000
 ## loadout (the Krises on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": KRIS, "off_hand": KRIS, "specials": [preload("res://data/specials/rime_knife.tres"), preload("res://data/specials/shadow_step.tres"), preload("res://data/specials/hoarfrost_sigil.tres")],
+	"weapon": KRIS, "off_hand": null, "specials": [preload("res://data/specials/rime_knife.tres"), preload("res://data/specials/shadow_step.tres"), preload("res://data/specials/hoarfrost_sigil.tres")],
 	"supers": [preload("res://data/supers/frost_flurry.tres"), preload("res://data/supers/hail_of_knives.tres")],
 	"ultimate": preload("res://data/supers/absolute_zero.tres"),
 }
@@ -322,7 +322,7 @@ func test_spellblade_stats() -> void:
 
 
 func test_dual_kris_full_gatling_is_a_true_combo() -> void:
-	_check_true_combo(_weapon_sim(KRIS, KRIS), "two Krises")
+	_check_true_combo(_weapon_sim(KRIS, null), "two Krises")
 	_check_true_combo(_weapon_sim(KRIS), "one Kris")
 
 
@@ -345,13 +345,13 @@ func test_rime_lunge_closes_in() -> void:
 	var heavy := KRIS.heavy_attack
 	_check(heavy.reach + heavy.move_distance <= 120, "the stab and the step-in reach about 110")
 	for gap in [56, 100]:
-		var sim := _weapon_sim(KRIS, KRIS, _at_gap(gap))
+		var sim := _weapon_sim(KRIS, null, _at_gap(gap))
 		var events := _run(sim, 40, {0: [_input("heavy"), null]})
 		_check(_hits(events) == 1, "the lunge hit at a %d px gap" % gap)
 		_check(sim.fighters[1].health() == sim.fighters[1].max_health() - KRIS.attack_damage(heavy),
 			"for the heavy's damage at %d" % gap)
 	# It steps in (the fighter ends up near the target), and misses past its reach.
-	var far := _weapon_sim(KRIS, KRIS, _at_gap(200))
+	var far := _weapon_sim(KRIS, null, _at_gap(200))
 	_check(_hits(_run(far, 40, {0: [_input("heavy"), null]})) == 0, "nothing at a 200 px gap")
 
 

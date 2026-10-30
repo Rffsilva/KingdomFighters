@@ -265,7 +265,9 @@ func _test_chest() -> void:
 		"the chest starts from what the character fights with")
 	for w in CATALOG.weapons:
 		_check(w in GearChest.choices(1 if w.is_off_hand() else 0), "%s can be picked for its hand" % w.display_name)
-		_check(not (w in GearChest.choices(0 if w.is_off_hand() else 1)), "%s is not offered for the other hand" % w.display_name)
+		# An off hand item is for the off hand only; a one-handed weapon fits either hand.
+		_check(not (w in GearChest.choices(0 if w.is_off_hand() else 1)) or w.can_off_hand(), "%s is not offered for the other hand" % w.display_name)
+		_check((w in GearChest.choices(1)) == (w.is_off_hand() or w.can_off_hand()), "%s: the off hand takes off hand items and one-handed weapons" % w.display_name)
 	for piece in CATALOG.armor:
 		_check(piece in GearChest.choices(GearChest.HANDS + piece.slot), "%s is in the chest" % piece.display_name)
 	# Any weapon, whatever the stats.

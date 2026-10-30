@@ -66,6 +66,7 @@ Skills sit on the top buttons (bumpers and triggers). Keyboard and touch layouts
 | Catalyst | Intelligence | Increases the block's area |
 | Buckler (new, replaces the Crossbow) | Precision | Reduces the SF and RF of the block. It has no attacks |
 
+- **A one-handed weapon can also go in the off hand** (2026-10-30): B parries with it and it adds 10% of its base damage and scaling, see [parry-and-dual-wield.md](parry-and-dual-wield.md).
 - **Throwing weapons** move to the main hand.
 - **Crossbows are removed.** Their content (weapons, icons, art, presets, Skills) is retired, not deleted from history.
 - The 20 families left with attacks are the main-hand and two-handed ones.

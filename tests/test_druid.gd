@@ -35,7 +35,7 @@ const LEGGINGS: ArmorData = preload("res://data/armor/barkhide/mossweave_legging
 ## loadout (the cudgels on set 1), so each Skill keeps a button whatever the
 ## preset equips now (the preset's own picks are checked by the sets test).
 const TEST_KIT := {
-	"weapon": CUDGEL, "off_hand": CUDGEL, "specials": [preload("res://data/specials/thorn_lash.tres"), preload("res://data/specials/entangling_roots.tres"), preload("res://data/specials/briar_ward.tres")],
+	"weapon": CUDGEL, "off_hand": null, "specials": [preload("res://data/specials/thorn_lash.tres"), preload("res://data/specials/entangling_roots.tres"), preload("res://data/specials/briar_ward.tres")],
 	"supers": [preload("res://data/supers/bear_form.tres"), preload("res://data/supers/strangling_briars.tres")],
 	"ultimate": preload("res://data/supers/wrath_of_the_wild.tres"),
 }

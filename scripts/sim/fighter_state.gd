@@ -128,9 +128,9 @@ var push_done := 0
 ## Frames left in the hit freeze. While frozen, nothing advances except the
 ## button presses being recorded.
 var hitstop_ticks := 0
-## Countdown set by a successful parry: its blockstun plus
-## SimConfig.parry_immunity_frames. The parrier is immune only once the
-## blockstun is over, so it can counter while safe attacks stay safe.
+## Countdown set by a successful parry: its blockstun plus the parry's own
+## recovery, and the SF and AF of the action cancelled out of it. Immune
+## while it runs.
 var parry_immunity_ticks := 0
 ## Status effect (slow, root, damage over time) put on by a hit, and the
 ## frames it has left. Separate from `buff`, the fighter's own.
@@ -142,6 +142,15 @@ var root_immunity_ticks := 0
 ## gems' extra damage (after a parry).
 var momentum_ticks := 0
 var riposte_ticks := 0
+## The parry's own riposte: the percent the next hit deals more, and the frames
+## it waits. Frames left before a parried attacker can be parry-stunned again.
+var riposte_bonus_percent := 0
+var riposte_bonus_ticks := 0
+var parried_immune_ticks := 0
+## Perfect parries in a row (the red aura grows with each) and the frames left
+## before the run ends.
+var perfect_streak := 0
+var perfect_streak_ticks := 0
 ## The last pressed action that hasn't started yet, and how many more ticks
 ## (including the current one) it stays in the buffer.
 var buffered: ActionData
@@ -242,7 +251,7 @@ func lies_dead() -> bool:
 
 
 func is_invulnerable() -> bool:
-	return ((parry_immunity_ticks > 0 and status != Status.BLOCKSTUN)
+	return (parry_immunity_ticks > 0
 		or in_dodge_iframes()
 		or in_invulnerable_frames())
 
@@ -365,4 +374,4 @@ func snapshot() -> String:
 		super_milli, paid_stamina_milli, paid_mana_milli, rehit_tick,
 		buff.id if buff else &"-", buff_ticks,
 	] + "|%d|%d|%d|%d|%d|%d" % [barrier_milli, barrier_delay_ticks, stagger_milli, stagger_ticks, poise_milli, poise_delay_ticks] + "|%d|%d|%s|%s|%d|%s" % [speed_carry, 0, holding_block, block_resume.id if block_resume else &"-", guard_cancel_ticks, defense_held] + "|%s|%d" % [projectile_contact, projectile_serial] + "|%s|%d|%d" % [
-		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left]
+		status_effect.id if status_effect else &"-", status_ticks, root_immunity_ticks] + "|%d|%d|%d" % [bones_ticks, momentum_ticks, riposte_ticks] + "|%d|%d" % [boss_phase, boss_queue.size()] + "|%d|%d" % [bones_falls, bones_hits_left] + "|%d|%d|%d" % [riposte_bonus_percent, riposte_bonus_ticks, parried_immune_ticks] + "|%d|%d" % [perfect_streak, perfect_streak_ticks]

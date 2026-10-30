@@ -247,7 +247,7 @@ func test_monk_weapon_stats() -> void:
 
 
 func test_monk_weapons_full_gatling_is_a_true_combo() -> void:
-	for pair in [[WRAPS, WRAPS], [WRAPS, null], [SCYTHE, null]]:
+	for pair in [[WRAPS, null], [SCYTHE, null]]:
 		var w: WeaponData = pair[0]
 		var sim := _sim(w, pair[1], 2)
 		var dummy := sim.fighters[1]
@@ -309,7 +309,7 @@ func test_windreaper_heavy_leaps_forward() -> void:
 func test_ascending_dragon_is_an_invulnerable_ranged_uppercut() -> void:
 	var a := ASCENDING_DRAGON
 	_check(a.required_class == ActionData.WeaponClass.RANGED and a.is_special, "a Ranged Special")
-	var sim := _sim(WRAPS, WRAPS, 10, a)
+	var sim := _sim(WRAPS, null, 10, a)
 	var player := sim.fighters[0]
 	var mana := player.mana_milli
 	var stamina := player.stamina_milli
@@ -332,11 +332,11 @@ func test_ascending_dragon_is_an_invulnerable_ranged_uppercut() -> void:
 func test_thunderclap_palm_bursts_all_around() -> void:
 	var a := THUNDERCLAP_PALM
 	_check(a.required_class == ActionData.WeaponClass.HOLY and a.area_radius > 0, "a Holy burst around the user")
-	var sim := _sim(WRAPS, WRAPS, -10, a)
+	var sim := _sim(WRAPS, null, -10, a)
 	_use(sim, a)
 	_check(_taken(sim) == a.damage, "hits a dummy behind for %d" % a.damage)
 	_check(_distance(sim) >= 24 + 26 + 10 + a.push_distance - 4, "pushed out (%d px apart)" % _distance(sim))
-	var far := _sim(WRAPS, WRAPS, a.area_radius, a)
+	var far := _sim(WRAPS, null, a.area_radius, a)
 	_use(far, a)
 	_check(_taken(far) == 0, "nothing past its radius")
 
@@ -382,7 +382,7 @@ func test_zephyr_step_slips_back_untouchable() -> void:
 
 func test_hundred_hands_ends_in_heavens_palm() -> void:
 	var a := HUNDRED_HANDS
-	var sim := _sim(WRAPS, WRAPS, 10, a)
+	var sim := _sim(WRAPS, null, 10, a)
 	var events := _use(sim, a)
 	var flurry := a.active / a.rehit_interval
 	_check(_hits(events) == flurry + 1, "%d hits and the finisher (got %d)" % [flurry, _hits(events)])
@@ -394,7 +394,7 @@ func test_hundred_hands_ends_in_heavens_palm() -> void:
 
 func test_sunfall_palm_beam_carries_the_target() -> void:
 	var a := SUNFALL_PALM
-	var sim := _sim(WRAPS, WRAPS, 60, a)
+	var sim := _sim(WRAPS, null, 60, a)
 	var events := _use(sim, a)
 	_check(_hits(events) == a.projectile.max_hits, "%d hits (got %d)" % [a.projectile.max_hits, _hits(events)])
 	_check(_taken(sim) - _dot(events) == a.damage * a.projectile.max_hits, "%d damage" % (a.damage * a.projectile.max_hits))
@@ -423,7 +423,7 @@ func test_ninth_heaven_gale_carries_the_target() -> void:
 
 func test_skyward_dragon_hits_twice() -> void:
 	var a := SKYWARD_DRAGON
-	var sim := _sim(WRAPS, WRAPS, 4, a)
+	var sim := _sim(WRAPS, null, 4, a)
 	var events := _use(sim, a)
 	_check(_hits(events) == 2, "two hits (got %d)" % _hits(events))
 	_check(_taken(sim) - _dot(events) == 2 * WRAPS.attack_damage(a), "2 × %d damage" % WRAPS.attack_damage(a))
@@ -431,11 +431,11 @@ func test_skyward_dragon_hits_twice() -> void:
 
 func test_thunder_mantra_strikes_at_range() -> void:
 	var a := THUNDER_MANTRA
-	var sim := _sim(WRAPS, WRAPS, 90, a)
+	var sim := _sim(WRAPS, null, 90, a)
 	var events := _use(sim, a)
 	var total := a.damage * maxi(1, a.projectile.max_hits)
 	_check(_taken(sim) - _dot(events) == total, "%d damage %d px ahead" % [total, a.projectile.spawn_distance])
-	var close := _sim(WRAPS, WRAPS, 2, a)
+	var close := _sim(WRAPS, null, 2, a)
 	_use(close, a)
 	_check(_taken(close) == 0, "misses point blank")
 
@@ -458,7 +458,7 @@ func test_monk_melee_supers_combo_after_the_heavies() -> void:
 	_check(HUNDRED_HANDS.startup + 2 <= WRAPS.heavy_attack.hitstun, "Hundred Hands after the Palm of Dawn")
 	_check(SKYWARD_DRAGON.startup + 2 <= WRAPS.heavy_attack.hitstun, "Skyward Dragon after the Palm of Dawn")
 	_check(REAPERS_TEMPEST.startup + 2 <= SCYTHE.heavy_attack.hitstun, "Reaper's Tempest after the Leaping Reap")
-	var sim := _sim(WRAPS, WRAPS, 4, HUNDRED_HANDS)
+	var sim := _sim(WRAPS, null, 4, HUNDRED_HANDS)
 	var dummy := sim.fighters[1]
 	var heavy := WRAPS.heavy_attack
 	var schedule := {0: [_input("heavy"), null]}
@@ -499,7 +499,7 @@ func test_eye_of_the_storm_pulls_in_then_reaps() -> void:
 
 func test_nirvana_rush_dashes_in_and_buffs_on_contact() -> void:
 	var a := NIRVANA_RUSH
-	var sim := _sim(WRAPS, WRAPS, 150, a)
+	var sim := _sim(WRAPS, null, 150, a)
 	var player := sim.fighters[0]
 	var events := _use(sim, a)
 	var hits := a.active / a.rehit_interval
@@ -508,7 +508,7 @@ func test_nirvana_rush_dashes_in_and_buffs_on_contact() -> void:
 	_check(player.buff == a.contact_buff, "Nirvana on contact")
 	_check(a.contact_buff.poise_bonus == 1 and a.contact_buff.cost_percent == 80 and a.contact_buff.duration > 0,
 		"+1 poise, costs × 80%")
-	var whiff := _sim(WRAPS, WRAPS, 600, a)
+	var whiff := _sim(WRAPS, null, 600, a)
 	_use(whiff, a)
 	_check(whiff.fighters[0].buff == null, "no buff on a whiff")
 

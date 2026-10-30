@@ -16,7 +16,7 @@ demo = Array[String](["115 dodge E", "265 dodge E"])
 
 [sub_resource type="Resource" id="step_2"]
 script = ExtResource("2")
-intro = "Your defense button parries: it stops an attack if you time it just before the hit lands. You take no damage, and the attacker is thrown off balance, so you can hit it. Too early or too late, and you get hit."
+intro = "Your defense button parries: it stops an attack if you time it just before the hit lands. You take no damage, and the attacker is thrown off balance, so you can hit it. Catch the attack in the first moments of the window for a Perfect parry: it gives back more Stamina than it cost, stuns the attacker and makes your next hit stronger. Too early or too late, and you get hit."
 instruction = "Press {defense} just before the dummy's attack lands. Parry 3 attacks."
 goal = 2
 count = 3
@@ -24,7 +24,7 @@ demo = Array[String](["114 parry", "264 parry", "414 parry"])
 
 [sub_resource type="Resource" id="step_3"]
 script = ExtResource("2")
-intro = "After a successful parry you have a short window to hit back with the parry counter, your Combo button. You can't be hit while it starts."
+intro = "After a successful parry you have a short window to hit back with the parry counter, your Combo button, or cancel into your Unique, a Special, a Super or an Ultimate. You can't be hit while the move starts."
 instruction = "Parry an attack with {defense}, then hit back at once with {normal}. The window is short: press it right after the parry lands."
 goal = 1
 after_parry = true

@@ -74,8 +74,9 @@ var look: Appearance
 var archetype: ArchetypeData
 ## Weapon style help on the Weapons step.
 const STYLE_TWO_HANDED := "Two-handed: fills both hands, so no off hand. Hits harder (its scaling is 20% higher) and still parries with B, but you cannot block."
-const STYLE_ONE_HANDED := "One-handed alone: the other hand stays free. B parries (time it to counter), and you keep the freedom to add an off hand later."
+const STYLE_ONE_HANDED := "One-handed alone: the other hand stays free. B parries (time it to counter), and you keep the freedom to add an off hand, or a second one-handed weapon, later."
 const STYLE_OFF_HAND := "One-handed plus an off hand: the off hand has no attacks, but B holds a block that soaks hits, safer than a parry. Your damage comes from the main hand only."
+const STYLE_DUAL_WIELD := "Dual wield: a one-handed weapon in the off hand. B parries with it (time it for a Perfect parry), it makes no attacks, and it adds %d%% of its base damage and %d%% of its scaling to your attacks. You give up the block."
 const OFF_HAND_HELP := {
 	WeaponData.OffHand.SHIELD: "Shield (Strength): each blocked hit costs less Stamina.",
 	WeaponData.OffHand.SEAL: "Seal (Spirit): holding the block drains less Stamina.",
@@ -504,7 +505,7 @@ func choose_weapon(w: WeaponData, hand: int) -> void:
 func _build_weapons() -> void:
 	_label("Pick your weapons. You can wield what your %s starting stats allow; you will find and wear more from the Armory later." % archetype.display_name)
 	for hand in 2:
-		var title := _label("Main hand" if hand == 0 else "Off hand (only blocks)")
+		var title := _label("Main hand" if hand == 0 else "Off hand (blocks, or a one-handed weapon that parries)")
 		title.add_theme_font_size_override("font_size", 18)
 		var grid := GridContainer.new()
 		grid.columns = ARCHETYPE_COLUMNS
@@ -546,14 +547,16 @@ func _show_weapon_detail(w: WeaponData, hand: int) -> void:
 	if w.two_handed:
 		lines.append("Two-handed: no off hand")
 	if w.requirement > 0:
-		lines.append("Needs " + w.requirement_text())
+		lines.append("Needs " + w.requirement_text(hand == 1))
 	var text := " · ".join(lines)
 	if w.is_off_hand():
 		text += "\n" + OFF_HAND_HELP[w.off_hand_kind] + "\n" + STYLE_OFF_HAND
 	elif w.two_handed:
 		text += "\n" + STYLE_TWO_HANDED
+	elif hand == 1:
+		text += "\n" + STYLE_DUAL_WIELD % [rules.off_hand_weapon_damage_percent, rules.off_hand_weapon_scaling_percent]
 	else:
-		text += "\n" + (STYLE_ONE_HANDED if hand == 0 else STYLE_OFF_HAND)
+		text += "\n" + STYLE_ONE_HANDED
 	_detail.text = text
 
 

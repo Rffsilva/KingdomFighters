@@ -13,13 +13,56 @@ extends Resource
 ## Dash attacks: the medium attack can be pressed in this many last frames of
 ## the dodge. It cancels the rest of the dodge and skips its own SF.
 @export var dash_attack_window_frames := 10
-## After a successful parry, the parrier is immune for its blockstun plus
-## this many frames, so it can counter out of the parry.
-@export var parry_immunity_frames := 10
 ## The parry counter: for this many frames after a parry (after the hit
 ## freeze), the medium attack cancels the parry's blockstun. Like the guard
 ## counter, it is invulnerable through its SF.
 @export var parry_counter_frames := 12
+## Parry rewards (docs: offhand-parry proposal, decided 2026-10-30). A parry
+## whose first `perfect_parry_frames` active frames catch the hit is Perfect.
+## An action's own `perfect_frames` (0 or more) wins over this.
+@export var perfect_parry_frames := 5
+## Stamina a parry gives back, in percent of what it cost: a normal parry a
+## part of it, a Perfect one more than it cost (Stamina positive), plus a
+## percent of what the parried attack cost its attacker.
+@export var parry_refund_percent := 100
+@export var perfect_parry_refund_percent := 200
+@export var perfect_parry_attacker_refund_percent := 25
+## The parried attacker's poise bar takes the blocked hit's poise damage times
+## this percent. A full bar flinches it for `parry_flinch_frames`; a Perfect
+## parry stuns it for `perfect_parried_stun_frames` whatever its bar (not
+## bosses), and then it can't be parry-stunned again for
+## `parried_stun_immunity_frames`.
+@export var parry_poise_percent := 100
+@export var perfect_parry_poise_percent := 250
+@export var parry_flinch_frames := 12
+@export var perfect_parried_stun_frames := 20
+@export var parried_stun_immunity_frames := 30
+## The riposte: the first hit within this many frames after a parry deals this
+## percent more damage (Riposte gems add to it).
+@export var parry_riposte_frames := 90
+@export var parry_riposte_percent := 40
+@export var perfect_parry_riposte_percent := 60
+## A parry freezes both fighters for at least this many frames (the hit
+## freeze), a Perfect one longer, so it lands with weight.
+@export var parry_hitstop_frames := 8
+@export var perfect_parry_hitstop_frames := 14
+## A parry fills Mana and the Super gauge as if it had dealt this percent of the
+## parried hit's damage (at the rate damage dealt fills them).
+@export var parry_gauge_percent := 50
+@export var perfect_parry_gauge_percent := 100
+## A parried projectile flies back at its shooter for this percent of its
+## damage (Perfect: the second number). Bombs and beams are not deflected.
+@export var deflect_percent := 100
+@export var perfect_deflect_percent := 150
+## Each Perfect parry in a row adds a stack (at most `parry_streak_max`) that
+## makes the riposte hit this percent harder per stack. A hit taken, or this
+## many frames without another Perfect parry, ends the streak.
+@export var parry_streak_max := 10
+@export var parry_streak_riposte_percent := 10
+@export var parry_streak_frames := 240
+## An action cancelled out of a parry is immune through its SF and at most this
+## many of its AF.
+@export var parry_cancel_immune_active_cap := 20
 ## Once a root wears off, the fighter can't be rooted again for this many
 ## frames (so roots can't chain forever in PvP).
 @export var root_immunity_frames := 90

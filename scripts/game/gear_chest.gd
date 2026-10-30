@@ -388,7 +388,7 @@ func _two_handed_main() -> bool:
 static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Array:
 	var all: Array = [null]
 	if k < HANDS:
-		all.append_array(CATALOG.weapons.filter(func(w: WeaponData): return w.is_off_hand() == (k == 1)))
+		all.append_array(CATALOG.weapons.filter(func(w: WeaponData): return _fits_hand(w, k)))
 	else:
 		all = Screen.armor_choices(k - HANDS)
 	if c == null or not c.owns_gear():
@@ -397,9 +397,21 @@ static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Arr
 	for item in c.owned + armory:
 		if item in out:
 			continue
-		if (k < HANDS and item is WeaponData and item.is_off_hand() == (k == 1)) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
+		# The piece worn in the other hand is not offered again.
+		if k < HANDS and item is WeaponData and item == c.weapons[1 - k]:
+			continue
+		if (k < HANDS and item is WeaponData and _fits_hand(item, k)) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
 			out.append(item)
 	return out
+
+
+## Whether weapon `w` may go in hand `k`: an off hand item only in the off
+## hand, any other weapon in the main hand, and a one-handed weapon in the off
+## hand too (it parries).
+static func _fits_hand(w: WeaponData, k: int) -> bool:
+	if k == 1:
+		return w.is_off_hand() or w.can_off_hand()
+	return not w.is_off_hand()
 
 
 ## The Armory's pieces as wearable copies, remembering which piece each is. A
@@ -432,17 +444,17 @@ func fits(piece: ArmorData, armor_slot: int) -> bool:
 ## Whether `sheet`'s stats meet `item`'s requirements (always for a
 ## character made before archetypes, which has no gear requirements, and
 ## for nothing).
-func meets(item) -> bool:
+func meets(item, hand := 0) -> bool:
 	if item == null or not sheet.owns_gear():
 		return true
 	var p := sheet.fighter_stats()
 	if item is WeaponData:
-		return item.requirements_met(p)
+		return item.requirements_met(p, hand == 1)
 	return p.meets_requirement(item)
 
 
-static func _requirement_text(item) -> String:
-	return item.requirement_text() if item is WeaponData else (item as ArmorData).requirement_text()
+static func _requirement_text(item, hand := 0) -> String:
+	return item.requirement_text(hand == 1) if item is WeaponData else (item as ArmorData).requirement_text()
 
 
 func _equipment_list(p: FighterStats) -> Button:
@@ -458,7 +470,7 @@ func _equipment_list(p: FighterStats) -> Button:
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
 	for item in choices(k, sheet, _armory_copies()):
 		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
-		var locked := not meets(item)
+		var locked := not meets(item, k)
 		var detail := _choice_text(k, item, heavy, locked)
 		var tile := ItemTile.of(item, _silhouette(k),
 			item.display_name if item else "Empty: leave %s bare" % EQUIPMENT_SLOTS[k].to_lower(), CHOICE_TILE)
@@ -521,15 +533,17 @@ func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
 		text += "\nToo heavy: armor would weigh %d of %d" % [
 			armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
 	if locked:
-		text += "\nLocked: needs %s" % _requirement_text(item)
+		text += "\nLocked: needs %s" % _requirement_text(item, k)
 	return text
 
 
 ## The weapon's base damage, scaling and the damage this character deals with
 ## it (an off hand: what its scaling does for the block) (WeaponReadout).
-func _damage_text(_k: int, w: WeaponData) -> String:
+func _damage_text(k: int, w: WeaponData) -> String:
 	if w == null:
 		return ""
+	if k == 1 and w.can_off_hand():
+		return "\n" + WeaponReadout.dual_text(w, sheet.fighter_stats(), rules)
 	return "\n" + WeaponReadout.text(w, sheet.fighter_stats(), rules)
 
 
@@ -567,7 +581,7 @@ static func gem_suffix(item) -> String:
 ## any other weapon in the main hand; a two-handed one empties the off hand,
 ## and an off hand picked next to a two-handed weapon replaces it.
 func equip(k: int, item) -> bool:
-	if not meets(item):
+	if not meets(item, 1 if item is WeaponData and k == 1 and _fits_hand(item, 1) else 0):
 		return false
 	if k >= HANDS and not fits(item, k - HANDS):
 		return false
@@ -610,7 +624,7 @@ func equip(k: int, item) -> bool:
 func _place(k: int, item) -> void:
 	if k < HANDS:
 		var w: WeaponData = item
-		if w and w.is_off_hand() != (k == 1):
+		if w and not _fits_hand(w, k):
 			# The wrong hand: an off hand item goes in the off hand, the rest in the main hand.
 			k = 1 if w.is_off_hand() else 0
 		if w and w.two_handed:
