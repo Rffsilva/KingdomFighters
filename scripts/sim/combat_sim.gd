@@ -961,7 +961,8 @@ func _resolve_hits() -> void:
 		# A melee attacker always freezes; the defender only if the attack's
 		# poise is enough to make it flinch. Projectiles don't freeze their owner.
 		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_gem(f, a, GemData.Effect.INCREASE_POISE_DAMAGE)) / 100
-		var flinches: bool = t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000
+		# A boss is never staggered or interrupted by a hit, whatever its poise.
+		var flinches: bool = not BossRules.is_boss(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
 		# Contact (hit or block) applies the action's buff to the attacker.
 		if a.contact_buff:
 			apply_buff(f, a.contact_buff)
@@ -1397,6 +1398,9 @@ func _collects(f: FighterState) -> bool:
 ## higher ranks; a root does nothing while `t` is immune to roots.
 func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	if s.rooted and t.root_immunity_ticks > 0:
+		return
+	# Bosses can't be staggered (the stun-like status).
+	if s.id == &"staggered" and BossRules.is_boss(t):
 		return
 	var ticks := s.duration * maxi(0, 100 - t.stats.effective_rank() * config.status_rank_cut_percent) / 100
 	ticks = ticks * (100 + longer_percent) / 100

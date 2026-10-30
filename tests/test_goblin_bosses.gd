@@ -144,7 +144,18 @@ func _test_slow_telegraphed_and_heavy() -> void:
 func _test_boss_poise_and_size() -> void:
 	var sim := _sim_with(&"goblin_warlord")
 	var boss := sim.fighters[1]
-	_check(sim.flinch_threshold(boss) == ActionData.Poise.ULTIMATE, "a boss only flinches from an Ultimate")
+	_check(BossRules.is_boss(boss), "the Warlord is a boss")
+	sim.apply_status(boss, load("res://data/statuses/staggered.tres"))
+	_check(boss.status_ticks == 0, "a boss can't be staggered")
+	# Hit with the Ultimate: a boss still never flinches or has an action cut.
+	boss.pos = sim.fighters[0].pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
+	boss.poise_milli = poise_full(sim, boss)
+	for k in 240:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		inputs[0].normal = k % 20 == 0
+		inputs[0].ultimate = k == 5
+		sim.step(inputs)
+		_check(boss.status != FighterState.Status.HITSTUN, "a boss is never put in hitstun")
 	_check(boss.stats.size_percent() > 130 * GOBLIN.size_percent / 100, "the Warlord is bigger than a goblin Elite")
 	_check(boss.max_health() > _boss_stats(&"elite").with_race(GOBLIN, _unit(&"elite")).max_health * 3, "a boss has a big Health pool")
 	var hex := _boss_stats(&"goblin_hexmaster")
@@ -457,3 +468,7 @@ func _test_boss_gold() -> void:
 	var solo := DungeonGenerator.generate(THEME, 4, 5, 1, 10)
 	var four := DungeonGenerator.generate(THEME, 4, 5, 4, 10)
 	_check(solo.mini_boss_gold() == four.mini_boss_gold(), "the boss's gold doesn't scale with the party")
+
+
+func poise_full(sim: CombatSim, f: FighterState) -> int:
+	return sim.poise_max_of(f) * 1000 - 1
