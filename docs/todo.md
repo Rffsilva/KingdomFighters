@@ -76,6 +76,13 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** S · **Waiting for:** nothing (needs a look at the repository settings and the failed job's log)- [x] **Herald offers Online and Offline in both modes** (built 2026-10-28): speaking to the Herald opens `herald_menu.gd` with Online and Offline, in the Kingdom and in a room; picking the mode you are in stays.
 - [x] **Wardrobe in the courtyard** (built 2026-10-28): a cabinet and mirror east of the Helper opens the Characters screen (pick, edit, create, rename, delete); picking a character or Back returns to the courtyard with it. In a Kingdom's online room (2026-10-30) it leaves the room and comes back into it with the character picked; a PeerJS room (no account) says to go offline, as leaving would close it.
 
+## Engine and platforms (research 2026-10-30, thread "Research Godot vs web engines"; report: project files `engine-research/proposal.md`)
+- [ ] **Measure the web build on a real iPad**: export the Web preset and record compressed `.pck` / `.wasm` size, load time, memory and frame time on an iPad Safari and a phone; decide on lazy loading `art/`, a custom export template and sim cost from those numbers. (added 2026-10-30, engine research thread)
+  **Status:** ready · **Size:** S · **Waiting for:** nothing (Ricardo runs it or a Remote Control session does)
+- [ ] **Console target and W4 Games quote**: pick the first console and ask W4 Games (Godot's console middleware) for a price, the dev kit and certification steps; not verified in the research (the sites were not reachable). (added 2026-10-30, engine research thread)
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** which console first, if any, and is Steam on desktop the first release target? Recommend: Steam first with Godot's desktop export, consoles after the web build is measured.
+
 ## Progression and the Trainer (see [design/progression.md](design/progression.md#the-trainer-built-2026-10-25))
 - [x] **The Trainer** (built 2026-10-25): an NPC at his own rack in the courtyard where levels are picked (stat points, Skill offers) and **Reset points** respends every stat point for free; Skills are never reset. See [design/progression.md](design/progression.md#the-trainer-built-2026-10-25).
 - [ ] **A gold price for Reset points**: reset is free for now (_Proposed_); a cost in gold (e.g. per level picked) can be added, with the number in data (a `StatRules` or `data/loot_config.tres` knob) and the gold taken from the account chest like the Gemsmith's prices. (added 2026-10-25, Trainer thread; design: [progression.md](design/progression.md#the-trainer-built-2026-10-25))
