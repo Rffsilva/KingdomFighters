@@ -226,7 +226,9 @@ func _test_armor_scaling() -> void:
 	for piece in pieces:
 		s.set(CharacterSheet.ARMOR_KEYS[piece.slot], piece)
 	s.strength = 0
-	_check(s.total_defense() == 30, "the Warlord set gives 30 defense at Str 0 (%d)" % s.total_defense())
+	_check(s.total_defense() == 0, "the Warlord set gives nothing at Str 0 (%d)" % s.total_defense())
+	s.strength = pieces[0].requirement
+	_check(s.total_defense() >= 30, "the Warlord set gives 30 defense once Str is met (%d)" % s.total_defense())
 	s.strength = 90
 	var rules := StatRules.new()
 	var expected := 0

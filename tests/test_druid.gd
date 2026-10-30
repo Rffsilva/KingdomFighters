@@ -510,8 +510,8 @@ func test_barkhide_set_gives_defense_and_barrier() -> void:
 	_check(DRUID.max_barrier() > 80, "over 80 Barrier (got %d)" % DRUID.max_barrier())
 	var half: FighterStats = DRUID.duplicate()
 	half.intelligence = 0
-	_check(half.total_defense() >= 15 and half.max_barrier() >= 80 and half.max_barrier() <= DRUID.max_barrier(),
-		"both with Strength alone too (no stat requirements), grown a little less")
+	_check(half.total_defense() == 0 and half.max_barrier() == 0,
+		"with Strength alone the hybrid pieces give nothing (both stats needed)")
 	# A strike lands softer on the Druid's bark: × 50 / (50 + 15).
 	var sim := _druid_sim(0, 10)
 	var player := sim.fighters[0]
