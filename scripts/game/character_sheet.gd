@@ -510,6 +510,11 @@ func note_quest(key: String, value := 1) -> bool:
 	return true
 
 
+## Counts one more of quest event `key` (a gem set, an upgrade, ...).
+func bump_quest(key: String) -> void:
+	note_quest(key, int(quest_flags.get(key, 0)) + 1)
+
+
 ## Adds experience: levels rise as it fills (the level-up pages are shown for
 ## them later), and it is dropped at the highest level. Returns the levels
 ## gained.

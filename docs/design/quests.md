@@ -3,7 +3,7 @@
 Ricardo (2026-10-28): "create a quest system that will walk you through every element of the Kingdom, from visiting the tutorial, to doing your first dungeon, to upgrading gear and putting gems on it. The quests should guide you through everything you need to do to reach level 30 and max out your gear."
 
 ## What it is
-An **ordered chain of 60 main quests** in 11 chapters, plus **7 side quests** for friends. The chain follows the order a new character meets the Kingdom:
+An **ordered chain of 60 main quests** in 11 chapters, plus **16 side quests**: the 3 fight tutorials and two gear questlines. The chain follows the order a new character meets the Kingdom:
 
 | Chapter | Teaches |
 |---|---|
@@ -14,13 +14,14 @@ An **ordered chain of 60 main quests** in 11 chapters, plus **7 side quests** fo
 | The Arena | Rounds 1, 3 and 6, level 5 |
 | The Graveyard, Warcamp, Troll Caverns, Ember Forge, Dragon's Roost | each dungeon's three floors, the level milestones (6, 10, 15, 20, 25, 30), gear tiers 2, 3 and 4 worn on every slot, +9 and +12 pieces, gems worn |
 | Maxed out | every worn piece at +9, every socket full, every worn piece at +12 |
-| Friends (side) | go online, clear a dungeon in a party, an Arena party, a Duel Pit round |
+| Gem crafting (side questline) | set 3 gems, combine 3 times, prime a piece, salvage a piece, 12 worn gems, set 20 gems |
+| Evolve your gear (side questline) | 3 upgrades, a piece at +3, everything at +3, a failed jewel, merge twice, everything at +7, a piece at +10 |
 
-The main chain is **playable offline and alone**. Side quests need friends or a second gamepad, finish on their own whenever their goal happens, and never block the chain.
+The main chain is **playable offline and alone**. **Every quest is playable alone** (2026-10-30: no quest asks for other players, the Online mode or a second gamepad). Side quests finish on their own whenever their goal happens, and never block the chain.
 
 ## Rules
 - **Strictly ordered**: quest N+1 finishes only after quest N. Progress already made counts the moment a quest comes up (a character at level 20 that opens the log for the first time walks through every quest it has already met, collecting their rewards).
-- **Progress is read, not only counted**: level, spent levels, dungeon floors cleared, Skill upgrades, the Armory and the Bank, the gear worn (tier, +level, gems, sockets) and the tutorial and Kingdom tour progress are read from the character, the account chest and the device. A few things have no state to read and are **event counters** the places note on the sheet (`CharacterSheet.note_quest`, the best value kept): visits (`visit_<spot id>`, noted by `Courtyard.use_spot`), the pen, `gem_combine`, `merge_done`, `arena_round` (best round cleared), `coop_clear`, `coop_arena`, `online_visit`, `duel_played`.
+- **Progress is read, not only counted**: level, spent levels, dungeon floors cleared, Skill upgrades, the Armory and the Bank, the gear worn (tier, +level, gems, sockets) and the tutorial and Kingdom tour progress are read from the character, the account chest and the device. A few things have no state to read and are **event counters** the places note on the sheet (`CharacterSheet.note_quest`, the best value kept): visits (`visit_<spot id>`, noted by `Courtyard.use_spot`), the pen, `gem_combine`, `merge_done`, `arena_round` (best round cleared), and the counters of the gear questlines (`gems_set`, `gems_combined`, `gem_prime`, `gem_salvage`, `upgrades_done`, `upgrade_failed`, `merges_done`, `CharacterSheet.bump_quest`).
 - **Saved per character**: `CharacterSheet.quests_done` and `quest_flags` are part of `to_dict` (so the roster file and the server vault carry them, online and offline). `to_code` (a character sent to another player) leaves them out. An older save starts with none done.
 - **Rewards** (Proposed): gold and a few jewels into the account chest, paid once when a quest finishes. The whole chain pays about 25,700 gold, 34 Jewels of Power, 17 of Chance and 7 of Chaos, which is roughly what a few dungeon chests give. Gold is `QuestData.gold` in `data/quests.json`, so it is one number to change. No XP, so levels are only earned by fighting. Not a balance pass; flagged for Ricardo.
 - Quests are **data**: `data/quests.json`, written by `python3 tools/gen_quests.py`. A quest is a goal kind (`QuestBook.GOALS`), a key and a target.

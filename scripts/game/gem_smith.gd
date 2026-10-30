@@ -595,6 +595,7 @@ func enchant(piece, code: int, replace := -1) -> GemWorkshop.Result:
 	var r := shop.enchant(piece, code, replace, steady)
 	if r == GemWorkshop.Result.OK:
 		message = "%s set in %s." % [GEMS.name_of(code), piece_name(piece)]
+		sheet.bump_quest("gems_set")
 		SoundPlayer.sfx(&"gem_enchant")
 	elif r == GemWorkshop.Result.BROKE:
 		message = "The %s broke. %s is as it was." % [GEMS.name_of(code), piece_name(piece)]
@@ -619,6 +620,7 @@ func prime(piece) -> GemWorkshop.Result:
 	var r := shop.prime(piece)
 	if r == GemWorkshop.Result.OK:
 		message = "%s primed: %d gem(s) destroyed, its slots are open." % [piece_name(piece), held]
+		sheet.note_quest("gem_prime")
 		SoundPlayer.sfx(&"gem_prime")
 		_save()
 	else:
@@ -640,6 +642,7 @@ func salvage(piece) -> GemWorkshop.Result:
 			sheet.owned.erase(piece)
 		selected = null
 		message = "%s was broken. Its gems are in the pouch." % name
+		sheet.note_quest("gem_salvage")
 		SoundPlayer.sfx(&"gem_salvage")
 		_save()
 	else:
@@ -724,6 +727,7 @@ func combine(code: int) -> GemWorkshop.Result:
 	if r == GemWorkshop.Result.OK:
 		message = "3 %s combined into a %s." % [GEMS.name_of(code), GEMS.name_of(code + 1)]
 		sheet.note_quest("gem_combine")
+		sheet.bump_quest("gems_combined")
 		SoundPlayer.sfx(&"gem_combine")
 		_save()
 	else:

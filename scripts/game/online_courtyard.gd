@@ -55,7 +55,6 @@ func _ready() -> void:
 	super._ready()
 	if sim == null:
 		return
-	character.note_quest("online_visit")
 	check_quests()
 	link.ended.connect(_on_ended)
 	link.marks_changed.connect(_on_marks_changed)

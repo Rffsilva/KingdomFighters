@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Writes data/quests.json: the Kingdom quest chain (docs/design/quests.md).
 
-Main quests are an ordered chain playable offline; side quests need friends
-or a second gamepad and never block the chain. A goal is (kind, key, target):
+Main quests are an ordered chain; side quests never block it. Every quest is
+playable alone and offline: there are no quests that need other players. A goal is (kind, key, target):
 see scripts/game/quest_book.gd for what each kind measures. Rewards are modest
 (Proposed): gold and jewels [Power, Chance, Chaos] into the account chest.
 """
@@ -22,7 +22,8 @@ CHAPTERS = [
     ("roost", "The Dragon's Roost (levels 26 to 30)"),
     ("legend", "Maxed out"),
     ("tutorials", "Fight tutorials (optional)"),
-    ("friends", "Friends (side quests)"),
+    ("gem_craft", "Gem crafting (side questline)"),
+    ("gear_evolve", "Evolve your gear (side questline)"),
 ]
 
 M = []  # main chain
@@ -217,17 +218,45 @@ q(S, "tutorials", "tutorial_advanced", "Supers and the Ultimate",
   "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.", "The Helper.",
   "tutorial", "2", 1, 100)
 
-# --- Friends (side quests) ---
-q(S, "friends", "online_visit", "Go online",
-  "Walk through the Online door and enter a Kingdom's room.", "The Herald, the Online door.", "flag", "online_visit", 1, 100)
-q(S, "friends", "coop_dungeon", "Down together",
-  "Clear a dungeon floor with another player in your party (up to 4 can go down together).",
-  "Stand in the gate hall together and ask the Gatekeeper.", "flag", "coop_clear", 1, 300, (2, 0, 0))
-q(S, "friends", "coop_arena", "Arena party",
-  "Clear a round of the Arena with a party of up to 4.", "The Arena Master, online.", "flag", "coop_arena", 1, 300)
-q(S, "friends", "duel_pit", "Settle it in the Pit",
-  "Fight a duel against a friend on a second gamepad (a round is enough).", "The Duel Pit door.",
-  "flag", "duel_played", 1, 100)
+# --- Gem crafting (side questline, all alone) ---
+q(S, "gem_craft", "gems_set_3", "Gem crafting I: set three gems",
+  "Set 3 gems in your gear, in any pieces. A medium or large gem can break when it is set.",
+  "The Gemsmith, Enchant tab.", "flag", "gems_set", 3, 100)
+q(S, "gem_craft", "gems_combined_3", "Gem crafting II: three times three",
+  "Combine gems 3 times: 3 equal gems become 1 of the next size.", "The Gemsmith, Combine tab.",
+  "flag", "gems_combined", 3, 150)
+q(S, "gem_craft", "gem_prime", "Gem crafting III: prime a piece",
+  "Prime a piece of gear: its gems are lost and its sockets open again.", "The Gemsmith, Prime button on a piece with gems.",
+  "flag", "gem_prime", 1, 150)
+q(S, "gem_craft", "gem_salvage", "Gem crafting IV: break a piece",
+  "Salvage a piece you don't need: it breaks and its gems go to your pouch.", "The Gemsmith, Salvage button.",
+  "flag", "gem_salvage", 1, 150)
+q(S, "gem_craft", "worn_gems_12", "Gem crafting V: twelve worn gems",
+  "Wear 12 gems across your weapon and armor.", "Rare gear has 3 sockets; merge pieces to raise their rarity.",
+  "worn_gems", "", 12, 400, (0, 1, 0))
+q(S, "gem_craft", "gems_set_20", "Gem crafting VI: a gem setter",
+  "Set 20 gems in all.", "Gems come from chests; combine the small ones.", "flag", "gems_set", 20, 500, (0, 2, 0))
+
+# --- Evolve your gear (side questline, all alone) ---
+q(S, "gear_evolve", "upgrades_3", "Evolve I: three upgrades",
+  "Raise your gear's upgrade level 3 times with the Celestial Blacksmith.", "The Blacksmith, Upgrade tab.",
+  "flag", "upgrades_done", 3, 100, (1, 0, 0))
+q(S, "gear_evolve", "evolve_plus_3", "Evolve II: a piece at +3",
+  "Raise one piece to +3.", "Jewels of Power come from chests.", "gear_level", "", 3, 150)
+q(S, "gear_evolve", "evolve_worn_3", "Evolve III: everything at +3",
+  "Raise your weapon and all 4 armor pieces to at least +3.", "The Blacksmith.", "worn_level", "", 3, 250, (3, 0, 0))
+q(S, "gear_evolve", "upgrade_failed", "Evolve IV: a failed jewel",
+  "Lose a Jewel of Chance: from +6 a failure drops a piece back to +6. It happens to every smith.",
+  "Try for +7 to +9 with a Jewel of Chance.", "flag", "upgrade_failed", 1, 200, (0, 1, 0))
+q(S, "gear_evolve", "merges_2", "Evolve V: merge twice",
+  "Merge 3 equal pieces into 1 of the next rarity, twice.", "The Blacksmith, Merge tab.",
+  "flag", "merges_done", 2, 300)
+q(S, "gear_evolve", "evolve_worn_7", "Evolve VI: everything at +7",
+  "Raise your weapon and all 4 armor pieces to at least +7. From +7 your gear glints.", "The Blacksmith.",
+  "worn_level", "", 7, 800, (0, 2, 0))
+q(S, "gear_evolve", "evolve_plus_10", "Evolve VII: a piece at +10",
+  "Raise one piece to +10. From +10 a failure can destroy it.", "Jewels of Chaos come from chests.",
+  "gear_level", "", 10, 1000, (0, 0, 1))
 
 out = {"chapters": [{"id": c, "name": n} for c, n in CHAPTERS], "quests": M + S}
 path = os.path.join(os.path.dirname(__file__), "..", "data", "quests.json")

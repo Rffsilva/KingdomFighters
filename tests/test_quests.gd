@@ -15,6 +15,7 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_data()
 	_test_ordered_chain()
+	_test_questline_counters()
 	_test_goals()
 	_test_flags_and_rewards()
 	_test_saves()
@@ -91,7 +92,12 @@ func _test_data() -> void:
 	_check(themes.size() == DungeonRun.THEMES.size(), "the chain clears every dungeon")
 	for q in QuestBook.side_quests():
 		_check(q.side, "side quests are marked")
-	_check(not QuestBook.side_quests().is_empty(), "there are side quests for friends")
+	_check(not QuestBook.side_quests().is_empty(), "there are side quests")
+	# Everything is playable alone: no quest asks for other players or the Online mode.
+	for q in QuestBook.all():
+		_check(q.key not in ["online_visit", "coop_clear", "coop_arena", "duel_played"], "%s needs no other player" % q.id)
+	for id in ["gems_set_3", "gem_prime", "gem_salvage", "upgrades_3", "upgrade_failed", "merges_2"]:
+		_check(_quest(id).side, "%s is an optional side quest" % id)
 	# Dungeon quests ask for floors that exist.
 	for q in chain:
 		if q.goal == "floors":
@@ -142,20 +148,31 @@ func _test_ordered_chain() -> void:
 	var p := QuestBook.chain_progress(s)
 	_check(p.x == 4 and p.y == QuestBook.main_chain().size(), "chain progress counts finished main quests")
 	# A side quest needs taking too, then finishes on its own, ahead of the chain.
-	s.note_quest("online_visit")
+	s.note_quest("gem_prime")
 	_check(QuestBook.refresh(s, ctx).is_empty(), "a side quest not taken does not finish")
-	QuestBook.accept(s, _quest("online_visit"))
+	QuestBook.accept(s, _quest("gem_prime"))
 	done = QuestBook.refresh(s, ctx)
-	_check(done.size() == 1 and done[0].id == "online_visit", "a side quest does not wait for the chain")
+	_check(done.size() == 1 and done[0].id == "gem_prime", "a side quest does not wait for the chain")
 	_check(QuestBook.refresh(s, ctx).is_empty(), "a finished quest does not finish twice")
 	# Picking the tracked quest.
 	QuestBook.accept(s, QuestBook.current(s))
 	var crypt := QuestBook.current(s)
-	QuestBook.accept(s, _quest("coop_dungeon"))
-	_check(QuestBook.active(s).id == "coop_dungeon", "the last quest taken is tracked")
+	QuestBook.accept(s, _quest("gem_salvage"))
+	_check(QuestBook.active(s).id == "gem_salvage", "the last quest taken is tracked")
 	_check(QuestBook.track(s, crypt) and QuestBook.active(s) == crypt, "a taken quest can be picked to track")
 	_check(not QuestBook.track(s, _quest("graveyard_1")) and QuestBook.active(s) == crypt, "one not taken cannot")
 	_check(not QuestBook.track(s, _quest("tour")), "nor one already finished")
+
+
+func _test_questline_counters() -> void:
+	var s := _sheet()
+	var ctx := QuestBook.Context.new()
+	_check(QuestBook.value(s, _quest("gems_set_3"), ctx) == 0, "no gems set yet")
+	for _i in 3:
+		s.bump_quest("gems_set")
+	_check(QuestBook.met(s, _quest("gems_set_3"), ctx) and not QuestBook.met(s, _quest("gems_set_20"), ctx), "gems set are counted")
+	s.bump_quest("upgrades_done")
+	_check(QuestBook.value(s, _quest("upgrades_3"), ctx) == 1, "upgrades are counted")
 
 
 func _test_goals() -> void:

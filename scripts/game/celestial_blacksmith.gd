@@ -250,9 +250,11 @@ func upgrade(piece, roll := -1) -> GearUpgrade.Result:
 	match r:
 		GearUpgrade.Result.UPGRADED:
 			message = "Success: %s is now +%d." % [name, piece.gear_level]
+			sheet.bump_quest("upgrades_done")
 			SoundPlayer.sfx(&"gem_upgrade")
 		GearUpgrade.Result.FAILED:
 			message = "The jewel failed: %s is +%d." % [name, piece.gear_level]
+			sheet.note_quest("upgrade_failed")
 			SoundPlayer.sfx(&"gem_upgrade_fail")
 		GearUpgrade.Result.DESTROYED:
 			if place_of(piece) == Place.ACCOUNT:
@@ -449,6 +451,7 @@ func merge(group: Array) -> GearMerge.Result:
 	if r.result == GearMerge.Result.OK:
 		message = "%s is now %s." % [name, _rarity_name(r.piece.rarity)]
 		sheet.note_quest("merge_done")
+		sheet.bump_quest("merges_done")
 		SoundPlayer.sfx(&"gem_merge")
 		_save()
 	elif r.result == GearMerge.Result.NOT_ENOUGH:
