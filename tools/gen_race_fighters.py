@@ -70,7 +70,7 @@ FIGHTERS = [
      ["rimebound_thesis", "doomsday_clause", "winters_codex"], ["seventh_seal", "stilled_eternity"]),
     ("wen_dusthand", "skeleton", "monk", "Wen Dusthand", "Silent Reaper",
      "Wen took a vow of silence and a vow of the scythe, and death kept the second. They harvest the Graveyard's overgrowth in slow, even arcs and have never once been rushed.",
-     "windreaper", "", ["swiftness", "momentum"], ["nimble", "stoic"], "b2m",
+     "windreaper", "", ["swiftness", "momentum"], ["nimble", "bulwark"], "b2m",
      ["crane_hook", "temple_bell", "harvest_moon", "lotus_reaping", "twin_moon_reap", "severing_moon"],
      ["monsoon_scythe", "crescent_moon_execution", "moon_reapers_pursuit"], ["nine_bells_of_heaven", "final_harvest"]),
     # --- Orcs, the Warcamp (levels 11-15) ---

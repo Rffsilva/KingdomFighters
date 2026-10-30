@@ -714,6 +714,7 @@ A weapon gem works on **either attacks or Skills, never both**. A gem in a **two
 | **Echo** | X% chance for a Special to cost no Mana | 5% / 10% / 20% |
 | **Quickcast** | Decrease the startup and recovery of your Specials by X% | 5% / 10% / 20% |
 | ~~Siphon Soul~~ | Retired 2026-10-30: counts as a Lifesteal of the same size | |
+| ~~Stoic~~ | Retired 2026-10-30 (poise is never changed by gear, so PvP stays even): counts as a Bulwark of the same size | |
 | **Soul Tap** | Add X Mana every time a Skill hits | 2 / 4 / 8 |
 | **Resonance** | Add X% of a Super bar every time a Special hits | 2% / 4% / 8% |
 | **Wide Cast** | Increase the area of your Skills by X% | 6% / 12% / 24% |
@@ -739,7 +740,6 @@ An armor gem sits in one of the 4 pieces and works on the wearer, whichever piec
 | **Regrowth** | Add X Health regeneration a second | 0.5 / 1 / 2 |
 | **Reprisal** | Add X% of a Super bar every time you are hit | 1% / 2% / 4% |
 | **Steadfast** | Reduce how long status effects last on you by X seconds | 0.1 / 0.2 / 0.4 |
-| **Stoic** | Add X to your poise bar | 5 / 10 / 20 |
 | **Medic** | Add X Health to what a Health potion restores | 10 / 20 / 40 |
 
 **Bulwark, the defense gem** (the user, 2026-10-25: "when I said defence gems I meant it increased all the stats from the armor ... a multiplier from the value and scaling of the armor"): it multiplies each of the values the piece gives, after the piece's stat scaling and before the upgrade level (`ArmorData.scaled_hundredths`: `value x scaling x (100 + gem) x upgrade level`). It Increases only the piece it sits in. The other armor gems each do what their name says and are not multipliers of the armor. The values are added up over the four pieces **in hundredths and rounded once to the nearest**, because Delayed damage is a few percent a piece.
