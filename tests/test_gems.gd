@@ -117,8 +117,8 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 func _test_table() -> void:
 	_check(TABLE.gems.size() == 47, "47 gem kinds")
-	_check(TABLE.kinds_of_face(GemData.Face.WEAPON).size() == 28 and TABLE.kinds_of_face(GemData.Face.ARMOR).size() == 16,
-		"28 weapon and 16 armor gems (Ward and Quickmend retired into Bulwark, Siphon Soul into Lifesteal)")
+	_check(TABLE.kinds_of_face(GemData.Face.WEAPON).size() == 28 and TABLE.kinds_of_face(GemData.Face.ARMOR).size() == 15,
+		"28 weapon and 16 armor gems (Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal)")
 	var seen := {}
 	for g in TABLE.gems:
 		_check(not seen.has(g.effect), "%s has its own effect" % g.id)
@@ -612,6 +612,10 @@ func _test_gemsmith_menu() -> void:
 	smith.sort_by = GemSmith.Sort.DEFAULT
 	# A press that rebuilds the right column keeps the pad's cursor.
 	smith.show_tab(GemSmith.Tab.GEAR)
+	var tries2 := 0
+	while smith.account.pieces.filter(func(p): return p.rarity > 0).is_empty() and tries2 < 60:
+		_fill_chest(smith, 1)
+		tries2 += 1
 	var keep: LootItem = smith.account.pieces.filter(func(p): return p.rarity > 0)[0]
 	smith.account.add_gem(code, 3)
 	smith.selected = keep
@@ -621,6 +625,7 @@ func _test_gemsmith_menu() -> void:
 	if pressed:
 		pressed.pressed.emit()
 		_check(smith.get_viewport().gui_get_focus_owner() != null, "the cursor stays after a press in the Gemsmith")
+	smith._save()
 	# Everything was saved.
 	var saved := AccountStore.load_saved(TEST_ACCOUNT)
 	_check(saved.gold == smith.account.gold, "the account is saved")

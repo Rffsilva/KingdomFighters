@@ -328,7 +328,9 @@ func _test_body_gems() -> void:
 		"an old Ward gem is a Bulwark of the same size")
 	_check(GearGems.TABLE.gem_of(GearGems.TABLE.code(_kind(&"quickmend"), 0)).id == &"bulwark", "an old Quickmend is a Bulwark")
 	_check(not GearGems.TABLE.kinds_of_face(GemData.Face.ARMOR).has(_kind(&"ward")), "Ward is no longer rolled or listed")
-	_check(worn.poise_max_of(f) == base.poise_max_of(b) + 20, "Stoic adds to the poise bar")
+	_check(worn.poise_max_of(f) == base.poise_max_of(b), "an old Stoic gem leaves the poise bar alone")
+	_check(f.stats.armor_gem(GemData.Effect.ADD_MAX_POISE) == 0, "no worn gem adds to the poise bar")
+	_check(not GearGems.TABLE.kinds_of_face(GemData.Face.ARMOR).has(_kind(&"stoic")), "Stoic is no longer rolled or listed")
 	f.health_milli = 10000
 	b.health_milli = 10000
 	_idle(worn, 60)

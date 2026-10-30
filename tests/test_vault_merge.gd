@@ -37,7 +37,7 @@ func _initialize() -> void:
 	# The same, one side only, and a conflict, slot by slot.
 	var plan := VaultMerge.plan(_roster(["Ann", "Bo", "", ], [10, 10]), _roster(["Ann", "", "Cy"], [20, 0, 5]), _chest(0), _chest(0))
 	var kinds: Array = plan.slots.map(func(r): return r.kind)
-	_check(kinds == ["same", "device_only", "account_only"], "same, device only and account only: %s" % [kinds])
+	_check(kinds == ["same", "device_only", "account_only", "empty", "empty"], "same, device only and account only: %s" % [kinds])
 	_check(plan.conflicts.is_empty() and plan.chest.kind == "empty", "no conflict, nothing in either chest")
 	var merged := VaultMerge.apply(plan)
 	_check(merged.roster.slots[1].name == "Bo" and merged.roster.slots[2].name == "Cy" and merged.roster.slots[0].name == "Ann", "the merge keeps every character")

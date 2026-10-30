@@ -110,6 +110,33 @@ func _init() -> void:
 	_check(view._shards.is_empty() and view._barrier_flash.is_empty(), "clearing forgets the effects")
 	view.free()
 
+	# The melee timing overlay (Settings > Attack timing): view side only.
+	sim = _sim(PLAYER)
+	view = _view(sim)
+	var tcfg := "user://test_timing.cfg"
+	_check(ViewSettings.timing_overlay == ViewSettings.Timing.OFF, "the overlay defaults to off")
+	ViewSettings.set_timing_overlay(ViewSettings.Timing.MINE, tcfg)
+	_check(view._timing_shown(0) and not view._timing_shown(1), "mine only draws the followed fighter")
+	ViewSettings.set_timing_overlay(ViewSettings.Timing.EVERYONE, tcfg)
+	_check(view._timing_shown(0) and view._timing_shown(1), "everyone draws all")
+	ViewSettings.set_timing_overlay(ViewSettings.Timing.OFF, tcfg)
+	_check(not view._timing_shown(0), "off draws none")
+	ViewSettings.timing_overlay = ViewSettings.Timing.MINE
+	ViewSettings.load_settings(tcfg)
+	_check(ViewSettings.timing_overlay == ViewSettings.Timing.OFF, "the mode is saved")
+	DirAccess.remove_absolute(tcfg)
+	ViewSettings.timing_overlay = ViewSettings.Timing.MINE
+	var fighter := sim.fighters[0]
+	fighter.status = FighterState.Status.ACTION
+	fighter.action = CONFIG.default_weapon.light_attack
+	_check(view._timing_move(fighter), "a weapon attack is drawn by the overlay")
+	var before := sim.fighters[1].health_milli
+	var half: PackedVector2Array = view._cone_points(fighter, 0.5)
+	var full: PackedVector2Array = view._cone_points(fighter, 1.0)
+	_check(half.size() == full.size(), "a growing cone keeps its shape")
+	_check(sim.fighters[1].health_milli == before, "and the overlay never changes the sim")
+	view.free()
+
 	if _failures.is_empty():
 		print("test_combat_feedback: all passed")
 		quit(0)

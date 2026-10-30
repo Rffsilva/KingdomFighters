@@ -285,6 +285,7 @@ func _add_monster(entry: Dictionary, spot: Vector2i, variant: int, counts_for_wa
 	var recipe := entry.duplicate()
 	recipe.variant = variant
 	recipe.wave = wave
+	recipe.party = party_size()
 	var toward := -spot
 	var fighter := sim.add_fighter(monster_stats(recipe), spot, Facing.from_offset(toward.x, toward.y))
 	_spawned[fighter] = recipe
@@ -321,6 +322,7 @@ func monster_stats(recipe: Dictionary) -> FighterStats:
 		var named := RaceFighters.pick(race_id, recipe.variant + recipe.wave)
 		if named:
 			stats = DungeonRunner.named_fighter_stats(named.id, race, recipe.level)
+	stats.party_scale = int(recipe.get("party", 1))
 	return stats
 
 

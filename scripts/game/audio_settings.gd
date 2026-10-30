@@ -8,6 +8,7 @@ signal sound_test_requested
 var music_slider: HSlider
 var sfx_slider: HSlider
 var shake_check: CheckButton
+var timing_option: OptionButton
 var test_button: Button
 
 
@@ -28,6 +29,25 @@ func _ready() -> void:
 	shake_check.button_pressed = ViewSettings.shake_enabled()
 	shake_check.toggled.connect(ViewSettings.set_screen_shake)
 	toggles.add_child(shake_check)
+	var timing_row := HBoxContainer.new()
+	timing_row.add_theme_constant_override("separation", 12)
+	add_child(timing_row)
+	var timing_label := Label.new()
+	timing_label.text = "Attack timing"
+	timing_label.custom_minimum_size = Vector2(170, 0)
+	timing_row.add_child(timing_label)
+	timing_option = OptionButton.new()
+	timing_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for name in ViewSettings.TIMING_NAMES:
+		timing_option.add_item(name)
+	timing_option.select(ViewSettings.timing_mode())
+	timing_option.item_selected.connect(func(index): ViewSettings.set_timing_overlay(index))
+	timing_row.add_child(timing_option)
+	var timing_help := Label.new()
+	timing_help.text = "Shows when a melee attack hurts: its hitbox fills in orange while it starts up, is solid while it hits, and the fighter turns orange while it recovers. Mine only draws your own; Everyone also draws allies and enemies."
+	timing_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	timing_help.modulate = Color(1, 1, 1, 0.7)
+	add_child(timing_help)
 	test_button = Button.new()
 	test_button.text = "Sound gallery"
 	test_button.pressed.connect(sound_test_requested.emit)

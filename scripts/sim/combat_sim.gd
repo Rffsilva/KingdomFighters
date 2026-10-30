@@ -20,6 +20,8 @@ var gold := 0
 ## Ticks a projectile that has nobody left to hit stays where it is before it
 ## disappears, so a point-blank shot is still seen.
 const PROJECTILE_LINGER_TICKS := 5
+## Planted projectiles spawning farther than this (px) are ground casts.
+const GROUND_CAST_MIN_DISTANCE := 60
 ## The statuses the Rending, Venom, Cinder and Frost gems can put on a target:
 ## [gem effect, status].
 const STATUS_GEMS := [
@@ -51,6 +53,15 @@ var _deciding := false
 ## The empty input a sleeping monster gets (never changed).
 var _idle := SimInput.new()
 
+
+## Wall lookup for the clamp (see _build_wall_grid): squares of this many px.
+const WALL_CELL_PX := 128
+const WALL_CELL_UNITS := WALL_CELL_PX * UNITS_PER_PX
+## Below this many walls the plain loop is as fast.
+const WALL_GRID_MIN_WALLS := 24
+var _wall_grid := {}
+var _wall_grid_margin := -1
+var _wall_grid_source: Array[Rect2i] = []
 
 func _init(sim_config: SimConfig, rng_seed := 1) -> void:
 	config = sim_config
@@ -1753,7 +1764,11 @@ func _spawn_projectiles() -> void:
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
 		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
-		if aim_assisted(f, f.action):
+		if is_ground_cast(f.action):
+			var spot := ground_cast_target(f, data.spawn_distance)
+			if spot != null:
+				p.pos = spot.pos
+		elif aim_assisted(f, f.action):
 			var t := aim_target(f)
 			if t != null:
 				var toward := unit_toward(p.pos, t.pos)
@@ -1763,6 +1778,40 @@ func _spawn_projectiles() -> void:
 					p.dir = toward
 					p.facing = Facing.from_offset(toward.x, toward.y)
 		projectiles.append(p)
+
+
+## A ground-cast Skill: an area planted where it is cast (a projectile that
+## does not move and is no fused bomb) at a distance. That distance is its
+## spell range: it lands on the nearest opponent inside it, else at the
+## fixed distance.
+func is_ground_cast(a: ActionData) -> bool:
+	var data := a.projectile
+	return (data != null and data.speed == 0 and data.burst_radius == 0
+			and data.spawn_distance > GROUND_CAST_MIN_DISTANCE and not a.telegraphed)
+
+
+## The opponent a ground cast of `f` lands on: of those within `spell_range`
+## pixels (centre to centre), inside the cone around the facing (the held
+## direction) and not behind a wall, the nearest. Null with none.
+func ground_cast_target(f: FighterState, spell_range: int) -> FighterState:
+	var range_px := f.stats.scaled(spell_range)
+	var best: FighterState = null
+	var best_dist := 0
+	for t in fighters:
+		if t == f or t.lies_dead() or t.status == FighterState.Status.KO or t.stats.replica or not hostile(f, t):
+			continue
+		var d := t.pos - f.pos
+		var dist := isqrt(d.x * d.x + d.y * d.y)
+		if dist > range_px * UNITS_PER_PX:
+			continue
+		if dist > 0 and _aim_score(f, t, f.facing) < config.aim_assist_cone_cos:
+			continue
+		if not _line_clear(f.pos, t.pos):
+			continue
+		if best == null or dist < best_dist:
+			best = t
+			best_dist = dist
+	return best
 
 
 func _move_projectiles() -> void:
@@ -1826,7 +1875,8 @@ func projectile_touches(p: ProjectileState, t: FighterState) -> bool:
 
 
 ## The size of `t`'s poise bar: a player's is static; a unit has its own or
-## its rank's; a poise buff adds to it.
+## its rank's; a poise buff adds to it. Gear and gems never change it (no
+## Stoic gem since 2026-10-30), so PvP stays even.
 func poise_max_of(t: FighterState) -> int:
 	var unit := t.stats.unit
 	var size := config.player_poise_max
@@ -1834,7 +1884,8 @@ func poise_max_of(t: FighterState) -> int:
 		size = unit.poise_max
 	elif t.stats.effective_rank() != FighterStats.Rank.NORMAL:
 		size = config.rank_poise_max[clampi(t.stats.effective_rank(), 0, config.rank_poise_max.size() - 1)]
-	return size + (t.buff.poise_bonus * config.poise_buff_step if t.buff else 0) + t.stats.armor_gem(GemData.Effect.ADD_MAX_POISE)
+	size = size * rules.coop_percent(t.stats, config.coop_poise_percent_per_player) / 100
+	return size + (t.buff.poise_bonus * config.poise_buff_step if t.buff else 0)
 
 
 ## The lowest poise level (ActionData.Poise) whose hit fills `t`'s empty bar:
@@ -2224,17 +2275,68 @@ func _clamp_to_arena(f: FighterState) -> void:
 	var hw := (config.arena_half_width - r) * UNITS_PER_PX
 	var hh := (config.arena_half_height - r) * UNITS_PER_PX
 	f.pos = Vector2i(clampi(f.pos.x, -hw, hw), clampi(f.pos.y, -hh, hh))
-	# Most walls are far away: skip them without a call (the same test as
-	# _push_out_of_wall's first).
 	var x := f.pos.x
 	var y := f.pos.y
-	for wall in config.walls:
+	var walls := config.walls
+	if walls.size() < WALL_GRID_MIN_WALLS:
+		_clamp_to_walls(f, r, 0)
+		return
+	if r > _wall_grid_margin or not is_same(_wall_grid_source, walls):
+		_build_wall_grid(r)
+	# Only the walls registered for this fighter's cell can be near it; a push
+	# moves it, so the first one hands the rest of the list to the full loop
+	# (the same walls in the same order as before).
+	var cell := Vector2i(_floor_div(x, WALL_CELL_UNITS), _floor_div(y, WALL_CELL_UNITS))
+	if not _wall_grid.has(cell):
+		return
+	for index in _wall_grid[cell]:
+		var wall: Rect2i = walls[index]
+		if (x <= (wall.position.x - r) * UNITS_PER_PX or x >= (wall.end.x + r) * UNITS_PER_PX
+				or y <= (wall.position.y - r) * UNITS_PER_PX or y >= (wall.end.y + r) * UNITS_PER_PX):
+			continue
+		_push_out_of_wall(f, wall, r)
+		_clamp_to_walls(f, r, index + 1)
+		return
+
+
+## The rest of the walls from `first`, in order, as the plain loop did.
+func _clamp_to_walls(f: FighterState, r: int, first: int) -> void:
+	var x := f.pos.x
+	var y := f.pos.y
+	var walls := config.walls
+	for index in range(first, walls.size()):
+		var wall: Rect2i = walls[index]
 		if (x <= (wall.position.x - r) * UNITS_PER_PX or x >= (wall.end.x + r) * UNITS_PER_PX
 				or y <= (wall.position.y - r) * UNITS_PER_PX or y >= (wall.end.y + r) * UNITS_PER_PX):
 			continue
 		_push_out_of_wall(f, wall, r)
 		x = f.pos.x
 		y = f.pos.y
+
+
+static func _floor_div(a: int, b: int) -> int:
+	return (a - posmod(a, b)) / b
+
+
+## Lists, for each square of the arena, the walls (by index, in order) a body
+## of up to `radius` pixels standing in it can touch. Not part of the state:
+## it follows from the walls, which never change in a game.
+func _build_wall_grid(radius: int) -> void:
+	_wall_grid_margin = radius
+	_wall_grid_source = config.walls
+	_wall_grid.clear()
+	for index in config.walls.size():
+		var wall := config.walls[index]
+		var first := Vector2i(_floor_div((wall.position.x - radius) * UNITS_PER_PX, WALL_CELL_UNITS),
+				_floor_div((wall.position.y - radius) * UNITS_PER_PX, WALL_CELL_UNITS))
+		var last := Vector2i(_floor_div((wall.end.x + radius) * UNITS_PER_PX, WALL_CELL_UNITS),
+				_floor_div((wall.end.y + radius) * UNITS_PER_PX, WALL_CELL_UNITS))
+		for cy in range(first.y, last.y + 1):
+			for cx in range(first.x, last.x + 1):
+				var cell := Vector2i(cx, cy)
+				if not _wall_grid.has(cell):
+					_wall_grid[cell] = PackedInt32Array()
+				_wall_grid[cell].append(index)
 
 
 ## Moves a fighter whose body overlaps `wall` (in pixels) out of it, along the

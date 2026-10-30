@@ -102,6 +102,10 @@ extends Resource
 @export var rank_poise_max: Array[int] = [100, 160, 220, 300]
 ## A poise buff tier adds this much to the bar.
 @export var poise_buff_step := 40
+## Co-op scaling (FighterStats.party_scale): a monster made for a party has this
+## many percent more poise bar for each player past the first (the count caps at
+## StatRules.coop_max_players). Players never get it, so PvP keeps its bar.
+@export var coop_poise_percent_per_player := 25
 ## The bar waits this many frames after a hit, then drains this much a second.
 @export var poise_drain_delay_frames := 60
 @export var poise_drain_per_second := 60

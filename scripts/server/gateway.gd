@@ -25,6 +25,8 @@ const MAX_ROOMS := 100
 const EMPTY_ROOM_TICKS := 1800
 ## Ticks between the Gatekeeper's lists of kept dungeons being cleaned of old ones.
 const SAVED_REFRESH_TICKS := 600
+const LAG_LOG_TICKS := 600
+const LAG_BUDGET_USEC := 16667
 ## Ticks a connection may stay without asking for a room (10 seconds).
 const GREETING_TICKS := 600
 ## Ticks a refused connection is kept open, so its answer gets through.
@@ -101,6 +103,11 @@ var _account_of := {}
 ## Refused client id -> ticks left before it is dropped.
 var _refused := {}
 var _ticks := 0
+## Lag log: how long the referees took, summed over a window of ticks.
+var _ref_usec := 0
+var _ref_worst := 0
+var _ref_over := 0
+var _ref_active := 0
 
 
 func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i(), arena_rect := Rect2i()) -> void:
@@ -128,10 +135,13 @@ func poll() -> void:
 
 func tick() -> void:
 	_ticks += 1
+	if _ticks % LAG_LOG_TICKS == 0:
+		_flush_lag_log()
 	for code in rooms.keys():
 		var room: Room = rooms[code]
 		room.courtyard.step()
 		room.link.tick_room()
+		var started := Time.get_ticks_usec()
 		for referee in room.referees.duplicate():
 			referee.tick()
 			if referee.done():
@@ -141,6 +151,8 @@ func tick() -> void:
 				for run in room.referee_of_run.keys():
 					if room.referee_of_run[run] == referee:
 						room.referee_of_run.erase(run)
+		if not room.referees.is_empty():
+			_note_referee_time(Time.get_ticks_usec() - started, room.referees.size())
 		if room.saves != null and (_ticks + room.code.hash()) % SAVED_REFRESH_TICKS == 0:
 			room.saves.expire()
 			_close_idle_slots(room)
@@ -163,6 +175,26 @@ func tick() -> void:
 			ws.kick(id)
 	# What this tick sent leaves now, not at the next frame.
 	ws.flush()
+
+
+## Every LAG_LOG_TICKS the referees' cost goes to the log, only while a descent
+## is running: the average and worst tick against the 16.7 ms a tick has.
+func _note_referee_time(usec: int, count: int) -> void:
+	_ref_usec += usec
+	_ref_worst = maxi(_ref_worst, usec)
+	_ref_active += count
+	if usec > LAG_BUDGET_USEC:
+		_ref_over += 1
+
+
+func _flush_lag_log() -> void:
+	if _ref_active > 0:
+		printerr("lag: referees avg %.1f ms worst %.1f ms over budget %d ticks of %d, %d referee-ticks" % [
+				_ref_usec / 1000.0 / LAG_LOG_TICKS, _ref_worst / 1000.0, _ref_over, LAG_LOG_TICKS, _ref_active])
+	_ref_usec = 0
+	_ref_worst = 0
+	_ref_over = 0
+	_ref_active = 0
 
 
 func players() -> int:
