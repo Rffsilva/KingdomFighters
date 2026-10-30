@@ -396,10 +396,14 @@ func armor() -> Array[ArmorData]:
 	return worn
 
 
-## The armor pieces that count: every piece worn (armor has had no stat
-## requirements since 2026-10-24, only weight).
+## The armor pieces that count: every piece worn whose stat requirements
+## are met (a piece worn short of them, after a stat reset, gives nothing).
 func active_armor() -> Array[ArmorData]:
-	return armor()
+	var active: Array[ArmorData] = []
+	for piece in armor():
+		if meets_requirement(piece):
+			active.append(piece)
+	return active
 
 
 ## A hybrid piece needs its requirement in both of its stats.

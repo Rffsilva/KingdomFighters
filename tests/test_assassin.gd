@@ -588,9 +588,14 @@ func test_shadowweave_set_stats() -> void:
 		_check(piece.tier == 2 and piece.requirement == 15, "%s is tier 2: Int 15 / Prec 15" % piece.display_name)
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = COAT
-	# No stat requirements (2026-10-24): both defenses at 0 in every stat.
-	_check(s.max_barrier() == COAT.barrier and s.glancing_percent() == COAT.glancing_percent,
-		"its Barrier and Delayed damage whatever the stats")
+	# Worn short of its requirement (Int 15 / Prec 15) a piece gives nothing.
+	s.intelligence = 0
+	s.precision = 0
+	_check(s.max_barrier() == 0 and s.glancing_percent() == 0, "a piece worn short of its stats gives nothing")
+	s.intelligence = COAT.requirement
+	s.precision = COAT.requirement
+	_check(s.max_barrier() >= COAT.barrier and s.glancing_percent() >= COAT.glancing_percent,
+		"its Barrier and Delayed damage once the stats are met")
 
 
 ## The kit has 2 Specials and a Super: this preset's third Special ("y") and

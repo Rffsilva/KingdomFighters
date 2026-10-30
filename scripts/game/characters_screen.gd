@@ -873,7 +873,7 @@ func _show_leveled() -> void:
 ## Gear, at the end of creation (and from Edit gear on a level 30 slot):
 ## weapons, then armor, then the Skills, saved together at the
 ## end. Each starts from the picked ones, or the closest archetype preset's
-## (weapons and armor have no stat requirements).
+## (weapons and armor need their stat requirements).
 func _open_gear(slot: int) -> void:
 	_slot = slot
 	_draft = CharacterSheet.from_dict(_saved().to_dict())
