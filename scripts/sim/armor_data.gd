@@ -65,7 +65,11 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"preci
 ## Delayed damage instead, taken a share at a time and reduced by dealing
 ## damage (see StatRules, Delayed damage).
 @export var glancing_percent := 0
-## Max Health it adds.
+## Percent Health it gives (decided 2026-10-31: no armor gives flat Health, the
+## Vestments types give a share of the wearer's max Health instead).
+@export var health_percent := 0
+## Retired flat Health: no longer counted anywhere. Kept only so old saved pieces
+## still load; the data files use `health_percent`.
 @export var health := 0
 ## Counts toward equip weight, limited by carry capacity.
 @export var weight := 0

@@ -194,8 +194,8 @@ func test_scholar_preset() -> void:
 		_check(p.meets_requirement(piece), "the Scholar meets %s's requirement" % piece.display_name)
 	_check(p.chest.armor_type == ArmorData.ArmorType.RUNECLOTH, "wears Runecloth")
 	# The set's 70 and +30, grown by the preset's stats (ArmorData.scaling).
-	_check(p.max_barrier() > 70 and p.armor_health() > 30 and p.total_defense() == 0,
-		"over 70 Barrier and +30 Health, no defense")
+	_check(p.max_barrier() > 70 and p.armor_health_percent() > 15 and p.total_defense() == 0,
+		"over 70 Barrier and +15% Health, no defense")
 
 
 # --- Litany Scroll (Scrolls) ---
@@ -411,9 +411,9 @@ func test_time_warp_rewinds() -> void:
 # --- Armor ---
 
 func test_runescribe_set_stats() -> void:
-	# Slot, requirement (Int and Spirit), Barrier, Health, weight.
-	var expected := {"helm": [0, 12, 10, 6, 1], "gloves": [1, 6, 5, 4, 1],
-		"chest": [2, 36, 35, 12, 5], "pants": [3, 24, 20, 8, 2]}
+	# Slot, requirement (Int and Spirit), Barrier, Percent Health, weight.
+	var expected := {"helm": [0, 12, 10, 3, 1], "gloves": [1, 6, 5, 2, 1],
+		"chest": [2, 36, 35, 6, 5], "pants": [3, 24, 20, 4, 2]}
 	var barrier := 0
 	var health := 0
 	var weight := 0
@@ -421,17 +421,17 @@ func test_runescribe_set_stats() -> void:
 		var piece: ArmorData = ARMOR[key]
 		var e: Array = expected[key]
 		# Every piece needs its tier's 15 / 15 since the gear tiers (e[1] was before).
-		_check(piece.slot == e[0] and piece.requirement == 15 and piece.tier == 2 and piece.barrier == e[2] and piece.health == e[3]
+		_check(piece.slot == e[0] and piece.requirement == 15 and piece.tier == 2 and piece.barrier == e[2] and piece.health_percent == e[3]
 			and piece.weight == e[4]
 			and piece.defense == 0 and piece.rarity == ArmorData.Rarity.NORMAL
 			and piece.armor_type == ArmorData.ArmorType.RUNECLOTH, "%s stats" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the Character tab" % piece.display_name)
 		barrier += piece.barrier
-		health += piece.health
+		health += piece.health_percent
 		weight += piece.weight
 	# Half of a light Arcane set (140) and of light Vestments (+60 Health).
-	_check(barrier == 70 and health == 30 and weight == 9,
-		"the set: 70 Barrier, +30 Health for 9 weight")
+	_check(barrier == 70 and health == 15 and weight == 9,
+		"the set: 70 Barrier, +15% Health for 9 weight")
 	# Short of their requirement the cowl and robe give nothing.
 	var s: FighterStats = PLAYER.duplicate()
 	s.helm = ARMOR.helm

@@ -4337,8 +4337,9 @@ func test_armor_health() -> void:
 	var dummy := sim.fighters[1]
 	var base := _rules().max_health(DUMMY)
 	# At its requirement, the piece's values have grown a little (ArmorData.scaling).
-	var health := PILGRIM_WRAPS.scaled(PILGRIM_WRAPS.health, dummy.stats)
-	_check(dummy.max_health() == base + health and health >= PILGRIM_WRAPS.health, "+%d max Health" % health)
+	var health := PILGRIM_WRAPS.scaled(PILGRIM_WRAPS.health_percent, dummy.stats)
+	_check(dummy.max_health() == base * (100 + health) / 100 and health >= PILGRIM_WRAPS.health_percent,
+		"+%d%% max Health" % health)
 	_check(dummy.stats.health_regen_milli() == 0, "armor adds no regeneration")
 
 

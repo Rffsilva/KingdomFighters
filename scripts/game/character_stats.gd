@@ -39,6 +39,7 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	_add(out, "Defense", "Hit damage cut by Armor", DefenseReadout.armor_cut_percent(config, armor), Fmt.PERCENT)
 	_add(out, "Defense", "Barrier", p.max_barrier(rules), Fmt.INT)
 	_add(out, "Defense", "Delayed damage share", p.glancing_percent(rules), Fmt.PERCENT)
+	_add(out, "Defense", "Percent Health (Increase to max Health)", p.armor_health_percent(rules), Fmt.PERCENT)
 	_add(out, "Other", "Movement speed (Increase)", rules.move_speed_bonus(p), Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Action speed (Increase)", rules.action_speed_bonus(p), Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Stamina costs (Decrease)", rules.stamina_cost_cut(p), Fmt.TENTH_PERCENT)

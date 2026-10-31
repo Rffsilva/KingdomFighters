@@ -220,8 +220,8 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	for piece in CRUSADER.armor():
 		_check(CRUSADER.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
 	# The set's 13 and 38, grown by the preset's stats (ArmorData.scaling).
-	_check(CRUSADER.total_defense() >= 13 and CRUSADER.armor_health() > 38 and CRUSADER.max_barrier() == 0,
-		"13 defense and over +38 Health, no Barrier")
+	_check(CRUSADER.total_defense() >= 13 and CRUSADER.armor_health_percent() > 15 and CRUSADER.max_barrier() == 0,
+		"13 defense and over +15% Health, no Barrier")
 	_check(CRUSADER.equip_weight() <= r.carry_capacity(CRUSADER), "carries its gear (%d / %d)"
 		% [CRUSADER.equip_weight(), r.carry_capacity(CRUSADER)])
 
@@ -505,12 +505,12 @@ func test_templar_set_stats() -> void:
 		_check(piece.armor_type == ArmorData.ArmorType.TEMPLAR_MAIL and piece.barrier == 0,
 			"%s is Templar Mail" % piece.display_name)
 		defense += piece.defense
-		health += piece.health
+		health += piece.health_percent
 		weight += piece.weight
 	# Half of a Plate and of a Vestments set at this weight.
 	# 26 weight since the gear tiers (tier 1 at most 20, what a level 1 character carries).
-	_check(defense == 13 and health == 38 and weight == 26,
-		"13 defense, +38 Health for 26 weight (got %d, %d, %d)" % [defense, health, weight])
+	_check(defense == 13 and health == 15 and weight == 26,
+		"13 defense, +15% Health for 26 weight (got %d, %d, %d)" % [defense, health, weight])
 	for piece in pieces:
 		_check(piece.tier == 2 and piece.requirement == 15, "%s is tier 2: Str 15 / Spirit 15" % piece.display_name)
 	# A heavy from the Morning Star into the Templar set: × 70 / 83.
@@ -525,7 +525,7 @@ func test_templar_set_stats() -> void:
 	wearer.pants = GREAVES
 	var weak: FighterStats = wearer.duplicate()
 	weak.spirit = 0
-	_check(wearer.total_defense() == 13 and weak.armor_health() < wearer.armor_health(),
+	_check(wearer.total_defense() == 13 and weak.armor_health_percent() < wearer.armor_health_percent(),
 		"without Spirit the Vestments give no Health, its defense stays")
 	var player: FighterStats = PLAYER.duplicate()
 	player.weapon = STAR

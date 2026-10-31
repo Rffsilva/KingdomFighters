@@ -11,6 +11,6 @@ rarity = 0
 armor_type = 4
 requirement = 6
 tier = 1
-health = 24
+health_percent = 4
 weight = 4
 scaling = 25

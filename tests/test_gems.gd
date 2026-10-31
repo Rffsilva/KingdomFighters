@@ -219,17 +219,17 @@ func _test_bulwark() -> void:
 	raw.defense = 20
 	raw.barrier = 40
 	raw.glancing_percent = 4
-	raw.health = 50
+	raw.health_percent = 20
 	var wearer: FighterStats = PLAYER.duplicate()
 	wearer.strength = 60
 	wearer.chest = raw
-	var plain_total := [wearer.total_defense(), wearer.max_barrier(), wearer.glancing_percent(), wearer.armor_health()]
+	var plain_total := [wearer.total_defense(), wearer.max_barrier(), wearer.glancing_percent(), wearer.armor_health_percent()]
 	for size in 3:
 		var pct: int = TABLE.gem_of(_code(&"bulwark", size)).values[size]
 		var gemmed: ArmorData = _gemmed(raw, [[&"bulwark", size]])
 		var w: FighterStats = wearer.duplicate()
 		w.chest = gemmed
-		var got := [w.total_defense(), w.max_barrier(), w.glancing_percent(), w.armor_health()]
+		var got := [w.total_defense(), w.max_barrier(), w.glancing_percent(), w.armor_health_percent()]
 		for i in 4:
 			var wanted: float = plain_total[i] * (100 + pct) / 100.0
 			_check(absf(got[i] - wanted) <= 1.5 and got[i] >= plain_total[i],
@@ -260,7 +260,7 @@ func _test_armor_gems() -> void:
 	var f := sim.fighters[0]
 	var b := base.fighters[0]
 	_check(f.stats.total_defense(sim.rules) == (plain.defense * 120 + 50) / 100, "a large Bulwark: +20% of the piece's defense")
-	_check(f.max_health() == b.max_health() + 20 + (plain.health * 20 / 100), "Vitality adds Health (and Bulwark grows the piece's own)")
+	_check(f.max_health() == b.max_health() + 20, "Vitality adds Health")
 	_check(sim.super_max_milli(f) == base.super_max_milli(b) + 20 * CONFIG.super_bar_size * 10, "Soul Vessel adds Super gauge")
 	_check(sim.move_speed_of(f) > sim.move_speed_of(b) + 11, "Fleetfoot (Add 12) speeds walking")
 	# Regeneration gems.

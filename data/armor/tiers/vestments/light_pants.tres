@@ -11,5 +11,5 @@ slot = 3
 rarity = 0
 armor_type = 4
 requirement = 6
-health = 18
+health_percent = 4
 weight = 2

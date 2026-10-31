@@ -12,5 +12,5 @@ rarity = 0
 armor_type = 10
 requirement = 15
 glancing_percent = 1
-health = 5
+health_percent = 2
 weight = 2

@@ -20,7 +20,7 @@ const TIERED_TYPES := [ArmorData.ArmorType.PLATE, ArmorData.ArmorType.ARCANE, Ar
 	ArmorData.ArmorType.VESTMENTS, ArmorData.ArmorType.BRIGANDINE, ArmorData.ArmorType.TEMPLAR_MAIL,
 	ArmorData.ArmorType.BARKHIDE, ArmorData.ArmorType.SHADOWWEAVE, ArmorData.ArmorType.RUNECLOTH,
 	ArmorData.ArmorType.PILGRIM_WRAPS]
-const ARMOR_STATS := ["defense", "barrier", "glancing_percent", "health"]
+const ARMOR_STATS := ["defense", "barrier", "glancing_percent", "health_percent"]
 
 var _failures: Array[String] = []
 

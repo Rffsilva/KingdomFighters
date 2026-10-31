@@ -12,5 +12,5 @@ rarity = 0
 armor_type = 9
 requirement = 3
 barrier = 24
-health = 12
+health_percent = 3
 weight = 3

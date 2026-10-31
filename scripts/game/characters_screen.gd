@@ -1082,8 +1082,8 @@ static func _armor_text(piece: ArmorData) -> String:
 		gives.append("barrier %d" % piece.barrier)
 	if piece.glancing_percent:
 		gives.append("delayed %d%%" % piece.glancing_percent)
-	if piece.health:
-		gives.append("health %d" % piece.health)
+	if piece.health_percent:
+		gives.append("health %d%%" % piece.health_percent)
 	gives.append("weight %d" % piece.weight)
 	return "%s\n%s%s" % [piece.display_name, _tier_text(piece.tier, piece.requirement_text()), ", ".join(gives)]
 

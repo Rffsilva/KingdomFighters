@@ -505,12 +505,12 @@ The full set gives a 100 Barrier and 17% Delayed damage for 8 weight, and no def
 ### Armor tiers
 Built 2026-10-16 (the user asked for 4 tiers, lighter to heavier, each piece selectable, heavier giving more defenses). Every armor type comes in **Light, Medium, Heavy and Fortified**, each a helm, gloves, chest and pants (160 pieces in `data/armor/tiers/`, written by `tools/gen_armor_tiers.py`, which holds every number). They reuse the look of their type's archetype set (`ArmorData.art_id`). **Proposed** numbers, for a full set of a pure type:
 
-| Tier | Defense (Plate) | Barrier (Arcane) | Delayed damage (Duelist) | Health / regen a second (Vestments) | Weight | Requirement (hybrids: half in each stat) |
+| Tier | Defense (Plate) | Barrier (Arcane) | Delayed damage (Duelist) | Percent Health (Vestments; hybrids about half, since 2026-10-31) | Weight | Requirement (hybrids: half in each stat) |
 |---|---|---|---|---|---|---|
-| Light | 8 | 120 | 20% | 60 / 4 | 8 | 6 (3 / 3) |
-| Medium | 15 | 180 | 27% | 100 / 6 | 16 | 30 (15 / 15) |
-| Heavy | 22 | 240 | 34% | 140 / 8 | 28 | 60 (30 / 30) |
-| Fortified | 30 | 300 | 40% | 180 / 10 | 40 | 90 (45 / 45) |
+| Light | 8 | 120 | 20% | 15% | 8 | 6 (3 / 3) |
+| Medium | 15 | 180 | 27% | 30% | 16 | 30 (15 / 15) |
+| Heavy | 22 | 240 | 34% | 45% | 28 | 60 (30 / 30) |
+| Fortified | 30 | 300 | 40% | 60% | 40 | 90 (45 / 45) |
 
 Requirements (decided 2026-10-25, the user: tier 1 needs an archetype's 6 starting points, 3 and 3 for a hybrid; the rest **Proposed**): **6 / 30 / 60 / 90** for a pure type, half of it in each stat for a hybrid, the ladder planned for the gear tiers 1 to 4 (a character putting about 3.6 of its 6 points a level into its archetype meets tier 2 around level 8, tier 3 around 16 and tier 4 around 25). The Light tier is every archetype's starting armor until the tier 1 sets exist. Before, 10 / 20 / 30 / 40 in each stat.
 

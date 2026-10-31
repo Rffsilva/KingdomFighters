@@ -454,7 +454,7 @@ func _test_armor_tiers() -> void:
 				f.set(key2, 99)
 			for piece: ArmorData in by_type[key][tier]:
 				f.set([&"helm", &"gloves", &"chest", &"pants"][piece.slot], piece)
-			var defenses: int = f.total_defense() * 100 + f.max_barrier() + f.glancing_percent() * 10 + f.armor_health()
+			var defenses: int = f.total_defense() * 100 + f.max_barrier() + f.glancing_percent() * 10 + f.armor_health_percent()
 			var weight := f.equip_weight()
 			var need: int = by_type[key][tier][0].requirement
 			_check(defenses > last[0] and weight > last[1] and need > last[2],

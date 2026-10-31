@@ -12,6 +12,6 @@ armor_type = 6
 requirement = 30
 tier = 3
 defense = 5
-health = 14
+health_percent = 7
 weight = 10
 scaling = 25
