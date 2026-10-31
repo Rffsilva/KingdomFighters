@@ -203,11 +203,28 @@ var _floor := Node2D.new()
 var _floor_sprite := Sprite2D.new()
 ## The screen size, screen scale and arena the floor was last drawn for.
 var _floor_key := []
+## The player's corner bars fade while a fighter stands behind them (the top of
+## the pit). They are drawn by a second view that only draws the HUD, so its
+## `modulate` can fade them: `hud_only` marks that view.
+var hud_only := false
+var _hud_twin
+var _hud_fade := 1.0
+const HUD_FADE_ALPHA := 0.25
+const HUD_FADE_SPEED := 0.2
+## The corner the bars cover, and how far a fighter's body reaches above and
+## below its feet and to each side, in screen pixels.
+const HUD_COVER := Rect2(10, 10, 440, 125)
+const HUD_COVER_OPPONENT := Rect2(930, 10, 340, 110)
+const BODY_UP := 110.0
+const BODY_DOWN := 10.0
+const BODY_SIDE := 35.0
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	_title_font = STYLE.title_font if STYLE.title_font else _font
+	if hud_only:
+		return
 	_floor_viewport.disable_3d = true
 	_floor_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_floor.draw.connect(_draw_floor)
@@ -220,7 +237,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	if hud_only:
+		return
 	position = _shake_offset()
+	_update_hud_fade()
 	_update_floor()
 	_floor_sprite.position = _floor_rect().position - camera
 	queue_redraw()
@@ -525,6 +545,9 @@ func to_screen(p: Vector2i) -> Vector2:
 func _draw() -> void:
 	if sim == null:
 		return
+	if hud_only:
+		_draw_hud()
+		return
 	if live_floor.is_valid():
 		live_floor.call(self)
 	else:
@@ -560,7 +583,8 @@ func _draw() -> void:
 	if not show_hud:
 		pass
 	elif versus_names.is_empty():
-		_draw_hud()
+		if not (plain_hud and _hud_twin):
+			_draw_hud()
 	else:
 		_draw_versus_hud()
 	_draw_combos()
@@ -2726,6 +2750,42 @@ func _draw_halo(f: FighterState) -> void:
 			var x := at.x + width * k / super_max
 			draw_line(Vector2(x, gy), Vector2(x, gy + 3.0), STYLE.ink, 1.0)
 			k += per_bar
+
+
+## Whether a fighter other than the player stands behind the corner bars.
+func _hud_covered() -> bool:
+	for i in sim.fighters.size():
+		var f := sim.fighters[i]
+		if i == hud_fighter or f.health() <= 0:
+			continue
+		var at := to_screen(f.pos)
+		var body := Rect2(at.x - BODY_SIDE, at.y - BODY_UP, BODY_SIDE * 2.0, BODY_UP + BODY_DOWN)
+		if body.intersects(HUD_COVER) or (show_opponent and body.intersects(HUD_COVER_OPPONENT)):
+			return true
+	return false
+
+
+## Keeps the HUD twin in step and fades it while something is behind the bars.
+func _update_hud_fade() -> void:
+	if not (plain_hud and show_hud and versus_names.is_empty() and sim):
+		if _hud_twin:
+			_hud_twin.queue_free()
+			_hud_twin = null
+		return
+	if _hud_twin == null:
+		_hud_twin = get_script().new()
+		_hud_twin.hud_only = true
+		add_child(_hud_twin)
+	_hud_twin.sim = sim
+	_hud_twin.bindings = bindings
+	_hud_twin.hud_fighter = hud_fighter
+	_hud_twin.plain_hud = true
+	_hud_twin.show_opponent = show_opponent
+	_hud_twin.show_hud = show_hud
+	_hud_twin.frame_by_frame = frame_by_frame
+	_hud_fade = move_toward(_hud_fade, HUD_FADE_ALPHA if _hud_covered() else 1.0, HUD_FADE_SPEED)
+	_hud_twin.modulate.a = _hud_fade
+	_hud_twin.queue_redraw()
 
 
 func _draw_hud() -> void:
