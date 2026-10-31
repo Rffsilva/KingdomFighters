@@ -79,7 +79,9 @@ const FAMILIAR_ART_RES := 3.0
 const FAMILIAR_FRAMES := 4
 const FAMILIAR_FRAME_TICKS := 6
 const FAMILIAR_HALO := 1.18
-const FAMILIAR_TINT := 0.75
+const FAMILIAR_TINT := 0.85
+## How much of the Skill's element color a familiar takes over the spirit glow.
+const FAMILIAR_ELEMENT := 0.7
 const FAMILIAR_RADIUS := {
 	&"owl": 14, &"raven": 14, &"phoenix": 18, &"wisp": 12, &"serpent": 14, &"dragon": 26, &"tome": 16,
 	&"bear": 24, &"cat": 12, &"fox": 22, &"wolf": 14, &"salamander": 14,
@@ -1844,7 +1846,7 @@ func _draw_familiar(p: ProjectileState, ground: Vector2, age: int) -> void:
 	var data := p.action.projectile
 	var look: StringName = data.familiar_look
 	var colors: Array = _effect_colors(p.action.id)
-	var glow: Color = colors[0] if look == &"" else STYLE.familiar_glow.lerp(colors[0], 0.35)
+	var glow: Color = colors[0] if look == &"" else STYLE.familiar_glow.lerp(colors[0], FAMILIAR_ELEMENT)
 	var along := _screen_dir(p.facing) if p.dir == Vector2i.ZERO else _screen_vector(p.dir)
 	if along == Vector2.ZERO:
 		along = Vector2.RIGHT
@@ -1854,7 +1856,7 @@ func _draw_familiar(p: ProjectileState, ground: Vector2, age: int) -> void:
 	var r := float(data.radius)
 	var c := ground - Vector2(0, (RIG.shoulder_height if flying else r * 1.1) + bob)
 	# Fade in and out at the ends of its lifetime.
-	var alpha := clampf(minf(age / 12.0, p.ticks_left / 20.0), 0.0, 1.0)
+	var alpha := clampf(minf(age / 5.0, p.ticks_left / 20.0), 0.0, 1.0)
 	draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
 	_facet(Vector2.ZERO, r * 1.1, Color(STYLE.ink, 0.3 * alpha))
 	draw_set_transform(Vector2.ZERO)
