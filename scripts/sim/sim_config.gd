@@ -89,6 +89,9 @@ extends Resource
 ## Familiars (ProjectileData.familiar) one fighter keeps alive at once; a new
 ## one sends the oldest away (docs/design/class-identity.md).
 @export var familiars_per_player := 2
+## A familiar's hit adds only this percent of the poise damage its level says:
+## familiars are damage sources, not crowd control (Ricardo 2026-10-31).
+@export var familiar_poise_percent := 10
 @export var aim_assist_cone_cos := 800
 ## A Combo pressed again this many frames into the recovery of a hit that
 ## connected still continues the chain.
