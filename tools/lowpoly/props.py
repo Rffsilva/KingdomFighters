@@ -134,15 +134,16 @@ def coffin():
     return m
 
 
-def bone_pile():
-    """Crossed bones and a skull."""
+def bone_pile(skull=True):
+    """Crossed bones and a skull (`skull` false: only the bones)."""
     m = Mesh()
     for k, (a, off) in enumerate(((0.3, 0.0), (1.4, 2.0), (2.4, -2.0), (0.9, 1.0))):
         dx, dy = math.cos(a) * 7.0, math.sin(a) * 4.0
         m += tube([(-dx, -dy + off, 1.6), (dx, dy + off, 1.6)], [1.5, 1.5], 4, WHITE if k % 2 == 0 else DARK)
         for s in (-1, 1):
             m += sphere((s * dx, s * dy + off, 1.6), 2.2, 5, 2, WHITE)
-    m += sphere((1.0, 0.0, 6.0), (4.2, 3.6, 3.6), 6, 3, WHITE)
+    if skull:
+        m += sphere((1.0, 0.0, 6.0), (4.2, 3.6, 3.6), 6, 3, WHITE)
     return m
 
 
@@ -167,3 +168,304 @@ def mushrooms():
 def candle():
     """A pillar candle: the painter draws its flame."""
     return column([(0.0, 2.6, 2.2), (9.0, 2.2, 1.9)], 6, WHITE) + box((0, 0, 0.3), (7.0, 6.0, 0.6), DARK)
+
+
+# --- The last flat shapes (2026-10-31): ground marks, the dressing's webs and
+# vines, the courtyard's stone ring, arches, vault door, rack and stand ---
+
+IRON = "#5c606c"
+STEEL = "#aeb4c0"
+GOLD = "#e0b84c"
+WOOD = "#8a6440"
+
+
+def _rough_ring(cx, cy, z, rx, ry, n, seed, jit=0.25, phase=0.0):
+    """A ring of n points whose radii are each pulled in by up to `jit`."""
+    pts = []
+    for k in range(n):
+        a = math.pi / 2 + 2 * math.pi * (k + phase) / n
+        r = 1.0 - jit * _rand(seed, k)
+        pts.append((cx + rx * r * math.cos(a), cy + ry * r * math.sin(a), z))
+    return pts
+
+
+def _dome(rx, ry, rz, seed, color, n=8, rows=2, cx=0.0, cy=0.0, z=0.0, jit=0.25):
+    """A rough, flat mound: `rows` rough rings up to a peak, flat underneath.
+    Footprint radii are rx and ry in model units (the view squashes y)."""
+    rings = [_rough_ring(cx, cy, z, rx, ry, n, seed, jit)]
+    for i in range(1, rows + 1):
+        t = i / (rows + 1.0)
+        s = math.sqrt(max(0.0, 1.0 - t * t))
+        rings.append(_rough_ring(cx, cy, z + rz * t, rx * s, ry * s, n, seed + i * 7, jit * 0.6, 0.5 * (i % 2)))
+    rings.append([(cx, cy, z + rz)])
+    return loft(rings, color, cap_bottom=False)
+
+
+def earth_tile(seed, size=64.0):
+    """Packed earth seen from above: a grid of chunky clods with uneven tops
+    (the pen's floor and the dueling ground's sand, tinted)."""
+    n = 8
+    return relief(0, 0, size, size, n, n, lambda i, j: (_rand(seed, i, j) - 0.5) * 3.4, WHITE, seed)
+
+
+def scuff(kind=0):
+    """A scuff in the earth: a low rough clod, footprint 9 by 14 model pixels."""
+    if kind == 0:
+        return _dome(9.0, 14.0, 2.8, 11, WHITE, n=7, rows=2)
+    return _dome(7.0, 12.0, 2.2, 23, WHITE, n=6, rows=1) + _dome(4.0, 6.0, 2.0, 31, DARK, n=5, rows=1, cx=6.0, cy=4.0)
+
+
+def puddle():
+    """A shallow puddle: a rough pool with a faceted, rippled surface."""
+    return _dome(12.0, 19.0, 1.6, 41, WHITE, n=9, rows=3, jit=0.3)
+
+
+def blood():
+    """A splat and three drops."""
+    m = _dome(10.0, 16.0, 1.3, 51, WHITE, n=8, rows=2, jit=0.35)
+    for x, y, r in ((13.0, 5.0, 2.4), (-12.0, -6.0, 2.0), (6.0, -16.0, 1.8)):
+        m += _dome(r, r * 1.5, 1.0, int(x * 3 + y), DARK, n=5, rows=1, cx=x, cy=y)
+    return m
+
+
+def crack(length=34.0):
+    """A crack in the floor: a zigzag groove with a branch."""
+    pts = [(-length / 2 + length * k / 6, (-1) ** k * 2.6 + (_rand(61, k) - 0.5) * 3.0, 0.8) for k in range(7)]
+    m = tube(pts, [1.1] * 7, 4, DARK, squash=0.6)
+    branch = [pts[3], (pts[3][0] + 5.0, pts[3][1] + 7.0, 0.8), (pts[3][0] + 9.0, pts[3][1] + 15.0, 0.8)]
+    return m + tube(branch, [0.9, 0.8, 0.5], 4, WHITE, squash=0.6)
+
+
+def moss():
+    """Three tufts of moss."""
+    m = Mesh()
+    for k, (x, y, rx, ry) in enumerate(((-9.0, 2.0, 8.0, 12.0), (7.0, -4.0, 7.0, 10.0), (4.0, 11.0, 5.0, 7.0))):
+        m += _dome(rx, ry, 2.8, 71 + k, WHITE if k % 2 == 0 else DARK, n=7, rows=2, cx=x, cy=y, jit=0.3)
+    return m
+
+
+def weeds():
+    """Five blades of grass and weed, leaning apart."""
+    m = Mesh()
+    for k in range(5):
+        x, y = (k - 2) * 4.0, (_rand(81, k) - 0.5) * 8.0
+        lean = (k - 2) * 1.8
+        m += tube([(x, y, 0.0), (x + lean * 0.5, y, 4.5), (x + lean, y, 9.0 + (k % 2) * 3.0)], [1.3, 1.0, 0.0], 3,
+                  WHITE if k % 2 == 0 else DARK)
+    return m
+
+
+def flowers():
+    """Three small flowers: a stem and a faceted head each."""
+    m = Mesh()
+    for x, y, h in ((-7.0, 2.0, 7.0), (2.0, -3.0, 9.0), (9.0, 4.0, 6.0)):
+        m += tube([(x, y, 0.0), (x + 0.5, y, h)], [0.8, 0.8], 3, DARK)
+        m += sphere((x + 0.5, y, h + 1.0), (2.6, 2.6, 1.8), 5, 3, WHITE)
+    return m
+
+
+def mist():
+    """A low drift of mist: a wide rough mound (drawn see through)."""
+    return _dome(32.0, 51.0, 3.0, 91, WHITE, n=10, rows=2, jit=0.35)
+
+
+def lantern():
+    """A hanging iron lantern: a cap, four posts, a base and a ring. The glass
+    is drawn by the painter behind it (it flickers). Fixed colors; the origin
+    is the middle of the glass."""
+    m = box((0, 0, -7.0), (11.0, 11.0, 2.0), IRON)
+    m += cone((0, 0, 6.0), (0, 0, 11.0), 7.5, 4, IRON, phase=0.5)
+    m += box((0, 0, 6.2), (12.0, 12.0, 1.4), IRON)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m += box((sx * 5.2, sy * 5.2, 0.0), (1.4, 1.4, 12.0), IRON)
+    m += tube([(-2.2, 0, 11.0), (0, 0, 15.0), (2.2, 0, 11.0)], [0.8, 0.8, 0.8], 4, IRON)
+    return m
+
+
+def vines(kind=0):
+    """Vines hanging from the top of a wall: four strands with leaves. The
+    origin is the top left; z goes down (negative)."""
+    m = Mesh()
+    for k in range(4):
+        x = 5.0 + k * 11.0 + (k % 2) * 2.0
+        length = 10.0 + _rand(101 + kind, k) * 12.0
+        m += tube([(x, 0.8, 0.0), (x + 1.2, 0.8, -length * 0.5), (x - 0.6, 0.8, -length)], [0.9, 0.9, 0.7], 3, DARK)
+        for j in range(3):
+            z = -length * (0.25 + 0.3 * j)
+            side = 1 if (j + k) % 2 else -1
+            m += sphere((x + side * 2.4, 1.2, z), (2.4, 0.9, 1.6), 5, 2, WHITE)
+    return m
+
+
+def cobweb():
+    """A cobweb in a wall corner: spokes and two arcs of thread. The corner
+    is the origin; the web hangs down and to the right."""
+    m = Mesh()
+    spokes = [(20.0, 0.0), (15.0, -12.0), (6.0, -19.0)]
+    for dx, dz in spokes:
+        m += tube([(0, 0.6, 0.0), (dx, 0.6, dz)], [0.45, 0.45], 3, WHITE)
+    for t in (0.5, 0.8):
+        pts = [(dx * t, 0.6, dz * t) for dx, dz in spokes]
+        m += tube(pts, [0.35] * 3, 3, WHITE)
+    return m
+
+
+def wall_crack():
+    """A crack down a wall face, 22 tall, from the top (origin) to the foot."""
+    pts = [(0.0, 0.8, 0.0), (-3.0, 0.8, -6.0), (2.0, 0.8, -11.0), (-2.0, 0.8, -17.0), (0.0, 0.8, -22.0)]
+    return tube(pts, [1.3] * 5, 4, DARK, squash=0.6) + tube([p for p in pts], [0.7] * 5, 4, WHITE, squash=0.6)
+
+
+def slate(seed=7, w=96.0, h=24.0):
+    """Slate shingles: rows of overlapping slates, each row shifted half a slate."""
+    m = relief(0, 0, w, h, 1, 1, lambda i, j: -1.5, DARK)
+    rows, per = 3, 6
+    rh, sw = h / rows, w / per
+    for r in range(rows):
+        for k in range(-1, per + 1):
+            x0 = k * sw + (sw / 2 if r % 2 else 0.0)
+            x1 = x0 + sw
+            if x1 <= 0 or x0 >= w:
+                continue
+            x0, x1 = max(0.0, x0), min(w, x1)
+            m += stone_slab(x0 + 0.5, r * rh + 0.4, x1 - 0.5, (r + 1) * rh + 1.2, 1.6, 0.9, _hash(seed, r, k) % 97,
+                            WHITE, grid=2, rough=0.4)
+    return m
+
+
+def grille(w=48.0, h=38.0):
+    """A teller's grille: round bars and two cross rails, seen straight on."""
+    m = Mesh()
+    bars = 6
+    for k in range(bars):
+        x = w * (k + 0.5) / bars
+        m += box((x, 0, h / 2), (2.8, 2.8, h), WHITE)
+    for z in (h * 0.38, h * 0.92):
+        m += box((w / 2, 0.6, z), (w, 2.4, 2.8), DARK)
+    return m
+
+
+def _wedge(cx, cz, r0, r1, a0, a1, y, thick, color, inset=0.18):
+    """A block of an arch: the part of a ring between radii r0, r1 and angles
+    a0, a1 (degrees, 0 to the right, 90 up), as a slab facing the camera."""
+    pts = [(cx + r0 * math.cos(math.radians(a0)), cz + r0 * math.sin(math.radians(a0))),
+           (cx + r1 * math.cos(math.radians(a0)), cz + r1 * math.sin(math.radians(a0))),
+           (cx + r1 * math.cos(math.radians(a1)), cz + r1 * math.sin(math.radians(a1))),
+           (cx + r0 * math.cos(math.radians(a1)), cz + r0 * math.sin(math.radians(a1)))]
+    return slab(pts, thick, color, axis="y", inset=inset, center=(0, y, 0))
+
+
+def gate_arch(half=60.0, spring=24.0, thick=22.0, courses=4):
+    """A gate's stone frame seen straight on: the origin is the foot of the
+    opening's middle. Two pillars of cut blocks, and an arch of wedges over
+    them (every other one a shade lighter), grey so each door tints it."""
+    m = Mesh()
+    ch = spring / courses
+    for side in (-1, 1):
+        for c in range(courses):
+            x0, x1 = half, half + thick
+            if side < 0:
+                x0, x1 = -x1, -x0
+            m += stone_slab(x0 + 0.4, c * ch + 0.4, x1 - 0.4, (c + 1) * ch - 0.4, 2.0, 0.9, _hash(c, side) % 97, WHITE,
+                            grid=2, rough=0.5)
+    n = 9
+    for k in range(n):
+        a0, a1 = 180.0 * k / n, 180.0 * (k + 1) / n
+        w = _wedge(0.0, spring, half, half + thick, a0, a1, 1.0, 3.6, WHITE if k % 2 == 0 else "#d8d8dc")
+        m += w
+    return m
+
+
+def vault_door(r=25.0):
+    """The bank's round vault door seen straight on: an iron rim, a face,
+    a gold ring, three spokes and a gold hub. Fixed colors."""
+    def disc(rad, y0, y1, color, n=20):
+        a = [(rad * math.cos(2 * math.pi * k / n), y0, rad * math.sin(2 * math.pi * k / n)) for k in range(n)]
+        b = [(p[0], y1, p[2]) for p in a]
+        return loft([a, b], color)
+    m = disc(r, 0.0, 1.5, "#2a2a30") + disc(r - 3.0, 1.0, 3.0, IRON)
+    ring_pts = [(14.5 * math.cos(2 * math.pi * k / 18), 3.2, 14.5 * math.sin(2 * math.pi * k / 18)) for k in range(19)]
+    m += tube(ring_pts, [1.5] * 19, 4, GOLD)
+    for k in range(3):
+        a = math.radians(k * 120 - 90)
+        m += tube([(0, 3.2, 0), (13.0 * math.cos(a), 3.2, 13.0 * math.sin(a))], [2.0, 2.0], 4, "#3c3f48")
+    return m + disc(6.0, 3.0, 5.0, GOLD, 10)
+
+
+def well_ring(rx=55.0, ry=56.0, height=26.0):
+    """The well's stone ring: two courses of rough blocks, a rim and a
+    hollow for the water. The origin is the middle of the base; grey."""
+    n = 14
+    mid = height * 0.5
+
+    def wring(z, k, scale=1.0):
+        return _rough_ring(0.0, 0.0, z, rx * scale, ry * scale, n, k, 0.05)
+
+    def inner(z, scale=0.72):
+        return [(p[0] * scale / 1.0, p[1] * scale, z) for p in ring(0.0, 0.0, z, rx, ry, n)]
+
+    m = loft([wring(0.0, 1), wring(mid, 2), wring(mid + 0.01, 3, 0.985), wring(height, 4, 0.985)], WHITE,
+             cap_bottom=False, cap_top=False)
+    top_out, top_in = wring(height, 4, 0.985), inner(height)
+    tris = []
+    for k in range(n):
+        a0, a1 = top_out[k], top_out[(k + 1) % n]
+        b0, b1 = top_in[k], top_in[(k + 1) % n]
+        tris += [(a0, a1, b1), (a0, b1, b0)]
+    m += Mesh.of(tris, "#e8e8ec")
+    m += loft([inner(height), inner(height - 6.0)], DARK, cap_bottom=False, cap_top=False)
+    return m
+
+
+def weapon_rack(width=56.0):
+    """A wall weapon rack seen from the front: two posts, two rails, three
+    swords and a spear. Fixed colors. The origin is the foot, middle."""
+    m = Mesh()
+    for x in (-width / 2, width / 2):
+        m += box((x, 0, 30.0), (4.0, 4.0, 60.0), WOOD)
+    for z in (6.0, 24.0):
+        m += box((0, 0.5, z), (width + 4.0, 4.0, 4.0), "#a07a50")
+    for k in range(3):
+        x = -width / 2 + 9.0 + k * 14.0
+        m += box((x, 1.5, 33.0), (3.2, 1.6, 44.0), STEEL, top_scale=(0.4, 1.0))
+        m += box((x, 2.0, 14.0), (13.0, 2.4, 3.0), IRON)
+        m += box((x, 2.0, 7.0), (3.4, 3.0, 10.0), WOOD)
+    sx = width / 2 - 7.0
+    m += box((sx, 1.5, 28.0), (3.0, 3.0, 62.0), WOOD)
+    m += cone((sx, 1.5, 59.0), (sx, 1.5, 68.0), 3.4, 4, STEEL)
+    return m
+
+
+def armor_stand():
+    """An armor stand: a post and arm with a breastplate and a helm on it.
+    Fixed colors. The origin is the foot of the post."""
+    m = box((0, 0, 24.0), (5.0, 5.0, 48.0), WOOD) + box((0, 0, 3.0), (30.0, 10.0, 6.0), "#6a4e30")
+    m += box((0, 0, 44.0), (34.0, 4.0, 4.0), WOOD)
+    m += column([(18.0, 11.0, 6.0), (30.0, 15.0, 7.0), (46.0, 16.0, 7.0)], 8, "#c9cfda")
+    m += box((0, 6.8, 31.0), (2.0, 1.0, 26.0), IRON)
+    m += column([(46.0, 8.0, 8.0), (52.0, 9.5, 9.5), (60.0, 8.5, 8.5), (65.0, 3.5, 3.5)], 8, "#d8dde6")
+    m += box((0, 8.4, 56.0), (13.0, 1.2, 2.2), "#222228")
+    return m
+
+
+def round_shield(r=13.0):
+    """A round shield seen straight on: a wooden face, an iron rim, a gold
+    boss. Fixed colors."""
+    def disc(rad, y0, y1, color, n=16):
+        a = [(rad * math.cos(2 * math.pi * k / n), y0, rad * math.sin(2 * math.pi * k / n)) for k in range(n)]
+        return loft([a, [(p[0], y1, p[2]) for p in a]], color)
+    return disc(r, 0.0, 2.0, IRON) + disc(r - 2.4, 1.6, 3.0, WOOD) + disc(3.6, 3.0, 5.6, GOLD, 10)
+
+
+def crossed_swords(w=28.0, h=14.0):
+    """Two swords crossed on a plaque, seen straight on (bone colored blades)."""
+    m = Mesh()
+    for side in (-1, 1):
+        a, b = (-w / 2 + 3.0, 1.0), (w / 2 - 3.0, h - 1.0)
+        if side < 0:
+            a, b = (w / 2 - 3.0, 1.0), (-w / 2 + 3.0, h - 1.0)
+        m += tube([(a[0], 0.8, a[1]), (b[0], 0.8, b[1])], [1.3, 1.0], 4, "#ece4d0")
+        guard = (a[0] + (b[0] - a[0]) * 0.22, 1.0, a[1] + (b[1] - a[1]) * 0.22)
+        m += box(guard, (5.0, 1.6, 1.6), IRON)
+    return m

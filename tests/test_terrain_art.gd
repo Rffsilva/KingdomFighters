@@ -21,6 +21,10 @@ func _init() -> void:
 	_size("prop_portcullis", Vector2i(192, 120))
 	for k in 3:
 		_size("prop_carving_%d" % k, Vector2i(48, 42))
+	for i in TerrainArt.EARTHS:
+		_size("earth_%d" % i, Vector2i(192, 192))
+	_size("prop_slate", Vector2i(288, 72))
+	_size("prop_grille", Vector2i(144, 114))
 	for key in TerrainArt.PROP_ANCHORS:
 		_check(TerrainArt.texture(key) != null, "%s exists" % key)
 		var anchor: Vector2 = TerrainArt.PROP_ANCHORS[key]
