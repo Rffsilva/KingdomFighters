@@ -630,7 +630,7 @@ func _kick_leg(f: FighterState, facing_index: int, feet: Vector2, y_scale: float
 	var hip := feet - Vector2(0, rig.hip_height)
 	var foot := hip + flat * cos(angle) * reach - Vector2(0, sin(angle) * reach)
 	var colors := _leg_colors(f.stats.pants)
-	return {"hip": hip, "foot": foot, "behind": facing.y < 0.0, "leg": colors[0], "boot": colors[1]}
+	return {"hip": hip, "foot": foot, "lift": sin(angle) * reach, "behind": facing.y < 0.0, "leg": colors[0], "boot": colors[1]}
 
 
 ## The kicking leg's colors, read off the legs art the fighter wears (the

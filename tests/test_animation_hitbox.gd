@@ -1,7 +1,8 @@
 extends SceneTree
 ## Every melee weapon attack is drawn where its hitbox is, at all 8 facings: the weapon head reaches
 ## the hitbox's far end (within the audit's tolerance) in the active frames, already in the first
-## one, and on the line the box is cast along. Every melee Skill's hand, foot or head reaches its box too.
+## one, and on the line the box is cast along. Every melee Skill's hand, foot or head reaches its box too,
+## at all 8 facings.
 ## The audit is tools/animation_audit.gd. Run with:
 ##   godot --headless --path . --script res://tests/test_animation_hitbox.gd
 
@@ -29,11 +30,11 @@ func _init() -> void:
 	_check(checked > 60 * 8, "the audit covers the melee attacks (%d)" % checked)
 	# Skills: a bare fist, foot or head must reach its box (a weapon in hand only reaches farther).
 	var sword: WeaponData = load("res://data/weapons/rusted_sword/rusted_sword.tres")
-	var skills := Audit.skill_rows(Audit.SKILL_WEAPONS, painter)
+	var skills := Audit.skill_rows(Audit.SKILL_WEAPONS, painter, false, range(8))
 	for row in skills:
-		_check(row.flags.is_empty(), "skill %s (%s) reaches %d px for a %d px hitbox: %s" % [
-			row.action, row.motion, row.best_fwd, row.length, " ".join(row.flags)])
-	_check(skills.size() > 100, "the audit covers the melee Skills (%d)" % skills.size())
+		_check(row.flags.is_empty(), "skill %s (%s) facing %s reaches %d px for a %d px hitbox: %s" % [
+			row.action, row.motion, Facing.NAMES[row.facing], row.best_fwd, row.length, " ".join(row.flags)])
+	_check(skills.size() > 100 * 8, "the audit covers the melee Skills (%d)" % skills.size())
 	# A Unique that moves its user does it as a glide, not a jump: at most the speed of a quick
 	# step, and finished by the first active frame (the body then stands where the hit lands).
 	for id in dir.get_directories():

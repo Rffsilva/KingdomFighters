@@ -4,7 +4,7 @@ extends SceneTree
 ## weapon head's forward reach and height (px above the feet) in the first and last active frame,
 ## and flags a weapon that is drawn short of or beyond its hitbox, or raised high in the strike.
 ##   godot --headless --path . --script res://tools/animation_audit.gd -- [weapon=<id>] [all=1] [facings=1]
-##   ... -- skills=1 [weapon=<id>] [projectiles=1] [all=1]   (the melee Skills instead of the weapon attacks)
+##   ... -- skills=1 [weapon=<id>] [projectiles=1] [facings=1] [all=1]   (the melee Skills instead of the weapon attacks)
 ## Needs no display. See tests/test_animation_hitbox.gd for the rules the data must keep.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -66,16 +66,17 @@ func _print_skills(args: Dictionary) -> void:
 	var id: String = args.get("weapon", "fists")
 	var weapon: WeaponData = load("res://data/weapons/%s/%s.tres" % [id, id])
 	# Without weapon=<id>: the best of SKILL_WEAPONS.
-	for row in skill_rows([weapon] if args.has("weapon") else SKILL_WEAPONS, painter, args.has("projectiles")):
+	for row in skill_rows([weapon] if args.has("weapon") else SKILL_WEAPONS, painter, args.has("projectiles"),
+			range(8) if args.has("facings") else [0]):
 		if args.has("all") or not row.flags.is_empty():
-			print("%-34s %-14s SF%2d AF%2d  hitbox %3d  reached %4d -> %4d  %s" % [
-				row.action, row.motion, row.startup, row.active, row.length,
+			print("%-34s %-4s %-14s SF%2d AF%2d  hitbox %3d  reached %4d -> %4d  %s" % [
+				row.action, Facing.NAMES[row.facing], row.motion, row.startup, row.active, row.length,
 				row.first_fwd, row.best_fwd, " ".join(row.flags)])
 
 
-## Every melee Skill (Specials, Supers and Ultimates) facing east, with `weapon` in hand; with
+## Every melee Skill (Specials, Supers and Ultimates) facing east (or each of `facings`), with `weapon` in hand; with
 ## `projectiles` the ones that fire a projectile too, against its spawn point.
-static func skill_rows(weapons: Array, painter: CharacterPainter, projectiles := false) -> Array:
+static func skill_rows(weapons: Array, painter: CharacterPainter, projectiles := false, facings: Array = [0]) -> Array:
 	var rows: Array = []
 	for folder in ["specials", "supers"]:
 		var d := DirAccess.open("res://data/" + folder)
@@ -87,10 +88,11 @@ static func skill_rows(weapons: Array, painter: CharacterPainter, projectiles :=
 			var a = load("res://data/%s/%s" % [folder, fn])
 			if a is ActionData and a.kind == ActionData.Kind.ATTACK and a.area_radius <= 0 \
 					and RIG.attack_motions.get(a.id, "") != "dash":
-				if a.projectile == null and a.has_melee_hitbox():
-					rows.append(_longest(a, weapons, painter, -1))
-				elif projectiles and a.projectile != null and not a.has_melee_hitbox():
-					rows.append(_longest(a, weapons, painter, a.projectile.spawn_distance))
+				for facing: int in facings:
+					if a.projectile == null and a.has_melee_hitbox():
+						rows.append(_longest(a, weapons, painter, -1, facing))
+					elif projectiles and a.projectile != null and not a.has_melee_hitbox():
+						rows.append(_longest(a, weapons, painter, a.projectile.spawn_distance, facing))
 	return rows
 
 
@@ -234,8 +236,12 @@ static func audit_skill(a: ActionData, facing: int, painter: CharacterPainter, w
 		reached = maxf(reached, lean * 0.5)
 		var kick: Dictionary = painter._kick_leg(f, posed.facing, FEET, Y_SCALE)
 		if not kick.is_empty():
+			# The foot's distance along the facing on the floor: its height above the floor
+			# doesn't count and the screen's y is squashed by Y_SCALE (facing the camera the
+			# screen length of a kick is much shorter than the distance it covers).
 			var flat: Vector2 = kick.foot - kick.hip
-			reached = maxf(reached, flat.length())
+			var along := Vector2(flat.x, (flat.y + kick.lift) / Y_SCALE)
+			reached = maxf(reached, along.dot(Vector2(Facing.VECTORS[posed.facing]) / Facing.SCALE))
 		var step: Vector2 = posed.feet - FEET
 		var fv := Vector2(Facing.VECTORS[posed.facing]) / Facing.SCALE
 		reached += Vector2(step.x, step.y / Y_SCALE).dot(fv)
@@ -311,11 +317,11 @@ static func max_step(a: ActionData, w: WeaponData, facing: int, painter: Charact
 
 
 ## The Skill's row with the weapon (of `weapons`, ids or resources) that gets the head of it closest to its box.
-static func _longest(a: ActionData, weapons: Array, painter: CharacterPainter, spawn: int) -> Dictionary:
+static func _longest(a: ActionData, weapons: Array, painter: CharacterPainter, spawn: int, facing := 0) -> Dictionary:
 	var best := {}
 	for w in weapons:
 		var weapon: WeaponData = w if w is WeaponData else load("res://data/weapons/%s/%s.tres" % [w, w])
-		var row := audit_skill(a, 0, painter, weapon, spawn)
+		var row := audit_skill(a, facing, painter, weapon, spawn)
 		if best.is_empty() or row.best_fwd > best.best_fwd:
 			best = row
 	return best
