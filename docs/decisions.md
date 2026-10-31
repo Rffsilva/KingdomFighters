@@ -552,3 +552,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-10-30: **5 character slots per account** (was 3, Ricardo): `CharacterRoster.SLOTS`.
 
 - **2026-10-30**: AoE Skills cast at a distance have a spell range and land on the nearest opponent in the held direction inside it (fixed distance only when nobody is); standing rule for new Skills. See the Skill design guide.
+
+- **2026-10-31**: Character looks grow (Ricardo): 10 faces per sex (5 new each), 10 beards for men (5 new), **10 pieces of jewelry for women** in the beard's place (studs to a tiara, with a metal color), and a **Custom color** swatch at the end of every color row (skin, eyes, marking, hair, clothes, armor dye, jewelry) that opens a color picker (`ColorPrompt`; Hue / Saturation / Value sliders and hex, pad and touch friendly). New faces, beards and jewelry are appended, so saved looks keep theirs. Names and designs are Claude's proposals.

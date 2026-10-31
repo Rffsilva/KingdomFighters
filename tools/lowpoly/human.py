@@ -65,8 +65,11 @@ CLOTH_KEYS = {LINEN: "#ebebeb", LINEN_DARK: "#bdbdbd"}
 EYE_KEYS = {EYE: "#ebebeb"}
 MARK = "#3f6fae"
 MARK_KEYS = {MARK: "#ebebeb"}
+# Jewelry's metal, tinted with the jewelry color (its stones keep their own).
+METAL = "#d8b24c"
+METAL_KEYS = {METAL: "#ebebeb"}
 TINTS = [("_skin", SKIN_KEYS), ("_cloth", CLOTH_KEYS), ("_hair", HAIR_KEYS), ("_eyes", EYE_KEYS),
-         ("_mark", MARK_KEYS)]
+         ("_mark", MARK_KEYS), ("_metal", METAL_KEYS)]
 
 
 # --- Legs ---

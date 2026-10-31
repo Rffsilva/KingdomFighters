@@ -60,6 +60,8 @@ extends Resource
 @export var eye_tones := PackedColorArray([Color("1c1618")])
 @export var clothes_tones := PackedColorArray([Color("cbbd9c")])
 @export var marking_tones := PackedColorArray([Color("3f6fae")])
+## Jewelry's metals (Appearance.jewelry_color), on <file>_metal.png.
+@export var metal_tones := PackedColorArray([Color("d9b13f")])
 @export var skin_key := 0.9216
 ## Armor dyes (Appearance.armor_dye, 1 on; 0 is the armor's own colors):
 ## each armor set's dyeable colors are drawn again on <file>_dye.png in a

@@ -10,11 +10,18 @@ extends Resource
 const SEX_NAMES := ["Male", "Female"]
 ## Faces and hair styles per sex, in art order (head_<face>, hair_<hair>).
 const FACE_NAMES := [
-	["Stern", "Heavy", "Sharp", "Young", "Weathered"],
-	["Fierce", "Gentle", "Sharp", "Soft", "Bold"],
+	["Stern", "Heavy", "Sharp", "Young", "Weathered", "Rugged", "Noble", "Grim", "Cheerful", "Cunning"],
+	["Fierce", "Gentle", "Sharp", "Soft", "Bold", "Elegant", "Proud", "Wistful", "Merry", "Severe"],
 ]
 ## Men's facial hair (beard_<n>; 0 = none).
-const FACIAL_HAIR_NAMES := ["None", "Stubble", "Full beard", "Moustache", "Goatee"]
+const FACIAL_HAIR_NAMES := ["None", "Stubble", "Full beard", "Moustache", "Goatee", "Long beard", "Mutton chops",
+	"Braided beard", "Chin strap", "Forked beard"]
+## Women's jewelry (jewel_<n>; 0 = none), in the beard's place. The metal takes
+## the jewelry color.
+const JEWELRY_NAMES := ["None", "Studs", "Hoops", "Drops", "Pearls", "Chains", "Circlet", "Tiara", "Forehead gem",
+	"Nose stud", "Ear cuffs"]
+const JEWELRY_COLOR_NAMES := ["Gold", "Silver", "Copper", "Rose gold", "Bronze", "Black iron", "Pewter", "Platinum",
+	"Jade", "Bone"]
 ## Markings on the face (mark_<n>; 0 = none). War paint and tattoos take the
 ## marking color.
 const MARKING_NAMES := ["None", "Scar", "Freckles", "War paint", "Tattoo"]
@@ -37,28 +44,39 @@ const MARKING_COLOR_NAMES := ["Blue", "Red", "Black", "White", "Green", "Gold", 
 ## rig's dye_tones (armor_dye - 1).
 const ARMOR_DYE_NAMES := ["Original", "Crimson", "Royal blue", "Forest green", "Black", "Ivory", "Purple", "Gold",
 	"Teal", "Rust", "Rose"]
+## Each color part's named choices (a choice one past them is the part's custom
+## color, see `custom`); skin's count is the rig's, passed to from_dict.
+const COLOR_PARTS := ["skin", "hair_color", "eye_color", "marking_color", "clothes_color", "armor_dye",
+	"jewelry_color"]
 ## The skin color a character starts with (the rig's skin_tones index).
 const DEFAULT_SKIN := 2
 
 @export_range(0, 1) var sex := 0
-@export_range(0, 4) var face := 0
+@export_range(0, 9) var face := 0
 @export_range(0, 9) var hair := 0
-@export_range(0, 9) var skin := DEFAULT_SKIN
+@export_range(0, 10) var skin := DEFAULT_SKIN
 ## Hair, brows and beard (the rig's hair_tones index).
-@export_range(0, 9) var hair_color := 0
+@export_range(0, 10) var hair_color := 0
 ## Men only (women always have none).
-@export_range(0, 4) var facial_hair := 0
-@export_range(0, 9) var eye_color := 0
+@export_range(0, 9) var facial_hair := 0
+## Women only (men always have none).
+@export_range(0, 10) var jewelry := 0
+@export_range(0, 10) var jewelry_color := 0
+@export_range(0, 10) var eye_color := 0
 @export_range(0, 4) var markings := 0
-@export_range(0, 9) var marking_color := 0
-@export_range(0, 9) var clothes_color := 0
-@export_range(0, 10) var armor_dye := 0
+@export_range(0, 10) var marking_color := 0
+@export_range(0, 10) var clothes_color := 0
+@export_range(0, 11) var armor_dye := 0
+## The colors picked with "Custom color", by color part (COLOR_PARTS): a part
+## whose value is one past its named choices draws the color kept here.
+var custom := {}
 
 
 func to_dict() -> Dictionary:
 	return {"sex": sex, "face": face, "hair": hair, "skin": skin, "hair_color": hair_color,
 		"facial_hair": facial_hair, "eye_color": eye_color, "markings": markings, "marking_color": marking_color,
-		"clothes_color": clothes_color, "armor_dye": armor_dye}
+		"clothes_color": clothes_color, "armor_dye": armor_dye, "jewelry": jewelry, "jewelry_color": jewelry_color,
+		"custom": custom.duplicate()}
 
 
 ## A look from to_dict's data; anything out of range falls back to the first
@@ -68,14 +86,21 @@ static func from_dict(d: Dictionary, skins: int) -> Appearance:
 	a.sex = _pick(d.get("sex", 0), SEX_NAMES.size(), 0)
 	a.face = _pick(d.get("face", 0), FACE_NAMES[a.sex].size(), 0)
 	a.hair = _pick(d.get("hair", 0), HAIR_NAMES[a.sex].size(), 0)
-	a.skin = _pick(d.get("skin", DEFAULT_SKIN), skins, DEFAULT_SKIN)
-	a.hair_color = _pick(d.get("hair_color", 0), HAIR_COLOR_NAMES.size(), 0)
+	a.skin = _pick(d.get("skin", DEFAULT_SKIN), skins + 1, DEFAULT_SKIN)
+	a.hair_color = _pick(d.get("hair_color", 0), HAIR_COLOR_NAMES.size() + 1, 0)
 	a.facial_hair = _pick(d.get("facial_hair", 0), FACIAL_HAIR_NAMES.size(), 0) if a.sex == 0 else 0
-	a.eye_color = _pick(d.get("eye_color", 0), EYE_COLOR_NAMES.size(), 0)
+	a.jewelry = _pick(d.get("jewelry", 0), JEWELRY_NAMES.size(), 0) if a.sex == 1 else 0
+	a.jewelry_color = _pick(d.get("jewelry_color", 0), JEWELRY_COLOR_NAMES.size() + 1, 0)
+	a.eye_color = _pick(d.get("eye_color", 0), EYE_COLOR_NAMES.size() + 1, 0)
 	a.markings = _pick(d.get("markings", 0), MARKING_NAMES.size(), 0)
-	a.marking_color = _pick(d.get("marking_color", 0), MARKING_COLOR_NAMES.size(), 0)
-	a.clothes_color = _pick(d.get("clothes_color", 0), CLOTHES_COLOR_NAMES.size(), 0)
-	a.armor_dye = _pick(d.get("armor_dye", 0), ARMOR_DYE_NAMES.size(), 0)
+	a.marking_color = _pick(d.get("marking_color", 0), MARKING_COLOR_NAMES.size() + 1, 0)
+	a.clothes_color = _pick(d.get("clothes_color", 0), CLOTHES_COLOR_NAMES.size() + 1, 0)
+	a.armor_dye = _pick(d.get("armor_dye", 0), ARMOR_DYE_NAMES.size() + 1, 0)
+	var saved: Variant = d.get("custom", {})
+	if saved is Dictionary:
+		for part in COLOR_PARTS:
+			if saved.has(part) and saved[part] is String and Color.html_is_valid(saved[part]):
+				a.custom[part] = saved[part]
 	if not d.has("markings"):
 		a._from_old_faces()
 	return a
@@ -105,6 +130,34 @@ static func _pick(value: Variant, count: int, fallback: int) -> int:
 ## Whether the marking color shows on the current marking.
 func marking_takes_color() -> bool:
 	return markings >= FIRST_COLORED_MARKING
+
+
+## How many named choices a color part has (the custom color is the next).
+func named_count(part: String, skins: int) -> int:
+	match part:
+		"skin": return skins
+		"hair_color": return HAIR_COLOR_NAMES.size()
+		"eye_color": return EYE_COLOR_NAMES.size()
+		"marking_color": return MARKING_COLOR_NAMES.size()
+		"clothes_color": return CLOTHES_COLOR_NAMES.size()
+		"armor_dye": return ARMOR_DYE_NAMES.size()
+		"jewelry_color": return JEWELRY_COLOR_NAMES.size()
+	return 0
+
+
+## Whether the color part shows its custom color.
+func is_custom(part: String, skins: int) -> bool:
+	return int(get(part)) >= named_count(part, skins) and custom.has(part)
+
+
+func custom_color(part: String) -> Color:
+	return Color.html(custom.get(part, "#ffffff"))
+
+
+## Makes `color` the part's custom color and picks it.
+func set_custom(part: String, color: Color, skins: int) -> void:
+	custom[part] = "#" + color.to_html(false)
+	set(part, named_count(part, skins))
 
 
 func face_name() -> String:

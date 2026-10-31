@@ -19,7 +19,7 @@ extends SceneTree
 ## drops: potions and coins on the floor; pickers: the Characters screen's
 ## weapon (page=weapons), armor or Skill pickers; card: a tutorial card
 ## (lesson=<number, 1 based>); creator: the character creator (step=archetype|face|hair|outfit|name,
-## sex=1, hair=3, markings=3, facing=1, edit=1 for a character already made).
+## sex=1, hair=3, markings=3, jewelry=7, custom=hair_color:40a0c0, modal=1 (the color picker), facing=1, edit=1 for a character already made).
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
 const GemSmith := preload("res://scripts/game/gem_smith.gd")
@@ -279,11 +279,17 @@ func _process(_delta: float) -> bool:
 		var creator: CharacterCreator = _screen._creator
 		if _args.has("archetype") and _args.get("edit", "") != "1":
 			creator.choose_archetype(ARCHETYPES.archetypes[int(_args["archetype"])])
-		for part in ["sex", "face", "hair", "skin", "eye_color", "markings", "hair_color", "facial_hair", "armor_dye", "clothes_color", "marking_color"]:
+		for part in ["sex", "face", "hair", "skin", "eye_color", "markings", "hair_color", "facial_hair", "armor_dye", "clothes_color", "marking_color", "jewelry", "jewelry_color"]:
 			if _args.has(part):
 				creator.pick(part, int(_args[part]))
+		if _args.has("custom"):
+			# custom=<color part>:<hex>, like hair_color:40a0c0
+			var pair: PackedStringArray = _args["custom"].split(":")
+			creator.look.set_custom(pair[0], Color("#" + pair[1]), creator.RIG.skin_tones.size())
 		if _args.has("facing"):
 			creator.facing = int(_args["facing"])
+		if _args.get("modal", "") == "1":
+			ColorPrompt.ask(creator, "Custom color", Color("#40a0c0"), func(_c, _ok): pass)
 		creator.go_to({"archetype": 0, "face": 1, "hair": 2, "outfit": 3, "name": 4}[_args.get("step", "face")])
 		creator._zoom_to(1.0 if creator.step in [1, 2] else 0.0, false)
 		creator._redraw_preview()

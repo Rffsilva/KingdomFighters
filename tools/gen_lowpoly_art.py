@@ -35,9 +35,10 @@ def standing():
 
 ANCHOR_Z = {"legs": 0, "body": H.HIP_Z, "head": H.NECK_Z, "hair": H.NECK_Z}
 SEXES = ["male", "female"]
-FACES = 5
+FACES = 10
 HAIRS = 10
-FACIAL_HAIR = 5
+FACIAL_HAIR = 10
+JEWELRY = 11
 MARKINGS = 5
 # How much wider and deeper than modeled each part is drawn (the user,
 # 2026-10-22: "make them 30% more bulkier", then "50% up from the original"); heights are unchanged. The rig's
@@ -133,14 +134,14 @@ def job_face(sex, face, d):
 def job_overlay(kind, sex, index, d):
     """Facial hair (men) or a marking, over the face (face 0's skull hides
     what is behind the head)."""
-    mesh = looks.facial_hair_mesh(index) if kind == "beard" else looks.marking_mesh(index)
+    mesh = {"beard": looks.facial_hair_mesh, "jewel": looks.jewelry_mesh, "mark": looks.marking_mesh}[kind](index)
     if mesh is None:
         return
     s = standing()
     s["head"] = looks.face_mesh(sex, 0)
     s["body"] = H.base_body(sex)
     # Markings are painted on the skin: no outline of their own.
-    save(render_part("head", mesh, d, s, force=True, outline=kind == "beard"), "human", SEXES[sex],
+    save(render_part("head", mesh, d, s, force=True, outline=kind != "mark"), "human", SEXES[sex],
          "%s_%d_%s.png" % (kind, index, d))
 
 
@@ -216,8 +217,20 @@ def base_jobs():
             jobs += [(job_hair, (sex, i, d)) for i in range(HAIRS)]
             jobs += [(job_overlay, ("mark", sex, i, d)) for i in range(MARKINGS)]
         jobs += [(job_overlay, ("beard", 0, i, d)) for i in range(FACIAL_HAIR)]
+        jobs += [(job_overlay, ("jewel", 1, i, d)) for i in range(JEWELRY)]
         for f in range(H.WALK_FRAMES + 1):
             jobs.append((job_base_legs, (d, f)))
+    return jobs
+
+
+def new_look_jobs():
+    """Only the faces, facial hair and jewelry added after the first ten faces."""
+    jobs = []
+    for d in H.DIRS:
+        for sex in range(len(SEXES)):
+            jobs += [(job_face, (sex, i, d)) for i in range(5, FACES)]
+        jobs += [(job_overlay, ("beard", 0, i, d)) for i in range(5, FACIAL_HAIR)]
+        jobs += [(job_overlay, ("jewel", 1, i, d)) for i in range(JEWELRY)]
     return jobs
 
 
@@ -325,6 +338,8 @@ def main(groups):
     jobs = []
     if not groups or "base" in groups:
         jobs += base_jobs()
+    if groups and "newlooks" in groups and "base" not in groups:
+        jobs += new_look_jobs()
     if groups and "hair" in groups and "base" not in groups:
         jobs += hair_jobs()
     if not groups or "goblin" in groups:
