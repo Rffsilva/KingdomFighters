@@ -262,6 +262,8 @@ func test_a_carpet_lays_tiles_along_the_way() -> void:
 	var carpet := _skill(&"fire_carpet", 8, 30, 10)
 	carpet.no_hitbox = true
 	carpet.move_distance = 150
+	carpet.move_start = 8
+	carpet.move_frames = 30
 	carpet.trail_action = tile
 	carpet.trail_interval = 10
 	var sim := _sim(carpet, 400)
