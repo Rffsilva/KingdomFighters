@@ -36,6 +36,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ready · **Size:** S · **Waiting for:** nothing
   **Status:** on request · **Size:** S · **Waiting for:** Ricardo (a balance question)
 
+## Class identity and the Skill chart (decided 2026-10-31, design: [design/class-identity.md](design/class-identity.md))
+- [ ] **Chart: Duration and Utility** (added 2026-10-31, class identity thread): CC leaves the star chart and joins Utility (CC / Buff / Heal parts), Duration takes its axis; `tools/skill_chart.py`, `data/skill_charts.json`, `skill-charts.md`, the chart image and view, `skill_purposes.py`, Glossary. **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Sim rules for the new uniques and Duration Skills** (added 2026-10-31): Hyperarmor (damage Decreased while a Skill runs), party-wide Mark, Familiars (max 2 per player), carpet zones, orbiting projectiles; tests, rollback safe. **Status:** blocked · **Size:** L · **Waiting for:** Chart: Duration and Utility
+- [ ] **Skill pool redo for all 10 archetypes** (added 2026-10-31): 40 / 24-25 / 12 per archetype to the sway table and uniques; hybrids split by parent side, raffle skews. **Status:** blocked · **Size:** XL · **Waiting for:** Sim rules for the new uniques and Duration Skills
+- [ ] **Balance pass after the pool redo** (added 2026-10-31). **Status:** on request · **Size:** M · **Waiting for:** Ricardo asking
+
 ## Skill upgrades (built 2026-10-27, design: [design/skill-upgrades.md](design/skill-upgrades.md))
 - [x] **Respec of Skill upgrades** (built 2026-10-27, Ricardo: free, at the Trainer, per tree or all): see [design/skill-upgrades.md](design/skill-upgrades.md).
 - [ ] **Signature trees**: hand-made upgrade trees for the best-loved Skills (a Skill's own Mutation instead of the shared shape), and Skill mutations that need new sim rules (a second hit, an explosion on hit). The shared templates in `tools/gen_skill_upgrades.py` are what every Skill uses now. **Status:** on request · **Size:** L · **Waiting for:** Ricardo's pick of Skills after play. (added 2026-10-27)
