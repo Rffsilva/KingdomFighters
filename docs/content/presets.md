@@ -1,6 +1,6 @@
 # Presets
 
-Written by `tools/gen_presets.py` (2026-10-28). 20 level 30 characters, one for each main hand weapon family:
+Written by `tools/gen_presets.py` (2026-10-28). 20 level 30 characters, one for each main hand weapon family, and a 21st that dual wields:
 each picks an archetype, a main hand (and an off hand when it is one-handed), the armor set of the same tier,
 a stat spread (180 points) that meets every requirement, and Skills its weapons can use: 10 Specials, 6 Supers and
 3 Ultimates learned, 2 + 1 + 1 equipped. No gems or upgrade levels. The first is the Training Room's starting loadout.
@@ -27,3 +27,4 @@ a stat spread (180 points) that meets every requirement, and Skills its weapons 
 | Assassin Kris | Assassin | Wraith Kris (T4) | Stormfeather Buckler | Gloam Wraith | Int 72, Prec 90, Dex 18 | Witchfire Knife, Black Ice Glide, Deathfrost Requiem, Absolute Zero | A rime kris and a buckler: a fast duelist. |
 | Scholar Scroll | Scholar | Scroll of Ages (T4) | Starheart Catalyst | Archivist | Int 90, Spirit 72, Dex 18 | Wintry Margin, Glyph Bolt, Winter's Codex, Time Warp | A litany scroll and a catalyst: a spell caster. |
 | Monk Wraps | Monk | Wraps of Light (T4) | Blazing Ankh | Ascended | Prec 81, Spirit 90, Dex 9 | Great Monastery Bell, Saffron Ember, Heaven's Gong, Eye of the Storm | Dawnfist wraps and a seal: a martial artist with Health. |
+| Assassin Twin Kris | Assassin | Wraith Kris (T4) | Wraith Kris | Gloam Wraith | Int 72, Prec 90, Dex 18 | Witchfire Knife, Black Ice Glide, Deathfrost Requiem, Absolute Zero | Two rime kris: parries with the off hand blade and strikes fast. |

@@ -30,6 +30,8 @@ func _init() -> void:
 		test_the_off_hand_needs_half_the_requirement,
 		test_the_chest_offers_one_handed_weapons_for_the_off_hand,
 		test_the_same_weapon_in_both_hands_is_two_pieces,
+		test_a_preset_dual_wields,
+		test_chest_rolls_give_one_handed_weapons_for_the_off_hand,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -155,3 +157,31 @@ func test_the_same_weapon_in_both_hands_is_two_pieces() -> void:
 	d["weapons"] = [HAMMER.resource_path, HAMMER.resource_path]
 	var loaded := CharacterSheet.from_dict(d)
 	_check(loaded.owned.count(HAMMER) == 2, "an old save is repaired on load")
+
+
+func test_a_preset_dual_wields() -> void:
+	var catalog = load("res://data/training_catalog.tres")
+	var found := 0
+	for p in catalog.presets:
+		var off: WeaponData = p.off_hand
+		if off and off.can_off_hand():
+			found += 1
+			_check(off.requirements_met(p, true), "%s meets its off hand weapon's requirement" % p.display_name)
+			_check(p.weapon and not p.weapon.two_handed, "%s has a one-handed main hand" % p.display_name)
+	_check(found >= 1, "a preset has a one-handed weapon in the off hand")
+
+
+func test_chest_rolls_give_one_handed_weapons_for_the_off_hand() -> void:
+	var config: ChestConfig = load("res://data/loot/chest_config.tres")
+	var pool: GearPool = load("res://data/loot/gear_pool.tres")
+	var chest := load("res://scripts/game/gear_chest.gd")
+	var dual := 0
+	for s in 300:
+		var loot := ChestRoller.roll(config, pool, 4, ChestConfig.Difficulty.EASY, &"assassin", s, 0)
+		for piece in loot.gear:
+			var w := piece.item as WeaponData
+			if w and w.can_off_hand():
+				dual += 1
+				_check(w in chest.choices(1), "%s can be worn in the off hand" % w.display_name)
+				break
+	_check(dual > 0, "chests roll weapons that go in the off hand")
