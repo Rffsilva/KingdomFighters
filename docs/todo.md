@@ -271,6 +271,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** should the tour also have an Online part (duel marks, stands, going down with friends)? Recommended: not yet, wait until Online play settles.
 
 ## Art (see [design/art-style.md](design/art-style.md))
+
+- [ ] **Castle courtyard: browser eyes** (added 2026-10-31, thread "Rebuild courtyard as a castle"; design: [design/art-style.md](design/art-style.md)): the castle look (roads, towers, curtain wall) was checked in headless screenshots only; check in a real browser that the south towers don't crowd the bottom HUD and the pale road isn't too bright against the fighters. **Status:** ask **Size:** small **Waiting for:** Ricardo's browser eyes. **Ask:** is the road too bright? Recommend: keep, and darken `_paving`'s tones if it is.
 - [ ] Family color swaps, ink splashes, blinking. (environment art: floors, walls and chests built 2026-10-25 by the art review, the rest is below; added 2026-10-25; the other defenses on the HUD built 2026-10-25, archetype gear built with the gear tiers)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** which of these first? Recommended: family color swaps, since they make a family read as a family in Versus.
