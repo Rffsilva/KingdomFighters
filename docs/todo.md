@@ -209,9 +209,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] The **hybrid weapon families** and a **carry capacity penalty** (equip weight is only counted and shown). (added 2026-10-25; damage types dropped from this entry 2026-10-28, the game has one damage type)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** does being near the carry limit slow the dodge (souls-like equip load)? Recommended: add the equip load slowdown as a number that starts at 0.
-- [ ] **Holy defence: Vestments Health scales with level** (Vestments' flat Health, +60 to +180, is worth x1.3 at level 1 but only x1.07 to x1.21 at level 30, far below Plate's x1.16 to x1.60). (added 2026-10-31, thread "Ideate defence form for Holy"; design: [soft-classes/defenses.md](design/soft-classes/defenses.md#health-vestments-spirit); analysis: project files `holy-defence/proposal.md`)
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** should Vestments Increase max Health by a percentage (about 15 / 30 / 45 / 60% per tier, optionally also more Health from heals) instead of adding flat Health? Recommended: yes, no Health stat, no Spirit Health; tune in a balance pass when asked.
+- [ ] **Percent Health armor** (decided 2026-10-31): Vestments, Templar Mail (Crusader) and Pilgrim Wraps (Monk) give **Percent Health** instead of flat Health (Proposed 15 / 30 / 45 / 60% a tier, hybrids half; Runecloth too, to ask). Flat Health was worth x1.3 at level 1 but only x1.07 to x1.21 at level 30. (added 2026-10-31, thread "Ideate defence form for Holy"; design: [soft-classes/defenses.md](design/soft-classes/defenses.md#health-vestments-spirit); full touchpoint list: project files `holy-defence/build-plan.md`)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Health stat** (decided 2026-10-31; Proposed name Vitality, +4 flat Health per effective point): a 7th stat, added last in every stat list; max Health = (base + levels + stat + Add Health gems) x (1 + Percent Health). Touches the sheet and its codes, creator, level-up, Training Room, server vault, race fighters, tests and docs (list in `holy-defence/build-plan.md`). (added 2026-10-31, same thread)
+  **Status:** blocked · **Size:** L · **Waiting for:** Percent Health armor
 
 ## Item icons (see [design/item-icons.md](design/item-icons.md))
 - [x] **Item icons, stage 1** (built 2026-10-25): the icon system, every weapon and armor piece, the gear chest's Equipment tab, icons in the Training Room's Character tab.
