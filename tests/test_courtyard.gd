@@ -74,6 +74,8 @@ func _test_layout() -> void:
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
 	_check(not LAYOUT.in_pen(LAYOUT.spawn), "the character starts outside the pen")
 	_check(LAYOUT.pen_gate_bottom - LAYOUT.pen_gate_top > 2 * r + 20, "the pen's gate fits a fighter")
+	_check(LAYOUT.pen_gate_bottom - LAYOUT.pen_gate_top >= 4 * r, "the pen's gate is wide enough to walk out without aiming")
+	_check(LAYOUT.pen_gate_top > LAYOUT.pen.position.y and LAYOUT.pen_gate_bottom < LAYOUT.pen.end.y, "the gate is in the fence's west side")
 	var ids := []
 	for s in LAYOUT.spots():
 		ids.append(s.id)
