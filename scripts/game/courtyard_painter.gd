@@ -177,11 +177,11 @@ func draw_ground(canvas: CanvasItem) -> void:
 			TerrainArt.draw_floor(canvas, rect, pick + xs / step, tone, Vector2(float(x1 - x) / step, float(y1 - y) / step))
 	# The pen: packed earth, scuffed.
 	var pen := Rect2(layout.pen.grow(layout.fence_thickness))
-	canvas.draw_colored_polygon(_ground_rect(pen), style.dirt)
+	_earth(canvas, pen, style.dirt)
 	for k in 40:
 		var p := pen.position + Vector2(fmod(k * 97.0, pen.size.x), fmod(k * 61.0 + 13.0, pen.size.y))
 		var r := 4.0 + fmod(k * 7.0, 9.0)
-		canvas.draw_colored_polygon(_facet(at(p), r, k), style.dirt_dark)
+		TerrainArt.draw_prop(canvas, "prop_scuff_%d" % (k % 2), at(p), style.dirt_dark, Vector2.ONE * (r / 9.0))
 	_draw_duel_ground(canvas)
 	for door in layout.yard_doors():
 		_draw_yard_floor(canvas, door.id, layout.yard_rect(door.x))
@@ -254,7 +254,7 @@ func _draw_yard_floor(canvas: CanvasItem, id: StringName, yard: Rect2) -> void:
 ## the middle (the marks are props, they light up).
 func _draw_duel_ground(canvas: CanvasItem) -> void:
 	var ground := Rect2(layout.duel_ground.grow(layout.fence_thickness))
-	canvas.draw_colored_polygon(_ground_rect(ground), style.grace_dark.lerp(style.dirt, 0.55))
+	_earth(canvas, ground, style.grace_dark.lerp(style.dirt, 0.55))
 	var center := ground.get_center()
 	var gold := Color(style.grace, 0.22)
 	for k in 3:
@@ -267,22 +267,19 @@ func _draw_duel_ground(canvas: CanvasItem) -> void:
 		canvas.draw_polyline(ring, gold if k == 1 else Color(style.dirt_dark, 0.5), 3.0 if k == 1 else 2.0)
 	for k in 36:
 		var p := ground.position + Vector2(fmod(k * 83.0, ground.size.x), fmod(k * 59.0 + 11.0, ground.size.y))
-		canvas.draw_colored_polygon(_facet(at(p), 4.0 + fmod(k * 5.0, 8.0), k), Color(style.dirt_dark, 0.7))
+		TerrainArt.draw_prop(canvas, "prop_scuff_%d" % (k % 2), at(p), Color(style.dirt_dark, 0.7),
+			Vector2.ONE * ((4.0 + fmod(k * 5.0, 8.0)) / 9.0))
+
+
+## Packed earth (or sand) over a courtyard rectangle, from the earth texture.
+func _earth(canvas: CanvasItem, r: Rect2, color: Color) -> void:
+	var a := at(r.position)
+	TerrainArt.draw_earth(canvas, Rect2(a, at(r.end) - a), color)
 
 
 func _ground_rect(r: Rect2) -> PackedVector2Array:
 	return PackedVector2Array([at(r.position), at(Vector2(r.end.x, r.position.y)), at(r.end),
 		at(Vector2(r.position.x, r.end.y))])
-
-
-## A small faceted blob around `c`, squashed like the ground.
-func _facet(c: Vector2, r: float, seed: int) -> PackedVector2Array:
-	var pts := PackedVector2Array()
-	var sides := 5 + seed % 3
-	for k in sides:
-		var a := TAU * k / sides + seed
-		pts.append(c + Vector2(cos(a), sin(a) * 0.8) * r * (0.8 + fmod(seed * 0.37 + k * 0.53, 0.4)))
-	return pts
 
 
 # --- Props ---
@@ -526,6 +523,9 @@ const DOOR_LOOKS := {
 		"flame": Color("8fd3e8"), "icon": &"globe"},
 }
 const SIGN_SIZE := Vector2(176, 38)
+## The gate arch model's half width and height (opening plus frame), in pixels.
+const GATE_ARCH_HALF := 82.0
+const GATE_ARCH_HEIGHT := 106.0
 const YARD_WALL_HEIGHT := 128.0
 const YARD_LABELS := {&"online": "ONLINE STAGING", &"arena": "ARENA STAGING", &"duel_pit": "DUEL PIT STAGING",
 	&"dungeon": "STAGING AREA"}
@@ -564,9 +564,8 @@ func _draw_door(canvas: CanvasItem, x: int, id: StringName) -> void:
 		&"online":
 			canvas.draw_line(foot + Vector2(0, -DOOR_HEIGHT + 4), foot + Vector2(0, -DOOR_HEIGHT + 24), style.iron, 2.0)
 			var lamp := foot + Vector2(0, -DOOR_HEIGHT + 36)
-			_poly(canvas, PackedVector2Array([lamp + Vector2(-8, -10), lamp + Vector2(8, -10), lamp + Vector2(6, 10),
-				lamp + Vector2(-6, 10)]), style.iron, 1.0)
 			canvas.draw_circle(lamp, 5.0, look.flame)
+			TerrainArt.draw_prop(canvas, "prop_lantern", lamp, Color.WHITE, Vector2.ONE, false)
 			for side in [-1.0, 1.0]:
 				_draw_pennant(canvas, foot + Vector2(side * (half + thick + 14), -DOOR_HEIGHT - 6), look.board)
 	if lit:
@@ -580,17 +579,9 @@ func _draw_door(canvas: CanvasItem, x: int, id: StringName) -> void:
 ## The gate's frame: two pillars and an arch over them, thick `t`, with the
 ## opening left empty.
 func _gate_frame(canvas: CanvasItem, foot: Vector2, half: float, spring: float, t: float, color: Color) -> void:
-	var inner := PackedVector2Array()
-	var outer := PackedVector2Array()
-	for k in 9:
-		var a := PI + PI * k / 8.0
-		inner.append(foot + Vector2(cos(a) * half, -spring + sin(a) * half))
-		outer.append(foot + Vector2(cos(a) * (half + t), -spring + sin(a) * (half + t)))
-	for side in [-1.0, 1.0]:
-		_poly(canvas, PackedVector2Array([foot + Vector2(side * half, 0), foot + Vector2(side * (half + t), 0),
-			foot + Vector2(side * (half + t), -spring), foot + Vector2(side * half, -spring)]), color)
-	for k in 8:
-		_poly(canvas, PackedVector2Array([inner[k], outer[k], outer[k + 1], inner[k + 1]]), color.lightened(0.06 * (k % 2)), 1.0)
+	# The cut-stone arch model, stretched when the door is not the model's size.
+	var scale := Vector2((half + t) / GATE_ARCH_HALF, (spring + half + t) / GATE_ARCH_HEIGHT)
+	TerrainArt.draw_prop(canvas, "prop_gate_arch", foot, color, scale)
 
 
 ## The two leaves of a double door swung open against the wall.
@@ -611,7 +602,7 @@ func _draw_pennant(canvas: CanvasItem, top: Vector2, color: Color) -> void:
 ## big letters (it stays readable on a phone). It lights up with the door.
 func _draw_door_sign(canvas: CanvasItem, center: Vector2, look: Dictionary, lit: bool) -> void:
 	var board := Rect2(center - SIGN_SIZE / 2.0, SIGN_SIZE)
-	_poly(canvas, _rect(board), look.board)
+	_textured(canvas, _rect(board), "prop_wood_top", look.board)
 	var trim: Color = style.grace if lit else look.trim
 	canvas.draw_rect(board.grow(-3), trim, false, 2.0)
 	for corner in [board.position, Vector2(board.end.x, board.position.y), board.end, Vector2(board.position.x, board.end.y)]:
@@ -667,25 +658,12 @@ func _draw_well(canvas: CanvasItem) -> void:
 	var rx := r.size.x / 2.0
 	var ry := r.size.y / 2.0 * ArenaView.Y_SCALE
 	var up := Vector2(0, -WELL_HEIGHT)
-	var body := PackedVector2Array()
-	for k in 13:
-		var a := PI * k / 12.0
-		body.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	for k in 13:
-		var a := PI - PI * k / 12.0
-		body.append(c + up + Vector2(cos(a) * rx, sin(a) * ry))
-	_poly(canvas, body, style.keep_stone)
-	for k in range(1, 12, 2):
-		var a := PI * k / 12.0
-		var p := c + Vector2(cos(a) * rx, sin(a) * ry)
-		canvas.draw_line(p, p + up, style.keep_dark, 1.5)
-	var rim := PackedVector2Array()
+	# The stone ring is a low-poly model; the water lies in its hollow.
+	TerrainArt.draw_prop(canvas, "prop_well_ring", c, style.keep_stone.lightened(0.1), Vector2(rx / 55.0, ry / 27.5))
 	var water := PackedVector2Array()
 	for k in 16:
 		var a := TAU * k / 16.0
-		rim.append(c + up + Vector2(cos(a) * rx, sin(a) * ry))
 		water.append(c + up + Vector2(cos(a) * rx * 0.72, sin(a) * ry * 0.72))
-	_poly(canvas, rim, style.keep_light)
 	_poly(canvas, water, style.water, 1.0)
 	# Posts and roof.
 	for side in [-1.0, 1.0]:
@@ -716,34 +694,13 @@ func _draw_armory(canvas: CanvasItem) -> void:
 	TerrainArt.draw_wood_face(canvas, Rect2(bl.x, bl.y - ARMORY_HEIGHT, br.x - bl.x, ARMORY_HEIGHT), style.wood_dark)
 	canvas.draw_rect(Rect2(bl.x, bl.y - ARMORY_HEIGHT, br.x - bl.x, ARMORY_HEIGHT), style.ink, false, OUTLINE)
 	var width := br.x - bl.x
-	# The weapon rack on the left: a rail with swords and a spear leaning on it.
-	var rack_x := bl.x + width * 0.08
-	var rack_y := bl.y - 4.0
-	_beam(canvas, Vector2(rack_x, rack_y), Vector2(rack_x + width * 0.3, rack_y), style.wood_light, 5.0)
-	_beam(canvas, Vector2(rack_x, rack_y - 18.0), Vector2(rack_x + width * 0.3, rack_y - 18.0), style.wood_light, 4.0)
-	for k in 4:
-		var x := rack_x + 8.0 + k * (width * 0.3 - 12.0) / 3.0
-		if k == 3:
-			canvas.draw_line(Vector2(x, rack_y + 2.0), Vector2(x + 4.0, rack_y - 52.0), style.wood, 3.0)
-			_poly(canvas, PackedVector2Array([Vector2(x + 4.0, rack_y - 52.0), Vector2(x + 1.0, rack_y - 62.0),
-				Vector2(x + 7.0, rack_y - 62.0)]), style.bone, 1.0)
-		else:
-			canvas.draw_line(Vector2(x, rack_y), Vector2(x + 2.0, rack_y - 52.0), style.bone, 3.0)
-			canvas.draw_line(Vector2(x - 5.0, rack_y - 12.0), Vector2(x + 7.0, rack_y - 12.0), style.iron, 3.0)
-			canvas.draw_line(Vector2(x, rack_y - 12.0), Vector2(x, rack_y + 3.0), style.wood, 4.0)
-	# The armor stand on the right: a post, a breastplate, a helm and a shield.
+	# The weapon rack on the left (swords and a spear) and, on the right, the
+	# armor stand with a breastplate and a helm and a round shield: low-poly models.
+	TerrainArt.draw_prop(canvas, "prop_weapon_rack", Vector2(bl.x + width * 0.08 + 30.0, bl.y - 2.0), Color.WHITE,
+		Vector2.ONE, false)
 	var stand := Vector2(br.x - width * 0.2, bl.y - 2.0)
-	_beam(canvas, stand, stand - Vector2(0, 48.0), style.wood, 5.0, "prop_wood_face")
-	_beam(canvas, stand + Vector2(-16, -2), stand + Vector2(16, -2), style.wood, 5.0)
-	_poly(canvas, PackedVector2Array([stand + Vector2(-17, -46), stand + Vector2(17, -46), stand + Vector2(13, -16),
-		stand + Vector2(-13, -16)]), style.iron.lightened(0.25))
-	canvas.draw_line(stand + Vector2(0, -46), stand + Vector2(0, -18), style.iron.darkened(0.3), 2.0)
-	_poly(canvas, PackedVector2Array([stand + Vector2(-9, -48), stand + Vector2(-8, -58), stand + Vector2(0, -64),
-		stand + Vector2(8, -58), stand + Vector2(9, -48)]), style.iron.lightened(0.35))
-	canvas.draw_line(stand + Vector2(-6, -54), stand + Vector2(6, -54), style.ink, 2.0)
-	canvas.draw_circle(stand + Vector2(34, -22), 13.0, style.wood)
-	canvas.draw_arc(stand + Vector2(34, -22), 13.0, 0.0, TAU, 20, style.iron, 2.5)
-	canvas.draw_circle(stand + Vector2(34, -22), 3.5, style.grace)
+	TerrainArt.draw_prop(canvas, "prop_armor_stand", stand, Color.WHITE, Vector2.ONE, false)
+	TerrainArt.draw_prop(canvas, "prop_round_shield", stand + Vector2(34, -22), Color.WHITE, Vector2.ONE, false)
 	# The account's chest in the middle, on the plinth: the low-poly chest.
 	TerrainArt.draw_chest(canvas, Vector2((fl.x + fr.x) / 2.0, fl.y - 14.0), false)
 	# The front posts and the roof: a slab of shingles over the whole
@@ -760,8 +717,8 @@ func _draw_armory(canvas: CanvasItem) -> void:
 	var mid := (fl.x + fr.x) / 2.0
 	var plaque := Rect2(Vector2(mid - 16, fl.y - ARMORY_HEIGHT - 1), Vector2(32, 18))
 	_textured(canvas, _rect(plaque), "prop_cloth", style.health.darkened(0.25), 1.5)
-	canvas.draw_line(plaque.position + Vector2(6, 14), plaque.position + Vector2(26, 4), style.bone, 2.5)
-	canvas.draw_line(plaque.position + Vector2(26, 14), plaque.position + Vector2(6, 4), style.bone, 2.5)
+	TerrainArt.draw_prop(canvas, "prop_crossed_swords", Vector2(plaque.get_center().x, plaque.end.y - 1.0), Color.WHITE,
+		Vector2.ONE, false)
 	if highlight == &"armory":
 		var outline := PackedVector2Array([fl, fr, fr + up, br + up, bl + up, fl + up, fl])
 		canvas.draw_polyline(outline, style.grace, 2.5)
@@ -786,9 +743,10 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 		canvas.draw_line(Vector2(fl.x, y), Vector2(fr.x, y), Color(style.ink, 0.28), 1.5)
 	# A gable of slate over the front, and a cornice under it.
 	var peak := Vector2((fl.x + fr.x) / 2.0, fl.y - BANK_HEIGHT - BANK_GABLE)
-	_poly(canvas, PackedVector2Array([fl + up - Vector2(6, 0), fr + up + Vector2(6, 0), peak]), style.keep_stone.darkened(0.45))
-	_poly(canvas, PackedVector2Array([fl + up - Vector2(6, 0), fr + up + Vector2(6, 0), fr + up + Vector2(6, 8),
-		fl + up + Vector2(-6, 8)]), style.keep_stone.darkened(0.25))
+	_textured(canvas, PackedVector2Array([fl + up - Vector2(6, 0), fr + up + Vector2(6, 0), peak]), "prop_slate",
+		style.keep_stone.darkened(0.45))
+	_textured(canvas, PackedVector2Array([fl + up - Vector2(6, 0), fr + up + Vector2(6, 0), fr + up + Vector2(6, 8),
+		fl + up + Vector2(-6, 8)]), "prop_slate", style.keep_stone.darkened(0.25))
 	# Two pale columns at the corners.
 	for x in [fl.x + 6.0, fr.x - 6.0]:
 		canvas.draw_line(Vector2(x, fl.y), Vector2(x, fl.y + up.y), style.ink, 11.0)
@@ -798,23 +756,12 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 	_poly(canvas, _rect(win), style.ink.lightened(0.05), 2.0)
 	# The teller behind the grille, flipping a coin from hand to hand.
 	_draw_teller(canvas, win)
-	var x := win.position.x + 5.0
-	while x < win.end.x:
-		canvas.draw_line(Vector2(x, win.position.y), Vector2(x, win.end.y), style.iron, 2.5)
-		x += 8.0
-	canvas.draw_line(Vector2(win.position.x, win.position.y + 14.0), Vector2(win.end.x, win.position.y + 14.0), style.iron, 2.5)
+	TerrainArt.draw_stretched(canvas, "prop_grille", win, style.iron)
 	_textured(canvas, _rect(Rect2(win.position + Vector2(-4, win.size.y), Vector2(win.size.x + 8, 6))), "prop_wood_top",
 		style.wood_light, 1.5)
 	# The vault door: a round iron door with a gold ring, three spokes and a hub.
 	var door := Vector2(fl.x + w * 0.74, fl.y - 36.0)
-	canvas.draw_circle(door, 25.0, style.ink)
-	canvas.draw_circle(door, 22.0, style.iron.lightened(0.15))
-	canvas.draw_arc(door, 17.0, 0.0, TAU, 24, style.grace, 3.0)
-	for k in 3:
-		var dir := Vector2.from_angle(k * TAU / 3.0 - PI / 2.0)
-		canvas.draw_line(door, door + dir * 15.0, style.iron.darkened(0.35), 3.0)
-	canvas.draw_circle(door, 6.0, style.grace)
-	canvas.draw_arc(door, 6.0, 0.0, TAU, 12, style.ink, 1.5)
+	TerrainArt.draw_prop(canvas, "prop_vault_door", door, Color.WHITE, Vector2.ONE, false)
 	# The sign: a gold coin on a hanging board.
 	var sign_c := Vector2((fl.x + fr.x) / 2.0, fl.y - BANK_HEIGHT - 8.0)
 	_textured(canvas, _rect(Rect2(sign_c + Vector2(-17, -6), Vector2(34, 22))), "prop_wood_top", style.wood_dark, 1.5)

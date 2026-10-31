@@ -26,7 +26,19 @@ const PROP_ANCHORS := {
 	"prop_spike": Vector2(8.0, 28.0), "prop_torch": Vector2(8.0, 12.0), "prop_chain": Vector2(6.0, 5.0),
 	"prop_headstone": Vector2(13.0, 22.0), "prop_coffin": Vector2(36.0, 22.0), "prop_bone_pile": Vector2(16.0, 16.0),
 	"prop_rubble": Vector2(18.0, 14.0), "prop_mushrooms": Vector2(14.0, 22.0), "prop_candle": Vector2(6.0, 16.0),
+	# The last flat shapes (2026-10-31): ground marks, the dressing's webs and vines, the courtyard's stone ring,
+	# arches, vault door, rack and stand.
+	"prop_bones": Vector2(16.0, 16.0), "prop_scuff_0": Vector2(10.0, 11.0), "prop_scuff_1": Vector2(12.0, 11.0), "prop_puddle": Vector2(13.0, 12.0),
+	"prop_blood": Vector2(17.0, 13.0), "prop_crack": Vector2(20.0, 7.0), "prop_moss": Vector2(18.0, 12.0),
+	"prop_weeds": Vector2(12.0, 16.0), "prop_flowers": Vector2(13.0, 18.0), "prop_mist": Vector2(34.0, 31.0),
+	"prop_lantern": Vector2(9.0, 20.0), "prop_vines_0": Vector2(0.0, 3.0), "prop_vines_1": Vector2(0.0, 3.0),
+	"prop_cobweb": Vector2(1.0, 2.0), "prop_wall_crack": Vector2(5.0, 3.0), "prop_well_ring": Vector2(57.0, 58.0),
+	"prop_weapon_rack": Vector2(32.0, 70.0), "prop_armor_stand": Vector2(19.0, 70.0),
+	"prop_gate_arch": Vector2(84.0, 108.0), "prop_vault_door": Vector2(26.0, 26.0),
+	"prop_round_shield": Vector2(15.0, 15.0), "prop_crossed_swords": Vector2(16.0, 16.0),
 }
+## The packed earth tiles (earth_0..1), drawn like the paving stones.
+const EARTHS := 2
 ## The wood face texture's cell, in screen pixels (4 planks across).
 const WOOD_FACE_SIZE := Vector2(64.0, 32.0)
 
@@ -142,6 +154,32 @@ static func draw_prop(canvas: CanvasItem, key: String, at_point: Vector2, color 
 	var anchor: Vector2 = PROP_ANCHORS[key]
 	canvas.draw_texture_rect(tex, Rect2(at_point - anchor * scale, tex.get_size() / 3.0 * scale), false,
 		tint(color) if tinted else color)
+
+
+## Packed earth (or sand) over `rect`: the earth texture tiled in cells of
+## `cell` screen pixels, the last ones cut, a variant picked from the cell.
+static func draw_earth(canvas: CanvasItem, rect: Rect2, color: Color, cell := Vector2(64.0, 51.0)) -> void:
+	var mod := tint(color)
+	var row := 0
+	var y := rect.position.y
+	while y < rect.end.y - 0.01:
+		var h := minf(cell.y, rect.end.y - y)
+		var col := 0
+		var x := rect.position.x
+		while x < rect.end.x - 0.01:
+			var w := minf(cell.x, rect.end.x - x)
+			var tex := texture("earth_%d" % (absi(col * 7 + row * 3) % EARTHS))
+			canvas.draw_texture_rect_region(tex, Rect2(x, y, w, h),
+				Rect2(0.0, 0.0, w / cell.x * TILE * 3.0, h / cell.y * TILE * 3.0), mod)
+			x += cell.x
+			col += 1
+		y += cell.y
+		row += 1
+
+
+## A prop texture (the grille, the vault door) stretched over `rect` in `color`.
+static func draw_stretched(canvas: CanvasItem, key: String, rect: Rect2, color: Color, tinted := true) -> void:
+	canvas.draw_texture_rect(texture(key), rect, false, tint(color) if tinted else color)
 
 
 ## The iron grille (portcullis) stretched over `rect`.

@@ -219,44 +219,24 @@ func _decal_of(t: Vector2i, i: int) -> int:
 
 func _floor_piece(canvas: CanvasItem, p: DungeonProp, c: Vector2, size: float, h: int, tick: int) -> void:
 	var ys := ArenaView.Y_SCALE
-	var ink := Color(style.ink, 0.7)
 	match p.kind:
 		&"grave":
 			canvas.draw_colored_polygon(_ring(c + Vector2(0, 4), 11.0, 11.0 * ys, h, 8), p.color)
 			TerrainArt.draw_prop(canvas, "prop_headstone", c + Vector2(0, -1), p.color2)
 		&"bones":
-			canvas.draw_line(c + Vector2(-9, -2), c + Vector2(8, 3), p.color, 3.0)
-			canvas.draw_line(c + Vector2(-7, 4), c + Vector2(9, -3), p.color.darkened(0.15), 3.0)
-			for e in [Vector2(-9, -2), Vector2(8, 3), Vector2(-7, 4), Vector2(9, -3)]:
-				canvas.draw_circle(c + e, 2.2, p.color)
-			if h % 3 == 0:
-				canvas.draw_circle(c + Vector2(1, -2), 5.0, p.color2)
-				canvas.draw_circle(c + Vector2(-1.5, -3), 1.3, ink)
-				canvas.draw_circle(c + Vector2(3.5, -3), 1.3, ink)
+			TerrainArt.draw_prop(canvas, "prop_bone_pile" if h % 3 == 0 else "prop_bones", c, p.color)
 		&"bone_pile":
 			TerrainArt.draw_prop(canvas, "prop_bone_pile", c, p.color)
 		&"rubble":
 			TerrainArt.draw_prop(canvas, "prop_rubble", c, p.color)
 		&"puddle":
-			canvas.draw_colored_polygon(_ring(c, size * 0.3, size * 0.3 * ys, h, 9), p.color)
-			canvas.draw_line(c + Vector2(-9, -2), c + Vector2(-2, -3), p.color2, 1.5)
-			canvas.draw_line(c + Vector2(3, 3), c + Vector2(9, 2), p.color2, 1.5)
+			TerrainArt.draw_prop(canvas, "prop_puddle", c, p.color, Vector2.ONE * (size * 0.3 / 12.0))
 		&"blood":
-			canvas.draw_colored_polygon(_ring(c, size * 0.26, size * 0.26 * ys, h, 8), p.color)
-			for k in 3:
-				canvas.draw_circle(c + Vector2(float((h >> (k * 6)) & 31) - 15.0, float((h >> (k * 6 + 3)) & 15) - 7.0),
-					1.8, p.color2)
+			TerrainArt.draw_prop(canvas, "prop_blood", c, p.color, Vector2.ONE * (size * 0.26 / 10.0))
 		&"crack":
-			var pts := PackedVector2Array()
-			for k in 6:
-				pts.append(c + Vector2(-size * 0.4 + size * 0.16 * k, float((h >> (k * 3)) & 7) * 1.4 - 5.0))
-			canvas.draw_polyline(pts, p.color, 2.0)
-			canvas.draw_line(pts[2], pts[2] + Vector2(5, 7), p.color, 1.5)
+			TerrainArt.draw_prop(canvas, "prop_crack", c, p.color, Vector2.ONE * (size * 0.8 / 34.0))
 		&"moss":
-			for k in 3:
-				var o := Vector2(float((h >> (k * 5)) & 31) - 15.0, float((h >> (k * 5 + 1)) & 15) - 7.0) * 0.9
-				canvas.draw_colored_polygon(_ring(c + o, 8.0, 5.0, h + k, 6), p.color)
-				canvas.draw_circle(c + o + Vector2(1, -1), 1.6, p.color2)
+			TerrainArt.draw_prop(canvas, "prop_moss", c, p.color)
 		&"coffin":
 			TerrainArt.draw_prop(canvas, "prop_coffin", c, p.color)
 		&"candles":
@@ -266,20 +246,16 @@ func _floor_piece(canvas: CanvasItem, p: DungeonProp, c: Vector2, size: float, h
 				TerrainArt.draw_prop(canvas, "prop_candle", c + o + Vector2(0, 2), p.color)
 				canvas.draw_colored_polygon(_flame(c + o + Vector2(0, -6), 6.0 + f, 2.2, f), p.color2)
 		&"flowers":
-			for k in 5:
-				var o := Vector2(float((h >> (k * 4)) & 31) - 15.0, float((h >> (k * 4 + 2)) & 15) - 7.0) * 0.8
-				canvas.draw_line(c + o, c + o + Vector2(0, -4), Color(style.stamina, 0.8), 1.5)
-				canvas.draw_circle(c + o + Vector2(0, -5), 2.0, p.color if k % 2 == 0 else p.color2)
+			TerrainArt.draw_prop(canvas, "prop_flowers", c + Vector2(-6, 2), p.color)
+			TerrainArt.draw_prop(canvas, "prop_flowers", c + Vector2(6, -3), p.color2)
 		&"weeds":
-			for k in 5:
-				var o := Vector2(float((h >> (k * 4)) & 31) - 15.0, float((h >> (k * 4 + 2)) & 15) - 7.0) * 0.8
-				var lean := float(k - 2) * 1.6
-				canvas.draw_line(c + o, c + o + Vector2(lean, -7), p.color if k % 2 == 0 else p.color2, 2.0)
+			TerrainArt.draw_prop(canvas, "prop_weeds", c + Vector2(-6, 2), p.color)
+			TerrainArt.draw_prop(canvas, "prop_weeds", c + Vector2(6, -3), p.color2)
 		&"mushrooms":
 			TerrainArt.draw_prop(canvas, "prop_mushrooms", c + Vector2(0, 2), p.color)
 		&"mist":
 			var drift := Vector2(sin(float(tick) * MIST_DRIFT + float(h % 13)) * 14.0, 0.0)
-			canvas.draw_colored_polygon(_ring(c + drift, size * 1.0, size * 1.0 * ys, h, 10), p.color)
+			TerrainArt.draw_prop(canvas, "prop_mist", c + drift, p.color, Vector2.ONE * (size / 32.0))
 
 
 ## A faceted blob around `c` with `sides` corners, each pulled in or out by `h`.
@@ -330,10 +306,9 @@ func _wall_piece(canvas: CanvasItem, p: DungeonProp, foot: Vector2, h: int, tick
 		&"lantern":
 			var f := _flicker(tick, h)
 			canvas.draw_line(foot + Vector2(0, -wall_height - 6), foot + Vector2(0, -wall_height - 16), style.iron, 1.5)
-			var box := Rect2(foot + Vector2(-5, -wall_height - 16), Vector2(10, 12))
-			canvas.draw_rect(box, Color(p.color2, 0.85 + 0.1 * f))
-			canvas.draw_rect(box, p.color, false, 2.0)
-			canvas.draw_line(box.position + Vector2(5, 0), box.position + Vector2(5, 12), p.color, 1.5)
+			var glass := Rect2(foot + Vector2(-5, -wall_height - 16), Vector2(10, 12))
+			canvas.draw_rect(glass, Color(p.color2, 0.85 + 0.1 * f))
+			TerrainArt.draw_prop(canvas, "prop_lantern", glass.get_center(), Color.WHITE, Vector2.ONE, false)
 		&"banner":
 			var w := 8.0
 			canvas.draw_line(foot + Vector2(-w - 2, top + 1), foot + Vector2(w + 2, top + 1), style.iron, 3.0)
@@ -358,27 +333,15 @@ func _wall_piece(canvas: CanvasItem, p: DungeonProp, foot: Vector2, h: int, tick
 			canvas.draw_rect(box, ink, false, 1.5)
 		&"crack":
 			var x := foot.x + float(h % 17) - 8.0
-			var pts := PackedVector2Array([Vector2(x, top), Vector2(x - 3, top + 6), Vector2(x + 2, top + 11),
-				Vector2(x - 2, top + 17), Vector2(x, foot.y)])
-			canvas.draw_polyline(pts, p.color, 2.5)
-			canvas.draw_polyline(pts, p.color2, 1.0)
+			TerrainArt.draw_prop(canvas, "prop_wall_crack", Vector2(x, top), p.color, Vector2(1.0, wall_height / 22.0))
 		&"chains":
 			for k in 2:
 				TerrainArt.draw_prop(canvas, "prop_chain", Vector2(foot.x + float(k) * 14.0 - 7.0, top + 3.0),
 					style.iron.lightened(0.1))
 		&"vines":
-			for k in 4:
-				var x := foot.x - 18.0 + float(k) * 11.0 + float((h >> (k * 3)) & 3)
-				var len := 8.0 + float((h >> (k * 2 + 5)) & 7) * 1.6
-				canvas.draw_line(Vector2(x, top - 2), Vector2(x + 1, top + len), p.color, 2.0)
-				canvas.draw_circle(Vector2(x + 2, top + len * 0.6), 2.2, p.color2)
-				canvas.draw_circle(Vector2(x - 1, top + len), 2.0, p.color2)
+			TerrainArt.draw_prop(canvas, "prop_vines_%d" % (h % 2), Vector2(foot.x - 22.0, top - 2.0), p.color2)
 		&"cobweb":
-			var o := Vector2(foot.x - 30.0, top)
-			for d in [Vector2(20, 0), Vector2(15, 12), Vector2(6, 19)]:
-				canvas.draw_line(o, o + d, p.color, 1.0)
-			canvas.draw_polyline(PackedVector2Array([o + Vector2(10, 0), o + Vector2(8, 6), o + Vector2(3, 10)]), p.color, 1.0)
-			canvas.draw_polyline(PackedVector2Array([o + Vector2(16, 0), o + Vector2(12, 9), o + Vector2(5, 15)]), p.color, 1.0)
+			TerrainArt.draw_prop(canvas, "prop_cobweb", Vector2(foot.x - 30.0, top), p.color)
 
 
 func _flicker(tick: int, h: int) -> float:

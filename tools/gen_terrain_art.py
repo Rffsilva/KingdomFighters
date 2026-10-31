@@ -33,6 +33,17 @@ FLAT_PROPS = {
     "prop_carving_0": (lambda: props.carving(0), (16, 14)),
     "prop_carving_1": (lambda: props.carving(1), (16, 14)),
     "prop_carving_2": (lambda: props.carving(2), (16, 14)),
+    "prop_slate": (lambda: props.slate(), (96, 24)),
+    "prop_grille": (lambda: props.grille(), (48, 38)),
+    "earth_0": (lambda: props.earth_tile(3), (64, 64)),
+    "earth_1": (lambda: props.earth_tile(8), (64, 64)),
+}
+# Flat (straight on) standing models: name -> (model, canvas size, anchor).
+FRONT_PROPS = {
+    "prop_gate_arch": (lambda: props.gate_arch(), (168, 110), (84, 108)),
+    "prop_vault_door": (lambda: props.vault_door(), (52, 52), (26, 26)),
+    "prop_round_shield": (lambda: props.round_shield(), (30, 30), (15, 15)),
+    "prop_crossed_swords": (lambda: props.crossed_swords(), (32, 18), (16, 16)),
 }
 MODEL_PROPS = {
     "prop_spike": (lambda: props.spike(), (16, 30), (8, 28)),
@@ -44,6 +55,24 @@ MODEL_PROPS = {
     "prop_rubble": (lambda: props.rubble(), (36, 22), (18, 14)),
     "prop_mushrooms": (lambda: props.mushrooms(), (28, 28), (14, 22)),
     "prop_candle": (lambda: props.candle(), (12, 20), (6, 16)),
+    "prop_bones": (lambda: props.bone_pile(skull=False), (32, 24), (16, 16)),
+    "prop_scuff_0": (lambda: props.scuff(0), (20, 16), (10, 11)),
+    "prop_scuff_1": (lambda: props.scuff(1), (24, 16), (12, 11)),
+    "prop_puddle": (lambda: props.puddle(), (26, 22), (13, 12)),
+    "prop_blood": (lambda: props.blood(), (34, 24), (17, 13)),
+    "prop_crack": (lambda: props.crack(), (40, 18), (20, 7)),
+    "prop_moss": (lambda: props.moss(), (36, 24), (18, 12)),
+    "prop_weeds": (lambda: props.weeds(), (24, 22), (12, 16)),
+    "prop_flowers": (lambda: props.flowers(), (26, 24), (13, 18)),
+    "prop_mist": (lambda: props.mist(), (68, 58), (34, 31)),
+    "prop_lantern": (lambda: props.lantern(), (18, 30), (9, 20)),
+    "prop_vines_0": (lambda: props.vines(0), (52, 30), (0, 3)),
+    "prop_vines_1": (lambda: props.vines(1), (52, 30), (0, 3)),
+    "prop_cobweb": (lambda: props.cobweb(), (24, 24), (1, 2)),
+    "prop_wall_crack": (lambda: props.wall_crack(), (10, 28), (5, 3)),
+    "prop_well_ring": (lambda: props.well_ring(), (114, 88), (57, 58)),
+    "prop_weapon_rack": (lambda: props.weapon_rack(), (64, 76), (32, 70)),
+    "prop_armor_stand": (lambda: props.armor_stand(), (38, 76), (19, 70)),
 }
 
 
@@ -52,6 +81,8 @@ def props_out():
         flat(build(), size[0], size[1], name)
     for name, (build, size, anchor) in MODEL_PROPS.items():
         mesh.render(build(), size, anchor).save(os.path.join(OUT, name + ".png"))
+    for name, (build, size, anchor) in FRONT_PROPS.items():
+        mesh.render(build(), size, anchor, flat=True).save(os.path.join(OUT, name + ".png"))
 
 
 def main():
