@@ -86,6 +86,9 @@ extends Resource
 ## pixels (body edge) and inside the cone below. Cosine of the cone's half
 ## angle, times 1000 (800 = 37 degrees).
 @export var aim_assist_range := 420
+## Familiars (ProjectileData.familiar) one fighter keeps alive at once; a new
+## one sends the oldest away (docs/design/class-identity.md).
+@export var familiars_per_player := 2
 @export var aim_assist_cone_cos := 800
 ## A Combo pressed again this many frames into the recovery of a hit that
 ## connected still continues the chain.

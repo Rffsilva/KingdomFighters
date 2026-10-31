@@ -162,6 +162,23 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## flinch or interrupt this action (a Boss's shield wall). 0 = no guard.
 @export_range(0, 100) var guard_cut_percent := 0
 
+@export_group("Identity")
+## Hyperarmor (the Barbarian's unique, docs/design/class-identity.md): while
+## this action runs, a hit never interrupts or flinches its user, and the
+## damage it takes is Decreased by this percent. 0 = none.
+@export_range(0, 100) var hyperarmor_percent := 0
+## Mark (the Ranger's unique): a hit marks the target for `mark_frames`; every
+## hostile hit on a marked target deals `mark_percent` more (the whole party's,
+## not only the marker's). A new Mark replaces a weaker or shorter one. 0 = none.
+@export var mark_percent := 0
+@export var mark_frames := 0
+## A carpet: every `trail_interval` frames of the active frames, the user lays
+## this action's projectile (planted: speed 0) where it stands, hitting with
+## this action's damage, hitstun and status, so a dash leaves a trail of fire
+## behind it. Null = none.
+@export var trail_action: ActionData
+@export var trail_interval := 0
+
 @export_group("Block")
 ## Blocks (kind BLOCK, shields): the AF is the minimum block; holding the
 ## button keeps it up past the AF, then the RF follows the release.

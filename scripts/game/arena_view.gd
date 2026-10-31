@@ -795,8 +795,12 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_draw_aura_front(f, feet)
 	if f.perfect_streak > 0 and f.status != FighterState.Status.KO:
 		_draw_parry_aura(f, feet)
+	if sim.hyperarmor_of(f) > 0:
+		_draw_hyperarmor(f, feet)
 
 	var top := feet - Vector2(0, _head_top(f) + _hover_of(f))
+	if f.mark_ticks > 0 and f.status != FighterState.Status.KO:
+		_draw_mark(f, top)
 	if f.is_parrying():
 		_draw_parry(f, feet)
 	_draw_block_arc(f, feet)
@@ -1712,6 +1716,111 @@ func _draw_parry_aura(f: FighterState, feet: Vector2) -> void:
 		_facet(pos, w * 0.45, Color(STYLE.parry_aura_core, alpha))
 
 
+## Hyperarmor: an iron sheen over the body with a hot rim and sparks, so it
+## reads that hits will not stop this move.
+func _draw_hyperarmor(f: FighterState, feet: Vector2) -> void:
+	var r := float(f.stats.radius()) * 1.5
+	var height := _head_top(f)
+	var pulse := 0.5 + 0.5 * sin(sim.tick * 0.35)
+	var top := feet - Vector2(0, height)
+	# A tall hexagonal shell of iron light from the feet to over the head.
+	var shell := PackedVector2Array()
+	for k in 7:
+		var a := TAU * k / 6.0 + PI / 6.0
+		shell.append((feet + top) * 0.5 + Vector2(cos(a) * r, sin(a) * height * 0.62))
+	draw_colored_polygon(shell, Color(STYLE.hyperarmor, 0.10 + 0.08 * pulse))
+	draw_polyline(shell, Color(STYLE.ink, 0.5), 4.0)
+	draw_polyline(shell, Color(STYLE.hyperarmor_rim, 0.55 + 0.4 * pulse), 2.0)
+	for k in 5:
+		var life := fmod(sim.tick / 18.0 + k / 5.0, 1.0)
+		var a := TAU * k / 5.0 + sim.tick * 0.07
+		var at := feet + Vector2(cos(a) * r, sin(a) * r * Y_SCALE) - Vector2(0, life * height)
+		draw_line(at, at + Vector2(cos(a), -1.0) * 5.0, Color(STYLE.hyperarmor_rim, sin(life * PI)), 2.0)
+
+
+## Mark: a turning hunter's sigil over the target's head (every ally's hits
+## on it hit harder), brighter in its last second.
+func _draw_mark(f: FighterState, top: Vector2) -> void:
+	var c := top - Vector2(0, 22)
+	var spin := sim.tick * 0.06
+	var ending := f.mark_ticks < 60 and (sim.tick / 6) % 2 == 0
+	var r := 11.0
+	_arc(c, r, spin, spin + TAU, 12, Color(STYLE.ink, 0.6), 4.5)
+	_arc(c, r, spin, spin + TAU, 12, Color(STYLE.mark, 1.0 if not ending else 0.5), 2.0)
+	for k in 4:
+		var a := spin + TAU * k / 4.0
+		var d := Vector2(cos(a), sin(a))
+		draw_line(c + d * (r - 4.0), c + d * (r + 6.0), Color(STYLE.mark, 0.9), 2.0)
+	_facet(c, 3.5, STYLE.mark_core)
+
+
+## A familiar: a spirit animal of light (its look is ProjectileData.familiar_look),
+## bobbing as it flies, its eyes lit, a wisp trailing behind.
+func _draw_familiar(p: ProjectileState, ground: Vector2, age: int) -> void:
+	var data := p.action.projectile
+	var look: StringName = data.familiar_look
+	var colors: Array = _effect_colors(p.action.id)
+	var glow: Color = colors[0] if look == &"" else STYLE.familiar_glow.lerp(colors[0], 0.35)
+	var along := _screen_dir(p.facing) if p.dir == Vector2i.ZERO else _screen_vector(p.dir)
+	if along == Vector2.ZERO:
+		along = Vector2.RIGHT
+	var side := along.orthogonal()
+	var flying := look in [&"owl", &"raven", &"wisp", &"serpent"]
+	var bob := sin(age * 0.18) * (4.0 if flying else 1.5)
+	var r := float(data.radius)
+	var c := ground - Vector2(0, (RIG.shoulder_height if flying else r * 1.1) + bob)
+	# Fade in and out at the ends of its lifetime.
+	var alpha := clampf(minf(age / 12.0, p.ticks_left / 20.0), 0.0, 1.0)
+	draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+	_facet(Vector2.ZERO, r * 1.1, Color(STYLE.ink, 0.3 * alpha))
+	draw_set_transform(Vector2.ZERO)
+	for k in 4:
+		var t := float(k + 1) / 5.0
+		_facet(c - along * r * (1.2 + t * 2.4) + side * sin(age * 0.3 + k) * 3.0, r * (0.5 - t * 0.35),
+			Color(glow, 0.35 * alpha * (1.0 - t)))
+	_facet(c, r * 1.6, Color(glow, 0.12 * alpha))
+	var body := Color(glow, 0.85 * alpha)
+	var dark := Color(STYLE.ink, 0.7 * alpha)
+	match look:
+		&"owl", &"raven":
+			var flap := sin(age * 0.5) * 0.6
+			for s in [-1.0, 1.0]:
+				var wing := PackedVector2Array([c + side * s * r * 0.3, c + side * s * r * 1.8 - along * r * 0.4 + Vector2(0, -r * flap),
+					c + side * s * r * 1.2 + along * r * 0.3])
+				draw_colored_polygon(wing, Color(glow, 0.6 * alpha))
+			_facet(c, r * 0.75, body)
+			_facet(c + along * r * 0.5 - Vector2(0, r * 0.3), r * 0.5, body)
+		&"serpent":
+			for k in 6:
+				var t := float(k) / 5.0
+				_facet(c - along * r * t * 2.2 + side * sin(age * 0.25 - k * 0.9) * r * 0.5, r * (0.6 - t * 0.3), body)
+		&"bear":
+			_facet(c, r * 1.05, body)
+			_facet(c + along * r * 0.95 - Vector2(0, r * 0.35), r * 0.65, body)
+			for s in [-1.0, 1.0]:
+				_facet(c + along * r * 0.8 + side * s * r * 0.45 - Vector2(0, r * 0.85), r * 0.25, body)
+		&"cat", &"wolf":
+			var stride := sin(age * 0.45) * r * 0.25
+			_inked(PackedVector2Array([c - along * r * 1.1, c + side * r * 0.5, c + along * r * 0.7, c - side * r * 0.5]), body, 1.5)
+			var head := c + along * r * 1.0 - Vector2(0, r * 0.45)
+			_facet(head, r * 0.5, body)
+			var ear := r * (0.5 if look == &"wolf" else 0.4)
+			for s in [-1.0, 1.0]:
+				draw_colored_polygon(PackedVector2Array([head + side * s * r * 0.15, head + side * s * r * 0.45 - Vector2(0, ear * 1.4),
+					head + side * s * r * 0.5]), body)
+				draw_line(c + side * s * r * 0.3, c + side * s * r * 0.3 + Vector2(0, r * 0.6) + along * stride * s, dark, 2.0)
+			draw_line(c - along * r * 1.1, c - along * r * 1.9 - Vector2(0, r * (0.6 if look == &"cat" else 0.1)), body, 3.0)
+		_:
+			# A wisp: a flame of light with a bright core.
+			var tip := c - along * r * 0.4 - Vector2(0, r * 1.6 + sin(age * 0.4) * 2.0)
+			draw_colored_polygon(PackedVector2Array([c + side * r * 0.8, tip, c - side * r * 0.8, c + Vector2(0, r * 0.7)]), body)
+			_facet(c, r * 0.55, Color(STYLE.familiar_eye, alpha))
+			return
+	var eye := c + along * r * (1.15 if look in [&"cat", &"wolf", &"bear"] else 0.55) - Vector2(0, r * (0.5 if look != &"serpent" else 0.0))
+	for s in [-1.0, 1.0]:
+		_facet(eye + side * s * r * 0.18, maxf(1.5, r * 0.12), Color(STYLE.familiar_eye, alpha))
+
+
 func _draw_aura_front(f: FighterState, feet: Vector2) -> void:
 	var colors := _aura_colors(f.buff)
 	var key := LOOKS.buff_type(f.buff.id)
@@ -1929,6 +2038,9 @@ func _draw_projectiles() -> void:
 		var age := data.lifetime - p.ticks_left
 		if data.burst_radius > 0:
 			_draw_bomb(p, age)
+			continue
+		if data.familiar:
+			_draw_familiar(p, ground, age)
 			continue
 		if data.speed == 0:
 			_draw_strike(shape, ground, r, colors, age, data.lifetime)

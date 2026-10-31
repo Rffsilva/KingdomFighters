@@ -3,6 +3,24 @@ extends Resource
 ## A projectile an action fires on its first active frame (e.g. a fireball).
 ## It hits with its action's damage, hitstun, poise, hitstop and push.
 
+## How it moves: straight along the facing (or aim), orbiting its owner, or
+## seeking the nearest opponent (a familiar on the hunt).
+enum Motion { STRAIGHT, ORBIT, SEEK }
+@export var motion := Motion.STRAIGHT
+## ORBIT: pixels from the owner's center, and how many of ORBIT_STEPS steps it
+## turns a frame (positive is clockwise).
+@export var orbit_radius := 60
+@export var orbit_turn := 1
+## ORBIT and SEEK: how many fly out at once, evenly spaced around the owner.
+@export var orbit_count := 1
+## SEEK: pixels around itself it looks for an opponent; with none it circles
+## its owner like an ORBIT projectile.
+@export var seek_range := 300
+## A familiar (the Wizard's unique, docs/design/class-identity.md): a Skill
+## with a will of its own. Its owner keeps at most SimConfig.familiars_per_player
+## alive; a new one sends the oldest away. The view draws it as `familiar_look`.
+@export var familiar := false
+@export var familiar_look: StringName
 ## Pixels per second, along the shooter's facing.
 @export var speed := 330
 ## Frames before it fades out.

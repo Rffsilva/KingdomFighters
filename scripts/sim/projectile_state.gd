@@ -34,10 +34,13 @@ var ignored: Array[int] = []
 ## Fighters this projectile hit, or a beam counted as hit by its action's
 ## melee hitbox: the beam keeps hitting them, the melee hitbox doesn't.
 var struck: Array[int] = []
+## ORBIT and SEEK projectiles: the step of ProjectileData.ORBIT_STEPS around
+## the owner it sits at.
+var angle := 0
 ## Sent back by a parry: it can't be deflected a second time.
 var deflected := false
 
 
 func snapshot() -> String:
-	return "P%d|%d|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s|%s" % [owner, action_serial, action.id, pos, facing, dir, poise, damage_milli, ticks_left,
-		hits_left, cooldown, ignored, struck]
+	return "P%d|%d|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s|%s|%d" % [owner, action_serial, action.id, pos, facing, dir, poise, damage_milli, ticks_left,
+		hits_left, cooldown, ignored, struck, angle]
