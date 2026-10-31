@@ -59,6 +59,68 @@ func setup(c: CharacterSheet, of_kind: CharacterSheet.Kind, picking: bool, selec
 	skill = selected
 	_build_list(known)
 	_build_tree()
+	_wire_focus()
+
+
+## Spatial pad navigation. The grid in MenuNav reads every node as a row of its
+## own (they sit half a row apart), so Left / Right did nothing and Up / Down
+## zigzagged. Here the buttons keep their arrows: Left goes to the node before
+## (tier I: back to the Skill list), Right to the first node after, Up / Down to
+## the neighbour in the same column; the list goes up and down and Right enters
+## the tree. Dead ends stay put.
+func _wire_focus() -> void:
+	var list_buttons: Array[Button] = []
+	if _list != null:
+		for child in _list.get_children():
+			if child is Button:
+				list_buttons.append(child)
+	var current: Button = null
+	for b in list_buttons:
+		b.set_meta("own_arrows", true)
+		b.focus_neighbor_left = b.get_path()
+		b.focus_neighbor_top = b.get_path()
+		b.focus_neighbor_bottom = b.get_path()
+		if b.has_theme_color_override("font_color"):
+			current = b
+	for i in list_buttons.size():
+		if i > 0:
+			list_buttons[i].focus_neighbor_top = list_buttons[i].get_path_to(list_buttons[i - 1])
+		if i < list_buttons.size() - 1:
+			list_buttons[i].focus_neighbor_bottom = list_buttons[i].get_path_to(list_buttons[i + 1])
+	if _buttons.is_empty():
+		for b in list_buttons:
+			b.focus_neighbor_right = b.get_path()
+		return
+	var entry: Button = _buttons.get("a")
+	var next := SkillUpgrades.choices(sheet.upgrade_picks(skill))
+	if not next.is_empty() and _buttons.has(next[0]):
+		entry = _buttons[next[0]]
+	for b in list_buttons:
+		b.focus_neighbor_right = b.get_path_to(entry)
+	for id in _buttons:
+		var b: Button = _buttons[id]
+		b.set_meta("own_arrows", true)
+		var column: Array[String] = []
+		for other in _buttons:
+			if SLOTS[other].x == SLOTS[id].x:
+				column.append(other)
+		column.sort_custom(func(p: String, q: String) -> bool: return SLOTS[p].y < SLOTS[q].y)
+		var at := column.find(id)
+		b.focus_neighbor_top = b.get_path_to(_buttons[column[at - 1]]) if at > 0 else b.get_path()
+		b.focus_neighbor_bottom = b.get_path_to(_buttons[column[at + 1]]) if at < column.size() - 1 else b.get_path()
+		var parent_id := id.substr(0, id.length() - 1)
+		if id.length() > 1 and _buttons.has(parent_id):
+			b.focus_neighbor_left = b.get_path_to(_buttons[parent_id])
+		elif current != null:
+			b.focus_neighbor_left = b.get_path_to(current)
+		else:
+			b.focus_neighbor_left = b.get_path()
+		# Right: the first child that exists, preferring the one on the taken path.
+		var child: Button = null
+		for suffix in (["1", "2"] if id.length() == 1 else ["m", "n"]):
+			if child == null and _buttons.has(id + suffix):
+				child = _buttons[id + suffix]
+		b.focus_neighbor_right = b.get_path_to(child) if child != null else b.get_path()
 
 
 func _sorted_known() -> Array[ActionData]:
@@ -81,6 +143,7 @@ func _build_list(known: Array[ActionData]) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(250, 0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
 	add_child(scroll)
 	_list = VBoxContainer.new()
 	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
