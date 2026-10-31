@@ -147,8 +147,8 @@ extends Resource
 ## Arcane armor's Barrier: after this many ticks with no damage taken it
 ## refills, from empty to full in refill_ticks. The hit that breaks it passes
 ## this percent of the rest of its damage into Health.
-@export var barrier_delay_ticks := 600
-@export var barrier_refill_ticks := 600
+@export var barrier_delay_ticks := 480
+@export var barrier_refill_ticks := 300
 @export var barrier_overflow_percent := 100
 
 @export_group("Delayed damage")

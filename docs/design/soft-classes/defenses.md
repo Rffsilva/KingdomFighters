@@ -42,7 +42,7 @@ The user's definition: **a fast-recharging shield on top of Health that recovers
 - Shown as a separate bar **over the Health bar** (built: a violet band over the Health bars, `ArtStyle.barrier`).
 - **Max Barrier** is the total from the armor worn. **Proposed**: e.g. 5 per light piece, up to 20 per heavy piece. Built: the Arcane set gives 40 / 25 / 100 / 60 (225 in all; 45 before the 2026-10-14 balancing pass, which made Health about 4 times bigger).
 - Damage hits the **Barrier first**; Health only once the Barrier is empty.
-- **Regeneration**: after a delay with **no damage taken** (**Proposed**: 4 seconds, 240 ticks), the Barrier refills quickly (**Proposed**: full in 2 seconds). Any damage, even 1 point, resets the delay, except Delayed damage ticks (the user, 2026-10-16).
+- **Regeneration**: after a delay with **no damage taken** (Ricardo, 2026-10-31: 8 seconds, 480 ticks), the Barrier refills (full in 5 seconds, 300 ticks). Any damage, even 1 point, resets the delay, except Delayed damage ticks (the user, 2026-10-16).
 - **Overflow**: the hit that **breaks** the Barrier passes the rest of its damage into Health (a variable: overflow %, default 100%). The Barrier soaks pokes and chip damage, not big hits.
 - **Proposed**: the Barrier keeps regenerating during the fighter's own actions. Casting from range is the Wizard's game, so only taking damage stops it.
 
