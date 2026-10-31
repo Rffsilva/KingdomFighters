@@ -1691,7 +1691,7 @@
   "hs": 0,
   "poise": 0,
   "rng": 0,
-  "util": 6
+  "util": 5
  },
  "res://data/specials/mauling_frenzy.tres": {
   "area": 5,
@@ -3774,7 +3774,7 @@
   "dur": 6,
   "hs": 3,
   "rng": 0,
-  "util": 6
+  "util": 4
  },
  "res://data/supers/hammer_of_dawn.tres": {
   "area": 8,
@@ -4334,7 +4334,7 @@
   "dur": 0,
   "hs": 6,
   "rng": 0,
-  "util": 7
+  "util": 6
  },
  "res://data/supers/omniscience.tres": {
   "area": 10,
@@ -4624,7 +4624,7 @@
   "dur": 8,
   "hs": 4,
   "rng": 0,
-  "util": 8
+  "util": 6
  },
  "res://data/supers/sanctuary_of_light.tres": {
   "area": 8,

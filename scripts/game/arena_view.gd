@@ -70,6 +70,36 @@ const HEARING_FADE := 400.0
 const AURA_MOTES := 7
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
+## Familiar art (tools/gen_familiar_art.py): the model's center in a sheet
+## cell, in screen pixels, its file pixels per screen pixel, frames, ticks
+## a frame, the radius each look is built for, the halo's size and how much
+## of the glow tints the pale model.
+const FAMILIAR_CENTER := Vector2(36, 40)
+const FAMILIAR_ART_RES := 3.0
+const FAMILIAR_FRAMES := 4
+const FAMILIAR_FRAME_TICKS := 6
+const FAMILIAR_HALO := 1.18
+const FAMILIAR_TINT := 0.75
+const FAMILIAR_RADIUS := {
+	&"owl": 14, &"raven": 14, &"phoenix": 18, &"wisp": 12, &"serpent": 14, &"dragon": 26, &"tome": 16,
+	&"bear": 24, &"cat": 12, &"fox": 22, &"wolf": 14, &"salamander": 14,
+}
+## Lasting zones (carpet tiles, planted areas living at least ZONE_MIN_LIFE
+## ticks) draw a pool on the floor: its sides, reach (times the radius) and
+## rising motes. Orbits draw their path (dashes, spin a tick) and a comet
+## tail (radians, steps).
+const ZONE_MIN_LIFE := 90
+const ZONE_SIDES := 12
+const ZONE_REACH := 1.15
+const ZONE_MOTES := 3
+const ORBIT_PATH_DASHES := 8
+const ORBIT_PATH_SPIN := 0.05
+const ORBIT_TAIL := 0.9
+const ORBIT_TAIL_STEPS := 6
+## A party heal's wave and the column of light on whoever it heals, in ticks.
+const HEAL_WAVE_LIFE := 30
+const HEAL_COLUMN_HEIGHT := 90.0
+const FLYING_FAMILIARS: Array[StringName] = [&"owl", &"raven", &"phoenix", &"wisp", &"serpent", &"dragon", &"tome"]
 ## Frames a strike from the sky (Holy Pillar) stays on screen.
 const SKY_STRIKE_LIFE := 16
 ## Embers of grace drifting up over the arena.
@@ -161,6 +191,10 @@ var _sound_director := SoundDirector.new()
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
 var _bolts: Array[Dictionary] = []
+## Familiar sheets by look, loaded on first use (null: no art).
+var _familiar_sheets := {}
+## Party heals spreading (radius > 0) and the light on each one healed (0).
+var _heal_waves: Array[Dictionary] = []
 ## Strikes from the sky on a spot (projectiles that don't move, e.g. Holy
 ## Pillar): {pos, colors, age}. Drawn for a while even when they hit at once.
 var _sky_strikes: Array[Dictionary] = []
@@ -358,6 +392,9 @@ func on_step(events: Array[Dictionary]) -> void:
 	for pp in _perfect_parries:
 		pp.age += 1
 	_perfect_parries = _perfect_parries.filter(func(pp): return pp.age < PERFECT_PARRY_LIFE)
+	for hw in _heal_waves:
+		hw.age += 1
+	_heal_waves = _heal_waves.filter(func(hw): return hw.age < HEAL_WAVE_LIFE)
 	for bu in _bursts:
 		bu.age += 1
 	_bursts = _bursts.filter(func(bu): return bu.age < BURST_LIFE)
@@ -406,6 +443,11 @@ func on_step(events: Array[Dictionary]) -> void:
 			if _combos[i].age >= COMBO_LINGER:
 				_combos.erase(i)
 	for e in events:
+		if e.type == "heal_wave":
+			_heal_waves.append({"pos": e.pos, "radius": float(e.radius), "age": 0, "colors": _effect_colors(e.action)})
+		elif e.type == "heal" and e.has("healer"):
+			_heal_waves.append({"pos": sim.fighters[e.target].pos, "radius": 0.0, "age": 0,
+				"colors": STYLE.type_colors(&"holy")})
 		if e.type == "burst":
 			_bursts.append({"pos": e.pos, "radius": float(e.radius), "age": 0, "colors": _effect_colors(e.action)})
 		elif e.type == "summon":
@@ -552,6 +594,7 @@ func _draw() -> void:
 		live_floor.call(self)
 	else:
 		_draw_embers(screen_rect(self).size)
+	_draw_ground_zones()
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
 	for i in sim.fighters.size():
@@ -571,6 +614,7 @@ func _draw() -> void:
 	_draw_pickups()
 	_draw_projectiles()
 	_draw_bursts()
+	_draw_heal_waves()
 	_draw_sky_strikes()
 	_draw_impacts()
 	_draw_perfect_parries()
@@ -1152,6 +1196,46 @@ func _draw_bursts() -> void:
 			var ang := TAU * k / 6.0 + _hash(bu.age, k)
 			_draw_flame(_ground(ground, Vector2(cos(ang), sin(ang)) * radius * 0.7), 26.0 * (1.0 - t * 0.6),
 				bu.colors, alpha, k)
+
+
+## Party heals: a ring of light spreading over the healed area with motes
+## rising from its edge, and a column of light and a turning sparkle on each
+## ally it heals.
+func _draw_heal_waves() -> void:
+	for hw in _heal_waves:
+		var t := float(hw.age) / HEAL_WAVE_LIFE
+		var alpha := 1.0 - t
+		var ground := to_screen(hw.pos)
+		var colors: Array = hw.colors
+		if hw.radius <= 0.0:
+			var w := 16.0 * (1.0 - t * 0.5)
+			var height := HEAL_COLUMN_HEIGHT * minf(t * 3.0, 1.0)
+			draw_colored_polygon(PackedVector2Array([ground + Vector2(-w, 0), ground + Vector2(w, 0),
+				ground + Vector2(w * 0.4, -height), ground + Vector2(-w * 0.4, -height)]), Color(colors[1], 0.3 * alpha))
+			for k in 4:
+				var a := TAU * k / 4.0 + hw.age * 0.25
+				var at := ground + Vector2(cos(a) * w, sin(a) * w * Y_SCALE) - Vector2(0, t * height)
+				_draw_heal_cross(at, 4.0, Color(colors[1], alpha))
+			continue
+		var radius: float = hw.radius * (0.25 + 0.75 * minf(t * 2.5, 1.0))
+		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		_facet(Vector2.ZERO, radius, Color(colors[0], 0.18 * alpha))
+		_arc(Vector2.ZERO, radius, 0.0, TAU, 0, Color(STYLE.ink, 0.5 * alpha), 6.0)
+		_arc(Vector2.ZERO, radius, 0.0, TAU, 0, Color(colors[1], alpha), 3.0)
+		_arc(Vector2.ZERO, radius * 0.7, 0.0, TAU, 0, Color(colors[1], 0.4 * alpha), 2.0)
+		draw_set_transform(Vector2.ZERO)
+		for k in 8:
+			var a := TAU * k / 8.0 + 0.3
+			var at := _ground(ground, Vector2(cos(a), sin(a)) * radius) - Vector2(0, t * 34.0)
+			_draw_heal_cross(at, 5.0 * (1.0 - t * 0.5), Color(colors[1], alpha))
+
+
+## A small cross of light (a heal mote).
+func _draw_heal_cross(at: Vector2, size: float, color: Color) -> void:
+	draw_line(at - Vector2(0, size), at + Vector2(0, size), Color(STYLE.ink, 0.5 * color.a), 4.0)
+	draw_line(at - Vector2(size * 0.7, 0), at + Vector2(size * 0.7, 0), Color(STYLE.ink, 0.5 * color.a), 4.0)
+	draw_line(at - Vector2(0, size), at + Vector2(0, size), color, 2.0)
+	draw_line(at - Vector2(size * 0.7, 0), at + Vector2(size * 0.7, 0), color, 2.0)
 
 
 ## The Health bar of every boss that is awake, at the top of the screen: its
@@ -1765,7 +1849,7 @@ func _draw_familiar(p: ProjectileState, ground: Vector2, age: int) -> void:
 	if along == Vector2.ZERO:
 		along = Vector2.RIGHT
 	var side := along.orthogonal()
-	var flying := look in [&"owl", &"raven", &"wisp", &"serpent"]
+	var flying := look in FLYING_FAMILIARS
 	var bob := sin(age * 0.18) * (4.0 if flying else 1.5)
 	var r := float(data.radius)
 	var c := ground - Vector2(0, (RIG.shoulder_height if flying else r * 1.1) + bob)
@@ -1779,6 +1863,8 @@ func _draw_familiar(p: ProjectileState, ground: Vector2, age: int) -> void:
 		_facet(c - along * r * (1.2 + t * 2.4) + side * sin(age * 0.3 + k) * 3.0, r * (0.5 - t * 0.35),
 			Color(glow, 0.35 * alpha * (1.0 - t)))
 	_facet(c, r * 1.6, Color(glow, 0.12 * alpha))
+	if _draw_familiar_model(look, c, along, r, glow, age, alpha):
+		return
 	var body := Color(glow, 0.85 * alpha)
 	var dark := Color(STYLE.ink, 0.7 * alpha)
 	match look:
@@ -1819,6 +1905,39 @@ func _draw_familiar(p: ProjectileState, ground: Vector2, age: int) -> void:
 	var eye := c + along * r * (1.15 if look in [&"cat", &"wolf", &"bear"] else 0.55) - Vector2(0, r * (0.5 if look != &"serpent" else 0.0))
 	for s in [-1.0, 1.0]:
 		_facet(eye + side * s * r * 0.18, maxf(1.5, r * 0.12), Color(STYLE.familiar_eye, alpha))
+
+
+## Draws a familiar's low-poly model (art/familiars/<look>.png, from
+## tools/gen_familiar_art.py) tinted with its glow, facing where it heads and
+## looping its wing beat or stride. False when the look has no sheet.
+func _draw_familiar_model(look: StringName, c: Vector2, along: Vector2, r: float, glow: Color,
+		age: int, alpha: float) -> bool:
+	var sheet := _familiar_sheet(look)
+	if sheet == null:
+		return false
+	# Eight headings from five rows: the west side is the east side mirrored.
+	var octant := wrapi(roundi(along.angle() / (PI / 4.0)), 0, 8)
+	var row: int = [2, 1, 0, 1, 2, 3, 4, 3][octant]
+	var flip := -1.0 if octant in [3, 4, 5] else 1.0
+	var frame := (age / FAMILIAR_FRAME_TICKS) % FAMILIAR_FRAMES
+	var cell := float(sheet.get_width()) / FAMILIAR_FRAMES
+	var src := Rect2(frame * cell, row * cell, cell, cell)
+	var k := r / float(FAMILIAR_RADIUS.get(look, 14)) / FAMILIAR_ART_RES
+	var dest := Rect2(-FAMILIAR_CENTER * FAMILIAR_ART_RES, Vector2(cell, cell))
+	# A soft halo of the same shape behind it, then the model in its glow.
+	draw_set_transform(c, 0.0, Vector2(flip, 1.0) * k * FAMILIAR_HALO)
+	draw_texture_rect_region(sheet, dest, src, Color(glow, 0.3 * alpha))
+	draw_set_transform(c, 0.0, Vector2(flip, 1.0) * k)
+	draw_texture_rect_region(sheet, dest, src, Color(Color.WHITE.lerp(glow, FAMILIAR_TINT), alpha))
+	draw_set_transform(Vector2.ZERO)
+	return true
+
+
+func _familiar_sheet(look: StringName) -> Texture2D:
+	if not _familiar_sheets.has(look):
+		var path := "res://art/familiars/%s.png" % look
+		_familiar_sheets[look] = load(path) if ResourceLoader.exists(path) else null
+	return _familiar_sheets[look]
 
 
 func _draw_aura_front(f: FighterState, feet: Vector2) -> void:
@@ -2028,6 +2147,91 @@ func _draw_pickups() -> void:
 		draw_texture_rect(icon, Rect2(c - Vector2(side, side) / 2.0, Vector2(side, side)), false)
 
 
+## Lingering ground effects, drawn under the fighters: a glowing pool under
+## every planted projectile that lasts (carpet tiles, zones), and the path an
+## orbit turns along around its owner.
+func _draw_ground_zones() -> void:
+	var paths := {}
+	for p in sim.projectiles:
+		var data := p.action.projectile
+		if data.burst_radius > 0 or data.familiar:
+			continue
+		if data.speed == 0 and data.lifetime >= ZONE_MIN_LIFE:
+			_draw_zone(p, to_screen(p.pos), float(data.radius), _effect_colors(p.action.id),
+				data.lifetime - p.ticks_left, data.lifetime)
+		elif data.motion == ProjectileData.Motion.ORBIT and not paths.has([p.owner, p.action.id]):
+			paths[[p.owner, p.action.id]] = true
+			_draw_orbit_path(p)
+
+
+## A lasting zone: a jagged pool of its element's light on the floor with a
+## breathing rim and motes rising from it. Overlapping carpet tiles melt into
+## one burning path.
+func _draw_zone(p: ProjectileState, ground: Vector2, r: float, colors: Array, age: int, life: int) -> void:
+	var alpha := clampf(minf(age / 10.0, (life - age) / 30.0), 0.0, 1.0)
+	var key := p.pos.x / 97 + p.pos.y / 89
+	var breathe := 0.5 + 0.5 * sin(sim.tick * 0.12 + key)
+	var edge := PackedVector2Array()
+	var core := PackedVector2Array()
+	for k in ZONE_SIDES:
+		var a := TAU * k / ZONE_SIDES
+		var reach := r * ZONE_REACH * (0.82 + 0.3 * _hash(key + k, 7))
+		edge.append(Vector2(cos(a), sin(a)) * reach)
+		core.append(Vector2(cos(a), sin(a)) * reach * (0.55 + 0.1 * breathe))
+	draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+	draw_colored_polygon(edge, Color(STYLE.ink, 0.3 * alpha))
+	draw_colored_polygon(edge, Color(colors[0], (0.16 + 0.1 * breathe) * alpha))
+	draw_colored_polygon(core, Color(colors[1], (0.14 + 0.1 * breathe) * alpha))
+	edge.append(edge[0])
+	draw_polyline(edge, Color(colors[1], (0.4 + 0.35 * breathe) * alpha), 2.0)
+	draw_set_transform(Vector2.ZERO)
+	for k in ZONE_MOTES:
+		var rise := fmod(sim.tick / 45.0 + _hash(key + k, 9), 1.0)
+		var spot := Vector2(_hash(key + k, 3) * 2.0 - 1.0, _hash(key + k, 4) * 2.0 - 1.0) * r * 0.7
+		_facet(_ground(ground, spot) - Vector2(0, rise * r * 1.8), 1.5 + r * 0.06,
+			Color(colors[1], sin(rise * PI) * 0.8 * alpha))
+
+
+## The ring an orbit turns along around its owner, its dashes spinning the
+## way the orbs go.
+func _draw_orbit_path(p: ProjectileState) -> void:
+	var data := p.action.projectile
+	var center := to_screen(sim.fighters[p.owner].pos)
+	var colors := _effect_colors(p.action.id)
+	var r := float(data.orbit_radius)
+	var spin := sim.tick * ORBIT_PATH_SPIN * signf(data.orbit_turn)
+	var fade := clampf(p.ticks_left / 20.0, 0.0, 1.0)
+	draw_set_transform(center, 0.0, Vector2(1.0, Y_SCALE))
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.25 * fade), 4.0)
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(colors[0], 0.12 * fade), 2.0)
+	for k in ORBIT_PATH_DASHES:
+		var a := spin + TAU * k / ORBIT_PATH_DASHES
+		_arc(Vector2.ZERO, r, a, a + PI / ORBIT_PATH_DASHES, 0, Color(colors[1], 0.5 * fade), 2.0)
+	draw_set_transform(Vector2.ZERO)
+
+
+## A comet tail behind an orbiting projectile, along the circle it turns on.
+## Returns the way it is heading on screen (along the circle).
+func _draw_orbit_tail(p: ProjectileState, ground: Vector2, colors: Array) -> Vector2:
+	var center := to_screen(sim.fighters[p.owner].pos)
+	var off := ground - center
+	var r := Vector2(off.x, off.y / Y_SCALE).length()
+	if r < 1.0:
+		return Vector2.RIGHT
+	var theta := atan2(off.y / Y_SCALE, off.x)
+	var turn := signf(p.action.projectile.orbit_turn)
+	var lift := Vector2(0, -RIG.shoulder_height)
+	draw_set_transform(center + lift, 0.0, Vector2(1.0, Y_SCALE))
+	for k in ORBIT_TAIL_STEPS:
+		var t := float(k) / ORBIT_TAIL_STEPS
+		var from := theta - turn * ORBIT_TAIL * (1.0 - t)
+		var to := theta - turn * ORBIT_TAIL * (1.0 - t - 1.0 / ORBIT_TAIL_STEPS)
+		_arc(Vector2.ZERO, r, minf(from, to), maxf(from, to), 0, Color(colors[k % 2], 0.15 + 0.5 * t),
+			1.0 + float(p.action.projectile.radius) * 0.6 * t)
+	draw_set_transform(Vector2.ZERO)
+	return Vector2(-sin(theta), cos(theta) * Y_SCALE).normalized() * turn
+
+
 func _draw_projectiles() -> void:
 	for p in sim.projectiles:
 		var data := p.action.projectile
@@ -2046,6 +2250,8 @@ func _draw_projectiles() -> void:
 			_draw_strike(shape, ground, r, colors, age, data.lifetime)
 			continue
 		var along := _screen_dir(p.facing) if p.dir == Vector2i.ZERO else _screen_vector(p.dir)
+		if data.motion == ProjectileData.Motion.ORBIT:
+			along = _draw_orbit_tail(p, ground, colors)
 		if shape in EffectLooks.GROUND_SHAPES:
 			var traveled := float(data.speed) * age / 60.0
 			_draw_ground_projectile(shape, ground, along, r, colors, age, traveled)

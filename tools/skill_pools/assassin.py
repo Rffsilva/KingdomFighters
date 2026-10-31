@@ -164,7 +164,7 @@ SKILLS = [
     dict(id="nine_tails", name="Nine Tails", cat="super", type="magic", req=dict(int=60, prec=48),
          desc="A great shadow fox circles you, its nine tails lashing everything near for six seconds and Marking it.",
          f=(12, 2, 26), dmg=12, hs=24, push=(40, 8), mark=(20, 300),
-         proj=dict(motion="orbit", familiar="cat", orbit=90, turn=3, count=1, speed=300, lifetime=360,
+         proj=dict(motion="orbit", familiar="fox", orbit=90, turn=3, count=1, speed=300, lifetime=360,
                    radius=24, spawn=0, hits=12, interval=30), motion="raise", look="fire"),
     # --- Ultimates ---
     dict(id="thousand_shadows", name="Thousand Shadows", cat="ultimate", type="ranged", req=dict(prec=54),

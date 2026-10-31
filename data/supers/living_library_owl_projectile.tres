@@ -16,4 +16,4 @@ orbit_turn = 1
 orbit_count = 1
 seek_range = 420
 familiar = true
-familiar_look = &"owl"
+familiar_look = &"tome"

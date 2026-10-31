@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"hallowed_circle"
 display_name = "Hallowed Circle"
-description = "A great circle of light around you that heals you and burns every enemy in it for five seconds."
+description = "A great circle of light around you for five seconds: it burns every enemy in it and heals you and every ally inside, every second."
 required_class = 3
 kind = 0
 startup = 12
@@ -20,7 +20,6 @@ hitstun = 20
 blockstun = 6
 poise = 3
 hitstop = 10
-heal = 20
 push_distance = 10
 push_frames = 4
 super_cost = 1

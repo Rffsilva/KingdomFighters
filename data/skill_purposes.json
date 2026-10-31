@@ -431,7 +431,7 @@
   "res://data/supers/grand_meteor.tres": "finisher",
   "res://data/supers/grizzly_rampage.tres": "finisher",
   "res://data/supers/hail_of_knives.tres": "zoning",
-  "res://data/supers/hallowed_circle.tres": "sustain",
+  "res://data/supers/hallowed_circle.tres": "crowd",
   "res://data/supers/hammer_of_dawn.tres": "finisher",
   "res://data/supers/harvest_of_souls.tres": "sustain",
   "res://data/supers/headsman.tres": "finisher",

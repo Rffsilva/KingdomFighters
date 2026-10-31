@@ -15,4 +15,4 @@ orbit_radius = 80
 orbit_turn = 3
 orbit_count = 1
 familiar = true
-familiar_look = &"owl"
+familiar_look = &"tome"

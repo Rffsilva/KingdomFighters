@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests for the class identity uniques and Duration Skills
 ## (docs/design/class-identity.md, 2026-10-31): Hyperarmor, Mark, orbiting
-## projectiles, familiars and carpets. Run with:
+## projectiles, familiars, carpets and party heals. Run with:
 ##   godot --headless --path . --script res://tests/test_class_identity.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -23,6 +23,8 @@ func _init() -> void:
 		test_a_fighter_keeps_two_familiars_at_most,
 		test_a_carpet_lays_tiles_along_the_way,
 		test_orbs_are_deterministic_and_restore,
+		test_a_party_heal_reaches_allies_in_range,
+		test_a_healing_zone_pulses_and_strikes_nobody,
 		test_only_their_stat_carries_the_uniques,
 		test_hybrid_pools_lean_both_ways,
 	]
@@ -292,6 +294,88 @@ func test_orbs_are_deterministic_and_restore() -> void:
 	_check(a.snapshot() == at, "a saved state with orbs restores exactly")
 
 
+# --- Heals ---
+
+## The player (team 1), a teammate `ally_gap` px away, and an enemy dummy
+## (team 2) close by, everyone at half Health.
+func _party(skill: ActionData, ally_gap: int) -> CombatSim:
+	var sim := _sim(skill, 10)
+	sim.fighters[0].stats.team = 1
+	sim.fighters[1].stats.team = 2
+	var ally: FighterStats = PLAYER.duplicate()
+	ally.team = 1
+	sim.add_fighter(ally, Vector2i(0, ally_gap), 0)
+	for f in sim.fighters:
+		f.health_milli = f.max_health() * 500
+	return sim
+
+
+func _press3(sim: CombatSim, special := false) -> void:
+	var p := SimInput.new()
+	p.special_1 = special
+	sim.step([p, SimInput.new(), SimInput.new()])
+
+
+func _healed(sim: CombatSim, target: int) -> int:
+	var total := 0
+	for e in sim.events:
+		if e.get("type", "") == "heal" and e.get("target", -1) == target:
+			total += int(e.get("amount", 0))
+	return total
+
+
+func test_a_party_heal_reaches_allies_in_range() -> void:
+	var prayer := _skill(&"prayer_of_mending")
+	prayer.no_hitbox = true
+	prayer.damage = 0
+	prayer.heal = 20
+	prayer.heal_radius = 150
+	for gap in [100, 400]:
+		var sim := _party(prayer, gap)
+		var healed := [0, 0, 0]
+		for i in 30:
+			_press3(sim, i == 0)
+			for k in 3:
+				healed[k] += _healed(sim, k)
+		_check(healed[0] > 0, "the caster is healed")
+		_check(healed[1] == 0, "the enemy is never healed")
+		if gap == 100:
+			_check(healed[2] == healed[0], "an ally in range is healed as much (%d, %d)" % [healed[2], healed[0]])
+		else:
+			_check(healed[2] == 0, "an ally out of range is not healed")
+	# Without a radius the heal is the caster's alone.
+	prayer.heal_radius = 0
+	var sim := _party(prayer, 100)
+	var ally := 0
+	for i in 30:
+		_press3(sim, i == 0)
+		ally += _healed(sim, 2)
+	_check(ally == 0, "a self heal reaches no ally")
+
+
+func test_a_healing_zone_pulses_and_strikes_nobody() -> void:
+	var circle := _skill(&"hallowed_ground")
+	circle.damage = 0
+	circle.projectile = _projectile(ProjectileData.Motion.STRAIGHT, 200)
+	circle.projectile.speed = 0
+	circle.projectile.radius = 160
+	circle.projectile.heal_pulse = 5
+	circle.projectile.heal_interval = 60
+	var sim := _party(circle, 100)
+	var enemy_health := sim.fighters[1].health_milli
+	var pulses := 0
+	var hits := 0
+	for i in 230:
+		_press3(sim, i == 0)
+		hits += _damage_to(sim, 1)
+		for e in sim.events:
+			if e.get("type", "") == "heal" and e.get("target", -1) == 2:
+				pulses += 1
+	_check(pulses >= 3, "the zone heals the ally every second it lasts (%d)" % pulses)
+	_check(hits == 0 and sim.fighters[1].health_milli >= enemy_health, "the zone never strikes the enemy")
+	_check(_owned(sim, 0).is_empty(), "the zone ends with its lifetime")
+
+
 ## Class identity: Heal needs Spirit, Hyperarmor Strength, the Mark Precision and
 ## Familiars Intelligence, on every stage of every Skill (follow-ups and carpet tiles too).
 func test_only_their_stat_carries_the_uniques() -> void:
@@ -314,7 +398,7 @@ func test_only_their_stat_carries_the_uniques() -> void:
 		for a in stages:
 			checked += 1
 			var name := "%s (%s)" % [skill.display_name, a.id]
-			if a.heal > 0:
+			if a.heal > 0 or (a.projectile != null and a.projectile.heal_pulse > 0):
 				_check(skill.requires_spirit > 0, "%s heals without needing Spirit" % name)
 			if a.hyperarmor_percent > 0:
 				_check(skill.requires_strength > 0, "%s has Hyperarmor without needing Strength" % name)

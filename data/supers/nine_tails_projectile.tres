@@ -15,4 +15,4 @@ orbit_radius = 90
 orbit_turn = 3
 orbit_count = 1
 familiar = true
-familiar_look = &"cat"
+familiar_look = &"fox"

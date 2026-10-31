@@ -29,12 +29,12 @@ Every Skill has one **primary purpose** (see the [design](../design/skill-purpos
 | **Combo extender** | 11 | Chain of Heaven, Divine Verdict, Frozen Hour, Gaia's Wrath, Giant Swing, Heaven's Thunder, Hunting Wires, Impaler, Pressure Points, Rain of Hooks, Stop the Clock |
 | **Combo finisher** | 48 | Avalanche Spear, Ballista Shot, Barrage, Binding Litany, Bolt Storm, Choir of Halos, Colosseum Finale, Earthquake Rampage, Earthshaper, Exorcism, Final Atomic Drop, Final Contract, Final Judgment, Flagellant's Fury, Frost Flurry, Frozen Waltz, Giant Swing, Grand Meteor, Grizzly Rampage, Hammer of Dawn, Headsman, Hellfire Slam, Hidden Blade Barrage, Holy Crusade, Hundred Cuts, Hundred Hand Slap, Hundred Hands of Heaven, Hyper Beam, Judgment Day, Lightning Legs, Lion Tamer, Meteor Drop Kick, Meteor Flail, Moon Reaver, Mountain Breaker, Mountain Breaker, Net and Trident, Nine Tails, Perfect Kill, Ragnarok Cleave, Ray of Absolution, Sunfall Palm, Super Fireball, Tectonic Slam, Templar Storm, Thousand Knives, Vanishing Assault, Zealot's Fury |
 | **Control** | 15 | Arcane Storm, Arena Quake, Arrow Storm, Blizzard, Court of Owls, Hurricane, Hydra Venom, Iron Body, Lion's Roar, Mantra of the Thunder King, Moonless Night, Needle Rain, Spirit Cannon, Tempest of Thorns, Winter Moon |
-| **Crowd clear** | 14 | Aegis of Flame, Arcane Tempest, Arrow Storm, Bear Form, Bloodstorm, Bullet Hell, Death From Above, Meteor, Rain of Light, Rain of Spears, Scripture, Seraph's Wrath, Sigil of Judgment, Strangling Briars |
+| **Crowd clear** | 15 | Aegis of Flame, Arcane Tempest, Arrow Storm, Bear Form, Bloodstorm, Bullet Hell, Death From Above, Hallowed Circle, Meteor, Rain of Light, Rain of Spears, Scripture, Seraph's Wrath, Sigil of Judgment, Strangling Briars |
 | **Burst** | 15 | Avalanche, Axe Storm, Blade Tornado, Call of the Pack, Cleansing Fire, Earthsplitter, Frost Wyrm, Moon and Claw, Parliament of Owls, Prismatic Ray, Raven Storm, Storm Halo, Summoning Circle, Thousand Verses, Wisp Choir |
 | **Displacement** | 4 | Arcane Barrage, Hunter's Verdict, Triune Pillars, Twin Fangs |
 | **Zoning** | 5 | Gale of the Ninth Heaven, Hail of Knives, Reaping Season, Spirit Stampede, Wolf Pack Volley |
 | **Buff** | 3 | Hymn of the Faithful, Time Slip, Unbreakable |
-| **Sustain** | 18 | Angelic Descent, Apocrypha, Dawn of the Crusade, Hallowed Circle, Harvest of Souls, Heaven's Gate, Hundred Hand Prayer, Hymn of Dawn, Last Rites, Living Library, Nirvana Wheel, Rapture, Sacred Flames, Sanctuary, Sanctum Circle, Second Life, Temple of Dawn, Unbroken Vow |
+| **Sustain** | 17 | Angelic Descent, Apocrypha, Dawn of the Crusade, Harvest of Souls, Heaven's Gate, Hundred Hand Prayer, Hymn of Dawn, Last Rites, Living Library, Nirvana Wheel, Rapture, Sacred Flames, Sanctuary, Sanctum Circle, Second Life, Temple of Dawn, Unbroken Vow |
 
 ## Ultimates
 
@@ -100,9 +100,9 @@ How many Skills of each purpose each archetype's pool holds, per Skill type. A S
 | Barbarian | . | 1 | . | 7 | . | 1 | . | . | . | 1 | . | **10** |
 | Barbarian Hammer | 1 | 2 | . | 1 | . | . | 2 | . | . | . | . | **6** |
 | Barbarian Maul | . | 1 | . | 2 | . | 1 | 2 | . | . | . | . | **6** |
-| Cleric | . | . | . | 4 | . | 1 | . | . | . | . | 4 | **9** |
+| Cleric | . | . | . | 4 | . | 2 | . | . | . | . | 3 | **9** |
 | Cleric Lash | . | 1 | . | 2 | . | . | . | 1 | . | 1 | 1 | **6** |
-| Cleric Sceptre | . | 1 | . | 2 | . | 1 | . | . | . | . | 2 | **6** |
+| Cleric Sceptre | . | 1 | . | 2 | . | 2 | . | . | . | . | 1 | **6** |
 | Crusader | . | . | . | 4 | . | 1 | . | . | . | . | 4 | **9** |
 | Crusader Flail | . | . | 1 | 2 | . | 1 | 1 | . | . | . | 1 | **6** |
 | Crusader Morning Star | . | 1 | 1 | 1 | . | 1 | 2 | . | . | . | . | **6** |
