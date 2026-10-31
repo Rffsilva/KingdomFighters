@@ -56,7 +56,7 @@ jobs:
           for t in tests/test_*.gd; do
             if [ $((i % 4)) -eq ${{ matrix.shard }} ]; then
               echo "== $t"
-              ~/godot/godot --headless --path . --script "res://$t" || { echo "FAILED: $t"; fail=1; }
+              tools/run_test.sh "$t" ~/godot/godot || { echo "FAILED: $t"; fail=1; }
             fi
             i=$((i + 1))
           done
