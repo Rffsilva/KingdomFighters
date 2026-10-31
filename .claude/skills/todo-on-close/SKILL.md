@@ -5,7 +5,7 @@ description: Run this before a Kingdom Fighters thread closes (before resolving 
 
 # To do on close
 
-The project keeps one **central to-do list**, [docs/todo.md](../../../docs/todo.md): everything designed or wanted but not built, and **what each entry is waiting for**. Ricardo reads it, and the coordinator turns it into new threads (the `todo-ready` skill). It is only worth anything if every thread leaves it truer than it found it. Run these steps (1 to 5 for the to-do list, 6 for the skills list) **before you resolve the thread**, as part of the thread's last PR (or a small docs PR of its own if it has none).
+The project keeps one **central to-do list**, [docs/todo.md](../../../docs/todo.md): everything designed or wanted but not built, and **what each entry is waiting for**. Ricardo reads it, and the coordinator turns it into new threads (the `todo-ready` skill). It is only worth anything if every thread leaves it truer than it found it. Run these steps (1 to 5 for the to-do list, 6 for the skills list, 7 for the dependency map) **before you resolve the thread**, as part of the thread's last PR (or a small docs PR of its own if it has none).
 
 Read the top of `docs/todo.md` first: the entry format and the four statuses (`ready`, `blocked`, `ask`, `on request`) are defined there.
 
@@ -46,3 +46,6 @@ Ricardo keeps a page that lists every custom skill in `.claude/skills/` (name, w
 - Run `python3 tools/gen_skills_page.py` and commit the regenerated `docs/content/skills-list.html` with the PR. A new skill that is not a weapon family needs a line in `GROUPS` in the script first (the script puts it under "Other" and says so if you forget).
 - After the PR is merged, republish the same Artifact: `Artifact` with `action: "read"` on the URL above (a publish to an artifact you haven't read is refused), then publish `docs/content/skills-list.html` with that `url` (no `icon`, same file). Never create a second artifact for it.
 - Skip this step if no skill file changed.
+
+## 7. Keep the dependency map current
+[docs/dependency-map.md](../../../docs/dependency-map.md) says, for every system, what else must change when it changes. If this thread **added a system, a data folder, a generator, a test, a save field or a new link between two systems** (or found that a listed link was wrong), add or fix the lines in the map in the same PR: the system's section, the quick-lookup table, and the generator table if a tool changed. Skip this step only if the thread changed no system and found no missing link. The release review (`deploy-new-development`, step 5) catches what threads miss.
