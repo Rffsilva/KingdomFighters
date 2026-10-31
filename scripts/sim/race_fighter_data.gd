@@ -43,9 +43,9 @@ extends Resource
 @export var main_family: StringName
 @export var off_family: StringName
 ## Where its stat points go, in percent in CharacterSheet.STAT_KEYS order
-## (Strength, Intelligence, Precision, Spirit, Dexterity, Carry Weight); they
-## add up to 100.
-@export var stat_weights: Array[int] = [0, 0, 0, 0, 0, 0]
+## (Strength, Intelligence, Precision, Spirit, Dexterity, Carry Weight, Health); they
+## add up to 100. A shorter list (the files from before the Health stat) counts 0 for the rest.
+@export var stat_weights: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 ## The gems in its weapon and in each piece of armor, by GemData id, filled
 ## into the slots its rarity has, in order, round again.
 @export var weapon_gems: Array[StringName] = []

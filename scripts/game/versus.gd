@@ -109,7 +109,7 @@ static func dress(f: FighterStats, p: FighterStats) -> void:
 	f.ultimate = p.ultimate
 	f.level = p.level
 	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity",
-			&"carry_weight"]:
+			&"carry_weight", &"vitality"]:
 		f.set(key, p.get(key))
 	f.learned_specials = p.learned_specials.duplicate()
 	f.learned_supers = p.learned_supers.duplicate()

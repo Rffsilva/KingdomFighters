@@ -161,7 +161,7 @@ func _test_roster() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ada"
 	c.level = 7
-	c.stats = [10, 20, 0, 0, 0, 0]
+	c.stats = [10, 20, 0, 0, 0, 0, 0]
 	c.specials = [CATALOG.specials[0], CATALOG.specials[1]]
 	roster.slots[1] = c
 	roster.save()
@@ -173,7 +173,7 @@ func _test_roster() -> void:
 	_check(back != null and back.stats == c.stats, "stats saved")
 	# A save from before 2026-10-27 has 7 stats: Endurance's points go to Strength.
 	var old := CharacterSheet.from_dict({"name": "Old", "level": 5, "stats": [10, 1, 2, 3, 4, 20, 6]})
-	_check(old.stats == [30, 1, 2, 3, 4, 6], "an old save folds Endurance into Strength (%s)" % [old.stats])
+	_check(old.stats == [30, 1, 2, 3, 4, 6, 0], "an old save folds Endurance into Strength (%s)" % [old.stats])
 	_check(back != null and back.specials.slice(0, 2) == c.specials, "Specials saved, in order")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 
@@ -226,7 +226,7 @@ func _test_to_preset() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Dru"
 	c.level = 12
-	c.stats = [25, 20, 0, 0, 5, 0]
+	c.stats = [25, 20, 0, 0, 5, 0, 0]
 	var thorn: ActionData = load("res://data/specials/thorn_lash.tres")
 	var pillar: ActionData = load("res://data/specials/holy_pillar.tres")
 	var arcane_orb: ActionData = load("res://data/specials/arcane_orb.tres")
@@ -248,7 +248,7 @@ func _test_to_preset() -> void:
 	_check(p.specials[0].data_path() == thorn.resource_path, "first learned usable Special in slot 1")
 	# A Precision character dresses like the Ranger.
 	var f := CharacterSheet.new()
-	f.stats = [0, 0, 30, 0, 0, 0]
+	f.stats = [0, 0, 30, 0, 0, 0, 0]
 	_check(f.closest_preset(CATALOG.presets) in [by_name["Ranger Bow"], by_name["Ranger Knives"]], "Precision is closest to a Ranger")
 	# Saved characters show up for the Training Room and Versus.
 	var roster := CharacterRoster.new(TEST_SAVE)
@@ -264,7 +264,7 @@ func _test_weapons_and_code() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Wren"
 	c.level = 30
-	c.stats = [0, 60, 50, 0, 20, 0]
+	c.stats = [0, 60, 50, 0, 20, 0, 0]
 	c.specials = [load("res://data/specials/magic_missile.tres"), load("res://data/specials/lunge.tres")]
 	c.supers = [load("res://data/supers/arcane_barrage.tres")]
 	var weapons_by_name := {}
@@ -314,7 +314,7 @@ func _test_gear() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = 30
-	c.stats = [48, 48, 24, 6, 0, 54]
+	c.stats = [48, 48, 24, 6, 0, 54, 0]
 	var club: WeaponData = load("res://data/weapons/club/club.tres")
 	var wand: WeaponData = load("res://data/weapons/wand/wand.tres")
 	var hammer: WeaponData = load("res://data/weapons/war_hammer/war_hammer.tres")
@@ -347,7 +347,7 @@ func _test_gear() -> void:
 		and migrated.set_skills[2] == barrage and migrated.set_skills[3] == null, "an old 6 slot save moves to 4 slots")
 	# Weapons have no stat requirements.
 	var weak := CharacterSheet.from_dict(c.to_dict())
-	weak.stats = [0, 40, 20, 0, 0, 0]
+	weak.stats = [0, 40, 20, 0, 0, 0, 0]
 	# A Skill learned before its requirements are met stays locked until they are.
 	var early := CharacterSheet.from_dict(c.to_dict())
 	early.stats[3] = fireball.requires_spirit - 1
@@ -489,7 +489,7 @@ func _test_rerolls(screen) -> void:
 	c.name = "Rex"
 	c.level = 9
 	c.picked_level = 8
-	c.stats = [20, 15, 0, 0, 0, 0]
+	c.stats = [20, 15, 0, 0, 0, 0, 0]
 	screen.roster.slots[1] = c
 	screen.roster.save()
 	screen._start_level(1)
