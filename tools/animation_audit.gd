@@ -92,7 +92,7 @@ static func skill_rows(weapons: Array, painter: CharacterPainter, projectiles :=
 					if a.projectile == null and a.has_melee_hitbox():
 						rows.append(_longest(a, weapons, painter, -1, facing))
 					elif projectiles and a.projectile != null and not a.has_melee_hitbox():
-						rows.append(_longest(a, weapons, painter, a.projectile.spawn_distance, facing))
+						rows.append(_longest(a, weapons, painter, a.projectile, facing))
 	return rows
 
 
@@ -219,7 +219,7 @@ static func audit_skill(a: ActionData, facing: int, painter: CharacterPainter, w
 	if spawn >= 0:
 		length = spawn
 	var row := {"action": a.id, "facing": facing, "startup": a.startup, "active": a.active,
-		"length": length, "flags": [], "motion": RIG.attack_motions.get(a.id, RIG.default_motion)}
+		"length": length, "flags": [], "projectile": spawn >= 0, "motion": RIG.attack_motions.get(a.id, RIG.default_motion)}
 	var first := -9999.0
 	var best := -9999.0
 	for t in a.startup + a.active:
@@ -317,11 +317,19 @@ static func max_step(a: ActionData, w: WeaponData, facing: int, painter: Charact
 
 
 ## The Skill's row with the weapon (of `weapons`, ids or resources) that gets the head of it closest to its box.
-static func _longest(a: ActionData, weapons: Array, painter: CharacterPainter, spawn: int, facing := 0) -> Dictionary:
+static func _longest(a: ActionData, weapons: Array, painter: CharacterPainter, spawn, facing := 0) -> Dictionary:
 	var best := {}
 	for w in weapons:
 		var weapon: WeaponData = w if w is WeaponData else load("res://data/weapons/%s/%s.tres" % [w, w])
-		var row := audit_skill(a, facing, painter, weapon, spawn)
+		# A projectile's spawn is measured with the weapon's own offset (the hand it leaves from).
+		var row := audit_skill(a, facing, painter, weapon, spawn if spawn is int else CombatSim.spawn_distance_of(weapon_stats(weapon), spawn))
 		if best.is_empty() or row.best_fwd > best.best_fwd:
 			best = row
 	return best
+
+
+## A fighter carrying `weapon`, for the spawn distance of its projectiles.
+static func weapon_stats(weapon: WeaponData) -> FighterStats:
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.weapon = weapon
+	return stats

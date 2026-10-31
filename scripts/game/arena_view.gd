@@ -418,7 +418,7 @@ func on_step(events: Array[Dictionary]) -> void:
 		if (proj and proj.speed == 0 and proj.burst_radius == 0 and f.action_tick > f.action.startup
 				and _sky_strike_serials.get(i, -1) != f.action_serial):
 			_sky_strike_serials[i] = f.action_serial
-			var spot := f.pos + Facing.VECTORS[f.facing] * proj.spawn_distance * CombatSim.UNITS_PER_PX / Facing.SCALE
+			var spot := f.pos + Facing.VECTORS[f.facing] * CombatSim.spawn_distance_of(f.stats, proj) * CombatSim.UNITS_PER_PX / Facing.SCALE
 			_sky_strikes.append({"pos": spot, "radius": float(proj.radius), "age": 0,
 				"colors": _effect_colors(f.action.id), "shape": LOOKS.projectile_shape(f.action.id, 0)})
 	for i in sim.fighters.size():
@@ -1002,12 +1002,12 @@ func _draw_telegraph(f: FighterState, feet: Vector2) -> void:
 		_draw_lane(f, f.stats.scaled(a.reach) + sim.reach_gem_of(f) + lane, f.stats.scaled(a.half_width), progress, zone, fill, edge)
 	elif a.projectile and a.projectile.burst_radius > 0:
 		var data := a.projectile
-		var distance := data.spawn_distance + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
+		var distance := CombatSim.spawn_distance_of(f.stats, data) + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
 		var landing := f.pos + Facing.VECTORS[f.facing] * distance * CombatSim.UNITS_PER_PX / Facing.SCALE
 		_draw_blast_ring(to_screen(landing), float(data.burst_radius), progress)
 	elif a.projectile:
 		var data := a.projectile
-		var length := data.spawn_distance + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND
+		var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND
 		_draw_lane(f, length - f.stats.radius(), data.radius, progress, zone, fill, edge)
 	else:
 		var radius := float(f.stats.scaled(70)) * (0.5 + progress)

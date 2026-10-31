@@ -1842,7 +1842,7 @@ func _spawn_projectiles() -> void:
 		p.damage_milli = hit_damage_milli(f, f.action, false)
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
-		p.pos = f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * UNITS_PER_PX / Facing.SCALE
+		p.pos = f.pos + Facing.VECTORS[f.facing] * spawn_distance_of(f.stats, data) * UNITS_PER_PX / Facing.SCALE
 		if is_ground_cast(f.action):
 			var spot := ground_cast_target(f, data.spawn_distance)
 			if spot != null:
@@ -1972,6 +1972,14 @@ func is_ground_cast(a: ActionData) -> bool:
 ## The opponent a ground cast of `f` lands on: of those within `spell_range`
 ## pixels (centre to centre), inside the cone around the facing (the held
 ## direction) and not behind a wall, the nearest. Null with none.
+## Where along its facing a projectile `data` fired by `stats` appears, in px: its own spawn distance
+## plus the weapon's `projectile_offset` (the drawn hand or weapon tip), unless it is a ground cast.
+static func spawn_distance_of(stats: FighterStats, data: ProjectileData) -> int:
+	if data.spawn_distance > GROUND_CAST_MIN_DISTANCE or stats.weapon == null:
+		return data.spawn_distance
+	return data.spawn_distance + stats.weapon.projectile_offset
+
+
 func ground_cast_target(f: FighterState, spell_range: int) -> FighterState:
 	var range_px := f.stats.scaled(spell_range)
 	var best: FighterState = null
