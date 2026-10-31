@@ -5,6 +5,11 @@ extends RefCounted
 ## Knows nothing about rendering: the view only reads its state.
 
 const TICKS_PER_SECOND := 60
+
+## ORBIT and SEEK projectiles turn around their owner in this many steps;
+## ORBIT_COS[k] is cos(k / ORBIT_STEPS of a turn) x 1000 (sin is a quarter turn on).
+const ORBIT_STEPS := 64
+const ORBIT_COS: Array[int] = [1000, 995, 981, 957, 924, 882, 831, 773, 707, 634, 556, 471, 383, 290, 195, 98, 0, -98, -195, -290, -383, -471, -556, -634, -707, -773, -831, -882, -924, -957, -981, -995, -1000, -995, -981, -957, -924, -882, -831, -773, -707, -634, -556, -471, -383, -290, -195, -98, 0, 98, 195, 290, 383, 471, 556, 634, 707, 773, 831, 882, 924, 957, 981, 995]
 const UNITS_PER_PX := 100
 const RNG_MASK := 0x7fffffff
 
@@ -134,6 +139,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_apply_push(f)
 	_apply_self_effects()
 	_spawn_projectiles()
+	_lay_trails()
 	_move_projectiles()
 	_resolve_hits()
 	_expire_projectiles()
@@ -1014,6 +1020,11 @@ func _resolve_hits() -> void:
 		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_gem(f, a, GemData.Effect.INCREASE_POISE_DAMAGE)) / 100
 		# A boss is never staggered or interrupted by a hit, whatever its poise.
 		var flinches: bool = not BossRules.is_boss(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
+		# Hyperarmor (the Barbarian's unique): the action goes on through the hit,
+		# its user never flinches and takes less damage.
+		var hyper := hyperarmor_of(t)
+		if hyper > 0:
+			flinches = false
 		# Contact (hit or block) applies the action's buff to the attacker.
 		if a.contact_buff:
 			apply_buff(f, a.contact_buff)
@@ -1094,12 +1105,12 @@ func _resolve_hits() -> void:
 			t.poise_milli = 0
 		elif flinches:
 			t.poise_milli = 0
-		else:
+		elif hyper == 0:
 			t.poise_milli += poise_damage
 		t.poise_delay_ticks = config.poise_drain_delay_frames
 		# Weapons and stats set the damage (see hit_damage_milli), then armor
 		# reduces it.
-		var damage_milli := after_defense_milli(r.damage_milli, t)
+		var damage_milli := after_defense_milli(r.damage_milli, t) * (100 - hyper) / 100
 		# Executioner gems hit harder against a target under a third of its Health;
 		# Riposte gems for a moment after a parry.
 		var more := 0
@@ -1107,6 +1118,9 @@ func _resolve_hits() -> void:
 			more += attack_gem(f, a, GemData.Effect.INCREASE_FINISHER_DAMAGE)
 		if f.riposte_ticks > 0:
 			more += attack_gem(f, a, GemData.Effect.INCREASE_RIPOSTE_DAMAGE)
+		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
+		if t.mark_ticks > 0 and hostile(t, f):
+			more += t.mark_percent
 		# The parry's own riposte: the first hit after a parry hits harder.
 		if f.riposte_bonus_ticks > 0:
 			more += f.riposte_bonus_percent
@@ -1172,6 +1186,9 @@ func _resolve_hits() -> void:
 			_push(t, r.facing, a)
 			t.stun_ticks = a.hitstun + attack_gem(f, a, GemData.Effect.ADD_HITSTUN)
 		events.append(e)
+		if a.mark_percent > 0 and t.health_milli > 0:
+			mark(t, a.mark_percent, a.mark_frames)
+			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
 		if a.hit_status and t.health_milli > 0:
 			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
@@ -1777,6 +1794,106 @@ func _spawn_projectiles() -> void:
 						and _line_clear(p.pos, t.pos)):
 					p.dir = toward
 					p.facing = Facing.from_offset(toward.x, toward.y)
+		if data.motion != ProjectileData.Motion.STRAIGHT:
+			_launch_orbiters(p, f)
+		else:
+			projectiles.append(p)
+		if data.familiar:
+			_dismiss_old_familiars(i)
+
+
+## ORBIT and SEEK projectiles (orbs around the user, familiars) start around
+## their owner, `orbit_count` of them evenly spaced from its facing, and act on
+## their own: they belong to no action (their hits never count for its cancels
+## or its one-hit-a-target rule).
+func _launch_orbiters(p: ProjectileState, f: FighterState) -> void:
+	var data := p.action.projectile
+	var start := facing_step(f.facing)
+	var count := maxi(1, data.orbit_count)
+	for k in count:
+		var orb := p if k == 0 else ProjectileState.new()
+		if k > 0:
+			StateUtil.write(orb, StateUtil.read(p))
+		orb.action_serial = -1
+		orb.angle = posmod(start + k * ORBIT_STEPS / count, ORBIT_STEPS)
+		orb.pos = f.pos + orbit_offset(orb.angle, data.orbit_radius)
+		projectiles.append(orb)
+
+
+## The step of ORBIT_STEPS a facing points at (0 = east, clockwise, y down).
+static func facing_step(facing: int) -> int:
+	var v: Vector2i = Facing.VECTORS[facing]
+	var best := 0
+	var best_dot := -2000000
+	for k in ORBIT_STEPS:
+		var dot := v.x * ORBIT_COS[k] + v.y * orbit_sin(k)
+		if dot > best_dot:
+			best = k
+			best_dot = dot
+	return best
+
+
+## sin(k / ORBIT_STEPS of a turn) x 1000.
+static func orbit_sin(k: int) -> int:
+	return ORBIT_COS[posmod(k - ORBIT_STEPS / 4, ORBIT_STEPS)]
+
+
+## Sim units from an owner's center to step `k` of a circle `radius_px` wide.
+static func orbit_offset(k: int, radius_px: int) -> Vector2i:
+	return Vector2i(ORBIT_COS[posmod(k, ORBIT_STEPS)], orbit_sin(k)) * radius_px * UNITS_PER_PX / 1000
+
+
+## A fighter keeps at most config.familiars_per_player familiars: the oldest
+## go away (they fade at the end of this tick).
+func _dismiss_old_familiars(owner: int) -> void:
+	var mine: Array[ProjectileState] = []
+	for p in projectiles:
+		if p.owner == owner and p.action.projectile.familiar and p.ticks_left > 1:
+			mine.append(p)
+	for k in maxi(0, mine.size() - config.familiars_per_player):
+		mine[k].ticks_left = 1
+
+
+## Marks `t` (the Ranger's unique): a stronger Mark replaces a weaker one, an
+## equal one only lasts longer. Marks never stack.
+func mark(t: FighterState, percent: int, frames: int) -> void:
+	if percent > t.mark_percent or (percent == t.mark_percent and frames > t.mark_ticks):
+		t.mark_percent = percent
+		t.mark_ticks = frames
+
+
+## The percent of damage `t`'s hyperarmor stops: its running action's, while
+## that action lasts (startup, active and recovery). 0 = none.
+func hyperarmor_of(t: FighterState) -> int:
+	if t.status != FighterState.Status.ACTION or t.action == null:
+		return 0
+	return t.action.hyperarmor_percent
+
+
+## Carpets: an action with a trail_action lays its planted projectile where
+## the user stands every trail_interval frames of its active frames.
+func _lay_trails() -> void:
+	for i in fighters.size():
+		var f := fighters[i]
+		if f.status != FighterState.Status.ACTION or f.hitstop_ticks > 0:
+			continue
+		var a := f.action
+		if a.trail_action == null or a.trail_action.projectile == null or a.trail_interval <= 0:
+			continue
+		var into := f.action_tick - a.startup
+		if into < 0 or into >= a.active or into % a.trail_interval != 0:
+			continue
+		var tile := a.trail_action
+		var p := ProjectileState.new()
+		p.owner = i
+		p.action = tile
+		p.action_serial = -1
+		p.facing = f.facing
+		p.poise = tile.poise
+		p.damage_milli = hit_damage_milli(f, tile, false)
+		p.ticks_left = tile.projectile.lifetime
+		p.hits_left = tile.projectile.max_hits
+		p.pos = f.pos
 		projectiles.append(p)
 
 
@@ -1816,12 +1933,64 @@ func ground_cast_target(f: FighterState, spell_range: int) -> FighterState:
 
 func _move_projectiles() -> void:
 	for p in projectiles:
+		if p.action.projectile.motion != ProjectileData.Motion.STRAIGHT:
+			_move_orbiter(p)
+			continue
 		# One with nobody left to hit rests where it is (see _expire_projectiles).
 		if not _projectile_has_targets(p):
 			continue
 		p.pos += projectile_heading(p) * _units_per_tick(p.action.projectile.speed * p.speed_percent / 100) / Facing.SCALE
 		if p.cooldown > 0:
 			p.cooldown -= 1
+
+
+## An ORBIT projectile turns around its owner; a SEEK one (a familiar on the
+## hunt) flies at the nearest opponent within its seek range, or circles its
+## owner when there is none.
+func _move_orbiter(p: ProjectileState) -> void:
+	var data := p.action.projectile
+	var owner := fighters[p.owner]
+	if p.cooldown > 0:
+		p.cooldown -= 1
+	var prey: FighterState = _seek_prey(p) if data.motion == ProjectileData.Motion.SEEK else null
+	if prey == null:
+		p.angle = posmod(p.angle + data.orbit_turn, ORBIT_STEPS)
+		var spot := owner.pos + orbit_offset(p.angle, data.orbit_radius)
+		if data.motion == ProjectileData.Motion.ORBIT:
+			p.pos = spot
+			return
+		_fly_to(p, spot)
+		return
+	_fly_to(p, prey.pos)
+
+
+## Moves `p` toward `to` at its speed, stopping on it.
+func _fly_to(p: ProjectileState, to: Vector2i) -> void:
+	var step := _units_per_tick(p.action.projectile.speed * p.speed_percent / 100)
+	var d := to - p.pos
+	if d.length_squared() <= step * step:
+		p.pos = to
+		return
+	p.dir = unit_toward(p.pos, to)
+	p.facing = Facing.from_offset(p.dir.x, p.dir.y)
+	p.pos += p.dir * step / Facing.SCALE
+
+
+## The nearest opponent of the projectile's owner within its seek range of it.
+func _seek_prey(p: ProjectileState) -> FighterState:
+	var owner := fighters[p.owner]
+	var reach := p.action.projectile.seek_range * UNITS_PER_PX
+	var best: FighterState = null
+	var best_dist := reach * reach
+	for j in fighters.size():
+		var t := fighters[j]
+		if j == p.owner or t.lies_dead() or t.stats.replica or not can_strike(owner, t):
+			continue
+		var dist := (t.pos - p.pos).length_squared()
+		if dist <= best_dist:
+			best = t
+			best_dist = dist
+	return best
 
 
 ## Removes projectiles that hit something, ran out of time, left the arena or
@@ -1835,6 +2004,11 @@ func _expire_projectiles() -> void:
 	var kept: Array[ProjectileState] = []
 	for p in projectiles:
 		p.ticks_left -= 1
+		# Orbs and familiars stay their whole lifetime, but not past their owner.
+		if p.action.projectile.motion != ProjectileData.Motion.STRAIGHT:
+			if p.ticks_left > 0 and not fighters[p.owner].lies_dead():
+				kept.append(p)
+			continue
 		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
 				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS)):
 			kept.append(p)
@@ -2016,7 +2190,7 @@ func _is_resting(f: FighterState) -> bool:
 	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
 			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
-			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
+			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
 	return (f.health_milli >= d[0] and f.stamina_milli == d[1] and f.mana_milli == d[2]
@@ -2052,6 +2226,9 @@ func _advance_timers(f: FighterState, index: int) -> void:
 		return
 	f.momentum_ticks = maxi(0, f.momentum_ticks - 1)
 	f.riposte_ticks = maxi(0, f.riposte_ticks - 1)
+	f.mark_ticks = maxi(0, f.mark_ticks - 1)
+	if f.mark_ticks == 0:
+		f.mark_percent = 0
 	f.parried_immune_ticks = maxi(0, f.parried_immune_ticks - 1)
 	if f.perfect_streak_ticks > 0:
 		f.perfect_streak_ticks -= 1

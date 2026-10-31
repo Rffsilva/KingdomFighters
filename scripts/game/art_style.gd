@@ -39,6 +39,16 @@ extends Resource
 ## The red aura that grows with every Perfect parry in a row.
 @export var parry_aura := Color("e0343c")
 @export var parry_aura_core := Color("ffb3a0")
+## Hyperarmor (the Barbarian's unique): the iron sheen over a fighter whose
+## Skill goes through hits, and its hot rim.
+@export var hyperarmor := Color("c9d2dc")
+@export var hyperarmor_rim := Color("ff8a3d")
+## Mark (the Ranger's unique): the hunter's sigil over a marked target.
+@export var mark := Color("ffd23f")
+@export var mark_core := Color("ff3b30")
+## Familiars (the Wizard's unique): the spirit glow of a summoned animal.
+@export var familiar_glow := Color("8fe3ff")
+@export var familiar_eye := Color("fff7c2")
 ## The improved parry's flash (Throwing Weapons) and the magic parry's bubble
 ## (Catalysts). The holy block takes the holy element's colors.
 @export var parry_flash := Color("ffd84a")

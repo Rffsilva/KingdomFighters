@@ -1,0 +1,290 @@
+extends SceneTree
+## Headless tests for the class identity uniques and Duration Skills
+## (docs/design/class-identity.md, 2026-10-31): Hyperarmor, Mark, orbiting
+## projectiles, familiars and carpets. Run with:
+##   godot --headless --path . --script res://tests/test_class_identity.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+
+var _failures: Array[String] = []
+var _current := ""
+
+
+func _init() -> void:
+	var tests: Array[Callable] = [
+		test_hyperarmor_goes_through_hits_at_half_damage,
+		test_a_mark_makes_every_hostile_hit_harder,
+		test_a_marking_skill_marks_and_marks_never_stack,
+		test_orbs_circle_their_owner,
+		test_orbs_follow_their_owner_and_hit,
+		test_a_seeking_familiar_hunts_the_nearest_opponent,
+		test_a_fighter_keeps_two_familiars_at_most,
+		test_a_carpet_lays_tiles_along_the_way,
+		test_orbs_are_deterministic_and_restore,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("All %d tests passed." % tests.size())
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		print("%d checks failed." % _failures.size())
+		quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+## A Neutral Special that needs no weapon, Mana or Stamina.
+func _skill(id: StringName, startup := 10, active := 4, recovery := 10) -> ActionData:
+	var a := ActionData.new()
+	a.id = id
+	a.display_name = str(id)
+	a.kind = ActionData.Kind.ATTACK
+	a.required_class = 0
+	a.is_special = true
+	a.startup = startup
+	a.active = active
+	a.recovery = recovery
+	a.damage = 10
+	a.hitstun = 18
+	a.blockstun = 10
+	a.mana_cost = 0
+	a.stamina_cost = 0
+	return a
+
+
+func _projectile(motion: int, lifetime := 300) -> ProjectileData:
+	var p := ProjectileData.new()
+	p.motion = motion
+	p.speed = 300
+	p.lifetime = lifetime
+	p.radius = 14
+	p.spawn_distance = 0
+	p.max_hits = 20
+	p.hit_interval = 20
+	return p
+
+
+## The player with `skill` on Special 1 and a dummy `gap` px to its right.
+func _sim(skill: ActionData, gap := 10) -> CombatSim:
+	var player: FighterStats = PLAYER.duplicate()
+	player.specials = [skill, null]
+	player.infinite_mana = true
+	player.infinite_stamina = true
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + gap, 0), 4)
+	return sim
+
+
+func _press(sim: CombatSim, special := false, dummy_attacks := false) -> void:
+	var p := SimInput.new()
+	p.special_1 = special
+	var d := SimInput.new()
+	d.normal = dummy_attacks
+	sim.step([p, d])
+
+
+func _damage_to(sim: CombatSim, target: int) -> int:
+	var total := 0
+	for e in sim.events:
+		if e.get("type", "") == "hit" and e.get("target", -1) == target:
+			total += int(e.get("damage", 0))
+	return total
+
+
+func _owned(sim: CombatSim, owner: int) -> Array[ProjectileState]:
+	var out: Array[ProjectileState] = []
+	for p in sim.projectiles:
+		if p.owner == owner:
+			out.append(p)
+	return out
+
+
+# --- Hyperarmor ---
+
+## The dummy hits the player while the player winds up a long Skill: without
+## hyperarmor the Skill is cut, with 50% it goes on and the hit does half.
+func _hit_during_windup(hyper: int) -> Dictionary:
+	var slam := _skill(&"slow_slam", 60, 4, 20)
+	slam.hyperarmor_percent = hyper
+	var sim := _sim(slam)
+	var damage := 0
+	var still_in := true
+	for i in 50:
+		_press(sim, i == 0, i == 2)
+		damage += _damage_to(sim, 0)
+		if i > 2 and sim.fighters[0].action != slam:
+			still_in = false
+	return {"damage": damage, "still_in": still_in}
+
+
+func test_hyperarmor_goes_through_hits_at_half_damage() -> void:
+	var plain := _hit_during_windup(0)
+	var armored := _hit_during_windup(50)
+	_check(plain.damage > 0, "the dummy's hit lands (%d)" % plain.damage)
+	_check(not plain.still_in, "without hyperarmor the hit cuts the Skill")
+	_check(armored.still_in, "with hyperarmor the Skill goes on through the hit")
+	_check(armored.damage > 0 and armored.damage * 2 <= plain.damage + 1,
+		"half the damage gets through (%d of %d)" % [armored.damage, plain.damage])
+
+
+# --- Mark ---
+
+## The player's Combo hit on the dummy, marked with `percent` or not.
+func _combo_damage(percent: int) -> int:
+	var sim := _sim(_skill(&"unused"))
+	if percent > 0:
+		sim.mark(sim.fighters[1], percent, 600)
+	var damage := 0
+	for i in 40:
+		var p := SimInput.new()
+		p.normal = i == 0
+		sim.step([p, SimInput.new()])
+		damage += _damage_to(sim, 1)
+	return damage
+
+
+func test_a_mark_makes_every_hostile_hit_harder() -> void:
+	var plain := _combo_damage(0)
+	var marked := _combo_damage(50)
+	_check(plain > 0, "the Combo hits (%d)" % plain)
+	_check(marked * 100 >= plain * 145, "a 50%% Mark adds about half (%d to %d)" % [plain, marked])
+
+
+func test_a_marking_skill_marks_and_marks_never_stack() -> void:
+	var shot := _skill(&"marking_shot")
+	shot.reach = 90
+	shot.half_width = 30
+	shot.mark_percent = 20
+	shot.mark_frames = 300
+	var sim := _sim(shot)
+	for i in 30:
+		_press(sim, i == 0)
+	var dummy := sim.fighters[1]
+	_check(dummy.mark_percent == 20 and dummy.mark_ticks > 0, "the hit marks the dummy (%d%%, %d frames)" % [dummy.mark_percent, dummy.mark_ticks])
+	sim.mark(dummy, 10, 900)
+	_check(dummy.mark_percent == 20, "a weaker Mark doesn't replace a stronger one")
+	sim.mark(dummy, 20, 900)
+	_check(dummy.mark_percent == 20 and dummy.mark_ticks == 900, "an equal Mark only lasts longer, never stacks")
+	for i in 901:
+		_press(sim)
+	_check(dummy.mark_ticks == 0 and dummy.mark_percent == 0, "the Mark wears off")
+
+
+# --- Orbs and familiars ---
+
+func _orb_skill(count := 3) -> ActionData:
+	var orbs := _skill(&"swirling_orbs")
+	orbs.projectile = _projectile(ProjectileData.Motion.ORBIT)
+	orbs.projectile.orbit_count = count
+	orbs.projectile.orbit_radius = 60
+	orbs.projectile.orbit_turn = 1
+	return orbs
+
+
+func test_orbs_circle_their_owner() -> void:
+	var sim := _sim(_orb_skill(), 400)
+	for i in 12:
+		_press(sim, i == 0)
+	var orbs := _owned(sim, 0)
+	_check(orbs.size() == 3, "three orbs fly out (%d)" % orbs.size())
+	var angles := {}
+	for p in orbs:
+		var d := (p.pos - sim.fighters[0].pos) / CombatSim.UNITS_PER_PX
+		var dist := CombatSim.isqrt(d.x * d.x + d.y * d.y)
+		_check(absi(dist - 60) <= 2, "an orb circles at 60 px (%d)" % dist)
+		angles[p.angle] = true
+	_check(angles.size() == 3, "the orbs are spread around the owner")
+	var before := orbs[0].angle
+	for i in 5:
+		_press(sim)
+	_check(orbs[0].angle == posmod(before + 5, CombatSim.ORBIT_STEPS), "the orbs turn a step a frame")
+
+
+func test_orbs_follow_their_owner_and_hit() -> void:
+	var sim := _sim(_orb_skill(1), 20)
+	var hits := 0
+	for i in 200:
+		_press(sim, i == 0)
+		hits += _damage_to(sim, 1)
+	_check(hits > 0, "an orb passing over the dummy hits it")
+	_check(_owned(sim, 0).size() == 1, "the orb is still there after its first hits")
+	sim.fighters[0].pos += Vector2i(200, 0) * CombatSim.UNITS_PER_PX
+	_press(sim)
+	var d := (_owned(sim, 0)[0].pos - sim.fighters[0].pos) / CombatSim.UNITS_PER_PX
+	_check(CombatSim.isqrt(d.x * d.x + d.y * d.y) <= 62, "the orb stays with its owner when it moves")
+
+
+func test_a_seeking_familiar_hunts_the_nearest_opponent() -> void:
+	var wolf := _skill(&"spirit_wolf")
+	wolf.projectile = _projectile(ProjectileData.Motion.SEEK, 600)
+	wolf.projectile.familiar = true
+	wolf.projectile.familiar_look = &"wolf"
+	wolf.projectile.seek_range = 500
+	var sim := _sim(wolf, 250)
+	var hits := 0
+	for i in 120:
+		_press(sim, i == 0)
+		hits += _damage_to(sim, 1)
+	_check(hits > 0, "the familiar reaches the dummy and bites it")
+	var p := _owned(sim, 0)[0]
+	var d := (p.pos - sim.fighters[1].pos) / CombatSim.UNITS_PER_PX
+	_check(CombatSim.isqrt(d.x * d.x + d.y * d.y) <= 40, "the familiar stays on its prey")
+
+
+func test_a_fighter_keeps_two_familiars_at_most() -> void:
+	var owl := _skill(&"spirit_owl", 5, 2, 5)
+	owl.projectile = _projectile(ProjectileData.Motion.ORBIT, 2000)
+	owl.projectile.familiar = true
+	var sim := _sim(owl, 400)
+	for cast in 3:
+		for i in 30:
+			_press(sim, i == 0)
+	_check(_owned(sim, 0).size() == CONFIG.familiars_per_player,
+		"%d familiars at most (%d)" % [CONFIG.familiars_per_player, _owned(sim, 0).size()])
+
+
+func test_a_carpet_lays_tiles_along_the_way() -> void:
+	var tile := _skill(&"fire_tile")
+	tile.projectile = _projectile(ProjectileData.Motion.STRAIGHT, 180)
+	tile.projectile.speed = 0
+	var carpet := _skill(&"fire_carpet", 8, 30, 10)
+	carpet.no_hitbox = true
+	carpet.move_distance = 150
+	carpet.move_start = 8
+	carpet.move_frames = 30
+	carpet.trail_action = tile
+	carpet.trail_interval = 10
+	var sim := _sim(carpet, 400)
+	for i in 45:
+		_press(sim, i == 0)
+	var tiles := _owned(sim, 0)
+	_check(tiles.size() == 3, "a tile every 10 of 30 active frames (%d)" % tiles.size())
+	if tiles.size() == 3:
+		_check(tiles[0].pos != tiles[2].pos, "the tiles lie along the path")
+
+
+func test_orbs_are_deterministic_and_restore() -> void:
+	var a := _sim(_orb_skill(), 30)
+	var b := _sim(_orb_skill(), 30)
+	for i in 90:
+		_press(a, i == 0)
+		_press(b, i == 0)
+	_check(a.snapshot() == b.snapshot(), "two runs give the same state")
+	var saved := a.save_state()
+	var at := a.snapshot()
+	for i in 30:
+		_press(a)
+	a.load_state(saved)
+	_check(a.snapshot() == at, "a saved state with orbs restores exactly")

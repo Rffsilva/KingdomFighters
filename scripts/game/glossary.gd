@@ -273,12 +273,15 @@ static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
 static func _poise(c: SimConfig, h: Color) -> String:
 	return _status_icons(_part("Poise, push and status effects", h) + """[b]Poise[/b]: a bar every fighter has. Each hit adds poise damage (light %d, medium %d, heavy %d, super %d, ultimate %d, plus your Strength); when the bar is full you flinch and it empties. It waits %d frames after a hit, then drains %d a second. Every player has the same bar (%d), so Combos and Uniques stagger each other; tougher enemies have bigger bars (Champion %d, Elite %d, Boss %d), so a Boss flinches from an Ultimate or a few Supers.
 [b]Push[/b]: each attack pushes the target back (or pulls it in) on hit and block, never on a parry. You don't get pushed off a target pinned against a wall, so walls are where big combos happen.
+[b]Hyperarmor[/b] (Barbarian Skills only): while the Skill lasts, hits never stop or flinch you and you take less of their damage (half, on most). An iron sheen shows it.
+[b]Mark[/b] (Ranger Skills only): a marked enemy, with a turning sigil over its head, takes more damage from every hit of you and your party for a few seconds. A new Mark never stacks: the stronger one stays.
+[b]Familiars[/b] (Wizard Skills only): a spirit animal that stays on the battlefield for a while and does one job on its own (hunting, guarding, circling you). You keep %d at most: a new one sends the oldest away.
 [b]Proximity lock[/b]: there's no lock-on, but every attack and Skill turns you toward a close opponent: the one nearest the direction you hold, or the nearest one if you hold none. Parries, blocks and dodges go where the stick points.
 [b]Status effects[/b]: some attacks leave a lasting effect on a hit (not on a block). [b]Slow[/b] ({s:slowed}Slowed): you walk slower and your attacks and Specials take longer. [b]Stagger[/b] ({s:staggered}Staggered): the heavy hits' effect, a harder and shorter slow than Slowed. [b]Root[/b] ({s:rooted}Rooted): you can't walk, but you can still turn, attack, use Skills and dodge; after a root you're immune to roots for %d frames. [b]Damage over time[/b] ({s:burning}Burning, {s:poisoned}Poisoned, {s:bleeding}Bleeding): a little damage every few frames, which can knock you out. Tougher enemies shake effects off faster (%d%% shorter per rank above Normal).""" % [
 		c.poise_damage[0], c.poise_damage[1], c.poise_damage[2], c.poise_damage[3], c.poise_damage[4],
 		c.poise_drain_delay_frames, c.poise_drain_per_second, c.player_poise_max,
 		c.rank_poise_max[1], c.rank_poise_max[2], c.rank_poise_max[3],
-		c.root_immunity_frames, c.status_rank_cut_percent])
+		c.familiars_per_player, c.root_immunity_frames, c.status_rank_cut_percent])
 
 
 ## Buffs: the 7 effects, each with its icon and its 3 tiers' values.
