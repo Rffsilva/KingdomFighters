@@ -1,6 +1,6 @@
 # Dependency map
 
-**What this is.** When you change one part of Kingdom Fighters, this page tells you **which other parts must change too**. It was built on 2026-10-31 from a pass over `scripts/`, `data/`, `tools/`, `tests/`, `art/`, `audio/`, `docs/` and `.claude/skills/` (greps for who reads what, and the tests that enforce each link). Last reviewed against `main` at the 2026-10-31 release (`live` = `c5004c08`).
+**What this is.** When you change one part of Kingdom Fighters, this page tells you **which other parts must change too**. It was built on 2026-10-31 from a pass over `scripts/`, `data/`, `tools/`, `tests/`, `art/`, `audio/`, `docs/` and `.claude/skills/` (greps for who reads what, and the tests that enforce each link). Last reviewed against `main` at the 2026-10-31 evening release (`live` = `d265918d`).
 
 **How to use it.**
 1. Find the thing you are changing in the [quick lookup](#quick-lookup-i-am-changing-) or in a section below.
@@ -158,6 +158,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 - **Weapon stats / family** → presets using it, tier files (`tools/gen_gear_tiers.py` solves tiers from the tier 2 source `tools/gear_tier_2_source.json`: rerun it), `data/loot/gear_pool.tres`, `data/training_catalog.tres`, the Armory and creator (starting weapons picker: tier 1 weapons the archetype's stats can wield; off hands need half the requirement), Gemsmith lists, soldier weapons (`soldier_unit` weapons stay out of the catalog).
 - **Art:** `tools/lowpoly/weapons.py`, `tier_weapons.py`, `boss_weapons.py`, `race_weapons.py` → `python3 tools/gen_lowpoly_art.py <weapon>` → `art/weapons/`; **icon** `python3 tools/gen_item_icons.py weapons` → `art/icons/weapons/<id>.png` `[T test_item_icons]`; **arm motion** in `art/human/rig.tres` (`attack_motions`, how it is held, `off_hand_held`).
+- **Projectile spawn point** (2026-10-31, all offsets 0 for now): `WeaponData.projectile_offset` is added to a Skill's `spawn_distance` in `CombatSim` (ground casts ignore it); the spawn audit `tools/projectile_offsets.gd` reads it (the doc comment names a `tools/gen_projectile_offsets.py` that does not exist yet), so a new weapon model or hand pose means re-auditing the offsets.
 - **Off hand** (Shield, Seal, Catalyst, Buckler, and one-handed weapons that parry and add 10%): `can_off_hand`, `FighterStats.off_hand_weapon`, Tutorial lessons 15 and 16, the creator's weapons step.
 - **Tests:** per-archetype tests, `test_combo_reach`, `test_uniques`, `test_gear_tiers`, `test_sound`, `test_item_icons`, `test_weapon_readout`.
 - **Docs:** `docs/content/weapon-classes.md`, `weapon-charts.md` `[gen]`, `balance.md` (benchmark tables), `equipment-and-loot.md` (tables rewritten by `gen_gear_tiers.py`), the family's `create-*` skill.
