@@ -79,11 +79,7 @@ func open(title: String, start: Color) -> void:
 	_hex.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hex.max_length = 7
 	TextPrompt.attach(_hex, "Color code (like #c08040)")
-	_hex.text_submitted.connect(func(text: String):
-		var typed := text if text.begins_with("#") else "#" + text
-		if Color.html_is_valid(typed):
-			color = Color.html(typed)
-			_to_sliders())
+	_hex.text_submitted.connect(set_hex)
 	column.add_child(_hex)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -97,6 +93,28 @@ func open(title: String, start: Color) -> void:
 		row.add_child(b)
 	_to_sliders()
 	(_sliders["Hue"] as Control).grab_focus.call_deferred()
+
+
+## Reads a typed code: #RRGGBB or RRGGBB, or the 3 digit shorthand #RGB / RGB.
+## Returns null when it is not a color.
+static func parse_hex(text: String) -> Variant:
+	var code := text.strip_edges().trim_prefix("#")
+	if code.length() == 3:
+		code = code[0] + code[0] + code[1] + code[1] + code[2] + code[2]
+	if code.length() != 6 or not Color.html_is_valid("#" + code):
+		return null
+	return Color.html("#" + code)
+
+
+## Types a code in: a valid one moves the sliders and the preview, an invalid
+## one is ignored and the field goes back to the last good color.
+func set_hex(text: String) -> void:
+	var parsed: Variant = parse_hex(text)
+	if parsed == null:
+		_show()
+		return
+	color = parsed
+	_to_sliders()
 
 
 ## The sliders show the color.
