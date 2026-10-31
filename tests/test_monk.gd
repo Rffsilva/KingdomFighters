@@ -534,27 +534,27 @@ func test_pilgrim_set_stats() -> void:
 	_check(ids == [&"pilgrim_headwrap", &"prayer_bead_wraps", &"pilgrim_wraps", &"pilgrim_trousers"],
 		"headwrap, prayer-bead wraps, pilgrim's wraps and trousers")
 	var glancing := [3, 2, 4, 3]
-	var health := [6, 4, 12, 8]
+	var health := [3, 2, 6, 4]
 	var weight := [1, 1, 4, 2]
 	for k in 4:
 		var p: ArmorData = pieces[k]
 		_check(p.slot == k and p.rarity == ArmorData.Rarity.NORMAL, "%s: slot and rarity" % p.display_name)
 		_check(p.armor_type == ArmorData.ArmorType.PILGRIM_WRAPS and p.required_stats() == [&"precision", &"spirit"],
 			"%s is Pilgrim Wraps (Prec / Spirit)" % p.display_name)
-		_check(p.glancing_percent == glancing[k] and p.health == health[k]
+		_check(p.glancing_percent == glancing[k] and p.health_percent == health[k]
 			and p.weight == weight[k] and p.defense == 0 and p.barrier == 0,
 			"%s: Delayed damage, Health and weight" % p.display_name)
-	# Half of a light Duelist set (24%) and of light Vestments (+60 Health).
+	# Half of a light Duelist set (24%) and of light Vestments (+15% Health, rounded up to 8% a hybrid tier 1).
 	# Grown by the Monk's stats (ArmorData.scaling).
-	_check(MONK.glancing_percent() >= 12 and MONK.armor_health() > 30 and MONK.total_defense() == 0,
-		"12% Delayed damage and over +30 Health in all")
+	_check(MONK.glancing_percent() >= 12 and MONK.armor_health_percent() > 15 and MONK.total_defense() == 0,
+		"12% Delayed damage and over +15% Health in all")
 	# Worn by the dummy: a Spirit Jab deals all its 8, 12% of it staggered.
 	var sim := _sim(WRAPS, null, 5)
 	var dummy := sim.fighters[1]
 	for field in ["helm", "gloves", "chest", "pants", "precision", "spirit"]:
 		dummy.stats.set(field, MONK.get(field))
 	dummy.health_milli = dummy.max_health() * 1000
-	_check(dummy.max_health() == dummy.rules.max_health(DUMMY) + MONK.armor_health(), "the Health on the dummy")
+	_check(dummy.max_health() > dummy.rules.max_health(DUMMY) and dummy.max_health() == dummy.rules.max_health(dummy.stats), "the Health on the dummy")
 	var events := _run(sim, 30, {0: [_input("light"), null]})
 	var dealt := 0
 	for e in events:

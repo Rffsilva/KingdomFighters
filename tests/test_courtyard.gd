@@ -312,7 +312,7 @@ func _test_chest() -> void:
 	var worn := 0
 	for piece in c.armor:
 		if piece:
-			worn += piece.defense + piece.barrier + piece.health + piece.glancing_percent
+			worn += piece.defense + piece.barrier + piece.health_percent + piece.glancing_percent
 	_check(worn == 0 or p.total_defense() + p.max_barrier() + p.armor_health() + p.glancing_percent() >= 0,
 		"armor worn short of its stats gives nothing, never less")
 	# Skills: the set with the Wand can use Magic Missile; the Greatmaul's can't.

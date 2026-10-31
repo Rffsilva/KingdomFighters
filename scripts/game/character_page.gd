@@ -169,10 +169,10 @@ func _build_overview(f: FighterState) -> void:
 func _armor_values(piece: ArmorData, s: FighterStats) -> String:
 	var parts := PackedStringArray()
 	for pair in [["Defense", piece.defense], ["Barrier", piece.barrier], ["Delayed", piece.glancing_percent],
-			["Health", piece.health]]:
+			["Health", piece.health_percent]]:
 		if pair[1] > 0:
 			var shown: int = piece.scaled(pair[1], s, _sim.rules) if pair[0] != "Delayed" else pair[1]
-			parts.append("%s %d%s" % [pair[0], shown, "%" if pair[0] == "Delayed" else ""])
+			parts.append("%s %d%s" % [pair[0], shown, "%" if pair[0] in ["Delayed", "Health"] else ""])
 	return ", ".join(parts) if not parts.is_empty() else "no values"
 
 

@@ -23,7 +23,8 @@ TIERS = ["Light", "Medium", "Heavy", "Fortified"]
 SET_DEFENSE = [8, 15, 22, 30]            # Plate: armor
 SET_BARRIER = [120, 180, 240, 300]       # Arcane: Barrier
 SET_GLANCING = [20, 27, 34, 40]          # Duelist: Delayed damage, percent
-SET_HEALTH = [60, 100, 140, 180]         # Vestments: Health
+SET_HEALTH = [15, 30, 45, 60]            # Vestments: Percent Health (hybrids at 8 / 15 / 23 / 30)
+SET_HEALTH_HYBRID = [8, 15, 23, 30]
 SET_WEIGHT = [8, 16, 28, 40]
 # Points needed in a pure type's stat, every piece of the tier (decided 2026-10-25:
 # tier 1 needs an archetype's 6 starting points). A hybrid needs half in each stat.
@@ -66,7 +67,7 @@ def pieces():
             if "glancing" in defenses:
                 stats["glancing_percent"] = split(SET_GLANCING[t] * percent // 100)
             if "health" in defenses:
-                stats["health"] = split(SET_HEALTH[t] * percent // 100)
+                stats["health_percent"] = split(SET_HEALTH[t] if percent == 100 else SET_HEALTH_HYBRID[t])
             weights = split(SET_WEIGHT[t])
             for slot in range(4):
                 yield {

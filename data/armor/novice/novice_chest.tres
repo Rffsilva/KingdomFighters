@@ -12,6 +12,6 @@ armor_type = 10
 requirement = 3
 tier = 1
 glancing_percent = 4
-health = 10
+health_percent = 3
 weight = 2
 scaling = 25

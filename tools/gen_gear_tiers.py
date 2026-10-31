@@ -62,7 +62,12 @@ ARMOR_VALUES = [100, 125, 155, 190]
 ARMOR_WEIGHT = [100, 130, 165, 200]
 # ArmorData.scaling of every tiered piece: hundredths of a percent per effective point.
 ARMOR_SCALING = 25
-ARMOR_STATS = ["defense", "barrier", "glancing_percent", "health"]
+ARMOR_STATS = ["defense", "barrier", "glancing_percent", "health_percent"]
+# Percent Health per tier for a full set (decided 2026-10-31: armor gives Percent
+# Health, never flat Health): pure Vestments, and a hybrid at about half. Tier 2's
+# set total tells which one a set is.
+HEALTH_PERCENT_PURE = [15, 30, 45, 60]
+HEALTH_PERCENT_HYBRID = [8, 15, 23, 30]
 
 # Each archetype: its stats (one, or two for a hybrid), its weapon families
 # (the tier 2 weapon, then (id, name) for tiers 1, 3 and 4), its armor type and
@@ -535,6 +540,9 @@ def armor(spec, requirement):
             weight = weight_2 if first_weight < TIER_1_MAX_WEIGHT else round(first_weight * ARMOR_WEIGHT[1] / 100)
         else:
             values = {k: split(round(v * ARMOR_VALUES[t] / ARMOR_VALUES[0])) for k, v in first.items()}
+            if "health_percent" in totals:
+                table = HEALTH_PERCENT_PURE if totals["health_percent"] >= HEALTH_PERCENT_PURE[1] else HEALTH_PERCENT_HYBRID
+                values["health_percent"] = split(table[t])
             weight = round(first_weight * ARMOR_WEIGHT[t] / ARMOR_WEIGHT[0])
         weights = split(weight)
         for slot in range(4):

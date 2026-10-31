@@ -12,5 +12,5 @@ rarity = 0
 armor_type = 6
 requirement = 45
 defense = 4
-health = 27
+health_percent = 9
 weight = 12

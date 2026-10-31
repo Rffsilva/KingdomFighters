@@ -446,12 +446,19 @@ func glancing_percent(rules: StatRules = null) -> int:
 	return (total + 50) / 100
 
 
-## Max Health the armor worn adds (Vestments and its hybrids).
-func armor_health(rules: StatRules = null) -> int:
+## Flat max Health the worn armor's gems add (Add Health). No armor piece gives
+## flat Health since 2026-10-31; see `armor_health_percent`.
+func armor_health(_rules: StatRules = null) -> int:
+	return armor_gem(GemData.Effect.ADD_HEALTH)
+
+
+## Percent Health the armor worn gives (Vestments and its hybrids): max Health
+## is multiplied by 1 + this / 100.
+func armor_health_percent(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
-		total += piece.scaled_hundredths(piece.health, self, rules)
-	return (total + 50) / 100 + armor_gem(GemData.Effect.ADD_HEALTH)
+		total += piece.scaled_hundredths(piece.health_percent, self, rules)
+	return (total + 50) / 100
 
 
 ## Health regeneration, in thousandths of Health per second: max

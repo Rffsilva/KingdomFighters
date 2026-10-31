@@ -12,6 +12,6 @@ armor_type = 9
 requirement = 30
 tier = 3
 barrier = 9
-health = 4
+health_percent = 2
 weight = 1
 scaling = 25

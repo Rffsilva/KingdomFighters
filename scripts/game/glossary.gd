@@ -216,7 +216,7 @@ static func _defenses(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Armor[/b] (Plate armor): cuts every hit. Damage taken is multiplied by %d / (%d + Armor), so %d Armor takes about %d%% off. The most reliable defense, and the heaviest.
 [b]Barrier[/b] (Arcane armor): a shield on top of your Health, the violet band over the Health bar. Hits empty it first. After %s seconds without taking damage it refills, full in %s seconds. A hit bigger than what's left breaks it and the rest goes into Health, so it soaks pokes, not big hits.
 [b]Delayed damage[/b] (Duelist armor): a share of the Health damage from each hit is put off as [b]Delayed damage[/b], shown at the end of the Health bar. Every %s s you take %d%% of it (at least %d) as damage, Barrier first (it doesn't hold back its refill), and every hit you land takes %d%% of its damage off it. It only works on Health: what the Barrier soaks from a hit is never staggered.
-[b]Max Health[/b] (Vestments): more max Health, the defense that grows with the fight's length and your Health bar.
+[b]Percent Health[/b] (Vestments): an Increase to your max Health, a share of the whole bar rather than a flat amount, so it keeps its worth at every level. It is the defense that grows with the fight's length and your Health bar.
 [b]Hybrid armor[/b] (Brigandine, Templar Mail, Barkhide, Shadowweave, Runecloth, Pilgrim Wraps) needs both of its stats and gives both of their defenses, about half of each.
 [b]Health regeneration[/b]: every fighter refills Health from empty in {regen} seconds, even mid-fight, whatever their stats and armor. Good against small hits, weak against bursts.
 [b]Blocked or parried hits[/b] deal no damage at all.""".replace("{regen}", str(r.health_regen_seconds)) % [
