@@ -787,7 +787,7 @@ func _apply_action_motion(f: FighterState) -> void:
 			heading = f.aim_dir
 	var total := heading * distance * UNITS_PER_PX / Facing.SCALE
 	for k in range(first, last + 1):
-		if a.stop_in_range and _anyone_in_hitbox(f):
+		if a.stop_in_range and _anyone_in_hitbox(f, true):
 			return
 		f.pos += _spread(total, k, a.move_frames)
 
@@ -858,13 +858,23 @@ func _pick_motion_aim(f: FighterState) -> void:
 		f.aim_dir = unit_toward(f.pos, t.pos)
 
 
-## True when another fighter (not KO) is inside f's current hitbox.
-func _anyone_in_hitbox(f: FighterState) -> bool:
+## True when another fighter (not KO) is inside f's current hitbox. With
+## `settled`, a target still sliding from a hit counts at where its pushback
+## ends, so a step-in does not stop short of a target about to be pushed out
+## of reach (a Combo's hit 3 after the push of hit 2).
+func _anyone_in_hitbox(f: FighterState, settled := false) -> bool:
 	for t in fighters:
 		if (t != f and t.status != FighterState.Status.KO and not t.stats.replica and hostile(f, t)
-				and hitbox_contains(f, t)):
+				and hitbox_contains(f, t, _push_end(t) if settled else Vector2i.ZERO)):
 			return true
 	return false
+
+
+## How far a target still has to slide from a hit's pushback (sim units).
+func _push_end(t: FighterState) -> Vector2i:
+	if t.push_frames <= 0 or t.push_done >= t.push_frames:
+		return Vector2i.ZERO
+	return t.push_total - t.push_total * t.push_done / t.push_frames
 
 
 ## Moves a fighter that was pushed by a hit, one share per tick.
@@ -1020,6 +1030,8 @@ func _resolve_hits() -> void:
 		# poise is enough to make it flinch. A multi-hit projectile move freezes nobody:
 		# each hit would hold its user in place for the whole barrage.
 		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_gem(f, a, GemData.Effect.INCREASE_POISE_DAMAGE)) / 100
+		if not r.melee and a.projectile != null and a.projectile.familiar:
+			poise_damage = poise_damage * config.familiar_poise_percent / 100
 		# A boss is never staggered or interrupted by a hit, whatever its poise.
 		var flinches: bool = not BossRules.is_boss(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
 		# Hyperarmor (the Barbarian's unique): the action goes on through the hit,
@@ -2173,8 +2185,9 @@ func _push_facing(f: FighterState, t: FighterState) -> int:
 ## The hitbox is a rectangle in front of the attacker: from its center out to
 ## body radius + reach, and half_width to each side. An area attack's is a
 ## circle of area_radius around the attacker. Targets count as circles.
-func hitbox_contains(f: FighterState, t: FighterState) -> bool:
-	var rel := t.pos - f.pos
+## `slide` is a pushback still to come, added to the target's position.
+func hitbox_contains(f: FighterState, t: FighterState, slide := Vector2i.ZERO) -> bool:
+	var rel := t.pos + slide - f.pos
 	if f.action.area_radius > 0:
 		var reach := (area_radius_of(f) + t.stats.radius()) * UNITS_PER_PX
 		return rel.x * rel.x + rel.y * rel.y <= reach * reach

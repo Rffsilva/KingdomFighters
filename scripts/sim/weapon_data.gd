@@ -198,10 +198,11 @@ func requirements_met(s: FighterStats, in_off_hand := false) -> bool:
 	return true
 
 
-## The points needed in each stat: in the off hand a one-handed weapon needs
-## half (like the off hands that only block), in the main hand all of it.
-func requirement_in(in_off_hand: bool) -> int:
-	return requirement / 2 if in_off_hand and can_off_hand() else requirement
+## The points needed in each stat: a one-handed weapon needs all of it in
+## either hand (2026-10-31: only the off hands that only block, Shield, Seal,
+## Catalyst and Buckler, have a requirement of half a main hand's already).
+func requirement_in(_in_off_hand: bool) -> int:
+	return requirement
 
 
 ## The requirement as shown in menus, e.g. "Str 10 / Int 10" ("" for none).

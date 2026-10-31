@@ -107,9 +107,9 @@ var loadout_specials: Array[ActionData] = []
 var loadout_supers: Array[ActionData] = []
 var loadout_ultimate: ActionData
 ## The 4 combat stats, then the 3 secondary stats, in that order.
-const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Carry Weight"]
+const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Carry Weight", "Health"]
 const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity",
-	&"carry_weight"]
+	&"carry_weight", &"vitality"]
 var loadout_stats: Array[int] = []
 var loadout_level := 1
 ## The preset's learned Skills, kept for the HUD and menu (not equipped).
