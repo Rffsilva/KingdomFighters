@@ -6,9 +6,9 @@ extends RefCounted
 
 enum Kind { SPECIAL, SUPER, ULTIMATE }
 
-const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Carry Weight"]
+const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Carry Weight", "Health"]
 const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity",
-	&"carry_weight"]
+	&"carry_weight", &"vitality"]
 const KIND_NAMES := ["Special", "Super", "Ultimate"]
 
 var name := ""
@@ -37,7 +37,7 @@ var saved_at := 0
 ## and Skills. -1: all of them (the level itself) until XP is gained.
 var picked_level := -1
 ## Points in each stat, in STAT_KEYS order.
-var stats: Array[int] = [0, 0, 0, 0, 0, 0]
+var stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 ## Learned Skills, in the order they were picked.
 var specials: Array[ActionData] = []
 var supers: Array[ActionData] = []
@@ -109,6 +109,8 @@ func _init() -> void:
 func start_as(a: ArchetypeData, picked: Array[WeaponData] = []) -> void:
 	archetype = a.id
 	stats.assign(a.starting_stats.duplicate())
+	while stats.size() < STAT_KEYS.size():
+		stats.append(0)
 	weapons.assign(picked.duplicate() if picked.size() == 2 else a.weapons.duplicate())
 	armor.assign(a.armor.duplicate())
 	weapons_chosen = true
@@ -293,7 +295,7 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 	s.appearance = appearance
 	s.level = level
 	for k in STAT_KEYS.size():
-		s.set(STAT_KEYS[k], stats[k])
+		s.set(STAT_KEYS[k], stats[k] if k < stats.size() else 0)
 	s.free_skills = starter.duplicate()
 	s.upgrades = upgrades.duplicate(true)
 	s.learned_specials = specials.duplicate()
@@ -542,6 +544,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"quest_active": quest_active,
 		"picked_level": picked(),
 		"stats": stats.duplicate(),
+		"stats_v": 2,
 		"specials": _paths(specials),
 		"supers": _paths(supers),
 		"ultimates": _paths(ultimates),
@@ -596,7 +599,9 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	if c.picked_level == c.level:
 		c.picked_level = -1
 	var saved: Array = d.get("stats", [])
-	if saved.size() == 7:
+	# stats_v 2 (2026-10-31) has the Health stat as its 7th entry; a 7 entry list
+	# without it is the Endurance format.
+	if saved.size() == 7 and not d.has("stats_v"):
 		# Saved with Endurance (before 2026-10-27): its points go to Strength,
 		# which gives the Stamina now.
 		saved = [int(saved[0]) + int(saved[5]), saved[1], saved[2], saved[3], saved[4], saved[6]]
