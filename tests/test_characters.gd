@@ -669,7 +669,6 @@ func _test_creator_weapons(creator: CharacterCreator) -> void:
 		for w in mains:
 			_check(w.tier == 1 and a.can_start_with(w), "%s can start with %s" % [a.id, w.id])
 		for w in offs:
-			# A one-handed weapon in the off hand needs half its requirement.
 			_check(w.tier == 1 and a.can_start_with(w, w.can_off_hand()), "%s can start with %s in the off hand" % [a.id, w.id])
 	var crusader: ArchetypeData = Screen.ARCHETYPES.find(&"crusader")
 	creator.choose_archetype(crusader)
