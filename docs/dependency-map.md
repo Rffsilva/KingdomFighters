@@ -1,6 +1,6 @@
 # Dependency map
 
-**What this is.** When you change one part of Kingdom Fighters, this page tells you **which other parts must change too**. It was built on 2026-10-31 from a pass over `scripts/`, `data/`, `tools/`, `tests/`, `art/`, `audio/`, `docs/` and `.claude/skills/` (greps for who reads what, and the tests that enforce each link). Last reviewed against `main` at the 2026-10-31 release (`live` = `3a331410`).
+**What this is.** When you change one part of Kingdom Fighters, this page tells you **which other parts must change too**. It was built on 2026-10-31 from a pass over `scripts/`, `data/`, `tools/`, `tests/`, `art/`, `audio/`, `docs/` and `.claude/skills/` (greps for who reads what, and the tests that enforce each link). Last reviewed against `main` at the 2026-10-31 release (`live` = `c5004c08`).
 
 **How to use it.**
 1. Find the thing you are changing in the [quick lookup](#quick-lookup-i-am-changing-) or in a section below.
@@ -169,6 +169,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 **Files:** `scripts/sim/armor_data.gd`; `data/armor/<set>/` (45 folders: normal, tiers, bosses, soldier, races); `art/human/<set>/`.
 
 - **Armor values / types** (Plate, Arcane, Duelist, Vestments, hybrids, leather): Defense readout, carry capacity limit in the Armory, Glossary armor section, `tools/gen_gear_tiers.py` and `gen_armor_tiers.py` (tiers; they also write `data/training_catalog.tres`, `equipment-and-loot.md`), presets' armor sets, chest `gear_pool.tres`, soldier gear (`soldier_gear`, `gen_race_soldier_gear.py`, `FighterStats.equipped_as_soldier()`), boss armor (`tools/gen_*bosses.py`).
+- **Percent Health** (2026-10-31): Vestments, Templar Mail, Pilgrim Wraps and Runecloth give `ArmorData.health_percent` (never flat Health) and the Bulwark gem raises it: max Health multiplies its flat parts by it, so the Defense readout, Armory totals, Glossary, `tools/gen_gear_tiers.py` and the gems table (`tools/gen_gems.py`; Add gems stay flat) move together `[T test_defense_readout, test_gear_tiers, test_gem_rework]`.
 - **Looks:** `tools/lowpoly/armor.py`, `tier_armor.py`, `boss_armor.py`, `race_soldier_armor.py` → `gen_lowpoly_art.py <set>`; hair hidden by helms (`hair_hidden_by` in `rig.tres`); **icon** `gen_item_icons.py armor`.
 - **Gear tier numbers** (weight, values, +0.25% per effective point): re-solve with `gen_gear_tiers.py`; check Carry Weight requirements and the "tier 1 at most 20" weight cap `[T test_gear_tiers]`.
 - **Docs:** `docs/design/equipment-and-loot.md`, `soft-classes/`.
