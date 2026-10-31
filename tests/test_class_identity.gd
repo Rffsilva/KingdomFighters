@@ -202,7 +202,7 @@ func test_orbs_circle_their_owner() -> void:
 	var angles := {}
 	for p in orbs:
 		var d := (p.pos - sim.fighters[0].pos) / CombatSim.UNITS_PER_PX
-		var dist := isqrt(d.x * d.x + d.y * d.y)
+		var dist := CombatSim.isqrt(d.x * d.x + d.y * d.y)
 		_check(absi(dist - 60) <= 2, "an orb circles at 60 px (%d)" % dist)
 		angles[p.angle] = true
 	_check(angles.size() == 3, "the orbs are spread around the owner")
@@ -223,7 +223,7 @@ func test_orbs_follow_their_owner_and_hit() -> void:
 	sim.fighters[0].pos += Vector2i(200, 0) * CombatSim.UNITS_PER_PX
 	_press(sim)
 	var d := (_owned(sim, 0)[0].pos - sim.fighters[0].pos) / CombatSim.UNITS_PER_PX
-	_check(isqrt(d.x * d.x + d.y * d.y) <= 62, "the orb stays with its owner when it moves")
+	_check(CombatSim.isqrt(d.x * d.x + d.y * d.y) <= 62, "the orb stays with its owner when it moves")
 
 
 func test_a_seeking_familiar_hunts_the_nearest_opponent() -> void:
@@ -240,7 +240,7 @@ func test_a_seeking_familiar_hunts_the_nearest_opponent() -> void:
 	_check(hits > 0, "the familiar reaches the dummy and bites it")
 	var p := _owned(sim, 0)[0]
 	var d := (p.pos - sim.fighters[1].pos) / CombatSim.UNITS_PER_PX
-	_check(isqrt(d.x * d.x + d.y * d.y) <= 40, "the familiar stays on its prey")
+	_check(CombatSim.isqrt(d.x * d.x + d.y * d.y) <= 40, "the familiar stays on its prey")
 
 
 func test_a_fighter_keeps_two_familiars_at_most() -> void:
