@@ -278,7 +278,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Ask:** is hair lying over a cape or pauldron from behind acceptable, or should cape-wearing sets hide the lower hair? Recommended: acceptable, it reads as hair resting on the cloth.
 
 ## Character looks (see [design/progression.md](design/progression.md))
-- [ ] **Necklaces and body jewelry** (added 2026-10-31, faces, beards and jewelry thread): the 10 pieces of jewelry are head jewelry (earrings, circlets, a nose stud); necklaces, bracelets and rings need art on the body and arm layers. Status: `ask`. Size: medium. Waiting for: Ricardo. **Ask**: should jewelry also be worn on the neck and arms? Recommended: yes, as a second jewelry row for both sexes.
 - [ ] **Custom colors for race Fighters and weapon art** (added 2026-10-31): custom colors cover the creator's color rows only. Status: `on request`. Size: small. Waiting for: nothing.
 
 ## Art, animation and sound review follow-ups (2026-10-28 review: https://claude.ai/artifact/4TKfKE9XxztTyhhAF38pUW)
