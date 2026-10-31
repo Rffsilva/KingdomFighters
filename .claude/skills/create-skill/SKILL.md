@@ -1,6 +1,6 @@
 ---
 name: create-skill
-description: Design a new Skill for Kingdom Fighters (a Special, Super or Ultimate) with the Skill design guide's star chart, scoring its Damage, Cast time, Range, Area, Hitstun, CC, Displacement, Utility (and Poise for Specials), checking its budget against its category and its archetype's other Skills, recording the values, then building it with create-special, create-super or create-ultimate. Use this whenever the user wants to add, design or balance any Skill, chart or score an existing Skill, or asks how diverse or balanced an archetype's Skills are, even if they just describe a move ("a Druid move where roots grab the enemy").
+description: Design a new Skill for Kingdom Fighters (a Special, Super or Ultimate) with the Skill design guide's star chart, scoring its Damage, Cast time, Range, Area, Hitstun, Duration, Displacement, Utility (CC, buffs and heals; and Poise for Specials), checking its budget against its category and its archetype's other Skills, recording the values, then building it with create-special, create-super or create-ultimate. Use this whenever the user wants to add, design or balance any Skill, chart or score an existing Skill, or asks how diverse or balanced an archetype's Skills are, even if they just describe a move ("a Druid move where roots grab the enemy").
 ---
 
 # New Skill (star chart first)
@@ -29,9 +29,9 @@ What each axis reads (details in the script):
 | Range | projectile range (`speed × lifetime / 60` + spawn distance), or `move_distance` + `reach` |
 | Area | hitbox width: 2 × `half_width`, 2 × `area_radius`, 2 × projectile `radius` |
 | Hitstun | `hitstun` |
-| CC | `hit_status`: Root 5, Slow 1 per 10%, damage over time 2, times its seconds |
+| Duration | seconds a planted projectile (speed 0) lives, or a rehit channel's active frames, past 15 frames |
 | Displacement | `push_distance` (push back or pull in) |
-| Utility | invulnerable frames, `heal`, `self_buff` / `contact_buff`, `pass_through` |
+| Utility | `hit_status` (CC: Root 5, Slow 1 per 10%, damage over time 2, times its seconds, x 1.5), invulnerable frames, `heal`, `self_buff` / `contact_buff`, `pass_through` |
 | Poise (**Specials only**) | light 0, medium 3, heavy 6 (the user). Supers and Ultimates have their own poise levels, so they don't score it |
 
 The **budget** is the sum. If a score misreads the Skill (a judgment call the formula can't see), say why and add it to `SCORE_OVERRIDES` in the script.
@@ -39,7 +39,7 @@ The **budget** is the sum. If a score misreads the Skill (a judgment call the fo
 ## 3. Check the budget
 - **Within the category**: compare the budget with the other Skills of the same category in `skill-charts.md`. Supers should all sit around the same budget, and Ultimates too (they don't cost Mana; the Super gauge is their cost). A Special's budget can vary, but it pays for it: more budget means more Mana and Stamina and a higher requirement tier. Flag a Skill well above or below its peers and say what to trade (e.g. less Range for more Area).
 - **Mana** (hitting Specials, **Proposed** 2026-10-16): 10 + 0.75 × budget, rounded to 5, between 20 and 40. Buffs and heals keep their own Mana.
-- **CC**: pick the status from the archetype's own (the "Archetypes using it" column of the status table in [combat.md](../../../docs/design/combat.md#status-effects)); a new status is a new mechanic.
+- **Utility (CC part)**: pick the status from the archetype's own (the "Archetypes using it" column of the status table in [combat.md](../../../docs/design/combat.md#status-effects)); a new status is a new mechanic.
 - **Within the archetype**: list the archetype's Skills of the same category with the new one, and their scores per axis. Each archetype should cover the axes evenly within each category (its average star is under "Archetype averages" in `skill-charts.md`): point out an axis it already leans on heavily (three long-range projectiles) or never touches, and whether the new Skill helps or hurts that balance.
 
 ## 4. Propose

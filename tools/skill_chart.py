@@ -22,9 +22,10 @@ CHARTS = os.path.join(ROOT, "docs/content/skill-charts.md")
 # The scores the game draws as each Skill's star chart (Characters screen).
 GAME_CHARTS = os.path.join(ROOT, "data/skill_charts.json")
 
-AXES = ["dmg", "cast", "rng", "area", "hs", "cc", "disp", "util"]
+# CC left the chart and joined Utility, Duration took its axis (docs/design/class-identity.md, 2026-10-31).
+AXES = ["dmg", "cast", "rng", "area", "hs", "dur", "disp", "util"]
 AXIS_NAMES = {"dmg": "Damage", "cast": "Cast time", "rng": "Range", "area": "Area", "hs": "Hitstun",
-              "cc": "CC", "disp": "Displacement", "util": "Utility"}
+              "dur": "Duration", "disp": "Displacement", "util": "Utility"}
 
 # An attack Skill (Melee or Ranged) deals a percent of the held weapon's damage:
 # it is scored against this reference base damage, so the score doesn't depend on the weapon.
@@ -36,10 +37,15 @@ BREAKPOINTS = {
     "rng": [40, 80, 120, 160, 200, 260, 340, 420, 500, 600],  # px: projectile range, or movement + reach
     "area": [16, 24, 32, 44, 56, 80, 120, 170, 230, 280],  # px: hitbox width (2 x half_width, area_radius, projectile radius)
     "hs": [1, 16, 20, 24, 28, 32, 36, 42, 50, 60],         # frames of hitstun
-    "cc": [1, 3, 5, 6, 8, 10, 12, 15, 20, 25],             # status strength x seconds (see cc_value)
+    "dur": [0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10],            # seconds the Skill's own zone or hitbox stays (see duration_seconds)
     "disp": [1, 10, 20, 30, 40, 55, 70, 90, 110, 130],     # px of push back or pull in
-    "util": [1, 2, 3, 4, 6, 9, 14, 20, 30, 40],            # see utility_value
+    "util": [1, 3, 5, 8, 12, 17, 24, 32, 42, 55],          # CC x CC_WEIGHT + utility_value (CC, buffs, heal, i-frames)
 }
+# The old CC scale, kept to read the CC part of Utility (the control purpose, the card's CC / Buff / Heal parts).
+CC_BREAKPOINTS = [1, 3, 5, 6, 8, 10, 12, 15, 20, 25]
+CC_WEIGHT = 1.5
+# A zone or channel must outlast this many frames before its length counts as Duration.
+DURATION_GRACE_FRAMES = 15
 # Cast time is the other way round: score n when SF + RF (the last follow-up's RF) is at most CAST_FRAMES[n - 1].
 CAST_FRAMES = [54, 48, 44, 40, 36, 32, 28, 24, 20, 16]
 # Specials also spend budget on Poise (the user, 2026-10-16): light, medium, heavy.
@@ -131,6 +137,18 @@ def cc_value(status):
     return strength * min(status.get("duration", 0) / 60, 10)
 
 
+def duration_seconds(stage, hits_per_stage):
+    """Seconds the stage's own hitbox, planted projectile or channel stays and keeps acting after the cast."""
+    p = stage.get("projectile")
+    if stage.get("no_hitbox") and not p:
+        return 0
+    if p:
+        frames = p["lifetime"] if p["speed"] == 0 else 0
+    else:
+        frames = stage["active"] if stage.get("rehit_interval", 0) else 0
+    return max(0, frames - DURATION_GRACE_FRAMES) / 60
+
+
 def utility_value(stage):
     """Invulnerable frames (1 per 5), healing (1 per 2), buffs (2 x buff_value) and passing through enemies (2)."""
     return (stage.get("invulnerable_frames", 0) / 5 + stage.get("heal", 0) / 2
@@ -139,7 +157,7 @@ def utility_value(stage):
 
 
 def raw_values(action):
-    raw = dict.fromkeys(AXES, 0)
+    raw = dict.fromkeys(AXES + ["cc"], 0)
     for s in stages(action):
         p = s.get("projectile")
         if s.get("no_hitbox"):
@@ -159,6 +177,7 @@ def raw_values(action):
             raw["rng"] = max(raw["rng"], p["speed"] * p["lifetime"] / 60 + p.get("spawn_distance", 0))
         raw["rng"] = max(raw["rng"], s.get("move_distance", 0) + s.get("reach", 0))
         raw["area"] = max(raw["area"], 2 * s.get("half_width", 0), 2 * s.get("area_radius", 0), 2 * (p["radius"] if p else 0))
+        raw["dur"] += duration_seconds(s, hits)
         status = s.get("hit_status")
         if status:
             raw["cc"] = max(raw["cc"], cc_value(status))
@@ -169,6 +188,8 @@ def raw_values(action):
             raw["disp"] = max(raw["disp"], abs(s.get("push_distance", 0)))
         raw["util"] += utility_value(s)
     raw["cast"] = action["startup"] + stages(action)[-1]["recovery"]
+    raw["other_util"] = raw["util"]
+    raw["util"] = raw["other_util"] + CC_WEIGHT * raw["cc"]
     return raw
 
 
@@ -180,6 +201,8 @@ def score(action, special):
             s[ax] = sum(1 for b in CAST_FRAMES if raw[ax] <= b)
         else:
             s[ax] = sum(1 for b in BREAKPOINTS[ax] if raw[ax] >= b)
+    # The CC part of Utility on the old scale, for the control purpose and the card; not an axis, not budget.
+    raw["cc_score"] = sum(1 for b in CC_BREAKPOINTS if raw["cc"] >= b)
     if special:
         s["poise"] = POISE_POINTS[min(action.get("poise", 0), 2)]
     s.update(SCORE_OVERRIDES.get(action["id"], {}))
@@ -217,7 +240,7 @@ def collect():
 
 def table(skills, key):
     special = key == "learned_specials"
-    head = "| Skill | Archetypes | Type | Dmg | Cast | Rng | Area | Hit | CC | Disp | Util |" + (" Poise |" if special else "") + " Budget |"
+    head = "| Skill | Archetypes | Type | Dmg | Cast | Rng | Area | Hit | Dur | Disp | Util |" + (" Poise |" if special else "") + " Budget |"
     rows = [head, "|" + "---|" * (head.count("|") - 1)]
     for e in sorted((e for e in skills.values() if e["cat"] == key), key=lambda e: e["action"]["display_name"]):
         a, s = e["action"], e["scores"]
