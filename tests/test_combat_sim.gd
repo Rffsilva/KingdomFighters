@@ -3871,7 +3871,7 @@ func test_presets_can_use_all_their_skills() -> void:
 		if hybrid:
 			_check(p.weapon.two_handed and p.off_hand == null, "%s: a two-handed weapon" % p.display_name)
 		elif p.off_hand:
-			_check(p.off_hand.is_off_hand(), "%s: the left hand holds an off hand item" % p.display_name)
+			_check(p.off_hand.is_off_hand() or p.off_hand.can_off_hand(), "%s: the left hand holds an off hand item or a one-handed weapon" % p.display_name)
 
 
 ## The hybrid archetypes' presets (two combat stats); the rest are pure.

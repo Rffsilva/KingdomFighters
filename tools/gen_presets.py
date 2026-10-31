@@ -79,7 +79,12 @@ PRESETS = [
      "Scholar Scroll", "A litany scroll and a catalyst: a spell caster."),
     ("monk", "dawnfist_wraps", "sunward_seal", 4, {"precision": 4, "spirit": 5, "dexterity": 1},
      "Monk Wraps", "Dawnfist wraps and a seal: a martial artist with Health."),
+    # Dual wield (2026-10-31): a one-handed weapon in the off hand parries and adds 10% of its damage.
+    ("assassin", "rimeblood_kris", "rimeblood_kris", 4, {"intelligence": 3, "precision": 5, "dexterity": 2},
+     "Assassin Twin Kris", "Two rime kris: parries with the off hand blade and strikes fast."),
 ]
+# Off hand families that are weapons, not blockers: their preset file gets a "_dual" suffix.
+DUAL_OFF = {"rimeblood_kris"}
 OFF_STAT = {}
 
 
@@ -102,7 +107,7 @@ def load_weapons():
             for k, v in re.findall(r"^(strength|intelligence|precision|spirit|dexterity) = (\d+)", m.group(1), re.M):
                 sc[k] = int(v)
         types = [k for k in CLS if field(t, k) == "true"]
-        out[(fam, int(field(t, "tier")))] = dict(path="res://" + f, req=int(field(t, "requirement", "0")),
+        out[(fam, int(field(t, "tier")))] = dict(family=fam, path="res://" + f, req=int(field(t, "requirement", "0")),
             scaling=sc, types=types, two=field(t, "two_handed") == "true", name=field(t, "display_name").strip('"'))
     return out
 
@@ -234,7 +239,7 @@ def main():
         files.append((arch, fam, title, tier, main_w, off_w, armor, need, learned, sp, su, ul, desc))
     for f in files:
         write_preset(*f)
-    write_catalog([os.path.basename(preset_path(f[0], f[1])) for f in files])
+    write_catalog([os.path.basename(preset_path(f[0], f[1], f[5] and f[5]["family"])) for f in files])
     write_doc(files)
 
 
@@ -261,8 +266,8 @@ def pick_equipped(learned, purposes, primary, count):
     return out + [learned[k] for k in order if learned[k] not in out][:count - len(out)]
 
 
-def preset_path(arch, fam):
-    return "data/presets/%s_%s.tres" % (arch, fam)
+def preset_path(arch, fam, off=None):
+    return "data/presets/%s_%s%s.tres" % (arch, fam, "_dual" if off in DUAL_OFF else "")
 
 
 def write_preset(arch, fam, title, tier, main_w, off_w, armor, need, learned, sp, su, ul, desc):
@@ -297,7 +302,7 @@ def write_preset(arch, fam, title, tier, main_w, off_w, armor, need, learned, sp
     head = ['[gd_resource type="Resource" script_class="FighterStats" format=3]', "",
         '[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]',
         '[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_action"]']
-    open(preset_path(arch, fam), "w").write("\n".join(head + lines + [""] + body) + "\n")
+    open(preset_path(arch, fam, off_w and off_w["family"]), "w").write("\n".join(head + lines + [""] + body) + "\n")
 
 
 def write_catalog(names):
@@ -316,7 +321,7 @@ def write_catalog(names):
 
 def write_doc(files):
     out = ["# Presets", "",
-        "Written by `tools/gen_presets.py` (2026-10-28). 20 level 30 characters, one for each main hand weapon family:",
+        "Written by `tools/gen_presets.py` (2026-10-28). 20 level 30 characters, one for each main hand weapon family, and a 21st that dual wields:",
         "each picks an archetype, a main hand (and an off hand when it is one-handed), the armor set of the same tier,",
         "a stat spread (180 points) that meets every requirement, and Skills its weapons can use: 10 Specials, 6 Supers and",
         "3 Ultimates learned, 2 + 1 + 1 equipped. No gems or upgrade levels. The first is the Training Room's starting loadout.", "",
