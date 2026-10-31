@@ -196,7 +196,7 @@ AREA = {"shockwave", "quake", "spin", "nova", "vortex", "frost", "flames", "thor
 NEAREST = {"fissure": "thorns", "roots": "thorns", "chain": "thorns", "shockwave": "clap", "palm": "clap",
            "crescent": "clap", "vortex": "rune", "rune_ring": "rune", "crawl_rune": "rune", "glyph": "rune",
            "frost": "rune", "holy_light": "pillar", "tornado": "pillar", "cloud": "flames",
-           "sky_lightning": "lightning", "lightning": "bolt", "rune": "glyph", "flames": "fireball",
+           "sky_lightning": "lightning", "lightning": "spark", "rune": "glyph", "flames": "fireball",
            "crash": "quake", "arrow_rain": "sky_bolts", "pillar": "holy_light", "meteor": "meteor_shower"}
 
 

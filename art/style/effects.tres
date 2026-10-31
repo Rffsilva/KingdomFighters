@@ -761,7 +761,7 @@ projectile_shapes = {
 &"salamander": &"orb",
 &"flame_stride_tile": &"flames",
 &"orbital_shards": &"shard",
-&"chain_lightning": &"bolt",
+&"chain_lightning": &"spark",
 &"gravity_well": &"rune",
 &"force_push": &"crescent",
 &"storm_crow": &"orb",

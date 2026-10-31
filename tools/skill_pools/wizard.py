@@ -52,7 +52,7 @@ SKILLS = [
          desc="A crackling bolt that pierces every enemy in a line and pins them for a moment (Rooted).",
          f=(16, 2, 24), dmg=18, hs=26, poise=0, push=(10, 4), status="rooted",
          proj=dict(speed=600, lifetime=40, radius=14, spawn=28, hits=3, interval=2, pierce=True),
-         motion="wand_lash", look="lightning", shape="lightning"),
+         motion="wand_lash", look="lightning", shape="spark"),
     dict(id="gravity_well", name="Gravity Well", cat="special", type="magic", req=dict(int=30),
          desc="Opens a small black hole on the nearest enemy that pulls everyone around it inward for two seconds.",
          f=(18, 2, 24), dmg=5, hs=24, poise=0, push=(-40, 8),
