@@ -237,6 +237,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 - **Arena waves / rounds / chest** (`ArenaWaves`, `arena_config.tres`): `test_arena`; the online Arena party (`ArenaGame`, `OnlineArena`, `ArenaKeeper`: `test_arena_party`, `test_online_arena_world`, `test_arena_gate_server`); race/monster level picks; Race Fighters; XP and loot; quest tracker; music (arena track).
 - **Duel Pit** (`test_duel_pit`): second gamepad, Esc cancels; Online dueling ground (`Duel`, `DuelWatcher`) is separate.
+- **Courtyard look only** (castle towers, roads, curtain wall; `courtyard_painter.gd`, 2026-10-31): art only and culled to the screen; keep it clear of `CourtyardLayout` spots, don't hide the yards' players behind tall pieces, and check `tools/npc_shots.gd ... at=x,y` shots.
 - **Courtyard layout / walls / a new building or NPC** (`CourtyardLayout`, `courtyard.tres`, `SimConfig.walls`): painter (`courtyard_painter.gd`), the **server's copy of the courtyard** (`scripts/server/server_courtyard.gd`, `test_server_courtyard`), Online courtyard (`online_courtyard.gd`, `OnlineWorld`), minimap, Kingdom tour stops (`data/tutorial/kingdom_tour.tres`, `KingdomTour`, `TourCard`/`TourStop`), Helper's lines, quests that visit it (`data/quests.json`), NPC idle motion (`test_npc_motion`), walk-up prompts on all three inputs, Esc menu, `test_courtyard`, `test_online_world`.
 - **Training pen** (`pen_options.gd`): shares the Training Room's dummy options; dummy drops; limit tests.
 - **Docs:** `arena.md`, `dungeons.md`, `online.md`, `overview.md`.

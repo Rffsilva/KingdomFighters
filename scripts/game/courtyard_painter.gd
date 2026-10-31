@@ -46,6 +46,21 @@ const STAND_FIRST_HEIGHT := 18.0
 const STAND_TIER_RISE := 20.0
 ## Flagstones, in courtyard pixels.
 const STONE_SIZE := 40
+## The castle's look (2026-10-31): the paved King's Road, the roofed towers,
+## the curtain wall around the ground, the pilasters at the gates.
+const ROAD_HALF_WIDTH := 150
+const ROAD_STONE := 30
+const RUNNER_HALF_WIDTH := 34
+const CROSS_ROAD_DEPTH := 90
+const ROOF_HEIGHT := 78.0
+const CURTAIN_HEIGHT := 74.0
+const CURTAIN_THICKNESS := 30
+const CURTAIN_TOWER_STEP := 620
+const CURTAIN_TOWER_WIDTH := 84.0
+const CURTAIN_TOWER_HEIGHT := 150.0
+const PILASTER_WIDTH := 34.0
+const PILASTER_HEIGHT := 96.0
+const MERLON_GAP := 1.0
 const OUTLINE := 2.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 
@@ -175,6 +190,7 @@ func draw_ground(canvas: CanvasItem) -> void:
 			var pick := absi(xs * 73856093 ^ y * 19349663) % 11
 			var tone: Color = style.moss.lerp(style.stone, 0.6) if pick == 10 else stones[mini(pick, 2)]
 			TerrainArt.draw_floor(canvas, rect, pick + xs / step, tone, Vector2(float(x1 - x) / step, float(y1 - y) / step))
+	_draw_roads(canvas)
 	# The pen: packed earth, scuffed.
 	var pen := Rect2(layout.pen.grow(layout.fence_thickness))
 	_earth(canvas, pen, style.dirt)
@@ -194,6 +210,53 @@ func draw_ground(canvas: CanvasItem) -> void:
 	var edge := [at(Vector2(left, foot)), at(Vector2(left, hh)), at(Vector2(right, hh)), at(Vector2(right, foot))]
 	for k in 4:
 		canvas.draw_polyline(PackedVector2Array(edge), Color(style.void_color, 0.35), 40.0 - k * 9.0)
+
+
+## The paved roads: the King's Road from the Duel Pit's gate south to the
+## Bank's yard, with a red runner down its middle, and a cross road in front
+## of the keep joining the four gates. Paler, smaller stones than the rest.
+func _draw_roads(canvas: CanvasItem) -> void:
+	var foot := layout.keep_wall.end.y
+	var road_x := layout.duel_pit_door_x
+	var cross := Rect2(layout.bounds.position.x, foot, layout.bounds.size.x, CROSS_ROAD_DEPTH)
+	var avenue := Rect2(road_x - ROAD_HALF_WIDTH, foot, ROAD_HALF_WIDTH * 2, layout.kingdom_bank.position.y - foot - 10)
+	for r in [cross, avenue]:
+		_paving(canvas, r)
+		var edge := PackedVector2Array([at(r.position), at(Vector2(r.end.x, r.position.y)), at(r.end),
+			at(Vector2(r.position.x, r.end.y))])
+		var closed := edge.duplicate()
+		closed.append(edge[0])
+		canvas.draw_polyline(closed, Color(style.grace_dark, 0.55), 2.0)
+	# The red runner down the middle of the avenue, with gold edges.
+	var runner := Rect2(road_x - RUNNER_HALF_WIDTH, foot + CROSS_ROAD_DEPTH, RUNNER_HALF_WIDTH * 2,
+		avenue.end.y - foot - CROSS_ROAD_DEPTH)
+	var pts := _ground_rect(runner)
+	TerrainArt.fill(canvas, pts, "prop_cloth", style.banner.darkened(0.15))
+	for side in [0, 1]:
+		var x: float = runner.position.x + side * runner.size.x
+		canvas.draw_line(at(Vector2(x, runner.position.y)), at(Vector2(x, runner.end.y)), style.grace_dark, 2.5)
+
+
+## Pale, small flagstones over a courtyard rectangle.
+func _paving(canvas: CanvasItem, r: Rect2) -> void:
+	var tones := [style.stone_light.lightened(0.3), style.stone_light.lightened(0.34), style.stone_light.lightened(0.27)]
+	var y := r.position.y
+	var row := 0
+	while y < r.end.y:
+		var y1 := minf(y + ROAD_STONE, r.end.y)
+		var x := r.position.x - (ROAD_STONE * 0.5 if row % 2 == 1 else 0.0)
+		while x < r.end.x:
+			var x0 := maxf(x, r.position.x)
+			var x1 := minf(x + ROAD_STONE * 1.6, r.end.x)
+			var pick := absi(int(x * 73856093.0) ^ int(y * 19349663.0)) % 7
+			var from := at(Vector2(x0, y))
+			var rect := Rect2(from, at(Vector2(x1, y1)) - from)
+			if rect.size.x > 1.0 and rect.size.y > 1.0:
+				TerrainArt.draw_floor(canvas, rect, pick + row, tones[mini(pick, 2)],
+					Vector2((x1 - x0) / ROAD_STONE, (y1 - y) / ROAD_STONE))
+			x += ROAD_STONE * 1.6
+		y = y1
+		row += 1
 
 
 ## A yard's floor, the staging area behind a door, with its own ground: the
@@ -323,6 +386,7 @@ func props() -> Array[Dictionary]:
 			"draw": func(canvas): _draw_duel_mark(canvas, mark, k)})
 	out.append({"y": layout.stands.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_stands})
 	out.append({"y": layout.east_wall().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_east_wall})
+	out.append({"y": (layout.bounds.end.y + CURTAIN_THICKNESS) * CombatSim.UNITS_PER_PX, "draw": _draw_south_wall})
 	out.append({"y": layout.hall_north().end.y * CombatSim.UNITS_PER_PX, "draw": _draw_yards_back})
 	# The walls between the yards, drawn at their front edge.
 	for divider in layout.yard_dividers():
@@ -452,8 +516,52 @@ func _draw_stands(canvas: CanvasItem) -> void:
 
 ## The castle's east wall, a low run of stone along the edge of the ground.
 func _draw_east_wall(canvas: CanvasItem) -> void:
-	var wall := Rect2(layout.bounds.end.x, layout.bounds.position.y, 30, layout.bounds.size.y)
+	var wall := Rect2(layout.bounds.end.x, layout.bounds.position.y, CURTAIN_THICKNESS, layout.bounds.size.y)
 	_block(canvas, wall, KEEP_HEIGHT * 0.7, style.keep_light, style.keep_stone, 1.5)
+	# Merlons along the top, as a staggered run of teeth on the wall's face.
+	var view_rect := ArenaView.screen_rect(canvas).grow(120.0)
+	var y := wall.position.y + 40.0
+	var k := 0
+	var x := at(Vector2(wall.end.x, 0)).x
+	while y < wall.end.y - 20.0:
+		var p := at(Vector2(wall.position.x, y))
+		if view_rect.has_point(p):
+			var top := p.y - KEEP_HEIGHT * 0.7
+			_stone_rect(canvas, Rect2(p.x - 2.0, top - MERLON_HEIGHT * 0.9, 16.0, MERLON_HEIGHT * 0.9), style.keep_stone, k)
+		y += 40.0
+		k += 1
+	# Towers along the wall.
+	var ty := wall.position.y + 300.0
+	while ty < wall.end.y:
+		var foot := at(Vector2(wall.position.x + CURTAIN_THICKNESS / 2.0, ty))
+		if view_rect.has_point(foot):
+			_draw_tower(canvas, foot, CURTAIN_TOWER_WIDTH, CURTAIN_TOWER_HEIGHT, int(ty))
+		ty += CURTAIN_TOWER_STEP
+
+
+## The curtain wall along the south edge of the ground, with a tower at each
+## corner and a few between, so the courtyard is walled in all round. A low
+## battlement: it stays out of the way of the buttons at the screen's foot.
+func _draw_south_wall(canvas: CanvasItem) -> void:
+	var b := layout.bounds
+	var wall := Rect2(b.position.x - CURTAIN_THICKNESS, b.end.y, b.size.x + CURTAIN_THICKNESS * 2, CURTAIN_THICKNESS)
+	var view_rect := ArenaView.screen_rect(canvas).grow(160.0)
+	var left := at(wall.position).x
+	var right := at(Vector2(wall.end.x, wall.position.y)).x
+	if right < view_rect.position.x or left > view_rect.end.x:
+		return
+	_block(canvas, wall, CURTAIN_HEIGHT, style.keep_light, style.keep_stone, 1.5)
+	var top := at(Vector2(0, wall.end.y)).y - CURTAIN_HEIGHT
+	_merlons(canvas, left, right, top, view_rect)
+	var tx := b.position.x
+	while tx <= b.end.x:
+		var foot := at(Vector2(tx, wall.position.y + CURTAIN_THICKNESS / 2.0))
+		if foot.x > view_rect.position.x and foot.x < view_rect.end.x:
+			_draw_tower(canvas, foot, CURTAIN_TOWER_WIDTH, CURTAIN_TOWER_HEIGHT, int(tx))
+		tx += CURTAIN_TOWER_STEP
+	var foot_e := at(Vector2(b.end.x + CURTAIN_THICKNESS / 2.0, wall.position.y + CURTAIN_THICKNESS / 2.0))
+	if foot_e.x > view_rect.position.x and foot_e.x < view_rect.end.x:
+		_draw_tower(canvas, foot_e, CURTAIN_TOWER_WIDTH, CURTAIN_TOWER_HEIGHT, 7)
 
 
 func _centered(canvas: CanvasItem, center: Vector2, text: String, size: int, color: Color) -> void:
@@ -482,15 +590,120 @@ func _draw_keep(canvas: CanvasItem) -> void:
 		while x0 + MERLON_WIDTH < x1:
 			_stone_rect(canvas, Rect2(x0, top - MERLON_HEIGHT, MERLON_WIDTH, MERLON_HEIGHT), style.keep_stone, int(x0 / 30.0))
 			x0 += MERLON_WIDTH * 2.0
+	_draw_keep_dressing(canvas, foot_y)
 	for door in layout.yard_doors():
 		_draw_door(canvas, door.x, door.id)
+		_draw_pilasters(canvas, door.x, foot_y)
 	for side in [left, right - TOWER_WIDTH]:
-		var tower := Rect2(side, foot_y - TOWER_HEIGHT, TOWER_WIDTH, TOWER_HEIGHT)
-		_stone_rect(canvas, tower, style.keep_dark, int(side))
-		for k in 3:
-			_stone_rect(canvas, Rect2(side + k * 34.0, tower.position.y - MERLON_HEIGHT, 22, MERLON_HEIGHT),
-				style.keep_dark, k)
-		_poly(canvas, _rect(Rect2(tower.get_center() - Vector2(6, 30), Vector2(12, 34))), style.void_color)
+		_draw_tower(canvas, Vector2(side + TOWER_WIDTH / 2.0, foot_y), TOWER_WIDTH, TOWER_HEIGHT, int(side))
+
+
+## What makes the keep's wall read as a castle: merlons along the low runs
+## too, a string course of lighter stone, arrow slits, buttresses and banners
+## on the tall masses. Art only, culled to the screen.
+func _draw_keep_dressing(canvas: CanvasItem, foot_y: float) -> void:
+	var view_rect := ArenaView.screen_rect(canvas).grow(120.0)
+	var low_top := foot_y - KEEP_LOW_HEIGHT
+	for seg in layout.keep_segments():
+		_merlons(canvas, at(Vector2(seg.position.x, layout.keep_wall.end.y)).x + 4.0,
+			at(Vector2(seg.end.x, layout.keep_wall.end.y)).x - 4.0, low_top, view_rect)
+		# A string course along the low run.
+		var a := at(Vector2(seg.position.x, layout.keep_wall.end.y)).x
+		var b := at(Vector2(seg.end.x, layout.keep_wall.end.y)).x
+		if b > view_rect.position.x and a < view_rect.end.x:
+			canvas.draw_rect(Rect2(a, low_top + 10.0, b - a, 5.0), style.keep_light.lightened(0.15))
+	var top := foot_y - KEEP_HEIGHT
+	for mass in [layout.keep_west(), layout.keep_east()]:
+		var x0 := at(Vector2(mass.position.x, layout.keep_wall.end.y)).x
+		var x1 := at(Vector2(mass.end.x, layout.keep_wall.end.y)).x
+		if x1 < view_rect.position.x or x0 > view_rect.end.x:
+			continue
+		canvas.draw_rect(Rect2(x0, top + 26.0, x1 - x0, 6.0), style.keep_light.lightened(0.12))
+		var step := 150.0
+		var x := x0 + TOWER_WIDTH * 1.2
+		var k := 0
+		while x < x1 - TOWER_WIDTH * 1.2:
+			if x > view_rect.position.x and x < view_rect.end.x:
+				if k % 2 == 0:
+					# An arrow slit with a pale sill.
+					_poly(canvas, _rect(Rect2(x - 4.0, top + 52.0, 8.0, 44.0)), style.void_color, 1.0)
+					canvas.draw_rect(Rect2(x - 9.0, top + 96.0, 18.0, 4.0), style.keep_light.lightened(0.2))
+				else:
+					# A buttress: a pier from the ground to the string course.
+					_stone_rect(canvas, Rect2(x - 12.0, top + 20.0, 24.0, KEEP_HEIGHT - 20.0), style.keep_light, k)
+					_poly(canvas, PackedVector2Array([Vector2(x - 15.0, top + 20.0), Vector2(x + 15.0, top + 20.0),
+						Vector2(x, top + 6.0)]), style.keep_light.lightened(0.1), 1.5)
+			x += step / 2.0
+			k += 1
+		for bx in [x0 + 220.0, x1 - 220.0]:
+			if bx > x0 + TOWER_WIDTH * 1.5 and bx < x1 - TOWER_WIDTH * 1.5 and bx > view_rect.position.x and bx < view_rect.end.x:
+				_beam(canvas, Vector2(bx, top + 30.0), Vector2(bx, top + 34.0), style.iron, 3.0)
+				_draw_banner(canvas, Vector2(bx, top + 34.0))
+
+
+## Merlons (the teeth of a battlement) along a stretch of wall top.
+func _merlons(canvas: CanvasItem, x0: float, x1: float, top: float, view_rect: Rect2) -> void:
+	var x := x0
+	var k := 0
+	while x + MERLON_WIDTH * 0.6 < x1:
+		if x > view_rect.position.x - MERLON_WIDTH and x < view_rect.end.x:
+			var w := minf(MERLON_WIDTH * 0.6, x1 - x)
+			_stone_rect(canvas, Rect2(x, top - MERLON_HEIGHT * 0.9, w, MERLON_HEIGHT * 0.9), style.keep_stone, k)
+		x += MERLON_WIDTH * 1.2 * MERLON_GAP
+		k += 1
+
+
+## A round tower standing on `foot` (screen): faceted shafts lit from the left,
+## a slit and a lit window, a ring of corbels and a conical roof with a
+## pennant. The corner towers of the keep and the curtain wall's use it.
+func _draw_tower(canvas: CanvasItem, foot: Vector2, width: float, height: float, variant: int) -> void:
+	var body := Rect2(foot.x - width / 2.0, foot.y - height, width, height)
+	_stone_rect(canvas, body, style.keep_dark.lightened(0.05), variant)
+	# Facets: the lit left third, the shaded right third.
+	canvas.draw_rect(Rect2(body.position.x, body.position.y, width * 0.3, height), Color(style.keep_light, 0.28))
+	canvas.draw_rect(Rect2(body.end.x - width * 0.3, body.position.y, width * 0.3, height), Color(style.ink, 0.28))
+	canvas.draw_rect(body, style.ink, false, OUTLINE)
+	# Stone bands.
+	for k in 3:
+		canvas.draw_rect(Rect2(body.position.x, body.position.y + height * (0.3 + 0.25 * k), width, 4.0),
+			Color(style.keep_light, 0.35))
+	# A slit and a window glowing gold.
+	_poly(canvas, _rect(Rect2(foot.x - 4.0, body.position.y + height * 0.5, 8.0, 34.0)), style.void_color, 1.0)
+	_poly(canvas, _rect(Rect2(foot.x - 7.0, body.position.y + height * 0.2, 14.0, 22.0)),
+		style.grace_dark.darkened(0.2), 1.0)
+	_poly(canvas, _rect(Rect2(foot.x - 3.0, body.position.y + height * 0.2 + 4.0, 6.0, 14.0)), style.grace, 0.0)
+	# The roof: a cone of two facets over a ring of corbels.
+	var eave_y := body.position.y
+	var ov := 10.0
+	canvas.draw_rect(Rect2(body.position.x - ov, eave_y - 8.0, width + ov * 2.0, 10.0), style.keep_stone)
+	canvas.draw_rect(Rect2(body.position.x - ov, eave_y - 8.0, width + ov * 2.0, 10.0), style.ink, false, 1.5)
+	var peak := Vector2(foot.x, eave_y - 8.0 - ROOF_HEIGHT)
+	var left := Vector2(body.position.x - ov, eave_y - 8.0)
+	var right := Vector2(body.end.x + ov, eave_y - 8.0)
+	var roof := style.banner.darkened(0.25)
+	_poly(canvas, PackedVector2Array([left, peak, Vector2(foot.x, eave_y - 8.0)]), roof.lightened(0.15))
+	_poly(canvas, PackedVector2Array([Vector2(foot.x, eave_y - 8.0), peak, right]), roof.darkened(0.15))
+	# Pennant.
+	canvas.draw_line(peak, peak + Vector2(0, -34.0), style.iron, 2.5)
+	var wave := sin(_tick() * 0.08 + variant) * 3.0
+	_poly(canvas, PackedVector2Array([peak + Vector2(0, -34.0), peak + Vector2(26.0, -28.0 + wave),
+		peak + Vector2(0, -20.0)]), style.grace, 1.0)
+
+
+## Two pilasters flanking a gate, topped with a pyramid cap and a lamp, so
+## each gate reads as a gatehouse.
+func _draw_pilasters(canvas: CanvasItem, door_x: int, foot_y: float) -> void:
+	var view_rect := ArenaView.screen_rect(canvas).grow(120.0)
+	var half := layout.door_width / 2.0
+	for side in [-1.0, 1.0]:
+		var x := at(Vector2(door_x + side * (half + PILASTER_WIDTH * 0.5 + 2.0), 0)).x
+		if x < view_rect.position.x or x > view_rect.end.x:
+			continue
+		var r := Rect2(x - PILASTER_WIDTH / 2.0, foot_y - PILASTER_HEIGHT, PILASTER_WIDTH, PILASTER_HEIGHT)
+		_stone_rect(canvas, r, style.keep_light, int(door_x) + int(side))
+		_poly(canvas, PackedVector2Array([Vector2(r.position.x - 5.0, r.position.y), Vector2(r.end.x + 5.0, r.position.y),
+			Vector2(x, r.position.y - 22.0)]), style.keep_light.lightened(0.12))
+		canvas.draw_circle(Vector2(x, r.position.y - 28.0), 4.0, style.grace)
 
 
 func _rect(r: Rect2) -> PackedVector2Array:
