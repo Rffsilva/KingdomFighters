@@ -210,25 +210,28 @@ def braided_beard():
 
 
 def chin_strap():
-    """A thin line of beard along the jaw from ear to ear."""
-    m = Mesh()
-    for ang in range(-84, 85, 12):
-        z = hz(-4.5 - 4.5 * (abs(ang) / 84.0) ** 0.5 * (1 - abs(ang) / 120.0) * (0.6 if abs(ang) > 30 else 1.0))
-        z = hz(-5.0 - 5.5 * math.cos(math.radians(ang)))
-        c = on_skull(ang, z, 0.3)
-        m += _surface(box(c, (1.6, 1.0, 1.8), HAIR).rot("z", -ang, about=c), ang, 0.2)
-    m += box(on_skull(0, hz(-5.0), 0.6), (3.0, 1.0, 0.9), HAIR)
-    return m.jitter(0.1, 18)
+    """A thin, even band of beard along the jaw from ear to ear, with a short moustache."""
+    pts = [on_skull(ang, hz(-4.2 - 4.8 * math.cos(math.radians(ang))), 0.9) for ang in range(-72, 73, 12)]
+    m = tube(pts, [1.0] * len(pts), 4, HAIR, squash=0.8)
+    m += box(on_skull(0, hz(-4.9), 0.6), (3.6, 1.1, 1.0), HAIR)
+    return m.jitter(0.08, 18)
 
 
-def forked_beard():
-    """A beard that parts into two points."""
-    m = box(on_skull(0, hz(-6.2), 0.9), (6.0, 2.0, 3.6), HAIR) + box(on_skull(0, hz(-8.4), 1.0), (5.0, 2.2, 2.4), HAIR)
-    y = on_skull(0, hz(-10), 1.0)[1] + 0.5
+def pointed_beard():
+    """A trimmed beard that narrows to a point below the chin, with an upturned moustache."""
+    rings = []
+    for dz, k, off in ((-5.5, 1.0, 1.4), (-8.0, 1.0, 1.5), (-10.0, 0.85, 1.7), (-12.0, 0.6, 2.0), (-14.0, 0.35, 2.4)):
+        z = hz(dz)
+        rx, ry = skull_radius(max(z, hz(-10.4)), 0.9)
+        rings.append([(rx * k * 0.5 * math.sin(2 * math.pi * j / 8), ry * k * math.cos(2 * math.pi * j / 8) + off * HS, z)
+                      for j in range(8)])
+    rings.append([(0, 2.8 * HS, hz(-17.5))])
+    m = loft(rings, HAIR).jitter(0.15, 19)
     for side in (-1, 1):
-        m += cone((side * 1.6, y, hz(-10.0)), (side * 3.2, y + 0.6, hz(-17.0)), 2.0, 5, HAIR, squash=0.7)
-    m += box(on_skull(0, hz(-4.8), 0.6), (4.6, 1.2, 1.2), HAIR)
-    return m.jitter(0.15, 19)
+        base = on_skull(side * 3, hz(-4.8), 0.6)
+        m += cone(base, on_skull(side * 18, hz(-3.6), 1.0), 1.2, 4, HAIR, squash=0.6)
+    m += box(on_skull(0, hz(-4.8), 0.6), (3.0, 1.1, 1.0), HAIR)
+    return m
 
 
 # --- Jewelry (women's; the metal takes the jewelry color) ---
@@ -378,9 +381,9 @@ def face_mesh(sex, index):
 
 def facial_hair_mesh(index):
     """Men's facial hair: None, Stubble, Full beard, Moustache, Goatee, Long
-    beard, Mutton chops, Braided beard, Chin strap, Forked beard."""
+    beard, Mutton chops, Braided beard, Chin strap, Pointed beard."""
     return [lambda: None, stubble, beard, moustache, goatee, long_beard, mutton_chops, braided_beard, chin_strap,
-            forked_beard][index]()
+            pointed_beard][index]()
 
 
 def jewelry_mesh(index):

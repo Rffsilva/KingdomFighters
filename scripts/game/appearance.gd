@@ -15,7 +15,7 @@ const FACE_NAMES := [
 ]
 ## Men's facial hair (beard_<n>; 0 = none).
 const FACIAL_HAIR_NAMES := ["None", "Stubble", "Full beard", "Moustache", "Goatee", "Long beard", "Mutton chops",
-	"Braided beard", "Chin strap", "Forked beard"]
+	"Braided beard", "Chin strap", "Pointed beard"]
 ## Women's jewelry (jewel_<n>; 0 = none), in the beard's place. The metal takes
 ## the jewelry color.
 const JEWELRY_NAMES := ["None", "Studs", "Hoops", "Drops", "Pearls", "Chains", "Circlet", "Tiara", "Forehead gem",
