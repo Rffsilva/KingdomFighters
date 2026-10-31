@@ -27,7 +27,7 @@ func _init() -> void:
 		test_the_off_hand_weapon_does_not_attack_but_gives_types,
 		test_a_two_handed_main_hand_ignores_it,
 		test_a_shield_still_blocks,
-		test_the_off_hand_needs_half_the_requirement,
+		test_a_one_handed_weapon_needs_its_full_requirement_in_the_off_hand,
 		test_the_chest_offers_one_handed_weapons_for_the_off_hand,
 		test_the_same_weapon_in_both_hands_is_two_pieces,
 		test_a_preset_dual_wields,
