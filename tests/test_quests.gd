@@ -18,6 +18,7 @@ func _init() -> void:
 	_test_questline_counters()
 	_test_goals()
 	_test_flags_and_rewards()
+	_test_tracker()
 	_test_saves()
 	_test_gear_goals()
 	_test_scene.call_deferred()
@@ -199,6 +200,22 @@ func _test_goals() -> void:
 	_check(QuestBook.value(s, _quest("bank_piece"), ctx) == 1, "a piece in the Bank")
 	_check(QuestBook.progress_text(s, _quest("level_10"), ctx) == "6 / 10", "progress text for a counted goal")
 	_check(QuestBook.progress_text(s, _quest("visit_armory"), ctx) == "", "no progress text for a yes or no goal")
+
+
+## The tracker's lines are shared by the courtyard, the dungeon and the Arena.
+func _test_tracker() -> void:
+	var s := _sheet()
+	var ctx := QuestBook.Context.new()
+	var lines := QuestBook.tracker_lines(s, ctx)
+	_check(lines.size() == 2 and lines[0] != "", "the tracker has a title and a line")
+	var tracker := QuestTracker.new()
+	tracker.update(s, ctx.chest, true)
+	_check(tracker.title == lines[0] and tracker.lines == lines[1], "the dungeon's tracker reads the same lines")
+	s.note_quest("met_helper")
+	tracker.update(s, ctx.chest)
+	_check(tracker.title == lines[0], "it waits for its refresh time")
+	tracker.update(s, ctx.chest, true)
+	_check(tracker.title == QuestBook.tracker_lines(s, ctx)[0], "a forced look reads again")
 
 
 func _test_flags_and_rewards() -> void:

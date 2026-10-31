@@ -68,6 +68,8 @@ var _last_report := ""
 var _chest_asked := false
 var _left := false
 var _overlay := Node2D.new()
+## The tracked quest, shown at the top left.
+var _quest := QuestTracker.new()
 var _font: Font
 
 
@@ -137,6 +139,7 @@ func _exit_tree() -> void:
 func _physics_process(_delta: float) -> void:
 	if online == null or sim == null:
 		return
+	_quest.update(character, account)
 	var state := bindings.poll()
 	online.link.poll()
 	online.link.idle_tick()
@@ -387,6 +390,8 @@ func _on_menu_closed() -> void:
 
 
 func _draw_overlay() -> void:
+	if online != null and online.ready and not _left:
+		_quest.draw(_overlay, _font, STYLE, Vector2(24, 36), 470.0)
 	if waves == null:
 		return
 	var lines: Array[String] = []

@@ -327,7 +327,6 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [x] **The training pen has no gate** (built 2026-10-31): the pen's west gap is wider (y 120 to 340, `pen_gate_top` / `pen_gate_bottom`) and has two tall gate posts with a knob (`pen_gate_post_extra`, `_draw_gate_post`), so the way out is easy to see and to walk through. Test in `tests/test_courtyard.gd`.
 
 ## Quests (see [design/quests.md](design/quests.md))
-- [ ] **Quest tracker in the dungeon and the Arena**: the current quest shows only in the courtyard's top bar. (added 2026-10-28, quests thread; design: [quests](design/quests.md)) **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Quest rewards review**: the rewards (gold and jewels, about 25,700 gold, 34 / 17 / 7 jewels in all) are Proposed. (added 2026-10-28, quests thread; design: [quests](design/quests.md)) **Status:** on request · **Size:** S · **Waiting for:** the user asking (and play time)
 - [ ] **Quest chain per archetype or a second chain**: caster archetypes may want other gear and Skill steps (their gear quests read tier, +level and gems only). (added 2026-10-28, quests thread) **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask**: after play, should some quests differ by archetype? Recommend: no, the chain reads gear tier, +level and gems, which every archetype has.

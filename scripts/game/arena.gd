@@ -62,6 +62,8 @@ var _race_label: Label
 var _level_label: Label
 var _fight: Button
 var _overlay := Node2D.new()
+## The tracked quest, shown at the top left.
+var _quest := QuestTracker.new()
 var _font: Font
 
 
@@ -284,6 +286,7 @@ func start_run() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_quest.update(character, account)
 	if not _fighting:
 		if outcome != "":
 			_end_ticks += 1
@@ -424,6 +427,8 @@ func _input(event: InputEvent) -> void:
 
 
 func _draw_overlay() -> void:
+	if _fighting:
+		_quest.draw(_overlay, _font, STYLE, Vector2(24, 36), 470.0)
 	var lines: Array[String] = []
 	if _fighting and waves != null:
 		var shown := maxi(waves.wave, 1)
