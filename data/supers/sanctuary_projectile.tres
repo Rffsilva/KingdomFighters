@@ -10,3 +10,5 @@ radius = 170
 spawn_distance = 0
 max_hits = 16
 hit_interval = 30
+heal_pulse = 10
+heal_interval = 60

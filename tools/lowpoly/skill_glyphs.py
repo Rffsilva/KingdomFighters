@@ -530,7 +530,43 @@ def g_throw():
 
 
 # Keys of the shapes' glyphs. Shapes that look alike share one.
+def g_heal_wave():
+    """A party heal: the cross of light inside a ring that spreads to allies."""
+    m = g_heal().scale(0.62)
+    for k in range(12):
+        a0, a1 = 360.0 * k / 12, 360.0 * (k + 0.6) / 12
+        p0, p1 = polar(0, 0, 18, a0), polar(0, 0, 18, a1)
+        q0, q1 = polar(0, 0, 21.5, a0), polar(0, 0, 21.5, a1)
+        m += poly([p0, p1, q1, q0], MID, 3.0, 0.15)
+    for deg in (45, 135, 225, 315):
+        x, z = polar(0, 0, 25.5, deg)
+        m += poly([(x - 1.4, z - 4), (x + 1.4, z - 4), (x + 1.4, z + 4), (x - 1.4, z + 4)], CORE, 2.5, 0.2, glow=True)
+        m += poly([(x - 4, z - 1.4), (x + 4, z - 1.4), (x + 4, z + 1.4), (x - 4, z + 1.4)], CORE, 2.5, 0.2, glow=True)
+    return m
+
+
+# Familiars (the Wizard's unique): the familiar's own model seen from the
+# side, its pale colors mapped to the glyph greys.
+_FAMILIAR_GREYS = {"#eef2f6": LIGHT, "#c3ccd8": MID, "#8a95a6": DARK, "#ffffff": CORE, "#fff4c8": CORE}
+
+
+def _familiar_glyph(look):
+    import familiars
+    from mesh import rgb
+    m = familiars.LOOKS[look](1).rot("z", -70).rot("x", -12)
+    for src, dst in _FAMILIAR_GREYS.items():
+        hit = np.all(np.abs(m.cols[:, :3] - np.array(rgb(src)[:3])) < 1, axis=1)
+        m.cols[hit] = rgb(dst)
+    return m
+
+
+def _familiar_glyphs():
+    import familiars
+    return {"familiar_" + look: (lambda look=look: _familiar_glyph(look)) for look in familiars.LOOKS}
+
+
 GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("g_")}
+GLYPHS.update(_familiar_glyphs())
 ALIASES = {"crawl_rune": "glyph", "sigil": "glyph", "charge": "dash", "neutral": "fist"}
 GLYPHS.update({alias: GLYPHS[target] for alias, target in ALIASES.items() if alias not in GLYPHS})
 

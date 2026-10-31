@@ -57,7 +57,9 @@ static var _colored := {}
 ## Skill that only gives a buff (drawn with the buff's own icon).
 static func glyph_key(a: ActionData) -> StringName:
 	if a.heal > 0 and a.no_hitbox:
-		return &"heal"
+		return &"heal_wave" if a.heal_radius > 0 else &"heal"
+	if a.projectile and a.projectile.familiar and a.projectile.familiar_look != &"":
+		return StringName("familiar_%s" % a.projectile.familiar_look)
 	if a.pass_through:
 		return &"dash"
 	var stage := a

@@ -21,6 +21,12 @@ enum Motion { STRAIGHT, ORBIT, SEEK }
 ## alive; a new one sends the oldest away. The view draws it as `familiar_look`.
 @export var familiar := false
 @export var familiar_look: StringName
+## A healing zone: every `heal_interval` frames from when it lands, it heals
+## its owner and their allies inside its radius by `heal_pulse` Health
+## (scaled with stats like the firing action's heal). One with no damage of
+## its own strikes nobody.
+@export var heal_pulse := 0
+@export var heal_interval := 60
 ## Pixels per second, along the shooter's facing.
 @export var speed := 330
 ## Frames before it fades out.

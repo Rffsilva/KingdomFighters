@@ -141,6 +141,7 @@ func step(inputs: Array[SimInput]) -> void:
 	_spawn_projectiles()
 	_lay_trails()
 	_move_projectiles()
+	_pulse_heal_zones()
 	_resolve_hits()
 	_expire_projectiles()
 	for i in fighters.size():
@@ -929,7 +930,8 @@ func _resolve_hits() -> void:
 	_burst_bombs(results)
 	for p in projectiles:
 		# A bomb hurts nobody on the way: it bursts when its fuse runs out.
-		if p.action.projectile.burst_radius > 0:
+		# A healing zone with no damage of its own touches nobody.
+		if p.action.projectile.burst_radius > 0 or (p.action.projectile.heal_pulse > 0 and p.damage_milli <= 0):
 			continue
 		# One attack hits a target once: its melee hitbox and its projectile
 		# share the attacker's connected_with while the attack lasts. A target
@@ -1729,9 +1731,57 @@ func _apply_self_effects() -> void:
 			events.append({"type": "summon", "fighter": i, "unit": f.action.summon_unit,
 				"count": f.action.summon_count, "action": f.action.id})
 		if f.action.heal > 0:
-			var healed := heal(f, scaled_milli(f.action.heal, scaling_bonus(f, f.action)) * gear_level_percent(f, f.action) / 100
-				* (100 + skill_gem(f, f.action, GemData.Effect.INCREASE_SKILL_HEALING)) / 100)
+			var amount := skill_heal_milli(f, f.action, f.action.heal)
+			var healed := heal(f, amount)
 			events.append({"type": "heal", "target": i, "amount": (healed + 500) / 1000})
+			if f.action.heal_radius > 0:
+				events.append({"type": "heal_wave", "fighter": i, "pos": f.pos, "radius": f.action.heal_radius,
+					"action": f.action.id})
+				_heal_allies(i, f.pos, f.action.heal_radius, amount, false)
+
+
+## A Skill's heal for `f` (Health x 1000): `base` scaled with stats like
+## damage, with the Skill's Upgrade levels and Increase Skill healing gems.
+func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
+	return (scaled_milli(base, scaling_bonus(f, a)) * gear_level_percent(f, a) / 100
+		* (100 + skill_gem(f, a, GemData.Effect.INCREASE_SKILL_HEALING)) / 100)
+
+
+## A party heal: heals by `amount_milli` every ally of fighter `i` within
+## `radius_px` of `at` (and `i` too when `with_self`) who stands.
+func _heal_allies(i: int, at: Vector2i, radius_px: int, amount_milli: int, with_self: bool) -> void:
+	var f := fighters[i]
+	var reach := radius_px * UNITS_PER_PX
+	for j in fighters.size():
+		var t := fighters[j]
+		if j == i and not with_self:
+			continue
+		if j != i and hostile(f, t):
+			continue
+		if t.stats.replica or t.lies_dead() or t.status == FighterState.Status.KO or t.health_milli <= 0:
+			continue
+		var d := t.pos - at
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		var healed := heal(t, amount_milli)
+		events.append({"type": "heal", "target": j, "amount": (healed + 500) / 1000, "healer": i})
+
+
+## Healing zones (ProjectileData.heal_pulse) heal their owner's side inside
+## them as they land and every heal_interval frames after.
+func _pulse_heal_zones() -> void:
+	for p in projectiles:
+		var data := p.action.projectile
+		if data.heal_pulse <= 0 or data.heal_interval <= 0:
+			continue
+		if (data.lifetime - p.ticks_left) % data.heal_interval != 0:
+			continue
+		var owner := fighters[p.owner]
+		if owner.lies_dead():
+			continue
+		events.append({"type": "heal_wave", "fighter": p.owner, "pos": p.pos, "radius": data.radius,
+			"action": p.action.id})
+		_heal_allies(p.owner, p.pos, data.radius, skill_heal_milli(owner, p.action, data.heal_pulse), true)
 
 
 ## Whether `f` stands on ground where the config's walking speed Increase
@@ -2010,7 +2060,8 @@ func _expire_projectiles() -> void:
 				kept.append(p)
 			continue
 		if (p.ticks_left > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh
-				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS)):
+				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS
+					or p.action.projectile.heal_pulse > 0)):
 			kept.append(p)
 	projectiles = kept
 

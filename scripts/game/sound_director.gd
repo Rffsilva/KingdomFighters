@@ -76,6 +76,10 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 	if e.type == "burst":
 		_add(out, &"strike_flames", e.pos, 1.0, 0.8)
 		return
+	if e.type == "heal_wave":
+		# A party heal's wave, or a healing zone's pulse.
+		_add(out, &"area_holy_light", e.pos, 0.55, 1.15)
+		return
 	if e.type == "summon":
 		_add(out, &"area_roar", sim.fighters[e.fighter].pos, 0.9, 0.75)
 		return
@@ -148,8 +152,11 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 			else:
 				_add(out, &"potion_pickup", target.pos, 0.8)
 		"heal":
-			# A heal that is the whole action already sounded as it started.
-			if target.action == null or not target.action.no_hitbox:
+			# A heal that is the whole action already sounded as it started;
+			# an ally healed by a party heal or a zone chimes softly.
+			if e.has("healer"):
+				_add(out, &"heal", target.pos, 0.45, 1.2)
+			elif target.action == null or not target.action.no_hitbox:
 				_add(out, &"heal", target.pos, 0.8)
 
 

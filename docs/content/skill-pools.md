@@ -117,7 +117,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Renewing Aura | Holy | Spirit 24 | 12 / 4 / 14 | - | 30 | Heals you and wraps you in a calm aura that refills your Stamina and steadies you. | 0 7 0 0 0 0 0 5 0 | **12** |
 | Judgment Bell | Holy | Spirit 30 | 16 / 4 / 26 | 14 | 35 | Rings a great bell of light: a wide shockwave that pushes everyone off and roots them. | 3 3 0 8 4 0 6 4 3 | **31** |
 | Lightwing Dash | Holy | Spirit 24 | 6 / 16 / 20 | - | 25 | Glides forward on wings of light, untouchable for a moment, leaving a trail of holy fire. | 9 7 4 4 0 5 0 4 0 | **33** |
-| Martyr's Stand | Holy | Spirit 30 | 24 / 4 / 24 | - | 30 | Plants your sceptre and kneels: a big heal, slow to cast, that leaves you open. | 0 2 0 0 0 0 0 6 0 | **8** |
+| Martyr's Stand | Holy | Spirit 30 | 24 / 4 / 24 | - | 30 | Plants your sceptre and kneels: a wave of light heals you and every ally near you, slow to cast. | 0 2 0 0 0 0 0 5 0 | **7** |
 | Sanctified Ground | Holy | Spirit 54 | 18 / 2 / 24 | 6 x 10 | 40 | Draws a holy circle on the nearest enemy that stays five seconds, burning and rooting all inside. | 9 3 5 8 3 6 2 4 3 | **43** |
 | Wings of Mercy | Holy | Spirit 48 | 14 / 4 / 24 | 12 | 35 | Great wings open behind you: a burst of light that pushes foes away and heals you. | 3 4 0 8 4 0 7 4 3 | **33** |
 | Radiant Lance | Holy | Spirit 54 | 16 / 2 / 24 | 20 x 3 | 40 | Hurls a lance of light that pierces every enemy in a line and sets them Burning. | 10 4 8 2 4 0 4 3 3 | **38** |
@@ -126,13 +126,13 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Sacred Heart | Holy | Spirit 78 | 16 / 4 / 26 | 16 | 40 | A heart of light flares in your chest: a deep heal, and a burst that burns everything near. | 6 3 0 8 4 0 5 6 3 | **35** |
 | Column of Judgment | Holy | Spirit 72 | 20 / 2 / 26 | 10 x 6 | 40 | A column of light falls on the nearest enemy and keeps burning there for three seconds. | 10 2 5 6 5 4 2 3 6 | **43** |
 | Seraph Guard | Holy | Spirit 84 | 16 / 2 / 26 | 8 x 5 | 40 | Six feathers of light circle you in a wide ring for six seconds, rooting whatever comes too close. | 7 3 10 2 3 7 5 4 3 | **44** |
-| Miracle | Holy | Spirit 108 | 20 / 4 / 30 | 20 | 60 | Calls a miracle down: a huge heal, a moment untouchable, and a wave of light that throws every enemy back. | 5 1 0 10 6 0 9 7 6 | **44** |
+| Miracle | Holy | Spirit 108 | 20 / 4 / 30 | 20 | 60 | Calls a miracle down: a huge heal for you and every ally near, a moment untouchable, and a wave of light that throws every enemy back. | 5 1 0 10 6 0 9 7 6 | **44** |
 
 **Supers**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Hallowed Circle | Holy | Spirit 24 | 12 / 2 / 26 | 8 x 10 | A great circle of light around you that heals you and burns every enemy in it for five seconds. | 10 4 0 9 3 6 2 6 | **40** |
+| Hallowed Circle | Holy | Spirit 24 | 12 / 2 / 26 | 8 x 10 | A great circle of light around you for five seconds: it burns every enemy in it and heals you and every ally inside, every second. | 10 4 0 9 3 6 2 4 | **38** |
 | Hammer of Dawn | Holy | Spirit 30 | 16 / 2 / 28 | 70 | A giant hammer of light falls on the nearest enemy and roots everything in the crater. | 10 3 6 8 7 0 7 5 | **46** |
 | Angelic Descent | Holy | Spirit 48 | 16 / 4 / 26 | 60 | Rises on wings, untouchable, and comes down far ahead in a pillar of light that heals you. | 9 3 6 8 7 0 8 5 | **46** |
 | Choir of Halos | Holy | Spirit 54 | 12 / 2 / 26 | 8 x 6 | Two rings of halos circle you for six seconds, burning and pushing back everything they touch. | 9 4 10 2 3 7 5 4 | **44** |
@@ -146,9 +146,9 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Sanctuary | Holy | Spirit 54 | 10 / 2 / 26 | 10 x 16 | A dome of light rises around you for eight seconds, healing you once and burning every enemy inside. | 10 5 0 10 4 8 3 8 | **48** |
+| Sanctuary | Holy | Spirit 54 | 10 / 2 / 26 | 10 x 16 | A dome of light rises around you for eight seconds: it burns every enemy inside, and every second it heals you and every ally under it. | 10 5 0 10 4 8 3 6 | **46** |
 | Host of Angels | Holy | Spirit 84 | 10 / 2 / 26 | 12 x 8 | Twelve angels of light circle you in a great wheel for eight seconds, striking every enemy that comes near. | 10 5 10 3 4 8 5 4 | **49** |
-| Divine Resurrection | Holy | Spirit 108 | 16 / 4 / 30 | 200 | Heaven answers: you are healed to the brim, untouchable for a moment, and a column of light erases everything around you. | 10 2 0 10 10 0 10 10 | **52** |
+| Divine Resurrection | Holy | Spirit 108 | 16 / 4 / 30 | 200 | Heaven answers: you and every ally near are healed to the brim, untouchable for a moment, and a column of light erases everything around you. | 10 2 0 10 10 0 10 10 | **52** |
 
 ## Crusader
 
@@ -184,7 +184,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Sacred Flames | Holy | Spirit 30 | 12 / 2 / 26 | 8 x 10 | A wide circle of sacred fire around you for five seconds that heals you and burns every enemy in it. | 10 4 0 9 3 6 2 6 | **40** |
 | Meteor Flail | Melee | Str 48 | 8 / 24 / 0 | 40% x 3 + 260 | Swings the flail around and around, Hyperarmored, then hurls it down like a meteor. | 9 5 3 8 8 0 9 6 | **48** |
 | Seraph's Wrath | Holy | Spirit 54 | 16 / 2 / 28 | 14 x 6 | Calls six pillars of holy fire around the nearest enemy, one after another. | 10 3 6 8 5 3 3 4 | **42** |
-| Unbroken Vow | Holy | Str 30 / Spirit 30 | 10 / 4 / 14 | - | Swears an unbreakable vow: a deep heal, a long Hyperarmor and harder hits for a while. | 0 8 0 0 0 0 0 10 | **18** |
+| Unbroken Vow | Holy | Str 30 / Spirit 30 | 10 / 4 / 14 | - | Swears an unbreakable vow before the party: a deep heal for you and every ally near, a long Hyperarmor and harder hits for a while. | 0 8 0 0 0 0 0 10 | **18** |
 | Hellfire Slam | Melee | Str 66 | 16 / 4 / 0 | 160% + 120 | Leaps and slams down in a wave of fire, Hyperarmored, that rolls out ahead and burns everything. | 10 3 7 8 7 0 7 5 | **47** |
 | Rapture | Holy | Spirit 72 | 12 / 2 / 28 | 12 x 6 | Lifts every enemy around you on chains of light (Rooted), heals you and burns them for three seconds. | 10 4 0 10 6 4 5 6 | **45** |
 | Templar Storm | Melee | Str 84 | 6 / 30 / 0 | 50% x 6 + 300 | A Hyperarmored storm of flail blows on one enemy, the last one blasting them off the screen. | 10 5 1 6 9 0 10 8 | **49** |
@@ -329,7 +329,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Reaping Season | Ranged | Prec 48 | 10 / 2 / 24 | 24% x 8 | Crescents of ki orbit you for six seconds, reaping and Marking whoever comes close. | 6 5 10 3 3 7 4 4 | **42** |
 | Heaven's Thunder | Holy | Spirit 54 | 16 / 2 / 26 | 16 x 9 | Opens heaven's gate over the nearest enemy: lightning rains on the area for three seconds. | 10 3 5 9 5 4 3 6 | **45** |
 | Chain of Heaven | Ranged | Prec 66 | 10 / 2 / 26 | 70% | The chain sash flies out and wraps everyone in a line: Rooted, dragged in and Marked. | 2 5 8 3 6 0 8 7 | **39** |
-| Nirvana Wheel | Holy | Spirit 72 | 12 / 6 / 26 | 80 | The wheel of rebirth turns: a ring of holy fire throws everyone back, Burning, and mends you deeply. | 10 4 0 10 6 0 9 7 | **46** |
+| Nirvana Wheel | Holy | Spirit 72 | 12 / 6 / 26 | 80 | The wheel of rebirth turns: a ring of holy fire throws every enemy back, Burning, and mends you and every ally inside. | 10 4 0 10 6 0 9 6 | **45** |
 | Harvest of Souls | Ranged | Prec 36 / Spirit 30 | 8 / 26 / 24 | 50% x 3 | Vaults across the arena reaping everyone in reach, Marking them, and each soul taken mends you. | 5 6 7 6 5 0 3 5 | **37** |
 | Final Judgment | Ranged | Prec 84 | 10 / 2 / 28 | 320% | One flawless cut, untouchable: the world splits along the scythe's arc and Marks the enemy for long. | 8 4 2 4 8 0 7 8 | **41** |
 | Hundred Hand Prayer | Holy | Prec 60 / Spirit 60 | 6 / 24 / 0 | 20 x 8 + 160 | A hundred hands of light pummel the enemy ahead, then the last one Marks them while the prayer mends you. | 10 6 1 6 7 0 10 6 | **46** |
@@ -409,7 +409,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Owl Flight | Magic | Int 54 | 14 / 2 / 24 | 10 x 8 | 40 | Two starlight owls glide out and hunt the nearest enemies for six seconds. | 10 4 10 2 3 7 3 6 3 | **48** |
 | Sunlit Page | Holy | Spirit 54 | 16 / 2 / 24 | 16 x 6 | 40 | A page of the holy book unfolds into a pillar of sunlight on the nearest enemy that stays three seconds. | 10 4 5 7 4 4 2 3 3 | **42** |
 | Erratum | Magic | Int 60 | 16 / 2 / 24 | 8 x 10 | 40 | Strikes out a line of the world: the floor around the nearest enemy warps for four seconds, Slowing and tearing. | 10 4 5 8 3 5 4 6 0 | **45** |
-| Benediction | Holy | Spirit 48 | 16 / 4 / 18 | - | 25 | A long blessing that mends you deeply, then lets you move faster for a while. | 0 5 0 0 0 0 0 5 0 | **10** |
+| Benediction | Holy | Spirit 48 | 16 / 4 / 18 | - | 25 | A long blessing read aloud: it mends you and every ally near, then lets you move faster for a while. | 0 5 0 0 0 0 0 5 0 | **10** |
 | Lexicon Storm | Magic | Int 84 | 14 / 2 / 24 | 10 x 6 | 40 | Every page tears loose and swirls around you for five seconds, a razor storm of words. | 9 4 10 2 3 6 5 0 3 | **42** |
 | Cathedral Beam | Holy | Spirit 78 | 18 / 2 / 26 | 60 x 3 | 40 | Holds the book high: a beam of cathedral light pierces everything in a line, and its glow mends you. | 10 3 7 4 5 0 6 5 3 | **43** |
 | Familiar Tome | Magic | Int 48 / Spirit 36 | 12 / 2 / 22 | 10 x 8 | 40 | The book itself flies off your hand and orbits you for six seconds, snapping at foes and mending you when it hits. | 10 5 10 3 3 7 4 3 3 | **48** |
@@ -425,7 +425,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Bullet Hell | Magic | Int 54 | 12 / 2 / 26 | 8 x 16 | A spell card declaration: a storm of glyph bullets fills the space ahead for three seconds. | 10 4 4 9 3 4 3 1 | **38** |
 | Sanctum Circle | Holy | Spirit 54 | 14 / 2 / 26 | 8 x 10 | Draws a circle of holy script around you for five seconds: foes inside burn and are Slowed, and every hit mends you. | 10 4 0 9 3 6 5 7 | **44** |
 | Wisp Choir | Magic | Int 72 | 12 / 2 / 26 | 10 x 8 | Six singing wisps circle you for six seconds, burning everything that comes near. | 10 4 10 2 3 7 4 4 | **44** |
-| Last Rites | Holy | Spirit 72 | 18 / 2 / 28 | 60 x 5 | Reads the last rites over the nearest enemy: a column of light falls on them, burning long, and mends you. | 10 2 5 7 7 3 3 6 | **43** |
+| Last Rites | Holy | Spirit 72 | 18 / 2 / 28 | 60 x 5 | Reads the last rites over the nearest enemy: a column of light falls on them, burning long, and mends you and every ally near. | 10 2 5 7 7 3 3 6 | **43** |
 | Living Library | Magic | Int 36 / Spirit 30 | 12 / 2 / 0 | 8 x 6 + 10 | The shelves come to life: an owl hunts, and a storm of pages circles you, mending you with each cut. | 10 5 10 2 3 10 3 2 | **45** |
 | Stop the Clock | Magic | Int 84 | 10 / 2 / 28 | 10 x 6 | Turns back the page of time: a vast field around you holds everyone fast (Rooted) for three seconds. | 9 4 0 10 5 4 3 4 | **39** |
 | Apocrypha | Holy | Int 60 / Spirit 60 | 14 / 2 / 28 | 14 x 10 | Reads the forbidden gospel: wings of light and glyph fill the area ahead, burning foes and mending you as they burn. | 10 3 4 10 5 5 4 4 | **45** |

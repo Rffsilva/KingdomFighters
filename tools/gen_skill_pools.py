@@ -182,6 +182,9 @@ def write_projectile(rel, p):
             w.fields.append(("seek_range", p.get("seek", 300)))
     if p.get("familiar"):
         w.fields += [("familiar", "true"), ("familiar_look", '&"%s"' % p["familiar"])]
+    # A healing zone (the Cleric's unique): it heals its owner's side inside it.
+    if p.get("heal"):
+        w.fields += [("heal_pulse", p["heal"]), ("heal_interval", p.get("heal_every", 60))]
     write(rel, w.text())
 
 
@@ -234,7 +237,8 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
     poise = {"special": s.get("poise", 0), "super": 3, "ultimate": 4}[cat]
     f += [("poise", poise), ("hitstop", s.get("stop", 0 if s.get("no_hitbox") else 10))]
     for key, field in [("reach", "reach"), ("hw", "half_width"), ("area", "area_radius"), ("rehit", "rehit_interval"),
-                       ("auto_face", "auto_face_range"), ("heal", "heal")]:
+                       ("auto_face", "auto_face_range"), ("heal", "heal"),
+                       ("heal_r", "heal_radius")]:
         if s.get(key):
             f.append((field, s[key]))
     if "push" in s:

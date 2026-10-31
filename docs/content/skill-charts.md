@@ -167,7 +167,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Mana Surge | Wizard Wand | Magic | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **12** |
 | Margin Notes | Scholar | Magic | 9 | 8 | 3 | 4 | 0 | 6 | 0 | 3 | 0 | **33** |
 | Mark for Death | Ranger | Ranged | 2 | 4 | 8 | 1 | 4 | 0 | 2 | 6 | 0 | **27** |
-| Martyr's Stand | Cleric | Holy | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | **8** |
+| Martyr's Stand | Cleric | Holy | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **7** |
 | Mauling Frenzy | Druid | Melee | 7 | 5 | 1 | 5 | 6 | 0 | 8 | 3 | 3 | **38** |
 | Mending Light | Cleric | Holy | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | **11** |
 | Meteor Shower | Wizard | Magic | 9 | 2 | 6 | 7 | 4 | 4 | 3 | 3 | 3 | **41** |
@@ -351,7 +351,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Grand Meteor | Wizard Staff, Wizard | Magic | 10 | 0 | 6 | 8 | 8 | 3 | 9 | 4 | **48** |
 | Grizzly Rampage | Druid Cudgel, Druid | Melee | 8 | 6 | 10 | 5 | 5 | 8 | 5 | 7 | **54** |
 | Hail of Knives | Assassin Spellblade, Assassin Kris | Magic | 5 | 2 | 8 | 3 | 3 | 0 | 4 | 5 | **30** |
-| Hallowed Circle | Cleric Sceptre, Cleric | Holy | 10 | 4 | 0 | 9 | 3 | 6 | 2 | 6 | **40** |
+| Hallowed Circle | Cleric Sceptre, Cleric | Holy | 10 | 4 | 0 | 9 | 3 | 6 | 2 | 4 | **38** |
 | Hammer of Dawn | Cleric Sceptre, Cleric | Holy | 10 | 3 | 6 | 8 | 7 | 0 | 7 | 5 | **46** |
 | Harvest of Souls | Monk | Ranged | 5 | 6 | 7 | 6 | 5 | 0 | 3 | 5 | **37** |
 | Headsman | Barbarian | Melee | 10 | 1 | 1 | 5 | 8 | 0 | 7 | 7 | **39** |
@@ -393,7 +393,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Needle Rain | Ranger Bow, Ranger | Ranged | 7 | 6 | 0 | 8 | 3 | 0 | 2 | 5 | **31** |
 | Net and Trident | Gladiator Axe, Gladiator | Ranged | 10 | 5 | 8 | 7 | 7 | 0 | 6 | 6 | **49** |
 | Nine Tails | Assassin | Magic | 10 | 4 | 10 | 4 | 4 | 7 | 5 | 5 | **49** |
-| Nirvana Wheel | Monk Wraps, Monk | Holy | 10 | 4 | 0 | 10 | 6 | 0 | 9 | 7 | **46** |
+| Nirvana Wheel | Monk Wraps, Monk | Holy | 10 | 4 | 0 | 10 | 6 | 0 | 9 | 6 | **45** |
 | Parliament of Owls | Wizard | Magic | 10 | 3 | 10 | 2 | 3 | 9 | 2 | 2 | **41** |
 | Perfect Kill | Ranger | Ranged | 10 | 4 | 10 | 3 | 7 | 0 | 6 | 9 | **49** |
 | Pressure Points | prototype | Neutral | 7 | 5 | 1 | 3 | 7 | 0 | 2 | 4 | **29** |
@@ -497,7 +497,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Requiem of Light | Cleric Lash | Holy | 9 | 3 | 0 | 9 | 4 | 0 | 1 | 5 | **31** |
 | Revelation | Scholar | Holy | 10 | 3 | 0 | 10 | 6 | 7 | 3 | 5 | **44** |
 | Samsara | Monk | Holy | 10 | 4 | 10 | 3 | 5 | 8 | 5 | 7 | **52** |
-| Sanctuary | Cleric Sceptre, Cleric | Holy | 10 | 5 | 0 | 10 | 4 | 8 | 3 | 8 | **48** |
+| Sanctuary | Cleric Sceptre, Cleric | Holy | 10 | 5 | 0 | 10 | 4 | 8 | 3 | 6 | **46** |
 | Sea of Flames | Wizard Staff, Wizard | Magic | 10 | 3 | 0 | 10 | 4 | 7 | 3 | 4 | **41** |
 | Seven Stars | Wizard | Magic | 10 | 4 | 10 | 3 | 4 | 8 | 4 | 1 | **44** |
 | Singularity | Assassin Spellblade, Assassin Kris, Scholar Codex, Wizard Wand | Magic | 7 | 3 | 0 | 10 | 7 | 0 | 9 | 6 | **42** |
@@ -542,7 +542,7 @@ Each archetype's average score on each axis, per category: the shape of its star
 | Druid Cudgel | 8.0 | 3.7 | 7.3 | 3.9 | 3.8 | 3.9 | 3.2 | 4.9 |
 | Gladiator Axe | 5.4 | 4.7 | 3.2 | 4.3 | 4.9 | 0.6 | 3.0 | 5.6 |
 | Cleric Sceptre | 5.8 | 3.6 | 5.5 | 4.2 | 4.2 | 1.9 | 3.7 | 4.0 |
-| Cleric | 4.8 | 4.3 | 2.8 | 4.5 | 2.8 | 1.7 | 3.3 | 4.4 |
+| Cleric | 4.8 | 4.3 | 2.8 | 4.5 | 2.8 | 1.7 | 3.3 | 4.3 |
 | Cleric Lash | 2.8 | 3.3 | 2.1 | 3.2 | 4.0 | 0.3 | 2.5 | 3.9 |
 | Monk Wraps | 6.0 | 3.9 | 4.4 | 4.8 | 5.4 | 0.1 | 3.9 | 5.4 |
 | Crusader Flail | 6.8 | 3.8 | 3.3 | 5.6 | 5.1 | 0.8 | 4.2 | 5.3 |
@@ -577,16 +577,16 @@ Each archetype's average score on each axis, per category: the shape of its star
 | Gladiator Halberd | 7.0 | 5.2 | 4.2 | 4.2 | 4.8 | 0.0 | 4.2 | 5.2 |
 | Druid Cudgel | 7.5 | 4.5 | 6.2 | 5.8 | 5.2 | 4.5 | 4.5 | 6.5 |
 | Gladiator Axe | 8.0 | 5.2 | 4.7 | 7.2 | 5.7 | 0.7 | 5.2 | 6.8 |
-| Cleric Sceptre | 9.3 | 3.2 | 3.8 | 7.3 | 5.5 | 2.7 | 4.8 | 4.8 |
-| Cleric | 8.4 | 3.7 | 4.4 | 6.8 | 4.8 | 2.6 | 5.3 | 5.4 |
+| Cleric Sceptre | 9.3 | 3.2 | 3.8 | 7.3 | 5.5 | 2.7 | 4.8 | 4.5 |
+| Cleric | 8.4 | 3.7 | 4.4 | 6.8 | 4.8 | 2.6 | 5.3 | 5.2 |
 | Cleric Lash | 5.3 | 3.7 | 2.8 | 4.7 | 5.5 | 0.0 | 4.5 | 4.5 |
-| Monk Wraps | 8.2 | 4.3 | 4.0 | 6.7 | 5.0 | 1.7 | 5.2 | 6.2 |
+| Monk Wraps | 8.2 | 4.3 | 4.0 | 6.7 | 5.0 | 1.7 | 5.2 | 6.0 |
 | Crusader Flail | 7.7 | 4.7 | 2.8 | 7.0 | 5.3 | 0.7 | 5.5 | 6.3 |
 | Crusader | 8.4 | 4.4 | 3.6 | 6.9 | 5.4 | 1.4 | 5.2 | 6.9 |
 | Druid | 8.6 | 4.1 | 7.3 | 5.7 | 5.0 | 4.6 | 4.9 | 6.6 |
 | Gladiator | 8.0 | 4.8 | 4.6 | 7.3 | 6.2 | 0.4 | 6.3 | 7.1 |
 | Ranger Bow | 6.5 | 5.8 | 5.3 | 4.7 | 4.5 | 0.0 | 4.5 | 5.0 |
-| Monk | 7.9 | 4.6 | 4.4 | 6.2 | 5.4 | 1.9 | 6.1 | 6.0 |
+| Monk | 7.9 | 4.6 | 4.4 | 6.2 | 5.4 | 1.9 | 6.1 | 5.9 |
 | Ranger | 6.4 | 5.6 | 6.0 | 5.3 | 5.1 | 0.8 | 4.8 | 6.1 |
 | Scholar Scroll | 9.2 | 3.3 | 4.7 | 6.0 | 4.5 | 4.3 | 3.3 | 5.7 |
 | Scholar | 9.6 | 3.8 | 4.8 | 6.8 | 4.1 | 5.3 | 4.0 | 4.6 |
@@ -613,8 +613,8 @@ Each archetype's average score on each axis, per category: the shape of its star
 | Gladiator Halberd | 6.3 | 3.3 | 4.0 | 6.0 | 7.7 | 0.0 | 5.0 | 9.3 |
 | Druid Cudgel | 7.7 | 4.7 | 2.0 | 9.3 | 7.0 | 0.0 | 6.7 | 8.7 |
 | Gladiator Axe | 8.0 | 3.7 | 6.0 | 6.3 | 7.7 | 0.0 | 7.3 | 9.3 |
-| Cleric Sceptre | 10.0 | 4.0 | 1.0 | 9.0 | 6.0 | 2.7 | 4.7 | 8.0 |
-| Cleric | 10.0 | 4.0 | 3.3 | 7.7 | 6.0 | 5.3 | 6.0 | 7.3 |
+| Cleric Sceptre | 10.0 | 4.0 | 1.0 | 9.0 | 6.0 | 2.7 | 4.7 | 7.3 |
+| Cleric | 10.0 | 4.0 | 3.3 | 7.7 | 6.0 | 5.3 | 6.0 | 6.7 |
 | Cleric Lash | 8.0 | 3.7 | 1.0 | 8.3 | 5.3 | 0.0 | 3.7 | 7.0 |
 | Monk Wraps | 8.3 | 3.7 | 1.7 | 9.3 | 7.3 | 0.0 | 8.0 | 8.0 |
 | Crusader Flail | 9.0 | 4.7 | 3.3 | 8.3 | 6.7 | 2.0 | 4.0 | 7.0 |

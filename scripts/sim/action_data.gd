@@ -119,6 +119,10 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## Health restored to the user on the first active frame (e.g. a heal).
 ## Scales with stats like damage.
 @export var heal := 0
+## A party heal (docs/design/class-identity.md): every ally within this many
+## pixels of the user (centre to centre) is healed by the same `heal`.
+## 0: the user alone.
+@export var heal_radius := 0
 ## The action hits nothing: no melee hitbox (e.g. a heal or a buff).
 @export var no_hitbox := false
 

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"divine_resurrection"
 display_name = "Divine Resurrection"
-description = "Heaven answers: you are healed to the brim, untouchable for a moment, and a column of light erases everything around you."
+description = "Heaven answers: you and every ally near are healed to the brim, untouchable for a moment, and a column of light erases everything around you."
 required_class = 3
 kind = 0
 startup = 16
@@ -21,6 +21,7 @@ poise = 4
 hitstop = 10
 area_radius = 180
 heal = 120
+heal_radius = 260
 push_distance = 200
 push_frames = 20
 super_cost = 2

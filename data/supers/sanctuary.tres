@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"sanctuary"
 display_name = "Sanctuary"
-description = "A dome of light rises around you for eight seconds, healing you once and burning every enemy inside."
+description = "A dome of light rises around you for eight seconds: it burns every enemy inside, and every second it heals you and every ally under it."
 required_class = 3
 kind = 0
 startup = 10
@@ -20,7 +20,7 @@ hitstun = 24
 blockstun = 8
 poise = 4
 hitstop = 10
-heal = 50
+heal = 20
 push_distance = 20
 push_frames = 6
 super_cost = 2
