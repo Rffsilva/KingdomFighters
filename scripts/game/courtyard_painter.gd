@@ -306,6 +306,10 @@ func props() -> Array[Dictionary]:
 	for piece in fence_pieces() + duel_fence_pieces():
 		out.append({"y": int(piece[1].y) * CombatSim.UNITS_PER_PX,
 			"draw": func(canvas): _draw_fence_piece(canvas, piece[0], piece[1])})
+	for gate_y in [layout.pen_gate_top, layout.pen_gate_bottom]:
+		var post := Vector2(layout.pen.position.x - layout.fence_thickness / 2.0, gate_y)
+		out.append({"y": int(post.y) * CombatSim.UNITS_PER_PX,
+			"draw": func(canvas): _draw_gate_post(canvas, post)})
 	var sign_at := Vector2(layout.pen.position.x - layout.fence_thickness - 30, layout.pen_gate_top - 6)
 	out.append({"y": int(sign_at.y) * CombatSim.UNITS_PER_PX,
 		"draw": func(canvas): _draw_sign(canvas, sign_at, "TRAINING")})
@@ -385,6 +389,15 @@ func _draw_fence_piece(canvas: CanvasItem, from: Vector2, to: Vector2) -> void:
 		var s := POST_SIZE / 2.0
 		_block(canvas, Rect2(p - Vector2(s, s), Vector2(POST_SIZE, POST_SIZE)), FENCE_HEIGHT, style.wood_light,
 			style.wood_dark, 0.0, true)
+
+
+## A tall gate post at one end of the pen's gap, capped with a lantern-ish
+## knob, so the gate reads as a gate.
+func _draw_gate_post(canvas: CanvasItem, foot: Vector2) -> void:
+	var s := POST_SIZE * 0.7
+	var height := FENCE_HEIGHT + layout.pen_gate_post_extra
+	_block(canvas, Rect2(foot - Vector2(s, s), Vector2(s * 2, s * 2)), height, style.wood_light, style.wood_dark, 0.0, true)
+	canvas.draw_circle(at(foot) + Vector2(0, -height - 4), 4.0, style.grace)
 
 
 ## A sign by a gate.

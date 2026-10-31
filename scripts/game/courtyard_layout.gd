@@ -62,8 +62,11 @@ extends Resource
 ## Its gate is a gap in the left side of the fence, from gate_top to
 ## gate_bottom (y).
 @export var pen := Rect2i(300, 20, 460, 420)
-@export var pen_gate_top := 160
-@export var pen_gate_bottom := 290
+@export var pen_gate_top := 120
+@export var pen_gate_bottom := 340
+## The gate's two tall posts stand at the gap's ends and stick up this far
+## (pixels) over the fence, so the way out is easy to see.
+@export var pen_gate_post_extra := 22
 @export var fence_thickness := 10
 ## Fence posts along the fence, this far apart.
 @export var fence_post_step := 44

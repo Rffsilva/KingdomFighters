@@ -324,7 +324,7 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [ ] **Wall corner snagging in dungeon corridors** (QA: caught on corners several times). The wall push treats the body as a square and picks the shortest way out; no repro yet. Needs a play session or a recorded path to find a corner where it picks the wrong side. **Status:** on request · **Size:** S · **Waiting for:** a repro (the user playing)
 - [ ] **Arena HUD bars hide enemies at the top of the pit** (QA). Could not be checked without a GPU; options: fade the bars when a fighter is behind them or move the camera down a little. **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Check the panels on small browser windows** (QA: the Armory, the Versus P2 panel and the pause menus clipped). They fit 1280 x 720 in screenshots after this thread; a real browser at odd window shapes needs a look. **Status:** on request · **Size:** S · **Waiting for:** the user's browser check
-- [ ] **The training pen has no gate** (QA: leaving needs aligning with the west gap). **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [x] **The training pen has no gate** (built 2026-10-31): the pen's west gap is wider (y 120 to 340, `pen_gate_top` / `pen_gate_bottom`) and has two tall gate posts with a knob (`pen_gate_post_extra`, `_draw_gate_post`), so the way out is easy to see and to walk through. Test in `tests/test_courtyard.gd`.
 
 ## Quests (see [design/quests.md](design/quests.md))
 - [ ] **Quest tracker in the dungeon and the Arena**: the current quest shows only in the courtyard's top bar. (added 2026-10-28, quests thread; design: [quests](design/quests.md)) **Status:** ready · **Size:** S · **Waiting for:** nothing
