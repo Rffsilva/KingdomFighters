@@ -137,6 +137,20 @@ func _init() -> void:
 	_check(sim.fighters[1].health_milli == before, "and the overlay never changes the sim")
 	view.free()
 
+	# The corner bars fade while a fighter stands behind them.
+	sim = _sim(PLAYER)
+	var hv = _view(sim)
+	hv.plain_hud = true
+	sim.fighters[0].pos = Vector2i(0, 0)
+	sim.fighters[1].pos = Vector2i(0, 0)
+	_check(not hv._hud_covered(), "a fighter in the middle is not behind the bars")
+	sim.fighters[1].pos = Vector2i((20 + 100 - 640) * CombatSim.UNITS_PER_PX, int((60.0 - 390.0) / ArenaView.Y_SCALE * CombatSim.UNITS_PER_PX))
+	_check(hv._hud_covered(), "a fighter at the top left is behind the bars")
+	sim.fighters[0].pos = sim.fighters[1].pos
+	sim.fighters[1].pos = Vector2i(0, 0)
+	_check(not hv._hud_covered(), "the player behind its own bars does not fade them")
+	hv.free()
+
 	if _failures.is_empty():
 		print("test_combat_feedback: all passed")
 		quit(0)
