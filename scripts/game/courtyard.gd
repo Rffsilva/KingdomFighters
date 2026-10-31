@@ -724,16 +724,9 @@ func check_quests() -> void:
 		roster.save()
 		SoundPlayer.sfx(&"jingle_levelup")
 		_say(QuestBook.summary(done))
-	var q := QuestBook.active(character)
-	if q == null:
-		var next := QuestBook.current(character)
-		_quest_title = "All quests done" if next == null else "No quest taken"
-		_quest_lines = "" if next == null else "Ask the Helper for the next quest."
-	else:
-		var p := QuestBook.chain_progress(character)
-		_quest_title = ("Quest %d / %d: %s" % [p.x + 1, p.y, q.title]) if not q.side else "Side quest: " + q.title
-		var progress := QuestBook.progress_text(character, q, ctx)
-		_quest_lines = (progress + "   " if progress != "" else "") + q.hint
+	var lines := QuestBook.tracker_lines(character, ctx)
+	_quest_title = lines[0]
+	_quest_lines = lines[1]
 
 
 ## The menu's Quests button: the quest log.

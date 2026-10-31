@@ -285,6 +285,21 @@ static func progress_text(sheet: CharacterSheet, quest: Quest, ctx: Context) -> 
 	return "%d / %d" % [mini(value(sheet, quest, ctx), quest.target), quest.target]
 
 
+## The tracker's two lines: the title ("Quest 12 / 62: Your first +1") and
+## the progress with where to go. Shared by the courtyard, the dungeon and the
+## Arena, so they always say the same.
+static func tracker_lines(sheet: CharacterSheet, ctx: Context) -> PackedStringArray:
+	var q := active(sheet)
+	if q == null:
+		var next := current(sheet)
+		return PackedStringArray(["All quests done" if next == null else "No quest taken",
+			"" if next == null else "Ask the Helper for the next quest."])
+	var p := chain_progress(sheet)
+	var title := ("Quest %d / %d: %s" % [p.x + 1, p.y, q.title]) if not q.side else "Side quest: " + q.title
+	var progress := progress_text(sheet, q, ctx)
+	return PackedStringArray([title, (progress + "   " if progress != "" else "") + q.hint])
+
+
 ## Finishes every taken quest whose goal is met: the main chain in order (it
 ## stops at the first one not taken or not met) and each side quest on its own. The rewards go to
 ## the account chest (`ctx.chest`). Returns the quests finished now.

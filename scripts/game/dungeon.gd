@@ -99,6 +99,8 @@ var _won_ticks := 0
 const WON_CHECKPOINT_TICKS := 150
 var minimap: DungeonMinimap
 var _overlay := Node2D.new()
+## The tracked quest, shown at the top.
+var _quest := QuestTracker.new()
 var _font: Font
 var _title_font: Font
 
@@ -210,6 +212,7 @@ func _exit_tree() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	_quest.update(character, account)
 	var started := Time.get_ticks_usec()
 	_tick()
 	if perf != null:
@@ -578,6 +581,7 @@ func _draw_overlay() -> void:
 	if run.online and not run.online.ready:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
+	_quest.draw(_overlay, _font, STYLE, Vector2(340, 36))
 	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates(), me if run.online else -1)
 	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
