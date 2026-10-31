@@ -1213,7 +1213,7 @@ func _draw_heal_waves() -> void:
 			draw_colored_polygon(PackedVector2Array([ground + Vector2(-w, 0), ground + Vector2(w, 0),
 				ground + Vector2(w * 0.4, -height), ground + Vector2(-w * 0.4, -height)]), Color(colors[1], 0.3 * alpha))
 			for k in 4:
-				var a := TAU * k / 4.0 + hw.age * 0.25
+				var a: float = TAU * k / 4.0 + hw.age * 0.25
 				var at := ground + Vector2(cos(a) * w, sin(a) * w * Y_SCALE) - Vector2(0, t * height)
 				_draw_heal_cross(at, 4.0, Color(colors[1], alpha))
 			continue
