@@ -159,6 +159,18 @@ func test_the_same_weapon_in_both_hands_is_two_pieces() -> void:
 	_check(loaded.owned.count(HAMMER) == 2, "an old save is repaired on load")
 
 
+func test_a_second_copy_is_offered_for_the_other_hand() -> void:
+	var chest := load("res://scripts/game/gear_chest.gd")
+	var c := CharacterSheet.new()
+	c.archetype = &"assassin"
+	c.weapons.assign([KNIVES, null])
+	c.owned = [KNIVES]
+	_check(not (KNIVES in chest.choices(1, c, [])), "the worn knives are not offered again with no spare")
+	_check(KNIVES in chest.choices(1, c, [KNIVES]), "a second copy in the Armory can go in the off hand")
+	c.owned = [KNIVES, KNIVES]
+	_check(KNIVES in chest.choices(1, c, []), "a second owned copy can go in the off hand")
+
+
 func test_a_preset_dual_wields() -> void:
 	var catalog = load("res://data/training_catalog.tres")
 	var found := 0

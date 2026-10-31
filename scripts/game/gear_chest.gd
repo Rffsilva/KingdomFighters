@@ -406,8 +406,9 @@ static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Arr
 	for item in c.owned + armory:
 		if item in out:
 			continue
-		# The piece worn in the other hand is not offered again.
-		if k < HANDS and item is WeaponData and item == c.weapons[1 - k]:
+		# The piece worn in the other hand is not offered again, unless
+		# another copy of it is owned or in the Armory (two daggers).
+		if k < HANDS and item is WeaponData and item == c.weapons[1 - k] and (c.owned + armory).count(item) <= 1:
 			continue
 		if (k < HANDS and item is WeaponData and _fits_hand(item, k)) or (k >= HANDS and item is ArmorData and item.slot == k - HANDS):
 			out.append(item)
