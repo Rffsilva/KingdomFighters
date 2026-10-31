@@ -124,13 +124,13 @@ func test_a_shield_still_blocks() -> void:
 	_check(sim.weapon_of(sim.fighters[0]).defense == SHIELD.defense, "it blocks")
 
 
-func test_the_off_hand_needs_half_the_requirement() -> void:
-	_check(HAMMER.requirement_in(true) == HAMMER.requirement / 2, "half in the off hand")
+func test_a_one_handed_weapon_needs_its_full_requirement_in_the_off_hand() -> void:
+	_check(HAMMER.requirement_in(true) == HAMMER.requirement, "all of it in the off hand")
 	_check(HAMMER.requirement_in(false) == HAMMER.requirement, "all of it in the main hand")
 	_check(SHIELD.requirement_in(true) == SHIELD.requirement, "an off hand item's own requirement is already its half")
 	var p: FighterStats = PLAYER.duplicate()
 	p.strength = HAMMER.requirement / 2
-	_check(HAMMER.requirements_met(p, true) and not HAMMER.requirements_met(p, false), "wearable in the off hand, not in the main hand")
+	_check(not HAMMER.requirements_met(p, true), "half the points do not wield it in the off hand")
 
 
 func test_the_chest_offers_one_handed_weapons_for_the_off_hand() -> void:
