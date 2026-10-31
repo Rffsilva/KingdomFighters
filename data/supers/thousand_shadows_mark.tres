@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thousand_shadows_mark"
+display_name = "Thousand Shadows Mark"
+required_class = 4
+kind = 0
+startup = 4
+active = 4
+recovery = 28
+stamina_cost = 0
+damage_percent = 200
+hitstun = 44
+blockstun = 14
+poise = 4
+hitstop = 10
+area_radius = 150
+push_distance = 140
+push_frames = 16
+is_gauge_move = true
+cancels_anything = true
+mark_percent = 40
+mark_frames = 480

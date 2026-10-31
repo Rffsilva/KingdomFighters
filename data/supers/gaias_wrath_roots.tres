@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/gaias_wrath_roots_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gaias_wrath_roots"
+display_name = "Gaia's Wrath Roots"
+required_class = 2
+kind = 0
+startup = 6
+active = 2
+recovery = 28
+stamina_cost = 0
+damage = 10
+hitstun = 34
+blockstun = 11
+poise = 3
+hitstop = 10
+push_distance = -20
+push_frames = 6
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")

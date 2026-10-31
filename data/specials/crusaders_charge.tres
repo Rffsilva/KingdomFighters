@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/crusaders_charge_tile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crusaders_charge"
+display_name = "Crusader's Charge"
+description = "A long Hyperarmored charge that tramples through the line, leaving a trail of holy fire."
+required_class = 1
+kind = 0
+startup = 14
+active = 18
+recovery = 24
+stamina_cost = 18
+damage_percent = 90
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 28
+half_width = 34
+push_distance = 50
+push_frames = 10
+is_special = true
+mana_cost = 40
+hyperarmor_percent = 50
+trail_action = ExtResource("2_ref")
+trail_interval = 6
+move_distance = 240
+move_start = 10
+move_frames = 18
+pass_through = true
+requires_strength = 30

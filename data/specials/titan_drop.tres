@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"titan_drop"
+display_name = "Titan Drop"
+description = "Leaps sky-high and crashes down far ahead, Hyperarmored all the way, a crater that staggers everything under it."
+required_class = 1
+kind = 0
+startup = 24
+active = 5
+recovery = 28
+stamina_cost = 18
+damage_percent = 230
+hitstun = 36
+blockstun = 12
+poise = 2
+hitstop = 10
+area_radius = 90
+push_distance = 60
+push_frames = 12
+is_special = true
+mana_cost = 40
+hit_status = ExtResource("2_ref")
+hyperarmor_percent = 50
+move_distance = 240
+move_start = 2
+move_frames = 22
+requires_strength = 54

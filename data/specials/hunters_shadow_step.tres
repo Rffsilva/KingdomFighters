@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hunters_shadow_step"
+display_name = "Shadow Step"
+description = "Vanishes and reappears a few steps ahead, untouchable the whole way."
+kind = 0
+startup = 2
+active = 10
+recovery = 12
+stamina_cost = 10
+damage = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+hitstop = 0
+is_special = true
+mana_cost = 20
+no_hitbox = true
+move_distance = 180
+move_start = 2
+move_frames = 10
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_precision = 12

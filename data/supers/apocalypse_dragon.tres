@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/apocalypse_dragon_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"apocalypse_dragon"
+display_name = "Apocalypse Dragon"
+description = "Calls a dragon of pure arcane fire that hunts across the arena for twelve seconds, burning all it bites."
+required_class = 2
+kind = 0
+startup = 16
+active = 2
+recovery = 30
+stamina_cost = 0
+damage = 20
+hitstun = 34
+blockstun = 11
+poise = 4
+hitstop = 10
+push_distance = 60
+push_frames = 12
+super_cost = 2
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 18
+requires_intelligence = 108

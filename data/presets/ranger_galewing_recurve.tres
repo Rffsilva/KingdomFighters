@@ -7,24 +7,24 @@
 [ext_resource type="Resource" path="res://data/armor/falconer/falconer_gloves.tres" id="r5"]
 [ext_resource type="Resource" path="res://data/armor/falconer/falconer_chest.tres" id="r6"]
 [ext_resource type="Resource" path="res://data/armor/falconer/falconer_pants.tres" id="r7"]
-[ext_resource type="Resource" path="res://data/specials/snare_line.tres" id="r8"]
-[ext_resource type="Resource" path="res://data/specials/tumbling_throw.tres" id="r9"]
-[ext_resource type="Resource" path="res://data/supers/ballista_bolt.tres" id="r10"]
+[ext_resource type="Resource" path="res://data/specials/skirmish_throw.tres" id="r8"]
+[ext_resource type="Resource" path="res://data/specials/poison_cloud.tres" id="r9"]
+[ext_resource type="Resource" path="res://data/supers/strafing_run.tres" id="r10"]
 [ext_resource type="Resource" path="res://data/supers/arrow_eclipse.tres" id="r11"]
-[ext_resource type="Resource" path="res://data/specials/skirmish_throw.tres" id="r12"]
-[ext_resource type="Resource" path="res://data/specials/impaling_shot.tres" id="r13"]
-[ext_resource type="Resource" path="res://data/specials/barbed_quarrel.tres" id="r14"]
-[ext_resource type="Resource" path="res://data/specials/pinning_volley.tres" id="r15"]
-[ext_resource type="Resource" path="res://data/specials/point_blank_shot.tres" id="r16"]
-[ext_resource type="Resource" path="res://data/specials/knife_ring.tres" id="r17"]
-[ext_resource type="Resource" path="res://data/specials/snap_shot.tres" id="r18"]
-[ext_resource type="Resource" path="res://data/specials/crippling_quarrel.tres" id="r19"]
-[ext_resource type="Resource" path="res://data/supers/strafing_run.tres" id="r20"]
-[ext_resource type="Resource" path="res://data/supers/barbed_downpour.tres" id="r21"]
-[ext_resource type="Resource" path="res://data/supers/ambush.tres" id="r22"]
-[ext_resource type="Resource" path="res://data/supers/bolt_storm.tres" id="r23"]
-[ext_resource type="Resource" path="res://data/supers/chakram_throw.tres" id="r24"]
-[ext_resource type="Resource" path="res://data/supers/blade_tempest.tres" id="r25"]
+[ext_resource type="Resource" path="res://data/specials/pinning_shot.tres" id="r12"]
+[ext_resource type="Resource" path="res://data/specials/chakram_storm.tres" id="r13"]
+[ext_resource type="Resource" path="res://data/specials/snap_shot.tres" id="r14"]
+[ext_resource type="Resource" path="res://data/specials/hamstring_bolt.tres" id="r15"]
+[ext_resource type="Resource" path="res://data/specials/fan_of_blades.tres" id="r16"]
+[ext_resource type="Resource" path="res://data/specials/afterimage_strike.tres" id="r17"]
+[ext_resource type="Resource" path="res://data/specials/hunting_ground.tres" id="r18"]
+[ext_resource type="Resource" path="res://data/specials/backflip_shot.tres" id="r19"]
+[ext_resource type="Resource" path="res://data/supers/bolt_storm.tres" id="r20"]
+[ext_resource type="Resource" path="res://data/supers/ballista_shot.tres" id="r21"]
+[ext_resource type="Resource" path="res://data/supers/twin_fangs.tres" id="r22"]
+[ext_resource type="Resource" path="res://data/supers/rain_of_hooks.tres" id="r23"]
+[ext_resource type="Resource" path="res://data/supers/needle_rain.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/supers/infinite_blades.tres" id="r25"]
 [ext_resource type="Resource" path="res://data/supers/deadeye.tres" id="r26"]
 [ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r27"]
 
@@ -48,7 +48,7 @@ pants = ExtResource("r7")
 specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9")])
 supers = Array[ExtResource("2_action")]([ExtResource("r10")])
 ultimate = ExtResource("r11")
-learned_specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r9"), ExtResource("r12"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19")])
+learned_specials = Array[ExtResource("2_action")]([ExtResource("r8"), ExtResource("r12"), ExtResource("r9"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19")])
 learned_supers = Array[ExtResource("2_action")]([ExtResource("r10"), ExtResource("r20"), ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24")])
 learned_ultimates = Array[ExtResource("2_action")]([ExtResource("r11"), ExtResource("r25"), ExtResource("r26")])
 dodge = ExtResource("r27")

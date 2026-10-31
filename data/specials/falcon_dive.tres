@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"falcon_dive"
+display_name = "Falcon Dive"
+description = "Leaps over the enemy and stabs down from above, untouchable in the air, landing behind them."
+required_class = 4
+kind = 0
+startup = 6
+active = 4
+recovery = 18
+stamina_cost = 13
+damage_percent = 90
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+reach = 34
+half_width = 28
+push_distance = -20
+push_frames = 6
+is_special = true
+mana_cost = 30
+move_distance = 200
+move_start = 0
+move_frames = 12
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 12
+requires_precision = 24

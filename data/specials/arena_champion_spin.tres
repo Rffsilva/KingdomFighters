@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"arena_champion_spin"
+display_name = "Champion's Gambit Spin"
+required_class = 1
+kind = 0
+startup = 4
+active = 16
+recovery = 24
+stamina_cost = 0
+damage_percent = 50
+hitstun = 28
+blockstun = 9
+poise = 0
+hitstop = 10
+area_radius = 80
+rehit_interval = 8
+push_distance = 50
+push_frames = 10
+hit_status = ExtResource("2_ref")

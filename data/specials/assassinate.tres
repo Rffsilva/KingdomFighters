@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"assassinate"
+display_name = "Assassinate"
+description = "Appears behind the nearest enemy, untouchable, and drives the blade in: a huge hit that Marks for long."
+required_class = 4
+kind = 0
+startup = 10
+active = 2
+recovery = 26
+stamina_cost = 17
+damage_percent = 260
+hitstun = 36
+blockstun = 12
+poise = 1
+hitstop = 10
+reach = 40
+half_width = 24
+push_distance = 40
+push_frames = 8
+is_special = true
+mana_cost = 40
+hit_status = ExtResource("2_ref")
+mark_percent = 30
+mark_frames = 420
+move_distance = 160
+move_start = 0
+move_frames = 8
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_precision = 84

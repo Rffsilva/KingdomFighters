@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/pack_leader_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pack_leader"
+display_name = "Pack Leader"
+description = "Howls for the pack: two spirit wolves hunt at your side, and you fight on Hyperarmored for a moment."
+required_class = 2
+kind = 0
+startup = 12
+active = 2
+recovery = 22
+stamina_cost = 18
+damage = 8
+hitstun = 18
+blockstun = 6
+poise = 1
+hitstop = 10
+push_distance = 10
+push_frames = 4
+is_special = true
+mana_cost = 40
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+hyperarmor_percent = 40
+requires_strength = 36
+requires_intelligence = 48

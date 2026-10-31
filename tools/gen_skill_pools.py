@@ -124,6 +124,18 @@ def write_projectile(rel, p):
                  ("spawn_distance", p.get("spawn", 28))]
     if p.get("hits", 1) > 1:
         w.fields += [("max_hits", p["hits"]), ("hit_interval", p.get("interval", 10))]
+    if p.get("pierce"):
+        w.fields.append(("pierce", "true"))
+    # Duration Skills (docs/design/class-identity.md): orbs that circle the user and
+    # familiars (the Wizard's unique) that hunt on their own.
+    motion = {"orbit": 1, "seek": 2}.get(p.get("motion", ""), 0)
+    if motion:
+        w.fields += [("motion", motion), ("orbit_radius", p.get("orbit", 60)), ("orbit_turn", p.get("turn", 1)),
+                     ("orbit_count", p.get("count", 1))]
+        if motion == 2:
+            w.fields.append(("seek_range", p.get("seek", 300)))
+    if p.get("familiar"):
+        w.fields += [("familiar", "true"), ("familiar_look", '&"%s"' % p["familiar"])]
     write(rel, w.text())
 
 
@@ -186,6 +198,20 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
             looks["buff_types"][b["id"]] = s.get("look", "blunt")
     if s.get("status"):
         f.append(("hit_status", w.ref("res://data/statuses/%s.tres" % s["status"])))
+    # The uniques (docs/design/class-identity.md): Hyperarmor (Strength), Mark (Precision).
+    if s.get("hyper"):
+        f.append(("hyperarmor_percent", s["hyper"]))
+    if s.get("mark"):
+        f += [("mark_percent", s["mark"][0]), ("mark_frames", s["mark"][1])]
+    # A carpet: a planted tile laid every `every` active frames where the user stands.
+    if s.get("trail"):
+        t = dict(s["trail"]["tile"])
+        t.setdefault("type", s.get("type", "neutral"))
+        t.setdefault("look", s.get("look"))
+        t.setdefault("name", s["name"])
+        t.setdefault("f", (0, 1, 0))
+        tpath = stage(arche, cat, t, sid + "_tile", folder, False, looks, motions)
+        f += [("trail_action", w.ref(tpath)), ("trail_interval", s["trail"]["every"])]
     if "move" in s:
         d, start, frames = s["move"]
         f += [("move_distance", d), ("move_start", start), ("move_frames", frames)]
@@ -342,10 +368,16 @@ def prune(old, new):
             sid = os.path.basename(p)[:-5]
             text = re.sub(r'&"%s(_[a-z_]+)?": [^,\n]+(, |,\n|\n)' % re.escape(sid), "", text)
         open(path, "w").write(text)
+    # A kept Skill's id can start with a dropped one's ("worldbreaker_swing" and "worldbreaker"): never
+    # delete a kept Skill's files.
+    kept = {os.path.basename(p)[:-5] for p in keep}
     for p in gone:
         sid = os.path.basename(p)[:-5]
         d = os.path.dirname(os.path.join(ROOT, p[6:]))
         for f in os.listdir(d):
+            stem = f[:-5]
+            if any(stem == k or stem.startswith(k + "_") for k in kept):
+                continue
             if f == sid + ".tres" or (f.startswith(sid + "_") and f.endswith(".tres")):
                 os.remove(os.path.join(d, f))
     print("Removed %d dropped Skills." % len(gone))

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"angelic_descent"
+display_name = "Angelic Descent"
+description = "Rises on wings, untouchable, and comes down far ahead in a pillar of light that heals you."
+required_class = 3
+kind = 0
+startup = 16
+active = 4
+recovery = 26
+stamina_cost = 0
+damage = 60
+hitstun = 40
+blockstun = 13
+poise = 3
+hitstop = 10
+area_radius = 100
+heal = 20
+push_distance = 90
+push_frames = 12
+super_cost = 1
+is_gauge_move = true
+move_distance = 260
+move_start = 2
+move_frames = 16
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_spirit = 48

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/hundred_ton_hold_slam_throw.tres" id="3_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_ref")
+strength = 450
+
+[resource]
+script = ExtResource("1_script")
+id = &"hundred_ton_hold_slam"
+display_name = "Hundred-Ton Slam"
+kind = 0
+startup = 10
+active = 4
+recovery = 0
+stamina_cost = 0
+damage = 40
+hitstun = 50
+blockstun = 16
+poise = 4
+hitstop = 10
+area_radius = 60
+push_distance = 0
+push_frames = 1
+is_gauge_move = true
+cancels_anything = true
+own_scaling = SubResource("Sub_1")
+next_action = ExtResource("3_ref")

@@ -71,7 +71,7 @@ func _init() -> void:
 		test_heartwood_impaler_lunges_then_bursts,
 		test_wrath_of_the_wild_is_invulnerable_and_blesses_on_contact,
 		test_primal_hunt_dashes_in_and_a_heavy_follows,
-		test_rebirth_of_the_grove_heals_and_blasts,
+		test_rebirth_of_the_grove_blasts,
 		test_barkhide_set_gives_defense_and_barrier,
 	]
 	for t in tests:
@@ -476,14 +476,14 @@ func test_primal_hunt_dashes_in_and_a_heavy_follows() -> void:
 	_check(whiff.fighters[0].buff == null, "no Alpha's Fury on a whiff")
 
 
-func test_rebirth_of_the_grove_heals_and_blasts() -> void:
+func test_rebirth_of_the_grove_blasts() -> void:
 	var sim := _druid_sim(0, 20)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	player.stats.ultimate = REBIRTH
 	player.health_milli = 100 * 1000
 	_run(sim, REBIRTH.startup + 1, {0: [_input("ult"), null]})
-	_check(player.health() == 100 + REBIRTH.heal, "heals %d (got %d)" % [REBIRTH.heal, player.health() - 100])
+	_check(REBIRTH.heal == 0 and player.health() == 100, "no heal: heals are Holy only (got %d)" % (player.health() - 100))
 	_check(_lost(dummy) == REBIRTH.damage, "and blasts the target for %d" % REBIRTH.damage)
 	_check(CATALOG.ultimates.has(REBIRTH) and DRUID.learned_ultimates.has(REBIRTH), "learned, and in the catalog")
 

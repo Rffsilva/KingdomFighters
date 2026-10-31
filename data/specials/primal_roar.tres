@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="3_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_ref")
+strength = 270
+intelligence = 270
+
+[resource]
+script = ExtResource("1_script")
+id = &"primal_roar"
+display_name = "Primal Roar"
+description = "Roars like a beast, Hyperarmored: everyone near is thrown back and Staggered."
+kind = 0
+startup = 10
+active = 6
+recovery = 24
+stamina_cost = 17
+damage = 16
+hitstun = 30
+blockstun = 10
+poise = 2
+hitstop = 10
+area_radius = 110
+push_distance = 90
+push_frames = 12
+is_special = true
+mana_cost = 40
+own_scaling = SubResource("Sub_1")
+hit_status = ExtResource("3_ref")
+hyperarmor_percent = 50
+requires_strength = 54

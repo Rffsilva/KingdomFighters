@@ -1,29 +1,29 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/sunrise_wheel_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"sunrise_wheel"
 display_name = "Sunrise Wheel"
-description = "A wheel of holy fire bursts around you, throwing everyone near away and setting them Burning."
+description = "A wheel of holy fire spins around you for four seconds, burning everything that comes near."
 required_class = 3
 kind = 0
-startup = 20
-active = 6
-recovery = 26
-stamina_cost = 14
-damage = 40
-hitstun = 28
-blockstun = 9
+startup = 14
+active = 2
+recovery = 24
+stamina_cost = 17
+damage = 8
+hitstun = 20
+blockstun = 6
 poise = 1
 hitstop = 10
-area_radius = 90
-push_distance = 80
-push_frames = 12
+push_distance = 50
+push_frames = 8
 is_special = true
-mana_cost = 35
-hit_status = ExtResource("2_ref")
-requires_precision = 24
-requires_spirit = 30
+mana_cost = 40
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_spirit = 60

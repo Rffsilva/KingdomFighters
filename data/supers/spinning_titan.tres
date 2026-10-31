@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"spinning_titan"
+display_name = "Spinning Titan"
+description = "A Hyperarmored, spinning advance across the arena that shreds everything it passes."
+required_class = 1
+kind = 0
+startup = 10
+active = 36
+recovery = 26
+stamina_cost = 0
+damage_percent = 45
+hitstun = 26
+blockstun = 8
+poise = 3
+hitstop = 10
+area_radius = 100
+rehit_interval = 6
+push_distance = 30
+push_frames = 6
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("2_ref")
+hyperarmor_percent = 50
+move_distance = 240
+move_start = 10
+move_frames = 36
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_strength = 24

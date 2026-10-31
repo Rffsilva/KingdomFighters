@@ -146,7 +146,7 @@ def skill_info(path):
 
 
 # Skills the preset harness (tests/test_combat_sim.gd) can't hit with at its distances.
-SKIP = {"res://data/specials/static_shock.tres", "res://data/specials/hailstorm.tres",
+SKIP = {
         "res://data/specials/thunderbolt.tres", "res://data/supers/sentence_of_the_sands.tres",
         "res://data/specials/hoarfrost_spire.tres"}
 # The first rebuilt presets keep the kit of the archetype preset they replace (2026-10-28):

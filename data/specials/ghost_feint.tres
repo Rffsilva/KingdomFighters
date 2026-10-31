@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/ghost_feint_buff.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ghost_feint"
+display_name = "Ghost Feint"
+description = "A feint that leaves the enemy swinging at nothing: untouchable for a moment, then faster and cheaper for a while."
+kind = 0
+startup = 2
+active = 14
+recovery = 10
+stamina_cost = 10
+damage = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+hitstop = 0
+is_special = true
+mana_cost = 30
+no_hitbox = true
+self_buff = ExtResource("2_ref")
+move_distance = -60
+move_start = 2
+move_frames = 10
+invulnerable_from = 0
+invulnerable_frames = 18
+requires_precision = 54

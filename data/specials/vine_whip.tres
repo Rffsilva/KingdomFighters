@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/vine_whip_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"vine_whip"
+display_name = "Vine Whip"
+description = "A long vine lashes out, wraps the enemy, drags them in and holds them (Rooted)."
+required_class = 2
+kind = 0
+startup = 12
+active = 2
+recovery = 22
+stamina_cost = 14
+damage = 20
+hitstun = 30
+blockstun = 10
+poise = 0
+hitstop = 10
+push_distance = -100
+push_frames = 12
+is_special = true
+mana_cost = 35
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_intelligence = 48

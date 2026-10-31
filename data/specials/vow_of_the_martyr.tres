@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/vow_of_the_martyr_answer.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"vow_of_the_martyr"
+display_name = "Vow of the Martyr"
+description = "Takes the blow and answers it: a Hyperarmored stance that heals you and ends in a crushing swing."
+required_class = 1
+kind = 0
+startup = 4
+active = 24
+recovery = 0
+stamina_cost = 0
+damage_percent = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+hitstop = 0
+heal = 16
+is_special = true
+mana_cost = 30
+no_hitbox = true
+hyperarmor_percent = 60
+requires_strength = 48
+requires_spirit = 36
+next_action = ExtResource("2_ref")

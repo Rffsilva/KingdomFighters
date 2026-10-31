@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/ember_censer_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ember_censer"
+display_name = "Ember Censer"
+description = "Swings the censer and flings burning embers that set the enemy alight."
+required_class = 3
+kind = 0
+startup = 12
+active = 2
+recovery = 20
+stamina_cost = 13
+damage = 12
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 35
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_spirit = 6

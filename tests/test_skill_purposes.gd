@@ -30,13 +30,13 @@ func _init() -> void:
 
 ## A Skill with a purpose the character lacks gets more raffle tickets.
 func _test_offers() -> void:
-	var shove: ActionData = load("res://data/specials/battering_shove.tres")
-	_check(SkillPurposes.id_for(shove) == "displacement", "Battering Shove is a Displacement Skill")
+	var shove: ActionData = load("res://data/specials/mountain_shove.tres")
+	_check(SkillPurposes.id_for(shove) == "displacement", "Mountain Shove is a Displacement Skill")
 	var s := FighterStats.new()
 	s.strength = 30
 	var rules := StatRules.new()
 	var base := SkillOffers.weight(shove, s, rules)
-	_check(base > 0, "Battering Shove can be offered at Str 30")
+	_check(base > 0, "Mountain Shove can be offered at Str 30")
 	_check(SkillOffers.tickets(shove, s, rules, {}) == base * rules.offer_new_purpose_percent / 100,
 		"a new purpose takes the bonus percent of its tickets")
 	_check(SkillOffers.tickets(shove, s, rules, {"displacement": true}) == base, "a known purpose gets no bonus")

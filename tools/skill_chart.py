@@ -143,15 +143,20 @@ def duration_seconds(stage, hits_per_stage):
     if stage.get("no_hitbox") and not p:
         return 0
     if p:
-        frames = p["lifetime"] if p["speed"] == 0 else 0
+        # Planted zones, orbs circling the user and familiars stay for their lifetime.
+        frames = p["lifetime"] if p["speed"] == 0 or p.get("motion", 0) else 0
     else:
         frames = stage["active"] if stage.get("rehit_interval", 0) else 0
     return max(0, frames - DURATION_GRACE_FRAMES) / 60
 
 
 def utility_value(stage):
-    """Invulnerable frames (1 per 5), healing (1 per 2), buffs (2 x buff_value) and passing through enemies (2)."""
-    return (stage.get("invulnerable_frames", 0) / 5 + stage.get("heal", 0) / 2
+    """Invulnerable frames (1 per 5), healing (1 per 2), buffs (2 x buff_value), passing through enemies (2),
+    Hyperarmor (1 per 5% through the action's frames, capped) and Mark (1 per 2% x seconds / 5)."""
+    frames = stage.get("startup", 0) + stage.get("active", 0) + stage.get("recovery", 0)
+    hyper = stage.get("hyperarmor_percent", 0) / 5 * min(frames, 60) / 30
+    mark = stage.get("mark_percent", 0) / 2 * min(stage.get("mark_frames", 0) / 60, 10) / 5
+    return (stage.get("invulnerable_frames", 0) / 5 + stage.get("heal", 0) / 2 + hyper + mark
             + 2 * buff_value(stage.get("self_buff")) + 2 * buff_value(stage.get("contact_buff"))
             + 2 * stage.get("pass_through", False))
 
@@ -178,6 +183,18 @@ def raw_values(action):
         raw["rng"] = max(raw["rng"], s.get("move_distance", 0) + s.get("reach", 0))
         raw["area"] = max(raw["area"], 2 * s.get("half_width", 0), 2 * s.get("area_radius", 0), 2 * (p["radius"] if p else 0))
         raw["dur"] += duration_seconds(s, hits)
+        tile = s.get("trail_action")
+        if isinstance(tile, dict) and tile.get("projectile") and s.get("trail_interval"):
+            # A carpet: a tile every trail_interval active frames, each staying its lifetime.
+            tiles = max(1, -(-s["active"] // s["trail_interval"]))
+            tp = tile["projectile"]
+            per_tile = tile.get("damage_percent", 100) * REFERENCE_WEAPON_DAMAGE / 100 if tile.get("required_class", 0) in (1, 4) else tile.get("damage", 0)
+            raw["dmg"] += per_tile * tiles * max(1, tp.get("max_hits", 1) or 1)
+            raw["dur"] += max(0, s["active"] + tp["lifetime"] - DURATION_GRACE_FRAMES) / 60
+            raw["area"] = max(raw["area"], 2 * tp["radius"])
+            status = tile.get("hit_status")
+            if status:
+                raw["cc"] = max(raw["cc"], cc_value(status))
         status = s.get("hit_status")
         if status:
             raw["cc"] = max(raw["cc"], cc_value(status))

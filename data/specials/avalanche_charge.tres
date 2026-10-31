@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/avalanche_charge_tile.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"avalanche_charge"
+display_name = "Avalanche Charge"
+description = "Charges through the whole crowd, Hyperarmored, trampling each foe and leaving a trail of shattered stone."
+required_class = 1
+kind = 0
+startup = 14
+active = 24
+recovery = 26
+stamina_cost = 18
+damage_percent = 110
+hitstun = 28
+blockstun = 9
+poise = 2
+hitstop = 10
+reach = 28
+half_width = 36
+push_distance = 60
+push_frames = 10
+is_special = true
+mana_cost = 40
+hit_status = ExtResource("2_ref")
+hyperarmor_percent = 50
+trail_action = ExtResource("3_ref")
+trail_interval = 8
+move_distance = 320
+move_start = 12
+move_frames = 24
+pass_through = true
+requires_strength = 72

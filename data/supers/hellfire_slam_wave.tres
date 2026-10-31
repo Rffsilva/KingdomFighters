@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/hellfire_slam_wave_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hellfire_slam_wave"
+display_name = "Hellfire Wave"
+required_class = 1
+kind = 0
+startup = 6
+active = 2
+recovery = 26
+stamina_cost = 0
+damage_percent = 120
+hitstun = 36
+blockstun = 12
+poise = 3
+hitstop = 10
+push_distance = 80
+push_frames = 12
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")

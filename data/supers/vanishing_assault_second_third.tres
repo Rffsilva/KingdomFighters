@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"vanishing_assault_second_third"
+display_name = "Vanishing Assault Third"
+required_class = 4
+kind = 0
+startup = 2
+active = 8
+recovery = 22
+stamina_cost = 0
+damage_percent = 110
+hitstun = 34
+blockstun = 11
+poise = 3
+hitstop = 10
+reach = 30
+half_width = 28
+push_distance = 60
+push_frames = 10
+is_gauge_move = true
+mark_percent = 25
+mark_frames = 360
+move_distance = 200
+move_start = 0
+move_frames = 8
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 10

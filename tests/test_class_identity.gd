@@ -23,6 +23,8 @@ func _init() -> void:
 		test_a_fighter_keeps_two_familiars_at_most,
 		test_a_carpet_lays_tiles_along_the_way,
 		test_orbs_are_deterministic_and_restore,
+		test_only_their_stat_carries_the_uniques,
+		test_hybrid_pools_lean_both_ways,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -288,3 +290,64 @@ func test_orbs_are_deterministic_and_restore() -> void:
 		_press(a)
 	a.load_state(saved)
 	_check(a.snapshot() == at, "a saved state with orbs restores exactly")
+
+
+## Class identity: Heal needs Spirit, Hyperarmor Strength, the Mark Precision and
+## Familiars Intelligence, on every stage of every Skill (follow-ups and carpet tiles too).
+func test_only_their_stat_carries_the_uniques() -> void:
+	var catalog: TrainingCatalog = load("res://data/training_catalog.tres")
+	var all: Array[ActionData] = []
+	all.append_array(catalog.specials)
+	all.append_array(catalog.supers)
+	all.append_array(catalog.ultimates)
+	var checked := 0
+	for skill in all:
+		var stages: Array[ActionData] = []
+		var todo: Array[ActionData] = [skill]
+		while not todo.is_empty():
+			var a: ActionData = todo.pop_back()
+			if a == null or stages.has(a):
+				continue
+			stages.append(a)
+			todo.append(a.next_action)
+			todo.append(a.trail_action)
+		for a in stages:
+			checked += 1
+			var name := "%s (%s)" % [skill.display_name, a.id]
+			if a.heal > 0:
+				_check(skill.requires_spirit > 0, "%s heals without needing Spirit" % name)
+			if a.hyperarmor_percent > 0:
+				_check(skill.requires_strength > 0, "%s has Hyperarmor without needing Strength" % name)
+			if a.mark_percent > 0:
+				_check(skill.requires_precision > 0, "%s Marks without needing Precision" % name)
+			if a.projectile != null and a.projectile.familiar:
+				_check(skill.requires_intelligence > 0, "%s calls a Familiar without needing Intelligence" % name)
+	_check(checked > 400, "every Skill stage checked (%d)" % checked)
+
+
+## A hybrid's pool leans both ways: plenty of Skills need only one parent's stat, so
+## investing in a stat skews the offers, and a few balanced ones need both.
+func test_hybrid_pools_lean_both_ways() -> void:
+	var pools: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_pools.json"))
+	var parents := {"gladiator": ["strength", "precision"], "crusader": ["strength", "spirit"],
+		"druid": ["strength", "intelligence"], "assassin": ["intelligence", "precision"],
+		"scholar": ["intelligence", "spirit"], "monk": ["precision", "spirit"]}
+	for arch in parents:
+		var counts := {"a": 0, "b": 0, "both": 0}
+		var total := 0
+		for kind in pools[arch]:
+			for path in pools[arch][kind]:
+				var s: ActionData = load(path)
+				var a: int = s.get("requires_" + parents[arch][0])
+				var b: int = s.get("requires_" + parents[arch][1])
+				total += 1
+				if a > 0 and b > 0:
+					counts["both"] += 1
+				elif a > 0:
+					counts["a"] += 1
+				elif b > 0:
+					counts["b"] += 1
+		for side in ["a", "b"]:
+			_check(counts[side] * 100 >= total * 30, "%s: %d of %d Skills need only %s" % [arch, counts[side], total,
+				parents[arch][0 if side == "a" else 1]])
+		_check(counts["both"] > 0 and counts["both"] * 100 <= total * 35, "%s: %d balanced Skills of %d" % [arch, counts["both"], total])

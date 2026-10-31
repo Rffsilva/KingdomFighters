@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/tempest_step_back.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"tempest_step"
+display_name = "Tempest Step"
+description = "Blinks back and forth through the enemy three times, untouchable, cutting each pass."
+required_class = 4
+kind = 0
+startup = 4
+active = 8
+recovery = 0
+stamina_cost = 16
+damage_percent = 60
+hitstun = 20
+blockstun = 6
+poise = 0
+hitstop = 10
+reach = 28
+half_width = 30
+push_distance = 0
+push_frames = 1
+is_special = true
+mana_cost = 40
+move_distance = 180
+move_start = 0
+move_frames = 8
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 12
+requires_precision = 84
+next_action = ExtResource("2_ref")

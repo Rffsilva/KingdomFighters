@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/samsara_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"samsara"
+display_name = "Samsara"
+description = "The wheel of life and death: holy flames and crescents of ki circle you for eight seconds, Marking and burning, mending you as they cut."
+required_class = 3
+kind = 0
+startup = 10
+active = 2
+recovery = 28
+stamina_cost = 0
+damage = 16
+hitstun = 30
+blockstun = 10
+poise = 4
+hitstop = 10
+heal = 6
+push_distance = 40
+push_frames = 8
+super_cost = 2
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+mark_percent = 25
+mark_frames = 360
+invulnerable_from = 0
+invulnerable_frames = 12
+requires_precision = 78
+requires_spirit = 78

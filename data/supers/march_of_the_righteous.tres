@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/march_of_the_righteous_tile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/march_of_the_righteous_end.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"march_of_the_righteous"
+display_name = "March of the Righteous"
+description = "An unstoppable march: Hyperarmored, crushing everything in your path and leaving it burning behind."
+required_class = 1
+kind = 0
+startup = 6
+active = 40
+recovery = 0
+stamina_cost = 0
+damage_percent = 70
+hitstun = 36
+blockstun = 12
+poise = 4
+hitstop = 10
+reach = 50
+half_width = 50
+rehit_interval = 8
+push_distance = 30
+push_frames = 6
+super_cost = 2
+is_gauge_move = true
+cancels_anything = true
+hyperarmor_percent = 80
+trail_action = ExtResource("2_ref")
+trail_interval = 6
+move_distance = 340
+move_start = 6
+move_frames = 40
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 46
+requires_strength = 54
+next_action = ExtResource("3_ref")

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_ref")
+strength = 450
+
+[resource]
+script = ExtResource("1_script")
+id = &"iron_gut"
+display_name = "Iron Gut"
+description = "Plants your feet and flexes: a long Hyperarmor stance that ends in a roar pushing everyone back."
+kind = 0
+startup = 6
+active = 30
+recovery = 18
+stamina_cost = 10
+damage = 12
+hitstun = 26
+blockstun = 8
+poise = 2
+hitstop = 8
+area_radius = 70
+push_distance = 80
+push_frames = 12
+is_special = true
+mana_cost = 25
+own_scaling = SubResource("Sub_1")
+hyperarmor_percent = 60
+requires_strength = 24

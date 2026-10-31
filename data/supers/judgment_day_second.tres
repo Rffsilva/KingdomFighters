@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/judgment_day_second_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/judgment_day_second_last.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"judgment_day_second"
+display_name = "Judgment Day Second"
+required_class = 3
+kind = 0
+startup = 12
+active = 2
+recovery = 0
+stamina_cost = 0
+damage = 60
+hitstun = 40
+blockstun = 13
+poise = 3
+hitstop = 10
+push_distance = 0
+push_frames = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+next_action = ExtResource("3_ref")
