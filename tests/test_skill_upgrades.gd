@@ -184,4 +184,26 @@ func _test_view() -> void:
 	for id in view._buttons:
 		rects[(view._buttons[id] as Button).position] = true
 	_check(rects.size() == 14, "no two nodes share a place")
+	# Pad navigation: each direction goes where it points.
+	var b: Dictionary = view._buttons
+	var step := func(id: String, dir: String) -> String:
+		var from: Button = b[id]
+		var path: NodePath = from.get("focus_neighbor_" + {"up": "top", "down": "bottom"}.get(dir, dir))
+		var to := from.get_node(path)
+		for k in b:
+			if b[k] == to:
+				return k
+		return "list" if to is Button else "?"
+	_check(not MenuNav.handles(b["a"], "ui_up") and not MenuNav.handles(b["a"], "ui_right"), "tree nodes keep their own arrows")
+	_check(step.call("a", "right") == "a1", "right from a taken tier I goes to its next tier")
+	_check(step.call("a1", "right") == "a1m" and step.call("a1m", "left") == "a1" and step.call("a1", "left") == "a", "right and left walk a branch")
+	_check(step.call("a1m", "down") == "a1n" and step.call("a1n", "up") == "a1m", "mutations go up and down")
+	_check(step.call("a1", "down") == "a2" and step.call("a", "down") == "b", "up and down keep the column")
+	_check(step.call("a1m", "up") == "a1m" and step.call("b2n", "down") == "b2n", "column ends stay put")
+	_check(step.call("a", "left") == "list", "left from tier I returns to the Skill list")
+	var listed: Array = []
+	for child in view._list.get_children():
+		listed.append(child)
+	_check(not listed.is_empty() and not MenuNav.handles(listed[0], "ui_right")
+		and listed[0].get_node(listed[0].focus_neighbor_right) == b["a1"], "right from the list enters the tree at the next pick")
 	view.queue_free()

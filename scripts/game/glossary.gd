@@ -151,7 +151,7 @@ static func _purposes() -> String:
 
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 	var bars_per_point := _milli(r.super_capacity_milli_per_point * 1000 / (c.super_bar_size * 1000))
-	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Precision, Spirit), each with its own weapons and armor, and two [b]secondary stats[/b] (Dexterity, Carry Weight) that help every build.
+	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Precision, Spirit), each with its own weapons and armor, and three [b]secondary stats[/b] (Dexterity, Carry Weight, Health) that help every build.
 [b]Diminishing returns[/b]: points are worth %d%% each up to %d, %d%% up to %d and %d%% after. So 60 points count as %s and 80 as %s. Every number below counts these effective points, which makes spreading points worthwhile.
 [b]Strength[/b]: +%s damage per point on the melee hits of Melee weapons (added to the weapon's base damage, see Damage), and +%d max Stamina per point. Powers Strength weapons.
 [b]Intelligence[/b]: +%d max Mana per point. Powers Intelligence weapons.
@@ -159,7 +159,8 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Spirit[/b]: the Super gauge fills %d%% faster per point and holds %s more gauge points per point (%s of a bar), so it can go past %d bars. Powers Spirit weapons.
 [b]Dexterity[/b]: attacks and Specials %s%% faster per point, and you walk %s%% faster per point. Only startup and recovery frames get shorter: active frames, and so hits and cancel windows, stay the same. Supers, Ultimates, parries and blocks aren't sped up.
 [b]Regeneration[/b]: no stat changes it. Stamina refills from empty in {stamina} seconds, Mana in {mana} and Health in {health}, for everyone.
-[b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing); heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.""".replace("{stamina}", str(r.stamina_regen_seconds)).replace("{mana}", str(r.mana_regen_seconds)).replace("{health}", str(r.health_regen_seconds)) % [
+[b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing); heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.
+[b]Health[/b]: +%d max Health per point. It is flat Health, added to your base Health and your levels; armor that gives Percent Health then multiplies the total.""".replace("{stamina}", str(r.stamina_regen_seconds)).replace("{mana}", str(r.mana_regen_seconds)).replace("{health}", str(r.health_regen_seconds)) % [
 		r.percents[0], r.thresholds[0], r.percents[1], r.thresholds[1], r.percents[2],
 		_milli(r.effective_milli(60)), _milli(r.effective_milli(80)),
 		_milli(r.melee_bonus_milli_per_point), r.stamina_per_point,
@@ -168,7 +169,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 		r.points_per_dodge_iframe, r.dodge_iframes_cap,
 		r.super_gain_percent_per_point, _milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
 		_num(r.action_speed_per_point / 10.0, 1), _num(r.move_speed_per_point / 10.0, 1),
-		r.carry_capacity_per_point, r.base_carry_capacity, r.carry_capacity_per_level]
+		r.carry_capacity_per_point, r.base_carry_capacity, r.carry_capacity_per_level, r.health_per_point]
 
 
 static func _power(r: StatRules, h: Color) -> String:

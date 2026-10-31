@@ -138,6 +138,11 @@ extends Resource
 @export_group("Carry Weight")
 @export var carry_capacity_per_point := 1
 
+@export_group("Health stat")
+## Flat Health per effective point (Proposed, 2026-10-31); the armor's Percent
+## Health multiplies it with the rest of the flat Health.
+@export var health_per_point := 4
+
 @export_group("Barrier")
 ## Arcane armor's Barrier: after this many ticks with no damage taken it
 ## refills, from empty to full in refill_ticks. The hit that breaks it passes
@@ -195,7 +200,7 @@ func soldier_level_damage_percent(s: FighterStats) -> int:
 func max_health(s: FighterStats) -> int:
 	# The flat parts (base, levels, Add Health gems) grow by the armor's Percent
 	# Health, then by the race and co-op percentages.
-	var flat := s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self)
+	var flat := s.max_health + health_per_level * levels_past_first(s) + s.armor_health(self) + eff(s.vitality) * health_per_point / 1000
 	return flat * (100 + s.armor_health_percent(self)) / 100 * s.health_percent() * coop_percent(s, coop_health_percent_per_player) / 10000
 
 

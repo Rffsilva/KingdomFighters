@@ -11,7 +11,7 @@ extends Resource
 @export_multiline var description: String
 ## Level 1's stat points, in CharacterSheet.STAT_KEYS order: 6 in a pure
 ## archetype's stat, 3 in each of a hybrid's two.
-@export var starting_stats: Array[int] = [0, 0, 0, 0, 0, 0]
+@export var starting_stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 ## Starting weapons: main hand and off hand (null = empty).
 @export var weapons: Array[WeaponData] = [null, null]
 ## The weapon whose icon stands for the archetype, when it is not the starting

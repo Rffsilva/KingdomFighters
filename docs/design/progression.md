@@ -12,6 +12,7 @@
 | **Spirit** | Combat | Super gauge gain and capacity |
 | **Dexterity** | Secondary | Speed of attacks and Specials, movement speed |
 | **Carry Weight** | Secondary | Carry capacity (equip weight) |
+| **Health** (key `vitality`) | Secondary | +4 flat Health per effective point, the last stat; armor's Percent Health multiplies it (built 2026-10-31) |
 
 - Stats drive weapon and Skill scaling (see [weapons.md](soft-classes/weapons.md)) and the odds of each option appearing in offers (see [skills.md](skills.md)). Every stat has diminishing returns.
 - **Weapon types** scale with stats per type: each weapon has its own Melee, Ranged, Magic and/or Holy scaling. See [equipment-and-loot.md](equipment-and-loot.md).

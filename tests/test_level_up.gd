@@ -75,6 +75,13 @@ func _test_screen() -> void:
 	var shown: Array = screen._side_body.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
 	_check(shown.any(func(t): return t.begins_with("+")), "a point added shows what it changes (%s)" % str(shown.slice(0, 12)))
 	screen._change(0, -1, false)
+	# The Health stat is a row of the grid and a point can be spent on it.
+	var health_row: int = CharacterSheet.STAT_KEYS.find(&"vitality")
+	var row_labels: Array = screen._body.find_children("*", "Label", true, false).map(func(l: Label): return l.text)
+	_check(health_row == 6 and "Health" in row_labels, "the level-up page lists Health (%s)" % str(row_labels.slice(0, 12)))
+	screen._change(health_row, 1, true)
+	_check(screen._draft.stats[health_row] == 1 and screen._added[health_row] == 1, "a point can go into Health")
+	screen._change(health_row, -1, false)
 	screen._show_help(Screen.Page.STATS)
 	var help: RichTextLabel = screen._body.find_children("*", "RichTextLabel", true, false)[0]
 	_check(screen._page == Screen.Page.HELP and help.text.contains("Strength") and help.text.contains("Carry Weight"),
@@ -133,7 +140,7 @@ func _test_screen() -> void:
 	screen._start_respend(0)
 	var confirm: Button = screen._body.find_children("*", "Button", true, false).filter(func(b: Button): return b.text == "Confirm points")[0]
 	_check(confirm.disabled, "Confirm waits until every point is spent")
-	var want := [0, 0, 0, 0, 0, 0]
+	var want := [0, 0, 0, 0, 0, 0, 0]
 	while screen._points_left() > 0:
 		screen._change(3, 1, true)
 		want[3] += 1

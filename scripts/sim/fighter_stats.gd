@@ -42,6 +42,8 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 @export var spirit := 0
 @export var dexterity := 0
 @export var carry_weight := 0
+## The Health stat (key `vitality`, shown as "Health"): flat Health per point.
+@export var vitality := 0
 
 ## How the fighter looks (an Appearance: sex, face, hair, skin), for the
 ## painter only; null = the default look. The sim never reads it.
@@ -513,7 +515,7 @@ func equip_weight() -> int:
 
 ## Stat points spent: 5 per level past 1 for a fighter built by the rules.
 func stat_points_spent() -> int:
-	return strength + intelligence + precision + spirit + dexterity + carry_weight
+	return strength + intelligence + precision + spirit + dexterity + carry_weight + vitality
 
 
 ## The lowest attack poise level this fighter flinches from.
