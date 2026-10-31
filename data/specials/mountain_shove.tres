@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mountain_shove"
+display_name = "Mountain Shove"
+description = "A two-handed shove that launches the enemy across the floor into a wall."
+required_class = 1
+kind = 0
+startup = 12
+active = 4
+recovery = 22
+stamina_cost = 13
+damage_percent = 70
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 46
+half_width = 32
+push_distance = 140
+push_frames = 14
+is_special = true
+mana_cost = 30
+requires_strength = 24

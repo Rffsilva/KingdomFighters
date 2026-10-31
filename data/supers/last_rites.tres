@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/last_rites_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"last_rites"
+display_name = "Last Rites"
+description = "Reads the last rites over the nearest enemy: a column of light falls on them, burning long, and mends you."
+required_class = 3
+kind = 0
+startup = 18
+active = 2
+recovery = 28
+stamina_cost = 0
+damage = 60
+hitstun = 36
+blockstun = 12
+poise = 3
+hitstop = 10
+heal = 24
+push_distance = -20
+push_frames = 6
+super_cost = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 18
+requires_spirit = 72

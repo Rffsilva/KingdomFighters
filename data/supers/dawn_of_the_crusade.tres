@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/dawn_of_the_crusade_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dawn_of_the_crusade"
+display_name = "Dawn of the Crusade"
+description = "A sun rises behind you: holy fire floods the arena ahead, you are healed and Hyperarmored as it burns."
+required_class = 3
+kind = 0
+startup = 14
+active = 2
+recovery = 28
+stamina_cost = 0
+damage = 16
+hitstun = 34
+blockstun = 11
+poise = 3
+hitstop = 10
+heal = 30
+push_distance = 60
+push_frames = 10
+super_cost = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+hyperarmor_percent = 50
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_strength = 60
+requires_spirit = 60

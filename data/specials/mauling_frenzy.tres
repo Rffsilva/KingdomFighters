@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/mauling_frenzy_finish.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mauling_frenzy"
+display_name = "Mauling Frenzy"
+description = "A savage flurry of club blows, Hyperarmored, the last one sending the enemy flying."
+required_class = 1
+kind = 0
+startup = 10
+active = 18
+recovery = 0
+stamina_cost = 15
+damage_percent = 40
+hitstun = 22
+blockstun = 7
+poise = 1
+hitstop = 10
+reach = 50
+half_width = 28
+rehit_interval = 6
+push_distance = 0
+push_frames = 1
+is_special = true
+mana_cost = 40
+hyperarmor_percent = 40
+requires_strength = 24
+next_action = ExtResource("2_ref")

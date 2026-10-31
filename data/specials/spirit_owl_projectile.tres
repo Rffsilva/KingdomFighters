@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 260
+lifetime = 420
+radius = 14
+spawn_distance = 20
+max_hits = 7
+hit_interval = 40
+motion = 2
+orbit_radius = 60
+orbit_turn = 1
+orbit_count = 1
+seek_range = 360
+familiar = true
+familiar_look = &"owl"

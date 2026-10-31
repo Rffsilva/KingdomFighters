@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 0
+lifetime = 14
+radius = 110
+spawn_distance = 260

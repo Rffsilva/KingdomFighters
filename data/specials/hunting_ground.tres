@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/hunting_ground_buff.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/hunting_ground_tile.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hunting_ground"
+display_name = "Hunting Ground"
+description = "Scatters caltrops along your dash; the trail stays five seconds, cutting and Slowing whoever crosses it."
+required_class = 4
+kind = 0
+startup = 4
+active = 16
+recovery = 18
+stamina_cost = 10
+damage_percent = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+hitstop = 0
+is_special = true
+mana_cost = 25
+no_hitbox = true
+self_buff = ExtResource("2_ref")
+trail_action = ExtResource("3_ref")
+trail_interval = 4
+move_distance = 200
+move_start = 4
+move_frames = 16
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 12
+requires_precision = 72

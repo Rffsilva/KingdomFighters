@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"spear_lunge_beast"
+display_name = "Beast Lunge"
+description = "Lunges like a hunting cat, spear first, and drives the enemy back."
+required_class = 1
+kind = 0
+startup = 10
+active = 6
+recovery = 20
+stamina_cost = 12
+damage_percent = 100
+hitstun = 26
+blockstun = 8
+poise = 0
+hitstop = 10
+reach = 60
+half_width = 20
+push_distance = 60
+push_frames = 10
+is_special = true
+mana_cost = 30
+move_distance = 120
+move_start = 2
+move_frames = 8
+requires_strength = 12

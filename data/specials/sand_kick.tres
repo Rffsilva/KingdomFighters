@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_ref"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_ref")
+strength = 270
+precision = 270
+
+[resource]
+script = ExtResource("1_script")
+id = &"sand_kick"
+display_name = "Sand Kick"
+description = "Kicks sand in the enemy's eyes and hops back: they're Slowed and Marked."
+kind = 0
+startup = 8
+active = 4
+recovery = 18
+stamina_cost = 13
+damage = 10
+hitstun = 20
+blockstun = 6
+poise = 0
+hitstop = 10
+area_radius = 50
+push_distance = 20
+push_frames = 6
+is_special = true
+mana_cost = 30
+own_scaling = SubResource("Sub_1")
+hit_status = ExtResource("3_ref")
+mark_percent = 15
+mark_frames = 240
+move_distance = -80
+move_start = 12
+move_frames = 10
+requires_precision = 24

@@ -1,37 +1,34 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/supers/thousand_shadows_flurry.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/thousand_shadows_mark.tres" id="3_ref"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"thousand_shadows"
 display_name = "Thousand Shadows"
-description = "Blinks to the enemy from across the arena, cuts them from every side, then hurls them off with a last strike."
+description = "A thousand shadows of you strike at once from every side, untouchable, then you reappear and Mark everyone."
 required_class = 4
 kind = 0
 startup = 6
-active = 10
+active = 40
 recovery = 0
 stamina_cost = 0
-damage_percent = 30
-hitstun = 40
-blockstun = 13
+damage_percent = 40
+hitstun = 34
+blockstun = 11
 poise = 4
 hitstop = 10
-reach = 30
-half_width = 30
-push_distance = -4
-push_frames = 4
+area_radius = 150
+rehit_interval = 5
+push_distance = 0
+push_frames = 1
 super_cost = 2
 is_gauge_move = true
 cancels_anything = true
-move_distance = 380
-move_start = 4
-move_frames = 10
-stop_on_contact = true
+hit_status = ExtResource("2_ref")
 invulnerable_from = 0
-invulnerable_frames = 16
-requires_intelligence = 42
-requires_precision = 42
-next_action = ExtResource("2_ref")
+invulnerable_frames = 46
+requires_precision = 54
+next_action = ExtResource("3_ref")

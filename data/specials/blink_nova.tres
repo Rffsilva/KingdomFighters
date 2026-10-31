@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/blink_nova_nova.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"blink_nova"
+display_name = "Blink Nova"
+description = "Steps through space a short way forward and bursts in a nova of force on arrival."
+required_class = 2
+kind = 0
+startup = 10
+active = 6
+recovery = 0
+stamina_cost = 15
+damage = 8
+hitstun = 20
+blockstun = 6
+poise = 0
+hitstop = 10
+reach = 20
+half_width = 30
+push_distance = 0
+push_frames = 1
+is_special = true
+mana_cost = 40
+move_distance = 150
+move_start = 0
+move_frames = 6
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_intelligence = 54
+next_action = ExtResource("2_ref")

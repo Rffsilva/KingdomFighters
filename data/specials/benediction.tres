@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/benediction_buff.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"benediction"
+display_name = "Benediction"
+description = "A long blessing that mends you deeply, then lets you move faster for a while."
+required_class = 3
+kind = 0
+startup = 16
+active = 4
+recovery = 18
+stamina_cost = 10
+damage = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+hitstop = 0
+heal = 26
+is_special = true
+mana_cost = 25
+no_hitbox = true
+self_buff = ExtResource("2_ref")
+requires_spirit = 48

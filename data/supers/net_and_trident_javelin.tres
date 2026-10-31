@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/net_and_trident_javelin_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"net_and_trident_javelin"
+display_name = "Net and Trident Javelin"
+required_class = 4
+kind = 0
+startup = 8
+active = 2
+recovery = 24
+stamina_cost = 0
+damage_percent = 240
+hitstun = 40
+blockstun = 13
+poise = 3
+hitstop = 10
+push_distance = 60
+push_frames = 10
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+mark_percent = 25
+mark_frames = 300

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/world_tree_roots.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"world_tree"
+display_name = "The World Tree"
+description = "A colossal tree bursts up around you: Hyperarmored, you smash the earth, its roots crush and hold everything for six seconds."
+required_class = 1
+kind = 0
+startup = 10
+active = 4
+recovery = 0
+stamina_cost = 0
+damage_percent = 360
+hitstun = 56
+blockstun = 18
+poise = 4
+hitstop = 10
+area_radius = 170
+push_distance = 160
+push_frames = 18
+super_cost = 2
+is_gauge_move = true
+cancels_anything = true
+hit_status = ExtResource("2_ref")
+hyperarmor_percent = 80
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_strength = 78
+requires_intelligence = 78
+next_action = ExtResource("3_ref")

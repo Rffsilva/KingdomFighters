@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/hundred_hand_prayer_seal.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hundred_hand_prayer"
+display_name = "Hundred Hand Prayer"
+description = "A hundred hands of light pummel the enemy ahead, then the last one Marks them while the prayer mends you."
+required_class = 3
+kind = 0
+startup = 6
+active = 24
+recovery = 0
+stamina_cost = 0
+damage = 20
+hitstun = 28
+blockstun = 9
+poise = 3
+hitstop = 10
+reach = 60
+half_width = 40
+rehit_interval = 3
+heal = 4
+push_distance = 0
+push_frames = 1
+super_cost = 1
+is_gauge_move = true
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_precision = 60
+requires_spirit = 60
+next_action = ExtResource("2_ref")

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/familiar_tome_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"familiar_tome"
+display_name = "Familiar Tome"
+description = "The book itself flies off your hand and orbits you for six seconds, snapping at foes and mending you when it hits."
+required_class = 2
+kind = 0
+startup = 12
+active = 2
+recovery = 22
+stamina_cost = 18
+damage = 10
+hitstun = 22
+blockstun = 7
+poise = 1
+hitstop = 10
+heal = 10
+push_distance = 30
+push_frames = 6
+is_special = true
+mana_cost = 40
+projectile = ExtResource("2_ref")
+requires_intelligence = 48
+requires_spirit = 36

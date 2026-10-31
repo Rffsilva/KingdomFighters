@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/summoning_circle_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"summoning_circle"
+display_name = "Summoning Circle"
+description = "Opens a great circle and calls a phoenix and a storm crow together; both fight for you for ten seconds."
+required_class = 2
+kind = 0
+startup = 22
+active = 2
+recovery = 30
+stamina_cost = 0
+damage = 14
+hitstun = 26
+blockstun = 8
+poise = 3
+hitstop = 10
+push_distance = 30
+push_frames = 8
+super_cost = 1
+is_gauge_move = true
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+invulnerable_from = 0
+invulnerable_frames = 22
+requires_intelligence = 108

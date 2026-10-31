@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/shadow_dance_tile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shadow_dance"
+display_name = "Shadow Dance"
+description = "Dashes from shadow to shadow across the arena, untouchable, cutting everyone in your path and leaving dark pools."
+required_class = 4
+kind = 0
+startup = 6
+active = 28
+recovery = 24
+stamina_cost = 0
+damage_percent = 40
+hitstun = 26
+blockstun = 8
+poise = 3
+hitstop = 10
+reach = 26
+half_width = 40
+rehit_interval = 8
+push_distance = 20
+push_frames = 6
+super_cost = 1
+is_gauge_move = true
+mark_percent = 15
+mark_frames = 300
+trail_action = ExtResource("2_ref")
+trail_interval = 10
+move_distance = 360
+move_start = 4
+move_frames = 28
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 6
+requires_intelligence = 30
+requires_precision = 30

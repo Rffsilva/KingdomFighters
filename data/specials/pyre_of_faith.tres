@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/pyre_of_faith_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"pyre_of_faith"
+display_name = "Pyre of Faith"
+description = "A pyre on the nearest enemy that burns five seconds; standing near it heals you as it lights."
+required_class = 3
+kind = 0
+startup = 20
+active = 2
+recovery = 26
+stamina_cost = 17
+damage = 10
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+heal = 20
+push_distance = 10
+push_frames = 4
+is_special = true
+mana_cost = 40
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_spirit = 78

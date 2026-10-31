@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/storm_crow_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"storm_crow"
+display_name = "Storm Crow"
+description = "A crow of lightning that dives at the nearest foe over and over, pinning them with each strike (Rooted)."
+required_class = 2
+kind = 0
+startup = 16
+active = 2
+recovery = 24
+stamina_cost = 16
+damage = 10
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+push_distance = 10
+push_frames = 4
+is_special = true
+mana_cost = 40
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_intelligence = 54

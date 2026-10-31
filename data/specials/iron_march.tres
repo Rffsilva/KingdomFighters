@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"iron_march"
+display_name = "Iron March"
+description = "Marches forward behind the flail, Hyperarmored, and smashes whoever stands in the way."
+required_class = 1
+kind = 0
+startup = 12
+active = 10
+recovery = 22
+stamina_cost = 14
+damage_percent = 90
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 40
+half_width = 30
+push_distance = 50
+push_frames = 10
+is_special = true
+mana_cost = 35
+hyperarmor_percent = 50
+move_distance = 120
+move_start = 6
+move_frames = 12
+requires_strength = 6

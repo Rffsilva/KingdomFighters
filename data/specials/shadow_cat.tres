@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/shadow_cat_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"shadow_cat"
+display_name = "Shadow Cat"
+description = "A cat made of shadow slips out of your cloak and claws at the nearest enemy, fast and relentless."
+required_class = 2
+kind = 0
+startup = 12
+active = 2
+recovery = 20
+stamina_cost = 16
+damage = 5
+hitstun = 16
+blockstun = 5
+poise = 0
+hitstop = 10
+push_distance = 8
+push_frames = 4
+is_special = true
+mana_cost = 40
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+requires_intelligence = 6

@@ -15,6 +15,7 @@ invulnerable through SF, or SF and AF for Ultimates) from their category.
 Rerunning rewrites the files and entries it owns; it never touches other Skills.
 """
 import importlib.util
+import glob
 import json
 import os
 import re
@@ -49,7 +50,27 @@ def load_specs(name):
     spec = importlib.util.spec_from_file_location(name, os.path.join(POOLS, name + ".py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.SKILLS
+    return [settle(s) for s in mod.SKILLS]
+
+
+def settle(s):
+    """Rules every pool Skill keeps whatever its spec says: a follow-up has its Skill's class, and a Special
+    without a hitbox costs Mana and Stamina and buffs its user (a short step of speed after a dash, a poise
+    step after a prayer)."""
+    s = dict(s)
+    n = s
+    while n.get("next"):
+        n["next"] = dict(n["next"])
+        n["next"].pop("type", None)
+        n = n["next"]
+    if s["cat"] == "special" and s.get("no_hitbox"):
+        s.setdefault("mana", 25)
+        s.setdefault("stam", 10)
+        if not s.get("self_buff"):
+            moving = s.get("move") or s.get("trail")
+            s["self_buff"] = dict(id=s["id"], name=s["name"], duration=240,
+                                  **(dict(move=110) if moving else dict(poise=1)))
+    return s
 
 
 class Writer:
@@ -104,7 +125,32 @@ def quote(s):
     return '"%s"' % s.replace('"', '\\"')
 
 
+def nearest(v, options):
+    return min(options, key=lambda o: (abs(o - v), o))
+
+
+def snap_buff(b):
+    """Puts every effect on a buff tier (data/buff_tiers.tres): speeds +10 / 20 / 30%, cost cuts 20 / 35 / 50%,
+    hit damage 2 / 3 / 4, refills 33 / 66 / 100%."""
+    b = dict(b)
+    for key in ("move", "speed"):
+        if key in b:
+            b[key] = 100 + nearest(b[key] - 100, [10, 20, 30])
+    if "cost" in b:
+        cut = b["cost"] if b["cost"] < 50 else 100 - b["cost"]
+        b["cost"] = 100 - nearest(cut, [20, 35, 50])
+    if "bonus" in b:
+        b["bonus"] = nearest(b["bonus"], [2, 3, 4])
+    if "poise" in b:
+        b["poise"] = nearest(b["poise"], [1, 2, 3])
+    for key in ("refill_stamina", "refill_mana"):
+        if b.get(key) is not True and b.get(key):
+            b[key] = 33 * b[key] + (1 if b[key] == 3 else 0) if b[key] <= 3 else nearest(b[key], [33, 66, 100])
+    return b
+
+
 def write_buff(rel, b):
+    b = snap_buff(b)
     w = Writer("BuffData", "res://scripts/sim/buff_data.gd")
     w.fields += [("id", '&"%s"' % b["id"]), ("display_name", quote(b["name"])), ("duration", b.get("duration", 480))]
     for key, field in [("poise", "poise_bonus"), ("cost", "cost_percent"), ("move", "move_speed_percent"),
@@ -124,7 +170,43 @@ def write_projectile(rel, p):
                  ("spawn_distance", p.get("spawn", 28))]
     if p.get("hits", 1) > 1:
         w.fields += [("max_hits", p["hits"]), ("hit_interval", p.get("interval", 10))]
+    if p.get("pierce"):
+        w.fields.append(("pierce", "true"))
+    # Duration Skills (docs/design/class-identity.md): orbs that circle the user and
+    # familiars (the Wizard's unique) that hunt on their own.
+    motion = {"orbit": 1, "seek": 2}.get(p.get("motion", ""), 0)
+    if motion:
+        w.fields += [("motion", motion), ("orbit_radius", p.get("orbit", 60)), ("orbit_turn", p.get("turn", 1)),
+                     ("orbit_count", p.get("count", 1))]
+        if motion == 2:
+            w.fields.append(("seek_range", p.get("seek", 300)))
+    if p.get("familiar"):
+        w.fields += [("familiar", "true"), ("familiar_look", '&"%s"' % p["familiar"])]
     write(rel, w.text())
+
+
+# The shapes the arena can draw for each kind of effect (EffectLooks), and the
+# nearest drawable one for a shape a spec names in the wrong place.
+FLYING = {"orb", "fireball", "beam", "arrow", "knife", "axe", "boulder", "shard", "missile", "spark", "crescent",
+          "cloud", "vine", "chain", "spear", "glyph", "tornado", "palm", "ki", "roar", "bolt", "shuriken", "chakram",
+          "twin_knife", "roots", "fissure", "stampede", "crawl_rune"}
+STRIKE = {"pillar", "rune", "arrow_rain", "meteor", "lightning", "flames", "thorns", "clap"}
+AREA = {"shockwave", "quake", "spin", "nova", "vortex", "frost", "flames", "thorns", "bloom", "holy_light", "rune_ring",
+        "sky_bolts", "meteor_shower", "sky_lightning", "clock", "roar", "sweep", "chi", "gale"}
+NEAREST = {"fissure": "thorns", "roots": "thorns", "chain": "thorns", "shockwave": "clap", "palm": "clap",
+           "crescent": "clap", "vortex": "rune", "rune_ring": "rune", "crawl_rune": "rune", "glyph": "rune",
+           "frost": "rune", "holy_light": "pillar", "tornado": "pillar", "cloud": "flames",
+           "sky_lightning": "lightning", "lightning": "spark", "rune": "glyph", "flames": "fireball",
+           "crash": "quake", "arrow_rain": "sky_bolts", "pillar": "holy_light", "meteor": "meteor_shower"}
+
+
+def fit_shape(shape, allowed):
+    if shape in allowed:
+        return shape
+    near = "sweep" if shape == "crescent" and allowed is AREA else NEAREST.get(shape)
+    if near in allowed:
+        return near
+    return sorted(allowed)[0] if not ("orb" in allowed) else "orb"
 
 
 def stage(arche, cat, s, sid, folder, first, looks, motions):
@@ -186,6 +268,20 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
             looks["buff_types"][b["id"]] = s.get("look", "blunt")
     if s.get("status"):
         f.append(("hit_status", w.ref("res://data/statuses/%s.tres" % s["status"])))
+    # The uniques (docs/design/class-identity.md): Hyperarmor (Strength), Mark (Precision).
+    if s.get("hyper"):
+        f.append(("hyperarmor_percent", s["hyper"]))
+    if s.get("mark"):
+        f += [("mark_percent", s["mark"][0]), ("mark_frames", s["mark"][1])]
+    # A carpet: a planted tile laid every `every` active frames where the user stands.
+    if s.get("trail"):
+        t = dict(s["trail"]["tile"])
+        t.setdefault("type", s.get("type", "neutral"))
+        t.setdefault("look", s.get("look"))
+        t.setdefault("name", s["name"])
+        t.setdefault("f", (0, 1, 0))
+        tpath = stage(arche, cat, t, sid + "_tile", folder, False, looks, motions)
+        f += [("trail_action", w.ref(tpath)), ("trail_interval", s["trail"]["every"])]
     if "move" in s:
         d, start, frames = s["move"]
         f += [("move_distance", d), ("move_start", start), ("move_frames", frames)]
@@ -212,13 +308,14 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
     # Looks and arm motion.
     looks["elements"][sid] = s.get("look", "blunt")
     shape = s.get("shape")
-    if shape:
-        if "proj" in s:
-            looks["projectile_shapes"][sid] = shape
-        elif s.get("area"):
-            looks["area_shapes"][sid] = shape
-        else:
-            looks["melee_shapes"][sid] = shape
+    if "proj" in s:
+        # Familiars and orbs fly as a glowing orb unless the spec names a shape.
+        shape = fit_shape(shape or "orb", STRIKE if s["proj"].get("speed", 330) == 0 else FLYING)
+        looks["projectile_shapes"][sid] = shape
+    elif shape and s.get("area"):
+        looks["area_shapes"][sid] = fit_shape(shape, AREA)
+    elif shape:
+        looks["melee_shapes"][sid] = shape
     motions[sid] = s.get("motion", "forward")
     return res_path(rel)
 
@@ -336,16 +433,32 @@ def prune(old, new):
             text = text[:m.start()] + text[m.end():]
             text = text.replace(', ExtResource("%s")' % m.group(1), "")
     open(CATALOG, "w").write(text)
+    # Entries of a dropped Skill go, but never those of a hand-made Skill, weapon or buff that shares
+    # its id or prefix ("deadeye" in data/supers when the pool's data/specials/deadeye is dropped).
+    gone_dirs = {os.path.dirname(p[6:]) for p in gone}
+    others = set()
+    for d in glob.glob(os.path.join(ROOT, "data", "**", "*.tres"), recursive=True):
+        rel = os.path.relpath(d, ROOT)
+        if not any(rel.startswith(g + "/") and os.path.basename(rel).startswith(os.path.basename(p)[:-5])
+                   for g in gone_dirs for p in gone if os.path.dirname(p[6:]) == g):
+            others.add(os.path.basename(d)[:-5])
     for path in (EFFECTS, RIG):
         text = open(path).read()
         for p in gone:
             sid = os.path.basename(p)[:-5]
-            text = re.sub(r'&"%s(_[a-z_]+)?": [^,\n]+(, |,\n|\n)' % re.escape(sid), "", text)
+            text = re.sub(r'&"(%s(?:_[a-z_]+)?)": [^,\n]+(, |,\n|\n)' % re.escape(sid),
+                          lambda m: m.group(0) if m.group(1) in others else "", text)
         open(path, "w").write(text)
+    # A kept Skill's id can start with a dropped one's ("worldbreaker_swing" and "worldbreaker"): never
+    # delete a kept Skill's files.
+    kept = {os.path.basename(p)[:-5] for p in keep}
     for p in gone:
         sid = os.path.basename(p)[:-5]
         d = os.path.dirname(os.path.join(ROOT, p[6:]))
         for f in os.listdir(d):
+            stem = f[:-5]
+            if any(stem == k or stem.startswith(k + "_") for k in kept):
+                continue
             if f == sid + ".tres" or (f.startswith(sid + "_") and f.endswith(".tres")):
                 os.remove(os.path.join(d, f))
     print("Removed %d dropped Skills." % len(gone))

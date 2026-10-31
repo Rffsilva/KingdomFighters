@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crescent_moon_flash"
+display_name = "Crescent Moon Flash"
+description = "Flash steps behind the enemy, untouchable, and three crescents of ki cross where they stood."
+required_class = 4
+kind = 0
+startup = 8
+active = 4
+recovery = 26
+stamina_cost = 15
+damage_percent = 60
+hitstun = 30
+blockstun = 10
+poise = 1
+hitstop = 10
+area_radius = 90
+rehit_interval = 4
+push_distance = 40
+push_frames = 8
+is_special = true
+mana_cost = 40
+mark_percent = 20
+mark_frames = 360
+move_distance = 160
+move_start = 0
+move_frames = 6
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 14
+requires_precision = 84

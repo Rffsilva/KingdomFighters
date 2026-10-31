@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/thorn_carpet_tile_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thorn_carpet_tile"
+display_name = "Thorn Carpet"
+required_class = 2
+kind = 0
+startup = 0
+active = 1
+recovery = 0
+stamina_cost = 0
+damage = 5
+hitstun = 16
+blockstun = 5
+poise = 0
+hitstop = 10
+push_distance = 0
+push_frames = 1
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")

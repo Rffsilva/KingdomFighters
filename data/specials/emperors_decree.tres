@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"emperors_decree"
+display_name = "Emperor's Decree"
+description = "A Hyperarmored dash through the whole crowd that Marks every enemy it cuts."
+required_class = 1
+kind = 0
+startup = 10
+active = 16
+recovery = 26
+stamina_cost = 20
+damage_percent = 160
+hitstun = 32
+blockstun = 10
+poise = 2
+hitstop = 10
+reach = 30
+half_width = 40
+push_distance = 40
+push_frames = 8
+is_special = true
+mana_cost = 50
+hit_status = ExtResource("2_ref")
+hyperarmor_percent = 50
+mark_percent = 25
+mark_frames = 360
+move_distance = 300
+move_start = 6
+move_frames = 16
+pass_through = true
+requires_strength = 60
+requires_precision = 54

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"afterimage_strike"
+display_name = "Afterimage Strike"
+description = "Dashes through the enemy so fast you leave an afterimage, cutting them on the way (Bleeding)."
+required_class = 4
+kind = 0
+startup = 4
+active = 10
+recovery = 18
+stamina_cost = 14
+damage_percent = 110
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+reach = 28
+half_width = 30
+push_distance = 10
+push_frames = 4
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("2_ref")
+move_distance = 240
+move_start = 2
+move_frames = 10
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_precision = 48

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/hellfire_slam_wave.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hellfire_slam"
+display_name = "Hellfire Slam"
+description = "Leaps and slams down in a wave of fire, Hyperarmored, that rolls out ahead and burns everything."
+required_class = 1
+kind = 0
+startup = 16
+active = 4
+recovery = 0
+stamina_cost = 0
+damage_percent = 160
+hitstun = 40
+blockstun = 13
+poise = 3
+hitstop = 10
+area_radius = 90
+push_distance = 20
+push_frames = 6
+super_cost = 1
+is_gauge_move = true
+hyperarmor_percent = 50
+move_distance = 160
+move_start = 2
+move_frames = 14
+invulnerable_from = 0
+invulnerable_frames = 16
+requires_strength = 66
+next_action = ExtResource("2_ref")

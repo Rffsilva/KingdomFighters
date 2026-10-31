@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/thorn_carpet_buff.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/thorn_carpet_tile.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"thorn_carpet"
+display_name = "Thorn Carpet"
+description = "Bounds forward on a carpet of thorns that stays behind you, Poisoning whoever crosses it."
+required_class = 2
+kind = 0
+startup = 6
+active = 18
+recovery = 22
+stamina_cost = 10
+damage = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+hitstop = 0
+is_special = true
+mana_cost = 25
+no_hitbox = true
+self_buff = ExtResource("2_ref")
+trail_action = ExtResource("3_ref")
+trail_interval = 6
+move_distance = 170
+move_start = 6
+move_frames = 18
+requires_intelligence = 24

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"sacred_heart"
+display_name = "Sacred Heart"
+description = "A heart of light flares in your chest: a deep heal, and a burst that burns everything near."
+required_class = 3
+kind = 0
+startup = 16
+active = 4
+recovery = 26
+stamina_cost = 10
+damage = 16
+hitstun = 26
+blockstun = 8
+poise = 1
+hitstop = 10
+area_radius = 100
+heal = 28
+push_distance = 40
+push_frames = 8
+is_special = true
+mana_cost = 40
+hit_status = ExtResource("2_ref")
+requires_spirit = 78

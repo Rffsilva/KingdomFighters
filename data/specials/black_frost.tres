@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"black_frost"
+display_name = "Black Frost"
+description = "A ring of black frost bursts around you, untouchable as it starts, and Slows everyone it touches."
+required_class = 2
+kind = 0
+startup = 8
+active = 4
+recovery = 18
+stamina_cost = 13
+damage = 10
+hitstun = 22
+blockstun = 7
+poise = 0
+hitstop = 10
+area_radius = 60
+push_distance = 40
+push_frames = 8
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("2_ref")
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_intelligence = 12

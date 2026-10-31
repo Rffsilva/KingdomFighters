@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/caltrop_ring_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"caltrop_ring"
+display_name = "Caltrop Ring"
+description = "Scatters caltrops in a ring around you that stay five seconds, Slowing and Marking whoever steps on them."
+required_class = 4
+kind = 0
+startup = 10
+active = 2
+recovery = 20
+stamina_cost = 13
+damage_percent = 15
+hitstun = 16
+blockstun = 5
+poise = 0
+hitstop = 10
+push_distance = 0
+push_frames = 1
+is_special = true
+mana_cost = 35
+projectile = ExtResource("2_ref")
+hit_status = ExtResource("3_ref")
+mark_percent = 15
+mark_frames = 240
+requires_precision = 48

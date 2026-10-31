@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/night_incarnate_buff.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"night_incarnate"
+display_name = "Night Incarnate"
+description = "Becomes the night itself: untouchable for a moment, then much faster on your feet and cheaper to fight."
+kind = 0
+startup = 6
+active = 4
+recovery = 12
+stamina_cost = 15
+damage = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+hitstop = 0
+is_special = true
+mana_cost = 50
+no_hitbox = true
+self_buff = ExtResource("2_ref")
+invulnerable_from = 0
+invulnerable_frames = 20
+requires_intelligence = 54
+requires_precision = 60

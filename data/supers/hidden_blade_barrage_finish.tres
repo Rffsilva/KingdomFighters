@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hidden_blade_barrage_finish"
+display_name = "Hidden Blade Finish"
+required_class = 4
+kind = 0
+startup = 6
+active = 4
+recovery = 26
+stamina_cost = 0
+damage_percent = 200
+hitstun = 36
+blockstun = 12
+poise = 3
+hitstop = 10
+reach = 50
+half_width = 30
+push_distance = 120
+push_frames = 14
+is_gauge_move = true
+hit_status = ExtResource("2_ref")
+mark_percent = 30
+mark_frames = 420

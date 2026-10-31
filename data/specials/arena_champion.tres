@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/arena_champion_spin.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"arena_champion"
+display_name = "Champion's Gambit"
+description = "A Hyperarmored lunge that Marks the enemy, then a spin that cuts everything near."
+required_class = 1
+kind = 0
+startup = 10
+active = 6
+recovery = 0
+stamina_cost = 16
+damage_percent = 90
+hitstun = 24
+blockstun = 8
+poise = 1
+hitstop = 10
+reach = 40
+half_width = 26
+push_distance = 10
+push_frames = 4
+is_special = true
+mana_cost = 40
+hyperarmor_percent = 50
+mark_percent = 20
+mark_frames = 300
+move_distance = 120
+move_start = 2
+move_frames = 8
+requires_strength = 30
+requires_precision = 30
+next_action = ExtResource("2_ref")

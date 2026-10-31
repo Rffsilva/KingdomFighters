@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 speed = 0
 lifetime = 10
 radius = 36
-spawn_distance = 140
+spawn_distance = 200

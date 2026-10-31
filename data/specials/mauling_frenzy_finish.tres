@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mauling_frenzy_finish"
+display_name = "Mauling Frenzy Finish"
+required_class = 1
+kind = 0
+startup = 6
+active = 4
+recovery = 24
+stamina_cost = 0
+damage_percent = 120
+hitstun = 32
+blockstun = 10
+poise = 0
+hitstop = 10
+reach = 50
+half_width = 30
+push_distance = 100
+push_frames = 12

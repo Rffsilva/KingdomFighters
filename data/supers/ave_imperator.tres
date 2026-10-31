@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/ave_imperator_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/ave_imperator_dash.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ave_imperator"
+display_name = "Ave Imperator"
+description = "Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a Hyperarmored dash and a final beheading cleave."
+required_class = 1
+kind = 0
+startup = 6
+active = 2
+recovery = 20
+stamina_cost = 0
+damage_percent = 120
+hitstun = 44
+blockstun = 14
+poise = 4
+hitstop = 10
+push_distance = 0
+push_frames = 1
+super_cost = 2
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+mark_percent = 40
+mark_frames = 600
+invulnerable_from = 0
+invulnerable_frames = 8
+requires_strength = 78
+requires_precision = 78
+next_action = ExtResource("3_ref")

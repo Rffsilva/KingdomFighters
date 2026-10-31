@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/umbral_step_buff.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/umbral_step_tile.tres" id="3_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"umbral_step"
+display_name = "Umbral Step"
+description = "Sinks into the floor and rises far ahead, untouchable, leaving a pool of shadow that Slows whoever steps in."
+required_class = 2
+kind = 0
+startup = 4
+active = 16
+recovery = 16
+stamina_cost = 10
+damage = 0
+hitstun = 0
+blockstun = 0
+poise = 0
+hitstop = 0
+is_special = true
+mana_cost = 25
+no_hitbox = true
+self_buff = ExtResource("2_ref")
+trail_action = ExtResource("3_ref")
+trail_interval = 8
+move_distance = 220
+move_start = 4
+move_frames = 14
+invulnerable_from = 0
+invulnerable_frames = 18
+requires_intelligence = 30

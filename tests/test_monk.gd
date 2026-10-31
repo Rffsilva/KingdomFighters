@@ -28,7 +28,7 @@ const THUNDER_MANTRA: ActionData = preload("res://data/supers/thunder_mantra.tre
 const THUNDER_GOD: ActionData = preload("res://data/supers/thunder_god.tres")
 const EYE_OF_THE_STORM: ActionData = preload("res://data/supers/eye_of_the_storm.tres")
 const NIRVANA_RUSH: ActionData = preload("res://data/supers/nirvana_rush.tres")
-const WESTERN_WIND: ActionData = preload("res://data/supers/western_wind_dragon.tres")
+const MOON_REAVER: ActionData = preload("res://data/supers/moon_reaver.tres")
 const BAR := 100 * 1000
 
 var _failures: Array[String] = []
@@ -55,7 +55,7 @@ func _init() -> void:
 		test_ninth_heaven_gale_carries_the_target,
 		test_skyward_dragon_hits_twice,
 		test_thunder_mantra_strikes_at_range,
-		test_western_wind_dragon_hits_everyone_in_its_path,
+		test_moon_reaver_hits_everyone_in_its_path,
 		test_monk_supers_invulnerable_during_startup,
 		test_monk_melee_supers_combo_after_the_heavies,
 		test_eye_of_the_storm_pulls_in_then_reaps,
@@ -439,8 +439,8 @@ func test_thunder_mantra_strikes_at_range() -> void:
 	_check(_taken(sim) - _dot(events) == total, "%d damage %d px ahead" % [total, a.projectile.spawn_distance])
 
 
-func test_western_wind_dragon_hits_everyone_in_its_path() -> void:
-	var a := WESTERN_WIND
+func test_moon_reaver_hits_everyone_in_its_path() -> void:
+	var a := MOON_REAVER
 	var sim := _sim(WRAPS, null, 120, a)
 	var extra: FighterStats = DUMMY.duplicate()
 	extra.ai_attack_interval = 0
@@ -450,7 +450,7 @@ func test_western_wind_dragon_hits_everyone_in_its_path() -> void:
 	_use(sim, a, 200)
 	for i in [1, 2, 3]:
 		var f := sim.fighters[i]
-		_check(f.health_milli < f.max_health() * 1000, "the dragon hit fighter %d in its path" % i)
+		_check(f.health_milli < f.max_health() * 1000, "the crescent hit fighter %d in its path" % i)
 
 
 func test_monk_supers_invulnerable_during_startup() -> void:

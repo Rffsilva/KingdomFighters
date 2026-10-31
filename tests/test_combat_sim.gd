@@ -19,7 +19,7 @@ const ROOTED: BuffData = preload("res://data/statuses/rooted.tres")
 const SLOWED: BuffData = preload("res://data/statuses/slowed.tres")
 const BURNING: BuffData = preload("res://data/statuses/burning.tres")
 const POISONED: BuffData = preload("res://data/statuses/poisoned.tres")
-const STATIC_SHOCK: ActionData = preload("res://data/specials/static_shock.tres")
+const GROUND_CAST: ActionData = preload("res://data/specials/bramble_snare.tres")
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const DASH: ActionData = preload("res://data/specials/lightning_dash.tres")
 const DRAGON_PUNCH: ActionData = preload("res://data/specials/dragon_punch.tres")
@@ -314,7 +314,7 @@ func _init() -> void:
 		test_body_skills_need_no_weapon_or_stats,
 		test_body_skills_stagger,
 		test_battle_cry_and_iron_body_buff_the_user,
-		test_second_wind_heals,
+		test_second_wind_refills_stamina,
 		test_somersault_kick_is_invulnerable_as_it_starts,
 		test_giant_swing_grabs_then_swings,
 		test_inner_awakening_buffs_only_on_contact,
@@ -1915,32 +1915,32 @@ func test_no_special_cancel_on_whiff() -> void:
 ## The Wizard's heavies fire a bolt with a 2-frame AF, over before the bolt
 ## lands: its contact opens the Skill cancel for the rest of the heavy.
 func test_ground_cast_lands_on_the_target_inside_its_range() -> void:
-	# Static Shock is cast 220 px ahead; a target closer than that gets it on top.
-	var reach := STATIC_SHOCK.projectile.spawn_distance
-	_check(reach >= 200 and sim_ground(STATIC_SHOCK), "Static Shock is a ground cast")
-	for distance in [120, 200]:
+	# Bramble Snare is cast 200 px ahead; a target closer than that gets it on top.
+	var reach := GROUND_CAST.projectile.spawn_distance
+	_check(reach >= 200 and sim_ground(GROUND_CAST), "Bramble Snare is a ground cast")
+	for distance in [120, 180]:
 		var sim := _special_sim(distance)
 		_give_shock(sim)
-		_run(sim, STATIC_SHOCK.startup + STATIC_SHOCK.projectile.lifetime + 1, {0: [_input("x"), null]})
+		_run(sim, GROUND_CAST.startup + GROUND_CAST.projectile.lifetime + 1, {0: [_input("x"), null]})
 		_check(sim.fighters[1].health() < sim.fighters[1].stats.max_health,
-			"the shock lands on a target %d px away, not 220 px out" % distance)
+			"the snare lands on a target %d px away, not 200 px out" % distance)
 	# Nobody inside the range: the fixed distance.
 	var far := _special_sim(500)
 	_give_shock(far)
-	_run(far, STATIC_SHOCK.startup + 2, {0: [_input("x"), null]})
+	_run(far, GROUND_CAST.startup + 2, {0: [_input("x"), null]})
 	_check(far.projectiles.size() == 1 and far.projectiles[0].pos == Vector2i(reach, 0) * CombatSim.UNITS_PER_PX,
 		"with nobody in range it lands at the fixed distance")
 	# A target behind the caster is outside the cone: the fixed distance too.
 	var behind := _special_sim(120)
 	behind.fighters[1].pos = Vector2i(-120, 0) * CombatSim.UNITS_PER_PX
 	_give_shock(behind)
-	_run(behind, STATIC_SHOCK.startup + 2, {0: [_input("x"), null]})
+	_run(behind, GROUND_CAST.startup + 2, {0: [_input("x"), null]})
 	_check(behind.projectiles.size() == 1 and behind.projectiles[0].pos.x > 0, "a target behind is not chosen")
 
 
 func _give_shock(sim: CombatSim) -> void:
 	var player := sim.fighters[0]
-	var specials: Array[ActionData] = [STATIC_SHOCK, null, null]
+	var specials: Array[ActionData] = [GROUND_CAST, null, null]
 	player.stats.specials = specials
 	player.mana_milli = player.max_mana() * 1000
 
@@ -4413,8 +4413,10 @@ func test_presets_learned_skills_work() -> void:
 						continue
 					_run(sim, 1, {0: [_input(button), null]})
 					started = started or f.action == a
-					_run(sim, 150)
-					hit = hit or dummy.health() < dummy.max_health()
+					var events := _run(sim, 150)
+					# A dummy refills when KO, so a hit that KOs it counts too.
+					hit = hit or dummy.health() < dummy.max_health() \
+						or events.any(func(e): return e.type in ["hit", "ko"] and e.get("target", -1) == 1)
 			_check(started, "%s: %s starts" % [p.display_name, a.display_name])
 			if _dmg(a) > 0:
 				_check(hit, "%s: %s hits" % [p.display_name, a.display_name])
@@ -4592,14 +4594,14 @@ func test_battle_cry_and_iron_body_buff_the_user() -> void:
 	_check(sim.fighters[0].buff == IRON_BODY.self_buff, "Iron Body buffs the user")
 
 
-func test_second_wind_heals() -> void:
+func test_second_wind_refills_stamina() -> void:
+	# Heals are Holy only (class identity): Second Wind refills Stamina instead.
 	var sim := _class_sim(null, null, 300, [SECOND_WIND])
 	var player := sim.fighters[0]
-	player.stats.health_regen = false
-	player.health_milli = 30 * 1000
+	player.stamina_milli = 20 * 1000
 	_run(sim, SECOND_WIND.total_frames(), {0: [_input("x"), null]})
-	_check(player.health() == 30 + SECOND_WIND.heal, "Second Wind heals %d (got %d)" % [SECOND_WIND.heal,
-		player.health() - 30])
+	_check(SECOND_WIND.heal == 0, "Second Wind does not heal")
+	_check(player.stamina_milli * 2 > player.max_stamina() * 1000, "Second Wind refills Stamina (got %d)" % (player.stamina_milli / 1000))
 
 
 func test_somersault_kick_is_invulnerable_as_it_starts() -> void:

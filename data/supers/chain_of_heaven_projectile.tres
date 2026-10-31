@@ -4,7 +4,8 @@
 
 [resource]
 script = ExtResource("1_script")
-speed = 700
-lifetime = 40
-radius = 16
-spawn_distance = 30
+speed = 800
+lifetime = 30
+radius = 18
+spawn_distance = 28
+pierce = true

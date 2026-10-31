@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"final_contract"
+display_name = "Final Contract"
+description = "Seals the contract: a blink, one perfect cut through the enemy and a Mark the whole party feeds on."
+required_class = 4
+kind = 0
+startup = 10
+active = 2
+recovery = 28
+stamina_cost = 0
+damage_percent = 320
+hitstun = 44
+blockstun = 14
+poise = 3
+hitstop = 10
+reach = 44
+half_width = 26
+push_distance = 60
+push_frames = 10
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("2_ref")
+mark_percent = 40
+mark_frames = 480
+move_distance = 200
+move_start = 0
+move_frames = 8
+pass_through = true
+invulnerable_from = 0
+invulnerable_frames = 10
+requires_precision = 84

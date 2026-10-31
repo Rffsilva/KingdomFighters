@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/force_push_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"force_push"
+display_name = "Force Push"
+description = "Thrusts a wall of force out of your palm that blows the enemy across the arena."
+required_class = 2
+kind = 0
+startup = 14
+active = 2
+recovery = 24
+stamina_cost = 13
+damage = 12
+hitstun = 24
+blockstun = 8
+poise = 0
+hitstop = 10
+push_distance = 130
+push_frames = 14
+is_special = true
+mana_cost = 35
+projectile = ExtResource("2_ref")
+requires_intelligence = 24

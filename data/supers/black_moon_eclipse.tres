@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/supers/black_moon_eclipse_projectile.tres" id="2_ref"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"black_moon_eclipse"
+display_name = "Black Moon Eclipse"
+required_class = 4
+kind = 0
+startup = 4
+active = 2
+recovery = 28
+stamina_cost = 0
+damage_percent = 10
+hitstun = 28
+blockstun = 9
+poise = 4
+hitstop = 10
+push_distance = -20
+push_frames = 6
+is_gauge_move = true
+cancels_anything = true
+projectile = ExtResource("2_ref")
+mark_percent = 20
+mark_frames = 300
