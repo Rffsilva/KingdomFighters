@@ -188,7 +188,7 @@ func _test_view() -> void:
 	var b: Dictionary = view._buttons
 	var step := func(id: String, dir: String) -> String:
 		var from: Button = b[id]
-		var path: NodePath = from.get("focus_neighbor_" + dir)
+		var path: NodePath = from.get("focus_neighbor_" + {"up": "top", "down": "bottom"}.get(dir, dir))
 		var to := from.get_node(path)
 		for k in b:
 			if b[k] == to:

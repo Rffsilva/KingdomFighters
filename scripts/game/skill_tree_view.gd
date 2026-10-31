@@ -77,9 +77,9 @@ func _wire_focus() -> void:
 	var current: Button = null
 	for b in list_buttons:
 		b.set_meta("own_arrows", true)
-		b.focus_neighbor_left = b.get_path()
-		b.focus_neighbor_top = b.get_path()
-		b.focus_neighbor_bottom = b.get_path()
+		b.focus_neighbor_left = NodePath(".")
+		b.focus_neighbor_top = NodePath(".")
+		b.focus_neighbor_bottom = NodePath(".")
 		if b.has_theme_color_override("font_color"):
 			current = b
 	for i in list_buttons.size():
@@ -89,7 +89,7 @@ func _wire_focus() -> void:
 			list_buttons[i].focus_neighbor_bottom = list_buttons[i].get_path_to(list_buttons[i + 1])
 	if _buttons.is_empty():
 		for b in list_buttons:
-			b.focus_neighbor_right = b.get_path()
+			b.focus_neighbor_right = NodePath(".")
 		return
 	var entry: Button = _buttons.get("a")
 	var next := SkillUpgrades.choices(sheet.upgrade_picks(skill))
@@ -106,21 +106,21 @@ func _wire_focus() -> void:
 				column.append(other)
 		column.sort_custom(func(p: String, q: String) -> bool: return SLOTS[p].y < SLOTS[q].y)
 		var at := column.find(id)
-		b.focus_neighbor_top = b.get_path_to(_buttons[column[at - 1]]) if at > 0 else b.get_path()
-		b.focus_neighbor_bottom = b.get_path_to(_buttons[column[at + 1]]) if at < column.size() - 1 else b.get_path()
-		var parent_id := id.substr(0, id.length() - 1)
+		b.focus_neighbor_top = b.get_path_to(_buttons[column[at - 1]]) if at > 0 else NodePath(".")
+		b.focus_neighbor_bottom = b.get_path_to(_buttons[column[at + 1]]) if at < column.size() - 1 else NodePath(".")
+		var parent_id: String = id.substr(0, id.length() - 1)
 		if id.length() > 1 and _buttons.has(parent_id):
 			b.focus_neighbor_left = b.get_path_to(_buttons[parent_id])
 		elif current != null:
 			b.focus_neighbor_left = b.get_path_to(current)
 		else:
-			b.focus_neighbor_left = b.get_path()
+			b.focus_neighbor_left = NodePath(".")
 		# Right: the first child that exists, preferring the one on the taken path.
 		var child: Button = null
 		for suffix in (["1", "2"] if id.length() == 1 else ["m", "n"]):
 			if child == null and _buttons.has(id + suffix):
 				child = _buttons[id + suffix]
-		b.focus_neighbor_right = b.get_path_to(child) if child != null else b.get_path()
+		b.focus_neighbor_right = b.get_path_to(child) if child != null else NodePath(".")
 
 
 func _sorted_known() -> Array[ActionData]:
