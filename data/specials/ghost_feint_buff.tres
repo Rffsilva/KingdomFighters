@@ -8,4 +8,4 @@ id = &"ghost_feint"
 display_name = "Ghost Feint"
 duration = 360
 cost_percent = 80
-action_speed_percent = 115
+action_speed_percent = 110

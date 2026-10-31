@@ -8,5 +8,5 @@ id = &"primal_avatar"
 display_name = "Primal Avatar"
 duration = 600
 poise_bonus = 3
-move_speed_percent = 115
-hit_bonus_damage = 6
+move_speed_percent = 110
+hit_bonus_damage = 4

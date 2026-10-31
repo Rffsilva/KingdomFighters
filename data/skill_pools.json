@@ -47,7 +47,7 @@
    "res://data/specials/gut_hook.tres",
    "res://data/specials/piledriver.tres",
    "res://data/specials/iron_gut.tres",
-   "res://data/specials/earthsplitter.tres",
+   "res://data/specials/earthrender.tres",
    "res://data/specials/reaver_spin.tres",
    "res://data/specials/mountain_shove.tres",
    "res://data/specials/war_stomp.tres",
@@ -184,7 +184,7 @@
    "res://data/supers/call_of_the_pack.tres",
    "res://data/supers/earthshaper.tres",
    "res://data/supers/tempest_of_thorns.tres",
-   "res://data/supers/ursine_fury.tres",
+   "res://data/supers/grizzly_rampage.tres",
    "res://data/supers/hurricane.tres",
    "res://data/supers/avalanche_spear.tres",
    "res://data/supers/moon_and_claw.tres",
@@ -291,7 +291,7 @@
    "res://data/specials/chakram_storm.tres",
    "res://data/specials/poison_cloud.tres",
    "res://data/specials/ghost_feint.tres",
-   "res://data/specials/deadeye.tres",
+   "res://data/specials/dead_aim.tres",
    "res://data/specials/hunting_ground.tres",
    "res://data/specials/tempest_step.tres",
    "res://data/specials/moment_of_the_hunt.tres"
@@ -371,7 +371,7 @@
    "res://data/specials/blink_nova.tres",
    "res://data/specials/phoenix_familiar.tres",
    "res://data/specials/thunder_dome.tres",
-   "res://data/specials/prismatic_ray.tres",
+   "res://data/specials/prism_lance.tres",
    "res://data/specials/black_hole.tres"
   ],
   "super": [

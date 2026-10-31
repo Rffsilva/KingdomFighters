@@ -54,7 +54,7 @@ SKILLS = [
                                        shape="holy_light"))),
     dict(id="martyrs_stand", name="Martyr's Stand", cat="special", type="holy", req=dict(spirit=30), mana=30, stam=10,
          desc="Plants your sceptre and kneels: a big heal, slow to cast, that leaves you open.",
-         f=(24, 4, 24), no_hitbox=True, heal=30, motion="pray", look="holy"),
+         f=(24, 4, 24), no_hitbox=True, heal=30, motion="pray", look="sacred"),
     # --- Specials, tier III (Spi 48 to 60) ---
     dict(id="sanctified_ground", name="Sanctified Ground", cat="special", type="holy", req=dict(spirit=54),
          desc="Draws a holy circle on the nearest enemy that stays five seconds, burning and rooting all inside.",

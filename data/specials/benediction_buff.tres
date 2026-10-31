@@ -7,4 +7,4 @@ script = ExtResource("1_script")
 id = &"benediction"
 display_name = "Benediction"
 duration = 360
-move_speed_percent = 115
+move_speed_percent = 110

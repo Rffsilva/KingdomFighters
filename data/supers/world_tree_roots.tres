@@ -8,13 +8,13 @@
 script = ExtResource("1_script")
 id = &"world_tree_roots"
 display_name = "The World Tree Roots"
-required_class = 2
+required_class = 1
 kind = 0
 startup = 4
 active = 2
 recovery = 28
 stamina_cost = 0
-damage = 14
+damage_percent = 14
 hitstun = 36
 blockstun = 12
 poise = 4

@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/supers/ursine_fury_maul.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/supers/grizzly_rampage_maul.tres" id="2_ref"]
 
 [resource]
 script = ExtResource("1_script")
-id = &"ursine_fury"
-display_name = "Ursine Fury"
+id = &"grizzly_rampage"
+display_name = "Grizzly Rampage"
 description = "Calls the spirit bear to your side and mauls alongside it, Hyperarmored: a flurry, then a crushing blow."
 required_class = 1
 kind = 0

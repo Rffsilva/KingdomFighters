@@ -8,4 +8,4 @@ id = &"unbroken_vow"
 display_name = "Unbroken Vow"
 duration = 600
 poise_bonus = 3
-hit_bonus_damage = 6
+hit_bonus_damage = 4

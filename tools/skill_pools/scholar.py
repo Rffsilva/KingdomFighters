@@ -28,7 +28,7 @@ SKILLS = [
          proj=dict(speed=420, lifetime=40, radius=12, spawn=28), motion="page_flick", look="arcane", shape="orb"),
     dict(id="psalm_of_mending", name="Psalm of Mending", cat="special", type="holy", req=dict(spirit=12),
          desc="Reads a psalm aloud and light pours over you, mending your wounds.",
-         f=(14, 4, 16), no_hitbox=True, heal=16, motion="tome_raise", look="holy"),
+         f=(14, 4, 16), no_hitbox=True, heal=16, motion="tome_raise", look="sacred"),
     # --- Specials, tier II ---
     dict(id="spell_card", name="Spell Card", cat="special", type="magic", req=dict(int=24),
          desc="Flings a spell card that blooms into a spiral of seven glyph bullets in front of you.",
@@ -84,7 +84,7 @@ SKILLS = [
          desc="A long blessing that mends you deeply, then lets you move faster for a while.",
          f=(16, 4, 18), no_hitbox=True, heal=26,
          self_buff=dict(id="benediction", name="Benediction", duration=360, move=115),
-         motion="pray", look="holy"),
+         motion="pray", look="sacred"),
     # --- Specials, tier IV ---
     dict(id="lexicon_storm", name="Lexicon Storm", cat="special", type="magic", req=dict(int=84),
          desc="Every page tears loose and swirls around you for five seconds, a razor storm of words.",

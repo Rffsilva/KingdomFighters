@@ -140,7 +140,7 @@ FIGHTERS = [
     ("syrah_windtalon", "dragonkin", "ranger", "Syrah Windtalon", "Skyshot",
      "Syrah rides the Roost's thermals and shoots from above. The scales are ember-bright and her arrows are quicker than the wind that carries them.",
      "galewing_recurve", "", ["fleetshot", "reach"], ["nimble", "fleetfoot"], "a2n",
-     ["hunters_mark", "thousand_needles", "chakram_storm", "afterimage_strike", "deadeye", "moment_of_the_hunt"],
+     ["hunters_mark", "thousand_needles", "chakram_storm", "afterimage_strike", "dead_aim", "moment_of_the_hunt"],
      ["blade_dancer", "wolf_pack_volley", "perfect_kill"], ["infinite_blades", "final_hunt"]),
     ("drakkon_scalewarden", "dragonkin", "barbarian", "Drakkon Scalewarden", "Wyrm-Shield",
      "Drakkon is the Roost's gatekeeper, and he is the gate. Scales like plate, a hammer like a landslide, and a shield that has turned back three armies and one very confident dragon.",

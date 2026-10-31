@@ -9,4 +9,4 @@ display_name = "Unbreakable"
 duration = 600
 poise_bonus = 3
 action_speed_percent = 110
-hit_bonus_damage = 6
+hit_bonus_damage = 4

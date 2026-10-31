@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"hundred_cuts_throw"
 display_name = "Hundred Cuts Throw"
-required_class = 4
+required_class = 1
 kind = 0
 startup = 6
 active = 2

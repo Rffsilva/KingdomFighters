@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/specials/mending_light_buff.tres" id="2_ref"]
 
 [resource]
 script = ExtResource("1_script")
@@ -22,4 +23,5 @@ heal = 14
 is_special = true
 mana_cost = 25
 no_hitbox = true
+self_buff = ExtResource("2_ref")
 requires_spirit = 6

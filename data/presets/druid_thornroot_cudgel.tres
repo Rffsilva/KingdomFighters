@@ -10,7 +10,7 @@
 [ext_resource type="Resource" path="res://data/armor/worldroot/worldroot_pants.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/specials/heartwood_slam.tres" id="r9"]
 [ext_resource type="Resource" path="res://data/specials/grizzly_familiar.tres" id="r10"]
-[ext_resource type="Resource" path="res://data/supers/ursine_fury.tres" id="r11"]
+[ext_resource type="Resource" path="res://data/supers/avalanche_spear.tres" id="r11"]
 [ext_resource type="Resource" path="res://data/supers/feral_rampage.tres" id="r12"]
 [ext_resource type="Resource" path="res://data/specials/vine_whip.tres" id="r13"]
 [ext_resource type="Resource" path="res://data/specials/blightspore.tres" id="r14"]
@@ -23,8 +23,8 @@
 [ext_resource type="Resource" path="res://data/supers/tempest_of_thorns.tres" id="r21"]
 [ext_resource type="Resource" path="res://data/supers/moon_and_claw.tres" id="r22"]
 [ext_resource type="Resource" path="res://data/supers/bear_form.tres" id="r23"]
-[ext_resource type="Resource" path="res://data/supers/avalanche_spear.tres" id="r24"]
-[ext_resource type="Resource" path="res://data/supers/gaias_wrath.tres" id="r25"]
+[ext_resource type="Resource" path="res://data/supers/gaias_wrath.tres" id="r24"]
+[ext_resource type="Resource" path="res://data/supers/grizzly_rampage.tres" id="r25"]
 [ext_resource type="Resource" path="res://data/supers/rebirth_of_the_grove.tres" id="r26"]
 [ext_resource type="Resource" path="res://data/supers/wrath_of_the_wild.tres" id="r27"]
 [ext_resource type="Resource" path="res://data/actions/dodge.tres" id="r28"]
@@ -52,6 +52,6 @@ specials = Array[ExtResource("2_action")]([ExtResource("r9"), ExtResource("r10")
 supers = Array[ExtResource("2_action")]([ExtResource("r11")])
 ultimate = ExtResource("r12")
 learned_specials = Array[ExtResource("2_action")]([ExtResource("r10"), ExtResource("r13"), ExtResource("r14"), ExtResource("r15"), ExtResource("r9"), ExtResource("r16"), ExtResource("r17"), ExtResource("r18"), ExtResource("r19"), ExtResource("r20")])
-learned_supers = Array[ExtResource("2_action")]([ExtResource("r21"), ExtResource("r11"), ExtResource("r22"), ExtResource("r23"), ExtResource("r24"), ExtResource("r25")])
+learned_supers = Array[ExtResource("2_action")]([ExtResource("r21"), ExtResource("r22"), ExtResource("r23"), ExtResource("r11"), ExtResource("r24"), ExtResource("r25")])
 learned_ultimates = Array[ExtResource("2_action")]([ExtResource("r12"), ExtResource("r26"), ExtResource("r27")])
 dodge = ExtResource("r28")

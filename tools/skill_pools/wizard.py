@@ -85,7 +85,8 @@ SKILLS = [
                    hits=6, interval=20), motion="focus_pulse", look="arcane", shape="spark"),
     dict(id="blink_nova", name="Blink Nova", cat="special", type="magic", req=dict(int=54),
          desc="Steps through space a short way forward and bursts in a nova of force on arrival.",
-         f=(10, 6, 0), no_hitbox=True, move=(150, 0, 6), through=True, motion="dash", look="arcane",
+         f=(10, 6, 0), dmg=8, hs=20, reach=20, hw=30, push=(0, 1), move=(150, 0, 6), through=True, inv=(0, 16),
+         motion="dash", look="arcane",
          next=dict(suffix="nova", name="Blink Nova Burst", f=(4, 4, 26), dmg=24, hs=30, area=80, push=(80, 12),
                    motion="burst", shape="nova")),
     # --- Specials, tier IV (Int 72 to 84) ---
@@ -99,7 +100,7 @@ SKILLS = [
          f=(20, 2, 26), dmg=9, hs=26, poise=1, push=(-20, 6), status="rooted",
          proj=dict(speed=0, lifetime=180, radius=80, spawn=240, hits=6, interval=30), motion="sky",
          look="lightning", shape="sky_lightning"),
-    dict(id="prismatic_ray", name="Prismatic Ray", cat="special", type="magic", req=dict(int=84),
+    dict(id="prism_lance", name="Prism Lance", cat="special", type="magic", req=dict(int=84),
          desc="A thick ray of every color sweeps the arena, hitting four times and hurling the enemy back.",
          f=(22, 2, 30), dmg=22, hs=32, poise=2, push=(90, 12),
          proj=dict(speed=800, lifetime=40, radius=40, spawn=30, hits=4, interval=5, pierce=True),

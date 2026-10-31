@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"chapter_and_verse_wisp"
 display_name = "Chapter and Verse Wisp"
-required_class = 2
+required_class = 3
 kind = 0
 startup = 2
 active = 2

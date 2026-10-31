@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"lion_tamer_slam"
 display_name = "Lion Tamer Slam"
-required_class = 1
+required_class = 4
 kind = 0
 startup = 10
 active = 4

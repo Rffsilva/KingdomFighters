@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/specials/deadeye_projectile.tres" id="2_ref"]
+[ext_resource type="Resource" path="res://data/specials/dead_aim_projectile.tres" id="2_ref"]
 
 [resource]
 script = ExtResource("1_script")
-id = &"deadeye"
-display_name = "Deadeye"
+id = &"dead_aim"
+display_name = "Dead Aim"
 description = "Aims for one breath and fires a piercing shot across the arena that Marks everything it goes through."
 required_class = 4
 kind = 0

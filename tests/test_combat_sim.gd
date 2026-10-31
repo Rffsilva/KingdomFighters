@@ -314,7 +314,7 @@ func _init() -> void:
 		test_body_skills_need_no_weapon_or_stats,
 		test_body_skills_stagger,
 		test_battle_cry_and_iron_body_buff_the_user,
-		test_second_wind_heals,
+		test_second_wind_refills_stamina,
 		test_somersault_kick_is_invulnerable_as_it_starts,
 		test_giant_swing_grabs_then_swings,
 		test_inner_awakening_buffs_only_on_contact,
@@ -4413,8 +4413,10 @@ func test_presets_learned_skills_work() -> void:
 						continue
 					_run(sim, 1, {0: [_input(button), null]})
 					started = started or f.action == a
-					_run(sim, 150)
-					hit = hit or dummy.health() < dummy.max_health()
+					var events := _run(sim, 150)
+					# A dummy refills when KO, so a hit that KOs it counts too.
+					hit = hit or dummy.health() < dummy.max_health() \
+						or events.any(func(e): return e.type in ["hit", "ko"] and e.get("target", -1) == 1)
 			_check(started, "%s: %s starts" % [p.display_name, a.display_name])
 			if _dmg(a) > 0:
 				_check(hit, "%s: %s hits" % [p.display_name, a.display_name])
@@ -4592,14 +4594,14 @@ func test_battle_cry_and_iron_body_buff_the_user() -> void:
 	_check(sim.fighters[0].buff == IRON_BODY.self_buff, "Iron Body buffs the user")
 
 
-func test_second_wind_heals() -> void:
+func test_second_wind_refills_stamina() -> void:
+	# Heals are Holy only (class identity): Second Wind refills Stamina instead.
 	var sim := _class_sim(null, null, 300, [SECOND_WIND])
 	var player := sim.fighters[0]
-	player.stats.health_regen = false
-	player.health_milli = 30 * 1000
+	player.stamina_milli = 20 * 1000
 	_run(sim, SECOND_WIND.total_frames(), {0: [_input("x"), null]})
-	_check(player.health() == 30 + SECOND_WIND.heal, "Second Wind heals %d (got %d)" % [SECOND_WIND.heal,
-		player.health() - 30])
+	_check(SECOND_WIND.heal == 0, "Second Wind does not heal")
+	_check(player.stamina_milli * 2 > player.max_stamina() * 1000, "Second Wind refills Stamina (got %d)" % (player.stamina_milli / 1000))
 
 
 func test_somersault_kick_is_invulnerable_as_it_starts() -> void:

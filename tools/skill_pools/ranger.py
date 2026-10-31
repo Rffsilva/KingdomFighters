@@ -80,7 +80,7 @@ SKILLS = [
          self_buff=dict(id="ghost_feint", name="Ghost Feint", duration=360, speed=115, cost=80),
          motion="dash", look="pierce"),
     # --- Specials, tier IV (Prec 72 to 84) ---
-    dict(id="deadeye", name="Deadeye", cat="special", type="ranged", req=dict(prec=78),
+    dict(id="dead_aim", name="Dead Aim", cat="special", type="ranged", req=dict(prec=78),
          desc="Aims for one breath and fires a piercing shot across the arena that Marks everything it goes through.",
          f=(20, 2, 22), dmg=200, hs=30, poise=1, push=(40, 8), mark=(25, 360),
          proj=dict(speed=900, lifetime=40, radius=12, spawn=28, hits=4, interval=1, pierce=True),
@@ -119,7 +119,7 @@ SKILLS = [
          proj=dict(speed=700, lifetime=30, radius=10, spawn=28, hits=5, interval=4), motion="barrage",
          look="pierce", shape="arrow",
          next=dict(suffix="kick", name="Hunter's Verdict Kick", type="neutral", f=(6, 4, 22), dmg=20, hs=36,
-                   reach=36, hw=26, push=(120, 14), motion="spin_kick", shape="kick")),
+                   reach=12, hw=26, push=(120, 14), motion="spin_kick", shape="kick")),
     dict(id="blade_dancer", name="Blade Dancer", cat="super", type="ranged", req=dict(prec=48),
          desc="Dances through the crowd, untouchable, a whirl of knives cutting everyone you pass (Bleeding).",
          f=(4, 30, 22), dmg=40, hs=24, area=70, rehit=6, move=(260, 4, 30), through=True, push=(10, 4),

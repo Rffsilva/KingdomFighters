@@ -34,6 +34,6 @@ hit_status = ExtResource("3_ref")
 mark_percent = 15
 mark_frames = 240
 move_distance = -80
-move_start = 4
+move_start = 12
 move_frames = 10
 requires_precision = 24

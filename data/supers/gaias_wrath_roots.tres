@@ -8,13 +8,13 @@
 script = ExtResource("1_script")
 id = &"gaias_wrath_roots"
 display_name = "Gaia's Wrath Roots"
-required_class = 2
+required_class = 1
 kind = 0
 startup = 6
 active = 2
 recovery = 28
 stamina_cost = 0
-damage = 10
+damage_percent = 10
 hitstun = 34
 blockstun = 11
 poise = 3
