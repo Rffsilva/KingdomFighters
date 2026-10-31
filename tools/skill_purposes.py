@@ -107,7 +107,7 @@ def purpose(action, scores, special):
 def assign(skills):
     out = {}
     for sid, e in skills.items():
-        out[sid] = purpose(e["action"], e["scores"], e["cat"] == "learned_specials")
+        out[sid] = purpose(e["action"], dict(e["scores"], cc=e["raw"]["cc_score"]), e["cat"] == "learned_specials")
     return out
 
 

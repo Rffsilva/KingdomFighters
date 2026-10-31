@@ -4,7 +4,7 @@ The philosophy behind every Skill (Specials, Supers and Ultimates) in Kingdom Fi
 
 ## The Skill star chart
 
-![The Skill star chart: an octagon with eight axes (Range, Area, Hitstun, CC, Displacement, Utility, Damage, Cast time), showing the beam example](images/skill-star-chart.svg)
+![The Skill star chart: an octagon with eight axes (Range, Area, Hitstun, Duration, Displacement, Utility, Damage, Cast time; the picture still shows CC, redrawn later), showing the beam example](images/skill-star-chart.svg)
 
 The star chart is the main tool for understanding a Skill: every Skill is charted inside this octagon, with a value on each of its eight axes. The sum of all the points on the chart is the Skill's **budget**. The budget sets how much a Skill costs to cast and how many stat requirements it has: the more budget it spends, the more it costs and the more stats a fighter needs to unlock it.
 
@@ -15,9 +15,9 @@ The star chart is the main tool for understanding a Skill: every Skill is charte
 - **Range**: the distance the Skill travels: how far a beam reaches, or how far a melee Skill moves its user.
 - **Area**: the Skill's area of effect, how big its hitbox is. The bigger the hitbox, the more points in Area.
 - **Hitstun**: how much hitstun the Skill deals. This matters for Skills meant to combo, and it also tells how safe the Skill is to throw out.
-- **CC** (crowd control): whether the Skill puts crowd control on its targets (see the status effects: Slow, Root, damage over time), and how strong it is.
+- **Duration** (changed 2026-10-31, replaces CC): how long the Skill itself stays on the field and keeps acting after the cast: a zone, a carpet of fire, energy balls orbiting the user, a familiar. A one-hit strike scores 0. Seconds past a 15 frame grace: 0.5, 1, 1.5, 2, 3, 4, 5, 6, 8, 10 for points 1 to 10. Buff and status lengths are not counted here, they count in Utility.
 - **Displacement**: how much the Skill moves the targets it hits: how far it pulls enemies in (to group them up for a big damage Skill next) or pushes them back (to keep them away).
-- **Utility**: everything else the Skill does: buffs, healing, invulnerable frames and other effects all count toward Utility.
+- **Utility**: everything the Skill does that is not damage: crowd control (status strength x seconds, times 1.5), buffs, healing, invulnerable frames and passing through enemies. Breakpoints 1, 3, 5, 8, 12, 17, 24, 32, 42, 55. The Skill card shows its CC, Buff and Heal parts. See [class-identity.md](class-identity.md).
 
 ### Range vs Area
 
@@ -46,7 +46,7 @@ Example: the beam Skill (a Special) from the Range vs Area note:
 | Range | 6 |
 | Area | 3 |
 | Hitstun | 2 |
-| CC | 0 |
+| Duration | 0 |
 | Displacement | 4 |
 | Utility | 0 |
 | Poise | 3 (medium) |

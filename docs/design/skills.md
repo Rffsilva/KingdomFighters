@@ -4,7 +4,7 @@
 
 **Skills** is the group name for a fighter's **Specials** (X / B / Y, cost Mana and Stamina), **Supers** (1 bar of the Super gauge) and **Ultimates** (3 bars).
 
-Every Skill is designed with the [Skill design guide](skill-design-guide.md): its **star chart** (Damage, Cast time, Range, Area, Hitstun, CC, Displacement, Utility, plus Poise for Specials) and the **budget** rules.
+Every Skill is designed with the [Skill design guide](skill-design-guide.md): its **star chart** (Damage, Cast time, Range, Area, Hitstun, Duration, Displacement, Utility (CC, buffs and heals), plus Poise for Specials) and the **budget** rules.
 
 The numbers in the Skill lists below are from when each Skill was built. The star chart redo (2026-10-16) retuned almost every Skill's damage, frame data, CC and Mana: the current numbers are in the data (`data/specials/`, `data/supers/`) and each Skill's scores in [skill-charts.md](../content/skill-charts.md).
 

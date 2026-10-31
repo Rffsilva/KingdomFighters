@@ -6,9 +6,9 @@ extends Control
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CHARTS_PATH := "res://data/skill_charts.json"
 ## Axes in drawing order (clockwise from the top), and their labels.
-const AXES := ["dmg", "cast", "rng", "area", "hs", "cc", "disp", "util", "poise"]
+const AXES := ["dmg", "cast", "rng", "area", "hs", "dur", "disp", "util", "poise"]
 const AXIS_LABELS := {"dmg": "Dmg", "cast": "Cast", "rng": "Range", "area": "Area", "hs": "Hitstun",
-	"cc": "CC", "disp": "Push", "util": "Utility", "poise": "Poise"}
+	"dur": "Duration", "disp": "Push", "util": "Utility", "poise": "Poise"}
 const MAX := 10
 
 static var _charts := {}
