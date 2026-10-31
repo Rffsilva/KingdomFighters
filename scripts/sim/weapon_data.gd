@@ -38,6 +38,11 @@ enum OffHand { NONE, SHIELD, SEAL, CATALYST, BUCKLER }
 ## The weapon family a tiered weapon belongs to: its tier 2 weapon's id (the
 ## look's hold, the weapon's moves). Empty = its own id.
 @export var family: StringName = &""
+## Px added to where a projectile this weapon's wielder fires appears (on top of the
+## projectile's own `spawn_distance`), so a bolt leaves the drawn hand or weapon tip
+## instead of the body: a long weapon is held farther out. Set from the audit by
+## tools/gen_projectile_offsets.py. Ground casts (far spawn distances) ignore it.
+@export var projectile_offset := 0
 ## Soldier gear (decided 2026-10-25): the unit type (&"grunt", &"champion",
 ## &"elite") whose soldiers carry this weapon, so they are easy to tell apart.
 ## Empty = a normal weapon. Soldier weapons stay out of the training catalog,
