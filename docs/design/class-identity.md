@@ -1,4 +1,4 @@
-# Class identity and the Skill chart (decided 2026-10-31, numbers Proposed)
+# Class identity and the Skill chart (decided and built 2026-10-31, numbers Proposed)
 
 Decided by Ricardo on 2026-10-31 (the identities, the chart change, Hyperarmor at 50% to start, Familiars, party-wide Mark, hybrids). Numbers are Proposed. Build order: chart tool and data, sim rules, then the full Skill pool redo.
 
@@ -96,3 +96,8 @@ Staggered: Barbarian. Slowed and Burning: Wizard. Rooted, Poisoned and Bleeding:
 1. Chart: Duration and Utility in `tools/skill_chart.py`, data, in-game chart, purposes, Glossary.
 2. Sim rules: Hyperarmor (damage cut while a Skill is active), party-wide Mark, Familiars, carpet zones, orbiting projectiles, with tests and Online (`StateUtil`, rollback) safe.
 3. The Skill pool redo for all 10 archetypes, to the sway table and uniques above.
+
+### Built (2026-10-31)
+1. **Chart** (PR #571): `tools/skill_chart.py` has the Duration axis (seconds a hitbox, projectile, orbit, familiar or carpet stays on the field) and Utility made of CC, buffs and heals; the in-game chart says Duration.
+2. **Sim rules** (PR #572): `ActionData.hyperarmor_percent`, `mark_percent` / `mark_frames`, `trail_action` / `trail_interval` (carpets); `ProjectileData.motion` (straight, orbit, seek), `orbit_*`, `seek_range`, `familiar` / `familiar_look` (owl, raven, wisp, serpent, bear, cat, wolf); `SimConfig.familiars_per_player` (2). Tests: `tests/test_class_identity.gd`.
+3. **The pool redo**: every archetype's pool in `tools/skill_pools/<archetype>.py` was rewritten (19 Specials, 9 or 10 Supers, 3 Ultimates each, plus the hand-made and Neutral body Skills), with fighting game and anime flair: orbiting embers, owl and wolf familiars, fire carpets, Hyperarmored charges, party Marks, crescent ki slashes. Hybrids put about two in five Skills on each side with a single-stat requirement and the rest balanced (both stats, may carry both uniques). Hand-made Skills that broke the rule: Rebirth of the Grove no longer heals; Second Wind needs Spirit 6. `tests/test_class_identity.gd` checks the gating on every catalog Skill stage and the hybrid skew. Starter kits, presets, race Fighters, upgrades, charts and purposes are regenerated from it.
