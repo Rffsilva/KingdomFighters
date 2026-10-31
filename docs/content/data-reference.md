@@ -172,7 +172,7 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `stamina_per_point` | 3 | Strength: max Stamina per point. |
 | `health_regen_seconds`, `mana_regen_seconds`, `stamina_regen_seconds` | 60, 30, 10 | Seconds to refill each from empty (decided 2026-10-27), the same for everyone. |
 | `carry_capacity_per_point` | 1 | Carry Weight. |
-| `barrier_delay_ticks`, `barrier_refill_ticks`, `barrier_overflow_percent` | 600, 600, 100 | Barrier: ticks without damage before it refills, ticks from empty to full, and the share of the breaking hit's rest that goes into Health. |
+| `barrier_delay_ticks`, `barrier_refill_ticks`, `barrier_overflow_percent` | 480, 300, 100 | Barrier: ticks without damage before it refills, ticks from empty to full, and the share of the breaking hit's rest that goes into Health. |
 | `stagger_interval_ticks`, `stagger_tick_percent`, `stagger_min_tick_damage`, `stagger_recovery_percent` | 60, 10, 10, 100 | Delayed damage: ticks between Delayed damage ticks, the percent of what's left each tick deals (Barrier first, then Health), the least a tick deals, and the percent of the damage dealt that comes off it. |
 
 ## Sim events

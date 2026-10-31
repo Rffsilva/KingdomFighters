@@ -4184,6 +4184,11 @@ func test_barrier_soaks_pokes_and_breaks() -> void:
 		"a bigger hit breaks it and the rest goes into Health")
 
 
+func test_barrier_timing_is_8_seconds_then_5_seconds() -> void:
+	_check(_rules().barrier_delay_ticks == 8 * 60, "Barrier waits 8 seconds before it recovers")
+	_check(_rules().barrier_refill_ticks == 5 * 60, "and recovers fully in 5 seconds")
+
+
 func test_barrier_refills_after_a_delay() -> void:
 	var sim := _barrier_sim()
 	var dummy := sim.fighters[1]

@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Barrier is a blue shield of energy that Arcane armor gives you. Damage hits it first, so your Health stays safe until it is gone. It refills fully, in 10 seconds, once you have gone 10 seconds without taking damage. Barrier is a second Health bar for dodgers: the more you avoid, the more it saves."
+intro = "Barrier is a blue shield of energy that Arcane armor gives you. Damage hits it first, so your Health stays safe until it is gone. It refills fully, in 5 seconds, once you have gone 8 seconds without taking damage. Barrier is a second Health bar for dodgers: the more you avoid, the more it saves."
 instruction = "You wear Archmage robes, so you have a Barrier (the blue bar). Stand in front of the dummy and let its attack land: watch the Barrier take the hit instead of your Health. Take a hit."
 goal = 11
 count = 1
