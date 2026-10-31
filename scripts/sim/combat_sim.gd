@@ -1020,6 +1020,8 @@ func _resolve_hits() -> void:
 		# poise is enough to make it flinch. A multi-hit projectile move freezes nobody:
 		# each hit would hold its user in place for the whole barrage.
 		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_gem(f, a, GemData.Effect.INCREASE_POISE_DAMAGE)) / 100
+		if not r.melee and a.projectile != null and a.projectile.familiar:
+			poise_damage = poise_damage * config.familiar_poise_percent / 100
 		# A boss is never staggered or interrupted by a hit, whatever its poise.
 		var flinches: bool = not BossRules.is_boss(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
 		# Hyperarmor (the Barbarian's unique): the action goes on through the hit,

@@ -21,6 +21,7 @@ func _init() -> void:
 		test_orbs_follow_their_owner_and_hit,
 		test_a_seeking_familiar_hunts_the_nearest_opponent,
 		test_a_fighter_keeps_two_familiars_at_most,
+		test_familiar_bites_add_a_tenth_of_the_poise,
 		test_a_carpet_lays_tiles_along_the_way,
 		test_orbs_are_deterministic_and_restore,
 		test_a_party_heal_reaches_allies_in_range,
@@ -257,6 +258,26 @@ func test_a_fighter_keeps_two_familiars_at_most() -> void:
 			_press(sim, i == 0)
 	_check(_owned(sim, 0).size() == CONFIG.familiars_per_player,
 		"%d familiars at most (%d)" % [CONFIG.familiars_per_player, _owned(sim, 0).size()])
+
+
+func test_familiar_bites_add_a_tenth_of_the_poise() -> void:
+	var poises: Array[int] = []
+	for familiar in [false, true]:
+		var wolf := _skill(&"spirit_wolf")
+		wolf.projectile = _projectile(ProjectileData.Motion.SEEK, 600)
+		wolf.projectile.familiar = familiar
+		wolf.projectile.seek_range = 500
+		var sim := _sim(wolf, 250)
+		var first := 0
+		for i in 120:
+			_press(sim, i == 0)
+			if _damage_to(sim, 1) > 0:
+				first = sim.fighters[1].poise_milli
+				break
+		poises.append(first)
+	_check(poises[0] > 0, "a plain seeking projectile fills the poise bar")
+	_check(poises[1] * 100 <= poises[0] * CONFIG.familiar_poise_percent + 99,
+		"a familiar adds only %d%% of the poise (%d vs %d)" % [CONFIG.familiar_poise_percent, poises[1], poises[0]])
 
 
 func test_a_carpet_lays_tiles_along_the_way() -> void:
