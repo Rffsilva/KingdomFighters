@@ -39,7 +39,7 @@ const HEAD_TILE := 68
 const SWATCH := 44
 ## Tiles per row: heads and swatches.
 const HEAD_COLUMNS := 5
-const SWATCH_COLUMNS := 10
+const SWATCH_COLUMNS := 12
 ## The preview, in the view's pixels, and the vertical squash of the arena's camera.
 const PREVIEW_SIZE := Vector2(400, 420)
 const PREVIEW_Y_SCALE := 0.8
@@ -53,8 +53,8 @@ const FACE_CENTER := 0.55
 ## A head tile: how much of the head's height it shows (like FACE_SHOWN) and
 ## where it centers (like FACE_CENTER), per Appearance part: hair needs the
 ## whole head, a face shape or a marking the face close up.
-const TILE_SHOWN := {"sex": 2.1, "hair": 2.3, "facial_hair": 1.5, "face": 1.45, "markings": 1.45}
-const TILE_CENTER := {"sex": 0.55, "hair": 0.6, "facial_hair": 0.35, "face": 0.4, "markings": 0.4}
+const TILE_SHOWN := {"sex": 2.1, "hair": 2.3, "facial_hair": 1.5, "jewelry": 1.6, "face": 1.45, "markings": 1.45}
+const TILE_CENTER := {"sex": 0.55, "hair": 0.6, "facial_hair": 0.35, "jewelry": 0.5, "face": 0.4, "markings": 0.4}
 ## Seconds the preview takes to zoom between the face and the body.
 const ZOOM_SECONDS := 0.3
 ## Pixels of dragging that turn the model one facing.
@@ -577,6 +577,10 @@ func _build_hair() -> void:
 	_swatch_row("Hair color", "hair_color", Appearance.HAIR_COLOR_NAMES, RIG.hair_tones)
 	if look.sex == 0:
 		_head_row("Facial hair", "facial_hair", Appearance.FACIAL_HAIR_NAMES)
+	else:
+		_head_row("Jewelry", "jewelry", Appearance.JEWELRY_NAMES)
+		if look.jewelry > 0:
+			_swatch_row("Jewelry color", "jewelry_color", Appearance.JEWELRY_COLOR_NAMES, RIG.metal_tones)
 
 
 func _build_outfit() -> void:
@@ -672,26 +676,53 @@ func _head_row(title: String, part: String, names: Array) -> void:
 	_rows.append({"part": part, "buttons": buttons, "header": header, "title": title, "names": names})
 
 
-## A row of color swatches. `none_first`: the first is "no color" (the armor's own).
+## A row of color swatches, ending in "Custom color", which opens a color
+## picker. `none_first`: the first is "no color" (the armor's own).
 func _swatch_row(title: String, part: String, names: Array, tones: PackedColorArray, none_first := false) -> void:
 	var header := _row_header()
 	var flow := _tile_grid(SWATCH_COLUMNS)
 	var buttons: Array = []
 	var count := tones.size() + (1 if none_first else 0)
-	for i in count:
+	for i in count + 1:
 		var swatch := Swatch.new(UiTheme.touch_square(SWATCH))
-		if none_first and i == 0:
-			swatch.none = true
+		if i == count:
+			swatch.custom = true
+			swatch.tone = look.custom_color(part) if look.custom.has(part) else Color.WHITE
+			swatch.has_tone = look.custom.has(part)
+			swatch.tooltip_text = "Custom color"
+			swatch.pressed.connect(func(): _pick_custom(part, swatch))
 		else:
-			swatch.tone = tones[i - (1 if none_first else 0)]
-		var tip: String = names[i] if i < names.size() else "%d / %d" % [i + 1, count]
-		swatch.tooltip_text = tip
-		swatch.pressed.connect(func(): pick(part, i))
+			if none_first and i == 0:
+				swatch.none = true
+			else:
+				swatch.tone = tones[i - (1 if none_first else 0)]
+			var tip: String = names[i] if i < names.size() else "%d / %d" % [i + 1, count]
+			swatch.tooltip_text = tip
+			swatch.pressed.connect(func(): pick(part, i))
 		swatch.mouse_entered.connect(swatch.grab_focus)
 		flow.add_child(swatch)
 		buttons.append(swatch)
-	var shown_names := names if not names.is_empty() else range(count).map(func(i): return "%d / %d" % [i + 1, count])
+	var shown_names: Array = []
+	for i in count:
+		shown_names.append(names[i] if i < names.size() else "%d / %d" % [i + 1, count])
+	shown_names.append("Custom color")
 	_rows.append({"part": part, "buttons": buttons, "header": header, "title": title, "names": shown_names})
+
+
+## Opens the color picker for a part's custom color.
+func _pick_custom(part: String, swatch: Swatch) -> void:
+	var start := look.custom_color(part) if look.custom.has(part) else Color("c08040")
+	ColorPrompt.ask(self, "Custom color", start, func(color: Color, accepted: bool):
+		if not accepted:
+			if is_inside_tree():
+				swatch.grab_focus.call_deferred()
+			return
+		look.set_custom(part, color, RIG.skin_tones.size())
+		swatch.tone = color
+		swatch.has_tone = true
+		pick(part, int(look.get(part)))
+		if is_inside_tree():
+			swatch.grab_focus.call_deferred())
 
 
 ## A grid of tiles with a fixed number of columns (the same in every row of
@@ -716,16 +747,19 @@ func _row_header() -> Label:
 ## Sets one part of the look (an Appearance property) to choice `value`.
 func pick(part: String, value: int) -> void:
 	var before_color := look.marking_takes_color()
+	var before_jewelry := look.jewelry > 0
 	look.set(part, value)
 	if part == "sex":
 		# A new sex starts on its first face and hair style.
 		look.face = 0
 		look.hair = 0
 		look.facial_hair = 0
+		look.jewelry = 0
 		_show_step(step, false)
 		_focus_choice(part, value)
 		return
-	if part == "markings" and look.marking_takes_color() != before_color:
+	if (part == "markings" and look.marking_takes_color() != before_color) \
+			or (part == "jewelry" and (value > 0) != before_jewelry):
 		_show_step(step, false)
 		_focus_choice(part, value)
 		return
@@ -854,6 +888,7 @@ func _draw_head_tile(doll: Node2D, tile: Control, part: String, value: int) -> v
 		shown.face = 0
 		shown.hair = 0
 		shown.facial_hair = 0
+		shown.jewelry = 0
 	var view := _face_view(tile.size, TILE_SHOWN[part], TILE_CENTER[part])
 	_paint(doll, _fighter(shown, false, false, FACING_FRONT), tile.size, view[0], view[1])
 
@@ -864,6 +899,9 @@ func _draw_head_tile(doll: Node2D, tile: Control, part: String, value: int) -> v
 class Swatch extends Button:
 	var tone := Color.WHITE
 	var none := false
+	## The "Custom color" swatch: a rainbow until a color is picked, then that color.
+	var custom := false
+	var has_tone := false
 	var chosen := false
 
 	func _init(side: int) -> void:
@@ -883,7 +921,16 @@ class Swatch extends Button:
 	func _draw() -> void:
 		var kingdom: ArtStyle = load("res://art/style/kingdom.tres")
 		var inner := Rect2(Vector2.ZERO, size).grow(-6)
-		draw_rect(inner, kingdom.stone if none else tone)
+		if custom and not has_tone:
+			for k in 6:
+				draw_rect(Rect2(inner.position + Vector2(inner.size.x * k / 6.0, 0), Vector2(inner.size.x / 6.0 + 1, inner.size.y)),
+					Color.from_hsv(k / 6.0, 0.7, 0.9))
+		else:
+			draw_rect(inner, kingdom.stone if none else tone)
+		if custom:
+			var c := inner.get_center()
+			draw_line(c - Vector2(7, 0), c + Vector2(7, 0), kingdom.ink, 3.0)
+			draw_line(c - Vector2(0, 7), c + Vector2(0, 7), kingdom.ink, 3.0)
 		if none:
 			draw_line(inner.position + Vector2(0, inner.size.y), inner.position + Vector2(inner.size.x, 0), kingdom.health, 3.0)
 		draw_rect(inner, kingdom.ink, false, 2.0)

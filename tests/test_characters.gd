@@ -891,12 +891,37 @@ func _test_appearance() -> void:
 	_check(Appearance.from_dict({"sex": 1, "facial_hair": 2, "markings": 0}, 10).facial_hair == 0,
 		"women have no facial hair")
 	_check(RIG.sex_folders.size() == Appearance.SEX_NAMES.size(), "an art folder per sex")
+	# Jewelry (women) takes the jewelry color; custom colors are saved and drawn.
+	_check(Appearance.FACIAL_HAIR_NAMES.size() == 10 and Appearance.JEWELRY_NAMES.size() == 11, "10 beards, 10 jewelry")
+	_check(RIG.metal_tones.size() == Appearance.JEWELRY_COLOR_NAMES.size(), "a named jewelry color per metal")
+	for d in ["S", "SE", "E"]:
+		for i in range(1, Appearance.JEWELRY_NAMES.size()):
+			var found := false
+			for suffix in ["", "_metal"]:
+				found = found or ResourceLoader.exists("%s/jewel_%d_%s%s.png" % [RIG.sex_folders[1], i, d, suffix])
+			_check(found, "%s has art" % Appearance.JEWELRY_NAMES[i])
+	_check(Appearance.from_dict({"sex": 0, "jewelry": 3}, 10).jewelry == 0, "men have no jewelry")
+	_check(Appearance.from_dict({"sex": 1, "jewelry": 3}, 10).jewelry == 3, "women keep their jewelry")
+	var painted := Appearance.new()
+	painted.set_custom("hair_color", Color("#40a0c0"), 10)
+	painted.set_custom("skin", Color("#805030"), 10)
+	painted.set_custom("armor_dye", Color("#102030"), 10)
+	var saved_look := Appearance.from_dict(painted.to_dict(), 10)
+	_check(saved_look.hair_color == 10 and saved_look.skin == 10 and saved_look.armor_dye == 11, "custom colors sit past the named ones")
+	_check(saved_look.is_custom("hair_color", 10) and saved_look.custom_color("hair_color").to_html(false) == "40a0c0",
+		"a custom color survives a save")
+	_check(Appearance.from_dict({"hair_color": 10}, 10).hair_color == 10 and
+			not Appearance.from_dict({"hair_color": 10}, 10).is_custom("hair_color", 10),
+		"a custom choice without a color draws as a named one")
+	_check(Appearance.from_dict({"custom": {"hair_color": "nonsense"}}, 10).custom.is_empty(), "bad colors are dropped")
+	var tints: Dictionary = CharacterPainter.new(RIG).look_tints(saved_look)
+	_check(is_equal_approx(tints["_hair"].b, Color("#40a0c0").b / RIG.skin_key), "the painter tints hair with the custom color")
 	for sex in Appearance.SEX_NAMES.size():
-		_check(Appearance.FACE_NAMES[sex].size() == 5 and Appearance.HAIR_NAMES[sex].size() == 10,
-			"5 faces and 10 hair styles for %s" % Appearance.SEX_NAMES[sex])
+		_check(Appearance.FACE_NAMES[sex].size() == 10 and Appearance.HAIR_NAMES[sex].size() == 10,
+			"10 faces and 10 hair styles for %s" % Appearance.SEX_NAMES[sex])
 		for d in ["S", "SE", "E", "NE", "N"]:
 			_check(ResourceLoader.exists("%s/body_%s.png" % [RIG.sex_folders[sex], d]), "body art")
-			for i in 5:
+			for i in 10:
 				_check(ResourceLoader.exists("%s/head_%d_%s_skin.png" % [RIG.sex_folders[sex], i, d]),
 					"%s has art" % Appearance.FACE_NAMES[sex][i])
 			for i in Appearance.HAIR_NAMES[sex].size():
@@ -919,7 +944,7 @@ func _test_appearance() -> void:
 	var back := CharacterSheet.from_code(c.to_code(), StatRules.new())
 	_check(back.appearance.to_dict() == c.appearance.to_dict(), "the look travels as text")
 	_check(c.fighter_stats().appearance == c.appearance, "the fighter wears the look")
-	var bad := Appearance.from_dict({"sex": 7, "face": -1, "hair": "x", "skin": 99, "hair_color": 10, "armor_dye": 11}, RIG.skin_tones.size())
+	var bad := Appearance.from_dict({"sex": 7, "face": -1, "hair": "x", "skin": 99, "hair_color": 11, "armor_dye": 12}, RIG.skin_tones.size())
 	_check(bad.sex == 0 and bad.face == 0 and bad.hair == 0 and bad.skin == Appearance.DEFAULT_SKIN
 		and bad.hair_color == 0 and bad.armor_dye == 0,
 		"out of range looks fall back")

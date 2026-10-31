@@ -1,6 +1,6 @@
 """The looks a character can pick in the character creator: per sex
-(0 male, 1 female), 5 faces and 10 hair styles; facial hair (men) and
-markings (both). A face is the skull with its features; skin, hair, eyes and
+(0 male, 1 female), 10 faces and 10 hair styles; facial hair (men), jewelry
+(women) and markings (both). A face is the skull with its features; skin, hair, eyes and
 painted markings are tinted in the game (human.TINTS). The names shown in
 the game are in scripts/game/appearance.gd, in this order.
 """
@@ -166,6 +166,184 @@ def tattoo():
     return m
 
 
+def long_beard():
+    """A full beard that hangs well below the chin."""
+    rings = []
+    for dz, k, off in ((-2.5, 0.92, 1.4), (-5.0, 1.0, 1.4), (-8.0, 0.98, 1.4), (-10.5, 0.9, 1.6), (-13.0, 0.75, 1.8),
+                       (-15.5, 0.5, 2.0)):
+        z = hz(dz)
+        rx, ry = skull_radius(max(z, hz(-10.4)), 0.9)
+        n = 10
+        rings.append([(rx * k * math.sin(2 * math.pi * j / n), ry * k * math.cos(2 * math.pi * j / n) + off * HS, z)
+                      for j in range(n)])
+    rings.append([(0, 3.4 * HS, hz(-18.0))])
+    m = loft(rings, HAIR).jitter(0.25, 15)
+    m += box(on_skull(0, hz(-5.0), 1.2), (5.0, 1.6, 1.4), HAIR)
+    m += box(on_skull(0, hz(-6.8), 1.9), (2.6, 0.6, 0.6), LIP)
+    return m
+
+
+def mutton_chops():
+    """Thick whiskers down the cheeks, joined by a moustache."""
+    m = Mesh()
+    for side in (-1, 1):
+        for ang, top, bottom in ((62, -0.5, -7.0), (74, 0.5, -6.0), (84, 1.0, -4.0)):
+            c = on_skull(side * ang, hz((top + bottom) / 2), 0.5)
+            piece = box(c, (1.8, 1.4, (top - bottom) * HS), HAIR).rot("z", -side * ang, about=c)
+            m += _surface(piece, side * ang, 0.2)
+        base = on_skull(side * 4, hz(-4.8), 0.6)
+        m += cone(base, on_skull(side * 16, hz(-6.6), 0.8), 1.3, 4, HAIR, squash=0.6)
+    m += box(on_skull(0, hz(-4.8), 0.6), (3.2, 1.2, 1.2), HAIR)
+    return m.jitter(0.15, 16)
+
+
+def braided_beard():
+    """A short beard with a braid tied off below the chin."""
+    m = Mesh()
+    for dz, w in ((-6.0, 6.0), (-8.0, 5.0), (-10.0, 3.6)):
+        m += box(on_skull(0, hz(dz), 1.0), (w, 2.2, 3.0 * HS), HAIR)
+    for k, dz in enumerate((-12.5, -14.5, -16.5, -18.5)):
+        m += sphere((0.0, on_skull(0, hz(-10), 1.0)[1] + 0.8, hz(dz)), (1.5 - 0.15 * k, 1.3, 1.1 * HS), 5, 3, HAIR)
+    m += box((0.0, on_skull(0, hz(-10), 1.0)[1] + 0.8, hz(-20.2)), (2.0, 1.2, 0.8), "#8c3a32")
+    m += box(on_skull(0, hz(-4.8), 0.6), (3.8, 1.2, 1.2), HAIR)
+    return m.jitter(0.12, 17)
+
+
+def chin_strap():
+    """A thin line of beard along the jaw from ear to ear."""
+    m = Mesh()
+    for ang in range(-84, 85, 12):
+        z = hz(-4.5 - 4.5 * (abs(ang) / 84.0) ** 0.5 * (1 - abs(ang) / 120.0) * (0.6 if abs(ang) > 30 else 1.0))
+        z = hz(-5.0 - 5.5 * math.cos(math.radians(ang)))
+        c = on_skull(ang, z, 0.3)
+        m += _surface(box(c, (1.6, 1.0, 1.8), HAIR).rot("z", -ang, about=c), ang, 0.2)
+    m += box(on_skull(0, hz(-5.0), 0.6), (3.0, 1.0, 0.9), HAIR)
+    return m.jitter(0.1, 18)
+
+
+def forked_beard():
+    """A beard that parts into two points."""
+    m = box(on_skull(0, hz(-6.2), 0.9), (6.0, 2.0, 3.6), HAIR) + box(on_skull(0, hz(-8.4), 1.0), (5.0, 2.2, 2.4), HAIR)
+    y = on_skull(0, hz(-10), 1.0)[1] + 0.5
+    for side in (-1, 1):
+        m += cone((side * 1.6, y, hz(-10.0)), (side * 3.2, y + 0.6, hz(-17.0)), 2.0, 5, HAIR, squash=0.7)
+    m += box(on_skull(0, hz(-4.8), 0.6), (4.6, 1.2, 1.2), HAIR)
+    return m.jitter(0.15, 19)
+
+
+# --- Jewelry (women's; the metal takes the jewelry color) ---
+METAL = H.METAL
+PEARL = "#f2ece4"
+RUBY = "#b8283a"
+SAPPHIRE = "#2f5fb8"
+EMERALD = "#2f9a62"
+
+
+def _ear(side, dz=0.0):
+    """The ear lobe's place on one side."""
+    return (side * 9.3 * HS, -0.8, hz(-1.8 + dz))
+
+
+def _lobe(side):
+    ex, ey, ez = _ear(side)
+    return (ex + side * 0.5, ey, ez - 2.2)
+
+
+def studs():
+    m = Mesh()
+    for side in (-1, 1):
+        m += sphere(_lobe(side), (0.9, 0.9, 0.9), 5, 3, METAL)
+    return m
+
+
+def hoops():
+    m = Mesh()
+    for side in (-1, 1):
+        cx, cy, cz = _lobe(side)
+        pts = [(cx + side * 0.6, cy + 2.2 * math.sin(t), cz - 2.4 + 2.2 * math.cos(t) + 0.0)
+               for t in [2 * math.pi * k / 9 for k in range(10)]]
+        m += tube(pts, [0.5] * len(pts), 4, METAL)
+    return m
+
+
+def drops():
+    m = Mesh()
+    for side in (-1, 1):
+        cx, cy, cz = _lobe(side)
+        m += sphere((cx, cy, cz), (0.8, 0.8, 0.8), 5, 3, METAL)
+        m += box((cx + side * 0.2, cy, cz - 1.8), (0.5, 0.5, 2.2), METAL)
+        m += sphere((cx + side * 0.2, cy, cz - 4.2), (1.5, 1.5, 2.0), 5, 4, RUBY, glow=True)
+    return m
+
+
+def pearls():
+    m = Mesh()
+    for side in (-1, 1):
+        cx, cy, cz = _lobe(side)
+        m += sphere((cx, cy, cz), (0.7, 0.7, 0.7), 5, 3, METAL)
+        m += sphere((cx + side * 0.2, cy, cz - 2.0), (1.4, 1.4, 1.4), 6, 4, PEARL)
+    return m
+
+
+def chain_earrings():
+    m = Mesh()
+    for side in (-1, 1):
+        cx, cy, cz = _lobe(side)
+        m += sphere((cx, cy, cz), (0.7, 0.7, 0.7), 5, 3, METAL)
+        for k in range(4):
+            m += box((cx + side * 0.3, cy, cz - 1.6 - k * 1.7), (0.7, 0.7, 1.1), METAL)
+        m += box((cx + side * 0.3, cy, cz - 8.8), (1.4, 1.0, 2.4), SAPPHIRE, top_scale=(0.4, 0.4))
+    return m
+
+
+def _band(z_dz, thick, deep, start=0, stop=360, step=15, push=0.9):
+    """A ring of metal around the skull at height hz(z_dz), from angle `start` to `stop`."""
+    m = Mesh()
+    for ang in range(start, stop, step):
+        c = on_skull(ang, hz(z_dz), push)
+        m += _surface(box(c, (3.0, deep, thick), METAL).rot("z", -ang, about=c), ang, 0.0)
+    return m
+
+
+def circlet():
+    return _band(7.0, 1.2, 0.8) + sphere(on_skull(0, hz(7.0), 1.9), (1.1, 0.8, 1.1), 5, 4, EMERALD, glow=True)
+
+
+def tiara():
+    m = _band(6.2, 1.0, 0.8)
+    for ang, rise in ((0, 4.6), (-24, 3.0), (24, 3.0), (-46, 1.8), (46, 1.8)):
+        base = on_skull(ang, hz(6.6), 1.0)
+        tip = (base[0], base[1], hz(6.6 + rise))
+        m += cone(base, tip, 1.5, 4, METAL, squash=0.5)
+    m += sphere(on_skull(0, hz(7.4), 1.8), (1.2, 0.9, 1.2), 5, 4, RUBY, glow=True)
+    return m
+
+
+def forehead_gem():
+    m = _band(8.0, 0.5, 0.5, start=-60, stop=61, step=10, push=0.6)
+    m += box(on_skull(0, hz(6.4), 1.0), (0.6, 0.6, 2.4), METAL)
+    m += sphere(on_skull(0, hz(4.6), 1.3), (1.3, 0.9, 1.7), 5, 4, SAPPHIRE, glow=True)
+    return m
+
+
+def nose_stud():
+    base = on_skull(0, hz(-3.0), 0.2)
+    m = sphere((1.3, base[1] + 1.6, hz(-3.2)), (0.8, 0.8, 0.8), 5, 3, METAL)
+    m += sphere((1.3, base[1] + 2.0, hz(-3.2)), (0.45, 0.4, 0.45), 4, 3, RUBY, glow=True)
+    return m
+
+
+def ear_cuffs():
+    m = Mesh()
+    for side in (-1, 1):
+        ex, ey, ez = _ear(side)
+        for dz in (1.6, 0.4, -0.8):
+            m += box((ex + side * 0.9, ey, ez + dz), (0.9, 3.2, 0.6), METAL)
+        m += box((ex + side * 0.9, ey + 1.8, ez + 0.4), (0.9, 0.5, 2.6), METAL)
+        m += sphere((ex + side * 1.3, ey, ez + 0.4), (0.5, 0.5, 0.5), 4, 3, EMERALD, glow=True)
+    return m
+
+
 def face_mesh(sex, index):
     """The face: the skull and its features, shapes only (facial hair and
     markings are separate choices)."""
@@ -176,6 +354,11 @@ def face_mesh(sex, index):
             lambda: skull(jaw=0.95) + H.face(brow=(4.6, 1.5, 20)),
             lambda: skull(jaw=0.94) + H.face(eye_size=1.15, round_eyes=True, brow=(3.6, 0.9, 4), mouth=(2.0, 0.5)),
             lambda: skull(jaw=1.02) + H.face(eye_size=0.85, brow=(4.8, 1.4, -4), mouth=(3.0, 0.5)),
+            lambda: skull(jaw=1.12) + H.face(brow=(5.0, 1.8, 4), mouth=(3.2, 0.6)),
+            lambda: skull(jaw=0.9) + H.face(eye_size=1.05, brow=(4.0, 1.0, 10), mouth=(2.4, 0.5)),
+            lambda: skull(jaw=1.0) + H.face(eye_size=0.8, brow=(4.8, 1.6, 26), mouth=(2.8, 0.4)),
+            lambda: skull(jaw=0.98) + H.face(eye_size=1.1, round_eyes=True, brow=(3.8, 1.0, -6), mouth=(3.4, 0.7)),
+            lambda: skull(jaw=0.92) + H.face(eye_size=0.9, brow=(4.4, 1.1, 18), mouth=(2.2, 0.45)),
         ][index]()
     fierce = dict(lashes=True, brow=(3.8, 0.8, 16), mouth=(2.2, 0.6), lip=LIP_F)
     gentle = dict(eye_size=1.12, round_eyes=True, lashes=True, brow=(3.6, 0.7, -6), mouth=(2.0, 0.75), lip=LIP_F)
@@ -185,12 +368,26 @@ def face_mesh(sex, index):
         lambda: skull(jaw=0.86) + H.face(**dict(fierce, brow=(3.8, 0.8, 22), eye_size=0.95)),
         lambda: skull(jaw=0.92) + H.face(**dict(gentle, eye_size=1.2, brow=(3.4, 0.6, -2))),
         lambda: skull(jaw=0.95) + H.face(**dict(fierce, brow=(4.2, 1.1, 8), mouth=(2.4, 0.7))),
+        lambda: skull(jaw=0.84) + H.face(**dict(fierce, brow=(3.6, 0.7, 12), eye_size=1.05, mouth=(2.0, 0.55))),
+        lambda: skull(jaw=0.9) + H.face(**dict(fierce, brow=(4.0, 0.9, 24), eye_size=0.92, mouth=(2.6, 0.5))),
+        lambda: skull(jaw=0.88) + H.face(**dict(gentle, brow=(3.4, 0.6, -10), eye_size=1.25)),
+        lambda: skull(jaw=0.93) + H.face(**dict(gentle, mouth=(2.8, 0.8))),
+        lambda: skull(jaw=0.97) + H.face(**dict(fierce, brow=(4.4, 1.2, 10), mouth=(2.0, 0.5), eye_size=0.9)),
     ][index]()
 
 
 def facial_hair_mesh(index):
-    """Men's facial hair: None, Stubble, Full beard, Moustache, Goatee."""
-    return [lambda: None, stubble, beard, moustache, goatee][index]()
+    """Men's facial hair: None, Stubble, Full beard, Moustache, Goatee, Long
+    beard, Mutton chops, Braided beard, Chin strap, Forked beard."""
+    return [lambda: None, stubble, beard, moustache, goatee, long_beard, mutton_chops, braided_beard, chin_strap,
+            forked_beard][index]()
+
+
+def jewelry_mesh(index):
+    """Women's jewelry: None, Studs, Hoops, Drops, Pearls, Chains, Circlet,
+    Tiara, Forehead gem, Nose stud, Ear cuffs."""
+    return [lambda: None, studs, hoops, drops, pearls, chain_earrings, circlet, tiara, forehead_gem, nose_stud,
+            ear_cuffs][index]()
 
 
 def marking_mesh(index):

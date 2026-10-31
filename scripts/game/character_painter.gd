@@ -50,6 +50,7 @@ const TINT_LAYERS := [
 	["_hair", &"hair_tones", &"hair_color"],
 	["_eyes", &"eye_tones", &"eye_color"],
 	["_mark", &"marking_tones", &"marking_color"],
+	["_metal", &"metal_tones", &"jewelry_color"],
 ]
 ## The races' looks (a goblin's green skin and head, a skeleton's bones).
 const RACE_LOOKS: RaceLooks = preload("res://art/style/races.tres")
@@ -795,6 +796,8 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 		parts.append(["%s/mark_%d_%s" % [folder, look.markings, dir], rig.head_drop])
 	if look.facial_hair > 0:
 		parts.append(["%s/beard_%d_%s" % [folder, look.facial_hair, dir], rig.head_drop])
+	if look.jewelry > 0:
+		parts.append(["%s/jewel_%d_%s" % [folder, look.jewelry, dir], rig.head_drop])
 	if not (helm and helm.art_folder() in rig.hair_hidden_by):
 		parts.append(["%s/hair_%d_%s" % [folder, look.hair, dir], rig.hair_drop])
 	for part in parts:
@@ -1002,6 +1005,8 @@ func look_tints(look: Appearance) -> Dictionary:
 	for layer in TINT_LAYERS:
 		var tones: PackedColorArray = rig.get(layer[1])
 		var tone: Color = tones[clampi(int(look.get(layer[2])), 0, tones.size() - 1)]
+		if look.is_custom(layer[2], rig.skin_tones.size()):
+			tone = look.custom_color(layer[2])
 		out[layer[0]] = Color(tone.r / rig.skin_key, tone.g / rig.skin_key, tone.b / rig.skin_key, 1.0)
 	return out
 
@@ -1039,9 +1044,10 @@ func _fighter_look(fighter: RaceFighterData) -> Appearance:
 ## The color a look's armor dye layers are multiplied by (the dye over the
 ## grey they're drawn in), or a clear color for the armor's own colors.
 func dye_tint(look: Appearance) -> Color:
-	if look.armor_dye <= 0 or look.armor_dye > rig.dye_tones.size():
+	var custom := look.is_custom("armor_dye", rig.skin_tones.size())
+	if look.armor_dye <= 0 or (look.armor_dye > rig.dye_tones.size() and not custom):
 		return Color(0, 0, 0, 0)
-	var tone: Color = rig.dye_tones[look.armor_dye - 1]
+	var tone: Color = look.custom_color("armor_dye") if custom else rig.dye_tones[look.armor_dye - 1]
 	return Color(tone.r / rig.dye_key, tone.g / rig.dye_key, tone.b / rig.dye_key, 1.0)
 
 

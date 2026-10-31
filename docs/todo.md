@@ -279,6 +279,10 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** is hair lying over a cape or pauldron from behind acceptable, or should cape-wearing sets hide the lower hair? Recommended: acceptable, it reads as hair resting on the cloth.
 
+## Character looks (see [design/progression.md](design/progression.md))
+- [ ] **Necklaces and body jewelry** (added 2026-10-31, faces, beards and jewelry thread): the 10 pieces of jewelry are head jewelry (earrings, circlets, a nose stud); necklaces, bracelets and rings need art on the body and arm layers. Status: `ask`. Size: medium. Waiting for: Ricardo. **Ask**: should jewelry also be worn on the neck and arms? Recommended: yes, as a second jewelry row for both sexes.
+- [ ] **Custom colors for race Fighters and weapon art** (added 2026-10-31): custom colors cover the creator's color rows only. Status: `on request`. Size: small. Waiting for: nothing.
+
 ## Art, animation and sound review follow-ups (2026-10-28 review: https://claude.ai/artifact/4TKfKE9XxztTyhhAF38pUW)
 Built 2026-10-28 (the review thread, "Fix all of them"): Blacksmith upgrade sounds, the sound mix and event sounds, Ice Shards' shape, the menu build stamp, the raised rest hold of one-handed hammers, clubs, maces and axes, facing art for 24 late weapons, caster off-hand motion, Goblin and Skeleton soldier armor, and the audit tool's hit1 to hit3, defense and dodge strips. What is left only eyes and ears can settle:
 - [ ] **Judge the review's changes in a real browser** (added 2026-10-28, art and sound review): the sound levels (swing against hit, Barrier, armor, thorns, stagger and burn ticks against a swing, `ui_error`, `ui_tab`), the boss phase, spike, tombstone, wake and dash-attack sounds, the raised hammer hold at the front facings, the Wizard's off hand during casts, and the Goblin and Skeleton Elite looks. Tune the constants at the top of `scripts/game/sound_director.gd` and the rest-hold `raised` in `art/human/rig.tres` if they miss. **Status:** ready · **Size:** S · **Waiting for:** nothing (Ricardo's end-of-day check)
