@@ -8,6 +8,8 @@ extends SceneTree
 ## The steps file, one step per line (# starts a comment), counted in physics
 ## ticks (60 a second, one per sim step):
 ##   scene res://scenes/main_menu.tscn   the scene to play (default: the Training Room)
+##   character Ivo 12                    seeds a saved character (name, level) in slot 0 and picks it, before the scene
+##                                       loads; run with HOME=$(mktemp -d) so the real saves stay untouched
 ##   set dummy_type 2                    sets a property on the scene's root (ints, floats, true / false, text)
 ##   call reset                          calls a method on the scene's root, no arguments
 ##   view show_hitboxes false            sets a property on the root's `view` (ArenaView)
@@ -56,12 +58,24 @@ func _initialize() -> void:
 		var words := code.split(" ", false)
 		if words[0] == "scene":
 			_scene_path = words[1]
+		elif words[0] == "character":
+			_seed_character(words[1] if words.size() > 1 else "Test", int(words[2]) if words.size() > 2 else 1)
 		else:
 			_steps.append(words)
 	DirAccess.make_dir_recursive_absolute(_out)
 	get_root().size = Vector2i(1280, 720)
 	_root = load(_scene_path).instantiate()
 	get_root().add_child(_root)
+
+
+func _seed_character(char_name: String, level: int) -> void:
+	var roster = load("res://scripts/game/character_roster.gd").new()
+	var c = load("res://scripts/game/character_sheet.gd").new()
+	c.name = char_name
+	c.level = level
+	roster.slots[0] = c
+	roster.save()
+	load("res://scripts/game/characters_screen.gd").courtyard_slot = 0
 
 
 func _physics_process(_delta: float) -> bool:
