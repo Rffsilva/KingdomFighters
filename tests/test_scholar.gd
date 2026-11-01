@@ -230,8 +230,9 @@ func test_codex_of_ages_stats() -> void:
 	for sc in [CODEX.scaling]:
 		_check(sc.intelligence == 303 and sc.spirit == 303, "each type scales Int 303, Spirit 303")
 	_check(CODEX.medium_attack.projectile == null and CODEX.medium_attack.reach > 0, "the medium is a melee strike")
-	_check(CODEX.heavy_attack.area_radius > 0 and CODEX.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY,
-		"the heavy is a Holy glyph around the user")
+	_check(CODEX.heavy_attack.area_radius == 0 and CODEX.heavy_attack.reach == CODEX.light_attack.reach
+		and CODEX.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY,
+		"the heavy is a Holy strike in the Combo's one hitbox")
 	# 60 Int and 60 Spirit (60 effective each): +72%, two-handed +20% on top.
 	var s := FighterStats.new()
 	s.intelligence = 60

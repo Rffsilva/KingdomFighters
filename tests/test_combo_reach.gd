@@ -67,8 +67,15 @@ func test_every_weapon_attack_reaches_its_range() -> void:
 			if a.move_distance > 0 and a.move_start < a.startup:
 				reach += a.move_distance
 			_check(reach <= 150, "%s %s reaches at most 150 (got %d)" % [dir, slot, reach])
-			if slot == "light_attack":
-				_check(reach <= 90, "%s's first hit reaches at most 90 (got %d)" % [dir, reach])
+		# One hitbox per weapon (2026-11-01): the three hits share a box; their
+		# speed, damage, step-in and effects are what tell them apart.
+		var l: ActionData = w.light_attack
+		for slot in ["medium_attack", "heavy_attack"]:
+			var a: ActionData = w.get(slot)
+			if a.id in [&"wand_heavy", &"staff_heavy"]:
+				continue  # long blasts keep their reach
+			_check(a.reach == l.reach and a.half_width == l.half_width and a.cone_percent == l.cone_percent
+				and a.area_radius == l.area_radius, "%s's %s has the same hitbox as its first hit" % [dir, slot])
 
 
 ## The weapon attack design (docs/design/weapon-attack-design.md): one hit
