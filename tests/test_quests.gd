@@ -365,7 +365,7 @@ func _test_scene() -> void:
 	_check(yard.quest_log._quests_by_button.size() >= 1, "the Available tab lists what can be taken")
 	yard.quest_log._set_tab(0)
 	var shown: QuestBook.Quest = yard.quest_log._shown
-	_check(shown == QuestBook.active(yard.character) and not yard.quest_log._track.disabled and yard.quest_log._track.text == "Tracked: press to stop tracking",
+	_check(shown == QuestBook.active(yard.character) and yard.quest_log._track.disabled and yard.quest_log._track.text == "Tracked (press the quest again to stop)",
 			"the Active tab opens on the tracked quest")
 	_check(yard.quest_log._title.text.begins_with("Quests   "), "the log shows the chain's progress")
 	_check(yard.quest_log._detail.text.length() > 10, "the log describes the focused quest")
