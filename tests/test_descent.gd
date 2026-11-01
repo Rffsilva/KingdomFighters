@@ -26,6 +26,7 @@ func _init() -> void:
 		test_three_peers_agree_with_latency_and_loss,
 		test_peers_agree_when_saving_every_few_frames,
 		test_a_player_who_leaves_ends_the_same_everywhere,
+		test_a_heavy_game_lengthens_the_delay_and_stays_in_step,
 		test_a_diverging_peer_is_detected,
 		test_the_party_waits_for_a_late_player,
 		test_a_rollback_hands_on_the_events_it_replays,
@@ -315,6 +316,20 @@ func test_a_player_who_leaves_ends_the_same_everywhere() -> void:
 	var ref := _reference(a.frame, 2, left)
 	_check(ref.checksum() == a.game.checksum(), "the game ends as if the leaver stopped pressing at frame %d" % last)
 	_check(frames > 0, "played")
+
+
+func test_a_heavy_game_lengthens_the_delay_and_stays_in_step() -> void:
+	var p := _party(func(_s): return _game(), 2, 10, 1, 7, 2, 0)
+	for s in p.sessions:
+		s.heavy_step_ms = 0.000001
+	_play(p, PLAY_TICKS + 500)
+	var raised := 0
+	for s in p.sessions:
+		raised += s.delay_raises
+		_check(s.input_delay <= s.max_delay, "the delay stops at %d" % s.max_delay)
+		_check(s.desync_frame == -1, "side %d's checksums should agree after the delay grew" % s.local_side)
+	_check(raised > 0, "a slow link under a heavy game should lengthen someone's delay")
+	_check(_converged(p), "all three should have played the whole script")
 
 
 ## A game that quietly goes wrong after a while, like a platform whose math
