@@ -16,6 +16,14 @@ const XP: XpConfig = preload("res://data/xp_config.tres")
 const STATS_SIZE := Vector2(520, 560)
 
 var title: Label
+## Compact: the name, level and gold only, for a menu that lists the numbers itself.
+var compact := false:
+	set(value):
+		compact = value
+		title.custom_minimum_size.x = 110 if value else 240
+		_vitals.visible = not value
+		_xp.visible = not value
+		_stats_button.visible = not value and _sheet != null
 ## The node the Stats panel is added to (the menu's root, so it covers the menu).
 var overlay_parent: Control
 var _strip: HBoxContainer
@@ -83,7 +91,7 @@ func show_character(sheet: CharacterSheet, gold := -1, rules: StatRules = null) 
 	_sheet = sheet
 	_rules = rules if rules else (CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new())
 	_strip.visible = sheet != null
-	_stats_button.visible = sheet != null
+	_stats_button.visible = sheet != null and not compact
 	if sheet == null:
 		return
 	var p := sheet.to_preset(CATALOG.presets, BASE)
