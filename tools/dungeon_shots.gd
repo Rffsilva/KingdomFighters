@@ -5,7 +5,7 @@ extends SceneTree
 ## dungeon: the start room of a run (room=<kind> nth=<n> for another room)
 ## chest: the cleared chest room, the chest waiting;
 ## chest_warn: its full-chest warning (full=1 fills the account chest);
-## arena: the Arena's menu; arena_fight: a wave (rival=<monster level>; frames=<n> to wait longer); chest_loot: the chest broken open; levelup: the level-up page the run's XP
+## chest_loot (frames=<n> to wait longer): the chest broken open; levelup: the level-up page the run's XP
 ## opens (xp=1800);
 ## kingdom_bank: the character at the Kingdom Bank; armory: the character by the Armory; armory_menu: its menu with some pieces;
 ## blacksmith: the character at the Celestial Blacksmith's counter; blacksmith_menu: his
@@ -40,7 +40,7 @@ func _initialize() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
 	c.level = int(_args.get("hero", "10"))
-	if _mode == "blacksmith_menu" or _mode.begins_with("chest") or _mode.begins_with("arena") or _mode in ["levelup", "trainer_menu", "reset"]:
+	if _mode == "blacksmith_menu" or _mode.begins_with("chest") or _mode in ["levelup", "trainer_menu", "reset"]:
 		c.start_as(load("res://data/archetypes/%s.tres" % _args.get("archetype", "barbarian")))
 	if _mode in ["levelup", "trainer_menu", "reset"]:
 		c.level = 1
@@ -66,9 +66,6 @@ func _initialize() -> void:
 	elif _mode == "blacksmith" or _mode == "blacksmith_menu":
 		Courtyard.arrive_at = &"blacksmith"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()
-	elif _mode == "arena" or _mode == "arena_fight":
-		load("res://scripts/game/arena.gd").roster_path = SAVE
-		_scene = load("res://scenes/arena.tscn").instantiate()
 	elif _mode == "versus":
 		_scene = load("res://scenes/versus.tscn").instantiate()
 	elif _mode == "doors":
@@ -146,9 +143,6 @@ func _process(_delta: float) -> bool:
 			_scene._break_chest()
 	if _mode == "versus" and _frames == 3:
 		_scene._start_fight()
-	if _mode == "arena_fight" and _frames == 3:
-		_scene.pick_level(int(_args.get("rival", "8")))
-		_scene.start_run()
 	if _frames == int(_args.get("frames", "45")) - 5 and _args.get("touch", "") == "1" and "touch" in _scene and _scene.touch:
 		_scene.touch._touched = true
 		_scene.touch.visible = true

@@ -289,7 +289,7 @@ func test_the_yard_party_goes_in() -> void:
 	for p in room.players:
 		_check(p.starts.size() == 1, "%s hears about the run" % p.name)
 	var setup: Dictionary = room.players[0].starts[0]
-	_check(WorldLink.is_arena_setup(setup) and int(setup.theme) == SurvivorGame.SURVIVOR_KIND, "the setup is a Survivors party's: %s" % [setup])
+	_check(WorldLink.is_survivor_setup(setup) and int(setup.theme) == SurvivorGame.SURVIVOR_KIND, "the setup is a Survivors party's: %s" % [setup])
 	_check(setup.ids == [0, 1], "the party is the two in the yard: %s" % [setup.ids])
 	_check(not room.players[0].link.live_dungeon(), "a Survivors run is not the Kingdom's live dungeon")
 	_check(room.players[0].link.joinable_runs().is_empty(), "the Gatekeeper doesn't offer it")
@@ -302,16 +302,16 @@ func test_refusals() -> void:
 	_tick(room.net, room.players, 4, room.standing)
 	hall_one.link.request_survivors()
 	_tick(room.net, room.players, 6, room.standing)
-	_check(hall_one.refusals.size() == 1 and hall_one.refusals[0].contains("Arena"), "outside the yard is refused: %s" % [hall_one.refusals])
+	_check(hall_one.refusals.size() == 1 and hall_one.refusals[0].contains("Survive"), "outside the yard is refused: %s" % [hall_one.refusals])
 	var host: Player = room.players[0]
 	for bad in [[5, 1, 0], [0, 6, 0], [0, 1, 2]]:
 		host.link.request_descent(SurvivorGame.SURVIVOR_KIND, bad[0], bad[1], bad[2], false)
 	_tick(room.net, room.players, 6, room.standing)
 	_check(host.starts.is_empty() and host.refusals.size() == 3, "a run the Warden doesn't know is refused: %s" % [host.refusals])
-	# A dungeon can't be asked from the Arena's yard.
+	# A dungeon can't be asked from the Survive yard.
 	host.link.request_descent(0, 1, 1, 0, false)
 	_tick(room.net, room.players, 6, room.standing)
-	_check(host.starts.is_empty() and host.refusals.size() == 4, "the Gatekeeper's hall is not the Arena's yard")
+	_check(host.starts.is_empty() and host.refusals.size() == 4, "the Gatekeeper's hall is not the Survive yard")
 
 
 func test_the_party_plays_one_game() -> void:
@@ -397,7 +397,7 @@ func _scenes() -> void:
 	yard.link = link
 	yard.room_code = "ROOM3"
 	root.add_child(yard)
-	_check(link.arena_yard == _yard(), "the courtyard tells the link where the Arena's yard is")
+	_check(link.arena_yard == _yard(), "the courtyard tells the link where the Survive yard is")
 	var guest := _player(net, "Gil")
 	_join(guest)
 	var world := OnlineWorld.new(guest.link, Courtyard.make_sim(guest.sheet), CATALOG.presets, BASE)
@@ -410,13 +410,10 @@ func _scenes() -> void:
 	step.call(5)
 	yard.sim.fighters[0].pos = _yard_spot(0)
 	step.call(5)
-	_check(yard.arena_party().size() == 2, "the Arena Master's menu counts both players in the yard")
+	_check(yard.survivor_party().size() == 2, "the Warden's menu counts both players in the yard")
 	_check(yard.staging_party().size() == 1, "and the gate hall none of them")
-	# Since 2026-11-01 the Survive door's Warden only says Survivor mode is solo
-	# (docs/design/survivors.md); the party Arena below is kept, reached here directly.
 	yard.use_spot(&"arena")
 	_check(yard.desk.visible and yard.desk.party.size() == 2, "the Warden's menu opens over the courtyard")
-	_check(yard.desk.survivors, "and it is the Survivors one")
 	yard.desk._on_start()
 	step.call(8)
 	_check(opened == [Yard.SURVIVORS_PARTY], "the courtyard changes to the Survivors party scene (%s)" % [opened])

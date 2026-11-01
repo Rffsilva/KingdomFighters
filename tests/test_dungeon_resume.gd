@@ -109,12 +109,12 @@ func _saves_list() -> void:
 	_check(saves.saves.size() == 1, "the live dungeon does not expire")
 	_check(saves.idle(60).size() == 1 and saves.idle(40 * 24 * 3600).is_empty(), "a save nobody touched for a while is idle")
 	_check(saves.listing()[0].kind == DungeonSaves.KIND_DUNGEON and saves.listing()[0].idle > 0, "the list says the kind and how long it has been idle")
-	var arena := _entry(saves.new_id())
-	arena.kind = DungeonSaves.KIND_ARENA
-	saves.put(arena)
-	_check(saves.saves.size() == 2 and not saves.slot(DungeonSaves.KIND_ARENA).is_empty(), "the Arena has a slot of its own beside the dungeon's")
+	var survivors := _entry(saves.new_id())
+	survivors.kind = DungeonSaves.KIND_SURVIVOR
+	saves.put(survivors)
+	_check(saves.saves.size() == 2 and not saves.slot(DungeonSaves.KIND_SURVIVOR).is_empty(), "the Survivors run has a slot of its own beside the dungeon's")
 	saves.put(_entry(saves.new_id()))
-	_check(saves.saves.size() == 2 and saves.slot(DungeonSaves.KIND_ARENA).id == arena.id, "a second dungeon replaces the first, the Arena's stays")
+	_check(saves.saves.size() == 2 and saves.slot(DungeonSaves.KIND_SURVIVOR).id == survivors.id, "a second dungeon replaces the first, the Survivors run's stays")
 	saves.remove(a)
 	_check(saves.get_save(a).is_empty(), "a save can be dropped")
 
@@ -299,13 +299,13 @@ func _idle_close() -> void:
 	room.saves.now_override = start + rules.slot_idle_minutes * 60 + 10
 	gateway._close_idle_slots(room)
 	_check(room.saves.saves.is_empty(), "a slot idle for longer than the timeout closes by itself")
-	var arena := _entry(room.saves.new_id())
-	arena.kind = DungeonSaves.KIND_ARENA
+	var survivors := _entry(room.saves.new_id())
+	survivors.kind = DungeonSaves.KIND_SURVIVOR
 	room.saves.now_override = start
-	room.saves.put(arena)
+	room.saves.put(survivors)
 	room.saves.now_override = start + rules.slot_idle_minutes * 60 + 10
 	gateway._close_idle_slots(room)
-	_check(room.saves.saves.is_empty(), "an idle Arena slot closes by itself too")
+	_check(room.saves.saves.is_empty(), "an idle Survivors slot closes by itself too")
 	rules.slot_idle_minutes = 0
 	room.saves.put(_entry(room.saves.new_id()))
 	room.saves.now_override += 365 * 24 * 3600
