@@ -610,7 +610,10 @@ func equip(k: int, item) -> bool:
 		return false
 	if k >= HANDS and not fits(item, k - HANDS):
 		return false
-	if item != null:
+	# The copy the tile was built with: asking again would make fresh copies of
+	# pieces with gems or a level, none of them the one picked, and the piece
+	# would be worn while its Armory original stayed behind.
+	if item != null and not _armory_items.has(item):
 		_armory_copies()
 	var from_armory: LootItem = _armory_items.get(item) if item != null else null
 	var weapons := sheet.weapons.duplicate()
