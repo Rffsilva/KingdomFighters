@@ -1012,10 +1012,10 @@ func _cone_points(f: FighterState, scale: float) -> PackedVector2Array:
 
 
 ## Whether `f` is mid-way through a move the timing overlay draws: an attack
-## with a melee hitbox or an area.
+## with a melee hitbox, an area or a projectile (a lane, or a bomb's landing ring).
 func _timing_move(f: FighterState) -> bool:
 	return f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK \
-		and (f.action.area_radius > 0 or f.action.has_melee_hitbox())
+		and (f.action.area_radius > 0 or f.action.has_melee_hitbox() or f.action.projectile != null)
 
 
 func _timing_shown(i: int) -> bool:
@@ -1059,6 +1059,9 @@ func _draw_timing(i: int, f: FighterState, feet: Vector2) -> void:
 		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, edge, 2.0)
 		draw_set_transform(Vector2.ZERO)
 		return
+	if not a.has_melee_hitbox():
+		_draw_timing_projectile(f, progress, fill, edge)
+		return
 	var pts := _cone_points(f, progress)
 	var outline := _cone_points(f, 1.0)
 	if pts.is_empty():
@@ -1070,6 +1073,34 @@ func _draw_timing(i: int, f: FighterState, feet: Vector2) -> void:
 			pts.append(to_screen(f.pos + Vector2i(along * progress + (rel - along))))
 			outline.append(to_screen(c))
 	draw_colored_polygon(pts, fill)
+	outline.append(outline[0])
+	draw_polyline(outline, edge, 2.0)
+
+
+## The timing overlay of a projectile move: the lane it flies down, filling
+## during startup, or the ring where a bomb will burst.
+func _draw_timing_projectile(f: FighterState, progress: float, fill: Color, edge: Color) -> void:
+	var data := f.action.projectile
+	var dir := Facing.VECTORS[f.facing]
+	var unit := CombatSim.UNITS_PER_PX / Facing.SCALE
+	if data.burst_radius > 0:
+		var distance := CombatSim.spawn_distance_of(f.stats, data) + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
+		var ground := to_screen(f.pos + dir * distance * unit)
+		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		draw_circle(Vector2.ZERO, float(data.burst_radius) * progress, fill)
+		draw_arc(Vector2.ZERO, float(data.burst_radius), 0.0, TAU, 48, edge, 2.0)
+		draw_set_transform(Vector2.ZERO)
+		return
+	var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND - f.stats.radius()
+	var side := Vector2i(-dir.y, dir.x)
+	var start := f.pos + dir * f.stats.radius() * unit
+	var tip := start + dir * length * unit
+	var reach := start + Vector2i(Vector2(tip - start) * progress)
+	var offset := side * data.radius * unit
+	draw_colored_polygon(PackedVector2Array([to_screen(start - offset), to_screen(reach - offset),
+		to_screen(reach + offset), to_screen(start + offset)]), fill)
+	var outline := PackedVector2Array([to_screen(start - offset), to_screen(tip - offset),
+		to_screen(tip + offset), to_screen(start + offset)])
 	outline.append(outline[0])
 	draw_polyline(outline, edge, 2.0)
 
