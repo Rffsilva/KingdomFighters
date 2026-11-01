@@ -23,6 +23,12 @@ func _init() -> void:
 	_check(header._name.text.begins_with("Brann"), "shows the name")
 	_check(header._vitals.text.contains("Health"), "shows Health")
 	_check(header._gold.visible and header._gold.text == "77 gold", "shows the gold")
+	var width := header.get_combined_minimum_size().x
+	hero.name = "W".repeat(24)
+	header.show_character(hero, 77)
+	_check(header.get_combined_minimum_size().x == width, "a 24 character name does not widen the strip")
+	_check(header._level.text.begins_with("Lv"), "the level shows beside the name")
+	hero.name = "Brann"
 	header.show_character(hero)
 	_check(not header._gold.visible, "no gold hides the gold")
 	header.toggle_stats()

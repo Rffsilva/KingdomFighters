@@ -28,6 +28,7 @@ var compact := false:
 var overlay_parent: Control
 var _strip: HBoxContainer
 var _name: Label
+var _level: Label
 var _xp: ProgressBar
 var _vitals: Label
 var _gold: Label
@@ -54,10 +55,19 @@ func _init() -> void:
 	var who := VBoxContainer.new()
 	who.add_theme_constant_override("separation", 2)
 	_strip.add_child(who)
-	_name = _label(who, STYLE.grace_pale, 16)
+	var who_row := HBoxContainer.new()
+	who_row.add_theme_constant_override("separation", 8)
+	who.add_child(who_row)
+	# A long name is cut short (a name can be 24 characters) so the strip keeps its width
+	# and the menu's Close button stays on screen; the level always shows.
+	_name = _label(who_row, STYLE.grace_pale, 16)
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_name.clip_text = true
+	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_level = _label(who_row, STYLE.grace_pale, 16)
 	_xp = ProgressBar.new()
 	_xp.show_percentage = false
-	_xp.custom_minimum_size = Vector2(150, 7)
+	_xp.custom_minimum_size = Vector2(190, 7)
 	_xp.add_theme_stylebox_override("background", _box(STYLE.stone_dark))
 	_xp.add_theme_stylebox_override("fill", _box(STYLE.grace))
 	who.add_child(_xp)
@@ -95,7 +105,9 @@ func show_character(sheet: CharacterSheet, gold := -1, rules: StatRules = null) 
 	if sheet == null:
 		return
 	var p := sheet.to_preset(CATALOG.presets, BASE)
-	_name.text = "%s   Lv %d" % [sheet.name, sheet.level]
+	_name.text = sheet.name
+	_name.tooltip_text = sheet.name
+	_level.text = "Lv %d" % sheet.level
 	var need := XpRules.xp_to_next(XP, sheet.level, _rules.max_level)
 	_xp.max_value = maxi(need, 1)
 	_xp.value = need if need <= 0 else sheet.xp
