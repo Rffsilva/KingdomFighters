@@ -57,6 +57,11 @@ static var wardrobe_open := false
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 
 var roster := CharacterRoster.new()
+## Set before the screen is added: the Online lobby makes a new character in
+## this slot with exactly this screen's creator and first Skills pages, then
+## `create_finished` fires (made or cancelled) and the lobby takes over.
+var create_only_slot := -1
+signal create_finished
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 var rng := RandomNumberGenerator.new()
 
@@ -146,6 +151,9 @@ func _ready() -> void:
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
 	scroll.add_child(_body)
+	if create_only_slot >= 0:
+		_show_creator(create_only_slot)
+		return
 	_from_wardrobe = wardrobe_open
 	wardrobe_open = false
 	var pick := trainer_slot
@@ -399,6 +407,9 @@ func _close_creator(slot: int) -> void:
 		_creator.queue_free()
 		_creator = null
 	_box.visible = true
+	if create_only_slot >= 0:
+		create_finished.emit()
+		return
 	_show_slots(slot)
 
 

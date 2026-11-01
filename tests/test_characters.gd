@@ -697,10 +697,39 @@ func _test_creator_weapons(creator: CharacterCreator) -> void:
 	_check(creator.weapons[0] == barbarian.weapons[0], "picking an archetype again resets to its own weapons")
 
 
+## The Online lobby makes characters with the Kingdom screen's own creator:
+## it opens on the creator, goes on to the first Skills and ends with a full kit.
+func _test_create_only() -> void:
+	var path := "user://test_create_only.json"
+	var screen: Control = Screen.new()
+	screen.roster = CharacterRoster.new(path)
+	screen.create_only_slot = 2
+	var done := [0]
+	screen.create_finished.connect(func(): done[0] += 1)
+	root.add_child(screen)
+	_check(screen._page == Screen.Page.CREATOR and screen._creator != null, "the Online lobby opens on the creator")
+	var creator: CharacterCreator = screen._creator
+	var wizard: ArchetypeData = Screen.ARCHETYPES.find(&"wizard")
+	creator.choose_archetype(wizard)
+	creator.go_to(CharacterCreator.Step.NAME)
+	creator._name_edit.text = "Online"
+	creator.next()
+	_check(screen._page == Screen.Page.KIT, "Online creation goes on to the first Skills too")
+	for skill in [wizard.starter_specials[0], wizard.starter_specials[1], wizard.starter_supers[0], wizard.starter_ultimates[0]]:
+		screen._kit_pick(skill)
+	var made: CharacterSheet = screen.roster.slots[2]
+	_check(made != null and made.starter.size() == 4 and made.set_skills.size() == 4, "an Online character has its 4 kit Skills")
+	_check(done[0] == 1, "the lobby is told when it is done")
+	root.remove_child(screen)
+	screen.queue_free()
+	DirAccess.remove_absolute(path)
+
+
 ## Create a character in slot 1 and level it to 30, picking the first Skill
 ## of every offer.
 func _test_screen() -> void:
 	_test_creator()
+	_test_create_only()
 	var screen: Control = Screen.new()
 	screen.roster = CharacterRoster.new(TEST_SAVE)
 	screen.rng.seed = 3
