@@ -5,6 +5,9 @@ extends RefCounted
 ## attacks, Block / Parry, Dash, 2 Specials, a Super and an Ultimate.
 
 var move_dir := Facing.NONE
+## Where an action that starts this tick faces, when not where the stick
+## points: auto combat (AutoCombat) aims at its target while the stick walks.
+var aim_dir := Facing.NONE
 ## The Combo attack (the weapon's chain; after a block or parry, the counter).
 var normal := false
 ## The weapon family's Unique attack.

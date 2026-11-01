@@ -171,7 +171,7 @@ func lectern_of(id: StringName) -> Rect2i:
 func spots() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [
 		{"id": &"online", "name": "Herald", "area": herald.grow(reach / 2)},
-		{"id": &"arena", "name": "Arena Master", "area": arena_master.grow(reach / 2)},
+		{"id": &"arena", "name": "Warden", "area": arena_master.grow(reach / 2)},
 		{"id": &"duel_pit", "name": "Pit Marshal", "area": pit_marshal.grow(reach / 2)},
 		{"id": &"gatekeeper", "name": "Gatekeeper", "area": gatekeeper.grow(reach / 2)},
 		{"id": &"armory", "name": "Armory", "area": armory.grow(reach / 2)},

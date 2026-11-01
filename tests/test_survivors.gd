@@ -1,0 +1,239 @@
+extends SceneTree
+## Headless tests for Survivor mode (docs/design/survivors.md): the run
+## director (monsters in the ring, weaker horde stats, kills, shards and run
+## levels, slots reused, the act's boss and the next act, the last boss's
+## death wins, falling ends it), the cards (drawn by kind, one per Skill,
+## learn / upgrade / stat change the fighter), and the scene (the run starts,
+## a card is picked, the end pays XP into the character). Run with:
+##   godot --headless --path . --script res://tests/test_survivors.gd
+
+const Survivors := preload("res://scripts/game/survivors.gd")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const RUN_CONFIG: SurvivorConfig = preload("res://data/survivors/survivor_config.tres")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const TEST_SAVE := "user://test_survivors.json"
+const TEST_ACCOUNT := "user://test_survivors_account.json"
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _sim(run_config: SurvivorConfig, stats: FighterStats, seed_value := 5) -> CombatSim:
+	var config: SimConfig = CONFIG.duplicate()
+	config.auto_combat = true
+	config.free_attack_stamina = true
+	config.arena_half_width = run_config.field_half_px
+	config.arena_half_height = run_config.field_half_px
+	var sim := CombatSim.new(config, seed_value)
+	sim.cache_stats = true
+	sim.add_fighter(stats, Vector2i.ZERO, 2)
+	return sim
+
+
+func _run() -> void:
+	_director()
+	_cards()
+	_scene()
+	if _failures.is_empty():
+		print("test_survivors: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: " + f)
+		quit(1)
+
+
+func _director() -> void:
+	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"wizard", 10), RUN_CONFIG, 3)
+	var sim := _sim(RUN_CONFIG, cards.stats())
+	var run := SurvivorRun.new(RUN_CONFIG, sim, 3)
+	run.step()
+	sim.step([SimInput.new()] as Array[SimInput])
+	_check(run.events.any(func(e): return e.type == "act" and e.act == 0) or run.act == 0, "the run opens on act 1")
+	_check(run.recipes.size() >= 1, "monsters come in")
+	for k in 20:
+		run.step()
+		sim.step([SimInput.new()] as Array[SimInput])
+	var alive := 0
+	var near_ring := true
+	for i in run.recipes:
+		if run._alive(i):
+			alive += 1
+		var gap := sim.gap_px(sim.fighters[0], sim.fighters[i])
+		if gap < RUN_CONFIG.ring_px - 200:
+			near_ring = false
+	_check(alive >= RUN_CONFIG.alive_start, "the field fills up to the start count (%d)" % alive)
+	_check(near_ring, "monsters come in from the ring, off screen")
+	# A horde Grunt is weaker than the same Grunt in a dungeon.
+	var grunt_slot: int = run.recipes.keys()[0]
+	var grunt := sim.fighters[grunt_slot]
+	var plain := FighterState.new(DungeonRunner.monster_stats(run.theme(), run.recipes[grunt_slot]), sim.rules)
+	_check(grunt.max_health() < plain.max_health(), "horde Grunts have less Health (%d < %d)" % [grunt.max_health(), plain.max_health()])
+	# Levels: the character's level minus the offsets at the start.
+	_check(run.monster_level(&"grunt") == clampi(10 + RUN_CONFIG.level_offset + int(run.theme().rank_level_offset.get(&"grunt", 0)), 1, 30),
+		"the Grunts' level follows the character's")
+
+	# Kills drop shards; shards in reach fly in; enough make a run level.
+	var victim := sim.fighters[grunt_slot]
+	victim.health_milli = 0
+	victim.status = FighterState.Status.KO
+	victim.pos = sim.fighters[0].pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
+	var shards_before := run.shards
+	var kills_before := run.kills
+	for k in 40:
+		run.step()
+		sim.step([SimInput.new()] as Array[SimInput])
+	_check(run.kills > kills_before, "a dead monster counts as a kill")
+	_check(run.shards > shards_before or run.run_level > 0, "its shard flew to the player and was taken")
+	_check(run.xp > 0, "kills give character XP")
+	run.shards = 0
+	run._gain_shards(run.shards_for(1) + run.shards_for(2))
+	_check(run.run_level >= 2 and run.levels_waiting >= 2, "enough shards make run levels")
+
+	# Slots of the dead are used again once their corpse has faded.
+	var size := sim.fighters.size()
+	run._ko_at[grunt_slot] = run.tick - RUN_CONFIG.corpse_ticks
+	var reused := run._spawn(&"grunt")
+	_check(reused == grunt_slot and sim.fighters.size() == size, "a faded corpse's slot is reused")
+
+	# The act ends with its boss, then the next act's race.
+	var short: SurvivorConfig = RUN_CONFIG.duplicate()
+	short.run_ticks = 600
+	var sim2 := _sim(short, cards.stats(), 8)
+	var run2 := SurvivorRun.new(short, sim2, 8)
+	var seen_boss := false
+	var seen_act2 := false
+	for k in 110:
+		run2.step()
+		sim2.step([SimInput.new()] as Array[SimInput])
+		for e in run2.events:
+			if e.type == "boss":
+				seen_boss = true
+			if e.type == "act" and e.act == 1:
+				seen_act2 = true
+	_check(seen_boss and seen_act2 and run2.act == 1, "an act ends with its boss and the next race takes over")
+	# The last boss comes at the end; its death wins.
+	while run2.tick <= short.run_ticks and not run2.fell:
+		run2.step()
+		sim2.step([SimInput.new()] as Array[SimInput])
+		sim2.fighters[0].health_milli = sim2.fighters[0].max_health() * 1000
+	_check(run2.last_boss > 0, "the last boss comes at the end of the run")
+	if run2.last_boss > 0:
+		var boss := sim2.fighters[run2.last_boss]
+		boss.health_milli = 0
+		boss.status = FighterState.Status.KO
+		run2.step()
+		_check(run2.won, "the last boss's death wins the run")
+	# Falling ends it.
+	var sim3 := _sim(RUN_CONFIG, cards.stats(), 9)
+	var run3 := SurvivorRun.new(RUN_CONFIG, sim3, 9)
+	sim3.fighters[0].status = FighterState.Status.KO
+	run3.step()
+	_check(run3.fell, "falling ends the run")
+	# Deterministic: the same seed plays the same run.
+	var a := _sim(RUN_CONFIG, cards.stats(), 21)
+	var b := _sim(RUN_CONFIG, cards.stats(), 21)
+	var ra := SurvivorRun.new(RUN_CONFIG, a, 21)
+	var rb := SurvivorRun.new(RUN_CONFIG, b, 21)
+	for k in 600:
+		ra.step()
+		a.step([SimInput.new()] as Array[SimInput])
+		rb.step()
+		b.step([SimInput.new()] as Array[SimInput])
+	_check(ra.kills == rb.kills and a.fighters.size() == b.fighters.size()
+		and a.fighters[0].snapshot() == b.fighters[0].snapshot(), "the same seed plays the same run")
+
+
+func _cards() -> void:
+	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", 12), RUN_CONFIG, 4)
+	var start := cards.stats()
+	_check(not cards.carried.is_empty(), "the run carries the character's Specials")
+	for k in 30:
+		var hand := cards.draw(0, 100)
+		_check(hand.size() == RUN_CONFIG.cards, "a draw has %d cards" % RUN_CONFIG.cards)
+		var keys := {}
+		for c in hand:
+			_check(not keys.has(c.key), "one card per Skill or stat in a draw")
+			keys[c.key] = true
+			_check(c.kind != "heal", "no Second Breath at full Health")
+	var stat := {"kind": "stat", "key": "stat0", "stat": 0, "title": "", "text": ""}
+	cards.apply(stat)
+	_check(cards.stats().strength == start.strength + RUN_CONFIG.stat_points, "a stat card adds its points")
+	var learn: Dictionary = {}
+	for k in 50:
+		for c in cards.draw(0, 100):
+			if c.kind == "learn":
+				learn = c
+		if not learn.is_empty():
+			break
+	_check(not learn.is_empty(), "learn cards come up")
+	if not learn.is_empty():
+		var before := cards.carried.size()
+		cards.apply(learn)
+		var s := cards.stats()
+		_check(cards.carried.size() == before + 1 and s.specials.size() == before + 1 and s.special_slots >= before + 1,
+			"a learned Special joins the rotation")
+	var up: Dictionary = {}
+	for k in 50:
+		for c in cards.draw(0, 100):
+			if c.kind == "upgrade":
+				up = c
+		if not up.is_empty():
+			break
+	_check(not up.is_empty() and cards.apply(up), "an upgrade card picks the Skill's next node")
+	# Nothing is saved: the character itself is untouched.
+	var fresh := SurvivorCards.sample_character(&"barbarian", 12)
+	_check(fresh.stats[0] == cards.sheet.stats[0] - RUN_CONFIG.stat_points, "the cards work on a copy")
+	var hurt := cards.draw(0, 40)
+	var any_heal := false
+	for k in 40:
+		for c in cards.draw(0, 40):
+			if c.kind == "heal":
+				any_heal = true
+	_check(any_heal and not hurt.is_empty(), "Second Breath comes when hurt")
+
+
+func _scene() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var hero := SurvivorCards.sample_character(&"ranger", 5)
+	roster.slots[0] = hero
+	roster.save()
+	Survivors.roster_path = TEST_SAVE
+	Survivors.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	var scene: Node = load("res://scenes/survivors.tscn").instantiate()
+	var opened := []
+	scene.open_scene = func(path): opened.append(path)
+	root.add_child(scene)
+	_check(scene._fighting and scene.run != null, "the run starts with the picked character")
+	_check(scene.sim.config.auto_combat and scene.sim.config.free_attack_stamina, "the run fights on auto")
+	scene.run.levels_waiting = 1
+	scene.run.run_level = 1
+	scene._show_cards()
+	_check(scene._cards_root.visible and scene._hand.size() == RUN_CONFIG.cards, "a run level shows the cards")
+	scene.pick_card(0)
+	_check(not scene._cards_root.visible and scene.run.levels_waiting == 0, "picking a card goes on")
+	scene.run.xp = 500
+	scene.finish("left")
+	_check(scene.outcome == "left" and not scene._fighting, "leaving ends the run")
+	var saved := CharacterRoster.new(TEST_SAVE)
+	saved.load_saved()
+	var after: CharacterSheet = saved.slots[0]
+	_check(after.level > hero.level or after.xp > hero.xp, "the run's XP goes to the character")
+	_check(int(after.quest_flags.get("survivors_runs", 0)) == 1, "the run is counted")
+	scene.leave()
+	_check(opened.has(Survivors.COURTYARD), "leaving goes back to the courtyard")
+	scene.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
+	Survivors.roster_path = ""
+	Survivors.account_path = ""
+	Screen.courtyard_slot = -1

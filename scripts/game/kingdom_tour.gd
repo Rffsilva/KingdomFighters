@@ -9,10 +9,10 @@ extends Resource
 const SAVE_PATH := "user://tutorial.cfg"
 const SECTION := "kingdom_tour"
 const NAME := "Kingdom"
-const BLURB := "What to do in your Kingdom: the Armory, the shops, the Trainer, the pen, the Dungeon, the Arena and playing with friends."
+const BLURB := "What to do in your Kingdom: the Armory, the shops, the Trainer, the pen, the Dungeon, Survive and playing with friends."
 ## The card shown before the first stop (the first run offers it on its own).
 const WELCOME_TITLE := "Welcome to your Kingdom"
-const WELCOME := "You lead a family of fighters. Each starts at level 1 and grows to level 30. You grow them in a loop:\n\n1. Go down a Dungeon, or into the Arena, and fight.\n2. Fights give XP and loot: gear, gems and jewels.\n3. Back in the castle, wear the gear and spend your levels.\n4. Go deeper, with friends if you like.\n\nThe tour walks you past each place in the castle and says what it is for. It takes a few minutes, and you can leave it any time."
+const WELCOME := "You lead a family of fighters. Each starts at level 1 and grows to level 30. You grow them in a loop:\n\n1. Go down a Dungeon, or into Survivor mode, and fight.\n2. Fights give XP and loot: gear, gems and jewels.\n3. Back in the castle, wear the gear and spend your levels.\n4. Go deeper, with friends if you like.\n\nThe tour walks you past each place in the castle and says what it is for. It takes a few minutes, and you can leave it any time."
 const WELCOME_GO := "Show me around"
 const WELCOME_SKIP := "Not now"
 ## The card shown after the last stop.

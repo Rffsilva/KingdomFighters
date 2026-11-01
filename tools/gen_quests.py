@@ -14,7 +14,7 @@ CHAPTERS = [
     ("first_descent", "The first descent"),
     ("forge", "Gems and the forge"),
     ("skills", "Skills and the Bank"),
-    ("arena", "The Arena"),
+    ("arena", "Survive"),
     ("graveyard", "The Graveyard (levels 6 to 10)"),
     ("warcamp", "The Warcamp (levels 11 to 15)"),
     ("trolls", "The Troll Caverns (levels 16 to 20)"),
@@ -58,7 +58,7 @@ q(M, "first_descent", "first_loot", "Your first loot",
   "Break your chest at the end of a dungeon: its gear lands in the Armory.",
   "Use the chest in the last room of the floor.", "armory", "", 1, 100)
 q(M, "first_descent", "level_2", "Level 2",
-  "Fights give XP. Reach level 2.", "Dungeon kills and chests, or the Arena.", "level", "", 2, 100)
+  "Fights give XP. Reach level 2.", "Dungeon kills and chests, or Survivor mode.", "level", "", 2, 100)
 q(M, "first_descent", "spend_level_2", "Spend your level",
   "A level waits for you at the Trainer: spend its 6 stat points.",
   "The Trainer's rack in the courtyard.", "spent", "", 2, 100)
@@ -94,7 +94,7 @@ q(M, "forge", "merge", "Merge three into one",
 
 # --- Skills and the Bank ---
 q(M, "skills", "level_3", "Level 3",
-  "Every Skill pick at a level-up learns a Skill or upgrades one. Reach level 3.", "Dungeons and the Arena.",
+  "Every Skill pick at a level-up learns a Skill or upgrades one. Reach level 3.", "Dungeons and Survivor mode.",
   "level", "", 3, 100)
 q(M, "skills", "first_upgrade", "Upgrade a Skill",
   "Spend a Skill pick on an upgrade: each Skill has a tree of tier I, tier II and a Mutation.",
@@ -109,17 +109,18 @@ q(M, "skills", "bank_piece", "Put a piece away",
   "Move a piece you don't wear from the Armory to the Bank, to make room.",
   "The Armory's Bank button or the Bank itself.", "bank", "", 1, 100)
 
-# --- The Arena ---
-q(M, "arena", "arena_1", "Win a round",
-  "Clear round 1 in the Arena: 5 waves of soldiers, the last one hard.", "The Arena Master, the Arena door.",
-  "flag", "arena_round", 1, 150)
-q(M, "arena", "arena_3", "Three rounds",
-  "Clear 3 rounds in one run. After each you can walk out with your chest or go on.",
-  "A chest opens only when you walk out; falling loses it.", "flag", "arena_round", 3, 250, (2, 0, 0))
-q(M, "arena", "level_5", "Level 5", "Reach level 5.", "The Arena and the Crypt both give XP.", "level", "", 5, 150)
-q(M, "arena", "arena_6", "Two cycles",
-  "Clear 6 rounds in one run: the Arena gets harder every 3 rounds.", "Walk out in time.",
-  "flag", "arena_round", 6, 400, (0, 1, 0))
+# --- Survive (the Arena door became the Survive door into Survivor mode, 2026-11-01) ---
+# The quest ids stay, so a character that finished them keeps them done.
+q(M, "arena", "arena_1", "Hold out",
+  "Last 2 minutes in a Survivor mode run.", "The Survive door, in the keep's wall.",
+  "flag", "survivors_best_seconds", 120, 150)
+q(M, "arena", "arena_3", "The first boss",
+  "Last 5 minutes in one run: past the end of the first act and its boss.",
+  "A run of 5 minutes or more also rolls a chest.", "flag", "survivors_best_seconds", 300, 250, (2, 0, 0))
+q(M, "arena", "level_5", "Level 5", "Reach level 5.", "Survivor mode and the Crypt both give XP.", "level", "", 5, 150)
+q(M, "arena", "arena_6", "Two acts",
+  "Last 7 minutes in one run: the second act and its boss.", "Dash and parry the bosses.",
+  "flag", "survivors_best_seconds", 420, 400, (0, 1, 0))
 
 # --- The Graveyard ---
 q(M, "graveyard", "level_6", "Level 6", "Reach level 6. The Graveyard is recommended from here.", "",

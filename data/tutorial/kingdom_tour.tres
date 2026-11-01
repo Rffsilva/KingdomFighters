@@ -79,9 +79,9 @@ instruction = "Walk through the Online gate in the keep's wall (far left) to the
 script = ExtResource("2_stop")
 id = &"arena"
 spot = &"arena"
-title = "The Arena"
-intro = "The Arena Master sends you to waves of soldiers in rounds of 5, with a harder wave every round. It never ends, it only gets harder, and you get a chest only if you walk out, so leave while you can. It is a quick way to earn XP. Press {use} by the Arena Master to enter when you are ready."
-instruction = "Walk through the Arena gate in the keep's wall (red banners, on the left) and up to the Arena Master's lectern."
+title = "Survive"
+intro = "The Warden sends you into Survivor mode: 20 minutes on open ground against endless monsters of every race, a boss at the end of each act. You only move, dash, parry and fire your Super and Ultimate: your attacks and Specials fight by themselves. Kills drop soul shards, and each run level lets you pick a card: a new Special, an upgrade, a stat. Last 5 minutes for a chest. Press {use} by the Warden when you are ready."
+instruction = "Walk through the Survive gate in the keep's wall (red banners, on the left) and up to the Warden's lectern."
 
 [sub_resource type="Resource" id="stop_10"]
 script = ExtResource("2_stop")
@@ -89,7 +89,7 @@ id = &"duel_pit"
 spot = &"duel_pit"
 title = "The Duel Pit"
 intro = "The Duel Pit is for player against player: you and a friend on a second gamepad, no computer opponents, no rewards, just a duel to settle who is better. It is always open. The Pit Marshal starts the match, and Esc cancels it. (Fights against the computer are in Versus, on the main menu.) Press {use} by the Pit Marshal to step in."
-instruction = "Walk through the Duel Pit gate in the keep's wall (next to the Arena) to the Pit Marshal."
+instruction = "Walk through the Duel Pit gate in the keep's wall (next to Survive) to the Pit Marshal."
 
 [sub_resource type="Resource" id="stop_9"]
 script = ExtResource("2_stop")

@@ -164,3 +164,23 @@ extends Resource
 @export var revive_grace_ticks := 120
 ## Potions and gold on the floor (docs/design/loot-drops.md). Empty = nothing drops.
 @export var loot: LootConfig
+
+@export_group("Survivor mode (docs/design/survivors.md)")
+## Auto combat: fighters that play from input (not the AI) fire their Combo,
+## Unique and Specials by themselves at the nearest opponent in range
+## (AutoCombat). Only a Survivors run turns it on.
+@export var auto_combat := false
+## Opponents farther than this (pixels, edge to edge) are never aimed at.
+@export var auto_combat_range := 460
+## Self buffs and heals with no reach go off when an opponent is this close.
+@export var auto_support_range := 160
+## A heal goes off only below this percent of max Health.
+@export var auto_heal_below_percent := 70
+## Walking speed, in percent, while an automatic attack plays (one that
+## doesn't move the fighter itself).
+@export var auto_walk_percent := 70
+## The Unique's cooldown on auto combat: its Stamina cost times this, in frames.
+@export var auto_unique_frames_per_stamina := 6
+## Attacks and Skills cost no Stamina (only the dash and the block do), and
+## attacking doesn't pause its regeneration.
+@export var free_attack_stamina := false

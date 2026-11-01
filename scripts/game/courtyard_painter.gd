@@ -726,7 +726,7 @@ func _draw_banner(canvas: CanvasItem, top_mid: Vector2) -> void:
 ## sign board and its trim, the flame of the lights beside the door and the
 ## icon on the sign. Colors are the ArtStyle's, tinted here.
 const DOOR_LOOKS := {
-	&"arena": {"label": "ARENA", "frame": Color("8a7050"), "board": Color("7a2a2c"), "trim": Color("e8b84a"),
+	&"arena": {"label": "SURVIVE", "frame": Color("8a7050"), "board": Color("7a2a2c"), "trim": Color("e8b84a"),
 		"flame": Color("e8b84a"), "icon": &"swords"},
 	&"duel_pit": {"label": "DUEL PIT", "frame": Color("5b6678"), "board": Color("2c3a52"), "trim": Color("8fd3e8"),
 		"flame": Color("6fb4e8"), "icon": &"fists"},
@@ -740,7 +740,7 @@ const SIGN_SIZE := Vector2(176, 38)
 const GATE_ARCH_HALF := 82.0
 const GATE_ARCH_HEIGHT := 106.0
 const YARD_WALL_HEIGHT := 128.0
-const YARD_LABELS := {&"online": "ONLINE STAGING", &"arena": "ARENA STAGING", &"duel_pit": "DUEL PIT STAGING",
+const YARD_LABELS := {&"online": "ONLINE STAGING", &"arena": "SURVIVE STAGING", &"duel_pit": "DUEL PIT STAGING",
 	&"dungeon": "STAGING AREA"}
 const SIGN_FONT := 24
 
