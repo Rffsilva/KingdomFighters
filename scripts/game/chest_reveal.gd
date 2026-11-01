@@ -1,9 +1,10 @@
 extends Control
-## A player's end chest in a dungeon: first the warning when the Armory
-## is nearly full (`ask`), then what the chest held (`show_loot`): gear,
+## The loot summary: shown in the courtyard when a run is left (the dungeon's gate,
+## Survivor mode, the Arena). First the warning at the gate when the Armory
+## is nearly full (`ask`), then what the run brought (`show_loot`): gear,
 ## jewels and gems as tiles with the name of the focused one, the gold, the
 ## pieces that were sold because the Armory was full, and the XP the
-## chest gave. Shown over the dungeon, which waits behind it.
+## run gave. Shown over the courtyard, which waits behind it.
 ## Gamepad: D-pad or stick, A to press. Keyboard: arrows or WASD, Enter.
 ## Touch: tap.
 
@@ -57,7 +58,14 @@ func _ready() -> void:
 	outer.add_child(_column)
 
 
+## Fills the screen (a Control in a CanvasLayer is not sized until something resizes it).
+func _fit() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	size = get_viewport_rect().size
+
+
 func _clear() -> void:
+	_fit()
 	for child in _column.get_children():
 		_column.remove_child(child)
 		child.queue_free()
@@ -85,21 +93,21 @@ func _button(text: String, on_press: Callable) -> Button:
 ## places, and a piece that doesn't fit is sold for gold.
 func ask(account: AccountChest) -> void:
 	_clear()
-	_title.text = "Your chest"
+	_title.text = "The exit gate"
 	visible = true
 	var free := account.free_slots(CHEST_CONFIG)
-	_text("Your Armory has %d free place%s left. A piece that does not fit when you break the chest is sold for gold on the spot. Make room first by moving pieces to the Kingdom Bank to keep everything." % [
+	_text("Your Armory has %d free place%s left. A piece that does not fit when you leave is sold for gold on the spot. Make room first by moving pieces to the Kingdom Bank to keep everything." % [
 		free, "" if free == 1 else "s"], STYLE.grace_pale)
-	var go := _button("Break the chest", func(): broken.emit())
+	var go := _button("Leave through the gate", func(): broken.emit())
 	_button("Not yet", func(): close())
 	go.grab_focus()
 
 
-## What the chest held. `result` is AccountChest.receive's answer; `xp` the
-## chest's XP for this player and `levels` the levels it gave.
-func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int) -> void:
+## What the run brought. `result` is AccountChest.receive's answer; `xp` the
+## run's XP for this player and `levels` the levels it gave; `note` a line under the tiles.
+func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note := "") -> void:
 	_clear()
-	_title.text = "The chest held"
+	_title.text = "Loot from your run"
 	visible = true
 	_focus = Label.new()
 	_focus.custom_minimum_size = Vector2(0, 44)
@@ -143,6 +151,8 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int) -> voi
 	if levels > 0:
 		words += "   Level up! %d new level%s: visit the Trainer." % [levels, "" if levels == 1 else "s"]
 	_text(words, STYLE.grace_pale)
+	if note != "":
+		_text(note, STYLE.bone)
 	var done := _button("Continue", func(): close())
 	(first if first else done).grab_focus()
 	if first:

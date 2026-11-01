@@ -4,9 +4,10 @@ extends Node2D
 ## There are no doors: every room is open. Spikes hurt,
 ## and the gold the mini-bosses drop is shared by the party and kept if the
 ## dungeon is cleared (the chest room's monsters dead). Kills give XP (shared by the party, and
-## kept whatever happens); once the dungeon is cleared, Use by your chest
-## breaks it: its gear, jewels, gems and gold go to the Armory and it
-## gives XP of its own (ChestReveal). Esc opens the menu (Resume, Character, Settings,
+## kept whatever happens); once the dungeon is cleared, Use at the giant exit gate (or
+## anywhere, or Leave the dungeon) walks out through it: the run's loot (gear, jewels,
+## gems and gold) goes to the Armory, the run gives XP of its own, and the courtyard shows
+## the loot summary on arrival (RunLoot, ChestReveal). Esc opens the menu (Resume, Character, Settings,
 ## Leave the dungeon); after a clear or a defeat, Use goes back up to the gate
 ## hall, or to the Level up pages when the XP earned levels. The camera follows
 ## the character and scrolls both ways (ArenaView.scroll_vertical).
@@ -89,9 +90,9 @@ const CHECKPOINT_TICKS := 900
 var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
-var _leaving := false
+var _summary_queued := false
 ## The solo chest's loot, rolled and paid into the Armory the moment the dungeon is cleared (so
-## closing the game can't lose it); breaking the chest then only shows it.
+## closing the game can't lose it); the exit gate then only hands over the summary.
 var _paid_loot: ChestLoot
 var _paid_result := {}
 ## Ticks since the dungeon was won; its game is kept for the members who haven't opened their chest.
@@ -146,7 +147,7 @@ func _ready() -> void:
 	menu.leave_pressed.connect(_go_up)
 	add_child(menu)
 	reveal = ChestReveal.new()
-	reveal.broken.connect(_break_chest)
+	reveal.broken.connect(_go_up)
 	reveal.closed.connect(_on_menu_closed)
 	var layer := CanvasLayer.new()
 	layer.layer = 20
@@ -204,7 +205,7 @@ func build() -> void:
 	view.center_on(sim.fighters[me].pos)
 	touch.sim = sim
 	view.clear_popups()
-	_say("%s, floor %d. Reach the chest room." % [run.theme.name, maxi(run.floor_number(), 1)])
+	_say("%s, floor %d. Reach the exit gate." % [run.theme.name, maxi(run.floor_number(), 1)])
 
 
 func _exit_tree() -> void:
@@ -303,7 +304,7 @@ func _followed() -> int:
 func _on_link_ended(reason: String) -> void:
 	OnlineMode.notice = reason
 	if outcome == "cleared" and runner != null and not runner.chest_opened[me]:
-		OnlineMode.notice += " Your chest is safe: it waits for you at the Gatekeeper."
+		OnlineMode.notice += " Your loot is safe: it waits for you at the Gatekeeper."
 
 	get_tree().paused = false
 	open_scene.call(ONLINE)
@@ -341,33 +342,33 @@ func _finish(result: String) -> void:
 		_pay_chest_early()
 		SoundPlayer.music(_theme_track())
 		view.banner = "Dungeon cleared"
-		_say("Cleared! Your chest waits by the far wall of the room.")
+		_say("Cleared! The exit gate stands at the far end of the room.")
 	else:
 		view.banner = "You fell"
 	_bank_xp()
 
 
-## What Use does once the dungeon is over: break your chest when you stand
-## by it, else leave (leaving opens an unopened chest first, see `_go_up`).
+## What Use does once the dungeon is over: at the exit gate it leaves through it
+## (the loot summary waits in the courtyard), else it goes up the same way (`_go_up`).
 ## Returns whether it left.
 func _use_after_end() -> bool:
 	if outcome == "cleared" and not runner.chest_opened[me] and runner.at_chest(me):
-		_try_chest()
+		return _try_gate()
+	return _go_up()
+
+
+## Leaving through the gate: first the warning if the Armory is nearly full.
+## Returns whether it left.
+func _try_gate() -> bool:
+	touch.release_all()
+	if _paid_loot == null and account.is_nearly_full(CHEST_CONFIG):
+		reveal.ask(account)
 		return false
 	return _go_up()
 
 
-## Breaks the chest: first the warning if the Armory is nearly full.
-func _try_chest() -> void:
-	touch.release_all()
-	if _paid_loot == null and account.is_nearly_full(CHEST_CONFIG):
-		reveal.ask(account)
-	else:
-		_break_chest()
-
-
-## A solo run pays its chest's gear into the Armory as soon as the dungeon is cleared; the chest
-## still has to be broken for the reveal and its XP.
+## A solo run pays its loot's gear into the Armory as soon as the dungeon is cleared (so
+## closing the game can't lose it); the gate only hands over the summary.
 func _pay_chest_early() -> void:
 	if server_pays or _paid_loot != null:
 		return
@@ -378,17 +379,19 @@ func _pay_chest_early() -> void:
 	AccountStore.save(account, account_path)
 
 
-## The chest opens: its gear goes to the Armory (the pieces that don't fit are
-## sold), its XP to the character.
-func _break_chest() -> void:
+## Leaving a cleared dungeon: the run's loot goes to the Armory (the pieces that don't fit are
+## sold), its XP to the character, and the summary is queued for the courtyard
+## (RunLoot). Online the server pays and answers (`_on_server_said`); returns whether the
+## loot is settled (false while the server is asked).
+func _pay_gate() -> bool:
 	if server_pays:
-		if not _chest_asked and runner.open_chest(me, _leaving):
+		if not _chest_asked and runner.open_chest(me, true):
 			# The server trusts this game: it is told the boss room and the chest's XP.
 			_chest_asked = true
 			run.online.link.ask_server("CHEST|%d|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me]])
-		return
-	if not runner.open_chest(me, _leaving):
-		return
+		return false
+	if not runner.open_chest(me, true):
+		return true
 	if _paid_loot != null:
 		chest_loot = _paid_loot
 		chest_result = _paid_result
@@ -399,12 +402,12 @@ func _break_chest() -> void:
 		chest_result = account.receive(chest_loot, CHEST_CONFIG)
 		AccountStore.save(account, account_path)
 	roster.save()
-	SoundPlayer.sfx(&"chest_open")
 	var levels := _bank_xp()
-	reveal.show_loot(chest_loot, chest_result, runner.chest_xp[me], levels)
+	RunLoot.push(run.theme.name, chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note())
+	return true
 
 
-## The server answered a chest request: what the chest held (the loot is
+## The server answered a gate request: what the run held (the loot is
 ## rolled again here from the same seed; the server says what was sold).
 func _on_server_said(text: String) -> void:
 	if not text.begins_with("CHEST|"):
@@ -412,9 +415,9 @@ func _on_server_said(text: String) -> void:
 	_chest_asked = false
 	var answer: Variant = JSON.parse_string(text.substr(6))
 	if not answer is Dictionary or answer.is_empty():
-		_say("The chest won't open. Stand by it and use it again.")
+		_say("The gate won't open. Try again.")
 		return
-	if not runner.open_chest(me):
+	if not runner.open_chest(me, true):
 		runner.chest_opened[me] = true
 		runner.chest_xp[me] = int(answer.xp)
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
@@ -425,12 +428,23 @@ func _on_server_said(text: String) -> void:
 		if int(k) < chest_loot.gear.size():
 			sold.append(chest_loot.gear[int(k)])
 	chest_result = {"stored": [], "sold": sold, "gold": int(answer.gold)}
-	SoundPlayer.sfx(&"chest_open")
 	xp_banked = maxi(xp_banked, runner.xp_of(me))
 	levels_gained += int(answer.levels)
 	if int(answer.levels) > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
-	reveal.show_loot(chest_loot, chest_result, int(answer.xp), int(answer.levels))
+	RunLoot.push(run.theme.name, chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note())
+	_go_up()
+
+
+## The line under the summary's tiles: how the run ended.
+func _summary_note() -> String:
+	var floor_text := "%s, floor %d" % [run.theme.name, maxi(run.floor_number(), 1)]
+	match outcome:
+		"cleared":
+			return "%s cleared. You left through the exit gate." % floor_text
+		"fell":
+			return "%s: you fell. The loot is lost, the XP is kept." % floor_text
+	return "%s: you left early. The loot is lost, the XP is kept." % floor_text
 
 
 ## Hands the server the game to keep, so a party that is cut off can continue
@@ -476,35 +490,29 @@ func _bank_xp() -> int:
 	return levels
 
 
-## Back up to the gate hall (levels the XP earned are picked at the Trainer).
+## Back up to the gate hall (levels the XP earned are picked at the Trainer). A cleared
+## dungeon is left through the exit gate, wherever the player stands: its loot is settled
+## first (online the server answers and this runs again).
 func _go_up() -> bool:
 	get_tree().paused = false
-	if _claim_chest_on_leaving():
-		return false
-	if runner != null:
+	if outcome == "cleared" and runner != null and not runner.chest_opened[me]:
+		if _chest_asked:
+			return false
+		_say("You step through the exit gate.")
+		touch.release_all()
+		if not _pay_gate():
+			return false
+	elif runner != null:
 		_bank_xp()
+		if not _summary_queued and outcome != "cleared":
+			_summary_queued = true
+			RunLoot.push_none(run.theme.name, 0, xp_banked, levels_gained, _summary_note())
 	if run != null and run.online != null:
 		_go_up_online()
 		return true
 	CourtyardScene.arrive_at = &"hall"
 	open_scene.call(COURTYARD)
 	return true
-
-
-## Leaving a cleared dungeon never loses the chest: it is broken open from
-## wherever the player stands (its loot shows, then Use leaves). Returns whether
-## it was opened (or is being, the server answers) so the player stays to see it.
-func _claim_chest_on_leaving() -> bool:
-	if outcome != "cleared" or runner == null or runner.chest_opened[me] or _chest_asked:
-		return false
-	_leaving = true
-	_say("Your chest is opened before you go.")
-	touch.release_all()
-	_break_chest()
-	if reveal.visible or _chest_asked:
-		return true
-	_leaving = false
-	return false
 
 
 ## Leaves the party's game and puts the Online courtyard back, in the same
@@ -605,8 +613,8 @@ func _draw_overlay() -> void:
 				prompt = "Press %s to go back up, then visit the Trainer" % bindings.use_names()
 			if outcome == "cleared" and not runner.chest_opened[me]:
 				var own := "" if not run.online else " (the %s one)" % DungeonMinimap.mate_color_name(me).to_lower()
-				prompt = "Press %s by your chest to break it open" % bindings.use_names() if runner.at_chest(me) \
-					else "Your chest%s is by the far wall" % own
+				prompt = "Press %s at the gate to leave with your loot" % bindings.use_names() if runner.at_chest(me) \
+					else "Your gate%s is at the far end of the room" % own
 			_bubble(Vector2(640, 470), prompt, STYLE.bone)
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)

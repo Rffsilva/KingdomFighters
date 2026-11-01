@@ -83,6 +83,9 @@ var message_ticks := 0
 var place := "Castle courtyard"
 var roster: CharacterRoster
 var chest: GearChest
+## The loot summary a run leaves on arrival (RunLoot), and what is still to show.
+var loot_summary: Control
+var _loot_queue: Array[Dictionary] = []
 var smith: GemSmith
 var blacksmith: Blacksmith
 var helper: Helper
@@ -197,6 +200,12 @@ func _ready() -> void:
 	gate.closed.connect(_on_gate_closed)
 	gate.descend.connect(_on_descend)
 	layer.add_child(gate)
+	loot_summary = preload("res://scripts/game/chest_reveal.gd").new()
+	loot_summary.closed.connect(_on_loot_summary_closed)
+	var summary_layer := CanvasLayer.new()
+	summary_layer.layer = 20
+	add_child(summary_layer)
+	summary_layer.add_child(loot_summary)
 	herald_menu = HeraldMenu.new()
 	herald_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	herald_menu.closed.connect(_on_gate_closed)
@@ -218,6 +227,9 @@ func _ready() -> void:
 	arrive_at = &""
 	start(at)
 	check_quests()
+	_loot_queue = RunLoot.take()
+	# One frame later: a menu made visible while the scene builds has not been laid out yet.
+	_show_next_loot.call_deferred()
 	if tour_offered() != null and KingdomTour.should_offer():
 		_offer_tour.call_deferred()
 
@@ -375,7 +387,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open()
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -701,6 +713,29 @@ func _on_chest_kingdom_requested() -> void:
 	_chest_to_kingdom = true
 	chest.visible = false
 	_open_bank()
+
+
+## Shows the next run's loot summary, if any is waiting (the world waits behind it).
+func _show_next_loot() -> void:
+	if _loot_queue.is_empty():
+		return
+	var entry: Dictionary = _loot_queue.pop_front()
+	touch.visible = false
+	touch.release_all()
+	get_tree().paused = pause_in_menu
+	if not entry.loot.gear.is_empty() or entry.loot.gold > 0:
+		SoundPlayer.sfx(&"chest_open")
+	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note)
+
+
+func _on_loot_summary_closed() -> void:
+	if not _loot_queue.is_empty():
+		_show_next_loot()
+		return
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 ## Back from the chest: the character wears what was picked, by the chest.

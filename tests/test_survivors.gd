@@ -256,6 +256,8 @@ func _scene() -> void:
 	var after: CharacterSheet = saved.slots[0]
 	_check(after.level > hero.level or after.xp > hero.xp, "the run's XP goes to the character")
 	_check(int(after.quest_flags.get("survivors_runs", 0)) == 1, "the run is counted")
+	_check(RunLoot.pending.size() == 1 and RunLoot.pending[0].xp > 0, "the run queues its loot summary for the courtyard")
+	RunLoot.pending.clear()
 	scene.leave()
 	_check(opened.has(Survivors.COURTYARD), "leaving goes back to the courtyard")
 	scene.queue_free()
