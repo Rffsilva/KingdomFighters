@@ -381,16 +381,12 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 	return first
 
 
-## `list` with what the character wears first, each group in its order.
+## `list` with what the character wears first, then what it can use, then
+## the rest (GearOrder), each group in its order.
 func _worn_first(list: Array) -> Array:
-	var worn: Array = []
-	var rest: Array = []
-	for piece in list:
-		if place_of(piece) == Place.CHARACTER and is_worn(piece):
-			worn.append(piece)
-		else:
-			rest.append(piece)
-	return worn + rest
+	return GearOrder.three_groups(list,
+		func(piece): return place_of(piece) == Place.CHARACTER and is_worn(piece),
+		func(piece): return meets_piece(piece) and not _too_heavy(piece))
 
 
 ## Whether the character's stats meet `piece`'s requirements (always for a

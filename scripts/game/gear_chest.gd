@@ -414,18 +414,16 @@ static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Arr
 	return out
 
 
-## `list` with the pieces the character can use now up front (the empty slot
-## first, then the usable ones, then the locked and too heavy), each group in
-## its order.
+## `list` with the empty slot first, then what is worn, then the pieces the
+## character can use now, then the locked and too heavy (GearOrder), each group
+## in its order.
 func _usable_first(k: int, list: Array) -> Array:
-	var usable: Array = []
-	var rest: Array = []
-	for item in list:
-		if item == null or (meets(item, k) and (k < HANDS or fits(item, k - HANDS))):
-			usable.append(item)
-		else:
-			rest.append(item)
-	return usable + rest
+	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+	var empties: Array = list.filter(func(item): return item == null)
+	var items: Array = list.filter(func(item): return item != null)
+	return empties + GearOrder.three_groups(items,
+		func(item): return item == current,
+		func(item): return meets(item, k) and (k < HANDS or fits(item, k - HANDS)))
 
 
 ## Whether weapon `w` may go in hand `k`: an off hand item only in the off
