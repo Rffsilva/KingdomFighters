@@ -8,12 +8,16 @@ extends SceneTree
 ## The steps file, one step per line (# starts a comment), counted in physics
 ## ticks (60 a second, one per sim step):
 ##   scene res://scenes/main_menu.tscn   the scene to play (default: the Training Room)
-##   character Ivo 12                    seeds a saved character (name, level) in slot 0 and picks it, before the scene
+##   character Ivo 30 res://data/presets/barbarian_war_hammer.tres   seeds a saved character (name, level, optional preset whose gear, stats and Skills it gets) in slot 0 and picks it, before the scene
 ##                                       loads; run with HOME=$(mktemp -d) so the real saves stay untouched
 ##   set dummy_type 2                    sets a property on the scene's root (ints, floats, true / false, text)
 ##   call reset                          calls a method on the scene's root, no arguments
 ##   view show_hitboxes false            sets a property on the root's `view` (ArenaView)
 ##   timing 31                           the attack timing overlay's checkboxes (ViewSettings bits)
+##   preset res://data/presets/monk_dawnfist_wraps.tres   Training Room: loads a preset as the player, then resets
+##   waituntil 1 STARTUP 16              waits until fighter 1 is in that phase of an action at that tick or later (max 900 ticks)
+##   subset run tick 19000               sets a property on an object the root holds (here Survivors' run clock: a debug jump past the 5 minute loot mark)
+##   static res://scripts/game/characters_screen.gd trainer_slot 0   sets a static variable of a script (before the scene: put it above the scene line)
 ##   wait 30                             lets 30 ticks pass
 ##   tap J                               presses and releases a key on the next tick (also tap J 3: hold 3 ticks)
 ##   hold D 40                           holds a key for 40 ticks, then lets go (time passes)
@@ -34,6 +38,8 @@ var _releases := {}
 var _shots: Array[String] = []
 var _shot_count := 0
 var _started := false
+var _until := PackedStringArray()
+var _until_ticks := 0
 
 
 func _initialize() -> void:
@@ -58,8 +64,10 @@ func _initialize() -> void:
 		var words := code.split(" ", false)
 		if words[0] == "scene":
 			_scene_path = words[1]
+		elif words[0] == "static":
+			load(words[1]).set(words[2], _value(words[3]))
 		elif words[0] == "character":
-			_seed_character(words[1] if words.size() > 1 else "Test", int(words[2]) if words.size() > 2 else 1)
+			_seed_character(words[1] if words.size() > 1 else "Test", int(words[2]) if words.size() > 2 else 1, words[3] if words.size() > 3 else "")
 		else:
 			_steps.append(words)
 	DirAccess.make_dir_recursive_absolute(_out)
@@ -68,11 +76,27 @@ func _initialize() -> void:
 	get_root().add_child(_root)
 
 
-func _seed_character(char_name: String, level: int) -> void:
+func _seed_character(char_name: String, level: int, preset := "") -> void:
 	var roster = load("res://scripts/game/character_roster.gd").new()
 	var c = load("res://scripts/game/character_sheet.gd").new()
 	c.name = char_name
 	c.level = level
+	if preset != "":
+		var p = load(preset)
+		c.weapons.assign([p.weapon, p.off_hand])
+		c.armor.assign([p.helm, p.gloves, p.chest, p.pants])
+		c.weapons_chosen = true
+		c.armor_chosen = true
+		c.stats.assign([p.strength, p.intelligence, p.dexterity, p.spirit, p.speed, p.carry_weight, p.vitality])
+		c.specials.assign(p.specials)
+		c.supers.assign(p.supers)
+		c.ultimates.assign([p.ultimate])
+		c.set_skills.resize(4)
+		c.pick_skills_from(p)
+		c.skills_chosen = true
+		for item in [p.weapon, p.off_hand, p.helm, p.gloves, p.chest, p.pants]:
+			if item != null:
+				c.owned.append(item)
 	roster.slots[0] = c
 	roster.save()
 	load("res://scripts/game/characters_screen.gd").courtyard_slot = 0
@@ -91,7 +115,11 @@ func _physics_process(_delta: float) -> bool:
 	if _wait > 0:
 		_wait -= 1
 		return false
-	while _next < _steps.size() and _wait == 0:
+	if not _until.is_empty():
+		if not _until_met():
+			return false
+		_until = PackedStringArray()
+	while _next < _steps.size() and _wait == 0 and _until.is_empty():
 		_run(_steps[_next])
 		_next += 1
 	if _next >= _steps.size() and _wait == 0 and _releases.is_empty() and _shots.is_empty():
@@ -113,6 +141,16 @@ func _run(words: PackedStringArray) -> void:
 	match words[0]:
 		"wait":
 			_wait = int(words[1])
+		"waituntil":
+			_until = words
+			_until_ticks = 0
+		"subset":
+			_root.get(words[1]).set(words[2], _value(words[3]))
+		"static":
+			load(words[1]).set(words[2], _value(words[3]))
+		"preset":
+			_root.call("load_preset", load(words[1]))
+			_root.call("reset")
 		"tap":
 			_key(words[1], true)
 			_releases[words[1]] = int(words[2]) if words.size() > 2 else 1
@@ -139,6 +177,18 @@ func _run(words: PackedStringArray) -> void:
 			_log()
 		_:
 			push_error("play_script: unknown step '%s'" % " ".join(words))
+
+
+func _until_met() -> bool:
+	_until_ticks += 1
+	if _until_ticks > 900:
+		print("waituntil: gave up")
+		return true
+	var sim = _root.get("sim")
+	var f: FighterState = sim.fighters[int(_until[1])]
+	if f.status != FighterState.Status.ACTION or f.action == null:
+		return false
+	return FighterState.Phase.keys()[f.phase()] == _until[2] and f.action_tick >= (int(_until[3]) if _until.size() > 3 else 0)
 
 
 func _key(name: String, down: bool) -> void:
