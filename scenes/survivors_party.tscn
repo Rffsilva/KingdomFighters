@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/game/survivors_party.gd" id="1_party"]
+
+[node name="SurvivorsParty" type="Node2D"]
+script = ExtResource("1_party")

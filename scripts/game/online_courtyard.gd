@@ -17,6 +17,7 @@ const ONLINE := "res://scenes/online.tscn"
 const OFFLINE := "res://scenes/courtyard.tscn"
 const NAME_HEIGHT := 112.0
 const ARENA_PARTY := "res://scenes/arena_party.tscn"
+const SURVIVORS_PARTY := "res://scenes/survivors_party.tscn"
 const ArenaDesk := preload("res://scripts/game/arena_desk.gd")
 
 var link: WorldLink
@@ -71,6 +72,7 @@ func _ready() -> void:
 	desk.start.connect(_on_arena_start)
 	desk.join.connect(_on_join)
 	desk.resume.connect(_on_resume)
+	desk.set_survivors(true)
 	gate.get_parent().add_child(desk)
 	link.descent_started.connect(_on_descent_started)
 	link.descent_refused.connect(_say)
@@ -121,7 +123,7 @@ func use_spot(id: StringName) -> void:
 		_use_mark(CourtyardLayout.duel_mark_of(id))
 		return
 	if id == &"arena":
-		_say(arena_blocked())
+		_open_desk()
 		return
 	if id == &"stands":
 		_sit(not watching)
@@ -183,6 +185,9 @@ func joinable_arena() -> Array:
 	var out: Array = []
 	for run in link.joinable_arena_runs():
 		var info: Dictionary = link.runs[run]
+		if int(info.theme) == SurvivorGame.SURVIVOR_KIND:
+			out.append({"run": run, "text": "Join the Survivors party on the field   (%s)" % ", ".join(PackedStringArray(info.names))})
+			continue
 		var race_id: StringName = ArenaDesk.ARENA_CONFIG.races[clampi(int(info.level), 0, ArenaDesk.ARENA_CONFIG.races.size() - 1)]
 		var race: RaceData = load(ArenaWaves.RACES_DIR % race_id)
 		out.append({"run": run, "text": "Join the fight in the pit: %ss, level %d   (%s)" % [
@@ -190,8 +195,9 @@ func joinable_arena() -> Array:
 	for save in link.continuable_arena():
 		var info: Dictionary = link.saved_runs[save]
 		var closes := int(info.get("closes_in", -1))
-		out.append({"resume": save, "text": "Continue the kept Arena   (%s)%s" % [", ".join(PackedStringArray(info.names)),
-			"" if closes < 0 else "   closes in %d min" % ceili(closes / 60.0)]})
+		out.append({"resume": save, "text": "Continue the kept %s   (%s)%s" % [
+			"Survivors run" if int(info.get("theme", 0)) == SurvivorGame.SURVIVOR_KIND else "Arena",
+			", ".join(PackedStringArray(info.names)), "" if closes < 0 else "   closes in %d min" % ceili(closes / 60.0)]})
 	return out
 
 
@@ -203,10 +209,10 @@ func _open_desk() -> void:
 
 
 ## The Arena Master sends the party in the yard into the pit.
-func _on_arena_start(race_index: int, monster_level: int) -> void:
+func _on_arena_start(_race_index: int, _monster_level: int) -> void:
 	_on_gate_closed()
-	_say("The Arena Master opens the pit...")
-	link.request_arena(race_index, monster_level, 0)
+	_say("The Warden opens the field...")
+	link.request_survivors()
 
 
 ## Parties down a dungeon with a free seat (the Gatekeeper's Join buttons).
@@ -263,6 +269,12 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 		return
 	var back := {"code": room_code, "account": account_room, "kingdom": kingdom,
 		"slot": CharactersScreen.courtyard_slot}
+	if int(setup.get("theme", 0)) == SurvivorGame.SURVIVOR_KIND:
+		OnlineSurvivors.current = OnlineSurvivors.new(link, setup, ids, back)
+		_handing_off = true
+		get_tree().paused = false
+		open_scene.call(SURVIVORS_PARTY)
+		return
 	if WorldLink.is_arena_setup(setup):
 		OnlineArena.current = OnlineArena.new(link, setup, ids, back)
 		_handing_off = true
@@ -275,10 +287,10 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 	open_scene.call(DUNGEON)
 
 
-## Survivor mode is solo for now (docs/design/survivors.md): the online
-## party Arena (arena_party.gd) is closed since the Survive door replaced it.
+## The Survive door is open in Online mode: the Warden takes the party in its
+## yard onto the field together (docs/design/survivors.md, Online).
 func arena_blocked() -> String:
-	return "Survivor mode is solo for now: play it from the Survive door of your own Kingdom."
+	return ""
 
 
 ## Online mode's real duels start on the marks of the Duel Pit yard and of the dueling ground.

@@ -410,44 +410,9 @@ func _scenes() -> void:
 	_check(yard.staging_party().size() == 1, "and the gate hall none of them")
 	# Since 2026-11-01 the Survive door's Warden only says Survivor mode is solo
 	# (docs/design/survivors.md); the party Arena below is kept, reached here directly.
-	yard.use_spot(&"arena")
-	_check(not yard.desk.visible, "the Warden doesn't open the party Arena any more")
-	yard._open_desk()
-	_check(yard.desk.visible and yard.desk.party.size() == 2, "the Arena Master's menu opens over the courtyard")
-	yard.desk.pick_race(1)
-	yard.desk._on_start()
-	step.call(8)
-	_check(opened == [Yard.ARENA_PARTY], "the courtyard changes to the Arena party scene (%s)" % [opened])
-	var current := OnlineArena.current
-	_check(current != null and current.ids == [0, 1] and current.race_index == 1, "the party carries the online Arena")
-	var guest_arena := OnlineArena.new(guest.link, guest.starts[0], guest.starts[0].ids)
-	guest.descent = guest_arena
+	# Since 2026-11-01 the Survive door's Warden takes parties onto the Survivors
+	# field (tests/test_online_survivors.gd); the link-level Arena tests above stay.
 	yard.queue_free()
-	await process_frame
-	_check(not link._over, "leaving for the Arena leaves the room open")
-	var scene = load("res://scenes/arena_party.tscn").instantiate()
-	var left_to: Array[String] = []
-	scene.open_scene = func(path: String): left_to.append(path)
-	root.add_child(scene)
-	_check(scene.me == 0 and scene.sim == current.game.sim and scene.view.hud_fighter == 0, "the scene plays the party's game as player 0")
-	_check(not scene.menu.pauses, "an online Arena never pauses behind the menu")
-	for k in 200:
-		net.tick += 1
-		guest.link.poll()
-		guest.link.idle_tick()
-		guest_arena.step(0)
-		scene._physics_process(1.0 / 60.0)
-	_check(current.session.frame > 100, "the party's game advances (frame %d)" % current.session.frame)
-	_check(not scene.chest_open(), "no chest is open before a round is cleared")
-	scene._overlay.queue_redraw()
-	await process_frame
-	# Walking out before a round is cleared forfeits the chest and hands the room back.
-	scene._walk_out()
-	_check(left_to == [Yard.ONLINE], "walking out opens the Online scene: %s" % [left_to])
-	_check(OnlineMode.resume.get("link") == link and OnlineMode.resume.code == "ROOM3", "with the same room's link to resume")
-	_check(Courtyard.arrive_at == &"arena" and OnlineArena.current == null, "back in the Arena's yard")
-	_check(not link.is_delving(0), "the player is no longer in the pit")
-	scene.queue_free()
 	await process_frame
 	Screen.courtyard_slot = -1
 	Courtyard.roster_path = CharacterRoster.SAVE_PATH

@@ -33,6 +33,10 @@ var _party_box: VBoxContainer
 var _note: Label
 var _join_box: VBoxContainer
 var _start: Button
+var _title: Label
+## Survivors party (2026-11-01): no soldiers to pick, the Warden just takes the yard onto the field.
+var survivors := false
+var _options: Array[Control] = []
 
 
 func _ready() -> void:
@@ -61,11 +65,15 @@ func _ready() -> void:
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 26)
 	title.text = "The Arena Master"
+	_title = title
 	column.add_child(title)
-	column.add_child(_heading("Soldiers"))
+	var race_heading := _heading("Soldiers")
+	column.add_child(race_heading)
 	_race_label = _stepper(column, func(step): pick_race(race_index + step))
-	column.add_child(_heading("Soldiers' level"))
+	var level_heading := _heading("Soldiers' level")
+	column.add_child(level_heading)
 	_monster_label = _stepper(column, func(step): pick_monster_level(monster_level + step))
+	_options = [race_heading, _race_label.get_parent(), level_heading, _monster_label.get_parent()]
 	column.add_child(_heading("In the yard"))
 	_party_box = VBoxContainer.new()
 	column.add_child(_party_box)
@@ -89,6 +97,7 @@ func _ready() -> void:
 	back.custom_minimum_size = Vector2(260, 48)
 	back.pressed.connect(close)
 	buttons.add_child(back)
+	set_survivors(survivors)
 
 
 func _heading(text: String) -> Label:
@@ -136,6 +145,17 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 	visible = true
 	_refresh()
 	_start.grab_focus()
+
+
+## The Warden's menu (a Survivors party) instead of the Arena Master's.
+func set_survivors(on: bool) -> void:
+	survivors = on
+	if _title == null:
+		return
+	_title.text = "The Warden" if on else "The Arena Master"
+	_start.text = "Take the yard onto the field" if on else "Enter the pit"
+	for control in _options:
+		control.visible = not on
 
 
 func close() -> void:
