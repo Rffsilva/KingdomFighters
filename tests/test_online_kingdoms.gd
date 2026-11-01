@@ -138,7 +138,7 @@ func _rejoin_tests(alice: Dictionary, home: Dictionary) -> void:
 	mode = OnlineMode.new()
 	mode.server_url = dead
 	root.add_child(mode)
-	_check(await _until(func(): return int(OnlineMode.rejoin.get("tries", 0)) >= 1), "an unreachable server is tried again")
+	_check(await _until(func(): return int(OnlineMode.rejoin.get("tries", 0)) >= 1, 20000), "an unreachable server is tried again")
 	_check(mode._rejoining and mode.screen == OnlineMode.Screen.WAITING, "while the player waits")
 	mode._cancel()
 	_check(not mode._rejoining and OnlineMode.rejoin.is_empty(), "Cancel gives up")
@@ -157,9 +157,11 @@ func _rejoin_tests(alice: Dictionary, home: Dictionary) -> void:
 	await process_frame
 
 
-func _until(cond: Callable) -> bool:
+## `limit_ms` outlasts the transport's own 10 second connect timeout for the
+## unreachable server, where a refused connection is slow to fail (Windows).
+func _until(cond: Callable, limit_ms := 10000) -> bool:
 	var started := Time.get_ticks_msec()
-	while Time.get_ticks_msec() - started < 10000:
+	while Time.get_ticks_msec() - started < limit_ms:
 		if cond.call():
 			return true
 		await process_frame
