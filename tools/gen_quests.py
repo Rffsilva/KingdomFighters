@@ -55,10 +55,10 @@ q(M, "first_descent", "crypt_1", "Into the Crypt",
   "Clear floor 1 of the Crypt, the goblins' dungeon.",
   "Speak to the Gatekeeper in the gate hall (the Dungeon door).", "floors", "crypt", 1, 100, (2, 0, 0))
 q(M, "first_descent", "first_loot", "Your first loot",
-  "Break your chest at the end of a dungeon: its gear lands in the Armory.",
-  "Use the chest in the last room of the floor.", "armory", "", 1, 100)
+  "Leave a dungeon through its exit gate: the loot you earned lands in the Armory.",
+  "The exit gate opens in the last room once its guard is dead.", "armory", "", 1, 100)
 q(M, "first_descent", "level_2", "Level 2",
-  "Fights give XP. Reach level 2.", "Dungeon kills and chests, or Survivor mode.", "level", "", 2, 100)
+  "Fights give XP. Reach level 2.", "Dungeon kills and the exit gate, or Survivor mode.", "level", "", 2, 100)
 q(M, "first_descent", "spend_level_2", "Spend your level",
   "A level waits for you at the Trainer: spend its 6 stat points.",
   "The Trainer's rack in the courtyard.", "spent", "", 2, 100)
@@ -99,9 +99,6 @@ q(M, "skills", "level_3", "Level 3",
 q(M, "skills", "first_upgrade", "Upgrade a Skill",
   "Spend a Skill pick on an upgrade: each Skill has a tree of tier I, tier II and a Mutation.",
   "The Trainer's level-up pages.", "upgrades", "", 1, 150)
-q(M, "skills", "full_tree", "A full tree",
-  "Take all three upgrades of one Skill: tier I, tier II and a Mutation.",
-  "Level 3 and up give picks; the Trainer resets a tree for free.", "tree", "", 3, 250)
 q(M, "skills", "visit_bank", "Meet the Kingdom Bank",
   "The Bank stores 200 pieces, kept in the Kingdom and shared with friends in an Online Kingdom.",
   "The strongroom east of the Blacksmith's counter.", "flag", "visit_bank", 1, 50)
@@ -116,7 +113,7 @@ q(M, "arena", "arena_1", "Hold out",
   "flag", "survivors_best_seconds", 120, 150)
 q(M, "arena", "arena_3", "The first boss",
   "Last 5 minutes in one run: past the end of the first act and its boss.",
-  "A run of 5 minutes or more also rolls a chest.", "flag", "survivors_best_seconds", 300, 250, (2, 0, 0))
+  "A run of 5 minutes or more also brings loot home.", "flag", "survivors_best_seconds", 300, 250, (2, 0, 0))
 q(M, "arena", "level_5", "Level 5", "Reach level 5.", "Survivor mode and the Crypt both give XP.", "level", "", 5, 150)
 q(M, "arena", "arena_6", "Two acts",
   "Last 7 minutes in one run: the second act and its boss.", "Dash and parry the bosses.",
@@ -125,12 +122,15 @@ q(M, "arena", "arena_6", "Two acts",
 # --- The Graveyard ---
 q(M, "graveyard", "level_6", "Level 6", "Reach level 6. The Graveyard is recommended from here.", "",
   "level", "", 6, 150)
+q(M, "graveyard", "full_tree", "A full tree",
+  "Take all three upgrades of one Skill: tier I, tier II and a Mutation.",
+  "Skill picks come at levels 3, 5, 6, 9, 10...: three on one Skill needs level 6. The Trainer resets a tree for free.", "tree", "", 3, 250)
 q(M, "graveyard", "graveyard_1", "Into the Graveyard",
   "Clear floor 1 of the Graveyard, the skeletons' dungeon. Skeletons rise again unless a hit breaks their bones.",
   "The Gatekeeper opens it once the Crypt's boss is beaten.", "floors", "graveyard", 1, 200)
 q(M, "graveyard", "tier_2", "Tier 2 gear",
   "Wear a tier 2 weapon and tier 2 armor on every slot. A tier needs points in your stat: 30 for tier 2.",
-  "Gear drops in chests; the Armory lets you wear what you qualify for.", "worn_tier", "", 2, 300)
+  "Gear comes home from dungeons and Survivor runs; the Armory lets you wear what you qualify for.", "worn_tier", "", 2, 300)
 q(M, "graveyard", "graveyard_2", "The Graveyard, floor 2", "Clear floor 2 of the Graveyard.", "The Gatekeeper.",
   "floors", "graveyard", 2, 250)
 q(M, "graveyard", "graveyard_3", "The Bone King, the Lich or the Grave Knight",

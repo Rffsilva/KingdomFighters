@@ -11,7 +11,7 @@ An **ordered chain of 60 main quests** in 11 chapters, plus **16 side quests**: 
 | The first descent | Crypt floors 1 to 3 (the boss), the first loot in the Armory, level 2 and spending it at the Trainer |
 | Gems and the forge | Gemsmith (set a gem, combine, gem three pieces), Celestial Blacksmith (+1, +5, Merge) |
 | Skills and the Bank | Level 3, Skill upgrade and a full tree, the Kingdom Bank |
-| The Arena | Rounds 1, 3 and 6, level 5 |
+| Survive | Survivor mode runs of 2, 5 and 7 minutes, level 5 |
 | The Graveyard, Warcamp, Troll Caverns, Ember Forge, Dragon's Roost | each dungeon's three floors, the level milestones (6, 10, 15, 20, 25, 30), gear tiers 2, 3 and 4 worn on every slot, +9 and +12 pieces, gems worn |
 | Maxed out | every worn piece at +9, every socket full, every worn piece at +12 |
 | Gem crafting (side questline) | set 3 gems, combine 3 times, prime a piece, salvage a piece, 12 worn gems, set 20 gems |
@@ -23,8 +23,12 @@ The main chain is **playable offline and alone**. **Every quest is playable alon
 - **Strictly ordered**: quest N+1 finishes only after quest N. Progress already made counts the moment a quest comes up (a character at level 20 that opens the log for the first time walks through every quest it has already met, collecting their rewards).
 - **Progress is read, not only counted**: level, spent levels, dungeon floors cleared, Skill upgrades, the Armory and the Bank, the gear worn (tier, +level, gems, sockets) and the tutorial and Kingdom tour progress are read from the character, the account chest and the device. A few things have no state to read and are **event counters** the places note on the sheet (`CharacterSheet.note_quest`, the best value kept): visits (`visit_<spot id>`, noted by `Courtyard.use_spot`), the pen, `gem_combine`, `merge_done`, `arena_round` (best round cleared), and the counters of the gear questlines (`gems_set`, `gems_combined`, `gem_prime`, `gem_salvage`, `upgrades_done`, `upgrade_failed`, `merges_done`, `CharacterSheet.bump_quest`).
 - **Saved per character**: `CharacterSheet.quests_done` and `quest_flags` are part of `to_dict` (so the roster file and the server vault carry them, online and offline). `to_code` (a character sent to another player) leaves them out. An older save starts with none done.
-- **Rewards** (Proposed): gold and a few jewels into the account chest, paid once when a quest finishes. The whole chain pays about 25,700 gold, 34 Jewels of Power, 17 of Chance and 7 of Chaos, which is roughly what a few dungeon chests give. Gold is `QuestData.gold` in `data/quests.json`, so it is one number to change. No XP, so levels are only earned by fighting. Not a balance pass; flagged for Ricardo.
+- **Rewards** (Proposed): gold and a few jewels into the account chest, paid once when a quest finishes. The whole chain and the side quests pay about 29,200 gold, 36 Jewels of Power, 23 of Chance and 8 of Chaos, which is roughly what a few dungeon chests give. Gold is `QuestData.gold` in `data/quests.json`, so it is one number to change. No XP, so levels are only earned by fighting. Not a balance pass; flagged for Ricardo.
 - Quests are **data**: `data/quests.json`, written by `python3 tools/gen_quests.py`. A quest is a goal kind (`QuestBook.GOALS`), a key and a target.
+
+## Review (2026-11-01, Ricardo: "review quests to see if they are still applicable")
+Checked against the stat rework, the Arena's removal, Survivor mode, the exit gate and the rest: the Survive quests, tiers, gems and forge quests still hold. Changed: **Your first loot** says exit gate, not chest (and the hints on gear and the Survivor run no longer say chests); **A full tree** moved after Level 6, because Skill picks come at levels 3, 5, 6, 9, 10 (a tree is three picks, so it could not be done at level 3 to 5 where it sat).
+- **No tracked quest** (2026-11-01): pressing the tracked quest, in the log or on the Helper's tab, stops tracking it (`QuestBook.untrack`, `quest_active = "none"`); the top bar says "No quest tracked". Quests taken stay taken. Taking a quest tracks it again.
 
 ## Where it shows
 - **Fight tutorials are optional** (2026-10-30, Ricardo): Beginner, Intermediate and Advanced are three side quests (chapter "Fight tutorials (optional)"), one per difficulty, taken and finished on their own; the main chain no longer waits on them.

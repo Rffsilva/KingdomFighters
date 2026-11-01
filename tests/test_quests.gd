@@ -163,6 +163,14 @@ func _test_ordered_chain() -> void:
 	_check(QuestBook.track(s, crypt) and QuestBook.active(s) == crypt, "a taken quest can be picked to track")
 	_check(not QuestBook.track(s, _quest("graveyard_1")) and QuestBook.active(s) == crypt, "one not taken cannot")
 	_check(not QuestBook.track(s, _quest("tour")), "nor one already finished")
+	QuestBook.untrack(s)
+	_check(QuestBook.active(s) == null and QuestBook.taken(s).size() > 0, "untracking leaves quests taken but none tracked")
+	_check(QuestBook.tracker_lines(s, QuestBook.Context.new())[0] == "No quest tracked", "the tracker says so")
+	_check(QuestBook.track(s, crypt) and QuestBook.active(s) == crypt, "a quest can be tracked again")
+	var back := CharacterSheet.new()
+	QuestBook.untrack(s)
+	back = CharacterSheet.from_dict(s.to_dict())
+	_check(QuestBook.active(back) == null, "no tracked quest is saved")
 
 
 func _test_questline_counters() -> void:

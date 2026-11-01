@@ -248,7 +248,13 @@ func _grab(ref: WeakRef) -> void:
 
 ## Pressing a taken quest makes it the tracked one.
 func _pick(q: QuestBook.Quest) -> void:
-	if q != null and QuestBook.track(sheet, q):
+	if q != null and q == QuestBook.active(sheet):
+		QuestBook.untrack(sheet)
+		_fill()
+		for b in _quests_by_button:
+			if _quests_by_button[b] == q:
+				_grab_later(b)
+	elif q != null and QuestBook.track(sheet, q):
 		_fill()
 		for b in _quests_by_button:
 			if _quests_by_button[b] == q:
@@ -284,8 +290,8 @@ func _show(q: QuestBook.Quest) -> void:
 		_track.text = "Not taken: ask the Helper"
 		_track.disabled = true
 	elif q == QuestBook.active(sheet):
-		_track.text = "Tracked"
-		_track.disabled = true
+		_track.text = "Tracked: press to stop tracking"
+		_track.disabled = false
 	else:
 		_track.text = "Track this quest"
 		_track.disabled = false

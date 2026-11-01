@@ -147,8 +147,8 @@
 			"id": "first_loot",
 			"chapter": "first_descent",
 			"title": "Your first loot",
-			"text": "Break your chest at the end of a dungeon: its gear lands in the Armory.",
-			"hint": "Use the chest in the last room of the floor.",
+			"text": "Leave a dungeon through its exit gate: the loot you earned lands in the Armory.",
+			"hint": "The exit gate opens in the last room once its guard is dead.",
 			"goal": "armory",
 			"key": "",
 			"target": 1,
@@ -165,7 +165,7 @@
 			"chapter": "first_descent",
 			"title": "Level 2",
 			"text": "Fights give XP. Reach level 2.",
-			"hint": "Dungeon kills and chests, or Survivor mode.",
+			"hint": "Dungeon kills and the exit gate, or Survivor mode.",
 			"goal": "level",
 			"key": "",
 			"target": 2,
@@ -399,23 +399,6 @@
 			"side": false
 		},
 		{
-			"id": "full_tree",
-			"chapter": "skills",
-			"title": "A full tree",
-			"text": "Take all three upgrades of one Skill: tier I, tier II and a Mutation.",
-			"hint": "Level 3 and up give picks; the Trainer resets a tree for free.",
-			"goal": "tree",
-			"key": "",
-			"target": 3,
-			"gold": 250,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": false
-		},
-		{
 			"id": "visit_bank",
 			"chapter": "skills",
 			"title": "Meet the Kingdom Bank",
@@ -471,7 +454,7 @@
 			"chapter": "arena",
 			"title": "The first boss",
 			"text": "Last 5 minutes in one run: past the end of the first act and its boss.",
-			"hint": "A run of 5 minutes or more also rolls a chest.",
+			"hint": "A run of 5 minutes or more also brings loot home.",
 			"goal": "flag",
 			"key": "survivors_best_seconds",
 			"target": 300,
@@ -535,6 +518,23 @@
 			"side": false
 		},
 		{
+			"id": "full_tree",
+			"chapter": "graveyard",
+			"title": "A full tree",
+			"text": "Take all three upgrades of one Skill: tier I, tier II and a Mutation.",
+			"hint": "Skill picks come at levels 3, 5, 6, 9, 10...: three on one Skill needs level 6. The Trainer resets a tree for free.",
+			"goal": "tree",
+			"key": "",
+			"target": 3,
+			"gold": 250,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": false
+		},
+		{
 			"id": "graveyard_1",
 			"chapter": "graveyard",
 			"title": "Into the Graveyard",
@@ -556,7 +556,7 @@
 			"chapter": "graveyard",
 			"title": "Tier 2 gear",
 			"text": "Wear a tier 2 weapon and tier 2 armor on every slot. A tier needs points in your stat: 30 for tier 2.",
-			"hint": "Gear drops in chests; the Armory lets you wear what you qualify for.",
+			"hint": "Gear comes home from dungeons and Survivor runs; the Armory lets you wear what you qualify for.",
 			"goal": "worn_tier",
 			"key": "",
 			"target": 2,
