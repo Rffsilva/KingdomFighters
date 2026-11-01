@@ -387,6 +387,8 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 		if stepping:
 			var pull: float = spec.get(pull_key, 0.05)
 			var whip: bool = spec.get("whip", false)
+			# How much less the tip is pulled than the handle (it trails and cracks).
+			var taper: float = spec.get("taper", 0.6)
 			var gravity := Vector2(0, spec.get("gravity", 0.6))
 			var damping: float = spec.get("damping", 0.9)
 			# Flung out in AF, it may pass below the feet (ahead, toward the camera).
@@ -395,7 +397,7 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 				var p: Vector2 = nodes[k * 2]
 				var prev: Vector2 = nodes[k * 2 + 1]
 				var next := p + (p - prev) * damping + gravity
-				var weight := pull * (1.0 - 0.6 * float(k) / links) if whip else pull
+				var weight := pull * (1.0 - taper * float(k) / links) if whip else pull
 				next = next.lerp(targets[k], weight)
 				if next.y >= floor_y:
 					# Resting on the floor: it slides less.
