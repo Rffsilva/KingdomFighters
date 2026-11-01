@@ -24,7 +24,7 @@ const TIMING_NAMES := {
 	Timing.SOLDIERS: "Soldiers",
 	Timing.FIGHTERS: "Fighters",
 }
-static var timing_overlay := Timing.BOSSES
+static var timing_overlay: int = Timing.BOSSES
 
 
 static func load_settings(path := PATH) -> void:
@@ -42,7 +42,7 @@ static func load_settings(path := PATH) -> void:
 			timing_overlay = Timing.BOSSES
 		if not cfg.has_section_key("view", "timing_v2") and cfg.has_section_key("view", "timing_kinds"):
 			# A save from when the default was Off: boss timing joins it once.
-			timing_overlay |= Timing.BOSSES
+			timing_overlay |= int(Timing.BOSSES)
 
 
 static func timing_mode() -> int:
