@@ -40,9 +40,13 @@ const BOX_SIZE_STATS := Vector2(1260, 690)
 const SIDE_WIDTH_STATS := 420
 ## Kingdom mode: the castle courtyard.
 const COURTYARD := "res://scenes/courtyard.tscn"
+const SURVIVORS := "res://scenes/survivors.tscn"
 
 ## The courtyard's character (a slot).
 static var courtyard_slot := -1
+## Set by the main menu's Survive: a character's banner starts a Survivors
+## run (docs/design/survivors.md) instead of the courtyard.
+static var survive_mode := false
 ## The slot whose Trainer page the screen opens on, set by the courtyard's
 ## Trainer (-1: the Kingdom's slots as usual). Leaving goes back to the courtyard.
 static var trainer_slot := -1
@@ -188,7 +192,7 @@ func _input(event: InputEvent) -> void:
 # --- Pages ---
 
 func _show_slots(focus_slot := -1) -> void:
-	_start_page(Page.SLOTS, "Kingdom")
+	_start_page(Page.SLOTS, "Survive: pick a character" if survive_mode else "Kingdom")
 	var free := roster.slots.count(null)
 	_text("Pick a banner to enter the Kingdom." if free > 0 else
 		"Pick a banner to enter the Kingdom. All %d slots are full: a Kingdom keeps %d characters, so delete one to make room for a new one." % [
@@ -257,12 +261,18 @@ func _leave_slots() -> void:
 	if _from_wardrobe:
 		_enter_courtyard(courtyard_slot)
 	else:
+		survive_mode = false
 		get_tree().change_scene_to_file(MAIN_MENU)
 
 
-## Kingdom mode with the character in `slot`: their castle's courtyard.
+## Kingdom mode with the character in `slot`: their castle's courtyard (or,
+## picked for Survive from the main menu, a Survivors run).
 func _enter_courtyard(slot: int) -> void:
 	courtyard_slot = slot
+	if survive_mode:
+		survive_mode = false
+		open_scene.call(SURVIVORS)
+		return
 	if _from_wardrobe:
 		_from_wardrobe = false
 		# From a server's room: back into it.
