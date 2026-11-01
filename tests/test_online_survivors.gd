@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests for online Survivors parties: the Warden's start through the
 ## host (who goes, refusals), the party's game played through the room on a slow,
-## lossy link (cards picked in the input included), and a newcomer joining a
+## lossy link (cards picked in the input included, the hand on screen), and a newcomer joining a
 ## run in progress. Run with:
 ##   godot --headless --path . --script res://tests/test_online_survivors.gd
 
@@ -137,6 +137,17 @@ func _finish() -> void:
 		for f in _failures:
 			printerr("FAIL ", f)
 		quit(1)
+
+
+## Whether the party scene's hand and every card in it lie inside the screen.
+func _hand_on_screen(scene: Node) -> bool:
+	var screen: Rect2 = scene.get_viewport().get_visible_rect()
+	if not scene._hand_box.is_visible_in_tree() or not screen.encloses(scene._hand_box.get_global_rect()):
+		return false
+	for card in scene._hand_row.get_children():
+		if not screen.encloses(card.get_global_rect()):
+			return false
+	return scene._hand_row.get_child_count() > 0
 
 
 func _rules() -> StatRules:
@@ -449,6 +460,8 @@ func _scenes() -> void:
 		guest_run.step(0)
 		scene._physics_process(1.0 / 60.0)
 	_check(not current.game.hands[0].is_empty() and scene._hand_box.visible, "a run level shows this player's hand")
+	await process_frame
+	_check(_hand_on_screen(scene), "the hand's cards are on screen: %s" % [scene._hand_box.get_global_rect()])
 	scene._clicked = 1
 	for k in 8:
 		net.tick += 1
@@ -457,6 +470,25 @@ func _scenes() -> void:
 		guest_run.step(0)
 		scene._physics_process(1.0 / 60.0)
 	_check(current.game.hands[0].is_empty() and not scene._hand_box.visible, "a click on a card picks it")
+	# The next run level shows a hand again.
+	current.game.run.waiting[0] = 1
+	guest_run.game.run.waiting[0] = 1
+	for k in 4:
+		net.tick += 1
+		guest.link.poll()
+		guest.link.idle_tick()
+		guest_run.step(0)
+		scene._physics_process(1.0 / 60.0)
+	await process_frame
+	_check(not current.game.hands[0].is_empty() and _hand_on_screen(scene), "the next run level shows a hand on screen too")
+	scene._clicked = 2
+	for k in 8:
+		net.tick += 1
+		guest.link.poll()
+		guest.link.idle_tick()
+		guest_run.step(0)
+		scene._physics_process(1.0 / 60.0)
+	_check(current.game.hands[0].is_empty() and not scene._hand_box.visible, "the second hand is picked too")
 	_check(left_to.is_empty(), "the scene stays while it plays (%s, left %s, outcome %s)" % [left_to, scene._left, scene.outcome])
 	# Leaving hands the room back.
 	scene._walk_out()

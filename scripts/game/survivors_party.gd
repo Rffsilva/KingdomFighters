@@ -21,6 +21,8 @@ const REPORT_TICKS := 300
 const CHECKPOINT_TICKS := 900
 ## Ticks the server has to answer the chest before the scene stops waiting.
 const CHEST_WAIT := 600
+## Pixels between the hand of cards and the screen's bottom edge.
+const HAND_MARGIN := 12
 
 var online: OnlineSurvivors
 var me := 0
@@ -197,6 +199,10 @@ func _build_hand() -> void:
 	_hand_layer.add_child(anchor)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	# It grows up from the bottom edge: a Control grows down by default, which
+	# put the whole hand below the screen.
+	center.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	center.offset_bottom = -HAND_MARGIN
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	anchor.add_child(center)
 	_hand_box = PanelContainer.new()
