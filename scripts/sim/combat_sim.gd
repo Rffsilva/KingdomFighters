@@ -54,6 +54,10 @@ var _derived_cache := {}
 var cache_stats := false
 ## Opponent lists by team, valid while the AI decides (see nearest_opponent).
 var _opponents_by_team := {}
+## Per team, for this step only: the fighters that may be taking an attack slot
+## (`EnemyAi._slots_full`): attacking, or in the AI's ATTACK mode, when the step
+## began, plus any that chose ATTACK since. Not part of the state.
+var _slot_holders_by_team := {}
 var _deciding := false
 ## The empty input a sleeping monster gets (never changed).
 var _idle := SimInput.new()
@@ -118,6 +122,25 @@ func remove_fighter(index: int) -> void:
 		f.evaded_by.clear()
 
 
+## The fighters of `team` that may hold an attack slot this step (see
+## `_slot_holders_by_team`), listed once per step so a crowd of monsters doesn't
+## each walk the whole crowd.
+func slot_holders(team: int) -> Array[FighterState]:
+	if not _slot_holders_by_team.has(team):
+		var list: Array[FighterState] = []
+		for f in fighters:
+			if f.stats.team == team and (f.ai_mode == EnemyAi.Mode.ATTACK or (f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK)):
+				list.append(f)
+		_slot_holders_by_team[team] = list
+	return _slot_holders_by_team[team]
+
+
+## `f` chose the AI's ATTACK mode: it counts for the slots from here on.
+func note_slot_holder(f: FighterState) -> void:
+	if _slot_holders_by_team.has(f.stats.team) and not _slot_holders_by_team[f.stats.team].has(f):
+		_slot_holders_by_team[f.stats.team].append(f)
+
+
 ## Advances one tick. inputs[i] is the input of fighters[i]; missing entries
 ## mean no input. AI-controlled fighters ignore their entry.
 func step(inputs: Array[SimInput]) -> void:
@@ -129,6 +152,7 @@ func step(inputs: Array[SimInput]) -> void:
 		if BossRules.is_boss(fighters[i]):
 			BossRules.step(self, i)
 	_opponents_by_team.clear()
+	_slot_holders_by_team.clear()
 	_deciding = true
 	for i in fighters.size():
 		var input: SimInput
@@ -2534,6 +2558,11 @@ func _resume_block(f: FighterState, block: ActionData) -> void:
 		f.action_tick = block.startup + block.active
 
 
+## Fighters from which `_separate_fighters` groups them in cells instead of testing every pair.
+const SEPARATE_GRID_MIN := 24
+## Cells in a grid row (the keys are row * this + column; the arena is far smaller).
+const SEPARATE_ROW := 100000
+
 func _separate_fighters() -> void:
 	# A fighter's radius doesn't change in a tick, and neither does who is
 	# out of the pushing (defeated, or passing through): read each once.
@@ -2543,35 +2572,79 @@ func _separate_fighters() -> void:
 	for f in fighters:
 		radii.append(f.stats.radius() * UNITS_PER_PX)
 		out.append(f.status == FighterState.Status.KO or _passing_through(f))
+	if count < SEPARATE_GRID_MIN:
+		for i in count:
+			if out[i]:
+				continue
+			_separate_from_later(i, range(i + 1, count), radii, out)
+		return
+	# A crowd: each fighter is only tested against the ones in the cells around
+	# its own, listed in fighter order, so what happens is what the full loop
+	# does unless a fighter is pushed more than a cell's slack in one tick.
+	var max_r := 1
+	for r in radii:
+		max_r = maxi(max_r, r)
+	var cell := max_r * 4
+	var cells := {}
+	var keys := PackedInt32Array()
+	keys.resize(count)
 	for i in count:
 		if out[i]:
 			continue
-		var a := fighters[i]
-		var ax := a.pos.x
-		var ay := a.pos.y
-		var ra := radii[i]
-		for j in range(i + 1, count):
-			if out[j]:
-				continue
-			var b := fighters[j]
-			var min_dist := ra + radii[j]
-			var dx := b.pos.x - ax
-			var dy := b.pos.y - ay
-			if dx >= min_dist or dx <= -min_dist or dy >= min_dist or dy <= -min_dist:
-				continue
-			var dist_sq := dx * dx + dy * dy
-			if dist_sq >= min_dist * min_dist:
-				continue
-			var dist := isqrt(dist_sq)
-			var push: Vector2i
-			if dist == 0:
-				push = Vector2i(min_dist, 0)
-			else:
-				push = Vector2i(dx, dy) * (min_dist - dist) / dist
-			a.pos -= push / 2
-			b.pos += push - push / 2
-			ax = a.pos.x
-			ay = a.pos.y
+		var p := fighters[i].pos
+		var cx := (p.x - posmod(p.x, cell)) / cell
+		var cy := (p.y - posmod(p.y, cell)) / cell
+		var key := cy * SEPARATE_ROW + cx
+		keys[i] = key
+		if cells.has(key):
+			cells[key].append(i)
+		else:
+			cells[key] = PackedInt32Array([i])
+	for i in count:
+		if out[i]:
+			continue
+		var later := PackedInt32Array()
+		var key := keys[i]
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var list = cells.get(key + dy * SEPARATE_ROW + dx)
+				if list == null:
+					continue
+				for j in list:
+					if j > i:
+						later.append(j)
+		later.sort()
+		_separate_from_later(i, later, radii, out)
+
+
+## Pushes fighter `i` apart from each of `later` (indexes above it, ascending) it overlaps.
+func _separate_from_later(i: int, later, radii: Array[int], out: Array[bool]) -> void:
+	var a := fighters[i]
+	var ax := a.pos.x
+	var ay := a.pos.y
+	var ra := radii[i]
+	for j in later:
+		if out[j]:
+			continue
+		var b := fighters[j]
+		var min_dist := ra + radii[j]
+		var dx := b.pos.x - ax
+		var dy := b.pos.y - ay
+		if dx >= min_dist or dx <= -min_dist or dy >= min_dist or dy <= -min_dist:
+			continue
+		var dist_sq := dx * dx + dy * dy
+		if dist_sq >= min_dist * min_dist:
+			continue
+		var dist := isqrt(dist_sq)
+		var push: Vector2i
+		if dist == 0:
+			push = Vector2i(min_dist, 0)
+		else:
+			push = Vector2i(dx, dy) * (min_dist - dist) / dist
+		a.pos -= push / 2
+		b.pos += push - push / 2
+		ax = a.pos.x
+		ay = a.pos.y
 
 
 ## In the movement frames of an action that passes through other fighters.

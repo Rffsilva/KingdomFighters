@@ -47,6 +47,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 					and gap <= reach_of(m, f.stats.radius(), f.stats.size_percent()) and _affordable(sim, f, m)):
 				f.ai_dash_attack = false
 				f.ai_mode = Mode.ATTACK
+				sim.note_slot_holder(f)
 				_press(sim, input, m, f, toward)
 			return input
 		if f.action.is_gauge_move:
@@ -194,6 +195,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		return input
 	if _affordable(sim, f, a):
 		f.ai_mode = Mode.ATTACK
+		sim.note_slot_holder(f)
 		_start_attack(sim, f, input, a, toward)
 	return input
 
@@ -206,7 +208,7 @@ static func _slots_full(sim: CombatSim, f: FighterState, t: FighterState, p: AiP
 	if p.max_attackers <= 0 or f.stats.team == 0:
 		return false
 	var busy := 0
-	for o in sim.fighters:
+	for o in sim.slot_holders(f.stats.team):
 		if (o == f or o == t or o.stats.team != f.stats.team
 				or not (_is_attacking(o) or (o.status == FighterState.Status.FREE and o.ai_mode == Mode.ATTACK))
 				or sim.gap_px(o, t) > p.slot_radius):
