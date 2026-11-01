@@ -26,4 +26,4 @@ is_special = true
 mana_cost = 30
 mark_percent = 15
 mark_frames = 300
-requires_precision = 6
+requires_dexterity = 6

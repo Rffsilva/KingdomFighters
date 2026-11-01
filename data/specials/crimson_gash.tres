@@ -27,5 +27,5 @@ required_class = 1
 is_special = true
 mana_cost = 30
 requires_strength = 18
-requires_precision = 12
+requires_dexterity = 12
 hit_status = ExtResource("status_bleeding")

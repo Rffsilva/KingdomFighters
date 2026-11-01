@@ -25,6 +25,6 @@ mana_cost = 35
 push_distance = 8
 push_frames = 6
 requires_intelligence = 6
-requires_precision = 6
+requires_dexterity = 6
 projectile = ExtResource("2_projectile")
 hit_status = ExtResource("status_chilled")

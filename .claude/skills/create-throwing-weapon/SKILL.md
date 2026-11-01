@@ -1,6 +1,6 @@
 ---
 name: create-throwing-weapon
-description: Create a new Throwing Weapon for Kingdom Fighters (Ranger, Precision; Ranged; one-handed) from a plain description, including its base damage, scaling, weight, its kind's move set (knives, shurikens, chakrams or kunai), art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design throwing knives, chakrams, shurikens, kunai or any small thrown weapon (not throwing axes or javelins: those are the Gladiator's Axes and Halberds), even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Throwing Weapon for Kingdom Fighters (Ranger, Dexterity; Ranged; one-handed) from a plain description, including its base damage, scaling, weight, its kind's move set (knives, shurikens, chakrams or kunai), art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design throwing knives, chakrams, shurikens, kunai or any small thrown weapon (not throwing axes or javelins: those are the Gladiator's Axes and Halberds), even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Throwing Weapon
@@ -15,7 +15,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Ranger (Precision) |
+| Archetype | Ranger (Dexterity) |
 | Types | Ranged |
 | Hands | One-handed |
 | Base damage | 15 |

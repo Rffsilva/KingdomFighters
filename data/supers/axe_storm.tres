@@ -29,6 +29,6 @@ is_gauge_move = true
 invulnerable_from = 0
 invulnerable_frames = 11
 requires_strength = 24
-requires_precision = 24
+requires_dexterity = 24
 hit_status = ExtResource("redo_bleeding")
 contact_buff = ExtResource("redo_axe_storm_buff")

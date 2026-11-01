@@ -9,19 +9,19 @@ enum Rarity { NORMAL, UNCOMMON, RARE, LEGENDARY }
 ## Armor types (see docs/design/soft-classes/defenses.md). Each requires its
 ## stat (a hybrid both of its stats). NONE: untyped pieces from before the
 ## armor types (leather), no requirement. The pure types: PLATE (Strength)
-## gives defense, ARCANE (Intelligence) Barrier, DUELIST (Precision) Glancing
+## gives defense, ARCANE (Intelligence) Barrier, DUELIST (Dexterity) Glancing
 ## Blows, VESTMENTS (Spirit) Health. The 6 hybrids give
 ## the defenses of both their stats.
 enum ArmorType { NONE, PLATE, ARCANE, DUELIST, VESTMENTS, BRIGANDINE, TEMPLAR_MAIL,
 	BARKHIDE, SHADOWWEAVE, RUNECLOTH, PILGRIM_WRAPS }
 
 ## The stats each armor type requires, in ArmorType order.
-const TYPE_STATS := [[], [&"strength"], [&"intelligence"], [&"precision"], [&"spirit"],
-	[&"strength", &"precision"], [&"strength", &"spirit"], [&"strength", &"intelligence"],
-	[&"intelligence", &"precision"], [&"intelligence", &"spirit"], [&"precision", &"spirit"]]
+const TYPE_STATS := [[], [&"strength"], [&"intelligence"], [&"dexterity"], [&"spirit"],
+	[&"strength", &"dexterity"], [&"strength", &"spirit"], [&"strength", &"intelligence"],
+	[&"intelligence", &"dexterity"], [&"intelligence", &"spirit"], [&"dexterity", &"spirit"]]
 const TYPE_NAMES := ["Untyped", "Plate", "Arcane", "Duelist", "Vestments", "Brigandine",
 	"Templar Mail", "Barkhide", "Shadowweave", "Runecloth", "Pilgrim Wraps"]
-const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"precision": "Prec", &"spirit": "Spirit"}
+const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Dex", &"spirit": "Spirit"}
 
 ## Also names the item's art folder (art/armor/<id>/) unless art_id is set.
 @export var id: StringName

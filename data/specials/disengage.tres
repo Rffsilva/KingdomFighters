@@ -22,5 +22,5 @@ move_start = 0
 move_frames = 10
 invulnerable_from = 0
 invulnerable_frames = 12
-requires_precision = 30
+requires_dexterity = 30
 self_buff = ExtResource("redo_disengage_buff")

@@ -389,8 +389,8 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ##   × (1 + Power);
 ## - spells (Magic and Holy Skills): the Skill's own damage × (1 + Power);
 ## - Neutral Skills: their own damage × (1 + their own scaling).
-## A `melee` hit adds Strength's flat bonus to the base of attacks made with
-## a Melee weapon, and to nothing else. The upgrade level of the weapons behind
+## Strength Increases the damage of a weapon's own moves (its Combo hits and
+## Unique) by a percent, and nothing else. The upgrade level of the weapons behind
 ## the hit multiplies their base (gear_level_percent; per hand for Melee and
 ## Ranged Skills).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
@@ -406,11 +406,11 @@ func _rage_percent(f: FighterState) -> int:
 	return rage
 
 
-func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
-	var flat_milli := rules.melee_bonus_milli(f.stats) if melee else 0
+func _hit_damage_base_milli(f: FighterState, a: ActionData, _melee: bool) -> int:
 	var own := weapon_with_move(f, a)
 	if own:
-		return (_attack_base_milli(own, a, flat_milli) * GearLevels.percent(own) / 100 + off_hand_base_milli(f, a)) * (10000 + power(f)) / 10000
+		return (_attack_base_milli(own, a) * GearLevels.percent(own) / 100 + off_hand_base_milli(f, a)) * (10000 + power(f)) / 10000 \
+			* (1000 + rules.attack_damage_bonus_tenths(f.stats)) / 1000
 	var c := a.required_class
 	if c == ActionData.WeaponClass.MELEE or c == ActionData.WeaponClass.RANGED:
 		var held := weapons_of_type(f, c)
@@ -419,7 +419,7 @@ func _hit_damage_base_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 		var bases: Array[int] = []
 		var points: Array[int] = []
 		for w in held:
-			bases.append(_attack_base_milli(w, a, flat_milli) * GearLevels.percent(w) / 100)
+			bases.append(_attack_base_milli(w, a) * GearLevels.percent(w) / 100)
 			points.append(w.scaling_points(f.stats))
 		var base := rules.combine_hands(bases, points) + off_hand_base_milli(f, a)
 		return _dual_wield(base * (10000 + power(f)) / 10000, f.stats.attack_weapons(config.default_weapon).size())
@@ -444,11 +444,9 @@ func gear_level_percent(f: FighterState, a: ActionData) -> int:
 
 
 ## Attack `a`'s base damage (×1000) with weapon `w`, before scaling: its
-## percent of the weapon's damage, plus that percent of Strength's flat bonus
-## when `w` is a Melee weapon.
-func _attack_base_milli(w: WeaponData, a: ActionData, flat_milli: int) -> int:
-	var flat := flat_milli * a.damage_percent / 100 if w.melee else 0
-	return w.attack_damage(a) * 1000 + flat
+## percent of the weapon's damage.
+func _attack_base_milli(w: WeaponData, a: ActionData) -> int:
+	return w.attack_damage(a) * 1000
 
 
 func _dual_wield(damage_milli: int, hands: int) -> int:
@@ -620,7 +618,7 @@ func is_gauge_cancel(f: FighterState, a: ActionData) -> bool:
 	return in_heavy_cancel(f)
 
 
-## Attacks after the first in a chain cost more Stamina. Precision makes
+## Attacks after the first in a chain cost more Stamina. Dexterity makes
 ## every Stamina cost cheaper, and a buff can make everything cheaper.
 func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	# Specials cost Mana only (docs/design/combat-rework.md).
@@ -639,7 +637,7 @@ func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	if a.kind == ActionData.Kind.DODGE:
 		# Armor gems Reduce the Stamina a dash costs by a flat amount.
 		cost = maxi(0, cost - f.stats.armor_gem(GemData.Effect.REDUCE_DASH_STAMINA) * 1000)
-	return _apply_cost_buff(f, _precision_cut(f, cost))
+	return _apply_cost_buff(f, cost)
 
 
 ## True for a hit of the Combo chain (the weapon's light, medium and heavy slots), not its Unique.
@@ -648,11 +646,6 @@ func is_combo_hit(f: FighterState, a: ActionData) -> bool:
 		return false
 	var w := weapon_of(f)
 	return a in [w.light_attack, w.medium_attack, w.heavy_attack] and a != w.unique_action()
-
-
-## A Stamina amount after Precision's cost reduction.
-func _precision_cut(f: FighterState, stamina_milli: int) -> int:
-	return stamina_milli * (1000 - rules.stamina_cost_cut(f.stats)) / 1000
 
 
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
@@ -1606,14 +1599,16 @@ func _advance_status(f: FighterState, index: int) -> void:
 
 ## Fills `f`'s Super gauge for `damage_milli` of damage: `per_damage_milli`
 ## thousandths of a gauge point per point of damage, times the level factor,
-## plus Spirit's bonus.
+## times the gauge's size over the base size: a bigger gauge fills as fast as a
+## small one, per bar.
 func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> void:
 	if f.status == FighterState.Status.KO:
 		return
 	var gain := damage_milli * per_damage_milli / 1000
 	gain = gain * rules.super_gain_level_percent(f.stats) / 100
-	gain = gain * (100 + rules.super_gain_bonus_percent(f.stats)) / 100
-	gain = gain * f.stats.spirit_percent() / 100
+	var base_size := config.super_bars * config.super_bar_size * 1000
+	if base_size > 0:
+		gain = gain * super_max_milli(f) / base_size
 	f.super_milli = mini(super_max_milli(f), f.super_milli + gain)
 
 
@@ -1868,7 +1863,7 @@ func _walk_speed_exempt(f: FighterState) -> bool:
 	return false
 
 
-## Movement speed in pixels per second, with Dexterity and any buff.
+## Movement speed in pixels per second, with Speed and any buff.
 func move_speed_of(f: FighterState) -> int:
 	var speed := f.stats.move_speed * (1000 + rules.move_speed_bonus(f.stats)) / 1000
 	speed = speed * f.stats.speed_percent() / 100
@@ -2453,13 +2448,13 @@ func _regen_barrier(f: FighterState, cap: int) -> void:
 		f.barrier_milli = mini(cap, f.barrier_milli + (cap + ticks - 1) / ticks + extra)
 
 
-## A faster action speed (Dexterity, a buff) skips some SF and RF frames of
+## A faster action speed (Speed, a buff) skips some SF and RF frames of
 ## attacks and Specials: never AF frames, or the first AF frame, so hits,
 ## projectiles and cancel windows are unchanged.
 func _speed_up(f: FighterState) -> void:
 	var a := f.action
 	if a.kind == ActionData.Kind.BLOCK:
-		# A Buckler's Precision plays the block's SF and RF faster.
+		# A Buckler's Dexterity plays the block's SF and RF faster.
 		var off := f.stats.blocking_off_hand()
 		if off == null or off.off_hand_kind != WeaponData.OffHand.BUCKLER:
 			return
@@ -2518,7 +2513,7 @@ func _hold_block(f: FighterState) -> void:
 		var off := f.stats.blocking_off_hand()
 		if off and off.off_hand_kind == WeaponData.OffHand.SEAL:
 			drain = drain * (1000 - rules.off_hand_effect(off, f.stats)) / 1000
-		f.stamina_milli -= _precision_cut(f, drain)
+		f.stamina_milli -= drain
 	if not f.defense_held or f.stamina_milli <= 0:
 		f.stamina_milli = maxi(0, f.stamina_milli)
 		f.holding_block = false

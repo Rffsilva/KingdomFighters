@@ -183,7 +183,7 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(MONK.display_name == "Monk Scythe" and MONK.level == 30, "a level 30 Monk")
 	_check(MONK.stat_points_spent() == 180, "180 stat points (got %d)" % MONK.stat_points_spent())
-	_check(MONK.precision >= 60 and MONK.spirit >= 60 and MONK.dexterity > 0, "Precision and Spirit first, then Dexterity")
+	_check(MONK.dexterity >= 60 and MONK.spirit >= 60 and MONK.speed > 0, "Dexterity and Spirit first, then Speed")
 	_check(MONK.intelligence == 0, "no Intelligence")
 	_check(MONK.weapon.family_id() == SCYTHE.id and MONK.weapon.two_handed and MONK.off_hand == null, "set 1: the Windreaper family")
 	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 6
@@ -222,8 +222,8 @@ func test_monk_weapon_stats() -> void:
 	for w in [WRAPS, SCYTHE]:
 		_check(w.types() == both, "%s is Ranged and Holy" % w.display_name)
 		var sc: StatScaling = w.scaling
-		_check(sc.precision == sc.spirit and sc.precision > 0 and sc.strength == 0 and sc.intelligence == 0
-			and sc.dexterity == 0, "%s: equal Precision and Spirit" % w.display_name)
+		_check(sc.dexterity == sc.spirit and sc.dexterity > 0 and sc.strength == 0 and sc.intelligence == 0
+			and sc.speed == 0, "%s: equal Dexterity and Spirit" % w.display_name)
 		_check(w.defense.kind == ActionData.Kind.PARRY and not w.is_shield, "%s parries" % w.display_name)
 	_check(WRAPS.damage == 19 and not WRAPS.two_handed, "Spirit Fists: 19, weight 2, one-handed")
 	_check(SCYTHE.damage == 17 and SCYTHE.two_handed, "Scythe: 17, weight 8, two-handed")
@@ -238,14 +238,14 @@ func test_monk_weapon_stats() -> void:
 	# The Combo is melee since 2026-10-28; the old heavy waves are the Uniques now.
 	_check(WRAPS.heavy_attack.scaling_type == ActionData.WeaponClass.HOLY, "Palm of Dawn scales as Holy")
 	_check(SCYTHE.medium_attack.projectile == null, "the Scythe's medium is a melee swing")
-	# Stats scale its attacks: Precision 20 and Spirit 20 (20 + 20 effective).
+	# Stats scale its attacks: Dexterity 20 and Spirit 20 (20 + 20 effective).
 	var sim := _sim(WRAPS, null, 5)
-	sim.fighters[0].stats.precision = 20
+	sim.fighters[0].stats.dexterity = 20
 	sim.fighters[0].stats.spirit = 20
 	_run(sim, 30, {0: [_input("light"), null]})
-	var expected := WRAPS.attack_damage(WRAPS.light_attack) * 1000 * (10000 + 20 * WRAPS.scaling.precision + 20 * WRAPS.scaling.spirit) / 10000
+	var expected := WRAPS.attack_damage(WRAPS.light_attack) * 1000 * (10000 + 20 * WRAPS.scaling.dexterity + 20 * WRAPS.scaling.spirit) / 10000
 	var taken := sim.fighters[1].stats.max_health * 1000 - sim.fighters[1].health_milli
-	_check(taken == expected, "Spirit Jab with Prec 20 / Spirit 20: +24%% (%d, got %d)" % [expected, taken])
+	_check(taken == expected, "Spirit Jab with Dex 20 / Spirit 20: +24%% (%d, got %d)" % [expected, taken])
 
 
 func test_monk_weapons_full_gatling_is_a_true_combo() -> void:
@@ -539,8 +539,8 @@ func test_pilgrim_set_stats() -> void:
 	for k in 4:
 		var p: ArmorData = pieces[k]
 		_check(p.slot == k and p.rarity == ArmorData.Rarity.NORMAL, "%s: slot and rarity" % p.display_name)
-		_check(p.armor_type == ArmorData.ArmorType.PILGRIM_WRAPS and p.required_stats() == [&"precision", &"spirit"],
-			"%s is Pilgrim Wraps (Prec / Spirit)" % p.display_name)
+		_check(p.armor_type == ArmorData.ArmorType.PILGRIM_WRAPS and p.required_stats() == [&"dexterity", &"spirit"],
+			"%s is Pilgrim Wraps (Dex / Spirit)" % p.display_name)
 		_check(p.glancing_percent == glancing[k] and p.health_percent == health[k]
 			and p.weight == weight[k] and p.defense == 0 and p.barrier == 0,
 			"%s: Delayed damage, Health and weight" % p.display_name)
@@ -551,7 +551,7 @@ func test_pilgrim_set_stats() -> void:
 	# Worn by the dummy: a Spirit Jab deals all its 8, 12% of it staggered.
 	var sim := _sim(WRAPS, null, 5)
 	var dummy := sim.fighters[1]
-	for field in ["helm", "gloves", "chest", "pants", "precision", "spirit"]:
+	for field in ["helm", "gloves", "chest", "pants", "dexterity", "spirit"]:
 		dummy.stats.set(field, MONK.get(field))
 	dummy.health_milli = dummy.max_health() * 1000
 	_check(dummy.max_health() > dummy.rules.max_health(DUMMY) and dummy.max_health() == dummy.rules.max_health(dummy.stats), "the Health on the dummy")

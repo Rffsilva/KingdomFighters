@@ -34,4 +34,4 @@ move_start = 6
 move_frames = 16
 pass_through = true
 requires_strength = 60
-requires_precision = 54
+requires_dexterity = 54

@@ -36,8 +36,8 @@ So a new weapon of a family differs from its siblings **only** in name, base dam
 - The prototype's built weapons still have their old base damages (e.g. Hunting Bow 10, Club 12, Wand 9) until a retune. A new weapon uses the table. In the proposal, compare its damage per move with the family's built weapon and note the gap, since the new one will hit harder or softer than its sibling until the retune.
 
 ## Scaling
-- **Pure families**: the family's stat at 100, plus the secondary weight the family's built weapon already has (e.g. Wands: Magic Int 100, Prec 20; Bows: Ranged Prec 100, Dex 30). The class skill lists the default.
-- **Hybrid families**: every type scales with **both** stats equally, **60 and 60** (an Axe: Melee Str 60, Prec 60; Ranged Str 60, Prec 60).
+- **Pure families**: the family's stat at 100, plus the secondary weight the family's built weapon already has (e.g. Wands: Magic Int 100, Dex 20; Bows: Ranged Dex 100, Spd 30). The class skill lists the default.
+- **Hybrid families**: every type scales with **both** stats equally, **60 and 60** (an Axe: Melee Str 60, Dex 60; Ranged Str 60, Dex 60).
 - Two-handed weapons get +20% on all their scalings from the sim (`StatRules.two_handed_scaling_percent`): don't add it to the weights.
 - The class skill notes families that sit above or below the default (Colossal Weapons scale higher, Seals have the highest Holy scaling, Ceremonial Whips the lowest).
 
@@ -45,7 +45,7 @@ So a new weapon of a family differs from its siblings **only** in name, base dam
 The class skill gives the family's default weight (**Proposed** where no weapon of the family is built yet). Built for comparison: Wand 1, Catalyst 2, Hunting Bow 3, Staff 4, Club, Round Shield and Sacred Mace 5, Spear and War Hammer 6, Greatmaul 14.
 
 ## Reading a request
-The user describes a weapon in plain words, e.g. "a bow with higher scaling with Precision but heavier weight and slightly lower base damage, called the Bow of Skills". Turn it into numbers:
+The user describes a weapon in plain words, e.g. "a bow with higher scaling with Dexterity but heavier weight and slightly lower base damage, called the Bow of Skills". Turn it into numbers:
 
 1. **Family**: the class skill that triggered. If the request fits no family (a sword that isn't a Spellblade, a whip that isn't Holy), say which family is closest and ask; a new family is a design decision.
 2. **Name and id**: the name as given, in Title Case; the id in snake_case (`bow_of_skills`). The id is the data folder and the art folder. Ids are unique: check `data/weapons/`.
@@ -60,7 +60,7 @@ The user describes a weapon in plain words, e.g. "a bow with higher scaling with
 | an exact number | that number |
 
    - Round to whole numbers (weights of a scaling round to the nearest 5).
-   - "Higher scaling with Precision" raises only that stat's weight. "Higher scaling" with no stat raises every weight.
+   - "Higher scaling with Dexterity" raises only that stat's weight. "Higher scaling" with no stat raises every weight.
    - A stat the family doesn't scale with ("a bow that scales with Strength") adds that weight at 20 (no qualifier). Say it makes the weapon lean toward a hybrid.
 4. **Exceptions are fine when asked for.** A base damage off the table or a weight off the default breaks "every weapon of a family has the same base damage"; the user asked, so build it as asked and note the exception in the proposal and the docs.
 5. **Something only the move set could give** ("a faster bow", "a spear with longer reach", "a hammer that sets things on fire") would change the family's shared move set or add a unique effect. Say so, and offer the options: change the whole family's move set (every sibling changes too), or build it as a separate family (a design decision).
@@ -94,7 +94,7 @@ For a weapon reusing its family's move set:
 4. **Training Room**: add the weapon to `weapons` in `data/training_catalog.tres` (an `ext_resource` line and an array entry). `test_training_catalog_follows_design_rules` then checks its moves, gatlings, shield combos and art.
 5. **Tests** in `tests/test_combat_sim.gd` (register each in `_init()`):
    - Its stats: types, base damage, the scaling weights, weight, hands, and that its moves are the family's (`light_attack == <family weapon>.light_attack`, ...).
-   - Its damage: the light's damage at 0 stats (`attack_damage`) and with stats (the scaling the user asked for, e.g. a Precision 20 bow deals more than the family weapon would at the same stats).
+   - Its damage: the light's damage at 0 stats (`attack_damage`) and with stats (the scaling the user asked for, e.g. a Dexterity 20 bow deals more than the family weapon would at the same stats).
    - For a new family's move set, also: its full gatling is a true combo (based on `test_full_gatling_is_a_true_combo`), and anything unusual (reach, projectile range, movement, pull-in, area).
 6. **Docs**:
    - The weapon table in [equipment-and-loot.md](../design/equipment-and-loot.md#weapon-types) (types, damage, scaling, weight), and a line under its family in [weapons.md](../design/soft-classes/weapons.md) ("Built: Bow of Skills").

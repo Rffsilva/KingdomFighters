@@ -1,6 +1,6 @@
 ---
 name: create-buckler
-description: Create a new Buckler for Kingdom Fighters (Ranger, Precision; Ranged; one-handed, an off hand that only blocks) from a plain description, including its scaling, weight, the Bucklers' shared block, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a buckler, a small round shield or any light off hand that blocks fast, even with loose wording like "faster block" or "heavier".
+description: Create a new Buckler for Kingdom Fighters (Ranger, Dexterity; Ranged; one-handed, an off hand that only blocks) from a plain description, including its scaling, weight, the Bucklers' shared block, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a buckler, a small round shield or any light off hand that blocks fast, even with loose wording like "faster block" or "heavier".
 ---
 
 # Create a Buckler
@@ -15,10 +15,10 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Ranger (Precision) |
+| Archetype | Ranger (Dexterity) |
 | Kind | Off hand (`WeaponData.off_hand_kind = BUCKLER`, `is_shield`): it blocks and has no attacks |
-| Effect | The block comes out faster with Precision (`StatRules.off_hand_effect`), scaled by the piece's tier weight and upgrade level |
-| Scaling (default) | Precision 100 |
+| Effect | The block comes out faster with Dexterity (`StatRules.off_hand_effect`), scaled by the piece's tier weight and upgrade level |
+| Scaling (default) | Dexterity 100 |
 | Weight (default) | 3 (**Proposed**) |
 
 ## Family files

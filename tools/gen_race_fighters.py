@@ -13,7 +13,7 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "data", "race_fighters")
 
-# Stat weights in CharacterSheet.STAT_KEYS order: Strength, Intelligence, Precision, Spirit, Dexterity, Carry Weight.
+# Stat weights in CharacterSheet.STAT_KEYS order: Strength, Intelligence, Dexterity, Spirit, Speed, Carry Weight.
 # A fighter's archetype stat(s) take most of the points; heavy armor wants some Carry Weight.
 STATS = {
     "assassin": [0, 45, 45, 0, 10, 0],

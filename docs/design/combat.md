@@ -72,7 +72,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
   - Example (Round Shield): `3 / 10+ / 16`, costing 8 Stamina + 12 per second held past the AF; guard cancel window 5 frames; Shield Counter `10 / 4 / 14`, reaching as far as the Shield Bash (135 px).
 - **Holy block (Seals)** (decided 2026-10-21): a Seal blocks instead of parrying, with the Round Shield's block exactly (`3 / 10+ / 16`, 8 Stamina + 12 per second, arc 1, guard cancel 5 frames). Only the look differs: a golden ward of light rises from the block's arc. Its guard counter, the **Holy Counter**, is the Shield Counter's numbers as a holy palm strike (holy scaling).
 - **Some shields allow attacking while blocking.** This is why the Ultimate is on RB + LB, which never overlaps with holding block (LT).
-- SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Dexterity.
+- SF, AF and RF of parries and blocks depend on the weapon or shield, and are **not** affected by Speed.
 - **Shield trade-off**: a shield gives the safer, sustained block but takes the off-hand slot.
 
 ## Hitstop (Hit Freeze)
@@ -144,12 +144,12 @@ Attacks chain into stronger ones by canceling during **any of their AF**, **only
 ## Dodge (A)
 - Dash in one of the 8 directions. The AF are **i-frames**, shown by a **white tint** on the character.
 - **The dodge has 0 SF: i-frames start on its very first frame.**
-- The dodge's **total length is fixed**. **Precision adds AF (i-frames) up to a cap**, and RF is whatever frames remain.
-  - Example: 20 frames total. If Precision gives 10 AF, RF is 10 (`0 / 10 / 10`).
+- The dodge's **total length is fixed**. **Dexterity adds AF (i-frames) up to a cap**, and RF is whatever frames remain.
+  - Example: 20 frames total. If Dexterity gives 10 AF, RF is 10 (`0 / 10 / 10`).
 
 ### Dash attack
 Built 2026-10-15 (the user: "the game is a bit slow").
-- **The medium attack can be pressed during the last 10 frames of a dodge** (`SimConfig.dash_attack_window_frames`, a variable). It **cancels what is left of the dodge** (its RF, and any of Precision's extra i-frames that fall in the window) and **skips its own SF**: it starts on its first AF frame, so its hitbox is out on the frame it comes out. With the default dodge (`0 / 10 / 10`) the window is exactly the dodge's RF.
+- **The medium attack can be pressed during the last 10 frames of a dodge** (`SimConfig.dash_attack_window_frames`, a variable). It **cancels what is left of the dodge** (its RF, and any of Dexterity's extra i-frames that fall in the window) and **skips its own SF**: it starts on its first AF frame, so its hitbox is out on the frame it comes out. With the default dodge (`0 / 10 / 10`) the window is exactly the dodge's RF.
 - The medium's SF movement is skipped with its SF (e.g. the Fists hook's 20 px step): the dodge already carried the fighter in.
 - Every weapon's medium works, and dual wielding uses the off hand's medium, as usual. Only the medium: the other buttons still wait for the dodge to end (pressed early, they're buffered like any input; so is the medium, which then comes out as the window opens).
 - **It can start a gatling**: it's a medium like any other, so pressing medium again during its AF on contact gives the heavy. It costs the medium's normal Stamina.
@@ -171,7 +171,7 @@ Built 2026-10-15 (the user: "the game is a bit slow").
 
 ## Status Effects (crowd control)
 Built 2026-10-15. **Cut to six on 2026-10-27** (streamlining round 2): Bound became Rooted (75 frames now, not 150), Chilled became Slowed, and Winded and Dazed became Staggered; the **Proposed** mapping, numbers unchanged on the survivors. Every number is **Proposed**. An attack, Skill or projectile can carry a **status effect** that it puts on whoever it **hits** (not on a block or a parry). It's data: a `BuffData` on the action's `hit_status`. A fighter has one status effect at a time; a new one replaces the old one. Status timers pause during hitstop like every timer, and a KO clears the effect.
-- **Slow** (Slowed, Staggered): moves and acts slower. Walking speed drops (Slowed: 60%), and attacks and Specials play their SF and RF slower (Slowed: 80% speed: one frame in five is held). Staggered is the heavy hits' version: shorter on speed, longer on walking. AF frames are never stretched, like Dexterity and speed buffs.
+- **Slow** (Slowed, Staggered): moves and acts slower. Walking speed drops (Slowed: 60%), and attacks and Specials play their SF and RF slower (Slowed: 80% speed: one frame in five is held). Staggered is the heavy hits' version: shorter on speed, longer on walking. AF frames are never stretched, like Speed and speed buffs.
 - **Root** (Rooted): can't walk (turning still works). Attacks, Skills and the dodge still work, with their own movement, so a rooted fighter can still escape or fight back. After a root ends, the fighter is **immune to roots** for 90 frames (`SimConfig.root_immunity_frames`), so no one can be kept rooted (PvP).
 - **Damage over time** (Burning, Poisoned, Bleeding): a little damage every few frames, after armor. No hitstun, no Super gauge, no Mana. It can KO.
 - **Higher ranks shake it off faster**: each rank above Normal cuts the duration by 30% (`SimConfig.status_rank_cut_percent`): Champion 70%, Elite 40%, Boss 10%. Players are Normal rank.
@@ -206,8 +206,8 @@ The game has **one element**; Skills have an element only as flavor (look and so
   - A **Melee or Ranged Skill** is an attack: its percent of the held weapon's damage. A **Magic or Holy Skill** is a spell: its own damage, with the held weapon's scaling of its type. When both hands hold a weapon of the Skill's type, they combine as a **stat-weighted average**. A **Neutral** one has its own damage and scaling (or none).
   - **Projectiles** keep the scaling they were fired with. **Heals** scale like damage.
 - The other stat effects are in the game too (2026-10-14, see [stats.md](soft-classes/stats.md)): Strength's flat melee bonus, Intelligence → Mana, Strength → Stamina, Spirit → Super gauge, Carry Weight → carry capacity.
-- **Dexterity** speeds up **attacks and Specials** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed. Built like the speed buffs: it skips SF and RF frames only, never AF frames.
-- **Precision** extends dodge i-frames, up to a cap (see Dodge), and cuts Stamina costs.
+- **Speed** speeds up **attacks and Specials** as a whole: SF, AF and RF all shrink together (the entire animation plays faster). It does **not** affect Supers, Ultimates or defense (parry, block), which stay fixed. Built like the speed buffs: it skips SF and RF frames only, never AF frames.
+- **Dexterity** extends dodge i-frames, up to a cap (see Dodge), and cuts Stamina costs.
 
 ## Enemy AI
 - **The AI only presses buttons.** It decides a controller input each tick, and the sim applies every rule to it the same way it does to a player: Stamina costs, the input buffer, cancels, poise, hitstop. No AI-only shortcuts, so any fighter can be AI-controlled (this also keeps PvP and co-op symmetric).

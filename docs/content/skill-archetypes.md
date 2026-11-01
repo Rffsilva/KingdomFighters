@@ -15,24 +15,24 @@ A Skill's type decides what it needs in hand and what it scales with. **Pick it 
 |---|---|---|---|
 | Barbarian | Strength | Colossal Weapons, Hammers, Shields | Melee, Neutral |
 | Wizard | Intelligence | Staves, Wands, Catalysts | Magic, Neutral |
-| Ranger | Precision | Crossbows, Throwing Weapons, Bows | Ranged, Neutral |
+| Ranger | Dexterity | Crossbows, Throwing Weapons, Bows | Ranged, Neutral |
 | Cleric | Spirit | Sceptres, Seals, Ceremonial Whips | Holy, Neutral |
-| Gladiator | Strength / Precision | Axes, Halberds | Melee, Ranged, Neutral |
+| Gladiator | Strength / Dexterity | Axes, Halberds | Melee, Ranged, Neutral |
 | Crusader | Strength / Spirit | Flails, Morning Stars | Melee, Holy, Neutral |
 | Druid | Strength / Intelligence | Clubs, Spears | Melee, Magic, Neutral |
-| Assassin | Intelligence / Precision | Spellblades, Ritual Daggers | Magic, Ranged, Neutral |
+| Assassin | Intelligence / Dexterity | Spellblades, Ritual Daggers | Magic, Ranged, Neutral |
 | Scholar | Intelligence / Spirit | Tomes, Scrolls | Magic, Holy, Neutral |
-| Monk | Precision / Spirit | Spirit Fists, Scythes | Ranged, Holy, Neutral |
+| Monk | Dexterity / Spirit | Spirit Fists, Scythes | Ranged, Holy, Neutral |
 
 - **Melee / Ranged** Skills are **attacks**: they use the held weapon's damage (`damage_percent`, e.g. 120), scaled by the wielder's Power. A weapon technique, a shot, a throw.
 - **Magic / Holy** Skills are **spells**: their own base `damage`, scaled by the wielder's Power. A spell, a prayer, holy light.
 - **Neutral** Skills need no weapon and scale with their own `own_scaling` (a `StatScaling`): use the archetype's stats (pure: its stat at 100; hybrid: 60 and 60). A shout, a stomp, a body move, a dash.
 - A hybrid's Skill can be either of its types: pick the one the idea is (a Druid's thorn lash is Magic, a Druid's charging tackle is Melee).
 - Follow-ups (`next_action`) keep the Skill's type.
-- Stat → type: **Strength → Melee, Precision → Ranged, Intelligence → Magic, Spirit → Holy.** Some built Skills predate this (Fireball is a Crusader Magic Special); new ones follow the table.
+- Stat → type: **Strength → Melee, Dexterity → Ranged, Intelligence → Magic, Spirit → Holy.** Some built Skills predate this (Fireball is a Crusader Magic Special); new ones follow the table.
 
 ## 3. Set the stat requirements
-Requirements are a minimum in the archetype's stat (pure) or both stats (hybrid), on `requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit` (and `requires_dexterity`, only if the user asks: it's an open question). The sim doesn't enforce them yet; the Character tab shows them.
+Requirements are a minimum in the archetype's stat (pure) or both stats (hybrid), on `requires_strength`, `requires_intelligence`, `requires_dexterity`, `requires_spirit` (and `requires_speed`, only if the user asks: it's an open question). The sim doesn't enforce them yet; the Character tab shows them.
 
 **Proposed** tiers, by the total of the requirements:
 
@@ -56,7 +56,7 @@ How each stat leans, and the archetype's own Skills:
 
 - **Strength**: few Specials, more weapon-based moves; brutish Supers and Ultimates: grabs, slams, hyperarmor, charges.
 - **Intelligence**: the Special user: many Specials, ranged, high Mana, zoning; Supers and Ultimates are big spells.
-- **Precision**: cheap, fast, frequent: mobility, counters, i-frames, follow-ups after a dodge, low Mana costs.
+- **Dexterity**: cheap, fast, frequent: mobility, counters, i-frames, follow-ups after a dodge, low Mana costs.
 - **Spirit**: big effects for clutch moments: large areas, heals, team buffs; strong Supers and Ultimates.
 
 | Archetype | Skills (fantasy direction) | Examples (built in bold) |

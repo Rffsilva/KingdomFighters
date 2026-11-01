@@ -15,13 +15,13 @@ A race is **8 multipliers on a human** of the same level, stats and gear, in per
 | **Stamina** (called Endurance until 2026-10-27) | the amount of Stamina and its regeneration |
 | **Spirit** | the Super gauge's capacity and how fast it fills |
 | **Damage** | all damage dealt (attacks, Skills, projectiles) |
-| **Speed** | movement speed and action speed, on top of Dexterity |
+| **Speed** | movement speed and action speed, on top of Speed |
 | **Size** | the hitbox, the drawn body, and the **reach of attacks and Skills** |
 | **Carry Weight** | carry capacity: how heavy an armor the race can carry |
 
 **Size changes reach** (decided 2026-10-24): a weapon attack's reach, an area attack's circle and a hitbox's width scale with the body, so a goblin (80%) reaches 72 px where a human reaches 90, and an Elite human (130%) reaches 117. Humans keep the fixed **90 / 135 / 180 px** rule ([combat.md](combat.md)). Projectiles (their flight, size and where they start) don't scale.
 
-**Speed** is a straight multiplier on movement and action speed that stacks with Dexterity (0 Dexterity times 120% would be nothing, so it is read as a multiplier on the total, **Proposed**). A faster action skips startup and recovery frames, a slower one plays them again (the same mechanism as Dexterity and Slow).
+**Speed** is a straight multiplier on movement and action speed that stacks with Speed (0 Speed times 120% would be nothing, so it is read as a multiplier on the total, **Proposed**). A faster action skips startup and recovery frames, a slower one plays them again (the same mechanism as Speed and Slow).
 
 ### The budget
 

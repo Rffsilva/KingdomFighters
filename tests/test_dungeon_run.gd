@@ -547,31 +547,35 @@ func _test_scene() -> void:
 		"the chest's loot is paid into the account at once, so closing the game can't lose it")
 	_check(scene.xp_banked > 0 and scene.character.xp + (scene.character.level - 6) > 0 or scene.xp_banked > 0,
 		"the kills' XP is added to the character")
-	# The chest: Use by it breaks it, its loot goes to the account, its XP to the character.
+	# The exit gate: Use at it leaves through it, the loot goes to the account, the XP to the
+	# character and the summary waits for the courtyard (RunLoot).
 	scene.outcome_ticks = DungeonScene.END_DELAY_TICKS + 1
 	scene.sim.fighters[0].pos = map.tile_to_px(scene.runner.chest_feature(0).tile) * U
 	var xp_before: int = scene.xp_banked
 	var owned_before: int = owned_start
-	_check(not scene._use_after_end(), "Use by the chest does not leave")
-	_check(scene.runner.chest_opened[0] and scene.chest_loot != null, "...the chest is open")
-	_check(scene.reveal.visible, "...and the loot is shown")
+	RunLoot.pending.clear()
+	var went := []
+	scene.open_scene = func(path: String): went.append(path)
+	_check(scene._use_after_end(), "Use at the gate leaves through it")
+	_check(went.size() == 1 and went[0] == Dungeon.COURTYARD, "...up to the courtyard")
+	_check(scene.runner.chest_opened[0] and scene.chest_loot != null, "...the run's loot is settled")
+	_check(RunLoot.pending.size() == 1 and RunLoot.pending[0].loot == scene.chest_loot, "...and its summary waits for the courtyard")
+	_check(not scene.reveal.visible, "...nothing is shown in the dungeon")
 	var account := AccountStore.load_saved(TEST_ACCOUNT)
 	_check(scene.character.owned.size() - owned_before + account.pieces.size() + scene.chest_result.sold.size() == scene.chest_loot.gear.size(),
 		"the gear went to the character's own chest (or spilled to the account chest, or was sold)")
 	_check(scene.character.owned.size() - owned_before == scene.chest_loot.gear.size() - scene.chest_result.sold.size() - account.pieces.size(),
 		"...the character's chest first")
 	_check(account.gold == 37 + scene.chest_loot.gold, "...with the gold, paid once")
-	_check(scene.xp_banked > xp_before, "...and the chest's XP went to the character")
+	_check(scene.xp_banked > xp_before, "...and the run's XP went to the character")
 	var pieces := account.pieces.size()
 	var kept: int = account.gold
-	scene.reveal.close()
-	var went := []
-	scene.open_scene = func(path: String): went.append(path)
-	_check(scene._use_after_end(), "with the chest open, Use leaves")
-	_check(went.size() == 1 and went[0] == Dungeon.COURTYARD or went[0] == Dungeon.CHARACTERS, "...up the stair")
+	_check(scene._use_after_end() and went.size() == 2, "Use again leaves again")
+	_check(RunLoot.pending.size() == 1, "...without a second summary")
 	_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() == pieces, "nothing is given twice")
 	scene.queue_free()
-	# Leaving a cleared dungeon from anywhere breaks the chest first.
+	# Leaving a cleared dungeon from anywhere goes through the gate too.
+	RunLoot.pending.clear()
 	DungeonRun.current = DungeonRun.new(THEME, 2, 7, party)
 	var leaver = load("res://scenes/dungeon.tscn").instantiate()
 	root.add_child(leaver)
@@ -583,12 +587,10 @@ func _test_scene() -> void:
 	leaver.outcome_ticks = DungeonScene.END_DELAY_TICKS + 1
 	var left_to := []
 	leaver.open_scene = func(path: String): left_to.append(path)
-	_check(not leaver.runner.at_chest(0), "the player is away from the chest")
-	_check(not leaver._use_after_end() and left_to.is_empty(), "Use away from the chest does not leave at once")
-	_check(leaver.runner.chest_opened[0] and leaver.chest_loot != null and leaver.reveal.visible,
-		"...the chest was opened for the player and its loot shows")
-	leaver.reveal.close()
-	_check(leaver._use_after_end() and left_to.size() == 1, "...and Use leaves after")
+	_check(not leaver.runner.at_chest(0), "the player is away from the gate")
+	_check(leaver._use_after_end() and left_to.size() == 1, "Use away from the gate leaves")
+	_check(leaver.runner.chest_opened[0] and leaver.chest_loot != null and RunLoot.pending.size() == 1,
+		"...through the gate: the loot is settled and a summary waits")
 	leaver.queue_free()
 	kept = AccountStore.load_saved(TEST_ACCOUNT).gold
 	# A fallen character loses the gold.
@@ -601,6 +603,12 @@ func _test_scene() -> void:
 	lost._physics_process(1.0 / 60.0)
 	_check(lost.outcome == "fell" and lost.banked == 0, "falling loses the gold")
 	_check(AccountStore.load_saved(TEST_ACCOUNT).gold == kept, "...the account keeps what it had")
+	RunLoot.pending.clear()
+	lost.open_scene = func(_path: String): pass
+	lost._go_up()
+	_check(RunLoot.pending.size() == 1 and RunLoot.pending[0].loot.gear.is_empty(),
+		"leaving after a fall leaves an empty summary (the XP is kept)")
+	RunLoot.pending.clear()
 	lost.queue_free()
 	DungeonRun.current = null
 	Screen.courtyard_slot = -1

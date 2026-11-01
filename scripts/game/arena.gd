@@ -336,8 +336,8 @@ func _round_cleared(round_number: int) -> void:
 
 func _ask_decision(round_number: int, levels := 0) -> void:
 	view.banner = ""
-	_decision_label.text = ("Round %d cleared. Walk out to open your chest, or go on: the next round is harder and "
-		+ "its chest better, but falling loses it.%s") % [round_number, "\nLevel up! Visit the Trainer." if levels > 0 else ""]
+	_decision_label.text = ("Round %d cleared. Walk out to bring your loot home, or go on: the next round is harder and "
+		+ "its loot better, but falling loses it.%s") % [round_number, "\nLevel up! Visit the Trainer." if levels > 0 else ""]
 	_next.text = "Go on to round %d" % (round_number + 1)
 	_decision.visible = true
 	_next.grab_focus()
@@ -363,10 +363,10 @@ func cash_out() -> void:
 	var chest_xp := waves.chest_xp(rounds, character.level)
 	waves.kill_xp[0] += chest_xp
 	var levels := _bank_xp()
-	SoundPlayer.sfx(&"chest_open")
 	touch.release_all()
 	finish("cashed")
-	_reveal.show_loot(loot, result, chest_xp, levels)
+	RunLoot.push("Arena", loot, result, waves.kill_xp[0], levels_gained,
+		"Round %d cleared. You walked out of the Arena." % rounds)
 
 
 ## Adds the XP earned since the last time to the character and saves.
@@ -395,6 +395,9 @@ func finish(result: String) -> void:
 	touch.visible = false
 	_bank_xp()
 	view.banner_color = view.STYLE.grace
+	if result != "cashed":
+		RunLoot.push_none("Arena", 0, xp_gained, levels_gained,
+			"You fell in round %d. The loot is lost, the XP is kept." % (waves.rounds_cleared + 1))
 	view.banner = "Cashed out" if result == "cashed" else "Defeated"
 	SoundPlayer.sfx(&"jingle_victory" if result == "cashed" else &"jingle_defeat")
 

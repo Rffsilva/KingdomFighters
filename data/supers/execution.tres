@@ -36,4 +36,4 @@ invulnerable_from = 0
 invulnerable_frames = 23
 next_action = ExtResource("2_next_action")
 requires_strength = 42
-requires_precision = 42
+requires_dexterity = 42

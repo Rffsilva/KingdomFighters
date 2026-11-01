@@ -10,48 +10,48 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | Mana | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|---|
-| Viper Knife | Ranged | Prec 6 | 8 / 2 / 16 | 40% | 30 | A flick of a venom-coated knife that Poisons and Marks whoever it hits. | 6 8 6 1 2 0 1 6 0 | **30** |
+| Viper Knife | Ranged | Dex 6 | 8 / 2 / 16 | 40% | 30 | A flick of a venom-coated knife that Poisons and Marks whoever it hits. | 6 8 6 1 2 0 1 6 0 | **30** |
 | Shadow Cat | Magic | Int 6 | 12 / 2 / 20 | 5 x 9 | 40 | A cat made of shadow slips out of your cloak and claws at the nearest enemy, fast and relentless. | 9 6 10 2 2 7 1 4 0 | **41** |
-| Knifepoint Rush | Ranged | Prec 12 | 6 / 10 / 18 | 100% | 30 | Blinks forward blade first, untouchable, slipping through the enemy and cutting as you pass. | 3 8 4 3 4 0 4 2 0 | **28** |
+| Knifepoint Rush | Ranged | Dex 12 | 6 / 10 / 18 | 100% | 30 | Blinks forward blade first, untouchable, slipping through the enemy and cutting as you pass. | 3 8 4 3 4 0 4 2 0 | **28** |
 | Black Frost | Magic | Int 12 | 8 / 4 / 18 | 10 | 35 | A ring of black frost bursts around you, untouchable as it starts, and Slows everyone it touches. | 2 7 0 7 3 0 5 7 0 | **31** |
-| Thousand Cuts | Ranged | Prec 24 | 6 / 16 / 0 | 24% x 4 + 60 | 40 | Vanishes and reappears behind the enemy in a blur of steel: a flurry of cuts, then the Mark. | 7 7 3 5 4 0 5 6 0 | **37** |
+| Thousand Cuts | Ranged | Dex 24 | 6 / 16 / 0 | 24% x 4 + 60 | 40 | Vanishes and reappears behind the enemy in a blur of steel: a flurry of cuts, then the Mark. | 7 7 3 5 4 0 5 6 0 | **37** |
 | Serpent Coil | Magic | Int 24 | 14 / 2 / 22 | 8 x 4 | 40 | A spirit serpent glides after the nearest enemy, coils around them and holds them fast (Rooted). | 6 5 10 2 3 7 0 4 0 | **37** |
-| Wire Trap | Ranged | Prec 30 | 12 / 2 / 20 | 12% x 4 | 35 | Strings razor wire at the nearest enemy's feet for four seconds: whoever crosses it bleeds and is Marked. | 4 6 4 6 2 5 0 5 0 | **32** |
+| Wire Trap | Ranged | Dex 30 | 12 / 2 / 20 | 12% x 4 | 35 | Strings razor wire at the nearest enemy's feet for four seconds: whoever crosses it bleeds and is Marked. | 4 6 4 6 2 5 0 5 0 | **32** |
 | Umbral Step | Magic | Int 30 | 4 / 16 / 16 | - | 25 | Sinks into the floor and rises far ahead, untouchable, leaving a pool of shadow that Slows whoever steps in. | 5 9 5 4 0 5 0 7 0 | **35** |
-| Kunai Rain | Ranged | Prec 12 / Int 12 | 12 / 2 / 20 | 30% x 3 | 35 | Leaps up and fans a rain of kunai down on the nearest enemy, Marking them; shadow lingers where they fall. | 3 6 5 7 3 2 2 3 0 | **31** |
-| Raven Scout | Magic | Int 18 / Prec 18 | 10 / 2 / 20 | 6 x 5 | 35 | A raven circles you for five seconds, then dives at whatever comes near and Marks it. | 6 6 10 2 2 6 2 2 0 | **36** |
-| Death Lotus | Ranged | Prec 54 | 10 / 12 / 22 | 50% x 2 | 35 | Spins on one heel and lets knives fly in every direction: whoever they hit is Marked. | 3 6 0 8 3 0 5 3 3 | **31** |
+| Kunai Rain | Ranged | Dex 12 / Int 12 | 12 / 2 / 20 | 30% x 3 | 35 | Leaps up and fans a rain of kunai down on the nearest enemy, Marking them; shadow lingers where they fall. | 3 6 5 7 3 2 2 3 0 | **31** |
+| Raven Scout | Magic | Int 18 / Dex 18 | 10 / 2 / 20 | 6 x 5 | 35 | A raven circles you for five seconds, then dives at whatever comes near and Marks it. | 6 6 10 2 2 6 2 2 0 | **36** |
+| Death Lotus | Ranged | Dex 54 | 10 / 12 / 22 | 50% x 2 | 35 | Spins on one heel and lets knives fly in every direction: whoever they hit is Marked. | 3 6 0 8 3 0 5 3 3 | **31** |
 | Nightmare Cat | Magic | Int 48 | 14 / 2 / 22 | 10 x 10 | 40 | A great shadow panther pounces on the nearest enemy and mauls them; its bites Poison. | 10 5 10 3 3 8 3 5 3 | **50** |
-| Izuna Drop | Ranged | Prec 60 | 8 / 4 / 0 | 40% + 200 | 40 | Blinks onto the enemy, grabs them, spins up into the air and drives them into the floor. | 7 5 3 7 7 0 6 6 0 | **41** |
+| Izuna Drop | Ranged | Dex 60 | 8 / 4 / 0 | 40% + 200 | 40 | Blinks onto the enemy, grabs them, spins up into the air and drives them into the floor. | 7 5 3 7 7 0 6 6 0 | **41** |
 | Mist Veil | Magic | Int 60 | 14 / 2 / 22 | 6 x 8 | 40 | A thick freezing mist sits on the nearest enemy for four seconds: everyone inside is cut and Slowed. | 8 5 5 8 2 5 2 6 0 | **41** |
-| Assassinate | Ranged | Prec 84 | 10 / 2 / 26 | 260% | 40 | Appears behind the nearest enemy, untouchable, and drives the blade in: a huge hit that Marks for long. | 8 5 5 4 7 0 5 8 3 | **45** |
+| Assassinate | Ranged | Dex 84 | 10 / 2 / 26 | 260% | 40 | Appears behind the nearest enemy, untouchable, and drives the blade in: a huge hit that Marks for long. | 8 5 5 4 7 0 5 8 3 | **45** |
 | Viper Nest | Magic | Int 78 | 14 / 2 / 24 | 8 x 8 | 40 | Two shadow serpents slither out after the nearest enemies, biting and Poisoning for six seconds. | 10 4 10 2 2 7 2 5 0 | **42** |
-| Shadow Clones | Magic | Int 48 / Prec 36 | 10 / 2 / 20 | 12 x 6 | 40 | Splits into three shadow clones that circle you for five seconds, slashing whoever comes near and Marking them. | 10 6 10 3 3 6 4 4 3 | **49** |
-| Night Incarnate | Neutral | Int 54 / Prec 60 | 6 / 4 / 12 | - | 50 | Becomes the night itself: untouchable for a moment, then much faster on your feet and cheaper to fight. | 0 9 0 0 0 0 0 7 0 | **16** |
-| Ghost Kunai | Ranged | Prec 30 | 10 / 2 / 18 | 70% | 30 | Throws a kunai that splits in flight and pierces everything in a line, Marking them all. | 2 7 7 2 3 0 3 3 0 | **27** |
+| Shadow Clones | Magic | Int 48 / Dex 36 | 10 / 2 / 20 | 12 x 6 | 40 | Splits into three shadow clones that circle you for five seconds, slashing whoever comes near and Marking them. | 10 6 10 3 3 6 4 4 3 | **49** |
+| Night Incarnate | Neutral | Int 54 / Dex 60 | 6 / 4 / 12 | - | 50 | Becomes the night itself: untouchable for a moment, then much faster on your feet and cheaper to fight. | 0 9 0 0 0 0 0 7 0 | **16** |
+| Ghost Kunai | Ranged | Dex 30 | 10 / 2 / 18 | 70% | 30 | Throws a kunai that splits in flight and pierces everything in a line, Marking them all. | 2 7 7 2 3 0 3 3 0 | **27** |
 
 **Supers**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Blade Tornado | Ranged | Prec 24 | 10 / 2 / 24 | 30% x 8 | A whirlwind of knives orbits you for five seconds, shredding and Marking everyone it touches. | 8 5 10 2 3 6 4 6 | **44** |
+| Blade Tornado | Ranged | Dex 24 | 10 / 2 / 24 | 30% x 8 | A whirlwind of knives orbits you for five seconds, shredding and Marking everyone it touches. | 8 5 10 2 3 6 4 6 | **44** |
 | Raven Storm | Magic | Int 30 | 14 / 2 / 26 | 8 x 12 | A storm of ravens bursts from your cloak: two of them hunt the nearest enemies for eight seconds. | 10 4 10 2 3 8 2 4 | **43** |
-| Hidden Blade Barrage | Ranged | Prec 48 | 6 / 24 / 0 | 30% x 8 + 200 | Teleports in, a blinding barrage of thrusts from every side, then a final cut that Marks deep. | 10 6 4 5 7 0 9 8 | **49** |
+| Hidden Blade Barrage | Ranged | Dex 48 | 6 / 24 / 0 | 30% x 8 + 200 | Teleports in, a blinding barrage of thrusts from every side, then a final cut that Marks deep. | 10 6 4 5 7 0 9 8 | **49** |
 | Moonless Night | Magic | Int 54 | 14 / 2 / 26 | 8 x 12 | Darkness falls on the nearest enemy for five seconds: everyone inside is Slowed and cut by unseen blades. | 10 4 5 9 3 6 4 7 | **48** |
 | Hydra Venom | Magic | Int 72 | 14 / 2 / 26 | 10 x 12 | Three shadow serpents uncoil from the floor and hunt for eight seconds, Poisoning everything they bite. | 10 4 10 3 3 8 2 6 | **46** |
-| Hunting Wires | Ranged | Prec 66 | 10 / 2 / 26 | 60% | Lashes razor wire across the arena: it holds the nearest enemy fast (Rooted) and Marks them for long. | 2 5 8 3 6 0 7 8 | **39** |
-| Shadow Dance | Ranged | Prec 30 / Int 30 | 6 / 28 / 24 | 40% x 3 | Dashes from shadow to shadow across the arena, untouchable, cutting everyone in your path and leaving dark pools. | 9 6 7 6 4 5 3 8 | **48** |
+| Hunting Wires | Ranged | Dex 66 | 10 / 2 / 26 | 60% | Lashes razor wire across the arena: it holds the nearest enemy fast (Rooted) and Marks them for long. | 2 5 8 3 6 0 7 8 | **39** |
+| Shadow Dance | Ranged | Dex 30 / Int 30 | 6 / 28 / 24 | 40% x 3 | Dashes from shadow to shadow across the arena, untouchable, cutting everyone in your path and leaving dark pools. | 9 6 7 6 4 5 3 8 | **48** |
 | Frozen Hour | Magic | Int 84 | 12 / 2 / 28 | 10 x 8 | Time seems to freeze: a field of black ice around you holds everyone in it (Rooted) and cuts them for four seconds. | 10 4 0 10 5 5 3 4 | **41** |
-| Final Contract | Ranged | Prec 84 | 10 / 2 / 28 | 320% | Seals the contract: a blink, one perfect cut through the enemy and a Mark the whole party feeds on. | 9 4 5 4 8 0 6 9 | **45** |
-| Nine Tails | Magic | Int 60 / Prec 48 | 12 / 2 / 26 | 12 x 12 | A great shadow fox circles you, its nine tails lashing everything near for six seconds and Marking it. | 10 4 10 4 4 7 5 5 | **49** |
+| Final Contract | Ranged | Dex 84 | 10 / 2 / 28 | 320% | Seals the contract: a blink, one perfect cut through the enemy and a Mark the whole party feeds on. | 9 4 5 4 8 0 6 9 | **45** |
+| Nine Tails | Magic | Int 60 / Dex 48 | 12 / 2 / 26 | 12 x 12 | A great shadow fox circles you, its nine tails lashing everything near for six seconds and Marking it. | 10 4 10 4 4 7 5 5 | **49** |
 
 **Ultimates**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Thousand Shadows | Ranged | Prec 54 | 6 / 40 / 0 | 40% x 8 + 200 | A thousand shadows of you strike at once from every side, untouchable, then you reappear and Mark everyone. | 10 5 0 10 8 0 10 9 | **52** |
+| Thousand Shadows | Ranged | Dex 54 | 6 / 40 / 0 | 40% x 8 + 200 | A thousand shadows of you strike at once from every side, untouchable, then you reappear and Mark everyone. | 10 5 0 10 8 0 10 9 | **52** |
 | Night Parade | Magic | Int 84 | 10 / 2 / 26 | 14 x 18 | The night parade marches out: two great shadow beasts hunt every enemy for twelve seconds. | 10 5 10 4 4 10 3 6 | **52** |
-| Eclipse | Magic | Int 78 / Prec 78 | 10 / 2 / 28 | 14 x 14 | Swallows the sun: a vast black eclipse sits on the arena for six seconds, freezing and cutting everyone, every hit Marking them. | 10 4 5 10 6 7 4 8 | **54** |
+| Eclipse | Magic | Int 78 / Dex 78 | 10 / 2 / 28 | 14 x 14 | Swallows the sun: a vast black eclipse sits on the arena for six seconds, freezing and cutting everyone, every hit Marking them. | 10 4 5 10 6 7 4 8 | **54** |
 
 ## Barbarian
 
@@ -253,46 +253,46 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Skill | Type | Requires | SF / AF / RF | Damage | Mana | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|---|
 | Arena Rush | Melee | Str 6 | 12 / 10 / 22 | 80% | 40 | Charges shoulder first, Hyperarmored, and knocks the enemy off balance (Staggered). | 3 5 4 5 4 0 6 8 3 | **38** |
-| Hatchet Toss | Ranged | Prec 6 | 10 / 2 / 18 | 60% | 30 | Spins a hatchet at the enemy that Marks it for the crowd. | 2 7 7 2 3 0 3 3 0 | **27** |
-| Retiarius Net | Ranged | Prec 12 | 12 / 2 / 20 | 30% | 30 | Casts a weighted net that tangles the enemy where they stand (Rooted). | 1 6 6 4 3 0 0 4 0 | **24** |
+| Hatchet Toss | Ranged | Dex 6 | 10 / 2 / 18 | 60% | 30 | Spins a hatchet at the enemy that Marks it for the crowd. | 2 7 7 2 3 0 3 3 0 | **27** |
+| Retiarius Net | Ranged | Dex 12 | 12 / 2 / 20 | 30% | 30 | Casts a weighted net that tangles the enemy where they stand (Rooted). | 1 6 6 4 3 0 0 4 0 | **24** |
 | Gut Cleave | Melee | Str 12 | 12 / 4 / 22 | 110% | 30 | A rising cleave that opens a bleeding wound and lifts the enemy off their feet. | 6 5 1 4 5 0 5 4 0 | **30** |
 | Whirling Halberd | Melee | Str 30 | 12 / 24 / 26 | 45% x 3 | 35 | Spins the halberd around you three times, Hyperarmored, cutting everyone in reach (Bleeding). | 6 4 0 8 4 0 4 7 3 | **36** |
-| Javelin Pin | Ranged | Prec 30 | 16 / 2 / 22 | 110% | 30 | Hurls a javelin that pins the target to the ground (Rooted) and Marks it. | 4 4 8 2 4 0 2 6 0 | **30** |
-| Trident Hook | Ranged | Prec 24 | 12 / 2 / 20 | 50% | 30 | Snags the enemy with a hook on a chain and reels them in for the kill. | 1 6 6 2 5 0 8 0 0 | **28** |
+| Javelin Pin | Ranged | Dex 30 | 16 / 2 / 22 | 110% | 30 | Hurls a javelin that pins the target to the ground (Rooted) and Marks it. | 4 4 8 2 4 0 2 6 0 | **30** |
+| Trident Hook | Ranged | Dex 24 | 12 / 2 / 20 | 50% | 30 | Snags the enemy with a hook on a chain and reels them in for the kill. | 1 6 6 2 5 0 8 0 0 | **28** |
 | Crowd Pleaser | Neutral | Str 24 | 10 / 4 / 14 | - | 25 | Raises your weapon to the crowd and roars: harder hits and steadier footing for a while. | 0 8 0 0 0 0 0 5 0 | **13** |
-| Sand Kick | Neutral | Prec 24 | 8 / 4 / 18 | 10 | 30 | Kicks sand in the enemy's eyes and hops back: they're Slowed and Marked. | 2 7 0 6 3 0 3 7 0 | **28** |
+| Sand Kick | Neutral | Dex 24 | 8 / 4 / 18 | 10 | 30 | Kicks sand in the enemy's eyes and hops back: they're Slowed and Marked. | 2 7 0 6 3 0 3 7 0 | **28** |
 | Executioner Drop | Melee | Str 30 | 18 / 4 / 26 | 200% | 40 | Jumps and brings the halberd down from above, Hyperarmored, in a crushing chop. | 6 3 4 5 6 0 5 5 3 | **37** |
-| Champion's Gambit | Melee | Str 30 / Prec 30 | 10 / 6 / 0 | 90% + 50 x 2 | 40 | A Hyperarmored lunge that Marks the enemy, then a spin that cuts everything near. | 7 5 4 7 5 0 5 7 3 | **43** |
+| Champion's Gambit | Melee | Str 30 / Dex 30 | 10 / 6 / 0 | 90% + 50 x 2 | 40 | A Hyperarmored lunge that Marks the enemy, then a spin that cuts everything near. | 7 5 4 7 5 0 5 7 3 | **43** |
 | Bloodsand Maelstrom | Melee | Str 54 | 12 / 30 / 26 | 45% x 3 | 40 | A walking whirlwind of axe blades, Hyperarmored, that drags foes in and leaves them bleeding. | 6 4 2 8 4 0 4 7 6 | **41** |
-| Volley of Axes | Ranged | Prec 54 | 12 / 2 / 22 | 70% x 3 | 40 | Throws three axes in a spread that cut everything they cross (Bleeding). | 7 5 7 5 3 0 3 4 3 | **37** |
-| Caltrop Ring | Ranged | Prec 48 | 10 / 2 / 20 | 15% x 5 | 35 | Scatters caltrops in a ring around you that stay five seconds, Slowing and Marking whoever steps on them. | 2 6 0 8 2 6 0 7 0 | **31** |
+| Volley of Axes | Ranged | Dex 54 | 12 / 2 / 22 | 70% x 3 | 40 | Throws three axes in a spread that cut everything they cross (Bleeding). | 7 5 7 5 3 0 3 4 3 | **37** |
+| Caltrop Ring | Ranged | Dex 48 | 10 / 2 / 20 | 15% x 5 | 35 | Scatters caltrops in a ring around you that stay five seconds, Slowing and Marking whoever steps on them. | 2 6 0 8 2 6 0 7 0 | **31** |
 | Colossus Overhead | Melee | Str 60 | 22 / 4 / 28 | 260% | 40 | A huge overhead chop, Hyperarmored, that splits the floor in front of you. | 7 1 1 5 7 0 6 8 6 | **41** |
-| Thumbs Down | Melee | Str 48 / Prec 36 | 12 / 4 / 0 | 120% + 200 | 40 | The crowd decides: a Marked enemy is cut down by a rising cleave and a crushing chop. | 9 4 1 5 7 0 7 6 6 | **45** |
-| Hurricane Throw | Ranged | Prec 78 | 10 / 2 / 22 | 50% x 6 | 40 | Two spinning axes circle you for four seconds, cutting and Marking anything that comes near. | 8 6 10 3 3 5 3 3 3 | **44** |
+| Thumbs Down | Melee | Str 48 / Dex 36 | 12 / 4 / 0 | 120% + 200 | 40 | The crowd decides: a Marked enemy is cut down by a rising cleave and a crushing chop. | 9 4 1 5 7 0 7 6 6 | **45** |
+| Hurricane Throw | Ranged | Dex 78 | 10 / 2 / 22 | 50% x 6 | 40 | Two spinning axes circle you for four seconds, cutting and Marking anything that comes near. | 8 6 10 3 3 5 3 3 3 | **44** |
 | Unyielding | Neutral | Str 78 | 6 / 4 / 12 | - | 35 | Fights through anything: a short Hyperarmor, then harder hits and a big poise for a while. | 0 9 0 0 0 0 0 8 0 | **17** |
-| Emperor's Decree | Melee | Str 60 / Prec 54 | 10 / 16 / 26 | 160% | 50 | A Hyperarmored dash through the whole crowd that Marks every enemy it cuts. | 7 5 6 6 6 0 5 9 6 | **50** |
+| Emperor's Decree | Melee | Str 60 / Dex 54 | 10 / 16 / 26 | 160% | 50 | A Hyperarmored dash through the whole crowd that Marks every enemy it cuts. | 7 5 6 6 6 0 5 9 6 | **50** |
 
 **Supers**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
 | Spinning Titan | Melee | Str 24 | 10 / 36 / 26 | 45% x 6 | A Hyperarmored, spinning advance across the arena that shreds everything it passes. | 8 5 5 8 4 0 4 7 | **41** |
-| Rain of Spears | Ranged | Prec 30 | 12 / 2 / 26 | 50% x 6 | Javelins rain on the nearest enemy for three seconds, pinning and Marking all under them. | 8 4 6 8 4 4 2 6 | **42** |
-| Lion Tamer | Ranged | Prec 48 | 8 / 2 / 0 | 60% + 200 | A crack of a chain that wraps the enemy, drags them in, Roots and Marks them. | 7 5 6 5 7 0 10 8 | **48** |
+| Rain of Spears | Ranged | Dex 30 | 12 / 2 / 26 | 50% x 6 | Javelins rain on the nearest enemy for three seconds, pinning and Marking all under them. | 8 4 6 8 4 4 2 6 | **42** |
+| Lion Tamer | Ranged | Dex 48 | 8 / 2 / 0 | 60% + 200 | A crack of a chain that wraps the enemy, drags them in, Roots and Marks them. | 7 5 6 5 7 0 10 8 | **48** |
 | Arena Quake | Melee | Str 54 | 16 / 4 / 28 | 200% | Slams the halberd into the sand, Hyperarmored: a quake throws everyone around you away. | 6 3 0 10 7 0 9 8 | **43** |
-| Hundred Cuts | Melee | Str 30 / Prec 30 | 6 / 24 / 0 | 40% x 6 + 150 | A blur of axe cuts on one enemy, Hyperarmored, then a throw that Marks it as it flies. | 10 6 6 5 7 0 9 8 | **51** |
-| Net and Trident | Ranged | Prec 66 | 10 / 2 / 0 | 30% x 3 + 240 | A wide net that Roots everyone it catches, followed by a javelin that pierces them all. | 10 5 8 7 7 0 6 6 | **49** |
+| Hundred Cuts | Melee | Str 30 / Dex 30 | 6 / 24 / 0 | 40% x 6 + 150 | A blur of axe cuts on one enemy, Hyperarmored, then a throw that Marks it as it flies. | 10 6 6 5 7 0 9 8 | **51** |
+| Net and Trident | Ranged | Dex 66 | 10 / 2 / 0 | 30% x 3 + 240 | A wide net that Roots everyone it catches, followed by a javelin that pierces them all. | 10 5 8 7 7 0 6 6 | **49** |
 | Glory Charge | Melee | Str 72 | 8 / 30 / 28 | 60% x 3 | Charges across the arena, Hyperarmored, carrying the first enemy and slamming them into the wall. | 6 5 8 6 7 0 3 7 | **42** |
-| Death From Above | Ranged | Prec 84 | 8 / 24 / 26 | 60% x 4 | Leaps high, untouchable, and throws a storm of axes down in a ring that Marks everything. | 7 5 0 9 5 0 4 5 | **35** |
-| Colosseum Finale | Melee | Str 60 / Prec 60 | 8 / 30 / 0 | 50% x 3 + 320 | The crowd roars: a Hyperarmored triple spin, then one great Marking cleave. | 10 5 2 8 8 0 10 9 | **52** |
+| Death From Above | Ranged | Dex 84 | 8 / 24 / 26 | 60% x 4 | Leaps high, untouchable, and throws a storm of axes down in a ring that Marks everything. | 7 5 0 9 5 0 4 5 | **35** |
+| Colosseum Finale | Melee | Str 60 / Dex 60 | 8 / 30 / 0 | 50% x 3 + 320 | The crowd roars: a Hyperarmored triple spin, then one great Marking cleave. | 10 5 2 8 8 0 10 9 | **52** |
 
 **Ultimates**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
 | Titan of the Arena | Melee | Str 54 | 6 / 40 / 0 | 50% x 5 + 300 | Becomes a titan: a long Hyperarmored rampage of spins across the sand, then a quake. | 10 5 6 10 9 0 10 9 | **59** |
-| Hunt of the Beasts | Ranged | Prec 84 | 6 / 2 / 26 | 60% x 6 | Releases the arena's hunting nets and javelins: everything nearby is Rooted, Marked and pierced. | 8 6 0 10 7 3 3 8 | **45** |
-| Ave Imperator | Melee | Str 78 / Prec 78 | 6 / 2 / 20 | 120% + 120 + 500 | Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a Hyperarmored dash and a final beheading cleave. | 10 5 6 7 10 0 10 10 | **58** |
+| Hunt of the Beasts | Ranged | Dex 84 | 6 / 2 / 26 | 60% x 6 | Releases the arena's hunting nets and javelins: everything nearby is Rooted, Marked and pierced. | 8 6 0 10 7 3 3 8 | **45** |
+| Ave Imperator | Melee | Str 78 / Dex 78 | 6 / 2 / 20 | 120% + 120 + 500 | Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a Hyperarmored dash and a final beheading cleave. | 10 5 6 7 10 0 10 10 | **58** |
 
 ## Monk
 
@@ -300,47 +300,47 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | Mana | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|---|
-| Crane's Hook | Ranged | Prec 6 | 12 / 4 / 20 | 80% | 30 | Hooks the scythe's blade behind the enemy and yanks them right up to you, Marked. | 3 6 2 3 4 0 6 3 3 | **30** |
+| Crane's Hook | Ranged | Dex 6 | 12 / 4 / 20 | 80% | 30 | Hooks the scythe's blade behind the enemy and yanks them right up to you, Marked. | 3 6 2 3 4 0 6 3 3 | **30** |
 | Temple Bell | Holy | Spirit 6 | 12 / 4 / 22 | 16 | 30 | Strikes the air like a temple bell, untouchable as it rings: a ring of light knocks close foes away and mends you. | 4 5 0 6 3 0 6 3 0 | **27** |
-| Chain Sash Lash | Ranged | Prec 12 | 10 / 2 / 18 | 50% | 25 | Whips the chain sash out at a distance; it wraps the target's legs, roots them and Marks them. | 1 7 4 1 2 0 2 5 0 | **22** |
+| Chain Sash Lash | Ranged | Dex 12 | 10 / 2 / 18 | 50% | 25 | Whips the chain sash out at a distance; it wraps the target's legs, roots them and Marks them. | 1 7 4 1 2 0 2 5 0 | **22** |
 | Saffron Ember | Holy | Spirit 12 | 12 / 2 / 18 | 16 | 30 | Flicks a burning prayer flame across the floor that sets the target Burning. | 6 6 6 2 3 0 3 3 0 | **29** |
-| Moon Fang | Ranged | Prec 24 | 12 / 2 / 20 | 90% | 30 | Swings the scythe so fast the arc flies off as a crescent of ki, cutting through everything in a line. | 3 6 6 4 4 0 4 3 0 | **30** |
-| Scythe Vault | Ranged | Prec 30 | 10 / 10 / 20 | 120% | 35 | Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way. | 4 6 5 5 5 0 5 2 3 | **35** |
+| Moon Fang | Ranged | Dex 24 | 12 / 2 / 20 | 90% | 30 | Swings the scythe so fast the arc flies off as a crescent of ki, cutting through everything in a line. | 3 6 6 4 4 0 4 3 0 | **30** |
+| Scythe Vault | Ranged | Dex 30 | 10 / 10 / 20 | 120% | 35 | Pole-vaults forward on the scythe, untouchable in the air, slicing through everyone in the way. | 4 6 5 5 5 0 5 2 3 | **35** |
 | Incense Trail | Holy | Spirit 24 | 6 / 18 / 18 | - | 25 | Walks a quick circle of prayer: burning incense stays on the floor behind you, and your steps mend you. | 9 8 3 4 0 6 0 4 0 | **34** |
 | Storm Lotus | Holy | Spirit 30 | 16 / 4 / 22 | 40 | 40 | Calls a bolt of heaven's lightning down on the nearest enemy, Staggering whoever stands there. | 7 4 5 5 4 0 3 6 3 | **37** |
-| Harvest Moon | Ranged | Prec 12 / Spirit 12 | 14 / 6 / 24 | 90% | 35 | A full circle of the scythe along the floor that drags foes in, Staggers and Marks them, and mends you. | 3 4 0 7 4 0 4 7 3 | **32** |
-| Lotus Breath | Neutral | Prec 18 / Spirit 18 | 10 / 4 / 16 | - | 25 | A calm breath that refills your Stamina and lightens your step for a few seconds. | 0 7 0 0 0 0 0 4 0 | **11** |
-| Reaper's Waltz | Ranged | Prec 54 | 10 / 22 / 0 | 44% x 3 + 110 | 40 | Dances through foes spinning the scythe like a wheel, cutting again and again, then a last cut that Marks. | 7 6 4 7 5 0 7 7 6 | **49** |
+| Harvest Moon | Ranged | Dex 12 / Spirit 12 | 14 / 6 / 24 | 90% | 35 | A full circle of the scythe along the floor that drags foes in, Staggers and Marks them, and mends you. | 3 4 0 7 4 0 4 7 3 | **32** |
+| Lotus Breath | Neutral | Dex 18 / Spirit 18 | 10 / 4 / 16 | - | 25 | A calm breath that refills your Stamina and lightens your step for a few seconds. | 0 7 0 0 0 0 0 4 0 | **11** |
+| Reaper's Waltz | Ranged | Dex 54 | 10 / 22 / 0 | 44% x 3 + 110 | 40 | Dances through foes spinning the scythe like a wheel, cutting again and again, then a last cut that Marks. | 7 6 4 7 5 0 7 7 6 | **49** |
 | Heaven's Tether | Holy | Spirit 48 | 16 / 2 / 24 | 26 | 40 | Throws a lance of light far ahead; it binds the target and drags them back toward you, mending you as it lands. | 6 4 8 2 5 0 8 5 3 | **41** |
 | Sunrise Wheel | Holy | Spirit 60 | 14 / 2 / 24 | 8 x 6 | 40 | A wheel of holy fire spins around you for four seconds, burning everything that comes near. | 9 4 10 3 3 5 5 3 3 | **45** |
-| Death Sentence | Ranged | Prec 60 | 14 / 2 / 24 | 160% | 40 | Points the scythe at the nearest enemy and passes sentence: a crescent of ki falls on them and Marks them for long. | 5 4 5 6 5 0 4 6 3 | **38** |
-| Crescent Moon Flash | Ranged | Prec 84 | 8 / 4 / 26 | 60% x 1 | 40 | Flash steps behind the enemy, untouchable, and three crescents of ki cross where they stood. | 2 5 4 8 5 0 5 5 3 | **37** |
+| Death Sentence | Ranged | Dex 60 | 14 / 2 / 24 | 160% | 40 | Points the scythe at the nearest enemy and passes sentence: a crescent of ki falls on them and Marks them for long. | 5 4 5 6 5 0 4 6 3 | **38** |
+| Crescent Moon Flash | Ranged | Dex 84 | 8 / 4 / 26 | 60% x 1 | 40 | Flash steps behind the enemy, untouchable, and three crescents of ki cross where they stood. | 2 5 4 8 5 0 5 5 3 | **37** |
 | Thousand Prayers | Holy | Spirit 78 | 16 / 2 / 26 | 12 x 6 | 40 | A thousand hands of light strike the area ahead, Staggering everyone in it, and the prayer mends you. | 10 3 4 8 5 1 4 7 6 | **48** |
-| Soul Lantern | Holy | Prec 36 / Spirit 48 | 12 / 2 / 22 | 8 x 5 | 40 | Hangs a soul lantern on the scythe: three spirit flames orbit you, Marking and burning foes, mending you. | 8 5 10 2 3 6 4 5 3 | **46** |
-| Enlightenment | Neutral | Prec 60 / Spirit 54 | 10 / 4 / 14 | - | 50 | Opens the third eye: faster moves and steps, and a little more damage on every hit for a while. | 0 8 0 0 0 0 0 5 0 | **13** |
+| Soul Lantern | Holy | Dex 36 / Spirit 48 | 12 / 2 / 22 | 8 x 5 | 40 | Hangs a soul lantern on the scythe: three spirit flames orbit you, Marking and burning foes, mending you. | 8 5 10 2 3 6 4 5 3 | **46** |
+| Enlightenment | Neutral | Dex 60 / Spirit 54 | 10 / 4 / 14 | - | 50 | Opens the third eye: faster moves and steps, and a little more damage on every hit for a while. | 0 8 0 0 0 0 0 5 0 | **13** |
 | Bell of Judgment | Holy | Spirit 30 | 16 / 2 / 22 | 30 | 40 | A great bronze bell of light drops on the nearest enemy and rings, Staggering everyone near. | 6 4 5 7 5 0 6 6 3 | **42** |
 
 **Supers**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Moon Reaver | Ranged | Prec 24 | 14 / 2 / 26 | 160% x 3 | A giant crescent of black ki tears forward across the arena, cutting and Marking everything in its path. | 10 4 7 6 6 0 6 5 | **44** |
+| Moon Reaver | Ranged | Dex 24 | 14 / 2 / 26 | 160% x 3 | A giant crescent of black ki tears forward across the arena, cutting and Marking everything in its path. | 10 4 7 6 6 0 6 5 | **44** |
 | Temple of Dawn | Holy | Spirit 30 | 14 / 2 / 26 | 8 x 10 | Raises a temple of light around you for five seconds: foes inside burn, and you are mended greatly. | 10 4 0 9 3 6 5 6 | **43** |
-| Reaping Season | Ranged | Prec 48 | 10 / 2 / 24 | 24% x 8 | Crescents of ki orbit you for six seconds, reaping and Marking whoever comes close. | 6 5 10 3 3 7 4 4 | **42** |
+| Reaping Season | Ranged | Dex 48 | 10 / 2 / 24 | 24% x 8 | Crescents of ki orbit you for six seconds, reaping and Marking whoever comes close. | 6 5 10 3 3 7 4 4 | **42** |
 | Heaven's Thunder | Holy | Spirit 54 | 16 / 2 / 26 | 16 x 9 | Opens heaven's gate over the nearest enemy: lightning rains on the area for three seconds. | 10 3 5 9 5 4 3 6 | **45** |
-| Chain of Heaven | Ranged | Prec 66 | 10 / 2 / 26 | 70% | The chain sash flies out and wraps everyone in a line: Rooted, dragged in and Marked. | 2 5 8 3 6 0 8 7 | **39** |
+| Chain of Heaven | Ranged | Dex 66 | 10 / 2 / 26 | 70% | The chain sash flies out and wraps everyone in a line: Rooted, dragged in and Marked. | 2 5 8 3 6 0 8 7 | **39** |
 | Nirvana Wheel | Holy | Spirit 72 | 12 / 6 / 26 | 80 | The wheel of rebirth turns: a ring of holy fire throws every enemy back, Burning, and mends you and every ally inside. | 10 4 0 10 6 0 9 6 | **45** |
-| Harvest of Souls | Ranged | Prec 36 / Spirit 30 | 8 / 26 / 24 | 50% x 3 | Vaults across the arena reaping everyone in reach, Marking them, and each soul taken mends you. | 5 6 7 6 5 0 3 5 | **37** |
-| Final Judgment | Ranged | Prec 84 | 10 / 2 / 28 | 320% | One flawless cut, untouchable: the world splits along the scythe's arc and Marks the enemy for long. | 8 4 2 4 8 0 7 8 | **41** |
-| Hundred Hand Prayer | Holy | Prec 60 / Spirit 60 | 6 / 24 / 0 | 20 x 8 + 160 | A hundred hands of light pummel the enemy ahead, then the last one Marks them while the prayer mends you. | 10 6 1 6 7 0 10 6 | **46** |
+| Harvest of Souls | Ranged | Dex 36 / Spirit 30 | 8 / 26 / 24 | 50% x 3 | Vaults across the arena reaping everyone in reach, Marking them, and each soul taken mends you. | 5 6 7 6 5 0 3 5 | **37** |
+| Final Judgment | Ranged | Dex 84 | 10 / 2 / 28 | 320% | One flawless cut, untouchable: the world splits along the scythe's arc and Marks the enemy for long. | 8 4 2 4 8 0 7 8 | **41** |
+| Hundred Hand Prayer | Holy | Dex 60 / Spirit 60 | 6 / 24 / 0 | 20 x 8 + 160 | A hundred hands of light pummel the enemy ahead, then the last one Marks them while the prayer mends you. | 10 6 1 6 7 0 10 6 | **46** |
 
 **Ultimates**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Black Moon | Ranged | Prec 54 | 12 / 2 / 0 | 300% + 10 | Releases everything: a black crescent moon falls on the arena, then lingers, cutting and Marking for five seconds. | 9 4 0 10 9 6 8 9 | **55** |
+| Black Moon | Ranged | Dex 54 | 12 / 2 / 0 | 300% + 10 | Releases everything: a black crescent moon falls on the arena, then lingers, cutting and Marking for five seconds. | 9 4 0 10 9 6 8 9 | **55** |
 | Palm of Heaven | Holy | Spirit 84 | 18 / 4 / 30 | 360 | A colossal palm of light comes down on the nearest enemy, crushing everything under it, and mends you greatly. | 10 2 5 10 9 0 7 9 | **52** |
-| Samsara | Holy | Prec 78 / Spirit 78 | 10 / 2 / 28 | 16 x 12 | The wheel of life and death: holy flames and crescents of ki circle you for eight seconds, Marking and burning, mending you as they cut. | 10 4 10 3 5 8 5 7 | **52** |
+| Samsara | Holy | Dex 78 / Spirit 78 | 10 / 2 / 28 | 16 x 12 | The wheel of life and death: holy flames and crescents of ki circle you for eight seconds, Marking and burning, mending you as they cut. | 10 4 10 3 5 8 5 7 | **52** |
 
 ## Ranger
 
@@ -348,47 +348,47 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | Mana | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|---|
-| Hunter's Mark | Ranged | Prec 6 | 8 / 2 / 16 | 40% | 30 | A fast flicked knife that Marks the target: the whole party hits it harder for six seconds. | 1 8 8 1 2 0 2 4 0 | **26** |
-| Backflip Shot | Ranged | Prec 6 | 4 / 2 / 18 | 50% | 30 | Backflips out of reach, untouchable, and fires a shot on the way. | 1 8 7 1 3 0 3 1 0 | **24** |
-| Snare Wire | Ranged | Prec 12 | 10 / 2 / 18 | 30% | 30 | Throws a weighted wire that wraps the enemy's legs (Rooted). | 1 7 7 2 3 0 0 4 0 | **24** |
-| Shadow Step | Neutral | Prec 12 | 2 / 10 / 12 | - | 20 | Vanishes and reappears a few steps ahead, untouchable the whole way. | 0 10 4 0 0 0 0 3 0 | **17** |
-| Mark for Death | Ranged | Prec 24 | 18 / 2 / 22 | 60% | 30 | A slow, careful shot that pins the target (Rooted) and Marks it deep: the whole party hits it much harder. | 2 4 8 1 4 0 2 6 0 | **27** |
-| Fan of Blades | Ranged | Prec 24 | 10 / 2 / 18 | 35% x 2 | 35 | Throws five knives in a wide fan that leave everything they cut Bleeding. | 5 7 6 6 2 0 2 4 0 | **32** |
-| Venom Trap | Ranged | Prec 30 | 12 / 2 / 18 | 20% x 5 | 35 | Tosses a trap at the nearest enemy that stays five seconds, Poisoning whoever steps in it. | 7 6 5 5 2 6 0 5 0 | **36** |
-| Rolling Volley | Ranged | Prec 24 | 4 / 2 / 18 | 35% x 3 | 30 | Rolls forward through enemies, untouchable, and shoots three times as you come up. | 3 8 7 1 2 0 2 2 0 | **25** |
-| Hamstring Bolt | Ranged | Prec 30 | 10 / 2 / 18 | 50% | 30 | A low shot at the legs that Slows the target and Marks it for the party. | 1 7 8 1 3 0 2 7 0 | **29** |
-| Falcon Dive | Ranged | Prec 24 | 6 / 4 / 18 | 90% | 30 | Leaps over the enemy and stabs down from above, untouchable in the air, landing behind them. | 3 8 5 5 3 0 3 2 0 | **29** |
-| Thousand Needles | Ranged | Prec 54 | 10 / 2 / 20 | 18% x 8 | 30 | A blur of needles that hits the target eight times in a heartbeat and Marks it. | 5 6 7 2 3 0 2 4 0 | **29** |
-| Afterimage Strike | Ranged | Prec 48 | 4 / 10 / 18 | 110% | 35 | Dashes through the enemy so fast you leave an afterimage, cutting them on the way (Bleeding). | 6 8 6 5 3 0 2 5 0 | **35** |
-| Chakram Storm | Ranged | Prec 54 | 10 / 2 / 20 | 25% x 6 | 40 | Two chakrams circle you, cutting anything that comes near for four seconds. | 7 6 10 2 2 5 3 4 0 | **39** |
-| Poison Cloud | Ranged | Prec 60 | 14 / 2 / 20 | 15% x 4 | 35 | Shoots a gas arrow at the nearest enemy; the cloud stays four seconds, Poisoning and Marking all inside. | 6 5 5 7 2 5 0 6 0 | **36** |
-| Ghost Feint | Neutral | Prec 54 | 2 / 14 / 10 | - | 30 | A feint that leaves the enemy swinging at nothing: untouchable for a moment, then faster and cheaper for a while. | 0 10 0 0 0 0 0 4 0 | **14** |
-| Dead Aim | Ranged | Prec 78 | 20 / 2 / 22 | 200% x 4 | 40 | Aims for one breath and fires a piercing shot across the arena that Marks everything it goes through. | 10 3 10 2 5 0 5 5 3 | **43** |
-| Hunting Ground | Ranged | Prec 72 | 4 / 16 / 18 | - | 25 | Scatters caltrops along your dash; the trail stays five seconds, cutting and Slowing whoever crosses it. | 6 8 5 3 0 7 0 7 0 | **36** |
-| Tempest Step | Ranged | Prec 84 | 4 / 8 / 0 | 60% + 60 + 90 | 40 | Blinks back and forth through the enemy three times, untouchable, cutting each pass. | 7 8 5 5 5 0 5 6 0 | **41** |
-| Moment of the Hunt | Ranged | Prec 108 | 4 / 10 / 14 | 120% | 45 | Time slows for you: a dash that Marks the prey deeply and leaves you blindingly fast for a while. | 4 9 5 5 4 0 2 9 0 | **38** |
+| Hunter's Mark | Ranged | Dex 6 | 8 / 2 / 16 | 40% | 30 | A fast flicked knife that Marks the target: the whole party hits it harder for six seconds. | 1 8 8 1 2 0 2 4 0 | **26** |
+| Backflip Shot | Ranged | Dex 6 | 4 / 2 / 18 | 50% | 30 | Backflips out of reach, untouchable, and fires a shot on the way. | 1 8 7 1 3 0 3 1 0 | **24** |
+| Snare Wire | Ranged | Dex 12 | 10 / 2 / 18 | 30% | 30 | Throws a weighted wire that wraps the enemy's legs (Rooted). | 1 7 7 2 3 0 0 4 0 | **24** |
+| Shadow Step | Neutral | Dex 12 | 2 / 10 / 12 | - | 20 | Vanishes and reappears a few steps ahead, untouchable the whole way. | 0 10 4 0 0 0 0 3 0 | **17** |
+| Mark for Death | Ranged | Dex 24 | 18 / 2 / 22 | 60% | 30 | A slow, careful shot that pins the target (Rooted) and Marks it deep: the whole party hits it much harder. | 2 4 8 1 4 0 2 6 0 | **27** |
+| Fan of Blades | Ranged | Dex 24 | 10 / 2 / 18 | 35% x 2 | 35 | Throws five knives in a wide fan that leave everything they cut Bleeding. | 5 7 6 6 2 0 2 4 0 | **32** |
+| Venom Trap | Ranged | Dex 30 | 12 / 2 / 18 | 20% x 5 | 35 | Tosses a trap at the nearest enemy that stays five seconds, Poisoning whoever steps in it. | 7 6 5 5 2 6 0 5 0 | **36** |
+| Rolling Volley | Ranged | Dex 24 | 4 / 2 / 18 | 35% x 3 | 30 | Rolls forward through enemies, untouchable, and shoots three times as you come up. | 3 8 7 1 2 0 2 2 0 | **25** |
+| Hamstring Bolt | Ranged | Dex 30 | 10 / 2 / 18 | 50% | 30 | A low shot at the legs that Slows the target and Marks it for the party. | 1 7 8 1 3 0 2 7 0 | **29** |
+| Falcon Dive | Ranged | Dex 24 | 6 / 4 / 18 | 90% | 30 | Leaps over the enemy and stabs down from above, untouchable in the air, landing behind them. | 3 8 5 5 3 0 3 2 0 | **29** |
+| Thousand Needles | Ranged | Dex 54 | 10 / 2 / 20 | 18% x 8 | 30 | A blur of needles that hits the target eight times in a heartbeat and Marks it. | 5 6 7 2 3 0 2 4 0 | **29** |
+| Afterimage Strike | Ranged | Dex 48 | 4 / 10 / 18 | 110% | 35 | Dashes through the enemy so fast you leave an afterimage, cutting them on the way (Bleeding). | 6 8 6 5 3 0 2 5 0 | **35** |
+| Chakram Storm | Ranged | Dex 54 | 10 / 2 / 20 | 25% x 6 | 40 | Two chakrams circle you, cutting anything that comes near for four seconds. | 7 6 10 2 2 5 3 4 0 | **39** |
+| Poison Cloud | Ranged | Dex 60 | 14 / 2 / 20 | 15% x 4 | 35 | Shoots a gas arrow at the nearest enemy; the cloud stays four seconds, Poisoning and Marking all inside. | 6 5 5 7 2 5 0 6 0 | **36** |
+| Ghost Feint | Neutral | Dex 54 | 2 / 14 / 10 | - | 30 | A feint that leaves the enemy swinging at nothing: untouchable for a moment, then faster and cheaper for a while. | 0 10 0 0 0 0 0 4 0 | **14** |
+| Dead Aim | Ranged | Dex 78 | 20 / 2 / 22 | 200% x 4 | 40 | Aims for one breath and fires a piercing shot across the arena that Marks everything it goes through. | 10 3 10 2 5 0 5 5 3 | **43** |
+| Hunting Ground | Ranged | Dex 72 | 4 / 16 / 18 | - | 25 | Scatters caltrops along your dash; the trail stays five seconds, cutting and Slowing whoever crosses it. | 6 8 5 3 0 7 0 7 0 | **36** |
+| Tempest Step | Ranged | Dex 84 | 4 / 8 / 0 | 60% + 60 + 90 | 40 | Blinks back and forth through the enemy three times, untouchable, cutting each pass. | 7 8 5 5 5 0 5 6 0 | **41** |
+| Moment of the Hunt | Ranged | Dex 108 | 4 / 10 / 14 | 120% | 45 | Time slows for you: a dash that Marks the prey deeply and leaves you blindingly fast for a while. | 4 9 5 5 4 0 2 9 0 | **38** |
 
 **Supers**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Arrow Storm | Ranged | Prec 24 | 10 / 2 / 24 | 30% x 9 | Looses a storm of arrows into the sky that rains on the nearest enemy for three seconds. | 7 5 6 7 3 4 2 7 | **41** |
-| Hunter's Verdict | Ranged | Prec 30 | 6 / 2 / 0 | 40% x 5 + 20 | Five fast shots that each Mark the target deeper, then a kick that sends it flying. | 6 7 7 4 7 0 9 6 | **46** |
-| Blade Dancer | Ranged | Prec 48 | 4 / 30 / 22 | 40% x 5 | Dances through the crowd, untouchable, a whirl of knives cutting everyone you pass (Bleeding). | 7 7 6 7 4 0 2 4 | **37** |
-| Wolf Pack Volley | Ranged | Prec 54 | 10 / 2 / 24 | 30% x 2 | Eight arrows that curve after the nearest enemy one after another, each one Marking it. | 2 5 10 1 3 3 2 5 | **31** |
-| Ballista Shot | Ranged | Prec 60 | 18 / 2 / 26 | 280% x 3 | A bolt big as a spear that crosses the arena, carries everything through and pins it (Rooted). | 10 3 10 4 7 0 7 5 | **46** |
-| Vanishing Assault | Ranged | Prec 66 | 4 / 8 / 0 | 70% + 70 + 110 | Vanishes, reappears behind the enemy and stabs, three times from three sides, then Marks it. | 7 7 5 5 6 0 6 7 | **43** |
-| Needle Rain | Ranged | Prec 72 | 8 / 24 / 22 | 30% x 4 | Leaps up and throws needles down in a ring around you, Poisoning everyone in it. | 7 6 0 8 3 0 2 5 | **31** |
-| Rain of Hooks | Ranged | Prec 84 | 8 / 6 / 24 | 60% | Throws a ring of hooked chains around you that drag every enemy in close, Rooted and Marked. | 2 6 0 9 6 0 7 7 | **37** |
-| Perfect Kill | Ranged | Prec 108 | 14 / 2 / 24 | 360% x 6 | One shot through the heart of the arena: it pierces everything and Marks it for the kill. | 10 4 10 3 7 0 6 9 | **49** |
+| Arrow Storm | Ranged | Dex 24 | 10 / 2 / 24 | 30% x 9 | Looses a storm of arrows into the sky that rains on the nearest enemy for three seconds. | 7 5 6 7 3 4 2 7 | **41** |
+| Hunter's Verdict | Ranged | Dex 30 | 6 / 2 / 0 | 40% x 5 + 20 | Five fast shots that each Mark the target deeper, then a kick that sends it flying. | 6 7 7 4 7 0 9 6 | **46** |
+| Blade Dancer | Ranged | Dex 48 | 4 / 30 / 22 | 40% x 5 | Dances through the crowd, untouchable, a whirl of knives cutting everyone you pass (Bleeding). | 7 7 6 7 4 0 2 4 | **37** |
+| Wolf Pack Volley | Ranged | Dex 54 | 10 / 2 / 24 | 30% x 2 | Eight arrows that curve after the nearest enemy one after another, each one Marking it. | 2 5 10 1 3 3 2 5 | **31** |
+| Ballista Shot | Ranged | Dex 60 | 18 / 2 / 26 | 280% x 3 | A bolt big as a spear that crosses the arena, carries everything through and pins it (Rooted). | 10 3 10 4 7 0 7 5 | **46** |
+| Vanishing Assault | Ranged | Dex 66 | 4 / 8 / 0 | 70% + 70 + 110 | Vanishes, reappears behind the enemy and stabs, three times from three sides, then Marks it. | 7 7 5 5 6 0 6 7 | **43** |
+| Needle Rain | Ranged | Dex 72 | 8 / 24 / 22 | 30% x 4 | Leaps up and throws needles down in a ring around you, Poisoning everyone in it. | 7 6 0 8 3 0 2 5 | **31** |
+| Rain of Hooks | Ranged | Dex 84 | 8 / 6 / 24 | 60% | Throws a ring of hooked chains around you that drag every enemy in close, Rooted and Marked. | 2 6 0 9 6 0 7 7 | **37** |
+| Perfect Kill | Ranged | Dex 108 | 14 / 2 / 24 | 360% x 6 | One shot through the heart of the arena: it pierces everything and Marks it for the kill. | 10 4 10 3 7 0 6 9 | **49** |
 
 **Ultimates**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Hunter's Moon | Ranged | Prec 54 | 6 / 30 / 24 | 40% x 5 | Leaps up under a red moon and rains arrows on everything around you, Marking it all. | 6 6 0 10 5 0 2 7 | **36** |
-| Infinite Blades | Ranged | Prec 84 | 6 / 2 / 24 | 30% x 10 | Hundreds of knives spin around you in three rings for six seconds, cutting and bleeding everything near. | 9 6 10 2 3 7 3 4 | **44** |
-| The Final Hunt | Ranged | Prec 108 | 4 / 30 / 0 | 60% x 7 + 300 | Untouchable, you blink through the prey nine times from every side, then a last shot Marks it for the party's kill. | 10 7 8 6 9 0 9 10 | **59** |
+| Hunter's Moon | Ranged | Dex 54 | 6 / 30 / 24 | 40% x 5 | Leaps up under a red moon and rains arrows on everything around you, Marking it all. | 6 6 0 10 5 0 2 7 | **36** |
+| Infinite Blades | Ranged | Dex 84 | 6 / 2 / 24 | 30% x 10 | Hundreds of knives spin around you in three rings for six seconds, cutting and bleeding everything near. | 9 6 10 2 3 7 3 4 | **44** |
+| The Final Hunt | Ranged | Dex 108 | 4 / 30 / 0 | 60% x 7 + 300 | Untouchable, you blink through the prey nine times from every side, then a last shot Marks it for the party's kill. | 10 7 8 6 9 0 9 10 | **59** |
 
 ## Scholar
 

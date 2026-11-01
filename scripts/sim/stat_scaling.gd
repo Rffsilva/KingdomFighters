@@ -8,16 +8,16 @@ extends Resource
 ## (see CombatSim.hit_damage_milli).
 
 @export var strength := 0
-@export var dexterity := 0
+@export var speed := 0
 @export var intelligence := 0
-@export var precision := 0
+@export var dexterity := 0
 @export var spirit := 0
 
 
 ## The largest weight, in hundredths of a percent: the tier's strength of an
 ## off hand's effect (docs/design/combat-rework.md).
 func top_weight() -> int:
-	return maxi(maxi(strength, dexterity), maxi(maxi(intelligence, precision), spirit))
+	return maxi(maxi(strength, speed), maxi(maxi(intelligence, dexterity), spirit))
 
 
 ## The wielder's points (before diminishing returns) in the stats this
@@ -25,8 +25,8 @@ func top_weight() -> int:
 ## StatRules.combine_hands).
 func points(s: FighterStats) -> int:
 	var total := 0
-	for pair in [[s.strength, strength], [s.dexterity, dexterity],
-			[s.intelligence, intelligence], [s.precision, precision], [s.spirit, spirit]]:
+	for pair in [[s.strength, strength], [s.speed, speed],
+			[s.intelligence, intelligence], [s.dexterity, dexterity], [s.spirit, spirit]]:
 		if pair[1] != 0:
 			total += pair[0]
 	return total
@@ -35,8 +35,8 @@ func points(s: FighterStats) -> int:
 ## The bonus for these stats, in hundredths of a percent.
 func bonus(s: FighterStats, rules: StatRules) -> int:
 	var total := 0
-	for pair in [[s.strength, strength], [s.dexterity, dexterity],
-			[s.intelligence, intelligence], [s.precision, precision], [s.spirit, spirit]]:
+	for pair in [[s.strength, strength], [s.speed, speed],
+			[s.intelligence, intelligence], [s.dexterity, dexterity], [s.spirit, spirit]]:
 		if pair[1] != 0:
 			total += rules.effective_milli(pair[0]) * pair[1] / 1000
 	return total

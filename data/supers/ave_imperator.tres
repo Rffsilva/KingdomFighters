@@ -31,5 +31,5 @@ mark_frames = 600
 invulnerable_from = 0
 invulnerable_frames = 8
 requires_strength = 78
-requires_precision = 78
+requires_dexterity = 78
 next_action = ExtResource("3_ref")

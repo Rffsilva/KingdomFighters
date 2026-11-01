@@ -38,12 +38,12 @@ func _skill(str_req: int, int_req: int, spirit_req := 0) -> ActionData:
 	return a
 
 
-func _stats(strength: int, intelligence: int, spirit := 0, dexterity := 0) -> FighterStats:
+func _stats(strength: int, intelligence: int, spirit := 0, speed := 0) -> FighterStats:
 	var s := FighterStats.new()
 	s.strength = strength
 	s.intelligence = intelligence
 	s.spirit = spirit
-	s.dexterity = dexterity
+	s.speed = speed
 	return s
 
 
@@ -113,11 +113,11 @@ func _test_roll() -> void:
 	var names := offer.map(func(a): return a.display_name)
 	_check(offer.size() == 3, "3 Strength Specials offered at Str 10 (%s)" % [names])
 	for skill in offer:
-		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_precision
+		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_dexterity
 			+ skill.requires_spirit == 0, "%s needs Str 14 at most, nothing else" % skill.display_name)
 	for skill in SkillOffers.candidates(with_needs, s, known):
-		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_precision
-			+ skill.requires_spirit + skill.requires_dexterity == 0,
+		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_dexterity
+			+ skill.requires_spirit + skill.requires_speed == 0,
 			"%s can be drawn at Str 10 (needs %s)" % [skill.display_name, skill.requirements_text()])
 	# Known Skills aren't offered again.
 	var ground_slam: ActionData = offer[names.find("Ground Slam")]
@@ -128,11 +128,11 @@ func _test_roll() -> void:
 	# so a level-up offer is never empty.
 	var dexterous := _stats(0, 0, 0, 10)
 	var body := SkillOffers.roll(CATALOG.specials, dexterous, [], 3, rng)
-	_check(body.size() == 3, "Dexterity only: 3 body Specials offered (%d)" % body.size())
+	_check(body.size() == 3, "Speed only: 3 body Specials offered (%d)" % body.size())
 	for skill in body:
 		_check(not skill.has_requirements(), "%s requires nothing" % skill.display_name)
-	_check(SkillOffers.roll(CATALOG.supers, dexterous, [], 3, rng).size() == 3, "Dexterity only: 3 Supers")
-	_check(SkillOffers.roll(CATALOG.ultimates, dexterous, [], 3, rng).size() == 3, "Dexterity only: 3 Ultimates")
+	_check(SkillOffers.roll(CATALOG.supers, dexterous, [], 3, rng).size() == 3, "Speed only: 3 Supers")
+	_check(SkillOffers.roll(CATALOG.ultimates, dexterous, [], 3, rng).size() == 3, "Speed only: 3 Ultimates")
 	# A Skill that requires nothing always weighs free_skill_weight (1).
 	var rules := StatRules.new()
 	for skill in body:
@@ -246,10 +246,10 @@ func _test_to_preset() -> void:
 				or (p.off_hand and p.off_hand.has_type(a.required_class)), "%s usable in set 1" % a.display_name)
 	_check(p.specials.size() == 2 and p.supers.size() == 1, "2 Special and 1 Super slots")
 	_check(p.specials[0].data_path() == thorn.resource_path, "first learned usable Special in slot 1")
-	# A Precision character dresses like the Ranger.
+	# A Dexterity character dresses like the Ranger.
 	var f := CharacterSheet.new()
 	f.stats = [0, 0, 30, 0, 0, 0, 0]
-	_check(f.closest_preset(CATALOG.presets) in [by_name["Ranger Bow"], by_name["Ranger Knives"]], "Precision is closest to a Ranger")
+	_check(f.closest_preset(CATALOG.presets) in [by_name["Ranger Bow"], by_name["Ranger Knives"]], "Dexterity is closest to a Ranger")
 	# Saved characters show up for the Training Room and Versus.
 	var roster := CharacterRoster.new(TEST_SAVE)
 	roster.slots[2] = c
@@ -296,7 +296,7 @@ func _test_weapons_and_code() -> void:
 	_check(back != null and back.weapons == c.weapons and back.weapons_chosen, "code: weapons")
 	var q := back.to_preset(CATALOG.presets, PLAYER)
 	for key in [&"weapon", &"off_hand", &"chest", &"specials", &"supers", &"ultimate",
-			&"strength", &"intelligence", &"precision", &"level"]:
+			&"strength", &"intelligence", &"dexterity", &"level"]:
 		_check(_same(p.get(key), q.get(key)), "both players build the same %s" % key)
 	# Bad or out-of-bounds codes are refused or clamped.
 	_check(CharacterSheet.from_code("not json", r) == null, "garbage refused")
@@ -431,7 +431,7 @@ func _test_archetypes() -> void:
 
 func _test_armor_tiers() -> void:
 	var s := FighterStats.new()
-	for key in [&"strength", &"intelligence", &"precision", &"spirit"]:
+	for key in [&"strength", &"intelligence", &"dexterity", &"spirit"]:
 		s.set(key, 99)
 	var by_type := {}
 	var count := 0
@@ -450,7 +450,7 @@ func _test_armor_tiers() -> void:
 		var last := [-1, -1, -1]
 		for tier in 4:
 			var f := FighterStats.new()
-			for key2 in [&"strength", &"intelligence", &"precision", &"spirit"]:
+			for key2 in [&"strength", &"intelligence", &"dexterity", &"spirit"]:
 				f.set(key2, 99)
 			for piece: ArmorData in by_type[key][tier]:
 				f.set([&"helm", &"gloves", &"chest", &"pants"][piece.slot], piece)

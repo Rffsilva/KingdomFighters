@@ -32,5 +32,5 @@ mark_percent = 25
 mark_frames = 360
 invulnerable_from = 0
 invulnerable_frames = 12
-requires_precision = 78
+requires_dexterity = 78
 requires_spirit = 78

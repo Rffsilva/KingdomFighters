@@ -1055,9 +1055,9 @@ dangling = {
 "head_turn": 0.0,
 "link": 4.5,
 "links": 6,
-"pull_active": 0.6,
+"pull_active": 1.0,
 "pull_rest": 0.03,
-"pull_startup": 0.12,
+"pull_startup": 0.5,
 "stretch_ref": 50.0,
 "width": 3.0
 },

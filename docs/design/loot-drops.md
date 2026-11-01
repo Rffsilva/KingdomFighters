@@ -15,7 +15,15 @@ A named race Fighter drops 3 coins (3 gold a level each) and 2 potions on the fl
 - **Each player's chest rolls alone** (decided 2026-10-25), from the dungeon seed and the player's slot: party size and teammates change nothing, and two players can find the same piece (the Kingdom Bank is where they share).
 - **Only the dungeon level moves the odds** (decided 2026-10-25): the character's level doesn't, since requirements gate use. A level 5 character can find a tier 3 piece in a level 3 dungeon and keep it for later.
 
-## The end chest
+## The exit gate and the loot summary (decided and built 2026-11-01, Proposed)
+Ricardo: remove the chest at the end of a dungeon, add a giant gate; leaving through it (or finishing) lands you in the courtyard with a menu of all the loot you got, and this is the normal way to get loot in every mode. Built assumptions:
+- **One path for every mode.** A dungeon's end chests became a **giant exit gate** along the last room's far wall (`DungeonPainter._draw_gate`; the players' spots keep their party-color rings, the sim's `chest` features and `ChestRoller` are unchanged). It opens (glows) once the room's guard is dead. Use at the gate, Use anywhere after the clear, or Leave the dungeon, all leave through it. Survivor mode (a run of 10+ minutes or a win) and the Arena (walking out after a round) roll their loot the same way when they end.
+- **The loot is paid when you leave** (gear to the Armory, overflow sold, gold, XP, as before), and the run pushes a summary on `RunLoot`; the **courtyard shows it on arrival** (`ChestReveal`, now "Loot from your run": tiles, gold, XP, levels, a line on how the run ended), one summary per run, world paused behind it offline. Nothing is picked up mid-run; the run's loot is one pool, rolled once.
+- **Death or leaving early:** no loot (as before), but the summary still shows the XP and gold the run kept, with a line saying the loot is lost.
+- The Armory warning ("a piece that does not fit is sold") still shows at the dungeon gate when it is nearly full.
+- **Online:** the server's `CHEST|` payout is the payout; the client queues the summary when the answer arrives, then goes up to the Online courtyard, which shows it. Unopened loot of a won dungeon still waits at the Gatekeeper.
+
+## The end chest (the rolls, now the run's loot)
 Each player's chest rolls on the tables below, by the dungeon level (Easy counts):
 
 | Roll | Count | What it can be |

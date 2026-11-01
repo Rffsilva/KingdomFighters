@@ -27,4 +27,4 @@ projectile = ExtResource("2_ref")
 mark_percent = 15
 mark_frames = 300
 requires_intelligence = 12
-requires_precision = 12
+requires_dexterity = 12

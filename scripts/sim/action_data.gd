@@ -101,9 +101,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## training menu; the sim doesn't enforce them yet.
 @export var requires_strength := 0
 @export var requires_intelligence := 0
-@export var requires_precision := 0
-@export var requires_spirit := 0
 @export var requires_dexterity := 0
+@export var requires_spirit := 0
+@export var requires_speed := 0
 
 @export_group("Special")
 ## Specials (X, B, Y) cost Mana as well as Stamina, deal Special damage (which
@@ -254,8 +254,8 @@ func has_melee_hitbox() -> bool:
 ## ones above 0).
 func requirements() -> Array:
 	var out := []
-	for pair in [["Str", requires_strength], ["Int", requires_intelligence], ["Prec", requires_precision],
-			["Spirit", requires_spirit], ["Dex", requires_dexterity]]:
+	for pair in [["Str", requires_strength], ["Int", requires_intelligence], ["Dex", requires_dexterity],
+			["Spirit", requires_spirit], ["Spd", requires_speed]]:
 		if pair[1] > 0:
 			out.append(pair)
 	return out
@@ -269,8 +269,8 @@ func has_requirements() -> bool:
 ## Whether `s` has the stats this Skill requires.
 func requirements_met(s: FighterStats) -> bool:
 	return (s.strength >= requires_strength and s.intelligence >= requires_intelligence
-		and s.precision >= requires_precision and s.spirit >= requires_spirit
-		and s.dexterity >= requires_dexterity)
+		and s.dexterity >= requires_dexterity and s.spirit >= requires_spirit
+		and s.speed >= requires_speed)
 
 
 func requirements_text() -> String:

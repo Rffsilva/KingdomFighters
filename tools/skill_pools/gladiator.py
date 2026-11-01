@@ -1,11 +1,11 @@
-"""The Gladiator's Skill pool (Strength / Precision; Melee, Ranged and Neutral; see tools/gen_skill_pools.py).
+"""The Gladiator's Skill pool (Strength / Dexterity; Melee, Ranged and Neutral; see tools/gen_skill_pools.py).
 
 Class identity (docs/design/class-identity.md, 2026-10-31): the showman of the
 arena. Strength Skills are Melee (axes and halberds swung) and may carry
-**Hyperarmor**; Precision Skills are Ranged (axes and javelins thrown, nets)
+**Hyperarmor**; Dexterity Skills are Ranged (axes and javelins thrown, nets)
 and may carry **Mark**. About two in five lean to each side and need only its
 stat, so a Gladiator who invests in Strength is offered more heavy swings and
-one who invests in Precision more throws and snares (the stat-weighted raffle
+one who invests in Dexterity more throws and snares (the stat-weighted raffle
 does it); a few balanced ones need both and may carry both uniques. Inspired
 by gladiator films and fighting-game showboats: net and trident, crowd-pleasing
 spins, a thumbs-down finisher. Statuses: Bleeding, Rooted, Staggered. Every

@@ -33,5 +33,5 @@ pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 6
 requires_strength = 18
-requires_precision = 18
+requires_dexterity = 18
 hit_status = ExtResource("redo_staggered")

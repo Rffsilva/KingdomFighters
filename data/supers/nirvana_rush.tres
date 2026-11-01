@@ -35,6 +35,6 @@ move_frames = 10
 stop_on_contact = true
 invulnerable_from = 0
 invulnerable_frames = 24
-requires_precision = 30
+requires_dexterity = 30
 requires_spirit = 24
 hit_status = ExtResource("redo_burning")

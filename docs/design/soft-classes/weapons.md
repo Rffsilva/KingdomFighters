@@ -9,7 +9,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
 - **Attacks** (a weapon's light, medium and heavy, and Melee and Ranged Skills) take the **weapon's damage** as their base.
   - **Each attack sets what percent of its weapon's damage it deals** (a variable on the attack). **Defaults: light 60%, medium 100%, heavy 150%**, scaled by the attack's commitment since 2026-10-21: a slower attack deals a higher percent (see [weapon-attack-design.md](../weapon-attack-design.md)). An attack Skill sets its own percent too (e.g. Lunge 120%, **Proposed**).
 - **Spells** (Magic and Holy Skills) ignore the weapon's damage and use their **own base damage**. The weapon is the catalyst: only its scaling counts.
-- **Scaling is a percent increase** on that base: each weapon has **one scaling** (stat weights), whatever its types, and it turns into **Power**. A Strength scaling of 2 with 20 Strength gives **+40%** to every attack and Skill used with that weapon. Same for Intelligence, Precision and Spirit.
+- **Scaling is a percent increase** on that base: each weapon has **one scaling** (stat weights), whatever its types, and it turns into **Power**. A Strength scaling of 2 with 20 Strength gives **+40%** to every attack and Skill used with that weapon. Same for Intelligence, Dexterity and Spirit.
   - **Proposed**: diminishing returns still apply, so 20 Strength counts as 24 and gives +48%.
 - **How this keeps casters and fighters apart**: a caster weapon has a **low base damage** (a Wand: 5) and its spells have **high base damages** (e.g. 40). With +40% scaling, the Wand's medium deals 7 and a 40 spell deals 56. Melee and Ranged weapons have **higher base damages**, and since their Skills are mostly attacks, those Skills inherit it. Holy weapons and Spirit work like Magic and Intelligence.
 - **Strength's flat bonus is added to the weapon's base damage** (decided 2026-10-14), so it grows with the attack's percent and the scaling like the rest of the base (a light gets 60% of it, a heavy 150%). It goes only on **Melee weapons** (decided 2026-10-16): the melee hits of their attacks and of the Melee Skills they power. Nothing else gets it: not other weapons' swings (a staff jab, a rapier thrust), Ranged Skills, spells or Neutral Skills.
@@ -33,7 +33,7 @@ Part of the [Soft Class System](README.md). Every weapon **belongs to one stat o
   - `WeaponData.damage` is the weapon's base damage. **Proposed** starting values: each weapon's old medium damage (Fists, Club 12; War Hammer 14; Greatmaul 18; Spear, Sacred Mace 11; Hunting Bow 10; Round Shield, Staff, Wand, Catalyst 9), so lights and heavies kept their old numbers.
   - `ActionData.damage_percent` is an attack's percent of its weapon's damage: the weapon's own moves and Melee and Ranged Skills (parries and guards: 0). Attacks round the weapon part to whole points at 0 stats (`WeaponData.attack_damage`). Spells and Neutral Skills keep `ActionData.damage`. **Proposed** Skill percents were set so each Skill hits as hard as before with the weapon it was made for: Fists (12) for Melee Skills, the Greatmaul (18) for the Barbarian's second set, the Hunting Bow (10) for Ranged Skills. With a bigger weapon they now hit harder (a Lunge: 12 with Fists, 18 with the Greatmaul).
   - `StatRules.two_handed_scaling_percent` (120) and `StatRules.dual_wield_bonus_percent` (0).
-  - **Proposed** retune so fight length stays where it was (AI vs AI, `tools/balance_sim.gd`): the Wand and Catalyst no longer add up, so both go to Magic Int 100, Prec 20 (was Int 60 / Int 80, Prec 10), and the Staff stays the best caster at +20%; Strength's flat bonus goes from 0.15 to **0.125** per point, since it's now multiplied by the attack percent and scaling.
+  - **Proposed** retune so fight length stays where it was (AI vs AI, `tools/balance_sim.gd`): the Wand and Catalyst no longer add up, so both go to Magic Int 100, Dex 20 (was Int 60 / Int 80, Dex 10), and the Staff stays the best caster at +20%; Strength's flat bonus goes from 0.15 to **0.125** per point, since it's now multiplied by the attack percent and scaling.
 
 ## Weapon types (decided 2026-10-14)
 - **Four weapon types**: **Melee, Ranged, Magic, Holy**. They are the mechanical damage categories. The 10 elements (Blunt, Fire, Ice, ...) are **not a mechanic and no longer belong to an archetype** (2026-10-15): they're the look of individual Skills (see [damage-types.md](damage-types.md)).
@@ -77,14 +77,14 @@ Unchanged from today: each weapon is one- or two-handed by nature, has 3 attacks
 |---|---|---|
 | Strength | Barbarian | Colossal Weapons, Hammers, Shields |
 | Intelligence | Wizard | Staves, Wands, Catalysts |
-| Precision | Ranger | Bucklers (off hand), Throwing Weapons, Bows |
+| Dexterity | Ranger | Bucklers (off hand), Throwing Weapons, Bows |
 | Spirit | Cleric | Sceptres, Seals, Ceremonial Whips |
-| Strength / Precision | Gladiator | Axes, Halberds |
+| Strength / Dexterity | Gladiator | Axes, Halberds |
 | Strength / Spirit | Crusader | Flails, Morning Stars |
 | Strength / Intelligence | Druid | Clubs, Spears |
-| Intelligence / Precision | Assassin | Spellblades, Ritual Daggers |
+| Intelligence / Dexterity | Assassin | Spellblades, Ritual Daggers |
 | Intelligence / Spirit | Scholar | Tomes, Scrolls |
-| Precision / Spirit | Monk | Spirit Fists, Scythes |
+| Dexterity / Spirit | Monk | Spirit Fists, Scythes |
 
 The diagram calls the pure stats' lists **"common weapons"**: they're the usual picks, not the only ones. **Fists** are the unarmed weapon (no weapon in either hand), outside the families. **Swords exist only as Spellblades** (decided 2026-10-15: the Arming Sword is deleted).
 
@@ -117,8 +117,8 @@ A weapon is **only** these four things, plus its weight (decided 2026-10-14, for
 Every weapon of a family has the same base damage (it follows from its categories and hands). **Strength adds to the base damage of physical hits** (its flat melee bonus, decided 2026-10-14 and built), so Strength users hit harder by nature. Today's built weapons keep their old numbers until they're retuned (e.g. Fists, Club 12; Wand 9).
 
 ### Scaling (**Proposed** weights)
-- **Pure weapons**: each category weights its stat 100 and a secondary stat 20 (as built, e.g. Wand Magic: Int 100, Prec 20).
-- **Hybrids are real hybrids** (decided 2026-10-15): they have **both** of their stats' categories (**Strength → Melee, Precision → Ranged, Intelligence → Magic, Spirit → Holy**), and **every category scales with both stats equally**: 60 and 60 (e.g. an Axe: Melee Str 60, Prec 60; Ranged Str 60, Prec 60). So a hybrid needs both stats, and 20 points in each scale it like 40 points in a pure weapon's stat.
+- **Pure weapons**: each category weights its stat 100 and a secondary stat 20 (as built, e.g. Wand Magic: Int 100, Dex 20).
+- **Hybrids are real hybrids** (decided 2026-10-15): they have **both** of their stats' categories (**Strength → Melee, Dexterity → Ranged, Intelligence → Magic, Spirit → Holy**), and **every category scales with both stats equally**: 60 and 60 (e.g. an Axe: Melee Str 60, Dex 60; Ranged Str 60, Dex 60). So a hybrid needs both stats, and 20 points in each scale it like 40 points in a pure weapon's stat.
 - A weapon's attacks use the category that fits them (a swing Melee, a shot Ranged, a spell Magic or Holy), and each category opens its Skills (an Axe can use Melee and Ranged Skills).
 - Two-handed weapons get +20% on all their scalings, as usual.
 - **Stat requirements to wield** (decided 2026-10-14): a weapon needs its stats to be used; heavy weapons are also limited by **Carry Weight**.
@@ -134,7 +134,7 @@ Every weapon of a family has the same base damage (it follows from its categorie
 | War Hammer, Greatmaul | Melee | Strength: Hammers, Colossal Weapons | |
 | Staff | Magic | Intelligence: Staves | Its built moves (jab, sweep, bolt) predate the Staves move set below |
 | Wand, Catalyst | Magic | Intelligence: Wands, Catalysts | |
-| Hunting Bow | Ranged | Precision: Bows | |
+| Hunting Bow | Ranged | Dexterity: Bows | |
 | Spear | Melee | Strength / Intelligence: Spears (Druid) | Would gain the Magic type |
 | Club | Melee | Strength / Intelligence: Clubs (Druid) | Would gain the Magic type |
 | Sacred Mace | Melee and Holy | Strength / Spirit: Flails (Crusader) | One-handed Melee and Holy, like a Flail |
@@ -170,7 +170,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 - **Types**: Magic. **One-handed**. **Base damage**: 5.
 - **Move set**: **every attack is magic, slow to attack.** Built: light Focus Pulse (a short bolt), medium Arcane Burst (all around), heavy Mana Lance. LT the **magic parry** (decided 2026-10-21, see [combat.md](../combat.md#defense-parry-and-block-lt)).
 
-### Precision (Ranger)
+### Dexterity (Ranger)
 **Crossbows** _(removed 2026-10-26, combat rework stage 4: the Ranger's off hand is now a Buckler, see combat-rework.md; the text below is history)_
 - **Types**: Ranged. **One-handed**. **Base damage**: 15.
 - **Move set**: **fast and linear, no reload. Light a fast short-range melee swipe, medium a fast shot, heavy a heavy shot**, each firing a single bolt. **Proposed**: LT a parry; bolts don't pierce.
@@ -208,7 +208,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 - **Move set** (**Proposed**): long-reach lashes: light a quick crack, medium a wide sweeping lash, heavy an overhead lash with the longest reach; LT a parry.
 - Built: **Penitent's Lash** (2026-10-15, Cleric preset; Holy: Spirit 80, weight 2): Lash Crack (reach 72), Sweeping Lash, Overhead Lash (reach 112), Lash Parry.
 
-### Strength / Precision (Gladiator)
+### Strength / Dexterity (Gladiator)
 
 **Axes**
 - **Types**: Melee and Ranged. **One-handed**. **Base damage**: 17.5.
@@ -242,7 +242,7 @@ Each entry gives the four things a weapon is. Items not marked otherwise were de
 - **Move set**: **medium a spear swipe**, slower but good against groups. **Proposed**: light a quick thrust, heavy a long thrust ending in a burst of thorns at its tip (Magic); LT a parry.
 - **Built**: **Elderthorn Spear** (2026-10-15, the Druid preset): Melee and Magic, two-handed, base damage 15, Str 60 / Int 60 on both types, weight 6, on the Spear's move set.
 
-### Intelligence / Precision (Assassin)
+### Intelligence / Dexterity (Assassin)
 A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targets, with blades that cast magic.
 
 **Spellblades** (two-handed, decided 2026-10-15; the only swords in the game)
@@ -267,13 +267,13 @@ A **magic assassin** (decided 2026-10-15): magic and cunning to kill their targe
 - **Move set** (**Proposed**): light a scroll swat, medium a mid-range sacred burst, heavy a long, slow-starting beam (multi-hit projectile); LT a parry.
 - Built: **Litany Scroll** (2026-10-15, base damage 8, the Scholar preset's set 1, one in each hand; builds the Scrolls' move set: Psalm Spark (was Scroll Swat), Verse Burst, Illuminated Ray, Scroll Parry).
 
-### Precision / Spirit (Monk)
+### Dexterity / Spirit (Monk)
 **Spirit Fists** (decided 2026-10-15, replace Fist Weapons)
 - **Types**: Ranged and Holy. **One-handed**. **Base damage**: 12.5.
 - **Move set**: **shoots waves of light as projectiles** (decided). **Proposed**: light a jab, medium a hook, heavy a palm strike that releases a wave of light (each projectile with its melee hitbox); LT a parry.
-- **Built** (2026-10-15): **Dawnfist Wraps** (the Monk preset's set 1, one in each hand): base damage 13, Ranged and Holy Prec 60 / Spirit 60, weight 2. Its move set (Spirit Jab, Spirit Hook, Palm of Dawn, Spirit Parry) is the family's, in `data/weapons/dawnfist_wraps/`.
+- **Built** (2026-10-15): **Dawnfist Wraps** (the Monk preset's set 1, one in each hand): base damage 13, Ranged and Holy Dex 60 / Spirit 60, weight 2. Its move set (Spirit Jab, Spirit Hook, Palm of Dawn, Spirit Parry) is the family's, in `data/weapons/dawnfist_wraps/`.
 
 **Scythes** (moved to the Monk from the Wizard, decided 2026-10-15; they keep the move set decided for the Monk's two-handed weapon)
 - **Types**: Ranged and Holy. **Two-handed** (**Proposed**). **Base damage**: 15.
 - **Move set**: **shoots waves of wind as projectiles** (decided). **Proposed**: light a quick reaping cut, medium a spinning sweep that sends a wave of wind forward, heavy a leaping reap that moves forward and releases a big gust; LT a parry.
-- **Built** (2026-10-15): **Windreaper** (the Monk preset's set 2): base damage 15, Ranged and Holy Prec 60 / Spirit 60, weight 8, two-handed. Its move set (Reaping Cut, Gale Sweep, Leaping Reap, Scythe Parry) is the family's, in `data/weapons/windreaper/`.
+- **Built** (2026-10-15): **Windreaper** (the Monk preset's set 2): base damage 15, Ranged and Holy Dex 60 / Spirit 60, weight 8, two-handed. Its move set (Reaping Cut, Gale Sweep, Leaping Reap, Scythe Parry) is the family's, in `data/weapons/windreaper/`.

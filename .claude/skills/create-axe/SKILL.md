@@ -1,6 +1,6 @@
 ---
 name: create-axe
-description: Create a new Axe for Kingdom Fighters (Gladiator, Strength / Precision; Melee and Ranged; one-handed) from a plain description, including its base damage, scaling, weight, the Axes' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design an axe, a hatchet, a throwing axe, a tomahawk or a one-handed battle axe, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Axe for Kingdom Fighters (Gladiator, Strength / Dexterity; Melee and Ranged; one-handed) from a plain description, including its base damage, scaling, weight, the Axes' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design an axe, a hatchet, a throwing axe, a tomahawk or a one-handed battle axe, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Axe
@@ -15,7 +15,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Gladiator (Strength / Precision) |
+| Archetype | Gladiator (Strength / Dexterity) |
 | Types | Melee and Ranged |
 | Hands | One-handed |
 | Base damage | 18 (17.5 rounded up) |

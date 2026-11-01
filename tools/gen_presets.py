@@ -16,7 +16,7 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
-STATS = ["strength", "intelligence", "precision", "spirit", "dexterity", "carry_weight"]
+STATS = ["strength", "intelligence", "dexterity", "spirit", "speed", "carry_weight"]
 POINTS = 180
 CLS = {"melee": 1, "magic": 2, "holy": 3, "ranged": 4}
 
@@ -32,55 +32,55 @@ ARMOR_SETS = {  # archetype: sets for tiers 1 to 4
     "scholar": ["scribe", "runescribe", "loremaster", "archivist"],
     "monk": ["novice", "pilgrim", "iron_lotus", "ascended"],
 }
-TYPE_STATS = [[], ["strength"], ["intelligence"], ["precision"], ["spirit"],
-    ["strength", "precision"], ["strength", "spirit"], ["strength", "intelligence"],
-    ["intelligence", "precision"], ["intelligence", "spirit"], ["precision", "spirit"]]
+TYPE_STATS = [[], ["strength"], ["intelligence"], ["dexterity"], ["spirit"],
+    ["strength", "dexterity"], ["strength", "spirit"], ["strength", "intelligence"],
+    ["intelligence", "dexterity"], ["intelligence", "spirit"], ["dexterity", "spirit"]]
 SLOTS = ["helm", "gloves", "chest", "pants"]
 
 # (archetype, main hand family, off hand family, tier, leftover weights, title, description)
 PRESETS = [
-    ("barbarian", "war_hammer", "round_shield", 4, {"strength": 7, "dexterity": 1, "carry_weight": 2},
+    ("barbarian", "war_hammer", "round_shield", 4, {"strength": 7, "speed": 1, "carry_weight": 2},
      "Barbarian Hammer", "Jotun hammer and bulwark: stands in the front and hits like a landslide."),
-    ("wizard", "wand", "catalyst", 4, {"intelligence": 8, "dexterity": 2},
+    ("wizard", "wand", "catalyst", 4, {"intelligence": 8, "speed": 2},
      "Wizard Wand", "Starweaver wand and catalyst: quick spells behind a Barrier."),
-    ("ranger", "kestrel_knives", "wasp_buckler", 4, {"precision": 6, "dexterity": 4},
+    ("ranger", "kestrel_knives", "wasp_buckler", 4, {"dexterity": 6, "speed": 4},
      "Ranger Knives", "Throwing knives and a buckler: skirmishes on the move."),
-    ("cleric", "penitent_lash", "sunward_seal", 4, {"spirit": 8, "dexterity": 2},
+    ("cleric", "penitent_lash", "sunward_seal", 4, {"spirit": 8, "speed": 2},
      "Cleric Lash", "A sunlash and a seal: holy blows, big heals and a deep Health pool."),
-    ("gladiator", "colosseum_halberd", None, 3, {"strength": 4, "precision": 4, "carry_weight": 2},
+    ("gladiator", "colosseum_halberd", None, 3, {"strength": 4, "dexterity": 4, "carry_weight": 2},
      "Gladiator Halberd", "An arena halberd: long reach and Delayed damage."),
     ("crusader", "dawnbreaker", None, 3, {"strength": 4, "spirit": 4, "carry_weight": 2},
      "Crusader Morning Star", "A holy morning star in templar mail."),
-    ("druid", "elderthorn_spear", None, 3, {"strength": 4, "intelligence": 4, "dexterity": 2},
+    ("druid", "elderthorn_spear", None, 3, {"strength": 4, "intelligence": 4, "speed": 2},
      "Druid Spear", "A living spear: wild magic in bark armor."),
-    ("assassin", "gloamfrost_spellblade", None, 3, {"intelligence": 4, "precision": 4, "dexterity": 2},
+    ("assassin", "gloamfrost_spellblade", None, 3, {"intelligence": 4, "dexterity": 4, "speed": 2},
      "Assassin Spellblade", "A frost spellblade: shadow strikes and a Barrier."),
-    ("scholar", "codex_of_ages", None, 3, {"intelligence": 4, "spirit": 4, "dexterity": 2},
+    ("scholar", "codex_of_ages", None, 3, {"intelligence": 4, "spirit": 4, "speed": 2},
      "Scholar Codex", "A great tome: spells, heals and Health."),
-    ("monk", "windreaper", None, 3, {"precision": 4, "spirit": 4, "dexterity": 2},
+    ("monk", "windreaper", None, 3, {"dexterity": 4, "spirit": 4, "speed": 2},
      "Monk Scythe", "A wind scythe: a fast mover with Delayed damage."),
     ("barbarian", "greatmaul", None, 3, {"strength": 8, "carry_weight": 2},
      "Barbarian Maul", "A two-handed maul: slow, heavy and plated."),
-    ("wizard", "staff", None, 3, {"intelligence": 8, "dexterity": 2},
+    ("wizard", "staff", None, 3, {"intelligence": 8, "speed": 2},
      "Wizard Staff", "A great staff: long range spells and a Barrier."),
-    ("ranger", "galewing_recurve", None, 3, {"precision": 6, "dexterity": 4},
+    ("ranger", "galewing_recurve", None, 3, {"dexterity": 6, "speed": 4},
      "Ranger Bow", "A recurve bow: shoots from afar and slips away."),
-    ("cleric", "last_rite_sceptre", None, 3, {"spirit": 8, "dexterity": 2},
+    ("cleric", "last_rite_sceptre", None, 3, {"spirit": 8, "speed": 2},
      "Cleric Sceptre", "A sun sceptre: areas of light and healing."),
-    ("gladiator", "bloodsand_axe", "wasp_buckler", 4, {"strength": 3, "precision": 4, "dexterity": 3},
+    ("gladiator", "bloodsand_axe", "wasp_buckler", 4, {"strength": 3, "dexterity": 4, "speed": 3},
      "Gladiator Axe", "A bloodsand axe and a buckler: a quick brawler."),
     ("crusader", "censer_flail", "round_shield", 4, {"strength": 5, "spirit": 3, "carry_weight": 2},
      "Crusader Flail", "A censer flail and a shield: a holy tank."),
-    ("druid", "thornroot_cudgel", "catalyst", 4, {"strength": 3, "intelligence": 5, "dexterity": 2},
+    ("druid", "thornroot_cudgel", "catalyst", 4, {"strength": 3, "intelligence": 5, "speed": 2},
      "Druid Cudgel", "A thorn cudgel and a catalyst: close fighting with spells."),
-    ("assassin", "rimeblood_kris", "wasp_buckler", 4, {"intelligence": 3, "precision": 5, "dexterity": 2},
+    ("assassin", "rimeblood_kris", "wasp_buckler", 4, {"intelligence": 3, "dexterity": 5, "speed": 2},
      "Assassin Kris", "A rime kris and a buckler: a fast duelist."),
-    ("scholar", "litany_scroll", "catalyst", 4, {"intelligence": 5, "spirit": 3, "dexterity": 2},
+    ("scholar", "litany_scroll", "catalyst", 4, {"intelligence": 5, "spirit": 3, "speed": 2},
      "Scholar Scroll", "A litany scroll and a catalyst: a spell caster."),
-    ("monk", "dawnfist_wraps", "sunward_seal", 4, {"precision": 4, "spirit": 5, "dexterity": 1},
+    ("monk", "dawnfist_wraps", "sunward_seal", 4, {"dexterity": 4, "spirit": 5, "speed": 1},
      "Monk Wraps", "Dawnfist wraps and a seal: a martial artist with Health."),
     # Dual wield (2026-10-31): a one-handed weapon in the off hand parries and adds 10% of its damage.
-    ("assassin", "rimeblood_kris", "rimeblood_kris", 4, {"intelligence": 3, "precision": 5, "dexterity": 2},
+    ("assassin", "rimeblood_kris", "rimeblood_kris", 4, {"intelligence": 3, "dexterity": 5, "speed": 2},
      "Assassin Twin Kris", "Two rime kris: parries with the off hand blade and strikes fast."),
 ]
 # Off hand families that are weapons, not blockers: their preset file gets a "_dual" suffix.
@@ -104,7 +104,7 @@ def load_weapons():
         sc = {}
         m = re.search(r"\[sub_resource[^\n]*\n(.*?)\n\n\[resource\]", t, re.S)
         if m:
-            for k, v in re.findall(r"^(strength|intelligence|precision|spirit|dexterity) = (\d+)", m.group(1), re.M):
+            for k, v in re.findall(r"^(strength|intelligence|dexterity|spirit|speed) = (\d+)", m.group(1), re.M):
                 sc[k] = int(v)
         types = [k for k in CLS if field(t, k) == "true"]
         out[(fam, int(field(t, "tier")))] = dict(family=fam, path="res://" + f, req=int(field(t, "requirement", "0")),
@@ -141,8 +141,8 @@ def skill_info(path):
             cc = True
     return dict(path=path, cls=int(g("required_class")),
         req={"strength": int(g("requires_strength")), "intelligence": int(g("requires_intelligence")),
-             "precision": int(g("requires_precision")), "spirit": int(g("requires_spirit")),
-             "dexterity": int(g("requires_dexterity"))}, cc=cc, name=g("display_name").strip('"'))
+             "dexterity": int(g("requires_dexterity")), "spirit": int(g("requires_spirit")),
+             "speed": int(g("requires_speed"))}, cc=cc, name=g("display_name").strip('"'))
 
 
 # Skills the preset harness (tests/test_combat_sim.gd) can't hit with at its distances.
@@ -327,7 +327,7 @@ def write_doc(files):
         "3 Ultimates learned, 2 + 1 + 1 equipped. No gems or upgrade levels. The first is the Training Room's starting loadout.", "",
         "| Preset | Archetype | Main hand | Off hand | Armor | Stats | Equipped Skills | About |", "|---|---|---|---|---|---|---|---|"]
     for arch, fam, title, tier, mw, ow, armor, need, learned, sp, su, ul, desc in files:
-        stats = ", ".join("%s %d" % ({"strength": "Str", "intelligence": "Int", "precision": "Prec", "spirit": "Spirit", "dexterity": "Dex", "carry_weight": "Carry"}[k], v) for k, v in need.items() if v)
+        stats = ", ".join("%s %d" % ({"strength": "Str", "intelligence": "Int", "dexterity": "Dex", "spirit": "Spirit", "speed": "Spd", "carry_weight": "Carry"}[k], v) for k, v in need.items() if v)
         skills = ", ".join(i["name"] for i in sp + su + ul)
         out.append("| %s | %s | %s (T%d) | %s | %s | %s | %s | %s |" % (title, arch.capitalize(), mw["name"], tier,
             ow["name"] if ow else "(two-handed)" if mw["two"] else "none", ARMOR_SETS[arch][tier - 1].replace("_", " ").title(),
