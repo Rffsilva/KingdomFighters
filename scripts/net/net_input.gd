@@ -7,6 +7,8 @@ extends RefCounted
 const BUTTONS := [&"normal", &"unique", &"medium_attack", &"defense", &"defense_held", &"dodge",
 	&"special_1", &"special_2", &"super_move", &"ultimate"]
 const DIR_BITS := 4
+## Two more bits after the buttons: a Survivors card picked (1 to 3), a press.
+const PICK_BITS := 2
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4
 
@@ -18,6 +20,7 @@ static func pack(input: SimInput) -> int:
 	for i in BUTTONS.size():
 		if input.get(BUTTONS[i]):
 			v |= 1 << (DIR_BITS + i)
+	v |= (clampi(input.pick, 0, 3)) << (DIR_BITS + BUTTONS.size())
 	return v
 
 
@@ -26,6 +29,7 @@ static func unpack(v: int) -> SimInput:
 	input.move_dir = (v & ((1 << DIR_BITS) - 1)) - 1
 	for i in BUTTONS.size():
 		input.set(BUTTONS[i], (v >> (DIR_BITS + i)) & 1 == 1)
+	input.pick = (v >> (DIR_BITS + BUTTONS.size())) & 3
 	return input
 
 

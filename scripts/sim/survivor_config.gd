@@ -73,6 +73,12 @@ extends Resource
 ## At most this many shards lie on the field: a new one past it joins the last.
 @export var max_shards := 300
 
+@export_group("Party (Online)")
+## A bigger party kills more: each extra player makes the field hold this
+## percent more monsters and every run level cost this percent more shards.
+@export var party_alive_percent := 60
+@export var party_shard_percent := 50
+
 @export_group("Cards")
 ## Cards shown at a run level, and the most Specials a run can carry.
 @export var cards := 3

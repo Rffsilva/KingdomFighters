@@ -79,6 +79,47 @@ func stats() -> FighterStats:
 	return s
 
 
+# --- Saving (a party's rollback and late joiners) ---
+
+## The cards' state as plain data: the character's copy, the Specials carried,
+## the Empower cards taken and the random numbers' place.
+func save() -> Dictionary:
+	var paths: Array = []
+	for a in carried:
+		paths.append(a.resource_path)
+	return {"sheet": sheet.to_dict(true), "carried": paths, "empowered": empowered.duplicate(true), "rng": rng.state,
+		"seed": rng.seed}
+
+
+func load(state: Dictionary) -> void:
+	sheet = CharacterSheet.from_dict(state.sheet)
+	carried.clear()
+	for path in state.carried:
+		if ResourceLoader.exists(path):
+			carried.append(ResourceLoader.load(path))
+	empowered = state.empowered.duplicate(true)
+	rng.seed = state.seed
+	rng.state = state.rng
+
+
+## A card as plain data (its Skill by file) and back.
+static func card_to_dict(card: Dictionary) -> Dictionary:
+	var out := card.duplicate()
+	if card.has("skill"):
+		out.erase("skill")
+		out["skill_path"] = card.skill.data_path()
+	return out
+
+
+static func card_from_dict(d: Dictionary) -> Dictionary:
+	var out := d.duplicate()
+	if d.has("skill_path"):
+		out.erase("skill_path")
+		if d.skill_path != "" and ResourceLoader.exists(d.skill_path):
+			out["skill"] = ResourceLoader.load(d.skill_path)
+	return out
+
+
 ## `skill` (a file's Skill) with its upgrades and Empower cards baked in.
 func _built(skill: ActionData) -> ActionData:
 	var picks := sheet.upgrade_picks(skill)

@@ -401,7 +401,7 @@ func _kept_game(room: Room, id: int) -> Dictionary:
 ## The first player to continue a kept dungeon opened it as run `run`: a
 ## referee follows it from its frame, the players seat themselves as they join.
 func _room_resumed(room: Room, run: int, kept: Dictionary) -> void:
-	var referee = ArenaKeeper.new(state, kept.setup, [], [], room.saves, kept, func(id: int, text: String): room.link.tell(id, text)) if int(kept.setup.theme) == ArenaGame.ARENA_KIND \
+	var referee = ArenaKeeper.new(state, kept.setup, [], [], room.saves, kept, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_party_theme(int(kept.setup.theme)) \
 			else DungeonReferee.resumed(state, kept, func(id: int, text: String): room.link.tell(id, text), room.saves)
 	if not referee.valid:
 		return

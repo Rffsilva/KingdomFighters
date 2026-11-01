@@ -5,7 +5,10 @@ extends RefCounted
 ## of Champions and Elites, a Race Fighter mid-act and the act's boss at its
 ## end; kills drop soul shards that buy run levels; the last boss's death wins.
 ## Call `step()` once a frame before CombatSim.step. Integer math only, its
-## own seeded random numbers. The player is fighter 0, alone.
+## own seeded random numbers. Solo, the player is fighter 0; a party of up to
+## 4 (Online, SurvivorGame) has its players in the first fighter slots, seats
+## that players sit in and get up from: the ring, the shards and the horde's
+## size follow whoever is seated.
 
 const PLAYER_TEAM := 1
 const MONSTER_TEAM := 2
@@ -14,8 +17,15 @@ const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 
 var config: SurvivorConfig
 var sim: CombatSim
-## The player's fighter.
+## The player's fighter (the first seat's).
 var player := 0
+## The fighter slot of each seat, whether somebody sits there, the run levels
+## whose card a seat hasn't picked, and each seat's extra pull radius from
+## Magnet cards (pixels).
+var players: Array[int] = [0]
+var seated: Array[bool] = [true]
+var waiting: Array[int] = [0]
+var pull_bonus: Array[int] = [0]
 ## Frames played.
 var tick := 0
 ## The act being played (an index into config.acts).
@@ -28,7 +38,9 @@ var act_bosses: Array[StringName] = []
 var kills := 0
 var shards := 0
 var run_level := 0
-var levels_waiting := 0
+var levels_waiting: int:
+	get: return waiting[0]
+	set(v): waiting[0] = v
 ## The character XP the kills gave so far.
 var xp := 0
 ## Bosses killed, the highest monster level met, and how it ended.
@@ -39,8 +51,10 @@ var fell := false
 ## The shards on the field: their spots (sim units) and worth.
 var shard_pos: Array[Vector2i] = []
 var shard_value: Array[int] = []
-## Extra pull radius from Magnet cards (pixels).
-var pull_bonus_px := 0
+## Extra pull radius from Magnet cards (pixels), seat 0's.
+var pull_bonus_px: int:
+	get: return pull_bonus[0]
+	set(v): pull_bonus[0] = v
 ## What happened this frame, for the scene: {type: act | boss | fighter |
 ## level_up | kill | won | fell, ...}.
 var events: Array[Dictionary] = []
@@ -56,17 +70,33 @@ var _stats_cache := {}
 var _base_level := 1
 
 
-func _init(run_config: SurvivorConfig, game_sim: CombatSim, seed_value: int) -> void:
+func _init(run_config: SurvivorConfig, game_sim: CombatSim, seed_value: int, player_slots: Array[int] = [0],
+		seats_taken: Array[bool] = []) -> void:
 	config = run_config
 	sim = game_sim
+	players = player_slots.duplicate()
+	player = players[0]
+	for k in players.size():
+		seated.resize(players.size())
+		waiting.resize(players.size())
+		pull_bonus.resize(players.size())
+		seated[k] = seats_taken[k] if k < seats_taken.size() else true
+		waiting[k] = 0
+		pull_bonus[k] = 0
 	_rng = (seed_value & CombatSim.RNG_MASK) | 1
 	for id in config.acts:
-		var theme: DungeonTheme = load(THEMES_DIR % id)
+		var theme: DungeonTheme = ResourceLoader.load(THEMES_DIR % id)
 		themes.append(theme)
 		act_bosses.append(theme.bosses[_roll(theme.bosses.size())] if not theme.bosses.is_empty() else &"")
-	var p := sim.fighters[player]
-	p.stats.team = PLAYER_TEAM
-	_base_level = p.stats.level
+	var total := 0
+	var count := 0
+	for k in players.size():
+		var p := sim.fighters[players[k]]
+		p.stats.team = PLAYER_TEAM
+		if seated[k]:
+			total += p.stats.level
+			count += 1
+	_base_level = total / maxi(count, 1)
 	top_level = monster_level(&"grunt")
 
 
@@ -84,21 +114,67 @@ func monster_level(rank: StringName) -> int:
 	return clampi(_base_level + config.level_offset + tick / config.level_every + offset, 1, 30)
 
 
-## Shards run level `level` costs.
+## Shards run level `level` costs: more for a bigger party, which kills more.
 func shards_for(level: int) -> int:
-	return config.shard_base + config.shard_step * level
+	return (config.shard_base + config.shard_step * level) * (100 + config.party_shard_percent * (party_size() - 1)) / 100
 
 
-func pull_px() -> int:
-	return config.pull_px + pull_bonus_px
+## The players sitting in the run (at least 1).
+func party_size() -> int:
+	var n := 0
+	for k in players.size():
+		if seated[k]:
+			n += 1
+	return maxi(n, 1)
+
+
+## Whether every seated player is down.
+func everyone_down() -> bool:
+	for k in players.size():
+		if seated[k] and sim.fighters[players[k]].status != FighterState.Status.KO:
+			return false
+	return true
+
+
+## The slot of the seated player nearest to `at` (sim units) who still stands,
+## else the first seat's.
+func nearest_player(at: Vector2i) -> int:
+	var best := -1
+	var best_d := 0
+	for k in players.size():
+		var f := sim.fighters[players[k]]
+		if not seated[k] or f.status == FighterState.Status.KO:
+			continue
+		var d := f.pos - at
+		var dd := d.x * d.x + d.y * d.y
+		if best < 0 or dd < best_d:
+			best = players[k]
+			best_d = dd
+	return best if best >= 0 else player
+
+
+## The player the ring forms around: the only one standing, else one drawn.
+func _focus() -> int:
+	var alive: Array[int] = []
+	for k in players.size():
+		if seated[k] and sim.fighters[players[k]].status != FighterState.Status.KO:
+			alive.append(players[k])
+	if alive.is_empty():
+		return player
+	if alive.size() == 1:
+		return alive[0]
+	return alive[_roll(alive.size())]
+
+
+func pull_px(seat := 0) -> int:
+	return config.pull_px + pull_bonus[clampi(seat, 0, pull_bonus.size() - 1)]
 
 
 func step() -> void:
 	events.clear()
 	if won or fell:
 		return
-	var p := sim.fighters[player]
-	if p.status == FighterState.Status.KO:
+	if everyone_down():
 		fell = true
 		events.append({"type": "fell"})
 		return
@@ -125,11 +201,24 @@ func _next_act() -> void:
 	if ended >= themes.size():
 		return
 	var boss := _spawn_boss(ended)
+	_revive_fallen()
 	if ended == themes.size() - 1:
 		last_boss = boss
 	elif ended + 1 < themes.size():
 		act = ended + 1
 		events.append({"type": "act", "act": act, "name": themes[act].name})
+
+
+## At each act's end the party's fallen get up again beside a teammate who stands.
+func _revive_fallen() -> void:
+	for k in players.size():
+		var f := sim.fighters[players[k]]
+		if not seated[k] or f.status != FighterState.Status.KO:
+			continue
+		var mate := nearest_player(f.pos)
+		var at := sim.fighters[mate].pos / CombatSim.UNITS_PER_PX + Vector2i(60 * (k + 1), 0) if mate != players[k] else Vector2i.ZERO
+		sim.replace_fighter(players[k], f.stats, at, f.facing)
+		events.append({"type": "revive", "seat": k})
 
 
 ## Packs of Champions, Elites and the mid-act Race Fighter.
@@ -202,6 +291,7 @@ func _call_summons() -> void:
 ## Grunts come in until the field holds as many monsters as the run's clock asks.
 func _fill_ring() -> void:
 	var want := config.alive_start + (config.alive_end - config.alive_start) * mini(tick, config.run_ticks) / config.run_ticks
+	want = want * (100 + config.party_alive_percent * (party_size() - 1)) / 100
 	var alive := 0
 	for i in recipes:
 		if _alive(i):
@@ -218,27 +308,28 @@ func _fill_ring() -> void:
 func _recycle_far() -> void:
 	if tick % 30 != 0:
 		return
-	var p := sim.fighters[player]
 	var limit := config.recycle_px * CombatSim.UNITS_PER_PX
 	for i in recipes:
 		var r: Dictionary = recipes[i]
 		if r.rank == &"boss" or r.rank == &"fighter" or not _alive(i):
 			continue
 		var f := sim.fighters[i]
-		var d := f.pos - p.pos
+		var d := f.pos - sim.fighters[nearest_player(f.pos)].pos
 		if absi(d.x) > limit or absi(d.y) > limit:
 			f.pos = _ring_spot() * CombatSim.UNITS_PER_PX
 
 
-## Shards in reach fly to the player; those it touches are taken. A run
-## level comes each time enough are held.
+## Shards in reach of a player fly to the nearest one; those it touches are
+## taken. A run level comes each time enough are held.
 func _move_shards() -> void:
-	var p := sim.fighters[player]
-	var pull := (pull_px() + p.stats.radius()) * CombatSim.UNITS_PER_PX
-	var take := (config.take_px + p.stats.radius()) * CombatSim.UNITS_PER_PX
 	var speed := config.shard_speed_px * CombatSim.UNITS_PER_PX / CombatSim.TICKS_PER_SECOND
 	var k := 0
 	while k < shard_pos.size():
+		var slot := nearest_player(shard_pos[k])
+		var seat := players.find(slot)
+		var p := sim.fighters[slot]
+		var pull := (pull_px(seat) + p.stats.radius()) * CombatSim.UNITS_PER_PX
+		var take := (config.take_px + p.stats.radius()) * CombatSim.UNITS_PER_PX
 		var d := p.pos - shard_pos[k]
 		var far := maxi(absi(d.x), absi(d.y))
 		if far <= take and d.x * d.x + d.y * d.y <= take * take:
@@ -257,7 +348,9 @@ func _gain_shards(n: int) -> void:
 	while shards >= shards_for(run_level + 1):
 		shards -= shards_for(run_level + 1)
 		run_level += 1
-		levels_waiting += 1
+		for k in players.size():
+			if seated[k]:
+				waiting[k] += 1
 		events.append({"type": "level_up", "level": run_level})
 
 
@@ -270,8 +363,8 @@ func _drop_shard(at: Vector2i, value: int) -> void:
 
 
 ## The player's stats change (a card): Health keeps its share of the max.
-func set_player_stats(stats: FighterStats) -> void:
-	var f := sim.fighters[player]
+func set_player_stats(stats: FighterStats, seat := 0) -> void:
+	var f := sim.fighters[players[seat]]
 	var share := f.health_milli * 1000 / maxi(f.max_health() * 1000, 1)
 	stats.team = PLAYER_TEAM
 	f.stats = stats
@@ -281,8 +374,8 @@ func set_player_stats(stats: FighterStats) -> void:
 
 
 ## A card was picked: one run level fewer waiting.
-func card_picked() -> void:
-	levels_waiting = maxi(0, levels_waiting - 1)
+func card_picked(seat := 0) -> void:
+	waiting[seat] = maxi(0, waiting[seat] - 1)
 
 
 # --- Spawning ---
@@ -299,14 +392,22 @@ func _spawn(rank: StringName, fighter_id: StringName = &"", at := Vector2i(-9999
 	var level := monster_level(rank if rank in [&"grunt", &"champion", &"elite", &"fighter"] else &"grunt")
 	if rank == &"fighter":
 		level = maxi(1, level + config.fighter_level_offset)
-	var recipe := {"rank": rank, "unit": unit, "tile": Vector2i(_roll(3), 0), "level": level, "party": 1,
+	var recipe := {"rank": rank, "unit": unit, "tile": Vector2i(_roll(3), 0), "level": level, "party": party_size(),
 		"act": act}
 	if fighter_id != &"":
 		recipe.fighter = fighter_id
-	var key := "%s|%s|%d|%d|%s" % [theme().id, rank, level, recipe.tile.x, fighter_id]
+	return _place(stats_for(recipe), recipe, at)
+
+
+## The stats of the monster `recipe` describes (a spawn, or one to make again
+## when a game is loaded from text).
+func stats_for(recipe: Dictionary) -> FighterStats:
+	var rank: StringName = recipe.rank
+	var key := "%s|%s|%d|%d|%s|%d" % [recipe.act, rank, recipe.level, recipe.tile.x, recipe.get("fighter", &""), recipe.party]
 	if not _stats_cache.has(key):
-		_stats_cache[key] = _horde(DungeonRunner.monster_stats(theme(), recipe), rank)
-	return _place(_stats_cache[key], recipe, at)
+		var base := DungeonRunner.monster_stats(themes[recipe.act], recipe)
+		_stats_cache[key] = _horde(base, rank)
+	return _stats_cache[key]
 
 
 ## `stats` as a horde monster: its unit type's Health and damage scaled by
@@ -329,8 +430,8 @@ func _spawn_boss(act_index: int) -> int:
 	act = act_index
 	var level := monster_level(&"boss")
 	var recipe := {"rank": &"boss", "unit": act_bosses[act_index], "tile": Vector2i.ZERO, "level": level,
-		"party": 1, "act": act_index}
-	var stats := _horde(DungeonRunner.monster_stats(themes[act_index], recipe), &"boss")
+		"party": party_size(), "act": act_index}
+	var stats := stats_for(recipe)
 	act = saved
 	var slot := _place(stats, recipe, Vector2i(-99999, -99999))
 	events.append({"type": "boss", "fighter": slot, "name": stats.title(), "last": act_index == themes.size() - 1})
@@ -340,7 +441,8 @@ func _spawn_boss(act_index: int) -> int:
 ## Puts a monster in a fallen one's slot when one has faded, else a new slot.
 func _place(stats: FighterStats, recipe: Dictionary, at: Vector2i) -> int:
 	var spot := at if at.x != -99999 else _ring_spot()
-	var toward := sim.fighters[player].pos / CombatSim.UNITS_PER_PX - spot
+	var near := nearest_player(spot * CombatSim.UNITS_PER_PX)
+	var toward := sim.fighters[near].pos / CombatSim.UNITS_PER_PX - spot
 	var facing := Facing.from_offset(toward.x, toward.y)
 	var slot := -1
 	for i in _ko_at:
@@ -353,7 +455,7 @@ func _place(stats: FighterStats, recipe: Dictionary, at: Vector2i) -> int:
 		sim.replace_fighter(slot, stats, spot, facing)
 	else:
 		slot = sim.add_fighter(stats, spot, facing)
-	sim.fighters[slot].provoked_by = player
+	sim.fighters[slot].provoked_by = near
 	recipes[slot] = recipe
 	top_level = maxi(top_level, int(recipe.level))
 	return slot
@@ -361,7 +463,7 @@ func _place(stats: FighterStats, recipe: Dictionary, at: Vector2i) -> int:
 
 ## A spot in the ring around the player, inside the field.
 func _ring_spot() -> Vector2i:
-	return _around(sim.fighters[player].pos / CombatSim.UNITS_PER_PX, config.ring_px, config.ring_spread_px)
+	return _around(sim.fighters[_focus()].pos / CombatSim.UNITS_PER_PX, config.ring_px, config.ring_spread_px)
 
 
 ## A spot `radius` to `radius + spread` pixels from `center`, inside the field.
@@ -378,3 +480,45 @@ func _around(center: Vector2i, radius: int, spread: int) -> Vector2i:
 func _roll(n: int) -> int:
 	_rng = (_rng * 1103515245 + 12345) & CombatSim.RNG_MASK
 	return (_rng >> 8) % maxi(n, 1)
+
+
+# --- Saving (a party's rollback and late joiners) ---
+
+func save() -> Dictionary:
+	return {"tick": tick, "act": act, "kills": kills, "shards": shards, "run_level": run_level,
+		"waiting": waiting.duplicate(), "pull_bonus": pull_bonus.duplicate(), "seated": seated.duplicate(), "xp": xp,
+		"bosses_killed": bosses_killed, "top_level": top_level, "won": won, "fell": fell,
+		"shard_pos": shard_pos.duplicate(), "shard_value": shard_value.duplicate(), "recipes": recipes.duplicate(true),
+		"last_boss": last_boss, "rng": _rng, "ko_at": _ko_at.duplicate(), "counted": _counted.duplicate(),
+		"base_level": _base_level}
+
+
+func load(state: Dictionary) -> void:
+	tick = state.tick
+	act = state.act
+	kills = state.kills
+	shards = state.shards
+	run_level = state.run_level
+	waiting.assign(state.waiting)
+	pull_bonus.assign(state.pull_bonus)
+	seated.assign(state.seated)
+	xp = state.xp
+	bosses_killed = state.bosses_killed
+	top_level = state.top_level
+	won = state.won
+	fell = state.fell
+	shard_pos.assign(state.shard_pos)
+	shard_value.assign(state.shard_value)
+	recipes = state.recipes.duplicate(true)
+	last_boss = state.last_boss
+	_rng = state.rng
+	_ko_at = state.ko_at.duplicate()
+	_counted = state.counted.duplicate()
+	_base_level = state.base_level
+	events.clear()
+
+
+## A number that is the same everywhere when the run's state is.
+func checksum() -> int:
+	return ("%d|%d|%d|%d|%d|%d|%d|%s|%s|%s|%d|%d" % [tick, act, kills, shards, run_level, xp, _rng, waiting, seated,
+		pull_bonus, shard_pos.size(), recipes.size()]).hash()
