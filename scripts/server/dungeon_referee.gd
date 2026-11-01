@@ -478,6 +478,8 @@ func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false) ->
 func chest(from: int, claimed_boss := false, claimed_xp := 0) -> void:
 	var span := _span_of(from)
 	if not valid or span.is_empty():
+		# The player waits for an answer: never leave them hanging.
+		_send.call(from, "CHEST|{}")
 		return
 	var side: int = span.seat
 	var boss := claimed_boss
