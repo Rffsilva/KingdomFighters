@@ -507,6 +507,7 @@ func use_spot(id: StringName) -> void:
 			get_tree().paused = true
 			touch.release_all()
 			touch.visible = false
+			combat_master.sheet = character
 			combat_master.open()
 
 
@@ -854,6 +855,7 @@ func open_herald() -> void:
 	get_tree().paused = pause_in_menu
 	touch.release_all()
 	touch.visible = false
+	herald_menu.sheet = character
 	herald_menu.open(is_online())
 
 

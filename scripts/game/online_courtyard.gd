@@ -203,6 +203,7 @@ func _open_desk() -> void:
 	get_tree().paused = false
 	touch.release_all()
 	touch.visible = false
+	desk.sheet = character
 	desk.open(survivor_party(), true, "", joinable_survivors())
 
 

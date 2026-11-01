@@ -29,6 +29,7 @@ var _quests_tab: Button
 var _quests_page := false
 ## The character whose quests the Quests tab handles (null: no Quests tab).
 var sheet: CharacterSheet
+var _header: MenuHeader
 ## The Kingdom tour, offered as the last button.
 var tour: KingdomTour
 
@@ -46,6 +47,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	_panel.visible = true
+	_header.show_character(sheet)
 	_quests_page = false
 	_fill()
 	_first.grab_focus()
@@ -135,11 +137,10 @@ func _build() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
-	var title := Label.new()
-	title.text = "The Helper"
-	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
-	column.add_child(title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = _panel
+	_header.title.text = "The Helper"
+	column.add_child(_header)
 	var line := Label.new()
 	line.text = "Fighting is learned a step at a time. Pick a level: I will show you each technique, one lesson after another."
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

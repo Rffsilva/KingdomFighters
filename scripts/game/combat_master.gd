@@ -13,6 +13,9 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const GREETING := "Fight how you like. Tell me what the game should swing for you, and what stays in your hands. Block and parry are always yours."
 
 var page: CombatOptionsPage
+## The character the header shows (the courtyard sets it before `open`).
+var sheet: CharacterSheet
+var _header: MenuHeader
 var _panel: Control
 var _close: Button
 
@@ -30,6 +33,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	_panel.visible = true
+	_header.show_character(sheet)
 	page.refresh()
 	var first: Button = page.preset_buttons[AutoFlags.MANUAL]
 	first.grab_focus()
@@ -77,11 +81,10 @@ func _build() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
-	var title := Label.new()
-	title.text = "The Combat Master"
-	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
-	column.add_child(title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = _panel
+	_header.title.text = "The Combat Master"
+	column.add_child(_header)
 	var words := Label.new()
 	words.text = GREETING
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
