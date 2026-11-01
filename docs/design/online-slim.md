@@ -40,8 +40,8 @@ Budget is 16.6 ms a tick. Two things made the step **superlinear** (so a horde f
 
 ## Stages
 
-1. (this PR) Audit, `tools/online_cost.gd`, the two sim fixes, this doc.
-2. Rollback cost: replay only what changed (skip dormant and far monsters in a replay is not safe; instead measure per-system cost with the new tool), save only when a rollback is possible, and let `max_predict` and the input delay adapt to the measured step time so a heavy horde trades a little input delay for fewer replays.
-3. More sim cuts at 200+ monsters (AI think, `_advance_timers`, input handling are each 7 to 15 ms at 400).
-4. Server proof: a bot party over the real `Gateway` showing relay bytes per tick are flat from 0 to 400 monsters.
-5. Saves: nothing changes on disk or in the vault in any of the stages, so no character is wiped.
+1. (built, #641) Audit, `tools/online_cost.gd`, the two sim fixes, this doc.
+2. (built) **Adaptive input delay** (`PartySession.heavy_step_ms`, on in `OnlineDescent` and `OnlineSurvivors` at 6 ms): when frames are heavy and the game runs further ahead of the real inputs than the delay, this player's delay grows by one (to 6, at most every 90 ticks, never back). A longer delay means fewer rollbacks, and each rollback replays heavy frames. Newcomers still assume the session's base delay. Proposed numbers. Test: `test_a_heavy_game_lengthens_the_delay_and_stays_in_step`.
+3. (built) **Server proof**: `tools/online_cost.gd` plays a two player party over `PartySession` with 0 to 400 monsters: the wire stays at 73 bytes a tick whatever the count, and a checkpoint is 1 to 7 KB. The server (relay, checkpoints, payouts) holds no monsters, so its cost cannot depend on them.
+4. Open: more sim cuts at 200+ monsters (AI think, `_advance_timers`, input handling are each 7 to 15 ms at 400; saves 22 ms at 400), and a real web build measurement (F3 readout, `lag:` lines). Lockstep for Survivors only if spikes remain.
+5. Saves: nothing changes on disk or in the vault, so no character is wiped.

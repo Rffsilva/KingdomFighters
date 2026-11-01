@@ -37,6 +37,22 @@ extends RefCounted
 
 ## Frames between a press and the sim seeing it.
 var input_delay := 2
+## The delay this session started with: what a newcomer's first frames are
+## made of (they send their own, whatever this player's delay has grown to).
+var base_delay := 2
+## Adaptive delay (Proposed, 2026-11-01): when a frame of the game costs over
+## `heavy_step_ms` to play and the game keeps running more than `input_delay`
+## frames ahead of the real inputs (so rollbacks replay heavy frames), this
+## player's delay grows by one, up to `max_delay`, at most every
+## ADAPT_TICKS. It never shrinks. Only this player's own inputs are
+## later; the others see ordinary inputs. 0 turns it off.
+var heavy_step_ms := 0.0
+var max_delay := 6
+const ADAPT_TICKS := 90
+var step_ms_average := 0.0
+var delay_raises := 0
+var _adapt_wait := 0
+var _raise_delay := 0
 ## Most frames played on a guess before the session waits for a player.
 var max_predict := 8
 ## Every this many frames the players compare a checksum of the confirmed state.
@@ -131,6 +147,7 @@ func _init(game_to_drive, side: int, sides: int, delay := 2, predict := 8, save_
 	local_side = side
 	side_count = sides
 	input_delay = delay
+	base_delay = delay
 	max_predict = predict
 	save_every = maxi(save_interval, 1)
 	_places_on = own_places and game.has_method("place_of") and game.has_method("put")
@@ -172,6 +189,13 @@ func update(local: int) -> bool:
 	if _can_advance():
 		var sampled := (local & ~press_mask) | _pending_presses
 		_pending_presses = 0
+		if _raise_delay > 0:
+			# The frames the longer delay skips repeat what is held.
+			for k in _raise_delay:
+				_local[frame + input_delay + k] = sampled & ~press_mask
+			input_delay += _raise_delay
+			_raise_delay = 0
+			delay_raises += 1
 		_local[frame + input_delay] = sampled
 		_apply_rollback()
 		_play(frame, false)
@@ -179,11 +203,23 @@ func update(local: int) -> bool:
 		advanced = true
 	else:
 		_apply_rollback()
+	_consider_delay()
 	_exchange_checks()
 	_offer_snapshots()
 	_prune()
 	_send()
 	return advanced
+
+
+func _consider_delay() -> void:
+	if heavy_step_ms <= 0:
+		return
+	_adapt_wait += 1
+	if _adapt_wait < ADAPT_TICKS:
+		return
+	_adapt_wait = 0
+	if step_ms_average > heavy_step_ms and input_delay + _raise_delay < max_delay and predicted_frames() > input_delay:
+		_raise_delay = 1
 
 
 ## Frames of side `s` known in a row (everything, once it has finished).
@@ -250,7 +286,7 @@ func join(side: int, at: int, provides: bool) -> void:
 	_final_waited[side] = 0
 	_from[side] = at
 	_remote[side].clear()
-	for k in input_delay:
+	for k in base_delay:
 		_remote[side][at + k] = 0
 	_known[side] = at
 	_last_input[side] = 0
@@ -302,7 +338,7 @@ func begin_joined(at: int, present: Array) -> void:
 			_final[s] = 0
 			_known[s] = 0
 			_placed[s] = 0
-	for k in input_delay:
+	for k in base_delay:
 		_local[at + k] = 0
 	_states[at] = game.save()
 
@@ -386,7 +422,10 @@ func _play(f: int, replay: bool) -> void:
 		used.append(v)
 		inputs.append(NetInput.unpack(v))
 	_used[f] = used
+	var began := Time.get_ticks_usec() if heavy_step_ms > 0 else 0
 	game.step(inputs)
+	if heavy_step_ms > 0:
+		step_ms_average += ((Time.get_ticks_usec() - began) / 1000.0 - step_ms_average) / 30.0
 	if _places_on:
 		_place_all(f, replay)
 	if game.has_method("step_events"):
