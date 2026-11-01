@@ -102,8 +102,7 @@ static func skill_rows(weapons: Array, painter: CharacterPainter, projectiles :=
 static func audit_weapon(w: WeaponData, painter_in: CharacterPainter = null, facings: Array = [0]) -> Array:
 	var painter := painter_in if painter_in else CharacterPainter.new(RIG)
 	var rows: Array = []
-	if w.is_shield or w.family_id() in RIG.books or w.family_id() in RIG.off_hand_held \
-			or RIG.dangling.has(w.family_id()):
+	if w.is_shield or w.family_id() in RIG.books or w.family_id() in RIG.off_hand_held:
 		return rows
 	for facing: int in facings:
 		for a: ActionData in [w.light_attack, w.medium_attack, w.heavy_attack, w.unique]:
@@ -161,11 +160,14 @@ static func audit_action(w: WeaponData, a: ActionData, facing: int, painter: Cha
 	elif best > length * LONG_PERCENT / 100.0:
 		row.flags.append("LONG")
 	# The weapon is where the hit is the moment the hit can land, not swung there later.
-	if first.x < length * SHORT_PERCENT / 100.0 and not row.flags.has("SHORT") and reaches:
+	# (A lash cracks out after the hit lands on the screen's chain, so its first frame is not held to it.)
+	if first.x < length * SHORT_PERCENT / 100.0 and not row.flags.has("SHORT") and reaches \
+			and not RIG.dangling.has(w.family_id()):
 		row.flags.append("LATE")
 	# A weapon drawn well off to the side of the box (and its cone) at its far end.
 	var allowed := maxf(half, best * cone / 100.0) + SIDE_SLACK
-	if worst_side > allowed:
+	# A lash's tip is a swinging chain drawn on the screen, so its side offset is not a box edge.
+	if worst_side > allowed and not RIG.dangling.has(w.family_id()):
 		row.flags.append("SIDE")
 	return row
 
@@ -180,6 +182,8 @@ static func tip_of(painter: CharacterPainter, f: FighterState, tick: int, w: Wea
 	for arm: Dictionary in posed.arms:
 		if painter._held_in(f, arm.side) != w:
 			continue
+		if RIG.dangling.has(w.family_id()) and arm.has("chain"):
+			return _chain_tip(arm, painter, posed, facing)
 		var tex: Texture2D = painter._texture(painter._facing_art(w))
 		var behind := float(RIG.grip_behind.get(w.family_id(), 0.0))
 		var length := (tex.get_height() * (1.0 - behind) if tex else 0.0) * RIG.art_scale
@@ -198,6 +202,21 @@ static func tip_of(painter: CharacterPainter, f: FighterState, tick: int, w: Wea
 		var right := Vector2(-forward.y, forward.x)
 		return Vector3(ground.dot(forward), ground.dot(right), tip.z)
 	return Vector3.ZERO
+
+
+## The end of a whip's or flail's drawn chain, as tip_of reports a weapon head. The chain is a
+## screen space line from the hand, so its tip is taken as the hand's floor position plus the
+## chain's screen offset with the squash undone.
+static func _chain_tip(arm: Dictionary, painter: CharacterPainter, posed: Dictionary, facing: int) -> Vector3:
+	var chain: PackedVector2Array = arm.chain
+	var delta: Vector2 = chain[chain.size() - 1] - arm.shoulder
+	var step: Vector2 = posed.feet - FEET
+	var ground := Vector2(arm.shoulder_3d.x, arm.shoulder_3d.y) + Vector2(delta.x, delta.y / Y_SCALE) \
+		+ Vector2(step.x, step.y / Y_SCALE)
+	var fwd: Vector3 = arm.forward_3d
+	var forward := Vector2(fwd.x, fwd.y)
+	var right := Vector2(-forward.y, forward.x)
+	return Vector3(ground.dot(forward), ground.dot(right), arm.shoulder_3d.z)
 
 
 ## The farthest point the fighter's hands and kicking foot reach (px forward of the center,
