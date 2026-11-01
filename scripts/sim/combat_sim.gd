@@ -82,6 +82,21 @@ func add_fighter(stats: FighterStats, pos_px: Vector2i, facing: int) -> int:
 	return fighters.size() - 1
 
 
+## Puts a new fighter in slot `index` (a fallen one's), keeping every other
+## index as it is: a Survivors run reuses the slots of the dead. The old
+## fighter's projectiles go.
+func replace_fighter(index: int, stats: FighterStats, pos_px: Vector2i, facing: int) -> void:
+	var f := FighterState.new(stats, rules)
+	f.pos = pos_px * UNITS_PER_PX
+	f.facing = facing
+	fighters[index] = f
+	var kept: Array[ProjectileState] = []
+	for p in projectiles:
+		if p.owner != index:
+			kept.append(p)
+	projectiles = kept
+
+
 ## Takes fighter `index` out (someone left Online mode). The fighters after it
 ## shift down, so the indexes stored in the sim are fixed up: the leaver's
 ## projectiles go, and what an action already hit is forgotten.
@@ -125,6 +140,8 @@ func step(inputs: Array[SimInput]) -> void:
 			input = inputs[i]
 		else:
 			input = SimInput.new()
+		if config.auto_combat and AutoCombat.applies(fighters[i]):
+			input = AutoCombat.fill(self, i, input)
 		resolved.append(input)
 	_deciding = false
 	for i in fighters.size():
@@ -173,7 +190,7 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		elif can_start(f, f.buffered):
 			next = f.buffered
 	if next:
-		_start_action(f, next, input.move_dir)
+		_start_action(f, next, input.aim_dir if input.aim_dir != Facing.NONE else input.move_dir)
 		f.buffered = null
 		f.buffer_ticks = 0
 	# Blocking: the fighter can turn but not move.
@@ -184,6 +201,22 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 		if f.status_effect and f.status_effect.rooted:
 			return
 		f.pos += Facing.VECTORS[f.facing] * _units_per_tick(move_speed_of(f)) / Facing.SCALE
+	elif input.move_dir != Facing.NONE and _walks_while_attacking(f):
+		# Auto combat: the attack keeps its aim while the stick walks.
+		f.pos += (Facing.VECTORS[input.move_dir] * _units_per_tick(move_speed_of(f) * config.auto_walk_percent / 100)
+			/ Facing.SCALE)
+
+
+## Auto combat: whether `f` walks during its current action, an attack or
+## Special (not a Super, an Ultimate, a dash or a block), outside the frames
+## where the move carries it itself, when it isn't rooted.
+func _walks_while_attacking(f: FighterState) -> bool:
+	if not config.auto_combat or not AutoCombat.applies(f) or f.status != FighterState.Status.ACTION:
+		return false
+	var a := f.action
+	if a.kind != ActionData.Kind.ATTACK or a.super_cost > 0 or (f.status_effect and f.status_effect.rooted):
+		return false
+	return a.move_distance == 0 or f.action_tick < a.move_start or f.action_tick >= a.move_start + a.move_frames
 
 
 func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
@@ -580,6 +613,9 @@ func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	# Specials cost Mana only (docs/design/combat-rework.md).
 	if a.is_special and not config.specials_cost_stamina:
 		return 0
+	# A Survivors run: attacks are free, only the dash and the block cost Stamina.
+	if config.free_attack_stamina and a.kind == ActionData.Kind.ATTACK:
+		return 0
 	var cost := a.stamina_cost * 1000
 	if is_gatling(f, a) or is_special_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
@@ -694,6 +730,8 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	f.super_milli -= super_cost_milli(a, f)
 	f.paid_stamina_milli = stamina
 	f.paid_mana_milli = mana
+	if config.auto_combat and a == weapon_of(f).unique and AutoCombat.applies(f):
+		f.auto_unique_ticks = a.stamina_cost * config.auto_unique_frames_per_stamina
 
 
 ## Proximity lock: every attack and Skill turns toward an opponent in its
@@ -2312,7 +2350,8 @@ func _advance_timers(f: FighterState, index: int) -> void:
 			f.riposte_bonus_percent = 0
 	# Stamina doesn't regenerate during any frame of an action that costs it.
 	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0
-			and (config.specials_cost_stamina or not f.action.is_special))
+			and (config.specials_cost_stamina or not f.action.is_special)
+			and not (config.free_attack_stamina and f.action.kind == ActionData.Kind.ATTACK))
 	# During hit freeze, action and stun timers and the buffer countdown pause.
 	var frozen := f.hitstop_ticks > 0
 	if frozen:
