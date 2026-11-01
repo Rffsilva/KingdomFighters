@@ -273,7 +273,7 @@ TWO_HANDED = _rule("two_handed_scaling_percent", RULES_TEXT)
 # damage by a percent). The tier math keeps the old 0.125 per point as a calibration
 # constant so the weapon data stays as it was; re-solving the ladder without it is a
 # balance pass, on request.
-MELEE_FLAT = 125
+MELEE_FLAT = 0
 # The most a tier 1 set weighs: what a level 1 character can carry.
 TIER_1_MAX_WEIGHT = _rule("base_carry_capacity", RULES_TEXT)
 
@@ -427,6 +427,10 @@ def curve_ladder(damage, weight, two_handed, flat_bonus, percents, stats, requir
         return (b[3] + flat(p30)) * (1 + _bonus(w, p30, n, two_handed)) / d1 - target
     w = _bisect(ratio, 1, 3000)
     bases = [max(1, round(x)) for x in bases_for(w)]
+    # Without the old flat melee bonus a small base can round to the tier below's: each tier
+    # keeps at least one point more (the weight below takes up the difference).
+    for t in (1, 2, 3):
+        bases[t] = max(bases[t], bases[t - 1] + 1)
     weights = [round(w)] * 4
 
     def hit_of(t, weight, points):

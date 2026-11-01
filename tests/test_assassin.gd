@@ -54,6 +54,7 @@ var _current := ""
 
 
 func _init() -> void:
+	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
 	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_assassin_preset_is_a_level_30_build,

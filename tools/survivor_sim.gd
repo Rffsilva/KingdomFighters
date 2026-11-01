@@ -10,6 +10,7 @@ func _init() -> void:
 	var level := -1
 	var seed_value := 11
 	var walk := true
+	var chase := true
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=")
 		if kv.size() != 2:
@@ -20,6 +21,7 @@ func _init() -> void:
 			"level": level = int(kv[1])
 			"seed": seed_value = int(kv[1])
 			"walk": walk = kv[1] != "0"
+			"chase": chase = kv[1] != "0"
 	var run_config: SurvivorConfig = load("res://data/survivors/survivor_config.tres")
 	var config: SimConfig = (load("res://data/sim_config.tres") as SimConfig).duplicate()
 	config.free_attack_stamina = true
@@ -34,7 +36,7 @@ func _init() -> void:
 	var started := Time.get_ticks_usec()
 	var window := Time.get_ticks_usec()
 	for t in seconds * 60:
-		input.move_dir = _kite(sim) if walk else Facing.NONE
+		input.move_dir = _kite(sim, chase) if walk else Facing.NONE
 		run.step()
 		sim.step([input] as Array[SimInput])
 		# Each run level takes the first card drawn.
@@ -77,10 +79,23 @@ func _init() -> void:
 	quit()
 
 
-## A simple player: steps away from the nearest monster when it is very close,
-## else stands and lets the kit fight.
-func _kite(sim: CombatSim) -> int:
+## A simple player: walks at a living Fighter or Boss (what a person does, since
+## auto combat takes the nearest target and a ranged Fighter would otherwise plink
+## from afar; `chase=0` turns it off), steps away from the nearest monster when it is
+## very close, else stands and lets the kit fight.
+func _kite(sim: CombatSim, chase := true) -> int:
 	var me := sim.fighters[0]
+	if chase:
+		var prey: FighterState = null
+		for t in sim.fighters:
+			if t == me or t.status == FighterState.Status.KO or t.lies_dead() or t.stats.replica or not CombatSim.hostile(me, t):
+				continue
+			if t.stats.unit != null and t.stats.unit.category != UnitData.Category.SOLDIER:
+				if prey == null or sim.gap_px(me, t) < sim.gap_px(me, prey):
+					prey = t
+		if prey != null and sim.gap_px(me, prey) > 60:
+			var to := prey.pos - me.pos
+			return Facing.from_offset(to.x, to.y)
 	var near := AutoCombat.nearest_target(sim, me)
 	if near == null or sim.gap_px(me, near) > 70:
 		return Facing.NONE

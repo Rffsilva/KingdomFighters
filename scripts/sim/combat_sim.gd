@@ -396,7 +396,8 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 ## the hit multiplies their base (gear_level_percent; per hand for Melee and
 ## Ranged Skills).
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
-	return (_hit_damage_base_milli(f, a, melee) * f.stats.damage_percent() / 100
+	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
+	return (_hit_damage_base_milli(f, a, melee) * skill / 100 * f.stats.damage_percent() / 100
 		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100)
 
 
