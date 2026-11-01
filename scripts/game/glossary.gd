@@ -249,12 +249,12 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
     • a dash's recovery cancels into an attack (a [b]dash cancel[/b]), and a block or parry that stopped a hit cancels into a dash
     • a Super pressed during another action's startup replaces it, and its cost is given back
     • anything cancels into the Ultimate, even a whiff
-[b]Combo chain[/b]: press the Combo again in the window after a hit and it continues: about 3 hits, each with its own animation, each after the first costing %d%% more Stamina. It is a cone, so it hits every enemy inside it.
+[b]Combo chain[/b]: press the Combo again in the window after a hit and it continues: about 3 hits, each with its own animation, and it costs no Stamina. It is a cone, so it hits every enemy inside it.
 [b]Combo[/b]: hits landing while the target is still in hitstun, counted on screen as "N HITS".
 [b]Invulnerable frames (i-frames)[/b]: frames where attacks pass through you, shown by a white tint.""" % [
 		_sf_af_rf(light), _sf_af_rf(heavy), _signed(light_hit), _signed(light_block), _signed(heavy_hit),
 		c.input_buffer_frames_early, c.dodge_buffer_frames_early,
-		_signed(heavy_hit), light.startup, c.gatling_stamina_percent - 100]
+		_signed(heavy_hit), light.startup]
 
 
 static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:

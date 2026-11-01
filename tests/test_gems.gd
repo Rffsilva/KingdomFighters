@@ -164,7 +164,7 @@ func _test_two_handed_gems() -> void:
 func _test_attack_gem_costs_and_speed() -> void:
 	var plain := _sim(HAMMER)
 	var gemmed := _sim(_gemmed(HAMMER, [[&"thrift", 2]]))
-	var light: ActionData = HAMMER.light_attack
+	var light: ActionData = HAMMER.unique_action()
 	var base: int = plain.stamina_cost_milli(plain.fighters[0], light)
 	var cut: int = gemmed.stamina_cost_milli(gemmed.fighters[0], light)
 	_check(base > 0 and cut == base * 80 / 100, "a large Thrift cuts attack Stamina by 20%% (%d -> %d)" % [base, cut])

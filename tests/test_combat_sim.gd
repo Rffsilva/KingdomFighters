@@ -223,7 +223,7 @@ func _init() -> void:
 		test_dash_attack_starts_a_gatling,
 		test_ai_dashes_in_with_a_dash_attack,
 		test_ai_dash_attacks_out_of_a_sidestep,
-		test_ai_follows_stamina_rules,
+		test_ai_combos_without_stamina,
 		test_ai_match_is_deterministic,
 		test_spear_is_two_handed_with_long_reach,
 		test_spear_hits_at_max_reach_and_misses_past_it,
@@ -532,13 +532,22 @@ func test_wall_grid_clamps_like_the_plain_loop() -> void:
 func test_action_needs_full_stamina_cost() -> void:
 	var sim := _make_sim()
 	var player := sim.fighters[0]
-	player.stamina_milli = (FISTS.light_attack.stamina_cost - 1) * 1000
-	_run(sim, 1, {0: [_input("light"), null]})
+	player.stamina_milli = (FISTS.heavy_attack.stamina_cost - 1) * 1000
+	_run(sim, 1, {0: [_input("heavy"), null]})
 	_check(player.status == FighterState.Status.FREE, "attack did not start")
-	player.stamina_milli = FISTS.light_attack.stamina_cost * 1000
-	_run(sim, 1, {1: [_input("light"), null]})
+	player.stamina_milli = FISTS.heavy_attack.stamina_cost * 1000
+	_run(sim, 1, {1: [_input("heavy"), null]})
 	_check(player.status == FighterState.Status.ACTION, "attack started with exact cost")
 	_check(player.stamina_milli < 1000, "whole cost paid on start")
+
+
+func test_combo_hits_cost_no_stamina() -> void:
+	var sim := _make_sim()
+	var player := sim.fighters[0]
+	player.stamina_milli = 0
+	_run(sim, 1, {0: [_input("light"), null]})
+	_check(player.status == FighterState.Status.ACTION, "the Combo starts with no Stamina")
+	_check(player.stamina_milli == 0, "and costs none")
 
 
 func test_skill_slots_show_what_can_be_used() -> void:
@@ -569,8 +578,8 @@ func test_skill_slots_show_what_can_be_used() -> void:
 func test_stamina_regen_pauses_during_stamina_actions() -> void:
 	var sim := _make_sim(400)
 	var player := sim.fighters[0]
-	var a := FISTS.light_attack
-	_run(sim, 1, {0: [_input("light"), null]})
+	var a := FISTS.heavy_attack
+	_run(sim, 1, {0: [_input("heavy"), null]})
 	var after_start := player.stamina_milli
 	_run(sim, a.total_frames() - 1)
 	_check(player.status == FighterState.Status.FREE, "attack finished")
@@ -643,8 +652,7 @@ func test_gatling_light_into_medium_on_hit() -> void:
 	_run(sim, light.hitstop - 1)
 	_check(player.action == medium, "medium canceled the light when the freeze ended")
 	_check(player.chain_length == 2, "chain length is 2")
-	_check(before - player.stamina_milli == medium.stamina_cost * 1000 * 120 / 100,
-		"gatling attack costs 20% more Stamina")
+	_check(before == player.stamina_milli, "a Combo chain hit costs no Stamina")
 
 
 func test_full_gatling_is_a_true_combo() -> void:
@@ -1089,16 +1097,16 @@ func test_ai_gatlings_on_contact() -> void:
 	_check(longest == 3, "the AI chained light, medium and heavy (got %d)" % longest)
 
 
-func test_ai_follows_stamina_rules() -> void:
+func test_ai_combos_without_stamina() -> void:
 	var sim := _make_ai_sim(20, func(p: AiProfile):
 		p.retreat_stamina = 0
 		p.medium_weight = 0
 		p.heavy_weight = 0)
 	var brigand := sim.fighters[1]
-	brigand.stamina_milli = (BRIGAND.weapon.light_attack.stamina_cost - 1) * 1000
+	brigand.stamina_milli = 0
 	# Stamina refills in 10 seconds, so it is back within 9 ticks.
 	_run(sim, 5)
-	_check(brigand.action_serial == 0, "the AI can't attack without the Stamina")
+	_check(brigand.action_serial > 0, "the AI Combos with no Stamina, it costs none")
 
 
 func test_ai_match_is_deterministic() -> void:
@@ -2499,7 +2507,7 @@ func test_enraged_cuts_costs_and_adds_poise() -> void:
 	sim.apply_buff(player, ENRAGED)
 	_check(sim.mana_cost_milli(player, FIREBALL) == FIREBALL.mana_cost * 1000 * ENRAGED.cost_percent / 100,
 		"Mana costs 50% less")
-	_check(sim.stamina_cost_milli(player, FISTS.light_attack) == FISTS.light_attack.stamina_cost * 1000 / 2,
+	_check(sim.stamina_cost_milli(player, FISTS.heavy_attack) == FISTS.heavy_attack.stamina_cost * 1000 / 2,
 		"Stamina costs 50% less")
 	_run(sim, FISTS.light_attack.startup + 1, {0: [null, _input("light", 4)]})
 	_check(player.health() < PLAYER.max_health, "the light hit")
@@ -4097,7 +4105,7 @@ func test_strength_bonus_is_melee_only() -> void:
 func test_precision_cuts_stamina_and_extends_dodge_iframes() -> void:
 	var sim := _stat_sim({"precision": 50}, 300)
 	var f := sim.fighters[0]
-	var light := FISTS.light_attack
+	var light := FISTS.heavy_attack
 	# 50 effective points: -0.8% Stamina cost each (-40%).
 	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000 * 600 / 1000, "-40%% Stamina cost")
 	var capped := _stat_sim({"precision": 80}).fighters[0]
