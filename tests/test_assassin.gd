@@ -532,8 +532,8 @@ func test_nightfall_execution_dashes_in_and_veils_on_contact() -> void:
 	_check(player.buff == WRAITH_VEIL, "Wraith Veil on contact")
 	_check(sim.gap_px(player, dummy) <= 24, "the target is kept close (gap %d)" % sim.gap_px(player, dummy))
 	_check(dummy.max_health() - dummy.health() == SPELLBLADE.attack_damage(NIGHTFALL), "250% of the Spellblade")
-	_check(sim.stamina_cost_milli(player, SPELLBLADE.light_attack)
-		== SPELLBLADE.light_attack.stamina_cost * 1000 * WRAITH_VEIL.cost_percent / 100, "costs cut to 60%")
+	_check(sim.stamina_cost_milli(player, SPELLBLADE.unique_action())
+		== SPELLBLADE.unique_action().stamina_cost * 1000 * WRAITH_VEIL.cost_percent / 100, "costs cut to 60%")
 	# The long hitstun leaves time for the Spellblade's heavy.
 	var follow := _sim(200, 1, 3)
 	var p2 := follow.fighters[0]
