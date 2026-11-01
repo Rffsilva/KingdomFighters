@@ -92,7 +92,7 @@ var _enter_button: Button
 var _no_characters: Label
 ## Opens the character creator while a slot is free.
 var _create_button: Button
-var _creator: CharacterCreator
+var _creator: Control
 var _root: Control
 ## Going back into a Kingdom after the connection dropped (see `rejoin`).
 var _rejoining := false
@@ -310,27 +310,24 @@ func _free_slot() -> int:
 	return -1
 
 
-## The character creator for a new character, in the first free slot.
+## A new character in the first free slot, made by the Kingdom screen's own
+## creator and first Skills pages, so it is the same as offline.
 func _open_creator() -> void:
 	var free := _free_slot()
 	if free < 0 or _creator:
 		return
 	for key in _panels:
 		_panels[key].visible = false
-	_creator = CharacterCreator.new()
-	_root.add_child(_creator)
-	_creator.begin(null, "Fighter %d" % (free + 1), _rules())
-	_creator.cancelled.connect(_close_creator)
-	_creator.finished.connect(func(archetype: ArchetypeData, look: Appearance, given: String):
-		var c := CharacterSheet.new()
-		if archetype:
-			c.start_as(archetype, _creator.weapons)
-		c.name = given if given != "" else "Fighter %d" % (free + 1)
-		c.appearance = look
-		_roster.slots[free] = c
-		_roster.save()
-		slot = free
+	_creator = CharactersScreen.new()
+	_creator.roster = CharacterRoster.new(Yard.roster_path)
+	_creator.roster.load_saved()
+	_creator.rules = _rules()
+	_creator.create_only_slot = free
+	_creator.create_finished.connect(func():
+		_reload_roster()
+		slot = free if free < _roster.slots.size() and _roster.slots[free] != null else slot
 		_close_creator())
+	_root.add_child(_creator)
 
 
 func _close_creator() -> void:
