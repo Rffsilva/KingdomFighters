@@ -1,8 +1,8 @@
 extends SceneTree
 ## Headless test for the game server's copy of the courtyard (ServerCourtyard):
 ## every player is a fighter in a sim of the server's, played with the inputs
-## they send, so an honest player is followed to the pixel and a position that
-## is made up is corrected. No sockets: the clients are ids the gateway is told
+## they send and put where the player reports: the client is the source of
+## truth (2026-11-01), so nobody is ever corrected. No sockets: the clients are ids the gateway is told
 ## about, and an honest client is a sim of its own. Run with:
 ##   godot --headless --path . --script res://tests/test_server_courtyard.gd
 
@@ -85,41 +85,41 @@ func _initialize() -> void:
 	for id in clients:
 		var d: Vector2i = room.courtyard.fighter_of(id).pos - clients[id].me.pos
 		drift = maxi(drift, absi(d.x) + absi(d.y))
-	_check(room.courtyard.corrections == 0, "honest players are never corrected")
 	_check(drift <= 200, "and once they stop, the server's fighters stand where theirs do (off by %d units)" % drift)
 	_check(room.link.remotes[1].pos == room.courtyard.fighter_of(1).pos, "the position the room knows is the server's")
 	_check(room.link.remotes[1].pos.x > spawn.x + 5000, "player 1 really walked east")
 
-	# A player who says they stand 500 pixels away from where they do.
-	var cheat: Client = clients[1]
-	cheat.lie = Vector2i(50000, 0)
-	for t in 90:
-		var packet := cheat.play(east)
+	# A player whose game puts them 500 pixels from where the server's own walk
+	# would (lag, a lost packet): the server follows the player's word. West of
+	# them, on the open ground they walked through.
+	var laggy: Client = clients[1]
+	laggy.lie = Vector2i(-50000, 0)
+	for t in 120:
+		var packet := laggy.play(east if t < 60 else 0)
 		if packet != "":
 			room.transport.deliver("1", "inp", packet)
 		gateway.tick()
 	var server_at: Vector2i = room.courtyard.fighter_of(1).pos
-	var off: Vector2i = server_at - cheat.me.pos
-	_check(room.courtyard.corrections > 0, "a made up position is corrected")
-	_check(absi(off.x) + absi(off.y) <= 2 * WorldLink.SNAP_UNITS / 10, "and the server's fighter did not follow the lie (off by %d units)" % (absi(off.x) + absi(off.y)))
-	_check(room.link.remotes[1].pos == server_at and room.link.remotes[1].diverged, "the room still has the server's position, marked as off")
-	_check(room.link.remotes[1].entry.split(",")[2].to_int() == server_at.x, "and shows the others the server's position")
+	var told: Vector2i = laggy.me.pos + laggy.lie
+	_check(server_at == told, "the server's fighter stands where the player says (off by %s)" % (server_at - told))
+	_check(room.link.remotes[1].pos == server_at and not room.link.remotes[1].diverged, "the room has the player's position, not marked as off")
+	_check(room.link.remotes[1].entry.split(",")[2].to_int() == told.x, "and shows the others the player's position")
 	_check(not room.link.remotes[2].diverged, "the other player is not marked")
 
 	# In the pen the report is taken as it is (the dummy there is the client's own).
 	var pen: Rect2i = LAYOUT.pen
 	var inside := (pen.position + Vector2i(40, 40)) * CombatSim.UNITS_PER_PX
 	var other := (pen.end - Vector2i(40, 40)) * CombatSim.UNITS_PER_PX
-	var corrected := room.courtyard.corrections
 	room.courtyard.fighter_of(2).pos = inside
 	room.link.remotes[2].next_frame = 0
 	room.link.remotes[2].applied = 7
 	room.link.remotes[2].checks[7] = Vector3i(other.x, other.y, 0)
 	room.courtyard._reconcile(2, room.courtyard.fighter_of(2))
-	_check(room.courtyard.corrections == corrected and room.courtyard.fighter_of(2).pos == other and not room.link.remotes[2].diverged,
-			"in the pen a far report is taken, not corrected")
+	_check(room.courtyard.fighter_of(2).pos == other and not room.link.remotes[2].diverged,
+			"in the pen a far report is taken too")
 
-	# A door: allowed on a spot, ignored anywhere else.
+	# A door or menu move: taken from anywhere (the client is trusted), only a
+	# name no spot has is ignored.
 	var door := Rect2i()
 	for spot in LAYOUT.spots():
 		if spot.id == &"gatekeeper":
@@ -131,19 +131,19 @@ func _initialize() -> void:
 			if nowhere.x < 0 and Courtyard.spot_at(Vector2i(x, y)).is_empty() and not LAYOUT.in_pen(Vector2i(x, y)) and not LAYOUT.in_hall(Vector2i(x, y)):
 				nowhere = Vector2i(x, y)
 	f2.pos = nowhere * CombatSim.UNITS_PER_PX
-	room.transport.deliver("2", "ctl", "T|hall")
-	_check(f2.pos == nowhere * CombatSim.UNITS_PER_PX, "a teleport from open ground is ignored")
+	room.transport.deliver("2", "ctl", "T|helper")
+	_check(f2.pos == LAYOUT.spawn_helper * CombatSim.UNITS_PER_PX, "a move from open ground is taken (back from the Helper)")
 	f2.pos = door.get_center() * CombatSim.UNITS_PER_PX
 	room.transport.deliver("2", "ctl", "T|nowhere")
-	_check(f2.pos == door.get_center() * CombatSim.UNITS_PER_PX, "so is a spot that doesn't exist")
+	_check(f2.pos == door.get_center() * CombatSim.UNITS_PER_PX, "a spot that doesn't exist is ignored")
 	room.transport.deliver("2", "ctl", "T|hall")
-	_check(f2.pos == LAYOUT.hall_arrival * CombatSim.UNITS_PER_PX and room.link.remotes[2].pos == f2.pos, "from a spot the player is put in the hall")
-	corrected = room.courtyard.corrections
+	_check(f2.pos == LAYOUT.hall_arrival * CombatSim.UNITS_PER_PX and room.link.remotes[2].pos == f2.pos, "the player is put in the hall")
 	room.link.remotes[2].next_frame = 0
 	room.link.remotes[2].applied = 9
 	room.link.remotes[2].checks[9] = Vector3i(door.get_center().x * 100, door.get_center().y * 100, 0)
 	room.courtyard._reconcile(2, f2)
-	_check(room.courtyard.corrections == corrected and not room.link.remotes[2].diverged, "and reports from before it are not held against them")
+	_check(f2.pos == LAYOUT.hall_arrival * CombatSim.UNITS_PER_PX and not room.link.remotes[2].diverged,
+			"and reports from before it don't pull them back")
 
 	# The player's own side takes the correction.
 	var guest := WorldLink.new(HubTransport.new(), false, sheets[1], rules)

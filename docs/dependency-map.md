@@ -259,6 +259,8 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 - Must be in the **rollback state** and in `StateCodec` → `[T test_rollback]`; host-spawned things (summons, drops) are decided by the host and replicated.
 - **Web build vs server build**: the web game and the server must run the **same sim version**. A sim change is released to both together (`live`); a mismatch desyncs. Releases drop online players once.
 - Any text/protocol message change in `world_link.gd`, `gateway.gd`, `online_*` → both ends, `test_game_server`, `test_online_world`, `test_kingdom_server`, `test_online_kingdoms`, `tools/room_probe.gd`, `tools/ws_ping.gd`; docs `online.md`, `server.md`.
+- **The co-op packet** (`PartySession`: inputs, `k/p` counts, places `pstart:x/y/f`, 2026-11-01) is read by `PartySession.receive`, the host's frame count (`PartySession.frames_sent`, used by `WorldLink._relay_descent` and the test harnesses of `test_descent` / `test_descent_join`) and the copying `DungeonReferee`; a game it drives with places needs `place_of` / `put` (`DungeonGame`, `SurvivorGame`). Tests that compare a party with a netcode-free game set `PartySession.own_places = false` (`test_descent`, `test_descent_join`, `test_online_descent`).
+- **Who is trusted** (2026-11-01: the client, for everything): the courtyard position and door moves (`ServerCourtyard`), the vault (`ServerRules.vault_check`, `test_vault`), dungeon and Survivors payouts (`DungeonReferee.trusting`, `SurvivorKeeper`). Turning a check back on touches its test and `server.md`.
 
 ### Character, account and save formats
 - `CharacterSheet` (`to_code` / `from_code`, text sent to Online and Versus), `user://characters.json`, `user://account.json` (Armory, Gemsmith inventory), `user://tutorial.cfg`, `user://view.cfg`, `user://audio.cfg`, `user://bindings.cfg`, `user://gamepads.cfg`, `user://session.cfg`, `user://vault_state.cfg`; server side `user://…/*.json` through `SaveStore`; vault sync (`VaultSync`, `VaultMerge`, `AccountVault`).
@@ -322,7 +324,7 @@ These **mirror** the rest of the game; they are the most common thing forgotten.
 
 - Sound is chosen **by category from action data** (element, projectile/area shape, weight) by `SoundMap`; the view plays it (`SoundDirector`, `ArenaView.on_step`), **never the sim** (the sim only emits events).
 - A new element / shape / race → recipes in `tools/audio/sfx_lib.py` / `sfx32.py` first, `voiced_races` in the sound map for races `[T test_sound]`.
-- A new music track / theme → `music_lib.py`, `python3 tools/gen_audio.py --music <track>`, tracks are -14.7 LUFS; the dungeon theme or screen that plays it; Settings sliders (Music default 25%) and **Sound test**; `docs/content/sound-list.md` `[gen]`; commit `audio/` (the bank is rewritten as a whole).
+- A new music track / theme → `music_lib.py`, `python3 tools/gen_audio.py --music <track>`, tracks are -14.7 LUFS; the dungeon theme or screen that plays it; Settings sliders (Music default 0%, muted) and **Sound test**; `docs/content/sound-list.md` `[gen]`; commit `audio/` (the bank is rewritten as a whole).
 - New event the player should hear (NPC menu, pickup, status, UI step): a sound or a stated reason for silence.
 - **Docs:** `audio.md`.
 

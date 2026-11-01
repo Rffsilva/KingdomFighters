@@ -14,6 +14,10 @@ var _current := ""
 
 
 func _init() -> void:
+	# These tests compare the party with a game played with no network, so a
+	# player's own place (PartySession.own_places) is off: with it, a
+	# player's guess at the others becomes part of the result.
+	PartySession.own_places = false
 	var tests: Array[Callable] = [
 		test_empty_seats_are_out_of_the_way,
 		test_a_player_who_sits_down_and_gets_up,
@@ -237,9 +241,7 @@ func _tick_table(t: Table, now: int) -> void:
 					session.receive(packet)
 		session.update(_script(s, session.frame))
 		for packet in session.outgoing:
-			var parts := packet.split(";")
-			var values: String = parts[6]
-			t.sent_to[s] = maxi(t.sent_to[s], int(parts[1]) + (0 if values == "" else values.split(",").size()))
+			t.sent_to[s] = maxi(t.sent_to[s], PartySession.frames_sent(packet.split(";")))
 			for o in 4:
 				if o != s:
 					(t.links[[s, o]] as Link).push(packet, now)

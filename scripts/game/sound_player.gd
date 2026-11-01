@@ -38,7 +38,8 @@ const SFX_BUS := &"SFX"
 ## Music's own level relative to its volume setting, so it sits under the
 ## effects at equal settings.
 const MUSIC_TRIM_DB := -2.0
-const DEFAULT_MUSIC := 0.25
+## Music starts muted (2026-11-01); the Settings slider turns it on.
+const DEFAULT_MUSIC := 0.0
 const DEFAULT_SFX := 0.8
 ## Most semitones a run of coin pickups climbs.
 const COIN_STREAK_MAX := 12

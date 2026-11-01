@@ -127,6 +127,20 @@ func step(inputs: Array[SimInput]) -> void:
 	sim.step(inputs)
 
 
+## Where seat `seat`'s character stands and faces: (x, y in sim units, facing).
+func place_of(seat: int) -> Vector3i:
+	var f := sim.fighters[run.players[seat]]
+	return Vector3i(f.pos.x, f.pos.y, f.facing)
+
+
+## Puts seat `seat`'s character where its own player's game had it
+## (PartySession: a player's own character never rewinds).
+func put(seat: int, place: Vector3i) -> void:
+	var f := sim.fighters[run.players[seat]]
+	f.pos = Vector2i(place.x, place.y)
+	f.facing = place.z
+
+
 ## What the last step made: the sim's events, the run's and this game's own.
 func step_events() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

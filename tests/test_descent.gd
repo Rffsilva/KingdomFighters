@@ -16,6 +16,9 @@ var _current := ""
 
 
 func _init() -> void:
+	# These tests check the rollback against a game with no network, so a
+	# player's own place is off; test_own_character_never_rewinds turns it on.
+	PartySession.own_places = false
 	var tests: Array[Callable] = [
 		test_a_saved_game_resumes_identically,
 		test_loading_drops_the_fighters_that_joined_later,
@@ -26,6 +29,8 @@ func _init() -> void:
 		test_a_diverging_peer_is_detected,
 		test_the_party_waits_for_a_late_player,
 		test_a_rollback_hands_on_the_events_it_replays,
+		test_own_character_never_rewinds,
+		test_own_places_with_a_leaver,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -185,9 +190,7 @@ func _play(p: Party, ticks: int) -> void:
 						session.receive(packet)
 			session.update(_script(s, session.frame))
 			for packet in session.outgoing:
-				var parts := packet.split(";")
-				var values: String = parts[6]
-				p.sent_to[s] = maxi(p.sent_to[s], int(parts[1]) + (0 if values == "" else values.split(",").size()))
+				p.sent_to[s] = maxi(p.sent_to[s], PartySession.frames_sent(packet.split(";")))
 				for t in PLAYERS:
 					if t != s:
 						(p.links[[s, t]] as Link).push(packet, now)
@@ -387,3 +390,60 @@ func test_a_rollback_hands_on_the_events_it_replays() -> void:
 			calm_late += s.late_events.size()
 			s.late_events.clear()
 	_check(calm_late == 0, "with no rollback nothing is late (%d)" % calm_late)
+
+
+## A player's own character never rewinds (PartySession.own_places): on a slow,
+## lossy network the players roll back, yet after every tick each one's own
+## character stands where the first play of that frame put it, and the games
+## still agree.
+func test_own_character_never_rewinds() -> void:
+	PartySession.own_places = true
+	var p := _party(func(_s): return _game(), 2, 8, 1, 4, 3, 10)
+	var first: Array[Dictionary] = [{}, {}, {}]
+	var moved := 0
+	for now in PLAY_TICKS + 500:
+		_play_one(p, now)
+		for s in PLAYERS:
+			var session: PartySession = p.sessions[s]
+			var f := session.frame - 1
+			if f < 0:
+				continue
+			var here: Vector3i = session.game.place_of(s)
+			if not first[s].has(f):
+				first[s][f] = here
+			elif first[s][f] != here:
+				moved += 1
+	PartySession.own_places = false
+	_check(_converged(p), "all three should have played the whole script")
+	var rolled := 0
+	for s in p.sessions:
+		rolled += s.rollbacks
+		_check(s.desync_frame == -1, "side %d's checksums should agree (%d)" % [s.local_side, s.desync_frame])
+	_check(rolled > 0, "a slow link should make the players roll back")
+	_check(moved == 0, "nobody's own character moved in a rollback (%d times)" % moved)
+	# Where each character stands is its own player's word on every screen.
+	var low := PLAY_TICKS + 2
+	for s in PLAYERS:
+		var own: Vector3i = first[s][low]
+		for t in PLAYERS:
+			var used: Dictionary = (p.sessions[t] as PartySession)._used_place
+			if used.has(low):
+				_check(used[low][s] == own, "side %d stands where its own game had it on side %d's screen" % [s, t])
+
+
+## With own places a player who leaves still ends the same everywhere, and the
+## others don't wait long for their last frames.
+func test_own_places_with_a_leaver() -> void:
+	PartySession.own_places = true
+	var p := _party(func(_s): return _game(), 2, 8, 1, 3, 2, 0)
+	p.leaves[2] = 200
+	_play(p, PLAY_TICKS + 400)
+	PartySession.own_places = false
+	for t in 2:
+		var s: PartySession = p.sessions[t]
+		_check(s.has_finished(2), "side %d knows side 2 left" % t)
+		_check(s.frame > PLAY_TICKS, "side %d plays on without them (frame %d)" % [t, s.frame])
+		_check(s.desync_frame == -1, "side %d's checksums should agree" % t)
+	var a: PartySession = p.sessions[0]
+	var b: PartySession = p.sessions[1]
+	_check(absi(a.frame - b.frame) < 4, "the two stay together")

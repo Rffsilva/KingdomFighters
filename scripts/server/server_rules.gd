@@ -59,6 +59,9 @@ extends Resource
 ## beyond what the server granted. Each account holds an allowance that starts
 ## at `start` (room for characters and gold made offline before the account),
 ## refills `per_minute` up to `cap`, and a save spends it. Proposed numbers.
+## Off since 2026-11-01 (Ricardo: trust the client for everything): a save is
+## kept as the device sends it, only cleaned. True brings the check back.
+@export var vault_check := false
 @export var allow_xp_start := 200000
 @export var allow_xp_cap := 30000
 @export var allow_xp_per_minute := 200

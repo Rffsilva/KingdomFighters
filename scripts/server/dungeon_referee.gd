@@ -72,6 +72,9 @@ var cheating: Array[bool] = []
 var _spans: Array[Dictionary] = []
 ## Per seat: frame -> the input of whoever sat there (the stays don't overlap).
 var _remote: Array[Dictionary] = []
+## Per seat: frame -> where that player's own game had its character (x, y,
+## facing) after the frame; the copy puts it there (PartySession).
+var _places: Array[Dictionary] = []
 var _send: Callable
 var _stalled := 0
 var _checks := {}
@@ -130,6 +133,7 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 		game = DungeonGame.new(run, presets, true)
 	for s in DungeonRun.MAX_PARTY:
 		_remote.append({})
+		_places.append({})
 		cheating.append(false)
 	for i in ids.size():
 		_spans.append(_new_span(i, ids[i], players[i], 0))
@@ -153,6 +157,7 @@ func _resume(setup: Dictionary, kept: Dictionary) -> void:
 		frame = game.sim.tick
 	for s in DungeonRun.MAX_PARTY:
 		_remote.append({})
+		_places.append({})
 		cheating.append(false)
 	for k in mini(kept.names.size(), _names.size()):
 		_names[k] = kept.names[k]
@@ -192,7 +197,7 @@ func _vault_sheet(who: Dictionary) -> CharacterSheet:
 
 
 func _new_span(seat: int, id: int, who: Dictionary, from: int) -> Dictionary:
-	return {"seat": seat, "id": id, "who": who, "from": from, "final": -1, "known": from, "claims": {},
+	return {"seat": seat, "id": id, "who": who, "from": from, "final": -1, "known": from, "placed": from, "claims": {},
 		"paid_xp": 0, "chest_done": false, "cheating": false, "paid_out": false}
 
 
@@ -286,6 +291,8 @@ func cancel_join(id: int) -> void:
 func _advance(span: Dictionary) -> void:
 	while _remote[span.seat].has(span.known):
 		span.known += 1
+	while _places[span.seat].has(span.placed):
+		span.placed += 1
 
 
 ## A packet of player `from`'s (what PartySession sends): its inputs and the
@@ -307,6 +314,16 @@ func receive(from: int, packet: String) -> void:
 			var f := start + k
 			if f >= span.known and not store.has(f):
 				store[f] = int(values[k])
+	# Where the player's own character stood (PartySession): the copy puts it there too.
+	if parts.size() >= 8:
+		var head := parts[7].split(":", true, 1)
+		if head.size() == 2 and head[1] != "":
+			var at := int(head[0])
+			var entries := head[1].split(",")
+			for k in entries.size():
+				var xyf := entries[k].split("/")
+				if xyf.size() == 3 and at + k >= span.placed:
+					_places[span.seat][at + k] = Vector3i(int(xyf[0]), int(xyf[1]), int(xyf[2]))
 	_advance(span)
 
 
@@ -356,7 +373,7 @@ func _can_play() -> bool:
 	for span in _spans:
 		if frame < span.from or (span.final >= 0 and frame >= span.final):
 			continue
-		if span.known <= frame and _stalled < STALL_FRAMES:
+		if mini(span.known, span.placed) <= frame and _stalled < STALL_FRAMES:
 			return false
 	return true
 
@@ -369,6 +386,10 @@ func _play() -> void:
 		inputs.append(NetInput.unpack(_remote[s].get(frame, 0)))
 		_remote[s].erase(frame - 1)
 	game.step(inputs)
+	for s in DungeonRun.MAX_PARTY:
+		if _places[s].has(frame):
+			game.put(s, _places[s][frame])
+		_places[s].erase(frame - 1)
 	frame += 1
 	for e in game.runner.events:
 		if e.type == "room_cleared":

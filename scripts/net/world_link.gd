@@ -1152,8 +1152,8 @@ func _relay_descent(from: int, text: String) -> void:
 	var run: int = _run_of[from]
 	var parts := text.split(";")
 	if parts.size() >= 7:
-		_frames[from] = maxi(_frames.get(from, 0),
-			int(parts[1]) + (0 if parts[6] == "" else parts[6].count(",") + 1))
+		# A game with places has a frame only once its place came too.
+		_frames[from] = maxi(_frames.get(from, 0), PartySession.frames_sent(parts))
 	var joining: Dictionary = _runs[run].joining
 	if not joining.is_empty() and joining.id == from:
 		_runs[run].joining = {}

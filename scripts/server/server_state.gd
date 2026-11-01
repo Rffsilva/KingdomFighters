@@ -464,11 +464,16 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 				return fail("too_big")
 			# The copy before this one stays too, for a client that wiped it.
 			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest})
-			var allow := AccountVault.refilled(current.get("allow", {}), rules, kingdoms.clock.call())
-			current.roster = AccountVault.limit_roster(current.roster, AccountVault.clean_roster(roster_in), allow)
-			current.chest = AccountVault.limit_chest(current.chest, AccountVault.clean_chest(chest_in), allow)
+			if rules.vault_check:
+				var allow := AccountVault.refilled(current.get("allow", {}), rules, kingdoms.clock.call())
+				current.roster = AccountVault.limit_roster(current.roster, AccountVault.clean_roster(roster_in), allow)
+				current.chest = AccountVault.limit_chest(current.chest, AccountVault.clean_chest(chest_in), allow)
+				current.allow = allow
+			else:
+				# The device is trusted: what it saved is kept, only cleaned.
+				current.roster = AccountVault.clean_roster(roster_in)
+				current.chest = AccountVault.clean_chest(chest_in)
 			AccountVault.tuck_spares(current)
-			current.allow = allow
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)
 			return {"ok": true, "rev": current.rev}

@@ -69,6 +69,7 @@ func _initialize() -> void:
 	_check(back.rev == 2 and back.chest.gold == 250, "the vault survives a restart")
 
 	_test_allowance(rules)
+	_test_trusted(rules)
 
 	if _failures.is_empty():
 		print("test_vault: all passed")
@@ -82,9 +83,11 @@ func _initialize() -> void:
 var _now := 1000000
 
 
-## The vault check: what a save may add beyond what the server granted.
+## The vault check: what a save may add beyond what the server granted. Off by
+## default since 2026-11-01 (the device is trusted); the check is turned on here.
 func _test_allowance(base: ServerRules) -> void:
 	var rules: ServerRules = base.duplicate()
+	rules.vault_check = true
 	rules.allow_xp_start = 1000
 	rules.allow_xp_cap = 2000
 	rules.allow_xp_per_minute = 10
@@ -152,6 +155,29 @@ func _test_allowance(base: ServerRules) -> void:
 	wiz.level = top
 	var swapped: Dictionary = put.call(wiz)
 	_check(CharacterSheet.from_dict(swapped.roster.slots[0]).level < top, "a different character in a slot is charged in full")
+
+
+## Without the vault check (the default) a save is kept as the device sends it.
+func _test_trusted(base: ServerRules) -> void:
+	var rules: ServerRules = base.duplicate()
+	rules.vault_check = false
+	var dir := DIR + "_trusted"
+	var d := DirAccess.open(dir)
+	if d != null:
+		for f in d.get_files():
+			d.remove(f)
+	var s := ServerState.new(SaveStore.new(dir), rules)
+	var dee := _register(s, "dee@x.com", "Dee", s.ensure_bootstrap())
+	var top: int = AccountVault.rules().max_level
+	var hero := CharacterSheet.new()
+	hero.name = "Hero"
+	hero.archetype = &"barbarian"
+	hero.level = top
+	hero.stats[0] = 60
+	var answer := _ask(s, {"op": "vault_put", "token": dee.token, "rev": 0, "roster": {"slots": [hero.to_dict(), null, null]}, "chest": {"gold": 1000000}})
+	var held := _ask(s, {"op": "vault_get", "token": dee.token})
+	_check(answer.ok and CharacterSheet.from_dict(held.roster.slots[0]).level == top, "a trusted save keeps a level %d character made offline" % top)
+	_check(int(held.chest.gold) == 1000000, "and all its gold")
 
 
 func _check(ok: bool, what: String) -> void:

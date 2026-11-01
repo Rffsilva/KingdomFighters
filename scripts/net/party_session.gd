@@ -18,11 +18,22 @@ extends RefCounted
 ## `save_every` above 1 only every Nth frame is saved, and a rollback loads the
 ## save before the wrong frame and plays the right ones again from there.
 ##
+## **A player's own character never rewinds** (2026-11-01, Ricardo: no rollback
+## on laggy people). With a game that has `place_of(side) -> Vector3i` and
+## `put(side, Vector3i)`, each player's game writes down where its own
+## character stood (x, y, facing) the first time it played a frame, sends it
+## with its inputs, and every game puts that character there after that frame,
+## a rollback's replay too: a late input moves the monsters and the others,
+## never your own character on your screen, and every game still agrees. A side's
+## frame is confirmed once both its input and its place are known.
+##
 ## Wire format, one string per tick:
-##   "side;start;frame;check_frame;check_hash;known0,known1,...;i0,i1,..."
-## `start` is the frame of the first input (packed with NetInput) and `known`
-## says how many frames of each side's inputs the sender already has, so the
-## inputs a player hasn't acknowledged go out again every tick.
+##   "side;start;frame;check_frame;check_hash;k0/p0,k1/p1,...;i0,i1,...;pstart:x/y/f,..."
+## `start` is the frame of the first input (packed with NetInput), `k` and `p`
+## say how many frames of each side's inputs and places the sender already has,
+## so what a player hasn't acknowledged goes out again every tick, and `pstart`
+## is the frame of the first place (the last field is empty for a game without
+## places).
 
 ## Frames between a press and the sim seeing it.
 var input_delay := 2
@@ -93,6 +104,23 @@ var _checks: Dictionary = {}
 var _remote_checks: Array[Dictionary] = []
 ## Presses made while the session was waiting: they are not lost.
 var _pending_presses := 0
+## Whether a new session puts each player's own character where its own game
+## had it (with a game that has places). The tests that compare a party with a
+## game played with no network turn it off: with it, a player's guess at the
+## others is part of the result.
+static var own_places := true
+## Whether this session does: `own_places` and a game with `place_of` / `put`.
+var _places_on := false
+## Frame -> where this player's character stood after the first play of that frame.
+var _local_place: Dictionary = {}
+## Per side: frame -> the place its player's game sent.
+var _remote_place: Array[Dictionary] = []
+## Frame -> every side's place after that frame was played.
+var _used_place: Dictionary = {}
+## Per side: frames of places known in a row.
+var _placed: Array[int] = []
+## Per side: how many of the local side's places that side says it has.
+var _place_acked: Array[int] = []
 
 
 ## `present`: which sides have a player (all, when empty); the others are seats
@@ -105,8 +133,12 @@ func _init(game_to_drive, side: int, sides: int, delay := 2, predict := 8, save_
 	input_delay = delay
 	max_predict = predict
 	save_every = maxi(save_interval, 1)
+	_places_on = own_places and game.has_method("place_of") and game.has_method("put")
 	for s in sides:
 		_remote.append({})
+		_remote_place.append({})
+		_placed.append(0)
+		_place_acked.append(0)
 		_known.append(0)
 		_acked.append(0)
 		_final.append(-1)
@@ -127,10 +159,10 @@ func _init(game_to_drive, side: int, sides: int, delay := 2, predict := 8, save_
 func update(local: int) -> bool:
 	for s in side_count:
 		silent_ticks[s] += 1
-		if _final[s] >= 0 and _known[s] < _final[s]:
+		if _final[s] >= 0 and _known_both(s) < _final[s]:
 			_final_waited[s] += 1
 			if _final_waited[s] > FINISH_WAIT_TICKS:
-				_final[s] = _known[s]
+				_final[s] = _known_both(s)
 	silent_ticks[local_side] = 0
 	# Taps made while waiting still count once the session moves again.
 	var held_mask := (1 << (NetInput.DIR_BITS + NetInput.BUTTONS.size() + NetInput.PICK_BITS)) - 1
@@ -156,9 +188,14 @@ func update(local: int) -> bool:
 
 ## Frames of side `s` known in a row (everything, once it has finished).
 func confirmed(s: int) -> int:
-	if s == local_side or (_final[s] >= 0 and _known[s] >= _final[s]):
+	if s == local_side or (_final[s] >= 0 and _known_both(s) >= _final[s]):
 		return FOREVER
-	return _known[s]
+	return _known_both(s)
+
+
+## Frames of side `s` whose input, and place when the game has places, are known in a row.
+func _known_both(s: int) -> int:
+	return mini(_known[s], _placed[s]) if _places_on else _known[s]
 
 
 ## The fewest frames known of any other player.
@@ -206,6 +243,9 @@ func join(side: int, at: int, provides: bool) -> void:
 	while _remote[side].has(_known[side]):
 		_known[side] += 1
 	_acked[side] = at
+	_remote_place[side].clear()
+	_placed[side] = at
+	_place_acked[side] = at
 	silent_ticks[side] = 0
 	_joins = _joins.filter(func(j): return j.side != side)
 	_joins.append({"side": side, "frame": at, "started": false, "provides": provides, "sent": false})
@@ -223,6 +263,8 @@ func cancel_join(side: int) -> void:
 			_from[side] = NEVER
 			_remote[side].clear()
 			_known[side] = 0
+			_remote_place[side].clear()
+			_placed[side] = 0
 	_joins = _joins.filter(func(j): return j.side != side or j.started)
 
 
@@ -239,10 +281,13 @@ func begin_joined(at: int, present: Array) -> void:
 			_final[s] = -1
 			_known[s] = at
 			_acked[s] = at
+			_placed[s] = at
+			_place_acked[s] = at
 		else:
 			_from[s] = NEVER
 			_final[s] = 0
 			_known[s] = 0
+			_placed[s] = 0
 	for k in input_delay:
 		_local[at + k] = 0
 	_states[at] = game.save()
@@ -328,8 +373,33 @@ func _play(f: int, replay: bool) -> void:
 		inputs.append(NetInput.unpack(v))
 	_used[f] = used
 	game.step(inputs)
+	if _places_on:
+		_place_all(f, replay)
 	if game.has_method("step_events"):
 		_note_events(f, replay)
+
+
+## After frame `f`, every player's character stands where its own player's game
+## had it: this player's where the first play of `f` left it (a rollback never
+## moves it), the others' once their place for `f` has come. A `replay` of a
+## frame before the wrong one puts back what was played.
+func _place_all(f: int, replay: bool) -> void:
+	var places: Array[Vector3i] = []
+	for s in side_count:
+		var p: Variant = null
+		if replay and _used_place.has(f):
+			p = _used_place[f][s]
+		elif s == local_side:
+			p = _local_place.get(f)
+		elif f >= _from[s]:
+			p = _remote_place[s].get(f)
+		if p != null:
+			game.put(s, p)
+		var now: Vector3i = game.place_of(s)
+		if s == local_side and not _local_place.has(f) and f >= _from[s]:
+			_local_place[f] = now
+		places.append(now)
+	_used_place[f] = places
 
 
 ## Keeps what frame `f` just made. A play of a frame that was played before
@@ -378,7 +448,10 @@ func receive(packet: String) -> void:
 	var start := int(parts[1])
 	var counts := parts[5].split(",")
 	if counts.size() == side_count:
-		_acked[s] = maxi(_acked[s], int(counts[local_side]))
+		var mine := counts[local_side].split("/")
+		_acked[s] = maxi(_acked[s], int(mine[0]))
+		if mine.size() > 1:
+			_place_acked[s] = maxi(_place_acked[s], int(mine[1]))
 	if int(parts[3]) >= 0:
 		_remote_checks[s][int(parts[3])] = int(parts[4])
 	if parts[6] != "":
@@ -388,6 +461,26 @@ func receive(packet: String) -> void:
 	while _remote[s].has(_known[s]):
 		_last_input[s] = _remote[s][_known[s]]
 		_known[s] += 1
+	if _places_on and parts.size() >= 8:
+		var head := parts[7].split(":", true, 1)
+		if head.size() == 2 and head[1] != "":
+			var at := int(head[0])
+			var entries := head[1].split(",")
+			for k in entries.size():
+				var xyf := entries[k].split("/")
+				if xyf.size() == 3:
+					_store_place(s, at + k, Vector3i(int(xyf[0]), int(xyf[1]), int(xyf[2])))
+		while _remote_place[s].has(_placed[s]):
+			_placed[s] += 1
+
+
+func _store_place(s: int, f: int, v: Vector3i) -> void:
+	if f < _placed[s] or _remote_place[s].has(f):
+		return
+	_remote_place[s][f] = v
+	# The game already played this frame with that character somewhere else.
+	if _used_place.has(f) and _used_place[f][s] != v:
+		_mark_wrong(f)
 
 
 func _store_remote(s: int, f: int, v: int) -> void:
@@ -425,15 +518,49 @@ func _send() -> void:
 		values.append(str(_local.get(f, 0)))
 	var counts: Array[String] = []
 	for s in side_count:
-		counts.append(str(_known[s]))
+		counts.append("%d/%d" % [_known[s], _placed[s]])
 	# The newest checksum of a state that came from real inputs only.
 	var check_frame := -1
 	var up_to := min_confirmed()
 	for f in _checks.keys():
 		if f <= up_to and f > check_frame:
 			check_frame = f
-	outgoing.append("%d;%d;%d;%d;%d;%s;%s" % [local_side, first, frame, check_frame,
-		_checks.get(check_frame, 0), ",".join(counts), ",".join(values)])
+	outgoing.append("%d;%d;%d;%d;%d;%s;%s;%s" % [local_side, first, frame, check_frame,
+		_checks.get(check_frame, 0), ",".join(counts), ",".join(values), _places_text()])
+
+
+## How many frames packet `parts` (a packet split on ";") makes known in a row
+## from its sender: its inputs' end, or with places the end of both (what the
+## host counts for `finish`).
+static func frames_sent(parts: PackedStringArray) -> int:
+	var sent := int(parts[1]) + (0 if parts[6] == "" else parts[6].count(",") + 1)
+	if parts.size() >= 8 and parts[7] != "":
+		var head := parts[7].split(":", true, 1)
+		if head.size() == 2:
+			sent = mini(sent, int(head[0]) + (0 if head[1] == "" else head[1].count(",") + 1))
+	return sent
+
+
+## This player's places the others may not have yet: "pstart:x/y/f,...", or ""
+## for a game without places.
+func _places_text() -> String:
+	if not _places_on:
+		return ""
+	var last := frame - 1
+	var low_ack := FOREVER
+	for s in side_count:
+		if s != local_side and _final[s] < 0:
+			low_ack = mini(low_ack, _place_acked[s])
+	if low_ack == FOREVER:
+		low_ack = maxi(last + 1 - MAX_SENT, 0)
+	var first := maxi(maxi(low_ack, last + 1 - MAX_SENT), _from[local_side])
+	var entries: Array[String] = []
+	for f in range(first, last + 1):
+		if not _local_place.has(f):
+			break
+		var p: Vector3i = _local_place[f]
+		entries.append("%d/%d/%d" % [p.x, p.y, p.z])
+	return "%d:%s" % [first, ",".join(entries)]
 
 
 func _prune() -> void:
@@ -447,11 +574,25 @@ func _prune() -> void:
 	for f in _used.keys():
 		if f < base:
 			_used.erase(f)
+			_used_place.erase(f)
 			_played_events.erase(f)
 	for s in side_count:
 		for f in _remote[s].keys():
 			if f < base:
 				_remote[s].erase(f)
+		for f in _remote_place[s].keys():
+			if f < base:
+				_remote_place[s].erase(f)
+	if _places_on:
+		var placed_to := FOREVER
+		for s in side_count:
+			if s != local_side and _final[s] < 0:
+				placed_to = mini(placed_to, _place_acked[s])
+		if placed_to == FOREVER:
+			placed_to = maxi(frame - MAX_SENT, 0)
+		for f in _local_place.keys():
+			if f < mini(placed_to, base) - 1:
+				_local_place.erase(f)
 	var sent_to := FOREVER
 	for s in side_count:
 		if s != local_side and _final[s] < 0:

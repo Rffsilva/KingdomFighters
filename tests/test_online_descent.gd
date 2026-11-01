@@ -124,6 +124,10 @@ class Player:
 
 
 func _init() -> void:
+	# These tests compare the party with a game played with no network, so a
+	# player's own place (PartySession.own_places) is off: with it, a
+	# player's guess at the others becomes part of the result.
+	PartySession.own_places = false
 	var tests: Array[Callable] = [
 		test_the_host_takes_everyone_in_the_hall,
 		test_refusals,

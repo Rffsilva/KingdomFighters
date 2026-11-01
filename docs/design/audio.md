@@ -65,7 +65,7 @@ A dungeon plays the track named after its theme id (`dungeon.gd` `_theme_track`,
 
 ## Settings and the browser
 
-- **Settings** has a **Music** and a **Sound effects** slider (steps of 5%; Music starts at 25% since 2026-10-28 (it was 60% and startled new players), Sound effects at 80%; saved to `user://audio.cfg`, so in the browser's storage on the web build) and a **Sound gallery** page (also a button on the Info screen): every track and every sound in a list, played when picked.
+- **Settings** has a **Music** and a **Sound effects** slider (steps of 5%; Music starts muted (0%) since 2026-11-01 and is turned on with the slider (25% from 2026-10-28, 60% before that, which startled new players), Sound effects at 80%; saved to `user://audio.cfg`, so in the browser's storage on the web build) and a **Sound gallery** page (also a button on the Info screen): every track and every sound in a list, played when picked.
 - Browsers keep audio locked until the page gets a key, click, tap or gamepad press. In the web build, music asked for earlier waits for the first one (`SoundPlayer.unlocked`). On desktop nothing is locked: the title music starts with the menu (it waited for a press until 2026-10-25). Mobile counts a tap as that first press.
 - The **Music** and **SFX** buses are declared in `default_bus_layout.tres`. A bus added at run time (`AudioServer.add_bus`) works on desktop but plays silently in the web build, which was why the first release had no sound in the browser; keep new buses in the layout.
 - The export filter (`export_presets.cfg`) names `audio/*.bank`, since the bank is a plain file and not an imported resource; `tools/check_web_export.gd` (run by the deploy) checks it shipped.
