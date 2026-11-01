@@ -228,10 +228,22 @@ func _fill() -> void:
 		_track.visible = false
 		_shown = null
 	if _focus != null:
-		_focus.grab_focus.call_deferred()
+		_grab_later(_focus)
 		_show(_quests_by_button[_focus])
 	else:
-		_tab_buttons[_tab].grab_focus.call_deferred() if not _tab_buttons[_tab].disabled else _tab_buttons[(_tab + 1) % TABS.size()].grab_focus.call_deferred()
+		_grab_later(_tab_buttons[_tab] if not _tab_buttons[_tab].disabled else _tab_buttons[(_tab + 1) % TABS.size()])
+
+
+## Focuses `c` once the frame ends, if it is still in the tree by then (the
+## log may be closed or freed first).
+func _grab_later(c: Control) -> void:
+	_grab.call_deferred(weakref(c))
+
+
+func _grab(ref: WeakRef) -> void:
+	var c := ref.get_ref() as Control
+	if c != null and c.is_inside_tree():
+		c.grab_focus()
 
 
 ## Pressing a taken quest makes it the tracked one.
@@ -240,7 +252,7 @@ func _pick(q: QuestBook.Quest) -> void:
 		_fill()
 		for b in _quests_by_button:
 			if _quests_by_button[b] == q:
-				b.grab_focus.call_deferred()
+				_grab_later(b)
 	elif q != null:
 		_show(q)
 

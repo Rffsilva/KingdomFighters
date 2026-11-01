@@ -510,7 +510,7 @@ func test_templar_set_stats() -> void:
 	# Half of a Plate and of a Vestments set at this weight.
 	# 26 weight since the gear tiers (tier 1 at most 20, what a level 1 character carries).
 	_check(defense == 13 and health == 15 and weight == 26,
-		"13 defense, +15% Health for 26 weight (got %d, %d, %d)" % [defense, health, weight])
+		"13 defense, +15%% Health for 26 weight (got %d, %d, %d)" % [defense, health, weight])
 	for piece in pieces:
 		_check(piece.tier == 2 and piece.requirement == 15, "%s is tier 2: Str 15 / Spirit 15" % piece.display_name)
 	# A heavy from the Morning Star into the Templar set: × 70 / 83.
