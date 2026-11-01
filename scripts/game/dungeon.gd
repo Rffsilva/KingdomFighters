@@ -341,6 +341,7 @@ func _finish(result: String) -> void:
 			AccountStore.save(account, account_path)
 		_pay_chest_early()
 		SoundPlayer.music(_theme_track())
+		SoundPlayer.sfx(&"gate_open")
 		view.banner = "Dungeon cleared"
 		_say("Cleared! The exit gate stands at the far end of the room.")
 	else:

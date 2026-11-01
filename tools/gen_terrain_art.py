@@ -41,6 +41,8 @@ FLAT_PROPS = {
 # Flat (straight on) standing models: name -> (model, canvas size, anchor).
 FRONT_PROPS = {
     "prop_gate_arch": (lambda: props.gate_arch(), (168, 110), (84, 108)),
+    "prop_exit_pillar": (lambda: props.exit_pillar(), (36, 180), (18, 178)),
+    "prop_exit_lintel": (lambda: props.exit_lintel(), (100, 48), (50, 46)),
     "prop_vault_door": (lambda: props.vault_door(), (52, 52), (26, 26)),
     "prop_round_shield": (lambda: props.round_shield(), (30, 30), (15, 15)),
     "prop_crossed_swords": (lambda: props.crossed_swords(), (32, 18), (16, 16)),

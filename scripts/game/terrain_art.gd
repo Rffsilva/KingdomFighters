@@ -35,6 +35,7 @@ const PROP_ANCHORS := {
 	"prop_cobweb": Vector2(1.0, 2.0), "prop_wall_crack": Vector2(5.0, 3.0), "prop_well_ring": Vector2(57.0, 58.0),
 	"prop_weapon_rack": Vector2(32.0, 70.0), "prop_armor_stand": Vector2(19.0, 70.0),
 	"prop_gate_arch": Vector2(84.0, 108.0), "prop_vault_door": Vector2(26.0, 26.0),
+	"prop_exit_pillar": Vector2(18.0, 178.0), "prop_exit_lintel": Vector2(50.0, 46.0),
 	"prop_round_shield": Vector2(15.0, 15.0), "prop_crossed_swords": Vector2(16.0, 16.0),
 }
 ## The packed earth tiles (earth_0..1), drawn like the paving stones.

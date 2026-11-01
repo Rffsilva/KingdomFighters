@@ -377,6 +377,46 @@ def gate_arch(half=60.0, spring=24.0, thick=22.0, courses=4):
     return m
 
 
+def exit_pillar(w=34.0, h=176.0):
+    """One pillar of the dungeon's exit gate, straight on: a broad base, a
+    shaft of cut blocks (every other course a shade lighter) and a capital.
+    The origin is the foot's middle; grey so each dungeon tints it."""
+    m = Mesh()
+    base, cap = 16.0, 22.0
+    m += stone_slab(-w / 2, 0.4, w / 2, base - 0.4, 3.0, 1.2, 11, DARK, grid=2, rough=0.5)
+    courses = 6
+    ch = (h - base - cap) / courses
+    for c in range(courses):
+        color = WHITE if c % 2 == 0 else "#d8d8dc"
+        m += stone_slab(-w / 2 + 3.0, base + c * ch + 0.4, w / 2 - 3.0, base + (c + 1) * ch - 0.4, 2.2, 0.9,
+                        _hash(c, 5) % 97, color, grid=2, rough=0.5)
+    m += stone_slab(-w / 2 - 1.0, h - cap + 0.4, w / 2 + 1.0, h - 0.4, 3.0, 1.2, 23, WHITE, grid=2, rough=0.5)
+    return m
+
+
+def exit_lintel(w=96.0, h=44.0):
+    """The exit gate's lintel, straight on, stretched by the game to span the
+    pillars: two courses of cut blocks, the upper one shifted, and a keystone
+    in the middle that stands proud. The origin is the foot's middle."""
+    m = Mesh()
+    ch = (h - 4.0) / 2
+    for row in range(2):
+        n = 5
+        shift = 0.0 if row == 0 else w / n / 2
+        for k in range(n):
+            x0 = -w / 2 + k * w / n + shift
+            x1 = x0 + w / n
+            if x1 > w / 2 + 0.1:
+                x1 = w / 2
+            if x0 >= x1 - 1.0:
+                continue
+            color = WHITE if (k + row) % 2 == 0 else "#d8d8dc"
+            m += stone_slab(max(x0, -w / 2) + 0.4, row * ch + 0.4, x1 - 0.4, (row + 1) * ch - 0.4, 2.0, 0.9,
+                            _hash(k, row + 3) % 97, color, grid=2, rough=0.5)
+    m += stone_slab(-11.0, 2.0, 11.0, h - 2.0, 4.5, 1.4, 31, "#ececf0", grid=2, rough=0.4)
+    return m
+
+
 def vault_door(r=25.0):
     """The bank's round vault door seen straight on: an iron rim, a face,
     a gold ring, three spokes and a gold hub. Fixed colors."""

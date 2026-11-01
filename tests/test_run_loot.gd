@@ -13,6 +13,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	_test_queue()
+	_test_gate_rise()
 	_test_courtyard.call_deferred()
 
 
@@ -31,6 +32,16 @@ func _test_queue() -> void:
 	_check(got.size() == 2 and got[0].source == "Arena" and got[1].source == "Crypt", "take hands the entries oldest first")
 	_check(got[0].loot.gear.is_empty() and got[0].result.gold == 40 and got[0].xp == 120, "a run with no loot still tells its gold and XP")
 	_check(RunLoot.pending.is_empty(), "...and empties the queue")
+
+
+## The exit gate's portcullis rises from shut to open, easing out, and its low-poly parts exist.
+func _test_gate_rise() -> void:
+	var painter := preload("res://scripts/game/dungeon_painter.gd")
+	_check(painter.gate_rise(0) == 0.0 and painter.gate_rise(painter.OPEN_TICKS) == 1.0, "the gate starts shut and ends open")
+	_check(painter.gate_rise(-5) == 0.0 and painter.gate_rise(painter.OPEN_TICKS * 3) == 1.0, "...and stays within 0 and 1")
+	_check(painter.gate_rise(painter.OPEN_TICKS / 2) > 0.5, "...rising fast first and easing out")
+	for key in ["prop_exit_pillar", "prop_exit_lintel"]:
+		_check(TerrainArt.texture(key) != null and TerrainArt.PROP_ANCHORS.has(key), key + " is a prop with an anchor")
 
 
 func _test_courtyard() -> void:
