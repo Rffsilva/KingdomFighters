@@ -105,6 +105,10 @@ func _initialize() -> void:
 		return
 	if _mode == "gate":
 		var gate: Control = load("res://scripts/game/dungeon_gate.gd").new()
+		var hero := CharacterSheet.new()
+		hero.name = "Brann"
+		hero.start_as(ARCHETYPES.archetypes[0])
+		gate.sheet = hero
 		get_root().add_child(gate)
 		_screen = gate
 		return
