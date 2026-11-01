@@ -1,6 +1,6 @@
 # Dependency map
 
-**What this is.** When you change one part of Kingdom Fighters, this page tells you **which other parts must change too**. It was built on 2026-10-31 from a pass over `scripts/`, `data/`, `tools/`, `tests/`, `art/`, `audio/`, `docs/` and `.claude/skills/` (greps for who reads what, and the tests that enforce each link). Last reviewed against `main` at the 2026-10-31 evening release (`live` = `d265918d`).
+**What this is.** When you change one part of Kingdom Fighters, this page tells you **which other parts must change too**. It was built on 2026-10-31 from a pass over `scripts/`, `data/`, `tools/`, `tests/`, `art/`, `audio/`, `docs/` and `.claude/skills/` (greps for who reads what, and the tests that enforce each link). Last reviewed against `main` at the 2026-11-01 release (`live` = `d2cc4224`; no map changes, the Combat options and Survivor entries already cover it).
 
 **How to use it.**
 1. Find the thing you are changing in the [quick lookup](#quick-lookup-i-am-changing-) or in a section below.
