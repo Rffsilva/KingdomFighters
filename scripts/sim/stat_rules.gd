@@ -86,6 +86,15 @@ extends Resource
 @export var off_hand_weapon_damage_percent := 10
 @export var off_hand_weapon_scaling_percent := 10
 
+@export_group("Skill damage")
+## A Special's, Super's and Ultimate's damage times this percent (2026-11-01 balance
+## pass; 100 = the Skill's own numbers). At level 1 a Special was worth about half a
+## Combo's third hit; this puts it at about 1.5 to 2 hits. Bosses keep their authored
+## numbers.
+@export var special_damage_percent := 250
+@export var super_damage_percent := 250
+@export var ultimate_damage_percent := 250
+
 @export_group("Off hands")
 ## What an off hand's scaling does for the block (docs/design/combat-rework.md).
 ## `eff` of the stat points it scales with times these, in tenths of a percent
@@ -148,6 +157,27 @@ extends Resource
 @export var stagger_tick_percent := 10
 @export var stagger_min_tick_damage := 10
 @export var stagger_recovery_percent := 100
+
+
+## Rules with the Skill damage boost off: tests that check a Skill's own numbers set it
+## on the config so they keep testing the Skill's data, not the balance pass.
+static func unboosted() -> StatRules:
+	var r := StatRules.new()
+	r.special_damage_percent = 100
+	r.super_damage_percent = 100
+	r.ultimate_damage_percent = 100
+	return r
+
+
+## The percent a Skill's damage gets from the Skill damage group (100 for a weapon's move).
+func skill_damage_percent(a: ActionData) -> int:
+	if a.super_cost >= 2:
+		return ultimate_damage_percent
+	if a.super_cost == 1:
+		return super_damage_percent
+	if a.is_special:
+		return special_damage_percent
+	return 100
 
 
 ## `points` of a stat after diminishing returns, in thousandths. With the

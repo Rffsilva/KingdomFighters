@@ -40,6 +40,7 @@ var _current := ""
 
 
 func _init() -> void:
+	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
 	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_gladiator_preset_is_a_level_30_build,
@@ -212,21 +213,21 @@ func test_gladiator_sets_use_their_skills() -> void:
 
 func test_bloodsand_axe_stats() -> void:
 	_check(AXE.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
-	_check(AXE.damage == 13 and not AXE.two_handed and not AXE.is_shield,
+	_check(AXE.damage == 12 and not AXE.two_handed and not AXE.is_shield,
 		"one-handed, base damage 18, weight 5")
 	for sc in [AXE.scaling]:
-		_check(sc.strength == 175 and sc.dexterity == 175, "scaling Str 175 / Dex 175")
-	_check(AXE.attack_damage(AXE.light_attack) == 9 and AXE.attack_damage(AXE.medium_attack) == 16
-		and AXE.attack_damage(AXE.heavy_attack) == 19, "71 / 124 / 148% of 13")
+		_check(sc.strength == 341 and sc.dexterity == 341, "scaling Str 341 / Dex 341")
+	_check(AXE.attack_damage(AXE.light_attack) == 9 and AXE.attack_damage(AXE.medium_attack) == 15
+		and AXE.attack_damage(AXE.heavy_attack) == 18, "71 / 124 / 148% of 12")
 	_check(AXE.heavy_attack.projectile == null, "the heavy is a melee chop (the Combo is melee since 2026-10-28)")
 	_check(AXE.light_attack.auto_face_range > 0, "the light has the proximity lock")
 
 
 func test_colosseum_halberd_stats() -> void:
 	_check(HALBERD.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
-	_check(HALBERD.damage == 20 and HALBERD.two_handed, "two-handed, 20, weight 10")
+	_check(HALBERD.damage == 19 and HALBERD.two_handed, "two-handed, 20, weight 10")
 	for sc in [HALBERD.scaling]:
-		_check(sc.strength == 178 and sc.dexterity == 178, "scaling Str 178 / Dex 178")
+		_check(sc.strength == 284 and sc.dexterity == 284, "scaling Str 284 / Dex 284")
 	_check(HALBERD.heavy_attack.projectile == null, "the heavy is a melee thrust (the Combo is melee since 2026-10-28)")
 	_check(HALBERD.light_attack.reach > AXE.light_attack.reach and HALBERD.medium_attack.reach > AXE.medium_attack.reach,
 		"the halberd outreaches the axe")

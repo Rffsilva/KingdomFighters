@@ -53,6 +53,7 @@ var _current := ""
 
 
 func _init() -> void:
+	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
 	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_druid_preset_is_a_level_30_strength_intelligence_build,
@@ -204,7 +205,7 @@ func test_druid_sets_use_their_own_skills() -> void:
 # --- Weapons ---
 
 func test_druid_weapons_are_melee_and_magic_hybrids() -> void:
-	for entry in [[CUDGEL, CLUB, 15, 5, false, 194], [ELDERTHORN, SPEAR, 15, 6, true, 162]]:
+	for entry in [[CUDGEL, CLUB, 15, 5, false, 364], [ELDERTHORN, SPEAR, 15, 6, true, 303]]:
 		var w: WeaponData = entry[0]
 		var family: WeaponData = entry[1]
 		_check(w.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC],

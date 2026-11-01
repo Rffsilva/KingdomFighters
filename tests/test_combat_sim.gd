@@ -74,6 +74,7 @@ func _dmg(a: ActionData, w: WeaponData = null) -> int:
 
 
 func _init() -> void:
+	CONFIG.set("stat_rules", StatRules.unboosted())  # these check the Skills' own data
 	PoiseLegacy.apply(CONFIG)
 	var tests: Array[Callable] = [
 		test_unarmed_fighter_uses_fists,

@@ -10,13 +10,13 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-strength = 178
-dexterity = 178
+strength = 284
+dexterity = 284
 
 [resource]
 script = ExtResource("1_script")
 id = &"colosseum_halberd"
-damage = 20
+damage = 19
 requirement = 15
 tier = 2
 display_name = "Colosseum Halberd"
