@@ -15,13 +15,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gen_combo_reach as g
 
 BOX_PERCENT = 75
-TOTAL = {"short": 66, "medium": 84, "long": 105}
+TOTAL = {"short": 66, "medium": 80, "long": 105}
 # Bare hands punch from the body edge; the step-in does the reaching.
 BARE = {"fists": (20, 18), "dawnfist_wraps": (20, 18)}
 # Whips reach farther than their length class.
 # The Wand's and Staff's heavy are long blasts (the audit's BLASTS): they keep their reach.
 KEEP = {("wand", "heavy"), ("staff", "heavy")}
-OVERRIDE = {"penitent_lash": (110, 20)}
+OVERRIDE = {"penitent_lash": (118, 20)}
 WIDTH = {"short": 18, "medium": 22, "long": 26}
 
 
