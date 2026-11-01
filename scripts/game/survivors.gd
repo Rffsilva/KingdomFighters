@@ -113,7 +113,6 @@ func start_run() -> void:
 	_seed = randi()
 	var config: SimConfig = CONFIG.duplicate()
 	config.auto_combat = true
-	config.free_attack_stamina = true
 	config.arena_half_width = RUN_CONFIG.field_half_px
 	config.arena_half_height = RUN_CONFIG.field_half_px
 	sim = CombatSim.new(config, _seed)

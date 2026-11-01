@@ -629,6 +629,9 @@ func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	# A Survivors run: attacks are free, only the dash and the block cost Stamina.
 	if config.free_attack_stamina and a.kind == ActionData.Kind.ATTACK:
 		return 0
+	# Combo hits (the X chain) are free for everyone: press whenever you want.
+	if is_combo_hit(f, a):
+		return 0
 	var cost := a.stamina_cost * 1000
 	if is_gatling(f, a) or is_special_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
@@ -637,6 +640,14 @@ func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 		# Armor gems Reduce the Stamina a dash costs by a flat amount.
 		cost = maxi(0, cost - f.stats.armor_gem(GemData.Effect.REDUCE_DASH_STAMINA) * 1000)
 	return _apply_cost_buff(f, _precision_cut(f, cost))
+
+
+## True for a hit of the Combo chain (the weapon's light, medium and heavy slots), not its Unique.
+func is_combo_hit(f: FighterState, a: ActionData) -> bool:
+	if a == null or a.kind != ActionData.Kind.ATTACK:
+		return false
+	var w := weapon_of(f)
+	return a in [w.light_attack, w.medium_attack, w.heavy_attack] and a != w.unique_action()
 
 
 ## A Stamina amount after Precision's cost reduction.
@@ -743,7 +754,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	f.super_milli -= super_cost_milli(a, f)
 	f.paid_stamina_milli = stamina
 	f.paid_mana_milli = mana
-	if config.auto_combat and a == weapon_of(f).unique and AutoCombat.applies(f):
+	if config.auto_combat and config.free_attack_stamina and a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = a.stamina_cost * config.auto_unique_frames_per_stamina
 
 
@@ -2364,7 +2375,8 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	# Stamina doesn't regenerate during any frame of an action that costs it.
 	var regen_stamina := not (f.status == FighterState.Status.ACTION and f.action.stamina_cost > 0
 			and (config.specials_cost_stamina or not f.action.is_special)
-			and not (config.free_attack_stamina and f.action.kind == ActionData.Kind.ATTACK))
+			and not (config.free_attack_stamina and f.action.kind == ActionData.Kind.ATTACK)
+			and not is_combo_hit(f, f.action))
 	# During hit freeze, action and stun timers and the buffer countdown pause.
 	var frozen := f.hitstop_ticks > 0
 	if frozen:

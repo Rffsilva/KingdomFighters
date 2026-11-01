@@ -373,6 +373,7 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 		var link: float = spec.get("link", 5.0)
 		# Carried, the lash is coiled short.
 		link *= lerpf(1.0, float(spec.get("rest_scale", 1.0)), float(st.get("carry", 0.0)))
+		link *= _chain_stretch(f, spec)
 		var targets: Array[Vector2] = []
 		for k in links + 1:
 			targets.append(start + dir * link * k * fore)
@@ -386,6 +387,8 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 		if stepping:
 			var pull: float = spec.get(pull_key, 0.05)
 			var whip: bool = spec.get("whip", false)
+			# How much less the tip is pulled than the handle (it trails and cracks).
+			var taper: float = spec.get("taper", 0.6)
 			var gravity := Vector2(0, spec.get("gravity", 0.6))
 			var damping: float = spec.get("damping", 0.9)
 			# Flung out in AF, it may pass below the feet (ahead, toward the camera).
@@ -394,7 +397,7 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 				var p: Vector2 = nodes[k * 2]
 				var prev: Vector2 = nodes[k * 2 + 1]
 				var next := p + (p - prev) * damping + gravity
-				var weight := pull * (1.0 - 0.6 * float(k) / links) if whip else pull
+				var weight := pull * (1.0 - taper * float(k) / links) if whip else pull
 				next = next.lerp(targets[k], weight)
 				if next.y >= floor_y:
 					# Resting on the floor: it slides less.
@@ -423,6 +426,24 @@ func _update_chains(f: FighterState, arms: Array, feet: Vector2, tick: int) -> v
 		arm["chain"] = points
 		arm["chain_spec"] = spec
 	st.chains = chains
+
+
+## How much longer a lash is drawn than at rest so its tip lands on the hitbox of the
+## attack in hand: the chain grows through the startup, holds through the active frames and
+## shrinks back over the recovery. `stretch_ref` is the reach the chain draws at rest (px).
+func _chain_stretch(f: FighterState, spec: Dictionary) -> float:
+	var ref: float = spec.get("stretch_ref", 0.0)
+	if ref <= 0.0 or f.status != FighterState.Status.ACTION or f.action.kind != ActionData.Kind.ATTACK \
+			or not f.action.has_melee_hitbox() or f.action.area_radius > 0:
+		return 1.0
+	var want := maxf(float(f.stats.radius() + f.stats.scaled(f.action.reach)) / ref, 1.0)
+	var amount := 1.0
+	match f.phase():
+		FighterState.Phase.STARTUP:
+			amount = minf(1.0, float(f.action_tick + 1) / float(maxi(f.action.startup - 1, 1)))
+		FighterState.Phase.RECOVERY:
+			amount = 1.0 - clampf(float(f.action_tick - f.action.startup - f.action.active) / float(maxi(f.action.recovery, 1)), 0.0, 1.0)
+	return lerpf(1.0, want, amount)
 
 
 ## A smear behind the swinging weapon (or fist) through AF, fading after it:
