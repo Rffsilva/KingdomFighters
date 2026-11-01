@@ -314,6 +314,7 @@ func _open_room(code := "") -> Room:
 	if room.kingdom:
 		if state:
 			room.saves = DungeonSaves.new(state.store, room.code)
+			room.saves.known_account = func(account: int) -> bool: return state.accounts.accounts.has(account)
 			room.link.kept_game = func(id: int) -> Dictionary: return _kept_game(room, id)
 			room.link.descent_resumed.connect(func(run: int, kept: Dictionary): _room_resumed(room, run, kept))
 			room.link.live_close_asked.connect(func(id: int): _room_close_live(room, id))
@@ -426,7 +427,7 @@ func _room_close_live(room: Room, id: int) -> void:
 	var members: Array = entry.get("members", [])
 	# A won dungeon waiting for its adventurers' chests is not closed by idling,
 	# so once it has been idle for the usual time any member of the Kingdom may close it.
-	var abandoned: bool = DungeonSaves.holds_chests(entry) and state.rules.slot_idle_minutes > 0 \
+	var abandoned: bool = DungeonSaves.holds_chests(entry, room.saves.known_account) and state.rules.slot_idle_minutes > 0 \
 			and room.saves.now() - int(entry.saved_at) > state.rules.slot_idle_minutes * 60
 	if not abandoned and not members.is_empty() and not members.any(func(m): return int(m.account) == account):
 		room.link.notice(id, "Only the adventurers of that dungeon can close it.")

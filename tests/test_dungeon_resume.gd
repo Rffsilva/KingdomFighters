@@ -98,6 +98,12 @@ func _saves_list() -> void:
 	var reloaded := DungeonSaves.new(store, "KING/1", 1000)
 	_check(reloaded.saves.size() == 1 and reloaded.new_id() > b and reloaded.saves[0].members.size() == 1, "the save is kept on disk, and ids go on")
 	_check(DungeonSaves.new(store, "OTHER", 1000).saves.is_empty(), "each Kingdom has its own")
+	var won: Dictionary = saves.get_save(a)
+	var gone := func(_id: int) -> bool: return false
+	won = won.duplicate(true)
+	won.cleared = true
+	won.members[0].opened = false
+	_check(DungeonSaves.holds_chests(won) and not DungeonSaves.holds_chests(won, gone), "an unopened chest holds the save, but not when its account is deleted")
 	saves.now_override = 1000 + 30 * 24 * 3600
 	saves.expire()
 	_check(saves.saves.size() == 1, "the live dungeon does not expire")

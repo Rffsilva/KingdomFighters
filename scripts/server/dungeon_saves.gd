@@ -29,6 +29,9 @@ var store: SaveStore
 var name: String
 var saves: Array[Dictionary] = []
 var _next := 1
+## Says whether an account still exists (account id -> bool); the server sets it,
+## unset: every account does.
+var known_account := Callable()
 ## Clock override for tests (unix seconds), or 0 for the real one.
 var now_override := 0
 
@@ -137,11 +140,13 @@ func slot(kind: String) -> Dictionary:
 
 ## Whether the save is a won dungeon with a chest nobody has opened: it is never
 ## closed by idling, the chest waits for its owner (2026-10-28).
-static func holds_chests(save: Dictionary) -> bool:
+## `known` (account id -> bool, optional) says which accounts still exist: a
+## deleted account's chest waits for nobody.
+static func holds_chests(save: Dictionary, known := Callable()) -> bool:
 	if not save.get("cleared", false):
 		return false
 	for m in save.get("members", []):
-		if not m.opened and int(m.account) > 0:
+		if not m.opened and int(m.account) > 0 and (known.is_null() or known.call(int(m.account))):
 			return true
 	return false
 
@@ -153,7 +158,7 @@ static func holds_chests(save: Dictionary) -> bool:
 func idle(seconds: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for save in saves:
-		if now() - int(save.saved_at) > seconds and not holds_chests(save):
+		if now() - int(save.saved_at) > seconds and not holds_chests(save, known_account):
 			out.append(save)
 	return out
 
@@ -167,7 +172,7 @@ func listing(live: Array = [], idle_limit := 0) -> Array[Dictionary]:
 		if save.id in live:
 			continue
 		out.append({"id": save.id, "kind": save.kind, "idle": maxi(now() - int(save.saved_at), 0),
-			"closes_in": maxi(idle_limit - (now() - int(save.saved_at)), 0) if idle_limit > 0 and not holds_chests(save) else -1, "theme": save.setup.theme, "level": save.setup.level,
+			"closes_in": maxi(idle_limit - (now() - int(save.saved_at)), 0) if idle_limit > 0 and not holds_chests(save, known_account) else -1, "theme": save.setup.theme, "level": save.setup.level,
 			"monster_level": save.setup.monster_level, "mode": save.setup.mode, "names": save.names,
 			"cleared": save.cleared})
 	return out

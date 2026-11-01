@@ -664,7 +664,8 @@ static func close_live(server_state: ServerState, kept_games: DungeonSaves, entr
 		var rolled := {"level": int(setup.level), "monster_level": int(setup.monster_level), "mode": int(setup.mode),
 			"seed": int(setup.seed), "theme": DungeonRun.THEMES[int(setup.theme)].id}
 		for m in entry.get("members", []):
-			if not m.opened and int(m.account) > 0:
+			# A deleted account has nobody to pay.
+			if not m.opened and int(m.account) > 0 and server_state.accounts.accounts.has(int(m.account)):
 				if not grant_chest(server_state, m, int(m.seat), rolled, bool(entry.get("boss", false))).opened.is_empty():
 					paid += 1
 	kept_games.remove(int(entry.id))
