@@ -191,6 +191,23 @@ func _cards() -> void:
 			if a != null and not a.baked_fx.is_empty():
 				changed = true
 		_check(changed, "the empowered Skill is baked with the card")
+	# Combo and Unique can be empowered too.
+	var base_weapon := cards.stats().weapon
+	for slot in ["combo", "unique"]:
+		var wc: Dictionary = {}
+		for k in 200:
+			for c in cards.draw(0, 100):
+				if c.kind == "empower" and c.slot == slot and c.axis == "damage":
+					wc = c
+			if not wc.is_empty():
+				break
+		_check(not wc.is_empty(), "%s empower cards come up" % slot)
+		if not wc.is_empty():
+			cards.apply(wc)
+			var w2 := cards.stats().weapon
+			var m1: ActionData = base_weapon.light_attack if slot == "combo" else base_weapon.unique
+			var m2: ActionData = w2.light_attack if slot == "combo" else w2.unique
+			_check(m2.damage_percent > m1.damage_percent, "%s hits harder after Power" % slot)
 	var up: Dictionary = {}
 	for k in 50:
 		for c in cards.draw(0, 100):

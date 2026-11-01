@@ -16,6 +16,11 @@ const STAT_TEXT := ["Power of Strength weapons and Skills, max Stamina", "Power 
 	"Faster actions and longer dodges", "", "More max Health"]
 ## How often each kind of card is drawn, against the others: a kind is
 ## drawn first, then one of its cards.
+## The Empower slots of the weapon's own moves.
+const COMBO := "combo"
+const UNIQUE := "unique"
+## Axes that mean nothing for a weapon move.
+const NOT_FOR_WEAPONS := ["cost", "heal"]
 const WEIGHTS := {"empower": 7, "upgrade": 3, "stat": 3, "magnet": 1, "heal": 1}
 ## Empower cards: one per axis of the Skill star chart. `fx` is what one card
 ## adds (SkillUpgrades.apply_fx), `max` how many a Skill takes.
@@ -68,6 +73,7 @@ func stats() -> FighterStats:
 	s.supers = supers
 	if s.ultimate:
 		s.ultimate = _built(_source(s.ultimate))
+	_empower_weapon(s)
 	s.special_slots = maxi(specials.size(), FighterStats.SPECIAL_SLOTS)
 	s.refill_on_ko = false
 	return s
@@ -84,6 +90,57 @@ func _built(skill: ActionData) -> ActionData:
 	if fx.is_empty():
 		return skill
 	return SkillUpgrades.from_fx(skill, fx, picks)
+
+
+## The weapon's moves with the Combo and Unique Empower cards baked in: the
+## main hand is copied, its hits swapped for empowered copies.
+func _empower_weapon(s: FighterStats) -> void:
+	var w := s.weapon
+	if w == null:
+		return
+	var combo := _fx_of_slot(COMBO)
+	var unique := _fx_of_slot(UNIQUE)
+	if combo.is_empty() and unique.is_empty():
+		return
+	w = w.duplicate()
+	if not combo.is_empty():
+		w.light_attack = _weapon_move(w.light_attack, combo)
+		w.medium_attack = _weapon_move(w.medium_attack, combo)
+		w.heavy_attack = _weapon_move(w.heavy_attack, combo)
+	if not unique.is_empty():
+		w.unique = _weapon_move(w.unique, unique)
+	s.weapon = w
+
+
+func _fx_of_slot(slot: String) -> Dictionary:
+	var fx := {}
+	var taken: Dictionary = empowered.get(slot, {})
+	for e in EMPOWER:
+		for k in int(taken.get(e.axis, 0)):
+			SkillUpgrades.add_fx(fx, e.fx)
+	return fx
+
+
+## A weapon move with `fx` applied. Weapon hits deal a percent of the weapon's
+## damage; a swing's cone widens with Spread; Stamina costs are free in a run.
+static func _weapon_move(a: ActionData, fx: Dictionary) -> ActionData:
+	if a == null:
+		return null
+	var rest := fx.duplicate()
+	var damage := int(rest.get("damage", 0))
+	rest.erase("damage")
+	var out := SkillUpgrades._copy(a, rest, true)
+	_weapon_extras(out, a, damage, int(fx.get("span", 0)), 0)
+	return out
+
+
+static func _weapon_extras(out: ActionData, src: ActionData, damage: int, span: int, depth: int) -> void:
+	out.damage_percent = SkillUpgrades._pct(src.damage_percent, damage)
+	if span != 0 and out.area_radius == 0 and src.cone_percent >= 0:
+		var base := src.cone_percent if src.cone_percent != 0 else CONFIG.normal_cone_percent
+		out.cone_percent = SkillUpgrades._pct(base, span)
+	if out.next_action != null and src.next_action != null and depth < 4:
+		_weapon_extras(out.next_action, src.next_action, damage, span, depth + 1)
 
 
 ## Whether Empower axis `axis` does anything to `a`.
@@ -152,12 +209,21 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 			skills.append(_source(a))
 	if s.ultimate:
 		skills.append(_source(s.ultimate))
+	var w := s.weapon
+	if w != null:
+		var combo: Array[ActionData] = []
+		for m in [w.light_attack, w.medium_attack, w.heavy_attack]:
+			if m != null:
+				combo.append(m)
+		_weapon_cards(out, COMBO, "Combo", combo)
+		if w.unique != null:
+			_weapon_cards(out, UNIQUE, "Unique", [w.unique] as Array[ActionData])
 	for a in skills:
 		var taken: Dictionary = empowered.get(a.data_path(), {})
 		for e in EMPOWER:
 			if int(taken.get(e.axis, 0)) >= int(e.max) or not _fits(a, e.axis):
 				continue
-			out.append({"kind": "empower", "key": "%s:%s" % [a.resource_path, e.axis], "skill": a, "axis": e.axis,
+			out.append({"kind": "empower", "key": "%s:%s" % [a.resource_path, e.axis], "skill": a, "slot": a.data_path(), "axis": e.axis,
 				"title": "%s: %s" % [a.display_name, e.name], "text": e.text})
 		if not sheet.knows(a):
 			sheet.specials.append(a)
@@ -185,15 +251,29 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 	return out
 
 
+func _weapon_cards(out: Array[Dictionary], slot: String, label: String, moves: Array[ActionData]) -> void:
+	if moves.is_empty():
+		return
+	var taken: Dictionary = empowered.get(slot, {})
+	for e in EMPOWER:
+		if e.axis in NOT_FOR_WEAPONS or int(taken.get(e.axis, 0)) >= int(e.max):
+			continue
+		var fits := false
+		for m in moves:
+			fits = fits or _fits(m, e.axis) or (e.axis == "area" and m.area_radius == 0 and m.cone_percent >= 0)
+		if fits:
+			out.append({"kind": "empower", "key": "%s:%s" % [slot, e.axis], "skill": moves[0], "slot": slot,
+				"axis": e.axis, "title": "%s: %s" % [label, e.name], "text": e.text})
+
+
 ## Applies `card` to the run's character. Returns whether the fighter's
 ## stats changed (empower, upgrade, stat): the run then plays `stats()`.
 func apply(card: Dictionary) -> bool:
 	match card.kind:
 		"empower":
-			var a: ActionData = card.skill
-			var taken: Dictionary = empowered.get(a.data_path(), {})
+			var taken: Dictionary = empowered.get(card.slot, {})
 			taken[card.axis] = int(taken.get(card.axis, 0)) + 1
-			empowered[a.data_path()] = taken
+			empowered[card.slot] = taken
 			return true
 		"upgrade":
 			var a: ActionData = card.skill
