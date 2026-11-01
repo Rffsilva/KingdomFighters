@@ -12,6 +12,9 @@ extends RefCounted
 
 const PATH := "res://data/quests.json"
 const JEWEL_NAMES := ["Power", "Chance", "Chaos"]
+## `CharacterSheet.quest_active` when the player chose to track nothing ("" is
+## the default: the first taken quest).
+const NO_TRACK := "none"
 
 ## What a quest measures (its `goal`).
 const GOALS := ["level", "spent", "floors", "flag", "tutorial", "tour", "upgrades", "tree", "armory", "bank",
@@ -179,8 +182,11 @@ static func taken(sheet: CharacterSheet) -> Array[Quest]:
 
 
 ## The quest the top bar tracks: the one the player picked while it is taken
-## and not finished, else the first taken one (null when none is).
+## and not finished, else the first taken one (null when none is, or when the
+## player untracked everything).
 static func active(sheet: CharacterSheet) -> Quest:
+	if sheet.quest_active == NO_TRACK:
+		return null
 	var picked := find(sheet.quest_active)
 	if picked != null and is_accepted(sheet, picked) and not is_done(sheet, picked):
 		return picked
@@ -205,6 +211,11 @@ static func track(sheet: CharacterSheet, quest: Quest) -> bool:
 		return false
 	sheet.quest_active = quest.id
 	return true
+
+
+## Stops tracking: the top bar shows no quest until one is picked or taken.
+static func untrack(sheet: CharacterSheet) -> void:
+	sheet.quest_active = NO_TRACK
 
 
 ## (finished, total) of the main chain.
@@ -291,6 +302,8 @@ static func progress_text(sheet: CharacterSheet, quest: Quest, ctx: Context) -> 
 static func tracker_lines(sheet: CharacterSheet, ctx: Context) -> PackedStringArray:
 	var q := active(sheet)
 	if q == null:
+		if not taken(sheet).is_empty():
+			return PackedStringArray(["No quest tracked", "Pick one in the quest log (Esc menu) or at the Helper."])
 		var next := current(sheet)
 		return PackedStringArray(["All quests done" if next == null else "No quest taken",
 			"" if next == null else "Ask the Helper for the next quest."])

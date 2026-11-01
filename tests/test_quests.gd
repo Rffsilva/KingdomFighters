@@ -163,6 +163,14 @@ func _test_ordered_chain() -> void:
 	_check(QuestBook.track(s, crypt) and QuestBook.active(s) == crypt, "a taken quest can be picked to track")
 	_check(not QuestBook.track(s, _quest("graveyard_1")) and QuestBook.active(s) == crypt, "one not taken cannot")
 	_check(not QuestBook.track(s, _quest("tour")), "nor one already finished")
+	QuestBook.untrack(s)
+	_check(QuestBook.active(s) == null and QuestBook.taken(s).size() > 0, "untracking leaves quests taken but none tracked")
+	_check(QuestBook.tracker_lines(s, QuestBook.Context.new())[0] == "No quest tracked", "the tracker says so")
+	_check(QuestBook.track(s, crypt) and QuestBook.active(s) == crypt, "a quest can be tracked again")
+	var back := CharacterSheet.new()
+	QuestBook.untrack(s)
+	back = CharacterSheet.from_dict(s.to_dict())
+	_check(QuestBook.active(back) == null, "no tracked quest is saved")
 
 
 func _test_questline_counters() -> void:
@@ -357,7 +365,7 @@ func _test_scene() -> void:
 	_check(yard.quest_log._quests_by_button.size() >= 1, "the Available tab lists what can be taken")
 	yard.quest_log._set_tab(0)
 	var shown: QuestBook.Quest = yard.quest_log._shown
-	_check(shown == QuestBook.active(yard.character) and yard.quest_log._track.disabled and yard.quest_log._track.text == "Tracked",
+	_check(shown == QuestBook.active(yard.character) and not yard.quest_log._track.disabled and yard.quest_log._track.text == "Tracked: press to stop tracking",
 			"the Active tab opens on the tracked quest")
 	_check(yard.quest_log._title.text.begins_with("Quests   "), "the log shows the chain's progress")
 	_check(yard.quest_log._detail.text.length() > 10, "the log describes the focused quest")

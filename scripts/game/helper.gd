@@ -235,9 +235,14 @@ func _fill_quests() -> void:
 				_fill()
 				_first.grab_focus())
 	for q in taken:
-		var mark := "▶  Tracked: " if q == tracked else "Track: "
+		var mark := "▶  Tracked (press to stop): " if q == tracked else "Track: "
 		_quest_button(mark + q.title + ("   (side quest)" if q.side else ""), q, func():
-			if QuestBook.track(sheet, q):
+			if q == QuestBook.active(sheet):
+				QuestBook.untrack(sheet)
+				quests_changed.emit()
+				_fill()
+				_first.grab_focus()
+			elif QuestBook.track(sheet, q):
 				quests_changed.emit()
 				_fill()
 				_first.grab_focus())
