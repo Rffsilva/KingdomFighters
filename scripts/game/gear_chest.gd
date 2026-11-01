@@ -74,6 +74,7 @@ var tab := Tab.EQUIPMENT
 ## Skills (CharacterSheet.SET_SIZE).
 var picked := 0
 var _title: Label
+var _header: MenuHeader
 var _tabs: Array[Button] = []
 var _slots: VBoxContainer
 var _list: VBoxContainer
@@ -117,11 +118,11 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
 	column.add_child(header)
-	_title = Label.new()
-	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = self
+	_header.compact = true
+	header.add_child(_header)
+	_title = _header.title
 	for t in TAB_NAMES.size():
 		var b := _button(header, TAB_NAMES[t], func(): show_tab(t))
 		b.toggle_mode = true
@@ -209,7 +210,8 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	if account.tuck_spares(sheet) > 0:
 		_save()
 	visible = true
-	_title.text = "Armory: %s" % sheet.name
+	_title.text = "Armory"
+	_header.show_character(sheet, account.gold)
 	show_tab(Tab.EQUIPMENT)
 
 

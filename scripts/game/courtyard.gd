@@ -217,6 +217,7 @@ func _ready() -> void:
 	herald_menu.offline_picked.connect(_on_herald_offline)
 	layer.add_child(herald_menu)
 	menu = CourtyardMenu.new(bindings, leave_text, pause_in_menu)
+	menu.sheet = character
 	menu.offline_text = offline_text
 	menu.offline_pressed.connect(_go_offline)
 	menu.info_provider = func(): return [sim, [sim.fighters[0]]]

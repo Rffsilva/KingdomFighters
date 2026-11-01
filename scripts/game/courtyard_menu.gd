@@ -42,6 +42,9 @@ var _info_page: CharacterPage
 var _resume: Button
 var _info_button: Button
 var _title: Label
+var _header: MenuHeader
+## The character the header shows; the courtyards set it, null hides the strip.
+var sheet: CharacterSheet
 
 
 func _init(with_bindings: InputBindings, leave_label := "Back to Kingdom", pause_game := true) -> void:
@@ -62,6 +65,7 @@ func is_open() -> bool:
 
 
 func open() -> void:
+	_header.show_character(sheet)
 	_info_button.visible = info_provider.is_valid()
 	_pen_button.visible = pen != null
 	_quests_button.visible = quests_enabled
@@ -121,11 +125,11 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
 	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
-	_title = Label.new()
-	_title.text = "Menu"
-	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", 26)
-	column.add_child(_title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = _panel
+	_header.title.text = "Menu"
+	column.add_child(_header)
+	_title = _header.title
 
 	_main = VBoxContainer.new()
 	_main.size_flags_vertical = Control.SIZE_EXPAND_FILL
