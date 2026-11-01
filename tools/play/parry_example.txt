@@ -1,0 +1,15 @@
+# A dummy that attacks every 2 s: guard with L, then press J (a Combo) out of it.
+set dummy_type 1
+call reset
+view show_hitboxes false
+wait 90
+shot start
+log fighters
+tap L
+wait 6
+shot parry
+log fighters
+tap J
+wait 4
+shot combo_out
+log fighters

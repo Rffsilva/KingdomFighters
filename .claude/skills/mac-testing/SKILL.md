@@ -10,7 +10,12 @@ Ricardo's Mac has Godot. A claim that something works, is fixed or passes is onl
 ## Rules
 - Use a `git worktree` of `origin/main` (or of the thread's branch) so his working tree and uncommitted files stay untouched. Run `godot --headless --path . --import` first in a fresh worktree. Remove the worktree when done.
 - **Headless tests**: run each relevant `tests/test_*.gd` with `HOME=$(mktemp -d)` (clean user data). macOS has no `timeout`; use `perl -e 'alarm N; exec @ARGV'`. A script error exits 0, so grep the log for `SCRIPT ERROR` and failure text.
-- **Visible changes** (menus, courtyard, HUD, animation, hit areas): run the real game with `godot --path .` and look. Screenshots without a window: the scripts in `tools/` (`icon_shots.gd`, `art_shots.gd`, see CLAUDE.md Commands). To drive the live window ask for Godot access with the computer-use `request_access`; if it is denied, say so and do not claim a pass.
+- **Visible changes** (menus, courtyard, HUD, animation, hit areas): run the real game and look, in this order of preference:
+  1. **Scripted play** (`tools/play_script.gd`): write a steps file (keys by tick, `set` / `call` on the scene, `shot`, `log fighters`; the format is at the top of the script, an example in `tools/play/`) and run `godot --path . --script res://tools/play_script.gd -- <steps> <out dir>`. Keys go through Godot's own input, so no focus or macOS permission is needed and the same steps give the same result. It opens a window while it plays (not `--headless`). The `log fighters` lines name each fighter's action and phase, so a check can be read as text as well as from the shots.
+  2. **The live window** (`tools/game_window.sh start | keys | shot | stop`): real key presses through System Events and a capture of the game's window. It needs Accessibility and Screen Recording for the app running the shell (both on, 2026-11-01), and it brings the game to the front, so it interrupts Ricardo if he is using the Mac.
+  3. Menu screenshots without play: `icon_shots.gd`, `art_shots.gd` (see CLAUDE.md Commands).
+  Computer use (`request_access` for Godot) is refused in Remote Control and scheduled sessions; don't wait on it, use 1 or 2.
+- **A cloud thread asking the Mac to test**: send the Mac session a steps file for `tools/play_script.gd` (pasted, or a path on the thread's branch) and say what to look for; the Mac session runs it on a worktree of that branch and sends back the shots and the `log` lines.
 - Controller-only checks (focus, pad navigation) need the pad rules of the `controller-menus` skill; use `tools/menu_audit.gd` and `tests/test_menu_nav.gd` when the window cannot be driven.
 
 ## What the claim says
