@@ -4,7 +4,7 @@ extends Node2D
 ## the end of each. The player only moves, dashes, parries and fires the Super
 ## and Ultimate: the kit fights by itself (AutoCombat). Kills drop soul shards;
 ## each run level pauses the game on 3 cards. The run's XP, gold and (after 5
-## minutes) a chest go to the character and the Armory. Solo.
+## minutes) loot (a summary in the courtyard) go to the character and the Armory. Solo.
 ## The rules are in SurvivorRun and SurvivorCards; this scene draws and listens.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -418,9 +418,20 @@ func finish(result: String) -> void:
 		_:
 			_banner("You left the field", STYLE.bone)
 	_banner_ticks = 0
+	# The loot summary waits in the courtyard (RunLoot); the run's end screen only says the numbers.
 	if loot != null:
-		SoundPlayer.sfx(&"chest_open")
-		_reveal.show_loot(loot, result_of, chest_xp, levels_gained)
+		RunLoot.push("Survivor mode", loot, result_of, xp_banked, levels_gained, _summary_note(result))
+	else:
+		RunLoot.push_none("Survivor mode", sim.gold, xp_banked, levels_gained, _summary_note(result))
+
+
+## The line under the loot summary: how the run ended.
+func _summary_note(result: String) -> String:
+	var words: String = {"won": "You survived all %d acts.", "fell": "You fell in act %d.", "left": "You left the field in act %d."}[result]
+	words = words % (run.themes.size() if result == "won" else run.act + 1)
+	if run.tick < RUN_CONFIG.chest_after_ticks and result != "won":
+		words += " Survive %d minutes to bring loot home." % (RUN_CONFIG.chest_after_ticks / 3600)
+	return words
 
 
 func leave() -> void:
@@ -509,7 +520,7 @@ func _draw_overlay() -> void:
 		"Experience +%d%s   Gold +%d" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else "", sim.gold],
 	]
 	if run.tick < RUN_CONFIG.chest_after_ticks and outcome != "won":
-		lines.append("Survive %d minutes for a chest" % (RUN_CONFIG.chest_after_ticks / 3600))
+		lines.append("Survive %d minutes to bring loot home" % (RUN_CONFIG.chest_after_ticks / 3600))
 	if _end_ticks > LEAVE_DELAY:
 		lines.append("Press %s to leave" % bindings.use_names())
 	var y := 300.0

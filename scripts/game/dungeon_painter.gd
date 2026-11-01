@@ -171,7 +171,7 @@ func _draw_spikes(canvas: CanvasItem) -> void:
 				Vector2(1.0, maxf(lift, 3.0) / 24.0))
 
 
-## The walls and the chests, for ArenaView.props.
+## The walls and the exit gate, for ArenaView.props.
 func props() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for wi in _walls.size():
@@ -180,13 +180,23 @@ func props() -> Array[Dictionary]:
 			_draw_wall(canvas, w)
 			if dressing:
 				dressing.draw_wall(canvas, wi, sim.tick)})
+	var feet: Array[Vector2i] = []
 	for i in map.features.size():
 		var f: Dictionary = map.features[i]
 		var foot := map.tile_to_px(f.tile) if f.has("tile") else Vector2i.ZERO
 		match f.kind:
 			&"chest":
+				# The seats' spots (one per player) stand along one giant gate.
 				var slot: int = f.slot
-				out.append({"y": (foot.y + 14) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_chest(canvas, foot, slot)})
+				feet.append(foot)
+				out.append({"y": (foot.y + 14) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_gate_spot(canvas, foot, slot)})
+	if not feet.is_empty():
+		var low := feet[0]
+		var high := feet[0]
+		for foot in feet:
+			low = Vector2i(mini(low.x, foot.x), mini(low.y, foot.y))
+			high = Vector2i(maxi(high.x, foot.x), maxi(high.y, foot.y))
+		out.append({"y": (low.y - 40) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_gate(canvas, low, high)})
 	return out
 
 
@@ -228,32 +238,69 @@ func _draw_bars(canvas: CanvasItem, a: Vector2, c: Vector2) -> void:
 			look.wall_line, 2.0)
 
 
-## A chest, a low-poly sprite; a chest that was opened stands with its lid up.
-func _draw_chest(canvas: CanvasItem, foot: Vector2i, slot := 0) -> void:
+## The giant exit gate of the last room: two stone pillars, an arch and a doorway that
+## stays dark until the dungeon is cleared and then glows. It spans the players' spots
+## (`low` to `high`, pixels), its mouth along the wall they stand by.
+func _draw_gate(canvas: CanvasItem, low: Vector2i, high: Vector2i) -> void:
+	var a := at(Vector2(low))
+	var c := at(Vector2(high))
+	var mid := (a + c) / 2.0 + Vector2(0, 10)
+	var half := maxf(absf(c.x - a.x) / 2.0 + 70.0, 90.0)
+	var height := 190.0
+	if not _on_screen(mid - Vector2(half, height), mid + Vector2(half, 20)):
+		return
+	var ready: bool = runner != null and runner.chests_ready()
+	var pulse := 0.5 + 0.5 * sin(sim.tick * 0.08)
+	var stone := style.stone_light.lightened(0.3)
+	var shade := style.stone_light
+	var pillar_w := 34.0
+	var left := mid.x - half
+	var right := mid.x + half
+	var top := mid.y - height
+	# The doorway: dark, or a glow of the dungeon's grace once the way out is open.
+	var inner := Rect2(Vector2(left + pillar_w, top + 40.0), Vector2(half * 2.0 - pillar_w * 2.0, height - 40.0))
+	canvas.draw_rect(inner, style.void_color)
+	if ready:
+		var glow := Color(style.grace, 0.35 + 0.3 * pulse)
+		canvas.draw_rect(inner, glow)
+		canvas.draw_rect(Rect2(inner.position + Vector2(inner.size.x * 0.2, 0), Vector2(inner.size.x * 0.6, inner.size.y)),
+			Color(style.grace_pale, 0.25 + 0.25 * pulse))
+	# Pillars, with a lighter face on the front edge, and a lintel with a keystone.
+	for x in [left, right - pillar_w]:
+		canvas.draw_rect(Rect2(Vector2(x, top + 14.0), Vector2(pillar_w, height - 14.0)), shade)
+		canvas.draw_rect(Rect2(Vector2(x + 4.0, top + 14.0), Vector2(pillar_w * 0.45, height - 14.0)), stone)
+		canvas.draw_rect(Rect2(Vector2(x - 6.0, mid.y - 14.0), Vector2(pillar_w + 12.0, 14.0)), shade)
+		canvas.draw_rect(Rect2(Vector2(x - 6.0, top + 4.0), Vector2(pillar_w + 12.0, 14.0)), stone)
+	canvas.draw_rect(Rect2(Vector2(left - 6.0, top), Vector2(half * 2.0 + 12.0, 44.0)), shade)
+	canvas.draw_rect(Rect2(Vector2(left - 6.0, top), Vector2(half * 2.0 + 12.0, 12.0)), stone)
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2(mid.x - 26.0, top + 44.0), Vector2(mid.x + 26.0, top + 44.0),
+		Vector2(mid.x, top + 70.0)]), stone)
+	canvas.draw_rect(Rect2(Vector2(mid.x - 22.0, top + 14.0), Vector2(44.0, 22.0)), style.grace_dark if ready else style.iron)
+	canvas.draw_rect(Rect2(Vector2(left - 6.0, top), Vector2(half * 2.0 + 12.0, 44.0)), style.ink, false, 2.0)
+
+
+## One player's spot at the gate: a ring on the floor that breathes once the way out is
+## open, in the player's color in a party, with an arrow over their own.
+func _draw_gate_spot(canvas: CanvasItem, foot: Vector2i, slot := 0) -> void:
 	var a := at(Vector2(foot) + Vector2(-22, -14))
 	var c := at(Vector2(foot) + Vector2(22, 14))
 	if not _on_screen(a, c):
 		return
 	var opened: bool = runner != null and slot < runner.chest_opened.size() and runner.chest_opened[slot]
 	var ready: bool = runner != null and runner.chests_ready() and not opened
+	var center := (a + c) / 2.0 + Vector2(0, 8)
 	if ready:
-		# The chest waits: a ring of light on the floor that breathes.
 		var pulse := 0.5 + 0.5 * sin(sim.tick * 0.12)
-		canvas.draw_set_transform((a + c) / 2.0 + Vector2(0, 8), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		canvas.draw_set_transform(center, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, 44.0 + 4.0 * pulse, 0.0, TAU, 32, Color(style.grace, 0.35 + 0.35 * pulse), 3.0)
 		canvas.draw_set_transform(Vector2.ZERO)
-	var tint := Color.WHITE
 	if party:
-		# Each seat's chest wears its player's color.
 		var seat_color := DungeonMinimap.mate_color(style, slot)
-		tint = Color.WHITE.lerp(seat_color, 0.55)
-		canvas.draw_set_transform((a + c) / 2.0 + Vector2(0, 8), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		canvas.draw_set_transform(center, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, 30.0, 0.0, TAU, 24, Color(seat_color, 0.8), 3.0)
 		canvas.draw_set_transform(Vector2.ZERO)
-	TerrainArt.draw_chest(canvas, (a + c) / 2.0, opened, tint)
 	if party and slot == own_seat and not opened:
-		# Yours: a bobbing arrow in your color over the lid.
-		var top := (a + c) / 2.0 - Vector2(0, 54.0 + 5.0 * sin(sim.tick * 0.12))
+		var top := center - Vector2(0, 54.0 + 5.0 * sin(sim.tick * 0.12))
 		var tri := PackedVector2Array([top + Vector2(-9, -12), top + Vector2(9, -12), top])
 		canvas.draw_colored_polygon(tri, DungeonMinimap.mate_color(style, slot))
 		canvas.draw_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), style.ink, 2.0)

@@ -170,6 +170,8 @@ func _run() -> void:
 	for k in 5:
 		arena._physics_process(1.0 / 60.0)
 	_check(arena.outcome == "fell" and not arena._fighting and arena.chests_opened == 0, "falling ends the run, no chest")
+	_check(RunLoot.pending.size() == 1 and RunLoot.pending[0].loot.gear.is_empty(), "a fall leaves an empty loot summary for the courtyard")
+	RunLoot.pending.clear()
 	arena.leave()
 	_check(went == [Arena.COURTYARD], "leaving goes to the courtyard")
 	# Cashing out after a round.
@@ -180,7 +182,9 @@ func _run() -> void:
 	arena.waves.rounds_cleared = 1
 	arena.cash_out()
 	_check(arena.outcome == "cashed" and arena.waves.cashed_out, "cashing out ends the run")
-	_check(arena._reveal.visible and arena.chests_opened == 1, "walking out opens the chest")
+	_check(not arena._reveal.visible and arena.chests_opened == 1, "walking out settles the loot")
+	_check(RunLoot.pending.size() == 1 and not RunLoot.pending[0].loot.gear.is_empty(), "...and queues its summary for the courtyard")
+	RunLoot.pending.clear()
 	_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() > 0, "the chest's loot is in the Armory")
 	# Esc in a run ends it, keeping what was banked.
 	arena.show_menu()
