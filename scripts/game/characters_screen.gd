@@ -73,6 +73,7 @@ var _from_trainer := false
 var _respend := false
 var _body: VBoxContainer
 var _title: Label
+var _header: MenuHeader
 ## A new character's archetype, look and name while its first kit is picked,
 ## and the Skills picked so far.
 var _kit_archetype: ArchetypeData
@@ -139,10 +140,10 @@ func _ready() -> void:
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(column)
 	_build_side(row)
-	_title = Label.new()
-	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", 26)
-	column.add_child(_title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = self
+	column.add_child(_header)
+	_title = _header.title
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1139,6 +1140,11 @@ func _show_done() -> void:
 func _start_page(page: Page, title: String) -> void:
 	_page = page
 	_title.text = title
+	# The character in play shows on every page that has one.
+	var shown: CharacterSheet = null
+	if page in [Page.TRAINER, Page.STATS, Page.OFFER, Page.UPGRADE, Page.KIT, Page.TREES, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.DONE]:
+		shown = _draft if _draft != null else (roster.slots[_slot] if roster and _slot >= 0 and _slot < roster.slots.size() else null)
+	_header.show_character(shown)
 	_side.visible = false
 	_box.custom_minimum_size = BOX_SIZE
 	for child in _body.get_children():
