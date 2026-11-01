@@ -66,7 +66,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 - **Super gauge capacity** (decided): Spirit raises the Super gauge's capacity **gradually**, so a Spirit fighter can hold **more than 3 bars**, including partial bars (e.g. 3.5). **Proposed**: +4 gauge points per Spirit point (100 per bar), so 20 Spirit (worth 24) holds about 4 bars and 60 Spirit about 5.5. Built with these numbers, gain and capacity both. See [skills.md](../skills.md#super-gauge-supers-and-ultimates) for how the gauge shows it. Supers still cost 1 bar and Ultimates 3, so the extra bars mean more Supers in a row or an Ultimate with a Super ready behind it.
 
 ## Speed (secondary)
-- **Keeps its current role**: speeds up attacks and Specials as a whole (SF, AF and RF shrink together), not Supers, Ultimates or defense; and movement speed (see Scaling in [combat.md](../combat.md)).
+- **Keeps its current role**: speeds up attacks and Skills (Specials, Supers and Ultimates) as a whole, not defense (parry, block) or the dash (2026-11-01: Supers and Ultimates joined); and movement speed (see Scaling in [combat.md](../combat.md)).
 - **Proposed** (built): +0.4% action speed and +0.4% movement speed per point. Like the speed buffs, the faster speed skips SF and RF frames only, never AF frames, so hits and cancel windows stay the same.
 - **Proposed**: Speed gives no damage scaling of its own. Today the Hunting Bow has a small Speed weight (30); see the open question in [weapons.md](weapons.md).
 
