@@ -13,7 +13,8 @@ static var _loaded := false
 ## Melee attack timing overlay: the move's hitbox fills during startup, is solid
 ## during active frames, and the fighter is tinted during recovery.
 ## Each kind of fighter is a checkbox (a bit of `timing_overlay`): the fighter
-## you follow, allies, and the enemy types. All off by default.
+## you follow, allies, and the enemy types. Bosses is on by default (2026-11-01);
+## saves from before that gain it once (`timing_v2`), a later choice is kept.
 enum Timing { MINE = 1, ALLIES = 2, BOSSES = 4, SOLDIERS = 8, FIGHTERS = 16 }
 const TIMING_ALL := 31
 const TIMING_NAMES := {
@@ -23,7 +24,7 @@ const TIMING_NAMES := {
 	Timing.SOLDIERS: "Soldiers",
 	Timing.FIGHTERS: "Fighters",
 }
-static var timing_overlay := 0
+static var timing_overlay := Timing.BOSSES
 
 
 static func load_settings(path := PATH) -> void:
@@ -33,10 +34,15 @@ static func load_settings(path := PATH) -> void:
 		screen_shake = bool(cfg.get_value("view", "screen_shake", true))
 		if cfg.has_section_key("view", "timing_kinds"):
 			timing_overlay = int(cfg.get_value("view", "timing_kinds", 0)) & TIMING_ALL
-		else:
+		elif cfg.has_section_key("view", "timing_overlay"):
 			# The old three-way setting: 0 Off, 1 Mine only, 2 Everyone.
 			var old := int(cfg.get_value("view", "timing_overlay", 0))
 			timing_overlay = TIMING_ALL if old == 2 else (Timing.MINE if old == 1 else 0)
+		else:
+			timing_overlay = Timing.BOSSES
+		if not cfg.has_section_key("view", "timing_v2") and cfg.has_section_key("view", "timing_kinds"):
+			# A save from when the default was Off: boss timing joins it once.
+			timing_overlay |= Timing.BOSSES
 
 
 static func timing_mode() -> int:
@@ -56,6 +62,7 @@ static func set_timing_overlay(mask: int, path := PATH) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(path)
 	cfg.set_value("view", "timing_kinds", timing_overlay)
+	cfg.set_value("view", "timing_v2", true)
 	cfg.save(path)
 
 
