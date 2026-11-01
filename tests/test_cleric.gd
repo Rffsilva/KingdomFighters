@@ -298,7 +298,7 @@ func test_lash_reaches_far() -> void:
 		var events := _run(sim, light.startup + light.active, {0: [_input("light"), null]})
 		_check((_hits(events, [light.id]).size() == 1) == pair[1], "Lash Crack at %d px: %s" % [pair[0], pair[1]])
 	var heavy := LASH.heavy_attack
-	_check(heavy.reach > light.reach and heavy.reach > LASH.medium_attack.reach, "the overhead reaches farthest")
+	_check(heavy.reach == light.reach and heavy.reach == LASH.medium_attack.reach, "the three hits share one hitbox")
 	var sim := _sim(LASH, null, heavy.reach - 2)
 	var events := _run(sim, heavy.startup + heavy.active, {0: [_input("heavy"), null]})
 	_check(_hits(events, [heavy.id]).size() == 1, "the Overhead Lash hits %d px away" % (heavy.reach - 2))

@@ -1896,7 +1896,8 @@ func test_a_light_cancels_into_a_special_on_hit() -> void:
 ## of a Normal, and a Skill's hitbox stays the box.
 func test_the_cone_reaches_off_axis_targets() -> void:
 	var sim := _make_sim(200)
-	var light := SPEAR.light_attack
+	var light: ActionData = SPEAR.light_attack.duplicate()
+	light.half_width = 10  # a narrow box, so the cone is what reaches the target
 	var reach := (sim.fighters[0].stats.radius() + light.reach) * CombatSim.UNITS_PER_PX
 	var t := sim.fighters[1]
 	var forward := reach * 9 / 10
