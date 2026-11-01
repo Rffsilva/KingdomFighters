@@ -4,7 +4,7 @@ extends RefCounted
 ## save, load and step (docs/design/survivors.md, Online): the field's
 ## CombatSim with the four seats' fighters and the horde, the SurvivorRun that
 ## sends it, and every seated player's cards (SurvivorCards). It has the shape
-## of ArenaGame and DungeonGame: seats that players sit in and get up from at a
+## of DungeonGame: seats that players sit in and get up from at a
 ## given tick, a game that can be handed to a newcomer as text and kept as a
 ## checkpoint. Every player's game builds the same one from the same seed and
 ## the same characters (integers only).
@@ -18,8 +18,11 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const RUN_CONFIG: SurvivorConfig = preload("res://data/survivors/survivor_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 ## A run's `theme` in a descent setup that stands for a Survivors party (the
-## dungeons are the indexes of DungeonRun.THEMES, the old Arena is ARENA_KIND).
+## dungeons are the indexes of DungeonRun.THEMES; 100 was the retired wave Arena's).
 const SURVIVOR_KIND := 101
+## What a won run sends the server as its "rounds" (SURVIVE|...): the chest is a boss
+## chest and its roll's seed is shifted by it.
+const WON_ROUNDS := 3
 const SEATS := DungeonRun.MAX_PARTY
 const START_FACING := 2
 ## Pixels between two seats at the start, in a row across the field's middle.

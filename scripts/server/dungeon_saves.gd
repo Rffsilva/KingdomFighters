@@ -18,12 +18,17 @@ extends RefCounted
 ## Seconds a save is kept, 0 for ever (the live dungeon waits for its chests).
 const KEEP_SECONDS := 0
 ## Saves a Kingdom keeps at most of each kind: one slot per activity
-## (2026-10-28, Ricardo): one live dungeon, one live Arena.
+## (2026-10-28, Ricardo): one live dungeon, one live Survivors run (the wave
+## Arena's slot until 2026-11-01).
 const MAX := 1
 ## The kinds of activity that have a slot.
 const KIND_DUNGEON := "dungeon"
-const KIND_ARENA := "arena"
-const KINDS := [KIND_DUNGEON, KIND_ARENA]
+const KIND_SURVIVOR := "survivor"
+const KINDS := [KIND_DUNGEON, KIND_SURVIVOR]
+## What the Survivors slot was called while it held the wave Arena's parties.
+const LEGACY_KIND_ARENA := "arena"
+## The wave Arena's `theme` in a setup (retired 2026-11-01): such a save can't be played any more.
+const LEGACY_ARENA_THEME := 100
 
 var store: SaveStore
 var name: String
@@ -45,6 +50,9 @@ func _init(save_store: SaveStore, kingdom: String, clock := 0) -> void:
 	_next = int(doc.get("next", 1))
 	for save in doc.get("saves", []):
 		if save is Dictionary and save.has("id") and save.has("text"):
+			# A kept wave Arena game (retired 2026-11-01) is dropped; a Survivors one kept under the old name moves up.
+			if str(save.get("kind", "")) == LEGACY_KIND_ARENA and int(save.get("setup", {}).get("theme", 0)) == LEGACY_ARENA_THEME:
+				continue
 			saves.append(_clean(save))
 	# The time the server was down is nobody's idle time: a restart must not
 	# close the dungeons it interrupted.
@@ -56,6 +64,8 @@ func _init(save_store: SaveStore, kingdom: String, clock := 0) -> void:
 func _clean(save: Dictionary) -> Dictionary:
 	var setup: Dictionary = save.get("setup", {})
 	var kind := str(save.get("kind", KIND_DUNGEON))
+	if kind == LEGACY_KIND_ARENA:
+		kind = KIND_SURVIVOR
 	return {"id": int(save.id), "kind": kind if kind in KINDS else KIND_DUNGEON, "setup": {"seed": int(setup.get("seed", 1)), "theme": int(setup.get("theme", 0)),
 		"level": int(setup.get("level", 1)), "monster_level": int(setup.get("monster_level", 1)),
 		"mode": int(setup.get("mode", 0)), "made_for": int(setup.get("made_for", 1))},
@@ -130,7 +140,7 @@ func expire() -> void:
 		_write()
 
 
-## The slot of `kind` (a live dungeon or Arena), or an empty dictionary.
+## The slot of `kind` (a live dungeon or Survivors run), or an empty dictionary.
 func slot(kind: String) -> Dictionary:
 	for save in saves:
 		if save.kind == kind:

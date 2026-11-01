@@ -40,8 +40,8 @@ XP from level L to L + 1 is **300 x L**: level 1 to 2 takes 300, 29 to 30 takes 
 
 Gaining XP raises `CharacterSheet.level` as it fills, so a fight never opens a menu: the level-up pages (stat points, Skill offers) are shown after the run (built 2026-10-25). The sheet keeps `picked_level`, the highest level whose stat points and Skill offers were handled; `levels_to_pick()` is the gap. Since 2026-10-25 the pages are the **Trainer's** (see [progression.md](progression.md#the-trainer-built-2026-10-25)): the courtyard's Trainer opens them (`CharactersScreen.trainer_slot`), one level at a time as before (stat points, then the level's Special, Super or Ultimate offer), and back at his page when the last is picked; neither the dungeon's end nor the Arena nor the Kingdom slots open them any more (a "Visit the Trainer" line says so), and stopping halfway loses nothing. Until picked, the character fights at the new level (more Health) with the old stats. A save from before this has all its levels picked.
 
-## The Arena (waves, built 2026-10-27)
-The Arena became a wave game (the 2026-10-25 duel pit was replaced): see [arena.md](arena.md). Kills give XP like a dungeon's (`XpRules.kill_xp`, split by party size), and each cleared round's chest gives `XpRules.chest_xp` with the round standing in for the dungeon level.
+## The Arena (waves, built 2026-10-27, removed 2026-11-01)
+The wave Arena is gone (see [arena.md](arena.md)); Survivor mode pays kill XP the same way (`XpRules.kill_xp`, split by party size) and its chest uses `XpRules.chest_xp` with the run's top level standing in for the dungeon level.
 
 ## Not designed yet
 XP for Fighter-rank enemies' Skills, a rested or catch-up bonus.

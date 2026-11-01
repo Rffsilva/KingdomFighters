@@ -2,8 +2,8 @@ class_name HeraldMenu
 extends Control
 ## The Herald's menu in the Online yard, in both modes: always lets the player
 ## pick Online (join or host a server) or Offline (their own castle), whichever
-## they are in now. Shown over the courtyard like the Arena Master's menu
-## (arena_desk.gd). Gamepad: D-pad or stick, A to pick, Start closes.
+## they are in now. Shown over the courtyard like the Warden's menu
+## (warden_desk.gd). Gamepad: D-pad or stick, A to pick, Start closes.
 
 signal closed
 ## The player picked Online or Offline.

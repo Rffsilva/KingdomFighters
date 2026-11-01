@@ -6,7 +6,7 @@ extends "res://scripts/game/survivors.gd"
 ## never pauses for a run level: each player's 3 cards sit at the bottom of the
 ## screen and are picked with LB / RB / LT (the Specials' and the Super's
 ## buttons), the keys 1 2 3 or a click, and the pick travels in the input.
-## Through the game server the server pays (ArenaKeeper); in a peer to peer
+## Through the game server the server pays (SurvivorKeeper); in a peer to peer
 ## room the XP, the gold and the chest go to this player's own roster and Armory.
 
 const ONLINE := "res://scenes/online.tscn"
@@ -309,8 +309,8 @@ func finish(result: String) -> void:
 		if result != "left":
 			online.link.ask_server("CKPT|-")
 		_chest_asked = chest
-		online.link.ask_server("ARENA|%d|%d|%d|%d|%d" % [xp, chest_xp, run.top_level if chest else 0,
-			ArenaGame.ARENA_CONFIG.rounds_per_cycle if result == "won" else 0, gold])
+		online.link.ask_server("SURVIVE|%d|%d|%d|%d|%d" % [xp, chest_xp, run.top_level if chest else 0,
+			SurvivorGame.WON_ROUNDS if result == "won" else 0, gold])
 		online.link.leave_descent()
 		return
 	_pay_locally(result, xp, gold, chest, chest_xp)
@@ -348,7 +348,7 @@ func _on_server_said(text: String) -> void:
 	if not answer is Dictionary or answer.is_empty():
 		return
 	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.top_level, 1, character.archetype,
-			online.seed_value + ArenaGame.ARENA_CONFIG.rounds_per_cycle * (1 if bool(answer.boss) else 0), me,
+			online.seed_value + SurvivorGame.WON_ROUNDS * (1 if bool(answer.boss) else 0), me,
 			bool(answer.boss), character.fighter_stats(), run.bosses_killed)
 	var sold: Array[LootItem] = []
 	for k in answer.sold:
@@ -374,7 +374,7 @@ func _keep_for_continuing() -> void:
 func _report_to_server() -> void:
 	if not server_pays:
 		return
-	var text := "ARENA|%d|0|0|0|%d" % [online.game.seat_xp(), sim.gold / run.party_size()]
+	var text := "SURVIVE|%d|0|0|0|%d" % [online.game.seat_xp(), sim.gold / run.party_size()]
 	if text != _last_report:
 		_last_report = text
 		online.link.ask_server(text)
