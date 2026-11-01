@@ -52,6 +52,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## The Skill slots of the kit: 2 Specials, 1 Super, 1 Ultimate.
 const SPECIAL_SLOTS := 2
 const SUPER_SLOTS := 1
+## How many Specials the fighter uses: SPECIAL_SLOTS, more in a Survivors run
+## (docs/design/survivors.md), where they all fire by themselves.
+@export var special_slots := SPECIAL_SLOTS
 
 @export_group("Loadout")
 ## Main hand. With both hands empty the fighter uses the default weapon
@@ -364,7 +367,7 @@ func held_weapons(default_weapon: WeaponData) -> Array[WeaponData]:
 func specials_of() -> Array[ActionData]:
 	if not uses_skills():
 		return []
-	return specials if is_boss() else _first(specials, SPECIAL_SLOTS)
+	return specials if is_boss() else _first(specials, special_slots)
 
 
 ## The Super (SUPER_SLOTS of them).

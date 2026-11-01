@@ -178,8 +178,13 @@ func _input(event: InputEvent) -> void:
 func _build_main() -> Control:
 	var column := _menu_column(64)
 	var title := column.get_child(0) as Label
-	title.text = "Kingdom Fighters"
-	_first_button = _menu_button(column, "Play", func():
+	title.text = "Kingdom Survivors"
+	# Survive (docs/design/survivors.md): pick a character, then the run.
+	_first_button = _menu_button(column, "Survive", func():
+		_open_battle = false
+		load("res://scripts/game/characters_screen.gd").survive_mode = true
+		get_tree().change_scene_to_file(KINGDOM), &"rank_boss")
+	_menu_button(column, "Play", func():
 		_open_battle = false
 		get_tree().change_scene_to_file(KINGDOM), &"kingdom")
 	_menu_button(column, "Online", func():
