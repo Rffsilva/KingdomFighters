@@ -397,7 +397,7 @@ func test_a_healing_zone_pulses_and_strikes_nobody() -> void:
 	_check(_owned(sim, 0).is_empty(), "the zone ends with its lifetime")
 
 
-## Class identity: Heal needs Spirit, Hyperarmor Strength, the Mark Precision and
+## Class identity: Heal needs Spirit, Hyperarmor Strength, the Mark Dexterity and
 ## Familiars Intelligence, on every stage of every Skill (follow-ups and carpet tiles too).
 func test_only_their_stat_carries_the_uniques() -> void:
 	var catalog: TrainingCatalog = load("res://data/training_catalog.tres")
@@ -424,7 +424,7 @@ func test_only_their_stat_carries_the_uniques() -> void:
 			if a.hyperarmor_percent > 0:
 				_check(skill.requires_strength > 0, "%s has Hyperarmor without needing Strength" % name)
 			if a.mark_percent > 0:
-				_check(skill.requires_precision > 0, "%s Marks without needing Precision" % name)
+				_check(skill.requires_dexterity > 0, "%s Marks without needing Dexterity" % name)
 			if a.projectile != null and a.projectile.familiar:
 				_check(skill.requires_intelligence > 0, "%s calls a Familiar without needing Intelligence" % name)
 	_check(checked > 400, "every Skill stage checked (%d)" % checked)
@@ -434,9 +434,9 @@ func test_only_their_stat_carries_the_uniques() -> void:
 ## investing in a stat skews the offers, and a few balanced ones need both.
 func test_hybrid_pools_lean_both_ways() -> void:
 	var pools: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_pools.json"))
-	var parents := {"gladiator": ["strength", "precision"], "crusader": ["strength", "spirit"],
-		"druid": ["strength", "intelligence"], "assassin": ["intelligence", "precision"],
-		"scholar": ["intelligence", "spirit"], "monk": ["precision", "spirit"]}
+	var parents := {"gladiator": ["strength", "dexterity"], "crusader": ["strength", "spirit"],
+		"druid": ["strength", "intelligence"], "assassin": ["intelligence", "dexterity"],
+		"scholar": ["intelligence", "spirit"], "monk": ["dexterity", "spirit"]}
 	for arch in parents:
 		var counts := {"a": 0, "b": 0, "both": 0}
 		var total := 0

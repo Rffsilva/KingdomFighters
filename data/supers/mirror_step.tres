@@ -31,5 +31,5 @@ move_start = 0
 move_frames = 12
 pass_through = true
 requires_intelligence = 42
-requires_precision = 12
+requires_dexterity = 12
 hit_status = ExtResource("redo_burning")

@@ -25,7 +25,7 @@ func _init() -> void:
 		var main := 0
 		var best := -1
 		for i in 5:
-			var v: int = [a.requires_strength, a.requires_intelligence, a.requires_precision, a.requires_spirit, a.requires_dexterity][i]
+			var v: int = [a.requires_strength, a.requires_intelligence, a.requires_dexterity, a.requires_spirit, a.requires_speed][i]
 			if v > best:
 				best = v
 				main = i

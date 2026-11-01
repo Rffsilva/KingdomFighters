@@ -119,7 +119,7 @@ def write_charts(b, scored, us):
     out.append("|---|---|---|")
     what = {"health": "the amount of Health", "mana": "Mana and its regeneration", "stamina": "Stamina and its regeneration",
             "spirit": "the Super gauge's capacity and how fast it fills", "damage": "all damage dealt",
-            "speed": "movement and action speed, on top of Dexterity", "size": "the body, its hitbox and the reach of attacks and Skills",
+            "speed": "movement and action speed, on top of Speed", "size": "the body, its hitbox and the reach of attacks and Skills",
             "carry_weight": "carry capacity, so how heavy an armor"}
     for k in STATS:
         out.append("| %s | %s | %d |" % (NAMES[k], what[k], b[k + "_weight"]))

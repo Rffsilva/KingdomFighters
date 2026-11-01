@@ -9,9 +9,9 @@
 script = ExtResource("9_scaling")
 strength = 135
 intelligence = 135
-precision = 135
-spirit = 135
 dexterity = 135
+spirit = 135
+speed = 135
 
 [resource]
 script = ExtResource("1_script")

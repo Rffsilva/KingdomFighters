@@ -51,12 +51,12 @@ func _check(condition: bool, message: String) -> void:
 		_failures.append("%s: %s" % [_current, message])
 
 
-func _sim(main: WeaponData, off: WeaponData, strength := 30, precision := 30) -> CombatSim:
+func _sim(main: WeaponData, off: WeaponData, strength := 30, dexterity := 30) -> CombatSim:
 	var p: FighterStats = PLAYER.duplicate()
 	p.weapon = main
 	p.off_hand = off
 	p.strength = strength
-	p.precision = precision
+	p.dexterity = dexterity
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(p, Vector2i(0, 0), 0)
 	return sim
@@ -89,8 +89,7 @@ func test_the_off_hand_weapon_adds_a_share_of_its_damage() -> void:
 	var more := dual.hit_damage_milli(dual.fighters[0], a, true)
 	_check(more > base, "the hit is stronger (%d vs %d)" % [more, base])
 	var power: int = dual.power(dual.fighters[0])
-	var flat := dual.rules.melee_bonus_milli(dual.fighters[0].stats) * a.damage_percent / 100
-	var expected := ((HAMMER.attack_damage(a) * 1000 + flat) + KNIVES.damage * 1000 * a.damage_percent / 100 * 10 / 100) * (10000 + power) / 10000
+	var expected := ((HAMMER.attack_damage(a) * 1000) + KNIVES.damage * 1000 * a.damage_percent / 100 * 10 / 100) * (10000 + power) / 10000 * (1000 + dual.rules.attack_damage_bonus_tenths(dual.fighters[0].stats)) / 1000
 	_check(absi(more - expected) <= 3, "the base grows by 10%% of the knives' damage (%d, expected %d)" % [more, expected])
 
 

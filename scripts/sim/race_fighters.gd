@@ -9,7 +9,7 @@ extends RefCounted
 const RULES: RaceFighterRules = preload("res://data/race_fighters/rules.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
-const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity", &"carry_weight", &"vitality"]
+const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed", &"carry_weight", &"vitality"]
 const ARMOR_KEYS := [&"helm", &"gloves", &"chest", &"pants"]
 
 

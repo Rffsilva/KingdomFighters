@@ -28,7 +28,7 @@ const STAT_NAMES: Array[String] = ["Health", "Mana", "Stamina", "Spirit", "Damag
 @export var spirit_percent := 100
 ## Everything the race deals: attacks, Skills and projectiles.
 @export var damage_percent := 100
-## A multiplier on movement speed and action speed (on top of Dexterity).
+## A multiplier on movement speed and action speed (on top of Speed).
 @export var speed_percent := 100
 ## Body size: the hitbox, the drawn body and the reach of attacks and Skills.
 @export var size_percent := 100

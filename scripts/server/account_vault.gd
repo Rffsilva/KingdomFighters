@@ -33,7 +33,8 @@ static func clean_roster(d: Dictionary) -> Dictionary:
 	var out := []
 	for k in CharacterRoster.SLOTS:
 		var entry: Variant = saved[k] if k < saved.size() else null
-		if not entry is Dictionary or str(entry.get("name", "")).strip_edges() == "":
+		if not entry is Dictionary or str(entry.get("name", "")).strip_edges() == "" \
+				or not CharacterSheet.is_current(entry):
 			out.append(null)
 			continue
 		var sheet := CharacterSheet.from_dict(entry)
@@ -43,6 +44,17 @@ static func clean_roster(d: Dictionary) -> Dictionary:
 			sheet.stats[s] = clampi(sheet.stats[s], 0, top * 6)
 		out.append(sheet.to_dict())
 	return {"slots": out}
+
+
+## The stats rework's reset (2026-11-01): empties every slot holding a
+## character from before it. Changes `vault` in place.
+static func reset_old_characters(vault: Dictionary) -> void:
+	var slots = vault.roster.get("slots", [])
+	if not slots is Array:
+		return
+	for k in slots.size():
+		if slots[k] is Dictionary and not CharacterSheet.is_current(slots[k]):
+			slots[k] = null
 
 
 ## A chest as AccountStore.save writes it.

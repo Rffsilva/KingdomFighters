@@ -172,7 +172,7 @@ Melee weapon attacks reach a set **range by button** (a human's; other sizes sca
 | Reach, push | wave of light 280 px, melee 30, 24 | leaps 50, gust 220 px, melee 60, 30 |
 | **Parry** SF / AF / RF | 2 / 10 / 5 | 3 / 9 / 7 |
 
-Scaling: Ranged and Holy, Prec 60 / Spirit 60 each (the hybrid default); weights 2 and 8. The Dawnfist Wraps are as fast as the Fists (one frame faster on the hook and the heavy, retuned after the balance check); the Windreaper's Gale Sweep keeps a long melee sweep (56) next to its wave, past the usual 24–32 for a move that fires a projectile.
+Scaling: Ranged and Holy, Dex 60 / Spirit 60 each (the hybrid default); weights 2 and 8. The Dawnfist Wraps are as fast as the Fists (one frame faster on the hook and the heavy, retuned after the balance check); the Windreaper's Gale Sweep keeps a long melee sweep (56) next to its wave, past the usual 24–32 for a move that fires a projectile.
 
 The Greatmaul goes past the soft ranges on purpose (Colossal Weapons are the slowest and hit hardest). The Catalyst is fully magical and slower than the Wand on every attack (decided 2026-10-14); its light is a bolt, which starts a gatling only with its short melee hitbox.
 
@@ -262,16 +262,16 @@ The Ritual Daggers are the fastest family (light SF and RF below the Fists'): th
 | Weapon | Scaling, one per weapon (100 = +1% damage per effective point) | Weight |
 |---|---|---|
 | Fists, Club, Spear, Round Shield, War Hammer, Greatmaul | Melee: Str 100 | 0, 5, 6, 5, 6, 14 |
-| Staff | Magic: Int 100, Prec 20 | 4 |
-| Wand | Magic: Int 100, Prec 20 | 1 |
-| Catalyst | Magic: Int 100, Prec 20 | 2 |
+| Staff | Magic: Int 100, Dex 20 | 4 |
+| Wand | Magic: Int 100, Dex 20 | 1 |
+| Catalyst | Magic: Int 100, Dex 20 | 2 |
 | Sacred Mace | Melee and Holy: Str 50, Spirit 50 | 5 |
-| Hunting Bow | Ranged: Prec 100, Dex 30 | 3 |
-| Kestrel Throwing Knives, Wasp Hand Crossbow, Galewing Recurve | Ranged: Prec 100, Dex 30 | 3, 4, 3 |
+| Hunting Bow | Ranged: Dex 100, Spd 30 | 3 |
+| Kestrel Throwing Knives, Wasp Hand Crossbow, Galewing Recurve | Ranged: Dex 100, Spd 30 | 3, 4, 3 |
 | Penitent's Lash, Sunward Seal, Sceptre of the Last Rite | Holy: Spirit 80, 120, 100 | 2, 1, 5 |
 | Litany Scroll, Codex of Ages | Magic and Holy: Int 60, Spirit 60 | 1, 2 |
-| Rimeblood Kris (Ritual Dagger) | Ranged and Magic: Int 60, Prec 60 | 1 |
-| Gloamfrost Spellblade (Spellblade, 2H) | Ranged and Magic: Int 60, Prec 60 | 7 |
+| Rimeblood Kris (Ritual Dagger) | Ranged and Magic: Int 60, Dex 60 | 1 |
+| Gloamfrost Spellblade (Spellblade, 2H) | Ranged and Magic: Int 60, Dex 60 | 7 |
 
 - A weapon's scaling keeps a total weight of about 100–130 unless the weapon is meant to stand out. Two-handed weapons get **+20%** on top (the Staff's 120 counts as 144), and dual wielding **averages** the two hands (weighted by the wielder's points in each weapon's stats), so two one-handers never out-scale their better hand.
 - Weight grows with size: light one-handers 1–4, one-handed weapons and shields 5–6, Colossal Weapons 14.
@@ -304,17 +304,17 @@ _The tables below are from when each Skill was built; the star chart redo (2026-
 | Special | SF / AF / RF | Mana | Stamina | Damage | Poise | Notes | Requires |
 |---|---|---|---|---|---|---|---|
 | Fireball | 14 / 2 / 16 | 25 | 10 | 10 | Light | Projectile 330 px/s, 100 frames (550 px) | Str 5 / Spirit 5 |
-| Lightning Dash | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Moves 132 px through enemies; hitstun 34 to link a light | Prec 5 / Spirit 5 |
-| Dragon Punch | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Invulnerable during SF; push 90; RF 40 = punishable even on hit | Prec 10 / Spirit 10 |
+| Lightning Dash | 6 / 12 / 14 | 30 | 15 | 12 | Medium | Moves 132 px through enemies; hitstun 34 to link a light | Dex 5 / Spirit 5 |
+| Dragon Punch | 3 / 8 / 40 | 35 | 18 | 26 | Heavy | Invulnerable during SF; push 90; RF 40 = punishable even on hit | Dex 10 / Spirit 10 |
 | Ground Slam | 18 / 4 / 24 | 32 | 18 | 24 | Heavy | Leaps 64 px in SF, wide hit (reach 40, half-width 36), push 50; combos after a heavy; −13 on parry | Str 10 |
-| Lunge (Melee) | 8 / 4 / 16 | 20 | 12 | 12 | Medium | Moves 90 px, stops on contact; hitstun 26 = +7 on hit, links a light | Prec 10 |
-| Cyclone Slash (Melee) | 12 / 6 / 22 | 30 | 18 | 18 | Heavy | Area around the user (radius 60), push 40; −15 on parry | Str 10 / Prec 10 |
+| Lunge (Melee) | 8 / 4 / 16 | 20 | 12 | 12 | Medium | Moves 90 px, stops on contact; hitstun 26 = +7 on hit, links a light | Dex 10 |
+| Cyclone Slash (Melee) | 12 / 6 / 22 | 30 | 18 | 18 | Heavy | Area around the user (radius 60), push 40; −15 on parry | Str 10 / Dex 10 |
 | Arcane Orb (Magic) | 18 / 2 / 20 | 30 | 10 | 3 × 11 | Light | Projectile 150 px/s, 150 frames (375 px), 3 hits every 10 frames | Int 10 |
 | Arcane Nova (Magic) | 4 / 4 / 36 | 35 | 15 | 16 | Medium | Area (radius 64), invulnerable during SF, push 70; RF 36 | Int 30 |
 | Holy Pillar (Holy) | 16 / 6 / 18 | 30 | 12 | 14 | Medium | Stationary strike 100 px ahead (radius 22); hitstun 32 | Spirit 20 |
 | Heal (Holy) | 24 / 4 / 24 | 40 | 10 | | | Restores 20 Health on its first AF (scales); no hitbox | Spirit 10 |
-| Retreating Shot (Ranged) | 10 / 2 / 14 | 20 | 14 | 7 | Light | Moves 70 px back in SF, then an arrow (650 px/s, 488 px) | Prec 15 |
-| Pinning Shot (Ranged) | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | Arrow 700 px/s (583 px); hitstun 44 links a Quick Shot | Prec 15 |
+| Retreating Shot (Ranged) | 10 / 2 / 14 | 20 | 14 | 7 | Light | Moves 70 px back in SF, then an arrow (650 px/s, 488 px) | Dex 15 |
+| Pinning Shot (Ranged) | 22 / 2 / 18 | 32 | 16 | 14 | Heavy | Arrow 700 px/s (583 px); hitstun 44 links a Quick Shot | Dex 15 |
 | Shoulder Charge (Melee) | 10 / 6 / 20 | 25 | 15 | 14 | Medium | Moves 120 px, stops on contact, push 60 | Str 25 |
 | War Cry (Melee) | 20 / 4 / 20 | 35 | 10 | | | No hitbox; 8 s buff: +1 poise, +10% movement | Str 25 |
 | Skull Splitter (Melee) | 20 / 4 / 26 | 30 | 20 | 33 | Heavy | Leaps 110 px, reach 50, push 40 | Str 45 |
@@ -331,19 +331,19 @@ _The tables below are from when each Skill was built; the star chart redo (2026-
 | Mana Surge (Magic) | 18 / 4 / 18 | 20 | 8 | | | No hitbox; 6 s buff: costs × 60% | Int 40 |
 | Arcane Beam (Magic) | 14 / 4 / 22 | 40 | 12 | 4 × 5 | Medium | Projectile 500 px/s, 30 frames (250 px), radius 12, 4 hits every 6 frames | Int 45 |
 | Arcane Lance (Magic) | 22 / 2 / 26 | 55 | 15 | 2 × 22 | Heavy | Projectile 520 px/s, 50 frames (433 px), pierces: up to 2 hits 12 frames apart, push 36 | Int 60 |
-| Ascending Dragon (Ranged) | 3 / 8 / 40 | 35 | 18 | 300% (39 with the Dawnfist Wraps) | Heavy | The Monk's dragon punch: invulnerable during SF, push 90 | Prec 15 / Spirit 10 |
-| Thunderclap Palm (Holy) | 8 / 4 / 24 | 30 | 14 | 30 | Medium | Area (radius 56), push 70 | Prec 10 / Spirit 15 |
-| Reaping Gale (Ranged) | 16 / 2 / 18 | 25 | 14 | 120% (18 with the Windreaper) | Medium | Wind crescent 480 px/s, 50 frames (436 px), radius 14 | Prec 5 / Spirit 5 |
-| Whirling Reap (Ranged) | 12 / 12 / 22 | 30 | 18 | 2 × 75% (2 × 11) | Heavy | Area (radius 70), 2 hits 6 frames apart, push 10 | Prec 15 / Spirit 10 |
-| Zephyr Step (Neutral) | 3 / 8 / 16 | 20 | 10 | | | Moves 110 px back, invulnerable SF + AF, no hitbox | Prec 15 / Spirit 10 |
-| Flèche (Ranged) | 7 / 3 / 16 | 15 | 10 | 60% | Medium | Moves 100 px, stops on contact; hitstun 26 = +8, links a light | Prec 10 |
-| Riposte (Ranged) | 4 / 3 / 30 | 25 | 14 | 100% | Heavy | Invulnerable during SF (5 frames), reach 46, push 60; RF 30 | Prec 25 |
-| Passata Sotto (Ranged) | 6 / 10 / 18 | 30 | 14 | 75% | Medium | Moves 120 px through fighters, invulnerable frames 4 to 11; hitstun 32 | Prec 25 |
-| Snap Shot (Ranged) | 6 / 2 / 12 | 12 | 8 | 70% | Light | Bolt 900 px/s (450 px) | Prec 10 |
-| Feint Step (Neutral) | 2 / 8 / 10 | 15 | 8 | | | Moves 90 px back, invulnerable SF + AF, no hitbox | Prec 25 |
-| En Garde (Neutral) | 14 / 4 / 14 | 35 | 10 | | | No hitbox; 8 s buff: action speed 120%, movement 115% | Prec 45 |
-| Heartseeker (Ranged) | 20 / 2 / 24 | 40 | 15 | 2 × 60% | Heavy | Arrow 780 px/s (585 px), pierces: up to 2 hits 4 frames apart, push 30 | Prec 45 |
-| Arrow Rain (Ranged) | 18 / 2 / 20 | 30 | 12 | 3 × 30% | Medium | Stationary strike 150 px ahead (radius 34), 3 hits every 8 frames | Prec 25 |
+| Ascending Dragon (Ranged) | 3 / 8 / 40 | 35 | 18 | 300% (39 with the Dawnfist Wraps) | Heavy | The Monk's dragon punch: invulnerable during SF, push 90 | Dex 15 / Spirit 10 |
+| Thunderclap Palm (Holy) | 8 / 4 / 24 | 30 | 14 | 30 | Medium | Area (radius 56), push 70 | Dex 10 / Spirit 15 |
+| Reaping Gale (Ranged) | 16 / 2 / 18 | 25 | 14 | 120% (18 with the Windreaper) | Medium | Wind crescent 480 px/s, 50 frames (436 px), radius 14 | Dex 5 / Spirit 5 |
+| Whirling Reap (Ranged) | 12 / 12 / 22 | 30 | 18 | 2 × 75% (2 × 11) | Heavy | Area (radius 70), 2 hits 6 frames apart, push 10 | Dex 15 / Spirit 10 |
+| Zephyr Step (Neutral) | 3 / 8 / 16 | 20 | 10 | | | Moves 110 px back, invulnerable SF + AF, no hitbox | Dex 15 / Spirit 10 |
+| Flèche (Ranged) | 7 / 3 / 16 | 15 | 10 | 60% | Medium | Moves 100 px, stops on contact; hitstun 26 = +8, links a light | Dex 10 |
+| Riposte (Ranged) | 4 / 3 / 30 | 25 | 14 | 100% | Heavy | Invulnerable during SF (5 frames), reach 46, push 60; RF 30 | Dex 25 |
+| Passata Sotto (Ranged) | 6 / 10 / 18 | 30 | 14 | 75% | Medium | Moves 120 px through fighters, invulnerable frames 4 to 11; hitstun 32 | Dex 25 |
+| Snap Shot (Ranged) | 6 / 2 / 12 | 12 | 8 | 70% | Light | Bolt 900 px/s (450 px) | Dex 10 |
+| Feint Step (Neutral) | 2 / 8 / 10 | 15 | 8 | | | Moves 90 px back, invulnerable SF + AF, no hitbox | Dex 25 |
+| En Garde (Neutral) | 14 / 4 / 14 | 35 | 10 | | | No hitbox; 8 s buff: action speed 120%, movement 115% | Dex 45 |
+| Heartseeker (Ranged) | 20 / 2 / 24 | 40 | 15 | 2 × 60% | Heavy | Arrow 780 px/s (585 px), pierces: up to 2 hits 4 frames apart, push 30 | Dex 45 |
+| Arrow Rain (Ranged) | 18 / 2 / 20 | 30 | 12 | 3 × 30% | Medium | Stationary strike 150 px ahead (radius 34), 3 hits every 8 frames | Dex 25 |
 | Lumen Shard (Holy) | 10 / 2 / 14 | 20 | 10 | 8 | Light | Projectile 480 px/s, 50 frames (400 px) | Spirit 10 |
 | Chains of Penance (Holy) | 14 / 2 / 20 | 30 | 12 | 20 | Medium | Projectile 540 px/s (324 px), pulls in 90 px; hitstun 34 links a Lash Crack | Spirit 25 |
 | Benediction (Holy) | 16 / 4 / 22 | 35 | 12 | 12 | Medium | Area (radius 60), heals 12, push 60 | Spirit 25 |
@@ -357,12 +357,12 @@ _The tables below are from when each Skill was built; the star chart redo (2026-
 | Inscribed Ward (Holy) | 14 / 4 / 20 | 35 | 12 | 8 | Medium | Area (radius 56), push 40; 8 s buff (hit or miss): +1 poise | Int 10 / Spirit 15 |
 | Creeping Sigil (Magic) | 16 / 2 / 18 | 30 | 12 | 2 × 12 | Medium | Slow projectile 75 px/s, 240 frames (300 px), radius 18, 2 hits 30 frames apart | Int 15 / Spirit 10 |
 | Circle of Warding (Holy) | 12 / 4 / 20 | 35 | 14 | 3 × 11 | Medium | Stationary ward around the user (radius 52), 100 frames, 3 hits 30 frames apart | Int 20 / Spirit 25 |
-| Rime Knife (Ranged) | 10 / 2 / 14 | 25 | 10 | 70% | Light | Thrown knife 780 px/s, 24 frames (312 px) | Int 5 / Prec 5 |
-| Shadow Step (Magic) | 4 / 10 / 18 | 30 | 12 | 8 | Medium | Moves 150 px through fighters, hits on the way, invulnerable frames 0–5; hitstun 24 | Int 15 / Prec 10 |
-| Hoarfrost Sigil (Magic) | 16 / 2 / 18 | 30 | 12 | 9 | Medium | Stationary trap 110 px ahead (radius 20), 90 frames; hitstun 34, no push | Int 15 / Prec 10 |
-| Frost Crescent (Magic) | 14 / 2 / 18 | 28 | 12 | 2 × 7 | Medium | Projectile 480 px/s, 40 frames (320 px), radius 16, 2 hits 8 frames apart | Int 15 / Prec 10 |
-| Wraith Thrust (Ranged) | 8 / 4 / 22 | 30 | 14 | 160% | Medium | Moves 150 px, stops on contact, invulnerable during SF, push 40 | Int 20 / Prec 25 |
-| Shatter (Magic) | 12 / 4 / 24 | 35 | 14 | 22 | Heavy | Area (radius 60), push 50 | Int 25 / Prec 20 |
+| Rime Knife (Ranged) | 10 / 2 / 14 | 25 | 10 | 70% | Light | Thrown knife 780 px/s, 24 frames (312 px) | Int 5 / Dex 5 |
+| Shadow Step (Magic) | 4 / 10 / 18 | 30 | 12 | 8 | Medium | Moves 150 px through fighters, hits on the way, invulnerable frames 0–5; hitstun 24 | Int 15 / Dex 10 |
+| Hoarfrost Sigil (Magic) | 16 / 2 / 18 | 30 | 12 | 9 | Medium | Stationary trap 110 px ahead (radius 20), 90 frames; hitstun 34, no push | Int 15 / Dex 10 |
+| Frost Crescent (Magic) | 14 / 2 / 18 | 28 | 12 | 2 × 7 | Medium | Projectile 480 px/s, 40 frames (320 px), radius 16, 2 hits 8 frames apart | Int 15 / Dex 10 |
+| Wraith Thrust (Ranged) | 8 / 4 / 22 | 30 | 14 | 160% | Medium | Moves 150 px, stops on contact, invulnerable during SF, push 40 | Int 20 / Dex 25 |
+| Shatter (Magic) | 12 / 4 / 24 | 35 | 14 | 22 | Heavy | Area (radius 60), push 50 | Int 25 / Dex 20 |
 
 Fireball is Magic, Dragon Punch and Ground Slam are Melee, Lightning Dash is Neutral. Leap Slam (Stamina 25) and Arcane Lance (Mana 55) go past the soft ranges: they're higher-tier Skills (requirements Str 25 and Int 60).
 
@@ -378,31 +378,31 @@ _The tables below are from when each Skill was built; the star chart redo (2026-
 | Super | SF / AF / RF | Total damage | Notes | Requires |
 |---|---|---|---|---|
 | Super Fireball | 18 / 2 / 30 | 35 (5 × 7) | Beam: 600 px/s, 45 frames, radius 22, 5 hits every 4 frames, carries the target (push 40 over 4, hitstop 0) | Str 15 / Spirit 15 |
-| Barrage | 8 / 24 / 0 → 3 / 4 / 28 | 38 (6 × 3 + 20) | Steps in 20 px; re-hits every 4 frames, then a finisher with push 110 | Prec 15 / Spirit 15 |
+| Barrage | 8 / 24 / 0 → 3 / 4 / 28 | 38 (6 × 3 + 20) | Steps in 20 px; re-hits every 4 frames, then a finisher with push 110 | Dex 15 / Spirit 15 |
 | Earthsplitter | 16 / 2 / 30 | 36 (3 × 12) | Ground quake: 360 px/s, 50 frames, radius 24, 3 hits every 5 frames | Str 25 |
 | Bone Crusher | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 32 | 44 (14 + 10 + 20) | Three blows chained by follow-ups; the last pushes 100 | Str 45 |
 | Mountain Breaker | 22 / 6 / 30 | 45 | Leaps 120 px through fighters, area (radius 80), push 60 | Str 45 |
 | Arcane Barrage | 14 / 2 / 4 → 4 / 2 / 4 → 4 / 2 / 26 | 39 (15 + 11 + 13) | Three bolts, 540 px/s, 50 frames | Int 25 |
 | Meteor | 24 / 8 / 26 | 40 | Stationary strike 180 px ahead (radius 48), push 50 | Int 45 |
 | Arcane Storm | 10 / 24 / 26 | 35 (5 × 7) | Area (radius 90), re-hits every 5 frames | Int 45 |
-| Whirlwind | 8 / 20 / 24 | up to 35 (5 × 7) | Spins 100 px through the target (from frame 8 over 20); re-hits every 4 frames, push +6 per hit carries it along; hitstun 30: +2 on hit, ends behind the target | Str 15 / Prec 15 |
+| Whirlwind | 8 / 20 / 24 | up to 35 (5 × 7) | Spins 100 px through the target (from frame 8 over 20); re-hits every 4 frames, push +6 per hit carries it along; hitstun 30: +2 on hit, ends behind the target | Str 15 / Dex 15 |
 | Avalanche | 14 / 2 / 30 | 36 (3 × 12) | Rolling rocks: 240 px/s, 70 frames (280 px), radius 24, 3 hits every 8 frames | Str 50 |
-| Berserker Rush | 8 / 30 / 24 | up to 30 (5 × 6) | Charges 200 px (from frame 8 over 30), re-hits every 6 frames (reach 30), carries the target | Str 40 / Prec 15 |
+| Berserker Rush | 8 / 30 / 24 | up to 30 (5 × 6) | Charges 200 px (from frame 8 over 30), re-hits every 6 frames (reach 30), carries the target | Str 40 / Dex 15 |
 | Prismatic Ray | 12 / 2 / 34 | 66 (6 × 11) | Beam: 700 px/s, 40 frames (467 px), radius 20, 6 hits every 4 frames | Int 55 |
-| Mirror Step | 12 / 4 / 24 | 26 | Blinks 180 px through fighters during SF, then an area (radius 70), push 50 | Int 35 / Prec 10 |
-| Time Slip | 10 / 4 / 14 | | No hitbox; 8 s buff: attacks and Specials 40% faster (SF and RF), +25% movement | Int 50 / Dex 20 |
-| Hundred Hands of Heaven (Ranged) | 8 / 24 / 0 → 3 / 4 / 28 | 62 (6 × 7 + 20, Dawnfist Wraps) | Barrage for Ranged weapons: 50% per flurry hit, finisher 150% with push 110 | Prec 15 / Spirit 10 |
-| Sunfall Palm (Holy) | 16 / 2 / 30 | 60 (5 × 12) | Beam: 600 px/s, 45 frames, radius 22, 5 hits every 4 frames, carries the target | Prec 20 / Spirit 25 |
-| Reaper's Tempest (Ranged) | 8 / 20 / 24 | 40 (5 × 8, Windreaper) | Spins 120 px through the target, re-hits every 4 frames, push +6 carries it | Prec 25 / Spirit 20 |
-| Gale of the Ninth Heaven (Holy) | 18 / 2 / 30 | 54 (6 × 9) | Tornado: 210 px/s, 90 frames (355 px), radius 30, 6 hits every 8 frames, push 28 per hit carries the target | Prec 15 / Spirit 30 |
-| Skyward Dragon (Ranged) | 6 / 10 / 32 | 32 (2 × 16, Dawnfist Wraps) | Two-hit rising uppercut, 5 frames apart, steps in 16 px | Prec 15 / Spirit 10 |
-| Mantra of the Thunder King (Holy) | 20 / 6 / 28 | 36 | Stationary strike 140 px ahead (radius 44), hitstun 40, push 40 | Prec 20 / Spirit 25 |
-| Thousand Cuts (Ranged) | 8 / 24 / 0 → 3 / 4 / 30 | 33 (6 × 3 + 15 with 15-damage weapons) | Steps in 30 px; re-hits every 4 frames, then a finisher with push 100 | Prec 45 |
-| Afterimage (Ranged) | 8 / 18 / 24 | up to 33 (3 × 11) | Dashes 140 px through the target, re-hits every 6 frames | Prec 25 |
-| Bolt Storm (Ranged) | 14 / 2 / 30 | 36 (6 × 6) | Bolt stream 800 px/s, 40 frames, radius 14, 6 hits every 3 frames, push 40 | Prec 40 |
-| Twin Fangs (Ranged) | 10 / 2 / 4 → 4 / 2 / 26 | 36 (2 × 18) | Two arrows, 800 px/s, 40 frames | Prec 25 |
-| Arrow Storm (Ranged) | 16 / 2 / 28 | 25 (5 × 5 with the bow) | Stationary strike 170 px ahead (radius 56), 5 hits every 6 frames | Prec 45 |
-| Gale Arrow (Ranged) | 12 / 2 / 32 | 28 (4 × 7 with the bow) | Arrow beam 700 px/s, 45 frames, radius 18, 4 hits every 4 frames, push 60 | Prec 55 |
+| Mirror Step | 12 / 4 / 24 | 26 | Blinks 180 px through fighters during SF, then an area (radius 70), push 50 | Int 35 / Dex 10 |
+| Time Slip | 10 / 4 / 14 | | No hitbox; 8 s buff: attacks and Specials 40% faster (SF and RF), +25% movement | Int 50 / Spd 20 |
+| Hundred Hands of Heaven (Ranged) | 8 / 24 / 0 → 3 / 4 / 28 | 62 (6 × 7 + 20, Dawnfist Wraps) | Barrage for Ranged weapons: 50% per flurry hit, finisher 150% with push 110 | Dex 15 / Spirit 10 |
+| Sunfall Palm (Holy) | 16 / 2 / 30 | 60 (5 × 12) | Beam: 600 px/s, 45 frames, radius 22, 5 hits every 4 frames, carries the target | Dex 20 / Spirit 25 |
+| Reaper's Tempest (Ranged) | 8 / 20 / 24 | 40 (5 × 8, Windreaper) | Spins 120 px through the target, re-hits every 4 frames, push +6 carries it | Dex 25 / Spirit 20 |
+| Gale of the Ninth Heaven (Holy) | 18 / 2 / 30 | 54 (6 × 9) | Tornado: 210 px/s, 90 frames (355 px), radius 30, 6 hits every 8 frames, push 28 per hit carries the target | Dex 15 / Spirit 30 |
+| Skyward Dragon (Ranged) | 6 / 10 / 32 | 32 (2 × 16, Dawnfist Wraps) | Two-hit rising uppercut, 5 frames apart, steps in 16 px | Dex 15 / Spirit 10 |
+| Mantra of the Thunder King (Holy) | 20 / 6 / 28 | 36 | Stationary strike 140 px ahead (radius 44), hitstun 40, push 40 | Dex 20 / Spirit 25 |
+| Thousand Cuts (Ranged) | 8 / 24 / 0 → 3 / 4 / 30 | 33 (6 × 3 + 15 with 15-damage weapons) | Steps in 30 px; re-hits every 4 frames, then a finisher with push 100 | Dex 45 |
+| Afterimage (Ranged) | 8 / 18 / 24 | up to 33 (3 × 11) | Dashes 140 px through the target, re-hits every 6 frames | Dex 25 |
+| Bolt Storm (Ranged) | 14 / 2 / 30 | 36 (6 × 6) | Bolt stream 800 px/s, 40 frames, radius 14, 6 hits every 3 frames, push 40 | Dex 40 |
+| Twin Fangs (Ranged) | 10 / 2 / 4 → 4 / 2 / 26 | 36 (2 × 18) | Two arrows, 800 px/s, 40 frames | Dex 25 |
+| Arrow Storm (Ranged) | 16 / 2 / 28 | 25 (5 × 5 with the bow) | Stationary strike 170 px ahead (radius 56), 5 hits every 6 frames | Dex 45 |
+| Gale Arrow (Ranged) | 12 / 2 / 32 | 28 (4 × 7 with the bow) | Arrow beam 700 px/s, 45 frames, radius 18, 4 hits every 4 frames, push 60 | Dex 55 |
 | Flagellant's Fury (Holy) | 8 / 24 / 0 → 3 / 4 / 28 | 64 (6 × 8 + 16) | Steps in 24 px; lashes every 4 frames (reach 70), then the Final Lash (reach 80, push 110) | Spirit 45 |
 | Ray of Absolution (Holy) | 16 / 2 / 30 | 50 (5 × 10) | Beam: 640 px/s, 42 frames (448 px), radius 22, 5 hits every 4 frames, carries the target | Spirit 25 |
 | Sanctuary (Holy) | 10 / 6 / 26 | 18 | Area (radius 96), heals 8, push 80 | Spirit 70 |
@@ -413,10 +413,10 @@ _The tables below are from when each Skill was built; the star chart redo (2026-
 | Binding Litany | 8 / 24 / 0 → 3 / 4 / 28 | 44 (6 × 5 + 14) | Steps in 20 px; re-hits every 4 frames (reach 44), then Amen with push 100 | Int 15 / Spirit 30 |
 | Sigil of Judgment | 20 / 6 / 28 | 51 (3 × 17) | Stationary strike 170 px ahead (radius 48), 3 hits 10 frames apart | Int 20 / Spirit 25 |
 | Scripture | 10 / 20 / 24 | 36 (4 × 9) | Area (radius 84), re-hits every 6 frames; 10 s buff (hit or miss): costs × 50%, +2 damage per hit | Int 25 / Spirit 30 |
-| Frost Flurry | 6 / 20 / 0 → 3 / 4 / 28 | 35 with the Kris (5 × 4 + 15) | Steps in 30 px; re-hits every 4 frames (40%), then a finisher (150%) with push 100 | Int 10 / Prec 15 |
-| Hail of Knives | 14 / 2 / 30 | 36 (6 × 6) | Beam: 640 px/s, 42 frames (448 px), radius 18, 6 hits every 4 frames, carries the target | Int 25 / Prec 20 |
-| Frozen Waltz | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 30 | 39 with the Spellblade (11 + 10 + 18) | Steps in 40 px; three cuts chained by follow-ups, the last pushes 100 | Int 20 / Prec 25 |
-| Winter Moon | 16 / 2 / 32 | 40 (4 × 10) | Wave: 520 px/s, 48 frames (416 px), radius 28, 4 hits every 5 frames | Int 40 / Prec 30 |
+| Frost Flurry | 6 / 20 / 0 → 3 / 4 / 28 | 35 with the Kris (5 × 4 + 15) | Steps in 30 px; re-hits every 4 frames (40%), then a finisher (150%) with push 100 | Int 10 / Dex 15 |
+| Hail of Knives | 14 / 2 / 30 | 36 (6 × 6) | Beam: 640 px/s, 42 frames (448 px), radius 18, 6 hits every 4 frames, carries the target | Int 25 / Dex 20 |
+| Frozen Waltz | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 5 / 30 | 39 with the Spellblade (11 + 10 + 18) | Steps in 40 px; three cuts chained by follow-ups, the last pushes 100 | Int 20 / Dex 25 |
+| Winter Moon | 16 / 2 / 32 | 40 (4 × 10) | Wave: 520 px/s, 48 frames (416 px), radius 28, 4 hits every 5 frames | Int 40 / Dex 30 |
 
 Soft ranges: SF 6–20, total damage 30–45, RF 20–35 after the last hit (punishable if blocked, but not by everything).
 
@@ -426,25 +426,25 @@ _The tables below are from when each Skill was built; the star chart redo (2026-
 
 | Ultimate | SF / AF / RF | Damage | Notes | Requires |
 |---|---|---|---|---|
-| Thunder God | 14 / 6 / 26 | 20 | Lightning strikes the user: area hit around them (radius 110), push 60 outward, hitstun 40; then a 20 s buff (hit or miss): +30% movement, attacks and Specials 30% faster (SF and RF), +4 lightning damage per hit | Prec 30 / Spirit 30 |
+| Thunder God | 14 / 6 / 26 | 20 | Lightning strikes the user: area hit around them (radius 110), push 60 outward, hitstun 40; then a 20 s buff (hit or miss): +30% movement, attacks and Specials 30% faster (SF and RF), +4 lightning damage per hit | Dex 30 / Spirit 30 |
 | Titan's Wrath | 12 / 8 / 28 | 30 | Area (radius 120), pulls in (−20), hitstun 56; then a 15 s buff (hit or miss): +2 poise, costs × 50%, +15% movement, Stamina refilled | Str 55 |
 | Singularity | 16 / 30 / 0 → 2 / 4 / 30 | 45 (5 × 3 + 30) | Area pull (radius 140, −12 every 6 frames), then a burst (radius 120, push 120) | Int 55 |
 | Archmage | 12 / 6 / 24 | 22 | Area (radius 110), push 70; then a 20 s buff (hit or miss): costs × 50%, attacks and Specials 20% faster, Mana refilled | Int 60 |
 | Rage Grab | 6 / 16 / 12 | 22 | Dash-in up to 176 px, stops on contact, pulls in (−30), hitstun 52 for a heavy follow-up; Enraged on contact | Str 60 |
 | Cataclysm | 16 / 30 / 30 | 50 (5 × 10) | Area (radius 140), pulls in (−10), re-hits every 6 frames | Str 60 |
 | Starfall | 16 / 36 / 30 | 54 (6 × 9) | Area (radius 150), re-hits every 6 frames, push 4 | Int 65 |
-| Eye of the Storm (Holy) | 14 / 30 / 0 → 2 / 4 / 30 | 50 (5 × 4 + 30) | Area pull (radius 140, −12 every 6 frames), then Harvest of Heaven (radius 120, push 120) | Prec 35 / Spirit 35 |
-| Nirvana Rush (Ranged) | 6 / 20 / 30 | 35 (5 × 7, Dawnfist Wraps) | Dash-in up to 180 px, stops on contact, re-hits every 4 frames; Nirvana on contact (600 frames, +1 poise, costs × 75%) | Prec 25 / Spirit 20 |
-| Perfect Duel (Ranged) | 6 / 14 / 0 → 2 / 30 / 0 → 4 / 4 / 30 | 57 (9 + 6 × 5 + 18) | Dash-in up to 170 px, stops on contact, hitstun 60; a flurry every 5 frames, then a finisher with push 120 | Prec 65 |
-| Deadeye (Ranged) | 12 / 4 / 24 | 16 (with the bow) | Arrow 1000 px/s, hitstun 50, push 80; then a 20 s buff (hit or miss): costs × 50%, attacks and Specials 25% faster, +10% movement, +3 damage per hit | Prec 60 |
-| Arrow Eclipse (Ranged) | 16 / 4 / 30 | 54 (6 × 9 with the bow) | Stationary area 160 px ahead (radius 100), 6 hits every 6 frames | Prec 60 |
+| Eye of the Storm (Holy) | 14 / 30 / 0 → 2 / 4 / 30 | 50 (5 × 4 + 30) | Area pull (radius 140, −12 every 6 frames), then Harvest of Heaven (radius 120, push 120) | Dex 35 / Spirit 35 |
+| Nirvana Rush (Ranged) | 6 / 20 / 30 | 35 (5 × 7, Dawnfist Wraps) | Dash-in up to 180 px, stops on contact, re-hits every 4 frames; Nirvana on contact (600 frames, +1 poise, costs × 75%) | Dex 25 / Spirit 20 |
+| Perfect Duel (Ranged) | 6 / 14 / 0 → 2 / 30 / 0 → 4 / 4 / 30 | 57 (9 + 6 × 5 + 18) | Dash-in up to 170 px, stops on contact, hitstun 60; a flurry every 5 frames, then a finisher with push 120 | Dex 65 |
+| Deadeye (Ranged) | 12 / 4 / 24 | 16 (with the bow) | Arrow 1000 px/s, hitstun 50, push 80; then a 20 s buff (hit or miss): costs × 50%, attacks and Specials 25% faster, +10% movement, +3 damage per hit | Dex 60 |
+| Arrow Eclipse (Ranged) | 16 / 4 / 30 | 54 (6 × 9 with the bow) | Stationary area 160 px ahead (radius 100), 6 hits every 6 frames | Dex 60 |
 | Divine Intervention (Holy) | 10 / 8 / 28 | 20 | Area (radius 130), push 100, heals 20; then a 20 s buff (hit or miss): +1 poise, costs × 50%, Stamina and Mana refilled | Spirit 70 |
 | Heaven's Verdict (Holy) | 14 / 6 / 30 | 60 (6 × 10) | Stationary column 130 px ahead (radius 60), 36 frames, 6 hits; on contact a 20 s buff: attacks and Specials 20% faster, +3 damage a hit | Spirit 60 |
 | Requiem of Light (Holy) | 16 / 30 / 30 | 45 (5 × 9) | Area (radius 130), pulls in (−8), re-hits every 6 frames | Spirit 45 |
 | The Forbidden Chapter | 16 / 8 / 30 | 45 (5 × 9) | Stationary seal 150 px ahead (radius 72), 5 hits 10 frames apart, hitstun 40; Enlightened on contact | Int 35 / Spirit 35 |
 | Time Warp | 14 / 6 / 28 | 22 | Slips 40 px back in SF, area (radius 110), push 60, hitstun 40, heals 40; then a 10 s buff (hit or miss): Stamina and Mana refilled, attacks and Specials 25% faster, +20% movement | Int 50 / Spirit 50 |
-| Absolute Zero | 12 / 6 / 22 | 28 + a full gatling | Area (radius 130), no push, hitstun 70: 43 frames of advantage, a full gatling from up close | Int 35 / Prec 35 |
-| Nightfall Execution | 6 / 14 / 14 | 250% (Spellblade 30) + a heavy | Dash-in up to 220 px, stops on contact, pulls in (−20), hitstun 52; Wraith Veil on contact (15 s: action speed 125%, movement 130%, costs × 60%) | Int 30 / Prec 40 |
+| Absolute Zero | 12 / 6 / 22 | 28 + a full gatling | Area (radius 130), no push, hitstun 70: 43 frames of advantage, a full gatling from up close | Int 35 / Dex 35 |
+| Nightfall Execution | 6 / 14 / 14 | 250% (Spellblade 30) + a heavy | Dash-in up to 220 px, stops on contact, pulls in (−20), hitstun 52; Wraith Veil on contact (15 s: action speed 125%, movement 130%, costs × 60%) | Int 30 / Dex 40 |
 
 Soft ranges: damage 20–60 (direct or with its follow-up), and a **game-changing effect** (a buff, a long hitstun, a transformation). The only move that makes Bosses flinch.
 
@@ -477,14 +477,14 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Spellweave Gloves (Arcane, Normal) _Proposed_ | Arcane | Gloves | Int 10 | | 25 | | | 1 |
 | Arcane Robe (Arcane, Normal) _Proposed_ | Arcane | Chest | Int 40 | | 100 | | | 6 |
 | Arcane Leggings (Arcane, Normal) _Proposed_ | Arcane | Pants | Int 25 | | 60 | | | 3 |
-| Pilgrim's Headwrap (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Helm | Prec 10 / Spirit 10 | | | 3% | +6 / +0.5/s | 1 |
-| Prayer-Bead Wraps (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Gloves | Prec 5 / Spirit 5 | | | 2% | +4 / +0.25/s | 1 |
-| Pilgrim's Wraps (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Chest | Prec 30 / Spirit 30 | | | 4% | +12 / +0.75/s | 4 |
-| Pilgrim's Trousers (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Pants | Prec 20 / Spirit 20 | | | 3% | +8 / +0.5/s | 2 |
-| Duelist's Plumed Hat (Duelist, Normal) _Proposed_ | Duelist | Helm | Prec 10 | | | 5% | | 1 |
-| Duelist's Fencing Gloves (Duelist, Normal) _Proposed_ | Duelist | Gloves | Prec 5 | | | 3% | | 1 |
-| Duelist's Doublet (Duelist, Normal) _Proposed_ | Duelist | Chest | Prec 30 | | | 10% | | 4 |
-| Duelist's Breeches (Duelist, Normal) _Proposed_ | Duelist | Pants | Prec 20 | | | 6% | | 2 |
+| Pilgrim's Headwrap (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Helm | Dex 10 / Spirit 10 | | | 3% | +6 / +0.5/s | 1 |
+| Prayer-Bead Wraps (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Gloves | Dex 5 / Spirit 5 | | | 2% | +4 / +0.25/s | 1 |
+| Pilgrim's Wraps (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Chest | Dex 30 / Spirit 30 | | | 4% | +12 / +0.75/s | 4 |
+| Pilgrim's Trousers (Pilgrim, Normal) _Proposed_ | Pilgrim Wraps | Pants | Dex 20 / Spirit 20 | | | 3% | +8 / +0.5/s | 2 |
+| Duelist's Plumed Hat (Duelist, Normal) _Proposed_ | Duelist | Helm | Dex 10 | | | 5% | | 1 |
+| Duelist's Fencing Gloves (Duelist, Normal) _Proposed_ | Duelist | Gloves | Dex 5 | | | 3% | | 1 |
+| Duelist's Doublet (Duelist, Normal) _Proposed_ | Duelist | Chest | Dex 30 | | | 10% | | 4 |
+| Duelist's Breeches (Duelist, Normal) _Proposed_ | Duelist | Pants | Dex 20 | | | 6% | | 2 |
 | Mitre of the Dawn (Dawn Vestments, Normal) _Proposed_ | Vestments | Helm | Spirit 15 | | | | +15 / +1/s | 3 |
 | Votive Gloves (Dawn Vestments, Normal) _Proposed_ | Vestments | Gloves | Spirit 10 | | | | +10 / +0.5/s | 2 |
 | Chasuble of the Dawn (Dawn Vestments, Normal) _Proposed_ | Vestments | Chest | Spirit 35 | | | | +45 / +2.5/s | 8 |
@@ -493,12 +493,12 @@ Requirements in the tables are **Proposed**; they follow the tiers in [archetype
 | Inkbound Gloves (Scholar, Normal) _Proposed_ | Runecloth | Gloves | Int 5 / Spirit 5 | | 5 | | +4 / +0.25/s | 1 |
 | Runescribe Robe (Scholar, Normal) _Proposed_ | Runecloth | Chest | Int 30 / Spirit 30 | | 35 | | +12 / +0.75/s | 5 |
 | Runescribe Breeches (Scholar, Normal) _Proposed_ | Runecloth | Pants | Int 20 / Spirit 20 | | 20 | | +8 / +0.5/s | 2 |
-| Shadowweave Cowl (Shadowweave, Normal) _Proposed_ | Shadowweave | Helm | Int 10 / Prec 10 | | 15 | 3% | | 1 |
-| Shadowweave Wraps (Shadowweave, Normal) _Proposed_ | Shadowweave | Gloves | Int 5 / Prec 5 | | 10 | 2% | | 1 |
-| Shadowweave Coat (Shadowweave, Normal) _Proposed_ | Shadowweave | Chest | Int 30 / Prec 30 | | 45 | 7% | | 4 |
-| Shadowweave Leggings (Shadowweave, Normal) _Proposed_ | Shadowweave | Pants | Int 20 / Prec 20 | | 30 | 5% | | 2 |
+| Shadowweave Cowl (Shadowweave, Normal) _Proposed_ | Shadowweave | Helm | Int 10 / Dex 10 | | 15 | 3% | | 1 |
+| Shadowweave Wraps (Shadowweave, Normal) _Proposed_ | Shadowweave | Gloves | Int 5 / Dex 5 | | 10 | 2% | | 1 |
+| Shadowweave Coat (Shadowweave, Normal) _Proposed_ | Shadowweave | Chest | Int 30 / Dex 30 | | 45 | 7% | | 4 |
+| Shadowweave Leggings (Shadowweave, Normal) _Proposed_ | Shadowweave | Pants | Int 20 / Dex 20 | | 30 | 5% | | 2 |
 
-- **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence; **Duelist** gives Delayed damage and needs Precision; **Vestments** gives Health and needs Spirit. A **hybrid** piece needs its requirement in both of its stats and gives both defenses at about half strength each (Shadowweave about 70% of each, to make up for Delayed damage not counting what the Barrier soaks). A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
+- **Plate** gives defense and needs Strength; **Arcane** gives Barrier and needs Intelligence; **Duelist** gives Delayed damage and needs Dexterity; **Vestments** gives Health and needs Spirit. A **hybrid** piece needs its requirement in both of its stats and gives both defenses at about half strength each (Shadowweave about 70% of each, to make up for Delayed damage not counting what the Barrier soaks). A piece below its requirement gives nothing. The requirement grows with the piece's weight (gloves lowest, chest highest).
 - The Warlord set is the heavy tier: 30 defense for 40 weight (3× leather's defense for about 3.6× its weight). The Arcane set gives 225 Barrier for 12 weight (about a third of a level 30 fighter's Health).
 - **Delayed damage tiers** (**Proposed**, 2026-10-16): a full light Duelist set 24%, medium about 32%, heavy 40%. **Vestments tiers** (**Proposed**): a full light set +60 Health and +4 Health a second, scaling with weight like Plate (the Dawn Vestments, about 1.7×, give +100 and +6, a little less regeneration since the Cleric heals). Hybrids take half of each parent at their tier.
 - **Delayed damage** rules (`StatRules`, reworked 2026-10-16): the share of a hit's Health damage goes to Delayed damage; every 60 ticks 10% of it (at least 10) is taken, Barrier first, then Health; dealing damage takes 100% of it (after the target's armor) off. Health regeneration and heals don't touch it.
@@ -564,7 +564,7 @@ Balance smoke test (2026-10-15, `balance_sim.gd -- 10`): Barbarian vs Crusader 3
 | | Bloodsand Axe (Melee and Ranged, 1H) | Colosseum Halberd (Melee and Ranged, 2H) |
 |---|---|---|
 | Base damage, weight | 18, 5 | 21, 10 |
-| Scaling | Melee and Ranged: Str 60, Prec 60 | Melee and Ranged: Str 60, Prec 60 (+20% two-handed) |
+| Scaling | Melee and Ranged: Str 60, Dex 60 | Melee and Ranged: Str 60, Dex 60 (+20% two-handed) |
 | **Light** SF / AF / RF | 6 / 3 / 11 | 9 / 3 / 14 |
 | Stamina, damage | 13, 11 | 15, 13 |
 | Hitstun / blockstun | 17 / 6 | 19 / 6 |
@@ -584,25 +584,25 @@ The heavies are throws (`scaling_type` Ranged). The Axe is the fastest one-hande
 ### Gladiator preset Skills
 | Skill | Kind | Type | SF / AF / RF | Cost | Damage | Notes | Requires |
 |---|---|---|---|---|---|---|---|
-| Hurled Hatchet | Special | Ranged | 12 / 2 / 16 | 20 Mana, 12 Stamina | 100% | Projectile 450 px/s (450 px), medium poise | Str 5 / Prec 5 |
-| Crowd's Roar | Special | Neutral | 24 / 4 / 20 | 30 Mana, 10 Stamina | | 8 s buff: action speed 115%, movement 115% | Str 10 / Prec 15 |
-| Reaping Hook | Special | Melee | 14 / 4 / 18 | 25 Mana, 14 Stamina | 60% | Reach 110, pulls in 50, hitstun 34 (+13) | Str 10 / Prec 15 |
-| Crimson Gash | Special | Melee | 12 / 9 / 20 | 30 Mana, 16 Stamina | 3 × 40% | Reach 75, re-hits every 4 frames | Str 15 / Prec 10 |
-| Headsman's Cleave | Special | Melee | 20 / 4 / 26 | 35 Mana, 20 Stamina | 140% | Leaps 90 px, heavy poise, push 40 | Str 25 / Prec 20 |
-| Axe Storm | Super | Ranged | 14 / 2 / 30 | 1 bar | 5 × 45% | Beam 420 px/s (378 px), radius 20, every 5 frames | Str 20 / Prec 20 |
-| Impaler | Super | Melee | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 4 / 32 | 1 bar | 60 + 50 + 70% | Reach 100 then 60; the last pushes 110 | Str 25 / Prec 20 |
-| Execution | Ultimate | Melee | 8 / 14 / 0 → 16 / 4 / 30 | 3 bars | 60 + 220% | Dash 160 px, stops on contact, hitstun 60; Crowd's Favor on contact | Str 35 / Prec 35 |
-| Pollice Verso | Ultimate | Ranged | 14 / 2 / 34 | 3 bars | 6 × 45% | Beam 540 px/s (450 px), radius 24; Crowd's Favor on contact | Str 30 / Prec 40 |
+| Hurled Hatchet | Special | Ranged | 12 / 2 / 16 | 20 Mana, 12 Stamina | 100% | Projectile 450 px/s (450 px), medium poise | Str 5 / Dex 5 |
+| Crowd's Roar | Special | Neutral | 24 / 4 / 20 | 30 Mana, 10 Stamina | | 8 s buff: action speed 115%, movement 115% | Str 10 / Dex 15 |
+| Reaping Hook | Special | Melee | 14 / 4 / 18 | 25 Mana, 14 Stamina | 60% | Reach 110, pulls in 50, hitstun 34 (+13) | Str 10 / Dex 15 |
+| Crimson Gash | Special | Melee | 12 / 9 / 20 | 30 Mana, 16 Stamina | 3 × 40% | Reach 75, re-hits every 4 frames | Str 15 / Dex 10 |
+| Headsman's Cleave | Special | Melee | 20 / 4 / 26 | 35 Mana, 20 Stamina | 140% | Leaps 90 px, heavy poise, push 40 | Str 25 / Dex 20 |
+| Axe Storm | Super | Ranged | 14 / 2 / 30 | 1 bar | 5 × 45% | Beam 420 px/s (378 px), radius 20, every 5 frames | Str 20 / Dex 20 |
+| Impaler | Super | Melee | 10 / 4 / 0 → 6 / 4 / 0 → 8 / 4 / 32 | 1 bar | 60 + 50 + 70% | Reach 100 then 60; the last pushes 110 | Str 25 / Dex 20 |
+| Execution | Ultimate | Melee | 8 / 14 / 0 → 16 / 4 / 30 | 3 bars | 60 + 220% | Dash 160 px, stops on contact, hitstun 60; Crowd's Favor on contact | Str 35 / Dex 35 |
+| Pollice Verso | Ultimate | Ranged | 14 / 2 / 34 | 3 bars | 6 × 45% | Beam 540 px/s (450 px), radius 24; Crowd's Favor on contact | Str 30 / Dex 40 |
 
 **Crowd's Roar** buff: 480 frames, action speed 115%, movement 115%. **Crowd's Favor** buff: 900 frames, +1 poise, costs × 50%, action speed 115%, movement 115%, Stamina refilled.
 
 ### Gladiator armor
 | Piece | Type | Slot | Requires | Defense | Delayed damage | Weight |
 |---|---|---|---|---|---|---|
-| Crested Galea (Gladiator, Normal) _Proposed_ | Brigandine | Helm | Str 15 / Prec 15 | 2 | 3% | 5 |
-| Gladiator's Manica (Gladiator, Normal) _Proposed_ | Brigandine | Gloves | Str 10 / Prec 10 | 1 | 2% | 3 |
-| Gladiator's Half-Plate (Gladiator, Normal) _Proposed_ | Brigandine | Chest | Str 30 / Prec 30 | 4 | 6% | 12 |
-| Gladiator's Greaves (Gladiator, Normal) _Proposed_ | Brigandine | Pants | Str 20 / Prec 20 | 3 | 5% | 8 |
+| Crested Galea (Gladiator, Normal) _Proposed_ | Brigandine | Helm | Str 15 / Dex 15 | 2 | 3% | 5 |
+| Gladiator's Manica (Gladiator, Normal) _Proposed_ | Brigandine | Gloves | Str 10 / Dex 10 | 1 | 2% | 3 |
+| Gladiator's Half-Plate (Gladiator, Normal) _Proposed_ | Brigandine | Chest | Str 30 / Dex 30 | 4 | 6% | 12 |
+| Gladiator's Greaves (Gladiator, Normal) _Proposed_ | Brigandine | Pants | Str 20 / Dex 20 | 3 | 5% | 8 |
 
 The medium tier, half of each parent: 10 defense and 16% Delayed damage for 28 weight (Plate as a stand-in before 2026-10-16: 20 defense).
 

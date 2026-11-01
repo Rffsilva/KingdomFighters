@@ -8,7 +8,7 @@ Part of the [Soft Class System](README.md). **Defenses come from armor, not from
 |---|---|---|---|---|
 | **Plate** (**Proposed** name) | **Strength** | **Armor** | Everything, a steady cut on every hit | Nothing in particular, but it's the heaviest |
 | **Arcane** (**Proposed** name) | **Intelligence** | **Barrier** | Pokes and chip damage (it recharges fast) | Big hits (they go straight through) and constant pressure |
-| **Duelist** (**Proposed** name) | **Precision** | **Delayed damage** | Trading, if you hit back | Playing passively (Delayed damage keeps ticking) |
+| **Duelist** (**Proposed** name) | **Dexterity** | **Delayed damage** | Trading, if you hit back | Playing passively (Delayed damage keeps ticking) |
 | **Vestments** (**Proposed** name) | **Spirit** | **Health** | Chip damage (a bigger Health bar to wear down) | Big hits and burst |
 
 ## Armor types (decided)
@@ -22,12 +22,12 @@ Part of the [Soft Class System](README.md). **Defenses come from armor, not from
 
 | Hybrid armor (**Proposed** name) | Archetype | Requires | Defenses | Look |
 |---|---|---|---|---|
-| **Brigandine** | Gladiator | Strength / Precision | Armor + Delayed damage | Riveted leather and plates, arena straps |
+| **Brigandine** | Gladiator | Strength / Dexterity | Armor + Delayed damage | Riveted leather and plates, arena straps |
 | **Templar Mail** | Crusader | Strength / Spirit | Armor + Health | Chainmail under a holy tabard |
 | **Barkhide** | Druid | Strength / Intelligence | Armor + Barrier | Hardened bark and hide, living vines |
-| **Shadowweave** | Assassin | Intelligence / Precision | Barrier + Delayed damage | Close-fitting dark cloth with frost runes |
+| **Shadowweave** | Assassin | Intelligence / Dexterity | Barrier + Delayed damage | Close-fitting dark cloth with frost runes |
 | **Runecloth** | Scholar | Intelligence / Spirit | Barrier + Health | Layered robes inked with sacred script |
-| **Pilgrim Wraps** | Monk | Precision / Spirit | Delayed damage + Health | Bound cloth wraps and prayer beads |
+| **Pilgrim Wraps** | Monk | Dexterity / Spirit | Delayed damage + Health | Bound cloth wraps and prayer beads |
 
 Hybrid armor gives both defenses at about half strength each (half of each parent's set at the same weight tier), so it feels like a middle ground. Built (2026-10-16): a hybrid piece has one `requirement` that it needs in **both** of its stats.
 - **Shadowweave gets more** (the user, 2026-10-16): Delayed damage only stagger Health damage, and the Barrier soaks damage before Health, so the Assassin's two defenses don't help each other. Shadowweave gives **about 40% more than half** of each parent (a 100 Barrier and 17% Delayed damage instead of 70 and 12% at the light tier) to stay in line with the other hybrids.
@@ -46,16 +46,16 @@ The user's definition: **a fast-recharging shield on top of Health that recovers
 - **Overflow**: the hit that **breaks** the Barrier passes the rest of its damage into Health (a variable: overflow %, default 100%). The Barrier soaks pokes and chip damage, not big hits.
 - **Proposed**: the Barrier keeps regenerating during the fighter's own actions. Casting from range is the Wizard's game, so only taking damage stops it.
 
-## Delayed damage (Duelist armor, Precision)
+## Delayed damage (Duelist armor, Dexterity)
 The user's definition (reworked 2026-10-16): **a share of the damage you would take from hits becomes Delayed damage. Every second you take 10% of it as direct damage, and the damage you deal takes it down.**
 - **Built** (2026-10-16). Every number is a variable in `StatRules` (Delayed damage group) or on the armor.
 - When a hit lands, Health takes only part of it: **the Delayed damage share goes to Delayed damage** (`FighterState.stagger_milli`), a pending amount drawn as a pale segment at the end of current Health (`ArtStyle.staggered`) with a "Staggered N" label.
 - **Only Health damage from hits counts** (the user): what the Barrier soaks is never staggered, and neither is damage over time.
-- **Conversion %** is the total from the armor worn (`ArmorData.glancing_percent`), up to **40%** in full heavy Duelist armor (carried over from the earlier "40% at max Precision" decision). Built: the light Duelist set gives 24% (5 / 3 / 10 / 6); **Proposed** tiers: light 24%, medium about 32%, heavy 40%.
+- **Conversion %** is the total from the armor worn (`ArmorData.glancing_percent`), up to **40%** in full heavy Duelist armor (carried over from the earlier "40% at max Dexterity" decision). Built: the light Duelist set gives 24% (5 / 3 / 10 / 6); **Proposed** tiers: light 24%, medium about 32%, heavy 40%.
 - **Ticks**: every **60 ticks (1 second)** (`stagger_interval_ticks`), the fighter takes **10%** of the Delayed damage left (`stagger_tick_percent`) past armor: **the Barrier takes it first, then Health** (the user, 2026-10-16; a tick **doesn't delay the Barrier's refill**, the user, same day), and **at least 10** (`stagger_min_tick_damage`, never more than what's left). The first tick comes a second after the first hit that starts the pool; new hits add to it without moving the timer. Like damage over time, the timer waits out hit freeze. Example (the user's): 400 Staggered deals 40 after a second, 360 left.
 - **Reduction**: every point of damage the fighter deals (attacks and Skills, after the target's armor, Barrier included) takes **1 point** off it (`stagger_recovery_percent` 100). With 360 left, dealing 60 leaves 300, and the next tick deals 30. Damage over time doesn't count.
 - A KO clears it. Health regeneration and heals don't touch it.
-- This is what makes Precision **active**: after getting hit, going back on the offensive cancels damage still to come. Paired with Precision's extra dodge i-frames and cheaper Stamina, it rewards staying in the fight.
+- This is what makes Dexterity **active**: after getting hit, going back on the offensive cancels damage still to come. Paired with Dexterity's extra dodge i-frames and cheaper Stamina, it rewards staying in the fight.
 
 ## Health (Vestments, Spirit)
 - **Percent Health** (decided and built 2026-10-31, replacing the flat Health these sets gave; Ricardo: no armor gives flat Health): Vestments, Templar Mail, Pilgrim Wraps and Runecloth give a share of the wearer's max Health (`ArmorData.health_percent`, split over the slots 20 / 10 / 40 / 30 like every value). **Proposed** full set per tier: **15 / 30 / 45 / 60%** for a pure Vestments set, hybrids about half (8 / 15 / 23 / 30%). Gear scaling, the Bulwark gem and the Upgrade level grow it like the other values. Max Health = (base + levels + Add Health gems) x (1 + Percent Health) x race x co-op (`StatRules.max_health`). Flat Health, Mana and Stamina come from stats and the Add gems; a flat Health stat is still to come (see the to-do list). Reason: a flat +60 to +180 was diluted by the 22 Health a level (x1.3 at level 1, x1.07 to x1.21 at level 30).

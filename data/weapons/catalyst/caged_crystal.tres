@@ -10,7 +10,7 @@
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
 intelligence = 143
-precision = 29
+dexterity = 29
 
 [resource]
 script = ExtResource("1_script")

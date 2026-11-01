@@ -32,4 +32,4 @@ mark_frames = 360
 invulnerable_from = 0
 invulnerable_frames = 12
 requires_intelligence = 78
-requires_precision = 78
+requires_dexterity = 78

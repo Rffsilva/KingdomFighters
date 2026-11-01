@@ -1,7 +1,7 @@
-"""The Monk's Skill pool (Precision / Spirit; Ranged, Holy and Neutral; see tools/gen_skill_pools.py).
+"""The Monk's Skill pool (Dexterity / Spirit; Ranged, Holy and Neutral; see tools/gen_skill_pools.py).
 
 Class identity (docs/design/class-identity.md, 2026-10-31): the reaper monk.
-Precision Skills are Ranged (scythe arcs thrown as crescents of ki, the chain
+Dexterity Skills are Ranged (scythe arcs thrown as crescents of ki, the chain
 sash) and may carry the **Mark** that makes the whole party hit the target
 harder; Spirit Skills are Holy (prayer flames, temple bells, lightning of
 heaven) and may carry **Heal**. About two in five lean to each side and need

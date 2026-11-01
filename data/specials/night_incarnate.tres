@@ -25,4 +25,4 @@ self_buff = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 20
 requires_intelligence = 54
-requires_precision = 60
+requires_dexterity = 60

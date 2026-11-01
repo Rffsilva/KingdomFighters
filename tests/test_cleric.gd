@@ -180,9 +180,9 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 	_check(CATALOG.presets.has(p), "the Cleric is in the Presets tab")
 	_check(p.display_name == "Cleric Lash" and p.level == 30, "a level 30 Cleric Lash")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
-	_check(p.spirit > p.dexterity and p.strength == 0 and p.dexterity > 0
-		and p.intelligence == 0 and p.precision == 0,
-		"Spirit first, a little Dexterity, no Strength (its Stamina comes from gems)")
+	_check(p.spirit > p.speed and p.strength == 0 and p.speed > 0
+		and p.intelligence == 0 and p.dexterity == 0,
+		"Spirit first, a little Speed, no Strength (its Stamina comes from gems)")
 	_check(p.weapon.family_id() == LASH.id and p.off_hand.family_id() == SEAL.id,
 		"a Penitent's Lash family weapon and a Sunward Seal family off hand")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,

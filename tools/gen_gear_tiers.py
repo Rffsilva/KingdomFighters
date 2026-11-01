@@ -139,7 +139,7 @@ ARCHETYPES = {
         ],
     },
     "ranger": {
-        "stats": ["precision"],
+        "stats": ["dexterity"],
         "weapons": [
             ("kestrel_knives", [("poacher_knives", "Poacher's Knives"), ("falconer_knives", "Falconer's Knives"),
                                 ("stormfeather_knives", "Stormfeather Knives")]),
@@ -173,7 +173,7 @@ ARCHETYPES = {
         ],
     },
     "gladiator": {
-        "stats": ["strength", "precision"],
+        "stats": ["strength", "dexterity"],
         "weapons": [
             ("bloodsand_axe", [("chipped_hatchet", "Chipped Hatchet"), ("myrmidon_axe", "Myrmidon Axe"),
                                ("imperator_axe", "Imperator's Axe")]),
@@ -189,7 +189,7 @@ ARCHETYPES = {
         ],
     },
     "monk": {
-        "stats": ["precision", "spirit"],
+        "stats": ["dexterity", "spirit"],
         "weapons": [
             ("dawnfist_wraps", [("novice_wraps", "Novice's Wraps"), ("iron_lotus_fists", "Iron Lotus Fists"),
                                 ("wraps_of_light", "Wraps of Light")]),
@@ -237,7 +237,7 @@ ARCHETYPES = {
         ],
     },
     "assassin": {
-        "stats": ["intelligence", "precision"],
+        "stats": ["intelligence", "dexterity"],
         "weapons": [
             ("rimeblood_kris", [("rusty_dagger", "Rusty Dagger"), ("frostfang_kris", "Frostfang Kris"),
                                 ("wraith_kris", "Wraith Kris")]),
@@ -269,7 +269,11 @@ RULES_TEXT = open(STAT_RULES).read()
 THRESHOLDS = _rule("thresholds", RULES_TEXT)
 PERCENTS = _rule("percents", RULES_TEXT)
 TWO_HANDED = _rule("two_handed_scaling_percent", RULES_TEXT)
-MELEE_FLAT = _rule("melee_bonus_milli_per_point", RULES_TEXT)
+# Strength no longer adds a flat melee bonus (2026-11-01: it Increases Combo and Unique
+# damage by a percent). The tier math keeps the old 0.125 per point as a calibration
+# constant so the weapon data stays as it was; re-solving the ladder without it is a
+# balance pass, on request.
+MELEE_FLAT = 125
 # The most a tier 1 set weighs: what a level 1 character can carry.
 TIER_1_MAX_WEIGHT = _rule("base_carry_capacity", RULES_TEXT)
 
@@ -444,7 +448,7 @@ def _set(text, name, value, after):
     return re.sub(r"^(%s = .*)$" % after, r"\g<1>\n%s = %s" % (name, value), text, count=1, flags=re.M)
 
 
-SCALING_STATS = r"^(strength|intelligence|precision|spirit|dexterity) = (\d+)$"
+SCALING_STATS = r"^(strength|intelligence|dexterity|spirit|speed) = (\d+)$"
 
 
 def weapons(spec, requirement_main):
@@ -500,7 +504,7 @@ def weapons(spec, requirement_main):
                 w = _set(w, "family", '&"%s"' % family, "tier")
                 w = _set(w, "display_name", '"%s"' % name, "requirement")
                 w = _set(w, "damage", bases[t], "id")
-                # Every stat of the scaling grows alike (a Wand's Precision share too).
+                # Every stat of the scaling grows alike (a Wand's Dexterity share too).
                 w = re.sub(SCALING_STATS, lambda m: "%s = %d" % (m.group(1), round(scaling[m.group(1)] * weights[t] / weight)),
                            w, flags=re.M)
             out.append((path, w, t + 1, wid))

@@ -115,14 +115,14 @@ Each archetype ([archetypes.md](soft-classes/archetypes.md)) has a look its gear
 |---|---|---|---|---|
 | **Barbarian** (Str) | Wide, top-heavy, huge pauldrons and hammer | Fur, raw iron, bone, ochre | Floor cracks and dust rings | Elden Ring's Bloody Wolf, CotL's heavy brutes |
 | **Wizard** (Int) | Tall pointed hat or hood, long staff, thin | Deep violet robes, blue-white crystal | Glyph circle under each cast | Glintstone sorcerers |
-| **Ranger** (Prec) | Slim, hooded cape, a belt of throwing knives, a crossbow or a bow | Pale linen, polished steel, red sash | White streaks behind thrown blades and shots | Elden Ring scouts and hunters |
+| **Ranger** (Dex) | Slim, hooded cape, a belt of throwing knives, a crossbow or a bow | Pale linen, polished steel, red sash | White streaks behind thrown blades and shots | Elden Ring scouts and hunters |
 | **Cleric** (Spirit) | Robed, round halo-like hood, sceptre, seal or ceremonial whip | White and gold, cream cloth | Pillars of light, halos | Golden Order clerics, CotL's shrine |
-| **Gladiator** (Str / Prec) | Bare arm, one big pauldron, axes | Bronze, red leather, scars | Crescent smears and ink splashes | Arena fighters |
+| **Gladiator** (Str / Dex) | Bare arm, one big pauldron, axes | Bronze, red leather, scars | Crescent smears and ink splashes | Arena fighters |
 | **Crusader** (Str / Spirit) | Heavy plate, tabard, flail or morning star | Burnished steel, white tabard, flame red | Burning ground, ember trails | Fire monks, Templars |
 | **Druid** (Str / Int) | Antlers or a skull mask, cloak of leaves | Moss green, bark, mushrooms | Vines and spores | CotL's Anura, Elden Ring's Caelid flora |
-| **Assassin** (Int / Prec) | Hooded, crouched, spellblade or ritual daggers | Night blue, frost white, silver | Shards and frost rings | Black Knife assassins |
+| **Assassin** (Int / Dex) | Hooded, crouched, spellblade or ritual daggers | Night blue, frost white, silver | Shards and frost rings | Black Knife assassins |
 | **Scholar** (Int / Spirit) | Hunched under tomes, scrolls hanging | Parchment, rose ink, brass | Runes written in the air | Raya Lucaria scholars |
-| **Monk** (Prec / Spirit) | Barefoot, wrapped hands, chain sash | Saffron, blue cloth, bare skin | Lightning crackle and afterimages | Shaolin monks, CotL's dash afterimages |
+| **Monk** (Dex / Spirit) | Barefoot, wrapped hands, chain sash | Saffron, blue cloth, bare skin | Lightning crackle and afterimages | Shaolin monks, CotL's dash afterimages |
 
 ## Defenses
 How the 4 defenses ([defenses.md](soft-classes/defenses.md)) show on the HUD and on the fighter. **HUD built 2026-10-25** (`DefenseReadout`, `ArenaView._draw_defenses`, `tests/test_defense_readout.gd`): a row of chips under each fighter's bars, one per defense it has (a colored swatch and the number: **Armor 30  -38%**, **Glancing 16%**, **Regen +6.8/s**), plus the cues on the Health bar below. The base 1 Health a second everyone has isn't shown, only what the armor adds. The row shows for the player and the opponent in the Training Room and Versus, not in the Tutorial, the courtyard and dungeons (`plain_hud`). The fighter-side cues are built (2026-10-27).

@@ -1,16 +1,16 @@
-"""The Ranger's Skill pool (Precision; Ranged and Neutral; see tools/gen_skill_pools.py).
+"""The Ranger's Skill pool (Dexterity; Ranged and Neutral; see tools/gen_skill_pools.py).
 
 Class identity (docs/design/class-identity.md, 2026-10-31): Tempo.
 Main: Cast time and Range, with i-frames. Secondary: Utility through snares
 (Rooted, Slowed, Poisoned, Bleeding). Flaw: low Area, low damage per hit, low
-Hitstun, no sustain. Unique: **Mark** (only Precision Skills mark a target;
+Hitstun, no sustain. Unique: **Mark** (only Dexterity Skills mark a target;
 every hit of the whole party on it deals more), on about a third of the pool.
 Inspired by fighting-game rushdown and anime hunters: vanishing steps, knives
 from every angle, the hunter's sigil. Every number is **Proposed**.
 """
 
 SKILLS = [
-    # --- Specials, tier I (Prec 6 to 12): early picks ---
+    # --- Specials, tier I (Dex 6 to 12): early picks ---
     dict(id="hunters_mark", name="Hunter's Mark", cat="special", type="ranged", req=dict(prec=6),
          desc="A fast flicked knife that Marks the target: the whole party hits it harder for six seconds.",
          f=(8, 2, 16), dmg=40, hs=18, poise=0, push=(10, 4), mark=(15, 360),
@@ -26,7 +26,7 @@ SKILLS = [
     dict(id="hunters_shadow_step", name="Shadow Step", cat="special", type="neutral", req=dict(prec=12), mana=20, stam=10,
          desc="Vanishes and reappears a few steps ahead, untouchable the whole way.",
          f=(2, 10, 12), no_hitbox=True, move=(180, 2, 10), through=True, inv=(0, 16), motion="dash", look="pierce"),
-    # --- Specials, tier II (Prec 24 to 30) ---
+    # --- Specials, tier II (Dex 24 to 30) ---
     dict(id="mark_for_death", name="Mark for Death", cat="special", type="ranged", req=dict(prec=24),
          desc="A slow, careful shot that pins the target (Rooted) and Marks it deep: the whole party hits it much harder.",
          f=(18, 2, 22), dmg=60, hs=24, poise=0, push=(10, 4), status="rooted", mark=(25, 300),
@@ -54,7 +54,7 @@ SKILLS = [
          desc="Leaps over the enemy and stabs down from above, untouchable in the air, landing behind them.",
          f=(6, 4, 18), dmg=90, hs=22, poise=0, reach=34, hw=28, move=(200, 0, 12), through=True, inv=(0, 12),
          push=(-20, 6), motion="lunge", look="pierce"),
-    # --- Specials, tier III (Prec 48 to 60) ---
+    # --- Specials, tier III (Dex 48 to 60) ---
     dict(id="thousand_needles", name="Thousand Needles", cat="special", type="ranged", req=dict(prec=54),
          desc="A blur of needles that hits the target eight times in a heartbeat and Marks it.",
          f=(10, 2, 20), dmg=18, hs=20, poise=0, push=(10, 4), mark=(20, 300),
@@ -79,7 +79,7 @@ SKILLS = [
          f=(2, 14, 10), no_hitbox=True, move=(-60, 2, 10), inv=(0, 18),
          self_buff=dict(id="ghost_feint", name="Ghost Feint", duration=360, speed=115, cost=80),
          motion="dash", look="pierce"),
-    # --- Specials, tier IV (Prec 72 to 84) ---
+    # --- Specials, tier IV (Dex 72 to 84) ---
     dict(id="dead_aim", name="Dead Aim", cat="special", type="ranged", req=dict(prec=78),
          desc="Aims for one breath and fires a piercing shot across the arena that Marks everything it goes through.",
          f=(20, 2, 22), dmg=200, hs=30, poise=1, push=(40, 8), mark=(25, 360),
@@ -100,7 +100,7 @@ SKILLS = [
                    next=dict(suffix="last", name="Tempest Step Last", f=(2, 8, 20), dmg=90, hs=28, reach=28,
                              hw=30, move=(180, 0, 8), through=True, inv=(0, 10), push=(40, 8),
                              status="bleeding", motion="dash"))),
-    # --- Special, capstone (Prec 108) ---
+    # --- Special, capstone (Dex 108) ---
     dict(id="moment_of_the_hunt", name="Moment of the Hunt", cat="special", type="ranged", req=dict(prec=108), mana=45, stam=15,
          desc="Time slows for you: a dash that Marks the prey deeply and leaves you blindingly fast for a while.",
          f=(4, 10, 14), dmg=120, hs=26, poise=0, reach=30, hw=30, move=(220, 0, 10), through=True, inv=(0, 18),

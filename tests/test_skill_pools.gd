@@ -23,10 +23,10 @@ const WEAPONS := {
 }
 ## Each archetype's stats.
 const ARCHETYPE_STATS := {
-	"barbarian": ["strength"], "wizard": ["intelligence"], "ranger": ["precision"], "cleric": ["spirit"],
-	"gladiator": ["strength", "precision"], "crusader": ["strength", "spirit"],
-	"druid": ["strength", "intelligence"], "assassin": ["intelligence", "precision"],
-	"scholar": ["intelligence", "spirit"], "monk": ["precision", "spirit"],
+	"barbarian": ["strength"], "wizard": ["intelligence"], "ranger": ["dexterity"], "cleric": ["spirit"],
+	"gladiator": ["strength", "dexterity"], "crusader": ["strength", "spirit"],
+	"druid": ["strength", "intelligence"], "assassin": ["intelligence", "dexterity"],
+	"scholar": ["intelligence", "spirit"], "monk": ["dexterity", "spirit"],
 }
 ## The total requirement of an early Special: offered from level 3.
 const EARLY_TOTAL := 12
@@ -81,7 +81,7 @@ func _skills(archetype: String, kind: String) -> Array[ActionData]:
 
 
 func _total(a: ActionData) -> int:
-	return a.requires_strength + a.requires_intelligence + a.requires_precision + a.requires_spirit
+	return a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit
 
 
 func _all() -> Array[ActionData]:
@@ -130,7 +130,7 @@ func _sim(skill: ActionData, gap: int) -> CombatSim:
 	player.off_hand = null
 	player.strength = skill.requires_strength
 	player.intelligence = skill.requires_intelligence
-	player.precision = skill.requires_precision
+	player.dexterity = skill.requires_dexterity
 	player.spirit = skill.requires_spirit
 	var only: Array[ActionData] = [skill]
 	if skill.is_special:
@@ -182,7 +182,7 @@ func test_every_archetype_has_four_times_its_picks() -> void:
 func test_every_archetype_has_early_specials() -> void:
 	for archetype in _pools:
 		var early := _skills(archetype, "special").filter(func(a):
-			return a.requires_strength + a.requires_intelligence + a.requires_precision + a.requires_spirit <= EARLY_TOTAL)
+			return a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit <= EARLY_TOTAL)
 		_check(early.size() >= 3, "%s: %d early Specials" % [archetype, early.size()])
 
 
@@ -204,7 +204,7 @@ func test_pool_skills_need_their_archetypes_stats() -> void:
 	for a in _all():
 		var stats: Array = ARCHETYPE_STATS[_archetype_of(a)]
 		_check(a.has_requirements(), "%s has requirements" % a.id)
-		for stat in ["strength", "intelligence", "precision", "spirit"]:
+		for stat in ["strength", "intelligence", "dexterity", "spirit"]:
 			if stat not in stats:
 				_check(a.get("requires_" + stat) == 0, "%s needs no %s" % [a.id, stat])
 

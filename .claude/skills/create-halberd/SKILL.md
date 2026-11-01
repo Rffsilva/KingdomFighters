@@ -1,6 +1,6 @@
 ---
 name: create-halberd
-description: Create a new Halberd for Kingdom Fighters (Gladiator, Strength / Precision; Melee and Ranged; two-handed) from a plain description, including its base damage, scaling, weight, the Halberds' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a halberd, a poleaxe, a glaive, a bardiche or any two-handed axe-headed polearm, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Halberd for Kingdom Fighters (Gladiator, Strength / Dexterity; Melee and Ranged; two-handed) from a plain description, including its base damage, scaling, weight, the Halberds' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a halberd, a poleaxe, a glaive, a bardiche or any two-handed axe-headed polearm, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Halberd
@@ -15,7 +15,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Gladiator (Strength / Precision) |
+| Archetype | Gladiator (Strength / Dexterity) |
 | Types | Melee and Ranged |
 | Hands | Two-handed |
 | Base damage | 21 |

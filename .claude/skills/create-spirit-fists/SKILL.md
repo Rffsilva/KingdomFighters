@@ -1,6 +1,6 @@
 ---
 name: create-spirit-fists
-description: Create a new Spirit Fists for Kingdom Fighters (Monk, Precision / Spirit; Ranged and Holy; one-handed) from a plain description, including its base damage, scaling, weight, the Spirit Fists' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design spirit fists, knuckles, cestus, hand wraps, gauntlets for a monk or any fist weapon, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Spirit Fists for Kingdom Fighters (Monk, Dexterity / Spirit; Ranged and Holy; one-handed) from a plain description, including its base damage, scaling, weight, the Spirit Fists' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design spirit fists, knuckles, cestus, hand wraps, gauntlets for a monk or any fist weapon, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Spirit Fists
@@ -15,7 +15,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Monk (Precision / Spirit) |
+| Archetype | Monk (Dexterity / Spirit) |
 | Types | Ranged and Holy |
 | Hands | One-handed |
 | Base damage | 13 (12.5 rounded up) |

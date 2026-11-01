@@ -17,7 +17,7 @@ extends Resource
 ## scaling does something for the block instead of adding to Power. A Shield's
 ## Strength cuts the Stamina each blocked hit costs, a Seal's Spirit the
 ## Stamina holding the block drains, a Catalyst's Intelligence widens the
-## block's area and a Buckler's Precision speeds the block up.
+## block's area and a Buckler's Dexterity speeds the block up.
 enum OffHand { NONE, SHIELD, SEAL, CATALYST, BUCKLER }
 @export var off_hand_kind: OffHand = OffHand.NONE
 
@@ -176,15 +176,15 @@ func has_move(a: ActionData) -> bool:
 
 ## The stats the requirement is needed in: the main ones of its scaling
 ## (those with the highest weight, both of a hybrid's; a Wand's small
-## Precision share needs none).
+## Dexterity share needs none).
 func required_stats() -> Array[StringName]:
 	var out: Array[StringName] = []
 	if requirement <= 0 or scaling == null:
 		return out
 	var top := 0
-	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity"]:
+	for key in [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed"]:
 		top = maxi(top, int(scaling.get(key)))
-	for key in [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity"]:
+	for key in [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed"]:
 		if top > 0 and int(scaling.get(key)) == top:
 			out.append(key)
 	return out
@@ -213,8 +213,8 @@ func requirement_in(_in_off_hand: bool) -> int:
 ## The requirement as shown in menus, e.g. "Str 10 / Int 10" ("" for none).
 func requirement_text(in_off_hand := false) -> String:
 	var parts := PackedStringArray()
-	var short := {&"strength": "Str", &"intelligence": "Int", &"precision": "Prec", &"spirit": "Spirit",
-		&"dexterity": "Dex"}
+	var short := {&"strength": "Str", &"intelligence": "Int", &"dexterity": "Dex", &"spirit": "Spirit",
+		&"speed": "Spd"}
 	for key in required_stats():
 		parts.append("%s %d" % [short[key], requirement_in(in_off_hand)])
 	return " / ".join(parts)

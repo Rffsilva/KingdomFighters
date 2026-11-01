@@ -1,6 +1,6 @@
 ---
 name: create-spellblade
-description: Create a new Spellblade for Kingdom Fighters (Assassin, Intelligence / Precision; Magic and Ranged; two-handed) from a plain description, including its base damage, scaling, weight, the Spellblades' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a sword, a spellblade, a magic sword, a katana, a greatsword or any blade (swords exist only as Spellblades), even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Spellblade for Kingdom Fighters (Assassin, Intelligence / Dexterity; Magic and Ranged; two-handed) from a plain description, including its base damage, scaling, weight, the Spellblades' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a sword, a spellblade, a magic sword, a katana, a greatsword or any blade (swords exist only as Spellblades), even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Spellblade
@@ -15,7 +15,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Assassin (Intelligence / Precision) |
+| Archetype | Assassin (Intelligence / Dexterity) |
 | Types | Magic and Ranged |
 | Hands | Two-handed |
 | Base damage | 12 |

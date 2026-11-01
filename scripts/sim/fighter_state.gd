@@ -262,12 +262,11 @@ func is_invulnerable() -> bool:
 		or in_invulnerable_frames())
 
 
-## In a dodge's AF, or the extra invulnerable frames Precision adds after it
-## (taken from the start of its RF).
+## In a dodge's AF.
 func in_dodge_iframes() -> bool:
 	if status != Status.ACTION or action.kind != ActionData.Kind.DODGE:
 		return false
-	var end := action.startup + action.active + rules.dodge_extra_iframes(stats)
+	var end := action.startup + action.active
 	return action_tick >= action.startup and action_tick < mini(end, action.total_frames())
 
 

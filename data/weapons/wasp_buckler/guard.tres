@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"wasp_buckler_guard"
 display_name = "Buckler Block"
-description = "A quick, small block. Precision plays it faster."
+description = "A quick, small block. Dexterity plays it faster."
 kind = 3
 startup = 3
 active = 10

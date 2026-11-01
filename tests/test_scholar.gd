@@ -205,7 +205,7 @@ func test_litany_scroll_stats() -> void:
 	_check(SCROLL.damage == 11 and not SCROLL.two_handed and not SCROLL.is_shield,
 		"one-handed, base damage 11, weight 1")
 	for sc in [SCROLL.scaling]:
-		_check(sc.intelligence == 364 and sc.spirit == 364 and sc.strength == 0 and sc.precision == 0,
+		_check(sc.intelligence == 364 and sc.spirit == 364 and sc.strength == 0 and sc.dexterity == 0,
 			"each type scales Int 364, Spirit 364")
 	_check(SCROLL.attack_damage(SCROLL.light_attack) == 8 and SCROLL.attack_damage(SCROLL.medium_attack) == 15
 		and SCROLL.attack_damage(SCROLL.heavy_attack) == 19, "light 8, medium 15, heavy 19")
