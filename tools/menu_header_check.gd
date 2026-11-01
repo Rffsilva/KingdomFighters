@@ -44,8 +44,8 @@ func _initialize() -> void:
 	roster.slots[0] = c
 	roster.save()
 	load("res://scripts/game/characters_screen.gd").courtyard_slot = 0
-	get_root().size = _size
-	get_root().content_scale_size = get_root().content_scale_size
+	get_root().content_scale_size = _size
+	get_root().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	_root = load("res://scenes/courtyard.tscn").instantiate()
 	get_root().add_child(_root)
 	_wait = 40
