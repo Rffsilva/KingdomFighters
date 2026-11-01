@@ -1605,7 +1605,7 @@ func _gain_super(f: FighterState, damage_milli: int, per_damage_milli: int) -> v
 	if f.status == FighterState.Status.KO:
 		return
 	var gain := damage_milli * per_damage_milli / 1000
-	gain = gain * rules.super_gain_level_percent(f.stats) / 100
+	gain = gain * rules.super_gain_level_percent(f.stats) / 100 * f.stats.run_recovery_percent / 100
 	var base_size := config.super_bars * config.super_bar_size * 1000
 	if base_size > 0:
 		gain = gain * super_max_milli(f) / base_size
@@ -2274,7 +2274,7 @@ func hitbox_contains(f: FighterState, t: FighterState, slide := Vector2i.ZERO) -
 ## The radius in pixels of the area action `f` is performing, with its Wide Cast gems.
 func area_radius_of(f: FighterState) -> int:
 	return f.stats.scaled(f.action.area_radius) \
-		* (100 + skill_gem(f, f.action, GemData.Effect.INCREASE_SKILL_AREA)) / 100
+		* (100 + skill_gem(f, f.action, GemData.Effect.INCREASE_SKILL_AREA)) / 100 * f.stats.run_area_percent / 100
 
 
 ## The pixels a Reach gem adds to the melee action `f` is performing.
@@ -2336,7 +2336,7 @@ func _derived(f: FighterState) -> Array:
 			stats.health_regen_milli(rules) + f.max_health() * 10 * stats.race_regen_percent()
 				+ stats.armor_gem(GemData.Effect.ADD_HEALTH_REGEN),
 			rules.stamina_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_STAMINA_REGEN),
-			rules.mana_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_MANA_REGEN)]
+			(rules.mana_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_MANA_REGEN)) * stats.run_recovery_percent / 100]
 		if not cache_stats:
 			return made
 		_derived_cache[stats] = made

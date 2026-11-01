@@ -226,6 +226,77 @@ func _cards() -> void:
 			if c.kind == "heal":
 				any_heal = true
 	_check(any_heal and not hurt.is_empty(), "Second Breath comes when hurt")
+	_boons()
+
+
+## Run boons (move speed, area, recovery) and the evolution step.
+func _boons() -> void:
+	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", 12), RUN_CONFIG, 9)
+	var base := cards.stats()
+	_check(base.run_area_percent == 100 and base.run_recovery_percent == 100, "no boons, no change")
+	var seen := {}
+	for k in 60:
+		for c in cards.draw(0, 100):
+			if c.kind == "boon":
+				seen[c.boon] = true
+	_check(seen.size() == 3, "all three boon cards come up")
+	for id in ["speed", "area", "recovery"]:
+		cards.apply({"kind": "boon", "boon": id})
+	var s := cards.stats()
+	_check(s.move_speed == base.move_speed * (100 + RUN_CONFIG.speed_boon_percent) / 100, "Fleet Foot speeds the walk")
+	_check(s.run_area_percent == 100 + RUN_CONFIG.area_boon_percent, "Broad Strokes widens areas")
+	_check(s.run_recovery_percent == 100 + RUN_CONFIG.recovery_boon_percent, "Quickening recovers faster")
+	# The sim hooks: radius, Mana regeneration and Super gauge gain.
+	var sim := _sim(RUN_CONFIG, base)
+	var f := sim.fighters[0]
+	var action: ActionData = null
+	for a in base.specials:
+		if a != null and a.area_radius > 0:
+			action = a
+	if action != null:
+		f.action = action
+		var r0 := sim.area_radius_of(f)
+		f.stats = s
+		_check(sim.area_radius_of(f) > r0, "the area boon widens the sim's radius")
+		f.stats = base
+	f.super_milli = 0
+	sim._gain_super(f, 100000, 1000)
+	var g0 := f.super_milli
+	f.stats = s
+	f.super_milli = 0
+	sim._gain_super(f, 100000, 1000)
+	_check(f.super_milli > g0, "the recovery boon fills the Super gauge faster")
+	# Boons survive a save and load.
+	var other := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", 12), RUN_CONFIG, 9)
+	other.load(cards.save())
+	_check(other.stats().run_area_percent == s.run_area_percent, "boons are saved")
+	# Evolution: needs a finished tree, Empower cards and a stat card.
+	var skill := cards.carried[0]
+	_check(not cards.can_evolve(skill), "no evolution without its steps")
+	while true:
+		var picks := cards.sheet.upgrade_picks(skill)
+		if SkillUpgrades.finished(picks):
+			break
+		cards.sheet.pick_upgrade(skill, SkillUpgrades.choices(picks)[0])
+	for k in RUN_CONFIG.evolve_empower_cards:
+		cards.apply({"kind": "empower", "slot": skill.data_path(), "axis": "cast"})
+	cards.apply({"kind": "stat", "stat": 0, "title": "", "text": ""})
+	cards.apply({"kind": "stat", "stat": 1, "title": "", "text": ""})
+	cards.apply({"kind": "stat", "stat": 2, "title": "", "text": ""})
+	cards.apply({"kind": "stat", "stat": 3, "title": "", "text": ""})
+	cards.apply({"kind": "stat", "stat": 4, "title": "", "text": ""})
+	_check(cards.can_evolve(skill), "a finished, empowered Skill with a stat card can evolve")
+	var offered := false
+	for k in 80:
+		for c in cards.draw(0, 100):
+			offered = offered or c.kind == "evolve"
+	_check(offered, "the evolve card is offered")
+	var before := cards._built(skill)
+	cards.apply({"kind": "evolve", "slot": skill.data_path()})
+	var after := cards._built(skill)
+	_check(not cards.can_evolve(skill), "a Skill evolves once")
+	_check(after.damage_percent + after.damage > before.damage_percent + before.damage or after.projectile != before.projectile
+		or after.heal > before.heal or after.baked_fx != before.baked_fx, "the evolved Skill is stronger")
 
 
 func _scene() -> void:

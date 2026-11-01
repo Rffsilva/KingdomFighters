@@ -276,10 +276,10 @@ func _kind_line(card: Dictionary) -> String:
 			return "Skill upgrade"
 		"stat":
 			return "Training"
-		"magnet":
+		"magnet", "heal", "boon":
 			return "Boon"
-		"heal":
-			return "Boon"
+		"evolve":
+			return "Evolution"
 	return ""
 
 

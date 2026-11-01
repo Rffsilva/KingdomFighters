@@ -133,6 +133,10 @@ const SUPER_SLOTS := 1
 ## (StatRules.coop_health_percent, CombatSim.poise_max_of). Players and
 ## everyone in a duel stay at 1, so PvP never changes.
 @export var party_scale := 1
+## Survivor mode run boons (docs/design/survivors.md): every area action's
+## radius, and Mana regeneration and Super gauge gain, in percent of normal.
+@export var run_area_percent := 100
+@export var run_recovery_percent := 100
 
 
 # --- Race and unit: multipliers on a human Fighter (percent) ---

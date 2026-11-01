@@ -15,7 +15,9 @@ enum State { READY, SHORT, LOCKED, EMPTY }
 static func slots(sim: CombatSim, f: FighterState) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var specials := f.specials()
-	for k in FighterStats.SPECIAL_SLOTS:
+	# Auto combat (Survivor mode) fires every carried Special, so all show.
+	var shown := maxi(FighterStats.SPECIAL_SLOTS, specials.size()) if sim.config.auto_combat else FighterStats.SPECIAL_SLOTS
+	for k in shown:
 		out.append(_slot(sim, f, "special_%d" % (k + 1), specials[k] if k < specials.size() else null))
 	var supers := f.supers()
 	out.append(_slot(sim, f, "super", supers[0] if not supers.is_empty() else null))

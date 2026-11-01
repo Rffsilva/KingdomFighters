@@ -86,6 +86,15 @@ extends Resource
 ## A stat card's points, and how much of max Health Second Breath heals.
 @export var stat_points := 4
 @export var heal_percent := 50
+## Run boons: percent a card adds (move speed, every area's radius, Mana
+## regeneration and Super gauge gain) and how many of each a run takes.
+@export var speed_boon_percent := 8
+@export var area_boon_percent := 10
+@export var recovery_boon_percent := 15
+@export var boon_max := 5
+## Evolution: a Skill with its upgrade tree finished, this many Empower cards
+## and a stat card in a stat it needs turns into a stronger version.
+@export var evolve_empower_cards := 3
 
 @export_group("Rewards")
 ## Character XP: the dungeon kill XP of each kill, at this percent.

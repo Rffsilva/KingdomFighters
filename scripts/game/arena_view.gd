@@ -3080,7 +3080,8 @@ func _draw_hud() -> void:
 			draw_texture_rect(coin, Rect2(Vector2(18, 197), Vector2(HUD_ICON, HUD_ICON)), false)
 		_text(Vector2(50, 214), "%d" % sim.gold, 18, STYLE.grace)
 	_draw_status_chip(Vector2(270, 98), player)
-	_draw_skill_bar(player, 640.0 - SKILL_BAR_WIDTH / 2.0)
+	var bar_slots := SkillSlots.slots(sim, player).size()
+	_draw_skill_bar(player, 640.0 - (bar_slots * SLOT_SIZE.x + (bar_slots - 1) * SLOT_GAP) / 2.0)
 	if player.buffered and not plain_hud:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
 			16, Color(STYLE.bone, 0.7))
