@@ -17,5 +17,11 @@ Ricardo: menus are inconsistent, about half show no character at all and the sta
 - `MenuHeader` (`scripts/game/menu_header.gd`, `tests/test_menu_header.gd`): Kingdom Bank, Gemsmith, Celestial Blacksmith, Gatekeeper.
 - Also the Helper, Quest log, Combat Master, Herald and Warden (the courtyard hands them the character).
 
-## To do
-Armory (header beside its Character panel), the Esc menu, the Characters screen; portrait layouts.
+- The Characters screen's character pages and the dungeon Esc menu; the Online courtyard shares the courtyard menu.
+- A long name is clipped in the strip (full name in the tooltip) so Close stays on screen (checked with `tools/menu_header_check.gd`).
+
+## Not built, on purpose
+Portrait layouts: phones are landscape only since 2026-10-27 (`window/handheld/orientation=4`, the web page shows a rotate card in portrait).
+
+## To hand-check
+A real gamepad (View opens Stats, B closes it), one menu on the web build, one menu on a phone in landscape.
