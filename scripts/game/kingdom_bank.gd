@@ -84,7 +84,7 @@ func _error_text(a: Dictionary) -> String:
 
 
 func _title_text() -> String:
-	return "Kingdom Bank: %s" % sheet.name
+	return "Kingdom Bank"
 
 
 func _hint() -> String:

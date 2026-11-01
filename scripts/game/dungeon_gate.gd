@@ -48,6 +48,7 @@ var can_start := true
 var joinable: Array = []
 var why_not := ""
 var _title: Label
+var _header: MenuHeader
 var _theme_box: VBoxContainer
 var _level_box: VBoxContainer
 var _monster_label: Label
@@ -86,11 +87,11 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
-	_title = Label.new()
-	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", 26)
-	_title.text = "The Gatekeeper"
-	column.add_child(_title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = self
+	_header.title.text = "The Gatekeeper"
+	column.add_child(_header)
+	_title = _header.title
 	var speech := Label.new()
 	speech.text = ""
 	speech.visible = false
@@ -264,6 +265,7 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 	if DungeonRun.dungeon_open(sheet, theme_index):
 		level = theme_picked().level_of_floor(DungeonRun.highest_open_floor(sheet, theme_index))
 	visible = true
+	_header.show_character(sheet)
 	_refresh()
 	_start.grab_focus()
 
