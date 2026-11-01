@@ -1,34 +1,52 @@
 class_name AutoCombat
 extends RefCounted
-## Auto combat (Survivor mode, docs/design/survivors.md): a fighter that
-## plays from input only moves, dashes, parries or blocks and fires its Super
-## and Ultimate; its Combo, Unique and Specials go off by themselves at the
-## nearest opponent their range reaches. Read from the sim's state only, so
-## every machine works out the same attacks. The sim calls `fill` for each
-## such fighter when SimConfig.auto_combat is on. Integer math only.
+## Auto combat (Combat options, docs/design/combat-options.md): the kinds of
+## attack a fighter's `auto_flags` name (Combo, Unique, Specials, Supers,
+## Ultimates) go off by themselves at the nearest opponent their range
+## reaches, and a heal Skill goes off when it would heal; the stick, the
+## dash, the parry and block and every kind not named stay in the player's
+## hands. Read from the sim's state only, so every machine works out the same
+## attacks. The sim calls `fill` for each such fighter. Integer math only.
 
 
 ## Whether `f` fights on its own: a fighter played from input (not the AI,
-## not a training dummy, not a copy of someone on another screen).
+## not a training dummy, not a copy of someone on another screen) whose input
+## automates at least one kind of attack.
 static func applies(f: FighterState) -> bool:
-	return f.stats.ai == null and f.stats.ai_attack_interval == 0 and not f.stats.replica
+	return f.auto_flags != 0 and f.stats.ai == null and f.stats.ai_attack_interval == 0 and not f.stats.replica
 
 
-## The input `f` (fighter `index`) plays this tick: the stick and the manual
-## buttons of `raw`, plus the attack auto combat picks.
+## Whether `f` automates the kind `flag` (an AutoFlags bit).
+static func automates(f: FighterState, flag: int) -> bool:
+	return f.auto_flags & flag != 0 and applies(f)
+
+
+## The input `f` (fighter `index`) plays this tick: the stick, the defense and
+## the buttons of the kinds that stay manual from `raw`, plus the attack auto
+## combat picks. A press of an automated kind does nothing.
 static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 	var f := sim.fighters[index]
+	var flags := f.auto_flags
 	var input := SimInput.new()
 	input.move_dir = raw.move_dir
 	input.defense = raw.defense
 	input.defense_held = raw.defense_held
 	input.dodge = raw.dodge
-	input.super_move = raw.super_move
-	input.ultimate = raw.ultimate
+	input.auto_flags = raw.auto_flags
+	input.normal = raw.normal and flags & AutoFlags.COMBO == 0
+	input.unique = raw.unique and flags & AutoFlags.UNIQUE == 0
+	if flags & AutoFlags.SPECIALS == 0:
+		input.special_1 = raw.special_1
+		input.special_2 = raw.special_2
+	input.super_move = raw.super_move and flags & AutoFlags.SUPERS == 0
+	input.ultimate = raw.ultimate and flags & AutoFlags.ULTIMATES == 0
 	if f.auto_unique_ticks > 0:
 		f.auto_unique_ticks -= 1
 	if (f.status == FighterState.Status.KO or raw.dodge or raw.defense or raw.defense_held
 			or raw.super_move or raw.ultimate):
+		return input
+	# A heal that would heal goes off with no opponent near.
+	if flags & AutoFlags.SPECIALS != 0 and _auto_heal(sim, f, input):
 		return input
 	var target := nearest_target(sim, f)
 	if target == null:
@@ -36,10 +54,73 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 	var gap := sim.gap_px(f, target)
 	var d := target.pos - f.pos
 	input.aim_dir = Facing.from_offset(d.x, d.y)
+	if flags & AutoFlags.ULTIMATES != 0:
+		var u := f.ultimate()
+		if u and _wants(sim, f, u, gap):
+			input.ultimate = true
+			return input
+	if flags & AutoFlags.SUPERS != 0:
+		var supers := f.supers()
+		if not supers.is_empty() and supers[0] and _wants(sim, f, supers[0], gap):
+			input.super_move = true
+			return input
+	if flags & AutoFlags.SPECIALS != 0:
+		var specials := f.specials()
+		for k in specials.size():
+			var a := specials[k]
+			if a == null or not _wants(sim, f, a, gap):
+				continue
+			if k == 0:
+				input.special_1 = true
+			elif k == 1:
+				input.special_2 = true
+			else:
+				input.special_extra = k
+			return input
+	var w := sim.weapon_of(f)
+	if flags & AutoFlags.UNIQUE != 0 and w.unique and f.auto_unique_ticks == 0 \
+			and gap <= reach_px(sim, f, w.unique) and _can_afford(sim, f, w.unique):
+		input.unique = true
+		return input
+	if flags & AutoFlags.COMBO != 0 and w.light_attack and gap <= reach_px(sim, f, w.light_attack):
+		input.normal = true
+	return input
+
+
+## Whether `a` heals: itself, its allies around it, or a healing zone.
+static func heals(a: ActionData) -> bool:
+	return a.heal > 0 or (a.projectile != null and a.projectile.heal_pulse > 0)
+
+
+## Whether a heal Skill would heal now: the user, or for a party heal an ally
+## in its radius, is under SimConfig.auto_heal_below_percent of max Health.
+static func heal_useful(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
+	var below := sim.config.auto_heal_below_percent
+	if f.health_milli * 100 < f.max_health() * 1000 * below:
+		return true
+	var radius := a.heal_radius
+	if a.projectile != null and a.projectile.heal_pulse > 0:
+		radius = maxi(radius, a.projectile.radius)
+	if radius <= 0:
+		return false
+	for t in sim.fighters:
+		if t == f or t.status == FighterState.Status.KO or t.lies_dead() or t.stats.replica:
+			continue
+		if CombatSim.hostile(f, t) or sim.gap_px(f, t) > radius:
+			continue
+		if t.health_milli * 100 < t.max_health() * 1000 * below:
+			return true
+	return false
+
+
+## Fires the first affordable heal Special that would heal, into `input`.
+static func _auto_heal(sim: CombatSim, f: FighterState, input: SimInput) -> bool:
 	var specials := f.specials()
 	for k in specials.size():
 		var a := specials[k]
-		if a == null or not _wants(sim, f, a, gap):
+		if a == null or not heals(a) or f.mana_milli < sim.mana_cost_milli(f, a) or not sim.has_class_for(f, a):
+			continue
+		if not heal_useful(sim, f, a):
 			continue
 		if k == 0:
 			input.special_1 = true
@@ -47,14 +128,8 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 			input.special_2 = true
 		else:
 			input.special_extra = k
-		return input
-	var w := sim.weapon_of(f)
-	if w.unique and f.auto_unique_ticks == 0 and gap <= reach_px(sim, f, w.unique) and _can_afford(sim, f, w.unique):
-		input.unique = true
-		return input
-	if w.light_attack and gap <= reach_px(sim, f, w.light_attack):
-		input.normal = true
-	return input
+		return true
+	return false
 
 
 ## Whether the Unique `a` leaves the dash and the parry their Stamina (always
@@ -70,7 +145,9 @@ static func _can_afford(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
 static func _wants(sim: CombatSim, f: FighterState, a: ActionData, gap: int) -> bool:
 	if f.mana_milli < sim.mana_cost_milli(f, a) or not sim.has_class_for(f, a):
 		return false
-	if a.heal > 0 and f.health_milli * 100 >= f.max_health() * 1000 * sim.config.auto_heal_below_percent:
+	if f.super_milli < sim.super_cost_milli(a, f):
+		return false
+	if heals(a) and not heal_useful(sim, f, a):
 		return false
 	return gap <= reach_px(sim, f, a)
 

@@ -3,7 +3,7 @@ extends SceneTree
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/npc_shots.gd -- <spot id> out_prefix [ticks=0,60,...] [lit=1] [away=<px south>] [at=x,y]
 ## Writes out_prefix_<tick>.png for each tick: the character stands at the spot
 ## (`lit=0` steps away so the NPC doesn't greet). Spots: blacksmith, gemsmith,
-## trainer, helper, gatekeeper, online, arena, duel_pit, kingdom_bank.
+## trainer, helper, combat_master, gatekeeper, online, arena, duel_pit, kingdom_bank.
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -44,6 +44,7 @@ func _initialize() -> void:
 	roster.slots[0] = c
 	roster.save()
 	Screen.courtyard_slot = 0
+	KingdomTour.mark_offered()
 	Courtyard.roster_path = SAVE
 	get_root().size = Vector2i(1280, 720)
 	Courtyard.arrive_at = _spot

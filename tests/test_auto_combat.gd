@@ -25,7 +25,6 @@ func _check(ok: bool, what: String) -> void:
 
 func _config() -> SimConfig:
 	var c: SimConfig = CONFIG.duplicate()
-	c.auto_combat = true
 	c.free_attack_stamina = true
 	c.arena_half_width = 2000
 	c.arena_half_height = 2000
@@ -52,7 +51,7 @@ func _duel(player: FighterStats, gap_px: int, seed_value := 3, with_specials := 
 	return sim
 
 
-func _step(sim: CombatSim, ticks: int, input := SimInput.new()) -> Array[Dictionary]:
+func _step(sim: CombatSim, ticks: int, input := _in()) -> Array[Dictionary]:
 	var seen: Array[Dictionary] = []
 	for k in ticks:
 		sim.step([input] as Array[SimInput])
@@ -83,7 +82,7 @@ func _run() -> void:
 	var unique: ActionData = cd.weapon_of(cd.fighters[0]).unique
 	var last_serial := -1
 	for k in 900:
-		cd.step([SimInput.new()] as Array[SimInput])
+		cd.step([_in()] as Array[SimInput])
 		var f := cd.fighters[0]
 		if f.action == unique and f.action_serial != last_serial:
 			last_serial = f.action_serial
@@ -95,7 +94,7 @@ func _run() -> void:
 
 	# The stick walks during an attack, at the walking share of the speed.
 	var walk := _duel(HAMMER, 20, 3, false)
-	var down := SimInput.new()
+	var down := _in()
 	down.move_dir = 2
 	var moved := false
 	for k in 120:
@@ -108,7 +107,7 @@ func _run() -> void:
 
 	# The dash stays manual: pressing it dashes, and costs Stamina.
 	var dash := _duel(HAMMER, 300)
-	var press := SimInput.new()
+	var press := _in()
 	press.dodge = true
 	dash.step([press] as Array[SimInput])
 	var after := dash.fighters[0]
@@ -121,7 +120,7 @@ func _run() -> void:
 	_step(busy, 40)
 	_check(busy.fighters[0].status == FighterState.Status.ACTION and busy.fighters[0].action.kind == ActionData.Kind.ATTACK,
 		"mid attack before the parry")
-	var par := SimInput.new()
+	var par := _in()
 	par.defense = true
 	busy.step([par] as Array[SimInput])
 	var pf := busy.fighters[0]
@@ -129,7 +128,7 @@ func _run() -> void:
 	var supered := _duel(HAMMER, 20, 3, true)
 	_step(supered, 40)
 	supered.fighters[0].super_milli = 10000000
-	var sup := SimInput.new()
+	var sup := _in()
 	sup.super_move = true
 	sup.move_dir = 2
 	var started := false
@@ -156,7 +155,7 @@ func _run() -> void:
 	var paid_ctl := _duel(HAMMER, 20, 3, false)
 	paid_ctl.config.free_attack_stamina = false
 	for k in 600:
-		paid_ctl.step([SimInput.new()] as Array[SimInput])
+		paid_ctl.step([_in()] as Array[SimInput])
 		var pf2 := paid_ctl.fighters[0]
 		if pf2.action == pu and pf2.action_tick == 0 and pf2.stamina_milli + 0 < floor_milli - paid_ctl.stamina_cost_milli(pf2, pu):
 			low = false
@@ -177,7 +176,7 @@ func _run() -> void:
 	t.ai_attack_interval = 1000000
 	t.team = 2
 	plain.add_fighter(t, Vector2i(60, 0), 6)
-	_step(plain, 60)
+	_step(plain, 60, SimInput.new())
 	_check(plain.fighters[0].status == FighterState.Status.FREE, "off: no auto attacks")
 
 	# Deterministic: the same start gives the same fight.
@@ -195,3 +194,10 @@ func _run() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
+
+
+## An input that plays the Survivor preset (Combo, Unique and Specials by themselves).
+func _in() -> SimInput:
+	var i := SimInput.new()
+	i.auto_flags = AutoFlags.SURVIVOR
+	return i

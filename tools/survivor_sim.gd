@@ -22,7 +22,6 @@ func _init() -> void:
 			"walk": walk = kv[1] != "0"
 	var run_config: SurvivorConfig = load("res://data/survivors/survivor_config.tres")
 	var config: SimConfig = (load("res://data/sim_config.tres") as SimConfig).duplicate()
-	config.auto_combat = true
 	config.free_attack_stamina = true
 	config.arena_half_width = run_config.field_half_px
 	config.arena_half_height = run_config.field_half_px
@@ -31,7 +30,7 @@ func _init() -> void:
 	var cards := SurvivorCards.new(SurvivorCards.sample_character(StringName(archetype), maxi(level, 1)), run_config, seed_value)
 	sim.add_fighter(cards.stats(), Vector2i.ZERO, 2)
 	var run := SurvivorRun.new(run_config, sim, seed_value)
-	var input := SimInput.new()
+	var input := _in()
 	var started := Time.get_ticks_usec()
 	var window := Time.get_ticks_usec()
 	for t in seconds * 60:
@@ -87,3 +86,10 @@ func _kite(sim: CombatSim) -> int:
 		return Facing.NONE
 	var d := me.pos - near.pos
 	return Facing.from_offset(d.x, d.y)
+
+
+## An input that plays the Survivor preset (Combo, Unique and Specials by themselves).
+func _in() -> SimInput:
+	var i := SimInput.new()
+	i.auto_flags = AutoFlags.SURVIVOR
+	return i

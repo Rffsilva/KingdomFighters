@@ -69,3 +69,5 @@ Every knob lives in `data/survivors/survivor_config.tres` (`SurvivorConfig`). Th
 ## Later
 
 - Character portraits on the cards for stat cards; a run summary page with damage per Skill.
+
+> **2026-11-01:** auto combat is no longer Survivor mode's own: the Combo, Unique, Specials, Super and Ultimate are automated by the account's **Combat options** in every mode (the Survivor preset is what a run did before). See [combat-options.md](combat-options.md).

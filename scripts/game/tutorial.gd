@@ -209,7 +209,10 @@ func _physics_process(_delta: float) -> void:
 			if state.reset.pressed and has_demo():
 				play_demo()
 				return
-			var done := runner.step(bindings.sim_input(state))
+			# The lessons are played by hand whatever the Combat options say.
+			var lesson_input := bindings.sim_input(state)
+			lesson_input.auto_flags = 0
+			var done := runner.step(lesson_input)
 			view.on_step(runner.sim.events)
 			_step_ticks += 1
 			if done:

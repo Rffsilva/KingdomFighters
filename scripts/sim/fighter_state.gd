@@ -173,6 +173,8 @@ var moveset_off: WeaponData
 var ai_mode := 0
 ## Ticks left before the AI picks its next attack.
 var ai_cooldown := 0
+## Combat options (AutoFlags) this fighter's input carried on the last tick.
+var auto_flags := 0
 ## Auto combat (AutoCombat): ticks before the Unique goes off again.
 var auto_unique_ticks := 0
 ## The attack the AI is closing in to use.

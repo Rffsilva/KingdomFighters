@@ -166,10 +166,9 @@ extends Resource
 @export var loot: LootConfig
 
 @export_group("Survivor mode (docs/design/survivors.md)")
-## Auto combat: fighters that play from input (not the AI) fire their Combo,
-## Unique and Specials by themselves at the nearest opponent in range
-## (AutoCombat). Only a Survivors run turns it on.
-@export var auto_combat := false
+## Auto combat (Combat options, AutoFlags): a fighter whose input names kinds
+## of attack to automate fires them by themselves at the nearest opponent in
+## range (AutoCombat).
 ## Opponents farther than this (pixels, edge to edge) are never aimed at.
 @export var auto_combat_range := 460
 ## Self buffs and heals with no reach go off when an opponent is this close.

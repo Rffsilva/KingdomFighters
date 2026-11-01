@@ -107,6 +107,11 @@ extends Resource
 ## server walls don't list him).
 @export var helper := Rect2i(-330, -300, 60, 24)
 
+## The Combat Master (2026-11-01), a figure in the open ground between the well
+## and the training pen, who sets the Combat options (combat_master.gd). Not
+## solid, like the Helper (Online's server walls don't list him).
+@export var combat_master := Rect2i(120, 200, 60, 24)
+
 ## The Wardrobe (2026-10-28), east of the Helper: opens the Characters
 ## screen to pick, edit or create a character (wardrobe in characters_screen.gd).
 ## Not solid, like the Helper (Online's server walls don't list it).
@@ -136,6 +141,7 @@ extends Resource
 @export var spawn_trainer := Vector2i(-812, 530)
 @export var spawn_helper := Vector2i(-300, -250)
 @export var spawn_wardrobe := Vector2i(-200, -250)
+@export var spawn_combat_master := Vector2i(150, 250)
 
 
 ## The x of the middle of each yard's door, west to east, with the id of the
@@ -181,6 +187,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"trainer", "name": "Trainer", "area": trainer.grow(reach / 2)},
 		{"id": &"helper", "name": "Helper", "area": helper.grow(reach / 2)},
 		{"id": &"wardrobe", "name": "Wardrobe", "area": wardrobe.grow(reach / 2)},
+		{"id": &"combat_master", "name": "Combat Master", "area": combat_master.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
