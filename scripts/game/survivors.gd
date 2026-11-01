@@ -1,5 +1,5 @@
 extends Node2D
-## Kingdom Survivors (docs/design/survivors.md): a 20 minute run on open
+## Survivor mode (docs/design/survivors.md): a 20 minute run on open
 ## ground against endless monsters of the six races, act by act, a boss at
 ## the end of each. The player only moves, dashes, parries and fires the Super
 ## and Ultimate: the kit fights by itself (AutoCombat). Kills drop soul shards;
@@ -14,7 +14,7 @@ const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const LOOKS: DungeonLooks = preload("res://art/style/dungeon_looks.tres")
-const MAIN_MENU := "res://scenes/main_menu.tscn"
+const COURTYARD := "res://scenes/courtyard.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
@@ -74,7 +74,7 @@ func _ready() -> void:
 	var slot := CharactersScreen.courtyard_slot
 	character = roster.slots[slot] if slot >= 0 and slot < roster.slots.size() else null
 	if character == null:
-		open_scene.call(MAIN_MENU)
+		open_scene.call(COURTYARD)
 		return
 	view = ArenaView.new()
 	view.bindings = bindings
@@ -426,7 +426,7 @@ func finish(result: String) -> void:
 
 func leave() -> void:
 	get_tree().paused = false
-	open_scene.call(MAIN_MENU)
+	open_scene.call(COURTYARD)
 
 
 # --- Drawing ---

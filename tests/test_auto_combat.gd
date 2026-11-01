@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless tests for auto combat (Kingdom Survivors, docs/design/survivors.md):
+## Headless tests for auto combat (Survivor mode, docs/design/survivors.md):
 ## the Combo, Unique and Specials fire by themselves at the nearest opponent in
 ## range, the Unique waits out its cooldown, the stick still walks during an
 ## attack, the dash and the parry stay manual, attacks cost no Stamina, and it

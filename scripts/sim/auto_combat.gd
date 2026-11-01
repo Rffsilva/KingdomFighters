@@ -1,6 +1,6 @@
 class_name AutoCombat
 extends RefCounted
-## Auto combat (Kingdom Survivors, docs/design/survivors.md): a fighter that
+## Auto combat (Survivor mode, docs/design/survivors.md): a fighter that
 ## plays from input only moves, dashes, parries or blocks and fires its Super
 ## and Ultimate; its Combo, Unique and Specials go off by themselves at the
 ## nearest opponent their range reaches. Read from the sim's state only, so

@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless tests for Kingdom Survivors (docs/design/survivors.md): the run
+## Headless tests for Survivor mode (docs/design/survivors.md): the run
 ## director (monsters in the ring, weaker horde stats, kills, shards and run
 ## levels, slots reused, the act's boss and the next act, the last boss's
 ## death wins, falling ends it), the cards (drawn by kind, one per Skill,
@@ -230,7 +230,7 @@ func _scene() -> void:
 	_check(after.level > hero.level or after.xp > hero.xp, "the run's XP goes to the character")
 	_check(int(after.quest_flags.get("survivors_runs", 0)) == 1, "the run is counted")
 	scene.leave()
-	_check(opened.has(Survivors.MAIN_MENU), "leaving goes back to the main menu")
+	_check(opened.has(Survivors.COURTYARD), "leaving goes back to the courtyard")
 	scene.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))

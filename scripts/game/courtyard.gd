@@ -33,14 +33,16 @@ const Blacksmith := preload("res://scripts/game/celestial_blacksmith.gd")
 const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 const DUNGEON := "res://scenes/dungeon.tscn"
-const ARENA := "res://scenes/arena.tscn"
+## The Survive door (the Arena door until 2026-11-01): a Survivor mode run
+## (docs/design/survivors.md).
+const SURVIVORS := "res://scenes/survivors.tscn"
 const DUEL_PIT := "res://scenes/duel_pit.tscn"
 const ONLINE_SCENE := "res://scenes/online.tscn"
 ## The courtyard's walking speed Increase (2026-10-29: +25% on a fight speed of 260 px/s = 325; was +50% on 173). A courtyard
 ## number: fights, duels and the pen keep the sim's speed.
 const WALK_SPEED_INCREASE_PERCENT := 25
 const CHARACTERS := "res://scenes/characters.tscn"
-const YARD_PLACES := {&"online": "Online yard", &"arena": "Arena yard", &"duel_pit": "Duel Pit yard",
+const YARD_PLACES := {&"online": "Online yard", &"arena": "Survive yard", &"duel_pit": "Duel Pit yard",
 	&"dungeon": "Gate hall"}
 const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 const TOUR: KingdomTour = preload("res://data/tutorial/kingdom_tour.tres")
@@ -383,8 +385,9 @@ func staging_party() -> Array[Dictionary]:
 	return out
 
 
-## Why the Arena can't be entered now, or "". Open since 2026-10-27, when it
-## became the wave Arena (arena.gd).
+## Why the Survive door can't be entered now, or "". Open always in Kingdom
+## mode: it starts a Survivor mode run (survivors.gd; the wave Arena until
+## 2026-11-01).
 func arena_blocked() -> String:
 	return ""
 
@@ -413,7 +416,7 @@ func moved_to(_at: StringName) -> void:
 	pass
 
 
-## Uses a spot: the Arena door opens the Arena, the Dungeon door and the hall's
+## Uses a spot: the Survive door's Warden starts a Survivor mode run, the Dungeon door and the hall's
 ## stairs lead between the courtyard and the gate hall, the Gatekeeper and
 ## the chest open their menus (the courtyard waits while one is open).
 func use_spot(id: StringName) -> void:
@@ -426,7 +429,7 @@ func use_spot(id: StringName) -> void:
 			else:
 				get_tree().paused = false
 				arrive_at = &"arena"
-				get_tree().change_scene_to_file(ARENA)
+				get_tree().change_scene_to_file(SURVIVORS)
 		&"duel_pit":
 			var why := arena_blocked()
 			if why != "":
@@ -919,7 +922,7 @@ func staging_text() -> String:
 func _spot_text(id: StringName) -> String:
 	match id:
 		&"arena":
-			return "Speak to the Arena Master"
+			return "Speak to the Warden: start a Survivor mode run"
 		&"duel_pit":
 			return "Speak to the Pit Marshal"
 		&"online":

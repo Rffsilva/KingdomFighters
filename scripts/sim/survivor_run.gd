@@ -1,6 +1,6 @@
 class_name SurvivorRun
 extends RefCounted
-## Plays a Kingdom Survivors run (docs/design/survivors.md) in a CombatSim:
+## Plays a Survivor mode run (docs/design/survivors.md) in a CombatSim:
 ## monsters of the act's race keep coming in a ring around the player, packs
 ## of Champions and Elites, a Race Fighter mid-act and the act's boss at its
 ## end; kills drop soul shards that buy run levels; the last boss's death wins.

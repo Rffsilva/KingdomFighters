@@ -165,7 +165,7 @@ extends Resource
 ## Potions and gold on the floor (docs/design/loot-drops.md). Empty = nothing drops.
 @export var loot: LootConfig
 
-@export_group("Kingdom Survivors (docs/design/survivors.md)")
+@export_group("Survivor mode (docs/design/survivors.md)")
 ## Auto combat: fighters that play from input (not the AI) fire their Combo,
 ## Unique and Specials by themselves at the nearest opponent in range
 ## (AutoCombat). Only a Survivors run turns it on.

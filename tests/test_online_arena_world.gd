@@ -408,7 +408,11 @@ func _scenes() -> void:
 	step.call(5)
 	_check(yard.arena_party().size() == 2, "the Arena Master's menu counts both players in the yard")
 	_check(yard.staging_party().size() == 1, "and the gate hall none of them")
+	# Since 2026-11-01 the Survive door's Warden only says Survivor mode is solo
+	# (docs/design/survivors.md); the party Arena below is kept, reached here directly.
 	yard.use_spot(&"arena")
+	_check(not yard.desk.visible, "the Warden doesn't open the party Arena any more")
+	yard._open_desk()
 	_check(yard.desk.visible and yard.desk.party.size() == 2, "the Arena Master's menu opens over the courtyard")
 	yard.desk.pick_race(1)
 	yard.desk._on_start()

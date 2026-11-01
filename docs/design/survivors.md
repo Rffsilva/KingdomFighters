@@ -1,8 +1,14 @@
-# Kingdom Survivors
+# Survivor mode
 
 Decided 2026-11-01. Ricardo: "do the best survivors type game you can with the assets and philosophy we described until now", after describing it as: keep the whole game, but fight like a survivors game, with every attack, Unique and stat still there, used automatically when enemies are in range; the player only moves, and keeps the dash and the parry. Every number here is **Proposed**: Claude picked them, Ricardo hasn't confirmed them.
 
-The Kingdom, dungeons, Arena, Versus, Training Room and Tutorial are unchanged. Survivors is a new mode, the first entry of the main menu (**Survive**).
+**Survivor mode** is reached through the **Survive door** in the keep's wall (the Arena door until 2026-11-01; its handler, the Warden, starts a run with the character you play). Leaving a run brings you back to the courtyard by that door. The game is still Kingdom Fighters, and the main menu is unchanged.
+
+- **The wave Arena is retired** (2026-11-01, Ricardo: "arena should be now called survive"): no door leads to it. Its code (`arena.gd`, `ArenaWaves`, the online party Arena `arena_party.gd`, `ArenaGame`, `OnlineArena`, `ArenaKeeper`) and tests stay until it is removed or reused for co-op runs.
+- **Online mode**: Survivor mode is solo for now. In an Online Kingdom the Warden says so and points to your own Kingdom; the online party Arena is closed.
+- **Quests**: the three Arena quests of the main chain are now Survivor mode goals (same ids): last 2 minutes, last 5 minutes, last 7 minutes in one run (`survivors_best_seconds`).
+
+The dungeons, Versus, Training Room and Tutorial are unchanged.
 
 ## The run
 

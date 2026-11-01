@@ -1,6 +1,6 @@
 class_name SurvivorCards
 extends RefCounted
-## The cards of a Kingdom Survivors run level (docs/design/survivors.md): learn
+## The cards of a Survivor mode run level (docs/design/survivors.md): learn
 ## a Special, upgrade a carried Skill, train a stat, Magnet or Second Breath.
 ## Works on a copy of the character (`sheet`) that is never saved: what the
 ## cards give lasts for the run. `stats()` builds the fighter the run plays.

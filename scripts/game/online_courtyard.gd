@@ -121,7 +121,7 @@ func use_spot(id: StringName) -> void:
 		_use_mark(CourtyardLayout.duel_mark_of(id))
 		return
 	if id == &"arena":
-		_open_desk()
+		_say(arena_blocked())
 		return
 	if id == &"stands":
 		_sit(not watching)
@@ -275,9 +275,10 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 	open_scene.call(DUNGEON)
 
 
-## The Arena Master takes the party in his yard into the pit (arena_party.gd).
+## Survivor mode is solo for now (docs/design/survivors.md): the online
+## party Arena (arena_party.gd) is closed since the Survive door replaced it.
 func arena_blocked() -> String:
-	return ""
+	return "Survivor mode is solo for now: play it from the Survive door of your own Kingdom."
 
 
 ## Online mode's real duels start on the marks of the Duel Pit yard and of the dueling ground.

@@ -21,17 +21,19 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
-## Kingdom Survivors (see [design/survivors.md](design/survivors.md))
-- [ ] **Survivors balance pass with play time** (added 2026-11-01, thread "Kingdom Survivors"; design: [design/survivors.md](design/survivors.md#numbers)): every number is Proposed and was tuned only with the headless bot (`tools/survivor_sim.gd`), which never dashes or parries. Play runs with several archetypes and levels and retune the horde percents, monster levels, packs, shard costs and Race Fighter timing.
+## Survivor mode (see [design/survivors.md](design/survivors.md))
+- [ ] **Survivors balance pass with play time** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md#numbers)): every number is Proposed and was tuned only with the headless bot (`tools/survivor_sim.gd`), which never dashes or parries. Play runs with several archetypes and levels and retune the horde percents, monster levels, packs, shard costs and Race Fighter timing.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
-- [ ] **Survivors run speed on the web build** (added 2026-11-01, thread "Kingdom Survivors"; design: [design/survivors.md](design/survivors.md#numbers)): a level 25 run takes about 3.2 ms a frame on desktop with ~25 monsters alive and up to 50 late; measure the web export late in a run and lower `alive_end` or speed up the sim's hit checks if it drops frames.
+- [ ] **Survivors run speed on the web build** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md#numbers)): a level 25 run takes about 3.2 ms a frame on desktop with ~25 monsters alive and up to 50 late; measure the web export late in a run and lower `alive_end` or speed up the sim's hit checks if it drops frames.
   **Status:** ready · **Size:** S · **Waiting for:** nothing
-- [ ] **Online co-op Survivors runs** (added 2026-11-01, thread "Kingdom Survivors"; design: [design/survivors.md](design/survivors.md#later)): the director is deterministic; it needs its state saved and loaded for rollback (like `DungeonRunner.save`), the cards picked as inputs, and a lobby.
+- [ ] **Remove or reuse the retired wave Arena** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md)): no door leads to `arena.gd` or the online party Arena any more; delete them (scenes, `ArenaWaves`, `ArenaGame`, `OnlineArena`, `ArenaKeeper`, server pieces, tests) or reuse the party machinery for co-op Survivor runs.
+  **Status:** blocked · **Size:** M · **Waiting for:** Online co-op Survivors runs
+- [ ] **Online co-op Survivors runs** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md#later)): the director is deterministic; it needs its state saved and loaded for rollback (like `DungeonRunner.save`), the cards picked as inputs, and a lobby.
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** Do you want co-op Survivors runs? Recommended: yes, from the Herald's yard, after the solo balance pass.
-- [ ] **Survivors run boons with sim hooks** (added 2026-11-01, thread "Kingdom Survivors"; design: [design/survivors.md](design/survivors.md#later)): move speed, area and cooldown cards, and an evolution step (a maxed Skill plus a stat card turns into a stronger version).
+- [ ] **Survivors run boons with sim hooks** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md#later)): move speed, area and cooldown cards, and an evolution step (a maxed Skill plus a stat card turns into a stronger version).
   **Status:** ready · **Size:** M · **Waiting for:** nothing
-- [ ] **Survivors Skill bar** (added 2026-11-01, thread "Kingdom Survivors"; design: [design/survivors.md](design/survivors.md#later)): in a run the Skill bar shows the first 2 Specials (marked AUTO) of up to 6 carried; show every carried Special with its Mana state, the Super and Ultimate with their buttons.
+- [ ] **Survivors Skill bar** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md#later)): in a run the Skill bar shows the first 2 Specials (marked AUTO) of up to 6 carried; show every carried Special with its Mana state, the Super and Ultimate with their buttons.
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 
 ## Combat rework (see [design/combat-rework.md](design/combat-rework.md))

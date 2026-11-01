@@ -1,5 +1,5 @@
 extends SceneTree
-## Plays a Kingdom Survivors run headless with a sample character that walks in a slow
+## Plays a Survivor mode run headless with a sample character that walks in a slow
 ## circle, and prints how it goes each 30 seconds (kills, run level, alive
 ## monsters, Health, ms a frame). For tuning docs/design/survivors.md:
 ##   godot --headless --path . --script res://tools/survivor_sim.gd -- archetype=barbarian seconds=180 level=10

@@ -1,5 +1,7 @@
 # The Arena (waves)
 
+> **Retired 2026-11-01**: the Arena door became the **Survive** door into Survivor mode ([survivors.md](survivors.md)); nothing leads to the wave Arena below any more. The Duel Pit (at the end) is unchanged.
+
 Decided by Ricardo 2026-10-27, built the same day (`scripts/game/arena.gd`, rules in `scripts/sim/arena_waves.gd`, numbers in `data/arena/arena_config.tres`, test `tests/test_arena.gd`). It replaced the 2026-10-25 duel pit. The Arena door in the Kingdom courtyard is open.
 
 ## What it is

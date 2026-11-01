@@ -1,5 +1,5 @@
 extends SceneTree
-## Screenshots of a Kingdom Survivors run (needs a window, not --headless):
+## Screenshots of a Survivor mode run (needs a window, not --headless):
 ## a sample character plays on its own, and frames are saved at a few
 ## moments, plus one of the run level cards.
 ##   godot --path . --script res://tools/survivor_shots.gd -- archetype=wizard level=10 out=/tmp/surv

@@ -1,6 +1,6 @@
 class_name SurvivorConfig
 extends Resource
-## The numbers of a Kingdom Survivors run (docs/design/survivors.md, all
+## The numbers of a Survivor mode run (docs/design/survivors.md, all
 ## Proposed): how long it lasts, its acts, how many monsters come and how
 ## fast, their levels, the soul shards they drop and the run levels those buy.
 ## SurvivorRun plays them.
