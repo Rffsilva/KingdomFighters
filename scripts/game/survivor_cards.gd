@@ -21,7 +21,18 @@ const COMBO := "combo"
 const UNIQUE := "unique"
 ## Axes that mean nothing for a weapon move.
 const NOT_FOR_WEAPONS := ["cost", "heal"]
-const WEIGHTS := {"empower": 7, "upgrade": 3, "stat": 3, "magnet": 1, "heal": 1}
+const WEIGHTS := {"empower": 7, "upgrade": 3, "stat": 3, "magnet": 1, "heal": 1, "boon": 3, "evolve": 2}
+## Run boons: not a Skill's, the whole fighter's. Their numbers are in
+## SurvivorConfig; the sim reads them through FighterStats.move_speed,
+## run_area_percent and run_recovery_percent.
+const BOONS := [
+	{"id": "speed", "name": "Fleet Foot", "text": "+%d%% movement speed"},
+	{"id": "area", "name": "Broad Strokes", "text": "+%d%% radius on every area attack"},
+	{"id": "recovery", "name": "Quickening", "text": "+%d%% Mana regeneration and Super gauge gain"},
+]
+## What an evolved Skill gains (SkillUpgrades.apply_fx).
+const EVOLVE_FX := {"damage": 50, "range": 20, "span": 20, "cost": -20}
+const STAT_OF_NAME := {"Str": 0, "Int": 1, "Dex": 2, "Spirit": 3, "Spd": 4}
 ## Empower cards: one per axis of the Skill star chart. `fx` is what one card
 ## adds (SkillUpgrades.apply_fx), `max` how many a Skill takes.
 const EMPOWER := [
@@ -46,6 +57,11 @@ var carried: Array[ActionData] = []
 var rng := RandomNumberGenerator.new()
 ## Empower cards taken: Skill file -> axis -> count.
 var empowered := {}
+## Boon cards taken: boon id -> count.
+var boons := {}
+## Skills evolved (by file) and stat cards taken (stat -> count).
+var evolved := {}
+var trained := {}
 
 
 func _init(character: CharacterSheet, run_config: SurvivorConfig, seed_value: int) -> void:
@@ -74,6 +90,9 @@ func stats() -> FighterStats:
 	if s.ultimate:
 		s.ultimate = _built(_source(s.ultimate))
 	_empower_weapon(s)
+	s.move_speed = s.move_speed * (100 + config.speed_boon_percent * int(boons.get("speed", 0))) / 100
+	s.run_area_percent = 100 + config.area_boon_percent * int(boons.get("area", 0))
+	s.run_recovery_percent = 100 + config.recovery_boon_percent * int(boons.get("recovery", 0))
 	s.special_slots = maxi(specials.size(), FighterStats.SPECIAL_SLOTS)
 	s.refill_on_ko = false
 	return s
@@ -87,7 +106,8 @@ func save() -> Dictionary:
 	var paths: Array = []
 	for a in carried:
 		paths.append(a.resource_path)
-	return {"sheet": sheet.to_dict(true), "carried": paths, "empowered": empowered.duplicate(true), "rng": rng.state,
+	return {"sheet": sheet.to_dict(true), "carried": paths, "empowered": empowered.duplicate(true),
+		"boons": boons.duplicate(), "evolved": evolved.duplicate(), "trained": trained.duplicate(), "rng": rng.state,
 		"seed": rng.seed}
 
 
@@ -98,6 +118,9 @@ func load(state: Dictionary) -> void:
 		if ResourceLoader.exists(path):
 			carried.append(ResourceLoader.load(path))
 	empowered = state.empowered.duplicate(true)
+	boons = state.get("boons", {}).duplicate()
+	evolved = state.get("evolved", {}).duplicate()
+	trained = state.get("trained", {}).duplicate()
 	rng.seed = state.seed
 	rng.state = state.rng
 
@@ -128,6 +151,8 @@ func _built(skill: ActionData) -> ActionData:
 	for e in EMPOWER:
 		for k in int(taken.get(e.axis, 0)):
 			SkillUpgrades.add_fx(fx, e.fx)
+	if evolved.has(skill.data_path()):
+		SkillUpgrades.add_fx(fx, EVOLVE_FX)
 	if fx.is_empty():
 		return skill
 	return SkillUpgrades.from_fx(skill, fx, picks)
@@ -270,6 +295,10 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 			sheet.specials.append(a)
 		var picks := sheet.upgrade_picks(a)
 		if SkillUpgrades.finished(picks):
+			if can_evolve(a):
+				out.append({"kind": "evolve", "key": "evolve:" + a.resource_path, "skill": a, "slot": a.data_path(),
+					"title": "Evolve %s" % a.display_name,
+					"text": "+%d%% damage, +%d%% range, +%d%% area, %d%% Mana cost" % [EVOLVE_FX.damage, EVOLVE_FX.range, EVOLVE_FX.span, EVOLVE_FX.cost]})
 			continue
 		for id in SkillUpgrades.choices(picks):
 			var n := SkillUpgrades.node(a, id)
@@ -283,6 +312,10 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 			continue
 		out.append({"kind": "stat", "key": "stat%d" % k, "stat": k,
 			"title": "+%d %s" % [config.stat_points, CharacterSheet.STAT_NAMES[k]], "text": STAT_TEXT[k]})
+	for b in BOONS:
+		if int(boons.get(b.id, 0)) < config.boon_max:
+			out.append({"kind": "boon", "key": "boon:" + b.id, "boon": b.id, "title": b.name,
+				"text": b.text % _boon_step(b.id)})
 	if pull_bonus_px < config.magnet_step_px * 5:
 		out.append({"kind": "magnet", "key": "magnet", "title": "Magnet",
 			"text": "Soul shards fly to you from %d px farther." % config.magnet_step_px})
@@ -323,6 +356,43 @@ func apply(card: Dictionary) -> bool:
 			return sheet.pick_upgrade(a, card.node)
 		"stat":
 			sheet.stats[card.stat] += config.stat_points
+			trained[card.stat] = int(trained.get(card.stat, 0)) + 1
+			return true
+		"boon":
+			boons[card.boon] = int(boons.get(card.boon, 0)) + 1
+			return true
+		"evolve":
+			evolved[card.slot] = true
+			return true
+	return false
+
+
+func _boon_step(id: String) -> int:
+	match id:
+		"speed":
+			return config.speed_boon_percent
+		"area":
+			return config.area_boon_percent
+	return config.recovery_boon_percent
+
+
+## Whether the carried Skill `a` (tree finished) may evolve: not yet evolved,
+## enough Empower cards on it, and a stat card taken in a stat it needs (any
+## stat for a Skill that needs none).
+func can_evolve(a: ActionData) -> bool:
+	var path := a.data_path()
+	if evolved.has(path):
+		return false
+	var taken := 0
+	for n in (empowered.get(path, {}) as Dictionary).values():
+		taken += int(n)
+	if taken < config.evolve_empower_cards:
+		return false
+	var needs := a.requirements()
+	if needs.is_empty():
+		return not trained.is_empty()
+	for pair in needs:
+		if trained.has(STAT_OF_NAME[pair[0]]):
 			return true
 	return false
 

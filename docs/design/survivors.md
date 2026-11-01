@@ -45,6 +45,8 @@ The dungeons, Versus, Training Room and Tutorial are unchanged.
   - **Empower a Skill** (Specials, Super and Ultimate you carry, and the weapon's **Combo** (all its hits) and **Unique**; they take no Cost or Heal cards, and Spread widens a swing's cone): one card per axis of the star chart, only for axes the Skill has, a few times each (`SurvivorCards.EMPOWER`, baked into the Skill like an upgrade, `SkillUpgrades.apply_fx` keys `damage`, `startup` / `recovery`, `range`, `span`, `hitstun`, `poise`, `duration`, `knock`, `cost`, `heal`): Power +15% damage, Haste (1 frame sooner, 2 less recovery), Reach +15% (reach, shot speed, seek), Spread +15% area, Stagger +4 hitstun, Breaker (poise one step), Lingering +25% (shots, zones, statuses), Impact +30% knockback, Efficient -15% Mana, Vital +20% heal.
   - **Upgrade a Skill** you carry (the next node of its upgrade tree: tier I, tier II, then a Mutation; `SkillUpgrades`).
   - **Train a stat**: +4 in a stat **the character already has points in** (the usual stat rules, diminishing returns included).
+  - **Boons** (built 2026-11-01, numbers Proposed, `SurvivorCards.BOONS`, up to 5 each): **Fleet Foot** +8% movement speed, **Broad Strokes** +10% radius on every area attack (`FighterStats.run_area_percent`, read by `CombatSim.area_radius_of`), **Quickening** +15% Mana regeneration and Super gauge gain (`run_recovery_percent`). Weight 3 against the other kinds.
+  - **Evolve a Skill** (built 2026-11-01, weight 2): a carried Skill with its upgrade tree finished, 3 Empower cards on it and a stat card taken in a stat it needs (any stat for a Skill that needs none) offers an Evolve card once: +50% damage, +20% range, +20% area, -20% Mana cost, baked in like the other cards (`SurvivorCards.EVOLVE_FX`, `can_evolve`).
   - **Magnet**: +40 px pull radius (5 at most). **Second Breath**: heal 50% of max Health (offered below 70% Health).
   - The cards are drawn from the run's own seeded random numbers. Your Health keeps its share of the max when stats change it.
 - Nothing from the run's cards stays on the character: they last for the run only.
@@ -66,6 +68,4 @@ Every knob lives in `data/survivors/survivor_config.tres` (`SurvivorConfig`). Th
 
 ## Later
 
-- Run-only boons that need sim hooks (move speed, area, cooldown cuts) and a weapon-evolution step like the genre's.
-- The Skill bar shows the first 2 carried Specials (marked AUTO), not all of them.
 - Character portraits on the cards for stat cards; a run summary page with damage per Skill.
