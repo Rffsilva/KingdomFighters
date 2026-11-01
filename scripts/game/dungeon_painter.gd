@@ -11,6 +11,10 @@ const WALL_HEIGHT := 22.0
 const SPIKE_HEIGHT := 22.0
 ## How much of a room kind's color tints its floor.
 const TINT := 0.16
+## The exit gate's height in screen pixels (the pillar model's), and how long its portcullis
+## takes to rise once the dungeon is cleared (ticks).
+const GATE_HEIGHT := 180.0
+const OPEN_TICKS := 90
 ## Extra screen pixels drawn past the edge, so nothing pops in.
 const MARGIN := 80.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
@@ -38,6 +42,8 @@ var party := false
 var own_seat := -1
 var _walls: Array[Rect2i] = []
 var _tile_colors := PackedColorArray()
+## The sim tick the exit gate was first seen open (-1 while shut), for its opening animation.
+var _open_since := -1
 
 
 func _init(dungeon: DungeonMap, art: ArtStyle, arena_view: ArenaView, game_sim: CombatSim,
@@ -238,45 +244,56 @@ func _draw_bars(canvas: CanvasItem, a: Vector2, c: Vector2) -> void:
 			look.wall_line, 2.0)
 
 
-## The giant exit gate of the last room: two stone pillars, an arch and a doorway that
-## stays dark until the dungeon is cleared and then glows. It spans the players' spots
+## The giant exit gate of the last room: two stone pillars and a lintel (low-poly props), a
+## portcullis over a doorway that stays dark and shut until the dungeon is cleared, then
+## rises (OPEN_TICKS) and leaves the doorway glowing. It spans the players' spots
 ## (`low` to `high`, pixels), its mouth along the wall they stand by.
 func _draw_gate(canvas: CanvasItem, low: Vector2i, high: Vector2i) -> void:
+	var ready: bool = runner != null and runner.chests_ready()
+	# The opening starts the first time the gate is seen open (a rollback to before it shuts it again).
+	if not ready or _open_since > sim.tick:
+		_open_since = -1
+	elif _open_since < 0:
+		_open_since = sim.tick
 	var a := at(Vector2(low))
 	var c := at(Vector2(high))
 	var mid := (a + c) / 2.0 + Vector2(0, 10)
 	var half := maxf(absf(c.x - a.x) / 2.0 + 70.0, 90.0)
-	var height := 190.0
+	var height := GATE_HEIGHT
 	if not _on_screen(mid - Vector2(half, height), mid + Vector2(half, 20)):
 		return
-	var ready: bool = runner != null and runner.chests_ready()
+	var rise := gate_rise(sim.tick - _open_since) if ready and _open_since >= 0 else 0.0
 	var pulse := 0.5 + 0.5 * sin(sim.tick * 0.08)
-	var stone := style.stone_light.lightened(0.3)
-	var shade := style.stone_light
-	var pillar_w := 34.0
 	var left := mid.x - half
 	var right := mid.x + half
 	var top := mid.y - height
-	# The doorway: dark, or a glow of the dungeon's grace once the way out is open.
+	var pillar_w := 34.0
+	# The doorway: dark, shut by the portcullis; as it rises the dungeon's grace glows behind.
 	var inner := Rect2(Vector2(left + pillar_w, top + 40.0), Vector2(half * 2.0 - pillar_w * 2.0, height - 40.0))
 	canvas.draw_rect(inner, style.void_color)
-	if ready:
-		var glow := Color(style.grace, 0.35 + 0.3 * pulse)
-		canvas.draw_rect(inner, glow)
+	if rise > 0.0:
+		var glow_strength := rise * (0.35 + 0.3 * pulse)
+		canvas.draw_rect(inner, Color(style.grace, glow_strength))
 		canvas.draw_rect(Rect2(inner.position + Vector2(inner.size.x * 0.2, 0), Vector2(inner.size.x * 0.6, inner.size.y)),
-			Color(style.grace_pale, 0.25 + 0.25 * pulse))
-	# Pillars, with a lighter face on the front edge, and a lintel with a keystone.
-	for x in [left, right - pillar_w]:
-		canvas.draw_rect(Rect2(Vector2(x, top + 14.0), Vector2(pillar_w, height - 14.0)), shade)
-		canvas.draw_rect(Rect2(Vector2(x + 4.0, top + 14.0), Vector2(pillar_w * 0.45, height - 14.0)), stone)
-		canvas.draw_rect(Rect2(Vector2(x - 6.0, mid.y - 14.0), Vector2(pillar_w + 12.0, 14.0)), shade)
-		canvas.draw_rect(Rect2(Vector2(x - 6.0, top + 4.0), Vector2(pillar_w + 12.0, 14.0)), stone)
-	canvas.draw_rect(Rect2(Vector2(left - 6.0, top), Vector2(half * 2.0 + 12.0, 44.0)), shade)
-	canvas.draw_rect(Rect2(Vector2(left - 6.0, top), Vector2(half * 2.0 + 12.0, 12.0)), stone)
-	canvas.draw_colored_polygon(PackedVector2Array([Vector2(mid.x - 26.0, top + 44.0), Vector2(mid.x + 26.0, top + 44.0),
-		Vector2(mid.x, top + 70.0)]), stone)
-	canvas.draw_rect(Rect2(Vector2(mid.x - 22.0, top + 14.0), Vector2(44.0, 22.0)), style.grace_dark if ready else style.iron)
-	canvas.draw_rect(Rect2(Vector2(left - 6.0, top), Vector2(half * 2.0 + 12.0, 44.0)), style.ink, false, 2.0)
+			Color(style.grace_pale, rise * (0.25 + 0.25 * pulse)))
+	if rise < 1.0:
+		# The grille slides up behind the lintel: what is left of it hangs from the top.
+		var tex := TerrainArt.texture("prop_portcullis")
+		var shown := 1.0 - rise
+		canvas.draw_texture_rect_region(tex, Rect2(inner.position, Vector2(inner.size.x, inner.size.y * shown)),
+			Rect2(0.0, tex.get_height() * rise, tex.get_width(), tex.get_height() * shown), TerrainArt.tint(style.iron))
+	var stone := style.stone_light.lightened(0.15)
+	for x in [left + pillar_w / 2.0, right - pillar_w / 2.0]:
+		TerrainArt.draw_prop(canvas, "prop_exit_pillar", Vector2(x, mid.y), stone)
+	var lintel_scale := Vector2((half * 2.0 + 12.0) / 100.0, 1.0)
+	TerrainArt.draw_prop(canvas, "prop_exit_lintel", Vector2(mid.x, top + 44.0), stone, lintel_scale)
+	canvas.draw_rect(Rect2(Vector2(mid.x - 5.0, top + 18.0), Vector2(10.0, 10.0)), style.grace_dark if rise >= 1.0 else style.iron)
+
+
+## How far the gate has risen `ticks` after it was seen open: 0 shut to 1 open, easing out.
+static func gate_rise(ticks: int) -> float:
+	var t := clampf(float(ticks) / float(OPEN_TICKS), 0.0, 1.0)
+	return 1.0 - (1.0 - t) * (1.0 - t)
 
 
 ## One player's spot at the gate: a ring on the floor that breathes once the way out is

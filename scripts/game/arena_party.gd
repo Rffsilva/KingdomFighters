@@ -228,6 +228,7 @@ func _finish(result: String) -> void:
 	_bank_local_xp()
 	_left = true
 	online.link.leave_descent()
+	RunLoot.push_none("Arena", 0, xp_gained, levels_gained, "The party fell in round %d. The loot is lost, the XP is kept." % (waves.rounds_cleared + 1))
 
 
 ## Whether a walk out now opens the chest of the last round cleared: after a
@@ -250,6 +251,7 @@ func _walk_out() -> bool:
 	outcome = "left"
 	_report_to_server()
 	_bank_local_xp()
+	RunLoot.push_none("Arena", 0, xp_gained, levels_gained, "You left the party's Arena in round %d. The loot is lost, the XP is kept." % (waves.rounds_cleared + 1))
 	online.link.leave_descent()
 	_go_back_online()
 	return true
@@ -276,10 +278,10 @@ func _open_chest(rounds: int) -> void:
 	var result := account.receive(loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	waves.kill_xp[me] += chest_xp
-	var levels := _bank_local_xp()
-	SoundPlayer.sfx(&"chest_open")
+	_bank_local_xp()
 	online.link.leave_descent()
-	reveal.show_loot(loot, result, chest_xp, levels)
+	# The loot summary waits in the Online courtyard (RunLoot), like every other mode's.
+	RunLoot.push("Arena", loot, result, waves.kill_xp[me], levels_gained, _summary_note())
 
 
 func _on_server_said(text: String) -> void:
@@ -296,12 +298,16 @@ func _on_server_said(text: String) -> void:
 	for k in answer.sold:
 		if int(k) < loot.gear.size():
 			sold.append(loot.gear[int(k)])
-	SoundPlayer.sfx(&"chest_open")
 	levels_gained += int(answer.levels)
 	xp_gained += int(answer.xp)
 	if int(answer.levels) > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
-	reveal.show_loot(loot, {"stored": [], "sold": sold, "gold": int(answer.gold)}, int(answer.xp), int(answer.levels))
+	RunLoot.push("Arena", loot, {"stored": [], "sold": sold, "gold": int(answer.gold)}, xp_gained, levels_gained, _summary_note())
+
+
+## The line under the loot summary: how the walk out went.
+func _summary_note() -> String:
+	return "Round %d cleared. You walked out of the party's Arena." % waves.rounds_cleared
 
 
 ## The game this player keeps for the party to continue (the server's slot).
