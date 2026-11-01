@@ -210,7 +210,10 @@ func _test_blacksmith() -> void:
 	var worn: WeaponData = c.weapons[0]
 	_check(not GearInstance.is_instance(worn), "the starting weapon is the shared data piece")
 	smith._select(worn)
+	var changes := [0]
+	smith.gear_changed.connect(func(): changes[0] += 1)
 	_check(smith.upgrade(worn, 0) == R.UPGRADED, "Power upgrades it")
+	_check(changes[0] == 1, "an upgrade announces the gear change at once (Online tells the room)")
 	var mine: WeaponData = c.weapons[0]
 	_check(mine != worn and GearInstance.is_instance(mine) and mine.gear_level == 1 and mine in c.owned
 		and worn not in c.owned, "the worn piece became its own +1 copy")
