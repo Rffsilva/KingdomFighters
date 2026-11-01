@@ -115,6 +115,37 @@ func _run() -> void:
 	_check(after.status == FighterState.Status.ACTION and after.action.kind == ActionData.Kind.DODGE, "the dash is manual")
 	_check(after.stamina_milli < after.max_stamina() * 1000, "the dash still costs Stamina")
 
+	# The parry cancels an attack that is already playing, and a Super can be
+	# fired mid attack and walked through.
+	var busy := _duel(HAMMER, 20, 3, false)
+	_step(busy, 40)
+	_check(busy.fighters[0].status == FighterState.Status.ACTION and busy.fighters[0].action.kind == ActionData.Kind.ATTACK,
+		"mid attack before the parry")
+	var par := SimInput.new()
+	par.defense = true
+	busy.step([par] as Array[SimInput])
+	var pf := busy.fighters[0]
+	_check(pf.action != null and pf.action.kind != ActionData.Kind.ATTACK, "the parry cancels the auto attack")
+	var supered := _duel(HAMMER, 20, 3, true)
+	_step(supered, 40)
+	supered.fighters[0].super_milli = 10000000
+	var sup := SimInput.new()
+	sup.super_move = true
+	sup.move_dir = 2
+	var started := false
+	var walked := false
+	for k in 40:
+		var before := supered.fighters[0].pos
+		supered.step([sup] as Array[SimInput])
+		var sf := supered.fighters[0]
+		if sf.action != null and sf.action.super_cost > 0:
+			started = true
+			if sf.pos.y > before.y:
+				walked = true
+		sup.super_move = false
+	_check(started, "a Super comes out in the middle of the auto attacks")
+	_check(walked, "the stick walks during a Super")
+
 	# A ranged kit fires from far away.
 	var ranged := _duel(WAND, 300)
 	var shots := _step(ranged, 240).filter(func(e): return e.type == "hit" and e.attacker == 0)

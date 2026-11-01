@@ -207,14 +207,14 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 			/ Facing.SCALE)
 
 
-## Auto combat: whether `f` walks during its current action, an attack or
-## Special (not a Super, an Ultimate, a dash or a block), outside the frames
+## Auto combat: whether `f` walks during its current action, an attack, Special,
+## Super or Ultimate (not a dash or a block), outside the frames
 ## where the move carries it itself, when it isn't rooted.
 func _walks_while_attacking(f: FighterState) -> bool:
 	if not config.auto_combat or not AutoCombat.applies(f) or f.status != FighterState.Status.ACTION:
 		return false
 	var a := f.action
-	if a.kind != ActionData.Kind.ATTACK or a.super_cost > 0 or (f.status_effect and f.status_effect.rooted):
+	if a.kind != ActionData.Kind.ATTACK or (f.status_effect and f.status_effect.rooted):
 		return false
 	return a.move_distance == 0 or f.action_tick < a.move_start or f.action_tick >= a.move_start + a.move_frames
 
@@ -498,8 +498,21 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				and f.action.dodge_cancel_on_hit
 				and f.hit_landed)
 			return (dodge_cancel or (chain and is_gatling(f, a)) or is_special_cancel(f, a)
-				or is_gauge_cancel(f, a) or is_dash_attack(f, a) or is_unique_cancel(f, a))
+				or is_gauge_cancel(f, a) or is_dash_attack(f, a) or is_unique_cancel(f, a)
+				or is_auto_cancel(f, a))
 	return false
+
+
+## Auto combat (Survivor mode): the fighter is nearly always mid attack, so the
+## manual moves, the parry or block, the dash, the Super and the Ultimate,
+## cancel any attack or Skill that isn't itself a Super or Ultimate, whenever
+## they are pressed.
+func is_auto_cancel(f: FighterState, a: ActionData) -> bool:
+	if not config.auto_combat or not AutoCombat.applies(f) or f.action.is_gauge_move:
+		return false
+	if f.action.kind != ActionData.Kind.ATTACK:
+		return false
+	return a.kind != ActionData.Kind.ATTACK or a.super_cost > 0
 
 
 ## In the guard cancel window right after a blocked hit.

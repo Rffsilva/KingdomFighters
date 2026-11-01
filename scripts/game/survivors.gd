@@ -271,8 +271,8 @@ func _show_cards() -> void:
 
 func _kind_line(card: Dictionary) -> String:
 	match card.kind:
-		"learn":
-			return "New Special (%d / %d carried)" % [cards.carried.size() + 1, RUN_CONFIG.max_specials]
+		"empower":
+			return "Empower"
 		"upgrade":
 			return "Skill upgrade"
 		"stat":
@@ -339,7 +339,7 @@ func _build_pause() -> void:
 	column.add_child(title)
 	var words := Label.new()
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.text = ("You move, dash (A) and parry (B); the Super and Ultimate are yours to fire. "
+	words.text = ("You move, dash (A), parry or block (B); the Super and Ultimate are yours to fire, even while you walk. "
 		+ "Everything else fights by itself. Leaving keeps the XP and gold so far.")
 	column.add_child(words)
 	_resume = Button.new()

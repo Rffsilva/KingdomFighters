@@ -12,7 +12,7 @@ const PATH := "res://data/skill_upgrades.json"
 ## A tree is 3 picks deep: tier I, tier II, the Mutation.
 const DEPTH := 3
 ## Effects a chained follow-up (next_action) shares with its head.
-const CHAIN_FX := ["damage", "area", "status", "hitstun", "add_status", "heal"]
+const CHAIN_FX := ["damage", "area", "status", "hitstun", "add_status", "heal", "span", "knock"]
 const STATUS_DIR := "res://data/statuses/"
 
 static var _data := {}
@@ -172,6 +172,31 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			p.lifetime = _pct(p.lifetime, area)
 			p.radius = _pct(p.radius, area)
 			a.projectile = p
+	# Survivor mode's Empower cards (SurvivorCards): one star chart axis each.
+	var span := int(fx.get("span", 0))
+	if span != 0:
+		a.area_radius = _pct(a.area_radius, span)
+		a.half_width = _pct(a.half_width, span)
+		if a.projectile != null:
+			var p: ProjectileData = a.projectile.duplicate()
+			p.radius = _pct(p.radius, span)
+			p.burst_radius = _pct(p.burst_radius, span)
+			a.projectile = p
+	var knock := int(fx.get("knock", 0))
+	if knock != 0:
+		a.push_distance = _pct(a.push_distance, knock)
+	if head:
+		var rng := int(fx.get("range", 0))
+		a.reach = _pct(a.reach, rng)
+		a.move_distance = _pct(a.move_distance, rng)
+		var dur := int(fx.get("duration", 0))
+		if (rng != 0 or dur != 0) and a.projectile != null:
+			var p2: ProjectileData = a.projectile.duplicate()
+			p2.speed = _pct(p2.speed, rng)
+			p2.seek_range = _pct(p2.seek_range, rng)
+			p2.lifetime = _pct(p2.lifetime, dur)
+			a.projectile = p2
+		a.hit_status = _buff_longer(a.hit_status, dur)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
