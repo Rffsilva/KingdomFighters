@@ -259,6 +259,8 @@ func _show_cards() -> void:
 		b.expand_icon = false
 		if card.has("skill"):
 			b.icon = SkillIcons.texture(card.skill)
+		else:
+			b.icon = ItemIcons.menu_texture(&"training" if card.kind == "stat" else &"rank_elite")
 		b.pressed.connect(pick_card.bind(k))
 		_cards_row.add_child(b)
 		if first == null:
@@ -490,13 +492,13 @@ func _draw_overlay() -> void:
 	var act_name := run.themes[run.act].name
 	_centered(clock, Vector2(screen.x / 2.0, 30), 30, STYLE.grace)
 	_centered("Act %d  %s" % [run.act + 1, act_name], Vector2(screen.x / 2.0, 54), 15, Color(STYLE.bone, 0.85))
-	# The run level's bar along the bottom.
-	var bar := Rect2(Vector2(screen.x / 2.0 - 300, screen.y - 30), Vector2(600, 14))
+	# The run level's bar, under the clock.
+	var bar := Rect2(Vector2(screen.x / 2.0 - 150, 64), Vector2(300, 10))
 	_overlay.draw_rect(bar.grow(2), Color(STYLE.ink, 0.85))
 	var share := float(run.shards) / maxf(run.shards_for(run.run_level + 1), 1.0)
 	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), STYLE.mana.lightened(0.25))
 	_overlay.draw_rect(bar.grow(2), STYLE.grace_dark, false, 2.0)
-	_centered("Run level %d" % run.run_level, Vector2(screen.x / 2.0, screen.y - 38), 15, STYLE.grace)
+	_centered("Run level %d" % run.run_level, Vector2(screen.x / 2.0, 94), 14, STYLE.grace)
 	var right := "Kills %d   Gold %d" % [run.kills, sim.gold]
 	var width := _font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
 	_overlay.draw_string(_font, Vector2(screen.x - width - 24, 30), right, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.bone)

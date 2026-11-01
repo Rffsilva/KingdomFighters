@@ -18,7 +18,7 @@ extends Resource
 @export_group("Monsters")
 ## Monsters alive at the start and at the end of the run (Grunts fill it up).
 @export var alive_start := 14
-@export var alive_end := 64
+@export var alive_end := 50
 ## Most new Grunts a frame, so a wave comes in over a moment.
 @export var spawns_per_tick := 2
 ## They come in a ring this far from the player (pixels), plus up to `ring_spread`.
@@ -40,6 +40,9 @@ extends Resource
 ## the same monster in a dungeon (its unit type's numbers are scaled).
 @export var health_percent := {&"grunt": 40, &"champion": 65, &"elite": 70, &"fighter": 70, &"boss": 100}
 @export var damage_percent := {&"grunt": 50, &"champion": 65, &"elite": 60, &"fighter": 60, &"boss": 80}
+## Gold coins a kill drops by rank, each worth `coin_value_per_level` x its level.
+@export var coins := {&"champion": 1, &"elite": 3, &"fighter": 5, &"boss": 12}
+@export var coin_value_per_level := 2
 ## A soldiers' boss calls at most this many of its own at once.
 @export var max_summons := 8
 ## A fallen monster's slot is used again after this many frames (its corpse
@@ -80,6 +83,6 @@ extends Resource
 
 @export_group("Rewards")
 ## Character XP: the dungeon kill XP of each kill, at this percent.
-@export var xp_percent := 35
+@export var xp_percent := 15
 ## A run that lasted this long (frames) rolls a chest when it ends.
 @export var chest_after_ticks := 18000

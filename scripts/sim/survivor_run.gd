@@ -319,6 +319,8 @@ func _horde(stats: FighterStats, rank: StringName) -> FighterStats:
 	unit.health_percent = unit.health_percent * int(config.health_percent[key]) / 100
 	unit.damage_percent = unit.damage_percent * int(config.damage_percent[key]) / 100
 	stats.unit = unit
+	stats.drop_coins = int(config.coins.get(key, 0))
+	stats.coin_value = config.coin_value_per_level * maxi(stats.level, 1)
 	return stats
 
 

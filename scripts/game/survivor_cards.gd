@@ -13,7 +13,8 @@ const TRAINED := [0, 1, 2, 3, 4, 6]
 const STAT_TEXT := ["Power of Strength weapons and Skills, max Stamina", "Power of Intelligence weapons and spells, max Mana",
 	"Power of Precision weapons, cheaper Stamina", "Power of Holy weapons and heals, the Super gauge",
 	"Faster actions and longer dodges", "", "More max Health"]
-## How often each kind of card is drawn, against the others.
+## How often each kind of card is drawn, against the others: a kind is
+## drawn first, then one of its cards.
 const WEIGHTS := {"learn": 4, "upgrade": 4, "stat": 3, "magnet": 1, "heal": 1}
 
 var config: SurvivorConfig
@@ -55,18 +56,24 @@ func draw(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 	var pool := _candidates(pull_bonus_px, health_share)
 	var out: Array[Dictionary] = []
 	while out.size() < config.cards and not pool.is_empty():
+		var kinds: Array[String] = []
 		var total := 0
 		for c in pool:
-			total += int(WEIGHTS[c.kind])
+			if c.kind not in kinds:
+				kinds.append(c.kind)
+				total += int(WEIGHTS[c.kind])
 		var roll := rng.randi_range(0, total - 1)
-		for k in pool.size():
-			roll -= int(WEIGHTS[pool[k].kind])
+		var kind := kinds[0]
+		for k in kinds:
+			roll -= int(WEIGHTS[k])
 			if roll < 0:
-				var card: Dictionary = pool[k]
-				out.append(card)
-				# One card per Skill or stat in a draw.
-				pool = pool.filter(func(c): return c.get("key", "") != card.get("key", "-"))
+				kind = k
 				break
+		var of_kind := pool.filter(func(c): return c.kind == kind)
+		var card: Dictionary = of_kind[rng.randi_range(0, of_kind.size() - 1)]
+		out.append(card)
+		# One card per Skill or stat in a draw.
+		pool = pool.filter(func(c): return c.key != card.key)
 	return out
 
 
@@ -101,7 +108,7 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 			var n := SkillUpgrades.node(a, id)
 			if n.is_empty():
 				continue
-			out.append({"kind": "upgrade", "key": a.resource_path + id, "skill": a, "node": id,
+			out.append({"kind": "upgrade", "key": a.resource_path, "skill": a, "node": id,
 				"title": "%s: %s" % [a.display_name, n.get("name", id)], "text": str(n.get("text", ""))})
 	for k in TRAINED:
 		out.append({"kind": "stat", "key": "stat%d" % k, "stat": k,
@@ -145,7 +152,8 @@ static func _source(a: ActionData) -> ActionData:
 
 ## A character of archetype `archetype_id` at `level`, its points spent like
 ## its starting stats (two thirds on them, a third on Health), with its
-## starter kit: for tests and tools (tools/survivor_sim.gd).
+## starter kit, in its tier 1 gear (from level 15, its archetype preset's):
+## for tests and tools (tools/survivor_sim.gd).
 static func sample_character(archetype_id: StringName, level: int) -> CharacterSheet:
 	var a: ArchetypeData = load("res://data/archetypes/%s.tres" % archetype_id)
 	var c := CharacterSheet.new()
@@ -174,4 +182,8 @@ static func sample_character(archetype_id: StringName, level: int) -> CharacterS
 			c.stats[k] += share
 			given += share
 	c.stats[6] += extra - given
+	if c.level >= 15:
+		# By then a character wears better than tier 1: the archetype preset's gear.
+		c.weapons_chosen = false
+		c.armor_chosen = false
 	return c

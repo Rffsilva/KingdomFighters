@@ -8,9 +8,11 @@ The Kingdom, dungeons, Arena, Versus, Training Room and Tutorial are unchanged. 
 
 - **Pick a character** (the Characters screen's banners). They bring their level, stats, weapons, armor, gems and Skills.
 - **The field** is open ground with no walls, 6000 x 6000 px. Its floor takes the look of the current act's dungeon.
-- **20 minutes in 6 acts**, one race each: Goblins, Skeletons, Orcs, Trolls, Demons, then Dragonkin. Each act lasts 3 min 20 s and ends with that race's boss. At 20:00 comes the **last boss** (Dragonkin); killing it wins the run.
-- **Monsters come in a ring just off screen** and never stop. The number alive grows from 10 to 56 over the run. Every 30 seconds a pack of Champions comes, and every minute an Elite. A **Race Fighter** of the act's race shows up mid-act. A monster left more than 1100 px behind is moved back into the ring ahead of the player (nothing gets lost).
-- **Monster level** = the character's level − 2 + 1 per 80 seconds played, between 1 and 30. A level 1 character meets level 1 to 15 monsters; a level 20 one meets level 18 to 30.
+- **20 minutes in 6 acts**, one per dungeon theme, in order: the Crypt (Goblins), the Graveyard (Skeletons), the Warcamp (Orcs), the Troll Caverns (Trolls), the Ember Forge (Demons) and the Dragon's Roost (Dragonkin). Each act brings its race, its floor colors and its music, and lasts 3 min 20 s. At its end **one of the theme's three bosses** comes and the next act's race takes over. At 20:00 the Dragon's Roost's boss is the **last boss**; killing it wins the run (the horde keeps coming until then).
+- **Monsters come in a ring just off screen** (760 to 920 px away) and never stop. The number alive grows from 14 to 50 over the run (Grunts fill it, 2 a frame at most). From 1:00, every 45 seconds a pack of 2 Champions comes (one more every 2 acts), and every minute an Elite (two from act 4). A **Race Fighter** of the act's race comes mid-act, 2 levels under the others. A monster left more than 1150 px away (not a boss or Fighter) is moved back into the ring.
+- **A horde is many and weak**: each rank's Health and damage are a percent of the same monster in a dungeon: Grunts 40% Health and 50% damage, Champions 65% / 65%, Elites 70% / 60%, Race Fighters 70% / 60%, bosses 100% / 80%. Bosses keep their phases, summons (8 at most) and Ward.
+- **Monster level** = the character's level − 3 + 1 per 100 seconds played, plus the theme's offset for the rank (Grunts −2, Elites +2, bosses +3), between 1 and 30. A level 10 character meets level 5 Grunts at the start and level 17 ones at the end.
+- A fallen monster's slot in the sim is reused once its corpse has faded (2.5 s), so a run never holds more fighters than the field needs.
 
 ## Controls: you move, the kit fights
 
@@ -26,28 +28,34 @@ The Kingdom, dungeons, Arena, Versus, Training Room and Tutorial are unchanged. 
 
 ## Growing in the run
 
-- Every kill drops a **soul shard**: 1 for a Grunt, 3 for a Champion, 8 for an Elite, 25 for a Fighter, 60 for a boss. Shards fly to the player once they come within the **pull radius** (90 px) and are taken on touch.
+- Every kill drops a **soul shard**: 1 for a Grunt, 3 for a Champion, 8 for an Elite, 25 for a Fighter, 60 for a boss. Shards fly to the player (600 px a second) once they come within the **pull radius** (90 px) and are taken on touch. At most 300 lie on the field; past that a new one joins the last.
 - **Run levels**: level n needs 4 + 3n shards (7, 10, 13, ...). That is about 30 levels in a full run.
-- Each run level pauses the game on **3 cards**; you pick 1:
+- Each run level pauses the game on **3 cards**; you pick 1. A kind is drawn first (learn 4, upgrade 4, stat 3, Magnet 1, Second Breath 1, against each other), then one of its cards; a draw never shows the same Skill or stat twice:
   - **Learn a Special** from the whole Special catalog (drawn like a level-up offer: tickets by the stats it needs, only ones your weapons can use). It joins the automatic rotation. You can carry at most 6 Specials.
   - **Upgrade a Skill** you carry (the next node of its upgrade tree: tier I, tier II, then a Mutation; `SkillUpgrades`).
   - **Train a stat**: +4 Strength, Intelligence, Precision, Spirit, Dexterity or Health (the usual stat rules, diminishing returns included).
-  - **Magnet**: +40 px pull radius. **Second Breath**: heal 50% of max Health.
+  - **Magnet**: +40 px pull radius (5 at most). **Second Breath**: heal 50% of max Health (offered below 70% Health).
   - The cards are drawn from the run's own seeded random numbers. Your Health keeps its share of the max when stats change it.
 - Nothing from the run's cards stays on the character: they last for the run only.
 
 ## What a run gives
 
-- **Character XP**: every kill's XP as in the dungeons (rank x level, the level difference adjusted), at 35% because there are so many kills; the Trainer spends the levels.
-- **Gold** from coins and potions on the floor, as everywhere.
+- **Character XP**: every kill's XP as in the dungeons (rank x level, the level difference adjusted), at 15% because there are so many kills (a level 25 character earned about 4 levels in 5 minutes at 35%); the Trainer spends the levels.
+- **Gold**: Champions drop 1 coin, Elites 3, Race Fighters 5, bosses 12, each worth 2 x their level. Potions drop as everywhere (by the unit type's chance).
 - **The chest**: a run that lasts 5 minutes or more rolls a chest into the Armory when it ends (`ChestRoller` at the monster level reached; won runs roll it as a cleared dungeon). Falling earlier gives XP and gold only.
 - The character keeps a count of runs (`survivors_runs`) and its longest run (`survivors_best_seconds`) in its quest flags, for quests to come.
 
 ## Numbers
 
-Every knob lives in `data/survivors/survivor_config.tres` (`SurvivorConfig`). The rules are in `SurvivorRun` (`scripts/sim/survivor_run.gd`, integers only). The scene is `scripts/game/survivors.gd`.
+Every knob lives in `data/survivors/survivor_config.tres` (`SurvivorConfig`). The rules are in `SurvivorRun` (`scripts/sim/survivor_run.gd`, integers only), the cards in `SurvivorCards` (`scripts/game/survivor_cards.gd`). The scene is `scripts/game/survivors.gd`.
+
+- **Tuning**: `godot --headless --path . --script res://tools/survivor_sim.gd -- archetype=wizard level=10 seconds=600` plays a run with a sample character that steps away from monsters that get close, never dashes or parries, and takes the first card each level; it prints kills, run level, Health and ms a frame every 30 seconds. First pass (2026-11-01, level 10, that bot): the Barbarian and Wizard beat act 1's boss and fall in act 2; the Ranger and Cleric fall to the mid-act Race Fighter. A player who dashes and parries does better.
+- **Load**: `tools/survivor_bench.gd -- 80` times a sim frame with N soldiers chasing the player (desktop: 20 at 0.7 ms, 40 at 1.6 ms, 80 at 4.3 ms). A level 10 run stays under 2 ms a frame on desktop, a level 25 one about 3.2 ms (more Skills in flight); the web build is slower and not measured yet.
+- **Screenshots**: `godot --path . --script res://tools/survivor_shots.gd -- archetype=wizard level=10 out=DIR` (needs a window).
 
 ## Later
 
 - Online co-op runs (the director is deterministic; it would need its state saved for rollback, like `DungeonRunner`).
 - Run-only boons that need sim hooks (move speed, area, cooldown cuts) and a weapon-evolution step like the genre's.
+- The Skill bar shows the first 2 carried Specials (marked AUTO), not all of them.
+- Character portraits on the cards for stat cards; a run summary page with damage per Skill.

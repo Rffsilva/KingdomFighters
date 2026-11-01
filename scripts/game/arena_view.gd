@@ -506,8 +506,9 @@ func on_step(events: Array[Dictionary]) -> void:
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.staggered.lightened(0.3)))
 				_sparks.append({"pos": target.pos, "facing": target.facing, "age": 0, "color": STYLE.staggered.lightened(0.5)})
 			"status":
-				_popups.append(_popup(String(target.status_effect.display_name).to_upper(), target.pos,
-					_status_colors_by_id(e.status)[1]))
+				# A target that fell the same frame has lost its status already.
+				var status_name := target.status_effect.display_name if target.status_effect else String(e.status).capitalize()
+				_popups.append(_popup(status_name.to_upper(), target.pos, _status_colors_by_id(e.status)[1]))
 			"heal":
 				_popups.append(_popup("+%d" % e.amount, target.pos, STYLE.type_colors(&"holy")[1]))
 			"pickup":
@@ -2954,6 +2955,9 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons :=
 	var text_width := rect.size.x - SLOT_ICON - 8.0
 	# The keyboard key and the pad button on two lines, then the cost.
 	var names := (_side_button(buttons, slot.action) if buttons != "" else _slot_button(slot.action)).split(" / ")
+	if sim.config.auto_combat and slot.action.begins_with("special"):
+		# A Survivors run: the Specials fire by themselves.
+		names = PackedStringArray(["AUTO"])
 	var button_color := Color(STYLE.bone, 0.85 if ready else 0.4)
 	for k in mini(names.size(), 2):
 		_text_centered(Vector2(text_x, rect.position.y + 15 + k * 12), names[k], 10, button_color, text_width)
