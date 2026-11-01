@@ -290,8 +290,8 @@ func _show(q: QuestBook.Quest) -> void:
 		_track.text = "Not taken: ask the Helper"
 		_track.disabled = true
 	elif q == QuestBook.active(sheet):
-		_track.text = "Tracked: press to stop tracking"
-		_track.disabled = false
+		_track.text = "Tracked (press the quest again to stop)"
+		_track.disabled = true
 	else:
 		_track.text = "Track this quest"
 		_track.disabled = false
