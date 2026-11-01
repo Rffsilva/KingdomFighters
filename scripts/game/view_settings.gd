@@ -12,9 +12,18 @@ static var _loaded := false
 
 ## Melee attack timing overlay: the move's hitbox fills during startup, is solid
 ## during active frames, and the fighter is tinted during recovery.
-enum Timing { OFF, MINE, EVERYONE }
-const TIMING_NAMES := ["Off", "Mine only", "Everyone"]
-static var timing_overlay := Timing.OFF
+## Each kind of fighter is a checkbox (a bit of `timing_overlay`): the fighter
+## you follow, allies, and the enemy types. All off by default.
+enum Timing { MINE = 1, ALLIES = 2, BOSSES = 4, SOLDIERS = 8, FIGHTERS = 16 }
+const TIMING_ALL := 31
+const TIMING_NAMES := {
+	Timing.MINE: "Mine",
+	Timing.ALLIES: "Allies",
+	Timing.BOSSES: "Bosses",
+	Timing.SOLDIERS: "Soldiers",
+	Timing.FIGHTERS: "Fighters",
+}
+static var timing_overlay := 0
 
 
 static func load_settings(path := PATH) -> void:
@@ -22,7 +31,12 @@ static func load_settings(path := PATH) -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) == OK:
 		screen_shake = bool(cfg.get_value("view", "screen_shake", true))
-		timing_overlay = clampi(int(cfg.get_value("view", "timing_overlay", Timing.OFF)), Timing.OFF, Timing.EVERYONE)
+		if cfg.has_section_key("view", "timing_kinds"):
+			timing_overlay = int(cfg.get_value("view", "timing_kinds", 0)) & TIMING_ALL
+		else:
+			# The old three-way setting: 0 Off, 1 Mine only, 2 Everyone.
+			var old := int(cfg.get_value("view", "timing_overlay", 0))
+			timing_overlay = TIMING_ALL if old == 2 else (Timing.MINE if old == 1 else 0)
 
 
 static func timing_mode() -> int:
@@ -31,12 +45,17 @@ static func timing_mode() -> int:
 	return timing_overlay
 
 
-static func set_timing_overlay(mode: int, path := PATH) -> void:
+## Turns the overlay on or off for one kind of fighter (a `Timing` value).
+static func set_timing_kind(kind: int, on: bool, path := PATH) -> void:
+	set_timing_overlay((timing_mode() | kind) if on else (timing_mode() & ~kind), path)
+
+
+static func set_timing_overlay(mask: int, path := PATH) -> void:
 	_loaded = true
-	timing_overlay = clampi(mode, Timing.OFF, Timing.EVERYONE)
+	timing_overlay = mask & TIMING_ALL
 	var cfg := ConfigFile.new()
 	cfg.load(path)
-	cfg.set_value("view", "timing_overlay", timing_overlay)
+	cfg.set_value("view", "timing_kinds", timing_overlay)
 	cfg.save(path)
 
 

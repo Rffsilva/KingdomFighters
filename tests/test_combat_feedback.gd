@@ -114,18 +114,38 @@ func _init() -> void:
 	sim = _sim(PLAYER)
 	view = _view(sim)
 	var tcfg := "user://test_timing.cfg"
-	_check(ViewSettings.timing_overlay == ViewSettings.Timing.OFF, "the overlay defaults to off")
-	ViewSettings.set_timing_overlay(ViewSettings.Timing.MINE, tcfg)
+	var T := ViewSettings.Timing
+	_check(ViewSettings.timing_overlay == 0, "the overlay defaults to off")
+	ViewSettings.set_timing_overlay(T.MINE, tcfg)
 	_check(view._timing_shown(0) and not view._timing_shown(1), "mine only draws the followed fighter")
-	ViewSettings.set_timing_overlay(ViewSettings.Timing.EVERYONE, tcfg)
-	_check(view._timing_shown(0) and view._timing_shown(1), "everyone draws all")
-	ViewSettings.set_timing_overlay(ViewSettings.Timing.OFF, tcfg)
-	_check(not view._timing_shown(0), "off draws none")
-	ViewSettings.timing_overlay = ViewSettings.Timing.MINE
+	ViewSettings.set_timing_overlay(T.FIGHTERS, tcfg)
+	_check(not view._timing_shown(0) and view._timing_shown(1), "the Fighters box draws the opponent")
+	ViewSettings.set_timing_kind(T.MINE, true, tcfg)
+	_check(view._timing_shown(0) and view._timing_shown(1), "boxes combine")
+	var other := sim.fighters[1]
+	other.stats.team = 1
+	sim.fighters[0].stats.team = 1
+	_check(not view._timing_shown(1), "a teammate needs the Allies box")
+	ViewSettings.set_timing_kind(T.ALLIES, true, tcfg)
+	_check(view._timing_shown(1), "the Allies box draws a teammate")
+	sim.fighters[0].stats.team = 0
+	other.stats.team = 0
+	var boss := UnitData.new()
+	boss.category = UnitData.Category.BOSS
+	other.stats.unit = boss
+	_check(not view._timing_shown(1), "a boss needs the Bosses box")
+	ViewSettings.set_timing_kind(T.BOSSES, true, tcfg)
+	_check(view._timing_shown(1), "the Bosses box draws a boss")
+	other.stats.unit = null
+	ViewSettings.set_timing_overlay(0, tcfg)
+	_check(not view._timing_shown(0) and not view._timing_shown(1), "off draws none")
+	ViewSettings.set_timing_overlay(T.SOLDIERS | T.BOSSES, tcfg)
+	ViewSettings.timing_overlay = T.MINE
 	ViewSettings.load_settings(tcfg)
-	_check(ViewSettings.timing_overlay == ViewSettings.Timing.OFF, "the mode is saved")
+	_check(ViewSettings.timing_overlay == (T.SOLDIERS | T.BOSSES), "the boxes are saved")
 	DirAccess.remove_absolute(tcfg)
 	ViewSettings.timing_overlay = ViewSettings.Timing.MINE
+	view.hud_fighter = 0
 	var fighter := sim.fighters[0]
 	fighter.status = FighterState.Status.ACTION
 	fighter.action = CONFIG.default_weapon.light_attack

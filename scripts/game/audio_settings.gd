@@ -8,7 +8,7 @@ signal sound_test_requested
 var music_slider: HSlider
 var sfx_slider: HSlider
 var shake_check: CheckButton
-var timing_option: OptionButton
+var timing_checks := {}
 var test_button: Button
 
 
@@ -29,22 +29,21 @@ func _ready() -> void:
 	shake_check.button_pressed = ViewSettings.shake_enabled()
 	shake_check.toggled.connect(ViewSettings.set_screen_shake)
 	toggles.add_child(shake_check)
-	var timing_row := HBoxContainer.new()
-	timing_row.add_theme_constant_override("separation", 12)
-	add_child(timing_row)
 	var timing_label := Label.new()
-	timing_label.text = "Attack timing"
-	timing_label.custom_minimum_size = Vector2(170, 0)
-	timing_row.add_child(timing_label)
-	timing_option = OptionButton.new()
-	timing_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for name in ViewSettings.TIMING_NAMES:
-		timing_option.add_item(name)
-	timing_option.select(ViewSettings.timing_mode())
-	timing_option.item_selected.connect(func(index): ViewSettings.set_timing_overlay(index))
-	timing_row.add_child(timing_option)
+	timing_label.text = "Attack timing: show for"
+	add_child(timing_label)
+	var timing_boxes := HBoxContainer.new()
+	timing_boxes.add_theme_constant_override("separation", 12)
+	add_child(timing_boxes)
+	for kind in ViewSettings.TIMING_NAMES:
+		var box := CheckBox.new()
+		box.text = ViewSettings.TIMING_NAMES[kind]
+		box.button_pressed = ViewSettings.timing_mode() & kind != 0
+		box.toggled.connect(func(on): ViewSettings.set_timing_kind(kind, on))
+		timing_boxes.add_child(box)
+		timing_checks[kind] = box
 	var timing_help := Label.new()
-	timing_help.text = "Shows when a melee attack hurts: its hitbox fills in orange while it starts up, is solid while it hits, and the fighter turns orange while it recovers. Mine only draws your own; Everyone also draws allies and enemies."
+	timing_help.text = "Shows when a melee attack hurts: its hitbox fills in orange while it starts up, is solid while it hits, and the fighter turns orange while it recovers. Pick whose attacks it draws: you, your allies, and the enemy types (Bosses, Soldiers, Fighters)."
 	timing_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	timing_help.modulate = Color(1, 1, 1, 0.7)
 	add_child(timing_help)
