@@ -28,4 +28,4 @@ required_class = 1
 is_special = true
 mana_cost = 35
 requires_strength = 30
-requires_precision = 24
+requires_dexterity = 24

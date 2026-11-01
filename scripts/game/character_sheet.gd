@@ -6,10 +6,14 @@ extends RefCounted
 
 enum Kind { SPECIAL, SUPER, ULTIMATE }
 
-const STAT_NAMES := ["Strength", "Intelligence", "Precision", "Spirit", "Dexterity", "Carry Weight", "Health"]
-const STAT_KEYS := [&"strength", &"intelligence", &"precision", &"spirit", &"dexterity",
+const STAT_NAMES := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health"]
+const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed",
 	&"carry_weight", &"vitality"]
 const KIND_NAMES := ["Special", "Super", "Ultimate"]
+## The stats rework (2026-11-01: Stamina on Dexterity, Precision renamed Dexterity,
+## Dexterity renamed Speed) reset every character: a saved character from
+## before it (`stats_v` below this) is dropped, not migrated.
+const STATS_VERSION := 3
 
 var name := ""
 ## How the character looks, picked in the character creator.
@@ -404,7 +408,7 @@ func equip_new(skill: ActionData, kind: Kind) -> void:
 			return
 
 
-## The preset whose share of Strength, Intelligence, Precision and Spirit
+## The preset whose share of Strength, Intelligence, Dexterity and Spirit
 ## overlaps this character's the most (the first one on a tie or with no
 ## combat stats).
 func closest_preset(presets: Array[FighterStats]) -> FighterStats:
@@ -412,7 +416,7 @@ func closest_preset(presets: Array[FighterStats]) -> FighterStats:
 	var best_score := -1
 	var mine := _combat_shares(stats[0], stats[1], stats[2], stats[3])
 	for p in presets:
-		var theirs := _combat_shares(p.strength, p.intelligence, p.precision, p.spirit)
+		var theirs := _combat_shares(p.strength, p.intelligence, p.dexterity, p.spirit)
 		var score := 0
 		for k in 4:
 			score += mini(mine[k], theirs[k])
@@ -544,7 +548,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"quest_active": quest_active,
 		"picked_level": picked(),
 		"stats": stats.duplicate(),
-		"stats_v": 2,
+		"stats_v": STATS_VERSION,
 		"specials": _paths(specials),
 		"supers": _paths(supers),
 		"ultimates": _paths(ultimates),
@@ -566,6 +570,11 @@ func to_dict(inline_worn := false) -> Dictionary:
 	if saved_at > 0:
 		out["saved_at"] = saved_at
 	return out
+
+
+## Whether a saved character is in the current stats format (see STATS_VERSION).
+static func is_current(d: Dictionary) -> bool:
+	return int(d.get("stats_v", 0)) >= STATS_VERSION
 
 
 static func from_dict(d: Dictionary) -> CharacterSheet:

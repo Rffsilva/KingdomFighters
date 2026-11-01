@@ -31,4 +31,4 @@ stop_on_contact = true
 invulnerable_from = 0
 invulnerable_frames = 10
 requires_intelligence = 24
-requires_precision = 30
+requires_dexterity = 30

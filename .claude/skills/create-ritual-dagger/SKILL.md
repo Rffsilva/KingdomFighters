@@ -1,6 +1,6 @@
 ---
 name: create-ritual-dagger
-description: Create a new Ritual Dagger for Kingdom Fighters (Assassin, Intelligence / Precision; Magic and Ranged; one-handed) from a plain description, including its base damage, scaling, weight, the Ritual Daggers' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a dagger, a knife, a ritual dagger, a kris, a dirk or a stiletto, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
+description: Create a new Ritual Dagger for Kingdom Fighters (Assassin, Intelligence / Dexterity; Magic and Ranged; one-handed) from a plain description, including its base damage, scaling, weight, the Ritual Daggers' shared move set, art, Training Room entry, tests and docs. Use this whenever the user wants to add, make or design a dagger, a knife, a ritual dagger, a kris, a dirk or a stiletto, even with loose wording like "higher scaling", "heavier" or "slightly lower damage".
 ---
 
 # Create a Ritual Dagger
@@ -15,7 +15,7 @@ Read [docs/content/weapon-classes.md](../../../docs/content/weapon-classes.md) f
 
 | | |
 |---|---|
-| Archetype | Assassin (Intelligence / Precision) |
+| Archetype | Assassin (Intelligence / Dexterity) |
 | Types | Magic and Ranged |
 | Hands | One-handed |
 | Base damage | 10 |

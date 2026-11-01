@@ -739,7 +739,7 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	for skill in SkillOffers.candidates(_pool(kind), s, _draft.learned(kind), rules):
 		total += SkillOffers.weight(skill, s, rules)
 	if _offer.is_empty():
-		_text("No %s can be offered yet: put points in the stats Skills require (Strength, Intelligence, Precision, Spirit or Dexterity)." %
+		_text("No %s can be offered yet: put points in the stats Skills require (Strength, Intelligence, Dexterity, Spirit or Speed)." %
 			kind_name)
 		var can_grow := _draft.learned(kind).any(func(a: ActionData): return _draft.can_upgrade(a))
 		if can_grow:

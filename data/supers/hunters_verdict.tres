@@ -29,5 +29,5 @@ mark_percent = 30
 mark_frames = 420
 invulnerable_from = 0
 invulnerable_frames = 6
-requires_precision = 30
+requires_dexterity = 30
 next_action = ExtResource("3_ref")

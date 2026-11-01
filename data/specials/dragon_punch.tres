@@ -29,5 +29,5 @@ move_start = 3
 move_frames = 8
 invulnerable_from = 0
 invulnerable_frames = 3
-requires_precision = 12
+requires_dexterity = 12
 requires_spirit = 12

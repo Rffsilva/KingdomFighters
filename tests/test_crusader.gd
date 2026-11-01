@@ -209,7 +209,7 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	_check(CRUSADER.display_name == "Crusader Morning Star" and CRUSADER.level == 30, "the Crusader, level 30")
 	_check(CRUSADER.stat_points_spent() == 180, "180 stat points (got %d)" % CRUSADER.stat_points_spent())
 	_check(CRUSADER.strength >= 80 and CRUSADER.spirit >= 80 and CRUSADER.intelligence == 0
-		and CRUSADER.precision == 0, "a Strength / Spirit build")
+		and CRUSADER.dexterity == 0, "a Strength / Spirit build")
 	_check(CRUSADER.weapon.family_id() == STAR.id and CRUSADER.off_hand == null, "a two-handed Dawnbreaker family weapon")
 	_check(CRUSADER.learned_specials.size() == 10 and CRUSADER.learned_supers.size() == 6
 		and CRUSADER.learned_ultimates.size() == 3, "10 Specials, 6 Supers and 3 Ultimates learned")

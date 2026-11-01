@@ -24,8 +24,8 @@ extends RefCounted
 ## The stat points `s` is short of `skill`'s requirements, added up.
 static func missing_points(skill: ActionData, s: FighterStats) -> int:
 	return (maxi(0, skill.requires_strength - s.strength) + maxi(0, skill.requires_intelligence - s.intelligence)
-		+ maxi(0, skill.requires_precision - s.precision) + maxi(0, skill.requires_spirit - s.spirit)
-		+ maxi(0, skill.requires_dexterity - s.dexterity))
+		+ maxi(0, skill.requires_dexterity - s.dexterity) + maxi(0, skill.requires_spirit - s.spirit)
+		+ maxi(0, skill.requires_speed - s.speed))
 
 
 ## `skill`'s raffle tickets (0 when it can't be drawn): the character's points
@@ -44,12 +44,12 @@ static func weight(skill: ActionData, s: FighterStats, rules: StatRules = null) 
 		total += s.strength
 	if skill.requires_intelligence > 0:
 		total += s.intelligence
-	if skill.requires_precision > 0:
-		total += s.precision
-	if skill.requires_spirit > 0:
-		total += s.spirit
 	if skill.requires_dexterity > 0:
 		total += s.dexterity
+	if skill.requires_spirit > 0:
+		total += s.spirit
+	if skill.requires_speed > 0:
+		total += s.speed
 	return maxi(0, total - missing * rules.offer_missing_point_penalty)
 
 

@@ -6,7 +6,7 @@ Kingdom Fighters is an **action RPG** with a **roguelike** layer. The player nam
 Combat is **Souls-like** with the **frame data of a fighting game**, seen from a **2D isometric** view like Diablo. From their **castle**, players go on missions (dungeons, battles) alone or with friends.
 
 ## Design Pillars
-- **Frame-precise combat**: Souls-like stakes and pacing, with the frame-level precision of a fighting game. Combat must stay **crisp**: no loot, pickups or interaction buttons during a mission.
+- **Frame-precise combat**: Souls-like stakes and pacing, with the frame-level dexterity of a fighting game. Combat must stay **crisp**: no loot, pickups or interaction buttons during a mission.
 - **Blank-slate characters**: every fighter starts as a shell and grows to their peak, shaped by their stat choices and the Skills they draft.
 - **Roguelike builds**: Specials, Supers and Ultimates are offered at random, weighted by stats, so every family member turns out different.
 - **A family, not a single hero**: the player builds a family of fighters who can mentor each other.

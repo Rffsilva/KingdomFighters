@@ -586,7 +586,7 @@ def k_stat_int():
 
 
 def k_stat_pre():
-    """Precision: a target."""
+    """Dexterity: a target."""
     return ring_(15, 4.2, LIGHT, n=12) + disc(4.5, CORE, glow=True, n=8)
 
 
@@ -596,7 +596,7 @@ def k_stat_spi():
 
 
 def k_stat_dex():
-    """Dexterity: a pair of chevrons."""
+    """Speed: a pair of chevrons."""
     m = Mesh()
     for dx in (-7, 5):
         m += poly([(dx - 6, 14), (dx, 14), (dx + 8, 0), (dx, -14), (dx - 6, -14), (dx + 2, 0)], LIGHT, 5.0, 0.25)

@@ -29,6 +29,6 @@ cancels_anything = true
 self_buff = ExtResource("2_buff")
 invulnerable_from = 0
 invulnerable_frames = 16
-requires_precision = 36
+requires_dexterity = 36
 requires_spirit = 36
 hit_status = ExtResource("redo_burning")

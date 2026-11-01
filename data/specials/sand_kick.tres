@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("2_ref")
 strength = 270
-precision = 270
+dexterity = 270
 
 [resource]
 script = ExtResource("1_script")
@@ -36,4 +36,4 @@ mark_frames = 240
 move_distance = -80
 move_start = 12
 move_frames = 10
-requires_precision = 24
+requires_dexterity = 24

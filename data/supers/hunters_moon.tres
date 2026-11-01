@@ -29,4 +29,4 @@ mark_percent = 25
 mark_frames = 480
 invulnerable_from = 0
 invulnerable_frames = 36
-requires_precision = 54
+requires_dexterity = 54

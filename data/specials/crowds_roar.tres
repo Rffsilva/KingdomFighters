@@ -23,4 +23,4 @@ mana_cost = 30
 no_hitbox = true
 self_buff = ExtResource("2_self_buff")
 requires_strength = 12
-requires_precision = 18
+requires_dexterity = 18

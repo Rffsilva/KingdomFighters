@@ -26,4 +26,4 @@ mana_cost = 40
 projectile = ExtResource("2_ref")
 mark_percent = 25
 mark_frames = 420
-requires_precision = 60
+requires_dexterity = 60

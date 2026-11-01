@@ -131,7 +131,7 @@ static func _skills(c: SimConfig, h: Color) -> String:
 [b]Supers[/b]: cost 1 bar of SG and no Stamina (LT on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals.
 [b]Ultimates[/b]: cost 2 bars and no Stamina (RT on a gamepad). Invulnerable during startup and active frames, and they can cancel anything, at any time, even a whiff. The only moves that make a Boss flinch.
 [b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
-[b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its element's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Precision, a flame for Spirit, chevrons for Dexterity), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
+[b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its element's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Dexterity, a flame for Spirit, chevrons for Speed), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
 [b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _purposes() + _upgrades()
 
 
@@ -151,23 +151,22 @@ static func _purposes() -> String:
 
 static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 	var bars_per_point := _milli(r.super_capacity_milli_per_point * 1000 / (c.super_bar_size * 1000))
-	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Precision, Spirit), each with its own weapons and armor, and three [b]secondary stats[/b] (Dexterity, Carry Weight, Health) that help every build.
+	return _section("Stats, damage and defenses", h, "Your stats and weapons decide how hard you hit, and your armor decides how much you survive.") + """Every stat starts at 0 and there's no limit on where points go. There are four [b]combat stats[/b] (Strength, Intelligence, Dexterity, Spirit), each with its own weapons and armor, and three [b]secondary stats[/b] (Speed, Carry Weight, Health) that help every build.
 [b]Diminishing returns[/b]: points are worth %d%% each up to %d, %d%% up to %d and %d%% after. So 60 points count as %s and 80 as %s. Every number below counts these effective points, which makes spreading points worthwhile.
-[b]Strength[/b]: +%s damage per point on the melee hits of Melee weapons (added to the weapon's base damage, see Damage), and +%d max Stamina per point. Powers Strength weapons.
+[b]Strength[/b]: %s%% more damage per point on your weapon's Combo hits and Unique (see Damage); Skills don't get it. Powers Strength weapons.
 [b]Intelligence[/b]: +%d max Mana per point. Powers Intelligence weapons.
-[b]Precision[/b]: Stamina costs %s%% cheaper per point (up to %d%%), and one extra dodge invulnerability frame per %d points (up to %d). Powers Precision weapons.
-[b]Spirit[/b]: the Super gauge fills %d%% faster per point and holds %s more gauge points per point (%s of a bar), so it can go past %d bars. Powers Spirit weapons.
-[b]Dexterity[/b]: attacks and Specials %s%% faster per point, and you walk %s%% faster per point. Only startup and recovery frames get shorter: active frames, and so hits and cancel windows, stay the same. Supers, Ultimates, parries and blocks aren't sped up.
+[b]Dexterity[/b]: +%d max Stamina per point. Powers Dexterity weapons.
+[b]Spirit[/b]: the Super gauge holds %s more gauge points per point (%s of a bar), so it can go past %d bars. A bigger gauge fills just as fast per bar: gauge gained is the damage times the gauge's size over the base size. Powers Spirit weapons.
+[b]Speed[/b]: attacks and Specials %s%% faster per point, and you walk %s%% faster per point. Only startup and recovery frames get shorter: active frames, and so hits and cancel windows, stay the same. Supers, Ultimates, parries and blocks aren't sped up.
 [b]Regeneration[/b]: no stat changes it. Stamina refills from empty in {stamina} seconds, Mana in {mana} and Health in {health}, for everyone.
 [b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing); heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.
 [b]Health[/b]: +%d max Health per point. It is flat Health, added to your base Health and your levels; armor that gives Percent Health then multiplies the total.""".replace("{stamina}", str(r.stamina_regen_seconds)).replace("{mana}", str(r.mana_regen_seconds)).replace("{health}", str(r.health_regen_seconds)) % [
 		r.percents[0], r.thresholds[0], r.percents[1], r.thresholds[1], r.percents[2],
 		_milli(r.effective_milli(60)), _milli(r.effective_milli(80)),
-		_milli(r.melee_bonus_milli_per_point), r.stamina_per_point,
+		_num(r.attack_damage_tenths_per_point / 10.0, 1),
 		r.mana_per_point,
-		_num(r.stamina_cost_cut_per_point / 10.0, 1), r.stamina_cost_cut_cap / 10,
-		r.points_per_dodge_iframe, r.dodge_iframes_cap,
-		r.super_gain_percent_per_point, _milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
+		r.stamina_per_point,
+		_milli(r.super_capacity_milli_per_point), bars_per_point, c.super_bars,
 		_num(r.action_speed_per_point / 10.0, 1), _num(r.move_speed_per_point / 10.0, 1),
 		r.carry_capacity_per_point, r.base_carry_capacity, r.carry_capacity_per_level, r.health_per_point]
 
@@ -188,25 +187,24 @@ static func _damage(c: SimConfig, r: StatRules, h: Color) -> String:
 	s.strength = EXAMPLE_STRENGTH
 	var hands: Array[WeaponData] = [WAR_HAMMER]
 	var power := r.power(hands, s)
-	var flat := r.melee_bonus_milli(s) if WAR_HAMMER.melee else 0
 	var medium := WAR_HAMMER.medium_attack
-	var base := WAR_HAMMER.attack_damage(medium) * 1000 + flat * medium.damage_percent / 100
-	var hit := base * (10000 + power) / 10000
+	var base := WAR_HAMMER.attack_damage(medium) * 1000
+	var hit := base * (10000 + power) / 10000 * (1000 + r.attack_damage_bonus_tenths(s)) / 1000
 	var armored := hit * c.defense_scale / (c.defense_scale + EXAMPLE_DEFENSE)
 	var spell := EXAMPLE_SPELL * 1000 * (10000 + power) / 10000
 	return _part("How damage is calculated", h) + """[b]Attacks[/b] (your weapon's Combo chain and Unique, and Melee and Ranged Skills):
-    (weapon base damage + Strength bonus) × attack percent × (1 + Power)
-The Strength bonus only goes on Melee weapons, on their melee hits. A staff's swing or a bow's shot gets none.
+    weapon base damage × attack percent × (1 + Power) × (1 + Strength bonus)
+The Strength bonus only goes on your weapon's own moves, its Combo hits and Unique. Skills don't get it.
 [b]Spells[/b] (Magic and Holy Skills) use their own base damage instead of the weapon's. The weapon only brings its Power:
     spell damage × (1 + Power)
 [b]Then defenses[/b]: Armor cuts what's left, then the Barrier soaks it, then Health takes the rest, and Delayed damage put a share of that off as Delayed damage.
 
-[b]Example[/b]: %d Strength counts as %s and gives a %s (scaling %d Strength) a Power of +%s%% and a Strength bonus of +%s. Its medium (%d%% of %d) deals (%d + %s) × %d%% × %s = %s. Against %d Armor that becomes %s. A %d damage spell cast with the same Power deals %s.
+[b]Example[/b]: %d Strength counts as %s and gives a %s (scaling %d Strength) a Power of +%s%% and a Strength bonus of +%s%%. Its medium (%d%% of %d) deals %d × %d%% × %s × %s = %s. Against %d Armor that becomes %s. A %d damage spell cast with the same Power deals %s.
 [b]Super gauge and Mana[/b] are counted on the damage actually dealt.""" % [
 		EXAMPLE_STRENGTH, _milli(r.effective_milli(EXAMPLE_STRENGTH)), WAR_HAMMER.display_name,
-		WAR_HAMMER.scaling.strength, _num(power / 100.0, 2), _milli(flat),
-		medium.damage_percent, WAR_HAMMER.damage, WAR_HAMMER.damage, _milli(flat), medium.damage_percent,
-		_num((10000 + power) / 10000.0, 4), _num(hit / 1000.0, 1),
+		WAR_HAMMER.scaling.strength, _num(power / 100.0, 2), _num(r.attack_damage_bonus_tenths(s) / 10.0, 1),
+		medium.damage_percent, WAR_HAMMER.damage, WAR_HAMMER.damage, medium.damage_percent,
+		_num((10000 + power) / 10000.0, 4), _num((1000 + r.attack_damage_bonus_tenths(s)) / 1000.0, 3), _num(hit / 1000.0, 1),
 		EXAMPLE_DEFENSE, _num(armored / 1000.0, 1), EXAMPLE_SPELL, _num(spell / 1000.0, 1)]
 
 
@@ -260,7 +258,7 @@ Written [b]SF / AF / RF[/b]: the Fists' first Combo hit is %s, their last %s.
 static func _defending(c: SimConfig, r: StatRules, h: Color) -> String:
 	return _section("Parry, block, dodge and poise", h, "How to stop or avoid a hit, how hits make a fighter flinch, and the effects that last after a hit.") + """[b]Parry[/b] (B with no off hand): a short window that stops a hit. Every weapon and fighter has this same parry: %s. Every attack can be parried. A parry gives back %d%% of its Stamina, and a successful one makes you immune until its recovery ends. A parry that catches the hit in its first %d active frames is [b]Perfect[/b]: it gives back %d%% of its Stamina (more than it cost) and %d%% of what the attacker spent, adds %d%% of the hit's poise damage to the attacker's poise bar (%d%% for a normal parry, and a full bar makes them flinch) and stuns the attacker for %d frames (not a Boss), and your next hit within %d frames deals %d%% more damage (%d%% after a normal parry). Within %d frames of a parry you can cancel into the Combo (the [b]parry counter[/b]), the Unique, a Special, a Super, an Ultimate or a dash: that action is immune through its startup and its first %d active frames. A parry also fills Mana and the Super gauge as if you had dealt %d%% of the hit's damage (%d%% for a Perfect one), and a parried projectile flies back at its shooter for %d%% of its damage (%d%% for a Perfect one). Each Perfect parry in a row adds a stack, up to %d, and a red aura grows with them: every stack adds %d%% to the riposte. A hit taken, or %d seconds without another Perfect parry, ends the run. A parry doesn't push the attacker away: they're left right in front of you.
 [b]Block[/b] (B with an off hand: a Shield, Seal, Catalyst or Buckler): hold to keep it up. It costs Stamina to raise and drains more while held; out of Stamina, the shield drops. It only stops hits from the front, and you can turn but not walk while blocking. Right after a blocked hit, you can cancel the blockstun into a [b]guard counter[/b] (the Combo, invulnerable during its startup) or a dash. A Seal's block is the [b]holy block[/b]: the same block, raised as a golden ward of light, and its guard counter is a holy palm strike.
-[b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Precision adds invulnerable frames, taken from its recovery. Projectiles pass through a dodging fighter.
+[b]Dodge[/b]: a dash in any of the 8 directions, invulnerable from its very first frame (%s, fixed length). Projectiles pass through a dodging fighter.
 [b]Dash attack[/b]: press the Combo in the last %d frames of a dodge: it cancels the rest of the dodge and hits at once.""" % [
 		_sf_af_rf(FISTS_PARRY), c.parry_refund_percent, c.perfect_parry_frames, c.perfect_parry_refund_percent,
 		c.perfect_parry_attacker_refund_percent, c.perfect_parry_poise_percent, c.parry_poise_percent,

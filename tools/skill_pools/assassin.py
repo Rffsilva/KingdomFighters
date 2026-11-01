@@ -1,9 +1,9 @@
-"""The Assassin's Skill pool (Intelligence / Precision; Magic, Ranged and Neutral; see tools/gen_skill_pools.py).
+"""The Assassin's Skill pool (Intelligence / Dexterity; Magic, Ranged and Neutral; see tools/gen_skill_pools.py).
 
 Class identity (docs/design/class-identity.md, 2026-10-31): the shadow.
 Intelligence Skills are Magic (shadow, frost and venom) and may carry
 **Familiars**: the shadow cat, the serpent and the raven that hunt for you;
-Precision Skills are Ranged (knives, wires and kunai-style throws) and may
+Dexterity Skills are Ranged (knives, wires and kunai-style throws) and may
 carry the **Mark** that makes the whole party hit the target harder. About two
 in five lean to each side and need only its stat (the stat-weighted raffle
 skews the offers toward what you invest in); a few balanced ones need both and

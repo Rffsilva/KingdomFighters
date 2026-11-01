@@ -24,4 +24,4 @@ area_radius = 60
 push_distance = 80
 push_frames = 10
 requires_strength = 12
-requires_precision = 12
+requires_dexterity = 12

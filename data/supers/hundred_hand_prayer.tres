@@ -29,6 +29,6 @@ super_cost = 1
 is_gauge_move = true
 invulnerable_from = 0
 invulnerable_frames = 6
-requires_precision = 60
+requires_dexterity = 60
 requires_spirit = 60
 next_action = ExtResource("2_ref")

@@ -27,4 +27,4 @@ move_distance = -70
 move_start = 0
 move_frames = 11
 projectile = ExtResource("2_projectile")
-requires_precision = 18
+requires_dexterity = 18

@@ -27,7 +27,7 @@ func load_saved() -> void:
 		return
 	var saved: Array = data.get("slots", [])
 	for i in mini(saved.size(), SLOTS):
-		if saved[i] is Dictionary:
+		if saved[i] is Dictionary and CharacterSheet.is_current(saved[i]):
 			slots[i] = CharacterSheet.from_dict(saved[i])
 
 

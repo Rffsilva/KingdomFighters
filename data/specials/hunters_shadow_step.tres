@@ -28,4 +28,4 @@ move_frames = 10
 pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 16
-requires_precision = 12
+requires_dexterity = 12

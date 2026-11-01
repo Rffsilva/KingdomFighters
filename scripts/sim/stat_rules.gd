@@ -100,36 +100,25 @@ extends Resource
 @export var buckler_speed_cap := 500
 
 @export_group("Strength")
-## Flat damage added to the base damage of every melee hit, before its
-## attack percent and scaling, in thousandths of a damage point per
-## effective point (200 = +0.2 damage per point).
-@export var melee_bonus_milli_per_point := 125
-## Max Stamina per effective point of Strength (Endurance's job until 2026-10-27).
-@export var stamina_per_point := 3
+## Increase to the damage of a weapon's Combo hits and Unique, in tenths of a
+## percent per effective point (5 = +0.5% per point). Skills don't get it.
+@export var attack_damage_tenths_per_point := 5
 
 @export_group("Intelligence")
 ## Max Mana per effective point.
 @export var mana_per_point := 4
 
-@export_group("Precision")
-## Stamina cost reduction per effective point, in tenths of a percent, and
-## its cap (8 = -0.8% per point, capped at -50%).
-@export var stamina_cost_cut_per_point := 8
-@export var stamina_cost_cut_cap := 500
-## Extra dodge invulnerability frames: one per this many effective points,
-## up to the cap. They come out of the dodge's RF: its length stays the same.
-@export var points_per_dodge_iframe := 6
-@export var dodge_iframes_cap := 6
+@export_group("Dexterity")
+## Max Stamina per effective point of Dexterity (Strength's job until 2026-11-01).
+@export var stamina_per_point := 3
 
 @export_group("Spirit")
-## Super gauge gain per effective point, in percent (+3% per point).
-@export var super_gain_percent_per_point := 3
 ## Super gauge capacity per effective point, in thousandths of a gauge point
 ## (4000 = +4 points, so 20 Spirit, worth 24, holds about 4 bars at 100
 ## points a bar).
 @export var super_capacity_milli_per_point := 4000
 
-@export_group("Dexterity")
+@export_group("Speed")
 ## Speed of attacks and Specials, and movement speed, per effective point,
 ## in tenths of a percent.
 @export var action_speed_per_point := 4
@@ -226,7 +215,7 @@ func max_mana(s: FighterStats) -> int:
 
 
 func max_stamina(s: FighterStats) -> int:
-	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.strength) * stamina_per_point / 1000
+	return (s.max_stamina + stamina_per_level * levels_past_first(s) + eff(s.dexterity) * stamina_per_point / 1000
 		+ s.armor_gem(GemData.Effect.ADD_MAX_STAMINA)) * s.stamina_percent() / 100
 
 
@@ -277,9 +266,9 @@ func power(hands: Array[WeaponData], s: FighterStats) -> int:
 	return main + off.scaling_bonus(s, self) * off_hand_weapon_scaling_percent / 100 if off else main
 
 
-## Flat damage (×1000) Strength adds to a melee hit's base damage.
-func melee_bonus_milli(s: FighterStats) -> int:
-	return eff(s.strength) * melee_bonus_milli_per_point / 1000
+## Strength's Increase to a weapon's Combo and Unique damage, in tenths of a percent.
+func attack_damage_bonus_tenths(s: FighterStats) -> int:
+	return eff(s.strength) * attack_damage_tenths_per_point / 1000
 
 
 ## What the off hand `w` does for its wearer `s`: tenths of a percent for a
@@ -302,22 +291,6 @@ func off_hand_effect(w: WeaponData, s: FighterStats) -> int:
 	return 0
 
 
-## Stamina cost cut by Precision, in tenths of a percent.
-func stamina_cost_cut(s: FighterStats) -> int:
-	return mini(stamina_cost_cut_cap, eff(s.precision) * stamina_cost_cut_per_point / 1000)
-
-
-func dodge_extra_iframes(s: FighterStats) -> int:
-	if points_per_dodge_iframe <= 0:
-		return 0
-	return mini(dodge_iframes_cap, eff(s.precision) / (points_per_dodge_iframe * 1000))
-
-
-## Extra Super gauge gain from Spirit, in percent.
-func super_gain_bonus_percent(s: FighterStats) -> int:
-	return eff(s.spirit) * super_gain_percent_per_point / 1000
-
-
 ## Super gauge gain for the fighter's level, in percent: from
 ## super_gain_percent_at_first_level at level 1 down to 100 at max_level.
 func super_gain_level_percent(s: FighterStats) -> int:
@@ -332,10 +305,10 @@ func super_capacity_bonus_milli(s: FighterStats) -> int:
 	return eff(s.spirit) * super_capacity_milli_per_point / 1000
 
 
-## Extra action and movement speed from Dexterity, in tenths of a percent.
+## Extra action and movement speed from Speed, in tenths of a percent.
 func action_speed_bonus(s: FighterStats) -> int:
-	return eff(s.dexterity) * action_speed_per_point / 1000
+	return eff(s.speed) * action_speed_per_point / 1000
 
 
 func move_speed_bonus(s: FighterStats) -> int:
-	return eff(s.dexterity) * move_speed_per_point / 1000
+	return eff(s.speed) * move_speed_per_point / 1000

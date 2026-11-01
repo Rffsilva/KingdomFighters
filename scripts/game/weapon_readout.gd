@@ -10,8 +10,8 @@ extends RefCounted
 ## weapon in the other hand of the set (null for none, and for a two-handed
 ## weapon). "Add" is a flat increase, "Increase" a percentage.
 
-const STAT_NAMES := {&"strength": "Strength", &"dexterity": "Dexterity",
-	&"intelligence": "Intelligence", &"precision": "Precision", &"spirit": "Spirit"}
+const STAT_NAMES := {&"strength": "Strength", &"speed": "Speed",
+	&"intelligence": "Intelligence", &"dexterity": "Dexterity", &"spirit": "Spirit"}
 
 
 ## The weapon's damage with attack `a` for a character with `stats`, whole
@@ -26,8 +26,7 @@ static func attack_damage_milli(w: WeaponData, a: ActionData, stats: FighterStat
 	if w == null or a == null:
 		return 0
 	var held := hands(w, partner)
-	var flat := rules.melee_bonus_milli(stats) * a.damage_percent / 100 if w.melee else 0
-	var base := (w.attack_damage(a) * 1000 + flat) * GearLevels.percent(w) / 100
+	var base := w.attack_damage(a) * 1000 * GearLevels.percent(w) / 100
 	# A one-handed weapon in the off hand adds a share of its own base (CombatSim.off_hand_base_milli).
 	var off := stats.off_hand_weapon()
 	if off != null and off != w and a.damage_percent > 0:
@@ -35,6 +34,7 @@ static func attack_damage_milli(w: WeaponData, a: ActionData, stats: FighterStat
 	var scaled := base * (10000 + rules.power(held, stats)) / 10000
 	if held.size() > 1:
 		scaled = scaled * (100 + rules.dual_wield_bonus_percent) / 100
+	scaled = scaled * (1000 + rules.attack_damage_bonus_tenths(stats)) / 1000
 	return scaled * stats.damage_percent() / 100 * rules.soldier_level_damage_percent(stats) / 100
 
 
@@ -55,7 +55,7 @@ static func base_text(w: WeaponData) -> String:
 	return "Base damage %d (+%d: %d)" % [w.damage, w.gear_level, w.damage * GearLevels.percent(w) / 100]
 
 
-## "Scales with Strength 1.0%, Precision 0.5% a point", the Increase to damage
+## "Scales with Strength 1.0%, Dexterity 0.5% a point", the Increase to damage
 ## per stat point before diminishing returns; "" for a weapon without scaling.
 static func scaling_text(w: WeaponData, rules: StatRules) -> String:
 	if w.scaling == null:
@@ -109,7 +109,7 @@ static func off_hand_text(w: WeaponData, stats: FighterStats, rules: StatRules) 
 		WeaponData.OffHand.CATALYST:
 			return "Catalyst: the block covers %d more directions on each side with Intelligence" % amount if stats else "Catalyst: its scaling widens the block's area"
 		WeaponData.OffHand.BUCKLER:
-			return "Buckler: the block is %.1f%% faster with Precision" % (amount / 10.0) if stats else "Buckler: its scaling speeds up the block"
+			return "Buckler: the block is %.1f%% faster with Dexterity" % (amount / 10.0) if stats else "Buckler: its scaling speeds up the block"
 	return ""
 
 

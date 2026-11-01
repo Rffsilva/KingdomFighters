@@ -37,4 +37,4 @@ pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 6
 requires_intelligence = 30
-requires_precision = 30
+requires_dexterity = 30

@@ -31,5 +31,5 @@ move_frames = 8
 pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 12
-requires_precision = 84
+requires_dexterity = 84
 next_action = ExtResource("2_ref")

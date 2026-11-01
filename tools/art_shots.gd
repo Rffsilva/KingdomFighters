@@ -106,7 +106,7 @@ func _player(preset: String) -> FighterStats:
 	var s: FighterStats = PLAYER.duplicate()
 	for key in ["weapon", "off_hand", "helm", "gloves", "chest", "pants",
 			"specials", "supers", "ultimate", "strength",
-			"intelligence", "precision", "spirit", "dexterity", "carry_weight", "vitality", "level"]:
+			"intelligence", "dexterity", "spirit", "speed", "carry_weight", "vitality", "level"]:
 		s.set(key, p.get(key))
 	# weapon=<id>: that weapon alone in the main hand (data/weapons/<id>/<id>.tres).
 	var weapon: String = args.get("weapon", "")

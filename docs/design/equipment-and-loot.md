@@ -33,27 +33,27 @@ Every weapon has **one or more types**: **Melee, Ranged, Magic, Holy**. **Each t
 | Round Shield | Melee | 9 | Melee: Str 100 | 5 |
 | War Hammer | Melee | 14 | Melee: Str 100 | 6 |
 | Greatmaul | Melee | 18 | Melee: Str 100 | 14 |
-| Staff | Magic | 9 | Magic: Int 100, Prec 20 | 4 |
-| Wand | Magic | 9 | Magic: Int 100, Prec 20 | 1 |
-| Catalyst | Magic | 9 | Magic: Int 100, Prec 20 | 2 |
+| Staff | Magic | 9 | Magic: Int 100, Dex 20 | 4 |
+| Wand | Magic | 9 | Magic: Int 100, Dex 20 | 1 |
+| Catalyst | Magic | 9 | Magic: Int 100, Dex 20 | 2 |
 | Sacred Mace | Melee and Holy | 11 | Melee: Str 50, Spirit 50. Holy: Spirit 100 | 5 |
-| Hunting Bow | Ranged | 10 | Ranged: Prec 100, Dex 30 | 3 |
+| Hunting Bow | Ranged | 10 | Ranged: Dex 100, Spd 30 | 3 |
 | Censer Flail (Flail) | Melee and Holy | 15 | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 | 5 |
 | Dawnbreaker (Morning Star, two-handed) | Melee and Holy | 18 | Melee: Str 60, Spirit 60. Holy: Str 60, Spirit 60 | 10 |
-| Bloodsand Axe (Axes) | Melee and Ranged | 18 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 5 |
-| Colosseum Halberd (Halberds, two-handed) | Melee and Ranged | 21 | Melee: Str 60, Prec 60. Ranged: Str 60, Prec 60 | 10 |
-| Dawnfist Wraps (Spirit Fists) | Ranged and Holy | 13 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 2 |
-| Windreaper (Scythe, two-handed) | Ranged and Holy | 15 | Ranged: Prec 60, Spirit 60. Holy: Prec 60, Spirit 60 | 8 |
-| Kestrel Throwing Knives (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 3 |
-| Wasp Hand Crossbow (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Prec 100, Dex 30 | 4 |
-| Galewing Recurve (Ranger, 2H) _Proposed_ | Ranged | 18 | Ranged: Prec 100, Dex 30 | 3 |
+| Bloodsand Axe (Axes) | Melee and Ranged | 18 | Melee: Str 60, Dex 60. Ranged: Str 60, Dex 60 | 5 |
+| Colosseum Halberd (Halberds, two-handed) | Melee and Ranged | 21 | Melee: Str 60, Dex 60. Ranged: Str 60, Dex 60 | 10 |
+| Dawnfist Wraps (Spirit Fists) | Ranged and Holy | 13 | Ranged: Dex 60, Spirit 60. Holy: Dex 60, Spirit 60 | 2 |
+| Windreaper (Scythe, two-handed) | Ranged and Holy | 15 | Ranged: Dex 60, Spirit 60. Holy: Dex 60, Spirit 60 | 8 |
+| Kestrel Throwing Knives (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Dex 100, Spd 30 | 3 |
+| Wasp Hand Crossbow (Ranger, 1H) _Proposed_ | Ranged | 15 | Ranged: Dex 100, Spd 30 | 4 |
+| Galewing Recurve (Ranger, 2H) _Proposed_ | Ranged | 18 | Ranged: Dex 100, Spd 30 | 3 |
 | Penitent's Lash (Ceremonial Whip) | Holy | 10 | Holy: Spirit 80 | 2 |
 | Sunward Seal (Seal) | Holy | 10 | Holy: Spirit 120 | 1 |
 | Sceptre of the Last Rite (Sceptre, two-handed) | Holy | 12 | Holy: Spirit 100 | 5 |
 | Litany Scroll (Scroll) | Magic and Holy | 8 | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 1 |
 | Codex of Ages (Tome, two-handed) | Magic and Holy | 9 | Magic: Int 60, Spirit 60. Holy: Int 60, Spirit 60 | 2 |
-| Rimeblood Kris (Ritual Dagger) | Ranged and Magic | 10 | Ranged and Magic: Int 60, Prec 60 | 1 |
-| Gloamfrost Spellblade (Spellblade, two-handed) | Ranged and Magic | 12 | Ranged and Magic: Int 60, Prec 60 | 7 |
+| Rimeblood Kris (Ritual Dagger) | Ranged and Magic | 10 | Ranged and Magic: Int 60, Dex 60 | 1 |
+| Gloamfrost Spellblade (Spellblade, two-handed) | Ranged and Magic | 12 | Ranged and Magic: Int 60, Dex 60 | 7 |
 
 - A weight of 100 is **+1% damage per effective stat point** (after diminishing returns, see [stats.md](soft-classes/stats.md)). Weights are per weapon (data).
 - A weapon's own attacks use its first type's scaling unless the attack names another (so the Staff's melee jab uses its Magic scaling). Strength's flat bonus only goes to Melee weapons, so the Staff's jab gets none.
@@ -184,7 +184,7 @@ The Crusader preset's second weapon and the **first Morning Star** (added 2026-1
 Gatling: Star Knock → Star Sweep → Dawn Smite (20 covers 14 + 2; 32 covers 26 + 2). The Smite's hitstun 36 covers the Crusader's Specials and the Divine Verdict Super (SF 12).
 
 ### Bloodsand Axe (Axes: Melee and Ranged, one-handed)
-The Gladiator's arena axe, carried in pairs (2026-10-15, built for the Gladiator preset). The first Axe: it builds the **Axes' shared move set** in `data/weapons/bloodsand_axe/`, which every later Axe reuses. Base damage 18 (17.5 rounded up), scaling Str 60 / Prec 60 on both types, weight 5. Fast, short slashes, and a heavy that throws the axe. Numbers are **Proposed**.
+The Gladiator's arena axe, carried in pairs (2026-10-15, built for the Gladiator preset). The first Axe: it builds the **Axes' shared move set** in `data/weapons/bloodsand_axe/`, which every later Axe reuses. Base damage 18 (17.5 rounded up), scaling Str 60 / Dex 60 on both types, weight 5. Fast, short slashes, and a heavy that throws the axe. Numbers are **Proposed**.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
@@ -196,7 +196,7 @@ The Gladiator's arena axe, carried in pairs (2026-10-15, built for the Gladiator
 Gatling: slash hitstun 17 covers the cleave's SF 11 + 2; the cleave's 26 covers the throw's SF 18 + 2 and its short flight. Off hand: a Bloodsand Axe's Wide Cleave combos next to an Axe, a War Hammer or a Club in the main hand (their light hitstun ≥ 13, its hitstun 26 ≥ their heavy SF + 2), not next to Fists (light hitstun 10).
 
 ### Colosseum Halberd (Halberds: Melee and Ranged, two-handed)
-The Gladiator's halberd (2026-10-15, built for the Gladiator preset). The first Halberd: it builds the **Halberds' shared move set** in `data/weapons/colosseum_halberd/`. Base damage 21, scaling Str 60 / Prec 60 on both types (+20% two-handed), weight 10. Long reach paid for in startup; the heavy hurls the halberd (decided: the Halberds' heavy is a throw). Numbers are **Proposed**.
+The Gladiator's halberd (2026-10-15, built for the Gladiator preset). The first Halberd: it builds the **Halberds' shared move set** in `data/weapons/colosseum_halberd/`. Base damage 21, scaling Str 60 / Dex 60 on both types (+20% two-handed), weight 10. Long reach paid for in startup; the heavy hurls the halberd (decided: the Halberds' heavy is a throw). Numbers are **Proposed**.
 
 | Move | Frame data (SF / AF / RF) | Stamina | Damage | Hitstun / blockstun | Reach | Notes |
 |---|---|---|---|---|---|---|
@@ -366,7 +366,7 @@ Gatling: slash hitstun 17 covers the thrust's SF 11; the thrust's hitstun 26 cov
 ## Armor
 - **4 armor slots**: **helm, gloves, chest, pants**. Each piece is drawn over its body part (helm → head, chest → body, gloves → arms, pants → legs; see [art.md](art.md)).
 - **Pieces don't have to belong to a set.** Some come in sets (like Leather), others are single pieces (e.g. a helmet dropped by a boss).
-- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Precision and gives **Delayed damage** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). Since 2026-10-24 armor and weapons had **no stat requirements** (to test before the gear update, the user, 2026-10-25: they came back with the gear tiers, checked in the gear chest, see [Gear tiers](#gear-tiers-how-theyre-built-2026-10-25-every-archetype)): any piece works for anyone in the sim, and the armor worn can't weigh more than the carry capacity (weapons don't count). Requirements were raised by 20% on 2026-10-25 with the 6 stat points a level; the tables below show the new numbers. Untyped pieces (the leather set, the Iron Helm) have no requirement.
+- **Armor types** (built 2026-10-14, see [defenses.md](soft-classes/defenses.md)): **Plate** needs Strength and gives defense; **Arcane** needs Intelligence and gives **Barrier**; **Duelist** needs Dexterity and gives **Delayed damage** (built 2026-10-16); **Vestments** needs Spirit and gives **Health and Health regeneration** (built 2026-10-16, the Dawn Vestments). The 6 **hybrid** types need both of their stats (the same requirement in each) and give both defenses; Every preset wears its own archetype's armor type (2026-10-16). Since 2026-10-24 armor and weapons had **no stat requirements** (to test before the gear update, the user, 2026-10-25: they came back with the gear tiers, checked in the gear chest, see [Gear tiers](#gear-tiers-how-theyre-built-2026-10-25-every-archetype)): any piece works for anyone in the sim, and the armor worn can't weigh more than the carry capacity (weapons don't count). Requirements were raised by 20% on 2026-10-25 with the 6 stat points a level; the tables below show the new numbers. Untyped pieces (the leather set, the Iron Helm) have no requirement.
 - **Proposed** stats (a first pass, to be changed):
   - **Defense**: the pieces' defense adds up. Damage taken is multiplied by `50 / (50 + total defense)`, so it never reaches zero (50 is a variable, `SimConfig.defense_scale`; it was 100 before the 2026-10-14 balancing pass).
   - **Weight**: counts toward equip weight.
@@ -425,36 +425,36 @@ These replace the presets' earlier Wizard Hat, Arcane Robe and Fur Mantle number
 
 The full set gives 13 defense (about 16% less damage, 70 / 83), +75 Health and +5 Health a second for 32 weight.
 
-- **Gladiator set (Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier**. **Brigandine** (Str / Prec: Armor + Delayed damage) since 2026-10-16 (Plate as a stand-in before, 20 defense): each piece needs its requirement in **both Strength and Precision** and gives half of a medium Plate set's defense and half of a medium Duelist set's Delayed damage. **Proposed** numbers:
+- **Gladiator set (Brigandine, Normal rarity)**: the Gladiator preset's arena armor (2026-10-15): a bronze galea with a red transverse crest, a segmented steel manica, a half-plate harness (a bronze chest plate, one layered pauldron, a red sash) and bronze greaves over leather pteruges. The **medium tier**. **Brigandine** (Str / Dex: Armor + Delayed damage) since 2026-10-16 (Plate as a stand-in before, 20 defense): each piece needs its requirement in **both Strength and Dexterity** and gives half of a medium Plate set's defense and half of a medium Duelist set's Delayed damage. **Proposed** numbers:
 
 | Piece | Slot | Requires | Defense | Delayed damage | Weight |
 |---|---|---|---|---|---|
-| Crested Galea | Helm | Str 18 / Prec 18 | 2 | 3% | 5 |
-| Gladiator's Manica | Gloves | Str 12 / Prec 12 | 1 | 2% | 3 |
-| Gladiator's Half-Plate | Chest | Str 36 / Prec 36 | 4 | 6% | 12 |
-| Gladiator's Greaves | Pants | Str 24 / Prec 24 | 3 | 5% | 8 |
+| Crested Galea | Helm | Str 18 / Dex 18 | 2 | 3% | 5 |
+| Gladiator's Manica | Gloves | Str 12 / Dex 12 | 1 | 2% | 3 |
+| Gladiator's Half-Plate | Chest | Str 36 / Dex 36 | 4 | 6% | 12 |
+| Gladiator's Greaves | Pants | Str 24 / Dex 24 | 3 | 5% | 8 |
 
 The full set gives 10 defense (about 12.5% less damage, 70 / 80) and 16% Delayed damage for 28 weight.
 
-- **Pilgrim set (Pilgrim Wraps, Normal rarity)**: the Monk preset's armor, light tier. **Pilgrim Wraps** (Prec / Spirit: Delayed damage + Health) since 2026-10-16 (untyped with 10 defense before): each piece needs its requirement in **both Precision and Spirit** and gives half of the light Duelist set's Delayed damage and half of a light Vestments set's Health and regeneration (light Vestments, **Proposed**: +60 Health and +4 Health a second for a full set). **Proposed** numbers:
+- **Pilgrim set (Pilgrim Wraps, Normal rarity)**: the Monk preset's armor, light tier. **Pilgrim Wraps** (Dex / Spirit: Delayed damage + Health) since 2026-10-16 (untyped with 10 defense before): each piece needs its requirement in **both Dexterity and Spirit** and gives half of the light Duelist set's Delayed damage and half of a light Vestments set's Health and regeneration (light Vestments, **Proposed**: +60 Health and +4 Health a second for a full set). **Proposed** numbers:
 
 | Piece | Slot | Requires | Delayed damage | Health | Health regen | Weight |
 |---|---|---|---|---|---|---|
-| Pilgrim's Headwrap | Helm | Prec 12 / Spirit 12 | 3% | +6 | +0.5/s | 1 |
-| Prayer-Bead Wraps | Gloves | Prec 6 / Spirit 6 | 2% | +4 | +0.25/s | 1 |
-| Pilgrim's Wraps | Chest | Prec 36 / Spirit 36 | 4% | +12 | +0.75/s | 4 |
-| Pilgrim's Trousers | Pants | Prec 24 / Spirit 24 | 3% | +8 | +0.5/s | 2 |
+| Pilgrim's Headwrap | Helm | Dex 12 / Spirit 12 | 3% | +6 | +0.5/s | 1 |
+| Prayer-Bead Wraps | Gloves | Dex 6 / Spirit 6 | 2% | +4 | +0.25/s | 1 |
+| Pilgrim's Wraps | Chest | Dex 36 / Spirit 36 | 4% | +12 | +0.75/s | 4 |
+| Pilgrim's Trousers | Pants | Dex 24 / Spirit 24 | 3% | +8 | +0.5/s | 2 |
 
 The full set gives 12% Delayed damage, +30 Health and +2 Health a second for 8 weight, and no defense. The look: a saffron headband with fluttering tails and a gold sun mark, white hand wraps with a loop of prayer beads, saffron robes over one shoulder with a big string of prayer beads, and baggy trousers with wrapped shins.
 
-- **Duelist set (Duelist, Normal rarity)**: the Ranger preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Duelist** armor (Precision, Delayed damage) since 2026-10-16 (untyped with 10 defense before), the **light tier**: about 60% of a full heavy Duelist set's 40%. **Proposed** numbers:
+- **Duelist set (Duelist, Normal rarity)**: the Ranger preset's armor. A wine-red plumed hat, black fencing gloves, a teal doublet with a ruff and a short cape, teal breeches in tall boots. **Duelist** armor (Dexterity, Delayed damage) since 2026-10-16 (untyped with 10 defense before), the **light tier**: about 60% of a full heavy Duelist set's 40%. **Proposed** numbers:
 
 | Piece | Slot | Requires | Delayed damage | Weight |
 |---|---|---|---|---|
-| Duelist's Plumed Hat | Helm | Prec 12 | 5% | 1 |
-| Duelist's Fencing Gloves | Gloves | Prec 6 | 3% | 1 |
-| Duelist's Doublet | Chest | Prec 36 | 10% | 4 |
-| Duelist's Breeches | Pants | Prec 24 | 6% | 2 |
+| Duelist's Plumed Hat | Helm | Dex 12 | 5% | 1 |
+| Duelist's Fencing Gloves | Gloves | Dex 6 | 3% | 1 |
+| Duelist's Doublet | Chest | Dex 36 | 10% | 4 |
+| Duelist's Breeches | Pants | Dex 24 | 6% | 2 |
 
 The full set gives 24% Delayed damage for 8 weight, and no defense: a duelist dresses to move, and hitting back cancels damage still to come.
 
@@ -491,14 +491,14 @@ The full set gives a 70 Barrier, +30 Health and +2 Health a second for 9 weight,
 
 The full set gives 15 defense (about 18% less damage, 70 / 85) and an 80 Barrier for 23 weight.
 
-- **Shadowweave set (Shadowweave, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. **Shadowweave** (Int / Prec: Barrier + Delayed damage) since 2026-10-16 (Arcane with a 140 Barrier before), at the **light tier**: each piece needs its requirement in **both Intelligence and Precision**. Half of a light Arcane set (140 Barrier) and of the light Duelist set (24%) would be a 70 Barrier and 12%; Shadowweave gets **about 40% more of each** (the user, 2026-10-16), because Delayed damage only stagger **Health** damage, never what the Barrier soaks, so its two defenses don't work together the way the other hybrids' do. **Proposed** numbers:
+- **Shadowweave set (Shadowweave, Normal rarity)**: the Assassin preset's armor (2026-10-15): shadowy hooded leathers with frost trim. **Shadowweave** (Int / Dex: Barrier + Delayed damage) since 2026-10-16 (Arcane with a 140 Barrier before), at the **light tier**: each piece needs its requirement in **both Intelligence and Dexterity**. Half of a light Arcane set (140 Barrier) and of the light Duelist set (24%) would be a 70 Barrier and 12%; Shadowweave gets **about 40% more of each** (the user, 2026-10-16), because Delayed damage only stagger **Health** damage, never what the Barrier soaks, so its two defenses don't work together the way the other hybrids' do. **Proposed** numbers:
 
 | Piece | Slot | Requires | Barrier | Delayed damage | Weight |
 |---|---|---|---|---|---|
-| Shadowweave Cowl | Helm | Int 12 / Prec 12 | 15 | 3% | 1 |
-| Shadowweave Wraps | Gloves | Int 6 / Prec 6 | 10 | 2% | 1 |
-| Shadowweave Coat | Chest | Int 36 / Prec 36 | 45 | 7% | 4 |
-| Shadowweave Leggings | Pants | Int 24 / Prec 24 | 30 | 5% | 2 |
+| Shadowweave Cowl | Helm | Int 12 / Dex 12 | 15 | 3% | 1 |
+| Shadowweave Wraps | Gloves | Int 6 / Dex 6 | 10 | 2% | 1 |
+| Shadowweave Coat | Chest | Int 36 / Dex 36 | 45 | 7% | 4 |
+| Shadowweave Leggings | Pants | Int 24 / Dex 24 | 30 | 5% | 2 |
 
 The full set gives a 100 Barrier and 17% Delayed damage for 8 weight, and no defense.
 
@@ -547,7 +547,7 @@ The Celestial Blacksmith's second tab. **3 equal pieces** of the Armory (same ba
 ### Gear tiers: how they're built (2026-10-25, every archetype)
 Every tiered item is data written by `tools/gen_gear_tiers.py`, which holds every number (**Proposed**): `WeaponData.tier` and `ArmorData.tier` (1 to 4; 0 = not tiered), `WeaponData.family` (its tier 2 weapon's id), the requirement, and for armor `ArmorData.scaling`. **Tier 2 is the gear from before the tiers** (each preset's weapons and armor set): it keeps its numbers, so the presets play as before, and the other tiers are worked out from it.
 
-- **Weapons**: a tiered weapon shares its family's moves (and animations, sounds, charts and how it is held); only its base damage, scaling and requirement change. Each tier's scaling weight starts at 40 / 100 / 150 / 200% of tier 2's, its base damage is **solved** for the step and rounded, then the weight is solved again on that base, so the light, medium and heavy attacks together are **10% stronger than the tier below at its requirement**, counting diminishing returns, the two-handed +20% and Strength's flat melee bonus. Every stat of a scaling grows alike (a Wand's small Precision share too); the requirement is only in the main stats (the top weight: both of a hybrid's).
+- **Weapons**: a tiered weapon shares its family's moves (and animations, sounds, charts and how it is held); only its base damage, scaling and requirement change. Each tier's scaling weight starts at 40 / 100 / 150 / 200% of tier 2's, its base damage is **solved** for the step and rounded, then the weight is solved again on that base, so the light, medium and heavy attacks together are **10% stronger than the tier below at its requirement**, counting diminishing returns, the two-handed +20% and Strength's flat melee bonus. Every stat of a scaling grows alike (a Wand's small Dexterity share too); the requirement is only in the main stats (the top weight: both of a hybrid's).
 - **Spell weapons keep their base** (**Proposed**, 2026-10-25): a Magic or Holy weapon's spells deal their own damage, grown only by the scaling, so a lower base would leave them more than 10% stronger per tier. Its base stays the same on every tier and the scaling alone makes the 10% step, for its attacks and its spells alike.
 - **Armor**: a full set's values are 100 / 125 / 155 / 190% of tier 1's (tier 1's being 100 / 125 of tier 2's) and its weight 100 / 130 / 165 / 200%, split helm 20%, gloves 10%, chest 40%, pants 30%. **Tier 1 weighs at most 20**, what a level 1 character carries; when that caps it, tier 2 follows (the Templar Mail now weighs 26, was 32; the Brigandine 26, was 28). Tier 2 keeps its pieces' values. **Every tier grows +0.25% per effective point in its type's stat** (`ArmorData.scaling = 25`, about +21% at 90; a hybrid averages its two stats), on every value it gives (defense, Barrier, Delayed damage, Health, regeneration). Pieces without tiers (the generic Light to Fortified pieces, soldier gear) stay flat.
 - **Off hands need half** (decided 2026-10-28, Ricardo): a Shield, Seal, Catalyst or Buckler needs 3 / 15 / 30 / 45 points in its stat (a main hand needs 6 / 30 / 60 / 90), so a hybrid with half its points in each parent stat can wear its pure parents' defensive items: a Crusader (3 Strength, 3 Spirit) opens the Hide Shield (3 Strength) and the Wooden Ankh (3 Spirit), but not the Stonehead Hammer. A hybrid's own weapons stay at half in each stat, so a hybrid that meets its weapon's requirement meets both parents' off hands of that tier. `OFF_HAND_REQUIREMENT_PERCENT` in `tools/gen_gear_tiers.py`; the off hands' ladder is solved again at the lower requirement (a Catalyst's scaling grows, its base stays; tier 2 keeps its numbers). Armor requirements, the Carry Weight gate on armor weight and the Barrier-from-Arcane rule are untouched.
@@ -585,7 +585,7 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 3 (60) | **Hierophant** | A tall gold-banded mitre with lapis lappets, a white alb under a lapis cope with gold orphreys and a shield on the back; a solar disc sceptre | Hierophant's Scourge 10 / 104, Hierophant's Seal 10 / 148, Solar Disc Sceptre 20 / 123 | 124 Health, +7.44 regen/s, weight 25 |
 | 4 (90) | **Sun Pontiff** | A white veil under a crown of gold rays before a blazing sun disc, a collar of gold rays over the shoulders, a gold breastplate and crimson stole; a blazing ankh | Pontiff's Sunlash 10 / 126, Blazing Ankh 10 / 175, Sun Pontiff's Sceptre 20 / 145 | 152 Health, +9.12 regen/s, weight 30 |
 
-**Ranger** (Prec)
+**Ranger** (Dex)
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
@@ -603,7 +603,7 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 3 (30) | **Lionheart** | Gilded plate and a lion's mane round the helm, crimson tabard | Lionheart Censer 14 / 81, Lionheart Morning Star 10 / 78 | 16 defense, 46 Health, +6.2 regen/s, weight 33 |
 | 4 (45) | **Seraph** | White and gold plate, a feathered wing on each side of the helm, a burning halo, feathered pauldrons, a falling-star morning star | Seraph's Censer 14 / 99, Falling Star 10 / 94 | 19 defense, 57 Health, +7.6 regen/s, weight 40 |
 
-**Gladiator** (Str / Prec)
+**Gladiator** (Str / Dex)
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
@@ -612,7 +612,7 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 3 (30) | **Myrmidon** | Blackened bronze, a front-to-back horsehair crest, serrated blades | Myrmidon Axe 12 / 89, Myrmidon Halberd 19 / 88 | 12 defense, 20% Glancing, weight 33 |
 | 4 (45) | **Imperator** | A gold galea with a laurel wreath, a lion on the breastplate, a purple cape, the eagle standard | Imperator's Axe 11 / 122, Eagle Standard 17 / 121 | 15 defense, 25% Glancing, weight 40 |
 
-**Monk** (Prec / Spirit)
+**Monk** (Dex / Spirit)
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|
@@ -639,7 +639,7 @@ Weapons show base damage / the top scaling weight; armor shows a full set's valu
 | 3 (30) | **Thornwarden** | A wolf's head hood, thorny bark, a wolf pelt cloak | Thornwarden Cudgel 15 / 81, Thornwarden Spear 15 / 78 | 19 defense, 99 Barrier, weight 30 |
 | 4 (45) | **Worldroot** | Blossoming antlers, sap glowing between the bark plates | Worldroot Club 15 / 99, World-Tree Spear 15 / 94 | 23 defense, 122 Barrier, weight 36 |
 
-**Assassin** (Int / Prec)
+**Assassin** (Int / Dex)
 
 | Tier (needs) | Set | Look | Weapons (base / scaling) | Armor (set) |
 |---|---|---|---|---|

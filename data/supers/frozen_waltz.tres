@@ -31,5 +31,5 @@ move_frames = 8
 invulnerable_from = 0
 invulnerable_frames = 8
 requires_intelligence = 24
-requires_precision = 30
+requires_dexterity = 30
 next_action = ExtResource("2_next_action")

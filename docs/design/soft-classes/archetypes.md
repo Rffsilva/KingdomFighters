@@ -3,11 +3,11 @@
 Part of the [Soft Class System](README.md). An **archetype is a fantasy direction** for making Specials, Supers and Ultimates. It isn't something the player picks: a fighter plays like an archetype because of their stats, and the Skills they can use follow from those stats.
 
 ## Stat requirements
-- **Every Special, Super and Ultimate has stat requirements**: a minimum in one stat (pure archetypes) or two stats (hybrids). Dexterity can appear as an extra requirement.
+- **Every Special, Super and Ultimate has stat requirements**: a minimum in one stat (pure archetypes) or two stats (hybrids). Speed can appear as an extra requirement.
 - **The more a Skill requires, the more powerful it is.** Not only more damage: **more extreme, more Mana, more defined or unique effects**.
 - Requirements apply **on top of** the Skill's weapon type (decided 2026-10-14): a Melee, Ranged, Magic or Holy Skill also needs a weapon of that type in hand (see below).
 - **Proposed**: the roguelike offers (3 random choices at each unlock, see [skills.md](../skills.md)) only draw Skills whose requirements the fighter meets, weighted by stats as today.
-- **Built** (2026-10-14): every Skill has its requirements set (`ActionData.requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity`), from the table below plus **Proposed** ones for the rest (see [balance.md](../../content/balance.md)). The Character tab shows them. **The sim doesn't enforce them yet**: any fighter can still equip and use any Skill.
+- **Built** (2026-10-14): every Skill has its requirements set (`ActionData.requires_strength`, `requires_intelligence`, `requires_dexterity`, `requires_spirit`, `requires_speed`), from the table below plus **Proposed** ones for the rest (see [balance.md](../../content/balance.md)). The Character tab shows them. **The sim doesn't enforce them yet**: any fighter can still equip and use any Skill.
 
 ## Skill types (decided 2026-10-14)
 Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy or Neutral** (see [weapons.md](weapons.md#weapon-types-decided-2026-10-14)).
@@ -24,7 +24,7 @@ Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy o
 | Tier | Total requirement | Example | What the Skill is like |
 |---|---|---|---|
 | **I. Initiate** | 10 | Int 10 | Simple and cheap: a bolt, a dash, a strike |
-| **II. Adept** | 25 | Str 15 / Prec 10 | A clear twist: multi-hit, a status, a short buff |
+| **II. Adept** | 25 | Str 15 / Dex 10 | A clear twist: multi-hit, a status, a short buff |
 | **III. Expert** | 45 | Spirit 45 | Defined effects: areas, zones, transformations of a move |
 | **IV. Master** | 70 | Int 40 / Spirit 30 | Extreme: big areas, long buffs, heavy Mana cost, high risk |
 | **V. Legend** | 100 | Str 100 | Unique, game-changing (mostly Ultimates) |
@@ -40,7 +40,7 @@ Every Special, Super and Ultimate has a **type**: **Melee, Ranged, Magic, Holy o
 ## How each stat leans
 - **Strength**: few Specials, more weapon-based moves. Supers and Ultimates are brutish: grabs, slams, hyperarmor, charges.
 - **Intelligence**: the Special user. Many Specials, ranged, high Mana, zoning. Supers and Ultimates are big spells.
-- **Precision**: cheap, fast, frequent. Mobility, counters, i-frames, follow-ups after a dodge. Low Mana costs, cheap Stamina (Precision's own Stamina cost reduction).
+- **Dexterity**: cheap, fast, frequent. Mobility, counters, i-frames, follow-ups after a dodge. Low Mana costs, cheap Stamina (Dexterity's own Stamina cost reduction).
 - **Spirit**: big effects for clutch moments. Large AoEs, AoE heals, team buffs. Supers and Ultimates are its strength (it fills the Super gauge fastest and can hold more than 3 bars).
 
 ## The 10 archetypes
@@ -63,7 +63,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Skills**: bolts, orbs, novas, blinks, walls, slows. Higher tiers: huge Mana costs, spells that fill the screen.
 - **Examples**: *Arcane Orb* (I), *Blink* (II), *Arcane Nova* (III), Super *Arcane Barrage*, Ultimate *Singularity* (pulls everything in, then explodes).
 
-### The Ranger (Precision)
+### The Ranger (Dexterity)
 - **Fantasy**: a hunter (the Fencer until 2026-10-21). Light armor, throwing knives, a buckler or a bow, never where the hit lands: every attack is thrown or shot.
 - **Armor**: Delayed damage (and dodge i-frames).
 - **Skills**: quick throws and shots, snares and caltrops, volleys, shots fired point-blank while rolling or dashing past, counters, cheap repeatable moves.
@@ -75,7 +75,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Skills**: AoE heals, holy pillars, sanctified ground, resurrection-like clutch moves, big Super and Ultimate moments.
 - **Examples**: *Heal* (I), *Holy Pillar* (II), *Sanctuary* (III, a healing area), Super *Judgment* (a huge holy area), Ultimate *Divine Intervention* (full AoE heal and a burst of damage around the Cleric).
 
-### The Gladiator (Strength / Precision)
+### The Gladiator (Strength / Dexterity)
 - **Fantasy**: an arena fighter with axes or a halberd. Armored but agile, a showman.
 - **Armor**: Armor + Delayed damage.
 - **Skills**: spinning slashes, cleaves, bleeds, axe throws, executions.
@@ -93,7 +93,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Skills**: roots, thorn walls, poison, shapeshifts (a bear form for melee), summoned vines.
 - **Examples**: *Thorn Lash* (I), *Entangling Roots* (II), Super *Bear Form* (a timed transformation), Ultimate *Wrath of the Wild* (a forest erupts in an area).
 
-### The Assassin (Intelligence / Precision)
+### The Assassin (Intelligence / Dexterity)
 - **Fantasy**: a **magic assassin** (decided 2026-10-15): magic and cunning to kill their targets, with blades that cast magic (two-handed Spellblades, one-handed Ritual Daggers). Strikes, curses, vanishes.
 - **Armor**: Barrier + Delayed damage.
 - **Skills**: thrown ice knives, chilling slows, teleport strikes, shatter (bonus damage on frozen targets).
@@ -105,7 +105,7 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 - **Skills**: written wards on the ground, sacred runes, buffs and debuffs, Barrier for allies, delayed spells.
 - **Examples**: *Sacred Rune* (I, a delayed trap), *Ward* (II, Barrier to allies), Super *Scripture* (a zone that powers allies' Specials), Ultimate *Time Warp* (rewind 5 seconds, from the design's Ultimate examples).
 
-### The Monk (Precision / Spirit)
+### The Monk (Dexterity / Spirit)
 - **Fantasy**: a martial artist with spirit fists and a scythe, throwing waves of light and wind. Fast, fluid, charged with lightning.
 - **Armor**: Delayed damage + Health.
 - **Skills**: rushes, uppercuts, lightning dashes, scythe sweeps, flurries.
@@ -120,24 +120,24 @@ Example Skills are a **fantasy direction** (Proposed), not a list to build.
 | Rage Grab (Ultimate) | Neutral | Barbarian | Str 60 |
 | Arcane Orb | Magic | Wizard | Int 10 |
 | Arcane Nova | Magic | Wizard | Int 30 |
-| Lunge | Melee | Ranger | Prec 10 |
-| Pinning Shot, Retreating Shot | Ranged | Ranger | Prec 15 |
+| Lunge | Melee | Ranger | Dex 10 |
+| Pinning Shot, Retreating Shot | Ranged | Ranger | Dex 15 |
 | Heal | Holy | Cleric | Spirit 10 |
 | Holy Pillar | Holy | Cleric | Spirit 20 |
-| Cyclone Slash | Melee | Gladiator | Str 10 / Prec 10 |
-| Whirlwind (Super) | Melee | Gladiator | Str 15 / Prec 15 |
+| Cyclone Slash | Melee | Gladiator | Str 10 / Dex 10 |
+| Whirlwind (Super) | Melee | Gladiator | Str 15 / Dex 15 |
 | Fireball | Magic | Crusader | Str 5 / Spirit 5 |
 | Super Fireball (Super) | Magic | Crusader | Str 15 / Spirit 15 |
-| Lightning Dash | Neutral | Monk | Prec 5 / Spirit 5 |
-| Dragon Punch | Melee | Monk | Prec 10 / Spirit 10 |
-| Barrage (Super) | Melee | Monk | Prec 15 / Spirit 15 |
-| Thunder God (Ultimate) | Holy | Monk | Prec 30 / Spirit 30 |
+| Lightning Dash | Neutral | Monk | Dex 5 / Spirit 5 |
+| Dragon Punch | Melee | Monk | Dex 10 / Spirit 10 |
+| Barrage (Super) | Melee | Monk | Dex 15 / Spirit 15 |
+| Thunder God (Ultimate) | Holy | Monk | Dex 30 / Spirit 30 |
 
 ## Open questions
 1. ~~**Weapon in hand**~~: decided 2026-10-14, Melee, Ranged, Magic and Holy Skills need a weapon of their type; Neutral Skills don't.
 2. **Tiers**: are 5 tiers with totals 10 / 25 / 45 / 70 / 100 the right shape? Should Ultimates only exist at the top tiers?
 3. **Neutral Skills**: should some Skills have no requirement at all (a level 1 fighter at 0 in every stat has nothing otherwise)?
 4. **Fireball**: Crusader (Fire) as its element says, or reworked into a Wizard Arcane bolt?
-5. **Dexterity requirements**: can Skills require Dexterity (e.g. fast Ranger and Monk moves)? The field exists; only Time Slip uses it for now (Dex 20, **Proposed**).
+5. **Speed requirements**: can Skills require Speed (e.g. fast Ranger and Monk moves)? The field exists; only Time Slip uses it for now (Spd 20, **Proposed**).
 6. **Mentoring**: can a family member teach a Skill to one who doesn't meet its requirements yet?
 7. **Enforcing requirements**: should the sim refuse a Skill whose requirements aren't met, or only the menus and roguelike offers?

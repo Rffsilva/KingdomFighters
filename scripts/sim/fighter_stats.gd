@@ -33,14 +33,14 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## 1 to 30 (StatRules.max_level). Each level past 1 adds Health, Mana, Stamina and carry capacity
 ## (see StatRules) and stat points to spend.
 @export var level := 1
-## The 4 combat stats (Strength, Intelligence, Precision, Spirit) and the 3
-## secondary stats (Dexterity, Carry Weight). All start at 0. What
+## The 4 combat stats (Strength, Intelligence, Dexterity, Spirit) and the 3
+## secondary stats (Speed, Carry Weight). All start at 0. What
 ## each one does is in StatRules; they count after diminishing returns.
 @export var strength := 0
 @export var intelligence := 0
-@export var precision := 0
-@export var spirit := 0
 @export var dexterity := 0
+@export var spirit := 0
+@export var speed := 0
 @export var carry_weight := 0
 ## The Health stat (key `vitality`, shown as "Health"): flat Health per point.
 @export var vitality := 0
@@ -518,7 +518,7 @@ func equip_weight() -> int:
 
 ## Stat points spent: 5 per level past 1 for a fighter built by the rules.
 func stat_points_spent() -> int:
-	return strength + intelligence + precision + spirit + dexterity + carry_weight + vitality
+	return strength + intelligence + dexterity + spirit + speed + carry_weight + vitality
 
 
 ## The lowest attack poise level this fighter flinches from.
