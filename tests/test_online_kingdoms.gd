@@ -77,7 +77,17 @@ func _run() -> void:
 			_check(mode._create_button.visible, "%s: a free slot offers the character creator" % who[0])
 			mode._open_creator()
 			_check(mode._creator != null and not mode._panels[OnlineMode.Screen.START].visible, "%s: it opens in place of the page" % who[0])
-			mode._creator.finished.emit(mode._creator.archetype, mode._creator.look, "Newbie")
+			# The lobby uses the Kingdom screen's own creator and first Skills
+			# pages (#626): make a Wizard named Newbie and pick its kit.
+			var screen: Control = mode._creator
+			var creator: CharacterCreator = screen._creator
+			var wizard: ArchetypeData = screen.ARCHETYPES.find(&"wizard")
+			creator.choose_archetype(wizard)
+			creator.go_to(CharacterCreator.Step.NAME)
+			creator._name_edit.text = "Newbie"
+			creator.next()
+			for skill in [wizard.starter_specials[0], wizard.starter_specials[1], wizard.starter_supers[0], wizard.starter_ultimates[0]]:
+				screen._kit_pick(skill)
 			_check(mode._creator == null and mode.screen == OnlineMode.Screen.START, "%s: finishing returns to the page" % who[0])
 			_check(mode._roster.slots[1] != null and mode._roster.slots[1].name == "Newbie" and mode.slot == 1, "%s: the new character is made and picked" % who[0])
 			var saved := CharacterRoster.new(ROSTER)
