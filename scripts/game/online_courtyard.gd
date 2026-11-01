@@ -142,6 +142,11 @@ func use_spot(id: StringName) -> void:
 		helper.lesson_picked = _on_lesson
 		helper.open()
 		return
+	if id == &"combat_master":
+		touch.release_all()
+		touch.visible = false
+		combat_master.open()
+		return
 	var shop := _shop_of(id)
 	if shop:
 		touch.release_all()
@@ -371,7 +376,12 @@ func _on_lesson(level: int) -> void:
 
 ## The room goes on behind the Helper's menu.
 func _menu_up() -> bool:
-	return super._menu_up() or helper.is_open()
+	return super._menu_up() or helper.is_open() or combat_master.is_open()
+
+
+func _on_combat_master_closed() -> void:
+	touch.visible = touch.wants_visible()
+	bindings.poll()
 
 
 func _on_helper_closed() -> void:

@@ -1,14 +1,12 @@
 class_name AudioSettings
 extends VBoxContainer
-## The Music and Sound effects volume sliders of the Settings screen (saved
-## by the GameSound autoload), and the button to the sound test.
+## The Audio tab of the Settings screen: the Music and Sound effects volume
+## sliders (saved by the GameSound autoload) and the button to the sound test.
 
 signal sound_test_requested
 
 var music_slider: HSlider
 var sfx_slider: HSlider
-var shake_check: CheckButton
-var timing_checks := {}
 var test_button: Button
 
 
@@ -19,38 +17,10 @@ func _ready() -> void:
 		func(v): _apply(true, v))
 	sfx_slider = _row("Sound effects", player.sfx_volume if player else SoundPlayer.DEFAULT_SFX,
 		func(v): _apply(false, v))
-	# Screen shake and the sound test share a row, to leave room for the controls.
-	var toggles := HBoxContainer.new()
-	toggles.add_theme_constant_override("separation", 12)
-	add_child(toggles)
-	shake_check = CheckButton.new()
-	shake_check.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	shake_check.text = "Screen shake"
-	shake_check.button_pressed = ViewSettings.shake_enabled()
-	shake_check.toggled.connect(ViewSettings.set_screen_shake)
-	toggles.add_child(shake_check)
-	var timing_label := Label.new()
-	timing_label.text = "Attack timing: show for"
-	add_child(timing_label)
-	var timing_boxes := HBoxContainer.new()
-	timing_boxes.add_theme_constant_override("separation", 12)
-	add_child(timing_boxes)
-	for kind in ViewSettings.TIMING_NAMES:
-		var box := CheckBox.new()
-		box.text = ViewSettings.TIMING_NAMES[kind]
-		box.button_pressed = ViewSettings.timing_mode() & kind != 0
-		box.toggled.connect(func(on): ViewSettings.set_timing_kind(kind, on))
-		timing_boxes.add_child(box)
-		timing_checks[kind] = box
-	var timing_help := Label.new()
-	timing_help.text = "Shows when a melee attack hurts: its hitbox fills in orange while it starts up, is solid while it hits, and the fighter turns orange while it recovers. Pick whose attacks it draws: you, your allies, and the enemy types (Bosses, Soldiers, Fighters)."
-	timing_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	timing_help.modulate = Color(1, 1, 1, 0.7)
-	add_child(timing_help)
 	test_button = Button.new()
 	test_button.text = "Sound gallery"
 	test_button.pressed.connect(sound_test_requested.emit)
-	toggles.add_child(test_button)
+	add_child(test_button)
 
 
 func _row(label_text: String, value: float, on_change: Callable) -> HSlider:

@@ -2871,6 +2871,15 @@ func _draw_empty_slot_glyph(center: Vector2) -> void:
 	draw_circle(center, 2.0, Color(STYLE.bone, 0.3))
 
 
+## Whether the Combat options automate the Skill slot `action`.
+func _slot_automated(f: FighterState, action: String) -> bool:
+	if action.begins_with("special"):
+		return AutoCombat.automates(f, AutoFlags.SPECIALS)
+	if action == "super":
+		return AutoCombat.automates(f, AutoFlags.SUPERS)
+	return action == "ultimate" and AutoCombat.automates(f, AutoFlags.ULTIMATES)
+
+
 func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons := "") -> void:
 	var state: int = slot.state
 	var skill: ActionData = slot.skill
@@ -2902,8 +2911,8 @@ func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons :=
 	var text_width := rect.size.x - SLOT_ICON - 8.0
 	# The keyboard key and the pad button on two lines, then the cost.
 	var names := (_side_button(buttons, slot.action) if buttons != "" else _slot_button(slot.action)).split(" / ")
-	if sim.config.auto_combat and slot.action.begins_with("special"):
-		# A Survivors run: the Specials fire by themselves.
+	if _slot_automated(f, slot.action):
+		# Combat options: this kind fires by itself.
 		names = PackedStringArray(["AUTO"])
 	var button_color := Color(STYLE.bone, 0.85 if ready else 0.4)
 	for k in mini(names.size(), 2):

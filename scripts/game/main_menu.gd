@@ -67,8 +67,7 @@ var _info_back: Button
 var _info_gallery: Button
 ## Where the sound gallery was opened from, to return there when it closes.
 var _gallery_from_info := false
-var _controls: ControlsPage
-var _audio: AudioSettings
+var _settings_page: SettingsPage
 var _sound_test: SoundTest
 var _first_button: Button
 var _back: Button
@@ -170,7 +169,7 @@ func _input(event: InputEvent) -> void:
 		_show_main()
 		get_viewport().set_input_as_handled()
 	if _settings.visible and not _sound_test.visible and event.is_action_pressed("ui_cancel") \
-			and not _controls.is_capturing():
+			and not _settings_page.is_capturing():
 		_show_main()
 		get_viewport().set_input_as_handled()
 
@@ -267,12 +266,10 @@ func _build_settings() -> Control:
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 26)
 	column.add_child(title)
-	_audio = AudioSettings.new()
-	_audio.sound_test_requested.connect(_show_sound_test)
-	column.add_child(_audio)
-	_controls = ControlsPage.new(bindings)
-	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(_controls)
+	_settings_page = SettingsPage.new(bindings, true)
+	_settings_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_settings_page.audio.sound_test_requested.connect(_show_sound_test)
+	column.add_child(_settings_page)
 	Input.joy_connection_changed.connect(func(_pad, _connected): _update_back())
 	_back = Button.new()
 	_back.custom_minimum_size = Vector2(0, 44)
@@ -386,7 +383,7 @@ func _show_info() -> void:
 
 
 func _show_main() -> void:
-	_controls.cancel_capture()
+	_settings_page.cancel_capture()
 	_settings.visible = false
 	_info.visible = false
 	_battle.visible = false
@@ -407,10 +404,10 @@ func _show_battle() -> void:
 func _show_settings() -> void:
 	_main.visible = false
 	_settings.visible = true
-	_controls.refresh()
+	_settings_page.refresh()
 	_update_back()
 	_hints.set_items([MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
-	_audio.music_slider.grab_focus()
+	_settings_page.first_focus().grab_focus()
 
 
 func _show_sound_test() -> void:

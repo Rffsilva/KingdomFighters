@@ -32,3 +32,7 @@ var ultimate := false
 ## A Survivors card picked this tick (1 to 3), 0 for none: the run's cards
 ## travel in the input so a party's games all pick the same.
 var pick := 0
+## Combat options (AutoFlags): the kinds of attack this fighter plays by
+## itself. Set by the player's game from the account's setting; it travels in
+## the input like `pick`, so a party's games agree.
+var auto_flags := 0

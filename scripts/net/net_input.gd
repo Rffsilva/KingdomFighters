@@ -9,6 +9,8 @@ const BUTTONS := [&"normal", &"unique", &"medium_attack", &"defense", &"defense_
 const DIR_BITS := 4
 ## Two more bits after the buttons: a Survivors card picked (1 to 3), a press.
 const PICK_BITS := 2
+## Five more after them: the Combat options mask (AutoFlags).
+const AUTO_BITS := 5
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4
 
@@ -21,6 +23,7 @@ static func pack(input: SimInput) -> int:
 		if input.get(BUTTONS[i]):
 			v |= 1 << (DIR_BITS + i)
 	v |= (clampi(input.pick, 0, 3)) << (DIR_BITS + BUTTONS.size())
+	v |= (input.auto_flags & AutoFlags.ALL) << (DIR_BITS + BUTTONS.size() + PICK_BITS)
 	return v
 
 
@@ -30,10 +33,11 @@ static func unpack(v: int) -> SimInput:
 	for i in BUTTONS.size():
 		input.set(BUTTONS[i], (v >> (DIR_BITS + i)) & 1 == 1)
 	input.pick = (v >> (DIR_BITS + BUTTONS.size())) & 3
+	input.auto_flags = (v >> (DIR_BITS + BUTTONS.size() + PICK_BITS)) & AutoFlags.ALL
 	return input
 
 
 ## What a fighter is probably still doing when its next input hasn't arrived:
 ## keep walking and holding the guard, but a press happens once.
 static func predict(last: int) -> int:
-	return last & (((1 << DIR_BITS) - 1) | (1 << HELD_BIT))
+	return last & (((1 << DIR_BITS) - 1) | (1 << HELD_BIT) | (AutoFlags.ALL << (DIR_BITS + BUTTONS.size() + PICK_BITS)))

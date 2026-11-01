@@ -140,7 +140,9 @@ func step(inputs: Array[SimInput]) -> void:
 			input = inputs[i]
 		else:
 			input = SimInput.new()
-		if config.auto_combat and AutoCombat.applies(fighters[i]):
+		if not fighters[i].stats.ai and fighters[i].stats.ai_attack_interval == 0:
+			fighters[i].auto_flags = input.auto_flags & AutoFlags.ALL
+		if AutoCombat.applies(fighters[i]):
 			input = AutoCombat.fill(self, i, input)
 		resolved.append(input)
 	_deciding = false
@@ -211,7 +213,7 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 ## Super or Ultimate (not a dash or a block), outside the frames
 ## where the move carries it itself, when it isn't rooted.
 func _walks_while_attacking(f: FighterState) -> bool:
-	if not config.auto_combat or not AutoCombat.applies(f) or f.status != FighterState.Status.ACTION:
+	if not AutoCombat.applies(f) or f.status != FighterState.Status.ACTION:
 		return false
 	var a := f.action
 	if a.kind != ActionData.Kind.ATTACK or (f.status_effect and f.status_effect.rooted):
@@ -507,7 +509,7 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 ## cancel any attack or Skill that isn't itself a Super or Ultimate, whenever
 ## they are pressed.
 func is_auto_cancel(f: FighterState, a: ActionData) -> bool:
-	if not config.auto_combat or not AutoCombat.applies(f) or f.action.is_gauge_move:
+	if not AutoCombat.applies(f) or f.action.is_gauge_move:
 		return false
 	if f.action.kind != ActionData.Kind.ATTACK:
 		return false
@@ -748,7 +750,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	f.super_milli -= super_cost_milli(a, f)
 	f.paid_stamina_milli = stamina
 	f.paid_mana_milli = mana
-	if config.auto_combat and config.free_attack_stamina and a == weapon_of(f).unique and AutoCombat.applies(f):
+	if config.free_attack_stamina and a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = a.stamina_cost * config.auto_unique_frames_per_stamina
 
 

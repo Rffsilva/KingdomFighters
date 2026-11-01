@@ -28,7 +28,6 @@ func _check(ok: bool, what: String) -> void:
 
 func _sim(run_config: SurvivorConfig, stats: FighterStats, seed_value := 5) -> CombatSim:
 	var config: SimConfig = CONFIG.duplicate()
-	config.auto_combat = true
 	config.free_attack_stamina = true
 	config.arena_half_width = run_config.field_half_px
 	config.arena_half_height = run_config.field_half_px
@@ -56,12 +55,12 @@ func _director() -> void:
 	var sim := _sim(RUN_CONFIG, cards.stats())
 	var run := SurvivorRun.new(RUN_CONFIG, sim, 3)
 	run.step()
-	sim.step([SimInput.new()] as Array[SimInput])
+	sim.step([_in()] as Array[SimInput])
 	_check(run.events.any(func(e): return e.type == "act" and e.act == 0) or run.act == 0, "the run opens on act 1")
 	_check(run.recipes.size() >= 1, "monsters come in")
 	for k in 20:
 		run.step()
-		sim.step([SimInput.new()] as Array[SimInput])
+		sim.step([_in()] as Array[SimInput])
 	var alive := 0
 	var near_ring := true
 	for i in run.recipes:
@@ -90,7 +89,7 @@ func _director() -> void:
 	var kills_before := run.kills
 	for k in 40:
 		run.step()
-		sim.step([SimInput.new()] as Array[SimInput])
+		sim.step([_in()] as Array[SimInput])
 	_check(run.kills > kills_before, "a dead monster counts as a kill")
 	_check(run.shards > shards_before or run.run_level > 0, "its shard flew to the player and was taken")
 	_check(run.xp > 0, "kills give character XP")
@@ -113,7 +112,7 @@ func _director() -> void:
 	var seen_act2 := false
 	for k in 110:
 		run2.step()
-		sim2.step([SimInput.new()] as Array[SimInput])
+		sim2.step([_in()] as Array[SimInput])
 		for e in run2.events:
 			if e.type == "boss":
 				seen_boss = true
@@ -123,7 +122,7 @@ func _director() -> void:
 	# The last boss comes at the end; its death wins.
 	while run2.tick <= short.run_ticks and not run2.fell:
 		run2.step()
-		sim2.step([SimInput.new()] as Array[SimInput])
+		sim2.step([_in()] as Array[SimInput])
 		sim2.fighters[0].health_milli = sim2.fighters[0].max_health() * 1000
 	_check(run2.last_boss > 0, "the last boss comes at the end of the run")
 	if run2.last_boss > 0:
@@ -145,9 +144,9 @@ func _director() -> void:
 	var rb := SurvivorRun.new(RUN_CONFIG, b, 21)
 	for k in 600:
 		ra.step()
-		a.step([SimInput.new()] as Array[SimInput])
+		a.step([_in()] as Array[SimInput])
 		rb.step()
-		b.step([SimInput.new()] as Array[SimInput])
+		b.step([_in()] as Array[SimInput])
 	_check(ra.kills == rb.kills and a.fighters.size() == b.fighters.size()
 		and a.fighters[0].snapshot() == b.fighters[0].snapshot(), "the same seed plays the same run")
 
@@ -312,7 +311,7 @@ func _scene() -> void:
 	scene.open_scene = func(path): opened.append(path)
 	root.add_child(scene)
 	_check(scene._fighting and scene.run != null, "the run starts with the picked character")
-	_check(scene.sim.config.auto_combat, "the run fights on auto, with Stamina on")
+	_check(scene.sim.fighters[0].stats.ai == null, "the run plays the character from input")
 	scene.run.levels_waiting = 1
 	scene.run.run_level = 1
 	scene._show_cards()
@@ -337,3 +336,10 @@ func _scene() -> void:
 	Survivors.roster_path = ""
 	Survivors.account_path = ""
 	Screen.courtyard_slot = -1
+
+
+## An input that plays the Survivor preset (Combo, Unique and Specials by themselves).
+func _in() -> SimInput:
+	var i := SimInput.new()
+	i.auto_flags = AutoFlags.SURVIVOR
+	return i

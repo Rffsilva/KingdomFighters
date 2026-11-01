@@ -360,6 +360,7 @@ func props() -> Array[Dictionary]:
 	out.append({"y": (layout.blacksmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith})
 	out.append({"y": layout.blacksmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith_counter})
 	out.append({"y": layout.helper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_helper})
+	out.append({"y": layout.combat_master.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_combat_master})
 	out.append({"y": layout.wardrobe.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_wardrobe})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
@@ -1193,6 +1194,86 @@ func _draw_trainer(canvas: CanvasItem) -> void:
 		canvas.draw_arc(grip, 38.0, -PI * 0.5, -PI * 0.5 + swing * 1.2, 8, Color(style.bone, 0.5), 2.0)
 	if lit:
 		canvas.draw_arc(head, 16.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The Combat Master: a lean, scarred fighter in a pale gi with a black belt
+## and a red sash, hands wrapped, hair in a topknot, in a low fighting stance
+## beside a wooden striking post. He sways on his feet; now and then he
+## throws a punch, the post shudders and a ring of force rolls out. While the
+## character stands by him he raises a fist in greeting.
+func _draw_combat_master(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.combat_master)
+	if not _npc_begin(canvas, &"combat_master", Vector2(r.get_center().x, r.end.y), BLACKSMITH_SCALE):
+		return
+	var t := _tick()
+	var lit := highlight == &"combat_master"
+	var punch := NpcMotion.act(&"combat_master", t)
+	var sway := NpcMotion.sway(&"combat_master", t, 0.04)
+	var feet := Vector2.ZERO
+	var gi := style.bone.lightened(0.18)
+	var gi_shade := style.bone.darkened(0.12)
+	var skin := style.bone.darkened(0.1)
+	# The striking post to his right: a thick wooden pole on a stone foot, with a
+	# padded rope wrap. It shudders when he hits it.
+	var shake := punch * 2.5 * sin(t * 1.4)
+	var post := feet + Vector2(46, 0)
+	_poly(canvas, PackedVector2Array([post + Vector2(-9, 0), post + Vector2(-7, -8), post + Vector2(7, -8), post + Vector2(9, 0)]),
+		style.iron)
+	_poly(canvas, PackedVector2Array([post + Vector2(-5 + shake, -8), post + Vector2(-4 + shake * 1.4, -62),
+		post + Vector2(4 + shake * 1.4, -62), post + Vector2(5 + shake, -8)]), style.wood)
+	for k in 3:
+		var wy := -26.0 - k * 9.0
+		canvas.draw_line(post + Vector2(-5 + shake * 1.1, wy), post + Vector2(5 + shake * 1.1, wy), style.bone.darkened(0.3), 3.0)
+	# Legs: a wide stance, the knees bent, the weight moving a little.
+	var hip := feet + Vector2(sway * 1.5, -26)
+	_poly(canvas, PackedVector2Array([hip + Vector2(-6, 0), feet + Vector2(-22, -3), feet + Vector2(-14, 0), hip + Vector2(-1, 3)]), gi_shade)
+	_poly(canvas, PackedVector2Array([hip + Vector2(6, 0), feet + Vector2(20, -3), feet + Vector2(12, 0), hip + Vector2(1, 3)]), gi_shade)
+	canvas.draw_line(feet + Vector2(-24, -1), feet + Vector2(-12, -1), style.ink, 3.0)
+	canvas.draw_line(feet + Vector2(10, -1), feet + Vector2(22, -1), style.ink, 3.0)
+	# Torso: a wrap-over gi, the black belt and the red sash with its tails.
+	var chest := feet + Vector2(sway * 1.5 + punch * 4.0, -40)
+	_poly(canvas, PackedVector2Array([hip + Vector2(-11, 0), chest + Vector2(-13, -16), chest + Vector2(13, -16), hip + Vector2(11, 0)]), gi)
+	canvas.draw_line(chest + Vector2(-9, -16), hip + Vector2(5, 0), gi_shade, 2.5)
+	canvas.draw_line(chest + Vector2(9, -16), hip + Vector2(-5, 0), gi_shade, 2.5)
+	canvas.draw_line(hip + Vector2(-12, -2), hip + Vector2(12, -2), style.ink, 5.0)
+	canvas.draw_line(hip + Vector2(10, -1), hip + Vector2(16 + 2.0 * sin(t * 0.1), 11), style.banner, 3.0)
+	canvas.draw_line(hip + Vector2(8, -1), hip + Vector2(11 + 2.0 * sin(t * 0.1 + 1.0), 12), style.banner, 3.0)
+	canvas.draw_line(hip + Vector2(-12, -7), hip + Vector2(12, -7), style.banner, 3.5)
+	# The head with its topknot, scar and a calm face.
+	var head := chest + Vector2(sway * 0.5 + punch * 3.0, -26 + NpcMotion.greet(t, lit))
+	canvas.draw_circle(head, 10.0, skin)
+	canvas.draw_arc(head, 10.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	canvas.draw_circle(head + Vector2(0, -12), 4.5, style.ink)
+	canvas.draw_arc(head, 10.5, PI * 1.05, PI * 1.95, 12, style.ink, 3.5)
+	canvas.draw_line(head + Vector2(-9, -3), head + Vector2(9, -3), style.banner, 3.0)
+	canvas.draw_line(head + Vector2(-8, -3), head + Vector2(-13 - 2.0 * sin(t * 0.12), 2), style.banner, 2.5)
+	canvas.draw_line(head + Vector2(3, -2), head + Vector2(6, 5), style.banner.darkened(0.3), 1.5)
+	var blink := 0.4 if t % 170 < 6 else 1.5
+	canvas.draw_circle(head + Vector2(-4, 1), blink, style.ink)
+	canvas.draw_circle(head + Vector2(4, 1), blink, style.ink)
+	canvas.draw_line(head + Vector2(-4, 6), head + Vector2(4, 6), style.ink, 1.5)
+	# Arms. Guard up when idle; the front fist drives toward the post on the punch;
+	# raised in greeting while the character is at him.
+	var shoulder_front := chest + Vector2(12, -12)
+	var shoulder_back := chest + Vector2(-12, -12)
+	var guard_back := shoulder_back + Vector2(-8, 6 - sway * 2.0)
+	var fist_front := shoulder_front + Vector2(10 + punch * 24.0, 8 - punch * 8.0 + sway * 2.0)
+	if lit:
+		fist_front = shoulder_front + Vector2(6, -22 + sin(t * 0.3) * 3.0)
+	canvas.draw_line(shoulder_back, guard_back, gi, 6.5)
+	canvas.draw_line(shoulder_back, guard_back, style.ink, 1.0)
+	canvas.draw_circle(guard_back, 4.5, style.bone.darkened(0.35))
+	canvas.draw_line(shoulder_front, fist_front, gi, 6.5)
+	canvas.draw_circle(fist_front, 4.8, style.bone.darkened(0.35))
+	canvas.draw_arc(fist_front, 4.8, 0.0, TAU, 10, style.ink, 1.5)
+	# The punch's ring of force and the post's impact flash.
+	if punch > 0.35:
+		var ring := (punch - 0.35) * 26.0
+		canvas.draw_arc(post + Vector2(-5, -42), 6.0 + ring, -PI * 0.65, PI * 0.65, 12, Color(style.grace, 0.7 * punch), 2.5)
+		canvas.draw_arc(post + Vector2(-5, -42), 3.0 + ring * 0.5, -PI * 0.65, PI * 0.65, 8, Color(style.bone, 0.6 * punch), 1.5)
+	if lit:
+		canvas.draw_arc(head, 15.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

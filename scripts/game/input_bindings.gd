@@ -336,6 +336,7 @@ func sim_input(state: Dictionary) -> SimInput:
 	input.special_2 = state.special_2.pressed
 	input.super_move = state.super.pressed
 	input.ultimate = state.ultimate.pressed
+	input.auto_flags = AutoSettings.flags()
 	return input
 
 
