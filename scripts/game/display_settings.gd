@@ -5,6 +5,7 @@ extends VBoxContainer
 ## overlay's checkboxes.
 
 var shake_check: CheckButton
+var fullscreen_check: CheckButton
 var timing_checks := {}
 
 
@@ -15,6 +16,11 @@ func _ready() -> void:
 	shake_check.button_pressed = ViewSettings.shake_enabled()
 	shake_check.toggled.connect(ViewSettings.set_screen_shake)
 	add_child(shake_check)
+	fullscreen_check = CheckButton.new()
+	fullscreen_check.text = "Full screen"
+	fullscreen_check.button_pressed = is_fullscreen()
+	fullscreen_check.toggled.connect(set_fullscreen)
+	add_child(fullscreen_check)
 	var timing_label := Label.new()
 	timing_label.text = "Attack timing: show for"
 	add_child(timing_label)
@@ -33,3 +39,24 @@ func _ready() -> void:
 	timing_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	timing_help.modulate = Color(1, 1, 1, 0.7)
 	add_child(timing_help)
+
+
+## Whether the window (or, on the web, the browser page) is full screen.
+static func is_fullscreen() -> bool:
+	var mode := DisplayServer.window_get_mode()
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN
+
+
+## Switches full screen on or off. A browser only allows it from a user gesture,
+## so this is called from the checkbox's click or key press, never at start up
+## (the setting is not remembered for that reason). The canvas keeps its 16:9
+## aspect through the project's stretch mode.
+static func set_fullscreen(on: bool) -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## The player can leave full screen with Esc or F11 in the browser: follow it.
+func _process(_delta: float) -> void:
+	var now := is_fullscreen()
+	if fullscreen_check != null and fullscreen_check.button_pressed != now:
+		fullscreen_check.set_pressed_no_signal(now)
