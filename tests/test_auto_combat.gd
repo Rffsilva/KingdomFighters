@@ -146,6 +146,22 @@ func _run() -> void:
 	_check(started, "a Super comes out in the middle of the auto attacks")
 	_check(walked, "the stick walks during a Super")
 
+	# With Stamina on (the Survivors run) the Unique costs Stamina and leaves a reserve.
+	var paid_cfg := _duel(HAMMER, 20, 3, false)
+	paid_cfg.config.free_attack_stamina = false
+	_step(paid_cfg, 600)
+	var pu: ActionData = paid_cfg.weapon_of(paid_cfg.fighters[0]).unique
+	var floor_milli: int = paid_cfg.fighters[0].max_stamina() * 1000 * paid_cfg.config.auto_unique_reserve_percent / 100
+	var low := true
+	var paid_ctl := _duel(HAMMER, 20, 3, false)
+	paid_ctl.config.free_attack_stamina = false
+	for k in 600:
+		paid_ctl.step([SimInput.new()] as Array[SimInput])
+		var pf2 := paid_ctl.fighters[0]
+		if pf2.action == pu and pf2.action_tick == 0 and pf2.stamina_milli + 0 < floor_milli - paid_ctl.stamina_cost_milli(pf2, pu):
+			low = false
+	_check(low, "the Unique keeps the Stamina reserve")
+
 	# A ranged kit fires from far away.
 	var ranged := _duel(WAND, 300)
 	var shots := _step(ranged, 240).filter(func(e): return e.type == "hit" and e.attacker == 0)

@@ -241,7 +241,7 @@ func _scene() -> void:
 	scene.open_scene = func(path): opened.append(path)
 	root.add_child(scene)
 	_check(scene._fighting and scene.run != null, "the run starts with the picked character")
-	_check(scene.sim.config.auto_combat and scene.sim.config.free_attack_stamina, "the run fights on auto")
+	_check(scene.sim.config.auto_combat, "the run fights on auto, with Stamina on")
 	scene.run.levels_waiting = 1
 	scene.run.run_level = 1
 	scene._show_cards()

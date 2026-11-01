@@ -29,8 +29,8 @@ The dungeons, Versus, Training Room and Tutorial are unchanged.
   - **Range** is the move's real reach: a projectile's flight (speed x lifetime + where it spawns), a ground cast's spell range, an orbit's radius, a seeker's search range, an area's radius, else the hit's reach; plus any forward movement of the move.
   - The attack turns toward the target. **You keep walking while it plays**, at 70% speed (moves that carry the fighter, such as lunges, still carry it).
 - **Manual**: the dash (A) and the parry or off hand block (B), and the **Super** and **Ultimate** on their usual buttons once the gauge allows. Pressing one of these skips the automatic attack for that tick. Since 2026-11-01 (Ricardo) **they cancel whatever the kit is doing** (`CombatSim.is_auto_cancel`: the auto attacks are always playing, so a parry could never come out), and **you walk through a Super or Ultimate** like any attack, at 70% speed.
-- **Stamina is only for the dash and the block.** In a run, attacks and Skills cost no Stamina, and attacking never pauses its regeneration. The **Unique has a cooldown** instead: its Stamina cost x 6 frames (the Wand's Spark Burst 1.2 s, the War Hammer's Earthshaker 3.2 s, the Greatmaul's Colossus Crush 4 s).
-- `SimConfig.auto_combat` and `SimConfig.free_attack_stamina` turn this on. The run turns both on; no other mode does. The sim works it all out from its own state, so it stays deterministic.
+- **Stamina is normal again** (2026-11-01, Ricardo, after Combo hits became free everywhere): the Combo costs none, Specials cost Mana only, and the **Unique costs its Stamina** like anywhere else. Auto combat only fires the Unique while `auto_unique_reserve_percent` (30%) of the max Stamina stays left, so the dash and the parry always have some. (`SimConfig.free_attack_stamina`, free attacks plus a Unique cooldown of its Stamina cost x 6 frames, was the first version; the flag stays for tests but the run no longer sets it.)
+- `SimConfig.auto_combat` turns auto combat on. The run turns it on; no other mode does. The sim works it all out from its own state, so it stays deterministic.
 
 ## Growing in the run
 
