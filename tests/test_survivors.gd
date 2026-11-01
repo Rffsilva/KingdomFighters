@@ -167,20 +167,30 @@ func _cards() -> void:
 	var stat := {"kind": "stat", "key": "stat0", "stat": 0, "title": "", "text": ""}
 	cards.apply(stat)
 	_check(cards.stats().strength == start.strength + RUN_CONFIG.stat_points, "a stat card adds its points")
-	var learn: Dictionary = {}
-	for k in 50:
+	# Stat cards only for stats the character has points in.
+	for k in 40:
 		for c in cards.draw(0, 100):
-			if c.kind == "learn":
-				learn = c
-		if not learn.is_empty():
+			if c.kind == "stat":
+				_check(cards.sheet.stats[c.stat] > 0, "stat cards are for stats the character has")
+			_check(c.kind != "learn", "no learn cards")
+	var emp: Dictionary = {}
+	for k in 60:
+		for c in cards.draw(0, 100):
+			if c.kind == "empower" and c.axis != "damage":
+				emp = c
+		if not emp.is_empty():
 			break
-	_check(not learn.is_empty(), "learn cards come up")
-	if not learn.is_empty():
-		var before := cards.carried.size()
-		cards.apply(learn)
-		var s := cards.stats()
-		_check(cards.carried.size() == before + 1 and s.specials.size() == before + 1 and s.special_slots >= before + 1,
-			"a learned Special joins the rotation")
+	_check(not emp.is_empty(), "empower cards come up on other axes than damage")
+	if not emp.is_empty():
+		var before_fx := cards.stats().specials.size()
+		_check(cards.apply(emp), "an empower card changes the fighter")
+		var after_fx := cards.stats()
+		_check(after_fx.specials.size() == before_fx, "empowering keeps the rotation")
+		var changed := false
+		for a in after_fx.specials + after_fx.supers + [after_fx.ultimate]:
+			if a != null and not a.baked_fx.is_empty():
+				changed = true
+		_check(changed, "the empowered Skill is baked with the card")
 	var up: Dictionary = {}
 	for k in 50:
 		for c in cards.draw(0, 100):

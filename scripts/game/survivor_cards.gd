@@ -1,7 +1,8 @@
 class_name SurvivorCards
 extends RefCounted
-## The cards of a Survivor mode run level (docs/design/survivors.md): learn
-## a Special, upgrade a carried Skill, train a stat, Magnet or Second Breath.
+## The cards of a Survivor mode run level (docs/design/survivors.md): empower
+## a carried Skill on one axis of the star chart, upgrade its tree, train a
+## stat the character has, Magnet or Second Breath.
 ## Works on a copy of the character (`sheet`) that is never saved: what the
 ## cards give lasts for the run. `stats()` builds the fighter the run plays.
 
@@ -15,7 +16,21 @@ const STAT_TEXT := ["Power of Strength weapons and Skills, max Stamina", "Power 
 	"Faster actions and longer dodges", "", "More max Health"]
 ## How often each kind of card is drawn, against the others: a kind is
 ## drawn first, then one of its cards.
-const WEIGHTS := {"learn": 4, "upgrade": 4, "stat": 3, "magnet": 1, "heal": 1}
+const WEIGHTS := {"empower": 7, "upgrade": 3, "stat": 3, "magnet": 1, "heal": 1}
+## Empower cards: one per axis of the Skill star chart. `fx` is what one card
+## adds (SkillUpgrades.apply_fx), `max` how many a Skill takes.
+const EMPOWER := [
+	{"axis": "damage", "name": "Power", "fx": {"damage": 15}, "max": 5, "text": "+15% damage"},
+	{"axis": "cast", "name": "Haste", "fx": {"startup": -1, "recovery": -2}, "max": 4, "text": "Starts 1 frame sooner, recovers 2 sooner"},
+	{"axis": "range", "name": "Reach", "fx": {"range": 15}, "max": 4, "text": "+15% range: reach, shot speed, seek range"},
+	{"axis": "area", "name": "Spread", "fx": {"span": 15}, "max": 4, "text": "+15% area and blast size"},
+	{"axis": "hitstun", "name": "Stagger", "fx": {"hitstun": 4}, "max": 4, "text": "Enemies stay stunned 4 frames longer"},
+	{"axis": "poise", "name": "Breaker", "fx": {"poise": 1}, "max": 2, "text": "Breaks poise one step harder"},
+	{"axis": "duration", "name": "Lingering", "fx": {"duration": 25}, "max": 4, "text": "+25% shots, zones and statuses last"},
+	{"axis": "knock", "name": "Impact", "fx": {"knock": 30}, "max": 4, "text": "+30% knockback"},
+	{"axis": "cost", "name": "Efficient", "fx": {"cost": -15}, "max": 4, "text": "Costs 15% less Mana (a Super or Ultimate recovers sooner)"},
+	{"axis": "heal", "name": "Vital", "fx": {"heal": 20}, "max": 4, "text": "Heals 20% more"},
+]
 
 var config: SurvivorConfig
 var rules: StatRules
@@ -24,6 +39,8 @@ var sheet: CharacterSheet
 ## The Specials the run carries, in rotation order (unbaked).
 var carried: Array[ActionData] = []
 var rng := RandomNumberGenerator.new()
+## Empower cards taken: Skill file -> axis -> count.
+var empowered := {}
 
 
 func _init(character: CharacterSheet, run_config: SurvivorConfig, seed_value: int) -> void:
@@ -43,11 +60,58 @@ func stats() -> FighterStats:
 	var s := sheet.to_preset(CATALOG.presets, BASE)
 	var specials: Array[ActionData] = []
 	for a in carried:
-		specials.append(SkillUpgrades.bake(a, sheet.upgrade_picks(a)))
+		specials.append(_built(a))
 	s.specials = specials
+	var supers: Array[ActionData] = []
+	for a in s.supers:
+		supers.append(_built(_source(a)) if a else null)
+	s.supers = supers
+	if s.ultimate:
+		s.ultimate = _built(_source(s.ultimate))
 	s.special_slots = maxi(specials.size(), FighterStats.SPECIAL_SLOTS)
 	s.refill_on_ko = false
 	return s
+
+
+## `skill` (a file's Skill) with its upgrades and Empower cards baked in.
+func _built(skill: ActionData) -> ActionData:
+	var picks := sheet.upgrade_picks(skill)
+	var fx := SkillUpgrades.fx_of(skill, picks)
+	var taken: Dictionary = empowered.get(skill.data_path(), {})
+	for e in EMPOWER:
+		for k in int(taken.get(e.axis, 0)):
+			SkillUpgrades.add_fx(fx, e.fx)
+	if fx.is_empty():
+		return skill
+	return SkillUpgrades.from_fx(skill, fx, picks)
+
+
+## Whether Empower axis `axis` does anything to `a`.
+static func _fits(a: ActionData, axis: String) -> bool:
+	var attack := not a.no_hitbox and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null)
+	var p := a.projectile
+	match axis:
+		"damage":
+			return attack
+		"cast":
+			return true
+		"range":
+			return a.reach > 0 or a.move_distance > 0 or (p != null and p.motion != ProjectileData.Motion.ORBIT)
+		"area":
+			return a.area_radius > 0 or a.half_width > 0 or (p != null and p.radius > 0)
+		"hitstun":
+			return a.hitstun > 0
+		"poise":
+			return attack and int(a.poise) < int(ActionData.Poise.SUPER)
+		"duration":
+			return a.hit_status != null or (p != null and p.lifetime > 0)
+		"knock":
+			return a.push_distance > 0
+		"cost":
+			return a.mana_cost > 0 or a.is_gauge_move
+		"heal":
+			return a.heal > 0
+	return false
 
 
 ## Up to config.cards different cards: {kind, title, text, ...}. `health_share`
@@ -81,16 +145,6 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var s := stats()
 	var hands := CharacterSheet.hands(s)
-	if carried.size() < config.max_specials:
-		var known: Array[ActionData] = []
-		known.assign(carried + sheet.specials)
-		var usable: Array[ActionData] = []
-		for a in SkillOffers.candidates(CATALOG.specials, s, known, rules):
-			if CharacterSheet.usable(a, hands, s):
-				usable.append(a)
-		for a in SkillOffers.roll(usable, s, known, 2, rng, rules):
-			out.append({"kind": "learn", "key": a.resource_path, "skill": a, "title": "Learn %s" % a.display_name,
-				"text": a.description if a.description != "" else "A new Special for the rotation."})
 	var skills: Array[ActionData] = []
 	skills.assign(carried)
 	for a in s.supers:
@@ -99,6 +153,12 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 	if s.ultimate:
 		skills.append(_source(s.ultimate))
 	for a in skills:
+		var taken: Dictionary = empowered.get(a.data_path(), {})
+		for e in EMPOWER:
+			if int(taken.get(e.axis, 0)) >= int(e.max) or not _fits(a, e.axis):
+				continue
+			out.append({"kind": "empower", "key": "%s:%s" % [a.resource_path, e.axis], "skill": a, "axis": e.axis,
+				"title": "%s: %s" % [a.display_name, e.name], "text": e.text})
 		if not sheet.knows(a):
 			sheet.specials.append(a)
 		var picks := sheet.upgrade_picks(a)
@@ -111,6 +171,9 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 			out.append({"kind": "upgrade", "key": a.resource_path, "skill": a, "node": id,
 				"title": "%s: %s" % [a.display_name, n.get("name", id)], "text": str(n.get("text", ""))})
 	for k in TRAINED:
+		# Only stats the character has points in.
+		if sheet.stats[k] <= 0:
+			continue
 		out.append({"kind": "stat", "key": "stat%d" % k, "stat": k,
 			"title": "+%d %s" % [config.stat_points, CharacterSheet.STAT_NAMES[k]], "text": STAT_TEXT[k]})
 	if pull_bonus_px < config.magnet_step_px * 5:
@@ -123,14 +186,14 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 
 
 ## Applies `card` to the run's character. Returns whether the fighter's
-## stats changed (learn, upgrade, stat): the run then plays `stats()`.
+## stats changed (empower, upgrade, stat): the run then plays `stats()`.
 func apply(card: Dictionary) -> bool:
 	match card.kind:
-		"learn":
+		"empower":
 			var a: ActionData = card.skill
-			carried.append(a)
-			if not sheet.knows(a):
-				sheet.specials.append(a)
+			var taken: Dictionary = empowered.get(a.data_path(), {})
+			taken[card.axis] = int(taken.get(card.axis, 0)) + 1
+			empowered[a.data_path()] = taken
 			return true
 		"upgrade":
 			var a: ActionData = card.skill

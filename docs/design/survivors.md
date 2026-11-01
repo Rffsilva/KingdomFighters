@@ -28,7 +28,7 @@ The dungeons, Versus, Training Room and Tutorial are unchanged.
   3. else the **Combo**, while the target is in its reach (it keeps chaining).
   - **Range** is the move's real reach: a projectile's flight (speed x lifetime + where it spawns), a ground cast's spell range, an orbit's radius, a seeker's search range, an area's radius, else the hit's reach; plus any forward movement of the move.
   - The attack turns toward the target. **You keep walking while it plays**, at 70% speed (moves that carry the fighter, such as lunges, still carry it).
-- **Manual**: the dash (A) and the parry or off hand block (B), as before, and the **Super** and **Ultimate** on their usual buttons once the gauge allows. Pressing one of these skips the automatic attack for that tick.
+- **Manual**: the dash (A) and the parry or off hand block (B), and the **Super** and **Ultimate** on their usual buttons once the gauge allows. Pressing one of these skips the automatic attack for that tick. Since 2026-11-01 (Ricardo) **they cancel whatever the kit is doing** (`CombatSim.is_auto_cancel`: the auto attacks are always playing, so a parry could never come out), and **you walk through a Super or Ultimate** like any attack, at 70% speed.
 - **Stamina is only for the dash and the block.** In a run, attacks and Skills cost no Stamina, and attacking never pauses its regeneration. The **Unique has a cooldown** instead: its Stamina cost x 6 frames (the Wand's Spark Burst 1.2 s, the War Hammer's Earthshaker 3.2 s, the Greatmaul's Colossus Crush 4 s).
 - `SimConfig.auto_combat` and `SimConfig.free_attack_stamina` turn this on. The run turns both on; no other mode does. The sim works it all out from its own state, so it stays deterministic.
 
@@ -36,10 +36,10 @@ The dungeons, Versus, Training Room and Tutorial are unchanged.
 
 - Every kill drops a **soul shard**: 1 for a Grunt, 3 for a Champion, 8 for an Elite, 25 for a Fighter, 60 for a boss. Shards fly to the player (600 px a second) once they come within the **pull radius** (90 px) and are taken on touch. At most 300 lie on the field; past that a new one joins the last.
 - **Run levels**: level n needs 4 + 3n shards (7, 10, 13, ...). That is about 30 levels in a full run.
-- Each run level pauses the game on **3 cards**; you pick 1. A kind is drawn first (learn 4, upgrade 4, stat 3, Magnet 1, Second Breath 1, against each other), then one of its cards; a draw never shows the same Skill or stat twice:
-  - **Learn a Special** from the whole Special catalog (drawn like a level-up offer: tickets by the stats it needs, only ones your weapons can use). It joins the automatic rotation. You can carry at most 6 Specials.
+- Each run level pauses the game on **3 cards**; you pick 1. A kind is drawn first (empower 7, upgrade 3, stat 3, Magnet 1, Second Breath 1, against each other), then one of its cards; a draw never shows the same Skill axis or stat twice. **No more cards teach new Specials** (2026-11-01: Mana runs dry, so the run grows the Skills you have):
+  - **Empower a Skill** (Specials, Super and Ultimate you carry): one card per axis of the star chart, only for axes the Skill has, a few times each (`SurvivorCards.EMPOWER`, baked into the Skill like an upgrade, `SkillUpgrades.apply_fx` keys `damage`, `startup` / `recovery`, `range`, `span`, `hitstun`, `poise`, `duration`, `knock`, `cost`, `heal`): Power +15% damage, Haste (1 frame sooner, 2 less recovery), Reach +15% (reach, shot speed, seek), Spread +15% area, Stagger +4 hitstun, Breaker (poise one step), Lingering +25% (shots, zones, statuses), Impact +30% knockback, Efficient -15% Mana, Vital +20% heal.
   - **Upgrade a Skill** you carry (the next node of its upgrade tree: tier I, tier II, then a Mutation; `SkillUpgrades`).
-  - **Train a stat**: +4 Strength, Intelligence, Precision, Spirit, Dexterity or Health (the usual stat rules, diminishing returns included).
+  - **Train a stat**: +4 in a stat **the character already has points in** (the usual stat rules, diminishing returns included).
   - **Magnet**: +40 px pull radius (5 at most). **Second Breath**: heal 50% of max Health (offered below 70% Health).
   - The cards are drawn from the run's own seeded random numbers. Your Health keeps its share of the max when stats change it.
 - Nothing from the run's cards stays on the character: they last for the run only.
