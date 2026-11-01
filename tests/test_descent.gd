@@ -31,6 +31,7 @@ func _init() -> void:
 		test_a_rollback_hands_on_the_events_it_replays,
 		test_own_character_never_rewinds,
 		test_own_places_with_a_leaver,
+		test_places_do_not_stall_a_slow_link,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -447,3 +448,15 @@ func test_own_places_with_a_leaver() -> void:
 	var a: PartySession = p.sessions[0]
 	var b: PartySession = p.sessions[1]
 	_check(absi(a.frame - b.frame) < 4, "the two stay together")
+
+
+## Places must not shorten how far a party may guess ahead: on a link of 10
+## ticks one way (a long way to a server) the game still runs near full speed.
+func test_places_do_not_stall_a_slow_link() -> void:
+	PartySession.own_places = true
+	var p := _party(func(_s): return _game(), 3, 10, 3, 10, 0, 0)
+	_play(p, 600)
+	PartySession.own_places = false
+	for s in p.sessions:
+		_check(s.frame >= 540, "side %d played %d of 600 frames" % [s.local_side, s.frame])
+		_check(s.desync_frame == -1, "side %d's checksums agree" % s.local_side)

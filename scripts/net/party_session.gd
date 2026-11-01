@@ -210,7 +210,21 @@ func _can_advance() -> bool:
 	for j in _joins:
 		if not j.started and frame >= j.frame:
 			return false
-	return frame < min_confirmed() + max_predict
+	return frame < min_input_confirmed() + max_predict
+
+
+## The fewest frames of input known of any other player. How far the game may
+## run ahead on guesses depends on this alone: a place comes a little after the
+## input of its frame, and waiting for it too stalled the party on any link
+## slower than about 8 ticks one way. A place that differs from the guess is a
+## rollback, like an input that does.
+func min_input_confirmed() -> int:
+	var low := FOREVER
+	for s in side_count:
+		if s == local_side or (_final[s] >= 0 and _known_both(s) >= _final[s]):
+			continue
+		low = mini(low, _known[s])
+	return low
 
 
 ## Player `side` is gone: their input ends at frame `last` (the host's count).
