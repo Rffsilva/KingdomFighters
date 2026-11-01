@@ -39,7 +39,7 @@ extends Resource
 ## A horde is many and weak: each rank's Health and damage, in percent of
 ## the same monster in a dungeon (its unit type's numbers are scaled).
 @export var health_percent := {&"grunt": 40, &"champion": 65, &"elite": 70, &"fighter": 70, &"boss": 100}
-@export var damage_percent := {&"grunt": 50, &"champion": 65, &"elite": 60, &"fighter": 60, &"boss": 80}
+@export var damage_percent := {&"grunt": 50, &"champion": 65, &"elite": 60, &"fighter": 40, &"boss": 80}
 ## Gold coins a kill drops by rank, each worth `coin_value_per_level` x its level.
 @export var coins := {&"champion": 1, &"elite": 3, &"fighter": 5, &"boss": 12}
 @export var coin_value_per_level := 2

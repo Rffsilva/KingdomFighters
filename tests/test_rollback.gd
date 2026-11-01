@@ -13,6 +13,7 @@ var _current := ""
 
 
 func _init() -> void:
+	(load("res://data/sim_config.tres") as SimConfig).set("stat_rules", StatRules.unboosted())  # random play must last PLAY_TICKS
 	var tests: Array[Callable] = [
 		test_input_packing_roundtrip,
 		test_room_codes,

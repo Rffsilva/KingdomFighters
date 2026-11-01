@@ -10,8 +10,8 @@
 
 [sub_resource type="Resource" id="StatScaling_melee"]
 script = ExtResource("9_scaling")
-strength = 194
-intelligence = 194
+strength = 364
+intelligence = 364
 
 [resource]
 script = ExtResource("1_script")

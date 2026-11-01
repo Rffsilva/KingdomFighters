@@ -10,13 +10,13 @@
 
 [sub_resource type="Resource" id="StatScaling_1"]
 script = ExtResource("9_scaling")
-strength = 148
-dexterity = 148
+strength = 344
+dexterity = 344
 
 [resource]
 script = ExtResource("1_script")
 id = &"chipped_hatchet"
-damage = 12
+damage = 11
 requirement = 3
 tier = 1
 family = &"bloodsand_axe"
