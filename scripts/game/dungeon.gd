@@ -41,6 +41,8 @@ const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks after the end before Use leaves (the fight's last button mustn't).
 const END_DELAY_TICKS := 90
+## Ticks to wait for the server to open the chest before leaving without its answer.
+const CHEST_WAIT_TICKS := 600
 ## Where the characters are saved (tests use their own file).
 static var roster_path := ""
 static var account_path := ""
@@ -81,6 +83,8 @@ var xp_banked := 0
 ## so this scene saves nothing and asks the server to open the chest.
 var server_pays := false
 var _chest_asked := false
+## Ticks the server has been asked for the chest without an answer.
+var _chest_wait := 0
 var _last_report := ""
 var _kept_over := false
 ## Ticks between reports of the party game's kills to the server.
@@ -224,6 +228,12 @@ func _tick() -> void:
 	if sim == null:
 		return
 	var state := bindings.poll()
+	if _chest_asked:
+		_chest_wait += 1
+		if _chest_wait > CHEST_WAIT_TICKS:
+			# No answer: the chest is marked taken, so leaving goes on (the server opens a forgotten chest as the player goes).
+			_chest_asked = false
+			_say("The gate did not answer. You can leave.")
 	if reveal.visible and run.online == null:
 		return
 	if outcome != "":
@@ -389,6 +399,7 @@ func _pay_gate() -> bool:
 		if not _chest_asked and runner.open_chest(me, true):
 			# The server trusts this game: it is told the boss room and the chest's XP.
 			_chest_asked = true
+			_chest_wait = 0
 			run.online.link.ask_server("CHEST|%d|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me]])
 		return false
 	if not runner.open_chest(me, true):
@@ -414,6 +425,7 @@ func _on_server_said(text: String) -> void:
 	if not text.begins_with("CHEST|"):
 		return
 	_chest_asked = false
+	_chest_wait = 0
 	var answer: Variant = JSON.parse_string(text.substr(6))
 	if not answer is Dictionary or answer.is_empty():
 		_say("The gate won't open. Try again.")

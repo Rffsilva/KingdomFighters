@@ -353,6 +353,8 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 			if room.referee_of.has(id):
 				# "CHEST|boss|xp": the player's game says whether the boss room is cleared and the chest's XP.
 				room.referee_of[id].chest(id, parts.size() > 1 and parts[1] == "1", int(parts[2]) if parts.size() > 2 else 0)
+			else:
+				room.link.tell(id, "CHEST|{}")
 		"CKPT":
 			# "CKPT|frame|xp0,xp1,xp2,xp3|text": the game of a seated player, to keep;
 			# "CKPT|-": the dungeon is cleared or lost.
