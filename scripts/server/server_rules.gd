@@ -29,7 +29,7 @@ extends Resource
 @export var session_days := 90
 
 @export_group("Activity slots")
-## A Kingdom's live dungeon or Arena nobody has been in for this many minutes
+## A Kingdom's live dungeon or Survivors run nobody has been in for this many minutes
 ## closes by itself, as if someone closed it at the handler (Proposed,
 ## 2026-10-28). 0 turns the idle close off.
 @export var slot_idle_minutes := 30

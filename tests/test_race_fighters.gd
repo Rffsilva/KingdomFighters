@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless tests for the named Fighters of the races: 4 per race, built like a
 ## player from an archetype, growing with the monster level (gear tier, gems,
 ## upgrade level, Skills and their upgrades), appearing at the end of a
-## dungeon's second floor and in the Arena. Run with:
+## dungeon's second floor. Run with:
 ##   godot --headless --path . --script res://tests/test_race_fighters.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -26,7 +26,6 @@ func _init() -> void:
 	_test_skill_ladder()
 	_test_every_fighter_every_level()
 	_test_floor_two_ends_with_a_fighter()
-	_test_arena_fighters()
 	_test_a_fight()
 	_test_rewards()
 	if _failures.is_empty():
@@ -189,24 +188,6 @@ func _test_floor_two_ends_with_a_fighter() -> void:
 		var floor_one := DungeonGenerator.generate(theme, theme.floor_levels[0], 3, 1, 12)
 		for sp in floor_one.spawns:
 			_check(sp.rank != &"fighter", "%s: floor 1 has no Fighter" % race)
-
-
-## The Arena's Fighter places go to the race's Fighters in turn, at the wave's level.
-func _test_arena_fighters() -> void:
-	var arena_config: ArenaConfig = load("res://data/arena/arena_config.tres")
-	for race in RACES:
-		var sim := CombatSim.new(CONFIG, 5)
-		sim.add_fighter(PLAYER.duplicate(), Vector2i.ZERO, 0)
-		var party: Array[int] = [0]
-		var waves := ArenaWaves.new(arena_config, sim, party, race, 12, 7)
-		waves._spawn_wave(10)
-		var named := {}
-		for i in range(1, sim.fighters.size()):
-			var st := sim.fighters[i].stats
-			if st.race_fighter != &"":
-				named[st.race_fighter] = true
-				_check(RaceFighters.find(st.race_fighter).race == race, "%s: an Arena Fighter of the right race" % race)
-		_check(named.size() >= 1, "%s: the Arena's hard wave brings a named Fighter" % race)
 
 
 ## Each Fighter has a face of its own: head art by its place in the race's roster, colors, a dye and a

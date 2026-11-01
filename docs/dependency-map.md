@@ -55,7 +55,7 @@ Rules of thumb that fall out of it:
 | A race, unit type, enemy, Race Fighter | [Races, units and enemies](#9-races-units-enemy-ai-and-race-fighters) |
 | A boss | [Bosses](#10-bosses) |
 | A dungeon theme, generator, room, trap, gate | [Dungeons](#11-dungeons) |
-| The Arena, Duel Pit, courtyard, an NPC | [Arena, courtyard and NPCs](#12-arena-duel-pit-courtyard-and-npcs) |
+| The Duel Pit, courtyard, an NPC | [Duel Pit, courtyard and NPCs](#12-duel-pit-courtyard-and-npcs) |
 | Online Versus, Online courtyard, co-op, server, accounts, saves | [Online, server and saves](#13-online-server-and-saves) |
 | A menu or screen, controls, settings | [UI, menus and controls](#14-ui-menus-and-controls) |
 | The Tutorial, Helper, Kingdom tour, quests | [Teaching and guidance](#15-teaching-and-guidance-tutorial-helper-tour-quests-glossary-info) |
@@ -91,7 +91,7 @@ Rules of thumb that fall out of it:
 - **Docs**: `docs/design/weapon-attack-design.md`, `combat.md`; `docs/content/skill-archetypes.md` if a Skill archetype changed.
 
 ### The sim's constants and rules (`SimConfig`, `data/sim_config.tres`)
-- `SimConfig` is read by the Glossary (12 reads), the courtyard (walk speed, walls), the Online courtyard and server copy (`ServerCourtyard`), dungeons (`doors`), the training pen and the Arena. Tests `[T test_combat_sim, test_courtyard, test_server_courtyard]`.
+- `SimConfig` is read by the Glossary (12 reads), the courtyard (walk speed, walls), the Online courtyard and server copy (`ServerCourtyard`), dungeons (`doors`), the training pen and Survivor mode. Tests `[T test_combat_sim, test_courtyard, test_server_courtyard]`.
 - A change to walls, doors or speeds is also a change to `CourtyardLayout` / `data/kingdom/courtyard.tres` and to the server's copy of the courtyard.
 
 ### Determinism rules (apply to every change in `scripts/sim/`)
@@ -142,13 +142,13 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 **Files:** `scripts/sim/stat_rules.gd`, `stat_scaling.gd`, `xp_rules.gd`, `xp_config.gd`; `data/xp_config.tres`; `scripts/game/character_sheet.gd`, `character_stats.gd`, `skill_offers.gd`.
 
-`StatRules` is referenced by ~77 files (sim, character sheet, gear chest, creator, Gemsmith, Glossary, server referee, race fighters, Arena, dungeons).
+`StatRules` is referenced by ~77 files (sim, character sheet, gear chest, creator, Gemsmith, Glossary, server referee, race fighters, Survivor mode, dungeons).
 
 - **A stat number** (point cost, diminishing returns, regen shares, Stamina base, max level, soldier scaling per level): Glossary (13 `StatRules` reads) `[T test_glossary]`; character sheet and stat list (`test_character_stats`); `CharacterSheet` saves (a changed max or stat count affects **existing saves**, [§13](#13-online-server-and-saves)); level-up pages (`test_level_up`); Skill requirements and offers (`skill_offers.gd`); the creator's archetype spending of level 1's points; `tools/gen_gear_tiers.py` (tier requirements 6 / 30 / 60 / 90) and `tools/gen_presets.py` (stat spreads that meet requirements); `tools/gen_race_fighters.py` and `RaceFighterRules`.
-- **Damage growth** (weapon base + scaling curves, `curve_ladder` in `gen_gear_tiers.py`, soldier +5% per level): `data/weapons/`, soldier Health growth (22 per level), bosses, Arena waves, `balance.md`, to-do entry "Balance pass after the damage growth rework" (**on request only**).
+- **Damage growth** (weapon base + scaling curves, `curve_ladder` in `gen_gear_tiers.py`, soldier +5% per level): `data/weapons/`, soldier Health growth (22 per level), bosses, Survivor hordes, `balance.md`, to-do entry "Balance pass after the damage growth rework" (**on request only**).
 - **Stats rework 2026-11-01** (#606): Precision is now `dexterity` (max Stamina only) and the old Dexterity is `speed` (attack, Special and movement speed); Strength is +0.5% a point on Combo and Unique damage and Spirit sizes the Super gauge only. Anything that reads a stat by key, abbreviation (Dex, Spd) or effect must follow: saves and `to_code` (`CharacterSheet.STATS_VERSION` drops older characters, the server vault too), Skill and armor requirements, presets and `tools/gen_presets.py`, the Glossary, tutorial text, `tools/gen_gear_tiers.py` (still solves tiers with the old flat `MELEE_FLAT`, see the to-do list), `docs/design/soft-classes/stats.md`.
 - **Removing or renaming a stat** (like Endurance): saves, `to_code`/`from_code`, Glossary, tutorial text, Skill requirements, armor requirements, icons for the stat marks, presets, tests.
-- **XP and levels**: `test_xp`; XP bar (`xp_bar.gd`); dungeon end chest XP, Arena, `docs/design/experience.md`, quests that read the level.
+- **XP and levels**: `test_xp`; XP bar (`xp_bar.gd`); dungeon end chest XP, Survivor mode, `docs/design/experience.md`, quests that read the level.
 - **Docs:** `docs/design/progression.md`, `soft-classes/`, `experience.md`.
 
 ---
@@ -185,8 +185,8 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 - **A gem** (row in `tools/gen_gems.py`) → `python3 tools/gen_gems.py` (writes the table and gold prices; also read by `gen_race_fighters.py`) → sim reads via `GearGems` / `CombatSim.attack_gem` / `skill_gem`; Gemsmith, Armory totals, Glossary Gems section, icon (`tools/lowpoly/loot_glyphs.py`, `gen_item_icons.py gems`, 3 sizes), chest rolls (`ChestRoller`), Race Fighter gems. `[T test_gems, test_gem_rework, test_loot, test_chest, test_item_icons]`.
 - **Upgrade levels / jewels** (`jewel_table.tres`, `GearLevels`, `GearUpgrade`): Celestial Blacksmith, odds gauge, look (intensity, glint from +7, aura from +10 in `SpriteRig`), item tiles (`ItemIcon`), Race Fighter upgrade level, merge (`GearMerge`, `merge_table.tres`) `[T test_gear_levels, test_merge]`.
-- **Run loot / the exit gate** (2026-11-01, `RunLoot`, `chest_reveal.gd` as the loot summary, `courtyard.gd` shows it on arrival, `dungeon_painter.gd` draws the gate from the `prop_exit_*` models, `gate_open` sound in `dungeon.gd`, `arena_party.gd` pushes the Online Arena's): every mode that pays loot (dungeon, Survivor mode, Arena cash out) pays at once on leaving and `RunLoot.push`es a summary; a new mode that pays loot must push too `[T test_run_loot, test_dungeon_run, test_arena, test_survivors]`. Online: the server's `CHEST|` answer is the payout, the client queues the summary then leaves.
-- **Chest rolls / gold / potions / drop rates** (`chest_config.tres`, `gear_pool.tres`, `loot_config.tres`, `UnitData.potion_drop_percent`): dungeon exit gate roll, Arena cash out, Survivor run, `AccountChest` capacity (Armory 150, Bank 200) and overflow sale, XP, Training Room **Dummy drops**, floor pickups and icons, Online server chest payout (`dungeon_rewards.gd`) `[T test_chest, test_loot, test_armory, test_kingdom_bank, test_kingdom_bank_server]`.
+- **Run loot / the exit gate** (2026-11-01, `RunLoot`, `chest_reveal.gd` as the loot summary, `courtyard.gd` shows it on arrival, `dungeon_painter.gd` draws the gate from the `prop_exit_*` models, `gate_open` sound in `dungeon.gd`, `survivors_party.gd` inherits `survivors.gd`'s push for the Online Survivors party): every mode that pays loot (dungeon, Survivor mode) pays at once on leaving and `RunLoot.push`es a summary; a new mode that pays loot must push too `[T test_run_loot, test_dungeon_run, test_survivors]`. Online: the server's `CHEST|` answer is the payout, the client queues the summary then leaves.
+- **Chest rolls / gold / potions / drop rates** (`chest_config.tres`, `gear_pool.tres`, `loot_config.tres`, `UnitData.potion_drop_percent`): dungeon exit gate roll, Survivor run, `AccountChest` capacity (Armory 150, Bank 200) and overflow sale, XP, Training Room **Dummy drops**, floor pickups and icons, Online server chest payout (`dungeon_rewards.gd`) `[T test_chest, test_loot, test_armory, test_kingdom_bank, test_kingdom_bank_server]`.
 - **Gear instances** (a piece with gems is its own copy, `GearInstance`): saves in `user://account.json` (`AccountStore`) and the server vault ([§13](#13-online-server-and-saves)).
 - **Docs:** `equipment-and-loot.md`, `loot-drops.md`, `docs/design/server.md` (Bank).
 
@@ -208,8 +208,8 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 **Files:** `scripts/sim/race_data.gd`, `race_budget.gd`, `unit_data.gd`, `race_fighter_*.gd`, `enemy_ai.gd`, `ai_profile.gd`; data `data/races/` (8), `data/units/` (24), `data/ai/`, `data/race_fighters/`; art `art/style/races.tres` (`RaceLook`), `art/human/<race>/`.
 
 - **A race's multipliers or passive** → `python3 tools/race_chart.py --check` (budget) → `docs/content/race-charts.md` `[gen]`; `test_races`; `gen_new_races.py` / `gen_race_soldier_gear.py` (soldier gear per rank); look + head (`tools/lowpoly/race_bodies.py`, `race_heads.py`, `goblin.py`, `skeleton.py`); **voice** (`tools/audio/sfx_lib.py` + `voiced_races` in `data/audio/sound_map.tres`, `test_sound` (races have voices)); Training Room pickers (race, unit); dungeon theme that uses it; Arena race pick; Glossary; Race Fighters.
-- **A unit type** (Grunt, Champion, Elite, Fighter, Boss): what soldiers may do (blocks, dodges, Mana, Skills, Super gauge), `data/units/`, dungeon rank rules, XP by rank (`XpRules`), drops, Gatekeeper rank icons, Arena waves (`ArenaWaves`), co-op scaling.
-- **Enemy AI** (`enemy_ai.gd`): any change to what enemies do changes the Tutorial's AI dummies, boss behavior, Arena, dungeon fights, Race Fighters, `tools/balance_sim.gd`. Test with `test_combat_sim`, `test_goblin_bosses`, `test_skeleton_bosses`, `test_late_bosses`.
+- **A unit type** (Grunt, Champion, Elite, Fighter, Boss): what soldiers may do (blocks, dodges, Mana, Skills, Super gauge), `data/units/`, dungeon rank rules, XP by rank (`XpRules`), drops, Gatekeeper rank icons, Survivor hordes (`SurvivorRun`), co-op scaling.
+- **Enemy AI** (`enemy_ai.gd`): any change to what enemies do changes the Tutorial's AI dummies, boss behavior, Survivor hordes, dungeon fights, Race Fighters, `tools/balance_sim.gd`. Test with `test_combat_sim`, `test_goblin_bosses`, `test_skeleton_bosses`, `test_late_bosses`.
 - **Race Fighters:** `tools/gen_race_fighters.py` → `data/race_fighters/` (4 per race, built by `RaceFighters.build` at the monster level) reads Skill pools, gem table, gear tiers, upgrade trees: **changes to any of those change them**. `test_race_fighters`. Used by the dungeon's second floor end and Arena Fighter places.
 - **Docs:** `races.md`, `bosses.md`.
 
@@ -236,16 +236,16 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 ---
 
-## 12. Arena, Duel Pit, courtyard and NPCs
+## 12. Duel Pit, courtyard and NPCs
 
-**Files:** `arena.gd`, `arena_view.gd`, `arena_party.gd`, `arena_desk.gd`, `duel_pit.gd`, `courtyard*.gd`, NPC scripts (`helper.gd`, `gem_smith.gd`, `celestial_blacksmith.gd`, `kingdom_bank.gd`, `dungeon_gate.gd`, `herald_menu.gd`), `npc_motion.gd`, `data/kingdom/courtyard.tres`, `data/arena/arena_config.tres`, `scripts/sim/arena_*.gd`.
+**Files:** `arena_view.gd` (the fight view every mode uses), `warden_desk.gd`, `duel_pit.gd`, `courtyard*.gd`, NPC scripts (`helper.gd`, `gem_smith.gd`, `celestial_blacksmith.gd`, `kingdom_bank.gd`, `dungeon_gate.gd`, `herald_menu.gd`), `npc_motion.gd`, `data/kingdom/courtyard.tres`.
 
-- **Arena waves / rounds / chest** (`ArenaWaves`, `arena_config.tres`): `test_arena`; the online Arena party (`ArenaGame`, `OnlineArena`, `ArenaKeeper`: `test_arena_party`, `test_online_arena_world`, `test_arena_gate_server`); race/monster level picks; Race Fighters; XP and loot; quest tracker; music (arena track).
+- **The wave Arena was removed (2026-11-01)**: nothing reads `ArenaWaves`, `ArenaConfig`, `ArenaGame` or `OnlineArena` any more. What kept the Arena's name: the courtyard's door and yard id `arena` (the Survive door; `CourtyardLayout.arena_door_x`, `Courtyard.arrive_at`), `ArenaView`, the `arena` music track, and `WorldLink.arena_yard` / `joinable_arena_runs` (the Survive yard). The Survive yard's Online party is `warden_desk.gd` + `SurvivorKeeper` (server) + `SurvivorGame`; a Kingdom's second kept-game slot is `DungeonSaves.KIND_SURVIVOR` (`survivor`; an old `arena` slot with a Survivors game is read as `survivor`, an old wave Arena one is dropped); the server message is `SURVIVE|...`. Tests `test_survivor_gate_server`, `test_online_survivors`, `test_dungeon_resume`.
 - **Duel Pit** (`test_duel_pit`): second gamepad, Esc cancels; Online dueling ground (`Duel`, `DuelWatcher`) is separate.
 - **Courtyard look only** (castle towers, roads, curtain wall; `courtyard_painter.gd`, 2026-10-31): art only and culled to the screen; keep it clear of `CourtyardLayout` spots, don't hide the yards' players behind tall pieces, and check `tools/npc_shots.gd ... at=x,y` shots.
 - **Courtyard layout / walls / a new building or NPC** (`CourtyardLayout`, `courtyard.tres`, `SimConfig.walls`): painter (`courtyard_painter.gd`), the **server's copy of the courtyard** (`scripts/server/server_courtyard.gd`, `test_server_courtyard`), Online courtyard (`online_courtyard.gd`, `OnlineWorld`), minimap, Kingdom tour stops (`data/tutorial/kingdom_tour.tres`, `KingdomTour`, `TourCard`/`TourStop`), Helper's lines, quests that visit it (`data/quests.json`), NPC idle motion (`test_npc_motion`), walk-up prompts on all three inputs, Esc menu, `test_courtyard`, `test_online_world`.
 - **Training pen** (`pen_options.gd`): shares the Training Room's dummy options; dummy drops; limit tests.
-- **Docs:** `arena.md`, `dungeons.md`, `online.md`, `overview.md`.
+- **Docs:** `arena.md` (the removal note and the Duel Pit), `survivors.md`, `dungeons.md`, `online.md`, `overview.md`.
 - **Survivor mode** (2026-11-01; `survivors.gd`, `survivor_cards.gd`, `SurvivorRun`, `SurvivorConfig`, `AutoCombat`, `data/survivors/survivor_config.tres`): reads the dungeon themes (`data/dungeons/themes/`: race, bosses, `rank_level_offset`, music id), `DungeonLooks` floor colors, `DungeonRunner.monster_stats`, `RaceFighters.of_race`, `XpRules`, `ChestRoller`, the Skill catalog (`SkillOffers`), `SkillUpgrades` and `CharacterSheet.to_preset`; a new theme, rank or Skill tree shape reaches it. Auto combat lives in the sim (`SimConfig.auto_combat`, `free_attack_stamina`, `SimInput.aim_dir`, `FighterState.auto_unique_ticks`, `FighterStats.special_slots`): a new action kind, a new projectile motion or a change to reach must keep `AutoCombat.reach_px` true. Tests `test_survivors`, `test_auto_combat`; tuning `tools/survivor_sim.gd`; doc `survivors.md`. **Online** (2026-11-01): `SurvivorGame` / `OnlineSurvivors` / `survivors_party.gd` run it on the descent's rollback machinery (kind 101, card picks are input bits `SimInput.pick`); run boons and Evolve live in `SurvivorCards` (`boons`, `evolved`, `trained`) and reach the sim through `FighterStats.run_area_percent` / `run_recovery_percent` (read by `CombatSim.area_radius_of`, mana regen and `_gain_super`) and `move_speed`; the Skill bar (`SkillSlots`) shows every carried Special under auto combat. A change to `SurvivorRun` or `SurvivorCards` state must go through their `save()/load()/checksum()`, and `tests/test_survivor_game.gd` + `test_online_survivors.gd` must stay green.
 
 ---
@@ -292,7 +292,7 @@ These **mirror** the rest of the game; they are the most common thing forgotten.
 ### Helper and Kingdom tour
 - Depends on: the **courtyard layout** (each stop is a place), the NPCs, the Trainer's lines (Skills learned or upgraded, trees reset free), the quest chain's first quests; `data/tutorial/kingdom_tour.tres`, `helper.gd`, `kingdom_tour.gd`.
 ### Quests (`data/quests.json` `[gen: tools/gen_quests.py]`, `QuestBook`, `QuestLog`, `QuestTracker`)
-- Depends on: **every system a quest checks** (level, gear, gems, dungeons cleared, Arena rounds, Trainer, shops, Wardrobe), event counters (`CharacterSheet.note_quest`), saved `quests_done`/`quest_flags`. Rename or remove a mechanic → fix its quest text or goal and keep old saves valid. `test_quests`, `docs/design/quests.md`. The Helper's Quests tab and the courtyard bar read the tracked quest.
+- Depends on: **every system a quest checks** (level, gear, gems, dungeons cleared, Survivor runs, Trainer, shops, Wardrobe), event counters (`CharacterSheet.note_quest`), saved `quests_done`/`quest_flags`. Rename or remove a mechanic → fix its quest text or goal and keep old saves valid. `test_quests`, `docs/design/quests.md`. The Helper's Quests tab and the courtyard bar read the tracked quest.
 ### Glossary and Info (`scripts/game/glossary.gd`, `data/…` read at runtime)
 - Numbers come from data (`StatRules`, `SimConfig`, `GemTable`, `JewelTable`, `GearLevels`, `BuffTiers`, `ChestConfig`, `RaceData`, `UnitData`, `skill_purposes.json`, `skill_upgrades.json`, effect looks) so text stays true; **wording** is hand-written: any renamed mechanic or term must be fixed here `[T test_glossary]`.
 - Use the project terms: Specials / Supers / Ultimates are **Skills**; **Add** = flat, **Increase** = percentage; "combo attacks"; Super gauge.
@@ -382,7 +382,7 @@ Short forms. Tick them in the PR description.
 **Changed how combat works** (frames, damage, a status, parry, poise, AI)
 - [ ] Sim stays integer / deterministic; state copyable; `test_rollback` green
 - [ ] Tutorial lessons that teach it (text, goals, demos) · [ ] Glossary text · [ ] HUD / readouts
-- [ ] Enemy AI, bosses, Race Fighters, Arena · [ ] Animations and hitbox tests
+- [ ] Enemy AI, bosses, Race Fighters, Survivor mode · [ ] Animations and hitbox tests
 - [ ] Charts (`skill_chart.py`, `weapon_chart.py`) · [ ] Sounds / effect looks / icons if a new shape
 - [ ] Online: web and server release together · [ ] Docs + decisions log + CLAUDE.md summary
 

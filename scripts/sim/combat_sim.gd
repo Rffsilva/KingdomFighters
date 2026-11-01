@@ -2450,7 +2450,8 @@ func _regen_barrier(f: FighterState, cap: int) -> void:
 
 
 ## A faster action speed (Speed, a buff) skips some SF and RF frames of
-## attacks and Specials: never AF frames, or the first AF frame, so hits,
+## attacks and Skills (Specials, Supers, Ultimates; not blocks, parries or
+## dashes): never AF frames, or the first AF frame, so hits,
 ## projectiles and cancel windows are unchanged.
 func _speed_up(f: FighterState) -> void:
 	var a := f.action
@@ -2461,7 +2462,7 @@ func _speed_up(f: FighterState) -> void:
 			return
 		_carry_speed(f, a, rules.off_hand_effect(off, f.stats))
 		return
-	if a.kind != ActionData.Kind.ATTACK or a.is_gauge_move:
+	if a.kind != ActionData.Kind.ATTACK:
 		return
 	# Tenths of a percent faster than normal.
 	var faster := rules.action_speed_bonus(f.stats) + (f.stats.speed_percent() - 100) * 10

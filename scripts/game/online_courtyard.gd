@@ -16,9 +16,8 @@ extends "res://scripts/game/courtyard.gd"
 const ONLINE := "res://scenes/online.tscn"
 const OFFLINE := "res://scenes/courtyard.tscn"
 const NAME_HEIGHT := 112.0
-const ARENA_PARTY := "res://scenes/arena_party.tscn"
 const SURVIVORS_PARTY := "res://scenes/survivors_party.tscn"
-const ArenaDesk := preload("res://scripts/game/arena_desk.gd")
+const WardenDesk := preload("res://scripts/game/warden_desk.gd")
 
 var link: WorldLink
 var world: OnlineWorld
@@ -66,13 +65,12 @@ func _ready() -> void:
 	link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	link.hall = LAYOUT.hall
 	link.arena_yard = LAYOUT.yard_rect(LAYOUT.arena_door_x)
-	desk = ArenaDesk.new()
+	desk = WardenDesk.new()
 	desk.process_mode = Node.PROCESS_MODE_ALWAYS
 	desk.closed.connect(_on_gate_closed)
 	desk.start.connect(_on_arena_start)
 	desk.join.connect(_on_join)
 	desk.resume.connect(_on_resume)
-	desk.set_survivors(true)
 	gate.get_parent().add_child(desk)
 	link.descent_started.connect(_on_descent_started)
 	link.descent_refused.connect(_say)
@@ -168,8 +166,8 @@ func staging_party() -> Array[Dictionary]:
 	return out
 
 
-## The fighters standing in the Arena's yard, this player first.
-func arena_party() -> Array[Dictionary]:
+## The fighters standing in the Survive yard, this player first.
+func survivor_party() -> Array[Dictionary]:
 	var out: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
 	var yard := LAYOUT.yard_rect(LAYOUT.arena_door_x)
 	for id in link.remotes:
@@ -180,23 +178,16 @@ func arena_party() -> Array[Dictionary]:
 	return out
 
 
-## Parties in the pit with a seat free, and the kept Arena (the Arena Master's Join buttons).
-func joinable_arena() -> Array:
+## Parties on the field with a seat free, and the kept run (the Warden's Join buttons).
+func joinable_survivors() -> Array:
 	var out: Array = []
 	for run in link.joinable_arena_runs():
 		var info: Dictionary = link.runs[run]
-		if int(info.theme) == SurvivorGame.SURVIVOR_KIND:
-			out.append({"run": run, "text": "Join the Survivors party on the field   (%s)" % ", ".join(PackedStringArray(info.names))})
-			continue
-		var race_id: StringName = ArenaDesk.ARENA_CONFIG.races[clampi(int(info.level), 0, ArenaDesk.ARENA_CONFIG.races.size() - 1)]
-		var race: RaceData = load(ArenaWaves.RACES_DIR % race_id)
-		out.append({"run": run, "text": "Join the fight in the pit: %ss, level %d   (%s)" % [
-			race.display_name, int(info.monster_level), ", ".join(PackedStringArray(info.names))]})
+		out.append({"run": run, "text": "Join the Survivors party on the field   (%s)" % ", ".join(PackedStringArray(info.names))})
 	for save in link.continuable_arena():
 		var info: Dictionary = link.saved_runs[save]
 		var closes := int(info.get("closes_in", -1))
-		out.append({"resume": save, "text": "Continue the kept %s   (%s)%s" % [
-			"Survivors run" if int(info.get("theme", 0)) == SurvivorGame.SURVIVOR_KIND else "Arena",
+		out.append({"resume": save, "text": "Continue the kept Survivors run   (%s)%s" % [
 			", ".join(PackedStringArray(info.names)), "" if closes < 0 else "   closes in %d min" % ceili(closes / 60.0)]})
 	return out
 
@@ -205,11 +196,11 @@ func _open_desk() -> void:
 	get_tree().paused = false
 	touch.release_all()
 	touch.visible = false
-	desk.open(arena_party(), true, "", joinable_arena())
+	desk.open(survivor_party(), true, "", joinable_survivors())
 
 
-## The Arena Master sends the party in the yard into the pit.
-func _on_arena_start(_race_index: int, _monster_level: int) -> void:
+## The Warden takes the party in the yard onto the field.
+func _on_arena_start() -> void:
 	_on_gate_closed()
 	_say("The Warden opens the field...")
 	link.request_survivors()
@@ -274,12 +265,6 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 		_handing_off = true
 		get_tree().paused = false
 		open_scene.call(SURVIVORS_PARTY)
-		return
-	if WorldLink.is_arena_setup(setup):
-		OnlineArena.current = OnlineArena.new(link, setup, ids, back)
-		_handing_off = true
-		get_tree().paused = false
-		open_scene.call(ARENA_PARTY)
 		return
 	DungeonRun.current = OnlineDescent.new(link, setup, ids, back).run
 	_handing_off = true

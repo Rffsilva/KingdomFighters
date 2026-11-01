@@ -1,11 +1,11 @@
-class_name ArenaKeeper
+class_name SurvivorKeeper
 extends RefCounted
-## What the server does for an online Arena party (the twin of DungeonReferee,
+## What the server does for an online Survivors party (the twin of DungeonReferee,
 ## much smaller: Ricardo does not mind cheating, so the players' games are
-## trusted). It keeps the party's game as the Kingdom's Arena slot (DungeonSaves
-## kind "arena") so a party can come back to it after a disconnect or a release,
+## trusted). It keeps the party's game as the Kingdom's Survivors slot (DungeonSaves
+## kind "survivor") so a party can come back to it after a disconnect or a release,
 ## and it pays what the players' games say: the XP of their kills and, when a
-## player walks out, the chest of the last round cleared.
+## player leaves, the chest of the run.
 ##
 ## It answers the Gateway like a referee does (join, left, receive, tick, done,
 ## retire, keeps, keep) so the room treats both the same way.
@@ -33,13 +33,13 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 	state = server_state
 	saves = kept_games
 	ids.assign(party_ids)
-	_setup = {"seed": int(setup.get("seed", 1)), "theme": int(setup.get("theme", ArenaGame.ARENA_KIND)), "level": int(setup.get("level", 0)),
+	_setup = {"seed": int(setup.get("seed", 1)), "theme": int(setup.get("theme", SurvivorGame.SURVIVOR_KIND)), "level": int(setup.get("level", 0)),
 		"monster_level": int(setup.get("monster_level", 1)), "mode": int(setup.get("mode", 0)),
 		"made_for": int(setup.get("made_for", ids.size()))}
 	if not kept.is_empty():
 		save_id = int(kept.id)
 		_kept = kept.duplicate(true)
-		_kept.kind = DungeonSaves.KIND_ARENA
+		_kept.kind = DungeonSaves.KIND_SURVIVOR
 		for k in mini(kept.names.size(), _names.size()):
 			_names[k] = str(kept.names[k])
 		return
@@ -102,7 +102,7 @@ func retire() -> void:
 		saves.put(_kept)
 
 
-## A player's game at frame `at` as text ("-": the Arena is lost or finished).
+## A player's game at frame `at` as text ("-": the run is lost or finished).
 func keep(from: int, at: int, _seat_xp: Array, text: String) -> void:
 	if saves == null or over or _seat_of(from) < 0:
 		return
@@ -116,28 +116,25 @@ func keep(from: int, at: int, _seat_xp: Array, text: String) -> void:
 		return
 	if save_id == 0:
 		save_id = saves.new_id()
-	_kept = {"id": save_id, "kind": DungeonSaves.KIND_ARENA, "setup": _setup, "names": _names.duplicate(), "frame": at,
+	_kept = {"id": save_id, "kind": DungeonSaves.KIND_SURVIVOR, "setup": _setup, "names": _names.duplicate(), "frame": at,
 		"text": text, "credit": [0, 0, 0, 0], "members": []}
 	saves.put(_kept)
 
 
 ## Player `from`'s game says what it made: `kill_xp` (all of its kills so far;
-## what is not paid yet is), and when `chest_level` > 0 the player walked out,
-## so the chest of that level opens with `chest_xp` and the loot rolled for
-## `rounds` and `beaten` Fighters.
-func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: int, beaten: int) -> void:
-	# For a Survivors party the last number is the gold the run made so far
-	# (an Arena party sends the Fighters it beat there, which pays nothing).
+## what is not paid yet is), `gold` (all of the gold the run made so far, the
+## player's share), and when `chest_level` > 0 the player left, so the chest of
+## that level opens with `chest_xp`; `rounds` is SurvivorGame.WON_ROUNDS when the
+## run was won (a boss chest), else 0.
+func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: int, total_gold: int) -> void:
 	var seat := _seat_of(from)
 	if seat < 0 or int(_seats[seat].account) <= 0:
 		return
 	var s: Dictionary = _seats[seat]
 	var fresh := maxi(kill_xp - int(s.paid_xp), 0)
 	s.paid_xp = maxi(kill_xp, int(s.paid_xp))
-	var survivors: bool = int(_setup.theme) == SurvivorGame.SURVIVOR_KIND
-	var gold := maxi(beaten - int(s.get("paid_gold", 0)), 0) if survivors else 0
-	if survivors:
-		s.paid_gold = maxi(beaten, int(s.get("paid_gold", 0)))
+	var gold := maxi(total_gold - int(s.get("paid_gold", 0)), 0)
+	s.paid_gold = maxi(total_gold, int(s.get("paid_gold", 0)))
 	var cash: bool = chest_level > 0 and not s.chest_done
 	var slot: int = s.slot
 	var account: int = s.account
@@ -148,7 +145,7 @@ func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: in
 	s.chest_done = true
 	if fresh > 0 or gold > 0:
 		state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold))
-	var boss: bool = rounds >= ArenaGame.ARENA_CONFIG.rounds_per_cycle
+	var boss: bool = rounds >= SurvivorGame.WON_ROUNDS
 	var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, {"level": chest_level,
 			"monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds}, boss, maxi(chest_xp, 0))
 	var opened: Dictionary = got.opened

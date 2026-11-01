@@ -24,7 +24,7 @@ const TRACKS := {
 	&"courtyard": "Courtyard: the castle, solo and online",
 	&"battle": "Battle: Versus, Online Versus and the Duel Pit",
 	&"training": "Training: the Training Room and the Tutorial",
-	&"arena": "Arena: the Arena's waves",
+	&"arena": "Survive: the Survive field",
 	&"boss": "Boss: a dungeon's boss room",
 	&"crypt": "Crypt: a run in the Crypt",
 	&"graveyard": "Graveyard: a run in the Graveyard",

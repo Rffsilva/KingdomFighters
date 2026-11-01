@@ -3,8 +3,8 @@ extends RefCounted
 ## One online Survivors party as this player's game sees it: the setup the
 ## host sent, the party's characters (so every game is the same), the
 ## SurvivorGame and the PartySession that keeps them in step over the room's
-## link. The Survivors party scene plays it. It is the Arena party's twin
-## (OnlineArena) and the co-op descent's (OnlineDescent): four seats, the party
+## link. The Survivors party scene plays it. It is the co-op
+## descent's twin (OnlineDescent): four seats, the party
 ## that stood in the Warden's yard sits in the first; a player can join a run
 ## in progress (the host picks the frame, every game seats them there, a
 ## provider sends the game as text) or walk out (they get up at the frame
@@ -18,7 +18,7 @@ const INPUT_DELAY := 3
 const MAX_PREDICT := 10
 const SAVE_EVERY := 3
 
-## The party the Arena scene plays (set by the Online courtyard when the host starts the run).
+## The party the Survivors party scene plays (set by the Online courtyard when the host starts the run).
 static var current: OnlineSurvivors
 
 var link: WorldLink
@@ -37,7 +37,7 @@ var mode := 0
 var seed_value := 1
 var game: SurvivorGame
 var session: PartySession
-## What the Online courtyard is rebuilt from when the Arena is left:
+## What the Online courtyard is rebuilt from when the run is left:
 ## {code, account, kingdom, slot}.
 var resume := {}
 ## The ids of the players who have left the run.

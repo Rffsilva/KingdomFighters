@@ -157,7 +157,7 @@ static func _stats(c: SimConfig, r: StatRules, h: Color) -> String:
 [b]Intelligence[/b]: +%d max Mana per point. Powers Intelligence weapons.
 [b]Dexterity[/b]: +%d max Stamina per point. Powers Dexterity weapons.
 [b]Spirit[/b]: the Super gauge holds %s more gauge points per point (%s of a bar), so it can go past %d bars. A bigger gauge fills just as fast per bar: gauge gained is the damage times the gauge's size over the base size. Powers Spirit weapons.
-[b]Speed[/b]: attacks and Specials %s%% faster per point, and you walk %s%% faster per point. Only startup and recovery frames get shorter: active frames, and so hits and cancel windows, stay the same. Supers, Ultimates, parries and blocks aren't sped up.
+[b]Speed[/b]: attacks and Skills (Specials, Supers and Ultimates) %s%% faster per point, and you walk %s%% faster per point. Only startup and recovery frames get shorter: active frames, and so hits and cancel windows, stay the same. Parries, blocks and dashes aren't sped up.
 [b]Regeneration[/b]: no stat changes it. Stamina refills from empty in {stamina} seconds, Mana in {mana} and Health in {health}, for everyone.
 [b]Carry Weight[/b]: +%d carry capacity per point. Capacity is how much weight in armor you can wear (weapons weigh nothing); heavier armor protects more, and it's your main way to stay alive. You start with %d, plus %d per level.
 [b]Health[/b]: +%d max Health per point. It is flat Health, added to your base Health and your levels; armor that gives Percent Health then multiplies the total.""".replace("{stamina}", str(r.stamina_regen_seconds)).replace("{mana}", str(r.mana_regen_seconds)).replace("{health}", str(r.health_regen_seconds)) % [
