@@ -16,6 +16,8 @@ extends Control
 ## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
 signal closed
+## The character's gear or gems changed and were saved (Online mode tells the room at once).
+signal gear_changed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -195,6 +197,7 @@ func show_tab(t: Tab) -> void:
 func _save() -> void:
 	AccountStore.save(account, account_path)
 	roster.save()
+	gear_changed.emit()
 
 
 ## Rebuilds both columns for the tab.

@@ -19,6 +19,8 @@ extends Control
 ## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
 signal closed
+## The character's gear changed and was saved (Online mode tells the room at once).
+signal gear_changed
 ## The Kingdom Bank button was pressed: the courtyard swaps this menu for the
 ## Kingdom Bank's (it moves pieces between the Armory and the Kingdom Bank)
 ## and brings this one back when that closes.
@@ -231,6 +233,7 @@ static func start_from_current(c: CharacterSheet) -> void:
 func _save() -> void:
 	AccountStore.save(account, account_path)
 	roster.save()
+	gear_changed.emit()
 
 
 func close() -> void:
