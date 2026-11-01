@@ -115,7 +115,7 @@ func _init() -> void:
 	view = _view(sim)
 	var tcfg := "user://test_timing.cfg"
 	var T := ViewSettings.Timing
-	_check(ViewSettings.timing_overlay == 0, "the overlay defaults to off")
+	_check(ViewSettings.timing_overlay == T.BOSSES, "the overlay defaults to Bosses on")
 	ViewSettings.set_timing_overlay(T.MINE, tcfg)
 	_check(view._timing_shown(0) and not view._timing_shown(1), "mine only draws the followed fighter")
 	ViewSettings.set_timing_overlay(T.FIGHTERS, tcfg)
@@ -143,6 +143,15 @@ func _init() -> void:
 	ViewSettings.timing_overlay = T.MINE
 	ViewSettings.load_settings(tcfg)
 	_check(ViewSettings.timing_overlay == (T.SOLDIERS | T.BOSSES), "the boxes are saved")
+	# A save from before the new default gains Bosses once; a later Off is kept.
+	var old_cfg := ConfigFile.new()
+	old_cfg.set_value("view", "timing_kinds", T.MINE)
+	old_cfg.save(tcfg)
+	ViewSettings.load_settings(tcfg)
+	_check(ViewSettings.timing_overlay == (T.MINE | T.BOSSES), "an old save gains Bosses")
+	ViewSettings.set_timing_overlay(0, tcfg)
+	ViewSettings.load_settings(tcfg)
+	_check(ViewSettings.timing_overlay == 0, "a later Off is kept")
 	DirAccess.remove_absolute(tcfg)
 	ViewSettings.timing_overlay = ViewSettings.Timing.MINE
 	view.hud_fighter = 0
