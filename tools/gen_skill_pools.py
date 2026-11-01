@@ -35,7 +35,7 @@ MANIFEST = os.path.join(ROOT, "data/skill_pools.json")
 DOC = os.path.join(ROOT, "docs/content/skill-pools.md")
 
 TYPES = {"neutral": 0, "melee": 1, "magic": 2, "holy": 3, "ranged": 4}
-STATS = {"str": "strength", "int": "intelligence", "prec": "precision", "spirit": "spirit"}
+STATS = {"str": "strength", "int": "intelligence", "prec": "dexterity", "spirit": "spirit"}
 # An archetype's own stats, for a Neutral Skill's own scaling (pure 100, hybrid 60 / 60).
 ARCHETYPE_STATS = {
     "barbarian": ["str"], "wizard": ["int"], "ranger": ["prec"], "cleric": ["spirit"],
@@ -272,7 +272,7 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
             looks["buff_types"][b["id"]] = s.get("look", "blunt")
     if s.get("status"):
         f.append(("hit_status", w.ref("res://data/statuses/%s.tres" % s["status"])))
-    # The uniques (docs/design/class-identity.md): Hyperarmor (Strength), Mark (Precision).
+    # The uniques (docs/design/class-identity.md): Hyperarmor (Strength), Mark (Dexterity).
     if s.get("hyper"):
         f.append(("hyperarmor_percent", s["hyper"]))
     if s.get("mark"):
@@ -377,7 +377,7 @@ def update_catalog(paths_by_kind):
 
 
 TYPE_NAMES = {"neutral": "Neutral", "melee": "Melee", "magic": "Magic", "holy": "Holy", "ranged": "Ranged"}
-STAT_NAMES = {"str": "Str", "int": "Int", "prec": "Prec", "spirit": "Spirit"}
+STAT_NAMES = {"str": "Str", "int": "Int", "prec": "Dex", "spirit": "Spirit"}
 
 
 def write_doc():

@@ -81,7 +81,7 @@ const OFF_HAND_HELP := {
 	WeaponData.OffHand.SHIELD: "Shield (Strength): each blocked hit costs less Stamina.",
 	WeaponData.OffHand.SEAL: "Seal (Spirit): holding the block drains less Stamina.",
 	WeaponData.OffHand.CATALYST: "Catalyst (Intelligence): the block covers a wider arc.",
-	WeaponData.OffHand.BUCKLER: "Buckler (Precision): the block comes up faster.",
+	WeaponData.OffHand.BUCKLER: "Buckler (Dexterity): the block comes up faster.",
 }
 
 ## The new character's weapons: main hand and off hand (null = empty), the

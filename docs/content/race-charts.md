@@ -15,7 +15,7 @@ The budget is **flexible** (decided 2026-10-24): the stats are not worth the sam
 | Stamina | Stamina and its regeneration | 8 |
 | Spirit | the Super gauge's capacity and how fast it fills | 5 |
 | Damage | all damage dealt | 15 |
-| Speed | movement and action speed, on top of Dexterity | 12 |
+| Speed | movement and action speed, on top of Speed | 12 |
 | Size | the body, its hitbox and the reach of attacks and Skills | 3 |
 | Carry Weight | carry capacity, so how heavy an armor | 4 |
 

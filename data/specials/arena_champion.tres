@@ -32,5 +32,5 @@ move_distance = 120
 move_start = 2
 move_frames = 8
 requires_strength = 30
-requires_precision = 30
+requires_dexterity = 30
 next_action = ExtResource("2_ref")

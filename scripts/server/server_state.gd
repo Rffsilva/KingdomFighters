@@ -65,6 +65,7 @@ func _vault(account_id: int) -> Dictionary:
 	if not _vaults.has(account_id):
 		var saved := store.read("vault_%d" % account_id)
 		_vaults[account_id] = saved if saved.has("rev") else AccountVault.empty()
+		AccountVault.reset_old_characters(_vaults[account_id])
 		AccountVault.tuck_spares(_vaults[account_id])
 	return _vaults[account_id]
 

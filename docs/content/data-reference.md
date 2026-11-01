@@ -20,7 +20,7 @@ How game content is stored: which resource types exist, what each field does, an
 | `ActionData.WeaponClass` | Weapon and Skill types: 0 NONE (Neutral Skills; for `scaling_type`, the weapon's first type), 1 MELEE, 2 MAGIC, 3 HOLY, 4 RANGED |
 | `ArmorData.Slot` | 0 HELM, 1 GLOVES, 2 CHEST, 3 PANTS |
 | `ArmorData.Rarity` | 0 NORMAL, 1 UNCOMMON, 2 RARE, 3 LEGENDARY |
-| `ArmorData.ArmorType` | 0 NONE (untyped, no requirement), 1 PLATE (Strength, defense), 2 ARCANE (Intelligence, Barrier), 3 DUELIST (Precision, Delayed damage), 4 VESTMENTS (Spirit, Health), hybrids needing both stats: 5 BRIGANDINE (Str / Prec), 6 TEMPLAR_MAIL (Str / Spirit), 7 BARKHIDE (Str / Int), 8 SHADOWWEAVE (Int / Prec), 9 RUNECLOTH (Int / Spirit), 10 PILGRIM_WRAPS (Prec / Spirit) |
+| `ArmorData.ArmorType` | 0 NONE (untyped, no requirement), 1 PLATE (Strength, defense), 2 ARCANE (Intelligence, Barrier), 3 DUELIST (Dexterity, Delayed damage), 4 VESTMENTS (Spirit, Health), hybrids needing both stats: 5 BRIGANDINE (Str / Dex), 6 TEMPLAR_MAIL (Str / Spirit), 7 BARKHIDE (Str / Int), 8 SHADOWWEAVE (Int / Dex), 9 RUNECLOTH (Int / Spirit), 10 PILGRIM_WRAPS (Dex / Spirit) |
 
 ## ActionData (`scripts/sim/action_data.gd`)
 Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and their follow-ups.
@@ -46,7 +46,7 @@ Every move: weapon attacks, parries, the dodge, Specials, Supers, Ultimates and 
 | `required_class` | Specials, Supers and Ultimates: the type (Melee, Magic, Holy, Ranged) of weapon needed in hand (either hand of the current weapon set; Fists are MELEE) to start it. It scales with the held weapons' scaling of that type, added together when both hands hold one. NONE = Neutral: needs no weapon, scales with `own_scaling`. Follow-ups use the same type. Weapon moves leave it at NONE. |
 | `scaling_type` | A weapon's own attacks: which of the weapon's scalings they use. NONE = the weapon's first type (in the order Melee, Ranged, Magic, Holy). |
 | `own_scaling` | Neutral Skills: a `StatScaling` sub-resource (e.g. Stomp, Rage Grab: Str 100). Empty = no scaling. |
-| `requires_strength`, `requires_intelligence`, `requires_precision`, `requires_spirit`, `requires_dexterity` | Specials, Supers and Ultimates: stat points needed to learn and use the Skill (see [archetypes.md](../design/soft-classes/archetypes.md)). Shown in the Character tab; **not enforced** by the sim yet. 0 = none. |
+| `requires_strength`, `requires_intelligence`, `requires_dexterity`, `requires_spirit`, `requires_speed` | Specials, Supers and Ultimates: stat points needed to learn and use the Skill (see [archetypes.md](../design/soft-classes/archetypes.md)). Shown in the Character tab; **not enforced** by the sim yet. 0 = none. |
 | `is_special` | A Special (X / B / Y): costs Mana, deals Special damage, a heavy cancels into it on contact. |
 | `mana_cost` | Specials only. |
 | `projectile` | A `ProjectileData` fired on the first AF frame, with its own hitbox (its `radius`). A weapon attack keeps its melee hitbox too (a Skill may have one, but doesn't need to); one attack hits a target once, by whichever connects first (a multi-hit projectile counts the melee hit as its first hit and deals the rest). |
@@ -101,7 +101,7 @@ As a status effect (`hit_status`), `move_speed_percent` and `action_speed_percen
 `id` (also the art folder `art/weapons/<id>/`), `display_name`, `damage` (base damage: its attacks deal `damage_percent` of it), `two_handed` (`true` for two-handed weapons like the Spear: the off hand is ignored, and its scaling gets `StatRules.two_handed_scaling_percent`), `is_shield` (off hand only; its defense is a BLOCK), `weight` (counts toward equip weight), `scaling` (one `StatScaling` sub-resource: it converts into the wielder's Power, see StatRules.power), `melee`, `ranged`, `magic`, `holy` (its types: set at least one), `light_attack` (RB), `medium_attack` (LB), `heavy_attack` (RT), `defense` (LT). All four moves are required.
 
 ## StatScaling (`scripts/sim/stat_scaling.gd`)
-`strength`, `dexterity`, `intelligence`, `precision`, `spirit`: weights in hundredths of a percent per **effective** stat point (after diminishing returns, see StatRules; 100 = +1% damage per point). Damage = `base × (10000 + Σ effective stat × weight) / 10000`, before armor (two-handed: the bonus × 120%). Example weights: War Hammer Strength 100; Staff, Wand and Catalyst Intelligence 100 + Precision 20; Sacred Mace Str 50 + Spirit 50; Hunting Bow Precision 100 + Dexterity 30. In a weapon `.tres`:
+`strength`, `speed`, `intelligence`, `dexterity`, `spirit`: weights in hundredths of a percent per **effective** stat point (after diminishing returns, see StatRules; 100 = +1% damage per point). Damage = `base × (10000 + Σ effective stat × weight) / 10000`, before armor (two-handed: the bonus × 120%). Example weights: War Hammer Strength 100; Staff, Wand and Catalyst Intelligence 100 + Dexterity 20; Sacred Mace Str 50 + Spirit 50; Hunting Bow Dexterity 100 + Speed 30. In a weapon `.tres`:
 
 ```
 [ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
@@ -120,10 +120,10 @@ melee = true
 A Neutral Skill's `own_scaling` is written the same way, as `own_scaling = SubResource("StatScaling_1")` in the ActionData.
 
 ## ArmorData (`scripts/sim/armor_data.gd`)
-`id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `armor_type` (see the enum above), `requirement` (points needed in the type's stat, or in **each** of a hybrid's two stats: Plate Strength, Arcane Intelligence, Duelist Precision, Vestments Spirit; below it the piece gives nothing, but its weight counts), `defense` (Plate, its hybrids and untyped pieces), `barrier` (Arcane and its hybrids: max Barrier added), `glancing_percent` (Duelist and its hybrids: percent of the Health damage from hits that becomes Delayed damage), `health` and `health_regen_milli` (Vestments and its hybrids: max Health added, and thousandths of Health regenerated per second), `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
+`id` (also the art folder `art/armor/<id>/`), `display_name`, `slot`, `rarity`, `armor_type` (see the enum above), `requirement` (points needed in the type's stat, or in **each** of a hybrid's two stats: Plate Strength, Arcane Intelligence, Duelist Dexterity, Vestments Spirit; below it the piece gives nothing, but its weight counts), `defense` (Plate, its hybrids and untyped pieces), `barrier` (Arcane and its hybrids: max Barrier added), `glancing_percent` (Duelist and its hybrids: percent of the Health damage from hits that becomes Delayed damage), `health` and `health_regen_milli` (Vestments and its hybrids: max Health added, and thousandths of Health regenerated per second), `weight`. Rarity only sets the number of gem slots (see [equipment-and-loot.md](../design/equipment-and-loot.md)); it never changes stats.
 
 ## FighterStats stats (`scripts/sim/fighter_stats.gd`)
-`max_health`, `max_mana`, `max_stamina`, the regeneration numbers and `move_speed` are the **base** numbers (level 1, no stats). `level` (1 to 30; higher counts as 30), and the 7 stats `strength`, `intelligence`, `precision`, `spirit`, `dexterity`, `endurance`, `carry_weight`: 0 by default. What levels and stats add is in StatRules; the totals are on `FighterState` (`max_health()`, `max_mana()`, `max_stamina()`, `max_barrier()`).
+`max_health`, `max_mana`, `max_stamina`, the regeneration numbers and `move_speed` are the **base** numbers (level 1, no stats). `level` (1 to 30; higher counts as 30), and the 7 stats `strength`, `intelligence`, `dexterity`, `spirit`, `speed`, `endurance`, `carry_weight`: 0 by default. What levels and stats add is in StatRules; the totals are on `FighterState` (`max_health()`, `max_mana()`, `max_stamina()`, `max_barrier()`).
 
 `learned_specials`, `learned_supers`, `learned_ultimates`: every Skill the fighter learned on the way to its level (one Special every 3 levels, a Super every 5, an Ultimate every 10), equipped or not. Only shown (the Presets tab's "Also learned"); the Character tab can still equip any Skill.
 
@@ -162,14 +162,14 @@ What levels and stats do. Set on `SimConfig.stat_rules` (empty = the defaults). 
 | `offer_missing_point_penalty` | 2 | Raffle tickets a Skill loses per point the character is short of its requirements. |
 | `two_handed_scaling_percent` | 120 | Two-handed weapons get this percent of their scaling bonus (+20%). |
 | `dual_wield_bonus_percent` | 0 | Extra damage, in percent, when a Skill uses both hands (the parked dual wielding bonus). |
-| `melee_bonus_milli_per_point` | 125 | Strength: flat damage added to the base of melee hits (before the attack percent and scaling), in thousandths per effective point (+0.125). Only Melee weapons (their attacks and the Melee Skills they power); not other weapons, Neutral Skills, spells or projectiles. |
+| `attack_damage_tenths_per_point` | 5 | Strength: Increase to the damage of a weapon's Combo hits and Unique, in tenths of a percent per effective point (+0.5%). Skills get none. |
 | `mana_per_point`, `mana_regen_milli_per_point` | 4, 200 | Intelligence: max Mana, and Mana per second in thousandths (+0.2). |
-| `stamina_cost_cut_per_point`, `stamina_cost_cut_cap` | 8, 500 | Precision: Stamina cost cut in tenths of a percent (−0.8% per point, cap −50%). Also cuts a held block's drain. |
-| `points_per_dodge_iframe`, `dodge_iframes_cap` | 6, 6 | Precision: +1 dodge i-frame per 6 effective points, up to 6, taken from the start of the dodge's RF. |
+| `stamina_per_point` | 3 | Dexterity: max Stamina per effective point. |
+| `super_capacity_milli_per_point` | 4000 | Spirit: Super gauge capacity (+4 gauge points) per effective point. The gauge gains damage × its size over the base size. |
 | `super_gain_percent_at_first_level` | 175 | Super gauge gain at level 1, in percent; slides down evenly to 100% at `max_level`. |
-| `super_gain_percent_per_point`, `super_capacity_milli_per_point` | 3, 4000 | Spirit: Super gauge gain (+3%, on gauge from damage dealt and taken) and capacity (+4 gauge points) per effective point. |
-| `action_speed_per_point`, `move_speed_per_point` | 4, 4 | Dexterity: tenths of a percent faster (+0.4%). Action speed skips SF and RF frames of attacks and Specials only. |
-| `stamina_per_point` | 3 | Strength: max Stamina per point. |
+
+| `action_speed_per_point`, `move_speed_per_point` | 4, 4 | Speed: tenths of a percent faster (+0.4%). Action speed skips SF and RF frames of attacks and Specials only. |
+
 | `health_regen_seconds`, `mana_regen_seconds`, `stamina_regen_seconds` | 60, 30, 10 | Seconds to refill each from empty (decided 2026-10-27), the same for everyone. |
 | `carry_capacity_per_point` | 1 | Carry Weight. |
 | `health_per_point` | 4 | Health stat (`FighterStats.vitality`): flat Health per effective point, before the armor's Percent Health. |

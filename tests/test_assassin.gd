@@ -231,8 +231,8 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 	_check(p.display_name == "Assassin Spellblade", "named Assassin Spellblade")
 	_check(p.level == 30, "level 30")
 	_check(p.stat_points_spent() == 180, "180 stat points (got %d)" % p.stat_points_spent())
-	_check(p.intelligence >= 50 and p.precision >= 45 and p.dexterity >= 30,
-		"Intelligence and Precision first, real Dexterity")
+	_check(p.intelligence >= 50 and p.dexterity >= 45 and p.speed >= 30,
+		"Intelligence and Dexterity first, real Speed")
 	_check(p.weapon.family_id() == SPELLBLADE.id and p.weapon.tier == 3 and p.off_hand == null,
 		"set 1: the tier 3 Gloamfrost Spellblade family")
 	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
@@ -285,7 +285,7 @@ func test_ritual_dagger_stats() -> void:
 	_check(KRIS.damage == 22 and not KRIS.two_handed and not KRIS.is_shield,
 		"base damage 22, weight 1, one-handed")
 	for sc in [KRIS.scaling]:
-		_check(sc.intelligence == 364 and sc.precision == 364 and sc.strength == 0, "Int 364, Prec 364")
+		_check(sc.intelligence == 364 and sc.dexterity == 364 and sc.strength == 0, "Int 364, Dex 364")
 	_check(KRIS.attack_damage(KRIS.light_attack) == 9 and KRIS.attack_damage(KRIS.medium_attack) == 18
 		and KRIS.attack_damage(KRIS.heavy_attack) == 32, "light 9, medium 18, heavy 32")
 	_check(KRIS.medium_attack.projectile == null and KRIS.heavy_attack.projectile == null,
@@ -313,7 +313,7 @@ func test_spellblade_stats() -> void:
 	_check(SPELLBLADE.damage == 10 and SPELLBLADE.two_handed,
 		"base damage 10, weight 7, two-handed")
 	for sc in [SPELLBLADE.scaling]:
-		_check(sc.intelligence == 303 and sc.precision == 303, "Int 303, Prec 303")
+		_check(sc.intelligence == 303 and sc.dexterity == 303, "Int 303, Dex 303")
 	_check(SPELLBLADE.attack_damage(SPELLBLADE.light_attack) == 6
 		and SPELLBLADE.attack_damage(SPELLBLADE.medium_attack) == 10
 		and SPELLBLADE.attack_damage(SPELLBLADE.heavy_attack) == 13, "light 6, medium 10, heavy 13")
@@ -584,15 +584,15 @@ func test_shadowweave_set_stats() -> void:
 	_check(barrier == 100 and glancing == 17 and weight == 8,
 		"100 Barrier and 17%% Delayed damage for 8 weight (got %d, %d, %d)" % [barrier, glancing, weight])
 	for piece in pieces:
-		_check(piece.tier == 2 and piece.requirement == 15, "%s is tier 2: Int 15 / Prec 15" % piece.display_name)
+		_check(piece.tier == 2 and piece.requirement == 15, "%s is tier 2: Int 15 / Dex 15" % piece.display_name)
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = COAT
-	# Worn short of its requirement (Int 15 / Prec 15) a piece gives nothing.
+	# Worn short of its requirement (Int 15 / Dex 15) a piece gives nothing.
 	s.intelligence = 0
-	s.precision = 0
+	s.dexterity = 0
 	_check(s.max_barrier() == 0 and s.glancing_percent() == 0, "a piece worn short of its stats gives nothing")
 	s.intelligence = COAT.requirement
-	s.precision = COAT.requirement
+	s.dexterity = COAT.requirement
 	_check(s.max_barrier() >= COAT.barrier and s.glancing_percent() >= COAT.glancing_percent,
 		"its Barrier and Delayed damage once the stats are met")
 

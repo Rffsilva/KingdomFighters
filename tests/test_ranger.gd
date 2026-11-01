@@ -43,7 +43,7 @@ func _init() -> void:
 	var tests: Array[Callable] = [
 		test_ranger_preset_build,
 		test_ranger_sets_can_use_their_skills,
-		test_buckler_is_a_precision_off_hand,
+		test_buckler_is_a_dexterity_off_hand,
 		test_ranger_wears_the_duelist_set,
 		test_knives_stats_and_moves,
 		test_knives_full_gatling_is_a_true_combo,
@@ -205,7 +205,7 @@ func test_ranger_preset_build() -> void:
 	var r: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(RANGER.display_name == "Ranger Knives" and RANGER.level == 30, "the Ranger is level 30")
 	_check(RANGER.stat_points_spent() == 180, "180 stat points spent (got %d)" % RANGER.stat_points_spent())
-	_check(RANGER.precision > RANGER.dexterity and RANGER.dexterity > 0, "Precision first, then Dexterity")
+	_check(RANGER.dexterity > RANGER.speed and RANGER.speed > 0, "Dexterity first, then Speed")
 	_check(RANGER.weapon.family_id() == KNIVES.id and RANGER.off_hand.family_id() == BUCKLER.id,
 		"Throwing Knives in the main hand and a Wasp Buckler in the off hand")
 	_check(RANGER.equip_weight() <= r.carry_capacity(RANGER), "carries its gear (%d / %d)"
@@ -247,14 +247,14 @@ func test_ranger_wears_the_duelist_set() -> void:
 	for piece in worn:
 		slots.append(piece.slot)
 		weight += piece.weight
-		_check(piece.armor_type == ArmorData.ArmorType.DUELIST and piece.required_stats() == [&"precision"],
-			"%s is Duelist armor (Precision)" % piece.display_name)
+		_check(piece.armor_type == ArmorData.ArmorType.DUELIST and piece.required_stats() == [&"dexterity"],
+			"%s is Duelist armor (Dexterity)" % piece.display_name)
 		_check(piece.rarity == ArmorData.Rarity.NORMAL and piece.barrier == 0 and piece.defense == 0,
 			"%s: Normal, Delayed damage only" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the Training Room" % piece.display_name)
 	_check(slots == [ArmorData.Slot.HELM, ArmorData.Slot.GLOVES, ArmorData.Slot.CHEST, ArmorData.Slot.PANTS],
 		"one piece per slot")
-	# The set's 24%, grown by the Ranger's Precision (ArmorData.scaling).
+	# The set's 24%, grown by the Ranger's Dexterity (ArmorData.scaling).
 	_check(weight == 8,
 		"light tier: 24% Delayed damage or more for weight 8")
 	# Damage taken with the set on: all of it, 24% of it as Delayed damage.
@@ -262,7 +262,7 @@ func test_ranger_wears_the_duelist_set() -> void:
 	var dummy := sim.fighters[1]
 	for field in ["helm", "gloves", "chest", "pants"]:
 		dummy.stats.set(field, RANGER.get(field))
-	dummy.stats.precision = RANGER.precision
+	dummy.stats.dexterity = RANGER.dexterity
 	var a := KNIVES.light_attack
 	_run(sim, a.startup + 1, {0: [_input("light"), null]})
 	var dealt := KNIVES.attack_damage(a) * 1000
@@ -276,7 +276,7 @@ func test_ranger_wears_the_duelist_set() -> void:
 func test_knives_stats_and_moves() -> void:
 	_check(KNIVES.types() == [ActionData.WeaponClass.RANGED], "Ranged only")
 	_check(KNIVES.damage == 14 and not KNIVES.two_handed, "14 damage, weight 3, one-handed")
-	_check(KNIVES.scaling.precision == 465 and KNIVES.scaling.dexterity == 140, "Prec 465, Dex 140")
+	_check(KNIVES.scaling.dexterity == 465 and KNIVES.scaling.speed == 140, "Dex 465, Spd 140")
 	var attacks: Array[ActionData] = [KNIVES.light_attack, KNIVES.medium_attack, KNIVES.heavy_attack]
 	# The Combo is melee since 2026-10-28 (the throws are the Unique, Quick Hurl).
 	var ranges: Array[int] = [60, 85, 110]
@@ -289,13 +289,13 @@ func test_knives_stats_and_moves() -> void:
 			_check(a.startup > prev.startup and a.recovery > prev.recovery, "%s is more committal" % a.display_name)
 			_check(KNIVES.attack_damage(a) > KNIVES.attack_damage(prev), "%s hits harder" % a.display_name)
 	_check(KNIVES.heavy_attack.push_distance > 2 * KNIVES.medium_attack.push_distance, "the heavy knocks back")
-	# Precision scales its damage.
+	# Dexterity scales its damage.
 	var sim := _sim(KNIVES, null, 10)
 	var f := sim.fighters[0]
 	var light := KNIVES.light_attack
 	var base := sim.hit_damage_milli(f, light, true)
-	f.stats.precision = 20
-	_check(sim.hit_damage_milli(f, light, true) > base, "Precision raises its damage")
+	f.stats.dexterity = 20
+	_check(sim.hit_damage_milli(f, light, true) > base, "Dexterity raises its damage")
 
 
 func test_knives_full_gatling_is_a_true_combo() -> void:
@@ -328,20 +328,20 @@ const THROWERS: Array[WeaponData] = [KNIVES]
 func test_every_throwing_weapon_is_a_ranged_one_hander() -> void:
 	for w in THROWERS:
 		_check(w.types() == [ActionData.WeaponClass.RANGED] and not w.two_handed, "%s: Ranged, one-handed" % w.display_name)
-		_check(w.damage == 14 and w.scaling.precision == 465 and w.scaling.dexterity == 140,
-			"%s: 14 damage, Prec 465, Dex 140" % w.display_name)
+		_check(w.damage == 14 and w.scaling.dexterity == 465 and w.scaling.speed == 140,
+			"%s: 14 damage, Dex 465, Spd 140" % w.display_name)
 		_check(CATALOG.weapons.has(w), "%s is in the Training Room" % w.display_name)
 
 
-func test_buckler_is_a_precision_off_hand() -> void:
+func test_buckler_is_a_dexterity_off_hand() -> void:
 	_check(BUCKLER.is_off_hand() and BUCKLER.defense != null, "an off hand that blocks")
-	_check(BUCKLER.scaling.precision == 100, "scales with Precision")
+	_check(BUCKLER.scaling.dexterity == 100, "scales with Dexterity")
 
 
 func test_galewing_recurve_is_a_bow() -> void:
 	_check(RECURVE.types() == [ActionData.WeaponClass.RANGED] and RECURVE.two_handed, "two-handed, Ranged")
 	_check(RECURVE.damage == 13, "base damage 13, weight 3")
-	_check(RECURVE.scaling.precision == 387 and RECURVE.scaling.dexterity == 116, "Prec 387, Dex 116")
+	_check(RECURVE.scaling.dexterity == 387 and RECURVE.scaling.speed == 116, "Dex 387, Spd 116")
 	_check(RECURVE.light_attack == HUNTING_BOW.light_attack and RECURVE.medium_attack == HUNTING_BOW.medium_attack
 		and RECURVE.heavy_attack == HUNTING_BOW.heavy_attack and RECURVE.defense == HUNTING_BOW.defense,
 		"the Bows' move set")

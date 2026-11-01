@@ -30,5 +30,5 @@ move_distance = 120
 move_start = 6
 move_frames = 20
 pass_through = true
-requires_precision = 54
+requires_dexterity = 54
 next_action = ExtResource("2_ref")

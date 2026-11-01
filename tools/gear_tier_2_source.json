@@ -2,7 +2,7 @@
  "bloodsand_axe": {
   "damage": 13,
   "scaling": {
-   "precision": 60,
+   "dexterity": 60,
    "strength": 60
   }
  },
@@ -10,7 +10,7 @@
   "damage": 23,
   "scaling": {
    "intelligence": 100,
-   "precision": 20
+   "dexterity": 20
   }
  },
  "censer_flail": {
@@ -30,7 +30,7 @@
  "colosseum_halberd": {
   "damage": 20,
   "scaling": {
-   "precision": 60,
+   "dexterity": 60,
    "strength": 60
   }
  },
@@ -44,7 +44,7 @@
  "dawnfist_wraps": {
   "damage": 19,
   "scaling": {
-   "precision": 60,
+   "dexterity": 60,
    "spirit": 60
   }
  },
@@ -58,15 +58,15 @@
  "galewing_recurve": {
   "damage": 14,
   "scaling": {
-   "dexterity": 30,
-   "precision": 100
+   "speed": 30,
+   "dexterity": 100
   }
  },
  "gloamfrost_spellblade": {
   "damage": 10,
   "scaling": {
    "intelligence": 60,
-   "precision": 60
+   "dexterity": 60
   }
  },
  "greatmaul": {
@@ -78,8 +78,8 @@
  "kestrel_knives": {
   "damage": 15,
   "scaling": {
-   "dexterity": 30,
-   "precision": 100
+   "speed": 30,
+   "dexterity": 100
   }
  },
  "last_rite_sceptre": {
@@ -105,7 +105,7 @@
   "damage": 22,
   "scaling": {
    "intelligence": 60,
-   "precision": 60
+   "dexterity": 60
   }
  },
  "round_shield": {
@@ -118,7 +118,7 @@
   "damage": 17,
   "scaling": {
    "intelligence": 100,
-   "precision": 20
+   "dexterity": 20
   }
  },
  "sunward_seal": {
@@ -138,7 +138,7 @@
   "damage": 23,
   "scaling": {
    "intelligence": 100,
-   "precision": 20
+   "dexterity": 20
   }
  },
  "war_hammer": {
@@ -150,13 +150,13 @@
  "wasp_buckler": {
   "damage": 1,
   "scaling": {
-   "precision": 100
+   "dexterity": 100
   }
  },
  "windreaper": {
   "damage": 17,
   "scaling": {
-   "precision": 60,
+   "dexterity": 60,
    "spirit": 60
   }
  }

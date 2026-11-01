@@ -28,5 +28,5 @@ mana_cost = 40
 mark_percent = 25
 mark_frames = 300
 requires_strength = 48
-requires_precision = 36
+requires_dexterity = 36
 next_action = ExtResource("2_ref")

@@ -25,5 +25,5 @@ mana_cost = 40
 push_distance = 80
 push_frames = 10
 requires_intelligence = 30
-requires_precision = 24
+requires_dexterity = 24
 hit_status = ExtResource("redo_bleeding")

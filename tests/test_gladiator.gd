@@ -180,7 +180,7 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 	var p := GLADIATOR
 	_check(p.display_name == "Gladiator Halberd" and p.level == 30, "a level 30 Gladiator")
 	_check(p.stat_points_spent() == 180, "180 stat points (%d)" % p.stat_points_spent())
-	_check(p.strength >= p.precision and p.precision > p.dexterity, "Strength and Precision first (Strength has the Stamina too)")
+	_check(p.strength >= p.dexterity and p.dexterity > p.speed, "Strength and Dexterity first (Strength has the Stamina too)")
 	_check(p.weapon.family_id() == HALBERD.id and p.off_hand == null,
 		"a Colosseum Halberd family weapon")
 	_check(CATALOG.presets.has(p), "in the Presets tab")
@@ -215,7 +215,7 @@ func test_bloodsand_axe_stats() -> void:
 	_check(AXE.damage == 13 and not AXE.two_handed and not AXE.is_shield,
 		"one-handed, base damage 18, weight 5")
 	for sc in [AXE.scaling]:
-		_check(sc.strength == 175 and sc.precision == 175, "scaling Str 175 / Prec 175")
+		_check(sc.strength == 175 and sc.dexterity == 175, "scaling Str 175 / Dex 175")
 	_check(AXE.attack_damage(AXE.light_attack) == 9 and AXE.attack_damage(AXE.medium_attack) == 16
 		and AXE.attack_damage(AXE.heavy_attack) == 19, "71 / 124 / 148% of 13")
 	_check(AXE.heavy_attack.projectile == null, "the heavy is a melee chop (the Combo is melee since 2026-10-28)")
@@ -226,7 +226,7 @@ func test_colosseum_halberd_stats() -> void:
 	_check(HALBERD.types() == [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.RANGED], "Melee and Ranged")
 	_check(HALBERD.damage == 20 and HALBERD.two_handed, "two-handed, 20, weight 10")
 	for sc in [HALBERD.scaling]:
-		_check(sc.strength == 178 and sc.precision == 178, "scaling Str 178 / Prec 178")
+		_check(sc.strength == 178 and sc.dexterity == 178, "scaling Str 178 / Dex 178")
 	_check(HALBERD.heavy_attack.projectile == null, "the heavy is a melee thrust (the Combo is melee since 2026-10-28)")
 	_check(HALBERD.light_attack.reach > AXE.light_attack.reach and HALBERD.medium_attack.reach > AXE.medium_attack.reach,
 		"the halberd outreaches the axe")
@@ -393,7 +393,7 @@ func test_pollice_verso_skewers_and_wins_the_crowd() -> void:
 # --- Armor ---
 
 func test_gladiator_armor_stats() -> void:
-	# Slot, requirement (Str and Prec), defense, Delayed damage %, weight.
+	# Slot, requirement (Str and Dex), defense, Delayed damage %, weight.
 	var expected := [[0, 18, 2, 3, 5], [1, 12, 1, 2, 3], [2, 36, 4, 6, 12], [3, 24, 3, 5, 8]]
 	var defense := 0
 	var glancing := 0
@@ -407,7 +407,7 @@ func test_gladiator_armor_stats() -> void:
 			and piece.glancing_percent == e[3], "%s: slot, requirement, defense, Delayed damage" % piece.display_name)
 		_check(piece.armor_type == ArmorData.ArmorType.BRIGANDINE and piece.rarity == ArmorData.Rarity.NORMAL,
 			"%s: Brigandine, Normal" % piece.display_name)
-		_check(piece.required_stats() == [&"strength", &"precision"], "%s needs Str and Prec" % piece.display_name)
+		_check(piece.required_stats() == [&"strength", &"dexterity"], "%s needs Str and Dex" % piece.display_name)
 		_check(CATALOG.armor.has(piece), "%s is in the catalog" % piece.display_name)
 		defense += piece.defense
 		glancing += piece.glancing_percent
@@ -415,7 +415,7 @@ func test_gladiator_armor_stats() -> void:
 	_check(defense == 10 and glancing == 16 and weight == 26,
 		"medium tier, half of each: 10 defense and 16% Delayed damage for 26 weight")
 	_check(GLADIATOR.total_defense() >= 10 and GLADIATOR.glancing_percent() >= 16 and GLADIATOR.max_barrier() == 0,
-		"the Gladiator gets all of it, grown by its Strength and Precision")
+		"the Gladiator gets all of it, grown by its Strength and Dexterity")
 
 
 func test_gladiator_armor_reduces_damage() -> void:
@@ -429,7 +429,7 @@ func test_gladiator_armor_reduces_damage() -> void:
 	dummy.chest = ARMOR[2]
 	dummy.pants = ARMOR[3]
 	dummy.strength = 30
-	dummy.precision = 30
+	dummy.dexterity = 30
 	_run(sim, 30, {0: [_input("heavy"), null]})
 	# Delayed damage is still to come: count it in.
 	var armored := dummy.max_health - sim.fighters[1].health() + sim.fighters[1].stagger()

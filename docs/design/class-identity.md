@@ -47,11 +47,11 @@ How to read these: **main** and **secondary** are the axes the archetype's Skill
 - **Flaw: slow Cast and no self-protection in the Skill itself.** No i-frames, little poise, almost no Displacement of itself; big Mana cost. A Wizard caught is a dead Wizard (the armor's Barrier soaks pokes, not big hits; Barrier stays an armor thing, not a Skill unique).
 - **Unique: Familiars** (decided: a Skill with a will of its own that stays on the battlefield for a while doing one specific task; Blink dropped because only about 5 of 40 Skills could carry it, and Familiars carry about 10 to 12). Only Skills of this kind summon a magic animal that fights beside you for a while: summon, command (attack, guard), buff or detonate it, swap it. It is the Duration axis made into a character (a living orb of flame, a spirit owl). Limits to protect performance and clarity: **a familiar's hit adds only 10% of the poise damage its level says (`SimConfig.familiar_poise_percent`, 2026-10-31: they are damage sources, not crowd control, and would be a nightmare in PvP; Health damage unchanged)**, at most 2 familiars alive per player, one look each, they use the existing summon machinery (`summon_unit`), team-allied like a party member and never attackable as a player. **Alternative: Blink**, which fewer Skills can carry; or Mana Siphon.
 
-### Ranger (Precision): Tempo
+### Ranger (Dexterity): Tempo
 - **Main: Cast time and Range, with i-frames.** Fast, cheap, from a distance, always moving. Reversal Specials with invulnerability exist for everyone (that is their purpose), but the Ranger has the most of them and the only ones that chain (dodge into shot).
 - **Secondary: Utility through snares.** Rooted, Slowed, damage over time, pinning: it controls where you can go, not where you are hit.
 - **Flaw: low Area, low damage per hit, low Hitstun, no sustain.** It needs many hits and has no heal. Mistakes cost the most because it has the least health buffer in the Skills.
-- **Unique: Mark.** Only Ranger Skills mark a target (a new status): marked targets take Increased damage from **every party member's** hits for a few seconds (so it is a support tool in co-op as well as a Ranger boost), and some Skills refresh or spend marks. The mark does not stack with another Mark on the same target. It rewards the active, offensive play the Precision armor asks for.
+- **Unique: Mark.** Only Ranger Skills mark a target (a new status): marked targets take Increased damage from **every party member's** hits for a few seconds (so it is a support tool in co-op as well as a Ranger boost), and some Skills refresh or spend marks. The mark does not stack with another Mark on the same target. It rewards the active, offensive play the Dexterity armor asks for.
 
 ### Cleric (Spirit): Clutch support
 - **Main: Utility and Area.** Big effects at big moments: area heals, team buffs, sanctified ground.
@@ -90,7 +90,7 @@ Staggered: Barbarian. Slowed and Burning: Wizard. Rooted, Poisoned and Bleeding:
 - Pools stay 40 / 24-25 / 12. Proposed: at least a quarter of a pure archetype's pool carries its unique; a hybrid's pool is split between its two parents' Skills. Existing Skills that break the table (heals in Druid, Gladiator and Assassin, for example) are converted in the redo.
 - Familiars fit the Druid (bear and cat familiars) and the Scholar well; the Assassin gets shadow familiars.
 
-- **Hybrid skew** (Ricardo, 2026-10-31): a hybrid's offers are not always 50 / 50. The pool holds an even number of Skills for each parent's side, every Skill requires its side's stat, and the existing stat-weighted raffle does the rest: a Monk who invests in Spirit sees more Holy Skills, one who invests in Precision more Ranged. Balanced builds exist, but choosing the type you want must never be easier than investing in it.
+- **Hybrid skew** (Ricardo, 2026-10-31): a hybrid's offers are not always 50 / 50. The pool holds an even number of Skills for each parent's side, every Skill requires its side's stat, and the existing stat-weighted raffle does the rest: a Monk who invests in Spirit sees more Holy Skills, one who invests in Dexterity more Ranged. Balanced builds exist, but choosing the type you want must never be easier than investing in it.
 
 ## 4. Build order
 1. Chart: Duration and Utility in `tools/skill_chart.py`, data, in-game chart, purposes, Glossary.

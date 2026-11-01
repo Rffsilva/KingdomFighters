@@ -42,8 +42,7 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	_add(out, "Defense", "Percent Health (Increase to max Health)", p.armor_health_percent(rules), Fmt.PERCENT)
 	_add(out, "Other", "Movement speed (Increase)", rules.move_speed_bonus(p), Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Action speed (Increase)", rules.action_speed_bonus(p), Fmt.TENTH_PERCENT)
-	_add(out, "Other", "Stamina costs (Decrease)", rules.stamina_cost_cut(p), Fmt.TENTH_PERCENT)
-	_add(out, "Other", "Super gauge gain (Increase)", rules.super_gain_bonus_percent(p), Fmt.PERCENT)
+	_add(out, "Other", "Combo and Unique damage (Increase)", rules.attack_damage_bonus_tenths(p), Fmt.TENTH_PERCENT)
 	_add(out, "Other", "Armor weight", CharacterSheet.armor_weight(p.armor()), Fmt.INT, 0)
 	_add(out, "Other", "Carry capacity", rules.carry_capacity(p), Fmt.INT)
 	return out

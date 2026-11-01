@@ -29,5 +29,5 @@ hyperarmor_percent = 60
 invulnerable_from = 0
 invulnerable_frames = 8
 requires_strength = 60
-requires_precision = 60
+requires_dexterity = 60
 next_action = ExtResource("2_ref")

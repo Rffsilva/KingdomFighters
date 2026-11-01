@@ -22,6 +22,6 @@ move_start = 2
 move_frames = 9
 invulnerable_from = 0
 invulnerable_frames = 12
-requires_precision = 18
+requires_dexterity = 18
 requires_spirit = 12
 self_buff = ExtResource("redo_zephyr_step_buff")

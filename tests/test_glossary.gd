@@ -14,7 +14,7 @@ func _init() -> void:
 		print(text)
 	# Every topic the player asked about is covered.
 	for term in ["Skills", "Specials", "Supers", "Ultimates", "Super gauge", "Strength", "Intelligence",
-			"Precision", "Spirit", "Dexterity", "Carry Weight", "Health", "Power",
+			"Dexterity", "Spirit", "Speed", "Carry Weight", "Health", "Power",
 			"How damage is calculated", "Armor", "Barrier", "Delayed damage", "Health regeneration",
 			"Frame data", "Startup (SF)", "Active (AF)", "Recovery (RF)", "Frame advantage", "Link",
 			"Combo chain", "Cancel", "Poise", "Add, Reduce, Increase and Decrease", "Gemsmith", "Lifesteal", "Fleetfoot",

@@ -292,11 +292,11 @@ func _init() -> void:
 		test_diminishing_returns,
 		test_levels_raise_resources,
 		test_levels_stop_at_max_level,
-		test_intelligence_and_strength_raise_resources,
-		test_strength_bonus_is_melee_only,
-		test_precision_cuts_stamina_and_extends_dodge_iframes,
+		test_intelligence_and_dexterity_raise_resources,
+		test_strength_bonus_is_for_weapon_moves_only,
+		test_dexterity_adds_stamina_and_nothing_else,
 		test_spirit_raises_the_super_gauge,
-		test_dexterity_speeds_up_moves_and_movement,
+		test_speed_speeds_up_moves_and_movement,
 		test_armor_works_without_requirements,
 		test_barrier_soaks_pokes_and_breaks,
 		test_barrier_refills_after_a_delay,
@@ -3454,11 +3454,10 @@ func _scaled(damage: int, bonus: int) -> int:
 
 func test_strength_scales_melee_damage() -> void:
 	# Fists: Strength 100. 50 Strength counts as 50 (diminishing returns start at 60): +50%.
-	# The flat melee bonus joins the base damage, at the light's percent.
+	# Strength Increases the weapon's own moves by 0.5% a point: +25% for 50.
 	var light := FISTS.light_attack
-	var flat := 50 * _rules().melee_bonus_milli_per_point * light.damage_percent / 100
 	for entry in [[{}, _scaled(_dmg(light), 0)],
-			[{"strength": 50}, (_dmg(light) * 1000 + flat) * 15000 / 10000],
+			[{"strength": 50}, _dmg(light) * 1000 * 15000 / 10000 * 1250 / 1000],
 			[{"intelligence": 50}, _scaled(_dmg(light), 0)]]:
 		var sim := _class_sim(null, null, 20, [], entry[0])
 		_run(sim, light.startup + 1, {0: [_input("light"), null]})
@@ -3467,11 +3466,11 @@ func test_strength_scales_melee_damage() -> void:
 
 
 func test_class_skill_scales_with_its_weapon() -> void:
-	# Staff: Magic scaling by Intelligence and Precision, +20% for being
+	# Staff: Magic scaling by Intelligence and Dexterity, +20% for being
 	# two-handed. The Fireball is a projectile, so Strength adds nothing.
 	var two := _rules().two_handed_scaling_percent
 	for entry in [[{"intelligence": 50}, 50 * STAFF.scaling.intelligence * two / 100],
-			[{"precision": 50}, 50 * STAFF.scaling.precision * two / 100], [{"strength": 50}, 0]]:
+			[{"dexterity": 50}, 50 * STAFF.scaling.dexterity * two / 100], [{"strength": 50}, 0]]:
 		var sim := _class_sim(STAFF, null, 100, [FIREBALL], entry[0])
 		_run(sim, 60, {0: [_input("x"), null]})
 		_check(_damage_taken_milli(sim) == _scaled(_dmg(FIREBALL), entry[1]),
@@ -3486,10 +3485,10 @@ func test_neutral_skill_uses_its_own_scaling() -> void:
 		_check(_damage_taken_milli(sim) == _dmg(DASH) * 1000, "Lightning Dash with the %s: base damage" % w.display_name)
 	var scaled: ActionData = DASH.duplicate()
 	scaled.own_scaling = StatScaling.new()
-	scaled.own_scaling.precision = 100
-	var sim := _class_sim(STAFF, null, 40, [scaled], {"precision": 50})
+	scaled.own_scaling.dexterity = 100
+	var sim := _class_sim(STAFF, null, 40, [scaled], {"dexterity": 50})
 	_run(sim, DASH.total_frames(), {0: [_input("x"), null]})
-	_check(_damage_taken_milli(sim) == _scaled(_dmg(DASH), 5000), "with its own Precision scaling: +50%")
+	_check(_damage_taken_milli(sim) == _scaled(_dmg(DASH), 5000), "with its own Dexterity scaling: +50%")
 
 
 func test_one_scaling_for_every_type() -> void:
@@ -3554,10 +3553,9 @@ func test_attack_skills_take_the_weapon_damage() -> void:
 	var stats := {"strength": 40}
 	var dual := _class_sim(WAR_HAMMER, SHIELD, 70, [LUNGE], stats)
 	_run(dual, LUNGE.total_frames(), {0: [_input("x"), null]})
-	var flat := dual.rules.melee_bonus_milli(dual.fighters[0].stats)
 	var hands: Array[int] = []
 	for w in [WAR_HAMMER, SHIELD]:
-		hands.append(w.attack_damage(LUNGE) * 1000 + flat * LUNGE.damage_percent / 100)
+		hands.append(w.attack_damage(LUNGE) * 1000)
 	# The Shield is an off hand, so Power is the main hand's alone.
 	var held: Array[WeaponData] = [WAR_HAMMER]
 	var power := dual.rules.power(held, dual.fighters[0].stats)
@@ -3573,22 +3571,22 @@ func test_weapon_attacks_scale_with_power() -> void:
 	# The hammer's light, with a crossbow in the other hand: the hammer's base
 	# × (1 + Power), and Power counts both hands.
 	var light := WAR_HAMMER.light_attack
-	var sim := _class_sim(WAR_HAMMER, null, 20, [], {"strength": 40, "precision": 20})
+	var sim := _class_sim(WAR_HAMMER, null, 20, [], {"strength": 40, "dexterity": 20})
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var f := sim.fighters[0]
-	var base: int = WAR_HAMMER.attack_damage(light) * 1000 + sim.rules.melee_bonus_milli(f.stats) * light.damage_percent / 100
-	var expected: int = base * (10000 + sim.power(f)) / 10000
+	var base: int = WAR_HAMMER.attack_damage(light) * 1000
+	var expected: int = base * (10000 + sim.power(f)) / 10000 * (1000 + sim.rules.attack_damage_bonus_tenths(f.stats)) / 1000
 	_check(_damage_taken_milli(sim) == expected, "hammer light: base × (1 + Power) = %d (got %d)" % [expected, _damage_taken_milli(sim)])
 
 
 func test_typed_skills_scale_with_power() -> void:
-	var stats := {"strength": 40, "precision": 20}
+	var stats := {"strength": 40, "dexterity": 20}
 	# Lunge (Melee) with the hammer in hand and a crossbow in the other: the
 	# hammer's base, scaled by Power.
 	var sim := _class_sim(WAR_HAMMER, null, 70, [LUNGE], stats)
 	_run(sim, LUNGE.total_frames(), {0: [_input("x"), null]})
 	var f := sim.fighters[0]
-	var base: int = WAR_HAMMER.attack_damage(LUNGE) * 1000 + sim.rules.melee_bonus_milli(f.stats) * LUNGE.damage_percent / 100
+	var base: int = WAR_HAMMER.attack_damage(LUNGE) * 1000
 	var expected: int = base * (10000 + sim.power(f)) / 10000
 	_check(_damage_taken_milli(sim) == expected, "Lunge: hammer base × (1 + Power) = %d (got %d)" % [expected, _damage_taken_milli(sim)])
 
@@ -4072,56 +4070,55 @@ func test_levels_stop_at_max_level() -> void:
 		"levels past the max count as the max")
 
 
-func test_intelligence_and_strength_raise_resources() -> void:
-	var f := _stat_sim({"intelligence": 50, "strength": 50}).fighters[0]
+func test_intelligence_and_dexterity_raise_resources() -> void:
+	var f := _stat_sim({"intelligence": 50, "dexterity": 50}).fighters[0]
 	# 50 points count as 50 (diminishing returns start at 60).
 	var r := _rules()
 	_check(f.max_mana() == PLAYER.max_mana + 50 * r.mana_per_point
 		and f.max_stamina() == PLAYER.max_stamina + 50 * r.stamina_per_point,
-		"Mana per Intelligence, Stamina per Strength")
+		"Mana per Intelligence, Stamina per Dexterity")
 	_check(r.mana_regen_milli_per_second(f.stats) == f.max_mana() * 1000 / r.mana_regen_seconds, "Mana refills in 30 seconds")
 	_check(r.stamina_regen_milli_per_second(f.stats) == f.max_stamina() * 1000 / r.stamina_regen_seconds, "Stamina refills in 10 seconds")
 
 
-func test_strength_bonus_is_melee_only() -> void:
-	# Strength's flat bonus only adds to the base damage of Melee weapons: the
-	# Staff (Magic) gets none, on its melee swing or its bolt.
+func test_strength_bonus_is_for_weapon_moves_only() -> void:
+	# Strength Increases a weapon's own moves (Combo and Unique), whatever its
+	# types: the Staff's swing gets it. Skills (the Fireball) get none.
 	var light := STAFF.light_attack
 	var sim := _class_sim(STAFF, null, 20, [], {"strength": 50})
+	var f0 := sim.fighters[0]
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
-	_check(_damage_taken_milli(sim) == _dmg(light) * 1000, "the staff swing: no Strength bonus (not a Melee weapon)")
+	var base: int = _dmg(light) * 1000 * (10000 + sim.power(f0)) / 10000
+	_check(_damage_taken_milli(sim) == base * 1250 / 1000, "the staff swing: +25%% from 50 Strength (got %d)" % _damage_taken_milli(sim))
 	var bolt := _class_sim(STAFF, null, 100, [FIREBALL], {"strength": 50})
 	_run(bolt, 60, {0: [_input("x"), null]})
-	_check(_damage_taken_milli(bolt) == _dmg(FIREBALL) * 1000, "the Fireball: no Strength bonus")
+	var plain := _class_sim(STAFF, null, 100, [FIREBALL], {})
+	_run(plain, 60, {0: [_input("x"), null]})
+	_check(_damage_taken_milli(bolt) == _damage_taken_milli(plain), "the Fireball: no Strength bonus")
 	var hammer := WAR_HAMMER.light_attack
 	var melee := _class_sim(WAR_HAMMER, null, 20, [], {"strength": 50})
 	var f := melee.fighters[0]
 	_run(melee, hammer.startup + 1, {0: [_input("light"), null]})
-	var base: int = WAR_HAMMER.attack_damage(hammer) * 1000 + 50 * _rules().melee_bonus_milli_per_point * hammer.damage_percent / 100
-	_check(_damage_taken_milli(melee) == base * (10000 + melee.power(f)) / 10000,
-		"the hammer swing: Strength's flat bonus, at the light's percent")
+	var hammer_base: int = WAR_HAMMER.attack_damage(hammer) * 1000
+	_check(_damage_taken_milli(melee) == hammer_base * (10000 + melee.power(f)) / 10000 * 1250 / 1000,
+		"the hammer swing: Strength's Increase")
 
 
-func test_precision_cuts_stamina_and_extends_dodge_iframes() -> void:
-	var sim := _stat_sim({"precision": 50}, 300)
+func test_dexterity_adds_stamina_and_nothing_else() -> void:
+	var r := _rules()
+	var sim := _stat_sim({"dexterity": 50}, 300)
 	var f := sim.fighters[0]
+	var plain := _stat_sim({}, 300).fighters[0]
+	_check(f.max_stamina() == plain.max_stamina() + 50 * r.stamina_per_point, "Stamina per Dexterity point")
+	var strong := _stat_sim({"strength": 50}, 300).fighters[0]
+	_check(strong.max_stamina() == plain.max_stamina(), "Strength adds no Stamina")
 	var light := FISTS.heavy_attack
-	# 50 effective points: -0.8% Stamina cost each (-40%).
-	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000 * 600 / 1000, "-40%% Stamina cost")
-	var capped := _stat_sim({"precision": 80}).fighters[0]
-	_check(_rules().stamina_cost_cut(capped.stats) == 500, "capped at -50%%")
+	_check(sim.stamina_cost_milli(f, light) == light.stamina_cost * 1000, "no Stamina cost cut")
 	var dodge := PLAYER.dodge
-	_check(_rules().dodge_extra_iframes(f.stats) == 6 and _rules().dodge_extra_iframes(PLAYER) == 0,
-		"+1 i-frame per 6 points, up to 6")
-	_check(_rules().dodge_extra_iframes(_stat_sim({"precision": 18}).fighters[0].stats) == 3,
-		"18 Precision: +3 i-frames")
 	_run(sim, 1, {0: [_input("dodge"), null]})
-	_run(sim, dodge.active + 4)
-	_check(f.action == dodge and f.phase() == FighterState.Phase.RECOVERY and f.is_invulnerable(),
-		"still invulnerable in the first RF frames")
-	_run(sim, 3)
-	_check(not f.is_invulnerable(), "but not after the extra frames")
-	_check(f.action == dodge or f.action == null, "the dodge keeps its length")
+	_run(sim, dodge.active + 1)
+	_check(f.action == dodge and f.phase() == FighterState.Phase.RECOVERY and not f.is_invulnerable(),
+		"invulnerable only in the dodge's active frames")
 
 
 func test_spirit_raises_the_super_gauge() -> void:
@@ -4133,12 +4130,12 @@ func test_spirit_raises_the_super_gauge() -> void:
 	var light := FISTS.light_attack
 	_run(sim, light.startup + 1, {0: [_input("light"), null]})
 	var base := _gauge_for(_dmg(light), CONFIG.super_gain_milli_per_damage)
-	_check(f.super_milli == base * 160 / 100, "+60%% gauge gain (%d)" % f.super_milli)
+	_check(absi(f.super_milli - base * 380 / 300) <= 2, "gain scales with the gauge's size, 380 over 300 (%d)" % f.super_milli)
 
 
-func test_dexterity_speeds_up_moves_and_movement() -> void:
+func test_speed_speeds_up_moves_and_movement() -> void:
 	var slow := _stat_sim({}, 300)
-	var fast := _stat_sim({"dexterity": 50}, 300)
+	var fast := _stat_sim({"speed": 50}, 300)
 	_check(fast.move_speed_of(fast.fighters[0]) == PLAYER.move_speed * 1200 / 1000, "+20%% movement")
 	var heavy := FISTS.heavy_attack
 	_run(slow, heavy.total_frames() - 2, {0: [_input("heavy"), null]})
@@ -4211,11 +4208,11 @@ func test_barrier_refills_after_a_delay() -> void:
 func test_hybrid_armor_needs_both_stats() -> void:
 	var s: FighterStats = PLAYER.duplicate()
 	s.chest = SHADOWWEAVE_COAT
-	_check(SHADOWWEAVE_COAT.requirement_text() == "Int %d / Prec %d" % [SHADOWWEAVE_COAT.requirement,
-		SHADOWWEAVE_COAT.requirement], "Shadowweave lists Int and Prec")
+	_check(SHADOWWEAVE_COAT.requirement_text() == "Int %d / Dex %d" % [SHADOWWEAVE_COAT.requirement,
+		SHADOWWEAVE_COAT.requirement], "Shadowweave lists Int and Dex")
 	s.intelligence = SHADOWWEAVE_COAT.requirement
 	_check(s.max_barrier() == 0 and s.glancing_percent() == 0, "it gives nothing with only one of its stats")
-	s.precision = SHADOWWEAVE_COAT.requirement
+	s.dexterity = SHADOWWEAVE_COAT.requirement
 	_check(s.max_barrier() >= SHADOWWEAVE_COAT.barrier and s.glancing_percent() >= SHADOWWEAVE_COAT.glancing_percent,
 		"it gives both defenses with both stats")
 

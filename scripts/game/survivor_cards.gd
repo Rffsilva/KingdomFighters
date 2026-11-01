@@ -12,7 +12,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The stats a card can train (Carry Weight only moves armor limits).
 const TRAINED := [0, 1, 2, 3, 4, 6]
 const STAT_TEXT := ["Power of Strength weapons and Skills, max Stamina", "Power of Intelligence weapons and spells, max Mana",
-	"Power of Precision weapons, cheaper Stamina", "Power of Holy weapons and heals, the Super gauge",
+	"Power of Dexterity weapons, cheaper Stamina", "Power of Holy weapons and heals, the Super gauge",
 	"Faster actions and longer dodges", "", "More max Health"]
 ## How often each kind of card is drawn, against the others: a kind is
 ## drawn first, then one of its cards.

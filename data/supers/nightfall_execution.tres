@@ -34,6 +34,6 @@ stop_on_contact = true
 invulnerable_from = 0
 invulnerable_frames = 20
 requires_intelligence = 36
-requires_precision = 48
+requires_dexterity = 48
 contact_buff = ExtResource("2_contact_buff")
 hit_status = ExtResource("redo_poisoned")

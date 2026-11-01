@@ -210,16 +210,16 @@ The Training Room's **Presets** tab (and Versus) offers **ten ready-made charact
 
 | Preset | Stats | Armor (chest) | Set 1 | Set 1 Skills | Set 2 | Set 2 Skills |
 |---|---|---|---|---|---|---|
-| **Barbarian** | Str 60, Prec 15, Dex 20, End 30, CW 20 | Fur Mantle | War Hammer + Round Shield | Boulder Toss, Shoulder Charge, Earthquake; Earthsplitter, Whirlwind; Rage Grab | Greatmaul | Skull Splitter, Leap Slam, War Cry; Bone Crusher, Mountain Breaker; Cataclysm |
-| **Wizard** | Int 65, Prec 20, Dex 30, End 30 | Arcane Robe | Wand + Catalyst | Magic Missile, Blink, Arcane Nova; Prismatic Ray, Mirror Step; Singularity | Staff | Arcane Lance, Arcane Rune, Repulse; Meteor, Arcane Storm; Archmage |
-| **Ranger** | Prec 65, Dex 40, End 30, CW 10 | Duelist's Doublet | Wasp Hand Crossbow + Kestrel Throwing Knives | Snap Shot, Skirmish Throw, Counter Shot; Thousand Knives, Bolt Storm; Hunt's End | Galewing Recurve | Pinning Shot, Arrow Rain, Retreating Shot; Arrow Storm, Gale Arrow; Arrow Eclipse |
-| **Cleric** | Spirit 80, Dex 20, End 45 | Chasuble of the Dawn | Penitent's Lash + Sunward Seal | Chains of Penance, Holy Pillar, Benediction; Flagellant's Fury, Ray of Absolution; Heaven's Verdict | Sceptre of the Last Rite | Lumen Shard, Sacred Rebuke, Miracle of Mending; Sanctuary, Triune Pillars; Divine Intervention |
-| **Gladiator** | Str 55, Prec 45, Dex 25, End 15, CW 5 | Gladiator's Half-Plate | Colosseum Halberd | Reaping Hook, Crimson Gash, Crowd's Roar; Impaler, Earthsplitter; Pollice Verso | Bloodsand Axe + Bloodsand Axe | Hurled Hatchet, Cyclone Slash, Lunge; Whirlwind, Axe Storm; Execution |
+| **Barbarian** | Str 60, Dex 15, Spd 20, End 30, CW 20 | Fur Mantle | War Hammer + Round Shield | Boulder Toss, Shoulder Charge, Earthquake; Earthsplitter, Whirlwind; Rage Grab | Greatmaul | Skull Splitter, Leap Slam, War Cry; Bone Crusher, Mountain Breaker; Cataclysm |
+| **Wizard** | Int 65, Dex 20, Spd 30, End 30 | Arcane Robe | Wand + Catalyst | Magic Missile, Blink, Arcane Nova; Prismatic Ray, Mirror Step; Singularity | Staff | Arcane Lance, Arcane Rune, Repulse; Meteor, Arcane Storm; Archmage |
+| **Ranger** | Dex 65, Spd 40, End 30, CW 10 | Duelist's Doublet | Wasp Hand Crossbow + Kestrel Throwing Knives | Snap Shot, Skirmish Throw, Counter Shot; Thousand Knives, Bolt Storm; Hunt's End | Galewing Recurve | Pinning Shot, Arrow Rain, Retreating Shot; Arrow Storm, Gale Arrow; Arrow Eclipse |
+| **Cleric** | Spirit 80, Spd 20, End 45 | Chasuble of the Dawn | Penitent's Lash + Sunward Seal | Chains of Penance, Holy Pillar, Benediction; Flagellant's Fury, Ray of Absolution; Heaven's Verdict | Sceptre of the Last Rite | Lumen Shard, Sacred Rebuke, Miracle of Mending; Sanctuary, Triune Pillars; Divine Intervention |
+| **Gladiator** | Str 55, Dex 45, Spd 25, End 15, CW 5 | Gladiator's Half-Plate | Colosseum Halberd | Reaping Hook, Crimson Gash, Crowd's Roar; Impaler, Earthsplitter; Pollice Verso | Bloodsand Axe + Bloodsand Axe | Hurled Hatchet, Cyclone Slash, Lunge; Whirlwind, Axe Storm; Execution |
 | **Crusader** | Str 50, Spirit 50, End 25, CW 20 | Templar Tabard | Dawnbreaker | Falling Star, Hallowed Embers, Heal; Cleansing Fire, Divine Verdict; Pyre | Censer Flail + Censer Flail | Burning Charge, Censer Storm, Holy Pillar; Zealot's Fury, Earthsplitter; Crusade |
-| **Druid** | Str 50, Int 50, Dex 15, End 30 | Barkhide Hauberk | Elderthorn Spear | Feral Pounce, Boulder Toss, Briar Ward; Bear Form, Heartwood Impaler; Primal Hunt | Thornroot Cudgel + Thornroot Cudgel | Entangling Roots, Blightspore, Earthquake; Spirit Stampede, Strangling Briars; Wrath of the Wild |
-| **Assassin** | Int 55, Prec 45, Dex 30, End 15 | Shadowweave Coat | Gloamfrost Spellblade | Frost Crescent, Wraith Thrust, Hoarfrost Sigil; Winter Moon, Mirror Step; Nightfall Execution | Rimeblood Kris + Rimeblood Kris | Rime Knife, Shadow Step, Shatter; Frost Flurry, Hail of Knives; Absolute Zero |
+| **Druid** | Str 50, Int 50, Spd 15, End 30 | Barkhide Hauberk | Elderthorn Spear | Feral Pounce, Boulder Toss, Briar Ward; Bear Form, Heartwood Impaler; Primal Hunt | Thornroot Cudgel + Thornroot Cudgel | Entangling Roots, Blightspore, Earthquake; Spirit Stampede, Strangling Briars; Wrath of the Wild |
+| **Assassin** | Int 55, Dex 45, Spd 30, End 15 | Shadowweave Coat | Gloamfrost Spellblade | Frost Crescent, Wraith Thrust, Hoarfrost Sigil; Winter Moon, Mirror Step; Nightfall Execution | Rimeblood Kris + Rimeblood Kris | Rime Knife, Shadow Step, Shatter; Frost Flurry, Hail of Knives; Absolute Zero |
 | **Scholar** | Int 60, Spirit 60, End 25 | Runescribe Robe | Codex of Ages | Creeping Sigil, Circle of Warding, Holy Pillar; Sigil of Judgment, Scripture; Time Warp | Litany Scroll + Litany Scroll | Glyph Bolt, Sacred Rune, Inscribed Ward; Thousand Verses, Binding Litany; The Forbidden Chapter |
-| **Monk** | Prec 55, Spirit 50, Dex 25, End 15 | Pilgrim's Wraps | Windreaper | Reaping Gale, Whirling Reap, Zephyr Step; Mantra of the Thunder King, Gale of the Ninth Heaven; Eye of the Storm | Dawnfist Wraps + Dawnfist Wraps | Lightning Dash, Ascending Dragon, Thunderclap Palm; Hundred Hands of Heaven, Sunfall Palm; Thunder God |
+| **Monk** | Dex 55, Spirit 50, Spd 25, End 15 | Pilgrim's Wraps | Windreaper | Reaping Gale, Whirling Reap, Zephyr Step; Mantra of the Thunder King, Gale of the Ninth Heaven; Eye of the Storm | Dawnfist Wraps + Dawnfist Wraps | Lightning Dash, Ascending Dragon, Thunderclap Palm; Hundred Hands of Heaven, Sunfall Palm; Thunder God |
 
 **Loadout picks (2026-10-16, the user asked for more rounded and varied presets)**: each weapon set equips a kit that covers the star chart's axes on its own: a Special that reaches far (a throw, a shot or a missile), one that hits an area, at least one with crowd control, and a way to move or defend (a dash, a buff, a counter or a heal). The two sets share no Skill and have different Ultimates, so swapping weapons swaps the playstyle (e.g. the Barbarian's hammer and shield throw boulders, charge and quake; the Greatmaul cleaves, leaps and roars). Skills a preset learns but doesn't equip stay learned, ready in the Characters screen. The archetype sections below describe each Skill as first built, with the loadout it shipped in (before 2026-10-22 the hybrids' dual-wield set was set 1 and the Ranger held the knives in the main hand).
 
@@ -227,7 +227,7 @@ The Training Room's **Presets** tab (and Versus) offers **ten ready-made charact
 
 | | Barbarian | Wizard |
 |---|---|---|
-| **Stats** | Str 60, Prec 15, Dex 20, End 30, Carry Weight 20 | Int 65, Prec 20, Dex 30, End 30 |
+| **Stats** | Str 60, Dex 15, Spd 20, End 30, Carry Weight 20 | Int 65, Dex 20, Spd 30, End 30 |
 | **Totals** | Health 158, Mana 129, Stamina 163 | Health 158, Mana 196, Stamina 163 |
 | **Armor** | Warlord set (Plate): defense 30 | Arcane set: Barrier 225 |
 | **Weight / capacity** | 65 / 73 | 19 / 49 |
@@ -290,7 +290,7 @@ A martial artist charged with lightning, throwing waves of light with the fists 
 
 | | Monk |
 |---|---|
-| **Stats** | Prec 55, Spirit 50, Dex 25, End 15 |
+| **Stats** | Dex 55, Spirit 50, Spd 25, End 15 |
 | **Totals** | Health 838, Mana 129, Stamina 183, Super gauge 5.2 bars (Spirit) |
 | **Armor** | Pilgrim set (Pilgrim Wraps): 12% Delayed damage, +30 Health, +2 Health a second |
 | **Weight / capacity** | 20 / 49 |
@@ -306,19 +306,19 @@ New Skills in bold. Attack Skills (Ranged) deal a percent of the held weapon's d
 
 | Skill | Kind, type | SF / AF / RF | Cost | Damage | What it does | Requires |
 |---|---|---|---|---|---|---|
-| **Ascending Dragon** | Special, Ranged | 3 / 8 / 40 | 35 Mana, 18 Stamina | 300% (39) | The Monk's dragon punch: a rising lightning uppercut, **invulnerable during SF**, push 90, heavy poise. RF 40: punishable even on hit | Prec 15 / Spirit 10 |
-| **Thunderclap Palm** | Special, Holy | 8 / 4 / 24 | 30 Mana, 14 Stamina | 35 | A palm that bursts with lightning **all around** (radius 56), push 70. Gets them off you | Prec 10 / Spirit 15 |
-| **Reaping Gale** | Special, Ranged | 16 / 2 / 18 | 25 Mana, 14 Stamina | 120% (18) | A scythe swing that sends a **crescent of wind** (480 px/s, 50 frames: 436 px, radius 14), push 20 | Prec 5 / Spirit 5 |
-| **Whirling Reap** | Special, Ranged | 12 / 12 / 22 | 30 Mana, 18 Stamina | 2 × 75% (2 × 11) | A spinning reap **all around** (radius 70), hitting twice (6 frames apart), heavy poise | Prec 15 / Spirit 10 |
-| **Zephyr Step** | Special, Neutral | 3 / 8 / 16 | 20 Mana, 10 Stamina | | Slips **110 px back** on the wind, **invulnerable** for its SF and AF. Hits nothing | Prec 15 / Spirit 10 |
-| **Hundred Hands of Heaven** | Super, Ranged | 8 / 24 / 0 → 3 / 4 / 28 | 1 bar | 6 × 50% + 150% (6 × 7 + 20 = 62) | Steps in 20 px into a flurry of palms (every 4 frames), then **Heaven's Palm** sends the target 110 px away. Combos after the Palm of Dawn | Prec 15 / Spirit 10 |
-| **Sunfall Palm** | Super, Holy | 16 / 2 / 30 | 1 bar | 5 × 12 | A **beam of sunlight** from both palms (600 px/s, 45 frames, radius 22), 5 hits every 4 frames, carrying the target | Prec 20 / Spirit 25 |
-| **Reaper's Tempest** | Super, Ranged | 8 / 20 / 24 | 1 bar | 5 × 55% (5 × 8) | A spinning scythe rush **120 px through the target**, hitting every 4 frames and carrying it along. Combos after the Leaping Reap | Prec 25 / Spirit 20 |
-| **Gale of the Ninth Heaven** | Super, Holy | 18 / 2 / 30 | 1 bar | 6 × 9 | A slow **tornado** (210 px/s, 90 frames: 355 px, radius 30) that hits 6 times (every 8 frames) and **carries the target** (push 28 per hit) | Prec 15 / Spirit 30 |
-| **Skyward Dragon** | Super, Ranged | 6 / 10 / 32 | 1 bar | 2 × 120% (2 × 16) | A two-hit rising uppercut (5 frames apart) that steps in 16 px | Prec 15 / Spirit 10 |
-| **Mantra of the Thunder King** | Super, Holy | 20 / 6 / 28 | 1 bar | 36 | Calls lightning down on a spot **140 px ahead** (radius 44), hitstun 40, push 40. Misses anything close | Prec 20 / Spirit 25 |
-| **Eye of the Storm** | Ultimate, Holy | 14 / 30 / 0 → 2 / 4 / 30 | 3 bars | 5 × 4 + 30 | A storm whirls around the Monk and **pulls everything in** (radius 140, −12 every 6 frames), then **Harvest of Heaven** reaps all around (radius 120, push 120) | Prec 35 / Spirit 35 |
-| **Nirvana Rush** | Ultimate, Ranged | 6 / 20 / 30 | 3 bars | 5 × 55% (5 × 7) | **Dashes up to 180 px**, stops on contact, into a flurry every 4 frames; on contact, **Nirvana** for 10 s: **+1 poise**, costs −25% | Prec 25 / Spirit 20 |
+| **Ascending Dragon** | Special, Ranged | 3 / 8 / 40 | 35 Mana, 18 Stamina | 300% (39) | The Monk's dragon punch: a rising lightning uppercut, **invulnerable during SF**, push 90, heavy poise. RF 40: punishable even on hit | Dex 15 / Spirit 10 |
+| **Thunderclap Palm** | Special, Holy | 8 / 4 / 24 | 30 Mana, 14 Stamina | 35 | A palm that bursts with lightning **all around** (radius 56), push 70. Gets them off you | Dex 10 / Spirit 15 |
+| **Reaping Gale** | Special, Ranged | 16 / 2 / 18 | 25 Mana, 14 Stamina | 120% (18) | A scythe swing that sends a **crescent of wind** (480 px/s, 50 frames: 436 px, radius 14), push 20 | Dex 5 / Spirit 5 |
+| **Whirling Reap** | Special, Ranged | 12 / 12 / 22 | 30 Mana, 18 Stamina | 2 × 75% (2 × 11) | A spinning reap **all around** (radius 70), hitting twice (6 frames apart), heavy poise | Dex 15 / Spirit 10 |
+| **Zephyr Step** | Special, Neutral | 3 / 8 / 16 | 20 Mana, 10 Stamina | | Slips **110 px back** on the wind, **invulnerable** for its SF and AF. Hits nothing | Dex 15 / Spirit 10 |
+| **Hundred Hands of Heaven** | Super, Ranged | 8 / 24 / 0 → 3 / 4 / 28 | 1 bar | 6 × 50% + 150% (6 × 7 + 20 = 62) | Steps in 20 px into a flurry of palms (every 4 frames), then **Heaven's Palm** sends the target 110 px away. Combos after the Palm of Dawn | Dex 15 / Spirit 10 |
+| **Sunfall Palm** | Super, Holy | 16 / 2 / 30 | 1 bar | 5 × 12 | A **beam of sunlight** from both palms (600 px/s, 45 frames, radius 22), 5 hits every 4 frames, carrying the target | Dex 20 / Spirit 25 |
+| **Reaper's Tempest** | Super, Ranged | 8 / 20 / 24 | 1 bar | 5 × 55% (5 × 8) | A spinning scythe rush **120 px through the target**, hitting every 4 frames and carrying it along. Combos after the Leaping Reap | Dex 25 / Spirit 20 |
+| **Gale of the Ninth Heaven** | Super, Holy | 18 / 2 / 30 | 1 bar | 6 × 9 | A slow **tornado** (210 px/s, 90 frames: 355 px, radius 30) that hits 6 times (every 8 frames) and **carries the target** (push 28 per hit) | Dex 15 / Spirit 30 |
+| **Skyward Dragon** | Super, Ranged | 6 / 10 / 32 | 1 bar | 2 × 120% (2 × 16) | A two-hit rising uppercut (5 frames apart) that steps in 16 px | Dex 15 / Spirit 10 |
+| **Mantra of the Thunder King** | Super, Holy | 20 / 6 / 28 | 1 bar | 36 | Calls lightning down on a spot **140 px ahead** (radius 44), hitstun 40, push 40. Misses anything close | Dex 20 / Spirit 25 |
+| **Eye of the Storm** | Ultimate, Holy | 14 / 30 / 0 → 2 / 4 / 30 | 3 bars | 5 × 4 + 30 | A storm whirls around the Monk and **pulls everything in** (radius 140, −12 every 6 frames), then **Harvest of Heaven** reaps all around (radius 120, push 120) | Dex 35 / Spirit 35 |
+| **Nirvana Rush** | Ultimate, Ranged | 6 / 20 / 30 | 3 bars | 5 × 55% (5 × 7) | **Dashes up to 180 px**, stops on contact, into a flurry every 4 frames; on contact, **Nirvana** for 10 s: **+1 poise**, costs −25% | Dex 25 / Spirit 20 |
 
 
 ### Ranger preset (Proposed, 2026-10-15)
@@ -326,7 +326,7 @@ The third preset: a hunter who is **never where the hit lands** (the Fencer unti
 
 | | Ranger |
 |---|---|
-| **Stats** | Prec 65, Dex 40, End 30, Carry Weight 10 |
+| **Stats** | Dex 65, Spd 40, End 30, Carry Weight 10 |
 | **Totals** | Health, Mana and Stamina like the Barbarian (same Endurance) |
 | **Armor** | Duelist set (Duelist): 24% Delayed damage |
 | **Weight / capacity** | 18 / 61 |
@@ -406,11 +406,11 @@ A holy knight who burns the wicked and shrugs off wounds. Level 30, 180 points: 
 Buffs use the default aura (no HUD color of their own yet).
 
 ### Gladiator preset (2026-10-15)
-The arena showman: a level 30 **Gladiator** (Strength / Precision) built for the Presets tab. Every new number is **Proposed**. Data: `data/presets/gladiator_colosseum_halberd.tres`.
+The arena showman: a level 30 **Gladiator** (Strength / Dexterity) built for the Presets tab. Every new number is **Proposed**. Data: `data/presets/gladiator_colosseum_halberd.tres`.
 
 | | Gladiator |
 |---|---|
-| **Stats** | Str 55, Prec 45, Dex 25, End 15, Carry Weight 5 |
+| **Stats** | Str 55, Dex 45, Spd 25, End 15, Carry Weight 5 |
 | **Totals** | Health 838, Mana 129, Stamina 183 |
 | **Armor** | Gladiator set (Brigandine): defense 10, 16% Delayed damage |
 | **Weight / capacity** | 48 / 55 |
@@ -445,7 +445,7 @@ The **Cleric** (Spirit) joins the Presets tab: a priest who holds the line with 
 
 | | Cleric |
 |---|---|
-| **Stats** | Spirit 102, Endurance 54, Dex 24 (180 points) |
+| **Stats** | Spirit 102, Endurance 54, Spd 24 (180 points) |
 | **Totals** | Health 838, Mana 129, Stamina 276, Super gauge 6.2 bars |
 | **Armor** | Dawn Vestments (Vestments): +100 Health, +6 Health a second |
 | **Weight / capacity** | 27 / 49 |
@@ -526,7 +526,7 @@ Added 2026-10-15: a wild caster of roots, thorns, blight and beasts. Set 1 (two 
 
 | | Druid |
 |---|---|
-| **Stats** | Str 63, Int 63, Dex 18, End 36 (180 points) |
+| **Stats** | Str 63, Int 63, Spd 18, End 36 (180 points) |
 | **Totals** | Health 838, Mana 345 (+13.8/s), Stamina 231 |
 | **Armor** | Barkhide set (Barkhide): defense 15, Barrier 80 |
 | **Weight / capacity** | 39 / 49 |
@@ -567,7 +567,7 @@ A third preset (2026-10-15): the **Assassin**, a magic assassin who freezes, str
 
 | | Assassin |
 |---|---|
-| **Stats** | Int 55, Prec 45, Dex 30, End 15 |
+| **Stats** | Int 55, Dex 45, Spd 30, End 15 |
 | **Armor** | Shadowweave set (Shadowweave): Barrier 100, 17% Delayed damage |
 | **Weight / capacity** | 17 / 49 |
 | **Set 1** | Rimeblood Kris + Rimeblood Kris (Ritual Daggers) |
