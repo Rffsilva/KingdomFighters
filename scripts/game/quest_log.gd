@@ -20,6 +20,7 @@ var ctx: QuestBook.Context
 
 var _panel: Control
 var _title: Label
+var _header: MenuHeader
 var _tab_buttons: Array[Button] = []
 var _tab := 0
 var _list: VBoxContainer
@@ -47,6 +48,7 @@ func is_open() -> bool:
 func open(for_sheet: CharacterSheet, with_ctx: QuestBook.Context) -> void:
 	sheet = for_sheet
 	ctx = with_ctx
+	_header.show_character(sheet)
 	_panel.visible = true
 	_tab = 0 if not QuestBook.taken(sheet).is_empty() else 1
 	_fill()
@@ -94,10 +96,10 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
 	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.SCROLL, MenuHints.BACK])
-	_title = Label.new()
-	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
-	column.add_child(_title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = _panel
+	column.add_child(_header)
+	_title = _header.title
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	column.add_child(tabs)

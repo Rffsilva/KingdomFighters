@@ -15,6 +15,7 @@ Ricardo: menus are inconsistent, about half show no character at all and the sta
 
 ## Built
 - `MenuHeader` (`scripts/game/menu_header.gd`, `tests/test_menu_header.gd`): Kingdom Bank, Gemsmith, Celestial Blacksmith, Gatekeeper.
+- Also the Helper, Quest log, Combat Master, Herald and Warden (the courtyard hands them the character).
 
 ## To do
-Armory (header beside its Character panel), Helper, Quest log, Combat Master, Herald, Warden, the Esc menu, the Characters screen; portrait layouts.
+Armory (header beside its Character panel), the Esc menu, the Characters screen; portrait layouts.
