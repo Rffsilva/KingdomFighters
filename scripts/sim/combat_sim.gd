@@ -754,7 +754,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	f.super_milli -= super_cost_milli(a, f)
 	f.paid_stamina_milli = stamina
 	f.paid_mana_milli = mana
-	if config.auto_combat and a == weapon_of(f).unique and AutoCombat.applies(f):
+	if config.auto_combat and config.free_attack_stamina and a == weapon_of(f).unique and AutoCombat.applies(f):
 		f.auto_unique_ticks = a.stamina_cost * config.auto_unique_frames_per_stamina
 
 

@@ -49,12 +49,21 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 			input.special_extra = k
 		return input
 	var w := sim.weapon_of(f)
-	if w.unique and f.auto_unique_ticks == 0 and gap <= reach_px(sim, f, w.unique):
+	if w.unique and f.auto_unique_ticks == 0 and gap <= reach_px(sim, f, w.unique) and _can_afford(sim, f, w.unique):
 		input.unique = true
 		return input
 	if w.light_attack and gap <= reach_px(sim, f, w.light_attack):
 		input.normal = true
 	return input
+
+
+## Whether the Unique `a` leaves the dash and the parry their Stamina (always
+## true when attacks are free).
+static func _can_afford(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
+	if sim.config.free_attack_stamina:
+		return true
+	var reserve := f.max_stamina() * 1000 * sim.config.auto_unique_reserve_percent / 100
+	return f.stamina_milli >= sim.stamina_cost_milli(f, a) + reserve
 
 
 ## Whether Special `a` should go off now, against an opponent `gap` px away.

@@ -181,6 +181,10 @@ extends Resource
 @export var auto_walk_percent := 70
 ## The Unique's cooldown on auto combat: its Stamina cost times this, in frames.
 @export var auto_unique_frames_per_stamina := 6
+## Auto combat with Stamina on (the Survivors run): the Unique only goes off
+## while this percent of the max Stamina stays left after paying for it, so
+## the dash and the parry always have some.
+@export var auto_unique_reserve_percent := 30
 ## Attacks and Skills cost no Stamina (only the dash and the block do), and
 ## attacking doesn't pause its regeneration.
 @export var free_attack_stamina := false
