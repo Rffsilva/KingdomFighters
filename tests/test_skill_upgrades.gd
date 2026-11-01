@@ -125,6 +125,9 @@ func _test_starter_kits() -> void:
 		for kind in 3:
 			for skill in a.shelf(kind):
 				_check(CharacterSheet.usable(skill, hands), "%s's %s works with the starting weapons" % [a.id, skill.id])
+				# The Supers and Ultimates are Neutral body Skills: no more stats than level 1 has.
+				if kind > 0:
+					_check(not skill.has_requirements(), "%s's starter %s needs no stats" % [a.id, skill.id])
 		var kit: Array[ActionData] = [a.starter_specials[0], a.starter_specials[1], a.starter_supers[0], a.starter_ultimates[0]]
 		c.start_kit(kit)
 		var s := c.to_preset(CATALOG.presets, BASE)

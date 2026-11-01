@@ -24,7 +24,8 @@ extends Resource
 
 ## The starter shelf: the Skills a new character picks its first kit from, 2 of
 ## the Specials, 1 of the Supers, 1 of the Ultimates (tools/gen_starter_kits.py).
-## They ignore their stat requirements (CharacterSheet.starter).
+## They ignore their stat requirements (CharacterSheet.starter); the Supers and
+## Ultimates are Neutral body Skills, which have none.
 @export var starter_specials: Array[ActionData] = []
 @export var starter_supers: Array[ActionData] = []
 @export var starter_ultimates: Array[ActionData] = []

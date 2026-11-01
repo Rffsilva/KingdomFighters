@@ -13,12 +13,12 @@
 [ext_resource type="Resource" path="res://data/specials/temple_bell.tres" id="sk_special_1"]
 [ext_resource type="Resource" path="res://data/specials/chain_sash.tres" id="sk_special_2"]
 [ext_resource type="Resource" path="res://data/specials/saffron_ember.tres" id="sk_special_3"]
-[ext_resource type="Resource" path="res://data/supers/moon_reaver.tres" id="sk_super_0"]
-[ext_resource type="Resource" path="res://data/supers/temple_of_dawn.tres" id="sk_super_1"]
-[ext_resource type="Resource" path="res://data/supers/reaping_season.tres" id="sk_super_2"]
-[ext_resource type="Resource" path="res://data/supers/black_moon.tres" id="sk_ultimate_0"]
-[ext_resource type="Resource" path="res://data/supers/buddhas_palm.tres" id="sk_ultimate_1"]
-[ext_resource type="Resource" path="res://data/supers/samsara.tres" id="sk_ultimate_2"]
+[ext_resource type="Resource" path="res://data/supers/hundred_hand_slap.tres" id="sk_super_0"]
+[ext_resource type="Resource" path="res://data/supers/lions_roar.tres" id="sk_super_1"]
+[ext_resource type="Resource" path="res://data/supers/spinning_bird_kick.tres" id="sk_super_2"]
+[ext_resource type="Resource" path="res://data/supers/raging_demon.tres" id="sk_ultimate_0"]
+[ext_resource type="Resource" path="res://data/supers/inner_awakening.tres" id="sk_ultimate_1"]
+[ext_resource type="Resource" path="res://data/supers/one_inch_finale.tres" id="sk_ultimate_2"]
 
 [resource]
 script = ExtResource("1_script")

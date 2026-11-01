@@ -13,12 +13,12 @@
 [ext_resource type="Resource" path="res://data/specials/ember_censer.tres" id="sk_special_1"]
 [ext_resource type="Resource" path="res://data/specials/penitent_prayer.tres" id="sk_special_2"]
 [ext_resource type="Resource" path="res://data/specials/chain_snap.tres" id="sk_special_3"]
-[ext_resource type="Resource" path="res://data/supers/holy_crusade.tres" id="sk_super_0"]
-[ext_resource type="Resource" path="res://data/supers/sacred_flames.tres" id="sk_super_1"]
-[ext_resource type="Resource" path="res://data/supers/meteor_flail.tres" id="sk_super_2"]
-[ext_resource type="Resource" path="res://data/supers/march_of_the_righteous.tres" id="sk_ultimate_0"]
-[ext_resource type="Resource" path="res://data/supers/holy_inferno.tres" id="sk_ultimate_1"]
-[ext_resource type="Resource" path="res://data/supers/last_crusade.tres" id="sk_ultimate_2"]
+[ext_resource type="Resource" path="res://data/supers/hundred_hand_slap.tres" id="sk_super_0"]
+[ext_resource type="Resource" path="res://data/supers/lions_roar.tres" id="sk_super_1"]
+[ext_resource type="Resource" path="res://data/supers/spinning_bird_kick.tres" id="sk_super_2"]
+[ext_resource type="Resource" path="res://data/supers/cyclone_ascension.tres" id="sk_ultimate_0"]
+[ext_resource type="Resource" path="res://data/supers/heaven_splitting_roar.tres" id="sk_ultimate_1"]
+[ext_resource type="Resource" path="res://data/supers/phoenix_dive.tres" id="sk_ultimate_2"]
 
 [resource]
 script = ExtResource("1_script")

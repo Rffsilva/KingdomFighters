@@ -8,7 +8,7 @@ A review of the offer system found that characters of one archetype differ in *w
 
 ## The rules, in plain words
 
-1. **You start with a kit.** When you make a character you pick **2 Specials, 1 Super and 1 Ultimate** from your archetype's *starter shelf* (4 Specials, 3 Supers and 3 Ultimates to choose from). Starter Skills need no stat points. The Neutral body Skills are no longer granted at the start (2026-10-28, Ricardo): they come only from the level-up offers, where each weighs 1.
+1. **You start with a kit.** When you make a character you pick **2 Specials, 1 Super and 1 Ultimate** from your archetype's *starter shelf* (4 Specials, 3 Supers and 3 Ultimates to choose from). Starter Skills need no stat points. **The Supers and Ultimates on the shelf are Neutral body Skills** (2026-11-01, Ricardo, after play feedback that the level 1 Super and Ultimate had more stats than allowed: the archetypes' own need 24 to 108 points, capstones included, against level 1's 6), a different three for each archetype in turn; the archetype's own Supers and Ultimates come from the level-up offers under their real requirements. The Neutral body Skills are no longer granted at the start (2026-10-28, Ricardo): they come only from the level-up offers, where each weighs 1.
 2. **Every Skill pick is a choice: learn or upgrade.** The level-up pages keep their rhythm (a Special pick every 3 levels, a Super pick every 5, an Ultimate pick every 10: 19 picks by level 30). At each pick you choose **one** of:
    - **Learn** a new Skill of that kind (3 offered, the raffle and rerolls work as before), or
    - **Upgrade** a Skill of that kind you already know (a Special pick upgrades a Special).
@@ -47,7 +47,7 @@ The exact numbers live in `data/skill_upgrades.json`, written by `tools/gen_skil
 
 1. **Rules and data** (built 2026-10-27): `SkillUpgrades`, `data/skill_upgrades.json`, saves (`CharacterSheet.upgrades`), the baked copy and its netcode form (`StateCodec`), `tests/test_skill_upgrades.gd`.
 2. **Learn or upgrade** at level-up (built 2026-10-27): an *Upgrade one of your Specials instead* button on every offer, the tree screen `SkillTreeView` (`scripts/game/skill_tree_view.gd`), and read-only trees at the Trainer (*Skill trees*).
-3. **Starting kit** (built 2026-10-27): `ArchetypeData.starter_*` (written by `tools/gen_starter_kits.py`: each archetype's own lowest-requirement Skills, 4 Specials, 3 Supers, 3 Ultimates), four "Your first Skills" pages after the creator, `CharacterSheet.start_kit` / `starter` (requirements waived).
+3. **Starting kit** (built 2026-10-27): `ArchetypeData.starter_*` (written by `tools/gen_starter_kits.py`: each archetype's own 4 lowest-requirement Specials, and 3 Neutral body Supers and 3 Neutral body Ultimates, since 2026-11-01), four "Your first Skills" pages after the creator, `CharacterSheet.start_kit` / `starter` (requirements waived).
 4. ~~Resonance~~ (built 2026-10-27, removed 2026-10-28 with the tags).
 5. **Respec and the Mutation choice** (built 2026-10-27, Ricardo: "the trees always have 2 choices; you can redo a tree at any point in the trainer"): 8 Mutations a tree, free reset of a tree or every tree at the Trainer (`CharacterSheet.reset_tree`, `credit_pick`, `upgrade_credits`).
 6. Later: signature trees for the best-loved Skills; Skill-specific mutations that need new sim rules (a second hit, an explosion on hit). **Banish** (remove a Skill from your own offers) is parked and **skip** dropped: upgrading is already the way to pass on new Skills.

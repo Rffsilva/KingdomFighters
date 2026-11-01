@@ -175,7 +175,7 @@ func _cards() -> void:
 	var emp: Dictionary = {}
 	for k in 60:
 		for c in cards.draw(0, 100):
-			if c.kind == "empower" and c.axis != "damage":
+			if c.kind == "empower" and c.axis != "damage" and c.slot not in [SurvivorCards.COMBO, SurvivorCards.UNIQUE]:
 				emp = c
 		if not emp.is_empty():
 			break

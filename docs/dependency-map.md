@@ -109,7 +109,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 - **Pool spec** `tools/skill_pools/<archetype>.py` → `python3 tools/gen_skill_pools.py` `[gen]` → `data/skill_pools.json`, `data/specials/`, `docs/content/skill-pools.md` `[T test_skill_pools, test_class_identity]`.
 - **Charts and purposes**: `python3 tools/skill_chart.py` → `docs/content/skill-charts.md`, `data/skill_charts.json`; `python3 tools/skill_purposes.py` → `docs/content/skill-purposes.md`, `data/skill_purposes.json` (`--check` fails when a Skill has no purpose) `[T test_skill_purposes]`. Run the chart script **before** the purposes script.
 - **Upgrade tree**: shared templates in `tools/gen_skill_upgrades.py` → `data/skill_upgrades.json`; read by `SkillUpgrades` / `SkillTreeView`, Glossary, `CharacterSheet.upgrades`, Race Fighters (`RaceFighters.build` bakes them) `[T test_skill_upgrades]`. A changed Skill changes what `bake_kit` produces.
-- **Starter kits**: `tools/gen_starter_kits.py` → `ArchetypeData.starter_*` in `data/archetypes/` (a Skill removed from a pool must leave the shelf).
+- **Starter kits**: `tools/gen_starter_kits.py` → `ArchetypeData.starter_*` in `data/archetypes/` (a Skill removed from a pool must leave the shelf; the Supers and Ultimates come from the training catalog's Neutral body Skills, so adding or removing one reshuffles the shelves) `[T test_skill_upgrades]`.
 - **Presets**: `tools/gen_presets.py` (kits in `tools/data/preset_kits.json`) → `data/presets/` (21), `docs/content/presets.md`; per-archetype tests `test_ranger`, `test_cleric`, `test_monk`, `test_scholar`, `test_assassin`, `test_crusader`, `test_druid`, `test_gladiator`.
 - **Icons**: `SkillIcons` draws the glyph from the Skill's **effect look / buff / motion / weapon type**; a new shape needs `tools/lowpoly/skill_glyphs.py` + an `EffectLooks` entry `[T test_skill_icons, test_effect_looks]`. Two marks (stat it needs, status it inflicts) change with its stat requirement and `hit_status`.
 - **Sound**: picked by element, projectile / area shape and weight (`SoundMap`) `[T test_sound: every element and shape has sounds]`.
@@ -338,7 +338,7 @@ A generator **owns** its outputs; fix the source and rerun, never hand-edit the 
 | `skill_chart.py` | `data/skill_charts.json`, `docs/content/skill-charts.md`, `class-identity.md` tables | any Skill or the chart axes (then `skill_purposes.py`) |
 | `skill_purposes.py` | `data/skill_purposes.json`, `docs/content/skill-purposes.md`, `docs/design/skill-purposes.md` | any Skill (`--check` in tests) |
 | `gen_skill_upgrades.py` | `data/skill_upgrades.json`, `skill-upgrades.md` | upgrade templates |
-| `gen_starter_kits.py` | `data/archetypes/` starter shelves | pools / archetypes |
+| `gen_starter_kits.py` | `data/archetypes/` starter shelves | pools / archetypes / Neutral body Skills |
 | `gen_presets.py` (+ `tools/data/preset_kits.json`) | `data/presets/`, `docs/content/presets.md` | any weapon, armor, Skill or stat rule a preset uses |
 | `gen_gear_tiers.py`, `gen_armor_tiers.py` | tiered weapons/armor, `training_catalog.tres`, `gear_pool.tres`, tables in `equipment-and-loot.md`, `progression.md` | gear numbers, tier requirements |
 | `gen_uniques.py`, `gen_combo_reach.py`, `gen_strike_steps.py`, `gen_unique_motions.py` | Uniques, reach, strike steps, arm motions | combat rework / reach rules |
