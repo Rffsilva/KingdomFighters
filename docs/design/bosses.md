@@ -7,7 +7,7 @@ The monster at the end of a dungeon. Built 2026-10-25 for both dungeons: the Cry
 Ricardo (2026-10-25): *"I like the bosses being more telegraphed and slow but heavy hitting as a concept in general."* So every boss, whatever it is:
 
 - **Slow**: long startups and long recoveries (a boss's moves start at 20 SF for its weapon's light and 40+ SF for its Skills, and never recover in under 26 RF, except the first links of a chained move) and a low Speed, so a fight is a dance of reading a wind-up, stepping out and punishing the recovery.
-- **Telegraphed**: every move shows where it will land during its startup (`ActionData.telegraphed`, drawn by the view only): a filling red ring for an area, a lane for a melee, a charge or a projectile, a bomb's landing ring; a gold ring means a move that hurts nobody (a roar, a call for help). The sim doesn't know about it.
+- **Telegraphed**: every move has a long startup, flagged `ActionData.telegraphed` (the sim skips aim assist for it). The red floor zones the view drew for it were **removed 2026-11-01**: Settings > Attack timing now draws the hitbox (orange) for the enemy types you tick (Bosses, Soldiers, Fighters). Projectile-only moves and bomb landing rings are no longer drawn.
 - **Heavy hitting**: its weapon's heavy is worth 150% or more, its Skills are the biggest single hits a soldier has, and it never flinches (2026-10-30: no hit, Ultimates included, staggers or interrupts a boss, and the Staggered status does not take).
 
 ## How a boss is built

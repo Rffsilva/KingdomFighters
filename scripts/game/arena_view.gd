@@ -770,8 +770,6 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()
-	_draw_telegraph(f, feet)
-	_draw_cone(f)
 	_draw_timing(i, f, feet)
 	_draw_guard(f)
 	if show_hitboxes and f.status == FighterState.Status.ACTION and f.action.area_radius > 0:
@@ -974,47 +972,6 @@ func _hover_of(f: FighterState) -> float:
 	return f.stats.unit.hover_px + 4.0 * sin(sim.tick * 0.07)
 
 
-## A boss move winds up: the zone it will hit is drawn on the floor, and a
-## fill grows in it until the hit lands (ActionData.telegraphed), so a slow
-## heavy blow can be read and avoided. A soldier's attacks are telegraphed too. A move that hits nothing (a summon, a
-## roar) is a gold ring around the boss that swells.
-func _draw_telegraph(f: FighterState, feet: Vector2) -> void:
-	if f.status != FighterState.Status.ACTION or f.phase() != FighterState.Phase.STARTUP:
-		return
-	var soldier_attack := (f.stats.unit != null and f.stats.unit.category == UnitData.Category.SOLDIER
-			and f.action.kind == ActionData.Kind.ATTACK)
-	if not f.action.telegraphed and not soldier_attack:
-		return
-	var a := f.action
-	var progress := clampf(float(f.action_tick + 1) / maxi(a.startup, 1), 0.0, 1.0)
-	var zone := Color(STYLE.telegraph, 0.12 + 0.1 * progress)
-	var fill := Color(STYLE.telegraph, 0.18 + 0.4 * progress)
-	var edge := Color(STYLE.telegraph, 0.6 + 0.4 * progress)
-	if a.area_radius > 0:
-		var radius := float(sim.area_radius_of(f))
-		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-		_facet(Vector2.ZERO, radius, zone)
-		_facet(Vector2.ZERO, radius * progress, fill)
-		_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(STYLE.ink, 0.7), 5.0)
-		_arc(Vector2.ZERO, radius, 0.0, TAU, 48, edge, 3.0)
-		draw_set_transform(Vector2.ZERO)
-	elif a.has_melee_hitbox():
-		var lane := a.move_distance if a.move_start >= a.startup else 0
-		_draw_lane(f, f.stats.scaled(a.reach) + sim.reach_gem_of(f) + lane, f.stats.scaled(a.half_width), progress, zone, fill, edge)
-	elif a.projectile and a.projectile.burst_radius > 0:
-		var data := a.projectile
-		var distance := CombatSim.spawn_distance_of(f.stats, data) + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
-		var landing := f.pos + Facing.VECTORS[f.facing] * distance * CombatSim.UNITS_PER_PX / Facing.SCALE
-		_draw_blast_ring(to_screen(landing), float(data.burst_radius), progress)
-	elif a.projectile:
-		var data := a.projectile
-		var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND
-		_draw_lane(f, length - f.stats.radius(), data.radius, progress, zone, fill, edge)
-	else:
-		var radius := float(f.stats.scaled(70)) * (0.5 + progress)
-		_draw_ring(feet, radius, [STYLE.grace, STYLE.grace_pale], 0.3 + 0.5 * progress, 3.0)
-
-
 ## A guarding move (ActionData.guard_cut_percent) holds a bright arc on the
 ## floor in front of the fighter, as wide as the guard: hits from there bounce.
 func _draw_guard(f: FighterState) -> void:
@@ -1029,25 +986,6 @@ func _draw_guard(f: FighterState) -> void:
 		points.append(to_screen(f.pos + Vector2i(Vector2.from_angle(base - half + 2.0 * half * k / 12.0) * r)))
 	draw_polyline(points, Color(STYLE.ink, 0.75), 10.0)
 	draw_polyline(points, Color(STYLE.bone, 0.95), 6.0)
-
-
-## A melee Combo or Unique also hits in a cone in front (CombatSim.cone_percent_of):
-## its floor shape is drawn faintly while the move winds up and brighter while it is
-## active, so the width of the swing can be read.
-func _draw_cone(f: FighterState) -> void:
-	if f.status != FighterState.Status.ACTION or f.action.kind != ActionData.Kind.ATTACK:
-		return
-	var phase := f.phase()
-	if phase == FighterState.Phase.RECOVERY:
-		return
-	var a := f.action
-	var pts := _cone_points(f, 1.0)
-	if pts.is_empty():
-		return
-	var alpha := 0.1 if phase == FighterState.Phase.STARTUP else 0.22
-	draw_colored_polygon(pts, Color(STYLE.telegraph, alpha))
-	pts.append(pts[0])
-	draw_polyline(pts, Color(STYLE.telegraph, alpha * 3.0), 2.0)
 
 
 ## The screen points of `f`'s cone (empty when its move has none), grown from
@@ -1074,15 +1012,27 @@ func _cone_points(f: FighterState, scale: float) -> PackedVector2Array:
 
 
 ## Whether `f` is mid-way through a move the timing overlay draws: an attack
-## with a melee hitbox or an area.
+## with a melee hitbox, an area or a projectile (a lane, or a bomb's landing ring).
 func _timing_move(f: FighterState) -> bool:
 	return f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK \
-		and (f.action.area_radius > 0 or f.action.has_melee_hitbox())
+		and (f.action.area_radius > 0 or f.action.has_melee_hitbox() or f.action.projectile != null)
 
 
 func _timing_shown(i: int) -> bool:
 	var mode := ViewSettings.timing_mode()
-	return mode == ViewSettings.Timing.EVERYONE or (mode == ViewSettings.Timing.MINE and i == hud_fighter)
+	if mode == 0:
+		return false
+	if i == hud_fighter:
+		return mode & ViewSettings.Timing.MINE != 0
+	var f := sim.fighters[i]
+	if hud_fighter < sim.fighters.size() and not CombatSim.hostile(sim.fighters[hud_fighter], f):
+		return mode & ViewSettings.Timing.ALLIES != 0
+	var unit := f.stats.unit
+	if unit != null and unit.category == UnitData.Category.BOSS:
+		return mode & ViewSettings.Timing.BOSSES != 0
+	if unit != null and unit.category == UnitData.Category.SOLDIER:
+		return mode & ViewSettings.Timing.SOLDIERS != 0
+	return mode & ViewSettings.Timing.FIGHTERS != 0
 
 
 ## The melee timing overlay (Settings > Attack timing): the move's hitbox fills
@@ -1109,6 +1059,9 @@ func _draw_timing(i: int, f: FighterState, feet: Vector2) -> void:
 		draw_arc(Vector2.ZERO, radius, 0.0, TAU, 48, edge, 2.0)
 		draw_set_transform(Vector2.ZERO)
 		return
+	if not a.has_melee_hitbox():
+		_draw_timing_projectile(f, progress, fill, edge)
+		return
 	var pts := _cone_points(f, progress)
 	var outline := _cone_points(f, 1.0)
 	if pts.is_empty():
@@ -1124,45 +1077,39 @@ func _draw_timing(i: int, f: FighterState, feet: Vector2) -> void:
 	draw_polyline(outline, edge, 2.0)
 
 
-## A rectangle on the floor in front of `f`: `length` past its body, `half`
-## to each side. The fill grows from the body to the tip as `progress` goes to 1.
-func _draw_lane(f: FighterState, length: int, half: int, progress: float, zone: Color, fill: Color,
-		edge: Color) -> void:
+## The timing overlay of a projectile move: the lane it flies down, filling
+## during startup, or the ring where a bomb will burst.
+func _draw_timing_projectile(f: FighterState, progress: float, fill: Color, edge: Color) -> void:
+	var data := f.action.projectile
 	var dir := Facing.VECTORS[f.facing]
+	var unit := CombatSim.UNITS_PER_PX / Facing.SCALE
+	if data.burst_radius > 0:
+		var distance := CombatSim.spawn_distance_of(f.stats, data) + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
+		var ground := to_screen(f.pos + dir * distance * unit)
+		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		draw_circle(Vector2.ZERO, float(data.burst_radius) * progress, fill)
+		draw_arc(Vector2.ZERO, float(data.burst_radius), 0.0, TAU, 48, edge, 2.0)
+		draw_set_transform(Vector2.ZERO)
+		return
+	var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND - f.stats.radius()
 	var side := Vector2i(-dir.y, dir.x)
-	var start := f.pos + dir * f.stats.radius() * CombatSim.UNITS_PER_PX / Facing.SCALE
-	var tip := start + dir * length * CombatSim.UNITS_PER_PX / Facing.SCALE
+	var start := f.pos + dir * f.stats.radius() * unit
+	var tip := start + dir * length * unit
 	var reach := start + Vector2i(Vector2(tip - start) * progress)
-	var offset := side * half * CombatSim.UNITS_PER_PX / Facing.SCALE
-	var outline := PackedVector2Array([to_screen(start - offset), to_screen(tip - offset),
-		to_screen(tip + offset), to_screen(start + offset)])
-	draw_colored_polygon(outline, zone)
+	var offset := side * data.radius * unit
 	draw_colored_polygon(PackedVector2Array([to_screen(start - offset), to_screen(reach - offset),
 		to_screen(reach + offset), to_screen(start + offset)]), fill)
+	var outline := PackedVector2Array([to_screen(start - offset), to_screen(tip - offset),
+		to_screen(tip + offset), to_screen(start + offset)])
 	outline.append(outline[0])
-	draw_polyline(outline, Color(STYLE.ink, 0.7), 5.0)
-	draw_polyline(outline, edge, 3.0)
-
-
-## Where a bomb will burst: a ring on the floor with a fill that grows as the
-## fuse burns down.
-func _draw_blast_ring(ground: Vector2, radius: float, progress: float) -> void:
-	draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-	_facet(Vector2.ZERO, radius, Color(STYLE.telegraph, 0.12 + 0.08 * progress))
-	_facet(Vector2.ZERO, radius * progress, Color(STYLE.telegraph, 0.2 + 0.4 * progress))
-	_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(STYLE.ink, 0.7), 5.0)
-	_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(STYLE.telegraph, 0.6 + 0.4 * progress), 3.0)
-	draw_set_transform(Vector2.ZERO)
+	draw_polyline(outline, edge, 2.0)
 
 
 ## A bomb (ProjectileData.burst_radius): a dark ball with a spitting fuse,
-## lobbed in an arc if it flies, and the ring where it will burst.
+## lobbed in an arc if it flies.
 func _draw_bomb(p: ProjectileState, age: int) -> void:
 	var data := p.action.projectile
 	var progress := clampf(float(age) / maxi(data.lifetime - 1, 1), 0.0, 1.0)
-	var ahead := CombatSim.projectile_heading(p) * data.speed * maxi(p.ticks_left - 1, 0) / CombatSim.TICKS_PER_SECOND \
-		* CombatSim.UNITS_PER_PX / Facing.SCALE
-	_draw_blast_ring(to_screen(p.pos + ahead), float(data.burst_radius), progress)
 	var ground := to_screen(p.pos)
 	var lift := 0.0
 	if data.speed > 0:

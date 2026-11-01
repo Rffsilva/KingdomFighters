@@ -86,7 +86,7 @@ Rules of thumb that fall out of it:
 - **Tutorial**: lessons teach exact buttons and timings and **Show me** demos replay scripted inputs; `data/tutorial/lessons/*.tres` and `scripts/game/tutorial_runner.gd` check goals from sim events `[T test_tutorial: every step has a demo]`. Fighters in `data/tutorial/fighters/` use real weapons and Skills.
 - **Animation and drawn strikes**: `art/human/rig.tres` (`attack_motions`), `tools/gen_unique_motions.py`, `tools/gen_strike_steps.py`; `tests/test_animation_hitbox.gd` (weapon head reaches where the hitbox is, 8 facings), `test_animation_rig.gd`, `test_combo_reach.gd`, `test_combo_chain.gd` (every weapon's 3 hit Combo connects: 8 facings, off-line targets, late presses; changing a Combo's reach, step, push or hitstun, or `stop_in_range`, can break it); `tools/animation_audit.gd` (16 px jump check on forward steps).
 - **Weapon reach rules**: `tools/gen_combo_reach.py` writes `data/weapons/` reach values; Uniques are `tools/gen_uniques.py`. Rerun after a reach rule change.
-- **AI** (`enemy_ai.gd`, `data/ai/`) and **bosses** ([§10](#10-bosses)): telegraphs are drawn from `ActionData.telegraphed`; slow bosses use long startups.
+- **AI** (`enemy_ai.gd`, `data/ai/`) and **bosses** ([§10](#10-bosses)): `ActionData.telegraphed` marks heavy moves (shown by Attack timing); slow bosses use long startups.
 - **Balance targets**: `docs/content/balance.md`, `tools/balance_sim.gd`, `tools/weapon_sim.gd` (only on request) and `docs/content/weapon-charts.md` `[gen]`.
 - **Docs**: `docs/design/weapon-attack-design.md`, `combat.md`; `docs/content/skill-archetypes.md` if a Skill archetype changed.
 
