@@ -326,6 +326,10 @@ func test_refusals() -> void:
 
 
 func test_the_party_plays_one_game() -> void:
+	# The host picks the run's seed with randi() (DungeonRun.random_seed): a
+	# fixed one keeps this test from failing on a run with no shards near the
+	# party (about one run in five did).
+	seed(1)
 	var room := _room(2)
 	room.net.latency = 2
 	room.net.loss = 8
