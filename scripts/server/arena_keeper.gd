@@ -33,7 +33,7 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 	state = server_state
 	saves = kept_games
 	ids.assign(party_ids)
-	_setup = {"seed": int(setup.get("seed", 1)), "theme": ArenaGame.ARENA_KIND, "level": int(setup.get("level", 0)),
+	_setup = {"seed": int(setup.get("seed", 1)), "theme": int(setup.get("theme", ArenaGame.ARENA_KIND)), "level": int(setup.get("level", 0)),
 		"monster_level": int(setup.get("monster_level", 1)), "mode": int(setup.get("mode", 0)),
 		"made_for": int(setup.get("made_for", ids.size()))}
 	if not kept.is_empty():
@@ -126,22 +126,28 @@ func keep(from: int, at: int, _seat_xp: Array, text: String) -> void:
 ## so the chest of that level opens with `chest_xp` and the loot rolled for
 ## `rounds` and `beaten` Fighters.
 func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: int, beaten: int) -> void:
+	# For a Survivors party the last number is the gold the run made so far
+	# (an Arena party sends the Fighters it beat there, which pays nothing).
 	var seat := _seat_of(from)
 	if seat < 0 or int(_seats[seat].account) <= 0:
 		return
 	var s: Dictionary = _seats[seat]
 	var fresh := maxi(kill_xp - int(s.paid_xp), 0)
 	s.paid_xp = maxi(kill_xp, int(s.paid_xp))
+	var survivors: bool = int(_setup.theme) == SurvivorGame.SURVIVOR_KIND
+	var gold := maxi(beaten - int(s.get("paid_gold", 0)), 0) if survivors else 0
+	if survivors:
+		s.paid_gold = maxi(beaten, int(s.get("paid_gold", 0)))
 	var cash: bool = chest_level > 0 and not s.chest_done
 	var slot: int = s.slot
 	var account: int = s.account
 	if not cash:
-		if fresh > 0:
-			state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, 0))
+		if fresh > 0 or gold > 0:
+			state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold))
 		return
 	s.chest_done = true
-	if fresh > 0:
-		state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, 0))
+	if fresh > 0 or gold > 0:
+		state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold))
 	var boss: bool = rounds >= ArenaGame.ARENA_CONFIG.rounds_per_cycle
 	var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, {"level": chest_level,
 			"monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds}, boss, maxi(chest_xp, 0))

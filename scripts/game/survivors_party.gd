@@ -1,0 +1,463 @@
+extends "res://scripts/game/survivors.gd"
+## An online Survivors party (Online mode, docs/design/survivors.md): the party
+## that stood in the Warden's yard (up to 4) survives the same field together,
+## in one game on rollback netcode through the room's host (OnlineSurvivors,
+## SurvivorGame). It draws and listens like the solo scene it extends. The game
+## never pauses for a run level: each player's 3 cards sit at the bottom of the
+## screen and are picked with LB / RB / LT (the Specials' and the Super's
+## buttons), the keys 1 2 3 or a click, and the pick travels in the input.
+## Through the game server the server pays (ArenaKeeper); in a peer to peer
+## room the XP, the gold and the chest go to this player's own roster and Armory.
+
+const ONLINE := "res://scenes/online.tscn"
+const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
+const CourtyardScene := preload("res://scripts/game/courtyard.gd")
+## A slow frame plays at most this many ticks to catch up (see dungeon.gd).
+const MAX_CATCH_UP_TICKS := 2
+const CAMERA_FOLLOW := 0.15
+## Ticks between reports of this game's XP and gold to the server, and between
+## the games the party keeps for continuing (15 seconds, like a dungeon's).
+const REPORT_TICKS := 300
+const CHECKPOINT_TICKS := 900
+## Ticks the server has to answer the chest before the scene stops waiting.
+const CHEST_WAIT := 600
+
+var online: OnlineSurvivors
+var me := 0
+var menu: CourtyardMenu
+var server_pays := false
+var _hand_layer: CanvasLayer
+var _hand_box: PanelContainer
+var _hand_row: HBoxContainer
+var _hand_title: Label
+var _hand_sig := ""
+var _clicked := 0
+var _keys_held := [false, false, false]
+var _left := false
+var _chest_asked := false
+var _last_report := ""
+var _joined_music := false
+
+
+func _ready() -> void:
+	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
+	Engine.max_physics_steps_per_frame = MAX_CATCH_UP_TICKS
+	TouchControls.fit_screen(get_tree().root)
+	InputBindings.add_gamepad_ui_buttons()
+	bindings.load_saved()
+	_font = ThemeDB.fallback_font
+	online = OnlineSurvivors.current
+	roster = CharacterRoster.new(roster_path)
+	roster.load_saved()
+	account = AccountStore.load_saved(account_path)
+	var slot := CharactersScreen.courtyard_slot
+	character = roster.slots[slot] if slot >= 0 and slot < roster.slots.size() else null
+	if online == null or character == null:
+		_leave_scene.call_deferred()
+		return
+	view = ArenaView.new()
+	view.bindings = bindings
+	view.show_hitboxes = false
+	view.plain_hud = true
+	view.show_opponent = false
+	view.scroll_vertical = true
+	view.live_floor = _draw_floor
+	add_child(view)
+	_overlay.draw.connect(_draw_overlay)
+	view.add_child(_overlay)
+	touch = TouchControls.new()
+	touch.bindings = bindings
+	touch.menu_pressed.connect(_back)
+	add_child(touch)
+	# The party plays on behind the menu: an online run never pauses.
+	menu = CourtyardMenu.new(bindings, "Leave the run", false)
+	menu.closed.connect(_on_menu_closed)
+	menu.leave_pressed.connect(_walk_out)
+	add_child(menu)
+	_layer = CanvasLayer.new()
+	add_child(_layer)
+	_build_hand()
+	var reveal_layer := CanvasLayer.new()
+	reveal_layer.layer = 20
+	reveal_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(reveal_layer)
+	_reveal = ChestReveal.new()
+	_reveal.closed.connect(_on_menu_closed)
+	reveal_layer.add_child(_reveal)
+	me = online.side
+	sim = online.game.sim
+	run = online.game.run
+	view.sim = sim
+	view.hud_fighter = me
+	view.bounds = Rect2i(Vector2i(-RUN_CONFIG.field_half_px, -RUN_CONFIG.field_half_px),
+		Vector2i(RUN_CONFIG.field_half_px, RUN_CONFIG.field_half_px) * 2)
+	view.clear_popups()
+	touch.fighter = me
+	touch.sim = sim
+	online.link.ended.connect(_on_link_ended)
+	server_pays = online.link.transport is WsHubTransport
+	if server_pays:
+		online.link.server_said.connect(_on_server_said)
+	view.center_on(sim.fighters[me].pos)
+	_set_act(run.act)
+	SoundPlayer.sfx(&"jingle_fight")
+
+
+func _exit_tree() -> void:
+	if online != null and not _left:
+		online.link.leave_descent()
+
+
+func _physics_process(_delta: float) -> void:
+	if online == null or sim == null:
+		return
+	var state := bindings.poll()
+	online.link.poll()
+	online.link.idle_tick()
+	if _left:
+		_end_ticks += 1
+		if _chest_asked and _end_ticks > CHEST_WAIT:
+			_chest_asked = false
+		var use: bool = state.normal.pressed or Input.is_action_just_pressed("ui_accept")
+		if use and _end_ticks > LEAVE_DELAY and not _reveal.visible and not _chest_asked:
+			_go_back_online()
+		_overlay.queue_redraw()
+		return
+	if not online.ready:
+		# A newcomer waits for the party's game to reach them.
+		if online.called_off:
+			OnlineMode.notice = "That party's game could not be joined. Try again from the Warden."
+			_go_back_online()
+		_overlay.queue_redraw()
+		return
+	if not _joined_music:
+		_joined_music = true
+		_set_act(run.act)
+	# The party goes on behind a menu: the character just stands.
+	var typed := 0
+	if not _reveal.visible and not menu.is_open():
+		typed = NetInput.pack(_hand_input(bindings.sim_input(state)))
+	var advanced := online.step(typed)
+	if online.desynced():
+		OnlineMode.notice = "The party's games went out of step. Try the run again."
+		_go_back_online()
+		return
+	if advanced:
+		view.on_step(sim.events)
+		_read_events()
+		for e in online.game.events:
+			if e.type == "card":
+				SoundPlayer.sfx(&"potion_pickup")
+		if sim.tick % REPORT_TICKS == 0:
+			_report_to_server()
+		if server_pays and sim.tick % CHECKPOINT_TICKS == 0:
+			_keep_for_continuing()
+	if not online.session.late_events.is_empty():
+		view.play_late(online.session.late_events)
+		online.session.late_events.clear()
+	if online.game.over() and outcome == "":
+		finish("won" if run.won else "fell")
+	view.center_on(sim.fighters[_followed()].pos, CAMERA_FOLLOW)
+	if _banner_ticks > 0:
+		_banner_ticks -= 1
+		if _banner_ticks == 0:
+			view.banner = ""
+	_refresh_hand()
+	_overlay.queue_redraw()
+
+
+## The fighter the camera follows: this player's, or a teammate who still
+## stands once this one is down.
+func _followed() -> int:
+	if sim.fighters[me].status != FighterState.Status.KO:
+		return me
+	for p in online.game.seated_players():
+		if sim.fighters[p].status != FighterState.Status.KO:
+			return p
+	return me
+
+
+func _read_events() -> void:
+	super._read_events()
+	for e in run.events:
+		if e.type == "revive" and e.seat == me:
+			_banner("The fallen rise", STYLE.grace)
+
+
+# --- Cards: the hand at the bottom of the screen ---
+
+func _build_hand() -> void:
+	_hand_layer = CanvasLayer.new()
+	_hand_layer.layer = 5
+	add_child(_hand_layer)
+	var anchor := Control.new()
+	anchor.set_anchors_preset(Control.PRESET_FULL_RECT)
+	anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	anchor.theme = UiTheme.build(STYLE)
+	_hand_layer.add_child(anchor)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	anchor.add_child(center)
+	_hand_box = PanelContainer.new()
+	_hand_box.visible = false
+	center.add_child(_hand_box)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 10)
+	_hand_box.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	margin.add_child(column)
+	_hand_title = Label.new()
+	_hand_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_hand_title)
+	_hand_row = HBoxContainer.new()
+	_hand_row.add_theme_constant_override("separation", 10)
+	column.add_child(_hand_row)
+
+
+## Shows this player's hand (when there is one) and rebuilds it when it changes.
+func _refresh_hand() -> void:
+	var hand: Array = online.game.hands[me] if online.ready and online.game.is_seated(me) else []
+	var sig := ""
+	for c in hand:
+		sig += str(c.key) + ";"
+	if sig == _hand_sig:
+		return
+	_hand_sig = sig
+	for child in _hand_row.get_children():
+		child.queue_free()
+	_hand_box.visible = not hand.is_empty()
+	if hand.is_empty():
+		return
+	var names := ["LB / 1", "RB / 2", "LT / 3"]
+	_hand_title.text = "Run level %d: pick a card, the fight goes on" % (run.run_level - run.waiting[me] + 1)
+	for k in hand.size():
+		var card: Dictionary = hand[k]
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(250, 150)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.focus_mode = Control.FOCUS_NONE
+		b.text = "[%s]  %s\n%s\n%s" % [names[k], card.title, _kind_line(card), card.text]
+		if card.has("skill"):
+			b.icon = SkillIcons.texture(card.skill, true)
+		b.pressed.connect(func(): _clicked = k + 1)
+		_hand_row.add_child(b)
+
+
+## The input with the card pick in it: while a hand is up, the Special and Super
+## buttons (and the keys 1 2 3, and a click) pick, and do nothing else.
+func _hand_input(input: SimInput) -> SimInput:
+	var hand: Array = online.game.hands[me]
+	if hand.is_empty() or not online.game.is_seated(me):
+		_clicked = 0
+		return input
+	var pick := 0
+	if input.special_1:
+		pick = 1
+	elif input.special_2:
+		pick = 2
+	elif input.super_move:
+		pick = 3
+	for k in 3:
+		var down := Input.is_physical_key_pressed(KEY_1 + k)
+		if down and not _keys_held[k] and pick == 0:
+			pick = k + 1
+		_keys_held[k] = down
+	if pick == 0:
+		pick = _clicked
+	_clicked = 0
+	input.special_1 = false
+	input.special_2 = false
+	input.super_move = false
+	input.pick = pick if pick <= hand.size() else 0
+	return input
+
+
+# --- The end ---
+
+## The run is over for this player (the party won or fell, or they left): the
+## server pays (or this machine does, in a peer to peer room) the XP, the gold
+## and, after 5 minutes, the chest.
+func finish(result: String) -> void:
+	if outcome != "":
+		return
+	outcome = result
+	_left = true
+	_end_ticks = 0
+	touch.visible = false
+	touch.release_all()
+	menu.close()
+	var xp := online.game.seat_xp()
+	var gold := sim.gold / run.party_size()
+	var chest: bool = run.tick >= RUN_CONFIG.chest_after_ticks or result == "won"
+	var chest_xp := XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, 1) * RUN_CONFIG.xp_percent / 100 \
+			if chest else 0
+	xp_banked = xp
+	match result:
+		"won":
+			_banner("Victory", STYLE.grace)
+			SoundPlayer.sfx(&"jingle_victory")
+		"fell":
+			_banner("The party fell", STYLE.health.lightened(0.2))
+			SoundPlayer.sfx(&"jingle_defeat")
+		_:
+			_banner("You left the field", STYLE.bone)
+	_banner_ticks = 0
+	if server_pays:
+		if result != "left":
+			online.link.ask_server("CKPT|-")
+		_chest_asked = chest
+		online.link.ask_server("ARENA|%d|%d|%d|%d|%d" % [xp, chest_xp, run.top_level if chest else 0,
+			ArenaGame.ARENA_CONFIG.rounds_per_cycle if result == "won" else 0, gold])
+		online.link.leave_descent()
+		return
+	_pay_locally(result, xp, gold, chest, chest_xp)
+	online.link.leave_descent()
+
+
+## Without the server: the XP, gold and chest go to this player's own character and Armory.
+func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int) -> void:
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	var loot: ChestLoot = null
+	var result_of := {}
+	if chest:
+		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.top_level, 1, character.archetype, online.seed_value, me,
+			result == "won", character.fighter_stats(), run.bosses_killed)
+		result_of = account.receive(loot, CHEST_CONFIG)
+	account.gold += gold
+	AccountStore.save(account, account_path)
+	levels_gained = character.gain_xp(xp + chest_xp, rules, XP_CONFIG)
+	xp_banked = xp + chest_xp
+	character.bump_quest("survivors_runs")
+	character.note_quest("survivors_best_seconds", run.tick / CombatSim.TICKS_PER_SECOND)
+	roster.save()
+	if levels_gained > 0:
+		SoundPlayer.sfx(&"jingle_levelup")
+	if loot != null:
+		SoundPlayer.sfx(&"chest_open")
+		_reveal.show_loot(loot, result_of, chest_xp, levels_gained)
+
+
+func _on_server_said(text: String) -> void:
+	if not text.begins_with("CHEST|"):
+		return
+	_chest_asked = false
+	var answer: Variant = JSON.parse_string(text.substr(6))
+	if not answer is Dictionary or answer.is_empty():
+		return
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.top_level, 1, character.archetype,
+			online.seed_value + ArenaGame.ARENA_CONFIG.rounds_per_cycle * (1 if bool(answer.boss) else 0), me,
+			bool(answer.boss), character.fighter_stats(), run.bosses_killed)
+	var sold: Array[LootItem] = []
+	for k in answer.sold:
+		if int(k) < loot.gear.size():
+			sold.append(loot.gear[int(k)])
+	SoundPlayer.sfx(&"chest_open")
+	levels_gained += int(answer.levels)
+	xp_banked += int(answer.xp)
+	if int(answer.levels) > 0:
+		SoundPlayer.sfx(&"jingle_levelup")
+	_reveal.show_loot(loot, {"stored": [], "sold": sold, "gold": int(answer.gold)}, int(answer.xp), int(answer.levels))
+
+
+## The game this player keeps for the party to continue (the server's slot).
+func _keep_for_continuing() -> void:
+	var text := online.checkpoint_text()
+	if text != "":
+		online.link.ask_server("CKPT|" + text)
+
+
+## What this game made so far, for the server to pay: this player's share of
+## the kills' XP and of the gold.
+func _report_to_server() -> void:
+	if not server_pays:
+		return
+	var text := "ARENA|%d|0|0|0|%d" % [online.game.seat_xp(), sim.gold / run.party_size()]
+	if text != _last_report:
+		_last_report = text
+		online.link.ask_server(text)
+
+
+func _on_link_ended(reason: String) -> void:
+	OnlineMode.notice = reason
+	get_tree().paused = false
+	open_scene.call(ONLINE)
+
+
+## Leaves the party's game and puts the Online courtyard back, in the same
+## room, in the Survive yard. The new levels wait to be picked in Kingdom mode.
+func _go_back_online() -> void:
+	if server_pays and VaultSync.service() != null:
+		VaultSync.service().refresh()
+	online.link.leave_descent()
+	online.link.release_listeners()
+	var back: Dictionary = online.resume.duplicate()
+	back.link = online.link
+	OnlineMode.resume = back
+	CourtyardScene.arrive_at = &"arena"
+	OnlineSurvivors.current = null
+	open_scene.call(ONLINE)
+
+
+func _leave_scene() -> void:
+	OnlineSurvivors.current = null
+	open_scene.call(COURTYARD)
+
+
+## The menu's button: leave the run (the XP and gold so far are kept, and a
+## chest if it lasted long enough).
+func _walk_out() -> bool:
+	if _left or not online.ready:
+		_go_back_online()
+		return true
+	finish("left")
+	# Without a chest to look at, the yard comes back at once.
+	if not _reveal.visible and not _chest_asked:
+		_go_back_online()
+	return true
+
+
+func leave() -> void:
+	_go_back_online()
+
+
+func _input(event: InputEvent) -> void:
+	if _reveal != null and _reveal.visible:
+		return
+	if ((event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE)
+			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)):
+		get_viewport().set_input_as_handled()
+		_back()
+
+
+func _back() -> void:
+	if menu != null and not menu.is_open() and not _left:
+		touch.release_all()
+		touch.visible = false
+		menu.open()
+
+
+func _on_menu_closed() -> void:
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+
+
+func _draw_overlay() -> void:
+	if online == null or run == null:
+		return
+	if not online.ready:
+		_panel_line("Joining the party's run...", 400.0, 18)
+		return
+	super._draw_overlay()
+	var y := 110.0
+	for k in online.seat_ids.size():
+		if online.seat_ids[k] < 0 or not online.game.is_seated(k):
+			continue
+		var f := sim.fighters[run.players[k]]
+		var down := f.status == FighterState.Status.KO
+		var text := "%s  Lv %d%s" % [online.seat_names[k], online.seat_levels[k], "  (down)" if down else ""]
+		_overlay.draw_string(_font, Vector2(24, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
+			Color(STYLE.bone, 0.5 if down else 0.95))
+		y += 20.0

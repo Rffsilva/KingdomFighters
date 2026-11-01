@@ -133,7 +133,7 @@ func update(local: int) -> bool:
 				_final[s] = _known[s]
 	silent_ticks[local_side] = 0
 	# Taps made while waiting still count once the session moves again.
-	var held_mask := (1 << (NetInput.DIR_BITS + NetInput.BUTTONS.size())) - 1
+	var held_mask := (1 << (NetInput.DIR_BITS + NetInput.BUTTONS.size() + NetInput.PICK_BITS)) - 1
 	var press_mask := held_mask & ~(((1 << NetInput.DIR_BITS) - 1) | (1 << NetInput.HELD_BIT))
 	_pending_presses |= local & press_mask
 	var advanced := false

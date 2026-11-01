@@ -5,7 +5,12 @@ Decided 2026-11-01. Ricardo: "do the best survivors type game you can with the a
 **Survivor mode** is reached through the **Survive door** in the keep's wall (the Arena door until 2026-11-01; its handler, the Warden, starts a run with the character you play). Leaving a run brings you back to the courtyard by that door. The game is still Kingdom Fighters, and the main menu is unchanged.
 
 - **The wave Arena is retired** (2026-11-01, Ricardo: "arena should be now called survive"): no door leads to it. Its code (`arena.gd`, `ArenaWaves`, the online party Arena `arena_party.gd`, `ArenaGame`, `OnlineArena`, `ArenaKeeper`) and tests stay until it is removed or reused for co-op runs.
-- **Online mode**: Survivor mode is solo for now. In an Online Kingdom the Warden says so and points to your own Kingdom; the online party Arena is closed.
+- **Online mode** (built 2026-11-01, Ricardo: "implement it, take your best assumptions"): the Warden's menu in the Survive yard takes the party standing there (up to 4) onto the field together, or lets a player join a run in progress or continue the kept one. It reuses the Arena party's machinery: `SurvivorGame` (`scripts/net/survivor_game.gd`, the twin of `ArenaGame`) is the deterministic game the `PartySession` rolls back, `OnlineSurvivors` the player's side of it, `survivors_party.gd` the scene (it extends the solo one), the run is a `theme` 101 (`SurvivorGame.SURVIVOR_KIND`, `WorldLink.is_party_theme`) in the Arena's slot and yard, and the server's `ArenaKeeper` pays and keeps it. Ricardo doesn't mind cheating, so each player's game is trusted. Tests: `test_survivor_game`, `test_online_survivors`.
+  - **Seats**: the sim's first 4 fighters are the seats; the horde follows. `SurvivorRun` takes `players` and `seated`: the ring forms around a living player drawn from the party, a shard flies to the nearest living player, and a monster left far from every player is recycled.
+  - **The party scales the run**: each extra player makes the field hold 60% more monsters (`party_alive_percent`), every run level cost 50% more shards (`party_shard_percent`, shards are shared), and the monsters get the dungeon's party scaling (more Health and poise, `party_scale`). Numbers Proposed.
+  - **Falling**: a fallen player stays down (the camera follows a teammate) and **gets up at the start of the next act** beside a teammate; the run ends when all are down. A player who joins late gets fresh cards (the run's picks of someone who left are gone).
+  - **Cards never pause the game online**: each player has their own hand of 3 at the bottom of the screen, picked with LB / RB / LT (the Specials' and Super's buttons, which do nothing else meanwhile), the keys 1 2 3 or a click. The pick travels in the input (`SimInput.pick`, 2 more bits of `NetInput`), so every game picks alike; the cards' state is saved with the game (`SurvivorCards.save`) so rollbacks and late joiners work.
+  - **Rewards**: kills' XP is shared evenly between the players, gold too; a run that lasts 5 minutes (or is won) rolls each player a chest; the server pays through `ArenaKeeper` ("ARENA|xp|chest xp|chest level|boss|gold"; no server: the player's own roster and Armory). The quest counters (`survivors_runs`, `survivors_best_seconds`) only count solo runs for now.
 - **Quests**: the three Arena quests of the main chain are now Survivor mode goals (same ids): last 2 minutes, last 5 minutes, last 7 minutes in one run (`survivors_best_seconds`).
 
 The dungeons, Versus, Training Room and Tutorial are unchanged.
@@ -61,7 +66,6 @@ Every knob lives in `data/survivors/survivor_config.tres` (`SurvivorConfig`). Th
 
 ## Later
 
-- Online co-op runs (the director is deterministic; it would need its state saved for rollback, like `DungeonRunner`).
 - Run-only boons that need sim hooks (move speed, area, cooldown cuts) and a weapon-evolution step like the genre's.
 - The Skill bar shows the first 2 carried Specials (marked AUTO), not all of them.
 - Character portraits on the cards for stat cards; a run summary page with damage per Skill.

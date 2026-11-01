@@ -366,6 +366,12 @@ func request_arena(race_index: int, monster_level: int, mode: int) -> void:
 	request_descent(ArenaGame.ARENA_KIND, race_index, monster_level, mode, false)
 
 
+## This player asks the Warden to take the party in the Survive yard onto the
+## field: a Survivors party (SurvivorGame), its run seeded by the host.
+func request_survivors() -> void:
+	request_descent(SurvivorGame.SURVIVOR_KIND, 0, 1, 0, false)
+
+
 ## This player asks to join run `run` (one of `runs`) in progress.
 func request_join(run: int) -> void:
 	if _over:
@@ -409,8 +415,8 @@ func notice(id: int, text: String) -> void:
 
 ## Whether a dungeon is live in this room: a party down there, or a kept one.
 func live_dungeon() -> bool:
-	return runs.values().any(func(r): return int(r.theme) != ArenaGame.ARENA_KIND) \
-			or saved_runs.values().any(func(r): return int(r.theme) != ArenaGame.ARENA_KIND)
+	return runs.values().any(func(r): return not is_party_theme(int(r.theme))) \
+			or saved_runs.values().any(func(r): return not is_party_theme(int(r.theme)))
 
 
 ## Host: the dungeons that can be continued now (DungeonSaves.listing: {id,
@@ -435,7 +441,7 @@ func continuable_arena() -> Array[int]:
 func _continuable(arena: bool) -> Array[int]:
 	var out: Array[int] = []
 	for id in saved_runs:
-		if (int(saved_runs[id].theme) == ArenaGame.ARENA_KIND) == arena:
+		if is_party_theme(int(saved_runs[id].theme)) == arena:
 			out.append(id)
 	out.sort()
 	return out
@@ -454,7 +460,7 @@ func joinable_arena_runs() -> Array[int]:
 func _joinable(arena: bool) -> Array[int]:
 	var out: Array[int] = []
 	for run in runs:
-		if runs[run].free > 0 and (int(runs[run].theme) == ArenaGame.ARENA_KIND) == arena:
+		if runs[run].free > 0 and is_party_theme(int(runs[run].theme)) == arena:
 			out.append(run)
 	out.sort()
 	return out
@@ -1048,7 +1054,13 @@ func _stands_in_hall(id: int) -> bool:
 ## Whether a run's setup is an Arena party (its `theme` is ArenaGame.ARENA_KIND, its
 ## `level` the race's index) and not a dungeon.
 static func is_arena_setup(setup: Dictionary) -> bool:
-	return int(setup.get("theme", 0)) == ArenaGame.ARENA_KIND
+	return is_party_theme(int(setup.get("theme", 0)))
+
+
+## Whether a run's `theme` is a party game of the Arena's slot and yard: the old
+## Arena (ArenaGame.ARENA_KIND) or a Survivors party (SurvivorGame.SURVIVOR_KIND).
+static func is_party_theme(theme: int) -> bool:
+	return theme == ArenaGame.ARENA_KIND or theme == SurvivorGame.SURVIVOR_KIND
 
 
 ## Host: `requester` asks to go down. The party is everyone in the hall who
@@ -1116,6 +1128,8 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 			return "You are in a run already."
 		if not _stands_in(requester, arena_yard):
 			return "Stand in the Arena's yard to go in."
+		if int(setup.theme) == SurvivorGame.SURVIVOR_KIND:
+			return "" if setup.level == 0 and setup.monster_level == 1 and setup.mode == 0 else "The Warden doesn't know that run."
 		if setup.level < 0 or setup.level >= ArenaGame.ARENA_CONFIG.races.size() or setup.monster_level < 1 \
 				or setup.monster_level > DungeonRun.max_level() or not setup.mode in DungeonRun.OPEN_MODES:
 			return "The Arena Master doesn't know that fight."
@@ -1285,7 +1299,7 @@ func _resume_saved(id: int, sid: int) -> void:
 		refusal = "That dungeon has no game left to enter (it was won). Close it to get the chests."
 	elif delving.has(id):
 		refusal = "You are down a dungeon already."
-	elif int(kept.setup.get("theme", 0)) == ArenaGame.ARENA_KIND:
+	elif is_party_theme(int(kept.setup.get("theme", 0))):
 		if not _stands_in(id, arena_yard):
 			refusal = "Stand in the Arena yard to continue."
 	elif not _stands_in_hall(id):

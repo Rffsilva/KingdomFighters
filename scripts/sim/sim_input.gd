@@ -29,3 +29,6 @@ var special_extra := -1 ## AI/boss only: index of a Special beyond the two butto
 var special_2 := false
 var super_move := false
 var ultimate := false
+## A Survivors card picked this tick (1 to 3), 0 for none: the run's cards
+## travel in the input so a party's games all pick the same.
+var pick := 0
