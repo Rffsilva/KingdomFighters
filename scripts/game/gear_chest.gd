@@ -252,6 +252,7 @@ func close() -> void:
 
 func show_tab(t: Tab, focus_slot := 0) -> void:
 	tab = t
+	_header.help_topic = &"skills" if t == Tab.SKILLS else &"gems"
 	for k in _tabs.size():
 		_tabs[k].button_pressed = k == t
 	picked = focus_slot
@@ -569,7 +570,7 @@ func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
 			armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
 	if locked:
 		text += "\nLocked: your stats are too low"
-	return text
+	return PlainText.under_name(text, PlainText.gear(item))
 
 
 ## The weapon's base damage, scaling and the damage this character deals with
@@ -822,7 +823,7 @@ static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> S
 	var damage := SkillReadout.text(a, p, CONFIG) if p else ""
 	if damage != "":
 		text += "\n" + damage
-	return text + ("\n" + why if why != "" else "")
+	return PlainText.under_name(text, PlainText.skill(a)) + ("\n" + why if why != "" else "")
 
 
 ## Why Skill `a` can't be equipped, or "": its requirements not met yet, no

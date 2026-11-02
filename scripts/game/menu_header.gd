@@ -8,6 +8,7 @@ extends HBoxContainer
 ## `header.title.text`, calls `show_character` when it opens and when the gold
 ## or the gear changes, and adds its own tabs and Close button after it.
 
+const Glossary := preload("res://scripts/game/glossary.gd")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -33,6 +34,14 @@ var _xp: ProgressBar
 var _vitals: Label
 var _gold: Label
 var _stats_button: Button
+var _help_button: Button
+## The Glossary part its "?" button opens (`Glossary.TOPICS`); "" hides the button.
+var help_topic := &"":
+	set(value):
+		help_topic = value
+		if _help_button != null:
+			_help_button.visible = value != &""
+			_help_button.tooltip_text = "What this means: %s" % Glossary.TOPICS.get(value, "")
 var _panel: PanelContainer
 var _stats: CharacterStatsPanel
 var _sheet: CharacterSheet
@@ -79,6 +88,12 @@ func _init() -> void:
 	_stats_button.custom_minimum_size = Vector2(90, 44)
 	_stats_button.pressed.connect(toggle_stats)
 	add_child(_stats_button)
+	_help_button = Button.new()
+	_help_button.text = "?"
+	_help_button.custom_minimum_size = Vector2(44, 44)
+	_help_button.visible = false
+	_help_button.pressed.connect(func(): HelpPopup.show_topic(_help_button, help_topic))
+	add_child(_help_button)
 
 
 func _label(parent: Control, color: Color, size: int) -> Label:

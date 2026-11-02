@@ -92,6 +92,7 @@ func _ready() -> void:
 	_header.title.text = "The Gatekeeper"
 	column.add_child(_header)
 	_title = _header.title
+	_header.help_topic = &"dungeons"
 	var speech := Label.new()
 	speech.text = ""
 	speech.visible = false

@@ -54,6 +54,51 @@ static func skills_help(config: SimConfig, heading: Color) -> String:
 	return _skills(config, heading)
 
 
+## Every part the "?" buttons can open (`topic`), with the title the popup shows.
+const TOPICS := {
+	&"basics": "The basics",
+	&"resources": "Resources",
+	&"skills": "Skills",
+	&"buffs": "Buffs",
+	&"stats": "Stats",
+	&"power": "Power",
+	&"damage": "Damage",
+	&"defenses": "Defenses",
+	&"frame_data": "Frame data",
+	&"defending": "Blocking and parrying",
+	&"poise": "Poise",
+	&"gems": "Gems",
+	&"gear_levels": "Upgrade levels",
+	&"kingdom": "The Kingdom",
+	&"dungeons": "Dungeons",
+	&"races": "Races",
+}
+
+
+## One part of the Glossary by its id in `TOPICS` (BBCode, "" for an unknown id): the
+## text a "?" next to a tile, a card or a menu title opens (`HelpPopup`).
+static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
+	var r: StatRules = config.stat_rules if config.stat_rules else StatRules.new()
+	match id:
+		&"basics": return _basics(r, heading)
+		&"resources": return _resources(config, r, heading)
+		&"skills": return _skills(config, heading)
+		&"buffs": return _buffs(heading)
+		&"stats": return _stats(config, r, heading)
+		&"power": return _power(r, heading)
+		&"damage": return _damage(config, r, heading)
+		&"defenses": return _defenses(config, r, heading)
+		&"frame_data": return _frame_data(config, heading)
+		&"defending": return _defending(config, r, heading)
+		&"poise": return _poise(config, heading)
+		&"gems": return _gems(heading)
+		&"gear_levels": return _gear_levels(heading)
+		&"kingdom": return _kingdom(heading)
+		&"dungeons": return _dungeons(r, heading)
+		&"races": return _races(heading)
+	return ""
+
+
 ## Puts each "{s:<status id>}" token's icon in the text: the status glyph
 ## tinted with its look's glow (EffectLooks.status_types).
 static func _status_icons(text: String) -> String:
