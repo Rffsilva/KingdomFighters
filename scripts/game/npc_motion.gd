@@ -7,7 +7,7 @@ extends RefCounted
 ##
 ## Each NPC breathes all the time and, once every `period` ticks, does one
 ## thing of its own for `length` ticks (the act): the Trainer swings his
-## practice sword, the Herald lifts his horn, the Helper turns a page, the Combat Master throws a punch ...
+## practice sword, the Herald lifts his horn, the Helper turns a page ...
 ## While the character stands at an NPC it greets: the head bobs.
 
 const BREATH_AMOUNT := 0.018
@@ -20,7 +20,6 @@ const DEFS := {
 	&"gemsmith": [190, 300, 200, 80, 37],
 	&"trainer": [150, 330, 220, 70, 71],
 	&"helper": [180, 270, 180, 60, 13],
-	&"combat_master": [160, 300, 210, 80, 47],
 	&"gatekeeper": [200, 340, 240, 80, 101],
 	&"arena": [160, 300, 200, 70, 53],
 	&"duel_pit": [140, 280, 190, 60, 89],

@@ -89,7 +89,6 @@ var _loot_queue: Array[Dictionary] = []
 var smith: GemSmith
 var blacksmith: Blacksmith
 var helper: Helper
-var combat_master: CombatMaster
 var tour_card: TourCard
 var quest_log: QuestLog
 ## The current quest as the top bar shows it, and the ticks to the next check.
@@ -189,9 +188,6 @@ func _ready() -> void:
 	helper.tour_requested.connect(start_tour)
 	helper.quests_changed.connect(_on_helper_quests_changed)
 	layer.add_child(helper)
-	combat_master = CombatMaster.new()
-	combat_master.closed.connect(_on_combat_master_closed)
-	layer.add_child(combat_master)
 	quest_log = QuestLog.new()
 	quest_log.closed.connect(_on_quest_log_closed)
 	layer.add_child(quest_log)
@@ -294,8 +290,6 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_helper
 		&"wardrobe":
 			return LAYOUT.spawn_wardrobe
-		&"combat_master":
-			return LAYOUT.spawn_combat_master
 		&"hall":
 			return LAYOUT.hall_arrival
 		&"door":
@@ -504,12 +498,6 @@ func use_spot(id: StringName) -> void:
 			character.note_quest("met_helper")
 			helper.sheet = character
 			helper.open()
-		&"combat_master":
-			get_tree().paused = true
-			touch.release_all()
-			touch.visible = false
-			combat_master.sheet = character
-			combat_master.open()
 
 
 ## The Kingdom tour, or null where it isn't offered.
@@ -678,14 +666,6 @@ func _on_helper_quests_changed() -> void:
 
 func _on_helper_closed() -> void:
 	check_quests()
-	get_tree().paused = false
-	bindings.poll()
-	touch.visible = touch.wants_visible()
-	_use_cooldown = USE_COOLDOWN_TICKS
-
-
-## Back from the Combat Master: the character stands where it was.
-func _on_combat_master_closed() -> void:
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()
@@ -1000,8 +980,6 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Trainer"
 		&"helper":
 			return "Speak to the Helper"
-		&"combat_master":
-			return "Speak to the Combat Master"
 		&"duel0", &"duel1", &"pit0", &"pit1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":

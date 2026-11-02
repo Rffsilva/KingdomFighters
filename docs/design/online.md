@@ -1,6 +1,6 @@
 # Online Versus
 
-A 1 vs 1 match against a friend over the internet, on **rollback netcode**. Main menu: **Battle**, then **Online Versus**. It reuses Versus: the presets, rounds (first to 2 round wins), the Super gauge carried between rounds.
+A 1 vs 1 match against a friend over the internet, on **rollback netcode**. Main menu: **Online**, then the lobby's **Online Versus** button (it was a Battle entry until 2026-11-02). It reuses Versus: the presets, rounds (first to 2 round wins), the Super gauge carried between rounds.
 
 ## Flow
 1. **Host a room**: the game shows a 5-letter room code and an invite link (`...?room=CODE`). **Join with code**, or open the link, which skips straight to joining. On a phone, tapping the code field opens the browser's own text box (Godot's field doesn't reliably bring up the phone keyboard in the browser).

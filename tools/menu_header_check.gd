@@ -13,7 +13,7 @@ var _cur := ""
 const MENUS := {
 	"armory": "chest", "gemsmith": "smith", "blacksmith": "blacksmith",
 	"kingdom_bank": "kingdom_bank", "gatekeeper": "gate", "helper": "helper",
-	"combat_master": "combat_master", "herald": "herald_menu", "quests": "quest_log", "esc": "menu",
+	"herald": "herald_menu", "quests": "quest_log", "esc": "menu",
 }
 
 

@@ -8,6 +8,9 @@ const PATH := "user://view.cfg"
 
 ## Whether heavy blows shake the screen.
 static var screen_shake := true
+## The quiet HUD (2026-11-02): Barrier, poise and Delayed damage show only while
+## they hold a value. This switch forces their empty slots on all the time.
+static var all_gauges := false
 static var _loaded := false
 
 ## Melee attack timing overlay: the move's hitbox fills during startup, is solid
@@ -32,6 +35,7 @@ static func load_settings(path := PATH) -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(path) == OK:
 		screen_shake = bool(cfg.get_value("view", "screen_shake", true))
+		all_gauges = bool(cfg.get_value("view", "all_gauges", false))
 		if cfg.has_section_key("view", "timing_kinds"):
 			timing_overlay = int(cfg.get_value("view", "timing_kinds", 0)) & TIMING_ALL
 		elif cfg.has_section_key("view", "timing_overlay"):
@@ -70,6 +74,21 @@ static func shake_enabled() -> bool:
 	if not _loaded:
 		load_settings()
 	return screen_shake
+
+
+static func gauges_forced() -> bool:
+	if not _loaded:
+		load_settings()
+	return all_gauges
+
+
+static func set_all_gauges(on: bool, path := PATH) -> void:
+	_loaded = true
+	all_gauges = on
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	cfg.set_value("view", "all_gauges", on)
+	cfg.save(path)
 
 
 static func set_screen_shake(on: bool, path := PATH) -> void:

@@ -192,6 +192,14 @@ func _test_screen() -> void:
 		+ c2.learned(CharacterSheet.Kind.ULTIMATE).size()
 	_check(skills_after == skills_before and skills_before > 0, "the Skills are kept (%d)" % skills_after)
 	_check(screen._page == Screen.Page.TRAINER, "back at the Trainer after a reset")
+	# The Combat options are a Trainer page since 2026-11-02 (the Combat Master's menu moved here).
+	var texts2: Array = screen._body.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
+	_check("Combat options" in texts2, "the Trainer has a Combat options button")
+	screen._show_combat_options()
+	_check(screen._page == Screen.Page.COMBAT and screen.combat_page != null, "Combat options opens its page")
+	_check(screen.combat_page.preset_buttons.size() == AutoFlags.PRESETS.size(), "the page has a button per preset")
+	screen._show_trainer(0)
+	_check(screen._page == Screen.Page.TRAINER, "back from Combat options to the Trainer")
 	screen._leave_trainer()
 	_check(went == [Screen.COURTYARD], "Leave goes back to the courtyard (%s)" % str(went))
 	# Not from the Trainer: the Kingdom's slots have no Level up button.
