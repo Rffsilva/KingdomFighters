@@ -569,8 +569,7 @@ func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
 		text += "\nToo heavy: armor would weigh %d of %d" % [
 			armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
 	if locked:
-		text += "
-Locked: your stats are too low"
+		text += "\nLocked: your stats are too low"
 	return PlainText.under_name(text, PlainText.gear(item))
 
 
