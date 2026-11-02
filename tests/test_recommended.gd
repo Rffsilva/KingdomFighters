@@ -107,12 +107,14 @@ func _test_trainer() -> void:
 	saved.gain_xp(1800, StatRules.new(), XP_CONFIG)
 	saved.auto_spend = true
 	var before := saved.spent_points()
+	var gained := saved.stat_points_owed(StatRules.new())
+	_check(gained > 0, "new points wait (%d)" % gained)
 	screen._show_trainer(0)
-	_check(saved.spent_points() == before + 18 and saved.stat_points_owed(StatRules.new()) == 0,
+	_check(saved.spent_points() == before + gained and saved.stat_points_owed(StatRules.new()) == 0,
 		"with Auto-spend the Trainer spends the new points by itself (%d)" % saved.spent_points())
 	var reload := CharacterRoster.new(TEST_ROSTER)
 	reload.load_saved()
-	_check(reload.slots[0].spent_points() == before + 18, "and saves them")
+	_check(reload.slots[0].spent_points() == before + gained, "and saves them")
 	var texts: Array = screen.find_children("*", "CheckButton", true, false).map(func(b: CheckButton): return b.text)
 	_check(texts.any(func(t): return t.begins_with("Auto-spend")), "the Trainer has the Auto-spend switch")
 	# Reset stays free and respends from scratch.
