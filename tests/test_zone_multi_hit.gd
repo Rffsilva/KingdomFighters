@@ -6,7 +6,7 @@ extends SceneTree
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
-const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
+const HOLY_WEAPON: WeaponData = preload("res://data/weapons/censer_flail/squire_flail.tres")
 const BURNING_GROUND: ActionData = preload("res://data/specials/burning_ground.tres")
 const ARCANE_ORB: ActionData = preload("res://data/specials/arcane_orb.tres")
 
@@ -46,7 +46,7 @@ func test_planted_zones_hit_everyone() -> void:
 ## The caster with Burning Ground and three enemies inside its zone.
 func test_burning_ground_hurts_three_enemies() -> void:
 	var player: FighterStats = PLAYER.duplicate()
-	player.weapon = WAND
+	player.weapon = HOLY_WEAPON
 	player.off_hand = null
 	var none: Array[ActionData] = []
 	player.supers = none
