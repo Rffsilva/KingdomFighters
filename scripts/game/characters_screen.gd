@@ -7,9 +7,10 @@ extends Control
 ## up here (2026-10-24): levels are earned in the Dungeon (and later the
 ## Arena), which raises `level`, and the pages below pick each earned level
 ## (`levels_to_pick`): the courtyard's Trainer opens them (`trainer_slot`, the
-## Trainer page: Level up and Reset points). Each level spends its stat points,
-## then makes the level's Skill offers (a Special every 3 levels, a Super
-## every 5, an Ultimate every 10: SkillOffers rolls 3, the player picks 1, or
+## Trainer page: four buttons, Level stats (6 points a level), Level specials
+## (a pick every 3 levels), Level supers (every 5) and Level ultimates (every
+## 10), each with what is owed, plus Reset points). A pick is an offer
+## (SkillOffers rolls 3, the player picks 1, or
 ## spends one of the character's rerolls for 3 others), and at level 30 the
 ## gear pages pick the weapons, armor (within carry capacity) and the
 ## Skills.
@@ -94,6 +95,11 @@ var _added: Array[int] = []
 ## Skill offers still to make at this level, and the one shown.
 var _pending: Array[CharacterSheet.Kind] = []
 var _offer: Array[ActionData] = []
+## The kind of Skill pick in progress at the Trainer.
+var _pick_kind: CharacterSheet.Kind = CharacterSheet.Kind.SPECIAL
+## The buttons that stay on screen under the scrolling page (Confirm, Stop, Back,
+## Leave), so a short window never hides them.
+var _footer: VBoxContainer
 var _name_edit: LineEdit
 ## The character creator while it is open.
 var _creator: CharacterCreator
@@ -148,6 +154,9 @@ func _ready() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(scroll)
+	_footer = VBoxContainer.new()
+	_footer.add_theme_constant_override("separation", 8)
+	column.add_child(_footer)
 	_body = VBoxContainer.new()
 	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_body.add_theme_constant_override("separation", 12)
@@ -256,7 +265,7 @@ func _show_slots(focus_slot := -1) -> void:
 			first = main
 		if i == focus_slot:
 			focus = main
-	var back := _button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
+	var back := _button(_footer, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
 		_leave_slots)
 	(focus if focus else first if first else back).grab_focus()
 
@@ -450,24 +459,37 @@ func _show_delete(slot: int) -> void:
 	cancel.grab_focus()
 
 
-## The next level: a working copy of the character one level up, with that
-## level's stat points to spend.
-func _start_level(slot: int) -> void:
+## Level stats: a working copy of the character with every earned and unspent
+## stat point to spend (6 a level). Nothing is kept until it is confirmed.
+func _start_stats(slot: int) -> void:
 	_slot = slot
 	_respend = false
 	var c: CharacterSheet = roster.slots[slot]
-	if c.levels_to_pick() <= 0:
+	if c.stat_points_owed(rules) <= 0:
 		_stop_level()
 		return
 	_draft = CharacterSheet.from_dict(c.to_dict())
-	_draft.level = c.picked() + 1
 	_added.clear()
 	_added.resize(_draft.stats.size())
 	_added.fill(0)
-	if _points_left() > 0:
-		_show_stats()
-	else:
-		_after_stats()
+	_show_stats()
+
+
+## Level specials, supers or ultimates: the next earned pick of `kind` (a
+## Special every 3 levels, a Super every 5, an Ultimate every 10), as an offer
+## of Skills to learn or upgrade. The next pick of the kind follows while any
+## are owed.
+func _start_pick(slot: int, kind: CharacterSheet.Kind) -> void:
+	_slot = slot
+	_respend = false
+	var c: CharacterSheet = roster.slots[slot]
+	if c.skill_picks_owed(kind, rules) <= 0:
+		_stop_level()
+		return
+	_draft = CharacterSheet.from_dict(c.to_dict())
+	_pick_kind = kind
+	_pending = [kind]
+	_next_offer()
 
 
 ## The Trainer's page: where earned levels are picked (stat points, then
@@ -478,16 +500,29 @@ func _show_trainer(slot: int) -> void:
 	_respend = false
 	var c: CharacterSheet = roster.slots[slot]
 	_start_page(Page.TRAINER, "The Trainer: %s" % c.name)
-	_text("\"Level %d, %d point%s spent. %s\"" % [c.picked(), c.spent_points(), "" if c.spent_points() == 1 else "s",
-		"%d level%s waiting for you." % [c.levels_to_pick(), "" if c.levels_to_pick() == 1 else "s"] if c.levels_to_pick() > 0
-		else "No new level waits. Earn XP in the Dungeon."])
+	var waiting := c.has_pending(rules)
+	_text("\"Level %d, %d point%s spent. %s\"" % [c.level, c.spent_points(), "" if c.spent_points() == 1 else "s",
+		"Spend what you have earned." if waiting else "Nothing waits. Earn XP in the Dungeon."])
 	var first: Button = null
-	if c.levels_to_pick() > 0:
-		first = _button(_body, "Level up (%d)" % c.levels_to_pick(), func(): _start_level(slot))
+	var rows := [
+		["Level stats", c.stat_points_owed(rules), "point", "%d per level" % rules.stat_points_per_level,
+			_start_stats.bind(slot)],
+		["Level specials", c.skill_picks_owed(CharacterSheet.Kind.SPECIAL, rules), "pick",
+			"1 every %d levels" % rules.special_every_levels, _start_pick.bind(slot, CharacterSheet.Kind.SPECIAL)],
+		["Level supers", c.skill_picks_owed(CharacterSheet.Kind.SUPER, rules), "pick",
+			"1 every %d levels" % rules.super_every_levels, _start_pick.bind(slot, CharacterSheet.Kind.SUPER)],
+		["Level ultimates", c.skill_picks_owed(CharacterSheet.Kind.ULTIMATE, rules), "pick",
+			"1 every %d levels" % rules.ultimate_every_levels, _start_pick.bind(slot, CharacterSheet.Kind.ULTIMATE)],
+	]
+	for row in rows:
+		var b := _button(_body, "%s: %d %s%s   (%s)" % [row[0], row[1], row[2], "" if row[1] == 1 else "s", row[3]], row[4])
+		b.disabled = row[1] <= 0
+		if first == null and not b.disabled:
+			first = b
 	var reset := _button(_body, "Reset points", func(): _start_respend(slot))
 	reset.tooltip_text = "Take back all %d stat points and spend them again (free; Skills stay)" % CharacterSheet.points_at(c.picked(), rules)
 	_button(_body, "Skill trees", _show_trees.bind(CharacterSheet.Kind.SPECIAL))
-	var leave := _button(_body, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
+	_button(_footer, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
 	(first if first else reset).grab_focus()
 	_draft = CharacterSheet.from_dict(c.to_dict())
 	_show_side(_draft.fighter_stats(BASE))
@@ -498,7 +533,7 @@ func _show_trainer(slot: int) -> void:
 func _show_trees(kind: CharacterSheet.Kind, selected: ActionData = null) -> void:
 	var c: CharacterSheet = roster.slots[_slot]
 	_start_page(Page.TREES, "%s: Skill trees" % c.name)
-	_box.custom_minimum_size = BOX_SIZE_WITH_SIDE
+	_size_box(BOX_SIZE_WITH_SIDE)
 	var kinds := HBoxContainer.new()
 	kinds.add_theme_constant_override("separation", 8)
 	_body.add_child(kinds)
@@ -533,7 +568,7 @@ func _show_trees(kind: CharacterSheet.Kind, selected: ActionData = null) -> void
 		if c.reset_all_trees() > 0:
 			roster.save()
 			_show_trees(kind))
-	_button(row, "Back to the Trainer  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_trainer.bind(_slot))
+	_button(_footer, "Back to the Trainer  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_trainer.bind(_slot))
 
 
 ## Back to the courtyard.
@@ -594,8 +629,10 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 		_text("Spend all %d stat points again (%d left). Skills you have learned stay, but one whose stats you no longer meet stays locked." % [
 			CharacterSheet.points_at(_draft.level, rules), left])
 	else:
-		_text("Level %d. Spend %d stat point%s (%d left)." % [_draft.level, rules.stat_points_per_level,
-			"" if rules.stat_points_per_level == 1 else "s", left])
+		var owed := left
+		for n in _added:
+			owed += n
+		_text("Level %d. Spend your %d stat point%s (%d left)." % [_draft.level, owed, "" if owed == 1 else "s", left])
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 12)
@@ -632,14 +669,10 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 	var before := _draft.to_preset(CATALOG.presets, BASE)
 	_draft.stats = now
 	_show_side_numbers(before, after, "Character: %s" % ("change from the start" if _added.any(func(n): return n > 0) else "numbers"))
-	var unlocks := [] if _respend else CharacterSheet.unlocks_at(_draft.level, rules)
-	if not unlocks.is_empty():
-		_text("Then choose: %s." % ", ".join(unlocks.map(func(k): return "a " + CharacterSheet.KIND_NAMES[k])))
-	var confirm := _button(_body, "Confirm points" if _respend else "Confirm level %d" % _draft.level,
-		_finish_respend if _respend else _after_stats)
+	var confirm := _button(_footer, "Confirm points", _finish_respend if _respend else _finish_stats)
 	confirm.disabled = left > 0
-	_button(_body, "Help: what each stat does", _show_help.bind(Page.STATS))
-	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
+	_button(_footer, "Help: what each stat does", _show_help.bind(Page.STATS))
+	_button(_footer, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	if focus == null or focus.disabled:
 		focus = confirm if not confirm.disabled else null
 	if focus == null:
@@ -695,17 +728,20 @@ func _change(stat: int, step: int, plus: bool) -> void:
 	_show_stats(stat, plus)
 
 
-func _after_stats() -> void:
-	_pending = CharacterSheet.unlocks_at(_draft.level, rules)
-	_next_offer()
+## The stat points are kept (the character keeps its level, XP and Skills).
+func _finish_stats() -> void:
+	_draft.picked_level = -1
+	roster.slots[_slot] = _draft
+	roster.save()
+	_after_step()
 
 
 func _next_offer() -> void:
 	if _pending.is_empty():
-		_finish_level()
+		_finish_pick()
 		return
 	var kind: CharacterSheet.Kind = _pending[0]
-	_offer = _saved().offer_for(_draft.level, kind)
+	_offer = _saved().offer_for(_draft.next_pick_level(kind, rules), kind)
 	if _offer.is_empty():
 		_roll(kind, [])
 	_show_offer(kind)
@@ -724,7 +760,7 @@ func _roll(kind: CharacterSheet.Kind, skip: Array[ActionData]) -> void:
 	_offer = SkillOffers.roll(_pool(kind), s, known, rules.offer_choices, rng, rules)
 	if _offer.is_empty() and not skip.is_empty():
 		_offer = SkillOffers.roll(_pool(kind), s, _draft.learned(kind), rules.offer_choices, rng, rules)
-	_saved().set_offer(_draft.level, kind, _offer)
+	_saved().set_offer(_draft.next_pick_level(kind, rules), kind, _offer)
 	roster.save()
 
 
@@ -743,7 +779,7 @@ func _pool(kind: CharacterSheet.Kind) -> Array[ActionData]:
 
 func _show_offer(kind: CharacterSheet.Kind) -> void:
 	var kind_name: String = CharacterSheet.KIND_NAMES[kind]
-	_start_page(Page.OFFER, "%s: level %d" % [_draft.name, _draft.level])
+	_start_page(Page.OFFER, "%s: %s pick" % [_draft.name, kind_name.to_lower()])
 	var s := _draft.fighter_stats()
 	var geared := _draft.to_preset(CATALOG.presets, BASE)
 	_show_side(s, kind)
@@ -777,14 +813,14 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 		if first == null:
 			first = b
 	var upgradable := _draft.learned(kind).filter(func(a: ActionData): return _draft.can_upgrade(a))
-	var upgrade := _button(_body, "Upgrade one of your %ss instead  (%d with a tree to grow)" % [kind_name, upgradable.size()],
+	var upgrade := _button(_footer, "Upgrade one of your %ss instead  (%d with a tree to grow)" % [kind_name, upgradable.size()],
 		_show_upgrade.bind(kind))
 	upgrade.disabled = upgradable.is_empty()
-	var reroll := _button(_body, "Reroll  (%d of %d %s rerolls left)" % [left,
+	var reroll := _button(_footer, "Reroll  (%d of %d %s rerolls left)" % [left,
 		CharacterSheet.rerolls_for(kind, rules), kind_name], _reroll.bind(kind))
 	reroll.disabled = left <= 0
-	_button(_body, "Help: your options and what Skills are for", _show_help.bind(Page.OFFER, kind))
-	_button(_body, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
+	_button(_footer, "Help: your options and what Skills are for", _show_help.bind(Page.OFFER, kind))
+	_button(_footer, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	first.grab_focus()
 
 
@@ -832,7 +868,7 @@ func _skill_card(skill: ActionData, info: String, damage := "") -> Button:
 ## `kind` stronger instead of learning a new one.
 func _show_upgrade(kind: CharacterSheet.Kind) -> void:
 	_start_page(Page.UPGRADE, "%s: upgrade a %s" % [_draft.name, CharacterSheet.KIND_NAMES[kind]])
-	_box.custom_minimum_size = BOX_SIZE_WITH_SIDE
+	_size_box(BOX_SIZE_WITH_SIDE)
 	var view := SkillTreeView.new()
 	view.custom_minimum_size = Vector2(0, 540)
 	view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -857,24 +893,31 @@ func _picked(skill: ActionData) -> void:
 	_next_offer()
 
 
-func _finish_level() -> void:
-	_draft.clear_offers()
-	# The draft stood at the level being picked; the character is as high as
-	# the XP took them.
-	var earned := _saved().level
-	_draft.picked_level = _draft.level
-	_draft.level = maxi(earned, _draft.level)
+## The pick is made: saved at once. Another pick of the same kind follows while
+## any are owed; otherwise back to the Trainer (or the gear pages at level 30).
+func _finish_pick() -> void:
+	var kind := _pick_kind
+	_draft.skill_picks[kind] += 1
+	_draft.clear_offer(kind)
 	roster.slots[_slot] = _draft
 	roster.save()
-	if _draft.picked_level >= rules.max_level:
+	if _draft.skill_picks_owed(kind, rules) > 0:
+		_start_pick(_slot, kind)
+	else:
+		_after_step()
+
+
+## A stat or Skill step is done: at the top level with nothing left, the gear
+## pages open once; otherwise back to the Trainer.
+func _after_step() -> void:
+	var c := _saved()
+	if c.level >= rules.max_level and not c.has_pending(rules):
 		_open_gear(_slot)
-	elif _draft.levels_to_pick() > 0:
-		_start_level(_slot)
 	else:
 		_show_leveled()
 
 
-## The levels are all picked: back to the Trainer (or the Kingdom's slots).
+## Back to the Trainer (or the Kingdom's slots).
 func _show_leveled() -> void:
 	if _from_trainer:
 		_show_trainer(_slot)
@@ -1146,10 +1189,18 @@ func _start_page(page: Page, title: String) -> void:
 		shown = _draft if _draft != null else (roster.slots[_slot] if roster and _slot >= 0 and _slot < roster.slots.size() else null)
 	_header.show_character(shown)
 	_side.visible = false
-	_box.custom_minimum_size = BOX_SIZE
-	for child in _body.get_children():
-		_body.remove_child(child)
-		child.queue_free()
+	_size_box(BOX_SIZE)
+	for holder in [_body, _footer]:
+		for child in holder.get_children():
+			holder.remove_child(child)
+			child.queue_free()
+
+
+## Sets the page box's size, never taller than the window, so the header and the
+## footer buttons stay in view on a short window (the page itself scrolls).
+func _size_box(wanted: Vector2) -> void:
+	var window := get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+	_box.custom_minimum_size = Vector2(wanted.x, minf(wanted.y, maxf(window.y - 24.0, 320.0)))
 
 
 func _text(s: String) -> Label:
@@ -1268,7 +1319,7 @@ func _build_side(row: HBoxContainer) -> void:
 func _show_side(s: FighterStats, only_kind := -1) -> void:
 	_side.visible = true
 	_side.custom_minimum_size.x = SIDE_WIDTH
-	_box.custom_minimum_size = BOX_SIZE_WITH_SIDE
+	_size_box(BOX_SIZE_WITH_SIDE)
 	_clear_side()
 	_side_title.text = "Your Skills" if only_kind < 0 else "Your %ss" % CharacterSheet.KIND_NAMES[only_kind]
 	var any := false
@@ -1316,7 +1367,7 @@ func _clear_side() -> void:
 func _show_side_numbers(before: FighterStats, after: FighterStats, title := "Character") -> void:
 	_side.visible = true
 	_side.custom_minimum_size.x = SIDE_WIDTH_STATS
-	_box.custom_minimum_size = BOX_SIZE_STATS
+	_size_box(BOX_SIZE_STATS)
 	_clear_side()
 	_side_title.text = title
 	var panel := CharacterStatsPanel.new()
@@ -1349,14 +1400,14 @@ func _banner_text(c: CharacterSheet) -> String:
 	for kind in CharacterSheet.Kind.values():
 		counts.append("%d %s" % [c.learned(kind).size(), CharacterSheet.KIND_NAMES[kind]])
 	return "%s   Lv %d %s%s\n%s" % [c.name, c.level, archetype.display_name if archetype else "",
-		"   +%d" % c.levels_to_pick() if c.levels_to_pick() > 0 else "", "   ".join(counts)]
+		"   (Trainer waits)" if c.has_pending(rules) else "", "   ".join(counts)]
 
 
 func _summary(c: CharacterSheet) -> String:
 	var lines := PackedStringArray()
 	var archetype := ARCHETYPES.find(c.archetype)
 	lines.append("%s, level %d%s%s" % [c.name, c.level, " %s" % archetype.display_name if archetype else "",
-		"   (%d level%s to pick)" % [c.levels_to_pick(), "" if c.levels_to_pick() == 1 else "s"] if c.levels_to_pick() > 0 else ""])
+		"   (points or picks wait at the Trainer)" if c.has_pending(rules) else ""])
 	var stats := PackedStringArray()
 	for k in c.stats.size():
 		if c.stats[k] > 0:
