@@ -28,7 +28,7 @@ Presets:
 
 - Sim: `AutoFlags` (the bits and presets), `SimInput.auto_flags` (the mask travels in **every tick's input**, five bits after the card pick in `NetInput`, kept by a prediction), `FighterState.auto_flags`, `AutoCombat.fill` (generalised from Survivor mode; `SimConfig.auto_combat` is gone). Because it is in the input, Online descents, Survivors parties and rollback duels all agree, and **a change mid run takes effect the next tick**.
 - Game: `AutoSettings` (the account's mask, saved as `combat.cfg` in the account's save folder, read by `InputBindings.sim_input`), `CombatOptionsPage` (presets and checkboxes), the **Settings tabs** (`SettingsPage` is a tab container: Audio, Display, Controls, Combat options; LB / RB switch tabs) and the **Combat Master**.
-- **The Combat Master** (`combat_master.gd`, drawn by `CourtyardPainter._draw_combat_master`, idle motion `NpcMotion` `combat_master`): an NPC between the well and the training pen. Speak to him to open the same page as a modal; it can be changed mid run from the Esc menu's Settings too. Not solid, no server spot (the setting is local).
+- **The Trainer's Combat options page** (2026-11-02, Ricardo's streamlining round 3: the Combat Master NPC, his stop and sign went; `combat_master.gd` is deleted): the Trainer's page has a **Combat options** button next to his level buttons, opening the same `CombatOptionsPage` as the Settings tab (`CharactersScreen.Page.COMBAT`, `_show_combat_options`). Saved at once; Esc or Back returns to the Trainer. The Esc menu and the Settings tab stay.
 
 ## Survivor mode
 
@@ -36,4 +36,4 @@ Survivors stays a run type (cards, soul shards, exit gate, loot). It no longer h
 
 ## Not built (see docs/todo.md)
 
-A Kingdom tour stop for the Combat Master; syncing the setting to the server vault (it is per account on the device, not yet per signed-in account on other devices); a Tutorial lesson.
+A Kingdom tour mention of the Trainer's Combat options (the Combat Master stop is gone); syncing the setting to the server vault (it is per account on the device, not yet per signed-in account on other devices); a Tutorial lesson.

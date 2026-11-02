@@ -3,7 +3,7 @@
 Ricardo: menus are inconsistent, about half show no character at all and the stats are nowhere. This is the shared frame every menu uses.
 
 ## The audit (2026-11-01)
-- Only the Armory showed the character's numbers. The Kingdom Bank, Gemsmith, Celestial Blacksmith and Gatekeeper showed a name or gold in a title, nothing else; Helper, Quests, Combat Master, Herald and the Warden's desk showed nothing.
+- Only the Armory showed the character's numbers. The Kingdom Bank, Gemsmith, Celestial Blacksmith and Gatekeeper showed a name or gold in a title, nothing else; Helper, Quests, Herald and the Warden's desk showed nothing.
 - Each menu built its own title row, its own Close button wording and its own tab buttons.
 
 ## The frame (what well-regarded RPG menus do: Diablo, Path of Exile, Elden Ring, Hades, Dark Souls)
@@ -15,7 +15,7 @@ Ricardo: menus are inconsistent, about half show no character at all and the sta
 
 ## Built
 - `MenuHeader` (`scripts/game/menu_header.gd`, `tests/test_menu_header.gd`): Kingdom Bank, Gemsmith, Celestial Blacksmith, Gatekeeper.
-- Also the Helper, Quest log, Combat Master, Herald and Warden (the courtyard hands them the character).
+- Also the Helper, Quest log, Herald and Warden (the courtyard hands them the character).
 
 - The Characters screen's character pages and the dungeon Esc menu; the Online courtyard shares the courtyard menu.
 - A long name is clipped in the strip (full name in the tooltip) so Close stays on screen (checked with `tools/menu_header_check.gd`).

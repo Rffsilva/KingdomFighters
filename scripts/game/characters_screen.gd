@@ -28,7 +28,7 @@ const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 const Glossary := preload("res://scripts/game/glossary.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
-enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, STATS, OFFER, UPGRADE, KIT, TREES, WEAPONS, ARMOR, SKILLS, DONE, HELP }
+enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, COMBAT, STATS, OFFER, UPGRADE, KIT, TREES, WEAPONS, ARMOR, SKILLS, DONE, HELP }
 
 ## The panel's size, and with the side panel of learned Skills.
 ## The width of a slot's Create, Rename, Appearance and Delete buttons.
@@ -67,6 +67,8 @@ var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new
 var rng := RandomNumberGenerator.new()
 
 var _page := Page.SLOTS
+## The Trainer's Combat options page while it is showing (tests read it).
+var combat_page: CombatOptionsPage
 ## Opened by the courtyard's Trainer: leaving goes back to the courtyard.
 var _from_trainer := false
 ## The stat page is the Trainer's Reset points: respending every point of the
@@ -185,6 +187,8 @@ func _input(event: InputEvent) -> void:
 			_leave_slots()
 		Page.TRAINER:
 			_leave_trainer()
+		Page.COMBAT:
+			_show_trainer(_slot)
 		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
 			# Gear changes are saved only by the Skills page's Save.
 			_stop_level()
@@ -522,10 +526,26 @@ func _show_trainer(slot: int) -> void:
 	var reset := _button(_body, "Reset points", func(): _start_respend(slot))
 	reset.tooltip_text = "Take back all %d stat points and spend them again (free; Skills stay)" % CharacterSheet.points_at(c.picked(), rules)
 	_button(_body, "Skill trees", _show_trees.bind(CharacterSheet.Kind.SPECIAL))
+	_button(_body, "Combat options", _show_combat_options)
 	_button(_footer, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
 	(first if first else reset).grab_focus()
 	_draft = CharacterSheet.from_dict(c.to_dict())
 	_show_side(_draft.fighter_stats(BASE))
+
+
+## The Combat options at the Trainer (2026-11-02, the Combat Master's menu moved
+## here): which kinds of attack the game fires for you, the same page as the
+## Settings' Combat options tab. Saved at once as the account's setting.
+func _show_combat_options() -> void:
+	var c: CharacterSheet = roster.slots[_slot]
+	_start_page(Page.COMBAT, "The Trainer: combat options")
+	_text("\"Fight how you like. Tell me what the game should swing for you, and what stays in your hands. Block and parry are always yours.\"")
+	var page := CombatOptionsPage.new()
+	combat_page = page
+	_body.add_child(page)
+	_button(_footer, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_trainer.bind(_slot))
+	page.preset_buttons[AutoFlags.MANUAL].grab_focus()
+	_header.show_character(c)
 
 
 ## The character's Skill upgrade trees at the Trainer: read them, take a tree
@@ -1186,7 +1206,7 @@ func _start_page(page: Page, title: String) -> void:
 	_title.text = title
 	# The character in play shows on every page that has one.
 	var shown: CharacterSheet = null
-	if page in [Page.TRAINER, Page.STATS, Page.OFFER, Page.UPGRADE, Page.KIT, Page.TREES, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.DONE]:
+	if page in [Page.TRAINER, Page.COMBAT, Page.STATS, Page.OFFER, Page.UPGRADE, Page.KIT, Page.TREES, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.DONE]:
 		shown = _draft if _draft != null else (roster.slots[_slot] if roster and _slot >= 0 and _slot < roster.slots.size() else null)
 	_header.show_character(shown)
 	_side.visible = false

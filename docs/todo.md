@@ -22,7 +22,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
 ## Combat options (built 2026-11-01, design: [design/combat-options.md](design/combat-options.md))
-- [ ] **Combat options follow-ups** (added 2026-11-01, thread "Add Combat options automation and settings tabs"): a Kingdom tour stop for the Combat Master; sync the setting (`combat.cfg`) through the server vault so a signed-in account has it on every device; a Tutorial lesson (the lessons are always manual today); tune the heal threshold (70% Health) and the 460 px range, Proposed.
+- [ ] **Combat options follow-ups** (added 2026-11-01, thread "Add Combat options automation and settings tabs"): a Kingdom tour line for the Trainer's Combat options (the Combat Master NPC went 2026-11-02); sync the setting (`combat.cfg`) through the server vault so a signed-in account has it on every device; a Tutorial lesson (the lessons are always manual today); tune the heal threshold (70% Health) and the 460 px range, Proposed.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
 ## Survivor mode (see [design/survivors.md](design/survivors.md))

@@ -17,6 +17,7 @@ const Yard := preload("res://scripts/game/online_courtyard.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const MAIN_MENU := "res://scenes/main_menu.tscn"
+const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
 
 ## A room code to fill in as soon as the screen opens (from ?world= in the link).
 static var pending_code := ""
@@ -184,6 +185,7 @@ func _build_ui() -> void:
 		_kingdoms.vault = vault
 		_kingdoms.enter_requested.connect(_pick_character)
 		_kingdoms.closed.connect(_leave)
+		_kingdoms.versus_requested.connect(open_online_versus)
 		root.add_child(_kingdoms)
 		return
 	_host_button = _button(start, "Host a server", _host)
@@ -205,6 +207,7 @@ func _build_ui() -> void:
 	TextPrompt.attach(_code_edit, "Server code")
 	start.add_child(_code_edit)
 	_join_button = _button(start, "Join with code", _join)
+	_button(start, "Online Versus", open_online_versus)
 	_button(start, "Back", _leave)
 	_build_waiting(root)
 
@@ -404,6 +407,13 @@ func _drop_link() -> void:
 		link.close()
 		link = null
 	transport.close()
+
+
+## Online Versus (a 1 vs 1 room with a friend, no account) is a button of the
+## lobby since 2026-11-02; it used to be a Battle entry.
+func open_online_versus() -> void:
+	_drop_link()
+	get_tree().change_scene_to_file(ONLINE_VERSUS)
 
 
 func _leave() -> void:

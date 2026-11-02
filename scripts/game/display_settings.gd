@@ -6,6 +6,7 @@ extends VBoxContainer
 
 var shake_check: CheckButton
 var fullscreen_check: CheckButton
+var gauges_check: CheckButton
 var timing_checks := {}
 
 
@@ -21,6 +22,12 @@ func _ready() -> void:
 	fullscreen_check.button_pressed = is_fullscreen()
 	fullscreen_check.toggled.connect(set_fullscreen)
 	add_child(fullscreen_check)
+	gauges_check = CheckButton.new()
+	gauges_check.text = "Show every gauge (Barrier, poise, Delayed damage)"
+	gauges_check.tooltip_text = "Off: the Health bar's extras show only while they hold something. On: their empty slots stay on screen."
+	gauges_check.button_pressed = ViewSettings.gauges_forced()
+	gauges_check.toggled.connect(ViewSettings.set_all_gauges)
+	add_child(gauges_check)
 	var timing_label := Label.new()
 	timing_label.text = "Attack timing: show for"
 	add_child(timing_label)

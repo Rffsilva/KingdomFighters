@@ -3283,7 +3283,7 @@ func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: C
 		draw_rect(Rect2(pos + Vector2(size.x * (value - pending) / max_value, 0), Vector2(size.x * pending / max_value, size.y)),
 			STYLE.staggered)
 	_text(pos + Vector2(6, 14), "%s  %d / %d" % [label, value, max_value], 14)
-	if staggered > 0:
+	if staggered > 0 or ViewSettings.gauges_forced():
 		_text(pos + Vector2(140, -6), "Delayed %d" % staggered, 13, STYLE.staggered.lightened(0.5))
 
 
@@ -3301,7 +3301,7 @@ func _draw_stagger(bar: Rect2, f: FighterState) -> void:
 ## The poise bar: a thin band under the Health bar at `pos`, while it holds
 ## anything.
 func _draw_poise(pos: Vector2, f: FighterState) -> void:
-	if f.poise_milli <= 0:
+	if f.poise_milli <= 0 and not ViewSettings.gauges_forced():
 		return
 	var size := Vector2(240, 4)
 	draw_rect(Rect2(pos + Vector2(0, 19), size), Color(STYLE.ink, 0.8))
@@ -3311,7 +3311,7 @@ func _draw_poise(pos: Vector2, f: FighterState) -> void:
 ## Arcane armor's Barrier: a band over the top of the Health bar at `pos`,
 ## with its value.
 func _draw_barrier(pos: Vector2, f: FighterState) -> void:
-	if f.max_barrier() <= 0:
+	if f.max_barrier() <= 0 or (f.barrier() <= 0 and not ViewSettings.gauges_forced()):
 		return
 	var width := 240.0 * f.barrier() / f.max_barrier()
 	draw_rect(Rect2(pos - Vector2(0, 2), Vector2(width, 7)), STYLE.barrier)
