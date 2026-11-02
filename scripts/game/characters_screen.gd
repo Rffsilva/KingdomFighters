@@ -371,7 +371,7 @@ func _show_kit() -> void:
 	for skill in _kit_archetype.shelf(kind):
 		if skill in _kit_picks:
 			continue
-		var b := _skill_card(skill, "%s %s" % [ActionData.skill_class_name(skill.required_class), kind_name], SkillReadout.text(skill, geared, CONFIG))
+		var b := _skill_card(skill, "%s %s" % [ActionData.skill_class_name(skill.required_class), kind_name], SkillReadout.text(skill, geared, CONFIG), null, true)
 		b.pressed.connect(_kit_pick.bind(skill))
 		_body.add_child(b)
 		if first == null:
@@ -640,10 +640,7 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 	_body.add_child(grid)
 	var focus: Button = null
 	for k in CharacterSheet.STAT_NAMES.size():
-		var label := Label.new()
-		label.text = CharacterSheet.STAT_NAMES[k]
-		label.custom_minimum_size = Vector2(220, 0)
-		grid.add_child(label)
+		grid.add_child(StatMarks.named(k, CharacterSheet.STAT_NAMES[k]))
 		var value := Label.new()
 		value.text = str(_draft.stats[k]) + ("  (+%d)" % _added[k] if _added[k] > 0 else "")
 		value.custom_minimum_size = Vector2(110, 0)
@@ -800,12 +797,10 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	_text("Learn a new %s, or upgrade one you have." % kind_name)
 	var first: Button = null
 	for skill in _offer:
-		var needs := skill.requirements_text()
 		var missing := SkillOffers.missing_points(skill, s)
-		var b := _skill_card(skill, "%s%s%s" % [
+		var b := _skill_card(skill, "%s%s" % [
 			ActionData.skill_class_name(skill.required_class),
-			" · needs " + needs if needs != "" else "",
-			"  (%d short, locked)" % missing if missing > 0 else ""], SkillReadout.text(skill, geared, CONFIG))
+			"  (%d short, locked)" % missing if missing > 0 else ""], SkillReadout.text(skill, geared, CONFIG), s)
 		b.tooltip_text = "%d tickets of %d in the offer raffle: a ticket per point in the stats it needs, minus %d per point short." % [
 			SkillOffers.weight(skill, s, rules), total, rules.offer_missing_point_penalty]
 		b.pressed.connect(_picked.bind(skill))
@@ -826,7 +821,10 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 
 ## A button showing a Skill: its name, `info`, what it does and its star
 ## chart.
-func _skill_card(skill: ActionData, info: String, damage := "") -> Button:
+## With `stats` the card shows the Skill's stat requirements as icon chips, red
+## for what the character lacks (StatMarks); `waived` for starter picks, whose
+## requirements are not checked.
+func _skill_card(skill: ActionData, info: String, damage := "", stats: FighterStats = null, waived := false) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(0, 184)
 	var pad := MarginContainer.new()
@@ -852,6 +850,9 @@ func _skill_card(skill: ActionData, info: String, damage := "") -> Button:
 	var title := _small(words, skill.display_name, 20)
 	title.add_theme_color_override("font_color", STYLE.grace)
 	_small(words, info, 14).add_theme_color_override("font_color", STYLE.grace_pale)
+	var reqs := StatMarks.requirements_of(skill)
+	if not reqs.is_empty():
+		words.add_child(StatMarks.row(reqs, stats, 14, waived))
 	if SkillPurposes.id_for(skill) != "":
 		_small(words, "Purpose: " + SkillPurposes.name_for(skill), 14).add_theme_color_override("font_color", STYLE.grace)
 	_small(words, skill.description, 15)
@@ -1347,8 +1348,10 @@ func _show_side(s: FighterStats, only_kind := -1) -> void:
 			entry.add_child(words)
 			_small(words, a.display_name, 16).add_theme_color_override("font_color",
 				STYLE.grace if met else STYLE.health)
-			_small(words, "%s · %s%s" % [ActionData.skill_class_name(a.required_class),
-				"requires " + needs if needs != "" else "no requirements", "" if met else " (locked: not met)"], 13)
+			_small(words, "%s%s" % [ActionData.skill_class_name(a.required_class),
+				"" if needs != "" else " · no requirements"], 13)
+			if needs != "":
+				words.add_child(StatMarks.row(StatMarks.requirements_of(a), s, 13, a in s.free_skills))
 			_small(words, a.description, 13).add_theme_color_override("font_color", STYLE.staggered)
 	if not any:
 		_small(_side_body, "None yet. Specials come every %d levels, Supers every %d, Ultimates every %d." % [

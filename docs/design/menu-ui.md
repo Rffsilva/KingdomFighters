@@ -25,3 +25,7 @@ Portrait layouts: phones are landscape only since 2026-10-27 (`window/handheld/o
 
 ## To hand-check
 A real gamepad (View opens Stats, B closes it), one menu on the web build, one menu on a phone in landscape.
+
+## Stat icons and requirement chips (built 2026-11-02, Ricardo)
+
+One look for the stats in every menu (`StatMarks`, `tests/test_stat_marks.gd`): Strength orange, Intelligence blue, Dexterity green, Spirit violet, Speed cyan, each with its mark icon. A requirement shows as an icon chip ("Str 12"); the ones the character meets read in the normal text color, the ones it misses are **red and show what you have** ("Str 7/12"). Built into: Skill offer cards and the starter-kit cards (starter picks waive requirements, nothing red), the learned-Skills side list, the level-up stat rows (icon and color per stat), the Armory's detail under every weapon, armor piece and Skill, and the Survive run's stat cards. A menu that needs to show a requirement calls `StatMarks.row`, never prints "Str 12" itself. Not yet: the Kingdom Bank tiles, the creator's weapon line, the Training Room drop-downs and the Glossary text still print requirements as words (see docs/todo.md).
