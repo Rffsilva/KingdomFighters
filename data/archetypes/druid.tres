@@ -26,6 +26,7 @@ id = &"druid"
 display_name = "Druid"
 description = "Strength and Intelligence. Wild magic in bark and antler: armor and a Barrier."
 starting_stats = Array[int]([3, 3, 0, 0, 0, 0])
+recommended_stats = Array[int]([30, 30, 0, 0, 10, 10, 20])
 weapons = Array[ExtResource("1_weapon")]([ExtResource("2_elderthorn_spear"), null])
 armor = Array[ExtResource("1_armor")]([ExtResource("3_light_helm"), ExtResource("4_light_gloves"), ExtResource("5_light_chest"), ExtResource("6_light_pants")])
 starter_specials = Array[ExtResource("sk_action")]([ExtResource("sk_special_0"), ExtResource("sk_special_1"), ExtResource("sk_special_2"), ExtResource("sk_special_3")])

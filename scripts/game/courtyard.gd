@@ -230,9 +230,10 @@ func _ready() -> void:
 	add_child(menu)
 	var at := arrive_at
 	arrive_at = &""
+	_loot_queue = RunLoot.take()
+	_wear_bare_slots()
 	start(at)
 	check_quests()
-	_loot_queue = RunLoot.take()
 	# One frame later: a menu made visible while the scene builds has not been laid out yet.
 	_show_next_loot.call_deferred()
 	if tour_offered() != null and KingdomTour.should_offer():
@@ -736,6 +737,19 @@ func _on_chest_kingdom_requested() -> void:
 	_open_bank()
 
 
+## Auto equip (2026-11-02): a bare slot the run's gear has a piece for gets the
+## best wearable one; the summary says so.
+func _wear_bare_slots() -> void:
+	if character == null:
+		return
+	for entry in _loot_queue:
+		if entry.result.sold.size() >= entry.loot.gear.size():
+			continue
+		var worn: Array[String] = chest.equip_bare_from(roster, CharactersScreen.courtyard_slot, entry.loot)
+		if not worn.is_empty():
+			entry["note"] = (str(entry.note) + "\n" if str(entry.note) != "" else "") + "Wearing now: " + ", ".join(worn)
+
+
 ## Shows the next run's loot summary, if any is waiting (the world waits behind it).
 func _show_next_loot() -> void:
 	if _loot_queue.is_empty():
@@ -746,7 +760,7 @@ func _show_next_loot() -> void:
 	get_tree().paused = pause_in_menu
 	if not entry.loot.gear.is_empty() or entry.loot.gold > 0:
 		SoundPlayer.sfx(&"chest_open")
-	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note)
+	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note, character)
 
 
 func _on_loot_summary_closed() -> void:

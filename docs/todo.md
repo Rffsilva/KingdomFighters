@@ -126,6 +126,9 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Progression and the Trainer (see [design/progression.md](design/progression.md#the-trainer-built-2026-10-25))
 - [x] **The Trainer** (built 2026-10-25): an NPC at his own rack in the courtyard where levels are picked (stat points, Skill offers) and **Reset points** respends every stat point for free; Skills are never reset. See [design/progression.md](design/progression.md#the-trainer-built-2026-10-25).
 - [x] **Trainer: four level buttons** (built 2026-11-02, Ricardo): Level stats / specials / supers / ultimates, each with what is owed and its rate (6 per level, 1 per 3, 5 and 10); picks counted per kind (`CharacterSheet.skill_picks`), old saves migrate; pinned footer for short windows. See [design/progression.md](design/progression.md#the-trainer-built-2026-10-25). Not hand-checked on screen yet (Ricardo's Mac): short window, gamepad focus across the four buttons.
+- [x] **Recommended level-up** (built 2026-11-02, streamlining round 3 idea 3, Proposed numbers): per archetype stat spread, Recommended button, per character Auto-spend, starred Skill offer. See [design/progression.md](design/progression.md#the-trainer-built-2026-10-25).
+- [ ] **Recommended build: check on screen and tune the spreads**: the 10 spreads (`recommended_stats`) are Claude's proposal and the Recommended/Auto-spend pages and the star have not been seen in the running game yet. A hand check on the Mac, then tune with the user.
+  **Status:** on request · **Size:** S · **Waiting for:** the user's check
 - [ ] **A gold price for Reset points**: reset is free for now (_Proposed_); a cost in gold (e.g. per level picked) can be added, with the number in data (a `StatRules` or `data/loot_config.tres` knob) and the gold taken from the account chest like the Gemsmith's prices. (added 2026-10-25, Trainer thread; design: [progression.md](design/progression.md#the-trainer-built-2026-10-25))
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** Should resetting stat points cost gold? Recommended: keep it free while the game is in testing, and add a small price later if respeccing feels too cheap.
@@ -197,6 +200,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Ask:** what is a unique item: a named piece with a fixed gem set, or a special effect? Recommended: wait until dungeons are played; Legendaries may cover it.
 
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
+- [x] **Equip best and upgrade markers** (built 2026-11-02, streamlining round 3 idea 5): Equip best, a green arrow on better pieces (tier, then +level, then gems), Wearable only by default, auto equip of a bare slot from a run's loot, the arrow in the loot summary. See [design/equipment-and-loot.md](design/equipment-and-loot.md).
 - [x] **Merge polish** (built 2026-10-28, merge polish thread): `gem_merge` sound, a short flourish, worn pieces merge (taken off, second press), the count stays 3.
 - [ ] **Merge: how many pieces** (added 2026-10-28, merge polish thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#merge-decided-2026-10-28-numbers-proposed)): 3 pieces needed stays until play shows otherwise.
   **Status:** on request · **Size:** S · **Waiting for:** a balance pass asked for by Ricardo

@@ -55,6 +55,9 @@ var upgrades := {}
 ## Upgrade picks freed by resetting a tree and not spent yet, per kind (Kind
 ## order): the Trainer spends them in any tree of that kind.
 var upgrade_credits: Array[int] = [0, 0, 0]
+## Auto-spend (2026-11-02): the Trainer spends this character's stat points by
+## the archetype's recommended build (RecommendedBuild) as they are earned.
+var auto_spend := false
 ## Rerolls spent, per kind (Kind order).
 var rerolls_used: Array[int] = [0, 0, 0]
 ## The offers rolled for `offer_level` and not answered yet, by kind: kept
@@ -605,6 +608,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"supers": _paths(supers),
 		"ultimates": _paths(ultimates),
 		"rerolls_used": rerolls_used.duplicate(),
+		"auto_spend": auto_spend,
 		"upgrades": upgrades.duplicate(true),
 		"starter": _paths(starter),
 		"upgrade_credits": upgrade_credits.duplicate(),
@@ -674,6 +678,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	var used: Array = d.get("rerolls_used", [])
 	for k in mini(used.size(), c.rerolls_used.size()):
 		c.rerolls_used[k] = int(used[k])
+	c.auto_spend = bool(d.get("auto_spend", false))
 	c.starter = _skills(d.get("starter", []))
 	var credits: Array = d.get("upgrade_credits", [])
 	for k in mini(credits.size(), 3):
@@ -754,6 +759,7 @@ func to_code() -> String:
 	d.erase("quest_active")
 	d.erase("picked_level")
 	d.erase("rerolls_used")
+	d.erase("auto_spend")
 	d.erase("offer_level")
 	d.erase("offer_levels")
 	d.erase("skill_picks")

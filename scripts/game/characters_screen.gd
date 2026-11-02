@@ -499,7 +499,11 @@ func _show_trainer(slot: int) -> void:
 	_slot = slot
 	_respend = false
 	var c: CharacterSheet = roster.slots[slot]
+	var auto_spent := _auto_spend(c) if c.auto_spend else 0
 	_start_page(Page.TRAINER, "The Trainer: %s" % c.name)
+	if auto_spent > 0:
+		_text("Auto-spend put %d stat point%s on the %s build." % [auto_spent, "" if auto_spent == 1 else "s",
+			ARCHETYPES.find(c.archetype).display_name if ARCHETYPES.find(c.archetype) else "balanced"])
 	var waiting := c.has_pending(rules)
 	_text("\"Level %d, %d point%s spent. %s\"" % [c.level, c.spent_points(), "" if c.spent_points() == 1 else "s",
 		"Spend what you have earned." if waiting else "Nothing waits. Earn XP in the Dungeon."])
@@ -522,6 +526,7 @@ func _show_trainer(slot: int) -> void:
 	var reset := _button(_body, "Reset points", func(): _start_respend(slot))
 	reset.tooltip_text = "Take back all %d stat points and spend them again (free; Skills stay)" % CharacterSheet.points_at(c.picked(), rules)
 	_button(_body, "Skill trees", _show_trees.bind(CharacterSheet.Kind.SPECIAL))
+	_auto_toggle(_body)
 	_button(_footer, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
 	(first if first else reset).grab_focus()
 	_draft = CharacterSheet.from_dict(c.to_dict())
@@ -671,6 +676,11 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 	_show_side_numbers(before, after, "Character: %s" % ("change from the start" if _added.any(func(n): return n > 0) else "numbers"))
 	var confirm := _button(_footer, "Confirm points", _finish_respend if _respend else _finish_stats)
 	confirm.disabled = left > 0
+	var recommend := _button(_footer, "Recommended: spend the %d left like a %s" % [left, _archetype_name()], _recommend)
+	recommend.disabled = left <= 0
+	recommend.tooltip_text = "Spends the points left by the %s build (you can still change them with + and -)." % _archetype_name()
+	if not _respend:
+		_auto_toggle(_footer)
 	_button(_footer, "Help: what each stat does", _show_help.bind(Page.STATS))
 	_button(_footer, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
 	if focus == null or focus.disabled:
@@ -716,6 +726,51 @@ func _show_help(from: Page, kind := CharacterSheet.Kind.SPECIAL) -> void:
 	_body.add_child(label)
 	var back := _button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _help_back)
 	back.grab_focus()
+
+
+## The name of the draft's archetype for the Recommended button.
+func _archetype_name() -> String:
+	var a := ARCHETYPES.find(_draft.archetype)
+	return a.display_name if a != null else "balanced fighter"
+
+
+## Spends every point left by the archetype's recommended build.
+func _recommend() -> void:
+	var add := RecommendedBuild.spread(_draft.stats, _points_left(), RecommendedBuild.weights(_draft.archetype))
+	for k in add.size():
+		_added[k] += add[k]
+		_draft.stats[k] += add[k]
+	_show_stats(0, true)
+
+
+## The Auto-spend switch of the character in `_slot`: on, the Trainer spends
+## new stat points by the recommended build by itself.
+func _auto_toggle(parent: Control) -> CheckButton:
+	var toggle := CheckButton.new()
+	toggle.text = "Auto-spend stat points (recommended build)"
+	toggle.button_pressed = roster.slots[_slot].auto_spend
+	toggle.tooltip_text = "On: the Trainer spends this character's new stat points like the Recommended button, by itself. Reset points takes them back for free."
+	toggle.toggled.connect(func(on: bool):
+		roster.slots[_slot].auto_spend = on
+		roster.save()
+		if on and _page == Page.TRAINER:
+			_show_trainer(_slot))
+	parent.add_child(toggle)
+	return toggle
+
+
+## Auto-spend: the points the character owes go on the recommended build and are
+## saved. Returns how many were spent.
+func _auto_spend(c: CharacterSheet) -> int:
+	var owed := c.stat_points_owed(rules)
+	if owed <= 0:
+		return 0
+	var add := RecommendedBuild.spread(c.stats, owed, RecommendedBuild.weights(c.archetype))
+	for k in add.size():
+		c.stats[k] += add[k]
+	c.picked_level = -1
+	roster.save()
+	return owed
 
 
 func _change(stat: int, step: int, plus: bool) -> void:
@@ -799,10 +854,12 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	var left := _draft.rerolls_left(kind, rules)
 	_text("Learn a new %s, or upgrade one you have." % kind_name)
 	var first: Button = null
+	var star := RecommendedBuild.starred(_offer, s, _draft.archetype)
 	for skill in _offer:
 		var needs := skill.requirements_text()
 		var missing := SkillOffers.missing_points(skill, s)
-		var b := _skill_card(skill, "%s%s%s" % [
+		var b := _skill_card(skill, "%s%s%s%s" % [
+			"★ Recommended for your build · " if skill == star else "",
 			ActionData.skill_class_name(skill.required_class),
 			" · needs " + needs if needs != "" else "",
 			"  (%d short, locked)" % missing if missing > 0 else ""], SkillReadout.text(skill, geared, CONFIG))
