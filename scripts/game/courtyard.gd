@@ -145,6 +145,7 @@ func _ready() -> void:
 		return
 	view = ArenaView.new()
 	view.bindings = bindings
+	view.tips.enabled = true
 	view.show_hitboxes = false
 	view.plain_hud = true
 	# The castle is taller than the screen now: the camera follows up and down too.
@@ -605,14 +606,30 @@ func _resume_after_card() -> void:
 
 ## The spot (or the pen) the tour sends the player to now.
 func tour_target() -> Rect2i:
-	var stop: TourStop = TOUR.stops[tour_index]
-	var id := stop.spot
-	if id == &"pen":
+	return spot_area(TOUR.stops[tour_index].spot)
+
+
+## The ground of the spot `id` (a `CourtyardLayout.spots` id, or the pen), in
+## castle pixels; an empty rect for an id that is none of them.
+func spot_area(id: StringName) -> Rect2i:
+	if id == QuestGuide.PEN:
 		return LAYOUT.pen
 	for s in LAYOUT.spots():
 		if s.id == id:
 			return s.area
 	return Rect2i()
+
+
+## The stop the guide arrow points at (2026-11-02): the Trainer while levels wait,
+## else the tracked quest's stop (`QuestGuide`); "" with Hints off, in the pen,
+## during the tour (it has its own arrow), and once the player stands there.
+func guide_spot() -> StringName:
+	if tour_active or in_pen or character == null or not ViewSettings.hints_enabled():
+		return &""
+	var target := &"trainer" if character.has_pending() else QuestGuide.spot_for(character)
+	if target == &"" or spot.get("id", &"") == target:
+		return &""
+	return target
 
 
 func _open_gate() -> void:
@@ -726,7 +743,7 @@ func _show_next_loot() -> void:
 	get_tree().paused = pause_in_menu
 	if not entry.loot.gear.is_empty() or entry.loot.gold > 0:
 		SoundPlayer.sfx(&"chest_open")
-	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note)
+	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note, entry.get("lesson", ""))
 
 
 func _on_loot_summary_closed() -> void:
@@ -766,6 +783,11 @@ func check_quests() -> void:
 	var lines := QuestBook.tracker_lines(character, ctx)
 	_quest_title = lines[0]
 	_quest_lines = lines[1]
+	if character.has_pending():
+		var tip := Tips.take(&"level_waiting")
+		if tip != "":
+			_say(tip)
+			message_ticks = MESSAGE_TICKS * 2
 
 
 ## The menu's Quests button: the quest log.
@@ -868,6 +890,14 @@ func _go_offline() -> void:
 	pass
 
 
+## The "Next:" line under the quest note.
+func _guide_text(guide: StringName) -> String:
+	var line := QuestGuide.next_text(guide)
+	if guide == &"trainer" and character.has_pending():
+		line += ": you have levels to spend"
+	return line
+
+
 func _use_names() -> String:
 	return bindings.use_names()
 
@@ -898,6 +928,12 @@ func _draw_overlay() -> void:
 				Color(STYLE.bone, 0.8))
 	if tour_active and not in_pen:
 		_draw_tour()
+	else:
+		var guide := guide_spot()
+		if guide != &"":
+			_overlay.draw_string(_font, Vector2(340, 80), _guide_text(guide), HORIZONTAL_ALIGNMENT_LEFT, 640, 15,
+				STYLE.grace)
+			_draw_pointer(spot_area(guide))
 	if not in_pen:
 		if minimap == null:
 			minimap = CourtyardMinimap.new(LAYOUT)
@@ -936,7 +972,12 @@ func _draw_tour() -> void:
 		STYLE.grace_pale)
 	_overlay.draw_string(_font, Vector2(24, 650), "Talk to the Helper to end the tour.", HORIZONTAL_ALIGNMENT_LEFT,
 		-1, 14, Color(STYLE.bone, 0.7))
-	var area := tour_target()
+	_draw_pointer(tour_target())
+
+
+## A marker over `area` when it is on screen, else an arrow at the screen's
+## edge pointing toward it. Shared by the tour and the quest guide.
+func _draw_pointer(area: Rect2i) -> void:
 	var p := view.to_screen(area.get_center() * CombatSim.UNITS_PER_PX)
 	var bob := sin(Time.get_ticks_msec() / 200.0) * 6.0
 	var color := STYLE.grace

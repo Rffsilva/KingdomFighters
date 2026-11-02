@@ -170,6 +170,11 @@ var bounds := Rect2i()
 var camera := Vector2.ZERO
 ## Whether the player's HUD (bars, Skills bar, opponent) is drawn.
 var show_hud := true
+## The one line tips and the first runs' button legend (TipTracker): a scene
+## turns them on with `tips.enabled = true`, then `tips.start_run()`.
+var tips := TipTracker.new()
+## What the run's summary learns from (RunCoach): a scene turns it on with `coach.enabled = true`.
+var coach := RunCoach.new()
 ## Whether the HUD shows the second fighter's bar (the dungeon has many).
 var show_opponent := true
 ## The dungeon's ground, drawn live every frame in place of the floor texture
@@ -379,6 +384,9 @@ func play_late(events: Array[Dictionary]) -> void:
 
 func on_step(events: Array[Dictionary]) -> void:
 	_play_sounds(events)
+	if show_hud and not hud_only:
+		tips.observe(sim, hud_fighter, events)
+		coach.observe(sim, hud_fighter, events)
 	for p in _popups:
 		p.age += 1
 	_popups = _popups.filter(func(p): return p.age < POPUP_LIFE)
@@ -636,6 +644,9 @@ func _draw() -> void:
 		_draw_versus_hud()
 	_draw_combos()
 	_draw_hard_wave()
+	if show_hud:
+		tips.draw(self, _font, STYLE)
+		_draw_legend()
 	if banner != "":
 		var size := 72
 		var width := _title_font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
@@ -3179,6 +3190,22 @@ func _button_names(action: String) -> String:
 		return action
 	return "%s / %s" % [bindings.describe(InputBindings.Device.KEYBOARD, action),
 		bindings.describe(InputBindings.Device.GAMEPAD, action)]
+
+
+## The first runs' legend (Tips.LEGEND_RUNS): every button of the kit by name, in
+## two lines at the bottom, for a player who has not learned the pad yet.
+func _draw_legend() -> void:
+	if not tips.legend or bindings == null:
+		return
+	var rows := [
+		[["Combo", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]],
+		[["Special 1", "special_1"], ["Special 2", "special_2"], ["Super", "super"], ["Ultimate", "ultimate"]],
+	]
+	for r in rows.size():
+		var parts: Array[String] = []
+		for pair in rows[r]:
+			parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
+		_text(Vector2(20, 650 + r * 22), "     ".join(parts), 14, Color(STYLE.bone, 0.7))
 
 
 func _controls_text() -> String:

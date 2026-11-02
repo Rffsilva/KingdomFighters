@@ -875,6 +875,7 @@ func _skill_card(skill: ActionData, info: String, damage := "", stats: FighterSt
 		words.add_child(StatMarks.row(reqs, stats, 14, waived))
 	if SkillPurposes.id_for(skill) != "":
 		_small(words, "Purpose: " + SkillPurposes.name_for(skill), 14).add_theme_color_override("font_color", STYLE.grace)
+	_small(words, PlainText.skill(skill), 15).add_theme_color_override("font_color", STYLE.grace_pale)
 	_small(words, skill.description, 15)
 	if damage != "":
 		_small(words, damage, 14).add_theme_color_override("font_color", STYLE.grace_pale)

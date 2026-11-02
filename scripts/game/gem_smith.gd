@@ -108,6 +108,7 @@ func _ready() -> void:
 	_header.overlay_parent = self
 	header.add_child(_header)
 	_title = _header.title
+	_header.help_topic = help_topic_name()
 	var names := tab_names()
 	for t in names.size():
 		var b := _button(header, names[t], func(): show_tab(t))
@@ -278,6 +279,11 @@ func _tiles_in(node: Node) -> Array[ItemTile]:
 ## Every tile in the left list (the pieces, gems or jewels of the tab).
 func list_tiles() -> Array[ItemTile]:
 	return _tiles_in(_list)
+
+
+## The Glossary part the header's "?" opens (the Blacksmith and the Bank say their own).
+func help_topic_name() -> StringName:
+	return &"gems"
 
 
 func _title_text() -> String:

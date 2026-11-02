@@ -57,6 +57,10 @@ func _select(piece) -> void:
 	super(piece)
 
 
+func help_topic_name() -> StringName:
+	return &"gear_levels"
+
+
 func _title_text() -> String:
 	return "Celestial Blacksmith"
 
