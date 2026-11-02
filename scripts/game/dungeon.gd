@@ -535,6 +535,11 @@ func _go_up_online() -> void:
 	var online := run.online
 	if server_pays and VaultSync.service() != null:
 		VaultSync.service().refresh()
+	# The last player to walk out of an unfinished dungeon gives it up: it is not
+	# kept as a live dungeon the Gatekeeper keeps offering (a cut connection is
+	# still kept, that never comes through here). A won one waits for its chests.
+	if server_pays and runner != null and not runner.finished and online.ready and online.present().size() <= 1:
+		online.link.ask_server("CKPT|-")
 	online.link.leave_descent()
 	online.link.release_listeners()
 	var back: Dictionary = online.resume.duplicate()
