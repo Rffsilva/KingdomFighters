@@ -265,6 +265,11 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	_title_font = STYLE.title_font if STYLE.title_font else _font
 	if hud_only:
+		# No floor is drawn: the three nodes made with the view would never join
+		# the tree and nothing would free them.
+		_floor_sprite.free()
+		_floor.free()
+		_floor_viewport.free()
 		return
 	_floor_viewport.disable_3d = true
 	_floor_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
