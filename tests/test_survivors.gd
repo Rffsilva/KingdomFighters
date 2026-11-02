@@ -318,8 +318,27 @@ func _scene() -> void:
 	_check(scene._cards_root.visible and scene._hand.size() == RUN_CONFIG.cards, "a run level shows the cards")
 	scene.pick_card(0)
 	_check(not scene._cards_root.visible and scene.run.levels_waiting == 0, "picking a card goes on")
+	# Continue: a run kept mid way comes back the same.
+	SurvivorSave.path_override = "user://test_survivor_run.dat"
+	for n in 700:
+		scene._physics_process(0.0)
+	scene.save_run()
+	_check(SurvivorSave.exists() and SurvivorSave.slot_of_saved() == 0, "a run in progress is kept")
+	var before_tick: int = scene.run.tick
+	var before_pos: Vector2i = scene.sim.fighters[0].pos
+	var before_count: int = scene.sim.fighters.size()
+	var before_sum: int = scene.sim.snapshot().hash()
+	var again: Node = load("res://scenes/survivors.tscn").instantiate()
+	again.open_scene = func(path): opened.append(path)
+	root.add_child(again)
+	_check(again._resumed and again.run.tick == before_tick, "Continue puts the run back at its tick")
+	_check(again.sim.fighters[0].pos == before_pos and again.sim.fighters.size() == before_count, "the player and the horde come back")
+	_check(again.sim.snapshot().hash() == before_sum, "the resumed sim equals the kept one")
+	again.queue_free()
 	scene.run.xp = 500
 	scene.finish("left")
+	_check(not SurvivorSave.exists(), "a finished run is no longer kept")
+	SurvivorSave.path_override = ""
 	_check(scene.outcome == "left" and not scene._fighting, "leaving ends the run")
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()

@@ -22,6 +22,8 @@ const TRAINING_ROOM := "res://scenes/training_room.tscn"
 const VERSUS := "res://scenes/versus.tscn"
 const ONLINE_VERSUS := "res://scenes/online_versus.tscn"
 const KINGDOM := "res://scenes/characters.tscn"
+const SURVIVORS := "res://scenes/survivors.tscn"
+const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const ONLINE := "res://scenes/online.tscn"
 
 const ABOUT_PITCH := "Raise a family of fighters, send them out from your castle and watch each one grow from a blank shell into a legend. Punishing, deliberate combat with the frame data of a fighting game, roguelike Skill drafts, solo or with friends."
@@ -178,9 +180,17 @@ func _build_main() -> Control:
 	var column := _menu_column(64)
 	var title := column.get_child(0) as Label
 	title.text = "Kingdom Fighters"
-	_first_button = _menu_button(column, "Play", func():
+	if SurvivorSave.exists():
+		_first_button = _menu_button(column, "Continue", func():
+			_open_battle = false
+			CharactersScreen.courtyard_slot = SurvivorSave.slot_of_saved()
+			SurvivorSave.resume_next = true
+			get_tree().change_scene_to_file(SURVIVORS), &"kingdom")
+	var play := _menu_button(column, "Play", func():
 		_open_battle = false
 		get_tree().change_scene_to_file(KINGDOM), &"kingdom")
+	if _first_button == null:
+		_first_button = play
 	_menu_button(column, "Online", func():
 		_open_battle = false
 		get_tree().change_scene_to_file(ONLINE), &"online")
