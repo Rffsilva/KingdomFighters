@@ -17,6 +17,7 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
+	await process_frame
 	_test_spread()
 	await _test_trainer()
 	_test_star()
@@ -89,6 +90,7 @@ func _test_trainer() -> void:
 	screen.roster = CharacterRoster.new(TEST_ROSTER)
 	screen.open_scene = func(_path: String): pass
 	root.add_child(screen)
+	await process_frame
 	_check(screen.roster.slots[0] != null, "the saved Ranger loads into the screen's roster")
 	if screen.roster.slots[0] == null:
 		screen.roster.slots[0] = CharacterSheet.from_dict(c.to_dict())
