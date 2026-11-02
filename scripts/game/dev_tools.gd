@@ -29,6 +29,7 @@ static func set_level(sheet: CharacterSheet, lvl: int, rules: StatRules) -> void
 	sheet.picked_level = mini(sheet.picked(), lvl)
 	sheet.level = lvl
 	sheet.xp = 0
+	sheet.clamp_picks(rules)
 
 
 ## Adds `amount` XP the way a dungeon does. Returns the levels gained.

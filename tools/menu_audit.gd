@@ -146,7 +146,7 @@ func run() -> void:
 				await process_frame
 				await process_frame
 				await dump("creator step %d" % st, cr._options)
-			screen._start_level(0)
+			screen._start_stats(0)
 			await process_frame
 			await dump("stats", screen._body)
 			screen._show_offer(CharacterSheet.Kind.SPECIAL)

@@ -81,7 +81,7 @@ func _ready() -> void:
 	gate.close_live.connect(_on_close_live)
 	if resumed:
 		link.update_sheet(character)
-		if character.levels_to_pick() > 0:
+		if character.has_pending():
 			_say("Level up! The Trainer in your own castle (Kingdom mode) picks your new level.")
 
 

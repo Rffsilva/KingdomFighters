@@ -623,7 +623,7 @@ func _draw_overlay() -> void:
 		_bubble(Vector2(640, 424), xp, STYLE.grace_pale)
 		if outcome_ticks > END_DELAY_TICKS:
 			var prompt := "Press %s to go back up to the gate hall" % bindings.use_names()
-			if character.levels_to_pick() > 0:
+			if character.has_pending():
 				prompt = "Press %s to go back up, then visit the Trainer" % bindings.use_names()
 			if outcome == "cleared" and not runner.chest_opened[me]:
 				var own := "" if not run.online else " (the %s one)" % DungeonMinimap.mate_color_name(me).to_lower()
