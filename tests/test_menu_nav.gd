@@ -183,6 +183,13 @@ func _test_screens() -> void:
 	await process_frame
 	await process_frame
 	var creator: CharacterCreator = screen._creator
+	# The first character gets the quick start (two steps): walk it, then open all six.
+	for step in creator.steps:
+		creator.go_to(step)
+		await process_frame
+		await process_frame
+		_walks("quick creator step %d" % step, creator, root.gui_get_focus_owner())
+	creator.customize()
 	for step in creator.steps:
 		creator.go_to(step)
 		await process_frame

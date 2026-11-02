@@ -30,6 +30,10 @@ const STEP_NAMES := ["Archetype", "Face", "Hair", "Outfit", "Name", "Weapons"]
 ## The steps of a new character, and of one changing its look.
 const NEW_STEPS: Array[int] = [Step.ARCHETYPE, Step.WEAPONS, Step.FACE, Step.HAIR, Step.OUTFIT, Step.NAME]
 const EDIT_STEPS: Array[int] = [Step.FACE, Step.HAIR, Step.OUTFIT]
+## The quick start of a first character (first-hour streamlining): archetype
+## (with sex) and name, a random look and the archetype's own weapons;
+## "Customize look and weapons" opens the full steps.
+const QUICK_STEPS: Array[int] = [Step.ARCHETYPE, Step.NAME]
 
 ## The archetype tiles: their side and how many in a row.
 const ARCHETYPE_TILE := 68
@@ -103,6 +107,8 @@ var _tween: Tween
 var _built := false
 
 var _title: Label
+var _header: HBoxContainer
+var _customize_button: Button
 var _tabs: Array[Button] = []
 var _main: BoxContainer
 var _stage: VBoxContainer
@@ -127,7 +133,7 @@ var _head_tiles: Array[Control] = []
 
 ## Starts the creator: for a new character (`existing` null) or for the look
 ## of `existing`.
-func begin(existing: CharacterSheet, default_name: String, stat_rules: StatRules) -> void:
+func begin(existing: CharacterSheet, default_name: String, stat_rules: StatRules, quick := false) -> void:
 	rules = stat_rules
 	_editing = existing
 	character_name = existing.name if existing else default_name
@@ -135,11 +141,60 @@ func begin(existing: CharacterSheet, default_name: String, stat_rules: StatRules
 	archetype = null if existing else ARCHETYPES.archetypes[0]
 	weapons = _archetype_weapons(null) if existing else _archetype_weapons(archetype)
 	steps = EDIT_STEPS.duplicate() if existing else NEW_STEPS.duplicate()
+	if quick and not existing:
+		steps = QUICK_STEPS.duplicate()
+		randomize_look()
 	facing = FACING_FRONT
 	_armored = true
 	_build()
 	_update_gear()
 	_show_step(steps[0], false)
+
+
+## Whether this creator is on the quick start (two steps).
+func is_quick() -> bool:
+	return steps == QUICK_STEPS
+
+
+## A random look of the sex now picked: face, hair, skin, eyes, hair color and
+## clothes. No markings, beard or jewelry: those are for the full steps.
+func randomize_look() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var sex := look.sex
+	look = Appearance.new()
+	look.sex = sex
+	look.face = rng.randi_range(0, Appearance.FACE_NAMES[sex].size() - 1)
+	look.hair = rng.randi_range(0, Appearance.HAIR_NAMES[sex].size() - 1)
+	look.skin = rng.randi_range(0, RIG.skin_tones.size() - 1)
+	look.hair_color = rng.randi_range(0, Appearance.HAIR_COLOR_NAMES.size() - 1)
+	look.eye_color = rng.randi_range(0, Appearance.EYE_COLOR_NAMES.size() - 1)
+	look.clothes_color = rng.randi_range(0, Appearance.CLOTHES_COLOR_NAMES.size() - 1)
+
+
+## Opens the full steps from the quick start, on the step shown.
+func customize() -> void:
+	if not is_quick():
+		return
+	steps = NEW_STEPS.duplicate()
+	_make_tabs()
+	_customize_button.visible = false
+	_show_step(step, false)
+
+
+func _make_tabs() -> void:
+	for tab in _tabs:
+		_header.remove_child(tab)
+		tab.queue_free()
+	_tabs.clear()
+	for i in steps.size():
+		var tab := Button.new()
+		tab.toggle_mode = true
+		tab.custom_minimum_size = Vector2(0, 44)
+		var index := i
+		tab.pressed.connect(func(): go_to(steps[index]))
+		_header.add_child(tab)
+		_tabs.append(tab)
 
 
 func _build() -> void:
@@ -163,6 +218,7 @@ func _build() -> void:
 	pad.add_child(column)
 
 	var header := HBoxContainer.new()
+	_header = header
 	header.add_theme_constant_override("separation", 8)
 	column.add_child(header)
 	_title = Label.new()
@@ -171,14 +227,7 @@ func _build() -> void:
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_title.clip_text = true
 	header.add_child(_title)
-	for i in steps.size():
-		var tab := Button.new()
-		tab.toggle_mode = true
-		tab.custom_minimum_size = Vector2(0, 44)
-		var index := i
-		tab.pressed.connect(func(): go_to(steps[index]))
-		header.add_child(tab)
-		_tabs.append(tab)
+	_make_tabs()
 
 	_main = BoxContainer.new()
 	_main.add_theme_constant_override("separation", 16)
@@ -226,6 +275,12 @@ func _build() -> void:
 	_back_button.custom_minimum_size = Vector2(220, 48)
 	_back_button.pressed.connect(back)
 	footer.add_child(_back_button)
+	_customize_button = Button.new()
+	_customize_button.text = "Customize look and weapons"
+	_customize_button.custom_minimum_size = Vector2(300, 48)
+	_customize_button.visible = is_quick()
+	_customize_button.pressed.connect(customize)
+	footer.add_child(_customize_button)
 	_hint = Label.new()
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -750,11 +805,13 @@ func pick(part: String, value: int) -> void:
 	var before_jewelry := look.jewelry > 0
 	look.set(part, value)
 	if part == "sex":
-		# A new sex starts on its first face and hair style.
+		# A new sex starts on its first face and hair style (a random look on the quick start).
 		look.face = 0
 		look.hair = 0
 		look.facial_hair = 0
 		look.jewelry = 0
+		if is_quick():
+			randomize_look()
 		_show_step(step, false)
 		_focus_choice(part, value)
 		return

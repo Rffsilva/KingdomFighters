@@ -119,6 +119,10 @@ func _physics_process(delta: float) -> void:
 ## The chest opens without pausing the room; a duel mark makes the player
 ## ready (or not).
 func use_spot(id: StringName) -> void:
+	var closed := closed_reason(id)
+	if closed != "":
+		_say(closed)
+		return
 	if CourtyardLayout.duel_mark_of(id) >= 0:
 		_use_mark(CourtyardLayout.duel_mark_of(id))
 		return
@@ -155,6 +159,14 @@ func use_spot(id: StringName) -> void:
 
 func is_online() -> bool:
 	return true
+
+
+## Online, the Herald is how you leave the room, and the Duel Pit is marks: only
+## the shops and the Combat Master can be closed.
+func closed_reason(id: StringName) -> String:
+	if id == &"online" or id == &"duel_pit":
+		return ""
+	return super.closed_reason(id)
 
 
 ## Everyone standing in the gate hall, this player first.
