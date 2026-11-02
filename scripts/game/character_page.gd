@@ -240,7 +240,7 @@ func _skill_entry(card: VBoxContainer, a: ActionData, s: FighterStats) -> void:
 	if not facts.is_empty():
 		words.add_child(_label(" · ".join(facts), STYLE.grace, 13))
 	if a.description != "":
-		var d := _label(a.description, STYLE.bone, 14)
+		var d := _label(PlainText.skill(a) + " " + a.description, STYLE.bone, 14)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.add_child(d)

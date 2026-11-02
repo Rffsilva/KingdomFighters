@@ -83,6 +83,10 @@ func _error_text(a: Dictionary) -> String:
 	return "The Kingdom Bank can't be reached. Try again."
 
 
+func help_topic_name() -> StringName:
+	return &"kingdom"
+
+
 func _title_text() -> String:
 	return "Kingdom Bank"
 

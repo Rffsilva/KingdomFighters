@@ -170,6 +170,11 @@ var bounds := Rect2i()
 var camera := Vector2.ZERO
 ## Whether the player's HUD (bars, Skills bar, opponent) is drawn.
 var show_hud := true
+## The one line tips and the first runs' button legend (TipTracker): a scene
+## turns them on with `tips.enabled = true`, then `tips.start_run()`.
+var tips := TipTracker.new()
+## What the run's summary learns from (RunCoach): a scene turns it on with `coach.enabled = true`.
+var coach := RunCoach.new()
 ## Whether the HUD shows the second fighter's bar (the dungeon has many).
 var show_opponent := true
 ## The dungeon's ground, drawn live every frame in place of the floor texture
@@ -260,6 +265,11 @@ func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	_title_font = STYLE.title_font if STYLE.title_font else _font
 	if hud_only:
+		# No floor is drawn: the three nodes made with the view would never join
+		# the tree and nothing would free them.
+		_floor_sprite.free()
+		_floor.free()
+		_floor_viewport.free()
 		return
 	_floor_viewport.disable_3d = true
 	_floor_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -379,6 +389,9 @@ func play_late(events: Array[Dictionary]) -> void:
 
 func on_step(events: Array[Dictionary]) -> void:
 	_play_sounds(events)
+	if show_hud and not hud_only:
+		tips.observe(sim, hud_fighter, events)
+		coach.observe(sim, hud_fighter, events)
 	for p in _popups:
 		p.age += 1
 	_popups = _popups.filter(func(p): return p.age < POPUP_LIFE)
@@ -636,6 +649,9 @@ func _draw() -> void:
 		_draw_versus_hud()
 	_draw_combos()
 	_draw_hard_wave()
+	if show_hud:
+		tips.draw(self, _font, STYLE)
+		_draw_legend()
 	if banner != "":
 		var size := 72
 		var width := _title_font.get_string_size(banner, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
@@ -3181,6 +3197,22 @@ func _button_names(action: String) -> String:
 		bindings.describe(InputBindings.Device.GAMEPAD, action)]
 
 
+## The first runs' legend (Tips.LEGEND_RUNS): every button of the kit by name, in
+## two lines at the bottom, for a player who has not learned the pad yet.
+func _draw_legend() -> void:
+	if not tips.legend or bindings == null:
+		return
+	var rows := [
+		[["Combo", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]],
+		[["Special 1", "special_1"], ["Special 2", "special_2"], ["Super", "super"], ["Ultimate", "ultimate"]],
+	]
+	for r in rows.size():
+		var parts: Array[String] = []
+		for pair in rows[r]:
+			parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
+		_text(Vector2(20, 650 + r * 22), "     ".join(parts), 14, Color(STYLE.bone, 0.7))
+
+
 func _controls_text() -> String:
 	var parts: Array[String] = []
 	for pair in [["Combo", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]]:
@@ -3283,7 +3315,7 @@ func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: C
 		draw_rect(Rect2(pos + Vector2(size.x * (value - pending) / max_value, 0), Vector2(size.x * pending / max_value, size.y)),
 			STYLE.staggered)
 	_text(pos + Vector2(6, 14), "%s  %d / %d" % [label, value, max_value], 14)
-	if staggered > 0:
+	if staggered > 0 or ViewSettings.gauges_forced():
 		_text(pos + Vector2(140, -6), "Delayed %d" % staggered, 13, STYLE.staggered.lightened(0.5))
 
 
@@ -3301,7 +3333,7 @@ func _draw_stagger(bar: Rect2, f: FighterState) -> void:
 ## The poise bar: a thin band under the Health bar at `pos`, while it holds
 ## anything.
 func _draw_poise(pos: Vector2, f: FighterState) -> void:
-	if f.poise_milli <= 0:
+	if f.poise_milli <= 0 and not ViewSettings.gauges_forced():
 		return
 	var size := Vector2(240, 4)
 	draw_rect(Rect2(pos + Vector2(0, 19), size), Color(STYLE.ink, 0.8))
@@ -3311,7 +3343,7 @@ func _draw_poise(pos: Vector2, f: FighterState) -> void:
 ## Arcane armor's Barrier: a band over the top of the Health bar at `pos`,
 ## with its value.
 func _draw_barrier(pos: Vector2, f: FighterState) -> void:
-	if f.max_barrier() <= 0:
+	if f.max_barrier() <= 0 or (f.barrier() <= 0 and not ViewSettings.gauges_forced()):
 		return
 	var width := 240.0 * f.barrier() / f.max_barrier()
 	draw_rect(Rect2(pos - Vector2(0, 2), Vector2(width, 7)), STYLE.barrier)

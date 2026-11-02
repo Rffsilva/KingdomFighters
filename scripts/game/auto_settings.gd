@@ -43,8 +43,23 @@ static func set_flags(mask: int) -> void:
 	_loaded_from = path
 	_mask = mask & AutoFlags.ALL
 	var cfg := ConfigFile.new()
+	cfg.load(path)
 	cfg.set_value("combat", "auto_flags", _mask)
 	cfg.save(path)
+
+
+## Whether the first-fight card (CombatAskCard) has been answered or dismissed on
+## this account: it is asked once.
+static func asked() -> bool:
+	var cfg := ConfigFile.new()
+	return cfg.load(_path()) == OK and bool(cfg.get_value("combat", "asked", false))
+
+
+static func mark_asked() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(_path())
+	cfg.set_value("combat", "asked", true)
+	cfg.save(_path())
 
 
 static func set_kind(kind: int, on: bool) -> void:

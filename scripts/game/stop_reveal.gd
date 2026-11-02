@@ -1,0 +1,49 @@
+class_name StopReveal
+extends RefCounted
+## Progressive reveal of the courtyard (docs/design/first-hour.md): a new
+## character meets the Helper, the Armory, the Trainer, the Wardrobe, the pen,
+## the Gatekeeper and the Survive door first; the other stops show a closed
+## sign until the character has earned them. A stop opens when its quest is
+## done or its level is reached, and every stop opens at `OPEN_ALL_LEVEL`, so
+## an older save (levels 5 and up) sees everything. Derived from the character,
+## nothing is saved. Numbers Proposed.
+
+## From this level every stop is open.
+const OPEN_ALL_LEVEL := 5
+## Per closed stop: the quest that opens it, the level that opens it, the line
+## the closed sign gives.
+const RULES := {
+	&"gemsmith": {"quest": "first_loot", "level": 3, "hint": "Break your first chest, or reach level 3."},
+	&"blacksmith": {"quest": "first_gem", "level": 4, "hint": "Set your first gem, or reach level 4."},
+	&"kingdom_bank": {"quest": "level_3", "level": 3, "hint": "Reach level 3."},
+	&"online": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
+	&"duel_pit": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
+}
+
+
+## Whether the stop `id` (a spot id) is open to `sheet`.
+static func is_open(id: StringName, sheet: CharacterSheet) -> bool:
+	if not RULES.has(id) or sheet == null:
+		return true
+	if sheet.level >= OPEN_ALL_LEVEL:
+		return true
+	var rule: Dictionary = RULES[id]
+	if sheet.level >= int(rule.level):
+		return true
+	return rule.quest != "" and rule.quest in sheet.quests_done
+
+
+## The closed sign's line for a stop that is not open, or "".
+static func hint(id: StringName, sheet: CharacterSheet) -> String:
+	if is_open(id, sheet):
+		return ""
+	return RULES[id].hint
+
+
+## The ids of the stops closed to `sheet`.
+static func closed_ids(sheet: CharacterSheet) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for id in RULES:
+		if not is_open(id, sheet):
+			out.append(id)
+	return out

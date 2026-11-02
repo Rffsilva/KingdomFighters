@@ -59,6 +59,9 @@ func _ready() -> void:
 		return
 	view = ArenaView.new()
 	view.bindings = bindings
+	view.tips.enabled = true
+	view.tips.start_run()
+	view.coach.enabled = true
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false
@@ -343,7 +346,7 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int
 		SoundPlayer.sfx(&"jingle_levelup")
 	if loot != null:
 		SoundPlayer.sfx(&"chest_open")
-		_reveal.show_loot(loot, result_of, chest_xp, levels_gained)
+		_reveal.show_loot(loot, result_of, chest_xp, levels_gained, "", _lesson())
 
 
 func _on_server_said(text: String) -> void:
@@ -365,7 +368,7 @@ func _on_server_said(text: String) -> void:
 	xp_banked += int(answer.xp)
 	if int(answer.levels) > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
-	_reveal.show_loot(loot, {"stored": [], "sold": sold, "gold": int(answer.gold)}, int(answer.xp), int(answer.levels))
+	_reveal.show_loot(loot, {"stored": [], "sold": sold, "gold": int(answer.gold)}, int(answer.xp), int(answer.levels), "", _lesson())
 
 
 ## The game this player keeps for the party to continue (the server's slot).
@@ -467,3 +470,8 @@ func _draw_overlay() -> void:
 		_overlay.draw_string(_font, Vector2(24, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15,
 			Color(STYLE.bone, 0.5 if down else 0.95))
 		y += 20.0
+
+
+## The one lesson of the run for the summary (RunCoach), "" with Hints off.
+func _lesson() -> String:
+	return view.coach.lesson() if ViewSettings.hints_enabled() else ""

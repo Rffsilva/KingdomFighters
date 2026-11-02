@@ -79,6 +79,9 @@ func _ready() -> void:
 		return
 	view = ArenaView.new()
 	view.bindings = bindings
+	view.tips.enabled = true
+	view.tips.start_run()
+	view.coach.enabled = true
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false
@@ -277,6 +280,9 @@ func _show_cards() -> void:
 		b.expand_icon = false
 		if card.has("skill"):
 			b.icon = SkillIcons.texture(card.skill)
+		elif card.kind == "stat" and card.stat < StatMarks.KEYS.size() and StatMarks.icon(StatMarks.KEYS[card.stat]) != null:
+			b.icon = StatMarks.icon(StatMarks.KEYS[card.stat])
+			b.add_theme_color_override("font_color", StatMarks.color(StatMarks.KEYS[card.stat]).lerp(Color.WHITE, 0.45))
 		else:
 			b.icon = ItemIcons.menu_texture(&"training" if card.kind == "stat" else &"rank_elite")
 		b.pressed.connect(pick_card.bind(k))
@@ -467,9 +473,14 @@ func finish(result: String) -> void:
 	_banner_ticks = 0
 	# The loot summary waits in the courtyard (RunLoot); the run's end screen only says the numbers.
 	if loot != null:
-		RunLoot.push("Survivor mode", loot, result_of, xp_banked, levels_gained, _summary_note(result))
+		RunLoot.push("Survivor mode", loot, result_of, xp_banked, levels_gained, _summary_note(result), _lesson())
 	else:
-		RunLoot.push_none("Survivor mode", sim.gold, xp_banked, levels_gained, _summary_note(result))
+		RunLoot.push_none("Survivor mode", sim.gold, xp_banked, levels_gained, _summary_note(result), _lesson())
+
+
+## The one lesson of the run for the summary (RunCoach), "" with Hints off.
+func _lesson() -> String:
+	return view.coach.lesson() if ViewSettings.hints_enabled() else ""
 
 
 ## The line under the loot summary: how the run ended.

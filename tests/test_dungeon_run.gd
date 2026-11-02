@@ -460,6 +460,9 @@ func _test_floors() -> void:
 
 func _test_gate_menu() -> void:
 	_test_floors()
+	# The menu opens on the last dungeon and floor went down (quick play): start from floor 1.
+	DungeonGate.last_theme = 0
+	DungeonGate.last_level = 2
 	var gate: DungeonGate = DungeonGate.new()
 	root.add_child(gate)
 	var party: Array[Dictionary] = [{"name": "Ana", "level": 6}, {"name": "Bo", "level": 9}]

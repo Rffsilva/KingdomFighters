@@ -3,7 +3,7 @@
 Ricardo: menus are inconsistent, about half show no character at all and the stats are nowhere. This is the shared frame every menu uses.
 
 ## The audit (2026-11-01)
-- Only the Armory showed the character's numbers. The Kingdom Bank, Gemsmith, Celestial Blacksmith and Gatekeeper showed a name or gold in a title, nothing else; Helper, Quests, Combat Master, Herald and the Warden's desk showed nothing.
+- Only the Armory showed the character's numbers. The Kingdom Bank, Gemsmith, Celestial Blacksmith and Gatekeeper showed a name or gold in a title, nothing else; Helper, Quests, Herald and the Warden's desk showed nothing.
 - Each menu built its own title row, its own Close button wording and its own tab buttons.
 
 ## The frame (what well-regarded RPG menus do: Diablo, Path of Exile, Elden Ring, Hades, Dark Souls)
@@ -15,7 +15,7 @@ Ricardo: menus are inconsistent, about half show no character at all and the sta
 
 ## Built
 - `MenuHeader` (`scripts/game/menu_header.gd`, `tests/test_menu_header.gd`): Kingdom Bank, Gemsmith, Celestial Blacksmith, Gatekeeper.
-- Also the Helper, Quest log, Combat Master, Herald and Warden (the courtyard hands them the character).
+- Also the Helper, Quest log, Herald and Warden (the courtyard hands them the character).
 
 - The Characters screen's character pages and the dungeon Esc menu; the Online courtyard shares the courtyard menu.
 - A long name is clipped in the strip (full name in the tooltip) so Close stays on screen (checked with `tools/menu_header_check.gd`).
@@ -25,3 +25,7 @@ Portrait layouts: phones are landscape only since 2026-10-27 (`window/handheld/o
 
 ## To hand-check
 A real gamepad (View opens Stats, B closes it), one menu on the web build, one menu on a phone in landscape.
+
+## Stat icons and requirement chips (built 2026-11-02, Ricardo)
+
+One look for the stats in every menu (`StatMarks`, `tests/test_stat_marks.gd`): Strength orange, Intelligence blue, Dexterity green, Spirit violet, Speed cyan, each with its mark icon. A requirement shows as an icon chip ("Str 12"); the ones the character meets read in the normal text color, the ones it misses are **red and show what you have** ("Str 7/12"). Built into: Skill offer cards and the starter-kit cards (starter picks waive requirements, nothing red), the learned-Skills side list, the level-up stat rows (icon and color per stat), the Armory's detail under every weapon, armor piece and Skill, and the Survive run's stat cards. A menu that needs to show a requirement calls `StatMarks.row`, never prints "Str 12" itself. Not yet: the Kingdom Bank tiles, the creator's weapon line, the Training Room drop-downs and the Glossary text still print requirements as words (see docs/todo.md).

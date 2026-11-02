@@ -106,7 +106,7 @@ func ask(account: AccountChest) -> void:
 
 ## What the run brought. `result` is AccountChest.receive's answer; `xp` the
 ## run's XP for this player and `levels` the levels it gave; `note` a line under the tiles.
-func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note := "", wearer: CharacterSheet = null) -> void:
+func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note := "", lesson := "", wearer: CharacterSheet = null) -> void:
 	_clear()
 	_title.text = "Loot from your run"
 	visible = true
@@ -158,6 +158,8 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 	_text(words, STYLE.grace_pale)
 	if note != "":
 		_text(note, STYLE.bone)
+	if lesson != "":
+		_text("Lesson: " + lesson, STYLE.grace)
 	var done := _button("Continue", func(): close())
 	(first if first else done).grab_focus()
 	if first:

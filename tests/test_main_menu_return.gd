@@ -28,9 +28,20 @@ func _run() -> void:
 		var shown := pages.keys().filter(func(k): return pages[k])
 		var want := "battle" if open_battle else "main"
 		_check(shown == [want], "returning with open_battle=%s shows only %s, got %s" % [open_battle, want, shown])
+		if open_battle:
+			var names: Array = menu._battle.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
+			_check(not names.any(func(t): return t.begins_with("Online")), "Battle holds no Online entry any more: %s" % str(names))
 		menu.queue_free()
 		await process_frame
 	MainMenu._open_battle = false
+	# Online Versus is a button of the Online lobby (2026-11-02).
+	var lobby: Node = load("res://scenes/online.tscn").instantiate()
+	lobby.server_url = "none"
+	root.add_child(lobby)
+	await process_frame
+	var lobby_buttons: Array = lobby.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
+	_check("Online Versus" in lobby_buttons or lobby_buttons.any(func(t): return t.begins_with("Online Versus")), "the lobby has an Online Versus button: %s" % str(lobby_buttons))
+	lobby.queue_free()
 	if _failures.is_empty():
 		print("test_main_menu_return: all passed")
 	else:

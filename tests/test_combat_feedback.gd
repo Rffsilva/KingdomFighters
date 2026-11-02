@@ -84,6 +84,13 @@ func _init() -> void:
 	ViewSettings.load_settings(cfg)
 	_check(not ViewSettings.screen_shake, "the switch is saved")
 	ViewSettings.set_screen_shake(true, cfg)
+	# The quiet HUD (2026-11-02): extra gauges show only while they hold a value, unless forced on.
+	_check(not ViewSettings.all_gauges, "the quiet HUD is the default")
+	ViewSettings.set_all_gauges(true, cfg)
+	ViewSettings.all_gauges = false
+	ViewSettings.load_settings(cfg)
+	_check(ViewSettings.all_gauges, "the show every gauge switch is saved")
+	ViewSettings.set_all_gauges(false, cfg)
 	DirAccess.remove_absolute(cfg)
 
 	# The Barrier shell grows with a big fighter (Troll 140%) and shrinks with a small one (Goblin 80%).

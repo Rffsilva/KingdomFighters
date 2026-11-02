@@ -54,6 +54,51 @@ static func skills_help(config: SimConfig, heading: Color) -> String:
 	return _skills(config, heading)
 
 
+## Every part the "?" buttons can open (`topic`), with the title the popup shows.
+const TOPICS := {
+	&"basics": "The basics",
+	&"resources": "Resources",
+	&"skills": "Skills",
+	&"buffs": "Buffs",
+	&"stats": "Stats",
+	&"power": "Power",
+	&"damage": "Damage",
+	&"defenses": "Defenses",
+	&"frame_data": "Frame data",
+	&"defending": "Blocking and parrying",
+	&"poise": "Poise",
+	&"gems": "Gems",
+	&"gear_levels": "Upgrade levels",
+	&"kingdom": "The Kingdom",
+	&"dungeons": "Dungeons",
+	&"races": "Races",
+}
+
+
+## One part of the Glossary by its id in `TOPICS` (BBCode, "" for an unknown id): the
+## text a "?" next to a tile, a card or a menu title opens (`HelpPopup`).
+static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
+	var r: StatRules = config.stat_rules if config.stat_rules else StatRules.new()
+	match id:
+		&"basics": return _basics(r, heading)
+		&"resources": return _resources(config, r, heading)
+		&"skills": return _skills(config, heading)
+		&"buffs": return _buffs(heading)
+		&"stats": return _stats(config, r, heading)
+		&"power": return _power(r, heading)
+		&"damage": return _damage(config, r, heading)
+		&"defenses": return _defenses(config, r, heading)
+		&"frame_data": return _frame_data(config, heading)
+		&"defending": return _defending(config, r, heading)
+		&"poise": return _poise(config, heading)
+		&"gems": return _gems(heading)
+		&"gear_levels": return _gear_levels(heading)
+		&"kingdom": return _kingdom(heading)
+		&"dungeons": return _dungeons(r, heading)
+		&"races": return _races(heading)
+	return ""
+
+
 ## Puts each "{s:<status id>}" token's icon in the text: the status glyph
 ## tinted with its look's glow (EffectLooks.status_types).
 static func _status_icons(text: String) -> String:
@@ -421,7 +466,7 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 [b]Reset points[/b]: the Trainer also takes back every stat point you have spent so you can spend them all again however you like. It is free for now, and the Skills you have learned are never taken back (one whose stats you no longer meet stays locked until you meet them).
 [b]The exit gate[/b]: once the monsters of the last room are dead, the giant gate at the end of the room opens. Walk out through it (stand at it and press Use, or leave from the menu) and the run's loot is paid out; when you arrive in the courtyard a [b]loot summary[/b] shows everything you got. Survivor mode and the Arena end the same way. The loot holds gear, jewels, a gem and gold, goes to your [b]Armory[/b], which has no limit and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
 [b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.
-[b]Combat options[/b]: in Settings (the Combat options tab) or from the [b]Combat Master[/b] in the courtyard, pick which kinds of attack the game fires for you, in every mode: Combo, Unique, Specials, Supers and Ultimates, one box each. [b]Manual[/b] automates nothing (the default), [b]Survivor[/b] everything but the Super and Ultimate, [b]Fully[/b] everything, and [b]Custom[/b] is any other mix. An automated kind only goes off while an enemy is in range (a heal when it would heal) and its button does nothing. Moving, dashing, parrying and blocking are never automated. One setting for the whole account, and you can change it in the middle of a run.
+[b]Combat options[/b]: in Settings (the Combat options tab) or from the [b]Trainer[/b] in the courtyard, pick which kinds of attack the game fires for you, in every mode: Combo, Unique, Specials, Supers and Ultimates, one box each. [b]Manual[/b] automates nothing (the default), [b]Survivor[/b] everything but the Super and Ultimate, [b]Fully[/b] everything, and [b]Custom[/b] is any other mix. An automated kind only goes off while an enemy is in range (a heal when it would heal) and its button does nothing. Moving, dashing, parrying and blocking are never automated. One setting for the whole account, and you can change it in the middle of a run.
 
 [b]Survivor mode[/b]: the courtyard's Survive door. 20 minutes on open ground against endless monsters of the six races, act by act, a boss at the end of each; the last boss's death wins. It plays by your Combat options (the Survivor preset: your Combo, Unique and Specials fight by themselves while you move, dash, parry and fire the Super and Ultimate). Kills drop soul shards, and each run level is a pick of 3 cards (a new Special, an upgrade, a stat, Magnet, Second Breath) for that run only. XP, gold, and after 5 minutes a chest.
 [b]The Armory[/b] is your account's one normal chest, in your castle's courtyard: the loot from your runs lands in it, every character shares it (no limit on pieces), and you can wear anything in it from its Equipment tab (what it replaces goes back in; the Skills tab is there too). Your jewels are in it too (the Celestial Blacksmith uses them). Stat requirements still lock a piece until you meet them.

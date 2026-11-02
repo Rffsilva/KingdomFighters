@@ -87,6 +87,8 @@ var _info: Label
 ## The name and numbers of the focused item (the Equipment tab).
 var _detail_name: Label
 var _detail: Label
+## The requirement chips under the detail (StatMarks): red for what is missing.
+var _req_row: HBoxContainer
 ## The focused Skill's star chart (hidden for gear).
 var _chart: Control
 ## The Character panel (CharacterStats): the character's numbers, with the
@@ -174,6 +176,9 @@ func _ready() -> void:
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.custom_minimum_size = Vector2(0, 70)
 	words.add_child(_detail)
+	_req_row = HBoxContainer.new()
+	_req_row.add_theme_constant_override("separation", 12)
+	words.add_child(_req_row)
 	_chart = StarChart.new()
 	_chart.custom_minimum_size = Vector2(170, 120)
 	_chart.visible = false
@@ -250,6 +255,7 @@ func close() -> void:
 
 func show_tab(t: Tab, focus_slot := 0) -> void:
 	tab = t
+	_header.help_topic = &"skills" if t == Tab.SKILLS else &"gems"
 	for k in _tabs.size():
 		_tabs[k].button_pressed = k == t
 	picked = focus_slot
@@ -505,12 +511,12 @@ func _equipment_list(p: FighterStats) -> Button:
 		tile.icon_view.set_better(not locked and not heavy and GearBest.is_better(item, current))
 		tile.pressed.connect(func(): equip(k, item))
 		tile.focus_entered.connect(func():
-			_show_detail(detail)
+			_show_detail(detail, null, item, k)
 			_show_stats(k, item))
 		grid.add_child(tile)
 		if first == null or item == current:
 			first = tile
-	_show_detail(_choice_text(k, current, false, false))
+	_show_detail(_choice_text(k, current, false, false), null, current, k)
 	_show_stats()
 	return first
 
@@ -608,7 +614,10 @@ func _jewel_row() -> void:
 
 
 ## Shows `text` (the item's name, then its numbers) under the choices.
-func _show_detail(text: String, skill: ActionData = null) -> void:
+func _show_detail(text: String, skill: ActionData = null, item = null, hand := 0) -> void:
+	var reqs: Array = StatMarks.requirements_of(skill if skill else item, hand == 1)
+	var stats: FighterStats = sheet.fighter_stats() if sheet != null and sheet.owns_gear() else null
+	StatMarks.fill(_req_row, reqs, stats, 16, skill != null and skill in sheet.fighter_stats().free_skills)
 	_chart.scores = StarChart.scores_for(skill)
 	_chart.visible = skill != null and not _chart.scores.is_empty()
 	var lines := text.split("\n", true, 1)
@@ -638,8 +647,8 @@ func _choice_text(k: int, item, heavy: bool, locked: bool) -> String:
 		text += "\nToo heavy: armor would weigh %d of %d" % [
 			armor_weight_with(sheet, item, k - HANDS), rules.carry_capacity(sheet.fighter_stats())]
 	if locked:
-		text += "\nLocked: needs %s" % _requirement_text(item, k)
-	return text
+		text += "\nLocked: your stats are too low"
+	return PlainText.under_name(text, PlainText.gear(item))
 
 
 ## The weapon's base damage, scaling and the damage this character deals with
@@ -885,24 +894,23 @@ func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on
 static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> String:
 	if a == null:
 		return "Empty\nNothing in this slot."
-	var needs := a.requirements_text()
 	var kinds: Array = ["Special", "Super", "Ultimate"]
-	var text := "%s\n%s %s%s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
-		kinds[SkillIcons.kind(a)], ", needs " + needs if needs != "" else "", a.description]
+	var text := "%s\n%s %s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
+		kinds[SkillIcons.kind(a)], a.description]
 	var picks: Array = p.upgrades_of(a) if p else []
 	if not picks.is_empty():
 		text += "\nUpgrades: " + ", ".join(picks.map(func(id): return str(SkillUpgrades.node(a, str(id)).get("name", id))))
 	var damage := SkillReadout.text(a, p, CONFIG) if p else ""
 	if damage != "":
 		text += "\n" + damage
-	return text + ("\n" + why if why != "" else "")
+	return PlainText.under_name(text, PlainText.skill(a)) + ("\n" + why if why != "" else "")
 
 
 ## Why Skill `a` can't be equipped, or "": its requirements not met yet, no
 ## weapon of its type in hand, or already in another slot.
 func locked_reason(a: ActionData, p: FighterStats) -> String:
 	if not CharacterSheet.meets(a, p):
-		return "Locked: needs %s" % a.requirements_text()
+		return "Locked: your stats are too low"
 	if not CharacterSheet.usable(a, CharacterSheet.hands(p)):
 		return "Needs a %s weapon in hand" % ActionData.skill_class_name(a.required_class)
 	for k in CharacterSheet.SET_SIZE:

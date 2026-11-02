@@ -1,7 +1,7 @@
 extends Control
 ## The title screen the game opens on: Battle, Kingdom (characters_screen.gd:
 ## the character slots, then Kingdom mode for a character), Settings and Info.
-## Battle holds Tutorial, Training Room, Versus and Online Versus; coming back
+## Battle holds Tutorial, Training Room and Versus (Online Versus moved into the Online lobby 2026-11-02); coming back
 ## from one of them reopens Battle. Info has two tabs: What is Kingdom Fighters? (a
 ## short pitch, then the longer description, from ABOUT_PITCH and ABOUT_TEXT)
 ## and the Glossary of the game's mechanics (Glossary).
@@ -144,8 +144,10 @@ func _resume_vault() -> void:
 	vault.resume(url, AccountSession.saved_token(url))
 
 
+## An invite link to an Online Versus room (?room=CODE). Online Versus is a
+## button inside the Online lobby since 2026-11-02, so Battle is not reopened.
 func _open_online() -> void:
-	_open_battle = true
+	_open_battle = false
 	Versus.main_controller = _last_controller
 	get_tree().change_scene_to_file(ONLINE_VERSUS)
 
@@ -193,6 +195,7 @@ func _build_main() -> Control:
 		_first_button = play
 	_menu_button(column, "Online", func():
 		_open_battle = false
+		Versus.main_controller = _last_controller
 		get_tree().change_scene_to_file(ONLINE), &"online")
 	_menu_button(column, "Battle", _show_battle, &"battle")
 	_menu_button(column, "Settings", _show_settings, &"settings")
@@ -212,7 +215,6 @@ func _build_battle() -> Control:
 	_menu_button(column, "Versus", func():
 		Versus.main_controller = _last_controller
 		_open_mode(VERSUS), &"versus")
-	_menu_button(column, "Online Versus", _open_online, &"online_versus")
 	_menu_button(column, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_main, &"back")
 	return column.get_parent()
 

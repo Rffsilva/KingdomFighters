@@ -1,0 +1,108 @@
+class_name TipTracker
+extends RefCounted
+## Watches the fighter the HUD follows and tells the one line tips (`Tips`) at
+## their moment: low Stamina, a Skill that becomes ready, a full Super gauge, a
+## first Perfect parry. Also keeps the first runs' button legend. View side:
+## it reads the sim and the events, never changes them. A scene turns it on
+## with `enabled` (the dungeon, Survivor mode, the courtyard's pen); the
+## ArenaView feeds it every tick and draws the toast.
+
+## Ticks a tip stays on screen (6 seconds).
+const SHOW_TICKS := 360
+## Stamina under this share of the maximum is low (a fifth).
+const LOW_STAMINA_PERCENT := 20
+## Ticks a state must hold before it counts, so a flicker tells nothing.
+const SETTLE_TICKS := 30
+
+var enabled := false
+## The line on screen and the ticks it has left.
+var text := ""
+var ticks := 0
+## Whether the button legend shows in this run.
+var legend := false
+
+var _low_ticks := 0
+var _ready_ticks := {}
+
+
+## A run starts: decides whether the legend shows.
+func start_run() -> void:
+	legend = enabled and Tips.take_legend_run()
+
+
+## One tick of the fight: `me` is the fighter the HUD follows.
+func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
+	if not enabled or sim == null or me < 0 or me >= sim.fighters.size():
+		return
+	if ticks > 0:
+		ticks -= 1
+		if ticks == 0:
+			text = ""
+	var f := sim.fighters[me]
+	if f.status == FighterState.Status.KO:
+		return
+	for e in events:
+		if e.type == "parry" and e.get("perfect", false) and e.get("target", -1) == me:
+			_tell(&"perfect_parry")
+	var max_stamina := f.max_stamina()
+	if max_stamina > 0 and f.stamina() * 100 < max_stamina * LOW_STAMINA_PERCENT:
+		_low_ticks += 1
+		if _low_ticks >= SETTLE_TICKS:
+			_tell(&"low_stamina")
+	else:
+		_low_ticks = 0
+	var slots := SkillSlots.slots(sim, f)
+	for slot in slots:
+		var id := _ready_id(slot)
+		if id == &"":
+			continue
+		if slot.state == SkillSlots.State.READY:
+			_ready_ticks[slot.action] = _ready_ticks.get(slot.action, 0) + 1
+			if _ready_ticks[slot.action] >= SETTLE_TICKS:
+				_tell(id)
+		else:
+			_ready_ticks[slot.action] = 0
+
+
+## The tip a slot's readiness tells ("" for an empty slot).
+static func _ready_id(slot: Dictionary) -> StringName:
+	if slot.skill == null:
+		return &""
+	match slot.action:
+		"super":
+			return &"super_ready"
+		"ultimate":
+			return &"ultimate_ready"
+	return &"skill_ready"
+
+
+## Tells tip `id` unless another is on screen (it waits: the moment is still there
+## next tick, and the tip is only spent when it is shown).
+func _tell(id: StringName) -> void:
+	if ticks > 0:
+		return
+	var line := Tips.take(id)
+	if line != "":
+		show(line)
+
+
+## Puts a line on screen.
+func show(line: String) -> void:
+	text = line
+	ticks = SHOW_TICKS
+
+
+## The tip on a dark plate at the bottom middle of `canvas`'s 1280 x 720 screen.
+func draw(canvas: CanvasItem, font: Font, style: ArtStyle) -> void:
+	if text == "":
+		return
+	var size := 17
+	var width := 900.0
+	var alpha := clampf(ticks / 30.0, 0.0, 1.0)
+	var rect := Rect2(Vector2(640 - width / 2.0 - 14, 560), Vector2(width + 28, 56))
+	canvas.draw_rect(rect, Color(style.ink, 0.88 * alpha))
+	canvas.draw_rect(rect, Color(style.grace_dark, alpha), false, 2.0)
+	canvas.draw_string(font, rect.position + Vector2(14, 22), "Tip", HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
+		Color(style.grace, alpha))
+	canvas.draw_string(font, rect.position + Vector2(14, 44), text, HORIZONTAL_ALIGNMENT_LEFT, width, size,
+		Color(style.bone, alpha))

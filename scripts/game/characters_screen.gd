@@ -28,7 +28,7 @@ const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 const StarChart := preload("res://scripts/game/star_chart.gd")
 const Glossary := preload("res://scripts/game/glossary.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
-enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, STATS, OFFER, UPGRADE, KIT, TREES, WEAPONS, ARMOR, SKILLS, DONE, HELP }
+enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, COMBAT, STATS, OFFER, UPGRADE, KIT, TREES, WEAPONS, ARMOR, SKILLS, DONE, HELP }
 
 ## The panel's size, and with the side panel of learned Skills.
 ## The width of a slot's Create, Rename, Appearance and Delete buttons.
@@ -67,6 +67,8 @@ var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new
 var rng := RandomNumberGenerator.new()
 
 var _page := Page.SLOTS
+## The Trainer's Combat options page while it is showing (tests read it).
+var combat_page: CombatOptionsPage
 ## Opened by the courtyard's Trainer: leaving goes back to the courtyard.
 var _from_trainer := false
 ## The stat page is the Trainer's Reset points: respending every point of the
@@ -185,6 +187,8 @@ func _input(event: InputEvent) -> void:
 			_leave_slots()
 		Page.TRAINER:
 			_leave_trainer()
+		Page.COMBAT:
+			_show_trainer(_slot)
 		Page.DONE, Page.WEAPONS, Page.ARMOR, Page.SKILLS:
 			# Gear changes are saved only by the Skills page's Save.
 			_stop_level()
@@ -331,7 +335,8 @@ func _show_creator(slot: int) -> void:
 	_box.visible = false
 	_creator = CharacterCreator.new()
 	add_child(_creator)
-	_creator.begin(c, "Fighter %d" % (slot + 1), rules)
+	# The first character gets the quick start (archetype and name); later ones the full steps.
+	_creator.begin(c, "Fighter %d" % (slot + 1), rules, c == null and _made_count() == 0)
 	_creator.cancelled.connect(_close_creator.bind(slot))
 	_creator.finished.connect(func(archetype: ArchetypeData, look: Appearance, given: String):
 		if c:
@@ -341,6 +346,15 @@ func _show_creator(slot: int) -> void:
 		else:
 			_kit_weapons = _creator.weapons.duplicate()
 			_begin_kit(archetype, look, given))
+
+
+## How many characters the roster holds.
+func _made_count() -> int:
+	var n := 0
+	for slot in roster.slots:
+		if slot != null:
+			n += 1
+	return n
 
 
 ## The creator is done: before the character is made, its first kit is picked
@@ -371,7 +385,7 @@ func _show_kit() -> void:
 	for skill in _kit_archetype.shelf(kind):
 		if skill in _kit_picks:
 			continue
-		var b := _skill_card(skill, "%s %s" % [ActionData.skill_class_name(skill.required_class), kind_name], SkillReadout.text(skill, geared, CONFIG))
+		var b := _skill_card(skill, "%s %s" % [ActionData.skill_class_name(skill.required_class), kind_name], SkillReadout.text(skill, geared, CONFIG), null, true)
 		b.pressed.connect(_kit_pick.bind(skill))
 		_body.add_child(b)
 		if first == null:
@@ -527,10 +541,26 @@ func _show_trainer(slot: int) -> void:
 	reset.tooltip_text = "Take back all %d stat points and spend them again (free; Skills stay)" % CharacterSheet.points_at(c.picked(), rules)
 	_button(_body, "Skill trees", _show_trees.bind(CharacterSheet.Kind.SPECIAL))
 	_auto_toggle(_body)
+	_button(_body, "Combat options", _show_combat_options)
 	_button(_footer, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
 	(first if first else reset).grab_focus()
 	_draft = CharacterSheet.from_dict(c.to_dict())
 	_show_side(_draft.fighter_stats(BASE))
+
+
+## The Combat options at the Trainer (2026-11-02, the Combat Master's menu moved
+## here): which kinds of attack the game fires for you, the same page as the
+## Settings' Combat options tab. Saved at once as the account's setting.
+func _show_combat_options() -> void:
+	var c: CharacterSheet = roster.slots[_slot]
+	_start_page(Page.COMBAT, "The Trainer: combat options")
+	_text("\"Fight how you like. Tell me what the game should swing for you, and what stays in your hands. Block and parry are always yours.\"")
+	var page := CombatOptionsPage.new()
+	combat_page = page
+	_body.add_child(page)
+	_button(_footer, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_trainer.bind(_slot))
+	page.preset_buttons[AutoFlags.MANUAL].grab_focus()
+	_header.show_character(c)
 
 
 ## The character's Skill upgrade trees at the Trainer: read them, take a tree
@@ -645,10 +675,7 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 	_body.add_child(grid)
 	var focus: Button = null
 	for k in CharacterSheet.STAT_NAMES.size():
-		var label := Label.new()
-		label.text = CharacterSheet.STAT_NAMES[k]
-		label.custom_minimum_size = Vector2(220, 0)
-		grid.add_child(label)
+		grid.add_child(StatMarks.named(k, CharacterSheet.STAT_NAMES[k]))
 		var value := Label.new()
 		value.text = str(_draft.stats[k]) + ("  (+%d)" % _added[k] if _added[k] > 0 else "")
 		value.custom_minimum_size = Vector2(110, 0)
@@ -856,13 +883,11 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 	var first: Button = null
 	var star := RecommendedBuild.starred(_offer, s, _draft.archetype)
 	for skill in _offer:
-		var needs := skill.requirements_text()
 		var missing := SkillOffers.missing_points(skill, s)
-		var b := _skill_card(skill, "%s%s%s%s" % [
+		var b := _skill_card(skill, "%s%s%s" % [
 			"★ Recommended for your build · " if skill == star else "",
 			ActionData.skill_class_name(skill.required_class),
-			" · needs " + needs if needs != "" else "",
-			"  (%d short, locked)" % missing if missing > 0 else ""], SkillReadout.text(skill, geared, CONFIG))
+			"  (%d short, locked)" % missing if missing > 0 else ""], SkillReadout.text(skill, geared, CONFIG), s)
 		b.tooltip_text = "%d tickets of %d in the offer raffle: a ticket per point in the stats it needs, minus %d per point short." % [
 			SkillOffers.weight(skill, s, rules), total, rules.offer_missing_point_penalty]
 		b.pressed.connect(_picked.bind(skill))
@@ -883,7 +908,10 @@ func _show_offer(kind: CharacterSheet.Kind) -> void:
 
 ## A button showing a Skill: its name, `info`, what it does and its star
 ## chart.
-func _skill_card(skill: ActionData, info: String, damage := "") -> Button:
+## With `stats` the card shows the Skill's stat requirements as icon chips, red
+## for what the character lacks (StatMarks); `waived` for starter picks, whose
+## requirements are not checked.
+func _skill_card(skill: ActionData, info: String, damage := "", stats: FighterStats = null, waived := false) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(0, 184)
 	var pad := MarginContainer.new()
@@ -909,8 +937,12 @@ func _skill_card(skill: ActionData, info: String, damage := "") -> Button:
 	var title := _small(words, skill.display_name, 20)
 	title.add_theme_color_override("font_color", STYLE.grace)
 	_small(words, info, 14).add_theme_color_override("font_color", STYLE.grace_pale)
+	var reqs := StatMarks.requirements_of(skill)
+	if not reqs.is_empty():
+		words.add_child(StatMarks.row(reqs, stats, 14, waived))
 	if SkillPurposes.id_for(skill) != "":
 		_small(words, "Purpose: " + SkillPurposes.name_for(skill), 14).add_theme_color_override("font_color", STYLE.grace)
+	_small(words, PlainText.skill(skill), 15).add_theme_color_override("font_color", STYLE.grace_pale)
 	_small(words, skill.description, 15)
 	if damage != "":
 		_small(words, damage, 14).add_theme_color_override("font_color", STYLE.grace_pale)
@@ -1242,7 +1274,7 @@ func _start_page(page: Page, title: String) -> void:
 	_title.text = title
 	# The character in play shows on every page that has one.
 	var shown: CharacterSheet = null
-	if page in [Page.TRAINER, Page.STATS, Page.OFFER, Page.UPGRADE, Page.KIT, Page.TREES, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.DONE]:
+	if page in [Page.TRAINER, Page.COMBAT, Page.STATS, Page.OFFER, Page.UPGRADE, Page.KIT, Page.TREES, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.DONE]:
 		shown = _draft if _draft != null else (roster.slots[_slot] if roster and _slot >= 0 and _slot < roster.slots.size() else null)
 	_header.show_character(shown)
 	_side.visible = false
@@ -1404,8 +1436,10 @@ func _show_side(s: FighterStats, only_kind := -1) -> void:
 			entry.add_child(words)
 			_small(words, a.display_name, 16).add_theme_color_override("font_color",
 				STYLE.grace if met else STYLE.health)
-			_small(words, "%s · %s%s" % [ActionData.skill_class_name(a.required_class),
-				"requires " + needs if needs != "" else "no requirements", "" if met else " (locked: not met)"], 13)
+			_small(words, "%s%s" % [ActionData.skill_class_name(a.required_class),
+				"" if needs != "" else " · no requirements"], 13)
+			if needs != "":
+				words.add_child(StatMarks.row(StatMarks.requirements_of(a), s, 13, a in s.free_skills))
 			_small(words, a.description, 13).add_theme_color_override("font_color", STYLE.staggered)
 	if not any:
 		_small(_side_body, "None yet. Specials come every %d levels, Supers every %d, Ultimates every %d." % [

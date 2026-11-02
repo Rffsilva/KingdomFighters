@@ -1,0 +1,114 @@
+class_name Tips
+extends RefCounted
+## The one line tips (2026-11-02, docs/design/guidance.md): each is told the first
+## time its moment comes, once per device (like the Kingdom tour's finished
+## stops), and never when the Hints switch (Settings, Display) is off. This is
+## the store and the words; `TipTracker` watches a fight for the moments and the
+## courtyard asks for the Trainer one.
+
+const SAVE_PATH := "user://tips.cfg"
+const SECTION := "tips"
+## The first run button legend shows in this many runs (fights, dungeons, Survivor runs).
+const LEGEND_RUNS := 3
+
+## id -> the line. Plain words, no numbers that retuning could make wrong.
+const TEXTS := {
+	&"low_stamina": "Stamina is low. Attacks, blocks and dashes cost it, and it refills by itself when you hold back for a moment.",
+	&"skill_ready": "A Skill is ready: its slot on the bar lights up. Specials cost Mana, and your weapon hits feed it.",
+	&"super_ready": "Your Super is ready. It costs gauge, not Stamina, and you are safe while it starts up.",
+	&"ultimate_ready": "Your Ultimate is ready. It costs two bars of the gauge and can cancel almost anything.",
+	&"perfect_parry": "Perfect parry! Block just before a hit lands: it stuns the attacker, refills Stamina and feeds your gauge.",
+	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",
+}
+
+## Where the shown set is kept (tests use a file of their own).
+static var save_path := SAVE_PATH
+static var _shown := {}
+static var _loaded := false
+## When set, `take` hands out lines in a headless run too (tests turn it on); a
+## server or a test run must not write the player's file otherwise.
+static var allow_in_headless := false
+
+
+static func _load() -> void:
+	if _loaded:
+		return
+	_loaded = true
+	_shown.clear()
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) != OK:
+		return
+	for key in cfg.get_value(SECTION, "shown", []):
+		_shown[StringName(key)] = true
+
+
+## Forgets the loaded set (tests point `save_path` elsewhere first).
+static func load_again() -> void:
+	_loaded = false
+	_load()
+
+
+static func is_shown(id: StringName) -> bool:
+	_load()
+	return _shown.has(id)
+
+
+static func shown_ids() -> Array[StringName]:
+	_load()
+	var out: Array[StringName] = []
+	for key in _shown:
+		out.append(key)
+	return out
+
+
+## The line of tip `id` the first time it is asked for with Hints on, and then ""
+## (it is marked shown at once). "" too for an unknown id and in a headless run.
+static func take(id: StringName) -> String:
+	if not TEXTS.has(id) or not ViewSettings.hints_enabled():
+		return ""
+	if DisplayServer.get_name() == "headless" and not allow_in_headless:
+		return ""
+	_load()
+	if _shown.has(id):
+		return ""
+	_shown[id] = true
+	_save()
+	return TEXTS[id]
+
+
+## Tips told again from the start (the Display tab's button).
+static func reset() -> void:
+	_load()
+	_shown.clear()
+	_save()
+	var cfg := ConfigFile.new()
+	cfg.load(save_path)
+	cfg.set_value(SECTION, "legend_left", LEGEND_RUNS)
+	cfg.save(save_path)
+
+
+static func _save() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(save_path)
+	var names: Array = []
+	for key in _shown:
+		names.append(String(key))
+	cfg.set_value(SECTION, "shown", names)
+	cfg.save(save_path)
+
+
+## Whether the button legend shows in the run that starts now: the first
+## `LEGEND_RUNS` runs of a device, with Hints on. Counts the run.
+static func take_legend_run() -> bool:
+	if not ViewSettings.hints_enabled():
+		return false
+	if DisplayServer.get_name() == "headless" and not allow_in_headless:
+		return false
+	var cfg := ConfigFile.new()
+	cfg.load(save_path)
+	var left := int(cfg.get_value(SECTION, "legend_left", LEGEND_RUNS))
+	if left <= 0:
+		return false
+	cfg.set_value(SECTION, "legend_left", left - 1)
+	cfg.save(save_path)
+	return true

@@ -133,6 +133,9 @@ func _ready() -> void:
 	SoundPlayer.music(_theme_track())
 	view = ArenaView.new()
 	view.bindings = bindings
+	view.tips.enabled = true
+	view.tips.start_run()
+	view.coach.enabled = true
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false
@@ -416,7 +419,7 @@ func _pay_gate() -> bool:
 		AccountStore.save(account, account_path)
 	roster.save()
 	var levels := _bank_xp()
-	RunLoot.push(run.theme.name, chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note())
+	RunLoot.push(run.theme.name, chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note(), _lesson())
 	return true
 
 
@@ -446,8 +449,13 @@ func _on_server_said(text: String) -> void:
 	levels_gained += int(answer.levels)
 	if int(answer.levels) > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
-	RunLoot.push(run.theme.name, chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note())
+	RunLoot.push(run.theme.name, chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note(), _lesson())
 	_go_up()
+
+
+## The one lesson of the run for the summary (RunCoach), "" with Hints off.
+func _lesson() -> String:
+	return view.coach.lesson() if ViewSettings.hints_enabled() else ""
 
 
 ## The line under the summary's tiles: how the run ended.
@@ -520,7 +528,7 @@ func _go_up() -> bool:
 		_bank_xp()
 		if not _summary_queued and outcome != "cleared":
 			_summary_queued = true
-			RunLoot.push_none(run.theme.name, 0, xp_banked, levels_gained, _summary_note())
+			RunLoot.push_none(run.theme.name, 0, xp_banked, levels_gained, _summary_note(), _lesson())
 	if run != null and run.online != null:
 		_go_up_online()
 		return true

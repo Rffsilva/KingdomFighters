@@ -89,8 +89,13 @@ var _loot_queue: Array[Dictionary] = []
 var smith: GemSmith
 var blacksmith: Blacksmith
 var helper: Helper
-var combat_master: CombatMaster
 var tour_card: TourCard
+## "Take me to the Trainer", shown while levels or Skill picks wait (mouse and touch).
+var trainer_button: Button
+## The Combat options card, asked once after the first run (CombatAskCard).
+var ask_card: CombatAskCard
+## Tests turn this on to see the card on a headless run.
+static var ask_in_headless := false
 var quest_log: QuestLog
 ## The current quest as the top bar shows it, and the ticks to the next check.
 var minimap: CourtyardMinimap
@@ -103,6 +108,7 @@ var tour_index := 0
 var _tour_done := false
 ## What the tour card open now is: a &"stop", the &"welcome" or the &"finish" card.
 var _card_kind := &"stop"
+var _loadout_checked := false
 var kingdom_bank: KingdomBank
 ## The Kingdom Bank was opened from the gear chest's button: closing it
 ## brings the Armory back.
@@ -146,6 +152,7 @@ func _ready() -> void:
 		return
 	view = ArenaView.new()
 	view.bindings = bindings
+	view.tips.enabled = true
 	view.show_hitboxes = false
 	view.plain_hud = true
 	# The castle is taller than the screen now: the camera follows up and down too.
@@ -189,9 +196,6 @@ func _ready() -> void:
 	helper.tour_requested.connect(start_tour)
 	helper.quests_changed.connect(_on_helper_quests_changed)
 	layer.add_child(helper)
-	combat_master = CombatMaster.new()
-	combat_master.closed.connect(_on_combat_master_closed)
-	layer.add_child(combat_master)
 	quest_log = QuestLog.new()
 	quest_log.closed.connect(_on_quest_log_closed)
 	layer.add_child(quest_log)
@@ -199,10 +203,22 @@ func _ready() -> void:
 	tour_card.continued.connect(_on_tour_card)
 	tour_card.skipped.connect(_on_tour_skipped)
 	layer.add_child(tour_card)
+	trainer_button = Button.new()
+	trainer_button.text = "Level up!  Take me to the Trainer"
+	trainer_button.focus_mode = Control.FOCUS_NONE
+	trainer_button.position = Vector2(24, 100)
+	trainer_button.custom_minimum_size = Vector2(300, 40)
+	trainer_button.visible = false
+	trainer_button.pressed.connect(go_to_trainer)
+	layer.add_child(trainer_button)
+	ask_card = CombatAskCard.new()
+	ask_card.answered.connect(_on_combat_asked)
+	layer.add_child(ask_card)
 	gate = DungeonGate.new()
 	gate.process_mode = Node.PROCESS_MODE_ALWAYS
 	gate.closed.connect(_on_gate_closed)
 	gate.descend.connect(_on_descend)
+	gate.loadout_fixed.connect(roster.save)
 	layer.add_child(gate)
 	loot_summary = preload("res://scripts/game/chest_reveal.gd").new()
 	loot_summary.closed.connect(_on_loot_summary_closed)
@@ -236,6 +252,8 @@ func _ready() -> void:
 	check_quests()
 	# One frame later: a menu made visible while the scene builds has not been laid out yet.
 	_show_next_loot.call_deferred()
+	if _loot_queue.is_empty():
+		_ask_combat_options.call_deferred()
 	if tour_offered() != null and KingdomTour.should_offer():
 		_offer_tour.call_deferred()
 
@@ -295,8 +313,6 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_helper
 		&"wardrobe":
 			return LAYOUT.spawn_wardrobe
-		&"combat_master":
-			return LAYOUT.spawn_combat_master
 		&"hall":
 			return LAYOUT.hall_arrival
 		&"door":
@@ -365,6 +381,7 @@ func _physics_process(_delta: float) -> void:
 	if _quest_ticks >= QUEST_CHECK_TICKS:
 		check_quests()
 	view.show_hud = in_pen
+	trainer_button.visible = level_up_waiting() and not _menu_up() and not tour_active
 	var yard := LAYOUT.yard_at(feet())
 	place = YARD_PLACES[yard] if yard != &"" else home_place
 	spot = {} if in_pen else spot_at(feet())
@@ -395,7 +412,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open()
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open()
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -440,6 +457,10 @@ func moved_to(_at: StringName) -> void:
 ## stairs lead between the courtyard and the gate hall, the Gatekeeper and
 ## the chest open their menus (the courtyard waits while one is open).
 func use_spot(id: StringName) -> void:
+	var closed := closed_reason(id)
+	if closed != "":
+		_say(closed)
+		return
 	character.note_quest("visit_%s" % id)
 	match id:
 		&"arena":
@@ -505,12 +526,36 @@ func use_spot(id: StringName) -> void:
 			character.note_quest("met_helper")
 			helper.sheet = character
 			helper.open()
-		&"combat_master":
-			get_tree().paused = true
-			touch.release_all()
-			touch.visible = false
-			combat_master.sheet = character
-			combat_master.open()
+
+
+## The Survive door's run starts (after the loadout card, if it showed).
+func _enter_survive() -> void:
+	_loadout_checked = false
+	get_tree().paused = false
+	arrive_at = &"arena"
+	get_tree().change_scene_to_file(SURVIVORS)
+
+
+## The starter loadout check, as a card before a Survive run: what is wrong,
+## and a button that fixes what the game can.
+func _show_loadout_card() -> void:
+	_card_kind = &"loadout"
+	_pause_for_card()
+	var lines: Array[String] = []
+	for line in LoadoutCheck.report(character):
+		lines.append("%s: %s" % [line.label, line.text])
+	var can_fix := LoadoutCheck.fixable(character)
+	tour_card.open("Before you go", "Check your loadout", "\n".join(lines),
+		"Fix it and go" if can_fix else "Go anyway", "Go anyway" if can_fix else "Stay and fix it")
+
+
+## Why the stop `id` shows a closed sign now ("" when it is open): the stops
+## a new character has not earned yet (StopReveal).
+func closed_reason(id: StringName) -> String:
+	var hint := StopReveal.hint(id, character)
+	if hint == "":
+		return ""
+	return "Closed for now. %s" % hint
 
 
 ## The Kingdom tour, or null where it isn't offered.
@@ -522,6 +567,11 @@ func tour_offered() -> KingdomTour:
 ## tour with nothing finished yet opens on the welcome card.
 func start_tour() -> void:
 	tour_index = TOUR.first_unfinished(KingdomTour.read_done())
+	_skip_closed_stops()
+	if tour_index >= TOUR.stops.size():
+		# Everything left is closed: start again from the first open stop.
+		tour_index = 0
+		_skip_closed_stops()
 	_tour_done = false
 	helper.close()
 	if KingdomTour.read_done().is_empty():
@@ -538,6 +588,12 @@ func _offer_tour() -> void:
 		return
 	KingdomTour.mark_offered()
 	_show_welcome()
+
+
+## The tour passes the stops still closed to this character.
+func _skip_closed_stops() -> void:
+	while tour_index < TOUR.stops.size() and closed_reason(TOUR.stops[tour_index].spot) != "":
+		tour_index += 1
 
 
 func _show_welcome() -> void:
@@ -581,6 +637,13 @@ func tour_card_text(stop: TourStop) -> String:
 ## Continue on a tour card: the welcome card starts the walk, a stop is
 ## finished and the next one is asked for, the last card ends the tour.
 func _on_tour_card() -> void:
+	if _card_kind == &"loadout":
+		if LoadoutCheck.fix(character) > 0:
+			roster.save()
+		_loadout_checked = true
+		_resume_after_card()
+		_enter_survive()
+		return
 	if _card_kind == &"welcome":
 		_resume_after_card()
 		tour_active = true
@@ -591,6 +654,7 @@ func _on_tour_card() -> void:
 		return
 	KingdomTour.mark_done(TOUR.stops[tour_index].id)
 	tour_index += 1
+	_skip_closed_stops()
 	if tour_index >= TOUR.stops.size():
 		tour_active = false
 		_card_kind = &"finish"
@@ -603,6 +667,13 @@ func _on_tour_card() -> void:
 
 ## The welcome offer turned down.
 func _on_tour_skipped() -> void:
+	if _card_kind == &"loadout":
+		_resume_after_card()
+		# "Go anyway" starts the run; "Stay and fix it" (nothing to fix by itself) stays.
+		if LoadoutCheck.fixable(character):
+			_loadout_checked = true
+			_enter_survive()
+		return
 	_resume_after_card()
 	tour_active = false
 	_say(KingdomTour.SKIPPED)
@@ -618,14 +689,30 @@ func _resume_after_card() -> void:
 
 ## The spot (or the pen) the tour sends the player to now.
 func tour_target() -> Rect2i:
-	var stop: TourStop = TOUR.stops[tour_index]
-	var id := stop.spot
-	if id == &"pen":
+	return spot_area(TOUR.stops[tour_index].spot)
+
+
+## The ground of the spot `id` (a `CourtyardLayout.spots` id, or the pen), in
+## castle pixels; an empty rect for an id that is none of them.
+func spot_area(id: StringName) -> Rect2i:
+	if id == QuestGuide.PEN:
 		return LAYOUT.pen
 	for s in LAYOUT.spots():
 		if s.id == id:
 			return s.area
 	return Rect2i()
+
+
+## The stop the guide arrow points at (2026-11-02): the Trainer while levels wait,
+## else the tracked quest's stop (`QuestGuide`); "" with Hints off, in the pen,
+## during the tour (it has its own arrow), and once the player stands there.
+func guide_spot() -> StringName:
+	if tour_active or in_pen or character == null or not ViewSettings.hints_enabled():
+		return &""
+	var target := &"trainer" if character.has_pending() else QuestGuide.spot_for(character)
+	if target == &"" or spot.get("id", &"") == target:
+		return &""
+	return target
 
 
 func _open_gate() -> void:
@@ -679,14 +766,6 @@ func _on_helper_quests_changed() -> void:
 
 func _on_helper_closed() -> void:
 	check_quests()
-	get_tree().paused = false
-	bindings.poll()
-	touch.visible = touch.wants_visible()
-	_use_cooldown = USE_COOLDOWN_TICKS
-
-
-## Back from the Combat Master: the character stands where it was.
-func _on_combat_master_closed() -> void:
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()
@@ -760,7 +839,7 @@ func _show_next_loot() -> void:
 	get_tree().paused = pause_in_menu
 	if not entry.loot.gear.is_empty() or entry.loot.gold > 0:
 		SoundPlayer.sfx(&"chest_open")
-	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note, character)
+	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note, entry.get("lesson", ""), character)
 
 
 func _on_loot_summary_closed() -> void:
@@ -771,6 +850,28 @@ func _on_loot_summary_closed() -> void:
 	bindings.poll()
 	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
+	_ask_combat_options(true)
+
+
+## Whether the Combat options card is due: once per account, after the first
+## fight (a finished first Crypt floor, or the first summary of a run).
+func combat_ask_due(after_run := false) -> bool:
+	if AutoSettings.asked():
+		return false
+	return after_run or "crypt_1" in character.quests_done or character.level >= 2
+
+
+func _ask_combat_options(after_run := false) -> void:
+	if DisplayServer.get_name() == "headless" and not ask_in_headless:
+		return
+	if ask_card.is_open() or _menu_up() or not combat_ask_due(after_run):
+		return
+	_pause_for_card()
+	ask_card.open()
+
+
+func _on_combat_asked(_mask: int) -> void:
+	_resume_after_card()
 
 
 ## Back from the chest: the character wears what was picked, by the chest.
@@ -800,6 +901,11 @@ func check_quests() -> void:
 	var lines := QuestBook.tracker_lines(character, ctx)
 	_quest_title = lines[0]
 	_quest_lines = lines[1]
+	if character.has_pending():
+		var tip := Tips.take(&"level_waiting")
+		if tip != "":
+			_say(tip)
+			message_ticks = MESSAGE_TICKS * 2
 
 
 ## The menu's Quests button: the quest log.
@@ -902,6 +1008,14 @@ func _go_offline() -> void:
 	pass
 
 
+## The "Next:" line under the quest note.
+func _guide_text(guide: StringName) -> String:
+	var line := QuestGuide.next_text(guide)
+	if guide == &"trainer" and character.has_pending():
+		line += ": you have levels to spend"
+	return line
+
+
 func _use_names() -> String:
 	return bindings.use_names()
 
@@ -932,7 +1046,16 @@ func _draw_overlay() -> void:
 				Color(STYLE.bone, 0.8))
 	if tour_active and not in_pen:
 		_draw_tour()
+	else:
+		var guide := guide_spot()
+		if guide != &"":
+			_overlay.draw_string(_font, Vector2(340, 80), _guide_text(guide), HORIZONTAL_ALIGNMENT_LEFT, 640, 15,
+				STYLE.grace)
+			_draw_pointer(spot_area(guide))
+	if level_up_waiting() and not tour_active:
+		_draw_level_up_chip()
 	if not in_pen:
+		_draw_closed_signs()
 		if minimap == null:
 			minimap = CourtyardMinimap.new(LAYOUT)
 		minimap.draw(_overlay, MINIMAP_AT, Vector2(feet()), own_color(), STYLE, other_dots())
@@ -944,6 +1067,25 @@ func _draw_overlay() -> void:
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+## The pulsing Level up chip under the place's name (the guide arrow points at the Trainer).
+func _draw_level_up_chip() -> void:
+	var pulse := 0.65 + 0.35 * sin(Time.get_ticks_msec() / 250.0)
+	_bubble(Vector2(150, 88), "LEVEL UP!", Color(STYLE.grace, pulse))
+
+
+## A "Closed" board over each stop the character has not earned yet, when it is on screen.
+func _draw_closed_signs() -> void:
+	for id in StopReveal.closed_ids(character):
+		for s in LAYOUT.spots():
+			if s.id != id:
+				continue
+			var area: Rect2i = s.area
+			var top := view.to_screen((area.position + Vector2i(area.size.x / 2, 0)) * CombatSim.UNITS_PER_PX)
+			if top.x < -80 or top.x > 1360 or top.y < -40 or top.y > 760:
+				continue
+			_bubble(top + Vector2(0, -26), "CLOSED", Color(STYLE.bone, 0.85))
 
 
 ## The color of this player's square and dot (a player's id picks it online).
@@ -962,6 +1104,18 @@ func draw_color_square(at: Vector2, color: Color, size := 16.0) -> void:
 	_overlay.draw_rect(Rect2(at, Vector2(size, size)), color)
 
 
+## Whether stat points or a Skill pick wait at the Trainer, and the character
+## is out in the courtyard (not in the pen or at the Trainer's rack already).
+func level_up_waiting() -> bool:
+	return not in_pen and character.has_pending() and spot.get("id", &"") != &"trainer" \
+		and LAYOUT.yard_at(feet()) == &""
+
+
+## Puts the character at the Trainer's rack.
+func go_to_trainer() -> void:
+	teleport(LAYOUT.spawn_trainer, &"trainer")
+
+
 ## The tour's line at the top and a marker over the place to go to, or an
 ## arrow at the screen's edge pointing toward it.
 func _draw_tour() -> void:
@@ -970,7 +1124,12 @@ func _draw_tour() -> void:
 		STYLE.grace_pale)
 	_overlay.draw_string(_font, Vector2(24, 650), "Talk to the Helper to end the tour.", HORIZONTAL_ALIGNMENT_LEFT,
 		-1, 14, Color(STYLE.bone, 0.7))
-	var area := tour_target()
+	_draw_pointer(tour_target())
+
+
+## A marker over `area` when it is on screen, else an arrow at the screen's
+## edge pointing toward it. Shared by the tour and the quest guide.
+func _draw_pointer(area: Rect2i) -> void:
 	var p := view.to_screen(area.get_center() * CombatSim.UNITS_PER_PX)
 	var bob := sin(Time.get_ticks_msec() / 200.0) * 6.0
 	var color := STYLE.grace
@@ -991,6 +1150,9 @@ func staging_text() -> String:
 
 
 func _spot_text(id: StringName) -> String:
+	var closed := closed_reason(id)
+	if closed != "":
+		return closed
 	match id:
 		&"arena":
 			return "Speak to the Warden: start a Survivor mode run"
@@ -1014,8 +1176,6 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Trainer"
 		&"helper":
 			return "Speak to the Helper"
-		&"combat_master":
-			return "Speak to the Combat Master"
 		&"duel0", &"duel1", &"pit0", &"pit1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":
