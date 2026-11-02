@@ -48,3 +48,10 @@ enum Motion { STRAIGHT, ORBIT, SEEK }
 ## of where it lies, once. It flies at its speed until then (0: planted where
 ## it spawns).
 @export var burst_radius := 0
+
+
+## True when a hit reaches everyone it touches, not just the first: a piercing
+## wave, or a planted zone (speed 0, more than one hit: a burning ground, a
+## black hole, a poison cloud) that pulses on everyone standing in it.
+func hits_everyone() -> bool:
+	return pierce or (speed == 0 and max_hits > 1 and motion == Motion.STRAIGHT and not familiar)

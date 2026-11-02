@@ -1035,7 +1035,7 @@ func _resolve_hits() -> void:
 		var same_action := (shooter.status == FighterState.Status.ACTION
 			and shooter.action_serial == p.action_serial)
 		# A piercing projectile hits everyone it touches in one volley.
-		var pierce := p.action.projectile.pierce
+		var pierce := p.action.projectile.hits_everyone()
 		var volley := false
 		for j in fighters.size():
 			var t := fighters[j]
