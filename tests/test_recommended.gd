@@ -55,7 +55,7 @@ func _test_spread() -> void:
 			"%s has a recommended spread of 7 shares adding up to 100 (%s)" % [a.id, str(a.recommended_stats)])
 		# Its own stats get the most weight.
 		for k in CharacterSheet.STAT_KEYS.size():
-			if a.starting_stats[k] > 0:
+			if k < a.starting_stats.size() and a.starting_stats[k] > 0:
 				_check(w[k] >= 25, "%s weighs the stat it starts in (%d)" % [a.id, k])
 	var barb := _fighter(&"barbarian")
 	var add := RecommendedBuild.spread(barb.stats, 24, RecommendedBuild.weights(&"barbarian"))
@@ -89,6 +89,9 @@ func _test_trainer() -> void:
 	screen.roster = CharacterRoster.new(TEST_ROSTER)
 	screen.open_scene = func(_path: String): pass
 	root.add_child(screen)
+	_check(screen.roster.slots[0] != null, "the saved Ranger loads into the screen's roster")
+	if screen.roster.slots[0] == null:
+		screen.roster.slots[0] = CharacterSheet.from_dict(c.to_dict())
 	screen._start_stats(0)
 	var owed: int = screen._points_left()
 	_check(owed == 18, "three levels owe 18 points (%d)" % owed)
@@ -156,7 +159,7 @@ func _test_rule() -> void:
 	_check(GearBest.is_better(t2, t1), "a higher tier is better")
 	_check(GearBest.is_better(t2plus, t2), "the same tier at a higher upgrade level is better")
 	_check(GearBest.is_better(t2gem, t2), "the same tier and level with more gems is better")
-	_check(not GearBest.is_better(t2plus, t2gem), "the upgrade level counts before gems")
+	_check(GearBest.is_better(t2plus, t2gem) and not GearBest.is_better(t2gem, t2plus), "the upgrade level counts before gems")
 	_check(not GearBest.is_better(t2, t2), "a tie is not better")
 	_check(GearBest.is_better(t1, null) and not GearBest.is_better(null, t1), "anything beats a bare slot")
 	_check(GearBest.slot_of(t1) == 2 + int(ArmorData.Slot.CHEST), "a chest piece goes in the chest slot")
