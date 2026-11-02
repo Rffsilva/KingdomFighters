@@ -26,6 +26,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
 ## Survivor mode (see [design/survivors.md](design/survivors.md))
+- [x] **Continue a solo Survivors run** (built 2026-11-02, streamlining idea 16; design: [design/survivors.md](design/survivors.md#continue)): `SurvivorSave` keeps the run on the device (autosave every 10 s, on pause, on window close); the main menu shows **Continue** and the Warden's door resumes it. Not built: resuming from Online Survivors (Online has its own Continue), and a Resume button inside the courtyard. Look at it in the running game with a real tab close.
 - [ ] **Survivors balance pass with play time** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md#numbers)): every number is Proposed and was tuned only with the headless bot (`tools/survivor_sim.gd`), which never dashes or parries. Play runs with several archetypes and levels and retune the horde percents, monster levels, packs, shard costs and Race Fighter timing.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 - [ ] **Survivors run speed on the web build** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md#numbers)): a level 25 run takes about 3.2 ms a frame on desktop with ~25 monsters alive and up to 50 late; measure the web export late in a run and lower `alive_end` or speed up the sim's hit checks if it drops frames.

@@ -47,6 +47,7 @@ var loot_text := ""
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 var _seed := 1
 var _fighting := false
+var _resumed := false
 var _end_ticks := 0
 var _banner_ticks := 0
 var _layer: CanvasLayer
@@ -94,6 +95,7 @@ func _ready() -> void:
 	add_child(_layer)
 	_build_cards()
 	_build_pause()
+	get_tree().set_auto_accept_quit(false)
 	var reveal_layer := CanvasLayer.new()
 	reveal_layer.layer = 20
 	add_child(reveal_layer)
@@ -105,12 +107,14 @@ func _ready() -> void:
 # --- The run ---
 
 func start_run() -> void:
+	var kept := SurvivorSave.read() if SurvivorSave.fits(CharactersScreen.courtyard_slot, character.name) else {}
+	SurvivorSave.resume_next = false
 	outcome = ""
 	levels_gained = 0
 	xp_banked = 0
 	loot_text = ""
 	_end_ticks = 0
-	_seed = randi()
+	_seed = int(kept.seed) if not kept.is_empty() else randi()
 	var config: SimConfig = CONFIG.duplicate()
 	config.arena_half_width = RUN_CONFIG.field_half_px
 	config.arena_half_height = RUN_CONFIG.field_half_px
@@ -119,6 +123,18 @@ func start_run() -> void:
 	cards = SurvivorCards.new(character, RUN_CONFIG, _seed)
 	sim.add_fighter(cards.stats(), Vector2i.ZERO, 2)
 	run = SurvivorRun.new(RUN_CONFIG, sim, _seed)
+	_resumed = false
+	if not kept.is_empty():
+		if SurvivorSave.restore(kept, sim, run, cards):
+			_resumed = true
+		else:
+			# A kept run this build can't read: begin again.
+			sim = CombatSim.new(config, _seed)
+			sim.cache_stats = true
+			cards = SurvivorCards.new(character, RUN_CONFIG, _seed)
+			sim.add_fighter(cards.stats(), Vector2i.ZERO, 2)
+			run = SurvivorRun.new(RUN_CONFIG, sim, _seed)
+			SurvivorSave.clear()
 	view.sim = sim
 	view.hud_fighter = 0
 	view.bounds = Rect2i(Vector2i(-RUN_CONFIG.field_half_px, -RUN_CONFIG.field_half_px),
@@ -133,7 +149,9 @@ func start_run() -> void:
 	_pause_root.visible = false
 	bindings.poll()
 	_fighting = true
-	_set_act(0)
+	_set_act(run.act)
+	if _resumed:
+		_banner("Run resumed", STYLE.grace)
 
 
 func _set_act(act: int) -> void:
@@ -157,6 +175,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	run.step()
 	sim.step([bindings.sim_input(bindings.poll())] as Array[SimInput])
+	if run.tick % SurvivorSave.AUTOSAVE_TICKS == 0:
+		save_run()
 	view.on_step(sim.events)
 	_read_events()
 	view.center_on(sim.fighters[0].pos, 0.2)
@@ -352,12 +372,39 @@ func _build_pause() -> void:
 		_pause_root.visible = false
 		finish("left"))
 	column.add_child(out)
+	var keep := Button.new()
+	keep.text = "Save and go to the courtyard"
+	keep.custom_minimum_size = Vector2(0, 48)
+	keep.pressed.connect(func():
+		save_run()
+		leave())
+	column.add_child(keep)
+
+
+## Keeps the run on the device so it can be continued (SurvivorSave).
+func save_run() -> void:
+	if _fighting and sim != null and run != null:
+		SurvivorSave.store(SurvivorSave.pack(CharactersScreen.courtyard_slot, character.name, sim, run, cards, _seed))
+
+
+func _exit_tree() -> void:
+	get_tree().set_auto_accept_quit(true)
+
+
+## Closing the window or the tab keeps the run.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		save_run()
+		if what == NOTIFICATION_WM_CLOSE_REQUEST:
+			get_tree().quit()
 
 
 func _toggle_pause() -> void:
 	if not _fighting or _cards_root.visible:
 		return
 	_pause_root.visible = not _pause_root.visible
+	if _pause_root.visible:
+		save_run()
 	touch.release_all()
 	if _pause_root.visible:
 		_resume.grab_focus()
@@ -387,6 +434,7 @@ func finish(result: String) -> void:
 		return
 	outcome = result
 	_fighting = false
+	SurvivorSave.clear()
 	_end_ticks = 0
 	touch.visible = false
 	touch.release_all()

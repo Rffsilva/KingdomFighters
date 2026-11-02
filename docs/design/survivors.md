@@ -71,3 +71,7 @@ Every knob lives in `data/survivors/survivor_config.tres` (`SurvivorConfig`). Th
 - Character portraits on the cards for stat cards; a run summary page with damage per Skill.
 
 > **2026-11-01:** auto combat is no longer Survivor mode's own: the Combo, Unique, Specials, Super and Ultimate are automated by the account's **Combat options** in every mode (the Survivor preset is what a run did before). See [combat-options.md](combat-options.md).
+
+
+## Continue
+(Built 2026-11-02, streamlining idea 16.) A solo run is kept on the device in `user://survivor_run.dat` (`SurvivorSave`): the sim, the run director and the cards as a `StateCodec` text, the same pieces an Online party's checkpoint holds. It is saved every 10 seconds, when the pause menu opens, from the pause menu's **Save and go to the courtyard**, and when the window closes; a run that ends (won, fell, left) clears it. The main menu shows **Continue** first while a run is kept (it opens the run at once), and the Warden's door resumes a kept run of that character instead of starting a new one (**Leave the run** abandons it). The horde is rebuilt from the run's recipes. Online parties keep their own checkpoint.
