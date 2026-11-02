@@ -594,3 +594,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-11-01: a co-op party may guess ahead by input only (`PartySession.min_input_confirmed`); an own-character place that arrives late is a rollback, not a wait. Waiting for places too stalled dungeons on links slower than about 8 ticks one way.
 
 - 2026-11-01: a dungeon waiting for the server to open the exit gate gives up after 10 s (`Dungeon.CHEST_WAIT_TICKS`) so the player can always leave, and the referee and gateway always answer a CHEST request (an empty answer when there is nothing to open).
+- 2026-11-02: the last player to Leave an unfinished online dungeon from the menu gives it up (`CKPT|-` before leaving), so the Gatekeeper stops offering "Enter the live dungeon" and a new one can start. A cut connection or a won dungeon still keeps it.
