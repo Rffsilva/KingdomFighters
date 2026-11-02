@@ -15,6 +15,8 @@ signal join(run: int)
 signal resume(save: int)
 ## The player closes the Kingdom's live dungeon.
 signal close_live
+## The starter loadout check put the Skill slots right: the courtyard saves the character.
+signal loadout_fixed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const PANEL_SIZE := Vector2(1100, 660)
@@ -63,6 +65,17 @@ var _theme_pick: Dictionary
 var _floor_pick: Dictionary
 var _mode_buttons: Array[Button] = []
 var _daily_button: Button
+## Quick play (first-hour streamlining): the Difficulty, Today's seed and Monster
+## level controls stay folded under Advanced until the player opens them.
+var advanced := false
+var _advanced_nodes: Array[Control] = []
+var _advanced_button: Button
+var _loadout: Label
+var _fix_button: Button
+## The dungeon and floor the player went down last: the menu opens on them.
+static var last_theme := -1
+static var last_level := 0
+var _restored := false
 
 
 func _ready() -> void:
@@ -124,7 +137,9 @@ func _ready() -> void:
 	_level_box = VBoxContainer.new()
 	_level_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_child(_level_box)
-	left.add_child(_heading("Difficulty"))
+	var difficulty_heading := _heading("Difficulty")
+	left.add_child(difficulty_heading)
+	_advanced_nodes.append(difficulty_heading)
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
@@ -135,10 +150,14 @@ func _ready() -> void:
 		b.disabled = not open
 		_mode_buttons.append(b)
 	_daily_button = _choice(modes, "Today's seed", func(): pick_daily(not daily))
-	left.add_child(_heading("Monster level"))
+	var monster_heading := _heading("Monster level")
+	left.add_child(monster_heading)
+	_advanced_nodes.append(monster_heading)
 	var stepper := HBoxContainer.new()
 	stepper.add_theme_constant_override("separation", 6)
 	left.add_child(stepper)
+	_advanced_nodes.append(modes)
+	_advanced_nodes.append(stepper)
 	var less := Button.new()
 	less.text = "-"
 	less.custom_minimum_size = Vector2(UiTheme.touch_square(48), 44)
@@ -178,6 +197,15 @@ func _ready() -> void:
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.modulate = Color(STYLE.health.lightened(0.3))
 	body.add_child(_note)
+	_loadout = Label.new()
+	_loadout.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_loadout.modulate = Color(STYLE.bone, 0.9)
+	body.add_child(_loadout)
+	_fix_button = Button.new()
+	_fix_button.text = "Fix it for me"
+	_fix_button.custom_minimum_size = Vector2(240, 44)
+	_fix_button.pressed.connect(fix_loadout)
+	body.add_child(_fix_button)
 	_join_box = VBoxContainer.new()
 	_join_box.add_theme_constant_override("separation", 6)
 	body.add_child(_join_box)
@@ -185,10 +213,16 @@ func _ready() -> void:
 	buttons.add_theme_constant_override("separation", 12)
 	column.add_child(buttons)
 	_start = Button.new()
-	_start.text = "Descend"
+	_start.text = "Go"
 	_start.custom_minimum_size = Vector2(240, 48)
 	_start.pressed.connect(_on_start)
 	buttons.add_child(_start)
+	_advanced_button = Button.new()
+	_advanced_button.text = "Advanced"
+	_advanced_button.toggle_mode = true
+	_advanced_button.custom_minimum_size = Vector2(160, 48)
+	_advanced_button.pressed.connect(func(): set_advanced(not advanced))
+	buttons.add_child(_advanced_button)
 	var back := Button.new()
 	back.text = "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
 	back.custom_minimum_size = Vector2(260, 48)
@@ -265,10 +299,56 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 	why_not = reason
 	if DungeonRun.dungeon_open(sheet, theme_index):
 		level = theme_picked().level_of_floor(DungeonRun.highest_open_floor(sheet, theme_index))
+	if not _restored:
+		_restored = true
+		_restore_last()
 	visible = true
 	_header.show_character(sheet)
 	_refresh()
 	_start.grab_focus()
+
+
+## Opens on the dungeon and floor went down last, when they are still open.
+func _restore_last() -> void:
+	if last_theme < 0:
+		var cfg := ConfigFile.new()
+		if cfg.load(_memory_path()) == OK:
+			last_theme = int(cfg.get_value("gate", "theme", -1))
+			last_level = int(cfg.get_value("gate", "level", 0))
+	if last_theme < 0 or last_theme >= DungeonRun.THEMES.size() or not DungeonRun.dungeon_open(sheet, last_theme):
+		return
+	var number: int = maxi(DungeonRun.THEMES[last_theme].floor_of_level(last_level), 1)
+	if not DungeonRun.floor_open(sheet, last_theme, number):
+		return
+	theme_index = last_theme
+	level = DungeonRun.THEMES[last_theme].level_of_floor(number)
+
+
+static func _memory_path() -> String:
+	return (SavePaths.folder if SavePaths.folder != "" else "user:/") + "/gate.cfg"
+
+
+## Remembers the dungeon and floor for the next visit, on this device.
+static func remember(theme: int, lvl: int) -> void:
+	last_theme = theme
+	last_level = lvl
+	var cfg := ConfigFile.new()
+	cfg.set_value("gate", "theme", theme)
+	cfg.set_value("gate", "level", lvl)
+	cfg.save(_memory_path())
+
+
+## Shows or folds the Difficulty, Today's seed and Monster level controls.
+func set_advanced(on: bool) -> void:
+	advanced = on
+	_refresh(false)
+
+
+## The starter loadout check's fix: the empty Skill slots get a learned Skill.
+func fix_loadout() -> void:
+	if LoadoutCheck.fix(sheet) > 0:
+		loadout_fixed.emit()
+	_refresh(false)
 
 
 func close() -> void:
@@ -374,6 +454,7 @@ func _on_start() -> void:
 	var members: Array[Dictionary] = []
 	for m in party:
 		members.append(m)
+	remember(theme_index, level)
 	var run := DungeonRun.new(theme_picked(), level, DungeonRun.todays_seed() if daily else DungeonRun.random_seed(), members, monster_level)
 	run.mode = mode
 	visible = false
@@ -538,6 +619,14 @@ func _refresh(focus := true) -> void:
 			c.custom_minimum_size = Vector2(150, 44)
 			c.pressed.connect(func(): _on_close_pressed(c))
 			row.add_child(c)
+	for node in _advanced_nodes:
+		node.visible = advanced
+	_advanced_button.button_pressed = advanced
+	var problem := sheet != null and LoadoutCheck.has_problem(sheet)
+	_loadout.visible = sheet != null
+	if sheet != null:
+		_loadout.text = "Your loadout:  " + LoadoutCheck.summary(sheet)
+	_fix_button.visible = problem and LoadoutCheck.fixable(sheet)
 	_start.disabled = not can_start or not party_fits()
 	if focus:
 		_start.grab_focus()

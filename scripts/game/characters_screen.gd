@@ -335,7 +335,8 @@ func _show_creator(slot: int) -> void:
 	_box.visible = false
 	_creator = CharacterCreator.new()
 	add_child(_creator)
-	_creator.begin(c, "Fighter %d" % (slot + 1), rules)
+	# The first character gets the quick start (archetype and name); later ones the full steps.
+	_creator.begin(c, "Fighter %d" % (slot + 1), rules, c == null and _made_count() == 0)
 	_creator.cancelled.connect(_close_creator.bind(slot))
 	_creator.finished.connect(func(archetype: ArchetypeData, look: Appearance, given: String):
 		if c:
@@ -345,6 +346,15 @@ func _show_creator(slot: int) -> void:
 		else:
 			_kit_weapons = _creator.weapons.duplicate()
 			_begin_kit(archetype, look, given))
+
+
+## How many characters the roster holds.
+func _made_count() -> int:
+	var n := 0
+	for slot in roster.slots:
+		if slot != null:
+			n += 1
+	return n
 
 
 ## The creator is done: before the character is made, its first kit is picked
