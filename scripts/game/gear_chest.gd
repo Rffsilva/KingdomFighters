@@ -69,6 +69,9 @@ var account_path := ""
 ## by its item), rebuilt with each list.
 var _armory_items := {}
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+## The Equipment list shows only what the character can wear now (locked and
+## too heavy pieces hidden); a switch above the list shows everything.
+var wearable_only := true
 var tab := Tab.EQUIPMENT
 ## The slot picked in the current tab: 0 to 5 in Equipment, 0 to 5 in
 ## Skills (CharacterSheet.SET_SIZE).
@@ -463,27 +466,20 @@ func _armory_copies() -> Array:
 
 ## What `c`'s armor would weigh with `piece` in its slot.
 static func armor_weight_with(c: CharacterSheet, piece: ArmorData, armor_slot: int) -> int:
-	var current: ArmorData = c.armor[armor_slot]
-	return CharacterSheet.armor_weight(c.armor) - (current.weight if current else 0) + (piece.weight if piece else 0)
+	return GearBest.weight_with(c, piece, armor_slot)
 
 
 ## Whether `c` can put on `piece`: the armor can't weigh more than the
 ## carry capacity (taking a piece off, or a lighter one, always works).
 func fits(piece: ArmorData, armor_slot: int) -> bool:
-	var weight := armor_weight_with(sheet, piece, armor_slot)
-	return weight <= rules.carry_capacity(sheet.fighter_stats()) or weight <= CharacterSheet.armor_weight(sheet.armor)
+	return GearBest.fits(sheet, rules, piece, armor_slot)
 
 
 ## Whether `sheet`'s stats meet `item`'s requirements (always for a
 ## character made before archetypes, which has no gear requirements, and
 ## for nothing).
 func meets(item, hand := 0) -> bool:
-	if item == null or not sheet.owns_gear():
-		return true
-	var p := sheet.fighter_stats()
-	if item is WeaponData:
-		return item.requirements_met(p, hand == 1)
-	return p.meets_requirement(item)
+	return GearBest.meets(sheet, item, hand)
 
 
 static func _requirement_text(item, hand := 0) -> String:
@@ -498,16 +494,21 @@ func _equipment_list(p: FighterStats) -> Button:
 	if k == 1 and _two_handed_main():
 		_small("Two-handed main hand: an off hand replaces it")
 	_jewel_row()
+	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+	if sheet.owns_gear():
+		_best_row()
 	var grid := _choice_grid()
 	var first: Button = null
-	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
 	for item in _usable_first(k, choices(k, sheet, _armory_copies())):
 		var heavy := k >= HANDS and item != null and not fits(item, k - HANDS)
 		var locked := not meets(item, k)
+		if wearable_only and sheet.owns_gear() and item != null and item != current and (heavy or locked):
+			continue
 		var detail := _choice_text(k, item, heavy, locked)
 		var tile := ItemTile.of(item, _silhouette(k),
 			item.display_name if item else "Empty: leave %s bare" % EQUIPMENT_SLOTS[k].to_lower(), CHOICE_TILE)
 		tile.icon_view.set_flags(locked, heavy, item != null and item == current)
+		tile.icon_view.set_better(not locked and not heavy and GearBest.is_better(item, current))
 		tile.pressed.connect(func(): equip(k, item))
 		tile.focus_entered.connect(func():
 			_show_detail(detail, null, item, k)
@@ -518,6 +519,83 @@ func _equipment_list(p: FighterStats) -> Button:
 	_show_detail(_choice_text(k, current, false, false), null, current, k)
 	_show_stats()
 	return first
+
+
+## Equip best and the Wearable only switch, above the list.
+func _best_row() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_list.add_child(row)
+	var best := _button(row, "Equip best", func():
+		var n := equip_best()
+		_say("Nothing better to wear." if n == 0 else "Equipped the best piece in %d slot%s." % [n, "" if n == 1 else "s"]))
+	best.tooltip_text = "Wears the best piece you can use in every slot: higher tier first, then upgrade level, then gems. A green arrow marks a piece better than the one worn."
+	var only := CheckButton.new()
+	only.text = "Wearable only"
+	only.button_pressed = wearable_only
+	only.tooltip_text = "Hides the pieces you cannot wear yet (locked or too heavy). Off shows everything."
+	only.toggled.connect(func(on: bool):
+		wearable_only = on
+		_refresh(false))
+	row.add_child(only)
+
+
+## Whether `item` can go in slot `k` now.
+func _wearable(k: int, item) -> bool:
+	return GearBest.wearable(sheet, rules, k, item)
+
+
+## Puts the best wearable piece in every slot (GearBest's rule), or only in the
+## bare slots in `only_slots` when given. Never trades a worn off hand for a
+## two-hander. Returns how many slots changed.
+func equip_best(only_slots: Array = []) -> int:
+	var changed := 0
+	for k in EQUIPMENT_SLOTS.size():
+		if k == 1 and _two_handed_main():
+			continue
+		var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+		if not only_slots.is_empty() and (k not in only_slots or current != null):
+			continue
+		var best = null
+		for item in choices(k, sheet, _armory_copies()):
+			if item == null or not _wearable(k, item):
+				continue
+			if k == 0 and item.two_handed and not (current != null and current.two_handed) and sheet.weapons[1] != null:
+				continue
+			if best == null or GearBest.score(item) > GearBest.score(best):
+				best = item
+		if best != null and GearBest.is_better(best, current) and equip(k, best):
+			changed += 1
+	return changed
+
+
+## A run's loot was paid: wears the best piece in each bare slot the loot has a
+## piece for (the courtyard calls it before the summary). Returns the names of
+## the slots filled.
+func equip_bare_from(character_roster: CharacterRoster, at: int, loot: ChestLoot) -> Array[String]:
+	var out: Array[String] = []
+	roster = character_roster
+	slot = at
+	sheet = roster.slots[at]
+	if not sheet.owns_gear():
+		return out
+	account = AccountStore.load_saved(account_path)
+	var slots: Array = []
+	for piece in loot.gear:
+		var k := GearBest.slot_of(piece)
+		if k not in slots:
+			slots.append(k)
+	if slots.is_empty():
+		return out
+	var before := {}
+	for k in slots:
+		before[k] = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+	equip_best(slots)
+	for k in slots:
+		var now = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+		if before[k] == null and now != null:
+			out.append("%s: %s" % [EQUIPMENT_SLOTS[k], now.display_name])
+	return out
 
 
 ## The jewels the Armory holds, as tiles with their counts: normal items of
@@ -752,6 +830,8 @@ func _stat_label(text: String, color: Color, align: HorizontalAlignment) -> Labe
 
 ## Tells the player why a pick was refused.
 func _say(text: String) -> void:
+	if _info == null:
+		return
 	_info.text = text
 	SoundPlayer.sfx(&"ui_error", 0.6)
 

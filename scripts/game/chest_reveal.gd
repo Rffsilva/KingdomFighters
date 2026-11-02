@@ -14,6 +14,7 @@ signal closed
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const RULES: StatRules = preload("res://data/sim_config.tres").stat_rules
 const PANEL_SIZE := Vector2(980, 400)
 const RARITY_NAMES := ["Normal", "Uncommon", "Rare"]
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
@@ -105,7 +106,7 @@ func ask(account: AccountChest) -> void:
 
 ## What the run brought. `result` is AccountChest.receive's answer; `xp` the
 ## run's XP for this player and `levels` the levels it gave; `note` a line under the tiles.
-func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note := "", lesson := "") -> void:
+func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note := "", lesson := "", wearer: CharacterSheet = null) -> void:
 	_clear()
 	_title.text = "Loot from your run"
 	visible = true
@@ -122,9 +123,13 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 		var sold: bool = piece in result.sold
 		var plus := "" if piece.gear_level == 0 else ", +%d" % piece.gear_level
 		var t := ItemTile.of(piece, 0, "", PIECE_TILE)
-		_note(t, "%s  (tier %d, %s%s)%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 2)], plus,
+		# Better than what the character wears, and it can wear it.
+		var up: bool = not sold and wearer != null and wearer.owns_gear() and GearBest.upgrades(wearer, RULES, piece)
+		t.icon_view.set_better(up)
+		_note(t, "%s  (tier %d, %s%s)%s%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 2)], plus,
 			"\nSold for %d gold: the Armory was full." % CHEST_CONFIG.sale_value(piece.tier(), piece.rarity) if sold
-			else "\nIn the Armory."])
+			else "\nIn the Armory.",
+			"\nBetter than what you wear: press Equip best in the Armory." if up else ""])
 		if sold:
 			t.modulate = Color(1, 1, 1, 0.45)
 		grid.add_child(t)

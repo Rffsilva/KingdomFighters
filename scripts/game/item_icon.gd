@@ -28,6 +28,9 @@ var unmet := false
 var check_selected := false
 var too_heavy := false
 var equipped := false
+## A piece better than the one worn in its slot (GearBest): a green arrow at
+## the top left.
+var better := false
 ## How many of it (gems, jewels in the pouch), shown "x3" at the bottom right;
 ## -1 shows nothing and 0 dims the icon.
 var count := -1
@@ -183,7 +186,13 @@ func set_unmet(value: bool) -> void:
 	_changed()
 
 
+func set_better(value: bool) -> void:
+	better = value
+	_changed()
+
+
 func _reset() -> void:
+	better = false
 	unmet = false
 	check_selected = false
 	ghost = false
@@ -258,6 +267,8 @@ func _draw_overlay() -> void:
 		_draw_weight(box, s)
 	if equipped or (check_selected and selected):
 		_draw_check(box, s)
+	if better and not equipped and not ghost:
+		_draw_better(box, s)
 
 
 ## One small diamond per tier along the bottom left.
@@ -313,3 +324,14 @@ func _draw_check(box: Rect2, s: float) -> void:
 	var tick := PackedVector2Array([o + Vector2(0, s * 0.1), o + Vector2(s * 0.08, s * 0.18), o + Vector2(s * 0.24, 0)])
 	_overlay.draw_polyline(tick, STYLE.ink, maxf(4.0, s * 0.09))
 	_overlay.draw_polyline(tick, STYLE.grace, maxf(2.0, s * 0.05))
+
+
+## A green arrow pointing up on a dark disc, top left.
+func _draw_better(box: Rect2, s: float) -> void:
+	var c := box.position + Vector2(s * 0.2, s * 0.2)
+	var r := s * 0.15
+	_overlay.draw_circle(c, r + 1.5, STYLE.ink)
+	_overlay.draw_circle(c, r, Color(0.2, 0.62, 0.3))
+	var arrow := PackedVector2Array([c + Vector2(0, -r * 0.7), c + Vector2(r * 0.65, r * 0.1), c + Vector2(r * 0.25, r * 0.1),
+		c + Vector2(r * 0.25, r * 0.7), c + Vector2(-r * 0.25, r * 0.7), c + Vector2(-r * 0.25, r * 0.1), c + Vector2(-r * 0.65, r * 0.1)])
+	_overlay.draw_colored_polygon(arrow, Color(0.9, 1.0, 0.9))

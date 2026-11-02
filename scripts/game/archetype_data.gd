@@ -12,6 +12,12 @@ extends Resource
 ## Level 1's stat points, in CharacterSheet.STAT_KEYS order: 6 in a pure
 ## archetype's stat, 3 in each of a hybrid's two.
 @export var starting_stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
+## The recommended build (2026-11-02, Proposed): how the Recommended button and
+## Auto-spend share a level's stat points, as weights in CharacterSheet.STAT_KEYS
+## order (the stats stay as close to these shares as the points allow); the
+## offer cards star the Skill whose required stats weigh most here.
+## See `RecommendedBuild`. Empty: a share to every stat.
+@export var recommended_stats: Array[int] = []
 ## Starting weapons: main hand and off hand (null = empty).
 @export var weapons: Array[WeaponData] = [null, null]
 ## The weapon whose icon stands for the archetype, when it is not the starting
