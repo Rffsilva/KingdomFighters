@@ -598,3 +598,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-11-02: **The Trainer has four level buttons** (Ricardo): Level stats, Level specials, Level supers, Level ultimates, each showing how many you have and its rate (stats 6 per level, Specials 1 every 3 levels, Supers every 5, Ultimates every 10: the rates were already the game's). Skill picks are counted per kind (`CharacterSheet.skill_picks`) instead of riding on `picked_level`, which now only tracks stat points; saves from before are migrated from `picked_level`. See [design/progression.md](design/progression.md#the-trainer-built-2026-10-25).
 
 - 2026-11-02: Solo Survivors runs can be continued: kept on the device, main menu Continue and the Warden's door resume them (streamlining idea 16).
+
+- 2026-11-02: **Stat icons and red missing requirements** (Ricardo): every menu shows Strength, Intelligence, Dexterity, Spirit and Speed with the same icon and color (`StatMarks`), and a requirement the character misses is red with what they have; built on Skill cards and offers, the level-up rows, the Armory and the Survive cards. Docs: [design/menu-ui.md](design/menu-ui.md).

@@ -277,6 +277,9 @@ func _show_cards() -> void:
 		b.expand_icon = false
 		if card.has("skill"):
 			b.icon = SkillIcons.texture(card.skill)
+		elif card.kind == "stat" and card.stat < StatMarks.KEYS.size() and StatMarks.icon(StatMarks.KEYS[card.stat]) != null:
+			b.icon = StatMarks.icon(StatMarks.KEYS[card.stat])
+			b.add_theme_color_override("font_color", StatMarks.color(StatMarks.KEYS[card.stat]).lerp(Color.WHITE, 0.45))
 		else:
 			b.icon = ItemIcons.menu_texture(&"training" if card.kind == "stat" else &"rank_elite")
 		b.pressed.connect(pick_card.bind(k))
