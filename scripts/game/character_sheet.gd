@@ -61,6 +61,14 @@ var rerolls_used: Array[int] = [0, 0, 0]
 ## so leaving a level halfway and coming back shows the same offers.
 var offer_level := 0
 var offers := {}
+## The unlock level each pending offer was rolled for, by kind (a Special, Super
+## and Ultimate are picked on their own at the Trainer, so each offer has its
+## own level). `offer_level` is kept for saves from before.
+var offer_levels := {}
+## Skill picks taken so far, per kind (Kind order): a learned Skill or an
+## upgrade each counts. Picks owed = unlocks up to the level minus these
+## (`skill_picks_owed`). The starter kit isn't a pick.
+var skill_picks: Array[int] = [0, 0, 0]
 ## The weapons picked at the end of creation: the main and the off hand
 ## (null = empty). Until they're picked (`weapons_chosen`), the closest
 ## archetype preset's are used. A save from the two weapon sets keeps its
@@ -199,21 +207,55 @@ func rerolls_left(kind: Kind, rules: StatRules) -> int:
 ## The offer of `kind` rolled for `lvl` and not answered yet (empty if none).
 func offer_for(lvl: int, kind: Kind) -> Array[ActionData]:
 	var out: Array[ActionData] = []
-	if offer_level == lvl:
+	if int(offer_levels.get(kind, 0)) == lvl:
 		out.assign(offers.get(kind, []))
 	return out
 
 
 func set_offer(lvl: int, kind: Kind, offer: Array[ActionData]) -> void:
-	if offer_level != lvl:
-		offers = {}
-		offer_level = lvl
+	offer_levels[kind] = lvl
 	offers[kind] = offer.duplicate()
 
 
 func clear_offers() -> void:
 	offers = {}
+	offer_levels = {}
 	offer_level = 0
+
+
+## Forgets the offer of `kind` (its pick was made).
+func clear_offer(kind: Kind) -> void:
+	offers.erase(kind)
+	offer_levels.erase(kind)
+
+
+## How many levels up to `lvl` give a pick of `kind`: 1 per 3 levels for
+## Specials, 5 for Supers, 10 for Ultimates (StatRules).
+static func picks_at(lvl: int, kind: Kind, rules: StatRules) -> int:
+	var every: int = [rules.special_every_levels, rules.super_every_levels, rules.ultimate_every_levels][kind]
+	return clampi(lvl, 0, rules.max_level) / every if every > 0 else 0
+
+
+## The picks of `kind` the character has earned and not taken.
+func skill_picks_owed(kind: Kind, rules: StatRules) -> int:
+	return maxi(picks_at(level, kind, rules) - skill_picks[kind], 0)
+
+
+## The level the next pick of `kind` unlocked at (what its offer is keyed by).
+func next_pick_level(kind: Kind, rules: StatRules) -> int:
+	var every: int = [rules.special_every_levels, rules.super_every_levels, rules.ultimate_every_levels][kind]
+	return (skill_picks[kind] + 1) * every
+
+
+## Stat points earned and not spent yet.
+func stat_points_owed(rules: StatRules) -> int:
+	return maxi(points_at(level, rules) - spent_points(), 0)
+
+
+## After the level was lowered: picks already taken can't exceed those earned.
+func clamp_picks(rules: StatRules) -> void:
+	for k in 3:
+		skill_picks[k] = mini(skill_picks[k], picks_at(level, k, rules))
 
 
 func learned(kind: Kind) -> Array[ActionData]:
@@ -483,9 +525,17 @@ static func _first(list: Array[ActionData]) -> ActionData:
 	return list[0] if not list.is_empty() else null
 
 
-## How many earned levels still wait for their stat points and Skill offers.
+## How many earned levels still wait for their stat points.
 func levels_to_pick() -> int:
 	return maxi(level - picked(), 0)
+
+
+## Whether anything waits at the Trainer: stat points or a Skill pick.
+func has_pending(rules: StatRules = null) -> bool:
+	if rules == null:
+		rules = _default_rules()
+	return levels_to_pick() > 0 or skill_picks_owed(Kind.SPECIAL, rules) > 0 \
+		or skill_picks_owed(Kind.SUPER, rules) > 0 or skill_picks_owed(Kind.ULTIMATE, rules) > 0
 
 
 ## The highest level whose stat points and offers were handled.
@@ -547,6 +597,8 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"quests_accepted": quests_accepted.duplicate(),
 		"quest_active": quest_active,
 		"picked_level": picked(),
+		"skill_picks": skill_picks.duplicate(),
+		"offer_levels": _offer_levels_dict(),
 		"stats": stats.duplicate(),
 		"stats_v": STATS_VERSION,
 		"specials": _paths(specials),
@@ -636,6 +688,21 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 			if skill != null and SkillUpgrades.valid(skill, picks) and not picks.is_empty():
 				c.upgrades[str(key)] = picks
 	c.offer_level = int(d.get("offer_level", 0))
+	# A save from before Skill picks were separate has handled every unlock up to
+	# its picked level; one with picks keeps its counts.
+	var rules := _default_rules()
+	var saved_picks = d.get("skill_picks", null)
+	for k in 3:
+		c.skill_picks[k] = clampi(int(saved_picks[k]), 0, 99) if saved_picks is Array and saved_picks.size() > k \
+			else picks_at(c.picked(), k, rules)
+	var saved_levels = d.get("offer_levels", {})
+	if saved_levels is Dictionary:
+		for key in saved_levels:
+			c.offer_levels[int(key)] = int(saved_levels[key])
+	if c.offer_level > 0:
+		for key in d.get("offers", {}):
+			if not c.offer_levels.has(int(key)):
+				c.offer_levels[int(key)] = c.offer_level
 	var saved_offers: Dictionary = d.get("offers", {})
 	for key in saved_offers:
 		# A Skill granted since the offer was rolled can't be picked twice.
@@ -688,6 +755,8 @@ func to_code() -> String:
 	d.erase("picked_level")
 	d.erase("rerolls_used")
 	d.erase("offer_level")
+	d.erase("offer_levels")
+	d.erase("skill_picks")
 	d.erase("offers")
 	d.erase("owned")
 	d.erase("saved_at")
@@ -750,6 +819,17 @@ func replace_item(old: Resource, new: Resource) -> void:
 		if armor[k] == old:
 			armor[k] = new
 			return
+
+
+func _offer_levels_dict() -> Dictionary:
+	var out := {}
+	for kind in offer_levels:
+		out[str(kind)] = offer_levels[kind]
+	return out
+
+
+static func _default_rules() -> StatRules:
+	return CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 
 
 func _offer_paths() -> Dictionary:

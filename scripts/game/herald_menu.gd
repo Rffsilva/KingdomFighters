@@ -13,6 +13,8 @@ signal offline_picked
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const PANEL_SIZE := Vector2(620, 340)
 
+var sheet: CharacterSheet
+var _header: MenuHeader
 var _note: Label
 var _online: Button
 var _offline: Button
@@ -40,11 +42,10 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
-	var title := Label.new()
-	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 26)
-	title.text = "The Herald"
-	column.add_child(title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = self
+	_header.title.text = "The Herald"
+	column.add_child(_header)
 	_note = Label.new()
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_note)
@@ -64,6 +65,7 @@ func _button(parent: Control, text: String, action: Callable) -> Button:
 
 ## Opens the menu; `online` is the mode the player is in now.
 func open(online: bool) -> void:
+	_header.show_character(sheet)
 	_note.text = ("You are in a server's castle. Stay, or go back to your own castle with the same character." if online
 		else "You are in your own castle. Stay, or go online with the same character.")
 	visible = true

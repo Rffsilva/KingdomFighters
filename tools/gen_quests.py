@@ -38,8 +38,8 @@ def q(into, chapter, id_, title, text, hint, goal, key, target, gold, jewels=(0,
 
 # --- Welcome ---
 q(M, "welcome", "meet_helper", "Meet the Helper",
-  "The Helper, south of the keep, teaches the fighting, walks you through the Kingdom and hands out your quests. Go and say hello.",
-  "The Helper, south of the keep.", "flag", "met_helper", 1, 25)
+  "The Helper, west of where you arrive and just below the keep wall, teaches the fighting, walks you through the Kingdom and hands out your quests. Go and say hello.",
+  "The Helper, west of where you arrive, below the keep wall.", "flag", "met_helper", 1, 25)
 q(M, "welcome", "tour", "Walk the Kingdom",
   "Take the Kingdom tour: the Helper walks you past every place in the castle.",
   "Talk to the Helper and pick Kingdom.", "tour", "", 1, 50)
@@ -211,7 +211,7 @@ q(M, "legend", "worn_plus_12", "Everything at +12",
 # --- Fight tutorials (optional side quests, one per difficulty) ---
 q(S, "tutorials", "tutorial_beginner", "Learn to fight",
   "Finish the Beginner tutorial: moving, the Combo, the Unique, Stamina, the dodge and the parry.",
-  "Talk to the Helper, south of the keep (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)
+  "Talk to the Helper, west of where you arrive (or Battle, then Tutorial, in the main menu).", "tutorial", "0", 1, 50)
 q(S, "tutorials", "tutorial_intermediate", "Links and cancels",
   "Finish the Intermediate tutorial: links, dash attacks, cancels, the shield block and your first Specials.",
   "The Helper.", "tutorial", "1", 1, 100)

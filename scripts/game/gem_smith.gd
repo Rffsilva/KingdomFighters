@@ -16,6 +16,8 @@ extends Control
 ## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
 signal closed
+## The character's gear or gems changed and were saved (Online mode tells the room at once).
+signal gear_changed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -64,6 +66,7 @@ var filter_by := Filter.ALL
 ## Where the account is saved (tests use their own file).
 var account_path := ""
 var _title: Label
+var _header: MenuHeader
 var _tabs: Array[Button] = []
 var _list: VBoxContainer
 var _detail: VBoxContainer
@@ -101,11 +104,10 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
 	column.add_child(header)
-	_title = Label.new()
-	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = self
+	header.add_child(_header)
+	_title = _header.title
 	var names := tab_names()
 	for t in names.size():
 		var b := _button(header, names[t], func(): show_tab(t))
@@ -195,6 +197,7 @@ func show_tab(t: Tab) -> void:
 func _save() -> void:
 	AccountStore.save(account, account_path)
 	roster.save()
+	gear_changed.emit()
 
 
 ## Rebuilds both columns for the tab.
@@ -207,6 +210,7 @@ func _refresh(focus := true) -> void:
 			body.remove_child(child)
 			child.queue_free()
 	_title.text = _title_text()
+	_header.show_character(sheet, account.gold)
 	var first := _fill_tab()
 	_info.text = message if message != "" else _hint()
 	var again := _tile_with_key(kept) if kept != "" else null
@@ -277,7 +281,7 @@ func list_tiles() -> Array[ItemTile]:
 
 
 func _title_text() -> String:
-	return "Gemsmith: %s     Gold: %d" % [sheet.name, account.gold]
+	return "Gemsmith"
 
 
 ## Fills both columns for the tab; returns the button to focus.
@@ -381,16 +385,12 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 	return first
 
 
-## `list` with what the character wears first, each group in its order.
+## `list` with what the character wears first, then what it can use, then
+## the rest (GearOrder), each group in its order.
 func _worn_first(list: Array) -> Array:
-	var worn: Array = []
-	var rest: Array = []
-	for piece in list:
-		if place_of(piece) == Place.CHARACTER and is_worn(piece):
-			worn.append(piece)
-		else:
-			rest.append(piece)
-	return worn + rest
+	return GearOrder.three_groups(list,
+		func(piece): return place_of(piece) == Place.CHARACTER and is_worn(piece),
+		func(piece): return meets_piece(piece) and not _too_heavy(piece))
 
 
 ## Whether the character's stats meet `piece`'s requirements (always for a

@@ -23,6 +23,8 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## through the host, and a rollback of a dungeon is dear.
 const INPUT_DELAY := 3
 const MAX_PREDICT := 10
+## A frame costing more than this (ms) makes the party's delay grow (PartySession).
+const HEAVY_STEP_MS := 6.0
 ## The game is saved every this many frames (see PartySession).
 const SAVE_EVERY := 3
 
@@ -102,6 +104,7 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 	else:
 		game = DungeonGame.new(run, presets, true)
 	session = PartySession.new(game, side, seat_ids.size(), INPUT_DELAY, MAX_PREDICT, SAVE_EVERY, present)
+	session.heavy_step_ms = HEAVY_STEP_MS
 	link.release_listeners()
 	link.descent_packet.connect(func(packet: String): session.receive(packet))
 	link.descent_left.connect(_on_left)

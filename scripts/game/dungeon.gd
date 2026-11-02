@@ -147,6 +147,7 @@ func _ready() -> void:
 	# The party plays on behind the menu: an online descent never pauses.
 	menu = CourtyardMenu.new(bindings, "Leave the dungeon", run.online == null)
 	menu.info_provider = func(): return [sim, [sim.fighters[me]]]
+	menu.sheet = character
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_go_up)
 	add_child(menu)
@@ -627,7 +628,7 @@ func _draw_overlay() -> void:
 		_bubble(Vector2(640, 424), xp, STYLE.grace_pale)
 		if outcome_ticks > END_DELAY_TICKS:
 			var prompt := "Press %s to go back up to the gate hall" % bindings.use_names()
-			if character.levels_to_pick() > 0:
+			if character.has_pending():
 				prompt = "Press %s to go back up, then visit the Trainer" % bindings.use_names()
 			if outcome == "cleared" and not runner.chest_opened[me]:
 				var own := "" if not run.online else " (the %s one)" % DungeonMinimap.mate_color_name(me).to_lower()

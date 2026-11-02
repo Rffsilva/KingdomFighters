@@ -56,6 +56,8 @@ func _ready() -> void:
 	if sim == null:
 		return
 	check_quests()
+	for shop in [chest, smith, blacksmith]:
+		shop.gear_changed.connect(_on_gear_changed)
 	link.ended.connect(_on_ended)
 	link.marks_changed.connect(_on_marks_changed)
 	link.duel_started.connect(_on_duel_started)
@@ -79,7 +81,7 @@ func _ready() -> void:
 	gate.close_live.connect(_on_close_live)
 	if resumed:
 		link.update_sheet(character)
-		if character.levels_to_pick() > 0:
+		if character.has_pending():
 			_say("Level up! The Trainer in your own castle (Kingdom mode) picks your new level.")
 
 
@@ -201,6 +203,7 @@ func _open_desk() -> void:
 	get_tree().paused = false
 	touch.release_all()
 	touch.visible = false
+	desk.sheet = character
 	desk.open(survivor_party(), true, "", joinable_survivors())
 
 
@@ -299,6 +302,12 @@ func _spot_text(id: StringName) -> String:
 	if link.marks[mark] >= 0:
 		return "%s waits here" % _name_of(link.marks[mark])
 	return "Stand ready for a duel"
+
+
+## A piece was upgraded, set or worn: the room (and a duel that starts with the
+## shop still open) sees the character as it is now, not when the shop closes.
+func _on_gear_changed() -> void:
+	link.update_sheet(character)
 
 
 func _on_chest_closed() -> void:

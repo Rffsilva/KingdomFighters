@@ -13,12 +13,13 @@ func _init() -> void:
 	var sim := CombatSim.new(config, 7)
 	sim.cache_stats = true
 	var player: FighterStats = (load("res://data/fighters/player.tres") as FighterStats).duplicate()
-	player.team = 1
+	player.team = DungeonRunner.PLAYER_TEAM
 	player.refill_on_ko = true
 	sim.add_fighter(player, Vector2i.ZERO, 2)
 	var race: RaceData = load("res://data/races/goblin.tres")
 	for k in n:
 		var s := DungeonRunner.soldier_stats(race, &"grunt", 5, k)
+		s.team = DungeonRunner.MONSTER_TEAM
 		var angle := TAU * k / n
 		sim.add_fighter(s, Vector2i(int(cos(angle) * 500), int(sin(angle) * 500)), 0)
 	var inputs: Array[SimInput] = [SimInput.new()]

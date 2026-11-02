@@ -38,7 +38,7 @@ Specials cost Mana. Supers spend one bar of the Super gauge (SG), Ultimates spen
 Six stats and dozens of weapon families shape ten archetypes, from the Barbarian and the Wizard to the Ranger, the Cleric and the Monk. Nothing locks you in: mix weapons, armor and Skills as your stats allow.
 
 [b]Castle and missions[/b]
-From your castle you equip and prepare, then head out into dungeons and battles across a medieval kingdom touched by magic. There is no loot on the floor: the rewards wait in a chest at the end, one per player. New here? Press Play, and the Kingdom tour starts by itself; the Helper, south of the keep, repeats it.
+From your castle you equip and prepare, then head out into dungeons and battles across a medieval kingdom touched by magic. There is no loot on the floor: the rewards wait in a chest at the end, one per player. New here? Press Play, and the Kingdom tour starts by itself; the Helper, west of where you arrive, repeats it.
 
 [b]Death and difficulty[/b]
 Today only Easy is open: a death only costs time. Medium (you leave your gear behind and must win the next run to get it back) and Hardcore (the fighter is gone for good) are planned and marked (soon) at the Gatekeeper.

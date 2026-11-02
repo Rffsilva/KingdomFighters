@@ -407,7 +407,7 @@ static func _kingdom(h: Color) -> String:
 [b]Where things are[/b]: the [b]Armory[/b] holds your gear and picks your weapons and Skills; the [b]Trainer[/b] spends your levels; the [b]Gemsmith[/b] and the [b]Celestial Blacksmith[/b] make gear stronger (the Blacksmith's top levels can destroy a piece); the [b]Kingdom Bank[/b] stores pieces; the [b]Wardrobe[/b] switches characters; the [b]training pen[/b] tests your build on a dummy; the [b]Herald[/b] takes you online.
 [b]Quests[/b]: the Quests button in the menu (Esc) opens a chain of %d quests that walks you through the whole Kingdom, from the tutorial to a level 30 character in maxed out gear, and the top of the screen names the one to do now. Finished quests pay a little gold and a few jewels. Side quests for friends (Online, co-op, the Duel Pit) never hold the chain up. Progress is saved with each character.
 [b]Party colors[/b]: in an Online party every player has a color (Blue, Green, Violet or Ice). It rings your spot at the gate, your teammates' names and their minimap dots, and a ring under your feet and a line in the corner show yours.
-[b]The tour[/b]: the Helper (south of the keep) walks you through all of this in the Kingdom tour, and teaches the fighting in its three levels. You can take them again any time.""" % QuestBook.main_chain().size() + "\n"
+[b]The tour[/b]: the Helper (west of where you arrive) walks you through all of this in the Kingdom tour, and teaches the fighting in its three levels. You can take them again any time.""" % QuestBook.main_chain().size() + "\n"
 
 
 static func _dungeons(r: StatRules, h: Color) -> String:
@@ -417,7 +417,7 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 		ranks.append("%s %d" % [String(rank).capitalize(), x.rank_xp_per_level[rank]])
 	return _section("Dungeons, experience and chests", h, "Dungeons are where you earn experience and loot, and the Armory and the Kingdom Bank keep what you win.") + """The courtyard's Dungeon door leads to the gate hall, where the [b]Gatekeeper[/b] picks a dungeon, its [b]level[/b] (the layout and which monsters appear) and the [b]monster level[/b] (how strong they are; the party's average unless you change it). In Online mode everyone standing in the hall goes down together (four at most): you all play the same dungeon, each with your own chest and experience.
 [b]Experience[/b]: every kill gives XP, the monster's rank times its level (%s per level; a mini-boss is worth %d%%), shared evenly by the whole party. It changes by %d%% for each level the monster is above you (or below), never under %d%% or over %d%%. You keep the XP of kills even if you fall. Going from level L to L + 1 takes %d x L XP, up to level %d.
-[b]Level up[/b]: when XP raises your level, visit the [b]Trainer[/b] at his rack in your castle's courtyard (west of the Armory): spend the level's stat points and pick its Skill (a Special every %d levels, a Super every %d, an Ultimate every %d).
+[b]Level up[/b]: when XP raises your level, visit the [b]Trainer[/b] at his rack in your castle's courtyard (west of the Armory): he has four buttons: [b]Level stats[/b] (%d points a level), [b]Level specials[/b] (a pick every %d levels), [b]Level supers[/b] (every %d) and [b]Level ultimates[/b] (every %d), each showing how many you have waiting.
 [b]Reset points[/b]: the Trainer also takes back every stat point you have spent so you can spend them all again however you like. It is free for now, and the Skills you have learned are never taken back (one whose stats you no longer meet stays locked until you meet them).
 [b]The exit gate[/b]: once the monsters of the last room are dead, the giant gate at the end of the room opens. Walk out through it (stand at it and press Use, or leave from the menu) and the run's loot is paid out; when you arrive in the courtyard a [b]loot summary[/b] shows everything you got. Survivor mode and the Arena end the same way. The loot holds gear, jewels, a gem and gold, goes to your [b]Armory[/b], which has no limit and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
 [b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.
@@ -428,7 +428,7 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 [b]The Kingdom Bank[/b] is a stone strongroom in your castle's courtyard, east of the Celestial Blacksmith's counter, for what you don't want (%d pieces, gear only, no gold). In a Kingdom on the game server it belongs to the Kingdom: every member puts pieces in and takes them out of the same bank, and the server moves each piece, so two members can't take the same one. In your own castle it is yours, shared by your characters. Pieces move between it and your [b]Armory[/b], one press each; a full chest keeps the piece where it was, and nothing is sold. The Armory is the account's, the Kingdom Bank is the Kingdom's.""" % [
 		", ".join(ranks), x.mini_boss_percent, x.difference_percent_per_level, x.difference_min_percent,
 		x.difference_max_percent, x.xp_to_next_per_level, r.max_level,
-		r.special_every_levels, r.super_every_levels, r.ultimate_every_levels, x.chest_xp_per_level,
+		r.stat_points_per_level, r.special_every_levels, r.super_every_levels, r.ultimate_every_levels, x.chest_xp_per_level,
 		CHEST_CONFIG.kingdom_capacity]
 
 

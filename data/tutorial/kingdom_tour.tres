@@ -65,7 +65,7 @@ id = &"quests"
 spot = &"helper"
 title = "The Helper and your Quests"
 intro = "The Helper teaches the fighting in three levels, Beginner, Intermediate and Advanced, and gives out Quests: a chain that walks you through the whole Kingdom to level 30 and the best gear, plus side quests that never block it. Take the next quest from his Quests tab (switch tabs with LB and RB, or Q and E), pick which one the top bar tracks, and finish it for gold and jewels. Press {use} by the Helper to talk to him."
-instruction = "Walk back to the Helper, in the green hooded robe, south of the keep."
+instruction = "Walk back to the Helper, in the green hooded robe, west of where you arrive."
 
 [sub_resource type="Resource" id="stop_7"]
 script = ExtResource("2_stop")

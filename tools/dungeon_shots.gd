@@ -101,7 +101,7 @@ func _process(_delta: float) -> bool:
 	if _mode == "armory_menu" and _frames == 5:
 		_scene.use_spot(&"armory")
 	if _mode == "levelup" and _frames == 3:
-		_scene._start_level(0)
+		_scene._start_stats(0)
 	if _mode == "reset" and _frames == 3:
 		_scene._start_respend(0)
 	if _mode == "gate" and _frames == 5:

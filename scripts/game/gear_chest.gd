@@ -19,6 +19,8 @@ extends Control
 ## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
 
 signal closed
+## The character's gear changed and was saved (Online mode tells the room at once).
+signal gear_changed
 ## The Kingdom Bank button was pressed: the courtyard swaps this menu for the
 ## Kingdom Bank's (it moves pieces between the Armory and the Kingdom Bank)
 ## and brings this one back when that closes.
@@ -72,6 +74,7 @@ var tab := Tab.EQUIPMENT
 ## Skills (CharacterSheet.SET_SIZE).
 var picked := 0
 var _title: Label
+var _header: MenuHeader
 var _tabs: Array[Button] = []
 var _slots: VBoxContainer
 var _list: VBoxContainer
@@ -115,11 +118,11 @@ func _ready() -> void:
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 12)
 	column.add_child(header)
-	_title = Label.new()
-	_title.theme_type_variation = &"TitleLabel"
-	_title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(_title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = self
+	_header.compact = true
+	header.add_child(_header)
+	_title = _header.title
 	for t in TAB_NAMES.size():
 		var b := _button(header, TAB_NAMES[t], func(): show_tab(t))
 		b.toggle_mode = true
@@ -207,7 +210,8 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	if account.tuck_spares(sheet) > 0:
 		_save()
 	visible = true
-	_title.text = "Armory: %s" % sheet.name
+	_title.text = "Armory"
+	_header.show_character(sheet, account.gold)
 	show_tab(Tab.EQUIPMENT)
 
 
@@ -231,6 +235,7 @@ static func start_from_current(c: CharacterSheet) -> void:
 func _save() -> void:
 	AccountStore.save(account, account_path)
 	roster.save()
+	gear_changed.emit()
 
 
 func close() -> void:
@@ -415,18 +420,16 @@ static func choices(k: int, c: CharacterSheet = null, armory: Array = []) -> Arr
 	return out
 
 
-## `list` with the pieces the character can use now up front (the empty slot
-## first, then the usable ones, then the locked and too heavy), each group in
-## its order.
+## `list` with the empty slot first, then what is worn, then the pieces the
+## character can use now, then the locked and too heavy (GearOrder), each group
+## in its order.
 func _usable_first(k: int, list: Array) -> Array:
-	var usable: Array = []
-	var rest: Array = []
-	for item in list:
-		if item == null or (meets(item, k) and (k < HANDS or fits(item, k - HANDS))):
-			usable.append(item)
-		else:
-			rest.append(item)
-	return usable + rest
+	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
+	var empties: Array = list.filter(func(item): return item == null)
+	var items: Array = list.filter(func(item): return item != null)
+	return empties + GearOrder.three_groups(items,
+		func(item): return item == current,
+		func(item): return meets(item, k) and (k < HANDS or fits(item, k - HANDS)))
 
 
 ## Whether weapon `w` may go in hand `k`: an off hand item only in the off
@@ -609,7 +612,10 @@ func equip(k: int, item) -> bool:
 		return false
 	if k >= HANDS and not fits(item, k - HANDS):
 		return false
-	if item != null:
+	# The copy the tile was built with: asking again would make fresh copies of
+	# pieces with gems or a level, none of them the one picked, and the piece
+	# would be worn while its Armory original stayed behind.
+	if item != null and not _armory_items.has(item):
 		_armory_copies()
 	var from_armory: LootItem = _armory_items.get(item) if item != null else null
 	var weapons := sheet.weapons.duplicate()

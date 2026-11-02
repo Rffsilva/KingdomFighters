@@ -487,16 +487,13 @@ func _test_rerolls(screen) -> void:
 	var r: StatRules = screen.rules
 	var c := CharacterSheet.new()
 	c.name = "Rex"
-	c.level = 9
-	c.picked_level = 8
+	c.level = 3
 	c.stats = [20, 15, 0, 0, 0, 0, 0]
 	screen.roster.slots[1] = c
 	screen.roster.save()
-	screen._start_level(1)
-	while screen._points_left() > 0:
-		screen._change(0, 1, true)
-	screen._after_stats()
-	_check(screen._page == Screen.Page.OFFER, "level 9 offers a Special")
+	_check(c.skill_picks_owed(CharacterSheet.Kind.SPECIAL, r) == 1, "level 3 owes one Special pick")
+	screen._start_pick(1, CharacterSheet.Kind.SPECIAL)
+	_check(screen._page == Screen.Page.OFFER, "level 3 offers a Special")
 	var first: Array[ActionData] = screen._offer.duplicate()
 	screen._reroll(CharacterSheet.Kind.SPECIAL)
 	var second: Array[ActionData] = screen._offer.duplicate()
@@ -508,10 +505,7 @@ func _test_rerolls(screen) -> void:
 	_check(overlap == 0, "a reroll offers other Skills")
 	# Leave and come back: same offer, the reroll still spent.
 	screen._show_slots(1)
-	screen._start_level(1)
-	while screen._points_left() > 0:
-		screen._change(0, 1, true)
-	screen._after_stats()
+	screen._start_pick(1, CharacterSheet.Kind.SPECIAL)
 	_check(screen._offer == second, "the same offer after leaving the level")
 	_check(screen._draft.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == r.special_rerolls - 1,
 		"leaving doesn't give the reroll back")
@@ -522,7 +516,7 @@ func _test_rerolls(screen) -> void:
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var back: CharacterSheet = saved.slots[1]
-	_check(back.level == 9 and back.specials.size() == 1, "level 9 saved with its Special")
+	_check(back.level == 3 and back.specials.size() == 1, "level 3 saved with its Special")
 	_check(back.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == 0 and back.offers.is_empty(),
 		"rerolls spent and no offer left after the level")
 	screen.roster.slots[1] = null
@@ -786,23 +780,23 @@ func _test_screen() -> void:
 	# The level-up pages pick the levels the dungeon's XP earns (here, all 29 at once).
 	screen.roster.slots[0].picked_level = 1
 	screen.roster.slots[0].level = screen.rules.max_level
-	screen._start_level(0)
-	var guard := 0
-	while guard < 500:
-		guard += 1
-		if screen._page == Screen.Page.STATS:
-			# Strength and Spirit, alternately.
-			var stat := 0 if screen._draft.level % 2 == 0 else 3
-			while screen._points_left() > 0:
-				screen._change(stat, 1, true)
-			screen._after_stats()
-		elif screen._page == Screen.Page.OFFER:
+	screen._start_stats(0)
+	_check(screen._page == Screen.Page.STATS, "Level stats opens the stat page")
+	var turn := 0
+	while screen._points_left() > 0:
+		# Strength and Spirit, alternately.
+		screen._change(0 if turn % 2 == 0 else 3, 1, true)
+		turn += 1
+	screen._finish_stats()
+	for kind in CharacterSheet.Kind.values():
+		screen._start_pick(0, kind)
+		var guard := 0
+		while screen._page == Screen.Page.OFFER and guard < 50:
+			guard += 1
 			for a in screen._offer:
 				_check(SkillOffers.weight(a, screen._draft.fighter_stats(), screen.rules) > 0,
 					"offered %s has raffle tickets" % a.display_name)
 			screen._picked(screen._offer[0] if not screen._offer.is_empty() else null)
-		else:
-			break
 	_check(screen._page == Screen.Page.WEAPONS, "level 30 ends on the weapons page")
 	var s: FighterStats = screen._draft.fighter_stats()
 	for w in CATALOG.weapons:

@@ -21,6 +21,7 @@ var _failures: Array[String] = []
 func _init() -> void:
 	CONFIG.armory_capacity = 150
 	await _test_equip_from_armory()
+	await _test_equip_leveled_piece()
 	await _test_equal_plain_pieces()
 	_test_full_armory_refuses()
 	_test_shared_between_characters()
@@ -90,6 +91,27 @@ func _test_equip_from_armory() -> void:
 			"the piece it replaced went back in")
 		_check(AccountStore.load_saved(TEST_ACCOUNT).pieces.size() == 1, "and the Armory is saved")
 		_check(c.owned.size() == 6, "the character owns only what it wears")
+	menu.queue_free()
+
+
+## A +8 piece in the Armory, picked from the list, is worn and leaves the
+## Armory (it once stayed behind, so a later upgrade went to the wrong copy).
+func _test_equip_leveled_piece() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	var c := _fighter("Ivo")
+	c.stats[0] = 100
+	c.stats[5] = 100
+	roster.slots[0] = c
+	var menu = await _menu(roster)
+	var slot := GearChest.HANDS + int(ArmorData.Slot.CHEST)
+	var spare := LootItem.new(_armor(ArmorData.Slot.CHEST, 2), 0, &"barbarian")
+	spare.gear_level = 8
+	menu.account.pieces.append(spare)
+	menu._armory_copies()
+	var copy = menu._armory_items.keys()[0]
+	_check(menu.equip(slot, copy), "a +8 piece is worn")
+	_check(c.armor[slot - GearChest.HANDS] == copy and c.armor[slot - GearChest.HANDS].gear_level == 8
+		and spare not in menu.account.pieces and copy in c.owned, "it is worn at +8 and left the Armory")
 	menu.queue_free()
 
 

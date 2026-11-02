@@ -58,7 +58,7 @@ func _select(piece) -> void:
 
 
 func _title_text() -> String:
-	return "Celestial Blacksmith: %s" % sheet.name
+	return "Celestial Blacksmith"
 
 
 func _fill_tab() -> Button:

@@ -105,6 +105,10 @@ func _initialize() -> void:
 		return
 	if _mode == "gate":
 		var gate: Control = load("res://scripts/game/dungeon_gate.gd").new()
+		var hero := CharacterSheet.new()
+		hero.name = "Brann"
+		hero.start_as(ARCHETYPES.archetypes[0])
+		gate.sheet = hero
 		get_root().add_child(gate)
 		_screen = gate
 		return
@@ -306,10 +310,10 @@ func _process(_delta: float) -> bool:
 		hero.stats = [20, 15, 0, 0, 0, 0]
 		_screen.roster.slots[1] = hero
 		_screen.roster.save()
-		_screen._start_level(1)
+		_screen._start_stats(1)
 		while _screen._points_left() > 0:
 			_screen._change(0, 1, true)
-		_screen._after_stats()
+		_screen._finish_stats()
 	if _frames == 8 and _screen and _mode == "tree":
 		var hero: CharacterSheet = _screen._draft
 		var preset: FighterStats = load("res://data/presets/barbarian_war_hammer.tres")

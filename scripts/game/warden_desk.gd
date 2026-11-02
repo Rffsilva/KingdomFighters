@@ -16,6 +16,8 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const PANEL_SIZE := Vector2(760, 560)
 
+var sheet: CharacterSheet
+var _header: MenuHeader
 var party: Array[Dictionary] = []
 var can_start := true
 var why_not := ""
@@ -49,11 +51,10 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
-	var title := Label.new()
-	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", 26)
-	title.text = "The Warden"
-	column.add_child(title)
+	_header = MenuHeader.new()
+	_header.overlay_parent = self
+	_header.title.text = "The Warden"
+	column.add_child(_header)
 	column.add_child(_heading("In the yard"))
 	_party_box = VBoxContainer.new()
 	column.add_child(_party_box)
@@ -93,6 +94,7 @@ func _heading(text: String) -> Label:
 ## tell the player if not.
 func open(members: Array[Dictionary], can_go := true, reason := "", joinable_runs: Array = []) -> void:
 	party = members
+	_header.show_character(sheet)
 	joinable = joinable_runs
 	can_start = can_go
 	why_not = reason
