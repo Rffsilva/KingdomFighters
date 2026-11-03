@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_vault_migration()
 	await _test_jewels()
 	await _test_back_button()
+	await _test_list_keeps_room()
 	DirAccess.remove_absolute(TEST_ACCOUNT)
 	DirAccess.remove_absolute(TEST_ROSTER)
 	if _failures.is_empty():
@@ -258,3 +259,19 @@ func _test_jewels() -> void:
 	_check(keys.is_empty(), "the Gemsmith doesn't list jewels")
 	smith.queue_free()
 
+
+
+## A long detail text must not squeeze the choice list (once the text drew over
+## the grid): the list scroll keeps its least height and the detail is bounded.
+func _test_list_keeps_room() -> void:
+	var roster := CharacterRoster.new(TEST_ROSTER)
+	roster.slots[0] = _fighter("Ivo")
+	var menu = await _menu(roster)
+	menu._show_detail("Name\n" + "A very long description. ".repeat(80))
+	await process_frame
+	await process_frame
+	var scroll: ScrollContainer = menu._list.get_parent()
+	_check(scroll.size.y >= GearChest.LIST_MIN_HEIGHT - 1, "the list keeps its room under a long detail (%s)" % scroll.size.y)
+	var detail_scroll: Control = menu._detail.get_parent().get_parent().get_parent()
+	_check(detail_scroll.size.y <= GearChest.DETAIL_HEIGHT + 1, "the detail stays in its own region (%s)" % detail_scroll.size.y)
+	menu.queue_free()

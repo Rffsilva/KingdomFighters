@@ -43,7 +43,9 @@ const HANDS := 2
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 const PANEL_SIZE := Vector2(1200, 670)
 ## The height of the detail under the list.
-const DETAIL_HEIGHT := 210
+const DETAIL_HEIGHT := 170
+## The least height of the choice list: the grid is never squeezed out.
+const LIST_MIN_HEIGHT := 200
 ## Equipment tab: the side of a tile, the tiles in a row of choices.
 const SLOT_TILE := 80
 const CHOICE_TILE := 72
@@ -155,6 +157,8 @@ func _ready() -> void:
 	_list_title.add_theme_color_override("font_color", STYLE.grace)
 	right.add_child(_list_title)
 	_list = _scrolled(right, 0)
+	# The grid keeps room whatever the text under it says.
+	_list.get_parent().custom_minimum_size = Vector2(0, LIST_MIN_HEIGHT)
 	_stats_body = _scrolled(row, STATS_WIDTH)
 	_stats_scroll = _stats_body.get_parent()
 	# The detail has a height of its own and scrolls: a long description must
@@ -177,7 +181,6 @@ func _ready() -> void:
 	words.add_child(_detail_name)
 	_detail = Label.new()
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail.custom_minimum_size = Vector2(0, 70)
 	words.add_child(_detail)
 	_req_row = HBoxContainer.new()
 	_req_row.add_theme_constant_override("separation", 12)
@@ -506,8 +509,6 @@ static func _requirement_text(item, hand := 0) -> String:
 func _equipment_list(p: FighterStats) -> Button:
 	var k := picked
 	_list_title.text = EQUIPMENT_SLOTS[k]
-	if sheet.owns_gear():
-		_small("Armory: %d pieces" % account.pieces.size())
 	if k == 1 and _two_handed_main():
 		_small("Two-handed main hand: an off hand replaces it")
 	_jewel_row()
@@ -618,7 +619,8 @@ func equip_bare_from(character_roster: CharacterRoster, at: int, loot: ChestLoot
 ## The jewels the Armory holds, as tiles with their counts: normal items of
 ## the Armory (2026-10-25), used at the Celestial Blacksmith, not here.
 func _jewel_row() -> void:
-	_small("Jewels in the Armory (the Celestial Blacksmith uses them for upgrade levels):")
+	_small("Armory: %d pieces. Jewels (for the Celestial Blacksmith):" % account.pieces.size() if sheet.owns_gear() \
+		else "Jewels (for the Celestial Blacksmith):")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	_list.add_child(row)
