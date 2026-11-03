@@ -3203,7 +3203,7 @@ func _draw_legend() -> void:
 	if not tips.legend or bindings == null:
 		return
 	var rows := [
-		[["Combo", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]],
+		[["Combo", "normal"], ["Unique", "unique"], ["Defend", "defense"], ["Dodge", "dodge"], ["Interact", "interact"]],
 		[["Special 1", "special_1"], ["Special 2", "special_2"], ["Super", "super"], ["Ultimate", "ultimate"]],
 	]
 	for r in rows.size():
@@ -3215,7 +3215,7 @@ func _draw_legend() -> void:
 
 func _controls_text() -> String:
 	var parts: Array[String] = []
-	for pair in [["Combo", "normal"], ["Unique", "unique"], ["Block / parry", "defense"], ["Dash", "dodge"]]:
+	for pair in [["Combo", "normal"], ["Unique", "unique"], ["Defend", "defense"], ["Dodge", "dodge"]]:
 		parts.append("%s: %s" % [pair[0], _button_names(pair[1])])
 	parts.append("Menu: Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	return "   ".join(parts)

@@ -242,7 +242,7 @@ func _tick() -> void:
 		return
 	if outcome != "":
 		outcome_ticks += 1
-		var use: bool = state.normal.pressed or Input.is_action_just_pressed("ui_accept")
+		var use: bool = state.interact.pressed
 		if use and outcome_ticks > END_DELAY_TICKS and _use_after_end():
 			return
 	if run.online:
@@ -625,7 +625,9 @@ func _draw_overlay() -> void:
 	if run.online:
 		_draw_party_names()
 		_draw_own_color()
+	touch.interact_name = ""
 	if outcome == "lost":
+		touch.interact_name = "Leave"
 		_bubble(Vector2(640, 380), "Press %s to go back up to the gate hall" % bindings.use_names(), STYLE.bone)
 	elif outcome != "":
 		var text := "Gold kept: %d" % banked if outcome == "cleared" else "Gold lost: %d" % sim.gold
@@ -642,6 +644,8 @@ func _draw_overlay() -> void:
 				var own := "" if not run.online else " (the %s one)" % DungeonMinimap.mate_color_name(me).to_lower()
 				prompt = "Press %s at the gate to leave with your loot" % bindings.use_names() if runner.at_chest(me) \
 					else "Your gate%s is at the far end of the room" % own
+			if prompt.begins_with("Press"):
+				touch.interact_name = "Leave"
 			_bubble(Vector2(640, 470), prompt, STYLE.bone)
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
