@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="1_1skqv"]
+[ext_resource type="Resource" path="res://data/specials/chakram_storm_projectile.tres" id="2_pd7q5"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_i76ko"]
+
+[resource]
+script = ExtResource("3_i76ko")
+id = &"wild_hunt_unique"
+display_name = "Chakram Storm"
+description = "Two chakrams circle you, cutting anything that comes near for four seconds."
+startup = 10
+active = 2
+recovery = 20
+stamina_cost = 30
+damage_percent = 25
+hitstun = 18
+blockstun = 6
+hitstop = 10
+required_class = 4
+is_special = true
+projectile = ExtResource("2_pd7q5")
+hit_status = ExtResource("1_1skqv")
+push_distance = 20
+push_frames = 6

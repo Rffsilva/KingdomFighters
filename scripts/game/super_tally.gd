@@ -6,7 +6,7 @@ extends RefCounted
 ## whether it landed on a boss; and the Skill quests' counters (SkillQuests,
 ## step 4): hits by weapon type (bare hands for Fists and Neutral Skills),
 ## hits taken in Hyperarmor, hits on Marked enemies, familiar hits and Health
-## healed. A scene turns it on (`enabled`), ArenaView
+## healed, Supers used. A scene turns it on (`enabled`), ArenaView
 ## feeds it every tick, and the run's end writes it into the character
 ## (`save_into`). View side: reads the sim's state and events, never changes them.
 
@@ -55,6 +55,7 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 		_serial = f.action_serial
 		if f.action.is_gauge_move and ids.get(f.action.id, &"") == f.action.id:
 			_add(f.action.id, 0)
+			_count("supers_used", 1)
 	for e in events:
 		match e.type:
 			"hit":

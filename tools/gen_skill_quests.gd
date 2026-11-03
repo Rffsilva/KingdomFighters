@@ -17,12 +17,18 @@ const ARCHETYPES := "res://data/archetypes/all.tres"
 const OUT := "res://data/skill_quests.json"
 
 ## Minutes of play each step adds: the 1st, 2nd and 3rd, then every later one.
+## The archetypes' transformations (3-bar Supers, tools/gen_transformations.gd):
+## the Ascension theme, learned by using your Super FORM_USES times (about an
+## hour of play at 0.5 a minute).
+const TRANSFORMATIONS := "res://tools/gen_transformations.gd"
+const FORM_USES := 30
 const MINUTES := [5, 15, 15]
 const LATER_MINUTES := 30
 ## Proposed: how often each counter grows, per minute of dungeon play.
 const RATES := {
 	"hits_melee": 40, "hits_ranged": 40, "hits_magic": 40, "hits_holy": 40,
 	"hits_bare": 6,
+	"supers_used": 1, ## about 0.5 a minute: FORM_MINUTES gives the count
 	"armored_hits": 5, "mark_hits": 15, "familiar_hits": 15, "healed": 100,
 }
 ## Theme order, names and what their quest asks.
@@ -35,6 +41,7 @@ const THEMES := [
 	{"id": "familiar", "name": "Familiars", "family": "Class", "counter": "familiar_hits", "text": "Land %d hits with familiars"},
 	{"id": "mark", "name": "Mark", "family": "Class", "counter": "mark_hits", "text": "Land %d hits on Marked enemies"},
 	{"id": "heal", "name": "Healing", "family": "Class", "counter": "healed", "text": "Heal %d Health"},
+	{"id": "form", "name": "Ascension", "family": "Deed", "counter": "supers_used", "text": "Use your Super %d times"},
 	{"id": "bare", "name": "Bare hands", "family": "Weapon", "counter": "hits_bare", "text": "Land %d hits with bare hands or Neutral Skills"},
 ]
 
@@ -69,6 +76,9 @@ func _init() -> void:
 			if not by_theme.has(t):
 				by_theme[t] = []
 			by_theme[t].append(a)
+		var form := _form_of(String(arch.id))
+		if form != "":
+			by_theme["form"] = [load(form)]
 		var themes := []
 		for t in THEMES:
 			if not by_theme.has(t.id):
@@ -82,7 +92,8 @@ func _init() -> void:
 			var minutes := 0
 			for i in list.size():
 				minutes += MINUTES[i] if i < MINUTES.size() else LATER_MINUTES
-				steps.append({"skill": list[i].resource_path, "count": _nice(minutes * int(RATES[t.counter]))})
+				var count := FORM_USES if t.id == "form" else _nice(minutes * int(RATES[t.counter]))
+				steps.append({"skill": list[i].resource_path, "count": count})
 			themes.append({"id": t.id, "name": t.name, "family": t.family, "counter": t.counter,
 				"text": t.text, "steps": steps})
 		out[String(arch.id)] = themes
@@ -128,3 +139,11 @@ static func _total(a: ActionData) -> int:
 static func _nice(n: int) -> int:
 	var step := 5 if n < 100 else (10 if n < 1000 else 50)
 	return maxi(step, (n + step / 2) / step * step)
+
+
+## The transformation of `archetype`'s file, "" for none.
+static func _form_of(archetype: String) -> String:
+	for row in load(TRANSFORMATIONS).FORMS:
+		if row[1] == archetype:
+			return "res://data/supers/forms/%s.tres" % row[0]
+	return ""

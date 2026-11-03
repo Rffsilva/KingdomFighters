@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Resource" path="res://data/supers/forms/thousand_palms_moves.tres" id="1_6pgn3"]
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="2_1xjof"]
+
+[resource]
+script = ExtResource("2_1xjof")
+id = &"thousand_palms"
+display_name = "Thousand Palms"
+duration = 720
+poise_bonus = 1
+form_moves = ExtResource("1_6pgn3")
+form_damage_percent = 120

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/specials/prism_lance_projectile.tres" id="1_p58wa"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_03xeh"]
+
+[resource]
+script = ExtResource("2_03xeh")
+id = &"archon_unique"
+display_name = "Prism Lance"
+description = "A thick ray of every color sweeps the arena, hitting four times and hurling the enemy back."
+startup = 22
+active = 2
+recovery = 30
+stamina_cost = 30
+damage = 22
+hitstun = 32
+blockstun = 10
+poise = 2
+hitstop = 10
+required_class = 2
+is_special = true
+projectile = ExtResource("1_p58wa")
+push_distance = 90
+push_frames = 12

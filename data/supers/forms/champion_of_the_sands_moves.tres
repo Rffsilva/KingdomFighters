@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/bloodsand_axe/heavy.tres" id="1_my8e6"]
+[ext_resource type="Resource" path="res://data/weapons/bloodsand_axe/light.tres" id="2_7osvi"]
+[ext_resource type="Resource" path="res://data/weapons/bloodsand_axe/medium.tres" id="3_0bf20"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_xs24q"]
+[ext_resource type="Resource" path="res://data/supers/forms/champion_of_the_sands_unique.tres" id="5_lybjl"]
+
+[resource]
+script = ExtResource("4_xs24q")
+id = &"champion_of_the_sands_moves"
+display_name = "Champion of the Sands"
+light_attack = ExtResource("2_7osvi")
+medium_attack = ExtResource("3_0bf20")
+heavy_attack = ExtResource("1_my8e6")
+unique = ExtResource("5_lybjl")

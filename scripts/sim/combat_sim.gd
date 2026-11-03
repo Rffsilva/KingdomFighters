@@ -287,10 +287,35 @@ func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
 ##   main hand's parry (B blocks with an off hand, parries without one).
 func weapon_of(f: FighterState) -> WeaponData:
 	var moves := _moveset_of(f)
+	if f.buff and f.buff.form_moves:
+		moves = _form_of(moves, f.buff.form_moves)
 	var unit := f.stats.unit
 	if unit == null or (unit.uses_all_attacks() and unit.can_block):
 		return moves
 	return _restricted(unit, moves)
+
+
+## `moves` in a transformation: the form's Combo chain and Unique (where it has
+## them), the fighter's own defense. Built once per moveset and form.
+func _form_of(moves: WeaponData, form: WeaponData) -> WeaponData:
+	var key := "form|%d|%d" % [moves.get_instance_id(), form.get_instance_id()]
+	if not _restricted_cache.has(key):
+		var w: WeaponData = moves.duplicate()
+		w.display_name = form.display_name
+		for move in ["light_attack", "medium_attack", "heavy_attack", "unique"]:
+			if form.get(move) != null:
+				w.set(move, form.get(move))
+		_restricted_cache[key] = w
+	return _restricted_cache[key]
+
+
+## Whether `a` is one of the Combo moves of `f`'s transformation (they hit
+## with the main hand's damage).
+func is_form_combo(f: FighterState, a: ActionData) -> bool:
+	if f.buff == null or f.buff.form_moves == null or a == null:
+		return false
+	var form := f.buff.form_moves
+	return a in [form.light_attack, form.medium_attack, form.heavy_attack]
 
 
 ## `moves` without what `unit` can't do (e.g. a Grunt: the light attack only,
@@ -375,6 +400,9 @@ func weapon_with_move(f: FighterState, a: ActionData) -> WeaponData:
 	for w in held_weapons(f):
 		if w.has_move(a):
 			return w
+	if is_form_combo(f, a):
+		var held := held_weapons(f)
+		return held[0] if not held.is_empty() else config.default_weapon
 	return null
 
 
@@ -420,7 +448,14 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
 	return (_hit_damage_base_milli(f, a, melee) * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100)
+
+
+## A transformation's damage percent on its own moves, else 100.
+func _form_percent(f: FighterState, a: ActionData) -> int:
+	if f.buff == null or f.buff.form_moves == null or not f.buff.form_moves.has_move(a):
+		return 100
+	return f.buff.form_damage_percent
 
 
 ## Bloodrage: the race's damage percent while `f` is under its rage's Health, else 100.

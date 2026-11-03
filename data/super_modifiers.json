@@ -14014,5 +14014,662 @@
 				"text": "Land it on a boss"
 			}
 		}
+	],
+	"res://data/supers/forms/jotun_wrath.tres": [
+		{
+			"id": "hyperarmor",
+			"name": "Unstoppable",
+			"text": "You take 50% less damage and never flinch while Jotun Wrath runs.",
+			"fx": {
+				"hyperarmor": 50
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Jotun Wrath covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Jotun Wrath Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Jotun Wrath pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Jotun Wrath hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Jotun Wrath starts and recovers faster.",
+			"fx": {
+				"startup": -3,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/archon.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Archon covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Archon Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Archon pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Archon hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Archon starts and recovers faster.",
+			"fx": {
+				"startup": -3,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "knock",
+			"name": "Crushing",
+			"text": "Archon knocks enemies 60% farther.",
+			"fx": {
+				"knock": 60
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/wild_hunt.tres": [
+		{
+			"id": "mark",
+			"name": "Marking",
+			"text": "Wild Hunt Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+			"fx": {
+				"mark": 15
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Wild Hunt covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Wild Hunt Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Wild Hunt pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Wild Hunt hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Wild Hunt starts and recovers faster.",
+			"fx": {
+				"startup": -3,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/avatar_of_light.tres": [
+		{
+			"id": "mend",
+			"name": "Mending",
+			"text": "Avatar of Light heals you as you cast it.",
+			"fx": {
+				"mend": 16
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Avatar of Light covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Avatar of Light Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Avatar of Light pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Avatar of Light hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Avatar of Light starts and recovers faster.",
+			"fx": {
+				"startup": -3,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/umbral_ascension.tres": [
+		{
+			"id": "mark",
+			"name": "Marking",
+			"text": "Umbral Ascension Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+			"fx": {
+				"mark": 15
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Umbral Ascension covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Umbral Ascension Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Umbral Ascension pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Umbral Ascension hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Umbral Ascension starts and recovers faster.",
+			"fx": {
+				"startup": -3,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/sun_champion.tres": [
+		{
+			"id": "hyperarmor",
+			"name": "Unstoppable",
+			"text": "You take 50% less damage and never flinch while Sun Champion runs.",
+			"fx": {
+				"hyperarmor": 50
+			}
+		},
+		{
+			"id": "mend",
+			"name": "Mending",
+			"text": "Sun Champion heals you as you cast it.",
+			"fx": {
+				"mend": 16
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Sun Champion covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Sun Champion Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Sun Champion pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Sun Champion hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/primal_ascension.tres": [
+		{
+			"id": "hyperarmor",
+			"name": "Unstoppable",
+			"text": "You take 50% less damage and never flinch while Primal Ascension runs.",
+			"fx": {
+				"hyperarmor": 50
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Primal Ascension covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Primal Ascension Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Primal Ascension pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Primal Ascension hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Primal Ascension starts and recovers faster.",
+			"fx": {
+				"startup": -3,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/champion_of_the_sands.tres": [
+		{
+			"id": "hyperarmor",
+			"name": "Unstoppable",
+			"text": "You take 50% less damage and never flinch while Champion of the Sands runs.",
+			"fx": {
+				"hyperarmor": 50
+			}
+		},
+		{
+			"id": "mark",
+			"name": "Marking",
+			"text": "Champion of the Sands Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+			"fx": {
+				"mark": 15
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Champion of the Sands covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Champion of the Sands Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Champion of the Sands pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Champion of the Sands hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/thousand_palms.tres": [
+		{
+			"id": "mark",
+			"name": "Marking",
+			"text": "Thousand Palms Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+			"fx": {
+				"mark": 15
+			}
+		},
+		{
+			"id": "mend",
+			"name": "Mending",
+			"text": "Thousand Palms heals you as you cast it.",
+			"fx": {
+				"mend": 16
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Thousand Palms covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Thousand Palms Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Thousand Palms pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Thousand Palms hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/forms/living_grimoire.tres": [
+		{
+			"id": "mend",
+			"name": "Mending",
+			"text": "Living Grimoire heals you as you cast it.",
+			"fx": {
+				"mend": 16
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Living Grimoire covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Living Grimoire Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Living Grimoire pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Living Grimoire hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Living Grimoire starts and recovers faster.",
+			"fx": {
+				"startup": -3,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
 	]
 }

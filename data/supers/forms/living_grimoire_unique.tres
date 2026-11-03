@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_qhq0j"]
+[ext_resource type="Resource" path="res://data/specials/cathedral_beam_projectile.tres" id="2_wl2ca"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_e6gob"]
+
+[resource]
+script = ExtResource("3_e6gob")
+id = &"living_grimoire_unique"
+display_name = "Cathedral Beam"
+description = "Holds the book high: a beam of cathedral light pierces everything in a line, and its glow mends you."
+startup = 18
+active = 2
+recovery = 26
+stamina_cost = 30
+damage = 60
+hitstun = 30
+blockstun = 10
+poise = 1
+hitstop = 10
+required_class = 3
+is_special = true
+projectile = ExtResource("2_wl2ca")
+heal = 14
+hit_status = ExtResource("1_qhq0j")
+push_distance = 60
+push_frames = 10

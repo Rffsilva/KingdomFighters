@@ -1610,7 +1610,8 @@ func test_training_catalog_follows_design_rules() -> void:
 			"%s is invulnerable during SF" % a.display_name)
 		_check_follow_ups(a)
 	for a in _big_supers(CATALOG.supers):
-		_check(a.super_cost == 2 and a.stamina_cost == 0, "%s costs 2 bars, no Stamina" % a.display_name)
+		var bars := 3 if a.self_buff and a.self_buff.is_form() else 2
+		_check(a.super_cost == bars and a.stamina_cost == 0, "%s costs %d bars, no Stamina" % [a.display_name, bars])
 		_check(a.poise == ActionData.Poise.ULTIMATE and a.is_gauge_move and a.cancels_anything,
 			"%s has ULTIMATE poise and cancels anything" % a.display_name)
 		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup + a.active,

@@ -34,3 +34,16 @@ extends Resource
 ## BuffTiers refill step).
 @export var refill_stamina_percent := 0
 @export var refill_mana_percent := 0
+
+@export_group("Transformation")
+## A transformation (skill rework 2, 3-bar Supers): while the buff lasts, the
+## moves this holds replace the fighter's Combo chain (light, medium, heavy)
+## and Unique; the defense stays the fighter's own. Combo moves hit with the
+## main hand's damage, like its own; the Unique is the form's own Skill.
+@export var form_moves: WeaponData
+## Damage of the form's moves, in percent (120 = 20% more).
+@export var form_damage_percent := 100
+
+
+func is_form() -> bool:
+	return form_moves != null

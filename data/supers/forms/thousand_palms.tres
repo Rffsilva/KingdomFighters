@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_rskqi"]
+[ext_resource type="Resource" path="res://data/supers/forms/thousand_palms_buff.tres" id="2_7u7qn"]
+
+[resource]
+script = ExtResource("1_rskqi")
+id = &"thousand_palms"
+display_name = "Thousand Palms"
+description = "Your body becomes the prayer: your Combo is a flurry of fists and your Unique turns the Sunrise Wheel, for Stamina."
+startup = 14
+active = 6
+recovery = 20
+damage = 12
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 20
+area_radius = 130
+requires_dexterity = 30
+requires_spirit = 30
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_7u7qn")
+invulnerable_frames = 20
+push_distance = 30
+push_frames = 8

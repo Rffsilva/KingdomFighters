@@ -3646,6 +3646,106 @@
   "rng": 3,
   "util": 9
  },
+ "res://data/supers/forms/archon.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/avatar_of_light.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/champion_of_the_sands.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/jotun_wrath.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/living_grimoire.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/primal_ascension.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/sun_champion.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/thousand_palms.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/umbral_ascension.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
+ "res://data/supers/forms/wild_hunt.tres": {
+  "area": 9,
+  "cast": 5,
+  "disp": 4,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 5
+ },
  "res://data/supers/frost_flurry.tres": {
   "area": 4,
   "cast": 5,

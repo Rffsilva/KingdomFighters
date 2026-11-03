@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_2di05"]
+[ext_resource type="Resource" path="res://data/supers/forms/umbral_ascension_buff.tres" id="2_x71lh"]
+
+[resource]
+script = ExtResource("1_2di05")
+id = &"umbral_ascension"
+display_name = "Umbral Ascension"
+description = "You melt into shadow: your Combo cuts with a kris's chain and your Unique blooms a Death Lotus, for Stamina."
+startup = 14
+active = 6
+recovery = 20
+damage = 12
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 20
+area_radius = 130
+requires_intelligence = 30
+requires_dexterity = 30
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_x71lh")
+invulnerable_frames = 20
+push_distance = 30
+push_frames = 8

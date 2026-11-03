@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/dawnfist_wraps/heavy.tres" id="1_3cuvs"]
+[ext_resource type="Resource" path="res://data/weapons/dawnfist_wraps/light.tres" id="2_onapw"]
+[ext_resource type="Resource" path="res://data/weapons/dawnfist_wraps/medium.tres" id="3_25stg"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_6g5x0"]
+[ext_resource type="Resource" path="res://data/supers/forms/thousand_palms_unique.tres" id="5_1sak2"]
+
+[resource]
+script = ExtResource("4_6g5x0")
+id = &"thousand_palms_moves"
+display_name = "Thousand Palms"
+light_attack = ExtResource("2_onapw")
+medium_attack = ExtResource("3_25stg")
+heavy_attack = ExtResource("1_3cuvs")
+unique = ExtResource("5_1sak2")

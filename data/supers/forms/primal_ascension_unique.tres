@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="1_tn4bm"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_r74a6"]
+
+[resource]
+script = ExtResource("2_r74a6")
+id = &"primal_ascension_unique"
+display_name = "Heartwood Slam"
+description = "Leaps and slams the club down far ahead, Hyperarmored: roots erupt around the crater (Rooted)."
+startup = 22
+active = 4
+recovery = 28
+stamina_cost = 30
+damage_percent = 230
+hitstun = 36
+blockstun = 12
+poise = 2
+hitstop = 10
+area_radius = 90
+required_class = 1
+is_special = true
+hit_status = ExtResource("1_tn4bm")
+hyperarmor_percent = 50
+push_distance = 30
+push_frames = 8
+move_distance = 200
+move_start = 2
+move_frames = 20

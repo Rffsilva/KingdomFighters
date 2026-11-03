@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/bleeding.tres" id="1_5hxwu"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_w1l50"]
+
+[resource]
+script = ExtResource("2_w1l50")
+id = &"champion_of_the_sands_unique"
+display_name = "Bloodsand Maelstrom"
+description = "A walking whirlwind of axe blades, Hyperarmored, that drags foes in and leaves them bleeding."
+startup = 12
+active = 30
+recovery = 26
+stamina_cost = 30
+damage_percent = 45
+hitstun = 24
+blockstun = 8
+poise = 2
+hitstop = 10
+area_radius = 100
+rehit_interval = 8
+required_class = 1
+is_special = true
+hit_status = ExtResource("1_5hxwu")
+hyperarmor_percent = 50
+push_distance = -30
+push_frames = 6
+move_distance = 100
+move_start = 12
+move_frames = 30

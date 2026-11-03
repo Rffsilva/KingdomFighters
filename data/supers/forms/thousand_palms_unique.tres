@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_m54v8"]
+[ext_resource type="Resource" path="res://data/specials/sunrise_wheel_projectile.tres" id="2_ltqjc"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_oe2nu"]
+
+[resource]
+script = ExtResource("3_oe2nu")
+id = &"thousand_palms_unique"
+display_name = "Sunrise Wheel"
+description = "A wheel of holy fire spins around you for four seconds, burning everything that comes near."
+startup = 14
+active = 2
+recovery = 24
+stamina_cost = 30
+damage = 8
+hitstun = 20
+blockstun = 6
+poise = 1
+hitstop = 10
+required_class = 3
+is_special = true
+projectile = ExtResource("2_ltqjc")
+hit_status = ExtResource("1_m54v8")
+push_distance = 50
+push_frames = 8

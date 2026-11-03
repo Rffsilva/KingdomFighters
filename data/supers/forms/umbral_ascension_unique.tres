@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_yjqqr"]
+
+[resource]
+script = ExtResource("1_yjqqr")
+id = &"umbral_ascension_unique"
+display_name = "Death Lotus"
+description = "Spins on one heel and lets knives fly in every direction: whoever they hit is Marked."
+startup = 10
+active = 12
+recovery = 22
+stamina_cost = 30
+damage_percent = 50
+hitstun = 22
+blockstun = 7
+poise = 1
+hitstop = 10
+area_radius = 110
+rehit_interval = 6
+required_class = 4
+is_special = true
+mark_percent = 15
+mark_frames = 300
+push_distance = 40
+push_frames = 8

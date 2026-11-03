@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/staff/heavy.tres" id="1_bv085"]
+[ext_resource type="Resource" path="res://data/weapons/staff/light.tres" id="2_0o77l"]
+[ext_resource type="Resource" path="res://data/weapons/staff/medium.tres" id="3_hw8j8"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_x1eo1"]
+[ext_resource type="Resource" path="res://data/supers/forms/archon_unique.tres" id="5_3d0nt"]
+
+[resource]
+script = ExtResource("4_x1eo1")
+id = &"archon_moves"
+display_name = "Archon"
+light_attack = ExtResource("2_0o77l")
+medium_attack = ExtResource("3_hw8j8")
+heavy_attack = ExtResource("1_bv085")
+unique = ExtResource("5_3d0nt")

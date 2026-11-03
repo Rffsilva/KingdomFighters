@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/club/heavy.tres" id="1_hdxpc"]
+[ext_resource type="Resource" path="res://data/weapons/club/light.tres" id="2_vppj0"]
+[ext_resource type="Resource" path="res://data/weapons/club/medium.tres" id="3_bfalb"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_70res"]
+[ext_resource type="Resource" path="res://data/supers/forms/primal_ascension_unique.tres" id="5_0c5ja"]
+
+[resource]
+script = ExtResource("4_70res")
+id = &"primal_ascension_moves"
+display_name = "Primal Ascension"
+light_attack = ExtResource("2_vppj0")
+medium_attack = ExtResource("3_bfalb")
+heavy_attack = ExtResource("1_hdxpc")
+unique = ExtResource("5_0c5ja")

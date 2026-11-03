@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_y7ue2"]
+[ext_resource type="Resource" path="res://data/supers/forms/archon_buff.tres" id="2_ic7t4"]
+
+[resource]
+script = ExtResource("1_y7ue2")
+id = &"archon"
+display_name = "Archon"
+description = "You rise as an archon of pure arcana: your Combo casts a staff's chain and your Unique fires Prism Lance, for Stamina."
+startup = 14
+active = 6
+recovery = 20
+damage = 12
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 20
+area_radius = 130
+requires_intelligence = 60
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_ic7t4")
+invulnerable_frames = 20
+push_distance = 30
+push_frames = 8

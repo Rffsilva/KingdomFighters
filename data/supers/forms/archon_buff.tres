@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Resource" path="res://data/supers/forms/archon_moves.tres" id="1_qcj5k"]
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="2_e21ty"]
+
+[resource]
+script = ExtResource("2_e21ty")
+id = &"archon"
+display_name = "Archon"
+duration = 720
+poise_bonus = 1
+form_moves = ExtResource("1_qcj5k")
+form_damage_percent = 120

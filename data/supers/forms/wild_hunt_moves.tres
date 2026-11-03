@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/heavy.tres" id="1_s563y"]
+[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/light.tres" id="2_bu0q1"]
+[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/medium.tres" id="3_rypw6"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_tnhfj"]
+[ext_resource type="Resource" path="res://data/supers/forms/wild_hunt_unique.tres" id="5_a88gm"]
+
+[resource]
+script = ExtResource("4_tnhfj")
+id = &"wild_hunt_moves"
+display_name = "Wild Hunt"
+light_attack = ExtResource("2_bu0q1")
+medium_attack = ExtResource("3_rypw6")
+heavy_attack = ExtResource("1_s563y")
+unique = ExtResource("5_a88gm")
