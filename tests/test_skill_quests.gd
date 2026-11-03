@@ -19,6 +19,7 @@ func _init() -> void:
 	_test_data()
 	_test_learning()
 	_test_tally()
+	_test_leftovers()
 	_test_book.call_deferred()
 
 
@@ -107,6 +108,68 @@ func _test_tally() -> void:
 		"the run's hits go into the character")
 
 
+## Equipping from the book, the hidden boss hints, the tracker line, the
+## first-time pointer and the boss met in a fight.
+func _test_leftovers() -> void:
+	var barb: ArchetypeData = ARCHETYPES.find(&"barbarian")
+	var c := CharacterSheet.new()
+	c.start_as(barb)
+	c.start_fixed_kit(barb)
+	var p := c.fighter_stats()
+	# Equip: a Special goes in place of the slot filled longest ago.
+	var specials := c.specials.filter(func(a): return CharacterSheet.meets(a, p) and CharacterSheet.usable(a, CharacterSheet.hands(p)))
+	var t := SkillQuests.theme(&"barbarian", "bare")
+	var free := SkillQuests.skill_of(t.steps[0]) if not t.is_empty() else null
+	if free != null and free.is_special:
+		c.learned(CharacterSheet.Kind.SPECIAL).append(free)
+		p = c.fighter_stats()
+		var k := SkillQuests.equip(c, free, p, -1)
+		_check(k in [0, 1] and c.set_skills[k] == free, "a learned Special is equipped from the book (%d)" % k)
+		var again := SkillQuests.equip(c, free, p, k)
+		_check(again == k, "equipping it again keeps its slot")
+		_check(SkillQuests.equip(c, free, p, k) == k and c.set_skills.count(free) == 1, "never in two slots")
+	_check(specials.size() >= 1, "the kit has a usable Special")
+	var unknown := SkillQuests.skill_of(SkillQuests.theme(&"barbarian", "melee").steps[-1])
+	_check(SkillQuests.equip(c, unknown, p) == -1, "a Skill not learned can't be equipped")
+	# Boss hints.
+	var bosses := SkillQuests.theme(&"barbarian", "bosses")
+	var step: Dictionary = bosses.steps[0]
+	_check(SkillQuests.quest_text_for(c, bosses, step) == SkillQuests.HIDDEN_BOSS, "a boss not met hides its name")
+	var unit := str(step.counter).trim_prefix("boss_")
+	SkillQuests.add(c, "seen_" + unit, 1)
+	_check(SkillQuests.quest_text_for(c, bosses, step).begins_with("Defeat ") and SkillQuests.quest_text_for(c, bosses, step) != SkillQuests.HIDDEN_BOSS,
+		"once met, the trophy names its boss")
+	# Tracker and pointer.
+	var melee := SkillQuests.theme(&"barbarian", "melee")
+	SkillQuests.add(c, str(melee.counter), int(melee.steps[0].count) - 1)
+	var line := SkillQuests.tracker_line(c)
+	_check(line.contains("Melee"), "the tracker names the closest Skill quest (%s)" % line)
+	_check(QuestGuide.spot_for(c) != &"book", "no book pointer before a Skill is learned")
+	SkillQuests.add(c, str(melee.counter), 1)
+	SkillQuests.learn_earned(c)
+	_check(QuestGuide.spot_for(c) == &"book", "the first Skill a quest teaches points at the book")
+	c.quest_flags.erase(SkillQuests.BOOK_NEW)
+	c.quest_flags[SkillQuests.BOOK_SEEN] = 1
+	SkillQuests.add(c, str(melee.counter), int(melee.steps[1].count))
+	SkillQuests.learn_earned(c)
+	_check(QuestGuide.spot_for(c) != &"book", "only the first time")
+	# A boss in the fight is met.
+	var player: FighterStats = BASE.duplicate()
+	var boss: FighterStats = DUMMY.duplicate()
+	boss.race = load("res://data/races/goblin.tres")
+	boss.unit = load("res://data/units/goblin_bomb_king.tres")
+	boss.team = 1
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(boss, Vector2i(300, 0), 4)
+	var tally := SuperTally.new()
+	tally.enabled = true
+	for i in 3:
+		sim.step([SimInput.new(), SimInput.new()])
+		tally.observe(sim, 0, sim.events)
+	_check(int(tally.quest_counts.get("seen_goblin_bomb_king", 0)) == 1, "a boss in the fight is met, once (%s)" % str(tally.quest_counts))
+
+
 func _test_book() -> void:
 	var roster := CharacterRoster.new(TEST_SAVE)
 	var barb: ArchetypeData = ARCHETYPES.find(&"barbarian")
@@ -127,6 +190,12 @@ func _test_book() -> void:
 	_check(c.knows(SkillQuests.skill_of(t.steps[0])), "opening the book teaches what the counts reached")
 	var labels: Array = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
 	_check(labels.any(func(s): return s.begins_with("Melee  1/")), "the Melee page lists 1 learned (%s)" % str(labels.slice(0, 8)))
+	_check("Super forge" in labels, "the book has a Super forge page")
+	chest.picked = SkillQuests.themes(&"barbarian").size()
+	chest._refresh(false)
+	labels = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
+	_check(labels.any(func(s): return s.begins_with("[x] ") or s.begins_with("[  ] ") or s.begins_with("Locked: ")),
+		"the forge page shows the equipped Super's modifiers (%s)" % str(labels.slice(0, 12)))
 	chest.close()
 	chest.open(roster, 0)
 	_check(chest.tab == GearChest.Tab.EQUIPMENT, "the Armory itself still opens on Equipment")

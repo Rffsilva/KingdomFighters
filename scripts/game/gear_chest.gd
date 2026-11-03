@@ -285,6 +285,10 @@ func _refresh(focus_slots: bool) -> void:
 		first_choice = _equipment_list(p)
 		_info.text = _equipment_info(p)
 	elif tab == Tab.BOOK:
+		if int(sheet.quest_flags.get(SkillQuests.BOOK_NEW, 0)) > 0 or int(sheet.quest_flags.get(SkillQuests.BOOK_SEEN, 0)) == 0:
+			sheet.quest_flags.erase(SkillQuests.BOOK_NEW)
+			sheet.quest_flags[SkillQuests.BOOK_SEEN] = 1
+			roster.save()
 		slot_buttons = _book_themes()
 		first_choice = _book_page(p)
 		_info.text = "Skills are learned by their quests: each page is a theme, and its counter grows in dungeons and Survivor runs."
@@ -865,7 +869,7 @@ func _skill_list(p: FighterStats) -> Button:
 	var current: ActionData = sheet.set_skills[picked]
 	var learned: Array[ActionData] = sheet.learned(kind)
 	if learned.is_empty():
-		_small("No %ss learned yet: they come with levels on the Kingdom screen." % CharacterSheet.KIND_NAMES[kind])
+		_small("No %ss learned yet: Skill quests teach them (see the Skill book)." % CharacterSheet.KIND_NAMES[kind])
 	var target := picked
 	var forge_first: Button = null
 	if kind == CharacterSheet.Kind.SUPER and current != null and not SuperMods.of(current).is_empty():
@@ -1023,6 +1027,18 @@ func _book_themes() -> Array[Button]:
 				picked = k
 				_refresh(true))
 		out.append(b)
+	if not themes.is_empty():
+		# The last page: the equipped Super's forge (its modifiers).
+		var k := themes.size()
+		var forge := _button(_slots, "Super forge", func(): _pick_slot(k))
+		forge.toggle_mode = true
+		forge.button_pressed = picked == k
+		forge.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		forge.focus_entered.connect(func():
+			if picked != k:
+				picked = k
+				_refresh(true))
+		out.append(forge)
 	if out.is_empty():
 		out.append(_button(_slots, "Back to Skills", func(): show_tab(Tab.SKILLS)))
 	return out
@@ -1036,6 +1052,8 @@ func _book_page(p: FighterStats) -> Button:
 	if themes.is_empty():
 		_list_title.text = "Skill book"
 		return null
+	if picked == themes.size():
+		return _book_forge(p)
 	var t: Dictionary = themes[clampi(picked, 0, themes.size() - 1)]
 	var next := SkillQuests.next_step(sheet, t)
 	var have := SkillQuests.step_value(sheet, t, next) if not next.is_empty() else 0
@@ -1053,7 +1071,7 @@ func _book_page(p: FighterStats) -> Button:
 			box.bg_color = part[1]
 			box.set_corner_radius_all(4)
 			bar.add_theme_stylebox_override(part[0], box)
-		_small("Next: %s.  %d / %d" % [SkillQuests.quest_text(t, next), have, int(next.count)])
+		_small("Next: %s.  %d / %d" % [SkillQuests.quest_text_for(sheet, t, next), have, int(next.count)])
 		_list.add_child(bar)
 	var first: Button = null
 	var grid := _choice_grid()
@@ -1068,18 +1086,23 @@ func _book_page(p: FighterStats) -> Button:
 		var skill: ActionData = a
 		if sheet.knows(a):
 			tile = ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
-			tile.icon_view.set_flags(not CharacterSheet.meets(a, p), false, a in sheet.set_skills)
-			text = _skill_text(a, "" if CharacterSheet.meets(a, p) else "Learned. Your stats are too low to use it yet.", p)
-			text += "\nLearned: equip it on the Skills tab."
+			var why := locked_reason_any(a, p)
+			tile.icon_view.set_flags(why != "", false, a in sheet.set_skills)
+			text = _skill_text(a, why, p)
+			if a in sheet.set_skills:
+				text += "\nLearned and equipped."
+			elif why == "":
+				text += "\nLearned: press to equip it."
+			tile.pressed.connect(func(): _book_equip(a, p))
 		elif not shown_next:
 			shown_next = true
 			tile = ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
 			tile.icon_view.set_flags(true, false, false)
-			text = _skill_text(a, "To learn it: %s (%d / %d)." % [SkillQuests.quest_text(t, step),
+			text = _skill_text(a, "To learn it: %s (%d / %d)." % [SkillQuests.quest_text_for(sheet, t, step),
 				SkillQuests.step_value(sheet, t, step), int(step.count)], p)
 		else:
 			tile = ItemTile.of_skill(null, "A %s Skill to come" % t.name, CHOICE_TILE)
-			text = "A %s Skill to come\n%s to learn it." % [t.name, SkillQuests.quest_text(t, step)]
+			text = "A %s Skill to come\n%s to learn it." % [t.name, SkillQuests.quest_text_for(sheet, t, step)]
 			skill = null
 		tile.focus_entered.connect(func(): _show_detail(text, skill))
 		# The page opens on the Skill being learned (or the last one learned).
@@ -1090,6 +1113,50 @@ func _book_page(p: FighterStats) -> Button:
 		if first == null:
 			first = tile
 	return first
+
+
+## The book's forge page: the equipped Super's modifiers, with what the Super
+## costs and how hard it hits with them.
+func _book_forge(p: FighterStats) -> Button:
+	_list_title.text = "Super forge"
+	var sup: ActionData = sheet.set_skills[CharacterSheet.SET_SIZE - 1]
+	if sup == null or SuperMods.of(sup).is_empty():
+		_small("Equip a Super (press one on its theme's page, or on the Skills tab) to set its modifiers here.")
+		_show_detail(_skill_text(sup, "", p), sup)
+		return null
+	var carried := sheet.mod_picks(sup)
+	_small("Now: %d bar%s, +%d%% damage. The first modifier is free; each further one costs a bar and adds %d%% damage." % [
+		SuperMods.cost(sup, carried), "" if SuperMods.cost(sup, carried) == 1 else "s",
+		maxi(0, carried.size() - 1) * SuperMods.DAMAGE_PER_BAR, SuperMods.DAMAGE_PER_BAR])
+	var first := _forge(sup)
+	_show_detail(_skill_text(sup, "", p), sup)
+	return first
+
+
+## The book's press on a learned Skill: it goes in a slot of its kind (the
+## Special slot filled longest ago when both are full) and saves.
+var _book_last := -1
+
+
+func _book_equip(a: ActionData, p: FighterStats) -> void:
+	var k := SkillQuests.equip(sheet, a, p, _book_last)
+	if k < 0:
+		SoundPlayer.sfx(&"ui_error")
+		return
+	if a.is_special:
+		_book_last = k
+	roster.save()
+	SoundPlayer.sfx(&"ui_confirm")
+	_refresh(false)
+
+
+## Why learned Skill `a` can't be worn at all (stats or weapons), or "".
+func locked_reason_any(a: ActionData, p: FighterStats) -> String:
+	if not CharacterSheet.meets(a, p):
+		return "Learned. Your stats are too low to use it yet."
+	if not CharacterSheet.usable(a, CharacterSheet.hands(p)):
+		return "Learned. Needs a %s weapon in hand." % ActionData.skill_class_name(a.required_class)
+	return ""
 
 
 ## Puts Skill `a` (or nothing) in Skill slot `k` and saves.

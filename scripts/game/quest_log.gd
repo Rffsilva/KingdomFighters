@@ -11,7 +11,9 @@ signal closed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
-const TABS := ["Active", "Available", "Done", "All"]
+const TABS := ["Active", "Available", "Done", "All", "Skills"]
+## The Skills tab: every Skill quest theme's next quest (SkillQuests).
+const SKILLS_TAB := 4
 ## How many quests of the chain after the next one the Available tab previews.
 const PREVIEW := 3
 
@@ -181,6 +183,8 @@ func _tab_quests(tab: int) -> Array[QuestBook.Quest]:
 			for q in QuestBook.all():
 				if QuestBook.is_done(sheet, q):
 					out.append(q)
+		SKILLS_TAB:
+			pass
 		_:
 			out = QuestBook.all().duplicate()
 	return out
@@ -196,8 +200,13 @@ func _fill() -> void:
 	_title.text = "Quests   %d / %d done" % [progress.x, progress.y]
 	for i in TABS.size():
 		var count := _tab_quests(i).size() if i != 3 else QuestBook.all().size()
+		if i == SKILLS_TAB:
+			count = _skill_rows().size()
 		_tab_buttons[i].text = "%s (%d)" % [TABS[i], count]
 		_tab_buttons[i].disabled = i == _tab
+	if _tab == SKILLS_TAB:
+		_fill_skills()
+		return
 	var now := QuestBook.active(sheet)
 	var list := _tab_quests(_tab)
 	var last_chapter := ""
@@ -234,6 +243,66 @@ func _fill() -> void:
 		_show(_quests_by_button[_focus])
 	else:
 		_grab_later(_tab_buttons[_tab] if not _tab_buttons[_tab].disabled else _tab_buttons[(_tab + 1) % TABS.size()])
+
+
+## The Skills tab's rows: each theme's next step, {theme, step, have}.
+func _skill_rows() -> Array:
+	var out := []
+	for t in SkillQuests.themes(sheet.archetype):
+		for step in t.steps:
+			var a := SkillQuests.skill_of(step)
+			if a == null or sheet.knows(a):
+				continue
+			out.append({"theme": t, "step": step, "have": SkillQuests.step_value(sheet, t, step)})
+			if not step.has("counter"):
+				break
+	return out
+
+
+## Lists the Skill quests: they run on their own (no need to take or track
+## them), so the side shows the quest and its progress, and points at the book.
+func _fill_skills() -> void:
+	var rows := _skill_rows()
+	for r in rows:
+		var t: Dictionary = r.theme
+		var b := Button.new()
+		b.text = "%s  %s   %d / %d" % ["◆", t.name, mini(int(r.have), int(r.step.count)), int(r.step.count)]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(0, 36)
+		b.focus_entered.connect(_show_skill.bind(r))
+		_list.add_child(b)
+		if _focus == null:
+			_focus = b
+	if rows.is_empty():
+		var none := Label.new()
+		none.text = "Every Skill quest is done."
+		_list.add_child(none)
+		_detail.text = ""
+		_bar.visible = false
+		_track.visible = false
+		_grab_later(_tab_buttons[0])
+		return
+	_grab_later(_focus)
+	_show_skill(rows[0])
+
+
+func _show_skill(r: Dictionary) -> void:
+	_shown = null
+	var t: Dictionary = r.theme
+	var a := SkillQuests.skill_of(r.step)
+	var known := SkillQuests.met(sheet, r.step)
+	var lines: Array[String] = ["%s (%s theme)" % [t.name, str(t.family).to_lower()], "",
+		"Next Skill: " + (a.display_name if a and known else "a Skill to come"),
+		SkillQuests.quest_text_for(sheet, t, r.step) + ".",
+		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
+		"The Skill book (the lectern in the courtyard) shows every theme."]
+	_detail.text = "\n".join(lines)
+	_bar.visible = true
+	_bar.max_value = int(r.step.count)
+	_bar.value = mini(int(r.have), int(r.step.count))
+	_track.visible = true
+	_track.text = "Runs on its own"
+	_track.disabled = true
 
 
 ## Focuses `c` once the frame ends, if it is still in the tree by then (the

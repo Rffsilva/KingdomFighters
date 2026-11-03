@@ -12,6 +12,12 @@ extends RefCounted
 
 const PATH := "res://data/skill_quests.json"
 const PREFIX := "skillq:"
+## A boss trophy's quest before the character has met that boss.
+const HIDDEN_BOSS := "Defeat a boss you have yet to meet"
+## The quest flag that sends the guide arrow to the Skill book after the first
+## Skill a quest teaches (cleared when the book opens).
+const BOOK_NEW := "book_new"
+const BOOK_SEEN := "book_seen"
 
 static var _data := {}
 
@@ -69,6 +75,82 @@ static func quest_text(t: Dictionary, step: Dictionary) -> String:
 	return text % int(step.count) if text.contains("%d") else text
 
 
+## The quest line `sheet` reads: a boss trophy hides the boss's name until the
+## character has met it (fought it once, `seen_<unit>`).
+static func quest_text_for(sheet: CharacterSheet, t: Dictionary, step: Dictionary) -> String:
+	if not met(sheet, step):
+		return HIDDEN_BOSS
+	return quest_text(t, step)
+
+
+## Whether `sheet` has met the boss of a trophy step (true for other steps).
+static func met(sheet: CharacterSheet, step: Dictionary) -> bool:
+	var counter := str(step.get("counter", ""))
+	if not counter.begins_with("boss_"):
+		return true
+	return int(sheet.quest_flags.get(PREFIX + "seen_" + counter.trim_prefix("boss_"), 0)) > 0
+
+
+## The theme whose next step `sheet` is closest to finishing (by share of its
+## count), as {theme, step, have}; {} when every theme is done. Boss trophies
+## not met yet are left out.
+static func closest(sheet: CharacterSheet) -> Dictionary:
+	var best := {}
+	var best_share := -1
+	for t in themes(sheet.archetype):
+		for step in t.steps:
+			var a := skill_of(step)
+			if a == null or sheet.knows(a) or not met(sheet, step):
+				continue
+			var have := step_value(sheet, t, step)
+			var share := mini(have, int(step.count)) * 1000 / maxi(1, int(step.count))
+			if share > best_share:
+				best_share = share
+				best = {"theme": t, "step": step, "have": have}
+			if not step.has("counter"):
+				break
+	return best
+
+
+## The tracker's line for the closest Skill quest: "Skill quest: Melee, 120 / 200
+## hits", "" when none is left.
+static func tracker_line(sheet: CharacterSheet) -> String:
+	var c := closest(sheet)
+	if c.is_empty():
+		return ""
+	var a := skill_of(c.step)
+	return "Skill quest (%s): %s  %d / %d" % [c.theme.name, a.display_name if a else "?",
+		mini(int(c.have), int(c.step.count)), int(c.step.count)]
+
+
+## Equips learned Skill `a` from the book: a Super in the Super slot, a Special
+## in an empty Special slot, or else in place of the one equipped longest ago
+## (`last` is the Special slot the book filled last, -1 for none). Returns the
+## slot it went in, or -1 when it can't be worn (not learned, stats or weapons).
+static func equip(sheet: CharacterSheet, a: ActionData, p: FighterStats, last := -1) -> int:
+	if a == null or not sheet.knows(a) or not CharacterSheet.meets(a, p) \
+			or not CharacterSheet.usable(a, CharacterSheet.hands(p)):
+		return -1
+	var kind := CharacterSheet.Kind.SPECIAL if a.is_special else CharacterSheet.Kind.SUPER
+	var slots: Array[int] = []
+	for k in CharacterSheet.SET_SIZE:
+		if CharacterSheet.SET_KINDS[k] == kind:
+			if sheet.set_skills[k] == a:
+				return k
+			slots.append(k)
+	if slots.is_empty():
+		return -1
+	var target := slots[0]
+	for k in slots:
+		if sheet.set_skills[k] == null:
+			target = k
+			break
+	if sheet.set_skills[target] != null and slots.size() > 1 and last == target:
+		target = slots[1] if slots[0] == last else slots[0]
+	sheet.set_skills[target] = a
+	return target
+
+
 ## Learns every Skill whose count `sheet` has reached, equipping it in an
 ## empty slot of its kind. Returns the Skills learned now.
 static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
@@ -86,6 +168,8 @@ static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 			sheet.learned(kind).append(a)
 			sheet.equip_new(a, kind)
 			out.append(a)
+	if not out.is_empty() and int(sheet.quest_flags.get(BOOK_SEEN, 0)) == 0:
+		sheet.quest_flags[BOOK_NEW] = 1
 	return out
 
 
