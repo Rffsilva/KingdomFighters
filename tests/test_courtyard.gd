@@ -324,6 +324,10 @@ func _test_chest() -> void:
 	chest.picked = 0
 	_check(chest.locked_reason(missile, p) != "", "Magic Missile is locked in the Greatmaul's set")
 	_check(chest.locked_reason(missile, p) == "" or not missile.requirements_met(p), "but not in the Wand's")
+	var before_slots: Array = c.set_skills.duplicate()
+	_check(chest.locked_reason(missile, p).begins_with("Locked: needs"), "a locked Skill says what it needs")
+	if chest.locked_reason(missile, p) != "":
+		_check(not chest.put_skill(2, missile) and c.set_skills == before_slots, "a locked Skill cannot be equipped")
 	chest.put_skill(2, lunge)
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()

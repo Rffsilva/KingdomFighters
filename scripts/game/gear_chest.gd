@@ -888,7 +888,8 @@ func _skill_list(p: FighterStats) -> Button:
 		var grid := _choice_grid()
 		for a in groups[c]:
 			var why := locked_reason(a, p)
-			var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a), p)
+			var note := in_slot_note(a)
+			var tile := _skill_tile(grid, a, why, a == current, func(): put_skill(target, a), p, note)
 			if a == current:
 				first = tile
 	_show_detail(_skill_text(current, "", p), current)
@@ -959,11 +960,11 @@ func toggle_mod(sup: ActionData, id: String) -> bool:
 ## A tile in `grid` for Skill `a` (null: empty), locked when `why` isn't "".
 ## `p` is the fighter its damage is read for.
 func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on_press: Callable,
-		p: FighterStats) -> ItemTile:
+		p: FighterStats, note := "") -> ItemTile:
 	var tile := ItemTile.of_skill(a, a.display_name if a else "Empty", CHOICE_TILE)
 	tile.icon_view.set_flags(why != "", false, worn and a != null)
 	tile.pressed.connect(on_press)
-	var text := _skill_text(a, why, p)
+	var text := _skill_text(a, why if why != "" else note, p)
 	tile.focus_entered.connect(func(): _show_detail(text, a))
 	grid.add_child(tile)
 	return tile
@@ -987,16 +988,32 @@ static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> S
 	return PlainText.under_name(text, PlainText.skill(a)) + ("\n" + why if why != "" else "")
 
 
-## Why Skill `a` can't be equipped, or "": its requirements not met yet, no
-## weapon of its type in hand, or already in another slot.
+## Why Skill `a` can't be worn at all, or "": a stat short (named, with the
+## points) or no weapon of its type in hand. Only these show the padlock and
+## refuse a press; a learned Skill with neither is always equippable.
 func locked_reason(a: ActionData, p: FighterStats) -> String:
 	if not CharacterSheet.meets(a, p):
-		return "Locked: your stats are too low"
+		return "Locked: needs %s" % missing_stats_text(a, p)
 	if not CharacterSheet.usable(a, CharacterSheet.hands(p)):
-		return "Needs a %s weapon in hand" % ActionData.skill_class_name(a.required_class)
+		return "Locked: needs a %s weapon in hand" % ActionData.skill_class_name(a.required_class)
+	return ""
+
+
+## "Strength 40 (you have 31), Spirit 20 (you have 12)": the stats `a` asks that `p` lacks.
+static func missing_stats_text(a: ActionData, p: FighterStats) -> String:
+	var parts := PackedStringArray()
+	for pair in StatMarks.requirements_of(a):
+		var have := int(p.get(pair[0]))
+		if have < pair[1]:
+			parts.append("%s %d (you have %d)" % [str(pair[0]).capitalize(), pair[1], have])
+	return ", ".join(parts)
+
+
+## Not a lock: the Skill already sits in another slot; pressing it moves it here.
+func in_slot_note(a: ActionData) -> String:
 	for k in CharacterSheet.SET_SIZE:
 		if k != picked and sheet.set_skills[k] == a:
-			return "In %s" % Screen.SKILL_SLOT_NAMES[k]
+			return "Worn in %s: press to move it here." % Screen.SKILL_SLOT_NAMES[k]
 	return ""
 
 
@@ -1160,11 +1177,22 @@ func locked_reason_any(a: ActionData, p: FighterStats) -> String:
 
 
 ## Puts Skill `a` (or nothing) in Skill slot `k` and saves.
-func put_skill(k: int, a: ActionData) -> void:
+## A locked Skill (stats short, wrong weapon) or one not learned is refused with
+## the reason; a Skill worn in another slot moves, leaving that slot empty.
+func put_skill(k: int, a: ActionData) -> bool:
+	if a != null:
+		var why := "Not learned yet: see the Skill book." if not sheet.knows(a) else locked_reason(a, sheet.fighter_stats())
+		if why != "":
+			_say(why)
+			return false
+		for j in CharacterSheet.SET_SIZE:
+			if j != k and sheet.set_skills[j] == a:
+				sheet.set_skills[j] = null
 	sheet.set_skills[k] = a
 	roster.save()
 	if visible:
 		_refresh(false)
+	return true
 
 
 func _small(text: String) -> void:
