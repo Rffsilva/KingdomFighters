@@ -308,7 +308,7 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 	_start.grab_focus()
 
 
-## Opens on the dungeon and floor went down last, when they are still open.
+## Opens on the dungeon went down last (when it is still open), on its highest open floor.
 func _restore_last() -> void:
 	if last_theme < 0:
 		var cfg := ConfigFile.new()
@@ -317,11 +317,9 @@ func _restore_last() -> void:
 			last_level = int(cfg.get_value("gate", "level", 0))
 	if last_theme < 0 or last_theme >= DungeonRun.THEMES.size() or not DungeonRun.dungeon_open(sheet, last_theme):
 		return
-	var number: int = maxi(DungeonRun.THEMES[last_theme].floor_of_level(last_level), 1)
-	if not DungeonRun.floor_open(sheet, last_theme, number):
-		return
+	# Only the dungeon is restored: the floor is always the highest this character has open.
 	theme_index = last_theme
-	level = DungeonRun.THEMES[last_theme].level_of_floor(number)
+	level = theme_picked().level_of_floor(DungeonRun.highest_open_floor(sheet, last_theme))
 
 
 static func _memory_path() -> String:

@@ -455,6 +455,17 @@ func _test_floors() -> void:
 	gate.pick_floor(1)
 	gate.open(party)
 	_check(gate.floor_number() == 2, "the menu opens on the highest open floor")
+	# A remembered earlier floor never wins over the highest open one (also after a restart).
+	DungeonGate.last_theme = 1
+	DungeonGate.last_level = yard.level_of_floor(1)
+	var fresh_gate: DungeonGate = DungeonGate.new()
+	root.add_child(fresh_gate)
+	fresh_gate.sheet = fresh
+	fresh_gate.open(party)
+	_check(fresh_gate.theme_index == 1 and fresh_gate.floor_number() == 2,
+		"the remembered dungeon opens on its highest open floor, not the floor played last")
+	fresh_gate.queue_free()
+	DungeonGate.last_theme = -1
 	gate.queue_free()
 
 
