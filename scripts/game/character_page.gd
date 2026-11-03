@@ -15,7 +15,7 @@ const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
 const HAND_NAMES := ["Main hand", "Off hand"]
 ## What a row of `CharacterStats` the cards lead with, in the order shown.
 const GROUP_HINTS := {"Damage": "What your hits deal", "Vitals": "Health, Stamina and Mana",
-	"Defense": "What you take off a hit", "Other": "Speed, costs and carrying"}
+	"Stats": "Points from your levels", "Defense": "What you take off a hit", "Other": "Speed, costs and carrying"}
 
 ## LB / RB (Q / E) switch the page's tabs; off inside a menu with tabs of its own.
 var shoulder_tabs := true
@@ -156,10 +156,7 @@ func _build_overview(f: FighterState) -> void:
 		for row in rows:
 			if row.group != group:
 				continue
-			var name_label := _label(row.label, STYLE.bone, 15)
-			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			grid.add_child(name_label)
+			grid.add_child(CharacterStatsPanel.name_cell(row, 15))
 			var value := _label(CharacterStats.format(row.value, row.fmt), STYLE.grace_pale, 15)
 			value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 			grid.add_child(value)
