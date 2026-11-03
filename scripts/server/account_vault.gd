@@ -152,7 +152,6 @@ static func limit_roster(held: Dictionary, roster: Dictionary, allow: Dictionary
 			sheet.level = reached[0]
 			sheet.xp = reached[1]
 			sheet.picked_level = mini(sheet.picked(), sheet.level)
-			sheet.clamp_picks(rules())
 			var spare := sheet.spent_points() - CharacterSheet.points_at(sheet.picked(), rules())
 			var s := sheet.stats.size() - 1
 			while spare > 0 and s >= 0:
