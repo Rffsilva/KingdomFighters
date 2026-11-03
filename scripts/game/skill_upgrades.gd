@@ -176,6 +176,12 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		a.move_distance = _pct(a.move_distance, int(fx.get("move", 0)))
 		a.self_buff = _buff_longer(a.self_buff, int(fx.get("buff", 0)))
 		a.contact_buff = _buff_longer(a.contact_buff, int(fx.get("buff", 0)))
+		var power := int(fx.get("buff_power", 0))
+		var refill := int(fx.get("refill", 0))
+		var poise_up := int(fx.get("buff_poise", 0))
+		if power != 0 or refill != 0 or poise_up != 0:
+			a.self_buff = _buff_stronger(a.self_buff, power, refill, poise_up)
+			a.contact_buff = _buff_stronger(a.contact_buff, power, refill, poise_up)
 	a.heal = _pct(a.heal, int(fx.get("heal", 0)))
 	a.hitstun += int(fx.get("hitstun", 0)) if a.hitstun > 0 else 0
 	var area := int(fx.get("area", 0))
@@ -263,6 +269,30 @@ static func _buff_longer(b: BuffData, percent: int) -> BuffData:
 	var longer: BuffData = b.duplicate()
 	longer.duration = _pct(b.duration, percent)
 	return longer
+
+
+## `b` (a copy) with its effects `percent` stronger, `refill` percent more of
+## Stamina and Mana refilled when it starts and `poise` more poise levels; `b`
+## itself when null or a transformation.
+static func _buff_stronger(b: BuffData, percent: int, refill: int, poise: int) -> BuffData:
+	if b == null or b.is_form():
+		return b
+	var s: BuffData = b.duplicate()
+	if percent != 0:
+		if s.move_speed_percent != 100:
+			s.move_speed_percent = 100 + _pct(s.move_speed_percent - 100, percent)
+		if s.action_speed_percent != 100:
+			s.action_speed_percent = 100 + _pct(s.action_speed_percent - 100, percent)
+		if s.cost_percent != 100:
+			s.cost_percent = maxi(10, 100 - _pct(100 - s.cost_percent, percent))
+		s.hit_bonus_damage = _pct(s.hit_bonus_damage, percent)
+		s.refill_stamina_percent = mini(100, _pct(s.refill_stamina_percent, percent))
+		s.refill_mana_percent = mini(100, _pct(s.refill_mana_percent, percent))
+	if refill > 0:
+		s.refill_stamina_percent = mini(100, s.refill_stamina_percent + refill)
+		s.refill_mana_percent = mini(100, s.refill_mana_percent + refill)
+	s.poise_bonus += poise
+	return s
 
 
 ## The status Affliction gives `a`, by its purpose (Control roots, Burst staggers), null if there is none.

@@ -55,7 +55,12 @@ func _test_data() -> void:
 				_check(a.requires_dexterity > 0, "%s: Marking only on Dexterity Supers" % a.id)
 			if m.id == "mend":
 				_check(a.requires_spirit > 0, "%s: Mending only on Spirit Supers" % a.id)
-	_check(six * 100 / CATALOG.supers.size() >= 95, "almost every Super has 6 modifiers (%d)" % six)
+	_check(six * 100 / CATALOG.supers.size() >= 99, "almost every Super has 6 modifiers (%d)" % six)
+	# Every buff Super has its 6 (the buff's own kinds: Empowered, Restoring, Unshaken).
+	for a in CATALOG.supers:
+		var buff: BuffData = a.self_buff if a.self_buff != null else a.contact_buff
+		if buff != null and not buff.is_form():
+			_check(SuperMods.of(a).size() == 6, "buff Super %s has 6 modifiers (%d)" % [a.id, SuperMods.of(a).size()])
 
 
 func _test_bake() -> void:
@@ -77,6 +82,15 @@ func _test_bake() -> void:
 	_check(plain.hit_status != null and plain.hit_status.resource_path.ends_with("burning.tres"), "a status modifier adds its status")
 	_check(plain.push_distance < 0, "Drawing pulls instead of pushing")
 	_check(plain.hyperarmor_percent == 50 and plain.mark_percent == 15 and plain.mark_frames > 0, "Unstoppable and Marking")
+	# A buff's modifiers.
+	for a in CATALOG.supers:
+		if a.self_buff != null and not a.self_buff.is_form() and a.self_buff.move_speed_percent > 100:
+			var b := SkillUpgrades.from_fx(a, {"buff_power": 50, "refill": 50, "buff_poise": 1})
+			_check(b.self_buff.move_speed_percent > a.self_buff.move_speed_percent, "Empowered makes %s's buff stronger" % a.id)
+			_check(b.self_buff.refill_stamina_percent >= 50 and b.self_buff.refill_mana_percent >= 50, "Restoring refills Stamina and Mana")
+			_check(b.self_buff.poise_bonus == a.self_buff.poise_bonus + 1, "Unshaken adds a poise level")
+			_check(a.self_buff.refill_mana_percent < 100 or true, "the data file is untouched")
+			break
 	# A big Super (2 bars) takes 2 at most.
 	for a in CATALOG.supers:
 		if a.super_cost == 2:

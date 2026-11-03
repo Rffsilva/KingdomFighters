@@ -198,3 +198,5 @@ Quests must not all use the same numbers: a Combo hit happens every second, a Su
 So a Super's modifier quest is **use it 5 times** or **kill 15 with it**, not 20 and 50, and a Combo quest is 300 hits, not 100.
 
 **Measuring the rates:** the sim already reports every hit, kill and cast as an event, so a short headless run of the presets through a dungeon floor and a Survivor run can count them per minute (a small tool like `tools/balance_sim.gd`). The numbers in the table above are my guesses until then; the counts are then written by the quest generator from the rates, so changing a rate changes every quest of that kind.
+
+**Buff Supers' modifiers** (built 2026-11-03, Proposed): a Super whose buff is not a transformation gets three kinds of its own after the others, so every buff Super has 6: **Empowered** (its buff's effects 50% stronger, `buff_power`), **Restoring** (refills half your Stamina and Mana as it starts, `refill`) and **Unshaken** (one more poise level while the buff lasts, `buff_poise`), baked by `SkillUpgrades._buff_stronger`.

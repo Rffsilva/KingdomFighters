@@ -100,6 +100,15 @@ static func modifiers(a: ActionData) -> Array:
 			"fx": {"buff": 100}})
 	if hits:
 		list.append({"id": "brutal", "name": "Brutal", "text": "%s deals 20%% more damage." % name, "fx": {"damage": 20}})
+	# A buff's own (after every other kind, so the Supers that hit keep theirs).
+	var buff: BuffData = a.self_buff if a.self_buff != null else a.contact_buff
+	if buff != null and not buff.is_form():
+		list.append({"id": "empowered", "name": "Empowered", "text": "%s's buff is 50%% stronger." % name,
+			"fx": {"buff_power": 50}})
+		list.append({"id": "restoring", "name": "Restoring", "text": "%s refills half your Stamina and Mana as it starts." % name,
+			"fx": {"refill": 50}})
+		list.append({"id": "unshaken", "name": "Unshaken", "text": "While %s's buff lasts, you have one more level of poise." % name,
+			"fx": {"buff_poise": 1}})
 	list = list.slice(0, COUNT)
 	for i in list.size():
 		if i >= COUNT - UNLOCKS.size():

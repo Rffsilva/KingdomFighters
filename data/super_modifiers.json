@@ -882,6 +882,45 @@
 			"fx": {
 				"buff": 100
 			}
+		},
+		{
+			"id": "empowered",
+			"name": "Empowered",
+			"text": "Time Slip's buff is 50% stronger.",
+			"fx": {
+				"buff_power": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "restoring",
+			"name": "Restoring",
+			"text": "Time Slip refills half your Stamina and Mana as it starts.",
+			"fx": {
+				"refill": 50
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "unshaken",
+			"name": "Unshaken",
+			"text": "While Time Slip's buff lasts, you have one more level of poise.",
+			"fx": {
+				"buff_poise": 1
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
 		}
 	],
 	"res://data/supers/zealots_fury.tres": [
@@ -2370,6 +2409,32 @@
 				"key": "super_use",
 				"count": 5,
 				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "empowered",
+			"name": "Empowered",
+			"text": "Hymn of the Faithful's buff is 50% stronger.",
+			"fx": {
+				"buff_power": 50
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "restoring",
+			"name": "Restoring",
+			"text": "Hymn of the Faithful refills half your Stamina and Mana as it starts.",
+			"fx": {
+				"refill": 50
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
 			}
 		}
 	],
@@ -5584,6 +5649,32 @@
 				"key": "super_use",
 				"count": 5,
 				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "empowered",
+			"name": "Empowered",
+			"text": "Second Life's buff is 50% stronger.",
+			"fx": {
+				"buff_power": 50
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "restoring",
+			"name": "Restoring",
+			"text": "Second Life refills half your Stamina and Mana as it starts.",
+			"fx": {
+				"refill": 50
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
 			}
 		}
 	],
@@ -9727,6 +9818,32 @@
 				"count": 5,
 				"text": "Use it 5 times"
 			}
+		},
+		{
+			"id": "empowered",
+			"name": "Empowered",
+			"text": "Unbreakable's buff is 50% stronger.",
+			"fx": {
+				"buff_power": 50
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "restoring",
+			"name": "Restoring",
+			"text": "Unbreakable refills half your Stamina and Mana as it starts.",
+			"fx": {
+				"refill": 50
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
 		}
 	],
 	"res://data/supers/unbroken_vow.tres": [
@@ -9779,6 +9896,19 @@
 				"key": "super_kill",
 				"count": 15,
 				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "empowered",
+			"name": "Empowered",
+			"text": "Unbroken Vow's buff is 50% stronger.",
+			"fx": {
+				"buff_power": 50
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
 			}
 		}
 	],
