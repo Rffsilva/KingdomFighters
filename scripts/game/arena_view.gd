@@ -70,6 +70,10 @@ const HEARING_FADE := 400.0
 const AURA_MOTES := 7
 ## Light rays of a transformation.
 const FORM_RAYS := 8
+## How much a transformed fighter's body takes on the form's colors (and how
+## far that pulses).
+const FORM_TINT := 0.3
+const FORM_TINT_PULSE := 0.1
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
 ## Familiar art (tools/gen_familiar_art.py): the model's center in a sheet
@@ -845,6 +849,10 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_painter_of(f).trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
+	# A transformation shows on the body: it takes on the form's colors, pulsing.
+	if f.buff and f.buff.is_form() and f.status != FighterState.Status.KO:
+		var form_colors := _aura_colors(f.buff)
+		tint = tint.lerp(form_colors[1], FORM_TINT + FORM_TINT_PULSE * sin(sim.tick * 0.1))
 	if p == FighterState.Phase.RECOVERY and _timing_shown(i) and _timing_move(f):
 		tint = tint.lerp(STYLE.timing, TIMING_RECOVERY_TINT)
 	tint.a *= fade
