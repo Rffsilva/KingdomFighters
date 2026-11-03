@@ -29,5 +29,5 @@ mark_percent = 40
 mark_frames = 480
 invulnerable_from = 0
 invulnerable_frames = 14
-requires_dexterity = 54
+requires_dexterity = 50
 next_action = ExtResource("2_ref")

@@ -23,4 +23,4 @@ mana_cost = 35
 no_hitbox = true
 self_buff = ExtResource("2_ref")
 hyperarmor_percent = 50
-requires_strength = 78
+requires_strength = 59

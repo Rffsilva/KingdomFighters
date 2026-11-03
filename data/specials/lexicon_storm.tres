@@ -24,4 +24,4 @@ push_frames = 8
 is_special = true
 mana_cost = 40
 projectile = ExtResource("2_ref")
-requires_intelligence = 84
+requires_intelligence = 61

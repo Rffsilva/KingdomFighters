@@ -10,12 +10,15 @@ limit="${TEST_TIMEOUT:-600}"
 out=$(mktemp)
 if command -v timeout >/dev/null 2>&1; then
   timeout -k 10 "$limit" "$godot" --headless --path . --script "res://$t" > "$out" 2>&1
+elif command -v perl >/dev/null 2>&1; then
+  # macOS has no timeout: perl's alarm kills the test (exit 142, SIGALRM).
+  perl -e 'alarm shift; exec @ARGV' "$limit" "$godot" --headless --path . --script "res://$t" > "$out" 2>&1
 else
   "$godot" --headless --path . --script "res://$t" > "$out" 2>&1
 fi
 code=$?
 cat "$out"
-if [ $code -eq 124 ] || [ $code -eq 137 ]; then
+if [ $code -eq 124 ] || [ $code -eq 137 ] || [ $code -eq 142 ]; then
   echo "FAILED: $t (timed out after ${limit}s)"; rm -f "$out"; exit 1
 fi
 if [ $code -ne 0 ]; then

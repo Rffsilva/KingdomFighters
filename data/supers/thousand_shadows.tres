@@ -30,5 +30,5 @@ cancels_anything = true
 hit_status = ExtResource("2_ref")
 invulnerable_from = 0
 invulnerable_frames = 46
-requires_dexterity = 54
+requires_dexterity = 50
 next_action = ExtResource("3_ref")

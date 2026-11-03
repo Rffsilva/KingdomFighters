@@ -30,6 +30,13 @@ func _ask(op: Dictionary) -> Dictionary:
 	return got[0]
 
 
+func _holds_una(held: Dictionary) -> bool:
+	if int(held.get("rev", 0)) < 1 or not (held.get("roster") is Dictionary) or not (held.get("chest") is Dictionary):
+		return false
+	var slots: Array = held.roster.get("slots", [])
+	return not slots.is_empty() and slots[0] is Dictionary and slots[0].get("name", "") == "Una" and int(held.chest.get("gold", 0)) == 123
+
+
 func _run() -> void:
 	_clean(DIR)
 	# A chest left on the device by an earlier test would be sent first and make
@@ -66,9 +73,11 @@ func _run() -> void:
 	var chest := AccountChest.new()
 	chest.gold = 123
 	AccountStore.save(chest)
-	_check(await _until(func(): return int(_ask({"op": "vault_get", "token": ann.token}).rev) >= 1), "a changed file is sent")
+	# The roster and the chest go as two sends, in either order on a slow machine:
+	# wait for both.
+	_check(await _until(func(): return _holds_una(_ask({"op": "vault_get", "token": ann.token}))), "a changed file is sent")
 	var held := _ask({"op": "vault_get", "token": ann.token})
-	_check(held.roster.slots[0].name == "Una" and held.chest.gold == 123, "the server holds the character and the chest")
+	_check(_holds_una(held), "the server holds the character and the chest")
 
 	# Another device: nothing local, the server's copy comes.
 	sync.end()

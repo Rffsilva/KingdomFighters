@@ -30,4 +30,4 @@ hyperarmor_percent = 50
 move_distance = 100
 move_start = 12
 move_frames = 30
-requires_strength = 54
+requires_strength = 50

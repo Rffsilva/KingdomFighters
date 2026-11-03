@@ -29,4 +29,4 @@ projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
 invulnerable_from = 0
 invulnerable_frames = 12
-requires_intelligence = 54
+requires_intelligence = 50

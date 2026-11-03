@@ -37,5 +37,5 @@ move_frames = 40
 pass_through = true
 invulnerable_from = 0
 invulnerable_frames = 46
-requires_strength = 54
+requires_strength = 50
 next_action = ExtResource("3_ref")

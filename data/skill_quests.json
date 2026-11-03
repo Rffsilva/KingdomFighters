@@ -2010,23 +2010,23 @@
 					"count": 930
 				},
 				{
-					"skill": "res://data/supers/unbroken_vow.tres",
+					"skill": "res://data/supers/hellfire_slam.tres",
 					"count": 1100
 				},
 				{
-					"skill": "res://data/supers/hellfire_slam.tres",
+					"skill": "res://data/supers/unbroken_vow.tres",
 					"count": 1250
 				},
 				{
-					"skill": "res://data/specials/vow_of_the_martyr.tres",
+					"skill": "res://data/specials/worldsplitter_flail.tres",
 					"count": 1400
 				},
 				{
-					"skill": "res://data/specials/worldsplitter_flail.tres",
+					"skill": "res://data/supers/templar_storm.tres",
 					"count": 1550
 				},
 				{
-					"skill": "res://data/supers/templar_storm.tres",
+					"skill": "res://data/specials/vow_of_the_martyr.tres",
 					"count": 1700
 				},
 				{
@@ -2493,23 +2493,23 @@
 					"count": 630
 				},
 				{
-					"skill": "res://data/specials/arena_champion.tres",
+					"skill": "res://data/specials/colossus_overhead.tres",
 					"count": 780
 				},
 				{
-					"skill": "res://data/specials/colossus_overhead.tres",
+					"skill": "res://data/supers/glory_charge.tres",
 					"count": 930
 				},
 				{
-					"skill": "res://data/supers/hundred_cuts.tres",
+					"skill": "res://data/specials/unyielding_gladiator.tres",
 					"count": 1100
 				},
 				{
-					"skill": "res://data/supers/glory_charge.tres",
+					"skill": "res://data/specials/arena_champion.tres",
 					"count": 1250
 				},
 				{
-					"skill": "res://data/specials/unyielding_gladiator.tres",
+					"skill": "res://data/supers/hundred_cuts.tres",
 					"count": 1400
 				},
 				{
@@ -2558,15 +2558,15 @@
 					"count": 2350
 				},
 				{
-					"skill": "res://data/specials/thumbs_down.tres",
+					"skill": "res://data/supers/death_from_above.tres",
 					"count": 2800
 				},
 				{
-					"skill": "res://data/supers/death_from_above.tres",
+					"skill": "res://data/supers/hunt_of_the_beasts.tres",
 					"count": 3250
 				},
 				{
-					"skill": "res://data/supers/hunt_of_the_beasts.tres",
+					"skill": "res://data/specials/thumbs_down.tres",
 					"count": 3700
 				},
 				{
@@ -3024,11 +3024,11 @@
 					"count": 780
 				},
 				{
-					"skill": "res://data/supers/grizzly_rampage.tres",
+					"skill": "res://data/supers/avalanche_spear.tres",
 					"count": 930
 				},
 				{
-					"skill": "res://data/supers/avalanche_spear.tres",
+					"skill": "res://data/supers/grizzly_rampage.tres",
 					"count": 1100
 				},
 				{
@@ -3552,11 +3552,11 @@
 					"count": 2800
 				},
 				{
-					"skill": "res://data/supers/shadow_dance.tres",
+					"skill": "res://data/supers/hunting_wires.tres",
 					"count": 3250
 				},
 				{
-					"skill": "res://data/supers/hunting_wires.tres",
+					"skill": "res://data/supers/shadow_dance.tres",
 					"count": 3700
 				},
 				{
@@ -3564,11 +3564,11 @@
 					"count": 4150
 				},
 				{
-					"skill": "res://data/specials/shadow_clones.tres",
+					"skill": "res://data/supers/final_contract.tres",
 					"count": 4600
 				},
 				{
-					"skill": "res://data/supers/final_contract.tres",
+					"skill": "res://data/specials/shadow_clones.tres",
 					"count": 5050
 				},
 				{
@@ -4055,19 +4055,19 @@
 					"count": 15500
 				},
 				{
-					"skill": "res://data/supers/living_library.tres",
+					"skill": "res://data/supers/last_rites.tres",
 					"count": 18500
 				},
 				{
-					"skill": "res://data/supers/last_rites.tres",
+					"skill": "res://data/specials/cathedral_beam.tres",
 					"count": 21500
 				},
 				{
-					"skill": "res://data/specials/cathedral_beam.tres",
+					"skill": "res://data/supers/revelation.tres",
 					"count": 24500
 				},
 				{
-					"skill": "res://data/supers/revelation.tres",
+					"skill": "res://data/supers/living_library.tres",
 					"count": 27500
 				},
 				{
@@ -4513,19 +4513,19 @@
 					"count": 3250
 				},
 				{
-					"skill": "res://data/supers/harvest_of_souls.tres",
+					"skill": "res://data/specials/crescent_moon_flash.tres",
 					"count": 3700
 				},
 				{
-					"skill": "res://data/specials/crescent_moon_flash.tres",
+					"skill": "res://data/supers/final_judgment.tres",
 					"count": 4150
 				},
 				{
-					"skill": "res://data/specials/soul_lantern.tres",
+					"skill": "res://data/supers/harvest_of_souls.tres",
 					"count": 4600
 				},
 				{
-					"skill": "res://data/supers/final_judgment.tres",
+					"skill": "res://data/specials/soul_lantern.tres",
 					"count": 5050
 				},
 				{

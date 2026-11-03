@@ -32,4 +32,4 @@ mana_cost = 40
 own_scaling = SubResource("Sub_1")
 hit_status = ExtResource("3_ref")
 hyperarmor_percent = 50
-requires_strength = 54
+requires_strength = 50
