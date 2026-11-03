@@ -26,7 +26,7 @@ extends SceneTree
 ##   log fighters                        prints each fighter's status, action, phase and Health
 ## Key names are Godot's (J, Space, Escape, Enter, Up, Shift, ...). The
 ## keyboard defaults: J Combo, K Unique, L Block/Parry, I and O Specials,
-## Q Super, E Ultimate, Space dodge, W A S D move, Escape menu.
+## Q Super, E Interact, Space dodge, W A S D move, Escape menu.
 
 var _steps: Array[PackedStringArray] = []
 var _out := "play_out"
@@ -90,8 +90,7 @@ func _seed_character(char_name: String, level: int, preset := "") -> void:
 		c.stats.assign([p.strength, p.intelligence, p.dexterity, p.spirit, p.speed, p.carry_weight, p.vitality])
 		c.specials.assign(p.specials)
 		c.supers.assign(p.supers)
-		c.ultimates.assign([p.ultimate])
-		c.set_skills.resize(4)
+		c.set_skills.resize(CharacterSheet.SET_SIZE)
 		c.pick_skills_from(p)
 		c.skills_chosen = true
 		for item in [p.weapon, p.off_hand, p.helm, p.gloves, p.chest, p.pants]:

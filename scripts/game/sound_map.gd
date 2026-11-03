@@ -24,7 +24,7 @@ const MELEE_SWINGS := {&"fist": &"fist", &"palm": &"fist", &"kick": &"kick", &"k
 ## swing_<type>.
 const PLAIN_SWINGS := [&"slash", &"blunt", &"pierce"]
 ## The weight of a sound by poise (ActionData.Poise): light, medium, heavy;
-## Supers and Ultimates are heavy.
+## Supers are heavy.
 const TIERS := ["l", "m", "h", "h", "h"]
 
 ## Sound of an action's start, by action id, for the ones the rules get wrong.
@@ -72,7 +72,7 @@ func start_sound(a: ActionData) -> StringName:
 	return StringName("swing_%s_%s" % [_swing_kind(a, type), tier(a.poise)])
 
 
-## A second sound laid over the start of a Super or an Ultimate.
+## A second sound laid over the start of a Super (a big one with the old Ultimate sound).
 func start_extra(a: ActionData) -> StringName:
 	if a.kind != ActionData.Kind.ATTACK or a.super_cost <= 0:
 		return &""
@@ -86,7 +86,7 @@ func hit_sound(action_id: StringName, poise: int) -> StringName:
 	return StringName("hit_%s_%s" % [LOOKS.element(action_id), TIERS[clampi(poise, 0, 4)]])
 
 
-## What a Super's or an Ultimate's hit adds on top of its impact.
+## What a Super's hit adds on top of its impact.
 func hit_extra(gauge: bool, poise: int) -> StringName:
 	return &"hit_super" if gauge and poise >= ActionData.Poise.SUPER else &""
 
@@ -100,7 +100,7 @@ func defense_sound(defense_id: StringName, parry: bool) -> StringName:
 
 
 ## The cry of a fighter of race `race_id` (&"" = human) hurt by a hit of
-## `poise`: only Super and Ultimate hits make one.
+## `poise`: only Super hits make one.
 func pain_sound(race_id: StringName, poise: int) -> StringName:
 	if poise < ActionData.Poise.SUPER:
 		return &""

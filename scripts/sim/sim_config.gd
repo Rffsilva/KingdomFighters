@@ -129,13 +129,13 @@ extends Resource
 ## Whether Specials also cost Stamina. Off since the combat rework: they cost
 ## Mana only (docs/design/combat-rework.md).
 @export var specials_cost_stamina := false
-## The Super gauge (SG): bars of this many points each. Supers cost 1 bar, the
-## Ultimate 2. Damage from weapon attacks and Specials fills it, in
+## The Super gauge (SG): bars of this many points each. Supers cost 1 to 3
+## bars. Damage from weapon attacks and Specials fills it, in
 ## thousandths of a gauge point per point of damage: the attacker gains
 ## super_gain_milli_per_damage per point dealt, the target
 ## super_taken_milli_per_damage per point taken (half: dealing fills twice as
 ## fast). Set from the average duel round of the level 30 presets without
-## Supers and Ultimates (tools/balance_sim.gd gauge=0, 2026-10-18: 775 dealt
+## Supers (tools/balance_sim.gd gauge=0, 2026-10-18: 775 dealt
 ## and 775 taken per fighter): 775 × 0.3 + 775 × 0.15 ≈ 349 points, about
 ## 3.5 bars a round at 0 Spirit.
 @export var super_bars := 3

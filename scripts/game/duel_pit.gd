@@ -283,7 +283,7 @@ func _physics_process(_delta: float) -> void:
 	if not _fighting:
 		if outcome != "":
 			_end_ticks += 1
-			var use: bool = bindings.poll().normal.pressed or Input.is_action_just_pressed("ui_accept")
+			var use: bool = bindings.poll().interact.pressed
 			if use and _end_ticks > LEAVE_DELAY:
 				leave()
 		return

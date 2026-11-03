@@ -1,0 +1,200 @@
+# Skill rework 2: Skill quests, Super modifiers and the new controls
+
+Decided 2026-11-03 (Ricardo, thread "Redesign how Skills are earned"); every number is **Proposed**. The game before this rework is kept on the branch `pre-skill-rework-2`. Background: the Skill pool audit (four pure archetypes play differently, the six hybrids are mostly their parents' Skills repainted, and no Skill reads the parry, Stamina, the Super gauge or Mana).
+
+**Build status:** step 1 (controls) built 2026-11-03; step 2a (Ultimates retired into 2-bar Supers, one Super slot) built 2026-11-03; step 2b (Super modifiers, the forge in the Armory) built 2026-11-03; steps 3 to 5 to do (see [todo.md](../todo.md)). Sections 2 and 6 below give the order, section 10 replaces the fixed Super costs of section 2, and section 11 sets the quest counts.
+
+## 1. Decided so far (Ricardo, 2026-11-03)
+
+- **Three kinds of moves:** attacks (Combo, Unique), **Specials** and **Supers**. **Ultimates are retired.**
+- **A Super costs 1, 2 or 3 bars**, its own fixed cost. The gauge stays 3 bars.
+- **Every Skill is gained through a quest.** No Skill at level-up; levels give stats only.
+- **Every Skill has a theme**, and the theme says what you do to earn it. All are hinted, or shown, in the big book.
+- **Fixed starting Skills** per archetype.
+- Equip any Skill you have the stats for, swaps are free, and there are no Skill tiers.
+- **A interacts**, B dodges, LT defends. Gamepad, keyboard and touch all change.
+- **Soulslike preset retired**: Default and Custom only.
+- **Bar cost is a playstyle**: 1 bar a frequent tool, 3 bars a lasting transformation.
+
+## 2. The kit
+
+| Slot | Gamepad | What |
+|---|---|---|
+| Combo | X | weapon chain, free |
+| Unique | Y | weapon move, Stamina |
+| Special 1, Special 2 | LB, RB | Mana |
+| Super | RT | 1, 2 or 3 bars |
+| Defend | LT | block with an off hand, parry without |
+| Dodge | B | the dash |
+| Interact | A | use the world |
+
+**One Super slot.** You pick a cheap Super to fire often or an expensive one to save for. Within the slot the bar cost is the choice, and that replaces the old Super-or-Ultimate choice.
+
+**Converting today's Skills:**
+- Today's Supers become **1-bar Supers**.
+- Today's Ultimates become **2-bar Supers**, keeping their invulnerable startup and active frames.
+- **3-bar Supers** are new and rare: the last reward of a theme (see 4), and the boss trophies.
+
+Supers keep their own rules (super poise, invulnerable through startup); a 2- or 3-bar Super keeps the old Ultimate rule (through active frames too).
+
+**Bars are a playstyle, not only a price** (Ricardo, 2026-11-03):
+
+| Bars | Role | Feels like | Example |
+|---|---|---|---|
+| **1** | a tool you fire often | utility, pressure, crowd clearing | a rain of arrows on the nearest group |
+| **2** | the big moment | one spectacular hit, a reversal (today's Ultimates) | a cinematic grab, a meteor |
+| **3** | a **transformation** | a mode that lasts after the cast and changes your moves | you become an avatar of light: for a while your Unique is a beam that clears half the screen |
+
+A player who wants a Super every fight picks a 1-bar one; a player who saves the whole gauge picks a 3-bar transformation.
+
+**Transformations are a new mechanic.** Today a buff (`BuffData`) can change numbers (poise, speed, costs, bonus damage) but not your moves. A transformation is a buff that also **swaps moves while it lasts** (Proposed: the Combo, the Unique, or both, become the form's own actions), with its own look, and ends on a timer (Proposed 10-15 seconds). It stays deterministic: the swapped actions are data like any other. Each archetype gets at least one, from its themes' last quests.
+
+## 3. Starting Skills
+
+Each archetype starts with a **fixed kit**: 2 Specials and one 1-bar Super, all from its starter shelf (requirements waived, as `CharacterSheet.starter` does now). The creator's first-Skills pages go away; the archetype page shows the kit instead. Proposed rule for which ones: the shelf's first Special of each kind the archetype uses (one that hits close, one that reaches), and its Neutral 1-bar Super.
+
+## 4. Themes: every Skill is a quest
+
+A **theme** is a page of the big book and a chain of **Skill quests**. A quest names what to do; finishing it teaches the Skill. Five families of theme:
+
+| Family | Themes | The quest is... | Example |
+|---|---|---|---|
+| **Weapon type** | Melee, Ranged, Magic, Holy, Bare hands | land N hits of that type | Land 100 Combo hits with a Melee weapon: learn *Gut Hook* (cancels off the end of a Combo) |
+| **Class unique** | Hyperarmor, Mark, Familiar, Heal | use the unique N times | Take 50 hits in Hyperarmor: learn *Juggernaut* |
+| **Race** | Goblins, Skeletons, Orcs, Trolls, Demons, Dragonkin | kill N of that race | Kill 100 goblins: learn a goblin Special (a scrap bomb) |
+| **Boss** | each of the 18 bosses | beat it (first kill, then a harder condition) | Beat Boom the Bomb King: learn *Bomb Lob*; beat him at Hard: his 3-bar Super |
+| **Deed** | parry, Survivor, Duel Pit, dungeons | a feat | 10 Perfect parries in one run: learn a counter Special; finish a Survivor run: a 2-bar Super |
+
+**Who sees which quests:**
+- Weapon type and class unique themes follow your archetype's pool: a Barbarian has Melee, Bare hands and Hyperarmor; an Assassin has Magic, Ranged, Familiar and Mark. A hybrid has both parents' pages.
+- Race, boss and deed themes are **for everyone**. Their Skills are Neutral, so any archetype can use them; the stat requirement is low or none.
+
+**Order inside a theme:** the Skills go by their stat requirement, the order `tools/skill_pools/` already gives them. Each quest's count grows (Proposed: 100, 300, 600, then +500). Each theme's last quest teaches its 3-bar Super. Race themes: 100 kills a Special, 500 a 1-bar Super, 2000 the 3-bar Super.
+
+**What counts:** dungeons, Survivor runs and the Duel Pit, not the training pen or Versus. In co-op, every player counts their own hits and kills; a kill counts for everyone in the party.
+
+**Quests are quests:** they live in `QuestBook` as a new kind, *Skill quests*, beside the main chain and the side quests. They run on their own (no need to take them at the Helper), show in the quest log, and the tracker can follow one.
+
+## 5. The big book
+
+A book on a lectern in the courtyard (it replaces the Armory's Skills tab and the level-up Skill pages).
+
+- **One tab per family**, one page per theme: the learned Skills in full, the next one with its quest and a progress bar ("Goblins 64 / 100"), and the ones after as silhouettes with a one-line hint.
+- **Shown or hinted, nothing secret.** Weapon, unique and race quests show their numbers. Boss and deed quests show a hint until you first meet that boss or do that thing once.
+- **Equip from the book:** your 2 Specials and 1 Super. A learned Skill you can't equip shows its stat chip in red ("Str 18 / 30").
+- The guide arrow and tips point to the book the first time a Skill quest is done.
+
+## 6. Controls
+
+### Gamepad (Arcade preset)
+
+| Button | Now | Proposed |
+|---|---|---|
+| A | Dash | **Interact** (and confirm in menus) |
+| B | Block / parry | **Dodge** |
+| X | Combo | Combo |
+| Y | Unique | Unique |
+| LB / RB | Special 1 / 2 | Special 1 / 2 |
+| LT | Super | **Defend** (block / parry) |
+| RT | Ultimate | **Super** |
+
+**Interact** covers NPCs, doors, chests, the exit gate, levers, the book, floor items, and Survivor cards. Potions and coins are still taken by walking over them. A does nothing in a fight unless something can be used.
+
+**Defend on a trigger:** read it as pressed at a low threshold (Proposed 20%), so the 5-frame Perfect parry window feels like a button. This needs a hand check on a real pad.
+
+**Presets:** the **Soulslike preset is retired** (Ricardo, 2026-11-03). Only **Default** (the layout above, called Arcade until now) and **Custom** remain. A player who had Soulslike moves to Default.
+
+### Keyboard
+
+| Key | Now | Proposed |
+|---|---|---|
+| W A S D | move | move |
+| J / K | Combo / Unique | same |
+| I / O | Special 1 / 2 | same |
+| L | Block / parry | same (Defend) |
+| Space | Dash | same (Dodge) |
+| Q | Super | same (Super) |
+| E | Ultimate | **Interact** (also Enter) |
+
+Keyboard players barely notice the change: E becomes the PC's usual "use" key, Q stays Super, and nothing else moves. Today "Use" is the Combo key, Enter or A; it becomes **E, Enter or A** only, so a Combo press never interacts.
+
+### Touch
+
+Same diamond as the pad: X Combo, Y Unique, **B Dodge**, **A Interact**; LB / RB Specials; **LT Defend**, **RT Super**. Touch-only rule: **the Interact button shows only when something is in reach** (with that thing's name), so the screen keeps 7 buttons in a fight. Survivor cards are tapped.
+
+### Survivor cards (every input)
+
+Picked with Interact (A, E or Enter, or a tap). For the first **20 frames** (Proposed) after the window opens, no press counts, so a player mashing in a fight never picks by accident.
+
+## 7. What it touches (from `docs/dependency-map.md`)
+
+- **Sim:** the Ultimate slot and `ultimate` input go; `super_cost` becomes 1 to 3 bars on one slot; the old Ultimate invulnerability rule moves to Supers of 2+ bars. `SimInput`, `NetInput` and `StateCodec` lose a button, so Online needs a version bump.
+- **Skills:** 30 archetype Ultimates and 6 Neutral body Ultimates become 2-bar Supers. New content: transformations (a buff that swaps moves, new sim support), a few 3-bar Supers per theme, race Skills (6 races x 3), boss trophies (18 bosses).
+- **Progression:** the offer raffle, rerolls, level-up Skill pages, Skill upgrade trees and the Trainer's tree reset go. A new `SkillQuests` kind in `QuestBook`, with counters on `CharacterSheet` (hits by type, kills by race, uses of uniques, bosses).
+- **Menus:** the big book (new), the creator's first-Skills pages (go), the Armory's Skills tab (goes), the Trainer (stats only).
+- **Combat options:** the Ultimates checkbox goes; Survivor preset = all but Super.
+- **Tutorial, Glossary, HUD, tips, button legend:** button names and the Ultimate lesson.
+- **AI and presets:** Race Fighters and the 20 presets lose the Ultimate slot (the presets carry their old Ultimate as the 2-bar Super).
+- **Saves:** learned Skills kept, with Ultimates mapped to 2-bar Supers; upgrade picks dropped; an equipped Ultimate goes to the Super slot when it is empty.
+
+## 8. Build order
+
+1. **Built 2026-11-03.** Controls: new Default layout, Soulslike retired, keyboard E, touch Interact, card lockout. Until step 2 the Ultimate sits on the right stick's click (pad), R (keyboard) and a small RS button (touch).
+2. Supers by bars: retire Ultimates into 2-bar Supers, one Super slot. **2a built 2026-11-03:** the Ultimate slot, its input (`SimInput.ultimate`, the Online bit, the Combat options box), its bindings (right stick click, R, touch RS) and its menu rows are gone. Every old Ultimate is a **big Super** in the catalog's Supers: 2 bars, `cancels_anything`, invulnerable through SF and AF, Ultimate poise (the only poise that makes a Boss flinch). Saves read their Ultimates as learned Supers, and an equipped Ultimate takes an empty Super slot. The 21 presets carry their old Ultimate as their Super (doc rule above); Race Fighters keep their 1-bar Super and learn their old Ultimates. The AI's Ultimate chance became a big Super chance (`AiProfile.big_super_percent`). The level-up's Ultimate picks (levels 10, 20, 30) went: the Super picks offer the big Supers too, until step 3 removes the raffle. **2b built 2026-11-03 (Proposed):** `tools/gen_super_modifiers.gd` gives every Super up to 6 modifiers by its shape from a shared list, class unique first (`data/super_modifiers.json`, `SuperMods`); the first carried is free, each further one +1 bar and +35% damage, 3 bars at most; nothing saved means the first modifier (zero setup). They are baked with the Skill upgrades (`SkillUpgrades.bake_super`, new fx keys `bars`, `seek`, `set_status`, `pull`, `hyperarmor`, `mark`, `mend`), saved per character (`CharacterSheet.super_mods`, sent in `to_code`; locked ones are refused when picked, never when the fighter is built, so both sides of an Online fight agree). The 4th to 6th unlock by use, kills and a boss hit (`SuperTally`, in dungeons and Survivor runs, as `super_use:<id>` and so on in `quest_flags`). The forge is the Super slot of the Armory's Skills tab until the book. `tests/test_super_mods.gd`.
+3. Fixed starting kits; remove the Skill raffle, rerolls and tiers.
+4. Skill quests and counters, plus the big book, using the existing pool Skills as the weapon and unique themes.
+5. New content: race themes, boss trophies, 3-bar Supers.
+
+## 9. Open questions
+
+1. ~~Retire the Soulslike preset?~~ Retired: Default and Custom only.
+2. Are the counts (100 / 300 / 600 / +500; races 100 / 500 / 2000) the right pace? They are not measured yet; a play log or sim run can tell how many hits a floor takes.
+3. Do race and boss Skills need any stat, or are they open to every archetype at any stats?
+4. Does a theme always teach a fixed next Skill, or can some quests offer a choice of two?
+
+## 10. Super modifiers (Ricardo, 2026-11-03, replaces the fixed 1 / 2 / 3 bar costs above)
+
+- **Every Super = a base version + 6 modifiers of its own.** The base costs **1 bar**.
+- **The first modifier is free; each further one costs +1 bar.** The gauge holds 3 bars, so a Super carries at most 3 modifiers: 1 free at 1 bar, 2 at 2 bars, 3 at 3 bars. Every Super is customized.
+- **Modifiers are per Super and unique** (Rain of Arrows: *the rain follows you*, *Roots*, *Bleeds*, ...).
+- **A bar must be worth it.** Proposed: **both**. Each paid modifier brings its effect **and** a damage step (Proposed +35% of the base per extra bar), so a 3-bar Super always hits far harder than the base and the effect is the flavour on top.
+- **A new screen**: the Super forge, a page of the big book. It shows the base, the 6 modifiers as tiles, the bar cost, and a preview of the result. Free to change, like the rest of the loadout.
+- **Determinism**: the chosen modifiers are baked into one copy of the Super when the fighter is built, as Skill upgrades are today, so the sim and Online do not change.
+
+**Proposed ways to keep 600 modifiers manageable** (about 100 Supers x 6):
+- The modifiers come from a **shared list of effect kinds** (follows you, wider, longer, extra wave, a status, pull, push, hyperarmor, Mark, heal, familiar, a lingering zone, a transformation), and each Super gets the 6 that suit it, tuned and named for it. The generator writes them, like the pools today.
+- Class uniques stay gated: only Strength Supers get a Hyperarmor modifier, Spirit Supers a heal one, and so on (the class identity rule).
+- **Transformations become a modifier** that some Supers have ("Ascend": you stay in the form after the cast). Taking it with 2 others costs the full 3 bars.
+
+**Unlocking (decided, Ricardo 2026-11-03): 50/50.** 3 of a Super's 6 modifiers come with it; the other 3 unlock one by one through that Super's own quests (Proposed: use it 5 times, kill 15 enemies with it, land it on a boss; see section 11 for the pace rule), shown in the forge with their progress.
+
+## 11. Quest pace: counts follow how often you can do the thing (Ricardo, 2026-11-03)
+
+Quests must not all use the same numbers: a Combo hit happens every second, a Super every couple of minutes. **Rule: every quest is set by time, not by count.** Each step of a theme aims at a play time, and its count is that time multiplied by how often the thing happens.
+
+**Target play time per step** (Proposed):
+
+| Step | Aim |
+|---|---|
+| 1st Skill of a theme | about 5 minutes of play |
+| 2nd and 3rd | about 15 minutes each |
+| later ones | about 30-40 minutes each |
+| a Super's locked modifiers | about 10, 20, 30 minutes of using that Super |
+
+**How often each thing happens** (Proposed guesses, per minute of dungeon play, to be measured):
+
+| Counter | Rate / min | 5 min | 15 min | 40 min |
+|---|---|---|---|---|
+| Combo hits | 60 | 300 | 900 | 2400 |
+| Unique hits | 10 | 50 | 150 | 400 |
+| Special hits | 6 | 30 | 90 | 240 |
+| Kills | 12 | 60 | 180 | 480 |
+| Kills of one race | 12 (in that race's dungeon) | 60 | 180 | 480 |
+| Hits taken in Hyperarmor / hits on a Marked target / familiar hits / Health healed | 5 / 15 / 15 / 100 HP | 25 / 75 / 75 / 500 | ... | ... |
+| Perfect parries | 1 | 5 | 15 | 40 |
+| Super casts | 0.5 | 2-3 | 7 | 20 |
+| Boss kills | about 1 per 20 minutes | - | 1 | 2 |
+
+So a Super's modifier quest is **use it 5 times** or **kill 15 with it**, not 20 and 50, and a Combo quest is 300 hits, not 100.
+
+**Measuring the rates:** the sim already reports every hit, kill and cast as an event, so a short headless run of the presets through a dungeon floor and a Survivor run can count them per minute (a small tool like `tools/balance_sim.gd`). The numbers in the table above are my guesses until then; the counts are then written by the quest generator from the rates, so changing a rate changes every quest of that kind.

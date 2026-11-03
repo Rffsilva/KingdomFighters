@@ -16,7 +16,6 @@ const TEXTS := {
 	&"low_stamina": "Stamina is low. Attacks, blocks and dashes cost it, and it refills by itself when you hold back for a moment.",
 	&"skill_ready": "A Skill is ready: its slot on the bar lights up. Specials cost Mana, and your weapon hits feed it.",
 	&"super_ready": "Your Super is ready. It costs gauge, not Stamina, and you are safe while it starts up.",
-	&"ultimate_ready": "Your Ultimate is ready. It costs two bars of the gauge and can cancel almost anything.",
 	&"perfect_parry": "Perfect parry! Block just before a hit lands: it stuns the attacker, refills Stamina and feeds your gauge.",
 	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",
 }

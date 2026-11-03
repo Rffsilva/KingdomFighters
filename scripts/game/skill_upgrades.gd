@@ -12,8 +12,11 @@ const PATH := "res://data/skill_upgrades.json"
 ## A tree is 3 picks deep: tier I, tier II, the Mutation.
 const DEPTH := 3
 ## Effects a chained follow-up (next_action) shares with its head.
-const CHAIN_FX := ["damage", "area", "status", "hitstun", "add_status", "heal", "span", "knock"]
+const CHAIN_FX := ["damage", "area", "status", "hitstun", "add_status", "heal", "span", "knock",
+	"set_status", "pull", "mark", "hyperarmor"]
 const STATUS_DIR := "res://data/statuses/"
+## How long a Super modifier's Mark lasts (5 seconds).
+const MARK_FRAMES := 300
 
 static var _data := {}
 
@@ -87,6 +90,8 @@ static func add_fx(into: Dictionary, fx: Dictionary) -> void:
 	for key in fx:
 		if fx[key] is bool:
 			into[key] = into.get(key, false) or fx[key]
+		elif fx[key] is String or fx[key] is StringName:
+			into[key] = str(fx[key])
 		else:
 			into[key] = int(into.get(key, 0)) + int(fx[key])
 
@@ -102,6 +107,17 @@ static func bake(skill: ActionData, picks: Array) -> ActionData:
 	if fx.is_empty():
 		return skill
 	return from_fx(skill, fx, picks)
+
+
+## `skill` with its upgrade `picks` and its Super modifiers `mods` baked in.
+static func bake_super(skill: ActionData, picks: Array, mods: Array) -> ActionData:
+	if skill == null:
+		return null
+	var fx := fx_of(skill, picks)
+	add_fx(fx, SuperMods.fx_of(skill, mods))
+	if fx.is_empty():
+		return skill
+	return from_fx(skill, fx, picks + mods.map(func(id): return "m:" + str(id)))
 
 
 ## `skill` copied with the effects `fx` baked in (a copy sent over the network
@@ -141,7 +157,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		var cost := int(fx.get("cost", 0))
 		if cost != 0:
 			if a.is_gauge_move:
-				# Supers and Ultimates spend whole bars: a cheaper cost
+				# Supers spend whole bars: a cheaper cost
 				# upgrade makes them recover faster instead.
 				a.recovery = maxi(0, a.recovery - 3)
 			else:
@@ -197,12 +213,43 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 			p2.lifetime = _pct(p2.lifetime, dur)
 			a.projectile = p2
 		a.hit_status = _buff_longer(a.hit_status, dur)
+	_apply_super_fx(a, fx, head)
 	if a.hit_status != null:
 		a.hit_status = _buff_longer(a.hit_status, int(fx.get("status", 0)))
 	elif fx.get("add_status", false) and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null):
 		var status := _purpose_status(source)
 		if status != null:
 			a.hit_status = status
+
+
+## The Super modifiers' effects (SuperMods): bars, homing shots, a status, a
+## pull, the class uniques.
+static func _apply_super_fx(a: ActionData, fx: Dictionary, head: bool) -> void:
+	var bars := int(fx.get("bars", 0))
+	if head and bars > 0 and a.super_cost > 0:
+		a.super_cost = mini(SuperMods.MAX_BARS, a.super_cost + bars)
+	if fx.get("seek", false) and a.projectile != null and a.projectile.motion == ProjectileData.Motion.STRAIGHT:
+		var p: ProjectileData = a.projectile.duplicate()
+		p.motion = ProjectileData.Motion.SEEK
+		a.projectile = p
+	var hits := not a.no_hitbox and (a.damage > 0 or a.damage_percent > 0 or a.projectile != null)
+	var status := str(fx.get("set_status", ""))
+	if status != "" and a.hit_status == null and hits:
+		var path := STATUS_DIR + status + ".tres"
+		if ResourceLoader.exists(path):
+			a.hit_status = load(path)
+	if fx.get("pull", false) and a.push_distance > 4:
+		a.push_distance = -maxi(15, a.push_distance / 2)
+	var armor := int(fx.get("hyperarmor", 0))
+	if armor > a.hyperarmor_percent:
+		a.hyperarmor_percent = armor
+	var mark := int(fx.get("mark", 0))
+	if mark > 0 and hits:
+		a.mark_percent = maxi(a.mark_percent, mark)
+		a.mark_frames = maxi(a.mark_frames, MARK_FRAMES)
+	var mend := int(fx.get("mend", 0))
+	if head and mend > 0:
+		a.heal = a.heal + mend if a.heal <= 0 else _pct(a.heal, 40)
 
 
 static func _pct(value: int, percent: int) -> int:
@@ -225,17 +272,17 @@ static func _purpose_status(a: ActionData) -> BuffData:
 	return load(path) if id != "" and ResourceLoader.exists(path) else null
 
 
-## Bakes the equipped Skills of `s` (Specials, Supers, the Ultimate) with their
-## `upgrades`.
-static func bake_kit(s: FighterStats, upgrades: Dictionary) -> void:
-	var kit: Array = []
-	kit.append_array(s.specials)
-	kit.append_array(s.supers)
-	kit.append(s.ultimate)
+## Bakes the equipped Skills of `s` (Specials and Supers) with their
+## `upgrades`, and the Supers with their modifiers when `mods` is given (a
+## character's saved picks, SuperMods.picks_for; `flags` its quest flags).
+static func bake_kit(s: FighterStats, upgrades: Dictionary, mods = null, flags = null) -> void:
 	var baked := func(skill: ActionData) -> ActionData:
 		if skill == null:
 			return null
-		return bake(skill, upgrades.get(skill.data_path(), []))
+		var picks: Array = upgrades.get(skill.data_path(), [])
+		if mods is Dictionary and not skill.is_special:
+			return bake_super(skill, picks, SuperMods.picks_for(skill, mods, flags))
+		return bake(skill, picks)
 	var specials: Array[ActionData] = []
 	for skill in s.specials:
 		specials.append(baked.call(skill))
@@ -244,7 +291,6 @@ static func bake_kit(s: FighterStats, upgrades: Dictionary) -> void:
 		supers.append(baked.call(skill))
 	s.specials = specials
 	s.supers = supers
-	s.ultimate = baked.call(s.ultimate)
 
 
 # --- Describing ---

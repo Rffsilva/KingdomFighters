@@ -44,7 +44,8 @@ func _init() -> void:
 		test_gamepad_setup_standard_triggers,
 		test_every_gamepad_confirms_menus,
 		test_arcade_is_the_default_gamepad_preset,
-		test_soulslike_preset,
+		test_soulslike_is_retired,
+		test_triggers_press_lightly,
 		test_custom_preset_starts_as_arcade_and_is_the_only_editable_one,
 		test_presets_save_and_load,
 		test_old_saves_keep_changed_gamepad_bindings,
@@ -108,7 +109,7 @@ func test_chord_fires_and_swallows_its_second_input() -> void:
 	b.set_gamepad_preset("custom")
 	b.set_binding(G, "super", [_b(JOY_BUTTON_A), _b(JOY_BUTTON_X)])
 	var s := b.evaluate(_held([_b(JOY_BUTTON_A)]))
-	_check(s.dodge.pressed, "A alone is a dash")
+	_check(s.interact.pressed, "A alone interacts")
 	s = b.evaluate(_held([_b(JOY_BUTTON_A), _b(JOY_BUTTON_X)]))
 	_check(s.super.pressed, "A + X is the Super")
 	_check(not s.normal.pressed, "X doesn't also start a Normal")
@@ -117,7 +118,7 @@ func test_chord_fires_and_swallows_its_second_input() -> void:
 	b2.set_gamepad_preset("custom")
 	b2.set_binding(G, "super", [_b(JOY_BUTTON_A), _b(JOY_BUTTON_X)])
 	s = b2.evaluate(_held([_b(JOY_BUTTON_A), _b(JOY_BUTTON_X)]))
-	_check(s.super.pressed and not s.normal.pressed and not s.dodge.pressed, "together, only the chord fires")
+	_check(s.super.pressed and not s.normal.pressed and not s.interact.pressed, "together, only the chord fires")
 
 
 func test_chord_first_input_still_fires_alone() -> void:
@@ -130,25 +131,25 @@ func test_chord_first_input_still_fires_alone() -> void:
 
 func test_rebind_to_single_key() -> void:
 	var b := InputBindings.new()
-	b.set_binding(K, "super", [_k(KEY_E)])
-	var s := b.evaluate(_held([_k(KEY_E)]))
-	_check(s.super.pressed, "the Super on E")
-	_check(b.describe(K, "super") == "E", "described as E (got %s)" % b.describe(K, "super"))
+	b.set_binding(K, "super", [_k(KEY_F)])
+	var s := b.evaluate(_held([_k(KEY_F)]))
+	_check(s.super.pressed, "the Super on F")
+	_check(b.describe(K, "super") == "F", "described as F (got %s)" % b.describe(K, "super"))
 
 
 func test_keyboard_chord_rebind() -> void:
 	var b := InputBindings.new()
-	b.set_binding(K, "ultimate", [_k(KEY_SHIFT), _k(KEY_U)])
+	b.set_binding(K, "super", [_k(KEY_SHIFT), _k(KEY_U)])
 	var s := b.evaluate(_held([_k(KEY_SHIFT), _k(KEY_U)]))
-	_check(s.ultimate.pressed, "Shift + U is the Ultimate")
-	_check(b.describe(K, "ultimate") == "Shift + U", "described (got %s)" % b.describe(K, "ultimate"))
+	_check(s.super.pressed, "Shift + U is the Super")
+	_check(b.describe(K, "super") == "Shift + U", "described (got %s)" % b.describe(K, "super"))
 
 
 ## Every default and preset binds each input to one action only (QA: Block and
 ## Super both on LT).
 func test_no_input_does_two_things() -> void:
 	var b := InputBindings.new()
-	for preset in ["arcade", "soulslike"]:
+	for preset in ["arcade"]:
 		b.set_gamepad_preset(preset)
 		for device in [K, G]:
 			var seen := {}
@@ -177,7 +178,7 @@ func test_keyboard_default_layout() -> void:
 		"normal": [KEY_J], "unique": [KEY_K],
 		"defense": [KEY_L], "dodge": [KEY_SPACE],
 		"special_1": [KEY_I], "special_2": [KEY_O],
-		"super": [KEY_Q], "ultimate": [KEY_E],
+		"super": [KEY_Q], "interact": [KEY_E],
 	}
 	for action in expected:
 		var codes: Array = expected[action].map(func(key: Key) -> String: return _k(key))
@@ -186,7 +187,9 @@ func test_keyboard_default_layout() -> void:
 	_check(s.super.pressed and not s.dodge.held, "Q alone is the Super")
 	b = InputBindings.new()
 	s = b.evaluate(_held([_k(KEY_E)]))
-	_check(s.ultimate.pressed, "E is the Ultimate")
+	_check(s.interact.pressed and not s.super.held, "E interacts")
+	_check(not s.has("ultimate") and InputBindings.ACTIONS.all(func(a): return a[0] != "ultimate"),
+		"no Ultimate action (retired into the Supers 2026-11-03)")
 
 
 func test_old_keyboard_defaults_migrate() -> void:
@@ -199,8 +202,14 @@ func test_old_keyboard_defaults_migrate() -> void:
 	b.from_config(cfg)
 	_check(b.binding(K, "defense") == [_k(KEY_L)], "untouched Block moves to L")
 	_check(b.binding(K, "special_1") == [_k(KEY_I)], "untouched Special 1 moves to I")
-	_check(b.binding(K, "ultimate") == [_k(KEY_E)], "untouched Ultimate moves to E")
 	_check(b.binding(K, "special_2") == [_k(KEY_P)], "a rebound Special 2 is kept")
+	# Saved between 2026-10-28 and 2026-11-03: the Ultimate on E, which is Interact now.
+	cfg = ConfigFile.new()
+	cfg.set_value("KEYBOARD", "ultimate", PackedStringArray([_k(KEY_E)]))
+	b = InputBindings.new()
+	b.from_config(cfg)
+	_check(b.binding(K, "ultimate").is_empty(), "a saved Ultimate binding is ignored")
+	_check(b.binding(K, "interact") == [_k(KEY_E)], "E is Interact")
 
 
 func test_wasd_steers_menus() -> void:
@@ -311,7 +320,7 @@ func test_there_is_no_weapon_swap_button() -> void:
 	var rt := "a:%d:+" % JOY_AXIS_TRIGGER_RIGHT
 	var lt := "a:%d:+" % JOY_AXIS_TRIGGER_LEFT
 	var s := b.evaluate(_held([rt, lt]))
-	_check(s.super.pressed and s.ultimate.pressed, "both triggers: the Super and the Ultimate, no swap")
+	_check(s.super.pressed and s.defense.pressed, "both triggers: the Super and Defend, no swap")
 	b = InputBindings.new()
 	s = b.evaluate(_held([_k(KEY_TAB)]))
 	_check(not s.normal.held and not s.unique.held, "Tab does nothing")
@@ -532,45 +541,53 @@ func test_every_gamepad_confirms_menus() -> void:
 
 func test_arcade_is_the_default_gamepad_preset() -> void:
 	var b := InputBindings.new()
-	_check(b.gamepad_preset == "arcade", "Arcade by default")
+	_check(b.gamepad_preset == "arcade", "Default by default")
+	_check(InputBindings.preset_label("arcade") == "Default", "named Default")
 	var expect := {
-		"dodge": _b(JOY_BUTTON_A), "normal": _b(JOY_BUTTON_X), "unique": _b(JOY_BUTTON_Y),
-		"defense": _b(JOY_BUTTON_B), "special_1": _b(JOY_BUTTON_LEFT_SHOULDER),
-		"special_2": _b(JOY_BUTTON_RIGHT_SHOULDER), "super": "a:%d:+" % JOY_AXIS_TRIGGER_LEFT,
-		"ultimate": "a:%d:+" % JOY_AXIS_TRIGGER_RIGHT,
+		"interact": _b(JOY_BUTTON_A), "dodge": _b(JOY_BUTTON_B),
+		"normal": _b(JOY_BUTTON_X), "unique": _b(JOY_BUTTON_Y),
+		"defense": "a:%d:+" % JOY_AXIS_TRIGGER_LEFT, "special_1": _b(JOY_BUTTON_LEFT_SHOULDER),
+		"special_2": _b(JOY_BUTTON_RIGHT_SHOULDER), "super": "a:%d:+" % JOY_AXIS_TRIGGER_RIGHT,
 	}
 	for action in expect:
-		_check(b.binding(G, action) == [expect[action]], "Arcade %s" % action)
-	_check(b.binding(G, "reset") == InputBindings.SOULSLIKE["reset"], "View resets on both")
+		_check(b.binding(G, action) == [expect[action]], "Default %s" % action)
+	_check(b.binding(G, "reset") == [_b(JOY_BUTTON_BACK)], "View resets")
 	var s := b.evaluate(_held([_b(JOY_BUTTON_B)]))
-	_check(s.defense.pressed, "B blocks or parries")
+	_check(s.dodge.pressed, "B dodges")
+	s = b.evaluate(_held(["a:%d:+" % JOY_AXIS_TRIGGER_LEFT]))
+	_check(s.defense.pressed, "LT blocks or parries")
 
 
-func test_soulslike_preset() -> void:
+## Soulslike was retired (2026-11-03): only Default and Custom, and a saved
+## Soulslike moves to Default.
+func test_soulslike_is_retired() -> void:
+	_check(InputBindings.GAMEPAD_PRESETS.map(func(p): return p[0]) == ["arcade", "custom"], "Default and Custom only")
 	var b := InputBindings.new()
 	b.set_gamepad_preset("soulslike")
-	var s := b.evaluate(_held([_b(JOY_BUTTON_RIGHT_SHOULDER)]))
-	_check(s.normal.pressed, "RB presses the Normal")
-	s = b.evaluate(_held(["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT]))
-	_check(s.unique.pressed, "RT presses the Unique")
-	s = b.evaluate(_held([_b(JOY_BUTTON_X)]))
-	_check(s.special_1.pressed, "X is Special 1")
+	_check(b.gamepad_preset == "arcade", "a saved Soulslike plays on Default")
+
+
+## The triggers count from a light press, so Defend on LT answers fast.
+func test_triggers_press_lightly() -> void:
+	_check(InputBindings.axis_threshold(JOY_AXIS_TRIGGER_LEFT) < InputBindings.AXIS_THRESHOLD, "LT counts before a stick would")
+	_check(InputBindings.axis_threshold(JOY_AXIS_TRIGGER_LEFT) <= 0.25, "a light LT press defends")
+	_check(InputBindings.axis_threshold(JOY_AXIS_LEFT_X) == InputBindings.AXIS_THRESHOLD, "sticks keep theirs")
 
 
 func test_custom_preset_starts_as_arcade_and_is_the_only_editable_one() -> void:
 	var b := InputBindings.new()
 	b.set_binding(G, "dodge", [_b(JOY_BUTTON_Y)])
-	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_A)], "Arcade can't be rebound")
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_B)], "Default can't be rebound")
 	b.set_gamepad_preset("custom")
 	_check(b.binding(G, "normal") == [_b(JOY_BUTTON_X)], "Custom starts as Arcade")
 	b.set_binding(G, "dodge", [_b(JOY_BUTTON_Y)])
 	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom can be rebound")
 	b.set_gamepad_preset("arcade")
-	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_A)], "Arcade is unchanged")
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_B)], "Default is unchanged")
 	b.set_gamepad_preset("custom")
 	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom keeps its change")
 	b.reset_to_defaults(G)
-	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_A)], "resetting Custom brings back Arcade")
+	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_B)], "resetting Custom brings back Default")
 
 
 func test_presets_save_and_load() -> void:
@@ -583,19 +600,19 @@ func test_presets_save_and_load() -> void:
 	_check(loaded.gamepad_preset == "custom", "the preset is saved")
 	_check(loaded.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom is saved")
 	_check(loaded.binding(K, "dodge") == [_k(KEY_Q)], "the keyboard is saved")
-	b.set_gamepad_preset("soulslike")
+	b.set_gamepad_preset("arcade")
 	loaded = InputBindings.new()
 	loaded.from_config(b.to_config())
-	_check(loaded.gamepad_preset == "soulslike", "Soulslike is saved")
+	_check(loaded.gamepad_preset == "arcade", "Default is saved")
 	loaded.set_gamepad_preset("custom")
-	_check(loaded.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom is kept while on Soulslike")
+	_check(loaded.binding(G, "dodge") == [_b(JOY_BUTTON_Y)], "Custom is kept while on Default")
 
 
 func test_old_saves_keep_changed_gamepad_bindings() -> void:
 	# Saved before the presets, with the old (Soulslike) gamepad bindings.
 	var cfg := ConfigFile.new()
-	for action in InputBindings.SOULSLIKE:
-		cfg.set_value("GAMEPAD", action, PackedStringArray(InputBindings.SOULSLIKE[action]))
+	for action in InputBindings.LEGACY_SOULSLIKE:
+		cfg.set_value("GAMEPAD", action, PackedStringArray(InputBindings.LEGACY_SOULSLIKE[action]))
 	var b := InputBindings.new()
 	b.from_config(cfg)
 	_check(b.gamepad_preset == "arcade", "untouched old bindings move to Arcade")
@@ -604,20 +621,20 @@ func test_old_saves_keep_changed_gamepad_bindings() -> void:
 	b.from_config(cfg)
 	_check(b.gamepad_preset == "custom", "changed old bindings become Custom")
 	_check(b.binding(G, "dodge") == [_b(JOY_BUTTON_Y)] and b.binding(G, "normal") ==
-		InputBindings.SOULSLIKE.normal, "with every old binding")
+		InputBindings.LEGACY_SOULSLIKE.normal, "with every old binding")
 
 
 func test_versus_players_pick_their_gamepad_preset() -> void:
-	var v := VersusSetup.new(0, 2, "soulslike")
+	var v := VersusSetup.new(0, 2, "custom")
 	v.set_controllers([KB, 0, 1])
 	v.place(1, 1)
-	_check(v.controls == ["soulslike", "soulslike"], "both sides start on the saved preset")
+	_check(v.controls == ["custom", "custom"], "both sides start on the saved preset")
 	v.cycle_controls(0, 1)
-	_check(v.controls[0] == "custom" and v.controls[1] == "soulslike", "a pad changes only its own side")
+	_check(v.controls[0] == "arcade" and v.controls[1] == "custom", "a pad changes only its own side")
 	v.cycle_controls(1, -1)
 	_check(v.controls[1] == "arcade", "LB goes back")
 	v.cycle_controls(KB, 1)
-	_check(v.controls == ["custom", "arcade"], "the keyboard has no presets")
+	_check(v.controls == ["arcade", "arcade"], "the keyboard has no presets")
 	v.confirm(1)
 	v.cycle_controls(1, 1)
 	_check(v.controls[1] == "arcade", "a picked side keeps its preset")

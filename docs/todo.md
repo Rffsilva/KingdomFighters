@@ -27,6 +27,18 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 - [ ] **Weapon Master in the Kingdom tour, the Glossary and a Tutorial line** (he is a stop, not yet a tour card or a Glossary part). **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Race Fighters and presets with picked enders and Uniques** (they play the defaults today). **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
+## Skill rework 2 (decided 2026-11-03, design: [design/skill-rework.md](design/skill-rework.md))
+- [ ] **Super modifiers, what is left** (step 2b built 2026-11-03, thread "Redesign how Skills are earned"): hand-named modifiers per Super (the generator's names are shared by kind), the missing kinds (*follows you* zones, extra wave, familiar, transformation "Ascend", which need sim work), 6 for the 6 pure buff Supers (they have 3 to 5), the forge as a page of the big book (step 4) with a preview of the result, and the counters in Online Survivors parties checked on real hardware. Status: ready (the book: blocked on step 4).
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [ ] **Fixed starting kits, no raffle, no tiers** (step 3; added 2026-11-03): each archetype starts with a fixed 2 Specials + 1 Super; the creator's first-Skills pages, the level-up offer raffle and rerolls, the Skill upgrade trees and the Trainer's Skill level buttons go; levels give stats only.
+  **Status:** ready · **Size:** L · **Waiting for:** nothing
+- [ ] **Skill quests and the big book** (step 4; added 2026-11-03): Skill quests by theme with counters on the character (hits by type, kills by race, uniques used, bosses, deeds), counts from measured rates (a headless tool), the book on a lectern in the courtyard where Skills are seen, hinted and equipped.
+  **Status:** blocked · **Size:** L · **Waiting for:** Fixed starting kits, no raffle, no tiers
+- [ ] **New Skill content** (step 5; added 2026-11-03): race themes (6 races), boss trophies (18 bosses), transformations as a Super modifier (a buff that swaps moves: new sim support), 3-bar builds.
+  **Status:** blocked · **Size:** L · **Waiting for:** Skill quests and the big book
+- [ ] **Controls hand check** (added 2026-11-03): Defend on LT feels as fast as a button for the Perfect parry window (20% trigger threshold), Interact on A in the courtyard, dungeon and Survivor ends, the touch Interact button appearing near things.
+  **Status:** on request · **Size:** S · **Waiting for:** Ricardo playing it on a pad and a phone
+
 ## Combat options (built 2026-11-01, design: [design/combat-options.md](design/combat-options.md))
 - [ ] **Combat options follow-ups** (added 2026-11-01, thread "Add Combat options automation and settings tabs"): a Kingdom tour line for the Trainer's Combat options (the Combat Master NPC went 2026-11-02); sync the setting (`combat.cfg`) through the server vault so a signed-in account has it on every device; a Tutorial lesson (the lessons are always manual today); tune the heal threshold (70% Health) and the 460 px range, Proposed.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking

@@ -14,6 +14,8 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 var RULES := StatRules.new()
 const MANIFEST := "res://data/skill_pools.json"
 const KINDS := ["special", "super", "ultimate"]
+## The big Supers a level 30 character learned (one every 10 levels, when they were Ultimates).
+const BIG_SUPER_PICKS := 3
 ## A weapon of each Skill type, by ActionData.WeaponClass.
 const WEAPONS := {
 	1: preload("res://data/weapons/war_hammer/war_hammer.tres"),
@@ -100,8 +102,21 @@ func _archetype_of(skill: ActionData) -> String:
 	return ""
 
 
+## The catalog's Skills of a pool kind: "ultimate" is the pools' name for the
+## big Supers (the old Ultimates, 2 bars, in the catalog's Supers since 2026-11-03).
 func _catalog(kind: String) -> Array[ActionData]:
-	return {"special": CATALOG.specials, "super": CATALOG.supers, "ultimate": CATALOG.ultimates}[kind]
+	if kind == "special":
+		return CATALOG.specials
+	return _of_kind(CATALOG.supers, kind)
+
+
+## The Supers of `list` that are of pool kind `kind` ("super" or "ultimate").
+static func _of_kind(list: Array, kind: String) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for a in list:
+		if a and a.cancels_anything == (kind == "ultimate"):
+			out.append(a)
+	return out
 
 
 func _neutral_count(kind: String) -> int:
@@ -111,8 +126,7 @@ func _neutral_count(kind: String) -> int:
 func _input(button := "") -> SimInput:
 	var input := SimInput.new()
 	input.special_1 = button == "x"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
 	return input
 
 
@@ -138,7 +152,7 @@ func _sim(skill: ActionData, gap: int) -> CombatSim:
 	elif skill.super_cost == 1:
 		player.supers = only
 	else:
-		player.ultimate = skill
+		player.supers = [skill]
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
@@ -163,15 +177,14 @@ func _hits_dummy(skill: ActionData, gap: int) -> bool:
 
 func test_every_archetype_has_four_times_its_picks() -> void:
 	var picks := {"special": RULES.max_level / RULES.special_every_levels,
-		"super": RULES.max_level / RULES.super_every_levels, "ultimate": RULES.max_level / RULES.ultimate_every_levels}
+		"super": RULES.max_level / RULES.super_every_levels, "ultimate": BIG_SUPER_PICKS}
 	for archetype in ARCHETYPE_STATS:
 		if not _pools.has(archetype):
 			continue
 		var preset: FighterStats = load(_preset_path(archetype))
 		for kind in KINDS:
 			var own: Array[ActionData] = _skills(archetype, kind)
-			var learned: Array = {"special": preset.learned_specials, "super": preset.learned_supers,
-				"ultimate": preset.learned_ultimates}[kind]
+			var learned: Array = preset.learned_specials if kind == "special" else _of_kind(preset.learned_supers, kind)
 			for a in learned:
 				if a.has_requirements() and a not in own:
 					own.append(a)
@@ -219,7 +232,7 @@ func test_pool_skills_follow_their_category_rules() -> void:
 			_check(a.super_cost == 1 and a.is_gauge_move and a.poise == ActionData.Poise.SUPER, "%s is a Super" % a.id)
 			_check(a.invulnerable_from == 0 and a.invulnerable_frames >= a.startup, "%s is invulnerable in SF" % a.id)
 		for a in _skills(archetype, "ultimate"):
-			_check(a.super_cost == 2 and a.cancels_anything and a.poise == ActionData.Poise.ULTIMATE, "%s is an Ultimate" % a.id)
+			_check(a.super_cost == 2 and a.cancels_anything and a.poise == ActionData.Poise.ULTIMATE, "%s is a big Super" % a.id)
 			_check(a.invulnerable_frames >= a.startup + a.active, "%s is invulnerable in SF and AF" % a.id)
 
 

@@ -31,8 +31,8 @@ var poise_milli := 0
 var poise_delay_ticks := 0
 ## Super gauge points ×1000 (one bar = SimConfig.super_bar_size points).
 var super_milli := 0
-## Stamina and Mana paid for the current action, refunded if a Super or
-## Ultimate replaces it during its SF (the two-button input rule).
+## Stamina and Mana paid for the current action, refunded if a Super
+## replaces it during its SF (the two-button input rule).
 var paid_stamina_milli := 0
 var paid_mana_milli := 0
 ## Action frame on which a re-hitting attack last reset its targets.
@@ -187,7 +187,7 @@ var ai_punish_serial := 0
 var ai_combo_serial := 0
 ## The AI dash attacks at the end of its current dodge.
 var ai_dash_attack := false
-## Set during the AI's own Super or Ultimate: once free, it may follow up.
+## Set during the AI's own Super: once free, it may follow up.
 var ai_followup_armed := false
 
 
@@ -289,17 +289,13 @@ func off_hand() -> WeaponData:
 	return stats.off_hand
 
 
-## The Specials, Supers and Ultimate.
+## The Specials and the Super.
 func specials() -> Array[ActionData]:
 	return stats.specials_of()
 
 
 func supers() -> Array[ActionData]:
 	return stats.supers_of()
-
-
-func ultimate() -> ActionData:
-	return stats.ultimate_of()
 
 
 func mana() -> int:

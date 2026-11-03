@@ -50,7 +50,6 @@ func test_burning_ground_hurts_three_enemies() -> void:
 	player.off_hand = null
 	var none: Array[ActionData] = []
 	player.supers = none
-	player.ultimate = null
 	var only: Array[ActionData] = [BURNING_GROUND]
 	player.specials = only
 	var sim := CombatSim.new(CONFIG)

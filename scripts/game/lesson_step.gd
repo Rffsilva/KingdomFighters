@@ -47,7 +47,7 @@ enum Goal {
 
 @export_group("Filters")
 ## Action roles that count (see TutorialRunner.roles_of): light, medium,
-## heavy, special, special_1, special_2, super, ultimate, dodge, parry,
+## heavy, special, special_1, special_2, super, dodge, parry,
 ## block, guard_counter. Empty: any.
 @export var roles: Array[StringName] = []
 ## What the action was canceled out of: a role, or free, blockstun, hitstun.

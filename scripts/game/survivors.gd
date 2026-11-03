@@ -1,8 +1,8 @@
 extends Node2D
 ## Survivor mode (docs/design/survivors.md): a 20 minute run on open
 ## ground against endless monsters of the six races, act by act, a boss at
-## the end of each. The player only moves, dashes, parries and fires the Super
-## and Ultimate: the kit fights by itself (AutoCombat). Kills drop soul shards;
+## the end of each. The player only moves, dashes, parries and fires the Super:
+## the kit fights by itself (AutoCombat). Kills drop soul shards;
 ## each run level pauses the game on 3 cards. The run's XP, gold and (after 5
 ## minutes) loot (a summary in the courtyard) go to the character and the Armory. Solo.
 ## The rules are in SurvivorRun and SurvivorCards; this scene draws and listens.
@@ -24,6 +24,8 @@ const TILE := 128
 ## Frames a banner stays up, and before Use leaves after the end.
 const BANNER_TICKS := 180
 const LEAVE_DELAY := 60
+## Ticks after the run-level cards open in which no press picks one.
+const CARD_LOCKOUT_TICKS := 20
 ## A shard on screen: its size by worth, and how fast it bobs.
 const SHARD_SIZE := 5.0
 const SHARD_BIG := 9.0
@@ -82,6 +84,7 @@ func _ready() -> void:
 	view.tips.enabled = true
 	view.tips.start_run()
 	view.coach.enabled = true
+	view.super_tally.enabled = true
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false
@@ -169,7 +172,7 @@ func _physics_process(_delta: float) -> void:
 	if not _fighting:
 		if outcome != "":
 			_end_ticks += 1
-			var use: bool = bindings.poll().normal.pressed or Input.is_action_just_pressed("ui_accept")
+			var use: bool = bindings.poll().interact.pressed
 			if use and _end_ticks > LEAVE_DELAY and not _reveal.visible:
 				leave()
 		_overlay.queue_redraw()
@@ -254,7 +257,7 @@ func _build_cards() -> void:
 	_cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(_cards_row)
 	var hint := Label.new()
-	hint.text = "Pick one  (A / Enter)"
+	hint.text = "Pick one  (%s)" % bindings.use_names()
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.modulate = Color(STYLE.bone, 0.7)
 	column.add_child(hint)
@@ -288,11 +291,22 @@ func _show_cards() -> void:
 		else:
 			b.icon = ItemIcons.menu_texture(&"training" if card.kind == "stat" else &"rank_elite")
 		b.pressed.connect(pick_card.bind(k))
+		# No press counts for a moment, so a player mashing in the fight
+		# never picks a card by accident (2026-11-03).
+		b.disabled = true
 		_cards_row.add_child(b)
 		if first == null:
 			first = b
 	_cards_root.visible = true
 	first.grab_focus()
+	get_tree().create_timer(CARD_LOCKOUT_TICKS / 60.0).timeout.connect(_unlock_cards)
+
+
+## The cards answer presses again once the lockout is over.
+func _unlock_cards() -> void:
+	for child in _cards_row.get_children():
+		if child is Button:
+			child.disabled = false
 
 
 func _kind_line(card: Dictionary) -> String:
@@ -365,7 +379,7 @@ func _build_pause() -> void:
 	column.add_child(title)
 	var words := Label.new()
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.text = ("You move, dash (A), parry or block (B); the Super and Ultimate are yours to fire, even while you walk. "
+	words.text = ("You move, dodge and defend; the Super is yours to fire, even while you walk. "
 		+ "Everything else fights by itself. Leaving keeps the XP and gold so far.")
 	column.add_child(words)
 	_resume = Button.new()
@@ -461,6 +475,7 @@ func finish(result: String) -> void:
 	levels_gained = character.gain_xp(xp_banked + chest_xp, rules, XP_CONFIG)
 	xp_banked += chest_xp
 	character.bump_quest("survivors_runs")
+	view.super_tally.save_into(character)
 	character.note_quest("survivors_best_seconds", run.tick / CombatSim.TICKS_PER_SECOND)
 	roster.save()
 	match result:
@@ -583,6 +598,7 @@ func _draw_overlay() -> void:
 		lines.append("Survive %d minutes to bring loot home" % (RUN_CONFIG.chest_after_ticks / 3600))
 	if _end_ticks > LEAVE_DELAY:
 		lines.append("Press %s to leave" % bindings.use_names())
+		touch.interact_name = "Leave"
 	var y := 300.0
 	for text in lines:
 		_panel_line(text, y, 18)

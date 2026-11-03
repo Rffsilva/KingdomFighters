@@ -8,8 +8,8 @@ extends Control
 ## Arena), which raises `level`, and the pages below pick each earned level
 ## (`levels_to_pick`): the courtyard's Trainer opens them (`trainer_slot`, the
 ## Trainer page: four buttons, Level stats (6 points a level), Level specials
-## (a pick every 3 levels), Level supers (every 5) and Level ultimates (every
-## 10), each with what is owed, plus Reset points). A pick is an offer
+## (a pick every 3 levels) and Level supers (every 5; the old Ultimates are
+## among them since 2026-11-03), each with what is owed, plus Reset points). A pick is an offer
 ## (SkillOffers rolls 3, the player picks 1, or
 ## spends one of the character's rerolls for 3 others), and at level 30 the
 ## gear pages pick the weapons, armor (within carry capacity) and the
@@ -358,7 +358,7 @@ func _made_count() -> int:
 
 
 ## The creator is done: before the character is made, its first kit is picked
-## from the archetype's starter shelf (2 Specials, a Super, an Ultimate).
+## from the archetype's starter shelf (2 Specials and a Super).
 func _begin_kit(a: ArchetypeData, look: Appearance, given: String) -> void:
 	_kit_archetype = a
 	_kit_look = look
@@ -380,7 +380,7 @@ func _show_kit() -> void:
 	var preview := CharacterSheet.new()
 	preview.start_as(_kit_archetype, _kit_weapons)
 	var geared := preview.to_preset(CATALOG.presets, BASE)
-	_text("Your first Skills: you start with 2 Specials, a Super and an Ultimate, ready from level 1 whatever their stat requirements. Level-ups let you learn more or upgrade these.")
+	_text("Your first Skills: you start with 2 Specials and a Super, ready from level 1 whatever their stat requirements. Level-ups let you learn more or upgrade these.")
 	var first: Button = null
 	for skill in _kit_archetype.shelf(kind):
 		if skill in _kit_picks:
@@ -489,8 +489,8 @@ func _start_stats(slot: int) -> void:
 	_show_stats()
 
 
-## Level specials, supers or ultimates: the next earned pick of `kind` (a
-## Special every 3 levels, a Super every 5, an Ultimate every 10), as an offer
+## Level specials or supers: the next earned pick of `kind` (a Special every
+## 3 levels, a Super every 5), as an offer
 ## of Skills to learn or upgrade. The next pick of the kind follows while any
 ## are owed.
 func _start_pick(slot: int, kind: CharacterSheet.Kind) -> void:
@@ -529,8 +529,6 @@ func _show_trainer(slot: int) -> void:
 			"1 every %d levels" % rules.special_every_levels, _start_pick.bind(slot, CharacterSheet.Kind.SPECIAL)],
 		["Level supers", c.skill_picks_owed(CharacterSheet.Kind.SUPER, rules), "pick",
 			"1 every %d levels" % rules.super_every_levels, _start_pick.bind(slot, CharacterSheet.Kind.SUPER)],
-		["Level ultimates", c.skill_picks_owed(CharacterSheet.Kind.ULTIMATE, rules), "pick",
-			"1 every %d levels" % rules.ultimate_every_levels, _start_pick.bind(slot, CharacterSheet.Kind.ULTIMATE)],
 	]
 	for row in rows:
 		var b := _button(_body, "%s: %d %s%s   (%s)" % [row[0], row[1], row[2], "" if row[1] == 1 else "s", row[3]], row[4])
@@ -572,7 +570,7 @@ func _show_trees(kind: CharacterSheet.Kind, selected: ActionData = null) -> void
 	var kinds := HBoxContainer.new()
 	kinds.add_theme_constant_override("separation", 8)
 	_body.add_child(kinds)
-	for k in 3:
+	for k in CharacterSheet.Kind.size():
 		var b := Button.new()
 		b.text = "%ss%s" % [CharacterSheet.KIND_NAMES[k], " (%d to spend)" % c.upgrade_credits[k] if c.upgrade_credits[k] > 0 else ""]
 		b.toggle_mode = true
@@ -856,7 +854,7 @@ func _reroll(kind: CharacterSheet.Kind) -> void:
 
 
 func _pool(kind: CharacterSheet.Kind) -> Array[ActionData]:
-	return [CATALOG.specials, CATALOG.supers, CATALOG.ultimates][kind]
+	return [CATALOG.specials, CATALOG.supers][kind]
 
 
 func _show_offer(kind: CharacterSheet.Kind) -> void:
@@ -1041,7 +1039,7 @@ const PICKER_ARMOR_SLOT := 4
 const PICKER_ICON := 48
 const HAND_NAMES := ["Main hand", "Off hand"]
 const SLOT_NAMES := ["Helm", "Gloves", "Chest", "Pants"]
-const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Super", "Ultimate"]
+const SKILL_SLOT_NAMES := ["Special 1", "Special 2", "Super"]
 
 
 ## The weapons a hand can hold: any but an off hand item in the main hand,
@@ -1246,7 +1244,7 @@ static func _milli_text(milli: int) -> String:
 ## What the character equips.
 static func _loadout_text(p: FighterStats) -> String:
 	var names := PackedStringArray()
-	for a in p.specials_of() + p.supers_of() + [p.ultimate_of()]:
+	for a in p.specials_of() + p.supers_of():
 		if a:
 			names.append(a.display_name)
 	return "%s equips: %s" % [VersusSelectScript.loadout_name(p),
@@ -1442,8 +1440,8 @@ func _show_side(s: FighterStats, only_kind := -1) -> void:
 				words.add_child(StatMarks.row(StatMarks.requirements_of(a), s, 13, a in s.free_skills))
 			_small(words, a.description, 13).add_theme_color_override("font_color", STYLE.staggered)
 	if not any:
-		_small(_side_body, "None yet. Specials come every %d levels, Supers every %d, Ultimates every %d." % [
-			rules.special_every_levels, rules.super_every_levels, rules.ultimate_every_levels], 14)
+		_small(_side_body, "None yet. Specials come every %d levels, Supers every %d." % [
+			rules.special_every_levels, rules.super_every_levels], 14)
 
 
 func _clear_side() -> void:

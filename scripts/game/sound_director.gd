@@ -52,7 +52,7 @@ func cues(sim: CombatSim, events: Array[Dictionary]) -> Array[Dictionary]:
 
 ## An attack, Skill or move makes its sound as it comes out (its first
 ## active frame, when the swing or the projectile appears); a parry, dodge or
-## weapon swap and the flash of a Super or Ultimate, as it starts.
+## weapon swap and the flash of a Super, as it starts.
 func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
 	if f.status != FighterState.Status.ACTION or f.action == null:
 		return

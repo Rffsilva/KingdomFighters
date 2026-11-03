@@ -20,7 +20,7 @@ const SEED := 1
 const BUTTONS := {
 	"normal": "normal", "light": "normal", "medium": "normal", "unique": "unique", "heavy": "unique",
 	"parry": "defense", "block": "defense", "dodge": "dodge", "dash": "dodge",
-	"sp1": "special_1", "sp2": "special_2", "super": "super_move", "ult": "ultimate",
+	"sp1": "special_1", "sp2": "special_2", "super": "super_move",
 }
 
 var lesson: LessonData
@@ -76,7 +76,7 @@ func _init(l: LessonData, start_step := 0) -> void:
 	_build_roles(p)
 	# The opponent's moves too, to tell its projectiles apart (PARRY).
 	var o := sim.fighters[1].stats
-	for list in [o.specials, o.supers, [o.ultimate]]:
+	for list in [o.specials, o.supers]:
 		for action in list:
 			if action:
 				_actions[action.id] = action
@@ -304,8 +304,6 @@ func _build_roles(p: FighterState) -> void:
 	for list in [s.supers]:
 		for k in mini(list.size(), FighterStats.SUPER_SLOTS):
 			_add_role(list[k], [&"super"])
-	for u in [s.ultimate]:
-		_add_role(u, [&"ultimate"])
 
 
 func _add_role(a: ActionData, roles: Array) -> void:

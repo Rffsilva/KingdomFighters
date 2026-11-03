@@ -393,7 +393,8 @@ func _physics_process(_delta: float) -> void:
 	place = YARD_PLACES[yard] if yard != &"" else home_place
 	spot = {} if in_pen else spot_at(feet())
 	painter.highlight = spot.get("id", &"")
-	var use: bool = state.normal.pressed or Input.is_action_just_pressed("ui_accept")
+	touch.interact_name = "" if spot.is_empty() or _menu_up() else "Use"
+	var use: bool = state.interact.pressed
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():

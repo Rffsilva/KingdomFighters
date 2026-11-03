@@ -1,8 +1,8 @@
 class_name AutoCombat
 extends RefCounted
 ## Auto combat (Combat options, docs/design/combat-options.md): the kinds of
-## attack a fighter's `auto_flags` name (Combo, Unique, Specials, Supers,
-## Ultimates) go off by themselves at the nearest opponent their range
+## attack a fighter's `auto_flags` name (Combo, Unique, Specials, Supers)
+## go off by themselves at the nearest opponent their range
 ## reaches, and a heal Skill goes off when it would heal; the stick, the
 ## dash, the parry and block and every kind not named stay in the player's
 ## hands. Read from the sim's state only, so every machine works out the same
@@ -39,11 +39,10 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 		input.special_1 = raw.special_1
 		input.special_2 = raw.special_2
 	input.super_move = raw.super_move and flags & AutoFlags.SUPERS == 0
-	input.ultimate = raw.ultimate and flags & AutoFlags.ULTIMATES == 0
 	if f.auto_unique_ticks > 0:
 		f.auto_unique_ticks -= 1
 	if (f.status == FighterState.Status.KO or raw.dodge or raw.defense or raw.defense_held
-			or raw.super_move or raw.ultimate):
+			or raw.super_move):
 		return input
 	# A heal that would heal goes off with no opponent near.
 	if flags & AutoFlags.SPECIALS != 0 and _auto_heal(sim, f, input):
@@ -54,11 +53,6 @@ static func fill(sim: CombatSim, index: int, raw: SimInput) -> SimInput:
 	var gap := sim.gap_px(f, target)
 	var d := target.pos - f.pos
 	input.aim_dir = Facing.from_offset(d.x, d.y)
-	if flags & AutoFlags.ULTIMATES != 0:
-		var u := f.ultimate()
-		if u and _wants(sim, f, u, gap):
-			input.ultimate = true
-			return input
 	if flags & AutoFlags.SUPERS != 0:
 		var supers := f.supers()
 		if not supers.is_empty() and supers[0] and _wants(sim, f, supers[0], gap):

@@ -4,43 +4,35 @@
 
 **Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
-## The kit (combat rework, stage 1 built 2026-10-26)
-Eight buttons cover the whole fight (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack, **Block / Parry**, **Dash** (the dodge), two **Specials**, the **Super** and the **Ultimate**. The Skills are on the top buttons. There is no weapon swap button and no two-button input.
+> **New layout (decided and built 2026-11-03, skill rework step 1, [docs/design/skill-rework.md](skill-rework.md)):** A **interacts**, B **dodges**, LT **defends** and RT is the **Super**; the Soulslike preset is retired (only **Default** and **Custom**); the keyboard's E is **Interact** (Enter too); touch shows an **Interact** button only while something is in reach. **The Ultimate button is gone** (step 2, 2026-11-03): Ultimates became 2-bar Supers on RT. Where an older line below says otherwise, this wins.
 
-## Gamepad Presets
-The gamepad has three presets, chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):
-- **Arcade** (the default): face buttons for the attacks, the dash and the block; shoulders for the Specials, triggers for the Super and the Ultimate.
-- **Soulslike**: the Combo on the right shoulder, the Unique on the right trigger, the block on the left trigger, the Skills on the face buttons.
-- **Custom**: starts as Arcade; the only preset that can be rebound.
+## The kit
+Eight buttons cover the game (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack, **Defend** (block or parry), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
 
-| Button | Arcade | Soulslike |
-|---|---|---|
-| **A** | Dash | Dash |
-| **X** | Combo attack | Special 1 |
-| **Y** | Unique attack | Super |
-| **B** | Block / parry | Special 2 |
-| **LB** | Special 1 | Ultimate |
-| **RB** | Special 2 | Combo attack |
-| **LT** | Super | Block / parry |
-| **RT** | Ultimate | Unique attack |
+## Gamepad presets
+Chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):
+- **Default** (called Arcade until 2026-11-03; its saved id is still `arcade`).
+- **Custom**: starts as Default; the only preset that can be rebound.
 
-View resets (Training Room) and Start / Menu opens the menu on both.
+The **Soulslike** preset was retired on 2026-11-03: a player who had it plays on Default.
 
-| Input | Function | Notes |
-|---|---|---|
-| **Left stick** or **D-pad** | Move | Not an Action. Snaps to 8 directions and sets facing. The D-pad is an alternative to the stick (arcade sticks) |
-| **Right stick** | _(unused for now)_ | |
-| **Combo** | Combo attack | The weapon's cone attack; pressing it again as a hit connects chains it (stage 2) |
-| **Unique** | Unique attack | One per weapon family. Until stage 5 gives each family its own, the old heavy attack stands in for it |
-| **Block / Parry** | B on Arcade | Blocks with an off hand, parries without one (stage 4; until then the weapon's own defense) |
-| **Dash** | A | The dodge and the dash are the same action. The only function of A (no interact button) |
-| **Special 1, 2** | Specials | Mana only |
-| **Super** | 1 bar of SG | |
-| **Ultimate** | 2 bars of SG | |
+| Button | Default |
+|---|---|
+| **A** | Interact (and confirm in menus) |
+| **B** | Dodge (the dash) |
+| **X** | Combo attack |
+| **Y** | Unique attack |
+| **LB** / **RB** | Special 1 / Special 2 |
+| **LT** | Defend: block with an off hand, parry without |
+| **RT** | Super |
 
-- **SG** is the Super gauge. It fills the same way as before: dealing damage fills it twice as fast as taking damage.
-- **Arcade sticks are supported**: the D-pad only moves (like the stick), and the 8 buttons cover every action.
-- Which weapon each attack button uses depends on the loadout (see [equipment-and-loot.md](equipment-and-loot.md)).
+View resets (Training Room) and Start / Menu opens the menu.
+
+- **Interact** uses whatever is in reach: NPCs, doors, chests, the exit gate, the book, and leaving at a run's end. In a fight with nothing in reach it does nothing. Potions and coins are still taken by walking over them.
+- **The triggers count from a light press** (20% of their travel, `InputBindings.TRIGGER_THRESHOLD`, Proposed), so Defend's 5 frame Perfect parry window answers like a button. Sticks keep 50%.
+- **Survivor cards** are picked with Interact (or a tap). For 20 ticks after the cards open no press counts (`CARD_LOCKOUT_TICKS` in `survivors.gd`), so mashing in the fight never picks one.
+- **SG** is the Super gauge: dealing damage fills it twice as fast as taking damage.
+- **Arcade sticks are supported**: the D-pad only moves (like the stick).
 
 ## Keyboard (defaults)
 
@@ -48,19 +40,19 @@ View resets (Training Room) and Start / Menu opens the menu on both.
 |---|---|
 | Move | W A S D (they steer the menus too, like the arrows) |
 | Combo / Unique | J / K |
-| Block / parry | L |
-| Dash | Space |
+| Defend (block / parry) | L |
+| Dodge | Space |
 | Specials | I / O |
 | Super | Q |
-| Ultimate | E |
+| Interact | E, and Enter |
 | Menu | Esc |
+
+A saved Ultimate key is ignored since the Ultimate went (2026-11-03); the other keys a player changed are kept.
 
 ## Touch
 - **Left side: a stick** that appears wherever the thumb lands.
-- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y Unique top, X Combo left, B Block / Parry right, A Dash bottom), with LB and RB (the Specials) above it and LT and RT (the Super and the Ultimate) above those. Supers and the Ultimate have gold rims.
-- **Each button shows its pad name and what it does with the loadout in hand**: Combo, Unique, Parry (or Block with a shield), Dash, and the names of the Specials, Super and Ultimate. A Skill whose weapon type isn't in hand, or an empty slot, is dimmed.
-- Menu and Reset (View) buttons.
-- **Landscape only** (decided 2026-10-27): the controls lie over the game, the button cluster 40 px in from the right edge, every button at least 76 px across. The stick **follows** a thumb that drags past its rim, and a button press gives a 12 ms haptic buzz where the phone can. Portrait is retired: the project sets sensor landscape, the web shell (`tools/web/head_include.html`, the Web preset's head include) shows a **Turn your phone sideways** card in portrait and locks landscape in fullscreen on the first tap (iPhone Safari allows neither, the card covers it). The old portrait panel and HUD zooms are gone from `TouchControls`; the zoom branches in `ArenaView`, `XpBar` and the character creator are dead code to delete. How to work on it: the `create-mobile-controls` skill.
+- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y Unique top, X Combo left, B Dodge right, A Interact bottom), with LB and RB (the Specials) above it and LT (Defend) and RT (the Super) above those. The Super has a gold rim.
+- **Interact shows only while something is in reach**, named after what it does there ("Use", "Leave"), so a fight keeps its other buttons.
 
 ## Scrolling Windows
 - Every window that scrolls (Info's two tabs, Settings, the training menu's Presets and Character tabs) scrolls with a **finger drag** on touch screens and with the **right stick** on a gamepad (the mouse wheel on desktop). A drag that starts on a button scrolls instead of pressing it.

@@ -63,12 +63,14 @@ func _run() -> void:
 	# The presets.
 	_check(AutoFlags.preset_name(AutoFlags.MANUAL) == "Manual", "0 is Manual")
 	_check(AutoFlags.preset_name(AutoFlags.SURVIVOR) == "Survivor", "Combo, Unique and Specials is the Survivor preset")
-	_check(AutoFlags.SURVIVOR & (AutoFlags.SUPERS | AutoFlags.ULTIMATES) == 0, "Survivor leaves the Super and the Ultimate manual")
-	_check(AutoFlags.preset_name(AutoFlags.FULLY) == "Fully", "all five kinds is Fully")
+	_check(AutoFlags.SURVIVOR & AutoFlags.SUPERS == 0, "Survivor leaves the Super manual")
+	_check(AutoFlags.KINDS.size() == 4 and AutoFlags.ALL == 15, "four kinds since the Ultimates were retired")
+	_check(AutoFlags.preset_name(31) == "Fully", "an old Fully mask (with the Ultimates bit) is still Fully")
+	_check(AutoFlags.preset_name(AutoFlags.FULLY) == "Fully", "all four kinds is Fully")
 	_check(AutoFlags.preset_name(AutoFlags.COMBO) == "Custom", "any other mix is Custom")
 
 	# The mask travels in the input, and a prediction keeps it.
-	for mask in [0, 1, 7, 31, 18]:
+	for mask in [0, 1, 7, 15, 10]:
 		var i := _in(mask)
 		i.move_dir = 3
 		i.pick = 2
@@ -120,15 +122,15 @@ func _run() -> void:
 	var alone := _duel(900)
 	_check(_started(alone, 60, AutoFlags.FULLY).is_empty(), "Fully with no enemy in range: nothing fires")
 
-	# Ultimates by themselves: only when automated and the gauge holds the cost.
-	var ult := _duel(20)
-	ult.fighters[0].super_milli = 10000000
-	var ult_seen := _started(ult, 20, AutoFlags.ULTIMATES)
-	var u := ult.fighters[0].ultimate()
-	_check(u != null and ult_seen.has(u.id), "Ultimates automated: the Ultimate fires with the gauge full")
-	var no_ult := _duel(20)
-	no_ult.fighters[0].super_milli = 10000000
-	_check(not _started(no_ult, 20, AutoFlags.COMBO).has(u.id), "Ultimates manual: it does not fire")
+	# Supers by themselves: only when automated and the gauge holds the cost.
+	var sup := _duel(20)
+	sup.fighters[0].super_milli = 10000000
+	var sup_seen := _started(sup, 20, AutoFlags.SUPERS)
+	var u: ActionData = sup.fighters[0].supers()[0]
+	_check(u != null and sup_seen.has(u.id), "Supers automated: the Super fires with the gauge full")
+	var no_sup := _duel(20)
+	no_sup.fighters[0].super_milli = 10000000
+	_check(not _started(no_sup, 20, AutoFlags.COMBO).has(u.id), "Supers manual: it does not fire")
 
 	# A heal goes off when it would heal, with nobody near; not at full Health.
 	var prayer: ActionData = load("res://data/specials/iron_saint.tres")
@@ -156,12 +158,12 @@ func _run() -> void:
 	var page := CombatOptionsPage.new()
 	root.add_child(page)
 	page.apply_preset(AutoFlags.FULLY)
-	_check(AutoSettings.flags() == AutoFlags.FULLY and page.kind_checks[AutoFlags.ULTIMATES].button_pressed, "Fully ticks every box")
-	page.kind_checks[AutoFlags.ULTIMATES].button_pressed = false
+	_check(AutoSettings.flags() == AutoFlags.FULLY and page.kind_checks[AutoFlags.SUPERS].button_pressed, "Fully ticks every box")
+	page.kind_checks[AutoFlags.COMBO].button_pressed = false
 	_check(AutoSettings.preset_name() == "Custom" and page.custom_label.modulate.a > 0.9, "unticking a box makes it Custom")
 	page.apply_preset(AutoFlags.MANUAL)
 	_check(AutoSettings.flags() == 0 and not page.kind_checks[AutoFlags.COMBO].button_pressed, "Manual unticks every box")
-	_check(not page.kind_checks.has(0) and page.kind_checks.size() == 5, "no box for Defend")
+	_check(not page.kind_checks.has(0) and page.kind_checks.size() == 4, "no box for Defend")
 	AutoSettings.set_flags(before)
 
 	# Deterministic.

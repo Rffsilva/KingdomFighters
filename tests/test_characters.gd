@@ -132,7 +132,6 @@ func _test_roll() -> void:
 	for skill in body:
 		_check(not skill.has_requirements(), "%s requires nothing" % skill.display_name)
 	_check(SkillOffers.roll(CATALOG.supers, dexterous, [], 3, rng).size() == 3, "Speed only: 3 Supers")
-	_check(SkillOffers.roll(CATALOG.ultimates, dexterous, [], 3, rng).size() == 3, "Speed only: 3 Ultimates")
 	# A Skill that requires nothing always weighs free_skill_weight (1).
 	var rules := StatRules.new()
 	for skill in body:
@@ -146,13 +145,13 @@ func _test_unlocks() -> void:
 	var r := StatRules.new()
 	_check(CharacterSheet.unlocks_at(1, r).is_empty(), "nothing at level 1")
 	_check(CharacterSheet.unlocks_at(3, r) == [CharacterSheet.Kind.SPECIAL], "a Special at level 3")
-	_check(CharacterSheet.unlocks_at(10, r) == [CharacterSheet.Kind.SUPER, CharacterSheet.Kind.ULTIMATE],
-		"a Super and an Ultimate at level 10")
-	var totals := [0, 0, 0]
+	_check(CharacterSheet.unlocks_at(10, r) == [CharacterSheet.Kind.SUPER],
+		"a Super at level 10 (no Ultimate since 2026-11-03)")
+	var totals := [0, 0]
 	for lvl in range(2, r.max_level + 1):
 		for kind in CharacterSheet.unlocks_at(lvl, r):
 			totals[kind] += 1
-	_check(totals == [10, 6, 3], "10 Specials, 6 Supers, 3 Ultimates by level 30 (%s)" % [totals])
+	_check(totals == [10, 6], "10 Specials and 6 Supers by level 30 (%s)" % [totals])
 	_check(CharacterSheet.points_at(1, r) == 6 and CharacterSheet.points_at(30, r) == 180, "6 points at level 1, 180 at 30")
 
 
@@ -183,7 +182,7 @@ func _test_roster() -> void:
 func _test_free_skills() -> void:
 	var new_c := CharacterSheet.new()
 	new_c.start_as(load("res://data/archetypes/barbarian.tres"))
-	_check(new_c.specials.is_empty() and new_c.supers.is_empty() and new_c.ultimates.is_empty(),
+	_check(new_c.specials.is_empty() and new_c.supers.is_empty(),
 		"a new character knows no Skills before its first kit is picked")
 	_check(CharacterSheet.from_dict(new_c.to_dict()).specials.is_empty(), "loading grants none either")
 	_check(new_c.grant_free_skills() == 27, "the helper still adds the 27 body Skills when asked")
@@ -198,7 +197,7 @@ func _test_free_skills() -> void:
 	old.specials = [pick, CATALOG.specials.filter(func(a): return not a.has_requirements())[0]]
 	var back := CharacterSheet.from_dict(old.to_dict())
 	_check(back.specials[0] == pick, "a Skill it had stays first")
-	_check(back.specials.size() == 2 and back.supers.is_empty() and back.ultimates.is_empty(),
+	_check(back.specials.size() == 2 and back.supers.is_empty(),
 		"a saved character keeps exactly what it had (%d Specials)" % back.specials.size())
 	_check(CharacterSheet.from_dict(back.to_dict()).to_dict() == back.to_dict(), "loading is stable")
 	# A pending offer drops a Skill it now knows.
@@ -295,7 +294,7 @@ func _test_weapons_and_code() -> void:
 	_check(back != null and back.specials == c.specials and back.supers == c.supers, "code: Skills")
 	_check(back != null and back.weapons == c.weapons and back.weapons_chosen, "code: weapons")
 	var q := back.to_preset(CATALOG.presets, PLAYER)
-	for key in [&"weapon", &"off_hand", &"chest", &"specials", &"supers", &"ultimate",
+	for key in [&"weapon", &"off_hand", &"chest", &"specials", &"supers",
 			&"strength", &"intelligence", &"dexterity", &"level"]:
 		_check(_same(p.get(key), q.get(key)), "both players build the same %s" % key)
 	# Bad or out-of-bounds codes are refused or clamped.
@@ -336,15 +335,24 @@ func _test_gear() -> void:
 	var p := c.to_preset(CATALOG.presets, PLAYER)
 	_check(p.helm == helm and p.chest == chest and p.gloves == null and p.pants == null, "picked armor worn")
 	_check(p.specials == [fireball, null], "Fireball, Holy Pillar left out (%s)" % [p.specials])
-	_check(p.supers == [null] and p.ultimate == null, "empty slots stay empty")
-	# A character saved with 3 Specials, 2 Supers and an Ultimate keeps its first 2, the first Super and the Ultimate.
+	_check(p.supers == [null], "empty slots stay empty")
+	# A character saved with 3 Specials, 2 Supers and an Ultimate keeps its first 2 and the first Super.
 	var barrage: ActionData = load("res://data/supers/arcane_barrage.tres")
+	var grab: ActionData = load("res://data/supers/rage_grab.tres")
 	var old_save := c.to_dict()
 	old_save["set_skills"] = [fireball.resource_path, slam.resource_path, pillar.resource_path,
-		barrage.resource_path, "", ""]
+		barrage.resource_path, "", grab.resource_path]
 	var migrated := CharacterSheet.from_dict(old_save)
-	_check(migrated.set_skills.size() == 4 and migrated.set_skills[0] == fireball and migrated.set_skills[1] == slam
-		and migrated.set_skills[2] == barrage and migrated.set_skills[3] == null, "an old 6 slot save moves to 4 slots")
+	_check(migrated.set_skills.size() == 3 and migrated.set_skills[0] == fireball and migrated.set_skills[1] == slam
+		and migrated.set_skills[2] == barrage, "an old 6 slot save moves to 3 slots")
+	# The retired Ultimate slot (2026-11-03): its Skill is learned as a Super and fills an empty Super slot.
+	var four := c.to_dict()
+	four["set_skills"] = [fireball.resource_path, slam.resource_path, "", grab.resource_path]
+	four["ultimates"] = [grab.resource_path]
+	var moved := CharacterSheet.from_dict(four)
+	_check(moved.set_skills == [fireball, slam, grab] and grab in moved.supers, "an old Ultimate takes the empty Super slot")
+	four["set_skills"] = [fireball.resource_path, slam.resource_path, barrage.resource_path, grab.resource_path]
+	_check(CharacterSheet.from_dict(four).set_skills[2] == barrage, "but never replaces an equipped Super")
 	# Weapons have no stat requirements.
 	var weak := CharacterSheet.from_dict(c.to_dict())
 	weak.stats = [0, 40, 20, 0, 0, 0, 0]
@@ -373,7 +381,7 @@ func _test_gear() -> void:
 ## Every Skill in the catalog says what it does and has a star chart.
 func _test_skill_info() -> void:
 	const StarChart := preload("res://scripts/game/star_chart.gd")
-	for pool in [CATALOG.specials, CATALOG.supers, CATALOG.ultimates]:
+	for pool in [CATALOG.specials, CATALOG.supers]:
 		for a in pool:
 			_check(a.description.length() > 20, "%s has a description" % a.display_name)
 			var scores := StarChart.scores_for(a)
@@ -709,10 +717,10 @@ func _test_create_only() -> void:
 	creator._name_edit.text = "Online"
 	creator.next()
 	_check(screen._page == Screen.Page.KIT, "Online creation goes on to the first Skills too")
-	for skill in [wizard.starter_specials[0], wizard.starter_specials[1], wizard.starter_supers[0], wizard.starter_ultimates[0]]:
+	for skill in [wizard.starter_specials[0], wizard.starter_specials[1], wizard.starter_supers[0]]:
 		screen._kit_pick(skill)
 	var made: CharacterSheet = screen.roster.slots[2]
-	_check(made != null and made.starter.size() == 4 and made.set_skills.size() == 4, "an Online character has its 4 kit Skills")
+	_check(made != null and made.starter.size() == 3 and made.set_skills.size() == 3, "an Online character has its 3 kit Skills")
 	_check(done[0] == 1, "the lobby is told when it is done")
 	root.remove_child(screen)
 	screen.queue_free()
@@ -749,12 +757,12 @@ func _test_screen() -> void:
 	screen._back_from_kit()
 	_check(screen._page == Screen.Page.CREATOR and screen._creator.visible, "Back goes back to the creator")
 	creator.next()
-	var shelf := [crusader.starter_specials[0], crusader.starter_specials[1], crusader.starter_supers[0], crusader.starter_ultimates[0]]
+	var shelf := [crusader.starter_specials[0], crusader.starter_specials[1], crusader.starter_supers[0]]
 	for skill in shelf:
 		screen._kit_pick(skill)
-	_check(screen._creator == null and screen.roster.slots[0] != null, "the fourth pick makes the character")
+	_check(screen._creator == null and screen.roster.slots[0] != null, "the third pick makes the character")
 	var made: CharacterSheet = screen.roster.slots[0]
-	_check(made.set_skills == shelf and made.skills_chosen and made.starter.size() == 4, "with the kit it picked equipped from level 1")
+	_check(made.set_skills == shelf and made.skills_chosen and made.starter.size() == 3, "with the kit it picked equipped from level 1")
 	_check(made.archetype == &"crusader" and made.stat(&"strength") == 3 and made.stat(&"spirit") == 3
 		and made.spent_points() == CharacterSheet.points_at(1, screen.rules), "the Crusader spends level 1's 6 points")
 	_check(made.weapons == crusader.weapons and made.armor == crusader.armor and made.owned == crusader.starting_gear(),
@@ -836,9 +844,8 @@ func _test_screen() -> void:
 	if c:
 		_check(c.spent_points() == 180, "every stat point spent")
 		# Early offers can be empty: no Skill's requirements met yet.
-		_check(c.specials.size() >= 5 and c.supers.size() >= 3 and c.ultimates.size() >= 1,
-			"Specials, Supers and Ultimates learned (%d, %d, %d)" % [c.specials.size(), c.supers.size(),
-			c.ultimates.size()])
+		_check(c.specials.size() >= 5 and c.supers.size() >= 3,
+			"Specials and Supers learned (%d, %d)" % [c.specials.size(), c.supers.size()])
 	_test_kingdom(screen)
 	# Delete empties the slot.
 	screen._show_delete(0)

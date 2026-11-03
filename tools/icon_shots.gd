@@ -7,7 +7,7 @@ extends SceneTree
 ## chest_armor: the same on its Chest slot; chest_skills: the Skills tab with
 ## every Skill of the archetype's preset learned; sheet: every weapon and
 ## armor icon in its frame, as a contact sheet; skills: every Skill's icon
-## (add kind=supers or ultimates for the others; default specials); hud: the
+## (add kind=supers for the others; default specials); hud: the
 ## Training Room's fight view with its Skill bar; offer: the level-up page
 ## that offers a Special; loot: every gem, jewel, potion, the gold coin and status
 ## effect in its frame; smith_gear, smith_upgrade, smith_gems, smith_chest: the
@@ -153,9 +153,6 @@ func _initialize() -> void:
 		for skill in a:
 			if skill and skill not in c.learned(CharacterSheet.Kind.SUPER):
 				c.learned(CharacterSheet.Kind.SUPER).append(skill)
-	for skill in [preset.ultimate]:
-		if skill and skill not in c.learned(CharacterSheet.Kind.ULTIMATE):
-			c.learned(CharacterSheet.Kind.ULTIMATE).append(skill)
 	c.pick_skills_from(preset)
 	c.skills_chosen = true
 	var entry := GEAR_POOL.entry_of(id)
@@ -220,7 +217,7 @@ func _sheet() -> void:
 			grid.add_child(t)
 		return
 	if _mode == "skills":
-		var list: Array = {"supers": catalog.supers, "ultimates": catalog.ultimates}.get(_args.get("kind", ""), catalog.specials)
+		var list: Array = {"supers": catalog.supers}.get(_args.get("kind", ""), catalog.specials)
 		grid.columns = 18
 		for a in list:
 			grid.add_child(ItemTile.of_skill(a, "", 64))
@@ -404,7 +401,7 @@ func _process(_delta: float) -> bool:
 	if _frames == 3 and _chest:
 		_chest.open(_roster, 0)
 		if _mode == "chest_skills":
-			_chest.show_tab(GearChest.Tab.SKILLS, 1)
+			_chest.show_tab(GearChest.Tab.SKILLS, int(_args.get("slot", "1")))
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
 		if _mode == "chest_diff":

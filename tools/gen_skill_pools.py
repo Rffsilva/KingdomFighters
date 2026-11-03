@@ -43,7 +43,9 @@ ARCHETYPE_STATS = {
     "assassin": ["int", "prec"], "scholar": ["int", "spirit"], "monk": ["prec", "spirit"],
 }
 FOLDER = {"special": "data/specials", "super": "data/supers", "ultimate": "data/supers"}
-CATALOG_KEY = {"special": "specials", "super": "supers", "ultimate": "ultimates"}
+# The Ultimates were retired into 2-bar Supers (docs/design/skill-rework.md):
+# the "ultimate" category is listed with the Supers.
+CATALOG_KEY = {"special": "specials", "super": "supers", "ultimate": "supers"}
 
 
 def load_specs(name):

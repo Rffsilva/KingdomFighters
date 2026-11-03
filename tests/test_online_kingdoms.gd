@@ -86,7 +86,7 @@ func _run() -> void:
 			creator.go_to(CharacterCreator.Step.NAME)
 			creator._name_edit.text = "Newbie"
 			creator.next()
-			for skill in [wizard.starter_specials[0], wizard.starter_specials[1], wizard.starter_supers[0], wizard.starter_ultimates[0]]:
+			for skill in [wizard.starter_specials[0], wizard.starter_specials[1], wizard.starter_supers[0]]:
 				screen._kit_pick(skill)
 			_check(mode._creator == null and mode.screen == OnlineMode.Screen.START, "%s: finishing returns to the page" % who[0])
 			_check(mode._roster.slots[1] != null and mode._roster.slots[1].name == "Newbie" and mode.slot == 1, "%s: the new character is made and picked" % who[0])

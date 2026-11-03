@@ -98,7 +98,7 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 		"dodge": input.dodge = true
 		"x": input.special_1 = true
 		"s1": input.super_move = true
-		"ult": input.ultimate = true
+		"ult": input.super_move = true
 	return input
 
 

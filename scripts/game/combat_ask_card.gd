@@ -13,7 +13,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const GUARD_MSEC := 350
 const LINES := {
 	"Manual": "You press every attack yourself.",
-	"Survivor": "The game swings your Combo, Unique and Specials at the nearest enemy; Supers and Ultimates stay yours.",
+	"Survivor": "The game swings your Combo, Unique and Specials at the nearest enemy; the Super stays yours.",
 	"Fully": "The game fires every attack; you move, defend and dash.",
 }
 

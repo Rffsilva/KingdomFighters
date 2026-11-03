@@ -10,7 +10,6 @@ func _init() -> void:
 	var skills: Array[ActionData] = []
 	skills.append_array(CATALOG.specials)
 	skills.append_array(CATALOG.supers)
-	skills.append_array(CATALOG.ultimates)
 	var by_glyph := {}
 	var by_look := {}
 	for a in skills:

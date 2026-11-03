@@ -16,9 +16,6 @@
 [ext_resource type="Resource" path="res://data/supers/hundred_hand_slap.tres" id="sk_super_0"]
 [ext_resource type="Resource" path="res://data/supers/lions_roar.tres" id="sk_super_1"]
 [ext_resource type="Resource" path="res://data/supers/spinning_bird_kick.tres" id="sk_super_2"]
-[ext_resource type="Resource" path="res://data/supers/cyclone_ascension.tres" id="sk_ultimate_0"]
-[ext_resource type="Resource" path="res://data/supers/heaven_splitting_roar.tres" id="sk_ultimate_1"]
-[ext_resource type="Resource" path="res://data/supers/phoenix_dive.tres" id="sk_ultimate_2"]
 
 [resource]
 script = ExtResource("1_script")
@@ -31,4 +28,3 @@ weapons = Array[ExtResource("1_weapon")]([ExtResource("2_dawnbreaker"), null])
 armor = Array[ExtResource("1_armor")]([ExtResource("3_light_helm"), ExtResource("4_light_gloves"), ExtResource("5_light_chest"), ExtResource("6_light_pants")])
 starter_specials = Array[ExtResource("sk_action")]([ExtResource("sk_special_0"), ExtResource("sk_special_1"), ExtResource("sk_special_2"), ExtResource("sk_special_3")])
 starter_supers = Array[ExtResource("sk_action")]([ExtResource("sk_super_0"), ExtResource("sk_super_1"), ExtResource("sk_super_2")])
-starter_ultimates = Array[ExtResource("sk_action")]([ExtResource("sk_ultimate_0"), ExtResource("sk_ultimate_1"), ExtResource("sk_ultimate_2")])

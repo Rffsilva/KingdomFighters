@@ -78,7 +78,7 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## Block and parry (the weapon's defense).
 @export var can_block := true
 @export var can_dodge := true
-## Specials, Supers and the Ultimate.
+## Specials and Supers.
 @export var uses_skills := true
 ## Soldiers have no Mana and no Super gauge ("Spirit").
 @export var has_mana := true

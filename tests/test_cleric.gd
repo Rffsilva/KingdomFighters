@@ -109,7 +109,7 @@ func _sim(main: WeaponData, off: WeaponData = null, gap := 20, skill: ActionData
 		elif skill.super_cost == 1:
 			player.supers = only
 		else:
-			player.ultimate = skill
+			player.supers = [skill]
 	for key in stats:
 		player.set(key, stats[key])
 	var dummy: FighterStats = DUMMY.duplicate()
@@ -133,8 +133,7 @@ func _input(button := "") -> SimInput:
 	input.medium_attack = button == "medium"
 	input.unique = button == "heavy"
 	input.special_1 = button == "x"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
 	return input
 
 
@@ -186,9 +185,9 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 		"Spirit first, a little Speed, no Strength (its Stamina comes from gems)")
 	_check(p.weapon.family_id() == LASH.id and p.off_hand.family_id() == SEAL.id,
 		"a Penitent's Lash family weapon and a Sunward Seal family off hand")
-	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
-		"learned 10 Specials, 6 Supers and 3 Ultimates")
-	for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
+	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,
+		"learned 10 Specials and 9 Supers")
+	for a in p.learned_specials + p.learned_supers:
 		_check(a.requirements_met(p), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
 		_check(a.required_class == ActionData.WeaponClass.HOLY, "%s is Holy" % a.display_name)
 	_check(p.learned_specials.has(HEAL) and p.learned_specials.has(HOLY_PILLAR), "Heal and Holy Pillar learned")
@@ -203,20 +202,19 @@ func test_cleric_preset_is_a_level_30_spirit_build() -> void:
 func test_cleric_sets_use_their_skills() -> void:
 	var sim := _sim(LASH)
 	var f := sim.fighters[0]
-	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
+	for field in ["weapon", "off_hand", "specials", "supers"]:
 		f.stats.set(field, CLERIC.get(field))
 	var all := {}
 	for set in 1:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
-		skills.append(f.ultimate())
-		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
+		_check(skills.size() == 3 and not skills.has(null), "set %d: 2 Specials and a Super" % (set + 1))
 		for a in skills:
 			all[a] = true
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
-	_check(all.size() == 4, "4 different Skills")
-	_check(CLERIC.ultimate == VERDICT, "Heaven's Verdict, then Divine Intervention")
+	_check(all.size() == 3, "3 different Skills")
+	_check(CLERIC.supers == [VERDICT], "Heaven's Verdict, the old Ultimate, is its Super")
 
 
 # --- Weapons ---

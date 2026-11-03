@@ -8,7 +8,7 @@ const LEVEL_NAMES := ["Beginner", "Intermediate", "Advanced"]
 const LEVEL_BLURBS := [
 	"Moving, the Combo and Unique attacks and the combo chain, Stamina, the dodge, the parry, the Perfect parry and the counter.",
 	"Links, dash attacks and cancels, walls, the shield block and guard counter, weapons in the off hand, and your first Specials. The Specials here belong to a ready-made fighter: in the real game you earn your own as your character levels up.",
-	"Supers, the Ultimate, poise, status effects, Barrier and a final fight.",
+	"Supers, poise, status effects, Barrier and a final fight.",
 ]
 const LEVEL_NEXT := [
 	"Next: Intermediate. Want to practise? Open the Training Room from the main menu to fight a computer opponent.",

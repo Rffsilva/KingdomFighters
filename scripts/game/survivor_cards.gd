@@ -44,7 +44,7 @@ const EMPOWER := [
 	{"axis": "poise", "name": "Breaker", "fx": {"poise": 1}, "max": 2, "text": "Breaks poise one step harder"},
 	{"axis": "duration", "name": "Lingering", "fx": {"duration": 25}, "max": 4, "text": "+25% shots, zones and statuses last"},
 	{"axis": "knock", "name": "Impact", "fx": {"knock": 30}, "max": 4, "text": "+30% knockback"},
-	{"axis": "cost", "name": "Efficient", "fx": {"cost": -15}, "max": 4, "text": "Costs 15% less Mana (a Super or Ultimate recovers sooner)"},
+	{"axis": "cost", "name": "Efficient", "fx": {"cost": -15}, "max": 4, "text": "Costs 15% less Mana (a Super recovers sooner)"},
 	{"axis": "heal", "name": "Vital", "fx": {"heal": 20}, "max": 4, "text": "Heals 20% more"},
 ]
 
@@ -87,8 +87,6 @@ func stats() -> FighterStats:
 	for a in s.supers:
 		supers.append(_built(_source(a)) if a else null)
 	s.supers = supers
-	if s.ultimate:
-		s.ultimate = _built(_source(s.ultimate))
 	_empower_weapon(s)
 	s.move_speed = s.move_speed * (100 + config.speed_boon_percent * int(boons.get("speed", 0))) / 100
 	s.run_area_percent = 100 + config.area_boon_percent * int(boons.get("area", 0))
@@ -153,6 +151,10 @@ func _built(skill: ActionData) -> ActionData:
 			SkillUpgrades.add_fx(fx, e.fx)
 	if evolved.has(skill.data_path()):
 		SkillUpgrades.add_fx(fx, EVOLVE_FX)
+	if not skill.is_special:
+		var mods := sheet.mod_picks(skill)
+		SkillUpgrades.add_fx(fx, SuperMods.fx_of(skill, mods))
+		picks = picks + mods.map(func(id): return "m:" + str(id))
 	if fx.is_empty():
 		return skill
 	return SkillUpgrades.from_fx(skill, fx, picks)
@@ -273,8 +275,6 @@ func _candidates(pull_bonus_px: int, health_share: int) -> Array[Dictionary]:
 	for a in s.supers:
 		if a:
 			skills.append(_source(a))
-	if s.ultimate:
-		skills.append(_source(s.ultimate))
 	var w := s.weapon
 	if w != null:
 		var combo: Array[ActionData] = []
@@ -414,7 +414,7 @@ static func sample_character(archetype_id: StringName, level: int) -> CharacterS
 	c.name = "Sample %s" % a.display_name
 	c.start_as(a)
 	var picks: Array[ActionData] = []
-	for kind in [CharacterSheet.Kind.SPECIAL, CharacterSheet.Kind.SPECIAL, CharacterSheet.Kind.SUPER, CharacterSheet.Kind.ULTIMATE]:
+	for kind in CharacterSheet.SET_KINDS:
 		var shelf := a.shelf(kind)
 		var pick: ActionData = null
 		for s in shelf:

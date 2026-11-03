@@ -11,9 +11,9 @@ extends RefCounted
 ## Training Room), or just the keyboard and touch, or just one gamepad (each
 ## side of a Versus match).
 ##
-## The gamepad has presets (GAMEPAD_PRESETS): Arcade (the default),
-## Soulslike, and Custom, which starts as Arcade and is the one the player
-## rebinds. The keyboard has one layout, rebound directly.
+## The gamepad has two presets (GAMEPAD_PRESETS): Default and Custom, which
+## starts as Default and is the one the player rebinds (the Soulslike preset
+## was retired 2026-11-03). The keyboard has one layout, rebound directly.
 ##
 ## Gamepad inputs use Xbox names, or PlayStation names when a PlayStation pad
 ## is in use (see Gamepads).
@@ -31,8 +31,12 @@ const KEYBOARD_CONTROLLER := -1
 const ALL_GAMEPADS := -1
 
 const SAVE_PATH := "user://bindings.cfg"
-## How far a trigger or stick axis must go to count as pressed.
+## How far a stick axis must go to count as pressed.
 const AXIS_THRESHOLD := 0.5
+## How far a trigger must go to count as pressed: low, so Defend on LT (and
+## its 5 frame Perfect parry window) answers as fast as a button (Proposed,
+## 2026-11-03).
+const TRIGGER_THRESHOLD := 0.2
 ## The left stick moves the character on any gamepad, on top of the bindings.
 const STICK_DEADZONE := 0.3
 
@@ -41,9 +45,10 @@ const ACTIONS := [
 	["move_up", "Move up"], ["move_down", "Move down"],
 	["move_left", "Move left"], ["move_right", "Move right"],
 	["normal", "Combo attack"], ["unique", "Unique attack"],
-	["defense", "Block / parry"], ["dodge", "Dash"],
+	["defense", "Defend (block / parry)"], ["dodge", "Dodge"],
 	["special_1", "Special 1"], ["special_2", "Special 2"],
-	["super", "Super"], ["ultimate", "Ultimate"],
+	["super", "Super"],
+	["interact", "Interact"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
 ]
 
@@ -57,43 +62,47 @@ const DEFAULTS := {
 		"normal": ["k:%d" % KEY_J], "unique": ["k:%d" % KEY_K],
 		"defense": ["k:%d" % KEY_L], "dodge": ["k:%d" % KEY_SPACE],
 		"special_1": ["k:%d" % KEY_I], "special_2": ["k:%d" % KEY_O],
-		"super": ["k:%d" % KEY_Q], "ultimate": ["k:%d" % KEY_E],
+		"super": ["k:%d" % KEY_Q],
+		"interact": ["k:%d" % KEY_E],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,
 }
 
-## The keyboard keys these actions had before 2026-10-28 (Block L, Specials
-## I / O and Ultimate E replaced them). A saved keyboard binding that still
-## equals one of these was never changed by the player, so it takes the new
-## default.
+## The keyboard keys these actions had by default before (until 2026-10-28:
+## Block I, Specials 1 / 2). A saved keyboard binding that still equals one of
+## these was never changed by the player, so it takes the new default. The
+## Ultimate (E, then R) was retired 2026-11-03: a saved binding of it is
+## ignored.
 const OLD_KEYBOARD_DEFAULTS := {
-	"defense": ["k:%d" % KEY_I],
-	"special_1": ["k:%d" % KEY_1], "special_2": ["k:%d" % KEY_2],
-	"ultimate": ["k:%d" % KEY_R],
+	"defense": [["k:%d" % KEY_I]],
+	"special_1": [["k:%d" % KEY_1]], "special_2": [["k:%d" % KEY_2]],
 }
 
 ## The gamepad presets, in menu order: [id, label]. Custom is the player's.
-const GAMEPAD_PRESETS := [["arcade", "Arcade"], ["soulslike", "Soulslike"], ["custom", "Custom"]]
+## The default keeps the id "arcade" so saved settings still find it.
+const GAMEPAD_PRESETS := [["arcade", "Default"], ["custom", "Custom"]]
 const DEFAULT_GAMEPAD_PRESET := "arcade"
 
-## Arcade: face buttons attack (X Combo, Y Unique), A dashes, B blocks or
-## parries, the shoulders are the Specials and the triggers the Super and the
-## Ultimate.
+## Default (called Arcade until 2026-11-03, and its id still is): A
+## interacts, B dodges, X Combo, Y Unique, the shoulders are the Specials, LT
+## defends (block or parry) and RT is the Super (the Ultimate, on the right
+## stick's click for a day, was retired into the Supers 2026-11-03).
 const ARCADE := {
 	"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 	"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
-	"dodge": ["b:%d" % JOY_BUTTON_A],
+	"interact": ["b:%d" % JOY_BUTTON_A], "dodge": ["b:%d" % JOY_BUTTON_B],
 	"normal": ["b:%d" % JOY_BUTTON_X], "unique": ["b:%d" % JOY_BUTTON_Y],
-	"defense": ["b:%d" % JOY_BUTTON_B],
+	"defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 	"special_1": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "special_2": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
-	"super": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT], "ultimate": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
+	"super": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
 	"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
 }
 
-## Soulslike: the right shoulder and trigger attack (Combo, Unique), the left
-## trigger blocks or parries, the face buttons hold the Skills.
-const SOULSLIKE := {
+## The retired Soulslike preset (2026-11-03), kept only to read settings saved
+## before the presets existed (their gamepad bindings were these, the
+## Ultimate's too).
+const LEGACY_SOULSLIKE := {
 		"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 		"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
 		"normal": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
@@ -135,6 +144,8 @@ var touch_stick := Vector2.ZERO
 
 ## Per device (and "touch"): action -> whether it was active last poll.
 var _was_active := {}
+## Whether Enter was held last poll (it interacts, see poll()).
+var _enter_was := false
 
 
 func _init() -> void:
@@ -165,8 +176,6 @@ func set_gamepad_preset(id: String) -> void:
 	match gamepad_preset:
 		"custom":
 			bindings[Device.GAMEPAD] = custom_gamepad
-		"soulslike":
-			bindings[Device.GAMEPAD] = _copy(SOULSLIKE)
 		_:
 			bindings[Device.GAMEPAD] = _copy(ARCADE)
 
@@ -291,7 +300,8 @@ func _evaluate_touch(result: Dictionary, was_touch: Dictionary, now_touch: Dicti
 
 
 ## Reads the keyboard and every connected gamepad (or just this
-## controller's), then evaluates.
+## controller's), then evaluates. Enter (and the keypad's) always interacts
+## too, on top of the Interact binding, wherever the keyboard is read.
 func poll() -> Dictionary:
 	var held := {}
 	for device in devices():
@@ -299,7 +309,15 @@ func poll() -> Dictionary:
 			for code in bindings[device][action]:
 				if not held.has(code) and is_code_held(code, controller):
 					held[code] = true
-	return evaluate(held)
+	var result := evaluate(held)
+	if Device.KEYBOARD in devices():
+		var enter := Input.is_physical_key_pressed(KEY_ENTER) or Input.is_physical_key_pressed(KEY_KP_ENTER)
+		if enter:
+			result.interact.held = true
+			if not _enter_was:
+				result.interact.pressed = true
+		_enter_was = enter
+	return result
 
 
 ## Movement from the move actions, the left stick of any gamepad and the
@@ -335,7 +353,6 @@ func sim_input(state: Dictionary) -> SimInput:
 	input.special_1 = state.special_1.pressed
 	input.special_2 = state.special_2.pressed
 	input.super_move = state.super.pressed
-	input.ultimate = state.ultimate.pressed
 	input.auto_flags = AutoSettings.flags()
 	return input
 
@@ -372,9 +389,16 @@ static func is_code_held(code: String, on_controller := ANY_CONTROLLER) -> bool:
 		"a":
 			var sign := 1.0 if parts[2] == "+" else -1.0
 			for pad in _pads(on_controller):
-				if Input.get_joy_axis(pad, int(parts[1]) as JoyAxis) * sign > AXIS_THRESHOLD:
+				if Input.get_joy_axis(pad, int(parts[1]) as JoyAxis) * sign > axis_threshold(int(parts[1])):
 					return true
 	return false
+
+
+## How far an axis must go to count as pressed: triggers less than sticks.
+static func axis_threshold(axis: int) -> float:
+	if axis == JOY_AXIS_TRIGGER_LEFT or axis == JOY_AXIS_TRIGGER_RIGHT:
+		return TRIGGER_THRESHOLD
+	return AXIS_THRESHOLD
 
 
 ## The gamepads a controller reads.
@@ -431,9 +455,9 @@ static func code_name(code: String) -> String:
 	return code
 
 
-## The inputs of "Use" (the Combo button, Enter, the pad's A), e.g. "J / Enter / A".
+## The inputs of Interact (its key, Enter, its pad button), e.g. "E / Enter / A".
 func use_names() -> String:
-	return "%s / Enter / %s" % [describe(Device.KEYBOARD, "normal"), Gamepads.button_name(JOY_BUTTON_A)]
+	return "%s / Enter / %s" % [describe(Device.KEYBOARD, "interact"), describe(Device.GAMEPAD, "interact")]
 
 
 func describe(device: int, action: String) -> String:
@@ -470,7 +494,7 @@ func from_config(cfg: ConfigFile) -> void:
 	for action in bindings[Device.KEYBOARD]:
 		if cfg.has_section_key("KEYBOARD", action):
 			var saved := Array(cfg.get_value("KEYBOARD", action))
-			if saved != OLD_KEYBOARD_DEFAULTS.get(action, []):
+			if not saved in OLD_KEYBOARD_DEFAULTS.get(action, []):
 				bindings[Device.KEYBOARD][action] = saved
 	for action in custom_gamepad:
 		if cfg.has_section_key("GAMEPAD", action):
@@ -484,7 +508,7 @@ func from_config(cfg: ConfigFile) -> void:
 		var changed := false
 		if cfg.has_section("GAMEPAD"):
 			for action in cfg.get_section_keys("GAMEPAD"):
-				if Array(cfg.get_value("GAMEPAD", action)) != SOULSLIKE.get(action, []):
+				if Array(cfg.get_value("GAMEPAD", action)) != LEGACY_SOULSLIKE.get(action, []):
 					changed = true
 		if changed:
 			preset = "custom"

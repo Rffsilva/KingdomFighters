@@ -42,10 +42,10 @@ const CARD_MIN_TICKS := 20
 ## Ticks a demo's button stays lit after it's pressed.
 const PRESS_LIT := 20
 ## The buttons a demo can press, in the order they're listed while lit.
-const DEMO_BUTTONS := ["normal", "unique", "defense", "dodge", "special_1", "special_2", "super", "ultimate"]
+const DEMO_BUTTONS := ["normal", "unique", "defense", "dodge", "special_1", "special_2", "super"]
 const BUTTON_LABELS := {
-	"normal": "Combo", "unique": "Unique", "defense": "Block / parry", "dodge": "Dash",
-	"special_1": "Special 1", "special_2": "Special 2", "super": "Super", "ultimate": "Ultimate",
+	"normal": "Combo", "unique": "Unique", "defense": "Defend", "dodge": "Dodge",
+	"special_1": "Special 1", "special_2": "Special 2", "super": "Super",
 }
 
 ## CARD: the game is paused on the step's card until the player confirms.
@@ -606,8 +606,8 @@ func _focus_card(on_card: bool) -> void:
 
 
 ## The icons of what the step is about, in a row under the title: the
-## weapons in hand, the Specials, Supers or
-## Ultimate its roles use, and the status effects it asks for.
+## weapons in hand, the Specials or Super its
+## roles use, and the status effects it asks for.
 func _fill_card_icons(l: LessonData, s: LessonStep) -> void:
 	for child in _card_icons.get_children():
 		_card_icons.remove_child(child)
@@ -622,8 +622,6 @@ func _fill_card_icons(l: LessonData, s: LessonStep) -> void:
 			skills.append_array(l.specials if not l.specials.is_empty() else p.specials)
 		if &"super" in s.roles:
 			skills.append_array(p.supers)
-		if &"ultimate" in s.roles:
-			skills.append(p.ultimate)
 		for a in skills:
 			if a != null:
 				_add_card_icon().set_skill(a)

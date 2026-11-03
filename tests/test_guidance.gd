@@ -86,7 +86,7 @@ func _test_tips() -> void:
 	for id in Tips.TEXTS:
 		_check(Tips.TEXTS[id] != "", "tip %s has words" % id)
 	Tips.allow_in_headless = false
-	_check(Tips.take(&"ultimate_ready") == "", "a headless run never writes tips")
+	_check(Tips.take(&"super_ready") == "", "a headless run never writes tips")
 	Tips.allow_in_headless = true
 
 
@@ -219,20 +219,16 @@ func _test_coach() -> void:
 	c.empty_stamina_ticks = 0
 	c.has_special = true
 	_check(c.lesson().contains("Special"), "no Special used is named")
-	c.has_ultimate = true
-	c.ultimate_ready_ticks = RunCoach.READY_TICKS
-	_check(c.lesson().contains("Ultimate"), "an Ultimate never used comes first")
-	c.ultimates_used = 1
 	c.has_super = true
 	c.super_ready_ticks = RunCoach.READY_TICKS
-	_check(c.lesson().contains("Super"), "then a Super never used")
+	_check(c.lesson().contains("never used your Super"), "a Super never used comes first")
 	c.ticks = RunCoach.MIN_TICKS - 1
 	_check(c.lesson() == "", "a short run teaches nothing")
 	c.ticks = RunCoach.MIN_TICKS
 	c.enabled = false
 	_check(c.lesson() == "", "a coach that is off teaches nothing")
 	c.reset()
-	_check(c.hits_taken == 0 and c.ticks == 0 and c.ultimates_used == 0, "reset forgets the run")
+	_check(c.hits_taken == 0 and c.ticks == 0 and c.supers_used == 0, "reset forgets the run")
 	# Fed by a sim: a hit on the followed fighter, then a dash.
 	var sim := _fresh_sim()
 	var run := RunCoach.new()
