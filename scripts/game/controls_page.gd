@@ -2,7 +2,7 @@ extends VBoxContainer
 ## Rebinds every action for keyboard and gamepad. A binding can be one input
 ## or two pressed together. Used by the Training Room menu's Controls tab and
 ## the Settings screen. Changes are saved at once. The gamepad picks a preset
-## (Arcade, Soulslike or Custom); only Custom can be rebound.
+## (Default or Custom); only Custom can be rebound.
 ##
 ## On the web, "Set up gamepad" learns the layout of a pad the browser reports
 ## in an unknown order (GamepadSetup): it asks for each button in turn.

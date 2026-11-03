@@ -123,7 +123,7 @@ func _physics_process(_delta: float) -> void:
 		_end_ticks += 1
 		if _chest_asked and _end_ticks > CHEST_WAIT:
 			_chest_asked = false
-		var use: bool = state.normal.pressed or Input.is_action_just_pressed("ui_accept")
+		var use: bool = state.interact.pressed
 		if use and _end_ticks > LEAVE_DELAY and not _reveal.visible and not _chest_asked:
 			_go_back_online()
 		_overlay.queue_redraw()

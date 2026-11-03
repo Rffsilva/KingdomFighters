@@ -2,10 +2,12 @@ extends Node2D
 ## On-screen controls for touch screens, one of the 3 first-class input
 ## methods with keyboard and gamepad. A stick on the left (centered where the
 ## thumb lands) and the gamepad's buttons on the right, placed like on the
-## pad: the face buttons in a diamond (Y Unique, X Combo, B Block / Parry,
-## A Dash) with the shoulders (LB, RB: the Specials) and triggers (LT Super,
-## RT Ultimate) above. Each button shows its pad name and what it does with the
-## loadout in hand.
+## pad: the face buttons in a diamond (Y Unique, X Combo, B Dodge, A
+## Interact) with the shoulders (LB, RB: the Specials) and triggers (LT
+## Defend, RT Super) above, the Ultimate between the triggers until Ultimates
+## are retired (skill rework, 2026-11-03). Each button shows its pad name and
+## what it does with the loadout in hand. Interact shows only while something
+## is in reach (`interact_name`), so a fight keeps the other buttons.
 ##
 ## Landscape only (2026-10-27): the controls lie over the game, the stick
 ## where the left thumb lands and the buttons where the right thumb rests.
@@ -26,12 +28,13 @@ const VIEW := Vector2(1280, 720)
 const BUTTONS := [
 	{"action": "normal", "pad": "X", "at": [Vector2(980, 560), 44.0]},
 	{"action": "unique", "pad": "Y", "at": [Vector2(1080, 460), 40.0]},
-	{"action": "defense", "pad": "B", "at": [Vector2(1180, 560), 40.0]},
-	{"action": "dodge", "pad": "A", "at": [Vector2(1080, 660), 40.0]},
+	{"action": "dodge", "pad": "B", "at": [Vector2(1180, 560), 40.0]},
+	{"action": "interact", "pad": "A", "at": [Vector2(1080, 660), 40.0]},
 	{"action": "special_1", "pad": "LB", "at": [Vector2(980, 370), 42.0]},
 	{"action": "special_2", "pad": "RB", "at": [Vector2(1180, 370), 42.0]},
-	{"action": "super", "pad": "LT", "at": [Vector2(980, 280), 42.0]},
-	{"action": "ultimate", "pad": "RT", "at": [Vector2(1180, 280), 42.0]},
+	{"action": "defense", "pad": "LT", "at": [Vector2(980, 280), 42.0]},
+	{"action": "super", "pad": "RT", "at": [Vector2(1180, 280), 42.0]},
+	{"action": "ultimate", "pad": "RS", "at": [Vector2(1080, 300), 34.0]},
 	{"action": "reset", "pad": "View", "at": [Vector2(1130, 196), 26.0]},
 	{"action": "menu", "pad": "Menu", "at": [Vector2(1200, 196), 26.0]},
 ]
@@ -39,7 +42,7 @@ const GAUGE_MOVES := ["super", "ultimate"]
 ## Fixed names; the Skills are named from the loadout.
 const NAMES := {
 	"normal": "Combo", "unique": "Unique",
-	"dodge": "Dash", "reset": "Reset", "menu": "Menu",
+	"dodge": "Dodge", "reset": "Reset", "menu": "Menu",
 }
 
 ## The stick: radius, knob, resting place, and touches starting left of this
@@ -65,6 +68,15 @@ var name_overrides := {}
 ## Actions drawn as pressed though no finger is on them (the tutorial's demo
 ## shows its inputs on the buttons).
 var demo_actions: Array[String] = []
+## What Interact would use now (shown on the button), or "" when nothing is in
+## reach: the button is then hidden and can't be touched. Set by the scene.
+var interact_name := "":
+	set(value):
+		if value != interact_name:
+			interact_name = value
+			if value == "":
+				_release_action("interact")
+			queue_redraw()
 
 # Ink buttons with a parchment rim; gold when pressed and for the Super and Ultimate buttons.
 var _fill := Color(STYLE.ink, 0.35)
@@ -181,11 +193,27 @@ func button_at(pos: Vector2) -> int:
 	var best := -1
 	var best_distance := INF
 	for b in BUTTONS.size():
+		if not shown(b):
+			continue
 		var distance := pos.distance_to(_centers[b])
 		if distance <= _radii[b] * 1.15 and distance / _radii[b] < best_distance:
 			best = b
 			best_distance = distance / _radii[b]
 	return best
+
+
+## Whether button `b` is on screen (Interact only while something is in reach).
+func shown(b: int) -> bool:
+	return BUTTONS[b].action != "interact" or interact_name != ""
+
+
+## Lets go of an action held by a touch.
+func _release_action(action: String) -> void:
+	for index in _held.keys():
+		if BUTTONS[_held[index]].action == action:
+			_held.erase(index)
+	if bindings:
+		bindings.touch_held[action] = false
 
 
 ## The thumb is at `pos`: steers the stick, and pulls it along when the thumb
@@ -245,6 +273,8 @@ func _to_view(screen_pos: Vector2) -> Vector2:
 func button_name(action: String) -> Array:
 	if name_overrides.has(action):
 		return [name_overrides[action], true]
+	if action == "interact":
+		return [interact_name, true]
 	if NAMES.has(action):
 		return [NAMES[action], true]
 	var f: FighterState = sim.fighters[fighter] if sim and fighter < sim.fighters.size() else null
@@ -277,6 +307,8 @@ func _draw() -> void:
 
 	var pressed := _held.values()
 	for b in BUTTONS.size():
+		if not shown(b):
+			continue
 		var button: Dictionary = BUTTONS[b]
 		var center := _centers[b]
 		var r := _radii[b]

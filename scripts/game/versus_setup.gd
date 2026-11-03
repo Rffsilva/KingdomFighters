@@ -39,7 +39,7 @@ func _init(main: int, presets: int, gamepad_preset := InputBindings.DEFAULT_GAME
 	for side in SIDES:
 		pick.append(side % maxi(presets, 1))
 		locked.append(false)
-		controls.append(gamepad_preset)
+		controls.append(gamepad_preset if InputBindings.preset_index(gamepad_preset) >= 0 else InputBindings.DEFAULT_GAMEPAD_PRESET)
 	set_controllers([main])
 	# The main controller starts on P1, ready to go.
 	side_of[main] = 0

@@ -44,7 +44,7 @@ const PRESS_LIT := 20
 ## The buttons a demo can press, in the order they're listed while lit.
 const DEMO_BUTTONS := ["normal", "unique", "defense", "dodge", "special_1", "special_2", "super", "ultimate"]
 const BUTTON_LABELS := {
-	"normal": "Combo", "unique": "Unique", "defense": "Block / parry", "dodge": "Dash",
+	"normal": "Combo", "unique": "Unique", "defense": "Defend", "dodge": "Dodge",
 	"special_1": "Special 1", "special_2": "Special 2", "super": "Super", "ultimate": "Ultimate",
 }
 
