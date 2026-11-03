@@ -49,9 +49,9 @@ UNIQUES = {
                               hit_status="bleeding")),
     "dawnbreaker": ("Dawn Cleave", "a long, bright blow of the great blade",
                     dict(startup=add(4), reach=add(24), damage_percent=x(130), stamina_cost=add(6))),
-    "censer_flail": ("Orbiting Censer", "a spin all around that ends in a front swipe: safe on hit in front, not behind",
-                     dict(active=8, rehit_interval=0, area_radius=84, damage_percent=55, hitstun=14,
-                          recovery=0)),
+    "censer_flail": ("Orbiting Censer", "one spin all around, nothing after it",
+                     dict(active=8, rehit_interval=0, area_radius=84, damage_percent=85, hitstun=22,
+                          recovery=24)),
     "thornroot_cudgel": ("Briar Lash", "a reaching swing that slows the target",
                          dict(reach=add(40), damage_percent=x(90), hit_status="slowed")),
     "penitent_lash": ("Scourge", "a long whip that cuts and bleeds",
@@ -103,16 +103,6 @@ PROJECTILES = {
 # its heavy's (art/style/effects.tres).
 LOOKS = {
     "gloamfrost_spellblade": ("lightning", "bolt"),
-}
-
-
-# family: overrides of the follow-up action that starts by itself when the
-# Unique ends (ActionData.next_action), written next to it as
-# <family>_unique_follow.tres. It costs nothing.
-FOLLOWS = {
-    "censer_flail": dict(startup=4, active=4, recovery=30, stamina_cost=0, damage_percent=70, hitstun=38,
-                         area_radius=0, rehit_interval=0, reach=110, half_width=30, cone_percent=140,
-                         push_distance=20),
 }
 
 
@@ -180,16 +170,6 @@ def write_unique(family):
         f["combo_cancel"] = "true"
     # Header lines must come before [resource] with a blank line, like the others.
     head = head.rstrip("\n") + "\n\n"
-    if family in FOLLOWS:
-        g = dict(f)
-        g["id"] = '&"%s_unique_follow"' % family
-        g["display_name"] = '"%s"' % name
-        for k, v in FOLLOWS[family].items():
-            g[k] = str(v)
-        follow = unique_of(family).replace("_unique.tres", "_unique_follow.tres")
-        (ROOT / follow).write_text(head + "[resource]\n" + "\n".join("%s = %s" % kv for kv in g.items()) + "\n")
-        head = head.rstrip("\n") + '\n[ext_resource type="Resource" path="res://%s" id="8_next"]\n\n' % follow
-        f["next_action"] = 'ExtResource("8_next")'
     out = head + "[resource]\n" + "\n".join("%s = %s" % kv for kv in f.items()) + "\n"
     (ROOT / unique_of(family)).write_text(out)
 

@@ -179,33 +179,18 @@ func test_reviewed_uniques() -> void:
 	_check(shot.startup == 24 and shot.push_distance == 48, "Piercing Shot starts faster and pushes less")
 
 
-func test_orbiting_censer_ends_in_a_front_swipe() -> void:
+func test_orbiting_censer_is_a_single_spin() -> void:
 	var spin := _unique(&"censer_flail_unique")
-	var swipe: ActionData = spin.next_action
-	_check(swipe != null, "the spin chains into a swipe")
-	if swipe == null:
-		return
-	_check(spin.area_radius > 0 and swipe.area_radius == 0 and swipe.cone_percent > 0, "all around, then a cone in front")
-	_check(spin.hitstun > swipe.startup, "the spin holds a target in front long enough for the swipe")
-	_check(spin.hitstun < swipe.hitstun, "behind you the stun is short, in front it is long")
-	_check(swipe.stamina_cost == 0, "the swipe is free")
+	_check(spin.next_action == null, "the spin has no follow-up")
+	_check(spin.area_radius > 0 and spin.recovery > 0, "one spin all around, with a recovery of its own")
 	var weapon: WeaponData = null
 	for w in _families():
 		if w.unique == spin:
 			weapon = w
 	var sim := _sim_with(weapon, 20)
 	var before := sim.fighters[1].health_milli
-	var reached := false
-	for i in 120:
-		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
-		inputs[0].unique = i == 0
-		sim.step(inputs)
-		if sim.fighters[0].action == swipe:
-			reached = true
-			break
-	_check(reached, "the swipe starts when the spin ends")
-	_press_unique(sim, swipe.total_frames() + 20)
-	_check(sim.fighters[1].health_milli < before - 1, "the dummy in front is hit")
+	_press_unique(sim, spin.total_frames() + 10)
+	_check(sim.fighters[1].health_milli < before - 1, "the dummy is hit by the spin")
 
 
 ## Press the Combo; once its hit connected (or, on a whiff, 12 ticks in) hold
