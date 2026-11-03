@@ -30,5 +30,5 @@ move_start = 2
 move_frames = 14
 invulnerable_from = 0
 invulnerable_frames = 16
-requires_strength = 66
+requires_strength = 54
 next_action = ExtResource("2_ref")

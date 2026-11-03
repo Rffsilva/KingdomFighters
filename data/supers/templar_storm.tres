@@ -29,5 +29,5 @@ is_gauge_move = true
 hyperarmor_percent = 60
 invulnerable_from = 0
 invulnerable_frames = 6
-requires_strength = 84
+requires_strength = 61
 next_action = ExtResource("2_ref")

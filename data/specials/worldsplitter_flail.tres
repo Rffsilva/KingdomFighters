@@ -24,4 +24,4 @@ push_frames = 16
 is_special = true
 mana_cost = 40
 hyperarmor_percent = 60
-requires_strength = 84
+requires_strength = 61
