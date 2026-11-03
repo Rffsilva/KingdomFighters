@@ -82,6 +82,9 @@ static func spot_of(quest: QuestBook.Quest) -> StringName:
 static func spot_for(sheet: CharacterSheet) -> StringName:
 	if sheet == null:
 		return &""
+	# The first Skill a quest teaches: the Skill book shows what comes next.
+	if int(sheet.quest_flags.get(SkillQuests.BOOK_NEW, 0)) > 0:
+		return &"book"
 	var q := QuestBook.active(sheet)
 	if q != null:
 		return spot_of(q)

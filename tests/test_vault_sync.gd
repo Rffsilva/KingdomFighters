@@ -66,6 +66,7 @@ func _run() -> void:
 	# A character made on this device is sent.
 	var una := CharacterSheet.new()
 	una.name = "Una"
+	una.quest_flags["skillq:hits_melee"] = 7
 	var roster := CharacterRoster.new()
 	_check(roster.path == SavePaths.characters(), "a roster opens the account's saves")
 	roster.slots[0] = una
@@ -78,6 +79,7 @@ func _run() -> void:
 	_check(await _until(func(): return _holds_una(_ask({"op": "vault_get", "token": ann.token}))), "a changed file is sent")
 	var held := _ask({"op": "vault_get", "token": ann.token})
 	_check(_holds_una(held), "the server holds the character and the chest")
+	_check(int(held.roster.slots[0].get("quest_flags", {}).get("skillq:hits_melee", 0)) == 7, "and its Skill quest counters")
 
 	# Another device: nothing local, the server's copy comes.
 	sync.end()

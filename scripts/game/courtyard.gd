@@ -102,6 +102,8 @@ var quest_log: QuestLog
 var minimap: CourtyardMinimap
 var _quest_title := ""
 var _quest_lines := ""
+## The closest Skill quest (SkillQuests.tracker_line), under the tracked quest.
+var _skill_line := ""
 var _quest_ticks := 0
 ## The Kingdom tour under way (the Helper's fourth level): the stop being walked to.
 var tour_active := false
@@ -927,6 +929,12 @@ func check_quests() -> void:
 	var lines := QuestBook.tracker_lines(character, ctx)
 	_quest_title = lines[0]
 	_quest_lines = lines[1]
+	_skill_line = SkillQuests.tracker_line(character)
+	if int(character.quest_flags.get(SkillQuests.BOOK_NEW, 0)) > 0:
+		var book_tip := Tips.take(&"skill_book")
+		if book_tip != "":
+			_say(book_tip)
+			message_ticks = MESSAGE_TICKS * 2
 	if character.has_pending():
 		var tip := Tips.take(&"level_waiting")
 		if tip != "":
@@ -1078,6 +1086,9 @@ func _draw_overlay() -> void:
 			_overlay.draw_string(_font, Vector2(340, 80), _guide_text(guide), HORIZONTAL_ALIGNMENT_LEFT, 640, 15,
 				STYLE.grace)
 			_draw_pointer(spot_area(guide))
+		if not in_pen and _skill_line != "":
+			_overlay.draw_string(_font, Vector2(340, 102 if guide != &"" else 80), _skill_line,
+				HORIZONTAL_ALIGNMENT_LEFT, 640, 14, Color(STYLE.bone, 0.7))
 	if level_up_waiting() and not tour_active:
 		_draw_level_up_chip()
 	if not in_pen:

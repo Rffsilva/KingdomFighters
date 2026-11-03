@@ -19,6 +19,10 @@ var _serial := -1
 var _last_hit := {}
 ## The Skill quests' counters (SkillQuests) -> how much they grew this run.
 var quest_counts := {}
+## How many fighters the sim had when bosses were last looked for, and the
+## bosses already met this run (a boss trophy's name shows once met).
+var _seen_size := 0
+var _seen := {}
 ## The Skills learned when the counts were last saved (for the run's summary).
 var learned: Array[ActionData] = []
 const TYPE_COUNTERS := {
@@ -31,6 +35,13 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 	if not enabled or sim == null or me < 0 or me >= sim.fighters.size():
 		return
 	var f := sim.fighters[me]
+	if sim.fighters.size() != _seen_size:
+		_seen_size = sim.fighters.size()
+		for foe in sim.fighters:
+			var st := foe.stats
+			if st.team != f.stats.team and st.is_boss() and st.unit != null and not _seen.has(st.unit.id):
+				_seen[st.unit.id] = true
+				_count("seen_%s" % st.unit.id, 1)
 	var skills := {}
 	for s in f.specials() + f.supers():
 		var stage: ActionData = s
@@ -160,4 +171,4 @@ func save_into(sheet: CharacterSheet) -> bool:
 func learned_note() -> String:
 	if learned.is_empty():
 		return ""
-	return "Learned: " + ", ".join(learned.map(func(a: ActionData): return a.display_name)) + " (the Armory's Skills tab)"
+	return "Learned: " + ", ".join(learned.map(func(a: ActionData): return a.display_name)) + " (see the Skill book)"

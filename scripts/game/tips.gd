@@ -18,6 +18,7 @@ const TEXTS := {
 	&"super_ready": "Your Super is ready. It costs gauge, not Stamina, and you are safe while it starts up.",
 	&"perfect_parry": "Perfect parry! Block just before a hit lands: it stuns the attacker, refills Stamina and feeds your gauge.",
 	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",
+	&"skill_book": "A Skill quest taught you a Skill. The Skill book (the lectern) shows every quest and what comes next.",
 }
 
 ## Where the shown set is kept (tests use a file of their own).

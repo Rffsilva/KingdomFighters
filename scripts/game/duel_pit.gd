@@ -78,6 +78,8 @@ func _ready() -> void:
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.show_hitboxes = false
+	# A finished duel counts for player 1's Skill quests and Super modifiers.
+	view.super_tally.enabled = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
 	view.add_child(_overlay)
@@ -329,6 +331,8 @@ func _finish() -> void:
 	else:
 		outcome = "lost"
 		view.banner = "Player 2 wins"
+	if view.super_tally.save_into(character):
+		roster.save()
 	SoundPlayer.sfx(&"jingle_victory")
 
 
