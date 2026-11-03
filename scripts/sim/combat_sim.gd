@@ -548,7 +548,10 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 				var w := weapon_of(f)
 				return (a == w.medium_attack or a == w.unique_action() or a.is_special
 					or a.super_cost > 0 or a.kind == ActionData.Kind.DODGE)
-			return in_guard_cancel(f) and (a.is_guard_counter or a.kind == ActionData.Kind.DODGE)
+			# A successful block cancels like a parry: the guard counter, the
+			# Unique, a Special, the Super or a dodge.
+			return in_guard_cancel(f) and (a.is_guard_counter or a == weapon_of(f).unique_action()
+				or a.is_special or a.super_cost > 0 or a.kind == ActionData.Kind.DODGE)
 		FighterState.Status.ACTION:
 			# On hit, attacks can be canceled into a dodge.
 			var dodge_cancel := (a.kind == ActionData.Kind.DODGE

@@ -109,6 +109,7 @@ func _init() -> void:
 		test_parry_immunity_lasts_until_the_parrys_recovery_ends,
 		test_parry_immunity_covers_the_blockstun,
 		test_parry_counter_in_the_window,
+		test_parry_and_block_cancel_into_everything,
 		test_parry_counter_wide_window_after_a_heavy,
 		test_parry_counter_window_closes,
 		test_parry_cancels_into_the_normal_the_unique_and_the_dash,
@@ -3269,8 +3270,11 @@ func test_letting_go_in_blockstun_goes_to_rf() -> void:
 ## Blocks the dummy's heavy (a blockstun longer than the window) while
 ## holding; the player presses `button` `delay` frames after the hit freeze
 ## ends. Returns the sim after that press.
-func _press_after_block(button: String, delay: int, off := SHIELD) -> CombatSim:
-	var sim := _hands_sim(WAR_HAMMER, off)
+func _press_after_block(button: String, delay: int, off := SHIELD, rich := false, main := WAR_HAMMER) -> CombatSim:
+	var sim := _hands_sim(main, off)
+	if rich:
+		sim.fighters[0].mana_milli = sim.fighters[0].max_mana() * 1000
+		sim.fighters[0].super_milli = sim.super_max_milli(sim.fighters[0])
 	var g := off.defense
 	var heavy := FISTS.heavy_attack
 	var attack_at := g.startup + g.active + 5
@@ -4712,3 +4716,19 @@ func _give_barrage(f: FighterState) -> void:
 	var supers: Array[ActionData] = [BARRAGE]
 	f.stats.supers = supers
 	f.super_milli = BAR
+
+
+## Ricardo 2026-11-03: a successful parry or block cancels into the Combo, the
+## Unique, a Special and the Super (and the dash), with the real buttons.
+func test_parry_and_block_cancel_into_everything() -> void:
+	for button in ["light", "medium", "heavy", "b", "s1", "dodge"]:
+		var sim := _parried_after_freeze()
+		var p := sim.fighters[0]
+		p.mana_milli = p.max_mana() * 1000
+		p.super_milli = sim.super_max_milli(p)
+		_check(sim.in_parry_counter(p), "parried (%s)" % button)
+		_run(sim, 1, {sim.tick: [_input(button), null]})
+		_check(p.status == FighterState.Status.ACTION, "parry cancels into %s" % button)
+		sim = _press_after_block(button, 0, SHIELD, true, WAND if button == "s1" else WAR_HAMMER)
+		p = sim.fighters[0]
+		_check(p.status == FighterState.Status.ACTION, "block cancels into %s (status %d)" % [button, p.status])
