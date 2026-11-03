@@ -85,7 +85,7 @@ SKILLS = [
          next=dict(suffix="second", name="Shatter the Wicked Second", f=(12, 4, 26), dmg=200, hs=36, reach=56,
                    hw=30, push=(130, 14), status="staggered", hyper=50, motion="star_smite", shape="crash")),
     # --- Specials, tier IV ---
-    dict(id="pyre_of_faith", name="Pyre of Faith", cat="special", type="holy", req=dict(spirit=78),
+    dict(id="pyre_of_faith", name="Pyre of Faith", cat="special", type="holy", req=dict(spirit=61),
          desc="A pyre on the nearest enemy that burns five seconds; standing near it heals you as it lights.",
          f=(20, 2, 26), dmg=10, hs=26, poise=1, push=(10, 4), status="burning", heal=20,
          proj=dict(speed=0, lifetime=300, radius=70, spawn=220, hits=10, interval=30), motion="raise",
@@ -168,7 +168,7 @@ SKILLS = [
          f=(12, 2, 28), dmg=12, hs=28, push=(30, 6), status="burning", heal=60,
          proj=dict(speed=0, lifetime=480, radius=170, spawn=0, hits=16, interval=30), motion="raise",
          look="fire", shape="flames"),
-    dict(id="last_crusade", name="The Last Crusade", cat="ultimate", type="melee", req=dict(str=78, spirit=78),
+    dict(id="last_crusade", name="The Last Crusade", cat="ultimate", type="melee", req=dict(str=61, spirit=61),
          desc="Heaven and steel: healed and Hyperarmored, you smash the earth in a cross of holy fire that erases everything around.",
          f=(10, 4, 30), dmg=500, hs=60, area=180, push=(240, 20), status="burning", heal=80, hyper=80,
          motion="star_smite", look="fire", shape="quake"),

@@ -2067,11 +2067,11 @@
 					"count": 3500
 				},
 				{
-					"skill": "res://data/supers/rapture.tres",
+					"skill": "res://data/specials/pyre_of_faith.tres",
 					"count": 6500
 				},
 				{
-					"skill": "res://data/specials/pyre_of_faith.tres",
+					"skill": "res://data/supers/rapture.tres",
 					"count": 9500
 				},
 				{
@@ -2505,11 +2505,11 @@
 					"count": 1100
 				},
 				{
-					"skill": "res://data/supers/glory_charge.tres",
+					"skill": "res://data/specials/unyielding_gladiator.tres",
 					"count": 1250
 				},
 				{
-					"skill": "res://data/specials/unyielding_gladiator.tres",
+					"skill": "res://data/supers/glory_charge.tres",
 					"count": 1400
 				},
 				{
@@ -2550,11 +2550,11 @@
 					"count": 1450
 				},
 				{
-					"skill": "res://data/supers/net_and_trident.tres",
+					"skill": "res://data/specials/hurricane_throw.tres",
 					"count": 1900
 				},
 				{
-					"skill": "res://data/specials/hurricane_throw.tres",
+					"skill": "res://data/supers/net_and_trident.tres",
 					"count": 2350
 				},
 				{
@@ -3495,11 +3495,11 @@
 					"count": 980
 				},
 				{
-					"skill": "res://data/supers/hydra_venom.tres",
+					"skill": "res://data/specials/viper_nest.tres",
 					"count": 1450
 				},
 				{
-					"skill": "res://data/specials/viper_nest.tres",
+					"skill": "res://data/supers/hydra_venom.tres",
 					"count": 1900
 				},
 				{
@@ -4055,15 +4055,15 @@
 					"count": 15500
 				},
 				{
-					"skill": "res://data/supers/living_library.tres",
+					"skill": "res://data/specials/cathedral_beam.tres",
 					"count": 18500
 				},
 				{
-					"skill": "res://data/supers/last_rites.tres",
+					"skill": "res://data/supers/living_library.tres",
 					"count": 21500
 				},
 				{
-					"skill": "res://data/specials/cathedral_beam.tres",
+					"skill": "res://data/supers/last_rites.tres",
 					"count": 24500
 				},
 				{
@@ -4554,11 +4554,11 @@
 					"count": 3500
 				},
 				{
-					"skill": "res://data/supers/nirvana_wheel.tres",
+					"skill": "res://data/specials/thousand_prayers.tres",
 					"count": 6500
 				},
 				{
-					"skill": "res://data/specials/thousand_prayers.tres",
+					"skill": "res://data/supers/nirvana_wheel.tres",
 					"count": 9500
 				},
 				{

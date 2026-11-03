@@ -56,6 +56,26 @@ func _test_data() -> void:
 							if int(a.get("requires_" + key)) > 0:
 								_check(int(other.get("requires_" + key)) <= total, "%s asks more %s than %s, the pinnacle" % [other.id, key, a.id])
 	_check(forms == ARCHETYPES.archetypes.size(), "one transformation per archetype (%d)" % forms)
+	_test_pool_reach()
+
+
+## Nothing in an archetype's pool asks more of a stat than its pinnacle does
+## (Ricardo, 2026-11-03: the hybrid capstones came down to 61 and 61), so 4
+## points a level in the archetype's stats reach every Skill by level 30.
+func _test_pool_reach() -> void:
+	var pools: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_pools.json"))
+	for arch in ARCHETYPES.archetypes:
+		var t := SkillQuests.theme(arch.id, "form")
+		if t.is_empty():
+			continue
+		var form := load(str(t.steps[0].skill)) as ActionData
+		for cat in pools.get(String(arch.id), {}):
+			for path in pools[String(arch.id)][cat]:
+				var a := load(path) as ActionData
+				for key in ["strength", "intelligence", "dexterity", "spirit"]:
+					var need := int(form.get("requires_" + key))
+					if need > 0:
+						_check(int(a.get("requires_" + key)) <= need, "%s asks %d %s, more than %s's %d" % [a.id, int(a.get("requires_" + key)), key, form.id, need])
 
 
 func _sim() -> CombatSim:

@@ -25,7 +25,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Izuna Drop | Ranged | Dex 60 | 8 / 4 / 0 | 40% + 200 | 40 | Blinks onto the enemy, grabs them, spins up into the air and drives them into the floor. | 7 5 3 7 7 0 6 6 0 | **41** |
 | Mist Veil | Magic | Int 60 | 14 / 2 / 22 | 6 x 8 | 40 | A thick freezing mist sits on the nearest enemy for four seconds: everyone inside is cut and Slowed. | 8 5 5 8 2 5 2 6 0 | **41** |
 | Assassinate | Ranged | Dex 84 | 10 / 2 / 26 | 260% | 40 | Appears behind the nearest enemy, untouchable, and drives the blade in: a huge hit that Marks for long. | 8 5 5 4 7 0 5 8 3 | **45** |
-| Viper Nest | Magic | Int 78 | 14 / 2 / 24 | 8 x 8 | 40 | Two shadow serpents slither out after the nearest enemies, biting and Poisoning for six seconds. | 10 4 10 2 2 7 2 5 0 | **42** |
+| Viper Nest | Magic | Int 61 | 14 / 2 / 24 | 8 x 8 | 40 | Two shadow serpents slither out after the nearest enemies, biting and Poisoning for six seconds. | 10 4 10 2 2 7 2 5 0 | **42** |
 | Shadow Clones | Magic | Int 48 / Dex 36 | 10 / 2 / 20 | 12 x 6 | 40 | Splits into three shadow clones that circle you for five seconds, slashing whoever comes near and Marking them. | 10 6 10 3 3 6 4 4 3 | **49** |
 | Night Incarnate | Neutral | Int 54 / Dex 60 | 6 / 4 / 12 | - | 50 | Becomes the night itself: untouchable for a moment, then much faster on your feet and cheaper to fight. | 0 9 0 0 0 0 0 7 0 | **16** |
 | Ghost Kunai | Ranged | Dex 30 | 10 / 2 / 18 | 70% | 30 | Throws a kunai that splits in flight and pierces everything in a line, Marking them all. | 2 7 7 2 3 0 3 3 0 | **27** |
@@ -51,7 +51,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | Thousand Shadows | Ranged | Dex 54 | 6 / 40 / 0 | 40% x 8 + 200 | A thousand shadows of you strike at once from every side, untouchable, then you reappear and Mark everyone. | 10 5 0 10 8 0 10 9 | **52** |
 | Night Parade | Magic | Int 84 | 10 / 2 / 26 | 14 x 18 | The night parade marches out: two great shadow beasts hunt every enemy for twelve seconds. | 10 5 10 4 4 10 3 6 | **52** |
-| Eclipse | Magic | Int 78 / Dex 78 | 10 / 2 / 28 | 14 x 14 | Swallows the sun: a vast black eclipse sits on the arena for six seconds, freezing and cutting everyone, every hit Marking them. | 10 4 5 10 6 7 4 8 | **54** |
+| Eclipse | Magic | Int 61 / Dex 61 | 10 / 2 / 28 | 14 x 14 | Swallows the sun: a vast black eclipse sits on the arena for six seconds, freezing and cutting everyone, every hit Marking them. | 10 4 5 10 6 7 4 8 | **54** |
 
 ## Barbarian
 
@@ -171,7 +171,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Vow of the Martyr | Melee | Str 48 / Spirit 36 | 4 / 24 / 0 | 20% + 200 | 40 | Takes the blow and answers it: a Hyperarmored stance that heals you and ends in a crushing swing. | 8 7 1 6 7 0 7 7 0 | **43** |
 | Sacred Brand | Holy | Spirit 54 | 16 / 2 / 24 | 12 x 6 | 40 | Brands a burning cross on the nearest enemy that keeps burning for three seconds. | 10 4 5 6 4 4 2 3 3 | **41** |
 | Shatter the Wicked | Melee | Str 60 | 12 / 4 / 0 | 120% + 200 | 40 | Two crushing blows, the second Hyperarmored, that knock the enemy across the floor. | 8 4 1 5 7 0 10 8 3 | **46** |
-| Pyre of Faith | Holy | Spirit 78 | 20 / 2 / 26 | 10 x 10 | 40 | A pyre on the nearest enemy that burns five seconds; standing near it heals you as it lights. | 10 2 5 7 4 6 2 5 3 | **44** |
+| Pyre of Faith | Holy | Spirit 61 | 20 / 2 / 26 | 10 x 10 | 40 | A pyre on the nearest enemy that burns five seconds; standing near it heals you as it lights. | 10 2 5 7 4 6 2 5 3 | **44** |
 | Iron Saint | Neutral | Str 72 / Spirit 36 | 6 / 4 / 12 | - | 40 | Becomes an iron saint: Hyperarmored for a moment, healed, then harder hits and big poise for a while. | 0 9 0 0 0 0 0 8 0 | **17** |
 | Worldsplitter Flail | Melee | Str 84 | 20 / 6 / 30 | 280% | 40 | Whips the morning star in one huge Hyperarmored arc that sweeps everything ahead away. | 7 1 0 9 7 0 10 6 6 | **46** |
 | Avatar of Dawn | Holy | Str 54 / Spirit 60 | 16 / 4 / 28 | 24 | 55 | Wings of fire open: you are healed, Hyperarmored, and a burst of holy flame throws every enemy back. | 7 3 0 10 6 0 9 8 6 | **49** |
@@ -196,7 +196,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | March of the Righteous | Melee | Str 54 | 6 / 40 / 0 | 70% x 5 + 360 | An unstoppable march: Hyperarmored, crushing everything in your path and leaving it burning behind. | 10 5 7 10 9 6 10 10 | **67** |
 | Holy Inferno | Holy | Spirit 84 | 12 / 2 / 28 | 12 x 16 | A pillar of holy fire swallows the arena around you for eight seconds: it heals you once and burns every enemy. | 10 4 0 10 5 8 4 8 | **49** |
-| The Last Crusade | Melee | Str 78 / Spirit 78 | 10 / 4 / 30 | 500% | Heaven and steel: healed and Hyperarmored, you smash the earth in a cross of holy fire that erases everything around. | 10 4 0 10 10 0 10 10 | **54** |
+| The Last Crusade | Melee | Str 61 / Spirit 61 | 10 / 4 / 30 | 500% | Heaven and steel: healed and Hyperarmored, you smash the earth in a cross of holy fire that erases everything around. | 10 4 0 10 10 0 10 10 | **54** |
 
 ## Druid
 
@@ -220,7 +220,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Heartwood Slam | Melee | Str 60 | 22 / 4 / 28 | 230% | 40 | Leaps and slams the club down far ahead, Hyperarmored: roots erupt around the crater (Rooted). | 7 1 5 8 7 0 4 7 6 | **45** |
 | Storm of Leaves | Magic | Int 60 | 16 / 2 / 24 | 8 x 9 | 40 | A whirling storm of razor leaves stays on the nearest enemy for three seconds, cutting everything inside. | 10 4 5 7 3 4 2 4 3 | **42** |
 | Pack Leader | Magic | Str 36 / Int 48 | 12 / 2 / 22 | 8 x 8 | 40 | Howls for the pack: two spirit wolves hunt at your side, and you fight on Hyperarmored for a moment. | 10 5 10 2 2 8 2 6 3 | **48** |
-| Worldtree Spear | Melee | Str 78 | 16 / 2 / 26 | 200% x 3 | 40 | A spear thrust so hard it splits the air: a wave of force pierces everything in a line. | 10 3 7 4 6 0 7 0 6 | **43** |
+| Worldtree Spear | Melee | Str 61 | 16 / 2 / 26 | 200% x 3 | 40 | A spear thrust so hard it splits the air: a wave of force pierces everything in a line. | 10 3 7 4 6 0 7 0 6 | **43** |
 | Overgrowth | Magic | Int 84 | 18 / 2 / 26 | 8 x 10 | 40 | The floor around the nearest enemy bursts into a thicket for five seconds that roots and poisons everyone in it. | 10 3 5 8 4 6 2 4 3 | **45** |
 | Primal Avatar | Neutral | Str 60 / Int 54 | 10 / 4 / 14 | - | 50 | Takes the shape of the great beast: long Hyperarmor, harder hits and faster steps for a while. | 0 8 0 0 0 0 0 9 0 | **17** |
 
@@ -244,7 +244,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | Feral Rampage | Melee | Str 54 | 6 / 36 / 0 | 60% x 6 + 320 | Becomes the beast: a long Hyperarmored rampage of claws and blows, then a crushing leap. | 10 5 6 10 9 0 10 9 | **59** |
 | Spirit Menagerie | Magic | Int 84 | 10 / 2 / 26 | 14 x 16 | Opens the spirit grove: a bear and a wolf come out and fight for you for twelve seconds. | 10 5 10 4 5 10 4 6 | **54** |
-| The World Tree | Melee | Str 78 / Int 78 | 10 / 4 / 0 | 360% + 14 | A colossal tree bursts up around you: Hyperarmored, you smash the earth, its roots crush and hold everything for six seconds. | 10 4 0 10 9 7 10 7 | **57** |
+| The World Tree | Melee | Str 61 / Int 61 | 10 / 4 / 0 | 360% + 14 | A colossal tree bursts up around you: Hyperarmored, you smash the earth, its roots crush and hold everything for six seconds. | 10 4 0 10 9 7 10 7 | **57** |
 
 ## Gladiator
 
@@ -268,8 +268,8 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Caltrop Ring | Ranged | Dex 48 | 10 / 2 / 20 | 15% x 5 | 35 | Scatters caltrops in a ring around you that stay five seconds, Slowing and Marking whoever steps on them. | 2 6 0 8 2 6 0 7 0 | **31** |
 | Colossus Overhead | Melee | Str 60 | 22 / 4 / 28 | 260% | 40 | A huge overhead chop, Hyperarmored, that splits the floor in front of you. | 7 1 1 5 7 0 6 8 6 | **41** |
 | Thumbs Down | Melee | Str 48 / Dex 36 | 12 / 4 / 0 | 120% + 200 | 40 | The crowd decides: a Marked enemy is cut down by a rising cleave and a crushing chop. | 9 4 1 5 7 0 7 6 6 | **45** |
-| Hurricane Throw | Ranged | Dex 78 | 10 / 2 / 22 | 50% x 6 | 40 | Two spinning axes circle you for four seconds, cutting and Marking anything that comes near. | 8 6 10 3 3 5 3 3 3 | **44** |
-| Unyielding | Neutral | Str 78 | 6 / 4 / 12 | - | 35 | Fights through anything: a short Hyperarmor, then harder hits and a big poise for a while. | 0 9 0 0 0 0 0 8 0 | **17** |
+| Hurricane Throw | Ranged | Dex 61 | 10 / 2 / 22 | 50% x 6 | 40 | Two spinning axes circle you for four seconds, cutting and Marking anything that comes near. | 8 6 10 3 3 5 3 3 3 | **44** |
+| Unyielding | Neutral | Str 61 | 6 / 4 / 12 | - | 35 | Fights through anything: a short Hyperarmor, then harder hits and a big poise for a while. | 0 9 0 0 0 0 0 8 0 | **17** |
 | Emperor's Decree | Melee | Str 60 / Dex 54 | 10 / 16 / 26 | 160% | 50 | A Hyperarmored dash through the whole crowd that Marks every enemy it cuts. | 7 5 6 6 6 0 5 9 6 | **50** |
 
 **Supers**
@@ -292,7 +292,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | Titan of the Arena | Melee | Str 54 | 6 / 40 / 0 | 50% x 5 + 300 | Becomes a titan: a long Hyperarmored rampage of spins across the sand, then a quake. | 10 5 6 10 9 0 10 9 | **59** |
 | Hunt of the Beasts | Ranged | Dex 84 | 6 / 2 / 26 | 60% x 6 | Releases the arena's hunting nets and javelins: everything nearby is Rooted, Marked and pierced. | 8 6 0 10 7 3 3 8 | **45** |
-| Ave Imperator | Melee | Str 78 / Dex 78 | 6 / 2 / 20 | 120% + 120 + 500 | Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a Hyperarmored dash and a final beheading cleave. | 10 5 6 7 10 0 10 10 | **58** |
+| Ave Imperator | Melee | Str 61 / Dex 61 | 6 / 2 / 20 | 120% + 120 + 500 | Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a Hyperarmored dash and a final beheading cleave. | 10 5 6 7 10 0 10 10 | **58** |
 
 ## Monk
 
@@ -315,7 +315,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Sunrise Wheel | Holy | Spirit 60 | 14 / 2 / 24 | 8 x 6 | 40 | A wheel of holy fire spins around you for four seconds, burning everything that comes near. | 9 4 10 3 3 5 5 3 3 | **45** |
 | Death Sentence | Ranged | Dex 60 | 14 / 2 / 24 | 160% | 40 | Points the scythe at the nearest enemy and passes sentence: a crescent of ki falls on them and Marks them for long. | 5 4 5 6 5 0 4 6 3 | **38** |
 | Crescent Moon Flash | Ranged | Dex 84 | 8 / 4 / 26 | 60% x 1 | 40 | Flash steps behind the enemy, untouchable, and three crescents of ki cross where they stood. | 2 5 4 8 5 0 5 5 3 | **37** |
-| Thousand Prayers | Holy | Spirit 78 | 16 / 2 / 26 | 12 x 6 | 40 | A thousand hands of light strike the area ahead, Staggering everyone in it, and the prayer mends you. | 10 3 4 8 5 1 4 7 6 | **48** |
+| Thousand Prayers | Holy | Spirit 61 | 16 / 2 / 26 | 12 x 6 | 40 | A thousand hands of light strike the area ahead, Staggering everyone in it, and the prayer mends you. | 10 3 4 8 5 1 4 7 6 | **48** |
 | Soul Lantern | Holy | Dex 36 / Spirit 48 | 12 / 2 / 22 | 8 x 5 | 40 | Hangs a soul lantern on the scythe: three spirit flames orbit you, Marking and burning foes, mending you. | 8 5 10 2 3 6 4 5 3 | **46** |
 | Enlightenment | Neutral | Dex 60 / Spirit 54 | 10 / 4 / 14 | - | 50 | Opens the third eye: faster moves and steps, and a little more damage on every hit for a while. | 0 8 0 0 0 0 0 5 0 | **13** |
 | Bell of Judgment | Holy | Spirit 30 | 16 / 2 / 22 | 30 | 40 | A great bronze bell of light drops on the nearest enemy and rings, Staggering everyone near. | 6 4 5 7 5 0 6 6 3 | **42** |
@@ -340,7 +340,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | Black Moon | Ranged | Dex 54 | 12 / 2 / 0 | 300% + 10 | Releases everything: a black crescent moon falls on the arena, then lingers, cutting and Marking for five seconds. | 9 4 0 10 9 6 8 9 | **55** |
 | Palm of Heaven | Holy | Spirit 84 | 18 / 4 / 30 | 360 | A colossal palm of light comes down on the nearest enemy, crushing everything under it, and mends you greatly. | 10 2 5 10 9 0 7 9 | **52** |
-| Samsara | Holy | Dex 78 / Spirit 78 | 10 / 2 / 28 | 16 x 12 | The wheel of life and death: holy flames and crescents of ki circle you for eight seconds, Marking and burning, mending you as they cut. | 10 4 10 3 5 8 5 7 | **52** |
+| Samsara | Holy | Dex 61 / Spirit 61 | 10 / 2 / 28 | 16 x 12 | The wheel of life and death: holy flames and crescents of ki circle you for eight seconds, Marking and burning, mending you as they cut. | 10 4 10 3 5 8 5 7 | **52** |
 
 ## Ranger
 
@@ -411,7 +411,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Erratum | Magic | Int 60 | 16 / 2 / 24 | 8 x 10 | 40 | Strikes out a line of the world: the floor around the nearest enemy warps for four seconds, Slowing and tearing. | 10 4 5 8 3 5 4 6 0 | **45** |
 | Benediction | Holy | Spirit 48 | 16 / 4 / 18 | - | 25 | A long blessing read aloud: it mends you and every ally near, then lets you move faster for a while. | 0 5 0 0 0 0 0 5 0 | **10** |
 | Lexicon Storm | Magic | Int 84 | 14 / 2 / 24 | 10 x 6 | 40 | Every page tears loose and swirls around you for five seconds, a razor storm of words. | 9 4 10 2 3 6 5 0 3 | **42** |
-| Cathedral Beam | Holy | Spirit 78 | 18 / 2 / 26 | 60 x 3 | 40 | Holds the book high: a beam of cathedral light pierces everything in a line, and its glow mends you. | 10 3 7 4 5 0 6 5 3 | **43** |
+| Cathedral Beam | Holy | Spirit 61 | 18 / 2 / 26 | 60 x 3 | 40 | Holds the book high: a beam of cathedral light pierces everything in a line, and its glow mends you. | 10 3 7 4 5 0 6 5 3 | **43** |
 | Familiar Tome | Magic | Int 48 / Spirit 36 | 12 / 2 / 22 | 10 x 8 | 40 | The book itself flies off your hand and orbits you for six seconds, snapping at foes and mending you when it hits. | 10 5 10 3 3 7 4 3 3 | **48** |
 | Grand Grimoire | Neutral | Int 60 / Spirit 54 | 10 / 4 / 14 | - | 50 | Opens the grimoire's last chapter: faster casts, cheaper Skills and a little more on every hit for a while. | 0 8 0 0 0 0 0 6 0 | **14** |
 | Vow of Silence | Holy | Spirit 30 | 10 / 4 / 20 | 8 | 30 | A hush of holy light around you: untouchable as it starts, it Slows everyone near and mends you. | 2 6 0 8 3 0 4 7 0 | **30** |
@@ -436,7 +436,7 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 |---|---|---|---|---|---|---|---|
 | Infinite Library | Magic | Int 54 | 10 / 2 / 26 | 12 x 18 | Unfolds a library without end: three starlight owls hunt every enemy for twelve seconds. | 10 5 10 3 4 10 3 7 | **52** |
 | Revelation | Holy | Spirit 84 | 14 / 2 / 28 | 16 x 12 | The last book opens: heaven's light falls on the whole area for six seconds, burning foes and mending you deeply. | 10 3 0 10 6 7 3 5 | **44** |
-| Omniscience | Magic | Int 78 / Spirit 78 | 10 / 2 / 0 | 10 x 12 + 18 | Knows everything at once: a ring of wisps guards you while every word of the book rains on the field, mending you as it lands. | 10 4 10 10 6 10 4 5 | **59** |
+| Omniscience | Magic | Int 61 / Spirit 61 | 10 / 2 / 0 | 10 x 12 + 18 | Knows everything at once: a ring of wisps guards you while every word of the book rains on the field, mending you as it lands. | 10 4 10 10 6 10 4 5 | **59** |
 
 ## Wizard
 
