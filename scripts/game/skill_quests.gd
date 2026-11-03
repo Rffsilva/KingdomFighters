@@ -173,6 +173,21 @@ static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 	return out
 
 
+## Adds `percent`% of `n` to a counter of `sheet`, keeping what is short of a
+## whole count for next time (`<counter>%`, in hundredths).
+static func add_share(sheet: CharacterSheet, counter: String, n: int, percent: int) -> void:
+	if percent >= 100:
+		add(sheet, counter, n)
+		return
+	var key := PREFIX + counter + "%"
+	var total := int(sheet.quest_flags.get(key, 0)) + n * maxi(percent, 0)
+	add(sheet, counter, total / 100)
+	if total % 100 > 0:
+		sheet.quest_flags[key] = total % 100
+	else:
+		sheet.quest_flags.erase(key)
+
+
 ## Adds `n` to a counter of `sheet`.
 static func add(sheet: CharacterSheet, counter: String, n: int) -> void:
 	if n > 0:

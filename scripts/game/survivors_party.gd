@@ -63,6 +63,7 @@ func _ready() -> void:
 	view.tips.start_run()
 	view.coach.enabled = true
 	view.super_tally.enabled = true
+	view.super_tally.share_percent = SuperTally.SURVIVOR_SHARE
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false

@@ -106,6 +106,18 @@ func _test_tally() -> void:
 	c.archetype = &"barbarian"
 	_check(tally.save_into(c) and SkillQuests.value(c, SkillQuests.theme(&"barbarian", "melee")) >= 1,
 		"the run's hits go into the character")
+	# A Survivor run adds a quarter, keeping the rest for next time; bosses count in full.
+	var s := CharacterSheet.new()
+	s.archetype = &"barbarian"
+	var survivor := SuperTally.new()
+	survivor.share_percent = SuperTally.SURVIVOR_SHARE
+	survivor.quest_counts = {"hits_melee": 6, "boss_goblin_bomb_king": 1}
+	survivor.save_into(s)
+	_check(int(s.quest_flags.get("skillq:hits_melee", 0)) == 1 and int(s.quest_flags.get("skillq:boss_goblin_bomb_king", 0)) == 1,
+		"a Survivor run counts a quarter of the hits, a boss in full (%s)" % str(s.quest_flags))
+	survivor.quest_counts = {"hits_melee": 2}
+	survivor.save_into(s)
+	_check(int(s.quest_flags.get("skillq:hits_melee", 0)) == 2, "what was short of a hit carries over (%s)" % str(s.quest_flags))
 
 
 ## Equipping from the book, the hidden boss hints, the tracker line, the
