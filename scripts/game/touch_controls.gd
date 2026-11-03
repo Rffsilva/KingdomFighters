@@ -31,8 +31,8 @@ const BUTTONS := [
 	{"action": "interact", "pad": "A", "at": [Vector2(1080, 660), 40.0]},
 	{"action": "special_1", "pad": "LB", "at": [Vector2(980, 370), 42.0]},
 	{"action": "special_2", "pad": "RB", "at": [Vector2(1180, 370), 42.0]},
-	{"action": "defense", "pad": "LT", "at": [Vector2(980, 280), 42.0]},
-	{"action": "super", "pad": "RT", "at": [Vector2(1180, 280), 42.0]},
+	{"action": "defense", "pad": "LT", "at": [Vector2(1180, 280), 42.0]},
+	{"action": "super", "pad": "RT", "at": [Vector2(980, 280), 42.0]},
 	{"action": "reset", "pad": "View", "at": [Vector2(1130, 196), 26.0]},
 	{"action": "menu", "pad": "Menu", "at": [Vector2(1200, 196), 26.0]},
 ]

@@ -1,32 +1,104 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="screen-orientation" content="landscape">
 <style>
-	/* Kingdom Fighters is played sideways on phones. In portrait a card asks to turn the phone. */
-	#kf-rotate { display: none; position: fixed; inset: 0; z-index: 2147483647; background: #0b0a0e; color: #e8dcc0;
-		font: 600 20px/1.4 Georgia, serif; text-align: center; align-items: center; justify-content: center;
-		flex-direction: column; gap: 18px; padding: 24px; touch-action: none; }
-	#kf-rotate svg { width: 96px; height: 96px; animation: kf-turn 2.4s ease-in-out infinite; }
-	#kf-rotate small { font-weight: 400; font-size: 15px; opacity: 0.7; }
-	@keyframes kf-turn { 0%, 20% { transform: rotate(0deg); } 60%, 100% { transform: rotate(-90deg); } }
-	@media (orientation: portrait) and (pointer: coarse) { #kf-rotate { display: flex; } }
+	/* Kingdom Fighters is always played sideways on a phone. When the phone cannot be locked to
+	   landscape (iPhone Safari, or before the first tap) the page turns itself 90 degrees. */
+	html.kf-rot, html.kf-rot body { overflow: hidden; background: #000; }
+	html.kf-rot body { position: fixed; left: 0; top: 0; margin: 0; transform-origin: 0 0; }
 </style>
 <script>
 (function () {
 	var touch = (navigator.maxTouchPoints || 0) > 0 && matchMedia("(pointer: coarse)").matches;
 	if (!touch) return;
-	document.addEventListener("DOMContentLoaded", function () {
-		var card = document.createElement("div");
-		card.id = "kf-rotate";
-		card.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#c9a24a" stroke-width="1.4" stroke-linejoin="round">' +
-			'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 19.2h2"/></svg>' +
-			'<div>Turn your phone sideways</div><small>Kingdom Fighters is played in landscape.</small>';
-		document.body.appendChild(card);
+	var root = document.documentElement;
+	var rot = false, realW = 0, realH = 0;
+	// The real (portrait) size of the screen, and the sideways size the game sees.
+	function measure() { realW = root.clientWidth; realH = root.clientHeight; }
+	function apply() {
+		measure();
+		rot = realH > realW;
+		root.classList.toggle("kf-rot", rot);
+		var b = document.body;
+		if (!b) return;
+		if (rot) {
+			b.style.width = realH + "px";
+			b.style.height = realW + "px";
+			b.style.transform = "translate(" + realW + "px, 0) rotate(90deg)";
+		} else {
+			b.style.width = b.style.height = b.style.transform = "";
+		}
+	}
+	function reflow() { apply(); window.dispatchEvent(new Event("resize")); }
+	// The game reads the window size and the canvas rectangle: show it the sideways ones.
+	["innerWidth", "innerHeight"].forEach(function (name) {
+		var d = Object.getOwnPropertyDescriptor(window, name);
+		var get = d && d.get ? d.get.bind(window) : null;
+		var raw = function () { return get ? get() : (name === "innerWidth" ? root.clientWidth : root.clientHeight); };
+		try {
+			Object.defineProperty(window, name, { configurable: true, get: function () {
+				if (!rot) return raw();
+				return name === "innerWidth" ? realH : realW;
+			} });
+		} catch (e) {}
 	});
-	// The first tap goes fullscreen and locks landscape (Android Chrome needs
-	// fullscreen for the lock; iPhone Safari allows neither, the card above
-	// covers it). Both are best effort.
+	var rectOf = HTMLCanvasElement.prototype.getBoundingClientRect;
+	HTMLCanvasElement.prototype.getBoundingClientRect = function () {
+		var r = rectOf.call(this);
+		return rot ? new DOMRect(0, 0, realH, realW) : r;
+	};
+	// Touches and the mouse arrive in screen coordinates: turn them back into the game's.
+	var POS = { clientX: 0, clientY: 1, pageX: 0, pageY: 1, screenX: 0, screenY: 1, offsetX: 0, offsetY: 1, x: 0, y: 1 };
+	function sideways(o, key) {
+		var x = o.clientX, y = o.clientY;
+		return POS[key] === 0 ? y : realW - x;
+	}
+	function wrapPoint(o) {
+		return new Proxy(o, { get: function (t, k) {
+			if (k in POS) return sideways(t, k);
+			if (k === "movementX") return t.movementY;
+			if (k === "movementY") return -t.movementX;
+			var v = t[k];
+			return typeof v === "function" ? v.bind(t) : v;
+		} });
+	}
+	function wrapEvent(e) {
+		return new Proxy(e, { get: function (t, k) {
+			if (k === "changedTouches" || k === "touches" || k === "targetTouches") {
+				var list = [];
+				for (var i = 0; i < t[k].length; i++) list.push(wrapPoint(t[k][i]));
+				return list;
+			}
+			if (k in POS) return sideways(t, k);
+			if (k === "movementX") return t.movementY;
+			if (k === "movementY") return -t.movementX;
+			var v = t[k];
+			return typeof v === "function" ? v.bind(t) : v;
+		} });
+	}
+	var TYPES = /^(touch(start|move|end|cancel)|mouse(down|move|up)|pointer(down|move|up|cancel)|click|contextmenu)$/;
+	var wrapped = new WeakMap();
+	var add = EventTarget.prototype.addEventListener, remove = EventTarget.prototype.removeEventListener;
+	EventTarget.prototype.addEventListener = function (type, fn, opt) {
+		if (typeof fn === "function" && TYPES.test(type) && this !== document) {
+			var w = wrapped.get(fn);
+			if (!w) { w = function (e) { return fn.call(this, rot ? wrapEvent(e) : e); }; wrapped.set(fn, w); }
+			return add.call(this, type, w, opt);
+		}
+		return add.call(this, type, fn, opt);
+	};
+	EventTarget.prototype.removeEventListener = function (type, fn, opt) {
+		return remove.call(this, type, wrapped.get(fn) || fn, opt);
+	};
+	// Keep the sideways listeners of this file itself on the original functions.
+	add.call(window, "resize", apply);
+	add.call(window, "orientationchange", function () { setTimeout(reflow, 120); });
+	document.addEventListener("DOMContentLoaded", apply);
+	apply();
+	// The first tap goes fullscreen and locks landscape where the browser allows it
+	// (Android Chrome needs fullscreen for the lock; iPhone Safari allows neither and
+	// keeps the page turned by the code above). Both are best effort.
 	function goSideways() {
-		var el = document.documentElement;
+		var el = root;
 		var full = el.requestFullscreen ? el.requestFullscreen({ navigationUI: "hide" }) : Promise.reject();
 		Promise.resolve(full).then(function () {
 			if (screen.orientation && screen.orientation.lock) return screen.orientation.lock("landscape");
@@ -40,8 +112,8 @@
 		if (!document.fullscreenElement) goSideways();
 	}
 	document.addEventListener("touchend", first, true);
-	// Lost fullscreen (back gesture): the next tap asks again.
 	document.addEventListener("fullscreenchange", function () {
+		setTimeout(reflow, 120);
 		if (!document.fullscreenElement) { done = false; document.addEventListener("touchend", first, true); }
 	});
 })();
