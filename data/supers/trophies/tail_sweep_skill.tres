@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="1_cy1q1"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ey7mc"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_tq3gn"]
+
+[sub_resource type="Resource" id="Resource_uxhbb"]
+script = ExtResource("2_ey7mc")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_tq3gn")
+id = &"tail_sweep_skill"
+display_name = "Tail Sweep"
+description = "Spins and sweeps his tail round in a wide ring: jump back or be knocked flat."
+startup = 16
+active = 8
+recovery = 20
+damage = 20
+hitstun = 38
+blockstun = 16
+poise = 3
+hitstop = 14
+area_radius = 140
+own_scaling = SubResource("Resource_uxhbb")
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("1_cy1q1")
+trophy = true
+invulnerable_frames = 16
+push_distance = 80
+push_frames = 10

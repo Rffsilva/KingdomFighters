@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="1_hkx1r"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_x4g36"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="3_q2tc5"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_5eda6"]
+
+[sub_resource type="Resource" id="Resource_j8mwi"]
+script = ExtResource("2_x4g36")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_eieut"]
+script = ExtResource("3_q2tc5")
+speed = 240
+lifetime = 30
+radius = 30
+spawn_distance = 60
+burst_radius = 80
+
+[resource]
+script = ExtResource("4_5eda6")
+id = &"bog_spit_skill"
+display_name = "Bog Spit"
+description = "Spits a ball of bog muck: it bursts, and whoever it touches is poisoned."
+startup = 15
+active = 4
+recovery = 21
+stamina_cost = 12
+damage = 14
+hitstun = 34
+blockstun = 16
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_j8mwi")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_eieut")
+hit_status = ExtResource("1_hkx1r")
+trophy = true

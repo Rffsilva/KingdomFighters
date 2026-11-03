@@ -6,7 +6,8 @@ extends RefCounted
 ## whether it landed on a boss; and the Skill quests' counters (SkillQuests,
 ## step 4): hits by weapon type (bare hands for Fists and Neutral Skills),
 ## hits taken in Hyperarmor, hits on Marked enemies, familiar hits and Health
-## healed, Supers used. A scene turns it on (`enabled`), ArenaView
+## healed, Supers used, enemies defeated by race and bosses beaten (a
+## kill counts for the whole party). A scene turns it on (`enabled`), ArenaView
 ## feeds it every tick, and the run's end writes it into the character
 ## (`save_into`). View side: reads the sim's state and events, never changes them.
 
@@ -77,6 +78,7 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 					_count("healed", int(e.get("amount", 0)))
 			"ko":
 				var t: int = e.get("target", -1)
+				_count_kill(sim, f, t)
 				var sup: StringName = _last_hit.get(t, &"")
 				if sup != &"" and t != me:
 					_add(sup, 1)
@@ -106,6 +108,20 @@ func _count_hit(f: FighterState, skill: ActionData) -> void:
 			_count(TYPE_COUNTERS[c], 1)
 			return
 	_count("hits_bare", 1)
+
+
+## An enemy of `f` defeated (by anyone: a kill counts for the whole party):
+## its race's counter, and its boss trophy's.
+func _count_kill(sim: CombatSim, f: FighterState, t: int) -> void:
+	if t < 0 or t >= sim.fighters.size():
+		return
+	var foe := sim.fighters[t].stats
+	if foe.team == f.stats.team:
+		return
+	if foe.race != null and foe.race.id != &"human":
+		_count("kills_%s" % foe.race.id, 1)
+	if foe.is_boss() and foe.unit != null:
+		_count("boss_%s" % foe.unit.id, 1)
 
 
 func _count(counter: String, n: int) -> void:

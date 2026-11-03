@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_ituja"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_3vwfk"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_ctoo0"]
+
+[sub_resource type="Resource" id="Resource_40s08"]
+script = ExtResource("2_3vwfk")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_ctoo0")
+id = &"cinder_ring_skill"
+display_name = "Cinder Ring"
+description = "Spins the scythe: a ring of cinders around her after a long wind-up, and whoever it touches burns."
+startup = 18
+active = 8
+recovery = 21
+damage = 21
+hitstun = 40
+blockstun = 16
+poise = 3
+hitstop = 16
+area_radius = 120
+own_scaling = SubResource("Resource_40s08")
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("1_ituja")
+trophy = true
+invulnerable_frames = 18
+push_distance = 60
+push_frames = 10

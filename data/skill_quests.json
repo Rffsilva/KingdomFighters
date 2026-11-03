@@ -263,6 +263,225 @@
 					"count": 5800
 				}
 			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
+				}
+			]
 		}
 	],
 	"wizard": [
@@ -523,6 +742,225 @@
 				{
 					"skill": "res://data/supers/spirit_cannon.tres",
 					"count": 4350
+				}
+			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
 				}
 			]
 		}
@@ -787,6 +1225,225 @@
 					"count": 4700
 				}
 			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
+				}
+			]
 		}
 	],
 	"cleric": [
@@ -1047,6 +1704,225 @@
 				{
 					"skill": "res://data/supers/spirit_cannon.tres",
 					"count": 4350
+				}
+			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
 				}
 			]
 		}
@@ -1329,6 +2205,225 @@
 					"count": 4350
 				}
 			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
+				}
+			]
 		}
 	],
 	"gladiator": [
@@ -1609,6 +2704,225 @@
 					"count": 4550
 				}
 			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
+				}
+			]
 		}
 	],
 	"druid": [
@@ -1887,6 +3201,225 @@
 				{
 					"skill": "res://data/supers/spinning_bird_kick.tres",
 					"count": 4350
+				}
+			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
 				}
 			]
 		}
@@ -2173,6 +3706,225 @@
 					"count": 4550
 				}
 			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
+				}
+			]
 		}
 	],
 	"scholar": [
@@ -2453,6 +4205,225 @@
 					"count": 4550
 				}
 			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
+				}
+			]
 		}
 	],
 	"monk": [
@@ -2731,6 +4702,225 @@
 				{
 					"skill": "res://data/specials/enlightenment.tres",
 					"count": 4700
+				}
+			]
+		},
+		{
+			"id": "race_goblin",
+			"name": "Goblins",
+			"family": "Race",
+			"counter": "kills_goblin",
+			"text": "Defeat %d Goblins",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/skull_crusher_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_skeleton",
+			"name": "Skeletons",
+			"family": "Race",
+			"counter": "kills_skeleton",
+			"text": "Defeat %d Skeletons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/bone_toss_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_orc",
+			"name": "Orcs",
+			"family": "Race",
+			"counter": "kills_orc",
+			"text": "Defeat %d Orcs",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/savage_leap_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_troll",
+			"name": "Trolls",
+			"family": "Race",
+			"counter": "kills_troll",
+			"text": "Defeat %d Trolls",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/boulder_throw_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_demon",
+			"name": "Demons",
+			"family": "Race",
+			"counter": "kills_demon",
+			"text": "Defeat %d Demons",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/fire_wave_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "race_dragonkin",
+			"name": "Dragonkin",
+			"family": "Race",
+			"counter": "kills_dragonkin",
+			"text": "Defeat %d Dragonkin",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/wing_gust_skill.tres",
+					"count": 100.0
+				},
+				{
+					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
+					"count": 500.0
+				}
+			]
+		},
+		{
+			"id": "bosses",
+			"name": "Boss trophies",
+			"family": "Boss",
+			"counter": "",
+			"text": "Defeat the boss",
+			"steps": [
+				{
+					"skill": "res://data/specials/trophies/warlords_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_warlord",
+					"text": "Defeat Gruk Crown-of-Nails"
+				},
+				{
+					"skill": "res://data/supers/trophies/curse_circle_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_hexmaster",
+					"text": "Defeat Zhog the Hexmaster"
+				},
+				{
+					"skill": "res://data/specials/trophies/bomb_lob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_bomb_king",
+					"text": "Defeat Boom the Bomb King"
+				},
+				{
+					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_bone_king",
+					"text": "Defeat the Bone King"
+				},
+				{
+					"skill": "res://data/specials/trophies/soul_orb_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_lich",
+					"text": "Defeat the Lich"
+				},
+				{
+					"skill": "res://data/specials/trophies/shield_bash_skill.tres",
+					"count": 1,
+					"counter": "boss_skeleton_grave_knight",
+					"text": "Defeat the Grave Knight"
+				},
+				{
+					"skill": "res://data/supers/trophies/whirling_axes_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_warchief",
+					"text": "Defeat Throk the Warchief"
+				},
+				{
+					"skill": "res://data/specials/trophies/ram_charge_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_siegebreaker",
+					"text": "Defeat Grasha the Siegebreaker"
+				},
+				{
+					"skill": "res://data/specials/trophies/bone_volley_skill.tres",
+					"count": 1,
+					"counter": "boss_orc_bonecaller",
+					"text": "Defeat Dukar the Bonecaller"
+				},
+				{
+					"skill": "res://data/supers/trophies/ground_pound_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mountain",
+					"text": "Defeat Mogrash"
+				},
+				{
+					"skill": "res://data/specials/trophies/bog_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_bog",
+					"text": "Defeat Murkgut"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_boulder_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_frost",
+					"text": "Defeat Frostgrim"
+				},
+				{
+					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_forgelord",
+					"text": "Defeat Azrakul the Forgelord"
+				},
+				{
+					"skill": "res://data/specials/trophies/ash_bolt_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_ashwitch",
+					"text": "Defeat Vexara the Ashwitch"
+				},
+				{
+					"skill": "res://data/specials/trophies/chain_lash_skill.tres",
+					"count": 1,
+					"counter": "boss_demon_pitwarden",
+					"text": "Defeat Malphas the Pit Warden"
+				},
+				{
+					"skill": "res://data/supers/trophies/fire_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_wyrm",
+					"text": "Defeat Vyrathax"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ember",
+					"text": "Defeat Skarn"
+				},
+				{
+					"skill": "res://data/specials/trophies/ice_shards_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_frost",
+					"text": "Defeat Nyssara"
 				}
 			]
 		}

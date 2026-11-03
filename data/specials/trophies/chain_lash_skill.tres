@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_uqs81"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_vlbnf"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_t8np2"]
+
+[sub_resource type="Resource" id="Resource_e67g8"]
+script = ExtResource("2_vlbnf")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_t8np2")
+id = &"chain_lash_skill"
+display_name = "Chain Lash"
+description = "Cracks a burning chain down a long line: slow to start and heavy to catch."
+startup = 16
+active = 14
+recovery = 23
+stamina_cost = 12
+damage = 16
+hitstun = 38
+blockstun = 16
+poise = 2
+hitstop = 14
+reach = 250
+half_width = 52
+own_scaling = SubResource("Resource_e67g8")
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("1_uqs81")
+trophy = true
+push_distance = 40
+push_frames = 8

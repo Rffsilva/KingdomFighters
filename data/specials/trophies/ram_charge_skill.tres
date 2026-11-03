@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_368a8"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_5wvwh"]
+
+[sub_resource type="Resource" id="Resource_fexy4"]
+script = ExtResource("1_368a8")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_5wvwh")
+id = &"ram_charge_skill"
+display_name = "Ram Charge"
+description = "Lowers his shoulder and charges the length of the room, knocking down whatever is in the way."
+startup = 17
+active = 16
+recovery = 26
+stamina_cost = 12
+damage = 16
+hitstun = 42
+blockstun = 16
+poise = 2
+hitstop = 16
+reach = 50
+half_width = 58
+own_scaling = SubResource("Resource_fexy4")
+is_special = true
+mana_cost = 35
+trophy = true
+push_distance = 90
+push_frames = 10
+move_distance = 420
+move_start = 17
+move_frames = 16

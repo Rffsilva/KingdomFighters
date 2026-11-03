@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="1_71rbd"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_43afw"]
+[ext_resource type="Resource" path="res://data/bosses/wyrm/wing_gust_projectile.tres" id="3_2yqjv"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_uwfwr"]
+
+[sub_resource type="Resource" id="Resource_pwmv1"]
+script = ExtResource("2_43afw")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_uwfwr")
+id = &"wing_gust_skill"
+display_name = "Wing Gust"
+description = "Beats his wings: a cold gust rolls down the line and slows whoever it hits."
+startup = 15
+active = 4
+recovery = 19
+stamina_cost = 12
+damage = 10
+hitstun = 30
+blockstun = 14
+poise = 1
+hitstop = 12
+own_scaling = SubResource("Resource_pwmv1")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_2yqjv")
+hit_status = ExtResource("1_71rbd")
+trophy = true

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="1_u7s6s"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_bkrnw"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_0b206"]
+
+[sub_resource type="Resource" id="Resource_2tjvg"]
+script = ExtResource("2_bkrnw")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_0b206")
+id = &"ground_pound_skill"
+display_name = "Ground Pound"
+description = "Brings both fists down: the floor heaves in a wide ring and staggers everything in it."
+startup = 18
+active = 6
+recovery = 22
+damage = 23
+hitstun = 42
+blockstun = 16
+poise = 3
+hitstop = 16
+area_radius = 132
+own_scaling = SubResource("Resource_2tjvg")
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("1_u7s6s")
+trophy = true
+invulnerable_frames = 18
+push_distance = 70
+push_frames = 10

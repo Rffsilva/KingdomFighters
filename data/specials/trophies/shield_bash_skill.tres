@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="1_1dqm8"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_8jbcx"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_lyykr"]
+
+[sub_resource type="Resource" id="Resource_5xqkx"]
+script = ExtResource("2_8jbcx")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_lyykr")
+id = &"shield_bash_skill"
+display_name = "Shield Bash"
+description = "Slams the shield into whoever is in front of him: slow, and it staggers."
+startup = 10
+active = 6
+recovery = 23
+stamina_cost = 12
+damage = 18
+hitstun = 42
+blockstun = 16
+poise = 2
+hitstop = 16
+reach = 62
+half_width = 56
+own_scaling = SubResource("Resource_5xqkx")
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("1_1dqm8")
+trophy = true
+push_distance = 70
+push_frames = 10

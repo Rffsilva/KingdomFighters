@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_3gmvq"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_0mf6p"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_snutp"]
+
+[sub_resource type="Resource" id="Resource_en1ir"]
+script = ExtResource("2_0mf6p")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_snutp")
+id = &"molten_slam_skill"
+display_name = "Molten Slam"
+description = "Drives the hammer into the floor: a ring of fire around him after a long wind-up, and whoever it touches burns."
+startup = 18
+active = 6
+recovery = 21
+damage = 21
+hitstun = 40
+blockstun = 16
+poise = 3
+hitstop = 16
+area_radius = 125
+own_scaling = SubResource("Resource_en1ir")
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("1_3gmvq")
+trophy = true
+invulnerable_frames = 18
+push_distance = 70
+push_frames = 10

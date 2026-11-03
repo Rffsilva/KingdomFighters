@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="1_drxeq"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_kuk65"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/ice_shards_projectile.tres" id="3_6y0w5"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_fxlh3"]
+
+[sub_resource type="Resource" id="Resource_xwils"]
+script = ExtResource("2_kuk65")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_fxlh3")
+id = &"ice_shards_skill"
+display_name = "Ice Shards"
+description = "Beats her wings and throws a spray of ice down the line: it chills whoever it hits."
+startup = 15
+active = 4
+recovery = 19
+stamina_cost = 12
+damage = 11
+hitstun = 30
+blockstun = 14
+poise = 1
+hitstop = 12
+own_scaling = SubResource("Resource_xwils")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_6y0w5")
+hit_status = ExtResource("1_drxeq")
+trophy = true

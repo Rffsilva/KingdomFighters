@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_sle15"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_lhps7"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_im615"]
+
+[sub_resource type="Resource" id="Resource_o7epp"]
+script = ExtResource("2_lhps7")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_im615")
+id = &"fire_breath_skill"
+display_name = "Fire Breath"
+description = "Draws a deep breath, then burns a long cone in front of him. Slow to start, and whoever it hits burns."
+startup = 18
+active = 20
+recovery = 24
+damage = 24
+hitstun = 40
+blockstun = 18
+poise = 3
+hitstop = 14
+reach = 240
+half_width = 70
+own_scaling = SubResource("Resource_o7epp")
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("1_sle15")
+trophy = true
+invulnerable_frames = 18
+push_distance = 40
+push_frames = 8

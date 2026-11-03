@@ -21,6 +21,10 @@ const OUT := "res://data/skill_quests.json"
 ## the Ascension theme, learned by using your Super FORM_USES times (about an
 ## hour of play at 0.5 a minute).
 const TRANSFORMATIONS := "res://tools/gen_transformations.gd"
+## The race and boss Skills (tools/gen_trophy_skills.gd): a theme per race
+## (kills of that race), and one Boss trophies theme whose steps each have
+## their own counter (that boss defeated) and line. The same for everyone.
+const TROPHIES := "res://data/trophy_skills.json"
 const FORM_USES := 30
 const MINUTES := [5, 15, 15]
 const LATER_MINUTES := 30
@@ -52,7 +56,8 @@ func _init() -> void:
 	var archetypes: ArchetypeList = load(ARCHETYPES)
 	var neutral: Array[ActionData] = []
 	for a in catalog.specials + catalog.supers:
-		if a != null and not a.has_requirements():
+		# The race and boss Skills have themes of their own (TROPHIES).
+		if a != null and a.is_body_skill():
 			neutral.append(a)
 	var out := {}
 	for arch in archetypes.archetypes:
@@ -96,6 +101,7 @@ func _init() -> void:
 				steps.append({"skill": list[i].resource_path, "count": count})
 			themes.append({"id": t.id, "name": t.name, "family": t.family, "counter": t.counter,
 				"text": t.text, "steps": steps})
+		themes.append_array(_trophy_themes())
 		out[String(arch.id)] = themes
 	var f := FileAccess.open(OUT, FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "\t", false) + "\n")
@@ -147,3 +153,17 @@ static func _form_of(archetype: String) -> String:
 		if row[1] == archetype:
 			return "res://data/supers/forms/%s.tres" % row[0]
 	return ""
+
+
+static func _trophy_themes() -> Array:
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(TROPHIES))
+	var out := []
+	for r in data.races:
+		out.append({"id": "race_" + str(r.race), "name": str(r.name), "family": "Race", "counter": "kills_" + str(r.race),
+			"text": "Defeat %d " + str(r.name), "steps": r.steps})
+	var steps := []
+	for b in data.bosses:
+		steps.append({"skill": b.skill, "count": 1, "counter": "boss_" + str(b.unit), "text": "Defeat " + str(b.name)})
+	out.append({"id": "bosses", "name": "Boss trophies", "family": "Boss", "counter": "", "text": "Defeat the boss",
+		"steps": steps})
+	return out
