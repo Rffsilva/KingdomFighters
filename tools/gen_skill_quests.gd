@@ -18,14 +18,16 @@ const OUT := "res://data/skill_quests.json"
 
 ## Minutes of play each step adds: the 1st, 2nd and 3rd, then every later one.
 ## The archetypes' transformations (3-bar Supers, tools/gen_transformations.gd):
-## the Ascension theme, learned by using your Super FORM_USES times (about an
-## hour of play at 0.5 a minute).
+## the Ascension theme, learned by using your Super FORM_USES times: about 17
+## hours of dungeon play at 0.5 a minute, what reaching 122 in a stat takes
+## (a level 30 character), so the quest and the stats arrive together; Survivor
+## runs count a quarter.
 const TRANSFORMATIONS := "res://tools/gen_transformations.gd"
 ## The race and boss Skills (tools/gen_trophy_skills.gd): a theme per race
 ## (kills of that race), and one Boss trophies theme whose steps each have
 ## their own counter (that boss defeated) and line. The same for everyone.
 const TROPHIES := "res://data/trophy_skills.json"
-const FORM_USES := 30
+const FORM_USES := 500
 const MINUTES := [5, 15, 15]
 const LATER_MINUTES := 30
 ## Proposed: how often each counter grows, per minute of dungeon play.
