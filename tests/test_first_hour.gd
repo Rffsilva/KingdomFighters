@@ -61,7 +61,7 @@ func _test_stop_reveal() -> void:
 	quest.quests_done.append("crypt_1")
 	_check(not StopReveal.is_open(&"gemsmith", quest), "the Crypt's first floor does not open the Gemsmith")
 	quest.quests_done.append("first_loot")
-	_check(StopReveal.is_open(&"gemsmith", quest), "the first chest opens the Gemsmith")
+	_check(StopReveal.is_open(&"gemsmith", quest), "the first loot opens the Gemsmith")
 	quest.quests_done.append("first_gem")
 	_check(StopReveal.is_open(&"blacksmith", quest), "the first gem opens the Celestial Blacksmith")
 	_check(StopReveal.is_open(&"kingdom_bank", _sheet(3)), "level 3 opens the Kingdom Bank")
