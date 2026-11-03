@@ -181,7 +181,7 @@ func _ready() -> void:
 	words.add_child(_detail_name)
 	_detail = Label.new()
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		words.add_child(_detail)
+	words.add_child(_detail)
 	_req_row = HBoxContainer.new()
 	_req_row.add_theme_constant_override("separation", 12)
 	words.add_child(_req_row)
