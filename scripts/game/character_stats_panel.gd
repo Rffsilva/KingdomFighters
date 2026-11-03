@@ -30,10 +30,7 @@ func show_rows(rows: Array[Dictionary]) -> void:
 			grid.columns = 3
 			grid.add_theme_constant_override("h_separation", 8)
 			add_child(grid)
-		var name_label := _label(row.label, STYLE.bone, HORIZONTAL_ALIGNMENT_LEFT)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.clip_text = true
-		grid.add_child(name_label)
+		grid.add_child(name_cell(row, 14))
 		grid.add_child(_label(CharacterStats.format(row.value, row.fmt), STYLE.grace_pale, HORIZONTAL_ALIGNMENT_RIGHT))
 		var tint := STYLE.buff_up if row.mood > 0 else STYLE.buff_down if row.mood < 0 else STYLE.bone
 		var change := _label(row.delta_text, tint, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -48,3 +45,25 @@ func _label(text: String, color: Color, align: HorizontalAlignment) -> Label:
 	l.add_theme_font_size_override("font_size", 14)
 	l.add_theme_color_override("font_color", color)
 	return l
+
+
+## A row's name cell: plain text, or for a stat its icon and color with what its
+## points count as after diminishing returns (2026-11-03).
+static func name_cell(row: Dictionary, size := 14) -> Control:
+	var text: String = row.label
+	if row.get("note", "") != "":
+		text += "  (%s)" % row.note
+	var stat: int = row.get("stat", -1)
+	var cell: Control
+	if stat >= 0:
+		cell = StatMarks.named(stat, text, 0.0)
+		cell.tooltip_text = "%s: %d points" % [row.label, row.value]
+	else:
+		var l := Label.new()
+		l.text = text
+		l.clip_text = true
+		l.add_theme_font_size_override("font_size", size)
+		l.add_theme_color_override("font_color", STYLE.bone)
+		cell = l
+	cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return cell
