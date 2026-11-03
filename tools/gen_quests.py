@@ -94,11 +94,12 @@ q(M, "forge", "merge", "Merge three into one",
 
 # --- Skills and the Bank ---
 q(M, "skills", "level_3", "Level 3",
-  "Every Skill pick at a level-up learns a Skill or upgrades one. Reach level 3.", "Dungeons and Survivor mode.",
+  "Every level gives 6 stat points to spend at the Trainer. Reach level 3.", "Dungeons and Survivor mode.",
   "level", "", 3, 100)
-q(M, "skills", "first_upgrade", "Upgrade a Skill",
-  "Spend a Skill pick on an upgrade: each Skill has a tree of tier I, tier II and a Mutation.",
-  "The Trainer's level-up pages.", "upgrades", "", 1, 150)
+# (The id stays from the Skill upgrade quest it replaced, 2026-11-03.)
+q(M, "skills", "first_upgrade", "Shape your Super",
+  "Change your Super's modifiers: each Super has 6, the first one free, each further one a bar more and harder hitting.",
+  "The Armory's Skills tab, on the Super slot.", "flag", "super_mod_set", 1, 150)
 q(M, "skills", "visit_bank", "Meet the Kingdom Bank",
   "The Bank stores 200 pieces, kept in the Kingdom and shared with friends in an Online Kingdom.",
   "The strongroom east of the Blacksmith's counter.", "flag", "visit_bank", 1, 50)
@@ -122,9 +123,9 @@ q(M, "arena", "arena_6", "Two acts",
 # --- The Graveyard ---
 q(M, "graveyard", "level_6", "Level 6", "Reach level 6. The Graveyard is recommended from here.", "",
   "level", "", 6, 150)
-q(M, "graveyard", "full_tree", "A full tree",
-  "Take all three upgrades of one Skill: tier I, tier II and a Mutation.",
-  "Skill picks come at levels 3, 5, 6, 9, 10...: three on one Skill needs level 6. The Trainer resets a tree for free.", "tree", "", 3, 250)
+q(M, "graveyard", "full_tree", "A full gauge",
+  "Carry three modifiers on your Super: it costs the whole gauge and hits much harder.",
+  "The Armory's Skills tab, on the Super slot.", "mods", "", 3, 250)
 q(M, "graveyard", "graveyard_1", "Into the Graveyard",
   "Clear floor 1 of the Graveyard, the skeletons' dungeon. Skeletons rise again unless a hit breaks their bones.",
   "The Gatekeeper opens it once the Crypt's boss is beaten.", "floors", "graveyard", 1, 200)
@@ -196,7 +197,7 @@ q(M, "roost", "roost_3", "Beat the dragon boss", "Clear floor 3 of the Dragon's 
   "floors", "dragons_roost", 3, 900, (5, 2, 1))
 q(M, "roost", "level_30", "Level 30", "Reach level 30, the peak.", "", "level", "", 30, 1000)
 q(M, "roost", "spend_30", "Spend every level",
-  "Spend all your stat points and Skill picks at the Trainer.", "The Trainer.", "spent", "", 30, 300)
+  "Spend all your stat points at the Trainer.", "The Trainer.", "spent", "", 30, 300)
 
 # --- Maxed out ---
 q(M, "legend", "worn_plus_9", "Everything at +9",

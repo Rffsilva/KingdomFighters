@@ -22,7 +22,7 @@ static func report(sheet: CharacterSheet) -> Array[Dictionary]:
 	out.append(_line("Skills", empty.is_empty(),
 		"%d slot%s empty with a Skill to put in" % [empty.size(), "" if empty.size() == 1 else "s"], true))
 	out.append(_line("Level", not sheet.has_pending(),
-		"points or a Skill pick wait at the Trainer", false))
+		"stat points wait at the Trainer", false))
 	return out
 
 

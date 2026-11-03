@@ -932,6 +932,7 @@ func toggle_mod(sup: ActionData, id: String) -> bool:
 			return false
 		carried.append(id)
 	sheet.set_mod_picks(sup, carried)
+	sheet.note_quest("super_mod_set")
 	roster.save()
 	if visible:
 		_refresh(false)

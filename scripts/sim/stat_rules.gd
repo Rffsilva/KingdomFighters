@@ -47,31 +47,6 @@ extends Resource
 ## some gauge (decided 2026-10-18).
 @export var super_gain_percent_at_first_level := 175
 
-@export_group("Skill unlocks")
-## A new Special or Super is offered every this many levels (see
-## docs/design/skills.md): levels 3, 6, ... for Specials, 5, 10, ... for
-## Supers (the old Ultimates are among the Supers since skill rework 2).
-@export var special_every_levels := 3
-@export var super_every_levels := 5
-## How many Skills each offer shows; the player picks one.
-@export var offer_choices := 3
-## The offer weight of a Skill with no stat requirements (the Neutral body
-## Skills, decided 2026-10-16): always this, whatever the character's stats.
-@export var free_skill_weight := 1
-## Offers look ahead (decided 2026-10-18): a Skill can be offered while the
-## character is at most this many stat points short of its requirements
-## (all its required stats added up: 3 levels of 3 points).
-@export var offer_lookahead_points := 9
-## Raffle tickets a Skill loses per stat point the character is short of.
-@export var offer_missing_point_penalty := 2
-## A Skill whose purpose none of the Skills the character already knows has
-## (docs/design/skill-purposes.md) gets this percent of its raffle tickets
-## (**Proposed**, 2026-10-27), so a kit gets variety. 100 turns it off.
-@export var offer_new_purpose_percent := 150
-## Rerolls of an offer, for a character's whole life, per kind.
-@export var special_rerolls := 5
-@export var super_rerolls := 2
-
 @export_group("Weapons")
 ## Two-handed weapons get this percent of their scalings (120 = +20%).
 @export var two_handed_scaling_percent := 120

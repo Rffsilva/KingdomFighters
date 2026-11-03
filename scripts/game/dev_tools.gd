@@ -22,7 +22,7 @@ static func enabled() -> bool:
 
 
 ## Sets `sheet` to level `lvl` (1 to the maximum) with no XP toward the next.
-## Going up leaves the new levels' stat points and Skill picks waiting at the
+## Going up leaves the new levels' stat points waiting at the
 ## Trainer, as a real level-up does; going down drops the pending ones.
 static func set_level(sheet: CharacterSheet, lvl: int, rules: StatRules) -> void:
 	lvl = clampi(lvl, 1, rules.max_level)

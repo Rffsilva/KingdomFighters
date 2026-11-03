@@ -184,10 +184,9 @@ static func _skills(c: SimConfig, h: Color) -> String:
 [b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _super_mods() + _purposes() + _upgrades()
 
 
-## Skill upgrades (data/skill_upgrades.json).
+## Where Skills come from (skill rework 2 step 3, 2026-11-03).
 static func _upgrades() -> String:
-	var text := "\n[b]Upgrades[/b]: every Skill has a tree of 3 tiers. Pick one of two at tier I, one of the two that branch from it at tier II, then one of two Mutations. The Trainer takes a tree back for free so you can spend its picks again. Upgrades stay with the Skill, and its card shows what each one changes in that Skill's own numbers."
-	return text
+	return "\n[b]Your Skills[/b]: a new character starts with its archetype's kit, 2 Specials and a Super ready whatever their stat requirements. Levels give stat points only: new Skills will come from Skill quests. Skills are not upgraded at level-ups any more (Survivor runs still offer upgrade cards, for that run only); a Super has its modifiers instead."
 
 
 ## The Skill purposes (data/skill_purposes.json): one line each.
@@ -466,7 +465,7 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 		ranks.append("%s %d" % [String(rank).capitalize(), x.rank_xp_per_level[rank]])
 	return _section("Dungeons, experience and chests", h, "Dungeons are where you earn experience and loot, and the Armory and the Kingdom Bank keep what you win.") + """The courtyard's Dungeon door leads to the gate hall, where the [b]Gatekeeper[/b] picks a dungeon, its [b]level[/b] (the layout and which monsters appear) and the [b]monster level[/b] (how strong they are; the party's average unless you change it). In Online mode everyone standing in the hall goes down together (four at most): you all play the same dungeon, each with your own chest and experience.
 [b]Experience[/b]: every kill gives XP, the monster's rank times its level (%s per level; a mini-boss is worth %d%%), shared evenly by the whole party. It changes by %d%% for each level the monster is above you (or below), never under %d%% or over %d%%. You keep the XP of kills even if you fall. Going from level L to L + 1 takes %d x L XP, up to level %d.
-[b]Level up[/b]: when XP raises your level, visit the [b]Trainer[/b] at his rack in your castle's courtyard (west of the Armory): he has three buttons: [b]Level stats[/b] (%d points a level), [b]Level specials[/b] (a pick every %d levels) and [b]Level supers[/b] (every %d), each showing how many you have waiting.
+[b]Level up[/b]: when XP raises your level, visit the [b]Trainer[/b] at his rack in your castle's courtyard (west of the Armory): [b]Level stats[/b] spends the %d stat points of each level (levels give stats only: Skills come with your archetype's starting kit and, later, from Skill quests).
 [b]Reset points[/b]: the Trainer also takes back every stat point you have spent so you can spend them all again however you like. It is free for now, and the Skills you have learned are never taken back (one whose stats you no longer meet stays locked until you meet them).
 [b]The exit gate[/b]: once the monsters of the last room are dead, the giant gate at the end of the room opens. Walk out through it (stand at it and press Use, or leave from the menu) and the run's loot is paid out; when you arrive in the courtyard a [b]loot summary[/b] shows everything you got. Survivor mode and the Arena end the same way. The loot holds gear, jewels, a gem and gold, goes to your [b]Armory[/b], which has no limit and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
 [b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.
@@ -477,7 +476,7 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 [b]The Kingdom Bank[/b] is a stone strongroom in your castle's courtyard, east of the Celestial Blacksmith's counter, for what you don't want (%d pieces, gear only, no gold). In a Kingdom on the game server it belongs to the Kingdom: every member puts pieces in and takes them out of the same bank, and the server moves each piece, so two members can't take the same one. In your own castle it is yours, shared by your characters. Pieces move between it and your [b]Armory[/b], one press each; a full chest keeps the piece where it was, and nothing is sold. The Armory is the account's, the Kingdom Bank is the Kingdom's.""" % [
 		", ".join(ranks), x.mini_boss_percent, x.difference_percent_per_level, x.difference_min_percent,
 		x.difference_max_percent, x.xp_to_next_per_level, r.max_level,
-		r.stat_points_per_level, r.special_every_levels, r.super_every_levels, x.chest_xp_per_level,
+		r.stat_points_per_level, x.chest_xp_per_level,
 		CHEST_CONFIG.kingdom_capacity]
 
 

@@ -28,8 +28,8 @@ extends Resource
 ## archetype has its tier 1 set, the Light tier of its armor type stands in.
 @export var armor: Array[ArmorData] = [null, null, null, null]
 
-## The starter shelf: the Skills a new character picks its first kit from, 2 of
-## the Specials and 1 of the Supers (tools/gen_starter_kits.py). They ignore
+## The starter shelf: the Skills a new character's fixed kit comes from
+## (`fixed_kit`: 2 of the Specials and the first Super) (tools/gen_starter_kits.py). They ignore
 ## their stat requirements (CharacterSheet.starter); the Supers are 1-bar
 ## Neutral body Skills, which have none.
 @export var starter_specials: Array[ActionData] = []
@@ -39,6 +39,21 @@ extends Resource
 ## The shelf of `kind`.
 func shelf(kind: int) -> Array[ActionData]:
 	return [starter_specials, starter_supers][kind]
+
+
+## The fixed starting kit (skill rework 2 step 3, 2026-11-03): the first 2
+## Specials of the shelf the weapons in `hands` (CharacterSheet.hands) can use,
+## then any others to fill, and the first Super. Specials, Specials, Super.
+func fixed_kit(hands: Array = []) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for usable_only in [true, false]:
+		for s in starter_specials:
+			if out.size() < 2 and s not in out and (not usable_only or hands.is_empty() or CharacterSheet.usable(s, hands)):
+				out.append(s)
+	while out.size() < 2:
+		out.append(null)
+	out.append(starter_supers[0] if not starter_supers.is_empty() else null)
+	return out
 
 
 ## Every starting item: weapons (the archetype's, or `picked` ones), then
