@@ -16,6 +16,10 @@ const MANIFEST := "res://data/skill_pools.json"
 const KINDS := ["special", "super", "ultimate"]
 ## The big Supers a level 30 character learned (one every 10 levels, when they were Ultimates).
 const BIG_SUPER_PICKS := 3
+## The Specials and Supers a level 30 character learned when levels gave Skill
+## picks (one every 3 and 5 levels, until skill rework 2 step 3): what a pool is sized for.
+const SPECIAL_PICKS := 10
+const SUPER_PICKS := 6
 ## A weapon of each Skill type, by ActionData.WeaponClass.
 const WEAPONS := {
 	1: preload("res://data/weapons/war_hammer/war_hammer.tres"),
@@ -176,8 +180,7 @@ func _hits_dummy(skill: ActionData, gap: int) -> bool:
 # --- Tests ---
 
 func test_every_archetype_has_four_times_its_picks() -> void:
-	var picks := {"special": RULES.max_level / RULES.special_every_levels,
-		"super": RULES.max_level / RULES.super_every_levels, "ultimate": BIG_SUPER_PICKS}
+	var picks := {"special": SPECIAL_PICKS, "super": SUPER_PICKS, "ultimate": BIG_SUPER_PICKS}
 	for archetype in ARCHETYPE_STATS:
 		if not _pools.has(archetype):
 			continue

@@ -17,7 +17,7 @@ const JEWEL_NAMES := ["Power", "Chance", "Chaos"]
 const NO_TRACK := "none"
 
 ## What a quest measures (its `goal`).
-const GOALS := ["level", "spent", "floors", "flag", "tutorial", "tour", "upgrades", "tree", "armory", "bank",
+const GOALS := ["level", "spent", "floors", "flag", "tutorial", "tour", "mods", "armory", "bank",
 	"geared", "gear_level", "worn_tier", "worn_level", "worn_gems", "worn_full"]
 
 
@@ -245,12 +245,11 @@ static func value(sheet: CharacterSheet, quest: Quest, ctx: Context) -> int:
 			return 1 if p.y > 0 and p.x >= p.y else 0
 		"tour":
 			return 1 if ctx.tour.y > 0 and ctx.tour.x >= ctx.tour.y else 0
-		"upgrades":
-			return sheet.upgrades_picked()
-		"tree":
+		"mods":
+			# The most modifiers a Super of the character carries (its first by default).
 			var most := 0
-			for key in sheet.upgrades:
-				most = maxi(most, sheet.upgrades[key].size())
+			for a in sheet.supers:
+				most = maxi(most, sheet.mod_picks(a).size())
 			return most
 		"armory":
 			return ctx.chest.pieces.size()

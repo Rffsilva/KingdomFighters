@@ -74,7 +74,7 @@ Only the touchpoints beyond "Always". Each kind's `create-*` skill, where there 
 
 **Setting or control**: the Settings page, defaults and saved value, the three input methods, the touch layout, the gamepad presets, `test_input_bindings`.
 
-**Stat or rule in `StatRules`**: every number stays a variable, the readouts (character sheet, Defense readout), the Glossary, the Skill requirement display, level-up offers, soldier scaling and `tests/test_combat_sim.gd`.
+**Stat or rule in `StatRules`**: every number stays a variable, the readouts (character sheet, Defense readout), the Glossary, the Skill requirement display, soldier scaling and `tests/test_combat_sim.gd`.
 
 ## Keeping this checklist true
 If you add a system that other new things must hook into, or a test that fails for missing content, add a line here and to the matching kind, in the same PR.

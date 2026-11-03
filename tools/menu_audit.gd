@@ -149,9 +149,6 @@ func run() -> void:
 			screen._start_stats(0)
 			await process_frame
 			await dump("stats", screen._body)
-			screen._show_offer(CharacterSheet.Kind.SPECIAL)
-			await process_frame
-			await dump("offer", screen._body)
 			screen._show_weapons()
 			await process_frame
 			await dump("weapons", screen._body)

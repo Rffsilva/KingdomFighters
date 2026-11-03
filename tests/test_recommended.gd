@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests for the recommended level-up and Equip best (2026-11-02):
 ## the archetype stat spread, the Recommended button and Auto-spend at the
-## Trainer, the starred Skill offer, GearBest's rule, the Armory's Equip best
+## Trainer, GearBest's rule, the Armory's Equip best
 ## and Wearable only, and auto equip of a bare slot from a run's loot. Run with:
 ##   godot --headless --path . --script res://tests/test_recommended.gd
 
@@ -20,7 +20,6 @@ func _init() -> void:
 	await process_frame
 	_test_spread()
 	await _test_trainer()
-	_test_star()
 	_test_rule()
 	await _test_equip_best()
 	DirAccess.remove_absolute(TEST_ACCOUNT)
@@ -122,28 +121,6 @@ func _test_trainer() -> void:
 	_check(screen._draft.spent_points() == 0 and screen._points_left() == CharacterSheet.points_at(saved.picked(), StatRules.new()),
 		"Reset points still takes every point back")
 	screen.queue_free()
-
-
-func _test_star() -> void:
-	var wiz := _fighter(&"wizard")
-	wiz.stats[1] = 100
-	var s := wiz.fighter_stats()
-	var intel: ActionData = null
-	var neutral: ActionData = null
-	for a in load("res://data/training_catalog.tres").specials:
-		if intel == null and a.requires_intelligence > 0 and a.requires_strength == 0 and a.requires_speed == 0 \
-				and a.requires_dexterity == 0 and a.requires_spirit == 0 and SkillOffers.missing_points(a, s) == 0:
-			intel = a
-		if neutral == null and not a.has_requirements():
-			neutral = a
-	_check(intel != null and neutral != null, "found an Intelligence Skill and a Neutral one")
-	if intel == null or neutral == null:
-		return
-	var offer: Array[ActionData] = [neutral, intel]
-	_check(RecommendedBuild.starred(offer, s, &"wizard") == intel, "the Wizard's offer stars its Intelligence Skill")
-	var offer2: Array[ActionData] = [neutral]
-	_check(RecommendedBuild.starred(offer2, s, &"wizard") == null, "an offer of Neutral Skills stars none")
-	_check(RecommendedBuild.starred(offer, s, &"barbarian") == null, "a Skill the build has no share for is not starred")
 
 
 func _armor(slot: int, tier: int) -> ArmorData:

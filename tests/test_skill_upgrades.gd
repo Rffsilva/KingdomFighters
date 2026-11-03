@@ -18,8 +18,6 @@ func _init() -> void:
 	_test_sheet()
 	_test_starter_kits()
 	_test_codec()
-	_test_respec()
-	_test_view()
 	if _failures.is_empty():
 		print("test_skill_upgrades: all passed")
 		quit(0)
@@ -96,7 +94,6 @@ func _test_sheet() -> void:
 	_check(not c.pick_upgrade(FIREBALL, "a1"), "tier II can't be picked first")
 	_check(c.pick_upgrade(FIREBALL, "a") and c.pick_upgrade(FIREBALL, "a2") and c.pick_upgrade(FIREBALL, "a2m"), "three picks finish a tree")
 	_check(not c.can_upgrade(FIREBALL) and not c.pick_upgrade(FIREBALL, "b"), "a finished tree takes no more")
-	_check(c.upgrades_picked() == 3, "the picks are counted")
 	var back := CharacterSheet.from_dict(c.to_dict())
 	_check(back.upgrade_picks(FIREBALL) == ["a", "a2", "a2m"], "upgrades are saved")
 	var sent := CharacterSheet.from_code(c.to_code(), StatRules.new())
@@ -104,6 +101,10 @@ func _test_sheet() -> void:
 	var bad := c.to_dict()
 	bad["upgrades"] = {FIREBALL.resource_path: ["a", "b1"], "res://nope.tres": ["a"]}
 	_check(CharacterSheet.from_dict(bad).upgrades.is_empty(), "an impossible path or an unknown Skill is dropped on load")
+	# Saves from before skill rework 2 step 3 drop their upgrade picks.
+	var old := c.to_dict()
+	old.erase("skills_v")
+	_check(CharacterSheet.from_dict(old).upgrades.is_empty(), "an old save's upgrade picks are dropped")
 	var stranger := CharacterSheet.new()
 	_check(not stranger.pick_upgrade(FIREBALL, "a"), "an unknown Skill can't be upgraded")
 	# A fighter wears the upgraded copy.
@@ -129,13 +130,14 @@ func _test_starter_kits() -> void:
 				# The Supers are Neutral body Skills: no more stats than level 1 has.
 				if kind > 0:
 					_check(not skill.has_requirements(), "%s's starter %s needs no stats" % [a.id, skill.id])
-		var kit: Array[ActionData] = [a.starter_specials[0], a.starter_specials[1], a.starter_supers[0]]
-		c.start_kit(kit)
+		var kit: Array[ActionData] = a.fixed_kit(hands)
+		_check(not kit.has(null) and kit[0] != kit[1], "%s's fixed kit is 2 Specials and a Super" % a.id)
+		c.start_fixed_kit(a)
 		var s := c.to_preset(CATALOG.presets, BASE)
 		# (Skills that resonate come baked: compare their files.)
 		_check(s.specials[0].data_path() == kit[0].resource_path and s.specials[1].data_path() == kit[1].resource_path
 				and s.supers[0].data_path() == kit[2].resource_path,
-			"%s starts with the kit it picked" % a.id)
+			"%s starts with its fixed kit" % a.id)
 		_check(c.level == 1 and kit.all(func(k: ActionData): return CharacterSheet.meets(k, c.fighter_stats())),
 			"%s's starter Skills ignore their requirements at level 1" % a.id)
 		var back := CharacterSheet.from_dict(c.to_dict())
@@ -152,62 +154,3 @@ func _test_codec() -> void:
 	_check(again != null and again.damage == baked.damage and again.projectile.speed == baked.projectile.speed
 		and again.data_path() == FIREBALL.resource_path, "and is rebuilt the same")
 	_check(back["plain"] == FIREBALL, "a plain Skill still travels by its path")
-
-
-## A tree can be taken back for free and its picks spent again.
-func _test_respec() -> void:
-	var c := CharacterSheet.new()
-	c.specials.append(FIREBALL)
-	c.pick_upgrade(FIREBALL, "a")
-	c.pick_upgrade(FIREBALL, "a1")
-	_check(c.reset_tree(FIREBALL) == 2 and c.upgrade_picks(FIREBALL).is_empty() and c.upgrade_credits[0] == 2, "resetting a tree frees its picks")
-	_check(c.reset_tree(FIREBALL) == 0, "an empty tree frees nothing")
-	_check(not c.credit_pick(FIREBALL, "a1"), "a freed pick still follows the tree")
-	_check(c.credit_pick(FIREBALL, "b") and c.credit_pick(FIREBALL, "b2") and c.upgrade_credits[0] == 0, "freed picks go into a different branch")
-	_check(not c.credit_pick(FIREBALL, "b2n"), "and run out")
-	var back := CharacterSheet.from_dict(c.to_dict())
-	_check(back.upgrade_credits == c.upgrade_credits and back.upgrade_picks(FIREBALL) == ["b", "b2"], "credits are saved")
-	c.upgrade_credits[0] = 3
-	c.reset_all_trees()
-	_check(c.upgrade_credits[0] == 5 and c.upgrades.is_empty(), "resetting every tree frees them all")
-
-
-## The tree screen has a button per node and marks what can be taken.
-func _test_view() -> void:
-	var c := CharacterSheet.new()
-	c.specials.append(FIREBALL)
-	c.pick_upgrade(FIREBALL, "a")
-	var view := SkillTreeView.new()
-	root.add_child(view)
-	view.setup(c, CharacterSheet.Kind.SPECIAL, true, FIREBALL)
-	_check(view._buttons.size() == 14, "a button for each of the 14 nodes")
-	_check(view._state("a", ["a"]) == "taken" and view._state("a1", ["a"]) == "next" and view._state("b", ["a"]) == "closed"
-		and view._state("b1", ["a"]) == "closed" and view._state("a1m", ["a"]) == "later" and view._state("a2n", ["a", "a1"]) == "closed",
-		"node states: taken, next, closed, later")
-	var rects := {}
-	for id in view._buttons:
-		rects[(view._buttons[id] as Button).position] = true
-	_check(rects.size() == 14, "no two nodes share a place")
-	# Pad navigation: each direction goes where it points.
-	var b: Dictionary = view._buttons
-	var step := func(id: String, dir: String) -> String:
-		var from: Button = b[id]
-		var path: NodePath = from.get("focus_neighbor_" + {"up": "top", "down": "bottom"}.get(dir, dir))
-		var to := from.get_node(path)
-		for k in b:
-			if b[k] == to:
-				return k
-		return "list" if to is Button else "?"
-	_check(not MenuNav.handles(b["a"], "ui_up") and not MenuNav.handles(b["a"], "ui_right"), "tree nodes keep their own arrows")
-	_check(step.call("a", "right") == "a1", "right from a taken tier I goes to its next tier")
-	_check(step.call("a1", "right") == "a1m" and step.call("a1m", "left") == "a1" and step.call("a1", "left") == "a", "right and left walk a branch")
-	_check(step.call("a1m", "down") == "a1n" and step.call("a1n", "up") == "a1m", "mutations go up and down")
-	_check(step.call("a1", "down") == "a2" and step.call("a", "down") == "b", "up and down keep the column")
-	_check(step.call("a1m", "up") == "a1m" and step.call("b2n", "down") == "b2n", "column ends stay put")
-	_check(step.call("a", "left") == "list", "left from tier I returns to the Skill list")
-	var listed: Array = []
-	for child in view._list.get_children():
-		listed.append(child)
-	_check(not listed.is_empty() and not MenuNav.handles(listed[0], "ui_right")
-		and listed[0].get_node(listed[0].focus_neighbor_right) == b["a1"], "right from the list enters the tree at the next pick")
-	view.queue_free()

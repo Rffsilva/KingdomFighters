@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|offer|tree|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab (tab=Presets for the presets);
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -8,8 +8,8 @@ extends SceneTree
 ## every Skill of the archetype's preset learned; sheet: every weapon and
 ## armor icon in its frame, as a contact sheet; skills: every Skill's icon
 ## (add kind=supers for the others; default specials); hud: the
-## Training Room's fight view with its Skill bar; offer: the level-up page
-## that offers a Special; loot: every gem, jewel, potion, the gold coin and status
+## Training Room's fight view with its Skill bar;
+## loot: every gem, jewel, potion, the gold coin and status
 ## effect in its frame; smith_gear, smith_upgrade, smith_gems, smith_chest: the
 ## Gemsmith's tabs for a character with gear, gems and jewels in the pouch;
 ## status: the Training Room's fight view with the player burning; menu: the
@@ -126,12 +126,6 @@ func _initialize() -> void:
 		return
 	if _mode == "sheet" or _mode == "skills" or _mode == "loot":
 		_sheet()
-		return
-	if _mode == "offer" or _mode == "tree":
-		var screen: Control = load("res://scripts/game/characters_screen.gd").new()
-		screen.roster = CharacterRoster.new(SAVE)
-		get_root().add_child(screen)
-		_screen = screen
 		return
 	if _mode == "training" or _mode == "hud" or _mode == "status" or _mode == "dropdown" or _mode == "drops":
 		_room = load("res://scenes/training_room.tscn").instantiate()
@@ -299,30 +293,6 @@ func _process(_delta: float) -> bool:
 		_screen._new_name = "Rex"
 		_screen._show_archetype(2)
 		return false
-	if _frames == 4 and _screen and (_mode == "offer" or _mode == "tree"):
-		var hero := CharacterSheet.new()
-		hero.name = "Rex"
-		hero.level = 9
-		hero.picked_level = 8
-		hero.stats = [20, 15, 0, 0, 0, 0]
-		_screen.roster.slots[1] = hero
-		_screen.roster.save()
-		_screen._start_stats(1)
-		while _screen._points_left() > 0:
-			_screen._change(0, 1, true)
-		_screen._finish_stats()
-	if _frames == 8 and _screen and _mode == "tree":
-		var hero: CharacterSheet = _screen._draft
-		var preset: FighterStats = load("res://data/presets/barbarian_war_hammer.tres")
-		for skill in preset.specials:
-			if skill and skill not in hero.specials:
-				hero.specials.append(skill)
-		hero.set_skills[0] = preset.specials[0]
-		hero.set_skills[1] = preset.specials[1]
-		hero.pick_upgrade(hero.specials[-1], "a")
-		hero.pick_upgrade(hero.specials[-1], "a2")
-		_screen._pending.assign([CharacterSheet.Kind.SPECIAL])
-		_screen._show_upgrade(CharacterSheet.Kind.SPECIAL)
 	if _frames == 3 and _smith:
 		_smith.open(_roster, 0)
 		var acc: AccountChest = _smith.account

@@ -13,10 +13,6 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
-	_test_weight()
-	_test_ranges()
-	_test_roll()
-	_test_unlocks()
 	_test_roster()
 	_test_free_skills()
 	_test_to_preset()
@@ -45,114 +41,6 @@ func _stats(strength: int, intelligence: int, spirit := 0, speed := 0) -> Fighte
 	s.spirit = spirit
 	s.speed = speed
 	return s
-
-
-func _test_weight() -> void:
-	var s := _stats(20, 5)
-	# Met: the character's points in the stats the Skill requires, added up.
-	_check(SkillOffers.weight(_skill(10, 5), s) == 25, "Str / Int Skill weighs Str + Int")
-	_check(SkillOffers.weight(_skill(10, 0), s) == 20, "Str Skill weighs Str")
-	_check(SkillOffers.weight(_skill(0, 0, 10), s) == 0, "Spirit Skill: 10 short, out")
-	# The raffle (2026-10-18): minus 2 tickets per missing point, up to 9 short.
-	_check(SkillOffers.weight(_skill(0, 30), _stats(0, 21)) == 3, "Int 21 for an Int 30 Skill: 21 - 18 = 3")
-	_check(SkillOffers.weight(_skill(0, 31), _stats(0, 21)) == 0, "Int 21 for an Int 31 Skill: 10 short, out")
-	_check(SkillOffers.weight(_skill(0, 24), _stats(0, 15)) == 0, "Int 15 for an Int 24 Skill: 15 - 18, no tickets")
-	# Two stats: the missing points add up (2 + 5 = 7 short).
-	var two := _skill(20, 20)
-	_check(SkillOffers.missing_points(two, _stats(18, 15)) == 7, "Str 18 / Int 15: 7 short of Str 20 / Int 20")
-	_check(SkillOffers.weight(two, _stats(18, 15)) == 33 - 14, "Str 18 / Int 15: 33 - 14 tickets")
-	_check(SkillOffers.weight(two, _stats(15, 15)) == 0, "Str 15 / Int 15: 10 short, out")
-	# The window and the penalty are data.
-	var rules := StatRules.new()
-	rules.offer_lookahead_points = 12
-	rules.offer_missing_point_penalty = 1
-	_check(SkillOffers.weight(_skill(0, 31), _stats(0, 21), rules) == 11, "lookahead 12, penalty 1: 21 - 10")
-
-
-func _test_ranges() -> void:
-	# Weights 20 then 10: the first Skill holds 1 to 20, the second 21 to 30.
-	var s := _stats(20, 10)
-	var list: Array[ActionData] = [_skill(5, 0), _skill(0, 5)]
-	_check(SkillOffers.index_of_roll(list, s, 1) == 0, "roll 1 is the first Skill")
-	_check(SkillOffers.index_of_roll(list, s, 20) == 0, "roll 20 is the first Skill")
-	_check(SkillOffers.index_of_roll(list, s, 21) == 1, "roll 21 is the second Skill")
-	_check(SkillOffers.index_of_roll(list, s, 30) == 1, "roll 30 is the second Skill")
-	# Over many rolls each Skill comes up about as often as its share.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var firsts := 0
-	for i in 3000:
-		if SkillOffers.pick(list, s, rng) == 0:
-			firsts += 1
-	_check(firsts > 1850 and firsts < 2150, "a weight of 20 out of 30 comes up about 2 times in 3 (%d / 3000)" % firsts)
-
-
-func _test_roll() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 1
-	var known: Array[ActionData] = []
-	var strong := _stats(40, 0)
-	for n in 50:
-		var offer := SkillOffers.roll(CATALOG.specials, strong, known, 3, rng)
-		_check(offer.size() == 3, "a Strength character gets 3 Specials")
-		var distinct := {}
-		for skill in offer:
-			distinct[skill] = true
-			_check(SkillOffers.weight(skill, strong) > 0, "%s shares a stat" % skill.display_name)
-			_check(SkillOffers.missing_points(skill, strong) <= 9, "%s is at most 9 points away" % skill.display_name)
-		_check(distinct.size() == offer.size(), "no Skill twice in one offer")
-	# A Str 14 Skill is 4 short of Str 10 (10 - 8 = 2 tickets), a Str 15 one 5
-	# short (no tickets), so with Str 10 only Strength Skills up to 14 can be
-	# drawn, next to the body Skills.
-	var s := _stats(10, 0)
-	var with_needs: Array[ActionData] = []
-	for skill in CATALOG.specials:
-		if skill.has_requirements():
-			with_needs.append(skill)
-	var offer := SkillOffers.roll(with_needs, s, known, 3, rng)
-	var names := offer.map(func(a): return a.display_name)
-	_check(offer.size() == 3, "3 Strength Specials offered at Str 10 (%s)" % [names])
-	for skill in offer:
-		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_dexterity
-			+ skill.requires_spirit == 0, "%s needs Str 14 at most, nothing else" % skill.display_name)
-	for skill in SkillOffers.candidates(with_needs, s, known):
-		_check(skill.requires_strength <= 14 and skill.requires_intelligence + skill.requires_dexterity
-			+ skill.requires_spirit + skill.requires_speed == 0,
-			"%s can be drawn at Str 10 (needs %s)" % [skill.display_name, skill.requirements_text()])
-	# Known Skills aren't offered again.
-	var ground_slam: ActionData = offer[names.find("Ground Slam")]
-	known.append(ground_slam)
-	for n in 20:
-		_check(ground_slam not in SkillOffers.roll(CATALOG.specials, s, known, 3, rng), "known Skill left out")
-	# No points in a stat any Skill requires: the body Skills are still offered,
-	# so a level-up offer is never empty.
-	var dexterous := _stats(0, 0, 0, 10)
-	var body := SkillOffers.roll(CATALOG.specials, dexterous, [], 3, rng)
-	_check(body.size() == 3, "Speed only: 3 body Specials offered (%d)" % body.size())
-	for skill in body:
-		_check(not skill.has_requirements(), "%s requires nothing" % skill.display_name)
-	_check(SkillOffers.roll(CATALOG.supers, dexterous, [], 3, rng).size() == 3, "Speed only: 3 Supers")
-	# A Skill that requires nothing always weighs free_skill_weight (1).
-	var rules := StatRules.new()
-	for skill in body:
-		_check(SkillOffers.weight(skill, dexterous, rules) == rules.free_skill_weight
-			and SkillOffers.weight(skill, strong, rules) == 1, "%s weighs 1" % skill.display_name)
-	rules.free_skill_weight = 5
-	_check(SkillOffers.weight(body[0], strong, rules) == 5, "free_skill_weight is data")
-
-
-func _test_unlocks() -> void:
-	var r := StatRules.new()
-	_check(CharacterSheet.unlocks_at(1, r).is_empty(), "nothing at level 1")
-	_check(CharacterSheet.unlocks_at(3, r) == [CharacterSheet.Kind.SPECIAL], "a Special at level 3")
-	_check(CharacterSheet.unlocks_at(10, r) == [CharacterSheet.Kind.SUPER],
-		"a Super at level 10 (no Ultimate since 2026-11-03)")
-	var totals := [0, 0]
-	for lvl in range(2, r.max_level + 1):
-		for kind in CharacterSheet.unlocks_at(lvl, r):
-			totals[kind] += 1
-	_check(totals == [10, 6], "10 Specials and 6 Supers by level 30 (%s)" % [totals])
-	_check(CharacterSheet.points_at(1, r) == 6 and CharacterSheet.points_at(30, r) == 180, "6 points at level 1, 180 at 30")
 
 
 func _test_roster() -> void:
@@ -200,13 +88,6 @@ func _test_free_skills() -> void:
 	_check(back.specials.size() == 2 and back.supers.is_empty(),
 		"a saved character keeps exactly what it had (%d Specials)" % back.specials.size())
 	_check(CharacterSheet.from_dict(back.to_dict()).to_dict() == back.to_dict(), "loading is stable")
-	# A pending offer drops a Skill it now knows.
-	old.offer_level = 5
-	var other: ActionData = CATALOG.specials.filter(func(a): return a.has_requirements() and a != pick)[0]
-	var pair: Array[ActionData] = [other, back.specials[1]]
-	old.offers = {CharacterSheet.Kind.SPECIAL: pair}
-	var offered := CharacterSheet.from_dict(old.to_dict()).offer_for(5, CharacterSheet.Kind.SPECIAL)
-	_check(offered.size() == 1 and offered[0] == other, "an offered Skill the character was granted is dropped")
 	# The automatic loadout puts Skills with requirements before the free ones.
 	var wielded: WeaponData = null
 	for w in CATALOG.weapons:
@@ -488,49 +369,6 @@ func _test_online(c: CharacterSheet) -> void:
 	online.queue_free()
 
 
-## Rerolls: a limited number per kind for the character's life, each
-## rolling Skills other than the ones shown; the offer and the spent rerolls
-## survive leaving the level halfway.
-func _test_rerolls(screen) -> void:
-	var r: StatRules = screen.rules
-	var c := CharacterSheet.new()
-	c.name = "Rex"
-	c.level = 3
-	c.stats = [20, 15, 0, 0, 0, 0, 0]
-	screen.roster.slots[1] = c
-	screen.roster.save()
-	_check(c.skill_picks_owed(CharacterSheet.Kind.SPECIAL, r) == 1, "level 3 owes one Special pick")
-	screen._start_pick(1, CharacterSheet.Kind.SPECIAL)
-	_check(screen._page == Screen.Page.OFFER, "level 3 offers a Special")
-	var first: Array[ActionData] = screen._offer.duplicate()
-	screen._reroll(CharacterSheet.Kind.SPECIAL)
-	var second: Array[ActionData] = screen._offer.duplicate()
-	_check(screen._draft.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == r.special_rerolls - 1, "a reroll is spent")
-	var overlap := 0
-	for a in second:
-		if a in first:
-			overlap += 1
-	_check(overlap == 0, "a reroll offers other Skills")
-	# Leave and come back: same offer, the reroll still spent.
-	screen._show_slots(1)
-	screen._start_pick(1, CharacterSheet.Kind.SPECIAL)
-	_check(screen._offer == second, "the same offer after leaving the level")
-	_check(screen._draft.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == r.special_rerolls - 1,
-		"leaving doesn't give the reroll back")
-	for i in r.special_rerolls + 2:
-		screen._reroll(CharacterSheet.Kind.SPECIAL)
-	_check(screen._draft.rerolls_used[CharacterSheet.Kind.SPECIAL] == r.special_rerolls, "no more than the limit")
-	screen._picked(screen._offer[0])
-	var saved := CharacterRoster.new(TEST_SAVE)
-	saved.load_saved()
-	var back: CharacterSheet = saved.slots[1]
-	_check(back.level == 3 and back.specials.size() == 1, "level 3 saved with its Special")
-	_check(back.rerolls_left(CharacterSheet.Kind.SPECIAL, r) == 0 and back.offers.is_empty(),
-		"rerolls spent and no offer left after the level")
-	screen.roster.slots[1] = null
-	screen.roster.save()
-
-
 ## The character creator (reworked 2026-10-25): the steps, what each shows,
 ## the always-visible Turn control and the zoom on the face.
 func _test_creator() -> void:
@@ -716,9 +554,6 @@ func _test_create_only() -> void:
 	creator.go_to(CharacterCreator.Step.NAME)
 	creator._name_edit.text = "Online"
 	creator.next()
-	_check(screen._page == Screen.Page.KIT, "Online creation goes on to the first Skills too")
-	for skill in [wizard.starter_specials[0], wizard.starter_specials[1], wizard.starter_supers[0]]:
-		screen._kit_pick(skill)
 	var made: CharacterSheet = screen.roster.slots[2]
 	_check(made != null and made.starter.size() == 3 and made.set_skills.size() == 3, "an Online character has its 3 kit Skills")
 	_check(done[0] == 1, "the lobby is told when it is done")
@@ -752,17 +587,10 @@ func _test_screen() -> void:
 	creator.go_to(CharacterCreator.Step.NAME)
 	creator._name_edit.text = "Bea"
 	creator.next()
-	_check(screen._page == Screen.Page.KIT and screen.roster.slots[0] == null, "Create goes on to the first Skills")
-	_check(screen._kit_archetype == crusader, "from the Crusader's shelf")
-	screen._back_from_kit()
-	_check(screen._page == Screen.Page.CREATOR and screen._creator.visible, "Back goes back to the creator")
-	creator.next()
-	var shelf := [crusader.starter_specials[0], crusader.starter_specials[1], crusader.starter_supers[0]]
-	for skill in shelf:
-		screen._kit_pick(skill)
-	_check(screen._creator == null and screen.roster.slots[0] != null, "the third pick makes the character")
+	_check(screen._creator == null and screen.roster.slots[0] != null, "Create makes the character: no Skill pages")
 	var made: CharacterSheet = screen.roster.slots[0]
-	_check(made.set_skills == shelf and made.skills_chosen and made.starter.size() == 3, "with the kit it picked equipped from level 1")
+	var shelf := crusader.fixed_kit([crusader.weapons[0], crusader.weapons[1]])
+	_check(made.set_skills == shelf and made.skills_chosen and made.starter.size() == 3, "with its archetype's fixed kit equipped from level 1")
 	_check(made.archetype == &"crusader" and made.stat(&"strength") == 3 and made.stat(&"spirit") == 3
 		and made.spent_points() == CharacterSheet.points_at(1, screen.rules), "the Crusader spends level 1's 6 points")
 	_check(made.weapons == crusader.weapons and made.armor == crusader.armor and made.owned == crusader.starting_gear(),
@@ -796,15 +624,6 @@ func _test_screen() -> void:
 		screen._change(0 if turn % 2 == 0 else 3, 1, true)
 		turn += 1
 	screen._finish_stats()
-	for kind in CharacterSheet.Kind.values():
-		screen._start_pick(0, kind)
-		var guard := 0
-		while screen._page == Screen.Page.OFFER and guard < 50:
-			guard += 1
-			for a in screen._offer:
-				_check(SkillOffers.weight(a, screen._draft.fighter_stats(), screen.rules) > 0,
-					"offered %s has raffle tickets" % a.display_name)
-			screen._picked(screen._offer[0] if not screen._offer.is_empty() else null)
 	_check(screen._page == Screen.Page.WEAPONS, "level 30 ends on the weapons page")
 	var s: FighterStats = screen._draft.fighter_stats()
 	for w in CATALOG.weapons:
@@ -843,9 +662,9 @@ func _test_screen() -> void:
 	_check(c != null and c.name == "Bea" and c.level == 30, "level 30 character saved")
 	if c:
 		_check(c.spent_points() == 180, "every stat point spent")
-		# Early offers can be empty: no Skill's requirements met yet.
-		_check(c.specials.size() >= 5 and c.supers.size() >= 3,
-			"Specials and Supers learned (%d, %d)" % [c.specials.size(), c.supers.size()])
+		# Levels give stats only: the kit is still what it knows.
+		_check(c.specials.size() == 2 and c.supers.size() == 1,
+			"levels teach no Skills (%d, %d)" % [c.specials.size(), c.supers.size()])
 	_test_kingdom(screen)
 	# Delete empties the slot.
 	screen._show_delete(0)
@@ -858,7 +677,6 @@ func _test_screen() -> void:
 			child.step(HoldButton.HOLD_SECONDS)
 	saved.load_saved()
 	_check(saved.slots[0] == null, "deleted slot is empty")
-	_test_rerolls(screen)
 	screen.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	_finish()
