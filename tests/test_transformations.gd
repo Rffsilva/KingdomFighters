@@ -45,6 +45,16 @@ func _test_data() -> void:
 			_check(m.light_attack and m.medium_attack and m.heavy_attack and m.unique, "%s swaps the whole Combo and the Unique" % a.id)
 			_check(m.unique.mana_cost == 0 and m.unique.stamina_cost > 0, "%s's Unique costs Stamina, no Mana" % a.id)
 			_check(SuperMods.max_picks(a) == 1, "%s carries only its free modifier" % a.id)
+			# The class's pinnacle Super: level 30 with 4 points a level in its stats.
+			var total := a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit + a.requires_speed
+			_check(total >= 120 and total <= 122, "%s needs a level 30 archetype's stats (%d)" % [a.id, total])
+			# A pure class's pinnacle asks the most of its stat of any Super.
+			if total == a.requires_strength or total == a.requires_intelligence or total == a.requires_dexterity or total == a.requires_spirit:
+				for other in CATALOG.supers:
+					if other != a and not (other.self_buff and other.self_buff.is_form()):
+						for key in ["strength", "intelligence", "dexterity", "spirit"]:
+							if int(a.get("requires_" + key)) > 0:
+								_check(int(other.get("requires_" + key)) <= total, "%s asks more %s than %s, the pinnacle" % [other.id, key, a.id])
 	_check(forms == ARCHETYPES.archetypes.size(), "one transformation per archetype (%d)" % forms)
 
 

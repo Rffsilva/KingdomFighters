@@ -7,7 +7,7 @@
 script = ExtResource("2_ojj7l")
 id = &"champion_of_the_sands"
 display_name = "Champion of the Sands"
-duration = 720
+duration = 900
 poise_bonus = 1
 form_moves = ExtResource("1_ol0es")
-form_damage_percent = 120
+form_damage_percent = 135

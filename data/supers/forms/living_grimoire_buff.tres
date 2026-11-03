@@ -7,7 +7,7 @@
 script = ExtResource("2_n5svy")
 id = &"living_grimoire"
 display_name = "Living Grimoire"
-duration = 720
+duration = 900
 poise_bonus = 1
 form_moves = ExtResource("1_ftuol")
-form_damage_percent = 120
+form_damage_percent = 135

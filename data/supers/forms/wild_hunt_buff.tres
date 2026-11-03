@@ -7,7 +7,7 @@
 script = ExtResource("2_kw6pc")
 id = &"wild_hunt"
 display_name = "Wild Hunt"
-duration = 720
+duration = 900
 poise_bonus = 1
 form_moves = ExtResource("1_0nm55")
-form_damage_percent = 120
+form_damage_percent = 135
