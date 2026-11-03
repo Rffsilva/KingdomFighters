@@ -12,6 +12,12 @@ extends RefCounted
 ## (`save_into`). View side: reads the sim's state and events, never changes them.
 
 var enabled := false
+## The share (percent) of a Skill quest counter this mode adds: Survivor runs
+## set SURVIVOR_SHARE, as their hordes give far more hits, kills and Supers a
+## minute than a dungeon (tools/skill_quest_rates.gd). Bosses met and beaten
+## always count in full.
+var share_percent := 100
+const SURVIVOR_SHARE := 25
 ## The Super's id -> [uses, kills, boss hits].
 var counts := {}
 var _serial := -1
@@ -152,7 +158,7 @@ func save_into(sheet: CharacterSheet) -> bool:
 	if sheet == null or (counts.is_empty() and quest_counts.is_empty()):
 		return false
 	for counter in quest_counts:
-		SkillQuests.add(sheet, counter, int(quest_counts[counter]))
+		SkillQuests.add_share(sheet, counter, int(quest_counts[counter]), share_of(counter))
 	quest_counts.clear()
 	learned.append_array(SkillQuests.learn_earned(sheet))
 	var keys := ["super_use", "super_kill", "super_boss"]
@@ -165,6 +171,13 @@ func save_into(sheet: CharacterSheet) -> bool:
 			sheet.quest_flags[key] = int(sheet.quest_flags.get(key, 0)) + n
 	counts.clear()
 	return true
+
+
+## The share of `counter` this run adds: bosses met and beaten count in full.
+func share_of(counter: String) -> int:
+	if counter.begins_with("boss_") or counter.begins_with("seen_"):
+		return 100
+	return share_percent
 
 
 ## The run's summary line for the Skills learned, "" for none.
