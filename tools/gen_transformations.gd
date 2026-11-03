@@ -14,11 +14,12 @@ const CATALOG := "res://data/training_catalog.tres"
 const POOLS := "res://data/skill_pools.json"
 
 ## Proposed numbers.
-const DURATION := 900 ## 15 seconds
-const FORM_DAMAGE := 135 ## the form's moves hit 35% harder
+const DURATION := 720 ## 12 seconds
+const FORM_DAMAGE := 120 ## the form's moves hit 20% harder
 const UNIQUE_STAMINA := 30 ## the form's Unique costs Stamina, no Mana
 const POISE_BONUS := 1
-## The pinnacle Super of its class (Ricardo, 2026-11-03): needs what a character
+## The pinnacle Super of its class (Ricardo, 2026-11-03: thematically, not
+## the strongest): needs what a character
 ## has at the top level when it puts POINTS_PER_LEVEL a level into its
 ## archetype's damage stats (level 1's START_POINTS included), split between
 ## a hybrid's two.
@@ -95,7 +96,7 @@ func _init() -> void:
 		cast.startup = 14
 		cast.active = 6
 		cast.recovery = 20
-		cast.damage = 20
+		cast.damage = 12
 		cast.hitstun = 40
 		cast.blockstun = 16
 		cast.poise = 4

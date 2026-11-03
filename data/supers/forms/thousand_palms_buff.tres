@@ -7,7 +7,7 @@
 script = ExtResource("2_1xjof")
 id = &"thousand_palms"
 display_name = "Thousand Palms"
-duration = 900
+duration = 720
 poise_bonus = 1
 form_moves = ExtResource("1_6pgn3")
-form_damage_percent = 135
+form_damage_percent = 120

@@ -7,7 +7,7 @@
 script = ExtResource("2_33kv7")
 id = &"jotun_wrath"
 display_name = "Jotun Wrath"
-duration = 900
+duration = 720
 poise_bonus = 1
 form_moves = ExtResource("1_rqft1")
-form_damage_percent = 135
+form_damage_percent = 120
