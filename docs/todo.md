@@ -21,6 +21,12 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
+## Weapon customization (built 2026-11-03, design: [design/weapon-customization.md](design/weapon-customization.md))
+- [ ] **Own arm motions and sounds for the 80 new moves** (they borrow their heavy's or Unique's motion): one per move, by `tools/gen_unique_motions.py`'s approach. **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Balance run for the enders and Uniques** (`tools/weapon_sim.gd` with each pick; the test only keeps damage per frame within 55-160% of the default). **Status:** ask · **Size:** S · **Waiting for:** the user asking (balance runs only on request)
+- [ ] **Weapon Master in the Kingdom tour, the Glossary and a Tutorial line** (he is a stop, not yet a tour card or a Glossary part). **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Race Fighters and presets with picked enders and Uniques** (they play the defaults today). **Status:** on request · **Size:** S · **Waiting for:** the user asking
+
 ## Combat options (built 2026-11-01, design: [design/combat-options.md](design/combat-options.md))
 - [ ] **Combat options follow-ups** (added 2026-11-01, thread "Add Combat options automation and settings tabs"): a Kingdom tour line for the Trainer's Combat options (the Combat Master NPC went 2026-11-02); sync the setting (`combat.cfg`) through the server vault so a signed-in account has it on every device; a Tutorial lesson (the lessons are always manual today); tune the heal threshold (70% Health) and the 460 px range, Proposed.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking

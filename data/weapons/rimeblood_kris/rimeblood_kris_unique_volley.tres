@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/kestrel_knives/spinning_knife.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rimeblood_kris_unique_volley"
+display_name = "Frost Fan"
+kind = 0
+startup = 12
+active = 3
+recovery = 18
+stamina_cost = 18
+damage_percent = 124
+hitstun = 28
+blockstun = 12
+poise = 2
+hitstop = 11
+reach = 180
+half_width = 18
+push_distance = 18
+push_frames = 8
+gatling_slot = 3
+scaling_type = 2
+move_distance = 54
+move_start = 0
+move_frames = 12
+stop_in_range = true
+projectile = ExtResource("2_projectile")
+cone_percent = -1
+area_radius = 0

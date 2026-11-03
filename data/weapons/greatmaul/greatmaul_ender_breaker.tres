@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"greatmaul_ender_breaker"
+display_name = "Anvil Drop"
+kind = 0
+startup = 28
+active = 6
+recovery = 37
+stamina_cost = 32
+damage_percent = 287
+hitstun = 44
+blockstun = 20
+poise = 2
+hitstop = 16
+reach = 78
+half_width = 26
+push_distance = 60
+push_frames = 12
+gatling_slot = 3
+move_distance = 72
+move_start = 0
+move_frames = 28
+stop_in_range = true

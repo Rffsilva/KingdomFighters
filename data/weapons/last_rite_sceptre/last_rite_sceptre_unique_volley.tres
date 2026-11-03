@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/holy_orb_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"last_rite_sceptre_unique_volley"
+display_name = "Judgment Bolt"
+kind = 0
+startup = 18
+active = 2
+recovery = 26
+stamina_cost = 20
+damage_percent = 102
+hitstun = 32
+blockstun = 14
+poise = 2
+hitstop = 12
+reach = 180
+half_width = 22
+push_distance = 24
+push_frames = 8
+gatling_slot = 3
+scaling_type = 3
+move_distance = 56
+move_start = 0
+move_frames = 18
+stop_in_range = true
+projectile = ExtResource("2_projectile")
+cone_percent = -1
+area_radius = 0

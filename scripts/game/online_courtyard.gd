@@ -138,6 +138,12 @@ func use_spot(id: StringName) -> void:
 	if id == &"wardrobe":
 		_visit_wardrobe()
 		return
+	if id == &"weapon_master":
+		# The room goes on while the page is open.
+		touch.release_all()
+		touch.visible = false
+		weapon_master.open(character)
+		return
 	if id == &"helper":
 		# Quests and the tour work in the room; a lesson leaves it (see _on_lesson).
 		tour_active = false

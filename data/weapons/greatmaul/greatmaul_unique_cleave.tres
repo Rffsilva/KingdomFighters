@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"greatmaul_unique_cleave"
+display_name = "Titan Sweep"
+kind = 0
+startup = 24
+active = 6
+recovery = 35
+stamina_cost = 32
+damage_percent = 195
+hitstun = 40
+blockstun = 20
+poise = 2
+hitstop = 16
+reach = 88
+half_width = 46
+push_distance = 40
+push_frames = 12
+gatling_slot = 3
+move_distance = 72
+move_start = 0
+move_frames = 24
+stop_in_range = true
+cone_percent = 100
+area_radius = 0

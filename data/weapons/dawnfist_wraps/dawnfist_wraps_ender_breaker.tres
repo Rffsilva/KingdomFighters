@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dawnfist_wraps_ender_breaker"
+display_name = "Rising Palm"
+kind = 0
+startup = 17
+active = 4
+recovery = 22
+stamina_cost = 20
+damage_percent = 155
+hitstun = 36
+blockstun = 15
+poise = 2
+hitstop = 12
+reach = 20
+half_width = 18
+push_distance = 36
+push_frames = 8
+gatling_slot = 3
+scaling_type = 3
+move_distance = 57
+move_start = 0
+move_frames = 17
+stop_in_range = true

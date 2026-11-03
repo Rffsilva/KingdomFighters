@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponMoveSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_move_set.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/penitent_lash/heavy.tres" id="2_move"]
+[ext_resource type="Resource" path="res://data/weapons/penitent_lash/penitent_lash_ender_breaker.tres" id="3_move"]
+[ext_resource type="Resource" path="res://data/weapons/penitent_lash/penitent_lash_ender_smite.tres" id="4_move"]
+[ext_resource type="Resource" path="res://data/weapons/penitent_lash/penitent_lash_unique.tres" id="5_move"]
+[ext_resource type="Resource" path="res://data/weapons/penitent_lash/penitent_lash_unique_hook.tres" id="6_move"]
+[ext_resource type="Resource" path="res://data/weapons/penitent_lash/penitent_lash_unique_impale.tres" id="7_move"]
+
+[resource]
+script = ExtResource("1_script")
+family = &"penitent_lash"
+display_name = "Penitent's Lash"
+enders = Array[Resource]([ExtResource("2_move"), ExtResource("3_move"), ExtResource("4_move")])
+uniques = Array[Resource]([ExtResource("5_move"), ExtResource("6_move"), ExtResource("7_move")])
+ender_purposes = PackedStringArray("balanced: the weapon's own last hit", "single target: a slower, harder last hit", "damage over time: the last hit sets the target burning")
+unique_purposes = PackedStringArray("a long whip that cuts and bleeds", "control: pulls the target to you", "single target: one long, hard hit")

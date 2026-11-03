@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dawnbreaker_unique_nova"
+display_name = "Sunwheel"
+kind = 0
+startup = 28
+active = 5
+recovery = 32
+stamina_cost = 28
+damage_percent = 145
+hitstun = 42
+blockstun = 17
+poise = 2
+hitstop = 14
+push_distance = 26
+push_frames = 12
+gatling_slot = 3
+move_distance = 21
+move_start = 0
+move_frames = 28
+stop_in_range = true
+reach = 60
+half_width = 22
+area_radius = 96
+cone_percent = -1

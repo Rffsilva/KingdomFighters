@@ -181,6 +181,8 @@ func _physics_process(_delta: float) -> void:
 	if run.tick % SurvivorSave.AUTOSAVE_TICKS == 0:
 		save_run()
 	view.on_step(sim.events)
+	if WeaponMastery.note_events(character, 0, sim.events) > 0:
+		_banner(WeaponMastery.rank_line(character), STYLE.grace)
 	_read_events()
 	view.center_on(sim.fighters[0].pos, 0.2)
 	if _banner_ticks > 0:

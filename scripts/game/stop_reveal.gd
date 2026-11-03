@@ -15,6 +15,7 @@ const OPEN_ALL_LEVEL := 5
 const RULES := {
 	&"gemsmith": {"quest": "first_loot", "level": 3, "hint": "Break your first chest, or reach level 3."},
 	&"blacksmith": {"quest": "first_gem", "level": 4, "hint": "Set your first gem, or reach level 4."},
+	&"weapon_master": {"quest": "first_loot", "level": 3, "hint": "Break your first chest, or reach level 3."},
 	&"kingdom_bank": {"quest": "level_3", "level": 3, "hint": "Reach level 3."},
 	&"online": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	&"duel_pit": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},

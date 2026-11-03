@@ -361,6 +361,7 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.blacksmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith_counter})
 	out.append({"y": layout.helper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_helper})
 	out.append({"y": layout.wardrobe.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_wardrobe})
+	out.append({"y": layout.weapon_master.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_weapon_master})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
 	for piece in fence_pieces() + duel_fence_pieces():
@@ -1237,6 +1238,55 @@ func _draw_helper(canvas: CanvasItem) -> void:
 		var wave := feet + Vector2(24, -50 - 8.0 + sin(t * 0.3) * 4.0)
 		canvas.draw_line(feet + Vector2(14, -40), wave, robe.lightened(0.1), 5.0)
 		canvas.draw_circle(wave, 3.5, style.bone.darkened(0.1))
+		canvas.draw_arc(head, 17.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The Weapon Master: a broad figure in a leather apron beside a standing rack
+## of three weapons (a hammer, a bow, a staff), standing on his own (nothing
+## is solid). He tests an edge with his thumb now and then.
+func _draw_weapon_master(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.weapon_master)
+	# The stand, to his left.
+	var stand_foot := at(Vector2(r.position.x + 12.0, r.end.y))
+	var lit := highlight == &"weapon_master"
+	canvas.draw_line(stand_foot + Vector2(-16, 0), stand_foot + Vector2(-16, -62), style.wood_dark, 4.0)
+	canvas.draw_line(stand_foot + Vector2(16, 0), stand_foot + Vector2(16, -62), style.wood_dark, 4.0)
+	canvas.draw_line(stand_foot + Vector2(-20, -58), stand_foot + Vector2(20, -58), style.wood, 4.0)
+	canvas.draw_line(stand_foot + Vector2(-10, -54), stand_foot + Vector2(-10, -8), style.wood_dark, 3.0)
+	canvas.draw_rect(Rect2(stand_foot + Vector2(-17, -60), Vector2(14, 10)), style.iron)
+	canvas.draw_arc(stand_foot + Vector2(1, -32), 20.0, -PI / 2.4, PI / 2.4, 10, style.wood_light, 2.5)
+	canvas.draw_line(stand_foot + Vector2(10, -56), stand_foot + Vector2(10, -6), style.wood, 3.0)
+	canvas.draw_circle(stand_foot + Vector2(10, -58), 4.0, style.grace)
+	if lit:
+		canvas.draw_polyline(PackedVector2Array([stand_foot + Vector2(-22, 0), stand_foot + Vector2(-22, -64),
+			stand_foot + Vector2(22, -64), stand_foot + Vector2(22, 0)]), style.grace, 2.5)
+	if not _npc_begin(canvas, &"weapon_master", Vector2(r.end.x - 18.0, r.end.y), BLACKSMITH_SCALE):
+		return
+	var t := _tick()
+	var feet := Vector2.ZERO
+	var apron := style.wood
+	_poly(canvas, PackedVector2Array([feet + Vector2(-20, 0), feet + Vector2(-18, -58), feet + Vector2(18, -58),
+		feet + Vector2(20, 0)]), style.iron.darkened(0.25))
+	_poly(canvas, PackedVector2Array([feet + Vector2(-12, -6), feet + Vector2(-11, -50), feet + Vector2(11, -50),
+		feet + Vector2(12, -6)]), apron)
+	var head := feet + Vector2(0, -70 + NpcMotion.greet(t, lit))
+	canvas.draw_circle(head, 11.0, style.bone.darkened(0.2))
+	canvas.draw_arc(head, 11.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	# A short beard.
+	_poly(canvas, PackedVector2Array([head + Vector2(-8, 3), head + Vector2(8, 3), head + Vector2(0, 14)]),
+		style.wood_dark, 1.0)
+	var eye_h := 0.4 if t % 170 < 6 else 1.6
+	canvas.draw_circle(head + Vector2(-4, -1), eye_h, style.ink)
+	canvas.draw_circle(head + Vector2(4, -1), eye_h, style.ink)
+	# The blade he checks: raised to his face now and then.
+	var act := NpcMotion.act_progress(&"weapon_master", t)
+	var lift := sin(PI * act) * 14.0
+	var hand := feet + Vector2(16, -34 - lift)
+	canvas.draw_line(feet + Vector2(14, -50), hand, style.iron.darkened(0.25), 5.0)
+	canvas.draw_line(hand, hand + Vector2(4, -26), style.bone, 3.0)
+	canvas.draw_line(hand + Vector2(-5, 0), hand + Vector2(5, 0), style.iron, 3.0)
+	if lit:
 		canvas.draw_arc(head, 17.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

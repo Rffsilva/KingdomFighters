@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/litany_scroll/illuminated_ray_projectile.tres" id="2_projectile"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="9_status"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"litany_scroll_unique_volley"
+display_name = "Verse of Binding"
+kind = 0
+startup = 18
+active = 2
+recovery = 28
+stamina_cost = 22
+damage_percent = 144
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 12
+reach = 180
+half_width = 18
+push_distance = 30
+push_frames = 5
+gatling_slot = 3
+move_distance = 17
+move_start = 0
+move_frames = 18
+stop_in_range = true
+projectile = ExtResource("2_projectile")
+hit_status = ExtResource("9_status")
+cone_percent = -1
+area_radius = 0

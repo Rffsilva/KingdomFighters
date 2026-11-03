@@ -89,6 +89,7 @@ var _loot_queue: Array[Dictionary] = []
 var smith: GemSmith
 var blacksmith: Blacksmith
 var helper: Helper
+var weapon_master: WeaponMaster
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels or Skill picks wait (mouse and touch).
 var trainer_button: Button
@@ -190,6 +191,10 @@ func _ready() -> void:
 	kingdom_bank.account_path = account_path
 	kingdom_bank.closed.connect(_on_kingdom_bank_closed)
 	layer.add_child(kingdom_bank)
+	weapon_master = WeaponMaster.new()
+	weapon_master.closed.connect(_on_weapon_master_closed)
+	weapon_master.changed.connect(func(): roster.save())
+	layer.add_child(weapon_master)
 	helper = Helper.new()
 	helper.closed.connect(_on_helper_closed)
 	helper.tour = tour_offered()
@@ -313,6 +318,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_helper
 		&"wardrobe":
 			return LAYOUT.spawn_wardrobe
+		&"weapon_master":
+			return LAYOUT.spawn_weapon_master
 		&"hall":
 			return LAYOUT.hall_arrival
 		&"door":
@@ -412,7 +419,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open()
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open())
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -518,6 +525,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			_open_bank()
+		&"weapon_master":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			weapon_master.open(character)
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -762,6 +774,14 @@ func _on_smith_closed() -> void:
 func _on_helper_quests_changed() -> void:
 	roster.save()
 	check_quests()
+
+
+func _on_weapon_master_closed() -> void:
+	roster.save()
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 func _on_helper_closed() -> void:
@@ -1176,6 +1196,8 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Trainer"
 		&"helper":
 			return "Speak to the Helper"
+		&"weapon_master":
+			return "Speak to the Weapon Master"
 		&"duel0", &"duel1", &"pit0", &"pit1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":
