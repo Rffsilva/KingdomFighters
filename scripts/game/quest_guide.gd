@@ -16,8 +16,7 @@ const GOAL_SPOTS := {
 	"floors": &"gatekeeper",
 	"tutorial": &"helper",
 	"tour": &"helper",
-	"upgrades": &"trainer",
-	"tree": &"trainer",
+	"mods": &"armory",
 	"armory": &"gatekeeper",
 	"bank": &"kingdom_bank",
 	"geared": &"gemsmith",
@@ -32,6 +31,7 @@ const GOAL_SPOTS := {
 const FLAG_SPOTS := {
 	"met_helper": &"helper",
 	"visit_armory": &"armory",
+	"super_mod_set": &"armory",
 	"visit_bank": &"kingdom_bank",
 	"visit_blacksmith": &"blacksmith",
 	"visit_gemsmith": &"gemsmith",

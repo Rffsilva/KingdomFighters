@@ -65,19 +65,3 @@ static func skill_fit(skill: ActionData, weight: Array[int]) -> int:
 		if needs[k] > 0 and k < weight.size():
 			fit += weight[k]
 	return fit
-
-
-## The offered Skill that fits the archetype best and is not locked for
-## `s`, or null when none fits (all Neutral).
-static func starred(offer: Array[ActionData], s: FighterStats, archetype: StringName) -> ActionData:
-	var weight := weights(archetype)
-	var best: ActionData = null
-	var best_fit := 0
-	for skill in offer:
-		if SkillOffers.missing_points(skill, s) > 0:
-			continue
-		var fit := skill_fit(skill, weight)
-		if fit > best_fit:
-			best = skill
-			best_fit = fit
-	return best

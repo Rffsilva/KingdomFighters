@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless tests for earned levels: XP raises a character's level, the
-## level-up pages pick each one later (stat points, Skill offers) at the
+## level-up pages pick each one later (stat points only) at the
 ## Trainer, who also resets stat points. Run with:
 ##   godot --headless --path . --script res://tests/test_level_up.gd
 
@@ -41,33 +41,14 @@ func _test_sheet() -> void:
 	_check(CharacterSheet.from_dict(old).levels_to_pick() == 0, "a save from before earned levels has all its levels picked")
 	var sent := CharacterSheet.from_code(c.to_code(), _rules())
 	_check(sent != null and sent.levels_to_pick() == 0 and sent.level == 9, "a character sent as text has none pending")
-	# Skill picks: a Special per 3 levels, a Super per 5, owed apart from stats.
-	var r := _rules()
+	# Levels give stats only (skill rework 2 step 3): nothing else is owed.
 	var d := CharacterSheet.new()
 	d.level = 30
-	_check(d.skill_picks_owed(CharacterSheet.Kind.SPECIAL, r) == 10 and d.skill_picks_owed(CharacterSheet.Kind.SUPER, r) == 6,
-		"level 30 owes 10 Specials and 6 Supers")
-	d.skill_picks = [10, 6]
-	_check(not d.has_pending(r), "nothing owed once every pick is taken")
-	d.level = 12
-	d.clamp_picks(r)
-	_check(d.skill_picks == [4, 2], "lowering the level clamps the picks taken (%s)" % str(d.skill_picks))
-	# An old save (no skill_picks) has the picks up to its picked level handled.
-	var legacy := CharacterSheet.new()
-	legacy.level = 12
-	legacy.picked_level = 6
-	var old_save := legacy.to_dict()
-	old_save.erase("skill_picks")
-	var migrated := CharacterSheet.from_dict(old_save)
-	_check(migrated.skill_picks == [2, 1], "an old save keeps the picks up to level 6 (%s)" % str(migrated.skill_picks))
-	_check(migrated.skill_picks_owed(CharacterSheet.Kind.SPECIAL, r) == 2 and migrated.skill_picks_owed(CharacterSheet.Kind.SUPER, r) == 1,
-		"and owes the rest (levels 7 to 12)")
-	_check(CharacterSheet.from_dict(migrated.to_dict()).skill_picks == [2, 1], "the counts are saved")
-	var settled := CharacterSheet.new()
-	settled.level = 9
-	var settled_old := settled.to_dict()
-	settled_old.erase("skill_picks")
-	_check(not CharacterSheet.from_dict(settled_old).has_pending(r), "an old character with every level picked owes nothing")
+	_check(not d.has_pending(_rules()), "a level set directly owes nothing, not even Skill picks")
+	var older := d.to_dict()
+	older["skill_picks"] = [2, 1]
+	older["offers"] = {"0": []}
+	_check(not CharacterSheet.from_dict(older).has_pending(_rules()), "an old save's Skill picks are gone")
 	c.level = 30
 	c.picked_level = 29
 	c.gain_xp(100000, _rules(), XP_CONFIG)
@@ -79,6 +60,7 @@ func _test_screen() -> void:
 	var c := CharacterSheet.new()
 	c.name = "Bo"
 	c.start_as(Screen.ARCHETYPES.find(&"barbarian"))
+	c.start_fixed_kit(Screen.ARCHETYPES.find(&"barbarian"))
 	_check(c.gain_xp(1800, _rules(), XP_CONFIG) == 3 and c.level == 4, "1,800 XP is 3 levels")
 	roster.slots[0] = c
 	roster.save()
@@ -93,12 +75,11 @@ func _test_screen() -> void:
 	_check(screen._page == Screen.Page.TRAINER, "the courtyard's Trainer opens his page")
 	var texts: Array = screen.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
 	_check("Level stats: 18 points   (6 per level)" in texts, "Level stats shows 18 points and the rate (%s)" % str(texts))
-	_check("Level specials: 1 pick   (1 every 3 levels)" in texts, "Level specials shows 1 pick and its rate")
-	_check("Level supers: 0 picks   (1 every 5 levels)" in texts and not texts.any(func(t): return t.begins_with("Level ultimates")),
-		"Level supers shows 0 and its rate, and the Ultimates are gone")
+	_check(not texts.any(func(t): return t.begins_with("Level specials") or t.begins_with("Level supers") or t == "Skill trees"),
+		"levels give stats only: no Skill picks or trees at the Trainer")
 	_check("Reset points" in texts and texts.any(func(t): return t.begins_with("Leave")), "Reset points and Leave are there")
 	var disabled: Array = screen._body.find_children("*", "Button", true, false).filter(func(b: Button): return b.disabled).map(func(b: Button): return b.text)
-	_check(disabled.size() == 1, "the buttons with nothing owed are disabled (%s)" % str(disabled))
+	_check(disabled.size() == 0, "the buttons with nothing owed are disabled (%s)" % str(disabled))
 	var leave: Button = screen._footer.find_children("*", "Button", true, false)[0]
 	_check(leave.text.begins_with("Leave"), "Leave sits in the footer, outside the scrolling page")
 	screen._start_stats(0)
@@ -139,25 +120,6 @@ func _test_screen() -> void:
 	_check(saved.level == 4 and saved.levels_to_pick() == 0 and saved.picked() == 4, "the stat points are all spent, the level stays")
 	_check(saved.spent_points() == CharacterSheet.points_at(4, screen.rules), "every stat point is spent")
 	_check(screen._page == Screen.Page.TRAINER and went.is_empty(), "back at the Trainer, not yet in the courtyard")
-	_check(saved.skill_picks_owed(CharacterSheet.Kind.SPECIAL, _rules()) == 1, "the Special pick still waits")
-	# Level specials: the offer, its help, then the pick.
-	screen._start_pick(0, CharacterSheet.Kind.SPECIAL)
-	_check(screen._page == Screen.Page.OFFER, "Level specials opens the Special offer")
-	var kind_name: String = screen._side_title.text
-	_check(kind_name.begins_with("Your ") and kind_name != "Your Skills", "the offer's side lists only its own kind (%s)" % kind_name)
-	screen._show_help(Screen.Page.OFFER, CharacterSheet.Kind.SPECIAL)
-	var h: RichTextLabel = screen._body.find_children("*", "RichTextLabel", true, false)[0]
-	_check(screen._page == Screen.Page.HELP and h.text.contains("Purposes"), "Help on a Skill pick explains the options and purposes")
-	screen._help_back.call()
-	screen._picked(screen._offer[0])
-	saved = screen.roster.slots[0]
-	_check(saved.skill_picks[0] == 1 and saved.skill_picks_owed(CharacterSheet.Kind.SPECIAL, _rules()) == 0, "the pick is counted")
-	_check(saved.learned(CharacterSheet.Kind.SPECIAL).size() + saved.upgrades.size() >= 1, "a Skill was learned or upgraded")
-	_check(screen._page == Screen.Page.TRAINER, "back at the Trainer after the pick")
-	# Nothing owed: the pick does nothing.
-	screen._start_pick(0, CharacterSheet.Kind.SUPER)
-	_check(screen._page == Screen.Page.TRAINER, "a kind with nothing owed stays at the Trainer")
-	# Stopping an offer halfway keeps the owed pick.
 	saved.gain_xp(1200, _rules(), XP_CONFIG)
 	screen.roster.save()
 	_check(saved.level == 5 and saved.stat_points_owed(_rules()) == 6, "a new level brings 6 stat points")

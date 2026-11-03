@@ -91,7 +91,7 @@ var blacksmith: Blacksmith
 var helper: Helper
 var weapon_master: WeaponMaster
 var tour_card: TourCard
-## "Take me to the Trainer", shown while levels or Skill picks wait (mouse and touch).
+## "Take me to the Trainer", shown while levels wait (mouse and touch).
 var trainer_button: Button
 ## The Combat options card, asked once after the first run (CombatAskCard).
 var ask_card: CombatAskCard
@@ -1125,7 +1125,7 @@ func draw_color_square(at: Vector2, color: Color, size := 16.0) -> void:
 	_overlay.draw_rect(Rect2(at, Vector2(size, size)), color)
 
 
-## Whether stat points or a Skill pick wait at the Trainer, and the character
+## Whether stat points wait at the Trainer, and the character
 ## is out in the courtyard (not in the pen or at the Trainer's rack already).
 func level_up_waiting() -> bool:
 	return not in_pen and character.has_pending() and spot.get("id", &"") != &"trainer" \
