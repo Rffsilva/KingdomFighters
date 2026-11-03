@@ -26,8 +26,8 @@ func _init() -> void:
 	page.show_fighters(sim, list)
 	_check(_texts(page).has("Vitals") and _texts(page).has("Main hand"), "the Overview has its cards and gear")
 	page.show_tab(1)
-	_check(_texts(page).has("Specials") or _texts(page).has("Ultimate"), "the Skills tab lists the Skills")
-	_check(_texts(page).has(f.stats.ultimate_of().display_name), "the Ultimate is named")
+	_check(_texts(page).has("Specials") or _texts(page).has("Super"), "the Skills tab lists the Skills")
+	_check(_texts(page).has(f.stats.supers_of()[0].display_name), "the Super is named")
 	page.show_tab(2)
 	_check(_texts(page).has("Vitals"), "tabs wrap around")
 	if _failures.is_empty():

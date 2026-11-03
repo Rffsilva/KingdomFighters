@@ -66,11 +66,11 @@ extends Resource
 ## least this far away (gap in pixels).
 @export var super_ranged_percent := 30
 @export var super_ranged_min_gap := 120
-## Chance, when picking its next attack, to use the Ultimate if the target
-## is at most this far away.
-@export var ultimate_percent := 50
-@export var ultimate_max_gap := 170
-## Chance to follow up with an attack when its own Super or Ultimate ends
+## Chance, when picking its next attack, to use a big Super (one that
+## cancels anything, an old Ultimate) if the target is at most this far away.
+@export var big_super_percent := 50
+@export var big_super_max_gap := 170
+## Chance to follow up with an attack when its own Super ends
 ## with the target still in hitstun (e.g. a heavy after the grab).
 @export var followup_percent := 80
 

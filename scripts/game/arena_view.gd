@@ -108,7 +108,7 @@ const SKY_STRIKE_LIFE := 16
 const EMBERS := 36
 ## Flagstones per grid cell along each side.
 const STONES_PER_CELL := 2
-## The Skills bar: 4 slots (2 Specials, the Super, the Ultimate) along the
+## The Skills bar: 3 slots (2 Specials and the Super) along the
 ## bottom of the 1280×720 view. Centered in the Training Room, between the
 ## stick on the left and the touch buttons on the right; in Versus each side
 ## has its own at its edge.
@@ -2867,8 +2867,8 @@ func _draw_rock(center: Vector2, r: float, spin: float, colors: Array, alpha: fl
 	draw_line(center + Vector2(cos(spin), sin(spin)) * r * 0.5, center - Vector2(cos(spin + 0.6),
 		sin(spin + 0.6)) * r * 0.3, Color(STYLE.ink, 0.6 * alpha), 1.5)
 
-## The Skills bar along the bottom edge: a slot per Special, Super and the
-## Ultimate with its input and cost, lit when usable now, dimmed when a
+## The Skills bar along the bottom edge: a slot per Special and the Super,
+## with its input and cost, lit when usable now, dimmed when a
 ## resource is short (the bottom strip shows how close) and struck out when
 ## the weapons in hand can't use it. `x` is the bar's left edge; the bar is
 ## SLOT_SIZE.y high and ends at the bottom of the 1280×720 view.
@@ -2891,9 +2891,7 @@ func _draw_empty_slot_glyph(center: Vector2) -> void:
 func _slot_automated(f: FighterState, action: String) -> bool:
 	if action.begins_with("special"):
 		return AutoCombat.automates(f, AutoFlags.SPECIALS)
-	if action == "super":
-		return AutoCombat.automates(f, AutoFlags.SUPERS)
-	return action == "ultimate" and AutoCombat.automates(f, AutoFlags.ULTIMATES)
+	return action == "super" and AutoCombat.automates(f, AutoFlags.SUPERS)
 
 
 func _draw_skill_slot(rect: Rect2, f: FighterState, slot: Dictionary, buttons := "") -> void:
@@ -3124,7 +3122,7 @@ func _draw_hud() -> void:
 		_draw_status_chip(Vector2(1010, 150 if not plain_hud else 90), dummy)
 		# Opponents with Supers show their gauge (and Enraged) too.
 		var y := 66
-		if dummy.stats.has_super_gauge() and (dummy.stats.supers.size() > 0 or dummy.stats.ultimate):
+		if dummy.stats.has_super_gauge() and dummy.stats.supers.size() > 0:
 			_draw_super_gauge(Vector2(940, 44), dummy)
 			if dummy.buff:
 				_text(Vector2(1130, 58), "%s %.1f s" % [dummy.buff.display_name.to_upper(), dummy.buff_ticks / 60.0],
@@ -3204,7 +3202,7 @@ func _draw_legend() -> void:
 		return
 	var rows := [
 		[["Combo", "normal"], ["Unique", "unique"], ["Defend", "defense"], ["Dodge", "dodge"], ["Interact", "interact"]],
-		[["Special 1", "special_1"], ["Special 2", "special_2"], ["Super", "super"], ["Ultimate", "ultimate"]],
+		[["Special 1", "special_1"], ["Special 2", "special_2"], ["Super", "super"]],
 	]
 	for r in rows.size():
 		var parts: Array[String] = []

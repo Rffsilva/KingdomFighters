@@ -123,13 +123,15 @@ func _test_skill_ladder() -> void:
 	var kits := {}
 	for level in [1, 8, 14, 20, 26, 30]:
 		var s := _build(f, level)
-		var names: Array = s.specials.map(func(a): return a.id) + s.supers.map(func(a): return a.id) + [s.ultimate.id]
+		var names: Array = s.specials.map(func(a): return a.id) + s.supers.map(func(a): return a.id)
 		kits[level] = names
-		_check(s.specials.size() == 2 and s.supers.size() == 1 and s.ultimate != null, "level %d: 2 Specials, a Super and an Ultimate" % level)
+		_check(s.specials.size() == 2 and s.supers.size() == 1, "level %d: 2 Specials and a Super" % level)
 	_check(kits[1] != kits[8] and kits[8] != kits[14] and kits[14] != kits[20] and kits[20] != kits[26], "the kit is newer as the level climbs")
 	_check(kits[1][0] == f.specials[0].id and kits[1][1] == f.specials[1].id, "level 1: its first two Specials")
 	_check(kits[30][0] == f.specials[4].id and kits[30][1] == f.specials[5].id, "level 30: its newest two Specials")
-	_check(_build(f, 1).ultimate.id == f.ultimates[0].id and _build(f, 30).ultimate.id == f.ultimates[1].id, "the Ultimate changes at 20")
+	# Its old Ultimates are learned 2-bar Supers, not equipped (2026-11-03).
+	_check(_build(f, 1).learned_supers.any(func(a): return a.id == f.ultimates[0].id)
+		and _build(f, 30).learned_supers.any(func(a): return a.id == f.ultimates[1].id), "the old Ultimates are learned as Supers")
 	# Upgrades: none below 10, tier I at 10, tier II at 18, a Mutation at 26.
 	var picked := func(level: int) -> int:
 		var s := _build(f, level)
@@ -156,7 +158,7 @@ func _test_every_fighter_every_level() -> void:
 				_check(s.title() == rf.display_name, "%s shows its own name" % rf.id)
 				_check(s.race == _race(race) and s.unit == FIGHTER and s.race_fighter == rf.id, "%s: race, unit and id" % rf.id)
 				var hands := CharacterSheet.hands(s)
-				for skill in s.specials + s.supers + [s.ultimate]:
+				for skill in s.specials + s.supers:
 					var src := load(skill.data_path()) as ActionData
 					_check(CharacterSheet.usable(src, hands), "%s level %d: %s is usable with its weapons" % [rf.id, level, src.id])
 				for key in s.upgrades:

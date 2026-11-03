@@ -41,17 +41,17 @@ func _test_sheet() -> void:
 	_check(CharacterSheet.from_dict(old).levels_to_pick() == 0, "a save from before earned levels has all its levels picked")
 	var sent := CharacterSheet.from_code(c.to_code(), _rules())
 	_check(sent != null and sent.levels_to_pick() == 0 and sent.level == 9, "a character sent as text has none pending")
-	# Skill picks: a Special per 3 levels, a Super per 5, an Ultimate per 10, owed apart from stats.
+	# Skill picks: a Special per 3 levels, a Super per 5, owed apart from stats.
 	var r := _rules()
 	var d := CharacterSheet.new()
 	d.level = 30
-	_check(d.skill_picks_owed(CharacterSheet.Kind.SPECIAL, r) == 10 and d.skill_picks_owed(CharacterSheet.Kind.SUPER, r) == 6
-		and d.skill_picks_owed(CharacterSheet.Kind.ULTIMATE, r) == 3, "level 30 owes 10 Specials, 6 Supers, 3 Ultimates")
-	d.skill_picks = [10, 6, 3]
+	_check(d.skill_picks_owed(CharacterSheet.Kind.SPECIAL, r) == 10 and d.skill_picks_owed(CharacterSheet.Kind.SUPER, r) == 6,
+		"level 30 owes 10 Specials and 6 Supers")
+	d.skill_picks = [10, 6]
 	_check(not d.has_pending(r), "nothing owed once every pick is taken")
 	d.level = 12
 	d.clamp_picks(r)
-	_check(d.skill_picks == [4, 2, 1], "lowering the level clamps the picks taken (%s)" % str(d.skill_picks))
+	_check(d.skill_picks == [4, 2], "lowering the level clamps the picks taken (%s)" % str(d.skill_picks))
 	# An old save (no skill_picks) has the picks up to its picked level handled.
 	var legacy := CharacterSheet.new()
 	legacy.level = 12
@@ -59,10 +59,10 @@ func _test_sheet() -> void:
 	var old_save := legacy.to_dict()
 	old_save.erase("skill_picks")
 	var migrated := CharacterSheet.from_dict(old_save)
-	_check(migrated.skill_picks == [2, 1, 0], "an old save keeps the picks up to level 6 (%s)" % str(migrated.skill_picks))
-	_check(migrated.skill_picks_owed(CharacterSheet.Kind.SPECIAL, r) == 2 and migrated.skill_picks_owed(CharacterSheet.Kind.SUPER, r) == 1
-		and migrated.skill_picks_owed(CharacterSheet.Kind.ULTIMATE, r) == 1, "and owes the rest (levels 7 to 12)")
-	_check(CharacterSheet.from_dict(migrated.to_dict()).skill_picks == [2, 1, 0], "the counts are saved")
+	_check(migrated.skill_picks == [2, 1], "an old save keeps the picks up to level 6 (%s)" % str(migrated.skill_picks))
+	_check(migrated.skill_picks_owed(CharacterSheet.Kind.SPECIAL, r) == 2 and migrated.skill_picks_owed(CharacterSheet.Kind.SUPER, r) == 1,
+		"and owes the rest (levels 7 to 12)")
+	_check(CharacterSheet.from_dict(migrated.to_dict()).skill_picks == [2, 1], "the counts are saved")
 	var settled := CharacterSheet.new()
 	settled.level = 9
 	var settled_old := settled.to_dict()
@@ -94,11 +94,11 @@ func _test_screen() -> void:
 	var texts: Array = screen.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
 	_check("Level stats: 18 points   (6 per level)" in texts, "Level stats shows 18 points and the rate (%s)" % str(texts))
 	_check("Level specials: 1 pick   (1 every 3 levels)" in texts, "Level specials shows 1 pick and its rate")
-	_check("Level supers: 0 picks   (1 every 5 levels)" in texts and "Level ultimates: 0 picks   (1 every 10 levels)" in texts,
-		"Level supers and ultimates show 0 and their rates")
+	_check("Level supers: 0 picks   (1 every 5 levels)" in texts and not texts.any(func(t): return t.begins_with("Level ultimates")),
+		"Level supers shows 0 and its rate, and the Ultimates are gone")
 	_check("Reset points" in texts and texts.any(func(t): return t.begins_with("Leave")), "Reset points and Leave are there")
 	var disabled: Array = screen._body.find_children("*", "Button", true, false).filter(func(b: Button): return b.disabled).map(func(b: Button): return b.text)
-	_check(disabled.size() == 2, "the buttons with nothing owed are disabled (%s)" % str(disabled))
+	_check(disabled.size() == 1, "the buttons with nothing owed are disabled (%s)" % str(disabled))
 	var leave: Button = screen._footer.find_children("*", "Button", true, false)[0]
 	_check(leave.text.begins_with("Leave"), "Leave sits in the footer, outside the scrolling page")
 	screen._start_stats(0)
@@ -162,8 +162,7 @@ func _test_screen() -> void:
 	screen.roster.save()
 	_check(saved.level == 5 and saved.stat_points_owed(_rules()) == 6, "a new level brings 6 stat points")
 	# Reset points: every stat point is taken back and respent, the Skills stay.
-	var skills_before := saved.learned(CharacterSheet.Kind.SPECIAL).size() + saved.learned(CharacterSheet.Kind.SUPER).size() \
-		+ saved.learned(CharacterSheet.Kind.ULTIMATE).size()
+	var skills_before := saved.learned(CharacterSheet.Kind.SPECIAL).size() + saved.learned(CharacterSheet.Kind.SUPER).size()
 	var level_before := saved.level
 	var xp_before := saved.xp
 	screen._start_respend(0)
@@ -188,8 +187,7 @@ func _test_screen() -> void:
 	var c2: CharacterSheet = after.slots[0]
 	_check(str(c2.stats) == str(want), "the respent points are saved (%s)" % str(c2.stats))
 	_check(c2.level == level_before and c2.xp == xp_before and c2.levels_to_pick() == 1, "level, XP and the waiting level are untouched")
-	var skills_after := c2.learned(CharacterSheet.Kind.SPECIAL).size() + c2.learned(CharacterSheet.Kind.SUPER).size() \
-		+ c2.learned(CharacterSheet.Kind.ULTIMATE).size()
+	var skills_after := c2.learned(CharacterSheet.Kind.SPECIAL).size() + c2.learned(CharacterSheet.Kind.SUPER).size()
 	_check(skills_after == skills_before and skills_before > 0, "the Skills are kept (%d)" % skills_after)
 	_check(screen._page == Screen.Page.TRAINER, "back at the Trainer after a reset")
 	# The Combat options are a Trainer page since 2026-11-02 (the Combat Master's menu moved here).

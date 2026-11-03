@@ -76,7 +76,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	if f.status != FighterState.Status.FREE:
 		return input
 
-	# Just out of its own Super or Ultimate, with the target still in hitstun:
+	# Just out of its own Super, with the target still in hitstun:
 	# follow up (e.g. a heavy after the grab).
 	var armed := f.ai_followup_armed
 	f.ai_followup_armed = false
@@ -146,14 +146,14 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		_wait_for_slot(i, f, input, gap, toward, away, p)
 		return input
 
-	# Ready for the next attack: maybe the Ultimate up close, or a projectile
-	# Super from range.
+	# Ready for the next attack: maybe a big Super up close (an old Ultimate,
+	# one that cancels anything), or a projectile Super from range.
 	if f.ai_intent == null:
-		var ult := f.ultimate()
-		if (ult and _can_use_gauge_move(sim, f, ult) and gap <= p.ultimate_max_gap
-				and sim.roll_percent() < p.ultimate_percent):
+		var big := _big_super(sim, f)
+		if (big and gap <= p.big_super_max_gap
+				and sim.roll_percent() < p.big_super_percent):
 			f.ai_mode = Mode.SUPER
-			_start_attack(sim, f, input, ult, toward)
+			_start_attack(sim, f, input, big, toward)
 			return input
 		var ranged := _super(sim, f, true)
 		if (ranged and gap >= p.super_ranged_min_gap
@@ -288,9 +288,7 @@ static func _press(sim: CombatSim, input: SimInput, a: ActionData, f: FighterSta
 	input.move_dir = dir
 	var w := sim.weapon_of(f)
 	var supers := f.supers()
-	if a == f.ultimate():
-		input.ultimate = true
-	elif supers.size() > 0 and a == supers[0]:
+	if supers.size() > 0 and a == supers[0]:
 		input.super_move = true
 	elif f.specials().has(a):
 		match f.specials().find(a):
@@ -319,7 +317,16 @@ static func _super(sim: CombatSim, f: FighterState, ranged: bool) -> ActionData:
 	return null
 
 
-## Enough bars for Super or Ultimate `a`, and a weapon of its class in hand.
+## A big Super the fighter can afford now: one that cancels anything (the
+## Ultimates were retired into such Supers, docs/design/skill-rework.md).
+static func _big_super(sim: CombatSim, f: FighterState) -> ActionData:
+	for a in f.supers():
+		if a and a.cancels_anything and _can_use_gauge_move(sim, f, a):
+			return a
+	return null
+
+
+## Enough bars for Super `a`, and a weapon of its class in hand.
 static func _can_use_gauge_move(sim: CombatSim, f: FighterState, a: ActionData) -> bool:
 	return f.super_milli >= sim.super_cost_milli(a, f) and sim.has_class_for(f, a)
 

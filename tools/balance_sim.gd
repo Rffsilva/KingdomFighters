@@ -7,7 +7,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tools/balance_sim.gd -- 100
 ## More options after the rounds, as key=value: `set=1` starts both sides on
 ## weapon set 2, `only=Monk` plays only that preset's matchups, `passive=0`
-## skips the blowouts, `gauge=0` turns Supers and Ultimates off, `level=15`
+## skips the blowouts, `gauge=0` turns Supers off, `level=15`
 ## plays the presets at that level (their stats scaled down to the points that
 ## level has, same gear). It ends with
 ## each preset's duel win rate and the average damage a fighter deals and takes
@@ -34,7 +34,7 @@ var _rng := RandomNumberGenerator.new()
 ## The weapon set both sides start every round with (0 or 1).
 ## Duel wins and rounds per preset name, for the summary.
 var _record := {}
-## False with `gauge=0`: nobody casts Supers or Ultimates.
+## False with `gauge=0`: nobody casts Supers.
 var _use_gauge := true
 ## The presets' level with `level=`, 0 to keep theirs.
 var _level := 0
@@ -119,9 +119,8 @@ func _think(sim: CombatSim, i: int) -> SimInput:
 	f.stats.ai = null
 	if not _use_gauge:
 		input.super_move = false
-		input.ultimate = false
 	var busy := (input.normal or input.unique or input.defense
-		or input.dodge or input.super_move or input.ultimate)
+		or input.dodge or input.super_move)
 	if busy or f.status != FighterState.Status.FREE or _rng.randi_range(0, 99) >= SPECIAL_PERCENT:
 		return input
 	var specials := f.specials()
@@ -151,7 +150,7 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 	var timeouts := 0
 	var bars := [0.0, 0.0]
 	var health_left := [0.0, 0.0]
-	# Damage dealt by weapon attacks, Specials and Supers / Ultimates.
+	# Damage dealt by weapon attacks, Specials and Supers.
 	var by_source := [[0, 0, 0], [0, 0, 0]]
 	for r in rounds:
 		var round_dealt := [0, 0]
@@ -217,12 +216,12 @@ func _matchup(a: FighterStats, b: FighterStats, rounds: int, passive := false) -
 		bars[0] / rounds, bars[1] / rounds])
 	for k in 2:
 		var total_k: int = by_source[k][0] + by_source[k][1] + by_source[k][2]
-		print("  %s damage: %d%% weapon, %d%% Specials, %d%% Supers and Ultimates" % [
+		print("  %s damage: %d%% weapon, %d%% Specials, %d%% Supers" % [
 			[a, b][k].display_name, 100 * by_source[k][0] / maxi(1, total_k),
 			100 * by_source[k][1] / maxi(1, total_k), 100 * by_source[k][2] / maxi(1, total_k)])
 
 
-## 0 = weapon attack, 1 = Special, 2 = Super or Ultimate, for the action with
+## 0 = weapon attack, 1 = Special, 2 = Super, for the action with
 ## id `id` of fighter `f`.
 func _source(sim: CombatSim, f: FighterState, id: StringName) -> int:
 	for a in f.specials():

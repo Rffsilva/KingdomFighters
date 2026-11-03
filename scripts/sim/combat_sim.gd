@@ -234,7 +234,7 @@ func _handle_input(f: FighterState, input: SimInput) -> void:
 
 
 ## Auto combat: whether `f` walks during its current action, an attack, Special,
-## Super or Ultimate (not a dash or a block), outside the frames
+## Super (not a dash or a block), outside the frames
 ## where the move carries it itself, when it isn't rooted.
 func _walks_while_attacking(f: FighterState) -> bool:
 	if not AutoCombat.applies(f) or f.status != FighterState.Status.ACTION:
@@ -246,8 +246,6 @@ func _walks_while_attacking(f: FighterState) -> bool:
 
 
 func _pressed_action(f: FighterState, input: SimInput) -> ActionData:
-	if input.ultimate and f.ultimate():
-		return f.ultimate()
 	var supers := f.supers()
 	if input.super_move and not supers.is_empty() and supers[0]:
 		return supers[0]
@@ -529,8 +527,8 @@ func can_start(f: FighterState, a: ActionData, chain := false) -> bool:
 
 
 ## Auto combat (Survivor mode): the fighter is nearly always mid attack, so the
-## manual moves, the parry or block, the dash, the Super and the Ultimate,
-## cancel any attack or Skill that isn't itself a Super or Ultimate, whenever
+## manual moves, the parry or block, the dash and the Super cancel any
+## attack or Skill that isn't itself a Super, whenever
 ## they are pressed.
 func is_auto_cancel(f: FighterState, a: ActionData) -> bool:
 	if not AutoCombat.applies(f) or f.action.is_gauge_move:
@@ -628,8 +626,9 @@ func is_unique_cancel(f: FighterState, a: ActionData) -> bool:
 	return a == w.unique_action() and f.action in [w.light_attack, w.medium_attack, w.heavy_attack]
 
 
-## Whether Super or Ultimate `a` can cancel the current action now:
-## - the Ultimate cancels anything, at any time, even on whiff;
+## Whether Super `a` can cancel the current action now:
+## - a big Super (`cancels_anything`, the old Ultimates) cancels anything, at
+##   any time, even on whiff;
 ## - a Super cancels any dodge at any point, a heavy attack on contact (see
 ##   in_heavy_cancel), and any action still in its SF (the two-button input rule: the
 ##   second button replaces the action the first one started).
@@ -682,7 +681,7 @@ func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	return _apply_cost_buff(f, cost)
 
 
-## The Super gauge a Super or Ultimate costs; with `f`, after its Decrease gems.
+## The Super gauge a Super costs; with `f`, after its Decrease gems.
 func super_cost_milli(a: ActionData, f: FighterState = null) -> int:
 	var cost := a.super_cost * config.super_bar_size * 1000
 	if f and a.is_gauge_move:
@@ -701,8 +700,7 @@ func attack_gem(f: FighterState, a: ActionData, effect: int) -> int:
 	return f.stats.weapon_gem(w, effect) if w else 0
 
 
-## What weapon gem `effect` adds up to for Skill `a` (a Special, Super or
-## Ultimate): the gems of both hands of the current weapon set.
+## What weapon gem `effect` adds up to for Skill `a` (a Special or Super): the gems of both hands of the current weapon set.
 func skill_gem(f: FighterState, a: ActionData, effect: int) -> int:
 	if not (a.is_special or a.is_gauge_move) or not f.stats.has_weapon_gems():
 		return 0
@@ -754,7 +752,7 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	# the parry is immune through its SF and AF (the AF capped).
 	if in_parry_counter(f):
 		f.parry_immunity_ticks = a.startup + mini(a.active, config.parry_cancel_immune_active_cap)
-	# A Super or Ultimate replacing an action still in its SF gives back what
+	# A Super replacing an action still in its SF gives back what
 	# that action cost: it never came out.
 	if (a.super_cost > 0 and f.status == FighterState.Status.ACTION
 			and f.phase() == FighterState.Phase.STARTUP):
@@ -1243,8 +1241,8 @@ func _resolve_hits() -> void:
 		if tap > 0 and f.status != FighterState.Status.KO:
 			f.mana_milli = mini(f.max_mana() * 1000, f.mana_milli + tap * 1000)
 		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
-		# the Super gauge, of the attacker and (less) of the target; Supers and
-		# Ultimates fill nobody's.
+		# the Super gauge, of the attacker and (less) of the target; Supers fill
+		# nobody's.
 		if not a.is_special and not a.is_gauge_move:
 			f.mana_milli = mini(f.max_mana() * 1000,
 				f.mana_milli + damage_milli * config.mana_gain_percent / 100)
@@ -2476,7 +2474,7 @@ func _regen_barrier(f: FighterState, cap: int) -> void:
 
 
 ## A faster action speed (Speed, a buff) skips some SF and RF frames of
-## attacks and Skills (Specials, Supers, Ultimates; not blocks, parries or
+## attacks and Skills (Specials, Supers; not blocks, parries or
 ## dashes): never AF frames, or the first AF frame, so hits,
 ## projectiles and cancel windows are unchanged.
 func _speed_up(f: FighterState) -> void:

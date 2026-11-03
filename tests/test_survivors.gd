@@ -186,7 +186,7 @@ func _cards() -> void:
 		var after_fx := cards.stats()
 		_check(after_fx.specials.size() == before_fx, "empowering keeps the rotation")
 		var changed := false
-		for a in after_fx.specials + after_fx.supers + [after_fx.ultimate]:
+		for a in after_fx.specials + after_fx.supers:
 			if a != null and not a.baked_fx.is_empty():
 				changed = true
 		_check(changed, "the empowered Skill is baked with the card")

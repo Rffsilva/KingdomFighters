@@ -115,7 +115,7 @@ func _sim(distance: int, set := 0, bars := 0) -> CombatSim:
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
+	for field in ["weapon", "off_hand", "specials", "supers"]:
 		player.set(field, ASSASSIN.get(field))
 	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
 	for field in kit:
@@ -123,6 +123,9 @@ func _sim(distance: int, set := 0, bars := 0) -> CombatSim:
 			var skills: Array[ActionData] = []
 			skills.assign(kit[field])
 			player.set(field, skills)
+		elif field == "ultimate":
+			# The old Ultimate is a big Super: the "ult" press puts it in the Super slot.
+			player.set_meta(&"big_super", kit[field])
 		else:
 			player.set(field, kit[field])
 	var sim := CombatSim.new(CONFIG)
@@ -155,8 +158,9 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.dodge = button == "dodge"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
+	if button == "ult":
+		input.set_meta(&"big_super", true)
 	return input
 
 
@@ -170,6 +174,7 @@ func _run(sim: CombatSim, ticks: int, schedule := {}) -> Array[Dictionary]:
 			for k in entry.size():
 				if entry[k] != null:
 					inputs[k] = entry[k]
+		_use_big_super(sim, inputs)
 		sim.step(inputs)
 		all_events.append_array(sim.events)
 	return all_events
@@ -236,9 +241,9 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 		"Intelligence and Dexterity first, real Speed")
 	_check(p.weapon.family_id() == SPELLBLADE.id and p.weapon.tier == 3 and p.off_hand == null,
 		"set 1: the tier 3 Gloamfrost Spellblade family")
-	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
-		"10 Specials, 6 Supers, 3 Ultimates learned")
-	var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
+	_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,
+		"10 Specials and 9 Supers learned")
+	var learned := p.learned_specials + p.learned_supers
 	for a in learned:
 		_check(a.requirements_met(p), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
 	_check(p.chest.tier == 3 and p.chest.armor_type == ArmorData.ArmorType.SHADOWWEAVE, "wears the tier 3 Shadowweave set")
@@ -252,11 +257,11 @@ func test_assassin_preset_is_a_level_30_build() -> void:
 
 func test_assassin_skills_fit_their_weapon_sets() -> void:
 	var p := ASSASSIN
-	var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
+	var learned := p.learned_specials + p.learned_supers
 	for set in 1:
 		var weapons: Array = p.held_weapons(null)
-		var skills: Array = p.specials_of() + p.supers_of() + [p.ultimate_of()]
-		_check(skills.size() == 4 and not skills.has(null), "set %d has 2 Specials, a Super and an Ultimate" % (set + 1))
+		var skills: Array = p.specials_of() + p.supers_of()
+		_check(skills.size() == 3 and not skills.has(null), "set %d has 2 Specials and a Super" % (set + 1))
 		for a in skills:
 			var usable: bool = a.required_class == ActionData.WeaponClass.NONE or weapons.any(
 				func(w): return w.has_type(a.required_class))
@@ -276,7 +281,7 @@ func test_assassin_preset_is_in_the_catalog() -> void:
 	for a in [FROST_FLURRY, HAIL_OF_KNIVES, FROZEN_WALTZ, WINTER_MOON]:
 		_check(CATALOG.supers.has(a), "%s is in the catalog" % a.display_name)
 	for a in [ABSOLUTE_ZERO, NIGHTFALL]:
-		_check(CATALOG.ultimates.has(a), "%s is in the catalog" % a.display_name)
+		_check(CATALOG.supers.has(a), "%s is in the catalog" % a.display_name)
 
 
 # --- Weapons ---
@@ -617,3 +622,16 @@ func _promote(sim: CombatSim, button: String) -> String:
 			stats.supers = picked
 		stats.set_meta("promoted", button)
 	return "x" if button == "y" else "s1"
+
+
+## A press of "ult" (the retired Ultimate button) fires the fixture kit's old
+## Ultimate, a big Super now: it takes the Super slot of the fighter pressing it,
+## unless the test already put a big Super there.
+func _use_big_super(sim: CombatSim, inputs: Array[SimInput]) -> void:
+	for k in inputs.size():
+		var f := sim.fighters[k] if k < sim.fighters.size() else null
+		if not (inputs[k] and inputs[k].has_meta(&"big_super") and f and f.stats.has_meta(&"big_super")):
+			continue
+		var slot := f.stats.supers
+		if slot.is_empty() or slot[0] == null or not slot[0].cancels_anything:
+			f.stats.supers = [f.stats.get_meta(&"big_super")]

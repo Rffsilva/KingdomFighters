@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Writes each archetype's starter shelf into data/archetypes/<id>.tres
 (docs/design/skill-upgrades.md): the Skills a new character picks its first kit from (2 of 4
-Specials, 1 of 3 Supers, 1 of 3 Ultimates). The Specials are the archetype's own Skills with
-the lowest stat requirements; the Supers and Ultimates are Neutral body Skills (no
+Specials, 1 of 3 Supers; the Ultimates were retired 2026-11-03, docs/design/skill-rework.md).
+The Specials are the archetype's own Skills with the lowest stat requirements; the Supers are
+1-bar Neutral body Skills (no
 requirements, 2026-11-01: the archetypes' own need 24 to 108 points, far past level 1's 6),
 a different three for each archetype in turn. Starter Skills ignore their requirements
 (CharacterSheet.starter).
@@ -14,10 +15,10 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHELF = {"special": 4, "super": 3, "ultimate": 3}
-FIELD = {"special": "starter_specials", "super": "starter_supers", "ultimate": "starter_ultimates"}
-# The catalog arrays the Neutral body Supers and Ultimates are read from.
-NEUTRAL = {"super": "supers", "ultimate": "ultimates"}
+SHELF = {"special": 4, "super": 3}
+FIELD = {"special": "starter_specials", "super": "starter_supers"}
+# The catalog arrays the Neutral body Supers are read from.
+NEUTRAL = {"super": "supers"}
 
 
 def req_total(path):
@@ -31,7 +32,13 @@ def neutral_skills(cat):
     paths = {rid: p for p, rid in re.findall(r'\[ext_resource [^\n]*path="([^"]+)" id="([^"]+)"\]', text)}
     line = re.search(r"^%s = [^\n]*" % NEUTRAL[cat], text, re.M).group(0)
     skills = [paths[rid] for rid in re.findall(r'ExtResource\("([^"]+)"\)', line) if paths[rid].endswith(".tres")]
-    return [s for s in skills if req_total(s) == 0]
+    # 1-bar Supers only: the catalog's Supers include the 2-bar old Ultimates.
+    return [s for s in skills if req_total(s) == 0 and bars(s) <= 1]
+
+
+def bars(path):
+    m = re.search(r"^super_cost = (\d+)", open(os.path.join(ROOT, path.replace("res://", ""))).read(), re.M)
+    return int(m.group(1)) if m else 0
 
 
 def main():

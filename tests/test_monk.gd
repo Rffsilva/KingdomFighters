@@ -94,8 +94,7 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.dodge = button == "dodge"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
 	return input
 
 
@@ -135,7 +134,7 @@ func _sim(main: WeaponData, off: WeaponData, gap: int, skill: ActionData = null,
 		elif skill.super_cost == 1:
 			player.supers = only
 		else:
-			player.ultimate = skill
+			player.supers = [skill]
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	dummy.rank = dummy_rank
@@ -187,11 +186,10 @@ func test_monk_preset_is_a_level_30_monk() -> void:
 	_check(MONK.dexterity >= 60 and MONK.spirit >= 60 and MONK.speed > 0, "Dexterity and Spirit first, then Speed")
 	_check(MONK.intelligence == 0, "no Intelligence")
 	_check(MONK.weapon.family_id() == SCYTHE.id and MONK.weapon.two_handed and MONK.off_hand == null, "set 1: the Windreaper family")
-	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 6
-		and MONK.learned_ultimates.size() == 3, "10 Specials, 6 Supers and 3 Ultimates learned")
-	var learned := MONK.learned_specials + MONK.learned_supers + MONK.learned_ultimates
+	_check(MONK.learned_specials.size() == 10 and MONK.learned_supers.size() == 9, "10 Specials and 9 Supers learned")
+	var learned := MONK.learned_specials + MONK.learned_supers
 	for set in 1:
-		for a in MONK.specials_of() + MONK.supers_of() + [MONK.ultimate_of()]:
+		for a in MONK.specials_of() + MONK.supers_of():
 			_check(learned.has(a), "%s is learned" % a.display_name)
 	for a in learned:
 		_check(a.requirements_met(MONK) and not a.requirements().is_empty(),
@@ -207,12 +205,12 @@ func test_monk_sets_use_only_their_skills_types() -> void:
 	var f := sim.fighters[0]
 	var all := {}
 	for set in 1:
-		for a in MONK.specials_of() + MONK.supers_of() + [MONK.ultimate_of()]:
+		for a in MONK.specials_of() + MONK.supers_of():
 			all[a] = true
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 			_check(a.required_class in allowed, "%s is Ranged, Holy or Neutral" % a.display_name)
-	_check(all.size() == 4, "4 different Skills")
-	for a in MONK.learned_specials + MONK.learned_supers + MONK.learned_ultimates:
+	_check(all.size() == 3, "3 different Skills")
+	for a in MONK.learned_specials + MONK.learned_supers:
 		_check(a.required_class in allowed, "learned %s is Ranged, Holy or Neutral" % a.display_name)
 
 
@@ -577,4 +575,4 @@ func test_monk_content_is_in_the_catalog() -> void:
 	for a in [HUNDRED_HANDS, SUNFALL_PALM, REAPERS_TEMPEST, NINTH_HEAVEN_GALE, SKYWARD_DRAGON, THUNDER_MANTRA]:
 		_check(CATALOG.supers.has(a), "%s" % a.display_name)
 	for a in [EYE_OF_THE_STORM, NIRVANA_RUSH]:
-		_check(CATALOG.ultimates.has(a), "%s" % a.display_name)
+		_check(CATALOG.supers.has(a), "%s" % a.display_name)

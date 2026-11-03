@@ -74,7 +74,7 @@ func _print_skills(args: Dictionary) -> void:
 				row.first_fwd, row.best_fwd, " ".join(row.flags)])
 
 
-## Every melee Skill (Specials, Supers and Ultimates) facing east (or each of `facings`), with `weapon` in hand; with
+## Every melee Skill (Specials and Supers) facing east (or each of `facings`), with `weapon` in hand; with
 ## `projectiles` the ones that fire a projectile too, against its spawn point.
 static func skill_rows(weapons: Array, painter: CharacterPainter, projectiles := false, facings: Array = [0]) -> Array:
 	var rows: Array = []

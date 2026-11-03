@@ -37,8 +37,7 @@ func _initialize() -> void:
 	c.stats.assign([pr.strength, pr.intelligence, pr.dexterity, pr.spirit, pr.speed, pr.carry_weight, pr.vitality])
 	c.specials.assign(pr.specials)
 	c.supers.assign(pr.supers)
-	c.ultimates.assign([pr.ultimate])
-	c.set_skills.resize(4)
+	c.set_skills.resize(CharacterSheet.SET_SIZE)
 	c.pick_skills_from(pr)
 	c.skills_chosen = true
 	roster.slots[0] = c

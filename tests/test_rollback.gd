@@ -151,9 +151,9 @@ func test_input_packing_roundtrip() -> void:
 	input.move_dir = Facing.NONE
 	_check(NetInput.pack(input) == 0, "neutral should pack to 0")
 	input.move_dir = 7
-	input.ultimate = true
+	input.super_move = true
 	var back := NetInput.unpack(NetInput.pack(input))
-	_check(back.move_dir == 7 and back.ultimate and not back.normal, "direction and Ultimate should survive")
+	_check(back.move_dir == 7 and back.super_move and not back.normal, "direction and Super should survive")
 
 
 func test_room_codes() -> void:

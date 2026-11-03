@@ -35,7 +35,6 @@ func _all_skills() -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	out.append_array(CATALOG.specials)
 	out.append_array(CATALOG.supers)
-	out.append_array(CATALOG.ultimates)
 	return out
 
 
@@ -64,10 +63,10 @@ func _test_glyph_follows_the_look() -> void:
 func _test_kinds() -> void:
 	var special: ActionData = load("res://data/specials/fireball.tres")
 	var super_skill: ActionData = load("res://data/supers/super_fireball.tres")
-	var ultimate: ActionData = load("res://data/supers/rage_grab.tres")
+	var big: ActionData = load("res://data/supers/rage_grab.tres")
 	_check(SkillIcons.kind(special) == SkillIcons.Kind.SPECIAL and SkillIcons.bars(special) == 0, "a Special has no bars")
 	_check(SkillIcons.kind(super_skill) == SkillIcons.Kind.SUPER and SkillIcons.bars(super_skill) == 1, "a Super shows 1 bar")
-	_check(SkillIcons.kind(ultimate) == SkillIcons.Kind.ULTIMATE and SkillIcons.bars(ultimate) == 3, "an Ultimate shows 3 bars")
+	_check(SkillIcons.kind(big) == SkillIcons.Kind.BIG_SUPER and SkillIcons.bars(big) == 2, "a 2-bar Super shows 2 bars")
 
 
 func _test_colored_texture() -> void:

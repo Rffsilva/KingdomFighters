@@ -2,7 +2,7 @@ class_name CharacterPage
 extends VBoxContainer
 ## The Character page (2026-10-30), shared by every Start menu: two tabs, Overview
 ## (the gear worn with its type and values, then the numbers in cards: Damage,
-## Vitals, Defense, Other) and Skills (the Specials, Super and Ultimate with their
+## Vitals, Defense, Other) and Skills (the Specials and the Super with their
 ## type, purpose, upgrades and description). LB / RB (or Q / E) switch tabs; the
 ## right stick, a finger drag or the wheel scroll the page. With more than one
 ## fighter (Versus) a row of buttons picks whose page it is.
@@ -196,8 +196,7 @@ func _gear_row(card: VBoxContainer, slot: String, item: String, detail: String) 
 # --- Skills ---
 
 func _build_skills(f: FighterState) -> void:
-	var groups := [["Specials", f.stats.specials_of()], ["Super", f.stats.supers_of()],
-		["Ultimate", [f.stats.ultimate_of()] if f.stats.ultimate_of() != null else []]]
+	var groups := [["Specials", f.stats.specials_of()], ["Super", f.stats.supers_of()]]
 	var any := false
 	for g in groups:
 		if g[1].is_empty():

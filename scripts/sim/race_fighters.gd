@@ -181,16 +181,14 @@ static func _learn(f: RaceFighterData, s: FighterStats) -> void:
 	var ul := learned(f.ultimates, RULES.ultimate_levels, s.level)
 	s.learned_specials = sp.duplicate()
 	s.learned_supers = su.duplicate()
-	s.learned_ultimates = ul.duplicate()
+	# Its old Ultimates are 2-bar Supers now: learned, not equipped.
+	s.learned_supers.append_array(ul)
 	# It fights with the newest of each.
 	s.specials = sp.slice(maxi(sp.size() - FighterStats.SPECIAL_SLOTS, 0))
 	s.supers = su.slice(maxi(su.size() - FighterStats.SUPER_SLOTS, 0))
-	s.ultimate = ul.back() if not ul.is_empty() else null
 	var kit: Array[ActionData] = []
 	kit.append_array(s.specials)
 	kit.append_array(s.supers)
-	if s.ultimate:
-		kit.append(s.ultimate)
 	s.free_skills = kit.duplicate()
 	var picks := path_of(f.upgrade_path, upgrade_tiers_at(s.level))
 	var upgrades := {}

@@ -48,12 +48,11 @@ extends Resource
 @export var super_gain_percent_at_first_level := 175
 
 @export_group("Skill unlocks")
-## A new Special, Super or Ultimate is offered every this many levels (see
+## A new Special or Super is offered every this many levels (see
 ## docs/design/skills.md): levels 3, 6, ... for Specials, 5, 10, ... for
-## Supers, 10, 20, 30 for Ultimates.
+## Supers (the old Ultimates are among the Supers since skill rework 2).
 @export var special_every_levels := 3
 @export var super_every_levels := 5
-@export var ultimate_every_levels := 10
 ## How many Skills each offer shows; the player picks one.
 @export var offer_choices := 3
 ## The offer weight of a Skill with no stat requirements (the Neutral body
@@ -72,7 +71,6 @@ extends Resource
 ## Rerolls of an offer, for a character's whole life, per kind.
 @export var special_rerolls := 5
 @export var super_rerolls := 2
-@export var ultimate_rerolls := 1
 
 @export_group("Weapons")
 ## Two-handed weapons get this percent of their scalings (120 = +20%).
@@ -87,13 +85,12 @@ extends Resource
 @export var off_hand_weapon_scaling_percent := 10
 
 @export_group("Skill damage")
-## A Special's, Super's and Ultimate's damage times this percent (2026-11-01 balance
+## A Special's and Super's damage times this percent (2026-11-01 balance
 ## pass; 100 = the Skill's own numbers). At level 1 a Special was worth about half a
 ## Combo's third hit; this puts it at about 1.5 to 2 hits. Bosses keep their authored
 ## numbers.
 @export var special_damage_percent := 250
 @export var super_damage_percent := 250
-@export var ultimate_damage_percent := 250
 
 @export_group("Off hands")
 ## What an off hand's scaling does for the block (docs/design/combat-rework.md).
@@ -165,15 +162,12 @@ static func unboosted() -> StatRules:
 	var r := StatRules.new()
 	r.special_damage_percent = 100
 	r.super_damage_percent = 100
-	r.ultimate_damage_percent = 100
 	return r
 
 
 ## The percent a Skill's damage gets from the Skill damage group (100 for a weapon's move).
 func skill_damage_percent(a: ActionData) -> int:
-	if a.super_cost >= 2:
-		return ultimate_damage_percent
-	if a.super_cost == 1:
+	if a.super_cost >= 1:
 		return super_damage_percent
 	if a.is_special:
 		return special_damage_percent

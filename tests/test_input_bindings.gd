@@ -139,10 +139,10 @@ func test_rebind_to_single_key() -> void:
 
 func test_keyboard_chord_rebind() -> void:
 	var b := InputBindings.new()
-	b.set_binding(K, "ultimate", [_k(KEY_SHIFT), _k(KEY_U)])
+	b.set_binding(K, "super", [_k(KEY_SHIFT), _k(KEY_U)])
 	var s := b.evaluate(_held([_k(KEY_SHIFT), _k(KEY_U)]))
-	_check(s.ultimate.pressed, "Shift + U is the Ultimate")
-	_check(b.describe(K, "ultimate") == "Shift + U", "described (got %s)" % b.describe(K, "ultimate"))
+	_check(s.super.pressed, "Shift + U is the Super")
+	_check(b.describe(K, "super") == "Shift + U", "described (got %s)" % b.describe(K, "super"))
 
 
 ## Every default and preset binds each input to one action only (QA: Block and
@@ -178,7 +178,7 @@ func test_keyboard_default_layout() -> void:
 		"normal": [KEY_J], "unique": [KEY_K],
 		"defense": [KEY_L], "dodge": [KEY_SPACE],
 		"special_1": [KEY_I], "special_2": [KEY_O],
-		"super": [KEY_Q], "ultimate": [KEY_R], "interact": [KEY_E],
+		"super": [KEY_Q], "interact": [KEY_E],
 	}
 	for action in expected:
 		var codes: Array = expected[action].map(func(key: Key) -> String: return _k(key))
@@ -187,10 +187,9 @@ func test_keyboard_default_layout() -> void:
 	_check(s.super.pressed and not s.dodge.held, "Q alone is the Super")
 	b = InputBindings.new()
 	s = b.evaluate(_held([_k(KEY_E)]))
-	_check(s.interact.pressed and not s.ultimate.held, "E interacts")
-	b = InputBindings.new()
-	s = b.evaluate(_held([_k(KEY_R)]))
-	_check(s.ultimate.pressed, "R is the Ultimate (until Ultimates are retired)")
+	_check(s.interact.pressed and not s.super.held, "E interacts")
+	_check(not s.has("ultimate") and InputBindings.ACTIONS.all(func(a): return a[0] != "ultimate"),
+		"no Ultimate action (retired into the Supers 2026-11-03)")
 
 
 func test_old_keyboard_defaults_migrate() -> void:
@@ -203,14 +202,13 @@ func test_old_keyboard_defaults_migrate() -> void:
 	b.from_config(cfg)
 	_check(b.binding(K, "defense") == [_k(KEY_L)], "untouched Block moves to L")
 	_check(b.binding(K, "special_1") == [_k(KEY_I)], "untouched Special 1 moves to I")
-	_check(b.binding(K, "ultimate") == [_k(KEY_R)], "untouched Ultimate stays on R")
 	_check(b.binding(K, "special_2") == [_k(KEY_P)], "a rebound Special 2 is kept")
 	# Saved between 2026-10-28 and 2026-11-03: the Ultimate on E, which is Interact now.
 	cfg = ConfigFile.new()
 	cfg.set_value("KEYBOARD", "ultimate", PackedStringArray([_k(KEY_E)]))
 	b = InputBindings.new()
 	b.from_config(cfg)
-	_check(b.binding(K, "ultimate") == [_k(KEY_R)], "an untouched Ultimate on E moves to R")
+	_check(b.binding(K, "ultimate").is_empty(), "a saved Ultimate binding is ignored")
 	_check(b.binding(K, "interact") == [_k(KEY_E)], "E is Interact")
 
 
@@ -550,7 +548,6 @@ func test_arcade_is_the_default_gamepad_preset() -> void:
 		"normal": _b(JOY_BUTTON_X), "unique": _b(JOY_BUTTON_Y),
 		"defense": "a:%d:+" % JOY_AXIS_TRIGGER_LEFT, "special_1": _b(JOY_BUTTON_LEFT_SHOULDER),
 		"special_2": _b(JOY_BUTTON_RIGHT_SHOULDER), "super": "a:%d:+" % JOY_AXIS_TRIGGER_RIGHT,
-		"ultimate": _b(JOY_BUTTON_RIGHT_STICK),
 	}
 	for action in expect:
 		_check(b.binding(G, action) == [expect[action]], "Default %s" % action)

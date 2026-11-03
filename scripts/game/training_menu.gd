@@ -5,8 +5,8 @@ extends CanvasLayer
 ##   hitboxes, frame-by-frame, reset.
 ## - Presets: ready-made characters (the training catalog's presets). Loading
 ##   one puts its whole loadout on the player and resets.
-## - Character: the player's stats, weapons (main and off hand), armor, Specials, Supers and
-##   Ultimate of each weapon set, from the training catalog (data/training_catalog.tres).
+## - Character: the player's stats, weapons (main and off hand), armor, Specials and the
+##   Super, from the training catalog (data/training_catalog.tres).
 ##   Weapons and Skills show their class. A change resets.
 ## - Info: the weapon sets and defenses of the player (CharacterInfo).
 ## - Settings: volume and rebinding every action (SettingsPage).
@@ -398,7 +398,6 @@ static func preset_card(p: FighterStats, is_character := false) -> String:
 	lines.append(totals)
 	lines.append("Specials: %s" % _names(p.specials_of()))
 	lines.append("Super: %s" % _names(p.supers_of()))
-	lines.append("Ultimate: %s" % (p.ultimate_of().display_name if p.ultimate_of() else "None"))
 	if is_character:
 		lines.append("Gear from the closest archetype until picked.")
 	return "\n".join(lines)
@@ -433,16 +432,14 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 	lines.append("%s.  Power %s" % [" + ".join(hands) if not hands.is_empty() else "Fists",
 		_percent(_set_power(p, rules))])
 	lines.append("    Specials: %s" % _names(p.specials_of()))
-	lines.append("    Super: %s.  Ultimate: %s" % [_names(p.supers_of()),
-		p.ultimate_of().display_name if p.ultimate_of() else "None"])
+	lines.append("    Super: %s" % _names(p.supers_of()))
 	var gems := GearGems.worn_summary(p)
 	if not gems.is_empty():
 		lines.append("Gems: %s" % "   ".join(gems))
 	var spare := PackedStringArray()
 	var equipped: Array = []
 	equipped.append_array(p.specials_of() + p.supers_of())
-	equipped.append(p.ultimate_of())
-	for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
+	for a in p.learned_specials + p.learned_supers:
 		if a and not equipped.has(a):
 			spare.append(a.display_name)
 	if with_learned and not spare.is_empty():
@@ -590,11 +587,6 @@ func _build_character_tab() -> Control:
 	supers.append_array(catalog.supers)
 	_add_resource_choice(grid, "Super", supers, "None", room.loadout_supers[0],
 		func(a): room.loadout_supers[0] = a)
-
-	var ultimates: Array = [null]
-	ultimates.append_array(catalog.ultimates)
-	_add_resource_choice(grid, "Ultimate", ultimates, "None", room.loadout_ultimate,
-		func(a): room.loadout_ultimate = a)
 
 	_refresh_power()
 	return scroll

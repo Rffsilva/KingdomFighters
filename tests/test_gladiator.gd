@@ -94,8 +94,7 @@ func _input(button := "") -> SimInput:
 	input.unique = button == "heavy"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
 	return input
 
 
@@ -134,7 +133,7 @@ func _sim(main: WeaponData, off: WeaponData = null, gap := 20, skill: ActionData
 		elif skill.super_cost == 1:
 			player.supers = only
 		else:
-			player.ultimate = skill
+			player.supers = [skill]
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var sim := CombatSim.new(CONFIG)
@@ -189,7 +188,7 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 	for piece in p.armor():
 		_check(p.meets_requirement(piece), "meets %s's requirement" % piece.display_name)
 	for set in 1:
-		for a in p.specials_of() + p.supers_of() + [p.ultimate_of()]:
+		for a in p.specials_of() + p.supers_of():
 			_check(a.requirements_met(p), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	_check(p.equip_weight() <= rules.carry_capacity(p), "carries its gear (%d / %d)"
@@ -199,13 +198,13 @@ func test_gladiator_preset_is_a_level_30_build() -> void:
 func test_gladiator_sets_use_their_skills() -> void:
 	var p := GLADIATOR
 	_check(p.specials == [REAPING_HOOK, CRIMSON_GASH]
-		and _names(p.supers) == ["Impaler"] and p.ultimate == POLLICE_VERSO,
+		and p.supers == [POLLICE_VERSO],
 		"the halberdier executioner")
 	var sim := CombatSim.new(CONFIG)
 	sim.add_fighter(p, Vector2i(0, 0), 0)
 	var f := sim.fighters[0]
 	for set in 1:
-		for a in f.specials() + f.supers() + [f.ultimate()]:
+		for a in f.specials() + f.supers():
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 
 

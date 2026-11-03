@@ -147,8 +147,8 @@ func set_empty(k: int) -> void:
 
 
 ## Shows Skill `a`: its glyph in its element's colors, a rim by kind
-## (Special stone, Super gold, Ultimate red), 1 or 3 gauge bars for a Super or
-## an Ultimate and its weapon type.
+## (Special stone, Super gold, a 2+ bar Super red), its gauge bars for a
+## Super and its weapon type.
 func set_skill(a: ActionData) -> void:
 	_reset()
 	var colors := SkillIcons.colors(STYLE, a)

@@ -8,7 +8,7 @@ script = ExtResource("2_stop")
 id = &"armory"
 spot = &"armory"
 title = "The Armory"
-intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear. Its Skills tab picks your 2 Specials, your Super and your Ultimate, the moves on your top buttons. A padlock on a piece means you do not meet its stat requirements yet; armor is also limited by your Carry Weight. Press {use} to look inside."
+intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear. Its Skills tab picks your 2 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor is also limited by your Carry Weight. Press {use} to look inside."
 instruction = "Walk to the Armory, the timber pavilion with the weapon rack south-west of the well."
 
 [sub_resource type="Resource" id="stop_1"]
@@ -80,7 +80,7 @@ script = ExtResource("2_stop")
 id = &"arena"
 spot = &"arena"
 title = "Survive"
-intro = "The Warden sends you into Survivor mode: 20 minutes on open ground against endless monsters of every race, a boss at the end of each act. You only move, dash, parry and fire your Super and Ultimate: your attacks and Specials fight by themselves. Kills drop soul shards, and each run level lets you pick a card: a new Special, an upgrade, a stat. Last 5 minutes for a chest. Press {use} by the Warden when you are ready."
+intro = "The Warden sends you into Survivor mode: 20 minutes on open ground against endless monsters of every race, a boss at the end of each act. You only move, dash, parry and fire your Super: your attacks and Specials fight by themselves. Kills drop soul shards, and each run level lets you pick a card: a new Special, an upgrade, a stat. Last 5 minutes for a chest. Press {use} by the Warden when you are ready."
 instruction = "Walk through the Survive gate in the keep's wall (red banners, on the left) and up to the Warden's lectern."
 
 [sub_resource type="Resource" id="stop_10"]

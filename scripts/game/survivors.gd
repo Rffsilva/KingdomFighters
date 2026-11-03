@@ -1,8 +1,8 @@
 extends Node2D
 ## Survivor mode (docs/design/survivors.md): a 20 minute run on open
 ## ground against endless monsters of the six races, act by act, a boss at
-## the end of each. The player only moves, dashes, parries and fires the Super
-## and Ultimate: the kit fights by itself (AutoCombat). Kills drop soul shards;
+## the end of each. The player only moves, dashes, parries and fires the Super:
+## the kit fights by itself (AutoCombat). Kills drop soul shards;
 ## each run level pauses the game on 3 cards. The run's XP, gold and (after 5
 ## minutes) loot (a summary in the courtyard) go to the character and the Armory. Solo.
 ## The rules are in SurvivorRun and SurvivorCards; this scene draws and listens.
@@ -376,7 +376,7 @@ func _build_pause() -> void:
 	column.add_child(title)
 	var words := Label.new()
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.text = ("You move, dash (A), parry or block (B); the Super and Ultimate are yours to fire, even while you walk. "
+	words.text = ("You move, dodge and defend; the Super is yours to fire, even while you walk. "
 		+ "Everything else fights by itself. Leaving keeps the XP and gold so far.")
 	column.add_child(words)
 	_resume = Button.new()

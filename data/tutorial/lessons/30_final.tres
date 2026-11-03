@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="step_1"]
 script = ExtResource("2")
-intro = "Time to put it all together. The Brigand fights back: watch its swings, parry or dodge them, and punish with combos, Specials, Supers and your Ultimate. You can't lose here: if you fall, your Health refills and the fight goes on."
+intro = "Time to put it all together. The Brigand fights back: watch its swings, parry or dodge them, and punish with combos, Specials and your Super. You can't lose here: if you fall, your Health refills and the fight goes on."
 instruction = "Defeat the Brigand."
 goal = 7
 

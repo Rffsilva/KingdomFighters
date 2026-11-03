@@ -1,6 +1,6 @@
 extends SceneTree
-## The Skill damage group of StatRules (2026-11-01 balance pass): Specials, Supers and
-## Ultimates deal their percent of the Skill's own damage; weapon moves do not.
+## The Skill damage group of StatRules (2026-11-01 balance pass): Specials and
+## Supers deal their percent of the Skill's own damage; weapon moves do not.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 var failures := 0
@@ -23,7 +23,7 @@ func _init() -> void:
 	var move := ActionData.new()
 	_check(rules.skill_damage_percent(special) == rules.special_damage_percent, "a Special gets the Special percent")
 	_check(rules.skill_damage_percent(super_a) == rules.super_damage_percent, "a Super gets the Super percent")
-	_check(rules.skill_damage_percent(ult) == rules.ultimate_damage_percent, "an Ultimate gets the Ultimate percent")
+	_check(rules.skill_damage_percent(ult) == rules.super_damage_percent, "a 2-bar Super gets the Super percent")
 	_check(rules.skill_damage_percent(move) == 100, "a weapon move is untouched")
 	_check(rules.special_damage_percent > 100, "Specials are boosted by default")
 	var off := StatRules.unboosted()

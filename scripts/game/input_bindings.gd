@@ -47,7 +47,7 @@ const ACTIONS := [
 	["normal", "Combo attack"], ["unique", "Unique attack"],
 	["defense", "Defend (block / parry)"], ["dodge", "Dodge"],
 	["special_1", "Special 1"], ["special_2", "Special 2"],
-	["super", "Super"], ["ultimate", "Ultimate"],
+	["super", "Super"],
 	["interact", "Interact"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
 ]
@@ -62,7 +62,7 @@ const DEFAULTS := {
 		"normal": ["k:%d" % KEY_J], "unique": ["k:%d" % KEY_K],
 		"defense": ["k:%d" % KEY_L], "dodge": ["k:%d" % KEY_SPACE],
 		"special_1": ["k:%d" % KEY_I], "special_2": ["k:%d" % KEY_O],
-		"super": ["k:%d" % KEY_Q], "ultimate": ["k:%d" % KEY_R],
+		"super": ["k:%d" % KEY_Q],
 		"interact": ["k:%d" % KEY_E],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
@@ -70,13 +70,13 @@ const DEFAULTS := {
 }
 
 ## The keyboard keys these actions had by default before (until 2026-10-28:
-## Block I, Specials 1 / 2, Ultimate R; until 2026-11-03: Ultimate E, which
-## became Interact). A saved keyboard binding that still equals one of these
-## was never changed by the player, so it takes the new default.
+## Block I, Specials 1 / 2). A saved keyboard binding that still equals one of
+## these was never changed by the player, so it takes the new default. The
+## Ultimate (E, then R) was retired 2026-11-03: a saved binding of it is
+## ignored.
 const OLD_KEYBOARD_DEFAULTS := {
 	"defense": [["k:%d" % KEY_I]],
 	"special_1": [["k:%d" % KEY_1]], "special_2": [["k:%d" % KEY_2]],
-	"ultimate": [["k:%d" % KEY_R], ["k:%d" % KEY_E]],
 }
 
 ## The gamepad presets, in menu order: [id, label]. Custom is the player's.
@@ -86,9 +86,8 @@ const DEFAULT_GAMEPAD_PRESET := "arcade"
 
 ## Default (called Arcade until 2026-11-03, and its id still is): A
 ## interacts, B dodges, X Combo, Y Unique, the shoulders are the Specials, LT
-## defends (block or parry) and RT is the Super. The Ultimate sits on the
-## right stick's click until Ultimates are retired into Supers (skill rework
-## step 2).
+## defends (block or parry) and RT is the Super (the Ultimate, on the right
+## stick's click for a day, was retired into the Supers 2026-11-03).
 const ARCADE := {
 	"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 	"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
@@ -96,12 +95,13 @@ const ARCADE := {
 	"normal": ["b:%d" % JOY_BUTTON_X], "unique": ["b:%d" % JOY_BUTTON_Y],
 	"defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 	"special_1": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "special_2": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
-	"super": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT], "ultimate": ["b:%d" % JOY_BUTTON_RIGHT_STICK],
+	"super": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
 	"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
 }
 
 ## The retired Soulslike preset (2026-11-03), kept only to read settings saved
-## before the presets existed (their gamepad bindings were these).
+## before the presets existed (their gamepad bindings were these, the
+## Ultimate's too).
 const LEGACY_SOULSLIKE := {
 		"move_up": ["b:%d" % JOY_BUTTON_DPAD_UP], "move_down": ["b:%d" % JOY_BUTTON_DPAD_DOWN],
 		"move_left": ["b:%d" % JOY_BUTTON_DPAD_LEFT], "move_right": ["b:%d" % JOY_BUTTON_DPAD_RIGHT],
@@ -353,7 +353,6 @@ func sim_input(state: Dictionary) -> SimInput:
 	input.special_1 = state.special_1.pressed
 	input.special_2 = state.special_2.pressed
 	input.super_move = state.super.pressed
-	input.ultimate = state.ultimate.pressed
 	input.auto_flags = AutoSettings.flags()
 	return input
 

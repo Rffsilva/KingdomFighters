@@ -105,7 +105,6 @@ var loadout_off_hand: WeaponData
 var loadout_armor: Array[ArmorData] = []
 var loadout_specials: Array[ActionData] = []
 var loadout_supers: Array[ActionData] = []
-var loadout_ultimate: ActionData
 ## The 4 combat stats, then the 3 secondary stats, in that order.
 const STAT_NAMES := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health"]
 const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed",
@@ -208,14 +207,12 @@ func apply_loadout(player: FighterStats) -> void:
 	player.pants = loadout_armor[ArmorData.Slot.PANTS]
 	player.specials = loadout_specials.duplicate()
 	player.supers = loadout_supers.duplicate()
-	player.ultimate = loadout_ultimate
 	for k in STAT_KEYS.size():
 		player.set(STAT_KEYS[k], loadout_stats[k])
 	player.level = loadout_level
 	if loadout_learned:
 		player.learned_specials = loadout_learned.learned_specials.duplicate()
 		player.learned_supers = loadout_learned.learned_supers.duplicate()
-		player.learned_ultimates = loadout_learned.learned_ultimates.duplicate()
 
 
 ## Takes a preset's weapons, armor, stats and Skills as the loadout (applied
@@ -226,7 +223,6 @@ func load_preset(p: FighterStats) -> void:
 	loadout_armor = [p.helm, p.gloves, p.chest, p.pants]
 	loadout_specials = _padded(p.specials, 3)
 	loadout_supers = _padded(p.supers, 2)
-	loadout_ultimate = p.ultimate
 	loadout_stats.clear()
 	for key in STAT_KEYS:
 		loadout_stats.append(int(p.get(key)))

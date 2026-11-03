@@ -4,8 +4,7 @@ extends Node2D
 ## thumb lands) and the gamepad's buttons on the right, placed like on the
 ## pad: the face buttons in a diamond (Y Unique, X Combo, B Dodge, A
 ## Interact) with the shoulders (LB, RB: the Specials) and triggers (LT
-## Defend, RT Super) above, the Ultimate between the triggers until Ultimates
-## are retired (skill rework, 2026-11-03). Each button shows its pad name and
+## Defend, RT Super) above. Each button shows its pad name and
 ## what it does with the loadout in hand. Interact shows only while something
 ## is in reach (`interact_name`), so a fight keeps the other buttons.
 ##
@@ -34,11 +33,10 @@ const BUTTONS := [
 	{"action": "special_2", "pad": "RB", "at": [Vector2(1180, 370), 42.0]},
 	{"action": "defense", "pad": "LT", "at": [Vector2(980, 280), 42.0]},
 	{"action": "super", "pad": "RT", "at": [Vector2(1180, 280), 42.0]},
-	{"action": "ultimate", "pad": "RS", "at": [Vector2(1080, 300), 34.0]},
 	{"action": "reset", "pad": "View", "at": [Vector2(1130, 196), 26.0]},
 	{"action": "menu", "pad": "Menu", "at": [Vector2(1200, 196), 26.0]},
 ]
-const GAUGE_MOVES := ["super", "ultimate"]
+const GAUGE_MOVES := ["super"]
 ## Fixed names; the Skills are named from the loadout.
 const NAMES := {
 	"normal": "Combo", "unique": "Unique",
@@ -78,7 +76,7 @@ var interact_name := "":
 				_release_action("interact")
 			queue_redraw()
 
-# Ink buttons with a parchment rim; gold when pressed and for the Super and Ultimate buttons.
+# Ink buttons with a parchment rim; gold when pressed and for the Super button.
 var _fill := Color(STYLE.ink, 0.35)
 var _fill_pressed := Color(STYLE.grace, 0.4)
 var _outline := Color(STYLE.bone, 0.45)
@@ -267,7 +265,7 @@ func _to_view(screen_pos: Vector2) -> Vector2:
 
 
 ## What a button does with the player's loadout: the Skill's name for the
-## Specials, Supers and Ultimate (empty when the slot is), Parry or Block for
+## Specials and the Super (empty when the slot is), Parry or Block for
 ## the defense. Second value: whether it can be used now (a Skill needs a
 ## weapon of its class in hand).
 func button_name(action: String) -> Array:
@@ -291,8 +289,6 @@ func button_name(action: String) -> Array:
 		"super":
 			var supers := f.supers()
 			skill = supers[0] if not supers.is_empty() else null
-		"ultimate":
-			skill = f.ultimate()
 	if skill == null:
 		return ["", false]
 	return [skill.display_name, sim.has_class_for(f, skill)]

@@ -54,7 +54,8 @@ extends Resource
 @export_group("Skills")
 ## The Skills it learns, in the order it learns them (RaceFighterRules.*_levels
 ## say at which monster level). It fights with the newest 2 Specials and the
-## newest Super and Ultimate.
+## newest Super. `ultimates` are its 2-bar Supers (the old Ultimates, skill
+## rework 2): learned, never equipped.
 @export var specials: Array[ActionData] = []
 @export var supers: Array[ActionData] = []
 @export var ultimates: Array[ActionData] = []
