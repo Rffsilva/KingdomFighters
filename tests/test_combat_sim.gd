@@ -165,6 +165,7 @@ func _init() -> void:
 		test_super_needs_a_bar_and_costs_no_stamina,
 		test_super_fireball_is_a_multi_hit_beam,
 		test_supers_invulnerable_during_startup,
+		test_supers_invulnerable_through_active_not_recovery,
 		test_barrage_ends_in_a_finisher_with_pushback,
 		test_super_replaces_an_action_in_its_startup,
 		test_dodge_cancels_into_super_at_any_point,
@@ -2251,6 +2252,26 @@ func test_supers_invulnerable_during_startup() -> void:
 		})
 		_check(_has_event(events, "evade"), "%s is invulnerable during its SF" % sup[1].display_name)
 		_check(sim.fighters[0].health() == PLAYER.max_health, "no damage taken")
+
+
+func test_supers_invulnerable_through_active_not_recovery() -> void:
+	var sim := _gauge_sim(50, 1)
+	_run(sim, 1, {0: [_input(_promote(sim, "s1")), null]})
+	var f: FighterState = sim.fighters[0]
+	var a := f.action
+	_check(a != null and a.is_gauge_move, "a Super is running")
+	var seen_vulnerable_in_sf_af := false
+	var recovery_vulnerable := false
+	for i in 200:
+		if f.status != FighterState.Status.ACTION or f.action != a:
+			break
+		if f.action_tick < a.startup + a.active:
+			seen_vulnerable_in_sf_af = seen_vulnerable_in_sf_af or not f.is_invulnerable()
+		elif f.action_tick >= a.startup + a.active and not f.is_invulnerable():
+			recovery_vulnerable = true
+		_run(sim, 1, {})
+	_check(not seen_vulnerable_in_sf_af, "invulnerable through SF and AF")
+	_check(recovery_vulnerable, "vulnerable in RF")
 
 
 func test_barrage_ends_in_a_finisher_with_pushback() -> void:

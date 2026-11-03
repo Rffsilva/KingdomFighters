@@ -274,7 +274,12 @@ func in_dodge_iframes() -> bool:
 
 ## Inside the current action's own invulnerable frames (e.g. a reversal's SF).
 func in_invulnerable_frames() -> bool:
-	if status != Status.ACTION or action.invulnerable_frames <= 0:
+	if status != Status.ACTION:
+		return false
+	# A Super is invulnerable through its SF and AF (never its RF).
+	if action.is_gauge_move and action_tick < action.startup + action.active:
+		return true
+	if action.invulnerable_frames <= 0:
 		return false
 	var k := action_tick - action.invulnerable_from
 	return k >= 0 and k < action.invulnerable_frames
