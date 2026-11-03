@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|form|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab (tab=Presets for the presets);
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -128,7 +128,7 @@ func _initialize() -> void:
 	if _mode == "sheet" or _mode == "skills" or _mode == "loot":
 		_sheet()
 		return
-	if _mode == "training" or _mode == "hud" or _mode == "status" or _mode == "dropdown" or _mode == "drops":
+	if _mode == "training" or _mode == "hud" or _mode == "status" or _mode == "dropdown" or _mode == "drops" or _mode == "form":
 		_room = load("res://scenes/training_room.tscn").instantiate()
 		get_root().add_child(_room)
 		return
@@ -354,6 +354,11 @@ func _process(_delta: float) -> bool:
 		for k in 7:
 			var kind: PickupState.Kind = [PickupState.Kind.GOLD, PickupState.Kind.HEALTH_POTION, PickupState.Kind.MANA_POTION][k % 3]
 			sim._add_pickup(kind, origin * CombatSim.UNITS_PER_PX, 5, 150, 1, 0)
+	if _frames == 8 and _room and _mode == "form":
+		# A transformation's look (BuffData.form_moves): form=<id>, default jotun_wrath.
+		var p: FighterState = _room.sim.fighters[0]
+		p.buff = load("res://data/supers/forms/%s_buff.tres" % _args.get("form", "jotun_wrath"))
+		p.buff_ticks = 600
 	if _frames == 8 and _room and _mode == "status":
 		var p: FighterState = _room.sim.fighters[0]
 		p.status_effect = load("res://data/statuses/burning.tres")
@@ -387,7 +392,7 @@ func _process(_delta: float) -> bool:
 				if item != null and item != _chest.sheet.weapons[0] and _chest.meets(item):
 					_chest._show_stats(0, item)
 					break
-	if _frames == (60 if _mode == "hud" or _mode == "status" else 36 if _mode == "dropdown" else 30):
+	if _frames == (60 if _mode == "hud" or _mode == "status" or _mode == "form" else 36 if _mode == "dropdown" else 30):
 		get_root().get_texture().get_image().save_png(_out)
 		quit(0)
 	return false

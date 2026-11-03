@@ -107,6 +107,19 @@
 			]
 		},
 		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/jotun_wrath.tres",
+					"count": 30
+				}
+			]
+		},
+		{
 			"id": "bare",
 			"name": "Bare hands",
 			"family": "Weapon",
@@ -388,6 +401,19 @@
 			]
 		},
 		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/archon.tres",
+					"count": 30
+				}
+			]
+		},
+		{
 			"id": "bare",
 			"name": "Bare hands",
 			"family": "Weapon",
@@ -625,6 +651,19 @@
 				{
 					"skill": "res://data/supers/perfect_kill.tres",
 					"count": 5050
+				}
+			]
+		},
+		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/wild_hunt.tres",
+					"count": 30
 				}
 			]
 		},
@@ -882,6 +921,19 @@
 				{
 					"skill": "res://data/supers/divine_resurrection.tres",
 					"count": 33500
+				}
+			]
+		},
+		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/avatar_of_light.tres",
+					"count": 30
 				}
 			]
 		},
@@ -1153,6 +1205,19 @@
 			]
 		},
 		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/sun_champion.tres",
+					"count": 30
+				}
+			]
+		},
+		{
 			"id": "bare",
 			"name": "Bare hands",
 			"family": "Weapon",
@@ -1412,6 +1477,19 @@
 				{
 					"skill": "res://data/supers/ave_imperator.tres",
 					"count": 4150
+				}
+			]
+		},
+		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/champion_of_the_sands.tres",
+					"count": 30
 				}
 			]
 		},
@@ -1687,6 +1765,19 @@
 			]
 		},
 		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/primal_ascension.tres",
+					"count": 30
+				}
+			]
+		},
+		{
 			"id": "bare",
 			"name": "Bare hands",
 			"family": "Weapon",
@@ -1950,6 +2041,19 @@
 				{
 					"skill": "res://data/supers/eclipse.tres",
 					"count": 5500
+				}
+			]
+		},
+		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/umbral_ascension.tres",
+					"count": 30
 				}
 			]
 		},
@@ -2221,6 +2325,19 @@
 			]
 		},
 		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/living_grimoire.tres",
+					"count": 30
+				}
+			]
+		},
+		{
 			"id": "bare",
 			"name": "Bare hands",
 			"family": "Weapon",
@@ -2480,6 +2597,19 @@
 				{
 					"skill": "res://data/supers/hundred_hand_prayer.tres",
 					"count": 15500
+				}
+			]
+		},
+		{
+			"id": "form",
+			"name": "Ascension",
+			"family": "Deed",
+			"counter": "supers_used",
+			"text": "Use your Super %d times",
+			"steps": [
+				{
+					"skill": "res://data/supers/forms/thousand_palms.tres",
+					"count": 30
 				}
 			]
 		},

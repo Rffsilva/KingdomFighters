@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Resource" path="res://data/supers/forms/wild_hunt_moves.tres" id="1_0nm55"]
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="2_kw6pc"]
+
+[resource]
+script = ExtResource("2_kw6pc")
+id = &"wild_hunt"
+display_name = "Wild Hunt"
+duration = 720
+poise_bonus = 1
+form_moves = ExtResource("1_0nm55")
+form_damage_percent = 120

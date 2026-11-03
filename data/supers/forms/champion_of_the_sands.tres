@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_k5ut6"]
+[ext_resource type="Resource" path="res://data/supers/forms/champion_of_the_sands_buff.tres" id="2_n1lvv"]
+
+[resource]
+script = ExtResource("1_k5ut6")
+id = &"champion_of_the_sands"
+display_name = "Champion of the Sands"
+description = "The crowd roars your name: your Combo swings an axe's chain and your Unique spins a Bloodsand Maelstrom, for Stamina."
+startup = 14
+active = 6
+recovery = 20
+damage = 12
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 20
+area_radius = 130
+requires_strength = 30
+requires_dexterity = 30
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_n1lvv")
+invulnerable_frames = 20
+push_distance = 30
+push_frames = 8

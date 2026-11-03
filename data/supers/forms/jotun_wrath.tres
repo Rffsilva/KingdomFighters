@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_ivrsy"]
+[ext_resource type="Resource" path="res://data/supers/forms/jotun_wrath_buff.tres" id="2_wjt5m"]
+
+[resource]
+script = ExtResource("1_ivrsy")
+id = &"jotun_wrath"
+display_name = "Jotun Wrath"
+description = "You grow into a frost giant's fury: your Combo swings a greatmaul's chain and your Unique is Worldbreaker Swing, for Stamina."
+startup = 14
+active = 6
+recovery = 20
+damage = 12
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 20
+area_radius = 130
+requires_strength = 60
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_wjt5m")
+invulnerable_frames = 20
+push_distance = 30
+push_frames = 8

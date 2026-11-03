@@ -24,30 +24,22 @@ Every Skill has one **primary purpose** (see the [design](../design/skill-purpos
 
 | Purpose | Count | Skills |
 |---|---|---|
-| **Mobility** | 7 | Berserker Rush, Blade Dancer, Fire Carpet, Shadow Dance, Spinning Bird Kick, Spinning Titan, Strafing Run |
+| **Mobility** | 8 | Berserker Rush, Blade Dancer, Fire Carpet, Nirvana Rush, Shadow Dance, Spinning Bird Kick, Spinning Titan, Strafing Run |
 | **Combo starter** | 11 | Bone Crusher, Gale Arrow, Glory Charge, Heartwood Impaler, Mirror Step, Raging Bull, Reaper's Tempest, Seraph's Descent, Skyward Dragon, Stampede, Whirlwind |
-| **Combo extender** | 11 | Chain of Heaven, Divine Verdict, Frozen Hour, Gaia's Wrath, Giant Swing, Heaven's Thunder, Hunting Wires, Impaler, Pressure Points, Rain of Hooks, Stop the Clock |
-| **Combo finisher** | 48 | Avalanche Spear, Ballista Shot, Barrage, Binding Litany, Bolt Storm, Choir of Halos, Colosseum Finale, Earthquake Rampage, Earthshaper, Exorcism, Final Atomic Drop, Final Contract, Final Judgment, Flagellant's Fury, Frost Flurry, Frozen Waltz, Giant Swing, Grand Meteor, Grizzly Rampage, Hammer of Dawn, Headsman, Hellfire Slam, Hidden Blade Barrage, Holy Crusade, Hundred Cuts, Hundred Hand Slap, Hundred Hands of Heaven, Hyper Beam, Judgment Day, Lightning Legs, Lion Tamer, Meteor Drop Kick, Meteor Flail, Moon Reaver, Mountain Breaker, Mountain Breaker, Net and Trident, Nine Tails, Perfect Kill, Ragnarok Cleave, Ray of Absolution, Sunfall Palm, Super Fireball, Tectonic Slam, Templar Storm, Thousand Knives, Vanishing Assault, Zealot's Fury |
-| **Control** | 15 | Arcane Storm, Arena Quake, Arrow Storm, Blizzard, Court of Owls, Hurricane, Hydra Venom, Iron Body, Lion's Roar, Mantra of the Thunder King, Moonless Night, Needle Rain, Spirit Cannon, Tempest of Thorns, Winter Moon |
-| **Crowd clear** | 15 | Aegis of Flame, Arcane Tempest, Arrow Storm, Bear Form, Bloodstorm, Bullet Hell, Death From Above, Hallowed Circle, Meteor, Rain of Light, Rain of Spears, Scripture, Seraph's Wrath, Sigil of Judgment, Strangling Briars |
-| **Burst** | 15 | Avalanche, Axe Storm, Blade Tornado, Call of the Pack, Cleansing Fire, Earthsplitter, Frost Wyrm, Moon and Claw, Parliament of Owls, Prismatic Ray, Raven Storm, Storm Halo, Summoning Circle, Thousand Verses, Wisp Choir |
-| **Displacement** | 4 | Arcane Barrage, Hunter's Verdict, Triune Pillars, Twin Fangs |
+| **Combo extender** | 18 | Chain of Heaven, Crusade, Divine Verdict, Eclipse, Frozen Hour, Gaia's Wrath, Giant Swing, Heaven's Thunder, Hunting Wires, Impaler, Nightfall Execution, Pressure Points, Primal Hunt, Rage Grab, Rain of Hooks, Stop the Clock, Titan's Wrath, Wrath of the Wild |
+| **Combo finisher** | 71 | Apocalypse Dragon, Archmage, Avalanche Spear, Ave Imperator, Ballista Shot, Barrage, Binding Litany, Black Moon, Bolt Storm, Choir of Halos, Colosseum Finale, Cyclone Ascension, Earthquake Rampage, Earthshaper, Execution, Exorcism, Eye of the Storm, Feral Rampage, Final Atomic Drop, Final Contract, Final Judgment, Flagellant's Fury, Frost Flurry, Frozen Waltz, Giant Swing, Godhand Strike, Grand Meteor, Grizzly Rampage, Hammer of Dawn, Headsman, Hellfire Slam, Hidden Blade Barrage, Holy Crusade, Host of Angels, Hundred Cuts, Hundred Hand Slap, Hundred Hands of Heaven, Hundred-Ton Hold, Hunt's End, Hyper Beam, Judgment Day, Lightning Legs, Lion Tamer, March of the Righteous, Meteor Drop Kick, Meteor Flail, Moon Reaver, Mountain Breaker, Mountain Breaker, Net and Trident, Nine Tails, One-Inch Finale, Perfect Kill, Phoenix Dive, Raging Demon, Ragnarok Cleave, Ray of Absolution, Singularity, Sunfall Palm, Super Fireball, Tectonic Slam, Templar Storm, The Final Hunt, The World Tree, Thousand Knives, Thousand Shadows, Thunder God, Titan of the Arena, Vanishing Assault, Wrath of the Mountain, Zealot's Fury |
+| **Control** | 24 | Absolute Zero, Arcane Storm, Arena Quake, Arrow Eclipse, Arrow Storm, Blizzard, Cataclysm, Court of Owls, Heaven-Splitting Roar, Hurricane, Hydra Venom, Infinite Library, Inner Awakening, Iron Body, Lion's Roar, Mantra of the Thunder King, Moonless Night, Needle Rain, Night Parade, Pollice Verso, Spirit Cannon, Spirit Menagerie, Tempest of Thorns, Winter Moon |
+| **Crowd clear** | 34 | Aegis of Flame, Arcane Tempest, Archon, Arrow Storm, Avatar of Light, Bear Form, Bloodstorm, Bullet Hell, Champion of the Sands, Death From Above, Hallowed Circle, Heaven's Verdict, Hunt of the Beasts, Hunter's Moon, Jotun Wrath, Living Grimoire, Meteor, Primal Ascension, Rain of Light, Rain of Spears, Rebirth of the Grove, Requiem of Light, Scripture, Sea of Flames, Seraph's Wrath, Sigil of Judgment, Starfall, Strangling Briars, Sun Champion, Sunfall, The Forbidden Chapter, Thousand Palms, Umbral Ascension, Wild Hunt |
+| **Burst** | 17 | Avalanche, Axe Storm, Blade Tornado, Call of the Pack, Cleansing Fire, Earthsplitter, Frost Wyrm, Infinite Blades, Moon and Claw, Parliament of Owls, Prismatic Ray, Raven Storm, Seven Stars, Storm Halo, Summoning Circle, Thousand Verses, Wisp Choir |
+| **Displacement** | 5 | Arcane Barrage, Deadeye, Hunter's Verdict, Triune Pillars, Twin Fangs |
 | **Zoning** | 5 | Gale of the Ninth Heaven, Hail of Knives, Reaping Season, Spirit Stampede, Wolf Pack Volley |
 | **Buff** | 3 | Hymn of the Faithful, Time Slip, Unbreakable |
-| **Sustain** | 17 | Angelic Descent, Apocrypha, Dawn of the Crusade, Harvest of Souls, Heaven's Gate, Hundred Hand Prayer, Hymn of Dawn, Last Rites, Living Library, Nirvana Wheel, Rapture, Sacred Flames, Sanctuary, Sanctum Circle, Second Life, Temple of Dawn, Unbroken Vow |
+| **Sustain** | 28 | Angelic Descent, Apocrypha, Dawn of the Crusade, Divine Intervention, Divine Resurrection, Harvest of Souls, Heaven's Gate, Holy Inferno, Hundred Hand Prayer, Hymn of Dawn, Last Rites, Living Library, Nirvana Wheel, Omniscience, Palm of Heaven, Pyre, Rapture, Revelation, Sacred Flames, Samsara, Sanctuary, Sanctuary, Sanctum Circle, Second Life, Temple of Dawn, The Last Crusade, Time Warp, Unbroken Vow |
 
 ## Ultimates
 
 | Purpose | Count | Skills |
 |---|---|---|
-| **Mobility** | 1 | Nirvana Rush |
-| **Combo extender** | 7 | Crusade, Eclipse, Nightfall Execution, Primal Hunt, Rage Grab, Titan's Wrath, Wrath of the Wild |
-| **Combo finisher** | 23 | Apocalypse Dragon, Archmage, Ave Imperator, Black Moon, Cyclone Ascension, Execution, Eye of the Storm, Feral Rampage, Godhand Strike, Host of Angels, Hundred-Ton Hold, Hunt's End, March of the Righteous, One-Inch Finale, Phoenix Dive, Raging Demon, Singularity, The Final Hunt, The World Tree, Thousand Shadows, Thunder God, Titan of the Arena, Wrath of the Mountain |
-| **Control** | 9 | Absolute Zero, Arrow Eclipse, Cataclysm, Heaven-Splitting Roar, Infinite Library, Inner Awakening, Night Parade, Pollice Verso, Spirit Menagerie |
-| **Crowd clear** | 9 | Heaven's Verdict, Hunt of the Beasts, Hunter's Moon, Rebirth of the Grove, Requiem of Light, Sea of Flames, Starfall, Sunfall, The Forbidden Chapter |
-| **Burst** | 2 | Infinite Blades, Seven Stars |
-| **Displacement** | 1 | Deadeye |
-| **Sustain** | 11 | Divine Intervention, Divine Resurrection, Holy Inferno, Omniscience, Palm of Heaven, Pyre, Revelation, Samsara, Sanctuary, The Last Crusade, Time Warp |
 
 ## Per archetype
 
@@ -93,70 +85,70 @@ How many Skills of each purpose each archetype's pool holds, per Skill type. A S
 
 | Archetype | Mobility | Combo starter | Combo extender | Combo finisher | Control | Crowd clear | Burst | Displacement | Zoning | Buff | Sustain | Total |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Assassin | 1 | . | 2 | 3 | 2 | . | 2 | . | . | . | . | **10** |
-| Assassin Kris | . | . | . | 2 | 1 | . | 2 | . | 1 | . | . | **6** |
-| Assassin Spellblade | . | 1 | . | 2 | 1 | . | . | . | 1 | 1 | . | **6** |
-| Assassin Twin Kris | . | . | 1 | 2 | 1 | . | 2 | . | . | . | . | **6** |
-| Barbarian | . | 1 | . | 7 | . | 1 | . | . | . | 1 | . | **10** |
-| Barbarian Hammer | 1 | 2 | . | 1 | . | . | 2 | . | . | . | . | **6** |
-| Barbarian Maul | . | 1 | . | 2 | . | 1 | 2 | . | . | . | . | **6** |
-| Cleric | . | . | . | 4 | . | 2 | . | . | . | . | 3 | **9** |
-| Cleric Lash | . | 1 | . | 2 | . | . | . | 1 | . | 1 | 1 | **6** |
-| Cleric Sceptre | . | 1 | . | 2 | . | 2 | . | . | . | . | 1 | **6** |
-| Crusader | . | . | . | 4 | . | 1 | . | . | . | . | 4 | **9** |
-| Crusader Flail | . | . | 1 | 2 | . | 1 | 1 | . | . | . | 1 | **6** |
-| Crusader Morning Star | . | 1 | 1 | 1 | . | 1 | 2 | . | . | . | . | **6** |
-| Druid | . | 1 | 1 | 3 | 2 | . | 2 | . | . | . | . | **9** |
-| Druid Cudgel | . | . | 1 | 2 | 1 | 1 | 1 | . | . | . | . | **6** |
-| Druid Spear | . | 1 | . | . | . | 2 | 2 | . | 1 | . | . | **6** |
-| Gladiator | 1 | 1 | . | 4 | 1 | 2 | . | . | . | . | . | **9** |
-| Gladiator Axe | 1 | 1 | . | 2 | 1 | 1 | . | . | . | . | . | **6** |
-| Gladiator Halberd | 1 | 2 | 1 | . | . | . | 2 | . | . | . | . | **6** |
-| Monk | . | . | 2 | 2 | . | . | . | . | 1 | . | 4 | **9** |
-| Monk Scythe | . | 2 | . | 2 | 1 | . | . | . | 1 | . | . | **6** |
-| Monk Wraps | . | 1 | 2 | 1 | . | . | . | . | . | . | 2 | **6** |
-| Ranger | 1 | . | 1 | 3 | 2 | . | . | 1 | 1 | . | . | **9** |
-| Ranger Bow | 1 | . | 1 | 2 | 1 | . | . | 1 | . | . | . | **6** |
-| Ranger Knives | 1 | 1 | . | 2 | . | 1 | . | 1 | . | . | . | **6** |
-| Scholar | . | . | 1 | . | 1 | 1 | 1 | . | . | . | 5 | **9** |
-| Scholar Codex | . | . | . | 1 | . | 3 | 1 | 1 | . | . | . | **6** |
-| Scholar Scroll | . | . | 1 | . | 1 | 2 | 1 | . | . | . | 1 | **6** |
-| Wizard | 1 | . | . | 2 | 1 | 1 | 4 | . | . | . | . | **9** |
-| Wizard Staff | 1 | . | . | 1 | 1 | 1 | 2 | . | . | . | . | **6** |
-| Wizard Wand | . | 1 | . | . | 1 | 1 | 1 | 1 | . | 1 | . | **6** |
+| Assassin | 1 | . | 3 | 4 | 3 | . | 2 | . | . | . | . | **13** |
+| Assassin Kris | . | . | . | 4 | 2 | . | 2 | . | 1 | . | . | **9** |
+| Assassin Spellblade | . | 1 | 1 | 3 | 2 | . | . | . | 1 | 1 | . | **9** |
+| Assassin Twin Kris | . | . | 2 | 3 | 2 | . | 2 | . | . | . | . | **9** |
+| Barbarian | . | 1 | . | 10 | . | 1 | . | . | . | 1 | . | **13** |
+| Barbarian Hammer | 1 | 2 | 2 | 1 | 1 | . | 2 | . | . | . | . | **9** |
+| Barbarian Maul | . | 1 | 1 | 3 | 1 | 1 | 2 | . | . | . | . | **9** |
+| Cleric | . | . | . | 5 | . | 2 | . | . | . | . | 5 | **12** |
+| Cleric Lash | . | 1 | . | 2 | . | 2 | . | 1 | . | 1 | 2 | **9** |
+| Cleric Sceptre | . | 1 | . | 2 | . | 3 | . | . | . | . | 3 | **9** |
+| Crusader | . | . | . | 5 | . | 1 | . | . | . | . | 6 | **12** |
+| Crusader Flail | . | . | 1 | 3 | . | 2 | 1 | . | . | . | 2 | **9** |
+| Crusader Morning Star | . | 1 | 2 | 1 | . | 2 | 2 | . | . | . | 1 | **9** |
+| Druid | . | 1 | 1 | 5 | 3 | . | 2 | . | . | . | . | **12** |
+| Druid Cudgel | . | . | 2 | 3 | 1 | 2 | 1 | . | . | . | . | **9** |
+| Druid Spear | . | 1 | 2 | . | . | 3 | 2 | . | 1 | . | . | **9** |
+| Gladiator | 1 | 1 | . | 6 | 1 | 3 | . | . | . | . | . | **12** |
+| Gladiator Axe | 1 | 1 | . | 4 | 2 | 1 | . | . | . | . | . | **9** |
+| Gladiator Halberd | 1 | 2 | 2 | 1 | 1 | . | 2 | . | . | . | . | **9** |
+| Monk | . | . | 2 | 3 | . | . | . | . | 1 | . | 6 | **12** |
+| Monk Scythe | 1 | 2 | . | 4 | 1 | . | . | . | 1 | . | . | **9** |
+| Monk Wraps | . | 1 | 2 | 3 | . | . | . | . | . | . | 3 | **9** |
+| Ranger | 1 | . | 1 | 4 | 2 | 1 | 1 | 1 | 1 | . | . | **12** |
+| Ranger Bow | 1 | . | 1 | 2 | 2 | . | 1 | 2 | . | . | . | **9** |
+| Ranger Knives | 1 | 1 | . | 3 | 1 | 1 | . | 2 | . | . | . | **9** |
+| Scholar | . | . | 1 | . | 2 | 1 | 1 | . | . | . | 7 | **12** |
+| Scholar Codex | . | . | . | 2 | . | 4 | 1 | 1 | . | . | 1 | **9** |
+| Scholar Scroll | . | . | 1 | . | 2 | 3 | 1 | . | . | . | 2 | **9** |
+| Wizard | 1 | . | . | 3 | 1 | 2 | 5 | . | . | . | . | **12** |
+| Wizard Staff | 1 | . | . | 2 | 1 | 3 | 2 | . | . | . | . | **9** |
+| Wizard Wand | . | 1 | . | 2 | 1 | 2 | 1 | 1 | . | 1 | . | **9** |
 
 ### Ultimates
 
-| Archetype | Mobility | Combo extender | Combo finisher | Control | Crowd clear | Burst | Displacement | Sustain | Total |
-|---|---|---|---|---|---|---|---|---|---|
-| Assassin | . | 1 | 1 | 1 | . | . | . | . | **3** |
-| Assassin Kris | . | . | 2 | 1 | . | . | . | . | **3** |
-| Assassin Spellblade | . | 1 | 1 | 1 | . | . | . | . | **3** |
-| Assassin Twin Kris | . | 1 | 1 | 1 | . | . | . | . | **3** |
-| Barbarian | . | . | 3 | . | . | . | . | . | **3** |
-| Barbarian Hammer | . | 2 | . | 1 | . | . | . | . | **3** |
-| Barbarian Maul | . | 1 | 1 | 1 | . | . | . | . | **3** |
-| Cleric | . | . | 1 | . | . | . | . | 2 | **3** |
-| Cleric Lash | . | . | . | . | 2 | . | . | 1 | **3** |
-| Cleric Sceptre | . | . | . | . | 1 | . | . | 2 | **3** |
-| Crusader | . | . | 1 | . | . | . | . | 2 | **3** |
-| Crusader Flail | . | . | 1 | . | 1 | . | . | 1 | **3** |
-| Crusader Morning Star | . | 1 | . | . | 1 | . | . | 1 | **3** |
-| Druid | . | . | 2 | 1 | . | . | . | . | **3** |
-| Druid Cudgel | . | 1 | 1 | . | 1 | . | . | . | **3** |
-| Druid Spear | . | 2 | . | . | 1 | . | . | . | **3** |
-| Gladiator | . | . | 2 | . | 1 | . | . | . | **3** |
-| Gladiator Axe | . | . | 2 | 1 | . | . | . | . | **3** |
-| Gladiator Halberd | . | 1 | 1 | 1 | . | . | . | . | **3** |
-| Monk | . | . | 1 | . | . | . | . | 2 | **3** |
-| Monk Scythe | 1 | . | 2 | . | . | . | . | . | **3** |
-| Monk Wraps | . | . | 2 | . | . | . | . | 1 | **3** |
-| Ranger | . | . | 1 | . | 1 | 1 | . | . | **3** |
-| Ranger Bow | . | . | . | 1 | . | 1 | 1 | . | **3** |
-| Ranger Knives | . | . | 1 | 1 | . | . | 1 | . | **3** |
-| Scholar | . | . | . | 1 | . | . | . | 2 | **3** |
-| Scholar Codex | . | . | 1 | . | 1 | . | . | 1 | **3** |
-| Scholar Scroll | . | . | . | 1 | 1 | . | . | 1 | **3** |
-| Wizard | . | . | 1 | . | 1 | 1 | . | . | **3** |
-| Wizard Staff | . | . | 1 | . | 2 | . | . | . | **3** |
-| Wizard Wand | . | . | 2 | . | 1 | . | . | . | **3** |
+| Archetype |  | Total |
+|---|---|
+| Assassin |  | **0** |
+| Assassin Kris |  | **0** |
+| Assassin Spellblade |  | **0** |
+| Assassin Twin Kris |  | **0** |
+| Barbarian |  | **0** |
+| Barbarian Hammer |  | **0** |
+| Barbarian Maul |  | **0** |
+| Cleric |  | **0** |
+| Cleric Lash |  | **0** |
+| Cleric Sceptre |  | **0** |
+| Crusader |  | **0** |
+| Crusader Flail |  | **0** |
+| Crusader Morning Star |  | **0** |
+| Druid |  | **0** |
+| Druid Cudgel |  | **0** |
+| Druid Spear |  | **0** |
+| Gladiator |  | **0** |
+| Gladiator Axe |  | **0** |
+| Gladiator Halberd |  | **0** |
+| Monk |  | **0** |
+| Monk Scythe |  | **0** |
+| Monk Wraps |  | **0** |
+| Ranger |  | **0** |
+| Ranger Bow |  | **0** |
+| Ranger Knives |  | **0** |
+| Scholar |  | **0** |
+| Scholar Codex |  | **0** |
+| Scholar Scroll |  | **0** |
+| Wizard |  | **0** |
+| Wizard Staff |  | **0** |
+| Wizard Wand |  | **0** |

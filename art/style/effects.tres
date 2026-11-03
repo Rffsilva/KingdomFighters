@@ -5,6 +5,26 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"jotun_wrath_unique": &"blunt",
+&"jotun_wrath": &"blunt",
+&"archon_unique": &"arcane",
+&"archon": &"arcane",
+&"wild_hunt_unique": &"slash",
+&"wild_hunt": &"slash",
+&"avatar_of_light_unique": &"holy",
+&"avatar_of_light": &"holy",
+&"umbral_ascension_unique": &"slash",
+&"umbral_ascension": &"slash",
+&"sun_champion_unique": &"blunt",
+&"sun_champion": &"blunt",
+&"primal_ascension_unique": &"nature",
+&"primal_ascension": &"nature",
+&"champion_of_the_sands_unique": &"slash",
+&"champion_of_the_sands": &"slash",
+&"thousand_palms_unique": &"fire",
+&"thousand_palms": &"fire",
+&"living_grimoire_unique": &"holy",
+&"living_grimoire": &"holy",
 &"codex_of_ages_unique_hook": &"holy",
 &"codex_of_ages_unique_volley": &"arcane",
 &"codex_of_ages_ender_shot": &"arcane",
@@ -618,6 +638,11 @@ elements = {
 &"apocalypse_dragon": &"fire"
 }
 projectile_shapes = {
+&"archon_unique": &"beam",
+&"wild_hunt_unique": &"chakram",
+&"avatar_of_light_unique": &"pillar",
+&"thousand_palms_unique": &"fireball",
+&"living_grimoire_unique": &"beam",
 &"codex_of_ages_unique_volley": &"orb",
 &"codex_of_ages_ender_shot": &"orb",
 &"litany_scroll_unique_volley": &"beam",
@@ -874,6 +899,22 @@ projectile_shapes = {
 &"apocalypse_dragon": &"orb"
 }
 area_shapes = {
+&"jotun_wrath_unique": &"sweep",
+&"jotun_wrath": &"shockwave",
+&"archon": &"shockwave",
+&"wild_hunt": &"shockwave",
+&"avatar_of_light": &"shockwave",
+&"umbral_ascension_unique": &"spin",
+&"umbral_ascension": &"shockwave",
+&"sun_champion_unique": &"quake",
+&"sun_champion": &"shockwave",
+&"primal_ascension_unique": &"thorns",
+&"primal_ascension": &"shockwave",
+&"champion_of_the_sands_unique": &"vortex",
+&"champion_of_the_sands": &"shockwave",
+&"thousand_palms_unique": &"nova",
+&"thousand_palms": &"shockwave",
+&"living_grimoire": &"shockwave",
 &"wand_unique_nova": &"nova",
 &"gloamfrost_spellblade_unique_nova": &"nova",
 &"thornroot_cudgel_unique_nova": &"nova",
@@ -1035,6 +1076,8 @@ melee_shapes = {
 &"hunters_verdict_kick": &"kick"
 }
 buff_types = {
+&"jotun_wrath": &"ice", &"archon": &"arcane", &"wild_hunt": &"nature", &"avatar_of_light": &"holy", &"umbral_ascension": &"ice",
+&"sun_champion": &"fire", &"primal_ascension": &"nature", &"champion_of_the_sands": &"rage", &"thousand_palms": &"ki", &"living_grimoire": &"sacred",
 &"thunder_god": &"lightning", &"archmage": &"arcane", &"enraged": &"rage", &"war_cry": &"blunt",
 &"titan": &"blunt", &"iron_skin": &"blunt", &"mana_surge": &"arcane", &"time_slip": &"arcane",
 &"aegis_of_faith": &"holy", &"divine_grace": &"holy", &"hymn_of_the_faithful": &"holy", &"zealous_fervor": &"holy",

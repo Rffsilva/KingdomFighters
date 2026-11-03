@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_m7ons"]
+[ext_resource type="Resource" path="res://data/supers/forms/wild_hunt_buff.tres" id="2_5wj3l"]
+
+[resource]
+script = ExtResource("1_m7ons")
+id = &"wild_hunt"
+display_name = "Wild Hunt"
+description = "The hunt takes you: your Combo is a flurry of knives and your Unique throws Chakram Storm, for Stamina."
+startup = 14
+active = 6
+recovery = 20
+damage = 12
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 20
+area_radius = 130
+requires_dexterity = 60
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_5wj3l")
+invulnerable_frames = 20
+push_distance = 30
+push_frames = 8

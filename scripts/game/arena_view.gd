@@ -68,6 +68,8 @@ const BOSS_BAR := Vector2(560, 20)
 const HEARING_FADE := 400.0
 ## Motes rising through a buff's aura.
 const AURA_MOTES := 7
+## Light rays of a transformation.
+const FORM_RAYS := 8
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
 ## Familiar art (tools/gen_familiar_art.py): the model's center in a sheet
@@ -857,6 +859,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		_draw_status(f, feet)
 	if f.buff:
 		_draw_aura_front(f, feet)
+		if f.buff.is_form():
+			_draw_form(f, feet)
 	if f.perfect_streak > 0 and f.status != FighterState.Status.KO:
 		_draw_parry_aura(f, feet)
 	if sim.hyperarmor_of(f) > 0:
@@ -1934,6 +1938,24 @@ func _draw_aura_front(f: FighterState, feet: Vector2) -> void:
 		# Sparks crackling around a lightning buff.
 		var spark := feet - Vector2(0, height * 0.5) + Vector2(cos(sim.tick * 1.7), sin(sim.tick * 2.3)) * height * 0.45
 		_draw_bolt(spark - Vector2(0, 14), spark + Vector2(0, 6), colors[1], 2.0, sim.tick)
+
+
+## A transformation (BuffData.form_moves): a crown of light rays rising
+## around the fighter, in the buff's colors, fading in its last second.
+func _draw_form(f: FighterState, feet: Vector2) -> void:
+	var colors := _aura_colors(f.buff)
+	var fade := clampf(float(f.buff_ticks) / 60.0, 0.0, 1.0)
+	var r := float(f.stats.radius()) * 1.4
+	var height := _head_top(f)
+	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+	draw_arc(Vector2.ZERO, r * 1.5, 0.0, TAU, 48, Color(colors[1], 0.7 * fade), 3.0)
+	draw_circle(Vector2.ZERO, r * 1.5, Color(colors[0], 0.12 * fade))
+	draw_set_transform(Vector2.ZERO)
+	for k in FORM_RAYS:
+		var a := TAU * k / FORM_RAYS + sim.tick * 0.015
+		var base := feet + Vector2(cos(a) * r * 1.3, sin(a) * r * 1.3 * Y_SCALE)
+		var pulse := 0.6 + 0.4 * sin(sim.tick * 0.12 + k)
+		draw_line(base, base - Vector2(0, height * 0.9 * pulse), Color(colors[1], 0.35 * fade), 3.0)
 
 
 ## Bursts where hits land, shaped by their element (see art-style.md):

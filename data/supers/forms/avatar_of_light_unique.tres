@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_lbco4"]
+[ext_resource type="Resource" path="res://data/specials/column_of_judgment_projectile.tres" id="2_f4rbd"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_g2r6i"]
+
+[resource]
+script = ExtResource("3_g2r6i")
+id = &"avatar_of_light_unique"
+display_name = "Column of Judgment"
+description = "A column of light falls on the nearest enemy and keeps burning there for three seconds."
+startup = 20
+active = 2
+recovery = 26
+stamina_cost = 30
+damage = 10
+hitstun = 28
+blockstun = 9
+poise = 2
+hitstop = 10
+required_class = 3
+is_special = true
+projectile = ExtResource("2_f4rbd")
+hit_status = ExtResource("1_lbco4")
+push_distance = 10
+push_frames = 4

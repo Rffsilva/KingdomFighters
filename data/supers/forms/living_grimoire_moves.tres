@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/litany_scroll/heavy.tres" id="1_16qao"]
+[ext_resource type="Resource" path="res://data/weapons/litany_scroll/light.tres" id="2_lqngv"]
+[ext_resource type="Resource" path="res://data/weapons/litany_scroll/medium.tres" id="3_wfm2r"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_mrclq"]
+[ext_resource type="Resource" path="res://data/supers/forms/living_grimoire_unique.tres" id="5_txjpq"]
+
+[resource]
+script = ExtResource("4_mrclq")
+id = &"living_grimoire_moves"
+display_name = "Living Grimoire"
+light_attack = ExtResource("2_lqngv")
+medium_attack = ExtResource("3_wfm2r")
+heavy_attack = ExtResource("1_16qao")
+unique = ExtResource("5_txjpq")

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_18xb0"]
+[ext_resource type="Resource" path="res://data/supers/forms/avatar_of_light_buff.tres" id="2_fy3eo"]
+
+[resource]
+script = ExtResource("1_18xb0")
+id = &"avatar_of_light"
+display_name = "Avatar of Light"
+description = "You become an avatar of light: your Combo strikes with a sceptre's chain and your Unique calls a Column of Judgment, for Stamina."
+startup = 14
+active = 6
+recovery = 20
+damage = 12
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 20
+area_radius = 130
+requires_spirit = 60
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_fy3eo")
+invulnerable_frames = 20
+push_distance = 30
+push_frames = 8

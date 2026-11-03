@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_cxati"]
+[ext_resource type="Resource" path="res://data/supers/forms/sun_champion_buff.tres" id="2_dwq5p"]
+
+[resource]
+script = ExtResource("1_cxati")
+id = &"sun_champion"
+display_name = "Sun Champion"
+description = "The sun crowns you: your Combo swings a censer flail's chain and your Unique brings down the Hammer of Faith, for Stamina."
+startup = 14
+active = 6
+recovery = 20
+damage = 12
+hitstun = 40
+blockstun = 16
+poise = 4
+hitstop = 20
+area_radius = 130
+requires_strength = 30
+requires_spirit = 30
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+self_buff = ExtResource("2_dwq5p")
+invulnerable_frames = 20
+push_distance = 30
+push_frames = 8

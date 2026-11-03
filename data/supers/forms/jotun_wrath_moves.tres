@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/greatmaul/heavy.tres" id="1_fsqlg"]
+[ext_resource type="Resource" path="res://data/weapons/greatmaul/light.tres" id="2_7ftrm"]
+[ext_resource type="Resource" path="res://data/weapons/greatmaul/medium.tres" id="3_bp8w0"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_wkjxn"]
+[ext_resource type="Resource" path="res://data/supers/forms/jotun_wrath_unique.tres" id="5_v60n8"]
+
+[resource]
+script = ExtResource("4_wkjxn")
+id = &"jotun_wrath_moves"
+display_name = "Jotun Wrath"
+light_attack = ExtResource("2_7ftrm")
+medium_attack = ExtResource("3_bp8w0")
+heavy_attack = ExtResource("1_fsqlg")
+unique = ExtResource("5_v60n8")

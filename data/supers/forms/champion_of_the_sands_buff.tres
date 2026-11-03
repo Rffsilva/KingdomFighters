@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Resource" path="res://data/supers/forms/champion_of_the_sands_moves.tres" id="1_ol0es"]
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="2_ojj7l"]
+
+[resource]
+script = ExtResource("2_ojj7l")
+id = &"champion_of_the_sands"
+display_name = "Champion of the Sands"
+duration = 720
+poise_bonus = 1
+form_moves = ExtResource("1_ol0es")
+form_damage_percent = 120

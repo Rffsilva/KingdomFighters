@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/sacred_mace/heavy.tres" id="1_a0iqs"]
+[ext_resource type="Resource" path="res://data/weapons/sacred_mace/light.tres" id="2_bawss"]
+[ext_resource type="Resource" path="res://data/weapons/sacred_mace/medium.tres" id="3_vfv1s"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_c4qv6"]
+[ext_resource type="Resource" path="res://data/supers/forms/sun_champion_unique.tres" id="5_05geo"]
+
+[resource]
+script = ExtResource("4_c4qv6")
+id = &"sun_champion_moves"
+display_name = "Sun Champion"
+light_attack = ExtResource("2_bawss")
+medium_attack = ExtResource("3_vfv1s")
+heavy_attack = ExtResource("1_a0iqs")
+unique = ExtResource("5_05geo")

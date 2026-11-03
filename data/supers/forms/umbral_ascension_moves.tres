@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/rimeblood_kris/heavy.tres" id="1_bcwme"]
+[ext_resource type="Resource" path="res://data/weapons/rimeblood_kris/light.tres" id="2_4ktid"]
+[ext_resource type="Resource" path="res://data/weapons/rimeblood_kris/medium.tres" id="3_l8jbx"]
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="4_06noo"]
+[ext_resource type="Resource" path="res://data/supers/forms/umbral_ascension_unique.tres" id="5_2o55j"]
+
+[resource]
+script = ExtResource("4_06noo")
+id = &"umbral_ascension_moves"
+display_name = "Umbral Ascension"
+light_attack = ExtResource("2_4ktid")
+medium_attack = ExtResource("3_l8jbx")
+heavy_attack = ExtResource("1_bcwme")
+unique = ExtResource("5_2o55j")
