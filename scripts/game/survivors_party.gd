@@ -62,6 +62,7 @@ func _ready() -> void:
 	view.tips.enabled = true
 	view.tips.start_run()
 	view.coach.enabled = true
+	view.super_tally.enabled = true
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false
@@ -340,6 +341,7 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int
 	levels_gained = character.gain_xp(xp + chest_xp, rules, XP_CONFIG)
 	xp_banked = xp + chest_xp
 	character.bump_quest("survivors_runs")
+	view.super_tally.save_into(character)
 	character.note_quest("survivors_best_seconds", run.tick / CombatSim.TICKS_PER_SECOND)
 	roster.save()
 	if levels_gained > 0:

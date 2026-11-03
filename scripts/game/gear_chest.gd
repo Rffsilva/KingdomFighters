@@ -854,6 +854,9 @@ func _skill_list(p: FighterStats) -> Button:
 	if learned.is_empty():
 		_small("No %ss learned yet: they come with levels on the Kingdom screen." % CharacterSheet.KIND_NAMES[kind])
 	var target := picked
+	var forge_first: Button = null
+	if kind == CharacterSheet.Kind.SUPER and current != null and not SuperMods.of(current).is_empty():
+		forge_first = _forge(current)
 	var first := _skill_tile(_choice_grid(), null, "", current == null, func(): put_skill(target, null), p)
 	# One captioned group per weapon type, so a long list reads in parts.
 	var groups := {}
@@ -872,7 +875,67 @@ func _skill_list(p: FighterStats) -> Button:
 			if a == current:
 				first = tile
 	_show_detail(_skill_text(current, "", p), current)
+	return forge_first if forge_first != null else first
+
+
+## The Super forge (skill rework 2 step 2b, for now in the Armory until the big
+## book): the 6 modifiers of `sup` as switches. The first carried is free,
+## each further one costs a bar more and hits harder; locked ones show their
+## quest. Returns the first switch.
+func _forge(sup: ActionData) -> Button:
+	var carried := sheet.mod_picks(sup)
+	var bars := SuperMods.cost(sup, carried)
+	_caption(_list, "%s's modifiers: %d of %d carried, costs %d bar%s" % [sup.display_name, carried.size(),
+		SuperMods.max_picks(sup), bars, "" if bars == 1 else "s"])
+	var grid := GridContainer.new()
+	grid.columns = 2
+	_list.add_child(grid)
+	var first: Button = null
+	for m in SuperMods.of(sup):
+		var id := str(m.id)
+		var open := SuperMods.unlocked(sup, m, sheet.quest_flags)
+		var on := id in carried
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(220, 0)
+		if not open:
+			var have: Array = SuperMods.progress(sup, m, sheet.quest_flags)
+			b.text = "Locked: %s  %d/%d" % [m.name, mini(have[0], have[1]), have[1]]
+		else:
+			b.text = ("[x] " if on else "[  ] ") + str(m.name)
+		var detail: String = "%s\n%s" % [m.name, m.text]
+		if not open:
+			detail += "\nTo unlock: %s." % m.unlock.text
+		elif not on:
+			detail += "\n" + ("Free: the first modifier costs nothing." if carried.is_empty()
+				else "Costs a bar more and adds %d%% damage." % SuperMods.DAMAGE_PER_BAR)
+		b.focus_entered.connect(func(): _show_detail(detail, sup))
+		b.pressed.connect(func(): toggle_mod(sup, id))
+		grid.add_child(b)
+		if first == null:
+			first = b
 	return first
+
+
+## Puts modifier `id` on `sup` or takes it off, and saves. False when it can't
+## go on (locked, or the gauge is full).
+func toggle_mod(sup: ActionData, id: String) -> bool:
+	var carried := sheet.mod_picks(sup)
+	if id in carried:
+		carried.erase(id)
+	else:
+		var m := SuperMods.find(sup, id)
+		if m.is_empty() or not SuperMods.unlocked(sup, m, sheet.quest_flags):
+			_say("Locked: %s." % m.get("unlock", {}).get("text", "not yet"))
+			return false
+		if carried.size() >= SuperMods.max_picks(sup):
+			_say("The gauge holds %d bars: take a modifier off first." % SuperMods.MAX_BARS)
+			return false
+		carried.append(id)
+	sheet.set_mod_picks(sup, carried)
+	roster.save()
+	if visible:
+		_refresh(false)
+	return true
 
 
 ## A tile in `grid` for Skill `a` (null: empty), locked when `why` isn't "".

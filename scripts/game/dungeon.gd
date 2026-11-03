@@ -136,6 +136,7 @@ func _ready() -> void:
 	view.tips.enabled = true
 	view.tips.start_run()
 	view.coach.enabled = true
+	view.super_tally.enabled = true
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false
@@ -218,6 +219,13 @@ func build() -> void:
 
 func _exit_tree() -> void:
 	Engine.max_physics_steps_per_frame = DEFAULT_CATCH_UP_TICKS
+	_save_super_tally()
+
+
+## What the Super did this run, for its modifiers' quests (SuperTally).
+func _save_super_tally() -> void:
+	if character != null and is_instance_valid(view) and roster != null and view.super_tally.save_into(character):
+		roster.save()
 
 
 func _physics_process(_delta: float) -> void:
@@ -494,6 +502,7 @@ func _report_to_server() -> void:
 ## Adds the XP earned since the last time to the character (kills first, the
 ## chest's later) and saves. Returns the levels it gave.
 func _bank_xp() -> int:
+	_save_super_tally()
 	if server_pays:
 		# The server pays what this game reports (kills here, the chest's on its request).
 		xp_banked = maxi(xp_banked, runner.xp_of(me))

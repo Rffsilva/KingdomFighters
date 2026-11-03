@@ -53,6 +53,10 @@ var starter: Array[ActionData] = []
 ## The upgrades picked, by Skill: the Skill's data file -> the node ids picked
 ## in its tree, in order (docs/design/skill-upgrades.md).
 var upgrades := {}
+## The modifiers each Super carries (SuperMods, skill rework 2 step 2b): the
+## Super's data file -> the modifier ids, in order. A Super with no entry
+## carries its first modifier.
+var super_mods := {}
 ## Upgrade picks freed by resetting a tree and not spent yet, per kind (Kind
 ## order): the Trainer spends them in any tree of that kind.
 var upgrade_credits: Array[int] = [0, 0]
@@ -293,6 +297,22 @@ func pick_upgrade(skill: ActionData, id: String) -> bool:
 	return true
 
 
+## The modifiers `skill` (a Super) carries now.
+func mod_picks(skill: ActionData) -> Array:
+	return SuperMods.picks_for(skill, super_mods)
+
+
+## (Locked modifiers are refused when they are picked, not when the fighter is
+## built: a character sent as text has no quest flags, and both sides of an
+## Online fight must build the same Super.)
+## Sets the modifiers `skill` carries; locked ones, repeats and those past
+## the gauge are dropped. Returns what it carries now.
+func set_mod_picks(skill: ActionData, picks: Array) -> Array:
+	var kept := SuperMods.cleaned(skill, picks, quest_flags)
+	super_mods[skill.data_path()] = kept
+	return kept
+
+
 ## The kind of a learned Skill, -1 when it isn't learned.
 func kind_of(skill: ActionData) -> int:
 	for k in Kind.size():
@@ -392,11 +412,11 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 	if skills_chosen:
 		s.specials = set_slots(Kind.SPECIAL, in_hand, s)
 		s.supers = set_slots(Kind.SUPER, in_hand, s)
-		SkillUpgrades.bake_kit(s, upgrades)
+		SkillUpgrades.bake_kit(s, upgrades, super_mods)
 		return s
 	s.specials = _equip(specials, FighterStats.SPECIAL_SLOTS, in_hand, [], s)
 	s.supers = _equip(supers, FighterStats.SUPER_SLOTS, in_hand, [], s)
-	SkillUpgrades.bake_kit(s, upgrades)
+	SkillUpgrades.bake_kit(s, upgrades, super_mods)
 	return s
 
 
@@ -606,6 +626,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"rerolls_used": rerolls_used.duplicate(),
 		"auto_spend": auto_spend,
 		"upgrades": upgrades.duplicate(true),
+		"super_mods": super_mods.duplicate(true),
 		"starter": _paths(starter),
 		"upgrade_credits": upgrade_credits.duplicate(),
 		"offer_level": offer_level,
@@ -691,6 +712,12 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 				picks = saved_upgrades[key].map(func(id): return str(id))
 			if skill != null and SkillUpgrades.valid(skill, picks) and not picks.is_empty():
 				c.upgrades[str(key)] = picks
+	var saved_mods = d.get("super_mods", {})
+	if saved_mods is Dictionary:
+		for key in saved_mods:
+			var sup := _load(str(key)) as ActionData
+			if sup != null and saved_mods[key] is Array:
+				c.super_mods[str(key)] = SuperMods.cleaned(sup, saved_mods[key])
 	c.offer_level = int(d.get("offer_level", 0))
 	# A save from before Skill picks were separate has handled every unlock up to
 	# its picked level; one with picks keeps its counts.

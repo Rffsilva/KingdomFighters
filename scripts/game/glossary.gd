@@ -170,13 +170,18 @@ static func _resources(c: SimConfig, r: StatRules, h: Color) -> String:
 		c.super_bars]
 
 
+## The Super modifiers (SuperMods).
+static func _super_mods() -> String:
+	return "\n[b]Super modifiers[/b]: every Super has 6 modifiers of its own (it homes in, covers more ground, adds a status, pulls enemies in, and so on), set in the Armory's Skills tab on the Super slot. The first one it carries is free; each further one costs a bar more and adds %d%% damage, up to the gauge's %d bars. 3 come with the Super, the other 3 unlock by using it, defeating enemies with it and landing it on a boss." % [SuperMods.DAMAGE_PER_BAR, SuperMods.MAX_BARS]
+
+
 static func _skills(c: SimConfig, h: Color) -> String:
 	return _section("Skills and buffs", h, "Specials and Supers are your special moves, and some of them give a short boost called a buff.") + """[b]Skills[/b] is the name for both kinds of special moves: Specials and Supers. You carry 2 Specials and 1 Super, and start with the three you pick when you make your character. At each Skill level-up you either learn a new Skill (1 of 3 random offers, weighted by your stats) or upgrade one you already have.
 [b]Specials[/b]: your two Special buttons (LB and RB on a gamepad). They cost Mana only. Spells, dashes, reversals, projectiles: the moves you build your game around.
 [b]Supers[/b]: cost bars of SG and no Stamina (RT on a gamepad). They stagger harder than any attack (super poise) and you're invulnerable during their startup, so they work as reversals. A 1-bar Super is a tool you fire often. A 2-bar Super (the [b]big Supers[/b], called Ultimates until 2026-11-03) is invulnerable through its startup and active frames, can cancel anything, at any time, even a whiff, and is the only move that makes a Boss flinch.
 [b]Skill types[/b]: a Skill is [b]Melee[/b], [b]Ranged[/b], [b]Magic[/b] or [b]Holy[/b], and needs a weapon of that type in either hand of the current set to be used (Fists count as Melee). [b]Neutral[/b] Skills need no weapon. The screen marks the Skills your weapons in hand can't use.
 [b]Skill icons[/b]: an icon is the shape of the Skill's effect, in its element's colors. A small mark at the top right is the stat the Skill needs most (a block for Strength, a four-pointed star for Intelligence, a target for Dexterity, a flame for Spirit, chevrons for Speed), and a mark at the bottom right is the status it puts on a hit. A Neutral Skill has no stat mark.
-[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _purposes() + _upgrades()
+[b]Stat requirements[/b]: each Skill lists the stats it asks for. They're shown, but not enforced yet.""" + _super_mods() + _purposes() + _upgrades()
 
 
 ## Skill upgrades (data/skill_upgrades.json).

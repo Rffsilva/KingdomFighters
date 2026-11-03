@@ -1,0 +1,155 @@
+extends SceneTree
+## Headless tests for the Super modifiers (skill rework 2 step 2b,
+## docs/design/skill-rework.md section 10, SuperMods, SuperTally). Run with:
+##   godot --headless --path . --script res://tests/test_super_mods.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
+const SUPER_FIREBALL: ActionData = preload("res://data/supers/super_fireball.tres")
+const BAR := 100 * 1000
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_test_data()
+	_test_bake()
+	_test_sheet()
+	_test_codec()
+	_test_tally()
+	if _failures.is_empty():
+		print("test_super_mods: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: " + f)
+		quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _test_data() -> void:
+	var six := 0
+	for a in CATALOG.supers:
+		var mods := SuperMods.of(a)
+		_check(mods.size() >= 3 and mods.size() <= 6, "%s has 3 to 6 modifiers (%d)" % [a.id, mods.size()])
+		if mods.size() == 6:
+			six += 1
+		var ids := {}
+		for i in mods.size():
+			var m: Dictionary = mods[i]
+			_check(not ids.has(m.id), "%s's modifiers are each once" % a.id)
+			ids[m.id] = true
+			_check(m.has("unlock") == (i >= 3), "%s: the first 3 come with it, the rest are quests" % a.id)
+			_check(m.name != "" and m.text != "", "%s's %s has a name and a sentence" % [a.id, m.id])
+			# Class identity: only their stat's Supers carry the class uniques.
+			if m.id == "hyperarmor":
+				_check(a.requires_strength > 0, "%s: Unstoppable only on Strength Supers" % a.id)
+			if m.id == "mark":
+				_check(a.requires_dexterity > 0, "%s: Marking only on Dexterity Supers" % a.id)
+			if m.id == "mend":
+				_check(a.requires_spirit > 0, "%s: Mending only on Spirit Supers" % a.id)
+	_check(six * 100 / CATALOG.supers.size() >= 95, "almost every Super has 6 modifiers (%d)" % six)
+
+
+func _test_bake() -> void:
+	var mods := SuperMods.of(SUPER_FIREBALL)
+	var ids: Array = mods.map(func(m): return str(m.id))
+	_check(SuperMods.max_picks(SUPER_FIREBALL) == 3, "a 1-bar Super carries up to 3 modifiers")
+	var one := SkillUpgrades.bake_super(SUPER_FIREBALL, [], [ids[0]])
+	_check(one.super_cost == 1 and one.damage == SUPER_FIREBALL.damage, "the first modifier is free")
+	var three := SkillUpgrades.bake_super(SUPER_FIREBALL, [], ids.slice(0, 3))
+	_check(three.super_cost == 3, "3 modifiers cost 3 bars (%d)" % three.super_cost)
+	_check(three.damage == (SUPER_FIREBALL.damage * (100 + 2 * SuperMods.DAMAGE_PER_BAR) + 50) / 100,
+		"each paid bar hits harder (%d)" % three.damage)
+	_check(SUPER_FIREBALL.super_cost == 1 and SUPER_FIREBALL.projectile.motion == ProjectileData.Motion.STRAIGHT,
+		"the data file is untouched")
+	var seek := SkillUpgrades.bake_super(SUPER_FIREBALL, [], ["seek"])
+	_check(seek.projectile.motion == ProjectileData.Motion.SEEK, "Seeking makes the shots home in")
+	# A status, a pull, the class uniques.
+	var plain := SkillUpgrades.from_fx(SUPER_FIREBALL, {"set_status": "burning", "pull": true, "hyperarmor": 50, "mark": 15})
+	_check(plain.hit_status != null and plain.hit_status.resource_path.ends_with("burning.tres"), "a status modifier adds its status")
+	_check(plain.push_distance < 0, "Drawing pulls instead of pushing")
+	_check(plain.hyperarmor_percent == 50 and plain.mark_percent == 15 and plain.mark_frames > 0, "Unstoppable and Marking")
+	# A big Super (2 bars) takes 2 at most.
+	for a in CATALOG.supers:
+		if a.super_cost == 2:
+			var all: Array = SuperMods.of(a).map(func(m): return str(m.id))
+			_check(SuperMods.max_picks(a) == 2 and SuperMods.cleaned(a, all).size() == 2, "%s (2 bars) carries 2 at most" % a.id)
+			_check(SkillUpgrades.bake_super(a, [], SuperMods.cleaned(a, all)).super_cost == 3, "and costs the whole gauge")
+			break
+	# Every modifier bakes without error and keeps the Super a Super.
+	for a in CATALOG.supers:
+		for m in SuperMods.of(a):
+			var b := SkillUpgrades.bake_super(a, [], [str(m.id)])
+			_check(b != null and b.is_gauge_move and b.super_cost == maxi(1, a.super_cost), "%s bakes with %s" % [a.id, m.id])
+
+
+func _test_sheet() -> void:
+	var c := CharacterSheet.new()
+	c.start_as(ARCHETYPES.archetypes[0])
+	var arche: ArchetypeData = ARCHETYPES.archetypes[0]
+	var kit: Array[ActionData] = [arche.starter_specials[0], arche.starter_specials[1], arche.starter_supers[0]]
+	c.start_kit(kit)
+	var sup: ActionData = kit[2]
+	var first: String = str(SuperMods.of(sup)[0].id)
+	_check(c.mod_picks(sup) == [first], "a new character's Super carries its first modifier")
+	var p := c.to_preset(CATALOG.presets, BASE)
+	_check(p.supers[0] != null and ("m:" + first) in p.supers[0].baked_nodes and p.supers[0].super_cost == 1,
+		"and its fighter's Super has it baked in, at 1 bar")
+	var ids: Array = SuperMods.of(sup).map(func(m): return str(m.id))
+	_check(c.set_mod_picks(sup, [ids[1], ids[3]]) == [ids[1]], "a locked modifier can't be carried")
+	c.quest_flags[SuperMods.counter("super_use", sup)] = 5
+	_check(c.set_mod_picks(sup, [ids[1], ids[3]]) == [ids[1], ids[3]], "it unlocks with its quest")
+	_check(c.to_preset(CATALOG.presets, BASE).supers[0].super_cost == 2, "2 modifiers cost 2 bars")
+	var back := CharacterSheet.from_dict(c.to_dict())
+	_check(back.mod_picks(sup) == [ids[1], ids[3]], "the picks are saved")
+	var sent := CharacterSheet.from_code(c.to_code(), StatRules.new())
+	_check(sent.to_preset(CATALOG.presets, BASE).supers[0].super_cost == 2,
+		"a character sent as text builds the same Super (no quest flags needed)")
+	c.set_mod_picks(sup, [])
+	_check(c.mod_picks(sup).is_empty() and c.to_preset(CATALOG.presets, BASE).supers[0].super_cost == 1,
+		"no modifiers at all is a choice too")
+
+
+func _test_codec() -> void:
+	var baked := SkillUpgrades.bake_super(SUPER_FIREBALL, [], ["seek", "wide", "status"])
+	var packed := StateCodec.pack({"action": baked})
+	var back: Dictionary = StateCodec.fill(StateCodec.unpack(packed), StatRules.new(), null)
+	var again: ActionData = back["action"]
+	_check(again != null and again.super_cost == baked.super_cost and again.damage == baked.damage
+		and again.projectile.motion == baked.projectile.motion and again.hit_status == baked.hit_status,
+		"a Super with modifiers travels Online and is rebuilt the same")
+
+
+func _test_tally() -> void:
+	var player: FighterStats = BASE.duplicate()
+	player.supers = [SUPER_FIREBALL]
+	player.weapon = load("res://data/weapons/staff/staff.tres")
+	player.off_hand = null
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(120, 0), 4)
+	sim.fighters[0].super_milli = 3 * BAR
+	sim.fighters[1].health_milli = 1000
+	var tally := SuperTally.new()
+	tally.enabled = true
+	for i in 120:
+		var input := SimInput.new()
+		input.super_move = i == 0
+		sim.step([input, SimInput.new()])
+		tally.observe(sim, 0, sim.events)
+	var c: Array = tally.counts.get(SUPER_FIREBALL.id, [0, 0, 0])
+	_check(c[0] == 1, "a Super used is counted (%s)" % str(c))
+	_check(c[1] == 1, "an enemy it defeats is counted (%s)" % str(c))
+	var sheet := CharacterSheet.new()
+	_check(tally.save_into(sheet) and int(sheet.quest_flags.get(SuperMods.counter("super_use", SUPER_FIREBALL), 0)) == 1,
+		"the counts go into the character's quest flags")
