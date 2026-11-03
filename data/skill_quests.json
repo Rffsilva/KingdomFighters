@@ -115,7 +115,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/jotun_wrath.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -695,7 +695,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/archon.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -1235,7 +1235,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/wild_hunt.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -1791,7 +1791,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/avatar_of_light.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -2357,7 +2357,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/sun_champion.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -2919,7 +2919,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/champion_of_the_sands.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -3489,7 +3489,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/primal_ascension.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -4055,7 +4055,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/umbral_ascension.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -4621,7 +4621,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/living_grimoire.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
@@ -5183,7 +5183,7 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/forms/thousand_palms.tres",
-					"count": 30
+					"count": 500
 				}
 			]
 		},
