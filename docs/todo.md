@@ -22,7 +22,7 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
 ## Skill rework 2 (decided 2026-11-03, design: [design/skill-rework.md](design/skill-rework.md))
-- [ ] **Supers with modifiers, Ultimates retired** (step 2; added 2026-11-03, thread "Redesign how Skills are earned"): one Super slot on RT, every Super a base at 1 bar plus 6 modifiers of its own (first free, +1 bar each, a damage step per paid bar), today's Ultimates folded into Supers, the Super forge page, the right stick's Ultimate binding removed. Touches sim, Online input, AI, presets, Tutorial, Combat options, saves.
+- [ ] **Super modifiers and the Super forge** (step 2b; added 2026-11-03, thread "Redesign how Skills are earned"; step 2a, Ultimates retired into 2-bar Supers on one slot, built 2026-11-03): every Super a base at 1 bar plus 6 modifiers of its own (first free, +1 bar each, a damage step per paid bar), 3 unlocked and 3 by the Super's own quests, the Super forge page, baked like Skill upgrades.
   **Status:** ready · **Size:** L · **Waiting for:** nothing
 - [ ] **Fixed starting kits, no raffle, no tiers** (step 3; added 2026-11-03): each archetype starts with a fixed 2 Specials + 1 Super; the creator's first-Skills pages, the level-up offer raffle and rerolls, the Skill upgrade trees and the Trainer's Skill level buttons go; levels give stats only.
   **Status:** ready · **Size:** L · **Waiting for:** nothing

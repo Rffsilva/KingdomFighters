@@ -411,8 +411,7 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.dodge = button == "dodge"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
 	return input
 
 
@@ -558,8 +557,8 @@ func test_skill_slots_show_what_can_be_used() -> void:
 	sim.add_fighter(DUMMY.duplicate(), Vector2i(50, 0), 4)
 	var f := sim.fighters[0]
 	var slots := SkillSlots.slots(sim, f)
-	_check(slots.size() == 4, "2 Specials, a Super and the Ultimate")
-	_check(slots[0].action == "special_1" and slots[3].action == "ultimate", "slots follow the input order")
+	_check(slots.size() == 3, "2 Specials and a Super")
+	_check(slots[0].action == "special_1" and slots[2].action == "super", "slots follow the input order")
 	f.mana_milli = 0
 	f.super_milli = 0
 	slots = SkillSlots.slots(sim, f)
@@ -1535,8 +1534,7 @@ func test_iron_helm_reduces_damage() -> void:
 ## Supers and Ultimates, not just a few Skills.
 func test_skill_review_crowd_control() -> void:
 	for p in CATALOG.presets:
-		var lists := {"Specials": [p.learned_specials, 3], "Supers": [p.learned_supers, 4],
-			"Ultimates": [p.learned_ultimates, 2]}
+		var lists := {"Specials": [p.learned_specials, 3], "Supers": [p.learned_supers, 6]}
 		for cat in lists:
 			var with_cc := 0
 			for a in lists[cat][0]:
@@ -1605,13 +1603,13 @@ func test_training_catalog_follows_design_rules() -> void:
 		_check(a.is_special and a.mana_cost > 0 and a.stamina_cost > 0, "%s costs Mana and Stamina" % a.display_name)
 		_check(a.gatling_slot == ActionData.GatlingSlot.NONE, "%s has no gatling slot" % a.display_name)
 		_check(a.poise <= ActionData.Poise.HEAVY, "%s has light, medium or heavy poise" % a.display_name)
-	for a in CATALOG.supers:
+	for a in _small_supers(CATALOG.supers):
 		_check(a.super_cost == 1 and a.stamina_cost == 0, "%s costs 1 bar, no Stamina" % a.display_name)
 		_check(a.poise == ActionData.Poise.SUPER and a.is_gauge_move, "%s has SUPER poise" % a.display_name)
 		_check(a.invulnerable_from == 0 and a.invulnerable_frames == a.startup,
 			"%s is invulnerable during SF" % a.display_name)
 		_check_follow_ups(a)
-	for a in CATALOG.ultimates:
+	for a in _big_supers(CATALOG.supers):
 		_check(a.super_cost == 2 and a.stamina_cost == 0, "%s costs 2 bars, no Stamina" % a.display_name)
 		_check(a.poise == ActionData.Poise.ULTIMATE and a.is_gauge_move and a.cancels_anything,
 			"%s has ULTIMATE poise and cancels anything" % a.display_name)
@@ -1984,6 +1982,8 @@ func test_projectile_heavy_cancels_into_skills_on_contact() -> void:
 func test_no_projectile_heavy_cancel_on_whiff() -> void:
 	var sim := _preset_sim(WIZARD, 1000)
 	var player := sim.fighters[0]
+	# A 1-bar Super: a big one (the preset's) cancels even a whiff.
+	player.stats.supers = [SUPER_FIREBALL]
 	player.super_milli = sim.super_max_milli()
 	var heavy: ActionData = _live(WAND).heavy_attack
 	_run(sim, heavy.startup + heavy.active + 2, {0: [_input("heavy"), null]})
@@ -2399,8 +2399,15 @@ func test_whirlwind_combos_after_a_heavy() -> void:
 		"heavy and every Whirlwind hit in one combo (got %d)" % combo)
 
 
+## `_gauge_sim` with the Rage Grab (a big Super, the old Ultimate) in the Super slot.
+func _grab_sim(distance: int, bars: int) -> CombatSim:
+	var sim := _gauge_sim(distance, bars)
+	sim.fighters[0].stats.supers = [RAGE_GRAB]
+	return sim
+
+
 func test_ultimate_needs_two_bars_and_cancels_anything() -> void:
-	var sim := _gauge_sim(400, 1)
+	var sim := _grab_sim(400, 1)
 	var player := sim.fighters[0]
 	_run(sim, 1, {0: [_input("ult"), null]})
 	_check(player.status == FighterState.Status.FREE, "no Ultimate with 1 bar")
@@ -2415,7 +2422,7 @@ func test_ultimate_needs_two_bars_and_cancels_anything() -> void:
 
 
 func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
-	var sim := _gauge_sim(150, 3)
+	var sim := _grab_sim(150, 3)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	player.stamina_milli = 0
@@ -2434,13 +2441,13 @@ func test_ultimate_grab_pulls_in_and_enrages_on_contact() -> void:
 
 
 func test_ultimate_whiff_does_not_enrage() -> void:
-	var sim := _gauge_sim(700, 3)
+	var sim := _grab_sim(700, 3)
 	_run(sim, RAGE_GRAB.total_frames() + 2, {0: [_input("ult"), null]})
 	_check(sim.fighters[0].buff == null, "no Enraged without contact")
 
 
 func test_heavy_follows_up_after_the_grab() -> void:
-	var sim := _gauge_sim(150, 3)
+	var sim := _grab_sim(150, 3)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
 	var grabbed := false
@@ -2523,7 +2530,7 @@ func test_enraged_cuts_costs_and_adds_poise() -> void:
 func _thunder_sim(offset: Vector2i, bars := 3, dummy_rank := FighterStats.Rank.NORMAL,
 		dummy_facing := 4) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
-	player.ultimate = THUNDER_GOD
+	player.supers = [THUNDER_GOD]
 	_arm_with_fists(player, [ActionData.WeaponClass.HOLY])
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
@@ -2687,7 +2694,7 @@ func _supers_only(p: AiProfile) -> void:
 	p.super_combo_percent = 0
 	p.super_reversal_percent = 0
 	p.super_ranged_percent = 0
-	p.ultimate_percent = 0
+	p.big_super_percent = 0
 	p.followup_percent = 0
 
 
@@ -2747,11 +2754,12 @@ func test_ai_links_after_a_heavy() -> void:
 func test_ai_ultimate_then_heavy_follow_up() -> void:
 	var sim := _make_ai_sim(120, func(p: AiProfile):
 		_supers_only(p)
-		p.ultimate_percent = 100
+		p.big_super_percent = 100
 		p.followup_percent = 100)
 	var brigand := sim.fighters[1]
+	brigand.stats.supers = [RAGE_GRAB]
 	brigand.super_milli = 3 * BAR
-	_check(_ai_used(sim, 30, RAGE_GRAB), "the AI used the Ultimate in range")
+	_check(_ai_used(sim, 30, RAGE_GRAB), "the AI used the big Super in range")
 	var most_hits := 0
 	for _i in 90:
 		_run(sim, 1)
@@ -2782,14 +2790,14 @@ func test_ai_no_supers_without_gauge() -> void:
 		p.super_combo_percent = 100
 		p.super_reversal_percent = 100
 		p.super_ranged_percent = 100
-		p.ultimate_percent = 100)
+		p.big_super_percent = 100)
 	var used := false
 	for _i in 300:
 		_run(sim, 1)
 		var a := sim.fighters[1].action
 		used = used or (a != null and a.is_gauge_move and sim.fighters[1].super_milli < BAR)
 		sim.fighters[1].super_milli = 0
-	_check(not used, "no Supers or Ultimate with an empty gauge")
+	_check(not used, "no Supers with an empty gauge")
 
 
 ## Player at (0, 0) facing east; dummy placed at an offset (in px).
@@ -3430,11 +3438,12 @@ func test_supers_and_ultimates_need_their_class() -> void:
 			"Super Fireball (Magic) with the %s: %s" % [pair[0].display_name, pair[1]])
 	for pair in [[SPEAR, false], [MACE, true]]:
 		var sim := _class_sim(pair[0], null, 300)
-		sim.fighters[0].stats.ultimate = THUNDER_GOD
+		sim.fighters[0].stats.supers = [THUNDER_GOD]
 		sim.fighters[0].super_milli = 3 * BAR
 		_check(_starts(sim, "ult", THUNDER_GOD) == pair[1],
 			"Thunder God (Incantation) with the %s: %s" % [pair[0].display_name, pair[1]])
 	var neutral := _class_sim(BOW, null, 300)
+	neutral.fighters[0].stats.supers = [RAGE_GRAB]
 	neutral.fighters[0].super_milli = 3 * BAR
 	_check(_starts(neutral, "ult", RAGE_GRAB), "Rage Grab (Neutral) with a Bow")
 
@@ -3846,7 +3855,7 @@ func test_pinning_shot_links_into_a_quick_shot() -> void:
 func _preset_sim(p: FighterStats, distance := 50) -> CombatSim:
 	var sim := _make_sim(distance)
 	var s := sim.fighters[0].stats
-	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
+	for field in ["weapon", "off_hand", "specials", "supers"]:
 		s.set(field, p.get(field))
 	return sim
 
@@ -3863,16 +3872,15 @@ func test_presets_can_use_all_their_skills() -> void:
 			var skills: Array[ActionData] = []
 			skills.append_array(f.specials())
 			skills.append_array(f.supers())
-			skills.append(f.ultimate())
-			_check(skills.size() == 4 and not skills.has(null), "%s set %d has 2 Specials, a Super and an Ultimate"
+			_check(skills.size() == 3 and not skills.has(null), "%s set %d has 2 Specials and a Super"
 				% [p.display_name, set + 1])
 			for a in skills:
 				if a:
 					_check(sim.has_class_for(f, a), "%s set %d can use %s" % [p.display_name, set + 1, a.display_name])
 		var all := {}
-		for a in p.specials + p.supers + [p.ultimate]:
+		for a in p.specials + p.supers:
 			all[a] = true
-		_check(all.size() >= 4, "%s has its Skills" % p.display_name)
+		_check(all.size() >= 3, "%s has its Skills" % p.display_name)
 		# Pure archetypes start with a main hand and an off hand; hybrids with a two-handed weapon.
 		var hybrid := p.display_name in HYBRID_PRESETS
 		_check(p.weapon != null, "%s has a main hand" % p.display_name)
@@ -4015,10 +4023,10 @@ func test_singularity_pulls_in_then_bursts() -> void:
 func test_titans_wrath_buffs_the_user_hit_or_miss() -> void:
 	var sim := _preset_sim(BARBARIAN, 600)
 	var player := sim.fighters[0]
-	player.stats.ultimate = TITANS_WRATH
+	player.stats.supers = [TITANS_WRATH]
 	player.super_milli = sim.super_max_milli()
 	_run(sim, TITANS_WRATH.startup + 1, {0: [_input("ult"), null]})
-	_check(player.action == TITANS_WRATH, "set 2's Ultimate")
+	_check(player.action == TITANS_WRATH, "the big Super")
 	_check(player.buff == TITANS_WRATH.self_buff, "buffed on the first AF frame, even on a whiff")
 	_check(sim.flinch_threshold(player) == ActionData.Poise.HEAVY, "lights and mediums no longer flinch")
 
@@ -4379,12 +4387,12 @@ func test_presets_are_level_30_builds() -> void:
 		_check(p.level == 30, "%s is level 30" % p.display_name)
 		_check(p.stat_points_spent() == r.stat_points_per_level * 30, "%s spent its %d stat points"
 			% [p.display_name, r.stat_points_per_level * 30])
-		# A Special every 3 levels, a Super every 5, an Ultimate every 10.
-		_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 6 and p.learned_ultimates.size() == 3,
-			"%s learned 10 Specials, 6 Supers and 3 Ultimates" % p.display_name)
-		var learned := p.learned_specials + p.learned_supers + p.learned_ultimates
+		# A Special every 3 levels, a Super every 5, an old Ultimate every 10 (2-bar Supers now).
+		_check(p.learned_specials.size() == 10 and p.learned_supers.size() == 9,
+			"%s learned 10 Specials and 9 Supers" % p.display_name)
+		var learned := p.learned_specials + p.learned_supers
 		for set in 1:
-			for a in p.specials_of() + p.supers_of() + [p.ultimate_of()]:
+			for a in p.specials_of() + p.supers_of():
 				_check(learned.has(a), "%s equips only learned Skills (%s)" % [p.display_name, a.display_name])
 		for a in learned:
 			_check(a.requirements_met(p) and not a.requirements().is_empty(),
@@ -4402,7 +4410,7 @@ func test_presets_are_level_30_builds() -> void:
 ## deals damage, hits a dummy in front.
 func test_presets_learned_skills_work() -> void:
 	for p in CATALOG.presets:
-		for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
+		for a in p.learned_specials + p.learned_supers:
 			var hit := false
 			var started := false
 			for gap in [10, 60, 120]:
@@ -4420,7 +4428,7 @@ func test_presets_learned_skills_work() -> void:
 						f.stats.supers = only
 						button = "s1"
 					elif a.super_cost == 2:
-						f.stats.ultimate = a
+						f.stats.supers = [a]
 						button = "ult"
 					if not sim.has_class_for(f, a):
 						continue
@@ -4522,7 +4530,7 @@ func test_ai_dashes_in_with_a_dash_attack() -> void:
 		p.dash_in_percent = 100
 		p.combo_percent = 0
 		p.super_combo_percent = 0
-		p.ultimate_percent = 0
+		p.big_super_percent = 0
 		p.super_ranged_percent = 0)
 	var events := _run(sim, 120)
 	var dashed := events.any(func(e): return e.type == "dash_attack" and e.attacker == 1)
@@ -4553,6 +4561,24 @@ const GIANT_SWING: ActionData = preload("res://data/supers/giant_swing.tres")
 const INNER_AWAKENING: ActionData = preload("res://data/supers/inner_awakening.tres")
 
 
+## The 1-bar Supers of `list`.
+func _small_supers(list: Array) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for a in list:
+		if a and not a.cancels_anything:
+			out.append(a)
+	return out
+
+
+## The big Supers of `list` (2 bars, the old Ultimates).
+func _big_supers(list: Array) -> Array[ActionData]:
+	var out: Array[ActionData] = []
+	for a in list:
+		if a and a.cancels_anything:
+			out.append(a)
+	return out
+
+
 ## The catalog's Skills that require nothing (the Neutral body Skills).
 func _body_skills(list: Array) -> Array[ActionData]:
 	var out: Array[ActionData] = []
@@ -4564,10 +4590,10 @@ func _body_skills(list: Array) -> Array[ActionData]:
 
 func test_body_skills_need_no_weapon_or_stats() -> void:
 	var specials := _body_skills(CATALOG.specials)
-	var supers := _body_skills(CATALOG.supers)
-	var ultimates := _body_skills(CATALOG.ultimates)
+	var supers := _small_supers(_body_skills(CATALOG.supers))
+	var ultimates := _big_supers(_body_skills(CATALOG.supers))
 	_check(specials.size() == 12 and supers.size() == 9 and ultimates.size() == 6,
-		"12 Specials, 9 Supers, 6 Ultimates (got %d, %d, %d)" % [specials.size(), supers.size(), ultimates.size()])
+		"12 Specials, 9 Supers, 6 big Supers (got %d, %d, %d)" % [specials.size(), supers.size(), ultimates.size()])
 	for w in [null, SPEAR, BOW]:
 		var name: String = "Fists" if w == null else w.display_name
 		for a in specials:
@@ -4581,7 +4607,7 @@ func test_body_skills_need_no_weapon_or_stats() -> void:
 			_check(_starts(sim, "s1", a), "%s with %s" % [a.display_name, name])
 		for a in ultimates:
 			var sim := _class_sim(w, null, 300)
-			sim.fighters[0].stats.ultimate = a
+			sim.fighters[0].stats.supers = [a]
 			sim.fighters[0].super_milli = 3 * BAR
 			_check(_starts(sim, "ult", a), "%s with %s" % [a.display_name, name])
 
@@ -4652,7 +4678,7 @@ func test_inner_awakening_buffs_only_on_contact() -> void:
 	for gap in [10, 300]:
 		var sim := _class_sim(null, null, gap)
 		var player := sim.fighters[0]
-		player.stats.ultimate = INNER_AWAKENING
+		player.stats.supers = [INNER_AWAKENING]
 		player.super_milli = 3 * BAR
 		_run(sim, INNER_AWAKENING.total_frames(), {0: [_input("ult"), null]})
 		_check((player.buff == INNER_AWAKENING.contact_buff) == (gap == 10),

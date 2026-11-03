@@ -2,7 +2,7 @@
 
 Decided 2026-11-03 (Ricardo, thread "Redesign how Skills are earned"); every number is **Proposed**. The game before this rework is kept on the branch `pre-skill-rework-2`. Background: the Skill pool audit (four pure archetypes play differently, the six hybrids are mostly their parents' Skills repainted, and no Skill reads the parry, Stamina, the Super gauge or Mana).
 
-**Build status:** step 1 (controls) built 2026-11-03; steps 2 to 5 to do (see [todo.md](../todo.md)). Sections 2 and 6 below give the order, section 10 replaces the fixed Super costs of section 2, and section 11 sets the quest counts.
+**Build status:** step 1 (controls) built 2026-11-03; step 2a (Ultimates retired into 2-bar Supers, one Super slot) built 2026-11-03; step 2b (Super modifiers and the forge) and steps 3 to 5 to do (see [todo.md](../todo.md)). Sections 2 and 6 below give the order, section 10 replaces the fixed Super costs of section 2, and section 11 sets the quest counts.
 
 ## 1. Decided so far (Ricardo, 2026-11-03)
 
@@ -140,7 +140,7 @@ Picked with Interact (A, E or Enter, or a tap). For the first **20 frames** (Pro
 ## 8. Build order
 
 1. **Built 2026-11-03.** Controls: new Default layout, Soulslike retired, keyboard E, touch Interact, card lockout. Until step 2 the Ultimate sits on the right stick's click (pad), R (keyboard) and a small RS button (touch).
-2. Supers by bars: retire Ultimates into 2-bar Supers, one Super slot.
+2. Supers by bars: retire Ultimates into 2-bar Supers, one Super slot. **2a built 2026-11-03:** the Ultimate slot, its input (`SimInput.ultimate`, the Online bit, the Combat options box), its bindings (right stick click, R, touch RS) and its menu rows are gone. Every old Ultimate is a **big Super** in the catalog's Supers: 2 bars, `cancels_anything`, invulnerable through SF and AF, Ultimate poise (the only poise that makes a Boss flinch). Saves read their Ultimates as learned Supers, and an equipped Ultimate takes an empty Super slot. The 21 presets carry their old Ultimate as their Super (doc rule above); Race Fighters keep their 1-bar Super and learn their old Ultimates. The AI's Ultimate chance became a big Super chance (`AiProfile.big_super_percent`). The level-up's Ultimate picks (levels 10, 20, 30) went: the Super picks offer the big Supers too, until step 3 removes the raffle. **2b to do:** the modifiers of section 10 and the Super forge.
 3. Fixed starting kits; remove the Skill raffle, rerolls and tiers.
 4. Skill quests and counters, plus the big book, using the existing pool Skills as the weapon and unique themes.
 5. New content: race themes, boss trophies, 3-bar Supers.

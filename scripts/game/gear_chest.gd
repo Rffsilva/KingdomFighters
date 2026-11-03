@@ -11,7 +11,7 @@ extends Control
 ## 2026-10-25 with the gear tiers; a character made before archetypes has
 ## none). Armor is also limited by weight: what's worn can't weigh
 ## more than the character's carry capacity (weapons don't count). Skills:
-## the 4 Skill slots (2 Specials, a Super, an Ultimate);
+## the 3 Skill slots (2 Specials and a Super);
 ## picking a slot lists every learned Skill of its kind, those the
 ## weapons can't use (or whose requirements aren't met yet) shown but
 ## locked. Every change is saved at once.
@@ -279,7 +279,7 @@ func _refresh(focus_slots: bool) -> void:
 	else:
 		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
-		_info.text = "You equip 2 Specials, a Super and an Ultimate."
+		_info.text = "You equip 2 Specials and a Super."
 		_show_stats()
 	_slot_buttons = slot_buttons
 	if focus_slots or first_choice == null:
@@ -354,7 +354,7 @@ func _equipped_item(k: int):
 	return sheet.armor[k - HANDS]
 
 
-## The Skills tab's slots as tiles: the 2 Specials, the Super and the Ultimate.
+## The Skills tab's slots as tiles: the 2 Specials and the Super.
 ## Returns them in slot order.
 func _skill_slots(p: FighterStats) -> Array[Button]:
 	var tiles: Array[Button] = []
@@ -894,7 +894,7 @@ func _skill_tile(grid: GridContainer, a: ActionData, why: String, worn: bool, on
 static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> String:
 	if a == null:
 		return "Empty\nNothing in this slot."
-	var kinds: Array = ["Special", "Super", "Ultimate"]
+	var kinds: Array = ["Special", "Super", "Super"]
 	var text := "%s\n%s %s\n%s" % [a.display_name, ActionData.skill_class_name(a.required_class),
 		kinds[SkillIcons.kind(a)], a.description]
 	var picks: Array = p.upgrades_of(a) if p else []

@@ -330,7 +330,7 @@ func test_a_parried_projectile_flies_back() -> void:
 	_check(found, "a parried projectile was deflected for some timing")
 
 
-## Every move can be parried (decided 2026-10-30): an Ultimate, which ignores
+## Every move can be parried (decided 2026-10-30): a big Super (the old Ultimate), which ignores
 ## nothing, is caught by the Perfect parry like a Combo hit.
 func test_an_ultimate_can_be_parried() -> void:
 	var found := false
@@ -338,7 +338,7 @@ func test_an_ultimate_can_be_parried() -> void:
 		var player: FighterStats = PLAYER.duplicate()
 		var dummy: FighterStats = DUMMY.duplicate()
 		dummy.ai_attack_interval = 0
-		dummy.ultimate = load("res://data/supers/rage_grab.tres")
+		dummy.supers = [load("res://data/supers/rage_grab.tres") as ActionData]
 		var sim := CombatSim.new(CONFIG)
 		sim.add_fighter(player, Vector2i(0, 0), 0)
 		sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + 10, 0), 4)
@@ -346,7 +346,7 @@ func test_an_ultimate_can_be_parried() -> void:
 		for i in 120:
 			var p := SimInput.new()
 			var d := SimInput.new()
-			d.ultimate = i == 0
+			d.super_move = i == 0
 			p.defense = i == delay
 			sim.step([p, d])
 			for e in sim.events:
@@ -354,4 +354,4 @@ func test_an_ultimate_can_be_parried() -> void:
 					found = true
 		if found:
 			break
-	_check(found, "an Ultimate was Perfect parried for some timing")
+	_check(found, "a big Super was Perfect parried for some timing")

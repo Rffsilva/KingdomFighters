@@ -100,7 +100,7 @@ func _test_bosses_are_built() -> void:
 			_check(ResourceLoader.exists("res://art/armor/%s/%s" % [piece.art_folder(), file]), "%s has art" % piece.id)
 		_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % unit.weapon.id), "%s has art" % unit.weapon.id)
 		var stats := _stats(id)
-		_check(stats.title() == unit.display_name and stats.race == _race(id) and stats.ultimate == null,
+		_check(stats.title() == unit.display_name and stats.race == _race(id) and stats.supers.is_empty(),
 			"%s is a boss of its race" % id)
 
 

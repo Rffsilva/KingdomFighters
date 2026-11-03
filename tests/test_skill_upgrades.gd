@@ -73,7 +73,7 @@ func _test_bake() -> void:
 ## the Skill a legal action.
 func _test_every_skill() -> void:
 	var count := 0
-	for list in [CATALOG.specials, CATALOG.supers, CATALOG.ultimates]:
+	for list in [CATALOG.specials, CATALOG.supers]:
 		for skill in list:
 			if skill == null:
 				continue
@@ -117,28 +117,29 @@ func _test_sheet() -> void:
 ## character made from it fights with its picks from level 1.
 func _test_starter_kits() -> void:
 	for a in ARCHETYPES.archetypes:
-		_check(a.starter_specials.size() == 4 and a.starter_supers.size() == 3 and a.starter_ultimates.size() == 3,
-			"%s has a shelf of 4, 3 and 3" % a.id)
+		_check(a.starter_specials.size() == 4 and a.starter_supers.size() == 3,
+			"%s has a shelf of 4 and 3" % a.id)
+		_check(a.starter_supers.all(func(s: ActionData): return s.super_cost == 1), "%s's starter Supers cost 1 bar" % a.id)
 		var c := CharacterSheet.new()
 		c.start_as(a)
 		var hands := [c.weapons[0], c.weapons[1]]
-		for kind in 3:
+		for kind in CharacterSheet.Kind.size():
 			for skill in a.shelf(kind):
 				_check(CharacterSheet.usable(skill, hands), "%s's %s works with the starting weapons" % [a.id, skill.id])
-				# The Supers and Ultimates are Neutral body Skills: no more stats than level 1 has.
+				# The Supers are Neutral body Skills: no more stats than level 1 has.
 				if kind > 0:
 					_check(not skill.has_requirements(), "%s's starter %s needs no stats" % [a.id, skill.id])
-		var kit: Array[ActionData] = [a.starter_specials[0], a.starter_specials[1], a.starter_supers[0], a.starter_ultimates[0]]
+		var kit: Array[ActionData] = [a.starter_specials[0], a.starter_specials[1], a.starter_supers[0]]
 		c.start_kit(kit)
 		var s := c.to_preset(CATALOG.presets, BASE)
 		# (Skills that resonate come baked: compare their files.)
 		_check(s.specials[0].data_path() == kit[0].resource_path and s.specials[1].data_path() == kit[1].resource_path
-				and s.supers[0].data_path() == kit[2].resource_path and s.ultimate.data_path() == kit[3].resource_path,
+				and s.supers[0].data_path() == kit[2].resource_path,
 			"%s starts with the kit it picked" % a.id)
 		_check(c.level == 1 and kit.all(func(k: ActionData): return CharacterSheet.meets(k, c.fighter_stats())),
 			"%s's starter Skills ignore their requirements at level 1" % a.id)
 		var back := CharacterSheet.from_dict(c.to_dict())
-		_check(back.starter.size() == 4 and back.set_skills[3] == kit[3], "%s's kit is saved" % a.id)
+		_check(back.starter.size() == 3 and back.set_skills[2] == kit[2], "%s's kit is saved" % a.id)
 
 
 ## A baked Skill in a game state travels by its file and effects.

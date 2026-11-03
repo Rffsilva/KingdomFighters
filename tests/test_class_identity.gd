@@ -404,7 +404,6 @@ func test_only_their_stat_carries_the_uniques() -> void:
 	var all: Array[ActionData] = []
 	all.append_array(catalog.specials)
 	all.append_array(catalog.supers)
-	all.append_array(catalog.ultimates)
 	var checked := 0
 	for skill in all:
 		var stages: Array[ActionData] = []

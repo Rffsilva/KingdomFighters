@@ -12,14 +12,14 @@ enum Poise { LIGHT, MEDIUM, HEAVY, SUPER, ULTIMATE }
 ## Place in the gatling chain: light → medium → heavy. NONE = not part of it.
 enum GatlingSlot { NONE, LIGHT, MEDIUM, HEAVY }
 
-## Weapon and Skill types. A weapon has one or more; a Special, Super or
-## Ultimate of a type needs a weapon of that type in hand. NONE = a Neutral
+## Weapon and Skill types. A weapon has one or more; a Special or Super
+## of a type needs a weapon of that type in hand. NONE = a Neutral
 ## Skill (no weapon needed).
 enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 
 @export var id: StringName
 @export var display_name: String
-## Specials, Supers and Ultimates: what the Skill does, in a sentence or two,
+## Specials and Supers: what the Skill does, in a sentence or two,
 ## for menus (the Characters screen's offers).
 @export_multiline var description := ""
 @export var kind: Kind = Kind.ATTACK
@@ -80,7 +80,7 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var gatling_slot: GatlingSlot = GatlingSlot.NONE
 
 @export_group("Type")
-## Specials, Supers and Ultimates: the weapon type needed in hand (in either
+## Specials and Supers: the weapon type needed in hand (in either
 ## hand of the current weapon set) to start it. Melee and Ranged Skills are
 ## attacks (a percent of the held weapon's damage), Magic and Holy Skills
 ## spells (their own damage); both scale with the fighter's Power, from both
@@ -96,7 +96,7 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var own_scaling: StatScaling
 
 @export_group("Requirements")
-## Specials, Supers and Ultimates: the stat points needed to learn and use
+## Specials and Supers: the stat points needed to learn and use
 ## the Skill (see docs/design/soft-classes/archetypes.md). Shown in the
 ## training menu; the sim doesn't enforce them yet.
 @export var requires_strength := 0
@@ -127,13 +127,14 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 @export var no_hitbox := false
 
 @export_group("Super gauge")
-## Supers and Ultimates: bars of the Super gauge spent to start (no
+## Supers: bars of the Super gauge spent to start (no
 ## Stamina). Their damage builds no gauge and restores no Mana, and they
 ## keep their own poise inside a chain.
 @export var super_cost := 0
-## Part of a Super or Ultimate (including follow-up actions it chains into).
+## Part of a Super (including follow-up actions it chains into).
 @export var is_gauge_move := false
-## The Ultimate: cancels any action, at any time, even on whiff.
+## A big Super (the old Ultimates): cancels any action, at any time, even on
+## whiff.
 @export var cancels_anything := false
 ## Applied to the attacker when this action makes contact (hit or block).
 @export var contact_buff: BuffData

@@ -5,7 +5,8 @@ main hand weapon family) and lists them in data/training_catalog.tres.
 Each preset picks an archetype, a main hand (and an off hand for one-handed ones),
 the armor set of the same tier, a stat spread that meets every requirement with
 the rest spent on its leftover weights, and Skills its weapons can use (10
-Specials, 6 Supers, 3 Ultimates learned; 2 + 1 + 1 equipped). Also rewrites
+Specials, 6 Supers, 3 old Ultimates learned; 2 Specials and the old Ultimate as the
+Super equipped). Also rewrites
 docs/content/presets.md.  Run: python3 tools/gen_presets.py
 """
 import glob
@@ -293,11 +294,12 @@ def write_preset(arch, fam, title, tier, main_w, off_w, armor, need, learned, sp
         body.append("%s = %s" % (s, ext(armor[s]["path"])))
     arr = lambda xs: "Array[ExtResource(\"2_action\")]([%s])" % ", ".join(ext(i["path"]) for i in xs)
     body.append("specials = " + arr(sp))
-    body.append("supers = " + arr(su))
-    body.append("ultimate = " + ext(ul[0]["path"]))
+    # The Ultimate slot was retired (docs/design/skill-rework.md): the preset
+    # carries its old Ultimate as its Super, and its learned Ultimates are
+    # learned Supers.
+    body.append("supers = " + arr(ul))
     body.append("learned_specials = " + arr(learned["special"]))
-    body.append("learned_supers = " + arr(learned["super"]))
-    body.append("learned_ultimates = " + arr(learned["ultimate"]))
+    body.append("learned_supers = " + arr(learned["super"] + learned["ultimate"]))
     body.append("dodge = " + ext("res://data/actions/dodge.tres"))
     head = ['[gd_resource type="Resource" script_class="FighterStats" format=3]', "",
         '[ext_resource type="Script" path="res://scripts/sim/fighter_stats.gd" id="1_script"]',
@@ -324,11 +326,11 @@ def write_doc(files):
         "Written by `tools/gen_presets.py` (2026-10-28). 20 level 30 characters, one for each main hand weapon family, and a 21st that dual wields:",
         "each picks an archetype, a main hand (and an off hand when it is one-handed), the armor set of the same tier,",
         "a stat spread (180 points) that meets every requirement, and Skills its weapons can use: 10 Specials, 6 Supers and",
-        "3 Ultimates learned, 2 + 1 + 1 equipped. No gems or upgrade levels. The first is the Training Room's starting loadout.", "",
+        "3 old Ultimates learned (Supers since 2026-11-03), 2 Specials and 1 Super equipped (the old Ultimate). No gems or upgrade levels. The first is the Training Room's starting loadout.", "",
         "| Preset | Archetype | Main hand | Off hand | Armor | Stats | Equipped Skills | About |", "|---|---|---|---|---|---|---|---|"]
     for arch, fam, title, tier, mw, ow, armor, need, learned, sp, su, ul, desc in files:
         stats = ", ".join("%s %d" % ({"strength": "Str", "intelligence": "Int", "dexterity": "Dex", "spirit": "Spirit", "speed": "Spd", "carry_weight": "Carry"}[k], v) for k, v in need.items() if v)
-        skills = ", ".join(i["name"] for i in sp + su + ul)
+        skills = ", ".join(i["name"] for i in sp + ul)
         out.append("| %s | %s | %s (T%d) | %s | %s | %s | %s | %s |" % (title, arch.capitalize(), mw["name"], tier,
             ow["name"] if ow else "(two-handed)" if mw["two"] else "none", ARMOR_SETS[arch][tier - 1].replace("_", " ").title(),
             stats, skills, desc))

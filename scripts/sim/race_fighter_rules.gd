@@ -23,7 +23,7 @@ extends Resource
 @export var gear_level_max := 12
 
 @export_group("Skills")
-## The monster level at which the 1st, 2nd, ... Special, Super and Ultimate in
+## The monster level at which the 1st, 2nd, ... Special, Super and 2-bar Super in
 ## the Fighter's lists are learned.
 @export var special_levels: Array[int] = [1, 1, 8, 14, 20, 26]
 @export var super_levels: Array[int] = [1, 12, 24]

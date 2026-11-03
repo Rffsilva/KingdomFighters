@@ -108,8 +108,9 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.dodge = button == "dodge"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
+	if button == "ult":
+		input.set_meta(&"big_super", true)
 	return input
 
 
@@ -123,6 +124,7 @@ func _run(sim: CombatSim, ticks: int, schedule := {}) -> Array[Dictionary]:
 			for k in entry.size():
 				if entry[k] != null:
 					inputs[k] = entry[k]
+		_use_big_super(sim, inputs)
 		sim.step(inputs)
 		all_events.append_array(sim.events)
 	return all_events
@@ -146,7 +148,7 @@ func _dot(events: Array[Dictionary]) -> int:
 ## dummy (no AI) `distance` px to the east (center to center), facing west.
 func _crusader_sim(distance := 60, set := 0, dummy_rank := FighterStats.Rank.NORMAL) -> CombatSim:
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
+	for field in ["weapon", "off_hand", "specials", "supers"]:
 		player.set(field, CRUSADER.get(field))
 	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
 	for field in kit:
@@ -154,6 +156,9 @@ func _crusader_sim(distance := 60, set := 0, dummy_rank := FighterStats.Rank.NOR
 			var skills: Array[ActionData] = []
 			skills.assign(kit[field])
 			player.set(field, skills)
+		elif field == "ultimate":
+			# The old Ultimate is a big Super: the "ult" press puts it in the Super slot.
+			player.set_meta(&"big_super", kit[field])
 		else:
 			player.set(field, kit[field])
 	var dummy: FighterStats = DUMMY.duplicate()
@@ -212,9 +217,8 @@ func test_crusader_preset_is_a_level_30_build() -> void:
 	_check(CRUSADER.strength >= 80 and CRUSADER.spirit >= 80 and CRUSADER.intelligence == 0
 		and CRUSADER.dexterity == 0, "a Strength / Spirit build")
 	_check(CRUSADER.weapon.family_id() == STAR.id and CRUSADER.off_hand == null, "a two-handed Dawnbreaker family weapon")
-	_check(CRUSADER.learned_specials.size() == 10 and CRUSADER.learned_supers.size() == 6
-		and CRUSADER.learned_ultimates.size() == 3, "10 Specials, 6 Supers and 3 Ultimates learned")
-	var learned := CRUSADER.learned_specials + CRUSADER.learned_supers + CRUSADER.learned_ultimates
+	_check(CRUSADER.learned_specials.size() == 10 and CRUSADER.learned_supers.size() == 9, "10 Specials and 9 Supers learned")
+	var learned := CRUSADER.learned_specials + CRUSADER.learned_supers
 	for a in learned:
 		_check(a.requirements_met(CRUSADER), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
 	_check(CRUSADER.chest.armor_type == ArmorData.ArmorType.TEMPLAR_MAIL, "wears Templar Mail")
@@ -236,17 +240,16 @@ func test_crusader_sets_use_their_skills() -> void:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
-		skills.append(f.ultimate())
-		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
+		_check(skills.size() == 3 and not skills.has(null), "set %d: 2 Specials and a Super" % (set + 1))
 		for a in skills:
 			if a:
 				all[a] = true
 				_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
-				var learned := CRUSADER.learned_specials + CRUSADER.learned_supers + CRUSADER.learned_ultimates
+				var learned := CRUSADER.learned_specials + CRUSADER.learned_supers
 				_check(learned.has(a), "%s is learned" % a.display_name)
 				_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.HOLY,
 					ActionData.WeaponClass.NONE], "%s is Melee, Holy or Neutral" % a.display_name)
-	_check(all.size() == 4, "4 different Skills")
+	_check(all.size() == 3, "3 different Skills")
 
 
 func test_crusader_is_in_the_catalog() -> void:
@@ -259,7 +262,7 @@ func test_crusader_is_in_the_catalog() -> void:
 	for a in [ZEALOTS_FURY, AEGIS, CLEANSING_FIRE, DIVINE_VERDICT]:
 		_check(CATALOG.supers.has(a), "%s" % a.display_name)
 	for a in [CRUSADE, PYRE, SUNFALL]:
-		_check(CATALOG.ultimates.has(a), "%s" % a.display_name)
+		_check(CATALOG.supers.has(a), "%s" % a.display_name)
 
 
 # --- Weapons ---
@@ -482,7 +485,7 @@ func test_sunfall_strikes_a_spot_ahead() -> void:
 	for pair in [[at, true]]:
 		var sim := _crusader_sim(pair[0])
 		var f := sim.fighters[0]
-		f.stats.ultimate = SUNFALL
+		f.stats.supers = [SUNFALL]
 		var events := _run(sim, SUNFALL.startup + SUNFALL.projectile.lifetime + 2, {0: [_input("ult"), null]})
 		if pair[1]:
 			_check(_hits(events) == SUNFALL.projectile.max_hits, "the column hits %d times (got %d)"
@@ -565,3 +568,16 @@ func _promote(sim: CombatSim, button: String) -> String:
 			stats.supers = picked
 		stats.set_meta("promoted", button)
 	return "x" if button == "y" else "s1"
+
+
+## A press of "ult" (the retired Ultimate button) fires the fixture kit's old
+## Ultimate, a big Super now: it takes the Super slot of the fighter pressing it,
+## unless the test already put a big Super there.
+func _use_big_super(sim: CombatSim, inputs: Array[SimInput]) -> void:
+	for k in inputs.size():
+		var f := sim.fighters[k] if k < sim.fighters.size() else null
+		if not (inputs[k] and inputs[k].has_meta(&"big_super") and f and f.stats.has_meta(&"big_super")):
+			continue
+		var slot := f.stats.supers
+		if slot.is_empty() or slot[0] == null or not slot[0].cancels_anything:
+			f.stats.supers = [f.stats.get_meta(&"big_super")]

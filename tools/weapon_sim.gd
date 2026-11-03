@@ -119,7 +119,6 @@ func _fighter(w: WeaponData) -> FighterStats:
 	f.off_hand = null
 	f.specials = []
 	f.supers = []
-	f.ultimate = null
 	f.level = LEVEL
 	f.refill_on_ko = false
 	return f
@@ -131,7 +130,6 @@ func _think(sim: CombatSim, i: int) -> SimInput:
 	var input := EnemyAi.think(sim, i)
 	f.stats.ai = null
 	input.super_move = false
-	input.ultimate = false
 	return input
 
 

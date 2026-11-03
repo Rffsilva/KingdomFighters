@@ -87,7 +87,7 @@ func _test_bosses_are_built() -> void:
 		_check(unit.helm and unit.gloves and unit.chest and unit.pants, "%s wears a full set" % id)
 		_check(THEME.bosses.has(id), "the Graveyard's boss room can draw %s" % id)
 		var stats := _boss_stats(id)
-		_check(stats.title() == unit.display_name and stats.specials.size() == 3 and stats.ultimate == null,
+		_check(stats.title() == unit.display_name and stats.specials.size() == 3 and stats.supers.is_empty(),
 			"%s carries its own weapon and moves" % id)
 	var thrall := _unit(&"lich_thrall")
 	_check(thrall.category == UnitData.Category.SOLDIER and thrall.specials.size() == 1 and thrall.revives == 0,

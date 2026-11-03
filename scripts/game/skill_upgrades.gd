@@ -141,7 +141,7 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		var cost := int(fx.get("cost", 0))
 		if cost != 0:
 			if a.is_gauge_move:
-				# Supers and Ultimates spend whole bars: a cheaper cost
+				# Supers spend whole bars: a cheaper cost
 				# upgrade makes them recover faster instead.
 				a.recovery = maxi(0, a.recovery - 3)
 			else:
@@ -225,13 +225,9 @@ static func _purpose_status(a: ActionData) -> BuffData:
 	return load(path) if id != "" and ResourceLoader.exists(path) else null
 
 
-## Bakes the equipped Skills of `s` (Specials, Supers, the Ultimate) with their
+## Bakes the equipped Skills of `s` (Specials and Supers) with their
 ## `upgrades`.
 static func bake_kit(s: FighterStats, upgrades: Dictionary) -> void:
-	var kit: Array = []
-	kit.append_array(s.specials)
-	kit.append_array(s.supers)
-	kit.append(s.ultimate)
 	var baked := func(skill: ActionData) -> ActionData:
 		if skill == null:
 			return null
@@ -244,7 +240,6 @@ static func bake_kit(s: FighterStats, upgrades: Dictionary) -> void:
 		supers.append(baked.call(skill))
 	s.specials = specials
 	s.supers = supers
-	s.ultimate = baked.call(s.ultimate)
 
 
 # --- Describing ---

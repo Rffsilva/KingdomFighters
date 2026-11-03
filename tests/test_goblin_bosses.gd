@@ -105,7 +105,7 @@ func _test_bosses_are_built() -> void:
 			last = phase.health_percent
 		var stats := _boss_stats(id)
 		_check(stats.title() == unit.display_name, "%s shows its own name" % id)
-		_check(stats.weapon == unit.weapon and stats.specials.size() == 3 and stats.ultimate == null,
+		_check(stats.weapon == unit.weapon and stats.specials.size() == 3 and stats.supers.is_empty(),
 			"%s carries its weapon and moves, and none of the Brigand's Supers" % id)
 		_check(stats.team == DungeonRunner.MONSTER_TEAM, "%s is on the monsters' team" % id)
 		# The theme's boss list names built bosses.
@@ -147,13 +147,14 @@ func _test_boss_poise_and_size() -> void:
 	_check(BossRules.is_boss(boss), "the Warlord is a boss")
 	sim.apply_status(boss, load("res://data/statuses/staggered.tres"))
 	_check(boss.status_ticks == 0, "a boss can't be staggered")
-	# Hit with the Ultimate: a boss still never flinches or has an action cut.
+	# Hit with a big Super (the old Ultimate): a boss still never flinches or has an action cut.
+	sim.fighters[0].stats.supers = [load("res://data/supers/rage_grab.tres") as ActionData]
 	boss.pos = sim.fighters[0].pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
 	boss.poise_milli = poise_full(sim, boss)
 	for k in 240:
 		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
 		inputs[0].normal = k % 20 == 0
-		inputs[0].ultimate = k == 5
+		inputs[0].super_move = k == 5
 		sim.step(inputs)
 		_check(boss.status != FighterState.Status.HITSTUN, "a boss is never put in hitstun")
 	_check(boss.stats.size_percent() > 130 * GOBLIN.size_percent / 100, "the Warlord is bigger than a goblin Elite")

@@ -33,7 +33,7 @@ demo = Array[String](["116 parry", "266 parry"])
 
 [sub_resource type="Resource" id="step_3"]
 script = ExtResource("2")
-intro = "After a successful parry you have a short window to hit back with the parry counter, your Combo button, or cancel into your Unique, a Special, a Super or an Ultimate. You can't be hit while the move starts."
+intro = "After a successful parry you have a short window to hit back with the parry counter, your Combo button, or cancel into your Unique, a Special or a Super. You can't be hit while the move starts."
 instruction = "Parry an attack with {defense}, then hit back at once with {normal}. The window is short: press it right after the parry lands."
 goal = 1
 after_parry = true

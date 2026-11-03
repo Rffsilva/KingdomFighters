@@ -1,6 +1,6 @@
 class_name SkillSlots
 extends RefCounted
-## The Skills bar's content: a fighter's 2 Specials, Super and Ultimate (in
+## The Skills bar's content: a fighter's 2 Specials and Super (in
 ## the weapon set in hand), each with its input action, cost and whether it can
 ## be used now. Read-only: it never changes the sim.
 
@@ -21,7 +21,6 @@ static func slots(sim: CombatSim, f: FighterState) -> Array[Dictionary]:
 		out.append(_slot(sim, f, "special_%d" % (k + 1), specials[k] if k < specials.size() else null))
 	var supers := f.supers()
 	out.append(_slot(sim, f, "super", supers[0] if not supers.is_empty() else null))
-	out.append(_slot(sim, f, "ultimate", f.ultimate()))
 	return out
 
 

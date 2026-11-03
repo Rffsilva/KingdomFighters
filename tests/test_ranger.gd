@@ -100,7 +100,7 @@ func _sim(main: WeaponData, off: WeaponData, gap: int, skill: ActionData = null)
 	var none: Array[ActionData] = []
 	player.specials = none
 	player.supers = none
-	player.ultimate = null
+	player.supers = [null]
 	if skill:
 		var only: Array[ActionData] = [skill]
 		if skill.is_special:
@@ -108,7 +108,7 @@ func _sim(main: WeaponData, off: WeaponData, gap: int, skill: ActionData = null)
 		elif skill.super_cost == 1:
 			player.supers = only
 		else:
-			player.ultimate = skill
+			player.supers = [skill]
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	dummy.weapon = null
@@ -135,8 +135,7 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.dodge = button == "dodge"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
 	return input
 
 
@@ -210,9 +209,8 @@ func test_ranger_preset_build() -> void:
 		"Throwing Knives in the main hand and a Wasp Buckler in the off hand")
 	_check(RANGER.equip_weight() <= r.carry_capacity(RANGER), "carries its gear (%d / %d)"
 		% [RANGER.equip_weight(), r.carry_capacity(RANGER)])
-	_check(RANGER.learned_specials.size() == 10 and RANGER.learned_supers.size() == 6
-		and RANGER.learned_ultimates.size() == 3, "learned 10 Specials, 6 Supers and 3 Ultimates")
-	for a in RANGER.learned_specials + RANGER.learned_supers + RANGER.learned_ultimates:
+	_check(RANGER.learned_specials.size() == 10 and RANGER.learned_supers.size() == 9, "learned 10 Specials and 9 Supers")
+	for a in RANGER.learned_specials + RANGER.learned_supers:
 		_check(not a.requirements().is_empty() and a.requirements_met(RANGER),
 			"meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
 		_check(a.required_class in [ActionData.WeaponClass.RANGED, ActionData.WeaponClass.NONE],
@@ -223,20 +221,19 @@ func test_ranger_preset_build() -> void:
 func test_ranger_sets_can_use_their_skills() -> void:
 	var sim := _sim(KNIVES, BUCKLER, 50)
 	var f := sim.fighters[0]
-	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
+	for field in ["weapon", "off_hand", "specials", "supers"]:
 		f.stats.set(field, RANGER.get(field))
 	var all := {}
 	for set in 1:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
-		skills.append(f.ultimate())
-		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
+		_check(skills.size() == 3 and not skills.has(null), "set %d: 2 Specials and a Super" % (set + 1))
 		for a in skills:
 			if a:
 				all[a] = true
 				_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
-	_check(all.size() == 4, "4 different Skills")
+	_check(all.size() == 3, "3 different Skills")
 
 
 func test_ranger_wears_the_duelist_set() -> void:

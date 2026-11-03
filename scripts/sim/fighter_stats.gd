@@ -49,7 +49,8 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## painter only; null = the default look. The sim never reads it.
 @export var appearance: Resource
 
-## The Skill slots of the kit: 2 Specials, 1 Super, 1 Ultimate.
+## The Skill slots of the kit: 2 Specials and 1 Super (the Ultimate slot was
+## retired, docs/design/skill-rework.md).
 const SPECIAL_SLOTS := 2
 const SUPER_SLOTS := 1
 ## How many Specials the fighter uses: SPECIAL_SLOTS, more in a Survivors run
@@ -70,11 +71,10 @@ const SUPER_SLOTS := 1
 @export var specials: Array[ActionData] = []
 ## The Super (later entries are unused).
 @export var supers: Array[ActionData] = []
-@export var ultimate: ActionData
 
 @export_group("Learned")
 ## Every Skill the fighter has learned on the way to its level (one Special
-## every 3 levels, a Super every 5, an Ultimate every 10), equipped or not.
+## every 3 levels, a Super every 5), equipped or not.
 ## Only shown for now: the Character tab can still equip any Skill.
 ## Skills whose stat requirements don't apply (a character's starter Skills, see
 ## CharacterSheet.starter).
@@ -84,7 +84,6 @@ const SUPER_SLOTS := 1
 @export var upgrades := {}
 @export var learned_specials: Array[ActionData] = []
 @export var learned_supers: Array[ActionData] = []
-@export var learned_ultimates: Array[ActionData] = []
 
 @export_group("Armor")
 @export var helm: ArmorData
@@ -188,7 +187,6 @@ func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 	if not unit.specials.is_empty():
 		copy.specials = unit.specials.duplicate()
 		copy.supers = []
-		copy.ultimate = null
 	if unit.ai:
 		copy.ai = unit.ai
 	return copy
@@ -391,13 +389,6 @@ static func _first(list: Array[ActionData], count: int) -> Array[ActionData]:
 	for k in mini(count, list.size()):
 		out.append(list[k])
 	return out
-
-
-## The Ultimate.
-func ultimate_of() -> ActionData:
-	if not uses_skills():
-		return null
-	return ultimate
 
 
 

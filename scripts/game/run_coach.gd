@@ -2,13 +2,13 @@ class_name RunCoach
 extends RefCounted
 ## The one lesson a run's summary ends on (2026-11-02, docs/design/guidance.md):
 ## counts what the followed fighter did and was done to, from the sim's events,
-## and `lesson()` picks the first rule that fits: an Ultimate never used, hits
+## and `lesson()` picks the first rule that fits: a Super never used, hits
 ## taken in the middle of swings, no block, no dash, empty Stamina... View side:
 ## it reads the sim and never changes it. The ArenaView feeds it every tick.
 
 ## A run shorter than this (30 seconds) teaches nothing.
 const MIN_TICKS := 1800
-## Ticks a Super or Ultimate must have been ready, unused, to be called forgotten (10 s).
+## Ticks a Super must have been ready, unused, to be called forgotten (10 s).
 const READY_TICKS := 600
 ## Hits taken before the block, dash and swing rules speak.
 const MIN_HITS := 8
@@ -29,13 +29,10 @@ var perfect_parries := 0
 var dashes := 0
 var specials_used := 0
 var supers_used := 0
-var ultimates_used := 0
-var ultimate_ready_ticks := 0
 var super_ready_ticks := 0
 var empty_stamina_ticks := 0
 var has_special := false
 var has_super := false
-var has_ultimate := false
 
 var _was_acting := false
 var _serial := -1
@@ -80,9 +77,6 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 			break
 	has_special = f.specials().any(func(a): return a != null)
 	has_super = super_skill != null
-	has_ultimate = f.ultimate() != null
-	if has_ultimate and f.super_milli >= sim.super_cost_milli(f.ultimate(), f):
-		ultimate_ready_ticks += 1
 	if has_super and f.super_milli >= sim.super_cost_milli(super_skill, f):
 		super_ready_ticks += 1
 	var max_stamina := f.max_stamina()
@@ -96,8 +90,6 @@ func _count_action(f: FighterState) -> void:
 		return
 	if a.kind == ActionData.Kind.DODGE:
 		dashes += 1
-	elif a == f.ultimate():
-		ultimates_used += 1
 	elif a in f.supers():
 		supers_used += 1
 	elif a.is_special:
@@ -108,8 +100,6 @@ func _count_action(f: FighterState) -> void:
 func lesson() -> String:
 	if not enabled or ticks < MIN_TICKS:
 		return ""
-	if has_ultimate and ultimates_used == 0 and ultimate_ready_ticks >= READY_TICKS:
-		return "You never used your Ultimate, though the gauge was full for %d seconds. It costs two bars and nothing else: spend it when a fight gets hard." % (ultimate_ready_ticks / 60)
 	if has_super and supers_used == 0 and super_ready_ticks >= READY_TICKS:
 		return "You never used your Super, though the gauge could pay for it for %d seconds. Supers cost no Stamina and protect you while they start." % (super_ready_ticks / 60)
 	if hits_taken >= MIN_HITS and hits_while_acting * 100 >= hits_taken * SWING_HIT_PERCENT:

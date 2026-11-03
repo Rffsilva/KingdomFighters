@@ -103,7 +103,7 @@ func _druid_sim(set: int, gap: int) -> CombatSim:
 	var dummy: FighterStats = DUMMY.duplicate()
 	dummy.ai_attack_interval = 0
 	var player: FighterStats = PLAYER.duplicate()
-	for field in ["weapon", "off_hand", "specials", "supers", "ultimate",
+	for field in ["weapon", "off_hand", "specials", "supers",
 			"dodge"]:
 		player.set(field, DRUID.get(field))
 	var kit: Dictionary = TEST_KIT_2 if set == 1 else TEST_KIT
@@ -112,6 +112,9 @@ func _druid_sim(set: int, gap: int) -> CombatSim:
 			var skills: Array[ActionData] = []
 			skills.assign(kit[field])
 			player.set(field, skills)
+		elif field == "ultimate":
+			# The old Ultimate is a big Super: the "ult" press puts it in the Super slot.
+			player.set_meta(&"big_super", kit[field])
 		else:
 			player.set(field, kit[field])
 	var sim := CombatSim.new(CONFIG)
@@ -133,8 +136,9 @@ func _input(button := "", dir := Facing.NONE) -> SimInput:
 	input.dodge = button == "dodge"
 	input.special_1 = button == "x"
 	input.special_2 = button == "b"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
+	if button == "ult":
+		input.set_meta(&"big_super", true)
 	return input
 
 
@@ -148,6 +152,7 @@ func _run(sim: CombatSim, ticks: int, schedule := {}) -> Array[Dictionary]:
 			for k in entry.size():
 				if entry[k] != null:
 					inputs[k] = entry[k]
+		_use_big_super(sim, inputs)
 		sim.step(inputs)
 		all_events.append_array(sim.events)
 	return all_events
@@ -179,7 +184,7 @@ func test_druid_preset_is_a_level_30_strength_intelligence_build() -> void:
 	_check(DRUID.strength >= 60 and DRUID.intelligence >= 60, "a Strength / Intelligence build")
 	_check(DRUID.weapon.family_id() == ELDERTHORN.id and DRUID.off_hand == null, "set 1: the Elderthorn Spear family")
 	_check(DRUID.chest.armor_type == ArmorData.ArmorType.BARKHIDE, "wears Barkhide")
-	var learned := DRUID.learned_specials + DRUID.learned_supers + DRUID.learned_ultimates
+	var learned := DRUID.learned_specials + DRUID.learned_supers
 	for a in learned:
 		_check(a.requirements_met(DRUID), "meets %s's requirements (%s)" % [a.display_name, a.requirements_text()])
 	_check(WRATH.requires_strength == 60 and WRATH.requires_intelligence == 60,
@@ -194,8 +199,7 @@ func test_druid_sets_use_their_own_skills() -> void:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
-		skills.append(f.ultimate())
-		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
+		_check(skills.size() == 3 and not skills.has(null), "set %d: 2 Specials and a Super" % (set + 1))
 		for a in skills:
 			_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 			_check(a.required_class in [ActionData.WeaponClass.MELEE, ActionData.WeaponClass.MAGIC,
@@ -481,12 +485,12 @@ func test_rebirth_of_the_grove_blasts() -> void:
 	var sim := _druid_sim(0, 20)
 	var player := sim.fighters[0]
 	var dummy := sim.fighters[1]
-	player.stats.ultimate = REBIRTH
+	player.stats.supers = [REBIRTH]
 	player.health_milli = 100 * 1000
 	_run(sim, REBIRTH.startup + 1, {0: [_input("ult"), null]})
 	_check(REBIRTH.heal == 0 and player.health() == 100, "no heal: heals are Holy only (got %d)" % (player.health() - 100))
 	_check(_lost(dummy) == REBIRTH.damage, "and blasts the target for %d" % REBIRTH.damage)
-	_check(CATALOG.ultimates.has(REBIRTH) and DRUID.learned_ultimates.has(REBIRTH), "learned, and in the catalog")
+	_check(CATALOG.supers.has(REBIRTH) and DRUID.learned_supers.has(REBIRTH), "learned, and in the catalog")
 
 
 # --- Armor ---
@@ -550,3 +554,16 @@ func _promote(sim: CombatSim, button: String) -> String:
 			stats.supers = picked
 		stats.set_meta("promoted", button)
 	return "x" if button == "y" else "s1"
+
+
+## A press of "ult" (the retired Ultimate button) fires the fixture kit's old
+## Ultimate, a big Super now: it takes the Super slot of the fighter pressing it,
+## unless the test already put a big Super there.
+func _use_big_super(sim: CombatSim, inputs: Array[SimInput]) -> void:
+	for k in inputs.size():
+		var f := sim.fighters[k] if k < sim.fighters.size() else null
+		if not (inputs[k] and inputs[k].has_meta(&"big_super") and f and f.stats.has_meta(&"big_super")):
+			continue
+		var slot := f.stats.supers
+		if slot.is_empty() or slot[0] == null or not slot[0].cancels_anything:
+			f.stats.supers = [f.stats.get_meta(&"big_super")]

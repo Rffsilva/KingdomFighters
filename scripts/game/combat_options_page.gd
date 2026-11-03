@@ -3,7 +3,7 @@ extends VBoxContainer
 ## The Combat options (docs/design/combat-options.md): which kinds of attack
 ## the game fires for you, in every game mode. A button per preset (Manual,
 ## Survivor, Fully; Custom lights up by itself when the boxes match none) and
-## a checkbox per kind (Combo, Unique, Specials, Supers, Ultimates). Defend
+## a checkbox per kind (Combo, Unique, Specials, Supers). Defend
 ## (parry and block) and the dash can never be automated, so they have no box.
 ## Saved at once as the account's setting (`AutoSettings`). Used by the
 ## Settings tabs and the Combat Master's menu.

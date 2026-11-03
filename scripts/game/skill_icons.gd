@@ -1,6 +1,6 @@
 class_name SkillIcons
 extends RefCounted
-## Where the icons of Skills are (Specials, Supers and Ultimates; docs/design/
+## Where the icons of Skills are (Specials and Supers; docs/design/
 ## item-icons.md). A Skill has no art of its own: it is drawn as the shape of
 ## its effect (art/icons/skills/<shape>.png, greys made by tools/gen_item_icons.py)
 ## recolored with its element's colors, the way the arena draws it, so every
@@ -32,7 +32,8 @@ const MARK_STATUS_AT_SMALL := Vector2i(70, 70)
 const SHADER: Shader = preload("res://art/ui/skill_icon.gdshader")
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 
-enum Kind { SPECIAL, SUPER, ULTIMATE }
+## BIG_SUPER: a Super of 2 or more bars (the old Ultimates), framed in red.
+enum Kind { SPECIAL, SUPER, BIG_SUPER }
 
 ## Skills with no shape take a glyph from the motion they play: the first
 ## entry whose word is in the motion's name. Others take their weapon type's.
@@ -194,17 +195,16 @@ static func colors(style: ArtStyle, a: ActionData) -> Array:
 	return style.aura_colors(element(a))
 
 
-## Special, Super (1 bar) or Ultimate (3 bars).
+## Special, Super (1 bar) or big Super (2 or more bars).
 static func kind(a: ActionData) -> Kind:
 	if a.super_cost >= 2 or a.cancels_anything:
-		return Kind.ULTIMATE
+		return Kind.BIG_SUPER
 	return Kind.SUPER if a.super_cost >= 1 else Kind.SPECIAL
 
 
-## The gauge bars a Skill costs, shown as pips: 0 for a Special, 1 for a Super, 3
-## for an Ultimate.
+## The gauge bars a Skill costs, shown as pips: 0 for a Special.
 static func bars(a: ActionData) -> int:
-	return [0, 1, 3][kind(a)]
+	return maxi(a.super_cost, 1) if kind(a) != Kind.SPECIAL else 0
 
 
 ## A material recoloring a glyph with `style`'s colors for element

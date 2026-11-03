@@ -71,8 +71,6 @@ static func _ready_id(slot: Dictionary) -> StringName:
 	match slot.action:
 		"super":
 			return &"super_ready"
-		"ultimate":
-			return &"ultimate_ready"
 	return &"skill_ready"
 
 

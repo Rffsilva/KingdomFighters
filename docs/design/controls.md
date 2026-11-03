@@ -4,10 +4,10 @@
 
 **Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
-> **New layout (decided and built 2026-11-03, skill rework step 1, [docs/design/skill-rework.md](skill-rework.md)):** A **interacts**, B **dodges**, LT **defends** and RT is the **Super**; the Soulslike preset is retired (only **Default** and **Custom**); the keyboard's E is **Interact** (Enter too) and the Ultimate moved to R; touch shows an **Interact** button only while something is in reach. Until Ultimates are retired into Supers (step 2), the Ultimate sits on the right stick's click (RS on touch). Where an older line below says otherwise, this wins.
+> **New layout (decided and built 2026-11-03, skill rework step 1, [docs/design/skill-rework.md](skill-rework.md)):** A **interacts**, B **dodges**, LT **defends** and RT is the **Super**; the Soulslike preset is retired (only **Default** and **Custom**); the keyboard's E is **Interact** (Enter too); touch shows an **Interact** button only while something is in reach. **The Ultimate button is gone** (step 2, 2026-11-03): Ultimates became 2-bar Supers on RT. Where an older line below says otherwise, this wins.
 
 ## The kit
-Nine buttons cover the game (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack, **Defend** (block or parry), **Dodge** (the dash), two **Specials**, the **Super**, the **Ultimate** (until step 2) and **Interact**. There is no weapon swap button and no two-button input.
+Eight buttons cover the game (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack, **Defend** (block or parry), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
 
 ## Gamepad presets
 Chosen in Settings (or the training menu's Controls tab) and, in Versus, by each gamepad player on the character select (LB / RB):
@@ -25,7 +25,6 @@ The **Soulslike** preset was retired on 2026-11-03: a player who had it plays on
 | **LB** / **RB** | Special 1 / Special 2 |
 | **LT** | Defend: block with an off hand, parry without |
 | **RT** | Super |
-| **Right stick click** | Ultimate (until Ultimates are retired) |
 
 View resets (Training Room) and Start / Menu opens the menu.
 
@@ -45,15 +44,14 @@ View resets (Training Room) and Start / Menu opens the menu.
 | Dodge | Space |
 | Specials | I / O |
 | Super | Q |
-| Ultimate | R (until Ultimates are retired; it was E until 2026-11-03) |
 | Interact | E, and Enter |
 | Menu | Esc |
 
-A saved keyboard that still had the old default (Ultimate on E) moves to the new one by itself; a key the player changed is kept.
+A saved Ultimate key is ignored since the Ultimate went (2026-11-03); the other keys a player changed are kept.
 
 ## Touch
 - **Left side: a stick** that appears wherever the thumb lands.
-- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y Unique top, X Combo left, B Dodge right, A Interact bottom), with LB and RB (the Specials) above it and LT (Defend) and RT (the Super) above those, and a smaller RS button (the Ultimate, until step 2) between the triggers. The Super and Ultimate have gold rims.
+- **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y Unique top, X Combo left, B Dodge right, A Interact bottom), with LB and RB (the Specials) above it and LT (Defend) and RT (the Super) above those. The Super has a gold rim.
 - **Interact shows only while something is in reach**, named after what it does there ("Use", "Leave"), so a fight keeps its other buttons.
 
 ## Scrolling Windows

@@ -89,10 +89,8 @@ func _sim(main: WeaponData, off: WeaponData, offset: Vector2i, skills: Array = [
 	for a: ActionData in skills:
 		if a.is_special:
 			specials.append(a)
-		elif a.super_cost == 1:
-			supers.append(a)
 		else:
-			player.ultimate = a
+			supers.append(a)
 	player.specials = specials
 	player.supers = supers
 	var dummy: FighterStats = DUMMY.duplicate()
@@ -110,8 +108,7 @@ func _input(button := "") -> SimInput:
 	input.medium_attack = button == "medium"
 	input.unique = button == "heavy"
 	input.special_1 = button == "x"
-	input.super_move = button == "s1"
-	input.ultimate = button == "ult"
+	input.super_move = button == "s1" or button == "ult"
 	return input
 
 
@@ -177,19 +174,18 @@ func test_scholar_preset() -> void:
 	_check(p.weapon.family_id() == CODEX.id and p.weapon.two_handed and p.off_hand == null, "set 1: the two-handed Codex of Ages family")
 	var sim := _sim(null, null, Vector2i(400, 0))
 	var f := sim.fighters[0]
-	for field in ["weapon", "off_hand", "specials", "supers", "ultimate"]:
+	for field in ["weapon", "off_hand", "specials", "supers"]:
 		f.stats.set(field, p.get(field))
 	for set in 1:
 		var skills: Array[ActionData] = []
 		skills.append_array(f.specials())
 		skills.append_array(f.supers())
-		skills.append(f.ultimate())
-		_check(skills.size() == 4 and not skills.has(null), "set %d: 2 Specials, a Super and an Ultimate" % (set + 1))
+		_check(skills.size() == 3 and not skills.has(null), "set %d: 2 Specials and a Super" % (set + 1))
 		for a in skills:
 			if a:
 				_check(sim.has_class_for(f, a), "set %d can use %s" % [set + 1, a.display_name])
 				_check(a.requirements_met(p), "the Scholar meets %s's requirements" % a.display_name)
-	for a in p.learned_specials + p.learned_supers + p.learned_ultimates:
+	for a in p.learned_specials + p.learned_supers:
 		_check(a.requirements_met(p), "the Scholar meets learned %s's requirements" % a.display_name)
 	for piece in p.armor():
 		_check(p.meets_requirement(piece), "the Scholar meets %s's requirement" % piece.display_name)

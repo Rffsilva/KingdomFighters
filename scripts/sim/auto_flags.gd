@@ -4,27 +4,27 @@ extends RefCounted
 ## fighter fires by itself, one bit each. The mask travels in every tick's
 ## input (`SimInput.auto_flags`), so every machine of an Online game and every
 ## rollback resimulation work out the same attacks. Defend (parry and block)
-## and the dash have no bit: they are never automated.
+## and the dash have no bit: they are never automated. The Ultimates bit (16)
+## went with the Ultimates (skill rework 2, 2026-11-03): a saved mask is read
+## through ALL, so an old Fully is still Fully.
 
 const COMBO := 1
 const UNIQUE := 2
 const SPECIALS := 4
 const SUPERS := 8
-const ULTIMATES := 16
-const ALL := 31
+const ALL := 15
 
 ## The presets. Anything else is Custom.
 const MANUAL := 0
 const SURVIVOR := COMBO | UNIQUE | SPECIALS
 const FULLY := ALL
 
-const KINDS := [COMBO, UNIQUE, SPECIALS, SUPERS, ULTIMATES]
+const KINDS := [COMBO, UNIQUE, SPECIALS, SUPERS]
 const NAMES := {
 	COMBO: "Combo",
 	UNIQUE: "Unique",
 	SPECIALS: "Specials",
 	SUPERS: "Supers",
-	ULTIMATES: "Ultimates",
 }
 const PRESETS := [
 	{"name": "Manual", "mask": MANUAL},

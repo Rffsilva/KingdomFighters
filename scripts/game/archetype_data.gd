@@ -29,17 +29,16 @@ extends Resource
 @export var armor: Array[ArmorData] = [null, null, null, null]
 
 ## The starter shelf: the Skills a new character picks its first kit from, 2 of
-## the Specials, 1 of the Supers, 1 of the Ultimates (tools/gen_starter_kits.py).
-## They ignore their stat requirements (CharacterSheet.starter); the Supers and
-## Ultimates are Neutral body Skills, which have none.
+## the Specials and 1 of the Supers (tools/gen_starter_kits.py). They ignore
+## their stat requirements (CharacterSheet.starter); the Supers are 1-bar
+## Neutral body Skills, which have none.
 @export var starter_specials: Array[ActionData] = []
 @export var starter_supers: Array[ActionData] = []
-@export var starter_ultimates: Array[ActionData] = []
 
 
 ## The shelf of `kind`.
 func shelf(kind: int) -> Array[ActionData]:
-	return [starter_specials, starter_supers, starter_ultimates][kind]
+	return [starter_specials, starter_supers][kind]
 
 
 ## Every starting item: weapons (the archetype's, or `picked` ones), then

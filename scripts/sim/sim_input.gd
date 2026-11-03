@@ -2,7 +2,8 @@ class_name SimInput
 extends RefCounted
 ## One fighter's input for one tick. Buttons are true only on the tick they
 ## were pressed. The kit (docs/design/combat-rework.md): Combo and Unique
-## attacks, Block / Parry, Dash, 2 Specials, a Super and an Ultimate.
+## attacks, Defend (block / parry), Dodge, 2 Specials and a Super (Ultimates
+## were retired into Supers, docs/design/skill-rework.md).
 
 var move_dir := Facing.NONE
 ## Where an action that starts this tick faces, when not where the stick
@@ -23,12 +24,11 @@ var defense_held := false
 ## The dash, which is also the dodge.
 var dodge := false
 ## Switch weapon set. No button sends it any more (the second weapon is gone,
-## The two Specials, the Super and the Ultimate.
+## The two Specials and the Super.
 var special_1 := false
 var special_extra := -1 ## AI/boss only: index of a Special beyond the two buttons
 var special_2 := false
 var super_move := false
-var ultimate := false
 ## A Survivors card picked this tick (1 to 3), 0 for none: the run's cards
 ## travel in the input so a party's games all pick the same.
 var pick := 0

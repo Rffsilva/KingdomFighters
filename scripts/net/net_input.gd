@@ -5,12 +5,12 @@ extends RefCounted
 ## The buttons follow, one bit each.
 
 const BUTTONS := [&"normal", &"unique", &"medium_attack", &"defense", &"defense_held", &"dodge",
-	&"special_1", &"special_2", &"super_move", &"ultimate"]
+	&"special_1", &"special_2", &"super_move"]
 const DIR_BITS := 4
 ## Two more bits after the buttons: a Survivors card picked (1 to 3), a press.
 const PICK_BITS := 2
-## Five more after them: the Combat options mask (AutoFlags).
-const AUTO_BITS := 5
+## Four more after them: the Combat options mask (AutoFlags).
+const AUTO_BITS := 4
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4
 

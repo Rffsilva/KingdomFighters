@@ -4,12 +4,14 @@ extends RefCounted
 ## and the Skills learned on the way, one level at a time (see
 ## docs/design/progression.md). Saved by CharacterRoster.
 
-enum Kind { SPECIAL, SUPER, ULTIMATE }
+## The Ultimates were retired into 2-bar Supers (docs/design/skill-rework.md,
+## 2026-11-03): a save's Ultimates are read as Supers.
+enum Kind { SPECIAL, SUPER }
 
 const STAT_NAMES := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health"]
 const STAT_KEYS := [&"strength", &"intelligence", &"dexterity", &"spirit", &"speed",
 	&"carry_weight", &"vitality"]
-const KIND_NAMES := ["Special", "Super", "Ultimate"]
+const KIND_NAMES := ["Special", "Super"]
 ## The stats rework (2026-11-01: Stamina on Dexterity, Precision renamed Dexterity,
 ## Dexterity renamed Speed) reset every character: a saved character from
 ## before it (`stats_v` below this) is dropped, not migrated.
@@ -45,7 +47,6 @@ var stats: Array[int] = [0, 0, 0, 0, 0, 0, 0]
 ## Learned Skills, in the order they were picked.
 var specials: Array[ActionData] = []
 var supers: Array[ActionData] = []
-var ultimates: Array[ActionData] = []
 ## The Skills picked at creation from the archetype's starter shelf: usable from
 ## level 1 whatever their stat requirements (docs/design/skill-upgrades.md).
 var starter: Array[ActionData] = []
@@ -54,24 +55,24 @@ var starter: Array[ActionData] = []
 var upgrades := {}
 ## Upgrade picks freed by resetting a tree and not spent yet, per kind (Kind
 ## order): the Trainer spends them in any tree of that kind.
-var upgrade_credits: Array[int] = [0, 0, 0]
+var upgrade_credits: Array[int] = [0, 0]
 ## Auto-spend (2026-11-02): the Trainer spends this character's stat points by
 ## the archetype's recommended build (RecommendedBuild) as they are earned.
 var auto_spend := false
 ## Rerolls spent, per kind (Kind order).
-var rerolls_used: Array[int] = [0, 0, 0]
+var rerolls_used: Array[int] = [0, 0]
 ## The offers rolled for `offer_level` and not answered yet, by kind: kept
 ## so leaving a level halfway and coming back shows the same offers.
 var offer_level := 0
 var offers := {}
-## The unlock level each pending offer was rolled for, by kind (a Special, Super
-## and Ultimate are picked on their own at the Trainer, so each offer has its
+## The unlock level each pending offer was rolled for, by kind (a Special and a
+## Super are picked on their own at the Trainer, so each offer has its
 ## own level). `offer_level` is kept for saves from before.
 var offer_levels := {}
 ## Skill picks taken so far, per kind (Kind order): a learned Skill or an
 ## upgrade each counts. Picks owed = unlocks up to the level minus these
 ## (`skill_picks_owed`). The starter kit isn't a pick.
-var skill_picks: Array[int] = [0, 0, 0]
+var skill_picks: Array[int] = [0, 0]
 ## The weapons picked at the end of creation: the main and the off hand
 ## (null = empty). Until they're picked (`weapons_chosen`), the closest
 ## archetype preset's are used. A save from the two weapon sets keeps its
@@ -101,11 +102,15 @@ var owned: Array[Resource] = []
 
 const WEAPON_KEYS := [&"weapon", &"off_hand"]
 const ARMOR_KEYS := [&"helm", &"gloves", &"chest", &"pants"]
-## The Skill slots (combat rework): 2 Specials, a Super and an Ultimate.
-const SET_KINDS := [Kind.SPECIAL, Kind.SPECIAL, Kind.SUPER, Kind.ULTIMATE]
-const SET_SIZE := 4
+## The Skill slots: 2 Specials and a Super (the Ultimate slot was retired
+## 2026-11-03; a save's Ultimate fills an empty Super slot).
+const SET_KINDS := [Kind.SPECIAL, Kind.SPECIAL, Kind.SUPER]
+const SET_SIZE := 3
 ## Where the slots of a character saved with 3 Specials, 2 Supers and an Ultimate go.
-const OLD_SLOTS := [0, 1, 3, 5]
+const OLD_SLOTS := [0, 1, 3]
+const OLD_ULTIMATE_SLOT := 5
+## The Ultimate's slot in a save with 2 Specials, a Super and an Ultimate.
+const ULTIMATE_SLOT := 3
 ## Only resources from here are loaded from a saved or received character.
 const DATA_PREFIX := "res://data/"
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -133,8 +138,8 @@ func start_as(a: ArchetypeData, picked: Array[WeaponData] = []) -> void:
 	owned = a.starting_gear(weapons)
 
 
-## Gives the character its first kit: `picks` are the Specials (2), the Super
-## and the Ultimate chosen from the archetype's shelf. They are learned,
+## Gives the character its first kit: `picks` are the Specials (2) and the Super
+## chosen from the archetype's shelf. They are learned,
 ## equipped and usable whatever their requirements.
 func start_kit(picks: Array[ActionData]) -> void:
 	var kinds := SET_KINDS
@@ -156,9 +161,9 @@ func start_kit(picks: Array[ActionData]) -> void:
 ## weigh 1; kept for tests and tools. Returns how many were added.
 func grant_free_skills() -> int:
 	var added := 0
-	for kind in 3:
+	for kind in Kind.size():
 		var known := learned(kind)
-		for skill in [CATALOG.specials, CATALOG.supers, CATALOG.ultimates][kind]:
+		for skill in [CATALOG.specials, CATALOG.supers][kind]:
 			if skill and not skill.has_requirements() and skill not in known:
 				known.append(skill)
 				added += 1
@@ -189,18 +194,17 @@ static func points_at(lvl: int, rules: StatRules) -> int:
 
 
 ## The Skill offers a character gets on reaching `lvl`, in the order they
-## are made: a Special, then a Super, then an Ultimate.
+## are made: a Special, then a Super.
 static func unlocks_at(lvl: int, rules: StatRules) -> Array[Kind]:
 	var out: Array[Kind] = []
-	for pair in [[Kind.SPECIAL, rules.special_every_levels], [Kind.SUPER, rules.super_every_levels],
-			[Kind.ULTIMATE, rules.ultimate_every_levels]]:
+	for pair in [[Kind.SPECIAL, rules.special_every_levels], [Kind.SUPER, rules.super_every_levels]]:
 		if pair[1] > 0 and lvl % pair[1] == 0:
 			out.append(pair[0])
 	return out
 
 
 static func rerolls_for(kind: Kind, rules: StatRules) -> int:
-	return [rules.special_rerolls, rules.super_rerolls, rules.ultimate_rerolls][kind]
+	return [rules.special_rerolls, rules.super_rerolls][kind]
 
 
 func rerolls_left(kind: Kind, rules: StatRules) -> int:
@@ -233,9 +237,9 @@ func clear_offer(kind: Kind) -> void:
 
 
 ## How many levels up to `lvl` give a pick of `kind`: 1 per 3 levels for
-## Specials, 5 for Supers, 10 for Ultimates (StatRules).
+## Specials, 5 for Supers (StatRules).
 static func picks_at(lvl: int, kind: Kind, rules: StatRules) -> int:
-	var every: int = [rules.special_every_levels, rules.super_every_levels, rules.ultimate_every_levels][kind]
+	var every: int = [rules.special_every_levels, rules.super_every_levels][kind]
 	return clampi(lvl, 0, rules.max_level) / every if every > 0 else 0
 
 
@@ -246,7 +250,7 @@ func skill_picks_owed(kind: Kind, rules: StatRules) -> int:
 
 ## The level the next pick of `kind` unlocked at (what its offer is keyed by).
 func next_pick_level(kind: Kind, rules: StatRules) -> int:
-	var every: int = [rules.special_every_levels, rules.super_every_levels, rules.ultimate_every_levels][kind]
+	var every: int = [rules.special_every_levels, rules.super_every_levels][kind]
 	return (skill_picks[kind] + 1) * every
 
 
@@ -257,16 +261,16 @@ func stat_points_owed(rules: StatRules) -> int:
 
 ## After the level was lowered: picks already taken can't exceed those earned.
 func clamp_picks(rules: StatRules) -> void:
-	for k in 3:
+	for k in Kind.size():
 		skill_picks[k] = mini(skill_picks[k], picks_at(level, k, rules))
 
 
 func learned(kind: Kind) -> Array[ActionData]:
-	return [specials, supers, ultimates][kind]
+	return [specials, supers][kind]
 
 
 func knows(skill: ActionData) -> bool:
-	return skill in specials or skill in supers or skill in ultimates
+	return skill in specials or skill in supers
 
 
 ## The nodes picked in `skill`'s upgrade tree, in order.
@@ -291,7 +295,7 @@ func pick_upgrade(skill: ActionData, id: String) -> bool:
 
 ## The kind of a learned Skill, -1 when it isn't learned.
 func kind_of(skill: ActionData) -> int:
-	for k in 3:
+	for k in Kind.size():
 		if skill in learned(k):
 			return k
 	return -1
@@ -312,7 +316,7 @@ func reset_tree(skill: ActionData) -> int:
 ## Resets every tree. Returns how many picks were freed.
 func reset_all_trees() -> int:
 	var n := 0
-	for kind in 3:
+	for kind in Kind.size():
 		for skill in learned(kind):
 			n += reset_tree(skill)
 	return n
@@ -349,7 +353,6 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 	s.upgrades = upgrades.duplicate(true)
 	s.learned_specials = specials.duplicate()
 	s.learned_supers = supers.duplicate()
-	s.learned_ultimates = ultimates.duplicate()
 	return s
 
 
@@ -360,7 +363,7 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 ## requirements). The picked Skills are equipped, those the weapons can use
 ## and whose requirements are met; until they're picked, the learned Skills
 ## the weapons can use (Neutral ones always) in the order they were learned,
-## 2 Specials, a Super and an Ultimate.
+## 2 Specials and a Super.
 func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> FighterStats:
 	var s := fighter_stats(base)
 	var gear := closest_preset(presets)
@@ -389,12 +392,10 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 	if skills_chosen:
 		s.specials = set_slots(Kind.SPECIAL, in_hand, s)
 		s.supers = set_slots(Kind.SUPER, in_hand, s)
-		s.ultimate = _first(set_slots(Kind.ULTIMATE, in_hand, s))
 		SkillUpgrades.bake_kit(s, upgrades)
 		return s
 	s.specials = _equip(specials, FighterStats.SPECIAL_SLOTS, in_hand, [], s)
 	s.supers = _equip(supers, FighterStats.SUPER_SLOTS, in_hand, [], s)
-	s.ultimate = _first(_equip(ultimates, 1, in_hand, [], s))
 	SkillUpgrades.bake_kit(s, upgrades)
 	return s
 
@@ -414,7 +415,7 @@ func set_slots(kind: Kind, hands: Array, s: FighterStats = null) -> Array[Action
 ## Picks the Skills from what `p` (to_preset with skills not picked yet)
 ## equips, so the picker starts from the automatic loadout.
 func pick_skills_from(p: FighterStats) -> void:
-	var list: Array = p.specials + p.supers + [p.ultimate]
+	var list: Array = p.specials + p.supers
 	for i in SET_SIZE:
 		set_skills[i] = list[i] if i < list.size() else null
 
@@ -524,10 +525,6 @@ static func meets(a: ActionData, s: FighterStats) -> bool:
 	return a.requirements_met(s) or a in s.free_skills
 
 
-static func _first(list: Array[ActionData]) -> ActionData:
-	return list[0] if not list.is_empty() else null
-
-
 ## How many earned levels still wait for their stat points.
 func levels_to_pick() -> int:
 	return maxi(level - picked(), 0)
@@ -538,7 +535,7 @@ func has_pending(rules: StatRules = null) -> bool:
 	if rules == null:
 		rules = _default_rules()
 	return levels_to_pick() > 0 or skill_picks_owed(Kind.SPECIAL, rules) > 0 \
-		or skill_picks_owed(Kind.SUPER, rules) > 0 or skill_picks_owed(Kind.ULTIMATE, rules) > 0
+		or skill_picks_owed(Kind.SUPER, rules) > 0
 
 
 ## The highest level whose stat points and offers were handled.
@@ -606,7 +603,6 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"stats_v": STATS_VERSION,
 		"specials": _paths(specials),
 		"supers": _paths(supers),
-		"ultimates": _paths(ultimates),
 		"rerolls_used": rerolls_used.duplicate(),
 		"auto_spend": auto_spend,
 		"upgrades": upgrades.duplicate(true),
@@ -674,14 +670,17 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 		c.stats[k] = int(saved[k])
 	c.specials = _skills(d.get("specials", []))
 	c.supers = _skills(d.get("supers", []))
-	c.ultimates = _skills(d.get("ultimates", []))
+	# A save from before 2026-11-03: its Ultimates are 2-bar Supers now.
+	for a in _skills(d.get("ultimates", [])):
+		if a not in c.supers:
+			c.supers.append(a)
 	var used: Array = d.get("rerolls_used", [])
 	for k in mini(used.size(), c.rerolls_used.size()):
 		c.rerolls_used[k] = int(used[k])
 	c.auto_spend = bool(d.get("auto_spend", false))
 	c.starter = _skills(d.get("starter", []))
 	var credits: Array = d.get("upgrade_credits", [])
-	for k in mini(credits.size(), 3):
+	for k in mini(credits.size(), Kind.size()):
 		c.upgrade_credits[k] = maxi(int(credits[k]), 0)
 	var saved_upgrades = d.get("upgrades", {})
 	if saved_upgrades is Dictionary:
@@ -697,19 +696,22 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	# its picked level; one with picks keeps its counts.
 	var rules := _default_rules()
 	var saved_picks = d.get("skill_picks", null)
-	for k in 3:
+	for k in Kind.size():
 		c.skill_picks[k] = clampi(int(saved_picks[k]), 0, 99) if saved_picks is Array and saved_picks.size() > k \
 			else picks_at(c.picked(), k, rules)
 	var saved_levels = d.get("offer_levels", {})
 	if saved_levels is Dictionary:
 		for key in saved_levels:
-			c.offer_levels[int(key)] = int(saved_levels[key])
+			if int(key) < Kind.size():
+				c.offer_levels[int(key)] = int(saved_levels[key])
 	if c.offer_level > 0:
 		for key in d.get("offers", {}):
-			if not c.offer_levels.has(int(key)):
+			if int(key) < Kind.size() and not c.offer_levels.has(int(key)):
 				c.offer_levels[int(key)] = c.offer_level
 	var saved_offers: Dictionary = d.get("offers", {})
 	for key in saved_offers:
+		if int(key) >= Kind.size():
+			continue
 		# A Skill granted since the offer was rolled can't be picked twice.
 		var offered := _skills(saved_offers[key]).filter(func(a: ActionData): return not c.knows(a))
 		var kept: Array[ActionData] = []
@@ -734,13 +736,20 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 		c.armor[k] = piece if piece and piece.slot == k else null
 	c.armor_chosen = bool(d.get("armor_chosen", false))
 	var saved_skills: Array = d.get("set_skills", [])
+	var ult_slot := -1
 	if saved_skills.size() >= 6:
-		# Saved with 3 Specials, 2 Supers and an Ultimate: the first 2 Specials, the first Super and the Ultimate stay.
+		# Saved with 3 Specials, 2 Supers and an Ultimate: the first 2 Specials and the first Super stay.
 		for k in OLD_SLOTS.size():
 			c.set_skills[k] = _load(str(saved_skills[OLD_SLOTS[k]])) as ActionData
+		ult_slot = OLD_ULTIMATE_SLOT
 	else:
 		for k in mini(saved_skills.size(), c.set_skills.size()):
 			c.set_skills[k] = _load(str(saved_skills[k])) as ActionData
+		ult_slot = ULTIMATE_SLOT if saved_skills.size() > ULTIMATE_SLOT else -1
+	# The retired Ultimate slot (2026-11-03): its Skill takes an empty Super slot.
+	var super_slot := SET_KINDS.find(Kind.SUPER)
+	if ult_slot >= 0 and c.set_skills[super_slot] == null:
+		c.set_skills[super_slot] = _load(str(saved_skills[ult_slot])) as ActionData
 	c.skills_chosen = bool(d.get("skills_chosen", false))
 	c.archetype = StringName(str(d.get("archetype", "")))
 	return c

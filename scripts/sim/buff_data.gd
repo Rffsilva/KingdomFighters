@@ -1,6 +1,6 @@
 class_name BuffData
 extends Resource
-## A temporary state on a fighter, e.g. Enraged from the Ultimate.
+## A temporary state on a fighter, e.g. Enraged from a Super.
 
 @export var id: StringName
 @export var display_name: String
@@ -14,8 +14,8 @@ extends Resource
 ## Movement speed, in percent of the fighter's own (130 = 30% faster).
 @export var move_speed_percent := 100
 ## Attack and Special speed, in percent: their SF and RF play this much faster
-## (AF stays, so hits and cancel windows keep their length). Supers,
-## Ultimates and defense aren't affected.
+## (AF stays, so hits and cancel windows keep their length). Supers
+## and defense aren't affected.
 @export var action_speed_percent := 100
 ## Extra damage on every hit of a weapon attack or Special (a small lightning
 ## strike on the target). Goes through armor like any damage.
