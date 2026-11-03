@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="1_84klp"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_tkha2"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_ie0ie"]
+
+[sub_resource type="Resource" id="Resource_h1ib1"]
+script = ExtResource("2_tkha2")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_ie0ie")
+id = &"wing_buffet_skill"
+display_name = "Wing Buffet"
+description = "Spreads his wings and beats them down: a wide ring knocks everyone back."
+startup = 17
+active = 8
+recovery = 20
+stamina_cost = 12
+damage = 14
+hitstun = 38
+blockstun = 16
+poise = 2
+hitstop = 14
+area_radius = 138
+own_scaling = SubResource("Resource_h1ib1")
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("1_84klp")
+trophy = true
+push_distance = 90
+push_frames = 10

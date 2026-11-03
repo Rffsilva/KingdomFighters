@@ -327,6 +327,7 @@ func _finish() -> void:
 	touch.visible = false
 	if wins[0] > wins[1]:
 		outcome = "won"
+		view.super_tally.count_deed("duel_wins", 1)
 		view.banner = "Player 1 wins"
 	else:
 		outcome = "lost"

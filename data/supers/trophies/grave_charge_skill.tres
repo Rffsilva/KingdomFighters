@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_tftuo"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_45kfy"]
+
+[sub_resource type="Resource" id="Resource_b01ef"]
+script = ExtResource("1_tftuo")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_45kfy")
+id = &"grave_charge_skill"
+display_name = "Grave Charge"
+description = "Lowers the sword and charges in a straight line: whatever stands in the lane is run over."
+startup = 16
+active = 14
+recovery = 26
+damage = 21
+hitstun = 40
+blockstun = 16
+poise = 3
+hitstop = 16
+reach = 40
+half_width = 50
+own_scaling = SubResource("Resource_b01ef")
+super_cost = 1
+is_gauge_move = true
+trophy = true
+invulnerable_frames = 16
+push_distance = 80
+push_frames = 10
+move_distance = 380
+move_start = 16
+move_frames = 14

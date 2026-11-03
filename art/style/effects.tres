@@ -5,6 +5,16 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"hex_bolt_skill": &"arcane",
+&"shield_wall_skill": &"blunt",
+&"wing_buffet_skill": &"nature",
+&"bomb_line_skill": &"fire",
+&"dread_rend_skill": &"slash",
+&"frost_breath_skill": &"ice",
+&"ghost_wail_skill": &"arcane",
+&"grave_charge_skill": &"blunt",
+&"hellfire_slam_skill": &"fire",
+&"mire_pound_skill": &"nature",
 &"soul_orb_skill": &"arcane",
 &"shield_bash_skill": &"blunt",
 &"bone_toss_skill": &"blunt",
@@ -668,6 +678,8 @@ elements = {
 &"apocalypse_dragon": &"fire"
 }
 projectile_shapes = {
+&"hex_bolt_skill": &"orb",
+&"bomb_line_skill": &"flames",
 &"soul_orb_skill": &"orb",
 &"bomb_lob_skill": &"orb",
 &"bone_toss_skill": &"boulder",
@@ -940,6 +952,10 @@ projectile_shapes = {
 &"apocalypse_dragon": &"orb"
 }
 area_shapes = {
+&"wing_buffet_skill": &"nova",
+&"ghost_wail_skill": &"nova",
+&"hellfire_slam_skill": &"quake",
+&"mire_pound_skill": &"quake",
 &"chain_blast_skill": &"nova",
 &"curse_circle_skill": &"rune_ring",
 &"grave_circle_skill": &"rune_ring",

@@ -166,4 +166,7 @@ static func _trophy_themes() -> Array:
 		steps.append({"skill": b.skill, "count": 1, "counter": "boss_" + str(b.unit), "text": "Defeat " + str(b.name)})
 	out.append({"id": "bosses", "name": "Boss trophies", "family": "Boss", "counter": "", "text": "Defeat the boss",
 		"steps": steps})
+	for d in data.get("deeds", []):
+		out.append({"id": str(d.id), "name": str(d.name), "family": "Deed", "counter": str(d.counter),
+			"text": str(d.text), "steps": d.steps})
 	return out
