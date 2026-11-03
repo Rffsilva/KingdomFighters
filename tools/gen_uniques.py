@@ -50,7 +50,7 @@ UNIQUES = {
     "dawnbreaker": ("Dawn Cleave", "a long, bright blow of the great blade",
                     dict(startup=add(4), reach=add(24), damage_percent=x(130), stamina_cost=add(6))),
     "censer_flail": ("Orbiting Censer", "one spin all around, nothing after it",
-                     dict(active=8, rehit_interval=0, area_radius=84, damage_percent=85, hitstun=22,
+                     dict(active=8, rehit_interval=0, area_radius=112, damage_percent=85, hitstun=22,
                           recovery=24)),
     "thornroot_cudgel": ("Briar Lash", "a reaching swing that slows the target",
                          dict(reach=add(40), damage_percent=x(90), hit_status="slowed")),

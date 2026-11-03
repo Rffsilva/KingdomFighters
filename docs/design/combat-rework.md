@@ -98,7 +98,7 @@ The sim (actions, input, cancels, poise, stats, SG), input bindings and touch, t
 | Colosseum Halberd | Impaling Sweep | the halberd's long reach in one hard thrust |
 | Elderthorn Spear | Impaling Lunge | a lunge across the floor that opens a wound |
 | Dawnbreaker | Dawn Cleave | a long, bright blow of the great blade |
-| Censer Flail | Orbiting Censer | one spin all around, a single round with nothing after it (2026-11-03; it had a front swipe follow-up until then) |
+| Censer Flail | Orbiting Censer | one spin all around, a single round with nothing after it (2026-11-03; it had a front swipe follow-up until then), radius 112 (was 84) |
 | Thornroot Cudgel | Briar Lash | a reaching swing that slows the target |
 | Penitent Lash | Scourge | a long whip that cuts and bleeds |
 | Dawnfist Wraps | Fist Flurry | a fast burst of hits |
