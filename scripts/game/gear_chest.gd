@@ -822,10 +822,7 @@ func _show_stats(k := -1, item = null) -> void:
 			grid.columns = 4
 			grid.add_theme_constant_override("h_separation", 8)
 			_stats_body.add_child(grid)
-		var name_label := _stat_label(row.label, STYLE.bone, HORIZONTAL_ALIGNMENT_LEFT)
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.clip_text = true
-		grid.add_child(name_label)
+		grid.add_child(CharacterStatsPanel.name_cell(row, 14))
 		grid.add_child(_stat_label(CharacterStats.format(row.value, row.fmt), STYLE.grace_pale, HORIZONTAL_ALIGNMENT_RIGHT))
 		var tint := STYLE.buff_up if row.mood > 0 else STYLE.buff_down if row.mood < 0 else STYLE.bone
 		var change := _stat_label(row.delta_text, tint, HORIZONTAL_ALIGNMENT_RIGHT)

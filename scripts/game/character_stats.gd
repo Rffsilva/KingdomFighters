@@ -11,12 +11,21 @@ extends RefCounted
 enum Fmt { INT, MILLI, HUNDREDTH_PERCENT, TENTH_PERCENT, PERCENT }
 
 ## `better`: 1 when a higher number is better, 0 when it just is (weight).
-const GROUPS := ["Damage", "Vitals", "Defense", "Other"]
+const GROUPS := ["Stats", "Damage", "Vitals", "Defense", "Other"]
 
 
 ## Every row for `p` as {group, label, value, fmt, better}, in display order.
 static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	# The stat points themselves (2026-11-03): what the levels bought, and what
+	# each counts for after diminishing returns. Gear and gems give no stat points.
+	var points := [p.strength, p.intelligence, p.dexterity, p.spirit, p.speed, p.carry_weight, p.vitality]
+	var names := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health points"]
+	for k in points.size():
+		var counts: int = rules.eff(points[k]) / 1000
+		var row := _add(out, "Stats", names[k], points[k], Fmt.INT)
+		row.stat = k if k < StatMarks.KEYS.size() else -1
+		row.note = "counts as %d" % counts if k < 6 and counts != points[k] else ""
 	var attackers := p.attack_weapons(config.default_weapon)
 	var w: WeaponData = attackers[0] if not attackers.is_empty() else null
 	var partner: WeaponData = attackers[1] if attackers.size() > 1 else null
@@ -48,8 +57,10 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	return out
 
 
-static func _add(out: Array[Dictionary], group: String, label: String, value: int, fmt: Fmt, better := 1) -> void:
-	out.append({"group": group, "label": label, "value": value, "fmt": fmt, "better": better})
+static func _add(out: Array[Dictionary], group: String, label: String, value: int, fmt: Fmt, better := 1) -> Dictionary:
+	var row := {"group": group, "label": label, "value": value, "fmt": fmt, "better": better}
+	out.append(row)
+	return row
 
 
 ## `value` written the way its row's `fmt` says: "142", "2.5", "+34.5%".
