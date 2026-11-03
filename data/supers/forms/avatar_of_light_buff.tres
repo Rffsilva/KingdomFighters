@@ -7,7 +7,7 @@
 script = ExtResource("2_vtsjq")
 id = &"avatar_of_light"
 display_name = "Avatar of Light"
-duration = 720
+duration = 900
 poise_bonus = 1
 form_moves = ExtResource("1_2dqn4")
-form_damage_percent = 120
+form_damage_percent = 135

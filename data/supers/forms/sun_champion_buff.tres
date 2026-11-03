@@ -7,7 +7,7 @@
 script = ExtResource("2_pcbjk")
 id = &"sun_champion"
 display_name = "Sun Champion"
-duration = 720
+duration = 900
 poise_bonus = 1
 form_moves = ExtResource("1_w8ux1")
-form_damage_percent = 120
+form_damage_percent = 135

@@ -14,11 +14,18 @@ const CATALOG := "res://data/training_catalog.tres"
 const POOLS := "res://data/skill_pools.json"
 
 ## Proposed numbers.
-const DURATION := 720 ## 12 seconds
-const FORM_DAMAGE := 120 ## the form's moves hit 20% harder
+const DURATION := 900 ## 15 seconds
+const FORM_DAMAGE := 135 ## the form's moves hit 35% harder
 const UNIQUE_STAMINA := 30 ## the form's Unique costs Stamina, no Mana
 const POISE_BONUS := 1
-const REQUIREMENT := 60 ## in the archetype's stat, split between a hybrid's two
+## The pinnacle Super of its class (Ricardo, 2026-11-03): needs what a character
+## has at the top level when it puts POINTS_PER_LEVEL a level into its
+## archetype's damage stats (level 1's START_POINTS included), split between
+## a hybrid's two.
+const START_POINTS := 6
+const POINTS_PER_LEVEL := 4
+const TOP_LEVEL := 30
+const REQUIREMENT := START_POINTS + POINTS_PER_LEVEL * (TOP_LEVEL - 1)
 
 ## id, archetype, name, the preset whose weapon gives the Combo chain, the
 ## Special that becomes the Unique, the sentence.
@@ -88,7 +95,7 @@ func _init() -> void:
 		cast.startup = 14
 		cast.active = 6
 		cast.recovery = 20
-		cast.damage = 12
+		cast.damage = 20
 		cast.hitstun = 40
 		cast.blockstun = 16
 		cast.poise = 4
