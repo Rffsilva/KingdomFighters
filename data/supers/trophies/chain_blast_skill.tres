@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_t3a31"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_f46wa"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_6k077"]
+
+[sub_resource type="Resource" id="Resource_bato1"]
+script = ExtResource("2_f46wa")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_6k077")
+id = &"chain_blast_skill"
+display_name = "Chain Blast"
+description = "Sets off the vat on his back: a huge burning ring, after the longest wind-up he has."
+startup = 18
+active = 8
+recovery = 24
+damage = 31
+hitstun = 44
+blockstun = 18
+poise = 3
+hitstop = 18
+area_radius = 190
+own_scaling = SubResource("Resource_bato1")
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("1_t3a31")
+trophy = true
+invulnerable_frames = 18
+push_distance = 80
+push_frames = 10

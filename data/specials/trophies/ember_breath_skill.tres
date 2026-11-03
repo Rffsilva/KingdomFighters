@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_5ae24"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_h631j"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_mjvxi"]
+
+[sub_resource type="Resource" id="Resource_6knxl"]
+script = ExtResource("2_h631j")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_mjvxi")
+id = &"ember_breath_skill"
+display_name = "Ember Breath"
+description = "Draws a deep breath, then burns a long cone in front of him: slow to start, and it burns."
+startup = 18
+active = 20
+recovery = 24
+stamina_cost = 12
+damage = 17
+hitstun = 40
+blockstun = 18
+poise = 2
+hitstop = 14
+reach = 240
+half_width = 66
+own_scaling = SubResource("Resource_6knxl")
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("1_5ae24")
+trophy = true
+push_distance = 40
+push_frames = 8

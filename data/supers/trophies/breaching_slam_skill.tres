@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="1_wx0y8"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_gr6kn"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_gskg2"]
+
+[sub_resource type="Resource" id="Resource_v04og"]
+script = ExtResource("2_gr6kn")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_gskg2")
+id = &"breaching_slam_skill"
+display_name = "Breaching Slam"
+description = "Brings the hammer down like a battering ram: the floor cracks in a wide ring."
+startup = 18
+active = 6
+recovery = 23
+damage = 23
+hitstun = 42
+blockstun = 16
+poise = 3
+hitstop = 16
+area_radius = 130
+own_scaling = SubResource("Resource_v04og")
+super_cost = 1
+is_gauge_move = true
+hit_status = ExtResource("1_wx0y8")
+trophy = true
+invulnerable_frames = 18
+push_distance = 70
+push_frames = 10

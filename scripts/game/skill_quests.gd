@@ -41,6 +41,14 @@ static func value(sheet: CharacterSheet, t: Dictionary) -> int:
 	return int(sheet.quest_flags.get(PREFIX + str(t.counter), 0))
 
 
+## How far `sheet` is on a step: its own counter when it has one (a boss
+## trophy), else its theme's.
+static func step_value(sheet: CharacterSheet, t: Dictionary, step: Dictionary) -> int:
+	if step.has("counter"):
+		return int(sheet.quest_flags.get(PREFIX + str(step.counter), 0))
+	return value(sheet, t)
+
+
 static func skill_of(step: Dictionary) -> ActionData:
 	return load(str(step.skill)) as ActionData if ResourceLoader.exists(str(step.skill)) else null
 
@@ -57,7 +65,8 @@ static func next_step(sheet: CharacterSheet, t: Dictionary) -> Dictionary:
 
 ## The quest line of a step: "Land 200 hits with Melee weapons and Skills".
 static func quest_text(t: Dictionary, step: Dictionary) -> String:
-	return str(t.text) % int(step.count)
+	var text := str(step.get("text", t.text))
+	return text % int(step.count) if text.contains("%d") else text
 
 
 ## Learns every Skill whose count `sheet` has reached, equipping it in an
@@ -65,9 +74,10 @@ static func quest_text(t: Dictionary, step: Dictionary) -> String:
 static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	for t in themes(sheet.archetype):
-		var have := value(sheet, t)
 		for step in t.steps:
-			if have < int(step.count):
+			if step_value(sheet, t, step) < int(step.count):
+				if step.has("counter"):
+					continue
 				break
 			var a := skill_of(step)
 			if a == null or sheet.knows(a):

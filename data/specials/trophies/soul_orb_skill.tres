@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="1_req0s"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_371lp"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="3_qlh5m"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_1veme"]
+
+[sub_resource type="Resource" id="Resource_rkvd8"]
+script = ExtResource("2_371lp")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_t7hil"]
+script = ExtResource("3_qlh5m")
+speed = 130
+lifetime = 55
+radius = 20
+spawn_distance = 60
+burst_radius = 75
+
+[resource]
+script = ExtResource("4_1veme")
+id = &"soul_orb_skill"
+display_name = "Soul Orb"
+description = "Lets a pale orb drift toward you: it bursts when its time is up."
+startup = 15
+active = 4
+recovery = 21
+stamina_cost = 12
+damage = 14
+hitstun = 34
+blockstun = 16
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_rkvd8")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_t7hil")
+hit_status = ExtResource("1_req0s")
+trophy = true

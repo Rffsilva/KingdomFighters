@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_cmqja"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_isx2q"]
+
+[sub_resource type="Resource" id="Resource_qge2h"]
+script = ExtResource("1_cmqja")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_isx2q")
+id = &"warlords_charge_skill"
+display_name = "Warlord's Charge"
+description = "Lowers a shoulder and runs a long lane through whatever is in the way, then stands staggered."
+startup = 15
+active = 14
+recovery = 26
+stamina_cost = 12
+damage = 14
+hitstun = 40
+blockstun = 16
+poise = 2
+hitstop = 16
+reach = 40
+half_width = 52
+own_scaling = SubResource("Resource_qge2h")
+is_special = true
+mana_cost = 35
+trophy = true
+push_distance = 80
+push_frames = 10
+move_distance = 360
+move_start = 15
+move_frames = 14

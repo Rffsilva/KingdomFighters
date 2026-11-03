@@ -1037,8 +1037,8 @@ func _book_page(p: FighterStats) -> Button:
 		_list_title.text = "Skill book"
 		return null
 	var t: Dictionary = themes[clampi(picked, 0, themes.size() - 1)]
-	var have := SkillQuests.value(sheet, t)
 	var next := SkillQuests.next_step(sheet, t)
+	var have := SkillQuests.step_value(sheet, t, next) if not next.is_empty() else 0
 	_list_title.text = "%s (%s theme)" % [t.name, str(t.family).to_lower()]
 	if next.is_empty():
 		_small("Every %s Skill is learned." % t.name)
@@ -1053,7 +1053,7 @@ func _book_page(p: FighterStats) -> Button:
 			box.bg_color = part[1]
 			box.set_corner_radius_all(4)
 			bar.add_theme_stylebox_override(part[0], box)
-		_small("Next: %s.  %s %d / %d" % [SkillQuests.quest_text(t, next), t.name, have, int(next.count)])
+		_small("Next: %s.  %d / %d" % [SkillQuests.quest_text(t, next), have, int(next.count)])
 		_list.add_child(bar)
 	var first: Button = null
 	var grid := _choice_grid()
@@ -1075,7 +1075,8 @@ func _book_page(p: FighterStats) -> Button:
 			shown_next = true
 			tile = ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
 			tile.icon_view.set_flags(true, false, false)
-			text = _skill_text(a, "To learn it: %s (%d / %d)." % [SkillQuests.quest_text(t, step), have, int(step.count)], p)
+			text = _skill_text(a, "To learn it: %s (%d / %d)." % [SkillQuests.quest_text(t, step),
+				SkillQuests.step_value(sheet, t, step), int(step.count)], p)
 		else:
 			tile = ItemTile.of_skill(null, "A %s Skill to come" % t.name, CHOICE_TILE)
 			text = "A %s Skill to come\n%s to learn it." % [t.name, SkillQuests.quest_text(t, step)]

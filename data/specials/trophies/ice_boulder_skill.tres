@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="1_0xw1e"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_ic7yb"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="3_fo1d0"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_exo4d"]
+
+[sub_resource type="Resource" id="Resource_d5b1q"]
+script = ExtResource("2_ic7yb")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_a7h61"]
+script = ExtResource("3_fo1d0")
+speed = 260
+lifetime = 27
+radius = 30
+spawn_distance = 60
+burst_radius = 90
+
+[resource]
+script = ExtResource("4_exo4d")
+id = &"ice_boulder_skill"
+display_name = "Ice Boulder"
+description = "Heaves a block of ice: it shatters, and whoever it touches is slowed."
+startup = 16
+active = 4
+recovery = 21
+stamina_cost = 12
+damage = 15
+hitstun = 36
+blockstun = 16
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_d5b1q")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_a7h61")
+hit_status = ExtResource("1_0xw1e")
+trophy = true

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_bn2xk"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_171hc"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/fire_wave_projectile.tres" id="3_y6w8r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_e7lwj"]
+
+[sub_resource type="Resource" id="Resource_b65gr"]
+script = ExtResource("2_171hc")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_e7lwj")
+id = &"fire_wave_skill"
+display_name = "Fire Wave"
+description = "Sweeps the hammer along the floor: a wall of fire runs down the line, slow to start and heavy to catch."
+startup = 15
+active = 4
+recovery = 20
+stamina_cost = 12
+damage = 14
+hitstun = 34
+blockstun = 16
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_b65gr")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_y6w8r")
+hit_status = ExtResource("1_bn2xk")
+trophy = true

@@ -48,12 +48,15 @@ func _test_data() -> void:
 		for t in themes:
 			var last := 0
 			for step in t.steps:
-				_check(int(step.count) > last, "%s %s: the counts grow" % [arch.id, t.id])
-				last = int(step.count)
+				# A Boss trophy counts its own boss: no growing count.
+				if not step.has("counter"):
+					_check(int(step.count) > last, "%s %s: the counts grow" % [arch.id, t.id])
+					last = int(step.count)
 				_check(not seen.has(step.skill), "%s: %s is in one theme" % [arch.id, step.skill])
 				seen[step.skill] = true
 				_check(SkillQuests.skill_of(step) != null, "%s exists" % step.skill)
-			_check("%d" in str(t.text), "%s %s has a quest line with its count" % [arch.id, t.id])
+			for step in t.steps:
+				_check(step.has("text") or "%d" in str(t.text), "%s %s has a quest line with its count" % [arch.id, t.id])
 		var kit := arch.fixed_kit([arch.weapons[0], arch.weapons[1]])
 		for kind in ["special", "super", "ultimate"]:
 			for path in pools[String(arch.id)][kind]:

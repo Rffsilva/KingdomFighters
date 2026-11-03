@@ -165,7 +165,7 @@ func grant_free_skills() -> int:
 	for kind in Kind.size():
 		var known := learned(kind)
 		for skill in [CATALOG.specials, CATALOG.supers][kind]:
-			if skill and not skill.has_requirements() and skill not in known:
+			if skill and skill.is_body_skill() and skill not in known:
 				known.append(skill)
 				added += 1
 	return added

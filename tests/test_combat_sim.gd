@@ -4584,7 +4584,7 @@ func _big_supers(list: Array) -> Array[ActionData]:
 func _body_skills(list: Array) -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	for a in list:
-		if a and not a.has_requirements():
+		if a and a.is_body_skill():
 			out.append(a)
 	return out
 

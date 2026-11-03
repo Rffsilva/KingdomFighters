@@ -152,6 +152,9 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## filling as the hit gets close, so a slow, heavy move can be read and
 ## avoided. Bosses' moves have it; it is only the view's.
 @export var telegraphed := false
+## A race or boss Skill (tools/gen_trophy_skills.gd): a boss move made a
+## player's, learned by its own quest (not a Neutral body Skill).
+@export var trophy := false
 ## Soldiers called in on the first active frame: how many, of which unit type
 ## (data/units/), around the room. The sim reports a `summon` event; the host
 ## (the dungeon's runner) brings them in. 0 = none.
@@ -265,6 +268,11 @@ func requirements() -> Array:
 ## Whether the Skill requires any stat (the Neutral body Skills don't).
 func has_requirements() -> bool:
 	return not requirements().is_empty()
+
+
+## A Neutral body Skill: no stat needed, and not a race or boss Skill.
+func is_body_skill() -> bool:
+	return not trophy and not has_requirements()
 
 
 ## Whether `s` has the stats this Skill requires.

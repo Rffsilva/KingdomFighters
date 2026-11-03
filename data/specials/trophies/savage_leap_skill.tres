@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_rh4b2"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_tgtea"]
+
+[sub_resource type="Resource" id="Resource_ritjc"]
+script = ExtResource("1_rh4b2")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_tgtea")
+id = &"savage_leap_skill"
+display_name = "Savage Leap"
+description = "Crouches, then leaps a long way at whoever stands far from him and lands with the axe."
+startup = 16
+active = 14
+recovery = 26
+stamina_cost = 12
+damage = 15
+hitstun = 40
+blockstun = 16
+poise = 2
+hitstop = 16
+reach = 44
+half_width = 54
+own_scaling = SubResource("Resource_ritjc")
+is_special = true
+mana_cost = 35
+trophy = true
+push_distance = 80
+push_frames = 10
+move_distance = 380
+move_start = 16
+move_frames = 14

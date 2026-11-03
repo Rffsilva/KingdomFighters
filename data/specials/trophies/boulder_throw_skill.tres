@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_itiw3"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="2_ubwag"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_8cq1w"]
+
+[sub_resource type="Resource" id="Resource_f8bjs"]
+script = ExtResource("1_itiw3")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_ea7sv"]
+script = ExtResource("2_ubwag")
+speed = 220
+lifetime = 32
+radius = 30
+spawn_distance = 60
+burst_radius = 90
+
+[resource]
+script = ExtResource("3_8cq1w")
+id = &"boulder_throw_skill"
+display_name = "Boulder Throw"
+description = "Heaves a boulder: it rolls to a stop, and bursts into stone."
+startup = 16
+active = 4
+recovery = 21
+stamina_cost = 12
+damage = 16
+hitstun = 36
+blockstun = 16
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_f8bjs")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_ea7sv")
+trophy = true

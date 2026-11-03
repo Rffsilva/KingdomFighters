@@ -14092,10 +14092,10 @@
 		},
 		{
 			"id": "status",
-			"name": "Jarring",
-			"text": "Archon Staggers who it hits.",
+			"name": "Weighing",
+			"text": "Archon Slows who it hits.",
 			"fx": {
-				"set_status": "staggered"
+				"set_status": "slowed"
 			}
 		},
 		{
@@ -14166,10 +14166,10 @@
 		},
 		{
 			"id": "status",
-			"name": "Jarring",
-			"text": "Wild Hunt Staggers who it hits.",
+			"name": "Rending",
+			"text": "Wild Hunt makes who it hits Bleed.",
 			"fx": {
-				"set_status": "staggered"
+				"set_status": "bleeding"
 			}
 		},
 		{
@@ -14232,10 +14232,10 @@
 		},
 		{
 			"id": "status",
-			"name": "Jarring",
-			"text": "Avatar of Light Staggers who it hits.",
+			"name": "Binding",
+			"text": "Avatar of Light Roots who it hits.",
 			"fx": {
-				"set_status": "staggered"
+				"set_status": "rooted"
 			}
 		},
 		{
@@ -14298,10 +14298,10 @@
 		},
 		{
 			"id": "status",
-			"name": "Jarring",
-			"text": "Umbral Ascension Staggers who it hits.",
+			"name": "Rending",
+			"text": "Umbral Ascension makes who it hits Bleed.",
 			"fx": {
-				"set_status": "staggered"
+				"set_status": "bleeding"
 			}
 		},
 		{
@@ -14429,10 +14429,10 @@
 		},
 		{
 			"id": "status",
-			"name": "Jarring",
-			"text": "Primal Ascension Staggers who it hits.",
+			"name": "Venomous",
+			"text": "Primal Ascension Poisons who it hits.",
 			"fx": {
-				"set_status": "staggered"
+				"set_status": "poisoned"
 			}
 		},
 		{
@@ -14503,10 +14503,10 @@
 		},
 		{
 			"id": "status",
-			"name": "Jarring",
-			"text": "Champion of the Sands Staggers who it hits.",
+			"name": "Rending",
+			"text": "Champion of the Sands makes who it hits Bleed.",
 			"fx": {
-				"set_status": "staggered"
+				"set_status": "bleeding"
 			},
 			"unlock": {
 				"key": "super_use",
@@ -14568,10 +14568,10 @@
 		},
 		{
 			"id": "status",
-			"name": "Jarring",
-			"text": "Thousand Palms Staggers who it hits.",
+			"name": "Searing",
+			"text": "Thousand Palms sets who it hits Burning.",
 			"fx": {
-				"set_status": "staggered"
+				"set_status": "burning"
 			},
 			"unlock": {
 				"key": "super_use",
@@ -14625,10 +14625,10 @@
 		},
 		{
 			"id": "status",
-			"name": "Jarring",
-			"text": "Living Grimoire Staggers who it hits.",
+			"name": "Binding",
+			"text": "Living Grimoire Roots who it hits.",
 			"fx": {
-				"set_status": "staggered"
+				"set_status": "rooted"
 			}
 		},
 		{
@@ -14663,6 +14663,810 @@
 			"text": "Living Grimoire starts and recovers faster.",
 			"fx": {
 				"startup": -3,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/chain_blast_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Chain Blast covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Chain Blast's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Chain Blast pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Chain Blast hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Chain Blast starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Chain Blast.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/curse_circle_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Curse Circle covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Curse Circle's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Curse Circle pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Curse Circle hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Curse Circle starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Curse Circle.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/grave_circle_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Grave Circle covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Grave Circle's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Grave Circle hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Grave Circle starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Grave Circle.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "brutal",
+			"name": "Brutal",
+			"text": "Grave Circle deals 20% more damage.",
+			"fx": {
+				"damage": 20
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/grave_slam_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Grave Slam covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Grave Slam's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Grave Slam pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Grave Slam hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Grave Slam starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Grave Slam.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/breaching_slam_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Breaching Slam covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Breaching Slam's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Breaching Slam pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Breaching Slam hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Breaching Slam starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Breaching Slam.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/whirling_axes_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Whirling Axes covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Whirling Axes's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Whirling Axes pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Whirling Axes hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Whirling Axes starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Whirling Axes.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/frost_pound_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Frost Pound covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Frost Pound's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Frost Pound pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Frost Pound hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Frost Pound starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Frost Pound.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/ground_pound_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Ground Pound covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Ground Pound's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Ground Pound pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Ground Pound hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Ground Pound starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Ground Pound.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/cinder_ring_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Cinder Ring covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Cinder Ring's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Cinder Ring pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Cinder Ring hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Cinder Ring starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Cinder Ring.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/molten_slam_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Molten Slam covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Molten Slam's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Molten Slam pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Molten Slam hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Molten Slam starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Molten Slam.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/tail_sweep_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Tail Sweep covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Tail Sweep's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Tail Sweep pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Tail Sweep hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Tail Sweep starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "guard",
+			"name": "Guarded",
+			"text": "You are invulnerable 12 frames longer in Tail Sweep.",
+			"fx": {
+				"invuln": 12
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/fire_breath_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Fire Breath covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Fire Breath's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "far",
+			"name": "Far-reaching",
+			"text": "Fire Breath reaches 30% farther.",
+			"fx": {
+				"range": 30
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Fire Breath pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Fire Breath hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Fire Breath starts and recovers faster.",
+			"fx": {
+				"startup": -4,
 				"recovery": -4
 			},
 			"unlock": {
