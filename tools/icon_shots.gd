@@ -401,7 +401,7 @@ func _process(_delta: float) -> bool:
 	if _frames == 3 and _chest:
 		_chest.open(_roster, 0)
 		if _mode == "chest_skills":
-			_chest.show_tab(GearChest.Tab.SKILLS, 1)
+			_chest.show_tab(GearChest.Tab.SKILLS, int(_args.get("slot", "1")))
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
 		if _mode == "chest_diff":

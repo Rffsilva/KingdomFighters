@@ -151,6 +151,10 @@ func _built(skill: ActionData) -> ActionData:
 			SkillUpgrades.add_fx(fx, e.fx)
 	if evolved.has(skill.data_path()):
 		SkillUpgrades.add_fx(fx, EVOLVE_FX)
+	if not skill.is_special:
+		var mods := sheet.mod_picks(skill)
+		SkillUpgrades.add_fx(fx, SuperMods.fx_of(skill, mods))
+		picks = picks + mods.map(func(id): return "m:" + str(id))
 	if fx.is_empty():
 		return skill
 	return SkillUpgrades.from_fx(skill, fx, picks)

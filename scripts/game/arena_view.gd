@@ -175,6 +175,8 @@ var show_hud := true
 var tips := TipTracker.new()
 ## What the run's summary learns from (RunCoach): a scene turns it on with `coach.enabled = true`.
 var coach := RunCoach.new()
+## What the HUD fighter does with their Super, for its modifiers' quests (SuperTally): a scene turns it on.
+var super_tally := SuperTally.new()
 ## Whether the HUD shows the second fighter's bar (the dungeon has many).
 var show_opponent := true
 ## The dungeon's ground, drawn live every frame in place of the floor texture
@@ -392,6 +394,7 @@ func on_step(events: Array[Dictionary]) -> void:
 	if show_hud and not hud_only:
 		tips.observe(sim, hud_fighter, events)
 		coach.observe(sim, hud_fighter, events)
+		super_tally.observe(sim, hud_fighter, events)
 	for p in _popups:
 		p.age += 1
 	_popups = _popups.filter(func(p): return p.age < POPUP_LIFE)
