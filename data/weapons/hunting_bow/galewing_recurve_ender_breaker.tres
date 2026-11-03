@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"galewing_recurve_ender_breaker"
+display_name = "Stave Strike"
+kind = 0
+startup = 22
+active = 2
+recovery = 26
+stamina_cost = 22
+damage_percent = 171
+hitstun = 34
+blockstun = 14
+poise = 2
+hitstop = 12
+reach = 60
+half_width = 22
+push_distance = 60
+push_frames = 12
+gatling_slot = 3
+move_distance = 21
+move_start = 0
+move_frames = 22
+stop_in_range = true

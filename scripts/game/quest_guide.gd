@@ -51,6 +51,7 @@ const FLAG_SPOTS := {
 ## What the "Next:" line calls each stop.
 const NAMES := {
 	&"helper": "the Helper",
+	&"weapon_master": "the Weapon Master",
 	&"armory": "the Armory",
 	&"kingdom_bank": "the Kingdom Bank",
 	&"blacksmith": "the Celestial Blacksmith",

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/wand/wand_blast_projectile.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wand_unique_bolt"
+display_name = "Hex Bolt"
+kind = 0
+startup = 24
+active = 2
+recovery = 24
+stamina_cost = 24
+damage_percent = 156
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 12
+reach = 180
+half_width = 16
+push_distance = 22
+push_frames = 8
+gatling_slot = 3
+projectile = ExtResource("2_projectile")
+cone_percent = -1
+area_radius = 0

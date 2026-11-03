@@ -68,7 +68,7 @@ func _test_walls() -> void:
 func _test_layout() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.dummy_spot]:
+	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.dummy_spot]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
@@ -81,8 +81,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
-		"the four yards' handlers, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the stands and the duel marks can be used")
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
+		"the four yards' handlers, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the Wardrobe, the Weapon Master, the stands and the duel marks can be used")
 	# The yards behind the keep's gates: open ground inside, walled in, a handler behind each lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door, LAYOUT.spawn_arena, LAYOUT.spawn_duel_pit]:
 		for w in walls:
@@ -114,6 +114,9 @@ func _test_layout() -> void:
 	_check(not (LAYOUT.helper in walls), "the Helper is not solid (the server's walls don't list him)")
 	_check(Courtyard.spot_at(LAYOUT.spawn_wardrobe).get("id", &"") == &"wardrobe" and Courtyard.start_point(&"wardrobe") == LAYOUT.spawn_wardrobe, "back from the Wardrobe the character stands by it")
 	_check(Courtyard.start_point(&"helper") == LAYOUT.spawn_helper, "back from the Helper the character stands by him")
+	_check(not (LAYOUT.weapon_master in walls), "the Weapon Master is not solid (the server's walls don't list him)")
+	_check(Courtyard.spot_at(LAYOUT.spawn_weapon_master).get("id", &"") == &"weapon_master"
+		and Courtyard.start_point(&"weapon_master") == LAYOUT.spawn_weapon_master, "back from the Weapon Master the character stands by him")
 	_check(Courtyard.spot_at(LAYOUT.spawn_helper).get("id", &"") == &"helper", "the Helper can be used from where the character returns")
 
 

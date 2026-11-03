@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dawnbreaker_unique_lunge"
+display_name = "Radiant Rush"
+kind = 0
+startup = 26
+active = 5
+recovery = 32
+stamina_cost = 28
+damage_percent = 153
+hitstun = 36
+blockstun = 17
+poise = 2
+hitstop = 14
+push_distance = 26
+push_frames = 12
+gatling_slot = 3
+move_distance = 160
+move_start = 0
+move_frames = 12
+stop_in_range = true
+reach = 60
+half_width = 22
+cone_percent = -1
+area_radius = 0

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="WeaponMoveIndex" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_move_index.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapon_moves/bloodsand_axe.tres" id="2_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/censer_flail.tres" id="3_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/codex_of_ages.tres" id="4_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/colosseum_halberd.tres" id="5_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/dawnbreaker.tres" id="6_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/dawnfist_wraps.tres" id="7_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/elderthorn_spear.tres" id="8_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/galewing_recurve.tres" id="9_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/gloamfrost_spellblade.tres" id="10_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/greatmaul.tres" id="11_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/kestrel_knives.tres" id="12_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/last_rite_sceptre.tres" id="13_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/litany_scroll.tres" id="14_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/penitent_lash.tres" id="15_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/rimeblood_kris.tres" id="16_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/staff.tres" id="17_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/thornroot_cudgel.tres" id="18_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/wand.tres" id="19_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/war_hammer.tres" id="20_set"]
+[ext_resource type="Resource" path="res://data/weapon_moves/windreaper.tres" id="21_set"]
+
+[resource]
+script = ExtResource("1_script")
+sets = Array[Resource]([ExtResource("2_set"), ExtResource("3_set"), ExtResource("4_set"), ExtResource("5_set"), ExtResource("6_set"), ExtResource("7_set"), ExtResource("8_set"), ExtResource("9_set"), ExtResource("10_set"), ExtResource("11_set"), ExtResource("12_set"), ExtResource("13_set"), ExtResource("14_set"), ExtResource("15_set"), ExtResource("16_set"), ExtResource("17_set"), ExtResource("18_set"), ExtResource("19_set"), ExtResource("20_set"), ExtResource("21_set")])

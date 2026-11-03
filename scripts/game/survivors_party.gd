@@ -150,6 +150,8 @@ func _physics_process(_delta: float) -> void:
 		return
 	if advanced:
 		view.on_step(sim.events)
+		if WeaponMastery.note_events(character, me, sim.events) > 0:
+			_banner(WeaponMastery.rank_line(character), STYLE.grace)
 		_read_events()
 		for e in online.game.events:
 			if e.type == "card":

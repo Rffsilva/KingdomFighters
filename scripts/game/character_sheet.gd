@@ -35,6 +35,12 @@ var quests_done: Array[String] = []
 var quests_accepted: Array[String] = []
 var quest_active := ""
 var quest_flags := {}
+## Weapon customization (2026-11-03, WeaponMastery): the picked Combo ender
+## and Unique of each weapon family, {family: [ender, unique]} (0 = the
+## family's own; none saved = both defaults), and the mastery points earned
+## with each family, {family: points}.
+var weapon_picks := {}
+var weapon_mastery := {}
 ## When this character was last changed on a device or an account (seconds since
 ## 1970), written by CharacterRoster.save; 0 for a save from before. It lets the
 ## sign-in to the game server tell which copy of a character is the newer one.
@@ -299,10 +305,12 @@ func to_preset(presets: Array[FighterStats], base: FighterStats = null) -> Fight
 		s.specials = set_slots(Kind.SPECIAL, in_hand, s)
 		s.supers = set_slots(Kind.SUPER, in_hand, s)
 		SkillUpgrades.bake_kit(s, upgrades, super_mods)
+		WeaponMastery.bake(s, self)
 		return s
 	s.specials = _equip(specials, FighterStats.SPECIAL_SLOTS, in_hand, [], s)
 	s.supers = _equip(supers, FighterStats.SUPER_SLOTS, in_hand, [], s)
 	SkillUpgrades.bake_kit(s, upgrades, super_mods)
+	WeaponMastery.bake(s, self)
 	return s
 
 
@@ -507,6 +515,8 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"supers": _paths(supers),
 		"auto_spend": auto_spend,
 		"upgrades": upgrades.duplicate(true),
+		"weapon_picks": weapon_picks.duplicate(true),
+		"weapon_mastery": weapon_mastery.duplicate(),
 		"super_mods": super_mods.duplicate(true),
 		"starter": _paths(starter),
 		"skills_v": SKILLS_VERSION,
@@ -587,6 +597,16 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 				picks = saved_upgrades[key].map(func(id): return str(id))
 			if skill != null and SkillUpgrades.valid(skill, picks) and not picks.is_empty():
 				c.upgrades[str(key)] = picks
+	var saved_weapon_picks = d.get("weapon_picks", {})
+	if saved_weapon_picks is Dictionary:
+		for key in saved_weapon_picks:
+			var pair = saved_weapon_picks[key]
+			if pair is Array and pair.size() >= 2:
+				c.weapon_picks[str(key)] = [clampi(int(pair[0]), 0, 9), clampi(int(pair[1]), 0, 9)]
+	var saved_mastery = d.get("weapon_mastery", {})
+	if saved_mastery is Dictionary:
+		for key in saved_mastery:
+			c.weapon_mastery[str(key)] = maxi(int(saved_mastery[key]), 0)
 	var saved_mods = d.get("super_mods", {})
 	if saved_mods is Dictionary:
 		for key in saved_mods:

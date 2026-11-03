@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponMoveSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_move_set.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/heavy.tres" id="2_move"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/last_rite_sceptre_ender_breaker.tres" id="3_move"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/last_rite_sceptre_ender_smite.tres" id="4_move"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/last_rite_sceptre_unique.tres" id="5_move"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/last_rite_sceptre_unique_volley.tres" id="6_move"]
+[ext_resource type="Resource" path="res://data/weapons/last_rite_sceptre/last_rite_sceptre_unique_impale.tres" id="7_move"]
+
+[resource]
+script = ExtResource("1_script")
+family = &"last_rite_sceptre"
+display_name = "Sceptre of the Last Rite"
+enders = Array[Resource]([ExtResource("2_move"), ExtResource("3_move"), ExtResource("4_move")])
+uniques = Array[Resource]([ExtResource("5_move"), ExtResource("6_move"), ExtResource("7_move")])
+ender_purposes = PackedStringArray("balanced: the weapon's own last hit", "single target: a slower, harder last hit", "damage over time: the last hit sets the target burning")
+unique_purposes = PackedStringArray("a ring of holy light", "reach: a fast throw or shot", "single target: one long, hard hit")
