@@ -64,6 +64,7 @@ func _ready() -> void:
 	view.coach.enabled = true
 	view.super_tally.enabled = true
 	view.super_tally.share_percent = SuperTally.SURVIVOR_SHARE
+	view.super_tally.minute_counter = "survivor_minutes"
 	view.show_hitboxes = false
 	view.plain_hud = true
 	view.show_opponent = false

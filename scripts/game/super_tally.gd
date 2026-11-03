@@ -18,6 +18,20 @@ var enabled := false
 ## always count in full.
 var share_percent := 100
 const SURVIVOR_SHARE := 25
+## Deeds that are the mode itself, always counted in full.
+const FULL_COUNTERS := ["survivor_minutes", "duel_wins"]
+
+
+## A counter that grows by one each minute the player is alive in the run
+## ("survivor_minutes" in Survivor runs, "" for none).
+var minute_counter := ""
+var _alive_ticks := 0
+
+
+## Counts `n` more of a deed (survivor_minutes, duel_wins) for this run.
+func count_deed(counter: String, n: int) -> void:
+	if enabled:
+		_count(counter, n)
 ## The Super's id -> [uses, kills, boss hits].
 var counts := {}
 var _serial := -1
@@ -41,6 +55,11 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 	if not enabled or sim == null or me < 0 or me >= sim.fighters.size():
 		return
 	var f := sim.fighters[me]
+	if minute_counter != "" and f.status != FighterState.Status.KO:
+		_alive_ticks += 1
+		if _alive_ticks >= 3600:
+			_alive_ticks = 0
+			_count(minute_counter, 1)
 	if sim.fighters.size() != _seen_size:
 		_seen_size = sim.fighters.size()
 		for foe in sim.fighters:
@@ -90,6 +109,9 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 				if sup != &"" and t >= 0 and t < sim.fighters.size() and sim.fighters[t].stats.is_boss():
 					if int(counts.get(sup, [0, 0, 0])[2]) == 0:
 						_add(sup, 2)
+			"parry":
+				if e.get("target", -1) == me and e.get("perfect", false):
+					_count("perfect_parries", 1)
 			"heal":
 				if e.get("healer", -1) == me or (e.get("target", -1) == me and not e.has("healer")):
 					_count("healed", int(e.get("amount", 0)))
@@ -175,7 +197,7 @@ func save_into(sheet: CharacterSheet) -> bool:
 
 ## The share of `counter` this run adds: bosses met and beaten count in full.
 func share_of(counter: String) -> int:
-	if counter.begins_with("boss_") or counter.begins_with("seen_"):
+	if counter.begins_with("boss_") or counter.begins_with("seen_") or counter in FULL_COUNTERS:
 		return 100
 	return share_percent
 

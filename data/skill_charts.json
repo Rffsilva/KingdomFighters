@@ -2870,6 +2870,17 @@
   "rng": 8,
   "util": 3
  },
+ "res://data/specials/trophies/hex_bolt_skill.tres": {
+  "area": 3,
+  "cast": 5,
+  "disp": 0,
+  "dmg": 6,
+  "dur": 0,
+  "hs": 5,
+  "poise": 6,
+  "rng": 8,
+  "util": 5
+ },
  "res://data/specials/trophies/ice_boulder_skill.tres": {
   "area": 5,
   "cast": 4,
@@ -2925,6 +2936,17 @@
   "rng": 1,
   "util": 6
  },
+ "res://data/specials/trophies/shield_wall_skill.tres": {
+  "area": 6,
+  "cast": 7,
+  "disp": 5,
+  "dmg": 1,
+  "dur": 0,
+  "hs": 1,
+  "poise": 0,
+  "rng": 5,
+  "util": 0
+ },
  "res://data/specials/trophies/skull_crusher_skill.tres": {
   "area": 8,
   "cast": 4,
@@ -2957,6 +2979,17 @@
   "poise": 6,
   "rng": 7,
   "util": 0
+ },
+ "res://data/specials/trophies/wing_buffet_skill.tres": {
+  "area": 9,
+  "cast": 4,
+  "disp": 8,
+  "dmg": 3,
+  "dur": 0,
+  "hs": 7,
+  "poise": 6,
+  "rng": 0,
+  "util": 6
  },
  "res://data/specials/trophies/wing_gust_skill.tres": {
   "area": 5,
@@ -5364,6 +5397,16 @@
   "rng": 4,
   "util": 4
  },
+ "res://data/supers/trophies/bomb_line_skill.tres": {
+  "area": 2,
+  "cast": 6,
+  "disp": 0,
+  "dmg": 7,
+  "dur": 1,
+  "hs": 6,
+  "rng": 2,
+  "util": 4
+ },
  "res://data/supers/trophies/breaching_slam_skill.tres": {
   "area": 9,
   "cast": 3,
@@ -5404,6 +5447,16 @@
   "rng": 0,
   "util": 7
  },
+ "res://data/supers/trophies/dread_rend_skill.tres": {
+  "area": 6,
+  "cast": 4,
+  "disp": 7,
+  "dmg": 8,
+  "dur": 0,
+  "hs": 8,
+  "rng": 3,
+  "util": 3
+ },
  "res://data/supers/trophies/fire_breath_skill.tres": {
   "area": 7,
   "cast": 3,
@@ -5414,6 +5467,16 @@
   "rng": 5,
   "util": 4
  },
+ "res://data/supers/trophies/frost_breath_skill.tres": {
+  "area": 7,
+  "cast": 3,
+  "disp": 5,
+  "dmg": 7,
+  "dur": 0,
+  "hs": 7,
+  "rng": 5,
+  "util": 7
+ },
  "res://data/supers/trophies/frost_pound_skill.tres": {
   "area": 9,
   "cast": 4,
@@ -5423,6 +5486,26 @@
   "hs": 7,
   "rng": 0,
   "util": 7
+ },
+ "res://data/supers/trophies/ghost_wail_skill.tres": {
+  "area": 9,
+  "cast": 4,
+  "disp": 6,
+  "dmg": 7,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 7
+ },
+ "res://data/supers/trophies/grave_charge_skill.tres": {
+  "area": 6,
+  "cast": 3,
+  "disp": 7,
+  "dmg": 5,
+  "dur": 0,
+  "hs": 7,
+  "rng": 8,
+  "util": 2
  },
  "res://data/supers/trophies/grave_circle_skill.tres": {
   "area": 9,
@@ -5451,6 +5534,26 @@
   "dmg": 5,
   "dur": 0,
   "hs": 8,
+  "rng": 0,
+  "util": 6
+ },
+ "res://data/supers/trophies/hellfire_slam_skill.tres": {
+  "area": 9,
+  "cast": 4,
+  "disp": 7,
+  "dmg": 8,
+  "dur": 0,
+  "hs": 7,
+  "rng": 0,
+  "util": 4
+ },
+ "res://data/supers/trophies/mire_pound_skill.tres": {
+  "area": 9,
+  "cast": 4,
+  "disp": 6,
+  "dmg": 9,
+  "dur": 0,
+  "hs": 7,
   "rng": 0,
   "util": 6
  },

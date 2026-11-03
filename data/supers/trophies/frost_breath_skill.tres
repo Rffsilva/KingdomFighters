@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="1_7c8yr"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_lck7x"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_c10ib"]
+
+[sub_resource type="Resource" id="Resource_rfb0c"]
+script = ExtResource("2_lck7x")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_c10ib")
+id = &"frost_breath_skill"
+display_name = "Frost Breath"
+description = "Draws a deep breath, then freezes a long cone in front of her: slow to start, and it chills."
+startup = 18
+active = 20
+recovery = 24
+damage = 38
+hitstun = 38
+blockstun = 18
+poise = 4
+hitstop = 14
+reach = 240
+half_width = 66
+own_scaling = SubResource("Resource_rfb0c")
+super_cost = 3
+is_gauge_move = true
+cancels_anything = true
+hit_status = ExtResource("1_7c8yr")
+trophy = true
+invulnerable_frames = 38
+push_distance = 40
+push_frames = 8

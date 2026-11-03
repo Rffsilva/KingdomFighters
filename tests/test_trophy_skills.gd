@@ -44,12 +44,16 @@ func _test_data() -> void:
 	for t in themes:
 		if t.family == "Race":
 			races += 1
-			_check(t.steps.size() == 2, "%s teaches a Special and a Super" % t.name)
+			_check(t.steps.size() == 3, "%s teaches a Special, a Super and a 3-bar Super" % t.name)
+			var big := SkillQuests.skill_of(t.steps[2])
+			_check(big != null and big.super_cost == 3 and big.cancels_anything, "%s's third is a 3-bar big Super" % t.name)
 		if t.id == "bosses":
 			for step in t.steps:
 				bosses[str(step.counter)] = true
 				_check(int(step.count) == 1 and str(step.text).begins_with("Defeat "), "a trophy is one win (%s)" % step.text)
 	_check(races == 6, "a theme per race (%d)" % races)
+	var deeds := themes.filter(func(t): return t.family == "Deed" and str(t.id).begins_with("deed_"))
+	_check(deeds.size() == 3, "three deeds: Perfect parries, Survivor minutes, Duel Pit wins (%d)" % deeds.size())
 	for f in DirAccess.get_files_at("res://data/units"):
 		var u := load("res://data/units/" + f) as UnitData
 		if u != null and u.category == UnitData.Category.BOSS:

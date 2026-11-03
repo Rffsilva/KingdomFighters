@@ -15605,5 +15605,472 @@
 				"text": "Land it on a boss"
 			}
 		}
+	],
+	"res://data/supers/trophies/bomb_line_skill.tres": [
+		{
+			"id": "seek",
+			"name": "Seeking",
+			"text": "Bomb Line's shots home in on the nearest enemy.",
+			"fx": {
+				"seek": true
+			}
+		},
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Bomb Line covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Bomb Line's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "far",
+			"name": "Far-reaching",
+			"text": "Bomb Line reaches 30% farther.",
+			"fx": {
+				"range": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Bomb Line hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Bomb Line starts and recovers faster.",
+			"fx": {
+				"startup": -3,
+				"recovery": -3
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/dread_rend_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Dread Rend covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Rending",
+			"text": "Dread Rend makes who it hits Bleed.",
+			"fx": {
+				"set_status": "bleeding"
+			}
+		},
+		{
+			"id": "far",
+			"name": "Far-reaching",
+			"text": "Dread Rend reaches 30% farther.",
+			"fx": {
+				"range": 30
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Dread Rend pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Dread Rend hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Dread Rend starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/ghost_wail_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Ghost Wail covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Ghost Wail's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Ghost Wail pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Ghost Wail hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Ghost Wail starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "knock",
+			"name": "Crushing",
+			"text": "Ghost Wail knocks enemies 60% farther.",
+			"fx": {
+				"knock": 60
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/mire_pound_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Mire Pound covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Mire Pound's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Mire Pound pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Mire Pound hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Mire Pound starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "knock",
+			"name": "Crushing",
+			"text": "Mire Pound knocks enemies 60% farther.",
+			"fx": {
+				"knock": 60
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/hellfire_slam_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Hellfire Slam covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Hellfire Slam's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Hellfire Slam pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Hellfire Slam hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Hellfire Slam starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "knock",
+			"name": "Crushing",
+			"text": "Hellfire Slam knocks enemies 60% farther.",
+			"fx": {
+				"knock": 60
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/frost_breath_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Frost Breath covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "linger",
+			"name": "Lingering",
+			"text": "Frost Breath's shots and what it inflicts last 50% longer.",
+			"fx": {
+				"duration": 50,
+				"status": 50
+			}
+		},
+		{
+			"id": "far",
+			"name": "Far-reaching",
+			"text": "Frost Breath reaches 30% farther.",
+			"fx": {
+				"range": 30
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Frost Breath pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Frost Breath hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Frost Breath starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -4
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
+	],
+	"res://data/supers/trophies/grave_charge_skill.tres": [
+		{
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Grave Charge covers 30% more ground.",
+			"fx": {
+				"span": 30
+			}
+		},
+		{
+			"id": "status",
+			"name": "Jarring",
+			"text": "Grave Charge Staggers who it hits.",
+			"fx": {
+				"set_status": "staggered"
+			}
+		},
+		{
+			"id": "far",
+			"name": "Far-reaching",
+			"text": "Grave Charge reaches 30% farther.",
+			"fx": {
+				"range": 30
+			}
+		},
+		{
+			"id": "pull",
+			"name": "Drawing",
+			"text": "Grave Charge pulls enemies in instead of knocking them away.",
+			"fx": {
+				"pull": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
+			"id": "stun",
+			"name": "Stunning",
+			"text": "Who Grave Charge hits is stunned 10 frames longer.",
+			"fx": {
+				"hitstun": 10
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "swift",
+			"name": "Swift",
+			"text": "Grave Charge starts and recovers faster.",
+			"fx": {
+				"startup": -4,
+				"recovery": -5
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
+			}
+		}
 	]
 }

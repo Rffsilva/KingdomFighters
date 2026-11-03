@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_auipa"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_e0p32"]
+
+[sub_resource type="Resource" id="Resource_3kv4a"]
+script = ExtResource("1_auipa")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_e0p32")
+id = &"shield_wall_skill"
+display_name = "Shield Wall"
+description = "Raises the tower shield and walks forward: hits from the front bounce off. Go around, or wait for the bash."
+startup = 12
+active = 70
+recovery = 14
+stamina_cost = 12
+damage = 5
+hitstun = 14
+blockstun = 10
+hitstop = 8
+reach = 56
+half_width = 48
+own_scaling = SubResource("Resource_3kv4a")
+is_special = true
+mana_cost = 35
+trophy = true
+guard_cut_percent = 100
+push_distance = 40
+push_frames = 8
+move_distance = 160
+move_start = 12
+move_frames = 70
