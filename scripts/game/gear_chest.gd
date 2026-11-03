@@ -34,8 +34,8 @@ const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const VersusSelectScript := preload("res://scripts/game/versus_select.gd")
 
-enum Tab { EQUIPMENT, SKILLS }
-const TAB_NAMES := ["Equipment", "Skills"]
+enum Tab { EQUIPMENT, SKILLS, BOOK }
+const TAB_NAMES := ["Equipment", "Skills", "Skill book"]
 ## The Equipment tab's slots: the weapon hands (CharacterSheet.weapons),
 ## then the armor slots (ArmorData.Slot).
 const EQUIPMENT_SLOTS := ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
@@ -73,6 +73,9 @@ var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new
 ## too heavy pieces hidden); a switch above the list shows everything.
 var wearable_only := true
 var tab := Tab.EQUIPMENT
+## The tab the next `open` shows (the courtyard's Skill book lectern opens on
+## the book); back to Equipment after.
+var next_tab := Tab.EQUIPMENT
 ## The slot picked in the current tab: 0 to 5 in Equipment, 0 to 5 in
 ## Skills (CharacterSheet.SET_SIZE).
 var picked := 0
@@ -220,7 +223,12 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	visible = true
 	_title.text = "Armory"
 	_header.show_character(sheet, account.gold)
-	show_tab(Tab.EQUIPMENT)
+	# Counts reached since the last run teach their Skills now.
+	if not SkillQuests.learn_earned(sheet).is_empty():
+		roster.save()
+	var start := next_tab
+	next_tab = Tab.EQUIPMENT
+	show_tab(start)
 
 
 ## Takes what `c` fights with now (the closest archetype's gear and the
@@ -255,7 +263,7 @@ func close() -> void:
 
 func show_tab(t: Tab, focus_slot := 0) -> void:
 	tab = t
-	_header.help_topic = &"skills" if t == Tab.SKILLS else &"gems"
+	_header.help_topic = &"skills" if t != Tab.EQUIPMENT else &"gems"
 	for k in _tabs.size():
 		_tabs[k].button_pressed = k == t
 	picked = focus_slot
@@ -276,6 +284,11 @@ func _refresh(focus_slots: bool) -> void:
 		slot_buttons = _equipment_slots()
 		first_choice = _equipment_list(p)
 		_info.text = _equipment_info(p)
+	elif tab == Tab.BOOK:
+		slot_buttons = _book_themes()
+		first_choice = _book_page(p)
+		_info.text = "Skills are learned by their quests: each page is a theme, and its counter grows in dungeons and Survivor runs."
+		_show_stats()
 	else:
 		slot_buttons = _skill_slots(p)
 		first_choice = _skill_list(p)
@@ -983,6 +996,101 @@ func locked_reason(a: ActionData, p: FighterStats) -> String:
 	return ""
 
 
+# --- The Skill book (skill rework 2 step 4) ---
+
+## The book's pages, one per theme of the character's archetype (SkillQuests),
+## as buttons: the theme's name and how many of its Skills are learned.
+func _book_themes() -> Array[Button]:
+	var out: Array[Button] = []
+	_caption(_slots, "Skill book")
+	var themes := SkillQuests.themes(sheet.archetype)
+	if themes.is_empty():
+		_caption(_slots, "No Skill quests for this character.")
+	for i in themes.size():
+		var t: Dictionary = themes[i]
+		var known := 0
+		for step in t.steps:
+			var a := SkillQuests.skill_of(step)
+			if a != null and sheet.knows(a):
+				known += 1
+		var b := _button(_slots, "%s  %d/%d" % [t.name, known, t.steps.size()], func(): _pick_slot(i))
+		b.toggle_mode = true
+		b.button_pressed = i == picked
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var k := i
+		b.focus_entered.connect(func():
+			if picked != k:
+				picked = k
+				_refresh(true))
+		out.append(b)
+	if out.is_empty():
+		out.append(_button(_slots, "Back to Skills", func(): show_tab(Tab.SKILLS)))
+	return out
+
+
+## The picked theme's page: the learned Skills, the next one with its quest and
+## progress, and the ones after it as silhouettes with their quest. Returns the
+## first tile.
+func _book_page(p: FighterStats) -> Button:
+	var themes := SkillQuests.themes(sheet.archetype)
+	if themes.is_empty():
+		_list_title.text = "Skill book"
+		return null
+	var t: Dictionary = themes[clampi(picked, 0, themes.size() - 1)]
+	var have := SkillQuests.value(sheet, t)
+	var next := SkillQuests.next_step(sheet, t)
+	_list_title.text = "%s (%s theme)" % [t.name, str(t.family).to_lower()]
+	if next.is_empty():
+		_small("Every %s Skill is learned." % t.name)
+	else:
+		var bar := ProgressBar.new()
+		bar.max_value = int(next.count)
+		bar.value = mini(have, int(next.count))
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 14)
+		for part in [["background", STYLE.stone_light], ["fill", STYLE.grace]]:
+			var box := StyleBoxFlat.new()
+			box.bg_color = part[1]
+			box.set_corner_radius_all(4)
+			bar.add_theme_stylebox_override(part[0], box)
+		_small("Next: %s.  %s %d / %d" % [SkillQuests.quest_text(t, next), t.name, have, int(next.count)])
+		_list.add_child(bar)
+	var first: Button = null
+	var grid := _choice_grid()
+	var shown_next := false
+	var shown_detail := false
+	for step in t.steps:
+		var a := SkillQuests.skill_of(step)
+		if a == null:
+			continue
+		var tile: ItemTile
+		var text := ""
+		var skill: ActionData = a
+		if sheet.knows(a):
+			tile = ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
+			tile.icon_view.set_flags(not CharacterSheet.meets(a, p), false, a in sheet.set_skills)
+			text = _skill_text(a, "" if CharacterSheet.meets(a, p) else "Learned. Your stats are too low to use it yet.", p)
+			text += "\nLearned: equip it on the Skills tab."
+		elif not shown_next:
+			shown_next = true
+			tile = ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
+			tile.icon_view.set_flags(true, false, false)
+			text = _skill_text(a, "To learn it: %s (%d / %d)." % [SkillQuests.quest_text(t, step), have, int(step.count)], p)
+		else:
+			tile = ItemTile.of_skill(null, "A %s Skill to come" % t.name, CHOICE_TILE)
+			text = "A %s Skill to come\n%s to learn it." % [t.name, SkillQuests.quest_text(t, step)]
+			skill = null
+		tile.focus_entered.connect(func(): _show_detail(text, skill))
+		# The page opens on the Skill being learned (or the last one learned).
+		if not shown_detail and (not sheet.knows(a) or step == t.steps[-1]):
+			shown_detail = true
+			_show_detail(text, skill)
+		grid.add_child(tile)
+		if first == null:
+			first = tile
+	return first
+
+
 ## Puts Skill `a` (or nothing) in Skill slot `k` and saves.
 func put_skill(k: int, a: ActionData) -> void:
 	sheet.set_skills[k] = a
@@ -1036,4 +1144,4 @@ func _input(event: InputEvent) -> void:
 		_step_back()
 	elif left or right:
 		get_viewport().set_input_as_handled()
-		show_tab(Tab.SKILLS if tab == Tab.EQUIPMENT else Tab.EQUIPMENT)
+		show_tab(((int(tab) + (1 if right else TAB_NAMES.size() - 1)) % TAB_NAMES.size()) as Tab)

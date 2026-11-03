@@ -118,6 +118,11 @@ extends Resource
 ## Not solid, like the Helper (Online's server walls don't list it).
 @export var wardrobe := Rect2i(-230, -300, 120, 30)
 
+## The Skill book (skill rework 2 step 4, 2026-11-03): a big book on a
+## lectern east of the Wardrobe, where the Skill quests' themes are read (the
+## Armory's Skill book tab). Not solid, like the Wardrobe.
+@export var book := Rect2i(-60, -300, 50, 24)
+
 ## The Kingdom Bank (2026-10-25, it was the kingdom chest), east of the
 ## Celestial Blacksmith's counter: a stone strongroom, the Kingdom's storage as
 ## the Armory is the account's (kingdom_bank.gd). Solid.
@@ -143,6 +148,7 @@ extends Resource
 @export var spawn_helper := Vector2i(-300, -250)
 @export var spawn_wardrobe := Vector2i(-200, -250)
 @export var spawn_weapon_master := Vector2i(-435, -250)
+@export var spawn_book := Vector2i(-35, -250)
 
 
 ## The x of the middle of each yard's door, west to east, with the id of the
@@ -189,6 +195,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"helper", "name": "Helper", "area": helper.grow(reach / 2)},
 		{"id": &"wardrobe", "name": "Wardrobe", "area": wardrobe.grow(reach / 2)},
 		{"id": &"weapon_master", "name": "Weapon Master", "area": weapon_master.grow(reach / 2)},
+		{"id": &"book", "name": "Skill book", "area": book.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():

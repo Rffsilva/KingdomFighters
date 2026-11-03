@@ -186,7 +186,7 @@ static func _skills(c: SimConfig, h: Color) -> String:
 
 ## Where Skills come from (skill rework 2 step 3, 2026-11-03).
 static func _upgrades() -> String:
-	return "\n[b]Your Skills[/b]: a new character starts with its archetype's kit, 2 Specials and a Super ready whatever their stat requirements. Levels give stat points only: new Skills will come from Skill quests. Skills are not upgraded at level-ups any more (Survivor runs still offer upgrade cards, for that run only); a Super has its modifiers instead."
+	return "\n[b]Your Skills[/b]: a new character starts with its archetype's kit, 2 Specials and a Super ready whatever their stat requirements. Levels give stat points only: every other Skill is learned by a [b]Skill quest[/b]. Each archetype has themes (its weapon types, Bare hands, and its class unique: Hyperarmor, Familiars, Mark or Healing), each a chain of Skills in order of their stat requirements; land hits of that type (or take hits in Hyperarmor, hit Marked enemies, heal) in dungeons and Survivor runs and the next Skill is learned when its count is reached, equipped if a slot is free. The [b]Skill book[/b] (a lectern in the courtyard, or the Armory's third tab) shows every theme, its next quest and its progress. Skills are not upgraded at level-ups any more (Survivor runs still offer upgrade cards, for that run only); a Super has its modifiers instead."
 
 
 ## The Skill purposes (data/skill_purposes.json): one line each.

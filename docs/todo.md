@@ -30,10 +30,11 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Skill rework 2 (decided 2026-11-03, design: [design/skill-rework.md](design/skill-rework.md))
 - [ ] **Super modifiers, what is left** (step 2b built 2026-11-03, thread "Redesign how Skills are earned"): hand-named modifiers per Super (the generator's names are shared by kind), the missing kinds (*follows you* zones, extra wave, familiar, transformation "Ascend", which need sim work), 6 for the 6 pure buff Supers (they have 3 to 5), the forge as a page of the big book (step 4) with a preview of the result, and the counters in Online Survivors parties checked on real hardware. Status: ready (the book: blocked on step 4).
   **Status:** ready · **Size:** L · **Waiting for:** nothing
-- [ ] **Skill quests and the big book** (step 4; added 2026-11-03): Skill quests by theme with counters on the character (hits by type, kills by race, uniques used, bosses, deeds), counts from measured rates (a headless tool), the book on a lectern in the courtyard where Skills are seen, hinted and equipped.
-  **Status:** ready (step 3, fixed kits, built 2026-11-03) · **Size:** L · **Waiting for:** nothing
+- [x] **Skill quests and the big book** (step 4, built 2026-11-03): weapon type, Bare hands and class unique themes from the pools, counters on the character fed by `SuperTally`, the book as a courtyard lectern and the Armory's third tab.
+- [ ] **Skill quests, what is left** (added 2026-11-03, thread "Redesign how Skills are earned"): measure the rates with a headless tool (presets through a dungeon floor and a Survivor run, then rerun `tools/gen_skill_quests.gd`); equip and forge Super modifiers from the book (equipping is still on the Skills tab); the guide arrow, a tip and a Kingdom tour card pointing at the book the first time a Skill quest is done; Skill quests in the quest log and tracker; the counters (`quest_flags`) through the server vault for Online Kingdoms and counted in Online descents and Survivor parties on real hardware; the Duel Pit counting.
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **New Skill content** (step 5; added 2026-11-03): race themes (6 races), boss trophies (18 bosses), transformations as a Super modifier (a buff that swaps moves: new sim support), 3-bar builds.
-  **Status:** blocked · **Size:** L · **Waiting for:** Skill quests and the big book
+  **Status:** ready (step 4 built 2026-11-03) · **Size:** L · **Waiting for:** nothing
 - [ ] **Controls hand check** (added 2026-11-03): Defend on LT feels as fast as a button for the Perfect parry window (20% trigger threshold), Interact on A in the courtyard, dungeon and Survivor ends, the touch Interact button appearing near things.
   **Status:** on request · **Size:** S · **Waiting for:** Ricardo playing it on a pad and a phone
 

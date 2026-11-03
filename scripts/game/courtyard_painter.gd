@@ -9,6 +9,8 @@ extends RefCounted
 ## How tall things stand, in screen pixels.
 ## The Wardrobe cabinet's height in pixels.
 const WARDROBE_HEIGHT := 112.0
+## The Skill book's lectern, to the top of its desk.
+const BOOK_HEIGHT := 46.0
 const KEEP_HEIGHT := 160.0
 const KEEP_LOW_HEIGHT := 56.0
 const TOWER_HEIGHT := 206.0
@@ -362,6 +364,7 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.helper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_helper})
 	out.append({"y": layout.wardrobe.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_wardrobe})
 	out.append({"y": layout.weapon_master.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_weapon_master})
+	out.append({"y": layout.book.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_book})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
 	for piece in fence_pieces() + duel_fence_pieces():
@@ -1332,6 +1335,29 @@ func _draw_wardrobe(canvas: CanvasItem) -> void:
 	if highlight == &"wardrobe":
 		var top := fl - Vector2(0, WARDROBE_HEIGHT)
 		canvas.draw_polyline(PackedVector2Array([fl, top, Vector2(fr.x, top.y), fr]), style.grace, 3.0)
+
+
+## The Skill book: a big open book on a wooden lectern, gold edged, lit while
+## the character stands at it.
+func _draw_book(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.book)
+	var foot := at(Vector2(r.get_center().x, r.end.y))
+	var top := foot - Vector2(0, BOOK_HEIGHT)
+	canvas.draw_rect(Rect2(foot + Vector2(-6.0, -BOOK_HEIGHT), Vector2(12.0, BOOK_HEIGHT)), style.wood_dark)
+	canvas.draw_rect(Rect2(foot + Vector2(-18.0, -6.0), Vector2(36.0, 6.0)), style.wood)
+	var desk := PackedVector2Array([top + Vector2(-30.0, 4.0), top + Vector2(30.0, 4.0), top + Vector2(24.0, -12.0), top + Vector2(-24.0, -12.0)])
+	canvas.draw_colored_polygon(desk, style.wood)
+	var left := PackedVector2Array([top + Vector2(-26.0, 0.0), top + Vector2(-1.0, 2.0), top + Vector2(-1.0, -16.0), top + Vector2(-22.0, -18.0)])
+	var right := PackedVector2Array([top + Vector2(1.0, 2.0), top + Vector2(26.0, 0.0), top + Vector2(22.0, -18.0), top + Vector2(1.0, -16.0)])
+	canvas.draw_colored_polygon(left, style.bone)
+	canvas.draw_colored_polygon(right, style.bone.darkened(0.08))
+	for k in 3:
+		var y := -12.0 + k * 4.0
+		canvas.draw_line(top + Vector2(-20.0, y), top + Vector2(-5.0, y + 1.0), style.wood_dark, 1.0)
+		canvas.draw_line(top + Vector2(5.0, y + 1.0), top + Vector2(20.0, y), style.wood_dark, 1.0)
+	canvas.draw_polyline(PackedVector2Array([left[0], left[3], top + Vector2(0.0, -17.0), right[2], right[1]]), style.grace, 2.0)
+	if highlight == &"book":
+		canvas.draw_polyline(desk + PackedVector2Array([desk[0]]), style.grace, 3.0)
 
 
 # --- The gate hall ---

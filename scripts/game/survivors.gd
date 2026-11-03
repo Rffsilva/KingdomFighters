@@ -506,7 +506,8 @@ func _summary_note(result: String) -> String:
 	words = words % (run.themes.size() if result == "won" else run.act + 1)
 	if run.tick < RUN_CONFIG.chest_after_ticks and result != "won":
 		words += " Survive %d minutes to bring loot home." % (RUN_CONFIG.chest_after_ticks / 3600)
-	return words
+	var learned := view.super_tally.learned_note()
+	return words + ("\n" + learned if learned != "" else "")
 
 
 func leave() -> void:
