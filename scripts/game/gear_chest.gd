@@ -985,7 +985,12 @@ static func _skill_text(a: ActionData, why: String, p: FighterStats = null) -> S
 	var damage := SkillReadout.text(a, p, CONFIG) if p else ""
 	if damage != "":
 		text += "\n" + damage
-	return PlainText.under_name(text, PlainText.skill(a)) + ("\n" + why if why != "" else "")
+	var body := PlainText.under_name(text, PlainText.skill(a))
+	if why == "":
+		return body
+	# The reason leads, so a long detail can't push it out of the window.
+	var cut := body.find("\n")
+	return body + "\n" + why if cut < 0 else body.substr(0, cut) + "\n" + why + body.substr(cut)
 
 
 ## Why Skill `a` can't be worn at all, or "": a stat short (named, with the
