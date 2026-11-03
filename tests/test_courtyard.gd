@@ -328,7 +328,9 @@ func _test_chest() -> void:
 	_check(chest.locked_reason(missile, p).begins_with("Locked: needs"), "a locked Skill says what it needs")
 	if chest.locked_reason(missile, p) != "":
 		_check(not chest.put_skill(2, missile) and c.set_skills == before_slots, "a locked Skill cannot be equipped")
-	chest.put_skill(2, lunge)
+	for i in c.stats.size():
+		c.stats[i] = 100  # Lunge asks for Dexterity: with it, the Skill can be worn
+	_check(chest.put_skill(2, lunge), "a Skill whose stats are met can be equipped")
 	var saved := CharacterRoster.new(TEST_SAVE)
 	saved.load_saved()
 	var back: CharacterSheet = saved.slots[0]
