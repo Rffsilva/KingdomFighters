@@ -320,6 +320,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_wardrobe
 		&"weapon_master":
 			return LAYOUT.spawn_weapon_master
+		&"book":
+			return LAYOUT.spawn_book
 		&"hall":
 			return LAYOUT.hall_arrival
 		&"door":
@@ -495,11 +497,14 @@ func use_spot(id: StringName) -> void:
 			_say("The marks are for duels online: go through the Online gate." if id.begins_with("duel") else "Marks are for duels online. The Pit Marshal starts a duel on a second gamepad here.")
 		&"stands":
 			_say("The stands are for watching duels: go through the Online door.")
-		&"armory":
+		&"armory", &"book":
 			# The courtyard (and the touch controls) wait while the chest is open.
+			# The Skill book's lectern opens the Armory on its book.
 			get_tree().paused = true
 			touch.release_all()
 			touch.visible = false
+			if id == &"book":
+				chest.next_tab = GearChest.Tab.BOOK
 			chest.open(roster, CharactersScreen.courtyard_slot)
 		&"gemsmith":
 			get_tree().paused = true
@@ -1193,6 +1198,8 @@ func _spot_text(id: StringName) -> String:
 			return "Open the Kingdom Bank"
 		&"wardrobe":
 			return "Open the Wardrobe"
+		&"book":
+			return "Read the Skill book"
 		&"trainer":
 			return "Speak to the Trainer"
 		&"helper":

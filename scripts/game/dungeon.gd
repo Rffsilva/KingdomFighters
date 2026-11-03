@@ -470,6 +470,12 @@ func _lesson() -> String:
 
 ## The line under the summary's tiles: how the run ended.
 func _summary_note() -> String:
+	_save_super_tally()
+	var learned := view.super_tally.learned_note() if is_instance_valid(view) else ""
+	return _run_note() + ("\n" + learned if learned != "" else "")
+
+
+func _run_note() -> String:
 	var floor_text := "%s, floor %d" % [run.theme.name, maxi(run.floor_number(), 1)]
 	match outcome:
 		"cleared":

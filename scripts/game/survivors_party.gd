@@ -350,7 +350,7 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int
 		SoundPlayer.sfx(&"jingle_levelup")
 	if loot != null:
 		SoundPlayer.sfx(&"chest_open")
-		_reveal.show_loot(loot, result_of, chest_xp, levels_gained, "", _lesson())
+		_reveal.show_loot(loot, result_of, chest_xp, levels_gained, view.super_tally.learned_note(), _lesson())
 
 
 func _on_server_said(text: String) -> void:
@@ -367,12 +367,14 @@ func _on_server_said(text: String) -> void:
 	for k in answer.sold:
 		if int(k) < loot.gear.size():
 			sold.append(loot.gear[int(k)])
+	if view.super_tally.save_into(character):
+		roster.save()
 	SoundPlayer.sfx(&"chest_open")
 	levels_gained += int(answer.levels)
 	xp_banked += int(answer.xp)
 	if int(answer.levels) > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
-	_reveal.show_loot(loot, {"stored": [], "sold": sold, "gold": int(answer.gold)}, int(answer.xp), int(answer.levels), "", _lesson())
+	_reveal.show_loot(loot, {"stored": [], "sold": sold, "gold": int(answer.gold)}, int(answer.xp), int(answer.levels), view.super_tally.learned_note(), _lesson())
 
 
 ## The game this player keeps for the party to continue (the server's slot).

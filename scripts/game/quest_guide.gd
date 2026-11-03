@@ -62,6 +62,7 @@ const NAMES := {
 	&"duel_pit": "the Duel Pit",
 	&"online": "the Herald",
 	&"wardrobe": "the Wardrobe",
+	&"book": "the Skill book",
 	&"combat_master": "the Combat Master",
 	PEN: "the training pen",
 }

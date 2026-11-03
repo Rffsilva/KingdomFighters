@@ -1,11 +1,12 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab (tab=Presets for the presets);
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
 ## chest_armor: the same on its Chest slot; chest_skills: the Skills tab with
-## every Skill of the archetype's preset learned; sheet: every weapon and
+## every Skill of the archetype's preset learned; chest_book: the Skill book
+## tab, every theme halfway to its first Skill (slot=<theme page>); sheet: every weapon and
 ## armor icon in its frame, as a contact sheet; skills: every Skill's icon
 ## (add kind=supers for the others; default specials); hud: the
 ## Training Room's fight view with its Skill bar;
@@ -167,6 +168,10 @@ func _initialize() -> void:
 	var level := int(_args.get("stats", "30"))
 	for k in c.stats.size():
 		c.stats[k] = level
+	if _mode == "chest_book":
+		# Halfway through each theme's first quest, the Skill book's progress bars.
+		for t in SkillQuests.themes(c.archetype):
+			SkillQuests.add(c, str(t.counter), int(t.steps[0].count) / 2)
 	roster.slots[0] = c
 	roster.save()
 	_roster = roster
@@ -372,6 +377,8 @@ func _process(_delta: float) -> bool:
 		_chest.open(_roster, 0)
 		if _mode == "chest_skills":
 			_chest.show_tab(GearChest.Tab.SKILLS, int(_args.get("slot", "1")))
+		if _mode == "chest_book":
+			_chest.show_tab(GearChest.Tab.BOOK, int(_args.get("slot", "0")))
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
 		if _mode == "chest_diff":

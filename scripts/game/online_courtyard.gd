@@ -354,6 +354,9 @@ func _shop_of(id: StringName) -> Control:
 	match id:
 		&"armory":
 			return chest
+		&"book":
+			chest.next_tab = GearChest.Tab.BOOK
+			return chest
 		&"gemsmith":
 			return smith
 		&"blacksmith":

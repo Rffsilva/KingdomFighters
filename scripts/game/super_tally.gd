@@ -1,9 +1,12 @@
 class_name SuperTally
 extends RefCounted
-## Counts what a player does with their Super in a run, for its locked
-## modifiers' quests (SuperMods, skill rework 2 step 2b): times used, enemies
-## defeated with it (their last hit from the player was the Super) and
-## whether it landed on a boss. A scene turns it on (`enabled`), ArenaView
+## Counts what a player does in a run for their quests (skill rework 2): with
+## their Super, for its locked modifiers (SuperMods, step 2b): times used,
+## enemies defeated with it (their last hit from the player was the Super) and
+## whether it landed on a boss; and the Skill quests' counters (SkillQuests,
+## step 4): hits by weapon type (bare hands for Fists and Neutral Skills),
+## hits taken in Hyperarmor, hits on Marked enemies, familiar hits and Health
+## healed. A scene turns it on (`enabled`), ArenaView
 ## feeds it every tick, and the run's end writes it into the character
 ## (`save_into`). View side: reads the sim's state and events, never changes them.
 
@@ -13,12 +16,30 @@ var counts := {}
 var _serial := -1
 ## Target -> the id of the Super whose hit was the player's last on it ("" for another move).
 var _last_hit := {}
+## The Skill quests' counters (SkillQuests) -> how much they grew this run.
+var quest_counts := {}
+## The Skills learned when the counts were last saved (for the run's summary).
+var learned: Array[ActionData] = []
+const TYPE_COUNTERS := {
+	ActionData.WeaponClass.MELEE: "hits_melee", ActionData.WeaponClass.RANGED: "hits_ranged",
+	ActionData.WeaponClass.MAGIC: "hits_magic", ActionData.WeaponClass.HOLY: "hits_holy",
+}
 
 
 func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 	if not enabled or sim == null or me < 0 or me >= sim.fighters.size():
 		return
 	var f := sim.fighters[me]
+	var skills := {}
+	for s in f.specials() + f.supers():
+		var stage: ActionData = s
+		for n in 6:
+			if stage == null:
+				break
+			skills[stage.id] = s
+			if stage.trail_action:
+				skills[stage.trail_action.id] = s
+			stage = stage.next_action
 	var ids := {}
 	for s in f.supers():
 		if s != null:
@@ -37,20 +58,58 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 	for e in events:
 		match e.type:
 			"hit":
+				if e.get("target", -1) == me and sim.hyperarmor_of(f) > 0:
+					_count("armored_hits", 1)
 				if e.get("attacker", -1) != me:
 					continue
 				var t: int = e.get("target", -1)
+				_count_hit(f, skills.get(e.get("action", &""), null))
+				if t >= 0 and t < sim.fighters.size() and sim.fighters[t].mark_percent > 0:
+					_count("mark_hits", 1)
 				var sup: StringName = ids.get(e.get("action", &""), &"")
 				_last_hit[t] = sup
 				if sup != &"" and t >= 0 and t < sim.fighters.size() and sim.fighters[t].stats.is_boss():
 					if int(counts.get(sup, [0, 0, 0])[2]) == 0:
 						_add(sup, 2)
+			"heal":
+				if e.get("healer", -1) == me or (e.get("target", -1) == me and not e.has("healer")):
+					_count("healed", int(e.get("amount", 0)))
 			"ko":
 				var t: int = e.get("target", -1)
 				var sup: StringName = _last_hit.get(t, &"")
 				if sup != &"" and t != me:
 					_add(sup, 1)
 				_last_hit.erase(t)
+
+
+## A hit by `f` with Skill `skill` (null: a weapon attack): its weapon type's
+## counter, or bare hands; a familiar's too.
+func _count_hit(f: FighterState, skill: ActionData) -> void:
+	if skill != null:
+		_count(TYPE_COUNTERS.get(skill.required_class, "hits_bare"), 1)
+		var stage := skill
+		for n in 6:
+			if stage == null:
+				break
+			if stage.projectile != null and stage.projectile.familiar:
+				_count("familiar_hits", 1)
+				break
+			stage = stage.next_action
+		return
+	var w: WeaponData = f.stats.weapon
+	if w == null or w.id == &"fists":
+		_count("hits_bare", 1)
+		return
+	for c in TYPE_COUNTERS:
+		if w.has_type(c):
+			_count(TYPE_COUNTERS[c], 1)
+			return
+	_count("hits_bare", 1)
+
+
+func _count(counter: String, n: int) -> void:
+	if n > 0:
+		quest_counts[counter] = int(quest_counts.get(counter, 0)) + n
 
 
 func _add(id: StringName, what: int) -> void:
@@ -62,8 +121,12 @@ func _add(id: StringName, what: int) -> void:
 ## Adds the counts to `sheet`'s quest flags (SuperMods.counter keys). True
 ## when something was counted.
 func save_into(sheet: CharacterSheet) -> bool:
-	if sheet == null or counts.is_empty():
+	if sheet == null or (counts.is_empty() and quest_counts.is_empty()):
 		return false
+	for counter in quest_counts:
+		SkillQuests.add(sheet, counter, int(quest_counts[counter]))
+	quest_counts.clear()
+	learned.append_array(SkillQuests.learn_earned(sheet))
 	var keys := ["super_use", "super_kill", "super_boss"]
 	for id in counts:
 		for k in 3:
@@ -74,3 +137,10 @@ func save_into(sheet: CharacterSheet) -> bool:
 			sheet.quest_flags[key] = int(sheet.quest_flags.get(key, 0)) + n
 	counts.clear()
 	return true
+
+
+## The run's summary line for the Skills learned, "" for none.
+func learned_note() -> String:
+	if learned.is_empty():
+		return ""
+	return "Learned: " + ", ".join(learned.map(func(a: ActionData): return a.display_name)) + " (the Armory's Skills tab)"
