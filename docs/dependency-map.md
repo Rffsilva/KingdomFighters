@@ -361,7 +361,7 @@ A generator **owns** its outputs; fix the source and rerun, never hand-edit the 
 | `gen_goblin_bosses.py`, `gen_skeleton_bosses.py`, `gen_late_bosses.py`, `gen_new_races.py`, `gen_late_dungeons.py`, `gen_dungeon_looks.py` | bosses, races, dungeon themes, looks | those systems |
 | `gen_quests.py` | `data/quests.json`, `quests.md` | the quest chain |
 | `gen_transformations.gd`, `gen_trophy_skills.gd`, `gen_super_modifiers.gd`, `gen_skill_quests.gd` (run in that order) | `data/supers/forms/`, trophies, `super_modifiers.json`, `skill_quests.json` | forms, bosses and races, pools, `DEEDS`, `RATES` |
-| `skill_quest_rates.gd` | `docs/content/skill-quest-rates.md` (measured counter rates) | `gen_skill_quests.gd` `RATES`, Survivor runs, the kits |
+| `skill_quest_rates.gd` | `docs/content/skill-quest-rates.md` (measured counter rates: Survivor runs, and with `mode=dungeon` its Dungeon floors section, solo floors played by a walker bot) | `gen_skill_quests.gd` `RATES`, Survivor runs, dungeon generation and monsters, `AutoCombat`, the kits |
 | `gen_weapon_moves.py` | `data/weapon_moves/` | `FAMILIES`, each family's heavy and Unique |
 | `gen_weapon_move_motions.py` | the `move_<id>` motions in `art/human/rig.tres` | `gen_weapon_moves.py` `FAMILIES`, the borrowed heavy and Unique motions, `OWN_MOTIONS` |
 | `gen_lowpoly_art.py`, `gen_item_icons.py`, `gen_terrain_art.py`, `gen_familiar_art.py` | `art/…` | models in `tools/lowpoly/` |
