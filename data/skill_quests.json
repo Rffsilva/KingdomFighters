@@ -9,31 +9,47 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/gut_hook.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/mountain_shove.tres",
 					"count": 800
 				},
 				{
-					"skill": "res://data/specials/earthrender.tres",
+					"skill": "res://data/supers/raging_bull.tres",
 					"count": 1400
 				},
 				{
-					"skill": "res://data/supers/tectonic_slam.tres",
+					"skill": "res://data/specials/earthrender.tres",
 					"count": 2600
 				},
 				{
-					"skill": "res://data/specials/bloodfang_rend.tres",
+					"skill": "res://data/supers/tectonic_slam.tres",
 					"count": 3800
 				},
 				{
-					"skill": "res://data/supers/mountain_sunderer.tres",
+					"skill": "res://data/specials/bloodfang_rend.tres",
 					"count": 5000
 				},
 				{
-					"skill": "res://data/supers/ragnarok_cleave.tres",
+					"skill": "res://data/supers/mountain_sunderer.tres",
 					"count": 6200
+				},
+				{
+					"skill": "res://data/supers/earthquake_rampage.tres",
+					"count": 7400
+				},
+				{
+					"skill": "res://data/supers/headsman.tres",
+					"count": 8600
+				},
+				{
+					"skill": "res://data/specials/colossus_fist.tres",
+					"count": 9800
+				},
+				{
+					"skill": "res://data/supers/ragnarok_cleave.tres",
+					"count": 11000
 				}
 			]
 		},
@@ -46,7 +62,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/bull_rush.tres",
-					"count": 25
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/iron_gut.tres",
@@ -57,52 +73,36 @@
 					"count": 180
 				},
 				{
-					"skill": "res://data/supers/raging_bull.tres",
+					"skill": "res://data/supers/bloodstorm.tres",
 					"count": 330
 				},
 				{
-					"skill": "res://data/supers/bloodstorm.tres",
+					"skill": "res://data/specials/juggernaut.tres",
 					"count": 480
 				},
 				{
-					"skill": "res://data/specials/juggernaut.tres",
+					"skill": "res://data/specials/titan_drop.tres",
 					"count": 630
 				},
 				{
-					"skill": "res://data/specials/titan_drop.tres",
+					"skill": "res://data/supers/unbreakable.tres",
 					"count": 780
 				},
 				{
-					"skill": "res://data/supers/unbreakable.tres",
+					"skill": "res://data/specials/avalanche_charge.tres",
 					"count": 930
 				},
 				{
-					"skill": "res://data/specials/avalanche_charge.tres",
+					"skill": "res://data/specials/worldbreaker_swing.tres",
 					"count": 1100
 				},
 				{
-					"skill": "res://data/supers/earthquake_rampage.tres",
+					"skill": "res://data/supers/wrath_of_the_mountain.tres",
 					"count": 1250
 				},
 				{
-					"skill": "res://data/specials/worldbreaker_swing.tres",
-					"count": 1400
-				},
-				{
-					"skill": "res://data/supers/headsman.tres",
-					"count": 1550
-				},
-				{
-					"skill": "res://data/supers/wrath_of_the_mountain.tres",
-					"count": 1700
-				},
-				{
-					"skill": "res://data/specials/colossus_fist.tres",
-					"count": 1850
-				},
-				{
 					"skill": "res://data/supers/godhand_strike.tres",
-					"count": 2000
+					"count": 1400
 				}
 			]
 		},
@@ -128,7 +128,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -561,7 +561,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/frost_circle.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/chain_lightning.tres",
@@ -654,7 +654,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/spirit_owl.tres",
-					"count": 75
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/salamander.tres",
@@ -708,7 +708,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -1109,7 +1109,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/snare_wire.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/falcon_dive.tres",
@@ -1174,7 +1174,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/mark_for_death.tres",
-					"count": 75
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/hamstring_bolt.tres",
@@ -1248,7 +1248,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -1657,7 +1657,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/consecrate.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/halo_of_light.tres",
@@ -1730,7 +1730,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/shove_of_faith.tres",
-					"count": 500
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/renewing_aura.tres",
@@ -1804,7 +1804,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -2205,7 +2205,31 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/chain_snap.tres",
-					"count": 200
+					"count": 0
+				},
+				{
+					"skill": "res://data/specials/morning_star_crush.tres",
+					"count": 800
+				},
+				{
+					"skill": "res://data/supers/meteor_flail.tres",
+					"count": 1400
+				},
+				{
+					"skill": "res://data/supers/march_of_the_righteous.tres",
+					"count": 2600
+				},
+				{
+					"skill": "res://data/supers/hellfire_slam.tres",
+					"count": 3800
+				},
+				{
+					"skill": "res://data/specials/worldsplitter_flail.tres",
+					"count": 5000
+				},
+				{
+					"skill": "res://data/supers/last_crusade.tres",
+					"count": 6200
 				}
 			]
 		},
@@ -2218,7 +2242,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/burning_ground.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/judgment_smite.tres",
@@ -2235,6 +2259,14 @@
 				{
 					"skill": "res://data/supers/seraphs_wrath.tres",
 					"count": 3800
+				},
+				{
+					"skill": "res://data/specials/avatar_of_dawn.tres",
+					"count": 5000
+				},
+				{
+					"skill": "res://data/supers/dawn_of_the_crusade.tres",
+					"count": 6200
 				}
 			]
 		},
@@ -2247,71 +2279,35 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/holy_crusade.tres",
-					"count": 25
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/crusaders_charge.tres",
 					"count": 100
 				},
 				{
-					"skill": "res://data/specials/morning_star_crush.tres",
+					"skill": "res://data/specials/holy_flail_spin.tres",
 					"count": 180
 				},
 				{
-					"skill": "res://data/specials/holy_flail_spin.tres",
+					"skill": "res://data/specials/hammer_of_faith.tres",
 					"count": 330
 				},
 				{
-					"skill": "res://data/supers/meteor_flail.tres",
+					"skill": "res://data/specials/shatter_the_wicked.tres",
 					"count": 480
 				},
 				{
-					"skill": "res://data/specials/hammer_of_faith.tres",
+					"skill": "res://data/supers/unbroken_vow.tres",
 					"count": 630
 				},
 				{
-					"skill": "res://data/supers/march_of_the_righteous.tres",
+					"skill": "res://data/supers/templar_storm.tres",
 					"count": 780
 				},
 				{
-					"skill": "res://data/specials/shatter_the_wicked.tres",
-					"count": 930
-				},
-				{
-					"skill": "res://data/supers/hellfire_slam.tres",
-					"count": 1100
-				},
-				{
-					"skill": "res://data/supers/unbroken_vow.tres",
-					"count": 1250
-				},
-				{
-					"skill": "res://data/specials/worldsplitter_flail.tres",
-					"count": 1400
-				},
-				{
-					"skill": "res://data/supers/templar_storm.tres",
-					"count": 1550
-				},
-				{
-					"skill": "res://data/specials/vow_of_the_martyr.tres",
-					"count": 1700
-				},
-				{
 					"skill": "res://data/specials/iron_saint.tres",
-					"count": 1850
-				},
-				{
-					"skill": "res://data/specials/avatar_of_dawn.tres",
-					"count": 2000
-				},
-				{
-					"skill": "res://data/supers/dawn_of_the_crusade.tres",
-					"count": 2150
-				},
-				{
-					"skill": "res://data/supers/last_crusade.tres",
-					"count": 2300
+					"count": 930
 				}
 			]
 		},
@@ -2324,7 +2320,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/penitent_prayer.tres",
-					"count": 500
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/blessed_armor.tres",
@@ -2345,6 +2341,10 @@
 				{
 					"skill": "res://data/supers/holy_inferno.tres",
 					"count": 12500
+				},
+				{
+					"skill": "res://data/specials/vow_of_the_martyr.tres",
+					"count": 15500
 				}
 			]
 		},
@@ -2370,7 +2370,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -2771,7 +2771,31 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/gut_cleave.tres",
-					"count": 200
+					"count": 0
+				},
+				{
+					"skill": "res://data/specials/whirling_halberd.tres",
+					"count": 800
+				},
+				{
+					"skill": "res://data/supers/arena_quake.tres",
+					"count": 1400
+				},
+				{
+					"skill": "res://data/specials/colossus_overhead.tres",
+					"count": 2600
+				},
+				{
+					"skill": "res://data/specials/arena_champion.tres",
+					"count": 3800
+				},
+				{
+					"skill": "res://data/specials/thumbs_down.tres",
+					"count": 5000
+				},
+				{
+					"skill": "res://data/supers/colosseum_finale.tres",
+					"count": 6200
 				}
 			]
 		},
@@ -2784,15 +2808,27 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/net_throw.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/trident_hook.tres",
 					"count": 800
 				},
 				{
-					"skill": "res://data/specials/volley_of_axes.tres",
+					"skill": "res://data/specials/caltrop_ring.tres",
 					"count": 1400
+				},
+				{
+					"skill": "res://data/specials/volley_of_axes.tres",
+					"count": 2600
+				},
+				{
+					"skill": "res://data/specials/hurricane_throw.tres",
+					"count": 3800
+				},
+				{
+					"skill": "res://data/supers/death_from_above.tres",
+					"count": 5000
 				}
 			]
 		},
@@ -2805,55 +2841,31 @@
 			"steps": [
 				{
 					"skill": "res://data/supers/spinning_titan.tres",
-					"count": 25
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/executioner_drop.tres",
 					"count": 100
 				},
 				{
-					"skill": "res://data/specials/whirling_halberd.tres",
+					"skill": "res://data/specials/bloodsand_maelstrom.tres",
 					"count": 180
 				},
 				{
-					"skill": "res://data/specials/bloodsand_maelstrom.tres",
+					"skill": "res://data/supers/titan_of_the_arena.tres",
 					"count": 330
 				},
 				{
-					"skill": "res://data/supers/arena_quake.tres",
+					"skill": "res://data/supers/glory_charge.tres",
 					"count": 480
 				},
 				{
-					"skill": "res://data/supers/titan_of_the_arena.tres",
+					"skill": "res://data/specials/unyielding_gladiator.tres",
 					"count": 630
 				},
 				{
-					"skill": "res://data/specials/colossus_overhead.tres",
-					"count": 780
-				},
-				{
-					"skill": "res://data/supers/glory_charge.tres",
-					"count": 930
-				},
-				{
-					"skill": "res://data/specials/unyielding_gladiator.tres",
-					"count": 1100
-				},
-				{
-					"skill": "res://data/specials/arena_champion.tres",
-					"count": 1250
-				},
-				{
-					"skill": "res://data/supers/hundred_cuts.tres",
-					"count": 1400
-				},
-				{
 					"skill": "res://data/specials/emperors_decree.tres",
-					"count": 1550
-				},
-				{
-					"skill": "res://data/supers/colosseum_finale.tres",
-					"count": 1700
+					"count": 780
 				}
 			]
 		},
@@ -2866,7 +2878,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/sand_kick.tres",
-					"count": 75
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/javelin_pin.tres",
@@ -2877,36 +2889,24 @@
 					"count": 530
 				},
 				{
-					"skill": "res://data/specials/caltrop_ring.tres",
+					"skill": "res://data/supers/lion_tamer.tres",
 					"count": 980
 				},
 				{
-					"skill": "res://data/supers/lion_tamer.tres",
+					"skill": "res://data/supers/net_and_trident.tres",
 					"count": 1450
 				},
 				{
-					"skill": "res://data/supers/net_and_trident.tres",
+					"skill": "res://data/supers/hundred_cuts.tres",
 					"count": 1900
 				},
 				{
-					"skill": "res://data/specials/hurricane_throw.tres",
+					"skill": "res://data/supers/hunt_of_the_beasts.tres",
 					"count": 2350
 				},
 				{
-					"skill": "res://data/supers/death_from_above.tres",
-					"count": 2800
-				},
-				{
-					"skill": "res://data/supers/hunt_of_the_beasts.tres",
-					"count": 3250
-				},
-				{
-					"skill": "res://data/specials/thumbs_down.tres",
-					"count": 3700
-				},
-				{
 					"skill": "res://data/supers/ave_imperator.tres",
-					"count": 4150
+					"count": 2800
 				}
 			]
 		},
@@ -2932,7 +2932,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -3337,11 +3337,31 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/spear_lunge_beast.tres",
-					"count": 200
+					"count": 0
+				},
+				{
+					"skill": "res://data/specials/bear_form_charge.tres",
+					"count": 800
+				},
+				{
+					"skill": "res://data/supers/feral_rampage.tres",
+					"count": 1400
+				},
+				{
+					"skill": "res://data/specials/heartwood_slam.tres",
+					"count": 2600
 				},
 				{
 					"skill": "res://data/specials/worldtree_spear.tres",
-					"count": 800
+					"count": 3800
+				},
+				{
+					"skill": "res://data/supers/gaias_wrath.tres",
+					"count": 5000
+				},
+				{
+					"skill": "res://data/supers/world_tree.tres",
+					"count": 6200
 				}
 			]
 		},
@@ -3354,7 +3374,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/bramble_snare.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/earth_spike.tres",
@@ -3399,55 +3419,31 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/mauling_frenzy.tres",
-					"count": 25
+					"count": 0
 				},
 				{
 					"skill": "res://data/supers/stampede.tres",
 					"count": 100
 				},
 				{
-					"skill": "res://data/specials/bear_form_charge.tres",
+					"skill": "res://data/supers/earthshaper.tres",
 					"count": 180
 				},
 				{
-					"skill": "res://data/supers/earthshaper.tres",
+					"skill": "res://data/specials/primal_roar.tres",
 					"count": 330
 				},
 				{
-					"skill": "res://data/specials/primal_roar.tres",
+					"skill": "res://data/supers/avalanche_spear.tres",
 					"count": 480
 				},
 				{
-					"skill": "res://data/supers/feral_rampage.tres",
+					"skill": "res://data/specials/pack_leader.tres",
 					"count": 630
 				},
 				{
-					"skill": "res://data/specials/heartwood_slam.tres",
-					"count": 780
-				},
-				{
-					"skill": "res://data/supers/avalanche_spear.tres",
-					"count": 930
-				},
-				{
-					"skill": "res://data/supers/grizzly_rampage.tres",
-					"count": 1100
-				},
-				{
-					"skill": "res://data/specials/pack_leader.tres",
-					"count": 1250
-				},
-				{
 					"skill": "res://data/specials/primal_avatar.tres",
-					"count": 1400
-				},
-				{
-					"skill": "res://data/supers/gaias_wrath.tres",
-					"count": 1550
-				},
-				{
-					"skill": "res://data/supers/world_tree.tres",
-					"count": 1700
+					"count": 780
 				}
 			]
 		},
@@ -3460,7 +3456,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/wildcat.tres",
-					"count": 75
+					"count": 0
 				},
 				{
 					"skill": "res://data/supers/call_of_the_pack.tres",
@@ -3471,12 +3467,16 @@
 					"count": 530
 				},
 				{
-					"skill": "res://data/supers/moon_and_claw.tres",
+					"skill": "res://data/supers/grizzly_rampage.tres",
 					"count": 980
 				},
 				{
-					"skill": "res://data/supers/spirit_menagerie.tres",
+					"skill": "res://data/supers/moon_and_claw.tres",
 					"count": 1450
+				},
+				{
+					"skill": "res://data/supers/spirit_menagerie.tres",
+					"count": 1900
 				}
 			]
 		},
@@ -3502,7 +3502,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -3903,11 +3903,31 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/knifepoint_rush.tres",
-					"count": 200
+					"count": 0
+				},
+				{
+					"skill": "res://data/supers/blade_tornado.tres",
+					"count": 800
+				},
+				{
+					"skill": "res://data/specials/wire_trap.tres",
+					"count": 1400
+				},
+				{
+					"skill": "res://data/specials/death_lotus.tres",
+					"count": 2600
 				},
 				{
 					"skill": "res://data/specials/izuna_drop.tres",
-					"count": 800
+					"count": 3800
+				},
+				{
+					"skill": "res://data/supers/shadow_dance.tres",
+					"count": 5000
+				},
+				{
+					"skill": "res://data/supers/final_contract.tres",
+					"count": 6200
 				}
 			]
 		},
@@ -3920,23 +3940,31 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/black_frost.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/umbral_step.tres",
 					"count": 800
 				},
 				{
-					"skill": "res://data/supers/moonless_night.tres",
+					"skill": "res://data/specials/nightmare_cat.tres",
 					"count": 1400
 				},
 				{
-					"skill": "res://data/specials/mist_veil.tres",
+					"skill": "res://data/supers/moonless_night.tres",
 					"count": 2600
 				},
 				{
-					"skill": "res://data/supers/frozen_hour.tres",
+					"skill": "res://data/specials/mist_veil.tres",
 					"count": 3800
+				},
+				{
+					"skill": "res://data/supers/frozen_hour.tres",
+					"count": 5000
+				},
+				{
+					"skill": "res://data/specials/shadow_clones.tres",
+					"count": 6200
 				}
 			]
 		},
@@ -3949,7 +3977,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/serpent_coil.tres",
-					"count": 75
+					"count": 0
 				},
 				{
 					"skill": "res://data/supers/raven_storm.tres",
@@ -3960,24 +3988,20 @@
 					"count": 530
 				},
 				{
-					"skill": "res://data/specials/nightmare_cat.tres",
+					"skill": "res://data/supers/hydra_venom.tres",
 					"count": 980
 				},
 				{
-					"skill": "res://data/supers/hydra_venom.tres",
+					"skill": "res://data/specials/viper_nest.tres",
 					"count": 1450
 				},
 				{
-					"skill": "res://data/specials/viper_nest.tres",
+					"skill": "res://data/supers/spirit_menagerie_night.tres",
 					"count": 1900
 				},
 				{
-					"skill": "res://data/supers/spirit_menagerie_night.tres",
-					"count": 2350
-				},
-				{
 					"skill": "res://data/supers/nine_tails.tres",
-					"count": 2800
+					"count": 2350
 				}
 			]
 		},
@@ -3990,59 +4014,35 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/kunai_rain.tres",
-					"count": 75
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/thousand_cuts.tres",
 					"count": 300
 				},
 				{
-					"skill": "res://data/supers/blade_tornado.tres",
+					"skill": "res://data/specials/ghost_kunai.tres",
 					"count": 530
 				},
 				{
-					"skill": "res://data/specials/ghost_kunai.tres",
+					"skill": "res://data/supers/hidden_blade_barrage.tres",
 					"count": 980
 				},
 				{
-					"skill": "res://data/specials/wire_trap.tres",
+					"skill": "res://data/supers/thousand_shadows.tres",
 					"count": 1450
 				},
 				{
-					"skill": "res://data/supers/hidden_blade_barrage.tres",
+					"skill": "res://data/supers/hunting_wires.tres",
 					"count": 1900
 				},
 				{
-					"skill": "res://data/specials/death_lotus.tres",
+					"skill": "res://data/specials/assassinate.tres",
 					"count": 2350
 				},
 				{
-					"skill": "res://data/supers/thousand_shadows.tres",
-					"count": 2800
-				},
-				{
-					"skill": "res://data/supers/hunting_wires.tres",
-					"count": 3250
-				},
-				{
-					"skill": "res://data/supers/shadow_dance.tres",
-					"count": 3700
-				},
-				{
-					"skill": "res://data/specials/assassinate.tres",
-					"count": 4150
-				},
-				{
-					"skill": "res://data/supers/final_contract.tres",
-					"count": 4600
-				},
-				{
-					"skill": "res://data/specials/shadow_clones.tres",
-					"count": 5050
-				},
-				{
 					"skill": "res://data/supers/eclipse.tres",
-					"count": 5500
+					"count": 2800
 				}
 			]
 		},
@@ -4068,7 +4068,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -4473,7 +4473,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/ink_bolt.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/margin_notes.tres",
@@ -4509,12 +4509,28 @@
 			"text": "Land %d hits with Holy weapons and Skills",
 			"steps": [
 				{
+					"skill": "res://data/specials/lantern_verse.tres",
+					"count": 0
+				},
+				{
 					"skill": "res://data/specials/sacred_seal.tres",
-					"count": 200
+					"count": 800
+				},
+				{
+					"skill": "res://data/specials/benediction.tres",
+					"count": 1400
 				},
 				{
 					"skill": "res://data/specials/sunlit_page.tres",
-					"count": 800
+					"count": 2600
+				},
+				{
+					"skill": "res://data/specials/cathedral_beam.tres",
+					"count": 3800
+				},
+				{
+					"skill": "res://data/supers/apocrypha.tres",
+					"count": 5000
 				}
 			]
 		},
@@ -4527,31 +4543,35 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/hunting_owl.tres",
-					"count": 75
+					"count": 0
 				},
 				{
 					"skill": "res://data/supers/owl_parliament_court.tres",
 					"count": 300
 				},
 				{
-					"skill": "res://data/specials/parliament_flight.tres",
+					"skill": "res://data/specials/chapter_and_verse.tres",
 					"count": 530
 				},
 				{
-					"skill": "res://data/supers/infinite_library.tres",
+					"skill": "res://data/specials/parliament_flight.tres",
 					"count": 980
 				},
 				{
-					"skill": "res://data/supers/wisp_choir.tres",
+					"skill": "res://data/supers/infinite_library.tres",
 					"count": 1450
 				},
 				{
-					"skill": "res://data/specials/familiar_tome.tres",
+					"skill": "res://data/supers/wisp_choir.tres",
 					"count": 1900
 				},
 				{
-					"skill": "res://data/supers/omniscience.tres",
+					"skill": "res://data/specials/familiar_tome.tres",
 					"count": 2350
+				},
+				{
+					"skill": "res://data/supers/omniscience.tres",
+					"count": 2800
 				}
 			]
 		},
@@ -4564,51 +4584,31 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/psalm_of_mending.tres",
-					"count": 500
-				},
-				{
-					"skill": "res://data/specials/lantern_verse.tres",
-					"count": 2000
+					"count": 0
 				},
 				{
 					"skill": "res://data/supers/hymn_of_dawn.tres",
-					"count": 3500
+					"count": 2000
 				},
 				{
 					"skill": "res://data/specials/vow_of_silence.tres",
-					"count": 6500
-				},
-				{
-					"skill": "res://data/specials/chapter_and_verse.tres",
-					"count": 9500
-				},
-				{
-					"skill": "res://data/specials/benediction.tres",
-					"count": 12500
+					"count": 3500
 				},
 				{
 					"skill": "res://data/supers/sanctum_circle.tres",
-					"count": 15500
+					"count": 6500
 				},
 				{
 					"skill": "res://data/supers/last_rites.tres",
-					"count": 18500
-				},
-				{
-					"skill": "res://data/specials/cathedral_beam.tres",
-					"count": 21500
+					"count": 9500
 				},
 				{
 					"skill": "res://data/supers/revelation.tres",
-					"count": 24500
+					"count": 12500
 				},
 				{
 					"skill": "res://data/supers/living_library.tres",
-					"count": 27500
-				},
-				{
-					"skill": "res://data/supers/apocrypha.tres",
-					"count": 30500
+					"count": 15500
 				}
 			]
 		},
@@ -4634,7 +4634,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
@@ -5038,8 +5038,28 @@
 			"text": "Land %d hits with Ranged weapons and Skills",
 			"steps": [
 				{
+					"skill": "res://data/specials/moon_fang.tres",
+					"count": 0
+				},
+				{
 					"skill": "res://data/specials/scythe_vault.tres",
-					"count": 200
+					"count": 800
+				},
+				{
+					"skill": "res://data/specials/reapers_waltz.tres",
+					"count": 1400
+				},
+				{
+					"skill": "res://data/specials/death_sentence.tres",
+					"count": 2600
+				},
+				{
+					"skill": "res://data/specials/crescent_moon_flash.tres",
+					"count": 3800
+				},
+				{
+					"skill": "res://data/supers/harvest_of_souls.tres",
+					"count": 5000
 				}
 			]
 		},
@@ -5052,7 +5072,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/saffron_ember.tres",
-					"count": 200
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/bell_of_judgment.tres",
@@ -5069,6 +5089,14 @@
 				{
 					"skill": "res://data/specials/sunrise_wheel.tres",
 					"count": 3800
+				},
+				{
+					"skill": "res://data/supers/buddhas_palm.tres",
+					"count": 5000
+				},
+				{
+					"skill": "res://data/supers/samsara.tres",
+					"count": 6200
 				}
 			]
 		},
@@ -5081,59 +5109,31 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/chain_sash.tres",
-					"count": 75
-				},
-				{
-					"skill": "res://data/specials/harvest_moon.tres",
-					"count": 300
-				},
-				{
-					"skill": "res://data/specials/moon_fang.tres",
-					"count": 530
+					"count": 0
 				},
 				{
 					"skill": "res://data/supers/moon_reaver.tres",
-					"count": 980
+					"count": 300
 				},
 				{
 					"skill": "res://data/supers/reaping_season.tres",
-					"count": 1450
-				},
-				{
-					"skill": "res://data/specials/reapers_waltz.tres",
-					"count": 1900
+					"count": 530
 				},
 				{
 					"skill": "res://data/supers/black_moon.tres",
-					"count": 2350
-				},
-				{
-					"skill": "res://data/specials/death_sentence.tres",
-					"count": 2800
+					"count": 980
 				},
 				{
 					"skill": "res://data/supers/chain_of_heaven.tres",
-					"count": 3250
-				},
-				{
-					"skill": "res://data/specials/crescent_moon_flash.tres",
-					"count": 3700
+					"count": 1450
 				},
 				{
 					"skill": "res://data/supers/final_judgment.tres",
-					"count": 4150
-				},
-				{
-					"skill": "res://data/supers/harvest_of_souls.tres",
-					"count": 4600
+					"count": 1900
 				},
 				{
 					"skill": "res://data/specials/soul_lantern.tres",
-					"count": 5050
-				},
-				{
-					"skill": "res://data/supers/samsara.tres",
-					"count": 5500
+					"count": 2350
 				}
 			]
 		},
@@ -5145,27 +5145,27 @@
 			"text": "Heal %d Health",
 			"steps": [
 				{
-					"skill": "res://data/specials/incense_trail.tres",
-					"count": 500
+					"skill": "res://data/specials/harvest_moon.tres",
+					"count": 0
 				},
 				{
-					"skill": "res://data/supers/temple_of_dawn.tres",
+					"skill": "res://data/specials/incense_trail.tres",
 					"count": 2000
 				},
 				{
-					"skill": "res://data/specials/heavens_tether.tres",
+					"skill": "res://data/supers/temple_of_dawn.tres",
 					"count": 3500
 				},
 				{
-					"skill": "res://data/supers/nirvana_wheel.tres",
+					"skill": "res://data/specials/heavens_tether.tres",
 					"count": 6500
 				},
 				{
-					"skill": "res://data/specials/thousand_prayers.tres",
+					"skill": "res://data/supers/nirvana_wheel.tres",
 					"count": 9500
 				},
 				{
-					"skill": "res://data/supers/buddhas_palm.tres",
+					"skill": "res://data/specials/thousand_prayers.tres",
 					"count": 12500
 				},
 				{
@@ -5196,7 +5196,7 @@
 			"steps": [
 				{
 					"skill": "res://data/specials/axe_kick.tres",
-					"count": 30
+					"count": 0
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",

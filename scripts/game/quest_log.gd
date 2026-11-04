@@ -248,7 +248,7 @@ func _fill() -> void:
 ## The Skills tab's rows: each theme's next step, {theme, step, have}.
 func _skill_rows() -> Array:
 	var out := []
-	for t in SkillQuests.themes(sheet.archetype):
+	for t in SkillQuests.visible_themes(sheet):
 		for step in t.steps:
 			var a := SkillQuests.skill_of(step)
 			if a == null or sheet.knows(a):

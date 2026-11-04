@@ -1028,7 +1028,7 @@ func in_slot_note(a: ActionData) -> String:
 func _book_themes() -> Array[Button]:
 	var out: Array[Button] = []
 	_caption(_slots, "Skill book")
-	var themes := SkillQuests.themes(sheet.archetype)
+	var themes := SkillQuests.visible_themes(sheet)
 	if themes.is_empty():
 		_caption(_slots, "No Skill quests for this character.")
 	for i in themes.size():
@@ -1069,7 +1069,7 @@ func _book_themes() -> Array[Button]:
 ## progress, and the ones after it as silhouettes with their quest. Returns the
 ## first tile.
 func _book_page(p: FighterStats) -> Button:
-	var themes := SkillQuests.themes(sheet.archetype)
+	var themes := SkillQuests.visible_themes(sheet)
 	if themes.is_empty():
 		_list_title.text = "Skill book"
 		return null

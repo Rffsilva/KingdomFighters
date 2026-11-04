@@ -35,6 +35,42 @@ static func themes(archetype: StringName) -> Array:
 	return data().get(String(archetype), [])
 
 
+## The themes `sheet` can see in the Skill book, the quest log and the tracker.
+## Weapon and class themes are always there (they are the character's own);
+## the rest show once the character has met what they ask for, so a new player
+## sees no Skeleton page before a first Skeleton falls:
+## - a Race theme after one kill of that race (`kills_<race>`),
+## - Boss trophies after meeting a first boss (`seen_<boss>`),
+## - a Deed (Ascension, Perfect parries, Survivor minutes, Duel Pit wins) after
+##   its counter has moved once.
+## Reaching a count still teaches its Skill whether it is shown or not.
+static func visible_themes(sheet: CharacterSheet) -> Array:
+	var out := []
+	for t in themes(sheet.archetype):
+		if is_visible(sheet, t):
+			out.append(t)
+	return out
+
+
+static func is_visible(sheet: CharacterSheet, t: Dictionary) -> bool:
+	match str(t.family):
+		"Weapon", "Class":
+			return true
+		"Boss":
+			for key in sheet.quest_flags:
+				if str(key).begins_with(PREFIX + "seen_") and int(sheet.quest_flags[key]) > 0:
+					return true
+			return false
+	# Race and Deed themes: their counter has moved, or a Skill is learned.
+	if value(sheet, t) > 0:
+		return true
+	for step in t.steps:
+		var a := skill_of(step)
+		if a != null and sheet.knows(a):
+			return true
+	return false
+
+
 static func theme(archetype: StringName, id: String) -> Dictionary:
 	for t in themes(archetype):
 		if t.id == id:
@@ -97,7 +133,7 @@ static func met(sheet: CharacterSheet, step: Dictionary) -> bool:
 static func closest(sheet: CharacterSheet) -> Dictionary:
 	var best := {}
 	var best_share := -1
-	for t in themes(sheet.archetype):
+	for t in visible_themes(sheet):
 		for step in t.steps:
 			var a := skill_of(step)
 			if a == null or sheet.knows(a) or not met(sheet, step):
@@ -155,6 +191,7 @@ static func equip(sheet: CharacterSheet, a: ActionData, p: FighterStats, last :=
 ## empty slot of its kind. Returns the Skills learned now.
 static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 	var out: Array[ActionData] = []
+	var earned := false
 	for t in themes(sheet.archetype):
 		for step in t.steps:
 			if step_value(sheet, t, step) < int(step.count):
@@ -168,7 +205,10 @@ static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 			sheet.learned(kind).append(a)
 			sheet.equip_new(a, kind)
 			out.append(a)
-	if not out.is_empty() and int(sheet.quest_flags.get(BOOK_SEEN, 0)) == 0:
+			# A ladder's first Skill (count 0) comes with the stats, not a quest.
+			if int(step.count) > 0:
+				earned = true
+	if earned and int(sheet.quest_flags.get(BOOK_SEEN, 0)) == 0:
 		sheet.quest_flags[BOOK_NEW] = 1
 	return out
 

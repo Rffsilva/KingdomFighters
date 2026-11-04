@@ -51,7 +51,9 @@ func _test_data() -> void:
 			for step in t.steps:
 				# A Boss trophy counts its own boss: no growing count.
 				if not step.has("counter"):
-					_check(int(step.count) > last, "%s %s: the counts grow" % [arch.id, t.id])
+					# A weapon or class ladder's first Skill needs only stats (count 0).
+					var free: bool = step == t.steps[0] and t.family in ["Weapon", "Class"]
+					_check(int(step.count) == 0 if free else int(step.count) > last, "%s %s: the counts grow" % [arch.id, t.id])
 					last = int(step.count)
 				_check(not seen.has(step.skill), "%s: %s is in one theme" % [arch.id, step.skill])
 				seen[step.skill] = true
@@ -71,15 +73,19 @@ func _test_learning() -> void:
 	c.start_as(barb)
 	c.start_fixed_kit(barb)
 	var t := SkillQuests.theme(&"barbarian", "melee")
-	var first: Dictionary = t.steps[0]
+	var free := SkillQuests.skill_of(t.steps[0])
+	var learned_free := SkillQuests.learn_earned(c)
+	_check(free in learned_free and c.knows(free), "a ladder's first Skill comes with the stats, no quest")
+	_check(c.quest_flags.get(SkillQuests.BOOK_NEW, 0) == 0, "a free Skill does not send the guide to the book")
+	var first: Dictionary = t.steps[1]
 	var a := SkillQuests.skill_of(first)
-	_check(SkillQuests.learn_earned(c).is_empty(), "nothing is learned at 0")
+	_check(SkillQuests.learn_earned(c).is_empty(), "nothing more is learned at 0")
 	SkillQuests.add(c, str(t.counter), int(first.count) - 1)
 	_check(SkillQuests.learn_earned(c).is_empty() and not c.knows(a), "one short teaches nothing")
 	SkillQuests.add(c, str(t.counter), 1)
 	var learned := SkillQuests.learn_earned(c)
 	_check(learned == [a] and c.knows(a), "reaching the count teaches the theme's next Skill")
-	_check(SkillQuests.next_step(c, t) == t.steps[1], "the next step moves on")
+	_check(SkillQuests.next_step(c, t) == t.steps[2], "the next step moves on")
 	var back := CharacterSheet.from_dict(c.to_dict())
 	_check(back.knows(a) and SkillQuests.value(back, t) == int(first.count), "the counter and the Skill are saved")
 	_check(SkillQuests.quest_text(t, first).contains(str(int(first.count))), "the quest line names its count")
@@ -153,7 +159,7 @@ func _test_leftovers() -> void:
 		"once met, the trophy names its boss")
 	# Tracker and pointer.
 	var melee := SkillQuests.theme(&"barbarian", "melee")
-	SkillQuests.add(c, str(melee.counter), int(melee.steps[0].count) - 1)
+	SkillQuests.add(c, str(melee.counter), int(melee.steps[1].count) - 1)
 	var line := SkillQuests.tracker_line(c)
 	_check(line.contains("Melee"), "the tracker names the closest Skill quest (%s)" % line)
 	_check(QuestGuide.spot_for(c) != &"book", "no book pointer before a Skill is learned")
@@ -162,7 +168,7 @@ func _test_leftovers() -> void:
 	_check(QuestGuide.spot_for(c) == &"book", "the first Skill a quest teaches points at the book")
 	c.quest_flags.erase(SkillQuests.BOOK_NEW)
 	c.quest_flags[SkillQuests.BOOK_SEEN] = 1
-	SkillQuests.add(c, str(melee.counter), int(melee.steps[1].count))
+	SkillQuests.add(c, str(melee.counter), int(melee.steps[2].count))
 	SkillQuests.learn_earned(c)
 	_check(QuestGuide.spot_for(c) != &"book", "only the first time")
 	# A boss in the fight is met.
@@ -190,7 +196,7 @@ func _test_book() -> void:
 	c.start_as(barb)
 	c.start_fixed_kit(barb)
 	var t := SkillQuests.theme(&"barbarian", "melee")
-	SkillQuests.add(c, str(t.counter), int(t.steps[0].count))
+	SkillQuests.add(c, str(t.counter), int(t.steps[1].count))
 	roster.slots[0] = c
 	roster.save()
 	var chest: GearChest = GearChest.new()
@@ -199,15 +205,25 @@ func _test_book() -> void:
 	chest.next_tab = GearChest.Tab.BOOK
 	chest.open(roster, 0)
 	_check(chest.tab == GearChest.Tab.BOOK, "the lectern opens the Armory on its Skill book")
-	_check(c.knows(SkillQuests.skill_of(t.steps[0])), "opening the book teaches what the counts reached")
+	_check(c.knows(SkillQuests.skill_of(t.steps[1])), "opening the book teaches what the counts reached")
 	var labels: Array = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
-	_check(labels.any(func(s): return s.begins_with("Melee  1/")), "the Melee page lists 1 learned (%s)" % str(labels.slice(0, 8)))
+	_check(labels.any(func(s): return s.begins_with("Melee  2/")), "the Melee page lists 1 learned (%s)" % str(labels.slice(0, 8)))
 	_check("Super forge" in labels, "the book has a Super forge page")
-	chest.picked = SkillQuests.themes(&"barbarian").size()
+	chest.picked = SkillQuests.visible_themes(c).size()
 	chest._refresh(false)
 	labels = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
 	_check(labels.any(func(s): return s.begins_with("[x] ") or s.begins_with("[  ] ") or s.begins_with("Locked: ")),
 		"the forge page shows the equipped Super's modifiers (%s)" % str(labels.slice(0, 12)))
+	# Reveal rules: the book shows a page only for what the character has met.
+	var page_names := SkillQuests.visible_themes(c).map(func(x): return x.name)
+	_check("Melee" in page_names and "Hyperarmor" in page_names and "Bare hands" in page_names, "weapon and class pages show at once (%s)" % str(page_names))
+	_check(not page_names.any(func(n): return n in ["Goblins", "Skeletons", "Boss trophies", "Ascension"]), "race, boss and deed pages wait (%s)" % str(page_names))
+	SkillQuests.add(c, "kills_skeleton", 1)
+	SkillQuests.add(c, "seen_goblin_bomb_king", 1)
+	SkillQuests.add(c, "supers_used", 1)
+	page_names = SkillQuests.visible_themes(c).map(func(x): return x.name)
+	_check(page_names.any(func(n): return n.begins_with("Skeleton")) and not page_names.any(func(n): return n.begins_with("Goblin")), "one skeleton kill opens the Skeleton page only (%s)" % str(page_names))
+	_check("Boss trophies" in page_names and "Ascension" in page_names, "a boss met and a Super used open their pages (%s)" % str(page_names))
 	chest.close()
 	chest.open(roster, 0)
 	_check(chest.tab == GearChest.Tab.EQUIPMENT, "the Armory itself still opens on Equipment")

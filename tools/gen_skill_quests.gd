@@ -75,14 +75,7 @@ func _init() -> void:
 		for a in neutral:
 			if a not in skills:
 				skills.append(a)
-		var by_theme := {}
-		for a in skills:
-			if a in kit:
-				continue
-			var t := theme_of(a)
-			if not by_theme.has(t):
-				by_theme[t] = []
-			by_theme[t].append(a)
+		var by_theme := _assign(skills.filter(func(a): return a not in kit))
 		var form := _form_of(String(arch.id))
 		if form != "":
 			by_theme["form"] = [load(form)]
@@ -100,6 +93,11 @@ func _init() -> void:
 			for i in list.size():
 				minutes += MINUTES[i] if i < MINUTES.size() else LATER_MINUTES
 				var count := FORM_USES if t.id == "form" else _nice(minutes * int(RATES[t.counter]))
+				# The first Skill of a weapon or class ladder needs only its
+				# stats (count 0): a Healing ladder can't start with a quest
+				# that needs a heal you do not have yet.
+				if i == 0 and t.family in ["Weapon", "Class"]:
+					count = 0
 				steps.append({"skill": list[i].resource_path, "count": count})
 			themes.append({"id": t.id, "name": t.name, "family": t.family, "counter": t.counter,
 				"text": t.text, "steps": steps})
@@ -112,21 +110,57 @@ func _init() -> void:
 	quit()
 
 
-## The theme a Skill belongs to: its class unique, else its weapon type.
-static func theme_of(a: ActionData) -> String:
+## Puts each Skill in one theme. A Skill that carries class uniques (or one
+## and a weapon type) may go to any of them; the Skills go in order of their
+## stat requirement, each to the candidate theme with the fewest Skills so far
+## (a tie goes to the class unique), so no theme swallows a pool: a Crusader's
+## 17 Hyperarmor Skills share the ladder with its Melee ones, and a Skill with
+## both Hyperarmor and a heal feeds the Healing ladder too.
+static func _assign(skills: Array) -> Dictionary:
+	var ordered := skills.duplicate()
+	ordered.sort_custom(func(x: ActionData, y: ActionData):
+		var tx := _total(x)
+		var ty := _total(y)
+		return tx < ty if tx != ty else x.resource_path < y.resource_path)
+	var by_theme := {}
+	for a in ordered:
+		var best := ""
+		var best_n := 1 << 30
+		for t in candidates(a):
+			var n := (by_theme[t] as Array).size() if by_theme.has(t) else 0
+			if n < best_n:
+				best_n = n
+				best = t
+		if not by_theme.has(best):
+			by_theme[best] = []
+		by_theme[best].append(a)
+	return by_theme
+
+
+## The themes a Skill may belong to: the class uniques it carries (in the
+## order Hyperarmor, Familiars, Mark, Healing), then its weapon type.
+static func candidates(a: ActionData) -> Array[String]:
+	var out: Array[String] = []
 	var stage := a
 	for n in 6:
 		if stage == null:
 			break
-		if stage.hyperarmor_percent > 0:
-			return "hyperarmor"
-		if stage.projectile != null and stage.projectile.familiar:
-			return "familiar"
-		if stage.mark_percent > 0:
-			return "mark"
-		if stage.heal > 0 or (stage.projectile != null and stage.projectile.heal_pulse > 0):
-			return "heal"
+		if stage.hyperarmor_percent > 0 and "hyperarmor" not in out:
+			out.append("hyperarmor")
+		if stage.projectile != null and stage.projectile.familiar and "familiar" not in out:
+			out.append("familiar")
+		if stage.mark_percent > 0 and "mark" not in out:
+			out.append("mark")
+		if (stage.heal > 0 or (stage.projectile != null and stage.projectile.heal_pulse > 0)) and "heal" not in out:
+			out.append("heal")
 		stage = stage.next_action
+	var w := weapon_theme_of(a)
+	if w != "bare" or out.is_empty():
+		out.append(w)
+	return out
+
+
+static func weapon_theme_of(a: ActionData) -> String:
 	match a.required_class:
 		ActionData.WeaponClass.MELEE:
 			return "melee"
@@ -137,6 +171,11 @@ static func theme_of(a: ActionData) -> String:
 		ActionData.WeaponClass.HOLY:
 			return "holy"
 	return "bare"
+
+
+## The first theme a Skill may belong to (kept for the tools that read it).
+static func theme_of(a: ActionData) -> String:
+	return candidates(a)[0]
 
 
 static func _total(a: ActionData) -> int:
