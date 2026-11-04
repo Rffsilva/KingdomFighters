@@ -69,8 +69,8 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 42 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
-    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
+    <p class="lede">The 48 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
   </header>
   <div class="filter">
     <input id="q" type="search" placeholder="Filter by name, archetype, weapon or keyword" aria-label="Filter skills">
@@ -288,7 +288,7 @@
   </ul>
 </section>
 <section id="project-workflow">
-  <h2>Project workflow <span class="count">5</span></h2>
+  <h2>Project workflow <span class="count">12</span></h2>
   <p class="blurb">Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.</p>
   <ul class="list">
 <li class="skill" data-hay="add-anything the checklist for adding anything new to kingdom fighters (a weapon, armor, skill, archetype, gem, status, buff, race, npc, menu, dungeon theme, drop, sound, setting, tutorial lesson...): its icon, sound, look, text, glossary entry, the other systems that share space with it, online and save compatibility, tests, docs and the to-do list. you build or change something the player can see, hold, fight or choose, alongside the matching create-* skill (or alone when none fits), and before you call the work done, even if the user only asked for &quot;a new x&quot;.">
@@ -316,12 +316,36 @@
   <p class="what">Deploys everything merged on main to the live game server by moving the live branch up to main, then checks the &quot;Deploy game server&quot; run.</p>
   <p class="when"><b>Use when</b> Ricardo asks to deploy, release or push new development to live, or to update the game server.</p>
 </li>
-  </ul>
-</section>
-<section id="other">
-  <h2>Other <span class="count">1</span></h2>
-  <p class="blurb">Skills not yet placed in a group: add them to GROUPS in tools/gen_skills_page.py.</p>
-  <ul class="list">
+<li class="skill" data-hay="pre-merge-check run before merging any kingdom fighters pr that changes code or data: runs the tests that cover the change (and always the server tests for saves, stats or net code), catches dead test functions, and gives the one-line result for the pr. you are about to merge, mark a pr ready, or say a change works.">
+  <div class="head"><code>pre-merge-check</code></div>
+  <p class="what">Run before merging any Kingdom Fighters PR that changes code or data: runs the tests that cover the change (and always the server tests for saves, stats or net code), catches dead test functions, and gives the one-line result for the PR.</p>
+  <p class="when"><b>Use when</b> You are about to merge, mark a PR ready, or say a change works.</p>
+</li>
+<li class="skill" data-hay="ui-shots screenshots a changed kingdom fighters screen at desktop, phone landscape and phone portrait sizes, checks nothing is clipped or off screen and that the pad can reach every control, and attaches the images to the pr. a menu, hud, courtyard stop, card or any visible ui changes, before saying it is fixed.">
+  <div class="head"><code>ui-shots</code></div>
+  <p class="what">Screenshots a changed Kingdom Fighters screen at desktop, phone landscape and phone portrait sizes, checks nothing is clipped or off screen and that the pad can reach every control, and attaches the images to the PR.</p>
+  <p class="when"><b>Use when</b> A menu, HUD, courtyard stop, card or any visible UI changes, before saying it is fixed.</p>
+</li>
+<li class="skill" data-hay="data-sync use before and after touching a kingdom fighters generator or the data it writes (quests, skill quests, super modifiers, transformations, trophy skills, uniques, weapon moves, gear tiers, pools): checks for drift between hand edits and generator output, and lists what must change together. a data file under data/ or a tools/gen_* script is edited.">
+  <div class="head"><code>data-sync</code></div>
+  <p class="what">Use before and after touching a Kingdom Fighters generator or the data it writes (quests, Skill quests, Super modifiers, transformations, trophy Skills, Uniques, weapon moves, gear tiers, pools): checks for drift between hand edits and generator output, and lists what must change together.</p>
+  <p class="when"><b>Use when</b> A data file under data/ or a tools/gen_* script is edited.</p>
+</li>
+<li class="skill" data-hay="docs-sync one pass that keeps kingdom fighters docs and wording consistent after a decision or build: decisions log, design doc, claude.md status, dependency map, and a terminology lint of the diff&#x27;s player-facing strings and docs. ricardo decides something, when a system is built or changed, and before todo-on-close.">
+  <div class="head"><code>docs-sync</code></div>
+  <p class="what">One pass that keeps Kingdom Fighters docs and wording consistent after a decision or build: decisions log, design doc, CLAUDE.md status, dependency map, and a terminology lint of the diff&#x27;s player-facing strings and docs.</p>
+  <p class="when"><b>Use when</b> Ricardo decides something, when a system is built or changed, and before todo-on-close.</p>
+</li>
+<li class="skill" data-hay="balance-pass the kingdom fighters balance procedure, only when ricardo asks for a balance or tuning pass: the stored rules, which sims to run, and a before and after table. never start it on your own. use for &quot;balance&quot;, &quot;tune&quot;, &quot;too strong / too weak&quot;, &quot;numbers feel off&quot;. ">
+  <div class="head"><code>balance-pass</code></div>
+  <p class="what">The Kingdom Fighters balance procedure, only when Ricardo asks for a balance or tuning pass: the stored rules, which sims to run, and a before and after table. Never start it on your own. Use for &quot;balance&quot;, &quot;tune&quot;, &quot;too strong / too weak&quot;, &quot;numbers feel off&quot;.</p>
+  
+</li>
+<li class="skill" data-hay="thread-handoff the standard last reply and pr body for a kingdom fighters thread: attribution, what changed in plain words, checks run and not run, hand-checks left for ricardo, to-do entries. you finish a thread, open a pr, or hand work back.">
+  <div class="head"><code>thread-handoff</code></div>
+  <p class="what">The standard last reply and PR body for a Kingdom Fighters thread: attribution, what changed in plain words, checks run and not run, hand-checks left for Ricardo, to-do entries.</p>
+  <p class="when"><b>Use when</b> You finish a thread, open a PR, or hand work back.</p>
+</li>
 <li class="skill" data-hay="mac-testing how to test kingdom fighters on ricardo&#x27;s mac, where godot 4.7.2 is installed (/opt/homebrew/bin/godot): headless tests, running the real game, screenshots, and what to state in a &quot;done&quot; claim. you finish a change and are about to say it works, fixed or tested, and whenever ricardo asks you to play-test, check or try something.">
   <div class="head"><code>mac-testing</code></div>
   <p class="what">How to test Kingdom Fighters on Ricardo&#x27;s Mac, where Godot 4.7.2 is installed (/opt/homebrew/bin/godot): headless tests, running the real game, screenshots, and what to state in a &quot;done&quot; claim.</p>

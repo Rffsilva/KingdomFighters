@@ -379,6 +379,7 @@ If a tool's input format or output path changes, update: its callers (the table)
 - After adding a `class_name` script: `godot --headless --path . --import` first. Tests clash on shared `user://` files if run in parallel: use a clean user data folder per test.
 - **CI** (`.github/workflows/`): merges to `main` run **no** workflow. `release-web.yml` (on push to `live`) dispatches `deploy-web.yml` (GitHub Pages); `deploy-server.yml` (Fly.io). The test gate runs at release unless the commit carries a `local-tests/<sha>` tag (set by the deploy skill after a green local run). Workflow or export-preset changes: `export_presets.cfg`, `Dockerfile.server`, `fly.toml`, `tools/stamp_build.sh`, `data/build_info.tres`, `tools/web/head_include.html`.
 - **Release** (only when Ricardo says so): see `.claude/skills/deploy-new-development/SKILL.md`. **Every release ends with a pass over this map** (see below).
+- **Check tools for threads** (2026-11-04): `pre-merge-check` (`tools/tests_for_changes.py`, `tools/check_unused_tests.py`), `ui-shots` (`tools/menu_fit_audit.gd`), `data-sync`, `docs-sync`, `balance-pass`, `thread-handoff`; `deploy-new-development` step 0 holds the release gate order.
 - **Skills** (`.claude/skills/`): editing one regenerates the skills page (`gen_skills_page.py`, then republish the Artifact); `add-anything` and the `create-*` skills point at this map and at each other. A mechanic change may change a `create-*` skill's rules.
 
 ---
