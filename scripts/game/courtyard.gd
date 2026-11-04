@@ -50,6 +50,8 @@ const TOUR: KingdomTour = preload("res://data/tutorial/kingdom_tour.tres")
 ## Where the minimap's corner sits on the overlay.
 const MINIMAP_AT := Vector2(1010, 84)
 const CAMERA_FOLLOW := 0.15
+## What the shut Open World gate says (2026-11-04: the mode is coming).
+const OPEN_WORLD_SHUT := "The road beyond the Open World gate opens soon."
 ## Ticks a message (e.g. "Use the door") stays on screen.
 const MESSAGE_TICKS := 150
 ## Ticks between looks at the quests (10 seconds).
@@ -324,6 +326,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_weapon_master
 		&"book":
 			return LAYOUT.spawn_book
+		&"open_world":
+			return LAYOUT.spawn_open_world
 		&"hall":
 			return LAYOUT.hall_arrival
 		&"door":
@@ -499,6 +503,8 @@ func use_spot(id: StringName) -> void:
 			_say("The marks are for duels online: go through the Online gate." if id.begins_with("duel") else "Marks are for duels online. The Pit Marshal starts a duel on a second gamepad here.")
 		&"stands":
 			_say("The stands are for watching duels: go through the Online door.")
+		&"open_world":
+			_use_open_world()
 		&"armory", &"book":
 			# The courtyard (and the touch controls) wait while the chest is open.
 			# The Skill book's lectern opens the Armory on its book.
@@ -546,6 +552,12 @@ func use_spot(id: StringName) -> void:
 			character.note_quest("met_helper")
 			helper.sheet = character
 			helper.open()
+
+
+## The Open World gate: the mode isn't built yet (docs/todo.md), so the
+## gate stays shut and says so. A later thread opens it here.
+func _use_open_world() -> void:
+	_say(OPEN_WORLD_SHUT)
 
 
 ## The Survive door's run starts (after the loadout card, if it showed).
@@ -1217,6 +1229,8 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Helper"
 		&"weapon_master":
 			return "Speak to the Weapon Master"
+		&"open_world":
+			return "The Open World gate: coming soon" if not LAYOUT.open_world_open else "Take the road out"
 		&"duel0", &"duel1", &"pit0", &"pit1":
 			return "Duel mark P%d" % (CourtyardLayout.duel_mark_of(id) + 1)
 		&"stands":
