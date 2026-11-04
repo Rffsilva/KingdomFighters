@@ -54,6 +54,13 @@ var counts := {}
 var _serial := -1
 ## Target -> the id of the Super whose hit was the player's last on it ("" for another move).
 var _last_hit := {}
+## Super casts started this run, the cast whose hit was the player's last on
+## each target, the kills of each cast, and the most one cast defeated
+## (`best:super_cast_kills`, a feat).
+var _super_cast := 0
+var _last_cast := {}
+var _cast_kills := {}
+var best_cast_kills := 0
 ## Target -> whether the player's last hit on it was the Combo chain's last hit.
 var _last_chain := {}
 ## What the run counted in all, never cleared by save_into (for the bests).
@@ -123,6 +130,7 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 		if f.action.is_gauge_move and ids.get(f.action.id, &"") == f.action.id:
 			_add(f.action.id, 0)
 			_count("supers_used", 1)
+			_super_cast += 1
 			_count("cast:%s" % f.action.id, 1)
 		elif f.action.is_special and skills.get(f.action.id, null) == f.action:
 			_count("specials_cast", 1)
@@ -166,6 +174,8 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 				_count_multi(f, action, t, sim.tick)
 				var sup: StringName = ids.get(action, &"")
 				_last_hit[t] = sup
+				if sup != &"":
+					_last_cast[t] = _super_cast
 				if sup != &"" and foe.stats.is_boss():
 					if int(counts.get(sup, [0, 0, 0])[2]) == 0:
 						_add(sup, 2)
@@ -197,10 +207,18 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 				var sup: StringName = _last_hit.get(t, &"")
 				if sup != &"" and t != me:
 					_add(sup, 1)
+					_count("super_kills", 1)
+					# The most enemies one Super cast defeated (a feat).
+					var cast: int = _last_cast.get(t, -1)
+					_cast_kills[cast] = int(_cast_kills.get(cast, 0)) + 1
+					best_cast_kills = maxi(best_cast_kills, int(_cast_kills[cast]))
+					if _cast_kills.size() > 8:
+						_cast_kills = {cast: _cast_kills[cast]}
 				if _last_chain.get(t, false) and t != me:
 					_count("chain_kills", 1)
 				_last_hit.erase(t)
 				_last_chain.erase(t)
+				_last_cast.erase(t)
 	for i in sim.fighters.size():
 		_was_stunned[i] = sim.fighters[i].status == FighterState.Status.HITSTUN
 
@@ -294,11 +312,15 @@ func _count_hit(f: FighterState, skill: ActionData) -> void:
 	if w == null or w.id == &"fists":
 		_count("hits_bare", 1)
 		return
+	# A two-type weapon (a Flail is Melee and Holy) counts for both its types
+	# (Ricardo, 2026-11-04).
+	var typed := false
 	for c in TYPE_COUNTERS:
 		if w.has_type(c):
 			_count(TYPE_COUNTERS[c], 1)
-			return
-	_count("hits_bare", 1)
+			typed = true
+	if not typed:
+		_count("hits_bare", 1)
 
 
 ## An enemy of `f` defeated (by anyone: a kill counts for the whole party):
@@ -337,7 +359,7 @@ func _add(id: StringName, what: int) -> void:
 ## Adds the counts to `sheet`'s quest flags (SuperMods.counter keys). True
 ## when something was counted.
 func save_into(sheet: CharacterSheet) -> bool:
-	if sheet == null or (counts.is_empty() and quest_counts.is_empty()):
+	if sheet == null or (counts.is_empty() and quest_counts.is_empty() and best_cast_kills == 0):
 		return false
 	for counter in quest_counts:
 		SkillQuests.add_share(sheet, counter, int(quest_counts[counter]), share_of(counter))
@@ -350,6 +372,10 @@ func save_into(sheet: CharacterSheet) -> bool:
 		var key := SkillQuests.PREFIX + "best:" + str(counter)
 		if best > int(sheet.quest_flags.get(key, 0)):
 			sheet.quest_flags[key] = best
+	# One Super cast is one cast, whatever the mode's share.
+	var cast_key := SkillQuests.PREFIX + "best:super_cast_kills"
+	if best_cast_kills > int(sheet.quest_flags.get(cast_key, 0)):
+		sheet.quest_flags[cast_key] = best_cast_kills
 	learned.append_array(SkillQuests.learn_earned(sheet))
 	var keys := ["super_use", "super_kill", "super_boss"]
 	for id in counts:

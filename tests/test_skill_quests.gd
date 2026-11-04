@@ -22,6 +22,7 @@ func _init() -> void:
 	_test_learning()
 	_test_tally()
 	_test_new_counters()
+	_test_settled()
 	_test_leftovers()
 	_test_book.call_deferred()
 
@@ -307,6 +308,60 @@ func _test_new_counters() -> void:
 	t2.save_into(c)
 	_check(int(c.quest_flags.get("skillq:best:perfect_parries", 0)) == 1 and int(c.quest_flags.get("skillq:guards", 0)) == 3,
 		"the run's counts and bests go into the character (%s)" % str(c.quest_flags))
+
+
+## The leftovers settled 2026-11-04 (Ricardo): a two-type weapon counts for
+## both its types, level steps are milestones, and the two feats of their own
+## (one Super's kills, floors cleared without falling) are asked where they fit.
+func _test_settled() -> void:
+	var player: FighterStats = BASE.duplicate()
+	player.weapon = load("res://data/weapons/sacred_mace/sacred_mace.tres")
+	player.off_hand = null
+	var dummy: FighterStats = DUMMY.duplicate()
+	dummy.ai_attack_interval = 0
+	var sim := CombatSim.new(CONFIG)
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	sim.add_fighter(dummy, Vector2i(player.body_radius + dummy.body_radius + 20, 0), 4)
+	var tally := SuperTally.new()
+	tally.enabled = true
+	for i in 90:
+		var input := SimInput.new()
+		input.normal = i % 30 == 0
+		sim.step([input, SimInput.new()])
+		tally.observe(sim, 0, sim.events)
+	var q := tally.quest_counts
+	_check(int(q.get("hits_melee", 0)) >= 1 and int(q.get("hits_holy", 0)) == int(q.get("hits_melee", 0)),
+		"a Melee and Holy weapon's hits count for both types (%s)" % str(q))
+	# One Super cast's kills: the best is kept in full, whatever the share.
+	var c := CharacterSheet.new()
+	c.archetype = &"barbarian"
+	var run := SuperTally.new()
+	run.share_percent = SuperTally.SURVIVOR_SHARE
+	run.best_cast_kills = 7
+	run.save_into(c)
+	_check(int(c.quest_flags.get("skillq:best:super_cast_kills", 0)) == 7, "the most one Super cast defeated is saved (%s)" % str(c.quest_flags))
+	var low := 99
+	var super_feats := 0
+	var floor_feats := 0
+	var purposes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/skill_purposes.json")).skills
+	for t in SkillQuests.themes(&"barbarian"):
+		if not t.family in ["Weapon", "Class"]:
+			continue
+		for step in t.steps:
+			if step.has("level"):
+				low = mini(low, int(step.level))
+			var counter := str(step.get("counter", ""))
+			if counter == "best:super_cast_kills":
+				super_feats += 1
+				var a := SkillQuests.skill_of(step)
+				_check(not a.is_special and str(purposes.get(a.resource_path, "")) in ["crowd", "burst"],
+					"%s: one Super's kills are asked for a crowd clear or burst Super" % t.id)
+				_check(SkillQuests.quest_text(t, step).begins_with("Defeat "), "its line reads well (%s)" % SkillQuests.quest_text(t, step))
+			if counter == "floors_clean":
+				floor_feats += 1
+				_check(str(step.kind) == "feat" and SkillQuests.quest_text(t, step).ends_with("without falling"), "%s: a clean floor feat (%s)" % [t.id, SkillQuests.quest_text(t, step)])
+	_check(low >= 6, "no level step asks for less than level 6 (%d)" % low)
+	_check(super_feats >= 1 and floor_feats >= 1, "both feats are asked somewhere (%d, %d)" % [super_feats, floor_feats])
 
 
 ## Equipping from the book, the hidden boss hints, the tracker line, the
