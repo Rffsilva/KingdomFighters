@@ -75,6 +75,7 @@ func _test_data() -> void:
 func _test_learning() -> void:
 	var c := CharacterSheet.new()
 	c.archetype = &"barbarian"
+	SkillQuests.learn_earned(c) # the ladders' stat-only first Skills come first
 	SkillQuests.add(c, "kills_goblin", 99)
 	_check(SkillQuests.learn_earned(c).is_empty(), "99 goblins teach nothing yet")
 	SkillQuests.add(c, "kills_goblin", 1)

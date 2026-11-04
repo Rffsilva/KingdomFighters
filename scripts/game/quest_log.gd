@@ -266,7 +266,8 @@ func _fill_skills() -> void:
 	for r in rows:
 		var t: Dictionary = r.theme
 		var b := Button.new()
-		b.text = "%s  %s   %d / %d" % ["◆", t.name, mini(int(r.have), int(r.step.count)), int(r.step.count)]
+		var progress := SkillQuests.progress_text(sheet, t, r.step)
+		b.text = "%s  %s   %s" % ["◆", t.name, progress if progress != "" else str(r.step.get("text", ""))]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(0, 36)
 		b.focus_entered.connect(_show_skill.bind(r))
@@ -297,8 +298,8 @@ func _show_skill(r: Dictionary) -> void:
 		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
 		"The Skill book (the lectern in the courtyard) shows every theme."]
 	_detail.text = "\n".join(lines)
-	_bar.visible = true
-	_bar.max_value = int(r.step.count)
+	_bar.visible = int(r.step.count) > 0
+	_bar.max_value = maxi(1, int(r.step.count))
 	_bar.value = mini(int(r.have), int(r.step.count))
 	_track.visible = true
 	_track.text = "Runs on its own"
