@@ -57,6 +57,8 @@ var _cards_root: Control
 var _cards_row: HBoxContainer
 var _cards_title: Label
 var _hand: Array[Dictionary] = []
+var _nav := CardNav.new()
+var _cards_locked := false
 var _pause_root: Control
 var _resume: Button
 var _reveal: ChestReveal
@@ -179,7 +181,10 @@ func _physics_process(_delta: float) -> void:
 				leave()
 		_overlay.queue_redraw()
 		return
-	if _cards_root.visible or _pause_root.visible or _reveal.visible:
+	if _cards_root.visible:
+		_card_input()
+		return
+	if _pause_root.visible or _reveal.visible:
 		return
 	run.step()
 	sim.step([bindings.sim_input(bindings.poll())] as Array[SimInput])
@@ -259,7 +264,7 @@ func _build_cards() -> void:
 	_cards_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(_cards_row)
 	var hint := Label.new()
-	hint.text = "Pick one  (%s)" % bindings.use_names()
+	hint.text = "Left / right to choose, %s to pick" % bindings.use_names()
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.modulate = Color(STYLE.bone, 0.7)
 	column.add_child(hint)
@@ -275,7 +280,7 @@ func _show_cards() -> void:
 	for child in _cards_row.get_children():
 		child.queue_free()
 	_cards_title.text = "Run level %d" % (run.run_level - run.levels_waiting + 1)
-	var first: Button = null
+	_nav.reset()
 	for k in _hand.size():
 		var card: Dictionary = _hand[k]
 		var b := Button.new()
@@ -296,16 +301,49 @@ func _show_cards() -> void:
 		# No press counts for a moment, so a player mashing in the fight
 		# never picks a card by accident (2026-11-03).
 		b.disabled = true
+		# The highlight is the scene's own (CardNav), not Godot's focus, so
+		# Enter never presses a button a second time.
+		b.focus_mode = Control.FOCUS_NONE
 		_cards_row.add_child(b)
-		if first == null:
-			first = b
+	_cards_locked = true
 	_cards_root.visible = true
-	first.grab_focus()
+	_highlight()
 	get_tree().create_timer(CARD_LOCKOUT_TICKS / 60.0).timeout.connect(_unlock_cards)
+
+
+## Left and right move the highlight, Interact picks it.
+func _card_input() -> void:
+	var chosen := _nav.update(bindings, bindings.poll(), _hand.size())
+	_highlight()
+	if chosen and not _cards_locked:
+		pick_card(_nav.index)
+
+
+## The highlighted card gets a bright border and the others dim.
+func _highlight() -> void:
+	var k := 0
+	for child in _cards_row.get_children():
+		if not child is Button or child.is_queued_for_deletion():
+			continue
+		var on: bool = k == _nav.index
+		child.modulate = Color.WHITE if on else Color(1, 1, 1, 0.6)
+		for name in ["normal", "hover", "pressed", "disabled"]:
+			if on:
+				var box := StyleBoxFlat.new()
+				box.bg_color = Color(STYLE.void_color, 0.9).lightened(0.12)
+				box.border_color = STYLE.grace
+				box.set_border_width_all(4)
+				box.set_corner_radius_all(6)
+				box.set_content_margin_all(12)
+				child.add_theme_stylebox_override(name, box)
+			else:
+				child.remove_theme_stylebox_override(name)
+		k += 1
 
 
 ## The cards answer presses again once the lockout is over.
 func _unlock_cards() -> void:
+	_cards_locked = false
 	for child in _cards_row.get_children():
 		if child is Button:
 			child.disabled = false

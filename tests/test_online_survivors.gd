@@ -472,9 +472,17 @@ func _scenes() -> void:
 	scene._overlay.queue_redraw()
 	await process_frame
 	# A hand on screen: the cards show at the bottom and a pick goes in the input.
-	current.game.run.waiting[0] = 1
-	guest_run.game.run.waiting[0] = 1
-	for k in 4:
+	# Both games get the level on the same game frame (they pause from there).
+	var target := 0
+	var given := [false, false]
+	target = maxi(current.session.frame, guest_run.session.frame) + 3
+	for k in 16:
+		if not given[0] and current.session.frame == target:
+			current.game.run.waiting[0] = 1
+			given[0] = true
+		if not given[1] and guest_run.session.frame == target:
+			guest_run.game.run.waiting[0] = 1
+			given[1] = true
 		net.tick += 1
 		guest.link.poll()
 		guest.link.idle_tick()
@@ -492,9 +500,16 @@ func _scenes() -> void:
 		scene._physics_process(1.0 / 60.0)
 	_check(current.game.hands[0].is_empty() and not scene._hand_box.visible, "a click on a card picks it")
 	# The next run level shows a hand again.
-	current.game.run.waiting[0] = 1
-	guest_run.game.run.waiting[0] = 1
-	for k in 4:
+	# Both games get the level on the same game frame (they pause from there).
+	target = maxi(current.session.frame, guest_run.session.frame) + 3
+	given = [false, false]
+	for k in 16:
+		if not given[0] and current.session.frame == target:
+			current.game.run.waiting[0] = 1
+			given[0] = true
+		if not given[1] and guest_run.session.frame == target:
+			guest_run.game.run.waiting[0] = 1
+			given[1] = true
 		net.tick += 1
 		guest.link.poll()
 		guest.link.idle_tick()
