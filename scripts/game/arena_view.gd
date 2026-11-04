@@ -1112,28 +1112,44 @@ func _draw_timing(i: int, f: FighterState, feet: Vector2) -> void:
 ## during startup, or the ring where a bomb will burst.
 func _draw_timing_projectile(f: FighterState, progress: float, fill: Color, edge: Color) -> void:
 	var data := f.action.projectile
-	var dir := Facing.VECTORS[f.facing]
-	var unit := CombatSim.UNITS_PER_PX / Facing.SCALE
+	var at := timing_projectile_points(f)
 	if data.burst_radius > 0:
-		var distance := CombatSim.spawn_distance_of(f.stats, data) + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
-		var ground := to_screen(f.pos + dir * distance * unit)
-		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		draw_set_transform(to_screen(at.burst), 0.0, Vector2(1.0, Y_SCALE))
 		draw_circle(Vector2.ZERO, float(data.burst_radius) * progress, fill)
 		draw_arc(Vector2.ZERO, float(data.burst_radius), 0.0, TAU, 48, edge, 2.0)
 		draw_set_transform(Vector2.ZERO)
 		return
-	var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND - f.stats.radius()
-	var side := Vector2i(-dir.y, dir.x)
-	var start := f.pos + dir * f.stats.radius() * unit
-	var tip := start + dir * length * unit
+	var start: Vector2i = at.start
+	var tip: Vector2i = at.tip
+	var offset: Vector2i = at.offset
 	var reach := start + Vector2i(Vector2(tip - start) * progress)
-	var offset := side * data.radius * unit
 	draw_colored_polygon(PackedVector2Array([to_screen(start - offset), to_screen(reach - offset),
 		to_screen(reach + offset), to_screen(start + offset)]), fill)
 	var outline := PackedVector2Array([to_screen(start - offset), to_screen(tip - offset),
 		to_screen(tip + offset), to_screen(start + offset)])
 	outline.append(outline[0])
 	draw_polyline(outline, edge, 2.0)
+
+
+## Where the timing overlay of `f`'s projectile move sits, in sim units: a bomb's
+## {"burst"} ring centre, or the lane's {"start", "tip"} and its half width
+## {"offset"}. Multiplies before dividing, the way the sim places projectiles
+## (UNITS_PER_PX / Facing.SCALE alone is 0 in integers).
+static func timing_projectile_points(f: FighterState) -> Dictionary:
+	var data := f.action.projectile
+	var dir := Facing.VECTORS[f.facing]
+	if data.burst_radius > 0:
+		var distance := CombatSim.spawn_distance_of(f.stats, data) + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
+		return {"burst": _along(f.pos, dir, distance)}
+	var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND - f.stats.radius()
+	var start := _along(f.pos, dir, f.stats.radius())
+	return {"start": start, "tip": _along(start, dir, length),
+		"offset": _along(Vector2i.ZERO, Vector2i(-dir.y, dir.x), data.radius)}
+
+
+## `from` moved `px` pixels along `dir` (Facing.SCALE long), in sim units.
+static func _along(from: Vector2i, dir: Vector2i, px: int) -> Vector2i:
+	return from + dir * px * CombatSim.UNITS_PER_PX / Facing.SCALE
 
 
 ## A bomb (ProjectileData.burst_radius): a dark ball with a spitting fuse,

@@ -187,6 +187,25 @@ func _init() -> void:
 	_check(not hv._hud_covered(), "the player behind its own bars does not fade them")
 	hv.free()
 
+	# The timing overlay of a projectile move sits where the projectile goes,
+	# not on the caster's feet (UNITS_PER_PX / Facing.SCALE was integer 0).
+	sim = _sim(PLAYER)
+	var caster := sim.fighters[0]
+	caster.facing = 0
+	caster.action = preload("res://data/bosses/bomb_king/bomb_line.tres")
+	var bomb: ProjectileData = caster.action.projectile
+	var at := ArenaView.timing_projectile_points(caster)
+	var want: Vector2i = caster.pos + Facing.VECTORS[0] * CombatSim.spawn_distance_of(caster.stats, bomb) * CombatSim.UNITS_PER_PX / Facing.SCALE
+	_check(bomb.burst_radius > 0 and bomb.speed == 0, "the Bomb Line is a standing bomb")
+	_check(at.burst == want and at.burst != caster.pos, "the bomb's ring is where it lands: %s, want %s" % [at.burst, want])
+	caster.action = preload("res://data/specials/fireball.tres")
+	at = ArenaView.timing_projectile_points(caster)
+	_check(not caster.action.has_melee_hitbox(), "the Fireball is a pure projectile move")
+	_check((at.tip - caster.pos).length() > (at.start - caster.pos).length() and at.start != caster.pos,
+		"the Fireball's lane runs away from the caster: %s to %s" % [at.start, at.tip])
+	_check(at.offset != Vector2i.ZERO, "and has a width: %s" % at.offset)
+	_check((at.tip - caster.pos).length() > 100 * CombatSim.UNITS_PER_PX, "and reaches past 100 px: %s" % at.tip)
+
 	if _failures.is_empty():
 		print("test_combat_feedback: all passed")
 		quit(0)
