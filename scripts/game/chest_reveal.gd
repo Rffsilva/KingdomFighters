@@ -5,6 +5,7 @@ extends Control
 ## jewels and gems as tiles with the name of the focused one, the gold, the
 ## pieces that were sold because the Armory was full, and the XP the
 ## run gave. Shown over the courtyard, which waits behind it.
+## Opens with Continue focused (A / Enter / E leaves); the tiles are above it.
 ## Gamepad: D-pad or stick, A to press. Keyboard: arrows or WASD, Enter.
 ## Touch: tap.
 
@@ -114,7 +115,6 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 	_focus = Label.new()
 	_focus.custom_minimum_size = Vector2(0, 44)
 	_focus.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var first: Button = null
 	var grid := GridContainer.new()
 	grid.columns = PIECE_COLUMNS
 	grid.add_theme_constant_override("h_separation", 8)
@@ -134,19 +134,16 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 		if sold:
 			t.modulate = Color(1, 1, 1, 0.45)
 		grid.add_child(t)
-		first = first if first else t
 	for k in loot.jewels.size():
 		if loot.jewels[k] > 0:
 			var t := ItemTile.of_jewel(k, loot.jewels[k], "", GEM_TILE)
 			_note(t, "%s x%d" % [JEWEL_NAMES[k], loot.jewels[k]])
 			grid.add_child(t)
-			first = first if first else t
 	for code in loot.gems.size():
 		if loot.gems[code] > 0:
 			var t := ItemTile.of_gem(GEMS, code, loot.gems[code], "", GEM_TILE)
 			_note(t, "%s x%d\n%s" % [GEMS.name_of(code), loot.gems[code], GEMS.text_of(code)])
 			grid.add_child(t)
-			first = first if first else t
 	_column.add_child(_focus)
 	var gold := "%d gold" % result.gold
 	if not result.sold.is_empty():
@@ -162,9 +159,10 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 	if lesson != "":
 		_text("Lesson: " + lesson, STYLE.grace)
 	var done := _button("Continue", func(): close())
-	(first if first else done).grab_focus()
-	if first:
-		_focus.text = first.get_meta("note", "")
+	# Focus starts on Continue, so Interact (E / Enter / A) leaves right away;
+	# up reaches the tiles, whose names show on the focus line.
+	done.grab_focus()
+	done.focus_entered.connect(func(): _focus.text = "")
 
 
 func _note(tile: ItemTile, text: String) -> void:

@@ -8,6 +8,7 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const GLADIATOR: FighterStats = preload("res://data/presets/gladiator_colosseum_halberd.tres")
 const CLERIC: FighterStats = preload("res://data/presets/cleric_penitent_lash.tres")
 const WIZARD: FighterStats = preload("res://data/presets/wizard_wand.tres")
+const ArenaView := preload("res://scripts/game/arena_view.gd")
 
 var _failures: Array[String] = []
 
@@ -45,6 +46,7 @@ func _init() -> void:
 	_check(sim.fighters[0].stats.total_defense(sim.rules) == 0
 		and DefenseReadout.chips(sim, sim.fighters[0]).all(func(c): return c.kind != DefenseReadout.Kind.ARMOR),
 		"and no Armor chip without Plate")
+	_test_barrier_text()
 
 	if _failures.is_empty():
 		print("test_defense_readout: all passed")
@@ -53,6 +55,25 @@ func _init() -> void:
 		for m in _failures:
 			print("FAILED: ", m)
 		quit(1)
+
+
+## The Barrier value on the Health bar never sits on the bar's label: the
+## player's "Health" keeps its place, a long Race Fighter name pushes it right
+## of the bar, and it stays on screen at the opponent's corner (x 940).
+func _test_barrier_text() -> void:
+	var font := ThemeDB.fallback_font
+	for case in [[Vector2(20, 20), "Health"], [Vector2(940, 20), "Zel'thara Cindermind"],
+			[Vector2(940, 20), "Sir Vael Hollowheart"], [Vector2(940, 20), "Goblin Grunt"], [Vector2(940, 20), "Brigand"]]:
+		var pos: Vector2 = case[0]
+		var label := ArenaView.bar_text(case[1], 1234, 1234)
+		var barrier := "Barrier 1230"
+		var at := ArenaView.barrier_text_pos(pos, label, barrier, font)
+		var label_rect := ArenaView.bar_text_rect(pos, label, font)
+		var barrier_rect := ArenaView.barrier_text_rect(at, barrier, font)
+		_check(not label_rect.intersects(barrier_rect), "the Barrier value clears the label '%s' (%s vs %s)" % [label, label_rect, barrier_rect])
+		_check(barrier_rect.end.x <= 1280.0, "...and stays on screen (%s)" % barrier_rect)
+	var plain := ArenaView.barrier_text_pos(Vector2(20, 20), ArenaView.bar_text("Health", 230, 230), "Barrier 230", font)
+	_check(plain == Vector2(20 + ArenaView.BARRIER_TEXT_X, 34), "the player's Barrier value keeps its place on the bar (%s)" % plain)
 
 
 func _sim(stats: FighterStats) -> CombatSim:
