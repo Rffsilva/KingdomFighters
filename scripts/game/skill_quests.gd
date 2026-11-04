@@ -32,7 +32,9 @@ static func data() -> Dictionary:
 
 ## The themes of `archetype` (dictionaries: id, name, family, counter, text, steps).
 static func themes(archetype: StringName) -> Array:
-	return data().get(String(archetype), [])
+	var out: Array = data().get("all", []).duplicate()
+	out.append_array(data().get(String(archetype), []))
+	return out
 
 
 ## The themes `sheet` can see in the Skill book, the quest log and the tracker.
@@ -46,16 +48,27 @@ static func themes(archetype: StringName) -> Array:
 ## Reaching a count still teaches its Skill whether it is shown or not.
 static func visible_themes(sheet: CharacterSheet) -> Array:
 	var out := []
+	var p := sheet.fighter_stats()
 	for t in themes(sheet.archetype):
-		if is_visible(sheet, t):
+		if is_visible(sheet, t, p):
 			out.append(t)
 	return out
 
 
-static func is_visible(sheet: CharacterSheet, t: Dictionary) -> bool:
+## Whether `t` is shown to `sheet`. A weapon or class ladder shows once the
+## character's stats meet its first Skill (you see no quests for stats you do
+## not have; quests are not locked by archetype), and a ladder that asks for no
+## stats once the one before it is learned.
+static func is_visible(sheet: CharacterSheet, t: Dictionary, p: FighterStats = null) -> bool:
 	match str(t.family):
 		"Weapon", "Class":
-			return true
+			var a := skill_of(t.steps[0])
+			if a != null and sheet.knows(a):
+				return true
+			if t.has("after"):
+				var before := theme(sheet.archetype, str(t.after))
+				return not before.is_empty() and next_step(sheet, before).is_empty()
+			return a != null and CharacterSheet.meets(a, p if p != null else sheet.fighter_stats())
 		"Boss":
 			for key in sheet.quest_flags:
 				if str(key).begins_with(PREFIX + "seen_") and int(sheet.quest_flags[key]) > 0:
@@ -80,7 +93,15 @@ static func theme(archetype: StringName, id: String) -> Dictionary:
 
 ## How far `sheet` is on a theme's counter.
 static func value(sheet: CharacterSheet, t: Dictionary) -> int:
-	return int(sheet.quest_flags.get(PREFIX + str(t.counter), 0))
+	return int(sheet.quest_flags.get(counter_key(t), 0))
+
+
+## The flag a ladder counts in: its own for a weapon or class ladder (it counts
+## only while it is shown), else the shared counter.
+static func counter_key(t: Dictionary) -> String:
+	if t.get("own", false):
+		return "%s%s@%s" % [PREFIX, t.counter, t.id]
+	return PREFIX + str(t.counter)
 
 
 ## How far `sheet` is on a step: its own counter when it has one (a boss
@@ -138,6 +159,8 @@ static func closest(sheet: CharacterSheet) -> Dictionary:
 			var a := skill_of(step)
 			if a == null or sheet.knows(a) or not met(sheet, step):
 				continue
+			if int(step.count) == 0:
+				break # a stats or level lock: nothing to count
 			var have := step_value(sheet, t, step)
 			var share := mini(have, int(step.count)) * 1000 / maxi(1, int(step.count))
 			if share > best_share:
@@ -192,8 +215,13 @@ static func equip(sheet: CharacterSheet, a: ActionData, p: FighterStats, last :=
 static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 	var out: Array[ActionData] = []
 	var earned := false
+	var p := sheet.fighter_stats()
 	for t in themes(sheet.archetype):
+		if t.family in ["Weapon", "Class"] and not is_visible(sheet, t, p):
+			continue
 		for step in t.steps:
+			if step.has("level") and sheet.level < int(step.level):
+				break
 			if step_value(sheet, t, step) < int(step.count):
 				if step.has("counter"):
 					continue
@@ -230,5 +258,22 @@ static func add_share(sheet: CharacterSheet, counter: String, n: int, percent: i
 
 ## Adds `n` to a counter of `sheet`.
 static func add(sheet: CharacterSheet, counter: String, n: int) -> void:
-	if n > 0:
-		sheet.quest_flags[PREFIX + counter] = int(sheet.quest_flags.get(PREFIX + counter, 0)) + n
+	if n <= 0:
+		return
+	sheet.quest_flags[PREFIX + counter] = int(sheet.quest_flags.get(PREFIX + counter, 0)) + n
+	# The shown ladders on this counter count it too.
+	var p: FighterStats = null
+	for t in themes(sheet.archetype):
+		if t.get("own", false) and str(t.counter) == counter:
+			if p == null:
+				p = sheet.fighter_stats()
+			if is_visible(sheet, t, p):
+				var key := counter_key(t)
+				sheet.quest_flags[key] = int(sheet.quest_flags.get(key, 0)) + n
+
+
+## "120 / 200" for a quest step, "" for one that is only stat or level locked.
+static func progress_text(sheet: CharacterSheet, t: Dictionary, step: Dictionary) -> String:
+	if int(step.count) == 0:
+		return ""
+	return "%d / %d" % [mini(step_value(sheet, t, step), int(step.count)), int(step.count)]

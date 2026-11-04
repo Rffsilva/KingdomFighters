@@ -1092,8 +1092,12 @@ func _book_page(p: FighterStats) -> Button:
 			box.bg_color = part[1]
 			box.set_corner_radius_all(4)
 			bar.add_theme_stylebox_override(part[0], box)
-		_small("Next: %s.  %d / %d" % [SkillQuests.quest_text_for(sheet, t, next), have, int(next.count)])
-		_list.add_child(bar)
+		var progress := SkillQuests.progress_text(sheet, t, next)
+		_small("Next: %s.%s" % [SkillQuests.quest_text_for(sheet, t, next), ("  " + progress) if progress != "" else ""])
+		if int(next.count) > 0:
+			_list.add_child(bar)
+		else:
+			bar.free()
 	var first: Button = null
 	var grid := _choice_grid()
 	var shown_next := false
@@ -1119,8 +1123,9 @@ func _book_page(p: FighterStats) -> Button:
 			shown_next = true
 			tile = ItemTile.of_skill(a, a.display_name, CHOICE_TILE)
 			tile.icon_view.set_flags(true, false, false)
-			text = _skill_text(a, "To learn it: %s (%d / %d)." % [SkillQuests.quest_text_for(sheet, t, step),
-				SkillQuests.step_value(sheet, t, step), int(step.count)], p)
+			var progress := SkillQuests.progress_text(sheet, t, step)
+			text = _skill_text(a, "To learn it: %s%s." % [SkillQuests.quest_text_for(sheet, t, step),
+				(" (" + progress + ")") if progress != "" else ""], p)
 		else:
 			tile = ItemTile.of_skill(null, "A %s Skill to come" % t.name, CHOICE_TILE)
 			text = "A %s Skill to come\n%s to learn it." % [t.name, SkillQuests.quest_text_for(sheet, t, step)]
