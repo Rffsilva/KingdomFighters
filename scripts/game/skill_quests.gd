@@ -1,14 +1,21 @@
 class_name SkillQuests
 extends RefCounted
 ## Skill quests (skill rework 2 step 4, docs/design/skill-rework.md sections 4
-## and 11; numbers Proposed): every Skill past the starting kit is learned by
-## a theme's quest. A theme (Melee, Ranged, Magic, Holy, Bare hands, or a class
-## unique: Hyperarmor, Familiars, Mark, Healing) is a chain of the archetype's
-## Skills in order of their stat requirement, each learned when the theme's
-## counter reaches its count (data/skill_quests.json, written by
-## tools/gen_skill_quests.gd). The counters live in the character's
-## quest_flags as "skillq:<counter>", fed by SuperTally in dungeons and
-## Survivor runs. They run on their own: no need to take them at the Helper.
+## and 11; reworded and recounted by Skill quests v3, docs/design/skill-quests.md;
+## numbers Proposed): every Skill past the starting kit is learned by a theme's
+## quest. A theme (Melee, Ranged, Magic, Holy, Bare hands, or a class unique:
+## Hyperarmor, Familiars, Mark, Healing) is a ladder of Skills in order of their
+## stat requirement. Each step has its own kind (data/skill_quests.json,
+## written by tools/gen_skill_quests.gd): its stats, a level, a count of
+## something the player does (its `counter`: hits with the Skill just learned,
+## Perfect parries, Combo chains, Health healed...) or a feat, the best of one
+## run (`best:<counter>`). A step only asks for what the character can already
+## do: the universal kit or what an earlier step of the ladder taught
+## (`needs`, checked by `needs_of` and tests/test_skill_quests.gd). The
+## counters live in the character's quest_flags as "skillq:<counter>", fed by
+## SuperTally in dungeons, Survivor runs and the Duel Pit; a ladder's own steps
+## count in "skillq:<counter>@<ladder>" from the moment it is shown. They run
+## on their own: no need to take them at the Helper.
 
 const PATH := "res://data/skill_quests.json"
 const PREFIX := "skillq:"
@@ -110,12 +117,113 @@ static func counter_key(t: Dictionary) -> String:
 	return PREFIX + str(t.counter)
 
 
-## How far `sheet` is on a step: its own counter when it has one (a boss
-## trophy), else its theme's.
+## How far `sheet` is on a step: its own counter when it has one (a ladder's
+## step counts in the ladder's own key, a feat or a boss trophy in the shared
+## one), else its theme's.
 static func step_value(sheet: CharacterSheet, t: Dictionary, step: Dictionary) -> int:
 	if step.has("counter"):
-		return int(sheet.quest_flags.get(PREFIX + str(step.counter), 0))
+		return int(sheet.quest_flags.get(step_key(t, step), 0))
 	return value(sheet, t)
+
+
+## The flag a step counts in.
+static func step_key(t: Dictionary, step: Dictionary) -> String:
+	var c := str(step.counter)
+	if t.get("own", false) and not c.begins_with("best:"):
+		return "%s%s@%s" % [PREFIX, c, t.id]
+	return PREFIX + c
+
+
+## Whether a theme's steps are learned in order (every ladder; the Boss
+## trophies are learned in any order, each by its own boss).
+static func in_order(t: Dictionary) -> bool:
+	return str(t.get("family", "")) != "Boss"
+
+
+## How far `sheet` is on a step, as Vector2i(have, need): its count, its level
+## (a level step) or its stats (a stats step: the points it has, each stat
+## capped at its requirement, over the requirements). (0, 0) for nothing.
+static func goal(sheet: CharacterSheet, t: Dictionary, step: Dictionary, p: FighterStats = null) -> Vector2i:
+	if step.has("level"):
+		return Vector2i(mini(sheet.level, int(step.level)), int(step.level))
+	if step.get("needs_stats", false):
+		var a := skill_of(step)
+		if a == null:
+			return Vector2i.ZERO
+		if p == null:
+			p = sheet.fighter_stats()
+		var have := 0
+		var need := 0
+		for pair in stat_needs(a, p):
+			have += mini(pair[1], pair[2])
+			need += pair[2]
+		return Vector2i(have, need)
+	return Vector2i(mini(step_value(sheet, t, step), int(step.count)), int(step.count))
+
+
+## The stats Skill `a` asks for, as [name, have, need] for each.
+static func stat_needs(a: ActionData, p: FighterStats) -> Array:
+	var out := []
+	for row in [["Strength", p.strength, a.requires_strength], ["Intelligence", p.intelligence, a.requires_intelligence],
+			["Dexterity", p.dexterity, a.requires_dexterity], ["Spirit", p.spirit, a.requires_spirit],
+			["Speed", p.speed, a.requires_speed]]:
+		if int(row[2]) > 0:
+			out.append(row)
+	return out
+
+
+# --- What a step may ask for (rule 1: always achievable) ---
+
+## What Skill `a` gives a ladder once learned (its stages and trails too):
+## "heal", "mark", "familiar", "hyperarmor", "projectile", "status_<id>" for
+## each status it inflicts, "hits" when it can hit, and "skill:<id>".
+static func features_of(a: ActionData) -> Dictionary:
+	var out := {"skill:%s" % a.id: true}
+	var todo: Array[ActionData] = [a]
+	var seen := 0
+	while not todo.is_empty() and seen < 12:
+		var stage: ActionData = todo.pop_back()
+		seen += 1
+		if stage == null:
+			continue
+		if stage.hyperarmor_percent > 0:
+			out["hyperarmor"] = true
+		if stage.mark_percent > 0:
+			out["mark"] = true
+		if stage.heal > 0:
+			out["heal"] = true
+		if stage.hit_status != null:
+			out["status_%s" % stage.hit_status.id] = true
+		if stage.has_melee_hitbox():
+			out["hits"] = true
+		if stage.projectile != null:
+			out["projectile"] = true
+			if stage.projectile.familiar:
+				out["familiar"] = true
+			if stage.projectile.heal_pulse > 0:
+				out["heal"] = true
+			else:
+				out["hits"] = true
+		todo.append(stage.next_action)
+		todo.append(stage.trail_action)
+	return out
+
+
+## The feature a counter needs ("" for the universal kit: Combo, Unique,
+## Defend, Dodge, the Super gauge and the starting kit's Specials and Super).
+static func needs_of(counter: String) -> String:
+	var c := counter.trim_prefix("best:")
+	if c.begins_with("use:") or c.begins_with("cast:"):
+		return "skill:" + c.get_slice(":", 1)
+	if c.begins_with("status_"):
+		return c
+	match c:
+		"healed": return "heal"
+		"mark_hits": return "mark"
+		"familiar_hits": return "familiar"
+		"armored_hits": return "hyperarmor"
+		"far_hits": return "projectile"
+	return ""
 
 
 static func skill_of(step: Dictionary) -> ActionData:
@@ -186,7 +294,7 @@ static func closest(sheet: CharacterSheet) -> Dictionary:
 			if share > best_share:
 				best_share = share
 				best = {"theme": t, "step": step, "have": have}
-			if not step.has("counter"):
+			if in_order(t):
 				break
 	return best
 
@@ -245,7 +353,7 @@ static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 			if step.has("level") and sheet.level < int(step.level):
 				break
 			if step_value(sheet, t, step) < int(step.count):
-				if step.has("counter"):
+				if not in_order(t):
 					continue
 				break
 			var a := skill_of(step)
@@ -258,8 +366,9 @@ static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 			sheet.learned(kind).append(a)
 			sheet.equip_new(a, kind)
 			out.append(a)
-			# A ladder's first Skill (count 0) comes with the stats, not a quest.
-			if int(step.count) > 0 or step.get("needs_stats", false):
+			# A ladder's first Skill (count 0) comes with the stats, not a quest;
+			# the Ascension's stats are a quest.
+			if int(step.count) > 0 or (step.get("needs_stats", false) and not t.family in ["Weapon", "Class"]):
 				earned = true
 	if earned and int(sheet.quest_flags.get(BOOK_SEEN, 0)) == 0:
 		sheet.quest_flags[BOOK_NEW] = 1
@@ -286,19 +395,52 @@ static func add(sheet: CharacterSheet, counter: String, n: int) -> void:
 	if n <= 0:
 		return
 	sheet.quest_flags[PREFIX + counter] = int(sheet.quest_flags.get(PREFIX + counter, 0)) + n
-	# The shown ladders on this counter count it too.
+	# The shown ladders with a step on this counter count it too.
 	var p: FighterStats = null
-	for t in themes(sheet.archetype):
-		if t.get("own", false) and str(t.counter) == counter:
-			if p == null:
-				p = sheet.fighter_stats()
-			if is_visible(sheet, t, p):
-				var key := counter_key(t)
-				sheet.quest_flags[key] = int(sheet.quest_flags.get(key, 0)) + n
+	for t in ladders_on(sheet.archetype, counter):
+		if p == null:
+			p = sheet.fighter_stats()
+		if is_visible(sheet, t, p):
+			var key := "%s%s@%s" % [PREFIX, counter, t.id]
+			sheet.quest_flags[key] = int(sheet.quest_flags.get(key, 0)) + n
 
 
-## "120 / 200" for a quest step, "" for one that is only stat or level locked.
+static var _on := {}
+
+
+## The ladders of `archetype` (own counters) with a step counting `counter`.
+static func ladders_on(archetype: StringName, counter: String) -> Array:
+	if not _on.has(archetype):
+		var index := {}
+		for t in themes(archetype):
+			if not t.get("own", false):
+				continue
+			var counters := {}
+			for step in t.steps:
+				if step.has("counter"):
+					counters[str(step.counter)] = true
+			for c in counters:
+				if not index.has(c):
+					index[c] = []
+				index[c].append(t)
+		_on[archetype] = index
+	return _on[archetype].get(counter, [])
+
+
+## "120 / 200" for a counted step, "Level 8 / 12" for a level step, "Strength
+## 84 / 122" for a stats step (the Ascension), "" for a step with nothing to
+## show (a ladder's first Skill, a deed still hidden).
 static func progress_text(sheet: CharacterSheet, t: Dictionary, step: Dictionary) -> String:
+	if step.has("level"):
+		return "Level %d / %d" % [sheet.level, int(step.level)]
+	if step.get("needs_stats", false):
+		var a := skill_of(step)
+		if a == null:
+			return ""
+		var parts := []
+		for row in stat_needs(a, sheet.fighter_stats()):
+			parts.append("%s %d / %d" % row)
+		return ", ".join(parts)
 	if int(step.count) == 0 or deed_hidden(sheet, t, step):
 		return ""
 	return "%d / %d" % [mini(step_value(sheet, t, step), int(step.count)), int(step.count)]

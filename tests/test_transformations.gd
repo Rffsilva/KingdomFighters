@@ -149,7 +149,9 @@ func _test_quest() -> void:
 		input.super_move = i == 0
 		sim.step([input, SimInput.new()])
 		tally.observe(sim, 0, sim.events)
-	_check(not tally.quest_counts.has("supers_used"), "a Super cast counts for nothing any more (%s)" % str(tally.quest_counts))
+	# A Super cast counts for the Skill quests v3 (supers_used), never for the Ascension: it has no counter.
+	_check(not t.steps[0].has("counter") and str(t.counter) == "" and t.steps[0].get("needs_stats", false),
+		"the Ascension counts no Super use (%s)" % str(tally.quest_counts))
 	# Learned with the stats alone: nothing below 122 Strength, the form at 122.
 	var c := CharacterSheet.new()
 	c.archetype = &"barbarian"

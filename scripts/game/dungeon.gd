@@ -357,6 +357,8 @@ func _finish(result: String) -> void:
 		view.banner = "The party's games went out of step"
 		_say("The party's games went out of step. Leave the dungeon and try again.")
 	elif result == "cleared":
+		# A floor cleared for the Skill quests (a clean one when the player never fell).
+		view.super_tally.floor_cleared()
 		banked = sim.gold
 		if not server_pays and run.record_clear(character):
 			roster.save()

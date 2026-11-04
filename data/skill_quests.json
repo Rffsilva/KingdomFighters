@@ -11,29 +11,45 @@
 				{
 					"skill": "res://data/specials/skull_cracker.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/chain_snap.tres",
-					"count": 100
+					"count": 30,
+					"counter": "use:skull_cracker",
+					"kind": "practice",
+					"text": "Land %d hits with Skull Cracker",
+					"needs": "skill:skull_cracker"
 				},
 				{
 					"skill": "res://data/specials/gut_cleave.tres",
-					"count": 400
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/specials/gut_hook.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/spear_lunge_beast.tres",
-					"count": 700
+					"count": 600,
+					"counter": "hits_melee",
+					"kind": "theme",
+					"text": "Land %d hits with Melee weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/mountain_shove.tres",
-					"count": 1300
+					"count": 5,
+					"counter": "best:multi_hits",
+					"kind": "feat",
+					"text": "In one run: hit 3 or more enemies with one move %d times"
 				}
 			]
 		},
@@ -48,29 +64,45 @@
 				{
 					"skill": "res://data/specials/earthrender.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/tectonic_slam.tres",
-					"count": 100
+					"count": 30,
+					"counter": "use:earthrender",
+					"kind": "practice",
+					"text": "Land %d hits with Earthrender",
+					"needs": "skill:earthrender"
 				},
 				{
 					"skill": "res://data/specials/bloodfang_rend.tres",
-					"count": 400
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/mountain_sunderer.tres",
 					"count": 0,
 					"level": 13,
-					"text": "Reach level 13"
+					"text": "Reach level 13",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/worldtree_spear.tres",
-					"count": 700
+					"count": 600,
+					"counter": "hits_melee",
+					"kind": "theme",
+					"text": "Land %d hits with Melee weapons and Skills"
 				},
 				{
 					"skill": "res://data/supers/ragnarok_cleave.tres",
-					"count": 1300
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -85,35 +117,53 @@
 				{
 					"skill": "res://data/specials/backflip_shot.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/knifepoint_rush.tres",
-					"count": 130
+					"count": 30,
+					"counter": "use:backflip_shot",
+					"kind": "practice",
+					"text": "Land %d hits with Backflip Shot",
+					"needs": "skill:backflip_shot"
 				},
 				{
 					"skill": "res://data/specials/net_throw.tres",
-					"count": 500
+					"count": 20,
+					"counter": "far_hits",
+					"kind": "purpose",
+					"text": "Land %d hits from far away",
+					"needs": "projectile"
 				},
 				{
 					"skill": "res://data/specials/snare_wire.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/falcon_dive.tres",
-					"count": 880
+					"count": 880,
+					"counter": "hits_ranged",
+					"kind": "theme",
+					"text": "Land %d hits with Ranged weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/fan_of_blades.tres",
-					"count": 1650
+					"count": 5,
+					"counter": "best:multi_hits",
+					"kind": "feat",
+					"text": "In one run: hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/specials/rolling_volley.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				}
 			]
 		},
@@ -128,35 +178,52 @@
 				{
 					"skill": "res://data/specials/trident_hook.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 24 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/storm_of_arrows.tres",
-					"count": 130
+					"count": 30,
+					"counter": "use:trident_hook",
+					"kind": "practice",
+					"text": "Land %d hits with Trident Hook",
+					"needs": "skill:trident_hook"
 				},
 				{
 					"skill": "res://data/specials/scythe_vault.tres",
-					"count": 500
+					"count": 60,
+					"counter": "chains",
+					"kind": "purpose",
+					"text": "Finish %d Combo chains"
 				},
 				{
 					"skill": "res://data/specials/venom_trap.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/afterimage_strike.tres",
-					"count": 880
+					"count": 880,
+					"counter": "hits_ranged",
+					"kind": "theme",
+					"text": "Land %d hits with Ranged weapons and Skills"
 				},
 				{
 					"skill": "res://data/supers/blade_dancer.tres",
-					"count": 1650
+					"count": 20,
+					"counter": "best:evades",
+					"kind": "feat",
+					"text": "In one run: dodge through %d attacks"
 				},
 				{
 					"skill": "res://data/specials/volley_of_axes.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				}
 			]
 		},
@@ -171,35 +238,52 @@
 				{
 					"skill": "res://data/specials/izuna_drop.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 52 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/chakram_storm.tres",
-					"count": 130
+					"count": 30,
+					"counter": "use:izuna_drop",
+					"kind": "practice",
+					"text": "Land %d hits with Izuna Drop",
+					"needs": "skill:izuna_drop"
 				},
 				{
 					"skill": "res://data/supers/ballista_shot.tres",
-					"count": 500
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/specials/hunting_ground.tres",
 					"count": 0,
 					"level": 18,
-					"text": "Reach level 18"
+					"text": "Reach level 18",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/needle_rain.tres",
-					"count": 880
+					"count": 880,
+					"counter": "hits_ranged",
+					"kind": "theme",
+					"text": "Land %d hits with Ranged weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/tempest_step.tres",
-					"count": 1650
+					"count": 5,
+					"counter": "best:perfect_parries",
+					"kind": "feat",
+					"text": "In one run: land %d Perfect parries"
 				},
 				{
 					"skill": "res://data/supers/infinite_blades.tres",
 					"count": 0,
 					"level": 21,
-					"text": "Reach level 21"
+					"text": "Reach level 21",
+					"kind": "level"
 				}
 			]
 		},
@@ -214,35 +298,53 @@
 				{
 					"skill": "res://data/specials/arcane_bolt.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/ember_motes.tres",
-					"count": 150
+					"count": 30,
+					"counter": "use:arcane_bolt",
+					"kind": "practice",
+					"text": "Land %d hits with Arcane Bolt",
+					"needs": "skill:arcane_bolt"
 				},
 				{
 					"skill": "res://data/specials/black_frost.tres",
-					"count": 600
+					"count": 10,
+					"counter": "perfect_parries",
+					"kind": "purpose",
+					"text": "Land %d Perfect parries"
 				},
 				{
 					"skill": "res://data/specials/bramble_snare.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/frost_circle.tres",
-					"count": 1050
+					"count": 1200,
+					"counter": "hits_magic",
+					"kind": "theme",
+					"text": "Land %d hits with Magic weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/ink_bolt.tres",
-					"count": 1950
+					"count": 65,
+					"counter": "best:status_burning",
+					"kind": "feat",
+					"text": "In one run: set %d enemies Burning",
+					"needs": "status_burning"
 				},
 				{
 					"skill": "res://data/specials/chain_lightning.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				}
 			]
 		},
@@ -257,35 +359,52 @@
 				{
 					"skill": "res://data/specials/earth_spike.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 12 Strength and 12 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/flame_stride.tres",
-					"count": 150
+					"count": 30,
+					"counter": "use:earth_spike",
+					"kind": "practice",
+					"text": "Land %d hits with Earth Spike",
+					"needs": "skill:earth_spike"
 				},
 				{
 					"skill": "res://data/specials/force_push.tres",
-					"count": 600
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/specials/margin_notes.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/spell_card.tres",
-					"count": 1050
+					"count": 1200,
+					"counter": "hits_magic",
+					"kind": "theme",
+					"text": "Land %d hits with Magic weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/thorn_carpet.tres",
-					"count": 1950
+					"count": 20,
+					"counter": "best:evades",
+					"kind": "feat",
+					"text": "In one run: dodge through %d attacks"
 				},
 				{
 					"skill": "res://data/supers/fire_carpet.tres",
 					"count": 0,
-					"level": 6,
-					"text": "Reach level 6"
+					"level": 7,
+					"text": "Reach level 7",
+					"kind": "level"
 				}
 			]
 		},
@@ -300,29 +419,47 @@
 				{
 					"skill": "res://data/specials/gravity_well.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/orbital_shards.tres",
-					"count": 150
+					"count": 30,
+					"counter": "use:gravity_well",
+					"kind": "practice",
+					"text": "Land %d hits with Gravity Well",
+					"needs": "skill:gravity_well"
 				},
 				{
 					"skill": "res://data/specials/swarm_of_wasps.tres",
-					"count": 600
+					"count": 120,
+					"counter": "status_slowed",
+					"kind": "purpose",
+					"text": "Slow %d enemies",
+					"needs": "status_slowed"
 				},
 				{
 					"skill": "res://data/specials/umbral_step.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/glacier_spikes.tres",
-					"count": 1050
+					"count": 1200,
+					"counter": "hits_magic",
+					"kind": "theme",
+					"text": "Land %d hits with Magic weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/vine_whip.tres",
-					"count": 1950
+					"count": 50,
+					"counter": "best:use:glacier_spikes",
+					"kind": "feat",
+					"text": "In one run: land %d hits with Glacier Spikes",
+					"needs": "skill:glacier_spikes"
 				}
 			]
 		},
@@ -337,29 +474,47 @@
 				{
 					"skill": "res://data/supers/blizzard.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 48 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/bullet_hell.tres",
-					"count": 150
+					"count": 80,
+					"counter": "use:blizzard",
+					"kind": "practice",
+					"text": "Land %d hits with Blizzard",
+					"needs": "skill:blizzard"
 				},
 				{
 					"skill": "res://data/supers/moonless_night.tres",
-					"count": 600
+					"count": 160,
+					"counter": "status_slowed",
+					"kind": "purpose",
+					"text": "Slow %d enemies",
+					"needs": "status_slowed"
 				},
 				{
 					"skill": "res://data/supers/tempest_of_thorns.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/erratum.tres",
-					"count": 1050
+					"count": 1200,
+					"counter": "hits_magic",
+					"kind": "theme",
+					"text": "Land %d hits with Magic weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/mist_veil.tres",
-					"count": 1950
+					"count": 65,
+					"counter": "best:status_slowed",
+					"kind": "feat",
+					"text": "In one run: slow %d enemies",
+					"needs": "status_slowed"
 				}
 			]
 		},
@@ -374,29 +529,45 @@
 				{
 					"skill": "res://data/specials/storm_of_leaves.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 52 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/blink_nova.tres",
-					"count": 150
+					"count": 30,
+					"counter": "use:storm_of_leaves",
+					"kind": "practice",
+					"text": "Land %d hits with Storm of Leaves",
+					"needs": "skill:storm_of_leaves"
 				},
 				{
 					"skill": "res://data/specials/meteor_shower.tres",
-					"count": 600
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/supers/hurricane.tres",
 					"count": 0,
 					"level": 13,
-					"text": "Reach level 13"
+					"text": "Reach level 13",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/sea_of_flames.tres",
-					"count": 1050
+					"count": 1200,
+					"counter": "hits_magic",
+					"kind": "theme",
+					"text": "Land %d hits with Magic weapons and Skills"
 				},
 				{
 					"skill": "res://data/supers/storm_halo.tres",
-					"count": 1950
+					"count": 15,
+					"counter": "best:kills_elite",
+					"kind": "feat",
+					"text": "In one run: defeat %d Champions or Elites"
 				}
 			]
 		},
@@ -411,29 +582,46 @@
 				{
 					"skill": "res://data/specials/arcane_funnels.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 60 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/grand_meteor.tres",
-					"count": 150
+					"count": 30,
+					"counter": "use:arcane_funnels",
+					"kind": "practice",
+					"text": "Land %d hits with Arcane Funnels",
+					"needs": "skill:arcane_funnels"
 				},
 				{
 					"skill": "res://data/specials/lexicon_storm.tres",
-					"count": 600
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/specials/overgrowth.tres",
 					"count": 0,
 					"level": 15,
-					"text": "Reach level 15"
+					"text": "Reach level 15",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/frozen_hour.tres",
-					"count": 1050
+					"count": 1200,
+					"counter": "hits_magic",
+					"kind": "theme",
+					"text": "Land %d hits with Magic weapons and Skills"
 				},
 				{
 					"skill": "res://data/supers/stop_the_clock.tres",
-					"count": 1950
+					"count": 130,
+					"counter": "best:use:frozen_hour",
+					"kind": "feat",
+					"text": "In one run: land %d hits with Frozen Hour",
+					"needs": "skill:frozen_hour"
 				}
 			]
 		},
@@ -448,29 +636,46 @@
 				{
 					"skill": "res://data/specials/thunder_dome.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 72 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/hyperbeam.tres",
-					"count": 150
+					"count": 30,
+					"counter": "use:thunder_dome",
+					"kind": "practice",
+					"text": "Land %d hits with Thunder Dome",
+					"needs": "skill:thunder_dome"
 				},
 				{
 					"skill": "res://data/specials/prism_lance.tres",
-					"count": 600
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/arcane_tempest.tres",
 					"count": 0,
 					"level": 21,
-					"text": "Reach level 21"
+					"text": "Reach level 21",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/star_familiars.tres",
-					"count": 1050
+					"count": 1200,
+					"counter": "hits_magic",
+					"kind": "theme",
+					"text": "Land %d hits with Magic weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/black_hole.tres",
-					"count": 1950
+					"count": 130,
+					"counter": "best:use:star_familiars",
+					"kind": "feat",
+					"text": "In one run: land %d hits with Seven Stars",
+					"needs": "skill:star_familiars"
 				}
 			]
 		},
@@ -485,29 +690,46 @@
 				{
 					"skill": "res://data/specials/ember_censer.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/holy_spark.tres",
-					"count": 100
+					"count": 30,
+					"counter": "use:ember_censer",
+					"kind": "practice",
+					"text": "Land %d hits with Ember Censer",
+					"needs": "skill:ember_censer"
 				},
 				{
 					"skill": "res://data/specials/consecrate.tres",
-					"count": 400
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/specials/saffron_ember.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/burning_ground.tres",
-					"count": 700
+					"count": 530,
+					"counter": "hits_holy",
+					"kind": "theme",
+					"text": "Land %d hits with Holy weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/halo_of_light.tres",
-					"count": 1300
+					"count": 10,
+					"counter": "best:far_hits",
+					"kind": "feat",
+					"text": "In one run: land %d hits from far away",
+					"needs": "projectile"
 				}
 			]
 		},
@@ -522,29 +744,45 @@
 				{
 					"skill": "res://data/specials/lightwing_dash.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 24 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/bell_of_judgment.tres",
-					"count": 100
+					"count": 30,
+					"counter": "use:lightwing_dash",
+					"kind": "practice",
+					"text": "Land %d hits with Lightwing Dash",
+					"needs": "skill:lightwing_dash"
 				},
 				{
 					"skill": "res://data/specials/judgment_bell.tres",
-					"count": 400
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/specials/judgment_smite.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/pillar_of_dawn.tres",
-					"count": 700
+					"count": 530,
+					"counter": "hits_holy",
+					"kind": "theme",
+					"text": "Land %d hits with Holy weapons and Skills"
 				},
 				{
 					"skill": "res://data/specials/sacred_seal.tres",
-					"count": 1300
+					"count": 5,
+					"counter": "best:multi_hits",
+					"kind": "feat",
+					"text": "In one run: hit 3 or more enemies with one move %d times"
 				}
 			]
 		},
@@ -559,29 +797,46 @@
 				{
 					"skill": "res://data/specials/storm_lotus.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/hammer_of_dawn.tres",
-					"count": 100
+					"count": 30,
+					"counter": "use:storm_lotus",
+					"kind": "practice",
+					"text": "Land %d hits with Storm Lotus",
+					"needs": "skill:storm_lotus"
 				},
 				{
 					"skill": "res://data/specials/flame_halo.tres",
-					"count": 400
+					"count": 35,
+					"counter": "kills_elite",
+					"kind": "purpose",
+					"text": "Defeat %d Champions or Elites"
 				},
 				{
 					"skill": "res://data/specials/sacred_brand.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/sunlit_page.tres",
-					"count": 700
+					"count": 530,
+					"counter": "hits_holy",
+					"kind": "theme",
+					"text": "Land %d hits with Holy weapons and Skills"
 				},
 				{
 					"skill": "res://data/supers/heavens_thunder.tres",
-					"count": 1300
+					"count": 50,
+					"counter": "best:use:sunlit_page",
+					"kind": "feat",
+					"text": "In one run: land %d hits with Sunlit Page",
+					"needs": "skill:sunlit_page"
 				}
 			]
 		},
@@ -596,29 +851,45 @@
 				{
 					"skill": "res://data/supers/seraphs_wrath.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 50 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/sunrise_wheel.tres",
-					"count": 100
+					"count": 80,
+					"counter": "use:seraphs_wrath",
+					"kind": "practice",
+					"text": "Land %d hits with Seraph's Wrath",
+					"needs": "skill:seraphs_wrath"
 				},
 				{
 					"skill": "res://data/specials/chains_of_light.tres",
-					"count": 400
+					"count": 60,
+					"counter": "chains",
+					"kind": "purpose",
+					"text": "Finish %d Combo chains"
 				},
 				{
 					"skill": "res://data/specials/radiant_lance.tres",
 					"count": 0,
 					"level": 13,
-					"text": "Reach level 13"
+					"text": "Reach level 13",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/sanctified_ground.tres",
-					"count": 700
+					"count": 530,
+					"counter": "hits_holy",
+					"kind": "theme",
+					"text": "Land %d hits with Holy weapons and Skills"
 				},
 				{
 					"skill": "res://data/supers/choir_of_halos.tres",
-					"count": 1300
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -633,29 +904,45 @@
 				{
 					"skill": "res://data/supers/rain_of_light.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 60 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/column_of_judgment.tres",
-					"count": 100
+					"count": 80,
+					"counter": "use:rain_of_light",
+					"kind": "practice",
+					"text": "Land %d hits with Rain of Light",
+					"needs": "skill:rain_of_light"
 				},
 				{
 					"skill": "res://data/supers/exorcism.tres",
-					"count": 400
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/specials/seraph_guard.tres",
 					"count": 0,
 					"level": 21,
-					"text": "Reach level 21"
+					"text": "Reach level 21",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/host_of_angels.tres",
-					"count": 700
+					"count": 530,
+					"counter": "hits_holy",
+					"kind": "theme",
+					"text": "Land %d hits with Holy weapons and Skills"
 				},
 				{
 					"skill": "res://data/supers/judgment_day.tres",
-					"count": 1300
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -670,35 +957,54 @@
 				{
 					"skill": "res://data/specials/arena_rush.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/iron_march.tres",
-					"count": 20
+					"count": 30,
+					"counter": "use:arena_rush",
+					"kind": "practice",
+					"text": "Land %d hits with Arena Rush",
+					"needs": "skill:arena_rush"
 				},
 				{
 					"skill": "res://data/specials/oak_bash.tres",
-					"count": 80
+					"count": 160,
+					"counter": "status_staggered",
+					"kind": "purpose",
+					"text": "Leave %d enemies Staggered",
+					"needs": "status_staggered"
 				},
 				{
 					"skill": "res://data/specials/bull_rush.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/iron_gut.tres",
-					"count": 140
+					"count": 130,
+					"counter": "armored_hits",
+					"kind": "theme",
+					"text": "Take %d hits in Hyperarmor",
+					"needs": "hyperarmor"
 				},
 				{
 					"skill": "res://data/specials/mauling_frenzy.tres",
-					"count": 260
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/specials/reaver_spin.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				}
 			]
 		},
@@ -713,35 +1019,53 @@
 				{
 					"skill": "res://data/supers/holy_crusade.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 24 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/raging_bull.tres",
-					"count": 20
+					"count": 80,
+					"counter": "use:holy_crusade",
+					"kind": "practice",
+					"text": "Land %d hits with Holy Crusade",
+					"needs": "skill:holy_crusade"
 				},
 				{
 					"skill": "res://data/supers/spinning_titan.tres",
-					"count": 80
+					"count": 50,
+					"counter": "evades",
+					"kind": "purpose",
+					"text": "Dodge through %d attacks"
 				},
 				{
 					"skill": "res://data/supers/stampede.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/bear_form_charge.tres",
-					"count": 140
+					"count": 130,
+					"counter": "armored_hits",
+					"kind": "theme",
+					"text": "Take %d hits in Hyperarmor",
+					"needs": "hyperarmor"
 				},
 				{
 					"skill": "res://data/specials/crusaders_charge.tres",
-					"count": 260
+					"count": 20,
+					"counter": "best:evades",
+					"kind": "feat",
+					"text": "In one run: dodge through %d attacks"
 				},
 				{
 					"skill": "res://data/specials/executioner_drop.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				}
 			]
 		},
@@ -756,35 +1080,53 @@
 				{
 					"skill": "res://data/specials/morning_star_crush.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/whirling_halberd.tres",
-					"count": 20
+					"count": 30,
+					"counter": "use:morning_star_crush",
+					"kind": "practice",
+					"text": "Land %d hits with Morning Star Crush",
+					"needs": "skill:morning_star_crush"
 				},
 				{
 					"skill": "res://data/specials/holy_flail_spin.tres",
-					"count": 80
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/supers/bloodstorm.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/earthshaper.tres",
-					"count": 140
+					"count": 130,
+					"counter": "armored_hits",
+					"kind": "theme",
+					"text": "Take %d hits in Hyperarmor",
+					"needs": "hyperarmor"
 				},
 				{
 					"skill": "res://data/supers/meteor_flail.tres",
-					"count": 260
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/specials/bloodsand_maelstrom.tres",
 					"count": 0,
-					"level": 12,
-					"text": "Reach level 12"
+					"level": 13,
+					"text": "Reach level 13",
+					"kind": "level"
 				}
 			]
 		},
@@ -799,35 +1141,54 @@
 				{
 					"skill": "res://data/specials/hammer_of_faith.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 50 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/primal_roar.tres",
-					"count": 20
+					"count": 30,
+					"counter": "use:hammer_of_faith",
+					"kind": "practice",
+					"text": "Land %d hits with Hammer of Faith",
+					"needs": "skill:hammer_of_faith"
 				},
 				{
 					"skill": "res://data/supers/arena_quake.tres",
-					"count": 80
+					"count": 160,
+					"counter": "status_staggered",
+					"kind": "purpose",
+					"text": "Leave %d enemies Staggered",
+					"needs": "status_staggered"
 				},
 				{
 					"skill": "res://data/supers/feral_rampage.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/march_of_the_righteous.tres",
-					"count": 140
+					"count": 130,
+					"counter": "armored_hits",
+					"kind": "theme",
+					"text": "Take %d hits in Hyperarmor",
+					"needs": "hyperarmor"
 				},
 				{
 					"skill": "res://data/supers/titan_of_the_arena.tres",
-					"count": 260
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/specials/colossus_overhead.tres",
 					"count": 0,
 					"level": 13,
-					"text": "Reach level 13"
+					"text": "Reach level 13",
+					"kind": "level"
 				}
 			]
 		},
@@ -842,29 +1203,46 @@
 				{
 					"skill": "res://data/specials/heartwood_slam.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 52 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/shatter_the_wicked.tres",
-					"count": 20
+					"count": 30,
+					"counter": "use:heartwood_slam",
+					"kind": "practice",
+					"text": "Land %d hits with Heartwood Slam",
+					"needs": "skill:heartwood_slam"
 				},
 				{
 					"skill": "res://data/specials/juggernaut.tres",
-					"count": 80
+					"count": 250,
+					"counter": "specials_cast",
+					"kind": "purpose",
+					"text": "Cast %d Specials"
 				},
 				{
 					"skill": "res://data/specials/titan_drop.tres",
 					"count": 0,
 					"level": 13,
-					"text": "Reach level 13"
+					"text": "Reach level 13",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/hellfire_slam.tres",
-					"count": 140
+					"count": 130,
+					"counter": "armored_hits",
+					"kind": "theme",
+					"text": "Take %d hits in Hyperarmor",
+					"needs": "hyperarmor"
 				},
 				{
 					"skill": "res://data/supers/avalanche_spear.tres",
-					"count": 260
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -879,29 +1257,46 @@
 				{
 					"skill": "res://data/supers/glory_charge.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 57 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/unyielding_gladiator.tres",
-					"count": 20
+					"count": 80,
+					"counter": "use:glory_charge",
+					"kind": "practice",
+					"text": "Land %d hits with Glory Charge",
+					"needs": "skill:glory_charge"
 				},
 				{
 					"skill": "res://data/supers/unbreakable.tres",
-					"count": 80
+					"count": 250,
+					"counter": "specials_cast",
+					"kind": "purpose",
+					"text": "Cast %d Specials"
 				},
 				{
 					"skill": "res://data/specials/worldsplitter_flail.tres",
 					"count": 0,
 					"level": 15,
-					"text": "Reach level 15"
+					"text": "Reach level 15",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/templar_storm.tres",
-					"count": 140
+					"count": 130,
+					"counter": "armored_hits",
+					"kind": "theme",
+					"text": "Take %d hits in Hyperarmor",
+					"needs": "hyperarmor"
 				},
 				{
 					"skill": "res://data/specials/avalanche_charge.tres",
-					"count": 260
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -916,29 +1311,46 @@
 				{
 					"skill": "res://data/supers/earthquake_rampage.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 72 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/worldbreaker_swing.tres",
-					"count": 20
+					"count": 80,
+					"counter": "use:earthquake_rampage",
+					"kind": "practice",
+					"text": "Land %d hits with Earthquake Rampage",
+					"needs": "skill:earthquake_rampage"
 				},
 				{
 					"skill": "res://data/supers/headsman.tres",
-					"count": 80
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/wrath_of_the_mountain.tres",
 					"count": 0,
 					"level": 21,
-					"text": "Reach level 21"
+					"text": "Reach level 21",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/colossus_fist.tres",
-					"count": 140
+					"count": 130,
+					"counter": "armored_hits",
+					"kind": "theme",
+					"text": "Take %d hits in Hyperarmor",
+					"needs": "hyperarmor"
 				},
 				{
 					"skill": "res://data/supers/godhand_strike.tres",
-					"count": 260
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -953,15 +1365,24 @@
 				{
 					"skill": "res://data/specials/primal_avatar.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 60 Strength and 54 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/gaias_wrath.tres",
-					"count": 20
+					"count": 30,
+					"counter": "cast:primal_avatar",
+					"kind": "practice",
+					"text": "Use Primal Avatar %d times",
+					"needs": "skill:primal_avatar"
 				},
 				{
 					"skill": "res://data/supers/world_tree.tres",
-					"count": 80
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -976,35 +1397,54 @@
 				{
 					"skill": "res://data/specials/page_wisp.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/shadow_cat.tres",
-					"count": 180
+					"count": 30,
+					"counter": "use:page_wisp",
+					"kind": "practice",
+					"text": "Land %d hits with Page Wisp",
+					"needs": "skill:page_wisp"
 				},
 				{
 					"skill": "res://data/specials/wolf_companion.tres",
-					"count": 700
+					"count": 35,
+					"counter": "kills_elite",
+					"kind": "purpose",
+					"text": "Defeat %d Champions or Elites"
 				},
 				{
 					"skill": "res://data/specials/spirit_owl.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/salamander.tres",
-					"count": 1250
+					"count": 1050,
+					"counter": "familiar_hits",
+					"kind": "theme",
+					"text": "Land %d hits with familiars",
+					"needs": "familiar"
 				},
 				{
 					"skill": "res://data/specials/serpent_coil.tres",
-					"count": 2300
+					"count": 10,
+					"counter": "best:far_hits",
+					"kind": "feat",
+					"text": "In one run: land %d hits from far away",
+					"needs": "projectile"
 				},
 				{
 					"skill": "res://data/specials/hunting_owl.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				}
 			]
 		},
@@ -1019,29 +1459,47 @@
 				{
 					"skill": "res://data/specials/wildcat.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/call_of_the_pack.tres",
-					"count": 180
+					"count": 30,
+					"counter": "use:wildcat",
+					"kind": "practice",
+					"text": "Land %d hits with Wildcat",
+					"needs": "skill:wildcat"
 				},
 				{
 					"skill": "res://data/supers/owl_parliament.tres",
-					"count": 700
+					"count": 35,
+					"counter": "kills_elite",
+					"kind": "purpose",
+					"text": "Defeat %d Champions or Elites"
 				},
 				{
 					"skill": "res://data/supers/owl_parliament_court.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/raven_storm.tres",
-					"count": 1250
+					"count": 1050,
+					"counter": "familiar_hits",
+					"kind": "theme",
+					"text": "Land %d hits with familiars",
+					"needs": "familiar"
 				},
 				{
 					"skill": "res://data/specials/raven_scout.tres",
-					"count": 2300
+					"count": 10,
+					"counter": "best:far_hits",
+					"kind": "feat",
+					"text": "In one run: land %d hits from far away",
+					"needs": "projectile"
 				}
 			]
 		},
@@ -1056,29 +1514,48 @@
 				{
 					"skill": "res://data/specials/nightmare_cat.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 48 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/grizzly_familiar.tres",
-					"count": 180
+					"count": 30,
+					"counter": "use:nightmare_cat",
+					"kind": "practice",
+					"text": "Land %d hits with Nightmare Cat",
+					"needs": "skill:nightmare_cat"
 				},
 				{
 					"skill": "res://data/specials/parliament_flight.tres",
-					"count": 700
+					"count": 160,
+					"counter": "status_poisoned",
+					"kind": "purpose",
+					"text": "Poison %d enemies",
+					"needs": "status_poisoned"
 				},
 				{
 					"skill": "res://data/supers/infinite_library.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/storm_crow.tres",
-					"count": 1250
+					"count": 1050,
+					"counter": "familiar_hits",
+					"kind": "theme",
+					"text": "Land %d hits with familiars",
+					"needs": "familiar"
 				},
 				{
 					"skill": "res://data/supers/hydra_venom.tres",
-					"count": 2300
+					"count": 65,
+					"counter": "best:status_poisoned",
+					"kind": "feat",
+					"text": "In one run: poison %d enemies",
+					"needs": "status_poisoned"
 				}
 			]
 		},
@@ -1093,29 +1570,47 @@
 				{
 					"skill": "res://data/supers/wisp_choir.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 57 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/viper_nest.tres",
-					"count": 180
+					"count": 80,
+					"counter": "use:wisp_choir",
+					"kind": "practice",
+					"text": "Land %d hits with Wisp Choir",
+					"needs": "skill:wisp_choir"
 				},
 				{
 					"skill": "res://data/supers/grizzly_rampage.tres",
-					"count": 700
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/moon_and_claw.tres",
 					"count": 0,
 					"level": 15,
-					"text": "Reach level 15"
+					"text": "Reach level 15",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/spirit_menagerie.tres",
-					"count": 1250
+					"count": 1050,
+					"counter": "familiar_hits",
+					"kind": "theme",
+					"text": "Land %d hits with familiars",
+					"needs": "familiar"
 				},
 				{
 					"skill": "res://data/supers/spirit_menagerie_night.tres",
-					"count": 2300
+					"count": 65,
+					"counter": "best:status_burning",
+					"kind": "feat",
+					"text": "In one run: set %d enemies Burning",
+					"needs": "status_burning"
 				}
 			]
 		},
@@ -1130,29 +1625,46 @@
 				{
 					"skill": "res://data/supers/frost_wyrm.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 66 Intelligence",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/phoenix_familiar.tres",
-					"count": 180
+					"count": 80,
+					"counter": "use:frost_wyrm",
+					"kind": "practice",
+					"text": "Land %d hits with Frost Wyrm",
+					"needs": "skill:frost_wyrm"
 				},
 				{
 					"skill": "res://data/specials/pack_leader.tres",
-					"count": 700
+					"count": 35,
+					"counter": "kills_elite",
+					"kind": "purpose",
+					"text": "Defeat %d Champions or Elites"
 				},
 				{
 					"skill": "res://data/supers/apocalypse_dragon.tres",
 					"count": 0,
 					"level": 27,
-					"text": "Reach level 27"
+					"text": "Reach level 27",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/nine_tails.tres",
-					"count": 1250
+					"count": 1050,
+					"counter": "familiar_hits",
+					"kind": "theme",
+					"text": "Land %d hits with familiars",
+					"needs": "familiar"
 				},
 				{
 					"skill": "res://data/supers/summoning_circle.tres",
-					"count": 2300
+					"count": 15,
+					"counter": "best:kills_elite",
+					"kind": "feat",
+					"text": "In one run: defeat %d Champions or Elites"
 				}
 			]
 		},
@@ -1167,21 +1679,32 @@
 				{
 					"skill": "res://data/specials/chapter_and_verse.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 18 Intelligence and 18 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/living_library.tres",
-					"count": 180
+					"count": 30,
+					"counter": "use:chapter_and_verse",
+					"kind": "practice",
+					"text": "Land %d hits with Chapter and Verse",
+					"needs": "skill:chapter_and_verse"
 				},
 				{
 					"skill": "res://data/specials/familiar_tome.tres",
-					"count": 700
+					"count": 2200,
+					"counter": "healed",
+					"kind": "purpose",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/supers/omniscience.tres",
 					"count": 0,
 					"level": 30,
-					"text": "Reach level 30"
+					"text": "Reach level 30",
+					"kind": "level"
 				}
 			]
 		},
@@ -1196,35 +1719,55 @@
 				{
 					"skill": "res://data/specials/crane_hook.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/hatchet_toss.tres",
-					"count": 65
+					"count": 30,
+					"counter": "use:crane_hook",
+					"kind": "practice",
+					"text": "Land %d hits with Crane's Hook",
+					"needs": "skill:crane_hook"
 				},
 				{
 					"skill": "res://data/specials/hunters_mark.tres",
-					"count": 260
+					"count": 15,
+					"counter": "far_hits",
+					"kind": "purpose",
+					"text": "Land %d hits from far away",
+					"needs": "projectile"
 				},
 				{
 					"skill": "res://data/specials/viper_knife.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/chain_sash.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				},
 				{
 					"skill": "res://data/specials/mark_for_death.tres",
-					"count": 850
+					"count": 10,
+					"counter": "best:far_hits",
+					"kind": "feat",
+					"text": "In one run: land %d hits from far away",
+					"needs": "projectile"
 				},
 				{
 					"skill": "res://data/specials/moon_fang.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				}
 			]
 		},
@@ -1239,35 +1782,54 @@
 				{
 					"skill": "res://data/specials/sand_kick.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 24 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/thousand_cuts.tres",
-					"count": 65
+					"count": 30,
+					"counter": "use:sand_kick",
+					"kind": "practice",
+					"text": "Land %d hits with Sand Kick",
+					"needs": "skill:sand_kick"
 				},
 				{
 					"skill": "res://data/supers/blade_tornado.tres",
-					"count": 260
+					"count": 35,
+					"counter": "kills_elite",
+					"kind": "purpose",
+					"text": "Defeat %d Champions or Elites"
 				},
 				{
 					"skill": "res://data/supers/moon_reaver.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/ghost_kunai.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				},
 				{
 					"skill": "res://data/specials/hamstring_bolt.tres",
-					"count": 850
+					"count": 65,
+					"counter": "best:status_slowed",
+					"kind": "feat",
+					"text": "In one run: slow %d enemies",
+					"needs": "status_slowed"
 				},
 				{
 					"skill": "res://data/specials/javelin_pin.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				}
 			]
 		},
@@ -1282,35 +1844,53 @@
 				{
 					"skill": "res://data/specials/wire_trap.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/hunters_verdict.tres",
-					"count": 65
+					"count": 30,
+					"counter": "use:wire_trap",
+					"kind": "practice",
+					"text": "Land %d hits with Wire Trap",
+					"needs": "skill:wire_trap"
 				},
 				{
 					"skill": "res://data/supers/rain_of_spears.tres",
-					"count": 260
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/specials/caltrop_ring.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/hidden_blade_barrage.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				},
 				{
 					"skill": "res://data/supers/lion_tamer.tres",
-					"count": 850
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/reaping_season.tres",
 					"count": 0,
-					"level": 12,
-					"text": "Reach level 12"
+					"level": 13,
+					"text": "Reach level 13",
+					"kind": "level"
 				}
 			]
 		},
@@ -1325,35 +1905,54 @@
 				{
 					"skill": "res://data/specials/death_lotus.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 50 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/reapers_waltz.tres",
-					"count": 65
+					"count": 30,
+					"counter": "use:death_lotus",
+					"kind": "practice",
+					"text": "Land %d hits with Death Lotus",
+					"needs": "skill:death_lotus"
 				},
 				{
 					"skill": "res://data/supers/black_moon.tres",
-					"count": 260
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/thousand_shadows.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/death_sentence.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				},
 				{
 					"skill": "res://data/specials/thousand_needles.tres",
-					"count": 850
+					"count": 10,
+					"counter": "best:far_hits",
+					"kind": "feat",
+					"text": "In one run: land %d hits from far away",
+					"needs": "projectile"
 				},
 				{
 					"skill": "res://data/supers/chain_of_heaven.tres",
 					"count": 0,
 					"level": 13,
-					"text": "Reach level 13"
+					"text": "Reach level 13",
+					"kind": "level"
 				}
 			]
 		},
@@ -1368,29 +1967,47 @@
 				{
 					"skill": "res://data/supers/hunters_moon.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 54 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/hunting_wires.tres",
-					"count": 65
+					"count": 80,
+					"counter": "use:hunters_moon",
+					"kind": "practice",
+					"text": "Land %d hits with Hunter's Moon",
+					"needs": "skill:hunters_moon"
 				},
 				{
 					"skill": "res://data/supers/net_and_trident.tres",
-					"count": 260
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/wolf_pack_volley.tres",
 					"count": 0,
 					"level": 13,
-					"text": "Reach level 13"
+					"text": "Reach level 13",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/hurricane_throw.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				},
 				{
 					"skill": "res://data/specials/poison_cloud.tres",
-					"count": 850
+					"count": 65,
+					"counter": "best:status_rooted",
+					"kind": "feat",
+					"text": "In one run: root %d enemies",
+					"needs": "status_rooted"
 				}
 			]
 		},
@@ -1405,29 +2022,46 @@
 				{
 					"skill": "res://data/specials/assassinate.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 61 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/crescent_moon_flash.tres",
-					"count": 65
+					"count": 30,
+					"counter": "use:assassinate",
+					"kind": "practice",
+					"text": "Land %d hits with Assassinate",
+					"needs": "skill:assassinate"
 				},
 				{
 					"skill": "res://data/supers/death_from_above.tres",
-					"count": 260
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/supers/final_contract.tres",
 					"count": 0,
 					"level": 15,
-					"text": "Reach level 15"
+					"text": "Reach level 15",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/final_judgment.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				},
 				{
 					"skill": "res://data/supers/hunt_of_the_beasts.tres",
-					"count": 850
+					"count": 5,
+					"counter": "best:multi_hits",
+					"kind": "feat",
+					"text": "In one run: hit 3 or more enemies with one move %d times"
 				}
 			]
 		},
@@ -1442,29 +2076,46 @@
 				{
 					"skill": "res://data/supers/vanishing_assault.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 66 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/dead_aim.tres",
-					"count": 65
+					"count": 80,
+					"counter": "use:vanishing_assault",
+					"kind": "practice",
+					"text": "Land %d hits with Vanishing Assault",
+					"needs": "skill:vanishing_assault"
 				},
 				{
 					"skill": "res://data/supers/rain_of_hooks.tres",
-					"count": 260
+					"count": 60,
+					"counter": "chains",
+					"kind": "purpose",
+					"text": "Finish %d Combo chains"
 				},
 				{
 					"skill": "res://data/specials/moment_of_the_hunt.tres",
 					"count": 0,
 					"level": 27,
-					"text": "Reach level 27"
+					"text": "Reach level 27",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/final_hunt.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				},
 				{
 					"skill": "res://data/supers/perfect_kill.tres",
-					"count": 850
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -1479,25 +2130,40 @@
 				{
 					"skill": "res://data/specials/harvest_moon.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 12 Dexterity and 12 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/harvest_of_souls.tres",
-					"count": 65
+					"count": 30,
+					"counter": "use:harvest_moon",
+					"kind": "practice",
+					"text": "Land %d hits with Harvest Moon",
+					"needs": "skill:harvest_moon"
 				},
 				{
 					"skill": "res://data/specials/soul_lantern.tres",
-					"count": 260
+					"count": 2200,
+					"counter": "healed",
+					"kind": "purpose",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/supers/hundred_hand_prayer.tres",
 					"count": 0,
 					"level": 30,
-					"text": "Reach level 30"
+					"text": "Reach level 30",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/samsara.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				}
 			]
 		},
@@ -1512,21 +2178,31 @@
 				{
 					"skill": "res://data/specials/kunai_rain.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 12 Intelligence and 12 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/shadow_dance.tres",
-					"count": 65
+					"count": 30,
+					"counter": "use:kunai_rain",
+					"kind": "practice",
+					"text": "Land %d hits with Kunai Rain",
+					"needs": "skill:kunai_rain"
 				},
 				{
 					"skill": "res://data/specials/shadow_clones.tres",
-					"count": 260
+					"count": 10,
+					"counter": "perfect_parries",
+					"kind": "purpose",
+					"text": "Land %d Perfect parries"
 				},
 				{
 					"skill": "res://data/supers/eclipse.tres",
 					"count": 0,
 					"level": 30,
-					"text": "Reach level 30"
+					"text": "Reach level 30",
+					"kind": "level"
 				}
 			]
 		},
@@ -1541,29 +2217,46 @@
 				{
 					"skill": "res://data/specials/arena_champion.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Strength and 30 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/hundred_cuts.tres",
-					"count": 65
+					"count": 30,
+					"counter": "use:arena_champion",
+					"kind": "practice",
+					"text": "Land %d hits with Champion's Gambit",
+					"needs": "skill:arena_champion"
 				},
 				{
 					"skill": "res://data/specials/thumbs_down.tres",
-					"count": 260
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/specials/emperors_decree.tres",
 					"count": 0,
 					"level": 28,
-					"text": "Reach level 28"
+					"text": "Reach level 28",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/colosseum_finale.tres",
-					"count": 460
+					"count": 1750,
+					"counter": "mark_hits",
+					"kind": "theme",
+					"text": "Land %d hits on Marked enemies",
+					"needs": "mark"
 				},
 				{
 					"skill": "res://data/supers/ave_imperator.tres",
-					"count": 850
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				}
 			]
 		},
@@ -1578,35 +2271,54 @@
 				{
 					"skill": "res://data/specials/mending_light.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/temple_bell.tres",
-					"count": 200
+					"count": 30,
+					"counter": "cast:mending_light",
+					"kind": "practice",
+					"text": "Use Mending Light %d times",
+					"needs": "skill:mending_light"
 				},
 				{
 					"skill": "res://data/specials/warding_word.tres",
-					"count": 800
+					"count": 5,
+					"counter": "comebacks",
+					"kind": "purpose",
+					"text": "Recover from under 25%% Health %d times"
 				},
 				{
 					"skill": "res://data/specials/penitent_prayer.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/psalm_of_mending.tres",
-					"count": 1400
+					"count": 3850,
+					"counter": "healed",
+					"kind": "theme",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/specials/shove_of_faith.tres",
-					"count": 2600
+					"count": 880,
+					"counter": "best:healed",
+					"kind": "feat",
+					"text": "In one run: heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/specials/incense_trail.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				}
 			]
 		},
@@ -1621,35 +2333,54 @@
 				{
 					"skill": "res://data/specials/lantern_verse.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 24 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/renewing_aura.tres",
-					"count": 200
+					"count": 30,
+					"counter": "use:lantern_verse",
+					"kind": "practice",
+					"text": "Land %d hits with Lantern Verse",
+					"needs": "skill:lantern_verse"
 				},
 				{
 					"skill": "res://data/supers/hallowed_circle.tres",
-					"count": 800
+					"count": 10,
+					"counter": "multi_hits",
+					"kind": "purpose",
+					"text": "Hit 3 or more enemies with one move %d times"
 				},
 				{
 					"skill": "res://data/supers/hymn_of_dawn.tres",
 					"count": 0,
 					"level": 6,
-					"text": "Reach level 6"
+					"text": "Reach level 6",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/blessed_armor.tres",
-					"count": 1400
+					"count": 3850,
+					"counter": "healed",
+					"kind": "theme",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/specials/martyrs_stand.tres",
-					"count": 2600
+					"count": 880,
+					"counter": "best:healed",
+					"kind": "feat",
+					"text": "In one run: heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/specials/vow_of_silence.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				}
 			]
 		},
@@ -1664,29 +2395,47 @@
 				{
 					"skill": "res://data/supers/sacred_flames.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/temple_of_dawn.tres",
-					"count": 200
+					"count": 80,
+					"counter": "use:sacred_flames",
+					"kind": "practice",
+					"text": "Land %d hits with Sacred Flames",
+					"needs": "skill:sacred_flames"
 				},
 				{
 					"skill": "res://data/specials/benediction.tres",
-					"count": 800
+					"count": 5,
+					"counter": "comebacks",
+					"kind": "purpose",
+					"text": "Recover from under 25%% Health %d times"
 				},
 				{
 					"skill": "res://data/specials/heavens_tether.tres",
 					"count": 0,
 					"level": 12,
-					"text": "Reach level 12"
+					"text": "Reach level 12",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/wings_of_mercy.tres",
-					"count": 1400
+					"count": 3850,
+					"counter": "healed",
+					"kind": "theme",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/supers/angelic_descent.tres",
-					"count": 2600
+					"count": 880,
+					"counter": "best:healed",
+					"kind": "feat",
+					"text": "In one run: heal %d Health",
+					"needs": "heal"
 				}
 			]
 		},
@@ -1701,29 +2450,47 @@
 				{
 					"skill": "res://data/supers/sanctum_circle.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 50 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/sanctuary.tres",
-					"count": 200
+					"count": 80,
+					"counter": "use:sanctum_circle",
+					"kind": "practice",
+					"text": "Land %d hits with Sanctum Circle",
+					"needs": "skill:sanctum_circle"
 				},
 				{
 					"skill": "res://data/supers/last_rites.tres",
-					"count": 800
+					"count": 5,
+					"counter": "comebacks",
+					"kind": "purpose",
+					"text": "Recover from under 25%% Health %d times"
 				},
 				{
 					"skill": "res://data/supers/nirvana_wheel.tres",
 					"count": 0,
 					"level": 14,
-					"text": "Reach level 14"
+					"text": "Reach level 14",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/rapture.tres",
-					"count": 1400
+					"count": 3850,
+					"counter": "healed",
+					"kind": "theme",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/specials/cathedral_beam.tres",
-					"count": 2600
+					"count": 880,
+					"counter": "best:healed",
+					"kind": "feat",
+					"text": "In one run: heal %d Health",
+					"needs": "heal"
 				}
 			]
 		},
@@ -1738,29 +2505,47 @@
 				{
 					"skill": "res://data/specials/pyre_of_faith.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 59 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/thousand_prayers.tres",
-					"count": 200
+					"count": 30,
+					"counter": "use:pyre_of_faith",
+					"kind": "practice",
+					"text": "Land %d hits with Pyre of Faith",
+					"needs": "skill:pyre_of_faith"
 				},
 				{
 					"skill": "res://data/specials/vigil_flame.tres",
-					"count": 800
+					"count": 5,
+					"counter": "comebacks",
+					"kind": "purpose",
+					"text": "Recover from under 25%% Health %d times"
 				},
 				{
 					"skill": "res://data/supers/buddhas_palm.tres",
 					"count": 0,
 					"level": 15,
-					"text": "Reach level 15"
+					"text": "Reach level 15",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/holy_inferno.tres",
-					"count": 1400
+					"count": 3850,
+					"counter": "healed",
+					"kind": "theme",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/supers/revelation.tres",
-					"count": 2600
+					"count": 880,
+					"counter": "best:healed",
+					"kind": "feat",
+					"text": "In one run: heal %d Health",
+					"needs": "heal"
 				}
 			]
 		},
@@ -1775,29 +2560,47 @@
 				{
 					"skill": "res://data/supers/second_life.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 66 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/sacred_heart.tres",
-					"count": 200
+					"count": 25,
+					"counter": "cast:second_life",
+					"kind": "practice",
+					"text": "Use Second Life %d times",
+					"needs": "skill:second_life"
 				},
 				{
 					"skill": "res://data/supers/heavens_gate.tres",
-					"count": 800
+					"count": 5,
+					"counter": "comebacks",
+					"kind": "purpose",
+					"text": "Recover from under 25%% Health %d times"
 				},
 				{
 					"skill": "res://data/specials/miracle.tres",
 					"count": 0,
 					"level": 27,
-					"text": "Reach level 27"
+					"text": "Reach level 27",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/divine_resurrection.tres",
-					"count": 1400
+					"count": 3850,
+					"counter": "healed",
+					"kind": "theme",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/supers/apocrypha.tres",
-					"count": 2600
+					"count": 880,
+					"counter": "best:healed",
+					"kind": "feat",
+					"text": "In one run: heal %d Health",
+					"needs": "heal"
 				}
 			]
 		},
@@ -1812,29 +2615,47 @@
 				{
 					"skill": "res://data/supers/unbroken_vow.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 30 Strength and 30 Spirit",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/vow_of_the_martyr.tres",
-					"count": 200
+					"count": 25,
+					"counter": "cast:unbroken_vow",
+					"kind": "practice",
+					"text": "Use Unbroken Vow %d times",
+					"needs": "skill:unbroken_vow"
 				},
 				{
 					"skill": "res://data/specials/iron_saint.tres",
-					"count": 800
+					"count": 5,
+					"counter": "comebacks",
+					"kind": "purpose",
+					"text": "Recover from under 25%% Health %d times"
 				},
 				{
 					"skill": "res://data/specials/avatar_of_dawn.tres",
 					"count": 0,
 					"level": 28,
-					"text": "Reach level 28"
+					"text": "Reach level 28",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/dawn_of_the_crusade.tres",
-					"count": 1400
+					"count": 3850,
+					"counter": "healed",
+					"kind": "theme",
+					"text": "Heal %d Health",
+					"needs": "heal"
 				},
 				{
 					"skill": "res://data/supers/last_crusade.tres",
-					"count": 2600
+					"count": 880,
+					"counter": "best:healed",
+					"kind": "feat",
+					"text": "In one run: heal %d Health",
+					"needs": "heal"
 				}
 			]
 		},
@@ -1849,35 +2670,52 @@
 				{
 					"skill": "res://data/specials/axe_kick.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Comes with the page",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/battle_cry.tres",
-					"count": 130
+					"count": 30,
+					"counter": "use:axe_kick",
+					"kind": "practice",
+					"text": "Land %d hits with Axe Kick",
+					"needs": "skill:axe_kick"
 				},
 				{
 					"skill": "res://data/specials/flying_knee.tres",
-					"count": 500
+					"count": 60,
+					"counter": "chains",
+					"kind": "purpose",
+					"text": "Finish %d Combo chains"
 				},
 				{
 					"skill": "res://data/specials/force_palm.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/headbutt.tres",
-					"count": 880
+					"count": 1250,
+					"counter": "hits_bare",
+					"kind": "theme",
+					"text": "Land %d hits with bare hands or Neutral Skills"
 				},
 				{
 					"skill": "res://data/specials/hurricane_kick.tres",
-					"count": 1650
+					"count": 20,
+					"counter": "best:evades",
+					"kind": "feat",
+					"text": "In one run: dodge through %d attacks"
 				},
 				{
 					"skill": "res://data/specials/ki_wave.tres",
 					"count": 0,
-					"level": 3,
-					"text": "Reach level 3"
+					"level": 4,
+					"text": "Reach level 4",
+					"kind": "level"
 				}
 			]
 		},
@@ -1892,35 +2730,52 @@
 				{
 					"skill": "res://data/specials/leg_sweep.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Comes with the page",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/second_wind.tres",
-					"count": 130
+					"count": 30,
+					"counter": "use:leg_sweep",
+					"kind": "practice",
+					"text": "Land %d hits with Leg Sweep",
+					"needs": "skill:leg_sweep"
 				},
 				{
 					"skill": "res://data/specials/somersault_kick.tres",
-					"count": 500
+					"count": 10,
+					"counter": "perfect_parries",
+					"kind": "purpose",
+					"text": "Land %d Perfect parries"
 				},
 				{
 					"skill": "res://data/specials/thunder_clap.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/tiger_knuckle.tres",
-					"count": 880
+					"count": 1250,
+					"counter": "hits_bare",
+					"kind": "theme",
+					"text": "Land %d hits with bare hands or Neutral Skills"
 				},
 				{
 					"skill": "res://data/supers/cyclone_ascension.tres",
-					"count": 1650
+					"count": 10,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/giant_swing.tres",
 					"count": 0,
-					"level": 3,
-					"text": "Reach level 3"
+					"level": 4,
+					"text": "Reach level 4",
+					"kind": "level"
 				}
 			],
 			"after": "bare__0"
@@ -1936,35 +2791,54 @@
 				{
 					"skill": "res://data/supers/heaven_splitting_roar.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Comes with the page",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/hundred_hand_slap.tres",
-					"count": 130
+					"count": 80,
+					"counter": "use:heaven_splitting_roar",
+					"kind": "practice",
+					"text": "Land %d hits with Heaven-Splitting Roar",
+					"needs": "skill:heaven_splitting_roar"
 				},
 				{
 					"skill": "res://data/supers/inner_awakening.tres",
-					"count": 500
+					"count": 160,
+					"counter": "status_staggered",
+					"kind": "purpose",
+					"text": "Leave %d enemies Staggered",
+					"needs": "status_staggered"
 				},
 				{
 					"skill": "res://data/supers/iron_body.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/lightning_legs.tres",
-					"count": 880
+					"count": 1250,
+					"counter": "hits_bare",
+					"kind": "theme",
+					"text": "Land %d hits with bare hands or Neutral Skills"
 				},
 				{
 					"skill": "res://data/supers/lions_roar.tres",
-					"count": 1650
+					"count": 65,
+					"counter": "best:status_staggered",
+					"kind": "feat",
+					"text": "In one run: leave %d enemies Staggered",
+					"needs": "status_staggered"
 				},
 				{
 					"skill": "res://data/supers/meteor_drop_kick.tres",
 					"count": 0,
-					"level": 3,
-					"text": "Reach level 3"
+					"level": 4,
+					"text": "Reach level 4",
+					"kind": "level"
 				}
 			],
 			"after": "bare__1"
@@ -1980,29 +2854,46 @@
 				{
 					"skill": "res://data/supers/one_inch_finale.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Comes with the page",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/phoenix_dive.tres",
-					"count": 130
+					"count": 80,
+					"counter": "use:one_inch_finale",
+					"kind": "practice",
+					"text": "Land %d hits with One-Inch Finale",
+					"needs": "skill:one_inch_finale"
 				},
 				{
 					"skill": "res://data/supers/pressure_points.tres",
-					"count": 500
+					"count": 60,
+					"counter": "chains",
+					"kind": "purpose",
+					"text": "Finish %d Combo chains"
 				},
 				{
 					"skill": "res://data/supers/raging_demon.tres",
 					"count": 0,
 					"level": 3,
-					"text": "Reach level 3"
+					"text": "Reach level 3",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/spinning_bird_kick.tres",
-					"count": 880
+					"count": 1250,
+					"counter": "hits_bare",
+					"kind": "theme",
+					"text": "Land %d hits with bare hands or Neutral Skills"
 				},
 				{
 					"skill": "res://data/supers/spirit_cannon.tres",
-					"count": 1650
+					"count": 65,
+					"counter": "best:status_staggered",
+					"kind": "feat",
+					"text": "In one run: leave %d enemies Staggered",
+					"needs": "status_staggered"
 				}
 			],
 			"after": "bare__2"
@@ -2018,29 +2909,45 @@
 				{
 					"skill": "res://data/specials/hunters_shadow_step.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 12 Dexterity",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/lotus_breath.tres",
-					"count": 130
+					"count": 30,
+					"counter": "cast:hunters_shadow_step",
+					"kind": "practice",
+					"text": "Use Shadow Step %d times",
+					"needs": "skill:hunters_shadow_step"
 				},
 				{
 					"skill": "res://data/specials/ghost_feint.tres",
-					"count": 500
+					"count": 250,
+					"counter": "specials_cast",
+					"kind": "purpose",
+					"text": "Cast %d Specials"
 				},
 				{
 					"skill": "res://data/specials/enlightenment.tres",
 					"count": 0,
 					"level": 28,
-					"text": "Reach level 28"
+					"text": "Reach level 28",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/grand_grimoire.tres",
-					"count": 880
+					"count": 1250,
+					"counter": "hits_bare",
+					"kind": "theme",
+					"text": "Land %d hits with bare hands or Neutral Skills"
 				},
 				{
 					"skill": "res://data/specials/night_incarnate.tres",
-					"count": 1650
+					"count": 100,
+					"counter": "best:specials_cast",
+					"kind": "feat",
+					"text": "In one run: cast %d Specials"
 				}
 			]
 		},
@@ -2055,25 +2962,38 @@
 				{
 					"skill": "res://data/specials/stone_fling.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 6 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/specials/crowd_pleaser.tres",
-					"count": 130
+					"count": 30,
+					"counter": "use:stone_fling",
+					"kind": "practice",
+					"text": "Land %d hits with Stone Fling",
+					"needs": "skill:stone_fling"
 				},
 				{
 					"skill": "res://data/specials/piledriver.tres",
-					"count": 500
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/specials/war_stomp.tres",
 					"count": 0,
 					"level": 7,
-					"text": "Reach level 7"
+					"text": "Reach level 7",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/supers/titan_swing.tres",
-					"count": 880
+					"count": 1250,
+					"counter": "hits_bare",
+					"kind": "theme",
+					"text": "Land %d hits with bare hands or Neutral Skills"
 				}
 			]
 		},
@@ -2088,25 +3008,38 @@
 				{
 					"skill": "res://data/specials/suplex_quake.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"needs_stats": true,
+					"text": "Reach 48 Strength",
+					"kind": "stats"
 				},
 				{
 					"skill": "res://data/supers/hundred_ton_hold.tres",
-					"count": 130
+					"count": 30,
+					"counter": "use:suplex_quake",
+					"kind": "practice",
+					"text": "Land %d hits with Suplex Quake",
+					"needs": "skill:suplex_quake"
 				},
 				{
 					"skill": "res://data/specials/boulder_hurl.tres",
-					"count": 500
+					"count": 20,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
 					"skill": "res://data/supers/final_atomic_drop.tres",
 					"count": 0,
 					"level": 16,
-					"text": "Reach level 16"
+					"text": "Reach level 16",
+					"kind": "level"
 				},
 				{
 					"skill": "res://data/specials/throat_crusher.tres",
-					"count": 880
+					"count": 1250,
+					"counter": "hits_bare",
+					"kind": "theme",
+					"text": "Land %d hits with bare hands or Neutral Skills"
 				}
 			]
 		},
@@ -2123,7 +3056,9 @@
 				},
 				{
 					"skill": "res://data/supers/trophies/chain_blast_skill.tres",
-					"count": 500.0
+					"count": 25,
+					"counter": "kills_elite_goblin",
+					"text": "Defeat %d Champions or Elites of the Goblins"
 				},
 				{
 					"skill": "res://data/supers/trophies/bomb_line_skill.tres",
@@ -2144,7 +3079,9 @@
 				},
 				{
 					"skill": "res://data/supers/trophies/grave_circle_skill.tres",
-					"count": 500.0
+					"count": 25,
+					"counter": "kills_elite_skeleton",
+					"text": "Defeat %d Champions or Elites of the Skeletons"
 				},
 				{
 					"skill": "res://data/supers/trophies/dread_rend_skill.tres",
@@ -2165,7 +3102,9 @@
 				},
 				{
 					"skill": "res://data/supers/trophies/breaching_slam_skill.tres",
-					"count": 500.0
+					"count": 25,
+					"counter": "kills_elite_orc",
+					"text": "Defeat %d Champions or Elites of the Orcs"
 				},
 				{
 					"skill": "res://data/supers/trophies/ghost_wail_skill.tres",
@@ -2186,7 +3125,9 @@
 				},
 				{
 					"skill": "res://data/supers/trophies/frost_pound_skill.tres",
-					"count": 500.0
+					"count": 25,
+					"counter": "kills_elite_troll",
+					"text": "Defeat %d Champions or Elites of the Trolls"
 				},
 				{
 					"skill": "res://data/supers/trophies/mire_pound_skill.tres",
@@ -2207,7 +3148,9 @@
 				},
 				{
 					"skill": "res://data/supers/trophies/cinder_ring_skill.tres",
-					"count": 500.0
+					"count": 25,
+					"counter": "kills_elite_demon",
+					"text": "Defeat %d Champions or Elites of the Demons"
 				},
 				{
 					"skill": "res://data/supers/trophies/hellfire_slam_skill.tres",
@@ -2228,7 +3171,9 @@
 				},
 				{
 					"skill": "res://data/supers/trophies/tail_sweep_skill.tres",
-					"count": 500.0
+					"count": 25,
+					"counter": "kills_elite_dragonkin",
+					"text": "Defeat %d Champions or Elites of the Dragonkin"
 				},
 				{
 					"skill": "res://data/supers/trophies/frost_breath_skill.tres",
