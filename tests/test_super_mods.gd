@@ -17,6 +17,7 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_data()
 	_test_bake()
+	_test_kinds()
 	_test_sheet()
 	_test_codec()
 	_test_tally()
@@ -103,6 +104,33 @@ func _test_bake() -> void:
 		for m in SuperMods.of(a):
 			var b := SkillUpgrades.bake_super(a, [], [str(m.id)])
 			_check(b != null and b.is_gauge_move and b.super_cost == maxi(1, a.super_cost), "%s bakes with %s" % [a.id, m.id])
+
+
+func _test_kinds() -> void:
+	# Follows-you zones, extra waves, familiars, Lasting and the hand names.
+	var meteor: ActionData = load("res://data/supers/grand_meteor.tres")
+	var zone := SkillUpgrades.bake_super(meteor, [], ["follow"])
+	_check(zone.projectile.motion == ProjectileData.Motion.ORBIT and zone.projectile.orbit_radius == 0
+		and zone.projectile.hits_everyone(), "Following makes the zone ride on its owner")
+	_check(meteor.projectile.motion == ProjectileData.Motion.STRAIGHT, "the data file is untouched by Following")
+	var storm: ActionData = load("res://data/supers/arrow_storm.tres")
+	var storm_follow := SkillUpgrades.bake_super(storm, [], ["follow"])
+	_check(storm_follow.projectile.motion == ProjectileData.Motion.ORBIT, "the arrow rain can follow you")
+	var barrage: ActionData = load("res://data/supers/bolt_storm.tres")
+	var twin := SkillUpgrades.bake_super(barrage, [], ["wave"])
+	_check(twin.next_action != null and twin.next_action.super_cost == 0 and twin.next_action.startup < barrage.startup,
+		"Twin wave casts it again, free and quicker")
+	_check(twin.next_action.damage < barrage.damage or twin.next_action.damage_percent < barrage.damage_percent,
+		"the extra wave hits for less")
+	var fam_src: ActionData = load("res://data/supers/arcane_barrage.tres")
+	var fam := SkillUpgrades.bake_super(fam_src, [], ["familiar"])
+	_check(fam.projectile.familiar and fam.projectile.motion == ProjectileData.Motion.SEEK, "Familiar turns the shot into a familiar")
+	var singularity: ActionData = load("res://data/supers/singularity.tres")
+	_check(SuperMods.of(singularity).size() == 6, "Singularity has its sixth modifier")
+	var lasting := SkillUpgrades.bake_super(singularity, [], ["lasting"])
+	_check(lasting.active > singularity.active, "Lasting keeps the black hole open longer")
+	_check(SuperMods.find(storm, "follow").name == "The Rain Follows", "Arrow Storm's modifiers are hand named")
+	_check(SuperMods.find(singularity, "lasting").name == "Long Night", "Singularity's sixth is hand named")
 
 
 func _test_sheet() -> void:

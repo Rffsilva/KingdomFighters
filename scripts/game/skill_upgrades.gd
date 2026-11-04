@@ -139,7 +139,21 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 			if fx.has(key):
 				chain[key] = fx[key]
 		a.next_action = _copy(skill.next_action, chain, false, depth + 1)
+	if depth == 0 and fx.get("wave", false) and a.projectile != null and a.projectile.speed > 0:
+		a.next_action = _extra_wave(a)
 	return a
+
+
+## A Super modifier's extra wave: `a` is cast again right after it, shorter and
+## at WAVE_DAMAGE_PERCENT of the damage; what followed `a` follows the wave.
+static func _extra_wave(a: ActionData) -> ActionData:
+	var w: ActionData = a.duplicate()
+	w.startup = maxi(2, a.startup / 3)
+	w.super_cost = 0
+	w.next_action = a.next_action
+	w.damage = _pct(w.damage, WAVE_DAMAGE_PERCENT - 100)
+	w.damage_percent = _pct(w.damage_percent, WAVE_DAMAGE_PERCENT - 100)
+	return w
 
 
 ## Applies `fx` to `a`, a copy of `source`. `head` is false for a chained follow-up, which
@@ -246,6 +260,34 @@ static func _apply_super_fx(a: ActionData, fx: Dictionary, head: bool) -> void:
 			a.hit_status = load(path)
 	if fx.get("pull", false) and a.push_distance > 4:
 		a.push_distance = -maxi(15, a.push_distance / 2)
+	if fx.get("follow", false) and a.projectile != null and a.projectile.speed == 0 \
+			and a.projectile.max_hits > 1 and a.projectile.burst_radius == 0 and a.projectile.motion == ProjectileData.Motion.STRAIGHT \
+			and not a.projectile.familiar:
+		# A planted zone that stays on its owner: an ORBIT at radius 0 hitting everyone.
+		var z: ProjectileData = a.projectile.duplicate()
+		z.motion = ProjectileData.Motion.ORBIT
+		z.orbit_radius = 0
+		z.orbit_turn = 0
+		z.orbit_count = 1
+		z.pierce = true
+		a.projectile = z
+	if fx.get("familiar", false) and a.projectile != null and not a.projectile.familiar \
+			and a.projectile.motion == ProjectileData.Motion.STRAIGHT and a.projectile.speed > 0:
+		# The shot becomes a familiar with a will of its own (the Wizard's unique).
+		var fam: ProjectileData = a.projectile.duplicate()
+		fam.motion = ProjectileData.Motion.SEEK
+		fam.familiar = true
+		fam.orbit_radius = 70
+		fam.orbit_turn = 3
+		fam.lifetime = maxi(fam.lifetime, 300)
+		fam.pierce = false
+		fam.max_hits = maxi(fam.max_hits, 6)
+		fam.familiar_look = &"wisp"
+		fam.hit_interval = maxi(fam.hit_interval, 30)
+		a.projectile = fam
+	var lasting := int(fx.get("lasting", 0))
+	if head and lasting != 0 and a.active > 1:
+		a.active = _pct(a.active, lasting)
 	var armor := int(fx.get("hyperarmor", 0))
 	if armor > a.hyperarmor_percent:
 		a.hyperarmor_percent = armor
@@ -256,6 +298,10 @@ static func _apply_super_fx(a: ActionData, fx: Dictionary, head: bool) -> void:
 	var mend := int(fx.get("mend", 0))
 	if head and mend > 0:
 		a.heal = a.heal + mend if a.heal <= 0 else _pct(a.heal, 40)
+
+
+## Proposed: the extra wave of a Super hits for this share of the first.
+const WAVE_DAMAGE_PERCENT := 60
 
 
 static func _pct(value: int, percent: int) -> int:
