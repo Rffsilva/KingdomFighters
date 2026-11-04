@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"dawn_of_the_crusade"
 display_name = "Dawn of the Crusade"
-description = "A sun rises behind you: holy fire floods the arena ahead, you are healed and Hyperarmored as it burns."
+description = "A sun rises behind you: holy fire floods the arena ahead and you are healed as it burns."
 required_class = 3
 kind = 0
 startup = 14
@@ -27,7 +27,6 @@ super_cost = 1
 is_gauge_move = true
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
-hyperarmor_percent = 50
 invulnerable_from = 0
 invulnerable_frames = 14
 requires_strength = 60

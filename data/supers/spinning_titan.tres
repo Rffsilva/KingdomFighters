@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"spinning_titan"
 display_name = "Spinning Titan"
-description = "A Hyperarmored, spinning advance across the arena that shreds everything it passes."
+description = "A spinning advance across the arena that shreds everything it passes."
 required_class = 1
 kind = 0
 startup = 10
@@ -26,7 +26,6 @@ push_frames = 6
 super_cost = 1
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 50
 move_distance = 240
 move_start = 10
 move_frames = 36

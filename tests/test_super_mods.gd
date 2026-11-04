@@ -50,8 +50,10 @@ func _test_data() -> void:
 			_check(m.has("unlock") == (i >= 3), "%s: the first 3 come with it, the rest are quests" % a.id)
 			_check(m.name != "" and m.text != "", "%s's %s has a name and a sentence" % [a.id, m.id])
 			# Class identity: only their stat's Supers carry the class uniques.
-			if m.id == "hyperarmor":
-				_check(a.requires_strength > 0, "%s: Unstoppable only on Strength Supers" % a.id)
+			# Hyperarmor is pointless on a Super (invulnerable through SF and AF): it is gone.
+			_check(m.id != "hyperarmor", "%s: no Hyperarmor modifier on a Super" % a.id)
+			if m.id == "aftershock":
+				_check(a.requires_strength > 0, "%s: Aftershock only on Strength Supers" % a.id)
 			if m.id == "mark":
 				_check(a.requires_dexterity > 0, "%s: Marking only on Dexterity Supers" % a.id)
 			if m.id == "mend":
@@ -79,10 +81,17 @@ func _test_bake() -> void:
 	var seek := SkillUpgrades.bake_super(SUPER_FIREBALL, [], ["seek"])
 	_check(seek.projectile.motion == ProjectileData.Motion.SEEK, "Seeking makes the shots home in")
 	# A status, a pull, the class uniques.
-	var plain := SkillUpgrades.from_fx(SUPER_FIREBALL, {"set_status": "burning", "pull": true, "hyperarmor": 50, "mark": 15})
+	var plain := SkillUpgrades.from_fx(SUPER_FIREBALL, {"set_status": "burning", "pull": true, "aftershock": 40, "mark": 15})
 	_check(plain.hit_status != null and plain.hit_status.resource_path.ends_with("burning.tres"), "a status modifier adds its status")
 	_check(plain.push_distance < 0, "Drawing pulls instead of pushing")
-	_check(plain.hyperarmor_percent == 50 and plain.mark_percent == 15 and plain.mark_frames > 0, "Unstoppable and Marking")
+	_check(plain.mark_percent == 15 and plain.mark_frames > 0, "Marking")
+	_check(plain.hyperarmor_percent == 0, "a Super modifier never grants Hyperarmor")
+	var shock := plain.next_action
+	_check(shock != null and shock.super_cost == 0 and shock.area_radius >= SkillUpgrades.AFTERSHOCK_RADIUS \
+		and shock.hit_status != null and shock.projectile == null, "Aftershock chains a short shockwave after the Super")
+	_check(shock != null and shock.damage == maxi(1, SUPER_FIREBALL.damage * 40 / 100), "at 40%% of its damage (%d)" % (shock.damage if shock else -1))
+	for a in CATALOG.supers:
+		_check(a.hyperarmor_percent == 0, "%s: a Super has no Hyperarmor" % a.id)
 	# A buff's modifiers.
 	for a in CATALOG.supers:
 		if a.self_buff != null and not a.self_buff.is_form() and a.self_buff.move_speed_percent > 100:

@@ -78,9 +78,9 @@
 		}
 	},
 	"res://data/supers/avalanche.tres": {
-		"hyperarmor": {
-			"name": "Unstoppable Slide",
-			"text": "You take 50% less damage and never flinch while it runs."
+		"aftershock": {
+			"name": "Landslide Finish",
+			"text": "When the slide ends, a rockslide bursts around you for 40% of its damage and staggers."
 		},
 		"seek": {
 			"name": "Rolling Hunt",
@@ -182,9 +182,9 @@
 		}
 	},
 	"res://data/supers/cataclysm.tres": {
-		"hyperarmor": {
-			"name": "Eye of the Catastrophe",
-			"text": "You take 50% less damage and never flinch while it runs."
+		"aftershock": {
+			"name": "Collapse",
+			"text": "When it ends, the ground collapses around you for 40% of its damage and staggers."
 		},
 		"wide": {
 			"name": "World Breaker",
@@ -238,9 +238,9 @@
 			"name": "Cinder Mend",
 			"text": "It heals you as you cast it."
 		},
-		"hyperarmor": {
-			"name": "Unyielding Flame",
-			"text": "You take 50% less damage and never flinch while it runs."
+		"aftershock": {
+			"name": "Flame Burst",
+			"text": "When it ends, flame bursts around you for 40% of its damage and staggers."
 		},
 		"wide": {
 			"name": "Ring of Fire",

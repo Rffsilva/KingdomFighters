@@ -83,15 +83,15 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Raging Bull | Melee | Str 24 | 10 / 30 / 26 | 60% x 3 | A long Hyperarmored stampede across the arena that runs through every foe in its path. | 6 5 7 6 5 0 6 7 | **42** |
+| Raging Bull | Melee | Str 24 | 10 / 30 / 26 | 60% x 3 | A long stampede across the arena that runs through every foe in its path; nothing touches you while it charges. | 6 5 7 6 5 0 6 2 | **37** |
 | Giant Swing | Neutral | Str 30 | 8 / 4 / 0 | 8 + 14 x 3 | Grabs the enemy by the legs and spins, hammering everyone near with them, then lets go across the arena. | 8 5 0 8 7 0 10 1 | **39** |
 | Tectonic Slam | Melee | Str 30 | 16 / 2 / 30 | 110% x 3 | Smashes the floor and splits it in three cracks that fan out ahead, staggering everything they reach. | 8 2 7 6 7 0 5 6 | **41** |
-| Bloodstorm | Melee | Str 48 | 10 / 36 / 26 | 40% x 6 | A frenzy of Hyperarmored spinning slashes that drags enemies in and leaves them bleeding. | 8 5 0 8 4 0 5 7 | **37** |
+| Bloodstorm | Melee | Str 48 | 10 / 36 / 26 | 40% x 6 | A frenzy of spinning slashes that drags enemies in and leaves them bleeding. | 8 5 0 8 4 0 5 4 | **34** |
 | Mountain Breaker | Melee | Str 54 | 16 / 4 / 0 | 140% + 160 | Leaps across the arena and lands in a crater, then a second quake throws everyone in it far away. | 8 3 6 9 7 0 10 6 | **49** |
-| Unbreakable | Neutral | Str 60 | 8 / 6 / 14 | - | Roars and turns to iron: a long Hyperarmor, big poise and hard hits for a while. | 0 8 0 0 0 0 0 9 | **17** |
+| Unbreakable | Neutral | Str 60 | 8 / 6 / 14 | - | Roars and turns to iron: a long stretch of big poise and hard hits. | 0 8 0 0 0 0 0 8 | **16** |
 | Final Atomic Drop | Neutral | Str 66 | 8 / 4 / 0 | 10 + 60 | Grabs the enemy, carries them up into the sky and drives them into the floor with a blast that hits all around. | 10 4 0 9 8 0 8 6 | **45** |
-| Earthquake Rampage | Melee | Str 72 | 12 / 40 / 28 | 60% x 4 | Pounds the floor again and again as you walk forward, Hyperarmored, each stomp a quake around you. | 7 4 3 8 5 0 5 8 | **40** |
-| Headsman | Melee | Str 84 | 20 / 4 / 30 | 420% | Lifts the weapon high and brings it down in one execution stroke that cleaves a deep, bleeding wound. | 10 1 1 5 8 0 7 7 | **39** |
+| Earthquake Rampage | Melee | Str 72 | 12 / 40 / 28 | 60% x 4 | Pounds the floor again and again as you walk forward, each stomp a quake around you. | 7 4 3 8 5 0 5 6 | **38** |
+| Headsman | Melee | Str 84 | 20 / 4 / 30 | 420% | Lifts the weapon high and brings it down in one execution stroke that cleaves a deep, bleeding wound. | 10 1 1 5 8 0 7 5 | **37** |
 | Ragnarok Cleave | Melee | Str 108 | 18 / 2 / 30 | 120% x 4 | A cleave so big it splits the arena: a wave of force rolls from the weapon through everything ahead. | 10 2 8 7 7 0 9 6 | **49** |
 
 **Ultimates**
@@ -99,8 +99,8 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
 | Hundred-Ton Hold | Neutral | Str 54 | 6 / 4 / 0 | 12 + 40 + 20 x 3 | Grabs the enemy and does it all: a knee, a body slam and a giant swing that hurls them into the crowd. | 10 6 0 8 9 0 10 6 | **49** |
-| Wrath of the Mountain | Melee | Str 84 | 8 / 30 / 0 | 80% x 3 + 260 | Charges across the whole arena, Hyperarmored, leaving a canyon of shattered rock, then erupts in a quake. | 10 5 8 10 9 3 10 9 | **64** |
-| Godhand Strike | Melee | Str 108 | 12 / 6 / 30 | 600% | Stops time with a war cry and lands one fist of a god: everything in front is crushed and thrown off the screen. | 10 3 2 10 10 0 10 9 | **54** |
+| Wrath of the Mountain | Melee | Str 84 | 8 / 30 / 0 | 80% x 3 + 260 | Charges across the whole arena, leaving a canyon of shattered rock, then erupts in a quake. | 10 5 8 10 9 3 10 7 | **62** |
+| Godhand Strike | Melee | Str 108 | 12 / 6 / 30 | 600% | Stops time with a war cry and lands one fist of a god: everything in front is crushed and thrown off the screen. | 10 3 2 10 10 0 10 6 | **51** |
 
 ## Cleric
 
@@ -180,23 +180,23 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Holy Crusade | Melee | Str 24 | 10 / 36 / 26 | 60% x 4 | A Hyperarmored march across the arena, each step a blow that crushes the line. | 7 5 6 6 5 0 5 9 | **43** |
+| Holy Crusade | Melee | Str 24 | 10 / 36 / 26 | 60% x 4 | A march across the arena, each step a blow that crushes the line. | 7 5 6 6 5 0 5 6 | **40** |
 | Sacred Flames | Holy | Spirit 30 | 12 / 2 / 26 | 8 x 10 | A wide circle of sacred fire around you for five seconds that heals you and burns every enemy in it. | 10 4 0 9 3 6 2 6 | **40** |
-| Meteor Flail | Melee | Str 48 | 8 / 24 / 0 | 40% x 3 + 260 | Swings the flail around and around, Hyperarmored, then hurls it down like a meteor. | 9 5 3 8 8 0 9 6 | **48** |
+| Meteor Flail | Melee | Str 48 | 8 / 24 / 0 | 40% x 3 + 260 | Swings the flail around and around, then hurls it down like a meteor. | 9 5 3 8 8 0 9 3 | **45** |
 | Seraph's Wrath | Holy | Spirit 50 | 16 / 2 / 28 | 14 x 6 | Calls six pillars of holy fire around the nearest enemy, one after another. | 10 3 6 8 5 3 3 4 | **42** |
-| Unbroken Vow | Holy | Str 30 / Spirit 30 | 10 / 4 / 14 | - | Swears an unbreakable vow before the party: a deep heal for you and every ally near, a long Hyperarmor and harder hits for a while. | 0 8 0 0 0 0 0 10 | **18** |
-| Hellfire Slam | Melee | Str 54 | 16 / 4 / 0 | 160% + 120 | Leaps and slams down in a wave of fire, Hyperarmored, that rolls out ahead and burns everything. | 10 3 7 8 7 0 7 5 | **47** |
+| Unbroken Vow | Holy | Str 30 / Spirit 30 | 10 / 4 / 14 | - | Swears an unbreakable vow before the party: a deep heal for you and every ally near, and harder hits for a while. | 0 8 0 0 0 0 0 9 | **17** |
+| Hellfire Slam | Melee | Str 54 | 16 / 4 / 0 | 160% + 120 | Leaps and slams down in a wave of fire that rolls out ahead and burns everything. | 10 3 7 8 7 0 7 4 | **46** |
 | Rapture | Holy | Spirit 57 | 12 / 2 / 28 | 12 x 6 | Lifts every enemy around you on chains of light (Rooted), heals you and burns them for three seconds. | 10 4 0 10 6 4 5 6 | **45** |
-| Templar Storm | Melee | Str 61 | 6 / 30 / 0 | 50% x 6 + 300 | A Hyperarmored storm of flail blows on one enemy, the last one blasting them off the screen. | 10 5 1 6 9 0 10 8 | **49** |
-| Dawn of the Crusade | Holy | Str 60 / Spirit 60 | 14 / 2 / 28 | 16 x 5 | A sun rises behind you: holy fire floods the arena ahead, you are healed and Hyperarmored as it burns. | 10 3 9 7 6 0 6 8 | **49** |
+| Templar Storm | Melee | Str 61 | 6 / 30 / 0 | 50% x 6 + 300 | A storm of flail blows on one enemy, the last one blasting them off the screen. | 10 5 1 6 9 0 10 6 | **47** |
+| Dawn of the Crusade | Holy | Str 60 / Spirit 60 | 14 / 2 / 28 | 16 x 5 | A sun rises behind you: holy fire floods the arena ahead and you are healed as it burns. | 10 3 9 7 6 0 6 6 | **47** |
 
 **Ultimates**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| March of the Righteous | Melee | Str 50 | 6 / 40 / 0 | 70% x 5 + 360 | An unstoppable march: Hyperarmored, crushing everything in your path and leaving it burning behind. | 10 5 7 10 9 6 10 10 | **67** |
+| March of the Righteous | Melee | Str 50 | 6 / 40 / 0 | 70% x 5 + 360 | An unstoppable march: crushing everything in your path and leaving it burning behind. | 10 5 7 10 9 6 10 7 | **64** |
 | Holy Inferno | Holy | Spirit 61 | 12 / 2 / 28 | 12 x 16 | A pillar of holy fire swallows the arena around you for eight seconds: it heals you once and burns every enemy. | 10 4 0 10 5 8 4 8 | **49** |
-| The Last Crusade | Melee | Str 61 / Spirit 61 | 10 / 4 / 30 | 500% | Heaven and steel: healed and Hyperarmored, you smash the earth in a cross of holy fire that erases everything around. | 10 4 0 10 10 0 10 10 | **54** |
+| The Last Crusade | Melee | Str 61 / Spirit 61 | 10 / 4 / 30 | 500% | Heaven and steel: healed, you smash the earth in a cross of holy fire that erases everything around. | 10 4 0 10 10 0 10 9 | **53** |
 
 ## Druid
 
@@ -228,23 +228,23 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Stampede | Melee | Str 24 | 10 / 30 / 26 | 60% x 3 | A Hyperarmored stampede across the arena that tramples everything in its path. | 6 5 7 6 5 0 6 9 | **44** |
+| Stampede | Melee | Str 24 | 10 / 30 / 26 | 60% x 3 | A stampede across the arena that tramples everything in its path. | 6 5 7 6 5 0 6 6 | **41** |
 | Call of the Pack | Magic | Int 30 | 14 / 2 / 26 | 8 x 12 | Two spirit wolves come bounding out of the woods and hunt for a long while. | 10 4 10 2 3 9 2 4 | **44** |
-| Earthshaper | Melee | Str 48 | 16 / 2 / 28 | 120% x 3 | Smashes the floor, Hyperarmored: three stone spikes race out ahead and launch whatever they hit. | 8 3 6 6 7 0 6 8 | **44** |
+| Earthshaper | Melee | Str 48 | 16 / 2 / 28 | 120% x 3 | Smashes the floor: three stone spikes race out ahead and launch whatever they hit. | 8 3 6 6 7 0 6 6 | **42** |
 | Tempest of Thorns | Magic | Int 50 | 12 / 2 / 26 | 8 x 6 | Eight thorned vines whip around you for five seconds, poisoning anything that comes near. | 9 4 10 2 3 6 4 6 | **44** |
-| Grizzly Rampage | Melee | Str 30 / Int 30 | 6 / 20 / 0 | 50% x 4 + 16 | Calls the spirit bear to your side and mauls alongside it, Hyperarmored: a flurry, then a crushing blow. | 8 6 10 5 5 8 5 7 | **54** |
+| Grizzly Rampage | Melee | Str 30 / Int 30 | 6 / 20 / 0 | 50% x 4 + 16 | Calls the spirit bear to your side and mauls alongside it: a flurry, then a crushing blow. | 8 6 10 5 5 8 5 6 | **53** |
 | Hurricane | Magic | Int 54 | 16 / 2 / 28 | 8 x 12 | A hurricane sits on the nearest enemy for four seconds, dragging everyone in and battering them. | 10 3 6 9 4 5 6 7 | **50** |
-| Avalanche Spear | Melee | Str 57 | 8 / 20 / 0 | 80% x 2 + 220 | A Hyperarmored dash with the spear lowered that skewers everything, then a quake at the end. | 9 5 7 9 8 0 9 8 | **55** |
+| Avalanche Spear | Melee | Str 57 | 8 / 20 / 0 | 80% x 2 + 220 | A dash with the spear lowered that skewers everything, then a quake at the end. | 9 5 7 9 8 0 9 6 | **53** |
 | Moon and Claw | Magic | Int 61 | 14 / 2 / 26 | 10 x 16 | Under a pale moon a spirit wildcat and a wolf join the hunt, fast and merciless, for ten seconds. | 10 4 10 2 3 9 2 4 | **44** |
-| Gaia's Wrath | Melee | Str 60 / Int 60 | 14 / 4 / 0 | 200% + 10 | The earth answers: a Hyperarmored slam that raises a forest of spikes, then roots everything around. | 7 3 0 10 7 4 4 6 | **41** |
+| Gaia's Wrath | Melee | Str 60 / Int 60 | 14 / 4 / 0 | 200% + 10 | The earth answers: a slam that raises a forest of spikes, then roots everything around. | 7 3 0 10 7 4 4 5 | **40** |
 
 **Ultimates**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Feral Rampage | Melee | Str 50 | 6 / 36 / 0 | 60% x 6 + 320 | Becomes the beast: a long Hyperarmored rampage of claws and blows, then a crushing leap. | 10 5 6 10 9 0 10 9 | **59** |
+| Feral Rampage | Melee | Str 50 | 6 / 36 / 0 | 60% x 6 + 320 | Becomes the beast: a long rampage of claws and blows, then a crushing leap. | 10 5 6 10 9 0 10 7 | **57** |
 | Spirit Menagerie | Magic | Int 61 | 10 / 2 / 26 | 14 x 16 | Opens the spirit grove: a bear and a wolf come out and fight for you for twelve seconds. | 10 5 10 4 5 10 4 6 | **54** |
-| The World Tree | Melee | Str 61 / Int 61 | 10 / 4 / 0 | 360% + 14 | A colossal tree bursts up around you: Hyperarmored, you smash the earth, its roots crush and hold everything for six seconds. | 10 4 0 10 9 7 10 7 | **57** |
+| The World Tree | Melee | Str 61 / Int 61 | 10 / 4 / 0 | 360% + 14 | A colossal tree bursts up around you: you smash the earth, its roots crush and hold everything for six seconds. | 10 4 0 10 9 7 10 6 | **56** |
 
 ## Gladiator
 
@@ -276,23 +276,23 @@ SF / AF / RF is the first part's. Damage is a percent of the weapon's for Melee 
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Spinning Titan | Melee | Str 24 | 10 / 36 / 26 | 45% x 6 | A Hyperarmored, spinning advance across the arena that shreds everything it passes. | 8 5 5 8 4 0 4 7 | **41** |
+| Spinning Titan | Melee | Str 24 | 10 / 36 / 26 | 45% x 6 | A spinning advance across the arena that shreds everything it passes. | 8 5 5 8 4 0 4 4 | **38** |
 | Rain of Spears | Ranged | Dex 30 | 12 / 2 / 26 | 50% x 6 | Javelins rain on the nearest enemy for three seconds, pinning and Marking all under them. | 8 4 6 8 4 4 2 6 | **42** |
 | Lion Tamer | Ranged | Dex 48 | 8 / 2 / 0 | 60% + 200 | A crack of a chain that wraps the enemy, drags them in, Roots and Marks them. | 7 5 6 5 7 0 10 8 | **48** |
-| Arena Quake | Melee | Str 50 | 16 / 4 / 28 | 200% | Slams the halberd into the sand, Hyperarmored: a quake throws everyone around you away. | 6 3 0 10 7 0 9 8 | **43** |
-| Hundred Cuts | Melee | Str 30 / Dex 30 | 6 / 24 / 0 | 40% x 6 + 150 | A blur of axe cuts on one enemy, Hyperarmored, then a throw that Marks it as it flies. | 10 6 6 5 7 0 9 8 | **51** |
+| Arena Quake | Melee | Str 50 | 16 / 4 / 28 | 200% | Slams the halberd into the sand: a quake throws everyone around you away. | 6 3 0 10 7 0 9 6 | **41** |
+| Hundred Cuts | Melee | Str 30 / Dex 30 | 6 / 24 / 0 | 40% x 6 + 150 | A blur of axe cuts on one enemy, then a throw that Marks it as it flies. | 10 6 6 5 7 0 9 7 | **50** |
 | Net and Trident | Ranged | Dex 54 | 10 / 2 / 0 | 30% x 3 + 240 | A wide net that Roots everyone it catches, followed by a javelin that pierces them all. | 10 5 8 7 7 0 6 6 | **49** |
-| Glory Charge | Melee | Str 57 | 8 / 30 / 28 | 60% x 3 | Charges across the arena, Hyperarmored, carrying the first enemy and slamming them into the wall. | 6 5 8 6 7 0 3 7 | **42** |
+| Glory Charge | Melee | Str 57 | 8 / 30 / 28 | 60% x 3 | Charges across the arena, carrying the first enemy and slamming them into the wall. | 6 5 8 6 7 0 3 1 | **36** |
 | Death From Above | Ranged | Dex 61 | 8 / 24 / 26 | 60% x 4 | Leaps high, untouchable, and throws a storm of axes down in a ring that Marks everything. | 7 5 0 9 5 0 4 5 | **35** |
-| Colosseum Finale | Melee | Str 60 / Dex 60 | 8 / 30 / 0 | 50% x 3 + 320 | The crowd roars: a Hyperarmored triple spin, then one great Marking cleave. | 10 5 2 8 8 0 10 9 | **52** |
+| Colosseum Finale | Melee | Str 60 / Dex 60 | 8 / 30 / 0 | 50% x 3 + 320 | The crowd roars: a triple spin, then one great Marking cleave. | 10 5 2 8 8 0 10 8 | **51** |
 
 **Ultimates**
 
 | Skill | Type | Requires | SF / AF / RF | Damage | What it does | Chart | Budget |
 |---|---|---|---|---|---|---|---|
-| Titan of the Arena | Melee | Str 50 | 6 / 40 / 0 | 50% x 5 + 300 | Becomes a titan: a long Hyperarmored rampage of spins across the sand, then a quake. | 10 5 6 10 9 0 10 9 | **59** |
+| Titan of the Arena | Melee | Str 50 | 6 / 40 / 0 | 50% x 5 + 300 | Becomes a titan: a long rampage of spins across the sand, then a quake. | 10 5 6 10 9 0 10 7 | **57** |
 | Hunt of the Beasts | Ranged | Dex 61 | 6 / 2 / 26 | 60% x 6 | Releases the arena's hunting nets and javelins: everything nearby is Rooted, Marked and pierced. | 8 6 0 10 7 3 3 8 | **45** |
-| Ave Imperator | Melee | Str 61 / Dex 61 | 6 / 2 / 20 | 120% + 120 + 500 | Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a Hyperarmored dash and a final beheading cleave. | 10 5 6 7 10 0 10 10 | **58** |
+| Ave Imperator | Melee | Str 61 / Dex 61 | 6 / 2 / 20 | 120% + 120 + 500 | Salutes the emperor and puts on the show of a lifetime: a Marking javelin, a dash and a final beheading cleave. | 10 5 6 7 10 0 10 9 | **57** |
 
 ## Monk
 

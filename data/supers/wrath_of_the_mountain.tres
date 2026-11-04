@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"wrath_of_the_mountain"
 display_name = "Wrath of the Mountain"
-description = "Charges across the whole arena, Hyperarmored, leaving a canyon of shattered rock, then erupts in a quake."
+description = "Charges across the whole arena, leaving a canyon of shattered rock, then erupts in a quake."
 required_class = 1
 kind = 0
 startup = 8
@@ -28,7 +28,6 @@ push_frames = 8
 super_cost = 2
 is_gauge_move = true
 cancels_anything = true
-hyperarmor_percent = 60
 trail_action = ExtResource("2_ref")
 trail_interval = 6
 move_distance = 460

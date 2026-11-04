@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"stampede"
 display_name = "Stampede"
-description = "A Hyperarmored stampede across the arena that tramples everything in its path."
+description = "A stampede across the arena that tramples everything in its path."
 required_class = 1
 kind = 0
 startup = 10
@@ -27,7 +27,6 @@ push_frames = 10
 super_cost = 1
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 50
 move_distance = 380
 move_start = 8
 move_frames = 30

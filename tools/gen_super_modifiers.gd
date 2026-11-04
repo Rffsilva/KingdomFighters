@@ -3,7 +3,7 @@ extends SceneTree
 ## Training Room catalog (skill rework 2, step 2b, docs/design/skill-rework.md
 ## section 10; numbers Proposed). Each Super gets the 6 kinds that suit its
 ## shape, picked in a fixed order from a shared list: its class unique first
-## (Hyperarmor for Strength, Mark for Dexterity, Mending for Spirit), then the
+## (Aftershock for Strength, Mark for Dexterity, Mending for Spirit), then the
 ## shape ones. The first 3 come with the Super, the other 3 unlock through its
 ## own quests (use it, kill with it, land it on a boss). Run with:
 ##   godot --headless --path . --script res://tools/gen_super_modifiers.gd
@@ -70,8 +70,8 @@ static func modifiers(a: ActionData) -> Array:
 	# Class uniques first (class identity: only their stat's Supers carry them).
 	var uniques := []
 	if a.requires_strength > 0:
-		uniques.append([a.requires_strength, {"id": "hyperarmor", "name": "Unstoppable",
-			"text": "You take 50%% less damage and never flinch while %s runs." % name, "fx": {"hyperarmor": 50}}])
+		uniques.append([a.requires_strength, {"id": "aftershock", "name": "Aftershock",
+			"text": "When %s ends, a shockwave bursts around you for 40%% of its damage and staggers." % name, "fx": {"aftershock": 40}}])
 	if a.requires_dexterity > 0 and hits:
 		uniques.append([a.requires_dexterity, {"id": "mark", "name": "Marking",
 			"text": "%s Marks who it hits: the whole party hits them 15%% harder for 5 seconds." % name,

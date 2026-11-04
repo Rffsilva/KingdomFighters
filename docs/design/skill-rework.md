@@ -166,8 +166,8 @@ Picked with Interact (A, E or Enter, or a tap). For the first **20 frames** (Pro
 - **Determinism**: the chosen modifiers are baked into one copy of the Super when the fighter is built, as Skill upgrades are today, so the sim and Online do not change.
 
 **Proposed ways to keep 600 modifiers manageable** (about 100 Supers x 6):
-- The modifiers come from a **shared list of effect kinds** (follows you, wider, longer, extra wave, a status, pull, push, hyperarmor, Mark, heal, familiar, a lingering zone, a transformation), and each Super gets the 6 that suit it, tuned and named for it. The generator writes them, like the pools today.
-- Class uniques stay gated: only Strength Supers get a Hyperarmor modifier, Spirit Supers a heal one, and so on (the class identity rule).
+- The modifiers come from a **shared list of effect kinds** (follows you, wider, longer, extra wave, a status, pull, push, aftershock, Mark, heal, familiar, a lingering zone, a transformation), and each Super gets the 6 that suit it, tuned and named for it. The generator writes them, like the pools today.
+- Class uniques stay gated: only Strength Supers get an **Aftershock** modifier (**Hyperarmor left the Supers 2026-11-04**: a Super is invulnerable through its SF and AF, so armor only covered the recovery; see the decisions log), Spirit Supers a heal one, and so on (the class identity rule).
 - **Transformations become a modifier** that some Supers have ("Ascend": you stay in the form after the cast). Taking it with 2 others costs the full 3 bars.
 
 **Unlocking (decided, Ricardo 2026-11-03): 50/50.** 3 of a Super's 6 modifiers come with it; the other 3 unlock one by one through that Super's own quests (Proposed: use it 5 times, kill 15 enemies with it, land it on a boss; see section 11 for the pace rule), shown in the forge with their progress.

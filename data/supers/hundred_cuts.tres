@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"hundred_cuts"
 display_name = "Hundred Cuts"
-description = "A blur of axe cuts on one enemy, Hyperarmored, then a throw that Marks it as it flies."
+description = "A blur of axe cuts on one enemy, then a throw that Marks it as it flies."
 required_class = 1
 kind = 0
 startup = 6
@@ -28,7 +28,6 @@ push_frames = 1
 super_cost = 1
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 50
 invulnerable_from = 0
 invulnerable_frames = 6
 requires_strength = 30

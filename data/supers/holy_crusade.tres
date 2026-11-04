@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"holy_crusade"
 display_name = "Holy Crusade"
-description = "A Hyperarmored march across the arena, each step a blow that crushes the line."
+description = "A march across the arena, each step a blow that crushes the line."
 required_class = 1
 kind = 0
 startup = 10
@@ -27,7 +27,6 @@ push_frames = 8
 super_cost = 1
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 60
 move_distance = 280
 move_start = 8
 move_frames = 36

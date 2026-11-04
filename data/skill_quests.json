@@ -34,6 +34,12 @@
 				{
 					"skill": "res://data/specials/mountain_shove.tres",
 					"count": 1300
+				},
+				{
+					"skill": "res://data/supers/holy_crusade.tres",
+					"count": 0,
+					"level": 6,
+					"text": "Reach level 6"
 				}
 			]
 		},
@@ -46,30 +52,153 @@
 			"own": true,
 			"steps": [
 				{
-					"skill": "res://data/specials/earthrender.tres",
+					"skill": "res://data/supers/raging_bull.tres",
 					"count": 0,
 					"text": "Needs only its stats"
 				},
 				{
-					"skill": "res://data/supers/tectonic_slam.tres",
+					"skill": "res://data/supers/spinning_titan.tres",
 					"count": 100
 				},
 				{
-					"skill": "res://data/specials/bloodfang_rend.tres",
+					"skill": "res://data/supers/stampede.tres",
 					"count": 400
 				},
 				{
-					"skill": "res://data/supers/mountain_sunderer.tres",
+					"skill": "res://data/specials/earthrender.tres",
 					"count": 0,
-					"level": 13,
-					"text": "Reach level 13"
+					"level": 7,
+					"text": "Reach level 7"
 				},
 				{
-					"skill": "res://data/specials/worldtree_spear.tres",
+					"skill": "res://data/supers/tectonic_slam.tres",
 					"count": 700
 				},
 				{
+					"skill": "res://data/supers/bloodstorm.tres",
+					"count": 1300
+				},
+				{
+					"skill": "res://data/supers/earthshaper.tres",
+					"count": 0,
+					"level": 12,
+					"text": "Reach level 12"
+				}
+			]
+		},
+		{
+			"id": "melee_strength_2",
+			"name": "Melee (Strength) III",
+			"family": "Weapon",
+			"counter": "hits_melee",
+			"text": "Land %d hits with Melee weapons and Skills",
+			"own": true,
+			"steps": [
+				{
+					"skill": "res://data/supers/meteor_flail.tres",
+					"count": 0,
+					"text": "Needs only its stats"
+				},
+				{
+					"skill": "res://data/supers/arena_quake.tres",
+					"count": 100
+				},
+				{
+					"skill": "res://data/supers/feral_rampage.tres",
+					"count": 400
+				},
+				{
+					"skill": "res://data/supers/march_of_the_righteous.tres",
+					"count": 0,
+					"level": 12,
+					"text": "Reach level 12"
+				},
+				{
+					"skill": "res://data/supers/titan_of_the_arena.tres",
+					"count": 700
+				},
+				{
+					"skill": "res://data/specials/bloodfang_rend.tres",
+					"count": 1300
+				},
+				{
+					"skill": "res://data/supers/hellfire_slam.tres",
+					"count": 0,
+					"level": 13,
+					"text": "Reach level 13"
+				}
+			]
+		},
+		{
+			"id": "melee_strength_3",
+			"name": "Melee (Strength) IV",
+			"family": "Weapon",
+			"counter": "hits_melee",
+			"text": "Land %d hits with Melee weapons and Skills",
+			"own": true,
+			"steps": [
+				{
+					"skill": "res://data/supers/mountain_sunderer.tres",
+					"count": 0,
+					"text": "Needs only its stats"
+				},
+				{
+					"skill": "res://data/supers/avalanche_spear.tres",
+					"count": 100
+				},
+				{
+					"skill": "res://data/supers/glory_charge.tres",
+					"count": 400
+				},
+				{
+					"skill": "res://data/specials/worldtree_spear.tres",
+					"count": 0,
+					"level": 14,
+					"text": "Reach level 14"
+				},
+				{
+					"skill": "res://data/supers/templar_storm.tres",
+					"count": 700
+				},
+				{
+					"skill": "res://data/supers/earthquake_rampage.tres",
+					"count": 1300
+				}
+			]
+		},
+		{
+			"id": "melee_strength_4",
+			"name": "Melee (Strength) V",
+			"family": "Weapon",
+			"counter": "hits_melee",
+			"text": "Land %d hits with Melee weapons and Skills",
+			"own": true,
+			"steps": [
+				{
+					"skill": "res://data/supers/headsman.tres",
+					"count": 0,
+					"text": "Needs only its stats"
+				},
+				{
+					"skill": "res://data/supers/wrath_of_the_mountain.tres",
+					"count": 100
+				},
+				{
+					"skill": "res://data/supers/godhand_strike.tres",
+					"count": 400
+				},
+				{
 					"skill": "res://data/supers/ragnarok_cleave.tres",
+					"count": 0,
+					"level": 27,
+					"text": "Reach level 27"
+				},
+				{
+					"skill": "res://data/supers/gaias_wrath.tres",
+					"count": 700
+				},
+				{
+					"skill": "res://data/supers/world_tree.tres",
 					"count": 1300
 				}
 			]
@@ -711,73 +840,30 @@
 			"own": true,
 			"steps": [
 				{
-					"skill": "res://data/supers/holy_crusade.tres",
+					"skill": "res://data/specials/bear_form_charge.tres",
 					"count": 0,
 					"text": "Needs only its stats"
-				},
-				{
-					"skill": "res://data/supers/raging_bull.tres",
-					"count": 20
-				},
-				{
-					"skill": "res://data/supers/spinning_titan.tres",
-					"count": 80
-				},
-				{
-					"skill": "res://data/supers/stampede.tres",
-					"count": 0,
-					"level": 6,
-					"text": "Reach level 6"
-				},
-				{
-					"skill": "res://data/specials/bear_form_charge.tres",
-					"count": 140
 				},
 				{
 					"skill": "res://data/specials/crusaders_charge.tres",
-					"count": 260
-				},
-				{
-					"skill": "res://data/specials/executioner_drop.tres",
-					"count": 0,
-					"level": 7,
-					"text": "Reach level 7"
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_2",
-			"name": "Hyperarmor (Strength) III",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
-				{
-					"skill": "res://data/specials/morning_star_crush.tres",
-					"count": 0,
-					"text": "Needs only its stats"
-				},
-				{
-					"skill": "res://data/specials/whirling_halberd.tres",
 					"count": 20
 				},
 				{
-					"skill": "res://data/specials/holy_flail_spin.tres",
+					"skill": "res://data/specials/executioner_drop.tres",
 					"count": 80
 				},
 				{
-					"skill": "res://data/supers/bloodstorm.tres",
+					"skill": "res://data/specials/morning_star_crush.tres",
 					"count": 0,
-					"level": 12,
-					"text": "Reach level 12"
+					"level": 7,
+					"text": "Reach level 7"
 				},
 				{
-					"skill": "res://data/supers/earthshaper.tres",
+					"skill": "res://data/specials/whirling_halberd.tres",
 					"count": 140
 				},
 				{
-					"skill": "res://data/supers/meteor_flail.tres",
+					"skill": "res://data/specials/holy_flail_spin.tres",
 					"count": 260
 				},
 				{
@@ -789,8 +875,8 @@
 			]
 		},
 		{
-			"id": "hyperarmor_strength_3",
-			"name": "Hyperarmor (Strength) IV",
+			"id": "hyperarmor_strength_2",
+			"name": "Hyperarmor (Strength) III",
 			"family": "Class",
 			"counter": "armored_hits",
 			"text": "Take %d hits in Hyperarmor",
@@ -806,162 +892,65 @@
 					"count": 20
 				},
 				{
-					"skill": "res://data/supers/arena_quake.tres",
+					"skill": "res://data/specials/colossus_overhead.tres",
 					"count": 80
 				},
-				{
-					"skill": "res://data/supers/feral_rampage.tres",
-					"count": 0,
-					"level": 12,
-					"text": "Reach level 12"
-				},
-				{
-					"skill": "res://data/supers/march_of_the_righteous.tres",
-					"count": 140
-				},
-				{
-					"skill": "res://data/supers/titan_of_the_arena.tres",
-					"count": 260
-				},
-				{
-					"skill": "res://data/specials/colossus_overhead.tres",
-					"count": 0,
-					"level": 13,
-					"text": "Reach level 13"
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_4",
-			"name": "Hyperarmor (Strength) V",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
 				{
 					"skill": "res://data/specials/heartwood_slam.tres",
 					"count": 0,
-					"text": "Needs only its stats"
+					"level": 13,
+					"text": "Reach level 13"
 				},
 				{
 					"skill": "res://data/specials/shatter_the_wicked.tres",
-					"count": 20
+					"count": 140
 				},
 				{
 					"skill": "res://data/specials/juggernaut.tres",
-					"count": 80
+					"count": 260
 				},
 				{
 					"skill": "res://data/specials/titan_drop.tres",
 					"count": 0,
 					"level": 13,
 					"text": "Reach level 13"
-				},
-				{
-					"skill": "res://data/supers/hellfire_slam.tres",
-					"count": 140
-				},
-				{
-					"skill": "res://data/supers/avalanche_spear.tres",
-					"count": 260
 				}
 			]
 		},
 		{
-			"id": "hyperarmor_strength_5",
-			"name": "Hyperarmor (Strength) VI",
+			"id": "hyperarmor_strength_3",
+			"name": "Hyperarmor (Strength) IV",
 			"family": "Class",
 			"counter": "armored_hits",
 			"text": "Take %d hits in Hyperarmor",
 			"own": true,
 			"steps": [
 				{
-					"skill": "res://data/supers/glory_charge.tres",
+					"skill": "res://data/specials/unyielding_gladiator.tres",
 					"count": 0,
 					"text": "Needs only its stats"
-				},
-				{
-					"skill": "res://data/specials/unyielding_gladiator.tres",
-					"count": 20
-				},
-				{
-					"skill": "res://data/supers/unbreakable.tres",
-					"count": 80
 				},
 				{
 					"skill": "res://data/specials/worldsplitter_flail.tres",
-					"count": 0,
-					"level": 15,
-					"text": "Reach level 15"
-				},
-				{
-					"skill": "res://data/supers/templar_storm.tres",
-					"count": 140
-				},
-				{
-					"skill": "res://data/specials/avalanche_charge.tres",
-					"count": 260
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_6",
-			"name": "Hyperarmor (Strength) VII",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
-				{
-					"skill": "res://data/supers/earthquake_rampage.tres",
-					"count": 0,
-					"text": "Needs only its stats"
-				},
-				{
-					"skill": "res://data/specials/worldbreaker_swing.tres",
 					"count": 20
 				},
 				{
-					"skill": "res://data/supers/headsman.tres",
+					"skill": "res://data/specials/avalanche_charge.tres",
 					"count": 80
 				},
 				{
-					"skill": "res://data/supers/wrath_of_the_mountain.tres",
+					"skill": "res://data/specials/worldbreaker_swing.tres",
 					"count": 0,
-					"level": 21,
-					"text": "Reach level 21"
+					"level": 19,
+					"text": "Reach level 19"
 				},
 				{
 					"skill": "res://data/specials/colossus_fist.tres",
 					"count": 140
 				},
 				{
-					"skill": "res://data/supers/godhand_strike.tres",
-					"count": 260
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_intelligence_0",
-			"name": "Hyperarmor (Strength/Intelligence)",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
-				{
 					"skill": "res://data/specials/primal_avatar.tres",
-					"count": 0,
-					"text": "Needs only its stats"
-				},
-				{
-					"skill": "res://data/supers/gaias_wrath.tres",
-					"count": 20
-				},
-				{
-					"skill": "res://data/supers/world_tree.tres",
-					"count": 80
+					"count": 260
 				}
 			]
 		},
@@ -2074,6 +2063,10 @@
 				{
 					"skill": "res://data/supers/titan_swing.tres",
 					"count": 880
+				},
+				{
+					"skill": "res://data/specials/suplex_quake.tres",
+					"count": 1650
 				}
 			]
 		},
@@ -2086,16 +2079,16 @@
 			"own": true,
 			"steps": [
 				{
-					"skill": "res://data/specials/suplex_quake.tres",
+					"skill": "res://data/supers/hundred_ton_hold.tres",
 					"count": 0,
 					"text": "Needs only its stats"
 				},
 				{
-					"skill": "res://data/supers/hundred_ton_hold.tres",
+					"skill": "res://data/specials/boulder_hurl.tres",
 					"count": 130
 				},
 				{
-					"skill": "res://data/specials/boulder_hurl.tres",
+					"skill": "res://data/supers/unbreakable.tres",
 					"count": 500
 				},
 				{

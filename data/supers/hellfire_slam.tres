@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"hellfire_slam"
 display_name = "Hellfire Slam"
-description = "Leaps and slams down in a wave of fire, Hyperarmored, that rolls out ahead and burns everything."
+description = "Leaps and slams down in a wave of fire that rolls out ahead and burns everything."
 required_class = 1
 kind = 0
 startup = 16
@@ -24,7 +24,6 @@ push_distance = 20
 push_frames = 6
 super_cost = 1
 is_gauge_move = true
-hyperarmor_percent = 50
 move_distance = 160
 move_start = 2
 move_frames = 14

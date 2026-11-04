@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"world_tree"
 display_name = "The World Tree"
-description = "A colossal tree bursts up around you: Hyperarmored, you smash the earth, its roots crush and hold everything for six seconds."
+description = "A colossal tree bursts up around you: you smash the earth, its roots crush and hold everything for six seconds."
 required_class = 1
 kind = 0
 startup = 10
@@ -27,7 +27,6 @@ super_cost = 2
 is_gauge_move = true
 cancels_anything = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 80
 invulnerable_from = 0
 invulnerable_frames = 14
 requires_strength = 61

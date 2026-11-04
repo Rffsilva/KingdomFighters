@@ -3385,7 +3385,7 @@
   "dur": 0,
   "hs": 7,
   "rng": 0,
-  "util": 8
+  "util": 6
  },
  "res://data/supers/arrow_eclipse.tres": {
   "area": 8,
@@ -3425,7 +3425,7 @@
   "dur": 0,
   "hs": 8,
   "rng": 7,
-  "util": 8
+  "util": 6
  },
  "res://data/supers/ave_imperator.tres": {
   "area": 7,
@@ -3435,7 +3435,7 @@
   "dur": 0,
   "hs": 10,
   "rng": 6,
-  "util": 10
+  "util": 9
  },
  "res://data/supers/axe_storm.tres": {
   "area": 3,
@@ -3545,7 +3545,7 @@
   "dur": 0,
   "hs": 4,
   "rng": 0,
-  "util": 7
+  "util": 4
  },
  "res://data/supers/bolt_storm.tres": {
   "area": 2,
@@ -3645,7 +3645,7 @@
   "dur": 0,
   "hs": 8,
   "rng": 2,
-  "util": 9
+  "util": 8
  },
  "res://data/supers/crusade.tres": {
   "area": 4,
@@ -3675,7 +3675,7 @@
   "dur": 0,
   "hs": 6,
   "rng": 9,
-  "util": 8
+  "util": 6
  },
  "res://data/supers/deadeye.tres": {
   "area": 2,
@@ -3735,7 +3735,7 @@
   "dur": 0,
   "hs": 5,
   "rng": 3,
-  "util": 8
+  "util": 6
  },
  "res://data/supers/earthshaper.tres": {
   "area": 6,
@@ -3745,7 +3745,7 @@
   "dur": 0,
   "hs": 7,
   "rng": 6,
-  "util": 8
+  "util": 6
  },
  "res://data/supers/earthsplitter.tres": {
   "area": 4,
@@ -3805,7 +3805,7 @@
   "dur": 0,
   "hs": 9,
   "rng": 6,
-  "util": 9
+  "util": 7
  },
  "res://data/supers/final_atomic_drop.tres": {
   "area": 9,
@@ -4025,7 +4025,7 @@
   "dur": 4,
   "hs": 7,
   "rng": 0,
-  "util": 6
+  "util": 5
  },
  "res://data/supers/gale_arrow.tres": {
   "area": 3,
@@ -4055,7 +4055,7 @@
   "dur": 0,
   "hs": 7,
   "rng": 8,
-  "util": 7
+  "util": 1
  },
  "res://data/supers/godhand_strike.tres": {
   "area": 10,
@@ -4065,7 +4065,7 @@
   "dur": 0,
   "hs": 10,
   "rng": 2,
-  "util": 9
+  "util": 6
  },
  "res://data/supers/grand_meteor.tres": {
   "area": 8,
@@ -4085,7 +4085,7 @@
   "dur": 8,
   "hs": 5,
   "rng": 10,
-  "util": 7
+  "util": 6
  },
  "res://data/supers/hail_of_knives.tres": {
   "area": 3,
@@ -4135,7 +4135,7 @@
   "dur": 0,
   "hs": 8,
   "rng": 1,
-  "util": 7
+  "util": 5
  },
  "res://data/supers/heartwood_impaler.tres": {
   "area": 3,
@@ -4195,7 +4195,7 @@
   "dur": 0,
   "hs": 7,
   "rng": 7,
-  "util": 5
+  "util": 4
  },
  "res://data/supers/hidden_blade_barrage.tres": {
   "area": 5,
@@ -4215,7 +4215,7 @@
   "dur": 0,
   "hs": 5,
   "rng": 6,
-  "util": 9
+  "util": 6
  },
  "res://data/supers/holy_inferno.tres": {
   "area": 10,
@@ -4245,7 +4245,7 @@
   "dur": 0,
   "hs": 7,
   "rng": 6,
-  "util": 8
+  "util": 7
  },
  "res://data/supers/hundred_hand_prayer.tres": {
   "area": 6,
@@ -4445,7 +4445,7 @@
   "dur": 0,
   "hs": 10,
   "rng": 0,
-  "util": 10
+  "util": 9
  },
  "res://data/supers/last_rites.tres": {
   "area": 7,
@@ -4505,7 +4505,7 @@
   "dur": 6,
   "hs": 9,
   "rng": 7,
-  "util": 10
+  "util": 7
  },
  "res://data/supers/meteor.tres": {
   "area": 6,
@@ -4535,7 +4535,7 @@
   "dur": 0,
   "hs": 8,
   "rng": 3,
-  "util": 6
+  "util": 3
  },
  "res://data/supers/mirror_step.tres": {
   "area": 7,
@@ -4795,7 +4795,7 @@
   "dur": 0,
   "hs": 5,
   "rng": 7,
-  "util": 7
+  "util": 2
  },
  "res://data/supers/raging_demon.tres": {
   "area": 6,
@@ -5085,7 +5085,7 @@
   "dur": 0,
   "hs": 4,
   "rng": 5,
-  "util": 7
+  "util": 4
  },
  "res://data/supers/spirit_cannon.tres": {
   "area": 4,
@@ -5135,7 +5135,7 @@
   "dur": 0,
   "hs": 5,
   "rng": 7,
-  "util": 9
+  "util": 6
  },
  "res://data/supers/star_familiars.tres": {
   "area": 3,
@@ -5275,7 +5275,7 @@
   "dur": 0,
   "hs": 9,
   "rng": 1,
-  "util": 8
+  "util": 6
  },
  "res://data/supers/temple_of_dawn.tres": {
   "area": 9,
@@ -5365,7 +5365,7 @@
   "dur": 0,
   "hs": 9,
   "rng": 6,
-  "util": 9
+  "util": 7
  },
  "res://data/supers/titan_swing.tres": {
   "area": 8,
@@ -5605,7 +5605,7 @@
   "dur": 0,
   "hs": 0,
   "rng": 0,
-  "util": 9
+  "util": 8
  },
  "res://data/supers/unbroken_vow.tres": {
   "area": 0,
@@ -5615,7 +5615,7 @@
   "dur": 0,
   "hs": 0,
   "rng": 0,
-  "util": 10
+  "util": 9
  },
  "res://data/supers/vanishing_assault.tres": {
   "area": 5,
@@ -5675,7 +5675,7 @@
   "dur": 7,
   "hs": 9,
   "rng": 0,
-  "util": 7
+  "util": 6
  },
  "res://data/supers/wrath_of_the_mountain.tres": {
   "area": 10,
@@ -5685,7 +5685,7 @@
   "dur": 3,
   "hs": 9,
   "rng": 8,
-  "util": 9
+  "util": 7
  },
  "res://data/supers/wrath_of_the_wild.tres": {
   "area": 10,

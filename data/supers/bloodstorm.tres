@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"bloodstorm"
 display_name = "Bloodstorm"
-description = "A frenzy of Hyperarmored spinning slashes that drags enemies in and leaves them bleeding."
+description = "A frenzy of spinning slashes that drags enemies in and leaves them bleeding."
 required_class = 1
 kind = 0
 startup = 10
@@ -26,7 +26,6 @@ push_frames = 8
 super_cost = 1
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 50
 invulnerable_from = 0
 invulnerable_frames = 10
 requires_strength = 48

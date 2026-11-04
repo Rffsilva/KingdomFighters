@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"feral_rampage"
 display_name = "Feral Rampage"
-description = "Becomes the beast: a long Hyperarmored rampage of claws and blows, then a crushing leap."
+description = "Becomes the beast: a long rampage of claws and blows, then a crushing leap."
 required_class = 1
 kind = 0
 startup = 6
@@ -29,7 +29,6 @@ super_cost = 2
 is_gauge_move = true
 cancels_anything = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 80
 move_distance = 260
 move_start = 6
 move_frames = 36

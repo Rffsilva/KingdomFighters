@@ -28,7 +28,6 @@ super_cost = 2
 is_gauge_move = true
 cancels_anything = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 80
 invulnerable_from = 0
 invulnerable_frames = 18
 requires_strength = 108
