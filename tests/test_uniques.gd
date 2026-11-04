@@ -21,7 +21,7 @@ func _init() -> void:
 		test_each_unique_has_its_own_motion,
 		test_only_uniques_with_their_own_cone_have_one,
 		test_reviewed_uniques,
-		test_orbiting_censer_ends_in_a_front_swipe,
+		test_orbiting_censer_is_a_single_spin,
 		test_combo_cancels_into_marked_uniques,
 		test_a_unique_with_a_projectile_freezes_nobody,
 	]

@@ -376,9 +376,15 @@ func test_execution_is_invulnerable_through_sf_and_af() -> void:
 		safe = safe and player.is_invulnerable()
 		_run(sim, 1)
 	_check(safe, "untouchable while dashing in")
-	_run(sim, 4)
-	_check(player.action == EXECUTION.next_action and not player.is_invulnerable(),
-		"the death blow can be hit on a whiff")
+	# The death blow is a Super too (2026-11-03, #675): untouchable through its
+	# own SF and AF, hittable once its RF starts on a whiff.
+	var blow := EXECUTION.next_action
+	for _i in 40:
+		if player.action == blow and player.action_tick >= blow.startup + blow.active:
+			break
+		_run(sim, 1)
+	_check(player.action == blow and not player.is_invulnerable(),
+		"the death blow can be hit in its RF on a whiff")
 
 
 func test_pollice_verso_skewers_and_wins_the_crowd() -> void:

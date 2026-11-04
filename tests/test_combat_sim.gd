@@ -321,6 +321,8 @@ func _init() -> void:
 		test_somersault_kick_is_invulnerable_as_it_starts,
 		test_giant_swing_grabs_then_swings,
 		test_inner_awakening_buffs_only_on_contact,
+		test_combo_hits_cost_no_stamina,
+		test_barrier_timing_is_8_seconds_then_5_seconds,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -549,7 +551,11 @@ func test_combo_hits_cost_no_stamina() -> void:
 	player.stamina_milli = 0
 	_run(sim, 1, {0: [_input("light"), null]})
 	_check(player.status == FighterState.Status.ACTION, "the Combo starts with no Stamina")
-	_check(player.stamina_milli == 0, "and costs none")
+	# Stamina regenerates while the chain plays; nothing is taken from it.
+	player.stamina_milli = 50000
+	var before := player.stamina_milli
+	_run(sim, 40, {0: [_input("light"), null]})
+	_check(player.stamina_milli >= before, "a whole chain leaves Stamina where it was or higher (%d, %d)" % [before, player.stamina_milli])
 
 
 func test_skill_slots_show_what_can_be_used() -> void:
@@ -2351,14 +2357,18 @@ func test_whirlwind_invulnerable_during_startup() -> void:
 	})
 	_check(_has_event(events, "evade"), "the strike went through the Whirlwind's SF")
 	_check(player.health() == PLAYER.max_health, "no damage taken")
-	# Exactly its SF: still invulnerable on the last SF frame, hittable on the first AF frame.
-	var alone := _whirlwind_sim(400, 1)
-	_run(alone, WHIRLWIND.startup, {0: [_input(_promote(alone, "s2")), null]})
-	_check(alone.fighters[0].action_tick == WHIRLWIND.startup and not alone.fighters[0].is_invulnerable(),
-		"hittable once its AF starts")
+	# A Super is invulnerable through its SF and AF (2026-11-03, #675), never its RF.
+	var first_af := _whirlwind_sim(400, 1)
+	_run(first_af, WHIRLWIND.startup, {0: [_input(_promote(first_af, "s2")), null]})
+	_check(first_af.fighters[0].action_tick == WHIRLWIND.startup and first_af.fighters[0].is_invulnerable(),
+		"still invulnerable once its AF starts")
 	var last_sf := _whirlwind_sim(400, 1)
 	_run(last_sf, WHIRLWIND.startup - 1, {0: [_input(_promote(last_sf, "s2")), null]})
 	_check(last_sf.fighters[0].is_invulnerable(), "invulnerable on its last SF frame")
+	var first_rf := _whirlwind_sim(400, 1)
+	_run(first_rf, WHIRLWIND.startup + WHIRLWIND.active, {0: [_input(_promote(first_rf, "s2")), null]})
+	_check(first_rf.fighters[0].action == WHIRLWIND and not first_rf.fighters[0].is_invulnerable(),
+		"hittable once its RF starts")
 
 
 func test_whirlwind_spins_through_with_several_hits() -> void:
