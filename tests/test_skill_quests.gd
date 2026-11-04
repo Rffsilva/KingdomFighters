@@ -133,6 +133,11 @@ func _test_tally() -> void:
 	survivor.quest_counts = {"hits_melee": 2}
 	survivor.save_into(s)
 	_check(int(s.quest_flags.get("skillq:hits_melee", 0)) == 2, "what was short of a hit carries over (%s)" % str(s.quest_flags))
+	# A Survivor run saved in pieces (pause, close, continue) loses no race kills.
+	for n in [3, 5, 4]:
+		survivor.quest_counts = {"kills_skeleton": n}
+		survivor.save_into(s)
+	_check(int(s.quest_flags.get("skillq:kills_skeleton", 0)) == 3, "skeleton kills saved in pieces add up (%s)" % str(s.quest_flags))
 
 
 ## Equipping from the book, the hidden boss hints, the tracker line, the
