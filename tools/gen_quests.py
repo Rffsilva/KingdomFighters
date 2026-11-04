@@ -71,7 +71,7 @@ q(M, "first_descent", "crypt_3", "The goblin boss",
 # --- Gems and the forge ---
 q(M, "forge", "visit_gemsmith", "Meet the Gemsmith",
   "The Gemsmith sets gems in your gear. Gems add to what a piece already gives, and set the pieces apart.",
-  "The counter east of the Armory.", "flag", "visit_gemsmith", 1, 50)
+  "The counter by the forge, in the crafting quarter (south-west).", "flag", "visit_gemsmith", 1, 50)
 q(M, "forge", "first_gem", "Set a gem",
   "Set your first gem in a piece of gear. Medium and large gems can break when set.",
   "The Gemsmith, Enchant tab.", "geared", "", 1, 150)
@@ -82,7 +82,7 @@ q(M, "forge", "three_geared", "Three gemmed pieces",
   "Rarer gear has more sockets.", "geared", "", 3, 200)
 q(M, "forge", "visit_blacksmith", "Meet the Celestial Blacksmith",
   "The Blacksmith spends jewels to raise a piece's upgrade level: each level Increases everything the piece gives by 5%.",
-  "The counter east of the Gemsmith's.", "flag", "visit_blacksmith", 1, 50)
+  "The counter on the far side of the forge, in the crafting quarter.", "flag", "visit_blacksmith", 1, 50)
 q(M, "forge", "plus_1", "Your first +1",
   "Raise a piece of gear to +1 with a Jewel of Power. Levels to +5 never fail.",
   "The Blacksmith, Upgrade tab.", "gear_level", "", 1, 150, (2, 0, 0))
@@ -102,7 +102,7 @@ q(M, "skills", "first_upgrade", "Shape your Super",
   "The Armory's Skills tab, on the Super slot.", "flag", "super_mod_set", 1, 150)
 q(M, "skills", "visit_bank", "Meet the Kingdom Bank",
   "The Bank stores 200 pieces, kept in the Kingdom and shared with friends in an Online Kingdom.",
-  "The strongroom east of the Blacksmith's counter.", "flag", "visit_bank", 1, 50)
+  "The stone strongroom by the road south of the well.", "flag", "visit_bank", 1, 50)
 q(M, "skills", "bank_piece", "Put a piece away",
   "Move a piece you don't wear from the Armory to the Bank, to make room.",
   "The Armory's Bank button or the Bank itself.", "bank", "", 1, 100)

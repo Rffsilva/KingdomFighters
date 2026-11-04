@@ -6,11 +6,22 @@ extends Resource
 ## scrolls over `bounds`): the dueling ground lies to the left. The walls, the
 ## fences, the well and the chest are solid (SimConfig.walls); the places the
 ## character can use are `spots`.
+##
+## Since 2026-11-04 (Ricardo: "more organic") the bailey is laid out in
+## quarters instead of two rows: the keep's steps (the arrival, the Helper,
+## the Skill book, the Wardrobe) under the keep and its four gates, the well
+## square in the middle with the Armory and the Kingdom Bank on its rim, the
+## training yard (the pen, the Trainer, the Weapon Master) to the east, the
+## crafting quarter round the forge (the Gemsmith, the Celestial Blacksmith)
+## to the south-west, and the Open World gate in the south wall. Worn paths
+## join them (`paths`), paved squares (`plazas`), trees, carts, barrels and
+## stalls stand between (`dressing`), and bastions break the curtain wall's
+## line (`bastions`).
 
 ## The ground of the castle, the four yards behind the keep's wall included.
 ## The sim's arena is as wide as its left and right sides (see half_width);
 ## the east border is a solid wall past `bounds`.
-@export var bounds := Rect2i(-1560, -1060, 2380, 1780)
+@export var bounds := Rect2i(-1560, -1060, 2380, 1920)
 ## The keep's wall along the back of the courtyard. It is low (a gate in it
 ## leads to each yard); the doors open in it at `door_x`.
 @export var keep_wall := Rect2i(-1560, -520, 2380, 70)
@@ -61,9 +72,9 @@ extends Resource
 ## The training pen: the ground inside its fence, where the fight kit works.
 ## Its gate is a gap in the left side of the fence, from gate_top to
 ## gate_bottom (y).
-@export var pen := Rect2i(300, 20, 460, 420)
-@export var pen_gate_top := 120
-@export var pen_gate_bottom := 340
+@export var pen := Rect2i(400, -230, 380, 400)
+@export var pen_gate_top := -150
+@export var pen_gate_bottom := 70
 ## The gate's two tall posts stand at the gap's ends and stick up this far
 ## (pixels) over the fence, so the way out is easy to see.
 @export var pen_gate_post_extra := 22
@@ -71,7 +82,7 @@ extends Resource
 ## Fence posts along the fence, this far apart.
 @export var fence_post_step := 44
 ## Where the training dummy stands, inside the pen.
-@export var dummy_spot := Vector2i(540, 230)
+@export var dummy_spot := Vector2i(600, -30)
 
 ## The dueling ground to the left: a fenced sand ring where two players fight
 ## each other for real (Online mode). Its gate is a gap in the right side of
@@ -90,65 +101,160 @@ extends Resource
 @export var stands := Rect2i(-1470, -450, 620, 120)
 @export var stands_walkway := 48
 
-## The Gemsmith's counter (the NPC stands behind it, to the north), east of
-## the Armory: Enchant, Prime, Salvage and combining gems (gem_smith.gd).
-@export var gemsmith := Rect2i(-380, 470, 96, 36)
-## The Celestial Blacksmith's counter (he stands behind it, to the north), east
-## of the Gemsmith's: upgrade levels with jewels (celestial_blacksmith.gd).
-@export var blacksmith := Rect2i(-150, 470, 96, 36)
+## The Gemsmith's counter (the NPC stands behind it, to the north), in the
+## crafting quarter south-east of the forge: Enchant, Prime, Salvage and
+## combining gems (gem_smith.gd).
+@export var gemsmith := Rect2i(-720, 580, 96, 36)
+## The Celestial Blacksmith's counter (he stands behind it, to the north), in
+## the crafting quarter west of the forge: upgrade levels with jewels
+## (celestial_blacksmith.gd).
+@export var blacksmith := Rect2i(-1120, 520, 96, 36)
+## The forge at the heart of the crafting quarter (2026-11-04): a stone hearth
+## with a chimney between the two smiths' counters. Solid, art only.
+@export var forge := Rect2i(-930, 430, 140, 70)
 
-## The Trainer's practice rack (he stands behind it, to the north), west of
-## the Armory: where levels are picked and stat points reset
-## (trainer in characters_screen.gd).
-@export var trainer := Rect2i(-860, 470, 96, 36)
+## The Trainer's practice rack (he stands behind it, to the north), in the
+## training yard by the pen's gate: where levels are picked and stat points
+## reset (trainer in characters_screen.gd).
+@export var trainer := Rect2i(190, -180, 96, 36)
 
-## The Helper, a figure standing in the open ground south of the keep, who
-## teaches the tutorial a level at a time (helper.gd). Not solid (Online's
-## server walls don't list him).
-@export var helper := Rect2i(-330, -300, 60, 24)
+## The Helper, a figure standing on the keep's steps west of where the
+## character arrives, who teaches the tutorial a level at a time (helper.gd).
+## Not solid (Online's server walls don't list him).
+@export var helper := Rect2i(-230, -330, 60, 24)
 
-## The Weapon Master (2026-11-03), west of the Helper: a figure by a weapon
-## stand who sets each weapon family's Combo ender and Unique
-## (weapon_master.gd). Not solid, like the Helper (Online's server walls don't
-## list it).
-@export var weapon_master := Rect2i(-470, -300, 70, 24)
+## The Weapon Master (2026-11-03), in the training yard south of the pen's
+## gate: a figure by a weapon stand who sets each weapon family's Combo ender
+## and Unique (weapon_master.gd). Not solid, like the Helper (Online's server
+## walls don't list it).
+@export var weapon_master := Rect2i(230, 110, 70, 24)
 
-## The Wardrobe (2026-10-28), east of the Helper: opens the Characters
-## screen to pick, edit or create a character (wardrobe in characters_screen.gd).
-## Not solid, like the Helper (Online's server walls don't list it).
-@export var wardrobe := Rect2i(-230, -300, 120, 30)
+## The Wardrobe (2026-10-28), against the keep's wall between the Duel Pit's
+## and the Dungeon's gates: opens the Characters screen to pick, edit or
+## create a character (wardrobe in characters_screen.gd). Not solid, like the
+## Helper (Online's server walls don't list it).
+@export var wardrobe := Rect2i(150, -405, 120, 30)
 
 ## The Skill book (skill rework 2 step 4, 2026-11-03): a big book on a
-## lectern east of the Wardrobe, where the Skill quests' themes are read (the
-## Armory's Skill book tab). Not solid, like the Wardrobe.
-@export var book := Rect2i(-60, -300, 50, 24)
+## lectern on the keep's steps, south-east of the Helper, where the Skill
+## quests' themes are read (the Armory's Skill book tab). Not solid, like the
+## Wardrobe.
+@export var book := Rect2i(-125, -215, 50, 24)
 
-## The Kingdom Bank (2026-10-25, it was the kingdom chest), east of the
-## Celestial Blacksmith's counter: a stone strongroom, the Kingdom's storage as
-## the Armory is the account's (kingdom_bank.gd). Solid.
-@export var kingdom_bank := Rect2i(100, 430, 170, 80)
+## The Kingdom Bank (2026-10-25, it was the kingdom chest), on the road from
+## the well square to the Open World gate: a stone strongroom, the Kingdom's
+## storage as the Armory is the account's (kingdom_bank.gd). Solid.
+@export var kingdom_bank := Rect2i(130, 330, 170, 80)
 
 ## The Armory (2026-10-25, the gear chest before it): a timber pavilion with
-## a weapon rack, an armor stand and the account's chest, west of the
-## Gemsmith's counter. It is solid. Its menu is the Equipment and Skills
+## a weapon rack, an armor stand and the account's chest, on the west rim of
+## the well square, on the way to the crafting quarter. It is solid. Its menu is the Equipment and Skills
 ## screen (gear_chest.gd); it is the account's, the Kingdom Bank is the Kingdom's.
-@export var armory := Rect2i(-660, 430, 150, 90)
+@export var armory := Rect2i(-560, 170, 150, 90)
 
-## The well in the middle of the courtyard.
-@export var well := Rect2i(-60, 60, 110, 70)
+## The well in the middle of the well square.
+@export var well := Rect2i(-175, 105, 110, 70)
+
+## The Open World gate (2026-11-04): a gatehouse in the south curtain wall
+## where the road out of the castle will start (the Open World mode, not
+## built yet: docs/todo.md). Two towers flank a passage `open_world_passage`
+## wide in its middle, shut at the wall's face by a portcullis
+## `open_world_portcullis` deep; the towers and the portcullis are solid
+## (open_world_walls). The character uses it from `open_world_spot`, the
+## passage and the ground north of it; while `open_world_open` is false it
+## is shut and says the road opens soon.
+@export var open_world_gate := Rect2i(-230, 780, 340, 80)
+@export var open_world_passage := 120
+@export var open_world_portcullis := 20
+@export var open_world_spot := Rect2i(-150, 680, 180, 160)
+@export var open_world_open := false
+
+## The curtain wall's bastions (2026-11-04): solid stone corners and bays
+## standing into the ground, so the bailey's edge isn't one straight line.
+@export var bastions: Array[Rect2i] = [Rect2i(-1560, 700, 240, 160), Rect2i(620, 690, 200, 170),
+	Rect2i(760, 250, 60, 140)]
+
+## Paved squares, each a circle (x, y, radius; courtyard pixels): the keep's
+## steps, the well square and the apron of the Open World gate. Art only.
+@export var plazas: Array[Vector3i] = [Vector3i(0, -380, 170), Vector3i(-120, 140, 210), Vector3i(-60, 600, 190)]
+## Packed earth yards (x, y, radius): the crafting quarter round the forge.
+@export var earth_yards: Array[Vector3i] = [Vector3i(-900, 560, 250)]
+## Worn paths between the quarters, as lines of points (courtyard pixels)
+## the painter smooths into curves. Art only: walking is free everywhere.
+@export var paths: Array[PackedVector2Array] = [
+	# The keep's steps down to the well square and on to the Open World gate.
+	PackedVector2Array([Vector2(0, -300), Vector2(-40, -180), Vector2(-100, -70)]),
+	PackedVector2Array([Vector2(-110, 340), Vector2(-50, 420), Vector2(-70, 520)]),
+	# Along the keep's wall to the Survive and Online gates, and to the Dungeon's.
+	PackedVector2Array([Vector2(-170, -400), Vector2(-360, -425), Vector2(-540, -395), Vector2(-720, -430)]),
+	PackedVector2Array([Vector2(170, -395), Vector2(290, -400), Vector2(360, -430)]),
+	# The training yard: the well square to the pen's gate.
+	PackedVector2Array([Vector2(60, 60), Vector2(250, -40), Vector2(395, -40)]),
+	# The crafting quarter: the well square past the Armory to the forge.
+	PackedVector2Array([Vector2(-320, 230), Vector2(-440, 350), Vector2(-650, 430), Vector2(-800, 540)]),
+	# The road's branch to the Kingdom Bank's door.
+	PackedVector2Array([Vector2(-60, 400), Vector2(80, 450), Vector2(215, 430)]),
+	# The keep's steps to the dueling ground's gate.
+	PackedVector2Array([Vector2(-200, -300), Vector2(-470, -220), Vector2(-680, -80), Vector2(-830, 40)]),
+]
+## The set dressing (2026-11-04): {kind, at (courtyard pixels, the footprint's
+## middle)}. Each kind's footprint (DRESSING_FOOTPRINTS) is solid; kinds
+## without one (flowers, weeds) are art only. Drawn by the painter.
+@export var dressing: Array[Dictionary] = [
+	# The keep's steps.
+	{"kind": &"lamp", "at": Vector2i(-150, -230)}, {"kind": &"lamp", "at": Vector2i(150, -250)},
+	{"kind": &"pine", "at": Vector2i(-560, -310)}, {"kind": &"pine", "at": Vector2i(600, -330)},
+	{"kind": &"banner_pole", "at": Vector2i(-250, -420)}, {"kind": &"banner_pole", "at": Vector2i(110, -430)},
+	# The well square.
+	{"kind": &"bench", "at": Vector2i(-300, 60)}, {"kind": &"bench", "at": Vector2i(70, 250)},
+	{"kind": &"lamp", "at": Vector2i(-320, 300)}, {"kind": &"lamp", "at": Vector2i(80, -40)},
+	{"kind": &"tree", "at": Vector2i(-330, -110)}, {"kind": &"flowers", "at": Vector2i(-360, 130)},
+	{"kind": &"flowers", "at": Vector2i(70, -150)},
+	# The training yard.
+	{"kind": &"target", "at": Vector2i(470, 250)}, {"kind": &"target", "at": Vector2i(580, 270)},
+	{"kind": &"crates", "at": Vector2i(720, 240)}, {"kind": &"barrels", "at": Vector2i(720, 300)},
+	{"kind": &"hay", "at": Vector2i(420, 330)},
+	# The road south and the market by it.
+	{"kind": &"stall", "at": Vector2i(-330, 430)}, {"kind": &"stall", "at": Vector2i(200, 560)},
+	{"kind": &"cart", "at": Vector2i(-300, 620)}, {"kind": &"barrels", "at": Vector2i(330, 470)},
+	{"kind": &"crates", "at": Vector2i(80, 640)}, {"kind": &"lamp", "at": Vector2i(-210, 600)},
+	{"kind": &"lamp", "at": Vector2i(90, 690)},
+	# The crafting quarter.
+	{"kind": &"woodpile", "at": Vector2i(-1150, 430)}, {"kind": &"barrels", "at": Vector2i(-1000, 660)},
+	{"kind": &"crates", "at": Vector2i(-780, 690)}, {"kind": &"cart", "at": Vector2i(-1180, 690)},
+	{"kind": &"barrels", "at": Vector2i(-640, 470)},
+	# Trees: the west below the dueling ground, the east, a few between.
+	{"kind": &"tree", "at": Vector2i(-1420, 440)}, {"kind": &"tree", "at": Vector2i(-1300, 560)},
+	{"kind": &"pine", "at": Vector2i(-1460, 620)}, {"kind": &"tree", "at": Vector2i(-1280, 420)},
+	{"kind": &"tree", "at": Vector2i(-560, 760)}, {"kind": &"pine", "at": Vector2i(-420, 800)},
+	{"kind": &"tree", "at": Vector2i(560, 400)}, {"kind": &"tree", "at": Vector2i(690, 480)},
+	{"kind": &"pine", "at": Vector2i(500, 560)}, {"kind": &"tree", "at": Vector2i(420, 700)},
+	{"kind": &"tree", "at": Vector2i(-700, 240)}, {"kind": &"pine", "at": Vector2i(-760, -340)},
+	{"kind": &"tree", "at": Vector2i(-640, 40)}, {"kind": &"flowers", "at": Vector2i(-600, 100)},
+	{"kind": &"weeds", "at": Vector2i(-1100, 790)}, {"kind": &"flowers", "at": Vector2i(600, 620)},
+	{"kind": &"flowers", "at": Vector2i(-1380, 760)}, {"kind": &"weeds", "at": Vector2i(330, 780)},
+]
+## The solid footprint (width, depth; courtyard pixels) of each dressing kind.
+const DRESSING_FOOTPRINTS := {
+	&"tree": Vector2i(26, 18), &"pine": Vector2i(22, 16), &"lamp": Vector2i(12, 10), &"banner_pole": Vector2i(12, 10),
+	&"bench": Vector2i(70, 16), &"barrels": Vector2i(44, 26), &"crates": Vector2i(48, 30), &"cart": Vector2i(100, 40),
+	&"hay": Vector2i(60, 30), &"stall": Vector2i(130, 50), &"woodpile": Vector2i(80, 28), &"target": Vector2i(34, 14),
+}
+
 
 ## Where the character appears: coming from the Kingdom screen, and back
 ## from the Armory.
 @export var spawn := Vector2i(0, -330)
-@export var spawn_armory := Vector2i(-585, 400)
-@export var spawn_gemsmith := Vector2i(-254, 488)
-@export var spawn_blacksmith := Vector2i(-24, 488)
-@export var spawn_kingdom_bank := Vector2i(185, 538)
-@export var spawn_trainer := Vector2i(-812, 530)
-@export var spawn_helper := Vector2i(-300, -250)
-@export var spawn_wardrobe := Vector2i(-200, -250)
-@export var spawn_weapon_master := Vector2i(-435, -250)
-@export var spawn_book := Vector2i(-35, -250)
+@export var spawn_armory := Vector2i(-485, 290)
+@export var spawn_gemsmith := Vector2i(-594, 598)
+@export var spawn_blacksmith := Vector2i(-994, 538)
+@export var spawn_kingdom_bank := Vector2i(215, 438)
+@export var spawn_trainer := Vector2i(238, -120)
+@export var spawn_helper := Vector2i(-200, -280)
+@export var spawn_wardrobe := Vector2i(210, -345)
+@export var spawn_weapon_master := Vector2i(265, 160)
+@export var spawn_book := Vector2i(-100, -165)
+@export var spawn_open_world := Vector2i(-60, 740)
 
 
 ## The x of the middle of each yard's door, west to east, with the id of the
@@ -196,6 +302,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"wardrobe", "name": "Wardrobe", "area": wardrobe.grow(reach / 2)},
 		{"id": &"weapon_master", "name": "Weapon Master", "area": weapon_master.grow(reach / 2)},
 		{"id": &"book", "name": "Skill book", "area": book.grow(reach / 2)},
+		{"id": &"open_world", "name": "Open World gate", "area": open_world_spot},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
@@ -320,10 +427,42 @@ func south_wall() -> Rect2i:
 	return Rect2i(bounds.position.x, bounds.end.y, bounds.size.x, half_height() - bounds.end.y)
 
 
+## The solid footprint of each piece of set dressing that has one.
+func dressing_walls() -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	for d in dressing:
+		var size: Vector2i = DRESSING_FOOTPRINTS.get(d.kind, Vector2i.ZERO)
+		if size != Vector2i.ZERO:
+			out.append(Rect2i(d.at - size / 2, size))
+	return out
+
+
+## The Open World gate's passage (between its towers, up to the portcullis).
+func open_world_lane() -> Rect2i:
+	var g := open_world_gate
+	return Rect2i(g.get_center().x - open_world_passage / 2, g.position.y, open_world_passage,
+		g.size.y - open_world_portcullis)
+
+
+## The Open World gate's solid parts: its two towers and, while it is shut,
+## the portcullis across the end of its passage.
+func open_world_walls() -> Array[Rect2i]:
+	var g := open_world_gate
+	var lane := open_world_lane()
+	var out: Array[Rect2i] = [Rect2i(g.position.x, g.position.y, lane.position.x - g.position.x, g.size.y),
+		Rect2i(lane.end.x, g.position.y, g.end.x - lane.end.x, g.size.y)]
+	if not open_world_open:
+		out.append(Rect2i(lane.position.x, lane.end.y, lane.size.x, open_world_portcullis))
+	return out
+
+
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [stands, armory, gemsmith, blacksmith, kingdom_bank, trainer, well, east_wall(), south_wall(),
-		hall_north(), keep_west(), keep_east(), gatekeeper, herald, arena_master, pit_marshal]
+	var out: Array[Rect2i] = [stands, armory, gemsmith, blacksmith, kingdom_bank, trainer, well, forge,
+		east_wall(), south_wall(), hall_north(), keep_west(), keep_east(), gatekeeper, herald, arena_master, pit_marshal]
+	out.append_array(open_world_walls())
+	out.append_array(bastions)
+	out.append_array(dressing_walls())
 	out.append_array(keep_segments())
 	out.append_array(yard_dividers())
 	out.append_array(fence())

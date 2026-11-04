@@ -147,6 +147,13 @@ extends Resource
 @export var dirt_dark := Color("3d3125")
 @export var moss := Color("3d4a2e")
 @export var water := Color("1d3247")
+## The bailey's turf, the trees' leaves (a lit and a shaded facet, the pines'
+## darker needles) and hay (2026-11-04, the organic courtyard).
+@export var grass := Color("36402a")
+@export var leaf := Color("4f6a34")
+@export var leaf_dark := Color("33472a")
+@export var needle := Color("2c3f2c")
+@export var hay := Color("b89a52")
 ## The keep's banners.
 @export var banner := Color("8c2a2e")
 

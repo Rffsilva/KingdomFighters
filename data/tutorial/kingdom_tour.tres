@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="KingdomTour" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="KingdomTour" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/kingdom_tour.gd" id="1_tour"]
 [ext_resource type="Script" path="res://scripts/game/tour_stop.gd" id="2_stop"]
@@ -9,7 +9,7 @@ id = &"armory"
 spot = &"armory"
 title = "The Armory"
 intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear. Its Skills tab picks your 2 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor is also limited by your Carry Weight. Press {use} to look inside."
-instruction = "Walk to the Armory, the timber pavilion with the weapon rack south-west of the well."
+instruction = "Walk down to the well square: the Armory is the timber pavilion with the weapon rack on its west side."
 
 [sub_resource type="Resource" id="stop_13"]
 script = ExtResource("2_stop")
@@ -17,7 +17,7 @@ id = &"book"
 spot = &"book"
 title = "The Skill book"
 intro = "New Skills are not handed out at level-ups: you learn them by doing. Each page of the big book is a theme, such as Melee hits, Magic hits or bare hands, and shows the next Skill, a quest line (land so many hits, use your Super so many times) and a bar for your progress. Just play: every dungeon floor and Survivor run counts, and a finished quest teaches the Skill by itself. Open the book to equip what you have learned. You never have to; your starting Skills carry you through."
-instruction = "Walk to the Skill book, the big book on a lectern north-west of the keep's door."
+instruction = "Walk back up to the keep's steps: the Skill book is the big book on a lectern beside the Helper."
 
 [sub_resource type="Resource" id="stop_1"]
 script = ExtResource("2_stop")
@@ -25,7 +25,7 @@ id = &"trainer"
 spot = &"trainer"
 title = "The Trainer"
 intro = "Fights give XP. When you have enough, you gain a level here, one at a time up to level 30. Each level gives 6 stat points to spend: levels give stats, and new Skills come from Skill quests. The Trainer can also take your points back and let you spend them again, for free. Press {use} to speak to him."
-instruction = "Walk to the Trainer's rack, west of the Armory."
+instruction = "Walk to the Trainer's rack, in the training yard beside the pen's gate (east of the well)."
 
 [sub_resource type="Resource" id="stop_2"]
 script = ExtResource("2_stop")
@@ -33,7 +33,7 @@ id = &"gemsmith"
 spot = &"gemsmith"
 title = "The Gemsmith"
 intro = "Armor and weapons give their own values, and gem slots let you add more on top: gems are what make two pieces of the same kind differ. The Gemsmith sets gems in those slots (Enchant), opens more slots (Prime), breaks gear into gems (Salvage) and combines 3 gems into the next size. Setting a gem can destroy it, so read the odds. Press {use} to see what you could do."
-instruction = "Walk to the Gemsmith's counter, east of the Armory."
+instruction = "Follow the path south-west to the crafting quarter: the Gemsmith's counter stands by the forge."
 
 [sub_resource type="Resource" id="stop_3"]
 script = ExtResource("2_stop")
@@ -41,7 +41,7 @@ id = &"blacksmith"
 spot = &"blacksmith"
 title = "The Celestial Blacksmith"
 intro = "The Blacksmith Upgrades a piece with jewels from +1 up to +12, and each level Increases everything the piece gives by 5%. It gets risky: from +6 a failure can drop the level, and from +10 a failure destroys the piece, so do not risk what you cannot lose. His Merge tab turns 3 equal pieces into 1 of the next rarity. Press {use} to look."
-instruction = "Walk to the Celestial Blacksmith's counter, east of the Gemsmith's."
+instruction = "Walk to the Celestial Blacksmith's counter, on the other side of the forge (west)."
 
 [sub_resource type="Resource" id="stop_4"]
 script = ExtResource("2_stop")
@@ -49,7 +49,7 @@ id = &"bank"
 spot = &"kingdom_bank"
 title = "The Kingdom Bank"
 intro = "The Bank is a strongroom for gear you do not want to lose or sell by mistake. Move pieces between it and the Armory. Online, every member of a Kingdom shares one bank, so friends can pass gear to each other. Press {use} to open it."
-instruction = "Walk to the Kingdom Bank, the stone strongroom east of the Blacksmith's counter."
+instruction = "Walk to the Kingdom Bank, the stone strongroom by the road south of the well square."
 
 [sub_resource type="Resource" id="stop_5"]
 script = ExtResource("2_stop")
@@ -57,7 +57,7 @@ id = &"pen"
 spot = &"pen"
 title = "The training pen"
 intro = "Out here you only walk. Inside the fenced pen your whole fight kit works: the Combo, the Unique, block or parry, the dash and your Skills, against a dummy that stands still. Come here to try a new weapon or Skill before you take it down a dungeon. The Esc menu's Training pen page sets the dummy's race and level, and gives endless Stamina and Mana."
-instruction = "Walk through the gate in the pen's fence, east of the well."
+instruction = "Walk through the gate in the pen's fence, in the training yard east of the well."
 
 [sub_resource type="Resource" id="stop_6"]
 script = ExtResource("2_stop")
@@ -65,7 +65,7 @@ id = &"wardrobe"
 spot = &"wardrobe"
 title = "The Wardrobe"
 intro = "Your family has 3 character slots, and the Wardrobe is where you pick which one you play, make a new fighter or change a look or name. A new fighter picks an archetype (a starting style) and starting weapons. Only the look and the name can change later: your levels, stats and Skills are earned."
-instruction = "Walk to the Wardrobe, the tall cabinet with the mirror, south of the keep."
+instruction = "Walk to the Wardrobe, the tall cabinet with the mirror against the keep's wall, right of the Duel Pit gate."
 
 [sub_resource type="Resource" id="stop_11"]
 script = ExtResource("2_stop")
@@ -73,7 +73,7 @@ id = &"quests"
 spot = &"helper"
 title = "The Helper and your Quests"
 intro = "The Helper teaches the fighting in three levels, Beginner, Intermediate and Advanced, and gives out Quests: a chain that walks you through the whole Kingdom to level 30 and the best gear, plus side quests that never block it. Take the next quest from his Quests tab (switch tabs with LB and RB, or Q and E), pick which one the top bar tracks, and finish it for gold and jewels. Press {use} by the Helper to talk to him."
-instruction = "Walk back to the Helper, in the green hooded robe, west of where you arrive."
+instruction = "Walk back to the Helper, in the green hooded robe on the keep's steps, west of where you arrive."
 
 [sub_resource type="Resource" id="stop_12"]
 script = ExtResource("2_stop")
@@ -81,7 +81,15 @@ id = &"weapon_master"
 spot = &"weapon_master"
 title = "The Weapon Master"
 intro = "Every weapon family has 3 Combo enders (the third hit of your chain) and 3 Uniques, equally strong with different purposes. You start with the weapon's own moves and need to change nothing. The more you fight with a family, the more of its moves the Weapon Master unlocks (weapon mastery), and he equips the ones you pick for the weapon in your main hand. Recommended picks the newest. Picks are free and change any time. Press {use} to look."
-instruction = "Walk to the Weapon Master's stand, west of the Helper."
+instruction = "Walk to the Weapon Master's stand, in the training yard south of the pen's gate."
+
+[sub_resource type="Resource" id="stop_14"]
+script = ExtResource("2_stop")
+id = &"open_world"
+spot = &"open_world"
+title = "The Open World gate"
+intro = "This big gate in the castle's south wall is where the road out into the world will start: the Open World, a mode that is coming soon. For now its portcullis stays shut. When it opens, this is where you will set out."
+instruction = "Follow the road south from the well square to the big gate in the castle's south wall."
 
 [sub_resource type="Resource" id="stop_7"]
 script = ExtResource("2_stop")
@@ -117,4 +125,4 @@ instruction = "Walk through the Dungeon gate in the keep's wall (right, green li
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_13"), SubResource("stop_1"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_5"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_12"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
