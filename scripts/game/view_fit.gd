@@ -27,14 +27,22 @@ static func scale_for(size: Vector2, view := VIEW) -> float:
 ## that container (full screen, sized up to the panel when the panel is bigger)
 ## about its center.
 static func attach(panel: Control, holder: Control = null) -> void:
+	# The lambda holds weak references: a deferred refit can run after the menu was
+	# freed (a test, or a quick Close), and a lambda capturing a freed object errors.
+	var panel_ref := weakref(panel)
+	var holder_ref: WeakRef = weakref(holder) if holder else null
 	var refit := func() -> void:
-		var target: Control = holder if holder else panel
-		if holder == null and panel.get_parent() is CenterContainer:
-			target = panel.get_parent()
+		var live_panel: Control = panel_ref.get_ref() as Control
+		var live_holder: Control = holder_ref.get_ref() as Control if holder_ref else null
+		if live_panel == null or (holder_ref != null and live_holder == null):
+			return
+		var target: Control = live_holder if live_holder else live_panel
+		if live_holder == null and live_panel.get_parent() is CenterContainer:
+			target = live_panel.get_parent()
 		var k := scale_for(target.get_combined_minimum_size())
 		target.pivot_offset = target.size / 2.0
 		target.scale = Vector2(k, k)
-		if k < 1.0 and target != panel and target.size.x > 0.0:
+		if k < 1.0 and target != live_panel and target.size.x > 0.0:
 			target.position = (VIEW - target.size) / 2.0
 	(holder if holder else panel).minimum_size_changed.connect(refit, CONNECT_DEFERRED)
 	(holder if holder else panel).resized.connect(refit, CONNECT_DEFERRED)
