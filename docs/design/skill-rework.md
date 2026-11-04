@@ -55,6 +55,8 @@ Each archetype starts with a **fixed kit**: 2 Specials and one 1-bar Super, all 
 
 ## 4. Themes: every Skill is a quest
 
+> **Skill quests v3 (Ricardo, 2026-11-04, built the same day): the quest of each step is now in [skill-quests.md](skill-quests.md).** The themes, ladders, reveal rules and the book below stay; what each step asks for changed: every step has its own kind (its stats, practice with the Skill just learned, the act its purpose is about, a level, the theme's act, a feat in one run), only asks for what the character can already do, and counts its own counter. Where a line below says a theme's quest is "land N hits of that type", that doc wins.
+
 A **theme** is a page of the big book and a chain of **Skill quests**. A quest names what to do; finishing it teaches the Skill. Five families of theme:
 
 | Family | Themes | The quest is... | Example |

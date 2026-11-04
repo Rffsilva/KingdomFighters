@@ -56,39 +56,22 @@ func _init() -> void:
 		quit()
 		return
 	var archetypes: ArchetypeList = load("res://data/archetypes/all.tres")
-	var counters: Array = GenQuests.RATES.keys()
 	var rows := []
-	var totals := {}
 	for arch in archetypes.archetypes:
 		if only != "" and String(arch.id) != only:
 			continue
 		var r := _run(arch.id, seconds, level)
-		rows.append(r)
-		for c in counters:
-			totals[c] = int(totals.get(c, 0)) + int(r.per_min.get(c, 0))
+		rows.append({"id": r.name, "ticks": r.played * 60, "counts": r.counts})
 	var lines := PackedStringArray()
 	lines.append("# Skill quest rates (measured)")
 	lines.append("")
-	lines.append("Written by `tools/skill_quest_rates.gd` (%d s Survivor runs at level %d, fully automatic Combat options; a Survivor horde is denser than a dungeon floor, so these are upper bounds). Per minute of play, per counter; **guess** is `tools/gen_skill_quests.gd` RATES." % [seconds, level])
+	lines.append("Written by `tools/skill_quest_rates.gd` for the Skill quests v3 ([docs/design/skill-quests.md](../design/skill-quests.md)). **Every number is per 10 minutes of play.** The quests count a Survivor run at a quarter (`SuperTally.SURVIVOR_SHARE`), so the generator's RATES (per minute, `tools/gen_skill_quests.gd`) come from the dungeon floors below.")
 	lines.append("")
-	var head := "| Archetype | Played (s) |"
-	var rule := "|---|---|"
-	for c in counters:
-		head += " %s |" % c
-		rule += "---|"
-	lines.append(head)
-	lines.append(rule)
-	for r in rows:
-		var line := "| %s | %d |" % [r.name, r.played]
-		for c in counters:
-			line += " %d |" % int(r.per_min.get(c, 0))
-		lines.append(line)
-	var guess := "| **guess** | |"
-	for c in counters:
-		guess += " %d |" % int(GenQuests.RATES[c])
-	lines.append(guess)
+	lines.append("## Survivor runs")
 	lines.append("")
-	lines.append("A counter reads 0 for an archetype that never does that thing (a Barbarian lands no Magic hits). Supers used is per minute times 10 (so 5 is 0.5 a minute).")
+	lines.append("%d s Survivor runs at level %d, fully automatic Combat options (a Survivor horde is denser than a dungeon floor: read these as upper bounds). The bot never presses Defend or Dodge, so guards, parries and evades read 0." % [seconds, level])
+	lines.append("")
+	lines.append_array(_table(rows, false))
 	var text := "\n".join(lines) + "\n"
 	print(text)
 	# The dungeon floors' section (mode=dungeon) stays as it was.
@@ -102,7 +85,7 @@ func _init() -> void:
 	quit()
 
 
-## One run: {name, played, per_min: counter -> per minute (Supers x10)}.
+## One run: {name, played, counts: counter -> count, with the per Skill ones}.
 func _run(archetype: StringName, seconds: int, level: int) -> Dictionary:
 	var run_config: SurvivorConfig = load("res://data/survivors/survivor_config.tres")
 	var config: SimConfig = (load("res://data/sim_config.tres") as SimConfig).duplicate()
@@ -135,13 +118,9 @@ func _run(archetype: StringName, seconds: int, level: int) -> Dictionary:
 		ticks = t + 1
 		if run.fell or run.won:
 			break
-	var per_min := {}
-	for c in tally.quest_counts:
-		var n := int(tally.quest_counts[c]) * 3600 / maxi(ticks, 1)
-		if c == "supers_used":
-			n = int(tally.quest_counts[c]) * 36000 / maxi(ticks, 1)
-		per_min[c] = n
-	return {"name": String(archetype), "played": ticks / 60, "per_min": per_min}
+	var counts := tally.quest_counts.duplicate()
+	_per_skill(counts, sim.fighters[0])
+	return {"name": String(archetype), "played": ticks / 60, "counts": counts}
 
 
 ## survivor_sim.gd's walker: goes at a living Fighter or Boss, steps away from a
@@ -210,41 +189,17 @@ func _dungeons(seconds: int, only: String, only_theme: String, only_floor: int) 
 	var lines := PackedStringArray()
 	lines.append(DUNGEON_HEAD)
 	lines.append("")
-	lines.append("Written by `tools/skill_quest_rates.gd -- mode=dungeon` (%d solo floors: each archetype on every floor of every dungeon, at the floor's level, at most %d s a floor; %d cleared, %d fell, %d timed out; a bot that walks to the nearest room not cleared, the chest room last, and fights what wakes, fully automatic Combat options; %s). Per minute of dungeon play, walking included. **Mean** is over the archetypes that count it (more than 0), the line to compare with the RATES." % [floors, seconds, cleared, fell, floors - cleared - fell,
-		("Health filled again under %d%%, %d times in all, so every floor plays to its end" % [SURVIVE_PERCENT, refills]) if survive else "a fall ends the floor"])
+	lines.append("Written by `tools/skill_quest_rates.gd -- mode=dungeon` (%d solo floors%s, at the floor's level, at most %d s a floor; %d cleared, %d fell, %d timed out; a bot that walks to the nearest room not cleared, the chest room last, and fights what wakes, fully automatic Combat options; %s). Per 10 minutes of dungeon play, walking included. **Mean** is over the archetypes that count it (more than 0), the line to compare with the RATES (per minute, so a tenth of these). The bot never presses Defend or Dodge: guards, parries, Perfect parries and evades are guesses (see below the table)." % [floors,
+		(" (floor %d of each dungeon only, a reduced sample)" % only_floor) if only_floor > 0 else ": each archetype on every floor of every dungeon", seconds, cleared, fell, floors - cleared - fell,
+		("Health filled again under %d%%, %d times in all, so every floor plays to its end; each refill reads as a comeback, as a potion would" % [SURVIVE_PERCENT, refills]) if survive else "a fall ends the floor"])
 	lines.append("")
-	var head := "| Archetype | Played (s) |"
-	var rule := "|---|---|"
-	for c in counters:
-		head += " %s |" % c
-		rule += "---|"
-	lines.append(head)
-	lines.append(rule)
-	var sums := {}
-	var users := {}
+	var rows := []
 	for id in order:
-		var a: Dictionary = by_arch[id]
-		var line := "| %s | %d |" % [id, a.ticks / 60]
-		for c in counters:
-			var n := _per_min(c, int(a.counts.get(c, 0)), a.ticks)
-			line += " %d |" % n
-			if n > 0:
-				sums[c] = int(sums.get(c, 0)) + n
-				users[c] = int(users.get(c, 0)) + 1
-		lines.append(line)
-	var mean := "| **mean** | %d |" % (all_ticks / 60)
-	for c in counters:
-		mean += " %d |" % (int(sums.get(c, 0)) / maxi(int(users.get(c, 0)), 1))
-	lines.append(mean)
-	var guess := "| **in use** (RATES) | |"
-	for c in counters:
-		guess += " %d |" % int(GenQuests.RATES[c])
-	lines.append(guess)
-	lines.append("")
-	lines.append("Supers used is per minute times 10, as above.")
+		rows.append({"id": id, "ticks": by_arch[id].ticks, "counts": by_arch[id].counts})
+	lines.append_array(_table(rows, true))
 	var section := "\n".join(lines) + "\n"
 	print(section)
-	if only != "" or only_theme != "" or only_floor > 0:
+	if only != "" or only_theme != "":
 		print("(a partial run: %s not rewritten)" % OUT)
 		return
 	var old := FileAccess.get_file_as_string(OUT)
@@ -323,8 +278,77 @@ func _children(archetypes: ArchetypeList, seconds: int, only_theme: String, only
 			res[k] += int(part[k])
 
 
-static func _per_min(counter: String, n: int, ticks: int) -> int:
-	return n * (36000 if counter == "supers_used" else 3600) / maxi(ticks, 1)
+## The counters the table shows: SuperTally's, `status` for every status
+## inflicted, and per Skill hits and casts (the mean over the carried Specials,
+## and the Super).
+const COUNTERS := ["hits_melee", "hits_ranged", "hits_magic", "hits_holy", "hits_bare", "armored_hits", "mark_hits",
+	"familiar_hits", "healed", "kills", "kills_elite", "hits_taken", "guards", "parries", "perfect_parries", "evades",
+	"comebacks", "chains", "chain_kills", "poise_breaks", "multi_hits", "far_hits", "status", "specials_cast",
+	"special_hits", "supers_used", "use_special", "cast_special", "use_super", "cast_super"]
+
+
+static func _per_10_min(n: int, ticks: int) -> int:
+	return n * 36000 / maxi(ticks, 1)
+
+
+## Rows of {id, ticks, counts} as a table, a counter a line and an archetype a
+## column (per 10 minutes), with the mean over the archetypes that count it and
+## (`with_rates`) the generator's RATES times 10.
+static func _table(rows: Array, with_rates: bool) -> PackedStringArray:
+	var lines := PackedStringArray()
+	var head := "| Counter |"
+	var rule := "|---|"
+	for r in rows:
+		head += " %s |" % r.id
+		rule += "---|"
+	head += " **mean** |"
+	rule += "---|"
+	if with_rates:
+		head += " **in use** |"
+		rule += "---|"
+	lines.append(head)
+	lines.append(rule)
+	var played := "| played (s) |"
+	for r in rows:
+		played += " %d |" % (int(r.ticks) / 60)
+	lines.append(played + (" | |" if with_rates else " |"))
+	for c in COUNTERS:
+		var line := "| %s |" % c
+		var sum := 0
+		var users := 0
+		for r in rows:
+			var n := _per_10_min(int(r.counts.get(c, 0)), int(r.ticks))
+			line += " %d |" % n
+			if n > 0:
+				sum += n
+				users += 1
+		line += " **%d** |" % (sum / maxi(users, 1))
+		if with_rates:
+			line += " %s |" % str(snappedf(float(GenQuests.RATES.get(c, 0.0)) * 10.0, 0.1))
+		lines.append(line)
+	return lines
+
+
+## Adds the per Skill counters to a run's `counts`: `status` (every status
+## inflicted), and the mean hits and casts of `f`'s carried Specials and Super.
+static func _per_skill(counts: Dictionary, f: FighterState) -> void:
+	var statuses := 0
+	for k in counts:
+		if str(k).begins_with("status_"):
+			statuses += int(counts[k])
+	counts["status"] = statuses
+	for kind in [["special", f.specials()], ["super", f.supers()]]:
+		var n := 0
+		var hits := 0
+		var casts := 0
+		for a in kind[1]:
+			if a == null:
+				continue
+			n += 1
+			hits += int(counts.get("use:%s" % a.id, 0))
+			casts += int(counts.get("cast:%s" % a.id, 0))
+		counts["use_" + kind[0]] = hits / maxi(n, 1)
+		counts["cast_" + kind[0]] = casts / maxi(n, 1)
 
 
 ## One solo floor: {level, ticks, cleared, fell, kills, counts}.
@@ -378,7 +402,13 @@ func _floor(archetype: StringName, theme: DungeonTheme, number: int, seconds: in
 			fell = true
 			break
 	return {"level": level, "ticks": ticks, "cleared": runner.finished, "fell": fell, "kills": runner.kills,
-		"refills": refills, "counts": tally.quest_counts}
+		"refills": refills, "counts": _with_skills(tally.quest_counts, sim.fighters[me])}
+
+
+static func _with_skills(counts: Dictionary, f: FighterState) -> Dictionary:
+	var out := counts.duplicate()
+	_per_skill(out, f)
+	return out
 
 
 ## Walks a solo player through a floor: at the nearest awake enemy when one is

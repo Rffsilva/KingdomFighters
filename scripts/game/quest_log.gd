@@ -255,7 +255,7 @@ func _skill_rows() -> Array:
 			if a == null or sheet.knows(a):
 				continue
 			out.append({"theme": t, "step": step, "have": SkillQuests.step_value(sheet, t, step)})
-			if not step.has("counter"):
+			if SkillQuests.in_order(t):
 				break
 	return out
 
@@ -299,9 +299,11 @@ func _show_skill(r: Dictionary) -> void:
 		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
 		"The Skill book (the lectern in the courtyard) shows every theme."]
 	_detail.text = "\n".join(lines)
-	_bar.visible = int(r.step.count) > 0 and not SkillQuests.deed_hidden(sheet, t, r.step)
-	_bar.max_value = maxi(1, int(r.step.count))
-	_bar.value = mini(int(r.have), int(r.step.count))
+	# A count, a level or stats: the bar shows how far (SkillQuests.goal).
+	var g := SkillQuests.goal(sheet, t, r.step)
+	_bar.visible = g.y > 0 and not SkillQuests.deed_hidden(sheet, t, r.step)
+	_bar.max_value = maxi(1, g.y)
+	_bar.value = g.x
 	_track.visible = true
 	_track.text = "Runs on its own"
 	_track.disabled = true

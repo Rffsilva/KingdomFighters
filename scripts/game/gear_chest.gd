@@ -306,7 +306,7 @@ func _refresh(focus_slots: bool) -> void:
 			roster.save()
 		slot_buttons = _book_themes()
 		first_choice = _book_page(p)
-		_info.text = "Skills are learned by their quests: each page is a theme, and its counter grows in dungeons and Survivor runs."
+		_info.text = "Skills are learned by their quests: each page is a ladder, and each step asks for what its Skill is about, counted in dungeons and Survivor runs."
 		_show_stats()
 	else:
 		slot_buttons = _skill_slots(p)
@@ -1124,14 +1124,15 @@ func _book_page(p: FighterStats) -> Button:
 		return _book_forge(p)
 	var t: Dictionary = themes[clampi(picked, 0, themes.size() - 1)]
 	var next := SkillQuests.next_step(sheet, t)
-	var have := SkillQuests.step_value(sheet, t, next) if not next.is_empty() else 0
+	# How far: a count, a level or the stats (the Ascension: "Strength 84 / 122").
+	var g := SkillQuests.goal(sheet, t, next, p) if not next.is_empty() else Vector2i.ZERO
 	_list_title.text = "%s (%s theme)" % [t.name, str(t.family).to_lower()]
 	if next.is_empty():
 		_small("Every %s Skill is learned." % t.name)
 	else:
 		var bar := ProgressBar.new()
-		bar.max_value = int(next.count)
-		bar.value = mini(have, int(next.count))
+		bar.max_value = maxi(1, g.y)
+		bar.value = g.x
 		bar.show_percentage = false
 		bar.custom_minimum_size = Vector2(0, 14)
 		for part in [["background", STYLE.stone_light], ["fill", STYLE.grace]]:
@@ -1141,7 +1142,7 @@ func _book_page(p: FighterStats) -> Button:
 			bar.add_theme_stylebox_override(part[0], box)
 		var progress := SkillQuests.progress_text(sheet, t, next)
 		_small("Next: %s.%s" % [SkillQuests.quest_text_for(sheet, t, next), ("  " + progress) if progress != "" else ""])
-		if int(next.count) > 0 and not SkillQuests.deed_hidden(sheet, t, next):
+		if g.y > 0 and not SkillQuests.deed_hidden(sheet, t, next):
 			_list.add_child(bar)
 		else:
 			bar.free()
