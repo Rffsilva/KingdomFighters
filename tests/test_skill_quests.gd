@@ -54,7 +54,8 @@ func _test_data() -> void:
 				# A Boss trophy counts its own boss: no growing count.
 				if not step.has("counter"):
 					# A weapon or class ladder's first Skill needs only stats (count 0).
-					var free: bool = int(step.count) == 0 and t.family in ["Weapon", "Class"]
+					# The Ascension (needs_stats) asks for stats alone too.
+					var free: bool = int(step.count) == 0 and (t.family in ["Weapon", "Class"] or step.get("needs_stats", false))
 					if free:
 						_check(step == t.steps[0] or step.has("level"), "%s %s: a zero count is the first step or a level lock" % [arch.id, t.id])
 					else:
@@ -64,7 +65,7 @@ func _test_data() -> void:
 				seen[step.skill] = true
 				_check(SkillQuests.skill_of(step) != null, "%s exists" % step.skill)
 			for step in t.steps:
-				_check(step.has("text") or "%d" in str(t.text), "%s %s has a quest line with its count" % [arch.id, t.id])
+				_check(step.has("text") or "%d" in str(t.text) or step.get("needs_stats", false), "%s %s has a quest line with its count" % [arch.id, t.id])
 		var kit := arch.fixed_kit([arch.weapons[0], arch.weapons[1]])
 		for kind in ["special", "super", "ultimate"]:
 			for path in pools[String(arch.id)][kind]:
@@ -172,15 +173,21 @@ func _test_leftovers() -> void:
 	_check(SkillQuests.quest_text_for(c, bosses, step).begins_with("Defeat ") and SkillQuests.quest_text_for(c, bosses, step) != SkillQuests.HIDDEN_BOSS,
 		"once met, the trophy names its boss")
 	# Deed hints: the count stays secret until a fifth of the way.
-	var ascension := SkillQuests.theme(&"barbarian", "form")
-	var dstep: Dictionary = ascension.steps[0]
-	_check(str(ascension.get("hint", "")) != "", "the Ascension deed has a hint")
-	c.quest_flags.erase(SkillQuests.counter_key(ascension))
-	SkillQuests.add(c, "supers_used", 1)
-	_check(SkillQuests.quest_text_for(c, ascension, dstep) == str(ascension.hint) and SkillQuests.progress_text(c, ascension, dstep) == "",
+	var guard := SkillQuests.theme(&"barbarian", "deed_parry")
+	var dstep: Dictionary = guard.steps[0]
+	_check(str(guard.get("hint", "")) != "", "the Perfect guard deed has a hint")
+	c.quest_flags.erase(SkillQuests.counter_key(guard))
+	SkillQuests.add(c, "perfect_parries", 1)
+	_check(SkillQuests.quest_text_for(c, guard, dstep) == str(guard.hint) and SkillQuests.progress_text(c, guard, dstep) == "",
 		"a deed barely started shows its hint, not its count")
-	SkillQuests.add(c, "supers_used", int(dstep.count) / 5)
-	_check(SkillQuests.quest_text_for(c, ascension, dstep).begins_with("Use your Super"), "a fifth of the way, the deed names its count")
+	SkillQuests.add(c, "perfect_parries", int(dstep.count) / 5)
+	_check(SkillQuests.quest_text_for(c, guard, dstep).begins_with("Land "), "a fifth of the way, the deed names its count")
+	c.quest_flags.erase(SkillQuests.counter_key(guard))
+	# The Ascension counts nothing: it names the stats it needs, no count, no hint.
+	var ascension := SkillQuests.theme(&"barbarian", "form")
+	_check(str(ascension.counter) == "" and int(ascension.steps[0].count) == 0 and not ascension.has("hint"), "the Ascension has no counter")
+	_check(SkillQuests.quest_text_for(c, ascension, ascension.steps[0]) == "Reach 122 Strength" and SkillQuests.progress_text(c, ascension, ascension.steps[0]) == "",
+		"the Ascension asks for its stats (%s)" % SkillQuests.quest_text_for(c, ascension, ascension.steps[0]))
 	# Tracker and pointer.
 	var melee := SkillQuests.theme(&"barbarian", "melee_strength_0")
 	SkillQuests.add(c, str(melee.counter), int(melee.steps[1].count) - 1)
@@ -274,7 +281,8 @@ func _test_book() -> void:
 	# Reveal rules: the book shows a page only for what the character has met.
 	var page_names := SkillQuests.visible_themes(c).map(func(x): return x.name)
 	_check(page_names.any(func(n): return n.begins_with("Melee")) and page_names.any(func(n): return n.begins_with("Hyperarmor")) and page_names.any(func(n): return n.begins_with("Bare hands")), "weapon and class pages show at once (%s)" % str(page_names))
-	_check(not page_names.any(func(n): return n in ["Goblins", "Skeletons", "Boss trophies", "Ascension"]), "race, boss and deed pages wait (%s)" % str(page_names))
+	_check(not page_names.any(func(n): return n in ["Goblins", "Skeletons", "Boss trophies", "Perfect guard"]), "race, boss and deed pages wait (%s)" % str(page_names))
+	_check("Ascension" in page_names, "the Ascension page is always there (%s)" % str(page_names))
 	_check(not page_names.any(func(n): return n.begins_with("Healing") or n.begins_with("Mark") or n.begins_with("Familiars")),
 		"a Barbarian sees no pages for stats it has not got (%s)" % str(page_names))
 	c.stats[3] = 12 # Spirit
@@ -283,10 +291,10 @@ func _test_book() -> void:
 	c.stats[3] = 0
 	SkillQuests.add(c, "kills_skeleton", 1)
 	SkillQuests.add(c, "seen_goblin_bomb_king", 1)
-	SkillQuests.add(c, "supers_used", 1)
+	SkillQuests.add(c, "perfect_parries", 1)
 	page_names = SkillQuests.visible_themes(c).map(func(x): return x.name)
 	_check(page_names.any(func(n): return n.begins_with("Skeleton")) and not page_names.any(func(n): return n.begins_with("Goblin")), "one skeleton kill opens the Skeleton page only (%s)" % str(page_names))
-	_check("Boss trophies" in page_names and "Ascension" in page_names, "a boss met and a Super used open their pages (%s)" % str(page_names))
+	_check("Boss trophies" in page_names and "Perfect guard" in page_names, "a boss met and a Perfect parry open their pages (%s)" % str(page_names))
 	chest.close()
 	chest.open(roster, 0)
 	_check(chest.tab == GearChest.Tab.EQUIPMENT, "the Armory itself still opens on Equipment")
