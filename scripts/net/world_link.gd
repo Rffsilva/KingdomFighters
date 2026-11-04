@@ -1099,7 +1099,9 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 		return "You are down a dungeon already."
 	if not _stands_in_hall(requester):
 		return "Stand in the gate hall to go down."
-	if dedicated and (_runs.values().any(func(r): return not is_survivor_setup(r.setup)) or not _saved_text_entries().is_empty()):
+	# A kept Survivors run has its own slot: only a kept dungeon (or one under way) is "live" here,
+	# otherwise a run nobody can close from the Gatekeeper would lock the dungeons for ever.
+	if dedicated and (_runs.values().any(func(r): return not is_survivor_setup(r.setup)) or _has_kept_dungeon()):
 		return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another."
 	if setup.theme < 0 or setup.theme >= DungeonRun.THEMES.size() or setup.level < 1 or setup.level > 4:
 		return "The Gatekeeper doesn't know that dungeon."
@@ -1287,6 +1289,15 @@ func _resume_saved(id: int, sid: int) -> void:
 	_join_run(id, run)
 	_to_all(_saved_text())
 	_note_saved(_saved_text())
+
+
+## Whether a kept dungeon (not a Survivors run) waits that nobody is down in.
+func _has_kept_dungeon() -> bool:
+	var taken := []
+	for run in _runs:
+		if _runs[run].has("sid"):
+			taken.append(_runs[run].sid)
+	return _saved_list.any(func(s): return not s.id in taken and not is_party_theme(int(s.theme)))
 
 
 func _saved_text() -> String:
