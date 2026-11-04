@@ -53,6 +53,6 @@ A new courtyard stop west of the Helper (`CourtyardLayout.weapon_master`, `weapo
 
 ## Not built yet
 - A balance sim run (ask first).
-- **Built 2026-11-04 (Proposed):** the 80 new moves have arm motions of their own (`move_<id>` in `art/human/rig.tres`, `tools/gen_weapon_move_motions.py`, run after `gen_weapon_moves.py`: the borrowed motion changed by the template's kind, the final strike pose kept) and a pitch of their kind (`SoundMap.MOVE_KIND_PITCH`); an ender swings like its weapon (`SoundMap._weapon_of`). Not yet seen or heard on a real GPU or speakers.
+- **Built 2026-11-04 (Proposed):** the 80 new moves have arm motions of their own (`move_<id>` in `art/human/rig.tres`, `tools/gen_weapon_move_motions.py`, run after `gen_weapon_moves.py`: the borrowed motion changed by the template's kind, the final strike pose kept) and a pitch of their kind (`SoundMap.MOVE_KIND_PITCH`); an ender swings like its weapon (`SoundMap._weapon_of`). A move whose template does not fit its weapon has a hand-made motion instead (`OWN_MOTIONS` in the same generator: the Censer Flail's Impale drives the head straight at the target, 2026-11-04). The rest are not yet all seen or heard on a real GPU or speakers.
 - Off hand weapons (dual wield) keep their own moves; mastery counts the main hand only.
 - The Fists have no move set.

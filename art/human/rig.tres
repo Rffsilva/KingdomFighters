@@ -1105,7 +1105,7 @@ motions = {
 "move_thornroot_cudgel_ender_rush": {"wrist": 0.2, "stride": true, "crouch": 3, "lean": 8, "windup": Vector3(-1, 0.2, 0.85), "strike": [Vector3(0.8, 0, -0.6), Vector3(0.85, 0, -0.7)]},
 "move_thornroot_cudgel_ender_breaker": {"wrist": 0.2, "lean": 8, "crouch": 1.5, "windup": Vector3(-0.9, 0.2, 1), "strike": [Vector3(0.8, 0, -0.6), Vector3(0.85, 0, -0.9)]},
 "move_censer_flail_unique_hook": {"both": true, "spin": true, "lean": -4, "windup": Vector3(0.7, 1, 0.2), "strike": [Vector3(0.2, 1, 0.1), Vector3(-0.7, 0.9, 0.1)]},
-"move_censer_flail_unique_impale": {"both": true, "spin": true, "stride": true, "crouch": 3, "lean": 6, "windup": Vector3(-0.3, 0.6, 0.1), "strike": [Vector3(0.2, 1, 0.1)]},
+"move_censer_flail_unique_impale": {"wrist": 0.4, "stride": true, "crouch": 3, "lean": 6, "windup": Vector3(-0.6, 0.35, 0.9), "strike": [Vector3(1, 0, 0), Vector3(1, -0.05, -0.15)]},
 "move_censer_flail_ender_smite": {"wrist": 0.6, "lean": 5, "windup": Vector3(-0.85, 0.2, 1), "strike": [Vector3(1, 0, -0.2), Vector3(1, 0, -0.5)]},
 "move_censer_flail_ender_breaker": {"wrist": 0.15, "lean": 8, "crouch": 1.5, "windup": Vector3(-0.95, 0.2, 1), "strike": [Vector3(1, 0, -0.2), Vector3(1, 0, -0.45)]},
 "move_dawnbreaker_unique_lunge": {"both": true, "wrist": 0.1, "stride": true, "crouch": 3.5, "lean": 10, "windup": Vector3(-0.9, 0.2, 0.8), "strike": [Vector3(0.9, 0, -0.8), Vector3(1, 0, -0.5)]},
