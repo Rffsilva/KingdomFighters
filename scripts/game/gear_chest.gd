@@ -275,8 +275,19 @@ func show_tab(t: Tab, focus_slot := 0) -> void:
 
 
 ## Rebuilds both columns; `focus_slots` puts the focus on the picked slot,
-## else on the list.
+## else on the list. A rebuild of the page already shown (a press on one of
+## its tiles) keeps both columns where they were scrolled and the focus on the
+## control pressed, so a tap on a phone doesn't jump back to the top.
 func _refresh(focus_slots: bool) -> void:
+	var same_page := _shown_page == [tab, picked]
+	var keep := {
+		"slots": _slots.get_parent().scroll_vertical,
+		"list": _list.get_parent().scroll_vertical if same_page else 0,
+		"focus": _focus_index(_list) if same_page else -1,
+	}
+	if _shown_page.is_empty() or _shown_page[0] != tab:
+		keep.slots = 0
+	_shown_page = [tab, picked]
 	for body in [_slots, _list]:
 		for child in body.get_children():
 			body.remove_child(child)
@@ -303,10 +314,45 @@ func _refresh(focus_slots: bool) -> void:
 		_info.text = "You equip 2 Specials and a Super."
 		_show_stats()
 	_slot_buttons = slot_buttons
-	if focus_slots or first_choice == null:
+	var again := _focusables(_list)
+	if not focus_slots and keep.focus >= 0 and keep.focus < again.size():
+		again[keep.focus].grab_focus()
+	elif focus_slots or first_choice == null:
 		slot_buttons[mini(picked, slot_buttons.size() - 1)].grab_focus()
 	else:
 		first_choice.grab_focus()
+	_restore_scroll(keep)
+
+
+## The page `_refresh` last built: [tab, picked].
+var _shown_page := []
+
+
+## Puts both columns back where they were scrolled once the rebuilt page is laid
+## out (setting it at once would be clamped to the empty page, and the focus
+## change would scroll to it).
+func _restore_scroll(keep: Dictionary) -> void:
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_slots.get_parent().scroll_vertical = keep.slots
+	_list.get_parent().scroll_vertical = keep.list
+
+
+## The controls in `body` that take focus, in tree order.
+func _focusables(body: Node) -> Array[Control]:
+	var out: Array[Control] = []
+	for child in body.get_children():
+		if child is Control and child.focus_mode != Control.FOCUS_NONE and child.visible:
+			out.append(child)
+		out.append_array(_focusables(child))
+	return out
+
+
+## Where the focused control sits among `body`'s focusable controls, or -1.
+func _focus_index(body: Node) -> int:
+	var owner_focus := get_viewport().gui_get_focus_owner() if is_inside_tree() else null
+	return _focusables(body).find(owner_focus) if owner_focus else -1
 
 
 ## The Equipment tab's slots as tiles showing what is worn: the 2 hands, then
