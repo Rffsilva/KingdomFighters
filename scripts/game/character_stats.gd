@@ -20,10 +20,10 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 	# The stat points themselves (2026-11-03): what the levels bought, and what
 	# each counts for after diminishing returns. Gear and gems give no stat points.
 	var points := [p.strength, p.intelligence, p.dexterity, p.spirit, p.speed, p.carry_weight, p.vitality]
-	var names := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health points"]
+	var stat_names := ["Strength", "Intelligence", "Dexterity", "Spirit", "Speed", "Carry Weight", "Health points"]
 	for k in points.size():
 		var counts: int = rules.eff(points[k]) / 1000
-		var row := _add(out, "Stats", names[k], points[k], Fmt.INT)
+		var row: Dictionary = _add(out, "Stats", stat_names[k], points[k], Fmt.INT)
 		row.stat = k if k < StatMarks.KEYS.size() else -1
 		row.note = "counts as %d" % counts if k < 6 and counts != points[k] else ""
 	var attackers := p.attack_weapons(config.default_weapon)
