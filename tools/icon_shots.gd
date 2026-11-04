@@ -394,8 +394,28 @@ func _process(_delta: float) -> bool:
 					break
 	if _frames == (60 if _mode == "hud" or _mode == "status" or _mode == "form" else 36 if _mode == "dropdown" else 30):
 		get_root().get_texture().get_image().save_png(_out)
+		_report_offscreen()
 		quit(0)
 	return false
+
+
+## Buttons outside a scroll area that reach past the 1280 x 720 view can't be
+## pressed on a phone (a Close button there cannot close the menu). Printed as
+## OFFSCREEN lines; run with --resolution 844x390 for the phone's boosted sizes.
+func _report_offscreen() -> void:
+	var view := Rect2(Vector2.ZERO, Vector2(1280, 720)).grow(1.0)
+	for c in get_root().find_children("*", "BaseButton", true, false):
+		if not c.is_visible_in_tree() or c.size.x <= 0:
+			continue
+		var scrolled := false
+		var p: Node = c.get_parent()
+		while p:
+			if p is ScrollContainer:
+				scrolled = true
+			p = p.get_parent()
+		var r: Rect2 = c.get_global_rect()
+		if not scrolled and not view.encloses(r):
+			print("OFFSCREEN %s '%s' at %d,%d %dx%d" % [c.get_class(), str(c.get("text")), r.position.x, r.position.y, r.size.x, r.size.y])
 
 
 ## The first preset of an archetype (data/presets/<archetype>_<weapon>.tres).

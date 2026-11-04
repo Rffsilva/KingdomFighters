@@ -91,6 +91,7 @@ func _ready() -> void:
 	add_child(center)
 	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.MENU])
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = PANEL_SIZE
 	center.add_child(box)
 	var margin := MarginContainer.new()
@@ -224,7 +225,7 @@ func _ready() -> void:
 	_advanced_button.pressed.connect(func(): set_advanced(not advanced))
 	buttons.add_child(_advanced_button)
 	var back := Button.new()
-	back.text = "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
+	back.text = UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	back.custom_minimum_size = Vector2(260, 48)
 	back.pressed.connect(close)
 	buttons.add_child(back)

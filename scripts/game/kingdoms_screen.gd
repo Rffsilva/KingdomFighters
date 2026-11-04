@@ -74,6 +74,7 @@ func _ready() -> void:
 	add_child(center)
 	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:

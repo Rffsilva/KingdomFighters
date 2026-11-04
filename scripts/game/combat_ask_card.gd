@@ -74,6 +74,7 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.add_child(center)
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(660, 0)
 	center.add_child(box)
 	var margin := MarginContainer.new()

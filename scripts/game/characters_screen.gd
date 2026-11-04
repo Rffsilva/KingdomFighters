@@ -121,6 +121,7 @@ func _ready() -> void:
 	add_child(center)
 	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	_box = PanelContainer.new()
+	ViewFit.attach(_box)
 	_box.custom_minimum_size = BOX_SIZE
 	center.add_child(_box)
 	var margin := MarginContainer.new()
@@ -250,7 +251,7 @@ func _show_slots(focus_slot := -1) -> void:
 			first = main
 		if i == focus_slot:
 			focus = main
-	var back := _button(_footer, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
+	var back := _button(_footer, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)),
 		_leave_slots)
 	(focus if focus else first if first else back).grab_focus()
 
@@ -293,7 +294,7 @@ func _show_name(slot: int) -> void:
 	TextPrompt.attach(_name_edit, "Rename the character")
 	_body.add_child(_name_edit)
 	var next := _button(_body, "Save name", _rename)
-	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), func(): _show_slots(slot))
+	_button(_body, UiTheme.keyed("Cancel", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), func(): _show_slots(slot))
 	next.grab_focus()
 
 
@@ -384,7 +385,7 @@ func _show_delete(slot: int) -> void:
 	var c: CharacterSheet = roster.slots[slot]
 	_start_page(Page.DELETE, "Delete %s?" % c.name)
 	_text("%s (level %d) will be gone for good." % [c.name, c.level])
-	var cancel := _button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B),
+	var cancel := _button(_body, UiTheme.keyed("Cancel", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)),
 		func(): _show_slots(slot))
 	var gone := HoldButton.new()
 	gone.text = "Hold to delete %s" % c.name
@@ -441,7 +442,7 @@ func _show_trainer(slot: int) -> void:
 	reset.tooltip_text = "Take back all %d stat points and spend them again (free; Skills stay)" % CharacterSheet.points_at(c.picked(), rules)
 	_auto_toggle(_body)
 	_button(_body, "Combat options", _show_combat_options)
-	_button(_footer, "Leave  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _leave_trainer)
+	_button(_footer, UiTheme.keyed("Leave", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _leave_trainer)
 	(first if first else reset).grab_focus()
 	_draft = CharacterSheet.from_dict(c.to_dict())
 	_show_side(_draft.fighter_stats(BASE))
@@ -457,7 +458,7 @@ func _show_combat_options() -> void:
 	var page := CombatOptionsPage.new()
 	combat_page = page
 	_body.add_child(page)
-	_button(_footer, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_trainer.bind(_slot))
+	_button(_footer, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _show_trainer.bind(_slot))
 	page.preset_buttons[AutoFlags.MANUAL].grab_focus()
 	_header.show_character(c)
 
@@ -565,7 +566,7 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 	if not _respend:
 		_auto_toggle(_footer)
 	_button(_footer, "Help: what each stat does", _show_help.bind(Page.STATS))
-	_button(_footer, "Stop here  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
+	_button(_footer, UiTheme.keyed("Stop here", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _stop_level)
 	if focus == null or focus.disabled:
 		focus = confirm if not confirm.disabled else null
 	if focus == null:
@@ -593,7 +594,7 @@ func _show_help(_from: Page) -> void:
 	label.custom_minimum_size = Vector2(780, 0)
 	label.text = text
 	_body.add_child(label)
-	var back := _button(_body, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _help_back)
+	var back := _button(_body, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _help_back)
 	back.grab_focus()
 
 
@@ -780,7 +781,7 @@ func _show_weapons(focus_hand := 0, focus_next := true) -> void:
 			focus = buttons[1] if focus_next else buttons[0]
 	var p := _draft.to_preset(CATALOG.presets, BASE)
 	var next := _button(_body, "Next: armor", _show_armor)
-	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
+	_button(_body, UiTheme.keyed("Cancel", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _stop_level)
 	(focus if focus and not focus.disabled else next).grab_focus()
 	_show_side(p)
 
@@ -815,7 +816,7 @@ func _show_armor(focus_slot := 0, focus_next := true) -> void:
 	var next := _button(_body, "Next: Skills", _show_skills)
 	next.disabled = weight > capacity
 	_button(_body, "Back to weapons", _show_weapons)
-	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
+	_button(_body, UiTheme.keyed("Cancel", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _stop_level)
 	(focus if focus else next).grab_focus()
 	_show_side(p)
 
@@ -855,7 +856,7 @@ func _show_skills(focus_slot := 0, focus_next := true) -> void:
 			focus = buttons[1] if focus_next else buttons[0]
 	var save := _button(_body, "Save", _confirm_gear)
 	_button(_body, "Back to armor", _show_armor)
-	_button(_body, "Cancel  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _stop_level)
+	_button(_body, UiTheme.keyed("Cancel", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _stop_level)
 	(focus if focus and not focus.disabled else save).grab_focus()
 	_show_side(p)
 

@@ -41,6 +41,7 @@ func open(title: String, start: Color) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dim.add_child(center)
 	var panel := PanelContainer.new()
+	ViewFit.attach(panel)
 	center.add_child(panel)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:

@@ -29,6 +29,7 @@ func show_plan(plan: Dictionary, done: Callable) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	var panel := PanelContainer.new()
+	ViewFit.attach(panel)
 	panel.custom_minimum_size = Vector2(760, 0)
 	center.add_child(panel)
 	var margin := MarginContainer.new()

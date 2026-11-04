@@ -115,6 +115,7 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.add_child(center)
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(760, 600)
 	center.add_child(box)
 	var margin := MarginContainer.new()
@@ -135,7 +136,7 @@ func _build() -> void:
 	_main.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_main.add_theme_constant_override("separation", 12)
 	column.add_child(_main)
-	_resume = _button(_main, "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close)
+	_resume = _button(_main, UiTheme.keyed("Resume", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START)), close)
 	_info_button = _button(_main, "Character", func(): _show_info(true))
 	_pen_button = _button(_main, "Training pen", func(): _show_pen(true))
 	_quests_button = _button(_main, "Quests", func():

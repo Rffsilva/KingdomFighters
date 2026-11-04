@@ -22,7 +22,7 @@ var compact := false:
 	set(value):
 		compact = value
 		title.custom_minimum_size.x = 110 if value else 240
-		_vitals.visible = not value
+		_vitals.visible = not value and not UiTheme.small_screen()
 		_xp.visible = not value
 		_stats_button.visible = not value and _sheet != null
 ## The node the Stats panel is added to (the menu's root, so it covers the menu).
@@ -56,7 +56,7 @@ func _init() -> void:
 	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
-	title.custom_minimum_size.x = 240
+	title.custom_minimum_size.x = 120 if UiTheme.small_screen() else 240
 	add_child(title)
 	_strip = HBoxContainer.new()
 	_strip.add_theme_constant_override("separation", 12)
@@ -76,11 +76,14 @@ func _init() -> void:
 	_level = _label(who_row, STYLE.grace_pale, 16)
 	_xp = ProgressBar.new()
 	_xp.show_percentage = false
-	_xp.custom_minimum_size = Vector2(190, 7)
+	_xp.custom_minimum_size = Vector2(110 if UiTheme.small_screen() else 190, 7)
 	_xp.add_theme_stylebox_override("background", _box(STYLE.stone_dark))
 	_xp.add_theme_stylebox_override("fill", _box(STYLE.grace))
 	who.add_child(_xp)
 	_vitals = _label(_strip, STYLE.bone, 16)
+	# On a phone the numbers are one tap away (Stats) and the room goes to the
+	# tabs and the Close button.
+	_vitals.visible = not UiTheme.small_screen()
 	_gold = _label(_strip, STYLE.grace, 16)
 	_stats_button = Button.new()
 	_stats_button.text = "Stats"
@@ -178,7 +181,7 @@ func _build_panel() -> void:
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(heading)
 	var close := Button.new()
-	close.text = "Close  (Tab / B)"
+	close.text = UiTheme.keyed("Close", "Tab / B")
 	close.pressed.connect(close_stats)
 	top.add_child(close)
 	var scroll := ScrollContainer.new()

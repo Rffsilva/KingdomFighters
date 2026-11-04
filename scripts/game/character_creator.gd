@@ -204,17 +204,19 @@ func _build() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Tighter on a phone, where the bigger buttons need every pixel of height.
+	var edge := 4 if UiTheme.small_screen() else 16
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
+		margin.add_theme_constant_override("margin_" + side, edge)
 	add_child(margin)
 	var panel := PanelContainer.new()
 	margin.add_child(panel)
 	var pad := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
-		pad.add_theme_constant_override("margin_" + side, 16)
+		pad.add_theme_constant_override("margin_" + side, 8 if UiTheme.small_screen() else 16)
 	panel.add_child(pad)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
+	column.add_theme_constant_override("separation", 4 if UiTheme.small_screen() else 10)
 	pad.add_child(column)
 
 	var header := HBoxContainer.new()
@@ -433,7 +435,7 @@ func _show_step(s: int, animate: bool) -> void:
 	for k in _tabs.size():
 		_tabs[k].text = "%d  %s" % [k + 1, STEP_NAMES[steps[k]]]
 		_tabs[k].set_pressed_no_signal(k == i)
-	_back_button.text = ("Cancel" if i == 0 else "Back") + "  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
+	_back_button.text = UiTheme.keyed("Cancel" if i == 0 else "Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
 	var last := i == steps.size() - 1
 	_next_button.text = ("Save" if _editing else "Create") if last else "Next"
 	match step:
