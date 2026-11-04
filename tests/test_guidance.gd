@@ -191,6 +191,8 @@ func _test_help_topics() -> void:
 	_check(Glossary.topic(&"nonsense", CONFIG, Color.WHITE) == "", "an unknown part is empty")
 	for id in [&"gems", &"skills", &"gear_levels", &"kingdom", &"dungeons"]:
 		_check(Glossary.TOPICS.has(id), "the %s part exists for the menus' ? buttons" % id)
+	for page in CharactersScreen.HELP_TOPICS:
+		_check(Glossary.TOPICS.has(CharactersScreen.HELP_TOPICS[page]), "the Characters screen's page %s opens a real part" % page)
 
 
 func _test_coach() -> void:
