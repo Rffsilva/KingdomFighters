@@ -157,9 +157,9 @@ static func apply_fx(a: ActionData, fx: Dictionary, head: bool, source: ActionDa
 		var cost := int(fx.get("cost", 0))
 		if cost != 0:
 			if a.is_gauge_move:
-				# Supers spend whole bars: a cheaper cost
-				# upgrade makes them recover faster instead.
-				a.recovery = maxi(0, a.recovery - 3)
+				# Supers spend bars of the gauge: a cheaper cost
+				# spends a share less of them (at least a quarter).
+				a.super_cost_percent = maxi(25, _pct(a.super_cost_percent, cost))
 			else:
 				a.mana_cost = _pct(a.mana_cost, cost)
 				a.stamina_cost = _pct(a.stamina_cost, cost)

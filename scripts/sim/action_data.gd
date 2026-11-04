@@ -131,6 +131,8 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## Stamina). Their damage builds no gauge and restores no Mana, and they
 ## keep their own poise inside a chain.
 @export var super_cost := 0
+## Percent of `super_cost` really spent (Survivor "Efficient" cards lower it).
+@export var super_cost_percent := 100
 ## Part of a Super (including follow-up actions it chains into).
 @export var is_gauge_move := false
 ## A big Super (the old Ultimates): cancels any action, at any time, even on

@@ -37,9 +37,24 @@ func _sim(run_config: SurvivorConfig, stats: FighterStats, seed_value := 5) -> C
 	return sim
 
 
+## The Efficient card makes a Super spend less of the gauge.
+func _super_cost_card() -> void:
+	var base: ActionData = load("res://data/supers/absolute_zero.tres")
+	var cheap := base.duplicate()
+	cheap.is_gauge_move = true
+	cheap.super_cost = maxi(1, base.super_cost)
+	SkillUpgrades.apply_fx(cheap, {"cost": -15}, true, base)
+	_check(cheap.super_cost_percent == 85, "an Efficient card lowers a Super's gauge cost to 85%")
+	SkillUpgrades.apply_fx(cheap, {"cost": -15}, true, base)
+	_check(cheap.super_cost_percent < 85, "Efficient cards stack")
+	var sim := CombatSim.new(CONFIG.duplicate(), 1)
+	_check(sim.super_cost_milli(cheap) < sim.super_cost_milli(base), "the cheaper Super costs less gauge")
+
+
 func _run() -> void:
 	_director()
 	_cards()
+	_super_cost_card()
 	_scene()
 	if _failures.is_empty():
 		print("test_survivors: all passed")
