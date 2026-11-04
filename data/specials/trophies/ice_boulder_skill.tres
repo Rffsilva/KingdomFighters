@@ -24,8 +24,8 @@ burst_radius = 90
 [resource]
 script = ExtResource("4_exo4d")
 id = &"ice_boulder_skill"
-display_name = "Ice Boulder"
-description = "Heaves a block of ice: it shatters, and whoever it touches is slowed."
+display_name = "Glacier Chunk"
+description = "You heave a block of ice: it shatters, and whoever it touches is slowed."
 startup = 16
 active = 4
 recovery = 21

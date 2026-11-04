@@ -16,8 +16,8 @@ spirit = 135
 [resource]
 script = ExtResource("4_fxlh3")
 id = &"ice_shards_skill"
-display_name = "Ice Shards"
-description = "Beats her wings and throws a spray of ice down the line: it chills whoever it hits."
+display_name = "Shard Spray"
+description = "You beat your wings and throw a spray of ice down the line: it chills whoever it hits."
 startup = 15
 active = 4
 recovery = 19

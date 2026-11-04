@@ -24,8 +24,8 @@ burst_radius = 90
 [resource]
 script = ExtResource("4_lqsoh")
 id = &"bomb_lob_skill"
-display_name = "Bomb Lob"
-description = "Lobs a lit bomb: it bursts after its fuse."
+display_name = "Fuse Toss"
+description = "You lob a lit bomb a short way: it bursts after its fuse."
 startup = 13
 active = 4
 recovery = 20

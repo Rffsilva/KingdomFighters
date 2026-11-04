@@ -225,6 +225,7 @@
 			"name": "Perfect guard",
 			"counter": "perfect_parries",
 			"text": "Land %d Perfect parries",
+			"hint": "A guard held at just the right moment says more than a wall.",
 			"steps": [
 				{
 					"skill": "res://data/specials/trophies/shield_wall_skill.tres",
@@ -241,6 +242,7 @@
 			"name": "Survivor",
 			"counter": "survivor_minutes",
 			"text": "Survive %d minutes in Survivor runs",
+			"hint": "Only those who outlast the hordes learn it.",
 			"steps": [
 				{
 					"skill": "res://data/specials/trophies/wing_buffet_skill.tres",
@@ -253,6 +255,7 @@
 			"name": "Duelist",
 			"counter": "duel_wins",
 			"text": "Win %d duels in the Duel Pit",
+			"hint": "A rival, face to face, in the pit.",
 			"steps": [
 				{
 					"skill": "res://data/specials/trophies/hex_bolt_skill.tres",

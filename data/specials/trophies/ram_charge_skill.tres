@@ -14,8 +14,8 @@ spirit = 135
 [resource]
 script = ExtResource("2_5wvwh")
 id = &"ram_charge_skill"
-display_name = "Ram Charge"
-description = "Lowers his shoulder and charges the length of the room, knocking down whatever is in the way."
+display_name = "Battering Ram"
+description = "You lower your shoulder and charge the length of the room, knocking down whatever is in the way."
 startup = 17
 active = 16
 recovery = 26

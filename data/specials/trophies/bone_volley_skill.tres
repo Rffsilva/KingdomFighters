@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_wxoi6")
 id = &"bone_volley_skill"
-display_name = "Bone Volley"
-description = "Hurls a bone spear down the line, slow to throw and heavy to catch."
+display_name = "Spear of Bone"
+description = "You hurl a bone spear down the line: heavy to catch."
 startup = 15
 active = 4
 recovery = 20

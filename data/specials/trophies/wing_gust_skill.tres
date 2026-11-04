@@ -16,8 +16,8 @@ spirit = 135
 [resource]
 script = ExtResource("4_uwfwr")
 id = &"wing_gust_skill"
-display_name = "Wing Gust"
-description = "Beats his wings: a cold gust rolls down the line and slows whoever it hits."
+display_name = "Cold Gust"
+description = "You beat your wings: a cold gust rolls down the line and slows whoever it hits."
 startup = 15
 active = 4
 recovery = 19

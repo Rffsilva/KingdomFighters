@@ -14,8 +14,8 @@ spirit = 135
 [resource]
 script = ExtResource("2_45kfy")
 id = &"grave_charge_skill"
-display_name = "Grave Charge"
-description = "Lowers the sword and charges in a straight line: whatever stands in the lane is run over."
+display_name = "Knight's Run"
+description = "You lower the sword and charge in a straight line: whatever stands in the lane is run over."
 startup = 16
 active = 14
 recovery = 26

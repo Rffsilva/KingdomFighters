@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_6k077")
 id = &"chain_blast_skill"
-display_name = "Chain Blast"
-description = "Sets off the vat on his back: a huge burning ring, after the longest wind-up he has."
+display_name = "Powder Keg"
+description = "You set off the keg on your back: a huge burning ring around you."
 startup = 18
 active = 8
 recovery = 24

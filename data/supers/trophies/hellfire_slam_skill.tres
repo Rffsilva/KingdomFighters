@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_rvg53")
 id = &"hellfire_slam_skill"
-display_name = "Hellfire Slam"
-description = "Drives the axe into the floor: a ring of hellfire around him that burns everything it touches."
+display_name = "Pit Fire"
+description = "You drive the axe into the floor: a ring of hellfire around you that burns everything it touches."
 startup = 18
 active = 6
 recovery = 22

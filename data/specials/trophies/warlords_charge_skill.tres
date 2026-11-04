@@ -14,8 +14,8 @@ spirit = 135
 [resource]
 script = ExtResource("2_isx2q")
 id = &"warlords_charge_skill"
-display_name = "Warlord's Charge"
-description = "Lowers a shoulder and runs a long lane through whatever is in the way, then stands staggered."
+display_name = "Conqueror's Charge"
+description = "You lower a shoulder and run a long lane through whatever is in the way, then stand staggered."
 startup = 15
 active = 14
 recovery = 26

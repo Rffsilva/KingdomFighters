@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_0b206")
 id = &"ground_pound_skill"
-display_name = "Ground Pound"
-description = "Brings both fists down: the floor heaves in a wide ring and staggers everything in it."
+display_name = "Mountain Quake"
+description = "You bring both fists down: the floor heaves in a wide ring and staggers everything in it."
 startup = 18
 active = 6
 recovery = 22

@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_i5qoy")
 id = &"frost_pound_skill"
-display_name = "Frost Pound"
-description = "Pounds the floor: frost races out in a wide ring and chills everything in it."
+display_name = "Glacier Slam"
+description = "You pound the floor: frost races out in a wide ring and chills everything in it."
 startup = 18
 active = 6
 recovery = 22

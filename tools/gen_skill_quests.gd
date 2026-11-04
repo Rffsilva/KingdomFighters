@@ -47,7 +47,7 @@ const THEMES := [
 	{"id": "familiar", "name": "Familiars", "family": "Class", "counter": "familiar_hits", "text": "Land %d hits with familiars"},
 	{"id": "mark", "name": "Mark", "family": "Class", "counter": "mark_hits", "text": "Land %d hits on Marked enemies"},
 	{"id": "heal", "name": "Healing", "family": "Class", "counter": "healed", "text": "Heal %d Health"},
-	{"id": "form", "name": "Ascension", "family": "Deed", "counter": "supers_used", "text": "Use your Super %d times"},
+	{"id": "form", "name": "Ascension", "family": "Deed", "counter": "supers_used", "text": "Use your Super %d times", "hint": "Master the Super you carry and a greater form wakes."},
 	{"id": "bare", "name": "Bare hands", "family": "Weapon", "counter": "hits_bare", "text": "Land %d hits with bare hands or Neutral Skills"},
 ]
 
@@ -94,7 +94,7 @@ func _init() -> void:
 		if form != "":
 			var t: Dictionary = THEMES[8]
 			out[String(arch.id)] = [{"id": "form", "name": t.name, "family": t.family, "counter": t.counter,
-				"text": t.text, "steps": [{"skill": form, "count": FORM_USES}]}]
+				"text": t.text, "hint": t.hint, "steps": [{"skill": form, "count": FORM_USES}]}]
 		else:
 			out[String(arch.id)] = []
 	var f := FileAccess.open(OUT, FileAccess.WRITE)
@@ -262,5 +262,5 @@ static func _trophy_themes() -> Array:
 		"steps": steps})
 	for d in data.get("deeds", []):
 		out.append({"id": str(d.id), "name": str(d.name), "family": "Deed", "counter": str(d.counter),
-			"text": str(d.text), "steps": d.steps})
+			"text": str(d.text), "hint": str(d.get("hint", "")), "steps": d.steps})
 	return out

@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_uwt0f")
 id = &"mire_pound_skill"
-display_name = "Mire Pound"
-description = "Slams both fists into the muck: a wide ring of poisonous mud."
+display_name = "Bog Quake"
+description = "You slam both fists into the muck: a wide ring of poisonous mud."
 startup = 18
 active = 6
 recovery = 22

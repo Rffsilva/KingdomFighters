@@ -299,7 +299,7 @@ func _show_skill(r: Dictionary) -> void:
 		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
 		"The Skill book (the lectern in the courtyard) shows every theme."]
 	_detail.text = "\n".join(lines)
-	_bar.visible = int(r.step.count) > 0
+	_bar.visible = int(r.step.count) > 0 and not SkillQuests.deed_hidden(sheet, t, r.step)
 	_bar.max_value = maxi(1, int(r.step.count))
 	_bar.value = mini(int(r.have), int(r.step.count))
 	_track.visible = true

@@ -14,8 +14,8 @@ spirit = 135
 [resource]
 script = ExtResource("2_2p4j6")
 id = &"dread_rend_skill"
-display_name = "Dread Rend"
-description = "With both hands on the greatsword, a long thrust that tears through everything in front of him."
+display_name = "Dread Lance"
+description = "With both hands on the blade, a long thrust that tears through everything in front of you."
 startup = 18
 active = 8
 recovery = 22

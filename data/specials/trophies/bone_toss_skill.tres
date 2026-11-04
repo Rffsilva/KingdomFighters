@@ -16,8 +16,8 @@ spirit = 135
 [resource]
 script = ExtResource("4_j2qmo")
 id = &"bone_toss_skill"
-display_name = "Bone Toss"
-description = "Hurls a spinning thigh bone down the line: slow to throw, heavy to catch."
+display_name = "Femur Throw"
+description = "You hurl a spinning thigh bone down the line: heavy to catch."
 startup = 14
 active = 4
 recovery = 20

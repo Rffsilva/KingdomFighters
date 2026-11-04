@@ -37,6 +37,52 @@ const RACE_COUNTS := [100, 500, 1000]
 ## its startup and active frames) at this share of the boss's damage.
 const BIG_DAMAGE_PERCENT := 60
 
+## Hand-made names and descriptions of the player's copies, by source move:
+## [name, what it does in the player's words, and what the eye sees]. A line that
+## the boss shouts at you ("where the ring shows") never reaches the player.
+const NAMES := {
+	"warlord/skull_crusher": ["Crown Breaker", "You raise your blade and slam it into the floor: a ring bursts around you. A heavy hit with a short wind-up."],
+	"warlord/warlords_charge": ["Conqueror's Charge", "You lower a shoulder and run a long lane through whatever is in the way, then stand staggered."],
+	"bomb_king/chain_blast": ["Powder Keg", "You set off the keg on your back: a huge burning ring around you."],
+	"bomb_king/bomb_line": ["Fuse Line", "You plant three bombs in a row in front of you, and they go off one after another."],
+	"bomb_king/bomb_lob": ["Fuse Toss", "You lob a lit bomb a short way: it bursts after its fuse."],
+	"hexmaster/curse_circle": ["Hexing Ring", "A ring of curse bursts around you, shoving everyone back and slowing them."],
+	"hexmaster/hex_bolt": ["Hex Bolt", "You gather a heavy bolt of curse and send it down the line; it poisons."],
+	"bone_king/bone_toss": ["Femur Throw", "You hurl a spinning thigh bone down the line: heavy to catch."],
+	"bone_king/grave_slam": ["Tomb Crash", "You drive a halberd of bone into the ground: a ring of bone bursts around you."],
+	"lich/grave_circle": ["Grasping Dead", "Bony hands claw out of the floor in a ring around you and hold whoever stands in it."],
+	"lich/soul_orb": ["Drifting Soul", "You let a pale orb drift forward: it bursts when its time is up."],
+	"grave_knight/dread_rend": ["Dread Lance", "With both hands on the blade, a long thrust that tears through everything in front of you."],
+	"grave_knight/shield_bash": ["Bulwark Bash", "You slam your shield into whoever is in front of you: it staggers."],
+	"grave_knight/shield_wall": ["Bulwark March", "You raise a tower shield and walk forward: hits from the front bounce off."],
+	"grave_knight/grave_charge": ["Knight's Run", "You lower the sword and charge in a straight line: whatever stands in the lane is run over."],
+	"warchief/savage_leap": ["Warchief's Leap", "You crouch, then leap a long way at whoever stands far from you and land with the axe."],
+	"warchief/whirling_axes": ["Axe Storm", "You spin with the greataxe held out: a ring around you, and you stagger whoever it hits."],
+	"siegebreaker/breaching_slam": ["Gate Crusher", "You bring the hammer down like a battering ram: the floor cracks in a wide ring."],
+	"siegebreaker/ram_charge": ["Battering Ram", "You lower your shoulder and charge the length of the room, knocking down whatever is in the way."],
+	"bonecaller/ghost_wail": ["Banshee Wail", "You shriek with the dead in your throat: a ring around you that staggers whoever it hits."],
+	"bonecaller/bone_volley": ["Spear of Bone", "You hurl a bone spear down the line: heavy to catch."],
+	"mogrash/boulder_throw": ["Mountain Toss", "You heave a boulder: it rolls to a stop, and bursts into stone."],
+	"mogrash/ground_pound": ["Mountain Quake", "You bring both fists down: the floor heaves in a wide ring and staggers everything in it."],
+	"murkgut/mire_pound": ["Bog Quake", "You slam both fists into the muck: a wide ring of poisonous mud."],
+	"murkgut/bog_spit": ["Mire Spit", "You spit a ball of bog muck: it bursts, and whoever it touches is poisoned."],
+	"frostgrim/frost_pound": ["Glacier Slam", "You pound the floor: frost races out in a wide ring and chills everything in it."],
+	"frostgrim/ice_boulder": ["Glacier Chunk", "You heave a block of ice: it shatters, and whoever it touches is slowed."],
+	"forgelord/fire_wave": ["Forge Wave", "You sweep the hammer along the floor: a wall of fire runs down the line."],
+	"forgelord/molten_slam": ["Magma Crash", "You drive the hammer into the floor: a ring of fire around you, and whoever it touches burns."],
+	"vexara/cinder_ring": ["Ashen Whirl", "You spin the scythe: a ring of cinders around you, and whoever it touches burns."],
+	"vexara/ash_bolt": ["Violet Ember", "You flick a bolt of violet fire down the line: whoever it hits burns."],
+	"malphas/hellfire_slam": ["Pit Fire", "You drive the axe into the floor: a ring of hellfire around you that burns everything it touches."],
+	"malphas/chain_lash": ["Warden's Chain", "You crack a burning chain down a long line: heavy to catch."],
+	"wyrm/wing_gust": ["Cold Gust", "You beat your wings: a cold gust rolls down the line and slows whoever it hits."],
+	"wyrm/tail_sweep": ["Wyrm's Sweep", "You spin and sweep your tail round in a wide ring: jump back or be knocked flat."],
+	"wyrm/fire_breath": ["Dragon's Breath", "You draw a deep breath, then burn a long cone in front of you: whoever it hits burns."],
+	"nyssara/frost_breath": ["Winter's Breath", "You draw a deep breath, then freeze a long cone in front of you: it chills."],
+	"nyssara/ice_shards": ["Shard Spray", "You beat your wings and throw a spray of ice down the line: it chills whoever it hits."],
+	"skarn/ember_breath": ["Ember Breath", "You draw a deep breath, then burn a long cone in front of you: it burns."],
+	"skarn/wing_buffet": ["Wing Buffet", "You spread your wings and beat them down: a wide ring knocks everyone back."],
+}
+
 ## Each race: its name, the two moves it teaches (Special, Super) and its
 ## bosses: unit id, name, the move that is its trophy and whether it is a Super.
 const RACES := [
@@ -69,10 +115,13 @@ const RACES := [
 ## foe. id, name, counter, quest line, and steps [boss move, Super?, count].
 const DEEDS := [
 	{"id": "deed_parry", "name": "Perfect guard", "counter": "perfect_parries", "text": "Land %d Perfect parries",
+		"hint": "A guard held at just the right moment says more than a wall.",
 		"steps": [["grave_knight/shield_wall", false, 25], ["grave_knight/grave_charge", true, 150]]},
 	{"id": "deed_survivor", "name": "Survivor", "counter": "survivor_minutes", "text": "Survive %d minutes in Survivor runs",
+		"hint": "Only those who outlast the hordes learn it.",
 		"steps": [["skarn/wing_buffet", false, 60]]},
 	{"id": "deed_duel", "name": "Duelist", "counter": "duel_wins", "text": "Win %d duels in the Duel Pit",
+		"hint": "A rival, face to face, in the pit.",
 		"steps": [["hexmaster/hex_bolt", false, 5]]},
 ]
 
@@ -95,7 +144,7 @@ func _init() -> void:
 		var steps := []
 		for step in deed.steps:
 			steps.append({"skill": _convert(step[0], step[1], written), "count": step[2]})
-		list.deeds.append({"id": deed.id, "name": deed.name, "counter": deed.counter, "text": deed.text, "steps": steps})
+		list.deeds.append({"id": deed.id, "name": deed.name, "counter": deed.counter, "text": deed.text, "hint": deed.hint, "steps": steps})
 	var f := FileAccess.open(LIST, FileAccess.WRITE)
 	f.store_string(JSON.stringify(list, "\t", false) + "\n")
 	f.close()
@@ -115,6 +164,9 @@ func _convert(source: String, is_super: bool, written: Dictionary, bars := 1) ->
 	a.trophy = true
 	# A player's move shows no ring on the floor.
 	a.description = b.description.replace(" where the ring shows", "").replace(": it lands and bursts", ": it bursts")
+	if NAMES.has(source):
+		a.display_name = NAMES[source][0]
+		a.description = NAMES[source][1]
 	a.min_boss_phase = 0
 	a.max_boss_phase = -1
 	a.required_class = ActionData.WeaponClass.NONE

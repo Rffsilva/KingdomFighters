@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_cjiid")
 id = &"skull_crusher_skill"
-display_name = "Skull Crusher"
-description = "Raises the cleaver and slams it into the floor: a ring around him, with a long wind-up."
+display_name = "Crown Breaker"
+description = "You raise your blade and slam it into the floor: a ring bursts around you. A heavy hit with a short wind-up."
 startup = 18
 active = 6
 recovery = 22

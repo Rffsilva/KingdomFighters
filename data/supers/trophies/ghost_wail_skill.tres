@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_byk3o")
 id = &"ghost_wail_skill"
-display_name = "Ghost Wail"
-description = "Shrieks with the dead in his throat: a ring around him that staggers whoever it hits."
+display_name = "Banshee Wail"
+description = "You shriek with the dead in your throat: a ring around you that staggers whoever it hits."
 startup = 18
 active = 8
 recovery = 21
