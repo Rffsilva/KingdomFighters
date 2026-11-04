@@ -397,7 +397,7 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 
 ## Guidance (built 2026-11-02, see [design/guidance.md](design/guidance.md))
 - [ ] **Tip: your Armory holds a better piece**: tell it once when a piece better than the worn one comes home (and the loot summary's green arrow). Needs the "better piece" rule of Equip best (streamlining round 3, idea 5). (added 2026-11-02, guidance thread) **Status:** blocked · **Size:** S · **Waiting for:** Equip best and upgrade markers in the Armory (streamlining round 3, group C)
-- [ ] **"?" on more tiles and cards**: the level-up offer cards, the fight HUD's status chips, the Combat Master's page and the Wardrobe have no "?" yet (the header ones are built; a screen sets `MenuHeader.help_topic`). (added 2026-11-02, guidance thread) **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **"?" on the fight HUD's status chips**: drawn chips cannot take focus; the "?" now sits on the Characters screen (Wardrobe, Trainer pages, gear and Skills pages); the level-up offer cards are gone with the Skill raffle. (2026-11-04) **Status:** ready · **Size:** S · **Waiting for:** a design for how a pad reaches a drawn chip (maybe the pause menu)
 - [ ] **Lessons for the Duel Pit, Versus and the Tutorial's fights**: `RunCoach` runs in the dungeon and Survivor mode only. (added 2026-11-02, guidance thread) **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Look at the guidance on screen**: the arrow and "Next:" line, a tip plate, the legend, the "?" box and the lesson line have only run headless. (added 2026-11-02, guidance thread) **Status:** ready · **Size:** S · **Waiting for:** a check on the Mac (screenshots) or Ricardo's eyes
 

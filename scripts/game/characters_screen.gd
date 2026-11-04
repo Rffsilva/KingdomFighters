@@ -27,6 +27,11 @@ const StarChart := preload("res://scripts/game/star_chart.gd")
 const Glossary := preload("res://scripts/game/glossary.gd")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 enum Page { SLOTS, NAME, CREATOR, DELETE, TRAINER, COMBAT, STATS, WEAPONS, ARMOR, SKILLS, DONE, HELP }
+## The Glossary part each page's "?" opens (2026-11-04); pages not listed have none.
+const HELP_TOPICS := {
+	Page.SLOTS: &"kingdom", Page.TRAINER: &"stats", Page.STATS: &"stats", Page.COMBAT: &"basics",
+	Page.WEAPONS: &"damage", Page.ARMOR: &"defenses", Page.SKILLS: &"skills",
+}
 
 ## The panel's size, and with the side panel of learned Skills.
 ## The width of a slot's Create, Rename, Appearance and Delete buttons.
@@ -941,6 +946,7 @@ func _show_done() -> void:
 func _start_page(page: Page, title: String) -> void:
 	_page = page
 	_title.text = title
+	_header.help_topic = HELP_TOPICS.get(page, &"")
 	# The character in play shows on every page that has one.
 	var shown: CharacterSheet = null
 	if page in [Page.TRAINER, Page.COMBAT, Page.STATS, Page.WEAPONS, Page.ARMOR, Page.SKILLS, Page.DONE]:
