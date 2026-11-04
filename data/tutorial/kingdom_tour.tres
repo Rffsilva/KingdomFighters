@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="KingdomTour" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="KingdomTour" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/kingdom_tour.gd" id="1_tour"]
 [ext_resource type="Script" path="res://scripts/game/tour_stop.gd" id="2_stop"]
@@ -10,6 +10,14 @@ spot = &"armory"
 title = "The Armory"
 intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear. Its Skills tab picks your 2 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor is also limited by your Carry Weight. Press {use} to look inside."
 instruction = "Walk to the Armory, the timber pavilion with the weapon rack south-west of the well."
+
+[sub_resource type="Resource" id="stop_12"]
+script = ExtResource("2_stop")
+id = &"book"
+spot = &"book"
+title = "The Skill book"
+intro = "New Skills are not handed out at level-ups: you learn them by doing. Each page of the big book is a theme, such as Melee hits, Magic hits or bare hands, and shows the next Skill, a quest line (land so many hits, use your Super so many times) and a bar for your progress. Just play: every dungeon floor and Survivor run counts, and a finished quest teaches the Skill by itself. Open the book to equip what you have learned. You never have to; your starting Skills carry you through."
+instruction = "Walk to the Skill book, the big book on a lectern north-west of the keep's door."
 
 [sub_resource type="Resource" id="stop_1"]
 script = ExtResource("2_stop")
@@ -101,4 +109,4 @@ instruction = "Walk through the Dungeon gate in the keep's wall (right, green li
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_1"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_5"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_12"), SubResource("stop_1"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_5"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])

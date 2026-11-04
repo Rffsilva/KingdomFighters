@@ -14,6 +14,6 @@ Written by `tools/skill_quest_rates.gd` (300 s Survivor runs at level 10, fully 
 | assassin | 145 | 0 | 101 | 3 | 0 | 4 | 94 | 0 | 56 | 3 | 0 |
 | scholar | 300 | 0 | 0 | 83 | 0 | 122 | 172 | 0 | 0 | 32 | 140 |
 | monk | 267 | 0 | 73 | 0 | 0 | 23 | 237 | 0 | 11 | 0 | 106 |
-| **guess** | | 40 | 40 | 40 | 40 | 6 | 1 | 5 | 15 | 15 | 100 |
+| **in use** (Survivor mean / 3, 2026-11-04) | | 20 | 25 | 30 | 20 | 25 | 1 | 4 | 13 | 35 | 40 |
 
 A counter reads 0 for an archetype that never does that thing (a Barbarian lands no Magic hits). Supers used is per minute times 10 (so 5 is 0.5 a minute).

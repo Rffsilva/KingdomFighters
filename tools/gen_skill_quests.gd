@@ -30,12 +30,15 @@ const TROPHIES := "res://data/trophy_skills.json"
 const FORM_USES := 500
 const MINUTES := [5, 15, 15]
 const LATER_MINUTES := 30
-## Proposed: how often each counter grows, per minute of dungeon play.
+## Proposed: how often each counter grows, per minute of dungeon play. Set
+## 2026-11-04 from tools/skill_quest_rates.gd (docs/content/skill-quest-rates.md):
+## the mean over the archetypes that count it, divided by 3 because a Survivor
+## horde gives 2 to 4 times a dungeon floor's hits.
 const RATES := {
-	"hits_melee": 40, "hits_ranged": 40, "hits_magic": 40, "hits_holy": 40,
-	"hits_bare": 6,
+	"hits_melee": 20, "hits_ranged": 25, "hits_magic": 30, "hits_holy": 20,
+	"hits_bare": 25,
 	"supers_used": 1, ## about 0.5 a minute: FORM_MINUTES gives the count
-	"armored_hits": 5, "mark_hits": 15, "familiar_hits": 15, "healed": 100,
+	"armored_hits": 4, "mark_hits": 13, "familiar_hits": 35, "healed": 40,
 }
 ## Theme order, names and what their quest asks.
 const THEMES := [
