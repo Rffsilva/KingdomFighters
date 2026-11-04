@@ -330,11 +330,14 @@ func test_a_kept_run_does_not_lock_the_dungeons() -> void:
 	var room := _room(1)
 	var link: WorldLink = room.players[0].link
 	link.dedicated = true
+	# The refusal is only about live dungeons once the asker stands in the gate hall.
+	room.standing[room.players[0]] = _hall_spot(0)
+	_tick(room.net, room.players, 6, room.standing)
 	var run := {"id": 1, "kind": "survivor", "idle": 0, "closes_in": -1, "theme": SurvivorGame.SURVIVOR_KIND, "level": 1, "monster_level": 1, "mode": 0, "names": [], "cleared": false}
 	link.set_saved([run])
 	var setup := {"theme": 0, "level": 1, "monster_level": 1, "mode": 0}
 	var why: String = link._refusal(0, setup)
-	_check(not why.contains("live already"), "a kept Survivors run is not a live dungeon: %s" % why)
+	_check(why == "", "a kept Survivors run is not a live dungeon: %s" % why)
 	var dungeon := run.duplicate()
 	dungeon.theme = 0
 	dungeon.id = 2
