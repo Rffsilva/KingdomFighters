@@ -16,8 +16,8 @@ spirit = 135
 [resource]
 script = ExtResource("4_e7lwj")
 id = &"fire_wave_skill"
-display_name = "Fire Wave"
-description = "Sweeps the hammer along the floor: a wall of fire runs down the line, slow to start and heavy to catch."
+display_name = "Forge Wave"
+description = "You sweep the hammer along the floor: a wall of fire runs down the line."
 startup = 15
 active = 4
 recovery = 20

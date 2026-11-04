@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_c10ib")
 id = &"frost_breath_skill"
-display_name = "Frost Breath"
-description = "Draws a deep breath, then freezes a long cone in front of her: slow to start, and it chills."
+display_name = "Winter's Breath"
+description = "You draw a deep breath, then freeze a long cone in front of you: it chills."
 startup = 18
 active = 20
 recovery = 24

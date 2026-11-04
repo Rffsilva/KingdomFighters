@@ -14806,7 +14806,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Chain Blast covers 30% more ground.",
+			"text": "Powder Keg covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -14814,7 +14814,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Chain Blast's shots and what it inflicts last 50% longer.",
+			"text": "Powder Keg's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -14823,7 +14823,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Chain Blast pulls enemies in instead of knocking them away.",
+			"text": "Powder Keg pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -14831,7 +14831,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Chain Blast hits is stunned 10 frames longer.",
+			"text": "Who Powder Keg hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -14844,7 +14844,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Chain Blast starts and recovers faster.",
+			"text": "Powder Keg starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -14858,7 +14858,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Chain Blast.",
+			"text": "You are invulnerable 12 frames longer in Powder Keg.",
 			"fx": {
 				"invuln": 12
 			},
@@ -14873,7 +14873,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Curse Circle covers 30% more ground.",
+			"text": "Hexing Ring covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -14881,7 +14881,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Curse Circle's shots and what it inflicts last 50% longer.",
+			"text": "Hexing Ring's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -14890,7 +14890,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Curse Circle pulls enemies in instead of knocking them away.",
+			"text": "Hexing Ring pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -14898,7 +14898,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Curse Circle hits is stunned 10 frames longer.",
+			"text": "Who Hexing Ring hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -14911,7 +14911,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Curse Circle starts and recovers faster.",
+			"text": "Hexing Ring starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -14925,7 +14925,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Curse Circle.",
+			"text": "You are invulnerable 12 frames longer in Hexing Ring.",
 			"fx": {
 				"invuln": 12
 			},
@@ -14940,7 +14940,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Grave Circle covers 30% more ground.",
+			"text": "Grasping Dead covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -14948,7 +14948,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Grave Circle's shots and what it inflicts last 50% longer.",
+			"text": "Grasping Dead's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -14957,7 +14957,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Grave Circle hits is stunned 10 frames longer.",
+			"text": "Who Grasping Dead hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			}
@@ -14965,7 +14965,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Grave Circle starts and recovers faster.",
+			"text": "Grasping Dead starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -14979,7 +14979,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Grave Circle.",
+			"text": "You are invulnerable 12 frames longer in Grasping Dead.",
 			"fx": {
 				"invuln": 12
 			},
@@ -14992,7 +14992,7 @@
 		{
 			"id": "brutal",
 			"name": "Brutal",
-			"text": "Grave Circle deals 20% more damage.",
+			"text": "Grasping Dead deals 20% more damage.",
 			"fx": {
 				"damage": 20
 			},
@@ -15007,7 +15007,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Grave Slam covers 30% more ground.",
+			"text": "Tomb Crash covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15015,7 +15015,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Grave Slam's shots and what it inflicts last 50% longer.",
+			"text": "Tomb Crash's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15024,7 +15024,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Grave Slam pulls enemies in instead of knocking them away.",
+			"text": "Tomb Crash pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15032,7 +15032,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Grave Slam hits is stunned 10 frames longer.",
+			"text": "Who Tomb Crash hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15045,7 +15045,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Grave Slam starts and recovers faster.",
+			"text": "Tomb Crash starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15059,7 +15059,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Grave Slam.",
+			"text": "You are invulnerable 12 frames longer in Tomb Crash.",
 			"fx": {
 				"invuln": 12
 			},
@@ -15074,7 +15074,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Breaching Slam covers 30% more ground.",
+			"text": "Gate Crusher covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15082,7 +15082,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Breaching Slam's shots and what it inflicts last 50% longer.",
+			"text": "Gate Crusher's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15091,7 +15091,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Breaching Slam pulls enemies in instead of knocking them away.",
+			"text": "Gate Crusher pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15099,7 +15099,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Breaching Slam hits is stunned 10 frames longer.",
+			"text": "Who Gate Crusher hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15112,7 +15112,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Breaching Slam starts and recovers faster.",
+			"text": "Gate Crusher starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15126,7 +15126,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Breaching Slam.",
+			"text": "You are invulnerable 12 frames longer in Gate Crusher.",
 			"fx": {
 				"invuln": 12
 			},
@@ -15141,7 +15141,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Whirling Axes covers 30% more ground.",
+			"text": "Axe Storm covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15149,7 +15149,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Whirling Axes's shots and what it inflicts last 50% longer.",
+			"text": "Axe Storm's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15158,7 +15158,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Whirling Axes pulls enemies in instead of knocking them away.",
+			"text": "Axe Storm pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15166,7 +15166,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Whirling Axes hits is stunned 10 frames longer.",
+			"text": "Who Axe Storm hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15179,7 +15179,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Whirling Axes starts and recovers faster.",
+			"text": "Axe Storm starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15193,7 +15193,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Whirling Axes.",
+			"text": "You are invulnerable 12 frames longer in Axe Storm.",
 			"fx": {
 				"invuln": 12
 			},
@@ -15208,7 +15208,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Frost Pound covers 30% more ground.",
+			"text": "Glacier Slam covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15216,7 +15216,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Frost Pound's shots and what it inflicts last 50% longer.",
+			"text": "Glacier Slam's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15225,7 +15225,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Frost Pound pulls enemies in instead of knocking them away.",
+			"text": "Glacier Slam pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15233,7 +15233,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Frost Pound hits is stunned 10 frames longer.",
+			"text": "Who Glacier Slam hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15246,7 +15246,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Frost Pound starts and recovers faster.",
+			"text": "Glacier Slam starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15260,7 +15260,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Frost Pound.",
+			"text": "You are invulnerable 12 frames longer in Glacier Slam.",
 			"fx": {
 				"invuln": 12
 			},
@@ -15275,7 +15275,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Ground Pound covers 30% more ground.",
+			"text": "Mountain Quake covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15283,7 +15283,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Ground Pound's shots and what it inflicts last 50% longer.",
+			"text": "Mountain Quake's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15292,7 +15292,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Ground Pound pulls enemies in instead of knocking them away.",
+			"text": "Mountain Quake pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15300,7 +15300,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Ground Pound hits is stunned 10 frames longer.",
+			"text": "Who Mountain Quake hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15313,7 +15313,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Ground Pound starts and recovers faster.",
+			"text": "Mountain Quake starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15327,7 +15327,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Ground Pound.",
+			"text": "You are invulnerable 12 frames longer in Mountain Quake.",
 			"fx": {
 				"invuln": 12
 			},
@@ -15342,7 +15342,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Cinder Ring covers 30% more ground.",
+			"text": "Ashen Whirl covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15350,7 +15350,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Cinder Ring's shots and what it inflicts last 50% longer.",
+			"text": "Ashen Whirl's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15359,7 +15359,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Cinder Ring pulls enemies in instead of knocking them away.",
+			"text": "Ashen Whirl pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15367,7 +15367,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Cinder Ring hits is stunned 10 frames longer.",
+			"text": "Who Ashen Whirl hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15380,7 +15380,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Cinder Ring starts and recovers faster.",
+			"text": "Ashen Whirl starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15394,7 +15394,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Cinder Ring.",
+			"text": "You are invulnerable 12 frames longer in Ashen Whirl.",
 			"fx": {
 				"invuln": 12
 			},
@@ -15409,7 +15409,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Molten Slam covers 30% more ground.",
+			"text": "Magma Crash covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15417,7 +15417,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Molten Slam's shots and what it inflicts last 50% longer.",
+			"text": "Magma Crash's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15426,7 +15426,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Molten Slam pulls enemies in instead of knocking them away.",
+			"text": "Magma Crash pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15434,7 +15434,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Molten Slam hits is stunned 10 frames longer.",
+			"text": "Who Magma Crash hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15447,7 +15447,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Molten Slam starts and recovers faster.",
+			"text": "Magma Crash starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15461,7 +15461,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Molten Slam.",
+			"text": "You are invulnerable 12 frames longer in Magma Crash.",
 			"fx": {
 				"invuln": 12
 			},
@@ -15476,7 +15476,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Tail Sweep covers 30% more ground.",
+			"text": "Wyrm's Sweep covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15484,7 +15484,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Tail Sweep's shots and what it inflicts last 50% longer.",
+			"text": "Wyrm's Sweep's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15493,7 +15493,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Tail Sweep pulls enemies in instead of knocking them away.",
+			"text": "Wyrm's Sweep pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15501,7 +15501,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Tail Sweep hits is stunned 10 frames longer.",
+			"text": "Who Wyrm's Sweep hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15514,7 +15514,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Tail Sweep starts and recovers faster.",
+			"text": "Wyrm's Sweep starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15528,7 +15528,7 @@
 		{
 			"id": "guard",
 			"name": "Guarded",
-			"text": "You are invulnerable 12 frames longer in Tail Sweep.",
+			"text": "You are invulnerable 12 frames longer in Wyrm's Sweep.",
 			"fx": {
 				"invuln": 12
 			},
@@ -15543,7 +15543,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Fire Breath covers 30% more ground.",
+			"text": "Dragon's Breath covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15551,7 +15551,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Fire Breath's shots and what it inflicts last 50% longer.",
+			"text": "Dragon's Breath's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15560,7 +15560,7 @@
 		{
 			"id": "far",
 			"name": "Far-reaching",
-			"text": "Fire Breath reaches 30% farther.",
+			"text": "Dragon's Breath reaches 30% farther.",
 			"fx": {
 				"range": 30
 			}
@@ -15568,7 +15568,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Fire Breath pulls enemies in instead of knocking them away.",
+			"text": "Dragon's Breath pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			},
@@ -15581,7 +15581,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Fire Breath hits is stunned 10 frames longer.",
+			"text": "Who Dragon's Breath hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15594,7 +15594,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Fire Breath starts and recovers faster.",
+			"text": "Dragon's Breath starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15610,7 +15610,7 @@
 		{
 			"id": "seek",
 			"name": "Seeking",
-			"text": "Bomb Line's shots home in on the nearest enemy.",
+			"text": "Fuse Line's shots home in on the nearest enemy.",
 			"fx": {
 				"seek": true
 			}
@@ -15618,7 +15618,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Bomb Line covers 30% more ground.",
+			"text": "Fuse Line covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15626,7 +15626,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Bomb Line's shots and what it inflicts last 50% longer.",
+			"text": "Fuse Line's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15635,7 +15635,7 @@
 		{
 			"id": "far",
 			"name": "Far-reaching",
-			"text": "Bomb Line reaches 30% farther.",
+			"text": "Fuse Line reaches 30% farther.",
 			"fx": {
 				"range": 30
 			},
@@ -15648,7 +15648,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Bomb Line hits is stunned 10 frames longer.",
+			"text": "Who Fuse Line hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15661,7 +15661,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Bomb Line starts and recovers faster.",
+			"text": "Fuse Line starts and recovers faster.",
 			"fx": {
 				"startup": -3,
 				"recovery": -3
@@ -15677,7 +15677,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Dread Rend covers 30% more ground.",
+			"text": "Dread Lance covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15685,7 +15685,7 @@
 		{
 			"id": "status",
 			"name": "Rending",
-			"text": "Dread Rend makes who it hits Bleed.",
+			"text": "Dread Lance makes who it hits Bleed.",
 			"fx": {
 				"set_status": "bleeding"
 			}
@@ -15693,7 +15693,7 @@
 		{
 			"id": "far",
 			"name": "Far-reaching",
-			"text": "Dread Rend reaches 30% farther.",
+			"text": "Dread Lance reaches 30% farther.",
 			"fx": {
 				"range": 30
 			}
@@ -15701,7 +15701,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Dread Rend pulls enemies in instead of knocking them away.",
+			"text": "Dread Lance pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			},
@@ -15714,7 +15714,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Dread Rend hits is stunned 10 frames longer.",
+			"text": "Who Dread Lance hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15727,7 +15727,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Dread Rend starts and recovers faster.",
+			"text": "Dread Lance starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15743,7 +15743,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Ghost Wail covers 30% more ground.",
+			"text": "Banshee Wail covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15751,7 +15751,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Ghost Wail's shots and what it inflicts last 50% longer.",
+			"text": "Banshee Wail's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15760,7 +15760,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Ghost Wail pulls enemies in instead of knocking them away.",
+			"text": "Banshee Wail pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15768,7 +15768,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Ghost Wail hits is stunned 10 frames longer.",
+			"text": "Who Banshee Wail hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15781,7 +15781,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Ghost Wail starts and recovers faster.",
+			"text": "Banshee Wail starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15795,7 +15795,7 @@
 		{
 			"id": "knock",
 			"name": "Crushing",
-			"text": "Ghost Wail knocks enemies 60% farther.",
+			"text": "Banshee Wail knocks enemies 60% farther.",
 			"fx": {
 				"knock": 60
 			},
@@ -15810,7 +15810,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Mire Pound covers 30% more ground.",
+			"text": "Bog Quake covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15818,7 +15818,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Mire Pound's shots and what it inflicts last 50% longer.",
+			"text": "Bog Quake's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15827,7 +15827,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Mire Pound pulls enemies in instead of knocking them away.",
+			"text": "Bog Quake pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15835,7 +15835,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Mire Pound hits is stunned 10 frames longer.",
+			"text": "Who Bog Quake hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15848,7 +15848,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Mire Pound starts and recovers faster.",
+			"text": "Bog Quake starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15862,7 +15862,7 @@
 		{
 			"id": "knock",
 			"name": "Crushing",
-			"text": "Mire Pound knocks enemies 60% farther.",
+			"text": "Bog Quake knocks enemies 60% farther.",
 			"fx": {
 				"knock": 60
 			},
@@ -15877,7 +15877,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Hellfire Slam covers 30% more ground.",
+			"text": "Pit Fire covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15885,7 +15885,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Hellfire Slam's shots and what it inflicts last 50% longer.",
+			"text": "Pit Fire's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15894,7 +15894,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Hellfire Slam pulls enemies in instead of knocking them away.",
+			"text": "Pit Fire pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			}
@@ -15902,7 +15902,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Hellfire Slam hits is stunned 10 frames longer.",
+			"text": "Who Pit Fire hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15915,7 +15915,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Hellfire Slam starts and recovers faster.",
+			"text": "Pit Fire starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -15929,7 +15929,7 @@
 		{
 			"id": "knock",
 			"name": "Crushing",
-			"text": "Hellfire Slam knocks enemies 60% farther.",
+			"text": "Pit Fire knocks enemies 60% farther.",
 			"fx": {
 				"knock": 60
 			},
@@ -15944,7 +15944,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Frost Breath covers 30% more ground.",
+			"text": "Winter's Breath covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -15952,7 +15952,7 @@
 		{
 			"id": "linger",
 			"name": "Lingering",
-			"text": "Frost Breath's shots and what it inflicts last 50% longer.",
+			"text": "Winter's Breath's shots and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -15961,7 +15961,7 @@
 		{
 			"id": "far",
 			"name": "Far-reaching",
-			"text": "Frost Breath reaches 30% farther.",
+			"text": "Winter's Breath reaches 30% farther.",
 			"fx": {
 				"range": 30
 			}
@@ -15969,7 +15969,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Frost Breath pulls enemies in instead of knocking them away.",
+			"text": "Winter's Breath pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			},
@@ -15982,7 +15982,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Frost Breath hits is stunned 10 frames longer.",
+			"text": "Who Winter's Breath hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -15995,7 +15995,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Frost Breath starts and recovers faster.",
+			"text": "Winter's Breath starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -4
@@ -16011,7 +16011,7 @@
 		{
 			"id": "wide",
 			"name": "Sweeping",
-			"text": "Grave Charge covers 30% more ground.",
+			"text": "Knight's Run covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
@@ -16019,7 +16019,7 @@
 		{
 			"id": "status",
 			"name": "Jarring",
-			"text": "Grave Charge Staggers who it hits.",
+			"text": "Knight's Run Staggers who it hits.",
 			"fx": {
 				"set_status": "staggered"
 			}
@@ -16027,7 +16027,7 @@
 		{
 			"id": "far",
 			"name": "Far-reaching",
-			"text": "Grave Charge reaches 30% farther.",
+			"text": "Knight's Run reaches 30% farther.",
 			"fx": {
 				"range": 30
 			}
@@ -16035,7 +16035,7 @@
 		{
 			"id": "pull",
 			"name": "Drawing",
-			"text": "Grave Charge pulls enemies in instead of knocking them away.",
+			"text": "Knight's Run pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
 			},
@@ -16048,7 +16048,7 @@
 		{
 			"id": "stun",
 			"name": "Stunning",
-			"text": "Who Grave Charge hits is stunned 10 frames longer.",
+			"text": "Who Knight's Run hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -16061,7 +16061,7 @@
 		{
 			"id": "swift",
 			"name": "Swift",
-			"text": "Grave Charge starts and recovers faster.",
+			"text": "Knight's Run starts and recovers faster.",
 			"fx": {
 				"startup": -4,
 				"recovery": -5

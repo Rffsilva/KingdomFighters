@@ -14,8 +14,8 @@ spirit = 135
 [resource]
 script = ExtResource("2_tgtea")
 id = &"savage_leap_skill"
-display_name = "Savage Leap"
-description = "Crouches, then leaps a long way at whoever stands far from him and lands with the axe."
+display_name = "Warchief's Leap"
+description = "You crouch, then leap a long way at whoever stands far from you and land with the axe."
 startup = 16
 active = 14
 recovery = 26

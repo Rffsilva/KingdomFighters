@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_tq3gn")
 id = &"tail_sweep_skill"
-display_name = "Tail Sweep"
-description = "Spins and sweeps his tail round in a wide ring: jump back or be knocked flat."
+display_name = "Wyrm's Sweep"
+description = "You spin and sweep your tail round in a wide ring: jump back or be knocked flat."
 startup = 16
 active = 8
 recovery = 20

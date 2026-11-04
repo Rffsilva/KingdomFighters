@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_snutp")
 id = &"molten_slam_skill"
-display_name = "Molten Slam"
-description = "Drives the hammer into the floor: a ring of fire around him after a long wind-up, and whoever it touches burns."
+display_name = "Magma Crash"
+description = "You drive the hammer into the floor: a ring of fire around you, and whoever it touches burns."
 startup = 18
 active = 6
 recovery = 21

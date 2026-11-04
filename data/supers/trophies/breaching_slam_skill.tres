@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_gskg2")
 id = &"breaching_slam_skill"
-display_name = "Breaching Slam"
-description = "Brings the hammer down like a battering ram: the floor cracks in a wide ring."
+display_name = "Gate Crusher"
+description = "You bring the hammer down like a battering ram: the floor cracks in a wide ring."
 startup = 18
 active = 6
 recovery = 23

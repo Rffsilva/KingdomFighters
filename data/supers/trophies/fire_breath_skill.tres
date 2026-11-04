@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_im615")
 id = &"fire_breath_skill"
-display_name = "Fire Breath"
-description = "Draws a deep breath, then burns a long cone in front of him. Slow to start, and whoever it hits burns."
+display_name = "Dragon's Breath"
+description = "You draw a deep breath, then burn a long cone in front of you: whoever it hits burns."
 startup = 18
 active = 20
 recovery = 24

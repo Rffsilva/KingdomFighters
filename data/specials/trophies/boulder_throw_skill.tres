@@ -23,8 +23,8 @@ burst_radius = 90
 [resource]
 script = ExtResource("3_8cq1w")
 id = &"boulder_throw_skill"
-display_name = "Boulder Throw"
-description = "Heaves a boulder: it rolls to a stop, and bursts into stone."
+display_name = "Mountain Toss"
+description = "You heave a boulder: it rolls to a stop, and bursts into stone."
 startup = 16
 active = 4
 recovery = 21

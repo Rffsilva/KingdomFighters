@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_dtvnn")
 id = &"curse_circle_skill"
-display_name = "Curse Circle"
-description = "A ring of curse bursts around him, shoving everyone back and slowing them."
+display_name = "Hexing Ring"
+description = "A ring of curse bursts around you, shoving everyone back and slowing them."
 startup = 18
 active = 6
 recovery = 20

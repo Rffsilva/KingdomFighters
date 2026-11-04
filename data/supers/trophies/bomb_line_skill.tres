@@ -16,8 +16,8 @@ spirit = 135
 [resource]
 script = ExtResource("4_tvl3k")
 id = &"bomb_line_skill"
-display_name = "Bomb Line"
-description = "Plants three bombs in a row in front of him, and they go off one after another."
+display_name = "Fuse Line"
+description = "You plant three bombs in a row in front of you, and they go off one after another."
 startup = 15
 active = 3
 recovery = 14

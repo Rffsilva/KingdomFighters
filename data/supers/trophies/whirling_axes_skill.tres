@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_0hhq6")
 id = &"whirling_axes_skill"
-display_name = "Whirling Axes"
-description = "Spins with the greataxe held out: a ring around him after a long wind-up, and he staggers whoever it hits."
+display_name = "Axe Storm"
+description = "You spin with the greataxe held out: a ring around you, and you stagger whoever it hits."
 startup = 18
 active = 8
 recovery = 22

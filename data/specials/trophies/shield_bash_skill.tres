@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_lyykr")
 id = &"shield_bash_skill"
-display_name = "Shield Bash"
-description = "Slams the shield into whoever is in front of him: slow, and it staggers."
+display_name = "Bulwark Bash"
+description = "You slam your shield into whoever is in front of you: it staggers."
 startup = 10
 active = 6
 recovery = 23

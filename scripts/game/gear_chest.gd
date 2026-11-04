@@ -1095,7 +1095,7 @@ func _book_page(p: FighterStats) -> Button:
 			bar.add_theme_stylebox_override(part[0], box)
 		var progress := SkillQuests.progress_text(sheet, t, next)
 		_small("Next: %s.%s" % [SkillQuests.quest_text_for(sheet, t, next), ("  " + progress) if progress != "" else ""])
-		if int(next.count) > 0:
+		if int(next.count) > 0 and not SkillQuests.deed_hidden(sheet, t, next):
 			_list.add_child(bar)
 		else:
 			bar.free()

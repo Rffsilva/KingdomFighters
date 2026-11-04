@@ -24,8 +24,8 @@ burst_radius = 75
 [resource]
 script = ExtResource("4_1veme")
 id = &"soul_orb_skill"
-display_name = "Soul Orb"
-description = "Lets a pale orb drift toward you: it bursts when its time is up."
+display_name = "Drifting Soul"
+description = "You let a pale orb drift forward: it bursts when its time is up."
 startup = 15
 active = 4
 recovery = 21

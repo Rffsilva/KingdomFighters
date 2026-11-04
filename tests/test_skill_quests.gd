@@ -166,6 +166,16 @@ func _test_leftovers() -> void:
 	SkillQuests.add(c, "seen_" + unit, 1)
 	_check(SkillQuests.quest_text_for(c, bosses, step).begins_with("Defeat ") and SkillQuests.quest_text_for(c, bosses, step) != SkillQuests.HIDDEN_BOSS,
 		"once met, the trophy names its boss")
+	# Deed hints: the count stays secret until a fifth of the way.
+	var ascension := SkillQuests.theme(&"barbarian", "form")
+	var dstep: Dictionary = ascension.steps[0]
+	_check(str(ascension.get("hint", "")) != "", "the Ascension deed has a hint")
+	c.quest_flags.erase(SkillQuests.counter_key(ascension))
+	SkillQuests.add(c, "supers_used", 1)
+	_check(SkillQuests.quest_text_for(c, ascension, dstep) == str(ascension.hint) and SkillQuests.progress_text(c, ascension, dstep) == "",
+		"a deed barely started shows its hint, not its count")
+	SkillQuests.add(c, "supers_used", int(dstep.count) / 5)
+	_check(SkillQuests.quest_text_for(c, ascension, dstep).begins_with("Use your Super"), "a fifth of the way, the deed names its count")
 	# Tracker and pointer.
 	var melee := SkillQuests.theme(&"barbarian", "melee_strength_0")
 	SkillQuests.add(c, str(melee.counter), int(melee.steps[1].count) - 1)

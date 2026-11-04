@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_ctoo0")
 id = &"cinder_ring_skill"
-display_name = "Cinder Ring"
-description = "Spins the scythe: a ring of cinders around her after a long wind-up, and whoever it touches burns."
+display_name = "Ashen Whirl"
+description = "You spin the scythe: a ring of cinders around you, and whoever it touches burns."
 startup = 18
 active = 8
 recovery = 21

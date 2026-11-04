@@ -24,8 +24,8 @@ burst_radius = 80
 [resource]
 script = ExtResource("4_5eda6")
 id = &"bog_spit_skill"
-display_name = "Bog Spit"
-description = "Spits a ball of bog muck: it bursts, and whoever it touches is poisoned."
+display_name = "Mire Spit"
+description = "You spit a ball of bog muck: it bursts, and whoever it touches is poisoned."
 startup = 15
 active = 4
 recovery = 21

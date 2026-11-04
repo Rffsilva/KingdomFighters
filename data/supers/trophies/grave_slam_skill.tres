@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_gis8g")
 id = &"grave_slam_skill"
-display_name = "Grave Slam"
-description = "Drives the halberd into the ground: a ring of bone around him, after a long wind-up."
+display_name = "Tomb Crash"
+description = "You drive a halberd of bone into the ground: a ring of bone bursts around you."
 startup = 18
 active = 6
 recovery = 21

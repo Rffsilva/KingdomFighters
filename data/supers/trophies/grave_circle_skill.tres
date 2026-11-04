@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_sv6qx")
 id = &"grave_circle_skill"
-display_name = "Grave Circle"
-description = "Bony hands claw out of the floor in a ring around him and hold whoever stands in it."
+display_name = "Grasping Dead"
+description = "Bony hands claw out of the floor in a ring around you and hold whoever stands in it."
 startup = 18
 active = 6
 recovery = 20

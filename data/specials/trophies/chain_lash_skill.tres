@@ -15,8 +15,8 @@ spirit = 135
 [resource]
 script = ExtResource("3_t8np2")
 id = &"chain_lash_skill"
-display_name = "Chain Lash"
-description = "Cracks a burning chain down a long line: slow to start and heavy to catch."
+display_name = "Warden's Chain"
+description = "You crack a burning chain down a long line: heavy to catch."
 startup = 16
 active = 14
 recovery = 23

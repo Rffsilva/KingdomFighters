@@ -14,6 +14,8 @@ const PATH := "res://data/skill_quests.json"
 const PREFIX := "skillq:"
 ## A boss trophy's quest before the character has met that boss.
 const HIDDEN_BOSS := "Defeat a boss you have yet to meet"
+## A deed shows its hint, not its count, until this share of the step is done.
+const DEED_REVEAL_PERCENT := 20
 ## The quest flag that sends the guide arrow to the Skill book after the first
 ## Skill a quest teaches (cleared when the book opens).
 const BOOK_NEW := "book_new"
@@ -137,7 +139,21 @@ static func quest_text(t: Dictionary, step: Dictionary) -> String:
 static func quest_text_for(sheet: CharacterSheet, t: Dictionary, step: Dictionary) -> String:
 	if not met(sheet, step):
 		return HIDDEN_BOSS
+	if deed_hidden(sheet, t, step):
+		return str(t.hint)
 	return quest_text(t, step)
+
+
+## Whether a deed's exact count is still a secret: its theme gives a hint, and
+## the character is not yet DEED_REVEAL_PERCENT of the way to the step's count
+## (a Skill already learned has nothing left to hide).
+static func deed_hidden(sheet: CharacterSheet, t: Dictionary, step: Dictionary) -> bool:
+	if str(t.get("family", "")) != "Deed" or str(t.get("hint", "")) == "" or int(step.count) <= 0:
+		return false
+	var a := skill_of(step)
+	if a != null and sheet.knows(a):
+		return false
+	return step_value(sheet, t, step) * 100 < int(step.count) * DEED_REVEAL_PERCENT
 
 
 ## Whether `sheet` has met the boss of a trophy step (true for other steps).
@@ -178,6 +194,8 @@ static func tracker_line(sheet: CharacterSheet) -> String:
 	if c.is_empty():
 		return ""
 	var a := skill_of(c.step)
+	if deed_hidden(sheet, c.theme, c.step):
+		return "Skill quest (%s): %s" % [c.theme.name, c.theme.hint]
 	return "Skill quest (%s): %s  %d / %d" % [c.theme.name, a.display_name if a else "?",
 		mini(int(c.have), int(c.step.count)), int(c.step.count)]
 
@@ -274,6 +292,6 @@ static func add(sheet: CharacterSheet, counter: String, n: int) -> void:
 
 ## "120 / 200" for a quest step, "" for one that is only stat or level locked.
 static func progress_text(sheet: CharacterSheet, t: Dictionary, step: Dictionary) -> String:
-	if int(step.count) == 0:
+	if int(step.count) == 0 or deed_hidden(sheet, t, step):
 		return ""
 	return "%d / %d" % [mini(step_value(sheet, t, step), int(step.count)), int(step.count)]
