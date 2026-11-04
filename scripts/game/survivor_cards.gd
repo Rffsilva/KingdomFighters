@@ -44,7 +44,7 @@ const EMPOWER := [
 	{"axis": "poise", "name": "Breaker", "fx": {"poise": 1}, "max": 2, "text": "Breaks poise one step harder"},
 	{"axis": "duration", "name": "Lingering", "fx": {"duration": 25}, "max": 4, "text": "+25% shots, zones and statuses last"},
 	{"axis": "knock", "name": "Impact", "fx": {"knock": 30}, "max": 4, "text": "+30% knockback"},
-	{"axis": "cost", "name": "Efficient", "fx": {"cost": -15}, "max": 4, "text": "Costs 15% less Mana (a Super recovers sooner)"},
+	{"axis": "cost", "name": "Efficient", "fx": {"cost": -15}, "max": 4, "text": "Costs 15% less Mana or Super gauge"},
 	{"axis": "heal", "name": "Vital", "fx": {"heal": 20}, "max": 4, "text": "Heals 20% more"},
 ]
 

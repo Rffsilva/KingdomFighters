@@ -721,7 +721,7 @@ func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 
 ## The Super gauge a Super costs; with `f`, after its Decrease gems.
 func super_cost_milli(a: ActionData, f: FighterState = null) -> int:
-	var cost := a.super_cost * config.super_bar_size * 1000
+	var cost := a.super_cost * config.super_bar_size * 1000 * a.super_cost_percent / 100
 	if f and a.is_gauge_move:
 		cost = cost * maxi(0, 100 - skill_gem(f, a, GemData.Effect.DECREASE_SUPER_COST)) / 100
 	return cost
