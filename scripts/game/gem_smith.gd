@@ -92,6 +92,7 @@ func _ready() -> void:
 	hint_items.append(MenuHints.MENU)
 	MenuHints.attach(self, hint_items)
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = PANEL_SIZE
 	center.add_child(box)
 	var margin := MarginContainer.new()
@@ -113,11 +114,11 @@ func _ready() -> void:
 	for t in names.size():
 		var b := _button(header, names[t], func(): show_tab(t))
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(130, 44)
+		b.custom_minimum_size = Vector2(96 if UiTheme.small_screen() else 130, 44)
 		b.visible = names.size() > 1
 		_tabs.append(b)
-	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close).custom_minimum_size = \
-		Vector2(190, 44)
+	_button(header, UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START)), close).custom_minimum_size = \
+		Vector2(100 if UiTheme.small_screen() else 190, 44)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL

@@ -116,6 +116,7 @@ func _ready() -> void:
 	add_child(center)
 	MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK, MenuHints.tabs(), MenuHints.MENU])
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = PANEL_SIZE
 	center.add_child(box)
 	var margin := MarginContainer.new()
@@ -136,15 +137,15 @@ func _ready() -> void:
 	for t in TAB_NAMES.size():
 		var b := _button(header, TAB_NAMES[t], func(): show_tab(t))
 		b.toggle_mode = true
-		b.custom_minimum_size = Vector2(150, 44)
+		b.custom_minimum_size = Vector2(104 if UiTheme.small_screen() else 150, 44)
 		_tabs.append(b)
 	_stats_toggle = _button(header, "Character", _toggle_stats)
 	_stats_toggle.toggle_mode = true
 	_stats_toggle.button_pressed = true
-	_stats_toggle.custom_minimum_size = Vector2(130, 44)
-	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(150, 44)
-	_button(header, "Close  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START), close).custom_minimum_size = \
-		Vector2(190, 44)
+	_stats_toggle.custom_minimum_size = Vector2(100 if UiTheme.small_screen() else 130, 44)
+	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(120 if UiTheme.small_screen() else 150, 44)
+	_button(header, UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START)), close).custom_minimum_size = \
+		Vector2(100 if UiTheme.small_screen() else 190, 44)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL

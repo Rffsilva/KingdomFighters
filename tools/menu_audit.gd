@@ -51,6 +51,7 @@ static func dump(label: String, root: Control) -> void:
 		var k := minf(UiTheme.screen_scale(), 1.0)
 		if c is BaseButton and (r.size.y * k < PHONE_MIN or r.size.x * k < PHONE_MIN):
 			print("  SMALL %s %dx%d (%dx%d on screen)" % [describe(c), r.size.x, r.size.y, r.size.x * k, r.size.y * k])
+	report_offscreen(label, MenuNav.top_control(root))
 	var marks := []
 	var rn := 0
 	for row in MenuNav.rows_of(rects, grid.zones, grid.zone_rects):
@@ -75,6 +76,21 @@ static func dump(label: String, root: Control) -> void:
 		await _tree.process_frame
 		_tree.root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [shots, label.replace(" ", "_")])
 		layer.queue_free()
+
+
+## Prints every visible button of `node` that reaches past the 1280 x 720 view:
+## on a phone it can't be pressed. A menu with a Close or Back button off screen
+## can't be left by touch.
+static func report_offscreen(label: String, node: Node) -> void:
+	if node == null or _tree == null:
+		return
+	var view := Rect2(Vector2.ZERO, Vector2(1280, 720))
+	for c in node.find_children("*", "BaseButton", true, false):
+		if not c.is_visible_in_tree():
+			continue
+		var r: Rect2 = c.get_global_rect()
+		if r.size.x > 0 and not view.grow(1.0).encloses(r):
+			print("  OFFSCREEN [%s] %s at %d,%d %dx%d" % [label, describe(c), r.position.x, r.position.y, r.size.x, r.size.y])
 
 
 ## The Versus picker steers with its own cursor, not Godot's focus, so its

@@ -215,7 +215,7 @@ func _build_battle() -> Control:
 	_menu_button(column, "Versus", func():
 		Versus.main_controller = _last_controller
 		_open_mode(VERSUS), &"versus")
-	_menu_button(column, "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B), _show_main, &"back")
+	_menu_button(column, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _show_main, &"back")
 	return column.get_parent()
 
 
@@ -263,6 +263,7 @@ func _build_settings() -> Control:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(820, 640)
 	center.add_child(box)
 	var margin := MarginContainer.new()
@@ -296,6 +297,7 @@ func _build_info() -> Control:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(820, 640)
 	center.add_child(box)
 	var margin := MarginContainer.new()
@@ -389,7 +391,7 @@ func _show_info() -> void:
 	_info.visible = true
 	_info_hint.text = "Switch tabs: %s / %s or the arrow keys." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
-	_info_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
+	_info_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
 	_info_back.grab_focus()
 	_hints.set_items([MenuHints.tabs(), MenuHints.SELECT, MenuHints.BACK])
 
@@ -448,4 +450,4 @@ func _on_sound_test_closed() -> void:
 
 
 func _update_back() -> void:
-	_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
+	_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))

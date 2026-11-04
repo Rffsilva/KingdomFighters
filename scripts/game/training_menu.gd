@@ -65,7 +65,7 @@ func open() -> void:
 	room.touch.visible = false
 	_controls.refresh()
 	_info.show_fighters(room.sim, [room.sim.fighters[0]] as Array[FighterState])
-	_resume.text = "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
+	_resume.text = UiTheme.keyed("Resume", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	_hint.text = "Gamepad: %s / %s switch tabs, %s closes." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER), Gamepads.button_name(JOY_BUTTON_B)]
 	_focus_tab()
@@ -147,6 +147,7 @@ func _build() -> void:
 	_panel.add_child(center)
 	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.tabs(), MenuHints.BACK])
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(820, 640)
 	center.add_child(box)
 

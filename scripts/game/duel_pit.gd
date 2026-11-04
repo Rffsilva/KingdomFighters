@@ -145,7 +145,7 @@ func _build_menu() -> void:
 	_notice.add_theme_color_override("font_color", STYLE.grace_pale)
 	column.add_child(_notice)
 	var back := Button.new()
-	back.text = "Step back  (Esc / B)"
+	back.text = UiTheme.keyed("Step back", "Esc / B")
 	back.custom_minimum_size = Vector2(0, 44)
 	back.pressed.connect(leave)
 	column.add_child(back)

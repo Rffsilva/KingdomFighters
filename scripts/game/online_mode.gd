@@ -224,6 +224,7 @@ func _panel(root: Control, title_text: String) -> Control:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(center)
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:

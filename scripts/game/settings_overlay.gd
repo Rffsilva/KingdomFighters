@@ -30,6 +30,7 @@ func _ready() -> void:
 	_root.add_child(center)
 	MenuHints.attach(_root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(820, 600)
 	center.add_child(box)
 	var margin := MarginContainer.new()
@@ -50,7 +51,7 @@ func _ready() -> void:
 	_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_page)
 	_back = Button.new()
-	_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
+	_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
 	_back.pressed.connect(close)
 	column.add_child(_back)
 	_root.visible = false

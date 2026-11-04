@@ -92,6 +92,18 @@ static func screen_scale() -> float:
 	return minf(float(size.x) / 1280.0, float(size.y) / 720.0)
 
 
+## Whether the window is a phone's: the menus then drop what is not needed to
+## act (key hints on buttons, the vitals strip) so every button stays on screen.
+static func small_screen() -> bool:
+	return screen_scale() < SMALL_SCREEN_SCALE
+
+
+## A button's text with its key hint ("Close  (Esc / Menu)"); on a small screen
+## just the word, since a phone has no Esc and the hint takes width.
+static func keyed(word: String, hint: String) -> String:
+	return word if small_screen() else "%s  (%s)" % [word, hint]
+
+
 ## Extra button padding on a small screen, so a button is about TOUCH_TARGET
 ## real pixels tall (capped, the menus have to fit). 0 on a desktop.
 static func touch_pad_boost() -> int:

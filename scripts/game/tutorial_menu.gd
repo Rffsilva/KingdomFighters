@@ -52,7 +52,7 @@ func open() -> void:
 	get_tree().paused = true
 	tutorial.touch.release_all()
 	tutorial.touch.visible = false
-	_resume.text = "Resume  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_START)
+	_resume.text = UiTheme.keyed("Resume", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 	_show_me.disabled = not tutorial.has_demo()
 	_level = tutorial.lesson().level
 	_back.text = "Back to the courtyard" if tutorial.level_only >= 0 else "Main menu"
@@ -107,6 +107,7 @@ func _build() -> void:
 	_panel.add_child(center)
 	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(820, 600)
 	center.add_child(box)
 	var margin := MarginContainer.new()

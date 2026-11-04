@@ -42,6 +42,7 @@ func open(id: StringName) -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.add_child(center)
 	var panel := PanelContainer.new()
+	ViewFit.attach(panel)
 	panel.custom_minimum_size = SIZE
 	center.add_child(panel)
 	var margin := MarginContainer.new()
@@ -71,7 +72,7 @@ func open(id: StringName) -> void:
 	body.text = Glossary.topic(id, CONFIG, STYLE.grace)
 	scroll.add_child(body)
 	_close = Button.new()
-	_close.text = "Close  (Esc / B)"
+	_close.text = UiTheme.keyed("Close", "Esc / B")
 	_close.custom_minimum_size = Vector2(0, 44)
 	_close.pressed.connect(close)
 	column.add_child(_close)

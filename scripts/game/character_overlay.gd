@@ -31,6 +31,7 @@ func _ready() -> void:
 	_root.add_child(center)
 	MenuHints.attach(_root, [MenuHints.SELECT, MenuHints.BACK])
 	var box := PanelContainer.new()
+	ViewFit.attach(box)
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -48,7 +49,7 @@ func _ready() -> void:
 	_page.custom_minimum_size = Vector2(680, 440)
 	column.add_child(_page)
 	_back = Button.new()
-	_back.text = "Back  (Esc / %s)" % Gamepads.button_name(JOY_BUTTON_B)
+	_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
 	_back.pressed.connect(close)
 	column.add_child(_back)
 	_root.visible = false
