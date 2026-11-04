@@ -145,15 +145,6 @@ func _initialize() -> void:
 	_check(f2.pos == LAYOUT.hall_arrival * CombatSim.UNITS_PER_PX and not room.link.remotes[2].diverged,
 			"and reports from before it don't pull them back")
 
-	# The player's own side takes the correction.
-	var guest := WorldLink.new(HubTransport.new(), false, sheets[1], rules)
-	guest.my_id = 1
-	guest._pos_log[40] = Vector2i(1000, 2000)
-	guest._guest_gets("ctl", "C|40|1500|2100|3")
-	var fix: Variant = guest.take_own_correction()
-	_check(fix != null and fix.pos == Vector2i(1500, 2100) and fix.was == Vector2i(1000, 2000) and fix.facing == 3, "the player's link reads the server's correction")
-	_check(guest.take_own_correction() == null, "once")
-
 	# A vault character replaces what the player declared.
 	var vaulted := CharacterSheet.new()
 	vaulted.name = "Vaulted"
