@@ -92,7 +92,6 @@ func observe(sim: CombatSim, me: int, events: Array[Dictionary]) -> void:
 		_serial = f.action_serial
 		if f.action.is_gauge_move and ids.get(f.action.id, &"") == f.action.id:
 			_add(f.action.id, 0)
-			_count("supers_used", 1)
 	for e in events:
 		match e.type:
 			"hit":

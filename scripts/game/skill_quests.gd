@@ -45,8 +45,9 @@ static func themes(archetype: StringName) -> Array:
 ## sees no Skeleton page before a first Skeleton falls:
 ## - a Race theme after one kill of that race (`kills_<race>`),
 ## - Boss trophies after meeting a first boss (`seen_<boss>`),
-## - a Deed (Ascension, Perfect parries, Survivor minutes, Duel Pit wins) after
-##   its counter has moved once.
+## - a Deed (Perfect parries, Survivor minutes, Duel Pit wins) after its
+##   counter has moved once; the Ascension (no counter: it needs stats only)
+##   always shows.
 ## Reaching a count still teaches its Skill whether it is shown or not.
 static func visible_themes(sheet: CharacterSheet) -> Array:
 	var out := []
@@ -76,6 +77,9 @@ static func is_visible(sheet: CharacterSheet, t: Dictionary, p: FighterStats = n
 				if str(key).begins_with(PREFIX + "seen_") and int(sheet.quest_flags[key]) > 0:
 					return true
 			return false
+	# The Ascension has no counter: its page is always there.
+	if str(t.get("counter", "")) == "":
+		return true
 	# Race and Deed themes: their counter has moved, or a Skill is learned.
 	if value(sheet, t) > 0:
 		return true
@@ -247,12 +251,15 @@ static func learn_earned(sheet: CharacterSheet) -> Array[ActionData]:
 			var a := skill_of(step)
 			if a == null or sheet.knows(a):
 				continue
+			# A stats step (the Ascension) waits for the stats.
+			if step.get("needs_stats", false) and not CharacterSheet.meets(a, p):
+				break
 			var kind := CharacterSheet.Kind.SPECIAL if a.is_special else CharacterSheet.Kind.SUPER
 			sheet.learned(kind).append(a)
 			sheet.equip_new(a, kind)
 			out.append(a)
 			# A ladder's first Skill (count 0) comes with the stats, not a quest.
-			if int(step.count) > 0:
+			if int(step.count) > 0 or step.get("needs_stats", false):
 				earned = true
 	if earned and int(sheet.quest_flags.get(BOOK_SEEN, 0)) == 0:
 		sheet.quest_flags[BOOK_NEW] = 1

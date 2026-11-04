@@ -18,16 +18,14 @@ const OUT := "res://data/skill_quests.json"
 
 ## Minutes of play each step adds: the 1st, 2nd and 3rd, then every later one.
 ## The archetypes' transformations (3-bar Supers, tools/gen_transformations.gd):
-## the Ascension theme, learned by using your Super FORM_USES times: about 17
-## hours of dungeon play at 0.5 a minute, what reaching 122 in a stat takes
-## (a level 30 character), so the quest and the stats arrive together; Survivor
-## runs count a quarter.
+## the Ascension theme, learned once the character's stats meet the form's
+## requirement (122 in the archetype's stat, 61 and 61 for a hybrid); no count
+## (Ricardo, 2026-11-04: the Super use count is gone).
 const TRANSFORMATIONS := "res://tools/gen_transformations.gd"
 ## The race and boss Skills (tools/gen_trophy_skills.gd): a theme per race
 ## (kills of that race), and one Boss trophies theme whose steps each have
 ## their own counter (that boss defeated) and line. The same for everyone.
 const TROPHIES := "res://data/trophy_skills.json"
-const FORM_USES := 500
 const MINUTES := [5, 15, 15]
 const LATER_MINUTES := 30
 ## Proposed: how often each counter grows, per minute of dungeon play. Set
@@ -37,7 +35,6 @@ const LATER_MINUTES := 30
 const RATES := {
 	"hits_melee": 20, "hits_ranged": 25, "hits_magic": 30, "hits_holy": 20,
 	"hits_bare": 25,
-	"supers_used": 1, ## about 0.5 a minute: FORM_MINUTES gives the count
 	"armored_hits": 4, "mark_hits": 13, "familiar_hits": 35, "healed": 40,
 }
 ## Theme order, names and what their quest asks.
@@ -50,7 +47,7 @@ const THEMES := [
 	{"id": "familiar", "name": "Familiars", "family": "Class", "counter": "familiar_hits", "text": "Land %d hits with familiars"},
 	{"id": "mark", "name": "Mark", "family": "Class", "counter": "mark_hits", "text": "Land %d hits on Marked enemies"},
 	{"id": "heal", "name": "Healing", "family": "Class", "counter": "healed", "text": "Heal %d Health"},
-	{"id": "form", "name": "Ascension", "family": "Deed", "counter": "supers_used", "text": "Use your Super %d times", "hint": "Master the Super you carry and a greater form wakes."},
+	{"id": "form", "name": "Ascension", "family": "Deed", "counter": "", "text": "Reach %s"},
 	{"id": "bare", "name": "Bare hands", "family": "Weapon", "counter": "hits_bare", "text": "Land %d hits with bare hands or Neutral Skills"},
 ]
 
@@ -97,7 +94,7 @@ func _init() -> void:
 		if form != "":
 			var t: Dictionary = THEMES[8]
 			out[String(arch.id)] = [{"id": "form", "name": t.name, "family": t.family, "counter": t.counter,
-				"text": t.text, "hint": t.hint, "steps": [{"skill": form, "count": FORM_USES}]}]
+				"text": t.text % _needs_text(load(form)), "steps": [{"skill": form, "count": 0, "needs_stats": true}]}]
 		else:
 			out[String(arch.id)] = []
 	var f := FileAccess.open(OUT, FileAccess.WRITE)
@@ -190,6 +187,14 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 		steps.append(step)
 	return {"id": "%s_%s_%d" % [t.id, "_".join(stats), part], "name": label, "family": t.family,
 		"counter": t.counter, "text": t.text, "own": true, "steps": steps}
+
+
+## What a Skill asks for, in words: "122 Strength", "61 Strength and 61 Spirit".
+static func _needs_text(a: ActionData) -> String:
+	var parts := []
+	for stat in _stats_of(a):
+		parts.append("%d %s" % [int(a.get("requires_" + stat)), STAT_NAMES[stat]])
+	return " and ".join(parts)
 
 
 ## The stats a Skill asks for, in a fixed order.
