@@ -159,8 +159,6 @@ const MAX_GAP := 30
 ## A replica further than this (in sim units, 60 pixels) from where it should
 ## be jumps there; closer, it moves half of the way.
 const SNAP_UNITS := 6000
-## Frames of this player's own positions kept for the server's corrections.
-const POS_LOG := 120
 
 
 ## Another player, as this side knows them.
@@ -251,10 +249,6 @@ var _next_run := 1
 var _frames := {}
 ## Host: the kept games on offer (what `set_saved` was given).
 var _saved_list: Array[Dictionary] = []
-## Guest: where this player's character stood after each of its latest
-## frames, and the position the server asked it to go to (`C`).
-var _pos_log := {}
-var _own_fix: Variant = null
 
 
 ## `link` is open already: a host whose room is open, or a guest that is connected.
@@ -549,8 +543,6 @@ func tick(input: int, pos: Vector2i, facing: int) -> void:
 	if _history.size() > WINDOW:
 		_history.pop_front()
 	_frame += 1
-	_pos_log[_frame - 1] = pos
-	_pos_log.erase(_frame - 1 - POS_LOG)
 	if _frame % SEND_EVERY == 0 and (is_host or my_id >= 0):
 		_send_state()
 	_watch()
@@ -623,22 +615,6 @@ func _watch() -> void:
 		_host_silent += 1
 		if _host_silent > TIMEOUT_TICKS:
 			_end("Lost the connection to the server.")
-
-
-## Host with a courtyard sim: player `id` stood at `pos` after its input
-## `frame`, not where it said. Tells that player.
-func correct(id: int, pos: Vector2i, facing: int, frame: int) -> void:
-	var peer := _peer_of(id)
-	if peer != "":
-		transport.send(peer, "ctl", "C|%d|%d|%d|%d" % [frame, pos.x, pos.y, facing])
-
-
-## Guest: the server's correction of this player's position, once, as
-## {pos: Vector2i, facing: int, was: Variant (where this player stood then, or null)}.
-func take_own_correction() -> Variant:
-	var fix: Variant = _own_fix
-	_own_fix = null
-	return fix
 
 
 # --- What the replicas play ---
@@ -768,10 +744,6 @@ func _guest_gets(channel: String, text: String) -> void:
 			pass
 		"R":
 			server_said.emit(text.substr(2))
-		"C":
-			if parts.size() >= 5:
-				_own_fix = {"pos": Vector2i(int(parts[2]), int(parts[3])), "facing": int(parts[4]),
-					"was": _pos_log.get(int(parts[1]))}
 		"M":
 			if parts.size() >= 3:
 				marks = [int(parts[1]), int(parts[2])]

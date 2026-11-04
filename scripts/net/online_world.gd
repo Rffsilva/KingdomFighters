@@ -103,22 +103,7 @@ func step(mine: SimInput) -> void:
 		var fix: Variant = link.take_correction(id)
 		if fix != null:
 			ease_onto(_fighters[id], fix)
-	var own: Variant = link.take_own_correction()
-	if own != null:
-		_correct_mine(own)
 	link.tick(NetInput.pack(mine), sim.fighters[0].pos, sim.fighters[0].facing)
-
-
-## The game server says this player stood somewhere else: the character moves
-## by the difference between where the server says it was and where it was.
-func _correct_mine(fix: Dictionary) -> void:
-	var me := sim.fighters[0]
-	if fix.was is Vector2i:
-		me.pos += fix.pos - fix.was
-	else:
-		me.pos = fix.pos
-	if me.status == FighterState.Status.FREE:
-		me.facing = fix.facing
 
 
 ## Moves a replica onto where its player stood: all the way when it's far
