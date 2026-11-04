@@ -1,0 +1,24 @@
+---
+name: balance-pass
+description: The Kingdom Fighters balance procedure, only when Ricardo asks for a balance or tuning pass: the stored rules, which sims to run, and a before and after table. Never start it on your own. Use for "balance", "tune", "too strong / too weak", "numbers feel off".
+---
+
+# Balance pass
+
+Balance work is always `on request` (see `docs/todo.md`): do nothing here unless Ricardo asked for it in words. Numbers you change are `Proposed` until he confirms.
+
+## Rules to keep (decided so far)
+- Player scaling about equals monster scaling, slightly less; about 4 stat points a level feed damage growth like a soldier's Health (`curve_ladder`, `tools/gen_gear_tiers.py`). Diminishing returns 100% to 60, 75% to 80, 50% after.
+- Specials and Supers deal x2.5 of their old numbers; a Super modifier bar adds +35% damage, 3 bars at most.
+- Combos cost no Stamina; Strength is +0.5% Combo and Unique damage a point; Speed +0.4% action and walk speed a point; Dexterity +3 max Stamina; Spirit sets the Super gauge size only.
+- Party scaling: +30% Health and +25% poise per extra player (max 8); Online Survivors +60% horde and +50% shard cost per extra player.
+- Poise is not changed by gear or gems. One damage type, one Health bar.
+- Survivors: chest only after 5 minutes or a win; Race Fighters at 40%; loot table in `docs/design/survivors.md`.
+- Fights: targets in `docs/content/balance.md`.
+
+## Procedure
+1. State the complaint as a number (kill time, damage taken, run length, drop rate). Read the system's design doc and `docs/content/balance.md`.
+2. Baseline before changing anything: `godot --headless --path . --script res://tools/balance_sim.gd -- 40` (Versus rounds), `tools/weapon_sim.gd -- 10` (split with `part=1/4`, add with `weapon_sim_sum.py`), `tools/survivor_sim.gd`, `tools/dungeon_sim_check.gd`, `tools/skill_quest_rates.gd` for quest rates, and the chart scripts (`weapon_chart.py`, `skill_chart.py`, `race_chart.py --check`). Pick the ones that cover the complaint. Run on a machine with Godot.
+3. Change one knob at a time, in data or the generator (`data-sync`), never a hard-coded number.
+4. Rerun the same sims. Report a before and after table with the targets.
+5. Update the doc's numbers and the Decisions Log, mark `Proposed`, run `pre-merge-check`, and put "ask Ricardo to confirm" in the reply with the one number to feel in play.
