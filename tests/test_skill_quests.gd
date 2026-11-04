@@ -212,6 +212,39 @@ func _test_leftovers() -> void:
 	_check(int(tally.quest_counts.get("seen_goblin_bomb_king", 0)) == 1, "a boss in the fight is met, once (%s)" % str(tally.quest_counts))
 
 
+## A press on the page already shown (a tap on a phone) rebuilds it without
+## scrolling either column back to the top or moving the focus off the tile.
+func _test_book_keeps_place(chest) -> void:
+	chest.show_tab(GearChest.Tab.BOOK)
+	var tiles: Array = chest._focusables(chest._list)
+	_check(tiles.size() >= 3, "the book page has tiles to press (%d)" % tiles.size())
+	if tiles.size() < 3:
+		return
+	var list_scroll: ScrollContainer = chest._list.get_parent()
+	var slots_scroll: ScrollContainer = chest._slots.get_parent()
+	# Short columns (as on a phone), so both scroll; then scroll them down.
+	for scroll in [list_scroll, slots_scroll]:
+		scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		scroll.custom_minimum_size = Vector2(scroll.custom_minimum_size.x, 60)
+	await process_frame
+	await process_frame
+	# Tap the third tile: it takes the focus and its column scrolls to it.
+	slots_scroll.scroll_vertical = 30
+	tiles[2].grab_focus()
+	await process_frame
+	await process_frame
+	var list_before := list_scroll.scroll_vertical
+	var slots_before := slots_scroll.scroll_vertical
+	chest._refresh(false)
+	await process_frame
+	await process_frame
+	var again: Array = chest._focusables(chest._list)
+	_check(chest.get_viewport().gui_get_focus_owner() == again[2], "a press keeps the focus on the pressed tile, not the first")
+	_check(list_scroll.scroll_vertical == list_before, "a press keeps the page's scroll (%d, was %d)" % [list_scroll.scroll_vertical, list_before])
+	_check(slots_scroll.scroll_vertical == slots_before, "a press keeps the pages list's scroll (%d, was %d)" % [slots_scroll.scroll_vertical, slots_before])
+	_check(list_before > 0 and slots_before > 0, "the test window is small enough to scroll both columns (%d, %d)" % [list_before, slots_before])
+
+
 func _test_book() -> void:
 	var roster := CharacterRoster.new(TEST_SAVE)
 	var barb: ArchetypeData = ARCHETYPES.find(&"barbarian")
@@ -257,6 +290,7 @@ func _test_book() -> void:
 	chest.close()
 	chest.open(roster, 0)
 	_check(chest.tab == GearChest.Tab.EQUIPMENT, "the Armory itself still opens on Equipment")
+	await _test_book_keeps_place(chest)
 	chest.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_skill_quests_account.json"))
