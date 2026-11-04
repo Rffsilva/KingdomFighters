@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""Gives each of the 80 new weapon moves (the 2 extra Combo enders and 2 extra
+Uniques of every main hand family, tools/gen_weapon_moves.py) an arm motion of
+its own in art/human/rig.tres: a `move_<id>` motion in `motions` and the move's
+entry in `attack_motions` pointing to it (they used to borrow the heavy's or the
+Unique's). Each is written from the motion the move borrowed, so the family's
+grip and weapon handling stay, changed by the template: a breaker winds up high
+and drops its weight, a rush strides, a shot flicks the weapon out, a smite
+raises it and brings it down, a lunge crouches and drives, a cleave sweeps, a
+nova spins, a hook draws back and pulls, a repel shoves with both hands.
+The final strike pose (the reach the hitbox audit checks) is kept; the windup,
+the keys and the follow through change.
+
+Idempotent: reads the borrowed motion from `base_<name>` when it has already
+been run. Rerun after gen_weapon_moves.py:
+
+    python3 tools/gen_weapon_moves.py && python3 tools/gen_weapon_move_motions.py
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RIG = ROOT / "art" / "human" / "rig.tres"
+sys.path.insert(0, str(ROOT / "tools"))
+from gen_weapon_moves import FAMILIES, move_of, parse, field_id  # noqa: E402
+
+VEC = re.compile(r"Vector3\(([^)]*)\)")
+
+
+def parse_motion(line):
+    """'{"both": true, "windup": Vector3(..), "strike": [..]}' -> dict."""
+    body = line.strip().rstrip(",")
+    flags = {}
+    windup = [float(n) for n in VEC.search(re.search(r'"windup": Vector3\([^)]*\)', body).group(0)).group(1).split(",")]
+    strike_src = re.search(r'"strike": \[(.*?)\]', body).group(1)
+    strike = [[float(n) for n in m.split(",")] for m in VEC.findall(strike_src)]
+    rest = re.sub(r'"windup": Vector3\([^)]*\)', "", body)
+    rest = re.sub(r'"strike": \[.*?\]', "", rest)
+    off = re.search(r'"off": Vector3\(([^)]*)\)', rest)
+    if off:
+        flags["off"] = [float(n) for n in off.group(1).split(",")]
+        rest = re.sub(r'"off": Vector3\([^)]*\)', "", rest)
+    for k, val in re.findall(r'"(\w+)": ([\w.\-]+)', rest):
+        flags[k] = True if val == "true" else False if val == "false" else float(val)
+    return {"flags": flags, "windup": windup, "strike": strike}
+
+
+def num(n):
+    n = round(n, 2)
+    return str(int(n)) if n == int(n) else str(n)
+
+
+def vec(p):
+    return "Vector3(%s)" % ", ".join(num(c) for c in p)
+
+
+def clamp(p):
+    return [max(-1.0, min(1.0, c)) for c in p]
+
+
+def shift(p, d):
+    p = clamp([a + b for a, b in zip(p, d)])
+    if all(abs(c) < 0.01 for c in p):  # never a zero pose
+        p = [0.0, 0.0, 0.1]
+    return p
+
+
+def emit(m):
+    keys = []
+    for k, val in m["flags"].items():
+        if k == "off":
+            keys.append('"off": ' + vec(val))
+        elif isinstance(val, bool):
+            keys.append('"%s": %s' % (k, "true" if val else "false"))
+        else:
+            keys.append('"%s": %s' % (k, num(val)))
+    keys.append('"windup": ' + vec(m["windup"]))
+    keys.append('"strike": [' + ", ".join(vec(s) for s in m["strike"]) + "]")
+    return "{" + ", ".join(keys) + "}"
+
+
+# template: (windup shift (forward, outward, up), shift of the last strike key
+# (outward, up only: the reach stays), flags to set, extra strike keys)
+def transform(m, template):
+    f = dict(m["flags"])
+    w, s = list(m["windup"]), [list(k) for k in m["strike"]]
+    if template == "breaker":    # high, slow wind up; the weight drops
+        w = shift(w, (-0.2, 0, 0.4)); f.update(lean=8.0, crouch=1.5)
+        s[-1] = shift(s[-1], (0, 0, -0.2))
+    elif template == "rush":     # a stride: back foot loaded, the hit carries forward
+        w = shift(w, (-0.5, 0, 0)); f.update(stride=True, crouch=3.0, lean=8.0)
+    elif template == "shot":     # a flick: short wind up, the weapon snaps out
+        w = shift(w, (0.4, 0, -0.1)); f.update(wrist=max(f.get("wrist", 0.0), 0.5))
+        s.append(shift(s[-1], (0, 0, 0.1)))
+    elif template == "smite":    # raised high with the free hand, brought down
+        w = shift(w, (-0.1, 0, 0.6)); f.update(lean=5.0, wrist=max(f.get("wrist", 0.0), 0.6))
+        s[-1] = shift(s[-1], (0, 0, -0.25))
+    elif template == "impale":   # drawn far back, driven in low
+        w = shift(w, (-0.7, 0, -0.1)); f.update(stride=True, crouch=3.0, lean=6.0)
+    elif template == "lunge":    # a crouched dash into the hit
+        w = shift(w, (-0.6, 0, -0.2)); f.update(stride=True, crouch=3.5, lean=10.0)
+    elif template == "cleave":   # a wide sweep across the front
+        w = shift(w, (0, 0.8, 0.1)); s.append(shift(s[-1], (0, -1.2, 0)))
+    elif template == "nova":     # a turn all the way round
+        w = shift(w, (0.1, 0.6, 0.2)); f.update(spin=True)
+        s[-1] = shift(s[-1], (0, 0.4, 0))
+    elif template == "hook":     # reaches out and pulls back
+        w = shift(w, (0.3, 0.5, 0)); s.append(shift(s[-1], (-0.9, -0.1, 0)))
+        f.update(lean=-4.0)
+    elif template == "volley":   # quick: arm snaps out, then back
+        w = shift(w, (0.3, 0, 0.1)); f.update(wrist=max(f.get("wrist", 0.0), 0.3))
+        s.append(shift(s[-1], (-0.3, 0, 0.05)))
+    elif template == "bolt":     # braced, both hands, a slow heavy push
+        w = shift(w, (-0.5, 0, 0.3)); f.update(lean=6.0, crouch=1.5)
+    elif template == "repel":    # a shove
+        w = shift(w, (-0.4, 0, 0)); f.update(lean=8.0)
+        s[-1] = shift(s[-1], (0, 0, -0.1))
+    else:
+        raise KeyError(template)
+    return {"flags": f, "windup": w, "strike": s}
+
+
+def main():
+    text = RIG.read_text()
+    attack = {}
+    for m in re.finditer(r'\n&"([^"]+)": "([^"]+)",', text):
+        attack[m.group(1)] = m.group(2)
+    n = 0
+    for family, (enders, uniques) in FAMILIES.items():
+        heavy = attack[field_id(parse((ROOT / move_of(family, "heavy_attack")).read_text())[1])]
+        unique = attack[field_id(parse((ROOT / move_of(family, "unique")).read_text())[1])]
+        todo = [("ender_" + t, heavy, t) for t, _ in enders] + \
+               [("unique_" + t, unique, t) for t, _, _ in uniques]
+        for suffix, source_motion, template in todo:
+            move_id = "%s_%s" % (family, suffix)
+            name = "move_" + move_id
+            sm = re.search(r'\n"%s": (\{[^\n]*\}),\n' % re.escape(source_motion), text)
+            assert sm, source_motion
+            line = '"%s": %s,\n' % (name, emit(transform(parse_motion(sm.group(1)), template)))
+            if '\n"%s":' % name in text:
+                text = re.sub(r'\n"%s": [^\n]*\n' % name, "\n" + line, text, count=1)
+            else:
+                i = text.index("\nmotions = {\n") + len("\nmotions = {\n")
+                text = text[:i] + line + text[i:]
+            key = '&"%s":' % move_id
+            text, c = re.subn(r'%s "[^"]*"' % re.escape(key), '%s "%s"' % (key, name), text)
+            assert c == 1, move_id
+            n += 1
+    RIG.write_text(text)
+    print(n, "motions written")
+
+
+if __name__ == "__main__":
+    main()
