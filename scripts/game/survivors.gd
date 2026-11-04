@@ -408,6 +408,11 @@ func _build_pause() -> void:
 ## Keeps the run on the device so it can be continued (SurvivorSave).
 func save_run() -> void:
 	if _fighting and sim != null and run != null:
+		# What the run counted so far goes into the character now: a run left
+		# and continued later starts a fresh tally, so the kills before it
+		# (the earlier acts' races) would be lost otherwise.
+		if character != null and roster != null and view.super_tally.save_into(character):
+			roster.save()
 		SurvivorSave.store(SurvivorSave.pack(CharactersScreen.courtyard_slot, character.name, sim, run, cards, _seed))
 
 
