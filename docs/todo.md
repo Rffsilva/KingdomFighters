@@ -24,7 +24,6 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 ## Weapon customization (built 2026-11-03, design: [design/weapon-customization.md](design/weapon-customization.md))
 - [ ] **Own arm motions and sounds for the 80 new moves** (they borrow their heavy's or Unique's motion): one per move, by `tools/gen_unique_motions.py`'s approach. **Status:** ready · **Size:** M · **Waiting for:** nothing
 - [ ] **Balance run for the enders and Uniques** (`tools/weapon_sim.gd` with each pick; the test only keeps damage per frame within 55-160% of the default). **Status:** ask · **Size:** S · **Waiting for:** the user asking (balance runs only on request)
-- [ ] **Weapon Master in the Kingdom tour, the Glossary and a Tutorial line** (he is a stop, not yet a tour card or a Glossary part). **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Race Fighters and presets with picked enders and Uniques** (they play the defaults today). **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
 ## Skill rework 2 (decided 2026-11-03, design: [design/skill-rework.md](design/skill-rework.md))

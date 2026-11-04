@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="KingdomTour" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="KingdomTour" load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/kingdom_tour.gd" id="1_tour"]
 [ext_resource type="Script" path="res://scripts/game/tour_stop.gd" id="2_stop"]
@@ -67,6 +67,14 @@ title = "The Helper and your Quests"
 intro = "The Helper teaches the fighting in three levels, Beginner, Intermediate and Advanced, and gives out Quests: a chain that walks you through the whole Kingdom to level 30 and the best gear, plus side quests that never block it. Take the next quest from his Quests tab (switch tabs with LB and RB, or Q and E), pick which one the top bar tracks, and finish it for gold and jewels. Press {use} by the Helper to talk to him."
 instruction = "Walk back to the Helper, in the green hooded robe, west of where you arrive."
 
+[sub_resource type="Resource" id="stop_12"]
+script = ExtResource("2_stop")
+id = &"weapon_master"
+spot = &"weapon_master"
+title = "The Weapon Master"
+intro = "Every weapon family has 3 Combo enders (the third hit of your chain) and 3 Uniques, equally strong with different purposes. You start with the weapon's own moves and need to change nothing. The more you fight with a family, the more of its moves the Weapon Master unlocks (weapon mastery), and he equips the ones you pick for the weapon in your main hand. Recommended picks the newest. Picks are free and change any time. Press {use} to look."
+instruction = "Walk to the Weapon Master's stand, west of the Helper."
+
 [sub_resource type="Resource" id="stop_7"]
 script = ExtResource("2_stop")
 id = &"herald"
@@ -101,4 +109,4 @@ instruction = "Walk through the Dungeon gate in the keep's wall (right, green li
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_1"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_5"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_1"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_5"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_12"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
