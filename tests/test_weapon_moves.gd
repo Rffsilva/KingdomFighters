@@ -23,6 +23,7 @@ func _init() -> void:
 		test_new_combo_chain_still_lands_three_hits,
 		test_moves_are_about_equally_strong,
 		test_every_new_move_has_a_motion,
+		test_new_moves_move_and_sound_on_their_own,
 		test_mastery_ranks_unlock_in_order,
 		test_picks_need_their_unlock,
 		test_nothing_picked_keeps_the_weapon,
@@ -203,6 +204,26 @@ func test_every_new_move_has_a_motion() -> void:
 		for a in _new_moves(WeaponMastery.set_for(w)):
 			var motion: String = rig.attack_motions.get(a.id, "")
 			_check(motion != "" and rig.motions.has(motion), "%s has an arm motion (%s)" % [a.id, motion])
+
+
+## Each new move has an arm motion of its own (not its heavy's or Unique's) that
+## differs from the one it came from, and a sound of its own kind.
+func test_new_moves_move_and_sound_on_their_own() -> void:
+	var rig: Resource = load("res://art/human/rig.tres")
+	var map: SoundMap = load("res://data/audio/sound_map.tres")
+	for w in _families():
+		var ms := WeaponMastery.set_for(w)
+		for kind in [&"ender", &"unique"]:
+			var base: ActionData = ms.ender(0) if kind == &"ender" else ms.unique(0)
+			for i in range(1, 3):
+				var a: ActionData = ms.ender(i) if kind == &"ender" else ms.unique(i)
+				var motion: String = rig.attack_motions.get(a.id, "")
+				_check(motion == "move_" + String(a.id), "%s has a motion of its own (%s)" % [a.id, motion])
+				_check(rig.motions.get(motion, {}) != rig.motions.get(rig.attack_motions.get(base.id, ""), {}),
+					"%s moves differently from %s" % [a.id, base.id])
+				_check(SoundMap.move_kind(a.id) != &"" and map.pitch_for(a) != 1.0,
+					"%s has a pitch of its kind" % a.id)
+			_check(map.pitch_for(base) == 1.0, "%s keeps its pitch" % base.id)
 
 
 func test_mastery_ranks_unlock_in_order() -> void:

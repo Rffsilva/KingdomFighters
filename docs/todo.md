@@ -22,7 +22,8 @@ Everything that is designed or wanted but **not built yet**, in one place, so it
 **Size**: S (a small change in one system), M (a feature, one PR), L (several PRs or a new system). When something this entry waited for is built, change its status in the same PR. Ideas with no decision behind them belong in [decisions.md](decisions.md) under "Later", not here.
 
 ## Weapon customization (built 2026-11-03, design: [design/weapon-customization.md](design/weapon-customization.md))
-- [ ] **Own arm motions and sounds for the 80 new moves** (they borrow their heavy's or Unique's motion): one per move, by `tools/gen_unique_motions.py`'s approach. **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [x] **Own arm motions and sounds for the 80 new moves**: built 2026-11-04 (`tools/gen_weapon_move_motions.py`, `SoundMap.MOVE_KIND_PITCH`).
+- [ ] **Look at the 80 new weapon move animations and hear their pitches** (added 2026-11-04): motions are the borrowed ones shifted by template and were made without a GPU; the hitbox audit (`tools/animation_audit.gd`) covers only the family's own moves, so extend it to the move sets after a look. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's play test (or a Remote Control look on his Mac)
 - [ ] **Balance run for the enders and Uniques** (`tools/weapon_sim.gd` with each pick; the test only keeps damage per frame within 55-160% of the default). **Status:** ask · **Size:** S · **Waiting for:** the user asking (balance runs only on request)
 - [ ] **Race Fighters and presets with picked enders and Uniques** (they play the defaults today). **Status:** on request · **Size:** S · **Waiting for:** the user asking
 

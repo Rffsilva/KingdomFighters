@@ -34,6 +34,16 @@ const TIERS := ["l", "m", "h", "h", "h"]
 ## How a weapon swings, by weapon id (the part of its moves' ids before
 ## _light, _medium or _heavy): fist, kick, whip, slash, blunt or pierce.
 @export var weapon_swings := {}
+## Semitones the sound of a weapon's extra Combo ender or Unique (weapon
+## customization, `<family>_ender_<kind>`, `<family>_unique_<kind>`) is moved
+## by, by kind, so each new move sounds like what it is for: a breaker or a
+## bolt lower and heavier, a rush, a lunge or a volley higher and quicker.
+## The family's own moves keep their pitch.
+const MOVE_KIND_PITCH := {
+	&"breaker": -2, &"rush": 2, &"shot": 1, &"smite": -1,
+	&"impale": -2, &"lunge": 2, &"cleave": -1, &"nova": -3,
+	&"hook": 1, &"volley": 3, &"bolt": -3, &"repel": -1,
+}
 ## Semitones a Skill's sound is moved by (-pitch_range to pitch_range), by
 ## action id, instead of the one its id gives it.
 @export var pitch_overrides := {}
@@ -131,9 +141,22 @@ func pitch_for(a: ActionData) -> float:
 	var steps := 0
 	if pitch_overrides.has(a.id):
 		steps = pitch_overrides[a.id]
+	elif MOVE_KIND_PITCH.has(move_kind(a.id)):
+		steps = MOVE_KIND_PITCH[move_kind(a.id)]
 	elif a.is_special or a.is_gauge_move:
 		steps = int(String(a.id).hash() % (2 * pitch_range + 1)) - pitch_range
 	return pow(2.0, steps / 12.0)
+
+
+## The kind of a weapon's extra ender or Unique from its id (`war_hammer_ender_rush`
+## is &"rush"), or &"" for any other action.
+static func move_kind(action_id: StringName) -> StringName:
+	var s := String(action_id)
+	for marker in ["_ender_", "_unique_"]:
+		var i := s.rfind(marker)
+		if i >= 0:
+			return StringName(s.substr(i + marker.length()))
+	return &""
 
 
 static func tier(poise: int) -> String:
@@ -192,4 +215,8 @@ static func _weapon_of(action_id: StringName) -> String:
 	for suffix in ["_light", "_medium", "_heavy"]:
 		if s.ends_with(suffix):
 			return s.trim_suffix(suffix)
+	# An extra ender is a Combo hit of its weapon and swings like it.
+	var i := s.rfind("_ender_")
+	if i >= 0:
+		return s.substr(0, i)
 	return ""
