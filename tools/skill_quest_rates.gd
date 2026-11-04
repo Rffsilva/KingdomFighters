@@ -2,8 +2,8 @@ extends SceneTree
 ## Measures how often each Skill quest counter grows (skill rework 2 section 11:
 ## a quest's count is minutes of play times its counter's rate,
 ## tools/gen_skill_quests.gd RATES). Plays a headless Survivor run per archetype
-## with the fully automatic Combat options (Combo, Unique, Specials and Super by
-## themselves) and the survivor_sim walker, counts with SuperTally as a real run
+## with the survivor_sim walker and the Player bot (Combo, Unique and Super
+## automatic, Specials by hand, Defend and Dodge timed from the sim), counts with SuperTally as a real run
 ## does, and writes the rates per minute to docs/content/skill-quest-rates.md
 ## (the console gets the table too). Survivor hordes are denser than a dungeon
 ## floor, so read the numbers as an upper bound for dungeon play. Run with:
@@ -12,7 +12,7 @@ extends SceneTree
 ## through every dungeon's floors (or `archetype=`, `theme=`, `floor=`), the
 ## character at the floor's level (the dungeon's recommended range, low to high
 ## by floor), a walker that clears the nearest room first and the chest room
-## last, the same Combat options (only while an awake enemy is near: automation
+## last, the same Player bot (only while an awake enemy is near: automation
 ## would shoot sleeping monsters through walls; a Skeleton's bones get Combo
 ## presses), at most `seconds` a floor (900 by default); its Health is filled
 ## again when low so it reaches the end (survive=0: a fall ends the floor).
@@ -69,7 +69,7 @@ func _init() -> void:
 	lines.append("")
 	lines.append("## Survivor runs")
 	lines.append("")
-	lines.append("%d s Survivor runs at level %d, fully automatic Combat options (a Survivor horde is denser than a dungeon floor: read these as upper bounds). The bot never presses Defend or Dodge, so guards, parries and evades read 0." % [seconds, level])
+	lines.append("%d s Survivor runs at level %d, the bot of the dungeon floors below (`Player`: Combo, Unique and Super automatic, Specials by hand, chains finished, Defend and Dodge timed; a Survivor horde is denser than a dungeon floor: read these as upper bounds)." % [seconds, level])
 	lines.append("")
 	lines.append_array(_table(rows, false))
 	var text := "\n".join(lines) + "\n"
@@ -102,10 +102,11 @@ func _run(archetype: StringName, seconds: int, level: int) -> Dictionary:
 	var tally := SuperTally.new()
 	tally.enabled = true
 	var input := SimInput.new()
-	input.auto_flags = AutoFlags.FULLY
+	var player := Player.new(sim, 0, seed_value)
 	var ticks := 0
 	for t in seconds * 60:
-		input.move_dir = _kite(sim)
+		input.move_dir = _kite(sim, player.keep_px)
+		player.step(input, true)
 		run.step()
 		sim.step([input] as Array[SimInput])
 		tally.observe(sim, 0, sim.events)
@@ -118,14 +119,15 @@ func _run(archetype: StringName, seconds: int, level: int) -> Dictionary:
 		ticks = t + 1
 		if run.fell or run.won:
 			break
-	var counts := tally.quest_counts.duplicate()
+	var counts := _with_bot(tally.quest_counts.duplicate(), player)
+	counts["max_super_cast_kills"] = tally.best_cast_kills
 	_per_skill(counts, sim.fighters[0])
 	return {"name": String(archetype), "played": ticks / 60, "counts": counts}
 
 
 ## survivor_sim.gd's walker: goes at a living Fighter or Boss, steps away from a
 ## monster that is very close, else stands and lets the kit fight.
-func _kite(sim: CombatSim) -> int:
+func _kite(sim: CombatSim, keep_px := 70) -> int:
 	var me := sim.fighters[0]
 	var prey: FighterState = null
 	for t in sim.fighters:
@@ -138,7 +140,7 @@ func _kite(sim: CombatSim) -> int:
 		var to := prey.pos - me.pos
 		return Facing.from_offset(to.x, to.y)
 	var near := AutoCombat.nearest_target(sim, me)
-	if near == null or sim.gap_px(me, near) > 70:
+	if near == null or sim.gap_px(me, near) > keep_px:
 		return Facing.NONE
 	var d := me.pos - near.pos
 	return Facing.from_offset(d.x, d.y)
@@ -189,7 +191,7 @@ func _dungeons(seconds: int, only: String, only_theme: String, only_floor: int) 
 	var lines := PackedStringArray()
 	lines.append(DUNGEON_HEAD)
 	lines.append("")
-	lines.append("Written by `tools/skill_quest_rates.gd -- mode=dungeon` (%d solo floors%s, at the floor's level, at most %d s a floor; %d cleared, %d fell, %d timed out; a bot that walks to the nearest room not cleared, the chest room last, and fights what wakes, fully automatic Combat options; %s). Per 10 minutes of dungeon play, walking included. **Mean** is over the archetypes that count it (more than 0), the line to compare with the RATES (per minute, so a tenth of these). The bot never presses Defend or Dodge: guards, parries, Perfect parries and evades are guesses (see below the table)." % [floors,
+	lines.append("Written by `tools/skill_quest_rates.gd -- mode=dungeon` (%d solo floors%s, at the floor's level, at most %d s a floor; %d cleared, %d fell, %d timed out; a bot that walks to the nearest room not cleared, the chest room last, and fights what wakes, the `Player` bot: Combo, Unique and Super automatic, a Special by hand every 2.5 s, a started chain finished, Defend pressed at 30%% of the melee attacks that start near it and Dodge at 15%% (the `bot_` rows), a ranged player backing off when close; %s). Per 10 minutes of dungeon play, walking included. **Mean** is over the archetypes that count it (more than 0), the line to compare with the RATES (per minute, so a tenth of these)." % [floors,
 		(" (floor %d of each dungeon only, a reduced sample)" % only_floor) if only_floor > 0 else ": each archetype on every floor of every dungeon", seconds, cleared, fell, floors - cleared - fell,
 		("Health filled again under %d%%, %d times in all, so every floor plays to its end; each refill reads as a comeback, as a potion would" % [SURVIVE_PERCENT, refills]) if survive else "a fall ends the floor"])
 	lines.append("")
@@ -233,7 +235,10 @@ func _play_archetype(id: String, seconds: int, only_theme: String, only_floor: i
 			mine.ticks += r.ticks
 			res.ticks += r.ticks
 			for c in r.counts:
-				mine.counts[c] = int(mine.counts.get(c, 0)) + int(r.counts[c])
+				if str(c).begins_with("max_"):
+					mine.counts[c] = maxi(int(mine.counts.get(c, 0)), int(r.counts[c]))
+				else:
+					mine.counts[c] = int(mine.counts.get(c, 0)) + int(r.counts[c])
 
 
 ## Plays the archetypes in `jobs` child processes at once (one archetype each,
@@ -284,7 +289,8 @@ func _children(archetypes: ArchetypeList, seconds: int, only_theme: String, only
 const COUNTERS := ["hits_melee", "hits_ranged", "hits_magic", "hits_holy", "hits_bare", "armored_hits", "mark_hits",
 	"familiar_hits", "healed", "kills", "kills_elite", "hits_taken", "guards", "parries", "perfect_parries", "evades",
 	"comebacks", "chains", "chain_kills", "poise_breaks", "multi_hits", "far_hits", "status", "specials_cast",
-	"special_hits", "supers_used", "use_special", "cast_special", "use_super", "cast_super"]
+	"special_hits", "supers_used", "use_special", "cast_special", "use_super", "cast_super", "super_kills",
+	"max_super_cast_kills", "bot_attacks_near", "bot_parry_presses", "bot_dodge_presses"]
 
 
 static func _per_10_min(n: int, ticks: int) -> int:
@@ -317,7 +323,8 @@ static func _table(rows: Array, with_rates: bool) -> PackedStringArray:
 		var sum := 0
 		var users := 0
 		for r in rows:
-			var n := _per_10_min(int(r.counts.get(c, 0)), int(r.ticks))
+			# A max_ row is the best of one floor or run, not a rate.
+			var n := int(r.counts.get(c, 0)) if str(c).begins_with("max_") else _per_10_min(int(r.counts.get(c, 0)), int(r.ticks))
 			line += " %d |" % n
 			if n > 0:
 				sum += n
@@ -374,8 +381,9 @@ func _floor(archetype: StringName, theme: DungeonTheme, number: int, seconds: in
 	var tally := SuperTally.new()
 	tally.enabled = true
 	var input := SimInput.new()
-	input.auto_flags = AutoFlags.FULLY
 	var walker := Walker.new(map, runner, sim, me)
+	var bot := Player.new(sim, me, seed_value)
+	walker.keep_px = bot.keep_px
 	var ticks := 0
 	var fell := false
 	var refills := 0
@@ -383,8 +391,8 @@ func _floor(archetype: StringName, theme: DungeonTheme, number: int, seconds: in
 		input.move_dir = walker.step()
 		# The kit fires only at what is awake and near, as a player attacks what
 		# fights them: automation would shoot sleeping monsters through walls.
-		input.auto_flags = AutoFlags.FULLY if walker.fighting else 0
-		input.normal = walker.strike
+		bot.step(input, walker.fighting)
+		input.normal = input.normal or walker.strike
 		runner.step()
 		sim.step([input] as Array[SimInput])
 		tally.observe(sim, me, sim.events)
@@ -402,7 +410,21 @@ func _floor(archetype: StringName, theme: DungeonTheme, number: int, seconds: in
 			fell = true
 			break
 	return {"level": level, "ticks": ticks, "cleared": runner.finished, "fell": fell, "kills": runner.kills,
-		"refills": refills, "counts": _with_skills(tally.quest_counts, sim.fighters[me])}
+		"refills": refills, "counts": _with_max(_with_bot(_with_skills(tally.quest_counts, sim.fighters[me]), bot), tally)}
+
+
+## What the bot did, beside the counts: melee attacks that started near it,
+## and the Defend and Dodge presses it made at them.
+static func _with_bot(counts: Dictionary, bot: Player) -> Dictionary:
+	counts["bot_attacks_near"] = bot.seen
+	counts["bot_parry_presses"] = bot.parried
+	counts["bot_dodge_presses"] = bot.dodged
+	return counts
+
+
+static func _with_max(counts: Dictionary, tally: SuperTally) -> Dictionary:
+	counts["max_super_cast_kills"] = tally.best_cast_kills
+	return counts
 
 
 static func _with_skills(counts: Dictionary, f: FighterState) -> Dictionary:
@@ -434,6 +456,11 @@ class Walker:
 	## Combo this tick (at a pile of bones).
 	var fighting := false
 	var strike := false
+	## A ranged player keeps this far from what it fights (Player.keep_px).
+	var keep_px := 0
+	var _backoff := 0
+	const BACKOFF_TICKS := 90
+	const HOLD_PX := 0
 	const NEAR_PX := 160
 
 	func _init(m: DungeonMap, r: DungeonRunner, s: CombatSim, index: int) -> void:
@@ -463,6 +490,19 @@ class Walker:
 		# (a Skeleton that will rise) gets Combo presses, as automation skips it.
 		fighting = foe != null and not foe.is_bones() and (sim.gap_px(f, foe) <= NEAR_PX
 			or map.room_at(tile_of(foe.pos)) == map.room_at(tile_of(f.pos)))
+		if foe != null and keep_px > 0 and not foe.is_bones() and fighting:
+			# A ranged player backs off when it is too close, holds where it can shoot.
+			# It backs off for at most BACKOFF_TICKS, then stands its ground (a
+			# wall behind it, a foe as fast as it) until the gap opens again.
+			var gap := sim.gap_px(f, foe)
+			if gap >= keep_px + HOLD_PX:
+				_backoff = 0
+			if gap < keep_px and _backoff < BACKOFF_TICKS:
+				_backoff += 1
+				var away := f.pos - foe.pos
+				return Facing.from_offset(away.x, away.y)
+			if gap < keep_px + HOLD_PX:
+				return Facing.NONE
 		if foe != null:
 			if sim.gap_px(f, foe) <= CLOSE_PX:
 				_still = 0
@@ -578,3 +618,129 @@ class Walker:
 			if map.is_floor(n) and _dist[_index(n)] >= 0 and _dist[_index(n)] < v:
 				return n
 		return t
+
+
+## Plays the fight part like a person (2026-11-04): Combo, Unique and Super
+## automatic while an enemy is near, a Special by hand every SPECIAL_EVERY
+## frames (automation would fire one the moment it can, and the Combo would
+## never come out), once a chain starts Combo alone until the chain's last
+## hit, and Defend and Dodge
+## timed from the sim: of the melee attacks that start close by, it parries
+## PARRY_PERCENT (pressed 2 to 14 frames before the hit, so about 5 in 13 of
+## its parries are Perfect) and dodges DODGE_PERCENT; the rest it takes. A
+## ranged or magic player (no Melee main hand) keeps KEEP_PX away.
+class Player:
+	extends RefCounted
+	const PARRY_PERCENT := 30
+	const DODGE_PERCENT := 15
+	const PARRY_EARLIEST := 14
+	const PARRY_LATEST := 2
+	const DODGE_AT := 2
+	const THREAT_PX := 150
+	const KEEP_PX := 70
+	const BLOCK_HOLD := 24
+	const CHAIN_HOLD := 45
+	const SPECIAL_EVERY := 150
+	const SPECIAL_PX := 250
+	const SPECIAL_WINDOW := 30
+	var _chain_ticks := 0
+	var _hold := 0
+	var sim: CombatSim
+	var me := 0
+	var keep_px := 0
+	var _rng := RandomNumberGenerator.new()
+	## attacker|serial -> [plan ("parry", "dodge", ""), frames before the hit]
+	var _plans := {}
+	var _tick := 0
+	## What it did (for the doc): incoming attacks seen, parries and dodges pressed.
+	var seen := 0
+	var parried := 0
+	var dodged := 0
+
+	func _init(s: CombatSim, index: int, seed_value: int) -> void:
+		sim = s
+		me = index
+		_rng.seed = seed_value * 7919 + 3
+		var w := s.fighters[index].stats.weapon
+		if w != null and not w.melee and (w.ranged or w.magic):
+			keep_px = KEEP_PX
+
+	func step(input: SimInput, fighting: bool) -> void:
+		_tick += 1
+		# Specials by hand every few seconds: automation fires one the moment it
+		# can, so the Combo would never come out.
+		input.auto_flags = (AutoFlags.FULLY & ~AutoFlags.SPECIALS) if fighting else 0
+		input.special_1 = false
+		input.special_2 = false
+		input.unique = false
+		input.defense = false
+		input.dodge = false
+		input.normal = false
+		var f := sim.fighters[me]
+		# A block (an off hand) is held a moment, a parry is a press.
+		input.defense_held = _hold > 0
+		if _hold > 0:
+			_hold -= 1
+		if f.status == FighterState.Status.KO:
+			return
+		# In the middle of a Combo chain it keeps pressing Combo, nothing else
+		# fires: a player finishes the chain.
+		var w := sim.weapon_of(f)
+		if f.status == FighterState.Status.ACTION and w != null and f.action != null \
+				and (f.action == w.light_attack or f.action == w.medium_attack):
+			_chain_ticks = CHAIN_HOLD
+		# The mask reaches the fighter a tick late, so it is held for the chain:
+		# Combo alone is automatic, nothing cancels it.
+		if _chain_ticks > 0 and fighting:
+			_chain_ticks -= 1
+			input.auto_flags = AutoFlags.COMBO
+		var near: FighterState = null
+		for i in sim.fighters.size():
+			var t := sim.fighters[i]
+			if i == me or t.stats.replica or t.status == FighterState.Status.KO or not CombatSim.hostile(f, t):
+				continue
+			var gap := sim.gap_px(f, t)
+			if near == null or gap < sim.gap_px(f, near):
+				near = t
+			if t.status != FighterState.Status.ACTION or t.action == null or not t.action.has_melee_hitbox() \
+					or t.phase() != FighterState.Phase.STARTUP or gap > THREAT_PX:
+				continue
+			var key := "%d|%d" % [i, t.action_serial]
+			if not _plans.has(key):
+				seen += 1
+				var roll := _rng.randi_range(0, 99)
+				if roll < PARRY_PERCENT:
+					_plans[key] = ["parry", _rng.randi_range(PARRY_LATEST, PARRY_EARLIEST)]
+				elif roll < PARRY_PERCENT + DODGE_PERCENT:
+					_plans[key] = ["dodge", _rng.randi_range(1, DODGE_AT + 1)]
+				else:
+					_plans[key] = ["", 0]
+				if _plans.size() > 64:
+					_plans.clear()
+					_plans[key] = ["", 0]
+			var plan: Array = _plans[key]
+			var left := t.action.startup - t.action_tick
+			if plan[0] != "" and left <= int(plan[1]):
+				if plan[0] == "parry":
+					input.defense = true
+					input.defense_held = true
+					if f.stats.blocking_off_hand() != null:
+						_hold = BLOCK_HOLD
+					parried += 1
+				else:
+					input.dodge = true
+					var away := f.pos - t.pos
+					input.move_dir = Facing.from_offset(away.x, away.y)
+					dodged += 1
+				plan[0] = ""
+		if input.defense or input.dodge:
+			input.normal = false
+		elif fighting and _chain_ticks == 0 and near != null and sim.gap_px(f, near) <= SPECIAL_PX \
+				and _tick % SPECIAL_EVERY < SPECIAL_WINDOW and f.status != FighterState.Status.ACTION:
+			var to := near.pos - f.pos
+			input.aim_dir = Facing.from_offset(to.x, to.y)
+			if (_tick / SPECIAL_EVERY) % 2 == 0:
+				input.special_1 = true
+			else:
+				input.special_2 = true
+

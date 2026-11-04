@@ -94,16 +94,21 @@ Skills already learned stay learned. Old counters stay in `quest_flags` and are 
 - **A feat asks for what 8 minutes give** (`FEAT_MINUTES`, a good floor; floors last about 6), times the counter's rate.
 - **A counter that needs an earlier Skill counts only the minutes since that step** (practice, a status, heals): the count is (minutes now minus minutes when that Skill was learned) times the rate.
 - **A ladder's own counters keep their key** (`skillq:<counter>@<ladder>`): the hits a character already landed with a ladder's weapon type count toward that ladder's theme step, which asks the same thing. Every other old counter is unused.
-- Not built: "10 kills with one Super", and a "clear a floor without falling" step (`floors_clean` is counted, no step asks for it yet).
 
-**Example ladders** (as the book reads them):
+**Settled the same day** (Ricardo: "Do all that is not settled please"; Proposed):
+- **A two-type weapon counts for both its types** (a Sacred Mace hit is a Melee hit and a Holy hit), so the hybrids' Holy and Ranged ladders move.
+- **The rates bot plays like a person** (`tools/skill_quest_rates.gd`, `Player`): Combo, Unique and Super automatic while an enemy is near, a Special by hand about every 2.5 seconds (automation fires one the moment it can, so the Combo never came out), and once a chain starts, the Combo alone until its last hit; of the melee attacks that start within 150 px it presses Defend at 30% (2 to 14 frames before the hit, so about 5 in 13 of its parries can be Perfect; with an off hand Defend is a held block) and Dodge at 15% (1 to 3 frames before), the rest it takes; a ranged player (no Melee main hand) backs off under 70 px for at most 1.5 seconds (holding farther away left automation out of range and the floors unfinished). RATES come from the full 180-floor measurement ([skill-quest-rates.md](../content/skill-quest-rates.md)).
+- **A level step is a milestone**: its Skill's total requirement / 3 (a character with 4 points a level in its stats meets the Skill near total / 4), at least level 6 at step 4 and 12 at step 7 (step 4 comes about 35 minutes after the ladder opens and step 7 about 95; a dungeon covers 5 levels in about half an hour), 5 more for each later part of a theme (II, III), and 3 over the ladder's level step before. "Reach level 3" is gone: the first Healing ladder reads level 6 and 12, the first Melee ladder level 6.
+- **The two feats of their own**: a crowd clear or burst Super's feat is "Defeat N enemies with one use of your Super" (`best:super_cast_kills`, the most one cast defeated, kept in full in every mode; the fixed kit always holds a Super), and a sustain Skill's feat is "Clear 2 dungeon floors without falling" (`floors_clean`, since the ladder opened).
+
+**Example ladders** (as the book reads them, 2026-11-05):
 
 | Healing (Spirit) I | Melee (Strength) I |
 |---|---|
 | *Mending Light*: Reach 6 Spirit | *Skull Cracker*: Reach 6 Strength |
-| *Temple Bell*: Use Mending Light 30 times | *Chain Snap*: Land 30 hits with Skull Cracker |
-| *Warding Word*: Recover from under 25% Health 5 times | *Gut Cleave*: Hit 3 or more enemies with one move 10 times |
-| *Penitent Prayer*: Reach level 3 | *Gut Hook*: Reach level 3 |
-| *Psalm of Mending*: Heal 3850 Health | *Beast Lunge*: Land 600 hits with Melee weapons and Skills |
-| *Shove of Faith*: In one run: heal 880 Health | *Mountain Shove*: In one run: hit 3 or more enemies with one move 5 times |
-| *Incense Trail*: Reach level 6 | |
+| *Temple Bell*: Use Mending Light 10 times | *Chain Snap*: Land 15 hits with Skull Cracker |
+| *Warding Word*: Recover from under 25% Health 4 times | *Gut Cleave*: Hit 3 or more enemies with one move 8 times |
+| *Penitent Prayer*: Reach level 6 | *Gut Hook*: Reach level 6 |
+| *Psalm of Mending*: Heal 1550 Health | *Beast Lunge*: Land 970 hits with Melee weapons and Skills |
+| *Shove of Faith*: Clear 2 dungeon floors without falling | *Mountain Shove*: In one run: hit 3 or more enemies with one move 3 times |
+| *Incense Trail*: Reach level 12 | |

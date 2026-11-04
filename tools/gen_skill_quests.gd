@@ -41,27 +41,23 @@ const LATER_MINUTES := 30
 ## good dungeon floor (they last about 6 minutes, tools/skill_quest_rates.gd).
 const FEAT_MINUTES := 8
 ## Proposed: how often each counter grows, per minute of dungeon play, set
-## 2026-11-04 from tools/skill_quest_rates.gd -- mode=dungeon (floor 2 of every
-## dungeon for each archetype, 60 floors; docs/content/skill-quest-rates.md):
-## the mean over the archetypes that count it. Three corrections:
-## - A Skill's own hits and casts (use_*, cast_*, specials_cast, special_hits,
-##   supers_used) at half the measure: the bot plays with every attack
-##   automatic, firing each Skill the moment it can, and Manual is the default.
-## - status is one Skill's statuses, half of what a kit inflicts (and halved
-##   again for automation).
-## - Guesses, as the bot never presses Defend or Dodge, its automatic Combo
-##   rarely reaches the chain's last hit and it fights up close: guards,
-##   parries, perfect_parries, chains, chain_kills, far_hits. Holy is set over
-##   its mean (7: the hybrids' two-type weapons count only their first type;
-##   the Cleric alone lands 26), familiars between the mean (22) and the Druid.
+## 2026-11-05 from tools/skill_quest_rates.gd -- mode=dungeon (all 180 floors,
+## the Player bot: Combo, Unique and Super automatic, Specials by hand, chains
+## finished, Defend at 30% and Dodge at 15% of the melee attacks that start
+## near it; docs/content/skill-quest-rates.md): the mean over the archetypes
+## that count it, per 10 minutes there, a tenth here. Two corrections:
+## - status is one Skill's statuses, about half of what a kit inflicts.
+## - armored_hits at 1 (measured 0.2): the bot's sample kits barely hold a
+##   Hyperarmor Skill, while a Hyperarmor ladder's player carries its Skills
+##   (Fully automatic Specials gave 0.5).
 const RATES := {
-	"hits_melee": 17.0, "hits_ranged": 25.0, "hits_magic": 34.0, "hits_holy": 15.0, "hits_bare": 35.0,
-	"armored_hits": 3.8, "mark_hits": 50.0, "familiar_hits": 30.0, "healed": 110.0,
-	"kills": 5.6, "kills_elite": 1.8, "hits_taken": 14.0, "evades": 2.5, "comebacks": 0.3,
-	"poise_breaks": 8.4, "multi_hits": 0.5, "status": 8.0,
-	"specials_cast": 12.5, "special_hits": 12.5, "supers_used": 4.5,
-	"use_special": 6.0, "cast_special": 6.0, "use_super": 16.0, "cast_super": 4.5,
-	"guards": 3.0, "parries": 2.0, "perfect_parries": 0.5, "chains": 3.0, "chain_kills": 1.0, "far_hits": 1.0,
+	"hits_melee": 27.6, "hits_ranged": 31.4, "hits_magic": 34.9, "hits_holy": 27.3, "hits_bare": 20.0,
+	"armored_hits": 1.0, "mark_hits": 15.5, "familiar_hits": 9.7, "healed": 43.7,
+	"kills": 4.8, "kills_elite": 1.5, "hits_taken": 11.8, "evades": 2.3, "comebacks": 0.2,
+	"poise_breaks": 6.9, "multi_hits": 0.4, "status": 8.9,
+	"specials_cast": 4.8, "special_hits": 5.8, "supers_used": 7.3,
+	"use_special": 2.8, "cast_special": 2.3, "use_super": 19.9, "cast_super": 7.3,
+	"guards": 1.4, "parries": 1.0, "perfect_parries": 0.2, "chains": 1.7, "chain_kills": 0.2, "far_hits": 1.2,
 }
 ## Theme order, names and what their quest asks.
 const THEMES := [
@@ -103,7 +99,14 @@ const PURPOSE_COUNTERS := {
 	"poke": ["special_hits", "specials_cast"],
 }
 ## A purpose whose feat would read badly in one run uses this counter instead.
-const FEAT_COUNTERS := {"sustain": "healed", "buff": "specials_cast", "mobility": "evades"}
+const FEAT_COUNTERS := {"sustain": "floors_clean", "buff": "specials_cast", "mobility": "evades"}
+## A crowd clear or burst Super's feat: the most enemies one cast of your Super
+## defeated (the fixed kit always holds a Super).
+const SUPER_FEAT_PURPOSES := ["crowd", "burst"]
+## Feats with a count of their own (not minutes times a rate): the enemies one
+## Super cast defeats (measured: best_cast_kills in skill-quest-rates.md), and
+## the floors cleared without falling since the ladder opened.
+const FEAT_COUNTS := {"best:super_cast_kills": 4, "floors_clean": 2}
 ## Theme -> its own act (the ladder's identity).
 const THEME_COUNTERS := {"melee": "hits_melee", "ranged": "hits_ranged", "magic": "hits_magic", "holy": "hits_holy",
 	"bare": "hits_bare", "hyperarmor": "armored_hits", "familiar": "familiar_hits", "mark": "mark_hits", "heal": "healed"}
@@ -134,6 +137,8 @@ const TEXTS := {
 	"specials_cast": "Cast %d Specials",
 	"special_hits": "Land %d hits with Specials",
 	"supers_used": "Use your Super %d times",
+	"super_cast_kills": "Defeat %d enemies with one use of your Super",
+	"floors_clean": "Clear %d dungeon floors without falling",
 }
 const STATUS_TEXTS := {"burning": "Set %d enemies Burning", "poisoned": "Poison %d enemies",
 	"bleeding": "Make %d enemies Bleed", "rooted": "Root %d enemies", "slowed": "Slow %d enemies",
@@ -145,9 +150,19 @@ const DEFAULT_RATE := 1.0
 const MAX_LADDER := 7
 ## A stat mix with fewer Skills than this joins the theme's biggest group.
 const MIN_GROUP := 3
-## A level step asks for a level of LEVEL_PER_REQ stat points of its Skill's
-## requirement per level (at least 3).
-const LEVEL_PER_REQ := 4
+## A level step is a milestone (Ricardo, 2026-11-04: "Reach level 3" came for
+## free): the level of LEVEL_PER_REQ stat points of its Skill's requirement per
+## level (a character putting 4 points a level in its stats meets the Skill
+## near total / 4, so this asks for a third more play), at least the floor
+## of its place in the ladder (LEVEL_FLOORS, by step index; each later part of
+## a theme, II, III, adds LEVEL_PART_STEP) and LEVEL_GAP over the ladder's
+## level step before it; at most 30. The floors follow the play time: step 4
+## comes about 35 minutes after the ladder opens, step 7 about 95, and a
+## dungeon covers 5 levels in about half an hour of floors.
+const LEVEL_PER_REQ := 3
+const LEVEL_FLOORS := [0, 0, 0, 6, 0, 0, 12]
+const LEVEL_PART_STEP := 5
+const LEVEL_GAP := 3
 const STAT_NAMES := {"strength": "Strength", "intelligence": "Intelligence", "dexterity": "Dexterity", "spirit": "Spirit", "speed": "Speed"}
 
 
@@ -270,7 +285,8 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 		var step := {"skill": a.resource_path}
 		var kind: String = SHAPE[mini(i, SHAPE.size() - 1)]
 		if kind == "level":
-			var lv := maxi(clampi(_total(a) / LEVEL_PER_REQ, 3, 30), last_level + 1)
+			var floor_lv: int = LEVEL_FLOORS[mini(i, LEVEL_FLOORS.size() - 1)] + part * LEVEL_PART_STEP
+			var lv := maxi(clampi(maxi((_total(a) + LEVEL_PER_REQ - 1) / LEVEL_PER_REQ, floor_lv), 3, 30), last_level + LEVEL_GAP)
 			if lv > 30:
 				kind = "theme"
 			else:
@@ -290,7 +306,9 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 			var since: int = minutes - (int(learned_at[from]) if from >= 0 else 0)
 			var rate := _rate(counter, list, from)
 			var count := 0
-			if counter.begins_with("best:"):
+			if FEAT_COUNTS.has(counter):
+				count = int(FEAT_COUNTS[counter])
+			elif counter.begins_with("best:"):
 				count = _nice(maxi(1, int(round(FEAT_MINUTES * rate))))
 			else:
 				count = _nice(maxi(1, int(round(since * rate))))
@@ -324,6 +342,10 @@ func _counter_for(kind: String, t: Dictionary, a: ActionData, list: Array, i: in
 		"theme":
 			return str(THEME_COUNTERS[t.id])
 		"feat":
+			if purpose in SUPER_FEAT_PURPOSES and not a.is_special:
+				return "best:super_cast_kills"
+			if FEAT_COUNTERS.get(purpose, "") == "floors_clean":
+				return "floors_clean"
 			var c := _resolve(str(FEAT_COUNTERS.get(purpose, row[0])), list, i, given)
 			if not _ok(c, given):
 				c = _resolve(str(row[1]), list, i, given)
@@ -393,7 +415,7 @@ static func _text(counter: String, list: Array) -> String:
 		text = str(STATUS_TEXTS.get(id, "Inflict " + id.capitalize() + " %d times"))
 	else:
 		text = str(TEXTS.get(c, c + " %d"))
-	if counter.begins_with("best:"):
+	if counter.begins_with("best:") and c != "super_cast_kills":
 		text = "In one run: " + text.substr(0, 1).to_lower() + text.substr(1)
 	return text
 
@@ -452,8 +474,11 @@ static func _total(a: ActionData) -> int:
 	return a.requires_strength + a.requires_intelligence + a.requires_dexterity + a.requires_spirit + a.requires_speed
 
 
-## `n` rounded to a round number: 5s under 100, 10s under 1000, 50s above.
+## `n` rounded to a round number: itself under 10 (at least 1), 5s under 100,
+## 10s under 1000, 50s above.
 static func _nice(n: int) -> int:
+	if n < 10:
+		return maxi(1, n)
 	var step := 5 if n < 100 else (10 if n < 1000 else 50)
 	return maxi(step, (n + step / 2) / step * step)
 
