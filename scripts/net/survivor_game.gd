@@ -29,9 +29,16 @@ const START_FACING := 2
 const START_STEP := 70
 ## Where an empty seat's fighter waits (far outside the field, replica, harmless).
 const AWAY_PX := 8000
+## How long a hand may wait before its first card is picked for the player.
+const PICK_TICKS := 900
 
 var sim: CombatSim
 var run: SurvivorRun
+## Frames this game was stepped (sim.tick stands still while the cards are up):
+## the seats' arrivals and departures are scheduled on it.
+var frame := 0
+## Per seat: ticks left before the hand picks its first card.
+var pick_left: Array[int] = []
 ## Each seat's cards and the hand it chooses from now (empty: none).
 var cards: Array = []
 var hands: Array = []
@@ -72,6 +79,7 @@ func _init(sheets: Array, seed_value: int) -> void:
 		_empty.append(_empty_seat())
 		cards.append(null)
 		hands.append([])
+		pick_left.append(0)
 		_dirty.append(true)
 		_saved_data.append({})
 		_saved_id.append(0)
@@ -122,9 +130,42 @@ func step(inputs: Array[SimInput]) -> void:
 	events.clear()
 	_seat_changes()
 	_pick_cards(inputs)
+	_time_out_hands()
+	if waiting_for_cards():
+		# The fight waits for the hands: nothing moves, nothing is reported twice.
+		sim.events.clear()
+		run.events.clear()
+		_deal_hands()
+		frame += 1
+		return
 	run.step()
 	_deal_hands()
 	sim.step(inputs)
+	frame += 1
+
+
+## Whether the fight waits for a hand to be picked.
+func waiting_for_cards() -> bool:
+	for k in SEATS:
+		if run.seated[k] and not hands[k].is_empty():
+			return true
+	return false
+
+
+## A hand that waited PICK_TICKS picks its first card.
+func _time_out_hands() -> void:
+	var inputs: Array[SimInput] = []
+	var any := false
+	for k in SEATS:
+		var input := SimInput.new()
+		if run.seated[k] and not hands[k].is_empty():
+			pick_left[k] -= 1
+			if pick_left[k] <= 0:
+				input.pick = 1
+				any = true
+		inputs.append(input)
+	if any:
+		_pick_cards(inputs)
 
 
 ## Where seat `seat`'s character stands and faces: (x, y in sim units, facing).
@@ -213,6 +254,7 @@ func _deal_hands() -> void:
 			run.card_picked(k)
 		else:
 			hands[k] = hand
+			pick_left[k] = PICK_TICKS
 
 
 # --- What the PartySession needs ---
@@ -236,11 +278,13 @@ func save() -> Dictionary:
 		for c in hands[k]:
 			one.append(SurvivorCards.card_to_dict(c))
 		hand_states.append(one)
-	return {"sim": sim.save_state(), "run": run.save(), "cards": card_states, "hands": hand_states}
+	return {"sim": sim.save_state(), "run": run.save(), "cards": card_states, "hands": hand_states,
+		"frame": frame, "pick_left": pick_left.duplicate()}
 
 
 func load(state: Dictionary) -> void:
 	sim.load_state(state.sim)
+	_load_waits(state)
 	run.load(state.run)
 	for k in SEATS:
 		var one: Dictionary = state.cards[k]
@@ -262,6 +306,14 @@ func load(state: Dictionary) -> void:
 	events.clear()
 
 
+## The frame count and the hands' timers (a state from before them: the tick).
+func _load_waits(state: Dictionary) -> void:
+	frame = int(state.get("frame", state.sim.tick))
+	var left: Array = state.get("pick_left", [])
+	for k in SEATS:
+		pick_left[k] = int(left[k]) if k < left.size() else PICK_TICKS
+
+
 ## The horde's slots take the stats their recipes describe (a slot reused
 ## after the saved frame held another monster then).
 func _restat_monsters() -> void:
@@ -274,7 +326,7 @@ func _restat_monsters() -> void:
 
 ## A number that is the same everywhere when the game's state is.
 func checksum() -> int:
-	var parts := "%s|%d" % [sim.snapshot(), run.checksum()]
+	var parts := "%s|%d|%d" % [sim.snapshot(), run.checksum(), frame]
 	for k in SEATS:
 		if cards[k] != null:
 			parts += "|%d:%d:%d:%d" % [cards[k].rng.state, cards[k].empowered.hash(), hands[k].size(), cards[k].sheet.stats.hash()]
@@ -307,7 +359,7 @@ func get_up_at(tick: int, seat: int) -> void:
 ## Applies what is due at this tick: the ones leaving first, then the ones
 ## arriving, each in seat order, so every game does the same.
 func _seat_changes() -> void:
-	var tick := sim.tick
+	var tick := frame
 	if _gets_up.has(tick):
 		var seats: Array = _gets_up[tick]
 		seats.sort()
@@ -413,6 +465,7 @@ func unpack(text: String) -> bool:
 		hands[k] = blob.hands[k].map(func(d): return SurvivorCards.card_from_dict(StateCodec.fill(d, sim.rules, null)))
 		_dirty[k] = true
 	sim.tick = saved.tick
+	_load_waits(blob)
 	sim.rng_state = saved.rng_state
 	sim.next_action_serial = saved.next_action_serial
 	for i in total:
