@@ -32,6 +32,7 @@ func _init() -> void:
 		test_the_same_weapon_in_both_hands_is_two_pieces,
 		test_a_preset_dual_wields,
 		test_chest_rolls_give_one_handed_weapons_for_the_off_hand,
+		test_a_second_copy_is_offered_for_the_other_hand,
 	]
 	for t in tests:
 		_current = t.get_method()
