@@ -1,0 +1,288 @@
+{
+	"res://data/supers/arrow_storm.tres": {
+		"mark": {
+			"name": "Hunter's Quarry",
+			"text": "The storm Marks who it strikes: the party hits them 15% harder for 5 seconds."
+		},
+		"seek": {
+			"name": "Heat-seeking Rain",
+			"text": "Every arrow turns toward the nearest enemy."
+		},
+		"follow": {
+			"name": "The Rain Follows",
+			"text": "The rain of arrows moves with you instead of staying where it fell."
+		},
+		"wide": {
+			"name": "Bigger Sky",
+			"text": "The storm covers 30% more ground."
+		},
+		"linger": {
+			"name": "Long Fall",
+			"text": "Arrows keep falling and what they inflict lasts 50% longer."
+		},
+		"far": {
+			"name": "Over the Horizon",
+			"text": "The storm lands 30% farther away."
+		}
+	},
+	"res://data/supers/fire_carpet.tres": {
+		"wide": {
+			"name": "Wider Blaze",
+			"text": "The carpet of fire is 30% wider."
+		},
+		"linger": {
+			"name": "Slow Burn",
+			"text": "The flames and the Burning last 50% longer."
+		},
+		"far": {
+			"name": "Long Road",
+			"text": "You rush 30% farther, laying more fire."
+		},
+		"pull": {
+			"name": "Draft of Embers",
+			"text": "Burning enemies are drawn in instead of knocked away."
+		},
+		"stun": {
+			"name": "Scorched Nerves",
+			"text": "Who it hits is stunned 10 frames longer."
+		},
+		"swift": {
+			"name": "Quick Spark",
+			"text": "Starts and recovers faster."
+		}
+	},
+	"res://data/supers/arcane_barrage.tres": {
+		"familiar": {
+			"name": "Spark Familiar",
+			"text": "The barrage's bolt becomes a familiar that hunts the nearest enemy."
+		},
+		"seek": {
+			"name": "Guided Bolts",
+			"text": "The bolts home in on the nearest enemy."
+		},
+		"wave": {
+			"name": "Second Volley",
+			"text": "A second, lighter volley follows right after (60% damage)."
+		},
+		"wide": {
+			"name": "Open Fan",
+			"text": "The volley covers 30% more ground."
+		},
+		"status": {
+			"name": "Weighing Bolts",
+			"text": "The bolts Slow who they hit."
+		},
+		"linger": {
+			"name": "Afterglow",
+			"text": "Bolts and Slow last 50% longer."
+		}
+	},
+	"res://data/supers/avalanche.tres": {
+		"hyperarmor": {
+			"name": "Unstoppable Slide",
+			"text": "You take 50% less damage and never flinch while it runs."
+		},
+		"seek": {
+			"name": "Rolling Hunt",
+			"text": "The rocks home in on the nearest enemy."
+		},
+		"wave": {
+			"name": "Second Slide",
+			"text": "A second, lighter avalanche follows (60% damage)."
+		},
+		"wide": {
+			"name": "Wall of Stone",
+			"text": "The avalanche covers 30% more ground."
+		},
+		"linger": {
+			"name": "Rubble",
+			"text": "The slide lasts 50% longer."
+		},
+		"far": {
+			"name": "Down the Mountain",
+			"text": "The avalanche reaches 30% farther."
+		}
+	},
+	"res://data/supers/grand_meteor.tres": {
+		"seek": {
+			"name": "Falling Star",
+			"text": "The meteor lands on the nearest enemy."
+		},
+		"follow": {
+			"name": "Crater Walker",
+			"text": "The impact zone follows you instead of staying behind."
+		},
+		"wide": {
+			"name": "Bigger Rock",
+			"text": "The impact covers 30% more ground."
+		},
+		"linger": {
+			"name": "Burning Crater",
+			"text": "The crater and what it inflicts last 50% longer."
+		},
+		"far": {
+			"name": "Deep Space",
+			"text": "It lands 30% farther away."
+		},
+		"pull": {
+			"name": "Gravity Well",
+			"text": "Enemies are pulled toward the crater."
+		}
+	},
+	"res://data/supers/heavens_thunder.tres": {
+		"mend": {
+			"name": "Merciful Thunder",
+			"text": "The storm heals you as you call it."
+		},
+		"seek": {
+			"name": "Chosen Targets",
+			"text": "Bolts strike the nearest enemy."
+		},
+		"follow": {
+			"name": "Storm at Your Side",
+			"text": "The thunderhead follows you."
+		},
+		"wide": {
+			"name": "Sky Wide",
+			"text": "The storm covers 30% more ground."
+		},
+		"linger": {
+			"name": "Rolling Thunder",
+			"text": "The storm lasts 50% longer."
+		},
+		"far": {
+			"name": "Distant Storm",
+			"text": "The storm gathers 30% farther away."
+		}
+	},
+	"res://data/supers/absolute_zero.tres": {
+		"mark": {
+			"name": "Frozen Target",
+			"text": "Marks who it hits: the party hits them 15% harder for 5 seconds."
+		},
+		"wide": {
+			"name": "Cold Snap",
+			"text": "The freeze covers 30% more ground."
+		},
+		"linger": {
+			"name": "Deep Freeze",
+			"text": "What it inflicts lasts 50% longer."
+		},
+		"pull": {
+			"name": "Implosion",
+			"text": "Enemies are drawn in instead of knocked away."
+		},
+		"stun": {
+			"name": "Brittle",
+			"text": "Who it hits is stunned 10 frames longer."
+		},
+		"swift": {
+			"name": "Flash Freeze",
+			"text": "Starts and recovers faster."
+		}
+	},
+	"res://data/supers/cataclysm.tres": {
+		"hyperarmor": {
+			"name": "Eye of the Catastrophe",
+			"text": "You take 50% less damage and never flinch while it runs."
+		},
+		"wide": {
+			"name": "World Breaker",
+			"text": "It covers 30% more ground."
+		},
+		"linger": {
+			"name": "Aftershocks",
+			"text": "What it inflicts lasts 50% longer."
+		},
+		"stun": {
+			"name": "Ringing Ears",
+			"text": "Who it hits is stunned 10 frames longer."
+		},
+		"swift": {
+			"name": "Sudden Doom",
+			"text": "Starts and recovers faster."
+		},
+		"brutal": {
+			"name": "Cataclysmic",
+			"text": "Deals 20% more damage."
+		}
+	},
+	"res://data/supers/hail_of_knives.tres": {
+		"familiar": {
+			"name": "Knife Familiar",
+			"text": "A knife becomes a familiar that hunts the nearest enemy."
+		},
+		"mark": {
+			"name": "Pinned",
+			"text": "Marks who it hits: the party hits them 15% harder for 5 seconds."
+		},
+		"seek": {
+			"name": "Thrown True",
+			"text": "The knives home in on the nearest enemy."
+		},
+		"wave": {
+			"name": "Second Hail",
+			"text": "A second, lighter hail follows (60% damage)."
+		},
+		"wide": {
+			"name": "Wider Spread",
+			"text": "The hail covers 30% more ground."
+		},
+		"linger": {
+			"name": "Poisoned Edges",
+			"text": "What the knives inflict lasts 50% longer."
+		}
+	},
+	"res://data/supers/aegis_of_flame.tres": {
+		"mend": {
+			"name": "Cinder Mend",
+			"text": "It heals you as you cast it."
+		},
+		"hyperarmor": {
+			"name": "Unyielding Flame",
+			"text": "You take 50% less damage and never flinch while it runs."
+		},
+		"wide": {
+			"name": "Ring of Fire",
+			"text": "It covers 30% more ground."
+		},
+		"linger": {
+			"name": "Smolder",
+			"text": "What it inflicts lasts 50% longer."
+		},
+		"pull": {
+			"name": "Bonfire",
+			"text": "Enemies are drawn in instead of knocked away."
+		},
+		"stun": {
+			"name": "Singed",
+			"text": "Who it hits is stunned 10 frames longer."
+		}
+	},
+	"res://data/supers/singularity.tres": {
+		"wide": {
+			"name": "Event Horizon",
+			"text": "The black hole covers 30% more ground."
+		},
+		"status": {
+			"name": "Weighing Pull",
+			"text": "Who it hits is Slowed."
+		},
+		"stun": {
+			"name": "Crushing Gravity",
+			"text": "Who it hits is stunned 10 frames longer."
+		},
+		"swift": {
+			"name": "Collapse",
+			"text": "Starts and recovers faster."
+		},
+		"brutal": {
+			"name": "Dense Core",
+			"text": "Deals 20% more damage."
+		},
+		"lasting": {
+			"name": "Long Night",
+			"text": "The black hole stays open 40% longer."
+		}
+	}
+}

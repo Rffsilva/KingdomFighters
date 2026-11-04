@@ -10,6 +10,9 @@ extends SceneTree
 
 const CATALOG := "res://data/training_catalog.tres"
 const OUT := "res://data/super_modifiers.json"
+## Hand-written names and sentences (Super file -> modifier id -> {name, text}):
+## they replace the generator's shared ones.
+const NAMES := "res://data/super_modifier_names.json"
 const COUNT := 6
 ## The quests of the locked modifiers (section 11's pace: about 10, 20 and
 ## 30 minutes of using that Super).
@@ -37,14 +40,25 @@ const ELEMENT_STATUS := {
 func _init() -> void:
 	var catalog: TrainingCatalog = load(CATALOG)
 	var out := {}
+	var names := {}
+	if FileAccess.file_exists(NAMES):
+		names = JSON.parse_string(FileAccess.get_file_as_string(NAMES))
+	var renamed := 0
 	for a in catalog.supers:
 		if a == null:
 			continue
-		out[a.resource_path] = modifiers(a)
+		var list := modifiers(a)
+		var own: Dictionary = names.get(a.resource_path, {})
+		for m in list:
+			if own.has(m.id):
+				m.name = own[m.id].name
+				m.text = own[m.id].text
+				renamed += 1
+		out[a.resource_path] = list
 	var f := FileAccess.open(OUT, FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "\t", false) + "\n")
 	f.close()
-	print("Wrote %d Supers' modifiers to %s" % [out.size(), OUT])
+	print("Wrote %d Supers' modifiers to %s (%d hand named)" % [out.size(), OUT, renamed])
 	quit()
 
 
@@ -65,6 +79,10 @@ static func modifiers(a: ActionData) -> Array:
 	if a.requires_spirit > 0:
 		uniques.append([a.requires_spirit, {"id": "mend", "name": "Mending",
 			"text": "%s heals you as you cast it." % name, "fx": {"mend": 16}}])
+	if a.requires_intelligence > 0 and shot and not a.projectile.familiar and a.projectile.speed > 0 \
+			and a.projectile.motion == ProjectileData.Motion.STRAIGHT:
+		uniques.append([a.requires_intelligence, {"id": "familiar", "name": "Familiar",
+			"text": "%s's shot becomes a familiar that hunts the nearest enemy." % name, "fx": {"familiar": true}}])
 	uniques.sort_custom(func(x, y): return x[0] > y[0])
 	for u in uniques.slice(0, 2):
 		list.append(u[1])
@@ -72,6 +90,14 @@ static func modifiers(a: ActionData) -> Array:
 	if shot and a.projectile.motion == ProjectileData.Motion.STRAIGHT:
 		list.append({"id": "seek", "name": "Seeking", "text": "%s's shots home in on the nearest enemy." % name,
 			"fx": {"seek": true}})
+	if shot and a.projectile.speed == 0 and a.projectile.max_hits > 1 and a.projectile.burst_radius == 0 \
+			and a.projectile.motion == ProjectileData.Motion.STRAIGHT and not a.projectile.familiar:
+		list.append({"id": "follow", "name": "Following", "text": "%s's zone follows you instead of staying where it landed." % name,
+			"fx": {"follow": true}})
+	if shot and a.projectile.speed > 0 and not a.projectile.familiar and a.projectile.burst_radius == 0 \
+			and a.projectile.motion == ProjectileData.Motion.STRAIGHT:
+		list.append({"id": "wave", "name": "Twin wave", "text": "%s is cast again right after, for 60%% of the damage." % name,
+			"fx": {"wave": true}})
 	if a.area_radius > 0 or a.half_width > 0 or shot:
 		list.append({"id": "wide", "name": "Sweeping", "text": "%s covers 30%% more ground." % name, "fx": {"span": 30}})
 	if hits and a.hit_status == null:
@@ -109,6 +135,8 @@ static func modifiers(a: ActionData) -> Array:
 			"fx": {"refill": 50}})
 		list.append({"id": "unshaken", "name": "Unshaken", "text": "While %s's buff lasts, you have one more level of poise." % name,
 			"fx": {"buff_poise": 1}})
+	if list.size() < COUNT and a.active > 1:
+		list.append({"id": "lasting", "name": "Lasting", "text": "%s stays up 40%% longer." % name, "fx": {"lasting": 40}})
 	list = list.slice(0, COUNT)
 	for i in list.size():
 		if i >= COUNT - UNLOCKS.size():

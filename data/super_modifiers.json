@@ -25,11 +25,11 @@
 			}
 		},
 		{
-			"id": "wide",
-			"name": "Sweeping",
-			"text": "Super Fireball covers 30% more ground.",
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Super Fireball is cast again right after, for 60% of the damage.",
 			"fx": {
-				"span": 30
+				"wave": true
 			},
 			"unlock": {
 				"key": "super_use",
@@ -38,11 +38,11 @@
 			}
 		},
 		{
-			"id": "status",
-			"name": "Searing",
-			"text": "Super Fireball sets who it hits Burning.",
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Super Fireball covers 30% more ground.",
 			"fx": {
-				"set_status": "burning"
+				"span": 30
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -51,12 +51,11 @@
 			}
 		},
 		{
-			"id": "linger",
-			"name": "Lingering",
-			"text": "Super Fireball's shots and what it inflicts last 50% longer.",
+			"id": "status",
+			"name": "Searing",
+			"text": "Super Fireball sets who it hits Burning.",
 			"fx": {
-				"duration": 50,
-				"status": 50
+				"set_status": "burning"
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -214,11 +213,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Earthsplitter is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Earthsplitter covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -230,9 +242,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -241,19 +253,6 @@
 			"text": "Earthsplitter reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Earthsplitter pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -396,36 +395,35 @@
 	],
 	"res://data/supers/arcane_barrage.tres": [
 		{
+			"id": "familiar",
+			"name": "Spark Familiar",
+			"text": "The barrage's bolt becomes a familiar that hunts the nearest enemy.",
+			"fx": {
+				"familiar": true
+			}
+		},
+		{
 			"id": "seek",
-			"name": "Seeking",
-			"text": "Arcane Barrage's shots home in on the nearest enemy.",
+			"name": "Guided Bolts",
+			"text": "The bolts home in on the nearest enemy.",
 			"fx": {
 				"seek": true
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Second Volley",
+			"text": "A second, lighter volley follows right after (60% damage).",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
-			"name": "Sweeping",
-			"text": "Arcane Barrage covers 30% more ground.",
+			"name": "Open Fan",
+			"text": "The volley covers 30% more ground.",
 			"fx": {
 				"span": 30
-			}
-		},
-		{
-			"id": "status",
-			"name": "Weighing",
-			"text": "Arcane Barrage Slows who it hits.",
-			"fx": {
-				"set_status": "slowed"
-			}
-		},
-		{
-			"id": "linger",
-			"name": "Lingering",
-			"text": "Arcane Barrage's shots and what it inflicts last 50% longer.",
-			"fx": {
-				"duration": 50,
-				"status": 50
 			},
 			"unlock": {
 				"key": "super_use",
@@ -434,11 +432,11 @@
 			}
 		},
 		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Arcane Barrage reaches 30% farther.",
+			"id": "status",
+			"name": "Weighing Bolts",
+			"text": "The bolts Slow who they hit.",
 			"fx": {
-				"range": 30
+				"set_status": "slowed"
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -447,11 +445,12 @@
 			}
 		},
 		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Arcane Barrage hits is stunned 10 frames longer.",
+			"id": "linger",
+			"name": "Afterglow",
+			"text": "Bolts and Slow last 50% longer.",
 			"fx": {
-				"hitstun": 10
+				"duration": 50,
+				"status": 50
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -596,35 +595,34 @@
 	"res://data/supers/avalanche.tres": [
 		{
 			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Avalanche runs.",
+			"name": "Unstoppable Slide",
+			"text": "You take 50% less damage and never flinch while it runs.",
 			"fx": {
 				"hyperarmor": 50
 			}
 		},
 		{
 			"id": "seek",
-			"name": "Seeking",
-			"text": "Avalanche's shots home in on the nearest enemy.",
+			"name": "Rolling Hunt",
+			"text": "The rocks home in on the nearest enemy.",
 			"fx": {
 				"seek": true
 			}
 		},
 		{
-			"id": "wide",
-			"name": "Sweeping",
-			"text": "Avalanche covers 30% more ground.",
+			"id": "wave",
+			"name": "Second Slide",
+			"text": "A second, lighter avalanche follows (60% damage).",
 			"fx": {
-				"span": 30
+				"wave": true
 			}
 		},
 		{
-			"id": "linger",
-			"name": "Lingering",
-			"text": "Avalanche's shots and what it inflicts last 50% longer.",
+			"id": "wide",
+			"name": "Wall of Stone",
+			"text": "The avalanche covers 30% more ground.",
 			"fx": {
-				"duration": 50,
-				"status": 50
+				"span": 30
 			},
 			"unlock": {
 				"key": "super_use",
@@ -633,11 +631,12 @@
 			}
 		},
 		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Avalanche reaches 30% farther.",
+			"id": "linger",
+			"name": "Rubble",
+			"text": "The slide lasts 50% longer.",
 			"fx": {
-				"range": 30
+				"duration": 50,
+				"status": 50
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -646,11 +645,11 @@
 			}
 		},
 		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Avalanche pulls enemies in instead of knocking them away.",
+			"id": "far",
+			"name": "Down the Mountain",
+			"text": "The avalanche reaches 30% farther.",
 			"fx": {
-				"pull": true
+				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -727,6 +726,14 @@
 	],
 	"res://data/supers/prismatic_ray.tres": [
 		{
+			"id": "familiar",
+			"name": "Familiar",
+			"text": "Prismatic Ray's shot becomes a familiar that hunts the nearest enemy.",
+			"fx": {
+				"familiar": true
+			}
+		},
+		{
 			"id": "seek",
 			"name": "Seeking",
 			"text": "Prismatic Ray's shots home in on the nearest enemy.",
@@ -735,11 +742,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Prismatic Ray is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Prismatic Ray covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -749,27 +769,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Prismatic Ray reaches 30% farther.",
-			"fx": {
-				"range": 30
-			},
-			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Prismatic Ray pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -778,11 +777,11 @@
 			}
 		},
 		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Prismatic Ray hits is stunned 10 frames longer.",
+			"id": "far",
+			"name": "Far-reaching",
+			"text": "Prismatic Ray reaches 30% farther.",
 			"fx": {
-				"hitstun": 10
+				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -991,32 +990,32 @@
 	"res://data/supers/aegis_of_flame.tres": [
 		{
 			"id": "mend",
-			"name": "Mending",
-			"text": "Aegis of Flame heals you as you cast it.",
+			"name": "Cinder Mend",
+			"text": "It heals you as you cast it.",
 			"fx": {
 				"mend": 16
 			}
 		},
 		{
 			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Aegis of Flame runs.",
+			"name": "Unyielding Flame",
+			"text": "You take 50% less damage and never flinch while it runs.",
 			"fx": {
 				"hyperarmor": 50
 			}
 		},
 		{
 			"id": "wide",
-			"name": "Sweeping",
-			"text": "Aegis of Flame covers 30% more ground.",
+			"name": "Ring of Fire",
+			"text": "It covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
 		},
 		{
 			"id": "linger",
-			"name": "Lingering",
-			"text": "Aegis of Flame's shots and what it inflicts last 50% longer.",
+			"name": "Smolder",
+			"text": "What it inflicts lasts 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -1029,8 +1028,8 @@
 		},
 		{
 			"id": "pull",
-			"name": "Drawing",
-			"text": "Aegis of Flame pulls enemies in instead of knocking them away.",
+			"name": "Bonfire",
+			"text": "Enemies are drawn in instead of knocked away.",
 			"fx": {
 				"pull": true
 			},
@@ -1042,8 +1041,8 @@
 		},
 		{
 			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Aegis of Flame hits is stunned 10 frames longer.",
+			"name": "Singed",
+			"text": "Who it hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -1080,6 +1079,19 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Cleansing Fire is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Cleansing Fire covers 30% more ground.",
@@ -1087,9 +1099,9 @@
 				"span": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -1099,19 +1111,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Cleansing Fire reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1211,6 +1210,19 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Axe Storm is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Axe Storm covers 30% more ground.",
@@ -1218,9 +1230,9 @@
 				"span": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -1230,19 +1242,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Axe Storm reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1407,6 +1406,19 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Sunfall Palm is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Sunfall Palm covers 30% more ground.",
@@ -1414,9 +1426,9 @@
 				"span": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -1426,19 +1438,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Sunfall Palm reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1539,6 +1538,19 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Gale of the Ninth Heaven is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Gale of the Ninth Heaven covers 30% more ground.",
@@ -1546,9 +1558,9 @@
 				"span": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -1558,19 +1570,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Gale of the Ninth Heaven reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1861,11 +1860,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Bolt Storm is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Bolt Storm covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -1877,9 +1889,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -1888,19 +1900,6 @@
 			"text": "Bolt Storm reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Bolt Storm pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -1927,11 +1926,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Twin Fangs is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Twin Fangs covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -1942,9 +1954,9 @@
 				"set_status": "bleeding"
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -1956,19 +1968,6 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Twin Fangs reaches 30% farther.",
-			"fx": {
-				"range": 30
-			},
-			"unlock": {
 				"key": "super_boss",
 				"count": 1,
 				"text": "Land it on a boss"
@@ -1978,35 +1977,34 @@
 	"res://data/supers/arrow_storm.tres": [
 		{
 			"id": "mark",
-			"name": "Marking",
-			"text": "Arrow Storm Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+			"name": "Hunter's Quarry",
+			"text": "The storm Marks who it strikes: the party hits them 15% harder for 5 seconds.",
 			"fx": {
 				"mark": 15
 			}
 		},
 		{
 			"id": "seek",
-			"name": "Seeking",
-			"text": "Arrow Storm's shots home in on the nearest enemy.",
+			"name": "Heat-seeking Rain",
+			"text": "Every arrow turns toward the nearest enemy.",
 			"fx": {
 				"seek": true
 			}
 		},
 		{
-			"id": "wide",
-			"name": "Sweeping",
-			"text": "Arrow Storm covers 30% more ground.",
+			"id": "follow",
+			"name": "The Rain Follows",
+			"text": "The rain of arrows moves with you instead of staying where it fell.",
 			"fx": {
-				"span": 30
+				"follow": true
 			}
 		},
 		{
-			"id": "linger",
-			"name": "Lingering",
-			"text": "Arrow Storm's shots and what it inflicts last 50% longer.",
+			"id": "wide",
+			"name": "Bigger Sky",
+			"text": "The storm covers 30% more ground.",
 			"fx": {
-				"duration": 50,
-				"status": 50
+				"span": 30
 			},
 			"unlock": {
 				"key": "super_use",
@@ -2015,11 +2013,12 @@
 			}
 		},
 		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Arrow Storm reaches 30% farther.",
+			"id": "linger",
+			"name": "Long Fall",
+			"text": "Arrows keep falling and what they inflict lasts 50% longer.",
 			"fx": {
-				"range": 30
+				"duration": 50,
+				"status": 50
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -2028,11 +2027,11 @@
 			}
 		},
 		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Arrow Storm hits is stunned 10 frames longer.",
+			"id": "far",
+			"name": "Over the Horizon",
+			"text": "The storm lands 30% farther away.",
 			"fx": {
-				"hitstun": 10
+				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -2059,11 +2058,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Gale Arrow is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Gale Arrow covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -2075,9 +2087,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -2086,19 +2098,6 @@
 			"text": "Gale Arrow reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Gale Arrow pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -2191,11 +2190,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Ray of Absolution is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Ray of Absolution covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -2207,9 +2219,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -2218,19 +2230,6 @@
 			"text": "Ray of Absolution reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Ray of Absolution pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -2506,6 +2505,14 @@
 	],
 	"res://data/supers/thousand_verses.tres": [
 		{
+			"id": "familiar",
+			"name": "Familiar",
+			"text": "Thousand Verses's shot becomes a familiar that hunts the nearest enemy.",
+			"fx": {
+				"familiar": true
+			}
+		},
+		{
 			"id": "mend",
 			"name": "Mending",
 			"text": "Thousand Verses heals you as you cast it.",
@@ -2522,11 +2529,29 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Thousand Verses is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Thousand Verses covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -2536,32 +2561,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Thousand Verses reaches 30% farther.",
-			"fx": {
-				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Thousand Verses pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -2654,11 +2653,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Sigil of Judgment's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Sigil of Judgment covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -2670,9 +2682,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -2681,19 +2693,6 @@
 			"text": "Sigil of Judgment reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Sigil of Judgment hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -2854,11 +2853,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Strangling Briars's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Strangling Briars covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -2870,9 +2882,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -2883,19 +2895,6 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Strangling Briars hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
-			},
-			"unlock": {
 				"key": "super_boss",
 				"count": 1,
 				"text": "Land it on a boss"
@@ -2903,6 +2902,14 @@
 		}
 	],
 	"res://data/supers/spirit_stampede.tres": [
+		{
+			"id": "familiar",
+			"name": "Familiar",
+			"text": "Spirit Stampede's shot becomes a familiar that hunts the nearest enemy.",
+			"fx": {
+				"familiar": true
+			}
+		},
 		{
 			"id": "hyperarmor",
 			"name": "Unstoppable",
@@ -2920,11 +2927,29 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Spirit Stampede is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Spirit Stampede covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -2934,32 +2959,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Spirit Stampede reaches 30% farther.",
-			"fx": {
-				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Spirit Stampede pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -3102,36 +3101,35 @@
 	],
 	"res://data/supers/hail_of_knives.tres": [
 		{
+			"id": "familiar",
+			"name": "Knife Familiar",
+			"text": "A knife becomes a familiar that hunts the nearest enemy.",
+			"fx": {
+				"familiar": true
+			}
+		},
+		{
 			"id": "mark",
-			"name": "Marking",
-			"text": "Hail of Knives Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+			"name": "Pinned",
+			"text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
 			"fx": {
 				"mark": 15
 			}
 		},
 		{
 			"id": "seek",
-			"name": "Seeking",
-			"text": "Hail of Knives's shots home in on the nearest enemy.",
+			"name": "Thrown True",
+			"text": "The knives home in on the nearest enemy.",
 			"fx": {
 				"seek": true
 			}
 		},
 		{
-			"id": "wide",
-			"name": "Sweeping",
-			"text": "Hail of Knives covers 30% more ground.",
+			"id": "wave",
+			"name": "Second Hail",
+			"text": "A second, lighter hail follows (60% damage).",
 			"fx": {
-				"span": 30
-			}
-		},
-		{
-			"id": "linger",
-			"name": "Lingering",
-			"text": "Hail of Knives's shots and what it inflicts last 50% longer.",
-			"fx": {
-				"duration": 50,
-				"status": 50
+				"wave": true
 			},
 			"unlock": {
 				"key": "super_use",
@@ -3140,11 +3138,11 @@
 			}
 		},
 		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Hail of Knives reaches 30% farther.",
+			"id": "wide",
+			"name": "Wider Spread",
+			"text": "The hail covers 30% more ground.",
 			"fx": {
-				"range": 30
+				"span": 30
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -3153,11 +3151,12 @@
 			}
 		},
 		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Hail of Knives pulls enemies in instead of knocking them away.",
+			"id": "linger",
+			"name": "Poisoned Edges",
+			"text": "What the knives inflict lasts 50% longer.",
 			"fx": {
-				"pull": true
+				"duration": 50,
+				"status": 50
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -3234,6 +3233,14 @@
 	],
 	"res://data/supers/winter_moon.tres": [
 		{
+			"id": "familiar",
+			"name": "Familiar",
+			"text": "Winter Moon's shot becomes a familiar that hunts the nearest enemy.",
+			"fx": {
+				"familiar": true
+			}
+		},
+		{
 			"id": "mark",
 			"name": "Marking",
 			"text": "Winter Moon Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
@@ -3250,11 +3257,29 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Winter Moon is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Winter Moon covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -3264,32 +3289,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Winter Moon reaches 30% farther.",
-			"fx": {
-				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Winter Moon pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -3374,6 +3373,14 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Lion's Roar is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Lion's Roar covers 30% more ground.",
@@ -3388,6 +3395,11 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -3398,9 +3410,9 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -3409,19 +3421,6 @@
 			"text": "Lion's Roar pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Lion's Roar hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -3507,6 +3506,14 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Spirit Cannon is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Spirit Cannon covers 30% more ground.",
@@ -3521,6 +3528,11 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -3531,9 +3543,9 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -3542,19 +3554,6 @@
 			"text": "Spirit Cannon pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Spirit Cannon hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -3913,11 +3912,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Seraph's Wrath's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Seraph's Wrath covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -3929,9 +3941,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -3940,19 +3952,6 @@
 			"text": "Seraph's Wrath reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Seraph's Wrath pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -3979,11 +3978,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Chain of Heaven is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Chain of Heaven covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -3995,9 +4007,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -4006,19 +4018,6 @@
 			"text": "Chain of Heaven reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Chain of Heaven hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -4236,6 +4235,14 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Moonless Night's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Moonless Night covers 30% more ground.",
@@ -4250,6 +4257,11 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -4260,9 +4272,9 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -4271,20 +4283,6 @@
 			"text": "Who Moonless Night hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "swift",
-			"name": "Swift",
-			"text": "Moonless Night starts and recovers faster.",
-			"fx": {
-				"startup": -3,
-				"recovery": -5
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -4378,11 +4376,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Hunting Wires is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Hunting Wires covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -4394,9 +4405,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -4405,19 +4416,6 @@
 			"text": "Hunting Wires reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Hunting Wires hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -4501,6 +4499,14 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Frozen Hour's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Frozen Hour covers 30% more ground.",
@@ -4515,6 +4521,11 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -4525,9 +4536,9 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -4536,20 +4547,6 @@
 			"text": "Who Frozen Hour hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "swift",
-			"name": "Swift",
-			"text": "Frozen Hour starts and recovers faster.",
-			"fx": {
-				"startup": -3,
-				"recovery": -5
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -4839,11 +4836,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Tectonic Slam is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Tectonic Slam covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -4855,9 +4865,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -4866,19 +4876,6 @@
 			"text": "Tectonic Slam reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Tectonic Slam pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -5235,11 +5232,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Ragnarok Cleave is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Ragnarok Cleave covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -5251,9 +5261,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -5262,19 +5272,6 @@
 			"text": "Ragnarok Cleave reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Ragnarok Cleave pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -5301,11 +5298,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Hallowed Circle's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Hallowed Circle covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -5317,9 +5327,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -5328,19 +5338,6 @@
 			"text": "Hallowed Circle reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Hallowed Circle pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -5564,11 +5561,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Rain of Light's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Rain of Light covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -5580,9 +5590,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -5591,19 +5601,6 @@
 			"text": "Rain of Light reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Rain of Light pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -5763,11 +5760,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Heaven's Gate's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Heaven's Gate covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -5779,9 +5789,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -5790,19 +5800,6 @@
 			"text": "Heaven's Gate reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Heaven's Gate hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -5961,11 +5958,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Sacred Flames's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Sacred Flames covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -5977,9 +5987,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -5988,19 +5998,6 @@
 			"text": "Sacred Flames reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Sacred Flames pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -6158,11 +6155,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Rapture's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Rapture covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -6174,9 +6184,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -6185,19 +6195,6 @@
 			"text": "Rapture reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Rapture hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -6298,6 +6295,19 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Dawn of the Crusade is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Dawn of the Crusade covers 30% more ground.",
@@ -6305,9 +6315,9 @@
 				"span": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -6317,19 +6327,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Dawn of the Crusade reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -6489,11 +6486,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Earthshaper is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Earthshaper covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -6505,9 +6515,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -6516,19 +6526,6 @@
 			"text": "Earthshaper reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Earthshaper pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -6614,6 +6611,14 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Hurricane's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Hurricane covers 30% more ground.",
@@ -6628,6 +6633,11 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -6638,9 +6648,9 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -6649,20 +6659,6 @@
 			"text": "Who Hurricane hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "swift",
-			"name": "Swift",
-			"text": "Hurricane starts and recovers faster.",
-			"fx": {
-				"startup": -4,
-				"recovery": -5
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -6953,11 +6949,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Rain of Spears's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Rain of Spears covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -6969,9 +6978,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -6980,19 +6989,6 @@
 			"text": "Rain of Spears reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Rain of Spears pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -7019,11 +7015,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Lion Tamer is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Lion Tamer covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -7035,9 +7044,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -7046,19 +7055,6 @@
 			"text": "Lion Tamer reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Lion Tamer hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -7218,11 +7214,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Net and Trident is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Net and Trident covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -7234,9 +7243,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -7245,19 +7254,6 @@
 			"text": "Net and Trident reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Net and Trident hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -7480,11 +7476,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Moon Reaver is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Moon Reaver covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -7495,9 +7504,9 @@
 				"set_status": "staggered"
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -7507,19 +7516,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Moon Reaver reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -7546,11 +7542,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Temple of Dawn's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Temple of Dawn covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -7562,9 +7571,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -7573,19 +7582,6 @@
 			"text": "Temple of Dawn reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Temple of Dawn pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -7663,35 +7659,34 @@
 	"res://data/supers/heavens_thunder.tres": [
 		{
 			"id": "mend",
-			"name": "Mending",
-			"text": "Heaven's Thunder heals you as you cast it.",
+			"name": "Merciful Thunder",
+			"text": "The storm heals you as you call it.",
 			"fx": {
 				"mend": 16
 			}
 		},
 		{
 			"id": "seek",
-			"name": "Seeking",
-			"text": "Heaven's Thunder's shots home in on the nearest enemy.",
+			"name": "Chosen Targets",
+			"text": "Bolts strike the nearest enemy.",
 			"fx": {
 				"seek": true
 			}
 		},
 		{
-			"id": "wide",
-			"name": "Sweeping",
-			"text": "Heaven's Thunder covers 30% more ground.",
+			"id": "follow",
+			"name": "Storm at Your Side",
+			"text": "The thunderhead follows you.",
 			"fx": {
-				"span": 30
+				"follow": true
 			}
 		},
 		{
-			"id": "linger",
-			"name": "Lingering",
-			"text": "Heaven's Thunder's shots and what it inflicts last 50% longer.",
+			"id": "wide",
+			"name": "Sky Wide",
+			"text": "The storm covers 30% more ground.",
 			"fx": {
-				"duration": 50,
-				"status": 50
+				"span": 30
 			},
 			"unlock": {
 				"key": "super_use",
@@ -7700,11 +7695,12 @@
 			}
 		},
 		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Heaven's Thunder reaches 30% farther.",
+			"id": "linger",
+			"name": "Rolling Thunder",
+			"text": "The storm lasts 50% longer.",
 			"fx": {
-				"range": 30
+				"duration": 50,
+				"status": 50
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -7713,11 +7709,11 @@
 			}
 		},
 		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Heaven's Thunder hits is stunned 10 frames longer.",
+			"id": "far",
+			"name": "Distant Storm",
+			"text": "The storm gathers 30% farther away.",
 			"fx": {
-				"hitstun": 10
+				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -8006,11 +8002,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Arrow Storm's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Arrow Storm covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -8022,9 +8031,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -8033,19 +8042,6 @@
 			"text": "Arrow Storm reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Arrow Storm pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -8072,11 +8068,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Hunter's Verdict is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Hunter's Verdict covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -8087,9 +8096,9 @@
 				"set_status": "bleeding"
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -8099,19 +8108,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Hunter's Verdict reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -8270,11 +8266,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Ballista Shot is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Ballista Shot covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -8286,9 +8295,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -8297,19 +8306,6 @@
 			"text": "Ballista Shot reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Ballista Shot pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -8536,11 +8532,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Perfect Kill is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Perfect Kill covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -8552,9 +8561,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -8563,19 +8572,6 @@
 			"text": "Perfect Kill reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Perfect Kill pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -8728,6 +8724,14 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Bullet Hell's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Bullet Hell covers 30% more ground.",
@@ -8741,6 +8745,11 @@
 			"text": "Bullet Hell Slows who it hits.",
 			"fx": {
 				"set_status": "slowed"
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -8752,9 +8761,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -8763,19 +8772,6 @@
 			"text": "Bullet Hell reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Bullet Hell pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -8802,11 +8798,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Sanctum Circle's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Sanctum Circle covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -8818,9 +8827,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -8829,19 +8838,6 @@
 			"text": "Sanctum Circle reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Sanctum Circle pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -8935,11 +8931,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Last Rites's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Last Rites covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -8951,9 +8960,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -8962,19 +8971,6 @@
 			"text": "Last Rites reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Last Rites hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -9059,6 +9055,14 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Stop the Clock's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Stop the Clock covers 30% more ground.",
@@ -9073,6 +9077,11 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -9083,9 +9092,9 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -9094,20 +9103,6 @@
 			"text": "Who Stop the Clock hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "swift",
-			"name": "Swift",
-			"text": "Stop the Clock starts and recovers faster.",
-			"fx": {
-				"startup": -2,
-				"recovery": -5
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -9134,11 +9129,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Apocrypha's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Apocrypha covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -9150,9 +9158,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -9161,19 +9169,6 @@
 			"text": "Apocrypha reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Apocrypha pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -9185,16 +9180,16 @@
 	"res://data/supers/fire_carpet.tres": [
 		{
 			"id": "wide",
-			"name": "Sweeping",
-			"text": "Fire Carpet covers 30% more ground.",
+			"name": "Wider Blaze",
+			"text": "The carpet of fire is 30% wider.",
 			"fx": {
 				"span": 30
 			}
 		},
 		{
 			"id": "linger",
-			"name": "Lingering",
-			"text": "Fire Carpet's shots and what it inflicts last 50% longer.",
+			"name": "Slow Burn",
+			"text": "The flames and the Burning last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -9202,16 +9197,16 @@
 		},
 		{
 			"id": "far",
-			"name": "Far-reaching",
-			"text": "Fire Carpet reaches 30% farther.",
+			"name": "Long Road",
+			"text": "You rush 30% farther, laying more fire.",
 			"fx": {
 				"range": 30
 			}
 		},
 		{
 			"id": "pull",
-			"name": "Drawing",
-			"text": "Fire Carpet pulls enemies in instead of knocking them away.",
+			"name": "Draft of Embers",
+			"text": "Burning enemies are drawn in instead of knocked away.",
 			"fx": {
 				"pull": true
 			},
@@ -9223,8 +9218,8 @@
 		},
 		{
 			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Fire Carpet hits is stunned 10 frames longer.",
+			"name": "Scorched Nerves",
+			"text": "Who it hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -9236,8 +9231,8 @@
 		},
 		{
 			"id": "swift",
-			"name": "Swift",
-			"text": "Fire Carpet starts and recovers faster.",
+			"name": "Quick Spark",
+			"text": "Starts and recovers faster.",
 			"fx": {
 				"startup": -2,
 				"recovery": -4
@@ -9325,6 +9320,14 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Blizzard's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Blizzard covers 30% more ground.",
@@ -9339,6 +9342,11 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -9349,9 +9357,9 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -9360,19 +9368,6 @@
 			"text": "Blizzard pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Blizzard hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -9451,35 +9446,35 @@
 	"res://data/supers/grand_meteor.tres": [
 		{
 			"id": "seek",
-			"name": "Seeking",
-			"text": "Grand Meteor's shots home in on the nearest enemy.",
+			"name": "Falling Star",
+			"text": "The meteor lands on the nearest enemy.",
 			"fx": {
 				"seek": true
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Crater Walker",
+			"text": "The impact zone follows you instead of staying behind.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
-			"name": "Sweeping",
-			"text": "Grand Meteor covers 30% more ground.",
+			"name": "Bigger Rock",
+			"text": "The impact covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
 		},
 		{
 			"id": "linger",
-			"name": "Lingering",
-			"text": "Grand Meteor's shots and what it inflicts last 50% longer.",
+			"name": "Burning Crater",
+			"text": "The crater and what it inflicts last 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Grand Meteor reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_use",
@@ -9488,11 +9483,11 @@
 			}
 		},
 		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Grand Meteor pulls enemies in instead of knocking them away.",
+			"id": "far",
+			"name": "Deep Space",
+			"text": "It lands 30% farther away.",
 			"fx": {
-				"pull": true
+				"range": 30
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -9501,11 +9496,11 @@
 			}
 		},
 		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Grand Meteor hits is stunned 10 frames longer.",
+			"id": "pull",
+			"name": "Gravity Well",
+			"text": "Enemies are pulled toward the crater.",
 			"fx": {
-				"hitstun": 10
+				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -9583,6 +9578,14 @@
 	],
 	"res://data/supers/hyperbeam.tres": [
 		{
+			"id": "familiar",
+			"name": "Familiar",
+			"text": "Hyper Beam's shot becomes a familiar that hunts the nearest enemy.",
+			"fx": {
+				"familiar": true
+			}
+		},
+		{
 			"id": "seek",
 			"name": "Seeking",
 			"text": "Hyper Beam's shots home in on the nearest enemy.",
@@ -9591,11 +9594,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Hyper Beam is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Hyper Beam covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -9604,6 +9620,11 @@
 			"text": "Hyper Beam Slows who it hits.",
 			"fx": {
 				"set_status": "slowed"
+			},
+			"unlock": {
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -9613,32 +9634,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Hyper Beam reaches 30% farther.",
-			"fx": {
-				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Hyper Beam pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -10181,32 +10176,32 @@
 	"res://data/supers/singularity.tres": [
 		{
 			"id": "wide",
-			"name": "Sweeping",
-			"text": "Singularity covers 30% more ground.",
+			"name": "Event Horizon",
+			"text": "The black hole covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
 		},
 		{
 			"id": "status",
-			"name": "Weighing",
-			"text": "Singularity Slows who it hits.",
+			"name": "Weighing Pull",
+			"text": "Who it hits is Slowed.",
 			"fx": {
 				"set_status": "slowed"
 			}
 		},
 		{
 			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Singularity hits is stunned 10 frames longer.",
+			"name": "Crushing Gravity",
+			"text": "Who it hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			}
 		},
 		{
 			"id": "swift",
-			"name": "Swift",
-			"text": "Singularity starts and recovers faster.",
+			"name": "Collapse",
+			"text": "Starts and recovers faster.",
 			"fx": {
 				"startup": -3,
 				"recovery": -3
@@ -10219,8 +10214,8 @@
 		},
 		{
 			"id": "brutal",
-			"name": "Brutal",
-			"text": "Singularity deals 20% more damage.",
+			"name": "Dense Core",
+			"text": "Deals 20% more damage.",
 			"fx": {
 				"damage": 20
 			},
@@ -10228,6 +10223,19 @@
 				"key": "super_kill",
 				"count": 15,
 				"text": "Defeat 15 enemies with it"
+			}
+		},
+		{
+			"id": "lasting",
+			"name": "Long Night",
+			"text": "The black hole stays open 40% longer.",
+			"fx": {
+				"lasting": 40
+			},
+			"unlock": {
+				"key": "super_boss",
+				"count": 1,
+				"text": "Land it on a boss"
 			}
 		}
 	],
@@ -10301,24 +10309,24 @@
 	"res://data/supers/cataclysm.tres": [
 		{
 			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Cataclysm runs.",
+			"name": "Eye of the Catastrophe",
+			"text": "You take 50% less damage and never flinch while it runs.",
 			"fx": {
 				"hyperarmor": 50
 			}
 		},
 		{
 			"id": "wide",
-			"name": "Sweeping",
-			"text": "Cataclysm covers 30% more ground.",
+			"name": "World Breaker",
+			"text": "It covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
 		},
 		{
 			"id": "linger",
-			"name": "Lingering",
-			"text": "Cataclysm's shots and what it inflicts last 50% longer.",
+			"name": "Aftershocks",
+			"text": "What it inflicts lasts 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -10326,8 +10334,8 @@
 		},
 		{
 			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Cataclysm hits is stunned 10 frames longer.",
+			"name": "Ringing Ears",
+			"text": "Who it hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -10339,8 +10347,8 @@
 		},
 		{
 			"id": "swift",
-			"name": "Swift",
-			"text": "Cataclysm starts and recovers faster.",
+			"name": "Sudden Doom",
+			"text": "Starts and recovers faster.",
 			"fx": {
 				"startup": -3,
 				"recovery": -5
@@ -10353,8 +10361,8 @@
 		},
 		{
 			"id": "brutal",
-			"name": "Brutal",
-			"text": "Cataclysm deals 20% more damage.",
+			"name": "Cataclysmic",
+			"text": "Deals 20% more damage.",
 			"fx": {
 				"damage": 20
 			},
@@ -10591,6 +10599,19 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Sunfall's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Sunfall covers 30% more ground.",
@@ -10598,9 +10619,9 @@
 				"span": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -10610,19 +10631,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Sunfall reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -10722,6 +10730,19 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Pollice Verso is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Pollice Verso covers 30% more ground.",
@@ -10729,9 +10750,9 @@
 				"span": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -10741,19 +10762,6 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "far",
-			"name": "Far-reaching",
-			"text": "Pollice Verso reaches 30% farther.",
-			"fx": {
-				"range": 30
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -10978,11 +10986,24 @@
 			}
 		},
 		{
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Deadeye is cast again right after, for 60% of the damage.",
+			"fx": {
+				"wave": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Deadeye covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -10994,9 +11015,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -11005,19 +11026,6 @@
 			"text": "Deadeye reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Deadeye pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -11044,11 +11052,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Arrow Eclipse's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Arrow Eclipse covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -11060,9 +11081,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -11071,19 +11092,6 @@
 			"text": "Arrow Eclipse reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Arrow Eclipse hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -11177,11 +11185,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Heaven's Verdict's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Heaven's Verdict covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -11193,9 +11214,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -11204,19 +11225,6 @@
 			"text": "Heaven's Verdict reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Heaven's Verdict hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -11310,11 +11318,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "The Forbidden Chapter's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "The Forbidden Chapter covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -11326,9 +11347,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -11337,19 +11358,6 @@
 			"text": "The Forbidden Chapter reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who The Forbidden Chapter hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -11629,24 +11637,24 @@
 	"res://data/supers/absolute_zero.tres": [
 		{
 			"id": "mark",
-			"name": "Marking",
-			"text": "Absolute Zero Marks who it hits: the whole party hits them 15% harder for 5 seconds.",
+			"name": "Frozen Target",
+			"text": "Marks who it hits: the party hits them 15% harder for 5 seconds.",
 			"fx": {
 				"mark": 15
 			}
 		},
 		{
 			"id": "wide",
-			"name": "Sweeping",
-			"text": "Absolute Zero covers 30% more ground.",
+			"name": "Cold Snap",
+			"text": "The freeze covers 30% more ground.",
 			"fx": {
 				"span": 30
 			}
 		},
 		{
 			"id": "linger",
-			"name": "Lingering",
-			"text": "Absolute Zero's shots and what it inflicts last 50% longer.",
+			"name": "Deep Freeze",
+			"text": "What it inflicts lasts 50% longer.",
 			"fx": {
 				"duration": 50,
 				"status": 50
@@ -11654,8 +11662,8 @@
 		},
 		{
 			"id": "pull",
-			"name": "Drawing",
-			"text": "Absolute Zero pulls enemies in instead of knocking them away.",
+			"name": "Implosion",
+			"text": "Enemies are drawn in instead of knocked away.",
 			"fx": {
 				"pull": true
 			},
@@ -11667,8 +11675,8 @@
 		},
 		{
 			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Absolute Zero hits is stunned 10 frames longer.",
+			"name": "Brittle",
+			"text": "Who it hits is stunned 10 frames longer.",
 			"fx": {
 				"hitstun": 10
 			},
@@ -11680,8 +11688,8 @@
 		},
 		{
 			"id": "swift",
-			"name": "Swift",
-			"text": "Absolute Zero starts and recovers faster.",
+			"name": "Flash Freeze",
+			"text": "Starts and recovers faster.",
 			"fx": {
 				"startup": -2,
 				"recovery": -3
@@ -12311,11 +12319,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Eclipse's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Eclipse covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -12327,9 +12348,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -12338,19 +12359,6 @@
 			"text": "Eclipse reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Eclipse hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -12574,11 +12582,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Sanctuary's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Sanctuary covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -12590,9 +12611,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -12601,19 +12622,6 @@
 			"text": "Sanctuary reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Sanctuary pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -12838,11 +12846,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Holy Inferno's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Holy Inferno covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -12854,9 +12875,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -12865,19 +12886,6 @@
 			"text": "Holy Inferno reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Holy Inferno pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -13236,11 +13244,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Hunt of the Beasts's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Hunt of the Beasts covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -13252,9 +13273,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -13263,19 +13284,6 @@
 			"text": "Hunt of the Beasts reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "pull",
-			"name": "Drawing",
-			"text": "Hunt of the Beasts pulls enemies in instead of knocking them away.",
-			"fx": {
-				"pull": true
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -13310,11 +13318,11 @@
 			}
 		},
 		{
-			"id": "wide",
-			"name": "Sweeping",
-			"text": "Ave Imperator covers 30% more ground.",
+			"id": "wave",
+			"name": "Twin wave",
+			"text": "Ave Imperator is cast again right after, for 60% of the damage.",
 			"fx": {
-				"span": 30
+				"wave": true
 			},
 			"unlock": {
 				"key": "super_use",
@@ -13323,11 +13331,11 @@
 			}
 		},
 		{
-			"id": "status",
-			"name": "Rending",
-			"text": "Ave Imperator makes who it hits Bleed.",
+			"id": "wide",
+			"name": "Sweeping",
+			"text": "Ave Imperator covers 30% more ground.",
 			"fx": {
-				"set_status": "bleeding"
+				"span": 30
 			},
 			"unlock": {
 				"key": "super_kill",
@@ -13336,12 +13344,11 @@
 			}
 		},
 		{
-			"id": "linger",
-			"name": "Lingering",
-			"text": "Ave Imperator's shots and what it inflicts last 50% longer.",
+			"id": "status",
+			"name": "Rending",
+			"text": "Ave Imperator makes who it hits Bleed.",
 			"fx": {
-				"duration": 50,
-				"status": 50
+				"set_status": "bleeding"
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -13832,11 +13839,24 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Revelation's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Revelation covers 30% more ground.",
 			"fx": {
 				"span": 30
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -13848,9 +13868,9 @@
 				"status": 50
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -13859,19 +13879,6 @@
 			"text": "Revelation reaches 30% farther.",
 			"fx": {
 				"range": 30
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Revelation hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
@@ -13956,6 +13963,14 @@
 			}
 		},
 		{
+			"id": "follow",
+			"name": "Following",
+			"text": "Sea of Flames's zone follows you instead of staying where it landed.",
+			"fx": {
+				"follow": true
+			}
+		},
+		{
 			"id": "wide",
 			"name": "Sweeping",
 			"text": "Sea of Flames covers 30% more ground.",
@@ -13970,6 +13985,11 @@
 			"fx": {
 				"duration": 50,
 				"status": 50
+			},
+			"unlock": {
+				"key": "super_use",
+				"count": 5,
+				"text": "Use it 5 times"
 			}
 		},
 		{
@@ -13980,9 +14000,9 @@
 				"range": 30
 			},
 			"unlock": {
-				"key": "super_use",
-				"count": 5,
-				"text": "Use it 5 times"
+				"key": "super_kill",
+				"count": 15,
+				"text": "Defeat 15 enemies with it"
 			}
 		},
 		{
@@ -13991,19 +14011,6 @@
 			"text": "Sea of Flames pulls enemies in instead of knocking them away.",
 			"fx": {
 				"pull": true
-			},
-			"unlock": {
-				"key": "super_kill",
-				"count": 15,
-				"text": "Defeat 15 enemies with it"
-			}
-		},
-		{
-			"id": "stun",
-			"name": "Stunning",
-			"text": "Who Sea of Flames hits is stunned 10 frames longer.",
-			"fx": {
-				"hitstun": 10
 			},
 			"unlock": {
 				"key": "super_boss",
