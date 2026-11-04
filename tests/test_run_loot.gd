@@ -14,7 +14,7 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_queue()
 	_test_gate_rise()
-	_test_courtyard.call_deferred()
+	_test_summary_focus.call_deferred()
 
 
 func _check(ok: bool, what: String) -> void:
@@ -42,6 +42,38 @@ func _test_gate_rise() -> void:
 	_check(painter.gate_rise(painter.OPEN_TICKS / 2) > 0.5, "...rising fast first and easing out")
 	for key in ["prop_exit_pillar", "prop_exit_lintel"]:
 		_check(TerrainArt.texture(key) != null and TerrainArt.PROP_ANCHORS.has(key), key + " is a prop with an anchor")
+
+
+## The summary opens on Continue, so Interact (E / Enter / A) leaves at once,
+## and the tiles stay a step up for the pad.
+func _test_summary_focus() -> void:
+	var summary = preload("res://scripts/game/chest_reveal.gd").new()
+	root.add_child(summary)
+	var loot := ChestLoot.new()
+	loot.jewels = [2, 1, 0]
+	loot.gold = 7
+	summary.show_loot(loot, {"stored": [], "sold": [], "gold": 7}, 100, 0)
+	await process_frame
+	var focused: Control = summary.get_viewport().gui_get_focus_owner()
+	_check(focused is Button and (focused as Button).text == "Continue", "the loot summary opens with Continue focused")
+	var tiles := summary.find_children("*", "", true, false).filter(func(n): return n is ItemTile)
+	_check(tiles.size() == 2, "...over a tile per kind of jewel")
+	_check(tiles.all(func(t): return t.focus_mode != Control.FOCUS_NONE), "...that the pad can still reach")
+	var closed := [false]
+	summary.closed.connect(func(): closed[0] = true)
+	var press := InputEventAction.new()
+	press.action = &"ui_accept"
+	press.pressed = true
+	Input.parse_input_event(press)
+	await process_frame
+	var release := InputEventAction.new()
+	release.action = &"ui_accept"
+	Input.parse_input_event(release)
+	await process_frame
+	await process_frame
+	_check(closed[0] and not summary.visible, "...and the first Interact press continues")
+	summary.queue_free()
+	_test_courtyard()
 
 
 func _test_courtyard() -> void:
