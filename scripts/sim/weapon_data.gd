@@ -59,6 +59,8 @@ enum OffHand { NONE, SHIELD, SEAL, CATALYST, BUCKLER }
 @export var gems: Array[int] = []
 @export var gear_level := 0
 @export var source_path := ""
+## Boss unique (docs/design/boss-uniques.md): the UniqueData id this piece is, empty for a normal piece.
+@export var unique_id: StringName = &""
 
 ## The weapon's one stat scaling (decided 2026-10-16): it converts the
 ## wielder's stats into Power, which scales all its attacks and Skills (see

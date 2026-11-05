@@ -94,7 +94,7 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 
 func _test_table() -> void:
-	_check(TABLE.slots_by_rarity == [0, 1, 2], "Normal 0, Uncommon 1, Rare 2 attributes")
+	_check(TABLE.slots_by_rarity == [0, 1, 2, 1], "Normal 0, Uncommon 1, Rare 2, Unique 1 attributes")
 	for g in TABLE.gems:
 		if g.face == GemData.Face.ARMOR:
 			_check(g.description.begins_with("Add") or g.description.begins_with("Reduce")

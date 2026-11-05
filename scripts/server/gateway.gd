@@ -351,8 +351,9 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 				room.courtyard.refresh(id)
 		"CHEST":
 			if room.referee_of.has(id):
-				# "CHEST|boss|xp": the player's game says whether the boss room is cleared and the chest's XP.
-				room.referee_of[id].chest(id, parts.size() > 1 and parts[1] == "1", int(parts[2]) if parts.size() > 2 else 0)
+				# "CHEST|boss|xp|boss id": the player's game says whether the boss room is cleared, the chest's XP and which boss it was.
+				room.referee_of[id].chest(id, parts.size() > 1 and parts[1] == "1", int(parts[2]) if parts.size() > 2 else 0,
+					StringName(parts[3]) if parts.size() > 3 else &"")
 			else:
 				room.link.tell(id, "CHEST|{}")
 		"CKPT":

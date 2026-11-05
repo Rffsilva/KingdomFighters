@@ -284,9 +284,9 @@ def hexmaster():
         is_special=True, mana_cost=0, projectile=bolt_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
     circle = action(
         d + "curse_circle.tres", "curse_circle", "Curse Circle",
-        "A ring of curse bursts around him, shoving everyone back and slowing them.",
+        "A ring of curse bursts around him, slowing everyone in it. A hexed fighter's blows feed his Barrier for six seconds.",
         startup=64, active=6, recovery=50, damage=38, hitstun=32, blockstun=14, poise="super", hitstop=14,
-        area_radius=120, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
+        area_radius=120, push_distance=90, push_frames=10, is_special=True, mana_cost=0, hex_frames=360, hex_ward_percent=50,
         hit_status=STATUS("slowed"), **TELEGRAPH)
     call = action(
         d + "call_acolytes.tres", "call_acolytes", "Call Acolytes",
@@ -357,7 +357,7 @@ def bomb_king():
               push=50, move_distance=30, move_start=0, move_frames=20, stop_in_range=True),
         damage=30, weight=12, requirement=0, melee=True, two_handed=True, soldier_unit="goblin_bomb_king")
     lob_shot = projectile(d + "bomb_lob_projectile.tres", speed=240, lifetime=62, radius=14, spawn_distance=50,
-                          burst_radius=90)
+                          burst_radius=90, hit_back_percent=200, hit_back_speed=300, hit_back_fuse=30)
     lob = action(
         d + "bomb_lob.tres", "bomb_lob", "Bomb Lob",
         "Lobs a lit bomb: it lands where the ring shows and bursts after its fuse.",
@@ -366,7 +366,8 @@ def bomb_king():
     plant = []
     for k, (dist, startup, recovery) in enumerate(((110, 50, 1), (230, 8, 1), (350, 8, 62))):
         shot = projectile(d + f"bomb_line_{k + 1}_projectile.tres", speed=0, lifetime=72, radius=14,
-                          spawn_distance=dist, burst_radius=80)
+                          spawn_distance=dist, burst_radius=80, hit_back_percent=200, hit_back_speed=300,
+                          hit_back_fuse=30)
         plant.append((shot, startup, recovery))
     line3 = action(
         d + "bomb_line_3.tres", "bomb_line_3", "Bomb Line", startup=plant[2][1], active=3,

@@ -11,7 +11,7 @@ extends RefCounted
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
 static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: int, archetype: StringName,
 		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null,
-		fighters_beaten := 0) -> ChestLoot:
+		fighters_beaten := 0, boss_id: StringName = &"", unique_misses := 0) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
 	var tiers := ChestConfig.as_weights(config.tier_row(level))
@@ -43,7 +43,27 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
 	loot.gold = config.gold_for(level, difficulty)
+	if boss_room_cleared and boss_id != &"":
+		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats)
 	return loot
+
+
+## The boss's unique (docs/design/boss-uniques.md), if it has one and the roll lands: the chance
+## grows with each kill without it. A separate seed, so the rest of the chest is the same with or
+## without uniques.
+static func _roll_unique(loot: ChestLoot, config: ChestConfig, boss_id: StringName, misses: int,
+		dungeon_seed: int, slot: int, stats: FighterStats) -> void:
+	var u := Uniques.TABLE.of_boss(boss_id)
+	if u == null:
+		return
+	var rng := DungeonRng.new(dungeon_seed * 17 + slot * 104729 + 7)
+	loot.unique_boss = boss_id
+	if not rng.chance(Uniques.TABLE.chance_percent(misses)):
+		return
+	var piece := LootItem.new(u.piece, 3, u.archetype)
+	piece.gems = _roll_attributes(rng, config, u.piece, 3, stats)
+	loot.gear.append(piece)
+	loot.unique_dropped = true
 
 
 ## How likely an attribute kind is among the kinds of its face: 100, or the lean

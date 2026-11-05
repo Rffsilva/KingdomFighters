@@ -34,7 +34,7 @@ func _initialize() -> void:
 	if ok:
 		for g in gems.gems:
 			ok = ok and g.values.size() == 3 and g.values[2] > 0 and g.description != ""
-		ok = ok and gems.slots_by_rarity == [0, 1, 2] and gems.two_handed_percent == 120
+		ok = ok and gems.slots_by_rarity == [0, 1, 2, 1] and gems.two_handed_percent == 120
 	if not ok:
 		push_error("The web export lost part of the gem table.")
 		quit(1)
