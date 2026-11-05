@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/club/light.tres" id="2_light"]
+[ext_resource type="Resource" path="res://data/weapons/club/medium.tres" id="3_medium"]
+[ext_resource type="Resource" path="res://data/weapons/club/heavy.tres" id="4_heavy"]
+[ext_resource type="Resource" path="res://data/weapons/club/thornroot_cudgel_unique.tres" id="99_unique"]
+[ext_resource type="Resource" path="res://data/weapons/club/parry.tres" id="5_parry"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+
+[sub_resource type="Resource" id="StatScaling_melee"]
+script = ExtResource("9_scaling")
+strength = 470
+intelligence = 470
+
+[resource]
+script = ExtResource("1_script")
+id = &"forgelords_hammer"
+unique_id = &"forgelords_hammer"
+rarity = 3
+damage = 15
+requirement = 45
+tier = 4
+family = &"thornroot_cudgel"
+display_name = "Forgelord's Hammer"
+scaling = SubResource("StatScaling_melee")
+melee = true
+magic = true
+two_handed = false
+light_attack = ExtResource("2_light")
+medium_attack = ExtResource("3_medium")
+heavy_attack = ExtResource("4_heavy")
+unique = ExtResource("99_unique")
+defense = ExtResource("5_parry")

@@ -904,6 +904,8 @@ func _apply_action_motion(f: FighterState) -> void:
 	var distance := a.move_distance
 	if a.kind == ActionData.Kind.DODGE:
 		distance = distance * f.stats.dodge_distance_percent() / 100
+		if f.unique_mask & Uniques.bit(Uniques.ASH_STEP):
+			distance = Uniques.value(f.stats, Uniques.ASH_STEP, 0)
 	var heading: Vector2i = Facing.VECTORS[f.facing]
 	if distance > 0 and aim_assisted(f, a):
 		if f.aim_serial != f.action_serial:
@@ -1362,6 +1364,10 @@ func _resolve_hits() -> void:
 					apply_status(t, STATUS_GEMS[k][1])
 		if f.unique_mask & Uniques.bit(Uniques.FREEZE) and hostile(f, t) and t.health_milli > 0:
 			_freeze_step(f, r.attacker, t, a, chill_before, chill_ticks_before)
+		if f.unique_mask & (Uniques.bit(Uniques.HEAT) | Uniques.bit(Uniques.HOOK)) and hostile(f, t) and t.health_milli > 0:
+			_heat_and_hook(f, r.attacker, t, a)
+		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
+			t.heat = 0
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
 		if r.melee and f != t and f.status != FighterState.Status.KO:
 			var thorns := t.stats.armor_gem(GemData.Effect.ADD_THORNS)
@@ -1422,6 +1428,64 @@ func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> v
 		p.chain = chain + 1
 		projectiles.append(p)
 		events.append({"type": "bomb_dropped", "owner": index, "pos": p.pos})
+
+
+const BURNING: BuffData = preload("res://data/statuses/burning.tres")
+const ASH_CLOUD: ActionData = preload("res://data/uniques/ash_cloud.tres")
+
+
+## Forgelord's Hammer and Warden's Chainhook, after a hit of the wearer `f` on `t` with `a`.
+func _heat_and_hook(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	var w := weapon_of(f)
+	if f.unique_mask & Uniques.bit(Uniques.HEAT) and not a.is_special and a != w.unique:
+		f.heat += 1
+		if f.heat > Uniques.value(f.stats, Uniques.HEAT, 0):
+			f.heat = 0
+			var reach := Uniques.value(f.stats, Uniques.HEAT, 2) * UNITS_PER_PX
+			var dmg := hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.HEAT, 1) / 100
+			for j in fighters.size():
+				var e := fighters[j]
+				if e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+					continue
+				var d := e.pos - t.pos
+				if d.x * d.x + d.y * d.y > reach * reach:
+					continue
+				_take_damage(e, after_defense_milli(dmg, e))
+				apply_status(e, BURNING)
+				_check_ko(e, j)
+			events.append({"type": "molten_slam", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.HEAT, 2)})
+	if f.unique_mask & Uniques.bit(Uniques.HOOK) and a == w.unique and f.hook_serial != f.action_serial:
+		f.hook_serial = f.action_serial
+		if BossRules.is_boss(t):
+			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.HOOK, 1) / 100, t))
+			_check_ko(t, fighters.find(t))
+		else:
+			var d := f.pos - t.pos
+			var dist := isqrt(d.x * d.x + d.y * d.y)
+			var pull := mini(Uniques.value(f.stats, Uniques.HOOK, 0) * UNITS_PER_PX, maxi(0, dist - (f.stats.radius() + t.stats.radius() + 10) * UNITS_PER_PX))
+			if dist > 0 and pull > 0:
+				t.pos += Vector2i(d.x * pull / dist, d.y * pull / dist)
+			events.append({"type": "hook", "attacker": index, "target": fighters.find(t), "pos": t.pos})
+
+
+## Ashen Step Boots: a Dodge leaves a burning ash cloud where it began.
+func _ash_step(f: FighterState, index: int) -> void:
+	if f.status != FighterState.Status.ACTION or f.action == null or f.action.kind != ActionData.Kind.DODGE \
+			or f.ash_serial == f.action_serial:
+		return
+	f.ash_serial = f.action_serial
+	var p := ProjectileState.new()
+	p.owner = index
+	p.action = ASH_CLOUD
+	p.action_serial = -1
+	p.facing = f.facing
+	p.poise = 1
+	p.damage_milli = hit_damage_milli(f, weapon_of(f).light_attack, false) * 20 / 100
+	p.ticks_left = Uniques.value(f.stats, Uniques.ASH_STEP, 1) * TICKS_PER_SECOND
+	p.hits_left = ASH_CLOUD.projectile.max_hits
+	p.pos = f.pos
+	projectiles.append(p)
+	events.append({"type": "ash_cloud", "owner": index, "pos": p.pos})
 
 
 const POISONED: BuffData = preload("res://data/statuses/poisoned.tres")
@@ -1627,6 +1691,8 @@ func _apply_uniques() -> void:
 			if f.thrall_ticks == 0:
 				f.health_milli = 0
 				_check_ko(f, fighters.find(f))
+		if f.unique_mask & Uniques.bit(Uniques.ASH_STEP):
+			_ash_step(f, fighters.find(f))
 		if f.unique_mask & Uniques.bit(Uniques.RAM) and f.status == FighterState.Status.ACTION:
 			_ram(f, fighters.find(f))
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON) == 0 or f.status == FighterState.Status.KO:

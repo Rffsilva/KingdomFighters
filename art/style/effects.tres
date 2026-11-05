@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"forge_anvils": &"fire",
+&"ashfall": &"fire",
+&"executioners_verdict": &"fire",
 &"rockfall": &"blunt",
 &"bog_flood": &"nature",
 &"ice_spikes": &"ice",
@@ -686,6 +689,9 @@ elements = {
 &"apocalypse_dragon": &"fire"
 }
 projectile_shapes = {
+&"forge_anvils": &"flames",
+&"ashfall": &"flames",
+&"executioners_verdict": &"flames",
 &"rockfall": &"boulder",
 &"bog_flood": &"boulder",
 &"ice_spikes": &"boulder",

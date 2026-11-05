@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/uniques/ash_cloud_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_s"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_cloud"
+display_name = "Ash Cloud"
+description = "The ash Ashen Step Boots leave behind."
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+damage = 0
+hitstun = 10
+blockstun = 6
+poise = 0
+hitstop = 4
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_s")
