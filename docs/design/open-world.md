@@ -1,6 +1,6 @@
 # Open World (proposal, 2026-11-05)
 
-Status: **Proposed, nothing built.** Ricardo asked for a design proposal ("Make a design proposal for the open world"). The courtyard's south wall already has a shut **Open World gate** (built 2026-11-04, `CourtyardLayout.open_world_open`, see [todo.md](../todo.md)). Everything below is Claude's suggestion; the decisions that are Ricardo's are at the end.
+Status: **Proposed, nothing built.** Ricardo asked for a design proposal ("Make a design proposal for the open world"). The courtyard's south wall already has a shut **Open World gate** (built 2026-11-04, `CourtyardLayout.open_world_open`, see [todo.md](../todo.md)). Updated 2026-11-05 with the field bosses, braziers and gods (section 7b). Everything below is Claude's suggestion; the decisions that are Ricardo's are at the end.
 
 ## 1. The idea in one paragraph
 
@@ -84,13 +84,76 @@ Facts from earlier work: about **0.2 ms per fighter per tick** on a release serv
 - **XP**: `XpRules` as in a dungeon (rank times monster level, split by the party), no end-chest bonus. A balance pass comes later on request.
 - **Loot flow**: unchanged. `RunLoot` pays when you leave and the courtyard shows the summary.
 
+## 7b. Field bosses, the braziers and the gods (added 2026-11-05, Ricardo)
+
+Ricardo: "4 new bosses per each race. Once you kill all 4 you get access to a special arena where you fight one of the gods for the race. A god battle is an epic battle against something even bigger than a boss, full of mechanics, about 10 to 15 minutes. You can track them by adding 4 braziers next to the portal to the god arena."
+
+### The shape
+- **6 races, 4 new bosses each = 24 field bosses**, living in the race's region of the Marches (one lair each, placed by the generator, not hidden: a banner and a lit path). They are new bosses, apart from the 18 dungeon bosses, and follow every rule in [boss-uniques.md](boss-uniques.md): a signature mechanic no other boss has, slow, telegraphed and heavy, **never stunned or moved**.
+- **The god portal** stands in the region's outpost-side clearing (or beside the region's dungeon gate), with **4 braziers** beside it. Each field boss killed lights one brazier (a flame in the boss's color). With 4 lit the portal opens. Players see their progress from the outpost without any menu.
+- **God arena**: a separate zone (its own seeded map, no camps, no patrols) holding one god. Same sim rules as a zone, so the perf cap is easy: god, a few summons at a time, up to 4 players.
+- **Progress is per character** (like `dungeon_floors`): the braziers lit are a small set on the sheet (`world_bosses`: ids killed). In a party, a boss kill lights the brazier for every character present at the death (so a friend who joins late is not locked out of what the party did, and nobody has to repeat bosses to bring others). The portal opens for each character with all 4.
+- **A boss can be fought again** after it dies (it returns on the next expedition; camps reset too), so the braziers are a record, not a one-off chance. The god also repeats.
+- **Zero config**: nothing to set. The braziers explain themselves; a Tips line (once) says "Four flames open the gate".
+
+### The 24 field bosses (sketches, each signature mechanic still to be checked against all 42 bosses)
+Names are placeholders. One archetype slot each keeps the boss ledger even (see Decisions).
+
+| Race | Boss | Signature mechanic (sketch) |
+|---|---|---|
+| Goblins (Crypt lands) | **Snaggle the Pit Queen** | Digs: vanishes underground and erupts under the player who has stood still longest |
+| | **Old Fenwick Trapwright** | Sets trap fields that stay for the fight; the room becomes a minefield you must read |
+| | **Gutrot the Cart Baron** | Rides a siege cart that charges in lines and can be sidestepped into walls to damage it |
+| | **Mazka Flamecaller** | Lights braziers in the arena that empower him unless you snuff them with hits |
+| Skeletons (Graveyard lands) | **Hollow Choir** | Four skulls sing in turn; the song decides which element hurts it |
+| | **Knell the Gravedigger** | Digs graves that raise a Champion each; filling a grave (hitting it) cancels the rise |
+| | **Sir Marrow-and-Wren** | Duelist who mirrors the player's last attack type and punishes repeats |
+| | **The Bone Cartographer** | Redraws the arena floor into safe and deadly tiles, flipping on a beat |
+| Orcs (Warcamp lands) | **Throg Skullbanner** | Rally banner: soldiers near it hit harder; carry the banner to a corner and cut it |
+| | **Urzha Warchanter** | Chant stacks a buff that ends in a mass slam; interrupt by hitting the drum totems |
+| | **Gorrek Cleaver-Twin** | Splits into two half-Health twins that must die within 5 s of each other |
+| | **Bloodrage Hakka** | Bloodrage scales with Health lost by his *allies*, so kill escorts last |
+| Trolls (Caverns lands) | **Mossback** | Regrowth: heals through moss patches; burn or cut the patches to stop it |
+| | **Boulderchin** | Throws and re-collects boulders that become cover for a while |
+| | **Old Greasetooth** | Poison cauldron in the room's center that fills a gas level; dodge to keep it low |
+| | **Stalagmaw** | Ceiling collapses in a pattern shown on the floor one beat early |
+| Demons (Ember Forge lands) | **Cinderwick** | Contracts: marks a player; if the mark dies he gains power (marked player must survive) |
+| | **Lady Brimstone** | Lava tide that rises and falls on a clock; safe ground shifts |
+| | **Ashen Magistrate** | Judgement: names a rule (don't move, don't attack) that all players must keep for 3 s |
+| | **Forgeborn Axel** | Anvil phases: you reforge his armor by timed hits or it doubles his defense |
+| Dragonkin (Dragon's Roost lands) | **Skaldrake** | Aerial: flies over the arena and drops shadows to dodge; lands for the damage window |
+| | **Emberquill** | Breath cones that leave fire the whole party must route around |
+| | **Wyrm-Priest Ossuun** | Egg clutch: hatchlings grow into adds unless eggs are broken early |
+| | **Glacial Vael** | Frostbound arena: standing still builds Frost, moving too fast cracks the ice |
+
+### The six gods
+A god is the race's deity, **bigger than a boss**: a large model, an arena that changes, **5 phases**, a fight of **10 to 15 minutes** for a party that plays well (Proposed target: 12 for 4 players, 15 for a solo player; Health is scaled so it holds: `RaceGod.target_seconds`, checked with a bot sim like `balance_sim`). Same boss rules (never stunned or moved).
+
+| Race | God | Core idea |
+|---|---|---|
+| Goblins | **Grubb, the Mother of Mud** | The arena is a bog: the floor is the enemy (mud slows, geysers erupt), phases flood and drain it |
+| Skeletons | **Morwen, the Hollow Queen** | Death and rebirth: she "dies" at each phase and returns with a rule changed |
+| Orcs | **Gor'Thak, the Red Maw** | War god: waves of the camp's army come in formation; you break formations to open his hit window |
+| Trolls | **Ulgrim, the Mountain** | The arena itself is his body: platforms rise, walls close, the room is a puzzle in motion |
+| Demons | **Zul'Vahar, the Ember Crown** | Contracts and trials: each phase is a rule set (no healing, no dodging, burning floor) |
+| Dragonkin | **Aurelion, the Sky-Father** | Three-dimensional pacing: dives, storms and a phase fought *on* his wing |
+
+Fight structure (every god): **5 phases of about 2 to 3 minutes**, each with its own mechanic and a visible arena change; **a short rest between phases** (shrine, 15 s) so the 10 to 15 minutes are a rhythm, not a wall; **an enrage-free design** (the fight gets harder by pattern, never by a hidden timer); **phase checkpoints** (Proposed): if the whole party falls, you restart *at the beginning of the phase you died in* with full Health, up to 3 retries per entry, so a 12 minute fight is not lost to one mistake; after the retries the run ends. That also keeps web sessions fair.
+
+### Rewards and meaning (Proposed, Ricardo to decide)
+- First kill of a god: a **trophy Skill** (like the existing boss trophies: a Skill made of the god's moves, `data/supers/trophies/` pattern) and a title. Every kill: a god chest (Rare gear guaranteed, double jewel weights) and a **god unique** (see Decisions).
+- Field bosses drop the world chest's best roll (always Uncommon at least, a Rare chance) and the brazier. They do **not** drop the 18-slot dungeon uniques (the ledger stays even); a second set is the question below.
+
+### Cost and scope honesty
+This is the largest part of the proposal: 24 bosses plus 6 gods is more boss content than the 18 dungeon bosses took, each with models, moves, tests and a unique-mechanic check. So the build order separates it: the world ships with **one race's 4 bosses and its god** first (goblins), then the other races follow as content PRs.
+
 ## 8. What changes in existing systems
 
 Per [dependency-map.md](../dependency-map.md) (re-read at build time): the `open_world` stop and `StopReveal`; `QuestGuide` and `Tips`; the Glossary (new part **The Marches**); `RunLoot` and `SuperTally` (a new source); `DungeonRun` (a world dungeon gate starts a run and returns to the world); the server (`Gateway`, a `WorldKeeper` like `SurvivorKeeper`, seats and checkpoints); `StateCodec`/`StateUtil` for new sim state (camp flags, patrol points, spawn timers: ints and arrays only); saves (waypoints seen, and the server vault); the Tour (one closing card); the mobile layout (minimap and tower reveal on touch); music (reuse the theme tracks); tests; `docs/todo.md`; CLAUDE.md.
 
 ## 9. Build order (if approved)
 
-Each stage is a playable PR.
+Each stage is a playable PR. The field bosses and gods are content stages on top (7 below).
 
 1. **Zone slice (solo, Crypt lands only):** `WorldRegion`, `WorldGenerator`, a `world.gd` scene on the dungeon's live floor, outpost, 4 camps, proximity spawn and despawn, camp chests, the gate opening it. Tests: `tests/test_world_generator.gd` (same seed same map, every POI reachable, no camp inside a wall), `tests/test_world_run.gd`.
 2. Landmarks, patrols, Race Fighter camps, wandering event, bounties.
@@ -98,7 +161,8 @@ Each stage is a playable PR.
 4. Online party of 4: `WorldGame`, seats, late join, checkpoints, tombstones, bench `world` mode.
 5. Quest credit, guidance, Glossary, Tour card, tips, mobile check.
 6. Regions 3 to 6 (data plus looks; the generator is shared).
-7. Balance pass (on request); 8 players if the numbers allow.
+7. **Field bosses and gods**: braziers, portal and god arena machinery (`WorldRegion.bosses`, `RaceGod`, phase checkpoints, `world_bosses` on the sheet, tests), then the goblins' 4 bosses and Grubb, then one race per PR.
+8. Balance pass (on request); 8 players if the numbers allow.
 
 Art: terrain, trees, rocks and tents exist in the dressing; new are a camp banner, tower, shrine and waypoint (`tools/lowpoly/props.py`) and the Open World gate's open look.
 
@@ -113,3 +177,8 @@ Art: terrain, trees, rocks and tents exist in the dressing; new are a camp banne
 7. **First build**: Crypt lands only, solo, as a slice (recommended), or straight to Online?
 8. **New Skills from the world**: none in v1 (recommended), or a "Wayfarer" theme designed with it?
 9. **Party size**: 4 now, 8 only after the lag numbers (recommended)?
+10. **Field boss drops**: no dungeon uniques (recommended), or a second unique set (24 + 6 more; the even-per-archetype ledger would need extending)?
+11. **God rewards**: trophy Skill on first kill plus a god chest, and one god unique each (6 more uniques)? Recommended: trophy Skill and chest in v1, god uniques later.
+12. **Phase checkpoints** for the god fight (restart at the phase, 3 retries) as recommended, or a full restart?
+13. **First content**: goblins only (4 bosses + Grubb) with the slice, then one race per PR (recommended)?
+14. **Names and mechanics**: the 24 boss and 6 god sketches are placeholders; OK to refine them one race at a time when each is built?
