@@ -299,6 +299,13 @@ def wyrm():
         "The Elder Wyrm wakes fully: more dragonkin rise to his side and he fights faster for the rest of the fight.",
         startup=64, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
         summon_unit="grunt", summon_count=4, self_buff=wrath_buff, **TELEGRAPH)
+    # Dragonstorm (docs/design/boss-uniques.md): fire rains in lanes on each fighter and across the room.
+    storm_shot = projectile(d + "dragonstorm_projectile.tres", speed=0, lifetime=66, radius=20, spawn_distance=0,
+                            burst_radius=100, rain_count=7, rain_radius=480)
+    storm = action(d + "dragonstorm.tres", "dragonstorm", "Dragonstorm",
+                   "Beats his wings and the sky burns: fire falls on each of you and across the whole room.",
+                   startup=72, active=4, recovery=62, damage=66, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                   is_special=True, mana_cost=0, projectile=storm_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=80, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
     gear = {
@@ -314,12 +321,13 @@ def wyrm():
          2, health_percent=900, damage_percent=100, speed_percent=70, size_percent=175, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=glaive, specials=[breath, tail, gust, roar], ai=profile, phases=phases)
+         gear=gear, weapon=glaive, specials=[breath, tail, gust, roar, storm], ai=profile, phases=phases)
     look("wyrm_light", "halberd_thrust", "pierce")
     look("wyrm_medium", "halberd_sweep", "slash")
     look("wyrm_heavy", "hammer_crush", "slash")
     look("fire_breath", "spear_lunge", "fire")
     look("tail_sweep", "slam", "slash", area_shape="sweep")
+    look("dragonstorm", "roar", "fire", projectile_shape="flames")
     look("wing_gust", "throw", "nature", projectile_shape="tornado")
     look("dragon_roar", "roar", "fire")
     look("elder_wrath", "roar", "fire")
@@ -661,6 +669,13 @@ def ember_drake():
                              "Roars so the roost shakes: dragonkin grunts swoop down.",
                              "Inferno", "The fire inside him bursts out: more dragonkin, and a faster Skarn.",
                              "inferno", "fire", 3, 4)
+    # Ember Floor: the floor catches fire in patches on each fighter and across the room, and stays alight.
+    floor_shot = projectile(d + "ember_floor_projectile.tres", speed=0, lifetime=480, radius=80, spawn_distance=0,
+                            max_hits=30, hit_interval=30, rain_count=5, rain_radius=420)
+    embers = action(d + "ember_floor.tres", "ember_floor", "Ember Floor",
+                    "Scatters embers as he beats past: the floor catches fire under each of you and across the room.",
+                    startup=66, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                    is_special=True, mana_cost=0, projectile=floor_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=80, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
     phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
@@ -669,11 +684,12 @@ def ember_drake():
            "his wings knock you flat.",
            d, {"helm": ("skarn_crown", "Ember Crown", 0, 9, 8), "gloves": ("skarn_gauntlets", "Red Gauntlets", 1, 5, 5),
                "chest": ("skarn_scales", "Ember Scale Mail", 2, 17, 20), "pants": ("skarn_greaves", "Red Greaves", 3, 9, 10)},
-           w, [breath, buffet, call], profile, phases, 850, 74, 170)
+           w, [breath, buffet, call, embers], profile, phases, 850, 74, 170)
     look("skarn_light", "axe_cleave", "slash")
     look("skarn_medium", "axe_cleave", "slash")
     look("skarn_heavy", "hammer_crush", "fire")
     look("ember_breath", "spear_lunge", "fire")
+    look("ember_floor", "roar", "fire", projectile_shape="flames")
     look("wing_buffet", "slam", "slash", area_shape="sweep")
 
 
@@ -696,6 +712,13 @@ def frost_wyrm():
                              "Roars and the air turns to snow: dragonkin grunts drop from the ceiling.",
                              "Deep Winter", "The roost freezes over: more dragonkin, and a faster Nyssara.",
                              "deep_winter", "ice", 3, 4)
+    # Frost Crystals: crystals burst from the floor on each fighter and across the room, chilling whoever they touch.
+    crystal_shot = projectile(d + "frost_crystals_projectile.tres", speed=0, lifetime=54, radius=20, spawn_distance=0,
+                              burst_radius=80, rain_count=6, rain_radius=440)
+    crystals = action(d + "frost_crystals.tres", "frost_crystals", "Frost Crystals",
+                      "Breathes on the floor: crystals burst from it under each of you and across the room.",
+                      startup=66, active=4, recovery=60, damage=48, hitstun=32, blockstun=14, poise="heavy", hitstop=12,
+                      is_special=True, mana_cost=0, projectile=crystal_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=84, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
     phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
@@ -704,11 +727,12 @@ def frost_wyrm():
            "shards, and the cold slows everything she touches.",
            d, {"helm": ("nyssara_crown", "Rime Crown", 0, 9, 8), "gloves": ("nyssara_gauntlets", "Frost Gauntlets", 1, 5, 5),
                "chest": ("nyssara_scales", "Frost Scale Mail", 2, 17, 20), "pants": ("nyssara_greaves", "White Greaves", 3, 9, 10)},
-           w, [breath, shards, call], profile, phases, 850, 72, 170)
+           w, [breath, shards, call, crystals], profile, phases, 850, 72, 170)
     look("nyssara_light", "halberd_thrust", "ice")
     look("nyssara_medium", "halberd_sweep", "ice")
     look("nyssara_heavy", "hammer_crush", "ice")
     look("frost_breath", "spear_lunge", "ice")
+    look("frost_crystals", "roar", "ice", projectile_shape="ice")
     look("ice_shards", "throw", "ice", projectile_shape="ice")
 
 

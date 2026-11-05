@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wyrmwing_mantle"
+unique_id = &"wyrmwing_mantle"
+rarity = 3
+art_id = &"stormfeather_chest"
+display_name = "Wyrmwing Mantle"
+slot = 2
+armor_type = 3
+requirement = 90
+tier = 4
+glancing_percent = 14
+weight = 5
+scaling = 25

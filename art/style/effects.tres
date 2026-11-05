@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"dragonstorm": &"fire",
+&"ember_floor": &"fire",
+&"frost_crystals": &"ice",
 &"forge_anvils": &"fire",
 &"ashfall": &"fire",
 &"executioners_verdict": &"fire",
@@ -689,6 +692,9 @@ elements = {
 &"apocalypse_dragon": &"fire"
 }
 projectile_shapes = {
+&"dragonstorm": &"flames",
+&"ember_floor": &"flames",
+&"frost_crystals": &"ice",
 &"forge_anvils": &"flames",
 &"ashfall": &"flames",
 &"executioners_verdict": &"flames",

@@ -37,6 +37,9 @@ func _init() -> void:
 	_test_heat()
 	_test_ash_step()
 	_test_hook()
+	_test_wings()
+	_test_ember_trail()
+	_test_whiteout()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -95,7 +98,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 15, "the Crypt's and the Graveyard's fifteen uniques are in the table")
+	_check(t.uniques.size() == 18, "the Crypt's and the Graveyard's all eighteen uniques are in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -493,3 +496,61 @@ func _test_hook() -> void:
 	me.action_serial = 6
 	sim._heat_and_hook(me, 0, sim.fighters[bi], u)
 	_check(sim.fighters[bi].pos == at, "a boss is not pulled")
+
+
+func _test_wings() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "chest", &"wyrmwing_mantle")
+	var me := sim.fighters[0]
+	var bomb := ProjectileState.new()
+	var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+	inputs[0].dodge = true
+	inputs[0].move_dir = 4
+	var start := me.pos
+	var airborne := false
+	for k in 20:
+		sim.step(inputs)
+		inputs[0].dodge = false
+		airborne = airborne or me.airborne_ticks > 0
+	_check(airborne, "a Dodge makes the wearer airborne")
+	var plain := _sim(null, null, 1)
+	var pi: Array[SimInput] = [SimInput.new(), SimInput.new()]
+	pi[0].dodge = true
+	pi[0].move_dir = 4
+	var pstart := plain.fighters[0].pos
+	for k in 20:
+		plain.step(pi)
+		pi[0].dodge = false
+	_check(absi(me.pos.x - start.x) > absi(plain.fighters[0].pos.x - pstart.x), "and the Dodge goes farther")
+	me.airborne_ticks = 10
+	var hp := me.health_milli
+	sim.hazard_hit(0, 20)
+	_check(me.health_milli == hp, "spikes cannot hurt an airborne wearer")
+
+
+func _test_ember_trail() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "pants", &"drakeheel_greaves")
+	var me := sim.fighters[0]
+	var n := sim.projectiles.size()
+	for k in 30:
+		me.pos += Vector2i(12, 0) * CombatSim.UNITS_PER_PX
+		_step(sim, 1)
+	_check(sim.projectiles.size() > n, "moving fast leaves burning patches")
+	var m := sim.projectiles.size()
+	var still := _sim(null, null, 1)
+	_wear(still, "pants", &"drakeheel_greaves")
+	_step(still, 30)
+	_check(still.projectiles.size() == 0, "standing still leaves none")
+
+
+func _test_whiteout() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "off_hand", &"seal_of_winter")
+	var foe := sim.fighters[1]
+	_step(sim, 3)
+	_check(foe.whiteout_ticks > 0, "an enemy in the cold field is slowed")
+	_check(sim.move_speed_of(foe) < sim.move_speed_of(sim.fighters[0]) or foe.stats.move_speed < 100, "and moves slower")
+	foe.pos = Vector2i(1500, 0) * CombatSim.UNITS_PER_PX
+	_step(sim, 5)
+	_check(foe.whiteout_ticks == 0, "out of the field it is free")

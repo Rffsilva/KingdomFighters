@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/wyrm/dragonstorm_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dragonstorm"
+display_name = "Dragonstorm"
+description = "Beats his wings and the sky burns: fire falls on each of you and across the whole room."
+kind = 0
+startup = 72
+active = 4
+recovery = 62
+damage = 66
+hitstun = 38
+blockstun = 16
+poise = 2
+hitstop = 14
+is_special = true
+mana_cost = 0
+telegraphed = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

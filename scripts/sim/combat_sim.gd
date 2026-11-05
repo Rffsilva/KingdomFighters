@@ -906,6 +906,8 @@ func _apply_action_motion(f: FighterState) -> void:
 		distance = distance * f.stats.dodge_distance_percent() / 100
 		if f.unique_mask & Uniques.bit(Uniques.ASH_STEP):
 			distance = Uniques.value(f.stats, Uniques.ASH_STEP, 0)
+		if f.unique_mask & Uniques.bit(Uniques.WINGS):
+			distance = distance * (100 + Uniques.value(f.stats, Uniques.WINGS, 0)) / 100
 	var heading: Vector2i = Facing.VECTORS[f.facing]
 	if distance > 0 and aim_assisted(f, a):
 		if f.aim_serial != f.action_serial:
@@ -1052,6 +1054,8 @@ func _resolve_hits() -> void:
 				f.connected_with.append(j)
 				results.append({"type": "bones", "attacker": i, "target": j})
 				continue
+			if t.airborne_ticks > 0 and f.action.area_radius > 0:
+				continue
 			if t.is_invulnerable():
 				if not f.evaded_by.has(j):
 					f.evaded_by.append(j)
@@ -1108,6 +1112,8 @@ func _resolve_hits() -> void:
 				else:
 					p.cooldown = p.action.projectile.hit_interval
 				break
+			if t.airborne_ticks > 0 and p.action.projectile.speed == 0:
+				continue
 			if t.is_invulnerable():
 				if not p.evaded_by.has(j):
 					p.evaded_by.append(j)
@@ -1430,6 +1436,49 @@ func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> v
 		events.append({"type": "bomb_dropped", "owner": index, "pos": p.pos})
 
 
+const EMBER_PATCH: ActionData = preload("res://data/uniques/ember_patch.tres")
+
+
+## Whether projectile `p` flies inside the cold field of a Seal of Winter worn by an enemy of its owner.
+func _in_whiteout(p: ProjectileState) -> bool:
+	return _whiteout_value(p, 1) > 0
+
+
+func _whiteout_value(p: ProjectileState, index: int) -> int:
+	var owner := fighters[p.owner]
+	for w in fighters:
+		if w.unique_mask & Uniques.bit(Uniques.WHITEOUT) == 0 or w.status == FighterState.Status.KO or not hostile(w, owner):
+			continue
+		var reach := Uniques.value(w.stats, Uniques.WHITEOUT, 0) * UNITS_PER_PX
+		var d := p.pos - w.pos
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			return Uniques.value(w.stats, Uniques.WHITEOUT, index)
+	return 0
+
+
+## Drakeheel Greaves: moving fast leaves a burning patch behind.
+func _ember_trail(f: FighterState, index: int) -> void:
+	var moved := f.pos - f.trail_last
+	f.trail_last = f.pos
+	f.trail_ticks = maxi(0, f.trail_ticks - 1)
+	if f.trail_ticks > 0 or f.status == FighterState.Status.KO:
+		return
+	if moved.x * moved.x + moved.y * moved.y < Uniques.value(f.stats, Uniques.EMBER_TRAIL, 1) * UNITS_PER_PX * Uniques.value(f.stats, Uniques.EMBER_TRAIL, 1) * UNITS_PER_PX:
+		return
+	f.trail_ticks = 6
+	var p := ProjectileState.new()
+	p.owner = index
+	p.action = EMBER_PATCH
+	p.action_serial = -1
+	p.facing = f.facing
+	p.poise = 1
+	p.damage_milli = hit_damage_milli(f, weapon_of(f).light_attack, false) * 20 / 100
+	p.ticks_left = Uniques.value(f.stats, Uniques.EMBER_TRAIL, 0) * TICKS_PER_SECOND
+	p.hits_left = EMBER_PATCH.projectile.max_hits
+	p.pos = f.pos
+	projectiles.append(p)
+
+
 const BURNING: BuffData = preload("res://data/statuses/burning.tres")
 const ASH_CLOUD: ActionData = preload("res://data/uniques/ash_cloud.tres")
 
@@ -1693,6 +1742,22 @@ func _apply_uniques() -> void:
 				_check_ko(f, fighters.find(f))
 		if f.unique_mask & Uniques.bit(Uniques.ASH_STEP):
 			_ash_step(f, fighters.find(f))
+		if f.unique_mask & Uniques.bit(Uniques.EMBER_TRAIL):
+			_ember_trail(f, fighters.find(f))
+		f.whiteout_ticks = maxi(0, f.whiteout_ticks - 1)
+		if f.unique_mask & Uniques.bit(Uniques.WINGS):
+			if f.status == FighterState.Status.ACTION and f.action != null and f.action.kind == ActionData.Kind.DODGE:
+				f.airborne_ticks = Uniques.value(f.stats, Uniques.WINGS, 1) * TICKS_PER_SECOND / 10 + 1
+			elif f.airborne_ticks > 0:
+				f.airborne_ticks -= 1
+		if f.unique_mask & Uniques.bit(Uniques.WHITEOUT) and f.status != FighterState.Status.KO:
+			var cold := Uniques.value(f.stats, Uniques.WHITEOUT, 0) * UNITS_PER_PX
+			for e in fighters:
+				if e == f or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+					continue
+				var dd := e.pos - f.pos
+				if dd.x * dd.x + dd.y * dd.y <= cold * cold:
+					e.whiteout_ticks = 2
 		if f.unique_mask & Uniques.bit(Uniques.RAM) and f.status == FighterState.Status.ACTION:
 			_ram(f, fighters.find(f))
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON) == 0 or f.status == FighterState.Status.KO:
@@ -1745,7 +1810,7 @@ func _burst_bombs(results: Array[Dictionary]) -> void:
 				continue
 			if t.is_bones() or t.is_tombstone():
 				results.append({"type": "bones", "attacker": p.owner, "target": j})
-			elif t.is_invulnerable():
+			elif t.is_invulnerable() or t.airborne_ticks > 0:
 				events.append({"type": "evade", "attacker": p.owner, "target": j})
 			else:
 				var away := Facing.from_offset(d.x, d.y)
@@ -1777,7 +1842,7 @@ func _bat_bombs(f: FighterState, index: int) -> void:
 ## whatever armor it wears. Nothing happens to one that can't be hit now.
 func hazard_hit(index: int, damage: int) -> void:
 	var t := fighters[index]
-	if t.status == FighterState.Status.KO or t.is_invulnerable():
+	if t.status == FighterState.Status.KO or t.is_invulnerable() or t.airborne_ticks > 0:
 		return
 	_take_damage(t, damage * 1000)
 	events.append({"type": "hazard", "target": index, "damage": damage})
@@ -2358,6 +2423,8 @@ func move_speed_of(f: FighterState) -> int:
 		speed = speed * (100 + config.walk_speed_increase_percent) / 100
 	if f.status_effect:
 		speed = speed * f.status_effect.move_speed_percent / 100
+	if f.whiteout_ticks > 0:
+		speed = speed * 85 / 100
 	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
 
 
@@ -2576,6 +2643,8 @@ func _move_projectiles() -> void:
 		if not _projectile_has_targets(p):
 			continue
 		var pixels := p.action.projectile.hit_back_speed if p.batted else p.action.projectile.speed * p.speed_percent / 100
+		if _in_whiteout(p):
+			pixels = pixels * (100 - _whiteout_value(p, 1)) / 100
 		p.pos += projectile_heading(p) * _units_per_tick(pixels) / Facing.SCALE
 		if p.cooldown > 0:
 			p.cooldown -= 1
@@ -2997,6 +3066,8 @@ func _speed_up(f: FighterState) -> void:
 		faster += (f.buff.action_speed_percent - 100) * 10
 	if f.unique_mask & Uniques.bit(Uniques.BLOODRAGE):
 		faster += _bloodrage_steps(f) * Uniques.value(f.stats, Uniques.BLOODRAGE, 1) * 10
+	if f.whiteout_ticks > 0:
+		faster -= 150
 	# A slow (a status effect) plays SF and RF frames again instead.
 	if f.status_effect and f.status_effect.action_speed_percent < 100:
 		faster -= (100 - f.status_effect.action_speed_percent) * 10
