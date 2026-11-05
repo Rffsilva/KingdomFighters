@@ -359,6 +359,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Open World mode (asked 2026-11-04, Ricardo: "Include a big gate probably at the bottom where we are enabling our next game mode. It will be open world mode.")
 - [ ] **Open World mode**: the courtyard's south wall has the Open World gate (built 2026-11-04, shut: a stop that says the road beyond opens soon, `CourtyardLayout.open_world_open`), but the mode itself isn't designed. (added 2026-11-04, organic courtyard thread; touchpoints in [dependency-map.md](dependency-map.md) "The Open World gate")
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
+  **Proposal written 2026-11-05** ([design/open-world.md](design/open-world.md)): linked region zones, expedition parties of 4, nine decisions for Ricardo at its end. Nothing built.
   **Ask:** what is Open World mode? A big seamless map outside the castle with roaming monsters of every race, towns and points of interest, entered alone or as an Online party like a descent? Or a world map of nodes (the dungeons, Survivor runs and new places) walked between? Recommended: a seamless overworld built on the dungeon machinery (`DungeonRun`, the live floor, the co-op descent's netcode), its regions in the dungeon themes' order by level (Crypt lands 1-5 up to Dragon's Roost 26-30), soldiers roaming in camps, the dungeons' entrances in it, and the castle's gate as the way out and back.
 
 ## Art (see [design/art-style.md](design/art-style.md))
