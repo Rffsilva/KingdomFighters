@@ -79,6 +79,10 @@ static func _with_article(word: String) -> String:
 
 ## What a weapon or an armor piece is for, in one sentence.
 static func gear(item) -> String:
+	if item != null and item.unique_id != &"":
+		var u := Uniques.TABLE.of_id(item.unique_id)
+		if u != null:
+			return u.plain(int(item.gear_level))
 	if item is WeaponData:
 		return _weapon(item)
 	if item is ArmorData:

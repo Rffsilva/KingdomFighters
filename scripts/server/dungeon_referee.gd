@@ -475,7 +475,7 @@ func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false) ->
 
 
 ## Player `from` asks to break their end chest.
-func chest(from: int, claimed_boss := false, claimed_xp := 0) -> void:
+func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: StringName = &"") -> void:
 	var span := _span_of(from)
 	if not valid or span.is_empty():
 		# The player waits for an answer: never leave them hanging.
@@ -484,6 +484,7 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0) -> void:
 	var side: int = span.seat
 	var boss := claimed_boss
 	var xp := maxi(claimed_xp, 0)
+	span["boss_id"] = claimed_boss_id
 	if trusting:
 		if span.cheating or span.chest_done or not span.get("cleared", false):
 			_send.call(from, "CHEST|{}")
@@ -495,6 +496,7 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0) -> void:
 			return
 		boss = runner.boss_room_cleared()
 		xp = runner.chest_xp[side]
+		span["boss_id"] = runner.boss_unit_id()
 	_pay_chest(span, xp, boss, from)
 
 
@@ -513,7 +515,8 @@ func _open_forgotten_chest(span: Dictionary) -> void:
 func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 	var runner_mode: int = run.mode if trusting else game.runner.mode
 	var got := grant_chest(state, span.who.merged({"name": _names[span.seat]}), span.seat, {"level": run.level, "monster_level": run.monster_level,
-		"mode": runner_mode, "seed": run.seed_value, "theme": run.theme.id}, boss, xp)
+		"mode": runner_mode, "seed": run.seed_value, "theme": run.theme.id,
+		"boss_id": span.get("boss_id", &"")}, boss, xp)
 	if got.opened.is_empty():
 		# Nothing was paid (no character to pay): the chest stays unopened, it is
 		# never marked as taken.
@@ -533,7 +536,8 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 			if opened.loot.gear[k] in opened.result.sold:
 				sold.append(k)
 	_send.call(to, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got.levels), 0), "sold": sold,
-		"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss}))
+		"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss,
+		"misses": int(opened.get("misses", 0))}))
 
 
 ## Pays the end chest in seat `seat` into the vault of `who` ({account, slot}):
@@ -552,7 +556,8 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		if setup.has("theme"):
 			DungeonRewards.record_clear(v, slot, setup.theme, setup.level)
 		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, slot, seat, setup.level, setup.mode,
-				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level))})
+				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
+				StringName(setup.get("boss_id", &"")))})
 	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {})}
 
 

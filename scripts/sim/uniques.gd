@@ -1,0 +1,49 @@
+class_name Uniques
+extends RefCounted
+## What boss uniques (docs/design/boss-uniques.md) do in the sim. A fighter's
+## worn pieces that carry a `unique_id` give effects; `mask_of` is computed
+## when the fighter enters the sim, so a fighter without uniques pays nothing.
+
+const TABLE: UniqueTable = preload("res://data/loot/uniques.tres")
+## The rules, in bit order of FighterState.unique_mask.
+const RALLY := &"rally"
+const HEX_SIPHON := &"hex_siphon"
+const BOMBARDMENT := &"bombardment"
+const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT]
+
+
+static func bit(effect: StringName) -> int:
+	return 1 << EFFECTS.find(effect)
+
+
+## The worn pieces of `stats` that carry a unique, as [UniqueData, level].
+static func worn(stats: FighterStats) -> Array:
+	var out := []
+	var pieces: Array = []
+	for a in stats.active_armor():
+		pieces.append(a)
+	for w in [stats.main_hand(), stats.off_hand]:
+		if w:
+			pieces.append(w)
+	for p in pieces:
+		if p.unique_id != &"":
+			var u := TABLE.of_id(p.unique_id)
+			if u != null:
+				out.append([u, int(p.gear_level)])
+	return out
+
+
+static func mask_of(stats: FighterStats) -> int:
+	var mask := 0
+	for entry in worn(stats):
+		mask |= bit(entry[0].effect)
+	return mask
+
+
+## Value `index` of `effect` summed over the worn pieces (0 when none).
+static func value(stats: FighterStats, effect: StringName, index: int) -> int:
+	var total := 0
+	for entry in worn(stats):
+		if entry[0].effect == effect:
+			total += entry[0].value(index, entry[1])
+	return total

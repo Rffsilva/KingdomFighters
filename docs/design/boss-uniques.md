@@ -1,6 +1,6 @@
 # Boss Uniques (proposal, 2026-11-05, Ricardo)
 
-**Status: Proposed, design only. Nothing here is built.** Numbers are Claude's picks. Asked by Ricardo (2026-11-05): rare drops that only a boss gives, each tied to what that boss does, with an ability or rule change no attribute can give (a mirror shield that reflects projectiles, a helm of bombardment that drops bombs on kills), plus one normal random attribute that the Jewel of Shuffle can reroll. First a review of every boss's mechanics so each one is really unique, then a unique per boss, spread across the archetypes.
+**Status: approved by Ricardo 2026-11-05 (numbers Proposed). Built so far: the boss rules (never stunned or moved), the unique system (`UniqueData`, `UniqueTable`, `Uniques`, `data/loot/uniques.tres` from `tools/gen_boss_uniques.py`, the drop roll with its bad-luck count, rarity Unique, one attribute) and the Crypt's three uniques (Crown of Nails, Hexmaster's Focus, Helm of Bombardment) with `tests/test_boss_uniques.gd`. Not built: the other 15 uniques, the boss reworks (Part 1), Survivors drops, the Jewel of Shuffle (it is in the to-do list), art for the three pieces beyond a copy of their base piece's look.** Numbers are Claude's picks. Asked by Ricardo (2026-11-05): rare drops that only a boss gives, each tied to what that boss does, with an ability or rule change no attribute can give (a mirror shield that reflects projectiles, a helm of bombardment that drops bombs on kills), plus one normal random attribute that the Jewel of Shuffle can reroll. First a review of every boss's mechanics so each one is really unique, then a unique per boss, spread across the archetypes.
 
 Game rule that holds for all of it: **a player needs zero configuration from level 1 to 30.** Uniques are optional depth. No new inputs, no new menu a player must visit, nothing in the sim that a fighter without one notices.
 
@@ -146,7 +146,7 @@ Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intellig
 
 ## Per-archetype ledger (keep it when bosses are added)
 
-Ricardo (2026-11-05): when new bosses come, **keep the number of uniques per archetype even**. The ledger above is the count today (pure archetypes 2 each, Crusader, Gladiator, Assassin and Scholar 2, Druid and Monk 1). Rule for each new boss: its unique is built for the archetype with the **fewest** uniques (Druid and Monk first), then by slot with the fewest pieces, and the boss's signature must be something that archetype's play would enjoy. Update the table and `tests/test_uniques.gd` (when it exists) with the new boss.
+Ricardo (2026-11-05): when new bosses come, **keep the number of uniques per archetype even**. The ledger above is the count today (pure archetypes 2 each, Crusader, Gladiator, Assassin and Scholar 2, Druid and Monk 1). Rule for each new boss: its unique is built for the archetype with the **fewest** uniques (Druid and Monk first), then by slot with the fewest pieces, and the boss's signature must be something that archetype's play would enjoy. Update the table and `UNIQUES` in `tools/gen_boss_uniques.py` (rerun it) with the new boss.
 
 ## Decided (Ricardo, 2026-11-05)
 Rework the 12 late bosses (done in this design); drop rates 10% plus 5% per miss up to 50%; uniques never silent; upgrade levels raise unique numbers; keep archetype counts as bosses are added.

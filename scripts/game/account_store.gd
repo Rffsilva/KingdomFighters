@@ -37,6 +37,8 @@ static func _saved_dict(path: String) -> Dictionary:
 static func to_dict(chest: AccountChest) -> Dictionary:
 	var out := {"pieces": _pieces_to_array(chest.pieces), "kingdom": _pieces_to_array(chest.kingdom),
 		"jewels": chest.jewels.duplicate(), "gold": chest.gold}
+	if not chest.unique_misses.is_empty():
+		out["unique_misses"] = chest.unique_misses.duplicate()
 	if chest.saved_at > 0:
 		out["saved_at"] = chest.saved_at
 	return out
@@ -59,6 +61,11 @@ static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 		chest.jewels[i] = maxi(int(jewels[i]), 0)
 	# (Saves from before 2026-11-05 hold a pouch of gems: it is dropped, gems are gone.)
 	chest.gold = maxi(int(d.get("gold", 0)), 0)
+	chest.unique_misses.clear()
+	var misses: Variant = d.get("unique_misses", {})
+	if misses is Dictionary:
+		for boss in misses:
+			chest.unique_misses[StringName(str(boss))] = maxi(int(misses[boss]), 0)
 	chest.saved_at = maxi(int(d.get("saved_at", 0)), 0)
 
 
@@ -69,7 +76,7 @@ static func _pieces_from_array(list: Array, into: Array[LootItem]) -> void:
 		var item := CharacterSheet._load(str(e.get("path", "")))
 		if not (item is WeaponData or item is ArmorData):
 			continue
-		var rarity := clampi(int(e.get("rarity", 0)), 0, 2)
+		var rarity := clampi(int(e.get("rarity", 0)), 0, 3)
 		var loot := LootItem.new(GearInstance.base_of(item), rarity, StringName(str(e.get("archetype", ""))))
 		loot.gems = GearInstance.valid_gems(item, rarity, e.get("gems", []))
 		loot.gear_level = clampi(int(e.get("level", 0)), 0, GearLevels.TABLE.max_level)

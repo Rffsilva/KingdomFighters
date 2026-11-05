@@ -14,7 +14,8 @@ const SIZE_NAMES := ["Small", "Medium", "Large"]
 @export var two_handed_percent := 120
 ## Attributes by rarity: Normal 0, Uncommon 1, Rare 2. A drop rolls them (see
 ## ChestRoller); nothing sets or removes one afterwards.
-@export var slots_by_rarity: Array[int] = [0, 1, 2]
+## Normal 0, Uncommon 1, Rare 2, Unique (boss uniques) 1.
+@export var slots_by_rarity: Array[int] = [0, 1, 2, 1]
 
 
 func code(kind: int, size: int) -> int:

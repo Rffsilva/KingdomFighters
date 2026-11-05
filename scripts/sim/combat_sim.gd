@@ -181,6 +181,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_apply_action_motion(f)
 		_apply_push(f)
 	_apply_self_effects()
+	_apply_uniques()
 	_spawn_projectiles()
 	_lay_trails()
 	_move_projectiles()
@@ -715,7 +716,10 @@ func is_combo_hit(f: FighterState, a: ActionData) -> bool:
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.mana_cost * 1000
 	if a.is_special:
-		cost = cost * maxi(0, 100 - skill_gem(f, a, GemData.Effect.DECREASE_MANA_COST)) / 100
+		var cut := skill_gem(f, a, GemData.Effect.DECREASE_MANA_COST)
+		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):
+			cut += Uniques.value(f.stats, Uniques.HEX_SIPHON, 2)
+		cost = cost * maxi(0, 100 - cut) / 100
 	return _apply_cost_buff(f, cost)
 
 
@@ -1339,6 +1343,70 @@ func _resolve_hits() -> void:
 				events.append({"type": "thorns", "attacker": r.attacker, "target": r.target, "damage": thorns})
 				_check_ko(f, r.attacker)
 		_check_ko(t, r.target)
+		if t.status == FighterState.Status.KO and f.unique_mask != 0 and hostile(f, t):
+			_unique_kill(f, r.attacker, t, int(r.get("chain", 0)))
+
+
+# --- Boss uniques (docs/design/boss-uniques.md) ---
+
+const RALLY_BUFF: BuffData = preload("res://data/uniques/rally_buff.tres")
+const BOMB_ACTION: ActionData = preload("res://data/uniques/bombardment_bomb.tres")
+
+
+## Wearer `f` (fighter `index`) just defeated `t`: Crown of Nails counts the kill, Helm of
+## Bombardment leaves a bomb where it fell (`chain` bombs deep).
+func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> void:
+	if f.unique_mask & Uniques.bit(Uniques.RALLY):
+		var kills := Uniques.value(f.stats, Uniques.RALLY, 0)
+		f.rally_kills = f.rally_kills + 1 if f.rally_ticks > 0 else 1
+		f.rally_ticks = Uniques.value(f.stats, Uniques.RALLY, 1) * TICKS_PER_SECOND
+		if f.rally_kills >= kills:
+			f.rally_kills = 0
+			f.rally_ticks = 0
+			var reach := Uniques.value(f.stats, Uniques.RALLY, 2) * UNITS_PER_PX
+			for j in fighters.size():
+				var ally := fighters[j]
+				if ally.status == FighterState.Status.KO or ally.lies_dead() or ally.stats.team != f.stats.team:
+					continue
+				var d := ally.pos - f.pos
+				if d.x * d.x + d.y * d.y <= reach * reach:
+					apply_buff(ally, RALLY_BUFF)
+			events.append({"type": "rally", "target": index})
+	if f.unique_mask & Uniques.bit(Uniques.BOMBARDMENT) and chain < Uniques.value(f.stats, Uniques.BOMBARDMENT, 1):
+		var w := weapon_of(f)
+		var p := ProjectileState.new()
+		p.owner = index
+		p.action = BOMB_ACTION
+		p.action_serial = -1
+		p.facing = f.facing
+		p.poise = 1
+		p.damage_milli = hit_damage_milli(f, w.light_attack, false) * Uniques.value(f.stats, Uniques.BOMBARDMENT, 0) / 100
+		p.ticks_left = Uniques.value(f.stats, Uniques.BOMBARDMENT, 2)
+		p.hits_left = BOMB_ACTION.projectile.max_hits
+		p.pos = t.pos
+		p.chain = chain + 1
+		projectiles.append(p)
+		events.append({"type": "bomb_dropped", "owner": index, "pos": p.pos})
+
+
+## Per-tick unique rules: Hexmaster's Focus refills the wearer's Barrier while an enemy
+## in range carries a status.
+func _apply_uniques() -> void:
+	for f in fighters:
+		if f.rally_ticks > 0 and f.hitstop_ticks == 0:
+			f.rally_ticks -= 1
+		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON) == 0 or f.status == FighterState.Status.KO:
+			continue
+		var reach := Uniques.value(f.stats, Uniques.HEX_SIPHON, 0) * UNITS_PER_PX
+		for t in fighters:
+			if t == f or t.lies_dead() or t.status == FighterState.Status.KO or not hostile(f, t) \
+					or t.status_ticks <= 0 or t.status_effect == null:
+				continue
+			var d := t.pos - f.pos
+			if d.x * d.x + d.y * d.y <= reach * reach:
+				var gain := Uniques.value(f.stats, Uniques.HEX_SIPHON, 1) * 1000 / TICKS_PER_SECOND
+				f.barrier_milli = mini(f.max_barrier() * 1000, f.barrier_milli + gain)
+				break
 
 
 ## A blocked hit costs Stamina: a share of its damage, cut by a Shield's
@@ -1383,7 +1451,7 @@ func _burst_bombs(results: Array[Dictionary]) -> void:
 				var away := Facing.from_offset(d.x, d.y)
 				results.append({"type": _defense_type(t, p.pos), "attacker": p.owner, "target": j,
 					"action": p.action, "poise": p.poise, "facing": away if away != Facing.NONE else p.facing,
-					"melee": false, "damage_milli": p.damage_milli, "serial": p.action_serial})
+					"melee": false, "damage_milli": p.damage_milli, "serial": p.action_serial, "chain": p.chain})
 
 
 ## A hazard (a dungeon's spikes) hurts fighter `index` for `damage` Health,

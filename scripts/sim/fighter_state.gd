@@ -157,6 +157,12 @@ var perfect_streak := 0
 var perfect_streak_ticks := 0
 ## The last pressed action that hasn't started yet, and how many more ticks
 ## (including the current one) it stays in the buffer.
+## Boss uniques worn (Uniques.bit of each rule), computed when the fighter enters the sim;
+## the kills in a row of Crown of Nails' Rally and the ticks left to make the next.
+var unique_mask := 0
+var rally_kills := 0
+var rally_ticks := 0
+
 var buffered: ActionData
 var buffer_ticks := 0
 
@@ -198,6 +204,7 @@ func _init(fighter_stats: FighterStats, stat_rules: StatRules = null) -> void:
 	stamina_milli = max_stamina() * 1000
 	mana_milli = max_mana() * 1000
 	barrier_milli = max_barrier() * 1000
+	unique_mask = Uniques.mask_of(fighter_stats)
 
 
 # --- Totals from base numbers, level, stats and armor (see StatRules) ---

@@ -307,6 +307,14 @@ func boss_room_cleared() -> bool:
 	return map.boss_room >= 0 and rooms[map.boss_room].cleared
 
 
+## The unit id of the boss in the boss room (empty when there is none).
+func boss_unit_id() -> StringName:
+	for s in map.spawns:
+		if s.rank == &"boss" and s.room == map.boss_room:
+			return s.unit
+	return &""
+
+
 ## What a player earned: the kills' share and the chest's.
 func xp_of(slot: int) -> int:
 	return kill_xp[slot] + chest_xp[slot]

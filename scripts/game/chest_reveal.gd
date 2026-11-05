@@ -17,7 +17,7 @@ const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const RULES: StatRules = preload("res://data/sim_config.tres").stat_rules
 const PANEL_SIZE := Vector2(980, 400)
-const RARITY_NAMES := ["Normal", "Uncommon", "Rare"]
+const RARITY_NAMES := ["Normal", "Uncommon", "Rare", "Unique"]
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 const PIECE_TILE := 84
 const GEM_TILE := 72
@@ -127,7 +127,7 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 		# Better than what the character wears, and it can wear it.
 		var up: bool = not sold and wearer != null and wearer.owns_gear() and GearBest.upgrades(wearer, RULES, piece)
 		t.icon_view.set_better(up)
-		_note(t, "%s  (tier %d, %s%s)%s%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 2)], plus,
+		_note(t, "%s  (tier %d, %s%s)%s%s" % [piece.display_name(), piece.tier(), RARITY_NAMES[clampi(piece.rarity, 0, 3)], plus,
 			"\nSold for %d gold: the Armory was full." % CHEST_CONFIG.sale_value(piece.tier(), piece.rarity) if sold
 			else "\nIn the Armory.",
 			"\nBetter than what you wear: press Equip best in the Armory." if up else ""])

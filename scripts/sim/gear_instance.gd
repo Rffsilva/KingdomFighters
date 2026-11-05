@@ -65,7 +65,7 @@ static func from_entry(entry, loader: Callable) -> Resource:
 		var base: Resource = loader.call(str(entry.get("path", "")))
 		if base == null:
 			return null
-		var rarity := clampi(int(entry.get("rarity", 0)), 0, 2)
+		var rarity := clampi(int(entry.get("rarity", 0)), 0, 3)
 		return make(base, rarity, valid_gems(base, rarity, entry.get("gems", [])), clampi(int(entry.get("level", 0)), 0, GearLevels.TABLE.max_level))
 	return loader.call(str(entry))
 

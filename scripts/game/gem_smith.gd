@@ -21,7 +21,7 @@ const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const PANEL_SIZE := Vector2(1200, 690)
-const RARITY_NAMES := ["Normal", "Uncommon", "Rare"]
+const RARITY_NAMES := ["Normal", "Uncommon", "Rare", "Unique"]
 const JEWELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
 ## The side of a piece's tile, of a gem's or jewel's, and the tiles in a row.
@@ -328,7 +328,7 @@ func piece_tier(piece) -> int:
 ## "Stonehead Hammer, Rare, +0".
 func piece_title(piece) -> String:
 	var plus := "" if piece.gear_level == 0 else ", +%d" % piece.gear_level
-	return "%s  (tier %d, %s%s)" % [piece_name(piece), piece_tier(piece), RARITY_NAMES[clampi(piece.rarity, 0, 2)], plus]
+	return "%s  (tier %d, %s%s)" % [piece_name(piece), piece_tier(piece), RARITY_NAMES[clampi(piece.rarity, 0, 3)], plus]
 
 
 ## A piece's attributes, by name: "Small Lifesteal | Medium Poise".

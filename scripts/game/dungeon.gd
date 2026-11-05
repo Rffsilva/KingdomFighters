@@ -394,6 +394,11 @@ func _try_gate() -> bool:
 	return _go_up()
 
 
+## Boss kills without `boss`'s unique so far (the Armory keeps the count).
+func _unique_misses(boss: StringName) -> int:
+	return int(account.unique_misses.get(boss, 0))
+
+
 ## A solo run pays its loot's gear into the Armory as soon as the dungeon is cleared (so
 ## closing the game can't lose it); the gate only hands over the summary.
 func _pay_chest_early() -> void:
@@ -401,7 +406,7 @@ func _pay_chest_early() -> void:
 		return
 	_paid_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
 		run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats(),
-			run.theme.fighters_guarding(run.level))
+			run.theme.fighters_guarding(run.level), runner.boss_unit_id(), _unique_misses(runner.boss_unit_id()))
 	_paid_result = account.receive(_paid_loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 
@@ -416,7 +421,7 @@ func _pay_gate() -> bool:
 			# The server trusts this game: it is told the boss room and the chest's XP.
 			_chest_asked = true
 			_chest_wait = 0
-			run.online.link.ask_server("CHEST|%d|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me]])
+			run.online.link.ask_server("CHEST|%d|%d|%s" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me], runner.boss_unit_id()])
 		return false
 	if not runner.open_chest(me, true):
 		return true
@@ -426,7 +431,7 @@ func _pay_gate() -> bool:
 	else:
 		chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
 			run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats(),
-			run.theme.fighters_guarding(run.level))
+			run.theme.fighters_guarding(run.level), runner.boss_unit_id(), _unique_misses(runner.boss_unit_id()))
 		chest_result = account.receive(chest_loot, CHEST_CONFIG)
 		AccountStore.save(account, account_path)
 	roster.save()
@@ -451,7 +456,7 @@ func _on_server_said(text: String) -> void:
 		runner.chest_xp[me] = int(answer.xp)
 	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
 		run.seed_value, me, bool(answer.boss), character.fighter_stats(),
-		run.theme.fighters_guarding(run.level))
+		run.theme.fighters_guarding(run.level), runner.boss_unit_id(), int(answer.get("misses", 0)))
 	var sold: Array[LootItem] = []
 	for k in answer.sold:
 		if int(k) < chest_loot.gear.size():
