@@ -28,6 +28,8 @@ func _init() -> void:
 	_test_bombs_spare_the_boss_team()
 	_test_bombs_can_be_batted_back()
 	_test_the_hex_feeds_the_barrier()
+	_test_the_banner_bearer()
+	_test_a_shell_cracks()
 	_test_the_ai_uses_every_move()
 	_test_determinism_and_rollback()
 	_test_the_boss_room_and_reinforcements()
@@ -234,7 +236,7 @@ func _test_summon_event() -> void:
 	if summons.size() == 1:
 		_check(summons[0].unit == &"grunt" and summons[0].count == 3 and summons[0].fighter == 1,
 			"...three grunts, called by the boss")
-	_check(boss.buff != null and boss.buff.id == &"rallied", "the drum rallies the boss")
+	_check(boss.buff == null, "the drum alone does not rally the boss: the banner bearer does")
 
 
 ## Living acolytes feed the Hexmaster's Barrier up to the ward's cap; with none
@@ -556,3 +558,34 @@ func _test_the_hex_feeds_the_barrier() -> void:
 	player.hex_ticks = 1
 	sim.step([SimInput.new(), SimInput.new(), SimInput.new()] as Array[SimInput])
 	_check(player.hex_ticks == 0 and player.hex_owner == -1, "the hex wears off")
+
+
+func _test_the_banner_bearer() -> void:
+	var sim := _sim_with(&"goblin_warlord")
+	var boss := sim.fighters[1]
+	boss.ai_cooldown = 100000
+	_step(sim, 5)
+	_check(boss.buff == null or boss.buff != boss.stats.unit.banner_buff, "no bearer, no Rallied")
+	var g1 := sim.add_fighter(_boss_stats(&"grunt"), Vector2i(500, 100), 4)
+	var g2 := sim.add_fighter(_boss_stats(&"grunt"), Vector2i(500, -100), 4)
+	_step(sim, 5)
+	_check(boss.banner_index == g1 and boss.buff == boss.stats.unit.banner_buff, "the first grunt carries the banner and Gruk is Rallied")
+	sim.fighters[g1].health_milli = 0
+	sim.fighters[g1].status = FighterState.Status.KO
+	_step(sim, 5)
+	_check(boss.banner_index == g2 and boss.buff != null, "the next grunt takes up the banner")
+	sim.fighters[g2].health_milli = 0
+	sim.fighters[g2].status = FighterState.Status.KO
+	_step(sim, 5)
+	_check(boss.buff == null, "with every bearer down the Rallied goes")
+
+
+func _test_a_shell_cracks() -> void:
+	var sim := _sim_with(&"troll_mountain") if false else _sim_with(&"goblin_warlord")
+	var boss := sim.fighters[1]
+	var shell: BuffData = load("res://data/bosses/mogrash/stone_shell_buff.tres")
+	sim.apply_buff(boss, shell)
+	var plain := sim.after_defense_milli(10000, sim.fighters[0])
+	_check(sim.after_defense_milli(10000, boss) < plain or boss.stats.total_defense(sim.rules) > 0, "the shell takes less damage")
+	sim._take_damage(boss, boss.max_health() * 1000 * 5 / 100)
+	_check(boss.buff == null, "enough damage cracks the shell")

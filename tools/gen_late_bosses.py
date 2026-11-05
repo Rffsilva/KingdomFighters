@@ -132,12 +132,15 @@ def mountain_troll():
         "Heaves a boulder: it rolls to a stop, and bursts into stone where the ring shows.",
         startup=54, active=4, recovery=54, damage=64, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
         is_special=True, mana_cost=0, projectile=rock_shot, **TELEGRAPH)
+    shell = buff(d + "stone_shell_buff.tres", "stone_shell", "Stone Shell", duration=1800, poise_bonus=2,
+                 damage_taken_percent=60, crack_percent=4)
     pound = action(
         d + "ground_pound.tres", "ground_pound", "Ground Pound",
-        "Brings both fists down: the floor heaves in a wide ring and staggers everything in it.",
+        "Brings both fists down: the floor heaves in a wide ring and staggers everything in it. Then his skin hardens "
+        "into a shell that takes 40% less damage until enough hits crack it.",
         startup=66, active=6, recovery=56, damage=66, hitstun=42, blockstun=16, poise="super", hitstop=16,
         area_radius=132, push_distance=70, push_frames=10, is_special=True, mana_cost=0,
-        hit_status=STATUS("staggered"), **TELEGRAPH)
+        hit_status=STATUS("staggered"), self_buff=shell, **TELEGRAPH)
     stone_skin = buff(d + "stoneskin_buff.tres", "stoneskin", "Stoneskin", duration=900, poise_bonus=2,
                       move_speed_percent=105)
     deep = action(
@@ -303,9 +306,9 @@ def wyrm():
     storm_shot = projectile(d + "dragonstorm_projectile.tres", speed=0, lifetime=66, radius=20, spawn_distance=0,
                             burst_radius=100, rain_count=7, rain_radius=480)
     storm = action(d + "dragonstorm.tres", "dragonstorm", "Dragonstorm",
-                   "Beats his wings and the sky burns: fire falls on each of you and across the whole room.",
+                   "Takes off (untargetable) and the sky burns: fire falls on each of you and across the whole room.",
                    startup=72, active=4, recovery=62, damage=66, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
-                   is_special=True, mana_cost=0, projectile=storm_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+                   invulnerable_from=0, invulnerable_frames=76, is_special=True, mana_cost=0, projectile=storm_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=80, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
     gear = {
@@ -357,9 +360,9 @@ def kit(d, key, wid, wname, unit_id, moves, long=False, damage=30, weight=12):
                   two_handed=True, soldier_unit=unit_id)
 
 
-def finish(unit_id, title, desc, d, gear_defs, w, specials, profile, phases, hp, speed, size, ward=None):
+def finish(unit_id, title, desc, d, gear_defs, w, specials, profile, phases, hp, speed, size, ward=None, extra=None):
     gear = {slot: armor(*vals) for slot, vals in gear_defs.items()}
-    extra = {}
+    extra = dict(extra or {})
     if ward:
         extra = dict(ward_unit=ward[0], ward_gain_per_second=ward[1], ward_max=ward[2])
     unit(unit_id, title, desc, 2, health_percent=hp, damage_percent=100, speed_percent=speed, size_percent=size, rank=3,
@@ -555,7 +558,7 @@ def frost_troll():
            "cold slows whoever he hits.",
            d, {"helm": ("frostgrim_crown", "Rime Crown", 0, 8, 10), "gloves": ("frostgrim_gauntlets", "Ice Fists", 1, 5, 6),
                "chest": ("frostgrim_slab", "Glacier Breastplate", 2, 16, 24), "pants": ("frostgrim_greaves", "Rime Greaves", 3, 8, 12)},
-           w, [shard, frost, call, spikes], profile, phases, 1050, 66, 185)
+           w, [shard, frost, call, spikes], profile, phases, 1050, 66, 185, extra=dict(chill_freezes=True))
     look("frostgrim_light", "maul_shove", "blunt")
     look("frostgrim_medium", "maul_sweep", "ice")
     look("frostgrim_heavy", "maul_smash", "ice")
@@ -590,15 +593,33 @@ def ash_witch():
                      "Lets go of her ash: clouds settle on each of you and across the room, and burn whoever stays.",
                      startup=66, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
                      is_special=True, mana_cost=0, projectile=ashfall_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+    # Ash doubles (docs/design/boss-uniques.md): frail copies that burst when they fall, so hitting the wrong
+    # one near others costs.
+    double_ai = ai(d + "double_ai.tres", aggro_range=800, spacing=60, light_weight=30, medium_weight=0, heavy_weight=0,
+                   special_weight=0, attack_cooldown_min=60, attack_cooldown_max=100)
+    double_gear = {s_: f"res://data/armor/soldier/grunt_{p_}.tres" for s_, p_ in
+                   (("gloves", "gloves"), ("chest", "chest"), ("pants", "pants"))}
+    double_gear["helm"] = "res://data/armor/bosses/vexara_helm.tres"
+    unit("ash_double", "Ash Double",
+         "A copy of Vexara made of ash. It fights beside her and bursts into burning ash when it falls: do not stand next to it.",
+         0, health_percent=40, damage_percent=100, speed_percent=115, size_percent=100, rank=0,
+         potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
+         uses_skills=False, has_mana=False, has_super_gauge=False, gear=double_gear, weapon=w, specials=[],
+         ai=double_ai, death_burst_radius=110, death_burst_damage=40)
+    doubles = action(d + "ash_doubles.tres", "ash_doubles", "Ash Doubles",
+                     "Splits into three copies of ash that rush you. Each bursts when it falls.",
+                     startup=70, active=6, recovery=46, no_hitbox=True, is_special=True, mana_cost=0,
+                     summon_unit="ash_double", summon_count=3, **TELEGRAPH)
+    look("ash_doubles", "roar", "fire")
     profile = ai(d + "ai.tres", spacing=120, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
-    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_0.tres", 100, doubles), phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
     finish("demon_ashwitch", "Vexara the Ashen Witch",
            "A demon sorceress in ash-grey robes and violet fire. She keeps her distance with a scythe and bolts of "
            "ash-fire, and her imps burn.",
            d, {"helm": ("vexara_helm", "Ashen Crown", 0, 8, 7), "gloves": ("vexara_gauntlets", "Cinder Gloves", 1, 5, 4),
                "chest": ("vexara_plate", "Ashen Robes", 2, 14, 16), "pants": ("vexara_greaves", "Ash Greaves", 3, 8, 8)},
-           w, [ash, ring, call, ashfall], profile, phases, 700, 78, 150)
+           w, [ash, ring, call, ashfall, doubles], profile, phases, 700, 78, 150)
     look("vexara_light", "halberd_thrust", "slash")
     look("vexara_medium", "halberd_sweep", "slash")
     look("vexara_heavy", "hammer_crush", "fire")
@@ -613,9 +634,9 @@ def pit_warden():
             [("Chain Jab", 28, 4, 32, 38, 28, 0, "medium"), ("Warden's Cleave", 40, 6, 40, 88, 34, 0, "medium"),
              ("Pit Verdict", 58, 8, 54, 52, 44, 0, "heavy")])
     lash = action(d + "chain_lash.tres", "chain_lash", "Chain Lash",
-                  "Cracks a burning chain down a long line: slow to start and heavy to catch.",
+                  "Cracks a burning chain down a long line, hooks whoever it catches and drags them to him (they move, he does not).",
                   startup=56, active=14, recovery=58, damage=64, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
-                  reach=250, half_width=52, push_distance=40, push_frames=8, is_special=True, mana_cost=0,
+                  reach=250, half_width=52, push_distance=-170, push_frames=8, is_special=True, mana_cost=0,
                   hit_status=STATUS("burning"), **TELEGRAPH)
     slam = action(d + "hellfire_slam.tres", "hellfire_slam", "Hellfire Slam",
                   "Drives the axe into the floor: a ring of hellfire around him that burns everything it touches.",

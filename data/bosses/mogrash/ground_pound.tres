@@ -2,12 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/bosses/mogrash/stone_shell_buff.tres" id="3_r"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"ground_pound"
 display_name = "Ground Pound"
-description = "Brings both fists down: the floor heaves in a wide ring and staggers everything in it."
+description = "Brings both fists down: the floor heaves in a wide ring and staggers everything in it. Then his skin hardens into a shell that takes 40% less damage until enough hits crack it."
 kind = 0
 startup = 66
 active = 6
@@ -24,3 +25,4 @@ is_special = true
 mana_cost = 0
 telegraphed = true
 hit_status = ExtResource("2_r")
+self_buff = ExtResource("3_r")

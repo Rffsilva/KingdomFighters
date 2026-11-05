@@ -1368,6 +1368,8 @@ func _resolve_hits() -> void:
 				var chance := attack_gem(f, a, STATUS_GEMS[k][0])
 				if chance > 0 and roll_percent() < chance:
 					apply_status(t, STATUS_GEMS[k][1])
+		if f.stats.unit != null and f.stats.unit.chill_freezes and hostile(f, t) and t.health_milli > 0:
+			_chill_stack(t, chill_before, chill_ticks_before)
 		if f.unique_mask & Uniques.bit(Uniques.FREEZE) and hostile(f, t) and t.health_milli > 0:
 			_freeze_step(f, r.attacker, t, a, chill_before, chill_ticks_before)
 		if f.unique_mask & (Uniques.bit(Uniques.HEAT) | Uniques.bit(Uniques.HOOK)) and hostile(f, t) and t.health_milli > 0:
@@ -1542,6 +1544,34 @@ const SLOWED: BuffData = preload("res://data/statuses/slowed.tres")
 const FREEZE_ROOT: BuffData = preload("res://data/uniques/freeze_root.tres")
 ## Frames of poison the enemy just defeated had left (set before the defeat clears it), for Bogrot Gauntlets.
 var _poison_left := 0
+
+
+## A unit that bursts when defeated (UnitData.death_burst_radius) hurts everyone hostile to it close by.
+func _death_burst(t: FighterState, index: int) -> void:
+	var reach := t.stats.unit.death_burst_radius * UNITS_PER_PX
+	for j in fighters.size():
+		var e := fighters[j]
+		if j == index or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(t, e):
+			continue
+		var d := e.pos - t.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		_take_damage(e, after_defense_milli(t.stats.unit.death_burst_damage * 1000, e))
+		_check_ko(e, j)
+	events.append({"type": "death_burst", "target": index, "pos": t.pos, "radius": t.stats.unit.death_burst_radius})
+
+
+## Frostgrim's chill: a slowing hit of a boss with UnitData.chill_freezes counts on `t`; the third within 6 s freezes it.
+func _chill_stack(t: FighterState, before: BuffData, before_ticks: int) -> void:
+	if t.status_effect == null or t.status_effect.id != &"slowed" or (t.status_effect == before and t.status_ticks <= before_ticks):
+		return
+	t.chill_count = t.chill_count + 1 if t.chill_ticks > 0 else 1
+	t.chill_ticks = 6 * TICKS_PER_SECOND
+	if t.chill_count >= 3:
+		t.chill_count = 0
+		t.frozen_ticks = 120
+		apply_status(t, FREEZE_ROOT)
+		events.append({"type": "frozen", "attacker": -1, "target": fighters.find(t)})
 
 
 ## Whether `t` has stood still long enough for Stoneskin Slab to hold it: no push, no flinch, less damage.
@@ -1854,6 +1884,8 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
 	events.append({"type": "ko", "target": index})
+	if t.stats.unit != null and t.stats.unit.death_burst_radius > 0:
+		_death_burst(t, index)
 	if t.unique_mask & Uniques.bit(Uniques.RISE_AGAIN) and not t.rise_used:
 		# Ribcage of the Bone King: once a run, a pile of bones nothing hostile can break; it gets up after a few
 		# seconds, or at once when teammates break it.
@@ -2181,6 +2213,13 @@ func _take_damage(t: FighterState, damage_milli: int, staggerable := false, dela
 		t.stagger_milli += staggered
 		rest -= staggered
 	t.health_milli = maxi(0, t.health_milli - rest)
+	if t.buff != null and t.buff.crack_percent > 0:
+		t.crack_milli += rest
+		if t.crack_milli >= t.max_health() * 10 * t.buff.crack_percent:
+			t.buff = null
+			t.buff_ticks = 0
+			t.crack_milli = 0
+			events.append({"type": "shell_cracked", "target": fighters.find(t)})
 	if delays_barrier and t.max_barrier() > 0:
 		t.barrier_delay_ticks = rules.barrier_delay_ticks
 	return absorbed
@@ -2805,6 +2844,8 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 		* t.stats.damage_taken_percent() / 100)
 	if _standing(t):
 		after = after * (100 - Uniques.value(t.stats, Uniques.STAND_GROUND, 1)) / 100
+	if t.buff != null and t.buff.damage_taken_percent != 100:
+		after = after * t.buff.damage_taken_percent / 100
 	return after
 
 

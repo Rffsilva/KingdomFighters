@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"dragonstorm"
 display_name = "Dragonstorm"
-description = "Beats his wings and the sky burns: fire falls on each of you and across the whole room."
+description = "Takes off (untargetable) and the sky burns: fire falls on each of you and across the whole room."
 kind = 0
 startup = 72
 active = 4
@@ -18,6 +18,8 @@ hitstun = 38
 blockstun = 16
 poise = 2
 hitstop = 14
+invulnerable_from = 0
+invulnerable_frames = 76
 is_special = true
 mana_cost = 0
 telegraphed = true

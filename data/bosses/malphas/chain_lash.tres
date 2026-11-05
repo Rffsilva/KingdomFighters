@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"chain_lash"
 display_name = "Chain Lash"
-description = "Cracks a burning chain down a long line: slow to start and heavy to catch."
+description = "Cracks a burning chain down a long line, hooks whoever it catches and drags them to him (they move, he does not)."
 kind = 0
 startup = 56
 active = 14
@@ -19,7 +19,7 @@ poise = 2
 hitstop = 14
 reach = 250
 half_width = 52
-push_distance = 40
+push_distance = -170
 push_frames = 8
 is_special = true
 mana_cost = 0
