@@ -37,7 +37,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
 	parts.append(_attributes(heading) + "\n" + _gear_levels(heading))
-	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading))
+	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
@@ -71,6 +71,7 @@ const TOPICS := {
 	&"gear_levels": "Upgrade levels",
 	&"kingdom": "The Kingdom",
 	&"dungeons": "Dungeons",
+	&"open_world": "The Open World",
 	&"races": "Races",
 }
 
@@ -95,6 +96,7 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 		&"gear_levels": return _gear_levels(heading)
 		&"kingdom": return _kingdom(heading)
 		&"dungeons": return _dungeons(r, heading)
+		&"open_world": return _open_world(heading)
 		&"races": return _races(heading)
 	return ""
 
@@ -346,6 +348,13 @@ static func _buffs(h: Color) -> String:
 	text += "[/table]\n\n"
 	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Cheaper costs[/b] cut your Stamina and Mana costs. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]refills[/b] fill part of your Stamina or Mana bar once, when the buff starts."""
 	return text
+
+
+## The Open World: the road out of the castle, regions, camps, chests, falling (numbers from the region's data).
+static func _open_world(h: Color) -> String:
+	var region: WorldRegion = WorldRun.REGIONS[0]
+	return _section("The Open World", h, "A walk outside the castle: no timer, no set path, camps of soldiers to find and wake.") + """The south gate of the courtyard leads to the [b]Marches[/b], a region at a time. The first is [b]%s[/b], the goblin lands, for levels %d to %d: one button, [b]Go[/b], and the monsters are as strong as you (kept inside the region's levels). You arrive at an outpost with a waypoint; [b]Interact[/b] at the waypoint brings you home.
+Soldiers sleep in [b]camps[/b] and are only there while you are near. Step close (or hit one) and the camp wakes; win, and its [b]chest[/b] is yours: a piece of gear, a jewel (Upgrade and Shuffle are twice as likely as in a dungeon) and some gold. A chest you open is paid into the Armory at once. If you fall, you wake at the outpost: the coins you picked up and the experience stay, but the chests of camps you cleared and did not open are lost. The [b]Beacon Mast[/b] shows every camp on the minimap and the [b]Soak Spring[/b] heals you. Settings, Display, [b]Reduced effects[/b] turns down the animals, folk and weather on slow devices.""" % [region.name, region.levels.x, region.levels.y]
 
 
 ## Attributes: how many a piece has and the weapon and armor attributes, with their values.

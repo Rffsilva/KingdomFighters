@@ -29,6 +29,7 @@ const TRACKS := {
 	&"crypt": "Crypt: a run in the Crypt",
 	&"graveyard": "Graveyard: a run in the Graveyard",
 	&"warcamp": "Warcamp: a run in the Warcamp",
+	&"scrapmoor": "Scrapmoor: the Open World's goblin lands",
 	&"troll_caverns": "Troll Caverns: a run in the Troll Caverns",
 	&"ember_forge": "Ember Forge: a run in the Ember Forge",
 	&"dragons_roost": "Dragon's Roost: a run in the Dragon's Roost",

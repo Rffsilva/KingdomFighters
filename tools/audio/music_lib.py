@@ -19,6 +19,8 @@ Killer Instinct (fast electronic rock) are added.
   ember_forge    F# minor, 132 bpm. Industrial: anvil, saw arp, grinding bass (Demons).
   dragons_roost  B minor, 128 bpm. Epic: racing strings, brass, choir, gallop (Dragonkin).
 
+  scrapmoor      D mixolydian, 104 bpm. Tin whistle, plucked strings, a limping drum (the goblin lands).
+
 Every melody here is composed for this game; none quotes another work.
 
 Notation. A bar is 16 steps (sixteenth notes). A melody bar is a string of
@@ -994,13 +996,60 @@ def dragons_track():
     ], drum_bars(drums), 0.80, rt60=2.4, wet=0.34)
 
 
+# =======================================================================
+# scrapmoor: D mixolydian, 104 bpm. The goblin lands (docs/design/goblin-lands.md):
+# rambling plucked strings, a tin whistle, an oompah bass and a drum with a
+# limp. Cheerful junk with something big underneath (a low drone).
+# =======================================================================
+
+def scrapmoor_track():
+    chords = ["D", "C", "G", "D", "D", "C", "A", "D",
+              "G", "D", "C", "G", "D", "C", "A", "D"]
+    a = [
+        "F#5:2 A5:2 D6:4 C6:2 A5:2 F#5:4",
+        "E5:2 G5:2 C6:4 B5:2 G5:2 E5:4",
+        "D5:2 G5:2 B5:4 A5:2 G5:2 B5:4",
+        "A5:2 F#5:2 D5:4 F#5:4 A5:4",
+        "F#5:2 A5:2 D6:4 E6:2 D6:2 A5:4",
+        "G5:2 C6:2 E6:4 D6:2 C6:2 G5:4",
+        "E5:2 A5:2 C#6:4 B5:2 A5:2 E5:4",
+        "F#5:4 E5:4 D5:8",
+    ]
+    b = [
+        "B5:2 G5:2 D5:4 G5:2 B5:2 D6:4",
+        "A5:2 F#5:2 D5:4 A4:4 D5:4",
+        "G5:2 E5:2 C5:4 E5:2 G5:2 C6:4",
+        "B5:2 D6:2 G6:4 D6:2 B5:2 G5:4",
+        "A5:2 F#5:2 D5:4 F#5:2 A5:2 D6:4",
+        "C6:2 G5:2 E5:4 G5:2 C6:2 E6:4",
+        "C#6:2 E6:2 A5:4 E6:2 C#6:2 A5:4",
+        "D6:4 A5:4 F#5:2 A5:2 D6:2 -:2",
+    ]
+    mel = melody(a + b)
+    drone = hold_roots(chords, 1, 16, 0.9)
+    oompah = bass_line(chords, "r:4 5:4 r:4 5:4", 2)
+    # A limp: the third beat comes late, and every fourth bar one beat is dropped.
+    bars = []
+    for bar in range(16):
+        bars.append("k..t..k.t.s.t.k." if bar % 4 != 3 else "k..t..k.t.s...k.")
+    return Track("scrapmoor", 104, len(chords), [
+        Channel(only(mel, 0, 8), s32.flute, 0.50, 0.15, 0.40, echo=(0.29, 0.25)),
+        Channel(only(mel, 8, 16), s32.flute, 0.42, 0.15, 0.40, echo=(0.29, 0.25)),
+        Channel(only(mel, 8, 16), s32.steel, 0.28, -0.2, 0.30),
+        Channel(arpeggio(chords, 3, (0, 2, 1, 2), 2, 0.9), s32.nylon, 0.50, -0.3, 0.30),
+        Channel(stabs(chords, [4, 12], 3, 2, 0.7), s32.steel, 0.24, 0.3, 0.25),
+        Channel(drone, s32.pad, 0.22, 0.0, 0.45, chorus=True),
+        Channel(oompah, s32.finger_bass, 0.55, 0.0, 0.06),
+    ], drum_bars(bars), 0.32, rt60=2.0, wet=0.35)
+
+
 def _build():
     s.SR = MUSIC_SR
     return {
         "title": title_track(), "courtyard": courtyard_track(), "battle": battle_track(),
         "training": training_track(), "arena": arena_track(), "boss": boss_track(),
         "crypt": crypt_track(), "graveyard": graveyard_track(), "warcamp": warcamp_track(),
-        "troll_caverns": troll_track(), "ember_forge": ember_track(), "dragons_roost": dragons_track(),
+        "scrapmoor": scrapmoor_track(), "troll_caverns": troll_track(), "ember_forge": ember_track(), "dragons_roost": dragons_track(),
     }
 
 

@@ -1,6 +1,6 @@
 # Open World (proposal, 2026-11-05)
 
-Status: **Proposed, nothing built.** Ricardo asked for a design proposal ("Make a design proposal for the open world"). The courtyard's south wall already has a shut **Open World gate** (built 2026-11-04, `CourtyardLayout.open_world_open`, see [todo.md](../todo.md)). The first region is designed in [goblin-lands.md](goblin-lands.md) (the Scrapmoor and its god Skrabba). Updated 2026-11-05 with the field bosses, braziers and gods (section 7b). Everything below is Claude's suggestion; the decisions that are Ricardo's are at the end.
+Status: **Proposed; build order stages 1 and 2 built 2026-11-05 for the Scrapmoor (solo, see [goblin-lands.md](goblin-lands.md) section 8); the rest is not built.** Ricardo asked for a design proposal ("Make a design proposal for the open world"). The courtyard's south wall already has a shut **Open World gate** (built 2026-11-04, `CourtyardLayout.open_world_open`, see [todo.md](../todo.md)). The first region is designed in [goblin-lands.md](goblin-lands.md) (the Scrapmoor and its god Skrabba). Updated 2026-11-05 with the field bosses, braziers and gods (section 7b). Everything below is Claude's suggestion; the decisions that are Ricardo's are at the end.
 
 ## 1. The idea in one paragraph
 

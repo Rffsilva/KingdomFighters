@@ -9,6 +9,7 @@ var fullscreen_check: CheckButton
 var gauges_check: CheckButton
 var hints_check: CheckButton
 var hints_reset: Button
+var reduced_check: CheckButton
 var timing_checks := {}
 
 
@@ -35,6 +36,11 @@ func _ready() -> void:
 	hints_check.button_pressed = ViewSettings.hints_enabled()
 	hints_check.toggled.connect(func(on): ViewSettings.set_hints(on))
 	add_child(hints_check)
+	reduced_check = CheckButton.new()
+	reduced_check.text = "Reduced effects (fewer animals and folk in the Open World, no weather)"
+	reduced_check.button_pressed = ViewSettings.reduced_effects_on()
+	reduced_check.toggled.connect(func(on): ViewSettings.set_reduced_effects(on))
+	add_child(reduced_check)
 	hints_reset = Button.new()
 	hints_reset.text = "Show every tip again"
 	hints_reset.pressed.connect(Tips.reset)

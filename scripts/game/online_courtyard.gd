@@ -154,6 +154,10 @@ func use_spot(id: StringName) -> void:
 		helper.lesson_picked = _on_lesson
 		helper.open()
 		return
+	if id == &"open_world":
+		# The Open World is solo for now (docs/design/open-world.md, stage 4 is the party): leaving would drop the room.
+		_say("The road out is a solo walk for now. Leave the room to take it.")
+		return
 	var shop := _shop_of(id)
 	if shop:
 		touch.release_all()

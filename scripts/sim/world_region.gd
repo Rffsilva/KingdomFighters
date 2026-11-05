@@ -1,0 +1,55 @@
+class_name WorldRegion
+extends Resource
+## One region of the Open World (docs/design/open-world.md, goblin-lands.md): the
+## race that lives there, its level band, the size of its map and which camps
+## stand in it. The map is made from this and a seed by WorldGenerator
+## (data/world/regions/<id>.tres). Numbers Proposed.
+
+@export var id := &"scrapmoor"
+@export var name := "The Scrapmoor"
+## The dungeon theme the region belongs to (its race, soldiers and bosses).
+@export var theme: StringName = &"crypt"
+## The character levels the region suits (min, max); the monster level is
+## clamped into this band.
+@export var levels := Vector2i(1, 5)
+## Half the map's width and height, pixels (a 6000 x 6000 map).
+@export var half_px := 3000
+## The map is a lattice of cells this wide and tall (cell = 2 * half / cells).
+@export var cells := 5
+## The purposes of the camps, one camp each, in the order they are placed. A
+## purpose decides a camp's look, its soldiers' idle and its pack (WorldGenerator.PACKS).
+@export var camp_purposes: Array[StringName] = [&"cook", &"gambling", &"smithy", &"bomb_shed", &"pig_pen"]
+## The camp (purpose) a named Race Fighter leads, and the rank of the others.
+@export var fighter_camp: StringName = &"pig_pen"
+## Music track played in the zone.
+@export var music: StringName = &"scrapmoor"
+## The pixels a camp's soldiers come into the world within (a player this
+## close), and stay for; further than `despawn_px` for `despawn_ticks` and an
+## uncleared camp resets and sleeps (it stays cleared once cleared).
+@export var spawn_px := 1500
+@export var despawn_px := 2200
+@export var despawn_ticks := 1200
+## A player this close to a camp's heart wakes it.
+@export var wake_px := 520
+## How close a player stands to use a chest, the waypoint or a landmark.
+@export var use_px := 110
+## The Soak Spring heals this share of max Health a second (percent) to
+## whoever stands in it; the Beacon Mast reveals every camp on the map.
+@export var spring_heal_percent := 8
+@export var spring_radius := 150
+## Camp chest: gold share of a dungeon chest (percent), gear pieces, jewels,
+## and how much heavier Upgrade and Shuffle weigh (percent of their weight).
+@export var chest_gold_percent := 25
+@export var chest_gear := 1
+@export var chest_jewels := 1
+@export var fighter_chest_gear := 2
+@export var jewel_boost_percent := 200
+
+## The region's colors by name (the ground kinds, the goblins' skin, fire, gold,
+## hide, rust, bone, the pennants, the void and the dusk): art lives in data, the
+## painters ask for a name (WorldPainter, WorldAlive).
+@export var palette := {}
+
+
+func color(key: StringName, fallback := Color.MAGENTA) -> Color:
+	return palette.get(key, fallback)

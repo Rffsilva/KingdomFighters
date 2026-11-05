@@ -18,6 +18,8 @@ const TEXTS := {
 	&"super_ready": "Your Super is ready. It costs gauge, not Stamina, and you are safe while it starts up.",
 	&"perfect_parry": "Perfect parry! Block just before a hit lands: it stuns the attacker, refills Stamina and feeds your gauge.",
 	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",
+	&"world_camp": "A banner marks a goblin camp. Step close and it wakes; win, and its chest is yours.",
+	&"world_chest": "A chest opened with Interact stays yours even if you fall later. Unopened ones are lost when you fall.",
 	&"skill_book": "A Skill quest taught you a Skill. The Skill book (the lectern) shows every quest and what comes next.",
 }
 

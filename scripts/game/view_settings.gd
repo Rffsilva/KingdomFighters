@@ -14,6 +14,9 @@ static var all_gauges := false
 ## Whether the guide arrow, the one line tips and the first run button legend show
 ## (2026-11-02, docs/design/guidance.md). On by default; the Display tab switches it.
 static var hints := true
+## Reduced effects (2026-11-05): fewer things alive in the Open World and no weather. Unset, it is on for touch screens
+## (zero configuration: nothing to set), off elsewhere.
+static var reduced_effects := -1
 static var _loaded := false
 
 ## Melee attack timing overlay: the move's hitbox fills during startup, is solid
@@ -40,6 +43,7 @@ static func load_settings(path := PATH) -> void:
 		screen_shake = bool(cfg.get_value("view", "screen_shake", true))
 		all_gauges = bool(cfg.get_value("view", "all_gauges", false))
 		hints = bool(cfg.get_value("view", "hints", true))
+		reduced_effects = int(cfg.get_value("view", "reduced_effects", -1))
 		if cfg.has_section_key("view", "timing_kinds"):
 			timing_overlay = int(cfg.get_value("view", "timing_kinds", 0)) & TIMING_ALL
 		elif cfg.has_section_key("view", "timing_overlay"):
@@ -116,4 +120,22 @@ static func set_hints(on: bool, path := PATH) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(path)
 	cfg.set_value("view", "hints", on)
+	cfg.save(path)
+
+
+## Whether the Open World draws its reduced life: the saved choice, else on for touch screens.
+static func reduced_effects_on() -> bool:
+	if not _loaded:
+		load_settings()
+	if reduced_effects >= 0:
+		return reduced_effects == 1
+	return DisplayServer.is_touchscreen_available()
+
+
+static func set_reduced_effects(on: bool, path := PATH) -> void:
+	_loaded = true
+	reduced_effects = 1 if on else 0
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	cfg.set_value("view", "reduced_effects", reduced_effects)
 	cfg.save(path)

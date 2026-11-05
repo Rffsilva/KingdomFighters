@@ -554,10 +554,15 @@ func use_spot(id: StringName) -> void:
 			helper.open()
 
 
-## The Open World gate: the mode isn't built yet (docs/todo.md), so the
-## gate stays shut and says so. A later thread opens it here.
+## The Open World gate: one press goes out ("Go": the region that suits the
+## character, a new map) and Interact at the outpost's waypoint comes back here.
 func _use_open_world() -> void:
-	_say(OPEN_WORLD_SHUT)
+	if not LAYOUT.open_world_open:
+		_say(OPEN_WORLD_SHUT)
+		return
+	get_tree().paused = false
+	WorldRun.current = WorldRun.go(character)
+	get_tree().change_scene_to_file(WorldRun.SCENE)
 
 
 ## The Survive door's run starts (after the loadout card, if it showed).

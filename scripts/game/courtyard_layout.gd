@@ -156,18 +156,18 @@ extends Resource
 @export var well := Rect2i(-175, 105, 110, 70)
 
 ## The Open World gate (2026-11-04): a gatehouse in the south curtain wall
-## where the road out of the castle will start (the Open World mode, not
-## built yet: docs/todo.md). Two towers flank a passage `open_world_passage`
+## where the road out of the castle starts (the Open World mode, built
+## 2026-11-05: the Scrapmoor, docs/design/goblin-lands.md). Two towers flank a passage `open_world_passage`
 ## wide in its middle, shut at the wall's face by a portcullis
 ## `open_world_portcullis` deep; the towers and the portcullis are solid
 ## (open_world_walls). The character uses it from `open_world_spot`, the
 ## passage and the ground north of it; while `open_world_open` is false it
-## is shut and says the road opens soon.
+## is shut and says the road opens soon (open since 2026-11-05).
 @export var open_world_gate := Rect2i(-230, 780, 340, 80)
 @export var open_world_passage := 120
 @export var open_world_portcullis := 20
 @export var open_world_spot := Rect2i(-150, 680, 180, 160)
-@export var open_world_open := false
+@export var open_world_open := true
 
 ## The curtain wall's bastions (2026-11-04): solid stone corners and bays
 ## standing into the ground, so the bailey's edge isn't one straight line.
