@@ -7,19 +7,19 @@ extends RefCounted
 
 
 static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
-		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null) -> ChestLoot:
+		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null, boss_camp := false) -> ChestLoot:
 	var rolled := ChestRoller.roll(config, pool, level, 0, archetype, seed_value, camp, false, stats)
 	var loot := ChestLoot.new()
-	var pieces := region.fighter_chest_gear if fighter_camp else region.chest_gear
+	var pieces := region.boss_chest_gear if boss_camp else (region.fighter_chest_gear if fighter_camp else region.chest_gear)
 	for i in mini(pieces, rolled.gear.size()):
 		loot.gear.append(rolled.gear[i])
 	var weights := ChestConfig.as_weights(config.jewel_row(level))
 	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
 		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100
 	var rng := DungeonRng.new(seed_value * 53 + camp * 7919 + 11)
-	for i in region.chest_jewels:
+	for i in (region.boss_chest_jewels if boss_camp else region.chest_jewels):
 		loot.jewels[rng.pick_weighted(weights)] += 1
-	loot.gold = rolled.gold * region.chest_gold_percent / 100
+	loot.gold = rolled.gold * (region.boss_gold_percent if boss_camp else region.chest_gold_percent) / 100
 	return loot
 
 

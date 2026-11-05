@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mazka_headdress.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_chest.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/mazka/staff.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/mazka/ember_bolt.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/mazka/flame_ring.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/mazka/ai.tres" id="10_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"goblin_mazka"
+display_name = "Mazka Flamecaller"
+category = 2
+description = "A hexing shaman, Zhog's cousin. Six ritual fires burn in her yard: while any is lit she is shielded and fast. Put the fires out; she relights one every twenty seconds."
+health_percent = 600
+damage_percent = 100
+speed_percent = 90
+size_percent = 110
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+hover_px = 30
+ward_gain_per_second = 40
+ward_max = 400
+ward_unit = &"ritual_fire"
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r")])
+ai = ExtResource("10_r")

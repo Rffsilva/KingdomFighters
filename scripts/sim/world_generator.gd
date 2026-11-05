@@ -21,6 +21,12 @@ const CAMP_RADIUS := 280
 ## A cell's places keep this far from an obstacle, and from each other.
 const CLEAR_PX := 430
 const MAX_PARTY := 4
+## Where the four braziers stand round the outpost: angles (degrees, 270 is north) and radius.
+const BRAZIER_ANGLES: Array[int] = [205, 240, 300, 335]
+const BRAZIER_RADIUS := 240
+## The arena posts of Gutrot's yard: how far from its heart, and their size.
+const POST_DISTANCE := 230
+const POST_SIZE := 70
 
 
 static func generate(region: WorldRegion, seed_value: int, party_size := 1, monster_level := 0) -> WorldMap:
@@ -51,6 +57,8 @@ static func generate(region: WorldRegion, seed_value: int, party_size := 1, mons
 	var taken := 0
 	map.crypt_gate = _cell_point(map, free[taken], cell, Vector2i(250, 250))
 	taken += 1
+	map.hoard_gate = _cell_point(map, free[taken], cell, Vector2i(250, 250))
+	taken += 1
 	map.mast = _cell_point(map, free[taken], cell, Vector2i(250, 250))
 	taken += 1
 	map.spring = _cell_point(map, free[taken], cell, Vector2i(250, 250))
@@ -61,6 +69,15 @@ static func generate(region: WorldRegion, seed_value: int, party_size := 1, mons
 		var center := _cell_point(map, free[taken], cell, Vector2i(220, 220))
 		taken += 1
 		map.camps.append(_make_camp(map, rng, k, purpose, center, fighters))
+	for id in region.boss_camps:
+		var heart := _cell_point(map, free[taken], cell, Vector2i(160, 160))
+		taken += 1
+		map.camps.append(_make_boss_camp(map, map.camps.size(), id, heart))
+	# The braziers at the outpost, one a boss, in an arc round the leaning gate.
+	for a in BRAZIER_ANGLES:
+		var step: int = a * CombatSim.ORBIT_STEPS / 360
+		map.braziers.append(map.outpost + Vector2i(CombatSim.ORBIT_COS[step] * BRAZIER_RADIUS / 1000,
+			CombatSim.ORBIT_COS[(step + CombatSim.ORBIT_STEPS * 3 / 4) % CombatSim.ORBIT_STEPS] * BRAZIER_RADIUS / 1000))
 	_make_obstacles(map, rng, cell, free.slice(taken))
 	_make_ground(map, rng)
 	_make_decor(map, rng)
@@ -103,6 +120,25 @@ static func _make_camp(map: WorldMap, rng: DungeonRng, index: int, purpose: Stri
 	return camp
 
 
+## A field boss's yard (docs/design/goblin-lands.md, section 4): the boss alone at its heart; FieldBoss brings the
+## rest (piglets, fires, plates). Gutrot's yard also holds four posts.
+static func _make_boss_camp(map: WorldMap, index: int, id: StringName, center: Vector2i) -> Dictionary:
+	var radius := map.region.boss_radius
+	var camp := {"id": index, "purpose": &"boss", "boss": id, "center": center, "radius": radius,
+		"chest": center + Vector2i(0, (-1 if center.y > 0 else 1) * (radius - 150)), "fighter": false,
+		"spawns": [{"rank": &"boss", "unit": StringName("goblin_%s" % id), "tile": Vector2i.ZERO, "pos": center,
+			"fighter": &""}]}
+	if id == &"gutrot":
+		for k in 4:
+			var at := center
+			var step := (k * 2 + 1) * CombatSim.ORBIT_STEPS / 8
+			at += Vector2i(CombatSim.ORBIT_COS[step] * POST_DISTANCE / 1000,
+				CombatSim.ORBIT_COS[(step + CombatSim.ORBIT_STEPS * 3 / 4) % CombatSim.ORBIT_STEPS] * POST_DISTANCE / 1000)
+			map.obstacles.append({"rect": Rect2i(at - Vector2i(POST_SIZE, POST_SIZE) / 2, Vector2i(POST_SIZE, POST_SIZE)),
+				"kind": &"post", "camp": index})
+	return camp
+
+
 ## A soldier's place on a ring round the camp's heart; `tile.x` varies its gear.
 static func _spawn(rng: DungeonRng, center: Vector2i, rank: StringName, k: int, fighter: StringName) -> Dictionary:
 	var angle := rng.range_int(0, 359)
@@ -116,6 +152,10 @@ static func _make_obstacles(map: WorldMap, rng: DungeonRng, cell: int, spare: Ar
 	var kinds := [&"reeds", &"wagon", &"crates", &"boat", &"reeds"]
 	var avoid: Array[Vector2i] = map.places()
 	avoid.append(map.outpost)
+	for c in map.camps:
+		if c.has("boss"):
+			for d in [Vector2i(-350, 0), Vector2i(350, 0), Vector2i(0, -350), Vector2i(0, 350)]:
+				avoid.append(c.center + d)
 	for at in spare + _all_cells(map):
 		if rng.chance(55):
 			continue
@@ -166,6 +206,7 @@ static func _make_ground(map: WorldMap, rng: DungeonRng) -> void:
 	# The places stand on dry ground: the outpost on moss, camps on mud.
 	_set_ground(map, map.outpost, &"moss", 1)
 	_set_ground(map, map.crypt_gate, &"rocks", 0)
+	_set_ground(map, map.hoard_gate, &"midden", 0)
 	_set_ground(map, map.mast, &"moss", 0)
 	_set_ground(map, map.spring, &"moss", 0)
 	for camp in map.camps:

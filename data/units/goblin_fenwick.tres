@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/fenwick_goggles.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_chest.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/fenwick/wrench.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/fenwick/gear_lob.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/fenwick/net_shot.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/fenwick/wind_up.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/fenwick/ai.tres" id="11_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/fenwick/phase_1.tres" id="13_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"goblin_fenwick"
+display_name = "Old Fenwick Trapwright"
+category = 2
+description = "A goblin tinkerer in a yard full of trap plates that stay for the whole fight: spikes, nets and springs. He holds his ground, so you must cross the floor to reach him."
+health_percent = 650
+damage_percent = 100
+speed_percent = 45
+size_percent = 120
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
+ai = ExtResource("11_r")
+phases = Array[ExtResource("12_r")]([ExtResource("13_r")])

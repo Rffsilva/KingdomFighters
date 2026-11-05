@@ -20,7 +20,9 @@ enum Chest { NONE, READY, OPENED, LOST }
 ## Where a put-away soldier's slot waits, far off the map.
 const PARKED_AT := Vector2i(90000, 90000)
 ## Coins a Champion and an Elite drop (a Fighter's are the loot config's).
-const COINS := {&"champion": 1, &"elite": 3}
+const COINS := {&"champion": 1, &"elite": 3, &"boss": 6}
+## What a boss's yard brings besides the boss: they count as no kill of their own and give no XP.
+const HELPERS: Array[StringName] = [&"piglet", &"ritual_fire"]
 const COIN_VALUE_PER_LEVEL := 2
 ## How often the camps are looked at, in ticks.
 const LOOK_EVERY := 10
@@ -40,6 +42,8 @@ var kills := 0
 ## The camps' chests opened, in order.
 var chests_opened: Array[int] = []
 var fighters_beaten := 0
+## The field bosses beaten (ids), the character's before and this outing's.
+var beaten: Array[StringName] = []
 ## Character XP the kills gave so far.
 var xp := 0
 ## Every player is down.
@@ -57,8 +61,14 @@ func _init(world: WorldMap, game_sim: CombatSim, player_fighters: Array[int], pl
 	_base_level = player_level
 	for p in players:
 		sim.fighters[p].stats.team = PLAYER_TEAM
+	beaten = world.beaten.duplicate()
 	for c in map.camps:
-		camps.append({"state": Camp.ASLEEP, "chest": Chest.NONE, "slots": [], "far": 0})
+		var run := {"state": Camp.ASLEEP, "chest": Chest.NONE, "slots": [], "far": 0, "woke": false, "field": null}
+		if c.has("boss") and beaten.has(c.boss):
+			# A boss beaten before: its yard is quiet and its chest was opened then.
+			run.state = Camp.CLEARED
+			run.chest = Chest.OPENED
+		camps.append(run)
 
 
 # --- The tick ---
@@ -72,6 +82,9 @@ func step() -> void:
 		events.append({"type": "fell"})
 		return
 	_count_kills()
+	for run in camps:
+		if run.field != null and run.woke and run.state == Camp.SPAWNED:
+			run.field.step()
 	if tick % LOOK_EVERY == 0:
 		for k in camps.size():
 			_look_at(k)
@@ -119,16 +132,22 @@ func _look_at(k: int) -> void:
 
 
 func _look_at_spawned(k: int, camp: Dictionary, run: Dictionary) -> void:
-	var woke := _awake_member(run)
-	if woke < 0 and _within(camp.center, map.region.wake_px):
+	var woke := -1 if not run.woke else 0
+	if not run.woke:
+		woke = _awake_member(run)
+	if run.woke:
+		pass
+	elif woke < 0 and _within(camp.center, map.region.wake_px):
 		woke = 0
+		run.woke = true
 		var near := _nearest_player(camp.center)
 		for s in run.slots:
 			if _alive(s):
 				sim.fighters[s].dormant = false
 				sim.fighters[s].provoked_by = near
 		events.append({"type": "camp_woke", "camp": k})
-	elif woke >= 0 and _any_dormant(run):
+	elif not run.woke and woke >= 0 and _any_dormant(run):
+		run.woke = true
 		# A hit soldier woke: its camp-mates get up with it.
 		var by: int = sim.fighters[woke].provoked_by
 		for s in run.slots:
@@ -189,10 +208,12 @@ func _spawn_camp(k: int) -> void:
 	var run: Dictionary = camps[k]
 	run.slots = []
 	run.far = 0
+	run.woke = false
+	run.field = null
 	for s in camp.spawns:
 		var level := _level_of(s.rank)
 		var recipe := {"camp": k, "rank": s.rank, "level": level, "fighter": s.fighter, "tile": s.tile,
-			"party": map.party_size, "pos": s.pos}
+			"party": map.party_size, "pos": s.pos, "unit": s.get("unit", &"")}
 		var toward: Vector2i = camp.center - s.pos
 		var slot := _place(stats_for(recipe), s.pos, Facing.from_offset(-toward.x, -toward.y))
 		sim.fighters[slot].dormant = true
@@ -200,11 +221,15 @@ func _spawn_camp(k: int) -> void:
 		_counted.erase(slot)
 		run.slots.append(slot)
 	run.state = Camp.SPAWNED
+	if camp.has("boss"):
+		run.field = FieldBoss.new(self, k, run.slots[0])
 	events.append({"type": "camp_spawned", "camp": k})
 
 
 ## The level of a soldier of `rank`: the monster level moved by the theme's offset for the rank.
 func _level_of(rank: StringName) -> int:
+	if rank == &"boss":
+		return clampi(map.monster_level + map.region.boss_level_offset, 1, 30)
 	var offset := int(theme.rank_level_offset.get(rank, 0))
 	return clampi(map.monster_level + offset, 1, 30)
 
@@ -235,6 +260,8 @@ func _put_away(k: int) -> void:
 	run.slots = []
 	run.state = Camp.ASLEEP
 	run.far = 0
+	run.woke = false
+	run.field = null
 	events.append({"type": "camp_reset", "camp": k})
 
 
@@ -259,6 +286,8 @@ func _count_kills() -> void:
 			continue
 		_counted[slot] = true
 		var r: Dictionary = recipes[slot]
+		if HELPERS.has(r.rank):
+			continue
 		kills += 1
 		if r.rank == &"fighter":
 			fighters_beaten += 1
@@ -272,12 +301,65 @@ func _check_cleared(k: int) -> void:
 	var run: Dictionary = camps[k]
 	if run.state != Camp.SPAWNED:
 		return
-	for s in run.slots:
-		if _alive(s):
+	var camp: Dictionary = map.camps[k]
+	if camp.has("boss"):
+		# A boss yard is won when the boss falls; whatever it called goes down with it.
+		if _alive(run.slots[0]):
 			return
+		for s in run.slots:
+			if _alive(s):
+				_counted[s] = true
+				sim.hazard_hit(s, 999999)
+		beaten.append(camp.boss)
+		events.append({"type": "boss_beaten", "camp": k, "boss": camp.boss})
+	else:
+		for s in run.slots:
+			if _alive(s):
+				return
 	run.state = Camp.CLEARED
 	run.chest = Chest.READY
 	events.append({"type": "camp_cleared", "camp": k})
+
+
+## A helper of camp `k`'s boss (a piglet, a ritual fire) comes into the yard at pixel `at`. Returns its slot.
+func add_minion(k: int, unit_id: StringName, at: Vector2i) -> int:
+	var run: Dictionary = camps[k]
+	var recipe := {"camp": k, "rank": unit_id, "level": _level_of(&"grunt"), "fighter": &"", "tile": Vector2i.ZERO,
+		"party": map.party_size, "pos": at, "unit": &""}
+	var boss_at: Vector2i = sim.fighters[run.slots[0]].pos / CombatSim.UNITS_PER_PX
+	var toward := boss_at - at
+	var slot := _place(stats_for(recipe), at, Facing.from_offset(toward.x, toward.y))
+	sim.fighters[slot].dormant = not run.woke
+	if run.woke:
+		sim.fighters[slot].provoked_by = _nearest_player(at)
+	recipes[slot] = recipe
+	_counted.erase(slot)
+	run.slots.append(slot)
+	return slot
+
+
+## Slot `slot`, a fallen helper, burns again at `at`.
+func relight(k: int, slot: int, unit_id: StringName, at: Vector2i) -> void:
+	var recipe := {"camp": k, "rank": unit_id, "level": _level_of(&"grunt"), "fighter": &"", "tile": Vector2i.ZERO,
+		"party": map.party_size, "pos": at, "unit": &""}
+	sim.replace_fighter(slot, stats_for(recipe), at, 0)
+	sim.fighters[slot].dormant = false
+	recipes[slot] = recipe
+	_counted.erase(slot)
+
+
+## How many of the region's field bosses are down: the braziers lit.
+func braziers_lit() -> int:
+	var n := 0
+	for id in map.region.boss_camps:
+		if beaten.has(id):
+			n += 1
+	return n
+
+
+## The Hoard Gate stands open once every brazier burns.
+func hoard_gate_open() -> bool:
+	return braziers_lit() >= map.region.boss_camps.size()
 
 
 # --- Chests, the waypoint and the landmarks ---
@@ -361,4 +443,7 @@ func checksum() -> int:
 	var parts: Array[String] = []
 	for run in camps:
 		parts.append("%d%d%s" % [run.state, run.chest, run.slots])
-	return ("%s|%d|%d|%d|%d" % [parts, kills, xp, tick, chests_opened.size()]).hash()
+	for run in camps:
+		if run.field != null:
+			parts.append(str(run.field.checksum()))
+	return ("%s|%d|%d|%d|%d|%d" % [parts, kills, xp, tick, chests_opened.size(), beaten.size()]).hash()

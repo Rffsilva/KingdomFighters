@@ -23,6 +23,8 @@ const Painter := preload("res://scripts/game/world_painter.gd")
 const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks of lying down before the party stands up at the outpost.
+const BOSS_NAMES := {&"snaggle": "Snaggle the Pit Queen", &"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron",
+	&"mazka": "Mazka Flamecaller"}
 const FALL_TICKS := 150
 ## Ticks after a use before the next counts, and after the scene opens.
 const USE_COOLDOWN := 20
@@ -120,7 +122,7 @@ func _ready() -> void:
 
 
 func build() -> void:
-	map = run.make_map()
+	map = run.make_map(1, character)
 	var config: SimConfig = CONFIG.duplicate()
 	config.walls = map.wall_rects()
 	config.arena_half_width = map.half_px
@@ -194,11 +196,27 @@ func _read_events() -> void:
 					spots.append(Vector2(sim.fighters[s].pos / CombatSim.UNITS_PER_PX))
 				alive.camp_woke(e.camp, spots)
 				SoundPlayer.sfx(&"jingle_fight")
-				_say("%s camp wakes" % _purpose_name(map.camps[e.camp].purpose))
+				_say("%s wakes" % _camp_name(map.camps[e.camp]))
 			"camp_cleared":
 				SoundPlayer.sfx(&"jingle_round_win")
 				var chest_tip := Tips.take(&"world_chest")
 				_say("Camp cleared. Its chest is ready." if chest_tip == "" else chest_tip)
+			"boss_beaten":
+				_boss_beaten(e.boss)
+			"burrow_start":
+				_say("The ground trembles. Keep moving!")
+			"burrow_bell":
+				SoundPlayer.sfx(&"jingle_fight")
+			"charge_aim":
+				_say("The throne is winding up! Step aside, toward a post.")
+			"jam":
+				SoundPlayer.sfx(&"gate_open")
+				_say("Jammed! A wheel breaks." if e.wheels > 0 else "The last wheel breaks! The throne is stuck.")
+			"fire_out":
+				SoundPlayer.sfx(&"potion_pickup")
+				_say("A ritual fire goes out. %d burn." % e.left if e.left > 0 else "Every fire is out!")
+			"fire_relit":
+				_say("Mazka relights a fire!")
 			"fell":
 				_fall_ticks = FALL_TICKS
 				SoundPlayer.sfx(&"jingle_defeat")
@@ -217,6 +235,26 @@ static func _purpose_name(purpose: StringName) -> String:
 		&"bomb_shed": "The bomb shed", &"pig_pen": "The pig pen"}.get(purpose, "A")
 
 
+## What a camp is called when it wakes: its purpose, or its boss's name.
+static func _camp_name(camp: Dictionary) -> String:
+	if camp.has("boss"):
+		return BOSS_NAMES.get(camp.boss, "A boss")
+	return _purpose_name(camp.purpose) + " camp"
+
+
+## A field boss fell: remember it on the character at once (a fall later does not undo it) and light its brazier.
+func _boss_beaten(id: StringName) -> void:
+	character.note_quest(WorldRun.boss_flag(id))
+	character.note_quest("world_bosses", runner.braziers_lit())
+	roster.save()
+	SoundPlayer.sfx(&"jingle_round_win")
+	if runner.hoard_gate_open():
+		SoundPlayer.sfx(&"gate_open")
+		_say("%s falls. The fourth brazier burns: the Hoard Gate stands open." % BOSS_NAMES[id])
+	else:
+		_say("%s falls. Its brazier burns at the outpost. %d of %d lit." % [BOSS_NAMES[id], runner.braziers_lit(), map.region.boss_camps.size()])
+
+
 # --- Using things ---
 
 func _find_prompt() -> String:
@@ -226,6 +264,11 @@ func _find_prompt() -> String:
 		return "open the chest"
 	if runner.near(me, map.waypoint):
 		return "leave for the courtyard"
+	if runner.near(me, map.hoard_gate, 170):
+		return "look at the Hoard Gate"
+	for i in map.braziers.size():
+		if runner.near(me, map.braziers[i], 90):
+			return "look at the brazier"
 	if runner.near(me, map.mast, 140):
 		return "climb the Beacon Mast" if not _beacon else ""
 	if runner.near(me, map.crypt_gate, 160):
@@ -242,6 +285,12 @@ func _use() -> void:
 		_open_chest(chest)
 	elif runner.near(me, map.waypoint):
 		finish("left")
+	elif runner.near(me, map.hoard_gate, 170):
+		_say("The Hoard Gate stands open. Something huge breathes beyond it. (The Hoard Mother's lair is not open yet.)"
+			if runner.hoard_gate_open() else "The Hoard Gate is barred. Light all four braziers at the outpost to open it.")
+	elif _brazier_at() >= 0:
+		var boss: StringName = map.region.boss_camps[_brazier_at()]
+		_say("%s's brazier burns." % BOSS_NAMES[boss] if runner.beaten.has(boss) else "A cold brazier. It will burn when %s falls." % BOSS_NAMES[boss])
 	elif runner.near(me, map.mast, 140) and not _beacon:
 		_beacon = true
 		for k in map.camps.size():
@@ -254,13 +303,20 @@ func _use() -> void:
 		_say("The road north is shut for now. The Graveyard lands are not open yet.")
 
 
+func _brazier_at() -> int:
+	for i in map.braziers.size():
+		if runner.near(me, map.braziers[i], 90):
+			return i
+	return -1
+
+
 ## Rolls a camp's chest, pays it into the Armory at once and remembers it for the summary.
 func _open_chest(k: int) -> void:
 	if not runner.open_chest(k):
 		return
 	var camp: Dictionary = map.camps[k]
 	var loot := WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
-		run.seed_value, k, camp.fighter, character.fighter_stats())
+		run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"))
 	var result := account.receive(loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	WorldLoot.add(loot_total, loot)
@@ -297,6 +353,7 @@ func _discover() -> void:
 	_see("spring", map.spring, p)
 	_see("crypt", map.crypt_gate, p)
 	_see("gate", map.region_gate, p)
+	_see("hoard", map.hoard_gate, p)
 
 
 func _see(key: String, at: Vector2i, p: Vector2i) -> void:

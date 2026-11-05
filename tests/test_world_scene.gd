@@ -49,7 +49,7 @@ func _scene() -> void:
 	var opened := []
 	scene.open_scene = func(path): opened.append(path)
 	root.add_child(scene)
-	_check(scene.sim != null and scene.map.camps.size() == 5, "the outing starts with its map")
+	_check(scene.sim != null and scene.map.camps.size() == 9, "the outing starts with its map")
 	_check(WorldRun.current == null, "the outing is taken from the gate")
 	var spawn: Vector2i = scene.map.spawn
 	_check(scene.sim.fighters[0].pos / CombatSim.UNITS_PER_PX == spawn, "the character stands at the outpost")
