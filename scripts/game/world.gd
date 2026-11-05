@@ -337,6 +337,13 @@ func _online_tick(state: Dictionary) -> bool:
 	if outcome != "":
 		return false
 	online.link.idle_tick()
+	if not online.ready:
+		# A newcomer waits for the party's game to reach them.
+		if online.called_off:
+			OnlineMode.notice = "That party's game could not be joined. Try again from the gate."
+			finish("left", false)
+			return false
+		return true
 	# The party goes on behind a menu: the character just stands.
 	var typed := 0 if menu.is_open() else NetInput.pack(bindings.sim_input(state))
 	var advanced := online.step(typed)

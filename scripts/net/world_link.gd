@@ -448,6 +448,16 @@ func joinable_runs() -> Array[int]:
 	return _joinable(false)
 
 
+## The Open World outings a player standing at the Open World gate could join now, oldest first.
+func joinable_world_runs() -> Array[int]:
+	var out: Array[int] = []
+	for run in runs:
+		if runs[run].free > 0 and int(runs[run].theme) == WorldGame.WORLD_KIND:
+			out.append(run)
+	out.sort()
+	return out
+
+
 ## The Survivors runs a player standing in the Survive yard could join now, oldest first.
 func joinable_arena_runs() -> Array[int]:
 	return _joinable(true)
@@ -456,7 +466,7 @@ func joinable_arena_runs() -> Array[int]:
 func _joinable(arena: bool) -> Array[int]:
 	var out: Array[int] = []
 	for run in runs:
-		if runs[run].free > 0 and is_party_theme(int(runs[run].theme)) == arena:
+		if runs[run].free > 0 and is_party_theme(int(runs[run].theme)) == arena and int(runs[run].theme) != WorldGame.WORLD_KIND:
 			out.append(run)
 	out.sort()
 	return out
@@ -1207,11 +1217,11 @@ func _join_run(id: int, run: int) -> void:
 	var info: Dictionary = _runs.get(run, {})
 	if info.is_empty():
 		refusal = "That party is not down there any more."
-	elif is_world_setup(info.setup):
-		refusal = "That party is out on the moor already. The road is walked together."
 	elif delving.has(id):
 		refusal = "You are down a dungeon already."
-	elif not _stands_in(id, arena_yard if is_survivor_setup(info.setup) else hall):
+	elif is_world_setup(info.setup) and not _stands_in(id, world_yard):
+		refusal = "Stand at the Open World gate to join."
+	elif not is_world_setup(info.setup) and not _stands_in(id, arena_yard if is_survivor_setup(info.setup) else hall):
 		refusal = "Stand in the Survive yard to join." if is_survivor_setup(info.setup) else "Stand in the gate hall to join."
 	elif not info.joining.is_empty():
 		refusal = "Someone is joining that party: try again in a moment."
@@ -1409,7 +1419,7 @@ func _run_text(run: int) -> String:
 		if info.seats[k] >= 0:
 			names.append(info.names[k])
 	return "Z|%d|%d|%d|%d|%d|%d|%s" % [run, setup.theme, setup.level, setup.monster_level, setup.mode,
-		0 if (not info.joining.is_empty() or is_world_setup(setup)) else info.seats.count(-1), ",".join(PackedStringArray(names))]
+		0 if not info.joining.is_empty() else info.seats.count(-1), ",".join(PackedStringArray(names))]
 
 
 ## Every player: run information from the host (Z).

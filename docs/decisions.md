@@ -637,3 +637,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-11-05 (Ricardo asked for everything missing in the Open World): patrols that walk a loop and hunt, a Quartermaster who refills for gold, and a bounty board (gold plus a jewel) are built, numbers Proposed (`WorldRegion.patrol_*`, `quartermaster_*`, `bounty_*`).
 
 - 2026-11-05 (Ricardo: "Build the online part as well"): the Open World has an Online party of up to 4: whoever stands at the Open World gate goes out together as one rollback game (`WorldGame`); chests, bounties and the Mast stay each player's own; the server pays XP, coins and chests when a player walks out. Late joining is not built.
+
+- 2026-11-05 (Ricardo, "Late joining"): a player at the Open World gate joins a party already out on the moor (seat free, up to 4), the same way as Survivors and dungeons: the host picks the frame, a provider sends the game as text, everybody sits the newcomer at that frame. Numbers unchanged; the newcomer misses the chests of camps cleared before they came. Built (`WorldGame.pack` / `unpack`).

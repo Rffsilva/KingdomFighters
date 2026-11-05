@@ -58,6 +58,8 @@ var bounties: Array[Dictionary] = []
 var bounties_claimed: Array[bool] = []
 var mast_lit := false
 var _free: Array[int] = []
+## True while a boss's controller is made again for a game read from text: its helpers are in the saved state already.
+var _restoring := false
 var _counted := {}
 var _base_level := 1
 
@@ -477,6 +479,8 @@ func _check_patrol_cleared(k: int) -> void:
 
 ## A helper of camp `k`'s boss (a piglet, a ritual fire) comes into the yard at pixel `at`. Returns its slot.
 func add_minion(k: int, unit_id: StringName, at: Vector2i) -> int:
+	if _restoring:
+		return -1
 	var run: Dictionary = camps[k]
 	var recipe := {"camp": k, "rank": unit_id, "level": _level_of(&"grunt"), "fighter": &"", "tile": Vector2i.ZERO,
 		"party": map.party_size, "pos": at, "unit": &""}
@@ -659,7 +663,7 @@ func save() -> Dictionary:
 		camp_states.append(d)
 	return {"camps": camp_states, "patrols": patrols.duplicate(true),
 		"vars": WorldSnap.read(self, ["map", "theme", "sim", "players", "events", "camps", "patrols",
-			"chests_opened", "bounties", "bounties_claimed", "mast_lit", "_base_level"])}
+			"chests_opened", "bounties", "bounties_claimed", "mast_lit"])}
 
 
 func load(state: Dictionary) -> void:
@@ -670,14 +674,38 @@ func load(state: Dictionary) -> void:
 			if key == "field":
 				if saved.field == null:
 					run.field = null
-				else:
+				elif saved.field.has("obj"):
 					WorldSnap.write(saved.field.obj, saved.field.state)
 					run.field = saved.field.obj
+				else:
+					# From text (a newcomer's game): the boss's controller is made again, then set to the saved state.
+					var made := _make_field(k, int(saved.slots[0]))
+					WorldSnap.write(made, saved.field.state)
+					run.field = made
 			else:
 				run[key] = saved[key].duplicate(true) if (saved[key] is Array or saved[key] is Dictionary) else saved[key]
 	patrols.assign(state.patrols.duplicate(true))
 	WorldSnap.write(self, state.vars)
 	events.clear()
+
+
+## `save()` as plain values that can travel as text: a boss's controller is its state alone.
+static func packable(saved: Dictionary) -> Dictionary:
+	var camp_states: Array = []
+	for d in saved.camps:
+		var one: Dictionary = d.duplicate()
+		if one.get("field") != null:
+			one.field = {"state": WorldSnap.plain(one.field.state)}
+		camp_states.append(one)
+	return {"camps": camp_states, "patrols": saved.patrols, "vars": WorldSnap.plain(saved.vars)}
+
+
+## The controller of camp `k`'s boss (slot `slot`), new.
+func _make_field(k: int, slot: int) -> FieldBoss:
+	_restoring = true
+	var made: FieldBoss = SkrabbaFight.new(self, k, slot) if map.camps[k].has("god") else FieldBoss.new(self, k, slot)
+	_restoring = false
+	return made
 
 
 func checksum() -> int:
