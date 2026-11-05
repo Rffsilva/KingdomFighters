@@ -13,9 +13,9 @@ extends Resource
 ## player's stat points reach each tier's requirement (6 points a level: 30
 ## points at level 5, 60 at 10, 90 at 15).
 @export var tier_levels: Array[int] = [1, 5, 10, 15]
-## The levels from which its gear is Uncommon and Rare (2 and 3 gem slots).
+## The levels from which its gear is Uncommon and Rare (1 and 2 attributes).
 @export var rarity_levels: Array[int] = [8, 16]
-## Gems: the levels from which they are medium and large.
+## Attributes: the levels from which they are medium and large.
 @export var gem_size_levels: Array[int] = [10, 20]
 ## The upgrade level (+1 to +12) starts after this monster level and reaches
 ## `gear_level_max` at the top level.

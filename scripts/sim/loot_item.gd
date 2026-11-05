@@ -1,14 +1,15 @@
 class_name LootItem
 extends RefCounted
 ## A piece of gear the chest dropped: the item (WeaponData or ArmorData), the
-## rarity it rolled (0 Normal, 1 Uncommon, 2 Rare: gem slots only) and whose
-## archetype's gear it is. Items drop at +0 with no stats and empty gem slots;
-## the gems and the upgrade level come later (the Gemsmith).
+## rarity it rolled (0 Normal, 1 Uncommon, 2 Rare: the number of attributes) and
+## whose archetype's gear it is. Items drop at +0 with the attributes their
+## rarity rolled (`gems`, kept under its old name); the upgrade level comes
+## later (the Celestial Blacksmith).
 
 var item: Resource
 var rarity := 0
 var archetype: StringName = &""
-## Gem codes (GemTable) in its slots, and the upgrade level (+0 to +12).
+## The attribute codes (GemTable) it rolled, and the upgrade level (+0 to +12).
 var gems: Array[int] = []
 var gear_level := 0
 

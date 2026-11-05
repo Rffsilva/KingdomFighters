@@ -1,7 +1,7 @@
 class_name ChestConfig
 extends Resource
 ## What the end chest holds (docs/design/loot-drops.md, decided 2026-10-25):
-## how many gear, jewel and gem rolls, the tier, rarity, jewel and gem odds by
+## how many gear and jewel rolls, the tier, rarity, and jewel odds by
 ## dungeon level, what Medium and Hardcore add, the boss room bonus and the
 ## Armory. Baselines, expected to be tuned: every number is here.
 ## The odds are weights per row (rows are dungeon levels 1 to 4, the last row
@@ -12,13 +12,11 @@ enum Difficulty { EASY, MEDIUM, HARDCORE }
 const TIERS := 4
 const RARITIES := 3
 const JEWELS := 3
-const GEM_SIZES := 3
 
 @export_group("Rolls")
-## Gear, jewel and gem rolls of every chest on Easy.
+## Gear and jewel rolls of every chest on Easy.
 @export var gear_rolls := 3
 @export var jewel_rolls := 2
-@export var gem_rolls := 2
 
 @export_group("Gear")
 ## A gear roll is a weapon this percent of the time, else an armor piece
@@ -46,13 +44,13 @@ const GEM_SIZES := 3
 @export var usable_far_percent := 100
 @export var usable_lookahead_points := 15
 
-@export_group("Jewels and gems")
+@export_group("Jewels and attributes")
 ## Power, Chance and Chaos weights, JEWELS per dungeon level.
 @export var jewel_weights: Array[int] = [75, 25, 0, 75, 25, 0, 65, 25, 10, 55, 25, 20]
-## The gem kinds a chest's gems are drawn from.
-@export var gem_table: GemTable
-## Small, medium and large gem weights.
-@export var gem_weights: Array[int] = [70, 25, 5]
+## The attribute kinds a dropped piece rolls from (gems retired 2026-11-05).
+@export var attribute_table: GemTable
+## Small, medium and large attribute weights.
+@export var attribute_weights: Array[int] = [70, 25, 5]
 
 @export_group("Gold")
 ## The gold lump: this much times the dungeon level, times the difficulty's
@@ -72,12 +70,10 @@ const GEM_SIZES := 3
 ## least this rarity (0 Normal, 1 Uncommon, 2 Rare).
 @export var boss_gear_rolls := 2
 @export var boss_jewel_rolls := 1
-## The boss room's chest adds this many gem rolls.
-@export var boss_gem_rolls := 1
-## A weapon gem roll leans toward the gems that fit how the player fights
-## (Skill gems with a Magic or Holy main hand, attack gems otherwise): their
-## weight is this percent of the others' 100. 100 = no lean.
-@export var gem_lean_percent := 200
+## A weapon attribute roll leans toward the attributes that fit how the player
+## fights (Skill ones with a Magic or Holy main hand, attack ones otherwise):
+## their weight is this percent of the others' 100. 100 = no lean.
+@export var attribute_lean_percent := 200
 @export var boss_min_rarity := 1
 
 @export_group("Race Fighters")
@@ -87,14 +83,13 @@ const GEM_SIZES := 3
 ## and rarities follow the dungeon level, as for any roll.
 @export var fighter_gear_rolls := 1
 @export var fighter_jewel_rolls := 1
-@export var fighter_gem_rolls := 1
 ## Most Fighters that add rolls to one chest (the Arena counts the ones beaten).
 @export var fighter_rolls_max := 4
 
 @export_group("Armory")
 ## Pieces the Armory holds (2026-10-25: the account's one normal chest, shared
 ## by its characters, where the end chests' gear lands and anything in it can
-## be worn); jewels and gems stack in a pouch and take no room. 0 means no
+## be worn); jewels stack in a pouch and take no room. 0 means no
 ## limit (Ricardo, 2026-10-25: "remove the limits of the armory").
 @export var armory_capacity := 0
 ## A piece that doesn't fit is sold for this much times its tier times its

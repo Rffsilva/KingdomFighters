@@ -46,7 +46,7 @@ func _initialize() -> void:
 	_check(got.roster.slots[0].level == rules_max, "a level past the maximum is cut to it")
 	_check(got.roster.slots[0].stats[0] <= rules_max * 6, "and so are the stats")
 	_check(got.roster.slots[1] == null and got.roster.slots[2] == null, "a slot without a name or a character is empty")
-	_check(got.chest.gold == 250 and got.chest.gems == [0, 2] and got.chest.jewels == [1, 2, 3], "the chest's gold, gems and jewels are kept")
+	_check(got.chest.gold == 250 and not got.chest.has("gems") and got.chest.jewels == [1, 2, 3], "the chest's gold and jewels are kept, an old gem pouch is dropped")
 	_check(got.chest.pieces.is_empty(), "pieces that are not gear are dropped")
 	_check(_ask(s, {"op": "vault_put", "token": ann.token, "rev": 0, "roster": roster}).error == "stale", "an old revision is refused after a put")
 

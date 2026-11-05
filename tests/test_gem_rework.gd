@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests for the gem rework (docs/design/equipment-and-loot.md, Gems
-## and Crafting): the chance to lose a gem, Steady Hands, setting a gem over
-## another, and the effects of the gems added with it. Run with:
+## and Crafting), whose effects are attributes now (2026-11-05): their effects
+## and the chest's lean. Run with:
 ##   godot --headless --path . --script res://tests/test_gem_rework.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -23,8 +23,6 @@ var _failures: Array[String] = []
 func _init() -> void:
 	PoiseLegacy.apply(CONFIG)
 	_test_table()
-	_test_risk()
-	_test_socket_over()
 	_test_thorns_and_barbs()
 	_test_status_gems()
 	_test_hit_gems()
@@ -96,64 +94,11 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 
 func _test_table() -> void:
-	_check(TABLE.break_percent == [0, 5, 10], "a small gem never breaks, a medium 5%, a large 10%")
-	_check(TABLE.slots_by_rarity == [1, 2, 3], "every piece has a slot: 1 / 2 / 3")
+	_check(TABLE.slots_by_rarity == [0, 1, 2], "Normal 0, Uncommon 1, Rare 2 attributes")
 	for g in TABLE.gems:
 		if g.face == GemData.Face.ARMOR:
 			_check(g.description.begins_with("Add") or g.description.begins_with("Reduce")
 				or g.description.begins_with("Increase"), "%s: armor gems Add, Reduce or Increase" % g.id)
-
-
-func _test_risk() -> void:
-	var chest := AccountChest.new()
-	chest.gold = 100000
-	var shop := GemWorkshop.new(TABLE, chest)
-	var small := _code(&"lifesteal", 0)
-	var medium := _code(&"lifesteal", 1)
-	var large := _code(&"lifesteal", 2)
-	chest.add_gem(small, 5)
-	chest.add_gem(medium, 5)
-	chest.add_gem(large, 5)
-	var piece := LootItem.new(HAMMER, 2, &"barbarian")
-	shop.roll_override = 0
-	_check(shop.enchant(piece, small) == GemWorkshop.Result.OK and piece.gems == [small], "a small gem never breaks, even on a 0 roll")
-	shop.roll_override = 4
-	var gold := chest.gold
-	_check(shop.enchant(piece, medium) == GemWorkshop.Result.BROKE, "a medium gem breaks on a roll under 5")
-	_check(piece.gems == [small] and chest.gem_count(medium) == 4 and chest.gold < gold,
-		"a broken gem is lost and the gold spent, the piece keeps its gems")
-	shop.roll_override = 5
-	_check(shop.enchant(piece, medium) == GemWorkshop.Result.OK and piece.gems.size() == 2, "a medium gem holds on a roll of 5")
-	shop.roll_override = 9
-	_check(shop.enchant(piece, large) == GemWorkshop.Result.BROKE, "a large gem breaks on a roll under 10")
-	shop.roll_override = 10
-	_check(shop.enchant(piece, large) == GemWorkshop.Result.OK and piece.gems.size() == 3, "a large gem holds on a roll of 10")
-	# Steady Hands: double gold, half the chance.
-	_check(shop.break_chance(medium, true) == 2 and shop.break_chance(large, true) == 5, "Steady Hands halves the chance")
-	var other := LootItem.new(HAMMER, 2, &"barbarian")
-	var plain_price := shop.enchant_price(other, medium)
-	_check(shop.enchant_price(other, medium, true) == plain_price * 2, "Steady Hands costs double")
-	shop.roll_override = 1
-	_check(shop.enchant(other, medium, -1, true) == GemWorkshop.Result.BROKE, "a steady medium gem still breaks on a roll of 1")
-	shop.roll_override = 2
-	_check(shop.enchant(other, medium, -1, true) == GemWorkshop.Result.OK, "and holds on a roll of 2")
-
-
-func _test_socket_over() -> void:
-	var chest := AccountChest.new()
-	chest.gold = 100000
-	var shop := GemWorkshop.new(TABLE, chest)
-	var small := _code(&"lifesteal", 0)
-	var thrift := _code(&"thrift", 0)
-	chest.add_gem(small, 3)
-	chest.add_gem(thrift, 3)
-	var normal := LootItem.new(HAMMER, 0, &"barbarian")
-	_check(shop.enchant(normal, small) == GemWorkshop.Result.OK, "a Normal piece takes one gem")
-	_check(shop.enchant(normal, thrift) == GemWorkshop.Result.NO_SLOT, "a full piece takes none by itself")
-	_check(shop.enchant(normal, thrift, 5) == GemWorkshop.Result.NO_SLOT, "nor over a gem it doesn't hold")
-	_check(shop.enchant(normal, thrift, 0) == GemWorkshop.Result.OK and normal.gems == [thrift],
-		"a gem set over another destroys the old one")
-	_check(chest.gem_count(small) == 2, "and the old one is not returned")
 
 
 func _thorns_armor(size: int) -> ArmorData:
@@ -363,9 +308,10 @@ func _skill_gems_dropped(stats: FighterStats) -> int:
 	var total := 0
 	for seed_value in 150:
 		var loot := ChestRoller.roll(config, pool, 4, 0, &"barbarian", seed_value + 1, 0, false, stats)
-		for code in loot.gems.size():
-			if loot.gems[code] > 0 and TABLE.gem_of(code).scope == GemData.Scope.SKILLS:
-				total += loot.gems[code]
+		for piece in loot.gear:
+			for code in piece.gems:
+				if TABLE.gem_of(code).scope == GemData.Scope.SKILLS:
+					total += 1
 	return total
 
 
@@ -374,9 +320,7 @@ func _test_chest_lean() -> void:
 	caster.weapon = WAND
 	var fighter: FighterStats = PLAYER.duplicate()
 	fighter.weapon = HAMMER
-	_check(_skill_gems_dropped(caster) > _skill_gems_dropped(fighter), "a caster's chest leans toward Skill gems")
-	var config: ChestConfig = preload("res://data/loot/chest_config.tres")
-	_check(config.gem_rolls == 2 and config.boss_gem_rolls == 1, "2 gem rolls a chest, 1 more from the boss room")
+	_check(_skill_gems_dropped(caster) > _skill_gems_dropped(fighter), "a caster's weapons lean toward Skill attributes")
 
 
 ## The view draws Wide Cast's bigger area and Reach's longer swing from the same

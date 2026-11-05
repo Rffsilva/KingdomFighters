@@ -1,9 +1,10 @@
 class_name GearGems
 extends RefCounted
-## The gems on a piece of gear and what they add up to. A piece is a
-## WeaponData or ArmorData carrying `rarity` (the slot count), `gems` (codes,
-## see GemTable) and `gear_level`. Shared data pieces have no gems; a piece
-## that does is its own copy (GearInstance).
+## The attributes on a piece of gear and what they add up to (called gems until
+## 2026-11-05; the names stayed). A piece is a WeaponData or ArmorData carrying
+## `rarity` (the attribute count: 0, 1 or 2), `gems` (the attribute codes, see
+## GemTable) and `gear_level`. Shared data pieces have none; a piece that does
+## is its own copy (GearInstance).
 
 const TABLE: GemTable = preload("res://data/gems/gem_table.tres")
 
@@ -26,18 +27,14 @@ static func slots_of(item) -> int:
 	return TABLE.slots(item.rarity)
 
 
-static func open_slots(item) -> int:
-	return maxi(slots_of(item) - item.gems.size(), 0)
-
-
 ## The gem face a piece takes.
 static func face_of(item) -> int:
 	return GemData.Face.WEAPON if item is WeaponData else GemData.Face.ARMOR
 
 
-## Whether the item's gems are locked (from +10).
-static func locked(item) -> bool:
-	return item.gear_level >= TABLE.lock_level
+## A piece's tier, whether it is a data piece or a chest's LootItem.
+static func tier_of(piece) -> int:
+	return piece.tier() if piece is LootItem else piece.tier
 
 
 ## What the gems of `items` (weapons or armor, null skipped) add up to, one

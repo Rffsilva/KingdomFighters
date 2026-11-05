@@ -36,7 +36,7 @@ static func _saved_dict(path: String) -> Dictionary:
 
 static func to_dict(chest: AccountChest) -> Dictionary:
 	var out := {"pieces": _pieces_to_array(chest.pieces), "kingdom": _pieces_to_array(chest.kingdom),
-		"jewels": chest.jewels.duplicate(), "gems": chest.gems.duplicate(), "gold": chest.gold}
+		"jewels": chest.jewels.duplicate(), "gold": chest.gold}
 	if chest.saved_at > 0:
 		out["saved_at"] = chest.saved_at
 	return out
@@ -57,17 +57,7 @@ static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 	var jewels: Array = d.get("jewels", [])
 	for i in mini(jewels.size(), chest.jewels.size()):
 		chest.jewels[i] = maxi(int(jewels[i]), 0)
-	var gems: Array = d.get("gems", [])
-	chest.gems.clear()
-	for v in gems:
-		chest.gems.append(maxi(int(v), 0))
-	# Retired gems (Ward, Quickmend) count as the gem they became.
-	var table := GearGems.TABLE
-	for code in chest.gems.size():
-		var now := table.canonical(code)
-		if now != code:
-			chest.gems[now] += chest.gems[code]
-			chest.gems[code] = 0
+	# (Saves from before 2026-11-05 hold a pouch of gems: it is dropped, gems are gone.)
 	chest.gold = maxi(int(d.get("gold", 0)), 0)
 	chest.saved_at = maxi(int(d.get("saved_at", 0)), 0)
 

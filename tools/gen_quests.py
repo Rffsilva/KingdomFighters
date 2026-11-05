@@ -12,7 +12,7 @@ import os
 CHAPTERS = [
     ("welcome", "Welcome"),
     ("first_descent", "The first descent"),
-    ("forge", "Gems and the forge"),
+    ("forge", "Attributes and the forge"),
     ("skills", "Skills and the Bank"),
     ("arena", "Survive"),
     ("graveyard", "The Graveyard (levels 6 to 10)"),
@@ -22,7 +22,7 @@ CHAPTERS = [
     ("roost", "The Dragon's Roost (levels 26 to 30)"),
     ("legend", "Maxed out"),
     ("tutorials", "Fight tutorials (optional)"),
-    ("gem_craft", "Gem crafting (side questline)"),
+    ("gem_craft", "Attributes (side questline)"),
     ("gear_evolve", "Evolve your gear (side questline)"),
 ]
 
@@ -70,16 +70,14 @@ q(M, "first_descent", "crypt_3", "The goblin boss",
 
 # --- Gems and the forge ---
 q(M, "forge", "visit_gemsmith", "Meet the Gemsmith",
-  "The Gemsmith sets gems in your gear. Gems add to what a piece already gives, and set the pieces apart.",
+  "The Gemsmith will craft gear one day. For now he shows what your pieces carry: Uncommon gear has 1 attribute, Rare gear has 2.",
   "The counter by the forge, in the crafting quarter (south-west).", "flag", "visit_gemsmith", 1, 50)
-q(M, "forge", "first_gem", "Set a gem",
-  "Set your first gem in a piece of gear. Medium and large gems can break when set.",
-  "The Gemsmith, Enchant tab.", "geared", "", 1, 150)
-q(M, "forge", "combine_gems", "Three become one",
-  "Combine three equal gems into the next size.", "The Gemsmith, Combine tab.", "flag", "gem_combine", 1, 150)
-q(M, "forge", "three_geared", "Three gemmed pieces",
-  "Have gems in three pieces of gear (worn, in the Armory or in the Bank).",
-  "Rarer gear has more sockets.", "geared", "", 3, 200)
+q(M, "forge", "first_attribute", "A piece with an attribute",
+  "Uncommon and Rare gear comes with attributes that set it apart from the plain white pieces. Have one piece of gear with an attribute.",
+  "Dungeon chests drop them; look in the Armory.", "geared", "", 1, 150)
+q(M, "forge", "three_geared", "Three pieces with attributes",
+  "Have attributes on three pieces of gear (worn, in the Armory or in the Bank).",
+  "Rarer gear has more attributes.", "geared", "", 3, 200)
 q(M, "forge", "visit_blacksmith", "Meet the Celestial Blacksmith",
   "The Blacksmith spends jewels to raise a piece's upgrade level: each level Increases everything the piece gives by 5%.",
   "The counter on the far side of the forge, in the crafting quarter.", "flag", "visit_blacksmith", 1, 50)
@@ -88,9 +86,6 @@ q(M, "forge", "plus_1", "Your first +1",
   "The Blacksmith, Upgrade tab.", "gear_level", "", 1, 150, (2, 0, 0))
 q(M, "forge", "plus_5", "A piece at +5",
   "Raise one piece to +5.", "Jewels of Power come from chests.", "gear_level", "", 5, 250, (3, 0, 0))
-q(M, "forge", "merge", "Merge three into one",
-  "Merge 3 equal pieces into 1 of the next rarity. Gems come back, upgrade levels are lost.",
-  "The Blacksmith, Merge tab.", "flag", "merge_done", 1, 200)
 
 # --- Skills and the Bank ---
 q(M, "skills", "level_3", "Level 3",
@@ -137,8 +132,8 @@ q(M, "graveyard", "graveyard_2", "The Graveyard, floor 2", "Clear floor 2 of the
 q(M, "graveyard", "graveyard_3", "The Bone King, the Lich or the Grave Knight",
   "Clear floor 3 of the Graveyard and beat its boss.", "The Gatekeeper.", "floors", "graveyard", 3, 400, (3, 1, 0))
 q(M, "graveyard", "level_10", "Level 10", "Reach level 10.", "", "level", "", 10, 200)
-q(M, "graveyard", "geared_all", "Gem your whole kit",
-  "Have gems in at least 5 pieces of gear.", "The Gemsmith.", "geared", "", 5, 300)
+q(M, "graveyard", "geared_all", "Attributes on five pieces",
+  "Have attributes on at least 5 pieces of gear.", "Uncommon and Rare gear has them.", "geared", "", 5, 300)
 
 # --- The Warcamp ---
 q(M, "warcamp", "warcamp_1", "Into the Warcamp",
@@ -168,9 +163,9 @@ q(M, "trolls", "trolls_2", "The Troll Caverns, floor 2", "Clear floor 2.", "The 
 q(M, "trolls", "trolls_3", "Beat the troll boss", "Clear floor 3 of the Troll Caverns.", "The Gatekeeper.",
   "floors", "troll_caverns", 3, 600, (4, 2, 0))
 q(M, "trolls", "level_20", "Level 20", "Reach level 20.", "", "level", "", 20, 400)
-q(M, "trolls", "worn_gems", "Eight gems worn",
-  "Wear gems: 8 gems in total across the weapon and armor you wear.", "Rare gear has 3 sockets.",
-  "worn_gems", "", 8, 500)
+q(M, "trolls", "worn_gems", "Six attributes worn",
+  "Wear attributes: 6 in total across the weapon and armor you wear.", "Rare gear has 2, Uncommon 1.",
+  "worn_gems", "", 6, 500)
 
 # --- The Ember Forge ---
 q(M, "ember", "ember_1", "Into the Ember Forge",
@@ -202,8 +197,8 @@ q(M, "roost", "spend_30", "Spend every level",
 # --- Maxed out ---
 q(M, "legend", "worn_plus_9", "Everything at +9",
   "Raise your weapon and all 4 armor pieces to at least +9.", "The Blacksmith.", "worn_level", "", 9, 1500, (0, 3, 0))
-q(M, "legend", "full_sockets", "Every socket full",
-  "Fill every gem socket on your weapon and all 4 armor pieces.", "Rare gear has 3 sockets.",
+q(M, "legend", "full_sockets", "A Rare kit",
+  "Wear a Rare weapon and 4 Rare armor pieces: every one with its 2 attributes.", "Rare gear has 2 attributes.",
   "worn_full", "", 5, 1500)
 q(M, "legend", "worn_plus_12", "Everything at +12",
   "Raise your weapon and all 4 armor pieces to +12: your gear is maxed out.", "The Blacksmith. It can destroy a piece.",
@@ -220,24 +215,13 @@ q(S, "tutorials", "tutorial_advanced", "Supers and the Ultimate",
   "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.", "The Helper.",
   "tutorial", "2", 1, 100)
 
-# --- Gem crafting (side questline, all alone) ---
-q(S, "gem_craft", "gems_set_3", "Gem crafting I: set three gems",
-  "Set 3 gems in your gear, in any pieces. A medium or large gem can break when it is set.",
-  "The Gemsmith, Enchant tab.", "flag", "gems_set", 3, 100)
-q(S, "gem_craft", "gems_combined_3", "Gem crafting II: three times three",
-  "Combine gems 3 times: 3 equal gems become 1 of the next size.", "The Gemsmith, Combine tab.",
-  "flag", "gems_combined", 3, 150)
-q(S, "gem_craft", "gem_prime", "Gem crafting III: prime a piece",
-  "Prime a piece of gear: its gems are lost and its sockets open again.", "The Gemsmith, Prime button on a piece with gems.",
-  "flag", "gem_prime", 1, 150)
-q(S, "gem_craft", "gem_salvage", "Gem crafting IV: break a piece",
-  "Salvage a piece you don't need: it breaks and its gems go to your pouch.", "The Gemsmith, Salvage button.",
-  "flag", "gem_salvage", 1, 150)
-q(S, "gem_craft", "worn_gems_12", "Gem crafting V: twelve worn gems",
-  "Wear 12 gems across your weapon and armor.", "Rare gear has 3 sockets; merge pieces to raise their rarity.",
-  "worn_gems", "", 12, 400, (0, 1, 0))
-q(S, "gem_craft", "gems_set_20", "Gem crafting VI: a gem setter",
-  "Set 20 gems in all.", "Gems come from chests; combine the small ones.", "flag", "gems_set", 20, 500, (0, 2, 0))
+# --- Attributes (side questline, all alone) ---
+q(S, "gem_craft", "attributes_3", "Attributes I: three pieces",
+  "Have attributes on 3 pieces of gear, in any place.", "Uncommon and Rare gear has them.",
+  "geared", "", 3, 100)
+q(S, "gem_craft", "worn_gems_10", "Attributes II: ten worn attributes",
+  "Wear 10 attributes across your weapon and armor.", "Only Rare gear has 2 each: a Rare weapon and 4 Rare armor pieces.",
+  "worn_gems", "", 10, 400, (0, 1, 0))
 
 # --- Evolve your gear (side questline, all alone) ---
 q(S, "gear_evolve", "upgrades_3", "Evolve I: three upgrades",
@@ -250,9 +234,6 @@ q(S, "gear_evolve", "evolve_worn_3", "Evolve III: everything at +3",
 q(S, "gear_evolve", "upgrade_failed", "Evolve IV: a failed jewel",
   "Lose a Jewel of Chance: from +6 a failure drops a piece back to +6. It happens to every smith.",
   "Try for +7 to +9 with a Jewel of Chance.", "flag", "upgrade_failed", 1, 200, (0, 1, 0))
-q(S, "gear_evolve", "merges_2", "Evolve V: merge twice",
-  "Merge 3 equal pieces into 1 of the next rarity, twice.", "The Blacksmith, Merge tab.",
-  "flag", "merges_done", 2, 300)
 q(S, "gear_evolve", "evolve_worn_7", "Evolve VI: everything at +7",
   "Raise your weapon and all 4 armor pieces to at least +7. From +7 your gear glints.", "The Blacksmith.",
   "worn_level", "", 7, 800, (0, 2, 0))

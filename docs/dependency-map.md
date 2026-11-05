@@ -182,6 +182,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 ---
 
 ## 7. Gems, crafting, chests and loot
+**Since 2026-11-05 gems are retired into gear attributes** (Normal 0, Uncommon 1, Rare 2, rolled by `ChestRoller._roll_attributes`; no pouch, Enchant, Prime, Salvage, combining or Merge; the Gemsmith is an empty station). The `gem` names below stayed in code and data. Changing the attribute table or counts also moves: Race Fighters, the Glossary Attributes part, quests that read `geared` / `worn_gems` / `worn_full` (`tools/gen_quests.py`), `tests/test_gems.gd`.
 
 **Files:** `scripts/sim/gem_*.gd`, `gear_*.gd`, `jewel_table.gd`, `merge_table.gd`, `chest_*.gd`, `loot_*.gd`, `account_chest.gd`; data `data/gems/gem_table.tres` `[gen: tools/gen_gems.py]`, `data/loot/`, `data/loot_config.tres`; UI `gem_smith.gd`, `celestial_blacksmith.gd`, `gear_chest.gd`, `kingdom_bank.gd`, `chest_reveal.gd`.
 

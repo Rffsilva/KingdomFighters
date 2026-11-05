@@ -27,9 +27,8 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 				own += 1
 	if boss_room_cleared:
 		for i in config.boss_gear_rolls:
-			var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats)
+			var piece := _roll_piece(rng, config, pool, tiers, rarities, archetype, false, stats, config.boss_min_rarity)
 			if piece:
-				piece.rarity = maxi(piece.rarity, config.boss_min_rarity)
 				loot.gear.append(piece)
 	var fighters := clampi(fighters_beaten, 0, config.fighter_rolls_max)
 	for i in config.fighter_gear_rolls * fighters:
@@ -43,44 +42,49 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	var jewels := ChestConfig.as_weights(config.jewel_row(level))
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
-	var gems := ChestConfig.as_weights(config.gem_weights)
-	var table: GemTable = config.gem_table
-	if table:
-		loot.gems.resize(table.code_count())
-		loot.gems.fill(0)
-	var gem_rolls: int = config.gem_rolls + (config.boss_gem_rolls if boss_room_cleared else 0) \
-			+ config.fighter_gem_rolls * fighters
-	for i in gem_rolls:
-		var size: int = rng.pick_weighted(gems)
-		if table == null:
-			continue
-		# The face first (weapon or armor), then one of its kinds.
-		var face := GemData.Face.WEAPON if rng.chance(table.weapon_gem_percent) else GemData.Face.ARMOR
-		var kinds := table.kinds_of_face(face)
-		if kinds.is_empty():
-			continue
-		var weights := {}
-		for k in kinds.size():
-			weights[k] = _gem_weight(config, table.gems[kinds[k]], face, stats)
-		loot.gems[table.code(kinds[rng.pick_weighted(weights)], size)] += 1
 	loot.gold = config.gold_for(level, difficulty)
 	return loot
 
 
-## How likely a gem kind is among the kinds of its face: 100, or the lean for a
-## weapon gem that works on how `stats` fights (Skills with a Magic or Holy main
-## hand, attacks otherwise).
-static func _gem_weight(config: ChestConfig, gem: GemData, face: int, stats: FighterStats) -> int:
+## How likely an attribute kind is among the kinds of its face: 100, or the lean
+## for a weapon attribute that works on how `stats` fights (Skills with a Magic
+## or Holy main hand, attacks otherwise).
+static func _attribute_weight(config: ChestConfig, gem: GemData, face: int, stats: FighterStats) -> int:
 	if stats == null or face != GemData.Face.WEAPON or stats.main_hand() == null:
 		return 100
 	var types := stats.main_hand().types()
 	var caster := types.has(ActionData.WeaponClass.MAGIC) or types.has(ActionData.WeaponClass.HOLY)
 	var fits := gem.scope == (GemData.Scope.SKILLS if caster else GemData.Scope.ATTACKS)
-	return config.gem_lean_percent if fits else 100
+	return config.attribute_lean_percent if fits else 100
+
+
+## The attributes (codes) a piece of `item` rolls for `rarity`: one per
+## attribute it has (Normal 0, Uncommon 1, Rare 2), each a different kind of the
+## piece's face, then a size, from the dungeon seed like everything in the chest.
+static func _roll_attributes(rng: DungeonRng, config: ChestConfig, item: Resource, rarity: int,
+		stats: FighterStats) -> Array[int]:
+	var out: Array[int] = []
+	var table: GemTable = config.attribute_table
+	if table == null:
+		return out
+	var face := GemData.Face.WEAPON if item is WeaponData else GemData.Face.ARMOR
+	var kinds := table.kinds_of_face(face)
+	var sizes := ChestConfig.as_weights(config.attribute_weights)
+	for n in table.slots(rarity):
+		if kinds.is_empty():
+			break
+		var weights := {}
+		for k in kinds.size():
+			weights[k] = _attribute_weight(config, table.gems[kinds[k]], face, stats)
+		var pick: int = rng.pick_weighted(weights)
+		var size: int = rng.pick_weighted(sizes)
+		out.append(table.code(kinds[pick], size))
+		kinds.remove_at(pick)
+	return out
 
 
 static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, tiers: Dictionary,
-		rarities: Dictionary, archetype: StringName, force_own: bool, stats: FighterStats) -> LootItem:
+		rarities: Dictionary, archetype: StringName, force_own: bool, stats: FighterStats, min_rarity := 0) -> LootItem:
 	if pool.entries.is_empty():
 		return null
 	var weapon := rng.chance(config.weapon_percent)
@@ -95,7 +99,10 @@ static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, ti
 	var rarity: int = rng.pick_weighted(rarities)
 	if item == null:
 		return null
-	return LootItem.new(item, rarity, entry.archetype)
+	rarity = maxi(rarity, min_rarity)
+	var piece := LootItem.new(item, rarity, entry.archetype)
+	piece.gems = _roll_attributes(rng, config, item, rarity, stats)
+	return piece
 
 
 ## The stat points `stats` is short of what `item` requires, added up (0 when

@@ -118,8 +118,7 @@ func _test_chaos_steps() -> void:
 	_check(forge.chance(piece, [5, 1, 0]) == 65, "5 Power and 1 Chance raise 50% to 65%")
 	_check(forge.upgrade(piece, [5, 1, 0], 64) == R.UPGRADED and piece.gear_level == 10, "+10")
 	_check(chest.jewels == [5, 2, 2], "the jewels are spent")
-	_check(GearGems.locked(piece), "from +10 the gems are locked")
-	_check(forge.upgrade(piece, [], 50) == R.DESTROYED and piece.gems.is_empty(), "a failed Chaos destroys it and its gems")
+	_check(forge.upgrade(piece, [], 50) == R.DESTROYED and piece.gems.is_empty(), "a failed Chaos destroys it")
 	var top: WeaponData = _leveled(HAMMER, 12)
 	_check(forge.can_upgrade(top) == R.MAXED, "+12 is the top")
 	# Extras before +10 are ignored, not spent.

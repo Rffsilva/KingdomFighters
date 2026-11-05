@@ -189,7 +189,7 @@ func _test_help_topics() -> void:
 	for id in Glossary.TOPICS:
 		_check(Glossary.topic(id, CONFIG, Color.WHITE).length() > 40, "Glossary part %s has text" % id)
 	_check(Glossary.topic(&"nonsense", CONFIG, Color.WHITE) == "", "an unknown part is empty")
-	for id in [&"gems", &"skills", &"gear_levels", &"kingdom", &"dungeons"]:
+	for id in [&"attributes", &"skills", &"gear_levels", &"kingdom", &"dungeons"]:
 		_check(Glossary.TOPICS.has(id), "the %s part exists for the menus' ? buttons" % id)
 	for page in Screen.HELP_TOPICS:
 		_check(Glossary.TOPICS.has(Screen.HELP_TOPICS[page]), "the Characters screen's page %s opens a real part" % page)

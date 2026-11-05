@@ -238,14 +238,28 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Merge: how many pieces** (added 2026-10-28, merge polish thread; design: [equipment-and-loot.md](design/equipment-and-loot.md#merge-decided-2026-10-28-numbers-proposed)): 3 pieces needed stays until play shows otherwise.
   **Status:** on request · **Size:** S · **Waiting for:** a balance pass asked for by Ricardo
 - [x] **Upgrade levels and jewels** (built 2026-10-25, upgrade levels thread): +1 to +12 with Jewels of Power, Chance and Chaos at the Celestial Blacksmith (his own NPC since 2026-10-25), the +5% a level, the +10 lock, the color, shine and glow looks. See [equipment-and-loot.md](design/equipment-and-loot.md#upgrade-levels-how-theyre-built-2026-10-25).
-- [ ] **Legendaries**: their own design and a single gem slot. (added 2026-10-25)
+- [ ] **Legendaries**: their own design and a single gem slot (now: a fixed attribute or two; gems are retired). (added 2026-10-25)
   **Status:** ask · **Size:** L · **Waiting for:** the user's answer
   **Ask:** "their own design" is not written yet: how does a Legendary differ (a fixed effect, a named set, a drop only from bosses)? Recommended: a boss-only drop with one fixed effect that no gem gives.
 - [ ] **Enforcing gear and Skill requirements in the sim**: today the gear chest and the level-up offers check them, the sim lets any fighter use anything (open question in [decisions.md](decisions.md)). (added 2026-10-25)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** should Versus and the Training Room refuse a loadout that breaks a requirement? Recommended: no, keep them free for testing; check only when a character is built in Kingdom mode.
 
-## Gems and the Gemsmith (built 2026-10-25, see [design/equipment-and-loot.md](design/equipment-and-loot.md#gems-and-crafting))
+## Attributes and the Gemsmith (gems built 2026-10-25, retired into gear attributes 2026-11-05, see [design/equipment-and-loot.md](design/equipment-and-loot.md#attributes-gems-retired-2026-11-05))
+- [x] **Gems retired into attributes** (built 2026-11-05, Ricardo): Normal 0, Uncommon 1, Rare 2 attributes rolled on a dropped piece; no gem items, rolls, pouch, Enchant, Prime, Salvage, combining or Merge. The entries below that mention gems, sockets, Prime, Salvage or Merge are history.
+- [ ] **Crafting on top of attributes** (added 2026-11-05, attributes thread; Ricardo: "I will add some crafting. But it's on top of this system"): the Gemsmith is an empty station (one tab listing pieces with attributes, "no crafting yet"), and nothing raises rarity or changes attributes. His design decides what crafting does (reroll, add, raise rarity, ...).
+  **Status:** blocked · **Size:** L · **Waiting for:** Ricardo's crafting design
+- [ ] **Jewel of Upgrade and Jewel of Shuffle** (added 2026-11-05, Ricardo, after the attributes change): two more jewels used at the Celestial Blacksmith. Upgrade adds one random attribute to a piece and raises its rarity (Normal to Uncommon to Rare); Shuffle rerolls one selected attribute into a new random one. Needs: `JewelTable`/`ChestLoot.Jewel` kinds, drop odds, Blacksmith tab or buttons, icons, sounds, Glossary, quests, tests. Open: can Rare be upgraded (no rarity above it)?
+  **Status:** ready · **Size:** M · **Waiting for:** nothing (build next thread)
+- [ ] **Rename the `gem` code and data names** (added 2026-11-05, attributes thread): `GemTable`, `GemData`, `GearGems`, `gems` (the field on pieces and in saves), `data/gems/`, `tools/gen_gems.py`, the `gem_*` sound names and the icons in `art/icons/gems/` kept their names so saves and the server vault stay valid. A rename needs a save migration (`GearInstance` "gems" key, `AccountStore`, `CharacterSheet`, vault).
+  **Status:** on request · **Size:** M · **Waiting for:** the user asking
+- [ ] **Refund for old gems** (added 2026-11-05, attributes thread): a saved account's gem pouch is dropped and pieces with more attributes than their rarity allows lose the extras, with no refund. Gold or jewels in return would be a one-time migration in `AccountStore.from_dict`.
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** should old gem pouches turn into gold or jewels? Recommended: no, the game is in alpha and few accounts hold many.
+- [ ] **Attribute art on tiles** (added 2026-11-05, attributes thread): a piece's tile still shows pips for its attributes in the old socket spot, and the loot summary names attributes in the focus text only; a small attribute icon row (the stone art or a new glyph) would read better. Also the icon_shots `smith_gems` mode now shows the same tab as `smith_gear`.
+  **Status:** on request · **Size:** S · **Waiting for:** the user asking
+- [ ] **Re-check attribute drop odds** (added 2026-11-05, attributes thread): the rarity weights ([80, 18, 2] at level 1, [35, 42, 23] at level 4) now decide how many attributes a chest gives; before, every chest gave 2 gems whatever the gear. Needs play time.
+  **Status:** on request · **Size:** S · **Waiting for:** a balance pass asked for by Ricardo
 - [ ] **The gem numbers and gold prices**: every value and price is a first baseline in `data/gems/gem_table.tres` (`tools/gen_gems.py`). Needs play time, then a tweak pass. (added 2026-10-25)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 - [x] **Gem art** (built 2026-10-25, item icons stage 3): a stone and symbol per gem kind in 3 sizes, icons in every Gemsmith menu, sockets on the gear's tiles.
