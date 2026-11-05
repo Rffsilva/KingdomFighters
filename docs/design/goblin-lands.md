@@ -1,6 +1,6 @@
 # The Scrapmoor: the goblin lands and their god (proposal, 2026-11-05)
 
-Ricardo, 2026-11-05: "Ok lets start with the goblin area. Make art animations and everything to make the world feel alive. Think of what a goblin god would be, design him to be a god." This is the first region of the [Open World](open-world.md) (section 7b): the Crypt lands, levels 1 to 5. **Proposed, nothing built.** The dungeon beside it is the Crypt.
+Ricardo, 2026-11-05: "Ok lets start with the goblin area. Make art animations and everything to make the world feel alive. Think of what a goblin god would be, design him to be a god." This is the first region of the [Open World](open-world.md) (section 7b): the Crypt lands, levels 1 to 5. **Decided 2026-11-05 (Ricardo): the god Skrabba, the muddy comic tone, untouchable civilians and the build order below are approved; numbers Proposed. Nothing built.** The dungeon beside it is the Crypt.
 
 ## 1. What a goblin world feels like
 
