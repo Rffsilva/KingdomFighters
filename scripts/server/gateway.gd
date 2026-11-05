@@ -93,6 +93,8 @@ var spawn := Vector2i.ZERO
 var hall := Rect2i()
 ## The Survive door's yard in pixels: where the party for a Survivors run stands.
 var arena_yard := Rect2i()
+## The Open World gate's spot (pixels): where a party stands to go out onto the moor.
+var world_yard := Rect2i()
 
 ## Client id -> the room it is in, or null before its first message.
 var _clients := {}
@@ -110,11 +112,12 @@ var _ref_over := 0
 var _ref_active := 0
 
 
-func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i(), arena_rect := Rect2i()) -> void:
+func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i(), arena_rect := Rect2i(), world_rect := Rect2i()) -> void:
 	stat_rules = rules
 	spawn = spawn_point
 	hall = hall_rect
 	arena_yard = arena_rect
+	world_yard = world_rect
 	state = accounts
 	if state:
 		state.is_online = _is_online
@@ -308,6 +311,7 @@ func _open_room(code := "") -> Room:
 	room.link.spawn = spawn
 	room.link.hall = hall
 	room.link.arena_yard = arena_yard
+	room.link.world_yard = world_yard
 	room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
 	if state and room.kingdom:
 		room.courtyard.vault_sheet = func(id: int) -> CharacterSheet: return _vault_character(room, id)
@@ -369,6 +373,10 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 			# a chest level above 0 means they left and the chest opens.
 			if room.referee_of.has(id) and room.referee_of[id] is SurvivorKeeper and parts.size() > 5:
 				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5]))
+		"WORLD":
+			# "WORLD|xp|gold|chests|god": what the player's Open World outing made, paid when they walk out.
+			if room.referee_of.has(id) and room.referee_of[id] is WorldKeeper and parts.size() > 4:
+				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), parts[4] == "1")
 		"REPORT":
 			# "REPORT|kill xp|gold|cleared|boss room cleared": what the player's game made so far.
 			if room.referee_of.has(id) and parts.size() > 3:
@@ -382,8 +390,9 @@ func _room_descent(room: Room, setup: Dictionary, ids: Array) -> void:
 	for id in ids:
 		players.append({"account": int(_account_of.get(int(room.link.peer_of(id)), 0)) if room.link.peer_of(id) != "" else 0,
 			"slot": int(room.slots.get(id, -1))})
-	var referee = SurvivorKeeper.new(state, setup, ids, players, room.saves, {}, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_survivor_setup(setup) \
-			else DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text), room.saves)
+	var referee = WorldKeeper.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_world_setup(setup) \
+			else (SurvivorKeeper.new(state, setup, ids, players, room.saves, {}, func(id: int, text: String): room.link.tell(id, text)) if WorldLink.is_survivor_setup(setup) \
+			else DungeonReferee.new(state, setup, ids, players, func(id: int, text: String): room.link.tell(id, text), room.saves))
 	if not referee.valid:
 		return
 	room.referees.append(referee)

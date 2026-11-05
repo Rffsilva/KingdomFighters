@@ -15,6 +15,7 @@ const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const COURTYARD := "res://scenes/courtyard.tscn"
 const DUNGEON := "res://scenes/dungeon.tscn"
+const ONLINE := "res://scenes/online.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
@@ -33,7 +34,7 @@ const PHASE_LINES: Array[String] = [
 	"4. The Hoard: break the glinting plate. Coins make you Shiny.",
 	"5. The Heart of the Heap: stay in the ring of light while she sings."]
 const BOARD_TICKS := 420
-const FALL_TICKS := 150
+const FALL_TICKS := WorldGame.FALL_TICKS
 ## Ticks after a use before the next counts, and after the scene opens.
 const USE_COOLDOWN := 20
 ## The minimap: top right, its size on screen, and how close counts as seen (pixels).
@@ -46,6 +47,13 @@ static var account_path := ""
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 
 var run: WorldRun
+## An online party's outing (null alone): its game holds the map, the sim and the runner; the session plays it.
+var online: OnlineOuting
+## Online through the game server: it pays what the outing made when this player walks out.
+var server_pays := false
+var _left := false
+var _server_chests := 0
+var _god_chest := false
 var map: WorldMap
 var sim: CombatSim
 var runner: WorldRunner
@@ -96,7 +104,12 @@ func _ready() -> void:
 	if character == null:
 		open_scene.call.call_deferred(COURTYARD)
 		return
-	run = WorldRun.current if WorldRun.current != null else WorldRun.go(character)
+	online = OnlineOuting.current
+	OnlineOuting.current = null
+	if online != null:
+		run = online.game.run
+	else:
+		run = WorldRun.current if WorldRun.current != null else WorldRun.go(character)
 	WorldRun.current = null
 	SoundPlayer.music(run.region.music)
 	view = ArenaView.new()
@@ -116,7 +129,8 @@ func _ready() -> void:
 	touch.bindings = bindings
 	touch.menu_pressed.connect(_back)
 	add_child(touch)
-	menu = CourtyardMenu.new(bindings, "Back to the courtyard", true)
+	# An online party plays on behind the menu: it never pauses.
+	menu = CourtyardMenu.new(bindings, "Back to the courtyard", online == null)
 	menu.sheet = character
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(func(): finish("left"))
@@ -132,18 +146,27 @@ func _ready() -> void:
 
 
 func build() -> void:
-	map = run.make_map(1, character)
-	var config: SimConfig = CONFIG.duplicate()
-	config.walls = map.wall_rects()
-	config.arena_half_width = map.half_px
-	config.arena_half_height = map.half_px
-	sim = CombatSim.new(config, run.seed_value)
-	sim.cache_stats = true
-	var player := character.to_preset(CATALOG.presets, BASE)
-	# A fallen character stays down until the world stands the party up at the outpost.
-	player.refill_on_ko = false
-	var players: Array[int] = [sim.add_fighter(player, map.spawn, 2)]
-	runner = WorldRunner.new(map, sim, players, character.level)
+	if online != null:
+		map = online.game.map
+		sim = online.game.sim
+		runner = online.game.runner
+		me = online.side
+		online.link.ended.connect(_on_link_ended)
+		server_pays = online.link.transport is WsHubTransport
+		view.party_names.assign(online.seat_names)
+	else:
+		map = run.make_map(1, character)
+		var config: SimConfig = CONFIG.duplicate()
+		config.walls = map.wall_rects()
+		config.arena_half_width = map.half_px
+		config.arena_half_height = map.half_px
+		sim = CombatSim.new(config, run.seed_value)
+		sim.cache_stats = true
+		var player := character.to_preset(CATALOG.presets, BASE)
+		# A fallen character stays down until the world stands the party up at the outpost.
+		player.refill_on_ko = false
+		var players: Array[int] = [sim.add_fighter(player, map.spawn, 2)]
+		runner = WorldRunner.new(map, sim, players, character.level)
 	alive = WorldAlive.new(map, ViewSettings.reduced_effects_on())
 	painter = Painter.new(map, view, sim, runner)
 	painter.alive = alive
@@ -170,16 +193,20 @@ func _physics_process(_delta: float) -> void:
 	if sim == null or outcome != "":
 		return
 	var state := bindings.poll()
-	if menu.is_open():
-		return
+	if online != null:
+		if not _online_tick(state):
+			return
+	else:
+		if menu.is_open():
+			return
+		runner.step()
+		sim.step([bindings.sim_input(state)] as Array[SimInput])
+		view.on_step(sim.events)
+		if WeaponMastery.note_events(character, me, sim.events) > 0:
+			_say(WeaponMastery.rank_line(character))
+		_read_events()
 	if _cooldown > 0:
 		_cooldown -= 1
-	runner.step()
-	sim.step([bindings.sim_input(state)] as Array[SimInput])
-	view.on_step(sim.events)
-	if WeaponMastery.note_events(character, me, sim.events) > 0:
-		_say(WeaponMastery.rank_line(character))
-	_read_events()
 	_prompt = _find_prompt()
 	if state.interact.pressed and _cooldown == 0 and _fall_ticks == 0:
 		_use()
@@ -187,7 +214,7 @@ func _physics_process(_delta: float) -> void:
 	_discover()
 	if _fall_ticks > 0:
 		_fall_ticks -= 1
-		if _fall_ticks == 0:
+		if _fall_ticks == 0 and online == null:
 			_stand_up()
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
 		maxi(runner.xp - xp_banked, 0))
@@ -201,8 +228,8 @@ func _physics_process(_delta: float) -> void:
 	_overlay.queue_redraw()
 
 
-func _read_events() -> void:
-	for e in runner.events:
+func _read_events(list: Array = runner.events) -> void:
+	for e in list:
 		match e.type:
 			"camp_woke":
 				var spots: Array[Vector2] = []
@@ -256,7 +283,13 @@ func _read_events() -> void:
 					return
 				_fall_ticks = FALL_TICKS
 				SoundPlayer.sfx(&"jingle_defeat")
-				_say("You fell...")
+				_say("The whole party fell..." if online != null else "You fell...")
+			"stood_up":
+				# An online party: the game stood everyone up at the outpost; only the chests are this player's own.
+				_fall_ticks = 0
+				var lost_chests := runner.lose_unopened_chests()
+				view.center_on(sim.fighters[me].pos)
+				_say("You wake at the outpost." + (" The chest%s you left behind %s gone." % ["s" if lost_chests > 1 else "", "are" if lost_chests > 1 else "is"] if lost_chests > 0 else ""))
 			"spring":
 				pass
 
@@ -293,6 +326,56 @@ func _boss_beaten(id: StringName) -> void:
 		_say("%s falls. The fourth brazier burns: the Hoard Gate stands open." % BOSS_NAMES[id])
 	else:
 		_say("%s falls. Its brazier burns at the outpost. %d of %d lit." % [BOSS_NAMES[id], runner.braziers_lit(), map.region.boss_camps.size()])
+
+
+# --- Online ---
+
+## The online tick: the room's link stays alive, the session plays the party's game. Returns whether the scene goes
+## on with this tick (a game that went out of step ends the outing).
+func _online_tick(state: Dictionary) -> bool:
+	online.link.poll()
+	if outcome != "":
+		return false
+	online.link.idle_tick()
+	# The party goes on behind a menu: the character just stands.
+	var typed := 0 if menu.is_open() else NetInput.pack(bindings.sim_input(state))
+	var advanced := online.step(typed)
+	if online.desynced():
+		OnlineMode.notice = "The party's game went out of step. You are back at the gate."
+		finish("left")
+		return false
+	if advanced:
+		view.on_step(sim.events)
+		if WeaponMastery.note_events(character, me, sim.events) > 0:
+			_say(WeaponMastery.rank_line(character))
+		_read_events(online.game.step_events())
+	if not online.session.late_events.is_empty():
+		view.play_late(online.session.late_events)
+		_read_events(online.session.late_events)
+		online.session.late_events.clear()
+	return true
+
+
+func _on_link_ended(reason: String) -> void:
+	OnlineMode.notice = reason
+	get_tree().paused = false
+	_left = true
+	open_scene.call(ONLINE)
+
+
+## Leaves the party's game and puts the Online courtyard back, in the same room, at the Open World gate.
+func _go_up_online() -> void:
+	if server_pays and VaultSync.service() != null:
+		VaultSync.service().refresh()
+	_left = true
+	online.link.leave_descent()
+	online.link.release_listeners()
+	var back: Dictionary = online.resume.duplicate()
+	back.link = online.link
+	OnlineMode.resume = back
+	CourtyardScene.arrive_at = &"open_world"
+	get_tree().paused = false
+	open_scene.call(ONLINE)
 
 
 # --- Using things ---
@@ -356,7 +439,7 @@ func _use() -> void:
 
 ## The first Crypt floor the character may enter (0 when it has none open).
 func _crypt_floor() -> int:
-	if map.arena or character == null or not DungeonRun.dungeon_open(character, 0):
+	if map.arena or online != null or character == null or not DungeonRun.dungeon_open(character, 0):
 		return 0
 	return DungeonRun.highest_open_floor(character, 0)
 
@@ -366,7 +449,8 @@ func _crypt_floor() -> int:
 func _enter_crypt() -> void:
 	var floor_number := _crypt_floor()
 	if floor_number <= 0:
-		_say("The Crypt's mouth. It is shut to you until you have the Gatekeeper's word.")
+		_say("The Crypt's mouth. A party goes down through the Gatekeeper's door." if online != null
+			else "The Crypt's mouth. It is shut to you until you have the Gatekeeper's word.")
 		return
 	var theme: DungeonTheme = DungeonRun.THEMES[0]
 	var members: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
@@ -379,6 +463,9 @@ func _enter_crypt() -> void:
 
 ## The Quartermaster fills Health, Mana and Stamina for gold (the outing's coins first, then the account's).
 func _quartermaster() -> void:
+	if online != null:
+		_say("Quartermaster: \"I only patch up a lone walker. Not a whole party on the road.\"")
+		return
 	if not runner.needs_restock(me):
 		_say("Quartermaster: \"You look fine. Come back when you're hurt.\"")
 		return
@@ -428,6 +515,12 @@ func _board() -> void:
 
 ## Through the Hoard Gate: the outing is banked and the arena of the goblins' god opens.
 func _enter_god() -> void:
+	if online != null:
+		# The party walks out together and stands at the gate again: the next press goes to Skrabba's arena.
+		OnlineOuting.want_arena = true
+		_say("Go back to the Open World gate together and use it again: the Hoard Gate waits.")
+		finish("left")
+		return
 	finish("left", false)
 	WorldRun.current = WorldRun.god_run(character)
 	open_scene.call(WorldRun.SCENE)
@@ -445,6 +538,13 @@ func _open_chest(k: int) -> void:
 	if not runner.open_chest(k):
 		return
 	var camp: Dictionary = map.camps[k]
+	if online != null and server_pays:
+		# The server rolls the chest when this player walks out of the moor.
+		_server_chests += 1
+		_god_chest = _god_chest or camp.has("god")
+		SoundPlayer.sfx(&"potion_pickup")
+		_say("Chest opened. Its loot is paid when you leave the moor.")
+		return
 	var loot: ChestLoot
 	if camp.has("god"):
 		loot = WorldLoot.god_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
@@ -524,6 +624,8 @@ func _input(event: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	get_tree().set_auto_accept_quit(true)
+	if online != null and not _left:
+		online.link.leave_descent()
 
 
 ## Closing the window or the tab banks the outing.
@@ -545,24 +647,34 @@ func finish(result: String, go_home := true) -> void:
 	touch.release_all()
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	xp_banked = runner.xp
-	levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
-	account.gold += sim.gold
-	AccountStore.save(account, account_path)
-	character.bump_quest("world_outings")
-	character.note_quest("world_camps_cleared", runner.cleared_count())
-	view.super_tally.save_into(character)
-	roster.save()
-	loot_total.gold += sim.gold
-	result_total.gold += sim.gold
+	# A party shares the coins on the floor.
+	var gold := sim.gold / maxi(online.present().size(), 1) if online != null else sim.gold
+	if online != null and server_pays:
+		# The server pays the XP, the coins and a chest for each one opened, and the vault comes back with it.
+		online.link.ask_server("WORLD|%d|%d|%d|%d" % [xp_banked, gold, _server_chests, 1 if _god_chest else 0])
+	else:
+		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
+		account.gold += gold
+		AccountStore.save(account, account_path)
+		character.bump_quest("world_outings")
+		character.note_quest("world_camps_cleared", runner.cleared_count())
+		view.super_tally.save_into(character)
+		roster.save()
+	loot_total.gold += gold
+	result_total.gold += gold
 	var note := "The Scrapmoor: %d of %d camps cleared, %d kills." % [runner.cleared_count(), map.camps.size(), runner.kills]
 	if map.arena:
 		note = "The Great Midden: " + ("Skrabba is down." if runner.beaten.has(&"skrabba") else "the Hoard Mother still stands.")
-	if not runner.chests_opened.is_empty() or sim.gold > 0 or xp_banked > 0:
+	if not (online != null and server_pays) and (not runner.chests_opened.is_empty() or gold > 0 or xp_banked > 0):
 		var lesson := view.coach.lesson() if ViewSettings.hints_enabled() else ""
 		if runner.chests_opened.is_empty():
-			RunLoot.push_none("The Open World", sim.gold, xp_banked, levels_gained, note, lesson)
+			RunLoot.push_none("The Open World", gold, xp_banked, levels_gained, note, lesson)
 		else:
 			RunLoot.push("The Open World", loot_total, result_total, xp_banked, levels_gained, note, lesson)
+	if online != null:
+		if go_home:
+			_go_up_online()
+		return
 	if go_home:
 		get_tree().paused = false
 		CourtyardScene.arrive_at = &"open_world"

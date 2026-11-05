@@ -214,6 +214,8 @@ var duelists: Array[int] = []
 var hall := Rect2i()
 ## The Survive door's yard (pixels): the host takes whoever stands in it onto the field.
 var arena_yard := Rect2i()
+## The Open World gate's spot (pixels): the host takes whoever stands in it out onto the moor together.
+var world_yard := Rect2i()
 ## The players who are down a dungeon now, by player id.
 var delving := {}
 ## Host: the room's positions come from a sim (ServerCourtyard), which sets
@@ -358,6 +360,12 @@ func request_descent(theme: int, level: int, monster_level: int, mode: int, dail
 ## field: a Survivors party (SurvivorGame), its run seeded by the host.
 func request_survivors() -> void:
 	request_descent(SurvivorGame.SURVIVOR_KIND, 0, 1, 0, false)
+
+
+## This player asks the road's gate to take the party standing at it out into the Open World: `region` is
+## WorldGame.REGION_SCRAPMOOR or REGION_ARENA, the monsters at `monster_level`. The host seeds the outing.
+func request_world(region: int, monster_level: int) -> void:
+	request_descent(WorldGame.WORLD_KIND, region, monster_level, 0, false)
 
 
 ## This player asks to join run `run` (one of `runs`) in progress.
@@ -1023,6 +1031,11 @@ static func is_survivor_setup(setup: Dictionary) -> bool:
 	return is_party_theme(int(setup.get("theme", 0)))
 
 
+## Whether a run's setup is an Open World outing (its `theme` is WorldGame.WORLD_KIND).
+static func is_world_setup(setup: Dictionary) -> bool:
+	return int(setup.get("theme", 0)) == WorldGame.WORLD_KIND
+
+
 ## Whether a run's `theme` is a Survivors party, the game of the Survive yard and
 ## its slot (a dungeon's is an index of DungeonRun.THEMES).
 static func is_party_theme(theme: int) -> bool:
@@ -1043,12 +1056,15 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 		for id in others:
 			everyone.append(id)
 		var arena := is_survivor_setup(setup)
+		var world := is_world_setup(setup)
+		var yard: Rect2i = world_yard if world else (arena_yard if arena else hall)
 		for id in everyone:
-			if not delving.has(id) and _stands_in(id, arena_yard if arena else hall):
+			if not delving.has(id) and _stands_in(id, yard):
 				ids.append(id)
 		if ids.size() > DungeonRun.MAX_PARTY:
 			refusal = "%s takes %d adventurers at most: %d are standing in the %s." % [
-				"The Survive field" if arena else "A dungeon", DungeonRun.MAX_PARTY, ids.size(), "yard" if arena else "hall"]
+				"The Open World" if world else ("The Survive field" if arena else "A dungeon"), DungeonRun.MAX_PARTY, ids.size(),
+				"gate" if world else ("yard" if arena else "hall")]
 	if refusal != "":
 		if requester == 0:
 			descent_refused.emit(refusal)
@@ -1089,6 +1105,14 @@ func _name_of(id: int) -> String:
 
 ## Why the descent can't start, or "".
 func _refusal(requester: int, setup: Dictionary) -> String:
+	if is_world_setup(setup):
+		if delving.has(requester):
+			return "You are out in the world already."
+		if not _stands_in(requester, world_yard):
+			return "Stand at the Open World gate to go out."
+		if setup.level < WorldGame.REGION_SCRAPMOOR or setup.level > WorldGame.REGION_ARENA or setup.monster_level < 1 or setup.monster_level > 30:
+			return "The gate doesn't know that road."
+		return ""
 	if is_survivor_setup(setup):
 		if delving.has(requester):
 			return "You are in a run already."
@@ -1183,6 +1207,8 @@ func _join_run(id: int, run: int) -> void:
 	var info: Dictionary = _runs.get(run, {})
 	if info.is_empty():
 		refusal = "That party is not down there any more."
+	elif is_world_setup(info.setup):
+		refusal = "That party is out on the moor already. The road is walked together."
 	elif delving.has(id):
 		refusal = "You are down a dungeon already."
 	elif not _stands_in(id, arena_yard if is_survivor_setup(info.setup) else hall):
@@ -1383,7 +1409,7 @@ func _run_text(run: int) -> String:
 		if info.seats[k] >= 0:
 			names.append(info.names[k])
 	return "Z|%d|%d|%d|%d|%d|%d|%s" % [run, setup.theme, setup.level, setup.monster_level, setup.mode,
-		0 if not info.joining.is_empty() else info.seats.count(-1), ",".join(PackedStringArray(names))]
+		0 if (not info.joining.is_empty() or is_world_setup(setup)) else info.seats.count(-1), ",".join(PackedStringArray(names))]
 
 
 ## Every player: run information from the host (Z).
