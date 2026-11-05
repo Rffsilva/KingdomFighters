@@ -63,6 +63,15 @@ UNIQUES = [
     ("wardens_chainhook", "Warden's Chainhook", "demon_pitwarden", "gladiator", "data/weapons/bloodsand_axe/imperator_axe.tres",
      "weapon", "hook", [120, 15], [F, T],
      "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead."),
+    ("wyrmwing_mantle", "Wyrmwing Mantle", "dragonkin_wyrm", "ranger", "data/armor/stormfeather/stormfeather_chest.tres",
+     "armor", "wings", [50, 5], [F, F],
+     "Wings: your Dodge goes %d%% farther and you are airborne through it and for %d tenths of a second after: floor rings, spikes, bombs and ground zones cannot hurt you."),
+    ("drakeheel_greaves", "Drakeheel Greaves", "dragonkin_ember", "monk", "data/armor/ascended/ascended_pants.tres",
+     "armor", "ember_trail", [3, 6], [F, F],
+     "Ember Trail: moving fast (a dash, a charge) leaves burning ground for %d seconds that burns enemies, not you or your allies. Walking is slower than %d px a tick, so it leaves none."),
+    ("seal_of_winter", "Seal of Winter", "dragonkin_frost", "cleric", "data/weapons/sunward_seal/blazing_ankh.tres",
+     "weapon", "whiteout", [250, 50, 15], [F, F, F],
+     "Whiteout: a cold field of %d px round you: the projectiles enemies fire into it fly %d%% slower, and the enemies in it are %d%% slower. Allies are unaffected."),
 ]
 
 
@@ -95,6 +104,44 @@ def piece(uid, name, base_file, kind):
 
 
 def statics():
+    write("data/uniques/ember_patch_projectile.tres", """[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 0
+lifetime = 180
+radius = 40
+spawn_distance = 0
+max_hits = 6
+hit_interval = 30
+""")
+    write("data/uniques/ember_patch.tres", """[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/uniques/ember_patch_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_s"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ember_patch"
+display_name = "Ember Patch"
+description = "The burning ground Drakeheel Greaves leave behind."
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+damage = 0
+hitstun = 10
+blockstun = 6
+poise = 0
+hitstop = 4
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_s")
+""")
     write("data/uniques/ash_cloud_projectile.tres", """[gd_resource type="Resource" script_class="ProjectileData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]

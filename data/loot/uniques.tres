@@ -17,6 +17,9 @@
 [ext_resource type="Resource" path="res://data/uniques/forgelords_hammer.tres" id="p12"]
 [ext_resource type="Resource" path="res://data/uniques/ashen_step_boots.tres" id="p13"]
 [ext_resource type="Resource" path="res://data/uniques/wardens_chainhook.tres" id="p14"]
+[ext_resource type="Resource" path="res://data/uniques/wyrmwing_mantle.tres" id="p15"]
+[ext_resource type="Resource" path="res://data/uniques/drakeheel_greaves.tres" id="p16"]
+[ext_resource type="Resource" path="res://data/uniques/seal_of_winter.tres" id="p17"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -198,9 +201,45 @@ values = Array[int]([120, 15])
 grows = Array[bool]([false, true])
 text = "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead."
 
+[sub_resource type="Resource" id="Unique_15"]
+script = ExtResource("2_data")
+id = &"wyrmwing_mantle"
+display_name = "Wyrmwing Mantle"
+boss = &"dragonkin_wyrm"
+archetype = &"ranger"
+piece = ExtResource("p15")
+effect = &"wings"
+values = Array[int]([50, 5])
+grows = Array[bool]([false, false])
+text = "Wings: your Dodge goes %d%% farther and you are airborne through it and for %d tenths of a second after: floor rings, spikes, bombs and ground zones cannot hurt you."
+
+[sub_resource type="Resource" id="Unique_16"]
+script = ExtResource("2_data")
+id = &"drakeheel_greaves"
+display_name = "Drakeheel Greaves"
+boss = &"dragonkin_ember"
+archetype = &"monk"
+piece = ExtResource("p16")
+effect = &"ember_trail"
+values = Array[int]([3, 6])
+grows = Array[bool]([false, false])
+text = "Ember Trail: moving fast (a dash, a charge) leaves burning ground for %d seconds that burns enemies, not you or your allies. Walking is slower than %d px a tick, so it leaves none."
+
+[sub_resource type="Resource" id="Unique_17"]
+script = ExtResource("2_data")
+id = &"seal_of_winter"
+display_name = "Seal of Winter"
+boss = &"dragonkin_frost"
+archetype = &"cleric"
+piece = ExtResource("p17")
+effect = &"whiteout"
+values = Array[int]([250, 50, 15])
+grows = Array[bool]([false, false, false])
+text = "Whiteout: a cold field of %d px round you: the projectiles enemies fire into it fly %d%% slower, and the enemies in it are %d%% slower. Allies are unaffected."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50
