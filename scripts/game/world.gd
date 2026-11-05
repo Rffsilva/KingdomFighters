@@ -14,6 +14,7 @@ const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const COURTYARD := "res://scenes/courtyard.tscn"
+const DUNGEON := "res://scenes/dungeon.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
@@ -315,7 +316,7 @@ func _find_prompt() -> String:
 	if runner.near(me, map.mast, 140):
 		return "climb the Beacon Mast" if not _beacon else ""
 	if runner.near(me, map.crypt_gate, 160):
-		return "look at the Crypt's mouth"
+		return "go down into the Crypt" if _crypt_floor() > 0 else "look at the Crypt's mouth"
 	if runner.near(me, map.region_gate, 160):
 		return "look down the road"
 	return ""
@@ -348,9 +349,32 @@ func _use() -> void:
 		SoundPlayer.sfx(&"gate_open")
 		_say("From the top of the Mast you can see every camp on the moor.")
 	elif runner.near(me, map.crypt_gate, 160):
-		_say("The Crypt's mouth. Its floors are fought through the Gatekeeper's door in the courtyard.")
+		_enter_crypt()
 	elif runner.near(me, map.region_gate, 160):
 		_say("The road north is shut for now. The Graveyard lands are not open yet.")
+
+
+## The first Crypt floor the character may enter (0 when it has none open).
+func _crypt_floor() -> int:
+	if map.arena or character == null or not DungeonRun.dungeon_open(character, 0):
+		return 0
+	return DungeonRun.highest_open_floor(character, 0)
+
+
+## The Crypt's mouth: the outing is banked as if you left, and the first open floor of the Crypt starts for this
+## character at the outing's monster level (the dungeon's own exit goes to the courtyard).
+func _enter_crypt() -> void:
+	var floor_number := _crypt_floor()
+	if floor_number <= 0:
+		_say("The Crypt's mouth. It is shut to you until you have the Gatekeeper's word.")
+		return
+	var theme: DungeonTheme = DungeonRun.THEMES[0]
+	var members: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
+	var dungeon := DungeonRun.new(theme, theme.level_of_floor(floor_number), DungeonRun.random_seed(), members, map.monster_level)
+	finish("crypt", false)
+	get_tree().paused = false
+	DungeonRun.current = dungeon
+	open_scene.call(DUNGEON)
 
 
 ## The Quartermaster fills Health, Mana and Stamina for gold (the outing's coins first, then the account's).

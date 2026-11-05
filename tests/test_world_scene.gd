@@ -27,6 +27,7 @@ func _run() -> void:
 	_scene()
 	_alive_layer()
 	_god()
+	_crypt()
 	_gate()
 	if _failures.is_empty():
 		print("test_world_scene: all passed")
@@ -225,3 +226,35 @@ func _gate() -> void:
 	_check(run.region.id == &"scrapmoor" and run.monster_level == 3, "Go picks the Scrapmoor at the character's level")
 	fresh.level = 20
 	_check(WorldRun.go(fresh).monster_level == 5, "the monsters' level stays in the region's band")
+
+
+## The Crypt's mouth hands the outing to the dungeon: banked, then the Crypt's first floor starts.
+func _crypt() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var hero := SurvivorCards.sample_character(&"barbarian", 4)
+	roster.slots[0] = hero
+	roster.save()
+	WorldScene.roster_path = TEST_SAVE
+	WorldScene.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	WorldRun.current = WorldRun.go(hero)
+	var scene: Node = load("res://scenes/world.tscn").instantiate()
+	var opened := []
+	scene.open_scene = func(path): opened.append(path)
+	root.add_child(scene)
+	scene.sim.fighters[0].pos = scene.map.crypt_gate * CombatSim.UNITS_PER_PX
+	scene._physics_process(0.0)
+	_check(scene._prompt == "go down into the Crypt", "the Crypt's mouth can be entered")
+	scene._use()
+	_check(opened == [WorldScene.DUNGEON] and DungeonRun.current != null and DungeonRun.current.theme.id == &"crypt",
+		"it starts the Crypt")
+	_check(scene.outcome == "crypt", "and the outing is banked")
+	DungeonRun.current = null
+	RunLoot.pending.clear()
+	scene.queue_free()
+	for p in [TEST_SAVE, TEST_ACCOUNT]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	WorldScene.roster_path = ""
+	WorldScene.account_path = ""
+	Screen.courtyard_slot = -1
+	WorldRun.current = null
