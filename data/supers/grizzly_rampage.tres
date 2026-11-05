@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"grizzly_rampage"
 display_name = "Grizzly Rampage"
-description = "Calls the spirit bear to your side and mauls alongside it, Hyperarmored: a flurry, then a crushing blow."
+description = "Calls the spirit bear to your side and mauls alongside it: a flurry, then a crushing blow."
 required_class = 1
 kind = 0
 startup = 6
@@ -26,7 +26,6 @@ push_distance = 0
 push_frames = 1
 super_cost = 1
 is_gauge_move = true
-hyperarmor_percent = 60
 invulnerable_from = 0
 invulnerable_frames = 6
 requires_strength = 30

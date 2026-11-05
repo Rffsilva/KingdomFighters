@@ -50,6 +50,13 @@
 					"counter": "best:multi_hits",
 					"kind": "feat",
 					"text": "In one run: hit 3 or more enemies with one move %d times"
+				},
+				{
+					"skill": "res://data/supers/holy_crusade.tres",
+					"count": 0,
+					"level": 12,
+					"text": "Reach level 12",
+					"kind": "level"
 				}
 			]
 		},
@@ -62,43 +69,216 @@
 			"own": true,
 			"steps": [
 				{
-					"skill": "res://data/specials/earthrender.tres",
+					"skill": "res://data/supers/raging_bull.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 30 Strength",
+					"text": "Reach 24 Strength",
 					"kind": "stats"
 				},
 				{
-					"skill": "res://data/supers/tectonic_slam.tres",
-					"count": 15,
-					"counter": "use:earthrender",
+					"skill": "res://data/supers/spinning_titan.tres",
+					"count": 100,
+					"counter": "use:raging_bull",
 					"kind": "practice",
-					"text": "Land %d hits with Earthrender",
-					"needs": "skill:earthrender"
+					"text": "Land %d hits with Raging Bull",
+					"needs": "skill:raging_bull"
 				},
 				{
-					"skill": "res://data/specials/bloodfang_rend.tres",
-					"count": 4,
-					"counter": "chain_kills",
+					"skill": "res://data/supers/stampede.tres",
+					"count": 35,
+					"counter": "chains",
 					"kind": "purpose",
-					"text": "Defeat %d enemies with a Combo's last hit"
+					"text": "Finish %d Combo chains"
 				},
 				{
-					"skill": "res://data/supers/mountain_sunderer.tres",
+					"skill": "res://data/specials/earthrender.tres",
 					"count": 0,
-					"level": 18,
-					"text": "Reach level 18",
+					"level": 11,
+					"text": "Reach level 11",
 					"kind": "level"
 				},
 				{
-					"skill": "res://data/specials/worldtree_spear.tres",
+					"skill": "res://data/supers/tectonic_slam.tres",
 					"count": 970,
 					"counter": "hits_melee",
 					"kind": "theme",
 					"text": "Land %d hits with Melee weapons and Skills"
 				},
 				{
+					"skill": "res://data/supers/bloodstorm.tres",
+					"count": 4,
+					"counter": "best:super_cast_kills",
+					"kind": "feat",
+					"text": "Defeat %d enemies with one use of your Super"
+				},
+				{
+					"skill": "res://data/supers/earthshaper.tres",
+					"count": 0,
+					"level": 17,
+					"text": "Reach level 17",
+					"kind": "level"
+				}
+			]
+		},
+		{
+			"id": "melee_strength_2",
+			"name": "Melee (Strength) III",
+			"family": "Weapon",
+			"counter": "hits_melee",
+			"text": "Land %d hits with Melee weapons and Skills",
+			"own": true,
+			"steps": [
+				{
+					"skill": "res://data/supers/meteor_flail.tres",
+					"count": 0,
+					"needs_stats": true,
+					"text": "Reach 48 Strength",
+					"kind": "stats"
+				},
+				{
+					"skill": "res://data/supers/arena_quake.tres",
+					"count": 100,
+					"counter": "use:meteor_flail",
+					"kind": "practice",
+					"text": "Land %d hits with Meteor Flail",
+					"needs": "skill:meteor_flail"
+				},
+				{
+					"skill": "res://data/supers/feral_rampage.tres",
+					"count": 4,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
+				},
+				{
+					"skill": "res://data/supers/march_of_the_righteous.tres",
+					"count": 0,
+					"level": 17,
+					"text": "Reach level 17",
+					"kind": "level"
+				},
+				{
+					"skill": "res://data/supers/titan_of_the_arena.tres",
+					"count": 970,
+					"counter": "hits_melee",
+					"kind": "theme",
+					"text": "Land %d hits with Melee weapons and Skills"
+				},
+				{
+					"skill": "res://data/specials/bloodfang_rend.tres",
+					"count": 2,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
+				},
+				{
+					"skill": "res://data/supers/hellfire_slam.tres",
+					"count": 0,
+					"level": 22,
+					"text": "Reach level 22",
+					"kind": "level"
+				}
+			]
+		},
+		{
+			"id": "melee_strength_3",
+			"name": "Melee (Strength) IV",
+			"family": "Weapon",
+			"counter": "hits_melee",
+			"text": "Land %d hits with Melee weapons and Skills",
+			"own": true,
+			"steps": [
+				{
+					"skill": "res://data/supers/mountain_sunderer.tres",
+					"count": 0,
+					"needs_stats": true,
+					"text": "Reach 54 Strength",
+					"kind": "stats"
+				},
+				{
+					"skill": "res://data/supers/avalanche_spear.tres",
+					"count": 100,
+					"counter": "use:mountain_sunderer",
+					"kind": "practice",
+					"text": "Land %d hits with Mountain Breaker",
+					"needs": "skill:mountain_sunderer"
+				},
+				{
+					"skill": "res://data/supers/glory_charge.tres",
+					"count": 35,
+					"counter": "chains",
+					"kind": "purpose",
+					"text": "Finish %d Combo chains"
+				},
+				{
+					"skill": "res://data/specials/worldtree_spear.tres",
+					"count": 0,
+					"level": 21,
+					"text": "Reach level 21",
+					"kind": "level"
+				},
+				{
+					"skill": "res://data/supers/templar_storm.tres",
+					"count": 970,
+					"counter": "hits_melee",
+					"kind": "theme",
+					"text": "Land %d hits with Melee weapons and Skills"
+				},
+				{
+					"skill": "res://data/supers/earthquake_rampage.tres",
+					"count": 2,
+					"counter": "best:chain_kills",
+					"kind": "feat",
+					"text": "In one run: defeat %d enemies with a Combo's last hit"
+				}
+			]
+		},
+		{
+			"id": "melee_strength_4",
+			"name": "Melee (Strength) V",
+			"family": "Weapon",
+			"counter": "hits_melee",
+			"text": "Land %d hits with Melee weapons and Skills",
+			"own": true,
+			"steps": [
+				{
+					"skill": "res://data/supers/headsman.tres",
+					"count": 0,
+					"needs_stats": true,
+					"text": "Reach 84 Strength",
+					"kind": "stats"
+				},
+				{
+					"skill": "res://data/supers/wrath_of_the_mountain.tres",
+					"count": 100,
+					"counter": "use:headsman",
+					"kind": "practice",
+					"text": "Land %d hits with Headsman",
+					"needs": "skill:headsman"
+				},
+				{
+					"skill": "res://data/supers/godhand_strike.tres",
+					"count": 4,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
+				},
+				{
 					"skill": "res://data/supers/ragnarok_cleave.tres",
+					"count": 0,
+					"level": 30,
+					"text": "Reach level 30",
+					"kind": "level"
+				},
+				{
+					"skill": "res://data/supers/gaias_wrath.tres",
+					"count": 970,
+					"counter": "hits_melee",
+					"kind": "theme",
+					"text": "Land %d hits with Melee weapons and Skills"
+				},
+				{
+					"skill": "res://data/supers/world_tree.tres",
 					"count": 2,
 					"counter": "best:chain_kills",
 					"kind": "feat",
@@ -1017,36 +1197,36 @@
 			"own": true,
 			"steps": [
 				{
-					"skill": "res://data/supers/holy_crusade.tres",
+					"skill": "res://data/specials/bear_form_charge.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 24 Strength",
+					"text": "Reach 30 Strength",
 					"kind": "stats"
 				},
 				{
-					"skill": "res://data/supers/raging_bull.tres",
-					"count": 100,
-					"counter": "use:holy_crusade",
+					"skill": "res://data/specials/crusaders_charge.tres",
+					"count": 15,
+					"counter": "use:bear_form_charge",
 					"kind": "practice",
-					"text": "Land %d hits with Holy Crusade",
-					"needs": "skill:holy_crusade"
+					"text": "Land %d hits with Bear Charge",
+					"needs": "skill:bear_form_charge"
 				},
 				{
-					"skill": "res://data/supers/spinning_titan.tres",
-					"count": 45,
-					"counter": "evades",
+					"skill": "res://data/specials/executioner_drop.tres",
+					"count": 35,
+					"counter": "chains",
 					"kind": "purpose",
-					"text": "Dodge through %d attacks"
+					"text": "Finish %d Combo chains"
 				},
 				{
-					"skill": "res://data/supers/stampede.tres",
+					"skill": "res://data/specials/morning_star_crush.tres",
 					"count": 0,
 					"level": 11,
 					"text": "Reach level 11",
 					"kind": "level"
 				},
 				{
-					"skill": "res://data/specials/bear_form_charge.tres",
+					"skill": "res://data/specials/whirling_halberd.tres",
 					"count": 35,
 					"counter": "armored_hits",
 					"kind": "theme",
@@ -1054,14 +1234,14 @@
 					"needs": "hyperarmor"
 				},
 				{
-					"skill": "res://data/specials/crusaders_charge.tres",
-					"count": 20,
-					"counter": "best:evades",
+					"skill": "res://data/specials/holy_flail_spin.tres",
+					"count": 3,
+					"counter": "best:multi_hits",
 					"kind": "feat",
-					"text": "In one run: dodge through %d attacks"
+					"text": "In one run: hit 3 or more enemies with one move %d times"
 				},
 				{
-					"skill": "res://data/specials/executioner_drop.tres",
+					"skill": "res://data/specials/bloodsand_maelstrom.tres",
 					"count": 0,
 					"level": 17,
 					"text": "Reach level 17",
@@ -1072,67 +1252,6 @@
 		{
 			"id": "hyperarmor_strength_2",
 			"name": "Hyperarmor (Strength) III",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
-				{
-					"skill": "res://data/specials/morning_star_crush.tres",
-					"count": 0,
-					"needs_stats": true,
-					"text": "Reach 30 Strength",
-					"kind": "stats"
-				},
-				{
-					"skill": "res://data/specials/whirling_halberd.tres",
-					"count": 15,
-					"counter": "use:morning_star_crush",
-					"kind": "practice",
-					"text": "Land %d hits with Morning Star Crush",
-					"needs": "skill:morning_star_crush"
-				},
-				{
-					"skill": "res://data/specials/holy_flail_spin.tres",
-					"count": 8,
-					"counter": "multi_hits",
-					"kind": "purpose",
-					"text": "Hit 3 or more enemies with one move %d times"
-				},
-				{
-					"skill": "res://data/supers/bloodstorm.tres",
-					"count": 0,
-					"level": 16,
-					"text": "Reach level 16",
-					"kind": "level"
-				},
-				{
-					"skill": "res://data/supers/earthshaper.tres",
-					"count": 35,
-					"counter": "armored_hits",
-					"kind": "theme",
-					"text": "Take %d hits in Hyperarmor",
-					"needs": "hyperarmor"
-				},
-				{
-					"skill": "res://data/supers/meteor_flail.tres",
-					"count": 2,
-					"counter": "best:chain_kills",
-					"kind": "feat",
-					"text": "In one run: defeat %d enemies with a Combo's last hit"
-				},
-				{
-					"skill": "res://data/specials/bloodsand_maelstrom.tres",
-					"count": 0,
-					"level": 22,
-					"text": "Reach level 22",
-					"kind": "level"
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_3",
-			"name": "Hyperarmor (Strength) IV",
 			"family": "Class",
 			"counter": "armored_hits",
 			"text": "Take %d hits in Hyperarmor",
@@ -1154,187 +1273,78 @@
 					"needs": "skill:hammer_of_faith"
 				},
 				{
-					"skill": "res://data/supers/arena_quake.tres",
-					"count": 180,
-					"counter": "status_staggered",
-					"kind": "purpose",
-					"text": "Leave %d enemies Staggered",
-					"needs": "status_staggered"
-				},
-				{
-					"skill": "res://data/supers/feral_rampage.tres",
-					"count": 0,
-					"level": 21,
-					"text": "Reach level 21",
-					"kind": "level"
-				},
-				{
-					"skill": "res://data/supers/march_of_the_righteous.tres",
-					"count": 35,
-					"counter": "armored_hits",
-					"kind": "theme",
-					"text": "Take %d hits in Hyperarmor",
-					"needs": "hyperarmor"
-				},
-				{
-					"skill": "res://data/supers/titan_of_the_arena.tres",
-					"count": 2,
-					"counter": "best:chain_kills",
-					"kind": "feat",
-					"text": "In one run: defeat %d enemies with a Combo's last hit"
-				},
-				{
 					"skill": "res://data/specials/colossus_overhead.tres",
-					"count": 0,
-					"level": 27,
-					"text": "Reach level 27",
-					"kind": "level"
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_4",
-			"name": "Hyperarmor (Strength) V",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
-				{
-					"skill": "res://data/specials/heartwood_slam.tres",
-					"count": 0,
-					"needs_stats": true,
-					"text": "Reach 52 Strength",
-					"kind": "stats"
-				},
-				{
-					"skill": "res://data/specials/shatter_the_wicked.tres",
-					"count": 15,
-					"counter": "use:heartwood_slam",
-					"kind": "practice",
-					"text": "Land %d hits with Heartwood Slam",
-					"needs": "skill:heartwood_slam"
-				},
-				{
-					"skill": "res://data/specials/juggernaut.tres",
-					"count": 95,
-					"counter": "specials_cast",
-					"kind": "purpose",
-					"text": "Cast %d Specials"
-				},
-				{
-					"skill": "res://data/specials/titan_drop.tres",
-					"count": 0,
-					"level": 26,
-					"text": "Reach level 26",
-					"kind": "level"
-				},
-				{
-					"skill": "res://data/supers/hellfire_slam.tres",
-					"count": 35,
-					"counter": "armored_hits",
-					"kind": "theme",
-					"text": "Take %d hits in Hyperarmor",
-					"needs": "hyperarmor"
-				},
-				{
-					"skill": "res://data/supers/avalanche_spear.tres",
-					"count": 2,
-					"counter": "best:chain_kills",
-					"kind": "feat",
-					"text": "In one run: defeat %d enemies with a Combo's last hit"
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_5",
-			"name": "Hyperarmor (Strength) VI",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
-				{
-					"skill": "res://data/supers/glory_charge.tres",
-					"count": 0,
-					"needs_stats": true,
-					"text": "Reach 57 Strength",
-					"kind": "stats"
-				},
-				{
-					"skill": "res://data/specials/unyielding_gladiator.tres",
-					"count": 100,
-					"counter": "use:glory_charge",
-					"kind": "practice",
-					"text": "Land %d hits with Glory Charge",
-					"needs": "skill:glory_charge"
-				},
-				{
-					"skill": "res://data/supers/unbreakable.tres",
-					"count": 95,
-					"counter": "specials_cast",
-					"kind": "purpose",
-					"text": "Cast %d Specials"
-				},
-				{
-					"skill": "res://data/specials/worldsplitter_flail.tres",
-					"count": 0,
-					"level": 30,
-					"text": "Reach level 30",
-					"kind": "level"
-				},
-				{
-					"skill": "res://data/supers/templar_storm.tres",
-					"count": 35,
-					"counter": "armored_hits",
-					"kind": "theme",
-					"text": "Take %d hits in Hyperarmor",
-					"needs": "hyperarmor"
-				},
-				{
-					"skill": "res://data/specials/avalanche_charge.tres",
-					"count": 2,
-					"counter": "best:chain_kills",
-					"kind": "feat",
-					"text": "In one run: defeat %d enemies with a Combo's last hit"
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_6",
-			"name": "Hyperarmor (Strength) VII",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
-				{
-					"skill": "res://data/supers/earthquake_rampage.tres",
-					"count": 0,
-					"needs_stats": true,
-					"text": "Reach 72 Strength",
-					"kind": "stats"
-				},
-				{
-					"skill": "res://data/specials/worldbreaker_swing.tres",
-					"count": 100,
-					"counter": "use:earthquake_rampage",
-					"kind": "practice",
-					"text": "Land %d hits with Earthquake Rampage",
-					"needs": "skill:earthquake_rampage"
-				},
-				{
-					"skill": "res://data/supers/headsman.tres",
 					"count": 4,
 					"counter": "chain_kills",
 					"kind": "purpose",
 					"text": "Defeat %d enemies with a Combo's last hit"
 				},
 				{
-					"skill": "res://data/supers/wrath_of_the_mountain.tres",
+					"skill": "res://data/specials/heartwood_slam.tres",
 					"count": 0,
-					"level": 30,
-					"text": "Reach level 30",
+					"level": 18,
+					"text": "Reach level 18",
+					"kind": "level"
+				},
+				{
+					"skill": "res://data/specials/shatter_the_wicked.tres",
+					"count": 35,
+					"counter": "armored_hits",
+					"kind": "theme",
+					"text": "Take %d hits in Hyperarmor",
+					"needs": "hyperarmor"
+				},
+				{
+					"skill": "res://data/specials/juggernaut.tres",
+					"count": 40,
+					"counter": "best:specials_cast",
+					"kind": "feat",
+					"text": "In one run: cast %d Specials"
+				},
+				{
+					"skill": "res://data/specials/titan_drop.tres",
+					"count": 0,
+					"level": 22,
+					"text": "Reach level 22",
+					"kind": "level"
+				}
+			]
+		},
+		{
+			"id": "hyperarmor_strength_3",
+			"name": "Hyperarmor (Strength) IV",
+			"family": "Class",
+			"counter": "armored_hits",
+			"text": "Take %d hits in Hyperarmor",
+			"own": true,
+			"steps": [
+				{
+					"skill": "res://data/specials/unyielding_gladiator.tres",
+					"count": 0,
+					"needs_stats": true,
+					"text": "Reach 59 Strength",
+					"kind": "stats"
+				},
+				{
+					"skill": "res://data/specials/worldsplitter_flail.tres",
+					"count": 10,
+					"counter": "cast:unyielding_gladiator",
+					"kind": "practice",
+					"text": "Use Unyielding %d times",
+					"needs": "skill:unyielding_gladiator"
+				},
+				{
+					"skill": "res://data/specials/avalanche_charge.tres",
+					"count": 4,
+					"counter": "chain_kills",
+					"kind": "purpose",
+					"text": "Defeat %d enemies with a Combo's last hit"
+				},
+				{
+					"skill": "res://data/specials/worldbreaker_swing.tres",
+					"count": 0,
+					"level": 26,
+					"text": "Reach level 26",
 					"kind": "level"
 				},
 				{
@@ -1346,43 +1356,11 @@
 					"needs": "hyperarmor"
 				},
 				{
-					"skill": "res://data/supers/godhand_strike.tres",
-					"count": 2,
-					"counter": "best:chain_kills",
-					"kind": "feat",
-					"text": "In one run: defeat %d enemies with a Combo's last hit"
-				}
-			]
-		},
-		{
-			"id": "hyperarmor_strength_intelligence_0",
-			"name": "Hyperarmor (Strength/Intelligence)",
-			"family": "Class",
-			"counter": "armored_hits",
-			"text": "Take %d hits in Hyperarmor",
-			"own": true,
-			"steps": [
-				{
 					"skill": "res://data/specials/primal_avatar.tres",
-					"count": 0,
-					"needs_stats": true,
-					"text": "Reach 60 Strength and 54 Intelligence",
-					"kind": "stats"
-				},
-				{
-					"skill": "res://data/supers/gaias_wrath.tres",
-					"count": 10,
-					"counter": "cast:primal_avatar",
-					"kind": "practice",
-					"text": "Use Primal Avatar %d times",
-					"needs": "skill:primal_avatar"
-				},
-				{
-					"skill": "res://data/supers/world_tree.tres",
-					"count": 4,
-					"counter": "chain_kills",
-					"kind": "purpose",
-					"text": "Defeat %d enemies with a Combo's last hit"
+					"count": 40,
+					"counter": "best:specials_cast",
+					"kind": "feat",
+					"text": "In one run: cast %d Specials"
 				}
 			]
 		},
@@ -2987,6 +2965,14 @@
 					"counter": "hits_bare",
 					"kind": "theme",
 					"text": "Land %d hits with bare hands or Neutral Skills"
+				},
+				{
+					"skill": "res://data/specials/suplex_quake.tres",
+					"count": 160,
+					"counter": "best:use:titan_swing",
+					"kind": "feat",
+					"text": "In one run: land %d hits with Giant Swing",
+					"needs": "skill:titan_swing"
 				}
 			]
 		},
@@ -2999,26 +2985,26 @@
 			"own": true,
 			"steps": [
 				{
-					"skill": "res://data/specials/suplex_quake.tres",
+					"skill": "res://data/supers/hundred_ton_hold.tres",
 					"count": 0,
 					"needs_stats": true,
-					"text": "Reach 48 Strength",
+					"text": "Reach 54 Strength",
 					"kind": "stats"
 				},
 				{
-					"skill": "res://data/supers/hundred_ton_hold.tres",
-					"count": 15,
-					"counter": "use:suplex_quake",
+					"skill": "res://data/specials/boulder_hurl.tres",
+					"count": 100,
+					"counter": "use:hundred_ton_hold",
 					"kind": "practice",
-					"text": "Land %d hits with Suplex Quake",
-					"needs": "skill:suplex_quake"
+					"text": "Land %d hits with Hundred-Ton Hold",
+					"needs": "skill:hundred_ton_hold"
 				},
 				{
-					"skill": "res://data/specials/boulder_hurl.tres",
-					"count": 4,
-					"counter": "chain_kills",
+					"skill": "res://data/supers/unbreakable.tres",
+					"count": 95,
+					"counter": "specials_cast",
 					"kind": "purpose",
-					"text": "Defeat %d enemies with a Combo's last hit"
+					"text": "Cast %d Specials"
 				},
 				{
 					"skill": "res://data/supers/final_atomic_drop.tres",

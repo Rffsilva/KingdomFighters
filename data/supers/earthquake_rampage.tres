@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"earthquake_rampage"
 display_name = "Earthquake Rampage"
-description = "Pounds the floor again and again as you walk forward, Hyperarmored, each stomp a quake around you."
+description = "Pounds the floor again and again as you walk forward, each stomp a quake around you."
 required_class = 1
 kind = 0
 startup = 12
@@ -26,7 +26,6 @@ push_frames = 8
 super_cost = 1
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 50
 move_distance = 140
 move_start = 12
 move_frames = 40

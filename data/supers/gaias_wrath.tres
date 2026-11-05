@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"gaias_wrath"
 display_name = "Gaia's Wrath"
-description = "The earth answers: a Hyperarmored slam that raises a forest of spikes, then roots everything around."
+description = "The earth answers: a slam that raises a forest of spikes, then roots everything around."
 required_class = 1
 kind = 0
 startup = 14
@@ -24,7 +24,6 @@ push_distance = 30
 push_frames = 6
 super_cost = 1
 is_gauge_move = true
-hyperarmor_percent = 60
 invulnerable_from = 0
 invulnerable_frames = 14
 requires_strength = 60

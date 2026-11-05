@@ -1,11 +1,11 @@
 {
 	"res://data/supers/super_fireball.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Super Fireball runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Super Fireball ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -131,11 +131,11 @@
 	],
 	"res://data/supers/whirlwind.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Whirlwind runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Whirlwind ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -197,11 +197,11 @@
 	],
 	"res://data/supers/earthsplitter.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Earthsplitter runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Earthsplitter ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -263,11 +263,11 @@
 	],
 	"res://data/supers/bone_crusher.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Bone Crusher runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Bone Crusher ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -329,11 +329,11 @@
 	],
 	"res://data/supers/mountain_breaker.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Mountain Breaker runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Mountain Breaker ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -594,11 +594,11 @@
 	],
 	"res://data/supers/avalanche.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable Slide",
-			"text": "You take 50% less damage and never flinch while it runs.",
+			"id": "aftershock",
+			"name": "Landslide Finish",
+			"text": "When the slide ends, a rockslide bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -660,11 +660,11 @@
 	],
 	"res://data/supers/berserker_rush.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Berserker Rush runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Berserker Rush ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -924,11 +924,11 @@
 	],
 	"res://data/supers/zealots_fury.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Zealot's Fury runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Zealot's Fury ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -997,11 +997,11 @@
 			}
 		},
 		{
-			"id": "hyperarmor",
-			"name": "Unyielding Flame",
-			"text": "You take 50% less damage and never flinch while it runs.",
+			"id": "aftershock",
+			"name": "Flame Burst",
+			"text": "When it ends, flame bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -1063,11 +1063,11 @@
 			}
 		},
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Cleansing Fire runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Cleansing Fire ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -1121,11 +1121,11 @@
 	],
 	"res://data/supers/divine_verdict.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Divine Verdict runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Divine Verdict ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -1186,11 +1186,11 @@
 	],
 	"res://data/supers/axe_storm.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Axe Storm runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Axe Storm ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -1252,11 +1252,11 @@
 	],
 	"res://data/supers/arena_impaler.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Impaler runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Impaler ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -2770,11 +2770,11 @@
 	],
 	"res://data/supers/bear_form.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Bear Form runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Bear Form ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -2837,11 +2837,11 @@
 	],
 	"res://data/supers/strangling_briars.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Strangling Briars runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Strangling Briars ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -2911,11 +2911,11 @@
 			}
 		},
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Spirit Stampede runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Spirit Stampede ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -2969,11 +2969,11 @@
 	],
 	"res://data/supers/heartwood_impaler.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Heartwood Impaler runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Heartwood Impaler ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -4689,11 +4689,11 @@
 	],
 	"res://data/supers/raging_bull.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Raging Bull runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Raging Bull ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -4754,11 +4754,11 @@
 	],
 	"res://data/supers/titan_swing.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Giant Swing runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Giant Swing ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -4820,11 +4820,11 @@
 	],
 	"res://data/supers/tectonic_slam.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Tectonic Slam runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Tectonic Slam ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -4886,11 +4886,11 @@
 	],
 	"res://data/supers/bloodstorm.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Bloodstorm runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Bloodstorm ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -4953,11 +4953,11 @@
 	],
 	"res://data/supers/mountain_sunderer.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Mountain Breaker runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Mountain Breaker ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -5018,11 +5018,11 @@
 	],
 	"res://data/supers/final_atomic_drop.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Final Atomic Drop runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Final Atomic Drop ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -5084,11 +5084,11 @@
 	],
 	"res://data/supers/earthquake_rampage.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Earthquake Rampage runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Earthquake Rampage ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -5150,11 +5150,11 @@
 	],
 	"res://data/supers/headsman.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Headsman runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Headsman ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -5216,11 +5216,11 @@
 	],
 	"res://data/supers/ragnarok_cleave.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Ragnarok Cleave runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Ragnarok Cleave ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -5876,11 +5876,11 @@
 	],
 	"res://data/supers/holy_crusade.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Holy Crusade runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Holy Crusade ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6008,11 +6008,11 @@
 	],
 	"res://data/supers/meteor_flail.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Meteor Flail runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Meteor Flail ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6074,11 +6074,11 @@
 	],
 	"res://data/supers/hellfire_slam.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Hellfire Slam runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Hellfire Slam ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6205,11 +6205,11 @@
 	],
 	"res://data/supers/templar_storm.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Templar Storm runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Templar Storm ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6271,11 +6271,11 @@
 	],
 	"res://data/supers/dawn_of_the_crusade.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Dawn of the Crusade runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Dawn of the Crusade ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6337,11 +6337,11 @@
 	],
 	"res://data/supers/stampede.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Stampede runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Stampede ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6470,11 +6470,11 @@
 	],
 	"res://data/supers/earthshaper.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Earthshaper runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Earthshaper ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6669,11 +6669,11 @@
 	],
 	"res://data/supers/avalanche_spear.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Avalanche Spear runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Avalanche Spear ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6801,11 +6801,11 @@
 	],
 	"res://data/supers/gaias_wrath.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Gaia's Wrath runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Gaia's Wrath ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -6867,11 +6867,11 @@
 	],
 	"res://data/supers/spinning_titan.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Spinning Titan runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Spinning Titan ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -7065,11 +7065,11 @@
 	],
 	"res://data/supers/arena_quake.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Arena Quake runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Arena Quake ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -7132,11 +7132,11 @@
 	],
 	"res://data/supers/hundred_cuts.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Hundred Cuts runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Hundred Cuts ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -7264,11 +7264,11 @@
 	],
 	"res://data/supers/glory_charge.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Glory Charge runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Glory Charge ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -7395,11 +7395,11 @@
 	],
 	"res://data/supers/colosseum_finale.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Colosseum Finale runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Colosseum Finale ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -9777,11 +9777,11 @@
 	],
 	"res://data/supers/unbreakable.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Unbreakable runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Unbreakable ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -9843,11 +9843,11 @@
 	],
 	"res://data/supers/unbroken_vow.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Unbroken Vow runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Unbroken Vow ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -9909,11 +9909,11 @@
 	],
 	"res://data/supers/grizzly_rampage.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Grizzly Rampage runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Grizzly Rampage ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -9975,11 +9975,11 @@
 	],
 	"res://data/supers/rage_grab.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Rage Grab runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Rage Grab ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -10108,11 +10108,11 @@
 	],
 	"res://data/supers/titans_wrath.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Titan's Wrath runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Titan's Wrath ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -10308,11 +10308,11 @@
 	],
 	"res://data/supers/cataclysm.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Eye of the Catastrophe",
-			"text": "You take 50% less damage and never flinch while it runs.",
+			"id": "aftershock",
+			"name": "Collapse",
+			"text": "When it ends, the ground collapses around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -10442,11 +10442,11 @@
 	],
 	"res://data/supers/crusade.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Crusade runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Crusade ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -10508,11 +10508,11 @@
 	],
 	"res://data/supers/pyre.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Pyre runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Pyre ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -10583,11 +10583,11 @@
 			}
 		},
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Sunfall runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Sunfall ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -10641,11 +10641,11 @@
 	],
 	"res://data/supers/execution.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Execution runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Execution ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -10714,11 +10714,11 @@
 			}
 		},
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Pollice Verso runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Pollice Verso ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -11435,11 +11435,11 @@
 	],
 	"res://data/supers/wrath_of_the_wild.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Wrath of the Wild runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Wrath of the Wild ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -11502,11 +11502,11 @@
 	],
 	"res://data/supers/primal_hunt.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Primal Hunt runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Primal Hunt ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -11569,11 +11569,11 @@
 	],
 	"res://data/supers/rebirth_of_the_grove.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Rebirth of the Grove runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Rebirth of the Grove ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -12369,11 +12369,11 @@
 	],
 	"res://data/supers/hundred_ton_hold.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Hundred-Ton Hold runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Hundred-Ton Hold ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -12435,11 +12435,11 @@
 	],
 	"res://data/supers/wrath_of_the_mountain.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Wrath of the Mountain runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Wrath of the Mountain ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -12500,11 +12500,11 @@
 	],
 	"res://data/supers/godhand_strike.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Godhand Strike runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Godhand Strike ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -12765,11 +12765,11 @@
 	],
 	"res://data/supers/march_of_the_righteous.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while March of the Righteous runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When March of the Righteous ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -12896,11 +12896,11 @@
 	],
 	"res://data/supers/last_crusade.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while The Last Crusade runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When The Last Crusade ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -12962,11 +12962,11 @@
 	],
 	"res://data/supers/feral_rampage.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Feral Rampage runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Feral Rampage ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -13095,11 +13095,11 @@
 	],
 	"res://data/supers/world_tree.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while The World Tree runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When The World Tree ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -13162,11 +13162,11 @@
 	],
 	"res://data/supers/titan_of_the_arena.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Titan of the Arena runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Titan of the Arena ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -13294,11 +13294,11 @@
 	],
 	"res://data/supers/ave_imperator.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Ave Imperator runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Ave Imperator ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -14154,11 +14154,11 @@
 	],
 	"res://data/supers/forms/jotun_wrath.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Jotun Wrath runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Jotun Wrath ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -14484,11 +14484,11 @@
 	],
 	"res://data/supers/forms/sun_champion.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Sun Champion runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Sun Champion ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -14549,11 +14549,11 @@
 	],
 	"res://data/supers/forms/primal_ascension.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Primal Ascension runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Primal Ascension ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{
@@ -14615,11 +14615,11 @@
 	],
 	"res://data/supers/forms/champion_of_the_sands.tres": [
 		{
-			"id": "hyperarmor",
-			"name": "Unstoppable",
-			"text": "You take 50% less damage and never flinch while Champion of the Sands runs.",
+			"id": "aftershock",
+			"name": "Aftershock",
+			"text": "When Champion of the Sands ends, a shockwave bursts around you for 40% of its damage and staggers.",
 			"fx": {
-				"hyperarmor": 50
+				"aftershock": 40
 			}
 		},
 		{

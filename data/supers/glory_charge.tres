@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"glory_charge"
 display_name = "Glory Charge"
-description = "Charges across the arena, Hyperarmored, carrying the first enemy and slamming them into the wall."
+description = "Charges across the arena, carrying the first enemy and slamming them into the wall."
 required_class = 1
 kind = 0
 startup = 8
@@ -25,7 +25,6 @@ push_distance = 20
 push_frames = 4
 super_cost = 1
 is_gauge_move = true
-hyperarmor_percent = 60
 move_distance = 420
 move_start = 6
 move_frames = 30

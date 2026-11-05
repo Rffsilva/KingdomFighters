@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"colosseum_finale"
 display_name = "Colosseum Finale"
-description = "The crowd roars: a Hyperarmored triple spin, then one great Marking cleave."
+description = "The crowd roars: a triple spin, then one great Marking cleave."
 required_class = 1
 kind = 0
 startup = 8
@@ -25,7 +25,6 @@ push_distance = 10
 push_frames = 4
 super_cost = 1
 is_gauge_move = true
-hyperarmor_percent = 60
 invulnerable_from = 0
 invulnerable_frames = 8
 requires_strength = 60

@@ -24,7 +24,6 @@ push_distance = 0
 push_frames = 1
 is_gauge_move = true
 cancels_anything = true
-hyperarmor_percent = 80
 move_distance = 260
 move_start = 2
 move_frames = 14

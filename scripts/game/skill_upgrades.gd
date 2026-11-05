@@ -139,6 +139,8 @@ static func _copy(skill: ActionData, fx: Dictionary, head: bool, depth := 0) -> 
 			if fx.has(key):
 				chain[key] = fx[key]
 		a.next_action = _copy(skill.next_action, chain, false, depth + 1)
+	if depth == 0 and int(fx.get("aftershock", 0)) > 0:
+		_append_aftershock(a, int(fx.aftershock))
 	if depth == 0 and fx.get("wave", false) and a.projectile != null and a.projectile.speed > 0:
 		a.next_action = _extra_wave(a)
 	return a
@@ -154,6 +156,68 @@ static func _extra_wave(a: ActionData) -> ActionData:
 	w.damage = _pct(w.damage, WAVE_DAMAGE_PERCENT - 100)
 	w.damage_percent = _pct(w.damage_percent, WAVE_DAMAGE_PERCENT - 100)
 	return w
+
+
+## A Strength Super's Aftershock (the Super unique that replaced Hyperarmor,
+## which a Super's invulnerability made pointless): when the Super ends, a short
+## shockwave around the user for `percent` of the chain's biggest hit, staggering.
+## A Super that deals no damage (a buff) shocks for AFTERSHOCK_BASE_DAMAGE.
+static func _append_aftershock(head: ActionData, percent: int) -> void:
+	var tail := head
+	var depth := 0
+	var strongest_percent := 0 if head.no_hitbox else head.damage_percent
+	var strongest := head.damage
+	while tail.next_action != null and depth < 6:
+		tail = tail.next_action
+		depth += 1
+		strongest = maxi(strongest, tail.damage)
+		if not tail.no_hitbox:
+			strongest_percent = maxi(strongest_percent, tail.damage_percent)
+	var s: ActionData = tail.duplicate()
+	s.id = StringName(str(head.id) + "_aftershock")
+	s.display_name = head.display_name + " Aftershock"
+	s.startup = AFTERSHOCK_STARTUP
+	s.active = AFTERSHOCK_ACTIVE
+	s.recovery = AFTERSHOCK_RECOVERY
+	s.super_cost = 0
+	s.projectile = null
+	s.trail_action = null
+	s.self_buff = null
+	s.contact_buff = null
+	s.move_distance = 0
+	s.heal = 0
+	s.heal_radius = 0
+	s.hyperarmor_percent = 0
+	s.mark_percent = 0
+	s.mark_frames = 0
+	s.no_hitbox = false
+	s.next_action = null
+	s.area_radius = maxi(AFTERSHOCK_RADIUS, tail.area_radius)
+	s.reach = 0
+	s.half_width = 0
+	s.rehit_interval = 0
+	s.hitstun = maxi(tail.hitstun, AFTERSHOCK_HITSTUN)
+	s.push_distance = AFTERSHOCK_PUSH
+	s.push_frames = AFTERSHOCK_PUSH_FRAMES
+	if s.hit_status == null:
+		s.hit_status = load(STATUS_DIR + "staggered.tres")
+	if head.required_class == ActionData.WeaponClass.MELEE or head.required_class == ActionData.WeaponClass.RANGED:
+		s.damage_percent = maxi(1, strongest_percent * percent / 100) if strongest_percent > 0 else AFTERSHOCK_BASE_DAMAGE * percent / 100
+	else:
+		s.damage = maxi(1, strongest * percent / 100) if strongest > 0 else AFTERSHOCK_BASE_DAMAGE * percent / 100
+	tail.next_action = s
+
+
+## Proposed: the shockwave's frames, size, push, stun and the damage standing
+## in for a buff Super's (which hits for none).
+const AFTERSHOCK_STARTUP := 4
+const AFTERSHOCK_ACTIVE := 6
+const AFTERSHOCK_RECOVERY := 10
+const AFTERSHOCK_RADIUS := 120
+const AFTERSHOCK_HITSTUN := 30
+const AFTERSHOCK_PUSH := 90
+const AFTERSHOCK_PUSH_FRAMES := 10
+const AFTERSHOCK_BASE_DAMAGE := 150
 
 
 ## Applies `fx` to `a`, a copy of `source`. `head` is false for a chained follow-up, which

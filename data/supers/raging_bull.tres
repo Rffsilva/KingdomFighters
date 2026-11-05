@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"raging_bull"
 display_name = "Raging Bull"
-description = "A long Hyperarmored stampede across the arena that runs through every foe in its path."
+description = "A long stampede across the arena that runs through every foe in its path; nothing touches you while it charges."
 required_class = 1
 kind = 0
 startup = 10
@@ -25,7 +25,6 @@ push_distance = 60
 push_frames = 10
 super_cost = 1
 is_gauge_move = true
-hyperarmor_percent = 50
 move_distance = 380
 move_start = 8
 move_frames = 30

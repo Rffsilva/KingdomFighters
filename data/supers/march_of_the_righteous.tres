@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"march_of_the_righteous"
 display_name = "March of the Righteous"
-description = "An unstoppable march: Hyperarmored, crushing everything in your path and leaving it burning behind."
+description = "An unstoppable march: crushing everything in your path and leaving it burning behind."
 required_class = 1
 kind = 0
 startup = 6
@@ -28,7 +28,6 @@ push_frames = 6
 super_cost = 2
 is_gauge_move = true
 cancels_anything = true
-hyperarmor_percent = 80
 trail_action = ExtResource("2_ref")
 trail_interval = 6
 move_distance = 340

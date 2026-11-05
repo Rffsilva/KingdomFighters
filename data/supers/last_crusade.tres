@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"last_crusade"
 display_name = "The Last Crusade"
-description = "Heaven and steel: healed and Hyperarmored, you smash the earth in a cross of holy fire that erases everything around."
+description = "Heaven and steel: healed, you smash the earth in a cross of holy fire that erases everything around."
 required_class = 1
 kind = 0
 startup = 10
@@ -27,7 +27,6 @@ super_cost = 2
 is_gauge_move = true
 cancels_anything = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 80
 invulnerable_from = 0
 invulnerable_frames = 14
 requires_strength = 61

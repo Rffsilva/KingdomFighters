@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"earthshaper"
 display_name = "Earthshaper"
-description = "Smashes the floor, Hyperarmored: three stone spikes race out ahead and launch whatever they hit."
+description = "Smashes the floor: three stone spikes race out ahead and launch whatever they hit."
 required_class = 1
 kind = 0
 startup = 16
@@ -26,7 +26,6 @@ super_cost = 1
 is_gauge_move = true
 projectile = ExtResource("2_ref")
 hit_status = ExtResource("3_ref")
-hyperarmor_percent = 50
 invulnerable_from = 0
 invulnerable_frames = 16
 requires_strength = 48

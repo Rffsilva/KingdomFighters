@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"arena_quake"
 display_name = "Arena Quake"
-description = "Slams the halberd into the sand, Hyperarmored: a quake throws everyone around you away."
+description = "Slams the halberd into the sand: a quake throws everyone around you away."
 required_class = 1
 kind = 0
 startup = 16
@@ -25,7 +25,6 @@ push_frames = 14
 super_cost = 1
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 50
 invulnerable_from = 0
 invulnerable_frames = 16
 requires_strength = 50

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"unbroken_vow"
 display_name = "Unbroken Vow"
-description = "Swears an unbreakable vow before the party: a deep heal for you and every ally near, a long Hyperarmor and harder hits for a while."
+description = "Swears an unbreakable vow before the party: a deep heal for you and every ally near, and harder hits for a while."
 required_class = 3
 kind = 0
 startup = 10
@@ -25,7 +25,6 @@ super_cost = 1
 is_gauge_move = true
 no_hitbox = true
 self_buff = ExtResource("2_ref")
-hyperarmor_percent = 70
 invulnerable_from = 0
 invulnerable_frames = 10
 requires_strength = 30

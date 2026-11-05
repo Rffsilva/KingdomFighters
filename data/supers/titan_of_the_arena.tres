@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"titan_of_the_arena"
 display_name = "Titan of the Arena"
-description = "Becomes a titan: a long Hyperarmored rampage of spins across the sand, then a quake."
+description = "Becomes a titan: a long rampage of spins across the sand, then a quake."
 required_class = 1
 kind = 0
 startup = 6
@@ -28,7 +28,6 @@ super_cost = 2
 is_gauge_move = true
 cancels_anything = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 70
 move_distance = 300
 move_start = 6
 move_frames = 40

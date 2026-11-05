@@ -26,7 +26,6 @@ push_frames = 12
 super_cost = 1
 is_gauge_move = true
 hit_status = ExtResource("2_ref")
-hyperarmor_percent = 50
 invulnerable_from = 0
 invulnerable_frames = 20
 requires_strength = 84

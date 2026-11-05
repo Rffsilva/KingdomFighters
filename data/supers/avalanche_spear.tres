@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"avalanche_spear"
 display_name = "Avalanche Spear"
-description = "A Hyperarmored dash with the spear lowered that skewers everything, then a quake at the end."
+description = "A dash with the spear lowered that skewers everything, then a quake at the end."
 required_class = 1
 kind = 0
 startup = 8
@@ -26,7 +26,6 @@ push_distance = 20
 push_frames = 6
 super_cost = 1
 is_gauge_move = true
-hyperarmor_percent = 60
 move_distance = 300
 move_start = 4
 move_frames = 20

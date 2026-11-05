@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"unbreakable"
 display_name = "Unbreakable"
-description = "Roars and turns to iron: a long Hyperarmor, big poise and hard hits for a while."
+description = "Roars and turns to iron: a long stretch of big poise and hard hits."
 kind = 0
 startup = 8
 active = 6
@@ -22,7 +22,6 @@ super_cost = 1
 is_gauge_move = true
 no_hitbox = true
 self_buff = ExtResource("2_ref")
-hyperarmor_percent = 70
 invulnerable_from = 0
 invulnerable_frames = 8
 requires_strength = 60

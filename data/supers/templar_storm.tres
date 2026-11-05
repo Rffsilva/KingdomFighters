@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"templar_storm"
 display_name = "Templar Storm"
-description = "A Hyperarmored storm of flail blows on one enemy, the last one blasting them off the screen."
+description = "A storm of flail blows on one enemy, the last one blasting them off the screen."
 required_class = 1
 kind = 0
 startup = 6
@@ -26,7 +26,6 @@ push_distance = 0
 push_frames = 1
 super_cost = 1
 is_gauge_move = true
-hyperarmor_percent = 60
 invulnerable_from = 0
 invulnerable_frames = 6
 requires_strength = 61
