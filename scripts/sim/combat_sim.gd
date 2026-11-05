@@ -1626,8 +1626,9 @@ func _collects(f: FighterState) -> bool:
 func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
-	# Bosses can't be staggered (the stun-like status).
-	if s.id == &"staggered" and BossRules.is_boss(t):
+	# Bosses can't be staggered or rooted (the stun-like statuses); slows and
+	# damage over time still work.
+	if (s.id == &"staggered" or s.rooted) and BossRules.is_boss(t):
 		return
 	var ticks := s.duration * maxi(0, 100 - t.stats.effective_rank() * config.status_rank_cut_percent) / 100
 	ticks = ticks * (100 + longer_percent) / 100
@@ -1835,6 +1836,9 @@ func block_arc_bonus(t: FighterState) -> int:
 
 ## Pushes `t` back (or pulls it in) along the attacker's (or projectile's) facing.
 func _push(t: FighterState, facing: int, a: ActionData) -> void:
+	# A boss is never moved by a hit, a pull or a push (Ricardo, 2026-11-05).
+	if BossRules.is_boss(t):
+		return
 	t.push_total = Facing.VECTORS[facing] * a.push_distance * UNITS_PER_PX / Facing.SCALE
 	t.push_frames = maxi(1, a.push_frames)
 	t.push_done = 0

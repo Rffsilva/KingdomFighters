@@ -42,32 +42,37 @@ Only six bosses have a mechanic that is theirs alone: Boom (bombs), Zhog (Ward),
 5. **The Ward** is on both the Hexmaster and the Lich.
 6. **Status as identity** (burn, poison, slow) is the demon, troll and dragonkin races' passive plus a status on every move, so the three trolls and three demons feel the same apart from the color.
 
-### Proposed changes (each boss gets one signature rule nobody else has)
+### The boss rules (Ricardo, 2026-11-05)
 
-Most are data plus one small sim rule each. They are also what the uniques in Part 2 are built on, so the boss and its drop teach the same idea. Grunt calls stay on bosses that fit (Gruk, Zhog, Bone King, Lich) and go from the others.
+A boss is a **real boss**: something the player is a little afraid of and excited to see.
 
-| # | Boss | Signature (new or kept) | Replaces |
+1. **Unique.** No two bosses share a rule. Every boss has one signature mechanic nobody else has, that changes how the room is fought (not "a ring slam and some grunts"). A new boss must pass the same check against all existing ones before it is built.
+2. **Scary.** A silhouette and a tell to remember, a room that gets worse as the fight goes on, and phases that change what the player has to do, not just the numbers.
+3. **Never stunned, never moved.** No hit, Skill, Super, Perfect parry, status or unique ever staggers, flinches, stuns, roots, knocks back, pushes or pulls a boss. (Built 2026-11-05: `_push` ignores a boss, `apply_status` refuses Staggered and any root; the hitstun and Perfect-parry stun refusals were already there.) Slow and damage over time still work. The fight is won by reading telegraphs and punishing the boss's own recoveries, and by a few deliberate **exposed states the boss walks into itself** (Dukar's wall crash, Throk's exhausted berserk), never by crowd control.
+4. **Telegraphed, slow, heavy** (unchanged, from `bosses.md`).
+
+### The twelve of the late dungeons, reworked
+
+Grunt calls go from every late boss. Each gets a signature (the phase table is the new script; every number Proposed). Their old moves stay where they fit the idea.
+
+| # | Boss | Signature | Phases |
 |---|---|---|---|
-| 1 | Gruk | **Rally banner**: his grunts carry one banner bearer; the Rallied buff on all his soldiers lasts only while the bearer lives | War Drum's flat buff |
-| 2 | Zhog | **Ward** (kept, his alone) and **hex marks**: Curse Circle marks players; a marked player's hits feed his Ward | keeps |
-| 3 | Boom | **Bombs** (kept); bombs can be hit back at him (already on the to-do list) | keeps |
-| 4 | Bone King | **Rises** (kept) | keeps |
-| 5 | Lich | **Grasping hands**: Grave Circle becomes a lasting zone that roots whoever stands in it; the thralls' Ward goes (Zhog keeps the Ward); thralls instead orbit and are consumed by Soul Storm | Ward, 10 s ring |
-| 6 | Grave Knight | **Shield Wall reflects projectiles** while it is up; the shield returns when thrown (a boomerang) | plain guard |
-| 7 | Throk | **Bloodrage ramp**: every 10% of Health he loses adds damage and speed, and his Whirling Axes ring grows; no grunt calls | phase 1 and 2 summons |
-| 8 | Grasha | **Raise the Fallen**: calls only work on corpses on the floor (soldiers, any fighter's kills); no corpses, no call; Ghost Wail stays | grunt calls from nothing |
-| 9 | Dukar | **Wall crash**: Ram Charge into a wall (or a pillar) stuns him 3 s, the one boss opening a punish window; no grunt calls | summons |
-| 10 | Mogrash | **Stoneskin shell**: after Ground Pound he hardens (40% less damage, can't be pushed) until a crack bar fills from hits | Stoneskin buff + Cave-In |
-| 11 | Murkgut | **Plague**: his poison spreads from a poisoned target to anyone near it, players included; no ring slam, a poison cloud zone instead | ring slam, grunt calls |
-| 12 | Frostgrim | **Freeze and shatter**: three chills in 6 s freeze a fighter solid (rooted 2 s, takes +25% from the next hit, which shatters into a ring) | grunt calls |
-| 13 | Azrakul | **Heat gauge**: every hit he lands adds Heat; at full he vents a Molten Slam ring and resets | Overheat buff + imps |
-| 14 | Vexara | **Ash step**: when you get close she blinks 250 px away and leaves a burning ash cloud; no ring | Cinder Ring, grunt calls |
-| 15 | Malphas | **Chain hook**: Chain Lash pulls whoever it hits to him; no ring slam | Hellfire Slam ring, grunt calls |
-| 16 | Vyrathax | **Flight**: at 66% and 33% he takes off (untargetable, ground-immune you) and rains fire down in lanes, then lands | Dragon's Roar, Elder Wrath |
-| 17 | Skarn | **Ember trail**: he leaves burning ground wherever he walks or charges; keeps Ember Breath (the one cone) | Wing Buffet ring, grunt calls |
-| 18 | Nyssara | **Whiteout**: a cold field round her slows everything inside and slows projectiles that enter; Ice Shards stays; no breath cone | Frost Breath, grunt calls |
+| 7 | **Throk Bloodaxe**, orc Warchief | **The Hunt.** Paints one player with war paint (Hunted): his Savage Leap and charges go for that player, and every 10% Health he loses adds damage, speed and size to his Whirling Axes ring (Bloodrage ramp, he turns visibly redder). | 66%: **Blood Moon**, the arena tints red and he chains three heavy swings, then stands **exhausted for 3 s** (the punish window). 33%: he throws the axe (it comes back like a boomerang) and fights on with a fist |
+| 8 | **Grasha the Bonecaller**, orc shaman | **Totems and the fallen.** Keeps his distance behind **Spirit Totems** (3 at a time, each a bone pillar that shields him and fires slow bolts; break them to reach him). Raises the dead: only corpses on the floor, anyone's, rise as ghost orcs. | 66%: he sacrifices his own raised dead to **Ghost Wail** (a ring of screaming skulls that drifts across the room). 33%: the room fills with corpses to raise; he becomes a fast ghost for 8 s between totems |
+| 9 | **Dukar Ironjaw**, Siege Breaker | **The Ram.** Charges the length of the room, through pillars (they break and leave rubble). **If he hits a wall he is stunned for 3 s, the one time he can be.** Breaching Slam cracks the floor in lines. | 50%: **Siege Gate**, he drags a slab of a gate as a shield (frontal guard, the Grave Knight's rule) and charges with it faster; the crash is longer when he hits a wall with it (4 s) |
+| 10 | **Mogrash the Mountain**, troll | **A mountain wearing a troll.** Stoneskin shell: after each Ground Pound he hardens (40% less damage) until a **crack bar** fills from hits; shell intact lets his Regeneration run, so it must be cracked. **Rockfall:** boulders drop in telegraphed circles over the room and stay as rubble pillars (cover, and they block his charges). | 66%: the ceiling starts to give (Rockfall every 12 s). 33%: **Avalanche**, a wall of boulders rolls across the room, you break through the gaps; the rubble left makes a maze |
+| 11 | **Murkgut the Bog Troll** | **The flood.** The room floods with poisonous bog pools as the fight goes on (the safe ground shrinks). He **submerges** (a ripple, untargetable) and **erupts under a player** after a long telegraph. **Plague:** poison spreads from a poisoned fighter to anyone near. | 66%: pools spread. 33%: **Rot Frenzy**, he is a poison cloud walking, every step leaves a pool, only the platforms of dry stone are safe |
+| 12 | **Frostgrim the Ice Troll** | **The ice maze.** Raises **ice walls** (`CombatSim.doors`) that cut the room into lanes and trap you with him; ice spikes erupt along lines. Chills **stack to a Freeze** on players (his moves chill, the third freezes: rooted 2 s, shattered by the next hit) | 66%: walls close. 33%: **Whiteout**, he shatters all walls at once (ice shrapnel rings), then a blizzard hides the arena's edge (vision shrinks) |
+| 13 | **Azrakul the Forgelord**, demon | **The forge.** A **Heat gauge** on his armor (visible glow): every hit he lands adds heat; at full he vents a Molten Slam ring and the floor tiles near him turn to lava. He hammers **Forge Anvils** that stay and spew fireballs until broken, and he tempers imps into **armored imps** at them. | 66%: lava tiles. 30%: **Unbound**, he removes his helm, the room is lit by fire, Heat never cools, and each vent is bigger |
+| 14 | **Vexara the Ashen Witch**, demon | **Which one is real?** When you get close she **blinks** away and leaves an **ash double** that explodes when hit (the real one has a tell: a flicker of the scythe). She summons 3 doubles at once, and ash clouds burn where she vanished. | 66%: 2 doubles. 33%: **Veil of Ash**, the screen dims, doubles whisper her moves a half-second early (a puzzle in sound and sight) |
+| 15 | **Malphas the Pit Warden**, demon | **Chain and verdict.** **Chain Lash** hooks you and drags you to him (you move, he does not) into a Hellfire Slam. **Executioner's Verdict:** marks a player; 3 s later an axe falls from above on the spot with a huge lane, the mark follows the player until the last second. | 66%: **The Pit Closes**, hellfire walls close in from the edges. 33%: two chains at once; the verdict marks everyone in turn |
+| 16 | **Vyrathax the Elder Wyrm**, dragonkin | **Flight.** At each phase he takes off (untargetable) and **rains fire in lanes** while the shadow of his wings crosses the floor, then lands on a spot you can see coming. On the ground: Tail Sweep, and a **Dragonfire breath that sweeps** across the room slowly. | 66%: first flight, 33%: **Dragonstorm**, the edge of the arena ignites and the ring shrinks as he circles overhead |
+| 17 | **Skarn the Ember Drake** | **Hit and run.** He dashes across the room and **leaves embers** that set the floor alight; the room slowly catches fire so standing still is death. Ember Breath (the one cone left) and a **molt**: his hits crack his scales (a visible bar) and he is faster with every crack. | 50%: **Clutch**, he lays eggs that hatch into wyrmlings in 10 s unless smashed. 25%: the whole floor is embers except 3 stone islands |
+| 18 | **Nyssara the Frost Wyrm** | **Mirrors.** Frost crystals stand in the room; her **frost beam** hits a crystal and **bounces** (chain) along the crystals, so the beam crosses the room in angles you must read; break a crystal to cut it. **Whiteout:** a cold field round her slows everyone inside and projectiles that enter. | 66%: more crystals. 33%: **Absolute Zero**, the field grows to the whole room, warm braziers are the only safe spots, the beam never stops while she flies |
 
-Result: the ring slam stays on 4 bosses (Gruk, Bone King, Throk, Azrakul's vent), the breath cone on one, summons on five, and every boss has a rule you can name. Cost: each is a small sim rule (listed in Part 3). Doing Part 1 is optional for uniques but strongly recommended: a unique themed on a boss's mechanic is only exciting if the boss has the mechanic.
+The first six keep their identity (Gruk's rally banner, Zhog's Ward and hex marks, Boom's bombs which you can now hit back, the Bone King's rising, the Lich's lasting Grave Circle zones (the thralls' Ward goes, Zhog keeps the Ward) and the Grave Knight's reflecting Shield Wall) and get the scary treatment too: a longer, readable arc of phases that change the room.
+
+Build cost: new sim rules (totems, corpses, walls that break, crack bar, lava and ember tiles, submerge, doubles, flight, beam bounce, mark-and-drop) are each small and data-driven, but together large, so they come **one dungeon at a time**, each boss in the same PR as its unique.
 
 ## Part 2: The 18 uniques
 
@@ -81,17 +86,17 @@ Tier follows the dungeon: Crypt 1, Graveyard 2, Warcamp and Troll Caverns 3, Emb
 | 2 | Zhog | **Hexmaster's Focus** | Off hand (Catalyst) | **Hex Siphon.** While an enemy within 500 px has a status your Skills put on it, your Barrier recovers 20 a second and your Specials cost 10% less Mana. | Wizard |
 | 3 | Boom | **Helm of Bombardment** | Helm | **Bombardment.** An enemy you kill drops a bomb: after 1.2 s it bursts for 60% of your Combo damage in a 110 px ring, hitting enemies only. A bomb that kills drops another, at most 3 in a chain. | Ranger |
 | 4 | Bone King | **Ribcage of the Bone King** | Chest | **Rise Again.** Once per run, a killing blow leaves you as a bone pile for 4 s (nothing can hit or target you), then you rise with 50% Health. Co-op: a teammate breaking the pile (4 hits) gets you up at once. | Barbarian |
-| 5 | Lich | **Gloves of the Grasping Dead** | Gloves | **Grasping Hands.** Your Specials that hit raise a Grave Circle at the target, 140 px, roots whoever is in it 1 s (once per enemy, 8 s cooldown). | Scholar |
+| 5 | Lich | **Gloves of the Grasping Dead** | Gloves | **Grasping Hands.** Your Specials that hit raise a Grave Circle at the target, 140 px, roots whoever is in it 1 s (once per enemy, 8 s cooldown). A boss is slowed 40% instead of rooted. | Scholar |
 | 6 | Grave Knight | **Aegis of the Grave Knight** | Off hand (Shield) | **Mirror Wall.** While you block, a projectile that hits the shield is reflected at the shooter for its full damage. A Perfect parry also Shield Bashes (dazes) the attacker. | Crusader |
 | 7 | Throk | **Bloodaxe** | Weapon (two-handed axe) | **Bloodrage.** For every 10% Health you lack, +4% damage and +3% attack speed (up to +40% and +30% at 0). Under 30% Health your Combo hits heal 2%. | Barbarian |
 | 8 | Grasha | **Bonecaller's Skullmask** | Helm | **Raise the Fallen.** A kill has a 20% chance to raise the dead as a bone thrall for 20 s (up to 3) that fights with its Combo, 50% of your Combo damage. | Scholar |
-| 9 | Dukar | **Siegebreaker Greaves** | Pants | **Ram.** A Dodge into an enemy becomes a shoulder charge: knocks it back 200 px, and smashing it into a wall or another enemy stuns both for 2 s and hurts both for 100% of your Combo damage. | Crusader |
+| 9 | Dukar | **Siegebreaker Greaves** | Pants | **Ram.** A Dodge into an enemy becomes a shoulder charge: knocks it back 200 px; smashing it into a wall or another enemy hurts both for 100% of your Combo damage and stuns the other enemy 2 s. A boss is not moved: the charge hits it for the same damage instead. | Crusader |
 | 10 | Mogrash | **Stoneskin Slab** | Chest | **Stand Your Ground.** After standing still for 1 s (no move, no attack) you cannot be pushed or staggered and take 30% less damage until you move. | Cleric |
 | 11 | Murkgut | **Bogrot Gauntlets** | Gloves | **Plague.** When an enemy you poisoned dies, it bursts into a cloud (150 px): everyone near it is poisoned for the time left on the dead one. | Assassin |
-| 12 | Frostgrim | **Bracers of the Ice Troll** | Gloves | **Freeze.** Your third chill on an enemy within 6 s freezes it solid for 2 s; the next hit on it shatters the ice for +25% damage and a 100 px ring of chill. | Assassin |
+| 12 | Frostgrim | **Bracers of the Ice Troll** | Gloves | **Freeze.** Your third chill on an enemy within 6 s freezes it solid for 2 s; the next hit on it shatters the ice for +25% damage and a 100 px ring of chill. A boss is not frozen: the third chill shatters on the spot for the same bonus. | Assassin |
 | 13 | Azrakul | **Forgelord's Hammer** | Weapon (two-handed hammer) | **Heat.** Each Combo hit you land without being hit adds Heat (5 at most). At 5, the next hit vents a Molten Slam ring for 150% weapon damage, burning, and resets. Getting hit resets. | Druid |
 | 14 | Vexara | **Ashen Step Boots** | Pants | **Ash Step.** Your Dodge becomes a blink 220 px (same cost, same invulnerable frames) and leaves an ash cloud for 3 s that burns whoever stands in it. | Wizard |
-| 15 | Malphas | **Warden's Chainhook** | Weapon (flail or whip) | **Hook.** Your Unique pulls the first enemy it hits 120 px toward you. Bosses and heavy units cannot be pulled, but take +15% from the pull. | Gladiator |
+| 15 | Malphas | **Warden's Chainhook** | Weapon (flail or whip) | **Hook.** Your Unique pulls the first enemy it hits 120 px toward you. Bosses cannot be pulled: the hook bites for +15% damage instead. | Gladiator |
 | 16 | Vyrathax | **Wyrmwing Mantle** | Chest | **Wings.** Your Dodge goes 50% farther and you are airborne through it and for 0.5 s after: floor rings, spikes, bombs and ground zones cannot hurt you. | Ranger |
 | 17 | Skarn | **Drakeheel Greaves** | Pants | **Ember Trail.** Moving fast (dash, sprint, charge) leaves burning ground for 3 s that burns enemies, not you or allies. | Monk |
 | 18 | Nyssara | **Seal of Winter** | Off hand (Seal) | **Whiteout.** A cold field of 250 px round you: enemies in it are 15% slower and the projectiles they fire into it are 50% slower. Allies are unaffected. | Cleric |
@@ -119,11 +124,13 @@ Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intellig
 
 ## Part 3: How it works
 
-**Drop.** Only from the boss itself, one roll per player per kill (`ChestRoller`, seeded from the dungeon seed and the player's slot, so every machine agrees): **10% base**, and a bad-luck counter per boss adds **+5% for every kill without it**, up to 50%, reset when it drops. A dungeon draws one of three bosses by seed, so a player meets each about a third of runs; with the counter a unique shows within a few kills of one boss. A boss drops only its own unique (no loot table of other uniques). It lands in the loot summary and the Armory like any piece, a Survivor run's act boss drops it at half the rate (Survivors has a boss at the end of each act on the same themes). It is never in the end chest, in shops, or craftable.
+**Drop.** Only from the boss itself, one roll per player per kill (`ChestRoller`, seeded from the dungeon seed and the player's slot, so every machine agrees): **10% base**, and a bad-luck counter per boss adds **+5% for every kill without it**, up to 50%, reset when it drops. A dungeon draws one of three bosses by seed, so a player meets each about a third of runs; with the counter a unique shows within a few kills of one boss. A boss drops only its own unique (no loot table of other uniques). It lands in the loot summary and the Armory like any piece, a Survivor run's act boss drops it at half the rate (Survivors has a boss at the end of each act on the same themes). Drop rate decided: Ricardo, 2026-11-05. It is never in the end chest, in shops, or craftable.
 
 **Attribute and Shuffle.** One attribute rolled on drop like Uncommon gear (the boss's room already guarantees Uncommon): kind from the piece's face, size from `attribute_weights`. Jewel of Shuffle rerolls it; nothing else changes the effect.
 
-**Versus, Duel Pit, Training Room.** Uniques work in dungeons, Survivor runs and the Training pen (to try them); Versus and the Duel Pit use the shown gear without the effect, so PvP stays even. (Decision for Ricardo below.)
+**Every mode.** Uniques are never silent (Ricardo, 2026-11-05): their effects work wherever the piece is worn, Versus and the Duel Pit included. Versus presets carry no uniques, so a match only has them when a player brings a character. PvP balance is handled by the effects' numbers, not by switching them off.
+
+**Upgrade levels** Increase a unique's effect numbers by 5% a level, like everything else the piece gives (decided 2026-11-05); cooldowns and counts stay.
 
 **Sim cost** (the sim stays integer and deterministic; each effect is a small rule on `FighterStats` or `GearGems`'s sibling, read by `CombatSim`, copyable by `StateUtil`): a **unique id on the piece** (`GearInstance.unique`), a table `data/loot/uniques.tres` for numbers, and per effect:
 - Small: Rally (kill streak buff), Hex Siphon, Bloodrage, Stand Your Ground, Wings, Seal of Winter (an aura), Ash Step (dodge variant), Hook (a pull on one hit).
@@ -137,9 +144,9 @@ Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intellig
 2. The Graveyard 3, with the Lich's lasting zones and the Grave Knight's reflect.
 3. One dungeon at a time after that, with each boss's signature change in the same PR as its unique.
 
-## Questions for Ricardo
-1. Part 1 (changing the 12 late bosses so each has its own rule) in or out? Recommended in; the uniques then mean more. It can follow the first batch.
-2. Drop rate 10% plus 5% per miss up to 50%: right feel, or rarer?
-3. Uniques silent in Versus and the Duel Pit (recommended), or fully on?
-4. Upgrade levels raise a Unique's effect numbers (recommended), or only the piece's own values?
-5. Druid and Monk have one unique each. Add a second boss drop for them later, or is wearing a parent's fine?
+## Per-archetype ledger (keep it when bosses are added)
+
+Ricardo (2026-11-05): when new bosses come, **keep the number of uniques per archetype even**. The ledger above is the count today (pure archetypes 2 each, Crusader, Gladiator, Assassin and Scholar 2, Druid and Monk 1). Rule for each new boss: its unique is built for the archetype with the **fewest** uniques (Druid and Monk first), then by slot with the fewest pieces, and the boss's signature must be something that archetype's play would enjoy. Update the table and `tests/test_uniques.gd` (when it exists) with the new boss.
+
+## Decided (Ricardo, 2026-11-05)
+Rework the 12 late bosses (done in this design); drop rates 10% plus 5% per miss up to 50%; uniques never silent; upgrade levels raise unique numbers; keep archetype counts as bosses are added.

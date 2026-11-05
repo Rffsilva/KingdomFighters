@@ -147,6 +147,13 @@ func _test_boss_poise_and_size() -> void:
 	_check(BossRules.is_boss(boss), "the Warlord is a boss")
 	sim.apply_status(boss, load("res://data/statuses/staggered.tres"))
 	_check(boss.status_ticks == 0, "a boss can't be staggered")
+	sim.apply_status(boss, load("res://data/statuses/rooted.tres"))
+	_check(boss.status_ticks == 0, "a boss can't be rooted")
+	var shove := ActionData.new()
+	shove.push_distance = 100
+	shove.push_frames = 10
+	sim._push(boss, 0, shove)
+	_check(boss.push_frames == 0 or boss.push_total == Vector2i.ZERO, "a boss can't be pushed or pulled")
 	# Hit with a big Super (the old Ultimate): a boss still never flinches or has an action cut.
 	sim.fighters[0].stats.supers = [load("res://data/supers/rage_grab.tres") as ActionData]
 	boss.pos = sim.fighters[0].pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
