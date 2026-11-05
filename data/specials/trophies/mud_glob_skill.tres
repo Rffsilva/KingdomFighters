@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="1_3ahah"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_y1lyt"]
+[ext_resource type="Resource" path="res://data/bosses/skrabba/mud_glob_projectile.tres" id="3_fo7j6"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_c0wn3"]
+
+[sub_resource type="Resource" id="Resource_7u6us"]
+script = ExtResource("2_y1lyt")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_c0wn3")
+id = &"mud_glob_skill"
+display_name = "Hoard Glob"
+description = "You spit a glob of midden: it bursts where it lands, and whoever it touches is slowed."
+startup = 16
+active = 4
+recovery = 22
+stamina_cost = 12
+damage = 9
+hitstun = 26
+blockstun = 12
+poise = 2
+hitstop = 12
+own_scaling = SubResource("Resource_7u6us")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_fo7j6")
+hit_status = ExtResource("1_3ahah")
+trophy = true

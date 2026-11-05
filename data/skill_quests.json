@@ -3186,6 +3186,36 @@
 					"text": "Defeat Boom the Bomb King"
 				},
 				{
+					"skill": "res://data/specials/trophies/mud_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_snaggle",
+					"text": "Defeat Snaggle the Pit Queen"
+				},
+				{
+					"skill": "res://data/specials/trophies/net_shot_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_fenwick",
+					"text": "Defeat Old Fenwick"
+				},
+				{
+					"skill": "res://data/specials/trophies/gravy_splash_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_gutrot",
+					"text": "Defeat Gutrot the Cart Baron"
+				},
+				{
+					"skill": "res://data/specials/trophies/flame_ring_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_mazka",
+					"text": "Defeat Mazka Flamecaller"
+				},
+				{
+					"skill": "res://data/specials/trophies/mud_glob_skill.tres",
+					"count": 1,
+					"counter": "boss_goblin_skrabba",
+					"text": "Defeat Skrabba, the Hoard Mother"
+				},
+				{
 					"skill": "res://data/supers/trophies/grave_slam_skill.tres",
 					"count": 1,
 					"counter": "boss_skeleton_bone_king",

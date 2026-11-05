@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_0vxmg"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_qmh2u"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_em1bn"]
+
+[sub_resource type="Resource" id="Resource_oggsb"]
+script = ExtResource("2_qmh2u")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_em1bn")
+id = &"gravy_splash_skill"
+display_name = "Scalding Gravy"
+description = "You upend a tureen: a ring of scalding gravy bursts around you."
+startup = 18
+active = 6
+recovery = 20
+stamina_cost = 12
+damage = 10
+hitstun = 32
+blockstun = 14
+poise = 2
+hitstop = 14
+area_radius = 130
+own_scaling = SubResource("Resource_oggsb")
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("1_0vxmg")
+trophy = true
+push_distance = 80
+push_frames = 10
