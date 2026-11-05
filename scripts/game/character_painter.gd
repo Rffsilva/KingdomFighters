@@ -274,8 +274,9 @@ func simulate(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, t
 func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tick: int) -> Dictionary:
 	var facing := _draw_facing(f)
 	var anim := _animate(f, facing, walk_ticks, tick)
-	# A hop lifts the whole fighter (the shadow stays on the floor).
+	# A hop lifts the whole fighter (the shadow stays on the floor); an attack steps into it.
 	feet -= Vector2(0, anim.lift)
+	feet += anim.step
 	var wrist: float = anim.wrist
 	var squash: Vector2 = anim.squash
 	# Body and head move together; the head leans a bit further.
@@ -536,7 +537,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			lean = rig.lean_block
 		FighterState.Status.ACTION:
 			if f.action.kind == ActionData.Kind.DODGE:
-				lean = rig.lean_active
+				lean = rig.dodge_lean
 			elif f.action.kind in [ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
 				lean = rig.lean_block
 			elif p == FighterState.Phase.STARTUP:
@@ -578,6 +579,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		squash = Vector2(1.0 + rig.hit_squash, 1.0 - rig.hit_squash)
 	elif f.status == FighterState.Status.KO:
 		squash = rig.ko_squash
+	elif p != -1 and f.action.kind == ActionData.Kind.DODGE:
+		squash = rig.dodge_squash
 	elif active and f.action_tick - f.action.startup < rig.stretch_ticks:
 		squash = Vector2(1.0 - rig.attack_stretch, 1.0 + rig.attack_stretch)
 
@@ -586,6 +589,20 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var lift := 0.0
 	if p != -1 and p != FighterState.Phase.RECOVERY:
 		crouch = float(motion.get("crouch", 0.0))
+		if f.action.kind == ActionData.Kind.DODGE:
+			crouch = maxf(crouch, rig.dodge_crouch)
+	var step := 0.0
+	if p != -1 and _steps_in(f.action):
+		var a := f.action
+		var since := f.action_tick - a.startup
+		if p == FighterState.Phase.STARTUP:
+			# The wind-up: a dip that deepens toward the strike.
+			crouch = maxf(crouch, rig.attack_dip * float(f.action_tick + 1) / float(maxi(a.startup, 1)))
+		elif active:
+			step = rig.attack_step * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0)
+		else:
+			var back := float(f.action_tick - a.startup - a.active) / float(maxi(a.recovery, 1))
+			step = rig.attack_step * (1.0 - back) * (1.0 - back)
 	if p != -1 and motion.has("hop"):
 		lift = float(motion.hop) * _hop_curve(f)
 	var lean_px: Vector2 = along * st.lean
@@ -601,7 +618,16 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		"carry": st.get("carry", carry),
 		"sway": sway,
 		"lift": lift,
+		"step": along * step,
 	}
+
+
+## Whether an action moves the whole body (a step into it): attacks and Skills
+## that hit, not dodges, parries, blocks or moves that already travel.
+func _steps_in(a: ActionData) -> bool:
+	if a == null or a.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+		return false
+	return a.move_distance == 0
 
 
 ## How high a hopping move is (0 to 1): an arc over its travel (move_start for

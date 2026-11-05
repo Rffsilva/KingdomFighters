@@ -107,27 +107,39 @@ extends Resource
 ## Ticks each walk frame is shown.
 @export var walk_frame_ticks := 6
 ## How far the body and head rise mid-step while walking (px).
-@export var walk_bob := 1.5
+@export var walk_bob := 3.0
 ## How far the arms swing forward and back while walking (pose units).
-@export var walk_arm_swing := 0.35
+@export var walk_arm_swing := 0.5
 ## Idle breathing: how far the head rises (px) and how fast (radians per tick).
 @export var breathe_amount := 0.8
 @export var breathe_speed := 0.07
 ## Body lean along the facing (px, the head leans 1.5x as far): back in an
-## attack's SF, forward in its AF, back when hit or blocking.
-@export var lean_startup := -1.5
-@export var lean_active := 3.0
-@export var lean_hit := -3.0
-@export var lean_block := -1.5
+## attack's SF, forward in its AF, back when hit or blocking. (Art revamp
+## 2026-11-05: about doubled, so the whole body joins a swing.)
+@export var lean_startup := -4.0
+@export var lean_active := 7.0
+@export var lean_hit := -7.0
+@export var lean_block := -3.0
+## The whole-body move of an attack (art revamp 2026-11-05, render only, the sim's
+## position doesn't move): the fighter steps this far along the facing over the
+## first `attack_step_ticks` of AF and settles back through RF, and dips this far
+## down through SF (a wind-up crouch).
+@export var attack_step := 9.0
+@export var attack_step_ticks := 4
+@export var attack_dip := 3.0
+## A dodge: a low crouch (px), a squash and a lean along the way it goes (px).
+@export var dodge_crouch := 7.0
+@export var dodge_squash := Vector2(1.12, 0.86)
+@export var dodge_lean := 9.0
 ## Squash on the hit freeze when hit (x grows, y shrinks by this much), and
 ## the stretch in the first frames of an attack's AF.
-@export var hit_squash := 0.08
+@export var hit_squash := 0.16
 ## How far the head snaps back in a hit, compared with the usual head lean.
 @export var hit_head_snap := 2.6
 ## A fighter who is down kneels: squash (wider, shorter) and a lean forward (px).
 @export var ko_squash := Vector2(1.1, 0.72)
 @export var ko_lean := 4.0
-@export var attack_stretch := 0.04
+@export var attack_stretch := 0.08
 ## Ticks of AF that stretch.
 @export var stretch_ticks := 3
 ## How the wrist aims a weapon: this much of the facing is added to the arm's

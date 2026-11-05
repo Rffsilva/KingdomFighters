@@ -21,6 +21,8 @@ const ROOMS: Array[StringName] = [&"start", &"combat", &"ambush", &"trap", &"res
 const KEEP_CLEAR: Array[StringName] = [&"spikes", &"spring"]
 const GLOW_RINGS := 3
 const MIST_DRIFT := 0.006
+## In the open middle of a room, only one floor piece in this many is kept: clutter gathers along the walls.
+const OPEN_FLOOR_KEEP := 4
 
 var map: DungeonMap
 var look: DungeonLook
@@ -207,6 +209,10 @@ func draw_floor_tile(canvas: CanvasItem, t: Vector2i, top: Vector2, size: float,
 func _decal_of(t: Vector2i, i: int) -> int:
 	if _skip.has(t):
 		return -1
+	# Clutter gathers along the walls and in corners (art revamp, 2026-11-05): in the open
+	# middle of a room only one tile in OPEN_FLOOR_KEEP that would get a piece keeps it.
+	if not _near_wall(t) and _h(t.x, t.y, 977) % OPEN_FLOOR_KEEP != 0:
+		return -1
 	var kind := room_kind(t)
 	for k in _floor.size():
 		var p := _floor[k]
@@ -215,6 +221,14 @@ func _decal_of(t: Vector2i, i: int) -> int:
 		_decal_h[i] = _h(t.x, t.y, _floor_index[k] + 300)
 		return k
 	return -1
+
+
+func _near_wall(t: Vector2i) -> bool:
+	for dy in range(-1, 2):
+		for dx in range(-1, 2):
+			if not map.is_floor(t + Vector2i(dx, dy)):
+				return true
+	return false
 
 
 func _floor_piece(canvas: CanvasItem, p: DungeonProp, c: Vector2, size: float, h: int, tick: int) -> void:

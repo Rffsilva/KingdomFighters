@@ -1,0 +1,41 @@
+# Look book clip: a Crypt fight room (seed 7, floor 2, party level 10), the
+# Barbarian Hammer walks in, wakes the goblins and fights: a Combo, the
+# Unique, a dodge, more Combos. Same keys every run, so before and after line up.
+static res://scripts/game/view_settings.gd hints false
+character Ivo 10 res://data/presets/barbarian_war_hammer.tres
+dungeon crypt 2 7 10
+scene res://scenes/dungeon.tscn
+wait 20
+room combat 0
+wait 30
+hold W 40
+hold D 30
+tap J
+wait 14
+tap J
+wait 16
+tap J
+wait 30
+hold A 20
+tap K
+wait 50
+hold S 10
+tap Space
+wait 30
+tap J
+wait 14
+tap J
+wait 16
+tap J
+wait 30
+hold W 30
+tap Space
+wait 20
+tap K
+wait 60
+tap J
+wait 14
+tap J
+wait 16
+tap J
+wait 60
