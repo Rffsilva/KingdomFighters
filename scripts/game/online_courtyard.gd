@@ -162,6 +162,12 @@ func use_spot(id: StringName) -> void:
 			return
 		var region := WorldGame.REGION_ARENA if OnlineOuting.want_arena else WorldGame.REGION_SCRAPMOOR
 		OnlineOuting.want_arena = false
+		var under_way := link.joinable_world_runs()
+		if not under_way.is_empty():
+			# A party is out on the moor with a seat free: the gate takes this player to them.
+			_say("The gate opens, and the road leads to your friends...")
+			link.request_join(under_way[0])
+			return
 		_say("The gate opens...")
 		link.request_world(region, WorldRun.go(character).monster_level if region == WorldGame.REGION_SCRAPMOOR else WorldRun.god_run(character).monster_level)
 		return

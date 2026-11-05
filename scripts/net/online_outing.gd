@@ -3,7 +3,8 @@ extends RefCounted
 ## One online Open World party as this player's game sees it: the setup the host sent, the party's characters (so every
 ## game is the same), the WorldGame and the PartySession that keeps them in step over the room's link. The world scene
 ## plays it. It is OnlineSurvivors' smaller twin: four seats, the party that stood at the gate takes them in order, a
-## player can walk out (they get up at the frame their inputs end at). Nobody joins an outing under way yet.
+## player can walk out (they get up at the frame their inputs end at) and another can join under way (the host picks the
+## frame, every game seats them there, a provider sends the game as text), OnlineSurvivors' way.
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 ## The same netcode numbers as a co-op descent (see PartySession).
@@ -35,6 +36,17 @@ var session: PartySession
 var resume := {}
 ## The ids of the players who have left the outing.
 var left: Array[int] = []
+## For a player who joined an outing under way: the frame they sit down at, and whether the game has come yet.
+var join_frame := -1
+var ready := true
+## The join was called off by the host.
+var called_off := false
+
+var _early_lefts: Array[Vector2i] = []
+var _pieces := {}
+var _piece_count := 0
+## Seat -> the stats of the player sitting there (so a newcomer can read the game).
+var _stats := {}
 
 
 ## `setup`: what WorldLink.descent_started gave; `party_ids`: the player in each seat.
@@ -50,7 +62,9 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 	for id in party_ids:
 		if id >= 0:
 			ids.append(id)
-	side = ids.find(link.my_id)
+	join_frame = int(setup.get("join_frame", -1))
+	var joining := join_frame >= 0
+	side = int(setup.seat) if joining else ids.find(link.my_id)
 	var sheets: Array = []
 	for k in seat_ids.size():
 		if seat_ids[k] < 0:
@@ -59,17 +73,27 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		var sheet := sheet_of(seat_ids[k])
 		seat_names[k] = sheet.name
 		seat_levels[k] = sheet.level
-		sheets.append(sheet)
+		_stats[k] = WorldGame.stats_of(sheet)
+		sheets.append(null if joining else sheet)
 	var world_run := WorldRun.new(WorldRun.ARENA if region == WorldGame.REGION_ARENA else WorldRun.REGIONS[0], seed_value, monster_level)
-	game = WorldGame.new(world_run, sheets)
+	if joining:
+		# The game starts with nobody seated; the party's comes in as text.
+		game = WorldGame.new(world_run, [], int(setup.get("made_for", 1)))
+		game.sit_at(join_frame, side, _stats[side])
+		ready = false
+	else:
+		game = WorldGame.new(world_run, sheets)
 	var present: Array = []
 	for k in seat_ids.size():
-		present.append(seat_ids[k] >= 0)
+		present.append(seat_ids[k] >= 0 and not joining)
 	session = PartySession.new(game, side, seat_ids.size(), INPUT_DELAY, MAX_PREDICT, SAVE_EVERY, present)
 	session.heavy_step_ms = HEAVY_STEP_MS
 	link.release_listeners()
 	link.descent_packet.connect(func(packet: String): session.receive(packet))
 	link.descent_left.connect(_on_left)
+	link.descent_joined.connect(_on_joined)
+	link.descent_join_cancelled.connect(_on_join_cancelled)
+	link.descent_state.connect(_on_state)
 
 
 ## The character of player `id`. This player's own is built from the code the others got, so every game is the same.
@@ -83,10 +107,14 @@ func sheet_of(id: int) -> CharacterSheet:
 
 ## One tick: `local` is this player's packed input. Returns true when the game advanced.
 func step(local: int) -> bool:
+	if not ready:
+		return false
 	var advanced := session.update(local)
 	for packet in session.outgoing:
 		link.send_descent_packet(packet)
 	session.outgoing.clear()
+	for owed in session.snapshots:
+		link.send_descent_state(seat_ids[owed.side], game.pack(owed.state))
 	session.snapshots.clear()
 	return advanced
 
@@ -97,7 +125,62 @@ func _on_left(id: int, last: int) -> void:
 		return
 	left.append(id)
 	seat_ids[s] = -1
-	session.finish(s, last)
+	if ready:
+		session.finish(s, last)
+	else:
+		_early_lefts.append(Vector2i(s, last))
+
+
+## Another player (or this one) joins the outing: every game seats them at the same frame.
+func _on_joined(run_number: int, seat: int, id: int, frame: int, provider: int) -> void:
+	if run_number != run_id or id == link.my_id or seat_ids[seat] >= 0:
+		return
+	seat_ids[seat] = id
+	left.erase(id)
+	var sheet := sheet_of(id)
+	seat_names[seat] = sheet.name
+	seat_levels[seat] = sheet.level
+	_stats[seat] = WorldGame.stats_of(sheet)
+	game.sit_at(frame, seat, _stats[seat])
+	session.join(seat, frame, provider == link.my_id)
+
+
+func _on_join_cancelled(run_number: int, seat: int, id: int) -> void:
+	if run_number != run_id:
+		return
+	if id == link.my_id:
+		called_off = true
+		return
+	if seat_ids[seat] == id:
+		seat_ids[seat] = -1
+	session.cancel_join(seat)
+
+
+## A piece of the game this newcomer is handed; with all of them the game is read and the session starts at the frame
+## the newcomer sits down at.
+func _on_state(index: int, count: int, text: String) -> void:
+	if ready or called_off:
+		return
+	if count != _piece_count:
+		_pieces.clear()
+		_piece_count = count
+	_pieces[index] = text
+	if _pieces.size() < count:
+		return
+	var parts: Array[String] = []
+	for k in count:
+		parts.append(_pieces[k])
+	if not game.unpack("".join(parts), _stats):
+		called_off = true
+		return
+	var present: Array = []
+	for k in seat_ids.size():
+		present.append(game.is_seated(k) or k == side)
+	session.begin_joined(join_frame, present)
+	ready = true
+	for gone in _early_lefts:
+		session.finish(gone.x, gone.y)
+	_early_lefts.clear()
 
 
 ## The party's players still out, this one included.

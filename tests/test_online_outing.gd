@@ -257,6 +257,7 @@ func _run() -> void:
 		test_the_gate_party_goes_out,
 		test_refusals,
 		test_the_party_plays_one_game,
+		test_a_player_joins_an_outing_under_way,
 		test_the_world_scene_plays_online,
 	]
 	for t in tests:
@@ -284,7 +285,8 @@ func test_the_gate_party_goes_out() -> void:
 		"the two at the gate go out, the one in the hall stays")
 	_check(WorldLink.is_world_setup(setup) and int(setup.level) == WorldGame.REGION_SCRAPMOOR, "it is a world outing")
 	_check(room.players[0].link.joinable_runs().is_empty() and room.players[0].link.joinable_arena_runs().is_empty(),
-		"nobody is offered to join it")
+		"the Gatekeeper and the Warden offer nothing to join")
+	_check(room.players[2].link.joinable_world_runs().size() == 1, "the gate offers the outing, two seats free")
 
 
 func test_refusals() -> void:
@@ -318,6 +320,43 @@ func test_the_party_plays_one_game() -> void:
 	_check(not party[0].descent.desynced() and not party[1].descent.desynced(), "the two who stayed still agree")
 	_check(party[0].descent.game.checksum() == party[1].descent.game.checksum() or
 		party[0].descent.session.frame != party[1].descent.session.frame, "and end in one state")
+
+
+func test_a_player_joins_an_outing_under_way() -> void:
+	var room := _room(3)
+	var late: Player = room.players[2]
+	room.standing[late] = _hall(0)
+	_tick(room.net, room.players, 6, room.standing)
+	var party := _go_out(room)
+	_check(party.size() == 2 and not party.has(late), "two go out, one stays")
+	if party.size() != 2:
+		return
+	_play(room.net, party, [late], room.standing, 150)
+	room.standing[late] = _gate(2)
+	_play(room.net, party, [late], room.standing, 10)
+	var open: Array = late.link.joinable_world_runs()
+	_check(open.size() == 1, "the gate shows a free seat to the one standing there: %s" % [late.link.runs])
+	if open.is_empty():
+		return
+	late.link.request_join(open[0])
+	_play(room.net, party, [late], room.standing, 6)
+	var told := {}
+	for start in late.starts:
+		if start.get("join_frame", -1) >= 0:
+			told = start
+	_check(not told.is_empty() and told.seat == 2, "the newcomer is told the frame and the seat: %s" % [told])
+	if told.is_empty():
+		return
+	late.descent = OnlineOuting.new(late.link, told, told.ids)
+	party.append(late)
+	_check(not late.descent.ready, "the newcomer waits for the game")
+	_play(room.net, party, [], {}, PLAY_TICKS + 300)
+	_check(late.descent.ready and not late.descent.called_off, "the game reached the newcomer")
+	for p in party:
+		var sess: PartySession = p.descent.session
+		_check(sess.desync_frame == -1, "%s's checksums agree (desync at %d, frame %d)" % [p.name, sess.desync_frame, sess.frame])
+		_check(sess.frame > PLAY_TICKS, "%s played on (frame %d)" % [p.name, sess.frame])
+	_check((late.descent.game as WorldGame).is_seated(2), "the newcomer sits in seat 2")
 
 
 ## The world scene on a party's game: it plays, the other player's game agrees, and walking out goes back to the Online

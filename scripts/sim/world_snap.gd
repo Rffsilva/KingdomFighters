@@ -21,6 +21,12 @@ static func write(obj: Object, state: Dictionary) -> void:
 		var current: Variant = obj.get(name)
 		if current is DungeonRng:
 			current._state = saved.rng
+		elif saved is Array and current is Array and current.is_typed():
+			# Text brings arrays back untyped: the object's own type is kept.
+			var copy: Array = current.duplicate()
+			copy.clear()
+			copy.append_array(saved)
+			obj.set(name, copy)
 		elif saved is Dictionary and saved.has("rng") and saved.size() == 1:
 			continue
 		else:
@@ -33,3 +39,13 @@ static func _copy(v: Variant) -> Variant:
 	if v is DungeonRng:
 		return {"rng": v._state}
 	return v
+
+
+## `state` (a read) without the objects it shares with the game (the runner a boss points at, the map), for text:
+## the receiving game has its own.
+static func plain(state: Dictionary) -> Dictionary:
+	var out := {}
+	for name in state:
+		if not state[name] is Object:
+			out[name] = state[name]
+	return out

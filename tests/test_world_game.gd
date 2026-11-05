@@ -21,6 +21,8 @@ func _init() -> void:
 		test_peers_agree_in_a_boss_yard,
 		test_a_player_who_leaves_ends_the_same_everywhere,
 		test_a_fallen_party_wakes_at_the_outpost,
+		test_a_newcomer_reads_the_game_and_agrees,
+		test_a_newcomer_in_a_boss_yard,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -255,3 +257,55 @@ func test_a_fallen_party_wakes_at_the_outpost() -> void:
 	var at: Vector2i = g.sim.fighters[0].pos / CombatSim.UNITS_PER_PX
 	_check(g.sim.fighters[0].status != FighterState.Status.KO and (at - g.map.spawn).length() < 400.0, "at the outpost")
 	_check(g.sim.fighters[3].status == FighterState.Status.KO, "the empty seat stays down")
+
+
+## A fourth player joins a party that is fighting: their game reads the packed game, sits down at the same tick, and
+## from then on it is the same as the party's.
+func _newcomer_agrees(camp: int) -> void:
+	_camp = camp
+	var host := _game()
+	for f in 240:
+		var values: Array[int] = []
+		for s in PLAYERS:
+			values.append(_truth(s, f, 2))
+		values.append(0)
+		host.step(_inputs(values))
+	_check(host.runner.alive_count() > 0, "camp %d should be awake" % camp)
+	var seat_stats := {}
+	for s in PLAYERS:
+		seat_stats[s] = WorldGame.stats_of(_sheets()[s])
+	var late := WorldGame.new(WorldRun.new(preload("res://data/world/regions/scrapmoor.tres"), 11, 5), [], PLAYERS)
+	var text := host.pack(host.save())
+	_check(late.unpack(text, seat_stats), "the newcomer reads the game")
+	_check(late.checksum() == host.checksum(), "camp %d: the read game is the party's" % camp)
+	var newcomer := WorldGame.stats_of(SurvivorCards.sample_character(&"wizard", 5))
+	var at := host.sim.tick + 3
+	host.sit_at(at, 3, newcomer)
+	late.sit_at(at, 3, newcomer)
+	for f in 200:
+		var values: Array[int] = []
+		for s in 4:
+			values.append(_script(s, f))
+		var inputs := _inputs(values)
+		host.step(inputs)
+		late.step(inputs)
+		if host.checksum() != late.checksum():
+			_check(false, "camp %d: the games parted %d ticks after the newcomer came" % [camp, f])
+			return
+	_check(host.is_seated(3) and late.is_seated(3), "the newcomer sits in seat 3")
+	_check(host.sim.fighters[3].status != FighterState.Status.KO or host.sim.tick > at, "the newcomer is in the game")
+
+
+func test_a_newcomer_reads_the_game_and_agrees() -> void:
+	_newcomer_agrees(0)
+
+
+func test_a_newcomer_in_a_boss_yard() -> void:
+	var boss := 0
+	var g := _game()
+	for k in g.map.camps.size():
+		if g.map.camps[k].has("boss"):
+			boss = k
+			break
+	_newcomer_agrees(boss)
+

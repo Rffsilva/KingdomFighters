@@ -30,12 +30,19 @@ func _init(server_state: ServerState, setup: Dictionary, party_ids: Array, playe
 			"in": true, "paid": false}
 
 
-func join(_seat: int, _id: int, _who: Dictionary, _at: int, _code: String) -> void:
-	pass
+## A player takes a seat in the outing under way: paid like the others, for what their own game says they made.
+func join(seat: int, id: int, who: Dictionary, _at: int, _code: String) -> void:
+	if seat < 0 or seat >= _seats.size():
+		return
+	_seats[seat] = {"id": id, "account": int(who.get("account", 0)), "slot": int(who.get("slot", -1)), "in": true, "paid": false}
+	if not ids.has(id):
+		ids.append(id)
 
 
-func cancel_join(_id: int) -> void:
-	pass
+func cancel_join(id: int) -> void:
+	for seat in _seats.size():
+		if _seats[seat].get("id", -1) == id and _seats[seat].get("in", false):
+			_seats[seat] = {}
 
 
 func receive(_from: int, _packet: String) -> void:
