@@ -129,6 +129,36 @@
 			"skill": "res://data/specials/trophies/bomb_lob_skill.tres"
 		},
 		{
+			"unit": "goblin_snaggle",
+			"name": "Snaggle the Pit Queen",
+			"race": "goblin",
+			"skill": "res://data/specials/trophies/mud_spit_skill.tres"
+		},
+		{
+			"unit": "goblin_fenwick",
+			"name": "Old Fenwick",
+			"race": "goblin",
+			"skill": "res://data/specials/trophies/net_shot_skill.tres"
+		},
+		{
+			"unit": "goblin_gutrot",
+			"name": "Gutrot the Cart Baron",
+			"race": "goblin",
+			"skill": "res://data/specials/trophies/gravy_splash_skill.tres"
+		},
+		{
+			"unit": "goblin_mazka",
+			"name": "Mazka Flamecaller",
+			"race": "goblin",
+			"skill": "res://data/specials/trophies/flame_ring_skill.tres"
+		},
+		{
+			"unit": "goblin_skrabba",
+			"name": "Skrabba, the Hoard Mother",
+			"race": "goblin",
+			"skill": "res://data/specials/trophies/mud_glob_skill.tres"
+		},
+		{
 			"unit": "skeleton_bone_king",
 			"name": "the Bone King",
 			"race": "skeleton",

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_7x6rd"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_boaxc"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_mj3yk"]
+
+[sub_resource type="Resource" id="Resource_b6bha"]
+script = ExtResource("2_boaxc")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("3_mj3yk")
+id = &"flame_ring_skill"
+display_name = "Ritual Ring"
+description = "You call a ring of ritual flame around you: it burns whoever it touches."
+startup = 18
+active = 6
+recovery = 19
+stamina_cost = 12
+damage = 8
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 14
+area_radius = 120
+own_scaling = SubResource("Resource_b6bha")
+is_special = true
+mana_cost = 35
+hit_status = ExtResource("1_7x6rd")
+trophy = true
+push_distance = 90
+push_frames = 10

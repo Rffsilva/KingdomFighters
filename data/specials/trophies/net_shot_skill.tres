@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="1_eg8tx"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_alsdj"]
+[ext_resource type="Resource" path="res://data/bosses/fenwick/net_shot_projectile.tres" id="3_nbsth"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_shl0e"]
+
+[sub_resource type="Resource" id="Resource_k05wv"]
+script = ExtResource("2_alsdj")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_shl0e")
+id = &"net_shot_skill"
+display_name = "Tinker's Net"
+description = "You fire a weighted net down the line: it roots whoever it hits."
+startup = 15
+active = 4
+recovery = 22
+stamina_cost = 12
+damage = 5
+hitstun = 20
+blockstun = 10
+poise = 2
+hitstop = 10
+own_scaling = SubResource("Resource_k05wv")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_nbsth")
+hit_status = ExtResource("1_eg8tx")
+trophy = true
