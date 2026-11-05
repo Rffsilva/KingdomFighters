@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [seed=N] [ticks=N] [size=WxH]
-## `place` is outpost, camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, or x,y (map pixels).
+## `place` is outpost, camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
 
 const WorldScene := preload("res://scripts/game/world.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -39,7 +39,10 @@ func _initialize() -> void:
 	AutoSettings.mark_asked()
 	DisplayServer.window_set_size(_size)
 	get_root().size = _size
-	WorldRun.current = WorldRun.new(WorldRun.REGIONS[0], _seed, 3)
+	if _place.begins_with("god"):
+		WorldRun.current = WorldRun.new(WorldRun.ARENA, _seed, 3)
+	else:
+		WorldRun.current = WorldRun.new(WorldRun.REGIONS[0], _seed, 3)
 	_scene = load("res://scenes/world.tscn").instantiate()
 	get_root().add_child(_scene)
 
@@ -54,6 +57,8 @@ func _spot() -> Vector2i:
 		"gate": return m.region_gate + Vector2i(0, 160)
 		"hoard": return m.hoard_gate + Vector2i(0, 160)
 		"brazier": return m.braziers[1] + Vector2i(0, 200)
+	if _place.begins_with("god"):
+		return Vector2i(0, -40)
 	if _place.begins_with("camp"):
 		return m.camps[int(_place.trim_prefix("camp"))].center + Vector2i(0, 420)
 	var xy := _place.split(",")
@@ -62,6 +67,10 @@ func _spot() -> Vector2i:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
+	if _place.begins_with("god") and _frames == 6:
+		# god1 .. god5: that phase of Skrabba's fight, its rest skipped.
+		var fight: SkrabbaFight = _scene.runner.god_fight()
+		fight._begin(int(_place.trim_prefix("god")), 1)
 	if _frames == 3:
 		_scene.sim.fighters[0].pos = _spot() * CombatSim.UNITS_PER_PX
 		_scene.view.center_on(_scene.sim.fighters[0].pos)

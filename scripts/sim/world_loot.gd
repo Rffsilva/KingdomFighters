@@ -23,6 +23,20 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 	return loot
 
 
+## The god's chest: a full dungeon chest with a boss's gear rolls (so a Rare is guaranteed) and the jewels'
+## Upgrade and Shuffle at double weight, the gold in full.
+static func god_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
+		seed_value: int, stats: FighterStats = null) -> ChestLoot:
+	var loot := ChestRoller.roll(config, pool, level, 0, archetype, seed_value, 0, true, stats)
+	var weights := ChestConfig.as_weights(config.jewel_row(level))
+	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
+		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100
+	var rng := DungeonRng.new(seed_value * 53 + 4099)
+	for i in region.boss_chest_jewels:
+		loot.jewels[rng.pick_weighted(weights)] += 1
+	return loot
+
+
 ## `b` added to `a`.
 static func add(a: ChestLoot, b: ChestLoot) -> void:
 	a.gear.append_array(b.gear)

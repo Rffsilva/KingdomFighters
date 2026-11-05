@@ -23,8 +23,14 @@ const Painter := preload("res://scripts/game/world_painter.gd")
 const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks of lying down before the party stands up at the outpost.
-const BOSS_NAMES := {&"snaggle": "Snaggle the Pit Queen", &"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron",
+const BOSS_NAMES := {&"skrabba": "Skrabba, the Hoard Mother", &"snaggle": "Snaggle the Pit Queen", &"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron",
 	&"mazka": "Mazka Flamecaller"}
+const PHASE_LINES: Array[String] = [
+	"1. The Offering: break the carts' wheels before she eats them.",
+	"2. The Pit Opens: stay on the planks, break the larvae.",
+	"3. Many Hands: break the hands and their patterns stop.",
+	"4. The Hoard: break the glinting plate. Coins make you Shiny.",
+	"5. The Heart of the Heap: stay in the ring of light while she sings."]
 const FALL_TICKS := 150
 ## Ticks after a use before the next counts, and after the scene opens.
 const USE_COOLDOWN := 20
@@ -217,7 +223,24 @@ func _read_events() -> void:
 				_say("A ritual fire goes out. %d burn." % e.left if e.left > 0 else "Every fire is out!")
 			"fire_relit":
 				_say("Mazka relights a fire!")
+			"god_beaten":
+				SoundPlayer.sfx(&"jingle_round_win")
+				_say("Skrabba, the Hoard Mother, is down. The goblins stop cheering. Her chest is open to you.")
+			"phase_rest":
+				_say("Phase %d. Catch your breath: everyone is healed." % e.phase)
+			"phase_start":
+				SoundPlayer.sfx(&"jingle_fight")
+				_say(PHASE_LINES[e.phase - 1])
+			"checkpoint":
+				_say("The whole party fell. Phase %d starts again. Retries left: %d." % [e.phase, e.retries])
+			"cart_eaten":
+				_say("She ate a cart (%d of 5)." % e.delivered)
+			"coin":
+				_say("Shiny! Your hits hurt more, but her slams hunt you.")
 			"fell":
+				if map.arena:
+					finish("failed")
+					return
 				_fall_ticks = FALL_TICKS
 				SoundPlayer.sfx(&"jingle_defeat")
 				_say("You fell...")
@@ -245,6 +268,10 @@ static func _camp_name(camp: Dictionary) -> String:
 ## A field boss fell: remember it on the character at once (a fall later does not undo it) and light its brazier.
 func _boss_beaten(id: StringName) -> void:
 	character.note_quest(WorldRun.boss_flag(id))
+	if map.arena:
+		# The god: the "Hoard Breaker" flag is kept; the message comes with `god_beaten`.
+		roster.save()
+		return
 	character.note_quest("world_bosses", runner.braziers_lit())
 	roster.save()
 	SoundPlayer.sfx(&"jingle_round_win")
@@ -265,7 +292,7 @@ func _find_prompt() -> String:
 	if runner.near(me, map.waypoint):
 		return "leave for the courtyard"
 	if runner.near(me, map.hoard_gate, 170):
-		return "look at the Hoard Gate"
+		return "enter the Hoard Gate" if runner.hoard_gate_open() else "look at the Hoard Gate"
 	for i in map.braziers.size():
 		if runner.near(me, map.braziers[i], 90):
 			return "look at the brazier"
@@ -286,8 +313,10 @@ func _use() -> void:
 	elif runner.near(me, map.waypoint):
 		finish("left")
 	elif runner.near(me, map.hoard_gate, 170):
-		_say("The Hoard Gate stands open. Something huge breathes beyond it. (The Hoard Mother's lair is not open yet.)"
-			if runner.hoard_gate_open() else "The Hoard Gate is barred. Light all four braziers at the outpost to open it.")
+		if runner.hoard_gate_open():
+			_enter_god()
+		else:
+			_say("The Hoard Gate is barred. Light all four braziers at the outpost to open it.")
 	elif _brazier_at() >= 0:
 		var boss: StringName = map.region.boss_camps[_brazier_at()]
 		_say("%s's brazier burns." % BOSS_NAMES[boss] if runner.beaten.has(boss) else "A cold brazier. It will burn when %s falls." % BOSS_NAMES[boss])
@@ -303,6 +332,13 @@ func _use() -> void:
 		_say("The road north is shut for now. The Graveyard lands are not open yet.")
 
 
+## Through the Hoard Gate: the outing is banked and the arena of the goblins' god opens.
+func _enter_god() -> void:
+	finish("left", false)
+	WorldRun.current = WorldRun.god_run(character)
+	open_scene.call(WorldRun.SCENE)
+
+
 func _brazier_at() -> int:
 	for i in map.braziers.size():
 		if runner.near(me, map.braziers[i], 90):
@@ -315,8 +351,13 @@ func _open_chest(k: int) -> void:
 	if not runner.open_chest(k):
 		return
 	var camp: Dictionary = map.camps[k]
-	var loot := WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
-		run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"))
+	var loot: ChestLoot
+	if camp.has("god"):
+		loot = WorldLoot.god_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
+			run.seed_value, character.fighter_stats())
+	else:
+		loot = WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
+			run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"))
 	var result := account.receive(loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	WorldLoot.add(loot_total, loot)
@@ -420,6 +461,8 @@ func finish(result: String, go_home := true) -> void:
 	loot_total.gold += sim.gold
 	result_total.gold += sim.gold
 	var note := "The Scrapmoor: %d of %d camps cleared, %d kills." % [runner.cleared_count(), map.camps.size(), runner.kills]
+	if map.arena:
+		note = "The Great Midden: " + ("Skrabba is down." if runner.beaten.has(&"skrabba") else "the Hoard Mother still stands.")
 	if not runner.chests_opened.is_empty() or sim.gold > 0 or xp_banked > 0:
 		var lesson := view.coach.lesson() if ViewSettings.hints_enabled() else ""
 		if runner.chests_opened.is_empty():
