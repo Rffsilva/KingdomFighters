@@ -5,6 +5,8 @@ description: Make an icon for Kingdom Fighters the way the game already does it:
 
 # Create an icon
 
+**Look rules first:** read [art-bible](../art-bible/SKILL.md) (what never changes, where the look is set, the art revamp's status) before making art, and run [art-audit](../art-audit/SKILL.md) and the [look-book](../look-book/SKILL.md) scenes it shows up in before calling it done.
+
 Icons are **made from data or from the item's model, never drawn twice and never baked with their frame**; the game finds one by the item's id and draws the frame around it, so rarity, tier, +level and gems can change without regenerating anything. The system and every stage are in [item-icons.md](../../../docs/design/item-icons.md): read it first. Style: [art-style.md](../../../docs/design/art-style.md#ui). Modeling basics are the [create-sprite](../create-sprite/SKILL.md) skill (same `tools/lowpoly/mesh.py`). Menus that show icons follow [create-ui](../create-ui/SKILL.md).
 
 Rules for every icon: **made from data or the model so new content gets one automatically; framed by the game; the name stays one hover or one focus away; icons never replace the numbers that decide a choice, they sit next to them.**

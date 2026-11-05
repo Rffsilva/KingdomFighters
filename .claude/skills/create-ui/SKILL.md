@@ -5,6 +5,8 @@ description: Build or restyle any Kingdom Fighters UI (a menu, NPC window, HUD e
 
 # Create UI
 
+**Look rules first:** read [art-bible](../art-bible/SKILL.md) (what never changes, where the look is set, the art revamp's status) before making art, and run [art-audit](../art-audit/SKILL.md) and the [look-book](../look-book/SKILL.md) scenes it shows up in before calling it done.
+
 Ricardo wants the game's UI built the way the game already builds it: **reuse an existing screen first, copy its shape second, invent last**. This skill is the look and the structure. **How a menu behaves on a pad** (default focus, A / B / Start, grid navigation, nested pickers, typing dialogs, pad pitfalls) is the [controller-menus](../controller-menus/SKILL.md) skill: read it, follow it, don't repeat it here. Icons on tiles are [create-icon](../create-icon/SKILL.md). Look rules: [art-style.md](../../../docs/design/art-style.md#ui) and the palette above it. Controls: [controls.md](../../../docs/design/controls.md#menu-navigation-built-2026-10-25). Run [add-anything](../add-anything/SKILL.md) (step 8 especially) before you call it done.
 
 ## Look
