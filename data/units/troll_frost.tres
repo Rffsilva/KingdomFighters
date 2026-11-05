@@ -35,6 +35,7 @@ can_dodge = false
 uses_skills = true
 has_mana = false
 has_super_gauge = false
+chill_freezes = true
 helm = ExtResource("2_r")
 gloves = ExtResource("3_r")
 chest = ExtResource("4_r")

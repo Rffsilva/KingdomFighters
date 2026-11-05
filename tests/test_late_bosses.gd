@@ -37,6 +37,7 @@ func _init() -> void:
 	_test_dukar_crashes_into_a_wall()
 	_test_blood_moon_and_totems()
 	_test_the_trolls_rain()
+	_test_doubles_chill_and_the_rest()
 	if _failures.is_empty():
 		print("test_late_bosses: all passed")
 		quit(0)
@@ -287,3 +288,29 @@ func _test_the_trolls_rain() -> void:
 		sim.step(inputs)
 		bombs = maxi(bombs, sim.projectiles.size())
 	_check(bombs >= 6, "Rockfall drops six boulders (saw %d)" % bombs)
+
+
+func _test_doubles_chill_and_the_rest() -> void:
+	var dbl := _unit(&"ash_double")
+	_check(dbl.death_burst_radius > 0, "Vexara's ash doubles burst when they fall")
+	var sim := _sim_with(&"demon_ashwitch")
+	var d := sim.add_fighter(_stats(&"demon_ashwitch"), Vector2i(-250, 0), 0)
+	sim.fighters[d].stats.unit = dbl
+	sim.fighters[d].stats.team = 2
+	var hp := sim.fighters[0].health_milli
+	sim.fighters[d].health_milli = 0
+	sim._check_ko(sim.fighters[d], d)
+	_check(sim.fighters[0].health_milli < hp, "and hurt whoever stands next to them")
+	var fg := _unit(&"troll_frost")
+	_check(fg.chill_freezes, "Frostgrim's third chill freezes")
+	var s2 := _sim_with(&"troll_frost")
+	var me := s2.fighters[0]
+	var slowed: BuffData = load("res://data/statuses/slowed.tres")
+	for k in 3:
+		var before := me.status_effect
+		s2.apply_status(me, slowed)
+		s2._chill_stack(me, null, 0)
+	_check(me.frozen_ticks > 0, "the third chill freezes a player")
+	_check(_unit(&"dragonkin_wyrm").specials.back().invulnerable_frames > 0, "the Elder Wyrm is untargetable while he flies")
+	var lash: ActionData = load("res://data/bosses/malphas/chain_lash.tres")
+	_check(lash.push_distance < 0, "Malphas's Chain Lash drags you to him")

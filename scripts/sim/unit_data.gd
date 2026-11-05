@@ -93,3 +93,17 @@ func uses_all_attacks() -> bool:
 ## A boss that guards (ActionData.guard_cut_percent) turns the projectiles that hit its guard round, back at
 ## whoever fired them, for this percent of their damage (0: it just blocks them). The Grave Knight's Shield Wall.
 @export var reflect_percent := 0
+
+## A boss that keeps a buff only while one of its banner bearers lives (the first soldier of unit type `grunt` on its
+## team after it calls them): the buff goes when the bearer falls, and the next soldier takes up the banner.
+## Gruk's Rallied.
+@export var banner_buff: BuffData
+
+## A unit that bursts when it is defeated: every fighter hostile to it within this many pixels takes this much damage
+## (0: no burst). Vexara's ash doubles.
+@export var death_burst_radius := 0
+@export var death_burst_damage := 0
+
+## A boss whose hits that slow stack chills on a target: the third chill freezes it solid (rooted) for a moment.
+## Frostgrim.
+@export var chill_freezes := false

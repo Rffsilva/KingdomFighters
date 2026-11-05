@@ -21,6 +21,7 @@ static func step(sim: CombatSim, index: int) -> void:
 	_start_phases(sim, index, f, unit)
 	_order_queue(f)
 	_feed_ward(sim, f, unit)
+	_banner(sim, index, f, unit)
 
 
 ## Phases start once the Health falls to their percent; every one crossed
@@ -60,3 +61,26 @@ static func _feed_ward(sim: CombatSim, f: FighterState, unit: UnitData) -> void:
 		return
 	var gain := n * unit.ward_gain_per_second * 1000 / CombatSim.TICKS_PER_SECOND
 	f.barrier_milli = mini(unit.ward_max * 1000, f.barrier_milli + gain)
+
+
+## The banner: the boss keeps its banner buff only while a bearer lives. A bearer is the first living soldier of unit
+## type `grunt` on its team; when it falls the next takes the banner, and with none the buff goes.
+static func _banner(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.banner_buff == null:
+		return
+	if f.banner_index >= 0 and (f.banner_index >= sim.fighters.size() or sim.fighters[f.banner_index].status == FighterState.Status.KO):
+		f.banner_index = -1
+	if f.banner_index < 0:
+		for j in sim.fighters.size():
+			var o := sim.fighters[j]
+			if (o != f and o.status != FighterState.Status.KO and o.stats.team == f.stats.team and o.stats.unit != null
+					and o.stats.unit.id == &"grunt"):
+				f.banner_index = j
+				sim.events.append({"type": "banner_bearer", "target": j, "boss": index})
+				break
+	if f.banner_index >= 0:
+		if f.buff != unit.banner_buff or f.buff_ticks < 5:
+			sim.apply_buff(f, unit.banner_buff)
+	elif f.buff == unit.banner_buff:
+		f.buff = null
+		f.buff_ticks = 0

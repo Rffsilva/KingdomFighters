@@ -43,6 +43,10 @@ extends Resource
 @export var form_moves: WeaponData
 ## Damage of the form's moves, in percent (120 = 20% more).
 @export var form_damage_percent := 100
+## Damage taken, in percent (60 = 40% less), and a shell that cracks: once the wearer has taken this percent of its max
+## Health in damage the buff ends. Mogrash's Stoneskin.
+@export var damage_taken_percent := 100
+@export var crack_percent := 0
 
 
 func is_form() -> bool:

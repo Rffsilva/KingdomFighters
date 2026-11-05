@@ -166,6 +166,7 @@ def unit(id, title, desc, category, **kw):
     phases = kw.pop("phases", [])
     ward = kw.pop("ward_unit", None)
     rise = kw.pop("rise_action", None)
+    banner = kw.pop("banner_buff", None)
     for k, v in kw.items():
         r.set(k, v)
     if ward:
@@ -177,6 +178,8 @@ def unit(id, title, desc, category, **kw):
         r.ref("weapon", weapon_path)
     if rise:
         r.ref("rise_action", rise)
+    if banner:
+        r.ref("banner_buff", banner)
     r.refs("specials", "res://scripts/sim/action_data.gd", specials)
     if ai_path:
         r.ref("ai", ai_path)
@@ -235,9 +238,9 @@ def warlord():
                       action_speed_percent=110)
     drum = action(
         d + "war_drum.tres", "war_drum", "War Drum",
-        "Beats the war drum: grunts run in from the walls and the horde fights harder while it lives.",
+        "Beats the war drum: grunts run in, one carries his banner. While the bearer lives Gruk is Rallied: break the bearer.",
         startup=80, active=6, recovery=50, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="grunt", summon_count=3, self_buff=rally_buff, **TELEGRAPH)
+        summon_unit="grunt", summon_count=3, **TELEGRAPH)
     bloodied_buff = buff(d + "bloodied_buff.tres", "bloodied", "Bloodied", duration=3600,
                          move_speed_percent=120, action_speed_percent=130)
     roar = action(
@@ -261,7 +264,7 @@ def warlord():
          2, health_percent=1000, damage_percent=100, speed_percent=70, size_percent=200, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=cleaver, specials=[crusher, charge, drum], ai=profile, phases=phases)
+         gear=gear, weapon=cleaver, specials=[crusher, charge, drum], ai=profile, phases=phases, banner_buff=rally_buff)
 
 
 # --- The Hexmaster: Zhog -----------------------------------------------------

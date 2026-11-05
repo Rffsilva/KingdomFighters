@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"ash_doubles": &"fire",
 &"dragonstorm": &"fire",
 &"ember_floor": &"fire",
 &"frost_crystals": &"ice",
