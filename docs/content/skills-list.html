@@ -69,8 +69,8 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 48 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
-    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
+    <p class="lede">The 53 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a></nav>
   </header>
   <div class="filter">
     <input id="q" type="search" placeholder="Filter by name, archetype, weapon or keyword" aria-label="Filter skills">
@@ -268,6 +268,37 @@
   <div class="head"><code>create-icon</code></div>
   <p class="what">Make an icon for Kingdom Fighters the way the game already does it: a glyph or item model rendered to art/icons/ by tools/gen_item_icons.py, framed and recolored by the game (rarity rim, tier diamonds, +level, sockets, damage-type shader), found by id with a test that fails if it is missing. Covers weapon, armor, Skill, gem, jewel, potion, status, buff, menu, rank and archetype icons.</p>
   <p class="when"><b>Use when</b> A new item, Skill, gem, status, buff, menu entry or anything shown as a tile or chip needs an icon, or an icon looks wrong, even if the user only says &quot;it needs a picture&quot;.</p>
+</li>
+  </ul>
+</section>
+<section id="art-revamp">
+  <h2>Art revamp <span class="count">5</span></h2>
+  <p class="blurb">The look&#x27;s rules, fixed before and after shots, automatic checks, trying a new look and rolling it out (started 2026-11-05).</p>
+  <ul class="list">
+<li class="skill" data-hay="art-bible the rules of kingdom fighters&#x27; look in one place - what never changes, where each part of the look is set (renderer, palettes, painters, rig), the current look per asset family with its known problems, and the art revamp&#x27;s priorities and status. read it before making or changing any sprite, animation, area, effect, icon or ui art, and update it when ricardo decides something about the look. ">
+  <div class="head"><code>art-bible</code></div>
+  <p class="what">The rules of Kingdom Fighters&#x27; look in one place - what never changes, where each part of the look is set (renderer, palettes, painters, rig), the current look per asset family with its known problems, and the art revamp&#x27;s priorities and status. Read it before making or changing any sprite, animation, area, effect, icon or UI art, and update it when Ricardo decides something about the look.</p>
+  
+</li>
+<li class="skill" data-hay="look-book shoots the same fixed scenes of kingdom fighters (every area and dungeon theme, the scrapmoor, the courtyard, and animation strips of the main weapon classes) with tools/look_book.py, makes before and after sheets, and shows them to ricardo. an art, animation, area or effect change needs judging, before and after it, and at the start of any art revamp step.">
+  <div class="head"><code>look-book</code></div>
+  <p class="what">Shoots the same fixed scenes of Kingdom Fighters (every area and dungeon theme, the Scrapmoor, the courtyard, and animation strips of the main weapon classes) with tools/look_book.py, makes before and after sheets, and shows them to Ricardo.</p>
+  <p class="when"><b>Use when</b> An art, animation, area or effect change needs judging, before and after it, and at the start of any art revamp step.</p>
+</li>
+<li class="skill" data-hay="art-audit runs tools/art_audit.py on kingdom fighters art - sprite checks (every facing drawn, no empty layers, one canvas size per part, the web size budget) and per-scene numbers from a look book (flat fill share, tile repetition, saturation, value range) - and reads the results. use before calling any sprite, area, effect or restyle change done, and to compare two look books by numbers. ">
+  <div class="head"><code>art-audit</code></div>
+  <p class="what">Runs tools/art_audit.py on Kingdom Fighters art - sprite checks (every facing drawn, no empty layers, one canvas size per part, the web size budget) and per-scene numbers from a look book (flat fill share, tile repetition, saturation, value range) - and reads the results. Use before calling any sprite, area, effect or restyle change done, and to compare two look books by numbers.</p>
+  
+</li>
+<li class="skill" data-hay="style-frames tries a candidate look for kingdom fighters without changing the game - on a throwaway worktree, change the look&#x27;s levers (renderer, palettes, area painters, animation rig), regenerate, shoot the same look book scenes, and lay the candidates side by side with the baseline for ricardo to pick. a new direction for the art, an area or the animation is being chosen, or ricardo asks &quot;what if it looked like x&quot;.">
+  <div class="head"><code>style-frames</code></div>
+  <p class="what">Tries a candidate look for Kingdom Fighters without changing the game - on a throwaway worktree, change the look&#x27;s levers (renderer, palettes, area painters, animation rig), regenerate, shoot the same look book scenes, and lay the candidates side by side with the baseline for Ricardo to pick.</p>
+  <p class="when"><b>Use when</b> A new direction for the art, an area or the animation is being chosen, or Ricardo asks &quot;what if it looked like X&quot;.</p>
+</li>
+<li class="skill" data-hay="restyle-pass the steps for moving one family of kingdom fighters art (fighter animation, one area or dungeon theme, terrain and props, effects, icons, ui, weapons, armor, races, bosses) into the chosen look once a direction is picked - change the levers, regenerate, shoot before and after, audit, fix outliers, update the docs and art bible, one pr per family. use for every art revamp rollout step after the style frames are picked. ">
+  <div class="head"><code>restyle-pass</code></div>
+  <p class="what">The steps for moving one family of Kingdom Fighters art (fighter animation, one area or dungeon theme, terrain and props, effects, icons, UI, weapons, armor, races, bosses) into the chosen look once a direction is picked - change the levers, regenerate, shoot before and after, audit, fix outliers, update the docs and art bible, one PR per family. Use for every art revamp rollout step after the style frames are picked.</p>
+  
 </li>
   </ul>
 </section>

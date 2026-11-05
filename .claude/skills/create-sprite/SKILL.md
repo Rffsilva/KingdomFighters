@@ -5,6 +5,8 @@ description: Make sprites for Kingdom Fighters in the game's own pipeline: low-p
 
 # Create a sprite
 
+**Look rules first:** read [art-bible](../art-bible/SKILL.md) (what never changes, where the look is set, the art revamp's status) before making art, and run [art-audit](../art-audit/SKILL.md) and the [look-book](../look-book/SKILL.md) scenes it shows up in before calling it done.
+
 The whole game is **sprite based**: every sprite is a small **3D model rendered flat-shaded to PNGs by our own Python tools**, never a hand drawing, never live 3D, never a flat shape in a painter (Ricardo, 2026-10-26: 8 directions, not 360, movement and aiming deterministic for rollback). Outside tools (SpriteCook, Mojulo, AI image makers) are not part of the pipeline; a model made elsewhere is rebuilt here. Style rules: [art-style.md](../../../docs/design/art-style.md) ("The rules in short"); sprite structure and file names: [art.md](../../../docs/design/art.md#art-files).
 
 Run [add-anything](../add-anything/SKILL.md) before calling it done. Icons of the new thing are the [create-icon](../create-icon/SKILL.md) skill; weapons and armor have their own `create-*` skills, which point back here for the art.

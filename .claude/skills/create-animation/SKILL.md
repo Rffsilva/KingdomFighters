@@ -5,6 +5,8 @@ description: Animate Kingdom Fighters fighters so how they hold and use gear mak
 
 # Create animation
 
+**Look rules first:** read [art-bible](../art-bible/SKILL.md) (what never changes, where the look is set, the art revamp's status) before making art, and run [art-audit](../art-audit/SKILL.md) and the [look-book](../look-book/SKILL.md) scenes it shows up in before calling it done.
+
 Ricardo's complaint (2026-10-26): how characters **hold** items and **use** them sometimes makes no sense. This skill is the rules for fixing that and for not adding more of it. It is about **art and animation only**: it never touches frame data (startup, active and recovery come from the action's data, [combat.md](../../../docs/design/combat.md)) and never changes a hitbox. Models and the weapon sprites themselves are [create-sprite](../create-sprite/SKILL.md); icons are [create-icon](../create-icon/SKILL.md). Run [add-anything](../add-anything/SKILL.md) before calling anything done.
 
 ## How a fighter is animated (read this first)
