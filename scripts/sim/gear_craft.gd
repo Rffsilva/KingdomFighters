@@ -8,6 +8,9 @@ extends RefCounted
 ## ArmorData copy (GearInstance): both carry `rarity` and `gems`. The jewel is
 ## spent when it works. The dice come from `seed_value`, so a test can fix them.
 
+## The top rarity a Jewel of Upgrade can reach (Rare); Unique pieces are never crafted.
+const RARE := 2
+
 enum Result { OK, NO_JEWEL, MAXED, NO_ROOM, BAD_INDEX }
 
 const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
@@ -38,7 +41,7 @@ static func free_kinds(piece) -> Array[int]:
 
 
 func can_upgrade(piece) -> Result:
-	if int(piece.rarity) >= TABLE.slots_by_rarity.size() - 1:
+	if int(piece.rarity) >= RARE:
 		return Result.MAXED
 	if chest.jewels[ChestLoot.Jewel.UPGRADE] <= 0:
 		return Result.NO_JEWEL
