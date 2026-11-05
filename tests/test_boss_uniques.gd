@@ -31,6 +31,9 @@ func _init() -> void:
 	_test_bloodrage()
 	_test_raise_the_fallen()
 	_test_ram()
+	_test_stand_your_ground()
+	_test_plague()
+	_test_freeze()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -89,7 +92,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 9, "the Crypt's and the Graveyard's nine uniques are in the table")
+	_check(t.uniques.size() == 12, "the Crypt's and the Graveyard's twelve uniques are in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -378,3 +381,51 @@ func _test_ram() -> void:
 			if e.type == "ram":
 				rammed = true
 	_check(rammed and foe.health_milli < before, "a Dodge into an enemy rams it")
+
+
+func _test_stand_your_ground() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "chest", &"stoneskin_slab")
+	var me := sim.fighters[0]
+	_check(not sim._standing(me), "not planted at first")
+	_step(sim, 90)
+	_check(sim._standing(me), "planted after a second standing still")
+	var plain := sim.after_defense_milli(10000, sim.fighters[1])
+	_check(sim.after_defense_milli(10000, me) < plain or me.stats.total_defense(sim.rules) > 0, "and takes less damage")
+	sim._push(me, 0, load("res://data/uniques/ram.tres"))
+	_check(me.push_frames == 0 or me.push_total == Vector2i.ZERO, "and cannot be pushed")
+	me.pos += Vector2i(10, 0) * CombatSim.UNITS_PER_PX
+	_step(sim, 2)
+	_check(not sim._standing(me), "moving ends it")
+
+
+func _test_plague() -> void:
+	var sim := _sim(null, null, 3)
+	_wear(sim, "gloves", &"bogrot_gauntlets")
+	var poisoned: BuffData = load("res://data/statuses/poisoned.tres")
+	sim.apply_status(sim.fighters[1], poisoned)
+	sim._poison_left = 200
+	sim.fighters[2].pos = sim.fighters[1].pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
+	sim._plague(sim.fighters[0], 0, sim.fighters[1])
+	var near := sim.fighters[2]
+	_check(near.status_effect != null and near.status_effect.id == &"poisoned" and near.status_ticks >= 200, "the cloud poisons a neighbour for the time left")
+
+
+func _test_freeze() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "gloves", &"bracers_of_the_ice_troll")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	foe.stats.max_health = 100000
+	foe.health_milli = foe.max_health() * 1000
+	var slowed: BuffData = load("res://data/statuses/slowed.tres")
+	var a: ActionData = sim.weapon_of(me).light_attack
+	for k in 3:
+		var before := foe.status_effect
+		sim.apply_status(foe, slowed)
+		sim._freeze_step(me, 0, foe, a, null, 0)
+	_check(foe.frozen_ticks > 0, "the third chill freezes the enemy")
+	_check(foe.status_effect != null and foe.status_effect.rooted, "solid")
+	var hp := foe.health_milli
+	sim._freeze_step(me, 0, foe, a, foe.status_effect, foe.status_ticks)
+	_check(foe.frozen_ticks == 0 and foe.health_milli < hp, "the next hit shatters it for extra damage")

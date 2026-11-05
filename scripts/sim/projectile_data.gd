@@ -61,3 +61,9 @@ enum Motion { STRAIGHT, ORBIT, SEEK }
 ## black hole, a poison cloud) that pulses on everyone standing in it.
 func hits_everyone() -> bool:
 	return pierce or (speed == 0 and max_hits > 1 and motion == Motion.STRAIGHT and not familiar)
+
+## A rain: the projectile falls `rain_count` times when its action fires, once on each hostile fighter (in turn)
+## and the rest at random spots within `rain_radius` px of the user (0: just one, in front). Mogrash's Rockfall,
+## Murkgut's bog pools, Frostgrim's ice spikes.
+@export var rain_count := 0
+@export var rain_radius := 0

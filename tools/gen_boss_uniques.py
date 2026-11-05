@@ -45,6 +45,15 @@ UNIQUES = [
     ("siegebreaker_greaves", "Siegebreaker Greaves", "orc_siegebreaker", "crusader", "data/armor/templar/templar_greaves.tres",
      "armor", "ram", [200, 100, 2], [F, T, F],
      "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. A boss takes the damage but is not moved."),
+    ("stoneskin_slab", "Stoneskin Slab", "troll_mountain", "cleric", "data/armor/hierophant/hierophant_chest.tres",
+     "armor", "stand_ground", [1, 30], [F, T],
+     "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or staggered and take %d%% less damage until you move."),
+    ("bogrot_gauntlets", "Bogrot Gauntlets", "troll_bog", "assassin", "data/armor/frostfang/frostfang_gloves.tres",
+     "armor", "plague", [150], [T],
+     "Plague: when a poisoned enemy you defeat dies, it bursts into a cloud (%d px) that poisons everyone near it for the time it had left."),
+    ("bracers_of_the_ice_troll", "Bracers of the Ice Troll", "troll_frost", "assassin", "data/armor/frostfang/frostfang_gloves.tres",
+     "armor", "freeze", [6, 2, 25, 100], [F, F, T, F],
+     "Freeze: your third chill on an enemy within %d seconds freezes it solid for %d seconds; the next hit shatters the ice for %d%% more damage and a %d px ring of chill. A boss is not frozen: the third chill shatters on the spot."),
 ]
 
 
@@ -77,6 +86,17 @@ def piece(uid, name, base_file, kind):
 
 
 def statics():
+    write("data/uniques/freeze_root.tres", """[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"frozen"
+display_name = "Frozen"
+duration = 120
+rooted = true
+""")
     write("data/uniques/ram.tres", """[gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]

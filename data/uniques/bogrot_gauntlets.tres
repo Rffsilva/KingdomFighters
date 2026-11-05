@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bogrot_gauntlets"
+unique_id = &"bogrot_gauntlets"
+rarity = 3
+art_id = &"frostfang_gloves"
+display_name = "Bogrot Gauntlets"
+slot = 1
+armor_type = 8
+requirement = 30
+tier = 3
+barrier = 12
+glancing_percent = 2
+weight = 1
+scaling = 25

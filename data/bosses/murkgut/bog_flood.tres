@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/bog_pool_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bog_flood"
+display_name = "Bog Flood"
+description = "Stamps in the muck: pools of poisonous bog open under you and across the room, and they stay."
+kind = 0
+startup = 70
+active = 4
+recovery = 60
+damage = 12
+hitstun = 10
+blockstun = 6
+poise = 0
+hitstop = 6
+is_special = true
+mana_cost = 0
+telegraphed = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

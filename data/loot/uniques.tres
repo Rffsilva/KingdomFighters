@@ -11,6 +11,9 @@
 [ext_resource type="Resource" path="res://data/uniques/throks_bloodmaul.tres" id="p6"]
 [ext_resource type="Resource" path="res://data/uniques/bonecallers_skullmask.tres" id="p7"]
 [ext_resource type="Resource" path="res://data/uniques/siegebreaker_greaves.tres" id="p8"]
+[ext_resource type="Resource" path="res://data/uniques/stoneskin_slab.tres" id="p9"]
+[ext_resource type="Resource" path="res://data/uniques/bogrot_gauntlets.tres" id="p10"]
+[ext_resource type="Resource" path="res://data/uniques/bracers_of_the_ice_troll.tres" id="p11"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -120,9 +123,45 @@ values = Array[int]([200, 100, 2])
 grows = Array[bool]([false, true, false])
 text = "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. A boss takes the damage but is not moved."
 
+[sub_resource type="Resource" id="Unique_9"]
+script = ExtResource("2_data")
+id = &"stoneskin_slab"
+display_name = "Stoneskin Slab"
+boss = &"troll_mountain"
+archetype = &"cleric"
+piece = ExtResource("p9")
+effect = &"stand_ground"
+values = Array[int]([1, 30])
+grows = Array[bool]([false, true])
+text = "Stand Your Ground: after standing still for %d seconds (no move, no attack) you cannot be pushed or staggered and take %d%% less damage until you move."
+
+[sub_resource type="Resource" id="Unique_10"]
+script = ExtResource("2_data")
+id = &"bogrot_gauntlets"
+display_name = "Bogrot Gauntlets"
+boss = &"troll_bog"
+archetype = &"assassin"
+piece = ExtResource("p10")
+effect = &"plague"
+values = Array[int]([150])
+grows = Array[bool]([true])
+text = "Plague: when a poisoned enemy you defeat dies, it bursts into a cloud (%d px) that poisons everyone near it for the time it had left."
+
+[sub_resource type="Resource" id="Unique_11"]
+script = ExtResource("2_data")
+id = &"bracers_of_the_ice_troll"
+display_name = "Bracers of the Ice Troll"
+boss = &"troll_frost"
+archetype = &"assassin"
+piece = ExtResource("p11")
+effect = &"freeze"
+values = Array[int]([6, 2, 25, 100])
+grows = Array[bool]([false, false, true, false])
+text = "Freeze: your third chill on an enemy within %d seconds freezes it solid for %d seconds; the next hit shatters the ice for %d%% more damage and a %d px ring of chill. A boss is not frozen: the third chill shatters on the spot."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

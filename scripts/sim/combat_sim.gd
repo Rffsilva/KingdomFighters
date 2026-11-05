@@ -1164,7 +1164,7 @@ func _resolve_hits() -> void:
 		if not r.melee and a.projectile != null and a.projectile.familiar:
 			poise_damage = poise_damage * config.familiar_poise_percent / 100
 		# A boss is never staggered or interrupted by a hit, whatever its poise.
-		var flinches: bool = not BossRules.is_boss(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
+		var flinches: bool = not BossRules.is_boss(t) and not _standing(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
 		# Hyperarmor (the Barbarian's unique): the action goes on through the hit,
 		# its user never flinches and takes less damage.
 		var hyper := hyperarmor_of(t)
@@ -1348,6 +1348,8 @@ func _resolve_hits() -> void:
 			t.hex_owner = r.attacker
 			t.hex_percent = a.hex_ward_percent
 			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
+		var chill_before := t.status_effect
+		var chill_ticks_before := t.status_ticks
 		if a.hit_status and t.health_milli > 0:
 			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
@@ -1358,6 +1360,8 @@ func _resolve_hits() -> void:
 				var chance := attack_gem(f, a, STATUS_GEMS[k][0])
 				if chance > 0 and roll_percent() < chance:
 					apply_status(t, STATUS_GEMS[k][1])
+		if f.unique_mask & Uniques.bit(Uniques.FREEZE) and hostile(f, t) and t.health_milli > 0:
+			_freeze_step(f, r.attacker, t, a, chill_before, chill_ticks_before)
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
 		if r.melee and f != t and f.status != FighterState.Status.KO:
 			var thorns := t.stats.armor_gem(GemData.Effect.ADD_THORNS)
@@ -1365,6 +1369,7 @@ func _resolve_hits() -> void:
 				_take_damage(f, thorns * 1000)
 				events.append({"type": "thorns", "attacker": r.attacker, "target": r.target, "damage": thorns})
 				_check_ko(f, r.attacker)
+		_poison_left = t.status_ticks if t.status_effect != null and t.status_effect.id == &"poisoned" else 0
 		_check_ko(t, r.target)
 		if f.unique_mask & Uniques.bit(Uniques.BLOODRAGE) and not a.is_special and hostile(f, t) \
 				and f.health_milli * 100 < f.max_health() * 1000 * 30 and f.status != FighterState.Status.KO:
@@ -1382,6 +1387,8 @@ const BOMB_ACTION: ActionData = preload("res://data/uniques/bombardment_bomb.tre
 ## Wearer `f` (fighter `index`) just defeated `t`: Crown of Nails counts the kill, Helm of
 ## Bombardment leaves a bomb where it fell (`chain` bombs deep).
 func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> void:
+	if f.unique_mask & Uniques.bit(Uniques.PLAGUE) and _poison_left > 0:
+		_plague(f, index, t)
 	if f.unique_mask & Uniques.bit(Uniques.RAISE_FALLEN) and t.thrall_ticks == 0:
 		_raise_thrall(f, index, t)
 	if f.unique_mask & Uniques.bit(Uniques.RALLY):
@@ -1415,6 +1422,77 @@ func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> v
 		p.chain = chain + 1
 		projectiles.append(p)
 		events.append({"type": "bomb_dropped", "owner": index, "pos": p.pos})
+
+
+const POISONED: BuffData = preload("res://data/statuses/poisoned.tres")
+const SLOWED: BuffData = preload("res://data/statuses/slowed.tres")
+const FREEZE_ROOT: BuffData = preload("res://data/uniques/freeze_root.tres")
+## Frames of poison the enemy just defeated had left (set before the defeat clears it), for Bogrot Gauntlets.
+var _poison_left := 0
+
+
+## Whether `t` has stood still long enough for Stoneskin Slab to hold it: no push, no flinch, less damage.
+func _standing(t: FighterState) -> bool:
+	return t.unique_mask & Uniques.bit(Uniques.STAND_GROUND) != 0 and \
+		t.still_ticks >= Uniques.value(t.stats, Uniques.STAND_GROUND, 0) * TICKS_PER_SECOND
+
+
+## Bogrot Gauntlets: the poisoned enemy `t` the wearer defeated bursts into a cloud that poisons everyone near it
+## for the time it had left.
+func _plague(f: FighterState, index: int, t: FighterState) -> void:
+	var reach := Uniques.value(f.stats, Uniques.PLAGUE, 0) * UNITS_PER_PX
+	for j in fighters.size():
+		var e := fighters[j]
+		if e == t or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+			continue
+		var d := e.pos - t.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		apply_status(e, POISONED)
+		e.status_ticks = maxi(e.status_ticks, _poison_left)
+	events.append({"type": "plague", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.PLAGUE, 0)})
+
+
+## Bracers of the Ice Troll, after a hit of the wearer `f` on `t`: a new chill counts (three within the window
+## freeze it solid; a boss shatters at once); a hit on a frozen enemy shatters the ice for extra damage and a ring
+## of chill.
+func _freeze_step(f: FighterState, index: int, t: FighterState, a: ActionData, before: BuffData, before_ticks: int) -> void:
+	var chilled := t.status_effect != null and t.status_effect.id == &"slowed" and (t.status_effect != before or t.status_ticks > before_ticks)
+	if t.frozen_ticks > 0 and not chilled:
+		_shatter(f, index, t, a)
+		return
+	if not chilled:
+		return
+	t.chill_count = t.chill_count + 1 if t.chill_ticks > 0 else 1
+	t.chill_ticks = Uniques.value(f.stats, Uniques.FREEZE, 0) * TICKS_PER_SECOND
+	if t.chill_count < 3:
+		return
+	t.chill_count = 0
+	if BossRules.is_boss(t):
+		_shatter(f, index, t, a)
+		return
+	t.frozen_ticks = Uniques.value(f.stats, Uniques.FREEZE, 1) * TICKS_PER_SECOND
+	apply_status(t, FREEZE_ROOT)
+	events.append({"type": "frozen", "attacker": index, "target": fighters.find(t)})
+
+
+func _shatter(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	t.frozen_ticks = 0
+	if t.status_effect == FREEZE_ROOT:
+		t.status_effect = null
+		t.status_ticks = 0
+	var extra := hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.FREEZE, 2) / 100
+	_take_damage(t, after_defense_milli(extra, t))
+	var reach := Uniques.value(f.stats, Uniques.FREEZE, 3) * UNITS_PER_PX
+	for j in fighters.size():
+		var e := fighters[j]
+		if e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+			continue
+		var d := e.pos - t.pos
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			apply_status(e, SLOWED)
+	events.append({"type": "shatter", "attacker": index, "target": fighters.find(t), "pos": t.pos})
+	_check_ko(t, fighters.find(t))
 
 
 const THRALL_STATS: FighterStats = preload("res://data/fighters/brigand.tres")
@@ -1538,6 +1616,12 @@ func _apply_uniques() -> void:
 			f.rally_ticks -= 1
 		if f.grasp_ticks > 0:
 			f.grasp_ticks -= 1
+		if f.unique_mask & Uniques.bit(Uniques.STAND_GROUND):
+			f.still_ticks = mini(f.still_ticks + 1, 6000) if f.status == FighterState.Status.FREE and f.pos == f.still_pos else 0
+			f.still_pos = f.pos
+		f.chill_ticks = maxi(0, f.chill_ticks - 1)
+		if f.frozen_ticks > 0:
+			f.frozen_ticks -= 1
 		if f.thrall_ticks > 0 and f.status != FighterState.Status.KO:
 			f.thrall_ticks -= 1
 			if f.thrall_ticks == 0:
@@ -2104,7 +2188,7 @@ func block_arc_bonus(t: FighterState) -> int:
 ## Pushes `t` back (or pulls it in) along the attacker's (or projectile's) facing.
 func _push(t: FighterState, facing: int, a: ActionData) -> void:
 	# A boss is never moved by a hit, a pull or a push (Ricardo, 2026-11-05).
-	if BossRules.is_boss(t):
+	if BossRules.is_boss(t) or _standing(t):
 		return
 	t.push_total = Facing.VECTORS[facing] * a.push_distance * UNITS_PER_PX / Facing.SCALE
 	t.push_frames = maxi(1, a.push_frames)
@@ -2247,12 +2331,37 @@ func _spawn_projectiles() -> void:
 						and _line_clear(p.pos, t.pos)):
 					p.dir = toward
 					p.facing = Facing.from_offset(toward.x, toward.y)
-		if data.motion != ProjectileData.Motion.STRAIGHT:
+		if data.rain_count > 0:
+			_rain(p, f)
+		elif data.motion != ProjectileData.Motion.STRAIGHT:
 			_launch_orbiters(p, f)
 		else:
 			projectiles.append(p)
 		if data.familiar:
 			_dismiss_old_familiars(i)
+
+
+## A rain (ProjectileData.rain_count): the projectile `p` falls once on each hostile fighter in turn, and the rest
+## at random spots round the user `f`, kept inside the arena.
+func _rain(p: ProjectileState, f: FighterState) -> void:
+	var data := p.action.projectile
+	var foes: Array[FighterState] = []
+	for t in fighters:
+		if t != f and not t.lies_dead() and t.status != FighterState.Status.KO and hostile(f, t) and not t.stats.replica:
+			foes.append(t)
+	for k in data.rain_count:
+		var drop: ProjectileState = p if k == 0 else ProjectileState.new()
+		if k > 0:
+			StateUtil.write(drop, StateUtil.read(p))
+		if k < foes.size():
+			drop.pos = foes[k].pos
+		else:
+			var r := maxi(1, data.rain_radius)
+			drop.pos = f.pos + Vector2i(roll_range(-r, r), roll_range(-r, r)) * UNITS_PER_PX
+		drop.pos = Vector2i(
+			clampi(drop.pos.x, -config.arena_half_width * UNITS_PER_PX, config.arena_half_width * UNITS_PER_PX),
+			clampi(drop.pos.y, -config.arena_half_height * UNITS_PER_PX, config.arena_half_height * UNITS_PER_PX))
+		projectiles.append(drop)
 
 
 ## ORBIT and SEEK projectiles (orbs around the user, familiars) start around
@@ -2557,8 +2666,11 @@ func damage_after_defense_milli(damage: int, t: FighterState) -> int:
 
 ## Damage (already ×1000) after `t`'s armor's defense.
 func after_defense_milli(damage_milli: int, t: FighterState) -> int:
-	return (damage_milli * config.defense_scale / (config.defense_scale + t.stats.total_defense(rules))
+	var after := (damage_milli * config.defense_scale / (config.defense_scale + t.stats.total_defense(rules))
 		* t.stats.damage_taken_percent() / 100)
+	if _standing(t):
+		after = after * (100 - Uniques.value(t.stats, Uniques.STAND_GROUND, 1)) / 100
+	return after
 
 
 ## The poise the fighter's current attack hits with: a gatling chain keeps the
