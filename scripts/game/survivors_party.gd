@@ -3,9 +3,10 @@ extends "res://scripts/game/survivors.gd"
 ## that stood in the Warden's yard (up to 4) survives the same field together,
 ## in one game on rollback netcode through the room's host (OnlineSurvivors,
 ## SurvivorGame). It draws and listens like the solo scene it extends. The game
-## never pauses for a run level: each player's 3 cards sit at the bottom of the
-## screen and are picked with LB / RB / LT (the Specials' and the Super's
-## buttons), the keys 1 2 3 or a click, and the pick travels in the input.
+## pauses for a run level until every player has picked (or 15 seconds went by,
+## then the first card is picked for them): each player's 3 cards sit at the
+## bottom of the screen; left / right highlights one and Interact (E, Enter, A)
+## picks it, or LB / RB / LT, the keys 1 2 3 or a click; the pick travels in the input.
 ## Through the game server the server pays (SurvivorKeeper); in a peer to peer
 ## room the XP, the gold and the chest go to this player's own roster and Armory.
 
@@ -34,6 +35,7 @@ var _hand_row: HBoxContainer
 var _hand_title: Label
 var _hand_sig := ""
 var _clicked := 0
+var _buttons: Array[Button] = []
 var _keys_held := [false, false, false]
 var _left := false
 var _chest_asked := false
@@ -144,7 +146,7 @@ func _physics_process(_delta: float) -> void:
 	# The party goes on behind a menu: the character just stands.
 	var typed := 0
 	if not _reveal.visible and not menu.is_open():
-		typed = NetInput.pack(_hand_input(bindings.sim_input(state)))
+		typed = NetInput.pack(_hand_input(bindings.sim_input(state), state))
 	var advanced := online.step(typed)
 	if online.desynced():
 		OnlineMode.notice = "The party's games went out of step. Try the run again."
@@ -158,9 +160,10 @@ func _physics_process(_delta: float) -> void:
 		for e in online.game.events:
 			if e.type == "card":
 				SoundPlayer.sfx(&"potion_pickup")
-		if sim.tick % REPORT_TICKS == 0:
+		var waiting := online.game.waiting_for_cards()
+		if not waiting and sim.tick % REPORT_TICKS == 0:
 			_report_to_server()
-		if server_pays and sim.tick % CHECKPOINT_TICKS == 0:
+		if server_pays and not waiting and sim.tick % CHECKPOINT_TICKS == 0:
 			_keep_for_continuing()
 	if not online.session.late_events.is_empty():
 		view.play_late(online.session.late_events)
@@ -238,15 +241,18 @@ func _refresh_hand() -> void:
 	for c in hand:
 		sig += str(c.key) + ";"
 	if sig == _hand_sig:
+		_mark_hand(hand)
 		return
 	_hand_sig = sig
+	_nav.reset()
+	_buttons.clear()
 	for child in _hand_row.get_children():
 		child.queue_free()
 	_hand_box.visible = not hand.is_empty()
 	if hand.is_empty():
 		return
 	var names := ["LB / 1", "RB / 2", "LT / 3"]
-	_hand_title.text = "Run level %d: pick a card, the fight goes on" % (run.run_level - run.waiting[me] + 1)
+	_mark_hand(hand)
 	for k in hand.size():
 		var card: Dictionary = hand[k]
 		var b := Button.new()
@@ -258,21 +264,48 @@ func _refresh_hand() -> void:
 			b.icon = SkillIcons.texture(card.skill, true)
 		b.pressed.connect(func(): _clicked = k + 1)
 		_hand_row.add_child(b)
+		_buttons.append(b)
+	_mark_hand(hand)
+
+
+## The title (with the wait left) and the highlighted card.
+func _mark_hand(hand: Array) -> void:
+	if hand.is_empty():
+		return
+	var seconds := ceili(online.game.pick_left[me] / float(CombatSim.TICKS_PER_SECOND))
+	_hand_title.text = "Run level %d: left / right, %s to pick. The fight waits for everyone (%d s)" % [
+			run.run_level - run.waiting[me] + 1, bindings.use_names(), seconds]
+	for k in _buttons.size():
+		var on: bool = k == _nav.index
+		_buttons[k].modulate = Color.WHITE if on else Color(1, 1, 1, 0.6)
+		for name in ["normal", "hover", "pressed"]:
+			if on:
+				var box := StyleBoxFlat.new()
+				box.bg_color = Color(STYLE.void_color, 0.9).lightened(0.12)
+				box.border_color = STYLE.grace
+				box.set_border_width_all(4)
+				box.set_corner_radius_all(6)
+				box.set_content_margin_all(10)
+				_buttons[k].add_theme_stylebox_override(name, box)
+			else:
+				_buttons[k].remove_theme_stylebox_override(name)
 
 
 ## The input with the card pick in it: while a hand is up, the Special and Super
 ## buttons (and the keys 1 2 3, and a click) pick, and do nothing else.
-func _hand_input(input: SimInput) -> SimInput:
+func _hand_input(input: SimInput, state: Dictionary) -> SimInput:
 	var hand: Array = online.game.hands[me]
 	if hand.is_empty() or not online.game.is_seated(me):
 		_clicked = 0
 		return input
 	var pick := 0
-	if input.special_1:
+	if _nav.update(bindings, state, hand.size()):
+		pick = _nav.index + 1
+	if pick == 0 and input.special_1:
 		pick = 1
-	elif input.special_2:
+	elif pick == 0 and input.special_2:
 		pick = 2
-	elif input.super_move:
+	elif pick == 0 and input.super_move:
 		pick = 3
 	for k in 3:
 		var down := Input.is_physical_key_pressed(KEY_1 + k)

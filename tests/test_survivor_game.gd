@@ -137,9 +137,92 @@ func _run() -> void:
 	_play(d, 40, 60)
 	_check(not d.is_seated(1), "and gets up at theirs")
 
+	_test_pause()
+	_test_nav()
+
 	if _failures.is_empty():
 		print("test_survivor_game: all passed")
 	else:
 		for f in _failures:
 			print("FAIL: %s" % f)
 	quit(1 if not _failures.is_empty() else 0)
+
+
+## The fight waits for every hand; a hand left alone picks its first card after
+## PICK_TICKS; the frame count (not the tick) carries on.
+func _test_pause() -> void:
+	var g := _game(7, 2)
+	_play(g, 0, 5)
+	g.run.waiting[0] = 1
+	_play(g, 5, 6)
+	_check(g.waiting_for_cards(), "a hand pauses the fight")
+	var tick := g.sim.tick
+	var run_tick := g.run.tick
+	_play(g, 6, 106)
+	_check(g.sim.tick == tick and g.run.tick == run_tick, "the sim and the run stand still while the cards are up")
+	_check(g.frame >= 106, "the frame count carries on")
+	g.run.waiting[1] = 1
+	_play(g, 106, 107)
+	_check(g.hands[1].size() == 3, "a level earned meanwhile deals its hand at once, both choose together")
+	# Seat 0 picks; the fight goes on, and seat 1 is dealt its own hand.
+	var pick := _inputs(107)
+	pick[0].pick = 1
+	g.step(pick)
+	_check(g.hands[0].is_empty(), "the pick spends the hand")
+	_play(g, 108, 110)
+	_check(g.hands[1].size() == 3 and g.waiting_for_cards(), "the other player's hand still pauses the fight")
+	# Nobody answers: the first card is picked after PICK_TICKS.
+	_play(g, 110, 110 + SurvivorGame.PICK_TICKS + 2)
+	_check(g.hands[1].is_empty() and g.run.waiting[1] == 0, "a hand left alone picks by itself after 15 seconds")
+	_check(not g.waiting_for_cards(), "and the fight goes on")
+	_play(g, 1100, 1110)
+	_check(g.sim.tick > tick, "the sim runs again")
+	# Rollback and joining through the pause.
+	var h := _game(7, 2)
+	_play(h, 0, 5)
+	h.run.waiting[0] = 1
+	_play(h, 5, 50)
+	var snap := h.save()
+	_play(h, 50, 80)
+	var end_sum := h.checksum()
+	h.load(snap)
+	_play(h, 50, 80)
+	_check(h.checksum() == end_sum and h.pick_left[0] == snap.pick_left[0] - 30, "a rollback inside the pause lands alike")
+	var late := _game(7, 1)
+	_check(late.unpack(h.pack(h.save())) and late.frame == h.frame and late.pick_left[0] == h.pick_left[0],
+			"a joiner reads the frame and the timers")
+	# A seat arrives on the frame even while the cards stand.
+	var j := _game(9, 1)
+	j.sit_at(30, 1, SurvivorCards.sample_character(&"ranger", 8))
+	j.run.waiting[0] = 1
+	_play(j, 0, 5)
+	_play(j, 5, 40)
+	_check(j.is_seated(1), "a joiner sits down on its frame while paused")
+
+
+func _state(left := false, right := false, interact := false) -> Dictionary:
+	var out := {}
+	for name in ["move_left", "move_right", "interact", "move_up", "move_down"]:
+		out[name] = {"held": false, "pressed": false}
+	out.move_left.pressed = left
+	out.move_right.pressed = right
+	out.interact.pressed = interact
+	return out
+
+
+func _test_nav() -> void:
+	var b := InputBindings.new()
+	var nav := CardNav.new()
+	for t in CardNav.LOCKOUT_TICKS:
+		_check(not nav.update(b, _state(false, false, true), 3), "no pick in the lockout")
+	nav.update(b, _state(false, true), 3)
+	_check(nav.index == 1, "right moves the highlight")
+	nav.update(b, _state(false, true), 3)
+	nav.update(b, _state(false, true), 3)
+	_check(nav.index == 0, "right wraps around")
+	nav.update(b, _state(true), 3)
+	_check(nav.index == 2, "left wraps the other way")
+	_check(nav.update(b, _state(false, false, true), 3), "Interact picks")
+	_check(nav.index == 2, "the highlighted card is the pick")
+	nav.reset()
+	_check(nav.index == 0 and not nav.update(b, _state(false, false, true), 3), "a new hand starts at the first card, locked")

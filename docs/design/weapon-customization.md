@@ -44,7 +44,7 @@ Templates (`tools/gen_weapon_moves.py`): enders are **breaker** (single target, 
 - Mastery follows the **family**, not the item: every tier of a War Hammer shares it.
 
 ## The Weapon Master
-A new courtyard stop west of the Helper (`CourtyardLayout.weapon_master`, `weapon_master.gd`), a figure by a weapon stand; not solid, works in Online courtyards too. Closed to a new character until the first loot (the exit gate) or level 3 (`StopReveal`). His page shows the main hand's family, its mastery rank and points, the 3 enders and 3 Uniques (name, purpose, frames, damage %, the Unique's Stamina; locked ones say which rank opens them), and **Recommended** (the newest unlocked of each). Picks are free and change any time (`CharacterSheet.weapon_picks`).
+A new courtyard stop in the training yard, south of the pen's gate (west of the Helper until the organic layout of 2026-11-04; `CourtyardLayout.weapon_master`, `weapon_master.gd`), a figure by a weapon stand; not solid, works in Online courtyards too. Closed to a new character until the first loot (the exit gate) or level 3 (`StopReveal`). His page shows the main hand's family, its mastery rank and points, the 3 enders and 3 Uniques (name, purpose, frames, damage %, the Unique's Stamina; locked ones say which rank opens them), and **Recommended** (the newest unlocked of each). Picks are free and change any time (`CharacterSheet.weapon_picks`).
 
 ## How it is built
 - `WeaponMoveSet` per family in `data/weapon_moves/<family>.tres` (and `index.tres`), written by `tools/gen_weapon_moves.py`, which also writes the 80 new moves next to the family's move files and hooks them into `art/human/rig.tres` (an ender plays its heavy's motion, a Unique its family Unique's) and `art/style/effects.tres` (element, melee and projectile shapes, the nova's area).
@@ -53,6 +53,6 @@ A new courtyard stop west of the Helper (`CourtyardLayout.weapon_master`, `weapo
 
 ## Not built yet
 - A balance sim run (ask first).
-- **Built 2026-11-04 (Proposed):** the 80 new moves have arm motions of their own (`move_<id>` in `art/human/rig.tres`, `tools/gen_weapon_move_motions.py`, run after `gen_weapon_moves.py`: the borrowed motion changed by the template's kind, the final strike pose kept) and a pitch of their kind (`SoundMap.MOVE_KIND_PITCH`); an ender swings like its weapon (`SoundMap._weapon_of`). Not yet seen or heard on a real GPU or speakers.
+- **Built 2026-11-04 (Proposed):** the 80 new moves have arm motions of their own (`move_<id>` in `art/human/rig.tres`, `tools/gen_weapon_move_motions.py`, run after `gen_weapon_moves.py`: the borrowed motion changed by the template's kind, the final strike pose kept) and a pitch of their kind (`SoundMap.MOVE_KIND_PITCH`); an ender swings like its weapon (`SoundMap._weapon_of`). A move whose template does not fit its weapon has a hand-made motion instead (`OWN_MOTIONS` in the same generator: the Censer Flail's Impale drives the head straight at the target, 2026-11-04). The rest are not yet all seen or heard on a real GPU or speakers.
 - Off hand weapons (dual wield) keep their own moves; mastery counts the main hand only.
 - The Fists have no move set.

@@ -169,9 +169,20 @@ func _initialize() -> void:
 	for k in c.stats.size():
 		c.stats[k] = level
 	if _mode == "chest_book":
-		# Halfway through each theme's first quest, the Skill book's progress bars.
-		for t in SkillQuests.themes(c.archetype):
-			SkillQuests.add(c, str(t.counter), int(t.steps[0].count) / 2)
+		# Each ladder's free Skill learned and `done=` more of its steps (1 by
+		# default), then halfway through the next one, for the progress bars.
+		c.level = int(_args.get("char_level", "1"))
+		SkillQuests.learn_earned(c)
+		for _done in int(_args.get("done", "1")):
+			for t in SkillQuests.visible_themes(c):
+				var step := SkillQuests.next_step(c, t)
+				if not step.is_empty() and step.has("counter"):
+					SkillQuests.add(c, str(step.counter), int(step.count))
+			SkillQuests.learn_earned(c)
+		for t in SkillQuests.visible_themes(c):
+			var step := SkillQuests.next_step(c, t)
+			if not step.is_empty() and step.has("counter"):
+				SkillQuests.add(c, str(step.counter), int(step.count) / 2)
 	roster.slots[0] = c
 	roster.save()
 	_roster = roster
@@ -383,7 +394,11 @@ func _process(_delta: float) -> bool:
 		if _mode == "chest_skills":
 			_chest.show_tab(GearChest.Tab.SKILLS, int(_args.get("slot", "1")))
 		if _mode == "chest_book":
-			_chest.show_tab(GearChest.Tab.BOOK, int(_args.get("slot", "0")))
+			# slot=-1 is the last page (the Ascension), -2 the one before.
+			var page := int(_args.get("slot", "0"))
+			if page < 0:
+				page = SkillQuests.visible_themes(_chest.sheet).size() + page
+			_chest.show_tab(GearChest.Tab.BOOK, page)
 		if _mode == "chest_armor":
 			_chest.show_tab(GearChest.Tab.EQUIPMENT, GearChest.HANDS + ArmorData.Slot.CHEST)
 		if _mode == "chest_diff":

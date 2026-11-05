@@ -17,6 +17,7 @@ extends SceneTree
 ##   preset res://data/presets/monk_dawnfist_wraps.tres   Training Room: loads a preset as the player, then resets
 ##   waituntil 1 STARTUP 16              waits until fighter 1 is in that phase of an action at that tick or later (max 900 ticks)
 ##   subset run tick 19000               sets a property on an object the root holds (here Survivors' run clock: a debug jump past the 5 minute loot mark)
+##   dungeon crypt 1 7 1                 the run the dungeon scene plays: theme, floor, seed, party level (before the scene, with scene res://scenes/dungeon.tscn)
 ##   static res://scripts/game/characters_screen.gd trainer_slot 0   sets a static variable of a script (before the scene: put it above the scene line)
 ##   wait 30                             lets 30 ticks pass
 ##   tap J                               presses and releases a key on the next tick (also tap J 3: hold 3 ticks)
@@ -66,6 +67,12 @@ func _initialize() -> void:
 			_scene_path = words[1]
 		elif words[0] == "static":
 			load(words[1]).set(words[2], _value(words[3]))
+		elif words[0] == "dungeon":
+			# The run the dungeon scene plays (scene res://scenes/dungeon.tscn after it).
+			var theme: DungeonTheme = load("res://data/dungeons/themes/%s.tres" % words[1])
+			var number := int(words[2]) if words.size() > 2 else 1
+			var party: Array[Dictionary] = [{"name": "Test", "level": int(words[4]) if words.size() > 4 else 1}]
+			DungeonRun.current = DungeonRun.new(theme, theme.level_of_floor(number), int(words[3]) if words.size() > 3 else 7, party)
 		elif words[0] == "character":
 			_seed_character(words[1] if words.size() > 1 else "Test", int(words[2]) if words.size() > 2 else 1, words[3] if words.size() > 3 else "")
 		else:

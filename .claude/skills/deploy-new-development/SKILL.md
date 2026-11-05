@@ -9,6 +9,14 @@ The game server on Fly.io (`kingdom-fighters-server`) deploys only from the **`l
 
 Use the GitHub tools (`mcp__github__*`); there is no `gh`. Git push works from the sandbox.
 
+## 0. Gate rules learned the hard way (2026-11-04)
+- **Order**: (1) run the **server tests locally first** (`test_game_server`, `test_accounts`, `test_kingdom_server`, `test_vault*`, `test_online_*`, `test_*_server`, `test_rollback`): the first push on 2026-11-04 failed them after `live` moved (a duplicate `names` key in `CharacterStats.rows`), (2) the full suite on the Windows desktop `C:\Development` (Ricardo's rule: test there before moving `live`) or the Mac, (3) tag `local-tests/<sha>`, (4) move `live`.
+- `python3 tools/check_unused_tests.py` first: a dead test function is a test that never ran.
+- **What counts as green**: the dispatched **`deploy-web.yml`** run and **`deploy-server.yml`** run, not `release-web.yml` (it only dispatches; on 2026-11-04 it was "green" while the real Pages deploy sat behind a hung test gate).
+- **Windows has no `gh`**: a Remote Control thread there cannot open or merge PRs; a cloud thread does that. Device tools only accept a message Ricardo wrote **in that thread**, so a release runs in the thread where he said "release".
+- A Mac/Windows session that goes offline mid-release: say so and wait; do not move `live` without the green run.
+- In the final message add a **hand-check list** of only what was never seen in the running game (collect the "Hand-checks left" lines of the merged PRs; see `thread-handoff`), each one line.
+
 ## 1. See what is new
 - `git fetch origin main live`
 - `git log --oneline origin/live..origin/main` lists what the release carries. If it is empty, tell Ricardo `live` is already up to date and stop.

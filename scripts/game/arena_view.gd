@@ -263,6 +263,12 @@ const HUD_FADE_SPEED := 0.2
 ## The corner the bars cover, and how far a fighter's body reaches above and
 ## below its feet and to each side, in screen pixels.
 const HUD_COVER := Rect2(10, 10, 440, 125)
+## The HUD's Health, Stamina and Mana bars, their text size, and the Barrier
+## value's text size and usual place along the Health bar.
+const BAR_SIZE := Vector2(240, 18)
+const BAR_TEXT_SIZE := 14
+const BARRIER_TEXT_SIZE := 13
+const BARRIER_TEXT_X := 170.0
 const HUD_COVER_OPPONENT := Rect2(930, 10, 340, 110)
 const BODY_UP := 110.0
 const BODY_DOWN := 10.0
@@ -1112,28 +1118,44 @@ func _draw_timing(i: int, f: FighterState, feet: Vector2) -> void:
 ## during startup, or the ring where a bomb will burst.
 func _draw_timing_projectile(f: FighterState, progress: float, fill: Color, edge: Color) -> void:
 	var data := f.action.projectile
-	var dir := Facing.VECTORS[f.facing]
-	var unit := CombatSim.UNITS_PER_PX / Facing.SCALE
+	var at := timing_projectile_points(f)
 	if data.burst_radius > 0:
-		var distance := CombatSim.spawn_distance_of(f.stats, data) + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
-		var ground := to_screen(f.pos + dir * distance * unit)
-		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		draw_set_transform(to_screen(at.burst), 0.0, Vector2(1.0, Y_SCALE))
 		draw_circle(Vector2.ZERO, float(data.burst_radius) * progress, fill)
 		draw_arc(Vector2.ZERO, float(data.burst_radius), 0.0, TAU, 48, edge, 2.0)
 		draw_set_transform(Vector2.ZERO)
 		return
-	var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND - f.stats.radius()
-	var side := Vector2i(-dir.y, dir.x)
-	var start := f.pos + dir * f.stats.radius() * unit
-	var tip := start + dir * length * unit
+	var start: Vector2i = at.start
+	var tip: Vector2i = at.tip
+	var offset: Vector2i = at.offset
 	var reach := start + Vector2i(Vector2(tip - start) * progress)
-	var offset := side * data.radius * unit
 	draw_colored_polygon(PackedVector2Array([to_screen(start - offset), to_screen(reach - offset),
 		to_screen(reach + offset), to_screen(start + offset)]), fill)
 	var outline := PackedVector2Array([to_screen(start - offset), to_screen(tip - offset),
 		to_screen(tip + offset), to_screen(start + offset)])
 	outline.append(outline[0])
 	draw_polyline(outline, edge, 2.0)
+
+
+## Where the timing overlay of `f`'s projectile move sits, in sim units: a bomb's
+## {"burst"} ring centre, or the lane's {"start", "tip"} and its half width
+## {"offset"}. Multiplies before dividing, the way the sim places projectiles
+## (UNITS_PER_PX / Facing.SCALE alone is 0 in integers).
+static func timing_projectile_points(f: FighterState) -> Dictionary:
+	var data := f.action.projectile
+	var dir := Facing.VECTORS[f.facing]
+	if data.burst_radius > 0:
+		var distance := CombatSim.spawn_distance_of(f.stats, data) + data.speed * maxi(data.lifetime - 1, 0) / CombatSim.TICKS_PER_SECOND
+		return {"burst": _along(f.pos, dir, distance)}
+	var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND - f.stats.radius()
+	var start := _along(f.pos, dir, f.stats.radius())
+	return {"start": start, "tip": _along(start, dir, length),
+		"offset": _along(Vector2i.ZERO, Vector2i(-dir.y, dir.x), data.radius)}
+
+
+## `from` moved `px` pixels along `dir` (Facing.SCALE long), in sim units.
+static func _along(from: Vector2i, dir: Vector2i, px: int) -> Vector2i:
+	return from + dir * px * CombatSim.UNITS_PER_PX / Facing.SCALE
 
 
 ## A bomb (ProjectileData.burst_radius): a dark ball with a spitting fuse,
@@ -3147,7 +3169,7 @@ func _draw_hud() -> void:
 	if sim.fighters.size() > 1 and show_opponent:
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.title(), dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
-		_draw_barrier(Vector2(940, 20), dummy)
+		_draw_barrier(Vector2(940, 20), dummy, dummy.stats.title())
 		_draw_poise(Vector2(940, 20), dummy)
 		_draw_health_cues(Vector2(940, 20), dummy)
 		if dummy.buff:
@@ -3336,7 +3358,7 @@ func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
 ## `staggered`: Delayed damage, drawn over the end of the
 ## value (the Health it will still take).
 func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: Color, staggered := 0) -> void:
-	var size := Vector2(240, 18)
+	var size := BAR_SIZE
 	_draw_frame(Rect2(pos, size))
 	draw_rect(Rect2(pos, Vector2(size.x * value / max_value, size.y)), color)
 	# A lighter band along the top, like a wet paint stroke.
@@ -3345,7 +3367,7 @@ func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: C
 	if pending > 0:
 		draw_rect(Rect2(pos + Vector2(size.x * (value - pending) / max_value, 0), Vector2(size.x * pending / max_value, size.y)),
 			STYLE.staggered)
-	_text(pos + Vector2(6, 14), "%s  %d / %d" % [label, value, max_value], 14)
+	_text(pos + Vector2(6, 14), bar_text(label, value, max_value), BAR_TEXT_SIZE)
 	if staggered > 0 or ViewSettings.gauges_forced():
 		_text(pos + Vector2(140, -6), "Delayed %d" % staggered, 13, STYLE.staggered.lightened(0.5))
 
@@ -3372,13 +3394,46 @@ func _draw_poise(pos: Vector2, f: FighterState) -> void:
 
 
 ## Arcane armor's Barrier: a band over the top of the Health bar at `pos`,
-## with its value.
-func _draw_barrier(pos: Vector2, f: FighterState) -> void:
+## with its value. `label` is the bar's label ("Health", or the opponent's
+## name), so the value never sits on top of it.
+func _draw_barrier(pos: Vector2, f: FighterState, label := "Health") -> void:
 	if f.max_barrier() <= 0 or (f.barrier() <= 0 and not ViewSettings.gauges_forced()):
 		return
 	var width := 240.0 * f.barrier() / f.max_barrier()
 	draw_rect(Rect2(pos - Vector2(0, 2), Vector2(width, 7)), STYLE.barrier)
-	_text(pos + Vector2(170, 14), "Barrier %d" % f.barrier(), 13, STYLE.barrier.lightened(0.5))
+	var text := "Barrier %d" % f.barrier()
+	var label_text := bar_text(label, f.health(), f.max_health())
+	_text(barrier_text_pos(pos, label_text, text, _font), text, BARRIER_TEXT_SIZE, STYLE.barrier.lightened(0.5))
+
+
+## A bar's text: its label and value, e.g. "Health  230 / 230".
+static func bar_text(label: String, value: int, max_value: int) -> String:
+	return "%s  %d / %d" % [label, value, max_value]
+
+
+## The rect a bar's text (`label_text`, drawn by `_draw_bar` at `pos`) covers.
+static func bar_text_rect(pos: Vector2, label_text: String, font: Font) -> Rect2:
+	var width := font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, BAR_TEXT_SIZE).x
+	return Rect2(pos + Vector2(6, 0), Vector2(width, BAR_SIZE.y))
+
+
+## Where the Barrier value goes on the Health bar at `pos` (the baseline):
+## its usual place near the bar's end, after the label when a long label (a
+## Race Fighter's name) reaches it, or right of the bar when, pushed, it
+## would no longer fit inside.
+static func barrier_text_pos(pos: Vector2, label_text: String, barrier_text: String, font: Font) -> Vector2:
+	var label_end := bar_text_rect(pos, label_text, font).end.x - pos.x
+	var width := font.get_string_size(barrier_text, HORIZONTAL_ALIGNMENT_LEFT, -1, BARRIER_TEXT_SIZE).x
+	var x := maxf(BARRIER_TEXT_X, label_end + 10.0)
+	if x > BARRIER_TEXT_X and x + width > BAR_SIZE.x - 4.0:
+		x = BAR_SIZE.x + 8.0
+	return pos + Vector2(x, 14)
+
+
+## The rect the Barrier value covers when drawn at `baseline`.
+static func barrier_text_rect(baseline: Vector2, barrier_text: String, font: Font) -> Rect2:
+	var width := font.get_string_size(barrier_text, HORIZONTAL_ALIGNMENT_LEFT, -1, BARRIER_TEXT_SIZE).x
+	return Rect2(Vector2(baseline.x, baseline.y - 14), Vector2(width, BAR_SIZE.y))
 
 
 ## The Health bar's cues for the defenses of DefenseReadout: an iron rim

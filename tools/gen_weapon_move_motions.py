@@ -9,7 +9,9 @@ and drops its weight, a rush strides, a shot flicks the weapon out, a smite
 raises it and brings it down, a lunge crouches and drives, a cleave sweeps, a
 nova spins, a hook draws back and pulls, a repel shoves with both hands.
 The final strike pose (the reach the hitbox audit checks) is kept; the windup,
-the keys and the follow through change.
+the keys and the follow through change. A move whose template does not fit its
+weapon has a hand-made motion in OWN_MOTIONS instead (the Censer Flail's
+Impale, 2026-11-04).
 
 Idempotent: reads the borrowed motion from `base_<name>` when it has already
 been run. Rerun after gen_weapon_moves.py:
@@ -121,6 +123,21 @@ def transform(m, template):
     return {"flags": f, "windup": w, "strike": s}
 
 
+# Moves whose template does not fit their weapon get a motion made by hand
+# instead (written as is, in place of the template's change).
+OWN_MOTIONS = {
+    # The Censer Flail's Impale borrowed the flail Unique's two-handed spin and
+    # held the head down behind the fighter (seen on the Mac 2026-11-04). A
+    # flail drives its head at the target: cocked high over the shoulder in
+    # SF, flung straight ahead along the narrow box in AF, dropping after it.
+    "censer_flail_unique_impale": {
+        "flags": {"wrist": 0.4, "stride": True, "crouch": 3.0, "lean": 6.0},
+        "windup": [-0.6, 0.35, 0.9],
+        "strike": [[1.0, 0.0, 0.0], [1.0, -0.05, -0.15]],
+    },
+}
+
+
 def main():
     text = RIG.read_text()
     attack = {}
@@ -137,7 +154,8 @@ def main():
             name = "move_" + move_id
             sm = re.search(r'\n"%s": (\{[^\n]*\}),\n' % re.escape(source_motion), text)
             assert sm, source_motion
-            line = '"%s": %s,\n' % (name, emit(transform(parse_motion(sm.group(1)), template)))
+            motion = OWN_MOTIONS.get(move_id) or transform(parse_motion(sm.group(1)), template)
+            line = '"%s": %s,\n' % (name, emit(motion))
             if '\n"%s":' % name in text:
                 text = re.sub(r'\n"%s": [^\n]*\n' % name, "\n" + line, text, count=1)
             else:

@@ -1,0 +1,23 @@
+---
+name: ui-shots
+description: Screenshots a changed Kingdom Fighters screen at desktop, phone landscape and phone portrait sizes, checks nothing is clipped or off screen and that the pad can reach every control, and attaches the images to the PR. Use whenever a menu, HUD, courtyard stop, card or any visible UI changes, before saying it is fixed.
+---
+
+# UI shots
+
+Visual and UI fixes have shipped without anyone seeing them (the Stats view, the Armory fix, the mobile menus), and menus that do not fit a phone keep coming back. A UI claim needs a picture. `create-ui` and `controller-menus` say how to build; `mac-testing` says where to run; this says what to check and what to show.
+
+## 1. Pick the sizes
+Always three: desktop `1280x720`, phone landscape `844x390`, phone portrait `390x844` (the touch controls are boosted on a phone window, so the fit only counts at phone size).
+
+## 2. Run the audits (headless where possible)
+- Fit on a phone window: `xvfb-run -a -s "-screen 0 844x390x24" godot --path . --rendering-driver opengl3 --resolution 844x390 --script res://tools/menu_fit_audit.gd -- [screen names] shots=<dir>`. It exits 1 and prints `OFFSCREEN` for a button a finger cannot press (a Close or Back there traps the player). Repeat at `390x844`.
+- Pad reach: `tools/menu_audit.gd` prints a screen's grid; `tests/test_menu_nav.gd` and `test_menu_hints.gd` check the rules. Every control reachable with the D-pad, Back leaves the screen, A is Interact / confirm.
+- Screens without play: `tools/icon_shots.gd <name> out.png` (names in CLAUDE.md Commands), `tools/npc_shots.gd`, `tools/art_shots.gd`.
+- Anything that needs play: `tools/play_script.gd` steps with `shot` (see `mac-testing`).
+
+## 3. Look
+Open each image. Check: text clipped or overlapping, a panel taller than the view, icons without names on focus, red requirement chips, empty states, long names (a 12 letter character name, the longest Skill name), and the focus highlight visible. Fix and re-shoot.
+
+## 4. Show
+Write the images to `/mnt/project-files/ui-shots/<topic>/` and attach them to the reply (the PR cannot hold them). The reply says: `Seen at: desktop, phone landscape, phone portrait; audits: <fit exit 0, nav test green>; not checked: <e.g. real touch, real gamepad>`. If the game could not run, say "not seen" and ask Ricardo for the hand-check, with the one thing to look at.

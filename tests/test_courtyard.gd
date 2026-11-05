@@ -25,6 +25,8 @@ func _init() -> void:
 	_test_walking()
 	_test_dueling_ground()
 	_test_stands()
+	_test_reachable()
+	_test_open_world_gate()
 	_test_equip_new()
 	_test_chest.call_deferred()
 	_test_scene.call_deferred()
@@ -68,7 +70,7 @@ func _test_walls() -> void:
 func _test_layout() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.dummy_spot]:
+	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.spawn_book, LAYOUT.spawn_open_world, LAYOUT.dummy_spot]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
@@ -81,8 +83,13 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
-		"the four yards' handlers, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the Wardrobe, the Weapon Master, the Skill book, the stands and the duel marks can be used")
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
+		"the four yards' handlers, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the Wardrobe, the Weapon Master, the Skill book, the Open World gate, the stands and the duel marks can be used")
+	# No two stops' areas overlap (each walk-up prompt is one stop's).
+	var spots := LAYOUT.spots()
+	for a in spots.size():
+		for b in range(a + 1, spots.size()):
+			_check(not (spots[a].area as Rect2i).intersects(spots[b].area), "%s and %s don't overlap" % [spots[a].id, spots[b].id])
 	# The yards behind the keep's gates: open ground inside, walled in, a handler behind each lectern.
 	for p in [LAYOUT.hall_arrival, LAYOUT.spawn_door, LAYOUT.spawn_arena, LAYOUT.spawn_duel_pit]:
 		for w in walls:
@@ -119,6 +126,83 @@ func _test_layout() -> void:
 	_check(Courtyard.spot_at(LAYOUT.spawn_weapon_master).get("id", &"") == &"weapon_master"
 		and Courtyard.start_point(&"weapon_master") == LAYOUT.spawn_weapon_master, "back from the Weapon Master the character stands by him")
 	_check(Courtyard.spot_at(LAYOUT.spawn_helper).get("id", &"") == &"helper", "the Helper can be used from where the character returns")
+
+
+## Every stop, every gate in the keep's wall, the pen and the dueling ground
+## can be walked to from where the character arrives (2026-11-04: the organic
+## layout's trees, carts and stalls must never shut a way): a flood fill of
+## the ground on a grid, a cell open when a fighter's body fits there.
+func _test_reachable() -> void:
+	var r := PLAYER.body_radius
+	var walls := LAYOUT.walls()
+	var step := 12
+	var b := LAYOUT.bounds
+	var cols := b.size.x / step
+	var rows := b.size.y / step
+	var open := PackedByteArray()
+	open.resize(cols * rows)
+	for row in rows:
+		for col in cols:
+			var p := b.position + Vector2i(col * step + step / 2, row * step + step / 2)
+			var free := true
+			for w in walls:
+				if w.grow(r).has_point(p):
+					free = false
+					break
+			open[row * cols + col] = 1 if free else 0
+	var seen := PackedByteArray()
+	seen.resize(cols * rows)
+	var start := (LAYOUT.spawn - b.position) / step
+	var todo: Array[Vector2i] = [start]
+	seen[start.y * cols + start.x] = 1
+	while not todo.is_empty():
+		var c: Vector2i = todo.pop_back()
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var n: Vector2i = c + d
+			if n.x < 0 or n.y < 0 or n.x >= cols or n.y >= rows:
+				continue
+			var k := n.y * cols + n.x
+			if seen[k] == 0 and open[k] == 1:
+				seen[k] = 1
+				todo.append(n)
+	var reached := func(area: Rect2i) -> bool:
+		for row in rows:
+			for col in cols:
+				if seen[row * cols + col] == 1 and area.has_point(b.position + Vector2i(col * step + step / 2, row * step + step / 2)):
+					return true
+		return false
+	for s in LAYOUT.spots():
+		_check(reached.call(s.area), "%s can be walked to from the arrival" % s.name)
+	for p in [LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer,
+			LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.spawn_book, LAYOUT.spawn_open_world,
+			LAYOUT.hall_arrival, LAYOUT.spawn_arena, LAYOUT.spawn_duel_pit]:
+		_check(reached.call(Rect2i(p - Vector2i(step, step), Vector2i(step, step) * 2)), "%s can be walked to" % p)
+	_check(reached.call(Rect2i(LAYOUT.dummy_spot - Vector2i(80, 40), Vector2i(60, 80))), "the pen can be walked into")
+	_check(reached.call(LAYOUT.duel_ground), "the dueling ground can be walked into")
+
+
+## The Open World gate (2026-11-04): a stop in the south wall, shut for now,
+## its towers and portcullis solid, its passage open up to the portcullis.
+func _test_open_world_gate() -> void:
+	var walls := LAYOUT.walls()
+	var gate := LAYOUT.open_world_gate
+	var lane := LAYOUT.open_world_lane()
+	_check(gate.end.y == LAYOUT.bounds.end.y, "the gate stands in the south wall")
+	_check(not LAYOUT.open_world_open, "the gate is shut until Open World mode is built")
+	for w in LAYOUT.open_world_walls():
+		_check(w in walls, "the gate's towers and portcullis are solid")
+	_check(lane.size.x >= 4 * PLAYER.body_radius, "its passage fits a fighter")
+	_check(Courtyard.spot_at(LAYOUT.spawn_open_world).get("id", &"") == &"open_world"
+		and Courtyard.start_point(&"open_world") == LAYOUT.spawn_open_world, "standing in front of it is its stop")
+	_check(LAYOUT.open_world_spot.intersects(lane), "the passage is part of the stop")
+	var c := CharacterSheet.new()
+	var sim := Courtyard.make_sim(c, &"open_world")
+	var down := SimInput.new()
+	down.move_dir = 2
+	for k in 120:
+		sim.step([down] as Array[SimInput])
+	_check(sim.fighters[0].pos.y / CombatSim.UNITS_PER_PX < lane.end.y, "the shut portcullis stops the character")
+	_check(Courtyard.OPEN_WORLD_SHUT.contains("soon"), "the gate says the road opens soon")
 
 
 ## Out of the pen only walking works; through the gate the fight kit does,

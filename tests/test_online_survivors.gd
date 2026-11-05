@@ -330,11 +330,14 @@ func test_a_kept_run_does_not_lock_the_dungeons() -> void:
 	var room := _room(1)
 	var link: WorldLink = room.players[0].link
 	link.dedicated = true
+	# The refusal is only about live dungeons once the asker stands in the gate hall.
+	room.standing[room.players[0]] = _hall_spot(0)
+	_tick(room.net, room.players, 6, room.standing)
 	var run := {"id": 1, "kind": "survivor", "idle": 0, "closes_in": -1, "theme": SurvivorGame.SURVIVOR_KIND, "level": 1, "monster_level": 1, "mode": 0, "names": [], "cleared": false}
 	link.set_saved([run])
 	var setup := {"theme": 0, "level": 1, "monster_level": 1, "mode": 0}
 	var why: String = link._refusal(0, setup)
-	_check(not why.contains("live already"), "a kept Survivors run is not a live dungeon: %s" % why)
+	_check(why == "", "a kept Survivors run is not a live dungeon: %s" % why)
 	var dungeon := run.duplicate()
 	dungeon.theme = 0
 	dungeon.id = 2
@@ -472,9 +475,17 @@ func _scenes() -> void:
 	scene._overlay.queue_redraw()
 	await process_frame
 	# A hand on screen: the cards show at the bottom and a pick goes in the input.
-	current.game.run.waiting[0] = 1
-	guest_run.game.run.waiting[0] = 1
-	for k in 4:
+	# Both games get the level on the same game frame (they pause from there).
+	var target := 0
+	var given := [false, false]
+	target = maxi(current.session.frame, guest_run.session.frame) + 3
+	for k in 16:
+		if not given[0] and current.session.frame == target:
+			current.game.run.waiting[0] = 1
+			given[0] = true
+		if not given[1] and guest_run.session.frame == target:
+			guest_run.game.run.waiting[0] = 1
+			given[1] = true
 		net.tick += 1
 		guest.link.poll()
 		guest.link.idle_tick()
@@ -492,9 +503,16 @@ func _scenes() -> void:
 		scene._physics_process(1.0 / 60.0)
 	_check(current.game.hands[0].is_empty() and not scene._hand_box.visible, "a click on a card picks it")
 	# The next run level shows a hand again.
-	current.game.run.waiting[0] = 1
-	guest_run.game.run.waiting[0] = 1
-	for k in 4:
+	# Both games get the level on the same game frame (they pause from there).
+	target = maxi(current.session.frame, guest_run.session.frame) + 3
+	given = [false, false]
+	for k in 16:
+		if not given[0] and current.session.frame == target:
+			current.game.run.waiting[0] = 1
+			given[0] = true
+		if not given[1] and guest_run.session.frame == target:
+			guest_run.game.run.waiting[0] = 1
+			given[1] = true
 		net.tick += 1
 		guest.link.poll()
 		guest.link.idle_tick()

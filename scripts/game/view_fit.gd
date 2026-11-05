@@ -28,6 +28,9 @@ static func scale_for(size: Vector2, view := VIEW) -> float:
 ## about its center.
 static func attach(panel: Control, holder: Control = null) -> void:
 	var refit := func() -> void:
+		# A deferred call can land after the panel was freed (a screen closed at once).
+		if not is_instance_valid(panel) or (holder != null and not is_instance_valid(holder)):
+			return
 		var target: Control = holder if holder else panel
 		if holder == null and panel.get_parent() is CenterContainer:
 			target = panel.get_parent()
