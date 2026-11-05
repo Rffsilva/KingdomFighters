@@ -311,3 +311,8 @@ static func skill_class_name(c: WeaponClass) -> String:
 ## The type's name as weapons show it: Melee, Magic, Holy or Ranged.
 static func weapon_class_name(c: WeaponClass) -> String:
 	return ["None", "Melee", "Magic", "Holy", "Ranged"][c]
+
+## A boss's charge that ends against a wall or pillar (the sim moved it back out of it): it crashes and is
+## stunned for this many frames, the one time a boss can be stunned (and only by its own mistake). 0: no crash.
+## Dukar's Ram Charge.
+@export var wall_crash_frames := 0

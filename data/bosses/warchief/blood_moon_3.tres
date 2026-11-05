@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"blood_moon_3"
+display_name = "Blood Moon: Exhausted"
+description = "The last swing of the blood moon. Then he can barely stand: hit him now."
+kind = 0
+startup = 40
+active = 8
+recovery = 180
+damage = 70
+hitstun = 44
+blockstun = 18
+poise = 3
+hitstop = 18
+reach = 52
+half_width = 70
+push_distance = 70
+push_frames = 10
+is_special = true
+mana_cost = 0
+telegraphed = true

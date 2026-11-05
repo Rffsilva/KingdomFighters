@@ -192,7 +192,10 @@ func step(inputs: Array[SimInput]) -> void:
 		_advance_timers(fighters[i], i)
 	_separate_fighters()
 	for f in fighters:
+		var before := f.pos
 		_clamp_to_arena(f)
+		if f.status == FighterState.Status.ACTION and f.action.wall_crash_frames > 0 and f.pos != before:
+			_wall_crash(f)
 	_advance_pickups()
 	tick += 1
 
@@ -449,7 +452,7 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
 	return (_hit_damage_base_milli(f, a, melee) * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100)
 
 
 ## A transformation's damage percent on its own moves, else 100.
@@ -1363,6 +1366,9 @@ func _resolve_hits() -> void:
 				events.append({"type": "thorns", "attacker": r.attacker, "target": r.target, "damage": thorns})
 				_check_ko(f, r.attacker)
 		_check_ko(t, r.target)
+		if f.unique_mask & Uniques.bit(Uniques.BLOODRAGE) and not a.is_special and hostile(f, t) \
+				and f.health_milli * 100 < f.max_health() * 1000 * 30 and f.status != FighterState.Status.KO:
+			f.health_milli = mini(f.max_health() * 1000, f.health_milli + f.max_health() * 10 * Uniques.value(f.stats, Uniques.BLOODRAGE, 2))
 		if t.status == FighterState.Status.KO and f.unique_mask != 0 and hostile(f, t):
 			_unique_kill(f, r.attacker, t, int(r.get("chain", 0)))
 
@@ -1376,6 +1382,8 @@ const BOMB_ACTION: ActionData = preload("res://data/uniques/bombardment_bomb.tre
 ## Wearer `f` (fighter `index`) just defeated `t`: Crown of Nails counts the kill, Helm of
 ## Bombardment leaves a bomb where it fell (`chain` bombs deep).
 func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> void:
+	if f.unique_mask & Uniques.bit(Uniques.RAISE_FALLEN) and t.thrall_ticks == 0:
+		_raise_thrall(f, index, t)
 	if f.unique_mask & Uniques.bit(Uniques.RALLY):
 		var kills := Uniques.value(f.stats, Uniques.RALLY, 0)
 		f.rally_kills = f.rally_kills + 1 if f.rally_ticks > 0 else 1
@@ -1407,6 +1415,80 @@ func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> v
 		p.chain = chain + 1
 		projectiles.append(p)
 		events.append({"type": "bomb_dropped", "owner": index, "pos": p.pos})
+
+
+const THRALL_STATS: FighterStats = preload("res://data/fighters/brigand.tres")
+const RAM_ACTION: ActionData = preload("res://data/uniques/ram.tres")
+
+
+## Bloodaxe: steps of 10% Health the wearer lacks (0 to 10).
+func _bloodrage_steps(f: FighterState) -> int:
+	return clampi(100 - f.health_milli * 100 / maxi(1, f.max_health() * 1000), 0, 100) / 10
+
+
+func _bloodrage_damage_percent(f: FighterState) -> int:
+	if f.unique_mask & Uniques.bit(Uniques.BLOODRAGE) == 0:
+		return 100
+	return 100 + _bloodrage_steps(f) * Uniques.value(f.stats, Uniques.BLOODRAGE, 0)
+
+
+## Bonecaller's Skullmask: a kill may raise the dead as a bone thrall of the wearer's side for a while.
+func _raise_thrall(f: FighterState, index: int, t: FighterState) -> void:
+	if roll_percent() >= Uniques.value(f.stats, Uniques.RAISE_FALLEN, 0):
+		return
+	var alive := 0
+	for o in fighters:
+		if o.thrall_ticks > 0 and o.status != FighterState.Status.KO and o.stats.team == f.stats.team:
+			alive += 1
+	if alive >= Uniques.value(f.stats, Uniques.RAISE_FALLEN, 1):
+		return
+	var stats: FighterStats = THRALL_STATS.duplicate()
+	stats.display_name = "Bone Thrall"
+	stats.team = f.stats.team
+	stats.level = f.stats.level
+	stats.max_health = maxi(60, f.max_health() / 10)
+	stats.drop_coins = 0
+	stats.drop_potions = 0
+	var i := add_fighter(stats, t.pos / UNITS_PER_PX, f.facing)
+	fighters[i].thrall_ticks = Uniques.value(f.stats, Uniques.RAISE_FALLEN, 2) * TICKS_PER_SECOND
+	events.append({"type": "thrall_raised", "owner": index, "fighter": i, "pos": t.pos})
+
+
+## Siegebreaker Greaves: the wearer's Dodge rams the first enemy it runs into (once per dodge): damage and a push
+## back, a crash into the arena's wall stuns it. A boss takes the damage but is not moved.
+func _ram(f: FighterState, index: int) -> void:
+	if f.status != FighterState.Status.ACTION or f.action == null or f.action.kind != ActionData.Kind.DODGE \
+			or not f.in_dodge_iframes() or f.ram_serial == f.action_serial:
+		return
+	var reach := (60 + f.stats.radius()) * UNITS_PER_PX
+	for j in fighters.size():
+		var t := fighters[j]
+		if t == f or t.lies_dead() or t.status == FighterState.Status.KO or not hostile(f, t):
+			continue
+		var d := t.pos - f.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		f.ram_serial = f.action_serial
+		var w := weapon_of(f)
+		var dmg := hit_damage_milli(f, w.light_attack, true) * Uniques.value(f.stats, Uniques.RAM, 1) / 100
+		_take_damage(t, after_defense_milli(dmg, t))
+		var away := Facing.from_offset(d.x, d.y)
+		if away == Facing.NONE:
+			away = f.facing
+		if not BossRules.is_boss(t):
+			_push(t, away, RAM_ACTION)
+			var end := t.pos + Facing.VECTORS[away] * Uniques.value(f.stats, Uniques.RAM, 0) * UNITS_PER_PX / Facing.SCALE
+			if absi(end.x) > config.arena_half_width * UNITS_PER_PX or absi(end.y) > config.arena_half_height * UNITS_PER_PX:
+				t.clear_action()
+				t.buffered = null
+				t.status = FighterState.Status.HITSTUN
+				t.stun_ticks = Uniques.value(f.stats, Uniques.RAM, 2) * TICKS_PER_SECOND
+				events.append({"type": "ram_crash", "attacker": index, "target": j, "pos": t.pos})
+		events.append({"type": "ram", "attacker": index, "target": j, "pos": t.pos})
+		_check_ko(t, j)
+		if t.status == FighterState.Status.KO:
+			_unique_kill(f, index, t, 0)
+		return
 
 
 const GRAVE_ROOT: BuffData = preload("res://data/uniques/grave_root.tres")
@@ -1456,6 +1538,13 @@ func _apply_uniques() -> void:
 			f.rally_ticks -= 1
 		if f.grasp_ticks > 0:
 			f.grasp_ticks -= 1
+		if f.thrall_ticks > 0 and f.status != FighterState.Status.KO:
+			f.thrall_ticks -= 1
+			if f.thrall_ticks == 0:
+				f.health_milli = 0
+				_check_ko(f, fighters.find(f))
+		if f.unique_mask & Uniques.bit(Uniques.RAM) and f.status == FighterState.Status.ACTION:
+			_ram(f, fighters.find(f))
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON) == 0 or f.status == FighterState.Status.KO:
 			continue
 		var reach := Uniques.value(f.stats, Uniques.HEX_SIPHON, 0) * UNITS_PER_PX
@@ -2728,6 +2817,8 @@ func _speed_up(f: FighterState) -> void:
 	faster += skill_gem(f, a, GemData.Effect.DECREASE_SPECIAL_STARTUP) * 10
 	if f.buff and f.buff.action_speed_percent > 100:
 		faster += (f.buff.action_speed_percent - 100) * 10
+	if f.unique_mask & Uniques.bit(Uniques.BLOODRAGE):
+		faster += _bloodrage_steps(f) * Uniques.value(f.stats, Uniques.BLOODRAGE, 1) * 10
 	# A slow (a status effect) plays SF and RF frames again instead.
 	if f.status_effect and f.status_effect.action_speed_percent < 100:
 		faster -= (100 - f.status_effect.action_speed_percent) * 10
@@ -2910,6 +3001,16 @@ func _clamp_to_arena(f: FighterState) -> void:
 		_push_out_of_wall(f, wall, r)
 		_clamp_to_walls(f, r, index + 1)
 		return
+
+
+## `f` ran into a wall in the middle of a charge (ActionData.wall_crash_frames): it is stunned by its own mistake.
+func _wall_crash(f: FighterState) -> void:
+	var frames := f.action.wall_crash_frames
+	f.clear_action()
+	f.buffered = null
+	f.status = FighterState.Status.HITSTUN
+	f.stun_ticks = frames
+	events.append({"type": "wall_crash", "target": fighters.find(f), "pos": f.pos})
 
 
 ## The rest of the walls from `first`, in order, as the plain loop did.

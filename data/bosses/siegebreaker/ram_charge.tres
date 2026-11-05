@@ -25,4 +25,5 @@ mana_cost = 0
 move_distance = 420
 move_start = 58
 move_frames = 16
+wall_crash_frames = 180
 telegraphed = true

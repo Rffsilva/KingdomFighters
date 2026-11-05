@@ -36,6 +36,15 @@ UNIQUES = [
     ("aegis_of_the_grave_knight", "Aegis of the Grave Knight", "skeleton_grave_knight", "crusader", "data/weapons/round_shield/round_shield.tres",
      "weapon", "mirror_wall", [100], [T],
      "Mirror Wall: a projectile your shield blocks is thrown back at whoever fired it for %d%% of its damage."),
+    ("throks_bloodmaul", "Throk's Bloodmaul", "orc_warchief", "barbarian", "data/weapons/greatmaul/clawband_maul.tres",
+     "weapon", "bloodrage", [4, 3, 2], [T, T, F],
+     "Bloodrage: for every 10%% Health you lack, +%d%% damage and +%d%% attack speed. Under 30%% Health your Combo hits heal %d%%."),
+    ("bonecallers_skullmask", "Bonecaller's Skullmask", "orc_bonecaller", "scholar", "data/armor/runescribe/helm.tres",
+     "armor", "raise_fallen", [20, 3, 20], [F, F, F],
+     "Raise the Fallen: a kill has a %d%% chance to raise the dead as a bone thrall that fights beside you (up to %d at once, %d seconds)."),
+    ("siegebreaker_greaves", "Siegebreaker Greaves", "orc_siegebreaker", "crusader", "data/armor/templar/templar_greaves.tres",
+     "armor", "ram", [200, 100, 2], [F, T, F],
+     "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. A boss takes the damage but is not moved."),
 ]
 
 
@@ -68,6 +77,21 @@ def piece(uid, name, base_file, kind):
 
 
 def statics():
+    write("data/uniques/ram.tres", """[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ram"
+display_name = "Ram"
+description = "The knock back of Siegebreaker Greaves."
+startup = 1
+active = 1
+recovery = 1
+push_distance = 200
+push_frames = 12
+""")
     write("data/uniques/grave_root.tres", """[gd_resource type="Resource" script_class="BuffData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]

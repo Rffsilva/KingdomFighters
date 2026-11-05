@@ -34,6 +34,11 @@ walk_frame_ticks = 5
 two_hand_grip = 15.0
 shadow_scale = 1.05
 attack_motions = {
+&"blood_moon": "axe_cleave",
+&"blood_moon_2": "axe_cleave",
+&"blood_moon_3": "axe_cleave",
+&"raise_totems": "roar",
+&"totem_bolt": "throw",
 &"soul_orb_skill": "cast",
 &"shield_bash_skill": "shield_slam",
 &"ice_boulder_skill": "throw",

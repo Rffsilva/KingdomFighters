@@ -8,6 +8,9 @@
 [ext_resource type="Resource" path="res://data/uniques/ribcage_of_the_bone_king.tres" id="p3"]
 [ext_resource type="Resource" path="res://data/uniques/gloves_of_the_grasping_dead.tres" id="p4"]
 [ext_resource type="Resource" path="res://data/uniques/aegis_of_the_grave_knight.tres" id="p5"]
+[ext_resource type="Resource" path="res://data/uniques/throks_bloodmaul.tres" id="p6"]
+[ext_resource type="Resource" path="res://data/uniques/bonecallers_skullmask.tres" id="p7"]
+[ext_resource type="Resource" path="res://data/uniques/siegebreaker_greaves.tres" id="p8"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -81,9 +84,45 @@ values = Array[int]([100])
 grows = Array[bool]([true])
 text = "Mirror Wall: a projectile your shield blocks is thrown back at whoever fired it for %d%% of its damage."
 
+[sub_resource type="Resource" id="Unique_6"]
+script = ExtResource("2_data")
+id = &"throks_bloodmaul"
+display_name = "Throk's Bloodmaul"
+boss = &"orc_warchief"
+archetype = &"barbarian"
+piece = ExtResource("p6")
+effect = &"bloodrage"
+values = Array[int]([4, 3, 2])
+grows = Array[bool]([true, true, false])
+text = "Bloodrage: for every 10%% Health you lack, +%d%% damage and +%d%% attack speed. Under 30%% Health your Combo hits heal %d%%."
+
+[sub_resource type="Resource" id="Unique_7"]
+script = ExtResource("2_data")
+id = &"bonecallers_skullmask"
+display_name = "Bonecaller's Skullmask"
+boss = &"orc_bonecaller"
+archetype = &"scholar"
+piece = ExtResource("p7")
+effect = &"raise_fallen"
+values = Array[int]([20, 3, 20])
+grows = Array[bool]([false, false, false])
+text = "Raise the Fallen: a kill has a %d%% chance to raise the dead as a bone thrall that fights beside you (up to %d at once, %d seconds)."
+
+[sub_resource type="Resource" id="Unique_8"]
+script = ExtResource("2_data")
+id = &"siegebreaker_greaves"
+display_name = "Siegebreaker Greaves"
+boss = &"orc_siegebreaker"
+archetype = &"crusader"
+piece = ExtResource("p8")
+effect = &"ram"
+values = Array[int]([200, 100, 2])
+grows = Array[bool]([false, true, false])
+text = "Ram: a Dodge into an enemy rams it: it is knocked back %d px and takes %d%% of your Combo damage, and stuns for %d seconds if it crashes into the wall. A boss takes the damage but is not moved."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50
