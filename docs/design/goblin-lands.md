@@ -1,6 +1,6 @@
 # The Scrapmoor: the goblin lands and their god (proposal, 2026-11-05)
 
-Ricardo, 2026-11-05: "Ok lets start with the goblin area. Make art animations and everything to make the world feel alive. Think of what a goblin god would be, design him to be a god." This is the first region of the [Open World](open-world.md) (section 7b): the Crypt lands, levels 1 to 5. **Decided 2026-11-05 (Ricardo): the god Skrabba, the muddy comic tone, untouchable civilians and the build order below are approved; numbers Proposed. Stages 1 and 2 built 2026-11-05 (section 8); stages 3 to 5 (field bosses, Skrabba, Online) not built.** The dungeon beside it is the Crypt.
+Ricardo, 2026-11-05: "Ok lets start with the goblin area. Make art animations and everything to make the world feel alive. Think of what a goblin god would be, design him to be a god." This is the first region of the [Open World](open-world.md) (section 7b): the Crypt lands, levels 1 to 5. **Decided 2026-11-05 (Ricardo): the god Skrabba, the muddy comic tone, untouchable civilians and the build order below are approved; numbers Proposed. Stages 1 and 2 built 2026-11-05 (section 8); stages 3 to 5 (field bosses, Skrabba, Online) built the same day.** The dungeon beside it is the Crypt.
 
 ## 1. What a goblin world feels like
 
@@ -104,7 +104,7 @@ Camps: gold, potions, Uncommon gear, jewels (Upgrade and Shuffle at double weigh
 2. **Stage 2, alive:** ambient layer, civilians, critters, weather, dusk, barks, camp idles, landmarks, patrols.
 3. **Stage 3, field bosses:** Snaggle, Fenwick, Gutrot, Mazka and the four braziers with the Hoard Gate.
 4. **Stage 4, Skrabba:** arena, rig, five phases, checkpoints, rewards.
-5. **Stage 5, Online party of 4** for all of the above.
+5. **Stage 5, Online party of 4** for all of the above. **Built 2026-11-05** (Ricardo: "Build the online part as well"): the party standing at the Open World gate in the Online courtyard goes out together (`WorldLink.request_world`, setup `theme` `WorldGame.WORLD_KIND` = 102, `level` 0 the Scrapmoor / 1 the arena); the outing is one rollback game (`WorldGame`: the map, the sim with four seats and the `WorldRunner`; `WorldRunner.save` / `load` and `WorldSnap` copy the camps, patrols and field bosses) played by `PartySession` through the room (`OnlineOuting`, the scene is `world.gd` with `online` set). Camp chests, bounties and the Mast are each player's own (like a dungeon's chests, left out of the saved state); coins on the floor are shared and banked as an equal share; a whole party down wakes at the outpost together (`WorldGame` counts the fall). On the server `WorldKeeper` pays each player's XP, coins and a chest per camp chest opened when they walk out (`WORLD|xp|gold|chests|god`). Not in yet: joining an outing under way, the Quartermaster for a party, and the Crypt's mouth (a party goes down through the Gatekeeper); the Hoard Gate walks the party out and the next press at the gate goes to Skrabba's arena.
 Each stage is a PR, tested, with screenshots on the Mac for your eyes.
 
 ## 9. Open questions for Ricardo

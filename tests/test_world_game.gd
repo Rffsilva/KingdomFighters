@@ -1,0 +1,257 @@
+extends SceneTree
+## Headless tests for the Open World party's game (WorldGame): a saved game resumes identically, camps and a field boss's
+## yard survive a rollback, three players behind a slow lossy link end where a netcode-free game does, and a player who
+## leaves ends the same everywhere. Run with:
+##   godot --headless --path . --script res://tests/test_world_game.gd
+
+const PLAY_TICKS := 300
+const PLAYERS := 3
+
+var _failures: Array[String] = []
+var _current := ""
+## Which camp the party stands at (a plain camp, then a boss yard).
+var _camp := 0
+
+
+func _init() -> void:
+	PartySession.own_places = false
+	var tests: Array[Callable] = [
+		test_a_saved_game_resumes_identically,
+		test_peers_agree_at_a_camp,
+		test_peers_agree_in_a_boss_yard,
+		test_a_player_who_leaves_ends_the_same_everywhere,
+		test_a_fallen_party_wakes_at_the_outpost,
+	]
+	for t in tests:
+		_current = t.get_method()
+		t.call()
+	if _failures.is_empty():
+		print("test_world_game: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL ", f)
+		quit(1)
+
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append("%s: %s" % [_current, message])
+
+
+func _sheets() -> Array:
+	var out: Array = []
+	for k in PLAYERS:
+		out.append(SurvivorCards.sample_character([&"barbarian", &"ranger", &"cleric"][k], 5))
+	return out
+
+
+## A game with the party standing at camp `_camp`.
+func _game() -> WorldGame:
+	var g := WorldGame.new(WorldRun.new(preload("res://data/world/regions/scrapmoor.tres"), 11, 5), _sheets())
+	var camp: Dictionary = g.map.camps[_camp]
+	for s in PLAYERS:
+		g.sim.fighters[s].pos = (camp.center + Vector2i(60 * s, 380)) * CombatSim.UNITS_PER_PX
+	return g
+
+
+func _script(side: int, f: int) -> int:
+	if f >= PLAY_TICKS:
+		return 0
+	var input := SimInput.new()
+	input.move_dir = ((f / 25) * 7 + side * 3) % 9 - 1
+	input.defense_held = (f / 15 + side) % 5 == 0
+	var h: int = (f * 2654435761 + side * 40503 + 17) & 0x7fffffff
+	input.normal = h % 7 == 0
+	input.unique = h % 61 == 2
+	input.special_1 = h % 47 == 3
+	input.dodge = h % 53 == 5
+	return NetInput.pack(input)
+
+
+func _truth(side: int, g: int, delay: int) -> int:
+	return 0 if g < delay else _script(side, g - delay)
+
+
+func _inputs(values: Array[int]) -> Array[SimInput]:
+	var out: Array[SimInput] = []
+	for v in values:
+		out.append(NetInput.unpack(v))
+	return out
+
+
+func _reference(frames: int, delay: int, left := {}) -> WorldGame:
+	var g := _game()
+	for f in frames:
+		var values: Array[int] = []
+		for s in PLAYERS:
+			values.append(0 if left.has(s) and f >= left[s] else _truth(s, f, delay))
+		g.step(_inputs(values))
+	return g
+
+
+class Link:
+	var delay: int
+	var jitter: int
+	var loss_percent: int
+	var rng := RandomNumberGenerator.new()
+	var queue: Array = []
+
+	func _init(d: int, j: int, loss: int, seed: int) -> void:
+		delay = d
+		jitter = j
+		loss_percent = loss
+		rng.seed = seed
+
+	func push(packet: String, now: int) -> void:
+		if rng.randi_range(0, 99) < loss_percent:
+			return
+		queue.append([now + delay + rng.randi_range(0, jitter), packet])
+
+	func pop_due(now: int) -> Array[String]:
+		var due: Array[String] = []
+		var rest: Array = []
+		for entry in queue:
+			if entry[0] <= now:
+				due.append(entry[1])
+			else:
+				rest.append(entry)
+		queue = rest
+		return due
+
+
+class Party:
+	var sessions: Array[PartySession] = []
+	var links := {}
+	var sent_to: Array[int] = [0, 0, 0]
+	var leaves := {}
+
+
+func _party(delay := 2, predict := 8, save_every := 1, link_delay := 4, jitter := 3, loss := 10) -> Party:
+	var p := Party.new()
+	var seed := 1
+	for s in PLAYERS:
+		p.sessions.append(PartySession.new(_game(), s, PLAYERS, delay, predict, save_every))
+		for t in PLAYERS:
+			if s != t:
+				p.links[[s, t]] = Link.new(link_delay + (s + t) % 3, jitter, loss, seed)
+				seed += 1
+	return p
+
+
+func _play(p: Party, ticks: int) -> void:
+	for now in ticks:
+		for s in PLAYERS:
+			if p.leaves.has(s) and now >= p.leaves[s]:
+				continue
+			var session: PartySession = p.sessions[s]
+			for t in PLAYERS:
+				if t != s:
+					for packet in (p.links[[t, s]] as Link).pop_due(now):
+						session.receive(packet)
+			session.update(_script(s, session.frame))
+			for packet in session.outgoing:
+				p.sent_to[s] = maxi(p.sent_to[s], PartySession.frames_sent(packet.split(";")))
+				for t in PLAYERS:
+					if t != s:
+						(p.links[[s, t]] as Link).push(packet, now)
+			session.outgoing.clear()
+		for s in p.leaves:
+			if now == p.leaves[s] + 40:
+				for t in PLAYERS:
+					if t != s:
+						(p.sessions[t] as PartySession).finish(s, p.sent_to[s])
+
+
+func _converged(p: Party) -> bool:
+	for s in p.sessions:
+		if s.frame < PLAY_TICKS + s.input_delay + 2:
+			return false
+	return true
+
+
+func _agree(p: Party, left := {}) -> void:
+	var rolled := 0
+	for s in p.sessions:
+		if left.has(s.local_side):
+			continue
+		rolled += s.rollbacks
+		_check(s.desync_frame == -1, "side %d's checksums should agree (%d)" % [s.local_side, s.desync_frame])
+		var ref := _reference(s.frame, s.input_delay, left)
+		_check(ref.checksum() == s.game.checksum(), "side %d should end where a netcode-free game does (frame %d)" % [s.local_side, s.frame])
+	_check(rolled > 0, "a slow link should make the players roll back")
+
+
+func test_a_saved_game_resumes_identically() -> void:
+	_camp = 0
+	var g := _game()
+	var saved: Dictionary
+	for f in 260:
+		if f == 90:
+			saved = g.save()
+		var values: Array[int] = []
+		for s in PLAYERS:
+			values.append(_truth(s, f, 2))
+		g.step(_inputs(values))
+	var end := g.checksum()
+	_check(g.runner.alive_count() > 0, "the party should have woken a camp")
+	g.load(saved)
+	_check(g.sim.tick == 90, "tick should go back to 90, was %d" % g.sim.tick)
+	for f in range(90, 260):
+		var values: Array[int] = []
+		for s in PLAYERS:
+			values.append(_truth(s, f, 2))
+		g.step(_inputs(values))
+	_check(g.checksum() == end, "replaying from a saved state should end in the same state")
+	_check(_reference(260, 2).checksum() == end, "a game that was rewound should match one that never was")
+
+
+func test_peers_agree_at_a_camp() -> void:
+	_camp = 0
+	var p := _party(2, 8, 1, 4, 3, 10)
+	_play(p, PLAY_TICKS + 500)
+	_check(_converged(p), "all three should have played the whole script")
+	_agree(p)
+
+
+func test_peers_agree_in_a_boss_yard() -> void:
+	_camp = 5
+	var p := _party(2, 8, 3, 4, 3, 8)
+	_play(p, PLAY_TICKS + 500)
+	_check(_converged(p), "all three should have played the whole script")
+	_check((p.sessions[0].game as WorldGame).runner.camps[5].field != null, "the boss yard's mechanic is running")
+	_agree(p)
+
+
+func test_a_player_who_leaves_ends_the_same_everywhere() -> void:
+	_camp = 0
+	var p := _party(2, 8, 1, 3, 2, 5)
+	p.leaves[2] = 150
+	_play(p, PLAY_TICKS + 500)
+	var last: int = p.sent_to[2]
+	for s in 2:
+		var session: PartySession = p.sessions[s]
+		_check(session.desync_frame == -1, "side %d agrees after the leaver" % s)
+		_check(not (session.game as WorldGame).is_seated(2), "the leaver's seat is empty")
+	var a: WorldGame = p.sessions[0].game
+	var b: WorldGame = p.sessions[1].game
+	_check(a.sim.tick == b.sim.tick and a.checksum() == b.checksum(), "the two who stayed end in one state")
+	_check(last > 0, "the leaver sent something")
+
+
+func test_a_fallen_party_wakes_at_the_outpost() -> void:
+	_camp = 0
+	var g := _game()
+	var idle: Array[SimInput] = [SimInput.new(), SimInput.new(), SimInput.new(), SimInput.new()]
+	for s in PLAYERS:
+		g.sim.fighters[s].health_milli = 0
+		g.sim.fighters[s].status = FighterState.Status.KO
+	var stood := false
+	for n in WorldGame.FALL_TICKS + 20:
+		g.step(idle)
+		for e in g.step_events():
+			stood = stood or e.type == "stood_up"
+	_check(stood and not g.runner.failed, "the game stands the party up after the fall")
+	var at: Vector2i = g.sim.fighters[0].pos / CombatSim.UNITS_PER_PX
+	_check(g.sim.fighters[0].status != FighterState.Status.KO and (at - g.map.spawn).length() < 400.0, "at the outpost")
+	_check(g.sim.fighters[3].status == FighterState.Status.KO, "the empty seat stays down")

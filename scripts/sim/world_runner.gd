@@ -31,6 +31,8 @@ var map: WorldMap
 var theme: DungeonTheme
 var sim: CombatSim
 var players: Array[int] = []
+## Per player: whether someone sits in the seat (an online party has four seats, some empty).
+var seated: Array[bool] = []
 ## Per camp: {state: Camp, chest: Chest, slots: Array[int], far: ticks nobody was near}.
 var camps: Array[Dictionary] = []
 ## Fighter slot -> {camp, rank, level, fighter} of the soldier in it.
@@ -65,6 +67,8 @@ func _init(world: WorldMap, game_sim: CombatSim, player_fighters: Array[int], pl
 	theme = load("res://data/dungeons/themes/%s.tres" % world.region.theme)
 	sim = game_sim
 	players = player_fighters.duplicate()
+	seated.resize(players.size())
+	seated.fill(true)
 	_base_level = player_level
 	for p in players:
 		sim.fighters[p].stats.team = PLAYER_TEAM
@@ -347,7 +351,8 @@ func _check_cleared(k: int) -> void:
 			if _alive(s):
 				return
 	run.state = Camp.CLEARED
-	run.chest = Chest.READY
+	if run.chest == Chest.NONE:
+		run.chest = Chest.READY
 	events.append({"type": "camp_cleared", "camp": k})
 
 
@@ -534,6 +539,8 @@ func god_fight() -> SkrabbaFight:
 ## The party stands up at the spawn with full Health (a checkpoint of a god's fight): the camps stay as they are.
 func stand_party_up() -> void:
 	for i in players.size():
+		if not seated[i]:
+			continue
 		var f := sim.fighters[players[i]]
 		sim.replace_fighter(players[i], f.stats, map.spawn + Vector2i(60 * i, 0), 6)
 	failed = false
@@ -593,6 +600,8 @@ func lose_unopened_chests() -> int:
 ## The party gets up at the outpost with full Health after a fall.
 func respawn_party() -> void:
 	for i in players.size():
+		if not seated[i]:
+			continue
 		var f := sim.fighters[players[i]]
 		sim.replace_fighter(players[i], f.stats, map.spawn + Vector2i(60 * i, 0), 6)
 	failed = false
@@ -633,13 +642,51 @@ func alive_count() -> int:
 	return n
 
 
+## Everything the runner keeps that the sim doesn't, for rollback netcode (WorldGame saves it with the sim). The chests
+## (`chest`, `chests_opened`) are left out, like a dungeon's: opening one is a menu of its own player's and never
+## changes the sim, so a rollback must not undo it.
+func save() -> Dictionary:
+	var camp_states: Array[Dictionary] = []
+	for run in camps:
+		var d := {}
+		for key in run:
+			if key == "chest":
+				continue
+			elif key == "field":
+				d[key] = null if run.field == null else {"obj": run.field, "state": WorldSnap.read(run.field)}
+			else:
+				d[key] = run[key].duplicate(true) if (run[key] is Array or run[key] is Dictionary) else run[key]
+		camp_states.append(d)
+	return {"camps": camp_states, "patrols": patrols.duplicate(true),
+		"vars": WorldSnap.read(self, ["map", "theme", "sim", "players", "events", "camps", "patrols",
+			"chests_opened", "bounties", "bounties_claimed", "mast_lit", "_base_level"])}
+
+
+func load(state: Dictionary) -> void:
+	for k in camps.size():
+		var saved: Dictionary = state.camps[k]
+		var run: Dictionary = camps[k]
+		for key in saved:
+			if key == "field":
+				if saved.field == null:
+					run.field = null
+				else:
+					WorldSnap.write(saved.field.obj, saved.field.state)
+					run.field = saved.field.obj
+			else:
+				run[key] = saved[key].duplicate(true) if (saved[key] is Array or saved[key] is Dictionary) else saved[key]
+	patrols.assign(state.patrols.duplicate(true))
+	WorldSnap.write(self, state.vars)
+	events.clear()
+
+
 func checksum() -> int:
 	var parts: Array[String] = []
 	for run in camps:
-		parts.append("%d%d%s" % [run.state, run.chest, run.slots])
+		parts.append("%d%s" % [run.state, run.slots])
 	for run in camps:
 		if run.field != null:
 			parts.append(str(run.field.checksum()))
 	for run in patrols:
 		parts.append("%d%d%s%s" % [run.state, int(run.hunting), run.slots, run.at])
-	return ("%s|%d|%d|%d|%d|%d|%d" % [parts, kills, xp, tick, chests_opened.size(), beaten.size(), patrols_cleared]).hash()
+	return ("%s|%d|%d|%d|%d|%d|%d" % [parts, kills, xp, tick, 0, beaten.size(), patrols_cleared]).hash()

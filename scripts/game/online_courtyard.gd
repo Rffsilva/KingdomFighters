@@ -67,6 +67,7 @@ func _ready() -> void:
 	link.spawn = LAYOUT.spawn * CombatSim.UNITS_PER_PX
 	link.hall = LAYOUT.hall
 	link.arena_yard = LAYOUT.yard_rect(LAYOUT.arena_door_x)
+	link.world_yard = LAYOUT.open_world_spot
 	desk = WardenDesk.new()
 	desk.process_mode = Node.PROCESS_MODE_ALWAYS
 	desk.closed.connect(_on_gate_closed)
@@ -155,8 +156,14 @@ func use_spot(id: StringName) -> void:
 		helper.open()
 		return
 	if id == &"open_world":
-		# The Open World is solo for now (docs/design/open-world.md, stage 4 is the party): leaving would drop the room.
-		_say("The road out is a solo walk for now. Leave the room to take it.")
+		# The party standing at the gate goes out together (WorldGame): the host takes whoever is there.
+		if not LAYOUT.open_world_open:
+			_say(OPEN_WORLD_SHUT)
+			return
+		var region := WorldGame.REGION_ARENA if OnlineOuting.want_arena else WorldGame.REGION_SCRAPMOOR
+		OnlineOuting.want_arena = false
+		_say("The gate opens...")
+		link.request_world(region, WorldRun.go(character).monster_level if region == WorldGame.REGION_SCRAPMOOR else WorldRun.god_run(character).monster_level)
 		return
 	var shop := _shop_of(id)
 	if shop:
@@ -290,6 +297,12 @@ func _on_descent_started(setup: Dictionary, ids: Array) -> void:
 		_handing_off = true
 		get_tree().paused = false
 		open_scene.call(SURVIVORS_PARTY)
+		return
+	if WorldLink.is_world_setup(setup):
+		OnlineOuting.current = OnlineOuting.new(link, setup, ids, back)
+		_handing_off = true
+		get_tree().paused = false
+		open_scene.call(WorldRun.SCENE)
 		return
 	DungeonRun.current = OnlineDescent.new(link, setup, ids, back).run
 	_handing_off = true
