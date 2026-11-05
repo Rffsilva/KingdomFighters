@@ -40,7 +40,7 @@ const TAB_NAMES := ["Equipment", "Skills", "Skill book"]
 ## then the armor slots (ArmorData.Slot).
 const EQUIPMENT_SLOTS := ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
 const HANDS := 2
-const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
+const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Jewel of Upgrade", "Jewel of Shuffle"]
 const PANEL_SIZE := Vector2(1200, 670)
 ## The height of the detail under the list.
 const DETAIL_HEIGHT := 170

@@ -350,7 +350,7 @@ func _test_overflow_becomes_gold() -> void:
 	_check(CONFIG.sale_value(1, 0) == 25 and CONFIG.sale_value(2, 1) == 100 and CONFIG.sale_value(3, 2) == 300, "25 x tier x rarity")
 	var again := chest.receive(loot, CONFIG)
 	_check(again["stored"].is_empty() and again["sold"].size() == 2, "a full chest sells everything")
-	_check(_same(chest.jewels, [0, 0, 0]), "jewels never overflow")
+	_check(_same(chest.jewels, [0, 0, 0, 0, 0]), "jewels never overflow")
 
 
 func _test_nearly_full_warning() -> void:

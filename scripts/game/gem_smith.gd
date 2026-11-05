@@ -23,7 +23,7 @@ const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const PANEL_SIZE := Vector2(1200, 690)
 const RARITY_NAMES := ["Normal", "Uncommon", "Rare", "Unique"]
 const JEWELS: JewelTable = preload("res://data/loot/jewel_table.tres")
-const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos"]
+const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Jewel of Upgrade", "Jewel of Shuffle"]
 ## The side of a piece's tile, of a gem's or jewel's, and the tiles in a row.
 const PIECE_TILE := 84
 const GEM_TILE := 72
@@ -583,6 +583,10 @@ func _jewel_tiles(parent: Control) -> void:
 
 ## What a jewel of `kind` is used for, from the table.
 func _jewel_use(kind: int) -> String:
+	if kind == ChestLoot.Jewel.UPGRADE:
+		return "Adds a random attribute to a piece and raises its rarity. Not for Rare pieces."
+	if kind == ChestLoot.Jewel.SHUFFLE:
+		return "Rerolls one attribute of a piece into a new random one."
 	var from := JEWELS.jewel_by_level.find(kind)
 	var to := JEWELS.jewel_by_level.rfind(kind)
 	return "Raises a piece from +%d up to +%d." % [from, to + 1]

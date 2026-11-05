@@ -338,7 +338,8 @@ def jewel(color):
     return crystal(5.5, 24, color, (0, -15)) + crystal(4.5, 17, color, (-9, -15), -14) + crystal(4.5, 15, color, (9, -15), 14)
 
 
-JEWELS = {"power": "#d9423a", "chance": "#45b86a", "chaos": "#8a49d0"}
+JEWELS = {"power": "#d9423a", "chance": "#45b86a", "chaos": "#8a49d0",
+          "upgrade": "#e8b73a", "shuffle": "#3aa9d9"}
 
 
 # --- Potions and gold ---

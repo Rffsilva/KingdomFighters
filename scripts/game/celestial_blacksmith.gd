@@ -13,8 +13,10 @@ extends "res://scripts/game/gem_smith.gd"
 
 ## The one tab (Tab is the Gemsmith's own).
 const UPGRADE_TAB := 0
+const ATTRIBUTE_TAB := 1
 
 var forge: GearUpgrade
+var craft: GearCraft
 ## The extra jewels (by kind) added to the picked piece's next try, and the
 ## dice of the tries (tests seed it).
 var extras: Array[int] = [0, 0, 0]
@@ -22,12 +24,13 @@ var rng := RandomNumberGenerator.new()
 
 
 func tab_names() -> Array:
-	return ["Upgrade"]
+	return ["Upgrade", "Attributes"]
 
 
 func _make_shops() -> void:
 	super()
 	forge = GearUpgrade.new(JEWELS, account)
+	craft = GearCraft.new(account)
 	rng.randomize()
 
 
@@ -50,12 +53,18 @@ func _title_text() -> String:
 
 
 func _fill_tab() -> Button:
+	if tab == ATTRIBUTE_TAB:
+		var picked := _attribute_list()
+		_attribute_detail()
+		return picked
 	var first := _upgrade_list()
 	_upgrade_detail()
 	return first
 
 
 func _hint() -> String:
+	if tab == ATTRIBUTE_TAB:
+		return "Jewel of Upgrade: adds a random attribute and raises the rarity (not Rare pieces). Jewel of Shuffle: rerolls one attribute into a new random one."
 	return ("Each upgrade level is worth %d%% more of everything the piece gives. Jewels of Power raise it to +%d, "
 		+ "Jewels of Chance to +%d (a failure goes back to +%d), Jewels of Chaos to +%d (a failure destroys it).") % [
 		JEWELS.percent_per_level, JEWELS.intensity_until_level, JEWELS.extra_jewels_from_level - 1,
@@ -131,12 +140,12 @@ func _upgrade_detail() -> void:
 	if odds < 100:
 		_small(_detail, "On a failure %s." % failure_text(piece))
 	if JEWELS.takes_extras(piece.gear_level):
-		_small(_detail, "Add jewels, up to %d%%: %s" % [JEWELS.max_success_percent, ", ".join(range(JEWEL_NAMES.size()).map(
+		_small(_detail, "Add jewels, up to %d%%: %s" % [JEWELS.max_success_percent, ", ".join(range(JEWELS.extra_jewel_percent.size()).map(
 			func(k): return "%s +%d%%" % [JEWEL_NAMES[k].trim_prefix("Jewel of "), JEWELS.extra_jewel_percent[k]]))])
 		var extra_row := HBoxContainer.new()
 		extra_row.add_theme_constant_override("separation", 14)
 		_detail.add_child(extra_row)
-		for k in JEWEL_NAMES.size():
+		for k in JEWELS.extra_jewel_percent.size():
 			var group := HBoxContainer.new()
 			group.add_theme_constant_override("separation", 4)
 			extra_row.add_child(group)
@@ -274,3 +283,90 @@ func _damage_change(piece) -> String:
 		return "+%d: damage (Light/Medium/Heavy) %s" % [piece.gear_level, now]
 	return "+%d: damage (L/M/H) %s, +%d: %s" % [piece.gear_level, now, up.gear_level,
 		WeaponReadout.attack_damages(up, stats, rules, _partner_of(piece))]
+
+
+# --- Attributes: the Jewels of Upgrade and Shuffle ---
+
+func _attribute_list() -> Button:
+	var list := all_pieces()
+	if list.is_empty():
+		_small(_list, "No gear yet. Keep the dungeon's chests.")
+	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), slot_text(piece), _where(piece)],
+		func(piece): _select(piece))
+
+
+func _attribute_detail() -> void:
+	_small(_detail, "Jewels in the Armory:")
+	_jewel_tiles(_detail)
+	if selected == null or selected not in all_pieces():
+		selected = null
+		_small(_detail, "Pick a piece on the left.")
+		return
+	var piece = selected
+	_piece_header(piece, "", 64, false)
+	var up := craft.can_upgrade(piece)
+	var text := "Jewel of Upgrade: add an attribute, %s" % ("make it %s" % RARITY_NAMES[mini(piece.rarity + 1, 2)] if piece.rarity < 2 else "Rare can't take it")
+	var b := _button(_detail, text, func(): add_attribute(selected))
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.disabled = up != GearCraft.Result.OK
+	if up != GearCraft.Result.OK:
+		b.text += "\n" + _craft_why(up)
+	if piece.gems.is_empty():
+		_small(_detail, "No attributes to shuffle.")
+	for i in piece.gems.size():
+		var sh := craft.can_shuffle(piece, i)
+		var s := _button(_detail, "Jewel of Shuffle: reroll %s" % GEMS.name_of(piece.gems[i]), func(): shuffle_attribute(selected, i))
+		s.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		s.disabled = sh != GearCraft.Result.OK
+		if sh != GearCraft.Result.OK:
+			s.text += "\n" + _craft_why(sh)
+
+
+func _craft_why(r: GearCraft.Result) -> String:
+	match r:
+		GearCraft.Result.NO_JEWEL:
+			return "No such jewel in the Armory."
+		GearCraft.Result.MAXED:
+			return "It is already Rare."
+		GearCraft.Result.NO_ROOM:
+			return "No attribute left to roll."
+	return ""
+
+
+## Adds a random attribute to `piece` and raises its rarity (Jewel of Upgrade).
+func add_attribute(piece, seed_value := -1) -> GearCraft.Result:
+	if craft.can_upgrade(piece) != GearCraft.Result.OK:
+		var why := craft.can_upgrade(piece)
+		message = _craft_why(why)
+		if visible:
+			_refresh(false)
+		return why
+	piece = _own_level_copy(piece)
+	var r := craft.upgrade(piece, seed_value if seed_value >= 0 else rng.randi())
+	selected = piece
+	message = "%s is now %s, with %s." % [piece_name(piece), RARITY_NAMES[clampi(piece.rarity, 0, 2)], GEMS.name_of(piece.gems[piece.gems.size() - 1])]
+	SoundPlayer.sfx(&"gem_upgrade")
+	_save()
+	if visible:
+		_refresh(false)
+	return r
+
+
+## Rerolls attribute `index` of `piece` into a new random one (Jewel of Shuffle).
+func shuffle_attribute(piece, index: int, seed_value := -1) -> GearCraft.Result:
+	if craft.can_shuffle(piece, index) != GearCraft.Result.OK:
+		var why := craft.can_shuffle(piece, index)
+		message = _craft_why(why)
+		if visible:
+			_refresh(false)
+		return why
+	piece = _own_level_copy(piece)
+	var was: String = GEMS.name_of(piece.gems[index])
+	var r := craft.shuffle(piece, index, seed_value if seed_value >= 0 else rng.randi())
+	selected = piece
+	message = "%s became %s." % [was, GEMS.name_of(piece.gems[index])]
+	SoundPlayer.sfx(&"gem_upgrade")
+	_save()
+	if visible:
+		_refresh(false)
+	return r
