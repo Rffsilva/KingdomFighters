@@ -44,6 +44,9 @@ extends Resource
 @export var chest_jewels := 1
 @export var fighter_chest_gear := 2
 @export var jewel_boost_percent := 200
+@export_group("God arena")
+## A region that is one god's arena (the Great Midden): its RaceGod, empty for a zone.
+@export var god: RaceGod
 @export_group("Field bosses")
 ## The field bosses' yards, one camp each (WorldGenerator): the ids FieldBoss knows. Each lights one brazier at the
 ## outpost; all of them open the Hoard Gate.

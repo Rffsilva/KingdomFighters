@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"skrabba_heavy"
+display_name = "Midden Slam"
+kind = 0
+startup = 66
+active = 8
+recovery = 60
+stamina_cost = 0
+damage_percent = 200
+hitstun = 46
+blockstun = 14
+poise = 2
+hitstop = 14
+reach = 160
+half_width = 100
+push_distance = 60
+push_frames = 8
+telegraphed = true

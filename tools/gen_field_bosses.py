@@ -22,7 +22,8 @@ SOLDIER = "res://data/armor/soldier/grunt_%s.tres"
 
 # The helms borrow the look (art_id) and icon of an existing boss piece until the field bosses get models of
 # their own (docs/todo.md, Open World).
-LOOKS = {"snaggle_crown": "warchief_helm", "fenwick_goggles": "hexmaster_hood", "gutrot_helmet": "bomb_king_crown",
+LOOKS = {"skrabba_crown": "bomb_king_crown", "cart_cap": "hexmaster_hood", "larva_cap": "hexmaster_hood",
+         "hand_cap": "hexmaster_hood", "plate_cap": "hexmaster_hood", "snaggle_crown": "warchief_helm", "fenwick_goggles": "hexmaster_hood", "gutrot_helmet": "bomb_king_crown",
          "mazka_headdress": "bonecaller_helm", "piglet_cap": "hexmaster_hood", "fire_cap": "hexmaster_hood"}
 
 
@@ -195,9 +196,62 @@ def mazka():
          gear=kit_gear("fire_cap", "Fire Cap", 0, 0), weapon=staff, ai=still)
 
 
+# How much Health the goddess has so that the fight lasts its target (RaceGod.target_seconds_solo) for a
+# solo player: seconds x an assumed damage a second x 100 / the Health 100% of a goblin gives at the
+# region's top level. Proposed: tune with a bot sim (docs/todo.md).
+TARGET_SECONDS_SOLO = 900
+ASSUMED_DPS = 25
+HEALTH_PER_100_PERCENT = 167
+
+
+def skrabba():
+    d = "res://data/bosses/skrabba/"
+    maw = weapon(
+        d + "maw.tres", "hoard_mother_hands", "The Hoard Mother's Hands",
+        melee(d + "light.tres", "skrabba_light", "Hand Swat", 36, 4, 40, 90, 150, 60, 30, "medium"),
+        melee(d + "medium.tres", "skrabba_medium", "Hand Sweep", 46, 6, 48, 130, 150, 110, 36, "medium", push=50),
+        melee(d + "heavy.tres", "skrabba_heavy", "Midden Slam", 66, 8, 60, 200, 160, 100, 46, "heavy", push=60),
+        damage=30, weight=14, requirement=0, melee=True, two_handed=True, soldier_unit="goblin_skrabba")
+    glob = projectile(d + "mud_glob_projectile.tres", speed=210, lifetime=120, radius=24, spawn_distance=90)
+    spit = action(
+        d + "mud_glob.tres", "mud_glob", "Mud Glob", "Spits a glob of midden: it slows.",
+        startup=54, active=4, recovery=56, damage=36, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
+        is_special=True, mana_cost=0, projectile=glob, hit_status=STATUS("slowed"), **TELEGRAPH)
+    profile = ai(d + "ai.tres", spacing=200, spacing_tolerance=40, light_weight=14, medium_weight=14,
+                 heavy_weight=18, special_weight=26, attack_cooldown_min=100, attack_cooldown_max=170)
+    health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT
+    unit("goblin_skrabba", "Skrabba, the Hoard Mother",
+         "A hundred feet of living midden with a cracked porcelain and gold face, too beautiful for the body under "
+         "it. She sings a lullaby, and is, for a god, almost kind. Five phases; nothing she does is a hurry.",
+         2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=320, rank=3,
+         potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
+         uses_skills=True, has_mana=False, has_super_gauge=False,
+         gear=kit_gear("skrabba_crown", "The Hoard Mother's Crown", 4, 4), weapon=maw, specials=[spit], ai=profile)
+    still = ai(d + "still_ai.tres", aggro_range=1, spacing=0, spacing_tolerance=0, light_weight=0, medium_weight=0,
+               heavy_weight=0, special_weight=0, attack_cooldown_min=9999, attack_cooldown_max=9999)
+    # Inert helpers: the sim moves them (carts) or the fight does what they do (hands, larvae, plates).
+    for uid, title, desc, hp, size in (
+            ("offering_cart", "Offering Cart", "A goblin cart piled with shinies, rolling to the Hoard Mother's "
+             "mouth. Break its wheel before it arrives.", 300, 100),
+            ("bomb_larva", "Bomb Larva", "A larva from the Hoard Mother's skirts. It bursts when its fuse is "
+             "out: break it first.", 120, 70),
+            ("skrabba_hand", "Hand of the Heap", "A hand of rust and cart wheel. Break it and its pattern stops.",
+             1500, 160),
+            ("gold_plate", "Gold Plate", "A plate of gold on the Hoard Mother's skirts. Only the one that "
+             "glints can be broken.", 400, 90)):
+        unit(uid, title, desc, 0, health_percent=hp, damage_percent=0, speed_percent=1, size_percent=size, rank=0,
+             potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
+             uses_skills=False, has_mana=False, has_super_gauge=False,
+             gear=kit_gear({"offering_cart": "cart_cap", "bomb_larva": "larva_cap", "skrabba_hand": "hand_cap",
+                            "gold_plate": "plate_cap"}[uid], title, 0, 0),
+             weapon=maw, ai=still)
+    buff(d + "shiny.tres", "shiny", "Shiny", duration=600, hit_bonus_damage=10)
+
+
 if __name__ == "__main__":
+    skrabba()
     snaggle()
     fenwick()
     gutrot()
     mazka()
-    print("wrote data/bosses/{snaggle,fenwick,gutrot,mazka}, helms and data/units/ (4 bosses, piglet, ritual_fire)")
+    print("wrote data/bosses/{skrabba,snaggle,fenwick,gutrot,mazka}, helms and data/units/ (4 bosses, piglet, ritual_fire)")

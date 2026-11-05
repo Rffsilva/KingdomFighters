@@ -6,6 +6,7 @@ extends RefCounted
 ## region's band. The scene (world.gd) plays `current`.
 
 const REGIONS: Array[WorldRegion] = [preload("res://data/world/regions/scrapmoor.tres")]
+const ARENA: WorldRegion = preload("res://data/world/regions/hoard_arena.tres")
 const SCENE := "res://scenes/world.tscn"
 
 static var current: WorldRun
@@ -42,7 +43,14 @@ static func beaten_of(sheet: CharacterSheet, world_region: WorldRegion) -> Array
 	return out
 
 
+## The outing into the god's arena (the Hoard Gate, once all four braziers burn).
+static func god_run(sheet: CharacterSheet) -> WorldRun:
+	return WorldRun.new(ARENA, DungeonRun.random_seed(), sheet.level if sheet != null else 1)
+
+
 func make_map(party_size := 1, sheet: CharacterSheet = null) -> WorldMap:
+	if region.god != null:
+		return WorldGenerator.generate_arena(region, seed_value, party_size, monster_level)
 	var map := WorldGenerator.generate(region, seed_value, party_size, monster_level)
 	map.beaten = beaten_of(sheet, region)
 	return map

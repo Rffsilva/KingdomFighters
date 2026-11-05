@@ -29,6 +29,8 @@ var crypt_gate := Vector2i.ZERO
 ## `region.boss_camps` order.
 var hoard_gate := Vector2i.ZERO
 var braziers: Array[Vector2i] = []
+## A god's arena rather than a zone: one yard, no landmarks (their places are far off the map).
+var arena := false
 ## The field bosses already beaten by this character (ids), from the sheet; their yards start cleared.
 var beaten: Array[StringName] = []
 var region_gate := Vector2i.ZERO

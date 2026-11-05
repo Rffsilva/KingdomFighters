@@ -26,6 +26,7 @@ func _check(ok: bool, what: String) -> void:
 func _run() -> void:
 	_scene()
 	_alive_layer()
+	_god()
 	_gate()
 	if _failures.is_empty():
 		print("test_world_scene: all passed")
@@ -114,6 +115,64 @@ func _scene() -> void:
 	WorldScene.roster_path = ""
 	WorldScene.account_path = ""
 	Screen.courtyard_slot = -1
+
+
+## The Hoard Gate and the god's arena: barred until the four braziers burn, then it starts the god's outing; the arena
+## scene plays, a boss beaten is remembered on the character, a lost fight leaves the arena.
+func _god() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var hero := SurvivorCards.sample_character(&"barbarian", 4)
+	roster.slots[0] = hero
+	roster.save()
+	WorldScene.roster_path = TEST_SAVE
+	WorldScene.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	WorldRun.current = WorldRun.go(hero)
+	var scene: Node = load("res://scenes/world.tscn").instantiate()
+	var opened := []
+	scene.open_scene = func(path): opened.append(path)
+	root.add_child(scene)
+	scene.sim.fighters[0].pos = scene.map.hoard_gate * CombatSim.UNITS_PER_PX
+	scene._physics_process(0.0)
+	_check(scene._prompt == "look at the Hoard Gate", "the barred gate is only looked at")
+	scene._use()
+	_check(opened.is_empty() and WorldRun.current == null, "a barred gate does not open")
+	scene.runner.beaten.append_array([&"snaggle", &"fenwick", &"gutrot", &"mazka"])
+	scene._physics_process(0.0)
+	_check(scene._prompt == "enter the Hoard Gate", "four braziers: the gate can be entered")
+	scene._boss_beaten(&"gutrot")
+	_check(int(scene.character.quest_flags.get("world_boss_gutrot", 0)) == 1, "a beaten boss is kept on the character")
+	scene._use()
+	_check(opened == [WorldRun.SCENE] and WorldRun.current != null and WorldRun.current.region.god != null,
+		"the gate starts the god's outing")
+	scene.queue_free()
+	# The arena itself.
+	var arena: Node = load("res://scenes/world.tscn").instantiate()
+	arena.open_scene = func(path): opened.append(path)
+	root.add_child(arena)
+	arena._physics_process(0.0)
+	_check(arena.map.arena and arena.runner.god_fight() != null, "the arena scene holds the god's fight")
+	for n in 300:
+		arena._physics_process(0.0)
+	_check(arena.outcome == "", "the fight plays without errors")
+	var fight: SkrabbaFight = arena.runner.god_fight()
+	fight.retries_left = 0
+	arena.runner.xp = 100
+	arena.sim.fighters[0].health_milli = 0
+	arena.sim.fighters[0].status = FighterState.Status.KO
+	for n in 10:
+		arena._physics_process(0.0)
+	_check(arena.outcome == "failed", "a lost fight leaves the arena")
+	_check(not RunLoot.pending.is_empty(), "with a summary for the courtyard")
+	RunLoot.pending.clear()
+	WorldScene.CourtyardScene.arrive_at = &""
+	arena.queue_free()
+	for p in [TEST_SAVE, TEST_ACCOUNT]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	WorldScene.roster_path = ""
+	WorldScene.account_path = ""
+	Screen.courtyard_slot = -1
+	WorldRun.current = null
 
 
 ## The life layer: capped, deterministic from the seed, and it never writes the sim.

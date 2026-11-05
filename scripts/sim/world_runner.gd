@@ -22,7 +22,7 @@ const PARKED_AT := Vector2i(90000, 90000)
 ## Coins a Champion and an Elite drop (a Fighter's are the loot config's).
 const COINS := {&"champion": 1, &"elite": 3, &"boss": 6}
 ## What a boss's yard brings besides the boss: they count as no kill of their own and give no XP.
-const HELPERS: Array[StringName] = [&"piglet", &"ritual_fire"]
+const HELPERS: Array[StringName] = [&"piglet", &"ritual_fire", &"offering_cart", &"bomb_larva", &"skrabba_hand", &"gold_plate"]
 const COIN_VALUE_PER_LEVEL := 2
 ## How often the camps are looked at, in ticks.
 const LOOK_EVERY := 10
@@ -78,6 +78,9 @@ func step() -> void:
 	if failed:
 		return
 	if _everyone_down():
+		var fight := god_fight()
+		if fight != null and fight.on_wipe():
+			return
 		failed = true
 		events.append({"type": "fell"})
 		return
@@ -221,7 +224,13 @@ func _spawn_camp(k: int) -> void:
 		_counted.erase(slot)
 		run.slots.append(slot)
 	run.state = Camp.SPAWNED
-	if camp.has("boss"):
+	if camp.has("god"):
+		# A god is awake from the first tick: the fight begins with its rest.
+		run.field = SkrabbaFight.new(self, k, run.slots[0])
+		run.woke = true
+		for slot in run.slots:
+			sim.fighters[slot].dormant = false
+	elif camp.has("boss"):
 		run.field = FieldBoss.new(self, k, run.slots[0])
 	events.append({"type": "camp_spawned", "camp": k})
 
@@ -312,6 +321,8 @@ func _check_cleared(k: int) -> void:
 				sim.hazard_hit(s, 999999)
 		beaten.append(camp.boss)
 		events.append({"type": "boss_beaten", "camp": k, "boss": camp.boss})
+		if camp.has("god"):
+			events.append({"type": "god_beaten", "camp": k, "boss": camp.boss})
 	else:
 		for s in run.slots:
 			if _alive(s):
@@ -346,6 +357,22 @@ func relight(k: int, slot: int, unit_id: StringName, at: Vector2i) -> void:
 	sim.fighters[slot].dormant = false
 	recipes[slot] = recipe
 	_counted.erase(slot)
+
+
+## The god's fight when this is a god's arena (else null).
+func god_fight() -> SkrabbaFight:
+	for run in camps:
+		if run.field is SkrabbaFight:
+			return run.field
+	return null
+
+
+## The party stands up at the spawn with full Health (a checkpoint of a god's fight): the camps stay as they are.
+func stand_party_up() -> void:
+	for i in players.size():
+		var f := sim.fighters[players[i]]
+		sim.replace_fighter(players[i], f.stats, map.spawn + Vector2i(60 * i, 0), 6)
+	failed = false
 
 
 ## How many of the region's field bosses are down: the braziers lit.

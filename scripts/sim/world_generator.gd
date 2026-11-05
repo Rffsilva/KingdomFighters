@@ -84,6 +84,42 @@ static func generate(region: WorldRegion, seed_value: int, party_size := 1, mons
 	return map
 
 
+## The arena of a race's god (docs/design/goblin-lands.md, section 5): one yard round the middle with the god in it,
+## the party at the south end, the waypoint a few steps behind them (Interact there leaves). The landmarks of a
+## zone stand far off the map so nothing can be used by accident.
+static func generate_arena(region: WorldRegion, seed_value: int, party_size := 1, monster_level := 0) -> WorldMap:
+	var map := WorldMap.new()
+	map.region = region
+	map.seed_value = seed_value
+	map.arena = true
+	map.party_size = clampi(party_size, 1, MAX_PARTY)
+	map.monster_level = clampi(monster_level if monster_level > 0 else region.levels.x, region.levels.x, region.levels.y)
+	map.half_px = region.half_px
+	var far := Vector2i(99000, 99000)
+	map.mast = far
+	map.spring = far
+	map.crypt_gate = far
+	map.hoard_gate = far
+	map.region_gate = far
+	map.outpost = Vector2i(0, region.half_px - 200)
+	map.outpost_radius = 0
+	map.spawn = map.outpost
+	map.waypoint = map.outpost + Vector2i(0, 120)
+	var god_unit := String(region.god.unit).trim_prefix("goblin_")
+	map.camps.append({"id": 0, "purpose": &"boss", "boss": StringName(god_unit), "god": true,
+		"center": Vector2i(0, -300), "radius": region.boss_radius, "chest": Vector2i(0, 400), "fighter": false,
+		"spawns": [{"rank": &"boss", "unit": region.god.unit, "tile": Vector2i.ZERO, "pos": Vector2i(0, -300),
+			"fighter": &""}]})
+	var n := maxi(map.half_px * 2 / WorldMap.PATCH_PX, 1)
+	for r in n:
+		var row := []
+		for c in n:
+			var d := maxi(absi(c - n / 2), absi(r - n / 2))
+			row.append(&"midden" if d <= 1 else &"mud")
+		map.ground.append(row)
+	return map
+
+
 static func _race_of(region: WorldRegion) -> StringName:
 	var theme: DungeonTheme = load("res://data/dungeons/themes/%s.tres" % region.theme)
 	return theme.race

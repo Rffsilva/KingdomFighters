@@ -72,7 +72,8 @@ func draw_floor(canvas: CanvasItem) -> void:
 				_shimmer(canvas, rect, x, y)
 			elif kind == &"mud" and (absi(x * 31 + y * 17) % 5) == 0:
 				_bubble(canvas, rect, x, y)
-	_draw_paths(canvas)
+	if not map.arena:
+		_draw_paths(canvas)
 	_draw_yards(canvas)
 
 
@@ -163,6 +164,8 @@ func props() -> Array[Dictionary]:
 			out.append({"y": 1 << 29, "draw": func(canvas): _draw_yard_air(canvas, k)})
 	var marks := [[&"mast", map.mast], [&"spring", map.spring], [&"crypt", map.crypt_gate], [&"gate", map.region_gate],
 		[&"hoard", map.hoard_gate]]
+	if map.arena:
+		marks = []
 	for m in marks:
 		var pos: Vector2i = m[1]
 		var kind: StringName = m[0]
@@ -516,6 +519,9 @@ func _draw_yards(canvas: CanvasItem) -> void:
 		var field: FieldBoss = runner.camps[k].field
 		if field == null:
 			continue
+		if field is SkrabbaFight:
+			_draw_god_floor(canvas, field)
+			continue
 		canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, float(camp.radius), 0.0, TAU, 48, Color(c(&"ink"), 0.35), 4.0)
 		canvas.draw_set_transform(Vector2.ZERO)
@@ -552,6 +558,9 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 	var field: FieldBoss = run.field
 	if field == null or run.state != WorldRunner.Camp.SPAWNED:
 		return
+	if field is SkrabbaFight:
+		_draw_god_air(canvas, field)
+		return
 	if field.id == &"snaggle" and field.phase == &"burrowed":
 		var s := at(Vector2(field.hump))
 		var bell := field.timer <= FieldBoss.BELL_TICKS
@@ -575,3 +584,77 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 					canvas.draw_circle(s + Vector2(-10 + h * 10.0, 6), 3.0, c(&"bone"))
 			else:
 				_ellipse(canvas, s, 16.0, 7.0, Color(c(&"ink"), 0.7), false)
+
+
+# --- The Great Midden (Skrabba's arena) ---
+
+func _ground_ellipse(canvas: CanvasItem, world: Vector2i, rx: float, fill: Color, line := Color(0, 0, 0, 0), width := 3.0) -> void:
+	var s := at(Vector2(world))
+	canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	if fill.a > 0.0:
+		canvas.draw_circle(Vector2.ZERO, rx, fill)
+	if line.a > 0.0:
+		canvas.draw_arc(Vector2.ZERO, rx, 0.0, TAU, 40, line, width)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+func _draw_god_floor(canvas: CanvasItem, fight: SkrabbaFight) -> void:
+	var god := fight.god
+	# The pit's rim, and the planks in the pit phase: four lanes along the axes through her.
+	_ground_ellipse(canvas, fight.center, float(sim.config.arena_half_width), Color(0, 0, 0, 0), Color(c(&"ink"), 0.6), 6.0)
+	if fight.phase_no == 2:
+		var lane := float(god.lane_half_px)
+		for sx in [-1, 1]:
+			for horizontal in [true, false]:
+				var a := Vector2(fight.center)
+				var b := a + (Vector2(sx * 1400.0, 0.0) if horizontal else Vector2(0.0, sx * 1100.0))
+				_poly(canvas, [at(a + (Vector2(0, -lane) if horizontal else Vector2(-lane, 0))), at(b + (Vector2(0, -lane) if horizontal else Vector2(-lane, 0))),
+					at(b + (Vector2(0, lane) if horizontal else Vector2(lane, 0))), at(a + (Vector2(0, lane) if horizontal else Vector2(lane, 0)))],
+					Color(c(&"wood"), 0.55), false)
+	for g in fight.geysers:
+		var warn := 1.0 - float(g.ticks) / float(god.geyser_telegraph)
+		_ground_ellipse(canvas, g.pos, float(god.geyser_radius), Color(c(&"goblin"), 0.18 + 0.4 * warn), Color(c(&"goblin"), 0.9), 3.0)
+	for st in fight.strikes:
+		var warn := 1.0 - float(st.ticks) / float(god.hand_telegraph + 40)
+		_ground_ellipse(canvas, st.pos, float(st.radius), Color(c(&"flame_red"), 0.15 + 0.35 * clampf(warn, 0.0, 1.0)), Color(c(&"flame_red"), 0.9), 3.0)
+	for coin in fight.coins:
+		var cs := at(Vector2(coin))
+		canvas.draw_circle(cs + Vector2(0, -6), 9.0, c(&"gold"))
+		canvas.draw_arc(cs + Vector2(0, -6), 9.0, 0.0, TAU, 12, c(&"ink"), 2.0)
+	if fight.phase_no == 5 and fight.rest == 0:
+		var col := c(&"gold") if fight.singing else c(&"smoke")
+		_ground_ellipse(canvas, fight.ring, float(god.ring_px), Color(col, 0.18 if fight.singing else 0.05), Color(col, 0.9 if fight.singing else 0.3), 4.0)
+
+
+func _draw_god_air(canvas: CanvasItem, fight: SkrabbaFight) -> void:
+	for cart in fight.carts:
+		var s := at(Vector2(cart.pos))
+		if _vis(s, 100.0):
+			_box(canvas, s, 54.0, 30.0, 16.0, c(&"wood"), c(&"wood_dark"))
+			for sx in [-18.0, 18.0]:
+				_ellipse(canvas, s + Vector2(sx, -2.0), 11.0, 11.0, c(&"wood_dark"))
+			for j in 3:
+				canvas.draw_circle(s + Vector2(-12 + j * 12.0, -36), 6.0, c(&"gold"))
+	for h in fight.hand_list:
+		var s := at(Vector2(h.pos))
+		var down: bool = sim.fighters[h.slot].status == FighterState.Status.KO
+		if _vis(s, 120.0) and not down:
+			_ellipse(canvas, s + Vector2(0, -40), 44.0, 52.0, c(&"rust"))
+			for j in 4:
+				var a := -0.6 + j * 0.4
+				_poly(canvas, [s + Vector2(cos(a) * 30.0 - 6, -66), s + Vector2(cos(a) * 30.0 + 6, -66), s + Vector2(cos(a) * 36.0, -102)], c(&"iron"))
+	for plate in fight.plate_list:
+		if sim.fighters[plate.slot].status == FighterState.Status.KO:
+			continue
+		var s := at(Vector2(plate.pos))
+		var lit: bool = plate.order == fight.plate_next
+		_ellipse(canvas, s + Vector2(0, -34), 34.0, 40.0, c(&"gold") if lit else c(&"gold").darkened(0.45))
+		if lit:
+			canvas.draw_arc(s + Vector2(0, -34), 42.0 + 4.0 * sin(tick_now * 0.2), 0.0, TAU, 20, Color(c(&"bone"), 0.9), 3.0)
+	for larva in fight.larvae:
+		var s := at(Vector2(larva.pos))
+		var blink: bool = larva.ticks < 90 and (tick_now / 5) % 2 == 0
+		_ellipse(canvas, s + Vector2(0, -14), 14.0, 12.0, c(&"flame_red") if blink else c(&"goblin"))
+	for p in fight.shiny:
+		var s := at(Vector2(sim.fighters[p].pos / CombatSim.UNITS_PER_PX))
+		canvas.draw_arc(s + Vector2(0, -50), 34.0, 0.0, TAU, 20, Color(c(&"gold"), 0.8), 3.0)
