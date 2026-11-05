@@ -15,7 +15,10 @@ const MIRROR_WALL := &"mirror_wall"
 const BLOODRAGE := &"bloodrage"
 const RAISE_FALLEN := &"raise_fallen"
 const RAM := &"ram"
-const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT, RISE_AGAIN, GRASPING_HANDS, MIRROR_WALL, BLOODRAGE, RAISE_FALLEN, RAM]
+const STAND_GROUND := &"stand_ground"
+const PLAGUE := &"plague"
+const FREEZE := &"freeze"
+const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT, RISE_AGAIN, GRASPING_HANDS, MIRROR_WALL, BLOODRAGE, RAISE_FALLEN, RAM, STAND_GROUND, PLAGUE, FREEZE]
 
 
 static func bit(effect: StringName) -> int:

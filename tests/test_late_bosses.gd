@@ -36,6 +36,7 @@ func _init() -> void:
 	_test_every_race_has_three_bosses()
 	_test_dukar_crashes_into_a_wall()
 	_test_blood_moon_and_totems()
+	_test_the_trolls_rain()
 	if _failures.is_empty():
 		print("test_late_bosses: all passed")
 		quit(0)
@@ -266,3 +267,23 @@ func _test_blood_moon_and_totems() -> void:
 	var grasha := _unit(&"orc_bonecaller")
 	_check(grasha.ward_unit == &"spirit_totem" and _unit(&"spirit_totem") != null, "Grasha's Ward is fed by Spirit Totems")
 	_check(grasha.phases[0].action.summon_unit == &"spirit_totem", "and he raises them at the start of the fight")
+
+
+func _test_the_trolls_rain() -> void:
+	for id in [&"troll_mountain", &"troll_bog", &"troll_frost"]:
+		var found := false
+		for a in _unit(id).specials:
+			if a.projectile != null and a.projectile.rain_count > 0:
+				found = true
+		_check(found, "%s has a rain move" % id)
+	# A rain falls once on each fighter and the rest at random.
+	var sim := _sim_with(&"troll_mountain")
+	var boss := sim.fighters[1]
+	var rockfall: ActionData = load("res://data/bosses/mogrash/rockfall.tres")
+	boss.boss_queue.append(rockfall)
+	var bombs := 0
+	for k in 260:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		sim.step(inputs)
+		bombs = maxi(bombs, sim.projectiles.size())
+	_check(bombs >= 6, "Rockfall drops six boulders (saw %d)" % bombs)

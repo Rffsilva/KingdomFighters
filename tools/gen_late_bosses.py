@@ -152,6 +152,14 @@ def mountain_troll():
         "Roars the ceiling down on his own horde's heads: more trolls rise from the rubble, and he fights faster.",
         startup=70, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
         summon_unit="grunt", summon_count=4, self_buff=rage, **TELEGRAPH)
+    # Rockfall (docs/design/boss-uniques.md): boulders drop from the ceiling, one on each fighter and more at random.
+    fall_shot = projectile(d + "rockfall_projectile.tres", speed=0, lifetime=66, radius=20, spawn_distance=0,
+                           burst_radius=90, rain_count=6, rain_radius=420)
+    rockfall = action(
+        d + "rockfall.tres", "rockfall", "Rockfall",
+        "Roars at the ceiling: boulders fall, one on each of you and more across the room. The rings show where.",
+        startup=70, active=4, recovery=60, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        is_special=True, mana_cost=0, projectile=fall_shot, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=70, light_weight=25, medium_weight=30, heavy_weight=25,
                  special_weight=25, attack_cooldown_min=80, attack_cooldown_max=140)
     gear = {
@@ -167,11 +175,12 @@ def mountain_troll():
          2, health_percent=1100, damage_percent=100, speed_percent=65, size_percent=185, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=maul, specials=[boulder, pound, deep], ai=profile, phases=phases)
+         gear=gear, weapon=maul, specials=[boulder, pound, deep, rockfall], ai=profile, phases=phases)
     look("mogrash_light", "maul_shove", "blunt")
     look("mogrash_medium", "maul_sweep", "blunt")
     look("mogrash_heavy", "maul_smash", "blunt")
     look("boulder_throw", "throw", "blunt", projectile_shape="boulder")
+    look("rockfall", "roar", "blunt", projectile_shape="boulder")
     look("ground_pound", "slam", "blunt", area_shape="quake")
     look("call_of_the_deep", "roar", "blunt")
     look("cave_in", "roar", "blunt")
@@ -471,6 +480,13 @@ def bog_troll():
                              "Bellows over the water: troll grunts wade out of the swamp.",
                              "Rot Frenzy", "The swamp fever takes him: more trolls, and a faster Murkgut.",
                              "rot_frenzy", "nature", 3, 4)
+    # Bog Flood: pools of poisonous bog open on each fighter and across the room, and stay.
+    pool_shot = projectile(d + "bog_pool_projectile.tres", speed=0, lifetime=480, radius=85, spawn_distance=0,
+                           max_hits=30, hit_interval=30, rain_count=5, rain_radius=400)
+    flood = action(d + "bog_flood.tres", "bog_flood", "Bog Flood",
+                   "Stamps in the muck: pools of poisonous bog open under you and across the room, and they stay.",
+                   startup=70, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                   is_special=True, mana_cost=0, projectile=pool_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=72, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=80, attack_cooldown_max=140)
     phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
@@ -479,11 +495,12 @@ def bog_troll():
            "Everything he touches is poisoned.",
            d, {"helm": ("murkgut_crown", "Reed Crown", 0, 7, 9), "gloves": ("murkgut_gauntlets", "Mossy Fists", 1, 4, 5),
                "chest": ("murkgut_slab", "Peat Breastplate", 2, 14, 22), "pants": ("murkgut_greaves", "Mud Greaves", 3, 7, 11)},
-           w, [spit, mire, call], profile, phases, 1000, 70, 180)
+           w, [spit, mire, call, flood], profile, phases, 1000, 70, 180)
     look("murkgut_light", "maul_shove", "blunt")
     look("murkgut_medium", "maul_sweep", "blunt")
     look("murkgut_heavy", "maul_smash", "nature")
     look("bog_spit", "throw", "nature", projectile_shape="boulder")
+    look("bog_flood", "roar", "nature", projectile_shape="boulder")
     look("mire_pound", "slam", "nature", area_shape="quake")
 
 
@@ -507,6 +524,13 @@ def frost_troll():
                              "Bellows into the cold: troll grunts climb out of the ice.",
                              "Whiteout", "The blizzard answers him: more trolls, and a faster Frostgrim.",
                              "whiteout", "ice", 3, 4)
+    # Ice Spikes: spikes erupt under each fighter and across the room, chilling whoever they touch.
+    spike_shot = projectile(d + "ice_spikes_projectile.tres", speed=0, lifetime=54, radius=20, spawn_distance=0,
+                            burst_radius=70, rain_count=6, rain_radius=420)
+    spikes = action(d + "ice_spikes.tres", "ice_spikes", "Ice Spikes",
+                    "Drives his maul into the ice: spikes erupt under each of you and across the room, and chill.",
+                    startup=66, active=4, recovery=60, damage=44, hitstun=30, blockstun=14, poise="heavy", hitstop=12,
+                    is_special=True, mana_cost=0, projectile=spike_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=72, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=80, attack_cooldown_max=140)
     phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
@@ -515,11 +539,12 @@ def frost_troll():
            "cold slows whoever he hits.",
            d, {"helm": ("frostgrim_crown", "Rime Crown", 0, 8, 10), "gloves": ("frostgrim_gauntlets", "Ice Fists", 1, 5, 6),
                "chest": ("frostgrim_slab", "Glacier Breastplate", 2, 16, 24), "pants": ("frostgrim_greaves", "Rime Greaves", 3, 8, 12)},
-           w, [shard, frost, call], profile, phases, 1050, 66, 185)
+           w, [shard, frost, call, spikes], profile, phases, 1050, 66, 185)
     look("frostgrim_light", "maul_shove", "blunt")
     look("frostgrim_medium", "maul_sweep", "ice")
     look("frostgrim_heavy", "maul_smash", "ice")
     look("ice_boulder", "throw", "ice", projectile_shape="boulder")
+    look("ice_spikes", "slam", "ice", projectile_shape="boulder")
     look("frost_pound", "slam", "ice", area_shape="quake")
 
 
