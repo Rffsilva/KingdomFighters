@@ -25,6 +25,12 @@ var mast := Vector2i.ZERO
 var spring := Vector2i.ZERO
 ## The Crypt's mouth, and the leaning gate to the next region.
 var crypt_gate := Vector2i.ZERO
+## The Hoard Gate (opens once all four field bosses are down) and the four braziers at the outpost, one per boss in
+## `region.boss_camps` order.
+var hoard_gate := Vector2i.ZERO
+var braziers: Array[Vector2i] = []
+## The field bosses already beaten by this character (ids), from the sheet; their yards start cleared.
+var beaten: Array[StringName] = []
 var region_gate := Vector2i.ZERO
 ## Solid obstacles: [{rect: Rect2i, kind: reeds | wagon | crates | boat}].
 var obstacles: Array[Dictionary] = []
@@ -56,7 +62,7 @@ func bounds() -> Rect2i:
 
 ## Every place a player must be able to walk to: the waypoint, camp hearts and chests, landmarks and gates.
 func places() -> Array[Vector2i]:
-	var out: Array[Vector2i] = [waypoint, mast, spring, crypt_gate, region_gate]
+	var out: Array[Vector2i] = [waypoint, mast, spring, crypt_gate, region_gate, hoard_gate]
 	for c in camps:
 		out.append(c.center)
 		out.append(c.chest)

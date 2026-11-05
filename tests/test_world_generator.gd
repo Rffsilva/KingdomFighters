@@ -53,7 +53,7 @@ func _test_determinism() -> void:
 func _test_places() -> void:
 	for s in SEEDS:
 		var m := WorldGenerator.generate(REGION, s + 1, 1, 3)
-		_check(m.camps.size() == REGION.camp_purposes.size(), "seed %d has every camp" % s)
+		_check(m.camps.size() == REGION.camp_purposes.size() + REGION.boss_camps.size(), "seed %d has every camp" % s)
 		for p in m.places():
 			_check(m.bounds().grow(-100).has_point(p), "seed %d: place %s is inside the map" % [s, p])
 			for o in m.obstacles:
@@ -105,7 +105,7 @@ func _test_camps() -> void:
 			var c: Dictionary = m.camps[a]
 			var d2: Vector2i = c.center - m.outpost
 			_check(maxi(absi(d2.x), absi(d2.y)) > m.outpost_radius + 300, "seed %d: camp %d is outside the outpost" % [s, a])
-			_check(c.spawns.size() >= 5, "seed %d: camp %d holds a pack" % [s, a])
+			_check(c.spawns.size() >= (1 if c.has("boss") else 5), "seed %d: camp %d holds a pack" % [s, a])
 		var fighters := 0
 		for c in m.camps:
 			for sp in c.spawns:

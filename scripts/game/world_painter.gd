@@ -73,6 +73,7 @@ func draw_floor(canvas: CanvasItem) -> void:
 			elif kind == &"mud" and (absi(x * 31 + y * 17) % 5) == 0:
 				_bubble(canvas, rect, x, y)
 	_draw_paths(canvas)
+	_draw_yards(canvas)
 
 
 ## A ground tile as two flat triangles of slightly different light (low poly), no outline.
@@ -154,7 +155,14 @@ func props() -> Array[Dictionary]:
 		var camp: Dictionary = map.camps[k]
 		var chest: Vector2i = camp.chest
 		out.append({"y": (chest.y + 14) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_chest(canvas, k)})
-	var marks := [[&"mast", map.mast], [&"spring", map.spring], [&"crypt", map.crypt_gate], [&"gate", map.region_gate]]
+	for i in map.braziers.size():
+		var spot: Vector2i = map.braziers[i]
+		out.append({"y": (spot.y + 20) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_brazier(canvas, i)})
+	for k in map.camps.size():
+		if map.camps[k].has("boss"):
+			out.append({"y": 1 << 29, "draw": func(canvas): _draw_yard_air(canvas, k)})
+	var marks := [[&"mast", map.mast], [&"spring", map.spring], [&"crypt", map.crypt_gate], [&"gate", map.region_gate],
+		[&"hoard", map.hoard_gate]]
 	for m in marks:
 		var pos: Vector2i = m[1]
 		var kind: StringName = m[0]
@@ -219,6 +227,12 @@ func _draw_obstacle(canvas: CanvasItem, o: Dictionary) -> void:
 				_ellipse(canvas, mid + Vector2(w * sx, -4.0), 14.0, 15.0, c(&"wood_dark"))
 				canvas.draw_line(mid + Vector2(w * sx, -4.0), mid + Vector2(w * sx + 9.0, -14.0), c(&"ink"), 2.0)
 			_poly(canvas, [mid + Vector2(-w * 0.45, -36), mid + Vector2(-w * 0.1, -58), mid + Vector2(w * 0.3, -40)], c(&"hide"))
+		&"post":
+			var mid := Vector2((a.x + z.x) / 2.0, z.y)
+			_shadow(canvas, mid, 30.0)
+			_box(canvas, mid, 34.0, 54.0, 12.0, c(&"wood_dark"), c(&"wood"))
+			canvas.draw_line(mid + Vector2(-17, -34), mid + Vector2(17, -22), c(&"iron"), 3.0)
+			canvas.draw_line(mid + Vector2(-17, -22), mid + Vector2(17, -34), c(&"iron"), 3.0)
 		&"crates":
 			var w := z.x - a.x
 			var cols := maxi(int(w / 52.0), 1)
@@ -438,9 +452,126 @@ func _draw_landmark(canvas: CanvasItem, kind: StringName, pos: Vector2i) -> void
 				canvas.draw_line(s + Vector2(sx, -108), s + Vector2(sx, -90), c(&"bone"), 2.0)
 				canvas.draw_circle(s + Vector2(sx, -86), 5.0, c(&"bone"))
 			_poly(canvas, [s + Vector2(-78, -112), s + Vector2(-40, -118), s + Vector2(-60, -92)], c(&"reeds"), false)
+		&"hoard":
+			var open := runner.hoard_gate_open()
+			_shadow(canvas, s, 110.0)
+			for sx in [-1.0, 1.0]:
+				_box(canvas, s + Vector2(sx * 74.0, 0), 44.0, 130.0, 20.0, c(&"midden").darkened(0.15), c(&"midden"))
+				_ellipse(canvas, s + Vector2(sx * 74.0, -140), 12.0, 12.0, c(&"bone"))
+			if open:
+				_poly(canvas, [s + Vector2(-50, 0), s + Vector2(50, 0), s + Vector2(40, -110), s + Vector2(-40, -110)], c(&"ink"))
+				_glow(canvas, s + Vector2(0, -60), 120.0, 0.3)
+			else:
+				for i in 5:
+					_box(canvas, s + Vector2(-40 + i * 20.0, 0), 14.0, 116.0, 6.0, c(&"iron"), c(&"iron").lightened(0.1))
+			_poly(canvas, [s + Vector2(-96, -128), s + Vector2(96, -128), s + Vector2(80, -150), s + Vector2(-80, -150)], c(&"gold").darkened(0.25))
 		&"gate":
 			for sx in [-1.0, 1.0]:
 				_poly(canvas, [s + Vector2(sx * 70.0 - 9, 0), s + Vector2(sx * 70.0 + 9, 0), s + Vector2(sx * 78.0 + 6, -120), s + Vector2(sx * 78.0 - 6, -120)], c(&"wood_dark"))
 			_poly(canvas, [s + Vector2(-90, -112), s + Vector2(90, -124), s + Vector2(90, -106), s + Vector2(-90, -96)], c(&"wood"))
 			_poly(canvas, [s + Vector2(-70, -62), s + Vector2(70, -68), s + Vector2(70, -54), s + Vector2(-70, -48)], c(&"wood").darkened(0.1))
 			_flag(canvas, s + Vector2(0, -124), 9, c(&"smoke").darkened(0.3))
+
+
+# --- The field bosses' yards ---
+
+func _flame_color(boss: StringName) -> Color:
+	return c({&"snaggle": &"flame_red", &"fenwick": &"flame_orange", &"gutrot": &"flame_green",
+		&"mazka": &"flame_blue"}.get(boss, &"fire"))
+
+
+## A brazier at the outpost: cold iron until its boss falls, then a flame in the boss's color.
+func _draw_brazier(canvas: CanvasItem, i: int) -> void:
+	var s := at(Vector2(map.braziers[i]))
+	if not _vis(s, 120.0):
+		return
+	var boss: StringName = region.boss_camps[i]
+	var lit := runner.beaten.has(boss)
+	_shadow(canvas, s, 30.0)
+	_poly(canvas, [s + Vector2(-22, -34), s + Vector2(22, -34), s + Vector2(14, -50), s + Vector2(-14, -50)], c(&"iron"))
+	canvas.draw_line(s + Vector2(-10, -34), s + Vector2(-16, 0), c(&"iron").darkened(0.2), 4.0)
+	canvas.draw_line(s + Vector2(10, -34), s + Vector2(16, 0), c(&"iron").darkened(0.2), 4.0)
+	canvas.draw_line(s + Vector2(0, -34), s + Vector2(0, 0), c(&"iron").darkened(0.2), 4.0)
+	if lit:
+		var col := _flame_color(boss)
+		for k in 3:
+			var h := 26.0 + 8.0 * sin(tick_now * 0.2 + k * 2.0 + i)
+			_poly(canvas, [s + Vector2((k - 1) * 9.0 - 7, -48), s + Vector2((k - 1) * 9.0 + 7, -48),
+				s + Vector2((k - 1) * 9.0 + sin(tick_now * 0.17 + k) * 4.0, -48 - h)], col.lightened(0.25 * (k % 2)), false)
+		canvas.draw_circle(s + Vector2(0, -60), 70.0, Color(col, 0.12))
+	else:
+		for k in 3:
+			canvas.draw_circle(s + Vector2((k - 1) * 8.0, -52), 3.0, c(&"ink"))
+
+
+## The floor of a yard: Fenwick's plates, Snaggle's mud, the line a charge will take.
+func _draw_yards(canvas: CanvasItem) -> void:
+	for k in map.camps.size():
+		var camp: Dictionary = map.camps[k]
+		if not camp.has("boss") or runner.camps[k].state != WorldRunner.Camp.SPAWNED:
+			continue
+		var s := at(Vector2(camp.center))
+		if not _vis(s, 700.0):
+			continue
+		var field: FieldBoss = runner.camps[k].field
+		if field == null:
+			continue
+		canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		canvas.draw_arc(Vector2.ZERO, float(camp.radius), 0.0, TAU, 48, Color(c(&"ink"), 0.35), 4.0)
+		canvas.draw_set_transform(Vector2.ZERO)
+		for m in field.mud:
+			var ms := at(Vector2(m.pos))
+			_ellipse(canvas, ms, float(FieldBoss.MUD_RADIUS), float(FieldBoss.MUD_RADIUS) * ArenaView.Y_SCALE,
+				Color(c(&"mud").darkened(0.3), minf(1.0, float(m.ticks) / 120.0) * 0.85))
+		for p in field.plates:
+			var ps := at(Vector2(p.pos))
+			var ready: bool = p.rearm == 0
+			var col := c(&"trap") if ready else c(&"iron")
+			_ellipse(canvas, ps, 26.0, 26.0 * ArenaView.Y_SCALE, col.darkened(0.25))
+			match p.kind:
+				&"spike":
+					for j in 4:
+						var a := j * TAU / 4.0 + 0.4
+						_poly(canvas, [ps + Vector2(cos(a) * 4.0, sin(a) * 2.0), ps + Vector2(cos(a + 1.5) * 4.0, sin(a + 1.5) * 2.0),
+							ps + Vector2(cos(a) * 12.0, sin(a) * 6.0 - (12.0 if ready else 2.0))], col.lightened(0.3), false)
+				&"net":
+					for j in 3:
+						canvas.draw_line(ps + Vector2(-18 + j * 18.0, -8), ps + Vector2(-18 + j * 18.0, 8), c(&"bone"), 1.5)
+					canvas.draw_line(ps + Vector2(-20, 0), ps + Vector2(20, 0), c(&"bone"), 1.5)
+				_:
+					canvas.draw_arc(ps, 14.0 + (4.0 if ready else 0.0), 0.0, TAU, 14, c(&"gold"), 3.0)
+		if field.id == &"gutrot" and field.phase == &"aim":
+			var from := at(Vector2(sim.fighters[field.boss].pos / CombatSim.UNITS_PER_PX))
+			var to := at(Vector2(sim.fighters[field.boss].pos / CombatSim.UNITS_PER_PX) + Vector2(field.dir) * 0.9)
+			canvas.draw_line(from, to, Color(c(&"flame_red"), 0.55), 34.0 * ArenaView.Y_SCALE)
+
+
+## Things standing in a yard, over the fighters: the hump of a burrowed Queen, the flames of the ritual fires.
+func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
+	var run: Dictionary = runner.camps[k]
+	var field: FieldBoss = run.field
+	if field == null or run.state != WorldRunner.Camp.SPAWNED:
+		return
+	if field.id == &"snaggle" and field.phase == &"burrowed":
+		var s := at(Vector2(field.hump))
+		var bell := field.timer <= FieldBoss.BELL_TICKS
+		_ellipse(canvas, s, 54.0, 26.0, c(&"mud").darkened(0.2))
+		_ellipse(canvas, s + Vector2(0, -8), 40.0, 22.0, c(&"mud").lightened(0.05))
+		if bell:
+			canvas.draw_arc(s, FieldBoss.ERUPT_RADIUS * (0.5 + 0.5 * float(field.timer % 10) / 10.0), 0.0, TAU, 24,
+				Color(c(&"flame_red"), 0.9), 3.0)
+	elif field.id == &"mazka":
+		for fire in field.fires:
+			var s := at(Vector2(sim.fighters[fire.slot].pos / CombatSim.UNITS_PER_PX))
+			if not _vis(s, 120.0):
+				continue
+			if fire.lit:
+				var col := c(&"flame_blue")
+				for j in 3:
+					var h := 34.0 + 10.0 * sin(tick_now * 0.22 + j * 2.0 + fire.slot)
+					_poly(canvas, [s + Vector2((j - 1) * 10.0 - 8, -10), s + Vector2((j - 1) * 10.0 + 8, -10),
+						s + Vector2((j - 1) * 10.0 + sin(tick_now * 0.2 + j) * 4.0, -10 - h)], col.lightened(0.2 * (j % 2)), false)
+				for h in int(fire.hits):
+					canvas.draw_circle(s + Vector2(-10 + h * 10.0, 6), 3.0, c(&"bone"))
+			else:
+				_ellipse(canvas, s, 16.0, 7.0, Color(c(&"ink"), 0.7), false)

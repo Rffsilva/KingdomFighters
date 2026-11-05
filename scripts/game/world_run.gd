@@ -26,5 +26,23 @@ static func go(sheet: CharacterSheet) -> WorldRun:
 	return WorldRun.new(REGIONS[0], DungeonRun.random_seed(), sheet.level if sheet != null else 1)
 
 
-func make_map(party_size := 1) -> WorldMap:
-	return WorldGenerator.generate(region, seed_value, party_size, monster_level)
+## The sheet flag that says boss `id` of the region was beaten (set once, kept on the character).
+static func boss_flag(id: StringName) -> String:
+	return "world_boss_%s" % id
+
+
+## The field bosses of `world_region` the character has beaten.
+static func beaten_of(sheet: CharacterSheet, world_region: WorldRegion) -> Array[StringName]:
+	var out: Array[StringName] = []
+	if sheet == null:
+		return out
+	for id in world_region.boss_camps:
+		if int(sheet.quest_flags.get(boss_flag(id), 0)) > 0:
+			out.append(id)
+	return out
+
+
+func make_map(party_size := 1, sheet: CharacterSheet = null) -> WorldMap:
+	var map := WorldGenerator.generate(region, seed_value, party_size, monster_level)
+	map.beaten = beaten_of(sheet, region)
+	return map

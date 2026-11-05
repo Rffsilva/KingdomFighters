@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"squeal"
+display_name = "Squeal"
+description = "Calls two piglets. When one is hit it bursts into mud."
+kind = 0
+startup = 60
+active = 6
+recovery = 40
+no_hitbox = true
+is_special = true
+mana_cost = 0
+summon_unit = &"piglet"
+summon_count = 2
+telegraphed = true

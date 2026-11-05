@@ -44,6 +44,17 @@ extends Resource
 @export var chest_jewels := 1
 @export var fighter_chest_gear := 2
 @export var jewel_boost_percent := 200
+@export_group("Field bosses")
+## The field bosses' yards, one camp each (WorldGenerator): the ids FieldBoss knows. Each lights one brazier at the
+## outpost; all of them open the Hoard Gate.
+@export var boss_camps: Array[StringName] = [&"snaggle", &"fenwick", &"gutrot", &"mazka"]
+## A boss yard's radius in pixels, and its level above the monster level.
+@export var boss_radius := 520
+@export var boss_level_offset := 1
+## What a boss's chest holds: gear pieces and jewels (the gold is the camp chest's share, doubled).
+@export var boss_chest_gear := 2
+@export var boss_chest_jewels := 2
+@export var boss_gold_percent := 50
 
 ## The region's colors by name (the ground kinds, the goblins' skin, fire, gold,
 ## hide, rust, bone, the pennants, the void and the dusk): art lives in data, the

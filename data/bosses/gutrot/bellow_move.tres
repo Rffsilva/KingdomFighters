@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/gutrot/bellow.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bellow"
+display_name = "Bellow"
+description = "Bellows: faster for the rest of the fight."
+kind = 0
+startup = 50
+active = 4
+recovery = 36
+no_hitbox = true
+is_special = true
+mana_cost = 0
+telegraphed = true
+self_buff = ExtResource("2_r")
