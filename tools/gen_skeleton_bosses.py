@@ -93,12 +93,14 @@ def lich():
         "Lets a pale orb drift toward you: it bursts where the ring shows when its time is up.",
         startup=52, active=4, recovery=54, damage=56, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
         is_special=True, mana_cost=0, projectile=orb_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+    circle_zone = projectile(d + "grave_circle_zone.tres", speed=0, lifetime=330, radius=130, spawn_distance=0,
+                             max_hits=5, hit_interval=60)
     circle = action(
         d + "grave_circle.tres", "grave_circle", "Grave Circle",
-        "Bony hands claw out of the floor in a ring around him and hold whoever stands in it.",
-        startup=66, active=6, recovery=50, damage=40, hitstun=30, blockstun=14, poise="super", hitstop=14,
-        area_radius=130, push_distance=0, push_frames=1, is_special=True, mana_cost=0,
-        hit_status=STATUS("rooted"), **TELEGRAPH)
+        "Bony hands claw out of the floor in a ring and stay there for a few seconds: they hold whoever stands "
+        "in it, and keep clawing while you do.",
+        startup=66, active=6, recovery=50, damage=32, hitstun=30, blockstun=14, poise="super", hitstop=14,
+        is_special=True, mana_cost=0, projectile=circle_zone, hit_status=STATUS("rooted"), **TELEGRAPH)
     raise_thralls = action(
         d + "raise_thralls.tres", "raise_thralls", "Raise Thralls",
         "Calls three Soul Thralls. While they live, they feed him a Barrier.",
@@ -214,7 +216,7 @@ def grave_knight():
          "which turns every blow from the front, then bashes. At half Health the shield flies off.",
          2, health_percent=1000, damage_percent=100, speed_percent=75, size_percent=150, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
-         uses_skills=True, has_mana=False, has_super_gauge=False, revives=0,
+         uses_skills=True, has_mana=False, has_super_gauge=False, revives=0, reflect_percent=100,
          gear=gear, weapon=sword, specials=[wall, charge, rend], ai=profile, phases=phases)
 
 

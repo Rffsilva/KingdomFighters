@@ -89,3 +89,7 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## the light).
 func uses_all_attacks() -> bool:
 	return allow_medium and allow_heavy
+
+## A boss that guards (ActionData.guard_cut_percent) turns the projectiles that hit its guard round, back at
+## whoever fired them, for this percent of their damage (0: it just blocks them). The Grave Knight's Shield Wall.
+@export var reflect_percent := 0

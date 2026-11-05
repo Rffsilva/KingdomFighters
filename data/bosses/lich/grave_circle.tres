@@ -1,26 +1,25 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/bosses/lich/grave_circle_zone.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="3_r"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"grave_circle"
 display_name = "Grave Circle"
-description = "Bony hands claw out of the floor in a ring around him and hold whoever stands in it."
+description = "Bony hands claw out of the floor in a ring and stay there for a few seconds: they hold whoever stands in it, and keep clawing while you do."
 kind = 0
 startup = 66
 active = 6
 recovery = 50
-damage = 40
+damage = 32
 hitstun = 30
 blockstun = 14
 poise = 3
 hitstop = 14
-area_radius = 130
-push_distance = 0
-push_frames = 1
 is_special = true
 mana_cost = 0
 telegraphed = true
-hit_status = ExtResource("2_r")
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

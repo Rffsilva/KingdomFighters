@@ -5,6 +5,9 @@
 [ext_resource type="Resource" path="res://data/uniques/crown_of_nails.tres" id="p0"]
 [ext_resource type="Resource" path="res://data/uniques/hexmasters_focus.tres" id="p1"]
 [ext_resource type="Resource" path="res://data/uniques/helm_of_bombardment.tres" id="p2"]
+[ext_resource type="Resource" path="res://data/uniques/ribcage_of_the_bone_king.tres" id="p3"]
+[ext_resource type="Resource" path="res://data/uniques/gloves_of_the_grasping_dead.tres" id="p4"]
+[ext_resource type="Resource" path="res://data/uniques/aegis_of_the_grave_knight.tres" id="p5"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -42,9 +45,45 @@ values = Array[int]([60, 3, 72])
 grows = Array[bool]([true, false, false])
 text = "Bombardment: an enemy you defeat drops a bomb that bursts after a moment for %d%% of your Combo hit around it, hitting enemies only. A bomb's kill drops another, up to %d in a row."
 
+[sub_resource type="Resource" id="Unique_3"]
+script = ExtResource("2_data")
+id = &"ribcage_of_the_bone_king"
+display_name = "Ribcage of the Bone King"
+boss = &"skeleton_bone_king"
+archetype = &"barbarian"
+piece = ExtResource("p3")
+effect = &"rise_again"
+values = Array[int]([4, 50])
+grows = Array[bool]([false, true])
+text = "Rise Again: once a run, a killing blow leaves you as a pile of bones for %d seconds that nothing hostile can break, then you rise with %d%% Health. Teammates breaking the pile (4 hits) get you up at once."
+
+[sub_resource type="Resource" id="Unique_4"]
+script = ExtResource("2_data")
+id = &"gloves_of_the_grasping_dead"
+display_name = "Gloves of the Grasping Dead"
+boss = &"skeleton_lich"
+archetype = &"scholar"
+piece = ExtResource("p4")
+effect = &"grasping_hands"
+values = Array[int]([140, 8])
+grows = Array[bool]([true, false])
+text = "Grasping Hands: a Special that hits raises a Grave Circle of %d px round the target that roots everyone in it for a second (a boss is slowed instead). It rests %d seconds."
+
+[sub_resource type="Resource" id="Unique_5"]
+script = ExtResource("2_data")
+id = &"aegis_of_the_grave_knight"
+display_name = "Aegis of the Grave Knight"
+boss = &"skeleton_grave_knight"
+archetype = &"crusader"
+piece = ExtResource("p5")
+effect = &"mirror_wall"
+values = Array[int]([100])
+grows = Array[bool]([true])
+text = "Mirror Wall: a projectile your shield blocks is thrown back at whoever fired it for %d%% of its damage."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

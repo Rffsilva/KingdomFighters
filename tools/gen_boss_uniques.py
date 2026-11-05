@@ -27,6 +27,15 @@ UNIQUES = [
     ("helm_of_bombardment", "Helm of Bombardment", "goblin_bomb_king", "ranger", "data/armor/poacher/poacher_helm.tres",
      "armor", "bombardment", [60, 3, 72], [T, F, F],
      "Bombardment: an enemy you defeat drops a bomb that bursts after a moment for %d%% of your Combo hit around it, hitting enemies only. A bomb's kill drops another, up to %d in a row."),
+    ("ribcage_of_the_bone_king", "Ribcage of the Bone King", "skeleton_bone_king", "barbarian", "data/armor/warlord/fur_mantle.tres",
+     "armor", "rise_again", [4, 50], [F, T],
+     "Rise Again: once a run, a killing blow leaves you as a pile of bones for %d seconds that nothing hostile can break, then you rise with %d%% Health. Teammates breaking the pile (4 hits) get you up at once."),
+    ("gloves_of_the_grasping_dead", "Gloves of the Grasping Dead", "skeleton_lich", "scholar", "data/armor/runescribe/gloves.tres",
+     "armor", "grasping_hands", [140, 8], [T, F],
+     "Grasping Hands: a Special that hits raises a Grave Circle of %d px round the target that roots everyone in it for a second (a boss is slowed instead). It rests %d seconds."),
+    ("aegis_of_the_grave_knight", "Aegis of the Grave Knight", "skeleton_grave_knight", "crusader", "data/weapons/round_shield/round_shield.tres",
+     "weapon", "mirror_wall", [100], [T],
+     "Mirror Wall: a projectile your shield blocks is thrown back at whoever fired it for %d%% of its damage."),
 ]
 
 
@@ -59,6 +68,29 @@ def piece(uid, name, base_file, kind):
 
 
 def statics():
+    write("data/uniques/grave_root.tres", """[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"grave_root"
+display_name = "Grasped"
+duration = 60
+rooted = true
+""")
+    write("data/uniques/grave_slow.tres", """[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"grave_slow"
+display_name = "Grasped"
+duration = 90
+move_speed_percent = 60
+action_speed_percent = 60
+""")
     write("data/uniques/rally_buff.tres", """[gd_resource type="Resource" script_class="BuffData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]

@@ -34,6 +34,7 @@ uses_skills = true
 has_mana = false
 has_super_gauge = false
 revives = 0
+reflect_percent = 100
 helm = ExtResource("2_r")
 gloves = ExtResource("3_r")
 chest = ExtResource("4_r")
