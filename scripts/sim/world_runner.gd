@@ -48,6 +48,13 @@ var beaten: Array[StringName] = []
 var xp := 0
 ## Every player is down.
 var failed := false
+## Per patrol: {state: Camp, slots: Array[int], far: ticks, at: leader pixel, leg: loop index, hunting: bool}.
+var patrols: Array[Dictionary] = []
+var patrols_cleared := 0
+## Per bounty: claimed or not (WorldBounties); the Mast climbed.
+var bounties: Array[Dictionary] = []
+var bounties_claimed: Array[bool] = []
+var mast_lit := false
 var _free: Array[int] = []
 var _counted := {}
 var _base_level := 1
@@ -62,6 +69,11 @@ func _init(world: WorldMap, game_sim: CombatSim, player_fighters: Array[int], pl
 	for p in players:
 		sim.fighters[p].stats.team = PLAYER_TEAM
 	beaten = world.beaten.duplicate()
+	for pt in map.patrols:
+		patrols.append({"state": Camp.ASLEEP, "slots": [], "far": 0, "at": pt.loop[0], "leg": 1, "hunting": false})
+	bounties = WorldBounties.roll(map)
+	bounties_claimed.resize(bounties.size())
+	bounties_claimed.fill(false)
 	for c in map.camps:
 		var run := {"state": Camp.ASLEEP, "chest": Chest.NONE, "slots": [], "far": 0, "woke": false, "field": null}
 		if c.has("boss") and beaten.has(c.boss):
@@ -88,9 +100,13 @@ func step() -> void:
 	for run in camps:
 		if run.field != null and run.woke and run.state == Camp.SPAWNED:
 			run.field.step()
+	for k in patrols.size():
+		_walk_patrol(k)
 	if tick % LOOK_EVERY == 0:
 		for k in camps.size():
 			_look_at(k)
+		for k in patrols.size():
+			_look_at_patrol(k)
 		_spring()
 	tick += 1
 
@@ -303,7 +319,10 @@ func _count_kills() -> void:
 		var pool := XpRules.kill_pool(XP_CONFIG, r.rank, r.level, false, r.rank == &"fighter")
 		xp += XpRules.kill_xp(XP_CONFIG, pool, r.level, _base_level, map.party_size, 0)
 		events.append({"type": "kill", "fighter": slot, "rank": r.rank, "camp": r.camp})
-		_check_cleared(int(r.camp))
+		if int(r.camp) >= 0:
+			_check_cleared(int(r.camp))
+		else:
+			_check_patrol_cleared(int(r.patrol))
 
 
 func _check_cleared(k: int) -> void:
@@ -332,6 +351,125 @@ func _check_cleared(k: int) -> void:
 	events.append({"type": "camp_cleared", "camp": k})
 
 
+# --- Patrols ---
+
+func _look_at_patrol(k: int) -> void:
+	var run: Dictionary = patrols[k]
+	var pt: Dictionary = map.patrols[k]
+	match run.state:
+		Camp.ASLEEP:
+			if _within(pt.loop[0], map.region.spawn_px):
+				_spawn_patrol(k)
+		Camp.SPAWNED:
+			if not run.hunting:
+				var spotted := _spotter(run)
+				if spotted >= 0 or _any_awake(run):
+					_hunt(k, spotted)
+			if _within_any_member(run, map.region.despawn_px):
+				run.far = 0
+			else:
+				run.far += LOOK_EVERY
+				if run.far >= map.region.despawn_ticks:
+					_put_away_patrol(k)
+
+
+func _spawn_patrol(k: int) -> void:
+	var run: Dictionary = patrols[k]
+	var pt: Dictionary = map.patrols[k]
+	run.slots = []
+	run.far = 0
+	run.hunting = false
+	run.at = pt.loop[0]
+	run.leg = 1
+	for s in pt.spawns:
+		var recipe := {"camp": -1, "patrol": k, "rank": s.rank, "level": _level_of(s.rank), "fighter": &"",
+			"tile": s.tile, "party": map.party_size, "pos": run.at + s.off, "unit": &""}
+		var slot := _place(stats_for(recipe), run.at + s.off, 2)
+		sim.fighters[slot].dormant = true
+		recipes[slot] = recipe
+		_counted.erase(slot)
+		run.slots.append(slot)
+	run.state = Camp.SPAWNED
+	events.append({"type": "patrol_spawned", "patrol": k})
+
+
+## A player within sight of the patrol's leader (its first living member), else -1.
+func _spotter(run: Dictionary) -> int:
+	var sight := map.region.patrol_sight_px
+	for p in players:
+		if sim.fighters[p].status == FighterState.Status.KO:
+			continue
+		var d: Vector2i = sim.fighters[p].pos / CombatSim.UNITS_PER_PX - run.at
+		if d.x * d.x + d.y * d.y <= sight * sight:
+			return p
+	return -1
+
+
+func _any_awake(run: Dictionary) -> bool:
+	for s in run.slots:
+		if _alive(s) and not sim.fighters[s].dormant:
+			return true
+	return false
+
+
+func _hunt(k: int, who: int) -> void:
+	var run: Dictionary = patrols[k]
+	run.hunting = true
+	var by := who if who >= 0 else _nearest_player(run.at)
+	for s in run.slots:
+		if _alive(s):
+			sim.fighters[s].dormant = false
+			sim.fighters[s].provoked_by = by
+	events.append({"type": "patrol_spotted", "patrol": k})
+
+
+## A patrol that is not hunting walks its loop there and back, `patrol_speed` pixels a tick.
+func _walk_patrol(k: int) -> void:
+	var run: Dictionary = patrols[k]
+	if run.state != Camp.SPAWNED or run.hunting:
+		return
+	var pt: Dictionary = map.patrols[k]
+	var target: Vector2i = pt.loop[run.leg]
+	var d: Vector2i = target - run.at
+	var len2 := d.x * d.x + d.y * d.y
+	var speed := map.region.patrol_speed
+	if len2 <= speed * speed:
+		run.at = target
+		run.leg = (run.leg + 1) % pt.loop.size()
+	else:
+		var len := CombatSim.isqrt(len2)
+		run.at += Vector2i(d.x * speed / len, d.y * speed / len)
+	var facing := Facing.from_offset(d.x, d.y)
+	for i in run.slots.size():
+		var s: int = run.slots[i]
+		if _alive(s):
+			sim.fighters[s].pos = (run.at + pt.spawns[i].off) * CombatSim.UNITS_PER_PX
+			sim.fighters[s].facing = facing
+
+
+func _put_away_patrol(k: int) -> void:
+	var run: Dictionary = patrols[k]
+	for s in run.slots:
+		_park(s)
+	run.slots = []
+	run.state = Camp.ASLEEP
+	run.far = 0
+	run.hunting = false
+	events.append({"type": "patrol_reset", "patrol": k})
+
+
+func _check_patrol_cleared(k: int) -> void:
+	var run: Dictionary = patrols[k]
+	if run.state != Camp.SPAWNED:
+		return
+	for s in run.slots:
+		if _alive(s):
+			return
+	run.state = Camp.CLEARED
+	patrols_cleared += 1
+	events.append({"type": "patrol_cleared", "patrol": k})
+
+
 ## A helper of camp `k`'s boss (a piglet, a ritual fire) comes into the yard at pixel `at`. Returns its slot.
 func add_minion(k: int, unit_id: StringName, at: Vector2i) -> int:
 	var run: Dictionary = camps[k]
@@ -357,6 +495,32 @@ func relight(k: int, slot: int, unit_id: StringName, at: Vector2i) -> void:
 	sim.fighters[slot].dormant = false
 	recipes[slot] = recipe
 	_counted.erase(slot)
+
+
+## What the Quartermaster asks for a restock of Health, Mana and Stamina.
+func restock_cost() -> int:
+	return map.region.quartermaster_gold_per_level * map.monster_level
+
+
+## Whether player `p` lacks Health, Mana or Stamina.
+func needs_restock(p: int) -> bool:
+	var f := sim.fighters[p]
+	return (f.health_milli < f.max_health() * 1000 or f.mana_milli < f.max_mana() * 1000
+		or f.stamina_milli < f.max_stamina() * 1000)
+
+
+## Fills player `p` up (the gold is the caller's to take).
+func restock(p: int) -> void:
+	var f := sim.fighters[p]
+	f.health_milli = f.max_health() * 1000
+	f.mana_milli = f.max_mana() * 1000
+	f.stamina_milli = f.max_stamina() * 1000
+	events.append({"type": "restock", "fighter": p})
+
+
+## Bounty `i` is done and not yet claimed.
+func bounty_ready(i: int) -> bool:
+	return not bounties_claimed[i] and WorldBounties.done(self, bounties[i])
 
 
 ## The god's fight when this is a god's arena (else null).
@@ -436,6 +600,9 @@ func respawn_party() -> void:
 	for k in camps.size():
 		if camps[k].state == Camp.SPAWNED:
 			_put_away(k)
+	for k in patrols.size():
+		if patrols[k].state == Camp.SPAWNED:
+			_put_away_patrol(k)
 
 
 func _spring() -> void:
@@ -461,7 +628,7 @@ func cleared_count() -> int:
 func alive_count() -> int:
 	var n := 0
 	for slot in recipes:
-		if _alive(slot):
+		if recipes[slot].camp >= 0 and _alive(slot):
 			n += 1
 	return n
 
@@ -473,4 +640,6 @@ func checksum() -> int:
 	for run in camps:
 		if run.field != null:
 			parts.append(str(run.field.checksum()))
-	return ("%s|%d|%d|%d|%d|%d" % [parts, kills, xp, tick, chests_opened.size(), beaten.size()]).hash()
+	for run in patrols:
+		parts.append("%d%d%s%s" % [run.state, int(run.hunting), run.slots, run.at])
+	return ("%s|%d|%d|%d|%d|%d|%d" % [parts, kills, xp, tick, chests_opened.size(), beaten.size(), patrols_cleared]).hash()

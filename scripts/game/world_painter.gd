@@ -162,6 +162,8 @@ func props() -> Array[Dictionary]:
 	for k in map.camps.size():
 		if map.camps[k].has("boss"):
 			out.append({"y": 1 << 29, "draw": func(canvas): _draw_yard_air(canvas, k)})
+	if not map.patrols.is_empty():
+		out.append({"y": 1 << 29, "draw": func(canvas): _draw_patrols(canvas)})
 	var marks := [[&"mast", map.mast], [&"spring", map.spring], [&"crypt", map.crypt_gate], [&"gate", map.region_gate],
 		[&"hoard", map.hoard_gate]]
 	if map.arena:
@@ -353,6 +355,17 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 			for i in 4:
 				_poly(canvas, [s + Vector2(-28 + i * 16.0, -56 + (i % 2) * 14.0), s + Vector2(-18 + i * 16.0, -56 + (i % 2) * 14.0),
 					s + Vector2(-18 + i * 16.0, -44 + (i % 2) * 14.0), s + Vector2(-28 + i * 16.0, -44 + (i % 2) * 14.0)], c(&"bone"), false)
+		&"quartermaster":
+			_shadow(canvas, s, 46.0)
+			_box(canvas, s + Vector2(0, 4), 70.0, 28.0, 18.0, c(&"wood"), c(&"wood").lightened(0.1))
+			for i in 3:
+				_ellipse(canvas, s + Vector2(-20 + i * 20.0, -34), 7.0, 9.0, [c(&"flame_red"), c(&"flame_blue"), c(&"gold")][i])
+			canvas.draw_line(s + Vector2(-40, -8), s + Vector2(-40, -78), c(&"wood_dark"), 4.0)
+			canvas.draw_line(s + Vector2(40, -8), s + Vector2(40, -78), c(&"wood_dark"), 4.0)
+			_poly(canvas, [s + Vector2(-48, -74), s + Vector2(48, -74), s + Vector2(40, -56), s + Vector2(-40, -56)], c(&"pennant_a"))
+			# The Quartermaster: a human behind the counter, not a goblin.
+			_ellipse(canvas, s + Vector2(0, -50), 11.0, 12.0, Color(0.86, 0.68, 0.52), true)
+			_poly(canvas, [s + Vector2(-13, -38), s + Vector2(13, -38), s + Vector2(10, -20), s + Vector2(-10, -20)], c(&"iron"))
 		&"sign":
 			canvas.draw_line(s, s + Vector2(0, -66), c(&"wood_dark"), 5.0)
 			_poly(canvas, [s + Vector2(-34, -70), s + Vector2(30, -70), s + Vector2(40, -60), s + Vector2(30, -50), s + Vector2(-34, -50)], c(&"wood"))
@@ -658,3 +671,21 @@ func _draw_god_air(canvas: CanvasItem, fight: SkrabbaFight) -> void:
 	for p in fight.shiny:
 		var s := at(Vector2(sim.fighters[p].pos / CombatSim.UNITS_PER_PX))
 		canvas.draw_arc(s + Vector2(0, -50), 34.0, 0.0, TAU, 20, Color(c(&"gold"), 0.8), 3.0)
+
+
+## A patrol on its rounds carries a lantern before it: a warm glow and a swinging light on its leader.
+func _draw_patrols(canvas: CanvasItem) -> void:
+	for k in runner.patrols.size():
+		var run: Dictionary = runner.patrols[k]
+		if run.state != WorldRunner.Camp.SPAWNED:
+			continue
+		var s := at(Vector2(run.at)) + Vector2(18.0, -46.0 + sin(tick_now * 0.15 + k) * 2.0)
+		if not _vis(s, 100.0):
+			continue
+		if run.hunting:
+			_poly(canvas, [s + Vector2(-4, -30), s + Vector2(4, -30), s + Vector2(2, -14), s + Vector2(-2, -14)], c(&"flame_red"), false)
+			canvas.draw_circle(s + Vector2(0, -8), 3.0, c(&"flame_red"))
+		else:
+			_glow(canvas, s, 54.0, 0.35)
+			canvas.draw_circle(s, 5.0, c(&"fire"))
+			canvas.draw_arc(s, 5.0, 0.0, TAU, 10, c(&"ink"), 1.5)

@@ -31,6 +31,11 @@ var hoard_gate := Vector2i.ZERO
 var braziers: Array[Vector2i] = []
 ## A god's arena rather than a zone: one yard, no landmarks (their places are far off the map).
 var arena := false
+## The outpost's Quartermaster and bounty board (pixels).
+var quartermaster := Vector2i.ZERO
+var board := Vector2i.ZERO
+## Patrols: [{id, loop: Array[Vector2i] (the points they walk, there and back), spawns: [{rank, tile, off}]}].
+var patrols: Array[Dictionary] = []
 ## The field bosses already beaten by this character (ids), from the sheet; their yards start cleared.
 var beaten: Array[StringName] = []
 var region_gate := Vector2i.ZERO

@@ -37,6 +37,18 @@ static func god_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, 
 	return loot
 
 
+## A bounty's reward: its gold and one jewel (Upgrade and Shuffle at double weight).
+static func bounty(region: WorldRegion, config: ChestConfig, level: int, gold: int, seed_value: int, index: int) -> ChestLoot:
+	var loot := ChestLoot.new()
+	var weights := ChestConfig.as_weights(config.jewel_row(level))
+	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
+		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100
+	var rng := DungeonRng.new(seed_value * 71 + index * 977 + 3)
+	loot.jewels[rng.pick_weighted(weights)] += 1
+	loot.gold = gold
+	return loot
+
+
 ## `b` added to `a`.
 static func add(a: ChestLoot, b: ChestLoot) -> void:
 	a.gear.append_array(b.gear)
