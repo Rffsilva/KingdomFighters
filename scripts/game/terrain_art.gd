@@ -12,7 +12,7 @@ const SHADE := 0.75
 ## wall face texture this wide and tall, and the chest sprite this square.
 const TILE := 64.0
 const FACE_SIZE := Vector2(64.0, 22.0)
-const FLOORS := 4
+const FLOORS := 8
 const FACES := 2
 const CAPS := 2
 ## Where the chest's footprint center lies in its sprite.

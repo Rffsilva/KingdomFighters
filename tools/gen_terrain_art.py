@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Renders the terrain art (tools/lowpoly/terrain.py) to art/terrain/: paving
-stones (floor_0..3), wall faces (wall_face_0..1), wall caps (cap_0..1) and the
+stones (floor_0..7), wall faces (wall_face_0..1), wall caps (cap_0..1) and the
 chest (chest_closed, chest_open). The game tints the grey stone textures with
 each theme's colors.
 
@@ -89,7 +89,7 @@ def props_out():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for s in range(4):
+    for s in range(8):
         flat(terrain.floor_tile(s * 7 + 1), 64, 64, "floor_%d" % s)
     for s in range(2):
         flat(terrain.wall_face(s * 5 + 3), 64, 22, "wall_face_%d" % s)

@@ -25,6 +25,9 @@ extends SceneTree
 ##   press L / release L                 holds a key until released (time does not pass)
 ##   shot parry_start                    saves <out dir>/<NN>_parry_start.png after this tick is drawn
 ##   log fighters                        prints each fighter's status, action, phase and Health
+##   room combat 0                       dungeon scene: stands the player in the first (or nth) room of that kind
+## Record a video of it with Godot's Movie Maker: add `--write-movie out.avi --fixed-fps 60` before --script
+## (tools/look_video.sh does it for the look book's clips).
 ## Key names are Godot's (J, Space, Escape, Enter, Up, Shift, ...). The
 ## keyboard defaults: J Combo, K Unique, L Block/Parry, I and O Specials,
 ## Q Super, E Interact, Space dodge, W A S D move, Escape menu.
@@ -181,6 +184,15 @@ func _run(words: PackedStringArray) -> void:
 			_shots.append("%s/%02d_%s.png" % [_out, _shot_count, words[1]])
 		"log":
 			_log()
+		"room":
+			# Dungeon scene: stands the player in the first room of that kind (nth for a later one).
+			var nth := int(words[2]) if words.size() > 2 else 0
+			for r in _root.get("map").rooms:
+				if str(r.kind) == words[1]:
+					if nth == 0:
+						_root.get("sim").fighters[0].pos = _root.get("map").tile_to_px(r.rect.get_center()) * CombatSim.UNITS_PER_PX
+						break
+					nth -= 1
 		_:
 			push_error("play_script: unknown step '%s'" % " ".join(words))
 

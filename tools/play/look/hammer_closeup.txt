@@ -1,0 +1,35 @@
+# Look book clip: the default Training Room fighter against a dummy that swings every 2 s,
+# in the Training Room: Combo, Unique, walk, dodge, a hit taken, a block.
+# Cropped around the fighters by tools/look_video.py.
+static res://scripts/game/view_settings.gd hints false
+wait 5
+set dummy_type 1
+call reset
+view show_hitboxes false
+wait 40
+tap J
+wait 14
+tap J
+wait 16
+tap J
+wait 40
+tap K
+wait 60
+hold A 30
+hold D 30
+tap Space
+wait 30
+hold W 6
+tap Space
+wait 40
+waituntil 1 STARTUP 2
+wait 30
+tap J
+wait 14
+tap J
+wait 50
+waituntil 1 STARTUP 2
+press L
+wait 40
+release L
+wait 40

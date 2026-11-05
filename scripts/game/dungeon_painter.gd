@@ -5,9 +5,23 @@ extends RefCounted
 ## walls and chests as props drawn in depth order with the fighters. Flat
 ## shaded, in the ArtStyle's colors. Art only: what is solid is the map.
 
-## How tall a wall stands, in screen pixels. Low on purpose: a fighter walking
-## along a wall must never be covered by it.
-const WALL_HEIGHT := 22.0
+## How tall a wall stands, in screen pixels (art revamp 2026-11-05: 22 before,
+## too flat to read as a wall). A wall a fighter stands behind is drawn
+## see-through (WALL_SEE_THROUGH), so it never hides who is behind it.
+const WALL_HEIGHT := 44.0
+const WALL_SEE_THROUGH := 0.4
+## Floor shading (art only): the share of a tile darkened next to a wall on
+## each side and how dark (light comes from the top left, so walls to the north
+## and west throw the longer shadows), the large-scale light and dark patches
+## across the floor, and the screen's edges falling into the dark.
+const SHADE_BANDS := {Vector2i(0, -1): Vector2(0.8, 0.75), Vector2i(-1, 0): Vector2(0.55, 0.6),
+	Vector2i(1, 0): Vector2(0.3, 0.35), Vector2i(0, 1): Vector2(0.25, 0.3)}
+const PATCH_STRENGTH := 0.09
+## How far the wall tops sink toward the theme's void color.
+const CAP_DARK := 0.35
+const EDGE_DARK := 0.3
+const EDGE_INNER := 340.0
+const EDGE_OUTER := 720.0
 const SPIKE_HEIGHT := 22.0
 ## How much of a room kind's color tints its floor.
 const TINT := 0.16
@@ -118,7 +132,11 @@ func draw_floor(canvas: CanvasItem) -> void:
 			var base := _tile_color(t, stones)
 			var top := at(Vector2(map.origin_px() + t * map.tile_size))
 			var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE))
+			if not low_detail:
+				base = base.lerp(style.ink, dark_at(rect.get_center()))
 			TerrainArt.draw_floor(canvas, rect, t.x * 7 + t.y * 3 + (t.x * t.y) % 5, base)
+	if not low_detail:
+		_draw_wall_shade(canvas, seen, size)
 	if dressing:
 		var screen := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0)).grow(MARGIN)
 		dressing.draw_rugs(canvas, screen)
@@ -143,8 +161,50 @@ func _tile_color(t: Vector2i, stones: Array) -> Color:
 		var base: Color = stones[absi(t.x * 73856093 ^ t.y * 19349663) % 3]
 		if kind >= 0:
 			base = base.lerp(tint_of(map.rooms[kind].kind), TINT)
+		# Big soft patches of lighter and darker stone across the floor, so it doesn't read as a grid.
+		var patch := sin(t.x * 0.37 + t.y * 0.21) * 0.6 + sin(t.x * 0.13 - t.y * 0.29 + 1.7) * 0.4
+		base = base.lightened(patch * PATCH_STRENGTH) if patch > 0.0 else base.darkened(-patch * PATCH_STRENGTH)
 		_tile_colors[i] = base
 	return _tile_colors[i]
+
+
+## How far a screen point has fallen into the dark at the screen's edges: 0 near
+## the middle (where the player is) to EDGE_DARK at the corners. Fighters are
+## never darkened, only the floor and walls.
+func dark_at(p: Vector2) -> float:
+	var d := (p - Vector2(640.0, 360.0)) * Vector2(1.0, 1.4)
+	var k := clampf((d.length() - EDGE_INNER) / (EDGE_OUTER - EDGE_INNER), 0.0, 1.0)
+	return EDGE_DARK * k * k * (3.0 - 2.0 * k)
+
+
+## The shadow the walls throw on the floor tiles next to them: a band along the
+## tile's side that fades from dark at the wall to nothing.
+func _draw_wall_shade(canvas: CanvasItem, seen: Rect2i, size: float) -> void:
+	var dark := Color(style.ink, 0.0)
+	for y in range(seen.position.y, seen.end.y):
+		for x in range(seen.position.x, seen.end.x):
+			var t := Vector2i(x, y)
+			if not map.is_floor(t):
+				continue
+			var top := at(Vector2(map.origin_px() + t * map.tile_size))
+			var w := size
+			var h := size * ArenaView.Y_SCALE
+			for side in SHADE_BANDS:
+				if map.is_floor(t + side):
+					continue
+				var band: Vector2 = SHADE_BANDS[side]
+				var pts: PackedVector2Array
+				match side:
+					Vector2i(0, -1):
+						pts = PackedVector2Array([top, top + Vector2(w, 0), top + Vector2(w, h * band.x), top + Vector2(0, h * band.x)])
+					Vector2i(0, 1):
+						pts = PackedVector2Array([top + Vector2(0, h), top + Vector2(w, h), top + Vector2(w, h * (1.0 - band.x)), top + Vector2(0, h * (1.0 - band.x))])
+					Vector2i(-1, 0):
+						pts = PackedVector2Array([top, top + Vector2(0, h), top + Vector2(w * band.x, h), top + Vector2(w * band.x, 0)])
+					_:
+						pts = PackedVector2Array([top + Vector2(w, 0), top + Vector2(w, h), top + Vector2(w * (1.0 - band.x), h), top + Vector2(w * (1.0 - band.x), 0)])
+				var strong := Color(style.ink, band.y)
+				canvas.draw_polygon(pts, PackedColorArray([strong, strong, dark, dark]))
 
 
 ## The way back up, in the start room.
@@ -217,16 +277,35 @@ func _draw_wall(canvas: CanvasItem, w: Rect2i) -> void:
 		return
 	var face: Color = look.wall_face if look else style.keep_dark
 	var cap: Color = look.wall_top if look else style.keep_stone
+	if not low_detail:
+		var shade := dark_at((a + c) / 2.0)
+		face = face.lerp(style.ink, shade)
+		# The wall's top is the mass of rock between rooms: darker than the floor, so the rooms read as rooms.
+		cap = cap.lerp(look.void_color if look else style.void_color, CAP_DARK).lerp(style.ink, shade)
+		if _hides_a_fighter(Rect2(a.x, a.y - WALL_HEIGHT, c.x - a.x, c.y - a.y + WALL_HEIGHT)):
+			face.a = WALL_SEE_THROUGH
+			cap.a = WALL_SEE_THROUGH
 	var face_rect := Rect2(a.x, c.y - WALL_HEIGHT, c.x - a.x, WALL_HEIGHT)
 	var top_rect := Rect2(a.x, a.y - WALL_HEIGHT, c.x - a.x, c.y - a.y)
 	TerrainArt.draw_face(canvas, face_rect, w.position.x / map.tile_size + w.position.y / map.tile_size, face)
 	var size := float(map.tile_size)
 	TerrainArt.draw_caps(canvas, top_rect, cap, Vector2(size, size * ArenaView.Y_SCALE),
 		w.position.x / map.tile_size * 7 + w.position.y / map.tile_size * 3)
-	canvas.draw_rect(face_rect, Color(style.ink, 0.8), false, 2.0)
-	canvas.draw_rect(top_rect, Color(style.ink, 0.8), false, 2.0)
+	canvas.draw_rect(face_rect, Color(style.ink, 0.8 * face.a), false, 2.0)
+	canvas.draw_rect(top_rect, Color(style.ink, 0.8 * face.a), false, 2.0)
+	# A lit edge along the top of the face, where the cap meets it.
+	canvas.draw_line(Vector2(a.x, c.y - WALL_HEIGHT), Vector2(c.x, c.y - WALL_HEIGHT), Color(cap.lightened(0.25), 0.6 * face.a), 2.0)
 	if look and look.wall_style == &"fence":
 		_draw_bars(canvas, a, c)
+
+
+## Whether a fighter's feet stand where the wall is drawn over them (behind it on screen).
+func _hides_a_fighter(drawn: Rect2) -> bool:
+	for f in sim.fighters:
+		var foot := view.to_screen(f.pos)
+		if drawn.grow_individual(18.0, 0.0, 18.0, -2.0).has_point(foot):
+			return true
+	return false
 
 
 ## A wall as an iron fence: bars along its face with pointed tips.

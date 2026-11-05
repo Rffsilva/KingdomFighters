@@ -56,9 +56,31 @@ def stone_slab(x0, z0, x1, z1, rise, bevel, seed, color=STONE, grid=3, rough=1.4
 
 
 def floor_tile(seed, size=64.0):
-    """One paving stone on a dark mortar bed, looked at from above."""
-    bed = relief(0, 0, size, size, 1, 1, lambda i, j: -2.0, "#5a5a5e")
-    return bed + stone_slab(2.0, 2.0, size - 2.0, size - 2.0, 2.0, 4.0, seed, rough=0.9)
+    """Flagstones on a dark mortar bed, looked at from above (art revamp,
+    2026-11-05): one to three stones of uneven size per tile, each its own
+    height, bevel and roughness, so the joints inside a tile look like the
+    joints between tiles and the floor stops reading as a grid."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -2.0, "#5a5a5e")
+    shape = _hash(seed, 1) % 4
+    if shape == 0:  # one big slab
+        rects = [(0.0, 0.0, size, size)]
+    else:
+        cut = size * (0.38 + 0.24 * _rand(seed, 2))
+        lower = size * (0.36 + 0.28 * _rand(seed, 3))
+        upper = size * (0.36 + 0.28 * _rand(seed, 4))
+        if shape == 1:  # two courses, the lower one split
+            rects = [(0.0, cut, size, size), (0.0, 0.0, lower, cut), (lower, 0.0, size, cut)]
+        elif shape == 2:  # two courses, both split, joints staggered
+            rects = [(0.0, 0.0, lower, cut), (lower, 0.0, size, cut), (0.0, cut, upper, size), (upper, cut, size, size)]
+        else:  # two columns, one split
+            rects = [(0.0, 0.0, cut, size), (cut, 0.0, size, lower), (cut, lower, size, size)]
+    for k, (x0, z0, x1, z1) in enumerate(rects):
+        s = _hash(seed, k) % 997
+        rise = 1.5 + 1.2 * _rand(s, 5)
+        bevel = 2.5 + 1.5 * _rand(s, 6)
+        m += stone_slab(x0 + 1.0, z0 + 1.0, x1 - 1.0, z1 - 1.0, rise, bevel, s,
+                        grid=3, rough=0.6 + 0.7 * _rand(s, 7))
+    return m
 
 
 def cap_tile(seed, size=64.0):
