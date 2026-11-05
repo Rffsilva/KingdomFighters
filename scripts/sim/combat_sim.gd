@@ -1058,6 +1058,7 @@ func _resolve_hits() -> void:
 			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
 				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true,
 				"damage_milli": hit_damage_milli(f, f.action, true)})
+		_bat_bombs(f, i)
 
 	_burst_bombs(results)
 	for p in projectiles:
@@ -1274,6 +1275,12 @@ func _resolve_hits() -> void:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		var absorbed := _take_damage(t, damage_milli, true)
 		_reduce_stagger(f, damage_milli)
+		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
+		if f.hex_ticks > 0 and f.hex_owner >= 0 and f.hex_owner < fighters.size() and hostile(f, t):
+			var hexer := fighters[f.hex_owner]
+			if hexer.status != FighterState.Status.KO:
+				var cap := maxi(hexer.max_barrier(), hexer.stats.unit.ward_max if hexer.stats.unit else 0) * 1000
+				hexer.barrier_milli = mini(cap, hexer.barrier_milli + damage_milli * f.hex_percent / 100)
 		# Lifesteal gems: a share of all the damage you deal (Combo, Unique, Skills) comes back as Health.
 		var steal := f.stats.set_gem(GemData.Effect.LIFESTEAL) if f.stats.has_weapon_gems() else 0
 		if steal > 0 and f.status != FighterState.Status.KO:
@@ -1325,6 +1332,11 @@ func _resolve_hits() -> void:
 		if a.mark_percent > 0 and t.health_milli > 0:
 			mark(t, a.mark_percent, a.mark_frames)
 			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
+		if a.hex_frames > 0 and t.health_milli > 0 and hostile(f, t):
+			t.hex_ticks = a.hex_frames
+			t.hex_owner = r.attacker
+			t.hex_percent = a.hex_ward_percent
+			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
 		if a.hit_status and t.health_milli > 0:
 			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
@@ -1452,6 +1464,25 @@ func _burst_bombs(results: Array[Dictionary]) -> void:
 				results.append({"type": _defense_type(t, p.pos), "attacker": p.owner, "target": j,
 					"action": p.action, "poise": p.poise, "facing": away if away != Facing.NONE else p.facing,
 					"melee": false, "damage_milli": p.damage_milli, "serial": p.action_serial, "chain": p.chain})
+
+
+## Hit-back bombs (ProjectileData.hit_back_percent): a lit bomb inside the melee hitbox of a fighter hostile to
+## its owner is batted: the batter owns it, it flies back at the one who lit it and bursts soon.
+func _bat_bombs(f: FighterState, index: int) -> void:
+	for p in projectiles:
+		var data := p.action.projectile
+		if data.hit_back_percent <= 0 or p.batted or p.owner == index or p.ticks_left <= 1:
+			continue
+		var owner := fighters[p.owner]
+		if not can_strike(f, owner) or not hitbox_contains_point(f, p.pos, data.radius):
+			continue
+		p.batted = true
+		p.dir = unit_toward(p.pos, owner.pos)
+		p.facing = Facing.from_offset(p.dir.x, p.dir.y)
+		p.damage_milli = hit_damage_milli(f, f.action, true) * data.hit_back_percent / 100
+		p.owner = index
+		p.ticks_left = mini(p.ticks_left, data.hit_back_fuse)
+		events.append({"type": "bomb_batted", "attacker": index, "target": fighters.find(owner), "pos": p.pos})
 
 
 ## A hazard (a dungeon's spikes) hurts fighter `index` for `damage` Health,
@@ -2201,7 +2232,8 @@ func _move_projectiles() -> void:
 		# One with nobody left to hit rests where it is (see _expire_projectiles).
 		if not _projectile_has_targets(p):
 			continue
-		p.pos += projectile_heading(p) * _units_per_tick(p.action.projectile.speed * p.speed_percent / 100) / Facing.SCALE
+		var pixels := p.action.projectile.hit_back_speed if p.batted else p.action.projectile.speed * p.speed_percent / 100
+		p.pos += projectile_heading(p) * _units_per_tick(pixels) / Facing.SCALE
 		if p.cooldown > 0:
 			p.cooldown -= 1
 
@@ -2387,14 +2419,19 @@ func _push_facing(f: FighterState, t: FighterState) -> int:
 ## circle of area_radius around the attacker. Targets count as circles.
 ## `slide` is a pushback still to come, added to the target's position.
 func hitbox_contains(f: FighterState, t: FighterState, slide := Vector2i.ZERO) -> bool:
-	var rel := t.pos + slide - f.pos
+	return hitbox_contains_point(f, t.pos + slide, t.stats.radius())
+
+
+## Whether `f`'s melee hitbox reaches a body of `radius_px` at `at` (sim units).
+func hitbox_contains_point(f: FighterState, at: Vector2i, radius_px: int) -> bool:
+	var rel := at - f.pos
 	if f.action.area_radius > 0:
-		var reach := (area_radius_of(f) + t.stats.radius()) * UNITS_PER_PX
+		var reach := (area_radius_of(f) + radius_px) * UNITS_PER_PX
 		return rel.x * rel.x + rel.y * rel.y <= reach * reach
 	var dir := Facing.VECTORS[f.facing]
 	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
 	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
-	var target_r := t.stats.radius() * UNITS_PER_PX
+	var target_r := radius_px * UNITS_PER_PX
 	var length := (f.stats.radius() + f.stats.scaled(f.action.reach) + attack_gem(f, f.action, GemData.Effect.ADD_REACH)) * UNITS_PER_PX
 	if (forward >= -target_r
 			and forward <= length + target_r
@@ -2454,7 +2491,7 @@ func _is_resting(f: FighterState) -> bool:
 	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
 			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
-			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
+			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
 	return (f.health_milli >= d[0] and f.stamina_milli == d[1] and f.mana_milli == d[2]
@@ -2493,6 +2530,10 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:
 		f.mark_percent = 0
+	f.hex_ticks = maxi(0, f.hex_ticks - 1)
+	if f.hex_ticks == 0:
+		f.hex_owner = -1
+		f.hex_percent = 0
 	f.parried_immune_ticks = maxi(0, f.parried_immune_ticks - 1)
 	if f.perfect_streak_ticks > 0:
 		f.perfect_streak_ticks -= 1

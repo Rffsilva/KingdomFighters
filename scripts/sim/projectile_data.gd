@@ -27,6 +27,12 @@ enum Motion { STRAIGHT, ORBIT, SEEK }
 ## its own strikes nobody.
 @export var heal_pulse := 0
 @export var heal_interval := 60
+## A bomb (burst_radius) that a hostile melee hit can bat back (Boom the Bomb King's, 2026-11-05):
+## the batter takes it over, it flies at `hit_back_speed` pixels a second toward whoever lit it,
+## bursts after at most `hit_back_fuse` frames, and deals this percent of the batter's hit. 0 = it can't be hit.
+@export var hit_back_percent := 0
+@export var hit_back_speed := 300
+@export var hit_back_fuse := 30
 ## Pixels per second, along the shooter's facing.
 @export var speed := 330
 ## Frames before it fades out.

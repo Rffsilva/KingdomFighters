@@ -26,6 +26,8 @@ func _init() -> void:
 	_test_ward_feeds_the_barrier()
 	_test_bombs_burst_after_the_fuse()
 	_test_bombs_spare_the_boss_team()
+	_test_bombs_can_be_batted_back()
+	_test_the_hex_feeds_the_barrier()
 	_test_the_ai_uses_every_move()
 	_test_determinism_and_rollback()
 	_test_the_boss_room_and_reinforcements()
@@ -480,3 +482,77 @@ func _test_boss_gold() -> void:
 
 func poise_full(sim: CombatSim, f: FighterState) -> int:
 	return sim.poise_max_of(f) * 1000 - 1
+
+
+## A lit bomb can be batted back: a hostile melee hit takes it over, it flies at the Bomb King and bursts on him.
+func _test_bombs_can_be_batted_back() -> void:
+	var sim := _sim_with(&"goblin_bomb_king")
+	var player := sim.fighters[0]
+	var boss := sim.fighters[1]
+	player.pos = Vector2i(-100, 0) * CombatSim.UNITS_PER_PX
+	boss.pos = Vector2i(200, 0) * CombatSim.UNITS_PER_PX
+	var lob := ProjectileData.new()
+	lob.speed = 0
+	lob.lifetime = 62
+	lob.radius = 14
+	lob.burst_radius = 90
+	lob.hit_back_percent = 200
+	lob.hit_back_speed = 300
+	lob.hit_back_fuse = 30
+	var act := ActionData.new()
+	act.projectile = lob
+	act.is_special = true
+	var bomb := ProjectileState.new()
+	bomb.owner = 1
+	bomb.action = act
+	bomb.action_serial = -1
+	bomb.ticks_left = 60
+	bomb.hits_left = 1
+	bomb.damage_milli = 50000
+	bomb.pos = Vector2i(-40, 0) * CombatSim.UNITS_PER_PX
+	sim.projectiles.append(bomb)
+	var boss_before := boss.health_milli
+	var seen := false
+	for k in 120:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		inputs[0].normal = k % 30 == 0
+		sim.step(inputs)
+		for e in sim.events:
+			if e.type == "bomb_batted":
+				seen = true
+	_check(seen, "a melee hit bats a lit bomb back")
+	_check(bomb.owner == 0 and bomb.batted, "the batter owns it")
+	_check(boss.health_milli < boss_before, "the Bomb King takes his own bomb")
+	var plain := _sim_with(&"goblin_warlord")
+	_check(plain.projectiles.is_empty(), "no bombs by default")
+
+
+## Curse Circle hexes whoever it hits: for six seconds the damage that fighter deals feeds the Hexmaster's Barrier.
+func _test_the_hex_feeds_the_barrier() -> void:
+	var sim := _sim_with(&"goblin_hexmaster")
+	var player := sim.fighters[0]
+	var boss := sim.fighters[1]
+	var circle: ActionData = load("res://data/bosses/hexmaster/curse_circle.tres")
+	_check(circle.hex_frames == 360 and circle.hex_ward_percent == 50, "Curse Circle hexes for 6 seconds")
+	player.hex_ticks = 360
+	player.hex_owner = 1
+	player.hex_percent = 50
+	boss.barrier_milli = 0
+	player.pos = Vector2i(-40, 0) * CombatSim.UNITS_PER_PX
+	boss.pos = Vector2i(20, 0) * CombatSim.UNITS_PER_PX
+	var dummy := sim.add_fighter(_boss_stats(&"grunt").duplicate(), Vector2i(-90, 0), 0)
+	sim.fighters[dummy].stats.team = 2
+	sim.fighters[dummy].stats.max_health = 100000
+	sim.fighters[dummy].health_milli = 100000000
+	sim.fighters[dummy].pos = Vector2i(-10, 0) * CombatSim.UNITS_PER_PX
+	player.facing = 0
+	for k in 120:
+		var inputs: Array[SimInput] = []
+		for i in sim.fighters.size():
+			inputs.append(SimInput.new())
+		inputs[0].normal = k % 20 == 0
+		sim.step(inputs)
+	_check(boss.barrier_milli > 0, "the hexed fighter's blows fed the Barrier")
+	player.hex_ticks = 1
+	sim.step([SimInput.new(), SimInput.new(), SimInput.new()] as Array[SimInput])
+	_check(player.hex_ticks == 0 and player.hex_owner == -1, "the hex wears off")

@@ -39,6 +39,8 @@ var struck: Array[int] = []
 var angle := 0
 ## Sent back by a parry: it can't be deflected a second time.
 var deflected := false
+## A bomb that was batted back: it flies toward its old owner (ProjectileData.hit_back_speed).
+var batted := false
 
 
 func snapshot() -> String:
