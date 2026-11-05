@@ -270,7 +270,7 @@ func _test_blood_moon_and_totems() -> void:
 
 
 func _test_the_trolls_rain() -> void:
-	for id in [&"troll_mountain", &"troll_bog", &"troll_frost"]:
+	for id in [&"troll_mountain", &"troll_bog", &"troll_frost", &"demon_forgelord", &"demon_ashwitch", &"demon_pitwarden"]:
 		var found := false
 		for a in _unit(id).specials:
 			if a.projectile != null and a.projectile.rain_count > 0:

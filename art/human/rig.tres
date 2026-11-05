@@ -34,6 +34,9 @@ walk_frame_ticks = 5
 two_hand_grip = 15.0
 shadow_scale = 1.05
 attack_motions = {
+&"forge_anvils": "roar",
+&"ashfall": "roar",
+&"executioners_verdict": "roar",
 &"rockfall": "roar",
 &"bog_flood": "roar",
 &"ice_spikes": "slam",

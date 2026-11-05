@@ -34,6 +34,9 @@ func _init() -> void:
 	_test_stand_your_ground()
 	_test_plague()
 	_test_freeze()
+	_test_heat()
+	_test_ash_step()
+	_test_hook()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -92,7 +95,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 12, "the Crypt's and the Graveyard's twelve uniques are in the table")
+	_check(t.uniques.size() == 15, "the Crypt's and the Graveyard's fifteen uniques are in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -272,6 +275,8 @@ func _wear(sim: CombatSim, slot: String, id: StringName) -> void:
 	var me := sim.fighters[0]
 	me.stats.spirit = 100
 	me.stats.strength = 100
+	me.stats.intelligence = 100
+	me.stats.dexterity = 100
 	me.stats.set(slot, _piece(id))
 	me.unique_mask = Uniques.mask_of(me.stats)
 
@@ -429,3 +434,62 @@ func _test_freeze() -> void:
 	var hp := foe.health_milli
 	sim._freeze_step(me, 0, foe, a, foe.status_effect, foe.status_ticks)
 	_check(foe.frozen_ticks == 0 and foe.health_milli < hp, "the next hit shatters it for extra damage")
+
+
+func _test_heat() -> void:
+	var sim := _sim(null, null, 2)
+	_wear(sim, "weapon", &"forgelords_hammer")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	foe.stats.max_health = 100000
+	foe.health_milli = foe.max_health() * 1000
+	var other := sim.fighters[2]
+	other.pos = foe.pos + Vector2i(50, 0) * CombatSim.UNITS_PER_PX
+	other.stats.max_health = 100000
+	other.health_milli = other.max_health() * 1000
+	var a: ActionData = sim.weapon_of(me).light_attack
+	for k in 5:
+		sim._heat_and_hook(me, 0, foe, a)
+	_check(me.heat == 5, "five hits build Heat")
+	var hp := other.health_milli
+	sim._heat_and_hook(me, 0, foe, a)
+	_check(me.heat == 0 and other.health_milli < hp, "the sixth vents a Molten Slam that hurts the neighbours")
+	_check(other.status_effect != null and other.status_effect.id == &"burning", "and burns them")
+
+
+func _test_ash_step() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "pants", &"ashen_step_boots")
+	var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+	inputs[0].dodge = true
+	inputs[0].move_dir = 4
+	var start := sim.fighters[0].pos
+	var clouds := 0
+	for k in 30:
+		sim.step(inputs)
+		inputs[0].dodge = false
+		for e in sim.events:
+			if e.type == "ash_cloud":
+				clouds += 1
+	_check(clouds == 1, "a Dodge leaves one ash cloud")
+	_check(absi(sim.fighters[0].pos.x - start.x) >= 150 * CombatSim.UNITS_PER_PX, "and blinks far (%d)" % absi((sim.fighters[0].pos.x - start.x) / CombatSim.UNITS_PER_PX))
+
+
+func _test_hook() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "weapon", &"wardens_chainhook")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	foe.pos = Vector2i(300, 0) * CombatSim.UNITS_PER_PX
+	var u: ActionData = sim.weapon_of(me).unique
+	me.action_serial = 5
+	sim._heat_and_hook(me, 0, foe, u)
+	_check(foe.pos.x < 300 * CombatSim.UNITS_PER_PX, "the hook pulls the enemy toward the wearer")
+	var boss: FighterStats = DUMMY.duplicate()
+	boss.team = 2
+	boss.unit = load("res://data/units/demon_pitwarden.tres")
+	var bi := sim.add_fighter(boss, Vector2i(300, 200), 4)
+	var at := sim.fighters[bi].pos
+	me.action_serial = 6
+	sim._heat_and_hook(me, 0, sim.fighters[bi], u)
+	_check(sim.fighters[bi].pos == at, "a boss is not pulled")

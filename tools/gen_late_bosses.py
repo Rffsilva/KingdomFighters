@@ -222,6 +222,13 @@ def forgelord():
         "Opens the vents of his armor: the forge roars, two more imps climb out, and he fights faster.",
         startup=60, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
         summon_unit="grunt", summon_count=2, self_buff=overheat_buff, **TELEGRAPH)
+    # Forge Anvils (docs/design/boss-uniques.md): burning ground opens on each fighter and across the room and stays.
+    anvil_shot = projectile(d + "forge_anvil_projectile.tres", speed=0, lifetime=420, radius=70, spawn_distance=0,
+                            max_hits=20, hit_interval=30, rain_count=3, rain_radius=350)
+    anvils = action(d + "forge_anvils.tres", "forge_anvils", "Forge Anvils",
+                    "Hurls anvils from the forge: each lands burning and keeps burning the ground around it.",
+                    startup=70, active=4, recovery=60, damage=14, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                    is_special=True, mana_cost=0, projectile=anvil_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=64, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=70, attack_cooldown_max=130)
     gear = {
@@ -237,12 +244,13 @@ def forgelord():
          2, health_percent=850, damage_percent=100, speed_percent=72, size_percent=170, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=hammer, specials=[slam, wave, imps], ai=profile, phases=phases)
+         gear=gear, weapon=hammer, specials=[slam, wave, imps, anvils], ai=profile, phases=phases)
     look("forgelord_light", "maul_shove", "blunt")
     look("forgelord_medium", "maul_sweep", "blunt")
     look("forgelord_heavy", "maul_smash", "fire")
     look("molten_slam", "slam", "fire", area_shape="flames")
     look("fire_wave", "throw", "fire", projectile_shape="flames")
+    look("forge_anvils", "roar", "fire", projectile_shape="flames")
     look("summon_imps", "roar", "fire")
     look("overheat", "roar", "fire")
 
@@ -567,6 +575,13 @@ def ash_witch():
                              "Whispers over the ashes: imps crawl out of the embers.",
                              "Ashen Ascension", "Burns away her robes: more imps, and a faster Vexara.",
                              "ashen_ascension", "arcane", 3, 3)
+    # Ashfall: clouds of burning ash settle on each fighter and across the room and stay.
+    ashfall_shot = projectile(d + "ashfall_projectile.tres", speed=0, lifetime=420, radius=75, spawn_distance=0,
+                              max_hits=20, hit_interval=30, rain_count=4, rain_radius=380)
+    ashfall = action(d + "ashfall.tres", "ashfall", "Ashfall",
+                     "Lets go of her ash: clouds settle on each of you and across the room, and burn whoever stays.",
+                     startup=66, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                     is_special=True, mana_cost=0, projectile=ashfall_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=120, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
     phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
@@ -575,11 +590,12 @@ def ash_witch():
            "ash-fire, and her imps burn.",
            d, {"helm": ("vexara_helm", "Ashen Crown", 0, 8, 7), "gloves": ("vexara_gauntlets", "Cinder Gloves", 1, 5, 4),
                "chest": ("vexara_plate", "Ashen Robes", 2, 14, 16), "pants": ("vexara_greaves", "Ash Greaves", 3, 8, 8)},
-           w, [ash, ring, call], profile, phases, 700, 78, 150)
+           w, [ash, ring, call, ashfall], profile, phases, 700, 78, 150)
     look("vexara_light", "halberd_thrust", "slash")
     look("vexara_medium", "halberd_sweep", "slash")
     look("vexara_heavy", "hammer_crush", "fire")
     look("ash_bolt", "throw", "fire", projectile_shape="flames")
+    look("ashfall", "roar", "fire", projectile_shape="flames")
     look("cinder_ring", "slam", "fire", area_shape="flames")
 
 
@@ -602,6 +618,13 @@ def pit_warden():
                              "Whistles for the pit's guard: imps drop from the chains.",
                              "Unchain the Pit", "Breaks his own shackles: more imps, and a faster Malphas.",
                              "unchain_the_pit", "fire", 3, 3)
+    # Executioner's Verdict: an axe falls from above on a player after three seconds, in a wide ring.
+    verdict_shot = projectile(d + "verdict_projectile.tres", speed=0, lifetime=180, radius=30, spawn_distance=0,
+                              burst_radius=150, rain_count=1, rain_radius=1)
+    verdict = action(d + "executioners_verdict.tres", "executioners_verdict", "Executioner's Verdict",
+                     "Names one of you: three seconds later an axe falls where you stood, in a wide ring. Move.",
+                     startup=60, active=4, recovery=60, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
+                     is_special=True, mana_cost=0, projectile=verdict_shot, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=64, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=70, attack_cooldown_max=130)
     phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 30, last)]
@@ -610,10 +633,11 @@ def pit_warden():
            "far, and what it touches burns.",
            d, {"helm": ("malphas_helm", "Warden's Visor", 0, 9, 8), "gloves": ("malphas_gauntlets", "Chained Gauntlets", 1, 6, 5),
                "chest": ("malphas_plate", "Crimson Plate", 2, 16, 20), "pants": ("malphas_greaves", "Warden's Greaves", 3, 9, 10)},
-           w, [lash, slam, call], profile, phases, 900, 72, 170)
+           w, [lash, slam, call, verdict], profile, phases, 900, 72, 170)
     look("malphas_light", "axe_cleave", "slash")
     look("malphas_medium", "axe_cleave", "slash")
     look("malphas_heavy", "hammer_crush", "slash")
+    look("executioners_verdict", "roar", "fire", projectile_shape="flames")
     look("chain_lash", "spear_lunge", "fire")
     look("hellfire_slam", "slam", "fire", area_shape="flames")
 

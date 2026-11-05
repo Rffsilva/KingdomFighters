@@ -14,6 +14,9 @@
 [ext_resource type="Resource" path="res://data/uniques/stoneskin_slab.tres" id="p9"]
 [ext_resource type="Resource" path="res://data/uniques/bogrot_gauntlets.tres" id="p10"]
 [ext_resource type="Resource" path="res://data/uniques/bracers_of_the_ice_troll.tres" id="p11"]
+[ext_resource type="Resource" path="res://data/uniques/forgelords_hammer.tres" id="p12"]
+[ext_resource type="Resource" path="res://data/uniques/ashen_step_boots.tres" id="p13"]
+[ext_resource type="Resource" path="res://data/uniques/wardens_chainhook.tres" id="p14"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -159,9 +162,45 @@ values = Array[int]([6, 2, 25, 100])
 grows = Array[bool]([false, false, true, false])
 text = "Freeze: your third chill on an enemy within %d seconds freezes it solid for %d seconds; the next hit shatters the ice for %d%% more damage and a %d px ring of chill. A boss is not frozen: the third chill shatters on the spot."
 
+[sub_resource type="Resource" id="Unique_12"]
+script = ExtResource("2_data")
+id = &"forgelords_hammer"
+display_name = "Forgelord's Hammer"
+boss = &"demon_forgelord"
+archetype = &"druid"
+piece = ExtResource("p12")
+effect = &"heat"
+values = Array[int]([5, 150, 130])
+grows = Array[bool]([false, true, false])
+text = "Heat: each Combo hit you land without being hit adds Heat (%d at most). Past that, the next hit vents a Molten Slam for %d%% of your hit in a %d px ring, burning, and starts again. Getting hit resets it."
+
+[sub_resource type="Resource" id="Unique_13"]
+script = ExtResource("2_data")
+id = &"ashen_step_boots"
+display_name = "Ashen Step Boots"
+boss = &"demon_ashwitch"
+archetype = &"wizard"
+piece = ExtResource("p13")
+effect = &"ash_step"
+values = Array[int]([220, 3])
+grows = Array[bool]([false, false])
+text = "Ash Step: your Dodge blinks %d px (same cost, same invulnerable frames) and leaves an ash cloud for %d seconds that burns whoever stands in it."
+
+[sub_resource type="Resource" id="Unique_14"]
+script = ExtResource("2_data")
+id = &"wardens_chainhook"
+display_name = "Warden's Chainhook"
+boss = &"demon_pitwarden"
+archetype = &"gladiator"
+piece = ExtResource("p14")
+effect = &"hook"
+values = Array[int]([120, 15])
+grows = Array[bool]([false, true])
+text = "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

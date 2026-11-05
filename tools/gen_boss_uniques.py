@@ -54,6 +54,15 @@ UNIQUES = [
     ("bracers_of_the_ice_troll", "Bracers of the Ice Troll", "troll_frost", "assassin", "data/armor/frostfang/frostfang_gloves.tres",
      "armor", "freeze", [6, 2, 25, 100], [F, F, T, F],
      "Freeze: your third chill on an enemy within %d seconds freezes it solid for %d seconds; the next hit shatters the ice for %d%% more damage and a %d px ring of chill. A boss is not frozen: the third chill shatters on the spot."),
+    ("forgelords_hammer", "Forgelord's Hammer", "demon_forgelord", "druid", "data/weapons/thornroot_cudgel/worldroot_club.tres",
+     "weapon", "heat", [5, 150, 130], [F, T, F],
+     "Heat: each Combo hit you land without being hit adds Heat (%d at most). Past that, the next hit vents a Molten Slam for %d%% of your hit in a %d px ring, burning, and starts again. Getting hit resets it."),
+    ("ashen_step_boots", "Ashen Step Boots", "demon_ashwitch", "wizard", "data/armor/starweaver/starweaver_pants.tres",
+     "armor", "ash_step", [220, 3], [F, F],
+     "Ash Step: your Dodge blinks %d px (same cost, same invulnerable frames) and leaves an ash cloud for %d seconds that burns whoever stands in it."),
+    ("wardens_chainhook", "Warden's Chainhook", "demon_pitwarden", "gladiator", "data/weapons/bloodsand_axe/imperator_axe.tres",
+     "weapon", "hook", [120, 15], [F, T],
+     "Hook: your Unique pulls the first enemy it hits %d px toward you. A boss cannot be pulled: the hook bites for %d%% more damage instead."),
 ]
 
 
@@ -86,6 +95,44 @@ def piece(uid, name, base_file, kind):
 
 
 def statics():
+    write("data/uniques/ash_cloud_projectile.tres", """[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 0
+lifetime = 180
+radius = 70
+spawn_distance = 0
+max_hits = 6
+hit_interval = 30
+""")
+    write("data/uniques/ash_cloud.tres", """[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/uniques/ash_cloud_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_s"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_cloud"
+display_name = "Ash Cloud"
+description = "The ash Ashen Step Boots leave behind."
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+damage = 0
+hitstun = 10
+blockstun = 6
+poise = 0
+hitstop = 4
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_s")
+""")
     write("data/uniques/freeze_root.tres", """[gd_resource type="Resource" script_class="BuffData" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]
