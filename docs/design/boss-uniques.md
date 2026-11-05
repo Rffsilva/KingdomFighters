@@ -115,7 +115,7 @@ Every archetype has at least one unique built for it, and all four stats appear 
 | Druid (Str + Int) | Forgelord's Hammer | 1 |
 | Monk (Dex + Spirit) | Drakeheel Greaves | 1 |
 
-Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms/chests/gloves/pants... precisely helm 3, gloves 3, chest 3, pants 3, weapon 3, off hand 3. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
+Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
 
 ## Part 3: How it works
 
