@@ -60,7 +60,7 @@ func _leveled(item: Resource, level: int) -> Resource:
 
 func _chest(power := 0, chance := 0, chaos := 0) -> AccountChest:
 	var chest := AccountChest.new()
-	chest.jewels = [power, chance, chaos]
+	chest.jewels = [power, chance, chaos, 0, 0]
 	return chest
 
 
@@ -90,7 +90,7 @@ func _test_power_steps() -> void:
 	_check(piece != HAMMER and GearInstance.is_instance(piece), "own() always makes a copy")
 	for k in 5:
 		_check(forge.upgrade(piece, [], 99) == R.UPGRADED, "Power always works (+%d)" % (k + 1))
-	_check(piece.gear_level == 5 and chest.jewels == [0, 0, 0], "five Jewels of Power: +5")
+	_check(piece.gear_level == 5 and chest.jewels == [0, 0, 0, 0, 0], "five Jewels of Power: +5")
 	_check(forge.can_upgrade(piece) == R.NO_JEWEL, "+6 needs a Jewel of Chance")
 	_check(HAMMER.gear_level == 0, "the shared data piece stays +0")
 
@@ -117,15 +117,15 @@ func _test_chaos_steps() -> void:
 	_check(forge.can_upgrade(piece, [11, 0, 0]) == R.NO_EXTRA, "extras must be in the pouch")
 	_check(forge.chance(piece, [5, 1, 0]) == 65, "5 Power and 1 Chance raise 50% to 65%")
 	_check(forge.upgrade(piece, [5, 1, 0], 64) == R.UPGRADED and piece.gear_level == 10, "+10")
-	_check(chest.jewels == [5, 2, 2], "the jewels are spent")
+	_check(chest.jewels == [5, 2, 2, 0, 0], "the jewels are spent")
 	_check(forge.upgrade(piece, [], 50) == R.DESTROYED and piece.gems.is_empty(), "a failed Chaos destroys it")
 	var top: WeaponData = _leveled(HAMMER, 12)
 	_check(forge.can_upgrade(top) == R.MAXED, "+12 is the top")
 	# Extras before +10 are ignored, not spent.
 	var mid: WeaponData = _leveled(HAMMER, 6)
-	chest.jewels = [3, 1, 0]
+	chest.jewels = [3, 1, 0, 0, 0]
 	forge.upgrade(mid, [3, 0, 0], 0)
-	_check(chest.jewels == [3, 0, 0] and mid.gear_level == 7, "extras aren't taken before +10")
+	_check(chest.jewels == [3, 0, 0, 0, 0] and mid.gear_level == 7, "extras aren't taken before +10")
 
 
 ## A sim with the player (weapons `main` and `off`, chest `armor`) and a dummy.
@@ -203,7 +203,7 @@ func _test_blacksmith() -> void:
 	smith.account_path = TEST_ACCOUNT
 	root.add_child(smith)
 	smith.open(roster, 0)
-	smith.account.jewels = [5, 2, 4]
+	smith.account.jewels = [5, 2, 4, 0, 0]
 	_check(smith.visible and smith.forge != null and smith._title.text.begins_with("Celestial Blacksmith"), "the Blacksmith opens")
 	_check(smith.list_tiles().size() == c.owned.size(), "the Blacksmith lists every owned piece")
 	var worn: WeaponData = c.weapons[0]
@@ -255,10 +255,10 @@ func _test_blacksmith() -> void:
 	_check(button != null and button.position.y + button.size.y <= scroll.size.y,
 		"the Upgrade button of the +10 try is inside the detail panel without scrolling")
 	_check(smith.upgrade(mine, 99) == R.DESTROYED, "a failed Chaos try")
-	_check(mine not in c.owned and c.weapons[0] == null and smith.account.jewels == [3, 0, 3],
+	_check(mine not in c.owned and c.weapons[0] == null and smith.account.jewels == [3, 0, 3, 0, 0],
 		"destroys the piece, takes it off and spends the jewels")
 	var saved := AccountStore.load_saved(TEST_ACCOUNT)
-	_check(saved.jewels == [3, 0, 3], "the jewels are saved")
+	_check(saved.jewels == [3, 0, 3, 0, 0], "the jewels are saved")
 	smith.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ROSTER))

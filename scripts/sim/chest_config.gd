@@ -11,7 +11,7 @@ enum Difficulty { EASY, MEDIUM, HARDCORE }
 
 const TIERS := 4
 const RARITIES := 3
-const JEWELS := 3
+const JEWELS := 5
 
 @export_group("Rolls")
 ## Gear and jewel rolls of every chest on Easy.
@@ -45,8 +45,9 @@ const JEWELS := 3
 @export var usable_lookahead_points := 15
 
 @export_group("Jewels and attributes")
-## Power, Chance and Chaos weights, JEWELS per dungeon level.
-@export var jewel_weights: Array[int] = [75, 25, 0, 75, 25, 0, 65, 25, 10, 55, 25, 20]
+## Power, Chance, Chaos, Upgrade and Shuffle weights, JEWELS per dungeon level
+## (Upgrade and Shuffle, 2026-11-05: they work on attributes, not upgrade levels).
+@export var jewel_weights: Array[int] = [75, 25, 0, 0, 0, 75, 25, 0, 2, 4, 65, 25, 10, 4, 6, 55, 25, 20, 6, 8]
 ## The attribute kinds a dropped piece rolls from (gems retired 2026-11-05).
 @export var attribute_table: GemTable
 ## Small, medium and large attribute weights.

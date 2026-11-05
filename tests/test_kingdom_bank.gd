@@ -134,7 +134,7 @@ func _test_old_save() -> void:
 	file.store_string(JSON.stringify({"pieces": [], "jewels": [1, 2, 3], "gems": [], "gold": 50}))
 	file.close()
 	var chest := AccountStore.load_saved(TEST_ACCOUNT)
-	_check(chest.kingdom.is_empty() and chest.gold == 50 and chest.jewels == [1, 2, 3], "a save from before the Kingdom Bank loads, empty")
+	_check(chest.kingdom.is_empty() and chest.gold == 50 and chest.jewels == [1, 2, 3, 0, 0], "a save from before the Kingdom Bank loads, empty")
 
 
 func _test_menu() -> void:

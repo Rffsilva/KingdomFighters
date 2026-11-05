@@ -14,7 +14,7 @@ var pieces: Array[LootItem] = []
 ## The Kingdom Bank: a big dump box beside the Armory, where the
 ## characters put the pieces they don't want (ChestConfig.kingdom_capacity).
 var kingdom: Array[LootItem] = []
-var jewels: Array[int] = [0, 0, 0]
+var jewels: Array[int] = [0, 0, 0, 0, 0]
 var gold := 0
 ## When the chest was last changed (seconds since 1970), written by
 ## AccountStore.save; 0 for a save from before.

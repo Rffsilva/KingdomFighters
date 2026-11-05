@@ -489,6 +489,7 @@ static func _gear_levels(h: Color) -> String:
 [b]Jewel of Chance[/b]: +%d to +%d, works %d%% of the time; a failure sends the piece back to +%d (a +%d piece stays +%d).
 [b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.
 The jewel is spent whether it works or not.
+[b]Jewel of Upgrade[/b] and [b]Jewel of Shuffle[/b], on the Blacksmith\'s Attributes tab: Upgrade adds one random attribute to a piece and raises its rarity by one (Normal to Uncommon to Rare); a Rare piece can\'t take it. Shuffle rerolls one attribute you pick into a new random one. They always work and are spent when used.
 From +%d the piece's colors are at their most intense, from +%d a shine crosses it and from +%d it glows.""" % [
 		t.max_level, t.percent_per_level, t.max_level, t.level_percent(t.max_level),
 		t.intensity_until_level,

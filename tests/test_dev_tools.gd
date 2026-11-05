@@ -54,7 +54,7 @@ func _test_account() -> void:
 	var a := AccountChest.new()
 	DevTools.grant_gold(a, 500)
 	DevTools.grant_jewels(a, 3)
-	_check(a.gold == 500 and a.jewels == [3, 3, 3], "gold and jewels")
+	_check(a.gold == 500 and a.jewels == [3, 3, 3, 3, 3], "gold and jewels")
 	var n := DevTools.grant_gear(a, &"barbarian", 3)
 	_check(n > 0 and a.pieces.size() == n, "tier 3 gear granted")
 	var ok := true
