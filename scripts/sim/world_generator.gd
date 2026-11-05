@@ -73,6 +73,9 @@ static func generate(region: WorldRegion, seed_value: int, party_size := 1, mons
 		var heart := _cell_point(map, free[taken], cell, Vector2i(160, 160))
 		taken += 1
 		map.camps.append(_make_boss_camp(map, map.camps.size(), id, heart))
+	_make_patrols(map, rng)
+	map.quartermaster = map.outpost + Vector2i(150, 70)
+	map.board = map.outpost + Vector2i(-150, -60)
 	# The braziers at the outpost, one a boss, in an arc round the leaning gate.
 	for a in BRAZIER_ANGLES:
 		var step: int = a * CombatSim.ORBIT_STEPS / 360
@@ -154,6 +157,27 @@ static func _make_camp(map: WorldMap, rng: DungeonRng, index: int, purpose: Stri
 		var picked := fighters[rng.range_int(0, fighters.size() - 1)]
 		camp.spawns.append(_spawn(rng, center, &"fighter", camp.spawns.size(), picked.id))
 	return camp
+
+
+## Patrols (open-world.md): groups of 2 to 3 that walk there and back between two camps, by a bend in the middle.
+static func _make_patrols(map: WorldMap, rng: DungeonRng) -> void:
+	var camps: Array[Dictionary] = []
+	for c in map.camps:
+		if not c.has("boss"):
+			camps.append(c)
+	if camps.size() < 2:
+		return
+	for i in map.region.patrol_count:
+		var a: Vector2i = camps[i % camps.size()].center + Vector2i(170, 170)
+		var b: Vector2i = camps[(i + 2) % camps.size()].center + Vector2i(170, 170)
+		var mid := (a + b) / 2 + Vector2i(rng.range_int(-350, 350), rng.range_int(-350, 350))
+		var patrol := {"id": i, "loop": [a, mid, b, mid] as Array[Vector2i], "spawns": []}
+		var ranks: Array[StringName] = [&"grunt", &"grunt"]
+		if i % 2 == 0:
+			ranks.append(&"champion")
+		for k in ranks.size():
+			patrol.spawns.append({"rank": ranks[k], "tile": Vector2i(k % 3, 0), "off": Vector2i(-70 + 70 * k, 40 * (k % 2))})
+		map.patrols.append(patrol)
 
 
 ## A field boss's yard (docs/design/goblin-lands.md, section 4): the boss alone at its heart; FieldBoss brings the
@@ -275,7 +299,8 @@ static func _make_decor(map: WorldMap, rng: DungeonRng) -> void:
 				"camp": camp.id})
 	# The outpost: a ring of cart walls with a gap to the north, a lit sign, the board, the waypoint.
 	map.decor.append({"kind": &"waypoint", "pos": map.waypoint, "seed": 1, "camp": -1})
-	map.decor.append({"kind": &"board", "pos": map.outpost + Vector2i(-150, -60), "seed": 2, "camp": -1})
+	map.decor.append({"kind": &"board", "pos": map.board, "seed": 2, "camp": -1})
+	map.decor.append({"kind": &"quartermaster", "pos": map.quartermaster, "seed": 6, "camp": -1})
 	map.decor.append({"kind": &"sign", "pos": map.outpost + Vector2i(150, -60), "seed": 3, "camp": -1})
 	map.decor.append({"kind": &"fire", "pos": map.outpost + Vector2i(0, 40), "seed": 4, "camp": -1})
 	for k in 8:

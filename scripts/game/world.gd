@@ -31,6 +31,7 @@ const PHASE_LINES: Array[String] = [
 	"3. Many Hands: break the hands and their patterns stop.",
 	"4. The Hoard: break the glinting plate. Coins make you Shiny.",
 	"5. The Heart of the Heap: stay in the ring of light while she sings."]
+const BOARD_TICKS := 420
 const FALL_TICKS := 150
 ## Ticks after a use before the next counts, and after the scene opens.
 const USE_COOLDOWN := 20
@@ -62,6 +63,8 @@ var message := ""
 var message_ticks := 0
 ## "" while out, "left" once the outing is banked.
 var outcome := ""
+## How long the bounty board's list stays up.
+var _board_ticks := 0
 ## What the chests opened this outing hold (paid into the Armory as they open), for the summary.
 var loot_total := ChestLoot.new()
 var result_total := {"stored": [], "sold": [], "gold": 0}
@@ -190,6 +193,10 @@ func _physics_process(_delta: float) -> void:
 	view.center_on(sim.fighters[me].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
+	if _board_ticks > 0:
+		_board_ticks -= 1
+		if not runner.near(me, map.board, 160):
+			_board_ticks = 0
 	_overlay.queue_redraw()
 
 
@@ -209,6 +216,11 @@ func _read_events() -> void:
 				_say("Camp cleared. Its chest is ready." if chest_tip == "" else chest_tip)
 			"boss_beaten":
 				_boss_beaten(e.boss)
+			"patrol_spotted":
+				SoundPlayer.sfx(&"jingle_fight")
+				_say("A patrol spots you!")
+			"patrol_cleared":
+				_say("The patrol is broken.")
 			"burrow_start":
 				_say("The ground trembles. Keep moving!")
 			"burrow_bell":
@@ -291,6 +303,10 @@ func _find_prompt() -> String:
 		return "open the chest"
 	if runner.near(me, map.waypoint):
 		return "leave for the courtyard"
+	if not map.arena and runner.near(me, map.quartermaster, 100):
+		return "restock (%d gold)" % runner.restock_cost() if runner.needs_restock(me) else "talk to the Quartermaster"
+	if not map.arena and runner.near(me, map.board, 100):
+		return "claim your bounties" if _ready_bounty() >= 0 else "read the board"
 	if runner.near(me, map.hoard_gate, 170):
 		return "enter the Hoard Gate" if runner.hoard_gate_open() else "look at the Hoard Gate"
 	for i in map.braziers.size():
@@ -312,6 +328,10 @@ func _use() -> void:
 		_open_chest(chest)
 	elif runner.near(me, map.waypoint):
 		finish("left")
+	elif not map.arena and runner.near(me, map.quartermaster, 100):
+		_quartermaster()
+	elif not map.arena and runner.near(me, map.board, 100):
+		_board()
 	elif runner.near(me, map.hoard_gate, 170):
 		if runner.hoard_gate_open():
 			_enter_god()
@@ -322,6 +342,7 @@ func _use() -> void:
 		_say("%s's brazier burns." % BOSS_NAMES[boss] if runner.beaten.has(boss) else "A cold brazier. It will burn when %s falls." % BOSS_NAMES[boss])
 	elif runner.near(me, map.mast, 140) and not _beacon:
 		_beacon = true
+		runner.mast_lit = true
 		for k in map.camps.size():
 			seen["camp%d" % k] = true
 		SoundPlayer.sfx(&"gate_open")
@@ -330,6 +351,55 @@ func _use() -> void:
 		_say("The Crypt's mouth. Its floors are fought through the Gatekeeper's door in the courtyard.")
 	elif runner.near(me, map.region_gate, 160):
 		_say("The road north is shut for now. The Graveyard lands are not open yet.")
+
+
+## The Quartermaster fills Health, Mana and Stamina for gold (the outing's coins first, then the account's).
+func _quartermaster() -> void:
+	if not runner.needs_restock(me):
+		_say("Quartermaster: \"You look fine. Come back when you're hurt.\"")
+		return
+	var cost := runner.restock_cost()
+	if sim.gold + account.gold < cost:
+		_say("Quartermaster: \"%d gold. Not a coin less.\"" % cost)
+		return
+	var from_floor := mini(sim.gold, cost)
+	sim.gold -= from_floor
+	account.gold -= cost - from_floor
+	AccountStore.save(account, account_path)
+	runner.restock(me)
+	SoundPlayer.sfx(&"potion_pickup")
+	_say("Quartermaster: \"Patched up. %d gold.\"" % cost)
+
+
+func _ready_bounty() -> int:
+	for i in runner.bounties.size():
+		if runner.bounty_ready(i):
+			return i
+	return -1
+
+
+## The board: claims every done bounty (gold and a jewel, paid into the Armory at once), else shows the jobs.
+func _board() -> void:
+	var claimed := 0
+	for i in runner.bounties.size():
+		if not runner.bounty_ready(i):
+			continue
+		runner.bounties_claimed[i] = true
+		var b: Dictionary = runner.bounties[i]
+		var loot := WorldLoot.bounty(map.region, CHEST_CONFIG, runner.map.monster_level, int(b.gold), run.seed_value, i)
+		var result := account.receive(loot, CHEST_CONFIG)
+		WorldLoot.add(loot_total, loot)
+		result_total.stored.append_array(result.stored)
+		result_total.sold.append_array(result.sold)
+		result_total.gold += int(result.gold)
+		character.bump_quest("world_bounties")
+		claimed += 1
+	if claimed > 0:
+		AccountStore.save(account, account_path)
+		roster.save()
+		SoundPlayer.sfx(&"jingle_round_win")
+		_say("Bounty paid: %d job%s done. Gold and a jewel for each." % [claimed, "" if claimed == 1 else "s"])
+	_board_ticks = BOARD_TICKS
 
 
 ## Through the Hoard Gate: the outing is banked and the arena of the goblins' god opens.
@@ -491,9 +561,26 @@ func _draw_overlay() -> void:
 		touch.interact_name = "Use"
 	if _fall_ticks > 0:
 		_bubble(Vector2(640, 330), "You fell...", STYLE.health.lightened(0.2))
+	if _board_ticks > 0:
+		_draw_board()
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+## The bounty board's list: the jobs, what they pay and whether they are done.
+func _draw_board() -> void:
+	var rows := runner.bounties.size()
+	var box := Rect2(Vector2(390, 110), Vector2(500, 56 + rows * 34))
+	_overlay.draw_rect(box, Color(STYLE.ink, 0.88))
+	_overlay.draw_rect(box, STYLE.grace, false, 2.0)
+	_overlay.draw_string(_font, box.position + Vector2(20, 30), "Rattletown bounty board", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, STYLE.grace)
+	for i in rows:
+		var b: Dictionary = runner.bounties[i]
+		var tag := "paid" if runner.bounties_claimed[i] else ("DONE" if WorldBounties.done(runner, b) else "")
+		var col: Color = STYLE.bone if tag == "" else (Color(STYLE.bone, 0.5) if tag == "paid" else STYLE.grace)
+		_overlay.draw_string(_font, box.position + Vector2(20, 66 + i * 34), "%s   %d gold and a jewel   %s" % [b.text, b.gold, tag],
+			HORIZONTAL_ALIGNMENT_LEFT, 460, 16, col)
 
 
 func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:

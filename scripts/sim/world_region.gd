@@ -44,6 +44,17 @@ extends Resource
 @export var chest_jewels := 1
 @export var fighter_chest_gear := 2
 @export var jewel_boost_percent := 200
+@export_group("Patrols, the Quartermaster and the board")
+## Patrols: groups that walk a loop between camps and hunt a player who comes within `patrol_sight_px` (or hits one).
+@export var patrol_count := 3
+@export var patrol_sight_px := 420
+## Pixels a tick a patrol walks.
+@export var patrol_speed := 2
+## The Quartermaster's restock (Health, Mana and Stamina to full) costs this much gold a monster level.
+@export var quartermaster_gold_per_level := 6
+## The board: how many bounties stand at once, and the gold of one a monster level (a jewel too).
+@export var bounty_count := 3
+@export var bounty_gold_per_level := 30
 @export_group("God arena")
 ## A region that is one god's arena (the Great Midden): its RaceGod, empty for a zone.
 @export var god: RaceGod
