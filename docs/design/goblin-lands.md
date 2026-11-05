@@ -1,0 +1,112 @@
+# The Scrapmoor: the goblin lands and their god (proposal, 2026-11-05)
+
+Ricardo, 2026-11-05: "Ok lets start with the goblin area. Make art animations and everything to make the world feel alive. Think of what a goblin god would be, design him to be a god." This is the first region of the [Open World](open-world.md) (section 7b): the Crypt lands, levels 1 to 5. **Decided 2026-11-05 (Ricardo): the god Skrabba, the muddy comic tone, untouchable civilians and the build order below are approved; numbers Proposed. Nothing built.** The dungeon beside it is the Crypt.
+
+## 1. What a goblin world feels like
+
+Goblins in the game are small, fast, greedy, cunning, a bit comic and dangerous in numbers. The land should feel **lived in by something that scavenges**: nothing is made, everything is found, patched, stacked and hung up. Where the Crypt is stone and dark, the Scrapmoor is **bright, muddy and cluttered**, a swamp-meadow at dusk with fires. The mood is "funny until it isn't": cheerful junk, drums at night, and then something enormous under all of it.
+
+Palette: moss green, mud brown, rust orange, bone white, a warm fire yellow; gold glints (goblins love shiny) so the eye finds loot, camps and the god's offerings. Pennants in red and ochre rags.
+
+### The map (one region, 6000 x 6000 px, generated from the seed)
+- **Outpost: Rattletown Gate.** A salvaged safe corner (ring of cart-walls, a lit sign, the waypoint, the Quartermaster, a bounty board of nailed scraps). Not a goblin town; a human-held stop in goblin land.
+- **Terrain bands**: reed marsh and shallow water (slow shallows, visual only in v1), mud flats, scrap hills, a **Midden** (the garbage heap field), tilled-by-pigs meadow. Obstacles: reed walls, rotted wagons, stacked crate towers, a drained boat. Sparse fat rectangles, as the zone rules say.
+- **Camps** (4 to 6), each with a *purpose* that decides its look and its dressing:
+  1. **Cook camp**: cauldrons, a drying rack of frogs, a goblin chef who stirs; the soldiers eat when asleep.
+  2. **Gambling den**: dice on a barrel, a ring of goblins shouting; a sleeping pack with a pot of gold coins on show.
+  3. **Smithy scrap**: tinkers hammer a "sword" made from a door; sparks.
+  4. **Bomb shed** (Boom's trade): crates of round bombs, one slow fuse always burning, the cart explodes if shot (a visible hazard, not a sim mechanic in v1).
+  5. **Pig pen / stable**: hogs and boar mounts (art only) around the Race Fighter's tent.
+  6. **Shrine camp**: a pile of offerings; the way to the god portal. Always the biggest.
+- **Landmarks**: the **Beacon Mast** (watchtower: climb to reveal camps, a fire at the top) and the **Soak Spring** (shrine: a warm pool that heals).
+- **Dungeon gate**: the Crypt's mouth, a toothy stone door overgrown with moss and hung with tiny skulls on string.
+- **Region gate (north)**: a leaning gate of tree trunks toward the Graveyard lands; at the far end of the map, a **dead fence** where goblin land turns bone-grey.
+- **God portal clearing**: the **Hoard Gate**: a ring of rust and gold, a pit behind it that breathes (see section 5). Four **braziers** stand beside it, each made of a different junk (an iron pot, a cart wheel, a helmet, a cracked bell), unlit until their boss falls, then burning in the boss's color.
+
+## 2. Making it feel alive (view-only, never in the sim)
+
+Rule: **everything in this section is drawn by the view** (like `SoundDirector` and the dungeon dressing), driven by the zone seed and the frame count, never by sim state, so it costs nothing in rollback and cannot desync. A cap keeps the web build fast (see section 7).
+
+### Ambient creatures and folk
+- **Small animals**: frogs that hop away when a player is near (and croak), dragonflies over the reeds, crows on fences that scatter, rats in the Midden, pigs rooting, the odd lost chicken. Each is a 2 to 4 frame cycle sprite from a small low-poly model.
+- **Non-hostile goblins** (civilians, art only, not fighters): children goblins chasing a hoop, a washer at a tub, a drummer, a fisher on a stump, a cook, goblins hauling loot on a rope cart along the paths. They flee into tents when a player comes within 500 px and come back. They cannot be hit (no sim object), so they never count against the fighter cap.
+- **Camp life while soldiers sleep**: the soldiers' idle pose varies by camp purpose (sleeping, eating, dicing, hammering, stirring); they stir awake when woken (the existing dormant wake plays as a startled hop).
+- **Patrols** carry lanterns by day or torches by night, and whistle when they spot you.
+
+### World motion
+- **Wind and weather**: reed sway, pennants flapping, smoke from camp fires, steam from the spring, fireflies at dusk, drifting rain in some seeds (a light overlay), mud bubbles that pop in the flats.
+- **Light**: a slow dusk cycle that is per-expedition (seed picks the hour and it drifts a little); torches and fires cast small warm pools (as the dungeon's torches do). No darkness that hides enemies.
+- **Foliage and props react**: walking through reeds bends them, camp banners snap when a fight starts, crates shake when a bomb goes off nearby.
+- **Sound**: a new music track `scrapmoor` (rambling plucked strings, tin whistles, a drum with a limp) and an ambience bed (frogs, wind, a distant argument in goblin gibberish, a faraway horn when a patrol finds you); stingers when you wake a camp. Goblin barks on events (the existing barks for Grunts can get "Yoink!", "Shinies!", a laugh).
+
+### Animations to make
+Using `tools/lowpoly` models rendered by the generators (`create-animation`, `create-sprite`):
+1. Goblin civilian set (8 poses: walk, run, flee, sit, stir, drum, wash, haul).
+2. Camp idles for soldiers (sleep, eat, dice, hammer, stir, wake-hop).
+3. Critters (frog, dragonfly, crow, rat, pig) with 2 to 4 frames each.
+4. Props with motion: pennant, cauldron bubble, bellows, drum, windmill of tin cups, hanging skull chimes, spinning cart wheel.
+5. Field-boss and god animations (sections 4 and 5).
+
+## 3. Art list (models in `tools/lowpoly/props.py`, world tiles in `terrain.py`)
+Terrain: moss turf, mud, shallow water, reed, rock, the Midden's trash floor. Props: tents (patched hide), cauldron, dice barrel, crate towers, wagons, carts, bomb crates, fences made of bones and doors, scarecrow, totem poles of stacked skulls and cutlery, the Beacon Mast, the Soak Spring, the Hoard Gate and its four braziers, the Crypt mouth. Banners (camp purpose icon). Icons for camp banners and bounties.
+
+## 4. The four field bosses (refined from the sketches)
+Each has a signature mechanic no other boss has (checked against the 18 dungeon bosses: Gruk, Zhog, Boom do rally, curses, bombs) and each lights one brazier. Levels 1 to 5, so mechanics are **readable first lessons** in boss fights, not punishing.
+
+1. **Snaggle the Pit Queen** (iron-pot brazier, red flame): a pig-riding goblin queen on a mud flat. **Signature: Burrow.** Her boar tunnels underground (a moving hump of earth) and erupts under the player who stood still longest; a bell sound cues the last half second. Teaches *keep moving*. Adds: piglets that explode into mud slow patches.
+2. **Old Fenwick Trapwright** (cart-wheel brazier, orange): a tinkerer in a workshop yard. **Signature: Minefield.** He lays trap plates (spikes, nets, bounce pads) that stay for the whole fight; he can only be reached across them. Teaches *read the floor*. Players may trigger traps on him by luring his charges.
+3. **Gutrot the Cart Baron** (helmet brazier, green): fat noble on a wheeled throne. **Signature: Siege Charge.** The cart charges in straight lines; sidestep it into the arena posts to jam it and open a damage window; each jam breaks a wheel (3 wheels, then he is stuck). Teaches *use the arena*.
+4. **Mazka Flamecaller** (bell brazier, blue): a hexing shaman and Zhog's cousin. **Signature: Snuff the Fires.** Six ritual fires burn in the yard; while lit she is shielded and fast; hitting a fire (it has 3 hits) puts it out; she relights one every 20 s. Teaches *objective over damage*. Her blue flame is the last one lit, and hints at the god.
+
+The Crypt's three dungeon bosses (Gruk, Zhog, Boom) are unchanged and not required for the braziers.
+
+## 5. The goblin god: Skrabba, the Hoard Mother
+
+### Who she is
+A god of goblins is not noble, she is **hunger**. Goblins say the world is trash someone else threw away and that **Skrabba** ate the first scrap, grew, and keeps eating; every goblin is a crumb that fell from her mouth and every treasure they steal is an **offering back to her**. They worship by dropping shinies down the Hoard Gate pit. She is **a hundred feet of living midden**: a goblin matriarch shape built from everything ever thrown away: rusted armor plates as scales, a necklace of crowns and kettles, cart wheels for knuckles, a hundred small mouths in her skirts, and a **huge smiling face of cracked porcelain and gold** that is too beautiful for the body under it. She sings (a lullaby in goblin) and is, for a god, almost kind. That makes her frightening.
+
+Colors: rust, gold, bone, moss and a sickly warm yellow light from within her. A goblin's whole culture, answered by something bigger.
+
+### The arena: the Great Midden
+A circular pit about 3000 px across, ringed by a goblin-built amphitheater of rotted scaffolds with a crowd of cheering goblin civilians (view-only, they cheer when you hit her, wail when you fall). She rises from the center. The floor is a trash heap of **platforms** (solid rectangles) and **mud** (slows), and its shape changes each phase. It is a zone with its own seeded layout; cap 40 fighters.
+
+### Rules she follows (boss rules)
+Never stunned, never moved; slow, telegraphed, heavy. The fight is won by reading, positioning and objectives. Health is scaled by `RaceGod.target_seconds` (Proposed 12 minutes for 4 players, 15 solo).
+
+### The five phases (each about 2 to 3 minutes, a 15 s rest between)
+1. **The Offering** (the feeding). Goblin cart trains roll in from three gates carrying treasure and bring it to her mouth; each delivered cart heals her 3% and makes her bigger. Players **intercept carts** (break their wheels) while dodging her hand slams and spit (slow mud blobs). Mechanic: *intercept the supply line*. Ends when she has eaten 5 carts or lost 20% Health.
+2. **The Pit Opens** (the floor is a mouth). The arena's mud ring widens and **geysers of slime** erupt on a visible beat; planks form safe paths. Her mouths in the skirts spit **bomb larvae** (Boom's craft) that must be knocked into the pit. Mechanic: *route across a moving floor*.
+3. **Many Hands.** Six hands of rust and cart wheel rise from the heap and slam in patterns; each hand has a unique move (sweep, clap, grab-and-drop, flick, press, throw). Destroying a hand (it has a Health bar) removes its pattern and drops a platform. She hums louder as hands fall. Mechanic: *dismantle the pattern*.
+4. **The Hoard** (gilding). She covers herself in gold: **plated and untouchable** while gold floats around her. Goblin civilians throw coins onto the field; **walking over coins makes you "Shiny"** (marked: her attacks hunt you, but you also deal +30% damage and break plates). Plates must be broken in order shown by glints on her skirts. Mechanic: *greed as a deliberate risk*, a choice of who carries the shine.
+5. **The Heart of the Heap** (the Feast). The arena **shrinks** as the mud rises; she opens her chest to show a **glowing core**, the first thing ever thrown away (a child's toy). The core is vulnerable only while her lullaby plays and she **sings the room into a dream** (a ring of safe light moves around; outside it, you fall asleep as a debuff of heavy slowness). Final damage check; she smiles as she dies and the goblins stop cheering. Mechanic: *all learned lessons together* (intercept, route, dismantle, shine, light-ring).
+
+### Failing and winning
+- **Checkpoint:** the whole party falling restarts at the start of the current phase, full Health, up to 3 retries (the limit exists so a run cannot be a 40 minute grind). A tombstone revive works as in dungeons.
+- **Win:** the portal closes, the goblins in the amphitheater cheer again and throw you their gold. Rewards (decisions pending): a **trophy Skill** from her moves (Hoard Gate, a mud-trap special), a god chest (Rare gear guaranteed, higher jewel weights), a title ("Hoard Breaker"), and her braziers burn permanently on the character's Hoard Gate.
+
+### Cost reality
+She is the single biggest item in the region (a multi-part rig: head, torso, six hands, skirt of mouths, core; about 24 attack animations; five arena layouts). The phase scripts reuse existing machinery (`BossPhase`, summons, projectiles with `burst_radius`, `ward_unit` for the hands). New systems: the cart train (a moving spawn with a destructible wheel), mud/geyser floor zones (extending `trail_action`/areas), the Shiny mark (a status), the dream ring (a moving safe area).
+
+## 6. Rewards of the region
+Camps: gold, potions, Uncommon gear, jewels (Upgrade and Shuffle at double weight). Race Fighter camps: a Rare chance. Field bosses: a better chest and a brazier. Skrabba: the god chest and the trophy Skill. Boss uniques stay dungeon-only (the ledger).
+
+## 7. Performance and safety of the "alive" layer
+- Ambient entities are a view-side list with a **cap of 60 on screen** and a **Reduced effects** option under Settings > Display (default on for touch and low-end browsers; zero-config rule: nothing to set).
+- Particles and weather are capped; the dusk cycle changes a tint, not a shader.
+- Civilians and critters are not sim objects: no collision, no targeting, no rollback state.
+- The god arena crowd is a pooled sprite sheet, not 100 nodes.
+- Check with the F3 `PerfReadout` on a phone-width browser before shipping.
+
+## 8. How it gets built (this region first)
+1. **Stage 1, the zone slice:** `WorldRegion` for the Scrapmoor, `WorldGenerator`, the zone scene on the live floor, Rattletown Gate, 4 camps with purposes and their dressing, proximity spawning, camp chests, the gate opening it, the `scrapmoor` music, tests. *(Code in the repo.)*
+2. **Stage 2, alive:** ambient layer, civilians, critters, weather, dusk, barks, camp idles, landmarks, patrols.
+3. **Stage 3, field bosses:** Snaggle, Fenwick, Gutrot, Mazka and the four braziers with the Hoard Gate.
+4. **Stage 4, Skrabba:** arena, rig, five phases, checkpoints, rewards.
+5. **Stage 5, Online party of 4** for all of the above.
+Each stage is a PR, tested, with screenshots on the Mac for your eyes.
+
+## 9. Open questions for Ricardo
+1. **Skrabba**: is the "hunger, hoard, kind mother" godhood right, or do you want a harsher, war-like goblin god?
+2. **Tone**: bright, muddy, comic-then-dangerous as above, or darker from the start?
+3. **Civilians**: OK as untouchable art (they flee; no killing them, no sim cost)?
+4. **Build order**: start with stage 1 and 2 (the world feels alive) before the bosses, as listed?
