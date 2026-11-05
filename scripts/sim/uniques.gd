@@ -9,7 +9,10 @@ const TABLE: UniqueTable = preload("res://data/loot/uniques.tres")
 const RALLY := &"rally"
 const HEX_SIPHON := &"hex_siphon"
 const BOMBARDMENT := &"bombardment"
-const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT]
+const RISE_AGAIN := &"rise_again"
+const GRASPING_HANDS := &"grasping_hands"
+const MIRROR_WALL := &"mirror_wall"
+const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT, RISE_AGAIN, GRASPING_HANDS, MIRROR_WALL]
 
 
 static func bit(effect: StringName) -> int:

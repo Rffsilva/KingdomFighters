@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/light.tres" id="2_light"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/medium.tres" id="3_medium"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/heavy.tres" id="4_heavy"]
+[ext_resource type="Resource" path="res://data/weapons/round_shield/guard.tres" id="5_defense"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 100
+
+[resource]
+script = ExtResource("1_script")
+id = &"aegis_of_the_grave_knight"
+unique_id = &"aegis_of_the_grave_knight"
+rarity = 3
+damage = 9
+requirement = 15
+tier = 2
+display_name = "Aegis of the Grave Knight"
+off_hand_kind = 1
+scaling = SubResource("StatScaling_1")
+melee = true
+is_shield = true
+light_attack = ExtResource("2_light")
+medium_attack = ExtResource("3_medium")
+heavy_attack = ExtResource("4_heavy")
+defense = ExtResource("5_defense")

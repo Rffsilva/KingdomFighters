@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_bones_of_the_bone_king()
 	_test_the_others_stay_down()
 	_test_a_shield_wall_guards_the_front()
+	_test_the_grave_circle_stays_and_the_wall_reflects()
 	_test_moves_gated_by_phase()
 	_test_thralls_feed_the_ward()
 	_test_the_ai_uses_every_move()
@@ -338,3 +339,11 @@ func _test_the_boss_room() -> void:
 	for i in range(before, sim.fighters.size()):
 		_check(sim.fighters[i].stats.unit.id == &"lich_thrall" and runner.rooms[map.boss_room].monsters.has(i),
 			"a thrall is a monster of the boss room")
+
+
+func _test_the_grave_circle_stays_and_the_wall_reflects() -> void:
+	var circle: ActionData = load("res://data/bosses/lich/grave_circle.tres")
+	_check(circle.projectile != null and circle.projectile.speed == 0 and circle.projectile.max_hits > 1
+		and circle.projectile.lifetime >= 300, "the Lich's Grave Circle is a lasting zone that keeps clawing")
+	var knight: UnitData = load("res://data/units/skeleton_grave_knight.tres")
+	_check(knight.reflect_percent == 100, "the Grave Knight's Shield Wall reflects projectiles")

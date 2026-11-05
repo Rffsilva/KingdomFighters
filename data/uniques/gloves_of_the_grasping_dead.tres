@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"gloves_of_the_grasping_dead"
+unique_id = &"gloves_of_the_grasping_dead"
+rarity = 3
+art_id = &"inkbound_gloves"
+display_name = "Gloves of the Grasping Dead"
+slot = 1
+armor_type = 9
+barrier = 5
+health_percent = 2
+weight = 1
+requirement = 15
+tier = 2
+scaling = 25

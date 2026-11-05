@@ -25,6 +25,9 @@ func _init() -> void:
 	_test_bombardment()
 	_test_a_real_kill_drops_the_bomb()
 	_test_an_ordinary_fighter_pays_nothing()
+	_test_rise_again()
+	_test_mirror_wall()
+	_test_grasping_hands()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -83,7 +86,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 3, "the Crypt's three uniques are in the table")
+	_check(t.uniques.size() == 6, "the Crypt's and the Graveyard's six uniques are in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -257,3 +260,68 @@ func _test_an_ordinary_fighter_pays_nothing() -> void:
 	sim.events.clear()
 	_step(sim, 5)
 	_check(sim.projectiles.size() == n, "nothing is dropped")
+
+
+func _wear(sim: CombatSim, slot: String, id: StringName) -> void:
+	var me := sim.fighters[0]
+	me.stats.spirit = 100
+	me.stats.set(slot, _piece(id))
+	me.unique_mask = Uniques.mask_of(me.stats)
+
+
+func _test_rise_again() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "chest", &"ribcage_of_the_bone_king")
+	var ally: FighterStats = DUMMY.duplicate()
+	ally.team = 1
+	sim.add_fighter(ally, Vector2i(-100, 0), 0)
+	var me := sim.fighters[0]
+	me.health_milli = 0
+	sim._check_ko(me, 0)
+	_check(me.is_bones() and me.bones_unique, "a killing blow leaves the wearer as a pile of bones")
+	sim._break_bones(me, 0, 1)
+	_check(me.is_bones() and me.bones_hits_left == 4, "an enemy cannot break the pile")
+	for k in 3:
+		sim._break_bones(me, 0, 2)
+	_check(me.is_bones(), "three hits from a teammate are not enough")
+	sim._break_bones(me, 0, 2)
+	_check(not me.is_bones() and me.status == FighterState.Status.FREE, "the fourth gets the wearer up")
+	_check(me.health_milli == me.max_health() * 500, "with half Health")
+	# On its own, the pile gets up after the time.
+	var sim2 := _sim(null, null, 1)
+	sim2.fighters[0].stats.refill_on_ko = false
+	_wear(sim2, "chest", &"ribcage_of_the_bone_king")
+	sim2.fighters[0].health_milli = 0
+	sim2._check_ko(sim2.fighters[0], 0)
+	_step(sim2, 4 * 60 + 2)
+	_check(sim2.fighters[0].status == FighterState.Status.FREE and sim2.fighters[0].health_milli > 0, "the pile rises by itself")
+	# Once a run.
+	sim2.fighters[0].health_milli = 0
+	sim2._check_ko(sim2.fighters[0], 0)
+	_check(not sim2.fighters[0].is_bones() and sim2.fighters[0].status == FighterState.Status.KO, "the second fall is for good")
+
+
+func _test_mirror_wall() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "off_hand", &"aegis_of_the_grave_knight")
+	var p := ProjectileState.new()
+	p.owner = 1
+	p.pos = Vector2i(100, 0) * CombatSim.UNITS_PER_PX
+	p.damage_milli = 10000
+	p.hits_left = 0
+	sim._mirror(sim.fighters[0], 0, p, 1, 100)
+	_check(p.owner == 0, "a blocked shot now belongs to the shield's wearer")
+	_check(p.dir.x > 0 and p.hits_left == 1 and p.ticks_left > 0, "and flies back to alive")
+	_check(p.damage_milli == 10000, "with its full damage")
+	_check(sim.fighters[0].unique_mask & Uniques.bit(Uniques.MIRROR_WALL) != 0, "the Aegis gives Mirror Wall")
+
+
+func _test_grasping_hands() -> void:
+	var sim := _sim(null, null, 2)
+	_wear(sim, "gloves", &"gloves_of_the_grasping_dead")
+	sim.fighters[2].stats.unit = load("res://data/units/skeleton_bone_king.tres")
+	var me := sim.fighters[0]
+	sim._grave_circle(me, 0, sim.fighters[1])
+	_check(sim.fighters[1].status_effect != null and sim.fighters[1].status_effect.rooted, "an enemy in the circle is rooted")
+	_check(sim.fighters[2].status_effect != null and not sim.fighters[2].status_effect.rooted, "a boss is slowed, not rooted")
+	_check(me.grasp_ticks > 0, "the gloves rest")

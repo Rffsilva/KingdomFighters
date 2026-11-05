@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ribcage_of_the_bone_king"
+unique_id = &"ribcage_of_the_bone_king"
+rarity = 3
+art_id = &"fur_mantle"
+display_name = "Ribcage of the Bone King"
+slot = 2
+armor_type = 1
+defense = 12
+weight = 10
+requirement = 30
+tier = 2
+scaling = 25

@@ -1141,6 +1141,11 @@ func _resolve_hits() -> void:
 			_break_bones(t, r.target, r.attacker)
 			continue
 		var a: ActionData = r.action
+		if r.has("projectile"):
+			if r.type == "block" and t.unique_mask & Uniques.bit(Uniques.MIRROR_WALL):
+				_mirror(t, r.target, r.projectile, r.attacker, Uniques.value(t.stats, Uniques.MIRROR_WALL, 0))
+			elif r.type == "guard" and t.stats.unit != null and t.stats.unit.reflect_percent > 0:
+				_mirror(t, r.target, r.projectile, r.attacker, t.stats.unit.reflect_percent)
 		# Already defeated by another hit this tick.
 		if t.status == FighterState.Status.KO:
 			continue
@@ -1332,6 +1337,9 @@ func _resolve_hits() -> void:
 		if a.mark_percent > 0 and t.health_milli > 0:
 			mark(t, a.mark_percent, a.mark_frames)
 			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
+		if a.is_special and f.unique_mask & Uniques.bit(Uniques.GRASPING_HANDS) and f.grasp_ticks <= 0 \
+				and t.health_milli > 0 and hostile(f, t):
+			_grave_circle(f, r.attacker, t)
 		if a.hex_frames > 0 and t.health_milli > 0 and hostile(f, t):
 			t.hex_ticks = a.hex_frames
 			t.hex_owner = r.attacker
@@ -1401,12 +1409,53 @@ func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> v
 		events.append({"type": "bomb_dropped", "owner": index, "pos": p.pos})
 
 
+const GRAVE_ROOT: BuffData = preload("res://data/uniques/grave_root.tres")
+const GRAVE_SLOW: BuffData = preload("res://data/uniques/grave_slow.tres")
+
+
+## Aegis of the Grave Knight: a projectile that `t` (fighter `index`) blocks turns round and flies back at
+## its shooter (fighter `shooter`) with the damage it had, scaled by the unique's percent.
+func _mirror(t: FighterState, index: int, p: ProjectileState, shooter: int, percent: int) -> void:
+	if p.batted or p.owner == index:
+		return
+	var origin := fighters[shooter]
+	p.batted = true
+	p.owner = index
+	p.dir = unit_toward(p.pos, origin.pos)
+	p.facing = Facing.from_offset(p.dir.x, p.dir.y)
+	p.damage_milli = p.damage_milli * percent / 100
+	p.struck.clear()
+	p.evaded_by.clear()
+	p.ignored.clear()
+	p.hits_left = 1
+	p.ticks_left = maxi(p.ticks_left, 90)
+	events.append({"type": "mirror", "attacker": shooter, "target": index, "pos": p.pos})
+
+
+## Gloves of the Grasping Dead: a Special that hits raises a Grave Circle round the target; whoever stands in it is
+## rooted (a boss is slowed instead), then the gloves rest.
+func _grave_circle(f: FighterState, index: int, target: FighterState) -> void:
+	f.grasp_ticks = Uniques.value(f.stats, Uniques.GRASPING_HANDS, 1) * TICKS_PER_SECOND
+	var reach := Uniques.value(f.stats, Uniques.GRASPING_HANDS, 0) * UNITS_PER_PX
+	for j in fighters.size():
+		var e := fighters[j]
+		if e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+			continue
+		var d := e.pos - target.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		apply_status(e, GRAVE_SLOW if BossRules.is_boss(e) else GRAVE_ROOT)
+	events.append({"type": "grave_circle", "attacker": index, "pos": target.pos, "radius": Uniques.value(f.stats, Uniques.GRASPING_HANDS, 0)})
+
+
 ## Per-tick unique rules: Hexmaster's Focus refills the wearer's Barrier while an enemy
 ## in range carries a status.
 func _apply_uniques() -> void:
 	for f in fighters:
 		if f.rally_ticks > 0 and f.hitstop_ticks == 0:
 			f.rally_ticks -= 1
+		if f.grasp_ticks > 0:
+			f.grasp_ticks -= 1
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON) == 0 or f.status == FighterState.Status.KO:
 			continue
 		var reach := Uniques.value(f.stats, Uniques.HEX_SIPHON, 0) * UNITS_PER_PX
@@ -1501,6 +1550,22 @@ func _check_ko(t: FighterState, index: int) -> void:
 	if t.health_milli > 0 or t.status == FighterState.Status.KO:
 		return
 	events.append({"type": "ko", "target": index})
+	if t.unique_mask & Uniques.bit(Uniques.RISE_AGAIN) and not t.rise_used:
+		# Ribcage of the Bone King: once a run, a pile of bones nothing hostile can break; it gets up after a few
+		# seconds, or at once when teammates break it.
+		t.rise_used = true
+		t.clear_action()
+		t.buffered = null
+		t.buffer_ticks = 0
+		t.stagger_milli = 0
+		t.status = FighterState.Status.KO
+		t.status_effect = null
+		t.status_ticks = 0
+		t.bones_unique = true
+		t.bones_ticks = Uniques.value(t.stats, Uniques.RISE_AGAIN, 0) * TICKS_PER_SECOND
+		t.bones_hits_left = 4
+		events.append({"type": "bones", "target": index})
+		return
 	if t.stats.revive_ticks() > 0 and t.can_revive():
 		# A race that comes back (skeletons): a pile of bones that gets up
 		# after revive_ticks unless it is hit. Its loot waits for the bones.
@@ -1544,6 +1609,14 @@ func _break_bones(t: FighterState, index: int, attacker: int) -> void:
 		return
 	if not t.is_bones():
 		return
+	if t.bones_unique:
+		# A wearer's pile: enemies cannot break it, teammates get the wearer up.
+		if hostile(fighters[attacker], t):
+			return
+		t.bones_hits_left -= 1
+		if t.bones_hits_left <= 0:
+			_rise(t, index)
+		return
 	# A big pile (a boss's) takes several hits.
 	t.bones_hits_left -= 1
 	if t.bones_hits_left > 0:
@@ -1576,6 +1649,12 @@ func _hit_tombstone(t: FighterState, index: int, attacker: int) -> void:
 ## Health (RaceData.revive_health_percent), a full Barrier and Stamina.
 func _rise(t: FighterState, index: int) -> void:
 	t.bones_ticks = 0
+	if t.bones_unique:
+		t.bones_unique = false
+		_stand_up(t, t.max_health() * 10 * Uniques.value(t.stats, Uniques.RISE_AGAIN, 1))
+		t.parry_immunity_ticks = config.revive_grace_ticks
+		events.append({"type": "rise", "target": index})
+		return
 	_stand_up(t, t.max_health() * 10 * t.stats.race.revive_health_percent)
 	if t.stats.unit and t.stats.unit.rise_action:
 		t.boss_queue.append(t.stats.unit.rise_action)
