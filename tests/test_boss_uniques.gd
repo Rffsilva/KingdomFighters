@@ -28,6 +28,9 @@ func _init() -> void:
 	_test_rise_again()
 	_test_mirror_wall()
 	_test_grasping_hands()
+	_test_bloodrage()
+	_test_raise_the_fallen()
+	_test_ram()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -86,7 +89,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 6, "the Crypt's and the Graveyard's six uniques are in the table")
+	_check(t.uniques.size() == 9, "the Crypt's and the Graveyard's nine uniques are in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -265,6 +268,7 @@ func _test_an_ordinary_fighter_pays_nothing() -> void:
 func _wear(sim: CombatSim, slot: String, id: StringName) -> void:
 	var me := sim.fighters[0]
 	me.stats.spirit = 100
+	me.stats.strength = 100
 	me.stats.set(slot, _piece(id))
 	me.unique_mask = Uniques.mask_of(me.stats)
 
@@ -325,3 +329,52 @@ func _test_grasping_hands() -> void:
 	_check(sim.fighters[1].status_effect != null and sim.fighters[1].status_effect.rooted, "an enemy in the circle is rooted")
 	_check(sim.fighters[2].status_effect != null and not sim.fighters[2].status_effect.rooted, "a boss is slowed, not rooted")
 	_check(me.grasp_ticks > 0, "the gloves rest")
+
+
+func _test_bloodrage() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "weapon", &"throks_bloodmaul")
+	var me := sim.fighters[0]
+	_check(sim._bloodrage_damage_percent(me) == 100, "at full Health no bonus")
+	me.health_milli = me.max_health() * 500
+	_check(sim._bloodrage_steps(me) == 5, "half Health is five steps")
+	_check(sim._bloodrage_damage_percent(me) == 120, "+4% a step")
+	me.health_milli = 1
+	_check(sim._bloodrage_damage_percent(me) == 140, "near death +40%")
+
+
+func _test_raise_the_fallen() -> void:
+	var sim := _sim(null, null, 4)
+	_wear(sim, "helm", &"bonecallers_skullmask")
+	var me := sim.fighters[0]
+	var n := sim.fighters.size()
+	for k in 40:
+		sim._raise_thrall(me, 0, sim.fighters[1])
+	var thralls := sim.fighters.size() - n
+	_check(thralls == 3, "at most three thralls are raised (got %d)" % thralls)
+	var t := sim.fighters[n]
+	_check(t.stats.team == me.stats.team and t.thrall_ticks > 0, "a thrall fights for the wearer")
+	_step(sim, 20 * 60 + 5)
+	_check(t.status == FighterState.Status.KO, "and crumbles after its time")
+
+
+func _test_ram() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "pants", &"siegebreaker_greaves")
+	var me := sim.fighters[0]
+	_check(me.unique_mask & Uniques.bit(Uniques.RAM) != 0, "the Greaves give Ram")
+	var foe := sim.fighters[1]
+	foe.stats.max_health = 100000
+	foe.health_milli = foe.max_health() * 1000
+	var before := foe.health_milli
+	var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+	inputs[0].dodge = true
+	inputs[0].move_dir = 0
+	var rammed := false
+	for k in 40:
+		sim.step(inputs)
+		inputs[0].dodge = false
+		for e in sim.events:
+			if e.type == "ram":
+				rammed = true
+	_check(rammed and foe.health_milli < before, "a Dodge into an enemy rams it")

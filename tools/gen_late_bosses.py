@@ -68,6 +68,24 @@ def warchief():
         "Roars with his own blood in his mouth and calls more of the horde: faster for the rest of the fight.",
         startup=60, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
         summon_unit="grunt", summon_count=4, self_buff=fury, **TELEGRAPH)
+    # Blood Moon (docs/design/boss-uniques.md): three heavy swings in a row, then he stands exhausted for 3 s,
+    # the window to punish him in.
+    moon3 = action(
+        d + "blood_moon_3.tres", "blood_moon_3", "Blood Moon: Exhausted",
+        "The last swing of the blood moon. Then he can barely stand: hit him now.",
+        startup=40, active=8, recovery=180, damage=70, hitstun=44, blockstun=18, poise="super", hitstop=18,
+        reach=52, half_width=70, push_distance=70, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
+    moon2 = action(
+        d + "blood_moon_2.tres", "blood_moon_2", "Blood Moon: Second Swing", "",
+        startup=34, active=8, recovery=10, damage=64, hitstun=44, blockstun=18, poise="heavy", hitstop=16,
+        reach=52, half_width=70, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
+        next_action=moon3, **TELEGRAPH)
+    moon = action(
+        d + "blood_moon.tres", "blood_moon", "Blood Moon",
+        "The arena turns red. Three heavy swings in a row, then Throk is exhausted for a moment.",
+        startup=70, active=8, recovery=26, damage=64, hitstun=44, blockstun=18, poise="heavy", hitstop=16,
+        reach=52, half_width=70, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
+        next_action=moon2, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=64, light_weight=30, medium_weight=30, heavy_weight=20,
                  special_weight=25, attack_cooldown_min=70, attack_cooldown_max=130)
     gear = {
@@ -76,7 +94,7 @@ def warchief():
         "chest": armor("warchief_harness", "Studded Harness", 2, 14, 18),
         "pants": armor("warchief_greaves", "Warchief's Greaves", 3, 8, 10),
     }
-    phases = [phase(d + "phase_1.tres", 66, cry), phase(d + "phase_2.tres", 33, bloodrage)]
+    phases = [phase(d + "phase_1.tres", 66, cry), phase(d + "phase_3.tres", 50, moon), phase(d + "phase_2.tres", 33, bloodrage)]
     unit("orc_warchief", "Throk Bloodaxe",
          "The Warchief of the orcs: a hulking, horned brute with a greataxe as wide as a door. Every swing is slow "
          "and heavy, and the more he bleeds, the harder he hits. He calls the horde to his side.",
@@ -90,6 +108,8 @@ def warchief():
     look("whirling_axes", "slam", "slash", area_shape="spin")
     look("savage_leap", "dash", "slash")
     look("war_cry", "roar", "blunt")
+    for k in ("blood_moon", "blood_moon_2", "blood_moon_3"):
+        look(k, "axe_cleave", "slash")
     look("blood_roar", "roar", "blunt")
 
 
@@ -312,12 +332,15 @@ def kit(d, key, wid, wname, unit_id, moves, long=False, damage=30, weight=12):
                   two_handed=True, soldier_unit=unit_id)
 
 
-def finish(unit_id, title, desc, d, gear_defs, w, specials, profile, phases, hp, speed, size):
+def finish(unit_id, title, desc, d, gear_defs, w, specials, profile, phases, hp, speed, size, ward=None):
     gear = {slot: armor(*vals) for slot, vals in gear_defs.items()}
+    extra = {}
+    if ward:
+        extra = dict(ward_unit=ward[0], ward_gain_per_second=ward[1], ward_max=ward[2])
     unit(unit_id, title, desc, 2, health_percent=hp, damage_percent=100, speed_percent=speed, size_percent=size, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=w, specials=specials, ai=profile, phases=phases)
+         gear=gear, weapon=w, specials=specials, ai=profile, phases=phases, **extra)
 
 
 def summon_pair(d, base, cname, ctext, ename, etext, status_buff, kind, n1=3, n2=4, sf1=78, sf2=62):
@@ -353,15 +376,39 @@ def bonecaller():
                              "Chants over a pile of bones: orc grunts rise from the dirt and fight harder.",
                              "Bloodmoon Rite", "Paints his face in blood: more of the horde and a faster Grasha.",
                              "bloodmoon_rite", "blunt", 3, 4)
+    # Spirit Totems (docs/design/boss-uniques.md): three bone pillars that shield him (every living totem feeds
+    # his Ward Barrier) and fire slow bolts. Break them to reach him.
+    totem_bolt_shot = projectile(d + "totem_bolt_projectile.tres", speed=150, lifetime=100, radius=14, spawn_distance=30)
+    totem_bolt = action(d + "totem_bolt.tres", "totem_bolt", "Totem Bolt", "A slow bolt of purple ghost-light.",
+                        startup=44, active=3, recovery=70, damage=16, hitstun=16, blockstun=8, poise="light", hitstop=8,
+                        is_special=True, mana_cost=0, projectile=totem_bolt_shot, hit_status=STATUS("slowed"))
+    totem_ai = ai(d + "totem_ai.tres", aggro_range=800, spacing=400, spacing_tolerance=400, light_weight=0,
+                  medium_weight=0, heavy_weight=0, special_weight=50, attack_cooldown_min=90, attack_cooldown_max=150)
+    totem_gear = {s: f"res://data/armor/soldier/grunt_{p}.tres" for s, p in
+                  (("gloves", "gloves"), ("chest", "chest"), ("pants", "pants"))}
+    totem_gear["helm"] = "res://data/armor/bosses/bonecaller_helm.tres"
+    unit("spirit_totem", "Spirit Totem",
+         "A pillar of orc bones and skulls that glows with ghost-light. It shields Grasha while it stands and "
+         "spits slow bolts. Break it.",
+         0, health_percent=80, damage_percent=100, speed_percent=1, size_percent=120, rank=0,
+         potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
+         uses_skills=True, has_mana=False, has_super_gauge=False, gear=totem_gear,
+         weapon=w, specials=[totem_bolt], ai=totem_ai)
+    totems = action(d + "raise_totems.tres", "raise_totems", "Raise Totems",
+                    "Drives bone pillars into the ground. While they stand they shield him: break them first.",
+                    startup=70, active=6, recovery=46, no_hitbox=True, is_special=True, mana_cost=0,
+                    summon_unit="spirit_totem", summon_count=3, **TELEGRAPH)
+    look("raise_totems", "roar", "arcane")
+    look("totem_bolt", "throw", "arcane", projectile_shape="orb")
     profile = ai(d + "ai.tres", spacing=140, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
-    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_0.tres", 100, totems), phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
     finish("orc_bonecaller", "Grasha the Bonecaller",
            "A shaman of the horde, hung with skulls and wrapped in purple ghost-light. He keeps his distance with a "
            "bone spear and throws volleys of bone, and the dead answer when he calls.",
            d, {"helm": ("bonecaller_helm", "Skull Mask", 0, 7, 6), "gloves": ("bonecaller_gauntlets", "Bone Bracers", 1, 4, 4),
                "chest": ("bonecaller_harness", "Ghost Harness", 2, 12, 14), "pants": ("bonecaller_greaves", "Bone Greaves", 3, 7, 8)},
-           w, [volley, wail, call], profile, phases, 700, 78, 150)
+           w, [volley, wail, call], profile, phases, 700, 78, 150, ward=("spirit_totem", 30, 400))
     look("bonecaller_light", "halberd_thrust", "pierce")
     look("bonecaller_medium", "halberd_sweep", "pierce")
     look("bonecaller_heavy", "spear_lunge", "pierce")
@@ -378,7 +425,7 @@ def siegebreaker():
                     "Lowers his shoulder and charges the length of the room, knocking down whatever is in the way.",
                     startup=58, active=16, recovery=72, damage=66, hitstun=42, blockstun=16, poise="heavy", hitstop=16,
                     reach=50, half_width=58, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
-                    move_distance=420, move_start=58, move_frames=16, **TELEGRAPH)
+                    move_distance=420, move_start=58, move_frames=16, wall_crash_frames=180, **TELEGRAPH)
     breach = action(d + "breaching_slam.tres", "breaching_slam", "Breaching Slam",
                     "Brings the hammer down like a battering ram: the floor cracks in a wide ring.",
                     startup=68, active=6, recovery=58, damage=68, hitstun=42, blockstun=16, poise="super", hitstop=16,

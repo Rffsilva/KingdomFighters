@@ -34,6 +34,8 @@ func _init() -> void:
 	_test_the_boss_rooms()
 	_test_the_dungeons_cover_level_1_to_30()
 	_test_every_race_has_three_bosses()
+	_test_dukar_crashes_into_a_wall()
+	_test_blood_moon_and_totems()
 	if _failures.is_empty():
 		print("test_late_bosses: all passed")
 		quit(0)
@@ -232,3 +234,35 @@ func _test_every_race_has_three_bosses() -> void:
 		_check(theme.bosses.size() >= 3, "%s lists at least 3 bosses" % theme.id)
 		for boss_id in theme.bosses:
 			_check(BOSSES.has(boss_id), "%s: boss %s is tested" % [theme.id, boss_id])
+
+
+func _test_dukar_crashes_into_a_wall() -> void:
+	var sim := _sim_with(&"orc_siegebreaker")
+	var boss := sim.fighters[1]
+	boss.pos = Vector2i(1650, 0) * CombatSim.UNITS_PER_PX
+	boss.facing = 0
+	sim.fighters[0].pos = Vector2i(-1900, 1900) * CombatSim.UNITS_PER_PX
+	boss.buffered = load("res://data/bosses/siegebreaker/ram_charge.tres")
+	boss.buffer_ticks = 10
+	var crashed := false
+	for k in 200:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		sim.step(inputs)
+		for e in sim.events:
+			if e.type == "wall_crash":
+				crashed = true
+		if crashed:
+			break
+	_check(crashed, "Dukar's Ram Charge into a wall crashes")
+	_check(boss.status == FighterState.Status.HITSTUN and boss.stun_ticks > 100, "and leaves him stunned for his own mistake")
+
+
+func _test_blood_moon_and_totems() -> void:
+	var moon: ActionData = load("res://data/bosses/warchief/blood_moon.tres")
+	_check(moon.next_action != null and moon.next_action.next_action != null, "Throk's Blood Moon is three swings in a row")
+	_check(moon.next_action.next_action.recovery >= 150, "and ends with him exhausted for seconds")
+	var throk := _unit(&"orc_warchief")
+	_check(throk.phases.size() == 3, "Throk has the Blood Moon phase besides the call and the roar")
+	var grasha := _unit(&"orc_bonecaller")
+	_check(grasha.ward_unit == &"spirit_totem" and _unit(&"spirit_totem") != null, "Grasha's Ward is fed by Spirit Totems")
+	_check(grasha.phases[0].action.summon_unit == &"spirit_totem", "and he raises them at the start of the fight")

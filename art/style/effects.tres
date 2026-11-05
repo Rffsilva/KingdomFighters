@@ -5,6 +5,11 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"blood_moon": &"slash",
+&"blood_moon_2": &"slash",
+&"blood_moon_3": &"slash",
+&"raise_totems": &"arcane",
+&"totem_bolt": &"arcane",
 &"hex_bolt_skill": &"arcane",
 &"shield_wall_skill": &"blunt",
 &"wing_buffet_skill": &"nature",
@@ -678,6 +683,7 @@ elements = {
 &"apocalypse_dragon": &"fire"
 }
 projectile_shapes = {
+&"totem_bolt": &"orb",
 &"hex_bolt_skill": &"orb",
 &"bomb_line_skill": &"flames",
 &"soul_orb_skill": &"orb",
