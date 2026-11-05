@@ -1,22 +1,18 @@
 extends Control
 ## The Gemsmith, the NPC at the castle courtyard's counter: a menu over the
-## courtyard with two tabs, paid in the account's gold (docs/design/
-## equipment-and-loot.md, Gems and Crafting).
-## Gear: the pieces with gem slots (the character's worn ones and the Armory's);
-## picking one lists the gems in the pouch to Enchant it with, and Prime
-## (destroy all its gems, open its slots) and Salvage (break the piece, keep
-## its gems). From +10 the gems are locked: Salvage still works, with a
-## warning. Gems: the pouch; 3 gems of one kind and size combine into 1 of the
-## next size.
-## Every change is saved at once. Pieces, gems and jewels are icon tiles (ItemTile,
-## docs/design/item-icons.md): the focused one's name and numbers show under
-## the lists, a gem's count is on its tile. Upgrade levels are the Celestial
-## Blacksmith's (celestial_blacksmith.gd, which builds on this menu).
-## Gamepad: D-pad or left stick, A to pick, LB / RB switch tabs, Start
-## closes (B steps back). Keyboard: arrows or WASD, Enter, Q / E, Esc. Touch: tap.
+## courtyard. Gems are gone (2026-11-05): gear rolls attributes when it drops
+## (Normal none, Uncommon 1, Rare 2) and the Gemsmith's Enchant, Prime, Salvage
+## and Combine went with them. It stays as a station for the crafting that will
+## come: for now one tab that lists the pieces that have attributes (the
+## character's worn ones and the Armory's) and what they are.
+## Pieces and jewels are icon tiles (ItemTile, docs/design/item-icons.md): the
+## focused one's name and numbers show under the lists. Upgrade levels are the
+## Celestial Blacksmith's (celestial_blacksmith.gd, which builds on this menu).
+## Gamepad: D-pad or left stick, A to pick, Start closes (B steps back).
+## Keyboard: arrows or WASD, Enter, Esc. Touch: tap.
 
 signal closed
-## The character's gear or gems changed and were saved (Online mode tells the room at once).
+## The character's gear changed and were saved (Online mode tells the room at once).
 signal gear_changed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -38,7 +34,7 @@ const FILTER_NAMES := ["All", "Weapons", "Armor", "Worn"]
 const BAR_FROM := 12
 const GEM_COLUMNS := 6
 
-enum Tab { GEAR, GEMS }
+enum Tab { GEAR }
 enum Place { CHARACTER, ACCOUNT }
 ## How the long piece lists are ordered and which pieces they show.
 enum Sort { DEFAULT, TIER, RARITY, GEAR_LEVEL, NAME }
@@ -50,16 +46,11 @@ var slot := 0
 var sheet: CharacterSheet
 var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 var account := AccountChest.new()
-var shop: GemWorkshop
 var tab := Tab.GEAR
 ## The piece picked on the Gear tab (a LootItem in the Armory, or the
 ## character's own copy), and the action waiting for a second press.
 var selected = null
 var pending := ""
-## Steady Hands: double gold, half the chance to lose the gem.
-var steady := false
-## The pouch gem being set over a gem of a full piece (-1: none).
-var replacing_with := -1
 var message := ""
 var sort_by := Sort.DEFAULT
 var filter_by := Filter.ALL
@@ -171,12 +162,12 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 
 ## The menu's tabs, in order (Tab).
 func tab_names() -> Array:
-	return ["Gear", "Gems"]
+	return ["Gear"]
 
 
 ## The rules the menu works with, on the account just loaded.
 func _make_shops() -> void:
-	shop = GemWorkshop.new(GEMS, account)
+	pass
 
 
 func close() -> void:
@@ -284,7 +275,7 @@ func list_tiles() -> Array[ItemTile]:
 
 ## The Glossary part the header's "?" opens (the Blacksmith and the Bank say their own).
 func help_topic_name() -> StringName:
-	return &"gems"
+	return &"attributes"
 
 
 func _title_text() -> String:
@@ -298,30 +289,26 @@ func _fill_tab() -> Button:
 			var first := _gear_list()
 			_gear_detail()
 			return first
-		Tab.GEMS:
-			return _gems_list()
 	return null
 
 
 func _hint() -> String:
 	match tab:
 		Tab.GEAR:
-			return "Pick a piece with gem slots. Normal gear has none; Uncommon has 1 and Rare has 3."
-		Tab.GEMS:
-			return "3 gems of one kind and size make 1 of the next size. A gem takes one slot whatever its size."
+			return "Pieces with attributes. Normal gear has none; Uncommon has 1 and Rare has 2. The Gemsmith has no crafting yet."
 	return ""
 
 
 # --- Gear ---
 
-## Every piece with gem slots: the character's worn ones, then the Armory's.
+## Every piece with attributes: the character's worn ones, then the Armory's.
 func pieces() -> Array:
 	var out: Array = []
 	for item in sheet.owned:
-		if shop.slots_of(item) > 0:
+		if item.gems.size() > 0:
 			out.append(item)
 	for piece in account.pieces:
-		if shop.slots_of(piece) > 0:
+		if piece.gems.size() > 0:
 			out.append(piece)
 	return out
 
@@ -335,7 +322,7 @@ func piece_name(piece) -> String:
 
 
 func piece_tier(piece) -> int:
-	return GemWorkshop.tier_of(piece)
+	return piece.tier() if piece is LootItem else piece.tier
 
 
 ## "Stonehead Hammer, Rare, +0".
@@ -344,20 +331,18 @@ func piece_title(piece) -> String:
 	return "%s  (tier %d, %s%s)" % [piece_name(piece), piece_tier(piece), RARITY_NAMES[clampi(piece.rarity, 0, 2)], plus]
 
 
-## The gems in a piece's slots, empty ones shown: "Small Lifesteal | empty | empty".
+## A piece's attributes, by name: "Small Lifesteal | Medium Poise".
 func slot_text(piece) -> String:
 	var parts := PackedStringArray()
 	for code in piece.gems:
 		parts.append(GEMS.name_of(code))
-	for k in shop.open_slots(piece):
-		parts.append("empty")
-	return " | ".join(parts)
+	return " | ".join(parts) if not parts.is_empty() else "No attributes"
 
 
 func _gear_list() -> Button:
 	var list := pieces()
 	if list.is_empty():
-		_small(_list, "No gear with gem slots yet. Keep the dungeon's chests.")
+		_small(_list, "No gear with attributes yet. Uncommon and Rare gear from the dungeon's chests has them.")
 	return _piece_grid(_list, list, func(piece): return "%s\n%s\n%s" % [piece_title(piece), slot_text(piece), _where(piece)],
 		func(piece): _select(piece))
 
@@ -509,6 +494,9 @@ func _focus_detail() -> void:
 			return
 
 
+## The Gemsmith's right column: the picked piece and its attributes. Crafting
+## is not built yet (2026-11-05: gems are gone and the Gemsmith's old work with
+## them), so there is nothing to press.
 func _gear_detail() -> void:
 	if selected == null or selected not in pieces():
 		selected = null
@@ -516,67 +504,11 @@ func _gear_detail() -> void:
 		return
 	var piece = selected
 	_piece_header(piece, slot_text(piece))
-	if GemWorkshop.locked(piece):
-		_small(_detail, "Gems locked at +%d" % piece.gear_level)
-	_confirm_button("prime", "Prime   %d gold" % shop.prime_price(piece), "Prime: its gems are lost. Press again.",
-		shop.can_prime(piece), "Prime: destroys its %d gem(s) and opens the slots." % piece.gems.size())
-	var salvage_warning := ""
-	if GemWorkshop.locked(piece):
-		salvage_warning = "Destroys a +%d piece!" % piece.gear_level
-	_confirm_button("salvage", "Salvage   %d gold" % shop.salvage_price(piece), salvage_warning,
-		shop.can_salvage(piece), "Salvage: breaks the piece, you keep its gems.")
-	# Enchant: the gems in the pouch that fit; a full piece takes a gem over one it holds.
-	var any := false
-	var no_room := GemWorkshop.locked(piece)
-	var full := shop.is_full(piece)
-	if replacing_with >= 0 and not full:
-		replacing_with = -1
-	if replacing_with >= 0:
-		_small(_detail, "Set %s over which gem? That one is destroyed." % GEMS.name_of(replacing_with))
-		var over := _grid(_detail, GEM_COLUMNS)
-		for i in piece.gems.size():
-			var held: int = piece.gems[i]
-			var t := _tile(over, ItemTile.of_gem(GEMS, held, 1, "", GEM_TILE), "%s\n%s" % [GEMS.name_of(held),
-				GEMS.gem_of(held).describe(GEMS.size_of(held))], func(): _enchant(piece, replacing_with, i))
-			t.set_meta("key", "over:%d" % i)
-		_button(_detail, "Cancel", func():
-			replacing_with = -1
-			_refresh(false))
-		return
-	if not no_room:
-		_button(_detail, "Steady Hands: %s" % ("on" if steady else "off"), func():
-			steady = not steady
-			_refresh(false)).tooltip_text = "Steady Hands: %d%% of the gold, half the chance to lose a gem." \
-			% GEMS.steady_hands_cost_percent
-	var grid: GridContainer = null
-	for code in GEMS.code_count():
-		if no_room or GEMS.is_retired(code) or account.gem_count(code) == 0 or GEMS.gem_of(code).face != GemWorkshop.face_of(piece):
-			continue
-		if grid == null:
-			_small(_detail, "Set a gem from the pouch over one you hold:" if full else "Set a gem from the pouch:")
-			grid = _grid(_detail, GEM_COLUMNS)
-		any = true
-		var r := shop.can_enchant(piece, code, 0 if full else -1, steady)
-		var text := "Enchant: %s  x%d   %d gold\n%s" % [GEMS.name_of(code), account.gem_count(code),
-			shop.enchant_price(piece, code, steady), GEMS.gem_of(code).describe(GEMS.size_of(code))]
-		if shop.break_chance(code, steady) > 0:
-			text += "\n%d%% chance to lose it" % shop.break_chance(code, steady)
-		if r != GemWorkshop.Result.OK:
-			text += "\n" + _why(r)
-		var on_press := func(): _enchant(piece, code)
-		if full:
-			on_press = func():
-				replacing_with = code
-				_refresh(false)
-		var t := _tile(grid, ItemTile.of_gem(GEMS, code, account.gem_count(code), "", GEM_TILE), text, on_press)
-		t.set_meta("key", "gem:%d" % code)
-		t.modulate = Color(1, 1, 1, 1.0 if r == GemWorkshop.Result.OK else 0.5)
-	if not any and not no_room:
-		_small(_detail, "No %s gems in the pouch." % ("weapon" if GemWorkshop.face_of(piece) == GemData.Face.WEAPON else "armor"))
+	_small(_detail, "The Gemsmith has no crafting yet. It comes later.")
 
 
-## The picked piece at the top of the detail: its icon, title and what is in
-## its slots (each gem a small tile) and `extra`.
+## The picked piece at the top of the detail: its icon, title and its
+## attributes (one line each) and `extra`.
 func _piece_header(piece, extra: String, icon_size := 96, with_damage := true) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -589,14 +521,8 @@ func _piece_header(piece, extra: String, icon_size := 96, with_damage := true) -
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
 	_small(text, piece_title(piece))
-	if not piece.gems.is_empty():
-		var gems := HBoxContainer.new()
-		gems.add_theme_constant_override("separation", 4)
-		text.add_child(gems)
-		for code in piece.gems:
-			var t := ItemTile.of_gem(GEMS, code, -1, "", 48 if icon_size > 64 else 36)
-			t.focus_entered.connect(func(): _focus.text = "%s\n%s" % [GEMS.name_of(code), GEMS.gem_of(code).describe(GEMS.size_of(code))])
-			gems.add_child(t)
+	for code in piece.gems:
+		_small(text, GEMS.text_of(code))
 	_small(text, extra)
 	if with_damage and piece is WeaponData:
 		_small(text, damage_text(piece))
@@ -618,130 +544,8 @@ func damage_text(w: WeaponData, stand_in: WeaponData = null) -> String:
 	return WeaponReadout.text(shown, sheet.fighter_stats(), rules, partner)
 
 
-## A button that needs a second press: the first shows `warning`. Salvage
-## (it can destroy a +10 piece) is held down instead, with the warning in its text.
-func _confirm_button(key: String, text: String, warning: String, r: GemWorkshop.Result, hint := "") -> void:
-	var asking := pending == key
-	var b: Button
-	if key == "salvage":
-		var hold := HoldButton.new()
-		hold.held.connect(func(): _press_confirm(key))
-		_detail.add_child(hold)
-		hold.text = "Hold: " + text + ("\n" + warning if warning != "" else "")
-		b = hold
-		asking = false
-	else:
-		b = _button(_detail, warning if asking else text, func(): _press_confirm(key))
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.disabled = r != GemWorkshop.Result.OK
-	if hint != "":
-		b.focus_entered.connect(func(): _focus.text = hint)
-		b.tooltip_text = hint
-	if asking or (key == "salvage" and warning != ""):
-		b.add_theme_color_override("font_color", STYLE.health)
-	if r != GemWorkshop.Result.OK:
-		b.text += "\n" + _why(r)
-
-
-func _press_confirm(key: String) -> void:
-	if key != "salvage" and pending != key:
-		pending = key
-		message = ""
-		_refresh(false)
-		return
-	pending = ""
-	if key == "salvage":
-		salvage(selected)
-		return
-	if key == "prime":
-		prime(selected)
-	else:
-		salvage(selected)
-
-
-func _why(r: GemWorkshop.Result) -> String:
-	match r:
-		GemWorkshop.Result.LOCKED:
-			return "Locked: the gems can't change from +%d." % GEMS.lock_level
-		GemWorkshop.Result.NO_SLOT:
-			return "No open slot."
-		GemWorkshop.Result.NO_GOLD:
-			return "Not enough gold."
-		GemWorkshop.Result.NO_GEM:
-			return "No such gem."
-		GemWorkshop.Result.NOTHING_TO_DO:
-			return "Nothing to do."
-	return ""
-
-
-## Sets a gem of `code` in `piece` (over the gem at `replace` when it is full).
-## The character's own shared piece becomes its own copy first. A medium or
-## large gem can break.
-func enchant(piece, code: int, replace := -1) -> GemWorkshop.Result:
-	piece = _own_copy(piece)
-	var r := shop.enchant(piece, code, replace, steady)
-	if r == GemWorkshop.Result.OK:
-		message = "%s set in %s." % [GEMS.name_of(code), piece_name(piece)]
-		sheet.bump_quest("gems_set")
-		SoundPlayer.sfx(&"gem_enchant")
-	elif r == GemWorkshop.Result.BROKE:
-		message = "The %s broke. %s is as it was." % [GEMS.name_of(code), piece_name(piece)]
-		SoundPlayer.sfx(&"gem_destroyed")
-	else:
-		message = _why(r)
-	if r == GemWorkshop.Result.OK or r == GemWorkshop.Result.BROKE:
-		selected = piece
-		_save()
-	replacing_with = -1
-	if visible:
-		_refresh(false)
-	return r
-
-
-func _enchant(piece, code: int, replace := -1) -> void:
-	enchant(piece, code, replace)
-
-
-func prime(piece) -> GemWorkshop.Result:
-	var held: int = piece.gems.size()
-	var r := shop.prime(piece)
-	if r == GemWorkshop.Result.OK:
-		message = "%s primed: %d gem(s) destroyed, its slots are open." % [piece_name(piece), held]
-		sheet.note_quest("gem_prime")
-		SoundPlayer.sfx(&"gem_prime")
-		_save()
-	else:
-		message = _why(r)
-	if visible:
-		_refresh(false)
-	return r
-
-
-## Breaks `piece` for its gems; a worn piece is taken off first.
-func salvage(piece) -> GemWorkshop.Result:
-	var name := piece_name(piece)
-	var r := shop.salvage(piece)
-	if r == GemWorkshop.Result.OK:
-		if place_of(piece) == Place.ACCOUNT:
-			account.pieces.erase(piece)
-		else:
-			_unequip(piece)
-			sheet.owned.erase(piece)
-		selected = null
-		message = "%s was broken. Its gems are in the pouch." % name
-		sheet.note_quest("gem_salvage")
-		SoundPlayer.sfx(&"gem_salvage")
-		_save()
-	else:
-		message = _why(r)
-	if visible:
-		_refresh(false)
-	return r
-
-
 ## A character's piece that is still the shared data (the starting gear, a
-## catalog piece, whatever its rarity) turns into its own copy, so its gems
+## catalog piece, whatever its rarity) turns into its own copy, so its attributes
 ## don't go on everyone's and the worn slot and `owned` both hold the copy.
 func _own_copy(piece):
 	if piece is LootItem or GearInstance.is_instance(piece):
@@ -782,49 +586,6 @@ func _jewel_use(kind: int) -> String:
 	var from := JEWELS.jewel_by_level.find(kind)
 	var to := JEWELS.jewel_by_level.rfind(kind)
 	return "Raises a piece from +%d up to +%d." % [from, to + 1]
-
-
-# --- Gems ---
-
-func _gems_list() -> Button:
-	var first: Button = null
-	var grid: GridContainer = null
-	for code in GEMS.code_count():
-		var n := account.gem_count(code)
-		if n == 0 or GEMS.is_retired(code):
-			continue
-		if grid == null:
-			grid = _grid(_list, GEM_COLUMNS)
-		var size := GEMS.size_of(code)
-		var r := shop.can_combine(code)
-		var text := "%s  x%d\n%s" % [GEMS.name_of(code), n, GEMS.gem_of(code).describe(size)]
-		if size < GemTable.SIZES - 1:
-			text += "\n" + ("Press to combine 3 into a %s%s" % [GemTable.SIZE_NAMES[size + 1].to_lower(),
-				"" if GEMS.combine_price(size + 1) == 0 else "   %d gold" % GEMS.combine_price(size + 1)]
-				if r == GemWorkshop.Result.OK else "Needs 3 to combine")
-		var t := _tile(grid, ItemTile.of_gem(GEMS, code, n, "", GEM_TILE), text, func(): combine(code))
-		t.set_meta("key", "gem:%d" % code)
-		t.modulate = Color(1, 1, 1, 1.0 if r == GemWorkshop.Result.OK else 0.7)
-		if first == null or (first.modulate.a < 1.0 and t.modulate.a >= 1.0):
-			first = t
-	if grid == null:
-		_small(_list, "The pouch has no gems. They come from the chests at the end of dungeons.")
-	return first
-
-
-func combine(code: int) -> GemWorkshop.Result:
-	var r := shop.combine(code)
-	if r == GemWorkshop.Result.OK:
-		message = "3 %s combined into a %s." % [GEMS.name_of(code), GEMS.name_of(code + 1)]
-		sheet.note_quest("gem_combine")
-		sheet.bump_quest("gems_combined")
-		SoundPlayer.sfx(&"gem_combine")
-		_save()
-	else:
-		message = _why(r)
-	if visible:
-		_refresh(false)
-	return r
 
 
 # --- Widgets ---

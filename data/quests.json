@@ -10,7 +10,7 @@
 		},
 		{
 			"id": "forge",
-			"name": "Gems and the forge"
+			"name": "Attributes and the forge"
 		},
 		{
 			"id": "skills",
@@ -50,7 +50,7 @@
 		},
 		{
 			"id": "gem_craft",
-			"name": "Gem crafting (side questline)"
+			"name": "Attributes (side questline)"
 		},
 		{
 			"id": "gear_evolve",
@@ -232,7 +232,7 @@
 			"id": "visit_gemsmith",
 			"chapter": "forge",
 			"title": "Meet the Gemsmith",
-			"text": "The Gemsmith sets gems in your gear. Gems add to what a piece already gives, and set the pieces apart.",
+			"text": "The Gemsmith will craft gear one day. For now he shows what your pieces carry: Uncommon gear has 1 attribute, Rare gear has 2.",
 			"hint": "The counter by the forge, in the crafting quarter (south-west).",
 			"goal": "flag",
 			"key": "visit_gemsmith",
@@ -246,11 +246,11 @@
 			"side": false
 		},
 		{
-			"id": "first_gem",
+			"id": "first_attribute",
 			"chapter": "forge",
-			"title": "Set a gem",
-			"text": "Set your first gem in a piece of gear. Medium and large gems can break when set.",
-			"hint": "The Gemsmith, Enchant tab.",
+			"title": "A piece with an attribute",
+			"text": "Uncommon and Rare gear comes with attributes that set it apart from the plain white pieces. Have one piece of gear with an attribute.",
+			"hint": "Dungeon chests drop them; look in the Armory.",
 			"goal": "geared",
 			"key": "",
 			"target": 1,
@@ -263,28 +263,11 @@
 			"side": false
 		},
 		{
-			"id": "combine_gems",
-			"chapter": "forge",
-			"title": "Three become one",
-			"text": "Combine three equal gems into the next size.",
-			"hint": "The Gemsmith, Combine tab.",
-			"goal": "flag",
-			"key": "gem_combine",
-			"target": 1,
-			"gold": 150,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": false
-		},
-		{
 			"id": "three_geared",
 			"chapter": "forge",
-			"title": "Three gemmed pieces",
-			"text": "Have gems in three pieces of gear (worn, in the Armory or in the Bank).",
-			"hint": "Rarer gear has more sockets.",
+			"title": "Three pieces with attributes",
+			"text": "Have attributes on three pieces of gear (worn, in the Armory or in the Bank).",
+			"hint": "Rarer gear has more attributes.",
 			"goal": "geared",
 			"key": "",
 			"target": 3,
@@ -342,23 +325,6 @@
 			"gold": 250,
 			"jewels": [
 				3,
-				0,
-				0
-			],
-			"side": false
-		},
-		{
-			"id": "merge",
-			"chapter": "forge",
-			"title": "Merge three into one",
-			"text": "Merge 3 equal pieces into 1 of the next rarity. Gems come back, upgrade levels are lost.",
-			"hint": "The Blacksmith, Merge tab.",
-			"goal": "flag",
-			"key": "merge_done",
-			"target": 1,
-			"gold": 200,
-			"jewels": [
-				0,
 				0,
 				0
 			],
@@ -622,9 +588,9 @@
 		{
 			"id": "geared_all",
 			"chapter": "graveyard",
-			"title": "Gem your whole kit",
-			"text": "Have gems in at least 5 pieces of gear.",
-			"hint": "The Gemsmith.",
+			"title": "Attributes on five pieces",
+			"text": "Have attributes on at least 5 pieces of gear.",
+			"hint": "Uncommon and Rare gear has them.",
 			"goal": "geared",
 			"key": "",
 			"target": 5,
@@ -826,12 +792,12 @@
 		{
 			"id": "worn_gems",
 			"chapter": "trolls",
-			"title": "Eight gems worn",
-			"text": "Wear gems: 8 gems in total across the weapon and armor you wear.",
-			"hint": "Rare gear has 3 sockets.",
+			"title": "Six attributes worn",
+			"text": "Wear attributes: 6 in total across the weapon and armor you wear.",
+			"hint": "Rare gear has 2, Uncommon 1.",
 			"goal": "worn_gems",
 			"key": "",
-			"target": 8,
+			"target": 6,
 			"gold": 500,
 			"jewels": [
 				0,
@@ -1047,9 +1013,9 @@
 		{
 			"id": "full_sockets",
 			"chapter": "legend",
-			"title": "Every socket full",
-			"text": "Fill every gem socket on your weapon and all 4 armor pieces.",
-			"hint": "Rare gear has 3 sockets.",
+			"title": "A Rare kit",
+			"text": "Wear a Rare weapon and 4 Rare armor pieces: every one with its 2 attributes.",
+			"hint": "Rare gear has 2 attributes.",
 			"goal": "worn_full",
 			"key": "",
 			"target": 5,
@@ -1130,13 +1096,13 @@
 			"side": true
 		},
 		{
-			"id": "gems_set_3",
+			"id": "attributes_3",
 			"chapter": "gem_craft",
-			"title": "Gem crafting I: set three gems",
-			"text": "Set 3 gems in your gear, in any pieces. A medium or large gem can break when it is set.",
-			"hint": "The Gemsmith, Enchant tab.",
-			"goal": "flag",
-			"key": "gems_set",
+			"title": "Attributes I: three pieces",
+			"text": "Have attributes on 3 pieces of gear, in any place.",
+			"hint": "Uncommon and Rare gear has them.",
+			"goal": "geared",
+			"key": "",
 			"target": 3,
 			"gold": 100,
 			"jewels": [
@@ -1147,86 +1113,18 @@
 			"side": true
 		},
 		{
-			"id": "gems_combined_3",
+			"id": "worn_gems_10",
 			"chapter": "gem_craft",
-			"title": "Gem crafting II: three times three",
-			"text": "Combine gems 3 times: 3 equal gems become 1 of the next size.",
-			"hint": "The Gemsmith, Combine tab.",
-			"goal": "flag",
-			"key": "gems_combined",
-			"target": 3,
-			"gold": 150,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": true
-		},
-		{
-			"id": "gem_prime",
-			"chapter": "gem_craft",
-			"title": "Gem crafting III: prime a piece",
-			"text": "Prime a piece of gear: its gems are lost and its sockets open again.",
-			"hint": "The Gemsmith, Prime button on a piece with gems.",
-			"goal": "flag",
-			"key": "gem_prime",
-			"target": 1,
-			"gold": 150,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": true
-		},
-		{
-			"id": "gem_salvage",
-			"chapter": "gem_craft",
-			"title": "Gem crafting IV: break a piece",
-			"text": "Salvage a piece you don't need: it breaks and its gems go to your pouch.",
-			"hint": "The Gemsmith, Salvage button.",
-			"goal": "flag",
-			"key": "gem_salvage",
-			"target": 1,
-			"gold": 150,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": true
-		},
-		{
-			"id": "worn_gems_12",
-			"chapter": "gem_craft",
-			"title": "Gem crafting V: twelve worn gems",
-			"text": "Wear 12 gems across your weapon and armor.",
-			"hint": "Rare gear has 3 sockets; merge pieces to raise their rarity.",
+			"title": "Attributes II: ten worn attributes",
+			"text": "Wear 10 attributes across your weapon and armor.",
+			"hint": "Only Rare gear has 2 each: a Rare weapon and 4 Rare armor pieces.",
 			"goal": "worn_gems",
 			"key": "",
-			"target": 12,
+			"target": 10,
 			"gold": 400,
 			"jewels": [
 				0,
 				1,
-				0
-			],
-			"side": true
-		},
-		{
-			"id": "gems_set_20",
-			"chapter": "gem_craft",
-			"title": "Gem crafting VI: a gem setter",
-			"text": "Set 20 gems in all.",
-			"hint": "Gems come from chests; combine the small ones.",
-			"goal": "flag",
-			"key": "gems_set",
-			"target": 20,
-			"gold": 500,
-			"jewels": [
-				0,
-				2,
 				0
 			],
 			"side": true
@@ -1295,23 +1193,6 @@
 			"jewels": [
 				0,
 				1,
-				0
-			],
-			"side": true
-		},
-		{
-			"id": "merges_2",
-			"chapter": "gear_evolve",
-			"title": "Evolve V: merge twice",
-			"text": "Merge 3 equal pieces into 1 of the next rarity, twice.",
-			"hint": "The Blacksmith, Merge tab.",
-			"goal": "flag",
-			"key": "merges_done",
-			"target": 2,
-			"gold": 300,
-			"jewels": [
-				0,
-				0,
 				0
 			],
 			"side": true

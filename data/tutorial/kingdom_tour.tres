@@ -32,7 +32,7 @@ script = ExtResource("2_stop")
 id = &"gemsmith"
 spot = &"gemsmith"
 title = "The Gemsmith"
-intro = "Armor and weapons give their own values, and gem slots let you add more on top: gems are what make two pieces of the same kind differ. The Gemsmith sets gems in those slots (Enchant), opens more slots (Prime), breaks gear into gems (Salvage) and combines 3 gems into the next size. Setting a gem can destroy it, so read the odds. Press {use} to see what you could do."
+intro = "Armor and weapons give their own values, and attributes add more on top: a plain white piece has none, an Uncommon one has 1 and a Rare one has 2, and they are what make two pieces of the same kind differ. The Gemsmith will craft gear later; for now he shows what your pieces carry. Press {use} to take a look."
 instruction = "Follow the path south-west to the crafting quarter: the Gemsmith's counter stands by the forge."
 
 [sub_resource type="Resource" id="stop_3"]

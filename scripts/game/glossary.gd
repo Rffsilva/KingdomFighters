@@ -36,7 +36,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_stats(config, r, heading) + "\n" + _power(r, heading) + "\n" + _damage(config, r, heading) + "\n" + _defenses(config, r, heading))
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
-	parts.append(_gems(heading) + "\n" + _gear_levels(heading))
+	parts.append(_attributes(heading) + "\n" + _gear_levels(heading))
 	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
@@ -67,7 +67,7 @@ const TOPICS := {
 	&"frame_data": "Frame data",
 	&"defending": "Blocking and parrying",
 	&"poise": "Poise",
-	&"gems": "Gems",
+	&"attributes": "Attributes",
 	&"gear_levels": "Upgrade levels",
 	&"kingdom": "The Kingdom",
 	&"dungeons": "Dungeons",
@@ -91,7 +91,7 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 		&"frame_data": return _frame_data(config, heading)
 		&"defending": return _defending(config, r, heading)
 		&"poise": return _poise(config, heading)
-		&"gems": return _gems(heading)
+		&"attributes": return _attributes(heading)
 		&"gear_levels": return _gear_levels(heading)
 		&"kingdom": return _kingdom(heading)
 		&"dungeons": return _dungeons(r, heading)
@@ -348,16 +348,16 @@ static func _buffs(h: Color) -> String:
 	return text
 
 
-## Gems: the slots, the weapon gems and the armor gems, with their values.
-static func _gems(h: Color) -> String:
+## Attributes: how many a piece has and the weapon and armor attributes, with their values.
+static func _attributes(h: Color) -> String:
 	var t: GemTable = GearGems.TABLE
-	var text := _section("Gems and upgrade levels", h, "Gear gives its own values (damage, defense, Barrier, Health...), and gems set in its slots and the levels the Celestial Blacksmith adds make it stronger.") + """Armor gives defense, Barrier, Delayed damage or Health by its type, and weapons their damage; [b]gems[/b] set in its slots (Normal gear %d, Uncommon %d, Rare %d) are what makes two pieces differ. A gem takes one slot whatever its size, and %d gems of one kind and size combine into 1 of the next size. The [b]Gemsmith[/b], at the counter in your castle's courtyard, sets gems (Enchant), destroys all of a piece's gems to open its slots (Prime) and breaks a piece to get its gems back (Salvage), for gold. A full piece takes a new gem over one it holds, and that one is destroyed. From +%d a piece's gems are locked.
-[b]Losing a gem[/b]: setting a gem can destroy it. A small gem never breaks, a medium one breaks %d%% of the time and a large one %d%%. The piece and its other gems are never touched, and the gold is spent either way. [b]Steady Hands[/b] costs %d%% of the gold and halves the chance.
-[b]Weapon gems[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they sit in) or your Skills; they are worth %d%% in a two-handed weapon. [b]Armor gems[/b] mostly Add something you have little of (Health, Stamina, Mana, Barrier, Thorns) and work whichever piece they sit in; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns.
-[table=4][cell][b]Gem[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
-		t.slots(0), t.slots(1), t.slots(2), 3, t.lock_level, t.break_percent[1], t.break_percent[2],
-		t.steady_hands_cost_percent, t.two_handed_percent]
+	var text := _section("Attributes and upgrade levels", h, "Gear gives its own values (damage, defense, Barrier, Health...), and its attributes and the levels the Celestial Blacksmith adds make it stronger.") + """Armor gives defense, Barrier, Delayed damage or Health by its type, and weapons their damage; [b]attributes[/b] are what makes two pieces of one tier differ. Gear comes in three rarities: [b]Normal[/b] has %d attributes, [b]Uncommon[/b] %d and [b]Rare[/b] %d. A piece rolls its attributes when it drops and keeps them.
+[b]Weapon attributes[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they are on) or your Skills; they are worth %d%% on a two-handed weapon. [b]Armor attributes[/b] mostly Add something you have little of (Health, Stamina, Mana, Barrier, Thorns) and work whichever piece they are on; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns. Each comes small, medium or large.
+[table=4][cell][b]Attribute[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
+		t.slots(0), t.slots(1), t.slots(2), t.two_handed_percent]
 	for g in t.gems:
+		if g.retired_into != &"":
+			continue
 		var scope := "Attacks" if g.scope == GemData.Scope.ATTACKS else ("Skills" if g.scope == GemData.Scope.SKILLS else "Armor")
 		var values := PackedStringArray()
 		for k in GemTable.SIZES:
@@ -399,7 +399,7 @@ static func _races(h: Color) -> String:
 ## what the monster level changes in them.
 static func _fighters() -> String:
 	var rules := RaceFighters.RULES
-	var text := "\n\n[b]Fighters[/b]: AI fighters built like players, four for each race, each with a name and a character. A Fighter guards the end of a dungeon's second floor (which one is drawn from the dungeon's seed) and comes mid-act in Survivor mode. They grow with the monster level, as you do: they wear gear tier %s at levels %s, with gems and a +level that climb, learn newer Skills, and upgrade them from level %s." % [
+	var text := "\n\n[b]Fighters[/b]: AI fighters built like players, four for each race, each with a name and a character. A Fighter guards the end of a dungeon's second floor (which one is drawn from the dungeon's seed) and comes mid-act in Survivor mode. They grow with the monster level, as you do: they wear gear tier %s at levels %s, with attributes and a +level that climb, learn newer Skills, and upgrade them from level %s." % [
 		"1 to 4", ", ".join(rules.tier_levels.map(func(l): return str(l))),
 		", ".join(rules.upgrade_levels.map(func(l): return str(l)))]
 	for race in _races_in_order():
@@ -452,7 +452,7 @@ static func _units_in_order() -> Array[UnitData]:
 
 static func _kingdom(h: Color) -> String:
 	return _section("Your Kingdom: what to do", h, "Your castle is where you get ready, and the Dungeon and Survivor mode are where you grow.") + """[b]The loop[/b]: fight in a Dungeon or Survivor mode, take the XP and loot, wear the gear and spend your levels in the castle, then go deeper. Levels go from 1 to 30.
-[b]Where things are[/b]: the [b]Armory[/b] holds your gear and picks your weapons and Skills; the [b]Trainer[/b] spends your levels; the [b]Gemsmith[/b] and the [b]Celestial Blacksmith[/b] make gear stronger (the Blacksmith's top levels can destroy a piece); the [b]Kingdom Bank[/b] stores pieces; the [b]Wardrobe[/b] switches characters; the [b]training pen[/b] tests your build on a dummy; the [b]Herald[/b] takes you online. The castle is laid out in quarters: the keep's steps under its four gates, the well square in the middle, the training yard to the east, the crafting quarter round the forge to the south-west, and the big [b]Open World gate[/b] in the south wall, shut for now: the road beyond opens soon.
+[b]Where things are[/b]: the [b]Armory[/b] holds your gear and picks your weapons and Skills; the [b]Trainer[/b] spends your levels; the [b]Celestial Blacksmith[/b] makes gear stronger (his top levels can destroy a piece) and the [b]Gemsmith[/b] will craft later; the [b]Kingdom Bank[/b] stores pieces; the [b]Wardrobe[/b] switches characters; the [b]training pen[/b] tests your build on a dummy; the [b]Herald[/b] takes you online. The castle is laid out in quarters: the keep's steps under its four gates, the well square in the middle, the training yard to the east, the crafting quarter round the forge to the south-west, and the big [b]Open World gate[/b] in the south wall, shut for now: the road beyond opens soon.
 [b]Weapon Master[/b]: in the training yard, south of the pen's gate. Each weapon family has 3 Combo enders (the chain's third hit) and 3 Uniques, equally strong with different purposes. You never need to touch them: the weapon plays with its own moves. Hits with a family earn its weapon mastery (in dungeons, Survivor runs and the Duel Pit), which unlocks the extra moves; he equips the ones you pick for your main hand, and Recommended takes the newest. Picks are free and change any time.
 [b]Quests[/b]: the Quests button in the menu (Esc) opens a chain of %d quests that walks you through the whole Kingdom, from the tutorial to a level 30 character in maxed out gear, and the top of the screen names the one to do now. Finished quests pay a little gold and a few jewels. Side quests for friends (Online, co-op, the Duel Pit) never hold the chain up. Progress is saved with each character.
 [b]Party colors[/b]: in an Online party every player has a color (Blue, Green, Violet or Ice). It rings your spot at the gate, your teammates' names and their minimap dots, and a ring under your feet and a line in the corner show yours.
@@ -468,7 +468,7 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 [b]Experience[/b]: every kill gives XP, the monster's rank times its level (%s per level; a mini-boss is worth %d%%), shared evenly by the whole party. It changes by %d%% for each level the monster is above you (or below), never under %d%% or over %d%%. You keep the XP of kills even if you fall. Going from level L to L + 1 takes %d x L XP, up to level %d.
 [b]Level up[/b]: when XP raises your level, visit the [b]Trainer[/b] at his rack in your castle's training yard (by the pen's gate): [b]Level stats[/b] spends the %d stat points of each level (levels give stats only: Skills come with your archetype's starting kit and, later, from Skill quests).
 [b]Reset points[/b]: the Trainer also takes back every stat point you have spent so you can spend them all again however you like. It is free for now, and the Skills you have learned are never taken back (one whose stats you no longer meet stays locked until you meet them).
-[b]The exit gate[/b]: once the monsters of the last room are dead, the giant gate at the end of the room opens. Walk out through it (stand at it and press Use, or leave from the menu) and the run's loot is paid out; when you arrive in the courtyard a [b]loot summary[/b] shows everything you got. Survivor mode and the Arena end the same way. The loot holds gear, jewels, a gem and gold, goes to your [b]Armory[/b], which has no limit and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
+[b]The exit gate[/b]: once the monsters of the last room are dead, the giant gate at the end of the room opens. Walk out through it (stand at it and press Use, or leave from the menu) and the run's loot is paid out; when you arrive in the courtyard a [b]loot summary[/b] shows everything you got. Survivor mode and the Arena end the same way. The loot holds gear (Uncommon and Rare pieces come with attributes), jewels and gold, goes to your [b]Armory[/b], which has no limit and gives %d x the monster level x the dungeon level in XP, not shared. Only the dungeon's level changes what drops, never your level.
 [b]Gold[/b] from mini-bosses is kept only if the dungeon is cleared.
 [b]Combat options[/b]: in Settings (the Combat options tab) or from the [b]Trainer[/b] in the courtyard, pick which kinds of attack the game fires for you, in every mode: Combo, Unique, Specials and Supers, one box each. [b]Manual[/b] automates nothing (the default), [b]Survivor[/b] everything but the Super, [b]Fully[/b] everything, and [b]Custom[/b] is any other mix. An automated kind only goes off while an enemy is in range (a heal when it would heal) and its button does nothing. Moving, dashing, parrying and blocking are never automated. One setting for the whole account, and you can change it in the middle of a run.
 
@@ -487,15 +487,13 @@ static func _gear_levels(h: Color) -> String:
 	return _part("Upgrade levels and jewels", h) + """A piece of gear goes from +0 to +%d. Each [b]upgrade level[/b] Increases everything the piece gives by %d%%: a weapon's damage and the heals of its Skills, an armor piece's defense, Barrier, Delayed damage and Health (+%d is %d%%). The [b]Celestial Blacksmith[/b], at his counter in your castle's courtyard, raises it with [b]jewels[/b] from the chests, one per level:
 [b]Jewel of Power[/b]: +1 to +%d, always works.
 [b]Jewel of Chance[/b]: +%d to +%d, works %d%% of the time; a failure sends the piece back to +%d (a +%d piece stays +%d).
-[b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece and its gems[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.
+[b]Jewel of Chaos[/b]: +%d to +%d, works %d%% of the time; a failure [b]destroys the piece[/b]. Add more jewels of any kind to raise the chance (Power +%d%%, Chance +%d%%, Chaos +%d%% each), up to %d%%.
 The jewel is spent whether it works or not.
-[b]Merge[/b], the Blacksmith's other tab: %d equal pieces, in the Armory or worn (same base, same rarity), make 1 piece of that base in the Armory one rarity up (Normal, Uncommon, Rare), at +0 with empty gem slots. The gems of the pieces given up come back to your pouch; their upgrade levels are lost.
-From +%d the piece's colors are at their most intense, from +%d a shine crosses it and from +%d it glows; its gems are locked from +%d.""" % [
+From +%d the piece's colors are at their most intense, from +%d a shine crosses it and from +%d it glows.""" % [
 		t.max_level, t.percent_per_level, t.max_level, t.level_percent(t.max_level),
 		t.intensity_until_level,
 		t.intensity_until_level + 1, chaos_from - 1, t.success_percent[t.intensity_until_level], t.fail_to[t.intensity_until_level],
 		t.intensity_until_level, t.intensity_until_level,
 		chaos_from, t.max_level, t.success_percent[chaos_from - 1],
 		t.extra_jewel_percent[0], t.extra_jewel_percent[1], t.extra_jewel_percent[2], t.max_success_percent,
-		preload("res://data/loot/merge_table.tres").pieces_needed,
-		t.intensity_until_level, t.shine_from_level, t.glow_from_level, GearGems.TABLE.lock_level]
+		t.intensity_until_level, t.shine_from_level, t.glow_from_level]

@@ -97,7 +97,7 @@ func _test_data() -> void:
 	# Everything is playable alone: no quest asks for other players or the Online mode.
 	for q in QuestBook.all():
 		_check(q.key not in ["online_visit", "coop_clear", "coop_arena", "duel_played"], "%s needs no other player" % q.id)
-	for id in ["gems_set_3", "gem_prime", "gem_salvage", "upgrades_3", "upgrade_failed", "merges_2"]:
+	for id in ["attributes_3", "worn_gems_10", "upgrades_3", "upgrade_failed"]:
 		_check(_quest(id).side, "%s is an optional side quest" % id)
 	# Dungeon quests ask for floors that exist.
 	for q in chain:
@@ -149,17 +149,17 @@ func _test_ordered_chain() -> void:
 	var p := QuestBook.chain_progress(s)
 	_check(p.x == 4 and p.y == QuestBook.main_chain().size(), "chain progress counts finished main quests")
 	# A side quest needs taking too, then finishes on its own, ahead of the chain.
-	s.note_quest("gem_prime")
+	s.note_quest("upgrade_failed")
 	_check(QuestBook.refresh(s, ctx).is_empty(), "a side quest not taken does not finish")
-	QuestBook.accept(s, _quest("gem_prime"))
+	QuestBook.accept(s, _quest("upgrade_failed"))
 	done = QuestBook.refresh(s, ctx)
-	_check(done.size() == 1 and done[0].id == "gem_prime", "a side quest does not wait for the chain")
+	_check(done.size() == 1 and done[0].id == "upgrade_failed", "a side quest does not wait for the chain")
 	_check(QuestBook.refresh(s, ctx).is_empty(), "a finished quest does not finish twice")
 	# Picking the tracked quest.
 	QuestBook.accept(s, QuestBook.current(s))
 	var crypt := QuestBook.current(s)
-	QuestBook.accept(s, _quest("gem_salvage"))
-	_check(QuestBook.active(s).id == "gem_salvage", "the last quest taken is tracked")
+	QuestBook.accept(s, _quest("upgrades_3"))
+	_check(QuestBook.active(s).id == "upgrades_3", "the last quest taken is tracked")
 	_check(QuestBook.track(s, crypt) and QuestBook.active(s) == crypt, "a taken quest can be picked to track")
 	_check(not QuestBook.track(s, _quest("graveyard_1")) and QuestBook.active(s) == crypt, "one not taken cannot")
 	_check(not QuestBook.track(s, _quest("tour")), "nor one already finished")
@@ -176,12 +176,12 @@ func _test_ordered_chain() -> void:
 func _test_questline_counters() -> void:
 	var s := _sheet()
 	var ctx := QuestBook.Context.new()
-	_check(QuestBook.value(s, _quest("gems_set_3"), ctx) == 0, "no gems set yet")
-	for _i in 3:
-		s.bump_quest("gems_set")
-	_check(QuestBook.met(s, _quest("gems_set_3"), ctx) and not QuestBook.met(s, _quest("gems_set_20"), ctx), "gems set are counted")
+	_check(QuestBook.value(s, _quest("upgrades_3"), ctx) == 0, "no upgrades yet")
+	for _i in 2:
+		s.bump_quest("upgrades_done")
+	_check(not QuestBook.met(s, _quest("upgrades_3"), ctx), "two upgrades are not three")
 	s.bump_quest("upgrades_done")
-	_check(QuestBook.value(s, _quest("upgrades_3"), ctx) == 1, "upgrades are counted")
+	_check(QuestBook.met(s, _quest("upgrades_3"), ctx) and QuestBook.value(s, _quest("upgrades_3"), ctx) == 3, "upgrades are counted")
 
 
 func _test_goals() -> void:
@@ -301,14 +301,14 @@ func _test_gear_goals() -> void:
 		a.gear_level = 9
 	weapon.gear_level = 9
 	_check(QuestBook.value(s, _quest("worn_plus_9"), ctx) == 9, "all worn pieces at +9")
-	# Gems: a worn piece and a piece in the Bank are both counted once.
+	# Attributes: a worn piece and a piece in the Bank are both counted once.
 	var gem := LootItem.new(ArmorData.new(), 1)
 	gem.gems = [1] as Array[int]
 	ctx.chest.kingdom.append(gem)
 	s.armor[1].gems = [1] as Array[int]
 	s.owned.append(s.armor[1])
 	_check(QuestBook.value(s, _quest("three_geared"), ctx) == 2, "a worn piece is not counted twice")
-	_check(QuestBook.value(s, _quest("worn_gems"), ctx) == 1, "worn gems")
+	_check(QuestBook.value(s, _quest("worn_gems"), ctx) == 1, "worn attributes")
 
 
 func _test_scene() -> void:

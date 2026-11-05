@@ -3,7 +3,7 @@ extends RefCounted
 ## The account's storage (docs/design/loot-drops.md, Storage): the Armory, the
 ## one normal chest the 5 characters share (`pieces`: the end chests' gear
 ## lands here and anything in it can be worn from the courtyard's Armory), the
-## Kingdom Bank beside it, a pouch of jewels and gems with no limit, and the
+## Kingdom Bank beside it, a pouch of jewels with no limit, and the
 ## wallet. A character's own `owned` list holds only what it wears; the
 ## Armory holds the rest (tuck_spares moves a save's old spares in). The
 ## Armory holds a fixed number of pieces; an end chest's gear that doesn't fit
@@ -15,23 +15,10 @@ var pieces: Array[LootItem] = []
 ## characters put the pieces they don't want (ChestConfig.kingdom_capacity).
 var kingdom: Array[LootItem] = []
 var jewels: Array[int] = [0, 0, 0]
-## Gems by code (GemTable: kind * 3 + size), sized when the first arrive.
-var gems: Array[int] = []
 var gold := 0
 ## When the chest was last changed (seconds since 1970), written by
 ## AccountStore.save; 0 for a save from before.
 var saved_at := 0
-
-
-## How many gems of `code` the pouch holds.
-func gem_count(code: int) -> int:
-	return gems[code] if code >= 0 and code < gems.size() else 0
-
-
-func add_gem(code: int, count := 1) -> void:
-	if gems.size() <= code:
-		gems.resize(code + 1)
-	gems[code] += count
 
 
 ## Places left in the Armory (a very big number when it has no limit).
@@ -127,9 +114,5 @@ func receive(loot: ChestLoot, config: ChestConfig) -> Dictionary:
 			gained += config.sale_value(piece.tier(), piece.rarity)
 	for i in jewels.size():
 		jewels[i] += loot.jewels[i]
-	if gems.size() < loot.gems.size():
-		gems.resize(loot.gems.size())
-	for i in loot.gems.size():
-		gems[i] += loot.gems[i]
 	gold += gained
 	return {"stored": stored, "sold": sold, "gold": gained}

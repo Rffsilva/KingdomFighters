@@ -139,11 +139,6 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 			var t := ItemTile.of_jewel(k, loot.jewels[k], "", GEM_TILE)
 			_note(t, "%s x%d" % [JEWEL_NAMES[k], loot.jewels[k]])
 			grid.add_child(t)
-	for code in loot.gems.size():
-		if loot.gems[code] > 0:
-			var t := ItemTile.of_gem(GEMS, code, loot.gems[code], "", GEM_TILE)
-			_note(t, "%s x%d\n%s" % [GEMS.name_of(code), loot.gems[code], GEMS.text_of(code)])
-			grid.add_child(t)
 	_column.add_child(_focus)
 	var gold := "%d gold" % result.gold
 	if not result.sold.is_empty():

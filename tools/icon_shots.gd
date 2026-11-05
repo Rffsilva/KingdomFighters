@@ -314,14 +314,11 @@ func _process(_delta: float) -> bool:
 		var acc: AccountChest = _smith.account
 		acc.gold = 1840
 		acc.jewels = [14, 3, 1]
-		for code in GEMS.code_count():
-			if code % 4 != 3:
-				acc.add_gem(code, 1 + code % 5)
 		for piece in GEAR_POOL.entry_of(&"barbarian").weapons.slice(0, 6) + GEAR_POOL.entry_of(&"barbarian").armor.slice(0, 5):
 			var lo := LootItem.new(piece, 1 + acc.pieces.size() % 2, &"barbarian")
 			lo.gear_level = acc.pieces.size() % 4 * 3
 			if acc.pieces.size() % 3 == 0:
-				lo.gems.append(GEMS.code(GEMS.kinds_of_face(GemWorkshop.face_of(piece))[0], 1))
+				lo.gems.append(GEMS.code(GEMS.kinds_of_face(GearGems.face_of(piece))[0], 1))
 			acc.pieces.append(lo)
 		if _mode == "kingdom_bank":
 			# A well-stocked dump box: the Armory's pieces and a pile of the pool's gear.
@@ -330,7 +327,7 @@ func _process(_delta: float) -> bool:
 				var lo := LootItem.new(pool[k % pool.size()], k % 3, &"barbarian")
 				lo.gear_level = k % 5 * 2
 				acc.kingdom.append(lo)
-		var tab: int = {"smith_gear": GemSmith.Tab.GEAR, "smith_upgrade": 0, "smith_gems": GemSmith.Tab.GEMS,
+		var tab: int = {"smith_gear": GemSmith.Tab.GEAR, "smith_upgrade": 0, "smith_gems": GemSmith.Tab.GEAR,
 			"smith_chest": GemSmith.Tab.GEAR,
 			"kingdom_bank": int(_args.get("tab", "0"))}[_mode]
 		_smith.show_tab(tab)

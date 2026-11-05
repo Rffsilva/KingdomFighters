@@ -76,7 +76,7 @@ func set_item(item) -> void:
 	rarity = item.rarity
 	tier = piece.tier
 	gear_level = item.gear_level
-	sockets = GearGems.slots_of(item)
+	sockets = item.gems.size()
 	gems = item.gems.size()
 	_changed()
 

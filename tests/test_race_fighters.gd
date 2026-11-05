@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless tests for the named Fighters of the races: 4 per race, built like a
-## player from an archetype, growing with the monster level (gear tier, gems,
+## player from an archetype, growing with the monster level (gear tier, attributes,
 ## upgrade level, Skills and their upgrades), appearing at the end of a
 ## dungeon's second floor. Run with:
 ##   godot --headless --path . --script res://tests/test_race_fighters.gd
@@ -76,7 +76,7 @@ func _test_roster() -> void:
 	_check(RaceFighters.pick(&"human", 0) == null, "a race with no Fighters picks none")
 
 
-## Gear grows with the level: the tier at 1/5/10/15, rarity (gem slots), gem size and the +level.
+## Gear grows with the level: the tier at 1/5/10/15, rarity (attributes), attribute size and the +level.
 func _test_gear_ladder() -> void:
 	var f := RaceFighters.find(&"rukka_skullsplitter")
 	var tiers := []
@@ -87,12 +87,12 @@ func _test_gear_ladder() -> void:
 	var low := _build(f, 1)
 	var mid := _build(f, 12)
 	var top := _build(f, 30)
-	_check(low.weapon.rarity == 0 and low.weapon.gems.size() == 1, "level 1: a Normal weapon with 1 gem")
-	_check(mid.weapon.rarity == 1 and mid.weapon.gems.size() == 2, "level 12: an Uncommon weapon with 2 gems")
-	_check(top.weapon.rarity == 2 and top.weapon.gems.size() == 3, "level 30: a Rare weapon with 3 gems")
+	_check(low.weapon.rarity == 0 and low.weapon.gems.size() == 0, "level 1: a Normal weapon with no attributes")
+	_check(mid.weapon.rarity == 1 and mid.weapon.gems.size() == 1, "level 12: an Uncommon weapon with 1 attribute")
+	_check(top.weapon.rarity == 2 and top.weapon.gems.size() == 2, "level 30: a Rare weapon with 2 attributes")
 	_check(low.weapon.gear_level == 0 and mid.weapon.gear_level > 0 and top.weapon.gear_level == RaceFighters.RULES.gear_level_max,
 		"the upgrade level climbs from +0 to +%d" % RaceFighters.RULES.gear_level_max)
-	_check(GemTable.SIZES == 3 and low.weapon.gems[0] % 3 == 0 and mid.weapon.gems[0] % 3 == 1 and top.weapon.gems[0] % 3 == 2, "gems grow to medium, then large")
+	_check(GemTable.SIZES == 3 and mid.weapon.gems[0] % 3 == 1 and top.weapon.gems[0] % 3 == 2, "attributes grow to medium, then large")
 	_check(top.chest != null and top.chest.tier == 4 and top.chest.rarity == 2 and top.chest.gear_level == top.weapon.gear_level,
 		"the armor is worn at the same tier, rarity and +level")
 	# Gems only in a slot of their own face.
@@ -258,7 +258,6 @@ func _test_rewards() -> void:
 	var capped := ChestRoller.roll(chest, pool, 3, 0, &"barbarian", 77, 0, false, null, 99)
 	_check(more.gear.size() == base.gear.size() + chest.fighter_gear_rolls, "a Fighter adds gear rolls")
 	_check(_total(more.jewels) == _total(base.jewels) + chest.fighter_jewel_rolls, "a Fighter adds jewel rolls")
-	_check(_total(more.gems) == _total(base.gems) + chest.fighter_gem_rolls, "a Fighter adds gem rolls")
 	_check(capped.gear.size() == base.gear.size() + chest.fighter_gear_rolls * chest.fighter_rolls_max, "the extra rolls are capped")
 	var again := ChestRoller.roll(chest, pool, 3, 0, &"barbarian", 77, 0, false, null, 1)
 	_check(str(again.jewels) == str(more.jewels) and again.gear.size() == more.gear.size(), "the rolls are the same on every machine")

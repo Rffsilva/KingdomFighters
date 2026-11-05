@@ -267,7 +267,7 @@ func close() -> void:
 
 func show_tab(t: Tab, focus_slot := 0) -> void:
 	tab = t
-	_header.help_topic = &"skills" if t != Tab.EQUIPMENT else &"gems"
+	_header.help_topic = &"skills" if t != Tab.EQUIPMENT else &"attributes"
 	for k in _tabs.size():
 		_tabs[k].button_pressed = k == t
 	picked = focus_slot
@@ -740,18 +740,15 @@ static func _armor_text(piece: ArmorData) -> String:
 	return Screen._armor_text(piece) + gem_suffix(piece)
 
 
-## " [Rare: Small Lifesteal | empty | empty]" for a piece with gem slots.
+## " [Rare: Small Lifesteal | Medium Poise]" for a piece with attributes.
 static func gem_suffix(item) -> String:
-	var slots := GearGems.slots_of(item)
-	if slots == 0:
+	if GearGems.slots_of(item) == 0:
 		return ""
 	var parts := PackedStringArray()
 	for code in item.gems:
 		parts.append(GearGems.TABLE.name_of(code))
-	for k in GearGems.open_slots(item):
-		parts.append("empty")
-	return "  [%s%s: %s]" % [["Normal", "Uncommon", "Rare"][clampi(item.rarity, 0, 2)],
-		"" if item.gear_level == 0 else ", +%d" % item.gear_level, " | ".join(parts)]
+	return "  [%s%s%s]" % [["Normal", "Uncommon", "Rare"][clampi(item.rarity, 0, 2)],
+		"" if item.gear_level == 0 else ", +%d" % item.gear_level, ": " + " | ".join(parts) if not parts.is_empty() else ""]
 
 
 ## Puts `item` in equipment slot `k` (a hand or an armor slot) and saves.

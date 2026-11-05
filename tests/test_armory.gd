@@ -254,7 +254,7 @@ func _test_jewels() -> void:
 	root.add_child(smith)
 	smith.open(roster, 0)
 	smith.account.jewels.assign([3, 2, 1])
-	smith.show_tab(GemSmith.Tab.GEMS)
+	smith.show_tab(GemSmith.Tab.GEAR)
 	var keys := smith._detail.find_children("*", "ItemTile", true, false).filter(func(t): return str(t.get_meta("key", "")).begins_with("jewel"))
 	_check(keys.is_empty(), "the Gemsmith doesn't list jewels")
 	smith.queue_free()

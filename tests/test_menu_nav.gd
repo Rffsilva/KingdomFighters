@@ -237,7 +237,7 @@ func _test_screens() -> void:
 		var loot := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"),
 			1, ChestConfig.Difficulty.EASY, smith.sheet.archetype, i + 1, 0)
 		smith.account.receive(loot, preload("res://data/loot/chest_config.tres"))
-	for tab in [GemSmith.Tab.GEAR, GemSmith.Tab.GEMS]:
+	for tab in [GemSmith.Tab.GEAR]:
 		smith.show_tab(tab)
 		await process_frame
 		await process_frame

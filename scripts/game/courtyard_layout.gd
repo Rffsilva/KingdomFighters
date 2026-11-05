@@ -102,8 +102,8 @@ extends Resource
 @export var stands_walkway := 48
 
 ## The Gemsmith's counter (the NPC stands behind it, to the north), in the
-## crafting quarter south-east of the forge: Enchant, Prime, Salvage and
-## combining gems (gem_smith.gd).
+## crafting quarter south-east of the forge: the crafting station (gem_smith.gd, no gem work
+## any more: crafting comes later).
 @export var gemsmith := Rect2i(-720, 580, 96, 36)
 ## The Celestial Blacksmith's counter (he stands behind it, to the north), in
 ## the crafting quarter west of the forge: upgrade levels with jewels

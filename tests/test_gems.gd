@@ -39,7 +39,6 @@ func _init() -> void:
 	_test_hit_gems()
 	_test_projectile_speed()
 	_test_super_gain_gem()
-	_test_workshop()
 	_test_chest_gems()
 	_test_saving()
 	_test_gem_summary()
@@ -125,7 +124,7 @@ func _test_table() -> void:
 		seen[g.effect] = true
 		_check(g.values[0] < g.values[1] and g.values[1] < g.values[2], "%s grows with size" % g.id)
 		_check((g.face == GemData.Face.ARMOR) == (g.scope == GemData.Scope.BODY), "%s: armor gems are BODY scope" % g.id)
-	_check(TABLE.slots(0) == 1 and TABLE.slots(1) == 2 and TABLE.slots(2) == 3, "slots by rarity 1 / 2 / 3")
+	_check(TABLE.slots(0) == 0 and TABLE.slots(1) == 1 and TABLE.slots(2) == 2, "attributes by rarity 0 / 1 / 2")
 	_check(TABLE.code(3, 2) == 11 and TABLE.kind_of(11) == 3 and TABLE.size_of(11) == 2, "gem codes")
 	_check(TABLE.text_of(_code(&"wellspring", 1)).contains("1.0"), "regeneration shows in whole units a second")
 	# Weapon gems work on attacks or Skills, never both.
@@ -140,7 +139,7 @@ func _test_gear_copies() -> void:
 	_check(piece != HAMMER and piece.source_path == HAMMER.resource_path, "a piece with gems is its own copy")
 	_check(HAMMER.gems.is_empty() and HAMMER.rarity == 0, "the shared data keeps no gems")
 	_check(GearInstance.base_of(piece) == HAMMER, "a copy knows its data")
-	_check(GearGems.slots_of(piece) == 3 and GearGems.open_slots(piece) == 2, "a Rare has 3 slots, 1 used")
+	_check(GearGems.slots_of(piece) == 2, "a Rare has 2 attributes")
 	var entry = GearInstance.to_entry(piece)
 	var back: WeaponData = GearInstance.from_entry(entry, CharacterSheet._load)
 	_check(back.gems == piece.gems and back.rarity == 2 and back.source_path == piece.source_path, "a copy saves and loads")
@@ -148,7 +147,7 @@ func _test_gear_copies() -> void:
 	# Bad saved gems are dropped: wrong face, too many, unknown code.
 	var bad: WeaponData = GearInstance.from_entry({"path": HAMMER.resource_path, "rarity": 1,
 		"gems": [_code(&"bulwark", 0), 9999, _code(&"focus", 2), _code(&"poise", 0)], "level": 99}, CharacterSheet._load)
-	_check(bad.gems == [_code(&"focus", 2), _code(&"poise", 0)], "a loaded Uncommon keeps its two valid gems of its face")
+	_check(bad.gems == [_code(&"focus", 2)], "a loaded Uncommon keeps one valid attribute of its face")
 	_check(bad.gear_level == 12, "upgrade level is clamped")
 
 
@@ -351,84 +350,35 @@ func _test_super_gain_gem() -> void:
 	_check(diff == 8 * CONFIG.super_bar_size * 10, "a large Surge adds 8%% of a bar per hit (%d)" % diff)
 
 
-func _test_workshop() -> void:
-	var chest := AccountChest.new()
-	var shop := GemWorkshop.new(TABLE, chest)
-	var piece := LootItem.new(HAMMER, 2, &"barbarian")
-	var ls := _code(&"lifesteal", 0)
-	var bulwark := _code(&"bulwark", 0)
-	_check(shop.enchant(piece, ls) == GemWorkshop.Result.NO_GEM, "no gem in the pouch")
-	chest.add_gem(ls, 4)
-	chest.add_gem(bulwark, 1)
-	_check(shop.enchant(piece, ls) == GemWorkshop.Result.NO_GOLD, "no gold")
-	chest.gold = 1000
-	_check(shop.enchant(piece, bulwark) == GemWorkshop.Result.WRONG_FACE, "an armor gem doesn't fit a weapon")
-	_check(shop.enchant(piece, ls) == GemWorkshop.Result.OK and piece.gems == [ls], "Enchant puts the gem in")
-	var price := TABLE.enchant_price(piece.tier(), 0)
-	_check(chest.gold == 1000 - price and chest.gem_count(ls) == 3, "it cost gold and a gem from the pouch")
-	shop.enchant(piece, ls)
-	shop.enchant(piece, ls)
-	_check(shop.enchant(piece, ls) == GemWorkshop.Result.NO_SLOT and piece.gems.size() == 3, "a Rare holds 3 gems")
-	var normal := LootItem.new(HAMMER, 0, &"barbarian")
-	chest.add_gem(ls, 1)
-	_check(shop.enchant(normal, ls) == GemWorkshop.Result.OK, "a Normal piece has one slot")
-	_check(shop.enchant(normal, ls) == GemWorkshop.Result.NO_SLOT, "and only one")
-	# Prime destroys all the gems.
-	var gold := chest.gold
-	_check(shop.prime(piece) == GemWorkshop.Result.OK and piece.gems.is_empty(), "Prime opens the slots")
-	_check(chest.gold == gold - TABLE.prime_price(piece.tier(), 3) and chest.gem_count(ls) == 1, "Prime costs gold and gives no gems back")
-	_check(shop.prime(piece) == GemWorkshop.Result.NOTHING_TO_DO, "nothing to Prime")
-	# Salvage returns the gems.
-	chest.add_gem(ls, 1)
-	shop.enchant(piece, ls)
-	shop.enchant(piece, ls)
-	_check(shop.salvage(piece) == GemWorkshop.Result.OK and chest.gem_count(ls) == 2 and piece.gems.is_empty(),
-		"Salvage returns the gems")
-	# From +10 Enchant and Prime refuse; Salvage still works.
-	chest.add_gem(ls, 1)
-	shop.enchant(piece, ls)
-	piece.gear_level = 10
-	chest.add_gem(ls, 1)
-	_check(shop.enchant(piece, ls) == GemWorkshop.Result.LOCKED, "Enchant is locked at +10")
-	_check(shop.prime(piece) == GemWorkshop.Result.LOCKED, "Prime is locked at +10")
-	_check(shop.salvage(piece) == GemWorkshop.Result.OK and chest.gem_count(ls) >= 1, "Salvage still works at +10")
-	# Combining.
-	var c := AccountChest.new()
-	var shop2 := GemWorkshop.new(TABLE, c)
-	c.add_gem(ls, 7)
-	_check(shop2.combine(ls) == GemWorkshop.Result.OK and c.gem_count(ls) == 4 and c.gem_count(ls + 1) == 1,
-		"3 small make 1 medium")
-	shop2.combine(ls)
-	_check(shop2.combine(ls) == GemWorkshop.Result.NOTHING_TO_DO, "fewer than 3 left")
-	c.add_gem(ls + 1, 2)
-	_check(shop2.combine(ls + 1) == GemWorkshop.Result.OK and c.gem_count(ls + 2) == 1, "3 medium make 1 large")
-	_check(shop2.combine(ls + 2) == GemWorkshop.Result.NOTHING_TO_DO, "a large gem doesn't combine")
-	# Prices grow with tier.
-	_check(TABLE.enchant_price(4, 1) > TABLE.enchant_price(1, 1) and TABLE.enchant_price(1, 2) > TABLE.enchant_price(1, 0),
-		"prices grow with tier and size")
-
-
 func _test_chest_gems() -> void:
 	var kinds := {}
 	var faces := {}
+	var rarities := {}
 	for seed_value in 400:
 		var loot := ChestRoller.roll(CHEST_CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, &"barbarian", seed_value, 0)
-		var total := 0
-		for code in loot.gems.size():
-			if loot.gems[code] > 0:
-				total += loot.gems[code]
+		for piece in loot.gear:
+			rarities[piece.rarity] = true
+			_check(piece.gems.size() == TABLE.slots(piece.rarity), "a dropped piece rolls one attribute per rarity step")
+			var seen := {}
+			for code in piece.gems:
+				_check(not seen.has(TABLE.kind_of(code)), "a piece never rolls one kind twice")
+				seen[TABLE.kind_of(code)] = true
 				kinds[TABLE.kind_of(code)] = true
 				faces[TABLE.gem_of(code).face] = true
-		_check(total == 2, "a chest drops two gems")
-	_check(kinds.size() >= 40, "nearly every kind drops (%d of 47)" % kinds.size())
-	_check(faces.size() == 2, "weapon and armor gems both drop")
-	var chest := AccountChest.new()
-	var loot := ChestRoller.roll(CHEST_CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
-	chest.receive(loot, CHEST_CONFIG)
-	var held := 0
-	for n in chest.gems:
-		held += n
-	_check(held == 2, "the pouch takes the chest's gems")
+				_check(TABLE.gem_of(code).face == GearGems.face_of(piece.item), "a piece rolls the attributes of its face")
+	_check(rarities.size() == 3, "Normal, Uncommon and Rare all drop")
+	_check(kinds.size() >= 30, "most kinds drop (%d of 47)" % kinds.size())
+	_check(faces.size() == 2, "weapon and armor attributes both drop")
+	var again := ChestRoller.roll(CHEST_CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
+	var twice := ChestRoller.roll(CHEST_CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, &"barbarian", 3, 0)
+	var same := again.gear.size() == twice.gear.size()
+	for k in again.gear.size():
+		same = same and again.gear[k].gems == twice.gear[k].gems and again.gear[k].rarity == twice.gear[k].rarity
+	_check(same, "the same seed rolls the same attributes")
+	# The boss room's gear is at least Uncommon, so it has an attribute.
+	var boss := ChestRoller.roll(CHEST_CONFIG, POOL, 4, ChestConfig.Difficulty.EASY, &"barbarian", 5, 0, true)
+	_check(boss.gear.slice(boss.gear.size() - CHEST_CONFIG.boss_gear_rolls).all(func(p): return p.rarity >= 1 and p.gems.size() >= 1),
+		"the boss room's pieces come with attributes")
 
 
 func _test_saving() -> void:
@@ -453,16 +403,15 @@ func _test_saving() -> void:
 	# The account.
 	var chest := AccountChest.new()
 	chest.gold = 321
-	chest.add_gem(_code(&"surge", 2), 3)
 	var piece := LootItem.new(HAMMER, 2, &"barbarian")
 	piece.gems = [_code(&"lifesteal", 1)]
 	piece.gear_level = 4
 	chest.pieces.append(piece)
 	var again := AccountChest.new()
 	AccountStore.from_dict(JSON.parse_string(JSON.stringify(AccountStore.to_dict(chest))), again)
-	_check(again.gold == 321 and again.gem_count(_code(&"surge", 2)) == 3, "gold and gems saved")
+	_check(again.gold == 321, "gold saved")
 	_check(again.pieces.size() == 1 and again.pieces[0].gems == piece.gems and again.pieces[0].gear_level == 4
-		and again.pieces[0].item == HAMMER and again.pieces[0].rarity == 2, "chest pieces saved with gems")
+		and again.pieces[0].item == HAMMER and again.pieces[0].rarity == 2, "chest pieces saved with attributes")
 
 
 ## The Gemsmith's menu: taking a piece, setting gems, Prime and
@@ -494,32 +443,7 @@ func _test_gem_summary() -> void:
 	_check(TrainingMenuScript.gems_text(p) != "None" and TrainingMenuScript.gems_text(load("res://data/fighters/player.tres")) == "None", "the Character tab's Gems line")
 
 
-func _test_gemsmith_worn_starting_piece() -> void:
-	var roster := CharacterRoster.new(TEST_ROSTER)
-	var c := CharacterSheet.new()
-	c.name = "Ivo"
-	c.start_as(preload("res://data/archetypes/barbarian.tres"))
-	roster.slots[0] = c
-	var smith: GemSmith = GemSmith.new()
-	smith.account_path = TEST_ACCOUNT
-	root.add_child(smith)
-	smith.open(roster, 0)
-	var worn: ArmorData = c.armor.filter(func(a): return a != null)[0]
-	var slot := c.armor.find(worn)
-	var code: int = TABLE.code(TABLE.kinds_of_face(GemWorkshop.face_of(worn))[0], 1)
-	smith.account.add_gem(code, 1)
-	smith.account.gold = 5000
-	smith.shop.roll_override = 99
-	_check(smith.enchant(worn, code) == GemWorkshop.Result.OK, "Enchant a worn starting piece")
-	var now: ArmorData = c.armor[slot]
-	_check(GearInstance.is_instance(now) and now.gems == [code], "the worn slot holds the gemmed copy")
-	_check(now in c.owned and not (worn in c.owned), "and so does owned")
-	_check(worn.gems.is_empty(), "the shared data keeps no gems")
-	smith.queue_free()
-
-
 func _test_gemsmith_menu() -> void:
-	_test_gemsmith_worn_starting_piece()
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := CharacterSheet.new()
 	c.name = "Ivo"
@@ -529,59 +453,26 @@ func _test_gemsmith_menu() -> void:
 	smith.account_path = TEST_ACCOUNT
 	root.add_child(smith)
 	smith.open(roster, 0)
-	_check(smith.visible and smith.shop != null, "the Gemsmith opens")
-	smith.account.gold = 5000
-	# Rolled chests fill the account until a piece with slots turns up.
+	_check(smith.visible, "the Gemsmith opens")
+	# Rolled chests fill the account until a piece with attributes turns up.
 	var tries := 0
 	while smith.account.pieces.filter(func(p): return p.rarity > 0).is_empty() and tries < 60:
 		_fill_chest(smith, 1)
 		tries += 1
 	var piece: LootItem = smith.account.pieces.filter(func(p): return p.rarity > 0)[0]
-	_check(smith.pieces().has(piece), "a piece with slots is listed")
-	smith.show_tab(GemSmith.Tab.GEMS)
+	_check(smith.pieces().has(piece), "a piece with attributes is listed")
+	_check(smith.tab_names().size() == 1, "the Gemsmith has one tab (no gem work any more)")
 	smith.show_tab(GemSmith.Tab.GEAR)
 	_check(smith.list_tiles().size() > 0, "the Gear tab lists pieces")
-	# Enchant a piece of the Armory, then give it to the character (the Armory
-	# menu does that when it is worn).
-	var face: int = GemWorkshop.face_of(piece)
-	var code: int = TABLE.code(TABLE.kinds_of_face(face)[0], 1)
-	smith.account.add_gem(code, 4)
-	smith.shop.roll_override = 99
-	_check(smith.enchant(piece, code) == GemWorkshop.Result.OK and piece.gems == [code], "Enchant in the Armory")
-	var mine: Resource = piece.to_instance()
-	smith.account.pieces.erase(piece)
-	smith.sheet.owned.append(mine)
-	_check(GearInstance.is_instance(mine) and mine.gems == [code], "the character's piece keeps its gem")
-	# Set another gem, then Prime and Salvage (the second press confirms).
-	smith.account.add_gem(code, 1)
-	if GearGems.open_slots(mine) > 0:
-		_check(smith.enchant(mine, code) == GemWorkshop.Result.OK and mine.gems.size() == 2, "Enchant on the character's piece")
-	smith.selected = mine
-	smith._press_confirm("prime")
-	_check(smith.pending == "prime" and not mine.gems.is_empty(), "Prime waits for a second press")
-	smith._press_confirm("prime")
-	_check(mine.gems.is_empty() and smith.pending == "", "the second press Primes")
-	smith.account.add_gem(code, 1)
-	smith.enchant(mine, code)
-	mine.gear_level = 10
-	smith.show_tab(GemSmith.Tab.GEAR)
-	smith.selected = mine
+	smith.selected = piece
 	smith._refresh(false)
-	var warned := false
-	var hold: HoldButton
-	for child in smith._detail.get_children():
-		if child is HoldButton and child.text.contains("Destroys a +10"):
-			warned = true
-			hold = child
-	_check(warned, "Salvage at +10 warns that it destroys the piece")
-	hold.step(HoldButton.HOLD_SECONDS * 0.5)
-	_check(mine in smith.sheet.owned, "half a hold does not Salvage")
-	hold.step(HoldButton.HOLD_SECONDS)
-	_check(mine not in smith.sheet.owned and smith.account.gem_count(code) >= 1, "Salvage breaks it and returns the gem")
-	# Combine, and store a piece back.
-	smith.account.add_gem(code - TABLE.size_of(code), 3)
-	var small := code - TABLE.size_of(code)
-	_check(smith.combine(small) == GemWorkshop.Result.OK, "3 small gems combine")
+	_check(smith.slot_text(piece) != "" and smith.slot_text(piece) != "No attributes", "a picked piece names its attributes")
+	var normal := LootItem.new(HAMMER, 0, &"barbarian")
+	_check(smith.slot_text(normal) == "No attributes", "a Normal piece has none")
+	smith.sheet.owned.append(piece.to_instance())
+	smith.account.pieces.erase(piece)
+	_check(GearInstance.is_instance(smith.sheet.owned[smith.sheet.owned.size() - 1])
+		and smith.sheet.owned[smith.sheet.owned.size() - 1].gems == piece.gems, "the character's piece keeps its attributes")
 	# Sorting and filtering the long lists keep the same pieces.
 	var all: Array = smith.sheet.owned + smith.account.pieces
 	smith.sort_by = GemSmith.Sort.TIER
@@ -610,21 +501,6 @@ func _test_gemsmith_menu() -> void:
 	smith._cycle_bar(&"sort")
 	_check(smith.sort_by == GemSmith.Sort.TIER, "the sort button goes to the next order")
 	smith.sort_by = GemSmith.Sort.DEFAULT
-	# A press that rebuilds the right column keeps the pad's cursor.
-	smith.show_tab(GemSmith.Tab.GEAR)
-	var tries2 := 0
-	while smith.account.pieces.filter(func(p): return p.rarity > 0).is_empty() and tries2 < 60:
-		_fill_chest(smith, 1)
-		tries2 += 1
-	var keep: LootItem = smith.account.pieces.filter(func(p): return p.rarity > 0)[0]
-	smith.account.add_gem(code, 3)
-	smith.selected = keep
-	smith._refresh(false)
-	smith._focus_detail()
-	var pressed: Button = smith.get_viewport().gui_get_focus_owner() as Button
-	if pressed:
-		pressed.pressed.emit()
-		_check(smith.get_viewport().gui_get_focus_owner() != null, "the cursor stays after a press in the Gemsmith")
 	smith._save()
 	# Everything was saved.
 	var saved := AccountStore.load_saved(TEST_ACCOUNT)

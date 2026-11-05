@@ -37,7 +37,7 @@ static func add_xp(sheet: CharacterSheet, amount: int, rules: StatRules, config:
 
 
 ## Puts every tier `tier` weapon and armor piece of the character's archetype
-## in the Armory as Rare pieces (3 gem slots), as far as it has room. Returns
+## in the Armory as Rare pieces (2 attributes), as far as it has room. Returns
 ## how many went in.
 static func grant_gear(chest: AccountChest, archetype: StringName, tier: int) -> int:
 	var entry := POOL.entry_of(archetype)
