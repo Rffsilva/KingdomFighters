@@ -1,0 +1,438 @@
+class_name WorldAlive
+extends RefCounted
+## The Open World's life (docs/design/goblin-lands.md, section 2): frogs that hop away,
+## dragonflies, crows that scatter, rats and pigs, goblin civilians who go about their camp's work and hide in
+## their tents when a player comes near, camp idles over the sleeping soldiers, barks when a camp wakes, fireflies,
+## rain in some seeds and a slow dusk. Everything is the VIEW's: drawn from the map's seed and the frame count,
+## never sim state, no collision, no targeting, nothing rolled back, so it costs the rollback nothing and cannot
+## desync. A cap keeps the web build fast (`cap` things near the player, fewer with Reduced effects).
+
+## Things updated and drawn at once.
+const CAP := 60
+const CAP_REDUCED := 24
+## Things further than this from the player sleep (pixels).
+const ACTIVE_PX := 1500
+## A civilian runs for its tent when a player comes this close, and comes out once they are this far for a while.
+const FLEE_PX := 500
+const BACK_PX := 750
+const BACK_TICKS := 150
+const BARKS: Array[String] = ["Yoink!", "Shinies!", "Oi! Oi!", "Get 'em!", "Not the stew!", "Intruder!", "Mine!"]
+const CROWS_MAX := 8
+
+var map: WorldMap
+var reduced := false
+var things: Array[Dictionary] = []
+## The player's position (pixels) and the frame, set by `update`.
+var player := Vector2.ZERO
+var frame := 0
+## Speech bubbles and startled marks: {pos, text, ttl}.
+var bubbles: Array[Dictionary] = []
+## The slots drawn this frame: indexes into `things`, nearest first.
+var _active: Array[int] = []
+var _slot_props: Array[Dictionary] = []
+var _rng: DungeonRng
+## The hour (0 dawn .. 1 night) the outing starts at; it drifts a little.
+var dusk_base := 0.4
+var rainy := false
+
+
+func _init(world: WorldMap, reduced_effects := false) -> void:
+	map = world
+	reduced = reduced_effects
+	_rng = DungeonRng.new(world.seed_value * 7 + 3)
+	dusk_base = 0.25 + 0.5 * float(_rng.range_int(0, 100)) / 100.0
+	rainy = _rng.range_int(0, 3) == 0
+	_make_things()
+
+
+func cap() -> int:
+	return CAP_REDUCED if reduced else CAP
+
+
+# --- Making the world's life from the seed ---
+
+func _spot_on(kinds: Array, tries := 60) -> Vector2:
+	for i in tries:
+		var p := Vector2i(_rng.range_int(-map.half_px + 150, map.half_px - 150), _rng.range_int(-map.half_px + 150, map.half_px - 150))
+		if map.ground_at(p) in kinds and not _blocked(p):
+			return Vector2(p)
+	return Vector2.INF
+
+
+func _blocked(p: Vector2i) -> bool:
+	for o in map.obstacles:
+		if o.rect.grow(30).has_point(p):
+			return true
+	for q in map.places():
+		if absi(q.x - p.x) < 260 and absi(q.y - p.y) < 260:
+			return true
+	return false
+
+
+func _add(kind: StringName, pos: Vector2, extra := {}) -> void:
+	var t := {"kind": kind, "home": pos, "pos": pos, "state": &"idle", "t": 0, "seed": _rng.next_int() & 0xFFFF,
+		"hide": Vector2.INF, "away": 0, "face": 1.0}
+	t.merge(extra, true)
+	things.append(t)
+
+
+func _make_things() -> void:
+	for i in 36:
+		var p := _spot_on([&"water", &"reeds", &"mud"])
+		if p.is_finite():
+			_add(&"frog", p)
+	for i in 22:
+		var p := _spot_on([&"water", &"reeds"])
+		if p.is_finite():
+			_add(&"fly", p)
+	for o in map.obstacles:
+		if o.kind in [&"wagon", &"crates"] and things.filter(func(t): return t.kind == &"crow").size() < CROWS_MAX:
+			_add(&"crow", Vector2(o.rect.get_center().x, o.rect.position.y + 6))
+	for i in 10:
+		var p := _spot_on([&"midden", &"mud", &"rocks"])
+		if p.is_finite():
+			_add(&"rat", p)
+	for i in 3:
+		var p := _spot_on([&"moss"])
+		if p.is_finite():
+			_add(&"chicken", p)
+	for camp in map.camps:
+		var tent := _tent_of(camp.id)
+		var center: Vector2i = camp.center
+		match camp.purpose:
+			&"cook":
+				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"stir", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": &"sit", "hide": tent})
+			&"gambling":
+				for k in 3:
+					_add(&"goblin", Vector2(center) + Vector2(-50 + k * 50.0, 50), {"job": &"dice", "hide": tent})
+			&"smithy":
+				_add(&"goblin", Vector2(center) + Vector2(-40, 20), {"job": &"hammer", "hide": tent})
+			&"bomb_shed":
+				_add(&"goblin", Vector2(center) + Vector2(70, 40), {"job": &"fuse", "hide": tent})
+			&"pig_pen":
+				for k in 3:
+					_add(&"pig", Vector2(center) + Vector2(-60 + k * 55.0, -10 + (k % 2) * 40.0), {"pen": Vector2(center)})
+				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
+	# The outpost's edge: children chasing a hoop, a washer at a tub, a drummer.
+	var o := Vector2(map.outpost)
+	_add(&"goblin", o + Vector2(-250, 120), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true})
+	_add(&"goblin", o + Vector2(-230, 140), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true, "lag": 40})
+	_add(&"goblin", o + Vector2(260, 100), {"job": &"wash", "hide": o + Vector2(320, 40)})
+	_add(&"goblin", o + Vector2(200, -200), {"job": &"drum", "hide": o + Vector2(260, -240)})
+
+
+func _tent_of(camp_id: int) -> Vector2:
+	for d in map.decor:
+		if d.camp == camp_id and d.kind == &"tent":
+			return Vector2(d.pos)
+	return Vector2(map.camps[camp_id].center)
+
+
+# --- Each frame ---
+
+## Moves the life: the player stands at `player_px`, `tick` is the sim's frame.
+func update(player_px: Vector2, tick: int) -> void:
+	player = player_px
+	frame = tick
+	# Everything within reach of the player, nearest first, up to the cap.
+	var near: Array = []
+	for i in things.size():
+		var d: float = things[i].pos.distance_to(player)
+		if d < ACTIVE_PX:
+			near.append([d, i])
+	near.sort_custom(func(a, b): return a[0] < b[0])
+	_active.clear()
+	for k in mini(near.size(), cap()):
+		_active.append(near[k][1])
+	for i in _active:
+		_step(things[i])
+	var k := 0
+	while k < bubbles.size():
+		bubbles[k].ttl -= 1
+		if bubbles[k].ttl <= 0:
+			bubbles.remove_at(k)
+		else:
+			k += 1
+	for j in _slot_props.size():
+		var prop := _slot_props[j]
+		prop.y = things[_active[j]].pos.y * CombatSim.UNITS_PER_PX if j < _active.size() else -(1 << 30)
+
+
+func _step(t: Dictionary) -> void:
+	var d: float = t.pos.distance_to(player)
+	var kind: StringName = t.kind
+	t.t += 1
+	match kind:
+		&"frog":
+			if t.state == &"idle" and d < 220.0:
+				var away: Vector2 = (t.pos - player).normalized()
+				t.target = t.pos + away * 150.0
+				t.state = &"hop"
+				t.t = 0
+				t.from = t.pos
+			elif t.state == &"hop":
+				t.pos = t.from.lerp(t.target, minf(t.t / 24.0, 1.0))
+				if t.t >= 24:
+					t.state = &"idle"
+					t.home = t.pos
+			elif t.t % 240 == t.seed % 240 and d < 600.0:
+				t.state = &"croak"
+				t.t = 0
+			elif t.state == &"croak" and t.t > 20:
+				t.state = &"idle"
+		&"fly":
+			var a: float = frame * 0.03 + t.seed
+			t.pos = t.home + Vector2(cos(a) * 60.0, sin(a * 2.0) * 30.0)
+		&"crow":
+			if t.state == &"idle" and d < 320.0:
+				t.state = &"fly"
+				t.t = 0
+				t.face = 1.0 if t.pos.x > player.x else -1.0
+			elif t.state == &"fly":
+				t.pos.x += t.face * 5.0
+				t.pos.y -= 1.2
+				if t.t > 120:
+					t.state = &"away"
+					t.t = 0
+			elif t.state == &"away" and t.t > 700:
+				t.pos = t.home
+				t.state = &"idle"
+		&"rat":
+			if t.state == &"idle" and (d < 240.0 or t.t % 300 == t.seed % 300):
+				var dir: Vector2 = Vector2(cos(t.seed), sin(t.seed)).normalized() if d >= 240.0 else (t.pos - player).normalized()
+				t.target = t.pos + dir * 110.0
+				t.from = t.pos
+				t.state = &"dart"
+				t.t = 0
+			elif t.state == &"dart":
+				t.pos = t.from.lerp(t.target, minf(t.t / 20.0, 1.0))
+				if t.t >= 20:
+					t.state = &"idle"
+					t.t = 0
+		&"pig":
+			var a: float = frame * 0.01 + t.seed
+			t.pos = t.home + Vector2(sin(a) * 40.0, cos(a * 1.3) * 22.0)
+			t.face = 1.0 if cos(a) > 0.0 else -1.0
+		&"chicken":
+			if t.t % 200 == t.seed % 200:
+				t.target = t.home + Vector2(_rng.range_int(-60, 60), _rng.range_int(-30, 30))
+			if t.has("target"):
+				t.pos = t.pos.lerp(t.target, 0.02)
+		&"goblin":
+			_step_goblin(t, d)
+
+
+func _step_goblin(t: Dictionary, d: float) -> void:
+	match t.state:
+		&"idle":
+			if t.job == &"hoop":
+				var a: float = (frame - int(t.get("lag", 0))) * 0.03
+				t.pos = t.home + Vector2(cos(a) * 90.0, sin(a) * 40.0)
+				t.face = 1.0 if -sin(a) > 0.0 else -1.0
+			if d < FLEE_PX and t.hide.is_finite():
+				t.state = &"flee"
+				t.t = 0
+				bubbles.append({"pos": t.pos + Vector2(0, -56), "text": "Eek!", "ttl": 50})
+		&"flee":
+			var to: Vector2 = t.hide - t.pos
+			if to.length() < 12.0:
+				t.state = &"hidden"
+				t.away = 0
+			else:
+				t.pos += to.normalized() * 4.5
+				t.face = 1.0 if to.x > 0.0 else -1.0
+		&"hidden":
+			t.away = t.away + 1 if d > BACK_PX else 0
+			if t.away > BACK_TICKS:
+				t.state = &"back"
+		&"back":
+			var to: Vector2 = t.home - t.pos
+			if to.length() < 8.0:
+				t.state = &"idle"
+			else:
+				t.pos += to.normalized() * 2.0
+
+
+## A camp woke: one of its soldiers barks, and a "!" jumps over each sleeper.
+func camp_woke(camp: int, soldiers: Array[Vector2]) -> void:
+	for s in soldiers:
+		bubbles.append({"pos": s + Vector2(0, -70), "text": "!", "ttl": 40})
+	if not soldiers.is_empty():
+		bubbles.append({"pos": soldiers[0] + Vector2(0, -92), "text": BARKS[(camp * 3 + frame) % BARKS.size()], "ttl": 110})
+
+
+# --- Drawing ---
+
+## One prop per slot, kept in depth order by `update`: the things walk among the fighters.
+func props(painter: RefCounted) -> Array[Dictionary]:
+	_slot_props.clear()
+	var out: Array[Dictionary] = []
+	for j in cap():
+		var slot := j
+		var prop := {"y": -(1 << 30), "draw": func(canvas): _draw_slot(canvas, painter, slot)}
+		_slot_props.append(prop)
+		out.append(prop)
+	return out
+
+
+func _draw_slot(canvas: CanvasItem, p: RefCounted, slot: int) -> void:
+	if slot >= _active.size():
+		return
+	var t := things[_active[slot]]
+	var s: Vector2 = p.at(t.pos)
+	if not p._vis(s, 80.0):
+		return
+	match t.kind:
+		&"frog":
+			var lift := sin(minf(t.t / 24.0, 1.0) * PI) * 22.0 if t.state == &"hop" else 0.0
+			var body: Color = p.c(&"goblin").lightened(0.1)
+			p._ellipse(canvas, s + Vector2(0, -6 - lift), 7.0, 5.0 + (1.5 if t.state == &"croak" else 0.0), body)
+			canvas.draw_circle(s + Vector2(-3, -11 - lift), 2.0, p.c(&"bone"))
+			canvas.draw_circle(s + Vector2(3, -11 - lift), 2.0, p.c(&"bone"))
+		&"fly":
+			var flap := sin(frame * 0.9 + t.seed) * 3.0
+			canvas.draw_line(s + Vector2(-5, -30), s + Vector2(5, -30), p.c(&"ink"), 2.0)
+			canvas.draw_line(s + Vector2(0, -30), s + Vector2(-4, -34 + flap), Color(p.c(&"bone"), 0.7), 2.0)
+			canvas.draw_line(s + Vector2(0, -30), s + Vector2(4, -34 - flap), Color(p.c(&"bone"), 0.7), 2.0)
+		&"crow":
+			var lift: float = 24.0 + (t.t * 0.5 if t.state == &"fly" else 0.0)
+			var y: float = -34.0 if t.state == &"idle" else -lift
+			p._ellipse(canvas, s + Vector2(0, y), 8.0, 6.0, p.c(&"ink"))
+			if t.state == &"fly" or t.state == &"away":
+				var w := sin(frame * 0.5) * 8.0
+				p._poly(canvas, [s + Vector2(-3, y), s + Vector2(-16, y - 6 - w), s + Vector2(-2, y - 3)], p.c(&"ink"), false)
+				p._poly(canvas, [s + Vector2(3, y), s + Vector2(16, y - 6 + w), s + Vector2(2, y - 3)], p.c(&"ink"), false)
+			else:
+				p._poly(canvas, [s + Vector2(6, y), s + Vector2(12, y + 1), s + Vector2(6, y + 2)], p.c(&"fire"), false)
+		&"rat":
+			p._ellipse(canvas, s + Vector2(0, -4), 7.0, 3.5, p.c(&"hide_dark"))
+			canvas.draw_line(s + Vector2(-7, -4), s + Vector2(-14, -2 + sin(frame * 0.4) * 2.0), p.c(&"hide_dark"), 1.5)
+		&"chicken":
+			p._ellipse(canvas, s + Vector2(0, -9), 8.0, 7.0, p.c(&"bone"))
+			p._poly(canvas, [s + Vector2(7, -12), s + Vector2(13, -10), s + Vector2(7, -9)], p.c(&"fire"), false)
+		&"pig":
+			var f: float = t.face
+			p._shadow(canvas, s, 22.0)
+			p._ellipse(canvas, s + Vector2(0, -14), 20.0, 13.0, Color(0.85, 0.6, 0.55))
+			p._ellipse(canvas, s + Vector2(f * 18.0, -16), 8.0, 7.0, Color(0.88, 0.64, 0.6))
+			canvas.draw_circle(s + Vector2(f * 24.0, -15), 2.0, p.c(&"ink"))
+			canvas.draw_line(s + Vector2(-f * 20.0, -16), s + Vector2(-f * 26.0, -20), Color(0.8, 0.5, 0.5), 2.0)
+		&"goblin":
+			_draw_goblin(canvas, p, t, s)
+
+
+func _draw_goblin(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) -> void:
+	if t.state == &"hidden":
+		return
+	var f: float = t.face
+	var scale := 0.7 if t.get("kid", false) else 1.0
+	var run: bool = t.state in [&"flee", &"back"] or t.job == &"hoop"
+	var bob := absf(sin(frame * (0.5 if run else 0.07) + t.seed)) * (4.0 if run else 1.0)
+	var skin: Color = p.c(&"goblin")
+	var cloth: Color = p.c(&"hide").darkened(0.15 * (t.seed % 3))
+	p._shadow(canvas, s, 14.0 * scale)
+	p._poly(canvas, [s + Vector2(-8, -bob) * scale, s + Vector2(8, -bob) * scale, s + Vector2(6, -26 - bob) * scale, s + Vector2(-6, -26 - bob) * scale], cloth)
+	var head := s + Vector2(0, -34 - bob) * scale
+	p._ellipse(canvas, head, 8.0 * scale, 8.0 * scale, skin)
+	p._poly(canvas, [head + Vector2(-7, -2) * scale, head + Vector2(-18, -8 + sin(frame * 0.1 + t.seed) * 2.0) * scale, head + Vector2(-6, -7) * scale], skin)
+	p._poly(canvas, [head + Vector2(7, -2) * scale, head + Vector2(18, -8) * scale, head + Vector2(6, -7) * scale], skin)
+	canvas.draw_circle(head + Vector2(f * 3.0, -1) * scale, 1.6, p.c(&"ink"))
+	match t.job:
+		&"stir":
+			var a := frame * 0.15
+			canvas.draw_line(s + Vector2(8, -18) * scale, s + Vector2(24 + cos(a) * 6.0, -4 + sin(a) * 3.0) * scale, p.c(&"wood"), 3.0)
+		&"hammer":
+			var swing := sin(frame * 0.2) * 0.5 + 0.5
+			canvas.draw_line(s + Vector2(8, -22), s + Vector2(22, -40 + swing * 30.0), p.c(&"wood"), 3.0)
+			p._ellipse(canvas, s + Vector2(22, -40 + swing * 30.0), 6.0, 4.0, p.c(&"iron"))
+		&"drum":
+			p._box(canvas, s + Vector2(16, 0), 22.0, 16.0, 8.0, p.c(&"wood"), p.c(&"hide"))
+			if (frame / 12) % 3 != 2:
+				canvas.draw_line(s + Vector2(8, -22), s + Vector2(14, -18 + (frame / 12) % 2 * 5.0), p.c(&"bone"), 2.0)
+		&"wash":
+			p._ellipse(canvas, s + Vector2(14, -3), 14.0, 6.0, p.c(&"water"))
+			canvas.draw_line(s + Vector2(6, -16), s + Vector2(14, -4 + sin(frame * 0.2) * 2.0), skin, 3.0)
+		&"hoop":
+			var a := frame * 0.03 - int(t.get("lag", 0)) * 0.03 + 0.5
+			p._ellipse(canvas, s + Vector2(f * 22.0, -10), 7.0, 10.0, Color(0, 0, 0, 0), false)
+			canvas.draw_arc(s + Vector2(f * 22.0, -10), 8.0, 0.0, TAU, 10, p.c(&"rust"), 2.0)
+		&"dice":
+			if (frame / 40 + t.seed) % 4 == 0:
+				canvas.draw_line(s + Vector2(8, -24), s + Vector2(16, -44 - bob), skin, 3.0)
+		&"fuse":
+			if (frame / 3) % 3 == 0:
+				canvas.draw_circle(s + Vector2(12, -8), 2.5, p.c(&"fire"))
+
+
+## The camp idles over sleeping soldiers, speech bubbles, fireflies, rain and the dusk; drawn over everything.
+func draw_air(canvas: CanvasItem, p: RefCounted) -> void:
+	var runner: WorldRunner = p.runner
+	for k in runner.camps.size():
+		var run: Dictionary = runner.camps[k]
+		if run.state != WorldRunner.Camp.SPAWNED:
+			continue
+		for slot in run.slots:
+			var f := runner.sim.fighters[slot]
+			if not f.dormant or f.status == FighterState.Status.KO:
+				continue
+			var s: Vector2 = p.at(Vector2(f.pos / CombatSim.UNITS_PER_PX))
+			if p._vis(s, 60.0):
+				_idle_glyph(canvas, p, map.camps[k].purpose, s + Vector2(0, -78), slot)
+	for b in bubbles:
+		var s: Vector2 = p.at(b.pos)
+		if not p._vis(s, 60.0):
+			continue
+		var rise: float = (110 - b.ttl) * 0.2 if b.text.length() > 1 else absf(sin(b.ttl * 0.3)) * 8.0
+		var font := ThemeDB.fallback_font
+		var width := font.get_string_size(b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 14.0
+		var rect := Rect2(s + Vector2(-width / 2.0, -rise - 14.0), Vector2(width, 22.0))
+		canvas.draw_rect(rect, Color(p.c(&"bone"), 0.95))
+		canvas.draw_rect(rect, p.c(&"ink"), false, 2.0)
+		canvas.draw_string(font, rect.position + Vector2(7, 16), b.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, p.c(&"ink"))
+	if reduced:
+		return
+	_weather(canvas, p)
+
+
+## The sleeping soldiers' idle, by camp purpose: zzz, steam, dice, sparks.
+func _idle_glyph(canvas: CanvasItem, p: RefCounted, purpose: StringName, at: Vector2, slot: int) -> void:
+	var t := float((frame + slot * 23) % 120) / 120.0
+	match purpose:
+		&"cook":
+			for i in 2:
+				var u := fmod(t + i * 0.5, 1.0)
+				canvas.draw_circle(at + Vector2(sin(u * 6.0) * 5.0 + i * 8.0, -u * 22.0), 3.0 + u * 3.0, Color(p.c(&"smoke"), 0.5 * (1.0 - u)))
+		&"gambling":
+			var roll := (frame / 10 + slot) % 6
+			p._box(canvas, at + Vector2(0, -2), 12.0, 12.0, 4.0, p.c(&"bone"), p.c(&"bone").lightened(0.1))
+			canvas.draw_circle(at + Vector2(0, -8), 1.5 + roll * 0.2, p.c(&"ink"))
+		&"smithy":
+			if (frame / 6 + slot) % 4 == 0:
+				for i in 3:
+					canvas.draw_line(at, at + Vector2((i - 1) * 8.0, -10.0 - i % 2 * 5.0), p.c(&"fire"), 2.0)
+		_:
+			var font := ThemeDB.fallback_font
+			for i in 3:
+				var u := fmod(t + i * 0.33, 1.0)
+				canvas.draw_string(font, at + Vector2(i * 7.0 + 4.0, -u * 26.0), "z", HORIZONTAL_ALIGNMENT_LEFT, -1, 12 + i * 3,
+					Color(p.c(&"bone"), 1.0 - u))
+
+
+## Fireflies at dusk near the player, rain in a rainy seed, and the dusk's warm tint.
+func _weather(canvas: CanvasItem, p: RefCounted) -> void:
+	var hour := dusk_base + 0.12 * sin(frame * 0.0008)
+	var glow := clampf((hour - 0.3) * 2.0, 0.0, 1.0)
+	canvas.draw_rect(Rect2(-20, -20, 1320, 760), Color(p.c(&"dusk"), 0.05 + 0.1 * hour))
+	if glow > 0.05:
+		for i in 14:
+			var base := Vector2(fmod(i * 197.0, 1280.0), fmod(i * 331.0, 620.0) + 60.0)
+			var pos := base + Vector2(sin(frame * 0.013 + i) * 40.0, cos(frame * 0.017 + i * 2.0) * 26.0)
+			var blink := 0.5 + 0.5 * sin(frame * 0.05 + i * 1.7)
+			canvas.draw_circle(pos, 6.0, Color(p.c(&"firefly"), 0.12 * blink * glow))
+			canvas.draw_circle(pos, 1.8, Color(p.c(&"firefly"), 0.9 * blink * glow))
+	if rainy:
+		for i in 60:
+			var x := fmod(i * 97.0 + frame * 6.0, 1340.0) - 30.0
+			var y := fmod(i * 61.0 + frame * 16.0, 780.0) - 30.0
+			canvas.draw_line(Vector2(x, y), Vector2(x - 6.0, y + 16.0), Color(p.c(&"bone"), 0.22), 1.5)

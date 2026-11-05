@@ -1,0 +1,446 @@
+extends Node2D
+## The Open World (docs/design/open-world.md, goblin-lands.md): an outing into a region, the Scrapmoor first. A map the
+## seed made (WorldMap), played in the combat sim by a WorldRunner (camps that come in asleep, wake, give a chest),
+## drawn by WorldPainter with the view-only life of WorldAlive on top. The whole fight kit works, solo. Walk, wake a
+## camp, win, Interact at its chest; Interact at the waypoint (or Esc, Leave) goes home to the courtyard. A fall wakes you at the
+## outpost with the unopened chests of cleared camps lost. XP and the coins you picked up are kept whatever happens;
+## chests are paid into the Armory the moment they open (closing the game loses nothing).
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
+const COURTYARD := "res://scenes/courtyard.tscn"
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
+const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
+const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
+const CourtyardScene := preload("res://scripts/game/courtyard.gd")
+const Painter := preload("res://scripts/game/world_painter.gd")
+const CAMERA_FOLLOW := 0.15
+const MESSAGE_TICKS := 150
+## Ticks of lying down before the party stands up at the outpost.
+const FALL_TICKS := 150
+## Ticks after a use before the next counts, and after the scene opens.
+const USE_COOLDOWN := 20
+## The minimap: top right, its size on screen, and how close counts as seen (pixels).
+const MAP_AT := Vector2(1078, 70)
+const MAP_SIZE := 170.0
+const SEEN_PX := 1700
+static var roster_path := ""
+static var account_path := ""
+
+var open_scene := func(path: String): get_tree().change_scene_to_file(path)
+
+var run: WorldRun
+var map: WorldMap
+var sim: CombatSim
+var runner: WorldRunner
+var painter: Painter
+var alive: WorldAlive
+var view: ArenaView
+var roster: CharacterRoster
+var account: AccountChest
+var character: CharacterSheet
+var bindings := InputBindings.new()
+var touch: TouchControls
+var menu: CourtyardMenu
+var xp_bar: XpBar
+var me := 0
+var message := ""
+var message_ticks := 0
+## "" while out, "left" once the outing is banked.
+var outcome := ""
+## What the chests opened this outing hold (paid into the Armory as they open), for the summary.
+var loot_total := ChestLoot.new()
+var result_total := {"stored": [], "sold": [], "gold": 0}
+var levels_gained := 0
+var xp_banked := 0
+## Camps, landmarks and the gates seen so far (the minimap shows them), by key.
+var seen := {}
+var _beacon := false
+var _fall_ticks := 0
+var _cooldown := USE_COOLDOWN
+var _overlay := Node2D.new()
+var _font: Font
+var _prompt := ""
+
+
+func _ready() -> void:
+	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
+	TouchControls.fit_screen(get_tree().root)
+	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
+	InputBindings.add_gamepad_ui_buttons()
+	bindings.load_saved()
+	_font = ThemeDB.fallback_font
+	roster = CharacterRoster.new(roster_path)
+	roster.load_saved()
+	account = AccountStore.load_saved(account_path)
+	var slot := CharactersScreen.courtyard_slot
+	character = roster.slots[slot] if slot >= 0 and slot < roster.slots.size() else null
+	if character == null:
+		open_scene.call.call_deferred(COURTYARD)
+		return
+	run = WorldRun.current if WorldRun.current != null else WorldRun.go(character)
+	WorldRun.current = null
+	SoundPlayer.music(run.region.music)
+	view = ArenaView.new()
+	view.bindings = bindings
+	view.tips.enabled = true
+	view.tips.start_run()
+	view.coach.enabled = true
+	view.super_tally.enabled = true
+	view.show_hitboxes = false
+	view.plain_hud = true
+	view.show_opponent = false
+	view.scroll_vertical = true
+	add_child(view)
+	_overlay.draw.connect(_draw_overlay)
+	view.add_child(_overlay)
+	touch = TouchControls.new()
+	touch.bindings = bindings
+	touch.menu_pressed.connect(_back)
+	add_child(touch)
+	menu = CourtyardMenu.new(bindings, "Back to the courtyard", true)
+	menu.sheet = character
+	menu.closed.connect(_on_menu_closed)
+	menu.leave_pressed.connect(func(): finish("left"))
+	add_child(menu)
+	var layer := CanvasLayer.new()
+	layer.layer = 20
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	xp_bar = XpBar.new()
+	layer.add_child(xp_bar)
+	get_tree().set_auto_accept_quit(false)
+	build()
+
+
+func build() -> void:
+	map = run.make_map()
+	var config: SimConfig = CONFIG.duplicate()
+	config.walls = map.wall_rects()
+	config.arena_half_width = map.half_px
+	config.arena_half_height = map.half_px
+	sim = CombatSim.new(config, run.seed_value)
+	sim.cache_stats = true
+	var player := character.to_preset(CATALOG.presets, BASE)
+	# A fallen character stays down until the world stands the party up at the outpost.
+	player.refill_on_ko = false
+	var players: Array[int] = [sim.add_fighter(player, map.spawn, 2)]
+	runner = WorldRunner.new(map, sim, players, character.level)
+	alive = WorldAlive.new(map, ViewSettings.reduced_effects_on())
+	painter = Painter.new(map, view, sim, runner)
+	painter.alive = alive
+	view.sim = sim
+	view.hud_fighter = me
+	view.bounds = map.bounds()
+	view.live_floor = painter.draw_floor
+	view.props = painter.props()
+	view.center_on(sim.fighters[me].pos)
+	view.clear_popups()
+	touch.sim = sim
+	touch.fighter = me
+	touch.visible = touch.wants_visible()
+	_discover()
+	_say("%s. Follow the paths; a banner marks a camp." % map.region.name)
+	var tip := Tips.take(&"world_camp")
+	if tip != "":
+		_say(tip)
+
+
+# --- The tick ---
+
+func _physics_process(_delta: float) -> void:
+	if sim == null or outcome != "":
+		return
+	var state := bindings.poll()
+	if menu.is_open():
+		return
+	if _cooldown > 0:
+		_cooldown -= 1
+	runner.step()
+	sim.step([bindings.sim_input(state)] as Array[SimInput])
+	view.on_step(sim.events)
+	if WeaponMastery.note_events(character, me, sim.events) > 0:
+		_say(WeaponMastery.rank_line(character))
+	_read_events()
+	_prompt = _find_prompt()
+	if state.interact.pressed and _cooldown == 0 and _fall_ticks == 0:
+		_use()
+	alive.update(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
+	_discover()
+	if _fall_ticks > 0:
+		_fall_ticks -= 1
+		if _fall_ticks == 0:
+			_stand_up()
+	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
+		maxi(runner.xp - xp_banked, 0))
+	view.center_on(sim.fighters[me].pos, CAMERA_FOLLOW)
+	if message_ticks > 0:
+		message_ticks -= 1
+	_overlay.queue_redraw()
+
+
+func _read_events() -> void:
+	for e in runner.events:
+		match e.type:
+			"camp_woke":
+				var spots: Array[Vector2] = []
+				for s in runner.camps[e.camp].slots:
+					spots.append(Vector2(sim.fighters[s].pos / CombatSim.UNITS_PER_PX))
+				alive.camp_woke(e.camp, spots)
+				SoundPlayer.sfx(&"jingle_fight")
+				_say("%s camp wakes" % _purpose_name(map.camps[e.camp].purpose))
+			"camp_cleared":
+				SoundPlayer.sfx(&"jingle_round_win")
+				var chest_tip := Tips.take(&"world_chest")
+				_say("Camp cleared. Its chest is ready." if chest_tip == "" else chest_tip)
+			"fell":
+				_fall_ticks = FALL_TICKS
+				SoundPlayer.sfx(&"jingle_defeat")
+				_say("You fell...")
+			"spring":
+				pass
+
+
+func _say(text: String) -> void:
+	message = text
+	message_ticks = MESSAGE_TICKS
+
+
+static func _purpose_name(purpose: StringName) -> String:
+	return {&"cook": "The cook", &"gambling": "The gambling den", &"smithy": "The scrap smithy",
+		&"bomb_shed": "The bomb shed", &"pig_pen": "The pig pen"}.get(purpose, "A")
+
+
+# --- Using things ---
+
+func _find_prompt() -> String:
+	if _fall_ticks > 0 or sim.fighters[me].status == FighterState.Status.KO:
+		return ""
+	if runner.chest_at(me) >= 0:
+		return "open the chest"
+	if runner.near(me, map.waypoint):
+		return "leave for the courtyard"
+	if runner.near(me, map.mast, 140):
+		return "climb the Beacon Mast" if not _beacon else ""
+	if runner.near(me, map.crypt_gate, 160):
+		return "look at the Crypt's mouth"
+	if runner.near(me, map.region_gate, 160):
+		return "look down the road"
+	return ""
+
+
+func _use() -> void:
+	_cooldown = USE_COOLDOWN
+	var chest := runner.chest_at(me)
+	if chest >= 0:
+		_open_chest(chest)
+	elif runner.near(me, map.waypoint):
+		finish("left")
+	elif runner.near(me, map.mast, 140) and not _beacon:
+		_beacon = true
+		for k in map.camps.size():
+			seen["camp%d" % k] = true
+		SoundPlayer.sfx(&"gate_open")
+		_say("From the top of the Mast you can see every camp on the moor.")
+	elif runner.near(me, map.crypt_gate, 160):
+		_say("The Crypt's mouth. Its floors are fought through the Gatekeeper's door in the courtyard.")
+	elif runner.near(me, map.region_gate, 160):
+		_say("The road north is shut for now. The Graveyard lands are not open yet.")
+
+
+## Rolls a camp's chest, pays it into the Armory at once and remembers it for the summary.
+func _open_chest(k: int) -> void:
+	if not runner.open_chest(k):
+		return
+	var camp: Dictionary = map.camps[k]
+	var loot := WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
+		run.seed_value, k, camp.fighter, character.fighter_stats())
+	var result := account.receive(loot, CHEST_CONFIG)
+	AccountStore.save(account, account_path)
+	WorldLoot.add(loot_total, loot)
+	result_total.stored.append_array(result.stored)
+	result_total.sold.append_array(result.sold)
+	result_total.gold += int(result.gold)
+	character.bump_quest("world_chests")
+	roster.save()
+	SoundPlayer.sfx(&"potion_pickup")
+	var parts: Array[String] = []
+	if not loot.gear.is_empty():
+		parts.append("%d piece%s of gear" % [loot.gear.size(), "" if loot.gear.size() == 1 else "s"])
+	var jewels := 0
+	for n in loot.jewels:
+		jewels += n
+	if jewels > 0:
+		parts.append("%d jewel%s" % [jewels, "" if jewels == 1 else "s"])
+	parts.append("%d gold" % loot.gold)
+	_say("Chest: " + ", ".join(parts))
+
+
+func _stand_up() -> void:
+	var lost := runner.lose_unopened_chests()
+	runner.respawn_party()
+	view.center_on(sim.fighters[me].pos)
+	_say("You wake at the outpost." + (" The chest%s you left behind %s gone." % ["s" if lost > 1 else "", "are" if lost > 1 else "is"] if lost > 0 else ""))
+
+
+func _discover() -> void:
+	var p := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
+	for k in map.camps.size():
+		_see("camp%d" % k, map.camps[k].center, p)
+	_see("mast", map.mast, p)
+	_see("spring", map.spring, p)
+	_see("crypt", map.crypt_gate, p)
+	_see("gate", map.region_gate, p)
+
+
+func _see(key: String, at: Vector2i, p: Vector2i) -> void:
+	if seen.has(key):
+		return
+	var d := at - p
+	if d.x * d.x + d.y * d.y <= SEEN_PX * SEEN_PX:
+		seen[key] = true
+
+
+# --- Leaving ---
+
+func _back() -> void:
+	if menu != null and not menu.is_open() and outcome == "":
+		touch.release_all()
+		touch.visible = false
+		menu.open()
+
+
+func _on_menu_closed() -> void:
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+
+
+func _input(event: InputEvent) -> void:
+	if character == null or outcome != "":
+		return
+	if ((event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_ESCAPE)
+			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START)):
+		get_viewport().set_input_as_handled()
+		_back()
+
+
+func _exit_tree() -> void:
+	get_tree().set_auto_accept_quit(true)
+
+
+## Closing the window or the tab banks the outing.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		if sim != null and outcome == "":
+			finish("left", false)
+		if what == NOTIFICATION_WM_CLOSE_REQUEST:
+			get_tree().quit()
+
+
+## The outing is over: its XP and the coins picked up go to the character and the account, the chests (already paid)
+## are summed up for the courtyard (RunLoot), and the courtyard opens with the character at the Open World gate.
+func finish(result: String, go_home := true) -> void:
+	if outcome != "":
+		return
+	outcome = result
+	touch.visible = false
+	touch.release_all()
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	xp_banked = runner.xp
+	levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
+	account.gold += sim.gold
+	AccountStore.save(account, account_path)
+	character.bump_quest("world_outings")
+	character.note_quest("world_camps_cleared", runner.cleared_count())
+	view.super_tally.save_into(character)
+	roster.save()
+	loot_total.gold += sim.gold
+	result_total.gold += sim.gold
+	var note := "The Scrapmoor: %d of %d camps cleared, %d kills." % [runner.cleared_count(), map.camps.size(), runner.kills]
+	if not runner.chests_opened.is_empty() or sim.gold > 0 or xp_banked > 0:
+		var lesson := view.coach.lesson() if ViewSettings.hints_enabled() else ""
+		if runner.chests_opened.is_empty():
+			RunLoot.push_none("The Open World", sim.gold, xp_banked, levels_gained, note, lesson)
+		else:
+			RunLoot.push("The Open World", loot_total, result_total, xp_banked, levels_gained, note, lesson)
+	if go_home:
+		get_tree().paused = false
+		CourtyardScene.arrive_at = &"open_world"
+		open_scene.call(COURTYARD)
+
+
+# --- Drawing ---
+
+func _draw_overlay() -> void:
+	if sim == null:
+		return
+	_draw_minimap()
+	_overlay.draw_string(_font, Vector2(1078, 36), map.region.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, STYLE.grace)
+	_overlay.draw_string(_font, Vector2(1078, 56), "Monsters level %d   Camps %d/%d" % [map.monster_level, runner.cleared_count(), map.camps.size()],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(STYLE.bone, 0.8))
+	_overlay.draw_string(_font, Vector2(24, 36), "Kills %d   Gold %d" % [runner.kills, sim.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
+	touch.interact_name = ""
+	if _prompt != "":
+		_bubble(Vector2(640, 640), "%s: %s" % [bindings.use_names(), _prompt], STYLE.grace)
+		touch.interact_name = "Use"
+	if _fall_ticks > 0:
+		_bubble(Vector2(640, 330), "You fell...", STYLE.health.lightened(0.2))
+	if message_ticks > 0:
+		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
+		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
+	var size := 18
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	var rect := Rect2(center - Vector2(width / 2.0 + 14, 22), Vector2(width + 28, 34))
+	_overlay.draw_rect(rect, Color(STYLE.ink, 0.85 * alpha))
+	_overlay.draw_rect(rect, Color(STYLE.grace_dark, alpha), false, 2.0)
+	_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+## The minimap: the map's ground in coarse squares, what has been seen, the outpost and the player.
+func _draw_minimap() -> void:
+	var k := MAP_SIZE / float(map.half_px * 2)
+	var box := Rect2(MAP_AT, Vector2(MAP_SIZE, MAP_SIZE))
+	_overlay.draw_rect(box.grow(3), Color(STYLE.ink, 0.85))
+	var n := map.ground.size()
+	var cell := MAP_SIZE / n
+	for r in n:
+		for c in n:
+			_overlay.draw_rect(Rect2(MAP_AT + Vector2(c, r) * cell, Vector2(cell + 0.5, cell + 0.5)), map.region.color(map.ground[r][c]).darkened(0.1))
+	_overlay.draw_rect(box.grow(3), STYLE.grace_dark, false, 2.0)
+	_dot(map.outpost, STYLE.bone, 4.0, k)
+	if seen.has("mast"):
+		_dot(map.mast, map.region.color(&"gold"), 3.0, k)
+	if seen.has("spring"):
+		_dot(map.spring, STYLE.mana, 3.0, k)
+	if seen.has("crypt"):
+		_dot(map.crypt_gate, STYLE.bone.darkened(0.3), 3.0, k)
+	if seen.has("gate"):
+		_dot(map.region_gate, STYLE.bone.darkened(0.3), 3.0, k)
+	for i in map.camps.size():
+		if not seen.has("camp%d" % i):
+			continue
+		var state: int = runner.camps[i].state
+		var col := STYLE.health.lightened(0.2) if state != WorldRunner.Camp.CLEARED else STYLE.grace.darkened(0.2)
+		if runner.camps[i].chest == WorldRunner.Chest.READY:
+			col = STYLE.grace
+		_dot(map.camps[i].center, col, 4.0, k, true)
+	var me_px := Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
+	_overlay.draw_circle(MAP_AT + (me_px + Vector2(map.half_px, map.half_px)) * k, 3.5, STYLE.grace_pale)
+
+
+func _dot(p: Vector2i, color: Color, radius: float, k: float, square := false) -> void:
+	var at := MAP_AT + (Vector2(p) + Vector2(map.half_px, map.half_px)) * k
+	if square:
+		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), color)
+		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), STYLE.ink, false, 1.0)
+	else:
+		_overlay.draw_circle(at, radius, color)

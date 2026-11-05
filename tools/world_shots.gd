@@ -1,0 +1,69 @@
+extends SceneTree
+## Screenshots of the Open World. Needs a display (not --headless):
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [seed=N] [ticks=N] [size=WxH]
+## `place` is outpost, camp0 .. camp4 (the camp, woken or asleep as it is), mast, spring, crypt, gate, or x,y (map pixels).
+
+const WorldScene := preload("res://scripts/game/world.gd")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const SAVE := "user://world_shots_roster.json"
+const ACCOUNT := "user://world_shots_account.json"
+
+var _place := "outpost"
+var _out := "world.png"
+var _seed := 7
+var _ticks := 90
+var _size := Vector2i(1280, 720)
+var _scene: Node
+var _frames := 0
+
+
+func _initialize() -> void:
+	var user := OS.get_cmdline_user_args()
+	_place = user[0] if user.size() > 0 else _place
+	_out = user[1] if user.size() > 1 else _out
+	for a in user.slice(2):
+		var kv := a.split("=", true, 1)
+		match kv[0]:
+			"seed": _seed = int(kv[1])
+			"ticks": _ticks = int(kv[1])
+			"size":
+				var wh := kv[1].split("x")
+				_size = Vector2i(int(wh[0]), int(wh[1]))
+	var roster := CharacterRoster.new(SAVE)
+	var c := SurvivorCards.sample_character(&"barbarian", 3)
+	roster.slots[0] = c
+	roster.save()
+	Screen.courtyard_slot = 0
+	WorldScene.roster_path = SAVE
+	WorldScene.account_path = ACCOUNT
+	AutoSettings.mark_asked()
+	DisplayServer.window_set_size(_size)
+	get_root().size = _size
+	WorldRun.current = WorldRun.new(WorldRun.REGIONS[0], _seed, 3)
+	_scene = load("res://scenes/world.tscn").instantiate()
+	get_root().add_child(_scene)
+
+
+func _spot() -> Vector2i:
+	var m: WorldMap = _scene.map
+	match _place:
+		"outpost": return m.outpost + Vector2i(0, -40)
+		"mast": return m.mast + Vector2i(0, 120)
+		"spring": return m.spring + Vector2i(0, 140)
+		"crypt": return m.crypt_gate + Vector2i(0, 160)
+		"gate": return m.region_gate + Vector2i(0, 160)
+	if _place.begins_with("camp"):
+		return m.camps[int(_place.trim_prefix("camp"))].center + Vector2i(0, 420)
+	var xy := _place.split(",")
+	return Vector2i(int(xy[0]), int(xy[1]))
+
+
+func _process(_delta: float) -> bool:
+	_frames += 1
+	if _frames == 3:
+		_scene.sim.fighters[0].pos = _spot() * CombatSim.UNITS_PER_PX
+		_scene.view.center_on(_scene.sim.fighters[0].pos)
+	if _frames == 3 + _ticks:
+		get_root().get_texture().get_image().save_png(_out)
+		quit()
+	return false

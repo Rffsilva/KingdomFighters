@@ -1,0 +1,168 @@
+extends SceneTree
+## Headless tests for the Open World scene (world.gd) and the gate that opens it: the outing starts with the picked
+## character at the outpost, a long walk plays without errors, a camp woken and cleared gives a chest the scene
+## pays into the Armory at once, a fall stands the character up at the outpost with the unopened chest lost,
+## leaving banks XP and gold and queues the loot summary, the view-only life stays within its cap and does
+## not touch the sim, and the courtyard's gate starts the outing for a character who has earned it. Run with:
+##   godot --headless --path . --script res://tests/test_world_scene.gd
+
+const WorldScene := preload("res://scripts/game/world.gd")
+const Screen := preload("res://scripts/game/characters_screen.gd")
+const TEST_SAVE := "user://test_world.json"
+const TEST_ACCOUNT := "user://test_world_account.json"
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _run() -> void:
+	_scene()
+	_alive_layer()
+	_gate()
+	if _failures.is_empty():
+		print("test_world_scene: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: " + f)
+		quit(1)
+
+
+func _scene() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var hero := SurvivorCards.sample_character(&"barbarian", 3)
+	roster.slots[0] = hero
+	roster.save()
+	WorldScene.roster_path = TEST_SAVE
+	WorldScene.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	WorldRun.current = WorldRun.go(hero)
+	var scene: Node = load("res://scenes/world.tscn").instantiate()
+	var opened := []
+	scene.open_scene = func(path): opened.append(path)
+	root.add_child(scene)
+	_check(scene.sim != null and scene.map.camps.size() == 5, "the outing starts with its map")
+	_check(WorldRun.current == null, "the outing is taken from the gate")
+	var spawn: Vector2i = scene.map.spawn
+	_check(scene.sim.fighters[0].pos / CombatSim.UNITS_PER_PX == spawn, "the character stands at the outpost")
+	for n in 120:
+		scene._physics_process(0.0)
+	# Wake and clear camp 0, then open its chest.
+	var runner: WorldRunner = scene.runner
+	var camp: Dictionary = scene.map.camps[0]
+	scene.sim.fighters[0].pos = (camp.center + Vector2i(0, 1300)) * CombatSim.UNITS_PER_PX
+	for n in 40:
+		scene._physics_process(0.0)
+	_check(runner.camps[0].state == WorldRunner.Camp.SPAWNED, "walking near spawns the camp")
+	for s in runner.camps[0].slots:
+		scene.sim.fighters[s].health_milli = 0
+		scene.sim.fighters[s].status = FighterState.Status.KO
+	for n in 5:
+		scene._physics_process(0.0)
+	_check(runner.camps[0].chest == WorldRunner.Chest.READY, "the cleared camp's chest is ready")
+	scene.sim.fighters[0].pos = camp.chest * CombatSim.UNITS_PER_PX
+	scene._physics_process(0.0)
+	_check(scene._prompt == "open the chest", "the chest offers to be opened")
+	var gold_before: int = scene.account.gold
+	var pieces_before: int = scene.account.pieces.size()
+	scene._open_chest(0)
+	_check(runner.camps[0].chest == WorldRunner.Chest.OPENED, "the chest opens")
+	_check(scene.account.gold > gold_before or scene.account.pieces.size() > pieces_before, "its loot is paid into the account at once")
+	_check(scene.loot_total.gold > 0, "and remembered for the summary")
+	# Camp 1 cleared but its chest left: a fall loses it.
+	scene.sim.fighters[0].pos = (scene.map.camps[1].center + Vector2i(0, 1300)) * CombatSim.UNITS_PER_PX
+	for n in 40:
+		scene._physics_process(0.0)
+	for s in runner.camps[1].slots:
+		scene.sim.fighters[s].health_milli = 0
+		scene.sim.fighters[s].status = FighterState.Status.KO
+	for n in 5:
+		scene._physics_process(0.0)
+	scene.sim.fighters[0].status = FighterState.Status.KO
+	for n in WorldScene.FALL_TICKS + 20:
+		scene._physics_process(0.0)
+	_check(runner.camps[1].chest == WorldRunner.Chest.LOST, "a fall loses the unopened chest")
+	_check(scene.sim.fighters[0].status != FighterState.Status.KO and not runner.failed, "and the character stands up")
+	_check(scene.sim.fighters[0].pos / CombatSim.UNITS_PER_PX == spawn + Vector2i.ZERO or
+		(scene.sim.fighters[0].pos / CombatSim.UNITS_PER_PX - spawn).length() < 400.0, "at the outpost")
+	# Leave: XP and the coins are banked, the summary queued.
+	scene.sim.gold = 37
+	runner.xp = 400
+	scene.finish("left")
+	_check(scene.outcome == "left", "leaving ends the outing")
+	var saved := CharacterRoster.new(TEST_SAVE)
+	saved.load_saved()
+	var after: CharacterSheet = saved.slots[0]
+	_check(after.level > hero.level or after.xp > hero.xp, "the outing's XP goes to the character")
+	_check(int(after.quest_flags.get("world_outings", 0)) == 1, "the outing is counted")
+	_check(RunLoot.pending.size() == 1 and RunLoot.pending[0].source == "The Open World", "the loot summary is queued for the courtyard")
+	_check(opened.has(WorldScene.COURTYARD), "leaving goes back to the courtyard")
+	_check(WorldScene.CourtyardScene.arrive_at == &"open_world", "at the Open World gate")
+	WorldScene.CourtyardScene.arrive_at = &""
+	RunLoot.pending.clear()
+	scene.queue_free()
+	for p in [TEST_SAVE, TEST_ACCOUNT]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
+	WorldScene.roster_path = ""
+	WorldScene.account_path = ""
+	Screen.courtyard_slot = -1
+
+
+## The life layer: capped, deterministic from the seed, and it never writes the sim.
+func _alive_layer() -> void:
+	var region: WorldRegion = load("res://data/world/regions/scrapmoor.tres")
+	var map := WorldGenerator.generate(region, 21, 1, 3)
+	var a := WorldAlive.new(map)
+	var b := WorldAlive.new(map)
+	_check(a.things.size() > 40 and a.things.size() == b.things.size(), "the moor is full of life, the same for one seed")
+	var kinds := {}
+	for t in a.things:
+		kinds[t.kind] = true
+	for k in [&"frog", &"fly", &"rat", &"goblin", &"pig"]:
+		_check(kinds.has(k), "there are %s" % k)
+	var most := 0
+	for step in 300:
+		var at := Vector2(map.outpost) + Vector2(step * 8.0, -step * 4.0)
+		a.update(at, step)
+		most = maxi(most, a._active.size())
+	_check(most <= WorldAlive.CAP, "at most %d things at once (%d)" % [WorldAlive.CAP, most])
+	var small := WorldAlive.new(map, true)
+	small.update(Vector2(map.outpost), 1)
+	_check(small._active.size() <= WorldAlive.CAP_REDUCED, "Reduced effects keeps fewer")
+	# A civilian by the outpost runs for its tent when the player comes close, and comes back.
+	var c := WorldAlive.new(map)
+	var kid := {}
+	for t in c.things:
+		if t.kind == &"goblin" and t.get("kid", false):
+			kid = t
+			break
+	c.update(kid.pos + Vector2(100, 0), 10)
+	_check(kid.state == &"flee", "a civilian flees from a player who comes close")
+	for i in 400:
+		c.update(kid.pos + Vector2(100, 0), 11 + i)
+		if kid.state == &"hidden":
+			break
+	_check(kid.state == &"hidden", "and hides in its tent")
+	for i in WorldAlive.BACK_TICKS + 400:
+		c.update(kid.home + Vector2(800, 0), 500 + i)
+	_check(kid.state == &"idle", "then comes back once the player is far off")
+
+
+## The gate: shut to a new character until the first loot or level 3, then it starts the outing.
+func _gate() -> void:
+	var fresh := CharacterSheet.new()
+	_check(not StopReveal.is_open(&"open_world", fresh), "the road is closed to a new character")
+	fresh.level = 3
+	_check(StopReveal.is_open(&"open_world", fresh), "and opens at level 3")
+	var run := WorldRun.go(fresh)
+	_check(run.region.id == &"scrapmoor" and run.monster_level == 3, "Go picks the Scrapmoor at the character's level")
+	fresh.level = 20
+	_check(WorldRun.go(fresh).monster_level == 5, "the monsters' level stays in the region's band")

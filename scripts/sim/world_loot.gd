@@ -1,0 +1,31 @@
+class_name WorldLoot
+extends RefCounted
+## What a camp's chest holds in the Open World (docs/design/goblin-lands.md, section 6): a share of a dungeon chest,
+## so a camp is worth a short fight, not a floor. Gear from the same roller (a Fighter's camp two pieces), a
+## jewel rolled from the dungeon's weights with Upgrade and Shuffle at double weight, and a share of the gold.
+## The chests of an outing are added together and paid when the party leaves. Numbers Proposed.
+
+
+static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
+		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null) -> ChestLoot:
+	var rolled := ChestRoller.roll(config, pool, level, 0, archetype, seed_value, camp, false, stats)
+	var loot := ChestLoot.new()
+	var pieces := region.fighter_chest_gear if fighter_camp else region.chest_gear
+	for i in mini(pieces, rolled.gear.size()):
+		loot.gear.append(rolled.gear[i])
+	var weights := ChestConfig.as_weights(config.jewel_row(level))
+	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
+		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100
+	var rng := DungeonRng.new(seed_value * 53 + camp * 7919 + 11)
+	for i in region.chest_jewels:
+		loot.jewels[rng.pick_weighted(weights)] += 1
+	loot.gold = rolled.gold * region.chest_gold_percent / 100
+	return loot
+
+
+## `b` added to `a`.
+static func add(a: ChestLoot, b: ChestLoot) -> void:
+	a.gear.append_array(b.gear)
+	for i in a.jewels.size():
+		a.jewels[i] += b.jewels[i]
+	a.gold += b.gold

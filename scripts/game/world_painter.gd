@@ -1,0 +1,446 @@
+extends RefCounted
+## Draws the Open World (WorldMap) around the fighters, "muddy comic": the ground in
+## patches of moss, mud, water, reeds, rocks and midden, tile by tile on screen only,
+## and the obstacles, camps, landmarks and gates as props drawn in depth order with the
+## fighters, flat shaded with thick dark outlines. Everything here is art: what is
+## solid is the map, and the motion (sway, flames, steam) is a function of the sim tick,
+## never of sim state. The colors are the region's palette (data).
+
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+const TILE := 128
+const MARGIN := 120.0
+const OUTLINE := 2.0
+
+var map: WorldMap
+var region: WorldRegion
+var view: ArenaView
+var sim: CombatSim
+var runner: WorldRunner
+## The life layer (WorldAlive), drawn with the props.
+var alive: RefCounted
+## Landmarks and camps the party has seen (the minimap shows them).
+var tick_now := 0
+
+
+func _init(world: WorldMap, arena_view: ArenaView, game_sim: CombatSim, world_runner: WorldRunner) -> void:
+	map = world
+	region = world.region
+	view = arena_view
+	sim = game_sim
+	runner = world_runner
+
+
+func c(key: StringName) -> Color:
+	return region.color(key)
+
+
+## World pixels to screen.
+func at(p: Vector2) -> Vector2:
+	return view.to_screen(Vector2i(p) * CombatSim.UNITS_PER_PX)
+
+
+func _vis(s: Vector2, m := MARGIN) -> bool:
+	return s.x > -m and s.x < 1280.0 + m and s.y > -m - 160.0 and s.y < 720.0 + m + 60.0
+
+
+## A screen point to world pixels (the inverse of `at`).
+func _to_world(p: Vector2) -> Vector2:
+	var q := p + view.camera - ArenaView.ARENA_CENTER
+	return Vector2(q.x, q.y / ArenaView.Y_SCALE)
+
+
+# --- The ground ---
+
+func draw_floor(canvas: CanvasItem) -> void:
+	tick_now = sim.tick
+	canvas.draw_rect(Rect2(-MARGIN, -MARGIN - 200.0, 1280.0 + 2.0 * MARGIN, 1200.0), c(&"void"))
+	var half := map.half_px
+	var tl := _to_world(Vector2(-TILE, -TILE))
+	var br := _to_world(Vector2(1280.0 + TILE, 720.0 + TILE))
+	var t0 := Vector2i((tl / TILE).floor()).clamp(Vector2i(-half / TILE, -half / TILE), Vector2i(half / TILE, half / TILE))
+	var t1 := Vector2i((br / TILE).ceil()).clamp(Vector2i(-half / TILE, -half / TILE), Vector2i(half / TILE, half / TILE))
+	for y in range(t0.y, t1.y):
+		for x in range(t0.x, t1.x):
+			var kind := map.ground_at(Vector2i(x * TILE + TILE / 2, y * TILE + TILE / 2))
+			var base := c(kind)
+			var jitter := float(absi(x * 73856093 ^ y * 19349663) % 7) / 7.0
+			base = base.lightened(jitter * 0.12) if jitter > 0.5 else base.darkened((0.5 - jitter) * 0.18)
+			var top := at(Vector2(x * TILE, y * TILE))
+			var rect := Rect2(top, Vector2(TILE, TILE * ArenaView.Y_SCALE))
+			_facet_tile(canvas, rect, base, x, y)
+			if kind == &"water":
+				_shimmer(canvas, rect, x, y)
+			elif kind == &"mud" and (absi(x * 31 + y * 17) % 5) == 0:
+				_bubble(canvas, rect, x, y)
+	_draw_paths(canvas)
+
+
+## A ground tile as two flat triangles of slightly different light (low poly), no outline.
+func _facet_tile(canvas: CanvasItem, rect: Rect2, base: Color, x: int, y: int) -> void:
+	var h := absi(x * 83492791 ^ y * 38299673)
+	var lo := base.darkened(0.06 + 0.04 * float(h % 3))
+	var hi := base.lightened(0.04 + 0.03 * float((h >> 3) % 3))
+	var p := rect.position
+	var q := rect.end
+	var flip := (h >> 5) % 2 == 0
+	var a := Vector2(p.x, p.y)
+	var b := Vector2(q.x, p.y)
+	var c2 := Vector2(q.x, q.y)
+	var d := Vector2(p.x, q.y)
+	if flip:
+		canvas.draw_colored_polygon(PackedVector2Array([a, b, c2]), hi)
+		canvas.draw_colored_polygon(PackedVector2Array([a, c2, d]), lo)
+	else:
+		canvas.draw_colored_polygon(PackedVector2Array([a, b, d]), hi)
+		canvas.draw_colored_polygon(PackedVector2Array([b, c2, d]), lo)
+	# A speck of something growing, in the tile's own grass.
+	if h % 5 == 0:
+		var at_p := p + Vector2(float(h % 97) / 97.0, float((h >> 7) % 89) / 89.0) * rect.size
+		canvas.draw_colored_polygon(PackedVector2Array([at_p + Vector2(-3, 0), at_p + Vector2(3, 0), at_p + Vector2(0, -9)]), base.lightened(0.2))
+
+
+## Pale ripples on water, sliding with the tick.
+func _shimmer(canvas: CanvasItem, rect: Rect2, x: int, y: int) -> void:
+	var phase := float(tick_now) * 0.03 + x * 1.7 + y * 0.9
+	for k in 2:
+		var o := sin(phase + k * 2.1)
+		var a := rect.position + Vector2(rect.size.x * (0.2 + 0.3 * k) + o * 8.0, rect.size.y * (0.35 + 0.3 * k))
+		canvas.draw_line(a, a + Vector2(26.0, 0), Color(c(&"bone"), 0.25 + 0.15 * o), 2.0)
+
+
+## A mud bubble that grows and pops.
+func _bubble(canvas: CanvasItem, rect: Rect2, x: int, y: int) -> void:
+	var t := (tick_now + x * 40 + y * 70) % 180
+	if t > 40:
+		return
+	var r := 2.0 + float(t) * 0.15
+	var p := rect.position + rect.size * 0.5
+	canvas.draw_arc(p, r, 0.0, TAU, 10, Color(c(&"mud").lightened(0.35), 0.8 - float(t) / 50.0), 2.0)
+
+
+## Trodden paths: pale earth strips from the outpost to every camp and landmark.
+func _draw_paths(canvas: CanvasItem) -> void:
+	var col := Color(c(&"hide").lightened(0.1), 0.55)
+	for p in [map.mast, map.crypt_gate, map.region_gate]:
+		_path(canvas, map.waypoint, p, col)
+	for camp in map.camps:
+		_path(canvas, map.waypoint, camp.center, col)
+
+
+func _path(canvas: CanvasItem, a: Vector2i, b: Vector2i, col: Color) -> void:
+	var steps := maxi(absi(b.x - a.x), absi(b.y - a.y)) / 70
+	var last := Vector2.ZERO
+	for i in range(steps + 1):
+		var p := Vector2(a).lerp(Vector2(b), float(i) / maxf(steps, 1.0))
+		# A gentle, fixed wobble so a path is not ruler straight.
+		p += Vector2(sin(i * 0.5 + a.x * 0.01) * 40.0, cos(i * 0.4 + a.y * 0.01) * 24.0)
+		var s := at(p)
+		if _vis(s, 90.0) and i > 0:
+			canvas.draw_line(last, s, col, 26.0)
+		last = s
+
+
+# --- Props, in depth order ---
+
+func props() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for o in map.obstacles:
+		var r: Rect2i = o.rect
+		out.append({"y": r.end.y * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_obstacle(canvas, o)})
+	for d in map.decor:
+		var pos: Vector2i = d.pos
+		out.append({"y": (pos.y + 20) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_decor(canvas, d)})
+	for k in map.camps.size():
+		var camp: Dictionary = map.camps[k]
+		var chest: Vector2i = camp.chest
+		out.append({"y": (chest.y + 14) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_chest(canvas, k)})
+	var marks := [[&"mast", map.mast], [&"spring", map.spring], [&"crypt", map.crypt_gate], [&"gate", map.region_gate]]
+	for m in marks:
+		var pos: Vector2i = m[1]
+		var kind: StringName = m[0]
+		out.append({"y": (pos.y + 30) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_landmark(canvas, kind, pos)})
+	if alive != null:
+		out.append_array(alive.props(self))
+		out.append({"y": 1 << 30, "draw": func(canvas): alive.draw_air(canvas, self)})
+	return out
+
+
+func _poly(canvas: CanvasItem, pts: Array, fill: Color, line := true) -> void:
+	var packed := PackedVector2Array(pts)
+	canvas.draw_colored_polygon(packed, fill)
+	if line:
+		var closed := packed.duplicate()
+		closed.append(packed[0])
+		canvas.draw_polyline(closed, c(&"ink"), OUTLINE)
+
+
+func _ellipse(canvas: CanvasItem, center: Vector2, rx: float, ry: float, fill: Color, line := true) -> void:
+	var pts: Array = []
+	for i in 10:
+		var a := TAU * i / 10.0
+		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+	_poly(canvas, pts, fill, line)
+
+
+## A box seen from the front and above: `base` is the middle of its footprint's front edge.
+func _box(canvas: CanvasItem, base: Vector2, w: float, h: float, d: float, front: Color, top: Color) -> void:
+	_poly(canvas, [base + Vector2(-w / 2, 0), base + Vector2(w / 2, 0), base + Vector2(w / 2, -h), base + Vector2(-w / 2, -h)], front)
+	_poly(canvas, [base + Vector2(-w / 2, -h), base + Vector2(w / 2, -h), base + Vector2(w / 2 - d / 2, -h - d), base + Vector2(-w / 2 + d / 2, -h - d)], top)
+
+
+func _shadow(canvas: CanvasItem, s: Vector2, rx: float) -> void:
+	_ellipse(canvas, s + Vector2(0, 3), rx, rx * 0.35, Color(c(&"ink"), 0.28), false)
+
+
+func _draw_obstacle(canvas: CanvasItem, o: Dictionary) -> void:
+	var r: Rect2i = o.rect
+	var a := at(Vector2(r.position))
+	var z := at(Vector2(r.end))
+	if not _vis(a, 200.0) and not _vis(z, 200.0):
+		return
+	var kind: StringName = o.kind
+	match kind:
+		&"reeds":
+			var n := maxi(int((z.x - a.x) / 9.0), 3)
+			for i in n:
+				var x := a.x + (z.x - a.x) * (float(i) + 0.5) / n
+				var base := Vector2(x, lerpf(a.y, z.y, 0.35 + 0.6 * float((i * 7) % 5) / 5.0))
+				var sway := sin(tick_now * 0.04 + i * 1.3) * 5.0
+				var tall := 46.0 + float((i * 13) % 9) * 3.0
+				_poly(canvas, [base + Vector2(-4, 0), base + Vector2(4, 0), base + Vector2(sway, -tall)], c(&"reeds").darkened(0.15 + 0.05 * (i % 3)))
+				if i % 4 == 0:
+					_ellipse(canvas, base + Vector2(sway, -tall + 4.0), 3.0, 8.0, c(&"hide_dark"), false)
+		&"wagon":
+			var mid := Vector2((a.x + z.x) / 2.0, z.y)
+			var w := z.x - a.x
+			_shadow(canvas, mid, w * 0.55)
+			_box(canvas, mid, w, 34.0, (z.y - a.y) * 0.8, c(&"wood"), c(&"wood_dark"))
+			for sx in [-0.3, 0.3]:
+				_ellipse(canvas, mid + Vector2(w * sx, -4.0), 14.0, 15.0, c(&"wood_dark"))
+				canvas.draw_line(mid + Vector2(w * sx, -4.0), mid + Vector2(w * sx + 9.0, -14.0), c(&"ink"), 2.0)
+			_poly(canvas, [mid + Vector2(-w * 0.45, -36), mid + Vector2(-w * 0.1, -58), mid + Vector2(w * 0.3, -40)], c(&"hide"))
+		&"crates":
+			var w := z.x - a.x
+			var cols := maxi(int(w / 52.0), 1)
+			for i in cols:
+				var x := a.x + (i + 0.5) * w / cols
+				var stack := 1 + (i * 5 + int(r.position.x)) % 3
+				for j in stack:
+					var base := Vector2(x + (j % 2) * 4.0, z.y - j * 30.0)
+					_box(canvas, base, 46.0, 30.0, 14.0, c(&"wood").darkened(0.05 * ((i + j) % 3)), c(&"wood").lightened(0.1))
+					canvas.draw_line(base + Vector2(-23, -30), base + Vector2(23, 0), c(&"wood_dark"), 2.0)
+		_:
+			var mid := Vector2((a.x + z.x) / 2.0, z.y)
+			var w := z.x - a.x
+			_shadow(canvas, mid, w * 0.55)
+			_poly(canvas, [mid + Vector2(-w / 2, -22), mid + Vector2(-w * 0.3, 0), mid + Vector2(w * 0.3, 0), mid + Vector2(w / 2, -26)], c(&"wood_dark"))
+			_poly(canvas, [mid + Vector2(-w / 2, -22), mid + Vector2(w / 2, -26), mid + Vector2(w * 0.3, -32), mid + Vector2(-w * 0.3, -30)], c(&"wood"))
+
+
+func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
+	var pos: Vector2i = d.pos
+	var s := at(Vector2(pos))
+	if not _vis(s, 160.0):
+		return
+	var seed_v: int = d.seed
+	var kind: StringName = d.kind
+	match kind:
+		&"reed":
+			for i in 3:
+				var sway := sin(tick_now * 0.05 + seed_v + i) * 4.0
+				_poly(canvas, [s + Vector2(i * 6.0 - 9.0, 0), s + Vector2(i * 6.0 - 5.0, 0), s + Vector2(i * 6.0 - 7.0 + sway, -26.0 - i * 4.0)], c(&"reeds").darkened(0.1 + 0.08 * i), false)
+		&"tuft":
+			for i in 3:
+				_poly(canvas, [s + Vector2(i * 5.0 - 7.0, 0), s + Vector2(i * 5.0 - 3.0, 0), s + Vector2(i * 5.0 - 5.0 + (i - 1) * 3.0, -11.0)], c(&"moss").lightened(0.15), false)
+		&"puddle":
+			_ellipse(canvas, s, 16.0, 6.0, c(&"water").lightened(0.1), false)
+		&"stone":
+			_poly(canvas, [s + Vector2(-9, 0), s + Vector2(-6, -9), s + Vector2(4, -11), s + Vector2(10, 0)], c(&"rocks"))
+		&"junk":
+			_poly(canvas, [s + Vector2(-8, 0), s + Vector2(-5, -8), s + Vector2(6, -6), s + Vector2(9, 0)], c(&"iron") if seed_v % 2 == 0 else c(&"rust"))
+		&"tent":
+			_shadow(canvas, s, 54.0)
+			_poly(canvas, [s + Vector2(-50, 0), s + Vector2(50, 0), s + Vector2(0, -72)], c(&"hide"))
+			_poly(canvas, [s + Vector2(-18, 0), s + Vector2(18, 0), s + Vector2(0, -34)], c(&"ink"), false)
+			_poly(canvas, [s + Vector2(8, -30), s + Vector2(30, -14), s + Vector2(14, -8)], c(&"pennant_b"))
+			canvas.draw_line(s + Vector2(0, -72), s + Vector2(0, -88), c(&"wood_dark"), 3.0)
+			_flag(canvas, s + Vector2(0, -88), seed_v, c(&"pennant_a"))
+		&"fire":
+			_fire(canvas, s, seed_v)
+		&"cauldron":
+			_shadow(canvas, s, 34.0)
+			_fire(canvas, s + Vector2(0, 14), seed_v, 0.5)
+			_ellipse(canvas, s + Vector2(0, -22), 30.0, 24.0, c(&"iron"))
+			_ellipse(canvas, s + Vector2(0, -38), 26.0, 8.0, c(&"goblin").darkened(0.2))
+			var b := (tick_now + seed_v) % 50
+			_ellipse(canvas, s + Vector2(-8 + b * 0.3, -40 - b * 0.12), 4.0, 3.0, Color(c(&"goblin").lightened(0.3), 1.0 - b / 50.0), false)
+		&"rack":
+			_shadow(canvas, s, 40.0)
+			canvas.draw_line(s + Vector2(-34, 0), s + Vector2(-34, -44), c(&"wood_dark"), 4.0)
+			canvas.draw_line(s + Vector2(34, 0), s + Vector2(34, -44), c(&"wood_dark"), 4.0)
+			canvas.draw_line(s + Vector2(-38, -42), s + Vector2(38, -42), c(&"wood"), 5.0)
+			for i in 4:
+				_ellipse(canvas, s + Vector2(-24 + i * 16.0, -28 + sin(tick_now * 0.05 + i) * 1.5), 5.0, 9.0, c(&"goblin").lightened(0.1))
+		&"barrel":
+			_shadow(canvas, s, 30.0)
+			_box(canvas, s + Vector2(0, 6), 44.0, 36.0, 16.0, c(&"wood"), c(&"wood").lightened(0.12))
+			var roll := (tick_now / 14 + seed_v) % 6
+			for i in 2:
+				_box(canvas, s + Vector2(-6 + i * 14.0, -34), 9.0, 9.0, 3.0, c(&"bone"), c(&"bone").lightened(0.1))
+				canvas.draw_circle(s + Vector2(-6 + i * 14.0, -38), 1.5 + (1.0 if roll == i else 0.0), c(&"ink"))
+			_poly(canvas, [s + Vector2(-34, -2), s + Vector2(-26, -2), s + Vector2(-30, -20)], c(&"pennant_b"), false)
+		&"anvil":
+			_shadow(canvas, s, 30.0)
+			_box(canvas, s + Vector2(0, 4), 22.0, 14.0, 8.0, c(&"wood_dark"), c(&"wood"))
+			_poly(canvas, [s + Vector2(-26, -10), s + Vector2(26, -10), s + Vector2(18, -22), s + Vector2(-14, -22)], c(&"iron"))
+			if (tick_now / 7 + seed_v) % 5 == 0:
+				for i in 4:
+					canvas.draw_line(s + Vector2(0, -24), s + Vector2((i - 1.5) * 9.0, -40 - i % 2 * 6.0), c(&"fire"), 2.0)
+		&"bomb_crate":
+			_shadow(canvas, s, 34.0)
+			_box(canvas, s, 54.0, 36.0, 16.0, c(&"wood_dark"), c(&"wood"))
+			for i in 3:
+				_ellipse(canvas, s + Vector2(-14 + i * 14.0, -44), 8.0, 8.0, c(&"iron").darkened(0.3))
+				canvas.draw_line(s + Vector2(-14 + i * 14.0, -52), s + Vector2(-12 + i * 14.0, -60), c(&"hide"), 2.0)
+			if seed_v % 2 == 0:
+				var spark := (tick_now / 4) % 3
+				canvas.draw_circle(s + Vector2(-12, -61 - spark), 2.5, c(&"fire"))
+		&"pen":
+			for i in 14:
+				var a := TAU * i / 14.0
+				var p := s + Vector2(cos(a) * 120.0, sin(a) * 120.0 * ArenaView.Y_SCALE)
+				if i == 3:
+					continue
+				canvas.draw_line(p, p + Vector2(0, -28), c(&"bone").darkened(0.2), 5.0)
+				canvas.draw_line(p, p + Vector2(0, -28), c(&"ink"), 1.0)
+				if i < 13:
+					var q := s + Vector2(cos(TAU * (i + 1) / 14.0) * 120.0, sin(TAU * (i + 1) / 14.0) * 120.0 * ArenaView.Y_SCALE)
+					canvas.draw_line(p + Vector2(0, -18), q + Vector2(0, -18), c(&"wood"), 3.0)
+		&"banner":
+			canvas.draw_line(s, s + Vector2(0, -92), c(&"wood_dark"), 4.0)
+			_flag(canvas, s + Vector2(0, -92), seed_v, c(&"pennant_a") if seed_v % 2 == 0 else c(&"pennant_b"))
+		&"waypoint":
+			_shadow(canvas, s, 24.0)
+			canvas.draw_line(s, s + Vector2(0, -70), c(&"wood_dark"), 6.0)
+			_flag(canvas, s + Vector2(0, -70), seed_v, c(&"gold"))
+			var pulse := 0.5 + 0.5 * sin(tick_now * 0.08)
+			canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+			canvas.draw_arc(Vector2.ZERO, 40.0 + 3.0 * pulse, 0.0, TAU, 28, Color(c(&"gold"), 0.45), 3.0)
+			canvas.draw_set_transform(Vector2.ZERO)
+			_ellipse(canvas, s + Vector2(0, -52), 6.0, 7.0, c(&"fire"))
+		&"board":
+			_shadow(canvas, s, 32.0)
+			canvas.draw_line(s + Vector2(-22, 0), s + Vector2(-22, -58), c(&"wood_dark"), 4.0)
+			canvas.draw_line(s + Vector2(22, 0), s + Vector2(22, -58), c(&"wood_dark"), 4.0)
+			_poly(canvas, [s + Vector2(-34, -62), s + Vector2(34, -62), s + Vector2(34, -26), s + Vector2(-34, -26)], c(&"wood"))
+			for i in 4:
+				_poly(canvas, [s + Vector2(-28 + i * 16.0, -56 + (i % 2) * 14.0), s + Vector2(-18 + i * 16.0, -56 + (i % 2) * 14.0),
+					s + Vector2(-18 + i * 16.0, -44 + (i % 2) * 14.0), s + Vector2(-28 + i * 16.0, -44 + (i % 2) * 14.0)], c(&"bone"), false)
+		&"sign":
+			canvas.draw_line(s, s + Vector2(0, -66), c(&"wood_dark"), 5.0)
+			_poly(canvas, [s + Vector2(-34, -70), s + Vector2(30, -70), s + Vector2(40, -60), s + Vector2(30, -50), s + Vector2(-34, -50)], c(&"wood"))
+			_ellipse(canvas, s + Vector2(-4, -60), 5.0, 5.0, c(&"fire"), false)
+			_glow(canvas, s + Vector2(-4, -60), 60.0, 0.22)
+		&"cart":
+			_shadow(canvas, s, 40.0)
+			_box(canvas, s, 64.0, 26.0, 18.0, c(&"wood"), c(&"wood_dark"))
+			_ellipse(canvas, s + Vector2(-20, -2), 12.0, 12.0, c(&"wood_dark"))
+			_ellipse(canvas, s + Vector2(20, -2), 12.0, 12.0, c(&"wood_dark"))
+			if seed_v % 3 == 0:
+				_poly(canvas, [s + Vector2(-30, -26), s + Vector2(0, -50), s + Vector2(30, -26)], c(&"hide"))
+
+
+## A flag on a pole's tip flapping in the wind.
+func _flag(canvas: CanvasItem, tip: Vector2, seed_v: int, col: Color) -> void:
+	var f := sin(tick_now * 0.12 + seed_v) * 5.0
+	_poly(canvas, [tip, tip + Vector2(26, 4 + f), tip + Vector2(20, 12), tip + Vector2(28, 18 - f), tip + Vector2(0, 16)], col)
+
+
+func _glow(canvas: CanvasItem, s: Vector2, radius: float, strength: float) -> void:
+	var flicker := 0.85 + 0.15 * sin(tick_now * 0.3 + s.x)
+	for i in 3:
+		canvas.draw_circle(s, radius * (1.0 - i * 0.28), Color(c(&"fire"), strength * flicker * 0.4))
+
+
+func _fire(canvas: CanvasItem, s: Vector2, seed_v: int, size := 1.0) -> void:
+	_glow(canvas, s + Vector2(0, -8), 90.0 * size, 0.18)
+	canvas.draw_line(s + Vector2(-14, 0) * size, s + Vector2(14, -4) * size, c(&"wood_dark"), 5.0)
+	canvas.draw_line(s + Vector2(-14, -4) * size, s + Vector2(14, 0) * size, c(&"wood"), 5.0)
+	var f := tick_now * 0.2 + seed_v
+	for i in 3:
+		var h := (22.0 + 6.0 * sin(f + i * 2.0)) * size * (1.0 - absf(i - 1) * 0.25)
+		var x := (i - 1) * 7.0 * size
+		_poly(canvas, [s + Vector2(x - 6 * size, -2), s + Vector2(x + 6 * size, -2), s + Vector2(x + sin(f + i) * 3.0, -h)],
+			c(&"fire_red") if i != 1 else c(&"fire"), false)
+	# Smoke: pale puffs that rise and fade.
+	for i in 3:
+		var t := float((tick_now + seed_v * 5 + i * 40) % 120) / 120.0
+		canvas.draw_circle(s + Vector2(sin(t * 6.0 + i) * 8.0, -26.0 - t * 70.0), 4.0 + t * 7.0, Color(c(&"smoke"), 0.28 * (1.0 - t)))
+
+
+func _draw_chest(canvas: CanvasItem, k: int) -> void:
+	var camp: Dictionary = map.camps[k]
+	var run: Dictionary = runner.camps[k]
+	var s := at(Vector2(camp.chest))
+	if not _vis(s, 100.0):
+		return
+	match run.chest:
+		WorldRunner.Chest.NONE:
+			# Locked in the camp: a banner of its purpose marks it from afar, the chest itself waits in the middle.
+			TerrainArt.draw_chest(canvas, s, false, Color(0.62, 0.62, 0.62, 0.9))
+		WorldRunner.Chest.READY:
+			var pulse := 0.5 + 0.5 * sin(tick_now * 0.12)
+			canvas.draw_set_transform(s + Vector2(0, 4), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+			canvas.draw_arc(Vector2.ZERO, 38.0 + 4.0 * pulse, 0.0, TAU, 28, Color(c(&"gold"), 0.4 + 0.35 * pulse), 3.0)
+			canvas.draw_set_transform(Vector2.ZERO)
+			TerrainArt.draw_chest(canvas, s, false)
+		WorldRunner.Chest.OPENED:
+			TerrainArt.draw_chest(canvas, s, true)
+		_:
+			TerrainArt.draw_chest(canvas, s, true, Color(0.5, 0.5, 0.5, 0.8))
+
+
+func _draw_landmark(canvas: CanvasItem, kind: StringName, pos: Vector2i) -> void:
+	var s := at(Vector2(pos))
+	if not _vis(s, 200.0):
+		return
+	match kind:
+		&"mast":
+			_shadow(canvas, s, 44.0)
+			for sx in [-1.0, 1.0]:
+				canvas.draw_line(s + Vector2(sx * 26.0, 0), s + Vector2(sx * 10.0, -150), c(&"wood_dark"), 6.0)
+			for i in 4:
+				var y := -20.0 - i * 32.0
+				var w := 24.0 - i * 4.0
+				canvas.draw_line(s + Vector2(-w, y), s + Vector2(w, y - 18.0), c(&"wood"), 4.0)
+				canvas.draw_line(s + Vector2(w, y), s + Vector2(-w, y - 18.0), c(&"wood"), 4.0)
+			_box(canvas, s + Vector2(0, -148), 44.0, 8.0, 12.0, c(&"wood"), c(&"wood_dark"))
+			_fire(canvas, s + Vector2(0, -160), 3, 1.2)
+		&"spring":
+			_ellipse(canvas, s, 130.0, 66.0, c(&"rocks").darkened(0.1))
+			_ellipse(canvas, s, 112.0, 54.0, c(&"water").lightened(0.15 + 0.05 * sin(tick_now * 0.05)), false)
+			for i in 3:
+				var t := float((tick_now + i * 50) % 150) / 150.0
+				_ellipse(canvas, s + Vector2((i - 1) * 40.0 + sin(t * 5.0) * 8.0, -t * 90.0), 10.0 + t * 12.0, 6.0 + t * 8.0, Color(c(&"bone"), 0.3 * (1.0 - t)), false)
+			for i in 5:
+				var a := i * 1.3
+				_poly(canvas, [s + Vector2(cos(a) * 128.0 - 8.0, sin(a) * 62.0), s + Vector2(cos(a) * 128.0 + 8.0, sin(a) * 62.0),
+					s + Vector2(cos(a) * 128.0, sin(a) * 62.0 - 14.0)], c(&"rocks"))
+		&"crypt":
+			_shadow(canvas, s, 100.0)
+			_box(canvas, s, 160.0, 110.0, 30.0, c(&"stone").darkened(0.15), c(&"stone"))
+			_poly(canvas, [s + Vector2(-32, 0), s + Vector2(32, 0), s + Vector2(32, -56), s + Vector2(0, -78), s + Vector2(-32, -56)], c(&"ink"))
+			for i in 7:
+				var x := -26.0 + i * 8.7
+				_poly(canvas, [s + Vector2(x, -52 - sin(i * 1.7) * 6.0 - (28 - absf(x) * 0.5)), s + Vector2(x + 4, -52 - (28 - absf(x) * 0.5)),
+					s + Vector2(x + 2, -42 - (28 - absf(x) * 0.5))], c(&"bone"), false)
+			for sx in [-60.0, 60.0]:
+				canvas.draw_line(s + Vector2(sx, -108), s + Vector2(sx, -90), c(&"bone"), 2.0)
+				canvas.draw_circle(s + Vector2(sx, -86), 5.0, c(&"bone"))
+			_poly(canvas, [s + Vector2(-78, -112), s + Vector2(-40, -118), s + Vector2(-60, -92)], c(&"reeds"), false)
+		&"gate":
+			for sx in [-1.0, 1.0]:
+				_poly(canvas, [s + Vector2(sx * 70.0 - 9, 0), s + Vector2(sx * 70.0 + 9, 0), s + Vector2(sx * 78.0 + 6, -120), s + Vector2(sx * 78.0 - 6, -120)], c(&"wood_dark"))
+			_poly(canvas, [s + Vector2(-90, -112), s + Vector2(90, -124), s + Vector2(90, -106), s + Vector2(-90, -96)], c(&"wood"))
+			_poly(canvas, [s + Vector2(-70, -62), s + Vector2(70, -68), s + Vector2(70, -54), s + Vector2(-70, -48)], c(&"wood").darkened(0.1))
+			_flag(canvas, s + Vector2(0, -124), 9, c(&"smoke").darkened(0.3))

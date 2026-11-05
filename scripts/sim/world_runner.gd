@@ -1,0 +1,364 @@
+class_name WorldRunner
+extends RefCounted
+## Plays a WorldMap in a CombatSim (docs/design/open-world.md): a camp's soldiers
+## come into the world, asleep, when a player walks within `spawn_px` of it and
+## are put away again (the camp resets) after `despawn_ticks` with nobody near;
+## a player close to a camp's heart wakes it, and so does a hit on any of its
+## soldiers. A cleared camp stays cleared and its chest can be opened. The Soak
+## Spring heals whoever stands in it. Call `step()` once a tick before
+## CombatSim.step. Integer math only, no engine time. The first build is solo
+## (the runner already keeps lists per player for the Online party, stage 4).
+
+const PLAYER_TEAM := 1
+const MONSTER_TEAM := 2
+const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
+const LOOT: LootConfig = preload("res://data/loot_config.tres")
+## A camp's state.
+enum Camp { ASLEEP, SPAWNED, CLEARED }
+## A camp chest's state.
+enum Chest { NONE, READY, OPENED, LOST }
+## Where a put-away soldier's slot waits, far off the map.
+const PARKED_AT := Vector2i(90000, 90000)
+## Coins a Champion and an Elite drop (a Fighter's are the loot config's).
+const COINS := {&"champion": 1, &"elite": 3}
+const COIN_VALUE_PER_LEVEL := 2
+## How often the camps are looked at, in ticks.
+const LOOK_EVERY := 10
+
+var map: WorldMap
+var theme: DungeonTheme
+var sim: CombatSim
+var players: Array[int] = []
+## Per camp: {state: Camp, chest: Chest, slots: Array[int], far: ticks nobody was near}.
+var camps: Array[Dictionary] = []
+## Fighter slot -> {camp, rank, level, fighter} of the soldier in it.
+var recipes := {}
+## What happened this tick, for the scene: {type: camp_woke | camp_cleared | chest_opened | kill | fell | spring, ...}.
+var events: Array[Dictionary] = []
+var tick := 0
+var kills := 0
+## The camps' chests opened, in order.
+var chests_opened: Array[int] = []
+var fighters_beaten := 0
+## Character XP the kills gave so far.
+var xp := 0
+## Every player is down.
+var failed := false
+var _free: Array[int] = []
+var _counted := {}
+var _base_level := 1
+
+
+func _init(world: WorldMap, game_sim: CombatSim, player_fighters: Array[int], player_level := 1) -> void:
+	map = world
+	theme = load("res://data/dungeons/themes/%s.tres" % world.region.theme)
+	sim = game_sim
+	players = player_fighters.duplicate()
+	_base_level = player_level
+	for p in players:
+		sim.fighters[p].stats.team = PLAYER_TEAM
+	for c in map.camps:
+		camps.append({"state": Camp.ASLEEP, "chest": Chest.NONE, "slots": [], "far": 0})
+
+
+# --- The tick ---
+
+func step() -> void:
+	events.clear()
+	if failed:
+		return
+	if _everyone_down():
+		failed = true
+		events.append({"type": "fell"})
+		return
+	_count_kills()
+	if tick % LOOK_EVERY == 0:
+		for k in camps.size():
+			_look_at(k)
+		_spring()
+	tick += 1
+
+
+func _everyone_down() -> bool:
+	for p in players:
+		if sim.fighters[p].status != FighterState.Status.KO:
+			return false
+	return true
+
+
+## The nearest standing player to `at` (pixels): its distance, squared, -1 with none.
+func _nearest_sq(at: Vector2i) -> int:
+	var best := -1
+	for p in players:
+		var f := sim.fighters[p]
+		if f.status == FighterState.Status.KO:
+			continue
+		var d := f.pos / CombatSim.UNITS_PER_PX - at
+		if absi(d.x) > 6000 or absi(d.y) > 6000:
+			continue
+		var dd := d.x * d.x + d.y * d.y
+		if best < 0 or dd < best:
+			best = dd
+	return best
+
+
+func _within(at: Vector2i, px: int) -> bool:
+	var d := _nearest_sq(at)
+	return d >= 0 and d <= px * px
+
+
+func _look_at(k: int) -> void:
+	var camp: Dictionary = map.camps[k]
+	var run: Dictionary = camps[k]
+	match run.state:
+		Camp.ASLEEP:
+			if _within(camp.center, map.region.spawn_px):
+				_spawn_camp(k)
+		Camp.SPAWNED:
+			_look_at_spawned(k, camp, run)
+
+
+func _look_at_spawned(k: int, camp: Dictionary, run: Dictionary) -> void:
+	var woke := _awake_member(run)
+	if woke < 0 and _within(camp.center, map.region.wake_px):
+		woke = 0
+		var near := _nearest_player(camp.center)
+		for s in run.slots:
+			if _alive(s):
+				sim.fighters[s].dormant = false
+				sim.fighters[s].provoked_by = near
+		events.append({"type": "camp_woke", "camp": k})
+	elif woke >= 0 and _any_dormant(run):
+		# A hit soldier woke: its camp-mates get up with it.
+		var by: int = sim.fighters[woke].provoked_by
+		for s in run.slots:
+			if _alive(s) and sim.fighters[s].dormant:
+				sim.fighters[s].dormant = false
+				sim.fighters[s].provoked_by = by
+		events.append({"type": "camp_woke", "camp": k})
+	if _within_any_member(run, map.region.despawn_px) or _within(camp.center, map.region.despawn_px):
+		run.far = 0
+	else:
+		run.far += LOOK_EVERY
+		if run.far >= map.region.despawn_ticks:
+			_put_away(k)
+
+
+func _awake_member(run: Dictionary) -> int:
+	for s in run.slots:
+		if _alive(s) and not sim.fighters[s].dormant:
+			return s
+	return -1
+
+
+func _any_dormant(run: Dictionary) -> bool:
+	for s in run.slots:
+		if _alive(s) and sim.fighters[s].dormant:
+			return true
+	return false
+
+
+func _within_any_member(run: Dictionary, px: int) -> bool:
+	for s in run.slots:
+		if _alive(s) and _within(sim.fighters[s].pos / CombatSim.UNITS_PER_PX, px):
+			return true
+	return false
+
+
+func _nearest_player(at: Vector2i) -> int:
+	var best := players[0]
+	var best_d := -1
+	for p in players:
+		var d := sim.fighters[p].pos / CombatSim.UNITS_PER_PX - at
+		var dd := d.x * d.x + d.y * d.y
+		if best_d < 0 or dd < best_d:
+			best = p
+			best_d = dd
+	return best
+
+
+func _alive(slot: int) -> bool:
+	var f := sim.fighters[slot]
+	return f.status != FighterState.Status.KO or f.is_bones()
+
+
+# --- Camps ---
+
+func _spawn_camp(k: int) -> void:
+	var camp: Dictionary = map.camps[k]
+	var run: Dictionary = camps[k]
+	run.slots = []
+	run.far = 0
+	for s in camp.spawns:
+		var level := _level_of(s.rank)
+		var recipe := {"camp": k, "rank": s.rank, "level": level, "fighter": s.fighter, "tile": s.tile,
+			"party": map.party_size, "pos": s.pos}
+		var toward: Vector2i = camp.center - s.pos
+		var slot := _place(stats_for(recipe), s.pos, Facing.from_offset(-toward.x, -toward.y))
+		sim.fighters[slot].dormant = true
+		recipes[slot] = recipe
+		_counted.erase(slot)
+		run.slots.append(slot)
+	run.state = Camp.SPAWNED
+	events.append({"type": "camp_spawned", "camp": k})
+
+
+## The level of a soldier of `rank`: the monster level moved by the theme's offset for the rank.
+func _level_of(rank: StringName) -> int:
+	var offset := int(theme.rank_level_offset.get(rank, 0))
+	return clampi(map.monster_level + offset, 1, 30)
+
+
+## The stats of the soldier `recipe` describes, with the drops a world camp gives.
+func stats_for(recipe: Dictionary) -> FighterStats:
+	var stats := DungeonRunner.monster_stats(theme, recipe)
+	var rank: StringName = recipe.rank
+	if rank != &"fighter":
+		stats.drop_coins = int(COINS.get(rank, 0))
+		stats.coin_value = COIN_VALUE_PER_LEVEL * int(recipe.level)
+	return stats
+
+
+func _place(stats: FighterStats, at: Vector2i, facing: int) -> int:
+	if not _free.is_empty():
+		var slot: int = _free.pop_back()
+		sim.replace_fighter(slot, stats, at, facing)
+		return slot
+	return sim.add_fighter(stats, at, facing)
+
+
+## The camp's soldiers go back to sleep out of the world: their slots wait to be used again.
+func _put_away(k: int) -> void:
+	var run: Dictionary = camps[k]
+	for s in run.slots:
+		_park(s)
+	run.slots = []
+	run.state = Camp.ASLEEP
+	run.far = 0
+	events.append({"type": "camp_reset", "camp": k})
+
+
+func _park(slot: int) -> void:
+	var f := sim.fighters[slot]
+	sim.replace_fighter(slot, f.stats, PARKED_AT, 0)
+	var parked := sim.fighters[slot]
+	parked.health_milli = 0
+	parked.status = FighterState.Status.KO
+	parked.dormant = true
+	recipes.erase(slot)
+	_counted[slot] = true
+	_free.append(slot)
+
+
+## Every soldier that fell since the last tick counts once: a kill, its XP; a camp whose soldiers are all
+## down is cleared and its chest is ready.
+func _count_kills() -> void:
+	for slot in recipes:
+		var f := sim.fighters[slot]
+		if f.status != FighterState.Status.KO or f.is_bones() or _counted.has(slot):
+			continue
+		_counted[slot] = true
+		var r: Dictionary = recipes[slot]
+		kills += 1
+		if r.rank == &"fighter":
+			fighters_beaten += 1
+		var pool := XpRules.kill_pool(XP_CONFIG, r.rank, r.level, false, r.rank == &"fighter")
+		xp += XpRules.kill_xp(XP_CONFIG, pool, r.level, _base_level, map.party_size, 0)
+		events.append({"type": "kill", "fighter": slot, "rank": r.rank, "camp": r.camp})
+		_check_cleared(int(r.camp))
+
+
+func _check_cleared(k: int) -> void:
+	var run: Dictionary = camps[k]
+	if run.state != Camp.SPAWNED:
+		return
+	for s in run.slots:
+		if _alive(s):
+			return
+	run.state = Camp.CLEARED
+	run.chest = Chest.READY
+	events.append({"type": "camp_cleared", "camp": k})
+
+
+# --- Chests, the waypoint and the landmarks ---
+
+## Whether player `p` (a fighter slot) stands within use reach of pixel `at`.
+func near(p: int, at: Vector2i, px := 0) -> bool:
+	var reach := px if px > 0 else map.region.use_px
+	var d := sim.fighters[p].pos / CombatSim.UNITS_PER_PX - at
+	return d.x * d.x + d.y * d.y <= reach * reach
+
+
+## The camp whose ready chest player `p` stands at, else -1.
+func chest_at(p: int) -> int:
+	for k in camps.size():
+		if camps[k].chest == Chest.READY and near(p, map.camps[k].chest):
+			return k
+	return -1
+
+
+func open_chest(k: int) -> bool:
+	if camps[k].chest != Chest.READY:
+		return false
+	camps[k].chest = Chest.OPENED
+	chests_opened.append(k)
+	events.append({"type": "chest_opened", "camp": k})
+	return true
+
+
+## A fall: the chests of cleared camps that nobody opened are lost (Proposed, open-world.md decision 4); the gold
+## and XP are kept. The party stands up at the outpost.
+func lose_unopened_chests() -> int:
+	var lost := 0
+	for run in camps:
+		if run.chest == Chest.READY:
+			run.chest = Chest.LOST
+			lost += 1
+	return lost
+
+
+## The party gets up at the outpost with full Health after a fall.
+func respawn_party() -> void:
+	for i in players.size():
+		var f := sim.fighters[players[i]]
+		sim.replace_fighter(players[i], f.stats, map.spawn + Vector2i(60 * i, 0), 6)
+	failed = false
+	# Soldiers hunting a fallen player lose them and go back to their camps asleep.
+	for k in camps.size():
+		if camps[k].state == Camp.SPAWNED:
+			_put_away(k)
+
+
+func _spring() -> void:
+	for p in players:
+		var f := sim.fighters[p]
+		if f.status == FighterState.Status.KO or not near(p, map.spring, map.region.spring_radius):
+			continue
+		var healed := sim.heal(f, f.max_health() * 10 * map.region.spring_heal_percent * LOOK_EVERY / 60 / 1)
+		if healed > 0:
+			events.append({"type": "spring", "fighter": p})
+
+
+## The camps cleared so far.
+func cleared_count() -> int:
+	var n := 0
+	for run in camps:
+		if run.state == Camp.CLEARED:
+			n += 1
+	return n
+
+
+## Soldiers in the world now (asleep or awake).
+func alive_count() -> int:
+	var n := 0
+	for slot in recipes:
+		if _alive(slot):
+			n += 1
+	return n
+
+
+func checksum() -> int:
+	var parts: Array[String] = []
+	for run in camps:
+		parts.append("%d%d%s" % [run.state, run.chest, run.slots])
+	return ("%s|%d|%d|%d|%d" % [parts, kills, xp, tick, chests_opened.size()]).hash()

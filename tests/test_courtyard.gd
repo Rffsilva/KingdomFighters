@@ -181,16 +181,17 @@ func _test_reachable() -> void:
 	_check(reached.call(LAYOUT.duel_ground), "the dueling ground can be walked into")
 
 
-## The Open World gate (2026-11-04): a stop in the south wall, shut for now,
-## its towers and portcullis solid, its passage open up to the portcullis.
+## The Open World gate (2026-11-04): a stop in the south wall, open since 2026-11-05
+## (the Scrapmoor), its towers solid and no portcullis across its passage.
 func _test_open_world_gate() -> void:
 	var walls := LAYOUT.walls()
 	var gate := LAYOUT.open_world_gate
 	var lane := LAYOUT.open_world_lane()
 	_check(gate.end.y == LAYOUT.bounds.end.y, "the gate stands in the south wall")
-	_check(not LAYOUT.open_world_open, "the gate is shut until Open World mode is built")
+	_check(LAYOUT.open_world_open, "the gate is open: the road leads out to the Scrapmoor")
+	_check(LAYOUT.open_world_walls().size() == 2, "only its two towers are solid, the passage is open")
 	for w in LAYOUT.open_world_walls():
-		_check(w in walls, "the gate's towers and portcullis are solid")
+		_check(w in walls, "the gate's towers are solid")
 	_check(lane.size.x >= 4 * PLAYER.body_radius, "its passage fits a fighter")
 	_check(Courtyard.spot_at(LAYOUT.spawn_open_world).get("id", &"") == &"open_world"
 		and Courtyard.start_point(&"open_world") == LAYOUT.spawn_open_world, "standing in front of it is its stop")
