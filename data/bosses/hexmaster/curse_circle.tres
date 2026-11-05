@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"curse_circle"
 display_name = "Curse Circle"
-description = "A ring of curse bursts around him, shoving everyone back and slowing them."
+description = "A ring of curse bursts around him, slowing everyone in it. A hexed fighter's blows feed his Barrier for six seconds."
 kind = 0
 startup = 64
 active = 6
@@ -20,6 +20,8 @@ hitstop = 14
 area_radius = 120
 push_distance = 90
 push_frames = 10
+hex_frames = 360
+hex_ward_percent = 50
 is_special = true
 mana_cost = 0
 telegraphed = true

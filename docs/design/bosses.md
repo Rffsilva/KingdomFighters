@@ -8,6 +8,8 @@ Ricardo (2026-10-25): *"I like the bosses being more telegraphed and slow but he
 
 - **Slow**: long startups and long recoveries (a boss's moves start at 20 SF for its weapon's light and 40+ SF for its Skills, and never recover in under 26 RF, except the first links of a chained move) and a low Speed, so a fight is a dance of reading a wind-up, stepping out and punishing the recovery.
 - **Telegraphed**: every move has a long startup, flagged `ActionData.telegraphed` (the sim skips aim assist for it). The red floor zones the view drew for it were **removed 2026-11-01**: Settings > Attack timing now draws the hitbox (orange) for the enemy types you tick (Bosses, Soldiers, Fighters); **Bosses is on by default for everyone** (2026-11-01, saves from before gain it once). Projectile-only moves and bomb landing rings are no longer drawn.
+- **Never stunned, never moved** (Ricardo, 2026-11-05): no hit, Skill, Super, parry, status or item staggers, flinches, stuns, roots, knocks back, pushes or pulls a boss (`CombatSim._push` and `apply_status` refuse a boss; slow and damage over time still work). Only exposed states the boss enters itself (a wall crash, an exhausted berserk) open it up.
+- **Unique and scary** (2026-11-05): every boss has a signature mechanic no other boss has; the plan is in [boss-uniques.md](boss-uniques.md).
 - **Heavy hitting**: its weapon's heavy is worth 150% or more, its Skills are the biggest single hits a soldier has, and it never flinches (2026-10-30: no hit, Ultimates included, staggers or interrupts a boss, and the Staggered status does not take).
 
 ## How a boss is built

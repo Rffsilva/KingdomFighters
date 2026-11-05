@@ -182,6 +182,10 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## not only the marker's). A new Mark replaces a weaker or shorter one. 0 = none.
 @export var mark_percent := 0
 @export var mark_frames := 0
+## Hex (Zhog the Hexmaster, 2026-11-05): a hit hexes the target for `hex_frames`; while it lasts,
+## `hex_ward_percent` of the damage the hexed fighter deals refills the Barrier of whoever hexed it.
+@export var hex_frames := 0
+@export var hex_ward_percent := 0
 ## A carpet: every `trail_interval` frames of the active frames, the user lays
 ## this action's projectile (planted: speed 0) where it stands, hitting with
 ## this action's damage, hitstun and status, so a dash leaves a trail of fire

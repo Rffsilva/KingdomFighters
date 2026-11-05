@@ -9,3 +9,6 @@ lifetime = 62
 radius = 14
 spawn_distance = 50
 burst_radius = 90
+hit_back_percent = 200
+hit_back_speed = 300
+hit_back_fuse = 30

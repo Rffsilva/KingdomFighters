@@ -1,0 +1,259 @@
+extends SceneTree
+## Headless tests for the boss uniques (docs/design/boss-uniques.md): the table and the pieces, the
+## drop roll and its bad-luck count, and the effects of the Crypt's three: Crown of Nails (Rally),
+## Hexmaster's Focus (Hex Siphon) and Helm of Bombardment (Bombardment). Run with:
+##   godot --headless --path . --script res://tests/test_boss_uniques.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_test_the_table_and_the_pieces()
+	_test_drop_chance_grows_with_misses()
+	_test_the_roll_drops_the_piece_with_one_attribute()
+	_test_the_rest_of_the_chest_is_unchanged()
+	_test_the_account_counts_misses()
+	_test_numbers_grow_with_upgrade_levels()
+	_test_rally()
+	_test_hex_siphon()
+	_test_bombardment()
+	_test_a_real_kill_drops_the_bomb()
+	_test_an_ordinary_fighter_pays_nothing()
+	if _failures.is_empty():
+		print("test_boss_uniques: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _piece(id: StringName) -> Resource:
+	return Uniques.TABLE.of_id(id).piece
+
+
+## A sim with a roomy arena: fighter 0 (team 1) wearing `armor_piece` or `off_hand`, then `foes` dummies on team 2.
+func _sim(helm: ArmorData, off_hand: WeaponData, foes := 1) -> CombatSim:
+	var config: SimConfig = CONFIG.duplicate()
+	config.arena_half_width = 2000
+	config.arena_half_height = 2000
+	config.loot = null
+	var sim := CombatSim.new(config, 3)
+	var player: FighterStats = PLAYER.duplicate()
+	player.team = 1
+	player.max_health = 100000
+	player.strength = 50
+	player.dexterity = 50
+	player.intelligence = 50
+	player.helm = helm
+	if off_hand != null:
+		player.off_hand = off_hand
+	sim.add_fighter(player, Vector2i(0, 0), 0)
+	for k in foes:
+		var d: FighterStats = DUMMY.duplicate()
+		d.team = 2
+		d.max_health = 100
+		sim.add_fighter(d, Vector2i(150 + 40 * k, 0), 4)
+	return sim
+
+
+func _step(sim: CombatSim, ticks: int) -> void:
+	for k in ticks:
+		var inputs: Array[SimInput] = []
+		for i in sim.fighters.size():
+			inputs.append(SimInput.new())
+		sim.step(inputs)
+
+
+func _kill(sim: CombatSim, index: int) -> void:
+	sim.fighters[index].health_milli = 0
+	sim.fighters[index].status = FighterState.Status.KO
+
+
+func _test_the_table_and_the_pieces() -> void:
+	var t := Uniques.TABLE
+	_check(t.uniques.size() == 3, "the Crypt's three uniques are in the table")
+	for u in t.uniques:
+		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
+		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
+		_check(u.text != "" and u.plain() != "", "%s has a sentence" % u.id)
+		_check(t.of_boss(u.boss) == u, "%s is the unique of %s" % [u.id, u.boss])
+	_check(t.of_boss(&"goblin_warlord").archetype == &"gladiator", "Crown of Nails is built for the Gladiator")
+	_check(t.of_boss(&"goblin_hexmaster").piece is WeaponData and t.of_boss(&"goblin_hexmaster").piece.is_off_hand(), "Hexmaster's Focus is an off hand")
+	for u in t.uniques:
+		_check(ResourceLoader.exists("res://data/archetypes/%s.tres" % u.archetype), "%s is built for a real archetype" % u.id)
+	_check(t.of_boss(&"nobody") == null, "no unique for a boss without one")
+	_check(GearGems.TABLE.slots(3) == 1, "a Unique has one attribute")
+
+
+func _test_drop_chance_grows_with_misses() -> void:
+	var t := Uniques.TABLE
+	_check(t.chance_percent(0) == 10, "10% on the first kill")
+	_check(t.chance_percent(3) == 25, "5% more for each kill without it")
+	_check(t.chance_percent(100) == 50, "capped at 50%")
+
+
+func _roll(seed_value: int, boss: StringName, misses := 0) -> ChestLoot:
+	return ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 0, &"gladiator", seed_value, 0, true, null, 0, boss, misses)
+
+
+func _test_the_roll_drops_the_piece_with_one_attribute() -> void:
+	var dropped := 0
+	var always := 0
+	for s in 400:
+		var loot := _roll(s, &"goblin_warlord")
+		_check(loot.unique_boss == &"goblin_warlord", "the chest says whose unique it rolled for")
+		if loot.unique_dropped:
+			dropped += 1
+			var piece: LootItem = loot.gear.back()
+			_check(piece.item == _piece(&"crown_of_nails") and piece.rarity == 3, "the dropped piece is the Crown, a Unique")
+			_check(piece.gems.size() == 1, "it rolled one attribute")
+			var copy: Resource = piece.to_instance()
+			_check(copy.unique_id == &"crown_of_nails" and copy.rarity == 3, "as an owned copy it keeps its id and rarity")
+		if _roll(s, &"goblin_warlord", 20).unique_dropped:
+			always += 1
+	_check(dropped > 15 and dropped < 90, "about 10%% of 400 kills drop it (got %d)" % dropped)
+	_check(always > 140 and always < 260, "at the 50%% cap about half drop it (got %d)" % always)
+	_check(not _roll(1, &"").unique_dropped and _roll(1, &"").unique_boss == &"", "a chest without a boss rolls none")
+
+
+func _test_the_rest_of_the_chest_is_unchanged() -> void:
+	for s in 20:
+		var a := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 0, &"gladiator", s, 0, true)
+		var b := _roll(s, &"goblin_warlord", 30)
+		var n := a.gear.size()
+		_check(b.gear.size() in [n, n + 1], "the unique only adds a piece")
+		for k in n:
+			_check(a.gear[k].item == b.gear[k].item and a.gear[k].gems == b.gear[k].gems, "the other pieces are the same")
+		_check(a.gold == b.gold and a.jewels == b.jewels, "gold and jewels are the same")
+
+
+func _test_the_account_counts_misses() -> void:
+	var account := AccountChest.new()
+	var miss := ChestLoot.new()
+	miss.unique_boss = &"goblin_warlord"
+	account.receive(miss, CHEST_CONFIG)
+	account.receive(miss, CHEST_CONFIG)
+	_check(account.unique_misses[&"goblin_warlord"] == 2, "two kills without it")
+	var hit := ChestLoot.new()
+	hit.unique_boss = &"goblin_warlord"
+	hit.unique_dropped = true
+	account.receive(hit, CHEST_CONFIG)
+	_check(account.unique_misses[&"goblin_warlord"] == 0, "a drop resets the count")
+	account.receive(miss, CHEST_CONFIG)
+	var saved := AccountStore.to_dict(account)
+	var loaded := AccountChest.new()
+	AccountStore.from_dict(JSON.parse_string(JSON.stringify(saved)), loaded)
+	_check(loaded.unique_misses.get(&"goblin_warlord", -1) == 1, "the count is saved with the account")
+
+
+func _test_numbers_grow_with_upgrade_levels() -> void:
+	var bomb := Uniques.TABLE.of_id(&"helm_of_bombardment")
+	_check(bomb.value(0, 0) == 60 and bomb.value(0, 10) == 90, "a +10 helm's bombs hit 50% harder")
+	_check(bomb.value(1, 10) == 3, "counts don't grow")
+	var crown := Uniques.TABLE.of_id(&"crown_of_nails")
+	_check(crown.value(0, 12) == 5 and crown.value(2, 12) == 640, "the Crown's radius grows, its kill count doesn't")
+
+
+func _test_rally() -> void:
+	var sim := _sim(_piece(&"crown_of_nails"), null, 6)
+	_check(sim.fighters[0].unique_mask & Uniques.bit(Uniques.RALLY) != 0, "the Crown's wearer has Rally")
+	_check(sim.fighters[1].unique_mask == 0, "an ordinary fighter doesn't")
+	for k in 4:
+		_kill(sim, 1 + k)
+		sim._unique_kill(sim.fighters[0], 0, sim.fighters[1 + k], 0)
+	_check(sim.fighters[0].buff == null, "4 kills don't rally")
+	_kill(sim, 5)
+	sim._unique_kill(sim.fighters[0], 0, sim.fighters[5], 0)
+	_check(sim.fighters[0].buff != null and sim.fighters[0].buff.id == &"unique_rally", "the fifth kill rallies the wearer")
+	_check(sim.fighters[0].rally_kills == 0, "and starts the count again")
+	# Too slow: kills spread over more than the window don't count.
+	var slow := _sim(_piece(&"crown_of_nails"), null, 6)
+	for k in 5:
+		_kill(slow, 1 + k)
+		slow._unique_kill(slow.fighters[0], 0, slow.fighters[1 + k], 0)
+		_step(slow, 11 * 60)
+	_check(slow.fighters[0].buff == null, "kills 11 seconds apart never rally")
+
+
+func _test_hex_siphon() -> void:
+	var sim := _sim(null, _piece(&"hexmasters_focus"))
+	var me := sim.fighters[0]
+	me.barrier_milli = 0
+	_step(sim, 60)
+	_check(me.barrier_milli == 0 or me.max_barrier() == 0, "no Barrier while no enemy carries a status (or none to refill)")
+	var burning: BuffData = load("res://data/statuses/burning.tres")
+	sim.apply_status(sim.fighters[1], burning)
+	var before := me.barrier_milli
+	_step(sim, 60)
+	if me.max_barrier() > 0:
+		_check(me.barrier_milli > before, "a statused enemy in range refills the wearer's Barrier")
+	# The Mana cut.
+	var plain := _sim(null, null)
+	var special: ActionData = load("res://data/specials/fireball.tres")
+	var base := plain.mana_cost_milli(plain.fighters[0], special)
+	var cut := sim.mana_cost_milli(sim.fighters[0], special)
+	_check(base == 0 or cut < base, "Specials cost less Mana with the Focus")
+
+
+func _test_bombardment() -> void:
+	var sim := _sim(_piece(&"helm_of_bombardment"), null, 3)
+	var me := sim.fighters[0]
+	var before := sim.projectiles.size()
+	_kill(sim, 1)
+	sim._unique_kill(me, 0, sim.fighters[1], 0)
+	_check(sim.projectiles.size() == before + 1, "a kill drops a bomb")
+	var bomb: ProjectileState = sim.projectiles.back()
+	_check(bomb.pos == sim.fighters[1].pos and bomb.chain == 1, "where the enemy fell, one bomb deep")
+	# After the fuse the bomb bursts and hits the enemy standing next to it, not its owner.
+	var near := sim.fighters[2]
+	near.pos = bomb.pos + Vector2i(50, 0) * CombatSim.UNITS_PER_PX
+	near.stats.max_health = 100000
+	near.health_milli = near.max_health() * 1000
+	var hp := near.health_milli
+	_step(sim, 80)
+	_check(near.health_milli < hp, "the burst hurts an enemy in the ring")
+	_check(me.health_milli == me.max_health() * 1000, "and not the wearer")
+	# The chain stops at the cap.
+	var capped := _sim(_piece(&"helm_of_bombardment"), null, 2)
+	var n := capped.projectiles.size()
+	_kill(capped, 1)
+	capped._unique_kill(capped.fighters[0], 0, capped.fighters[1], 3)
+	_check(capped.projectiles.size() == n, "a bomb three deep drops no more")
+
+
+func _test_a_real_kill_drops_the_bomb() -> void:
+	var sim := _sim(_piece(&"helm_of_bombardment"), null, 1)
+	sim.fighters[1].pos = Vector2i(60, 0) * CombatSim.UNITS_PER_PX
+	sim.fighters[1].stats.refill_on_ko = false
+	sim.fighters[1].health_milli = 1
+	var dropped := false
+	for k in 90:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		inputs[0].normal = k % 10 == 0
+		sim.step(inputs)
+		for e in sim.events:
+			if e.type == "bomb_dropped":
+				dropped = true
+	_check(dropped, "defeating an enemy with a Combo hit drops the bomb")
+
+
+func _test_an_ordinary_fighter_pays_nothing() -> void:
+	var sim := _sim(null, null)
+	_check(sim.fighters[0].unique_mask == 0, "no uniques, no mask")
+	_kill(sim, 1)
+	var n := sim.projectiles.size()
+	sim.events.clear()
+	_step(sim, 5)
+	_check(sim.projectiles.size() == n, "nothing is dropped")

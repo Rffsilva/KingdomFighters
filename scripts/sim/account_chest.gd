@@ -16,6 +16,9 @@ var pieces: Array[LootItem] = []
 var kingdom: Array[LootItem] = []
 var jewels: Array[int] = [0, 0, 0, 0, 0]
 var gold := 0
+## Boss kills without their unique, per boss (unit id): the chance grows with each
+## (UniqueTable.miss_percent) until it drops.
+var unique_misses: Dictionary = {}
 ## When the chest was last changed (seconds since 1970), written by
 ## AccountStore.save; 0 for a save from before.
 var saved_at := 0
@@ -105,6 +108,8 @@ func receive(loot: ChestLoot, config: ChestConfig) -> Dictionary:
 	var stored: Array[LootItem] = []
 	var sold: Array[LootItem] = []
 	var gained := loot.gold
+	if loot.unique_boss != &"":
+		unique_misses[loot.unique_boss] = 0 if loot.unique_dropped else int(unique_misses.get(loot.unique_boss, 0)) + 1
 	for piece in loot.gear:
 		if config.armory_has_room(pieces.size()):
 			pieces.append(piece)

@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Writes the boss uniques (docs/design/boss-uniques.md): their pieces in data/uniques/, the table
+data/loot/uniques.tres, and the data their effects use (the Rally buff, the Bombardment bomb). Every
+number is a Proposed baseline, tweakable here (then rerun this).
+
+  python3 tools/gen_boss_uniques.py
+
+A unique's piece is a copy of a base piece of the archetype it is built for (same values and looks, its
+own name, id and the `unique_id`); the effect is the sim's (scripts/sim/uniques.gd). To add a boss's
+unique, add a row to UNIQUES (build for the archetype with the fewest, see the ledger in the doc).
+"""
+import os
+import re
+import shutil
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+F, T = False, True
+
+# id, name, boss unit id, archetype, base piece file, kind, effect, values, grows, text
+UNIQUES = [
+    ("crown_of_nails", "Crown of Nails", "goblin_warlord", "gladiator", "data/armor/pit_fighter/pit_fighter_helm.tres",
+     "armor", "rally", [5, 10, 400], [F, F, T],
+     "Rally: %d kills within %d seconds Rally you and allies within %d px for 15 seconds (faster to move and attack)."),
+    ("hexmasters_focus", "Hexmaster's Focus", "goblin_hexmaster", "wizard", "data/weapons/catalyst/cracked_crystal.tres",
+     "weapon", "hex_siphon", [500, 20, 10], [F, T, T],
+     "Hex Siphon: while an enemy within %d px carries a status, your Barrier recovers %d a second and your Specials cost %d%% less Mana."),
+    ("helm_of_bombardment", "Helm of Bombardment", "goblin_bomb_king", "ranger", "data/armor/poacher/poacher_helm.tres",
+     "armor", "bombardment", [60, 3, 72], [T, F, F],
+     "Bombardment: an enemy you defeat drops a bomb that bursts after a moment for %d%% of your Combo hit around it, hitting enemies only. A bomb's kill drops another, up to %d in a row."),
+]
+
+
+def res_path(p):
+    return "res://" + p
+
+
+def write(path, text):
+    full = os.path.join(ROOT, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w") as f:
+        f.write(text)
+
+
+def piece(uid, name, base_file, kind):
+    text = open(os.path.join(ROOT, base_file)).read()
+    base_id = re.search(r'^id = &"([^"]+)"', text, re.M).group(1)
+    text = re.sub(r'^id = &"[^"]+"', f'id = &"{uid}"', text, count=1, flags=re.M)
+    text = re.sub(r'^display_name = "[^"]*"', f'display_name = "{name}"', text, count=1, flags=re.M)
+    text = re.sub(r'^rarity = \d+\n', '', text, flags=re.M)
+    extra = f'unique_id = &"{uid}"\nrarity = 3\n'
+    if kind == "armor":
+        extra += f'art_id = &"{base_id}"\n'
+    text = text.replace(f'id = &"{uid}"\n', f'id = &"{uid}"\n{extra}', 1)
+    write(f"data/uniques/{uid}.tres", text)
+    if kind == "weapon":
+        src = os.path.join(ROOT, f"art/icons/weapons/{base_id}.png")
+        if os.path.exists(src):
+            shutil.copy(src, os.path.join(ROOT, f"art/icons/weapons/{uid}.png"))
+
+
+def statics():
+    write("data/uniques/rally_buff.tres", """[gd_resource type="Resource" script_class="BuffData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/buff_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"unique_rally"
+display_name = "Rallied"
+duration = 900
+move_speed_percent = 110
+action_speed_percent = 110
+""")
+    write("data/uniques/bombardment_bomb_projectile.tres", """[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 0
+lifetime = 72
+radius = 14
+spawn_distance = 0
+burst_radius = 110
+""")
+    write("data/uniques/bombardment_bomb.tres", """[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/uniques/bombardment_bomb_projectile.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"bombardment_bomb"
+display_name = "Bomb"
+description = "A bomb left by the Helm of Bombardment."
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+damage = 0
+hitstun = 24
+blockstun = 12
+poise = 1
+hitstop = 8
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+""")
+
+
+def table():
+    out = ['[gd_resource type="Resource" script_class="UniqueTable" format=3]', "",
+           '[ext_resource type="Script" path="res://scripts/sim/unique_table.gd" id="1_table"]',
+           '[ext_resource type="Script" path="res://scripts/sim/unique_data.gd" id="2_data"]']
+    for i, u in enumerate(UNIQUES):
+        out.append(f'[ext_resource type="Resource" path="res://data/uniques/{u[0]}.tres" id="p{i}"]')
+    out.append("")
+    for i, u in enumerate(UNIQUES):
+        uid, name, boss, arch, _, _, effect, values, grows, text = u
+        out += [f'[sub_resource type="Resource" id="Unique_{i}"]', 'script = ExtResource("2_data")',
+                f'id = &"{uid}"', f'display_name = "{name}"', f'boss = &"{boss}"', f'archetype = &"{arch}"',
+                f'piece = ExtResource("p{i}")', f'effect = &"{effect}"',
+                "values = Array[int]([%s])" % ", ".join(str(v) for v in values),
+                "grows = Array[bool]([%s])" % ", ".join("true" if g else "false" for g in grows),
+                'text = "%s"' % text.replace('"', '\\"'), ""]
+    out += ["[resource]", 'script = ExtResource("1_table")',
+            "uniques = Array[ExtResource(\"2_data\")]([%s])" % ", ".join(f'SubResource("Unique_{i}")' for i in range(len(UNIQUES))),
+            "base_percent = 10", "miss_percent = 5", "max_percent = 50", ""]
+    write("data/loot/uniques.tres", "\n".join(out))
+
+
+if __name__ == "__main__":
+    statics()
+    for u in UNIQUES:
+        piece(u[0], u[1], u[4], u[5])
+    table()
+    print("wrote", len(UNIQUES), "uniques")

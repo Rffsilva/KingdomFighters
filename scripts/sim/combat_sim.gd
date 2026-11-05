@@ -181,6 +181,7 @@ func step(inputs: Array[SimInput]) -> void:
 		_apply_action_motion(f)
 		_apply_push(f)
 	_apply_self_effects()
+	_apply_uniques()
 	_spawn_projectiles()
 	_lay_trails()
 	_move_projectiles()
@@ -715,7 +716,10 @@ func is_combo_hit(f: FighterState, a: ActionData) -> bool:
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.mana_cost * 1000
 	if a.is_special:
-		cost = cost * maxi(0, 100 - skill_gem(f, a, GemData.Effect.DECREASE_MANA_COST)) / 100
+		var cut := skill_gem(f, a, GemData.Effect.DECREASE_MANA_COST)
+		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):
+			cut += Uniques.value(f.stats, Uniques.HEX_SIPHON, 2)
+		cost = cost * maxi(0, 100 - cut) / 100
 	return _apply_cost_buff(f, cost)
 
 
@@ -1054,6 +1058,7 @@ func _resolve_hits() -> void:
 			results.append({"type": _defense_type(t, f.pos), "attacker": i, "target": j,
 				"action": f.action, "poise": attack_poise(f), "facing": _push_facing(f, t), "melee": true,
 				"damage_milli": hit_damage_milli(f, f.action, true)})
+		_bat_bombs(f, i)
 
 	_burst_bombs(results)
 	for p in projectiles:
@@ -1270,6 +1275,12 @@ func _resolve_hits() -> void:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		var absorbed := _take_damage(t, damage_milli, true)
 		_reduce_stagger(f, damage_milli)
+		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
+		if f.hex_ticks > 0 and f.hex_owner >= 0 and f.hex_owner < fighters.size() and hostile(f, t):
+			var hexer := fighters[f.hex_owner]
+			if hexer.status != FighterState.Status.KO:
+				var cap := maxi(hexer.max_barrier(), hexer.stats.unit.ward_max if hexer.stats.unit else 0) * 1000
+				hexer.barrier_milli = mini(cap, hexer.barrier_milli + damage_milli * f.hex_percent / 100)
 		# Lifesteal gems: a share of all the damage you deal (Combo, Unique, Skills) comes back as Health.
 		var steal := f.stats.set_gem(GemData.Effect.LIFESTEAL) if f.stats.has_weapon_gems() else 0
 		if steal > 0 and f.status != FighterState.Status.KO:
@@ -1321,6 +1332,11 @@ func _resolve_hits() -> void:
 		if a.mark_percent > 0 and t.health_milli > 0:
 			mark(t, a.mark_percent, a.mark_frames)
 			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
+		if a.hex_frames > 0 and t.health_milli > 0 and hostile(f, t):
+			t.hex_ticks = a.hex_frames
+			t.hex_owner = r.attacker
+			t.hex_percent = a.hex_ward_percent
+			events.append({"type": "hex", "attacker": r.attacker, "target": r.target})
 		if a.hit_status and t.health_milli > 0:
 			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
@@ -1339,6 +1355,70 @@ func _resolve_hits() -> void:
 				events.append({"type": "thorns", "attacker": r.attacker, "target": r.target, "damage": thorns})
 				_check_ko(f, r.attacker)
 		_check_ko(t, r.target)
+		if t.status == FighterState.Status.KO and f.unique_mask != 0 and hostile(f, t):
+			_unique_kill(f, r.attacker, t, int(r.get("chain", 0)))
+
+
+# --- Boss uniques (docs/design/boss-uniques.md) ---
+
+const RALLY_BUFF: BuffData = preload("res://data/uniques/rally_buff.tres")
+const BOMB_ACTION: ActionData = preload("res://data/uniques/bombardment_bomb.tres")
+
+
+## Wearer `f` (fighter `index`) just defeated `t`: Crown of Nails counts the kill, Helm of
+## Bombardment leaves a bomb where it fell (`chain` bombs deep).
+func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> void:
+	if f.unique_mask & Uniques.bit(Uniques.RALLY):
+		var kills := Uniques.value(f.stats, Uniques.RALLY, 0)
+		f.rally_kills = f.rally_kills + 1 if f.rally_ticks > 0 else 1
+		f.rally_ticks = Uniques.value(f.stats, Uniques.RALLY, 1) * TICKS_PER_SECOND
+		if f.rally_kills >= kills:
+			f.rally_kills = 0
+			f.rally_ticks = 0
+			var reach := Uniques.value(f.stats, Uniques.RALLY, 2) * UNITS_PER_PX
+			for j in fighters.size():
+				var ally := fighters[j]
+				if ally.status == FighterState.Status.KO or ally.lies_dead() or ally.stats.team != f.stats.team:
+					continue
+				var d := ally.pos - f.pos
+				if d.x * d.x + d.y * d.y <= reach * reach:
+					apply_buff(ally, RALLY_BUFF)
+			events.append({"type": "rally", "target": index})
+	if f.unique_mask & Uniques.bit(Uniques.BOMBARDMENT) and chain < Uniques.value(f.stats, Uniques.BOMBARDMENT, 1):
+		var w := weapon_of(f)
+		var p := ProjectileState.new()
+		p.owner = index
+		p.action = BOMB_ACTION
+		p.action_serial = -1
+		p.facing = f.facing
+		p.poise = 1
+		p.damage_milli = hit_damage_milli(f, w.light_attack, false) * Uniques.value(f.stats, Uniques.BOMBARDMENT, 0) / 100
+		p.ticks_left = Uniques.value(f.stats, Uniques.BOMBARDMENT, 2)
+		p.hits_left = BOMB_ACTION.projectile.max_hits
+		p.pos = t.pos
+		p.chain = chain + 1
+		projectiles.append(p)
+		events.append({"type": "bomb_dropped", "owner": index, "pos": p.pos})
+
+
+## Per-tick unique rules: Hexmaster's Focus refills the wearer's Barrier while an enemy
+## in range carries a status.
+func _apply_uniques() -> void:
+	for f in fighters:
+		if f.rally_ticks > 0 and f.hitstop_ticks == 0:
+			f.rally_ticks -= 1
+		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON) == 0 or f.status == FighterState.Status.KO:
+			continue
+		var reach := Uniques.value(f.stats, Uniques.HEX_SIPHON, 0) * UNITS_PER_PX
+		for t in fighters:
+			if t == f or t.lies_dead() or t.status == FighterState.Status.KO or not hostile(f, t) \
+					or t.status_ticks <= 0 or t.status_effect == null:
+				continue
+			var d := t.pos - f.pos
+			if d.x * d.x + d.y * d.y <= reach * reach:
+				var gain := Uniques.value(f.stats, Uniques.HEX_SIPHON, 1) * 1000 / TICKS_PER_SECOND
+				f.barrier_milli = mini(f.max_barrier() * 1000, f.barrier_milli + gain)
+				break
 
 
 ## A blocked hit costs Stamina: a share of its damage, cut by a Shield's
@@ -1383,7 +1463,26 @@ func _burst_bombs(results: Array[Dictionary]) -> void:
 				var away := Facing.from_offset(d.x, d.y)
 				results.append({"type": _defense_type(t, p.pos), "attacker": p.owner, "target": j,
 					"action": p.action, "poise": p.poise, "facing": away if away != Facing.NONE else p.facing,
-					"melee": false, "damage_milli": p.damage_milli, "serial": p.action_serial})
+					"melee": false, "damage_milli": p.damage_milli, "serial": p.action_serial, "chain": p.chain})
+
+
+## Hit-back bombs (ProjectileData.hit_back_percent): a lit bomb inside the melee hitbox of a fighter hostile to
+## its owner is batted: the batter owns it, it flies back at the one who lit it and bursts soon.
+func _bat_bombs(f: FighterState, index: int) -> void:
+	for p in projectiles:
+		var data := p.action.projectile
+		if data.hit_back_percent <= 0 or p.batted or p.owner == index or p.ticks_left <= 1:
+			continue
+		var owner := fighters[p.owner]
+		if not can_strike(f, owner) or not hitbox_contains_point(f, p.pos, data.radius):
+			continue
+		p.batted = true
+		p.dir = unit_toward(p.pos, owner.pos)
+		p.facing = Facing.from_offset(p.dir.x, p.dir.y)
+		p.damage_milli = hit_damage_milli(f, f.action, true) * data.hit_back_percent / 100
+		p.owner = index
+		p.ticks_left = mini(p.ticks_left, data.hit_back_fuse)
+		events.append({"type": "bomb_batted", "attacker": index, "target": fighters.find(owner), "pos": p.pos})
 
 
 ## A hazard (a dungeon's spikes) hurts fighter `index` for `damage` Health,
@@ -1626,8 +1725,9 @@ func _collects(f: FighterState) -> bool:
 func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	if s.rooted and t.root_immunity_ticks > 0:
 		return
-	# Bosses can't be staggered (the stun-like status).
-	if s.id == &"staggered" and BossRules.is_boss(t):
+	# Bosses can't be staggered or rooted (the stun-like statuses); slows and
+	# damage over time still work.
+	if (s.id == &"staggered" or s.rooted) and BossRules.is_boss(t):
 		return
 	var ticks := s.duration * maxi(0, 100 - t.stats.effective_rank() * config.status_rank_cut_percent) / 100
 	ticks = ticks * (100 + longer_percent) / 100
@@ -1835,6 +1935,9 @@ func block_arc_bonus(t: FighterState) -> int:
 
 ## Pushes `t` back (or pulls it in) along the attacker's (or projectile's) facing.
 func _push(t: FighterState, facing: int, a: ActionData) -> void:
+	# A boss is never moved by a hit, a pull or a push (Ricardo, 2026-11-05).
+	if BossRules.is_boss(t):
+		return
 	t.push_total = Facing.VECTORS[facing] * a.push_distance * UNITS_PER_PX / Facing.SCALE
 	t.push_frames = maxi(1, a.push_frames)
 	t.push_done = 0
@@ -2129,7 +2232,8 @@ func _move_projectiles() -> void:
 		# One with nobody left to hit rests where it is (see _expire_projectiles).
 		if not _projectile_has_targets(p):
 			continue
-		p.pos += projectile_heading(p) * _units_per_tick(p.action.projectile.speed * p.speed_percent / 100) / Facing.SCALE
+		var pixels := p.action.projectile.hit_back_speed if p.batted else p.action.projectile.speed * p.speed_percent / 100
+		p.pos += projectile_heading(p) * _units_per_tick(pixels) / Facing.SCALE
 		if p.cooldown > 0:
 			p.cooldown -= 1
 
@@ -2315,14 +2419,19 @@ func _push_facing(f: FighterState, t: FighterState) -> int:
 ## circle of area_radius around the attacker. Targets count as circles.
 ## `slide` is a pushback still to come, added to the target's position.
 func hitbox_contains(f: FighterState, t: FighterState, slide := Vector2i.ZERO) -> bool:
-	var rel := t.pos + slide - f.pos
+	return hitbox_contains_point(f, t.pos + slide, t.stats.radius())
+
+
+## Whether `f`'s melee hitbox reaches a body of `radius_px` at `at` (sim units).
+func hitbox_contains_point(f: FighterState, at: Vector2i, radius_px: int) -> bool:
+	var rel := at - f.pos
 	if f.action.area_radius > 0:
-		var reach := (area_radius_of(f) + t.stats.radius()) * UNITS_PER_PX
+		var reach := (area_radius_of(f) + radius_px) * UNITS_PER_PX
 		return rel.x * rel.x + rel.y * rel.y <= reach * reach
 	var dir := Facing.VECTORS[f.facing]
 	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
 	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
-	var target_r := t.stats.radius() * UNITS_PER_PX
+	var target_r := radius_px * UNITS_PER_PX
 	var length := (f.stats.radius() + f.stats.scaled(f.action.reach) + attack_gem(f, f.action, GemData.Effect.ADD_REACH)) * UNITS_PER_PX
 	if (forward >= -target_r
 			and forward <= length + target_r
@@ -2382,7 +2491,7 @@ func _is_resting(f: FighterState) -> bool:
 	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
 			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
-			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
+			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
 	var d := _derived(f)
 	return (f.health_milli >= d[0] and f.stamina_milli == d[1] and f.mana_milli == d[2]
@@ -2421,6 +2530,10 @@ func _advance_timers(f: FighterState, index: int) -> void:
 	f.mark_ticks = maxi(0, f.mark_ticks - 1)
 	if f.mark_ticks == 0:
 		f.mark_percent = 0
+	f.hex_ticks = maxi(0, f.hex_ticks - 1)
+	if f.hex_ticks == 0:
+		f.hex_owner = -1
+		f.hex_percent = 0
 	f.parried_immune_ticks = maxi(0, f.parried_immune_ticks - 1)
 	if f.perfect_streak_ticks > 0:
 		f.perfect_streak_ticks -= 1

@@ -747,7 +747,7 @@ static func gem_suffix(item) -> String:
 	var parts := PackedStringArray()
 	for code in item.gems:
 		parts.append(GearGems.TABLE.name_of(code))
-	return "  [%s%s%s]" % [["Normal", "Uncommon", "Rare"][clampi(item.rarity, 0, 2)],
+	return "  [%s%s%s]" % [["Normal", "Uncommon", "Rare", "Unique"][clampi(item.rarity, 0, 3)],
 		"" if item.gear_level == 0 else ", +%d" % item.gear_level, ": " + " | ".join(parts) if not parts.is_empty() else ""]
 
 

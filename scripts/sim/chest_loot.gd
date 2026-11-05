@@ -9,5 +9,9 @@ enum Jewel { POWER, CHANCE, CHAOS, UPGRADE, SHUFFLE }
 var gear: Array[LootItem] = []
 ## How many jewels of each kind (Jewel).
 var jewels: Array[int] = [0, 0, 0, 0, 0]
+## The boss whose unique this chest rolled for (empty when none was), and whether it dropped
+## (the piece is then in `gear`): the Armory counts the misses for the next kill.
+var unique_boss: StringName = &""
+var unique_dropped := false
 ## The gold lump.
 var gold := 0

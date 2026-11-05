@@ -53,6 +53,8 @@ const STAT_ABBREVIATIONS := {&"strength": "Str", &"intelligence": "Int", &"dexte
 @export var gems: Array[int] = []
 @export var gear_level := 0
 @export var source_path := ""
+## Boss unique (docs/design/boss-uniques.md): the UniqueData id this piece is, empty for a normal piece.
+@export var unique_id: StringName = &""
 
 @export_group("Stats")
 ## Adds to the wearer's total defense, which reduces the damage they take

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="UniqueTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unique_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/sim/unique_data.gd" id="2_data"]
+[ext_resource type="Resource" path="res://data/uniques/crown_of_nails.tres" id="p0"]
+[ext_resource type="Resource" path="res://data/uniques/hexmasters_focus.tres" id="p1"]
+[ext_resource type="Resource" path="res://data/uniques/helm_of_bombardment.tres" id="p2"]
+
+[sub_resource type="Resource" id="Unique_0"]
+script = ExtResource("2_data")
+id = &"crown_of_nails"
+display_name = "Crown of Nails"
+boss = &"goblin_warlord"
+archetype = &"gladiator"
+piece = ExtResource("p0")
+effect = &"rally"
+values = Array[int]([5, 10, 400])
+grows = Array[bool]([false, false, true])
+text = "Rally: %d kills within %d seconds Rally you and allies within %d px for 15 seconds (faster to move and attack)."
+
+[sub_resource type="Resource" id="Unique_1"]
+script = ExtResource("2_data")
+id = &"hexmasters_focus"
+display_name = "Hexmaster's Focus"
+boss = &"goblin_hexmaster"
+archetype = &"wizard"
+piece = ExtResource("p1")
+effect = &"hex_siphon"
+values = Array[int]([500, 20, 10])
+grows = Array[bool]([false, true, true])
+text = "Hex Siphon: while an enemy within %d px carries a status, your Barrier recovers %d a second and your Specials cost %d%% less Mana."
+
+[sub_resource type="Resource" id="Unique_2"]
+script = ExtResource("2_data")
+id = &"helm_of_bombardment"
+display_name = "Helm of Bombardment"
+boss = &"goblin_bomb_king"
+archetype = &"ranger"
+piece = ExtResource("p2")
+effect = &"bombardment"
+values = Array[int]([60, 3, 72])
+grows = Array[bool]([true, false, false])
+text = "Bombardment: an enemy you defeat drops a bomb that bursts after a moment for %d%% of your Combo hit around it, hitting enemies only. A bomb's kill drops another, up to %d in a row."
+
+[resource]
+script = ExtResource("1_table")
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2")])
+base_percent = 10
+miss_percent = 5
+max_percent = 50

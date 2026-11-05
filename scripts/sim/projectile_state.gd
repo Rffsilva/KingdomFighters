@@ -39,8 +39,14 @@ var struck: Array[int] = []
 var angle := 0
 ## Sent back by a parry: it can't be deflected a second time.
 var deflected := false
+## A bomb that was batted back: it flies toward its old owner (ProjectileData.hit_back_speed).
+var batted := false
 
 
 func snapshot() -> String:
 	return "P%d|%d|%s|%s|%d|%s|%d|%d|%d|%d|%d|%s|%s|%d" % [owner, action_serial, action.id, pos, facing, dir, poise, damage_milli, ticks_left,
 		hits_left, cooldown, ignored, struck, angle]
+
+## How many bombs deep this one is in a Helm of Bombardment's chain (0 = a bomb of
+## any other source or the first).
+var chain := 0
