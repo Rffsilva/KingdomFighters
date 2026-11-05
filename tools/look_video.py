@@ -80,6 +80,8 @@ def compare(before, after, out):
     out.mkdir(parents=True, exist_ok=True)
     font = next((str(p) for p in [Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
                                    Path("C:/Windows/Fonts/arialbd.ttf"), Path("/Library/Fonts/Arial Bold.ttf")] if p.exists()), None)
+    if font:  # drawtext treats ":" and backslashes as syntax, so a Windows path needs / and an escaped colon
+        font = font.replace("\\", "/").replace(":", "\\:")
     for name in CLIPS:
         a, b = before / f"{name}.mp4", after / f"{name}.mp4"
         if not (a.exists() and b.exists()):
