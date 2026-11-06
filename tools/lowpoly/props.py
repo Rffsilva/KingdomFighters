@@ -509,3 +509,52 @@ def crossed_swords(w=28.0, h=14.0):
         guard = (a[0] + (b[0] - a[0]) * 0.22, 1.0, a[1] + (b[1] - a[1]) * 0.22)
         m += box(guard, (5.0, 1.6, 1.6), IRON)
     return m
+
+
+# --- The Scrapmoor's landmark props (art director pass 2026-11-06: the pond was an
+# outlined polygon, the Crypt's mouth a grey box, the gate a lone wooden frame) ---
+
+def boulder(seed=3, r=14.0):
+    """A big faceted rock, wider than tall, half sunk in the ground: the pond's rim,
+    the cave mouth's sides and the midden's edge. Grey, tinted by the painter."""
+    m = sphere((0.0, 0.0, r * 0.35), (r * 1.25, r * 0.95, r * 0.8), 6, 3, WHITE, phase=_rand(seed, 1))
+    m += sphere((r * 0.7, r * 0.3, r * 0.15), (r * 0.55, r * 0.45, r * 0.4), 5, 2, DARK, phase=_rand(seed, 2))
+    return m
+
+
+def stake_post(h=56.0):
+    """A rough timber post with a sharpened top and two rope lashings: a gate's
+    post. The origin is its foot."""
+    m = column([(0.0, 4.2, 4.2), (h - 8.0, 3.6, 3.6)], 6, WHITE)
+    m += cone((0.0, 0.0, h - 8.0), (0.0, 0.0, h), 3.6, 6, WHITE)
+    for z in (h * 0.35, h * 0.7):
+        m += column([(z - 1.2, 4.6, 4.6), (z + 1.2, 4.6, 4.6)], 7, DARK)
+    return m
+
+
+def junk_heap(seed=5):
+    """A heap of midden junk: a low mound of muck with a broken plank, a bone and a
+    cart wheel's rim poking out."""
+    m = _dome(26.0, 18.0, 15.0, seed, WHITE, n=9, rows=3, jit=0.3)
+    m += tube([(-12.0, -2.0, 8.0), (-6.0, 2.0, 26.0)], [1.8, 1.4], 4, DARK)
+    m += tube([(8.0, -6.0, 6.0), (16.0, -2.0, 10.0)], [1.4, 1.4], 4, WHITE)
+    for s in (-1, 1):
+        m += sphere((12.0 + s * 4.0, -4.0 + s * 2.0, 8.0 + s * 2.0), 2.0, 5, 2, WHITE)
+    rim = []
+    for k in range(9):
+        a = 2 * math.pi * k / 8
+        rim.append((4.0 + 8.0 * math.cos(a), 4.0, 14.0 + 8.0 * math.sin(a)))
+    m += tube(rim, [1.3] * len(rim), 4, DARK)
+    return m
+
+
+def cave_mouth():
+    """The Crypt's mouth in the Scrapmoor: a hump of faceted rock with a dark arch in
+    its face, seen from the front. The origin is the foot of the opening's middle."""
+    m = Mesh()
+    for k, (x, y, z, rx, rz) in enumerate(((-34.0, 6.0, 14.0, 22.0, 22.0), (34.0, 6.0, 14.0, 22.0, 22.0),
+                                           (-20.0, 8.0, 38.0, 20.0, 16.0), (20.0, 8.0, 38.0, 20.0, 16.0),
+                                           (0.0, 10.0, 52.0, 26.0, 14.0), (-50.0, 2.0, 6.0, 14.0, 10.0),
+                                           (52.0, 2.0, 6.0, 14.0, 10.0))):
+        m += sphere((x, y, z), (rx, 14.0, rz), 6, 3, WHITE if k % 2 == 0 else "#d0d0d4", phase=k * 0.37)
+    return m
