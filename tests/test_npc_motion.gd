@@ -40,6 +40,14 @@ func _init() -> void:
 		_check(acts > 0, "%s never acts" % id)
 		_check(hi <= NpcMotion.BREATH_AMOUNT + 0.0001 and lo >= -NpcMotion.BREATH_AMOUNT - 0.0001, "%s breath out of range" % id)
 		_check(moved or id == &"kingdom_bank", "%s does not breathe" % id)
+	# Facing: 8 directions, east first, clockwise on screen (y down).
+	var o := Vector2(100, 100)
+	var want := [Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 1), Vector2(-1, 0), Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1)]
+	for k in 8:
+		var to := o + Vector2.from_angle(k * PI / 4.0 + 0.2) * 150.0
+		_check(NpcMotion.facing(o, to) == want[k], "facing %d wrong" % k)
+	_check(NpcMotion.facing(o, o) == Vector2.ZERO, "faces itself")
+	_check(NpcMotion.facing(o, o + Vector2(NpcMotion.NOTICE_RANGE + 50, 0)) == Vector2.ZERO, "notices from afar")
 	_check(NpcMotion.greet(7, false) == 0.0, "greeting while nobody is near")
 	_check(NpcMotion.greet(7, true) != 0.0, "no greeting when the character is near")
 	if _failures.is_empty():

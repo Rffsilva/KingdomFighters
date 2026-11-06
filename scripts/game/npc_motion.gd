@@ -77,3 +77,26 @@ static func sway(id: StringName, tick: int, speed := 0.03) -> float:
 ## The head's greeting bob in pixels while the character is at the NPC.
 static func greet(tick: int, lit: bool) -> float:
 	return -absf(sin(tick * GREET_SPEED)) * GREET_BOB if lit else 0.0
+
+
+## The 8 directions an NPC can look in, as unit steps (screen y down).
+const FACE_STEPS := [Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector2(-1, 1),
+	Vector2(-1, 0), Vector2(-1, -1), Vector2(0, -1), Vector2(1, -1)]
+## Beyond this many courtyard pixels an NPC does not notice the character.
+const NOTICE_RANGE := 420.0
+
+
+## Which of the 8 directions (an index into FACE_STEPS, 0 is east, turning
+## clockwise on screen) points from `from` to `to`.
+static func facing_index(from: Vector2, to: Vector2) -> int:
+	var d := to - from
+	return posmod(roundi(d.angle() / (PI / 4.0)), 8)
+
+
+## The step (a unit square step) an NPC at `from` looks along to see `to`,
+## or zero when the character is too far or on top of it.
+static func facing(from: Vector2, to: Vector2) -> Vector2:
+	var d := to - from
+	if d.length() < 1.0 or d.length() > NOTICE_RANGE:
+		return Vector2.ZERO
+	return FACE_STEPS[facing_index(from, to)]
