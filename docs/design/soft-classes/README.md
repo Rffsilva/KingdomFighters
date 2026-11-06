@@ -75,4 +75,4 @@ Hybrids are **middle grounds**: they take the resource influences and play style
 - The ten archetype presets (Barbarian, Wizard, Ranger, Cleric, Gladiator, Crusader, Druid, Assassin, Scholar, Monk) are level 30 fighters built on these rules (see [skills.md](../skills.md)).
 
 **Not built yet**:
-- Nothing here: the hybrid weapon families are all built, and the carry capacity penalty is the equip load (2026-11-06, `StatRules.equip_load_*`: the dodge loses distance near the limit, the slowdown starts at 0).
+- Nothing here: the hybrid weapon families are all built, and carry capacity is binary (2026-11-06, Ricardo): armor either fits or can't be worn, and armor over the limit after a respec comes off from the top down.

@@ -343,17 +343,31 @@ static func armor_weight(pieces: Array) -> int:
 	return total
 
 
-## `pieces` (by slot, nulls allowed) with the heaviest taken off until they
-## weigh no more than `capacity`.
+## `pieces` (by slot, nulls allowed) with pieces taken off, from the top
+## (helm, gloves, chest, pants) down, until they weigh no more than
+## `capacity`. Carry capacity is a hard limit: a piece fits or it does not.
 static func fit_armor(pieces: Array, capacity: int) -> Array:
 	var out := pieces.duplicate()
-	while armor_weight(out) > capacity:
-		var heaviest := -1
-		for k in out.size():
-			if out[k] and (heaviest == -1 or out[k].weight > out[heaviest].weight):
-				heaviest = k
-		out[heaviest] = null
+	for k in out.size():
+		if armor_weight(out) <= capacity:
+			break
+		out[k] = null
 	return out
+
+
+## Takes off the worn armor that is over the carry capacity, from the top
+## down (a respec can lower the capacity). The pieces stay in `owned`, and
+## the Armory takes them in as spares. Returns how many came off.
+func shed_overweight(rules: StatRules) -> int:
+	if not armor_chosen:
+		return 0
+	var fitted := fit_armor(armor, rules.carry_capacity(fighter_stats()))
+	var removed := 0
+	for k in armor.size():
+		if armor[k] != null and fitted[k] == null:
+			armor[k] = null
+			removed += 1
+	return removed
 
 
 ## A Skill just learned goes into the first empty slot of its kind when the

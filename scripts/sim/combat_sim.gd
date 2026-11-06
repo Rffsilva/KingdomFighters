@@ -904,7 +904,6 @@ func _apply_action_motion(f: FighterState) -> void:
 	var distance := a.move_distance
 	if a.kind == ActionData.Kind.DODGE:
 		distance = distance * f.stats.dodge_distance_percent() / 100
-		distance = distance * (100 - rules.equip_load_dodge_loss_percent(f.stats)) / 100
 		if f.unique_mask & Uniques.bit(Uniques.ASH_STEP):
 			distance = Uniques.value(f.stats, Uniques.ASH_STEP, 0)
 		if f.unique_mask & Uniques.bit(Uniques.WINGS):

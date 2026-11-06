@@ -107,12 +107,6 @@ extends Resource
 
 @export_group("Carry Weight")
 @export var carry_capacity_per_point := 1
-## Equip load (Proposed, 2026-11-06): once the armor's weight passes this share
-## of the carry capacity, the dodge gets shorter, up to the slowdown below at
-## full load. The slowdown starts at 0, so nothing changes until it is tuned.
-@export var equip_load_start_percent := 70
-## Percent the dodge's distance loses at full load (0 = no penalty).
-@export var equip_load_dodge_slow_percent := 0
 
 @export_group("Health stat")
 ## Flat Health per effective point (Proposed, 2026-10-31); the armor's Percent
@@ -235,21 +229,6 @@ func stamina_regen_milli_per_second(s: FighterStats) -> int:
 func carry_capacity(s: FighterStats) -> int:
 	return (base_carry_capacity + carry_capacity_per_level * levels_past_first(s)
 		+ eff(s.carry_weight) * carry_capacity_per_point / 1000) * s.carry_weight_percent() / 100
-
-
-## Percent of the dodge's distance lost to the armor's weight: 0 up to
-## `equip_load_start_percent` of the capacity, rising evenly to
-## `equip_load_dodge_slow_percent` at full capacity.
-func equip_load_dodge_loss_percent(s: FighterStats) -> int:
-	var cap := carry_capacity(s)
-	if equip_load_dodge_slow_percent <= 0 or cap <= 0:
-		return 0
-	var load_percent := s.equip_weight() * 100 / cap
-	if load_percent <= equip_load_start_percent:
-		return 0
-	var span := maxi(1, 100 - equip_load_start_percent)
-	return mini(equip_load_dodge_slow_percent,
-		(load_percent - equip_load_start_percent) * equip_load_dodge_slow_percent / span)
 
 
 ## Two hands' values combined (decided 2026-10-14): a stat-weighted average,

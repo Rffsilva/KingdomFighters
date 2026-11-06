@@ -652,4 +652,4 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 
 - **2026-11-06 (Ricardo): Legendaries and unique items drop only from bosses.** No Champion or Elite drops one (the old "Unique items from Champions and Elites" idea is dropped), and there is no separate Legendary rarity: the boss uniques are the tier. Built the same day: a Survivors run's act bosses roll their uniques at half the chance when the chest opens, and an Online chest nobody opened finds its boss from the seed. See [boss-uniques.md](design/boss-uniques.md).
 
-- 2026-11-06: **Equip load built with the slowdown at 0** (todo item, the Ask's recommendation): armor weight past 70% of the carry capacity shortens the dodge, up to `equip_load_dodge_slow_percent` at full load; no change until Ricardo raises it. See [stats.md](design/soft-classes/stats.md).
+- 2026-11-06 (Ricardo): **Carry weight is binary.** Armor fits the carry capacity or can't be worn (no equip load slowdown); after Reset points lowers the capacity, worn armor over it comes off from the top down (helm, gloves, chest, pants). See [stats.md](design/soft-classes/stats.md).

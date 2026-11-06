@@ -73,7 +73,7 @@ Part of the [Soft Class System](README.md). Numbers are examples unless stated o
 ## Carry Weight (secondary)
 - Its own stat again (decided). Raises **carry capacity** (equip weight): heavier armor gives much more defense (see [defenses.md](defenses.md)), and heavy weapons need capacity too.
 - Today carry capacity only limits what can be equipped, with no other penalty (see [equipment-and-loot.md](../equipment-and-loot.md)).
-- **Proposed** (built): base capacity 20 at level 1, +1 per level past 1, +1 per Carry Weight point. Equip weight counts the armor only (weapons lost their weight 2026-10-27). The sim counts and shows it. **Equip load** (2026-11-06, Proposed): past 70% of the capacity the dodge loses distance, up to `equip_load_dodge_slow_percent` at full load; that number starts at 0, so there is no penalty until it is tuned.
+- **Proposed** (built): base capacity 20 at level 1, +1 per level past 1, +1 per Carry Weight point. Equip weight counts the armor only (weapons lost their weight 2026-10-27). The sim counts and shows it. **Binary** (2026-11-06, Ricardo): armor that would pass the capacity can't be equipped, there is no slowdown, and when Reset points lowers the capacity the worn armor over it comes off from the top down (helm, gloves, chest, pants).
 
 ## Regeneration (decided 2026-10-27)
 - No stat or armor changes it. A fighter that regenerates refills Stamina from empty in **10 seconds**, Mana in **30** and Health in **60** (`StatRules.stamina_regen_seconds`, `mana_regen_seconds`, `health_regen_seconds`), so regeneration grows with the maximum. Ricardo: "we can alter this later".
