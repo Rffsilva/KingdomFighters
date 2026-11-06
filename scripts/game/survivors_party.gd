@@ -356,8 +356,8 @@ func finish(result: String) -> void:
 		if result != "left":
 			online.link.ask_server("CKPT|-")
 		_chest_asked = chest
-		online.link.ask_server("SURVIVE|%d|%d|%d|%d|%d" % [xp, chest_xp, run.top_level if chest else 0,
-			SurvivorGame.WON_ROUNDS if result == "won" else 0, gold])
+		online.link.ask_server("SURVIVE|%d|%d|%d|%d|%d|%s" % [xp, chest_xp, run.top_level if chest else 0,
+			SurvivorGame.WON_ROUNDS if result == "won" else 0, gold, ",".join(run.boss_kills)])
 		online.link.leave_descent()
 		return
 	_pay_locally(result, xp, gold, chest, chest_xp)
@@ -371,7 +371,7 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int
 	var result_of := {}
 	if chest:
 		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.top_level, 1, character.archetype, online.seed_value, me,
-			result == "won", character.fighter_stats(), run.bosses_killed)
+			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true)
 		result_of = account.receive(loot, CHEST_CONFIG)
 	account.gold += gold
 	AccountStore.save(account, account_path)
@@ -397,7 +397,8 @@ func _on_server_said(text: String) -> void:
 		return
 	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.top_level, 1, character.archetype,
 			online.seed_value + SurvivorGame.WON_ROUNDS * (1 if bool(answer.boss) else 0), me,
-			bool(answer.boss), character.fighter_stats(), run.bosses_killed)
+			bool(answer.boss), character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills,
+			answer.get("misses_by", {}), true)
 	var sold: Array[LootItem] = []
 	for k in answer.sold:
 		if int(k) < loot.gear.size():

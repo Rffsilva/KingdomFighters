@@ -36,4 +36,4 @@ Sources were mostly developer guides and forum threads; no vendor design docs ex
 6. Run `tests/test_input_bindings.gd`, `test_menu_nav`, `test_tutorial`.
 
 ## Later (see docs/todo.md)
-Customizable layout (drag buttons, size, opacity), left-handed mirror, a touch opacity slider in Settings, a haptics toggle.
+Built 2026-11-06 (Settings > Display): touch opacity slider, haptics switch, left-handed mirror (`ViewSettings.touch_*`, `TouchControls.mirror_point`; new button positions must stay mirror-safe). Still later: dragging and sizing buttons.

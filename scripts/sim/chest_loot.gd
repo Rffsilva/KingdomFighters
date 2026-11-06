@@ -13,5 +13,8 @@ var jewels: Array[int] = [0, 0, 0, 0, 0]
 ## (the piece is then in `gear`): the Armory counts the misses for the next kill.
 var unique_boss: StringName = &""
 var unique_dropped := false
+## Every boss whose unique this chest rolled for -> whether it dropped (the end boss and, in a
+## Survivors run, each act boss that fell). The Armory counts a miss for each that did not.
+var unique_rolls: Dictionary = {}
 ## The gold lump.
 var gold := 0

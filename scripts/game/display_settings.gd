@@ -10,6 +10,9 @@ var gauges_check: CheckButton
 var hints_check: CheckButton
 var hints_reset: Button
 var reduced_check: CheckButton
+var touch_opacity_slider: HSlider
+var touch_haptics_check: CheckButton
+var touch_left_check: CheckButton
 var timing_checks := {}
 
 
@@ -41,6 +44,27 @@ func _ready() -> void:
 	reduced_check.button_pressed = ViewSettings.reduced_effects_on()
 	reduced_check.toggled.connect(func(on): ViewSettings.set_reduced_effects(on))
 	add_child(reduced_check)
+	var touch_label := Label.new()
+	touch_label.text = "Touch controls: opacity"
+	add_child(touch_label)
+	touch_opacity_slider = HSlider.new()
+	touch_opacity_slider.min_value = ViewSettings.TOUCH_OPACITY_MIN
+	touch_opacity_slider.max_value = 1.0
+	touch_opacity_slider.step = 0.05
+	touch_opacity_slider.value = ViewSettings.touch_opacity_value()
+	touch_opacity_slider.custom_minimum_size = Vector2(240, 24)
+	touch_opacity_slider.value_changed.connect(func(v): ViewSettings.set_touch_opacity(v))
+	add_child(touch_opacity_slider)
+	touch_haptics_check = CheckButton.new()
+	touch_haptics_check.text = "Touch buttons buzz (phones that can vibrate)"
+	touch_haptics_check.button_pressed = ViewSettings.touch_haptics_on()
+	touch_haptics_check.toggled.connect(func(on): ViewSettings.set_touch_haptics(on))
+	add_child(touch_haptics_check)
+	touch_left_check = CheckButton.new()
+	touch_left_check.text = "Left handed touch controls (stick on the right, buttons on the left)"
+	touch_left_check.button_pressed = ViewSettings.touch_mirrored()
+	touch_left_check.toggled.connect(func(on): ViewSettings.set_touch_left_handed(on))
+	add_child(touch_left_check)
 	hints_reset = Button.new()
 	hints_reset.text = "Show every tip again"
 	hints_reset.pressed.connect(Tips.reset)

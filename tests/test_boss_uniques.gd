@@ -20,6 +20,8 @@ func _init() -> void:
 	_test_the_rest_of_the_chest_is_unchanged()
 	_test_the_account_counts_misses()
 	_test_numbers_grow_with_upgrade_levels()
+	_test_survivors_act_bosses()
+	_test_only_bosses_drop_uniques()
 	_test_rally()
 	_test_hex_siphon()
 	_test_bombardment()
@@ -152,6 +154,37 @@ func _test_the_rest_of_the_chest_is_unchanged() -> void:
 		for k in n:
 			_check(a.gear[k].item == b.gear[k].item and a.gear[k].gems == b.gear[k].gems, "the other pieces are the same")
 		_check(a.gold == b.gold and a.jewels == b.jewels, "gold and jewels are the same")
+
+
+func _test_survivors_act_bosses() -> void:
+	var t := Uniques.TABLE
+	_check(t.survivors_chance_percent(0) == 5 and t.survivors_chance_percent(3) == 12, "an act boss rolls at half the chance")
+	var bosses: Array = [&"goblin_warlord", &"skeleton_bone_king"]
+	var drops := 0
+	for s in 600:
+		var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 1, &"gladiator", s, 0, false, null, 0, &"", 0, bosses, {}, true)
+		_check(loot.unique_rolls.size() == 2 and loot.unique_boss == &"", "each act boss that fell rolled")
+		for b in bosses:
+			if loot.unique_rolls[b]:
+				drops += 1
+		var again := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 1, &"gladiator", s, 0, false, null, 0, &"", 0, bosses, {}, true)
+		_check(again.unique_rolls == loot.unique_rolls, "the same seed rolls the same")
+	_check(drops > 20 and drops < 100, "about 5%% of 1200 rolls drop (%d)" % drops)
+	var none := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 1, &"gladiator", 1, 0, false, null, 0, &"", 0, [], {}, true)
+	_check(none.unique_rolls.is_empty(), "no boss fell, no roll")
+	var account := AccountChest.new()
+	var miss := ChestLoot.new()
+	miss.unique_rolls = {&"goblin_warlord": false, &"skeleton_bone_king": true}
+	account.receive(miss, CHEST_CONFIG)
+	_check(account.unique_misses[&"goblin_warlord"] == 1 and account.unique_misses[&"skeleton_bone_king"] == 0, "each boss counts its own miss")
+
+
+func _test_only_bosses_drop_uniques() -> void:
+	# A chest of any kind with no boss in it never holds a unique piece (Ricardo, 2026-11-06).
+	for s in 300:
+		var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 0, &"gladiator", s, 0, false)
+		for piece in loot.gear:
+			_check(piece.rarity < 3, "an ordinary chest has no Unique")
 
 
 func _test_the_account_counts_misses() -> void:

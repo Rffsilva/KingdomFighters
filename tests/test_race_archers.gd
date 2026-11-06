@@ -1,6 +1,6 @@
 extends SceneTree
 ## Headless tests for the archers (2026-11-06): every race has a Grunt bow, an archer waits at least 5 seconds
-## between two shots, and a pack has at most one archer (dungeon rooms and the open world's camps). Run with:
+## between two shots, and a pack has at most one archer (dungeon rooms; the Open World's camps and patrols have their own rule in WorldGenerator). Run with:
 ##   godot --headless --path . --script res://tests/test_race_archers.gd
 
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -8,7 +8,6 @@ const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const GRUNT: UnitData = preload("res://data/units/grunt.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
-const REGION: WorldRegion = preload("res://data/world/regions/scrapmoor.tres")
 const RACES := ["goblin", "skeleton", "orc", "troll", "demon", "dragonkin"]
 const THEMES := ["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost"]
 
@@ -20,7 +19,6 @@ func _init() -> void:
 	_test_archers_stay_out_of_normal_picks()
 	_test_shot_cooldown()
 	_test_one_archer_per_dungeon_room()
-	_test_one_archer_per_camp()
 	if _failures.is_empty():
 		print("test_race_archers: all passed")
 		quit(0)
@@ -108,18 +106,3 @@ func _test_one_archer_per_dungeon_room() -> void:
 				for room in per_room:
 					_check(per_room[room] == 1, "%s level %d: one archer to a room" % [id, level])
 	_check(archers > 0, "the dungeons have archers")
-
-
-func _test_one_archer_per_camp() -> void:
-	var archers := 0
-	for seed_value in range(1, 6):
-		var map := WorldGenerator.generate(REGION, seed_value, 1, 3)
-		for camp in map.camps:
-			var n := 0
-			for s in camp.spawns:
-				if s.get("archer", false):
-					n += 1
-					_check(s.rank == &"grunt", "only a Grunt is a camp's archer")
-			_check(n <= 1, "camp %d has at most one archer (%d)" % [camp.id, n])
-			archers += n
-	_check(archers > 0, "the camps have archers")

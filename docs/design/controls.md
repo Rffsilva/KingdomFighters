@@ -54,6 +54,7 @@ A saved Ultimate key is ignored since the Ultimate went (2026-11-03); the other 
 ## Touch
 - **Left side: a stick** that appears wherever the thumb lands.
 - **Right side: the gamepad's buttons, placed like on the pad**: the face buttons in a diamond (Y Unique top, X Combo left, B Dodge right, A Interact bottom), with LB and RB (the Specials) above it and LT (Defend) and RT (the Super) above those. The Super has a gold rim.
+- **Touch layout options (built 2026-11-06, Settings > Display)**: an **opacity** slider for the on-screen controls (25 to 100%, default 100%), a **buzz** switch (a short vibration on a button press, `HAPTIC_MS`, on by default, Android browsers only) and **Left handed touch controls**, a mirror that puts the stick and its zone on the right and the buttons on the left (`ViewSettings.touch_*`, `TouchControls.mirror_point`). All defaults work with no setup. Dragging and sizing buttons is still on the to-do list. `tests/test_input_bindings.gd`.
 - **Interact shows only while something is in reach**, named after what it does there ("Use", "Leave"), so a fight keeps its other buttons.
 
 ## Scrolling Windows

@@ -83,6 +83,8 @@ var _bow_tips := {}
 ## The facing art direction and mirror of the fighter being drawn (books
 ## that turn with the fighter pick their art by it).
 var _dir := "S"
+## The fall of the fighter being drawn when it is down (IDENTITY otherwise).
+var _ko_xf := Transform2D.IDENTITY
 var _mirror := 1.0
 ## The upgrade level of the piece being drawn (0 for the body), the tick it is
 ## drawn on, and the art made for upgrade levels: the piece's art with more
@@ -138,8 +140,13 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		_race_tints(race_look, fighter)
 	_dye = dye_tint(look)
 	if f.is_bones() and race_look:
+		_ko_xf = Transform2D.IDENTITY
 		_draw_bones(canvas, f, feet, posed.squash, tint, race_look)
 		return
+	# Down (KO): the whole figure topples over backward around its feet and lies
+	# on the floor, its weapons with it (art revamp 2026-11-06: no weapon floats).
+	var fall: float = posed.get("fall", 0.0)
+	_ko_xf = Transform2D(fall, feet) * Transform2D(0.0, -feet) if fall != 0.0 else Transform2D.IDENTITY
 	# Gear at its glow level: the glows of every piece first, behind the whole
 	# figure, so they ring it like an aura.
 	if _glows(f):
@@ -147,7 +154,8 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		_draw_figure(canvas, f, posed, look, race_look, Color(tint, 0.0), tint.a)
 		_glow_pass = false
 	_draw_figure(canvas, f, posed, look, race_look, tint, tint.a)
-	canvas.draw_set_transform(Vector2.ZERO)
+	_ko_xf = Transform2D.IDENTITY
+	_xf(canvas, Transform2D.IDENTITY)
 	_draw_trail(canvas, f, posed.arms, posed.feet, tick)
 
 
@@ -160,7 +168,7 @@ func _draw_bones(canvas: CanvasItem, f: FighterState, feet: Vector2, squash: Vec
 	if f.bones_ticks < BONES_STIR_TICKS:
 		shake.x = sin(f.bones_ticks * BONES_SHAKE_SPEED) * BONES_SHAKE_PX
 	_draw_layers(canvas, race_look.folder + "/pile", _part_transform(feet + shake, 1.0, squash), BONES_DROP, tint)
-	canvas.draw_set_transform(Vector2.ZERO)
+	_xf(canvas, Transform2D.IDENTITY)
 
 
 ## Whether any piece the fighter wears or holds is at its glow level.
@@ -267,7 +275,7 @@ func _draw_book(canvas: CanvasItem, book: WeaponData, at: Vector2, tint: Color) 
 		return
 	var anchor: Vector2 = entry.get("anchor", Vector2(0.5, 0.5))
 	var flip := _mirror if turns else 1.0
-	canvas.draw_set_transform(at, 0.0, Vector2(rig.art_scale * flip, rig.art_scale))
+	_xf_at(canvas, at, 0.0, Vector2(rig.art_scale * flip, rig.art_scale))
 	_draw_gear(canvas, path, -tex.get_size() * anchor, book.gear_level, tint)
 
 
@@ -351,7 +359,7 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 		"head_shift": head_shift, "arms": arms, "order": order, "tilt": tilt, "hip": hip,
 		"body_facing": posmod(facing + roundi(anim.twist / step_45), 8),
 		"head_facing": posmod(facing + roundi(anim.twist * rig.head_twist_follow / step_45), 8),
-		"lunge": anim.lunge}
+		"lunge": anim.lunge, "fall": anim.fall}
 
 
 ## Dangling weapons (flails, whips): a chain of points from the end of the
@@ -590,6 +598,17 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		if not aim_to.is_zero_approx():
 			st.aim = aim_to if st.get("aim", Vector3.ZERO).is_zero_approx() else st.aim.lerp(aim_to, k)
 		st.tick = tick
+	# Down: topple over backward through rig.ko_fall_ticks, a small bounce as it lands.
+	var fall := 0.0
+	if f.status == FighterState.Status.KO:
+		if not st.has("ko_from"):
+			st.ko_from = tick
+		var u := clampf(float(tick - int(st.ko_from)) / float(maxi(rig.ko_fall_ticks, 1)), 0.0, 1.0)
+		var drop := (u / 0.75) * (u / 0.75) if u < 0.75 else 1.0 - sin((u - 0.75) / 0.25 * PI) * 0.08
+		var away := -signf(along.x) if absf(along.x) > 0.1 else 1.0
+		fall = away * rig.ko_fall_angle * drop
+	else:
+		st.erase("ko_from")
 	_anim_state[key] = st
 
 	var bob := 0.0
@@ -654,6 +673,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		"twist": st.get("twist", twist),
 		"tilt": st.lean * rig.tilt_per_lean * facing.x,
 		"lunge": lunge,
+		"fall": fall,
 	}
 
 
@@ -807,7 +827,7 @@ func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
 	var hip: Vector2 = kick.hip
 	var foot: Vector2 = kick.foot
 	var knee := hip.lerp(foot, 0.5) - Vector2(0, 2)
-	canvas.draw_set_transform(Vector2.ZERO)
+	_xf(canvas, Transform2D.IDENTITY)
 	canvas.draw_polyline(PackedVector2Array([hip, knee, foot]), rig.kick_outline, rig.kick_width + 3.0)
 	# Low poly: thigh and shin as flat facets, lit on top and shaded below,
 	# and a six-sided boot.
@@ -952,6 +972,15 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 
 ## Where a part's canvas goes: its bottom center at `bottom`, mirrored and
 ## squashed.
+## Sets the canvas transform to `t`, under the fall of a fighter that is down.
+func _xf(canvas: CanvasItem, t: Transform2D) -> void:
+	canvas.draw_set_transform_matrix(_ko_xf * t)
+
+
+func _xf_at(canvas: CanvasItem, pos: Vector2, rot := 0.0, scale := Vector2.ONE) -> void:
+	_xf(canvas, Transform2D(rot, scale, 0.0, pos))
+
+
 func _part_transform(bottom: Vector2, mirror: float, squash: Vector2, rotation := 0.0) -> Transform2D:
 	return Transform2D(rotation, Vector2(rig.art_scale * mirror, rig.art_scale) * squash, 0.0, bottom)
 
@@ -983,7 +1012,7 @@ func _draw_file(canvas: CanvasItem, path: String, xf: Transform2D, drop: float, 
 	var tex := _gear_texture(path, _level)
 	if tex == null:
 		return
-	canvas.draw_set_transform_matrix(xf)
+	_xf(canvas, xf)
 	var y := 0.0 if drop < 0.0 else drop / rig.art_scale - tex.get_height()
 	canvas.draw_texture(tex, Vector2(-tex.get_width() / 2.0, y), tint)
 
@@ -1000,7 +1029,7 @@ func _draw_piece(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float,
 		at = Vector2(-tex.get_width() / 2.0, 0.0 if drop < 0.0 else drop / rig.art_scale - tex.get_height())
 	if _glow_pass:
 		if tex:
-			canvas.draw_set_transform_matrix(xf)
+			_xf(canvas, xf)
 			_draw_glow(canvas, stem + ".png", at, level)
 		return
 	_level = level
@@ -1009,7 +1038,7 @@ func _draw_piece(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float,
 		_draw_dye(canvas, stem, xf, drop, tint)
 	_level = 0
 	if tex:
-		canvas.draw_set_transform_matrix(xf)
+		_xf(canvas, xf)
 		_draw_shine(canvas, stem + ".png", at, level, tint)
 
 
@@ -1260,7 +1289,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		if tex:
 			var aim: Vector2 = arm.weapon
 			var aim_scale := Vector2(rig.art_scale * _facing_flip(path), rig.art_scale * clampf(aim.length() / rig.arm_length, rig.weapon_min_scale, 1.0))
-			canvas.draw_set_transform(origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
+			_xf_at(canvas, origin + reach * 0.85, aim.angle() - PI / 2.0, aim_scale)
 			# The hand holds the weapon part-way along it (a staff, a spear):
 			# the butt lies behind the hand.
 			var behind := float(rig.grip_behind.get(weapon.family_id(), 0.0))
@@ -1289,7 +1318,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 			var bow_angle := atan2(reach.y * BOW_TILT, side * maxf(absf(reach.x), absf(reach.y) * BOW_FLATTEN))
 			if arm.rest_w > 0.0:
 				bow_angle = lerp_angle(bow_angle, 0.0 if reach.x >= 0.0 else PI, arm.rest_w)
-			canvas.draw_set_transform(origin + reach, bow_angle, Vector2(rig.art_scale, rig.art_scale))
+			_xf_at(canvas, origin + reach, bow_angle, Vector2(rig.art_scale, rig.art_scale))
 			_draw_gear(canvas, path, -tex.get_size() / 2.0, weapon.gear_level, tint)
 			_draw_bow_string(canvas, weapon, path, Transform2D(bow_angle, Vector2(rig.art_scale, rig.art_scale), 0.0,
 				origin + reach), arm, tint)
@@ -1298,7 +1327,7 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 		var path := _facing_art(weapon)
 		var tex := _texture(path)
 		if tex:
-			canvas.draw_set_transform(origin + reach * 0.8, 0.0, Vector2(rig.art_scale * _facing_flip(path), rig.art_scale))
+			_xf_at(canvas, origin + reach * 0.8, 0.0, Vector2(rig.art_scale * _facing_flip(path), rig.art_scale))
 			_draw_gear(canvas, path, -tex.get_size() / 2.0, weapon.gear_level, tint)
 
 
@@ -1312,7 +1341,7 @@ func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: 
 	var width: float = spec.get("width", 2.0)
 	var tip_width: float = spec.get("tip_width", width)
 	var n := points.size() - 1
-	canvas.draw_set_transform(Vector2.ZERO)
+	_xf(canvas, Transform2D.IDENTITY)
 	if spec.get("whip", false):
 		# A braided lash, tapering: one quad per link, lit and shaded by turns.
 		for k in n:
@@ -1345,7 +1374,7 @@ func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: 
 	var angle := (points[n] - points[n - 1]).angle() - PI / 2.0
 	var head := _texture("%s/%s/head.png" % [rig.weapon_folder, weapon.id])
 	if head:
-		canvas.draw_set_transform(last, angle * float(spec.get("head_turn", 1.0)),
+		_xf_at(canvas, last, angle * float(spec.get("head_turn", 1.0)),
 			Vector2(rig.art_scale, rig.art_scale))
 		canvas.draw_texture(head, -head.get_size() / 2.0, tint)
 	elif spec.has("tip_color"):
@@ -1354,7 +1383,7 @@ func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: 
 		var c := (spec.tip_color as Color) * tint
 		canvas.draw_primitive(PackedVector2Array([last + side, last + dir * 5.0, last - side]),
 			PackedColorArray([c, c, c]), PackedVector2Array())
-	canvas.draw_set_transform(Vector2.ZERO)
+	_xf(canvas, Transform2D.IDENTITY)
 
 
 ## One flat quad as two triangles: never fails to triangulate, even when thin.
@@ -1502,7 +1531,7 @@ func _draw_bow_string(canvas: CanvasItem, weapon: WeaponData, path: String, xf: 
 	var tips := _tips_of(path)
 	if tips.size() < 2:
 		return
-	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_xf(canvas, Transform2D.IDENTITY)
 	var a: Vector2 = xf * (tips[0] as Vector2)
 	var b: Vector2 = xf * (tips[1] as Vector2)
 	var mid := (a + b) / 2.0

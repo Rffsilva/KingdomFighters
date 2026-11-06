@@ -506,7 +506,21 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: S
 func _open_forgotten_chest(span: Dictionary) -> void:
 	if span.cheating or span.chest_done or not span.get("cleared", false):
 		return
+	if span.get("boss", false) and StringName(span.get("boss_id", &"")) == &"":
+		# Nobody said which boss it was: the seed knows (one boss per seed, the same everywhere).
+		span["boss_id"] = _boss_of_seed()
 	_pay_chest(span, -1, span.get("boss", false), -1)
+
+
+## The unit id of the boss in this dungeon's boss room, from the seed (empty when there is none).
+func _boss_of_seed() -> StringName:
+	var map := run.make_map()
+	if map == null:
+		return &""
+	for s in map.spawns:
+		if s.rank == &"boss" and s.room == map.boss_room:
+			return s.unit
+	return &""
 
 
 ## Pays the chest of `span` into its account: `xp` (-1: what the chest is worth
@@ -557,7 +571,7 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 			DungeonRewards.record_clear(v, slot, setup.theme, setup.level)
 		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, slot, seat, setup.level, setup.mode,
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
-				StringName(setup.get("boss_id", &"")))})
+				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)))})
 	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {})}
 
 

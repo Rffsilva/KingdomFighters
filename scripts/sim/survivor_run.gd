@@ -45,6 +45,8 @@ var levels_waiting: int:
 var xp := 0
 ## Bosses killed, the highest monster level met, and how it ended.
 var bosses_killed := 0
+## The unit ids of the bosses that fell, in order (each rolls its unique in the run's chest).
+var boss_kills: Array[StringName] = []
 var top_level := 1
 var won := false
 var fell := false
@@ -262,6 +264,7 @@ func _count_kills() -> void:
 		events.append({"type": "kill", "fighter": i, "rank": rank, "level": r.level})
 		if rank == &"boss":
 			bosses_killed += 1
+			boss_kills.append(StringName(str(r.get("unit", &""))))
 			events.append({"type": "boss_down", "fighter": i})
 			if i == last_boss:
 				won = true
@@ -487,7 +490,7 @@ func _roll(n: int) -> int:
 func save() -> Dictionary:
 	return {"tick": tick, "act": act, "kills": kills, "shards": shards, "run_level": run_level,
 		"waiting": waiting.duplicate(), "pull_bonus": pull_bonus.duplicate(), "seated": seated.duplicate(), "xp": xp,
-		"bosses_killed": bosses_killed, "top_level": top_level, "won": won, "fell": fell,
+		"bosses_killed": bosses_killed, "boss_kills": boss_kills.duplicate(), "top_level": top_level, "won": won, "fell": fell,
 		"shard_pos": shard_pos.duplicate(), "shard_value": shard_value.duplicate(), "recipes": recipes.duplicate(true),
 		"last_boss": last_boss, "rng": _rng, "ko_at": _ko_at.duplicate(), "counted": _counted.duplicate(),
 		"base_level": _base_level}
@@ -504,6 +507,7 @@ func load(state: Dictionary) -> void:
 	seated.assign(state.seated)
 	xp = state.xp
 	bosses_killed = state.bosses_killed
+	boss_kills.assign(state.get("boss_kills", []))
 	top_level = state.top_level
 	won = state.won
 	fell = state.fell

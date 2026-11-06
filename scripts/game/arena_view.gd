@@ -37,6 +37,19 @@ const FLAME_MAX := 30.0
 ## The quake: fissures, how wide they open at the feet (px), the ticks they take to
 ## tear out to the edge, dust puffs, rocks thrown up and the ticks a rock flies.
 const QUAKE_FISSURES := 7
+## Trails behind flying projectiles: the slowest that gets one (px/s), how many
+## seconds of flight it shows, its segments, the sparks magic sheds, and how much
+## of it steel keeps.
+const TRAIL_MIN_SPEED := 200.0
+## Rings on the floor: the soft inner band's width (times the ring's) and strength.
+const RING_BAND := 6.0
+## Light rays of a nova burst.
+const NOVA_RAYS := 14
+const RING_BAND_ALPHA := 0.16
+const TRAIL_SECONDS := 0.18
+const TRAIL_STEPS := 6
+const TRAIL_SPARKS := 5
+const TRAIL_STEEL := 0.4
 ## A travelling fissure (Earthsplitter): a kink every FISSURE_STEP px, at most
 ## FISSURE_SEGMENTS kept behind the head, its half width, sideways jag and side cracks.
 const FISSURE_STEP := 14.0
@@ -1498,15 +1511,20 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 			_facet(Vector2.ZERO, radius, Color(colors[1], alpha * 0.1))
 			draw_set_transform(Vector2.ZERO)
 		&"nova":
-			# A bright burst: a flash at the center and rays out to the edge.
+			# A bright burst (art revamp 2026-11-06): light rays of uneven length shoot out
+			# as tapered shards, a thin shock ring rides their tips, a flash at the center.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[0], alpha * 0.25 * (1.0 - t * 0.5)))
-			for k in 12:
-				var ang := TAU * k / 12.0 + 0.2
+			_facet(Vector2.ZERO, radius, Color(colors[0], alpha * 0.1 * (1.0 - t * 0.5)))
+			for k in NOVA_RAYS:
+				var ang := TAU * k / NOVA_RAYS + (_hash(k, 81) - 0.5) * 0.3
 				var dir := Vector2(cos(ang), sin(ang))
-				draw_line(dir * radius * 0.35, dir * radius * 1.05, Color(colors[1], 0.8 * alpha), 2.5)
+				var reach := radius * (0.7 + 0.35 * _hash(k, 83))
+				var base := reach * 0.25
+				var side := dir.orthogonal() * (3.0 + 4.0 * _hash(k, 85))
+				draw_colored_polygon(PackedVector2Array([dir * base + side, dir * reach, dir * base - side]),
+					Color(colors[1], 0.7 * alpha))
 			draw_set_transform(Vector2.ZERO)
-			_draw_ring(feet, radius, colors, alpha, 5.0)
+			_draw_ring(feet, radius, colors, alpha * 0.8, 2.5)
 			_facet(feet - Vector2(0, _head_top(f) * 0.5), 30.0 * (1.0 - t * 0.6),
 				Color(STYLE.flash, alpha * 0.45))
 		&"vortex":
@@ -1722,15 +1740,22 @@ func _draw_area_charge(shape: StringName, f: FighterState, feet: Vector2, full: 
 			var grow := clampf(float(f.action_tick + 1) / maxi(f.action.startup, 1), 0.0, 1.0)
 			_draw_ring(feet, full * 0.4 * grow, colors, 0.2 + 0.2 * grow, 2.0)
 		&"rune_ring", &"holy_light", &"sky_bolts", &"meteor_shower", &"clock", &"bloom", &"frost":
+			# The reach, and a second ring filling in from the center as it charges.
 			var grow := clampf(float(f.action_tick + 1) / maxi(f.action.startup, 1), 0.0, 1.0)
-			_draw_ring(feet, full, colors, 0.25 + 0.2 * grow, 2.0)
+			_draw_ring(feet, full, colors, 0.3 + 0.25 * grow, 2.5)
+			_draw_ring(feet, full * grow, colors, 0.2 + 0.2 * grow, 1.5)
 
 
-## A ring on the ground around `center`, in ink with the glow color on top.
+## A ring on the ground around `center`, in ink with the glow color on top, and
+## a soft band of the glow inside it so the edge has body (art revamp 2026-11-06:
+## area outlines were thin).
 func _draw_ring(center: Vector2, radius: float, colors: Array, alpha: float, width: float) -> void:
 	draw_set_transform(center, 0.0, Vector2(1.0, Y_SCALE))
+	var band := width * RING_BAND
+	_arc(Vector2.ZERO, maxf(radius - band * 0.5, 1.0), 0.0, TAU, 48, Color(colors[0], RING_BAND_ALPHA * alpha), band)
 	_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(STYLE.ink, 0.5 * alpha), width + 2.0)
 	_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(colors[0], alpha), width)
+	_arc(Vector2.ZERO, radius, 0.0, TAU, 48, Color(colors[1], 0.6 * alpha), maxf(width * 0.4, 1.0))
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -2353,7 +2378,42 @@ func _draw_projectiles() -> void:
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
 		_facet(Vector2.ZERO, r, Color(STYLE.ink, 0.4))
 		draw_set_transform(Vector2.ZERO)
+		if data.motion != ProjectileData.Motion.ORBIT:
+			_draw_trail_behind(p, ground - Vector2(0, RIG.shoulder_height), along, r, colors, age)
 		_draw_flying(shape, ground - Vector2(0, RIG.shoulder_height), along, r, colors, age, data.max_hits > 1)
+
+
+## Every flying projectile leaves a trail (art revamp 2026-11-06): a tapered streak
+## of its glow color behind it, as long as TRAIL_SECONDS of its flight (never longer
+## than it has flown), and for magic a few sparks shed along it that drift and fade.
+## Steel (blunt, slash, pierce) leaves only a faint streak of wind.
+func _draw_trail_behind(p: ProjectileState, c: Vector2, along: Vector2, r: float, colors: Array, age: int) -> void:
+	var data := p.action.projectile
+	var speed := float(data.speed) * p.speed_percent / 100.0
+	if speed < TRAIL_MIN_SPEED:
+		return
+	var length := minf(speed * TRAIL_SECONDS, speed * age / 60.0)
+	if length < 4.0:
+		return
+	var steel := LOOKS.element(p.action.id) in [&"blunt", &"slash", &"pierce"]
+	var strength := TRAIL_STEEL if steel else 1.0
+	var side := along.orthogonal()
+	for k in TRAIL_STEPS:
+		var u0 := float(k) / TRAIL_STEPS
+		var u1 := float(k + 1) / TRAIL_STEPS
+		var w0 := maxf(r, 4.0) * 0.9 * (1.0 - u0)
+		var w1 := maxf(r, 4.0) * 0.9 * (1.0 - u1)
+		var a := c - along * length * u0
+		var b := c - along * length * u1
+		draw_colored_polygon(PackedVector2Array([a + side * w0, b + side * w1, b - side * w1, a - side * w0]),
+			Color(colors[0], 0.35 * strength * (1.0 - u0)))
+	if steel:
+		return
+	for k in TRAIL_SPARKS:
+		var seed := p.action_serial * 7 + k
+		var u := fmod(_hash(seed, 71) + age * 0.05, 1.0)
+		var at := c - along * length * u + side * (_hash(seed, 73) - 0.5) * r * 2.0 - Vector2(0, u * 10.0)
+		_facet(at, 1.2 + r * 0.12 * (1.0 - u), Color(colors[1], 0.8 * (1.0 - u)))
 
 
 ## A flying projectile at `c`, heading along `along`. `multi`: it hits more

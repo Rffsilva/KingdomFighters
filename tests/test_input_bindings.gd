@@ -29,6 +29,7 @@ func _init() -> void:
 		test_dpad_moves,
 		test_touch_has_every_action,
 		test_touch_layout_dont_overlap,
+		test_touch_layout_options,
 		test_stick_follows_the_thumb,
 		test_web_shell_turns_phones_sideways,
 		test_controller_reads_only_its_device,
@@ -259,6 +260,35 @@ func test_touch_layout_dont_overlap() -> void:
 			var c: Array = buttons[j].at
 			_check(a[0].distance_to(c[0]) >= a[1] + c[1], "%s and %s apart" % [
 				buttons[i].action, buttons[j].action])
+
+
+## Touch layout options: opacity clamps, the mirror flips every button and the stick.
+func test_touch_layout_options() -> void:
+	var path := "user://test_touch_view.cfg"
+	DirAccess.remove_absolute(path)
+	ViewSettings.set_touch_opacity(0.0, path)
+	_check(is_equal_approx(ViewSettings.touch_opacity, ViewSettings.TOUCH_OPACITY_MIN), "opacity never goes invisible")
+	ViewSettings.set_touch_haptics(false, path)
+	ViewSettings.set_touch_left_handed(true, path)
+	ViewSettings.touch_opacity = 1.0
+	ViewSettings.touch_haptics = true
+	ViewSettings.touch_left_handed = false
+	ViewSettings.load_settings(path)
+	_check(is_equal_approx(ViewSettings.touch_opacity, ViewSettings.TOUCH_OPACITY_MIN)
+		and not ViewSettings.touch_haptics and ViewSettings.touch_left_handed, "the touch options are saved")
+	var c := TouchControls.new()
+	c.bindings = InputBindings.new()
+	c._layout()
+	_check(c._stick_home.x > TouchControls.VIEW.x * 0.5, "left handed: the stick is on the right")
+	_check(c._centers[0].x == TouchControls.VIEW.x - TouchControls.BUTTONS[0].at[0].x, "left handed: buttons flip")
+	_check(c._stick_zone.position.x > 0.0, "left handed: the stick zone is on the right")
+	_check(c.button_at(c._centers[0]) == 0, "the flipped button still takes touches")
+	_check(is_equal_approx(c.modulate.a, ViewSettings.TOUCH_OPACITY_MIN), "opacity applies")
+	c.free()
+	ViewSettings.touch_opacity = 1.0
+	ViewSettings.touch_haptics = true
+	ViewSettings.touch_left_handed = false
+	DirAccess.remove_absolute(path)
 
 
 ## A thumb dragged past the rim pulls the stick along, full tilt toward it.
