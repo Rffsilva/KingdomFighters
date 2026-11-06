@@ -3180,7 +3180,10 @@ func _separate_fighters() -> void:
 	var out: Array[bool] = []
 	for f in fighters:
 		radii.append(f.stats.radius() * UNITS_PER_PX)
-		out.append(f.status == FighterState.Status.KO or _passing_through(f))
+		# A replica (someone else's player on this screen) is out of the pushing: two
+		# players on one spot would otherwise slide away together, each side's own
+		# character being the truth.
+		out.append(f.status == FighterState.Status.KO or f.stats.replica or _passing_through(f))
 	if count < SEPARATE_GRID_MIN:
 		for i in count:
 			if out[i]:

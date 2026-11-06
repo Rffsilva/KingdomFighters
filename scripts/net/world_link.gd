@@ -133,7 +133,7 @@ const WINDOW := 9
 ## Inputs a replica waits for before it starts, and the most it holds; past
 ## that it skips ahead to the newest.
 const JITTER_TICKS := 4
-const MAX_QUEUE := 15
+const MAX_QUEUE := 30
 ## Ticks of nothing from the sender after which a replica stops walking.
 const STARVE_STOP := 12
 ## Ticks with no packet (30 seconds) after which a player is gone. A hidden
@@ -157,8 +157,8 @@ const STATE_PIECE := 8000
 ## Missing inputs filled in with a guess at most, past that the replica jumps.
 const MAX_GAP := 30
 ## A replica further than this (in sim units, 60 pixels) from where it should
-## be jumps there; closer, it moves half of the way.
-const SNAP_UNITS := 6000
+## be jumps there; closer, it moves half of the way each tick.
+const SNAP_UNITS := 30000
 
 
 ## Another player, as this side knows them.
@@ -862,7 +862,8 @@ func _ingest(r: Remote, start: int, values: String, pos: Vector2i, facing: int) 
 	if r.queue.size() > MAX_QUEUE:
 		r.queue = r.queue.slice(r.queue.size() - JITTER_TICKS)
 		r.applied = r.next_frame - r.queue.size() - 1
-		r.resync = true
+		# Skipping ahead is eased onto, not jumped: a screen at a low frame
+		# rate gets its inputs in bunches and would otherwise leap.
 	# Where they stood after their newest input, if it's still to be played.
 	if end - 1 > r.applied and end <= r.next_frame:
 		r.checks[end - 1] = Vector3i(pos.x, pos.y, facing)
