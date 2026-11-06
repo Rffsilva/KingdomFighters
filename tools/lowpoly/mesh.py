@@ -35,6 +35,19 @@ FACET_JITTER = 0.035
 OUTLINE = 0.9
 INK = (22, 18, 22, 255)
 
+# A rim light from behind the far side (0 = off): facets turned away from the
+# camera's side catch a thin bright edge, so a figure lifts off the ground.
+RIM = 0.0
+RIM_LIGHT = np.array([0.6, -0.7, 0.35])
+RIM_LIGHT = RIM_LIGHT / np.linalg.norm(RIM_LIGHT)
+
+# Style frames (the style-frames skill): KF_MESH='{"AMBIENT": 0.32, "OUTLINE": 1.4}'
+# overrides any of the numbers above for one render, without editing this file.
+import json as _json  # noqa: E402
+import os as _os  # noqa: E402
+for _k, _v in _json.loads(_os.environ.get("KF_MESH", "{}")).items():
+    globals()[_k] = tuple(_v) if isinstance(_v, list) else _v
+
 # Facing name -> how far the model turns (degrees): its front, built toward
 # +y, ends up pointing that way.
 YAW = {"S": 0, "SE": 45, "E": 90, "NE": 135, "N": 180}
@@ -288,6 +301,8 @@ def _shade(mesh):
     key = np.round(n * 50).astype(np.int64)
     h = ((key[:, 0] * 92821) ^ (key[:, 1] * 68917) ^ (key[:, 2] * 31337)) % 1000
     k = k * (1 + FACET_JITTER * (h / 500.0 - 1))
+    if RIM > 0:
+        k = k + RIM * np.clip(n @ RIM_LIGHT, 0, 1) ** 2
     k = np.where(mesh.glow, 1.0, k)
     cols = mesh.cols.copy()
     rgb_ = cols[:, :3] * k[:, None]

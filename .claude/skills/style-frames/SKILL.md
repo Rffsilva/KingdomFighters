@@ -19,6 +19,7 @@ Change only the levers; keep the hack small and fast. Examples:
 - Renderer: `tools/lowpoly/mesh.py` (`LIGHT`, the facet jitter, the shadow and highlight tint, an outline pass), then regenerate what the scenes show (`python3 tools/gen_lowpoly_art.py <sets>`, `python3 tools/gen_terrain_art.py`).
 - Areas: the painter's floor, wall, light and dressing code (`dungeon_painter.gd`, `world_painter.gd`), and its palette resource.
 - Animation: `character_painter.gd` (body turn, lean, step, squash) and the motions in `art/human/rig.tres`.
+- Renderer without editing a file: `KF_MESH='{"AMBIENT": 0.3, "OUTLINE": 1.4, "RIM": 0.5}' python3 tools/gen_lowpoly_art.py base <sets> weapons` overrides any number at the top of `mesh.py` for that run (`RIM` is a back light for a rim, off by default). The renders are deterministic, so `git checkout -- art/` puts everything back. Four presets' sets plus base and weapons take about 4 minutes.
 A candidate that needs new models for one frame is too big: fake it with what the levers give and say so on the sheet.
 
 ## 3. Shoot and lay out
