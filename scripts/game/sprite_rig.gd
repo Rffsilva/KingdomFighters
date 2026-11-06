@@ -142,6 +142,8 @@ extends Resource
 ## (a straight thrust) to all of it (a sweep); a motion can set "twist" itself.
 @export var twist_swing := 0.7
 @export var twist_release := 0.8
+## The share of SF spent coiling; the rest unwinds to square for the hit.
+@export var twist_coil_part := 0.7
 @export var head_twist_follow := 0.6
 @export var twist_arm_follow := 0.5
 ## Twist when hit (snapped away from the blow), and the counter-twist of the

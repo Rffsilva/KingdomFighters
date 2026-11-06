@@ -689,12 +689,17 @@ func _twist_target(f: FighterState, facing_index: int, walk_ticks: int) -> float
 	var coil := side * float(motion.get("twist", rig.twist_swing * _sweep_of(motion)))
 	var p := f.phase()
 	if p == FighterState.Phase.STARTUP:
+		# Coil through most of SF, then unwind so the body is square to the
+		# facing as AF starts (the weapon reaches its hitbox on time).
 		var t := float(f.action_tick + 1) / float(maxi(a.startup, 1))
-		return coil * t * t * (3.0 - 2.0 * t)
+		if t < rig.twist_coil_part:
+			var c := t / rig.twist_coil_part
+			return coil * c * c * (3.0 - 2.0 * c)
+		return coil * (1.0 - (t - rig.twist_coil_part) / (1.0 - rig.twist_coil_part))
 	if p == FighterState.Phase.ACTIVE:
 		var u := minf(float(f.action_tick - a.startup + 1) / float(maxi(mini(a.active, rig.attack_step_ticks + 2), 1)), 1.0)
 		u = 1.0 - (1.0 - u) * (1.0 - u)
-		return lerpf(coil, -coil * rig.twist_release, u)
+		return -coil * rig.twist_release * u
 	var back := float(f.action_tick - a.startup - a.active) / float(maxi(a.recovery, 1))
 	return -coil * rig.twist_release * (1.0 - back) * (1.0 - back)
 
