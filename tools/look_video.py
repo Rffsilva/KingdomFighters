@@ -32,6 +32,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CLIPS = {
     "crypt_fight": ("tools/play/look/crypt_fight.txt", "", "A Crypt fight room: walk in, Combos, Unique, dodges"),
     "fx_skills": ("tools/play/look/fx_skills.txt", "720:405:280:120", "Effects: both Specials and the Super of five presets"),
+    "fx_ground": ("tools/play/look/fx_ground.txt", "720:405:280:120", "Ground effects: earthquake, fire carpet, sea of flames, embers"),
     "hammer_closeup": ("tools/play/look/hammer_closeup.txt", "720:405:200:110", "Close-up: Combo, Unique, walk, dodge, hit, block"),
 }
 

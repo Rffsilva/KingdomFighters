@@ -8,7 +8,7 @@ extends SceneTree
 ##     Options: only=barbarian prace=goblin (the fighter's race) punit=grunt.
 ##     Options: set=2 (each preset's second weapon set).
 ##   moves: one fighter's moves as a strip of frames, a row per move.
-##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id>
+##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id> super=<id>
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
 ##     moves also takes hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
@@ -123,6 +123,11 @@ func _player(preset: String) -> FighterStats:
 		var list: Array[ActionData] = s.specials.duplicate()
 		list[0] = load("res://data/specials/%s.tres" % special)
 		s.specials = list
+	# super=<id>: puts that Super in the Super slot (data/supers/<id>.tres).
+	var super_id: String = args.get("super", "")
+	if super_id != "":
+		var supers: Array[ActionData] = [load("res://data/supers/%s.tres" % super_id)]
+		s.supers = supers
 	s.infinite_mana = true
 	s.infinite_stamina = true
 	s.infinite_super = true

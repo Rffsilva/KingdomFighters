@@ -1,0 +1,33 @@
+# Look book clip: ground effects. The earthquake, fire carpets, a sea of flames and the
+# earthsplitter cast at a standing dummy in the Training Room (Mana and the Super gauge kept full).
+static res://scripts/game/view_settings.gd hints false
+wait 5
+view show_hitboxes false
+preset res://data/presets/barbarian_war_hammer.tres special=earthquake super=earthsplitter
+set infinite_mana true
+set infinite_stamina true
+wait 40
+tap I
+wait 90
+tap Q
+wait 160
+preset res://data/presets/wizard_staff.tres special=ember_motes super=sea_of_flames
+set infinite_mana true
+set infinite_stamina true
+wait 40
+tap Q
+wait 200
+preset res://data/presets/wizard_staff.tres super=fire_carpet
+set infinite_mana true
+set infinite_stamina true
+wait 40
+tap Q
+wait 200
+preset res://data/presets/crusader_dawnbreaker.tres
+set infinite_mana true
+set infinite_stamina true
+wait 40
+tap O
+wait 90
+tap Q
+wait 160

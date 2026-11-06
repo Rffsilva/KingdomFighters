@@ -32,6 +32,20 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
 const IMPACT_LIFE := 16
+## A flame's greatest height (px) and how many points each side of it has.
+const FLAME_MAX := 30.0
+## The quake: fissures, how wide they open at the feet (px), the ticks they take to
+## tear out to the edge, dust puffs, rocks thrown up and the ticks a rock flies.
+const QUAKE_FISSURES := 7
+const QUAKE_FISSURE_WIDTH := 9.0
+const QUAKE_TEAR_TICKS := 5.0
+const QUAKE_DUST := 12
+const QUAKE_ROCKS := 7
+const QUAKE_ROCK_TICKS := 16.0
+const FLAME_SIDE_STEPS := 6
+## A fire strike spreads one flame per this many square px of its radius, up to FLAME_MOST.
+const FLAME_AREA_PER := 450.0
+const FLAME_MOST := 30
 ## Every impact also sends a shockwave ring over the floor and chips flying out
 ## (art revamp 2026-11-06): how far the ring spreads and how many chips.
 const IMPACT_RING_REACH := 54.0
@@ -230,6 +244,8 @@ var _shards: Array[Dictionary] = []
 var _barrier_flash := {}
 ## The additive light of the effects (EffectGlow), a child drawn over the view.
 var _glow: EffectGlow
+## Its floor half (pools of light under the fighters), drawn behind the view's own drawing.
+var _floor_glow: EffectGlow
 ## Ticks of screen shake left, and the pixels it starts at.
 var _shake_ticks := 0
 var _shake_pixels := 0.0
@@ -300,6 +316,8 @@ func _ready() -> void:
 	_floor_sprite.show_behind_parent = true
 	_floor_sprite.texture = _floor_viewport.get_texture()
 	add_child(_floor_sprite)
+	_floor_glow = EffectGlow.new(self, true)
+	add_child(_floor_glow)
 	_glow = EffectGlow.new(self)
 	add_child(_glow)
 
@@ -314,6 +332,7 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 	if _glow:
 		_glow.queue_redraw()
+		_floor_glow.queue_redraw()
 
 
 ## The visible screen of a node. A node that has left the tree (a scene is
@@ -1421,22 +1440,51 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	var tick := f.action_tick
 	match shape:
 		&"quake":
-			# Cracks running out through the floor, rocks thrown up.
-			for k in 7:
-				var ang := TAU * k / 7.0 + _hash(a.area_radius, k)
-				var pts := PackedVector2Array([feet])
-				for n in range(1, 5):
-					var d := radius * n / 4.0
-					var bend := ang + (_hash(k, n) - 0.5) * 0.5
-					pts.append(_ground(feet, Vector2(cos(bend), sin(bend)) * d))
-				draw_polyline(pts, Color(STYLE.ink, 0.8 * alpha), 4.0)
-				draw_polyline(pts, Color(colors[0], 0.7 * alpha), 1.5)
-			for k in 6:
-				var ang := TAU * (k + 0.5) / 6.0
-				var lift := sin(clampf(t * 1.3 - k * 0.05, 0.0, 1.0) * PI) * 34.0
-				var spot := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * 0.75) - Vector2(0, lift)
-				_draw_rock(spot, 5.0 + 3.0 * _hash(k, 9), tick * 0.3 + k, colors, alpha, k)
-			_draw_ring(feet, radius, colors, alpha, 5.0)
+			# The ground breaks (art revamp 2026-11-06, Ricardo: the earthquake was quirky):
+			# dark fissures tear out from the feet to the full radius in the first frames
+			# and stay while it fades, a dust shockwave rolls outward, and rocks are thrown
+			# up and fall back with their shadows. No hard ring: the dust is the edge.
+			var tear := clampf(float(since + 1) / QUAKE_TEAR_TICKS, 0.0, 1.0)
+			var reach := full * (0.15 + 0.85 * (1.0 - (1.0 - tear) * (1.0 - tear)))
+			for k in QUAKE_FISSURES:
+				var ang := TAU * k / QUAKE_FISSURES + (_hash(a.area_radius, k) - 0.5) * 0.6
+				var length := reach * (0.7 + 0.3 * _hash(k, 31))
+				var left := PackedVector2Array()
+				var right := PackedVector2Array()
+				var glow := PackedVector2Array()
+				for n in 6:
+					var u := n / 5.0
+					var bend := ang + (_hash(k, n + 40) - 0.5) * 0.45 * u
+					var dir := Vector2(cos(bend), sin(bend))
+					var at := dir * (length * u + 6.0)
+					var width := QUAKE_FISSURE_WIDTH * (1.0 - u * 0.85)
+					left.append(_ground(feet, at + dir.orthogonal() * width))
+					right.append(_ground(feet, at - dir.orthogonal() * width))
+					glow.append(_ground(feet, at))
+				right.reverse()
+				var wedge := left + right
+				draw_colored_polygon(wedge, Color(STYLE.ink, 0.85 * alpha))
+				draw_polyline(glow, Color(colors[0].lightened(0.2), 0.7 * alpha), 2.0)
+			# The dust shockwave: two soft rings rolling out past the edge.
+			var roll := clampf(float(since + 1) / float(a.active + 10), 0.0, 1.0)
+			for ring in 2:
+				var rr := full * (0.4 + 0.75 * clampf(roll * 1.3 - ring * 0.25, 0.0, 1.0))
+				var fade_ring := (1.0 - roll) * (0.8 - 0.25 * ring)
+				draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+				_arc(Vector2.ZERO, rr, 0.0, TAU, 48, Color(STYLE.stone_light.lerp(colors[0], 0.3), fade_ring), 7.0 - ring * 3.0)
+				draw_set_transform(Vector2.ZERO)
+			for k in QUAKE_DUST:
+				var ang := TAU * k / QUAKE_DUST + _hash(k, 33) * 0.4
+				var d := full * (0.45 + 0.7 * roll) * (0.85 + 0.25 * _hash(k, 35))
+				var puff := _ground(feet, Vector2(cos(ang), sin(ang)) * d) - Vector2(0, 10.0 * roll)
+				_facet(puff, (7.0 + 6.0 * _hash(k, 37)) * (0.6 + 0.8 * roll), Color(STYLE.stone_light.lerp(colors[0], 0.25), 0.65 * (1.0 - roll * 0.7) * alpha))
+			for k in QUAKE_ROCKS:
+				var ang := TAU * (k + 0.5) / QUAKE_ROCKS + _hash(k, 39) * 0.5
+				var spot := _ground(feet, Vector2(cos(ang), sin(ang)) * full * (0.35 + 0.4 * _hash(k, 41)))
+				var air := clampf(float(since + 1) / (QUAKE_ROCK_TICKS * (0.8 + 0.4 * _hash(k, 43))), 0.0, 1.0)
+				var lift := sin(air * PI) * (18.0 + 18.0 * _hash(k, 45))
+				_facet(spot, 4.0 + 2.0 * (1.0 - lift / 36.0), Color(STYLE.ink, 0.35 * alpha))
+				_draw_rock(spot - Vector2(0, lift), 5.0 + 3.0 * _hash(k, 9), air * 3.0 + k, colors, alpha, k)
 		&"spin":
 			# Blades whirling around the user.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
@@ -2224,11 +2272,12 @@ func _draw_zone(p: ProjectileState, ground: Vector2, r: float, colors: Array, ag
 		edge.append(Vector2(cos(a), sin(a)) * reach)
 		core.append(Vector2(cos(a), sin(a)) * reach * (0.55 + 0.1 * breathe))
 	draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-	draw_colored_polygon(edge, Color(STYLE.ink, 0.3 * alpha))
-	draw_colored_polygon(edge, Color(colors[0], (0.16 + 0.1 * breathe) * alpha))
-	draw_colored_polygon(core, Color(colors[1], (0.14 + 0.1 * breathe) * alpha))
+	# Soft (art revamp 2026-11-06): the floor glow (EffectGlow) is the zone's light;
+	# this is a faint scorch, a wash of its color and a thin breathing rim.
+	draw_colored_polygon(edge, Color(STYLE.ink, 0.12 * alpha))
+	draw_colored_polygon(core, Color(colors[1], (0.04 + 0.04 * breathe) * alpha))
 	edge.append(edge[0])
-	draw_polyline(edge, Color(colors[1], (0.4 + 0.35 * breathe) * alpha), 2.0)
+	draw_polyline(edge, Color(colors[1], (0.12 + 0.18 * breathe) * alpha), 1.0)
 	draw_set_transform(Vector2.ZERO)
 	for k in ZONE_MOTES:
 		var rise := fmod(sim.tick / 45.0 + _hash(key + k, 9), 1.0)
@@ -2841,11 +2890,13 @@ func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, a
 		&"flames":
 			# Fire licking up from the spot.
 			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, r * 1.1, Color(colors[0], 0.25 * alpha))
+			_facet(Vector2.ZERO, r * 1.1, Color(colors[0], 0.12 * alpha))
 			draw_set_transform(Vector2.ZERO)
-			for k in 7:
+			# A big fire is more flames, not bigger ones (FLAME_MAX), spread over its area.
+			var count := clampi(int(r * r / FLAME_AREA_PER), 7, FLAME_MOST)
+			for k in count:
 				var ang := TAU * _hash(k, 1)
-				var base := _ground(ground, Vector2(cos(ang), sin(ang)) * r * _hash(k, 2))
+				var base := _ground(ground, Vector2(cos(ang), sin(ang)) * r * sqrt(_hash(k, 2)))
 				_draw_flame(base, r * (0.5 + 0.4 * _hash(k, 3)) * grow, colors, alpha, k)
 		&"thorns":
 			# Briars erupting from the spot.
@@ -2909,15 +2960,43 @@ func _hash(a: int, b: int) -> float:
 
 ## A flame tongue rising from `base`: a flickering teardrop `size` px tall.
 func _draw_flame(base: Vector2, size: float, colors: Array, alpha: float, seed: int) -> void:
+	# A tongue of fire (art revamp 2026-11-06): a rounded base tapering to a
+	# swaying tip, its sides licking, in three layers from the dark outer flame to
+	# a pale core, translucent so what burns stays readable. Never taller than
+	# FLAME_MAX: a big fire is many flames, not one giant one.
+	size = minf(size, FLAME_MAX)
 	if size < 1.0:
 		return
-	var w := size * 0.45
-	var tip := base - Vector2(sin(sim.tick * 0.4 + seed) * size * 0.25,
-		size * (1.0 + 0.25 * sin(sim.tick * 0.5 + seed * 1.7)))
-	draw_colored_polygon(PackedVector2Array([base + Vector2(-w, 0), tip, base + Vector2(w, 0),
-		base + Vector2(0, w * 0.7)]), Color(colors[0], 0.8 * alpha))
-	draw_colored_polygon(PackedVector2Array([base + Vector2(-w * 0.45, 0), base.lerp(tip, 0.6),
-		base + Vector2(w * 0.45, 0)]), Color(colors[1], alpha))
+	var tt := sim.tick + seed * 7
+	var height := size * (1.15 + 0.2 * sin(tt * 0.45 + seed * 1.7) + 0.1 * sin(tt * 1.3 + seed))
+	var sway := sin(tt * 0.3 + seed) * size * 0.22
+	var layers := [[1.0, colors[0], 0.55], [0.68, colors[0].lerp(colors[1], 0.55), 0.8],
+		[0.38, colors[1].lightened(0.35), 0.95]]
+	for layer in layers:
+		var k: float = layer[0]
+		var w := size * 0.52 * k
+		var h := height * (0.55 + 0.45 * k)
+		var pts := PackedVector2Array()
+		# The rounded bottom, then up each side to the tip, licking as it goes.
+		for n in 7:
+			var a := PI * n / 6.0
+			pts.append(base + Vector2(cos(a) * w, sin(a) * w * 0.35))
+		for n in range(1, FLAME_SIDE_STEPS + 1):
+			var u := float(n) / FLAME_SIDE_STEPS
+			var lick := sin(tt * 0.6 + u * 5.0 + seed) * w * 0.18 * u
+			pts.append(base + Vector2(-w * sqrt(1.0 - u) * (1.0 + 0.3 * sin(PI * u)) + sway * u * u + lick, -h * u))
+		for n in range(FLAME_SIDE_STEPS - 1, 0, -1):
+			var u := float(n) / FLAME_SIDE_STEPS
+			var lick := sin(tt * 0.6 + u * 5.0 + seed + 2.0) * w * 0.18 * u
+			pts.append(base + Vector2(w * sqrt(1.0 - u) * (1.0 + 0.3 * sin(PI * u)) + sway * u * u + lick, -h * u))
+		pts.reverse()
+		var c: Color = layer[1]
+		draw_colored_polygon(pts, Color(c, float(layer[2]) * alpha))
+	# An ember rising off the tip now and then.
+	var rise := fmod(tt / 40.0 + _hash(seed, 21), 1.0)
+	if rise < 0.6:
+		var ember := base + Vector2(sway + sin(tt * 0.2 + seed) * 4.0, -height * (1.0 + rise * 1.2))
+		_facet(ember, 1.6 * (1.0 - rise), Color(colors[1].lightened(0.4), alpha * (1.0 - rise / 0.6)))
 
 
 ## A thorn, spike or crystal rising from `base`: an inked triangle `h` px tall.
