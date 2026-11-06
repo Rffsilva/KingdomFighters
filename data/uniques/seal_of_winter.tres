@@ -21,6 +21,7 @@ requirement = 45
 tier = 4
 family = &"sunward_seal"
 display_name = "Seal of Winter"
+projectile_offset = 55
 off_hand_kind = 2
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")

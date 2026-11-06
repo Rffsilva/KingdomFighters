@@ -86,12 +86,28 @@ def write(path, text):
         f.write(text)
 
 
-def piece(uid, name, base_file, kind):
+# A unique's requirement follows its dungeon's gear tier (6 / 30 / 60 / 90 points of the archetype's stat,
+# half of each for a hybrid; an off hand needs half a main hand's), not the piece it was copied from.
+TIER_OF = {"goblin": 0, "skeleton": 1, "orc": 2, "troll": 2, "demon": 3, "dragonkin": 3}
+TIER_POINTS = [6, 30, 60, 90]
+PURE = {"barbarian", "wizard", "ranger", "cleric"}
+OFF_HANDS = ("cracked_crystal", "round_shield", "blazing_ankh")
+
+
+def requirement_of(boss, archetype, base_file):
+    points = TIER_POINTS[TIER_OF[boss.split("_")[0]]]
+    if os.path.splitext(os.path.basename(base_file))[0] in OFF_HANDS:
+        return points // 2
+    return points if archetype in PURE else points // 2
+
+
+def piece(uid, name, base_file, kind, requirement):
     text = open(os.path.join(ROOT, base_file)).read()
     base_id = re.search(r'^id = &"([^"]+)"', text, re.M).group(1)
     text = re.sub(r'^id = &"[^"]+"', f'id = &"{uid}"', text, count=1, flags=re.M)
     text = re.sub(r'^display_name = "[^"]*"', f'display_name = "{name}"', text, count=1, flags=re.M)
     text = re.sub(r'^rarity = \d+\n', '', text, flags=re.M)
+    text = re.sub(r'^requirement = \d+', f'requirement = {requirement}', text, count=1, flags=re.M)
     extra = f'unique_id = &"{uid}"\nrarity = 3\n'
     if kind == "armor":
         extra += f'art_id = &"{base_id}"\n'
@@ -302,6 +318,6 @@ def table():
 if __name__ == "__main__":
     statics()
     for u in UNIQUES:
-        piece(u[0], u[1], u[4], u[5])
+        piece(u[0], u[1], u[4], u[5], requirement_of(u[2], u[3], u[4]))
     table()
     print("wrote", len(UNIQUES), "uniques")
