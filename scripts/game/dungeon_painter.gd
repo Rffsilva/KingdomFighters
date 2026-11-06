@@ -276,6 +276,14 @@ func _on_screen(a: Vector2, b: Vector2) -> bool:
 	return b.x > -MARGIN and a.x < 1280.0 + MARGIN and b.y > -MARGIN - 40.0 and a.y < 720.0 + MARGIN + 40.0
 
 
+## The fence's bars: gap, width, tip height, how much darker than the theme's line, and the lit edge.
+const BARS_GAP := 18.0
+const BARS_WIDTH := 2.5
+const BARS_TIP := 6.0
+const BARS_IRON_DARK := 0.55
+const BARS_LIT_ALPHA := 0.55
+
+
 func _draw_wall(canvas: CanvasItem, w: Rect2i) -> void:
 	var a := at(Vector2(w.position))
 	var c := at(Vector2(w.end))
@@ -327,16 +335,26 @@ func _hides_a_fighter(drawn: Rect2) -> bool:
 ## A wall as an iron fence: bars along its face with pointed tips.
 func _draw_bars(canvas: CanvasItem, a: Vector2, c: Vector2) -> void:
 	var tall := c.y - a.y > c.x - a.x
-	var x := a.x + 8.0
+	# Dark iron with a lit edge, not the theme's bright line: bars at a wide gap and a rail
+	# across them read as a fence, a dense row of thin ticks read as a barcode (review 2026-11-06).
+	var iron := look.wall_line.lerp(style.ink, BARS_IRON_DARK)
+	var lit := look.wall_line.lerp(Color.WHITE, 0.1)
+	lit.a = BARS_LIT_ALPHA
+	var top := WALL_HEIGHT + 4.0
+	var x := a.x + BARS_GAP * 0.5
 	while x < c.x:
 		var base := Vector2(x, c.y)
-		canvas.draw_line(base, base - Vector2(0, WALL_HEIGHT + 4.0), look.wall_line, 2.0)
-		canvas.draw_colored_polygon(PackedVector2Array([base - Vector2(3, WALL_HEIGHT + 4.0),
-			base - Vector2(-3, WALL_HEIGHT + 4.0), base - Vector2(0, WALL_HEIGHT + 10.0)]), look.wall_line)
-		x += 11.0 if not tall else 1000.0
-	if tall:
+		canvas.draw_line(base, base - Vector2(0, top), iron, BARS_WIDTH)
+		canvas.draw_line(base + Vector2(-1.0, 0), base + Vector2(-1.0, -top), lit, 1.0)
+		canvas.draw_colored_polygon(PackedVector2Array([base - Vector2(BARS_WIDTH, top),
+			base - Vector2(-BARS_WIDTH, top), base - Vector2(0, top + BARS_TIP)]), iron)
+		x += BARS_GAP if not tall else 1000.0
+	if not tall:
+		for rail in [0.3, 0.7]:
+			canvas.draw_line(Vector2(a.x, c.y - WALL_HEIGHT * rail), Vector2(c.x, c.y - WALL_HEIGHT * rail), iron, 2.0)
+	else:
 		canvas.draw_line(Vector2(a.x + (c.x - a.x) * 0.5, c.y), Vector2(a.x + (c.x - a.x) * 0.5, a.y - WALL_HEIGHT),
-			look.wall_line, 2.0)
+			iron, BARS_WIDTH)
 
 
 ## The giant exit gate of the last room: two stone pillars and a lintel (low-poly props), a
