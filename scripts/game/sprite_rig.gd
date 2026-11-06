@@ -164,6 +164,10 @@ extends Resource
 ## A fighter who is down kneels: squash (wider, shorter) and a lean forward (px).
 @export var ko_squash := Vector2(1.1, 0.72)
 @export var ko_lean := 4.0
+## Down (KO): how far the figure topples over backward around its feet (radians;
+## about 1.35 lies it on the floor) and in how many ticks, weapons and all.
+@export var ko_fall_angle := 1.35
+@export var ko_fall_ticks := 14
 @export var attack_stretch := 0.08
 ## Ticks of AF that stretch.
 @export var stretch_ticks := 3
