@@ -701,7 +701,7 @@ elements = {
 projectile_shapes = {
 &"dragonstorm": &"flames",
 &"ember_floor": &"flames",
-&"frost_crystals": &"ice",
+&"frost_crystals": &"thorns",
 &"forge_anvils": &"flames",
 &"ashfall": &"flames",
 &"executioners_verdict": &"flames",
