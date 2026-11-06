@@ -154,7 +154,7 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 	if lesson != "":
 		_text("Lesson: " + lesson, STYLE.grace)
 	var done := _button("Continue", func(): close())
-	# Focus starts on Continue, so Interact (E / Enter / A) leaves right away;
+	# Focus starts on Continue, so Interact (P / Enter / A) leaves right away;
 	# up reaches the tiles, whose names show on the focus line.
 	done.grab_focus()
 	done.focus_entered.connect(func(): _focus.text = "")

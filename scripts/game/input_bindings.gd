@@ -61,9 +61,9 @@ const DEFAULTS := {
 		"move_left": ["k:%d" % KEY_A], "move_right": ["k:%d" % KEY_D],
 		"normal": ["k:%d" % KEY_J], "unique": ["k:%d" % KEY_K],
 		"defense": ["k:%d" % KEY_L], "dodge": ["k:%d" % KEY_SPACE],
-		"special_1": ["k:%d" % KEY_I], "special_2": ["k:%d" % KEY_O],
-		"super": ["k:%d" % KEY_Q],
-		"interact": ["k:%d" % KEY_E],
+		"special_1": ["k:%d" % KEY_Q], "special_2": ["k:%d" % KEY_E],
+		"super": ["k:%d" % KEY_I],
+		"interact": ["k:%d" % KEY_P],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,
@@ -73,10 +73,14 @@ const DEFAULTS := {
 ## Block I, Specials 1 / 2). A saved keyboard binding that still equals one of
 ## these was never changed by the player, so it takes the new default. The
 ## Ultimate (E, then R) was retired 2026-11-03: a saved binding of it is
-## ignored.
+## ignored. On 2026-11-06 the layout became Q / E Specials, I Super, P
+## Interact (Enter too): the 2026-11-03 defaults migrate like the older ones.
 const OLD_KEYBOARD_DEFAULTS := {
 	"defense": [["k:%d" % KEY_I]],
-	"special_1": [["k:%d" % KEY_1]], "special_2": [["k:%d" % KEY_2]],
+	"special_1": [["k:%d" % KEY_1], ["k:%d" % KEY_I]],
+	"special_2": [["k:%d" % KEY_2], ["k:%d" % KEY_O]],
+	"super": [["k:%d" % KEY_Q]],
+	"interact": [["k:%d" % KEY_E]],
 }
 
 ## The gamepad presets, in menu order: [id, label]. Custom is the player's.
@@ -455,7 +459,7 @@ static func code_name(code: String) -> String:
 	return code
 
 
-## The inputs of Interact (its key, Enter, its pad button), e.g. "E / Enter / A".
+## The inputs of Interact (its key, Enter, its pad button), e.g. "P / Enter / A".
 func use_names() -> String:
 	return "%s / Enter / %s" % [describe(Device.KEYBOARD, "interact"), describe(Device.GAMEPAD, "interact")]
 

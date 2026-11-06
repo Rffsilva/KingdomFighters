@@ -5,7 +5,7 @@ extends "res://scripts/game/survivors.gd"
 ## SurvivorGame). It draws and listens like the solo scene it extends. The game
 ## pauses for a run level until every player has picked (or 15 seconds went by,
 ## then the first card is picked for them): each player's 3 cards sit at the
-## bottom of the screen; left / right highlights one and Interact (E, Enter, A)
+## bottom of the screen; left / right highlights one and Interact (P, Enter, A)
 ## picks it, or LB / RB / LT, the keys 1 2 3 or a click; the pick travels in the input.
 ## Through the game server the server pays (SurvivorKeeper); in a peer to peer
 ## room the XP, the gold and the chest go to this player's own roster and Armory.
