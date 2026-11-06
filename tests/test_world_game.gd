@@ -21,6 +21,7 @@ func _init() -> void:
 		test_peers_agree_in_a_boss_yard,
 		test_a_player_who_leaves_ends_the_same_everywhere,
 		test_a_fallen_party_wakes_at_the_outpost,
+		test_a_restock_is_an_in_sim_action,
 		test_a_newcomer_reads_the_game_and_agrees,
 		test_a_newcomer_in_a_boss_yard,
 	]
@@ -257,6 +258,33 @@ func test_a_fallen_party_wakes_at_the_outpost() -> void:
 	var at: Vector2i = g.sim.fighters[0].pos / CombatSim.UNITS_PER_PX
 	_check(g.sim.fighters[0].status != FighterState.Status.KO and (at - g.map.spawn).length() < 400.0, "at the outpost")
 	_check(g.sim.fighters[3].status == FighterState.Status.KO, "the empty seat stays down")
+
+
+## The Quartermaster restocks from the party's coins when a seat's input asks, the same in every game.
+func test_a_restock_is_an_in_sim_action() -> void:
+	var packed := NetInput.pack(NetInput.unpack(1 << NetInput.RESTOCK_BIT))
+	_check(NetInput.unpack(packed).restock and packed >> NetInput.RESTOCK_BIT == 1, "the restock bit travels")
+	_check(not NetInput.unpack(NetInput.predict(packed)).restock, "a prediction does not repeat it")
+	_camp = 0
+	var g := _game()
+	var f := g.sim.fighters[1]
+	f.pos = g.map.quartermaster * CombatSim.UNITS_PER_PX
+	f.health_milli = 1000
+	var ask: Array[SimInput] = [SimInput.new(), SimInput.new(), SimInput.new(), SimInput.new()]
+	ask[1].restock = true
+	g.sim.gold = 0
+	g.step(ask)
+	_check(f.health_milli < f.max_health() * 1000, "no coins, no restock")
+	var cost := g.runner.restock_cost()
+	g.sim.gold = cost + 7
+	g.step(ask)
+	_check(f.health_milli >= f.max_health() * 1000 - 1000, "he fills Health back up")
+	_check(g.sim.gold == 7, "the party's pool pays the price")
+	f.health_milli = 1000
+	f.pos = g.map.spawn * CombatSim.UNITS_PER_PX + Vector2i(5000, 5000) * CombatSim.UNITS_PER_PX
+	g.sim.gold = cost
+	g.step(ask)
+	_check(g.sim.gold == cost, "away from him nothing happens")
 
 
 ## A fourth player joins a party that is fighting: their game reads the packed game, sits down at the same tick, and

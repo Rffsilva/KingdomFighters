@@ -527,6 +527,19 @@ func restock(p: int) -> void:
 	events.append({"type": "restock", "fighter": p})
 
 
+## Player `p` asks the Quartermaster in the sim (an online party): when they stand at him, lack something and the
+## party's coin pool holds the price, he takes it from the pool and fills them up. Returns whether he did.
+func restock_from_pool(p: int) -> bool:
+	if map.arena or not near(p, map.quartermaster, 100) or not needs_restock(p):
+		return false
+	var cost := restock_cost()
+	if sim.gold < cost:
+		return false
+	sim.gold -= cost
+	restock(p)
+	return true
+
+
 ## Bounty `i` is done and not yet claimed.
 func bounty_ready(i: int) -> bool:
 	return not bounties_claimed[i] and WorldBounties.done(self, bounties[i])
