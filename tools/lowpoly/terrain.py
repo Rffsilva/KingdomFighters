@@ -144,3 +144,103 @@ def chest(open_=False):
     for x in (-w * 0.33, w * 0.33):
         lid += box((x, 0, h + lid_r * 0.31), (5.4, d * 0.97, lid_r * 0.62 + 0.4), band)
     return body + lid + box((0, d / 2 + 0.6, h - 1.5), (7.0, 2.0, 9.0), gold)
+
+
+# --- Open ground (art revamp 2026-11-06): the Scrapmoor's turf, mud, reeds, rocks,
+# midden and water as grey reliefs the game tints with the region's ground colors, so
+# the open world has the same lit relief as the dungeon floors instead of flat fills.
+# Every tile's border vertices sit at height 0, so any two variants (and any two
+# kinds) meet without a step.
+
+def _smooth(seed, i, j, cells, n):
+    """Value noise in [-1, 1] at vertex (i, j) of an n grid, `cells` coarse cells
+    across, bilinear between coarse random values (wrapping, so it tiles)."""
+    fx = i * cells / n
+    fz = j * cells / n
+    x0, z0 = int(fx), int(fz)
+    tx, tz = fx - x0, fz - z0
+    tx = tx * tx * (3 - 2 * tx)
+    tz = tz * tz * (3 - 2 * tz)
+    def r(a, b):
+        return _rand(seed, a % cells, b % cells) * 2 - 1
+    top = r(x0, z0) * (1 - tx) + r(x0 + 1, z0) * tx
+    bot = r(x0, z0 + 1) * (1 - tx) + r(x0 + 1, z0 + 1) * tx
+    return top * (1 - tz) + bot * tz
+
+
+def _ground(seed, n, height, size=64.0, color=STONE, edge=0.7):
+    """A relief over the tile: one rolling swell shared by every tile (wrapping,
+    `edge` high) plus the tile's own detail `height(i, j)`, which fades out at the
+    border, so any two tiles meet seamlessly and no seam or band shows the grid."""
+    def h(i, j):
+        shared = _smooth(999, i, j, 2, n) * edge
+        fade = min(i, j, n - i, n - j) / 2.0
+        return shared + (height(i, j) * min(fade, 1.0) if fade > 0 else 0.0)
+    return relief(0, 0, size, size, n, n, h, color, seed)
+
+
+def turf_tile(seed, tufts=0.05, tall=3.0, size=64.0):
+    """Moss and grass: a gently rolling sod with a few faceted tufts poking up
+    (`tufts` the share of vertices that are a tuft, `tall` their height)."""
+    n = 12
+    def height(i, j):
+        h = _smooth(seed, i, j, 3, n) * 1.3 + (_rand(seed, i, j, 3) - 0.5) * 0.25
+        if _rand(seed, i, j, 7) < tufts:
+            h += tall * (0.6 + 0.6 * _rand(seed, i, j, 9))
+        return h
+    return _ground(seed, n, height, size)
+
+
+def mud_tile(seed, size=64.0):
+    """Mud: soft heaves and hollows, a hoof print pressed in here and there."""
+    n = 12
+    def height(i, j):
+        h = _smooth(seed, i, j, 3, n) * 2.2 + (_rand(seed, i, j, 4) - 0.5) * 0.3
+        # A hoof print or a puddle hollow here and there.
+        if _rand(seed, i, j, 8) < 0.04:
+            h -= 2.0
+        return h
+    return _ground(seed, n, height, size)
+
+
+def water_tile(seed, size=64.0):
+    """Shallow water: a few long low ripples."""
+    n = 8
+    return _ground(seed, n, lambda i, j: math.sin(j * 1.3 + _rand(seed, j) * 2.0 + i * 0.3) * 0.7, size, edge=0.5)
+
+
+def rocks_tile(seed, size=64.0):
+    """Stony ground: gravel with a few half-buried stones."""
+    m = turf_tile(seed, tufts=0.0, size=size)
+    for k in range(3 + _hash(seed, 31) % 3):
+        s = _hash(seed, k, 33) % 997
+        w = 8.0 + 10.0 * _rand(s, 1)
+        d = 6.0 + 8.0 * _rand(s, 2)
+        x = 4.0 + (size - w - 8.0) * _rand(s, 3)
+        z = 4.0 + (size - d - 8.0) * _rand(s, 4)
+        m += stone_slab(x, z, x + w, z + d, 2.5 + 2.5 * _rand(s, 5), 2.0 + 1.5 * _rand(s, 6), s, grid=2, rough=0.9)
+    return m
+
+
+def midden_tile(seed, size=64.0):
+    """The goblins' midden: lumpy heaped muck with bits of junk sticking out."""
+    m = _ground(seed, 12, lambda i, j: _smooth(seed, i, j, 4, 12) * 3.0 + (_rand(seed, i, j, 5) - 0.5) * 1.6, size)
+    for k in range(2 + _hash(seed, 41) % 3):
+        s = _hash(seed, k, 43) % 997
+        w = 5.0 + 7.0 * _rand(s, 1)
+        d = 3.0 + 4.0 * _rand(s, 2)
+        x = 6.0 + (size - w - 12.0) * _rand(s, 3)
+        z = 6.0 + (size - d - 12.0) * _rand(s, 4)
+        m += stone_slab(x, z, x + w, z + d, 2.0 + 2.0 * _rand(s, 5), 1.0, s, grid=1, rough=0.6)
+    return m
+
+
+# kind -> (builder(seed), variants): the order the game reads (art/terrain/ground_<kind>_<n>.png).
+GROUND_TILES = {
+    "moss": (lambda s: turf_tile(s), 8),
+    "reeds": (lambda s: turf_tile(s, tufts=0.2, tall=5.5), 2),
+    "mud": (lambda s: mud_tile(s), 4),
+    "water": (lambda s: water_tile(s), 2),
+    "rocks": (lambda s: rocks_tile(s), 3),
+    "midden": (lambda s: midden_tile(s), 3),
+}

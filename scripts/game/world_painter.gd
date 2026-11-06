@@ -10,6 +10,20 @@ const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TILE := 128
 const MARGIN := 120.0
 const OUTLINE := 2.0
+## The ground (art revamp 2026-11-06): cells of CELL world px, each a lit relief tile
+## (art/terrain/ground_<kind>_<n>.png, tools/gen_terrain_art.py) tinted with the kind's
+## color; patch borders wobble up to GROUND_WOBBLE px, and the kind on top (later in
+## GROUND_ORDER) reaches up to GROUND_REACH px over a border in GROUND_EDGE_STEPS jags.
+const CELL := 64.0
+const GROUND_WOBBLE := 110.0
+const GROUND_REACH := 22.0
+const GROUND_EDGE_STEPS := 6
+## How many cells across one swell of lighter or darker ground is.
+const GROUND_SWELL := 5.0
+## Half the width of a trodden path, px (it wanders 75% to 125%).
+const PATH_WIDTH := 15.0
+const GROUND_ORDER: Array[StringName] = [&"water", &"mud", &"midden", &"rocks", &"reeds", &"moss"]
+const GROUND_VARIANTS := {&"moss": 8, &"reeds": 2, &"mud": 4, &"water": 2, &"rocks": 3, &"midden": 3}
 
 var map: WorldMap
 var region: WorldRegion
@@ -55,50 +69,103 @@ func draw_floor(canvas: CanvasItem) -> void:
 	tick_now = sim.tick
 	canvas.draw_rect(Rect2(-MARGIN, -MARGIN - 200.0, 1280.0 + 2.0 * MARGIN, 1200.0), c(&"void"))
 	var half := map.half_px
-	var tl := _to_world(Vector2(-TILE, -TILE))
-	var br := _to_world(Vector2(1280.0 + TILE, 720.0 + TILE))
-	var t0 := Vector2i((tl / TILE).floor()).clamp(Vector2i(-half / TILE, -half / TILE), Vector2i(half / TILE, half / TILE))
-	var t1 := Vector2i((br / TILE).ceil()).clamp(Vector2i(-half / TILE, -half / TILE), Vector2i(half / TILE, half / TILE))
+	var tl := _to_world(Vector2(-CELL, -CELL))
+	var br := _to_world(Vector2(1280.0 + CELL, 720.0 + CELL))
+	var lim := half / int(CELL)
+	var t0 := Vector2i((tl / CELL).floor()).clamp(Vector2i(-lim, -lim), Vector2i(lim, lim))
+	var t1 := Vector2i((br / CELL).ceil()).clamp(Vector2i(-lim, -lim), Vector2i(lim, lim))
+	# The kinds of the visible cells and a row and column past them (for the edges).
+	var kinds := {}
+	for y in range(t0.y - 1, t1.y + 1):
+		for x in range(t0.x - 1, t1.x + 1):
+			kinds[Vector2i(x, y)] = _kind_at(x, y)
 	for y in range(t0.y, t1.y):
 		for x in range(t0.x, t1.x):
-			var kind := map.ground_at(Vector2i(x * TILE + TILE / 2, y * TILE + TILE / 2))
-			var base := c(kind)
-			var jitter := float(absi(x * 73856093 ^ y * 19349663) % 7) / 7.0
-			base = base.lightened(jitter * 0.12) if jitter > 0.5 else base.darkened((0.5 - jitter) * 0.18)
-			var top := at(Vector2(x * TILE, y * TILE))
-			var rect := Rect2(top, Vector2(TILE, TILE * ArenaView.Y_SCALE))
-			_facet_tile(canvas, rect, base, x, y)
+			var kind: StringName = kinds[Vector2i(x, y)]
+			var rect := Rect2(at(Vector2(x, y) * CELL), Vector2(CELL, CELL * ArenaView.Y_SCALE))
+			canvas.draw_texture_rect(_ground_tex(kind, x, y), rect, false, TerrainArt.tint(_ground_color(kind, x, y)))
 			if kind == &"water":
 				_shimmer(canvas, rect, x, y)
-			elif kind == &"mud" and (absi(x * 31 + y * 17) % 5) == 0:
+			elif kind == &"mud" and (absi(x * 31 + y * 17) % 9) == 0:
 				_bubble(canvas, rect, x, y)
+	# Where two kinds meet, the one on top (grass over mud, mud over water) reaches
+	# over the border in a ragged tongue with a soft shadow under it, so patches have
+	# no straight seams.
+	for y in range(t0.y - 1, t1.y):
+		for x in range(t0.x - 1, t1.x):
+			var here: StringName = kinds[Vector2i(x, y)]
+			for step in [Vector2i(1, 0), Vector2i(0, 1)]:
+				var there: StringName = kinds[Vector2i(x, y) + step]
+				if there != here:
+					_edge(canvas, Vector2i(x, y), step, here, there)
 	if not map.arena:
 		_draw_paths(canvas)
 	_draw_yards(canvas)
 
 
-## A ground tile as two flat triangles of slightly different light (low poly), no outline.
-func _facet_tile(canvas: CanvasItem, rect: Rect2, base: Color, x: int, y: int) -> void:
-	var h := absi(x * 83492791 ^ y * 38299673)
-	var lo := base.darkened(0.06 + 0.04 * float(h % 3))
-	var hi := base.lightened(0.04 + 0.03 * float((h >> 3) % 3))
-	var p := rect.position
-	var q := rect.end
-	var flip := (h >> 5) % 2 == 0
-	var a := Vector2(p.x, p.y)
-	var b := Vector2(q.x, p.y)
-	var c2 := Vector2(q.x, q.y)
-	var d := Vector2(p.x, q.y)
-	if flip:
-		canvas.draw_colored_polygon(PackedVector2Array([a, b, c2]), hi)
-		canvas.draw_colored_polygon(PackedVector2Array([a, c2, d]), lo)
-	else:
-		canvas.draw_colored_polygon(PackedVector2Array([a, b, d]), hi)
-		canvas.draw_colored_polygon(PackedVector2Array([b, c2, d]), lo)
-	# A speck of something growing, in the tile's own grass.
-	if h % 5 == 0:
-		var at_p := p + Vector2(float(h % 97) / 97.0, float((h >> 7) % 89) / 89.0) * rect.size
-		canvas.draw_colored_polygon(PackedVector2Array([at_p + Vector2(-3, 0), at_p + Vector2(3, 0), at_p + Vector2(0, -9)]), base.lightened(0.2))
+## The ground kind of cell (x, y): the map's patch under the cell's center, nudged by a
+## fixed wobble so patch borders wander instead of following the patch grid.
+func _kind_at(x: int, y: int) -> StringName:
+	var h := absi(x * 73856093 ^ y * 19349663)
+	var wobble := Vector2(float(h % 101) / 101.0 - 0.5, float((h >> 8) % 103) / 103.0 - 0.5) * GROUND_WOBBLE
+	return map.ground_at(Vector2i((Vector2(x, y) + Vector2(0.5, 0.5)) * CELL + wobble))
+
+
+func _ground_tex(kind: StringName, x: int, y: int) -> Texture2D:
+	var key: StringName = kind if GROUND_VARIANTS.has(kind) else &"mud"
+	var count: int = GROUND_VARIANTS[key]
+	return TerrainArt.texture("ground_%s_%d" % [key, absi(x * 83492791 ^ y * 38299673) % count])
+
+
+## The kind's color, lighter or darker in broad soft swells (value noise over
+## GROUND_SWELL cells) so big patches breathe without showing the cell grid.
+func _ground_color(kind: StringName, x: int, y: int) -> Color:
+	var fx := float(x) / GROUND_SWELL
+	var fy := float(y) / GROUND_SWELL
+	var x0 := floori(fx)
+	var y0 := floori(fy)
+	var tx := smoothstep(0.0, 1.0, fx - x0)
+	var ty := smoothstep(0.0, 1.0, fy - y0)
+	var v := lerpf(lerpf(_swell(x0, y0), _swell(x0 + 1, y0), tx), lerpf(_swell(x0, y0 + 1), _swell(x0 + 1, y0 + 1), tx), ty)
+	var base := c(kind)
+	return base.lightened(v * 0.12) if v > 0.0 else base.darkened(-v * 0.16)
+
+
+func _swell(x: int, y: int) -> float:
+	return float(absi(x * 73856093 ^ y * 19349663) % 1001) / 500.0 - 1.0
+
+
+## The border between cell `a` and its neighbor `a + step` (right or below), kinds
+## `ka` and `kb`: the kind on top reaches up to GROUND_REACH px over in a ragged tongue.
+func _edge(canvas: CanvasItem, a: Vector2i, step: Vector2i, ka: StringName, kb: StringName) -> void:
+	var top_a: bool = GROUND_ORDER.find(ka) >= GROUND_ORDER.find(kb)
+	var top := ka if top_a else kb
+	var from := a if top_a else a + step
+	var into := a + step if top_a else a
+	var dir := Vector2(step) * (1.0 if top_a else -1.0)
+	var e0 := Vector2(a + step) * CELL
+	var along := Vector2(step.y, step.x)
+	var n := GROUND_EDGE_STEPS
+	var seed := absi(a.x * 9973 + a.y * 7919 + step.x * 31)
+	var pts := PackedVector2Array()
+	for k in n + 1:
+		pts.append(e0 + along * CELL * float(k) / n)
+	for k in range(n, -1, -1):
+		var reach := GROUND_REACH * (0.35 + 0.65 * float(absi(seed * 31 + k * 977) % 89) / 89.0)
+		if k == 0 or k == n:
+			reach *= 0.3
+		pts.append(e0 + along * CELL * float(k) / n + dir * reach)
+	var cell_top := Vector2(into) * CELL
+	var screen := PackedVector2Array()
+	var shade := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	for p in pts:
+		uvs.append((p - cell_top) / CELL)
+		var s := at(p)
+		screen.append(s)
+		shade.append(s + Vector2(0, 3.0))
+	canvas.draw_colored_polygon(shade, Color(0, 0, 0, 0.18))
+	canvas.draw_colored_polygon(screen, TerrainArt.tint(_ground_color(top, from.x, from.y)), uvs, _ground_tex(top, into.x, into.y))
 
 
 ## Pale ripples on water, sliding with the tick.
@@ -122,7 +189,7 @@ func _bubble(canvas: CanvasItem, rect: Rect2, x: int, y: int) -> void:
 
 ## Trodden paths: pale earth strips from the outpost to every camp and landmark.
 func _draw_paths(canvas: CanvasItem) -> void:
-	var col := Color(c(&"hide").lightened(0.1), 0.55)
+	var col := c(&"moss").lerp(c(&"hide").lightened(0.1), 0.55)
 	for p in [map.mast, map.crypt_gate, map.region_gate]:
 		_path(canvas, map.waypoint, p, col)
 	for camp in map.camps:
@@ -130,16 +197,28 @@ func _draw_paths(canvas: CanvasItem) -> void:
 
 
 func _path(canvas: CanvasItem, a: Vector2i, b: Vector2i, col: Color) -> void:
+	# A trodden strip with ragged sides (art revamp 2026-11-06): its width wanders per
+	# step, a darker rut runs down the middle, and its far edge casts a thin shadow.
 	var steps := maxi(absi(b.x - a.x), absi(b.y - a.y)) / 70
-	var last := Vector2.ZERO
+	var mid := PackedVector2Array()
 	for i in range(steps + 1):
 		var p := Vector2(a).lerp(Vector2(b), float(i) / maxf(steps, 1.0))
 		# A gentle, fixed wobble so a path is not ruler straight.
 		p += Vector2(sin(i * 0.5 + a.x * 0.01) * 40.0, cos(i * 0.4 + a.y * 0.01) * 24.0)
-		var s := at(p)
-		if _vis(s, 90.0) and i > 0:
-			canvas.draw_line(last, s, col, 26.0)
-		last = s
+		mid.append(p)
+	var seed := absi(b.x * 31 + b.y * 17)
+	for i in range(1, mid.size()):
+		var s0 := at(mid[i - 1])
+		var s1 := at(mid[i])
+		if not (_vis(s0, 90.0) or _vis(s1, 90.0)):
+			continue
+		var side := (s1 - s0).normalized().orthogonal()
+		var w0 := PATH_WIDTH * (0.75 + 0.5 * float(absi(seed + i * 977) % 53) / 53.0)
+		var w1 := PATH_WIDTH * (0.75 + 0.5 * float(absi(seed + (i + 1) * 977) % 53) / 53.0)
+		var quad := PackedVector2Array([s0 + side * w0, s1 + side * w1, s1 - side * w1, s0 - side * w0])
+		canvas.draw_colored_polygon(quad, col)
+		canvas.draw_circle(s1, w1, col)
+		canvas.draw_line(s0, s1, Color(col.darkened(0.25), col.a * 0.5), PATH_WIDTH * 0.35)
 
 
 # --- Props, in depth order ---
