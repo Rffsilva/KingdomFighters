@@ -152,6 +152,10 @@ const SKY_STRIKE_LIFE := 16
 const EMBERS := 36
 ## Flagstones per grid cell along each side.
 const STONES_PER_CELL := 2
+## Versus floor: the relief slab's width on screen, how far a patch lightens or darkens it, and the wall foot's shade.
+const FLOOR_CELL := 80.0
+const FLOOR_PATCH := 0.18
+const WALL_SHADE_WIDTH := 26.0
 ## The Skills bar: 3 slots (2 Specials and the Super) along the
 ## bottom of the 1280×720 view. Centered in the Training Room, between the
 ## stick on the left and the touch buttons on the right; in Versus each side
@@ -745,22 +749,22 @@ func _draw_floor() -> void:
 	var hh := sim.config.arena_half_height
 	var u := CombatSim.UNITS_PER_PX
 	var stones := [STYLE.stone_dark, STYLE.stone, STYLE.stone_light]
-	var step := GRID_STEP / STONES_PER_CELL
-	var outline := Color(STYLE.ink, 0.45)
-	for y in range(-hh, hh, step):
-		# Every other row of stones is offset by half a stone, like laid bricks.
-		var shift := step / 2 if ((y + hh) / step) % 2 == 1 else 0
-		for xs in range(-hw - shift, hw, step):
-			var x := maxi(xs, -hw)
-			var x1 := mini(xs + step, hw)
-			var y1 := mini(y + step, hh)
-			var tile := PackedVector2Array([to_screen(Vector2i(x, y) * u), to_screen(Vector2i(x1, y) * u),
-				to_screen(Vector2i(x1, y1) * u), to_screen(Vector2i(x, y1) * u)])
-			# The same stone gets the same tone every frame.
-			var pick := absi(xs * 73856093 ^ y * 19349663) % 7
-			_floor.draw_colored_polygon(tile, stones[mini(pick, 2)])
-			tile.append(tile[0])
-			_floor.draw_polyline(tile, outline, 1.5)
+	# Relief flagstones, the same ones the dungeons use, each a lit slab with
+	# a bevel, in big soft patches of lighter and darker stone.
+	var tl := to_screen(Vector2i(-hw, -hh) * u)
+	var br := to_screen(Vector2i(hw, hh) * u)
+	var cell := FLOOR_CELL
+	var cy := cell * Y_SCALE
+	var ny := ceili((br.y - tl.y) / cy)
+	var nx := ceili((br.x - tl.x) / cell)
+	for j in ny:
+		for i in nx:
+			var rect := Rect2(tl + Vector2(i * cell, j * cy), Vector2(cell, cy)).intersection(Rect2(tl, br - tl))
+			var part := Vector2(rect.size.x / cell, rect.size.y / cy)
+			var base: Color = stones[absi(i * 73856093 ^ j * 19349663) % 3]
+			var patch := sin(i * 0.37 + j * 0.21) * 0.6 + sin(i * 0.13 - j * 0.29 + 1.7) * 0.4
+			base = base.lightened(patch * FLOOR_PATCH) if patch > 0.0 else base.darkened(-patch * FLOOR_PATCH)
+			TerrainArt.draw_floor(_floor, rect, i * 7 + j * 3 + (i * j) % 5, base, part)
 	# Light of grace pooling at the center.
 	_floor.draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
 	for k in 16:
@@ -776,6 +780,13 @@ func _draw_floor() -> void:
 			pts.append(c)
 		pts.append(edge[0])
 		_floor.draw_polyline(pts, Color(STYLE.void_color, 0.35), 40.0 - k * 9.0)
+	# The wall's foot: a lit rim line on the edge and a shade band inside it.
+	var ring := PackedVector2Array()
+	for c in edge:
+		ring.append(c)
+	ring.append(edge[0])
+	_floor.draw_polyline(ring, Color(STYLE.ink, 0.5), WALL_SHADE_WIDTH)
+	_floor.draw_polyline(ring, Color(STYLE.stone_light, 0.55), 3.0)
 
 
 ## A faint golden circle of runes on the floor, the arena's center.
