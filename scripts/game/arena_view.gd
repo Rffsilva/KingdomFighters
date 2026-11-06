@@ -66,6 +66,12 @@ const MELEE_SHOCK_RADIUS := 46.0
 const MELEE_FLASH_RADIUS := 20.0
 const MELEE_IMPACT_SHAPES := [&"fist", &"palm", &"kick", &"knee", &"crash", &"crescent"]
 const BODY_AREA_MIN_RADIUS := 64.0
+## The boss mark under every boss: its reach as a share of the boss's body
+## radius, its wash's strength, its crown spikes and their length.
+const BOSS_MARK_REACH := 1.9
+const BOSS_MARK_ALPHA := 0.35
+const BOSS_MARK_TEETH := 8
+const BOSS_MARK_TOOTH := 14.0
 ## Steel and stone projectiles get a pale glint ring and an ink rim, so a thrown
 ## axe or a boulder reads on brown stone (review 2026-11-06).
 const STEEL_GLINT_ALPHA := 0.35
@@ -908,6 +914,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 			pts.append(pts[0])
 			draw_polyline(pts, STYLE.hitbox_startup, 2.0)
 
+	if BossRules.is_boss(f) and f.status != FighterState.Status.KO:
+		_draw_boss_mark(f, feet)
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
@@ -1332,6 +1340,29 @@ func _draw_heal_cross(at: Vector2, size: float, color: Color) -> void:
 	draw_line(at - Vector2(size * 0.7, 0), at + Vector2(size * 0.7, 0), Color(STYLE.ink, 0.5 * color.a), 4.0)
 	draw_line(at - Vector2(0, size), at + Vector2(0, size), color, 2.0)
 	draw_line(at - Vector2(size * 0.7, 0), at + Vector2(size * 0.7, 0), color, 2.0)
+
+
+## Every boss stands on a crown of light (review 2026-11-06: Snaggle and Gutrot
+## read as ordinary goblins): a dark crimson wash on the floor, a ring and
+## BOSS_MARK_TEETH spikes pointing out like a crown's, slowly turning. View only,
+## so the boss's size and reach stay its data's.
+func _draw_boss_mark(f: FighterState, feet: Vector2) -> void:
+	var r := float(f.stats.radius()) * BOSS_MARK_REACH
+	var color := STYLE.health
+	var pulse := 0.75 + 0.25 * sin(sim.tick * 0.08)
+	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+	_floor_wash(r, Color(color.darkened(0.3), BOSS_MARK_ALPHA * pulse))
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.6), 5.0)
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(color, 0.85 * pulse), 2.5)
+	var turn := sim.tick * 0.01
+	for k in BOSS_MARK_TEETH:
+		var a := turn + TAU * k / BOSS_MARK_TEETH
+		var dir := Vector2(cos(a), sin(a))
+		var side := dir.orthogonal()
+		var tooth := PackedVector2Array([dir * r + side * 7.0, dir * (r + BOSS_MARK_TOOTH), dir * r - side * 7.0])
+		draw_colored_polygon(tooth, Color(STYLE.grace, 0.9 * pulse))
+		draw_polyline(PackedVector2Array([tooth[0], tooth[1], tooth[2]]), Color(STYLE.ink, 0.7), 1.5)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## The Health bar of every boss that is awake, at the top of the screen: its

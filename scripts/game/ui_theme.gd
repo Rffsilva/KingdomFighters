@@ -20,6 +20,16 @@ const SMALL_SCREEN_SCALE := 0.8
 const TOUCH_TARGET := 44.0
 const TOUCH_BOOST_MAX := 28.0
 const TOUCH_TEXT_BOOST := 4
+## On a phone no menu text is smaller than this many real pixels (`TouchText`),
+## up to TOUCH_TEXT_MOST view pixels (review 2026-11-06: body text was 7 px).
+const TOUCH_TEXT_REAL := 10.0
+const TOUCH_TEXT_MOST := 20
+## The window style: its header band's height, how much lighter than ink its
+## fill is, and its drop shadow (`_panel`).
+const PANEL_HEADER := 5
+const PANEL_LIFT := 0.25
+const PANEL_SHADOW := 10
+const PANEL_SHADOW_ALPHA := 0.55
 ## A swatch or stepper button on a phone: real pixels wide, view pixels at most.
 const TOUCH_SQUARE := 32.0
 const TOUCH_SQUARE_MAX := 60.0
@@ -31,7 +41,7 @@ static func build(style: ArtStyle, pad := BUTTON_PAD) -> Theme:
 	var t := Theme.new()
 	t.default_font_size = TEXT_SIZE + touch_text_boost()
 	pad += touch_pad_boost()
-	t.set_stylebox("panel", "PanelContainer", _box(style.ink, style.grace_dark, 2, 14))
+	t.set_stylebox("panel", "PanelContainer", _panel(style))
 	t.set_stylebox("panel", "TabContainer", _box(Color(style.void_color, 0.9), style.grace_dark, 1, 10))
 
 	var normal := _padded(pad, _box(style.stone, style.ink, 2, 6))
@@ -118,6 +128,15 @@ static func touch_text_boost() -> int:
 	return 0 if screen_scale() >= SMALL_SCREEN_SCALE else TOUCH_TEXT_BOOST
 
 
+## The smallest menu text on a small screen, in view pixels (TouchText raises
+## anything smaller). 0 on a desktop.
+static func touch_min_text() -> int:
+	var scale := screen_scale()
+	if scale >= SMALL_SCREEN_SCALE:
+		return 0
+	return mini(int(ceil(TOUCH_TEXT_REAL / scale)), TOUCH_TEXT_MOST)
+
+
 ## A fixed-size touch target (a swatch, a stepper button) grown on a small
 ## screen so it measures TOUCH_SQUARE real pixels, up to TOUCH_SQUARE_MAX
 ## view pixels. Unchanged on a desktop.
@@ -148,4 +167,19 @@ static func _tab(fill: Color, border: Color) -> StyleBoxFlat:
 	var b := _box(fill, border, 2, 8)
 	b.content_margin_left = 16
 	b.content_margin_right = 16
+	return b
+
+
+## A window (review 2026-11-06: every panel was a flat dark box with a thin
+## gold line): a heavier gold band along its top like a header, an inner shade
+## from a slightly lighter fill with a dark inner line, and a soft drop shadow so
+## it lifts off the game behind it.
+static func _panel(style: ArtStyle) -> StyleBoxFlat:
+	var b := _box(style.ink.lerp(style.stone_dark, PANEL_LIFT), style.grace_dark, 2, 14)
+	b.border_width_top = PANEL_HEADER
+	b.content_margin_top = 14 + PANEL_HEADER - 2
+	b.shadow_color = Color(style.void_color, PANEL_SHADOW_ALPHA)
+	b.shadow_size = PANEL_SHADOW
+	b.shadow_offset = Vector2(0, 3)
+	b.set_corner_radius_all(4)
 	return b
