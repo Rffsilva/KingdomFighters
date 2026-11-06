@@ -60,7 +60,7 @@ def floor_tile(seed, size=64.0):
     2026-11-05): one to three stones of uneven size per tile, each its own
     height, bevel and roughness, so the joints inside a tile look like the
     joints between tiles and the floor stops reading as a grid."""
-    m = relief(0, 0, size, size, 1, 1, lambda i, j: -2.0, "#5a5a5e")
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -3.5, "#4a4a4e")
     shape = _hash(seed, 1) % 4
     if shape == 0:  # one big slab
         rects = [(0.0, 0.0, size, size)]
@@ -76,8 +76,10 @@ def floor_tile(seed, size=64.0):
             rects = [(0.0, 0.0, cut, size), (cut, 0.0, size, lower), (cut, lower, size, size)]
     for k, (x0, z0, x1, z1) in enumerate(rects):
         s = _hash(seed, k) % 997
-        rise = 1.5 + 1.2 * _rand(s, 5)
-        bevel = 2.5 + 1.5 * _rand(s, 6)
+        # Tall enough that the sloped edges catch the light and the shadow
+        # (art revamp 2026-11-06, Ricardo: "a bit more 3D").
+        rise = 3.0 + 2.0 * _rand(s, 5)
+        bevel = 3.5 + 2.0 * _rand(s, 6)
         m += stone_slab(x0 + 1.0, z0 + 1.0, x1 - 1.0, z1 - 1.0, rise, bevel, s,
                         grid=3, rough=0.6 + 0.7 * _rand(s, 7))
     return m

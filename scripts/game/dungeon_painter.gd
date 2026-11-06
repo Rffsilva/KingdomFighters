@@ -18,7 +18,12 @@ const SHADE_BANDS := {Vector2i(0, -1): Vector2(0.8, 0.75), Vector2i(-1, 0): Vect
 	Vector2i(1, 0): Vector2(0.3, 0.35), Vector2i(0, 1): Vector2(0.25, 0.3)}
 const PATCH_STRENGTH := 0.09
 ## How far the wall tops sink toward the theme's void color.
-const CAP_DARK := 0.35
+## How dark a wall's face gets at its foot (a gradient from its top).
+const FACE_FOOT_DARK := 0.55
+## The lit rim inside a wall top's edge: how much lighter than the cap, and its alpha.
+const CAP_RIM_LIGHT := 0.35
+const CAP_RIM_ALPHA := 0.5
+const CAP_DARK := 0.6
 const EDGE_DARK := 0.3
 const EDGE_INNER := 340.0
 const EDGE_OUTER := 720.0
@@ -288,11 +293,21 @@ func _draw_wall(canvas: CanvasItem, w: Rect2i) -> void:
 	var face_rect := Rect2(a.x, c.y - WALL_HEIGHT, c.x - a.x, WALL_HEIGHT)
 	var top_rect := Rect2(a.x, a.y - WALL_HEIGHT, c.x - a.x, c.y - a.y)
 	TerrainArt.draw_face(canvas, face_rect, w.position.x / map.tile_size + w.position.y / map.tile_size, face)
+	if not low_detail:
+		# Light falls from above: the face darkens toward the floor (art revamp
+		# 2026-11-06, for depth), and the cap's near edge catches the light.
+		var lit := Color(style.ink, 0.0)
+		var foot := Color(style.ink, FACE_FOOT_DARK * face.a)
+		canvas.draw_polygon(PackedVector2Array([face_rect.position, face_rect.position + Vector2(face_rect.size.x, 0),
+			face_rect.end, face_rect.end - Vector2(face_rect.size.x, 0)]), PackedColorArray([lit, lit, foot, foot]))
 	var size := float(map.tile_size)
 	TerrainArt.draw_caps(canvas, top_rect, cap, Vector2(size, size * ArenaView.Y_SCALE),
 		w.position.x / map.tile_size * 7 + w.position.y / map.tile_size * 3)
 	canvas.draw_rect(face_rect, Color(style.ink, 0.8 * face.a), false, 2.0)
 	canvas.draw_rect(top_rect, Color(style.ink, 0.8 * face.a), false, 2.0)
+	if not low_detail:
+		# A thin lit rim inside the cap's edge: the wall top reads as a block, not a hole.
+		canvas.draw_rect(top_rect.grow(-2.0), Color(cap.lightened(CAP_RIM_LIGHT), CAP_RIM_ALPHA * face.a), false, 1.5)
 	# A lit edge along the top of the face, where the cap meets it.
 	canvas.draw_line(Vector2(a.x, c.y - WALL_HEIGHT), Vector2(c.x, c.y - WALL_HEIGHT), Color(cap.lightened(0.25), 0.6 * face.a), 2.0)
 	if look and look.wall_style == &"fence":
