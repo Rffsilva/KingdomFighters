@@ -34,6 +34,7 @@ Every pass is shown as **before and after videos** ([look-book](../look-book/SKI
 | Palettes | `art/style/kingdom.tres`, `effects.tres`, `dungeon_looks.tres`, `races.tres`, `data/world/regions/*.tres` | UI, effects, dungeon themes, races, the Scrapmoor |
 | Area painters | `scripts/game/dungeon_painter.gd` (+ `dungeon_dressing.gd`), `world_painter.gd` (+ `world_alive.gd`), `courtyard_painter.gd`, `arena_view.gd`, `terrain_art.gd` | floors, walls, ground, props placement, light overlays, fog |
 | Animation | `scripts/game/character_painter.gd` (walk, idle, lean, tilt, twist, step, squash, smear, hit), `art/human/rig.tres` (`SpriteRig`: poses, motions, grips, whole-body numbers) | every fighter in every mode |
+| Effects | `scripts/game/arena_view.gd` (shapes per element, impacts, bursts), `scripts/game/effect_glow.gd` (additive light), `art/style/effects.tres` (each action's element and shape) | every Skill, hit and projectile |
 | Models | `tools/lowpoly/*.py` | one family each |
 
 ## The current look and its known problems (baseline 2026-11-05)
@@ -43,6 +44,7 @@ Every pass is shown as **before and after videos** ([look-book](../look-book/SKI
 - **Dungeons, after the slice (2026-11-06)**: the Crypt look (flagstone relief, 44 px walls that turn see-through over fighters, dark caps with a lit rim, face gradient, wall-foot shade, light patches, vignette, decals along the walls) is in `dungeon_painter.gd` / `terrain.py` and so reaches all six themes. The themes' palettes and dressing have not had their own pass.
 - **Dungeons, baseline**: a flat square tile grid seen from straight above while the fighters are seen at 3/4. Walls are flat slabs with no height. Decals (stones, bones, splats) are scattered evenly like wallpaper. The six themes are mostly recolors, with almost no light and shadow.
 - **Scrapmoor**: huge flat triangles of ground color (72 to 82% flat by the audit), few props, an empty field between camps, roads as flat strokes.
+- **Effects, after the first pass (2026-11-06)**: effects glow. `EffectGlow` (`scripts/game/effect_glow.gd`) is an additive layer over the view: a glow and a pool of light on the floor for projectiles, area strikes, zones, bursts, impacts, sparks and Perfect parries, and a white flash on a fighter that is hit. Steel elements glow at a quarter. Every impact adds a floor shockwave and flying chips. It is off with Reduced effects. Clip: `fx_skills` in `tools/look_video.py`. Still open: area outlines are thin, there is no particle trail on fast projectiles, and the per-element shapes predate the revamp.
 - **Courtyard**: the richest area, but it mixes top-down floors with front-facing buildings.
 - **Versus arena**: almost empty and dark.
 
