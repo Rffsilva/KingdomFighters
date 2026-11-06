@@ -646,3 +646,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-11-06 (Ricardo: "The line in the second skill... should be a bit more of a crack on the floor than a line"; "Whenever I tell you something try to abstract to the others that it might apply"): every floor crack shares one drawing (`_draw_floor_crack`: jagged wedge, lip, side cracks, fixed to the floor), for the four fissure Skills and the earthquake. Feedback on one thing is applied to everything that shares it.
 
 - **2026-11-06 (Ricardo): new default keyboard layout.** Q Special 1, E Special 2, I Super, P Interact (Enter too); the rest unchanged. See [controls.md](design/controls.md).
+
+- 2026-11-06 (Ricardo): the Open World gets a single archer per pack (camp and patrol), and the Scrap Bow's light arrow has medium poise (70). More than one archer per pack was rejected so poise from arrows never stacks into a stagger lock. Other races' archers are a separate check (thread "Check every race has archers").

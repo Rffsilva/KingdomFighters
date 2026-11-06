@@ -15,6 +15,9 @@ const PACKS := {
 	&"bomb_shed": {&"grunt": 5, &"champion": 1, &"elite": 1},
 	&"pig_pen": {&"grunt": 4, &"champion": 1},
 }
+## How many of a camp's or a patrol's Grunts carry the race's bow (Ricardo 2026-11-06: a single archer per pack, so the
+## arrows' poise never stacks into a stagger lock). The Grunt that carries it is the second of the pack.
+const ARCHERS_PER_PACK := 1
 ## The ground kinds and how often a fresh patch picks each.
 const GROUNDS := {&"moss": 46, &"mud": 22, &"water": 10, &"reeds": 12, &"rocks": 6, &"midden": 4}
 const CAMP_RADIUS := 280
@@ -152,7 +155,9 @@ static func _make_camp(map: WorldMap, rng: DungeonRng, index: int, purpose: Stri
 		if rank == &"grunt":
 			count += count * 35 * (map.party_size - 1) / 100
 		for i in count:
-			camp.spawns.append(_spawn(rng, center, rank, camp.spawns.size(), &""))
+			var spawn := _spawn(rng, center, rank, camp.spawns.size(), &"")
+			spawn["archer"] = rank == &"grunt" and i >= 1 and i <= ARCHERS_PER_PACK
+			camp.spawns.append(spawn)
 	if camp.fighter:
 		var picked := fighters[rng.range_int(0, fighters.size() - 1)]
 		camp.spawns.append(_spawn(rng, center, &"fighter", camp.spawns.size(), picked.id))
@@ -176,7 +181,8 @@ static func _make_patrols(map: WorldMap, rng: DungeonRng) -> void:
 		if i % 2 == 0:
 			ranks.append(&"champion")
 		for k in ranks.size():
-			patrol.spawns.append({"rank": ranks[k], "tile": Vector2i(k % 3, 0), "off": Vector2i(-70 + 70 * k, 40 * (k % 2))})
+			patrol.spawns.append({"rank": ranks[k], "tile": Vector2i(k % 3, 0), "off": Vector2i(-70 + 70 * k, 40 * (k % 2)),
+				"archer": ranks[k] == &"grunt" and k >= 1 and k <= ARCHERS_PER_PACK})
 		map.patrols.append(patrol)
 
 
