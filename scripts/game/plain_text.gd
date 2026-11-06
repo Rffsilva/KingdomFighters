@@ -121,6 +121,8 @@ static func _armor(p: ArmorData) -> String:
 	var text := "A %s" % slot
 	if not gives.is_empty():
 		text += " that gives " + " and ".join(gives)
+	elif p.weight <= 0:
+		text += " that gives no defense of its own"
 	if p.weight > 0:
 		text += ". It weighs %d, and your carry capacity limits what you can wear" % p.weight
 	return text + "."
