@@ -9,6 +9,8 @@ extends Resource
 ## Beyond the map, and the three shades the floor tiles alternate between.
 @export var void_color := Color(0.07, 0.06, 0.09)
 @export var floor_colors: Array[Color] = []
+## The floor's stone: `` (flagstones), `plank`, `cobble` or `slab` (TerrainArt.FLOOR_STYLES).
+@export var floor_style: StringName = &""
 ## The walls: the face and the top, and the bars or bricks drawn on the face.
 @export var wall_face := Color(0.16, 0.14, 0.19)
 @export var wall_top := Color(0.23, 0.2, 0.26)

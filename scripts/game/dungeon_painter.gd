@@ -139,7 +139,8 @@ func draw_floor(canvas: CanvasItem) -> void:
 			var rect := Rect2(top, Vector2(size, size * ArenaView.Y_SCALE))
 			if not low_detail:
 				base = base.lerp(style.ink, dark_at(rect.get_center()))
-			TerrainArt.draw_floor(canvas, rect, t.x * 7 + t.y * 3 + (t.x * t.y) % 5, base)
+			TerrainArt.draw_floor(canvas, rect, t.x * 7 + t.y * 3 + (t.x * t.y) % 5, base, Vector2.ONE,
+					look.floor_style if look else &"")
 	if not low_detail:
 		_draw_wall_shade(canvas, seen, size)
 	if dressing:

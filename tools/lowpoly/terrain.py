@@ -85,6 +85,44 @@ def floor_tile(seed, size=64.0):
     return m
 
 
+def floor_plank(seed, size=64.0):
+    """Wooden boards (the Warcamp's floor): four courses, each board its own
+    length, height and grain, joints staggered, a dark gap between them."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -3.5, "#3e3e42")
+    rows = 4
+    h = size / rows
+    for r in range(rows):
+        cut = size * (0.25 + 0.5 * _rand(seed, r, 1))
+        for k, (x0, x1) in enumerate(((0.0, cut), (cut, size))):
+            s = _hash(seed, r, k) % 997
+            m += stone_slab(x0 + 0.8, r * h + 0.8, x1 - 0.8, (r + 1) * h - 0.8, 2.0 + 1.5 * _rand(s, 2), 1.6, s,
+                            grid=2, rough=0.35)
+    return m
+
+
+def floor_cobble(seed, size=64.0):
+    """Small rough cobbles (caverns and graveyard): a 3 by 3 of stones with
+    jittered edges, each its own size and height."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -3.5, "#3a3a3e")
+    n = 3
+    xs = [0.0] + [size * (i + (_rand(seed, i, 7) - 0.5) * 0.5) / n for i in range(1, n)] + [size]
+    for j in range(n):
+        zs = [0.0] + [size * (k + (_rand(seed, k, j, 8) - 0.5) * 0.5) / n for k in range(1, n)] + [size]
+        for i in range(n):
+            s = _hash(seed, i, j) % 997
+            m += stone_slab(xs[i] + 1.0, zs[j] + 1.0, xs[i + 1] - 1.0, zs[j + 1] - 1.0, 2.5 + 2.5 * _rand(s, 5), 3.0, s,
+                            grid=2, rough=1.0)
+    return m
+
+
+def floor_slab(seed, size=64.0):
+    """One huge tilted plate (the Forge's basalt), a deep seam round it and a
+    crack through it."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -4.5, "#303034")
+    m += stone_slab(1.5, 1.5, size - 1.5, size - 1.5, 4.5 + 1.5 * _rand(seed, 1), 4.0, seed, grid=4, rough=1.6)
+    return m
+
+
 def cap_tile(seed, size=64.0):
     """The top of a wall: bigger facets, no mortar bed (the wall is one slab)."""
     return stone_slab(0.0, 0.0, size, size, 2.5, 3.0, seed + 40, grid=4, rough=1.1)
