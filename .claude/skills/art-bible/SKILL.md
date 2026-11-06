@@ -10,7 +10,14 @@ The full style guide and its history is [docs/design/art-style.md](../../../docs
 ## The revamp (started 2026-11-05)
 Ricardo, 2026-11-05: "The characters look okay-ish, the animation looks bad and scenarios and areas look like paint drawing." **Order: animation and areas first, characters later.** Proposal: `/mnt/project-files/art-revamp/proposal.md`. Baseline look book: `/mnt/project-files/art-revamp/look-book/baseline-dbc0a096/`.
 
-Steps: (1) baseline look book, done; (2) style frames: candidate looks for the areas and the animation, Ricardo picks ([style-frames](../style-frames/SKILL.md)); (3) a vertical slice (one Crypt fight fully in the chosen look); (4) rollout by family ([restyle-pass](../restyle-pass/SKILL.md)); (5) art-style.md rewritten for the chosen look. **Direction not chosen yet**: until it is, new art follows the current look below. Record the choice here and in docs/decisions.md the day it is made.
+Steps: (1) baseline look book, done; (2) style frames ([style-frames](../style-frames/SKILL.md)), skipped: Ricardo judged the slice directly; (3) a vertical slice (one Crypt fight), **done** (#737, round 2 in the PR after it); (4) rollout by family ([restyle-pass](../restyle-pass/SKILL.md)); (5) art-style.md rewritten for the chosen look.
+
+**The chosen direction (Ricardo, 2026-11-06, after the Crypt slice videos): "The direction is good."** He also said:
+- **Ground**: "The backgrounds can get a bit more 3D feel". Use rendered relief (flagstones with height and lit bevels), walls as dark blocks with lit rims and faces that darken toward the floor, shade where floor meets wall, and soft light patches.
+- **Animation**: "a bit better. Still very arm only based. We can make them look cooler for sure". Every move involves the whole body: the torso coils and unwinds (it switches to the neighbouring facing's art), tilts with the lean, the head follows, the legs plant in a lunge, and the body steps and dips. Any new motion is judged on the body, not just the arm.
+- **Keep the pipeline in Claude skills, portable to other projects.** The project-agnostic version is the user skill `art-pipeline`; these repo skills are its Kingdom Fighters instance.
+
+Every pass is shown as **before and after videos** ([look-book](../look-book/SKILL.md), `tools/look_video.py`), recorded in the cloud and, for the final check, on Ricardo's desktop.
 
 ## Never changes (whatever the look)
 - **Sprite based, 8 directions** (5 drawn facings, mirrored), deterministic. No live 3D, no 360 rotation.
@@ -26,13 +33,15 @@ Steps: (1) baseline look book, done; (2) style frames: candidate looks for the a
 | Renderer: light (`LIGHT`), facet jitter, shadow and highlight tint, outline | `tools/lowpoly/mesh.py` | every fighter, armor, weapon, race, boss, prop, terrain tile and icon |
 | Palettes | `art/style/kingdom.tres`, `effects.tres`, `dungeon_looks.tres`, `races.tres`, `data/world/regions/*.tres` | UI, effects, dungeon themes, races, the Scrapmoor |
 | Area painters | `scripts/game/dungeon_painter.gd` (+ `dungeon_dressing.gd`), `world_painter.gd` (+ `world_alive.gd`), `courtyard_painter.gd`, `arena_view.gd`, `terrain_art.gd` | floors, walls, ground, props placement, light overlays, fog |
-| Animation | `scripts/game/character_painter.gd` (walk, idle, lean, squash, smear, hit), `art/human/rig.tres` (`SpriteRig`: poses, motions, grips) | every fighter in every mode |
+| Animation | `scripts/game/character_painter.gd` (walk, idle, lean, tilt, twist, step, squash, smear, hit), `art/human/rig.tres` (`SpriteRig`: poses, motions, grips, whole-body numbers) | every fighter in every mode |
 | Models | `tools/lowpoly/*.py` | one family each |
 
 ## The current look and its known problems (baseline 2026-11-05)
 - **Fighters**: low-poly, flat shaded, about 4 heads tall, chunky. Okay for now.
-- **Animation** (from `anim_*` in the baseline): only the arms move. The body, head and legs stay rigid through attacks (no turn into the swing, no weight shift, no step). Walk barely differs from idle. The dodge shows no roll or dash pose. The hit reaction is hard to see. In the KO pose weapons float away from the hands. Light hits barely move the weapon (no anticipation, no follow-through).
-- **Dungeons**: a flat square tile grid seen from straight above while the fighters are seen at 3/4. Walls are flat slabs with no height. Decals (stones, bones, splats) are scattered evenly like wallpaper. The six themes are mostly recolors, with almost no light and shadow.
+- **Animation, after the slice (2026-11-06)**: the dip, step, dodge crouch and lean, hit recoil, torso twist, tilt, head follow and lunge legs are built (`SpriteRig` twist_*, tilt_per_lean, attack_step, dodge_*, lunge_recovery_part). Still open: the first Combo hit is a small twitch (its motion's windup in `rig.tres`), weapons float in the KO pose, and the walk has only 4 leg frames.
+- **Animation, baseline 2026-11-05** (from `anim_*`): only the arms move. The body, head and legs stay rigid through attacks (no turn into the swing, no weight shift, no step). Walk barely differs from idle. The dodge shows no roll or dash pose. The hit reaction is hard to see. In the KO pose weapons float away from the hands. Light hits barely move the weapon (no anticipation, no follow-through).
+- **Dungeons, after the slice (2026-11-06)**: the Crypt look (flagstone relief, 44 px walls that turn see-through over fighters, dark caps with a lit rim, face gradient, wall-foot shade, light patches, vignette, decals along the walls) is in `dungeon_painter.gd` / `terrain.py` and so reaches all six themes. The themes' palettes and dressing have not had their own pass.
+- **Dungeons, baseline**: a flat square tile grid seen from straight above while the fighters are seen at 3/4. Walls are flat slabs with no height. Decals (stones, bones, splats) are scattered evenly like wallpaper. The six themes are mostly recolors, with almost no light and shadow.
 - **Scrapmoor**: huge flat triangles of ground color (72 to 82% flat by the audit), few props, an empty field between camps, roads as flat strokes.
 - **Courtyard**: the richest area, but it mixes top-down floors with front-facing buildings.
 - **Versus arena**: almost empty and dark.

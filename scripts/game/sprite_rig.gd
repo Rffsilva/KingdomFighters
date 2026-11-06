@@ -131,6 +131,29 @@ extends Resource
 @export var dodge_crouch := 7.0
 @export var dodge_squash := Vector2(1.12, 0.86)
 @export var dodge_lean := 9.0
+## Torso twist (art revamp 2026-11-06, Ricardo: "still very arm only based"),
+## in radians around the vertical axis. A swing coils the torso away from the
+## swinging arm through SF and unwinds through it in AF (to `twist_release` of
+## the coil past the facing), settling back in RF. Shoulders turn with it; the
+## body sprite switches to the next facing once the twist passes 22.5 degrees,
+## the head follows at `head_twist_follow` of it, the arm's reach at
+## `twist_arm_follow` (so the weapon still lands on the facing at the hit).
+## A motion's lateral travel (windup to strike, sideways) scales it from half
+## (a straight thrust) to all of it (a sweep); a motion can set "twist" itself.
+@export var twist_swing := 0.7
+@export var twist_release := 0.8
+@export var head_twist_follow := 0.6
+@export var twist_arm_follow := 0.5
+## Twist when hit (snapped away from the blow), and the counter-twist of the
+## shoulders against the stride while walking.
+@export var hit_twist := 0.5
+@export var walk_twist := 0.14
+## The torso tilts (radians per px of lean) around the hips, toward the way it
+## leans, so a lean bends the body instead of sliding it.
+@export var tilt_per_lean := 0.012
+## The legs plant in a lunge (the walk cycle's stride frame) through an attack's
+## AF and this share of its RF, and through a dodge.
+@export var lunge_recovery_part := 0.5
 ## Squash on the hit freeze when hit (x grows, y shrinks by this much), and
 ## the stretch in the first frames of an attack's AF.
 @export var hit_squash := 0.16
