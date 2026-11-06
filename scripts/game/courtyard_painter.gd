@@ -1103,6 +1103,7 @@ func _draw_armory(canvas: CanvasItem) -> void:
 	TerrainArt.draw_prop(canvas, "prop_round_shield", stand + Vector2(34, -22), Color.WHITE, Vector2.ONE, false)
 	# The account's chest in the middle, on the plinth: the low-poly chest.
 	TerrainArt.draw_chest(canvas, Vector2((fl.x + fr.x) / 2.0, fl.y - 14.0), false)
+	_draw_armory_keeper(canvas, r)
 	# The front posts and the roof: a slab of shingles over the whole
 	# footprint (its far edge reads as the ridge), a fascia along the front
 	# and a plaque.
@@ -1425,6 +1426,40 @@ func _draw_helper(canvas: CanvasItem) -> void:
 		canvas.draw_line(feet + Vector2(14, -40), wave, robe.lightened(0.1), 5.0)
 		canvas.draw_circle(wave, 3.5, style.bone.darkened(0.1))
 		canvas.draw_arc(head, 17.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The Armory's keeper (2026-11-06): a quartermaster in a grey tunic beside the
+## chest who polishes a helm now and then and turns his eyes to the character.
+func _draw_armory_keeper(canvas: CanvasItem, r: Rect2) -> void:
+	if not _npc_begin(canvas, &"armory", Vector2(r.get_center().x + 46.0, r.end.y - 6.0), 1.0):
+		return
+	var t := _tick()
+	var lit := highlight == &"armory"
+	var feet := Vector2(0, -ARMORY_PLINTH)
+	var tunic := style.iron.darkened(0.25)
+	_poly(canvas, PackedVector2Array([feet + Vector2(-17, 0), feet + Vector2(-12, -48), feet + Vector2(12, -48),
+		feet + Vector2(17, 0)]), tunic)
+	canvas.draw_line(feet + Vector2(-14, -22), feet + Vector2(14, -22), style.wood_dark, 3.0)
+	var head := feet + Vector2(0, -58 + NpcMotion.greet(t, lit))
+	canvas.draw_circle(head, 10.0, style.bone.darkened(0.1))
+	canvas.draw_arc(head, 10.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	canvas.draw_arc(head, 10.5, PI, TAU, 14, style.iron, 4.0)
+	var eye_h := 0.4 if t % 160 < 6 else 1.6
+	canvas.draw_circle(head + Vector2(-3.5, 1) + _look(), eye_h, style.ink)
+	canvas.draw_circle(head + Vector2(3.5, 1) + _look(), eye_h, style.ink)
+	# A helm held out in front that he rubs with a rag: it shakes while he polishes.
+	var rub := NpcMotion.act(&"armory", t)
+	var helm := feet + Vector2(-16, -30) + Vector2(sin(t * 0.7) * 3.0 * rub, 0)
+	canvas.draw_arc(helm, 7.0, PI, TAU, 10, style.iron, 5.0)
+	canvas.draw_line(helm + Vector2(-7, 0), helm + Vector2(7, 0), style.iron, 3.0)
+	canvas.draw_line(feet + Vector2(-10, -40), helm, tunic.lightened(0.1), 4.0)
+	if rub > 0.0:
+		canvas.draw_circle(helm + Vector2(5, -6), 1.6, Color(style.bone, 0.9 * rub))
+	if lit:
+		var wave := feet + Vector2(22, -44 - 6.0 + sin(t * 0.3) * 4.0)
+		canvas.draw_line(feet + Vector2(11, -38), wave, tunic.lightened(0.1), 4.0)
+		canvas.draw_circle(wave, 3.0, style.bone.darkened(0.1))
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
