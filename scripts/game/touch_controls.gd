@@ -120,6 +120,10 @@ func _on_joy_connection_changed(_device: int, _connected: bool) -> void:
 func _process(_delta: float) -> void:
 	# The names follow the loadout and the weapon set in hand.
 	if visible:
+		if modulate.a != ViewSettings.touch_opacity_value():
+			modulate.a = ViewSettings.touch_opacity_value()
+		if _centers.size() > 0 and (_centers[0].x > VIEW.x * 0.5) == ViewSettings.touch_mirrored():
+			_layout()
 		queue_redraw()
 
 
@@ -142,14 +146,21 @@ static func fit_screen(root: Window) -> void:
 func _layout() -> void:
 	_centers.clear()
 	_radii.clear()
+	var mirrored := ViewSettings.touch_mirrored()
 	for button in BUTTONS:
-		_centers.append(button.at[0])
+		_centers.append(mirror_point(button.at[0], mirrored))
 		_radii.append(button.at[1])
 	_stick_radius = STICK_RADIUS
 	_knob_radius = KNOB_RADIUS
-	_stick_home = STICK_HOME
-	_stick_zone = Rect2(0, 0, STICK_ZONE_X, VIEW.y)
+	_stick_home = mirror_point(STICK_HOME, mirrored)
+	_stick_zone = Rect2(VIEW.x - STICK_ZONE_X if mirrored else 0.0, 0, STICK_ZONE_X, VIEW.y)
+	modulate.a = ViewSettings.touch_opacity_value()
 	release_all()
+
+
+## A point of the right handed layout, flipped left to right for the left handed one.
+static func mirror_point(p: Vector2, mirrored: bool) -> Vector2:
+	return Vector2(VIEW.x - p.x, p.y) if mirrored else p
 
 
 ## Lets go of every button and the stick (e.g. when the menu opens).
