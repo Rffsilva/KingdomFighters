@@ -112,3 +112,7 @@ Skills already learned stay learned. Old counters stay in `quest_flags` and are 
 | *Psalm of Mending*: Heal 1550 Health | *Beast Lunge*: Land 970 hits with Melee weapons and Skills |
 | *Shove of Faith*: Clear 2 dungeon floors without falling | *Mountain Shove*: In one run: hit 3 or more enemies with one move 3 times |
 | *Incense Trail*: Reach level 12 | |
+
+## 10. Continuous pacing (2026-11-06, Ricardo: "make the progression more continuous")
+
+The level steps clumped at 6, 11 to 12, 17, 21 to 22 and 30, so levels 7, 13 to 15, 19 to 20 and 23 to 25 gave nothing new. Each level step is now pushed later by 0 to 3 levels (`LEVEL_SPREAD`, staggered by ladder number and step, never above 29 unless the stats already need level 30), keeping the gap between a ladder's level steps. Result: Skills open at every level from 1 to 28 (the earliest-level map is in project files `skill-progression/pacing-map.md`); 34 capstones still wait for level 30 because they need 87+ stat points. Numbers Proposed.
