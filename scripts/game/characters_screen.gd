@@ -510,6 +510,9 @@ func _start_respend(slot: int) -> void:
 func _finish_respend() -> void:
 	var c: CharacterSheet = roster.slots[_slot]
 	c.stats.assign(_draft.stats)
+	# Less Carry Weight can leave armor over the limit: it comes off from the
+	# top down.
+	c.shed_overweight(rules)
 	roster.save()
 	_respend = false
 	_show_trainer(_slot)
