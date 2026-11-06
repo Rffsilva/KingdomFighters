@@ -1453,6 +1453,7 @@ DYE_KEY = 170
 import tier_armor  # noqa: E402
 
 SETS.update(tier_armor.SETS)
+tier_armor.accent_set(SETS, "tribesman", globals())
 DYES.update(tier_armor.DYES)
 HIDE_HAIR += tier_armor.HIDE_HAIR
 

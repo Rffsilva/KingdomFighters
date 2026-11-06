@@ -1653,8 +1653,80 @@ TIER_SETS = ["apprentice", "archmage", "starweaver", "acolyte", "hierophant", "s
              "stormfeather", "squire", "lionheart", "seraph", "pit_fighter", "myrmidon", "imperator", "novice",
              "iron_lotus", "ascended", "scribe", "loremaster", "archivist", "grove_tender", "thornwarden", "worldroot",
              "cutpurse", "frostfang", "gloam_wraith"]
+# --- Tier 1 accents (decided 2026-10-31, Ricardo; built 2026-11-06) ---
+# Tier 1 is the starting gear and the first thing the creator shows, so it
+# gets what the dull cloth lacks: one ACCENT color (a diagonal sash, a band
+# round the head, cuffs at the wrists) and one TRIM detail (a row of studs
+# or stitches on the belt and along the collar). The tier 4 sets stay the
+# richest. name: (accent, trim, helm band pad, helm band height).
+TIER1_ACCENTS = {
+    "tribesman": ("#3a7ab0", "#ece0c4", 2.6, 4.0),      # woad blue, bone studs
+    "apprentice": ("#7a50c8", "#e0b858", 4.0, 1.6),     # violet, gold stitches
+    "acolyte": ("#e0a41e", "#a8502e", 3.8, -3.0),       # sun gold, terracotta
+    "poacher": ("#b8502e", "#dcd0a4", 3.2, 1.4),        # rust red, cream
+    "squire": ("#2f62b0", "#d4aa48", 3.6, 3.0),         # heraldic blue, brass
+    "pit_fighter": ("#b02a2e", "#ecdcb8", 2.6, 3.0),    # crimson, ivory
+    "novice": ("#dc7a24", "#f4e8c4", 2.2, 3.2),         # saffron, cream
+    "scribe": ("#2c4c94", "#d8b048", 2.6, 3.0),         # ink blue, gold
+    "grove_tender": ("#c43e56", "#f0e8d0", 2.4, 3.0),   # berry red, cream
+    "cutpurse": ("#b02c40", "#a4a4ae", 3.6, 1.2),       # crimson scarf, steel
+}
+
+
+def _accent_helm(fn, accent, pad, z):
+    def build():
+        m = fn()
+        rx, ry = H.skull_radius(hz(z), pad)
+        m += column([(hz(z - 0.9), rx, ry, 0, -0.4), (hz(z + 0.9), rx, ry, 0, -0.4)], 10, accent)
+        return m
+    return build
+
+
+def _accent_chest(fn, accent, trim):
+    def build():
+        m = fn()
+        # The sash, from the right shoulder down to the left hip, over the front.
+        pts = [front(54, 1.7, 8.5), front(46, 2.0, 3.0), front(38, 2.0, -3.0), front(HIP_Z + 4, 2.0, -8.5)]
+        m += tube(pts, [1.9] * 4, 4, accent, squash=0.5)
+        # The trim: studs along the belt, and a thin line round the collar.
+        m += dots([front(HIP_Z + 3.4, 2.6, cx) for cx in (-9, -4.5, 0, 4.5, 9)], 0.65, trim, glow=False)
+        m += torso_band(SHOULDER_Z + 0.6, SHOULDER_Z + 1.5, 1.7, trim)
+        return m
+    return build
+
+
+def _accent_gloves(fn, accent):
+    def build():
+        m = fn()
+        m += cuff(-9.0, 5.0, accent, 1.8, 0.4)
+        return m
+    return build
+
+
+def accent_set(sets, name, namespace):
+    """`sets[name]`'s helm, chest and gloves with the tier 1 accent and trim.
+    The wrapper replaces the function in `namespace` (a module's globals) under
+    its own name, because the render jobs find a piece by that name."""
+    accent, trim, pad, z = TIER1_ACCENTS[name]
+    old = sets[name]
+    new = dict(old)
+    for slot, wrap in (("helm", lambda f: _accent_helm(f, accent, pad, z)),
+                       ("chest", lambda f: _accent_chest(f, accent, trim)),
+                       ("gloves", lambda f: _accent_gloves(f, accent))):
+        file, fn = old[slot]
+        wrapped = wrap(fn)
+        wrapped.__name__ = fn.__name__
+        namespace[fn.__name__] = wrapped
+        new[slot] = (file, wrapped)
+    sets[name] = new
+
+
 SETS = {name: {slot: ("%s_%s" % (name, slot), globals()["%s_%s" % (name, slot)])
                for slot in ("helm", "chest", "gloves", "pants")} for name in TIER_SETS}
+
+for _name in TIER1_ACCENTS:
+    if _name in SETS:
+        accent_set(SETS, _name, globals())
 
 # Helms that leave the hair showing (circlets, headbands); the rest cover it.
 _OPEN = ["novice", "ascended", "scribe", "grove_tender", "worldroot"]
