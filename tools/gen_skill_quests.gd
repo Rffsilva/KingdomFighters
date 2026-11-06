@@ -166,17 +166,89 @@ const LEVEL_GAP := 3
 ## Continuous pacing (Ricardo, 2026-11-06: "make the progression more
 ## continuous"): the level gates used to clump at 6, 11, 17, 21 and 30, so
 ## levels 7, 13 to 15, 19 to 20 and 23 to 25 gave nothing new. Each level step
-## is pushed later by 0 to LEVEL_SPREAD levels, picked from the ladder's
-## number and the step's place so the ladders land on different levels, never past
-## LEVEL_SPREAD_TOP (the capstones that need 87+ stat points keep level 30).
-const LEVEL_SPREAD := 3
+## is pushed later by its LEVEL_OFFSETS so the ladders land on different
+## levels, never past LEVEL_SPREAD_TOP (the capstones that need 87+ stat points keep level 30).
 const LEVEL_SPREAD_TOP := 29
+## Levels each level step is pushed later, by "ladder id:step index" (0 when
+## absent). Found by a search that gives every archetype's pool plus the Neutral
+## body Skills a Skill about every level (fewest levels with nothing new, 0 to
+## 5 levels of push); redo it when ladders change (a simulated annealing over the
+## ladders' earliest-level map, 2026-11-06).
+const LEVEL_OFFSETS := {
+	"melee_strength_0:3": 1,
+	"melee_strength_0:6": 5,
+	"melee_strength_1:3": 1,
+	"melee_strength_1:6": 3,
+	"melee_strength_2:3": 1,
+	"melee_strength_2:6": 1,
+	"melee_strength_3:3": 5,
+	"ranged_dexterity_0:3": 4,
+	"ranged_dexterity_0:6": 2,
+	"ranged_dexterity_1:3": 4,
+	"ranged_dexterity_1:6": 5,
+	"ranged_dexterity_2:3": 1,
+	"ranged_dexterity_2:6": 3,
+	"magic_intelligence_0:3": 5,
+	"magic_intelligence_0:6": 2,
+	"magic_intelligence_1:3": 1,
+	"magic_intelligence_1:6": 1,
+	"magic_intelligence_2:3": 1,
+	"magic_intelligence_3:3": 2,
+	"magic_intelligence_4:3": 2,
+	"magic_intelligence_5:3": 3,
+	"magic_intelligence_6:3": 4,
+	"holy_spirit_0:3": 2,
+	"holy_spirit_1:3": 3,
+	"holy_spirit_2:3": 3,
+	"holy_spirit_3:3": 2,
+	"holy_spirit_4:3": 2,
+	"hyperarmor_strength_0:3": 2,
+	"hyperarmor_strength_0:6": 5,
+	"hyperarmor_strength_1:3": 1,
+	"hyperarmor_strength_1:6": 1,
+	"hyperarmor_strength_2:3": 4,
+	"hyperarmor_strength_2:6": 2,
+	"hyperarmor_strength_3:3": 4,
+	"familiar_intelligence_0:3": 1,
+	"familiar_intelligence_0:6": 5,
+	"familiar_intelligence_1:3": 4,
+	"familiar_intelligence_2:3": 5,
+	"familiar_intelligence_3:3": 4,
+	"familiar_intelligence_4:3": 5,
+	"mark_dexterity_0:3": 1,
+	"mark_dexterity_0:6": 2,
+	"mark_dexterity_1:3": 1,
+	"mark_dexterity_2:3": 4,
+	"mark_dexterity_2:6": 1,
+	"mark_dexterity_3:3": 5,
+	"mark_dexterity_3:6": 4,
+	"mark_dexterity_4:3": 5,
+	"mark_dexterity_5:3": 1,
+	"mark_dexterity_6:3": 2,
+	"mark_dexterity_spirit_0:3": 2,
+	"heal_spirit_0:3": 1,
+	"heal_spirit_0:6": 3,
+	"heal_spirit_1:3": 4,
+	"heal_spirit_1:6": 1,
+	"heal_spirit_2:3": 1,
+	"heal_spirit_3:3": 4,
+	"heal_spirit_4:3": 2,
+	"heal_spirit_5:3": 2,
+	"heal_strength_spirit_0:3": 3,
+	"bare__0:6": 4,
+	"bare__1:3": 2,
+	"bare__1:6": 4,
+	"bare__2:3": 3,
+	"bare__2:6": 5,
+	"bare__3:3": 3,
+	"bare__4:3": 5,
+	"bare_strength_0:3": 1,
+	"bare_strength_1:3": 1
+}
 const STAT_NAMES := {"strength": "Strength", "intelligence": "Intelligence", "dexterity": "Dexterity", "spirit": "Spirit", "speed": "Speed"}
 
 
 var _purposes := {}
-## Ladders written so far; staggers the level steps (LEVEL_SPREAD).
-var _ladders_made := 0
 
 
 func _init() -> void:
@@ -282,7 +354,7 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 		label += " (%s)" % "/".join(stats.map(func(s): return STAT_NAMES[s]))
 	if parts > 1:
 		label += " " + ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][part]
-	_ladders_made += 1
+	var id_of := "%s_%s_%d" % [t.id, "_".join(stats), part]
 	var steps := []
 	# Minutes of play since the ladder opened, when each step was learned.
 	var minutes := 0
@@ -298,8 +370,8 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 		if kind == "level":
 			var floor_lv: int = LEVEL_FLOORS[mini(i, LEVEL_FLOORS.size() - 1)] + part * LEVEL_PART_STEP
 			var lv := maxi(clampi(maxi((_total(a) + LEVEL_PER_REQ - 1) / LEVEL_PER_REQ, floor_lv), 3, 30), last_level + LEVEL_GAP)
-			if lv < LEVEL_SPREAD_TOP - LEVEL_SPREAD + 1:
-				lv += (_ladders_made * 5 + i * 3) % (LEVEL_SPREAD + 1)
+			if lv <= LEVEL_SPREAD_TOP - 2:
+				lv = mini(lv + int(LEVEL_OFFSETS.get("%s:%d" % [id_of, i], 0)), LEVEL_SPREAD_TOP)
 			lv = maxi(lv, last_level + LEVEL_GAP)
 			if lv > 30:
 				kind = "theme"
@@ -339,7 +411,7 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 		for f in SkillQuests.features_of(a):
 			if not given.has(f):
 				given[f] = i
-	return {"id": "%s_%s_%d" % [t.id, "_".join(stats), part], "name": label, "family": t.family,
+	return {"id": id_of, "name": label, "family": t.family,
 		"counter": t.counter, "text": t.text, "own": true, "steps": steps}
 
 
