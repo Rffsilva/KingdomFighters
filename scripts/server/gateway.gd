@@ -369,10 +369,11 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 				elif parts.size() > 3:
 					room.referee_of[id].keep(id, int(parts[1]), Array(parts[2].split(",")).map(func(n): return int(n)), parts[3])
 		"SURVIVE":
-			# "SURVIVE|kill xp|chest xp|chest level|won rounds|gold": what the player's Survivors game made;
+			# "SURVIVE|kill xp|chest xp|chest level|won rounds|gold|act bosses that fell, comma separated": what the player's Survivors game made;
 			# a chest level above 0 means they left and the chest opens.
 			if room.referee_of.has(id) and room.referee_of[id] is SurvivorKeeper and parts.size() > 5:
-				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5]))
+				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5]),
+					Array(parts[6].split(",", false)) if parts.size() > 6 else [])
 		"WORLD":
 			# "WORLD|xp|gold|chests|god": what the player's Open World outing made, paid when they walk out.
 			if room.referee_of.has(id) and room.referee_of[id] is WorldKeeper and parts.size() > 4:

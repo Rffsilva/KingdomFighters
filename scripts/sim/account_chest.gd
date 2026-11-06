@@ -108,8 +108,11 @@ func receive(loot: ChestLoot, config: ChestConfig) -> Dictionary:
 	var stored: Array[LootItem] = []
 	var sold: Array[LootItem] = []
 	var gained := loot.gold
-	if loot.unique_boss != &"":
-		unique_misses[loot.unique_boss] = 0 if loot.unique_dropped else int(unique_misses.get(loot.unique_boss, 0)) + 1
+	var rolls: Dictionary = loot.unique_rolls
+	if rolls.is_empty() and loot.unique_boss != &"":
+		rolls = {loot.unique_boss: loot.unique_dropped}
+	for boss in rolls:
+		unique_misses[boss] = 0 if rolls[boss] else int(unique_misses.get(boss, 0)) + 1
 	for piece in loot.gear:
 		if config.armory_has_room(pieces.size()):
 			pieces.append(piece)
