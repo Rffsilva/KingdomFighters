@@ -158,6 +158,13 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 	var b := at(Vector2(ground.end.x, ground.position.y))
 	var c := at(ground.end)
 	var d := at(Vector2(ground.position.x, ground.end.y))
+	# A contact shadow on the ground beside and in front of the block, so it stands on the
+	# floor instead of being stuck on it (review 2026-11-06).
+	var reach := minf(height * BLOCK_SHADOW_REACH, BLOCK_SHADOW_MAX)
+	canvas.draw_colored_polygon(PackedVector2Array([d, c, c + Vector2(reach, -reach * 0.4),
+		b + Vector2(reach, -reach * 0.4), b, d + Vector2(0, 0)]), Color(style.ink, BLOCK_SHADOW_ALPHA))
+	canvas.draw_colored_polygon(PackedVector2Array([d, c, c + Vector2(0, reach * 0.35), d + Vector2(0, reach * 0.35)]),
+		Color(style.ink, BLOCK_SHADOW_ALPHA))
 	if stone > 0.0:
 		# Cut stone: the low-poly face and cap textures, outlined.
 		var face := Rect2(d.x, d.y - height, c.x - d.x, height)
@@ -180,6 +187,11 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), front)
 	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), top)
 
+
+## A block's contact shadow: its reach (times the block's height, at most), and its strength.
+const BLOCK_SHADOW_REACH := 0.3
+const BLOCK_SHADOW_MAX := 18.0
+const BLOCK_SHADOW_ALPHA := 0.28
 
 # --- Ground ---
 

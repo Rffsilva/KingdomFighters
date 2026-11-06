@@ -57,7 +57,7 @@ LOOKS = {
     # quieter green than the monsters' dark armor, so they read against it, and its weeds and flowers are sparse.
     "graveyard": dict(
         void="#0d1217", floors=["#343c2f", "#3b4434", "#444d3a"], face="#1a211c", top="#303f2b", line="#5c6170",
-        style="fence",
+        style="fence", floor_style="cobble",
         props=[
             P("lantern", "wall", 5, [], "#2a2e28", "#b8e070", "#b8e0700b", 120),
             P("banner", "wall", 12, [], "#4a4558", "#a8a4b8"),
@@ -83,7 +83,7 @@ LOOKS = {
     # The Warcamp: an orc camp behind a palisade of sharpened stakes, packed brown earth, red war banners and bonfires.
     "warcamp": dict(
         void="#130e0a", floors=["#5a4630", "#634d34", "#6b5238"], face="#3a2a1c", top="#7a5634", line="#c9a868",
-        style="fence",
+        style="fence", floor_style="plank",
         props=[
             P("rug", "room", 1, ["start"], "#5a2a22", "#c9a24a"),
             P("rug", "room", 1, ["chest"], "#6a3a22", "#e8b84a"),
@@ -105,7 +105,7 @@ LOOKS = {
     # The Troll Caverns: wet grey stone, green moss and mushrooms, glowing crystal torches.
     "troll_caverns": dict(
         void="#0c1014", floors=["#3a4048", "#40474f", "#464e56"], face="#252a30", top="#3c4a52", line="#161a1e",
-        style="brick",
+        style="brick", floor_style="cobble",
         props=[
             P("rug", "room", 1, ["start"], "#3a4a3a", "#8aa070"),
             P("rug", "room", 1, ["chest"], "#3a4a4a", "#7dffa0"),
@@ -130,7 +130,7 @@ LOOKS = {
     # The Ember Forge: black iron halls over slag, forge fires, chains and heat shimmer.
     "ember_forge": dict(
         void="#0e0808", floors=["#2c2224", "#342a2c", "#3c3032"], face="#1c1416", top="#4a3a3c", line="#0e0808",
-        style="brick",
+        style="brick", floor_style="slab",
         props=[
             P("rug", "room", 1, ["start"], "#4a2a22", "#ff9a30"),
             P("rug", "room", 1, ["chest"], "#5a2a1a", "#ffc060"),
@@ -208,6 +208,8 @@ def main():
                   "theme_id = &\"%s\"" % tid, "void_color = " + col(look["void"])]
         if look["floors"]:
             lines.append("floor_colors = Array[Color]([%s])" % ", ".join(col(c) for c in look["floors"]))
+        if look.get("floor_style"):
+            lines.append("floor_style = &\"%s\"" % look["floor_style"])
         lines += ["wall_face = " + col(look["face"]), "wall_top = " + col(look["top"]),
                   "wall_line = " + col(look["line"]), "wall_style = &\"%s\"" % look["style"],
                   "props = Array[ExtResource(\"3_prop\")]([%s])" % ", ".join('SubResource("%s")' % p for p in prop_ids), ""]
