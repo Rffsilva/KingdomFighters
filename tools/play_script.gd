@@ -15,6 +15,7 @@ extends SceneTree
 ##   view show_hitboxes false            sets a property on the root's `view` (ArenaView)
 ##   timing 31                           the attack timing overlay's checkboxes (ViewSettings bits)
 ##   preset res://data/presets/monk_dawnfist_wraps.tres   Training Room: loads a preset as the player, then resets
+##                                       (add special=<id> and / or super=<id> to swap in the first Special or the Super)
 ##   waituntil 1 STARTUP 16              waits until fighter 1 is in that phase of an action at that tick or later (max 900 ticks)
 ##   subset run tick 19000               sets a property on an object the root holds (here Survivors' run clock: a debug jump past the 5 minute loot mark)
 ##   dungeon crypt 1 7 1                 the run the dungeon scene plays: theme, floor, seed, party level (before the scene, with scene res://scenes/dungeon.tscn)
@@ -158,7 +159,18 @@ func _run(words: PackedStringArray) -> void:
 		"static":
 			load(words[1]).set(words[2], _value(words[3]))
 		"preset":
-			_root.call("load_preset", load(words[1]))
+			# Optional special=<id> (the first Special) and super=<id> (the Super) swap Skills in.
+			var p: FighterStats = load(words[1]).duplicate()
+			for w in words.slice(2):
+				var kv: PackedStringArray = w.split("=")
+				if kv[0] == "special":
+					var list: Array[ActionData] = p.specials.duplicate()
+					list[0] = load("res://data/specials/%s.tres" % kv[1])
+					p.specials = list
+				elif kv[0] == "super":
+					var supers: Array[ActionData] = [load("res://data/supers/%s.tres" % kv[1])]
+					p.supers = supers
+			_root.call("load_preset", p)
 			_root.call("reset")
 		"tap":
 			_key(words[1], true)

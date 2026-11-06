@@ -21,7 +21,7 @@ const IMPACT_REACH := 46.0
 const BURST_POOL := 0.6
 const SPARK_GLOW := 0.35
 const AREA_POOL := 0.4
-const ZONE_POOL := 0.22
+const ZONE_POOL := 0.15
 const PARRY_GLOW := 0.8
 const HIT_FLASH := 0.55
 const HIT_FLASH_TICKS := 5
@@ -29,13 +29,18 @@ const HIT_FLASH_TICKS := 5
 const PHYSICAL := [&"blunt", &"slash", &"pierce"]
 
 var view: Node2D
+## The floor layer (pools of light, drawn under the fighters) or the air layer
+## (glows and flashes, drawn over everything): the view makes one of each.
+var floor_layer := false
 var _tex: Texture2D
 ## Fighter index -> ticks since it was hit (for the white flash).
 var hit_flash := {}
 
 
-func _init(arena_view: Node2D) -> void:
+func _init(arena_view: Node2D, on_floor := false) -> void:
 	view = arena_view
+	floor_layer = on_floor
+	show_behind_parent = on_floor
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = mat
@@ -62,7 +67,7 @@ func step() -> void:
 
 
 func _blob(c: Vector2, r: float, color: Color, alpha: float, flat := false) -> void:
-	if alpha <= 0.01 or r <= 0.5:
+	if alpha <= 0.01 or r <= 0.5 or flat != floor_layer:
 		return
 	var h := r * (ArenaView.Y_SCALE if flat else 1.0)
 	draw_texture_rect(_tex, Rect2(c.x - r, c.y - h, r * 2.0, h * 2.0), false, Color(color, alpha))
@@ -105,7 +110,6 @@ func _draw() -> void:
 		elif since < a.active + 10:
 			var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / 10.0
 			_blob(feet, full * 1.2, colors[0], AREA_POOL * alpha, true)
-			_blob(feet - Vector2(0, shoulder), full * 0.5, colors[1], AREA_POOL * alpha)
 	for bu in v._bursts:
 		var t := float(bu.age) / ArenaView.BURST_LIFE
 		var ground: Vector2 = v.to_screen(bu.pos)
