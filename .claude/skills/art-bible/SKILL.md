@@ -17,6 +17,8 @@ Steps: (1) baseline look book, done; (2) style frames ([style-frames](../style-f
 - **Animation**: "a bit better. Still very arm only based. We can make them look cooler for sure". Every move involves the whole body: the torso coils and unwinds (it switches to the neighbouring facing's art), tilts with the lean, the head follows, the legs plant in a lunge, and the body steps and dips. Any new motion is judged on the body, not just the arm.
 - **Keep the pipeline in Claude skills, portable to other projects.** The project-agnostic version is the user skill `art-pipeline`; these repo skills are its Kingdom Fighters instance.
 
+**Status (2026-11-06): first round closed.** Done: the ground (dungeon relief, the Scrapmoor's rendered tiles), whole-body animation, the KO fall and heavier first hits, glowing effects, ground effects, cracks, trails and rings. Characters: style frames tried (rim light, tones, through `KF_MESH`); Ricardo: "For character i think it is great for now", so the models stay as they are. The next round starts with a full review of the game ([art-review](../art-review/SKILL.md)); the open items are the "still open" lines below.
+
 Every pass is shown as **before and after videos** ([look-book](../look-book/SKILL.md), `tools/look_video.py`), recorded in the cloud and, for the final check, on Ricardo's desktop.
 
 ## Never changes (whatever the look)
@@ -38,7 +40,7 @@ Every pass is shown as **before and after videos** ([look-book](../look-book/SKI
 | Models | `tools/lowpoly/*.py` | one family each |
 
 ## The current look and its known problems (baseline 2026-11-05)
-- **Fighters**: low-poly, flat shaded, about 4 heads tall, chunky. Okay for now.
+- **Fighters**: low-poly, flat shaded, about 4 heads tall, chunky. Ricardo, 2026-11-06, after the style frames: "great for now". Don't restyle them unless he asks.
 - **Animation, after the slice (2026-11-06)**: the dip, step, dodge crouch and lean, hit recoil, torso twist, tilt, head follow and lunge legs are built (`SpriteRig` twist_*, tilt_per_lean, attack_step, dodge_*, lunge_recovery_part). Still open: the first Combo hit is a small twitch (its motion's windup in `rig.tres`), weapons float in the KO pose, and the walk has only 4 leg frames.
 - **Animation, baseline 2026-11-05** (from `anim_*`): only the arms move. The body, head and legs stay rigid through attacks (no turn into the swing, no weight shift, no step). Walk barely differs from idle. The dodge shows no roll or dash pose. The hit reaction is hard to see. In the KO pose weapons float away from the hands. Light hits barely move the weapon (no anticipation, no follow-through).
 - **Dungeons, after the slice (2026-11-06)**: the Crypt look (flagstone relief, 44 px walls that turn see-through over fighters, dark caps with a lit rim, face gradient, wall-foot shade, light patches, vignette, decals along the walls) is in `dungeon_painter.gd` / `terrain.py` and so reaches all six themes. The themes' palettes and dressing have not had their own pass.
@@ -55,6 +57,6 @@ Every pass is shown as **before and after videos** ([look-book](../look-book/SKI
 2. Make it through the lever that owns it. A one-off color in draw code is a bug.
 3. Shoot it: the [look-book](../look-book/SKILL.md) scenes it appears in, before and after.
 4. Run [art-audit](../art-audit/SKILL.md).
-5. Attach the pictures to the reply. Ricardo judges the look.
+5. Attach the pictures to the reply. Ricardo judges the look. For a review of the whole game, use [art-review](../art-review/SKILL.md).
 6. **When Ricardo flags one thing, generalize** (his rule, 2026-11-06: "Whenever I tell you something try to abstract to the others that it might apply"): find what it shares (the effect shape in `effects.tres`, a painter helper, a rig motion, a palette), fix it there, check every other user and anything that looks alike, and name in the reply what else changed.
 7. Things on the floor are drawn as the floor: cracks are jagged wedges with a lip, never a stroked line; scorches and zones are faint washes with a thin rim, never an opaque polygon; anything seeded must be seeded by something fixed (distance from its start, its spot), so it never wiggles from frame to frame. Floor light draws under the fighters.
