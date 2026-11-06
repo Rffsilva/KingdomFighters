@@ -51,6 +51,11 @@ enum OffHand { NONE, SHIELD, SEAL, CATALYST, BUCKLER }
 ## Archers are off for now (2026-10-25): false keeps a soldier weapon out of
 ## the dungeons' spawns (the Training Room dummy can still carry it).
 @export var spawns_in_dungeons := true
+## An archer's bow (2026-11-06): a soldier weapon that only the one archer of a pack carries
+## (`DungeonRunner.monster_stats` with `spawn.archer`), and that waits `shot_cooldown_ticks`
+## between two shots, at least (`EnemyAi`), however short the AI profile's own wait is.
+@export var archer := false
+@export var shot_cooldown_ticks := 300
 ## Gear instance (decided 2026-10-25, see GearInstance): rarity sets the gem
 ## slots (0 Normal, 1 Uncommon, 2 Rare), `gems` holds gem codes (GemTable) and
 ## `gear_level` is the +level. A piece with any is its own copy of the shared

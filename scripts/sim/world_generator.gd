@@ -8,6 +8,9 @@ extends RefCounted
 ## numbers (DungeonRng), so Online sends only the seed. Numbers Proposed.
 
 ## The soldiers a camp of each purpose holds: rank -> count (the Fighter camp's Fighter is added by `fighter`).
+## A camp of this many soldiers or more has one archer among its Grunts.
+const ARCHER_PACK_SIZE := 3
+
 const PACKS := {
 	&"cook": {&"grunt": 5, &"champion": 1},
 	&"gambling": {&"grunt": 6, &"champion": 1},
@@ -156,6 +159,12 @@ static func _make_camp(map: WorldMap, rng: DungeonRng, index: int, purpose: Stri
 	if camp.fighter:
 		var picked := fighters[rng.range_int(0, fighters.size() - 1)]
 		camp.spawns.append(_spawn(rng, center, &"fighter", camp.spawns.size(), picked.id))
+	# At most one archer to a pack: the last Grunt of a camp of three soldiers or more carries the bow.
+	if camp.spawns.size() >= ARCHER_PACK_SIZE:
+		for k in range(camp.spawns.size() - 1, -1, -1):
+			if camp.spawns[k].rank == &"grunt":
+				camp.spawns[k]["archer"] = true
+				break
 	return camp
 
 

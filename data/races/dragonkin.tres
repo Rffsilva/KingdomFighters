@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/weapons/drake_fang/drake_fang.tres" id="2_drake_fang"]
 [ext_resource type="Resource" path="res://data/weapons/drake_saber/drake_saber.tres" id="3_drake_saber"]
 [ext_resource type="Resource" path="res://data/weapons/drake_wyrmspear/drake_wyrmspear.tres" id="4_drake_wyrmspear"]
+[ext_resource type="Resource" path="res://data/weapons/drake_recurve/drake_recurve.tres" id="108_drake_recurve"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="9_weapon_script"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="20_armor_script"]
 [ext_resource type="Resource" path="res://data/armor/soldier/races/dragonkin_grunt_helm.tres" id="30_armor"]
@@ -35,5 +36,5 @@ carry_weight_percent = 100
 passive_name = "Dragon Scales"
 passive_text = "A dragonkin takes 10% less damage from every hit."
 damage_taken_percent = 90
-soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_drake_fang"), ExtResource("3_drake_saber"), ExtResource("4_drake_wyrmspear")])
+soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_drake_fang"), ExtResource("108_drake_recurve"), ExtResource("3_drake_saber"), ExtResource("4_drake_wyrmspear")])
 soldier_armor = Array[ExtResource("20_armor_script")]([ExtResource("30_armor"), ExtResource("31_armor"), ExtResource("32_armor"), ExtResource("33_armor"), ExtResource("34_armor"), ExtResource("35_armor"), ExtResource("36_armor"), ExtResource("37_armor"), ExtResource("38_armor"), ExtResource("39_armor"), ExtResource("40_armor"), ExtResource("41_armor")])

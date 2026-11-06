@@ -80,6 +80,14 @@ func soldier_weapons_for(unit_id: StringName, dungeon_only := false) -> Array[We
 	return out
 
 
+## The race's archer weapon for unit type `unit_id` (the one with `archer` set), or null.
+func archer_weapon_for(unit_id: StringName) -> WeaponData:
+	for w in soldier_weapons:
+		if w.soldier_unit == unit_id and w.archer:
+			return w
+	return null
+
+
 ## The race's armor pieces for unit type `unit_id`, in no order (each has its slot).
 func soldier_armor_for(unit_id: StringName) -> Array[ArmorData]:
 	var out: Array[ArmorData] = []

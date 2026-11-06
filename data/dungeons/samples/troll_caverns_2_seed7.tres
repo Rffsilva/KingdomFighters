@@ -163,6 +163,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"troll_champion"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 1,
@@ -198,6 +199,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"troll_grunt"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 2,
@@ -218,6 +220,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"troll_champion"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 3,
@@ -288,6 +291,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"troll_grunt"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 7,

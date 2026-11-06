@@ -238,7 +238,7 @@ func _spawn_camp(k: int) -> void:
 	for s in camp.spawns:
 		var level := _level_of(s.rank)
 		var recipe := {"camp": k, "rank": s.rank, "level": level, "fighter": s.fighter, "tile": s.tile,
-			"party": map.party_size, "pos": s.pos, "unit": s.get("unit", &"")}
+			"party": map.party_size, "pos": s.pos, "unit": s.get("unit", &""), "archer": bool(s.get("archer", false))}
 		var toward: Vector2i = camp.center - s.pos
 		var slot := _place(stats_for(recipe), s.pos, Facing.from_offset(-toward.x, -toward.y))
 		sim.fighters[slot].dormant = true

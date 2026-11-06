@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/orc_hornbow/power_arrow.tres" id="2_projectile"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orc_hornbow_heavy"
+display_name = "Horn Power Shot"
+kind = 0
+startup = 20
+active = 2
+recovery = 26
+stamina_cost = 22
+damage_percent = 156
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 12
+reach = 180
+half_width = 12
+push_distance = 40
+push_frames = 12
+gatling_slot = 3
+projectile = ExtResource("2_projectile")
