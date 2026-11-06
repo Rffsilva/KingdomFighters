@@ -281,12 +281,13 @@ func _test_coins_stay() -> void:
 
 func _test_floor_holds_a_few_potions() -> void:
 	var sim := _sim(null, 0, 0, 1)
-	for k in 8:
+	var cap: int = CONFIG.loot.max_floor_potions
+	for k in cap + 2:
 		sim.fighters[1].stats.drop_potions = 1
 		_kill(sim)
 		sim.step([])
 	_check(_potions(sim) == CONFIG.loot.max_floor_potions, "the floor holds %d potions at most (%d)" % [CONFIG.loot.max_floor_potions, _potions(sim)])
-	_check(sim.pickups.size() == 6 and sim.pickups[0].age > sim.pickups[5].age, "the oldest potion goes first")
+	_check(sim.pickups.size() == cap and sim.pickups[0].age > sim.pickups[cap - 1].age, "the oldest potion goes first")
 
 
 func _test_soldiers_dont_pick_up() -> void:
