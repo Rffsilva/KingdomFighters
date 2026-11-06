@@ -288,6 +288,16 @@ func _fill_skills() -> void:
 	_show_skill(rows[0])
 
 
+## "Needs: Strength 40, Spirit 20" for a Skill's stat requirements ("" for none).
+func _needs_line(a: ActionData) -> String:
+	if a == null:
+		return ""
+	var parts := PackedStringArray()
+	for pair in StatMarks.requirements_of(a):
+		parts.append("%s %d" % [str(pair[0]).capitalize(), pair[1]])
+	return "" if parts.is_empty() else "Needs: " + ", ".join(parts)
+
+
 func _show_skill(r: Dictionary) -> void:
 	_shown = null
 	var t: Dictionary = r.theme
@@ -296,7 +306,7 @@ func _show_skill(r: Dictionary) -> void:
 	var lines: Array[String] = ["%s (%s theme)" % [t.name, str(t.family).to_lower()], "",
 		"Next Skill: " + (a.display_name if a and known else "a Skill to come"),
 		SkillQuests.quest_text_for(sheet, t, r.step) + ".",
-		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
+		_needs_line(a), "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
 		"The Skill book (the lectern in the courtyard) shows every theme."]
 	_detail.text = "\n".join(lines)
 	# A count, a level or stats: the bar shows how far (SkillQuests.goal).
