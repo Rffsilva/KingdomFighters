@@ -378,8 +378,8 @@ static func _attributes(h: Color) -> String:
 	text += """[b]Add[/b] and [b]Reduce[/b] are flat amounts and [b]Increase[/b] and [b]Decrease[/b] percentages, so Add Health is a number of Health and Decrease the Stamina cost is a percent."""
 	text += "\n\n[b]Uniques[/b]: a rare piece that only a boss drops, with an effect no attribute gives (a helm that drops bombs where enemies fall, a crown that rallies your party) and one attribute of its own. It cannot be raised in rarity; upgrade levels make the effect's numbers bigger, and effects work in every mode. Each boss has its own:"
 	for u in Uniques.TABLE.uniques:
-		var needs: String = u.piece.requirement_text() if u.piece != null else ""
-		text += "\n[b]%s[/b]%s: %s" % [u.display_name, " (needs %s)" % needs if needs != "" else "", u.plain()]
+		var needs := StatMarks.bbcode(StatMarks.requirements_of(u.piece)) if u.piece != null else ""
+		text += "\n[b]%s[/b]  %s\n%s" % [u.display_name, needs, u.plain()]
 	return text
 
 

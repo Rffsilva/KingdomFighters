@@ -120,6 +120,18 @@ static func chip(stat: StringName, points: int, stats: FighterStats = null, font
 	return box
 
 
+## The chips of `reqs` as BBCode for a RichTextLabel (the Glossary): each stat's
+## mark in its color and "Str 90" after it, "Needs" first; "" when there are none.
+static func bbcode(reqs: Array, font_size := 18) -> String:
+	if reqs.is_empty():
+		return ""
+	var out := "[color=#%s]Needs[/color]" % STYLE.staggered.to_html(false)
+	for pair in reqs:
+		var tint := color(pair[0]).to_html(false)
+		out += " [img=%d color=#%s]%s%s.png[/img][color=#%s]%s %d[/color]" % [font_size, tint, MARK_DIR, FILES[pair[0]], tint, SHORT[pair[0]], pair[1]]
+	return out
+
+
 ## A row of chips for `reqs`; "No requirements" (dim) when there are none.
 ## `hide_empty` leaves the row blank instead.
 static func row(reqs: Array, stats: FighterStats = null, font_size := 15, forced_met := false) -> HBoxContainer:
