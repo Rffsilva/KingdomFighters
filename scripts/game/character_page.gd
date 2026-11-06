@@ -235,6 +235,9 @@ func _skill_entry(card: VBoxContainer, a: ActionData, s: FighterStats) -> void:
 		facts.append("%d upgrade%s" % [taken, "" if taken == 1 else "s"])
 	if not facts.is_empty():
 		words.add_child(_label(" · ".join(facts), STYLE.grace, 13))
+	var reqs: Array = StatMarks.requirements_of(a)
+	if not reqs.is_empty():
+		words.add_child(StatMarks.row(reqs, s, 13, a in s.free_skills))
 	if a.description != "":
 		var d := _label(PlainText.skill(a) + " " + a.description, STYLE.bone, 14)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
