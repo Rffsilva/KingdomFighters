@@ -101,6 +101,10 @@ static func is_fullscreen() -> bool:
 ## aspect through the project's stretch mode.
 static func set_fullscreen(on: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	# Phones are played sideways (OrientationGuard): a browser only lets a page lock
+	# the screen's turn while it is full screen, so ask now. Ignored where unsupported.
+	if on and OS.has_feature("web"):
+		JavaScriptBridge.eval("try { screen.orientation.lock('landscape').catch(function () {}); } catch (e) {}", true)
 
 
 ## The player can leave full screen with Esc or F11 in the browser: follow it.
