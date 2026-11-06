@@ -37,6 +37,13 @@ const FLAME_MAX := 30.0
 ## The quake: fissures, how wide they open at the feet (px), the ticks they take to
 ## tear out to the edge, dust puffs, rocks thrown up and the ticks a rock flies.
 const QUAKE_FISSURES := 7
+## A travelling fissure (Earthsplitter): a kink every FISSURE_STEP px, at most
+## FISSURE_SEGMENTS kept behind the head, its half width, sideways jag and side cracks.
+const FISSURE_STEP := 14.0
+const FISSURE_SEGMENTS := 16
+const FISSURE_WIDTH := 9.0
+const FISSURE_JAG := 16.0
+const FISSURE_BRANCH := 18.0
 const QUAKE_FISSURE_WIDTH := 9.0
 const QUAKE_TEAR_TICKS := 5.0
 const QUAKE_DUST := 12
@@ -1449,22 +1456,15 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 			for k in QUAKE_FISSURES:
 				var ang := TAU * k / QUAKE_FISSURES + (_hash(a.area_radius, k) - 0.5) * 0.6
 				var length := reach * (0.7 + 0.3 * _hash(k, 31))
-				var left := PackedVector2Array()
-				var right := PackedVector2Array()
-				var glow := PackedVector2Array()
-				for n in 6:
-					var u := n / 5.0
-					var bend := ang + (_hash(k, n + 40) - 0.5) * 0.45 * u
+				var mid := PackedVector2Array()
+				var widths := PackedFloat32Array()
+				for n in 8:
+					var u := n / 7.0
+					var bend := ang + (_hash(k, n + 40) - 0.5) * 0.5 * u
 					var dir := Vector2(cos(bend), sin(bend))
-					var at := dir * (length * u + 6.0)
-					var width := QUAKE_FISSURE_WIDTH * (1.0 - u * 0.85)
-					left.append(_ground(feet, at + dir.orthogonal() * width))
-					right.append(_ground(feet, at - dir.orthogonal() * width))
-					glow.append(_ground(feet, at))
-				right.reverse()
-				var wedge := left + right
-				draw_colored_polygon(wedge, Color(STYLE.ink, 0.85 * alpha))
-				draw_polyline(glow, Color(colors[0].lightened(0.2), 0.7 * alpha), 2.0)
+					mid.append(_ground(feet, dir * (length * u + 6.0) + dir.orthogonal() * (_hash(k, n + 50) - 0.5) * FISSURE_JAG * u))
+					widths.append(QUAKE_FISSURE_WIDTH * 0.8 * (1.0 - u * 0.8))
+				_draw_floor_crack(mid, widths, k * 17 + 3, colors, alpha)
 			# The dust shockwave: two soft rings rolling out past the edge.
 			var roll := clampf(float(since + 1) / float(a.active + 10), 0.0, 1.0)
 			for ring in 2:
@@ -2794,14 +2794,27 @@ func _draw_ground_projectile(shape: StringName, ground: Vector2, along: Vector2,
 					STYLE.grace_dark.lerp(colors[0], 0.5), colors[1])
 			_draw_ring(ground, r * 0.8, colors, 0.6, 2.0)
 		&"fissure":
-			# A crack splitting the floor up to the head, rock spikes bursting there.
-			var length := minf(traveled, 160.0)
-			var pts := PackedVector2Array()
-			for k in 9:
-				var d := length * (1.0 - k / 8.0)
-				pts.append(ground - along * d + side * (_hash(k, int(d / 20.0)) - 0.5) * 10.0)
-			draw_polyline(pts, STYLE.ink, 6.0)
-			draw_polyline(pts, colors[0], 2.5)
+			# A crack tearing the floor open behind the head (art revamp 2026-11-06, Ricardo:
+			# "more of a crack on the floor than a line"): a jagged dark wedge, widest a little
+			# behind the head, with side cracks and a pale broken lip, fixed to the floor (each
+			# kink is seeded by its distance from where it started, so it never wiggles), the
+			# old end fading; rock spikes burst at the head.
+			var origin := ground - along * traveled
+			var seed := int(origin.x) * 7 + int(origin.y) * 13
+			var count := int(traveled / FISSURE_STEP)
+			var first := maxi(0, count - FISSURE_SEGMENTS)
+			var mid := PackedVector2Array()
+			var widths := PackedFloat32Array()
+			for n in range(first, count + 1):
+				var d := n * FISSURE_STEP
+				var jag := (_hash(seed + n, 61) - 0.5) * FISSURE_JAG
+				mid.append(origin + along * d + side * jag)
+				var back := (traveled - d) / FISSURE_STEP
+				var tail := float(n - first) / float(maxi(count - first, 1))
+				widths.append(FISSURE_WIDTH * clampf(back / 2.5, 0.25, 1.0) * clampf(tail * 2.0, 0.2, 1.0))
+			mid.append(ground)
+			widths.append(1.0)
+			_draw_floor_crack(mid, widths, seed, colors, 1.0)
 			for k in 3:
 				var base := ground + side * (k - 1) * r * 0.7 - along * absf(k - 1) * r * 0.4
 				_draw_spike(base, r * 0.35, r * (1.6 + 0.6 * sin(age * 0.4 + k)), (k - 1) * 4.0,
@@ -2821,6 +2834,43 @@ func _draw_ground_projectile(shape: StringName, ground: Vector2, along: Vector2,
 			for k in 3:
 				_draw_ring(ground - along * r * (1.2 + k * 0.9), r * (0.6 - k * 0.12), colors, 0.4 - k * 0.1, 2.0)
 			_draw_rune(ground, r * 1.3, colors, 1.0, age * 3)
+
+
+## A crack in the floor along `mid` (screen points), `widths` its half width at
+## each point: a jagged dark wedge, a pale broken lip on its far side, a thin line
+## of the element's color in its depth and short side cracks off every few
+## kinks. Shared by every crack on the floor (the travelling fissure, the
+## earthquake), so they all read the same (art revamp 2026-11-06).
+func _draw_floor_crack(mid: PackedVector2Array, widths: PackedFloat32Array, seed: int, colors: Array,
+		alpha: float) -> void:
+	if mid.size() < 2 or alpha <= 0.01:
+		return
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for n in mid.size():
+		var dir := (mid[mini(n + 1, mid.size() - 1)] - mid[maxi(n - 1, 0)]).normalized()
+		var w := widths[n] * (0.7 + 0.6 * _hash(seed + n, 63))
+		var off := Vector2(-dir.y, dir.x * Y_SCALE) * w
+		left.append(mid[n] + off)
+		right.append(mid[n] - off)
+	var lip := left.duplicate()
+	right.reverse()
+	draw_colored_polygon(left + right, Color(STYLE.ink, 0.9 * alpha))
+	for n in lip.size():
+		lip[n] -= Vector2(0, 1.5)
+	draw_polyline(lip, Color(STYLE.stone_light, 0.45 * alpha), 1.5)
+	draw_polyline(mid, Color(colors[0].darkened(0.2), 0.45 * alpha), 1.0)
+	for n in range(1, mid.size() - 2):
+		if (seed + n) % 3 != 0:
+			continue
+		var dir := (mid[n + 1] - mid[n]).normalized()
+		var sgn := 1.0 if (seed + n) % 2 == 0 else -1.0
+		var out := dir * 0.5 + Vector2(-dir.y, dir.x) * sgn
+		var branch := FISSURE_BRANCH * (0.6 + 0.6 * _hash(seed + n, 65))
+		var b1 := mid[n] + Vector2(out.x, out.y * Y_SCALE) * branch
+		var out2 := dir * 0.3 + Vector2(-dir.y, dir.x) * sgn * 0.8
+		var b2 := b1 + Vector2(out2.x, out2.y * Y_SCALE) * branch * 0.6
+		draw_polyline(PackedVector2Array([mid[n], b1, b2]), Color(STYLE.ink, 0.8 * alpha), 2.0)
 
 
 ## A spirit beast (a stag or boar of light) standing on `ground`, facing `sx`.
