@@ -32,8 +32,8 @@ func _init() -> void:
 	# Every unique's entry names what its piece needs.
 	var attributes := Glossary.topic(&"attributes", CONFIG, Color.WHITE)
 	for u in Uniques.TABLE.uniques:
-		var needs: String = u.piece.requirement_text()
-		_check(needs != "" and attributes.contains("[b]%s[/b] (needs %s)" % [u.display_name, needs]), "unique %s shows its requirement" % u.display_name)
+		var needs := StatMarks.bbcode(StatMarks.requirements_of(u.piece))
+		_check(needs != "" and attributes.contains("[b]%s[/b]  %s" % [u.display_name, needs]), "unique %s shows its requirement" % u.display_name)
 	# Buffs: every effect's icon and its tiers' values, from data/buff_tiers.tres.
 	var tiers: BuffTiers = preload("res://data/buff_tiers.tres")
 	_check(text.contains("Buffs") and text.contains("art/ui/buffs/poise.svg") and text.contains("art/ui/buffs/mana.svg"),
