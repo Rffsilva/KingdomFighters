@@ -49,6 +49,14 @@ const TOUR: KingdomTour = preload("res://data/tutorial/kingdom_tour.tres")
 ## How much of the way the camera goes to the character each tick.
 ## Where the minimap's corner sits on the overlay.
 const MINIMAP_AT := Vector2(1010, 84)
+## The minimap fades to this while a fighter (the player, the pen's dummy, a
+## friend) stands under it, so it never hides them (review 2026-11-06).
+const MINIMAP_FADED := 0.3
+## A dark band behind the quest note and the "Next:" line, so they read as HUD
+## over the courtyard's own signs (review 2026-11-06).
+const QUEST_BAND := Rect2(330, 14, 650, 0)
+const QUEST_BAND_ALPHA := 0.55
+const QUEST_LINE_STEP := 22.0
 const CAMERA_FOLLOW := 0.15
 ## What the shut Open World gate says (2026-11-04: the mode is coming).
 const OPEN_WORLD_SHUT := "The road beyond the Open World gate opens soon."
@@ -1061,6 +1069,23 @@ func _go_offline() -> void:
 	pass
 
 
+## How strongly the minimap draws: MINIMAP_FADED while a fighter's body or the
+## training pen is under it on screen, so it never hides them.
+func _minimap_alpha() -> float:
+	var box := Rect2(MINIMAP_AT, minimap.size_px()).grow(40.0)
+	for f in sim.fighters:
+		var at := view.to_screen(f.pos)
+		if box.intersects(Rect2(at - Vector2(30, 110), Vector2(60, 120))):
+			return MINIMAP_FADED
+	# The training pen too: its fence and dummy are what you walk toward.
+	var pen := LAYOUT.pen
+	var top_left := view.to_screen(pen.position * CombatSim.UNITS_PER_PX)
+	var bottom_right := view.to_screen(pen.end * CombatSim.UNITS_PER_PX)
+	if box.intersects(Rect2(top_left, bottom_right - top_left)):
+		return MINIMAP_FADED
+	return 1.0
+
+
 ## The "Next:" line under the quest note.
 func _guide_text(guide: StringName) -> String:
 	var line := QuestGuide.next_text(guide)
@@ -1093,6 +1118,9 @@ func _draw_overlay() -> void:
 				_move_names(), _use_names(), Gamepads.button_name(JOY_BUTTON_START)],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.75))
 	if not tour_active and not in_pen and _quest_title != "":
+		var rows := 1 + int(_quest_lines != "") + int(guide_spot() != &"") + int(_skill_line != "")
+		var band := Rect2(QUEST_BAND.position, Vector2(QUEST_BAND.size.x, 12.0 + rows * QUEST_LINE_STEP))
+		_overlay.draw_rect(band, Color(STYLE.ink, QUEST_BAND_ALPHA))
 		_overlay.draw_string(_font, Vector2(340, 36), _quest_title, HORIZONTAL_ALIGNMENT_LEFT, 640, 17, STYLE.grace_pale)
 		if _quest_lines != "":
 			_overlay.draw_string(_font, Vector2(340, 58), _quest_lines, HORIZONTAL_ALIGNMENT_LEFT, 640, 14,
@@ -1114,7 +1142,7 @@ func _draw_overlay() -> void:
 		_draw_closed_signs()
 		if minimap == null:
 			minimap = CourtyardMinimap.new(LAYOUT)
-		minimap.draw(_overlay, MINIMAP_AT, Vector2(feet()), own_color(), STYLE, other_dots())
+		minimap.draw(_overlay, MINIMAP_AT, Vector2(feet()), own_color(), STYLE, other_dots(), _minimap_alpha())
 	if not spot.is_empty():
 		var text := "%s   (%s)" % [_spot_text(spot.id), _use_names()]
 		# Under the character's feet, so it never leaves the screen at the doors.

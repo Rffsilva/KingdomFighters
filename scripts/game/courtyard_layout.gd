@@ -14,8 +14,8 @@ extends Resource
 ## training yard (the pen, the Trainer, the Weapon Master) to the east, the
 ## crafting quarter round the forge (the Gemsmith, the Celestial Blacksmith)
 ## to the south-west, and the Open World gate in the south wall. Worn paths
-## join them (`paths`), paved squares (`plazas`), trees, carts, barrels and
-## stalls stand between (`dressing`), and bastions break the curtain wall's
+## join them (`paths`), paved squares (`plazas`), trees and lamps stand
+## between (`dressing`), and bastions break the curtain wall's
 ## line (`bastions`).
 
 ## The ground of the castle, the four yards behind the keep's wall included.
@@ -199,30 +199,21 @@ extends Resource
 ]
 ## The set dressing (2026-11-04): {kind, at (courtyard pixels, the footprint's
 ## middle)}. Each kind's footprint (DRESSING_FOOTPRINTS) is solid; kinds
-## without one (flowers, weeds) are art only. Drawn by the painter.
+## without one (flowers, weeds) are art only. Drawn by the painter. Only
+## nature, lamps and banners (Ricardo 2026-11-06: the market stalls, carts,
+## crates, barrels, benches, hay, woodpiles and targets looked usable and
+## weren't, so they went).
 @export var dressing: Array[Dictionary] = [
 	# The keep's steps.
 	{"kind": &"lamp", "at": Vector2i(-150, -230)}, {"kind": &"lamp", "at": Vector2i(150, -250)},
 	{"kind": &"pine", "at": Vector2i(-560, -310)}, {"kind": &"pine", "at": Vector2i(600, -330)},
 	{"kind": &"banner_pole", "at": Vector2i(-250, -420)}, {"kind": &"banner_pole", "at": Vector2i(110, -430)},
 	# The well square.
-	{"kind": &"bench", "at": Vector2i(-300, 60)}, {"kind": &"bench", "at": Vector2i(70, 250)},
 	{"kind": &"lamp", "at": Vector2i(-320, 300)}, {"kind": &"lamp", "at": Vector2i(80, -40)},
 	{"kind": &"tree", "at": Vector2i(-330, -110)}, {"kind": &"flowers", "at": Vector2i(-360, 130)},
 	{"kind": &"flowers", "at": Vector2i(70, -150)},
-	# The training yard.
-	{"kind": &"target", "at": Vector2i(470, 250)}, {"kind": &"target", "at": Vector2i(580, 270)},
-	{"kind": &"crates", "at": Vector2i(720, 240)}, {"kind": &"barrels", "at": Vector2i(720, 300)},
-	{"kind": &"hay", "at": Vector2i(420, 330)},
-	# The road south and the market by it.
-	{"kind": &"stall", "at": Vector2i(-330, 430)}, {"kind": &"stall", "at": Vector2i(200, 560)},
-	{"kind": &"cart", "at": Vector2i(-300, 620)}, {"kind": &"barrels", "at": Vector2i(330, 470)},
-	{"kind": &"crates", "at": Vector2i(80, 640)}, {"kind": &"lamp", "at": Vector2i(-210, 600)},
-	{"kind": &"lamp", "at": Vector2i(90, 690)},
-	# The crafting quarter.
-	{"kind": &"woodpile", "at": Vector2i(-1150, 430)}, {"kind": &"barrels", "at": Vector2i(-1000, 660)},
-	{"kind": &"crates", "at": Vector2i(-780, 690)}, {"kind": &"cart", "at": Vector2i(-1180, 690)},
-	{"kind": &"barrels", "at": Vector2i(-640, 470)},
+	# The road south.
+	{"kind": &"lamp", "at": Vector2i(-210, 600)}, {"kind": &"lamp", "at": Vector2i(90, 690)},
 	# Trees: the west below the dueling ground, the east, a few between.
 	{"kind": &"tree", "at": Vector2i(-1420, 440)}, {"kind": &"tree", "at": Vector2i(-1300, 560)},
 	{"kind": &"pine", "at": Vector2i(-1460, 620)}, {"kind": &"tree", "at": Vector2i(-1280, 420)},
@@ -237,8 +228,6 @@ extends Resource
 ## The solid footprint (width, depth; courtyard pixels) of each dressing kind.
 const DRESSING_FOOTPRINTS := {
 	&"tree": Vector2i(26, 18), &"pine": Vector2i(22, 16), &"lamp": Vector2i(12, 10), &"banner_pole": Vector2i(12, 10),
-	&"bench": Vector2i(70, 16), &"barrels": Vector2i(44, 26), &"crates": Vector2i(48, 30), &"cart": Vector2i(100, 40),
-	&"hay": Vector2i(60, 30), &"stall": Vector2i(130, 50), &"woodpile": Vector2i(80, 28), &"target": Vector2i(34, 14),
 }
 
 
