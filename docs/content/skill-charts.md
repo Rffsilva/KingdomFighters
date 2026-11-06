@@ -142,6 +142,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Heartwood Slam | Druid Cudgel, Druid | Melee | 7 | 1 | 5 | 8 | 7 | 0 | 4 | 7 | 6 | **45** |
 | Heaven's Tether | Monk Wraps, Monk | Holy | 6 | 4 | 8 | 2 | 5 | 0 | 8 | 5 | 3 | **41** |
 | Hex Bolt | prototype | Neutral | 6 | 5 | 8 | 3 | 5 | 0 | 0 | 5 | 6 | **38** |
+| Hoard Glob | prototype | Neutral | 2 | 4 | 9 | 4 | 4 | 0 | 0 | 6 | 6 | **35** |
 | Hoarfrost Sigil | Assassin Spellblade | Magic | 1 | 3 | 2 | 3 | 7 | 2 | 1 | 7 | 3 | **29** |
 | Holy Flail Spin | Crusader Flail, Crusader | Melee | 6 | 4 | 0 | 8 | 4 | 0 | 4 | 6 | 3 | **35** |
 | Holy Pillar | Cleric Sceptre, Cleric Lash, Crusader Morning Star, Monk Wraps, Monk Scythe, Scholar Codex | Holy | 3 | 3 | 2 | 4 | 7 | 0 | 1 | 4 | 3 | **27** |
@@ -207,6 +208,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Pillar of Dawn | Cleric Sceptre, Cleric | Holy | 5 | 3 | 5 | 5 | 5 | 0 | 0 | 4 | 3 | **30** |
 | Pillar of Judgment | Cleric Lash | Holy | 4 | 1 | 3 | 5 | 7 | 0 | 2 | 0 | 6 | **28** |
 | Pinning Shot | Gladiator Axe, Gladiator Halberd, Monk Wraps, Monk Scythe, Ranger Bow, Ranger Knives | Ranged | 3 | 2 | 10 | 1 | 8 | 0 | 1 | 5 | 6 | **36** |
+| Pit Spit | prototype | Neutral | 2 | 5 | 8 | 3 | 4 | 0 | 0 | 6 | 6 | **34** |
 | Poison Cloud | Ranger Bow, Ranger | Ranged | 6 | 5 | 5 | 7 | 2 | 5 | 0 | 6 | 0 | **36** |
 | Primal Avatar | Druid | Neutral | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 9 | 0 | **17** |
 | Primal Roar | Druid | Neutral | 4 | 5 | 0 | 8 | 5 | 0 | 8 | 8 | 6 | **44** |
@@ -224,6 +226,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Retiarius Net | Gladiator | Ranged | 1 | 6 | 6 | 4 | 3 | 0 | 0 | 4 | 0 | **24** |
 | Retreating Shot | Assassin Spellblade, Monk Scythe, Ranger Knives | Ranged | 3 | 7 | 9 | 0 | 4 | 0 | 3 | 0 | 0 | **26** |
 | Rime Knife | Assassin Spellblade, Assassin Kris, Assassin Twin Kris | Ranged | 1 | 8 | 7 | 1 | 2 | 0 | 1 | 6 | 0 | **26** |
+| Ritual Ring | prototype | Neutral | 5 | 4 | 0 | 9 | 5 | 0 | 8 | 3 | 6 | **40** |
 | Rolling Volley | Ranger | Ranged | 3 | 8 | 7 | 1 | 2 | 0 | 2 | 2 | 0 | **25** |
 | Sacred Brand | Crusader | Holy | 10 | 4 | 5 | 6 | 4 | 4 | 2 | 3 | 3 | **41** |
 | Sacred Heart | Cleric Sceptre, Cleric | Holy | 6 | 3 | 0 | 8 | 4 | 0 | 5 | 6 | 3 | **35** |
@@ -234,6 +237,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Salamander | Wizard | Magic | 9 | 4 | 10 | 2 | 2 | 8 | 2 | 3 | 0 | **40** |
 | Sanctified Ground | Cleric Sceptre, Cleric | Holy | 9 | 3 | 5 | 8 | 3 | 6 | 2 | 4 | 3 | **43** |
 | Sand Kick | Gladiator | Neutral | 2 | 7 | 0 | 6 | 3 | 0 | 3 | 7 | 0 | **28** |
+| Scalding Gravy | prototype | Neutral | 5 | 4 | 0 | 9 | 6 | 0 | 7 | 3 | 6 | **40** |
 | Scythe Vault | Monk | Ranged | 4 | 6 | 5 | 5 | 5 | 0 | 5 | 2 | 3 | **35** |
 | Second Wind | prototype | Neutral | 1 | 6 | 0 | 6 | 2 | 0 | 4 | 7 | 0 | **26** |
 | Seraph Guard | Cleric Sceptre, Cleric | Holy | 7 | 3 | 10 | 2 | 3 | 7 | 5 | 4 | 3 | **44** |
@@ -281,6 +285,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Thunder Dome | Wizard | Magic | 8 | 2 | 5 | 7 | 4 | 4 | 3 | 4 | 3 | **40** |
 | Thunderclap Palm | Monk Wraps, Monk Scythe | Holy | 8 | 4 | 0 | 6 | 6 | 0 | 7 | 4 | 3 | **38** |
 | Tiger Knuckle | prototype | Neutral | 3 | 7 | 1 | 2 | 4 | 0 | 5 | 6 | 3 | **31** |
+| Tinker's Net | prototype | Neutral | 1 | 4 | 8 | 3 | 3 | 0 | 0 | 4 | 6 | **29** |
 | Titan Drop | Barbarian Maul, Barbarian | Melee | 7 | 1 | 5 | 8 | 7 | 0 | 6 | 8 | 6 | **48** |
 | Trident Hook | Gladiator | Ranged | 1 | 6 | 6 | 2 | 5 | 0 | 8 | 0 | 0 | **28** |
 | Umbral Step | Assassin Kris, Assassin Twin Kris, Assassin | Magic | 5 | 9 | 5 | 4 | 0 | 5 | 0 | 7 | 0 | **35** |

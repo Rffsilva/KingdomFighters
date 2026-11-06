@@ -2870,6 +2870,28 @@
   "rng": 8,
   "util": 3
  },
+ "res://data/specials/trophies/flame_ring_skill.tres": {
+  "area": 9,
+  "cast": 4,
+  "disp": 8,
+  "dmg": 5,
+  "dur": 0,
+  "hs": 5,
+  "poise": 6,
+  "rng": 0,
+  "util": 3
+ },
+ "res://data/specials/trophies/gravy_splash_skill.tres": {
+  "area": 9,
+  "cast": 4,
+  "disp": 7,
+  "dmg": 5,
+  "dur": 0,
+  "hs": 6,
+  "poise": 6,
+  "rng": 0,
+  "util": 3
+ },
  "res://data/specials/trophies/hex_bolt_skill.tres": {
   "area": 3,
   "cast": 5,
@@ -2902,6 +2924,39 @@
   "poise": 3,
   "rng": 8,
   "util": 6
+ },
+ "res://data/specials/trophies/mud_glob_skill.tres": {
+  "area": 4,
+  "cast": 4,
+  "disp": 0,
+  "dmg": 2,
+  "dur": 0,
+  "hs": 4,
+  "poise": 6,
+  "rng": 9,
+  "util": 6
+ },
+ "res://data/specials/trophies/mud_spit_skill.tres": {
+  "area": 3,
+  "cast": 5,
+  "disp": 0,
+  "dmg": 2,
+  "dur": 0,
+  "hs": 4,
+  "poise": 6,
+  "rng": 8,
+  "util": 6
+ },
+ "res://data/specials/trophies/net_shot_skill.tres": {
+  "area": 3,
+  "cast": 4,
+  "disp": 0,
+  "dmg": 1,
+  "dur": 0,
+  "hs": 3,
+  "poise": 6,
+  "rng": 8,
+  "util": 4
  },
  "res://data/specials/trophies/ram_charge_skill.tres": {
   "area": 6,
