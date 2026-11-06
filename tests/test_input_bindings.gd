@@ -168,7 +168,7 @@ func test_rebinding_onto_a_used_input_swaps() -> void:
 	var other := b.set_binding(K, "special_1", block_key)
 	_check(other == "defense", "the action that held the input is named (got %s)" % other)
 	_check(b.binding(K, "special_1") == block_key, "Special 1 has the input")
-	_check(b.binding(K, "defense") == [_k(KEY_I)], "Block took Special 1's old key (got %s)" % [b.binding(K, "defense")])
+	_check(b.binding(K, "defense") == [_k(KEY_Q)], "Block took Special 1's old key (got %s)" % [b.binding(K, "defense")])
 	_check(b.set_binding(K, "dodge", [_k(KEY_F)]) == "", "a free key swaps nothing")
 
 
@@ -178,17 +178,22 @@ func test_keyboard_default_layout() -> void:
 		"move_up": [KEY_W], "move_left": [KEY_A], "move_down": [KEY_S], "move_right": [KEY_D],
 		"normal": [KEY_J], "unique": [KEY_K],
 		"defense": [KEY_L], "dodge": [KEY_SPACE],
-		"special_1": [KEY_I], "special_2": [KEY_O],
-		"super": [KEY_Q], "interact": [KEY_E],
+		"special_1": [KEY_Q], "special_2": [KEY_E],
+		"super": [KEY_I], "interact": [KEY_P],
 	}
 	for action in expected:
 		var codes: Array = expected[action].map(func(key: Key) -> String: return _k(key))
 		_check(b.binding(K, action) == codes, "%s on %s (got %s)" % [action, codes, b.binding(K, action)])
-	var s := b.evaluate(_held([_k(KEY_Q)]))
-	_check(s.super.pressed and not s.dodge.held, "Q alone is the Super")
+	var s := b.evaluate(_held([_k(KEY_I)]))
+	_check(s.super.pressed and not s.dodge.held, "I alone is the Super")
+	s = b.evaluate(_held([_k(KEY_Q)]))
+	_check(s.special_1.pressed and not s.super.held, "Q is Special 1")
 	b = InputBindings.new()
 	s = b.evaluate(_held([_k(KEY_E)]))
-	_check(s.interact.pressed and not s.super.held, "E interacts")
+	_check(s.special_2.pressed and not s.interact.held, "E is Special 2")
+	b = InputBindings.new()
+	s = b.evaluate(_held([_k(KEY_P)]))
+	_check(s.interact.pressed and not s.super.held, "P interacts")
 	_check(not s.has("ultimate") and InputBindings.ACTIONS.all(func(a): return a[0] != "ultimate"),
 		"no Ultimate action (retired into the Supers 2026-11-03)")
 
@@ -198,19 +203,19 @@ func test_old_keyboard_defaults_migrate() -> void:
 	cfg.set_value("KEYBOARD", "defense", PackedStringArray([_k(KEY_I)]))
 	cfg.set_value("KEYBOARD", "special_1", PackedStringArray([_k(KEY_1)]))
 	cfg.set_value("KEYBOARD", "ultimate", PackedStringArray([_k(KEY_R)]))
-	cfg.set_value("KEYBOARD", "special_2", PackedStringArray([_k(KEY_P)]))
+	cfg.set_value("KEYBOARD", "special_2", PackedStringArray([_k(KEY_U)]))
 	var b := InputBindings.new()
 	b.from_config(cfg)
 	_check(b.binding(K, "defense") == [_k(KEY_L)], "untouched Block moves to L")
-	_check(b.binding(K, "special_1") == [_k(KEY_I)], "untouched Special 1 moves to I")
-	_check(b.binding(K, "special_2") == [_k(KEY_P)], "a rebound Special 2 is kept")
+	_check(b.binding(K, "special_1") == [_k(KEY_Q)], "untouched Special 1 moves to Q")
+	_check(b.binding(K, "special_2") == [_k(KEY_U)], "a rebound Special 2 is kept")
 	# Saved between 2026-10-28 and 2026-11-03: the Ultimate on E, which is Interact now.
 	cfg = ConfigFile.new()
 	cfg.set_value("KEYBOARD", "ultimate", PackedStringArray([_k(KEY_E)]))
 	b = InputBindings.new()
 	b.from_config(cfg)
 	_check(b.binding(K, "ultimate").is_empty(), "a saved Ultimate binding is ignored")
-	_check(b.binding(K, "interact") == [_k(KEY_E)], "E is Interact")
+	_check(b.binding(K, "interact") == [_k(KEY_P)], "P is Interact")
 
 
 func test_wasd_steers_menus() -> void:

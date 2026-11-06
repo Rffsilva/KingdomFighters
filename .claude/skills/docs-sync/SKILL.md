@@ -16,7 +16,7 @@ CLAUDE.md, `docs/decisions.md`, the design doc, the dependency map and the to-do
 ## 2. Terminology lint
 Grep the diff (`git diff origin/main -- '*.gd' '*.md' '*.json'`) and the strings players read (cards, tips, Glossary, quests, tutorial text) for the retired or wrong words:
 - **Ultimates are retired** into big Supers: no "Ultimate" in player text, no E / RT Ultimate button.
-- Controls: pad A Interact, B Dodge, X Combo, Y Unique, LB / RB Specials, LT Defend, RT Super; keyboard E / Enter interact. Soulslike preset is retired (Default and Custom).
+- Controls: pad A Interact, B Dodge, X Combo, Y Unique, LB / RB Specials, LT Defend, RT Super; keyboard P / Enter interact (Q / E Specials, I Super since 2026-11-06). Soulslike preset is retired (Default and Custom).
 - **Combo** (not Normal, not light / medium / heavy in player text; the code names stay).
 - **Add** is flat, **Increase** is a percentage, **Reduce** flat, **Decrease** percentage.
 - Stats: Strength (Combo and Unique damage), Dexterity (max Stamina), Speed (attack, Special and move speed), Spirit (Super gauge size); "Precision" and "Endurance" are gone.

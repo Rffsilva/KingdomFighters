@@ -30,8 +30,8 @@ extends SceneTree
 ## Record a video of it with Godot's Movie Maker: add `--write-movie out.avi --fixed-fps 60` before --script
 ## (tools/look_video.sh does it for the look book's clips).
 ## Key names are Godot's (J, Space, Escape, Enter, Up, Shift, ...). The
-## keyboard defaults: J Combo, K Unique, L Block/Parry, I and O Specials,
-## Q Super, E Interact, Space dodge, W A S D move, Escape menu.
+## keyboard defaults: J Combo, K Unique, L Block/Parry, Q and E Specials,
+## I Super, P Interact, Space dodge, W A S D move, Escape menu.
 
 var _steps: Array[PackedStringArray] = []
 var _out := "play_out"

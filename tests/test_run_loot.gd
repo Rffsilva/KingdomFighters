@@ -44,7 +44,7 @@ func _test_gate_rise() -> void:
 		_check(TerrainArt.texture(key) != null and TerrainArt.PROP_ANCHORS.has(key), key + " is a prop with an anchor")
 
 
-## The summary opens on Continue, so Interact (E / Enter / A) leaves at once,
+## The summary opens on Continue, so Interact (P / Enter / A) leaves at once,
 ## and the tiles stay a step up for the pad.
 func _test_summary_focus() -> void:
 	var summary = preload("res://scripts/game/chest_reveal.gd").new()

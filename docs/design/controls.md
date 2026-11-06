@@ -4,7 +4,7 @@
 
 **Three first-class input methods: gamepad, keyboard and touch.** Every action can be done with any of them. The design is written in Xbox gamepad notation; the keyboard and touch versions map onto it.
 
-> **New layout (decided and built 2026-11-03, skill rework step 1, [docs/design/skill-rework.md](skill-rework.md)):** A **interacts**, B **dodges**, LT **defends** and RT is the **Super**; the Soulslike preset is retired (only **Default** and **Custom**); the keyboard's E is **Interact** (Enter too); touch shows an **Interact** button only while something is in reach. **The Ultimate button is gone** (step 2, 2026-11-03): Ultimates became 2-bar Supers on RT. Where an older line below says otherwise, this wins.
+> **New layout (decided and built 2026-11-03, skill rework step 1, [docs/design/skill-rework.md](skill-rework.md)):** A **interacts**, B **dodges**, LT **defends** and RT is the **Super**; the Soulslike preset is retired (only **Default** and **Custom**); the keyboard's Interact is Enter and P (E until 2026-11-06); touch shows an **Interact** button only while something is in reach. **The Ultimate button is gone** (step 2, 2026-11-03): Ultimates became 2-bar Supers on RT. Where an older line below says otherwise, this wins.
 
 ## The kit
 Eight buttons cover the game (see [combat-rework.md](combat-rework.md)): **Combo** attack, **Unique** attack, **Defend** (block or parry), **Dodge** (the dash), two **Specials**, the **Super** and **Interact**. There is no weapon swap button and no two-button input.
@@ -42,10 +42,12 @@ View resets (Training Room) and Start / Menu opens the menu.
 | Combo / Unique | J / K |
 | Defend (block / parry) | L |
 | Dodge | Space |
-| Specials | I / O |
-| Super | Q |
-| Interact | E, and Enter |
+| Specials | Q / E |
+| Super | I |
+| Interact | P, and Enter |
 | Menu | Esc |
+
+**New keyboard defaults (2026-11-06, Ricardo):** Q Special 1, E Special 2, I Super, P Interact (Enter too); everything else unchanged. Saved keys still equal to the older defaults take the new ones, rebinds are kept. In menus Q / E still switch tabs.
 
 A saved Ultimate key is ignored since the Ultimate went (2026-11-03); the other keys a player changed are kept.
 
