@@ -158,6 +158,13 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 	var b := at(Vector2(ground.end.x, ground.position.y))
 	var c := at(ground.end)
 	var d := at(Vector2(ground.position.x, ground.end.y))
+	# A contact shadow on the ground beside and in front of the block, so it stands on the
+	# floor instead of being stuck on it (review 2026-11-06).
+	var reach := minf(height * BLOCK_SHADOW_REACH, BLOCK_SHADOW_MAX)
+	canvas.draw_colored_polygon(PackedVector2Array([d, c, c + Vector2(reach, -reach * 0.4),
+		b + Vector2(reach, -reach * 0.4), b, d + Vector2(0, 0)]), Color(style.ink, BLOCK_SHADOW_ALPHA))
+	canvas.draw_colored_polygon(PackedVector2Array([d, c, c + Vector2(0, reach * 0.35), d + Vector2(0, reach * 0.35)]),
+		Color(style.ink, BLOCK_SHADOW_ALPHA))
 	if stone > 0.0:
 		# Cut stone: the low-poly face and cap textures, outlined.
 		var face := Rect2(d.x, d.y - height, c.x - d.x, height)
@@ -180,6 +187,11 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), front)
 	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), top)
 
+
+## A block's contact shadow: its reach (times the block's height, at most), and its strength.
+const BLOCK_SHADOW_REACH := 0.3
+const BLOCK_SHADOW_MAX := 18.0
+const BLOCK_SHADOW_ALPHA := 0.28
 
 # --- Ground ---
 
@@ -1103,6 +1115,7 @@ func _draw_armory(canvas: CanvasItem) -> void:
 	TerrainArt.draw_prop(canvas, "prop_round_shield", stand + Vector2(34, -22), Color.WHITE, Vector2.ONE, false)
 	# The account's chest in the middle, on the plinth: the low-poly chest.
 	TerrainArt.draw_chest(canvas, Vector2((fl.x + fr.x) / 2.0, fl.y - 14.0), false)
+	_draw_armory_keeper(canvas, r)
 	# The front posts and the roof: a slab of shingles over the whole
 	# footprint (its far edge reads as the ridge), a fascia along the front
 	# and a plaque.
@@ -1425,6 +1438,40 @@ func _draw_helper(canvas: CanvasItem) -> void:
 		canvas.draw_line(feet + Vector2(14, -40), wave, robe.lightened(0.1), 5.0)
 		canvas.draw_circle(wave, 3.5, style.bone.darkened(0.1))
 		canvas.draw_arc(head, 17.0, 0.0, TAU, 24, Color(style.grace, 0.8), 2.0)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The Armory's keeper (2026-11-06): a quartermaster in a grey tunic beside the
+## chest who polishes a helm now and then and turns his eyes to the character.
+func _draw_armory_keeper(canvas: CanvasItem, r: Rect2) -> void:
+	if not _npc_begin(canvas, &"armory", Vector2(r.get_center().x + 46.0, r.end.y - 6.0), 1.0):
+		return
+	var t := _tick()
+	var lit := highlight == &"armory"
+	var feet := Vector2(0, -ARMORY_PLINTH)
+	var tunic := style.iron.darkened(0.25)
+	_poly(canvas, PackedVector2Array([feet + Vector2(-17, 0), feet + Vector2(-12, -48), feet + Vector2(12, -48),
+		feet + Vector2(17, 0)]), tunic)
+	canvas.draw_line(feet + Vector2(-14, -22), feet + Vector2(14, -22), style.wood_dark, 3.0)
+	var head := feet + Vector2(0, -58 + NpcMotion.greet(t, lit))
+	canvas.draw_circle(head, 10.0, style.bone.darkened(0.1))
+	canvas.draw_arc(head, 10.0, 0.0, TAU, 20, style.ink, OUTLINE)
+	canvas.draw_arc(head, 10.5, PI, TAU, 14, style.iron, 4.0)
+	var eye_h := 0.4 if t % 160 < 6 else 1.6
+	canvas.draw_circle(head + Vector2(-3.5, 1) + _look(), eye_h, style.ink)
+	canvas.draw_circle(head + Vector2(3.5, 1) + _look(), eye_h, style.ink)
+	# A helm held out in front that he rubs with a rag: it shakes while he polishes.
+	var rub := NpcMotion.act(&"armory", t)
+	var helm := feet + Vector2(-16, -30) + Vector2(sin(t * 0.7) * 3.0 * rub, 0)
+	canvas.draw_arc(helm, 7.0, PI, TAU, 10, style.iron, 5.0)
+	canvas.draw_line(helm + Vector2(-7, 0), helm + Vector2(7, 0), style.iron, 3.0)
+	canvas.draw_line(feet + Vector2(-10, -40), helm, tunic.lightened(0.1), 4.0)
+	if rub > 0.0:
+		canvas.draw_circle(helm + Vector2(5, -6), 1.6, Color(style.bone, 0.9 * rub))
+	if lit:
+		var wave := feet + Vector2(22, -44 - 6.0 + sin(t * 0.3) * 4.0)
+		canvas.draw_line(feet + Vector2(11, -38), wave, tunic.lightened(0.1), 4.0)
+		canvas.draw_circle(wave, 3.0, style.bone.darkened(0.1))
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -1764,7 +1811,6 @@ const CHIMNEY_HEIGHT := 150.0
 const TREE_HEIGHT := 128.0
 const PINE_HEIGHT := 150.0
 const LAMP_HEIGHT := 86.0
-const STALL_HEIGHT := 92.0
 const BASTION_HEIGHT := 96.0
 const GATE_TOWER_HEIGHT := 214.0
 const GATE_LINTEL_LOW := 128.0
@@ -1813,31 +1859,6 @@ func _draw_dressing(canvas: CanvasItem, kind: StringName, foot: Vector2) -> void
 			_beam(canvas, p, p + Vector2(0, -108), style.wood_dark, 5.0, "prop_wood_face")
 			canvas.draw_circle(p + Vector2(0, -110), 4.0, style.grace)
 			_draw_banner(canvas, p + Vector2(0, -100))
-		&"bench":
-			_block(canvas, Rect2(foot - Vector2(35, 8), Vector2(70, 16)), 14.0, style.wood_light, style.wood, 0.0, true)
-		&"barrels":
-			for k in 3:
-				var c := p + Vector2(-14 + k * 14, -4 * (k % 2))
-				_draw_barrel(canvas, c, k)
-		&"crates":
-			# Two crates side by side and a third on the first: its ground sits a
-			# crate's height (in screen pixels, over Y_SCALE) north of the first's.
-			var first := Rect2(foot - Vector2(24, 15), Vector2(28, 28))
-			_block(canvas, Rect2(foot + Vector2(6, -12), Vector2(22, 24)), 20.0, style.wood_light, style.wood_dark, 0.0, true)
-			_block(canvas, first, 24.0, style.wood_light, style.wood, 0.0, true)
-			var lift := 24.0 / ArenaView.Y_SCALE
-			_block(canvas, Rect2(first.position + Vector2(3, first.size.y - lift - 20), Vector2(22, 20)), 18.0,
-				style.wood_light.lightened(0.05), style.wood, 0.0, true)
-		&"cart":
-			_draw_cart(canvas, foot)
-		&"hay":
-			_draw_hay(canvas, foot)
-		&"stall":
-			_draw_stall(canvas, foot, int(foot.x))
-		&"woodpile":
-			_draw_woodpile(canvas, foot)
-		&"target":
-			_draw_target(canvas, p)
 		&"flowers":
 			for k in 4:
 				TerrainArt.draw_prop(canvas, "prop_flowers", p + Vector2(-16 + k * 11, (k % 2) * 6), style.bone, Vector2.ONE * 1.1)
@@ -1891,112 +1912,6 @@ func _draw_lamp(canvas: CanvasItem, p: Vector2, seed: int) -> void:
 	canvas.draw_circle(lamp + Vector2(0, -6), 22.0, Color(style.grace, 0.12 + flicker))
 	canvas.draw_circle(lamp + Vector2(0, -6), 5.0, style.grace_pale)
 	TerrainArt.draw_prop(canvas, "prop_lantern", lamp, Color.WHITE, Vector2.ONE, false)
-
-
-## A barrel standing at `c` (screen): staves, two iron hoops, a lid.
-func _draw_barrel(canvas: CanvasItem, c: Vector2, k: int) -> void:
-	var h := 30.0
-	var w := 12.0
-	var body := PackedVector2Array([c + Vector2(-w, 0), c + Vector2(-w - 2, -h * 0.5), c + Vector2(-w, -h),
-		c + Vector2(w, -h), c + Vector2(w + 2, -h * 0.5), c + Vector2(w, 0)])
-	_textured(canvas, body, "prop_wood_face", style.wood if k % 2 == 0 else style.wood_light)
-	for y in [-h * 0.25, -h * 0.75]:
-		canvas.draw_line(c + Vector2(-w - 1, y), c + Vector2(w + 1, y), style.iron, 2.5)
-	canvas.draw_colored_polygon(_ellipse_screen(c + Vector2(0, -h), w, 4.0), style.wood_dark)
-
-
-## A hand cart: a plank bed on two spoked wheels, shafts on the ground, a
-## sack or two in it.
-func _draw_cart(canvas: CanvasItem, foot: Vector2) -> void:
-	var bed := Rect2(foot - Vector2(46, 18), Vector2(80, 36))
-	var a := at(Vector2(bed.end.x, bed.get_center().y))
-	_beam(canvas, a + Vector2(0, -10), a + Vector2(34, 6), style.wood_dark, 4.0)
-	_beam(canvas, a + Vector2(0, -20), a + Vector2(34, -2), style.wood_dark, 4.0)
-	_block(canvas, bed.grow_individual(0, 0, 0, -4), 30.0, style.wood_light, style.wood, 0.0, true)
-	var top := at(bed.get_center()) + Vector2(0, -30)
-	canvas.draw_colored_polygon(_ellipse_screen(top + Vector2(-12, -6), 16.0, 9.0), style.hay.darkened(0.35))
-	canvas.draw_colored_polygon(_ellipse_screen(top + Vector2(12, -4), 14.0, 8.0), style.bone.darkened(0.35))
-	for x in [bed.position.x + 18.0, bed.end.x - 24.0]:
-		var hub := at(Vector2(x, bed.end.y)) + Vector2(0, -16)
-		canvas.draw_circle(hub, 17.0, style.ink)
-		canvas.draw_circle(hub, 15.0, style.wood_dark)
-		canvas.draw_circle(hub, 11.0, style.wood)
-		for s in 6:
-			var ang := TAU * s / 6.0
-			canvas.draw_line(hub, hub + Vector2(cos(ang), sin(ang)) * 12.0, style.wood_dark, 2.0)
-		canvas.draw_circle(hub, 3.0, style.iron)
-
-
-## A hay bale: a rounded block of straw with two cords.
-func _draw_hay(canvas: CanvasItem, foot: Vector2) -> void:
-	var r := Rect2(foot - Vector2(30, 15), Vector2(60, 30))
-	_block(canvas, r, 30.0, style.hay, style.hay.darkened(0.2))
-	var fl := at(Vector2(r.position.x, r.end.y))
-	var fr := at(r.end)
-	for t in [0.3, 0.7]:
-		var x := lerpf(fl.x, fr.x, t)
-		canvas.draw_line(Vector2(x, fl.y), Vector2(x, fl.y - 30.0), style.wood_dark, 2.0)
-	for k in 6:
-		var x := lerpf(fl.x + 4.0, fr.x - 4.0, _noise(k + int(foot.x)))
-		canvas.draw_line(Vector2(x, fl.y - 30.0), Vector2(x + 3.0, fl.y - 36.0), style.hay.lightened(0.2), 1.5)
-
-
-## A market stall: a counter with goods on it under a striped awning on two posts.
-func _draw_stall(canvas: CanvasItem, foot: Vector2, seed: int) -> void:
-	var r := Rect2(foot - Vector2(65, 25), Vector2(130, 50))
-	var back := Rect2(r.position, Vector2(r.size.x, 14))
-	_block(canvas, back, STALL_HEIGHT - 10.0, style.wood_light, style.wood_dark, 0.0, true)
-	var counter := Rect2(Vector2(r.position.x, r.end.y - 22), Vector2(r.size.x, 22))
-	_block(canvas, counter, 30.0, style.wood_light, style.wood, 0.0, true)
-	var fl := at(Vector2(r.position.x, r.end.y))
-	var fr := at(r.end)
-	# Goods: apples and loaves, or jars, by the stall.
-	var goods: Array = [style.health, style.grace, style.stamina] if seed % 2 == 0 else [style.bone, style.mana, style.grace_dark]
-	for k in 7:
-		var g := Vector2(lerpf(fl.x + 14.0, fr.x - 14.0, k / 6.0), fl.y - 34.0 - (k % 2) * 3.0)
-		canvas.draw_circle(g, 5.0, style.ink)
-		canvas.draw_circle(g, 4.0, goods[k % goods.size()])
-	for x in [fl.x + 4.0, fr.x - 4.0]:
-		_beam(canvas, Vector2(x, fl.y), Vector2(x, fl.y - STALL_HEIGHT), style.wood_dark, 5.0, "prop_wood_face")
-	# The awning: stripes in the banner's red (or the Herald's blue) and bone.
-	var stripe: Color = style.banner if seed % 2 == 0 else DOOR_LOOKS[&"online"].board
-	var top := fl.y - STALL_HEIGHT
-	var stripes := 8
-	for k in stripes:
-		var x0 := lerpf(fl.x - 10.0, fr.x + 10.0, float(k) / stripes)
-		var x1 := lerpf(fl.x - 10.0, fr.x + 10.0, float(k + 1) / stripes)
-		var pts := PackedVector2Array([Vector2(x0 + 8, top - 22), Vector2(x1 + 8, top - 22), Vector2(x1, top + 4), Vector2(x0, top + 4)])
-		_textured(canvas, pts, "prop_cloth", stripe if k % 2 == 0 else style.bone.darkened(0.1), 1.0)
-		# The scalloped edge.
-		canvas.draw_colored_polygon(PackedVector2Array([Vector2(x0, top + 4), Vector2(x1, top + 4),
-			Vector2((x0 + x1) / 2.0, top + 11)]), stripe if k % 2 == 0 else style.bone.darkened(0.1))
-	canvas.draw_line(Vector2(fl.x - 10, top + 4), Vector2(fr.x + 10, top + 4), style.ink, 1.5)
-
-
-## A woodpile: split logs stacked, their cut ends toward the camera.
-func _draw_woodpile(canvas: CanvasItem, foot: Vector2) -> void:
-	var fl := at(foot + Vector2(-40, 14))
-	for row in 3:
-		var count := 5 - row
-		for k in count:
-			var c := fl + Vector2(10 + k * 15 + row * 7.5, -8 - row * 13)
-			canvas.draw_circle(c, 8.0, style.ink)
-			canvas.draw_circle(c, 7.0, style.wood_light.lightened(0.1))
-			canvas.draw_arc(c, 4.0, 0.0, TAU, 10, style.wood, 1.5)
-	TerrainArt.draw_prop(canvas, "prop_scuff_0", fl + Vector2(90, 0), style.wood_dark)
-
-
-## An archery butt: a straw disc with painted rings on a wooden tripod.
-func _draw_target(canvas: CanvasItem, p: Vector2) -> void:
-	_beam(canvas, p + Vector2(-12, 0), p + Vector2(-4, -54), style.wood_dark, 4.0)
-	_beam(canvas, p + Vector2(12, 0), p + Vector2(4, -54), style.wood_dark, 4.0)
-	var c := p + Vector2(0, -48)
-	canvas.draw_circle(c, 21.0, style.ink)
-	canvas.draw_circle(c, 19.0, style.hay)
-	canvas.draw_circle(c, 13.0, style.health)
-	canvas.draw_circle(c, 8.0, style.bone)
-	canvas.draw_circle(c, 3.5, style.health)
-	canvas.draw_line(c + Vector2(5, -3), c + Vector2(20, -12), style.wood_light, 2.0)
 
 
 ## The forge: a stone hearth glowing at its mouth, a chimney with a wisp of

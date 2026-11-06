@@ -163,6 +163,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"goblin_champion"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 1,
@@ -198,6 +199,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"goblin_grunt"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 2,
@@ -218,6 +220,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"goblin_elite"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 3,
@@ -289,6 +292,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"goblin_grunt"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 7,

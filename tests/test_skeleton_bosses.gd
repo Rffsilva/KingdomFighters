@@ -18,6 +18,7 @@ func _init() -> void:
 	_test_bosses_are_built()
 	_test_slow_telegraphed_and_heavy()
 	_test_bones_of_the_bone_king()
+	_test_bone_spires()
 	_test_the_others_stay_down()
 	_test_a_shield_wall_guards_the_front()
 	_test_the_grave_circle_stays_and_the_wall_reflects()
@@ -83,12 +84,12 @@ func _test_bosses_are_built() -> void:
 		var unit := _unit(id)
 		_check(unit != null and unit.category == UnitData.Category.BOSS, "%s is a Boss unit" % id)
 		_check(unit.rank == FighterStats.Rank.BOSS, "%s only flinches from Ultimates" % id)
-		_check(unit.weapon != null and unit.ai != null and unit.specials.size() == 3,
-			"%s has a weapon, an AI and 3 moves" % id)
+		_check(unit.weapon != null and unit.ai != null and unit.specials.size() == (4 if id == &"skeleton_bone_king" else 3),
+			"%s has a weapon, an AI and its moves" % id)
 		_check(unit.helm and unit.gloves and unit.chest and unit.pants, "%s wears a full set" % id)
 		_check(THEME.bosses.has(id), "the Graveyard's boss room can draw %s" % id)
 		var stats := _boss_stats(id)
-		_check(stats.title() == unit.display_name and stats.specials.size() == 3 and stats.supers.is_empty(),
+		_check(stats.title() == unit.display_name and stats.specials.size() == (4 if id == &"skeleton_bone_king" else 3) and stats.supers.is_empty(),
 			"%s carries its own weapon and moves" % id)
 	var thrall := _unit(&"lich_thrall")
 	_check(thrall.category == UnitData.Category.SOLDIER and thrall.specials.size() == 1 and thrall.revives == 0,
@@ -116,6 +117,19 @@ func _test_slow_telegraphed_and_heavy() -> void:
 		_check(unit.ai.attack_cooldown_min >= 60 and unit.ai.special_weight > 0, "%s takes its time, and uses its own moves" % id)
 	var knight := _unit(&"skeleton_grave_knight")
 	_check(knight.specials[0].next_action.startup >= 30, "the shield bash that ends the wall winds up")
+
+
+## Bone Spires rain on every fighter and across the room.
+func _test_bone_spires() -> void:
+	var sim := _sim_with(&"skeleton_bone_king")
+	var boss := sim.fighters[1]
+	boss.boss_queue.append(load("res://data/bosses/bone_king/bone_spires.tres"))
+	var most := 0
+	for k in 260:
+		var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+		sim.step(inputs)
+		most = maxi(most, sim.projectiles.size())
+	_check(most >= 5, "Bone Spires drop five spires (saw %d)" % most)
 
 
 ## The Bone King falls into a pile that takes 4 hits to break; left alone it

@@ -84,6 +84,8 @@ var seen := {}
 var _beacon := false
 var _fall_ticks := 0
 var _cooldown := USE_COOLDOWN
+## An online party: the Quartermaster was asked, the next tick's input carries it.
+var _restock_ask := false
 var _overlay := Node2D.new()
 var _font: Font
 var _prompt := ""
@@ -258,6 +260,10 @@ func _read_events(list: Array = runner.events) -> void:
 			"jam":
 				SoundPlayer.sfx(&"gate_open")
 				_say("Jammed! A wheel breaks." if e.wheels > 0 else "The last wheel breaks! The throne is stuck.")
+			"restock":
+				if e.fighter == me:
+					SoundPlayer.sfx(&"potion_pickup")
+					_say("Quartermaster: \"Patched up. %d gold from the party's coins.\"" % runner.restock_cost())
 			"fire_out":
 				SoundPlayer.sfx(&"potion_pickup")
 				_say("A ritual fire goes out. %d burn." % e.left if e.left > 0 else "Every fire is out!")
@@ -346,6 +352,9 @@ func _online_tick(state: Dictionary) -> bool:
 		return true
 	# The party goes on behind a menu: the character just stands.
 	var typed := 0 if menu.is_open() else NetInput.pack(bindings.sim_input(state))
+	if _restock_ask:
+		typed |= 1 << NetInput.RESTOCK_BIT
+		_restock_ask = false
 	var advanced := online.step(typed)
 	if online.desynced():
 		OnlineMode.notice = "The party's game went out of step. You are back at the gate."
@@ -470,13 +479,17 @@ func _enter_crypt() -> void:
 
 ## The Quartermaster fills Health, Mana and Stamina for gold (the outing's coins first, then the account's).
 func _quartermaster() -> void:
-	if online != null:
-		_say("Quartermaster: \"I only patch up a lone walker. Not a whole party on the road.\"")
-		return
 	if not runner.needs_restock(me):
 		_say("Quartermaster: \"You look fine. Come back when you're hurt.\"")
 		return
 	var cost := runner.restock_cost()
+	if online != null:
+		# A party pays from its one pool of coins, in the sim, so every game restocks at the same tick.
+		if sim.gold < cost:
+			_say("Quartermaster: \"%d gold, from the party's coins. Not a coin less.\"" % cost)
+			return
+		_restock_ask = true
+		return
 	if sim.gold + account.gold < cost:
 		_say("Quartermaster: \"%d gold. Not a coin less.\"" % cost)
 		return

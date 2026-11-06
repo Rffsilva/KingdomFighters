@@ -163,6 +163,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"orc_champion"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 1,
@@ -217,6 +218,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"orc_grunt"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 3,
@@ -245,6 +247,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"orc_grunt"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 4,

@@ -108,7 +108,7 @@ func _case(which: String) -> void:
 		"help":
 			var h: Node = load("res://scripts/game/help_popup.gd").new()
 			_add(h)
-			h.open(&"armory")
+			h.open(&"attributes")
 			await _check(which, h)
 			h.queue_free()
 		"text_prompt":
@@ -137,10 +137,14 @@ func _case(which: String) -> void:
 			await _check(which, m)
 			m.queue_free()
 		"tutorial_menu":
-			var m: Node = _add(load("res://scripts/game/tutorial_menu.gd").new())
-			m.open()
-			await _check(which, m)
-			m.queue_free()
+			# The menu needs its Tutorial (its touch controls and lesson): open the
+			# real scene's own menu.
+			var tut: Node = _add(load("res://scenes/tutorial.tscn").instantiate())
+			await process_frame
+			tut.menu.open()
+			await _check(which, tut.menu)
+			paused = false
+			tut.queue_free()
 		"sound_test":
 			var m: Node = _add(load("res://scripts/game/sound_test.gd").new())
 			m.open()
@@ -168,11 +172,12 @@ func _case(which: String) -> void:
 			var Screen = load("res://scripts/game/characters_screen.gd")
 			var screen: Control = Screen.new()
 			screen.roster = CharacterRoster.new("user://audit_roster.json")
+			_add(screen)
+			# After _ready: it loads the saved roster over whatever was set before.
 			for k in 2:
 				var c := _sheet()
 				c.name = "Hero %d" % k
 				screen.roster.slots[k] = c
-			_add(screen)
 			await _check("slots", screen)
 			screen._show_name(0)
 			await _check("name", screen)

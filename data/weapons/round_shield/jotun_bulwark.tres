@@ -19,6 +19,7 @@ requirement = 45
 tier = 4
 family = &"round_shield"
 display_name = "Jotun Bulwark"
+projectile_offset = 50
 off_hand_kind = 1
 scaling = SubResource("StatScaling_1")
 melee = true

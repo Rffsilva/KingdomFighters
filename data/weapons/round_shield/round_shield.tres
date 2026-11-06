@@ -18,6 +18,7 @@ damage = 9
 requirement = 15
 tier = 2
 display_name = "Round Shield"
+projectile_offset = 50
 off_hand_kind = 1
 scaling = SubResource("StatScaling_1")
 melee = true

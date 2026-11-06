@@ -101,6 +101,9 @@ func _stand_down(slot: int) -> void:
 func step(inputs: Array[SimInput]) -> void:
 	events.clear()
 	_seat_changes()
+	for seat in SEATS:
+		if seat < inputs.size() and inputs[seat] != null and inputs[seat].restock and runner.seated[seat]:
+			runner.restock_from_pool(runner.players[seat])
 	runner.step()
 	_fall()
 	sim.step(inputs)

@@ -28,6 +28,8 @@ const MINI_BOSS_KIND := &"mini_boss"
 const DOOR_CLEAR := 3
 const SPAWN_GAP := 2
 const MAX_PLAYERS := 4
+## A room holding this many soldiers or more has one archer among its Grunts.
+const ARCHER_PACK_SIZE := 3
 
 
 ## The dungeon for these inputs, or null if the theme can't make one.
@@ -47,6 +49,7 @@ static func generate(theme: DungeonTheme, level_number: int, seed_value: int, pa
 		map.seats = clampi(seats, 0, MAX_PLAYERS)
 		map.monster_level = monster_level
 		_populate(map, theme, lvl, layout, DungeonRng.new(seed_value * 64 + attempt + 1000003))
+		_assign_archers(map)
 		return map
 	push_error("no dungeon for theme %s level %d seed %d" % [theme.id, level_number, seed_value])
 	return null
@@ -290,6 +293,23 @@ static func _build(theme: DungeonTheme, lvl: DungeonLevel, layout: Dictionary, s
 	for r in layout.main:
 		map.main_path.append(r)
 	return map
+
+
+## At most one archer to a pack (2026-11-06): in each room holding three soldiers or more,
+## the last Grunt carries its race's bow. No random numbers, so the maps keep their layouts.
+static func _assign_archers(map: DungeonMap) -> void:
+	var count := {}
+	var last := {}
+	for k in map.spawns.size():
+		var s: Dictionary = map.spawns[k]
+		if s.rank == &"boss" or s.rank == &"fighter":
+			continue
+		count[s.room] = int(count.get(s.room, 0)) + 1
+		if s.rank == &"grunt":
+			last[s.room] = k
+	for room in last:
+		if int(count[room]) >= ARCHER_PACK_SIZE:
+			map.spawns[last[room]]["archer"] = true
 
 
 static func _fill(map: DungeonMap, r: Rect2i) -> void:

@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/weapons/demon_cinderblade/demon_cinderblade.tres" id="2_demon_cinderblade"]
 [ext_resource type="Resource" path="res://data/weapons/demon_hellblade/demon_hellblade.tres" id="3_demon_hellblade"]
 [ext_resource type="Resource" path="res://data/weapons/demon_glaive/demon_glaive.tres" id="4_demon_glaive"]
+[ext_resource type="Resource" path="res://data/weapons/demon_hellbow/demon_hellbow.tres" id="109_demon_hellbow"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="9_weapon_script"]
 [ext_resource type="Resource" path="res://data/statuses/burning.tres" id="10_status"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="20_armor_script"]
@@ -36,5 +37,5 @@ carry_weight_percent = 60
 passive_name = "Searing Touch"
 passive_text = "Their hits set whoever they hit on fire, unless an attack has a status of its own or the target already has one."
 touch_status = ExtResource("10_status")
-soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_demon_cinderblade"), ExtResource("3_demon_hellblade"), ExtResource("4_demon_glaive")])
+soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_demon_cinderblade"), ExtResource("109_demon_hellbow"), ExtResource("3_demon_hellblade"), ExtResource("4_demon_glaive")])
 soldier_armor = Array[ExtResource("20_armor_script")]([ExtResource("30_armor"), ExtResource("31_armor"), ExtResource("32_armor"), ExtResource("33_armor"), ExtResource("34_armor"), ExtResource("35_armor"), ExtResource("36_armor"), ExtResource("37_armor"), ExtResource("38_armor"), ExtResource("39_armor"), ExtResource("40_armor"), ExtResource("41_armor")])

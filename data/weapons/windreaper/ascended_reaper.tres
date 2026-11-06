@@ -17,6 +17,7 @@ spirit = 392
 script = ExtResource("1_script")
 id = &"ascended_reaper"
 display_name = "Ascended Reaper"
+projectile_offset = 60
 damage = 17
 requirement = 45
 tier = 4

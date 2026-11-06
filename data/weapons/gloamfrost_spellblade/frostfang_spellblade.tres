@@ -21,6 +21,7 @@ requirement = 30
 tier = 3
 family = &"gloamfrost_spellblade"
 display_name = "Frostfang Spellblade"
+projectile_offset = 60
 two_handed = true
 scaling = SubResource("StatScaling_1")
 ranged = true

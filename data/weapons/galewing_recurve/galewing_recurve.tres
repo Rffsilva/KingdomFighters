@@ -20,6 +20,7 @@ damage = 13
 requirement = 30
 tier = 2
 display_name = "Galewing Recurve"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 ranged = true
 two_handed = true

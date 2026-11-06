@@ -854,6 +854,57 @@ def bone_bow():
     return m
 
 
+def orc_hornbow():
+    """An orc bow of two curved horns lashed to a grip, tips spiked, bound
+    with hide and red war paint."""
+    m = _bow(80, 20, "#cdbb97").jitter(0.6, 11)
+    for z in (40, -40):
+        m += cone((-3.0, 0, z), (-4.4, 0, z + (6 if z > 0 else -6)), 2.0, 4, BLACK)
+    for z in (20, -20):
+        m += shaft(z + 1.4, z - 1.4, 3.0, LEATHER, 5).move(-3.2, 0, 0)
+    m += box((7.2, 0, 0), (3.2, 5.2, 9.0), HIDE_DARK)
+    m += box((7.4, 2.6, 0), (1.2, 1.0, 5.0), RED)
+    return m
+
+
+def troll_stakebow():
+    """A troll's bow: a whole bent sapling, knotted and mossy, a rock tied to
+    the grip for weight."""
+    m = _bow(104, 24, BARK_DARK).jitter(1.0, 13)
+    for z in (30, -10, -36):
+        m += sphere((-2.5, 0, z), (3.4, 3.4, 3.0), 5, 3, MOSS)
+    for z in (18, -18):
+        m += shaft(z + 1.6, z - 1.6, 3.6, RAG, 5).move(-3.6, 0, 0)
+    m += sphere((8.5, 0, 0), (5.0, 4.6, 6.0), 5, 3, STONE)
+    return m
+
+
+def demon_hellbow():
+    """A demon's short bow of black horn with ember-red tips and barbed
+    limbs, glowing where the string meets the grip."""
+    m = _bow(72, 16, BLACK).jitter(0.4, 17)
+    for z in (36, -36):
+        m += sphere((-3.0, 0, z), (2.4, 2.4, 2.6), 5, 3, EMBER)
+    for z in (22, -22):
+        m += cone((-2.6, 0, z), (-8.0, 0, z + (4 if z > 0 else -4)), 1.8, 3, CRIMSON)
+    m += box((6.8, 0, 0), (2.8, 4.8, 8.0), CRIMSON)
+    m += sphere((7.6, 2.0, 0), (1.6, 1.0, 1.6), 4, 3, EMBER)
+    return m
+
+
+def drake_recurve():
+    """A dragonkin's recurve of drake bone: a long swept stave, scale plates
+    over the grip and golden caps on the tips."""
+    m = _bow(78, 17, "#cfd6c0", recurve=7.0).jitter(0.4, 19)
+    for z in (39, -39):
+        m += sphere((-3.0, 0, z), (2.4, 2.4, 2.4), 5, 3, GOLD_DARK)
+    for k, z in enumerate((6, 0, -6)):
+        m += box((7.4, 0, z), (3.4, 5.4, 4.6), TEAL if k % 2 == 0 else GOLD_DARK)
+    for z in (24, -24):
+        m += shaft(z + 1.2, z - 1.2, 2.9, TEAL, 5).move(-3.2, 0, 0)
+    return m
+
+
 # --- The weapons: id -> (builder, canvas (w, h) in screen px, centered) ---
 
 WEAPONS = {
@@ -891,6 +942,10 @@ WEAPONS = {
     "grave_blade": (grave_blade, (32, 72), False),
     "bone_halberd": (bone_halberd, (50, 108), False),
     "bone_bow": (bone_bow, (36, 84), True),
+    "orc_hornbow": (orc_hornbow, (38, 88), True),
+    "troll_stakebow": (troll_stakebow, (46, 112), True),
+    "demon_hellbow": (demon_hellbow, (36, 80), True),
+    "drake_recurve": (drake_recurve, (40, 88), True),
     "round_shield": (round_shield, (66, 66), True),
     "stonehead_hammer": (stonehead_hammer, (40, 76), False),
     "stonehead_maul": (stonehead_maul, (56, 104), False),

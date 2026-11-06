@@ -20,6 +20,7 @@ damage = 10
 requirement = 15
 tier = 2
 display_name = "Dawnbreaker"
+projectile_offset = 60
 two_handed = true
 scaling = SubResource("StatScaling_1")
 melee = true

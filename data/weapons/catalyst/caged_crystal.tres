@@ -20,6 +20,7 @@ requirement = 30
 tier = 3
 family = &"catalyst"
 display_name = "Caged Crystal"
+projectile_offset = 30
 off_hand_kind = 3
 scaling = SubResource("StatScaling_1")
 magic = true

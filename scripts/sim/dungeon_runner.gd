@@ -151,7 +151,7 @@ static func monster_stats(dungeon_theme: DungeonTheme, spawn: Dictionary) -> Fig
 	if spawn.rank == &"boss":
 		unit_id = spawn.unit if ResourceLoader.exists(UNITS_DIR % spawn.unit) else BOSS_STAND_IN
 	var race: RaceData = load(RACES_DIR % dungeon_theme.race)
-	var stats := soldier_stats(race, unit_id, spawn.level, spawn.tile.x + spawn.tile.y, true)
+	var stats := soldier_stats(race, unit_id, spawn.level, spawn.tile.x + spawn.tile.y, true, bool(spawn.get("archer", false)))
 	if spawn.get("fighter", &"") != &"":
 		stats = named_fighter_stats(spawn.fighter, race, spawn.level)
 	stats.party_scale = int(spawn.get("party", 1))
@@ -175,9 +175,9 @@ static func named_fighter_stats(fighter_id: StringName, race: RaceData, level: i
 
 ## A soldier (or boss) of unit type `unit_id` (data/units/) of `race`, in its
 ## gear, at `level`, on the monsters' team.
-static func soldier_stats(race: RaceData, unit_id: StringName, level: int, variant := 0, dungeon_only := false) -> FighterStats:
+static func soldier_stats(race: RaceData, unit_id: StringName, level: int, variant := 0, dungeon_only := false, archer := false) -> FighterStats:
 	var unit: UnitData = load(UNITS_DIR % unit_id)
-	var stats := BASE.with_race(race, unit).equipped_as_soldier(variant, dungeon_only)
+	var stats := BASE.with_race(race, unit).equipped_as_soldier(variant, dungeon_only, archer)
 	stats.level = level
 	stats.team = MONSTER_TEAM
 	stats.refill_on_ko = false

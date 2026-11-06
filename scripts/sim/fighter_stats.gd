@@ -165,7 +165,7 @@ func upgrades_of(skill: ActionData) -> Array:
 	return upgrades.get(skill.data_path(), [])
 
 
-func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
+func equipped_as_soldier(variant := 0, dungeon_only := false, archer := false) -> FighterStats:
 	var copy: FighterStats = duplicate()
 	if unit == null:
 		return copy
@@ -181,7 +181,11 @@ func equipped_as_soldier(variant := 0, dungeon_only := false) -> FighterStats:
 		copy.off_hand = null
 	elif race:
 		var options := race.soldier_weapons_for(unit.id, dungeon_only)
-		if not options.is_empty():
+		var bow := race.archer_weapon_for(unit.id) if archer else null
+		if bow:
+			copy.weapon = bow
+			copy.off_hand = null
+		elif not options.is_empty():
 			copy.weapon = options[variant % options.size()]
 			copy.off_hand = null
 	if not unit.specials.is_empty():

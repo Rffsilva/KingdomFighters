@@ -17,6 +17,7 @@ spirit = 348
 script = ExtResource("1_script")
 id = &"lotus_blade"
 display_name = "Lotus Blade"
+projectile_offset = 60
 damage = 17
 requirement = 30
 tier = 3

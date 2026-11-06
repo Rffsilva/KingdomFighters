@@ -20,6 +20,7 @@ requirement = 45
 tier = 4
 family = &"catalyst"
 display_name = "Starheart Catalyst"
+projectile_offset = 30
 off_hand_kind = 3
 scaling = SubResource("StatScaling_1")
 magic = true

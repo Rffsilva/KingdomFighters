@@ -22,6 +22,12 @@ const FACET_MAX_SIDES := 9
 ## Mist around the ground, in screen pixels.
 const FLOOR_MARGIN := 40.0
 const FACET_RING_SIDES := 10.0
+## Big rings: about one side per this many pixels of radius, at most this many sides.
+const FACET_RING_SPAN := 5.0
+const FACET_RING_MAX_SIDES := 40.0
+## A zone's floor wash: how strong its rim is (times the shape's alpha) and how faint its middle.
+const WASH_RIM := 1.0
+const WASH_CENTER := 0.25
 const FACET_CONTRAST := 0.22
 const FACET_TURN := 0.3
 const FACET_LIGHT := Vector2(-0.6, -0.8)
@@ -49,7 +55,26 @@ const RING_BAND_ALPHA := 0.16
 const TRAIL_SECONDS := 0.18
 const TRAIL_STEPS := 6
 const TRAIL_SPARKS := 5
-const TRAIL_STEEL := 0.4
+const TRAIL_STEEL := 0.6
+## Flying projectiles draw this much bigger than their hitbox (review 2026-11-06:
+## a fireball was a dot, arrows and knives a few pixels). View only.
+const FLYING_SCALE := 1.5
+## Body Skills' shared impact: frames it lasts from the first active frame, the
+## floor shockwave's reach and the flash's size (review 2026-11-06).
+const MELEE_IMPACT_FRAMES := 7
+const MELEE_SHOCK_RADIUS := 46.0
+const MELEE_FLASH_RADIUS := 20.0
+const MELEE_IMPACT_SHAPES := [&"fist", &"palm", &"kick", &"knee", &"crash", &"crescent"]
+const BODY_AREA_MIN_RADIUS := 64.0
+## The boss mark under every boss: its reach as a share of the boss's body
+## radius, its wash's strength, its crown spikes and their length.
+const BOSS_MARK_REACH := 1.9
+const BOSS_MARK_ALPHA := 0.35
+const BOSS_MARK_TEETH := 8
+const BOSS_MARK_TOOTH := 14.0
+## Steel and stone projectiles get a pale glint ring and an ink rim, so a thrown
+## axe or a boulder reads on brown stone (review 2026-11-06).
+const STEEL_GLINT_ALPHA := 0.35
 ## A travelling fissure (Earthsplitter): a kink every FISSURE_STEP px, at most
 ## FISSURE_SEGMENTS kept behind the head, its half width, sideways jag and side cracks.
 const FISSURE_STEP := 14.0
@@ -87,6 +112,8 @@ const SPARK_REACH := 26.0
 ## reaches around the body, and the most cracks it can show.
 const SHELL_ALPHA_MIN := 0.08
 const SHELL_ALPHA_MAX := 0.24
+## The shell's fill at its middle, a share of its rim's: the body reads through it.
+const SHELL_CENTER := 0.1
 const SHELL_REACH := 1.3
 const SHELL_MAX_CRACKS := 5
 ## Screen shake: ticks it lasts at most, pixels at the strongest, and the share
@@ -152,6 +179,12 @@ const SKY_STRIKE_LIFE := 16
 const EMBERS := 36
 ## Flagstones per grid cell along each side.
 const STONES_PER_CELL := 2
+## Versus floor: the relief slab's width on screen, how far a patch lightens or darkens it, and the wall foot's shade.
+const FLOOR_CELL := 80.0
+const FLOOR_PATCH := 0.18
+## Versus is a duel: the floor sits back a little so the two fighters read first.
+const FLOOR_DARKEN := 0.12
+const WALL_SHADE_WIDTH := 26.0
 ## The Skills bar: 3 slots (2 Specials and the Super) along the
 ## bottom of the 1280×720 view. Centered in the Training Room, between the
 ## stick on the left and the touch buttons on the right; in Versus each side
@@ -745,22 +778,22 @@ func _draw_floor() -> void:
 	var hh := sim.config.arena_half_height
 	var u := CombatSim.UNITS_PER_PX
 	var stones := [STYLE.stone_dark, STYLE.stone, STYLE.stone_light]
-	var step := GRID_STEP / STONES_PER_CELL
-	var outline := Color(STYLE.ink, 0.45)
-	for y in range(-hh, hh, step):
-		# Every other row of stones is offset by half a stone, like laid bricks.
-		var shift := step / 2 if ((y + hh) / step) % 2 == 1 else 0
-		for xs in range(-hw - shift, hw, step):
-			var x := maxi(xs, -hw)
-			var x1 := mini(xs + step, hw)
-			var y1 := mini(y + step, hh)
-			var tile := PackedVector2Array([to_screen(Vector2i(x, y) * u), to_screen(Vector2i(x1, y) * u),
-				to_screen(Vector2i(x1, y1) * u), to_screen(Vector2i(x, y1) * u)])
-			# The same stone gets the same tone every frame.
-			var pick := absi(xs * 73856093 ^ y * 19349663) % 7
-			_floor.draw_colored_polygon(tile, stones[mini(pick, 2)])
-			tile.append(tile[0])
-			_floor.draw_polyline(tile, outline, 1.5)
+	# Relief flagstones, the same ones the dungeons use, each a lit slab with
+	# a bevel, in big soft patches of lighter and darker stone.
+	var tl := to_screen(Vector2i(-hw, -hh) * u)
+	var br := to_screen(Vector2i(hw, hh) * u)
+	var cell := FLOOR_CELL
+	var cy := cell * Y_SCALE
+	var ny := ceili((br.y - tl.y) / cy)
+	var nx := ceili((br.x - tl.x) / cell)
+	for j in ny:
+		for i in nx:
+			var rect := Rect2(tl + Vector2(i * cell, j * cy), Vector2(cell, cy)).intersection(Rect2(tl, br - tl))
+			var part := Vector2(rect.size.x / cell, rect.size.y / cy)
+			var base: Color = stones[absi(i * 73856093 ^ j * 19349663) % 3]
+			var patch := sin(i * 0.37 + j * 0.21) * 0.6 + sin(i * 0.13 - j * 0.29 + 1.7) * 0.4
+			base = base.lightened(patch * FLOOR_PATCH) if patch > 0.0 else base.darkened(-patch * FLOOR_PATCH)
+			TerrainArt.draw_floor(_floor, rect, i * 7 + j * 3 + (i * j) % 5, base.darkened(FLOOR_DARKEN), part)
 	# Light of grace pooling at the center.
 	_floor.draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
 	for k in 16:
@@ -776,6 +809,13 @@ func _draw_floor() -> void:
 			pts.append(c)
 		pts.append(edge[0])
 		_floor.draw_polyline(pts, Color(STYLE.void_color, 0.35), 40.0 - k * 9.0)
+	# The wall's foot: a lit rim line on the edge and a shade band inside it.
+	var ring := PackedVector2Array()
+	for c in edge:
+		ring.append(c)
+	ring.append(edge[0])
+	_floor.draw_polyline(ring, Color(STYLE.ink, 0.5), WALL_SHADE_WIDTH)
+	_floor.draw_polyline(ring, Color(STYLE.stone_light, 0.55), 3.0)
 
 
 ## A faint golden circle of runes on the floor, the arena's center.
@@ -874,6 +914,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 			pts.append(pts[0])
 			draw_polyline(pts, STYLE.hitbox_startup, 2.0)
 
+	if BossRules.is_boss(f) and f.status != FighterState.Status.KO:
+		_draw_boss_mark(f, feet)
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
@@ -988,8 +1030,14 @@ func _draw_barrier_shell(i: int, f: FighterState, feet: Vector2) -> void:
 	for k in 25:
 		var a := TAU * k / 24.0
 		pts.append(center + Vector2(cos(a) * radii.x, sin(a) * radii.y))
-	draw_colored_polygon(pts, Color(STYLE.barrier, alpha))
-	draw_polyline(pts, Color(rim, 0.35 + 0.5 * flash), 1.5 + flash)
+	# A thin rim with a faint fill that fades toward the middle (review 2026-11-06:
+	# the full shell washed out the body inside it).
+	var hollow := Color(STYLE.barrier, alpha * SHELL_CENTER)
+	var edge := Color(STYLE.barrier, alpha)
+	for k in 24:
+		draw_primitive(PackedVector2Array([center, pts[k], pts[k + 1]]), PackedColorArray([hollow, edge, edge]),
+			PackedVector2Array())
+	draw_polyline(pts, Color(rim, 0.5 + 0.4 * flash), 2.0 + flash)
 	# Cracks grow as the Barrier is spent, always in the same places.
 	var cracks := int(ceil((1.0 - left) * SHELL_MAX_CRACKS))
 	for k in mini(cracks, SHELL_MAX_CRACKS):
@@ -1243,8 +1291,8 @@ func _draw_bursts() -> void:
 		var ground := to_screen(bu.pos)
 		var radius: float = bu.radius * (0.35 + 0.65 * minf(t * 2.0, 1.0))
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-		_facet(Vector2.ZERO, radius, Color(bu.colors[0], 0.35 * alpha))
-		_facet(Vector2.ZERO, radius * 0.6, Color(bu.colors[1], 0.5 * alpha))
+		_floor_wash(radius, Color(bu.colors[0], 0.35 * alpha))
+		_floor_wash(radius * 0.6, Color(bu.colors[1], 0.5 * alpha))
 		_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(STYLE.ink, 0.6 * alpha), 6.0)
 		_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(bu.colors[1], alpha), 3.0)
 		draw_set_transform(Vector2.ZERO)
@@ -1275,7 +1323,7 @@ func _draw_heal_waves() -> void:
 			continue
 		var radius: float = hw.radius * (0.25 + 0.75 * minf(t * 2.5, 1.0))
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-		_facet(Vector2.ZERO, radius, Color(colors[0], 0.18 * alpha))
+		_floor_wash(radius, Color(colors[0], 0.18 * alpha))
 		_arc(Vector2.ZERO, radius, 0.0, TAU, 0, Color(STYLE.ink, 0.5 * alpha), 6.0)
 		_arc(Vector2.ZERO, radius, 0.0, TAU, 0, Color(colors[1], alpha), 3.0)
 		_arc(Vector2.ZERO, radius * 0.7, 0.0, TAU, 0, Color(colors[1], 0.4 * alpha), 2.0)
@@ -1292,6 +1340,29 @@ func _draw_heal_cross(at: Vector2, size: float, color: Color) -> void:
 	draw_line(at - Vector2(size * 0.7, 0), at + Vector2(size * 0.7, 0), Color(STYLE.ink, 0.5 * color.a), 4.0)
 	draw_line(at - Vector2(0, size), at + Vector2(0, size), color, 2.0)
 	draw_line(at - Vector2(size * 0.7, 0), at + Vector2(size * 0.7, 0), color, 2.0)
+
+
+## Every boss stands on a crown of light (review 2026-11-06: Snaggle and Gutrot
+## read as ordinary goblins): a dark crimson wash on the floor, a ring and
+## BOSS_MARK_TEETH spikes pointing out like a crown's, slowly turning. View only,
+## so the boss's size and reach stay its data's.
+func _draw_boss_mark(f: FighterState, feet: Vector2) -> void:
+	var r := float(f.stats.radius()) * BOSS_MARK_REACH
+	var color := STYLE.health
+	var pulse := 0.75 + 0.25 * sin(sim.tick * 0.08)
+	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+	_floor_wash(r, Color(color.darkened(0.3), BOSS_MARK_ALPHA * pulse))
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.6), 5.0)
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(color, 0.85 * pulse), 2.5)
+	var turn := sim.tick * 0.01
+	for k in BOSS_MARK_TEETH:
+		var a := turn + TAU * k / BOSS_MARK_TEETH
+		var dir := Vector2(cos(a), sin(a))
+		var side := dir.orthogonal()
+		var tooth := PackedVector2Array([dir * r + side * 7.0, dir * (r + BOSS_MARK_TOOTH), dir * r - side * 7.0])
+		draw_colored_polygon(tooth, Color(STYLE.grace, 0.9 * pulse))
+		draw_polyline(PackedVector2Array([tooth[0], tooth[1], tooth[2]]), Color(STYLE.ink, 0.7), 1.5)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## The Health bar of every boss that is awake, at the top of the screen: its
@@ -1457,6 +1528,11 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	var t := clampf(float(since + 1) / a.active, 0.0, 1.0)
 	var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / fade
 	var radius := full * (0.3 + 0.7 * t)
+	if shape in [&"sweep", &"gale"]:
+		# Kicks reach little past the body: draw them at least this wide so they
+		# show around the fighter (review 2026-11-06: Leg Sweep and Hurricane Kick
+		# hid behind the legs). View only.
+		radius = maxf(radius, BODY_AREA_MIN_RADIUS * (0.6 + 0.4 * t))
 	var tick := f.action_tick
 	match shape:
 		&"quake":
@@ -1508,13 +1584,13 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 				_arc(Vector2.ZERO, radius * 0.9, from, from + 1.4, 14, Color(colors[0], alpha), 5.0)
 				_arc(Vector2.ZERO, radius * 0.9, from + 0.6, from + 1.4, 8, Color(colors[1], alpha), 2.0)
 				_arc(Vector2.ZERO, radius * 0.6, from + 0.8, from + 1.8, 10, Color(colors[0], 0.4 * alpha), 3.0)
-			_facet(Vector2.ZERO, radius, Color(colors[1], alpha * 0.1))
+			_floor_wash(radius, Color(colors[1], alpha * 0.1))
 			draw_set_transform(Vector2.ZERO)
 		&"nova":
 			# A bright burst (art revamp 2026-11-06): light rays of uneven length shoot out
 			# as tapered shards, a thin shock ring rides their tips, a flash at the center.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[0], alpha * 0.1 * (1.0 - t * 0.5)))
+			_floor_wash(radius, Color(colors[0], alpha * 0.1 * (1.0 - t * 0.5)))
 			for k in NOVA_RAYS:
 				var ang := TAU * k / NOVA_RAYS + (_hash(k, 81) - 0.5) * 0.3
 				var dir := Vector2(cos(ang), sin(ang))
@@ -1530,7 +1606,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 		&"vortex":
 			# A dark heart with arms spiraling in, pulling motes toward it.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[0], alpha * 0.15))
+			_floor_wash(radius, Color(colors[0], alpha * 0.15))
 			for k in 4:
 				var pts := PackedVector2Array()
 				for n in 13:
@@ -1546,7 +1622,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 		&"frost":
 			# Ice crystals shooting up in a ring, the floor rimed over.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[1], alpha * 0.2))
+			_floor_wash(radius, Color(colors[1], alpha * 0.2))
 			draw_set_transform(Vector2.ZERO)
 			for k in 12:
 				var ang := TAU * k / 12.0 + _hash(k, 4) * 0.3
@@ -1562,7 +1638,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 		&"flames":
 			# Fire bursting up around the edge.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[0], alpha * 0.15))
+			_floor_wash(radius, Color(colors[0], alpha * 0.15))
 			draw_set_transform(Vector2.ZERO)
 			for k in 14:
 				var ang := TAU * k / 14.0
@@ -1586,16 +1662,18 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 				var dir := Vector2(cos(ang), sin(ang))
 				var pts := PackedVector2Array([dir * radius * 0.15, dir.rotated(0.32) * radius * 0.6,
 					dir * radius, dir.rotated(-0.32) * radius * 0.6])
-				draw_colored_polygon(pts, Color(colors[0], 0.35 * alpha))
+				var heart := Color(colors[0], 0.3 * alpha)
+				var tip := Color(colors[0], 0.06 * alpha)
+				draw_polygon(pts, PackedColorArray([heart, Color(colors[0], 0.16 * alpha), tip, Color(colors[0], 0.16 * alpha)]))
 				pts.append(pts[0])
-				draw_polyline(pts, Color(colors[1], 0.7 * alpha), 1.5)
+				draw_polyline(pts, Color(colors[1], 0.35 * alpha), 1.0)
 			draw_set_transform(Vector2.ZERO)
 			_draw_motes(feet, radius, colors, alpha, tick)
 			_draw_ring(feet, radius, colors, alpha * 0.8, 3.0)
 		&"holy_light":
 			# Columns of light coming down across the area.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[1], alpha * 0.22))
+			_floor_wash(radius, Color(colors[1], alpha * 0.22))
 			draw_set_transform(Vector2.ZERO)
 			for k in 5:
 				var ang := TAU * k / 5.0 + 0.6
@@ -1623,8 +1701,8 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 				var spot := _ground(feet, Vector2(cos(ang), sin(ang)) * radius * (0.2 + 0.75 * _hash(k, 3)))
 				if fall < 1.0:
 					var rock := spot + Vector2(-160, -340) * (1.0 - fall)
-					draw_line(rock + Vector2(-60, -120) * 0.5, rock, Color(colors[0], 0.5 * alpha), 6.0)
-					_draw_rock(rock, 7.0, tick * 0.4, colors, alpha, k)
+					_draw_fire_tail(rock, Vector2(160, 340).normalized(), 7.0, 40.0, colors, tick + k)
+					_draw_rock(rock, 10.0, tick * 0.4, colors, alpha, k)
 				elif since - land < 8:
 					var boom := float(since - land) / 8.0
 					_draw_ring(spot, 10.0 + 26.0 * boom, colors, alpha * (1.0 - boom), 3.0)
@@ -1640,7 +1718,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 		&"clock":
 			# A clock face on the floor, its hands spinning backward.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[0], alpha * 0.15))
+			_floor_wash(radius, Color(colors[0], alpha * 0.15))
 			for k in 12:
 				var dir := Vector2(cos(TAU * k / 12.0), sin(TAU * k / 12.0))
 				draw_line(dir * radius * (0.8 if k % 3 == 0 else 0.88), dir * radius * 0.97, Color(colors[1], alpha), 2.5)
@@ -1694,7 +1772,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 				draw_line(base, base - Vector2(0, rise * 0.7) + sway, Color(colors[1], 0.8 * alpha), 1.5)
 			_draw_ring(feet, radius, colors, alpha, 4.0)
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[1], alpha * 0.12))
+			_floor_wash(radius, Color(colors[1], alpha * 0.12))
 			draw_set_transform(Vector2.ZERO)
 		&"gale":
 			# Wind whipped up by whirling kicks: curved gusts circling the user.
@@ -1704,14 +1782,15 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 				var lift := 10.0 + 14.0 * (k % 2)
 				var center := feet - Vector2(0, lift)
 				draw_set_transform(center, 0.0, Vector2(1.0, Y_SCALE * 0.7))
-				_arc(Vector2.ZERO, radius * (0.7 + 0.1 * k), from, from + 1.1, 12, Color(colors[0], 0.6 * alpha), 4.0)
-				_arc(Vector2.ZERO, radius * (0.7 + 0.1 * k), from + 0.5, from + 1.1, 8, Color(colors[1], 0.9 * alpha), 1.5)
+				_arc(Vector2.ZERO, radius * (0.7 + 0.1 * k), from, from + 1.1, 12, Color(STYLE.ink, 0.4 * alpha), 8.0)
+				_arc(Vector2.ZERO, radius * (0.7 + 0.1 * k), from, from + 1.1, 12, Color(colors[0], 0.75 * alpha), 6.0)
+				_arc(Vector2.ZERO, radius * (0.7 + 0.1 * k), from + 0.5, from + 1.1, 8, Color(colors[1], 0.9 * alpha), 2.0)
 				draw_set_transform(Vector2.ZERO)
 			_draw_ring(feet, radius, colors, alpha * 0.6, 2.0)
 		_:
 			_draw_ring(feet, radius, colors, alpha, 5.0)
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, radius, Color(colors[1], alpha * 0.18))
+			_floor_wash(radius, Color(colors[1], alpha * 0.18))
 			draw_set_transform(Vector2.ZERO)
 
 
@@ -1762,7 +1841,7 @@ func _draw_ring(center: Vector2, radius: float, colors: Array, alpha: float, wid
 ## A magic circle on the floor: two rings, rune ticks and a turning star.
 func _draw_rune(center: Vector2, radius: float, colors: Array, alpha: float, tick: int) -> void:
 	draw_set_transform(center, 0.0, Vector2(1.0, Y_SCALE))
-	_facet(Vector2.ZERO, radius, Color(colors[0], alpha * 0.18))
+	_floor_wash(radius, Color(colors[0], alpha * 0.18))
 	_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(STYLE.ink, 0.6 * alpha), 5.0)
 	_arc(Vector2.ZERO, radius, 0.0, TAU, 40, Color(colors[0], alpha), 3.0)
 	_arc(Vector2.ZERO, radius * 0.78, 0.0, TAU, 32, Color(colors[1], 0.8 * alpha), 1.5)
@@ -1844,7 +1923,7 @@ func _draw_aura_back(f: FighterState, feet: Vector2) -> void:
 	var breathe := 0.5 + 0.5 * sin(sim.tick * 0.12)
 	var spin := sim.tick * 0.03
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-	_facet(Vector2.ZERO, r * 1.15, Color(colors[0], 0.08 + 0.06 * breathe))
+	_floor_wash(r * 1.15, Color(colors[0], 0.08 + 0.06 * breathe))
 	# A ring of dashes turning one way, an inner ring the other way.
 	for k in 8:
 		var a := spin + TAU * k / 8.0
@@ -2375,12 +2454,19 @@ func _draw_projectiles() -> void:
 			var traveled := float(data.speed) * age / 60.0
 			_draw_ground_projectile(shape, ground, along, r, colors, age, traveled)
 			continue
+		r *= FLYING_SCALE
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-		_facet(Vector2.ZERO, r, Color(STYLE.ink, 0.4))
+		_floor_wash(r, Color(STYLE.ink, 0.45))
 		draw_set_transform(Vector2.ZERO)
+		var c := ground - Vector2(0, RIG.shoulder_height)
 		if data.motion != ProjectileData.Motion.ORBIT:
-			_draw_trail_behind(p, ground - Vector2(0, RIG.shoulder_height), along, r, colors, age)
-		_draw_flying(shape, ground - Vector2(0, RIG.shoulder_height), along, r, colors, age, data.max_hits > 1)
+			_draw_trail_behind(p, c, along, r, colors, age)
+		if LOOKS.element(p.action.id) in [&"blunt", &"slash", &"pierce"]:
+			# Steel and stone: a pale glint behind it and an ink rim, so it never
+			# melts into a brown floor.
+			_facet(c, r * 1.7, Color(STYLE.flash, STEEL_GLINT_ALPHA * 0.4))
+			_arc(c, r * 1.7, 0.0, TAU, 0, Color(STYLE.ink, 0.5), 2.0)
+		_draw_flying(shape, c, along, r, colors, age, data.max_hits > 1)
 
 
 ## Every flying projectile leaves a trail (art revamp 2026-11-06): a tapered streak
@@ -2572,15 +2658,31 @@ func _draw_flying(shape: StringName, c: Vector2, along: Vector2, r: float, color
 			draw_line(square[1], square[3], Color(colors[1], 0.6), 1.5)
 		&"tornado":
 			# A whirling funnel standing on the floor, wider at the top.
+			# A funnel of soft bands (review 2026-11-06): a see-through body
+			# that sways, wide bands of wind wrapping it, dust kicked up at the foot.
 			var base := c + Vector2(0, RIG.shoulder_height)
+			var left := PackedVector2Array()
+			var right := PackedVector2Array()
 			for k in 7:
 				var h := float(k) / 6.0
+				var mid := base - Vector2(sin(age * 0.2 + k * 0.6) * r * 0.3, h * r * 4.0)
+				var w := r * (0.35 + h * 1.1)
+				left.append(mid - Vector2(w, 0))
+				right.append(mid + Vector2(w, 0))
+			right.reverse()
+			draw_colored_polygon(left + right, Color(colors[0], 0.22))
+			for k in 4:
+				var ang := TAU * _hash(k, 41) + age * 0.08
+				var d := r * (0.6 + 0.6 * fmod(age * 0.03 + k * 0.25, 1.0))
+				_facet(_ground(base, Vector2(cos(ang), sin(ang)) * d), r * 0.45, Color(STYLE.stone_light, 0.25))
+			for k in 6:
+				var h := (float(k) + 0.5) / 6.0
 				var ring := base - Vector2(sin(age * 0.2 + k * 0.6) * r * 0.3, h * r * 4.0)
 				var w := r * (0.35 + h * 1.1)
-				var turn := age * 0.45 + k
-				draw_set_transform(ring, 0.0, Vector2(1.0, 0.35))
-				_arc(Vector2.ZERO, w, turn, turn + 4.2, 16, Color(colors[0], 0.7), 4.0)
-				_arc(Vector2.ZERO, w, turn + 1.0, turn + 3.0, 10, Color(colors[1], 0.9), 1.5)
+				var turn := age * 0.45 + k * 1.3
+				draw_set_transform(ring, 0.0, Vector2(1.0, 0.3))
+				_arc(Vector2.ZERO, w, turn, turn + 2.6, 16, Color(colors[0], 0.45), r * 0.5)
+				_arc(Vector2.ZERO, w, turn + 0.6, turn + 2.0, 10, Color(colors[1], 0.6), 1.5)
 				draw_set_transform(Vector2.ZERO)
 		&"fireball":
 			# A ball of fire with flames streaming back.
@@ -2679,15 +2781,15 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			for k in 3:
 				var off := side * (k - 1) * 5.0
 				draw_line(c + off - along * 34.0, c + off - along * 12.0, Color(colors[0], 0.5 * alpha), 3.0)
-			_draw_fist(c, along, 9.0, colors, alpha)
+			_draw_fist(c, along, 14.0, colors, alpha)
 			if since < 3:
-				_draw_star(c + along * 8.0, 12.0, 6, colors, alpha, tick)
+				_draw_star(c + along * 12.0, 18.0, 6, colors, alpha, tick)
 		&"palm":
 			var c := feet - Vector2(0, _painter_of(f).rig.shoulder_height) + along * front
 			if a.rehit_interval > 0:
 				c += side * (8.0 if tick % 2 == 0 else -8.0) + Vector2(0, -6.0 if tick % 4 < 2 else 4.0)
-			_draw_hand(c, along, 12.0, colors, alpha)
-			_arc(c + along * 6.0, 16.0 + 8.0 * t, along.angle() - 1.1, along.angle() + 1.1, 14,
+			_draw_hand(c, along, 18.0, colors, alpha)
+			_arc(c + along * 9.0, 24.0 + 12.0 * t, along.angle() - 1.1, along.angle() + 1.1, 14,
 				Color(colors[0], 0.6 * alpha), 3.0)
 		&"kick":
 			# The arc the foot sweeps, from low behind the target up through it
@@ -2703,9 +2805,9 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			_arc(center, rad, from, sweep, 16, Color(colors[0], 0.85 * alpha), 6.0)
 			_arc(center, rad, lerpf(from, sweep, 0.5), sweep, 10, Color(colors[1], alpha), 2.0)
 			var foot := center + Vector2(cos(sweep), sin(sweep)) * rad
-			_facet(foot, 5.0, Color(colors[1], alpha))
+			_facet(foot, 8.0, Color(colors[1], alpha))
 			if since < 3:
-				_draw_star(foot, 12.0, 6, colors, alpha, tick)
+				_draw_star(foot, 18.0, 6, colors, alpha, tick)
 		&"knee":
 			# A short rising arc and an upward burst where the knee lands.
 			var c := feet - Vector2(0, RIG.hip_height + 10) + along * front * 0.8
@@ -2713,13 +2815,26 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			for k in 4:
 				var up := Vector2(sin(k - 1.5) * 0.5, -1.0).normalized()
 				draw_line(c + up * 10.0, c + up * (18.0 + 10.0 * t), Color(colors[1], alpha), 2.0)
-			_draw_star(c, 10.0 + 6.0 * t, 5, colors, alpha, tick)
+			_draw_star(c, 15.0 + 9.0 * t, 5, colors, alpha, tick)
 		&"crash":
 			# A heavy impact right in front: a burst star and a shock ring.
 			var c := feet - Vector2(0, RIG.neck_height - 4) + along * front * 0.7
-			_facet(c, 18.0 + 14.0 * t, Color(colors[0], 0.25 * alpha))
-			_draw_star(c, 12.0 + 10.0 * t, 7, colors, alpha, tick)
-			_arc(c, 20.0 + 18.0 * t, 0.0, TAU, 24, Color(colors[1], 0.6 * alpha), 2.5)
+			_facet(c, 27.0 + 21.0 * t, Color(colors[0], 0.25 * alpha))
+			_draw_star(c, 18.0 + 15.0 * t, 7, colors, alpha, tick)
+			_arc(c, 30.0 + 27.0 * t, 0.0, TAU, 24, Color(colors[1], 0.6 * alpha), 2.5)
+		&"crescent":
+			# A great crescent of light cut through the target (Final Judgment had
+			# no drawing at all until the review of 2026-11-06): a wide arc sweeping
+			# across the front, an ink edge, a bright core and a flash at its middle.
+			var c := feet - Vector2(0, RIG.hip_height + 14.0)
+			var rad := front * 1.1
+			var mid_ang := along.angle()
+			var open := 1.3 * (0.4 + 0.6 * t)
+			_arc(c, rad, mid_ang - open, mid_ang + open, 20, Color(STYLE.ink, 0.5 * alpha), 14.0)
+			_arc(c, rad, mid_ang - open, mid_ang + open, 20, Color(colors[0], 0.85 * alpha), 10.0)
+			_arc(c, rad, mid_ang - open * 0.7, mid_ang + open * 0.7, 14, Color(colors[1], alpha), 4.0)
+			_arc(c, rad * 0.8, mid_ang - open * 0.8, mid_ang + open * 0.8, 14, Color(colors[0], 0.4 * alpha), 4.0)
+			_draw_star(c + along * rad, 20.0 + 10.0 * t, 8, colors, alpha, tick)
 		&"sigil":
 			# A rune flaring where the hit lands: a turning square sigil in a
 			# ring that opens out, a flash at its heart.
@@ -2775,6 +2890,15 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 			if since < 3:
 				_draw_star(from + along * (front - float(f.stats.radius())), 10.0 + 6.0 * t, 6, colors,
 					alpha, tick)
+
+	# Every body hit lands with the same impact (review 2026-11-06: the flashes
+	# were tiny): a white flash where it hits and a shockwave on the floor.
+	if since < MELEE_IMPACT_FRAMES and shape in MELEE_IMPACT_SHAPES:
+		var u := float(since) / MELEE_IMPACT_FRAMES
+		var spot := feet + along * front * 0.8
+		_draw_ring(spot, MELEE_SHOCK_RADIUS * (0.3 + 0.7 * u), colors, 0.8 * (1.0 - u), 3.0)
+		_facet(spot - Vector2(0, RIG.hip_height + 10.0), MELEE_FLASH_RADIUS * (1.0 - 0.5 * u),
+			Color(STYLE.flash, 0.55 * (1.0 - u)))
 
 
 ## A cartoon fist pointing along `along`, `r` px across.
@@ -2961,7 +3085,7 @@ func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, a
 		&"arrow_rain":
 			# Arrows falling all over the spot, more stuck in the floor.
 			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, r * 1.2, Color(STYLE.ink, 0.25 * alpha))
+			_floor_wash(r * 1.2, Color(STYLE.ink, 0.25 * alpha))
 			draw_set_transform(Vector2.ZERO)
 			var count := 4 + int(r / 6.0)
 			for k in count:
@@ -2978,8 +3102,7 @@ func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, a
 			if age < 8:
 				var fall := float(age + 1) / 8.0
 				var rock := ground + Vector2(-180, -380) * (1.0 - fall)
-				draw_line(rock + Vector2(-90, -190), rock, Color(colors[0], 0.5), r * 0.8)
-				draw_line(rock + Vector2(-45, -95), rock, Color(colors[1], 0.7), r * 0.3)
+				_draw_fire_tail(rock, Vector2(180, 380).normalized(), r * 0.6, r * 3.2, colors, age)
 				_draw_rock(rock, r * 0.6, age * 0.4, colors, 1.0, 3)
 			else:
 				for k in 8:
@@ -2988,7 +3111,7 @@ func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, a
 					_draw_flame(base, r * 0.45, colors, alpha, k)
 			_draw_ring(ground, r * (0.6 + 0.6 * grow), colors, alpha, 4.0)
 			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, r, Color(colors[0], 0.25 * alpha))
+			_floor_wash(r, Color(colors[0], 0.25 * alpha))
 			draw_set_transform(Vector2.ZERO)
 		&"lightning":
 			# Bolts hammering down onto the spot.
@@ -3000,7 +3123,7 @@ func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, a
 		&"flames":
 			# Fire licking up from the spot.
 			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, r * 1.1, Color(colors[0], 0.12 * alpha))
+			_floor_wash(r * 1.1, Color(colors[0], 0.12 * alpha))
 			draw_set_transform(Vector2.ZERO)
 			# A big fire is more flames, not bigger ones (FLAME_MAX), spread over its area.
 			var count := clampi(int(r * r / FLAME_AREA_PER), 7, FLAME_MOST)
@@ -3032,7 +3155,7 @@ func _draw_strike(shape: StringName, ground: Vector2, r: float, colors: Array, a
 		_:
 			# A column of light coming down onto the spot.
 			draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-			_facet(Vector2.ZERO, r * 1.3, Color(colors[0], 0.35 * alpha))
+			_floor_wash(r * 1.3, Color(colors[0], 0.35 * alpha))
 			draw_set_transform(Vector2.ZERO)
 			_draw_column(ground, r, colors, alpha)
 			_draw_motes(ground, r, colors, alpha, age)
@@ -3131,9 +3254,44 @@ func _draw_rock(center: Vector2, r: float, spin: float, colors: Array, alpha: fl
 	for k in 8:
 		var ang := spin + TAU * k / 8.0
 		pts.append(center + Vector2(cos(ang), sin(ang)) * r * (0.75 + 0.3 * _hash(seed, k)))
-	_inked(pts, Color(STYLE.stone_light.lerp(colors[0], 0.35), alpha), 2.0)
+	var body := STYLE.stone_light.lerp(colors[0], 0.35)
+	_inked(pts, Color(body, alpha), 2.0)
+	# Faceted (review 2026-11-06): a lit face toward the top left and a shaded
+	# face toward the bottom right, so the rock reads as a solid lump, not a blob.
+	var top := 0
+	var low := 0
+	for k in pts.size():
+		if pts[k].y + pts[k].x < pts[top].y + pts[top].x:
+			top = k
+		if pts[k].y + pts[k].x > pts[low].y + pts[low].x:
+			low = k
+	var n := pts.size()
+	draw_colored_polygon(PackedVector2Array([center, pts[(top + n - 1) % n], pts[top], pts[(top + 1) % n]]),
+		Color(body.lightened(0.35), alpha))
+	draw_colored_polygon(PackedVector2Array([center, pts[(low + n - 1) % n], pts[low], pts[(low + 1) % n]]),
+		Color(body.darkened(0.4), alpha))
 	draw_line(center + Vector2(cos(spin), sin(spin)) * r * 0.5, center - Vector2(cos(spin + 0.6),
 		sin(spin + 0.6)) * r * 0.3, Color(STYLE.ink, 0.6 * alpha), 1.5)
+
+
+## A tail of fire streaming behind a burning thing at `head` that travels along
+## `along`: three tapered layers from the dark outer flame to a pale core,
+## flickering. Used by the falling meteor (review 2026-11-06).
+func _draw_fire_tail(head: Vector2, along: Vector2, width: float, length: float, colors: Array, age: int) -> void:
+	var side := along.orthogonal()
+	for layer in 3:
+		var w := width * (1.2 - layer * 0.35)
+		var l := length * (1.0 - layer * 0.25) * (0.9 + 0.1 * sin(age * 0.9 + layer))
+		var pts := PackedVector2Array([head + side * w])
+		for k in range(1, 5):
+			var u := k / 4.0
+			pts.append(head - along * l * u + side * w * (1.0 - u) * (0.8 + 0.3 * sin(age * 0.7 + k + layer)))
+		for k in range(4, 0, -1):
+			var u := k / 4.0
+			pts.append(head - along * l * u - side * w * (1.0 - u) * (0.8 + 0.3 * cos(age * 0.6 + k + layer)))
+		pts.append(head - side * w)
+		var col: Color = [Color(colors[0].darkened(0.2), 0.55), Color(colors[0], 0.75), Color(colors[1], 0.85)][layer]
+		draw_colored_polygon(pts, col)
 
 ## The Skills bar along the bottom edge: a slot per Special and the Super,
 ## with its input and cost, lit when usable now, dimmed when a
@@ -3244,7 +3402,7 @@ func _draw_sky_strikes() -> void:
 		var colors: Array = st.colors
 		var r: float = st.radius
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-		_facet(Vector2.ZERO, r * 1.3, Color(colors[0], 0.35 * alpha))
+		_floor_wash(r * 1.3, Color(colors[0], 0.35 * alpha))
 		draw_set_transform(Vector2.ZERO)
 		match st.shape:
 			&"pillar":
@@ -3695,8 +3853,24 @@ func _facet(c: Vector2, r: float, color: Color) -> void:
 			PackedVector2Array())
 
 
+## A zone on the floor as a faint wash: clear-ish in the middle, a little stronger at the
+## rim, no hard edge (art bible rule 7). Call it inside a Y_SCALE transform at the center.
+func _floor_wash(radius: float, color: Color) -> void:
+	var sides := int(clampf(radius / FACET_RING_SPAN, FACET_RING_SIDES, FACET_RING_MAX_SIDES))
+	var mid := Color(color, color.a * WASH_CENTER)
+	var rim := Color(color, color.a * WASH_RIM)
+	for k in sides:
+		var a0 := TAU * k / sides
+		var a1 := TAU * (k + 1) / sides
+		draw_primitive(PackedVector2Array([Vector2.ZERO, Vector2(cos(a0), sin(a0)) * radius, Vector2(cos(a1), sin(a1)) * radius]),
+			PackedColorArray([mid, rim, rim]), PackedVector2Array())
+
+
 ## draw_arc with straight facets: about ten sides to a full turn, so rings
 ## and swooshes read as cut, not smooth.
 func _arc(c: Vector2, r: float, from: float, to: float, _points: int, color: Color, width := -1.0) -> void:
-	var points := maxi(2, int(ceil(absf(to - from) / (TAU / FACET_RING_SIDES))) + 1)
+	# Small rings stay cut in about ten sides; big floor rings get more sides, so a
+	# Skill's zone reads as a circle on the floor, not a plate (review 2026-11-06).
+	var sides := clampf(r / FACET_RING_SPAN, FACET_RING_SIDES, FACET_RING_MAX_SIDES)
+	var points := maxi(2, int(ceil(absf(to - from) / (TAU / sides))) + 1)
 	draw_arc(c, r, from, to, points, color, width)

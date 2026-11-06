@@ -264,7 +264,7 @@ func test_axe_throw_flies_and_scales_as_ranged() -> void:
 	_check(_hits(events) == 1, "the thrown axe hits 200 px away")
 	_check(sim.fighters[1].health() == sim.fighters[1].stats.max_health - AXE.attack_damage(AXE.heavy_attack),
 		"for 150% of the axe")
-	var far := _sim(AXE, null, 400)
+	var far := _sim(AXE, null, 400 + AXE.projectile_offset)
 	_check(_hits(_run(far, 90, {0: [_input("heavy"), null]})) == 0, "but not 400 px away (320 px range)")
 
 

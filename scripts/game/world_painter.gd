@@ -22,8 +22,15 @@ const GROUND_EDGE_STEPS := 6
 const GROUND_SWELL := 5.0
 ## Half the width of a trodden path, px (it wanders 75% to 125%).
 const PATH_WIDTH := 15.0
+## The outpost's square: the roads stop at its edge instead of meeting at one point
+## like a wheel's spokes (director pass 2026-11-06), its radius in world pixels.
+const OUTPOST_SQUARE := 150.0
+## The Great Midden's dressing: this many heaps, rocks and bones strewn over it,
+## none closer than MIDDEN_CLEAR to its middle (dressing only, no walls).
+const MIDDEN_PIECES := 180
+const MIDDEN_CLEAR := 260.0
 const GROUND_ORDER: Array[StringName] = [&"water", &"mud", &"midden", &"rocks", &"reeds", &"moss"]
-const GROUND_VARIANTS := {&"moss": 8, &"reeds": 2, &"mud": 4, &"water": 2, &"rocks": 3, &"midden": 3}
+const GROUND_VARIANTS := {&"moss": 8, &"reeds": 2, &"mud": 8, &"water": 2, &"rocks": 6, &"midden": 6}
 
 var map: WorldMap
 var region: WorldRegion
@@ -114,7 +121,12 @@ func _kind_at(x: int, y: int) -> StringName:
 func _ground_tex(kind: StringName, x: int, y: int) -> Texture2D:
 	var key: StringName = kind if GROUND_VARIANTS.has(kind) else &"mud"
 	var count: int = GROUND_VARIANTS[key]
-	return TerrainArt.texture("ground_%s_%d" % [key, absi(x * 83492791 ^ y * 38299673) % count])
+	# The hash's low bits follow x's and y's (a product's parity is its factor's), so a
+	# variant from them repeated every few cells in rows (director pass 2026-11-06:
+	# mud showed stripes): take higher, well mixed bits.
+	var h := (x * 83492791) ^ (y * 38299673)
+	h = (h ^ (h >> 13)) * 1274126177
+	return TerrainArt.texture("ground_%s_%d" % [key, absi(h >> 16) % count])
 
 
 ## The kind's color, lighter or darker in broad soft swells (value noise over
@@ -190,10 +202,28 @@ func _bubble(canvas: CanvasItem, rect: Rect2, x: int, y: int) -> void:
 ## Trodden paths: pale earth strips from the outpost to every camp and landmark.
 func _draw_paths(canvas: CanvasItem) -> void:
 	var col := c(&"moss").lerp(c(&"hide").lightened(0.1), 0.55)
+	# The outpost's square: a trodden round of the paths' color with a worn rim.
+	var sq := at(Vector2(map.waypoint))
+	if _vis(sq, OUTPOST_SQUARE + 40.0):
+		canvas.draw_set_transform(sq, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		var rim := PackedVector2Array()
+		for k in 20:
+			var a := TAU * k / 20.0
+			rim.append(Vector2(cos(a), sin(a)) * OUTPOST_SQUARE * (0.94 + 0.08 * sin(k * 2.3)))
+		canvas.draw_colored_polygon(rim, col)
+		rim.append(rim[0])
+		canvas.draw_polyline(rim, Color(col.darkened(0.3), 0.6), 3.0)
+		canvas.draw_set_transform(Vector2.ZERO)
 	for p in [map.mast, map.crypt_gate, map.region_gate]:
-		_path(canvas, map.waypoint, p, col)
+		_path(canvas, _square_edge(p), p, col)
 	for camp in map.camps:
-		_path(canvas, map.waypoint, camp.center, col)
+		_path(canvas, _square_edge(camp.center), camp.center, col)
+
+
+## Where the road toward `to` leaves the outpost's square.
+func _square_edge(to: Vector2i) -> Vector2i:
+	var dir := Vector2(to - map.waypoint).normalized()
+	return map.waypoint + Vector2i(dir * OUTPOST_SQUARE * 0.9)
 
 
 func _path(canvas: CanvasItem, a: Vector2i, b: Vector2i, col: Color) -> void:
@@ -251,6 +281,8 @@ func props() -> Array[Dictionary]:
 		var pos: Vector2i = m[1]
 		var kind: StringName = m[0]
 		out.append({"y": (pos.y + 30) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_landmark(canvas, kind, pos)})
+	if map.arena:
+		out.append_array(_midden_edge())
 	if alive != null:
 		out.append_array(alive.props(self))
 		out.append({"y": 1 << 30, "draw": func(canvas): alive.draw_air(canvas, self)})
@@ -526,18 +558,27 @@ func _draw_landmark(canvas: CanvasItem, kind: StringName, pos: Vector2i) -> void
 			_box(canvas, s + Vector2(0, -148), 44.0, 8.0, 12.0, c(&"wood"), c(&"wood_dark"))
 			_fire(canvas, s + Vector2(0, -160), 3, 1.2)
 		&"spring":
-			_ellipse(canvas, s, 130.0, 66.0, c(&"rocks").darkened(0.1))
-			_ellipse(canvas, s, 112.0, 54.0, c(&"water").lightened(0.15 + 0.05 * sin(tick_now * 0.05)), false)
+			# A pond (director pass 2026-11-06): a soft dark shore, the water with a
+			# lighter middle, faceted rocks round the rim (the back ones under the
+			# water's edge, the front ones over it) and reeds.
+			for k in 6:
+				_spring_rock(canvas, s, k, true)
+			_ellipse(canvas, s, 134.0, 68.0, Color(c(&"mud").darkened(0.35), 0.8), false)
+			_ellipse(canvas, s, 118.0, 58.0, c(&"water"), false)
+			_ellipse(canvas, s + Vector2(-10, -4), 80.0, 36.0, c(&"water").lightened(0.12 + 0.05 * sin(tick_now * 0.05)), false)
 			for i in 3:
 				var t := float((tick_now + i * 50) % 150) / 150.0
 				_ellipse(canvas, s + Vector2((i - 1) * 40.0 + sin(t * 5.0) * 8.0, -t * 90.0), 10.0 + t * 12.0, 6.0 + t * 8.0, Color(c(&"bone"), 0.3 * (1.0 - t)), false)
-			for i in 5:
-				var a := i * 1.3
-				_poly(canvas, [s + Vector2(cos(a) * 128.0 - 8.0, sin(a) * 62.0), s + Vector2(cos(a) * 128.0 + 8.0, sin(a) * 62.0),
-					s + Vector2(cos(a) * 128.0, sin(a) * 62.0 - 14.0)], c(&"rocks"))
+			for k in 6:
+				_spring_rock(canvas, s, k, false)
+			for k in 3:
+				TerrainArt.draw_prop(canvas, "prop_weeds", s + Vector2(-150.0 + k * 14.0, 10.0 - k * 6.0), c(&"reeds"), Vector2.ONE * 2.0)
 		&"crypt":
-			_shadow(canvas, s, 100.0)
-			_box(canvas, s, 160.0, 110.0, 30.0, c(&"stone").darkened(0.15), c(&"stone"))
+			# A mouth in a hump of faceted rock (director pass 2026-11-06: was a grey box):
+			# the dark way down, the rock round it, bones and skulls on stakes.
+			_shadow(canvas, s, 120.0)
+			_poly(canvas, [s + Vector2(-40, 4), s + Vector2(40, 4), s + Vector2(36, -60), s + Vector2(0, -86), s + Vector2(-36, -60)], c(&"ink"))
+			TerrainArt.draw_prop(canvas, "prop_cave_mouth", s + Vector2(0, 14), c(&"stone"), Vector2.ONE * 1.7)
 			_poly(canvas, [s + Vector2(-32, 0), s + Vector2(32, 0), s + Vector2(32, -56), s + Vector2(0, -78), s + Vector2(-32, -56)], c(&"ink"))
 			for i in 7:
 				var x := -26.0 + i * 8.7
@@ -561,11 +602,25 @@ func _draw_landmark(canvas: CanvasItem, kind: StringName, pos: Vector2i) -> void
 					_box(canvas, s + Vector2(-40 + i * 20.0, 0), 14.0, 116.0, 6.0, c(&"iron"), c(&"iron").lightened(0.1))
 			_poly(canvas, [s + Vector2(-96, -128), s + Vector2(96, -128), s + Vector2(80, -150), s + Vector2(-80, -150)], c(&"gold").darkened(0.25))
 		&"gate":
+			# Two pairs of lashed stakes with rocks at their feet (director pass
+			# 2026-11-06: was a lone flat frame), a beam over them, a smoke flag.
+			_shadow(canvas, s, 110.0)
 			for sx in [-1.0, 1.0]:
-				_poly(canvas, [s + Vector2(sx * 70.0 - 9, 0), s + Vector2(sx * 70.0 + 9, 0), s + Vector2(sx * 78.0 + 6, -120), s + Vector2(sx * 78.0 - 6, -120)], c(&"wood_dark"))
+				TerrainArt.draw_prop(canvas, "prop_stake_post", s + Vector2(sx * 92.0, -6.0), c(&"wood_dark"), Vector2.ONE * 1.6)
+				TerrainArt.draw_prop(canvas, "prop_stake_post", s + Vector2(sx * 72.0, 4.0), c(&"wood"), Vector2.ONE * 2.0)
+				TerrainArt.draw_prop(canvas, "prop_boulder_1", s + Vector2(sx * 98.0, 12.0), c(&"rocks"), Vector2.ONE * 1.4)
 			_poly(canvas, [s + Vector2(-90, -112), s + Vector2(90, -124), s + Vector2(90, -106), s + Vector2(-90, -96)], c(&"wood"))
 			_poly(canvas, [s + Vector2(-70, -62), s + Vector2(70, -68), s + Vector2(70, -54), s + Vector2(-70, -48)], c(&"wood").darkened(0.1))
 			_flag(canvas, s + Vector2(0, -124), 9, c(&"smoke").darkened(0.3))
+
+
+## One of the pond's rim rocks: the back half (`back`) is drawn before the water,
+## the front half after it.
+func _spring_rock(canvas: CanvasItem, s: Vector2, k: int, back: bool) -> void:
+	var a := (PI + TAU * (k + 0.5) / 12.0) if back else (TAU * (k + 0.5) / 12.0)
+	var p := s + Vector2(cos(a) * 130.0, sin(a) * 64.0)
+	var key := "prop_boulder_0" if k % 2 == 0 else "prop_boulder_1"
+	TerrainArt.draw_prop(canvas, key, p, c(&"rocks").darkened(0.05 * (k % 3)), Vector2.ONE * (1.2 + 0.3 * float(k % 3)))
 
 
 # --- The field bosses' yards ---
@@ -679,6 +734,43 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 
 
 # --- The Great Midden (Skrabba's arena) ---
+
+## Heaps of junk, rocks and bones strewn over the Great Midden (director pass
+## 2026-11-06: the arena was an empty sea of mud): big pieces toward the edge,
+## small bones and scuffs nearer the middle, the boss's ground kept clear.
+## Dressing only: nothing blocks.
+func _midden_edge() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for camp in map.camps:
+		if not camp.has("boss"):
+			continue
+		var center := Vector2(camp.center)
+		var half := float(map.half_px) * 0.95
+		for k in MIDDEN_PIECES:
+			var spot := center + Vector2(_unit(k, 1) * 2.0 - 1.0, _unit(k, 2) * 2.0 - 1.0) * half
+			var out_share := maxf(absf(spot.x - center.x), absf(spot.y - center.y)) / half
+			if spot.distance_to(center) < MIDDEN_CLEAR:
+				continue
+			var big := out_share > 0.6
+			var keys: Array = ["prop_junk_heap", "prop_boulder_0", "prop_junk_heap", "prop_boulder_1"] if big \
+				else ["prop_bone_pile", "prop_bones", "prop_scuff_0", "prop_rubble", "prop_scuff_1"]
+			var key: String = keys[k % keys.size()]
+			var color: Color = c(&"bone") if key.begins_with("prop_bone") else (c(&"rocks") if key.begins_with("prop_boulder") \
+				or key == "prop_rubble" else c(&"midden"))
+			var size := (1.5 if big else 1.1) + 0.5 * _unit(k, 3)
+			out.append({"y": int(spot.y) * CombatSim.UNITS_PER_PX, "draw": func(canvas):
+				var s := at(spot)
+				if _vis(s, 120.0):
+					if big:
+						_shadow(canvas, s, 30.0 * size)
+					TerrainArt.draw_prop(canvas, key, s, color, Vector2.ONE * size)})
+	return out
+
+
+## A steady number in [0, 1) for a pair of ints.
+static func _unit(a: int, b: int) -> float:
+	return fposmod(sin(float(a * 127 + b * 311) + 0.5) * 43758.5453, 1.0)
+
 
 func _ground_ellipse(canvas: CanvasItem, world: Vector2i, rx: float, fill: Color, line := Color(0, 0, 0, 0), width := 3.0) -> void:
 	var s := at(Vector2(world))

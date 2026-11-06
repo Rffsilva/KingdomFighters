@@ -75,6 +75,11 @@ MODEL_PROPS = {
     "prop_well_ring": (lambda: props.well_ring(), (114, 88), (57, 58)),
     "prop_weapon_rack": (lambda: props.weapon_rack(), (64, 76), (32, 70)),
     "prop_armor_stand": (lambda: props.armor_stand(), (38, 76), (19, 70)),
+    "prop_boulder_0": (lambda: props.boulder(3), (44, 34), (22, 24)),
+    "prop_boulder_1": (lambda: props.boulder(8, 11.0), (36, 28), (18, 20)),
+    "prop_stake_post": (lambda: props.stake_post(), (16, 66), (8, 62)),
+    "prop_junk_heap": (lambda: props.junk_heap(), (64, 56), (32, 38)),
+    "prop_cave_mouth": (lambda: props.cave_mouth(), (150, 100), (75, 70)),
 }
 
 
@@ -95,6 +100,9 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for s in range(8):
         flat(terrain.floor_tile(s * 7 + 1), 64, 64, "floor_%d" % s)
+    for style, build in (("plank", terrain.floor_plank), ("cobble", terrain.floor_cobble), ("slab", terrain.floor_slab)):
+        for s in range(4):
+            flat(build(s * 11 + 5), 64, 64, "floor_%s_%d" % (style, s))
     for s in range(2):
         flat(terrain.wall_face(s * 5 + 3), 64, 22, "wall_face_%d" % s)
         flat(terrain.cap_tile(s * 5 + 2), 64, 64, "cap_%d" % s)

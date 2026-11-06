@@ -20,6 +20,7 @@ damage = 19
 requirement = 15
 tier = 2
 display_name = "Colosseum Halberd"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 melee = true
 ranged = true

@@ -21,6 +21,7 @@ requirement = 3
 tier = 1
 family = &"elderthorn_spear"
 display_name = "Sharpened Branch"
+projectile_offset = 60
 scaling = SubResource("StatScaling_melee")
 melee = true
 magic = true

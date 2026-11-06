@@ -11,6 +11,8 @@ const DIR_BITS := 4
 const PICK_BITS := 2
 ## Four more after them: the Combat options mask (AutoFlags).
 const AUTO_BITS := 4
+## One more after them: the Quartermaster's restock (Open World), a press like the buttons.
+const RESTOCK_BIT := DIR_BITS + 9 + PICK_BITS + AUTO_BITS
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4
 
@@ -24,6 +26,8 @@ static func pack(input: SimInput) -> int:
 			v |= 1 << (DIR_BITS + i)
 	v |= (clampi(input.pick, 0, 3)) << (DIR_BITS + BUTTONS.size())
 	v |= (input.auto_flags & AutoFlags.ALL) << (DIR_BITS + BUTTONS.size() + PICK_BITS)
+	if input.restock:
+		v |= 1 << RESTOCK_BIT
 	return v
 
 
@@ -34,6 +38,7 @@ static func unpack(v: int) -> SimInput:
 		input.set(BUTTONS[i], (v >> (DIR_BITS + i)) & 1 == 1)
 	input.pick = (v >> (DIR_BITS + BUTTONS.size())) & 3
 	input.auto_flags = (v >> (DIR_BITS + BUTTONS.size() + PICK_BITS)) & AutoFlags.ALL
+	input.restock = (v >> RESTOCK_BIT) & 1 == 1
 	return input
 
 

@@ -21,6 +21,7 @@ requirement = 45
 tier = 4
 family = &"dawnbreaker"
 display_name = "Falling Star"
+projectile_offset = 60
 two_handed = true
 scaling = SubResource("StatScaling_1")
 melee = true

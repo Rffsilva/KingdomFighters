@@ -351,6 +351,18 @@ attack_motions = {
 &"bone_bow_light": "bow_shot",
 &"bone_bow_medium": "bow_aimed",
 &"bone_bow_heavy": "bow_power",
+&"orc_hornbow_light": "bow_shot",
+&"orc_hornbow_medium": "bow_aimed",
+&"orc_hornbow_heavy": "bow_power",
+&"troll_stakebow_light": "bow_shot",
+&"troll_stakebow_medium": "bow_aimed",
+&"troll_stakebow_heavy": "bow_power",
+&"demon_hellbow_light": "bow_shot",
+&"demon_hellbow_medium": "bow_aimed",
+&"demon_hellbow_heavy": "bow_power",
+&"drake_recurve_light": "bow_shot",
+&"drake_recurve_medium": "bow_aimed",
+&"drake_recurve_heavy": "bow_power",
 &"dummy_strike": "chop",
 &"fireball": "beam",
 &"lightning_dash": "dash",
@@ -1438,7 +1450,7 @@ guard_hold_of = {
 bow_string_of = {
 &"stormfeather_longbow": Color(0.75, 0.91, 1, 1)
 }
-off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow", &"bone_bow"])
+off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow", &"bone_bow", &"orc_hornbow", &"troll_stakebow", &"demon_hellbow", &"drake_recurve"])
 books = {
 &"codex_of_ages": {"anchor": Vector2(0.5, 0.85), "guard": Vector3(0.75, 0.3, 0.05), "both_hands": true, "turns": true},
 &"litany_scroll": {"anchor": Vector2(0.5, 0.19), "guard": Vector3(0.75, 0.25, 0.2)},

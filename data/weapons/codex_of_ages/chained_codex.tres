@@ -22,6 +22,7 @@ tier = 3
 family = &"codex_of_ages"
 two_handed = true
 display_name = "Chained Codex"
+projectile_offset = 20
 scaling = SubResource("StatScaling_1")
 magic = true
 holy = true

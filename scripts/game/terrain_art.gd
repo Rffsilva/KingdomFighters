@@ -13,6 +13,9 @@ const SHADE := 0.75
 const TILE := 64.0
 const FACE_SIZE := Vector2(64.0, 22.0)
 const FLOORS := 8
+## The themed floors (floor_<style>_<n>): boards, cobbles and a big plate, this many variants each.
+const STYLE_VARIANTS := 4
+const FLOOR_STYLES: Array[StringName] = [&"plank", &"cobble", &"slab"]
 const FACES := 2
 const CAPS := 2
 ## Where the chest's footprint center lies in its sprite.
@@ -37,6 +40,9 @@ const PROP_ANCHORS := {
 	"prop_gate_arch": Vector2(84.0, 108.0), "prop_vault_door": Vector2(26.0, 26.0),
 	"prop_exit_pillar": Vector2(18.0, 178.0), "prop_exit_lintel": Vector2(50.0, 46.0),
 	"prop_round_shield": Vector2(15.0, 15.0), "prop_crossed_swords": Vector2(16.0, 16.0),
+	# The Scrapmoor's landmarks (director pass 2026-11-06).
+	"prop_boulder_0": Vector2(22.0, 24.0), "prop_boulder_1": Vector2(18.0, 20.0), "prop_stake_post": Vector2(8.0, 62.0),
+	"prop_junk_heap": Vector2(32.0, 38.0), "prop_cave_mouth": Vector2(75.0, 70.0),
 }
 ## The packed earth tiles (earth_0..1), drawn like the paving stones.
 const EARTHS := 2
@@ -59,9 +65,13 @@ static func tint(color: Color) -> Color:
 
 ## One paving stone (or its left and top part: `part` is the share of the
 ## texture's width and height drawn, for a stone cut by an edge).
-static func draw_floor(canvas: CanvasItem, rect: Rect2, variant: int, color: Color, part := Vector2.ONE) -> void:
+static func draw_floor(canvas: CanvasItem, rect: Rect2, variant: int, color: Color, part := Vector2.ONE,
+		style: StringName = &"") -> void:
 	var src := Rect2(Vector2.ZERO, Vector2(TILE, TILE) * part * 3.0)
-	canvas.draw_texture_rect_region(texture("floor_%d" % (absi(variant) % FLOORS)), rect, src, tint(color))
+	var name := "floor_%d" % (absi(variant) % FLOORS)
+	if style in FLOOR_STYLES:
+		name = "floor_%s_%d" % [style, absi(variant) % STYLE_VARIANTS]
+	canvas.draw_texture_rect_region(texture(name), rect, src, tint(color))
 
 
 ## The top of a wall over `rect`: a cap stone per `cell`, the last ones cut,

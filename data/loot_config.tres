@@ -4,12 +4,12 @@
 
 [resource]
 script = ExtResource("1_script")
-health_potion_percent = 65
+health_potion_percent = 60
 health_restore_percent = 25
 mana_restore_percent = 40
-potion_life_ticks = 1200
-potion_blink_ticks = 300
-max_floor_potions = 6
+potion_life_ticks = 1800
+potion_blink_ticks = 360
+max_floor_potions = 8
 potion_ready_ticks = 20
 potion_scatter_px = 40
 coin_scatter_px = 90

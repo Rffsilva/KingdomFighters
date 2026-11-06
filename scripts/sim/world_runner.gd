@@ -268,12 +268,6 @@ func _level_of(rank: StringName) -> int:
 ## The stats of the soldier `recipe` describes, with the drops a world camp gives.
 func stats_for(recipe: Dictionary) -> FighterStats:
 	var stats := DungeonRunner.monster_stats(theme, recipe)
-	if recipe.get("archer", false):
-		# The pack's archer: the race's bow in place of its cleaver (a bow does not spawn in dungeons, so only here).
-		for w in load(DungeonRunner.RACES_DIR % theme.race).soldier_weapons_for(recipe.rank):
-			if w.has_type(ActionData.WeaponClass.RANGED):
-				stats.weapon = w
-				break
 	var rank: StringName = recipe.rank
 	if rank != &"fighter":
 		stats.drop_coins = int(COINS.get(rank, 0))
@@ -531,6 +525,19 @@ func restock(p: int) -> void:
 	f.mana_milli = f.max_mana() * 1000
 	f.stamina_milli = f.max_stamina() * 1000
 	events.append({"type": "restock", "fighter": p})
+
+
+## Player `p` asks the Quartermaster in the sim (an online party): when they stand at him, lack something and the
+## party's coin pool holds the price, he takes it from the pool and fills them up. Returns whether he did.
+func restock_from_pool(p: int) -> bool:
+	if map.arena or not near(p, map.quartermaster, 100) or not needs_restock(p):
+		return false
+	var cost := restock_cost()
+	if sim.gold < cost:
+		return false
+	sim.gold -= cost
+	restock(p)
+	return true
 
 
 ## Bounty `i` is done and not yet claimed.

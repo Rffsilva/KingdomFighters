@@ -20,6 +20,7 @@ damage = 17
 requirement = 30
 tier = 2
 display_name = "Staff"
+projectile_offset = 55
 scaling = SubResource("StatScaling_1")
 magic = true
 two_handed = true

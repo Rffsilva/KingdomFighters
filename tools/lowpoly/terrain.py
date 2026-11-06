@@ -85,6 +85,44 @@ def floor_tile(seed, size=64.0):
     return m
 
 
+def floor_plank(seed, size=64.0):
+    """Wooden boards (the Warcamp's floor): four courses, each board its own
+    length, height and grain, joints staggered, a dark gap between them."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -3.5, "#3e3e42")
+    rows = 4
+    h = size / rows
+    for r in range(rows):
+        cut = size * (0.25 + 0.5 * _rand(seed, r, 1))
+        for k, (x0, x1) in enumerate(((0.0, cut), (cut, size))):
+            s = _hash(seed, r, k) % 997
+            m += stone_slab(x0 + 0.8, r * h + 0.8, x1 - 0.8, (r + 1) * h - 0.8, 2.0 + 1.5 * _rand(s, 2), 1.6, s,
+                            grid=2, rough=0.35)
+    return m
+
+
+def floor_cobble(seed, size=64.0):
+    """Small rough cobbles (caverns and graveyard): a 3 by 3 of stones with
+    jittered edges, each its own size and height."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -3.5, "#3a3a3e")
+    n = 3
+    xs = [0.0] + [size * (i + (_rand(seed, i, 7) - 0.5) * 0.5) / n for i in range(1, n)] + [size]
+    for j in range(n):
+        zs = [0.0] + [size * (k + (_rand(seed, k, j, 8) - 0.5) * 0.5) / n for k in range(1, n)] + [size]
+        for i in range(n):
+            s = _hash(seed, i, j) % 997
+            m += stone_slab(xs[i] + 1.0, zs[j] + 1.0, xs[i + 1] - 1.0, zs[j + 1] - 1.0, 2.5 + 2.5 * _rand(s, 5), 3.0, s,
+                            grid=2, rough=1.0)
+    return m
+
+
+def floor_slab(seed, size=64.0):
+    """One huge tilted plate (the Forge's basalt), a deep seam round it and a
+    crack through it."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -4.5, "#303034")
+    m += stone_slab(1.5, 1.5, size - 1.5, size - 1.5, 4.5 + 1.5 * _rand(seed, 1), 4.0, seed, grid=4, rough=1.6)
+    return m
+
+
 def cap_tile(seed, size=64.0):
     """The top of a wall: bigger facets, no mortar bed (the wall is one slab)."""
     return stone_slab(0.0, 0.0, size, size, 2.5, 3.0, seed + 40, grid=4, rough=1.1)
@@ -192,15 +230,19 @@ def turf_tile(seed, tufts=0.05, tall=3.0, size=64.0):
 
 
 def mud_tile(seed, size=64.0):
-    """Mud: soft heaves and hollows, a hoof print pressed in here and there."""
+    """Mud: soft heaves and hollows, a hoof print pressed in here and there.
+    Director pass 2026-11-06: big mud patches showed horizontal stripes like
+    corrugated iron (every tile's strong middle swell against its flat border
+    made a groove along each row of tiles). The swell is low now and the detail
+    is fine and uneven, so tiles blend; MUD_VARIANTS tiles break the repeat."""
     n = 12
     def height(i, j):
-        h = _smooth(seed, i, j, 3, n) * 2.2 + (_rand(seed, i, j, 4) - 0.5) * 0.3
+        h = _smooth(seed, i, j, 4, n) * 0.9 + (_rand(seed, i, j, 4) - 0.5) * 0.6
         # A hoof print or a puddle hollow here and there.
-        if _rand(seed, i, j, 8) < 0.04:
-            h -= 2.0
+        if _rand(seed, i, j, 8) < 0.05:
+            h -= 1.4
         return h
-    return _ground(seed, n, height, size)
+    return _ground(seed, n, height, size, edge=0.35)
 
 
 def water_tile(seed, size=64.0):
@@ -218,13 +260,17 @@ def rocks_tile(seed, size=64.0):
         d = 6.0 + 8.0 * _rand(s, 2)
         x = 4.0 + (size - w - 8.0) * _rand(s, 3)
         z = 4.0 + (size - d - 8.0) * _rand(s, 4)
-        m += stone_slab(x, z, x + w, z + d, 2.5 + 2.5 * _rand(s, 5), 2.0 + 1.5 * _rand(s, 6), s, grid=2, rough=0.9)
+        # Low stones (director pass 2026-11-06: tall slabs read as a honeycomb of tiles).
+        m += stone_slab(x, z, x + w, z + d, 1.2 + 1.4 * _rand(s, 5), 2.0 + 1.5 * _rand(s, 6), s, grid=2, rough=0.9)
     return m
 
 
 def midden_tile(seed, size=64.0):
     """The goblins' midden: lumpy heaped muck with bits of junk sticking out."""
-    m = _ground(seed, 12, lambda i, j: _smooth(seed, i, j, 4, 12) * 3.0 + (_rand(seed, i, j, 5) - 0.5) * 1.6, size)
+    # Low relief (director pass 2026-11-06): a strong heap in every tile made the
+    # Great Midden a grid of domes; the junk sticking out carries the look.
+    m = _ground(seed, 12, lambda i, j: _smooth(seed, i, j, 4, 12) * 1.1 + (_rand(seed, i, j, 5) - 0.5) * 0.9, size,
+        edge=0.35)
     for k in range(2 + _hash(seed, 41) % 3):
         s = _hash(seed, k, 43) % 997
         w = 5.0 + 7.0 * _rand(s, 1)
@@ -239,8 +285,8 @@ def midden_tile(seed, size=64.0):
 GROUND_TILES = {
     "moss": (lambda s: turf_tile(s), 8),
     "reeds": (lambda s: turf_tile(s, tufts=0.2, tall=5.5), 2),
-    "mud": (lambda s: mud_tile(s), 4),
+    "mud": (lambda s: mud_tile(s), 8),
     "water": (lambda s: water_tile(s), 2),
-    "rocks": (lambda s: rocks_tile(s), 3),
-    "midden": (lambda s: midden_tile(s), 3),
+    "rocks": (lambda s: rocks_tile(s), 6),
+    "midden": (lambda s: midden_tile(s), 6),
 }

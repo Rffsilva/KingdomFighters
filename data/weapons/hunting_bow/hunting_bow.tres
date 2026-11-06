@@ -19,6 +19,7 @@ id = &"hunting_bow"
 damage = 10
 requirement = 15
 display_name = "Hunting Bow"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 ranged = true
 two_handed = true

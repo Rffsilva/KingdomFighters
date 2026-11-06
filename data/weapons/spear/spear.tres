@@ -18,6 +18,7 @@ id = &"spear"
 damage = 11
 requirement = 15
 display_name = "Spear"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 melee = true
 two_handed = true

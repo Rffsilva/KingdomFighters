@@ -5,6 +5,9 @@ extends RefCounted
 ## to it (Stamina, buffer, cancels, poise). Random choices use the sim's seeded
 ## RNG, so the AI stays deterministic.
 
+## Gap an archer keeps from its target while the bow reloads, in px.
+const ARCHER_SPACING := 260
+
 enum Mode { IDLE, APPROACH, SPACING, RETREAT, ATTACK, COMBO, DEFEND, PUNISH, SUPER, FOLLOW_UP, DASH_IN }
 
 
@@ -44,7 +47,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		if f.action.kind == ActionData.Kind.DODGE:
 			var m := w.medium_attack
 			if (f.ai_dash_attack and m and sim.in_dash_attack_window(f)
-					and gap <= reach_of(m, f.stats.radius(), f.stats.size_percent()) and _affordable(sim, f, m)):
+					and gap <= reach_of(m, f.stats.radius(), f.stats.size_percent(), _tip(f)) and _affordable(sim, f, m)):
 				f.ai_dash_attack = false
 				f.ai_mode = Mode.ATTACK
 				sim.note_slot_holder(f)
@@ -94,7 +97,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			f.ai_defend_serial = t.action_serial
 			# A Super is invulnerable during SF: a reversal through the attack.
 			var close := _super(sim, f, false)
-			var reversal := close if close and gap <= reach_of(close, f.stats.radius(), f.stats.size_percent()) else _super(sim, f, true)
+			var reversal := close if close and gap <= reach_of(close, f.stats.radius(), f.stats.size_percent(), _tip(f)) else _super(sim, f, true)
 			if reversal and sim.roll_percent() < p.super_reversal_percent:
 				f.ai_mode = Mode.SUPER
 				_press(sim, input, reversal, f, toward)
@@ -134,9 +137,11 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Between attacks: keep spacing.
 	if f.ai_cooldown > 0:
 		f.ai_mode = Mode.SPACING
-		if gap < p.spacing - p.spacing_tolerance:
+		# An archer keeps its distance while the bow reloads.
+		var keep := maxi(p.spacing, ARCHER_SPACING) if f.stats.weapon != null and f.stats.weapon.archer else p.spacing
+		if gap < keep - p.spacing_tolerance:
 			input.move_dir = away
-		elif gap > p.spacing + p.spacing_tolerance:
+		elif gap > keep + p.spacing_tolerance:
 			input.move_dir = toward
 		return input
 
@@ -183,7 +188,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 			f.ai_mode = Mode.DASH_IN
 			f.ai_dash_attack = true
 		return input
-	if gap > reach_of(a, f.stats.radius(), f.stats.size_percent()) - p.reach_margin:
+	if gap > reach_of(a, f.stats.radius(), f.stats.size_percent(), _tip(f)) - p.reach_margin:
 		f.ai_mode = Mode.APPROACH
 		input.move_dir = toward
 		return input
@@ -234,10 +239,11 @@ static func _wait_for_slot(i: int, f: FighterState, input: SimInput, gap: int, t
 ## for one that fires a projectile (e.g. a Wand's heavy), how far the
 ## projectile flies, even when it also has a melee hitbox. A step-in attack
 ## (stop_in_range) adds its step.
-static func reach_of(a: ActionData, body_radius := 0, size_percent := 100) -> int:
+static func reach_of(a: ActionData, body_radius := 0, size_percent := 100, tip_px := 0) -> int:
 	if a.projectile:
 		var shot := a.projectile
-		return shot.spawn_distance + shot.radius + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
+		var tip := tip_px if shot.spawn_distance <= CombatSim.GROUND_CAST_MIN_DISTANCE else 0
+		return shot.spawn_distance + tip + shot.radius + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
 	if a.reach > 0:
 		return a.reach * size_percent / 100 + (maxi(a.move_distance, 0) if a.stop_in_range else 0)
 	if a.area_radius > 0:
@@ -245,11 +251,19 @@ static func reach_of(a: ActionData, body_radius := 0, size_percent := 100) -> in
 	return 0
 
 
+## Where the user's projectiles leave its drawn hand or weapon tip past their own spawn distance, in px.
+static func _tip(f: FighterState) -> int:
+	return f.stats.weapon.projectile_offset if f.stats.weapon else 0
+
+
 static func _start_attack(sim: CombatSim, f: FighterState, input: SimInput,
 		a: ActionData, dir: int) -> void:
 	_press(sim, input, a, f, dir)
 	f.ai_intent = null
 	f.ai_cooldown = sim.roll_range(f.stats.ai.attack_cooldown_min, f.stats.ai.attack_cooldown_max)
+	# An archer waits its bow's shot cooldown (at least 5 s) between two shots.
+	if a.projectile != null and f.stats.weapon != null and f.stats.weapon.archer:
+		f.ai_cooldown = maxi(f.ai_cooldown, f.stats.weapon.shot_cooldown_ticks)
 
 
 ## A Special that can cancel the current heavy into a combo on `t`: it deals
@@ -259,7 +273,7 @@ static func _combo_special(sim: CombatSim, f: FighterState, t: FighterState, gap
 		return null
 	var picks: Array[ActionData] = []
 	for a in f.specials():
-		if (a and (a.damage > 0 or a.damage_percent > 0) and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent())
+		if (a and (a.damage > 0 or a.damage_percent > 0) and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent(), _tip(f))
 				and sim.can_start(f, a)):
 			picks.append(a)
 	if picks.is_empty():
@@ -272,7 +286,7 @@ static func _combo_special(sim: CombatSim, f: FighterState, t: FighterState, gap
 static func _hardest_link(sim: CombatSim, f: FighterState, t: FighterState, w: WeaponData, gap: int) -> ActionData:
 	var best: ActionData = null
 	for a in [w.light_attack, w.medium_attack, w.unique_action()]:
-		if (a and a.startup < t.stun_ticks and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent())
+		if (a and a.startup < t.stun_ticks and gap <= reach_of(a, f.stats.radius(), f.stats.size_percent(), _tip(f))
 				and _affordable(sim, f, a) and (best == null or a.damage_percent > best.damage_percent)):
 			best = a
 	return best
@@ -280,7 +294,7 @@ static func _hardest_link(sim: CombatSim, f: FighterState, t: FighterState, w: W
 
 ## How far a dash-in reaches: the dodge's distance plus the medium's reach.
 static func dash_in_reach(f: FighterState, w: WeaponData) -> int:
-	return f.stats.usable_dodge().move_distance + reach_of(w.medium_attack, f.stats.radius(), f.stats.size_percent())
+	return f.stats.usable_dodge().move_distance + reach_of(w.medium_attack, f.stats.radius(), f.stats.size_percent(), _tip(f))
 
 
 ## Sets the button that starts `a`, and the direction to do it in.
@@ -440,6 +454,6 @@ static func _pick_attack(sim: CombatSim, f: FighterState, w: WeaponData, p: AiPr
 static func _fastest_in_range(sim: CombatSim, f: FighterState, w: WeaponData, gap: int) -> ActionData:
 	var best: ActionData
 	for a in _attacks(w):
-		if reach_of(a, f.stats.radius(), f.stats.size_percent()) >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
+		if reach_of(a, f.stats.radius(), f.stats.size_percent(), _tip(f)) >= gap and _affordable(sim, f, a) and (best == null or a.startup < best.startup):
 			best = a
 	return best

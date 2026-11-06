@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/weapons/troll_club/troll_club.tres" id="2_troll_club"]
 [ext_resource type="Resource" path="res://data/weapons/troll_maul/troll_maul.tres" id="3_troll_maul"]
 [ext_resource type="Resource" path="res://data/weapons/troll_treetrunk/troll_treetrunk.tres" id="4_troll_treetrunk"]
+[ext_resource type="Resource" path="res://data/weapons/troll_stakebow/troll_stakebow.tres" id="108_troll_stakebow"]
 [ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="9_weapon_script"]
 [ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="20_armor_script"]
 [ext_resource type="Resource" path="res://data/armor/soldier/races/troll_grunt_helm.tres" id="30_armor"]
@@ -35,5 +36,5 @@ carry_weight_percent = 150
 passive_name = "Regeneration"
 passive_text = "A troll regains 1% of its Health every second."
 regen_percent_per_second = 1
-soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_troll_club"), ExtResource("3_troll_maul"), ExtResource("4_troll_treetrunk")])
+soldier_weapons = Array[ExtResource("9_weapon_script")]([ExtResource("2_troll_club"), ExtResource("108_troll_stakebow"), ExtResource("3_troll_maul"), ExtResource("4_troll_treetrunk")])
 soldier_armor = Array[ExtResource("20_armor_script")]([ExtResource("30_armor"), ExtResource("31_armor"), ExtResource("32_armor"), ExtResource("33_armor"), ExtResource("34_armor"), ExtResource("35_armor"), ExtResource("36_armor"), ExtResource("37_armor"), ExtResource("38_armor"), ExtResource("39_armor"), ExtResource("40_armor"), ExtResource("41_armor")])
