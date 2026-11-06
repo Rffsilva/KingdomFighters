@@ -19,6 +19,7 @@ damage = 11
 requirement = 30
 tier = 2
 display_name = "Greatmaul"
+projectile_offset = 60
 two_handed = true
 scaling = SubResource("StatScaling_1")
 melee = true

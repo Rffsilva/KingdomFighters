@@ -20,6 +20,7 @@ requirement = 6
 tier = 1
 family = &"greatmaul"
 display_name = "Stonehead Maul"
+projectile_offset = 60
 two_handed = true
 scaling = SubResource("StatScaling_1")
 melee = true

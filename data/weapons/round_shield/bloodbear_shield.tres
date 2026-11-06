@@ -19,6 +19,7 @@ requirement = 30
 tier = 3
 family = &"round_shield"
 display_name = "Bloodbear Shield"
+projectile_offset = 50
 off_hand_kind = 1
 scaling = SubResource("StatScaling_1")
 melee = true

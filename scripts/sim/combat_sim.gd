@@ -2489,7 +2489,7 @@ func _spawn_projectiles() -> void:
 		p.damage_milli = hit_damage_milli(f, f.action, false)
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
-		p.pos = f.pos + Facing.VECTORS[f.facing] * spawn_distance_of(f.stats, data) * UNITS_PER_PX / Facing.SCALE
+		p.pos = f.pos + Facing.VECTORS[f.facing] * _spawn_px(f, data) * UNITS_PER_PX / Facing.SCALE
 		if is_ground_cast(f.action):
 			var spot := ground_cast_target(f, data.spawn_distance)
 			if spot != null:
@@ -2650,6 +2650,27 @@ static func spawn_distance_of(stats: FighterStats, data: ProjectileData) -> int:
 	if data.spawn_distance > GROUND_CAST_MIN_DISTANCE or stats.weapon == null:
 		return data.spawn_distance
 	return data.spawn_distance + stats.weapon.projectile_offset
+
+
+## How far out in front of `f` its projectile `data` appears, in px: `spawn_distance_of`, but the projectile's
+## own `spawn_distance` when a hostile body stands in the way (the tip would be past or inside it), so a
+## point blank shot never skips over its target.
+func _spawn_px(f: FighterState, data: ProjectileData) -> int:
+	var full := spawn_distance_of(f.stats, data)
+	if full == data.spawn_distance:
+		return full
+	var dir := Facing.VECTORS[f.facing]
+	for t in fighters:
+		if t == f or t.lies_dead() or t.status == FighterState.Status.KO or t.stats.replica or not hostile(f, t):
+			continue
+		var d := t.pos - f.pos
+		var along := (d.x * dir.x + d.y * dir.y) / Facing.SCALE
+		if along <= 0 or along > full * UNITS_PER_PX:
+			continue
+		var across := absi(d.x * dir.y - d.y * dir.x) / Facing.SCALE
+		if across <= (t.stats.radius() + data.radius) * UNITS_PER_PX:
+			return data.spawn_distance
+	return full
 
 
 func ground_cast_target(f: FighterState, spell_range: int) -> FighterState:

@@ -18,6 +18,7 @@ id = &"club"
 damage = 12
 requirement = 10
 display_name = "Club"
+projectile_offset = 50
 scaling = SubResource("StatScaling_1")
 melee = true
 light_attack = ExtResource("2_light")

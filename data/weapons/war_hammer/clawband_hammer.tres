@@ -20,6 +20,7 @@ requirement = 60
 tier = 3
 family = &"war_hammer"
 display_name = "Clawband Hammer"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 melee = true
 light_attack = ExtResource("2_light_attack")

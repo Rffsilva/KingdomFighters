@@ -21,6 +21,7 @@ requirement = 45
 tier = 4
 family = &"censer_flail"
 display_name = "Seraph's Censer"
+projectile_offset = 35
 scaling = SubResource("StatScaling_1")
 melee = true
 holy = true

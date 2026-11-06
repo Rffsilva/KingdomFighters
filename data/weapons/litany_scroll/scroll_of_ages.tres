@@ -21,6 +21,7 @@ requirement = 45
 tier = 4
 family = &"litany_scroll"
 display_name = "Scroll of Ages"
+projectile_offset = 30
 scaling = SubResource("StatScaling_1")
 magic = true
 holy = true

@@ -17,6 +17,7 @@ id = &"troll_club"
 damage = 11
 requirement = 0
 display_name = "Knobbed Club"
+projectile_offset = 50
 scaling = SubResource("StatScaling_1")
 melee = true
 light_attack = ExtResource("2_light")

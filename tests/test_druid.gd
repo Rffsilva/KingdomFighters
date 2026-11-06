@@ -273,7 +273,7 @@ func test_thorn_lash_reaches_far_and_pulls_in() -> void:
 	var after := sim.gap_px(sim.fighters[0], dummy)
 	_check(after <= before + THORN_LASH.push_distance + 2,
 		"the thorns drag the target in (gap %d -> %d)" % [before, after])
-	var far := _druid_sim(0, 200)
+	var far := _druid_sim(0, 200 + DRUID.weapon.projectile_offset)  # (the vine leaves the weapon tip)
 	_run(far, 40, {0: [_input("x"), null]})
 	_check(_lost(far.fighters[1]) == 0, "out of reach at 200 px")
 
@@ -284,7 +284,7 @@ func test_entangling_roots_strike_ahead_and_link_a_lash() -> void:
 	var mid := _druid_sim(0, 150)
 	_run(mid, 60, {0: [_input("b"), null]})
 	_check(_lost(mid.fighters[1]) == ROOTS.damage, "the roots catch a target 150 px away")
-	var far := _druid_sim(0, 260)
+	var far := _druid_sim(0, 260 + DRUID.weapon.projectile_offset)
 	_run(far, 80, {0: [_input("b"), null]})
 	_check(_lost(far.fighters[1]) == 0, "not one 260 px away")
 	# Rooted (hitstun 36): the Thorn Lash links.

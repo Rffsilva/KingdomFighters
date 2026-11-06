@@ -17,6 +17,7 @@ id = &"bone_halberd"
 damage = 16
 requirement = 0
 display_name = "Bone Halberd"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 melee = true
 light_attack = ExtResource("2_light_attack")

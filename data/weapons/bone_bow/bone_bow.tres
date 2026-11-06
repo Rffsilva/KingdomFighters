@@ -18,6 +18,7 @@ id = &"bone_bow"
 damage = 8
 requirement = 0
 display_name = "Bone Bow"
+projectile_offset = 55
 scaling = SubResource("StatScaling_1")
 ranged = true
 two_handed = true

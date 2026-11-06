@@ -21,6 +21,7 @@ requirement = 60
 tier = 3
 family = &"kestrel_knives"
 display_name = "Falconer's Knives"
+projectile_offset = 40
 scaling = SubResource("StatScaling_1")
 ranged = true
 two_handed = false

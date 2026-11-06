@@ -21,6 +21,7 @@ requirement = 6
 tier = 1
 family = &"galewing_recurve"
 display_name = "Poacher's Shortbow"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 ranged = true
 two_handed = true

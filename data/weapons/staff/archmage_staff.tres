@@ -21,6 +21,7 @@ requirement = 60
 tier = 3
 family = &"staff"
 display_name = "Archmage's Staff"
+projectile_offset = 55
 scaling = SubResource("StatScaling_1")
 magic = true
 two_handed = true

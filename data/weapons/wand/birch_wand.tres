@@ -21,6 +21,7 @@ requirement = 6
 tier = 1
 family = &"wand"
 display_name = "Birch Wand"
+projectile_offset = 35
 scaling = SubResource("StatScaling_1")
 magic = true
 light_attack = ExtResource("2_light_attack")

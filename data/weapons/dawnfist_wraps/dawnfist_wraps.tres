@@ -17,6 +17,7 @@ spirit = 364
 script = ExtResource("1_script")
 id = &"dawnfist_wraps"
 display_name = "Dawnfist Wraps"
+projectile_offset = 0
 damage = 19
 requirement = 15
 tier = 2

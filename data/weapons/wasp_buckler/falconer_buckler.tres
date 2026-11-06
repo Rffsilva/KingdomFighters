@@ -16,6 +16,7 @@ requirement = 30
 tier = 3
 family = &"wasp_buckler"
 display_name = "Falconer's Buckler"
+projectile_offset = 30
 scaling = SubResource("StatScaling_1")
 melee = true
 is_shield = true

@@ -282,7 +282,7 @@ func test_inscribed_ward_bursts_and_adds_poise() -> void:
 
 
 func test_creeping_sigil_arrives_late_and_hits_twice() -> void:
-	var sim := _sim(CODEX, null, Vector2i(200, 0), [CREEPING_SIGIL])
+	var sim := _sim(CODEX, null, Vector2i(200 + CODEX.projectile_offset, 0), [CREEPING_SIGIL])  # (it starts at the tip)
 	_run(sim, CREEPING_SIGIL.startup + 60, {0: _input("x")})
 	_check(_taken_milli(sim) == 0, "still crawling after a second")
 	_run(sim, 60)
