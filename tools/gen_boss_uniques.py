@@ -295,7 +295,7 @@ def table():
                 'text = "%s"' % text.replace('"', '\\"'), ""]
     out += ["[resource]", 'script = ExtResource("1_table")',
             "uniques = Array[ExtResource(\"2_data\")]([%s])" % ", ".join(f'SubResource("Unique_{i}")' for i in range(len(UNIQUES))),
-            "base_percent = 10", "miss_percent = 5", "max_percent = 50", ""]
+            "base_percent = 10", "miss_percent = 5", "max_percent = 50", "survivors_percent = 50", ""]
     write("data/loot/uniques.tres", "\n".join(out))
 
 

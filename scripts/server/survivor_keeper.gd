@@ -126,7 +126,7 @@ func keep(from: int, at: int, _seat_xp: Array, text: String) -> void:
 ## player's share), and when `chest_level` > 0 the player left, so the chest of
 ## that level opens with `chest_xp`; `rounds` is SurvivorGame.WON_ROUNDS when the
 ## run was won (a boss chest), else 0.
-func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: int, total_gold: int) -> void:
+func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: int, total_gold: int, boss_kills: Array = []) -> void:
 	var seat := _seat_of(from)
 	if seat < 0 or int(_seats[seat].account) <= 0:
 		return
@@ -147,7 +147,7 @@ func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: in
 		state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold))
 	var boss: bool = rounds >= SurvivorGame.WON_ROUNDS
 	var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, {"level": chest_level,
-			"monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds}, boss, maxi(chest_xp, 0))
+			"monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds, "boss_kills": boss_kills, "survivors": true}, boss, maxi(chest_xp, 0))
 	var opened: Dictionary = got.opened
 	var sold := []
 	if not opened.is_empty():
@@ -155,7 +155,8 @@ func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: in
 			if opened.loot.gear[k] in opened.result.sold:
 				sold.append(k)
 	_send.call(from, "CHEST|" + JSON.stringify({"xp": got.xp, "levels": maxi(int(got.levels), 0), "sold": sold,
-			"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss}))
+			"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss,
+			"misses_by": opened.get("misses_by", {})}))
 
 
 func _seat_of(id: int) -> int:

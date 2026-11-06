@@ -243,3 +243,4 @@ uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Un
 base_percent = 10
 miss_percent = 5
 max_percent = 50
+survivors_percent = 50

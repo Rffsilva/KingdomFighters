@@ -11,7 +11,7 @@
 - **Itemization** (2026-10-25): the Proposed tier ladder numbers (weapon base and scaling, armor values and weights), the Chaos odds per extra jewel, and whether Salvage is locked from +10 too (answered 2026-10-25: it isn't, with a warning). Gear drops in the chests and gems each have their own thread.
 
 ## Later
-- **Unique items** (later development): dropped by **Champion and Elite monsters** instead of being an equipped item with its own button. Questions for when we build it: what they do (special powers, temporary buffs), how they're used without a button (on pickup, or another input), and whether they last only for the mission.
+- **Unique items** (later development; decided 2026-11-06: they drop only from bosses, see the boss uniques): dropped by **Champion and Elite monsters** instead of being an equipped item with its own button. Questions for when we build it: what they do (special powers, temporary buffs), how they're used without a button (on pickup, or another input), and whether they last only for the mission.
 - **Dual wielding bonus**: an advantage for dual wielding, e.g. +20% damage when a weapon is dual wielded.
 - **Potions**: designed as baselines on 2026-10-25, see [design/loot-drops.md](design/loot-drops.md#potions-first-to-build); to build.
 - **Perfect parry / block**: a bonus for defending within the first few AF.
@@ -649,3 +649,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - **2026-11-06 (Ricardo): new default keyboard layout.** Q Special 1, E Special 2, I Super, P Interact (Enter too); the rest unchanged. See [controls.md](design/controls.md).
 
 - 2026-11-06 (Ricardo): the Open World gets a single archer per pack (camp and patrol), and the Scrap Bow's light arrow has medium poise (70). More than one archer per pack was rejected so poise from arrows never stacks into a stagger lock. Other races' archers are a separate check (thread "Check every race has archers").
+
+- **2026-11-06 (Ricardo): Legendaries and unique items drop only from bosses.** No Champion or Elite drops one (the old "Unique items from Champions and Elites" idea is dropped), and there is no separate Legendary rarity: the boss uniques are the tier. Built the same day: a Survivors run's act bosses roll their uniques at half the chance when the chest opens, and an Online chest nobody opened finds its boss from the seed. See [boss-uniques.md](design/boss-uniques.md).

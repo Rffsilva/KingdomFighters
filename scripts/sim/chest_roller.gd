@@ -11,7 +11,8 @@ extends RefCounted
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
 static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: int, archetype: StringName,
 		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null,
-		fighters_beaten := 0, boss_id: StringName = &"", unique_misses := 0) -> ChestLoot:
+		fighters_beaten := 0, boss_id: StringName = &"", unique_misses := 0, boss_kills: Array = [], misses_by: Dictionary = {},
+		survivors_uniques := false) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
 	var tiers := ChestConfig.as_weights(config.tier_row(level))
@@ -45,6 +46,15 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	loot.gold = config.gold_for(level, difficulty)
 	if boss_room_cleared and boss_id != &"":
 		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats)
+	# A Survivors run: each act boss that fell rolls its own unique, at a lower chance.
+	var by_name := {}
+	for k in misses_by:
+		by_name[str(k)] = int(misses_by[k])
+	for b in boss_kills:
+		var id := StringName(str(b))
+		if id == &"" or loot.unique_rolls.has(id):
+			continue
+		_roll_unique(loot, config, id, int(by_name.get(str(id), 0)), dungeon_seed, slot, stats, survivors_uniques)
 	return loot
 
 
@@ -52,18 +62,23 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 ## grows with each kill without it. A separate seed, so the rest of the chest is the same with or
 ## without uniques.
 static func _roll_unique(loot: ChestLoot, config: ChestConfig, boss_id: StringName, misses: int,
-		dungeon_seed: int, slot: int, stats: FighterStats) -> void:
+		dungeon_seed: int, slot: int, stats: FighterStats, act_boss := false) -> void:
 	var u := Uniques.TABLE.of_boss(boss_id)
 	if u == null:
 		return
-	var rng := DungeonRng.new(dungeon_seed * 17 + slot * 104729 + 7)
-	loot.unique_boss = boss_id
-	if not rng.chance(Uniques.TABLE.chance_percent(misses)):
+	var rng := DungeonRng.new(dungeon_seed * 17 + slot * 104729 + 7 + (str(boss_id).hash() & 0xFFFF if act_boss else 0))
+	if not act_boss:
+		loot.unique_boss = boss_id
+	loot.unique_rolls[boss_id] = false
+	var percent := Uniques.TABLE.survivors_chance_percent(misses) if act_boss else Uniques.TABLE.chance_percent(misses)
+	if not rng.chance(percent):
 		return
+	loot.unique_rolls[boss_id] = true
 	var piece := LootItem.new(u.piece, 3, u.archetype)
 	piece.gems = _roll_attributes(rng, config, u.piece, 3, stats)
 	loot.gear.append(piece)
-	loot.unique_dropped = true
+	if not act_boss:
+		loot.unique_dropped = true
 
 
 ## How likely an attribute kind is among the kinds of its face: 100, or the lean
