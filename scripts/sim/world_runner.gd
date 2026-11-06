@@ -238,7 +238,7 @@ func _spawn_camp(k: int) -> void:
 	for s in camp.spawns:
 		var level := _level_of(s.rank)
 		var recipe := {"camp": k, "rank": s.rank, "level": level, "fighter": s.fighter, "tile": s.tile,
-			"party": map.party_size, "pos": s.pos, "unit": s.get("unit", &"")}
+			"party": map.party_size, "pos": s.pos, "unit": s.get("unit", &""), "archer": s.get("archer", false)}
 		var toward: Vector2i = camp.center - s.pos
 		var slot := _place(stats_for(recipe), s.pos, Facing.from_offset(-toward.x, -toward.y))
 		sim.fighters[slot].dormant = true
@@ -268,6 +268,12 @@ func _level_of(rank: StringName) -> int:
 ## The stats of the soldier `recipe` describes, with the drops a world camp gives.
 func stats_for(recipe: Dictionary) -> FighterStats:
 	var stats := DungeonRunner.monster_stats(theme, recipe)
+	if recipe.get("archer", false):
+		# The pack's archer: the race's bow in place of its cleaver (a bow does not spawn in dungeons, so only here).
+		for w in load(DungeonRunner.RACES_DIR % theme.race).soldier_weapons_for(recipe.rank):
+			if w.has_type(ActionData.WeaponClass.RANGED):
+				stats.weapon = w
+				break
 	var rank: StringName = recipe.rank
 	if rank != &"fighter":
 		stats.drop_coins = int(COINS.get(rank, 0))
@@ -390,7 +396,7 @@ func _spawn_patrol(k: int) -> void:
 	run.leg = 1
 	for s in pt.spawns:
 		var recipe := {"camp": -1, "patrol": k, "rank": s.rank, "level": _level_of(s.rank), "fighter": &"",
-			"tile": s.tile, "party": map.party_size, "pos": run.at + s.off, "unit": &""}
+			"tile": s.tile, "party": map.party_size, "pos": run.at + s.off, "unit": &"", "archer": s.get("archer", false)}
 		var slot := _place(stats_for(recipe), run.at + s.off, 2)
 		sim.fighters[slot].dormant = true
 		recipes[slot] = recipe

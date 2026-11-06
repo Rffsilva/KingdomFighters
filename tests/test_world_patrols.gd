@@ -15,6 +15,7 @@ func _init() -> void:
 	_test_patrols()
 	_test_bounties()
 	_test_restock()
+	_test_one_archer_a_pack()
 	if _failures.is_empty():
 		print("test_world_patrols: all passed")
 		quit(0)
@@ -115,3 +116,29 @@ func _test_restock() -> void:
 	_check(runner.restock_cost() == REGION.quartermaster_gold_per_level * 3, "the price is per monster level")
 	runner.restock(w[3])
 	_check(f.health_milli == f.max_health() * 1000, "he fills Health back up")
+
+
+## A single archer per camp and per patrol (Ricardo 2026-11-06), carrying the goblins' bow; every other Grunt keeps the cleaver.
+func _test_one_archer_a_pack() -> void:
+	for seed_value in [3, 11]:
+		var parts: Array = _make(seed_value)
+		var map: WorldMap = parts[0]
+		var runner: WorldRunner = parts[2]
+		var packs: Array = []
+		for c in map.camps:
+			if not c.has("boss"):
+				packs.append(c.spawns)
+		for pt in map.patrols:
+			packs.append(pt.spawns)
+		_check(packs.size() >= 5, "there are packs to look at")
+		for pack in packs:
+			var archers := 0
+			for s in pack:
+				var recipe := {"camp": 0, "rank": s.rank, "level": 3, "fighter": s.get("fighter", &""), "tile": s.tile,
+					"party": 1, "pos": Vector2i.ZERO, "unit": &"", "archer": s.get("archer", false)}
+				if s.rank == &"fighter":
+					continue
+				var stats := runner.stats_for(recipe)
+				if stats.weapon != null and stats.weapon.ranged:
+					archers += 1
+			_check(archers == 1, "a pack has exactly one archer (%d)" % archers)
