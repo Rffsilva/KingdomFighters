@@ -25,3 +25,6 @@ Flat share fell everywhere the revamp touched: Scrapmoor 0.72-0.82 -> 0.40-0.48,
 - No rule for reading cloud xvfb colors vs his GPU; saturation judgments (finding 1) need his machine to confirm.
 - art-audit gives targets only for flat; give a grid and sat target per area so findings 1 and 3 are checkable.
 - Rule 7 and the "floor things" rule have no check script; a grep or audit for hard-coded `Color(` in painters would catch rule violations.
+
+## Fixed after the review (same day)
+Findings 1 (Scrapmoor palette), 2 (Versus floor), 3 (per-theme floor stones), 4 (fence bars), 5 (courtyard contact shadows; the minimap and quest line overlap is HUD layout, left) are fixed in this PR. The coverage gaps: the Barbarian's Combo/Heavy/dodge in the SE facing and a lineup of every race and all 24 Fighters were shot and look right (the SE dodge crouch hides the head behind the held hammer: facing the camera, accepted); per-shape effect stills could not be made reliably, because `art_shots.gd arena special=<id>` only loads top-level `data/specials/<id>.tres` and a Skill cast by a preset that lacks its weapon type or stats never fires. Icons and menus at phone size were not shot. Both are on docs/todo.md.

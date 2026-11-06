@@ -155,6 +155,8 @@ const STONES_PER_CELL := 2
 ## Versus floor: the relief slab's width on screen, how far a patch lightens or darkens it, and the wall foot's shade.
 const FLOOR_CELL := 80.0
 const FLOOR_PATCH := 0.18
+## Versus is a duel: the floor sits back a little so the two fighters read first.
+const FLOOR_DARKEN := 0.12
 const WALL_SHADE_WIDTH := 26.0
 ## The Skills bar: 3 slots (2 Specials and the Super) along the
 ## bottom of the 1280×720 view. Centered in the Training Room, between the
@@ -764,7 +766,7 @@ func _draw_floor() -> void:
 			var base: Color = stones[absi(i * 73856093 ^ j * 19349663) % 3]
 			var patch := sin(i * 0.37 + j * 0.21) * 0.6 + sin(i * 0.13 - j * 0.29 + 1.7) * 0.4
 			base = base.lightened(patch * FLOOR_PATCH) if patch > 0.0 else base.darkened(-patch * FLOOR_PATCH)
-			TerrainArt.draw_floor(_floor, rect, i * 7 + j * 3 + (i * j) % 5, base, part)
+			TerrainArt.draw_floor(_floor, rect, i * 7 + j * 3 + (i * j) % 5, base.darkened(FLOOR_DARKEN), part)
 	# Light of grace pooling at the center.
 	_floor.draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
 	for k in 16:
