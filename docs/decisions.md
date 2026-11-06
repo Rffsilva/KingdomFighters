@@ -651,3 +651,5 @@ Entries marked _(Revised)_ or _(Replaced)_ were changed by a later entry. The de
 - 2026-11-06 (Ricardo): the Open World gets a single archer per pack (camp and patrol), and the Scrap Bow's light arrow has medium poise (70). More than one archer per pack was rejected so poise from arrows never stacks into a stagger lock. Other races' archers are a separate check (thread "Check every race has archers").
 
 - **2026-11-06 (Ricardo): Legendaries and unique items drop only from bosses.** No Champion or Elite drops one (the old "Unique items from Champions and Elites" idea is dropped), and there is no separate Legendary rarity: the boss uniques are the tier. Built the same day: a Survivors run's act bosses roll their uniques at half the chance when the chest opens, and an Online chest nobody opened finds its boss from the seed. See [boss-uniques.md](design/boss-uniques.md).
+
+- 2026-11-06: **Equip load built with the slowdown at 0** (todo item, the Ask's recommendation): armor weight past 70% of the carry capacity shortens the dodge, up to `equip_load_dodge_slow_percent` at full load; no change until Ricardo raises it. See [stats.md](design/soft-classes/stats.md).
