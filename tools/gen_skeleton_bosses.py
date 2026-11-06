@@ -51,6 +51,14 @@ def bone_king():
         "Rattles his crown and roars: skeletons crawl out of the floor and join the fight.",
         startup=80, active=6, recovery=50, no_hitbox=True, is_special=True, mana_cost=0,
         summon_unit="grunt", summon_count=3, **TELEGRAPH)
+    # Bone Spires (docs/design/boss-uniques.md): spires burst up under every fighter and across the room.
+    spire_shot = projectile(d + "bone_spires_projectile.tres", speed=0, lifetime=60, radius=20,
+                            spawn_distance=0, burst_radius=80, rain_count=5, rain_radius=380)
+    spires = action(
+        d + "bone_spires.tres", "bone_spires", "Bone Spires",
+        "Stamps the halberd: spires of bone burst up under each of you and across the floor. The rings show where.",
+        startup=70, active=4, recovery=60, damage=58, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
+        is_special=True, mana_cost=0, projectile=spire_shot, hit_status=STATUS("bleeding"), **TELEGRAPH)
     fury_buff = buff(d + "kingly_fury_buff.tres", "kingly_fury", "Kingly Fury", duration=3600,
                      move_speed_percent=115, action_speed_percent=115)
     rise = action(
@@ -73,7 +81,7 @@ def bone_king():
          2, health_percent=700, damage_percent=100, speed_percent=65, size_percent=190, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False, revives=2, bones_hits=4, rise_action=rise,
-         gear=gear, weapon=halberd, specials=[slam, toss, roar], ai=profile, phases=phases)
+         gear=gear, weapon=halberd, specials=[slam, toss, roar, spires], ai=profile, phases=phases)
 
 
 # --- The Lich --------------------------------------------------------------------
