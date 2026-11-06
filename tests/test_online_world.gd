@@ -142,6 +142,8 @@ func _init() -> void:
 		test_marks_start_a_duel,
 		test_a_duel_is_fought_through_the_host,
 		test_a_duelist_who_leaves_loses,
+		test_replicas_are_not_pushed,
+		test_a_skip_ahead_is_eased,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -848,3 +850,25 @@ func test_a_duelist_who_leaves_loses() -> void:
 	c.link.close()
 	_run(net, [host, b], 5, _idle)
 	_check(host.link.marks == [-1, -1] and b.link.marks == [-1, -1], "and leaving frees the mark")
+
+
+## Two players standing on one spot don't push each other (or slide away).
+func test_replicas_are_not_pushed() -> void:
+	var sim := CombatSim.new(CONFIG, 1)
+	var theirs: FighterStats = BASE.duplicate()
+	theirs.replica = true
+	sim.add_fighter(BASE.duplicate(), Vector2i(0, 0), 0)
+	sim.add_fighter(theirs, Vector2i(0, 0), 4)
+	for k in 30:
+		sim.step([null, null] as Array[SimInput])
+	_check(sim.fighters[0].pos == Vector2i(0, 0) and sim.fighters[1].pos == Vector2i(0, 0), "a replica on the same spot pushes nobody")
+
+
+## A replica that is some way behind is moved onto its player, not thrown there.
+func test_a_skip_ahead_is_eased() -> void:
+	var f := FighterState.new(BASE.duplicate())
+	f.pos = Vector2i.ZERO
+	OnlineWorld.ease_onto(f, {"pos": Vector2i(8000, 0), "facing": 0, "snap": false})
+	_check(f.pos.x == 4000, "a skip of 80 px is eased, half the way")
+	OnlineWorld.ease_onto(f, {"pos": Vector2i(200000, 0), "facing": 0, "snap": false})
+	_check(f.pos.x == 200000, "a far one still jumps")
