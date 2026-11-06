@@ -33,8 +33,8 @@
 				{
 					"skill": "res://data/specials/gut_hook.tres",
 					"count": 0,
-					"level": 7,
-					"text": "Reach level 7",
+					"level": 6,
+					"text": "Reach level 6",
 					"kind": "level"
 				},
 				{
@@ -54,8 +54,8 @@
 				{
 					"skill": "res://data/supers/holy_crusade.tres",
 					"count": 0,
-					"level": 17,
-					"text": "Reach level 17",
+					"level": 19,
+					"text": "Reach level 19",
 					"kind": "level"
 				}
 			]
@@ -93,8 +93,8 @@
 				{
 					"skill": "res://data/specials/earthrender.tres",
 					"count": 0,
-					"level": 12,
-					"text": "Reach level 12",
+					"level": 11,
+					"text": "Reach level 11",
 					"kind": "level"
 				},
 				{
@@ -114,8 +114,8 @@
 				{
 					"skill": "res://data/supers/earthshaper.tres",
 					"count": 0,
-					"level": 20,
-					"text": "Reach level 20",
+					"level": 17,
+					"text": "Reach level 17",
 					"kind": "level"
 				}
 			]
@@ -153,8 +153,8 @@
 				{
 					"skill": "res://data/supers/march_of_the_righteous.tres",
 					"count": 0,
-					"level": 18,
-					"text": "Reach level 18",
+					"level": 17,
+					"text": "Reach level 17",
 					"kind": "level"
 				},
 				{
@@ -174,8 +174,8 @@
 				{
 					"skill": "res://data/supers/hellfire_slam.tres",
 					"count": 0,
-					"level": 23,
-					"text": "Reach level 23",
+					"level": 27,
+					"text": "Reach level 27",
 					"kind": "level"
 				}
 			]
@@ -213,8 +213,8 @@
 				{
 					"skill": "res://data/specials/worldtree_spear.tres",
 					"count": 0,
-					"level": 26,
-					"text": "Reach level 26",
+					"level": 25,
+					"text": "Reach level 25",
 					"kind": "level"
 				},
 				{
@@ -341,8 +341,8 @@
 				{
 					"skill": "res://data/specials/rolling_volley.tres",
 					"count": 0,
-					"level": 15,
-					"text": "Reach level 15",
+					"level": 16,
+					"text": "Reach level 16",
 					"kind": "level"
 				}
 			]
@@ -380,8 +380,8 @@
 				{
 					"skill": "res://data/specials/venom_trap.tres",
 					"count": 0,
-					"level": 15,
-					"text": "Reach level 15",
+					"level": 19,
+					"text": "Reach level 19",
 					"kind": "level"
 				},
 				{
@@ -401,8 +401,8 @@
 				{
 					"skill": "res://data/specials/volley_of_axes.tres",
 					"count": 0,
-					"level": 23,
-					"text": "Reach level 23",
+					"level": 22,
+					"text": "Reach level 22",
 					"kind": "level"
 				}
 			]
@@ -500,8 +500,8 @@
 				{
 					"skill": "res://data/specials/bramble_snare.tres",
 					"count": 0,
-					"level": 11,
-					"text": "Reach level 11",
+					"level": 14,
+					"text": "Reach level 14",
 					"kind": "level"
 				},
 				{
@@ -522,8 +522,8 @@
 				{
 					"skill": "res://data/specials/chain_lightning.tres",
 					"count": 0,
-					"level": 16,
-					"text": "Reach level 16",
+					"level": 20,
+					"text": "Reach level 20",
 					"kind": "level"
 				}
 			]
@@ -561,8 +561,8 @@
 				{
 					"skill": "res://data/specials/margin_notes.tres",
 					"count": 0,
-					"level": 12,
-					"text": "Reach level 12",
+					"level": 19,
+					"text": "Reach level 19",
 					"kind": "level"
 				},
 				{
@@ -582,8 +582,8 @@
 				{
 					"skill": "res://data/supers/fire_carpet.tres",
 					"count": 0,
-					"level": 18,
-					"text": "Reach level 18",
+					"level": 23,
+					"text": "Reach level 23",
 					"kind": "level"
 				}
 			]
@@ -622,8 +622,8 @@
 				{
 					"skill": "res://data/specials/umbral_step.tres",
 					"count": 0,
-					"level": 17,
-					"text": "Reach level 17",
+					"level": 20,
+					"text": "Reach level 20",
 					"kind": "level"
 				},
 				{
@@ -677,8 +677,8 @@
 				{
 					"skill": "res://data/supers/tempest_of_thorns.tres",
 					"count": 0,
-					"level": 23,
-					"text": "Reach level 23",
+					"level": 27,
+					"text": "Reach level 27",
 					"kind": "level"
 				},
 				{
@@ -731,8 +731,8 @@
 				{
 					"skill": "res://data/supers/hurricane.tres",
 					"count": 0,
-					"level": 28,
-					"text": "Reach level 28",
+					"level": 27,
+					"text": "Reach level 27",
 					"kind": "level"
 				},
 				{
@@ -892,8 +892,8 @@
 				{
 					"skill": "res://data/specials/saffron_ember.tres",
 					"count": 0,
-					"level": 8,
-					"text": "Reach level 8",
+					"level": 14,
+					"text": "Reach level 14",
 					"kind": "level"
 				},
 				{
@@ -946,8 +946,8 @@
 				{
 					"skill": "res://data/specials/judgment_smite.tres",
 					"count": 0,
-					"level": 14,
-					"text": "Reach level 14",
+					"level": 12,
+					"text": "Reach level 12",
 					"kind": "level"
 				},
 				{
@@ -1053,8 +1053,8 @@
 				{
 					"skill": "res://data/specials/radiant_lance.tres",
 					"count": 0,
-					"level": 23,
-					"text": "Reach level 23",
+					"level": 24,
+					"text": "Reach level 24",
 					"kind": "level"
 				},
 				{
@@ -1160,8 +1160,8 @@
 				{
 					"skill": "res://data/specials/bull_rush.tres",
 					"count": 0,
-					"level": 8,
-					"text": "Reach level 8",
+					"level": 12,
+					"text": "Reach level 12",
 					"kind": "level"
 				},
 				{
@@ -1182,8 +1182,8 @@
 				{
 					"skill": "res://data/specials/reaver_spin.tres",
 					"count": 0,
-					"level": 17,
-					"text": "Reach level 17",
+					"level": 23,
+					"text": "Reach level 23",
 					"kind": "level"
 				}
 			]
@@ -1221,8 +1221,8 @@
 				{
 					"skill": "res://data/specials/morning_star_crush.tres",
 					"count": 0,
-					"level": 12,
-					"text": "Reach level 12",
+					"level": 15,
+					"text": "Reach level 15",
 					"kind": "level"
 				},
 				{
@@ -1243,8 +1243,8 @@
 				{
 					"skill": "res://data/specials/bloodsand_maelstrom.tres",
 					"count": 0,
-					"level": 18,
-					"text": "Reach level 18",
+					"level": 26,
+					"text": "Reach level 26",
 					"kind": "level"
 				}
 			]
@@ -1282,8 +1282,8 @@
 				{
 					"skill": "res://data/specials/heartwood_slam.tres",
 					"count": 0,
-					"level": 22,
-					"text": "Reach level 22",
+					"level": 24,
+					"text": "Reach level 24",
 					"kind": "level"
 				},
 				{
@@ -1343,8 +1343,8 @@
 				{
 					"skill": "res://data/specials/worldbreaker_swing.tres",
 					"count": 0,
-					"level": 29,
-					"text": "Reach level 29",
+					"level": 28,
+					"text": "Reach level 28",
 					"kind": "level"
 				},
 				{
@@ -1397,8 +1397,8 @@
 				{
 					"skill": "res://data/specials/spirit_owl.tres",
 					"count": 0,
-					"level": 7,
-					"text": "Reach level 7",
+					"level": 6,
+					"text": "Reach level 6",
 					"kind": "level"
 				},
 				{
@@ -1515,8 +1515,8 @@
 				{
 					"skill": "res://data/supers/infinite_library.tres",
 					"count": 0,
-					"level": 22,
-					"text": "Reach level 22",
+					"level": 25,
+					"text": "Reach level 25",
 					"kind": "level"
 				},
 				{
@@ -1570,8 +1570,8 @@
 				{
 					"skill": "res://data/supers/moon_and_claw.tres",
 					"count": 0,
-					"level": 25,
-					"text": "Reach level 25",
+					"level": 22,
+					"text": "Reach level 22",
 					"kind": "level"
 				},
 				{
@@ -1720,8 +1720,8 @@
 				{
 					"skill": "res://data/specials/viper_knife.tres",
 					"count": 0,
-					"level": 7,
-					"text": "Reach level 7",
+					"level": 12,
+					"text": "Reach level 12",
 					"kind": "level"
 				},
 				{
@@ -1743,8 +1743,8 @@
 				{
 					"skill": "res://data/specials/moon_fang.tres",
 					"count": 0,
-					"level": 14,
-					"text": "Reach level 14",
+					"level": 16,
+					"text": "Reach level 16",
 					"kind": "level"
 				}
 			]
@@ -1782,8 +1782,8 @@
 				{
 					"skill": "res://data/supers/moon_reaver.tres",
 					"count": 0,
-					"level": 12,
-					"text": "Reach level 12",
+					"level": 17,
+					"text": "Reach level 17",
 					"kind": "level"
 				},
 				{
@@ -1805,8 +1805,8 @@
 				{
 					"skill": "res://data/specials/javelin_pin.tres",
 					"count": 0,
-					"level": 17,
-					"text": "Reach level 17",
+					"level": 21,
+					"text": "Reach level 21",
 					"kind": "level"
 				}
 			]
@@ -1844,8 +1844,8 @@
 				{
 					"skill": "res://data/specials/caltrop_ring.tres",
 					"count": 0,
-					"level": 20,
-					"text": "Reach level 20",
+					"level": 16,
+					"text": "Reach level 16",
 					"kind": "level"
 				},
 				{
@@ -1866,8 +1866,8 @@
 				{
 					"skill": "res://data/supers/reaping_season.tres",
 					"count": 0,
-					"level": 24,
-					"text": "Reach level 24",
+					"level": 25,
+					"text": "Reach level 25",
 					"kind": "level"
 				}
 			]
@@ -1905,8 +1905,8 @@
 				{
 					"skill": "res://data/supers/thousand_shadows.tres",
 					"count": 0,
-					"level": 26,
-					"text": "Reach level 26",
+					"level": 24,
+					"text": "Reach level 24",
 					"kind": "level"
 				},
 				{
@@ -1928,8 +1928,8 @@
 				{
 					"skill": "res://data/supers/chain_of_heaven.tres",
 					"count": 0,
-					"level": 29,
-					"text": "Reach level 29",
+					"level": 27,
+					"text": "Reach level 27",
 					"kind": "level"
 				}
 			]
@@ -1967,8 +1967,8 @@
 				{
 					"skill": "res://data/supers/wolf_pack_volley.tres",
 					"count": 0,
-					"level": 29,
-					"text": "Reach level 29",
+					"level": 27,
+					"text": "Reach level 27",
 					"kind": "level"
 				},
 				{
@@ -2271,8 +2271,8 @@
 				{
 					"skill": "res://data/specials/penitent_prayer.tres",
 					"count": 0,
-					"level": 7,
-					"text": "Reach level 7",
+					"level": 6,
+					"text": "Reach level 6",
 					"kind": "level"
 				},
 				{
@@ -2293,8 +2293,8 @@
 				{
 					"skill": "res://data/specials/incense_trail.tres",
 					"count": 0,
-					"level": 15,
-					"text": "Reach level 15",
+					"level": 16,
+					"text": "Reach level 16",
 					"kind": "level"
 				}
 			]
@@ -2332,8 +2332,8 @@
 				{
 					"skill": "res://data/supers/hymn_of_dawn.tres",
 					"count": 0,
-					"level": 15,
-					"text": "Reach level 15",
+					"level": 16,
+					"text": "Reach level 16",
 					"kind": "level"
 				},
 				{
@@ -2354,8 +2354,8 @@
 				{
 					"skill": "res://data/specials/vow_of_silence.tres",
 					"count": 0,
-					"level": 19,
-					"text": "Reach level 19",
+					"level": 26,
+					"text": "Reach level 26",
 					"kind": "level"
 				}
 			]
@@ -2393,8 +2393,8 @@
 				{
 					"skill": "res://data/specials/heavens_tether.tres",
 					"count": 0,
-					"level": 17,
-					"text": "Reach level 17",
+					"level": 19,
+					"text": "Reach level 19",
 					"kind": "level"
 				},
 				{
@@ -2447,8 +2447,8 @@
 				{
 					"skill": "res://data/supers/nirvana_wheel.tres",
 					"count": 0,
-					"level": 25,
-					"text": "Reach level 25",
+					"level": 22,
+					"text": "Reach level 22",
 					"kind": "level"
 				},
 				{
@@ -2663,8 +2663,8 @@
 				{
 					"skill": "res://data/specials/force_palm.tres",
 					"count": 0,
-					"level": 6,
-					"text": "Reach level 6",
+					"level": 7,
+					"text": "Reach level 7",
 					"kind": "level"
 				},
 				{
@@ -2684,8 +2684,8 @@
 				{
 					"skill": "res://data/specials/ki_wave.tres",
 					"count": 0,
-					"level": 16,
-					"text": "Reach level 16",
+					"level": 13,
+					"text": "Reach level 13",
 					"kind": "level"
 				}
 			]
@@ -2723,8 +2723,8 @@
 				{
 					"skill": "res://data/specials/thunder_clap.tres",
 					"count": 0,
-					"level": 13,
-					"text": "Reach level 13",
+					"level": 18,
+					"text": "Reach level 18",
 					"kind": "level"
 				},
 				{
@@ -2744,8 +2744,8 @@
 				{
 					"skill": "res://data/supers/giant_swing.tres",
 					"count": 0,
-					"level": 21,
-					"text": "Reach level 21",
+					"level": 22,
+					"text": "Reach level 22",
 					"kind": "level"
 				}
 			],
@@ -2785,8 +2785,8 @@
 				{
 					"skill": "res://data/supers/iron_body.tres",
 					"count": 0,
-					"level": 19,
-					"text": "Reach level 19",
+					"level": 23,
+					"text": "Reach level 23",
 					"kind": "level"
 				},
 				{
@@ -2807,8 +2807,8 @@
 				{
 					"skill": "res://data/supers/meteor_drop_kick.tres",
 					"count": 0,
-					"level": 27,
-					"text": "Reach level 27",
+					"level": 26,
+					"text": "Reach level 26",
 					"kind": "level"
 				}
 			],
@@ -2847,8 +2847,8 @@
 				{
 					"skill": "res://data/supers/raging_demon.tres",
 					"count": 0,
-					"level": 24,
-					"text": "Reach level 24",
+					"level": 29,
+					"text": "Reach level 29",
 					"kind": "level"
 				},
 				{
@@ -2955,8 +2955,8 @@
 				{
 					"skill": "res://data/specials/war_stomp.tres",
 					"count": 0,
-					"level": 11,
-					"text": "Reach level 11",
+					"level": 15,
+					"text": "Reach level 15",
 					"kind": "level"
 				},
 				{
@@ -3009,8 +3009,8 @@
 				{
 					"skill": "res://data/supers/final_atomic_drop.tres",
 					"count": 0,
-					"level": 23,
-					"text": "Reach level 23",
+					"level": 22,
+					"text": "Reach level 22",
 					"kind": "level"
 				},
 				{
