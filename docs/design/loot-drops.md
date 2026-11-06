@@ -70,13 +70,13 @@ New items go to the **account-wide chest** (shared by the 5 characters), which h
 | Kinds | Health (red) and Mana (blue). Stamina refills fast on its own: no potion |
 | Effect | On pickup, no stored potions, no button. Health restores 25% of max Health, Mana 40% of max Mana |
 | Full resource | Not picked up while that resource is full, so it waits for a teammate |
-| Drop chance | Grunt 5%, Champion 15%, Elite 40%, Fighter 100%, mini-boss 2 guaranteed. A drop is Health 65% or Mana 35% |
-| Despawn | After 20 seconds, blinking for the last 5. At most 6 on the floor; the oldest vanishes first |
+| Drop chance | Grunt 8%, Champion 20%, Elite 50%, Fighter 100%, mini-boss 2 guaranteed. A drop is Health 60% or Mana 40% (tuned 2026-11-06, Proposed; was 5 / 15 / 40 and 65 / 35) |
+| Despawn | After 30 seconds, blinking for the last 6. At most 8 on the floor; the oldest vanishes first |
 | Co-op | The first player to walk over it who needs it takes it; only that player is healed |
 | Sound | A new soft bottle pickup sound, in the style of `gold_pickup` |
 
 ## Built
-Potions and the coin burst (2026-10-25). The sim keeps `CombatSim.pickups` (`PickupState`: kind, position, value, age) and a shared `gold` pool, both in the saved state for rollback. A fighter that dies calls `_drop_loot`: its `FighterStats.drop_potions` always drop, its unit adds one more by `UnitData.potion_drop_percent` (Grunt 5, Champion 15, Elite 40, Fighter 100), and `drop_coins` coins worth `coin_value` each spill out (a mini-boss; the dungeon's spawn `drop` fills these when dungeons are playable). Every other number is in `data/loot_config.tres` (`LootConfig`): potion split and amounts, life, blink, floor limit, scatter, the delay before a pickup can be taken, and the pickup radius. Pickups are decided with the sim's integer generator, so every machine agrees. Computer-controlled fighters, KO'd ones and online replicas don't pick up.
+Potions and the coin burst (2026-10-25). The sim keeps `CombatSim.pickups` (`PickupState`: kind, position, value, age) and a shared `gold` pool, both in the saved state for rollback. A fighter that dies calls `_drop_loot`: its `FighterStats.drop_potions` always drop, its unit adds one more by `UnitData.potion_drop_percent` (Grunt 8, Champion 20, Elite 50, Fighter 100 since the 2026-11-06 tuning), and `drop_coins` coins worth `coin_value` each spill out (a mini-boss; the dungeon's spawn `drop` fills these when dungeons are playable). Every other number is in `data/loot_config.tres` (`LootConfig`): potion split and amounts, life, blink, floor limit, scatter, the delay before a pickup can be taken, and the pickup radius. Pickups are decided with the sim's integer generator, so every machine agrees. Computer-controlled fighters, KO'd ones and online replicas don't pick up.
 
 The view draws them (`ArenaView._draw_pickups`: tossed from the dead fighter's spot, potions blink before they go), shows the party's gold under the weapon line of the HUD, and floats a `+N` for a potion. Sounds: `gold_drop` for the burst, `gold_pickup` (rising pitch in a run, as `SoundPlayer.coin`) and the new `potion_pickup`. The Training Room's menu has **Dummy drops**: Off (the default, so training is unchanged), By unit, or Mini-boss (10 coins worth 8 and 2 potions). Test: `tests/test_loot.gd`.
 
