@@ -97,13 +97,13 @@ func _potions(sim: CombatSim) -> int:
 func _test_baseline_numbers() -> void:
 	var loot := CONFIG.loot
 	_check(loot != null, "the sim config has a loot config")
-	_check(GRUNT.potion_drop_percent == 5 and CHAMPION.potion_drop_percent == 15
-		and ELITE.potion_drop_percent == 40 and FIGHTER.potion_drop_percent == 100,
-		"potion chances are 5 / 15 / 40 / 100 percent by unit type")
-	_check(loot.health_potion_percent == 65 and loot.health_restore_percent == 25 and loot.mana_restore_percent == 40,
-		"potions: 65% Health, restoring 25% Health or 40% Mana")
-	_check(loot.potion_life_ticks == 1200 and loot.potion_blink_ticks == 300 and loot.max_floor_potions == 6,
-		"potions last 20 s, blink for 5 s, and 6 fit on the floor")
+	_check(GRUNT.potion_drop_percent == 8 and CHAMPION.potion_drop_percent == 20
+		and ELITE.potion_drop_percent == 50 and FIGHTER.potion_drop_percent == 100,
+		"potion chances are 8 / 20 / 50 / 100 percent by unit type")
+	_check(loot.health_potion_percent == 60 and loot.health_restore_percent == 25 and loot.mana_restore_percent == 40,
+		"potions: 60% Health, restoring 25% Health or 40% Mana")
+	_check(loot.potion_life_ticks == 1800 and loot.potion_blink_ticks == 360 and loot.max_floor_potions == 8,
+		"potions last 30 s, blink for 6 s, and 8 fit on the floor")
 
 
 func _test_nothing_drops_without_a_loot_config() -> void:
@@ -138,7 +138,7 @@ func _test_potion_chance_follows_the_unit() -> void:
 		_kill(sim2)
 		grunts += _potions(sim2)
 	_check(fighters == 200, "a Fighter always drops a potion (%d of 200)" % fighters)
-	_check(grunts > 0 and grunts < 40, "a Grunt drops a potion about 5%% of the time (%d of 200)" % grunts)
+	_check(grunts > 0 and grunts < 40, "a Grunt drops a potion about 8%% of the time (%d of 200)" % grunts)
 
 
 func _test_stats_can_always_drop_potions() -> void:
@@ -157,8 +157,8 @@ func _test_potion_kinds_follow_the_split() -> void:
 		_kill(sim)
 		health += _count(sim, PickupState.Kind.HEALTH_POTION)
 		mana += _count(sim, PickupState.Kind.MANA_POTION)
-	_check(health + mana == 300 and health > mana and mana > 0 and health > 150 and health < 240,
-		"about 65%% of potions are Health (%d Health, %d Mana)" % [health, mana])
+	_check(health + mana == 300 and health > mana and mana > 0 and health > 150 and health < 220,
+		"about 60%% of potions are Health (%d Health, %d Mana)" % [health, mana])
 
 
 func _test_mini_boss_coin_burst() -> void:
