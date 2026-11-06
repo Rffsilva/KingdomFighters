@@ -31,7 +31,11 @@ const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
-const IMPACT_LIFE := 12
+const IMPACT_LIFE := 16
+## Every impact also sends a shockwave ring over the floor and chips flying out
+## (art revamp 2026-11-06): how far the ring spreads and how many chips.
+const IMPACT_RING_REACH := 54.0
+const IMPACT_CHIPS := 7
 ## A Perfect parry's burst: ticks it lasts, and how far its rings and rays reach.
 const PERFECT_PARRY_LIFE := 28
 const PERFECT_PARRY_REACH := 90.0
@@ -224,6 +228,8 @@ var _bursts: Array[Dictionary] = []
 var _sparks: Array[Dictionary] = []
 var _shards: Array[Dictionary] = []
 var _barrier_flash := {}
+## The additive light of the effects (EffectGlow), a child drawn over the view.
+var _glow: EffectGlow
 ## Ticks of screen shake left, and the pixels it starts at.
 var _shake_ticks := 0
 var _shake_pixels := 0.0
@@ -294,6 +300,8 @@ func _ready() -> void:
 	_floor_sprite.show_behind_parent = true
 	_floor_sprite.texture = _floor_viewport.get_texture()
 	add_child(_floor_sprite)
+	_glow = EffectGlow.new(self)
+	add_child(_glow)
 
 
 func _process(_delta: float) -> void:
@@ -304,6 +312,8 @@ func _process(_delta: float) -> void:
 	_update_floor()
 	_floor_sprite.position = _floor_rect().position - camera
 	queue_redraw()
+	if _glow:
+		_glow.queue_redraw()
 
 
 ## The visible screen of a node. A node that has left the tree (a scene is
@@ -416,6 +426,8 @@ func on_step(events: Array[Dictionary]) -> void:
 	for st in _sky_strikes:
 		st.age += 1
 	_sky_strikes = _sky_strikes.filter(func(st): return st.age < SKY_STRIKE_LIFE)
+	if _glow:
+		_glow.step()
 	for im in _impacts:
 		im.age += 1
 	_impacts = _impacts.filter(func(im): return im.age < IMPACT_LIFE)
@@ -496,6 +508,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				var attacker: FighterState = sim.fighters[e.attacker]
 				_impacts.append({"pos": target.pos, "type": LOOKS.element(e.get("action", &"")),
 					"facing": attacker.facing, "age": 0, "big": e.damage >= 18})
+				if _glow:
+					_glow.hit_flash[e.target] = 0
 				if e.get("lightning", false):
 					_bolts.append({"pos": target.pos, "age": 0})
 				_hit_feedback(e, target, attacker)
@@ -2002,6 +2016,16 @@ func _draw_impacts() -> void:
 		var colors: Array = STYLE.type_colors(im.type)
 		var dir := Vector2(Facing.VECTORS[im.facing]) / Facing.SCALE
 		var along := Vector2(dir.x, dir.y * Y_SCALE).normalized()
+		# A shockwave over the floor and chips thrown out along the blow, then the element's own shape.
+		var ease_out := 1.0 - (1.0 - t) * (1.0 - t)
+		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+		_arc(Vector2.ZERO, IMPACT_RING_REACH * size * ease_out, 0.0, TAU, 28, Color(colors[1], 0.55 * alpha), 3.0 * alpha + 1.0)
+		draw_set_transform(Vector2.ZERO)
+		for k in IMPACT_CHIPS:
+			var spread := along.angle() + (_hash(k, 11) - 0.5) * 2.2
+			var speed := 30.0 + 40.0 * _hash(k, 13)
+			var at := center + Vector2.from_angle(spread) * speed * ease_out + Vector2(0, 60.0 * t * t)
+			_facet(at, (2.5 + 2.0 * _hash(k, 17)) * (1.0 - 0.5 * t) * size, Color(colors[k % 2], alpha))
 		match im.type:
 			&"blunt":
 				draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
