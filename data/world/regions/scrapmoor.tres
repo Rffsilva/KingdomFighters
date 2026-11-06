@@ -15,12 +15,12 @@ fighter_camp = &"pig_pen"
 music = &"scrapmoor"
 palette = {
 &"void": Color(0.1, 0.12, 0.07, 1),
-&"moss": Color(0.31, 0.43, 0.2, 1),
-&"mud": Color(0.38, 0.27, 0.17, 1),
-&"water": Color(0.2, 0.36, 0.38, 1),
-&"reeds": Color(0.36, 0.44, 0.22, 1),
+&"moss": Color(0.27, 0.34, 0.21, 1),
+&"mud": Color(0.34, 0.27, 0.2, 1),
+&"water": Color(0.19, 0.31, 0.33, 1),
+&"reeds": Color(0.31, 0.36, 0.22, 1),
 &"rocks": Color(0.43, 0.41, 0.36, 1),
-&"midden": Color(0.4, 0.33, 0.22, 1),
+&"midden": Color(0.36, 0.31, 0.23, 1),
 &"goblin": Color(0.45, 0.62, 0.26, 1),
 &"goblin_dark": Color(0.3, 0.44, 0.17, 1),
 &"fire": Color(1, 0.72, 0.2, 1),
