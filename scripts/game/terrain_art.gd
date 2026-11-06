@@ -40,6 +40,9 @@ const PROP_ANCHORS := {
 	"prop_gate_arch": Vector2(84.0, 108.0), "prop_vault_door": Vector2(26.0, 26.0),
 	"prop_exit_pillar": Vector2(18.0, 178.0), "prop_exit_lintel": Vector2(50.0, 46.0),
 	"prop_round_shield": Vector2(15.0, 15.0), "prop_crossed_swords": Vector2(16.0, 16.0),
+	# The Scrapmoor's landmarks (director pass 2026-11-06).
+	"prop_boulder_0": Vector2(22.0, 24.0), "prop_boulder_1": Vector2(18.0, 20.0), "prop_stake_post": Vector2(8.0, 62.0),
+	"prop_junk_heap": Vector2(32.0, 38.0), "prop_cave_mouth": Vector2(75.0, 70.0),
 }
 ## The packed earth tiles (earth_0..1), drawn like the paving stones.
 const EARTHS := 2
