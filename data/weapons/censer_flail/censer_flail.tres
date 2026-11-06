@@ -20,6 +20,7 @@ damage = 14
 requirement = 15
 tier = 2
 display_name = "Censer Flail"
+projectile_offset = 35
 scaling = SubResource("StatScaling_1")
 melee = true
 holy = true

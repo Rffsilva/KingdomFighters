@@ -20,6 +20,7 @@ requirement = 60
 tier = 3
 family = &"greatmaul"
 display_name = "Clawband Maul"
+projectile_offset = 60
 two_handed = true
 scaling = SubResource("StatScaling_1")
 melee = true

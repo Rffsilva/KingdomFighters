@@ -20,6 +20,7 @@ damage = 12
 requirement = 15
 tier = 2
 display_name = "Bloodsand Axe"
+projectile_offset = 50
 scaling = SubResource("StatScaling_1")
 melee = true
 ranged = true

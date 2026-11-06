@@ -21,6 +21,7 @@ requirement = 30
 tier = 3
 family = &"elderthorn_spear"
 display_name = "Thornwarden Spear"
+projectile_offset = 60
 scaling = SubResource("StatScaling_melee")
 melee = true
 magic = true

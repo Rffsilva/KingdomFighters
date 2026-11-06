@@ -3001,7 +3001,8 @@ func test_projectile_ends_at_the_target_after_its_melee_hit() -> void:
 				_check(hits <= 1, "%s %s at %d: one hit (got %d)" % [dir, button, distance, hits])
 				# The hit freeze after a melee hit on the first active frame doesn't fire it again.
 				_check(fired.size() <= 1, "%s %s at %d: fired once (got %d)" % [dir, button, distance, fired.size()])
-				_check(seen_ticks > 0, "%s %s at %d: the projectile is seen" % [dir, button, distance])
+				# (a tip that spawns inside the target's reach hits at once and is gone before it is drawn)
+				_check(seen_ticks > 0 or hits > 0, "%s %s at %d: the projectile is seen or has hit" % [dir, button, distance])
 				_check(overshoot <= step, "%s %s at %d: the projectile doesn't fly on through the target (%d past)" % [dir, button, distance, overshoot])
 
 
@@ -3017,6 +3018,8 @@ func test_spellblade_unique_is_a_short_thick_lightning_beam() -> void:
 	var shot := u.projectile
 	var travel := shot.spawn_distance + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
 	_check(travel <= 200, "the beam is short (%d px)" % travel)
+	# It leaves the blade's tip (projectile_offset), so it ends that much farther out.
+	var tip := w.projectile_offset
 	var thickest := 0
 	for path in ["fireball", "lightning_dash"]:
 		var other: ActionData = load("res://data/specials/%s.tres" % path)
@@ -3024,13 +3027,13 @@ func test_spellblade_unique_is_a_short_thick_lightning_beam() -> void:
 			thickest = maxi(thickest, other.projectile.radius)
 	_check(shot.radius >= 2 * maxi(thickest, 12), "and much thicker than a normal projectile (%d)" % shot.radius)
 	_check(LOOKS.projectile_shape(u.id, shot.speed) == &"bolt" and LOOKS.element(u.id) == &"lightning", "drawn as a lightning bolt")
-	for gap in [100, travel - 40]:
+	for gap in [100, travel + tip - 40]:
 		var sim := _make_sim(gap)
 		sim.fighters[0].stats.weapon = w
 		sim.fighters[0].stats.off_hand = null
 		var events := _run(sim, 90, {0: [_input("heavy"), null]})
 		_check(_has_event(events, "hit"), "the beam hits a target %d px away" % gap)
-	var far := _make_sim(travel + 120)
+	var far := _make_sim(travel + tip + 120)
 	far.fighters[0].stats.weapon = w
 	far.fighters[0].stats.off_hand = null
 	_check(not _has_event(_run(far, 90, {0: [_input("heavy"), null]}), "hit"), "and not one far past its end")

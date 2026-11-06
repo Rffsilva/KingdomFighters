@@ -19,6 +19,7 @@ id = &"sacred_mace"
 damage = 11
 requirement = 10
 display_name = "Sacred Mace"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 melee = true
 holy = true

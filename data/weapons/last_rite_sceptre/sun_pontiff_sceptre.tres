@@ -20,6 +20,7 @@ requirement = 90
 tier = 4
 family = &"last_rite_sceptre"
 display_name = "Sun Pontiff's Sceptre"
+projectile_offset = 55
 two_handed = true
 light_attack = ExtResource("2_light_attack")
 medium_attack = ExtResource("3_medium_attack")

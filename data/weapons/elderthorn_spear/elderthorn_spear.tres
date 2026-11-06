@@ -20,6 +20,7 @@ damage = 15
 requirement = 15
 tier = 2
 display_name = "Elderthorn Spear"
+projectile_offset = 60
 scaling = SubResource("StatScaling_melee")
 melee = true
 magic = true

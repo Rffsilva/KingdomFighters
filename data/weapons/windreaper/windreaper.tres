@@ -17,6 +17,7 @@ spirit = 303
 script = ExtResource("1_script")
 id = &"windreaper"
 display_name = "Windreaper"
+projectile_offset = 60
 damage = 17
 requirement = 15
 tier = 2

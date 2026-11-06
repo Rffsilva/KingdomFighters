@@ -20,6 +20,7 @@ damage = 14
 requirement = 30
 tier = 2
 display_name = "Kestrel Throwing Knives"
+projectile_offset = 40
 scaling = SubResource("StatScaling_1")
 ranged = true
 two_handed = false

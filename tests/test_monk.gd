@@ -349,9 +349,15 @@ func test_reaping_gale_flies_its_range() -> void:
 	var sim := _sim(SCYTHE, null, 330, a)
 	var events := _use(sim, a)
 	_check(_taken(sim) - _dot(events) == SCYTHE.attack_damage(a), "%d damage with the Scythe" % SCYTHE.attack_damage(a))
-	var far := _sim(SCYTHE, null, range_px + 20, a)
-	_use(far, a)
-	_check(_taken(far) == 0, "fades past its range")
+	# The gale leaves the scythe's tip (projectile_offset) and fades range px on; the arena's wall is
+	# nearer than that, so the shot itself is measured.
+	var far := _sim(SCYTHE, null, 330, a)
+	var farthest := 0
+	for i in 150:
+		_run(far, 1, {0: [_input(_button(a)), null]} if i == 0 else {})
+		for shot in far.projectiles:
+			farthest = maxi(farthest, shot.pos.x)
+	_check(farthest <= (range_px + SCYTHE.projectile_offset + 10) * CombatSim.UNITS_PER_PX, "fades past its range (%d)" % farthest)
 
 
 func test_whirling_reap_hits_twice_all_around() -> void:

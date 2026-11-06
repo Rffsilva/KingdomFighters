@@ -21,6 +21,7 @@ requirement = 60
 tier = 3
 family = &"galewing_recurve"
 display_name = "Bone Recurve"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 ranged = true
 two_handed = true

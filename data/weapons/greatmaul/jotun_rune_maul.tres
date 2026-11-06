@@ -20,6 +20,7 @@ requirement = 90
 tier = 4
 family = &"greatmaul"
 display_name = "Jotun Rune Maul"
+projectile_offset = 60
 two_handed = true
 scaling = SubResource("StatScaling_1")
 melee = true

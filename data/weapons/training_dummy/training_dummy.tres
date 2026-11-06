@@ -13,6 +13,7 @@ script = ExtResource("1_script")
 id = &"training_dummy"
 damage = 15
 display_name = "Training Dummy"
+projectile_offset = 0
 scaling = SubResource("StatScaling_1")
 melee = true
 light_attack = ExtResource("2_strike")

@@ -21,6 +21,7 @@ requirement = 30
 tier = 3
 family = &"colosseum_halberd"
 display_name = "Myrmidon Halberd"
+projectile_offset = 60
 scaling = SubResource("StatScaling_1")
 melee = true
 ranged = true

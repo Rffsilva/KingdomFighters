@@ -17,6 +17,7 @@ spirit = 251
 script = ExtResource("1_script")
 id = &"novice_scythe"
 display_name = "Novice's Scythe"
+projectile_offset = 60
 damage = 17
 requirement = 3
 tier = 1

@@ -20,6 +20,7 @@ damage = 11
 requirement = 15
 tier = 2
 display_name = "Litany Scroll"
+projectile_offset = 30
 scaling = SubResource("StatScaling_1")
 magic = true
 holy = true

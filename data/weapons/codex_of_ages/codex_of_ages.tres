@@ -21,6 +21,7 @@ requirement = 15
 tier = 2
 two_handed = true
 display_name = "Codex of Ages"
+projectile_offset = 20
 scaling = SubResource("StatScaling_1")
 magic = true
 holy = true

@@ -21,6 +21,7 @@ requirement = 30
 tier = 3
 family = &"bloodsand_axe"
 display_name = "Myrmidon Axe"
+projectile_offset = 50
 scaling = SubResource("StatScaling_1")
 melee = true
 ranged = true

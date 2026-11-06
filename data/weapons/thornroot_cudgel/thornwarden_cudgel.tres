@@ -21,6 +21,7 @@ requirement = 30
 tier = 3
 family = &"thornroot_cudgel"
 display_name = "Thornwarden Cudgel"
+projectile_offset = 50
 scaling = SubResource("StatScaling_melee")
 melee = true
 magic = true

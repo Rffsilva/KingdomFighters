@@ -20,6 +20,7 @@ damage = 15
 requirement = 15
 tier = 2
 display_name = "Thornroot Cudgel"
+projectile_offset = 50
 scaling = SubResource("StatScaling_melee")
 melee = true
 magic = true
