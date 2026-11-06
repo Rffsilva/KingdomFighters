@@ -36,3 +36,6 @@ var pick := 0
 ## itself. Set by the player's game from the account's setting; it travels in
 ## the input like `pick`, so a party's games agree.
 var auto_flags := 0
+## The Open World's Quartermaster asked for this tick (a restock for the party's coins): in the input so a party's
+## games all restock at the same tick.
+var restock := false
