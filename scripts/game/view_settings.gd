@@ -17,6 +17,13 @@ static var hints := true
 ## Reduced effects (2026-11-05): fewer things alive in the Open World and no weather. Unset, it is on for touch screens
 ## (zero configuration: nothing to set), off elsewhere.
 static var reduced_effects := -1
+## Touch layout options (2026-11-06, create-mobile-controls): how opaque the on-screen
+## controls are (0.25 to 1), whether a button press buzzes (phones that can), and the
+## mirror that puts the stick on the right and the buttons on the left.
+const TOUCH_OPACITY_MIN := 0.25
+static var touch_opacity := 1.0
+static var touch_haptics := true
+static var touch_left_handed := false
 static var _loaded := false
 
 ## Melee attack timing overlay: the move's hitbox fills during startup, is solid
@@ -44,6 +51,9 @@ static func load_settings(path := PATH) -> void:
 		all_gauges = bool(cfg.get_value("view", "all_gauges", false))
 		hints = bool(cfg.get_value("view", "hints", true))
 		reduced_effects = int(cfg.get_value("view", "reduced_effects", -1))
+		touch_opacity = clampf(float(cfg.get_value("view", "touch_opacity", 1.0)), TOUCH_OPACITY_MIN, 1.0)
+		touch_haptics = bool(cfg.get_value("view", "touch_haptics", true))
+		touch_left_handed = bool(cfg.get_value("view", "touch_left_handed", false))
 		if cfg.has_section_key("view", "timing_kinds"):
 			timing_overlay = int(cfg.get_value("view", "timing_kinds", 0)) & TIMING_ALL
 		elif cfg.has_section_key("view", "timing_overlay"):
@@ -138,4 +148,49 @@ static func set_reduced_effects(on: bool, path := PATH) -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(path)
 	cfg.set_value("view", "reduced_effects", reduced_effects)
+	cfg.save(path)
+
+
+static func _ensure_loaded() -> void:
+	if not _loaded:
+		load_settings()
+
+
+static func touch_opacity_value() -> float:
+	_ensure_loaded()
+	return touch_opacity
+
+
+static func touch_haptics_on() -> bool:
+	_ensure_loaded()
+	return touch_haptics
+
+
+static func touch_mirrored() -> bool:
+	_ensure_loaded()
+	return touch_left_handed
+
+
+static func set_touch_opacity(value: float, path := PATH) -> void:
+	_ensure_loaded()
+	touch_opacity = clampf(value, TOUCH_OPACITY_MIN, 1.0)
+	_save_key("touch_opacity", touch_opacity, path)
+
+
+static func set_touch_haptics(on: bool, path := PATH) -> void:
+	_ensure_loaded()
+	touch_haptics = on
+	_save_key("touch_haptics", on, path)
+
+
+static func set_touch_left_handed(on: bool, path := PATH) -> void:
+	_ensure_loaded()
+	touch_left_handed = on
+	_save_key("touch_left_handed", on, path)
+
+
+static func _save_key(key: String, value: Variant, path: String) -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	cfg.set_value("view", key, value)
 	cfg.save(path)
