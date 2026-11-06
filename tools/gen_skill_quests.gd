@@ -163,10 +163,20 @@ const LEVEL_PER_REQ := 3
 const LEVEL_FLOORS := [0, 0, 0, 6, 0, 0, 12]
 const LEVEL_PART_STEP := 5
 const LEVEL_GAP := 3
+## Continuous pacing (Ricardo, 2026-11-06: "make the progression more
+## continuous"): the level gates used to clump at 6, 11, 17, 21 and 30, so
+## levels 7, 13 to 15, 19 to 20 and 23 to 25 gave nothing new. Each level step
+## is pushed later by 0 to LEVEL_SPREAD levels, picked from the ladder's
+## number and the step's place so the ladders land on different levels, never past
+## LEVEL_SPREAD_TOP (the capstones that need 87+ stat points keep level 30).
+const LEVEL_SPREAD := 3
+const LEVEL_SPREAD_TOP := 29
 const STAT_NAMES := {"strength": "Strength", "intelligence": "Intelligence", "dexterity": "Dexterity", "spirit": "Spirit", "speed": "Speed"}
 
 
 var _purposes := {}
+## Ladders written so far; staggers the level steps (LEVEL_SPREAD).
+var _ladders_made := 0
 
 
 func _init() -> void:
@@ -272,6 +282,7 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 		label += " (%s)" % "/".join(stats.map(func(s): return STAT_NAMES[s]))
 	if parts > 1:
 		label += " " + ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][part]
+	_ladders_made += 1
 	var steps := []
 	# Minutes of play since the ladder opened, when each step was learned.
 	var minutes := 0
@@ -287,6 +298,9 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 		if kind == "level":
 			var floor_lv: int = LEVEL_FLOORS[mini(i, LEVEL_FLOORS.size() - 1)] + part * LEVEL_PART_STEP
 			var lv := maxi(clampi(maxi((_total(a) + LEVEL_PER_REQ - 1) / LEVEL_PER_REQ, floor_lv), 3, 30), last_level + LEVEL_GAP)
+			if lv < LEVEL_SPREAD_TOP - LEVEL_SPREAD + 1:
+				lv += (_ladders_made * 5 + i * 3) % (LEVEL_SPREAD + 1)
+			lv = maxi(lv, last_level + LEVEL_GAP)
 			if lv > 30:
 				kind = "theme"
 			else:
