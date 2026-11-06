@@ -59,7 +59,9 @@ const SOLDIER_WEAPONS: Array[WeaponData] = [
 	preload("res://data/weapons/troll_maul/troll_maul.tres"), preload("res://data/weapons/troll_treetrunk/troll_treetrunk.tres"),
 	preload("res://data/weapons/demon_cinderblade/demon_cinderblade.tres"), preload("res://data/weapons/demon_hellblade/demon_hellblade.tres"),
 	preload("res://data/weapons/demon_glaive/demon_glaive.tres"), preload("res://data/weapons/drake_fang/drake_fang.tres"),
-	preload("res://data/weapons/drake_saber/drake_saber.tres"), preload("res://data/weapons/drake_wyrmspear/drake_wyrmspear.tres")]
+	preload("res://data/weapons/drake_saber/drake_saber.tres"), preload("res://data/weapons/drake_wyrmspear/drake_wyrmspear.tres"),
+	preload("res://data/weapons/orc_hornbow/orc_hornbow.tres"), preload("res://data/weapons/troll_stakebow/troll_stakebow.tres"),
+	preload("res://data/weapons/demon_hellbow/demon_hellbow.tres"), preload("res://data/weapons/drake_recurve/drake_recurve.tres")]
 
 ## Standing still, attacking on a fixed interval (defense practice), or the
 ## full AI (the Brigand).

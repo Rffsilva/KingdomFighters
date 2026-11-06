@@ -268,12 +268,6 @@ func _level_of(rank: StringName) -> int:
 ## The stats of the soldier `recipe` describes, with the drops a world camp gives.
 func stats_for(recipe: Dictionary) -> FighterStats:
 	var stats := DungeonRunner.monster_stats(theme, recipe)
-	if recipe.get("archer", false):
-		# The pack's archer: the race's bow in place of its cleaver (a bow does not spawn in dungeons, so only here).
-		for w in load(DungeonRunner.RACES_DIR % theme.race).soldier_weapons_for(recipe.rank):
-			if w.has_type(ActionData.WeaponClass.RANGED):
-				stats.weapon = w
-				break
 	var rank: StringName = recipe.rank
 	if rank != &"fighter":
 		stats.drop_coins = int(COINS.get(rank, 0))

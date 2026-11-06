@@ -5,6 +5,9 @@ extends RefCounted
 ## to it (Stamina, buffer, cancels, poise). Random choices use the sim's seeded
 ## RNG, so the AI stays deterministic.
 
+## Gap an archer keeps from its target while the bow reloads, in px.
+const ARCHER_SPACING := 260
+
 enum Mode { IDLE, APPROACH, SPACING, RETREAT, ATTACK, COMBO, DEFEND, PUNISH, SUPER, FOLLOW_UP, DASH_IN }
 
 
@@ -134,9 +137,11 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	# Between attacks: keep spacing.
 	if f.ai_cooldown > 0:
 		f.ai_mode = Mode.SPACING
-		if gap < p.spacing - p.spacing_tolerance:
+		# An archer keeps its distance while the bow reloads.
+		var keep := maxi(p.spacing, ARCHER_SPACING) if f.stats.weapon != null and f.stats.weapon.archer else p.spacing
+		if gap < keep - p.spacing_tolerance:
 			input.move_dir = away
-		elif gap > p.spacing + p.spacing_tolerance:
+		elif gap > keep + p.spacing_tolerance:
 			input.move_dir = toward
 		return input
 
@@ -250,6 +255,9 @@ static func _start_attack(sim: CombatSim, f: FighterState, input: SimInput,
 	_press(sim, input, a, f, dir)
 	f.ai_intent = null
 	f.ai_cooldown = sim.roll_range(f.stats.ai.attack_cooldown_min, f.stats.ai.attack_cooldown_max)
+	# An archer waits its bow's shot cooldown (at least 5 s) between two shots.
+	if a.projectile != null and f.stats.weapon != null and f.stats.weapon.archer:
+		f.ai_cooldown = maxi(f.ai_cooldown, f.stats.weapon.shot_cooldown_ticks)
 
 
 ## A Special that can cancel the current heavy into a combo on `t`: it deals

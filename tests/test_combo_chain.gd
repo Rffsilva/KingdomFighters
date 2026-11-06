@@ -17,7 +17,7 @@ const DELAYS := [1, 4, 8]
 ## Degrees the target stands off the facing's line (the Combo cone is 22).
 const OFFSETS := [0, -20, 20]
 ## The soldiers' bows keep a ranged Combo; they are not a chain of strikes.
-const SKIP := ["training_dummy", "bone_bow", "scrap_bow"]
+const SKIP := ["training_dummy", "bone_bow", "scrap_bow", "orc_hornbow", "troll_stakebow", "demon_hellbow", "drake_recurve"]
 
 var _failures: Array[String] = []
 

@@ -882,10 +882,13 @@ func _test_late_races() -> void:
 					_check(FileAccess.file_exists("%s/%s" % [look.folder, file % dir]), "%s art %s" % [race.id, file % dir])
 		for u in [GRUNT, CHAMPION, ELITE]:
 			var weapons: Array[WeaponData] = race.soldier_weapons_for(u.id)
-			_check(weapons.size() == 1, "%s %ss have one weapon" % [race.id, u.id])
+			# A Grunt has a melee weapon and its race's archer bow (2026-11-06); the others have one weapon.
+			_check(weapons.size() == (2 if u == GRUNT else 1), "%s %ss have %d weapons" % [race.id, u.id, weapons.size()])
+			if u == GRUNT and weapons.size() == 2:
+				_check(weapons[0].melee and weapons[1].ranged and weapons[1].archer, "%s Grunts have a melee weapon and a bow" % race.id)
 			for w in weapons:
 				_check(ResourceLoader.exists("res://art/weapons/%s/weapon.png" % w.id), "%s has art" % w.id)
-				_check(w.two_handed == (u == ELITE), "%s hands" % w.id)
+				_check(w.two_handed == (u == ELITE or w.archer), "%s hands" % w.id)
 				_check(w.light_attack != null and w.medium_attack != null and w.heavy_attack != null and w.defense != null,
 					"%s has its moves" % w.id)
 		_check(not CATALOG.weapons.has(race.soldier_weapons[0]), "%s's soldier weapons stay out of the catalog" % race.id)

@@ -163,6 +163,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_champion"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 1,
@@ -198,6 +199,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_grunt"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 2,
@@ -218,6 +220,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_elite"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 3,
@@ -253,6 +256,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"ambush",
 "unit": &"skeleton_champion"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 4,
@@ -274,6 +278,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_champion"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 5,
@@ -324,6 +329,7 @@ spawns = Array[Dictionary]([{
 "trigger": &"idle",
 "unit": &"skeleton_elite"
 }, {
+"archer": true,
 "level": 8,
 "rank": &"grunt",
 "room": 7,
