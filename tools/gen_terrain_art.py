@@ -88,6 +88,10 @@ def props_out():
 
 
 def main():
+    if sys.argv[1:] == ["ground"]:
+        ground_out()
+        print("wrote", OUT)
+        return
     os.makedirs(OUT, exist_ok=True)
     for s in range(8):
         flat(terrain.floor_tile(s * 7 + 1), 64, 64, "floor_%d" % s)
@@ -96,8 +100,16 @@ def main():
         flat(terrain.cap_tile(s * 5 + 2), 64, 64, "cap_%d" % s)
     for name, op in (("chest_closed", False), ("chest_open", True)):
         mesh.render(terrain.chest(op), (64, 64), (32, 44)).save(os.path.join(OUT, name + ".png"))
+    ground_out()
     props_out()
     print("wrote", OUT)
+
+
+def ground_out():
+    """The open world's ground tiles (ground_<kind>_<n>), grey reliefs tinted by the region."""
+    for kind, (build, count) in terrain.GROUND_TILES.items():
+        for n in range(count):
+            flat(build(n * 11 + 5), 64, 64, "ground_%s_%d" % (kind, n))
 
 
 if __name__ == "__main__":
