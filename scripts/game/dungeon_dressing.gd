@@ -22,7 +22,10 @@ const KEEP_CLEAR: Array[StringName] = [&"spikes", &"spring"]
 const GLOW_RINGS := 3
 const MIST_DRIFT := 0.006
 ## In the open middle of a room, only one floor piece in this many is kept: clutter gathers along the walls.
-const OPEN_FLOOR_KEEP := 4
+const OPEN_FLOOR_KEEP := 12
+## Along the walls, one tile in this many that would get a piece keeps it (Ricardo,
+## 2026-11-06: "the amount of artifacts is a bit high").
+const NEAR_WALL_KEEP := 2
 
 var map: DungeonMap
 var look: DungeonLook
@@ -211,7 +214,8 @@ func _decal_of(t: Vector2i, i: int) -> int:
 		return -1
 	# Clutter gathers along the walls and in corners (art revamp, 2026-11-05): in the open
 	# middle of a room only one tile in OPEN_FLOOR_KEEP that would get a piece keeps it.
-	if not _near_wall(t) and _h(t.x, t.y, 977) % OPEN_FLOOR_KEEP != 0:
+	var keep := NEAR_WALL_KEEP if _near_wall(t) else OPEN_FLOOR_KEEP
+	if _h(t.x, t.y, 977) % keep != 0:
 		return -1
 	var kind := room_kind(t)
 	for k in _floor.size():
