@@ -28,6 +28,7 @@ var _tab := 0
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _detail: Label
+var _req_row: HBoxContainer
 var _bar: ProgressBar
 var _track: Button
 var _focus: Button
@@ -135,6 +136,10 @@ func _build() -> void:
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.add_theme_font_size_override("font_size", 16)
 	side.add_child(_detail)
+	_req_row = HBoxContainer.new()
+	_req_row.add_theme_constant_override("separation", 12)
+	_req_row.visible = false
+	side.add_child(_req_row)
 	_bar = ProgressBar.new()
 	_bar.custom_minimum_size = Vector2(0, 18)
 	_bar.show_percentage = false
@@ -238,6 +243,7 @@ func _fill() -> void:
 		_detail.text = ""
 		_bar.visible = false
 		_track.visible = false
+		_req_row.visible = false
 		_shown = null
 	if _focus != null:
 		_grab_later(_focus)
@@ -282,20 +288,11 @@ func _fill_skills() -> void:
 		_detail.text = ""
 		_bar.visible = false
 		_track.visible = false
+		_req_row.visible = false
 		_grab_later(_tab_buttons[0])
 		return
 	_grab_later(_focus)
 	_show_skill(rows[0])
-
-
-## "Needs: Strength 40, Spirit 20" for a Skill's stat requirements ("" for none).
-func _needs_line(a: ActionData) -> String:
-	if a == null:
-		return ""
-	var parts := PackedStringArray()
-	for pair in StatMarks.requirements_of(a):
-		parts.append("%s %d" % [str(pair[0]).capitalize(), pair[1]])
-	return "" if parts.is_empty() else "Needs: " + ", ".join(parts)
 
 
 func _show_skill(r: Dictionary) -> void:
@@ -306,9 +303,12 @@ func _show_skill(r: Dictionary) -> void:
 	var lines: Array[String] = ["%s (%s theme)" % [t.name, str(t.family).to_lower()], "",
 		"Next Skill: " + (a.display_name if a and known else "a Skill to come"),
 		SkillQuests.quest_text_for(sheet, t, r.step) + ".",
-		_needs_line(a), "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
+		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
 		"The Skill book (the lectern in the courtyard) shows every theme."]
 	_detail.text = "\n".join(lines)
+	var reqs: Array = StatMarks.requirements_of(a) if a != null else []
+	StatMarks.fill(_req_row, reqs, sheet.fighter_stats() if sheet != null and sheet.owns_gear() else null, 16)
+	_req_row.visible = not reqs.is_empty()
 	# A count, a level or stats: the bar shows how far (SkillQuests.goal).
 	var g := SkillQuests.goal(sheet, t, r.step)
 	_bar.visible = g.y > 0 and not SkillQuests.deed_hidden(sheet, t, r.step)
@@ -367,6 +367,7 @@ func _show(q: QuestBook.Quest) -> void:
 		lines.append("")
 		lines.append("Progress: " + (p if p != "" else "not yet"))
 	_detail.text = "\n".join(lines)
+	_req_row.visible = false
 	_track.visible = true
 	if done:
 		_track.text = "Done"
