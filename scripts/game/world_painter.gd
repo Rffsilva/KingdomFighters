@@ -535,6 +535,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 				if i < 13:
 					var q := s + Vector2(cos(TAU * (i + 1) / 14.0) * 120.0, sin(TAU * (i + 1) / 14.0) * 120.0 * ArenaView.Y_SCALE)
 					canvas.draw_line(p + Vector2(0, -18), q + Vector2(0, -18), c(&"wood"), 3.0)
+		&"egg_clutch", &"scale_pile", &"rune_stone", &"ice_spire":
+			DragonkinPainter.decor(self, canvas, kind, s, seed_v)
 		&"banner":
 			canvas.draw_line(s, s + Vector2(0, -92), c(&"wood_dark"), 4.0)
 			_flag(canvas, s + Vector2(0, -92), seed_v, c(&"pennant_a") if seed_v % 2 == 0 else c(&"pennant_b"))
@@ -779,6 +781,12 @@ func _draw_yards(canvas: CanvasItem) -> void:
 			continue
 		if field is OrcBoss:
 			orcs.yard_floor(canvas, field, camp)
+		continue
+		if field is AurelionFight:
+			DragonkinPainter.god_floor(self, canvas, field)
+			continue
+		if field is DragonkinBoss:
+			DragonkinPainter.yard_floor(self, canvas, field, camp)
 			continue
 		canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, float(camp.radius), 0.0, TAU, 48, Color(c(&"ink"), 0.35), 4.0)
@@ -833,6 +841,12 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 		return
 	if field is OrcBoss:
 		orcs.yard_air(canvas, field)
+	return
+	if field is AurelionFight:
+		DragonkinPainter.god_air(self, canvas, field)
+		return
+	if field is DragonkinBoss:
+		DragonkinPainter.yard_air(self, canvas, field, map.camps[k])
 		return
 	if field.id == &"snaggle" and field.phase == &"burrowed":
 		var s := at(Vector2(field.hump))

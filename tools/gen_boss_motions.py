@@ -68,6 +68,12 @@ MAP = {
     "ember_breath": "boss_breath", "drake_roar": "boss_roar", "ember_floor": "boss_stomp",
     "frost_breath": "boss_breath", "ice_shards": "boss_hurl", "winter_roar": "boss_roar", "frost_crystals": "boss_stomp",
     "fire_breath": "boss_breath", "tail_sweep": "boss_spin", "wing_gust": "boss_ring", "dragon_roar": "boss_roar", "dragonstorm": "boss_call",
+    # The Cinder Spine: Skaldrake, Emberquill, Ossuun, Vael, Aurelion
+    "skaldrake_light": "boss_jab", "skaldrake_medium": "boss_sweep", "skaldrake_heavy": "boss_leap", "gale_cry": "boss_roar",
+    "emberquill_light": "boss_jab", "emberquill_medium": "boss_sweep", "emberquill_heavy": "boss_smash", "ember_spit": "boss_hurl",
+    "ossuun_light": "boss_jab", "ossuun_medium": "boss_sweep", "ossuun_heavy": "boss_cast", "brood_call": "boss_call", "scale_hex": "boss_cast",
+    "vael_light": "boss_jab", "vael_medium": "boss_sweep", "vael_heavy": "boss_pound", "rime_shard": "boss_hurl", "glacial_stomp": "boss_stomp",
+    "aurelion_light": "boss_jab", "aurelion_medium": "boss_sweep", "aurelion_heavy": "boss_pound", "dawn_breath": "boss_breath", "skyfall_ring": "boss_ring",
     # Goblins
     "bomb_lob": "boss_lob", "bomb_line": "boss_lob", "chain_blast": "boss_spin",
     "gear_lob": "boss_lob", "net_shot": "boss_hurl", "wind_up": "boss_drum",

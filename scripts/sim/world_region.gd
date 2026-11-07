@@ -69,6 +69,11 @@ extends Resource
 ## What a camp of each purpose is called in the messages (purpose -> "The cook").
 @export var purpose_names := {}
 @export var dungeon_name := "Crypt"
+@export_group("Per region looks")
+## A region's own ground weights (kind -> weight) and camp names (purpose -> "The hatchery"); empty means the
+## Scrapmoor's tables (WorldGenerator). Its camp packs and decor are `packs` and `decor` below.
+@export var ground_weights := {}
+@export var camp_names := {}
 @export_group("Field bosses")
 ## The soldiers of a camp by purpose, rank to count (over WorldGenerator.PACKS), and the set dressing round a camp's
 ## heart by purpose, [kind, offset] pairs (over WorldGenerator.CAMP_DECOR): a region adds its own, in its data.

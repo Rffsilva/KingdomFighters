@@ -15,7 +15,7 @@ Rules of a boss ([bosses.md](../../../docs/design/bosses.md), [boss-uniques.md](
 5. **Unique**: one rare boss-only piece through `tools/gen_boss_uniques.py` (requirements follow the dungeon's gear tier 6 / 30 / 60 / 90; hybrids half of each stat).
 6. **Where it lives**: the dungeon or world data, the Training Room picker (`training_room.gd` `UNITS`), the minimap and boss bar, the quests (`tools/gen_quests.py`) and the trophy Skill (`tools/gen_trophy_skills.gd`) if it has one.
 7. **Tests**: copy the nearest (`test_late_bosses`, `test_field_bosses`, `test_skrabba`, `test_boss_uniques`, `test_animation_hitbox`) and add one for the mechanic.
-7b. **A new race's region**: follow [create-world-region](../create-world-region/SKILL.md).
+7b. **A new race's region**: follow [create-world-region](../create-world-region/SKILL.md). Per region looks live on `WorldRegion` (`packs`, `decor`, `ground_weights`, `camp_names`, `helper_units`, `boss_music`, `god.phase_music`) and a region painter draws the telegraphs (`DragonkinPainter`; `ArenaView.scene_hides` hides figures it draws itself); a boss without models recolors another race's art (`tools/gen_dragonkin_art.py`); every new boss action needs a `tools/gen_boss_motions.py` MAP line.
 8. **Docs and list**: the design doc, [dependency-map.md](../../../docs/dependency-map.md), CLAUDE.md Project Status, [todo.md](../../../docs/todo.md); then run [add-anything](../add-anything/SKILL.md) and [todo-on-close](../todo-on-close/SKILL.md).
 
 ## A field boss of a second region (Barrowfields pattern, 2026-11-07)

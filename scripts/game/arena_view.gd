@@ -1104,7 +1104,13 @@ func corpse_opacity(i: int, f: FighterState) -> float:
 const SCENE_DRAWN := [&"skrabba_hand", &"war_drum", &"orc_catapult"]
 
 
+## A scene's own test for fighters it draws itself (the Cinder Spine's eggs, rods and a boss up in the sky).
+var scene_hides := Callable()
+
+
 func _drawn_by_scene(f: FighterState) -> bool:
+	if scene_hides.is_valid() and scene_hides.call(f):
+		return true
 	return f.stats.unit != null and f.stats.unit.id in SCENE_DRAWN
 
 
