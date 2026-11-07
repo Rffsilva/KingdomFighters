@@ -31,7 +31,7 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 17 | Skarn the Ember Drake (Dragon's Roost) | Ember Breath cone (burn), Wing Buffet ring (stagger), Drake's Roar twice |
 | 18 | Nyssara the Frost Wyrm (Dragon's Roost) | Frost Breath cone (slow), Ice Shards, Winter's Roar twice |
 | 19 | Aurelion (Open World god) | **Sky-Father's Crown** | Helm | **Skyfall.** Your Dodge opens a dive for 2 s: the next Combo or Unique hit lands as a ring of 180 px for 120% of that hit, then it rests 6 s. A boss in the ring takes the damage and is never moved. | Druid |
-| 20 | Morwen (Open World god) | **Veil of the Hollow Queen** | Chest | **Black Veil.** The first hit you take once the veil is up has 70% of its damage swallowed, then the veil rests 20 s (built 2026-11-07; only damage, nobody is moved or stunned). Requirement 15 + 15 (Assassin, skeleton tier). | Assassin |
+| 20 | Zul'Vahar, the Ember Crown (Open World god) | **Gloves of the Ash Contract** | Gloves | **Collect.** Every 6th Combo or Unique hit you land falls due: it lands again on the target for 60% as ash and you mend 3% of your Health. A boss takes the damage and is never moved. | Monk |
 
 ### The overlap, plainly
 
@@ -117,10 +117,10 @@ Every archetype has at least one unique built for it, and all four stats appear 
 | Cleric (Spirit) | Stoneskin Slab, Seal of Winter | 2 |
 | Crusader (Str + Spirit) | Aegis of the Grave Knight, Siegebreaker Greaves | 2 |
 | Gladiator (Str + Dex) | Crown of Nails, Warden's Chainhook | 2 |
-| Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll, Veil of the Hollow Queen (Morwen, 2026-11-07) | 3 |
+| Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll | 2 |
 | Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
 | Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07) | 2 |
-| Monk (Dex + Spirit) | Drakeheel Greaves | 1 |
+| Monk (Dex + Spirit) | Drakeheel Greaves, Gloves of the Ash Contract (Zul'Vahar, Open World god, 2026-11-07) | 2 |
 
 Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
 
@@ -148,7 +148,7 @@ Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intellig
 
 ## Per-archetype ledger (keep it when bosses are added)
 
-Ricardo (2026-11-05): when new bosses come, **keep the number of uniques per archetype even**. The ledger above is the count today (pure archetypes 2 each, Crusader, Gladiator, Scholar and Druid 2, Monk 2 with the Cinder Spine's Stormcaller's Wraps, Assassin 3 with Morwen's; Ranger, Scholar and Cleric also got a third from the Cinder Spine). Rule for each new boss: its unique is built for the archetype with the **fewest** uniques (Druid and Monk first), then by slot with the fewest pieces, and the boss's signature must be something that archetype's play would enjoy. Update the table and `UNIQUES` in `tools/gen_boss_uniques.py` (rerun it) with the new boss.
+Ricardo (2026-11-05): when new bosses come, **keep the number of uniques per archetype even**. The ledger above is the count today (pure archetypes 2 each, Crusader, Gladiator, Assassin and Scholar 2, Druid and Monk 1). Rule for each new boss: its unique is built for the archetype with the **fewest** uniques (Druid and Monk first), then by slot with the fewest pieces, and the boss's signature must be something that archetype's play would enjoy. Update the table and `UNIQUES` in `tools/gen_boss_uniques.py` (rerun it) with the new boss.
 
 ## Decided (Ricardo, 2026-11-05)
 Rework the 12 late bosses (done in this design); drop rates 10% plus 5% per miss up to 50%; uniques never silent; upgrade levels raise unique numbers; keep archetype counts as bosses are added.

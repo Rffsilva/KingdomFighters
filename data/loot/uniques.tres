@@ -25,7 +25,7 @@
 [ext_resource type="Resource" path="res://data/uniques/cinder_quill_gloves.tres" id="p20"]
 [ext_resource type="Resource" path="res://data/uniques/priests_venom_vestment.tres" id="p21"]
 [ext_resource type="Resource" path="res://data/uniques/glacial_grasp.tres" id="p22"]
-[ext_resource type="Resource" path="res://data/uniques/veil_of_the_hollow_queen.tres" id="p23"]
+[ext_resource type="Resource" path="res://data/uniques/ash_contract_gloves.tres" id="p23"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -305,15 +305,15 @@ text = "Rime: your Combo hits slow the target; a hit on a slowed enemy deals %d%
 
 [sub_resource type="Resource" id="Unique_23"]
 script = ExtResource("2_data")
-id = &"veil_of_the_hollow_queen"
-display_name = "Veil of the Hollow Queen"
-boss = &"skeleton_morwen"
-archetype = &"assassin"
+id = &"ash_contract_gloves"
+display_name = "Gloves of the Ash Contract"
+boss = &"demon_zulvahar"
+archetype = &"monk"
 piece = ExtResource("p23")
-effect = &"black_veil"
-values = Array[int]([70, 20])
-grows = Array[bool]([true, false])
-text = "Black Veil: the first hit you take once the veil is up has %d%% of its damage swallowed, then the veil rests %d seconds. Only damage: nobody is moved or stunned by it."
+effect = &"collect"
+values = Array[int]([6, 60, 3])
+grows = Array[bool]([false, true, false])
+text = "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."
 
 [resource]
 script = ExtResource("1_table")

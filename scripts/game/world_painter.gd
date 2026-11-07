@@ -537,6 +537,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 					canvas.draw_line(p + Vector2(0, -18), q + Vector2(0, -18), c(&"wood"), 3.0)
 		&"egg_clutch", &"scale_pile", &"rune_stone", &"ice_spire":
 			DragonkinPainter.decor(self, canvas, kind, s, seed_v)
+		&"brimstone_vent", &"contract_pillar", &"soul_cauldron":
+			EmberPainter.decor(self, canvas, kind, s, seed_v)
 		&"banner":
 			canvas.draw_line(s, s + Vector2(0, -92), c(&"wood_dark"), 4.0)
 			_flag(canvas, s + Vector2(0, -92), seed_v, c(&"pennant_a") if seed_v % 2 == 0 else c(&"pennant_b"))

@@ -87,9 +87,9 @@ UNIQUES = [
     ("glacial_grasp", "Glacial Grasp", "dragonkin_vael", "cleric", "data/armor/hierophant/hierophant_gloves.tres",
      "armor", "rime", [25], [T],
      "Rime: your Combo hits slow the target; a hit on a slowed enemy deals %d%% more damage."),
-    ("veil_of_the_hollow_queen", "Veil of the Hollow Queen", "skeleton_morwen", "assassin", "data/armor/frostfang/frostfang_chest.tres",
-     "armor", "black_veil", [70, 20], [T, F],
-     "Black Veil: the first hit you take once the veil is up has %d%% of its damage swallowed, then the veil rests %d seconds. Only damage: nobody is moved or stunned by it."),
+    ("ash_contract_gloves", "Gloves of the Ash Contract", "demon_zulvahar", "monk", "data/armor/ascended/ascended_gloves.tres",
+     "armor", "collect", [6, 60, 3], [F, T, F],
+     "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."),
 ]
 
 
