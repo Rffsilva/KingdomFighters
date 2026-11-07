@@ -1,0 +1,28 @@
+---
+name: create-npc
+description: Add or change a Kingdom Fighters NPC (a courtyard handler, a shopkeeper, the Scrapmoor's Quartermaster or goblin folk) as a low-poly figure - its entry in data/kingdom/npc_cast.json (look, armor, weapon, race, size, act), its idle timing in NpcMotion, where the painter stands it, its shadow and highlight, and the test. Use whenever a new person stands in a scene or an NPC's look changes.
+---
+
+# Create an NPC
+
+Since 2026-11-07 (depth pass, Ricardo: "NPCs still feel very 2D") NPCs are drawn by the fighters' own painter, so they have the models' volume and light, five drawn facings, an idle and real weapon moves. Never draw a person as vector shapes (trapezoid and circle) again. Read [art-bible](../art-bible/SKILL.md) and [depth-pass](../depth-pass/SKILL.md) first.
+
+## 1. The cast entry
+Add the NPC to `data/kingdom/npc_cast.json` (read by `NpcFigures`, `scripts/game/npc_figures.gd`):
+- `look`: `Appearance` fields (sex, face, hair, hair_color, facial_hair for men, jewelry for women only, skin, eye_color, markings, clothes_color, armor_dye).
+- `armor`: `helm`, `chest`, `gloves`, `pants` paths in `data/armor/`. Leave the helm out when the face or hair is the NPC's mark.
+- `weapon`, `off_hand`: `WeaponData` paths (a smith holds a hammer, a scholar a tome, a herald a scroll). Empty for none.
+- `race`: a `RaceData` path for a non-human (goblins take the race's own body and head).
+- `size`: percent of a fighter (handlers about 104 to 110 so they read as figures of authority; kids 60).
+- `act`: the weapon move played in the NPC's act window (`light`, `medium`, `heavy`, `unique`) or empty.
+Pick armor and a weapon that say the NPC's job at a glance, and keep the outfit distinct from the others.
+
+## 2. Timing and placement
+- Courtyard NPCs need a row in `NpcMotion.DEFS` (breath and act timing; `tests/test_npc_motion.gd`).
+- The courtyard painter's `_npc_begin` draws any id in the cast as a figure (shadow, gold ring while lit, turning toward the character within `NpcMotion.NOTICE_RANGE`), so a new courtyard NPC only needs its draw function to call `_npc_begin` with its spot. Counters and props in front of it are drawn by their own functions after it.
+- Elsewhere (Scrapmoor), call `figures.draw(canvas, id, feet, toward, act, tick)` (turns one step at a time) or `figures.draw_as(...)` for crowds sharing one figure (facing set at once, `walk_ticks` > 0 walks). Draw its shadow with `Depth.cast` first, and anything it stands behind after it.
+
+## 3. Check
+- `godot --headless --path . --script res://tests/test_npc_figures.gd` (every cast entry loads, every courtyard NPC has a figure, acts are real moves, turning steps).
+- Shoot it: `tools/courtyard_shots.gd at=x,y`, `tools/dungeon_shots.gd hall`, or the Scrapmoor scenes of [look-book](../look-book/SKILL.md). Look at it facing the camera and turned toward the character.
+- Run [add-anything](../add-anything/SKILL.md) for a new NPC (quest guide stop, Glossary, tour card if it is a stop).

@@ -8,7 +8,7 @@ description: A full art review of Kingdom Fighters with the art skills - shoot e
 A review looks at the whole game at once, so the same flaw found in three places is fixed once, in the lever they share. The other art skills do the parts: [art-bible](../art-bible/SKILL.md) (the rules and the current look), [look-book](../look-book/SKILL.md) (stills and videos), [art-audit](../art-audit/SKILL.md) (numbers), [style-frames](../style-frames/SKILL.md) (trying a new look) and [restyle-pass](../restyle-pass/SKILL.md) (one family per PR).
 
 ## 1. Read
-- [art-bible](../art-bible/SKILL.md), all of it: "never changes", the levers, the current look per family with its **still open** items, and the checklist (rules 6 and 7 are Ricardo's).
+- [art-bible](../art-bible/SKILL.md), all of it: "never changes", the levers, the current look per family with its **still open** items, and the checklist (rules 7 and 8 are Ricardo's).
 - The art revamp entry in [docs/todo.md](../../../docs/todo.md) (section Art) and the newest art lines of [docs/decisions.md](../../../docs/decisions.md). Earlier passes and their pictures are in `/mnt/project-files/art-revamp/`.
 
 ## 2. Shoot everything
@@ -31,7 +31,8 @@ Then fill the gaps the fixed scenes don't cover, with the shot scripts (new scen
 Look at every picture at full size. For each family, against the art bible:
 - **Readable first**: do fighters, telegraphs, hits and projectiles stand off the ground? Is the world calmer than what fights on it?
 - **One look**: does it match the chosen direction (3D feel in the ground, whole-body motion, glowing effects, floor things drawn as the floor)? Or does it still look like the baseline?
-- **Rules 6 and 7**: cracks are wedges, zones faint, seeds stable, floor light under fighters; nothing hard-coded in draw code.
+- **Depth**: does everything that stands cast a shadow along the one light, have a lit and a shaded side, and stand on ground with relief? Is any person drawn as flat shapes? (checklist: [depth-pass](../depth-pass/SKILL.md))
+- **Rules 7 and 8**: cracks are wedges, zones faint, seeds stable, floor light under fighters; nothing hard-coded in draw code.
 - **Motion** (from the videos, not strips): does the body coil, step and dip, or is it arm only? Does anything float, pop or wiggle?
 
 Write one line per finding: family, scene or clip, what is wrong, and **the lever behind it** (renderer, palette, painter function, rig motion, effect shape). Then group the findings by lever: a lever with several findings is one fix (Ricardo's rule: fix the shared thing, then check every other user of it).

@@ -20,6 +20,23 @@ const GROUND_REACH := 22.0
 const GROUND_EDGE_STEPS := 6
 ## How many cells across one swell of lighter or darker ground is.
 const GROUND_SWELL := 5.0
+## Rolling hills (depth pass 2026-11-07): waves of the height field as [wave
+## vector (radians per cell), height, phase]; how much a lit slope lightens and a
+## shaded one darkens; the light's direction over the ground (from the upper left).
+const HILL_WAVES := [[Vector2(0.31, 0.12), 2.2, 0.0], [Vector2(-0.14, 0.27), 1.9, 1.3], [Vector2(0.52, -0.33), 0.7, 2.1]]
+## Ground clutter: which props gather on which ground, the clump size (cells),
+## how high the clump noise must be, and at most how many pieces a cell holds.
+## Each piece is [prop, its region color].
+const CLUTTER := {&"moss": [["prop_weeds", &"reeds"], ["prop_weeds", &"moss"], ["prop_flowers", &"bone"]],
+	&"rocks": [["prop_boulder_0", &"stone"], ["prop_boulder_1", &"stone"], ["prop_rubble", &"rocks"]],
+	&"mud": [["prop_weeds", &"reeds"], ["prop_rubble", &"rocks"]],
+	&"midden": [["prop_bones", &"bone"], ["prop_rubble", &"rocks"], ["prop_junk_heap", &"wood"]]}
+const CLUTTER_CLUMP := 3
+const CLUTTER_THRESHOLD := 0.62
+const CLUTTER_MAX := 3.0
+const HILL_LIGHT := 0.09
+const HILL_SHADE := 0.3
+const HILL_LIGHT_DIR := Vector2(-0.7, -0.7)
 ## Half the width of a trodden path, px (it wanders 75% to 125%).
 const PATH_WIDTH := 15.0
 ## The outpost's square: the roads stop at its edge instead of meeting at one point
@@ -97,6 +114,8 @@ func draw_floor(canvas: CanvasItem) -> void:
 			var kind: StringName = kinds[Vector2i(x, y)]
 			var rect := Rect2(at(Vector2(x, y) * CELL), Vector2(CELL, CELL * ArenaView.Y_SCALE))
 			canvas.draw_texture_rect(_ground_tex(kind, x, y), rect, false, TerrainArt.tint(_ground_color(kind, x, y)))
+			if kind != &"water":
+				_draw_hill_light(canvas, x, y, rect)
 			if kind == &"water":
 				_shimmer(canvas, rect, x, y)
 			elif kind == &"mud" and (absi(x * 31 + y * 17) % 9) == 0:
@@ -112,8 +131,36 @@ func draw_floor(canvas: CanvasItem) -> void:
 				if there != here:
 					_edge(canvas, Vector2i(x, y), step, here, there)
 	if not map.arena:
+		_draw_clutter(canvas, t0, t1, kinds)
 		_draw_paths(canvas)
 	_draw_yards(canvas)
+
+
+## Clustered ground clutter (depth pass 2026-11-07): tufts of tall grass, weeds,
+## flowers and low stones gather in clumps (never sprinkled evenly), each with a
+## soft shadow along the light, so the open ground has things standing on it.
+## Seeded by the cell, so nothing moves from frame to frame.
+func _draw_clutter(canvas: CanvasItem, t0: Vector2i, t1: Vector2i, kinds: Dictionary) -> void:
+	for y in range(t0.y, t1.y):
+		for x in range(t0.x, t1.x):
+			var kind: StringName = kinds[Vector2i(x, y)]
+			if not CLUTTER.has(kind):
+				continue
+			# Clumps: a cell holds clutter only where a coarse noise is high.
+			var clump := _unit(x / CLUTTER_CLUMP, y / CLUTTER_CLUMP) * 0.6 + _unit(x, y) * 0.4
+			if clump < CLUTTER_THRESHOLD:
+				continue
+			var pieces: Array = CLUTTER[kind]
+			var count := 1 + int(_unit(y, x) * CLUTTER_MAX)
+			for k in count:
+				var off := Vector2(_unit(x * 7 + k, y), _unit(x, y * 5 + k)) * CELL
+				var foot := at(Vector2(x, y) * CELL + off)
+				if not _vis(foot):
+					continue
+				var piece: Array = pieces[int(_unit(x + k, y - k) * pieces.size()) % pieces.size()]
+				var size := 0.8 + 0.6 * _unit(k, x + y)
+				Depth.cast(canvas, style, foot, 9.0 * size, 14.0 * size, 0.55)
+				TerrainArt.draw_prop(canvas, piece[0], foot, c(piece[1]).lightened(0.12), Vector2.ONE * size)
 
 
 ## The ground kind of cell (x, y): the map's patch under the cell's center, nudged by a
@@ -146,7 +193,38 @@ func _ground_color(kind: StringName, x: int, y: int) -> Color:
 	var ty := smoothstep(0.0, 1.0, fy - y0)
 	var v := lerpf(lerpf(_swell(x0, y0), _swell(x0 + 1, y0), tx), lerpf(_swell(x0, y0 + 1), _swell(x0 + 1, y0 + 1), tx), ty)
 	var base := c(kind)
-	return base.lightened(v * 0.12) if v > 0.0 else base.darkened(-v * 0.16)
+	base = base.lightened(v * 0.12) if v > 0.0 else base.darkened(-v * 0.16)
+	return base
+
+
+## Rolling hills lit by the world's one light (depth pass 2026-11-07): slopes
+## that face the upper left catch the light, the others fall into shade, so the
+## ground has relief instead of being one flat carpet. Drawn over each cell with
+## the light at its four corners, so it blends smoothly across cells.
+func _draw_hill_light(canvas: CanvasItem, x: int, y: int, rect: Rect2) -> void:
+	var corners := PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end,
+		rect.position + Vector2(0, rect.size.y)])
+	var colors := PackedColorArray()
+	for k in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1)]:
+		var lit := hill_light(x + k.x, y + k.y)
+		colors.append(Color(c(&"bone"), lit * HILL_LIGHT) if lit > 0.0 else Color(c(&"ink"), -lit * HILL_SHADE))
+	canvas.draw_polygon(corners, colors)
+
+
+## How a cell's slope faces the light, -1 (away, in shade) to 1 (toward it): the
+## gradient of a smooth height field of long, crossing waves, dotted with the
+## light's direction on the ground (upper left).
+static func hill_light(x: int, y: int) -> float:
+	var gx := 0.0
+	var gy := 0.0
+	for w in HILL_WAVES:
+		var k: Vector2 = w[0]
+		var amp: float = w[1]
+		var phase: float = w[2]
+		var d := cos(k.dot(Vector2(x, y)) + phase) * amp
+		gx += d * k.x
+		gy += d * k.y
+	return clampf(gx * HILL_LIGHT_DIR.x + gy * HILL_LIGHT_DIR.y, -1.0, 1.0) * -1.0
 
 
 func _swell(x: int, y: int) -> float:

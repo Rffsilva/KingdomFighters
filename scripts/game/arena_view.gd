@@ -189,6 +189,15 @@ const EMBERS := 36
 ## Flagstones per grid cell along each side.
 const STONES_PER_CELL := 2
 ## Versus floor: the relief slab's width on screen, how far a patch lightens or darkens it, and the wall foot's shade.
+## The plain arena's pillars (depth pass 2026-11-07): how far outside the
+## edge they stand, their size, and the reach of their braziers' light.
+const PILLAR_GAP := 40.0
+const PILLAR_WIDTH := 34.0
+const PILLAR_HEIGHT := 150.0
+const BRAZIER_HEIGHT := 46.0
+## How much lighter than the floor's lightest stone the pillars are.
+const PILLAR_LIFT := 0.18
+const PILLAR_LIGHT := 210.0
 const FLOOR_CELL := 80.0
 const FLOOR_PATCH := 0.18
 ## Versus is a duel: the floor sits back a little so the two fighters read first.
@@ -246,6 +255,8 @@ var hard_wave_ticks := 0
 ## depth order with the fighters. Empty in the arena.
 var floor_drawer: Callable
 var props: Array[Dictionary] = []
+var _pillars: Array[Dictionary] = []
+var _pillars_key := []
 ## How far past the screen's edge a fighter must stand to be left undrawn (pixels).
 const OFF_SCREEN_PX := 520.0
 ## The courtyard's ground (sim pixels), when it is bigger than the arena: the
@@ -747,8 +758,9 @@ func _draw() -> void:
 	var order := []
 	for i in sim.fighters.size():
 		order.append([sim.fighters[i].pos.y, i])
-	for k in props.size():
-		order.append([props[k].y, -1 - k])
+	var standing := props if not props.is_empty() or live_floor.is_valid() or floor_drawer.is_valid() else _arena_pillars()
+	for k in standing.size():
+		order.append([standing[k].y, -1 - k])
 	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] > b[1]))
 	for entry in order:
 		if entry[1] >= 0:
@@ -758,7 +770,7 @@ func _draw() -> void:
 			if halo_bars and show_hud and (entry[1] == hud_fighter or entry[1] < versus_names.size()):
 				_draw_halo(sim.fighters[entry[1]])
 		else:
-			props[-1 - entry[1]].draw.call(self)
+			standing[-1 - entry[1]].draw.call(self)
 	_draw_pickups()
 	_draw_projectiles()
 	_draw_bursts()
@@ -831,6 +843,7 @@ func _draw_floor() -> void:
 		_floor.draw_circle(Vector2.ZERO, 80.0 + k * 30.0, Color(STYLE.grace, 0.014))
 	_floor.draw_set_transform(Vector2.ZERO)
 	_draw_ritual_circle()
+	_draw_pillar_light()
 	# Mist: the edge of the arena fades into the dark.
 	var edge := [to_screen(Vector2i(-hw, -hh) * u), to_screen(Vector2i(hw, -hh) * u),
 		to_screen(Vector2i(hw, hh) * u), to_screen(Vector2i(-hw, hh) * u)]
@@ -847,6 +860,84 @@ func _draw_floor() -> void:
 	ring.append(edge[0])
 	_floor.draw_polyline(ring, Color(STYLE.ink, 0.5), WALL_SHADE_WIDTH)
 	_floor.draw_polyline(ring, Color(STYLE.stone_light, 0.55), 3.0)
+
+
+## The plain arena's pillars (depth pass 2026-11-07): stone columns in its
+## corners and braziers along its edge, so the arena has
+## things standing in it, overlapping the fighters at the front corners, and
+## light that comes from somewhere. View only: not walls in the sim.
+func _arena_pillars() -> Array[Dictionary]:
+	var key := [sim.config.arena_half_width, sim.config.arena_half_height] if sim else []
+	if key == _pillars_key:
+		return _pillars
+	_pillars_key = key
+	_pillars = []
+	if sim == null:
+		return _pillars
+	var u := CombatSim.UNITS_PER_PX
+	var hw := sim.config.arena_half_width
+	var hh := sim.config.arena_half_height
+	for spot in _pillar_spots(hw * u, hh * u, int(PILLAR_GAP) * u):
+		var at: Vector2i = spot[0]
+		var brazier: bool = spot[1]
+		_pillars.append({"y": at.y, "draw": func(canvas): _draw_pillar(canvas, at, brazier)})
+	return _pillars
+
+
+## Where the pillars and braziers stand (sim units), just inside the
+## arena's edge so they show on screen, and whether each is a brazier (a
+## short stand with a fire) or a pillar.
+func _pillar_spots(hw: int, hh: int, gap: int) -> Array:
+	return [[Vector2i(-hw + gap, -hh + gap), false], [Vector2i(hw - gap, -hh + gap), false],
+		[Vector2i(-hw / 3, -hh + gap), true], [Vector2i(hw / 3, -hh + gap), true],
+		[Vector2i(-hw + gap, 0), true], [Vector2i(hw - gap, 0), true],
+		[Vector2i(-hw + gap, hh - gap / 2), false], [Vector2i(hw - gap, hh - gap / 2), false]]
+
+
+## A stone pillar (or a brazier's stand) at `at` (sim units): its shadow, a
+## plinth, a shaft lit on the left and shaded on the right, a capital, and a
+## fire on a brazier.
+func _draw_pillar(canvas: CanvasItem, at: Vector2i, brazier: bool) -> void:
+	var foot := to_screen(at)
+	var w := PILLAR_WIDTH * (0.6 if brazier else 1.0)
+	var h := BRAZIER_HEIGHT if brazier else PILLAR_HEIGHT
+	Depth.cast(canvas, STYLE, foot, w * 0.75, h)
+	var plinth := Rect2(foot + Vector2(-w * 0.7, -12), Vector2(w * 1.4, 12))
+	var shaft := Rect2(foot + Vector2(-w / 2.0, -h), Vector2(w, h - 12))
+	var cap := Rect2(foot + Vector2(-w * 0.7, -h - 10), Vector2(w * 1.4, 10))
+	for r in [plinth, shaft, cap]:
+		TerrainArt.draw_face(canvas, r, at.x / 97, STYLE.stone_light.lightened(PILLAR_LIFT), 1.0)
+		Depth.shade_face(canvas, STYLE, r)
+		canvas.draw_rect(r, STYLE.ink, false, 2.0)
+	if not brazier:
+		return
+	var top := foot + Vector2(0, -h - 10)
+	canvas.draw_colored_polygon(PackedVector2Array([top + Vector2(-16, 0), top + Vector2(16, 0), top + Vector2(12, -10),
+		top + Vector2(-12, -10)]), STYLE.ink)
+	var t := sim.tick if sim else 0
+	var flick := sin(t * 0.37 + at.x) * 3.0
+	for k in 3:
+		canvas.draw_circle(top + Vector2(0, -18), 46.0 - k * 12.0, Color(STYLE.grace, 0.06 + 0.04 * k))
+	canvas.draw_colored_polygon(PackedVector2Array([top + Vector2(-11, -10), top + Vector2(-5, -32 - flick),
+		top + Vector2(1, -22), top + Vector2(6, -36 + flick), top + Vector2(11, -10)]), STYLE.parry_aura.lerp(STYLE.grace, 0.5))
+	canvas.draw_colored_polygon(PackedVector2Array([top + Vector2(-5, -10), top + Vector2(0, -24 + flick),
+		top + Vector2(5, -10)]), STYLE.grace_pale)
+
+
+## The braziers' light on the floor at the back of the arena (drawn into the
+## cached floor, under the fighters).
+func _draw_pillar_light() -> void:
+	var u := CombatSim.UNITS_PER_PX
+	var hw := sim.config.arena_half_width
+	var hh := sim.config.arena_half_height
+	for spot in _pillar_spots(hw * u, hh * u, int(PILLAR_GAP) * u):
+		if not spot[1]:
+			continue
+		var c := to_screen(spot[0])
+		_floor.draw_set_transform(c, 0.0, Vector2(1.0, Y_SCALE))
+		for k in 6:
+			_floor.draw_circle(Vector2.ZERO, PILLAR_LIGHT * (1.0 - 0.15 * k), Color(STYLE.grace, 0.035))
+		_floor.draw_set_transform(Vector2.ZERO)
 
 
 ## A faint golden circle of runes on the floor, the arena's center.
