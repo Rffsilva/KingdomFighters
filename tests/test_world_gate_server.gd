@@ -82,6 +82,12 @@ func _initialize() -> void:
 	_check(room.saves.slot(DungeonSaves.KIND_SURVIVOR).is_empty() and room.saves.slot(DungeonSaves.KIND_DUNGEON).is_empty(),
 		"nothing is kept for later")
 
+	# A field boss's chest rolls that boss's unique: the Armory's count for it appears.
+	room.transport.deliver("2", "ctl", "R|WORLD|0|0|2|0|dragonkin_skaldrake,-")
+	var bob_chest: Dictionary = _ask({"op": "vault_get", "token": bob.token}).chest
+	_check(bob_chest.get("unique_misses", {}).has("dragonkin_skaldrake") or JSON.stringify(bob_chest).contains("stormcallers_wraps"),
+		"a field boss's chest rolls its unique Online")
+
 	room.transport.deliver("1", "ctl", "O")
 	room.transport.deliver("2", "ctl", "O")
 	for t in 60:

@@ -375,9 +375,11 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), int(parts[4]), int(parts[5]),
 					Array(parts[6].split(",", false)) if parts.size() > 6 else [])
 		"WORLD":
-			# "WORLD|xp|gold|chests|god": what the player's Open World outing made, paid when they walk out.
+			# "WORLD|xp|gold|chests|god|units": what the player's Open World outing made, paid when they walk out; `units`
+			# lists, per chest in the order opened, the field boss unit whose chest it was ("-" for any other).
 			if room.referee_of.has(id) and room.referee_of[id] is WorldKeeper and parts.size() > 4:
-				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), parts[4] == "1")
+				room.referee_of[id].reward(id, int(parts[1]), int(parts[2]), int(parts[3]), parts[4] == "1",
+					Array(parts[5].split(",", false)) if parts.size() > 5 else [])
 		"REPORT":
 			# "REPORT|kill xp|gold|cleared|boss room cleared": what the player's game made so far.
 			if room.referee_of.has(id) and parts.size() > 3:

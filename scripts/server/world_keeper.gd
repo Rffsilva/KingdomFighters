@@ -77,7 +77,7 @@ func keep(_from: int, _at: int, _seat_xp: Array, _text: String) -> void:
 
 ## Player `from`'s game says what the outing made: `xp` and `gold` (this player's), `chests` camp chests opened and
 ## whether the god's chest was among them. Paid once.
-func reward(from: int, xp: int, gold: int, chests: int, god: bool) -> void:
+func reward(from: int, xp: int, gold: int, chests: int, god: bool, units: Array = []) -> void:
 	var seat := _seat_of(from)
 	if seat < 0 or int(_seats[seat].account) <= 0 or _seats[seat].paid:
 		return
@@ -99,6 +99,11 @@ func reward(from: int, xp: int, gold: int, chests: int, god: bool) -> void:
 			var region_no := int(_setup.level)
 			if region_no >= 0 and region_no < WorldRun.ALL.size() and WorldRun.ALL[region_no].god != null:
 				setup["boss_id"] = WorldRun.ALL[region_no].god.unit
+		# A field boss's chest rolls that boss's unique, at the same chance as a solo outing's.
+		var unit := str(units[k]) if k < units.size() else "-"
+		if not boss and unit != "-" and unit != "":
+			setup["boss_kills"] = [unit]
+			setup["survivors"] = false
 		var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, setup, boss, 0)
 		levels += maxi(int(got.levels), 0)
 		chest_xp += int(got.xp)
