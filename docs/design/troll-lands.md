@@ -49,3 +49,8 @@ Each of the five has an armor set of its own (4 pieces, `tools/lowpoly/troll_bos
 
 ## 8. Uniques and folk (built 2026-11-07)
 Ulgrim drops the Cairn Gauntlets (Monk) and each field boss one piece of pants (see [boss-uniques.md](boss-uniques.md)); the camps have troll civilians of their own (`civilian_figure = troll`, cry "Hrmph!", cast figures `troll` and `troll_kid`, jobs by camp purpose in `WorldAlive._make_civilians`).
+
+
+## Bodies of their own (built 2026-11-07)
+
+Each troll boss draws a body of its own under its armor: `tools/lowpoly/troll_boss_bodies.py` builds five variants of the troll body and arm on the same sizes (Mossback a moss hump and mushrooms, Boulderchin rock slabs and a stone fist, Greasetooth a tallow-slick belly with drips, Stalagmaw limestone spikes and a blue crystal, Ulgrim strata bands and snow). The files are `art/human/<unit id>/`, rendered with `python3 tools/gen_lowpoly_art.py bossbodies`; `CharacterPainter._unit_body_folder` draws a unit's folder when it exists, so any boss of an own body race can get one the same way.

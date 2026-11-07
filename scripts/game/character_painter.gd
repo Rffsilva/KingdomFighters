@@ -221,6 +221,7 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	if (_motion_of(f).get("stride", false) and f.phase() != FighterState.Phase.RECOVERY) or posed.lunge:
 		frame = 2
 	var own := race_look.folder if race_look and race_look.own_body else ""
+	own = _unit_body_folder(f, own)
 	_body_folder = own
 	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop, own)
 	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
@@ -1231,6 +1232,20 @@ func look_tints(look: Appearance) -> Dictionary:
 			tone = look.custom_color(layer[2])
 		out[layer[0]] = Color(tone.r / rig.skin_key, tone.g / rig.skin_key, tone.b / rig.skin_key, 1.0)
 	return out
+
+
+## A unit with a body of its own (a boss: art/human/<unit id>/, tools/lowpoly/troll_boss_bodies.py) draws that
+## folder in place of its race's. Missing folders are remembered.
+static var _unit_bodies := {}
+
+
+func _unit_body_folder(f: FighterState, race_folder: String) -> String:
+	if race_folder == "" or f.stats.unit == null:
+		return race_folder
+	var id := String(f.stats.unit.id)
+	if not _unit_bodies.has(id):
+		_unit_bodies[id] = ResourceLoader.exists("res://art/human/%s/arm.png" % id)
+	return id if _unit_bodies[id] else race_folder
 
 
 ## The folder of the bare body's arms and legs: the race's own, else the humans'.
