@@ -468,3 +468,116 @@ def ping_pong(x, delay, feedback, taps=4):
 
 def soft_limit(x, drive=1.4):
     return np.tanh(x * drive) / drive
+
+
+# --- Dark voices (2026-11-07, the "Dread" music) -------------------------
+# Low, dark instruments for the music Ricardo picked: a cello section, low
+# horns, an "oh" choir, a dull tolling bell, drones, low tremolo strings, a
+# pipe organ, a dark pluck (harpsichord and pizzicato), bowed metal, a music
+# box, a breathy low whistle and a throat singer.
+
+def cello(f, dur, v):
+    d = dur + 0.4
+    x = stack(vib(const(f, d), d, 4.6, 0.1, 0.35), (-7, 0, 7))
+    return lp(x, 2600) * env(d, 0.18, 0.2, 0.85, 0.4) * v
+
+
+def low_horn(f, dur, v):
+    d = dur + 0.25
+    x = stack(vib(const(f, d), d, 4.4, 0.08, 0.4), (-5, 5))
+    x = bright(x, 450, 2000, d, 0.3)
+    return x * env(d, 0.12, 0.2, 0.85, 0.25) * v * 1.4
+
+
+def dark_choir(f, dur, v):
+    """Sung 'oh': formants at 450 and 800 Hz, a slow swell."""
+    d = dur + 0.5
+    fr = vib(const(f, d), d, 4.6, 0.15, 0.4)
+    out = 0.0
+    for k in range(1, 12):
+        hz = f * k
+        if hz > s.SR * 0.42:
+            break
+        w = np.exp(-((hz - 450) / 180.0) ** 2) + 0.6 * np.exp(-((hz - 800) / 220.0) ** 2) + 0.7 / (k ** 1.8)
+        out = out + w * (sine(fr * k, 0.11 * k) + sine(fr * k * 1.005, 0.29 * k)) * 0.5
+    return lp(out, 3000) * env(d, 0.6, 0.3, 0.85, 0.5) * v * 0.6
+
+
+def toll(f, dur, v):
+    """A low, dull bell: inharmonic, rolled off."""
+    return lp(bell(f, max(dur, 2.0), v), 1800) * 1.4
+
+
+def drone(f, dur, v):
+    d = dur + 0.6
+    x = stack(const(f, d), (-6, 6)) + 0.6 * sine(const(f, d))
+    return lp(x, 700) * env(d, 0.8, 0.3, 0.9, 0.6) * v
+
+
+def low_trem(f, dur, v):
+    return lp(tremolo_strings(f, dur, v), 2600)
+
+
+def organ(f, dur, v):
+    """A pipe organ: open and stopped ranks (1, 2, 3, 4, 6, 8 times the
+    note), a little chorus between them, a slow speak."""
+    d = dur + 0.3
+    out = 0.0
+    for ratio, g in ((0.5, 0.5), (1.0, 1.0), (2.0, 0.55), (3.0, 0.3), (4.0, 0.25), (6.0, 0.12), (8.0, 0.08)):
+        if f * ratio > s.SR * 0.42:
+            continue
+        out = out + sine(const(f * ratio * (1 + 0.0007 * ratio), d)) * g
+    return lp(out, 3200) * env(d, 0.08, 0.1, 0.9, 0.25) * v * 0.5
+
+
+def pluck_dark(f, dur, v):
+    """A harpsichord-like pluck, rolled off: bright attack, quick fade."""
+    d = max(dur, 0.2) + 0.35
+    x = karplus(f, d, 0.25, 7)
+    return lp(x, 3000) * dec(d, 0.45, 0.001) * v * 1.4
+
+
+def pizz(f, dur, v):
+    """Pizzicato strings: a short, round pluck."""
+    d = 0.5
+    x = karplus(f, d, 0.7, 9)
+    return lp(x, 1600) * dec(d, 0.18, 0.002) * v * 1.8
+
+
+def bowed_metal(f, dur, v):
+    """A bowed saw or cymbal: inharmonic partials swelling, wavering."""
+    d = dur + 0.5
+    fr = vib(const(f, d), d, 3.2, 0.35, 0.2)
+    out = 0.0
+    for ratio, g in ((1.0, 1.0), (2.41, 0.4), (3.87, 0.2)):
+        out = out + sine(fr * ratio) * g
+    return lp(out, 2400) * env(d, 0.5, 0.3, 0.8, 0.5) * v * 0.6
+
+
+def music_box(f, dur, v):
+    """A small, old music box: a struck tine, slightly out of tune."""
+    d = max(dur, 0.4) + 0.5
+    fr = const(f * 1.006, d)
+    x = sine(fr) + 0.25 * sine(fr * 3.02) + 0.1 * sine(fr * 5.4)
+    return lp(x, 3500) * dec(d, 0.5, 0.001) * v * 0.6
+
+
+def low_whistle(f, dur, v):
+    """A breathy low tin whistle (a lament, never chirpy)."""
+    return lp(flute(f, dur, v), 2200) * 1.1
+
+
+def throat_sing(f, dur, v):
+    """A throat singer: a low drone with a moving, nasal formant."""
+    d = dur + 0.4
+    fr = vib(const(f, d), d, 3.0, 0.08, 0.3)
+    t = np.arange(n_samples(d)) / s.SR
+    peak = 700 + 350 * np.sin(2 * np.pi * 0.35 * t)
+    out = 0.0
+    for k in range(1, 18):
+        hz = f * k
+        if hz > s.SR * 0.42:
+            break
+        w = np.exp(-((hz - peak) / 120.0) ** 2) * 1.2 + 0.8 / k
+        out = out + w * sine(fr * k, 0.2 * k)
+    return lp(out, 2600) * env(d, 0.3, 0.2, 0.85, 0.4) * v * 0.35

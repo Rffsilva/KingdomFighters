@@ -229,6 +229,9 @@ def _keys(music_lib):
     return keys
 
 
+BED_VOICES = ("drone", "choir", "pad", "sub_bass", "bass", "toll", "timpani", "taiko", "trem", "organ")
+
+
 def music_rows():
     import music_lib
     keys = _keys(music_lib)
@@ -240,7 +243,9 @@ def music_rows():
             held = sum(st for _, st, f, _ in ch.events if f and f > 0)
             if notes:
                 chans.append((float(np.median(notes)), notes, getattr(ch.inst, "__name__", "voice"), ch.gain * held))
-        melodic = [c for c in chans if c[0] >= 64]
+        # The melody parts: not a pad, drone, bell toll or bass (the dark
+        # leads sit low, E3 to E4, so pitch alone can't tell them apart).
+        melodic = [c for c in chans if c[0] >= 64 or (c[0] >= 45 and not any(b in c[2] for b in BED_VOICES))]
         # The lead: the melodic part with the most sound (gain times time held;
         # doublings an octave up are quieter, arpeggios are short notes).
         lead = max(melodic, key=lambda c: c[3]) if melodic else (0.0, [], "", 0)

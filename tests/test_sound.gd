@@ -253,7 +253,7 @@ func test_music_tracks_exist() -> void:
 		var stream := load(path) as AudioStreamOggVorbis
 		_check(stream != null, "%s loads" % path)
 		if stream:
-			_check(stream.get_length() > 20.0 and stream.get_length() < 120.0, "%s length %.1f s" % [track, stream.get_length()])
+			_check(stream.get_length() > 20.0 and stream.get_length() < 240.0, "%s length %.1f s" % [track, stream.get_length()])
 	# Every scene asks for a track that exists.
 	for file in DirAccess.get_files_at("res://scripts/game"):
 		if not file.ends_with(".gd"):

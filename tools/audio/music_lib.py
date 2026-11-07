@@ -7,7 +7,7 @@ stay (Castlevania, Streets of Rage, Golden Axe) and Doom (metal riffs) and
 Killer Instinct (fast electronic rock) are added.
 
   title          D minor, 96 bpm. Brass fanfare over timpani, strings and choir.
-  courtyard      G major, 80 bpm. Nylon guitar, flute, strings, bells.
+  courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
   battle         E minor, 150 bpm. Electronic rock and a breakbeat (Killer Instinct).
   training       A minor, 120 bpm. House: electric piano, slap bass (Streets of Rage).
   arena          E minor, 165 bpm. Metal riffs, double kick (Doom).
@@ -267,6 +267,65 @@ def hold_roots(chords, octave=2, steps=None, vel=1.0):
     return [(start, steps or n, midi_freq(chord_midi(c, octave)[0]), vel) for c, start, n in half_bars(chords)]
 
 
+# --- Modes and degree melodies (the Dread music, 2026-11-07) ---------------
+
+MAJOR = [0, 2, 4, 5, 7, 9, 11]
+MODES = {
+    "aeolian": [0, 2, 3, 5, 7, 8, 10], "phrygian": [0, 1, 3, 5, 7, 8, 10], "dorian": [0, 2, 3, 5, 7, 9, 10],
+    "harmonic": [0, 2, 3, 5, 7, 8, 11], "locrian": [0, 1, 3, 5, 6, 8, 10], "phrygian_dom": [0, 1, 4, 5, 7, 8, 10],
+}
+
+
+def _midi(name):
+    return int(round(69 + 12 * np.log2(note(name) / 440.0)))
+
+
+def degree(token, tonic, mode):
+    """'1' the tonic, '5' the fifth, 'b2' / '#4' altered, "1'" an octave up,
+    '5,' an octave down -> MIDI number."""
+    up = token.count("'") - token.count(",")
+    core = token.strip("',")
+    shift = 0
+    while core and core[0] in "b#":
+        shift += -1 if core[0] == "b" else 1
+        core = core[1:]
+    k = int(core) - 1
+    # A plain degree follows the mode; an altered one ('b2', '#4') is read
+    # against the major scale, so 'b2' is always a minor second up.
+    scale = MAJOR if shift else MODES[mode]
+    return _midi(tonic) + scale[k % 7] + 12 * (k // 7 + up) + shift
+
+
+def dmel(bars, tonic, mode, vel=1.0):
+    """Melody bars written in scale degrees ('1:4 b2:2 1:2 -:8') of `mode`
+    on `tonic` (a note name) -> events. A bar adds up to 16 steps."""
+    out = []
+    for b, text in enumerate(bars):
+        at = 0
+        for tok in text.split():
+            name, _, length = tok.partition(":")
+            length = int(length) if length else 1
+            if name not in ("-", "r"):
+                out.append((b * STEPS + at, length, midi_freq(degree(name, tonic, mode)), vel))
+            at += length
+        if at != STEPS:
+            raise ValueError("bar adds up to %d steps: %s" % (at, text))
+    return out
+
+
+def at_bar(events, bar):
+    """Events moved to start `bar` bars later."""
+    return _shift(events, bar * STEPS)
+
+
+def every_bars(events, k, phase=0):
+    return [e for e in events if (e[0] // STEPS) % k == phase]
+
+
+def scale_events(events, k):
+    return [(e[0], e[1], e[2], e[3] * k) for e in events]
+
+
 # --- Rendering ---------------------------------------------------------
 
 class Channel:
@@ -372,7 +431,9 @@ def render(track):
 ## low shelf) and how much of everything over HIGH_HZ is added (air). The
 ## sums of many bass voices and a reverb run dark and heavy without it.
 LOW_HZ, LOW_CUT = 170, 0.55
-HIGH_HZ, HIGH_LIFT = 4200, 0.9
+# The air lift is off since the Dread direction (2026-11-07): it brightened
+# every track. Tracks may still ask for it with Track(air=...).
+HIGH_HZ, HIGH_LIFT = 4200, 0.0
 
 
 def master_eq(out):
@@ -492,52 +553,54 @@ def title_track():
 
 
 # =======================================================================
-# courtyard: G major, 80 bpm. A castle at dusk: nylon guitar, flute,
-# strings, bells.
+# courtyard: E phrygian, 60 bpm. The castle in a dangerous world: low
+# horn, cellos, a dark choir, a drone, a tolling bell, distant taiko.
 # =======================================================================
 
 def courtyard_track():
-    chords = ["G", "D", "Em", "C", "G", "Am7", "C", "D",
-              "Em", "Bm", "C", "G", "Am7", "D7", "G", "D"]
-    a = [
-        "B4:4 D5:4 G5:4 F#5:2 E5:2",
-        "D5:6 E5:2 F#5:4 A5:4",
-        "G5:4 F#5:2 E5:2 B4:8",
-        "E5:4 D5:4 C5:4 E5:4",
-        "B4:4 D5:4 G5:4 A5:4",
-        "A5:4 G5:4 E5:4 C5:4",
-        "E5:2 G5:2 C6:4 B5:4 G5:4",
-        "A5:6 F#5:2 D5:8",
-    ]
-    b = [
-        "E5:4 G5:4 B5:4 A5:2 G5:2",
-        "F#5:4 D5:4 B4:4 D5:2 F#5:2",
-        "E5:4 G5:4 C6:4 B5:2 A5:2",
-        "G5:4 B5:4 D6:4 B5:4",
-        "C6:4 B5:2 A5:2 E5:4 G5:4",
-        "F#5:4 A5:4 C6:4 A5:2 F#5:2",
-        "B5:4 A5:2 G5:2 D5:4 G5:4",
-        "A4:2 B4:2 D5:2 F#5:2 A5:8",
-    ]
-    mel = melody(a + b)
-    bass = bass_line(chords, "r:6 -:2 5:6 -:2", 2)
-    bells = [e for e in hold_roots(chords, 5, 16, 0.8) if (e[0] // STEPS) % 2 == 0]
-    soft = []
-    for bar in range(16):
-        if bar >= 2:
-            soft.append("h.e.m.e.h.e.m.e.".replace("m", "m") if bar < 8 else "h.eem.e.h.eem.e.")
+    """The castle in a dangerous world (2026-11-07, "Dread"): E phrygian, 60
+    bpm, 40 bars (2:40). A held drone and a dark "oh" choir; a low horn
+    leans on the flat second (F over E); cellos answer; tremolo strings and
+    distant taiko come and go. A home that is not safe.
+      A  1-8   choir, drone, the horn's question
+      B  9-16  the horn's answer, low tremolo strings, taiko far off
+      C 17-24  cellos alone over a tolling bell (the quiet middle)
+      A' 25-32 horn and cellos together, the drums closer
+      D 33-40  thinning back to the drone, so the loop comes round softly"""
+    T, M = "E3", "phrygian"
+    chords = (["Em", "F", "Em", "Em", "Dm", "F", "Em", "Em"]
+              + ["Am", "F", "Em", "F", "Dm", "C", "F", "Em"]
+              + ["Em", "Em", "F", "F", "Am", "Am", "F", "Em"]
+              + ["Em", "F", "Em", "Em", "Dm", "F", "Em", "Em"]
+              + ["Am", "F", "Em", "F", "Em", "F", "Em", "Em"])
+    q = ["1:8 -:8", "b2:6 1:2 -:8", "b3:4 b2:4 1:8", "-:16",
+         "b7,:8 b2:4 1:4", "b2:8 b3:4 4:4", "b3:4 b2:4 1:8", "-:16"]
+    a = ["4:8 b6:4 5:4", "b6:6 5:2 4:8", "5:4 b6:4 5:4 b3:4", "b2:8 1:8",
+         "b2:4 4:4 b7:8", "b6:4 5:4 b3:8", "b2:8 b3:4 b2:4", "1:16"]
+    cello_mid = ["1,:8 b2,:8", "b3,:12 b2,:4", "b2,:8 1,:8", "1,:16",
+                 "4,:8 b3,:4 b2,:4", "4,:8 5,:8", "b2,:8 b3,:4 b2,:4", "1,:16"]
+    horn = dmel(q + a, T, M) + at_bar(dmel(q, T, M, 0.9), 24) + at_bar(dmel(a[:4] + ["b2:16", "1:16", "-:16", "-:16"], T, M, 0.8), 32)
+    cellos = (at_bar(dmel(cello_mid, "E3", M), 16) + at_bar(scale_events(dmel(a, "E2", M), 0.8), 24))
+    choir = only(pad(chords, 3, 0.45), 0, 16) + only(pad(chords, 3, 0.4), 24, 40)
+    trem = only(pad(chords, 2, 0.5), 8, 16) + only(pad(chords, 2, 0.45), 24, 32)
+    tolls = [e for e in hold_roots(chords, 2, 16, 0.7) if 16 <= e[0] // STEPS < 24 and (e[0] // STEPS) % 2 == 0]
+    tolls += [e for e in hold_roots(chords, 2, 16, 0.6) if (e[0] // STEPS) in (0, 32, 36)]
+    drums = []
+    for bar in range(40):
+        if 8 <= bar < 16 or 24 <= bar < 32:
+            drums.append("d...............") if bar % 4 == 0 else drums.append("d.......t...T..." if bar % 4 == 2 else "................")
+            if bar >= 24 and bar % 4 == 3:
+                drums[-1] = "........d...d.d."
         else:
-            soft.append("................")
-    return Track("courtyard", 80, len(chords), [
-        Channel(only(mel, 0, 8), s32.flute, 0.50, 0.15, 0.50, echo=(0.375, 0.3)),
-        Channel(only(mel, 8, 16), s32.flute, 0.42, 0.15, 0.50, echo=(0.375, 0.3)),
-        Channel(only(mel, 8, 16), s32.strings, 0.30, -0.1, 0.45, chorus=True),
-        Channel(arpeggio(chords, 3, (0, 1, 2, 3, 2, 1), 2, 0.9), s32.nylon, 0.50, -0.3, 0.35),
-        Channel(only(arpeggio(chords, 4, (2, 3, 1, 3), 4, 0.7), 8, 16), s32.steel, 0.22, 0.35, 0.40),
-        Channel(pad(chords, 3, 0.4), s32.pad, 0.24, 0.0, 0.50, chorus=True),
-        Channel(bass, s32.finger_bass, 0.55, 0.0, 0.08),
-        Channel(bells, s32.bell, 0.16, 0.2, 0.75),
-    ], drum_bars(soft), 0.30, rt60=2.6, wet=0.42)
+            drums.append("................")
+    return Track("courtyard", 60, len(chords), [
+        Channel(horn, s32.low_horn, 0.50, 0.05, 0.45),
+        Channel(cellos, s32.cello, 0.45, -0.25, 0.35),
+        Channel(choir, s32.dark_choir, 0.40, 0.0, 0.55, chorus=True),
+        Channel(trem, s32.low_trem, 0.22, -0.2, 0.40),
+        Channel(hold_roots(["Em"] * 40, 2, 16, 1.0), s32.drone, 0.32, 0.0, 0.10),
+        Channel(tolls, s32.toll, 0.20, 0.25, 0.75),
+    ], drum_bars(drums), 0.55, rt60=3.2, wet=0.45, drum_send=0.2)
 
 
 # =======================================================================
