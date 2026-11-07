@@ -161,6 +161,15 @@ const MIN_GROUP := 3
 ## dungeon covers 5 levels in about half an hour of floors.
 const LEVEL_PER_REQ := 3
 const LEVEL_FLOORS := [0, 0, 0, 6, 0, 0, 12]
+## Early levels (Ricardo, 2026-11-07: "reshuffle skills to have more 2-4 level
+## skills"): the first level step of a theme's first ladder (step 4, part I)
+## has the floor LEVEL_EARLY_FLOOR instead of 6 and its push is cut by
+## LEVEL_EARLY_CUT, so the cheap Skills open at levels 2 to 5 and the dear ones
+## stay where their stat requirement puts them (step 4 comes about 35 minutes
+## after the ladder opens, which is level 2 to 3 of play).
+const LEVEL_EARLY_FLOOR := 2
+const LEVEL_EARLY_CUT := 4
+const LEVEL_MIN := 2
 const LEVEL_PART_STEP := 5
 const LEVEL_GAP := 3
 ## Continuous pacing (Ricardo, 2026-11-06: "make the progression more
@@ -363,10 +372,16 @@ func _ladder(t: Dictionary, stats: Array, list: Array, part: int, parts: int) ->
 		var step := {"skill": a.resource_path}
 		var kind: String = SHAPE[mini(i, SHAPE.size() - 1)]
 		if kind == "level":
+			var early := i == 3 and part == 0
 			var floor_lv: int = LEVEL_FLOORS[mini(i, LEVEL_FLOORS.size() - 1)] + part * LEVEL_PART_STEP
-			var lv := maxi(clampi(maxi((_total(a) + LEVEL_PER_REQ - 1) / LEVEL_PER_REQ, floor_lv), 3, 30), last_level + LEVEL_GAP)
+			if early:
+				floor_lv = LEVEL_EARLY_FLOOR
+			var lv := maxi(clampi(maxi((_total(a) + LEVEL_PER_REQ - 1) / LEVEL_PER_REQ, floor_lv), LEVEL_MIN, 30), last_level + LEVEL_GAP)
 			if lv <= LEVEL_SPREAD_TOP - 2:
-				lv = mini(lv + int(LEVEL_OFFSETS.get("%s:%d" % [id_of, i], 0)), LEVEL_SPREAD_TOP)
+				var push := int(LEVEL_OFFSETS.get("%s:%d" % [id_of, i], 0))
+				if early:
+					push = maxi(0, push - LEVEL_EARLY_CUT)
+				lv = mini(lv + push, LEVEL_SPREAD_TOP)
 			lv = maxi(lv, last_level + LEVEL_GAP)
 			if lv > 30:
 				kind = "theme"
