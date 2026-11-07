@@ -37,6 +37,10 @@
 [ext_resource type="Resource" path="res://data/uniques/magistrates_gavel_helm.tres" id="p32"]
 [ext_resource type="Resource" path="res://data/uniques/axels_reforged_greaves.tres" id="p33"]
 [ext_resource type="Resource" path="res://data/uniques/cairn_gauntlets.tres" id="p34"]
+[ext_resource type="Resource" path="res://data/uniques/skullbanner_helm.tres" id="p35"]
+[ext_resource type="Resource" path="res://data/uniques/warchanters_greaves.tres" id="p36"]
+[ext_resource type="Resource" path="res://data/uniques/cleaver_twins_gauntlets.tres" id="p37"]
+[ext_resource type="Resource" path="res://data/uniques/hakkas_feast_plate.tres" id="p38"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -458,9 +462,57 @@ values = Array[int]([5, 4, 4, 150, 150])
 grows = Array[bool]([false, true, false, false, true])
 text = "Cairn: every Combo or Unique hit you land stacks a stone (up to %d, they crumble after %d seconds without a hit): each stone takes %d%% off the damage you take. A hit that lands on a full cairn topples it: a ring of %d px round the target for %d%% of that hit. A boss in the ring takes the damage but is never moved."
 
+[sub_resource type="Resource" id="Unique_35"]
+script = ExtResource("2_data")
+id = &"skullbanner_helm"
+display_name = "Skullbanner Helm"
+boss = &"orc_brakka"
+archetype = &"barbarian"
+piece = ExtResource("p35")
+effect = &"hold_line"
+values = Array[int]([220, 4, 6])
+grows = Array[bool]([false, false, true])
+text = "Hold the Line: every enemy close round you (within %d px, %d at most) each cuts %d%% of the damage you take. Stand in the crowd."
+
+[sub_resource type="Resource" id="Unique_36"]
+script = ExtResource("2_data")
+id = &"warchanters_greaves"
+display_name = "Warchanter's Greaves"
+boss = &"orc_urzha"
+archetype = &"cleric"
+piece = ExtResource("p36")
+effect = &"drumbeat"
+values = Array[int]([5, 250, 40])
+grows = Array[bool]([false, false, true])
+text = "Drumbeat: with an enemy near, the chant beats every %d seconds: you and your allies within %d px recover %d Stamina."
+
+[sub_resource type="Resource" id="Unique_37"]
+script = ExtResource("2_data")
+id = &"cleaver_twins_gauntlets"
+display_name = "Cleaver-Twin's Gauntlets"
+boss = &"orc_gorrek"
+archetype = &"gladiator"
+piece = ExtResource("p37")
+effect = &"blood_bond"
+values = Array[int]([30])
+grows = Array[bool]([true])
+text = "Blood Bond: %d%% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved."
+
+[sub_resource type="Resource" id="Unique_38"]
+script = ExtResource("2_data")
+id = &"hakkas_feast_plate"
+display_name = "Hakka's Feast Plate"
+boss = &"orc_hakka"
+archetype = &"ranger"
+piece = ExtResource("p38")
+effect = &"feast"
+values = Array[int]([25, 40])
+grows = Array[bool]([true, false])
+text = "Feast: an enemy you defeat feeds your Barrier with %d%% of its Health, up to %d%% of yours."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27"), SubResource("Unique_28"), SubResource("Unique_29"), SubResource("Unique_30"), SubResource("Unique_31"), SubResource("Unique_32"), SubResource("Unique_33"), SubResource("Unique_34")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27"), SubResource("Unique_28"), SubResource("Unique_29"), SubResource("Unique_30"), SubResource("Unique_31"), SubResource("Unique_32"), SubResource("Unique_33"), SubResource("Unique_34"), SubResource("Unique_35"), SubResource("Unique_36"), SubResource("Unique_37"), SubResource("Unique_38")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

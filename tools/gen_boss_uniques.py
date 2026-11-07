@@ -123,6 +123,18 @@ UNIQUES = [
     ("cairn_gauntlets", "Ulgrim's Cairn Gauntlets", "troll_ulgrim", "monk", "data/armor/ascended/ascended_gloves.tres",
      "armor", "cairn", [5, 4, 4, 150, 150], [F, T, F, F, T],
      "Cairn: every Combo or Unique hit you land stacks a stone (up to %d, they crumble after %d seconds without a hit): each stone takes %d%% off the damage you take. A hit that lands on a full cairn topples it: a ring of %d px round the target for %d%% of that hit. A boss in the ring takes the damage but is never moved."),
+    ("skullbanner_helm", "Skullbanner Helm", "orc_brakka", "barbarian", "data/armor/warlord/horned_helm.tres",
+     "armor", "hold_line", [220, 4, 6], [F, F, T],
+     "Hold the Line: every enemy close round you (within %d px, %d at most) each cuts %d%% of the damage you take. Stand in the crowd."),
+    ("warchanters_greaves", "Warchanter's Greaves", "orc_urzha", "cleric", "data/armor/hierophant/hierophant_pants.tres",
+     "armor", "drumbeat", [5, 250, 40], [F, F, T],
+     "Drumbeat: with an enemy near, the chant beats every %d seconds: you and your allies within %d px recover %d Stamina."),
+    ("cleaver_twins_gauntlets", "Cleaver-Twin's Gauntlets", "orc_gorrek", "gladiator", "data/armor/gladiator/gladiator_manica.tres",
+     "armor", "blood_bond", [30], [T],
+     "Blood Bond: %d%% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved."),
+    ("hakkas_feast_plate", "Hakka's Feast Plate", "orc_hakka", "ranger", "data/armor/poacher/poacher_chest.tres",
+     "armor", "feast", [25, 40], [T, F],
+     "Feast: an enemy you defeat feeds your Barrier with %d%% of its Health, up to %d%% of yours."),
 ]
 
 
