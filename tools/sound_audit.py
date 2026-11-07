@@ -1,0 +1,441 @@
+"""Numbers for judging Kingdom Fighters' sound without ears: how high, how
+bright, how heavy and how punchy every sound effect is, and how high, how
+bright and how major every music track is. The sound direction
+(.claude/skills/sound-bible) is dark and dangerous: low, heavy, hard hitting
+effects and minor, low-registered music; these numbers find what isn't.
+
+  python3 tools/sound_audit.py sfx [--json out.json] [--all]
+  python3 tools/sound_audit.py music [--json out.json]
+  python3 tools/sound_audit.py families            every family of sounds, averaged
+  python3 tools/sound_audit.py recipes             how much of each recipe is chip voices
+  python3 tools/sound_audit.py diff before.json after.json
+  python3 tools/sound_audit.py check               exits 1 when an impact sound is flagged
+  python3 tools/sound_audit.py audition out.mp3 --names hit_blunt_*,ko [--bank a.bank --bank b.bank]
+                                                    a file to listen to (A then B per sound)
+
+Per sound: length, loudness (RMS dBFS), the spectral centroid (Hz: where its
+energy sits; brighter is higher), the low share (energy under 250 Hz) and
+sub share (under 100 Hz), the body share (120 to 600 Hz: the punch small
+speakers can play), the high share (over 2.5 kHz), the median pitch of its tonal part (Hz, 0 when it
+is noise), the pitch contour (semitones from its first third to its last:
+rising sounds read as cheerful), the attack (ms to 90% of its peak) and the
+crest (peak over RMS, dB: higher is punchier).
+
+Per track: bpm, key, the lead's share of dark and bright scale degrees, the
+lead's median and highest note (the loudest melodic part), the share of
+melody notes at C6 or above,
+the lead instruments, and from the rendered .ogg the centroid and the sub
+share.
+
+Flags (thresholds at the top; guides, not targets to game):
+  HIGH    an impact sound whose centroid is above IMPACT_CENTROID_MAX
+  NOBODY  an impact sound with less than IMPACT_BODY_MIN of its energy in the
+          body band (120 to 600 Hz): the low end a laptop or phone speaker
+          can play. Weight only under 100 Hz (sub) is lost on those speakers
+  SOFT    a hit, block, parry, strike or KO whose attack is slower than
+          IMPACT_ATTACK_MAX_MS
+  SQUEAK  a tonal sound pitched above SQUEAK_HZ
+  CHEERY  a sound whose pitch rises more than RISE_SEMITONES (not a menu or reward)
+  BRIGHTKEY a track in a major mode, or whose lead uses more bright scale
+          degrees (major 3rd, 6th, 7th) than dark ones (minor 2nd, 3rd, 6th, tritone)
+  SHRILL  a track whose lead sits above LEAD_MIDI_MAX
+  BRIGHTLEAD a track led by a bright, playful voice (BRIGHT_VOICES)
+"""
+import argparse
+import json
+import os
+import struct
+import subprocess
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+BANK = os.path.join(ROOT, "audio", "sfx.bank")
+MUSIC_DIR = os.path.join(ROOT, "audio", "music")
+sys.path.insert(0, os.path.join(HERE, "audio"))
+
+IMPACT_CENTROID_MAX = 1800.0
+IMPACT_BODY_MIN = 0.25
+IMPACT_ATTACK_MAX_MS = 12.0
+SQUEAK_HZ = 700.0
+RISE_SEMITONES = 3.0
+LEAD_MIDI_MAX = 76  # E5
+BRIGHT_VOICES = ("flute", "bell", "steel", "ep", "supersaw", "glock", "whistle", "pluck", "square")
+
+## Sound families that must land heavy: hits, blows, deaths, blocks, parries,
+## big Skills. Menu, reward and pickup sounds are judged by pitch only.
+IMPACT_PREFIXES = ("hit_", "ko", "death_", "pain_", "block_", "parry_", "deflect", "armor_clang",
+                   "barrier_break", "stagger", "area_", "strike_", "ground_", "super_start",
+                   "ultimate_start", "bones_", "chest_open", "gem_destroyed")
+## Impacts that must hit at once (swings, areas and cries swell by design).
+SOFT_PREFIXES = ("hit_", "block_", "parry_", "deflect", "armor_clang", "barrier_break", "strike_", "ko",
+                 "bones_broken", "stagger")
+## Sounds allowed to rise (rewards and menus may lift; dread is still wanted).
+RISE_OK_PREFIXES = ("ui_", "jingle_", "gold_", "potion_", "gem_upgrade", "heal", "buff_", "chest_open")
+
+
+def read_bank(path=BANK):
+    with open(path, "rb") as f:
+        data = f.read()
+    assert data[:4] == b"KFSB", "not a sound bank"
+    version, rate, count = struct.unpack("<HIH", data[4:12])
+    at, entries = 12, []
+    for _ in range(count):
+        size = data[at]
+        name = data[at + 1:at + 1 + size].decode()
+        at += 1 + size
+        offset, nbytes = struct.unpack("<II", data[at:at + 8])
+        at += 8
+        entries.append((name, offset, nbytes))
+    base = at
+    sounds = {}
+    for name, offset, nbytes in entries:
+        raw = data[base + offset:base + offset + nbytes]
+        if version >= 2:
+            x = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32768.0
+        else:
+            x = (np.frombuffer(raw, dtype=np.uint8).astype(np.float64) - 128.0) / 128.0
+        sounds[name] = x
+    return sounds, rate
+
+
+def _frame_pitch(frame, rate):
+    """The pitch of one frame by autocorrelation, or 0 when it is not tonal."""
+    frame = frame - frame.mean()
+    if np.abs(frame).max() < 1e-3:
+        return 0.0
+    ac = np.fft.irfft(np.abs(np.fft.rfft(frame * np.hanning(len(frame)), 2 * len(frame))) ** 2)[:len(frame)]
+    if ac[0] <= 0:
+        return 0.0
+    ac /= ac[0]
+    lo, hi = int(rate / 2000), min(len(ac) - 1, int(rate / 50))
+    # Skip the lobe round lag 0 (low sounds stay correlated there), then take
+    # the strongest peak.
+    below = np.nonzero(ac[lo:hi] < 0.2)[0]
+    if len(below) == 0:
+        return 0.0
+    start = lo + int(below[0])
+    lag = start + int(np.argmax(ac[start:hi]))
+    return rate / lag if ac[lag] > 0.6 else 0.0
+
+
+def sfx_row(name, x, rate):
+    n = len(x)
+    rms = float(np.sqrt((x ** 2).mean())) or 1e-9
+    peak = float(np.abs(x).max()) or 1e-9
+    spec = np.abs(np.fft.rfft(x)) ** 2
+    freqs = np.fft.rfftfreq(n, 1.0 / rate)
+    total = spec.sum() or 1.0
+    centroid = float((spec * freqs).sum() / total)
+    low = float(spec[freqs < 250].sum() / total)
+    sub = float(spec[freqs < 100].sum() / total)
+    body = float(spec[(freqs >= 120) & (freqs < 600)].sum() / total)
+    high = float(spec[freqs >= 2500].sum() / total)
+    # Envelope in 2 ms windows for the attack.
+    w = max(1, int(rate * 0.002))
+    env = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, mode="same"))
+    attack_ms = float(np.argmax(env >= 0.9 * env.max()) / rate * 1000.0)
+    # Pitch in 40 ms frames, kept where loud and tonal.
+    size = int(rate * 0.04)
+    pitches = []
+    for i in range(0, max(1, n - size), size // 2):
+        fr = x[i:i + size]
+        if len(fr) < size or np.sqrt((fr ** 2).mean()) < 0.25 * rms:
+            continue
+        pitches.append((i / n, _frame_pitch(fr, rate)))
+    tonal = [p for _, p in pitches if p > 0]
+    median_pitch = float(np.median(tonal)) if len(tonal) >= 2 and len(tonal) >= 0.3 * len(pitches) else 0.0
+    first = [p for t, p in pitches if t < 0.34 and p > 0]
+    last = [p for t, p in pitches if t > 0.66 and p > 0]
+    contour = float(12 * np.log2(np.median(last) / np.median(first))) if first and last and median_pitch else 0.0
+    row = dict(name=name, seconds=round(n / rate, 3), rms_db=round(20 * np.log10(rms), 1),
+               centroid=round(centroid), low=round(low, 3), sub=round(sub, 3),
+               body=round(body, 3), high=round(high, 3), pitch=round(median_pitch),
+               contour=round(contour, 1), attack_ms=round(attack_ms, 1), crest_db=round(20 * np.log10(peak / rms), 1))
+    row["flags"] = sfx_flags(row)
+    return row
+
+
+def is_impact(name):
+    return name.startswith(IMPACT_PREFIXES) or (name.startswith("swing_") and name.endswith("_h"))
+
+
+def sfx_flags(r):
+    flags = []
+    if is_impact(r["name"]):
+        if r["centroid"] > IMPACT_CENTROID_MAX:
+            flags.append("HIGH")
+        if r["body"] < IMPACT_BODY_MIN:
+            flags.append("NOBODY")
+        if r["attack_ms"] > IMPACT_ATTACK_MAX_MS and r["name"].startswith(SOFT_PREFIXES):
+            flags.append("SOFT")
+    if r["pitch"] > SQUEAK_HZ:
+        flags.append("SQUEAK")
+    if r["contour"] > RISE_SEMITONES and not r["name"].startswith(RISE_OK_PREFIXES):
+        flags.append("CHEERY")
+    return flags
+
+
+def family(name):
+    if name.startswith(("swing_", "hit_")):
+        parts = name.split("_")
+        return parts[0] + "_*_" + parts[-1]
+    for p in ("shot_", "cast_", "strike_", "ground_", "area_", "buff_", "status_", "pain_", "death_",
+              "parry_ok_", "jingle_", "ui_", "gem_", "gold_"):
+        if name.startswith(p):
+            return p + "*"
+    return name
+
+
+def all_sfx():
+    sounds, rate = read_bank()
+    return [sfx_row(n, x, rate) for n, x in sounds.items()]
+
+
+def _decode(path, rate=32000):
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(rate), "-"],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype="<f4").astype(np.float64), rate
+
+
+def _midi(freq):
+    return 69 + 12 * np.log2(freq / 440.0)
+
+
+def _note_name(m):
+    names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+    m = int(round(m))
+    return "%s%d" % (names[m % 12], m // 12 - 1)
+
+
+## Scale degrees (semitones over the tonic) that darken or brighten a melody.
+DARK_DEGREES = (1, 3, 6, 8)    # minor second, minor third, tritone, minor sixth
+BRIGHT_DEGREES = (4, 9, 11)    # major third, major sixth, major seventh
+_PITCH = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+
+
+def _keys(music_lib):
+    """Each track's tonic and mode from music_lib's docstring table."""
+    import re
+    keys = {}
+    for m in re.finditer(r"^\s+(\w+)\s+([A-G][#b]?) (major|minor|mixolydian|dorian|phrygian|lydian)",
+                         music_lib.__doc__, re.M):
+        name, tonic, mode = m.groups()
+        pc = _PITCH[tonic[0]] + (1 if tonic[1:] == "#" else -1 if tonic[1:] == "b" else 0)
+        keys[name] = (tonic, mode, pc % 12)
+    return keys
+
+
+def music_rows():
+    import music_lib
+    keys = _keys(music_lib)
+    rows = []
+    for name, track in music_lib.TRACKS.items():
+        chans = []
+        for ch in track.channels:
+            notes = [_midi(f) for _, _, f, _ in ch.events if f and f > 0]
+            held = sum(st for _, st, f, _ in ch.events if f and f > 0)
+            if notes:
+                chans.append((float(np.median(notes)), notes, getattr(ch.inst, "__name__", "voice"), ch.gain * held))
+        melodic = [c for c in chans if c[0] >= 64]
+        # The lead: the melodic part with the most sound (gain times time held;
+        # doublings an octave up are quieter, arpeggios are short notes).
+        lead = max(melodic, key=lambda c: c[3]) if melodic else (0.0, [], "", 0)
+        lead_med, lead_notes = lead[0], lead[1]
+        lead_voices = sorted({c[2] for c in melodic if abs(c[0] - lead_med) < 3})
+        all_mel = [m for c in melodic for m in c[1]]
+        high_share = float(np.mean([m >= 84 for m in all_mel])) if all_mel else 0.0
+        tonic, mode, pc = keys.get(name, ("?", "?", 0))
+        degrees = [int(round(m)) - pc for m in lead_notes]
+        dark = float(np.mean([d % 12 in DARK_DEGREES for d in degrees])) if degrees else 0.0
+        bright = float(np.mean([d % 12 in BRIGHT_DEGREES for d in degrees])) if degrees else 0.0
+        path = os.path.join(MUSIC_DIR, name + ".ogg")
+        centroid = sub = 0.0
+        if os.path.exists(path):
+            x, rate = _decode(path)
+            spec = np.abs(np.fft.rfft(x)) ** 2
+            freqs = np.fft.rfftfreq(len(x), 1.0 / rate)
+            total = spec.sum() or 1.0
+            centroid = float((spec * freqs).sum() / total)
+            sub = float(spec[freqs < 80].sum() / total)
+        row = dict(name=name, bpm=track.bpm, key="%s %s" % (tonic, mode), dark=round(dark, 2),
+                   bright=round(bright, 2), lead=_note_name(lead_med) if lead_med else "-",
+                   lead_midi=round(lead_med, 1), top=_note_name(max(lead_notes)) if lead_notes else "-",
+                   high_share=round(high_share, 2), voices=lead_voices, centroid=round(centroid), sub=round(sub, 3))
+        flags = []
+        if mode in ("major", "mixolydian", "lydian") or bright > dark:
+            flags.append("BRIGHTKEY")
+        if lead_med > LEAD_MIDI_MAX:
+            flags.append("SHRILL")
+        if any(any(b in v for b in BRIGHT_VOICES) for v in lead_voices):
+            flags.append("BRIGHTLEAD")
+        row["flags"] = flags
+        rows.append(row)
+    return rows
+
+
+## Chip-era building blocks: square waves, blips, arpeggio sparkles and
+## bit crushing. The 8-bit sound the game started with; the dark direction
+## builds on noise, bodies and resonators instead.
+CHIP_CALLS = ("pulse(", "blip(", "arp_up(", "bitcrush(", "_melody(")
+
+
+def recipe_rows():
+    """How much of each recipe in tools/audio/sfx_lib.py is built from chip
+    voices: calls to CHIP_CALLS against every other voice call."""
+    import ast
+    path = os.path.join(HERE, "audio", "sfx_lib.py")
+    src = open(path).read()
+    tree = ast.parse(src)
+    rows = []
+    for node in tree.body:
+        if not isinstance(node, ast.FunctionDef):
+            continue
+        body = ast.get_source_segment(src, node)
+        chip = sum(body.count(c) for c in CHIP_CALLS)
+        other = sum(body.count(c) for c in ("thump(", "burst(", "whoosh(", "triangle(", "saw(", "noise(",
+                                             "s32.", "lowpass(", "bandpass(", "_clatter("))
+        if chip + other:
+            rows.append(dict(name=node.name, chip=chip, other=other, share=round(chip / (chip + other), 2)))
+    return rows
+
+
+def print_recipes(rows):
+    print("%-22s %5s %6s %6s" % ("recipe", "chip", "other", "chip%"))
+    for r in sorted(rows, key=lambda r: (-r["share"], r["name"])):
+        print("%-22s %5d %6d %6.0f" % (r["name"], r["chip"], r["other"], 100 * r["share"]))
+    chip = sum(r["chip"] for r in rows)
+    total = chip + sum(r["other"] for r in rows)
+    print("\n%d recipes; chip voices are %d of %d voice calls (%.0f%%)." % (len(rows), chip, total, 100.0 * chip / max(total, 1)))
+
+
+def audition(out, names, banks, gap=0.45):
+    """One file to listen to on a phone: each named sound (a prefix picks every
+    sound starting with it) played from each bank in turn, A then B, with a
+    gap between. Written as .mp3 (or .ogg/.wav by the extension) via ffmpeg."""
+    loaded = [read_bank(b) for b in banks]
+    rate = loaded[0][1]
+    pick = []
+    for n in names:
+        found = sorted(k for k in loaded[0][0] if k == n or (n.endswith("*") and k.startswith(n[:-1])))
+        pick += found or [n]
+    parts, order = [], []
+    for n in pick:
+        for i, (sounds, r) in enumerate(loaded):
+            if n not in sounds:
+                continue
+            x = sounds[n]
+            if r != rate:
+                x = np.interp(np.arange(0, len(x), r / rate), np.arange(len(x)), x)
+            parts += [x, np.zeros(int(gap * rate))]
+            order.append("%s%s" % (n, "" if len(banks) == 1 else " (%s)" % "AB"[i]))
+        parts.append(np.zeros(int(gap * rate)))
+    data = (np.clip(np.concatenate(parts), -1, 1) * 32767).astype("<i2").tobytes()
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", "-", out],
+                   input=data, check=True)
+    with open(os.path.splitext(out)[0] + ".txt", "w") as f:
+        f.write("\n".join(order) + "\n")
+    print("%s: %d clips, %.0f s" % (out, len(order), len(data) / 2 / rate))
+
+
+def print_sfx(rows, everything):
+    print("%-26s %5s %6s %6s %5s %5s %5s %5s %6s %6s %5s  %s" % ("sound", "sec", "dB", "cent", "sub", "body",
+                                                                 "high", "pitch", "rise", "atk", "crest", "flags"))
+    for r in sorted(rows, key=lambda r: r["name"]):
+        if not everything and not r["flags"]:
+            continue
+        print("%-26s %5.2f %6.1f %6d %5.2f %5.2f %5.2f %5d %+6.1f %6.1f %5.1f  %s" % (
+            r["name"], r["seconds"], r["rms_db"], r["centroid"], r["sub"], r["body"], r["high"], r["pitch"], r["contour"],
+            r["attack_ms"], r["crest_db"], " ".join(r["flags"])))
+    flagged = [r for r in rows if r["flags"]]
+    counts = {}
+    for r in flagged:
+        for f in r["flags"]:
+            counts[f] = counts.get(f, 0) + 1
+    impact = [r for r in rows if is_impact(r["name"])]
+    print("\n%d sounds, %d flagged (%s). Impact sounds: %d, median centroid %d Hz, median body share %.2f, median sub share %.2f, median attack %.1f ms." % (
+        len(rows), len(flagged), ", ".join("%s %d" % kv for kv in sorted(counts.items())), len(impact),
+        np.median([r["centroid"] for r in impact]), np.median([r["body"] for r in impact]),
+        np.median([r["sub"] for r in impact]), np.median([r["attack_ms"] for r in impact])))
+
+
+def print_families(rows):
+    fams = {}
+    for r in rows:
+        fams.setdefault(family(r["name"]), []).append(r)
+    print("%-22s %4s %6s %5s %5s %5s %6s %6s  %s" % ("family", "n", "cent", "sub", "body", "high", "pitch", "atk", "flagged"))
+    for f, rs in sorted(fams.items(), key=lambda kv: -np.median([r["centroid"] for r in kv[1]])):
+        pitched = [r["pitch"] for r in rs if r["pitch"]]
+        print("%-22s %4d %6d %5.2f %5.2f %5.2f %6d %6.1f  %d/%d" % (
+            f, len(rs), np.median([r["centroid"] for r in rs]), np.median([r["sub"] for r in rs]),
+            np.median([r["body"] for r in rs]), np.median([r["high"] for r in rs]), np.median(pitched) if pitched else 0,
+            np.median([r["attack_ms"] for r in rs]), sum(1 for r in rs if r["flags"]), len(rs)))
+
+
+def print_music(rows):
+    print("%-14s %4s %-15s %5s %6s %5s %5s %6s %6s %5s  %-24s %s" % (
+        "track", "bpm", "key", "dark", "bright", "lead", "top", "high%", "cent", "sub", "lead voices", "flags"))
+    for r in rows:
+        print("%-14s %4d %-15s %5.2f %6.2f %5s %5s %6.2f %6d %5.3f  %-24s %s" % (
+            r["name"], r["bpm"], r["key"], r["dark"], r["bright"], r["lead"], r["top"], r["high_share"],
+            r["centroid"], r["sub"],
+            ",".join(r["voices"])[:24], " ".join(r["flags"])))
+
+
+def diff(a_path, b_path):
+    a = {r["name"]: r for r in json.load(open(a_path))}
+    b = {r["name"]: r for r in json.load(open(b_path))}
+    keys = [k for k in ("centroid", "sub", "body", "high", "pitch", "attack_ms", "crest_db", "lead_midi", "dark") if
+            any(k in r for r in a.values())]
+    print("%-26s " % "name" + " ".join("%14s" % k for k in keys) + "  flags")
+    for name in sorted(set(a) | set(b)):
+        ra, rb = a.get(name), b.get(name)
+        if not ra or not rb:
+            print("%-26s %s" % (name, "added" if rb else "removed"))
+            continue
+        cells = ["%6s->%-6s" % (ra.get(k, "-"), rb.get(k, "-")) for k in keys]
+        print("%-26s " % name + " ".join("%14s" % c for c in cells) + "  %s -> %s" % (
+            " ".join(ra["flags"]) or "-", " ".join(rb["flags"]) or "-"))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition"])
+    ap.add_argument("files", nargs="*")
+    ap.add_argument("--json")
+    ap.add_argument("--all", action="store_true", help="list unflagged sounds too")
+    ap.add_argument("--bank", action="append", help="audition: a bank to play from (twice to compare A then B)")
+    ap.add_argument("--names", help="audition: comma separated sound names, a trailing * for a prefix")
+    args = ap.parse_args()
+    if args.what == "audition":
+        audition(args.files[0], args.names.split(","), args.bank or [BANK])
+        return
+    if args.what == "diff":
+        diff(*args.files)
+        return
+    if args.what == "recipes":
+        rows = recipe_rows()
+        print_recipes(rows)
+    elif args.what == "music":
+        rows = music_rows()
+        print_music(rows)
+    else:
+        rows = all_sfx()
+        if args.what == "families":
+            print_families(rows)
+        elif args.what == "check":
+            bad = [r for r in rows if is_impact(r["name"]) and r["flags"]]
+            for r in bad:
+                print("%s: %s" % (r["name"], " ".join(r["flags"])))
+            sys.exit(1 if bad else 0)
+        else:
+            print_sfx(rows, args.all)
+    if args.json:
+        with open(args.json, "w") as f:
+            json.dump(rows, f, indent=1)
+
+
+if __name__ == "__main__":
+    main()
