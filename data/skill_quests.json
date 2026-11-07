@@ -3400,6 +3400,36 @@
 					"count": 1,
 					"counter": "boss_dragonkin_frost",
 					"text": "Defeat Nyssara"
+				},
+				{
+					"skill": "res://data/specials/trophies/gale_cry_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_skaldrake",
+					"text": "Defeat Skaldrake the Storm Drake"
+				},
+				{
+					"skill": "res://data/specials/trophies/ember_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_emberquill",
+					"text": "Defeat Emberquill the Cinder Mother"
+				},
+				{
+					"skill": "res://data/specials/trophies/scale_hex_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_ossuun",
+					"text": "Defeat Wyrm-Priest Ossuun"
+				},
+				{
+					"skill": "res://data/specials/trophies/rime_shard_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_vael",
+					"text": "Defeat Glacial Vael"
+				},
+				{
+					"skill": "res://data/specials/trophies/dawn_breath_skill.tres",
+					"count": 1,
+					"counter": "boss_dragonkin_aurelion",
+					"text": "Defeat Aurelion, the Sky-Father"
 				}
 			]
 		},

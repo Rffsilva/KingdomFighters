@@ -24,10 +24,12 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 
 
 ## The god's chest: a full dungeon chest with a boss's gear rolls (so a Rare is guaranteed) and the jewels'
-## Upgrade and Shuffle at double weight, the gold in full.
+## Upgrade and Shuffle at double weight, the gold in full. A god that has a unique rolls it (`unique_misses` is the
+## Armory's count of kills without it).
 static func god_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
-		seed_value: int, stats: FighterStats = null) -> ChestLoot:
-	var loot := ChestRoller.roll(config, pool, level, 0, archetype, seed_value, 0, true, stats)
+		seed_value: int, stats: FighterStats = null, unique_misses := 0) -> ChestLoot:
+	var boss_id: StringName = region.god.unit if region.god != null else &""
+	var loot := ChestRoller.roll(config, pool, level, 0, archetype, seed_value, 0, true, stats, 0, boss_id, unique_misses)
 	var weights := ChestConfig.as_weights(config.jewel_row(level))
 	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
 		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100

@@ -30,6 +30,7 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 16 | Vyrathax the Elder Wyrm (Dragon's Roost) | Fire Breath cone (burn), Tail Sweep ring (stagger), Wing Gust (slow), Dragon's Roar, Elder Wrath |
 | 17 | Skarn the Ember Drake (Dragon's Roost) | Ember Breath cone (burn), Wing Buffet ring (stagger), Drake's Roar twice |
 | 18 | Nyssara the Frost Wyrm (Dragon's Roost) | Frost Breath cone (slow), Ice Shards, Winter's Roar twice |
+| 19 | Aurelion (Open World god) | **Sky-Father's Crown** | Helm | **Skyfall.** Your Dodge opens a dive for 2 s: the next Combo or Unique hit lands as a ring of 180 px for 120% of that hit, then it rests 6 s. A boss in the ring takes the damage and is never moved. | Druid |
 
 ### The overlap, plainly
 
@@ -117,7 +118,7 @@ Every archetype has at least one unique built for it, and all four stats appear 
 | Gladiator (Str + Dex) | Crown of Nails, Warden's Chainhook | 2 |
 | Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll | 2 |
 | Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
-| Druid (Str + Int) | Forgelord's Hammer | 1 |
+| Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07) | 2 |
 | Monk (Dex + Spirit) | Drakeheel Greaves | 1 |
 
 Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.

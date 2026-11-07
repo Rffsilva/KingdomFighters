@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_god")
 id = &"aurelion"
+title = "Sky-Breaker"
 display_name = "Aurelion, the Sky-Father"
 unit = &"dragonkin_aurelion"
 fight_script = ExtResource("2_fight")

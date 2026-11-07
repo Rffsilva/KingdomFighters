@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="1_cy2kc"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_4ovhv"]
+[ext_resource type="Resource" path="res://data/bosses/vael/rime_shard_projectile.tres" id="3_ys0tl"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_caooj"]
+
+[sub_resource type="Resource" id="Resource_uird0"]
+script = ExtResource("2_4ovhv")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_caooj")
+id = &"rime_shard_skill"
+display_name = "Rime Shard"
+description = "You throw a shard of ice down the line: it slows whoever it hits."
+startup = 13
+active = 4
+recovery = 20
+stamina_cost = 12
+damage = 8
+hitstun = 24
+blockstun = 12
+poise = 2
+hitstop = 12
+own_scaling = SubResource("Resource_uird0")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_ys0tl")
+hit_status = ExtResource("1_cy2kc")
+trophy = true

@@ -1167,14 +1167,20 @@ func _banner_text(c: CharacterSheet) -> String:
 	var counts := PackedStringArray()
 	for kind in CharacterSheet.Kind.values():
 		counts.append("%d %s" % [c.learned(kind).size(), CharacterSheet.KIND_NAMES[kind]])
-	return "%s   Lv %d %s%s\n%s" % [c.name, c.level, archetype.display_name if archetype else "",
+	return "%s%s   Lv %d %s%s\n%s" % [c.name, _title_suffix(c), c.level, archetype.display_name if archetype else "",
 		"   (Trainer waits)" if c.has_pending(rules) else "", "   ".join(counts)]
+
+
+## ", Sky-Breaker": the title a character earned by beating a god in the Open World.
+func _title_suffix(c: CharacterSheet) -> String:
+	var title := WorldRun.title_of(c)
+	return ", " + title if title != "" else ""
 
 
 func _summary(c: CharacterSheet) -> String:
 	var lines := PackedStringArray()
 	var archetype := ARCHETYPES.find(c.archetype)
-	lines.append("%s, level %d%s%s" % [c.name, c.level, " %s" % archetype.display_name if archetype else "",
+	lines.append("%s%s, level %d%s%s" % [c.name, _title_suffix(c), c.level, " %s" % archetype.display_name if archetype else "",
 		"   (points wait at the Trainer)" if c.has_pending(rules) else ""])
 	var stats := PackedStringArray()
 	for k in c.stats.size():

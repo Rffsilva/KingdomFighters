@@ -72,6 +72,9 @@ UNIQUES = [
     ("seal_of_winter", "Seal of Winter", "dragonkin_frost", "cleric", "data/weapons/sunward_seal/blazing_ankh.tres",
      "weapon", "whiteout", [250, 50, 15], [F, F, F],
      "Whiteout: a cold field of %d px round you: the projectiles enemies fire into it fly %d%% slower, and the enemies in it are %d%% slower. Allies are unaffected."),
+    ("skyfathers_crown", "Sky-Father's Crown", "dragonkin_aurelion", "druid", "data/armor/worldroot/worldroot_helm.tres",
+     "armor", "skyfall", [2, 120, 180, 6], [F, T, F, F],
+     "Skyfall: your Dodge opens a dive for %d seconds: the next Combo or Unique hit lands as a dive, a ring round the target for %d%% of that hit in %d px that also hurts everything in it. It rests %d seconds. A boss in the ring takes the damage but is never moved."),
 ]
 
 

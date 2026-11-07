@@ -19,6 +19,7 @@ arena = ExtResource("2_arena")
 boss_script = ExtResource("3_boss")
 unit_prefix = "dragonkin_"
 gate_name = "Sky Gate"
+board_name = "Cinderhold bounty board"
 dungeon_name = "Dragon's Roost"
 boss_camps = Array[StringName]([&"skaldrake", &"emberquill", &"ossuun", &"vael"])
 packs = {
@@ -35,7 +36,7 @@ decor = {
 &"sun_shrine": [[&"rune_stone", Vector2i(0, 0)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(-90, 60)], [&"tent", Vector2i(-160, -110)]],
 &"frost_cave": [[&"ice_spire", Vector2i(0, 0)], [&"ice_spire", Vector2i(-140, -70)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-60, 80)]]
 }
-camp_names = {
+purpose_names = {
 &"hatchery": "The hatchery",
 &"scale_forge": "The scale forge",
 &"hoard_cairn": "The hoard cairn",
@@ -51,6 +52,12 @@ ground_weights = {
 &"midden": 4
 }
 helper_units = Array[StringName]([&"dragon_egg", &"wyrmling", &"storm_rod", &"wing_pinion"])
+boss_names = {
+&"skaldrake": "Skaldrake the Storm Drake",
+&"emberquill": "Emberquill the Cinder Mother",
+&"ossuun": "Wyrm-Priest Ossuun",
+&"vael": "Glacial Vael"
+}
 boss_music = {
 &"skaldrake": &"boss_dragonkin_wyrm",
 &"emberquill": &"boss_dragonkin_ember",

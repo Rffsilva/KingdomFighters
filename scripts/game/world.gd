@@ -289,7 +289,7 @@ func _read_events(list: Array = runner.events) -> void:
 				_say("Mazka relights a fire!")
 			"god_beaten":
 				SoundPlayer.sfx(&"jingle_round_win")
-				_say(map.region.god.down_line)
+				_say(map.region.god.down_line + (" You are now %s." % map.region.god.title if map.region.god.title != "" else ""))
 			"phase_rest":
 				_say("Phase %d. Catch your breath: everyone is healed." % e.phase)
 			"phase_start":
@@ -354,7 +354,7 @@ func _boss_beaten(id: StringName) -> void:
 	SoundPlayer.music(map.region.music)
 	character.note_quest(WorldRun.boss_flag(id))
 	if map.arena:
-		# The god: the "Hoard Breaker" flag is kept; the message comes with `god_beaten`.
+		# The god: its flag (and so its title, RaceGod.title) is kept; the message comes with `god_beaten`.
 		roster.save()
 		return
 	character.note_quest("world_bosses", runner.braziers_lit())
@@ -618,7 +618,7 @@ func _open_chest(k: int) -> void:
 	var loot: ChestLoot
 	if camp.has("god"):
 		loot = WorldLoot.god_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
-			run.seed_value, character.fighter_stats())
+			run.seed_value, character.fighter_stats(), int(account.unique_misses.get(map.region.god.unit, 0)))
 	else:
 		loot = WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
 			run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"))
@@ -781,7 +781,7 @@ func _draw_board() -> void:
 	var box := Rect2(Vector2(390, 110), Vector2(500, 56 + rows * 34))
 	_overlay.draw_rect(box, Color(STYLE.ink, 0.88))
 	_overlay.draw_rect(box, STYLE.grace, false, 2.0)
-	_overlay.draw_string(_font, box.position + Vector2(20, 30), "Rattletown bounty board", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, STYLE.grace)
+	_overlay.draw_string(_font, box.position + Vector2(20, 30), map.region.board_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, STYLE.grace)
 	for i in rows:
 		var b: Dictionary = runner.bounties[i]
 		var tag := "paid" if runner.bounties_claimed[i] else ("DONE" if WorldBounties.done(runner, b) else "")

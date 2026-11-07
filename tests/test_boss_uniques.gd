@@ -42,6 +42,7 @@ func _init() -> void:
 	_test_wings()
 	_test_ember_trail()
 	_test_whiteout()
+	_test_skyfall()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -100,7 +101,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 18, "the Crypt's and the Graveyard's all eighteen uniques are in the table")
+	_check(t.uniques.size() == 19, "the eighteen dungeon bosses' uniques and Aurelion's are in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -587,3 +588,40 @@ func _test_whiteout() -> void:
 	foe.pos = Vector2i(1500, 0) * CombatSim.UNITS_PER_PX
 	_step(sim, 5)
 	_check(foe.whiteout_ticks == 0, "out of the field it is free")
+
+
+func _test_skyfall() -> void:
+	var sim := _sim(null, null, 2)
+	_wear(sim, "helm", &"skyfathers_crown")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	var other := sim.fighters[2]
+	for e in [foe, other]:
+		e.stats.max_health = 100000
+		e.health_milli = e.max_health() * 1000
+	other.pos = foe.pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
+	var a: ActionData = sim.weapon_of(me).light_attack
+	# No dodge yet: a hit is a plain hit.
+	var hp := other.health_milli
+	sim._skyfall_if_armed(me, 0, foe, a)
+	_check(other.health_milli == hp, "without a Dodge there is no dive")
+	# A Dodge opens the dive.
+	var inputs: Array[SimInput] = [SimInput.new(), SimInput.new(), SimInput.new()]
+	inputs[0].dodge = true
+	inputs[0].move_dir = 4
+	sim.step(inputs)
+	_check(me.dive_ticks > 0, "a Dodge opens a dive")
+	me.pos = foe.pos + Vector2i(-80, 0) * CombatSim.UNITS_PER_PX
+	hp = other.health_milli
+	sim._skyfall_if_armed(me, 0, foe, a)
+	_check(other.health_milli < hp, "the next hit dives: the ring hurts the neighbour")
+	_check(me.dive_ticks == 0 and me.dive_rest_ticks > 0, "the dive is spent and rests")
+	hp = other.health_milli
+	sim._skyfall_if_armed(me, 0, foe, a)
+	_check(other.health_milli == hp, "a second hit does not dive")
+	var far := Uniques.value(me.stats, Uniques.SKYFALL, 2) * 4
+	other.pos = foe.pos + Vector2i(far, 0) * CombatSim.UNITS_PER_PX
+	me.dive_ticks = 60
+	hp = other.health_milli
+	sim._skyfall_if_armed(me, 0, foe, a)
+	_check(other.health_milli == hp, "a foe outside the ring is not touched")
