@@ -22,7 +22,6 @@ import synth as s
 import synth32 as s32
 import sfx32
 import dark as dk
-from synth import note, semis, glide, steps, const, decay, adsr, mix, seq, pulse, triangle, noise, saw, white
 
 TYPES = ["blunt", "slash", "pierce", "arcane", "holy", "fire", "nature", "ice", "sacred", "lightning", "ki"]
 TIERS = ["l", "m", "h"]
@@ -47,41 +46,15 @@ JINGLES = ["fight", "victory", "defeat", "round_win", "levelup", "hard_wave"]
 
 
 # --- Building blocks ---------------------------------------------------
-
-def thump(f0, f1, dur, tau=None):
-    """A low triangle drop: the body of an impact."""
-    return triangle(glide(f0, f1, dur)) * decay(dur, tau or dur * 0.45)
-
-
-def burst(dur, rate0, rate1, tau=None, short=False, attack=0.001):
-    """Clocked noise sweeping from one rate to another."""
-    return noise(glide(rate0, rate1, dur), short) * decay(dur, tau or dur * 0.4, attack)
-
-
-def blip(f0, f1, dur, duty=0.5, tau=None):
-    return pulse(glide(f0, f1, dur), duty) * decay(dur, tau or dur * 0.5)
-
-
-def arp_up(notes, each, duty=0.5, tau=None, vib=0.0):
-    """Notes in a row, each decaying a bit (a chime or a sparkle)."""
-    out = []
-    for n_ in notes:
-        f = note(n_) if isinstance(n_, str) else n_
-        dur = each * 1.6
-        tone = pulse(s.vibrato(const(f, dur), 7, vib) if vib else const(f, dur), duty) * decay(dur, tau or each * 1.2)
-        out.append((tone, len(out) * each))
-    return mix(*out)
-
+# Every sound is made of the dark blocks in dark.py (imported as dk) since
+# 2026-11-07; the chip blocks (thump, burst, blip, arp_up, whoosh, flavor,
+# weighty) are gone. New sounds use dk and the element layers below.
 
 
 # --- Magic schools ------------------------------------------------------
 
 MAGIC = ["arcane", "holy", "fire", "nature", "ice", "sacred", "lightning"]
 
-
-def _rms(x):
-    x = np.asarray(x, dtype=float)
-    return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
 
 
 
@@ -240,7 +213,7 @@ def element(kind, d):
     tt = dk.t(d)
     if kind == "fire":
         roar = dk.bp(dk.noise(d), 150, 1800) * _swell(d, 0.3) * 2.0
-        crackle = dk.bp(dk.noise(d), 1200, dk.TOP) * (s._rng.random(dk.n(d)) > 0.93) * _swell(d, 0.4) * 3
+        crackle = dk.bp(dk.noise(d), 1200, dk.TOP) * (s._rng.random(dk.n(d)) > 0.93) * _swell(d, 0.4) * 1.8
         return roar + crackle
     if kind == "holy":
         return dk.mix(_choir((146.8, 155.6), d) * 0.5, (dk.resonator(1180, d, ratios=(1.0, 1.41, 2.13, 2.97), taus=(0.4, 0.3, 0.2, 0.1), drop=0.96) * 0.06, 0, 1))
@@ -551,21 +524,27 @@ def swap():
 # --- Status, KO --------------------------------------------------------
 
 def status(kind):
+    """A status taking hold, each from the dark blocks: burning catches,
+    poison bubbles and sinks, a wound opens wet, slow drags down with cold,
+    roots creak shut, a stun rings dull in the skull."""
     if kind == "burn":
-        out = mix(burst(0.3, 7000, 1500, 0.15) * s.random_gate(0.3, 70, 0.6) * 0.8, blip(note("A3"), note("A4"), 0.2, 0.25, 0.1) * 0.35)
+        x, db = dk.mix(element("fire", 0.32), (dk.body(160, 100, 0.1, 1.5, tau=0.04) * 0.4, 0, 1)), -15.0
     elif kind == "poison":
-        out = mix(pulse(s.vibrato(glide(note("D4"), note("D3"), 0.35), 14, 2.0), 0.25) * adsr(0.35, 0.02, 0.1, 0.5, 0.2) * 0.45, triangle(glide(note("D3"), note("D2"), 0.3)) * decay(0.3, 0.12) * 0.5)
+        d = 0.38
+        bubbles = dk.bp(dk.noise(d), 200, 900) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 11 * dk.t(d)))) * _swell(d, 0.3)
+        x, db = dk.mix(bubbles, (dk.body(150, 70, d, 1.5, tau=0.15) * 0.4, 0, 1)), -16.0
     elif kind == "bleed":
-        out = mix(blip(note("E5"), note("E4"), 0.12, 0.125, 0.05) * 0.5, (thump(note("A2"), note("A1"), 0.15) * 0.7, 0.07), s.lowpass(burst(0.2, 5000, 1000, 0.08), 1500) * 0.6)
+        x, db = dk.mix(dk.crunch(0.04, 600, 2200, 0.01), (dk.thud(0.14, 450), 0.02, 1), (dk.bp(dk.noise(0.2), 250, 900) * dk.env_dec(0.2, 0.06) * 0.8, 0.05, 1)), -16.0
     elif kind == "slow":
-        out = mix(pulse(glide(note("E4"), note("E3"), 0.4, 0.8), 0.5) * adsr(0.4, 0.02, 0.1, 0.6, 0.2) * 0.4, triangle(glide(note("E3"), note("E2"), 0.4)) * 0.5 * decay(0.4, 0.2))
+        x, db = dk.mix(dk.body(150, 60, 0.4, 1.5, tau=0.2) * 0.7, (element("ice", 0.4) * 0.5, 0, 1)), -14.0
     elif kind == "root":
-        out = mix(*[(triangle(glide(150 + 20 * i, 80, 0.1)) * decay(0.1, 0.04) * 0.7, i * 0.05) for i in range(4)], s.bandpass(burst(0.3, 5000, 1500), 300, 2000) * 0.4)
+        x, db = dk.mix(element("nature", 0.32), (dk.thud(0.1, 400) * 0.5, 0, 1)), -15.0
     elif kind == "stun":
-        out = mix(*[(blip(note("B5"), note("B4"), 0.06, 0.25, 0.03) * 0.5, i * 0.07) for i in range(3)], thump(note("A2"), note("A1"), 0.15) * 0.5)
+        ring = dk.resonator(240, 0.4, ratios=(1.0, 1.06, 2.76), taus=(0.4, 0.4, 0.15), drop=0.99) * 0.3
+        x, db = dk.mix(dk.body(170, 90, 0.12, tau=0.04), (ring, 0, 1), (dk.thud(0.08, 400) * 0.5, 0.12, 1)), -16.0
     else:
-        out = mix(pulse(glide(note("C5"), note("C4"), 0.18), 0.25) * decay(0.18, 0.08) * 0.5, thump(note("C3"), note("C2"), 0.12) * 0.4)
-    return s.finish(out, 0.7)
+        x, db = dk.mix(dk.body(160, 90, 0.15, 1.5, tau=0.05), (dk.thud(0.1, 450) * 0.5, 0, 1)), -17.0
+    return dk.level(dk.punch(x), db)
 
 
 def dot_tick():
@@ -619,66 +598,29 @@ def ko():
 # --- UI ----------------------------------------------------------------
 
 def ui(kind):
+    """The menus: wood and stone, felt more than heard. Moves are a soft
+    knock, select a firmer one, back a lower one, error two dull clashing
+    knocks, start a deep toll, a tab a page turning."""
     if kind == "move":
-        out = blip(note("E5"), note("E5"), 0.035, 0.25, 0.02) * 0.7
+        x, db = dk.mix(dk.body(300, 240, 0.04, 1.3, tau=0.012) * 0.7, (dk.crunch(0.015, 900, 2500, 0.003), 0, 0.25)), -19.0
     elif kind == "select":
-        out = seq(pulse(const(note("E5"), 0.045), 0.25) * decay(0.045, 0.03) * 0.8, pulse(const(note("B5"), 0.09), 0.25) * decay(0.09, 0.05) * 0.8)
+        x, db = dk.mix(dk.body(240, 180, 0.07, 1.4, tau=0.02) * 0.8, (dk.crunch(0.02, 1200, 3500, 0.004), 0, 0.35)), -16.0
     elif kind == "back":
-        out = seq(pulse(const(note("B4"), 0.045), 0.25) * decay(0.045, 0.03) * 0.8, pulse(const(note("E4"), 0.09), 0.25) * decay(0.09, 0.05) * 0.8)
+        x, db = dk.mix(dk.body(200, 140, 0.07, 1.4, tau=0.02) * 0.8, (dk.crunch(0.02, 900, 2800, 0.004), 0, 0.3)), -17.0
     elif kind == "error":
-        out = seq(pulse(const(note("D3"), 0.07), 0.5) * adsr(0.07, 0.003, 0.02, 0.8, 0.02) * 0.7, pulse(const(note("C#3"), 0.1), 0.5) * adsr(0.1, 0.003, 0.02, 0.8, 0.04) * 0.7)
+        knock = lambda f: dk.mix(dk.body(f, f * 0.8, 0.08, 1.6, tau=0.025), (dk.resonator(f * 1.5, 0.12, ratios=(1.0, 1.06), taus=(0.12, 0.12), drop=0.99) * 0.2, 0, 1))
+        x, db = dk.mix(knock(150), (knock(141), 0.09, 1)), -14.0
     elif kind == "start":
-        out = seq(*[pulse(const(note(n_), 0.06), 0.5) * adsr(0.06, 0.003, 0.02, 0.8, 0.02) * 0.7 for n_ in ("A4", "C#5", "E5")], pulse(const(note("A5"), 0.22), 0.5) * decay(0.22, 0.12) * 0.7)
+        x, db = dk.room(dk.mix(dk.resonator(110, 0.9, drop=0.995) * 0.5, (dk.body(150, 80, 0.3, tau=0.1) * 0.8, 0, 1)), dk.RT * 0.5, dk.WET), -13.0
     elif kind == "tab":
-        out = blip(note("A5"), note("D6"), 0.05, 0.125, 0.03) * 0.6
+        x, db = dk.swish(0.07, 2200, 700, 0.3), -21.0
     else:
         raise KeyError(kind)
-    return s.finish(out, 0.55)
+    return dk.level(x, db)
 
 
 # --- Jingles -----------------------------------------------------------
 
-def _melody(notes, step, duty=0.25, tau=None, bass=None, gain=0.6):
-    """notes: list of (name, beats). Plays them as a lead (decaying), with an
-    optional triangle bass of (name, beats) alongside."""
-    out = []
-    t_ = 0.0
-    for name, beats in notes:
-        d = beats * step
-        if name not in ("-", "r"):
-            out.append((pulse(const(note(name), d * 1.05), duty) * decay(d * 1.05, tau or d * 0.9) * gain, t_))
-        t_ += d
-    if bass:
-        t_ = 0.0
-        for name, beats in bass:
-            d = beats * step
-            if name not in ("-", "r"):
-                out.append((triangle(const(note(name), d * 1.02)) * adsr(d * 1.02, 0.004, 0.02, 0.9, 0.03) * 0.8, t_))
-            t_ += d
-    return mix(*out)
-
-
-def jingle(kind):
-    if kind == "fight":
-        out = _melody([("E4", 1), ("E4", 1), ("B4", 2), ("A4", 1), ("B4", 1), ("E5", 4)], 0.08, 0.25, 0.2, bass=[("E2", 2), ("B2", 2), ("E2", 4)])
-        out = mix(out, (thump(note("E2"), note("E1"), 0.3) * 0.8, 0.0))
-    elif kind == "victory":
-        out = _melody([("C5", 1), ("E5", 1), ("G5", 1), ("C6", 3), ("G5", 1), ("C6", 1), ("E6", 6)], 0.11, 0.5, 0.35,
-                      bass=[("C3", 3), ("G3", 3), ("C3", 2), ("G2", 2), ("C3", 4)])
-        out = mix(out, _melody([("E5", 1), ("G5", 1), ("C6", 1), ("E6", 3), ("C6", 1), ("E6", 1), ("G6", 6)], 0.11, 0.25, 0.35, gain=0.35))
-    elif kind == "defeat":
-        out = _melody([("E4", 3), ("D#4", 3), ("D4", 3), ("C#4", 8)], 0.14, 0.5, 0.5, bass=[("A2", 3), ("G2", 3), ("F#2", 3), ("E2", 8)])
-        out = mix(out, thump(note("A1"), note("A1") * 0.7, 0.6) * 0.5)
-    elif kind == "round_win":
-        out = _melody([("G4", 1), ("B4", 1), ("D5", 1), ("G5", 4)], 0.09, 0.5, 0.25, bass=[("G2", 3), ("G2", 4)])
-    elif kind == "hard_wave":
-        out = _melody([("E3", 2), ("E3", 1), ("F3", 1), ("E3", 2), ("B2", 4)], 0.11, 0.5, 0.4, bass=[("E2", 6), ("E1", 4)])
-        out = mix(out, (thump(note("E2"), note("E1"), 0.45) * 0.9, 0.0), (s.lowpass(burst(0.5, 3000, 300, 0.2), 900) * 0.5, 0.0))
-    elif kind == "levelup":
-        out = _melody([("C5", 1), ("G4", 1), ("C5", 1), ("E5", 1), ("G5", 1), ("C6", 1), ("E6", 1), ("G6", 4)], 0.07, 0.25, 0.2, bass=[("C3", 4), ("G3", 4), ("C3", 4)])
-    else:
-        raise KeyError(kind)
-    return s.finish(out, 0.85)
 
 
 # --- Voices: the cry of a fighter hurt by a heavy hit, and its death cry ---
@@ -781,35 +723,31 @@ def bones_broken():
 # --- Gold ---------------------------------------------------------------
 
 def gold_pickup():
-    """The coin blip: two quick rising notes (a classic 8-bit coin)."""
-    out = seq(pulse(const(note("B5"), 0.06), 0.5) * adsr(0.06, 0.002, 0.01, 0.9, 0.01),
-              pulse(const(note("E6"), 0.22), 0.5) * decay(0.22, 0.09))
-    return s.finish(out * 0.8, 0.6)
+    """A heavy old coin taken: a dull clink and a soft thud in the purse."""
+    clink = dk.resonator(1020, 0.18, ratios=(1.0, 2.31, 3.6), taus=(0.18, 0.1, 0.06), drop=0.998) * 0.3
+    x = dk.mix(clink, (dk.resonator(1150, 0.14, ratios=(1.0, 2.31), taus=(0.14, 0.08), drop=0.998) * 0.2, 0.05, 1),
+               (dk.thud(0.06, 600) * 0.5, 0.05, 1))
+    return dk.level(x, -15.0)
 
 
 def gold_drop():
-    """A burst of coins spilling out and bouncing on stone: a metallic
-    clatter of fast high pings, spaced closer as they settle."""
-    pings = []
-    t_ = 0.0
-    gap = 0.075
-    freqs = [note("E7"), note("B6"), note("G#7"), note("E7"), note("B7"), note("G#6"), note("E7"), note("B6")]
-    for i, f in enumerate(freqs):
-        pings.append((pulse(glide(f, f * 0.97, 0.09), 0.25) * decay(0.09, 0.03) * (0.9 - 0.07 * i), t_))
-        pings.append((burst(0.02, 14000, 9000, 0.006) * 0.35, t_))
+    """Coins spilling out on stone: dull clinks spaced closer as they settle,
+    over the thud of the purse."""
+    pings, t_, gap = [], 0.0, 0.075
+    for i, f in enumerate((1020, 880, 1150, 960, 1080, 820, 990, 900)):
+        pings.append((dk.resonator(f, 0.1, ratios=(1.0, 2.31, 3.6), taus=(0.1, 0.06, 0.04), drop=0.995) * (0.22 - 0.015 * i), t_, 1))
+        pings.append((dk.crunch(0.012, 900, dk.TOP, 0.003) * 0.3, t_, 1))
         t_ += gap
         gap *= 0.82
-    out = mix(thump(note("A2"), note("A1"), 0.1) * 0.5, *pings)
-    return s.finish(out, 0.7)
+    return dk.level(dk.mix(dk.body(180, 120, 0.1, 1.5, tau=0.03) * 0.5, *pings), -17.0)
 
 
 def potion_pickup():
-    """Picking up a potion: a cork pop, then two soft rising glugs."""
-    glug1 = triangle(glide(note("E4"), note("A4"), 0.09, 0.7)) * decay(0.09, 0.05)
-    glug2 = triangle(glide(note("A4"), note("E5"), 0.12, 0.7)) * decay(0.12, 0.07)
-    pop = burst(0.03, 6000, 2500, 0.01) * 0.3
-    out = mix(pop, (glug1 * 0.7, 0.03), (glug2 * 0.7, 0.13))
-    return s.finish(out, 0.6)
+    """A potion taken: a cork, a glass knock and a gulp."""
+    gulp = dk.bp(dk.noise(0.16), 180, 700) * (0.5 + 0.5 * np.sin(2 * np.pi * 14 * dk.t(0.16))) * _swell(0.16, 0.4)
+    x = dk.mix(dk.crunch(0.02, 500, 1800, 0.005) * 0.6, (dk.resonator(820, 0.12, ratios=(1.0, 2.6), taus=(0.12, 0.06), drop=0.998) * 0.15, 0.02, 1),
+               (gulp, 0.07, 1))
+    return dk.level(x, -16.0)
 
 
 # --- The Gemsmith -------------------------------------------------------
@@ -820,50 +758,50 @@ def potion_pickup():
 
 
 def gem_upgrade():
-    """A upgrade level gained: a hammer tap on the anvil, then a bright rising
-    run ending in a held, shimmering chord."""
-    tap = mix(burst(0.03, 8000, 3000, 0.01) * 0.5, thump(note("D3"), note("D2"), 0.08) * 0.6)
-    run = arp_up([note(n_) for n_ in ("D5", "A5", "D6", "F#6", "A6")], 0.06, 0.25, 0.14)
-    chord = mix(*[pulse(const(note(n_), 0.4), 0.25) * decay(0.4, 0.18) * 0.28 for n_ in ("D6", "F#6", "A6")])
-    return s.finish(mix(tap, (run * 0.7, 0.04), (chord, 0.3)), 0.8)
+    """An upgrade level gained: a hammer on the anvil, then a low choir that
+    lifts from minor to a bare, hard-won major third."""
+    tap = dk.mix(dk.resonator(392, 0.4, ratios=(1.0, 2.31, 4.1, 6.7), taus=(0.35, 0.22, 0.14, 0.08), drop=0.995) * 0.3,
+                 (dk.body(200, 120, 0.1, tau=0.03) * 0.6, 0, 1), (dk.crunch(0.02, 900, dk.TOP, 0.004) * 0.6, 0, 1))
+    x = dk.mix(tap, (_choir((146.8, 174.6), 0.25) * 0.45, 0.12, 1), (_choir((146.8, 185.0, 220.0), 0.35) * 0.45, 0.32, 1))
+    return dk.level(dk.room(x, dk.RT * 0.4, dk.WET * 0.6), -15.0)
 
 
 def gem_upgrade_fail():
-    """A try that fails: a dull tap, then a short falling pair of notes."""
-    tap = mix(burst(0.03, 5000, 1500, 0.01) * 0.5, thump(note("D3"), note("D2"), 0.08) * 0.6)
-    fall = triangle(glide(note("A4"), note("D4"), 0.22, 0.8)) * adsr(0.22, 0.02, 0.08, 0.6, 0.1) * 0.6
-    low = pulse(glide(note("F3"), note("D3"), 0.25), 0.5) * decay(0.25, 0.12) * 0.35
-    return s.finish(mix(tap, (fall, 0.06), (low, 0.1)), 0.75)
+    """A try that fails: a dull anvil knock and a body that sags."""
+    x = dk.mix(dk.resonator(330, 0.25, ratios=(1.0, 2.31, 4.1), taus=(0.2, 0.12, 0.08), drop=0.97) * 0.25,
+               (dk.body(190, 70, 0.35, tau=0.15), 0, 1), (dk.crunch(0.02, 700, 2200, 0.004) * 0.5, 0, 1))
+    return dk.level(x, -15.0)
 
 
 def gem_destroyed():
-    """A piece destroyed by a Jewel of Chaos: a heavy crack, a long crumble
-    and a low dying tone."""
-    crack = mix(burst(0.12, 12000, 1500, 0.05) * 0.9, thump(note("E2"), note("E1"), 0.22) * 0.9)
-    rumble = triangle(glide(note("A2"), note("A1"), 0.5)) * decay(0.5, 0.22) * 0.6
-    return s.finish(mix(crack, (_clatter(0.45, 55, 1200, 4500, 0.18, 0.7), 0.05), (rumble, 0.06)), 0.9)
+    """A piece destroyed by a Jewel of Chaos: a heavy crack, a body, metal
+    breaking apart and a long low rumble."""
+    shards = [(dk.resonator(500 - 40 * i, 0.15, ratios=(1.0, 2.31, 3.6), taus=(0.15, 0.08, 0.05), drop=0.9) * 0.15, 0.05 + 0.04 * i, 1) for i in range(5)]
+    x = dk.mix(dk.crunch(0.12, 700, dk.TOP, 0.04), (dk.body(200, 60, 0.5, dk.DRIVE + 1, tau=0.2), 0, 1), *shards,
+               (dk.rumble(0.8), 0.04, 0.8))
+    return dk.level(dk.room(x, dk.RT * 0.6, dk.WET), -14.0)
 
 
 # --- Dungeon gates and chests ------------------------------------------
 
 
 def gate_open():
-    """A portcullis hauled up: a low grinding rumble with chain links
-    clattering, then a thud as it locks at the top."""
-    rumble = triangle(glide(note("A1"), note("E2"), 0.7)) * adsr(0.7, 0.05, 0.2, 0.7, 0.2) * 0.7
-    chains = _clatter(0.7, 38, 1500, 6000, 0.35, 0.5)
-    thud = mix(thump(note("E2"), note("E1"), 0.15) * 0.9, burst(0.03, 6000, 2000, 0.01) * 0.4)
-    return s.finish(mix(rumble, (chains, 0.02), (thud, 0.68)), 0.85)
+    """A portcullis hauled up: a grinding rumble, chains clattering, then a
+    heavy thud as it locks at the top."""
+    grind = dk.bp(dk.noise(0.7), 90, 450) * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * dk.t(0.7))) * _swell(0.7, 0.3) * 1.5
+    chains = [(dk.resonator(560 + 50 * (i % 3), 0.06, drop=0.99) * 0.1, 0.03 + 0.06 * i, 1) for i in range(10)]
+    x = dk.mix(grind, *chains, (dk.body(170, 70, 0.25, tau=0.08), 0.68, 1), (dk.thud(0.12, 420) * 0.8, 0.68, 1))
+    return dk.level(dk.room(x, dk.RT * 0.6, dk.WET * 0.8), -16.0)
 
 
 def chest_open():
-    """A chest broken open: a wooden crack, a rush of coins and a rising
-    chime."""
-    crack = mix(burst(0.08, 10000, 2500, 0.03) * 0.8, thump(note("F2"), note("F1"), 0.14) * 0.8)
-    coins = [(pulse(glide(f, f * 0.97, 0.09), 0.25) * decay(0.09, 0.03) * 0.5, 0.1 + 0.06 * k)
-             for k, f in enumerate((note("E7"), note("B6"), note("G#7"), note("B7")))]
-    chime = arp_up([note(n_) for n_ in ("C6", "E6", "G6", "C7")], 0.08, 0.3, 0.25)
-    return s.finish(mix(crack, *coins, (chime * 0.7, 0.32)), 0.85)
+    """A chest broken open: wood cracking, coins spilling and a low choir
+    lifting (a reward, but a grim one)."""
+    crack = dk.mix(dk.crunch(0.08, 500, 2400, 0.025), (dk.body(180, 90, 0.18, tau=0.06), 0, 1), (dk.resonator(170, 0.15, ratios=(1.0, 2.3, 4.1), taus=(0.12, 0.08, 0.05), drop=0.9) * 0.3, 0, 1))
+    coins = [(dk.resonator(f, 0.1, ratios=(1.0, 2.31, 3.6), taus=(0.1, 0.06, 0.04), drop=0.995) * 0.15, 0.1 + 0.06 * k, 1)
+             for k, f in enumerate((1020, 880, 1150, 960))]
+    x = dk.mix(crack, *coins, (_choir((146.8, 185.0, 220.0), 0.5) * 0.4, 0.3, 1))
+    return dk.level(dk.room(x, dk.RT * 0.5, dk.WET * 0.7), -14.0)
 
 
 
