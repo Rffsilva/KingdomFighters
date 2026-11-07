@@ -9,15 +9,15 @@ extends Resource
 const SAVE_PATH := "user://tutorial.cfg"
 const SECTION := "kingdom_tour"
 const NAME := "Kingdom"
-const BLURB := "What to do in your Kingdom: the Armory, the shops, the Trainer, the pen, the Dungeon, Survive and playing with friends."
+const BLURB := "What to do in your Kingdom: the Armory, the shops, the Trainer, the pen, the Dungeon, the Open World, Survive and playing with friends."
 ## The card shown before the first stop (the first run offers it on its own).
 const WELCOME_TITLE := "Welcome to your Kingdom"
-const WELCOME := "You lead a family of fighters. Each starts at level 1 and grows to level 30. You grow them in a loop:\n\n1. Go down a Dungeon, or into Survivor mode, and fight.\n2. Fights give XP and loot: gear and jewels.\n3. Back in the castle, wear the gear and spend your levels.\n4. Go deeper, with friends if you like.\n\nThe tour walks you past each place in the castle and says what it is for. It takes a few minutes, and you can leave it any time."
+const WELCOME := "You lead a family of fighters. Each starts at level 1 and grows to level 30. You grow them in a loop:\n\n1. Go down a Dungeon, out into the Open World, or into Survivor mode, and fight.\n2. Fights give XP and loot: gear and jewels.\n3. Back in the castle, wear the gear and spend your levels.\n4. Go deeper, with friends if you like.\n\nThe tour walks you past each place in the castle and says what it is for. It takes a few minutes, and you can leave it any time."
 const WELCOME_GO := "Show me around"
 const WELCOME_SKIP := "Not now"
 ## The card shown after the last stop.
 const FINISH_TITLE := "Where to start"
-const FINISH := "1. Open the Armory and check the weapon and Skills you carry.\n2. Try them on the dummy in the training pen.\n3. Ask the Gatekeeper for the Crypt, floor 1, and break your chest at the end.\n4. Come back: wear the new gear, then visit the Trainer for your level.\n5. Open the Quests in the menu (Esc): a chain of quests guides you all the way to level 30.\n6. Later, visit the Weapon Master to pick new Combo enders and Uniques as your weapon mastery grows.\n\nThe Helper repeats this tour, and teaches the fighting, whenever you want."
+const FINISH := "1. Open the Armory and check the weapon and Skills you carry.\n2. Try them on the dummy in the training pen.\n3. Ask the Gatekeeper for the Crypt, floor 1, and break your chest at the end.\n4. Come back: wear the new gear, then visit the Trainer for your level.\n5. From level 3, take the south gate out to the Open World and clear a camp.\n6. Open the Quests in the menu (Esc): a chain of quests guides you all the way to level 30.\n7. Later, visit the Weapon Master to pick new Combo enders and Uniques as your weapon mastery grows.\n\nThe Helper repeats this tour, and teaches the fighting, whenever you want."
 const FINISH_GO := "Done"
 ## The line shown when the first-run offer is turned down.
 const SKIPPED := "No problem. Talk to the Helper, west of where you arrive, to take the tour whenever you like."
