@@ -19,6 +19,7 @@ func _init() -> void:
 	_test_knell()
 	_test_marrow()
 	_test_cartographer()
+	_test_uniques()
 	_test_victory()
 	_test_determinism()
 	if _failures.is_empty():
@@ -271,3 +272,19 @@ func _test_determinism() -> void:
 		_tick(w, 700)
 		sums.append(_field(w).checksum())
 	_check(sums[0] == sums[1], "the same seed plays the same")
+
+
+func _test_uniques() -> void:
+	var config: ChestConfig = load("res://data/loot/chest_config.tres")
+	var pool: GearPool = load("res://data/loot/gear_pool.tres")
+	var pieces := {&"skeleton_choir": &"choirmasters_mantle", &"skeleton_knell": &"knells_tolling_gauntlets",
+		&"skeleton_marrow": &"marrows_plume", &"skeleton_cartographer": &"cartographers_inked_vestments"}
+	for boss in pieces:
+		var sure := WorldLoot.camp_chest(REGION, config, pool, 8, &"wizard", 5, 1, false, null, true, boss, 100)
+		_check(sure.unique_dropped and sure.unique_boss == boss, "%s's chest rolls its unique after enough misses" % boss)
+		var found := false
+		for piece in sure.gear:
+			found = found or piece.item.unique_id == pieces[boss]
+		_check(found, "%s drops %s" % [boss, pieces[boss]])
+		var plain := WorldLoot.camp_chest(REGION, config, pool, 8, &"wizard", 5, 1, false, null, false, &"", 100)
+		_check(not plain.unique_dropped, "a camp chest with no boss has no unique")

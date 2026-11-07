@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"marrows_plume"
+unique_id = &"marrows_plume"
+rarity = 3
+art_id = &"crested_galea"
+display_name = "Marrow's Plume"
+slot = 0
+armor_type = 5
+defense = 2
+glancing_percent = 3
+weight = 5
+requirement = 15
+tier = 2
+scaling = 25
