@@ -186,6 +186,9 @@ def axel():
 # tune with a bot sim (docs/todo.md).
 TARGET_SECONDS_SOLO = 900
 ASSUMED_DPS = 25
+# The god: tuned with tools/god_sim.gd region=ember_arena (2026-11-07): the level 25 bot dealt 207 a second in reach and killed
+# him in 6 minutes on 25 a second; phases 1 to 4 end on mechanics, so the Health is scaled until the bot takes about 10 minutes (it never dodges, so a player takes longer; 45 and up stalled the bot in phase 5).
+GOD_DPS = 33
 HEALTH_PER_100_PERCENT = 455
 
 
@@ -205,7 +208,7 @@ def zulvahar():
         is_special=True, mana_cost=0, projectile=brand_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=220, spacing_tolerance=40, light_weight=14, medium_weight=14,
                  heavy_weight=18, special_weight=26, attack_cooldown_min=100, attack_cooldown_max=170)
-    health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT
+    health = TARGET_SECONDS_SOLO * GOD_DPS * 100 // HEALTH_PER_100_PERCENT
     unit("demon_zulvahar", "Zul'Vahar, the Ember Crown",
          "A demon king of black glass and ember, taller than the keep, wearing a crown of flame that is a contract "
          "with every soul it has burned. He does not shout: he reads the terms. Five clauses, and each one is a "
