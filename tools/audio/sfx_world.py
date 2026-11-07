@@ -8,7 +8,7 @@ from the blocks in dark.py):
   hit_taken             the thud under a hit on the player you play (the body takes it)
   cue_<mechanic>        a warning a boss's own mechanic gives before it lands (earth, bell, breath,
                         drum, flame, snuff, gavel, timber, plate)
-  amb_<thing>           one-shots of things already drawn: torch, forge, crow, frog, rat, drip
+  amb_<thing>           one-shots of things already drawn: torch, forge, crow, frog, rat, drip, and a camp's work (stir, dice, drum, chant, fuse, pig, howl, dig) and the other lands (ember, bones, wyrm)
 
 sfx_lib.recipes() adds them. Nothing here is a chip voice; none rises in pitch.
 """
@@ -21,7 +21,7 @@ import sfx_lib as lib
 
 STING_RARITIES = ["normal", "uncommon", "rare", "unique"]
 CUES = ["earth", "bell", "breath", "drum", "flame", "snuff", "gavel", "timber", "plate"]
-AMBIENT = ["torch", "forge", "crow", "frog", "rat", "drip"]
+AMBIENT = ["torch", "forge", "crow", "frog", "rat", "drip", "stir", "dice", "drum", "chant", "fuse", "pig", "howl", "dig", "ember", "bones", "wyrm"]
 
 
 def _toll(f, sec=1.0, gain=1.0):
@@ -243,6 +243,34 @@ def ambient(kind):
         x, db = dk.mix(*[(dk.crunch(0.012, 2500, 5500, 0.003) * (0.4 + 0.15 * (k % 3)), 0.035 * k, 1) for k in range(8)]), -26.0
     elif kind == "drip":
         x, db = dk.room(dk.mix(_clink(1250, 0.2, 0.3), (dk.body(300, 200, 0.04, 1.3, tau=0.01) * 0.3, 0, 1)), dk.RT * 0.8, dk.WET * 1.2), -24.0
+    elif kind == "stir":
+        # A ladle knocking an iron pot, a slow bubble under it.
+        bub = [(dk.body(150 + 40 * k, 90, 0.07, 1.2, tau=0.02) * 0.35, 0.12 + 0.19 * k, 1) for k in range(3)]
+        x, db = dk.mix((_clink(430, 0.25, 0.3), 0, 1), *bub), -24.0
+    elif kind == "dice":
+        rng = np.random.default_rng(5)
+        x, db = dk.mix(*[(dk.crunch(0.02, 900, 3500, 0.004) * float(0.3 + 0.6 * rng.random()), 0.06 * k ** 1.4, 1) for k in range(6)]), -24.0
+    elif kind == "drum":
+        x, db = dk.mix(dk.body(75, 48, 0.5, 1.4, tau=0.12) * 0.9, (dk.crunch(0.02, 200, 900, 0.005) * 0.4, 0, 1)), -21.0
+    elif kind == "chant":
+        x, db = lib._choir([98.0, 147.0], 1.6, 0.7), -27.0
+    elif kind == "fuse":
+        x, db = dk.lp(dk.hp(dk.noise(0.7), 1500), 6500) * dk.env_dec(0.7, 0.4, 0.15) * 0.5, -26.0
+    elif kind == "pig":
+        gr = lambda f0, d: dk.throat(f0, f0 * 0.8, d, ((300, 800), (260, 700)), 0.5, 0.3, 2.0)
+        x, db = dk.mix(gr(110, 0.22), (gr(120, 0.18), 0.28, 1)), -22.0
+    elif kind == "howl":
+        x, db = dk.throat(260, 340, 1.4, ((500, 1100), (450, 900)), 0.45, 0.35, 1.6) * dk.env_dec(1.4, 0.9, 0.3), -26.0
+    elif kind == "dig":
+        x, db = dk.mix(dk.crunch(0.06, 300, 1800, 0.012) * 0.8, (dk.body(110, 70, 0.08, 1.3, tau=0.02) * 0.5, 0.02, 1)), -24.0
+    elif kind == "ember":
+        rng = np.random.default_rng(7)
+        x, db = dk.mix(*[(dk.crunch(0.01, 1200, 3800, 0.003) * float(0.3 + 0.7 * rng.random()), float(rng.random()) * 0.3, 1) for _ in range(3)],
+                       (dk.lp(dk.noise(0.5), 500) * dk.env_dec(0.5, 0.2, 0.05) * 0.3, 0, 1)), -25.0
+    elif kind == "bones":
+        x, db = dk.mix(*[(_clink(900 + 260 * k, 0.07, 0.3), 0.045 * k, 1) for k in range(5)]), -26.0
+    elif kind == "wyrm":
+        x, db = dk.throat(70, 55, 1.6, ((220, 600), (180, 500)), 0.6, 0.3, 1.4) * dk.env_dec(1.6, 1.0, 0.4), -26.0
     else:
         raise KeyError(kind)
     return dk.level(x, db)

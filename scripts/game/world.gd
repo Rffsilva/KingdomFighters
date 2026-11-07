@@ -54,6 +54,16 @@ var sim: CombatSim
 var runner: WorldRunner
 var painter: Painter
 var alive: WorldAlive
+## The small sound of a camp at work, by purpose (the civilians WorldAlive draws do the same jobs).
+const CAMP_SOUNDS := {
+	&"cook": &"amb_stir", &"stew_pit": &"amb_stir",
+	&"gambling": &"amb_dice", &"blood_pit": &"amb_dice",
+	&"smithy": &"amb_forge", &"war_forge": &"amb_forge", &"scale_forge": &"amb_forge",
+	&"bomb_shed": &"amb_fuse", &"pig_pen": &"amb_pig", &"wolf_pen": &"amb_howl",
+	&"drum_hall": &"amb_drum", &"warband": &"amb_drum",
+	&"vigil": &"amb_chant", &"reliquary": &"amb_chant", &"ossuary": &"amb_chant", &"sun_shrine": &"amb_chant",
+	&"quarry": &"amb_dig", &"moss_farm": &"amb_dig", &"gallows": &"amb_bones", &"charnel": &"amb_bones",
+}
 var _emitters := AmbienceEmitters.new(9)
 var view: ArenaView
 var roster: CharacterRoster
@@ -256,6 +266,20 @@ func _setup_ambience() -> void:
 				_emitters.add(t.home, &"amb_crow", 900, 1.0)
 			&"rat":
 				_emitters.add(t.home, &"amb_rat", 600, 0.9)
+	# A camp at work (by its purpose, like the civilians WorldAlive draws) and the other lands' small sounds.
+	for camp in map.camps:
+		var sound: StringName = CAMP_SOUNDS.get(camp.purpose, &"")
+		if sound != &"":
+			_emitters.add(Vector2(camp.center), sound, 420, 0.9)
+	match map.region.theme:
+		&"ember_forge":
+			_emitters.add_anywhere(&"amb_ember", 240, 0.8)
+		&"graveyard":
+			_emitters.add_anywhere(&"amb_bones", 600, 0.7)
+		&"troll_caverns":
+			_emitters.add_anywhere(&"amb_drip", 420, 0.8)
+		&"dragons_roost":
+			_emitters.add_anywhere(&"amb_wyrm", 1500, 0.6)
 
 
 func _read_events(list: Array = runner.events) -> void:

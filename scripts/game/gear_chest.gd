@@ -1112,7 +1112,15 @@ func _book_themes() -> Array[Button]:
 ## The picked theme's page: the learned Skills, the next one with its quest and
 ## progress, and the ones after it as silhouettes with their quest. Returns the
 ## first tile.
+var _book_seen := -1
+
+
 func _book_page(p: FighterStats) -> Button:
+	# Turning to another page of the book rustles.
+	if _book_seen != picked:
+		if _book_seen != -1:
+			SoundPlayer.sfx(&"book_page")
+		_book_seen = picked
 	var themes := SkillQuests.visible_themes(sheet)
 	if themes.is_empty():
 		_list_title.text = "Skill book"

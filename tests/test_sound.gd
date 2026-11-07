@@ -557,7 +557,7 @@ func test_ambience() -> void:
 	e.add_anywhere(&"amb_drip", 60)
 	for s in e.sources:
 		_check(_bank.has(s.sound), "%s is in the bank" % s.sound)
-	for n in ["amb_torch", "amb_forge", "amb_crow", "amb_frog", "amb_rat", "amb_drip"]:
+	for n in ["amb_torch", "amb_forge", "amb_crow", "amb_frog", "amb_rat", "amb_drip", "amb_stir", "amb_dice", "amb_drum", "amb_chant", "amb_fuse", "amb_pig", "amb_howl", "amb_dig", "amb_ember", "amb_bones", "amb_wyrm", "book_page"]:
 		_check(_bank.has(n), "%s is in the bank" % n)
 	var torches := 0
 	var drips := 0
