@@ -1514,6 +1514,11 @@ rest_holds = {
 &"lowered": {"pose": Vector3(0.1, 0.3, -0.9), "aim": Vector3(0.1, 0.1, -1), "free_off": true}
 }
 rest_hold_of = {
+&"skaldrake_spear": "lean",
+&"emberquill_axe": "shoulder",
+&"ossuun_staff": "lean",
+&"vael_glaive": "lean",
+&"aurelion_glaive": "lean",
 &"mossback_club": "shoulder",
 &"boulderchin_sling": "shoulder",
 &"greasetooth_ladle": "shoulder",
@@ -1571,6 +1576,11 @@ rest_hold_of = {
 &"catalyst": "wand"
 }
 grip_behind = {
+&"skaldrake_spear": 0.3,
+&"emberquill_axe": 0.2,
+&"ossuun_staff": 0.3,
+&"vael_glaive": 0.3,
+&"aurelion_glaive": 0.3,
 &"mossback_club": 0.2,
 &"boulderchin_sling": 0.2,
 &"greasetooth_ladle": 0.2,

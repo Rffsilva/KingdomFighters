@@ -78,7 +78,7 @@ static func yard_air(p, canvas: CanvasItem, field: DragonkinBoss, camp: Dictiona
 	match field.id:
 		&"skaldrake":
 			if field.airborne():
-				_sky_silhouette(p, canvas, Vector2(field.center), 1.0, field.phase == &"land", p.c(&"flame_blue"))
+				_sky_silhouette(p, canvas, Vector2(field.center), 1.0, field.phase == &"land", p.c(&"flame_blue"), p.c(&"ink").lerp(Color("4a3a8a"), 0.7))
 		&"emberquill":
 			for fire in field.fires_on:
 				var s: Vector2 = p.at(Vector2(fire.pos))
@@ -111,7 +111,7 @@ static func _cone(p, canvas: CanvasItem, from: Vector2i, dir: Vector2i, col: Col
 
 ## A great winged silhouette passing high over `at` (world px): Skaldrake in the sky, Aurelion bigger. `diving`
 ## brings it down toward the ground. Its shadow crosses the floor.
-static func _sky_silhouette(p, canvas: CanvasItem, at: Vector2, scale: float, diving: bool, glow: Color) -> void:
+static func _sky_silhouette(p, canvas: CanvasItem, at: Vector2, scale: float, diving: bool, glow: Color, body_col := Color(0, 0, 0, 0), crowned := false) -> void:
 	var s: Vector2 = p.at(at)
 	var sweep := sin(p.tick_now * 0.015)
 	var x := s.x + sweep * 220.0 * scale
@@ -121,16 +121,33 @@ static func _sky_silhouette(p, canvas: CanvasItem, at: Vector2, scale: float, di
 	# The shadow on the ground first.
 	p._ellipse(canvas, Vector2(x, s.y + 20.0), 300.0 * scale, 90.0 * scale, Color(p.c(&"ink"), 0.25), false)
 	var wing := 260.0 * scale
-	var dark: Color = p.c(&"ink").lightened(0.08)
+	var dark: Color = body_col if body_col.a > 0.0 else p.c(&"ink").lightened(0.08)
 	for side in [-1.0, 1.0]:
 		var tip := body + Vector2(side * wing, -50.0 * flap * scale - 10.0 * scale)
 		p._poly(canvas, [body + Vector2(0, -14.0 * scale), tip, body + Vector2(side * wing * 0.55, 46.0 * scale), body + Vector2(0, 26.0 * scale)], dark, false)
-		for j in 3:
-			var t := (j + 1) / 4.0
-			canvas.draw_line(body.lerp(tip, t), body.lerp(tip, t) + Vector2(side * 10.0 * scale, 52.0 * scale), Color(glow, 0.5), 3.0)
+		if crowned:
+			# A god's wing: tiers of long feathers fanning from the shoulder, white over gold, tipped with light.
+			for tier in 3:
+				var root := body + Vector2(side * (10.0 + tier * 18.0) * scale, (-8.0 + tier * 14.0) * scale)
+				for j in 5:
+					var t := (j + 1) / 6.0
+					var fe := root.lerp(tip + Vector2(0, (tier * 16.0) * scale), t) + Vector2(side * 4.0 * j * scale, 26.0 * scale * (1.0 + 0.2 * tier))
+					canvas.draw_line(root.lerp(tip, t), fe, Color(p.c(&"bone").lerp(p.c(&"gold"), tier / 3.0), 0.85), 4.0 * scale)
+					canvas.draw_circle(fe, 2.4 * scale, Color(glow, 0.9))
+		else:
+			for j in 3:
+				var t := (j + 1) / 4.0
+				canvas.draw_line(body.lerp(tip, t), body.lerp(tip, t) + Vector2(side * 10.0 * scale, 52.0 * scale), Color(glow, 0.5), 3.0)
 	p._ellipse(canvas, body, 40.0 * scale, 26.0 * scale, dark, false)
 	p._poly(canvas, [body + Vector2(20.0 * scale, -8.0 * scale), body + Vector2(70.0 * scale, 0), body + Vector2(24.0 * scale, 12.0 * scale)], dark, false)
 	canvas.draw_circle(body + Vector2(46.0 * scale, -2.0 * scale), 4.0 * scale, glow)
+	if crowned:
+		# The halo of rays and the sun at his heart.
+		for k in 11:
+			var a: float = TAU * k / 11.0 + p.tick_now * 0.004
+			canvas.draw_line(body + Vector2(cos(a), sin(a) * 0.7) * 34.0 * scale, body + Vector2(cos(a), sin(a) * 0.7) * (50.0 + 10.0 * (k % 2)) * scale, Color(p.c(&"gold"), 0.9), 3.0)
+		canvas.draw_circle(body, 12.0 * scale + 2.0 * _pulse(p, 0.3), Color(p.c(&"bone"), 0.95))
+		canvas.draw_circle(body, 20.0 * scale, Color(glow, 0.25))
 
 
 static func _egg(p, canvas: CanvasItem, egg: Dictionary, span: int) -> void:
@@ -239,7 +256,7 @@ static func _beam(p, canvas: CanvasItem, fight: AurelionFight) -> void:
 
 static func god_air(p, canvas: CanvasItem, fight: AurelionFight) -> void:
 	if fight.airborne():
-		_sky_silhouette(p, canvas, Vector2(fight.center), 2.1, not fight.landing.is_empty(), p.c(&"gold"))
+		_sky_silhouette(p, canvas, Vector2(fight.center), 2.1, not fight.landing.is_empty(), p.c(&"gold"), p.c(&"bone").lerp(p.c(&"gold"), 0.35), true)
 	for r in fight.rod_list:
 		if p.sim.fighters[r.slot].status == FighterState.Status.KO:
 			continue

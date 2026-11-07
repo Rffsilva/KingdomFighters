@@ -4,7 +4,7 @@ Drake, Emberquill the Cinder Mother, Wyrm-Priest Ossuun and Glacial Vael, and Au
 helpers they bring (dragon eggs, wyrmlings, storm rods, wing pinions). Their signature mechanics are not data: they
 are `DragonkinBoss` and `AurelionFight`; this file writes the kits (weapon, Skills, AI). Every number is **Proposed**.
 
-  python3 tools/gen_dragonkin_art.py && python3 tools/gen_dragonkin_bosses.py
+  python3 tools/gen_lowpoly_art.py skaldrake emberquill ossuun vael aurelion skaldrake_spear emberquill_axe ossuun_staff vael_glaive aurelion_glaive && python3 tools/gen_item_icons.py <the same ids> && python3 tools/gen_dragonkin_bosses.py
 
 Writes data/bosses/<boss>/, data/armor/bosses/<boss>_*.tres and data/units/dragonkin_*.tres plus the helper units.
 Built on the helpers of gen_goblin_bosses.py (slow, telegraphed, heavy hitting).

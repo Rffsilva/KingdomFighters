@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH]
-## `place` is outpost, camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
+## `place` is outpost, near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
 
 const WorldScene := preload("res://scripts/game/world.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -64,6 +64,8 @@ func _spot() -> Vector2i:
 		"brazier": return m.braziers[1] + Vector2i(0, 200)
 	if _place.begins_with("god"):
 		return Vector2i(0, -40)
+	if _place.begins_with("near"):
+		return m.camps[int(_place.trim_prefix("near"))].center + Vector2i(0, 170)
 	if _place.begins_with("camp"):
 		return m.camps[int(_place.trim_prefix("camp"))].center + Vector2i(0, 420)
 	var xy := _place.split(",")
