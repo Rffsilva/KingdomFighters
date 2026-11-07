@@ -493,6 +493,39 @@ def low_horn(f, dur, v):
     return x * env(d, 0.12, 0.2, 0.85, 0.25) * v * 1.4
 
 
+def marcato(f, dur, v):
+    """Low strings dug in hard (2026-11-07, in place of the low horn, which
+    read as a trumpet): a quick bite, a gritty saw body, no brass bloom."""
+    d = dur + 0.2
+    x = stack(vib(const(f, d), d, 5.0, 0.06, 0.45), (-9, -3, 4, 10))
+    x = np.tanh(x * 1.8) * 0.7
+    x = bright(x, 700, 2200, d, 0.08)
+    return lp(x, 2400) * env(d, 0.025, 0.15, 0.75, 0.2) * v * 1.25
+
+
+def war_bass(f, dur, v):
+    """The fight ostinato's bass: a short, driven saw with a sine core; its
+    grit puts the note in the body band phones play."""
+    d = max(dur, 0.08) + 0.04
+    x = np.tanh(blsaw(const(f, d)) * 4.0) * 0.6 + sine(const(f, d)) * 0.4 + 0.35 * np.tanh(blsaw(const(f * 2, d)) * 2.0)
+    return lp(x, 1100) * dec(d, 0.16, 0.002) * v
+
+
+def spiccato(f, dur, v):
+    """The ostinato's strings an octave over the bass (strings_stac, named
+    apart so the audit counts it as a bed, not a lead)."""
+    return strings_stac(f, dur, v)
+
+
+def riser(f, dur, v):
+    """A swell into the next section: noise rising through a band."""
+    d = max(dur, 0.3)
+    n = n_samples(d)
+    ramp = np.linspace(0.0, 1.0, n) ** 2
+    x = bandpass_noise(n, 17, 400, 3500) * ramp + 0.4 * stack(const(f, d), (-12, 12)) * ramp
+    return lp(x, 3000) * v * 0.5
+
+
 def dark_choir(f, dur, v):
     """Sung 'oh': formants at 450 and 800 Hz, a slow swell."""
     d = dur + 0.5

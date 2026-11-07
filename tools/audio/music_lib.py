@@ -5,6 +5,11 @@ cellos, a low whistle), a dark choir, drones, tolling bells and distant
 taiko, 2:20 to 2:40 loops, the weight in the band phones play (voices in
 synth32.py; the rules in .claude/skills/sound-bible).
 
+Since Ricardo's first listen (2026-11-07: "too much trumpet vibe", more bass
+and adrenaline, the gods "flat") no track has a horn: where the table says
+horn, `marcato` low strings play it; and every boss and god theme runs
+through fight() (double time, a bass ostinato, war drums, builds).
+
   title          D aeolian, 60 bpm. The Kingdom's theme on a low horn, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
   battle         E phrygian_dom, 132 bpm. Low string ostinato, taiko, low horn, choir (Dread).
@@ -394,7 +399,7 @@ class Channel:
 
 class Track:
     def __init__(self, name, bpm, bars, channels, drums=None, drum_gain=0.8, rt60=1.8, wet=0.35,
-                 drum_send=0.12, rms=None, drum_low=1.0, steps=16):
+                 drum_send=0.12, rms=None, drum_low=1.0, steps=16, low_cut=None):
         self.name = name
         self.bpm = bpm
         self.bars = bars
@@ -410,6 +415,8 @@ class Track:
         self.drum_low = drum_low
         ## Sixteenths in a bar (12 for a waltz or a 6/8; see bar_of).
         self.steps = steps
+        ## The master low shelf's cut for this track (None: LOW_CUT).
+        self.low_cut = low_cut
 
 
 DRUM_LOW_HZ = 90
@@ -482,7 +489,7 @@ def render(track):
     right += wet[1]
     out = np.stack([left, right], axis=1)
     out -= out.mean(axis=0)
-    out = master_eq(out)
+    out = master_eq(out, track.low_cut)
     rms = max(float(np.sqrt(np.mean(out ** 2))), 1e-9)
     out *= (track.rms or TARGET_RMS) / rms
     return s32.soft_limit(out, 1.5)
@@ -497,7 +504,7 @@ LOW_HZ, LOW_CUT = 170, 0.55
 HIGH_HZ, HIGH_LIFT = 4200, 0.0
 
 
-def master_eq(out):
+def master_eq(out, low_cut=None):
     """The tone above, filtering the loop as a circle (its end feeds its
     start) so the seam has no filter warm-up click."""
     pad = 4096
@@ -505,7 +512,7 @@ def master_eq(out):
     for c in range(2):
         x = out[:, c]
         ext = np.concatenate([x[-pad:], x, x[:pad]])
-        y = ext - LOW_CUT * s32.lp(ext, LOW_HZ, 2) + HIGH_LIFT * s32.hp(ext, HIGH_HZ)
+        y = ext - (LOW_CUT if low_cut is None else low_cut) * s32.lp(ext, LOW_HZ, 2) + HIGH_LIFT * s32.hp(ext, HIGH_HZ)
         shaped[:, c] = y[pad:-pad]
     return shaped
 
@@ -560,7 +567,7 @@ def courtyard_track():
         else:
             drums.append("................")
     return Track("courtyard", 60, len(chords), [
-        Channel(horn, s32.low_horn, 0.50, 0.05, 0.45),
+        Channel(horn, s32.marcato, 0.50, 0.05, 0.45),
         Channel(cellos, s32.cello, 0.45, -0.25, 0.35),
         Channel(choir, s32.dark_choir, 0.40, 0.0, 0.55, chorus=True),
         Channel(trem, s32.low_trem, 0.22, -0.2, 0.40),
@@ -634,7 +641,7 @@ def title_track():
     chords, p, drums = arrange("A B C D E".split(), sections)
     tolls = [e for e in hold_roots(chords, 2, 16, 0.7) if (e[0] // STEPS) % 8 == 0]
     return Track("title", 60, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.45),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.45),
         Channel(p["cello"], s32.cello, 0.45, -0.25, 0.35),
         Channel(p["choir"], s32.dark_choir, 0.40, 0.0, 0.55, chorus=True),
         Channel(p["trem"], s32.low_trem, 0.22, -0.2, 0.40),
@@ -663,7 +670,7 @@ def training_track():
     chords, p, drums = arrange("in cello cello horn break cello horn".split(), sections)
     return Track("training", 92, len(chords), [
         Channel(p["cello"], s32.cello, 0.45, -0.2, 0.30),
-        Channel(p["horn"], s32.low_horn, 0.45, 0.1, 0.40),
+        Channel(p["horn"], s32.marcato, 0.45, 0.1, 0.40),
         Channel(p["pizz"], s32.pizz, 0.40, 0.25, 0.25),
         Channel(p["trem"], s32.low_trem, 0.20, -0.25, 0.40),
         Channel(p["choir"], s32.dark_choir, 0.38, 0.0, 0.55, chorus=True),
@@ -697,7 +704,7 @@ def battle_track():
     chords, p, drums = arrange("in h h c c br hc c c in".split(), sections)
     tolls = [e for e in hold_roots(chords, 2, 16, 0.6) if (e[0] // STEPS) in (40, 44)]
     return Track("battle", 132, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
         Channel(p["osti"], s32.low_trem, 0.40, 0.2, 0.20),
         Channel(p["choir"], s32.dark_choir, 0.38, 0.0, 0.50, chorus=True),
@@ -728,7 +735,7 @@ def arena_track():
     }
     chords, p, drums = arrange("in main main choir choir break cello full full full thin".split(), sections)
     return Track("arena", 140, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
         Channel(p["osti"], s32.low_trem, 0.40, 0.2, 0.20),
         Channel(p["choir"], s32.dark_choir, 0.38, 0.0, 0.50, chorus=True),
@@ -760,7 +767,7 @@ def boss_track():
     chords, p, drums = arrange("in horn horn chant chant break cello full full".split(), sections)
     tolls = [e for e in hold_roots(chords, 2, 16, 0.7) if (e[0] // STEPS) % 8 == 0]
     return Track("boss", 120, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
         Channel(p["chant"], s32.dark_choir, 0.35, 0.15, 0.45),
         Channel(p["choir"], s32.dark_choir, 0.35, -0.1, 0.55, chorus=True),
@@ -834,7 +841,7 @@ def crypt_track():
     tolls = [e for e in hold_roots(chords, 2, 16, 0.6) if (e[0] // STEPS) in (24, 28)]
     return Track("crypt", 72, len(chords), [
         Channel(p["cello"], s32.cello, 0.45, -0.2, 0.35),
-        Channel(p["horn"], s32.low_horn, 0.45, 0.1, 0.45),
+        Channel(p["horn"], s32.marcato, 0.45, 0.1, 0.45),
         Channel(p["whistle"], s32.low_whistle, 0.28, 0.5, 0.70, echo=(0.42, 0.35)),
         Channel(p["drips"], s32.pizz, 0.22, -0.4, 0.80, echo=(0.31, 0.3)),
         Channel(p["trem"], s32.low_trem, 0.20, -0.2, 0.40),
@@ -867,7 +874,7 @@ def graveyard_track():
     tolls = [e for e in hold_roots(chords, 2, 16, 0.7) if (e[0] // STEPS) % 4 == 0]
     return Track("graveyard", 66, len(chords), [
         Channel(p["cello"], s32.cello, 0.48, -0.15, 0.35),
-        Channel(p["horn"], s32.low_horn, 0.45, 0.1, 0.45),
+        Channel(p["horn"], s32.marcato, 0.45, 0.1, 0.45),
         Channel(p["box"], s32.music_box, 0.22, 0.35, 0.60, echo=(0.45, 0.3)),
         Channel(p["rattle"], s32.pizz, 0.30, -0.35, 0.30),
         Channel(p["trem"], s32.low_trem, 0.20, -0.2, 0.40),
@@ -898,7 +905,7 @@ def warcamp_track():
     }
     chords, p, drums = arrange("in a a b br full full out".split(), sections)
     return Track("warcamp", 104, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
         Channel(p["chant"], s32.dark_choir, 0.36, 0.15, 0.45),
         Channel(p["choir"], s32.dark_choir, 0.34, -0.1, 0.55, chorus=True),
@@ -925,7 +932,7 @@ def troll_track():
     }
     chords, p, drums = arrange("in a b br full".split(), sections)
     return Track("troll_caverns", 60, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.45),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.45),
         Channel(p["cello"], s32.cello, 0.45, -0.2, 0.35),
         Channel(p["organ"], s32.organ, 0.25, 0.1, 0.50),
         Channel(p["choir"], s32.dark_choir, 0.38, 0.0, 0.55, chorus=True),
@@ -959,7 +966,7 @@ def ember_track():
     chords, p, drums = arrange("in a a b br c full full out".split(), sections)
     tolls = [e_ for e_ in hold_roots(chords, 2, 16, 0.7) if (e_[0] // STEPS) in (32, 36)]
     return Track("ember_forge", 120, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
         Channel(p["organ"], s32.organ, 0.24, 0.15, 0.45),
         Channel(p["chant"], s32.dark_choir, 0.34, 0.2, 0.45),
@@ -995,7 +1002,7 @@ def dragons_track():
     chords, p, drums = arrange("in a a b br a2 full full out".split(), sections)
     tolls = [e for e in hold_roots(chords, 2, 16, 0.7) if (e[0] // STEPS) in (36, 40)]
     return Track("dragons_roost", 112, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
         Channel(p["race"], s32.low_trem, 0.30, 0.25, 0.25),
         Channel(p["choir"], s32.dark_choir, 0.40, 0.0, 0.55, chorus=True),
@@ -1089,7 +1096,7 @@ def boss_knell_track():
         hits = (0, 4, 8, 12) if 10 <= b < 18 else (0, 8)
         tolls += [(b * STEPS + h, 8, midi_freq(43), 0.7) for h in hits]
     return Track("boss_knell", 56, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.45),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.45),
         Channel(p["cello"], s32.cello, 0.45, -0.2, 0.35),
         Channel(p["organ"], s32.organ, 0.26, 0.15, 0.50),
         Channel(p["choir"], s32.dark_choir, 0.36, 0.0, 0.55, chorus=True),
@@ -1192,7 +1199,7 @@ def ember_cinderwick_track():
         Channel(drone, s32.drone, 0.28, 0.0, 0.10),
         Channel(p["lead"], s32.pluck_dark, 0.42, 0.15, 0.35),
         Channel(p["cello"], s32.cello, 0.42, -0.2, 0.35),
-        Channel(p["horn"], s32.low_horn, 0.32, 0.05, 0.45),
+        Channel(p["horn"], s32.marcato, 0.32, 0.05, 0.45),
         Channel(p["oom"], s32.pizz, 0.40, -0.15, 0.30),
     ], dbars, 0.4, rt60=2.4, wet=0.40, drum_send=0.15, steps=12)
 
@@ -1215,7 +1222,7 @@ def ember_brimstone_track():
     chords, p, drums = arrange("breathe warn flood ebb".split(), sections)
     toll = [e for e in hold_roots(chords, 2, 16, 0.8) if (e[0] // STEPS) < 12]
     return Track("ember_brimstone", 50, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.52, 0.05, 0.45),
+        Channel(p["horn"], s32.marcato, 0.52, 0.05, 0.45),
         Channel(p["high"], s32.choir, 0.30, 0.1, 0.65, chorus=True),
         Channel(p["choir"], s32.dark_choir, 0.38, -0.1, 0.55, chorus=True),
         Channel(p["metal"], s32.bowed_metal, 0.26, 0.35, 0.75),
@@ -1245,7 +1252,7 @@ def ember_magistrate_track():
     drone = [e for e in hold_roots(["Gm"] * len(chords), 1, 16, 1.0) if (e[0] // STEPS) not in (10, 19)]
     return Track("ember_magistrate", 64, len(chords), [
         Channel(p["chant"], s32.dark_choir, 0.45, 0.0, 0.50),
-        Channel(p["horn"], s32.low_horn, 0.45, 0.1, 0.45),
+        Channel(p["horn"], s32.marcato, 0.45, 0.1, 0.45),
         Channel(p["organ"], s32.organ, 0.32, -0.1, 0.55),
         Channel(drone, s32.organ, 0.22, 0.0, 0.40),
     ], drum_bars(drums), 0.45, rt60=3.4, wet=0.45, drum_send=0.25, drum_low=0.2)
@@ -1270,7 +1277,7 @@ def ember_axel_track():
         chords, p, drums = arrange("in a b a b a b".split(), sections)
         dbars = drum_bars(drums)
     return Track("ember_axel", 150, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.40, -0.25, 0.30),
         Channel(p["choir"], s32.dark_choir, 0.34, 0.0, 0.50, chorus=True),
         Channel(p["pow"], lambda f, d, v: s32.guitar_dist(f, d, v, mute=d < 0.15), 0.16, -0.1, 0.15),
@@ -1296,8 +1303,8 @@ def boss_brakka_track():
     }
     chords, p, drums = arrange("in a b out".split(), sections)
     return Track("boss_brakka", 64, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.40),
-        Channel(p["low"], s32.low_horn, 0.32, -0.15, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.40),
+        Channel(p["low"], s32.marcato, 0.32, -0.15, 0.35),
         Channel(p["whistle"], s32.low_whistle, 0.42, 0.2, 0.55, echo=(0.47, 0.3)),
         Channel(p["choir"], s32.dark_choir, 0.32, 0.0, 0.55, chorus=True),
         Channel(hold_roots(["Dm"] * len(chords), 2, 16, 1.0), s32.drone, 0.24, 0.0, 0.10),
@@ -1329,7 +1336,7 @@ def boss_urzha_track():
     chords, p, drums = arrange("s1 s2 s3 s4 s5 s6 slam breath".split(), sections)
     return Track("boss_urzha", 100, len(chords), [
         Channel(p["chant"], s32.dark_choir, 0.42, 0.1, 0.45),
-        Channel(p["horn"], s32.low_horn, 0.45, -0.1, 0.40),
+        Channel(p["horn"], s32.marcato, 0.45, -0.1, 0.40),
         Channel(p["throat"], s32.throat_sing, 0.34, 0.0, 0.25),
         Channel(p["cello"], s32.cello, 0.40, -0.25, 0.30),
     ], drum_bars(drums), 0.7, rt60=2.2, wet=0.35, drum_send=0.2, drum_low=0.2)
@@ -1381,8 +1388,8 @@ def boss_hakka_track():
     }
     chords, p, drums = arrange("s1 s2 s3 peak".split(), sections)
     return Track("boss_hakka", 110, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.55, 0.05, 0.35),
-        Channel(p["low"], s32.low_horn, 0.35, -0.15, 0.30),
+        Channel(p["horn"], s32.marcato, 0.55, 0.05, 0.35),
+        Channel(p["low"], s32.marcato, 0.35, -0.15, 0.30),
         Channel(p["choir"], s32.dark_choir, 0.34, 0.0, 0.50, chorus=True),
         Channel(p["trem"], s32.low_trem, 0.30, 0.2, 0.25),
         Channel(p["pow"], lambda f, d, v: s32.guitar_dist(f, d, v, mute=d < 0.15), 0.16, -0.1, 0.15),
@@ -1409,7 +1416,7 @@ def boss_snaggle_track():
     chords, p, drums = arrange("in a b a".split(), sections)
     return Track("boss_snaggle", 100, len(chords), [
         Channel(p["whistle"], s32.low_whistle, 0.44, 0.15, 0.40),
-        Channel(p["horn"], s32.low_horn, 0.48, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.48, 0.05, 0.35),
         Channel(p["pizz"], s32.pizz, 0.40, -0.25, 0.25),
         Channel(p["rumble"], s32.low_trem, 0.34, 0.0, 0.25),
         Channel(p["bell"], s32.toll, 0.30, 0.35, 0.60),
@@ -1436,7 +1443,7 @@ def boss_fenwick_track():
     return Track("boss_fenwick", 112, len(chords), [
         Channel(p["osti"], s32.pizz, 0.38, -0.2, 0.25),
         Channel(p["box"], s32.music_box, 0.24, 0.3, 0.45, echo=(0.27, 0.2)),
-        Channel(p["horn"], s32.low_horn, 0.46, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.46, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.40, -0.1, 0.30),
         Channel(p["choir"], s32.dark_choir, 0.30, 0.0, 0.55, chorus=True),
         Channel(hold_roots(["Dm"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
@@ -1464,7 +1471,7 @@ def boss_gutrot_track():
     }
     chords, p, drums = arrange("in a b in".split(), sections)
     return Track("boss_gutrot", 84, len(chords), [
-        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
         Channel(p["cello"], s32.cello, 0.45, -0.2, 0.30),
         Channel(p["oom"], s32.pizz, 0.42, -0.1, 0.25),
         Channel(p["metal"], s32.bowed_metal, 0.26, 0.35, 0.60),
@@ -1495,7 +1502,7 @@ def boss_mazka_track():
         drone = hold_roots(["E"] * len(chords), 2, None, 1.0)
     return Track("boss_mazka", 132, len(chords), [
         Channel(p["whistle"], s32.low_whistle, 0.42, 0.15, 0.45, echo=(0.34, 0.25)),
-        Channel(p["horn"], s32.low_horn, 0.48, 0.05, 0.35),
+        Channel(p["horn"], s32.marcato, 0.48, 0.05, 0.35),
         Channel(p["chant"], s32.dark_choir, 0.40, -0.1, 0.45),
         Channel(p["choir"], s32.dark_choir, 0.30, 0.0, 0.55, chorus=True),
         Channel(drone, s32.drone, 0.26, 0.0, 0.10),
@@ -1551,7 +1558,7 @@ def boss_morwen_track():
         Channel(p["organ"], s32.organ, 0.30, -0.1, 0.60, chorus=True),
         Channel(p["cello"], s32.cello, 0.42, -0.25, 0.40),
         Channel(p["trem"], s32.low_trem, 0.22, 0.25, 0.45),
-        Channel(p["horn"], s32.low_horn, 0.40, 0.05, 0.45),
+        Channel(p["horn"], s32.marcato, 0.40, 0.05, 0.45),
         Channel(p["rain"], s32.music_box, 0.20, 0.4, 0.70, echo=(0.4, 0.3)),
         Channel(bell, s32.toll, 0.26, 0.3, 0.75),
         Channel(hold_roots(["F#m"] * len(chords), 2, 16, 1.0), s32.drone, 0.24, 0.0, 0.15),
@@ -1592,7 +1599,7 @@ def ember_zulvahar_track():
         Channel(p["high"], s32.choir, 0.28, 0.15, 0.65, chorus=True),
         Channel(p["organ"], s32.organ, 0.30, -0.1, 0.55, chorus=True),
         Channel(p["hold"], s32.dark_choir, 0.40, 0.0, 0.70, chorus=True),
-        Channel(p["horn"], s32.low_horn, 0.42, 0.05, 0.40),
+        Channel(p["horn"], s32.marcato, 0.42, 0.05, 0.40),
         Channel(p["cello"], s32.cello, 0.40, -0.25, 0.35),
         Channel(p["trem"], s32.low_trem, 0.22, 0.25, 0.40),
         Channel(p["thin"], s32.organ, 0.26, 0.0, 0.30),
@@ -1699,7 +1706,7 @@ def gorthak_5_track():
 def _god_channels(p, chords, root):
     """The parts every god movement may use (missing parts are silent)."""
     return [
-        Channel(p.get("horn", []), s32.low_horn, 0.48, 0.05, 0.40),
+        Channel(p.get("horn", []), s32.marcato, 0.48, 0.05, 0.40),
         Channel(p.get("cello", []), s32.cello, 0.42, -0.25, 0.35),
         Channel(p.get("choir", []), s32.dark_choir, 0.44, 0.0, 0.55, chorus=True),
         Channel(p.get("high", []), s32.choir, 0.26, 0.15, 0.65, chorus=True),
@@ -1788,7 +1795,7 @@ def _dungeon_bosses():
     ch = ["Cm", "Db", "Cm", "Ab", "Fm", "Db", "G", "Cm"]
     t["boss_goblin_warlord"] = theme("boss_goblin_warlord", 104, "C3", "phrygian",
         ["1:4 1:4 b2:4 1:4", "b3:6 b2:2 1:8", "4:4 b3:4 b2:4 b3:4", "1:16", "5:4 4:4 b3:4 4:4", "b6:8 5:8", "4:4 b3:4 b2:4 7,:4", "1:16"],
-        ch, (s32.low_horn, 0.50), {"in": ["K..d....K..d...."], "a": ["K..dK.d.K..dK.dd", "K..dK.d.K..dKdTT"]},
+        ch, (s32.marcato, 0.50), {"in": ["K..d....K..d...."], "a": ["K..dK.d.K..dK.dd", "K..dK.d.K..dKdTT"]},
         [color(dmel(["1:2 -:2 1:2 -:2 1:4 -:4"] * 8, "C3", "phrygian", 0.7), s32.dark_choir, 0.36, 0.15, 0.45, ("b",))])
     # Zhog the Hexmaster: a hovering hex-caster with acolytes.
     ch = ["B", "C", "B", "Em", "Am", "B", "C", "B"]
@@ -1801,14 +1808,14 @@ def _dungeon_bosses():
     ch = ["Gm", "Gm", "D", "Gm", "Cm", "Gm", "D", "Gm"]
     t["boss_goblin_bomb_king"] = theme("boss_goblin_bomb_king", 120, "G2", "harmonic",
         ["1:2 1:2 5,:4 1:2 1:2 b3:4", "2:4 1:4 7,:8", "1:2 2:2 b3:4 4:2 b3:2 2:4", "1:8 -:8", "5:4 b6:4 5:4 4:4", "b3:8 2:8", "4:2 b3:2 2:4 1:4 7,:4", "1:16"],
-        ch, (s32.low_horn, 0.50), {"in": ["m.m.m.m.m.m.m.m."], "a": ["k.m.mmm.k.m.mmm.", "k.m.mmm.k.m.C..."]},
+        ch, (s32.marcato, 0.50), {"in": ["m.m.m.m.m.m.m.m."], "a": ["k.m.mmm.k.m.mmm.", "k.m.mmm.k.m.C..."]},
         [color(pulse(ch, [0, 8], 1, 4, 0.8) + stabs(ch, [4, 12], 3, 2, 0.4), s32.pizz, 0.40, -0.1, 0.25, ("in", "a", "b"))],
         plan=("in", "a", "b", "a", "b"))
     # The Bone King: a dead king's dirge; he rises twice.
     ch = ["Em", "C", "Am", "B", "Em", "Am", "C", "Em"]
     t["boss_skeleton_bone_king"] = theme("boss_skeleton_bone_king", 66, "E3", "aeolian",
         ["1:8 b3:4 5:4", "b6:8 5:4 4:4", "b3:4 4:4 5:4 4:4", "2:16", "1:8 5,:4 1:4", "4:6 b3:2 2:8", "b3:4 2:4 1:4 7,:4", "1:16"],
-        ch, (s32.low_horn, 0.48), {"a": ["T.......T.......", "T.......T...t.t."]},
+        ch, (s32.marcato, 0.48), {"a": ["T.......T.......", "T.......T...t.t."]},
         [color(pad(ch, 3, 0.35), s32.organ, 0.28, -0.1, 0.55, ("in", "a", "b"), chorus=True),
          color(every_bars(dmel(["1:1 b2:1 1:1 -:13"] * 8, "E3", "aeolian", 0.5), 2), s32.pizz, 0.30, 0.35, 0.3),
          color([e for e in hold_roots(ch, 2, 16, 0.7)], s32.toll, 0.20, 0.3, 0.75, ("in", "a", "b"))],
@@ -1825,20 +1832,20 @@ def _dungeon_bosses():
     ch = ["Dm", "Bb", "C", "Dm", "Gm", "Dm", "A", "Dm"]
     t["boss_skeleton_grave_knight"] = theme("boss_skeleton_grave_knight", 84, "D3", "aeolian",
         ["1:6 1:2 5:8", "b6:4 5:4 4:4 b3:4", "2:6 b3:2 4:8", "5:16", "1':6 b7:2 b6:4 5:4", "4:6 5:2 b3:8", "2:4 b3:4 2:4 1:4", "1:16"],
-        ch, (s32.low_horn, 0.50), {"in": ["s.g.s.g.s.g.sgss"], "a": ["k.g.s.g.k.g.s.g.", "k.g.s.g.k.gss.ss"]},
+        ch, (s32.marcato, 0.50), {"in": ["s.g.s.g.s.g.sgss"], "a": ["k.g.s.g.k.g.s.g.", "k.g.s.g.k.gss.ss"]},
         [color(pad(ch, 2, 0.35), s32.low_trem, 0.24, 0.25, 0.35)], drum_gain=0.42)
     # Throk Bloodaxe, the orc Warchief.
     ch = ["Am", "Bb", "Am", "Dm", "Am", "Gm", "Bb", "Am"]
     t["boss_orc_warchief"] = theme("boss_orc_warchief", 112, "A2", "phrygian",
         ["1:2 1:2 b2:4 1:2 1:2 b3:4", "b2:8 1:8", "4:4 b3:4 b2:4 b3:4", "1:16", "5:2 5:2 4:4 b3:4 4:4", "5:8 b6:4 5:4", "4:4 b3:4 b2:4 7,:4", "1:16"],
-        ch, (s32.low_horn, 0.52), {"in": ["K...d...K.K.d..."], "a": ["K...d...K.K.d.d.", "K...d...K.K.dddd"]},
+        ch, (s32.marcato, 0.52), {"in": ["K...d...K.K.d..."], "a": ["K...d...K.K.d.d.", "K...d...K.K.dddd"]},
         [color(hold_roots(["Am"] * 8, 2, 16, 1.0), s32.throat_sing, 0.30, 0.0, 0.2, ("in", "a", "b"))],
         plan=("in", "a", "b", "a", "b"), drone=False)
     # Grasha the Bonecaller: a shaman who wails up ghosts.
     ch = ["F#m", "G", "F#m", "Em", "D", "G", "Em", "F#m"]
     t["boss_orc_bonecaller"] = theme("boss_orc_bonecaller", 72, "F#3", "phrygian",
         ["1:8 b2:4 1:4", "b3:6 b2:2 1:8", "4:4 5:4 b6:4 5:4", "4:16", "b3:4 4:4 5:8", "b6:6 5:2 4:8", "b3:4 b2:4 1:4 b7,:4", "1:16"],
-        ch, (s32.low_horn, 0.46), {"a": ["d..m..d.m...d.m.", "d..m..d.m...dmm."]},
+        ch, (s32.marcato, 0.46), {"a": ["d..m..d.m...d.m.", "d..m..d.m...dmm."]},
         [color(dmel(["5:16", "b6:16", "5:8 4:8", "b3:16"] * 2, "F#4", "phrygian", 0.5), s32.choir, 0.26, 0.3, 0.75, ("in", "a", "b"), chorus=True),
          color(hold_roots(["F#m"] * 8, 2, 16, 1.0), s32.throat_sing, 0.28, 0.0, 0.2, ("a", "b"))],
         plan=("in", "a", "b", "a"), rt60=3.2, wet=0.48)
@@ -1846,13 +1853,13 @@ def _dungeon_bosses():
     ch = ["Dm", "Eb", "Dm", "Cm", "Gm", "Eb", "Cm", "Dm"]
     t["boss_orc_siegebreaker"] = theme("boss_orc_siegebreaker", 96, "D3", "phrygian",
         ["1:8 -:4 1:4", "b2:8 1:8", "-:8 5:4 b6:4", "5:16", "1':8 b7:4 b6:4", "5:8 4:8", "b3:4 b2:4 1:4 b2:4", "1:16"],
-        ch, (s32.low_horn, 0.54), {"in": ["K.......K......."], "a": ["K...a...K.a.K...", "K...a...K.a.KKKK"]},
+        ch, (s32.marcato, 0.54), {"in": ["K.......K......."], "a": ["K...a...K.a.K...", "K...a...K.a.KKKK"]},
         [color(power_stabs(ch, [0, 6, 8], 2, 2), lambda f, d, v: s32.guitar_dist(f, d, v, mute=d < 0.15), 0.14, -0.1, 0.15, ("a", "b"))])
     # Mogrash the Mountain: a troll as big and slow as a mountainside.
     ch = ["Cm", "Ab", "Fm", "Cm", "Cm", "Db", "Bb", "Cm"]
     t["boss_troll_mountain"] = theme("boss_troll_mountain", 50, "C3", "aeolian",
         ["1:16", "b3:8 2:8", "4:8 b3:8", "1:16", "5:16", "b6:8 5:8", "4:8 b2:8", "1:16"],
-        ch, (s32.low_horn, 0.54), {"a": ["K...............", "K.......d......."]},
+        ch, (s32.marcato, 0.54), {"a": ["K...............", "K.......d......."]},
         [color(pad(ch, 3, 0.4), s32.organ, 0.30, -0.1, 0.55, ("in", "a", "b"), chorus=True)],
         plan=("in", "a", "b"), rt60=4.2, wet=0.52)
     # Murkgut the Bog Troll: poison, mud, things bubbling.
@@ -1866,7 +1873,7 @@ def _dungeon_bosses():
     ch = ["F#m", "D", "Bm", "C#", "F#m", "G", "D", "F#m"]
     t["boss_troll_frost"] = theme("boss_troll_frost", 64, "F#3", "aeolian",
         ["1:8 5,:8", "b3:12 2:4", "1:4 2:4 b3:4 4:4", "5:16", "b6:8 5:8", "4:8 b3:8", "2:4 1:4 7,:8", "1:16"],
-        ch, (s32.low_horn, 0.48), {"a": ["T...............", "T.......T.T....."]},
+        ch, (s32.marcato, 0.48), {"a": ["T...............", "T.......T.T....."]},
         [color(beat_arps(["F#m", "D", "Bm", "C#"] * 8, 4, 0.35), s32.music_box, 0.20, 0.35, 0.65, ("in", "a", "b"), echo=(0.47, 0.3)),
          color(pulse(ch, [0], 4, 16, 0.3), s32.bowed_metal, 0.22, -0.35, 0.75, ("in", "a", "b"))],
         plan=("in", "a", "b"), rt60=4.0, wet=0.5)
@@ -1874,7 +1881,7 @@ def _dungeon_bosses():
     ch = ["E", "F", "E", "Am", "Dm", "E", "F", "E"]
     t["boss_demon_forgelord"] = theme("boss_demon_forgelord", 112, "E3", "phrygian_dom",
         ["1:4 b2:4 3:4 1:4", "4:8 3:4 b2:4", "1:4 3:4 5:4 b6:4", "5:16", "b6:4 5:4 4:4 3:4", "4:6 3:2 b2:8", "3:4 b2:4 1:4 b7,:4", "1:16"],
-        ch, (s32.low_horn, 0.50), {"in": ["a.......a.......", "a.......a...a.a."], "a": ["K...a.d.K..ad.a.", "K...a.d.K..adaaa"]},
+        ch, (s32.marcato, 0.50), {"in": ["a.......a.......", "a.......a...a.a."], "a": ["K...a.d.K..ad.a.", "K...a.d.K..adaaa"]},
         [color(pad(ch, 3, 0.3), s32.organ, 0.24, -0.1, 0.5, ("in", "a", "b"))],
         plan=("in", "a", "b", "a", "b"))
     # Vexara the Ashen Witch: a scythe and violet fire, a dance of death.
@@ -1890,15 +1897,15 @@ def _dungeon_bosses():
     ch = ["Gm", "Ab", "Gm", "Db", "Gm", "Ab", "Bbm", "Gm"]
     t["boss_demon_pitwarden"] = theme("boss_demon_pitwarden", 100, "G3", "locrian",
         ["1:4 2:4 1:4 7,:4", "1:8 3:8", "2:4 3:4 4:4 3:4", "2:16", "5:4 4:4 3:4 2:4", "3:8 2:8", "1:4 2:4 7,:4 2:4", "1:16"],
-        ch, (s32.low_horn, 0.50), {"in": ["..ohh.oh..ohh.oh"], "a": ["K.oha.ohK.oha.oh", "K.oha.ohK.ohaaoh"]},
+        ch, (s32.marcato, 0.50), {"in": ["..ohh.oh..ohh.oh"], "a": ["K.oha.ohK.oha.oh", "K.oha.ohK.ohaaoh"]},
         [color(dmel(["-:12 1':2 1':2", "-:16", "-:16", "-:16"] * 2, "G3", "locrian", 0.6), s32.low_whistle, 0.34, 0.4, 0.5, ("in", "a", "b"))],
         plan=("in", "a", "b", "a", "b"))
     # The Elder Wyrm: the oldest thing in the Roost.
     ch = ["Bm", "G", "Em", "F#", "Bm", "D", "G", "F#"]
     t["boss_dragonkin_wyrm"] = theme("boss_dragonkin_wyrm", 72, "B2", "harmonic",
         ["1:8 5,:4 1:4", "b3:8 2:4 1:4", "b6,:8 7,:8", "1:16", "1:4 b3:4 5:8", "b6:6 5:2 4:8", "b3:4 2:4 1:4 7,:4", "1:16"],
-        ch, (s32.low_horn, 0.52), {"in": ["d...............", "d.......d.d....."], "a": ["d.......d...d...", "d.......d.dddddd"]},
-        [color(octaves(dmel(["1:8 5,:4 1:4", "b3:8 2:4 1:4", "b6,:8 7,:8", "1:16", "1:4 b3:4 5:8", "b6:6 5:2 4:8", "b3:4 2:4 1:4 7,:4", "1:16"], "B2", "harmonic")), s32.low_horn, 0.32, -0.1, 0.4),
+        ch, (s32.marcato, 0.52), {"in": ["d...............", "d.......d.d....."], "a": ["d.......d...d...", "d.......d.dddddd"]},
+        [color(octaves(dmel(["1:8 5,:4 1:4", "b3:8 2:4 1:4", "b6,:8 7,:8", "1:16", "1:4 b3:4 5:8", "b6:6 5:2 4:8", "b3:4 2:4 1:4 7,:4", "1:16"], "B2", "harmonic")), s32.marcato, 0.32, -0.1, 0.4),
          color(pad(ch, 4, 0.3), s32.choir, 0.24, 0.15, 0.65, ("b",), chorus=True),
          color([e for e in hold_roots(ch, 2, 16, 0.6) if (e[0] // STEPS) % 4 == 0], s32.toll, 0.22, 0.3, 0.75, ("in", "a", "b"))],
         plan=("in", "a", "b"), rt60=4.0, wet=0.5)
@@ -1906,7 +1913,7 @@ def _dungeon_bosses():
     ch = ["Dm", "Eb", "Dm", "Gm", "Cm", "Dm", "Eb", "Dm"]
     t["boss_dragonkin_ember"] = theme("boss_dragonkin_ember", 140, "D3", "phrygian",
         ["1:2 b2:2 3:4 1:2 b2:2 3:4", "4:8 3:8", "5:2 4:2 3:4 b2:4 3:4", "1:16", "5:4 b6:4 5:4 4:4", "3:4 4:4 5:8", "b6:4 5:4 3:4 b2:4", "1:16"],
-        ch, (s32.low_horn, 0.50), {"in": ["d.ddd.ddd.ddd.dd"], "a": ["d.ddd.ddd.ddd.dd", "d.ddd.ddK.d.TTTT"]},
+        ch, (s32.marcato, 0.50), {"in": ["d.ddd.ddd.ddd.dd"], "a": ["d.ddd.ddd.ddd.dd", "d.ddd.ddK.d.TTTT"]},
         [color(dmel(["1:1 b2:1 3:1 b2:1 1:1 b2:1 3:1 4:1 5:1 4:1 3:1 b2:1 1:1 b2:1 3:1 b2:1"] * 8, "D3", "phrygian", 0.5), s32.low_trem, 0.30, 0.25, 0.25, ("in", "a", "b"))],
         plan=("in", "a", "b", "a", "b"))
     # Nyssara the Frost Wyrm: winter breathing.
@@ -1919,6 +1926,152 @@ def _dungeon_bosses():
          color(pulse(ch, [8], 3, 16, 0.3), s32.bowed_metal, 0.20, 0.35, 0.75, ("in", "a", "b"))],
         plan=("in", "a", "b"), rt60=4.4, wet=0.55)
     return t
+
+
+# --- The fight layer (Ricardo, 2026-11-07: "a bit more bass, more
+# adrenaline: you got to the end of the dungeon and now it's time to fight
+# this creature"; the gods "all sounding a bit flat"). Every boss and god
+# theme keeps its melody and colors and gets, on top: double time when it
+# was slow (the melody keeps its pace, the pulse runs twice as fast), a
+# driven bass ostinato on each bar's lowest note with spiccato strings an
+# octave up, a war-drum backbone, tom rolls and a riser into each section,
+# and a build (the quiet bars stay quiet, the full bars hit).
+
+## Bass ostinato bars: R accented root, r root, o octave, f fifth, . rest.
+OSTINATO = {
+    "drive": ["R.rrR.rrR.rrR.ro", "R.rrR.rrR.rrRoro"],
+    "gallop": ["R.rrR.rrR.rrR.rr", "R.rrR.rrR.rro.o."],
+    "pound": ["R.r.R.r.R.r.R.ro", "R.r.R.r.R.r.o.o."],
+    "stomp": ["R..rR..rR..rR.ro", "R..rR..rR.r.o.r."],
+    "six": ["R.rR.rR.rR.r", "R.rR.rR.ro.o"],
+}
+## The drum backbone under the theme's own drums (cycled per bar).
+BACKBONE = {
+    16: ["K.....t.K.T...t.", "K.....t.K.T.t.t.", "K.....t.K.T...t.", "K.....t.K.TTttuu"],
+    12: ["K..t..K..T..", "K..t..K..T..", "K..t..K..T..", "K..t..TTtTuu"],
+}
+## Instruments that never set a bar's root (constant drones, bells, tines).
+_NOT_ROOTS = ("drone", "toll", "music_box", "bowed_metal", "riser")
+
+
+def _bar_roots(track):
+    """Each bar's bass note: the lowest pitch sounding on its downbeat (or
+    the lowest starting in it), folded into C2..C3."""
+    S = track.steps
+    notes = []
+    for ch in track.channels:
+        if getattr(ch.inst, "__name__", "") in _NOT_ROOTS:
+            continue
+        notes += [e for e in ch.events if isinstance(e[2], (int, float)) and e[2] > 20]
+    roots, last = [], None
+    for b in range(track.bars):
+        lo, hi = b * S, (b + 1) * S
+        on = [e[2] for e in notes if e[0] <= lo < e[0] + e[1]]
+        if not on:
+            on = [e[2] for e in notes if lo <= e[0] < hi]
+        if on:
+            f = min(on)
+            while f >= 130.0:
+                f /= 2.0
+            while f < 65.0:
+                f *= 2.0
+            last = f
+        roots.append(last)
+    first = next((r for r in roots if r), 65.0)
+    return [r or first for r in roots]
+
+
+def _bar_energy(track):
+    """How busy each bar is (pitched note starts), as a share of the
+    busiest quarter of the bars."""
+    S = track.steps
+    count = [0] * track.bars
+    for ch in track.channels:
+        for e in ch.events:
+            b = int(e[0]) // S
+            if 0 <= b < track.bars:
+                count[b] += 1
+    ref = sorted(count)[max(0, (3 * track.bars) // 4 - 1)] or 1
+    return [c / ref for c in count]
+
+
+def fight(track, style="drive", double=None, bass=0.32):
+    """The fight layer above, laid on `track` (changed in place)."""
+    t = track
+    if double is None:
+        double = t.steps == 16 and t.bpm < 90
+    if double:
+        for ch in t.channels:
+            ch.events = [(e[0] * 2, e[1] * 2) + tuple(e[2:]) for e in ch.events]
+        t.drums = [(e[0] * 2,) + tuple(e[1:]) for e in t.drums]
+        t.bpm *= 2
+        t.bars *= 2
+    S = t.steps
+    if S == 12:
+        style = "six"
+    elif t.bpm >= 140 and style in ("drive", "gallop"):
+        style = "pound"
+    roots = _bar_roots(t)
+    energy = _bar_energy(t)
+    low = [e < 0.3 for e in energy]
+    pat = OSTINATO[style]
+    back = BACKBONE[S]
+    vel = {"R": 1.0, "r": 0.68, "o": 0.8, "f": 0.75}
+    mult = {"R": 1.0, "r": 1.0, "o": 2.0, "f": 1.5}
+    osti, drums, rise = [], [], []
+    for b in range(t.bars):
+        for i, c in enumerate(pat[b % 2]):
+            if c == "R" or (c != "." and not low[b]):
+                osti.append((b * S + i, 1, roots[b] * mult[c], vel[c] * (0.5 if low[b] else 1.0)))
+        bar = back[b % 4]
+        if low[b]:
+            bar = "d" + "." * (S - 1)
+        nxt_full = b + 1 < t.bars and not low[b + 1] and (low[b] or (b + 1) % 8 == 0)
+        if nxt_full:
+            bar = back[3]
+            rise.append((b * S, S, roots[b] * 4, 0.7))
+        if b % 8 == 0 and not low[b]:
+            bar = "C" + bar[1:]
+        for i, c in enumerate(bar):
+            if c != ".":
+                drums.append((b * S + i, 1, c, 0.85 if c in "tTu" else 1.0))
+    flat = []
+    for at, ln, k, v in drums:
+        if k == "C":
+            flat += [(at, 1, "c", 0.9), (at, 1, "K", 1.0)]
+        else:
+            flat.append((at, ln, k, v))
+    t.drums = t.drums + flat
+    t.channels += [
+        Channel(osti, s32.war_bass, bass, 0.0, 0.08),
+        Channel(octave_up(osti), s32.spiccato, bass * 0.42, -0.2, 0.25),
+        Channel(rise, s32.riser, 0.30, 0.2, 0.5),
+    ]
+    t.low_cut = 0.45
+    t.drum_gain = max(t.drum_gain, 0.55)
+    return t
+
+
+## Each boss's and god's ostinato style (drive by default).
+FIGHT_STYLE = {
+    "boss_knell": "stomp", "boss_brakka": "stomp", "boss_gutrot": "stomp", "boss_troll_mountain": "stomp",
+    "boss_skeleton_bone_king": "stomp", "ember_magistrate": "stomp", "gorthak_1": "stomp", "gorthak_3": "stomp",
+    "boss_snaggle": "gallop", "boss_dragonkin_ember": "gallop", "gorthak_4": "gallop", "boss_orc_warchief": "gallop",
+    "boss_hakka": "gallop", "boss_skeleton_grave_knight": "gallop", "boss_morwen": "pound", "ember_zulvahar": "pound",
+    "boss_skrabba": "pound", "gorthak_5": "pound", "boss_dragonkin_wyrm": "pound",
+}
+
+
+## The gods' movements: their bass sits higher in the mix.
+GODS = ("boss_morwen", "ember_zulvahar", "boss_skrabba", "gorthak_1", "gorthak_2", "gorthak_3", "gorthak_4", "gorthak_5")
+
+
+def _fights(tracks):
+    for name, t in tracks.items():
+        if name == "boss" or name.startswith(("boss_", "ember_", "gorthak_")) and name != "ember_forge":
+            god = name in GODS
+            fight(t, FIGHT_STYLE.get(name, "drive"), bass=0.42 if god else 0.32)
+    return tracks
 
 
 def _build():
@@ -1941,4 +2094,4 @@ def _build():
     }
 
 
-TRACKS = _build()
+TRACKS = _fights(_build())
