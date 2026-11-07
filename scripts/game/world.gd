@@ -26,7 +26,6 @@ const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks of lying down before the party stands up at the outpost.
 ## Shorter names than a boss unit's, for the messages.
-const SHORT_NAMES := {&"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron"}
 const BOARD_TICKS := 420
 const FALL_TICKS := WorldGame.FALL_TICKS
 ## Ticks after a use before the next counts, and after the scene opens.
@@ -485,10 +484,7 @@ func _dungeon_index() -> int:
 
 ## A boss's name for the messages.
 func _boss_name(id: StringName) -> String:
-	if SHORT_NAMES.has(id):
-		return SHORT_NAMES[id]
-	var unit = load("res://data/units/%s%s.tres" % [map.region.unit_prefix, id])
-	return unit.display_name if unit != null else String(id)
+	return WorldRun.boss_name(map.region, id)
 
 
 ## The Crypt's mouth: the outing is banked as if you left, and the first open floor of the Crypt starts for this

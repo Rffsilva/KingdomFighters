@@ -139,6 +139,12 @@ func use_spot(id: StringName) -> void:
 	if id == &"wardrobe":
 		_visit_wardrobe()
 		return
+	if id == &"timeline":
+		# The room goes on while the page is open.
+		touch.release_all()
+		touch.visible = false
+		timeline.open(character)
+		return
 	if id == &"weapon_master":
 		# The room goes on while the page is open.
 		touch.release_all()
@@ -349,6 +355,11 @@ func _on_gear_changed() -> void:
 
 func _on_chest_closed() -> void:
 	super._on_chest_closed()
+	link.update_sheet(character)
+
+
+func _on_timeline_closed() -> void:
+	super._on_timeline_closed()
 	link.update_sheet(character)
 
 

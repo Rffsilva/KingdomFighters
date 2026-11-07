@@ -94,6 +94,27 @@
 		"size": 108,
 		"act": "heavy"
 	},
+	"timeline": {
+		"look": {
+			"sex": 0,
+			"face": 5,
+			"hair": 3,
+			"hair_color": 9,
+			"facial_hair": 8,
+			"skin": 3,
+			"eye_color": 4,
+			"armor_dye": 6
+		},
+		"armor": {
+			"helm": "res://data/armor/archivist/archivist_helm.tres",
+			"chest": "res://data/armor/arcane/arcane_robe.tres",
+			"gloves": "res://data/armor/arcane/spellweave_gloves.tres",
+			"pants": "res://data/armor/arcane/arcane_leggings.tres"
+		},
+		"weapon": "res://data/weapons/staff/archmage_staff.tres",
+		"size": 104,
+		"act": "unique"
+	},
 	"gatekeeper": {
 		"look": {
 			"sex": 0,

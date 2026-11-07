@@ -22,7 +22,18 @@ Pick armor and a weapon that say the NPC's job at a glance, and keep the outfit 
 - The courtyard painter's `_npc_begin` draws any id in the cast as a figure (shadow, gold ring while lit, turning toward the character within `NpcMotion.NOTICE_RANGE`), so a new courtyard NPC only needs its draw function to call `_npc_begin` with its spot. Counters and props in front of it are drawn by their own functions after it.
 - Elsewhere (Scrapmoor), call `figures.draw(canvas, id, feet, toward, act, tick)` (turns one step at a time) or `figures.draw_as(...)` for crowds sharing one figure (facing set at once, `walk_ticks` > 0 walks). Draw its shadow with `Depth.cast` first, and anything it stands behind after it.
 
-## 3. Check
+- **A held tool that is not a weapon** (the Timeline Manager's hourglass, the old Gemsmith's gem): give the figure the closest weapon for its pose and silhouette (a staff, a wand, a tome) and draw the tool as a small prop beside its hand in the painter after `_npc_begin` (`_draw_timeline` floats an hourglass at the hand and turns it over in the NPC's act window, read from `NpcMotion.DEFS`). Props are fine as vector shapes; people are not. Use `armor_dye` in the look to bring a set's colors into the NPC's own (the Timeline Manager wears the Archivist hood dyed purple over the arcane robe).
+
+## 3. A new courtyard stop (an NPC with a page)
+Everything a stop touches, as the Timeline Manager did (2026-11-07):
+- `CourtyardLayout`: the counter or stand rect (in `walls()` if solid), any solid prop beside it, a `spawn_<id>` inside the spot's area and clear of the walls by a body radius, and a row in `spots()`.
+- `courtyard.gd`: the page node (`_ready`), `start_point`, `use_spot` (pause, hide touch, open), `_menu_up`, `_on_<id>_closed` (save, unpause, cooldown) and `_spot_text`.
+- `online_courtyard.gd`: its own `use_spot` branch (the room goes on, no pause) and `_on_<id>_closed` calling `link.update_sheet` when the page changes the character; `ServerCourtyard.SPOTS`.
+- `StopReveal.RULES` if it opens later, `QuestGuide.NAMES`, a card in `data/tutorial/kingdom_tour.tres` (raise `load_steps`), the Glossary's "Your Kingdom" line and the part of the system it serves.
+- The painter: the NPC, its counter and props in `props()` sorted by their ground y; the page built like `weapon_master.gd` (CanvasLayer, `MenuHeader`, `MenuHints`, a Close button; build on first `open` too, so a test can open it at once).
+- `tests/test_courtyard.gd` (the spot list, spawns clear of walls, the return spot), a test of its own for the rules and the page, and screenshots of the stop and the page.
+
+## 4. Check
 - `godot --headless --path . --script res://tests/test_npc_figures.gd` (every cast entry loads, every courtyard NPC has a figure, acts are real moves, turning steps).
 - Shoot it: `tools/courtyard_shots.gd at=x,y`, `tools/dungeon_shots.gd hall`, or the Scrapmoor scenes of [look-book](../look-book/SKILL.md). Look at it facing the camera and turned toward the character.
 - Run [add-anything](../add-anything/SKILL.md) for a new NPC (quest guide stop, Glossary, tour card if it is a stop).

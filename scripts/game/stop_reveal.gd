@@ -17,6 +17,7 @@ const RULES := {
 	&"weapon_master": {"quest": "first_loot", "level": 3, "hint": "Bring your first loot home from a dungeon, or reach level 3."},
 	&"kingdom_bank": {"quest": "level_3", "level": 3, "hint": "Reach level 3."},
 	&"open_world": {"quest": "first_loot", "level": 3, "hint": "Bring your first loot home from a dungeon, or reach level 3."},
+	&"timeline": {"quest": "first_loot", "level": 3, "hint": "Bring your first loot home from a dungeon, or reach level 3."},
 	&"online": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	&"duel_pit": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 }

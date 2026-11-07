@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="KingdomTour" load_steps=15 format=3]
+[gd_resource type="Resource" script_class="KingdomTour" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/kingdom_tour.gd" id="1_tour"]
 [ext_resource type="Script" path="res://scripts/game/tour_stop.gd" id="2_stop"]
@@ -83,6 +83,14 @@ title = "The Open World gate"
 intro = "This big gate in the castle's south wall opens onto the Open World, once you reach level 3 or bring home your first loot. Press {use} and then Go: you walk out into the goblin lands, levels 1 to 5, with no timer. Banners mark camps of sleeping soldiers; step close to wake one, win, and open its chest with Interact. Patrols walk between camps and hunt you if they spot you. At the outpost the Quartermaster refills Health, Mana and Stamina for gold, the board pays for jobs, and four beaten field bosses open the Hoard Gate to Skrabba. If you fall you wake at the outpost and lose the chests you did not open. A party of up to 4 can go out together online."
 instruction = "Follow the road south from the well square to the big gate in the castle's south wall."
 
+[sub_resource type="Resource" id="stop_15"]
+script = ExtResource("2_stop")
+id = &"timeline"
+spot = &"timeline"
+title = "The Timeline Manager"
+intro = "Every outing into the Open World is a new map, but a field boss you beat stays beaten: its yard stays quiet, its chest stays open and its brazier keeps burning. The Timeline Manager turns that back. His hourglass rewinds one boss's yard, so the boss stands again with a full chest; his great clock rewinds a whole region, every boss and the gate of the braziers with it. It is free, and you never have to. Press {use} to look."
+instruction = "Walk to the counter with the tall clock, on the grass west of the Open World gate."
+
 [sub_resource type="Resource" id="stop_7"]
 script = ExtResource("2_stop")
 id = &"herald"
@@ -117,4 +125,4 @@ instruction = "Walk through the Dungeon gate in the keep's wall (right, green li
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_15"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
