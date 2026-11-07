@@ -363,7 +363,7 @@ func request_survivors() -> void:
 
 
 ## This player asks the road's gate to take the party standing at it out into the Open World: `region` is
-## WorldGame.REGION_SCRAPMOOR or REGION_ARENA, the monsters at `monster_level`. The host seeds the outing.
+## an index of WorldRun.ALL (WorldGame.REGION_*), the monsters at `monster_level`. The host seeds the outing.
 func request_world(region: int, monster_level: int) -> void:
 	request_descent(WorldGame.WORLD_KIND, region, monster_level, 0, false)
 
@@ -1121,7 +1121,7 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 			return "You are out in the world already."
 		if not _stands_in(requester, world_yard):
 			return "Stand at the Open World gate to go out."
-		if setup.level < WorldGame.REGION_SCRAPMOOR or setup.level > WorldGame.REGION_ARENA or setup.monster_level < 1 or setup.monster_level > 30:
+		if setup.level < WorldGame.REGION_SCRAPMOOR or setup.level >= WorldRun.ALL.size() or setup.monster_level < 1 or setup.monster_level > 30:
 			return "The gate doesn't know that road."
 		return ""
 	if is_survivor_setup(setup):

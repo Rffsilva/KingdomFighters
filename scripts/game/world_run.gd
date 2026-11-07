@@ -5,7 +5,14 @@ extends RefCounted
 ## (the Scrapmoor for levels 1 to 5), a new seed, the monster level the character's own level clamped into the
 ## region's band. The scene (world.gd) plays `current`.
 
-const REGIONS: Array[WorldRegion] = [preload("res://data/world/regions/scrapmoor.tres")]
+## Every region of the Open World, zones and god arenas, in the order of the Online setup's region number
+## (WorldGame.REGION_*): a zone's `arena` is the region its braziers' gate opens. A new region goes at the end.
+const ALL: Array[WorldRegion] = [
+	preload("res://data/world/regions/scrapmoor.tres"),
+	preload("res://data/world/regions/hoard_arena.tres"),
+]
+## The zones in ALL (the regions without a god): the first is the Scrapmoor.
+static var REGIONS: Array[WorldRegion] = _zones()
 const ARENA: WorldRegion = preload("res://data/world/regions/hoard_arena.tres")
 const SCENE := "res://scenes/world.tscn"
 
@@ -22,9 +29,32 @@ func _init(world_region: WorldRegion, map_seed: int, level: int) -> void:
 	monster_level = clampi(level, world_region.levels.x, world_region.levels.y)
 
 
+static func _zones() -> Array[WorldRegion]:
+	var out: Array[WorldRegion] = []
+	for r in ALL:
+		if r.god == null:
+			out.append(r)
+	return out
+
+
+## The zone that suits a character of `level`: the last whose band begins at or below it.
+static func zone_for(level: int) -> WorldRegion:
+	var pick: WorldRegion = REGIONS[0]
+	for r in REGIONS:
+		if r.levels.x <= level:
+			pick = r
+	return pick
+
+
+## The place of `world_region` in ALL: the region number the Online setup carries.
+static func index_of(world_region: WorldRegion) -> int:
+	return ALL.find(world_region)
+
+
 ## The outing "Go" starts for `sheet`.
 static func go(sheet: CharacterSheet) -> WorldRun:
-	return WorldRun.new(REGIONS[0], DungeonRun.random_seed(), sheet.level if sheet != null else 1)
+	var level := sheet.level if sheet != null else 1
+	return WorldRun.new(zone_for(level), DungeonRun.random_seed(), level)
 
 
 ## The sheet flag that says boss `id` of the region was beaten (set once, kept on the character).
@@ -43,9 +73,12 @@ static func beaten_of(sheet: CharacterSheet, world_region: WorldRegion) -> Array
 	return out
 
 
-## The outing into the god's arena (the Hoard Gate, once all four braziers burn).
-static func god_run(sheet: CharacterSheet) -> WorldRun:
-	return WorldRun.new(ARENA, DungeonRun.random_seed(), sheet.level if sheet != null else 1)
+## The outing into the god's arena of `zone` (the gate of the braziers, once all four burn); the character's zone
+## when none is named.
+static func god_run(sheet: CharacterSheet, zone: WorldRegion = null) -> WorldRun:
+	var level := sheet.level if sheet != null else 1
+	var from := zone if zone != null else zone_for(level)
+	return WorldRun.new(from.arena, DungeonRun.random_seed(), level)
 
 
 func make_map(party_size := 1, sheet: CharacterSheet = null) -> WorldMap:

@@ -111,7 +111,7 @@ static func generate_arena(region: WorldRegion, seed_value: int, party_size := 1
 	map.outpost_radius = 0
 	map.spawn = map.outpost
 	map.waypoint = map.outpost + Vector2i(0, 120)
-	var god_unit := String(region.god.unit).trim_prefix("goblin_")
+	var god_unit := String(region.god.unit).trim_prefix(region.unit_prefix)
 	map.camps.append({"id": 0, "purpose": &"boss", "boss": StringName(god_unit), "god": true,
 		"center": Vector2i(0, -300), "radius": region.boss_radius, "chest": Vector2i(0, 400), "fighter": false,
 		"spawns": [{"rank": &"boss", "unit": region.god.unit, "tile": Vector2i.ZERO, "pos": Vector2i(0, -300),
@@ -192,7 +192,7 @@ static func _make_boss_camp(map: WorldMap, index: int, id: StringName, center: V
 	var radius := map.region.boss_radius
 	var camp := {"id": index, "purpose": &"boss", "boss": id, "center": center, "radius": radius,
 		"chest": center + Vector2i(0, (-1 if center.y > 0 else 1) * (radius - 150)), "fighter": false,
-		"spawns": [{"rank": &"boss", "unit": StringName("goblin_%s" % id), "tile": Vector2i.ZERO, "pos": center,
+		"spawns": [{"rank": &"boss", "unit": StringName("%s%s" % [map.region.unit_prefix, id]), "tile": Vector2i.ZERO, "pos": center,
 			"fighter": &""}]}
 	if id == &"gutrot":
 		for k in 4:

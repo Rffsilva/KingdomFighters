@@ -8,8 +8,18 @@ extends Resource
 @export var display_name := "Skrabba, the Hoard Mother"
 ## The unit of the god (data/units/) and the arena region (data/world/regions/).
 @export var unit: StringName = &"goblin_skrabba"
+## The script of the fight (a GodFight); empty is Skrabba's.
+@export var fight_script: Script
 ## How long the fight should last for a party of 4 and for a solo player, in seconds (the unit's Health is solved
 ## from it by tools/gen_field_bosses.py, with an assumed damage a second).
+## What the scene says: each phase's one line (the first is said as it starts) and the line when the god falls.
+@export var phase_lines: Array[String] = [
+	"1. The Offering: break the carts' wheels before she eats them.",
+	"2. The Pit Opens: stay on the planks, break the larvae.",
+	"3. Many Hands: break the hands and their patterns stop.",
+	"4. The Hoard: break the glinting plate. Coins make you Shiny.",
+	"5. The Heart of the Heap: stay in the ring of light while she sings."]
+@export var down_line := "Skrabba, the Hoard Mother, is down. The goblins stop cheering. Her chest is open to you."
 @export var target_seconds := 720
 @export var target_seconds_solo := 900
 @export_group("Checkpoints")

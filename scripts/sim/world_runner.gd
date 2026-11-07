@@ -248,12 +248,12 @@ func _spawn_camp(k: int) -> void:
 	run.state = Camp.SPAWNED
 	if camp.has("god"):
 		# A god is awake from the first tick: the fight begins with its rest.
-		run.field = SkrabbaFight.new(self, k, run.slots[0])
+		run.field = _god_script().new(self, k, run.slots[0])
 		run.woke = true
 		for slot in run.slots:
 			sim.fighters[slot].dormant = false
 	elif camp.has("boss"):
-		run.field = FieldBoss.new(self, k, run.slots[0])
+		run.field = _boss_script().new(self, k, run.slots[0])
 	events.append({"type": "camp_spawned", "camp": k})
 
 
@@ -546,9 +546,9 @@ func bounty_ready(i: int) -> bool:
 
 
 ## The god's fight when this is a god's arena (else null).
-func god_fight() -> SkrabbaFight:
+func god_fight() -> GodFight:
 	for run in camps:
-		if run.field is SkrabbaFight:
+		if run.field is GodFight:
 			return run.field
 	return null
 
@@ -716,9 +716,18 @@ static func packable(saved: Dictionary) -> Dictionary:
 ## The controller of camp `k`'s boss (slot `slot`), new.
 func _make_field(k: int, slot: int) -> FieldBoss:
 	_restoring = true
-	var made: FieldBoss = SkrabbaFight.new(self, k, slot) if map.camps[k].has("god") else FieldBoss.new(self, k, slot)
+	var made: FieldBoss = (_god_script() if map.camps[k].has("god") else _boss_script()).new(self, k, slot)
 	_restoring = false
 	return made
+
+
+## The script of the region's field bosses, and of its god's fight (the Scrapmoor's goblins when none is set).
+func _boss_script() -> Script:
+	return map.region.boss_script if map.region.boss_script != null else FieldBoss
+
+
+func _god_script() -> Script:
+	return map.region.god.fight_script if map.region.god.fight_script != null else SkrabbaFight
 
 
 func checksum() -> int:

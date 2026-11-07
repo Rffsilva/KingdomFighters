@@ -25,14 +25,8 @@ const Painter := preload("res://scripts/game/world_painter.gd")
 const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks of lying down before the party stands up at the outpost.
-const BOSS_NAMES := {&"skrabba": "Skrabba, the Hoard Mother", &"snaggle": "Snaggle the Pit Queen", &"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron",
-	&"mazka": "Mazka Flamecaller"}
-const PHASE_LINES: Array[String] = [
-	"1. The Offering: break the carts' wheels before she eats them.",
-	"2. The Pit Opens: stay on the planks, break the larvae.",
-	"3. Many Hands: break the hands and their patterns stop.",
-	"4. The Hoard: break the glinting plate. Coins make you Shiny.",
-	"5. The Heart of the Heap: stay in the ring of light while she sings."]
+## Shorter names than a boss unit's, for the messages.
+const SHORT_NAMES := {&"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron"}
 const BOARD_TICKS := 420
 const FALL_TICKS := WorldGame.FALL_TICKS
 ## Ticks after a use before the next counts, and after the scene opens.
@@ -232,6 +226,9 @@ func _physics_process(_delta: float) -> void:
 
 func _read_events(list: Array = runner.events) -> void:
 	for e in list:
+		if e.has("say"):
+			# A mechanic that tells the party what it did (the orcs' bosses): the sim writes the line.
+			_say(e.say)
 		match e.type:
 			"camp_woke":
 				var spots: Array[Vector2] = []
@@ -272,12 +269,12 @@ func _read_events(list: Array = runner.events) -> void:
 				_say("Mazka relights a fire!")
 			"god_beaten":
 				SoundPlayer.sfx(&"jingle_round_win")
-				_say("Skrabba, the Hoard Mother, is down. The goblins stop cheering. Her chest is open to you.")
+				_say(map.region.god.down_line)
 			"phase_rest":
 				_say("Phase %d. Catch your breath: everyone is healed." % e.phase)
 			"phase_start":
 				SoundPlayer.sfx(&"jingle_fight")
-				_say(PHASE_LINES[e.phase - 1])
+				_say(map.region.god.phase_lines[e.phase - 1])
 			"checkpoint":
 				_say("The whole party fell. Phase %d starts again. Retries left: %d." % [e.phase, e.retries])
 			"cart_eaten":
@@ -312,9 +309,9 @@ static func _purpose_name(purpose: StringName) -> String:
 
 
 ## What a camp is called when it wakes: its purpose, or its boss's name.
-static func _camp_name(camp: Dictionary) -> String:
+func _camp_name(camp: Dictionary) -> String:
 	if camp.has("boss"):
-		return BOSS_NAMES.get(camp.boss, "A boss")
+		return _boss_name(camp.boss)
 	return _purpose_name(camp.purpose) + " camp"
 
 
@@ -330,9 +327,9 @@ func _boss_beaten(id: StringName) -> void:
 	SoundPlayer.sfx(&"jingle_round_win")
 	if runner.hoard_gate_open():
 		SoundPlayer.sfx(&"gate_open")
-		_say("%s falls. The fourth brazier burns: the Hoard Gate stands open." % BOSS_NAMES[id])
+		_say("%s falls. The fourth brazier burns: the %s stands open." % [_boss_name(id), map.region.gate_name])
 	else:
-		_say("%s falls. Its brazier burns at the outpost. %d of %d lit." % [BOSS_NAMES[id], runner.braziers_lit(), map.region.boss_camps.size()])
+		_say("%s falls. Its brazier burns at the outpost. %d of %d lit." % [_boss_name(id), runner.braziers_lit(), map.region.boss_camps.size()])
 
 
 # --- Online ---
@@ -409,14 +406,14 @@ func _find_prompt() -> String:
 	if not map.arena and runner.near(me, map.board, 100):
 		return "claim your bounties" if _ready_bounty() >= 0 else "read the board"
 	if runner.near(me, map.hoard_gate, 170):
-		return "enter the Hoard Gate" if runner.hoard_gate_open() else "look at the Hoard Gate"
+		return ("enter the %s" if runner.hoard_gate_open() else "look at the %s") % map.region.gate_name
 	for i in map.braziers.size():
 		if runner.near(me, map.braziers[i], 90):
 			return "look at the brazier"
 	if runner.near(me, map.mast, 140):
 		return "climb the Beacon Mast" if not _beacon else ""
 	if runner.near(me, map.crypt_gate, 160):
-		return "go down into the Crypt" if _crypt_floor() > 0 else "look at the Crypt's mouth"
+		return ("go down into the %s" % map.region.dungeon_name) if _crypt_floor() > 0 else "look at the %s's mouth" % map.region.dungeon_name
 	if runner.near(me, map.region_gate, 160):
 		return "look down the road"
 	return ""
@@ -437,10 +434,10 @@ func _use() -> void:
 		if runner.hoard_gate_open():
 			_enter_god()
 		else:
-			_say("The Hoard Gate is barred. Light all four braziers at the outpost to open it.")
+			_say("The %s is barred. Light all four braziers at the outpost to open it." % map.region.gate_name)
 	elif _brazier_at() >= 0:
 		var boss: StringName = map.region.boss_camps[_brazier_at()]
-		_say("%s's brazier burns." % BOSS_NAMES[boss] if runner.beaten.has(boss) else "A cold brazier. It will burn when %s falls." % BOSS_NAMES[boss])
+		_say("%s's brazier burns." % _boss_name(boss) if runner.beaten.has(boss) else "A cold brazier. It will burn when %s falls." % _boss_name(boss))
 	elif runner.near(me, map.mast, 140) and not _beacon:
 		_beacon = true
 		runner.mast_lit = true
@@ -456,9 +453,26 @@ func _use() -> void:
 
 ## The first Crypt floor the character may enter (0 when it has none open).
 func _crypt_floor() -> int:
-	if map.arena or online != null or character == null or not DungeonRun.dungeon_open(character, 0):
+	var index := _dungeon_index()
+	if map.arena or online != null or character == null or not DungeonRun.dungeon_open(character, index):
 		return 0
-	return DungeonRun.highest_open_floor(character, 0)
+	return DungeonRun.highest_open_floor(character, index)
+
+
+## The region's dungeon in DungeonRun.THEMES (the Crypt for the Scrapmoor, the Warcamp for the orcs).
+func _dungeon_index() -> int:
+	for i in DungeonRun.THEMES.size():
+		if DungeonRun.THEMES[i].id == map.region.theme:
+			return i
+	return 0
+
+
+## A boss's name for the messages.
+func _boss_name(id: StringName) -> String:
+	if SHORT_NAMES.has(id):
+		return SHORT_NAMES[id]
+	var unit = load("res://data/units/%s%s.tres" % [map.region.unit_prefix, id])
+	return unit.display_name if unit != null else String(id)
 
 
 ## The Crypt's mouth: the outing is banked as if you left, and the first open floor of the Crypt starts for this
@@ -466,10 +480,10 @@ func _crypt_floor() -> int:
 func _enter_crypt() -> void:
 	var floor_number := _crypt_floor()
 	if floor_number <= 0:
-		_say("The Crypt's mouth. A party goes down through the Gatekeeper's door." if online != null
-			else "The Crypt's mouth. It is shut to you until you have the Gatekeeper's word.")
+		_say("The %s's mouth. A party goes down through the Gatekeeper's door." % map.region.dungeon_name if online != null
+			else "The %s's mouth. It is shut to you until you have the Gatekeeper's word." % map.region.dungeon_name)
 		return
-	var theme: DungeonTheme = DungeonRun.THEMES[0]
+	var theme: DungeonTheme = DungeonRun.THEMES[_dungeon_index()]
 	var members: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
 	var dungeon := DungeonRun.new(theme, theme.level_of_floor(floor_number), DungeonRun.random_seed(), members, map.monster_level)
 	finish("crypt", false)
@@ -539,11 +553,11 @@ func _enter_god() -> void:
 	if online != null:
 		# The party walks out together and stands at the gate again: the next press goes to Skrabba's arena.
 		OnlineOuting.want_arena = true
-		_say("Go back to the Open World gate together and use it again: the Hoard Gate waits.")
+		_say("Go back to the Open World gate together and use it again: the %s waits." % map.region.gate_name)
 		finish("left")
 		return
 	finish("left", false)
-	WorldRun.current = WorldRun.god_run(character)
+	WorldRun.current = WorldRun.god_run(character, map.region)
 	open_scene.call(WorldRun.SCENE)
 
 
@@ -683,9 +697,10 @@ func finish(result: String, go_home := true) -> void:
 		roster.save()
 	loot_total.gold += gold
 	result_total.gold += gold
-	var note := "The Scrapmoor: %d of %d camps cleared, %d kills." % [runner.cleared_count(), map.camps.size(), runner.kills]
+	var note := "%s: %d of %d camps cleared, %d kills." % [map.region.name, runner.cleared_count(), map.camps.size(), runner.kills]
 	if map.arena:
-		note = "The Great Midden: " + ("Skrabba is down." if runner.beaten.has(&"skrabba") else "the Hoard Mother still stands.")
+		var god: RaceGod = map.region.god
+		note = "%s: %s" % [map.region.name, "%s is down." % god.display_name if runner.beaten.has(StringName(String(god.unit).trim_prefix(map.region.unit_prefix))) else "%s still stands." % god.display_name]
 	if not (online != null and server_pays) and (not runner.chests_opened.is_empty() or gold > 0 or xp_banked > 0):
 		var lesson := view.coach.lesson() if ViewSettings.hints_enabled() else ""
 		if runner.chests_opened.is_empty():
