@@ -845,8 +845,8 @@ func _test_a_pack_attacks_two_at_a_time() -> void:
 	_check(most == 2, "two of a pack do attack together (%d)" % most)
 
 
-## A Grunt's light plays its startup frames again, so it takes at least twice
-## as many ticks to wind up as the weapon's data says.
+## A Grunt's light plays some startup frames again, so it winds up longer than
+## the weapon's data says (eased 2026-11-07: Grunt 70%, a goblin's Speed 120%).
 func _test_soldier_swings_wind_up_slowly() -> void:
 	var sim := CombatSim.new(CONFIG)
 	var stats := PLAYER.with_race(GOBLIN, GRUNT).equipped_as_soldier(0, true)
@@ -863,7 +863,7 @@ func _test_soldier_swings_wind_up_slowly() -> void:
 		var f := sim.fighters[i]
 		if f.status == FighterState.Status.ACTION and f.phase() == FighterState.Phase.STARTUP:
 			wound += 1
-	_check(wound >= light.startup * 3 / 2, "a Grunt's swing winds up at least half again as long (%d for %d)" % [wound, light.startup])
+	_check(wound > light.startup, "a Grunt's swing winds up longer than its data (%d for %d)" % [wound, light.startup])
 
 
 # --- The races of the dungeons from level 11 to 30 (2026-10-27) ---
