@@ -28,7 +28,7 @@ goblin hunched and skittering, quick breath; skeleton stiff, shivers now and the
 
 ## Adding a race or changing motion
 1. Give the race a `RaceLook` in `art/style/races.tres` with all motion fields (defaults 1 and 0 are the human's motion).
-2. Every race needs something of its own beyond color (a carriage, an effect or both: the test checks). Keep `windup_scale` at 1 or more: the wind-up cue is for the player to read a soldier's blow. Animation must never change frame data (SF/AF/RF come from the action).
+2. Every race needs something of its own beyond color (a carriage, an effect or both: the test checks). Keep `windup_scale` at 1 or more: the wind-up cue is for the player to read a soldier's blow. The telegraph must arrive early and hold (`SpriteRig.windup_peak` 0.6 of SF, `windup_follow` 0.8; Ricardo 2026-11-07 found it too slow when it only peaked as the hit landed); a bigger wind-up is fine, a later one is not. Animation must never change frame data (SF/AF/RF come from the action).
 3. `tests/test_race_motion.gd`, `tests/test_animation_hitbox.gd` (any motion change), `tests/test_races.gd`.
 4. Shoot: `python3 tools/look_book.py shoot <dir> --group monsters` (stills, rank marks) and the `monsters` clip: `python3 tools/look_video.py record <dir> --only monsters` (a Champion of each race on Full AI in the Training Room), before and after, then `look_video.py compare`. For a quick before, strip the motion lines from `races.tres`, record, and restore it.
 5. Check bosses of the race (they share the RaceLook): a boss's own epic motion lives in the boss thread's rig work; keep to shared numbers.

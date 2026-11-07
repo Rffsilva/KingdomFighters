@@ -198,6 +198,12 @@ extends Resource
 ## How much of the way to the new arm pose and lean is covered each tick
 ## outside AF (1 = snap). AF always snaps, so swings stay crisp.
 @export var pose_follow := 0.45
+## The wind-up (SF) eases faster than other poses, and its pose curve peaks by
+## this share of SF and then holds, so the telegraph reads early instead of
+## only arriving as the strike lands (Ricardo 2026-11-07: "the telegraphing of
+## the moves is a bit too slow"). View only: frame data is untouched.
+@export var windup_follow := 0.8
+@export var windup_peak := 0.6
 ## Which motion each attack plays, by action id (a key of `motions`).
 ## Attacks not listed play `default_motion`.
 @export var attack_motions := {}
