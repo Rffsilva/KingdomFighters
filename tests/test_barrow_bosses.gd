@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_marrow()
 	_test_cartographer()
 	_test_uniques()
+	_test_civilians()
 	_test_victory()
 	_test_determinism()
 	if _failures.is_empty():
@@ -288,3 +289,18 @@ func _test_uniques() -> void:
 		_check(found, "%s drops %s" % [boss, pieces[boss]])
 		var plain := WorldLoot.camp_chest(REGION, config, pool, 8, &"wizard", 5, 1, false, null, false, &"", 100)
 		_check(not plain.unique_dropped, "a camp chest with no boss has no unique")
+
+
+func _test_civilians() -> void:
+	var map := WorldGenerator.generate(REGION, 7, 1, 8)
+	var alive := WorldAlive.new(map)
+	var folk := alive.things.filter(func(x): return x.kind == &"goblin")
+	_check(REGION.civilians and REGION.civilian_figure == &"skeleton", "the Barrowfields have skeleton folk")
+	_check(folk.size() >= map.camps.size(), "every camp has someone (%d)" % folk.size())
+	var jobs := {}
+	for x in folk:
+		jobs[x.job] = true
+	_check(jobs.has(&"dig") or jobs.has(&"pray") or jobs.has(&"sit"), "they do the camps' work")
+	_check(alive.things.filter(func(x): return x.kind in [&"frog", &"fly", &"rat"]).is_empty(), "no Scrapmoor frogs or rats")
+	var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/kingdom/npc_cast.json"))
+	_check(cast.has("skeleton") and cast.has("skeleton_kid"), "the figures are in the cast")

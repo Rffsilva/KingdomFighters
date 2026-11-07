@@ -36,10 +36,10 @@ boss_names = {
 &"stalagmaw": "Stalagmaw"
 }
 boss_music = {
-&"mossback": &"boss",
-&"boulderchin": &"boss",
-&"greasetooth": &"boss",
-&"stalagmaw": &"boss"
+&"mossback": &"boss_mossback",
+&"boulderchin": &"boss_boulderchin",
+&"greasetooth": &"boss_greasetooth",
+&"stalagmaw": &"boss_stalagmaw"
 }
 palette = {
 &"void": Color(0.04, 0.06, 0.07, 1),

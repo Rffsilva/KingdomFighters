@@ -38,10 +38,14 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 24 | Sir Marrow-and-Wren (Barrowfields field boss) | **Marrow's Plume** | Helm | **Plume.** Each Combo or Unique hit on a different enemy than your last adds a plume worth 4% more damage (5 at most); the same enemy twice drops them. | Gladiator |
 | 25 | Bone Cartographer (Barrowfields field boss) | **Cartographer's Inked Vestments** | Chest | **Ink Burn.** Your Unique sets every enemy within 160 px of the target burning. | Druid |
 | 26 | Gor'Thak, the Red Maw (Open World god) | **Red Maw Gauntlets** | Gloves | **Line Breaker.** Your melee hit on a guard breaks it: a block lets 60% of the hit through, cannot be raised again for 0.8 s and gives no counter; a boss's shield wall takes the hit whole. It rests 5 s. Nothing is moved. | Monk |
-| 27 | Brakka Skullbanner (Bloodfields field boss) | **Skullbanner Helm** | Helm | **Hold the Line.** Every enemy within 220 px of you (4 at most) cuts 6% of the damage you take. | Barbarian |
-| 28 | Urzha Warchanter (Bloodfields field boss) | **Warchanter's Greaves** | Pants | **Drumbeat.** With an enemy near, the chant beats every 5 s: you and allies within 250 px recover 40 Stamina. | Cleric |
-| 29 | Gorrek Cleaver-Twin (Bloodfields field boss) | **Cleaver-Twin's Gauntlets** | Gloves | **Blood Bond.** 30% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved. | Gladiator |
-| 30 | Bloodrage Hakka (Bloodfields field boss) | **Hakka's Feast Plate** | Chest | **Feast.** An enemy you defeat feeds your Barrier with 25% of its Health, up to 40% of yours. | Ranger |
+| 27 | Cinderwick the Contractor (Ember Marches field boss) | **Cinderwick's Ledger** | Gloves | **Brand.** Your Combo hits burn the target; a Special that hits a burning enemy deals 60% more. | Wizard |
+| 28 | Lady Brimstone (Ember Marches field boss) | **Lady Brimstone's Veil** | Chest | **Molten Skin.** Whoever hits you in melee catches fire and takes 20% of their own hit back. | Cleric |
+| 29 | the Ashen Magistrate (Ember Marches field boss) | **Magistrate's Ashen Helm** | Helm | **Verdict.** Combo and Unique hits on an enemy under 30% Health deal 60% more. | Crusader |
+| 30 | Forgeborn Axel (Ember Marches field boss) | **Axel's Reforged Greaves** | Pants | **Reforge.** Each Combo or Unique hit hardens your arm (5 stacks), each adding 6% of the hit; a hit you take breaks them. | Gladiator |
+| 32 | Brakka Skullbanner (Bloodfields field boss) | **Skullbanner Helm** | Helm | **Hold the Line.** Every enemy within 220 px of you (4 at most) cuts 6% of the damage you take. | Barbarian |
+| 33 | Urzha Warchanter (Bloodfields field boss) | **Warchanter's Greaves** | Pants | **Drumbeat.** With an enemy near, the chant beats every 5 s: you and allies within 250 px recover 40 Stamina. | Cleric |
+| 34 | Gorrek Cleaver-Twin (Bloodfields field boss) | **Cleaver-Twin's Gauntlets** | Gloves | **Blood Bond.** 30% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved. | Gladiator |
+| 35 | Bloodrage Hakka (Bloodfields field boss) | **Hakka's Feast Plate** | Chest | **Feast.** An enemy you defeat feeds your Barrier with 25% of its Health, up to 40% of yours. | Ranger |
 
 ### The overlap, plainly
 
@@ -112,6 +116,7 @@ Tier follows the dungeon (built 2026-11-06: `tools/gen_boss_uniques.py` sets eac
 | 16 | Vyrathax | **Wyrmwing Mantle** | Chest | **Wings.** Your Dodge goes 50% farther and you are airborne through it and for 0.5 s after: floor rings, spikes, bombs and ground zones cannot hurt you. | Ranger |
 | 17 | Skarn | **Drakeheel Greaves** | Pants | **Ember Trail.** Moving fast (dash, sprint, charge) leaves burning ground for 3 s that burns enemies, not you or allies. | Monk |
 | 18 | Nyssara | **Seal of Winter** | Off hand (Seal) | **Whiteout.** A cold field of 250 px round you: enemies in it are 15% slower and the projectiles they fire into it are 50% slower. Allies are unaffected. | Cleric |
+| god | Ulgrim, the Mountain | **Ulgrim's Cairn Gauntlets** | Gloves | **Cairn.** Every Combo or Unique hit you land stacks a stone (up to 5, they crumble after 4 s without a hit): each takes 4% off the damage you take. A hit on a full cairn topples it: a 150 px ring round the target for 150% of that hit. A boss in the ring takes the damage and is never moved. | Monk |
 
 Each effect is something no attribute does: an attribute is a number on an existing rule (Frost makes a hit slow; Freeze adds a new state that other hits can cash in). Where an effect leans on an existing system (statuses, Barrier, Dodge) it only adds a trigger.
 
@@ -130,7 +135,7 @@ Every archetype has at least one unique built for it, and all four stats appear 
 | Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll, Veil of the Hollow Queen | 3 |
 | Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
 | Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07), Cartographer's Inked Vestments | 3 |
-| Monk (Dex + Spirit) | Drakeheel Greaves, Gloves of the Ash Contract (Zul'Vahar, Open World god, 2026-11-07), Red Maw Gauntlets (Gor'Thak, Open World god, 2026-11-07) | 3 |
+| Monk (Dex + Spirit) | Drakeheel Greaves, Gloves of the Ash Contract (Zul'Vahar, Open World god, 2026-11-07), Red Maw Gauntlets (Gor'Thak, Open World god, 2026-11-07), Ulgrim's Cairn Gauntlets (Ulgrim, 2026-11-07) | 4 |
 
 Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
 
