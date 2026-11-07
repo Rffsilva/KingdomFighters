@@ -770,6 +770,9 @@ func _draw_yards(canvas: CanvasItem) -> void:
 		if field is SkrabbaFight:
 			_draw_god_floor(canvas, field)
 			continue
+		if field is UlgrimFight:
+			TrollView.floor_god(self, canvas, field)
+			continue
 		if field is BarrowBoss:
 			BarrowPainter.ground(self, canvas, field)
 			continue
@@ -812,6 +815,8 @@ func _draw_yards(canvas: CanvasItem) -> void:
 					canvas.draw_line(ps + Vector2(-20, 0), ps + Vector2(20, 0), c(&"bone"), 1.5)
 				_:
 					canvas.draw_arc(ps, 14.0 + (4.0 if ready else 0.0), 0.0, TAU, 14, c(&"gold"), 3.0)
+		if field is TrollBoss:
+			TrollView.floor_boss(self, canvas, field)
 		if field.id == &"gutrot" and field.phase == &"aim":
 			var from := at(Vector2(sim.fighters[field.boss].pos / CombatSim.UNITS_PER_PX))
 			var to := at(Vector2(sim.fighters[field.boss].pos / CombatSim.UNITS_PER_PX) + Vector2(field.dir) * 0.9)
@@ -830,6 +835,11 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 	if field is SkrabbaFight:
 		_draw_god_air(canvas, field)
 		return
+	if field is UlgrimFight:
+		TrollView.air_god(self, canvas, field)
+		return
+	if field is TrollBoss:
+		TrollView.air_boss(self, canvas, field)
 	if field is BarrowBoss:
 		BarrowPainter.air(self, canvas, field, sim)
 		return

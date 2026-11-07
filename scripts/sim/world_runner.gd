@@ -327,7 +327,7 @@ func _count_kills() -> void:
 			# A boss whose fall is not final yet (Gorrek and his twin): counted when the yard says so.
 			continue
 		_counted[slot] = true
-		if HELPERS.has(r.rank) or map.region.helper_units.has(r.rank):
+		if HELPERS.has(r.rank) or map.region.helper_units.has(r.rank) or TrollBoss.HELPERS.has(r.rank):
 			continue
 		kills += 1
 		if r.rank == &"fighter":

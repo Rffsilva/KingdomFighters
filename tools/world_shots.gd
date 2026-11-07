@@ -27,6 +27,8 @@ func _initialize() -> void:
 		var kv := a.split("=", true, 1)
 		match kv[0]:
 			"seed": _seed = int(kv[1])
+			"zone": _zone = int(kv[1])
+			"arena": _arena = kv[1]
 			"ticks": _ticks = int(kv[1])
 			"region": _region = int(kv[1])
 			"size":

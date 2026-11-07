@@ -338,7 +338,8 @@ func _purpose_name(purpose: StringName) -> String:
 	if map.region.purpose_names.has(purpose):
 		return map.region.purpose_names[purpose]
 	return {&"cook": "The cook", &"gambling": "The gambling den", &"smithy": "The scrap smithy",
-		&"bomb_shed": "The bomb shed", &"pig_pen": "The pig pen"}.get(purpose, "A")
+		&"bomb_shed": "The bomb shed", &"pig_pen": "The pig pen", &"stew_pit": "The stew pit",
+		&"toll_bridge": "The toll bridge", &"quarry": "The quarry", &"moss_farm": "The moss farm", &"bone_den": "The bone den"}.get(purpose, "A")
 
 
 ## What a camp is called when it wakes: its purpose, or its boss's name.

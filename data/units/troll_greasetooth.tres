@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/greasetooth_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/greasetooth_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/greasetooth_chest.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/greasetooth_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/greasetooth/greasetooth_ladle.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/greasetooth/stir_the_pot.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/greasetooth/grease_slop.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/greasetooth/ai.tres" id="10_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"troll_greasetooth"
+display_name = "Old Greasetooth"
+category = 2
+description = "A troll cook who never stopped stirring. His cauldron fills with gas that poisons in a growing cloud and boils over at the top: hit the cauldron to vent it."
+health_percent = 900
+damage_percent = 100
+speed_percent = 70
+size_percent = 170
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r")])
+ai = ExtResource("10_r")

@@ -135,7 +135,7 @@ A god is the race's deity, **bigger than a boss**: a large model, an arena that 
 | Goblins | **Grubb, the Mother of Mud** | The arena is a bog: the floor is the enemy (mud slows, geysers erupt), phases flood and drain it |
 | Skeletons | **Morwen, the Hollow Queen** | Death and rebirth: she "dies" at each phase and returns with a rule changed |
 | Orcs | **Gor'Thak, the Red Maw** | War god: waves of the camp's army come in formation; you break formations to open his hit window |
-| Trolls | **Ulgrim, the Mountain** | The arena itself is his body: platforms rise, walls close, the room is a puzzle in motion |
+| Trolls (built 2026-11-07, [troll-lands.md](troll-lands.md)) | **Ulgrim, the Mountain** | The arena itself is his body: platforms rise, walls close, the room is a puzzle in motion |
 | Demons | **Zul'Vahar, the Ember Crown** | Contracts and trials: each phase is a rule set (no healing, no dodging, burning floor) |
 | Dragonkin | **Aurelion, the Sky-Father** | Three-dimensional pacing: dives, storms and a phase fought *on* his wing |
 

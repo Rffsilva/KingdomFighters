@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/greasetooth_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/greasetooth_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/greasetooth_chest.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/greasetooth_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/greasetooth/greasetooth_ladle.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/bosses/greasetooth/troll_cauldron_ai.tres" id="7_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"troll_cauldron"
+display_name = "Cauldron"
+category = 0
+description = "Greasetooth's cauldron. It cannot be broken: a hit lets some gas out."
+health_percent = 5000
+damage_percent = 0
+speed_percent = 1
+size_percent = 110
+rank = 0
+potion_drop_percent = 0
+allow_medium = false
+allow_heavy = false
+can_block = false
+can_dodge = false
+uses_skills = false
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+ai = ExtResource("7_r")
