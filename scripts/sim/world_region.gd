@@ -66,6 +66,8 @@ extends Resource
 @export var unit_prefix := "goblin_"
 ## The words of the places that are named in the scene: the gate of the braziers, and the dungeon's mouth.
 @export var gate_name := "Hoard Gate"
+## What a camp of each purpose is called in the messages (purpose -> "The cook").
+@export var purpose_names := {}
 @export var dungeon_name := "Crypt"
 @export_group("Field bosses")
 ## The soldiers of a camp by purpose, rank to count (over WorldGenerator.PACKS), and the set dressing round a camp's

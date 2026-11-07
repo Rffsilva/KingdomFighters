@@ -14,6 +14,8 @@ const ALL: Array[WorldRegion] = [
 	preload("res://data/world/regions/hollow_arena.tres"),
 	preload("res://data/world/regions/ember_marches.tres"),
 	preload("res://data/world/regions/ember_arena.tres"),
+	preload("res://data/world/regions/warcamp.tres"),
+	preload("res://data/world/regions/warcamp_arena.tres"),
 ]
 ## The zones in ALL (the regions without a god): the first is the Scrapmoor.
 static var REGIONS: Array[WorldRegion] = _zones()

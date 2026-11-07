@@ -15,7 +15,7 @@ Rules of a boss ([bosses.md](../../../docs/design/bosses.md), [boss-uniques.md](
 5. **Unique**: one rare boss-only piece through `tools/gen_boss_uniques.py` (requirements follow the dungeon's gear tier 6 / 30 / 60 / 90; hybrids half of each stat).
 6. **Where it lives**: the dungeon or world data, the Training Room picker (`training_room.gd` `UNITS`), the minimap and boss bar, the quests (`tools/gen_quests.py`) and the trophy Skill (`tools/gen_trophy_skills.gd`) if it has one.
 7. **Tests**: copy the nearest (`test_late_bosses`, `test_field_bosses`, `test_skrabba`, `test_boss_uniques`, `test_animation_hitbox`) and add one for the mechanic.
-7b. **A new race's region**: add its zone and its god's arena at the end of `WorldRun.ALL` (the Online setup's region number is the index; the zone's `arena` points at the arena), its `unit_prefix`, `gate_name`, `dungeon_name`; nothing else in the scene or the Online code names a race.
+7b. **A new race's region**: follow [create-world-region](../create-world-region/SKILL.md).
 8. **Docs and list**: the design doc, [dependency-map.md](../../../docs/dependency-map.md), CLAUDE.md Project Status, [todo.md](../../../docs/todo.md); then run [add-anything](../add-anything/SKILL.md) and [todo-on-close](../todo-on-close/SKILL.md).
 
 ## A field boss of a second region (Barrowfields pattern, 2026-11-07)

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/warchief_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/warchief_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/warchief_harness.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/warchief_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/gorthak/maul.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/bosses/gorthak/still_ai.tres" id="7_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orc_wolfrider"
+display_name = "Wolf Rider"
+category = 0
+description = "A rider of the charge. The column breaks when three fall."
+health_percent = 320
+size_percent = 120
+damage_percent = 0
+speed_percent = 1
+rank = 0
+potion_drop_percent = 0
+allow_medium = false
+allow_heavy = false
+can_block = false
+can_dodge = false
+uses_skills = false
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+ai = ExtResource("7_r")
