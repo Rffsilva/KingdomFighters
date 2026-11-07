@@ -1379,6 +1379,8 @@ func _resolve_hits() -> void:
 			_heat_and_hook(f, r.attacker, t, a)
 		if hostile(f, t) and t.health_milli > 0:
 			_skyfall_if_armed(f, r.attacker, t, a)
+			if f.unique_mask & DRAGONKIN_UNIQUES:
+				_dragonkin_uniques(f, r.attacker, t, a)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
 			t.heat = 0
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
@@ -1523,6 +1525,45 @@ func _black_veil(t: FighterState, f: FighterState, damage_milli: int) -> int:
 	t.veil_rest_ticks = Uniques.value(t.stats, Uniques.BLACK_VEIL, 1) * TICKS_PER_SECOND
 	events.append({"type": "black_veil", "target": fighters.find(t), "pos": t.pos})
 	return damage_milli * (100 - Uniques.value(t.stats, Uniques.BLACK_VEIL, 0)) / 100
+
+
+const DRAGONKIN_UNIQUES := (1 << 19) | (1 << 20) | (1 << 21) | (1 << 22)
+
+
+## The four Cinder Spine uniques, after a hit of the wearer `f` on `t` with `a` (docs/design/boss-uniques.md).
+## Storm Arc: every Nth Combo hit arcs to the nearest others. Cinder Quills: a Combo or Unique hit may lodge a burning quill.
+## Venom Hex: a Special that hits poisons and refills Mana. Rime: Combo hits slow; a hit on a slowed enemy bites harder.
+func _dragonkin_uniques(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	var w := weapon_of(f)
+	var combo := not a.is_special and a != w.unique
+	if f.unique_mask & Uniques.bit(Uniques.STORM_ARC) and combo:
+		f.arc_count += 1
+		if f.arc_count >= Uniques.value(f.stats, Uniques.STORM_ARC, 0):
+			f.arc_count = 0
+			var reach := Uniques.value(f.stats, Uniques.STORM_ARC, 1) * UNITS_PER_PX
+			var dmg := hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.STORM_ARC, 2) / 100
+			var left := Uniques.value(f.stats, Uniques.STORM_ARC, 3)
+			for j in fighters.size():
+				var e := fighters[j]
+				if e == t or left <= 0 or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+					continue
+				var d := e.pos - t.pos
+				if d.x * d.x + d.y * d.y > reach * reach:
+					continue
+				left -= 1
+				_take_damage(e, after_defense_milli(dmg, e))
+				_check_ko(e, j)
+				events.append({"type": "storm_arc", "attacker": index, "target": j, "pos": e.pos})
+	if f.unique_mask & Uniques.bit(Uniques.QUILL_BURN) and not a.is_special and roll_percent() < Uniques.value(f.stats, Uniques.QUILL_BURN, 0):
+		apply_status(t, BURNING)
+	if f.unique_mask & Uniques.bit(Uniques.VENOM_HEX) and a.is_special:
+		apply_status(t, POISONED)
+		f.mana_milli = mini(f.max_mana() * 1000, f.mana_milli + f.max_mana() * 10 * Uniques.value(f.stats, Uniques.VENOM_HEX, 0))
+	if f.unique_mask & Uniques.bit(Uniques.RIME) and not a.is_special:
+		if t.status_effect != null and t.status_effect.id == &"slowed" and t.status_ticks > 0:
+			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.RIME, 0) / 100, t))
+		else:
+			apply_status(t, SLOWED)
 
 
 ## Forgelord's Hammer and Warden's Chainhook, after a hit of the wearer `f` on `t` with `a`.
