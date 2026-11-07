@@ -5,7 +5,7 @@ description: One pass that keeps Kingdom Fighters docs and wording consistent af
 
 # Docs sync
 
-CLAUDE.md, `docs/decisions.md`, the design doc, the dependency map and the to-do list all change after a decision, and CLAUDE.md now carries old lines fixed by "this wins" notes. Run this once per thread, in the thread's last PR. It sits before `todo-on-close` (which does the to-do list, skills page and map link steps).
+CLAUDE.md, `docs/decisions.md`, the design doc, the dependency map and the to-do list all change after a decision, and CLAUDE.md now carries old lines fixed by "this wins" notes. Run this once per thread, in the thread's last PR. Run `skill-scout` before it. It sits before `todo-on-close` (which does the to-do list, skills page and map link steps).
 
 ## 1. Write the decision down
 - The system's design doc under `docs/design/` (what is decided, what is built, `Proposed` for numbers Ricardo has not confirmed).
