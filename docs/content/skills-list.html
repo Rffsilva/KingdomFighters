@@ -69,8 +69,8 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 59 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
-    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
+    <p class="lede">The 65 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
     <input id="q" type="search" placeholder="Filter by name, archetype, weapon or keyword" aria-label="Filter skills">
@@ -304,6 +304,42 @@
   <div class="head"><code>art-review</code></div>
   <p class="what">A full art review of Kingdom Fighters with the art skills - shoot every look-book scene and record every look-video clip, run the art audit, walk every family (fighters, animation, each dungeon theme, the Scrapmoor, the courtyard, the Versus arena, effects, icons, UI) against the art bible&#x27;s rules, write the findings grouped by the shared lever behind them, then fix them one family per PR with restyle-pass.</p>
   <p class="when"><b>Use when</b> Ricardo asks for an art review of the whole game, or at the start of a new revamp round.</p>
+</li>
+  </ul>
+</section>
+<section id="sound-and-music">
+  <h2>Sound and music <span class="count">6</span></h2>
+  <p class="blurb">The sound&#x27;s rules (dark, dangerous, heavy), its numbers and listening files, making a sound, trying a new direction, rolling it out and reviewing it all (started 2026-11-07).</p>
+  <ul class="list">
+<li class="skill" data-hay="sound-bible the rules of kingdom fighters&#x27; sound in one place - the dark, dangerous direction ricardo set on 2026-11-07, what never changes, where each part of the sound is set (building blocks, recipes, polish, mix, music voices and tracks, player volumes), the current sound per family with its known problems, and the rules any new sound or track must meet. read it before making or changing any sound effect, music track, jingle, voice or volume, and update it when ricardo decides something about the sound. ">
+  <div class="head"><code>sound-bible</code></div>
+  <p class="what">The rules of Kingdom Fighters&#x27; sound in one place - the dark, dangerous direction Ricardo set on 2026-11-07, what never changes, where each part of the sound is set (building blocks, recipes, polish, mix, music voices and tracks, player volumes), the current sound per family with its known problems, and the rules any new sound or track must meet. Read it before making or changing any sound effect, music track, jingle, voice or volume, and update it when Ricardo decides something about the sound.</p>
+  
+</li>
+<li class="skill" data-hay="sound-audit runs tools/sound_audit.py on kingdom fighters&#x27; sound - per effect the brightness, body (the low end small speakers play), sub, pitch, rising contour, attack and crest; per music track the key, dark and bright scale degrees, the lead&#x27;s register and voices; per recipe how much is chip voices - and reads the flags against the sound bible. also makes audition files (a then b) to listen to on a phone. use before calling any sound or music change done, to compare two banks, and at the start of a sound review. ">
+  <div class="head"><code>sound-audit</code></div>
+  <p class="what">Runs tools/sound_audit.py on Kingdom Fighters&#x27; sound - per effect the brightness, body (the low end small speakers play), sub, pitch, rising contour, attack and crest; per music track the key, dark and bright scale degrees, the lead&#x27;s register and voices; per recipe how much is chip voices - and reads the flags against the sound bible. Also makes audition files (A then B) to listen to on a phone. Use before calling any sound or music change done, to compare two banks, and at the start of a sound review.</p>
+  
+</li>
+<li class="skill" data-hay="create-sound how to make one new sound effect, jingle, cry, ambience or music track for kingdom fighters in the game&#x27;s own pipeline (recipes in tools/audio rendered by gen_audio.py into the bank and the .ogg tracks) and hook it into the game (soundmap, sounddirector, soundplayer, the gallery, tests, docs), following the dark direction of the sound bible. something new needs a sound or a track, or a sound is replaced.">
+  <div class="head"><code>create-sound</code></div>
+  <p class="what">How to make one new sound effect, jingle, cry, ambience or music track for Kingdom Fighters in the game&#x27;s own pipeline (recipes in tools/audio rendered by gen_audio.py into the bank and the .ogg tracks) and hook it into the game (SoundMap, SoundDirector, SoundPlayer, the gallery, tests, docs), following the dark direction of the sound bible.</p>
+  <p class="when"><b>Use when</b> Something new needs a sound or a track, or a sound is replaced.</p>
+</li>
+<li class="skill" data-hay="sound-frames tries a candidate sound or music direction for kingdom fighters without changing the game - on a throwaway worktree, change the sound&#x27;s levers (building blocks, flavor, voices, polish, music voices and a track), render a small slice (a set of hits, a parry, a cry, a ui click, a jingle, a minute of one track), and lay the candidates side by side with the current sound as listening files for ricardo to pick. a new direction for the sound or music is being chosen, or ricardo asks &quot;what if it sounded like x&quot;.">
+  <div class="head"><code>sound-frames</code></div>
+  <p class="what">Tries a candidate sound or music direction for Kingdom Fighters without changing the game - on a throwaway worktree, change the sound&#x27;s levers (building blocks, flavor, voices, polish, music voices and a track), render a small slice (a set of hits, a parry, a cry, a UI click, a jingle, a minute of one track), and lay the candidates side by side with the current sound as listening files for Ricardo to pick.</p>
+  <p class="when"><b>Use when</b> A new direction for the sound or music is being chosen, or Ricardo asks &quot;what if it sounded like X&quot;.</p>
+</li>
+<li class="skill" data-hay="resound-pass the steps for moving one lever or family of kingdom fighters&#x27; sound (a building block, hits, swings, one element&#x27;s flavor, defense sounds, cries, statuses, ui, jingles, one music track, the mix or the volumes) into the chosen direction - change the lever, regenerate, audit and make before and after listening files, run the sound tests, update the docs and the sound bible, one pr per lever. use for every sound rollout step once a direction is picked, and for any fix from a sound review. ">
+  <div class="head"><code>resound-pass</code></div>
+  <p class="what">The steps for moving one lever or family of Kingdom Fighters&#x27; sound (a building block, hits, swings, one element&#x27;s flavor, defense sounds, cries, statuses, UI, jingles, one music track, the mix or the volumes) into the chosen direction - change the lever, regenerate, audit and make before and after listening files, run the sound tests, update the docs and the sound bible, one PR per lever. Use for every sound rollout step once a direction is picked, and for any fix from a sound review.</p>
+  
+</li>
+<li class="skill" data-hay="sound-review a full sound and music review of kingdom fighters with the sound skills - audit every effect and track, make listening files of every family, walk every family (hits, swings, skills by element, parries and blocks, cries, statuses, ui, jingles, rewards, each music track, volumes, what is silent) against the sound bible, write findings grouped by the lever behind them, report them with listening files, then fix one lever per pr with resound-pass. ricardo asks for a sound or music review, or at the start of a new sound round.">
+  <div class="head"><code>sound-review</code></div>
+  <p class="what">A full sound and music review of Kingdom Fighters with the sound skills - audit every effect and track, make listening files of every family, walk every family (hits, swings, Skills by element, parries and blocks, cries, statuses, UI, jingles, rewards, each music track, volumes, what is silent) against the sound bible, write findings grouped by the lever behind them, report them with listening files, then fix one lever per PR with resound-pass.</p>
+  <p class="when"><b>Use when</b> Ricardo asks for a sound or music review, or at the start of a new sound round.</p>
 </li>
   </ul>
 </section>

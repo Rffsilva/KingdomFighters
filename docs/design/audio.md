@@ -2,6 +2,10 @@
 
 Sound effects and music in the style of the **32 and 64-bit consoles** (PlayStation, Saturn, N64), with the influences of the 8 and 16 bit days kept: the NES Castlevania games, Streets of Rage and Golden Axe, plus **Doom** (heavy metal riffs, double kick) and **Killer Instinct** (fast electronic rock, breakbeats) for upbeat, energetic fights. Everything is **made from code**: band-limited and detuned oscillators, FM, plucked strings, a choir, brass and strings, sampled-style drums, a chorus, a ping-pong echo and a room reverb. No recordings, no copied melodies; every tune is composed for this game. (Requested 2026-10-24 as 8-bit; moved to 32/64-bit on 2026-10-28, see [decisions.md](../decisions.md).)
 
+## Direction (2026-11-07, Ricardo)
+
+**Dark and dangerous: the world is dangerous and the sound says so.** Ricardo found the sound "very cartoony and high pitched" and the effects "very upbeat and low bass making it feel very low impact". The rules for every new or changed sound and track are the [sound-bible](../../.claude/skills/sound-bible/SKILL.md) skill (it supersedes the 32/64-bit references below where they disagree); `python3 tools/sound_audit.py` measures them (per sound: brightness, body, sub, pitch, rising contour, attack; per track: key, dark and bright degrees, the lead's register and voices; per recipe: the share of chip voices) and makes listening files. The catalog review of 2026-11-07 (every sound with a verdict) is in project files `sound-review/2026-11-07/catalog.md`. The music starts muted because 25% gave players a jump scare; a Master slider and lower defaults are to come ([todo](../todo.md)).
+
 ## How it works
 
 - **The sim stays silent.** `scripts/sim/` never plays anything; the view reads what the sim did and plays sounds, so rollback netcode, replays and replicas stay deterministic. `ArenaView.on_step` (called once after each step the game takes, by every mode) hands the step to a `SoundDirector`.
