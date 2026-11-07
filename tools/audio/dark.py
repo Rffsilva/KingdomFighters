@@ -131,6 +131,24 @@ def throat(f0, f1, sec, vowels, rasp=0.3, breath=0.25, drive=1.5):
     return sat(out * shape * 2, drive)
 
 
+def swish(sec, hi, lo, peak=0.4, q=0.6):
+    """Air moving: noise through a band that slides from `hi` to `lo` Hz,
+    swelling to its loudest at `peak` of the way through."""
+    x = noise(sec)
+    cut = hi * (lo / hi) ** (t(sec) / sec)
+    out = np.zeros(len(x))
+    a = b = 0.0
+    for i in range(len(x)):
+        k = 1.0 - np.exp(-2 * np.pi * cut[i] / s.SR)
+        a += k * (x[i] - a)
+        b += k * (a - b)
+        out[i] = b
+    out = out - q * lp(out, max(lo * 0.5, 40))
+    tt = t(sec) / sec
+    shape = np.where(tt < peak, (tt / peak) ** 1.5, ((1 - tt) / (1 - peak)) ** 1.2)
+    return out * shape
+
+
 def room(x, rt=None, wet=None):
     rt = rt or RT
     wet = WET if wet is None else wet
@@ -138,7 +156,7 @@ def room(x, rt=None, wet=None):
     rev = s32.reverb(pad, rt)
     rev = (rev[0] + rev[1]) * 0.5
     # The room swells in over its first 40 ms, so the blow itself stays the peak.
-    rev *= np.minimum(1.0, t(len(pad) / s.SR) / 0.04)[:len(rev)]
+    rev *= np.minimum(1.0, np.arange(len(rev)) / s.SR / 0.04)
     return pad + rev * wet
 
 
@@ -149,7 +167,7 @@ def punch(x, boost=0.6, tau=0.012):
     return x * (1 + boost * np.exp(-np.arange(len(x)) / (tau * s.SR)))
 
 
-def level(x, db, floor_db=-48.0):
+def level(x, db, floor_db=-40.0):
     """The sound at `db` RMS (full scale 1) over its audible length (the
     tail under `floor_db` from its peak is cut first, as the bank's polish
     would), peaks bent under 0.9."""
