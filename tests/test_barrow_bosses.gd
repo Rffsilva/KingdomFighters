@@ -106,6 +106,15 @@ func _test_region() -> void:
 	_check(WorldRun.zone_for(3).id == &"scrapmoor" and WorldRun.zone_for(6).id == &"barrowfields",
 		"the Go button picks the region by level")
 	_check(map.monster_level == 8, "monster level inside the band")
+	# The camps and the board speak the skeletons' words, not the goblins'.
+	for b in WorldBounties.roll(map):
+		var t := WorldBounties.text(map, b)
+		_check(not t.contains("a camp") and not t.contains("a field boss"), "the board names the place or the boss (%s)" % t)
+	for id in REGION.boss_camps:
+		_check(REGION.boss_names.has(id), "the board names %s" % id)
+	for c in map.camps:
+		if not c.has("boss"):
+			_check(REGION.purpose_names.has(c.purpose), "a camp purpose has a name (%s)" % c.purpose)
 	var w := _awake(&"choir")
 	_check(_field(w) is BarrowBoss, "the region's own class runs the yard")
 
