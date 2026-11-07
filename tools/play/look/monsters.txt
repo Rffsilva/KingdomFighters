@@ -1,0 +1,59 @@
+# Look book clip: one Champion of each race on Full AI walks up and attacks the player (goblin, skeleton, orc, troll, demon, dragonkin).
+# Shows each race's motion (RaceLook) and the rank mark. Cropped around the fighters by tools/look_video.py.
+static res://scripts/game/view_settings.gd hints false
+wait 5
+view show_hitboxes false
+set dummy_race 1
+set dummy_unit 2
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60
+set dummy_race 2
+set dummy_unit 2
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60
+set dummy_race 3
+set dummy_unit 2
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60
+set dummy_race 4
+set dummy_unit 2
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60
+set dummy_race 5
+set dummy_unit 2
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60
+set dummy_race 6
+set dummy_unit 2
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60

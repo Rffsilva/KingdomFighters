@@ -74,10 +74,11 @@ const BOSS_MARK_TEETH := 8
 ## Champion and Elite soldiers stand on a smaller mark (art review 2026-11-07: ranks
 ## read only by size): a ring one size out for a Champion, a doubled ring and
 ## RANK_MARK_TEETH spikes for an Elite.
-const RANK_MARK_REACH := 1.35
-const RANK_MARK_ALPHA := 0.55
-const RANK_MARK_TEETH := 4
-const RANK_MARK_TOOTH := 7.0
+const RANK_MARK_REACH := 1.75
+const RANK_MARK_ALPHA := 0.85
+const RANK_MARK_TEETH := 6
+const RANK_MARK_TOOTH := 10.0
+const RANK_MARK_WIDTH := 3.0
 const BOSS_MARK_TOOTH := 14.0
 ## Steel and stone projectiles get a pale glint ring and an ink rim, so a thrown
 ## axe or a boulder reads on brown stone (review 2026-11-06).
@@ -1512,18 +1513,22 @@ func _draw_boss_mark(f: FighterState, feet: Vector2) -> void:
 func _draw_rank_mark(f: FighterState, feet: Vector2) -> void:
 	var elite: bool = f.stats.unit.rank >= 2
 	var r := float(f.stats.radius()) * RANK_MARK_REACH
-	var color := STYLE.grace if elite else STYLE.health.lightened(0.2)
+	# Bone for a Champion, gold for an Elite: never red, so it never reads as the enemy ring.
+	var color := STYLE.grace if elite else STYLE.bone
+	var pulse := 0.85 + 0.15 * sin(sim.tick * 0.08)
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.5), 4.0)
-	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA), 2.0)
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.6), RANK_MARK_WIDTH + 3.0)
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA * pulse), RANK_MARK_WIDTH)
 	if elite:
-		_arc(Vector2.ZERO, r * 0.85, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA * 0.7), 1.5)
+		_floor_wash(r, Color(STYLE.grace_dark, 0.18 * pulse))
+		_arc(Vector2.ZERO, r * 0.86, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA * 0.6), 1.5)
 		for k in RANK_MARK_TEETH:
-			var a := PI * 0.25 + TAU * k / RANK_MARK_TEETH
+			var a := PI * 0.5 + TAU * k / RANK_MARK_TEETH
 			var dir := Vector2(cos(a), sin(a))
 			var side := dir.orthogonal()
-			draw_colored_polygon(PackedVector2Array([dir * r + side * 4.0, dir * (r + RANK_MARK_TOOTH),
-				dir * r - side * 4.0]), Color(color, RANK_MARK_ALPHA + 0.2))
+			var tooth := PackedVector2Array([dir * r + side * 5.0, dir * (r + RANK_MARK_TOOTH), dir * r - side * 5.0])
+			draw_colored_polygon(tooth, Color(color, pulse))
+			draw_polyline(PackedVector2Array([tooth[0], tooth[1], tooth[2]]), Color(STYLE.ink, 0.7), 1.5)
 	draw_set_transform(Vector2.ZERO)
 
 

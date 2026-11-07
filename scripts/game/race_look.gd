@@ -42,3 +42,7 @@ extends Resource
 @export var hunch := 0.0
 ## Side to side jitter in px while walking (a goblin's skitter, rattling bones).
 @export var skitter := 0.0
+## How far the body steps into a blow (rig attack_step): a troll lunges, a skeleton barely moves.
+@export var step_scale := 1.0
+## An idle shiver in px (rattling bones), fast and small.
+@export var rattle := 0.0

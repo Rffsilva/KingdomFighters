@@ -37,3 +37,5 @@ Open the sheets and the scenes you changed at full size. Say what got better and
 
 ## Adding a scene
 Add a line to `SCENES` when a new area, theme, boss arena or kind of motion matters to the look. Never change an existing scene's settings: old look books would stop lining up. Add a new name instead (`crypt_combat_2`). A scene that needs a new shot mode belongs in the shot script it uses, with its usage comment updated.
+
+Monsters: `--group monsters` shoots each race's Grunt, Champion and Elite; the `monsters` video clip has a Champion of each race walk up and attack ([monster-art](../monster-art/SKILL.md)).

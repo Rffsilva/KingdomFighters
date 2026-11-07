@@ -55,9 +55,12 @@ const TINT_LAYERS := [
 ## The races' looks (a goblin's green skin and head, a skeleton's bones).
 const RACE_LOOKS: RaceLooks = preload("res://art/style/races.tres")
 ## px of crouch through a wind-up per point of RaceLook.windup_scale above 1.
-const RACE_WINDUP_CROUCH := 6.0
+const RACE_WINDUP_CROUCH := 12.0
 ## Radians per tick of a race's skitter.
 const RACE_SKITTER_SPEED := 1.1
+## A rattling race shivers for RACE_RATTLE_TICKS out of every RACE_RATTLE_EVERY ticks while idle.
+const RACE_RATTLE_EVERY := 90
+const RACE_RATTLE_TICKS := 12
 ## The look of a fighter with none (FighterStats.appearance unset).
 static var DEFAULT_LOOK := Appearance.new()
 
@@ -659,10 +662,10 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			# The wind-up: a dip that deepens toward the strike.
 			crouch = maxf(crouch, rig.attack_dip * float(f.action_tick + 1) / float(maxi(a.startup, 1)))
 		elif active:
-			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0)
+			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (race_look.step_scale if race_look else 1.0) * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0)
 		else:
 			var back := float(f.action_tick - a.startup - a.active) / float(maxi(a.recovery, 1))
-			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (1.0 - back) * (1.0 - back)
+			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (race_look.step_scale if race_look else 1.0) * (1.0 - back) * (1.0 - back)
 	if race_look and p == FighterState.Phase.STARTUP:
 		crouch = maxf(crouch, (race_look.windup_scale - 1.0) * RACE_WINDUP_CROUCH)
 	if p != -1 and motion.has("hop"):
@@ -684,6 +687,10 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		lean_px += along * race_look.hunch
 		if walk_ticks > 0 and race_look.skitter != 0.0:
 			side_px.x = sin(walk_ticks * RACE_SKITTER_SPEED) * race_look.skitter
+		elif race_look.rattle != 0.0 and f.status == FighterState.Status.FREE:
+			# Bones shiver now and then: a burst every RACE_RATTLE_EVERY ticks.
+			if tick % RACE_RATTLE_EVERY < RACE_RATTLE_TICKS:
+				side_px.x = (1.0 if tick % 2 == 0 else -1.0) * race_look.rattle
 	lean_px += side_px
 	var head_lean := lean_px * (rig.hit_head_snap if f.status == FighterState.Status.HITSTUN else 1.5)
 	return {
