@@ -42,7 +42,7 @@ func _initialize() -> void:
 	DisplayServer.window_set_size(_size)
 	get_root().size = _size
 	if _place.begins_with("god"):
-		WorldRun.current = WorldRun.new(WorldRun.ARENA, _seed, 3)
+		WorldRun.current = WorldRun.new(WorldRun.ALL[_region] if _region > 0 else WorldRun.ARENA, _seed, 3 if _region == 0 else 8)
 	else:
 		WorldRun.current = WorldRun.new(WorldRun.REGIONS[_region], _seed, 3 if _region == 0 else 8)
 	_scene = load("res://scenes/world.tscn").instantiate()
@@ -71,7 +71,7 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _place.begins_with("god") and _frames == 6:
 		# god1 .. god5: that phase of Skrabba's fight, its rest skipped.
-		var fight: SkrabbaFight = _scene.runner.god_fight()
+		var fight: GodFight = _scene.runner.god_fight()
 		fight._begin(int(_place.trim_prefix("god")), 1)
 	if _frames == 3:
 		_scene.sim.fighters[0].pos = _spot() * CombatSim.UNITS_PER_PX

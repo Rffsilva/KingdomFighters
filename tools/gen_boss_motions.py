@@ -102,6 +102,7 @@ MAP = {
     "marrow_lunge": "boss_charge", "flourish": "boss_spin",
     "cartographer_light": "boss_jab", "cartographer_medium": "boss_sweep", "cartographer_heavy": "boss_smash",
     "ink_blot": "boss_cast", "legend_sweep": "boss_ring",
+    "morwen_light": "boss_jab", "morwen_medium": "boss_sweep", "morwen_heavy": "boss_smash", "grave_wail": "boss_wail",
 }
 
 

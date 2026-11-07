@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="RaceGod" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/race_god.gd" id="1_god"]
+[ext_resource type="Script" path="res://scripts/sim/morwen_fight.gd" id="2_fight"]
+
+[resource]
+script = ExtResource("1_god")
+id = &"morwen"
+display_name = "Morwen, the Hollow Queen"
+unit = &"skeleton_morwen"
+fight_script = ExtResource("2_fight")
+phase_lines = Array[String](["1. The Clock: stay out of the hand as it turns.", "2. The Court: put down her Champions, her bones turn your blows aside while they stand.", "3. The Black Veil: stay in the lantern light.", "4. The Weeping: move, the ash falls on you.", "5. The Hollow Crown: the court shrinks, the hands, the lantern and the Court return."])
+down_line = "Morwen, the Hollow Queen, is down. The dead stop to listen. Her chest is open to you."

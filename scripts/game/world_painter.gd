@@ -765,6 +765,9 @@ func _draw_yards(canvas: CanvasItem) -> void:
 		if field is BarrowBoss:
 			BarrowPainter.ground(self, canvas, field)
 			continue
+		if field is MorwenFight:
+			BarrowPainter.god_ground(self, canvas, field, sim)
+			continue
 		canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, float(camp.radius), 0.0, TAU, 48, Color(c(&"ink"), 0.35), 4.0)
 		canvas.draw_set_transform(Vector2.ZERO)
@@ -806,6 +809,9 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 		return
 	if field is BarrowBoss:
 		BarrowPainter.air(self, canvas, field, sim)
+		return
+	if field is MorwenFight:
+		BarrowPainter.god_air(self, canvas, field, sim)
 		return
 	if field.id == &"snaggle" and field.phase == &"burrowed":
 		var s := at(Vector2(field.hump))

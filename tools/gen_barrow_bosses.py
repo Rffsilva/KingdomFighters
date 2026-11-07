@@ -22,7 +22,7 @@ SOLDIER = "res://data/armor/soldier/grunt_%s.tres"
 # The helms borrow the look (art_id) and icon of an existing boss piece until the Barrowfields' bosses get models
 # of their own (docs/todo.md, Open World).
 LOOKS = {"choir_hood": "lich_crown", "knell_hat": "grave_knight_helm", "marrow_plume": "bone_king_crown",
-         "cartographer_cowl": "lich_crown", "grave_cap": "grave_knight_helm"}
+         "cartographer_cowl": "lich_crown", "morwen_crown": "lich_crown", "grave_cap": "grave_knight_helm"}
 
 
 def helm(id, title, defense, weight):
@@ -167,9 +167,42 @@ def cartographer():
          ai=profile)
 
 
+# How much Health the god has so that the fight lasts its target for a solo player: seconds x an assumed damage a
+# second x 100 / the Health 100% of a skeleton gives at the region's top level. Proposed: tune with a bot sim.
+TARGET_SECONDS_SOLO = 900
+ASSUMED_DPS = 25
+HEALTH_PER_100_PERCENT = 190
+
+
+def morwen():
+    d = "res://data/bosses/morwen/"
+    sceptre = weapon(
+        d + "sceptre.tres", "hollow_sceptre", "The Hollow Sceptre",
+        melee(d + "light.tres", "morwen_light", "Sceptre Rap", 34, 4, 38, 88, 140, 58, 28, "medium"),
+        melee(d + "medium.tres", "morwen_medium", "Queen's Sweep", 44, 6, 46, 126, 140, 105, 34, "medium", push=50),
+        melee(d + "heavy.tres", "morwen_heavy", "Death's Crown", 64, 8, 58, 195, 150, 95, 44, "heavy", push=60),
+        damage=30, weight=10, requirement=0, magic=True, two_handed=True, soldier_unit="skeleton_morwen")
+    wail_shot = projectile(d + "grave_wail_projectile.tres", speed=210, lifetime=120, radius=24, spawn_distance=90)
+    wail = action(
+        d + "grave_wail.tres", "grave_wail", "Grave Wail", "A wail of the dead down the line: it slows.",
+        startup=54, active=4, recovery=56, damage=36, hitstun=26, blockstun=12, poise="heavy", hitstop=12,
+        is_special=True, mana_cost=0, projectile=wail_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+    profile = ai(d + "ai.tres", spacing=200, spacing_tolerance=40, light_weight=14, medium_weight=14,
+                 heavy_weight=18, special_weight=26, attack_cooldown_min=100, attack_cooldown_max=170)
+    health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT
+    unit("skeleton_morwen", "Morwen, the Hollow Queen",
+         "A queen of bone, forty feet tall, crowned in a ring of hollow light. She does not stay dead: she falls to "
+         "a heap at the end of each of five phases and rises with a rule changed.",
+         2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=300, rank=3,
+         potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
+         uses_skills=True, has_mana=False, has_super_gauge=False, revives=0,
+         gear=kit_gear("morwen_crown", "The Hollow Crown", 4, 4), weapon=sceptre, specials=[wail], ai=profile)
+
+
 if __name__ == "__main__":
+    morwen()
     choir()
     knell()
     marrow()
     cartographer()
-    print("wrote data/bosses/{choir,knell,marrow,cartographer}, helms and data/units/ (4 bosses, open_grave)")
+    print("wrote data/bosses/{choir,knell,marrow,cartographer}, helms and data/units/ (4 bosses, open_grave, Morwen)")

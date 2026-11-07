@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/sim/world_region.gd" id="1_region"]
 [ext_resource type="Script" path="res://scripts/sim/barrow_boss.gd" id="2_boss"]
+[ext_resource type="Resource" path="res://data/world/regions/hollow_arena.tres" id="3_arena"]
 
 [resource]
 script = ExtResource("1_region")
@@ -18,6 +19,7 @@ civilians = false
 unit_prefix = "skeleton_"
 boss_script = ExtResource("2_boss")
 gate_name = "Hollow Gate"
+arena = ExtResource("3_arena")
 dungeon_name = "Graveyard"
 helper_units = Array[StringName]([&"open_grave"])
 boss_camps = Array[StringName]([&"choir", &"knell", &"marrow", &"cartographer"])
