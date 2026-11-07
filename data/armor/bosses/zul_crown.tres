@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_script")
 id = &"zul_crown"
-art_id = &"forgelord_helm"
 display_name = "The Ember Crown"
 slot = 0
 rarity = 0

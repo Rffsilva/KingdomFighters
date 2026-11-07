@@ -44,7 +44,37 @@ def helm(id, title, defense, weight):
     return path
 
 
+def piece(id, title, slot, defense, weight):
+    """A piece of a boss's own set (tools/lowpoly/ember_boss_armor.py): its art is the folder of the same id."""
+    path = f"res://data/armor/bosses/{id}.tres"
+    r = Res("ArmorData", "res://scripts/sim/armor_data.gd", path)
+    r.set("id", name(id)).set("display_name", title).set("slot", slot).set("rarity", 0)
+    r.set("soldier_gear", True).set("defense", defense).set("weight", weight)
+    r.write()
+    return path
+
+
+# Each boss's own set: helm, chest, gloves, pants (id, title). The helm is a piece too (slot 0).
+OWN = {
+    "cinderwick": (("cinderwick_hat", "Contractor's Hat"), ("cinderwick_coat", "Contractor's Coat"),
+                   ("cinderwick_cuffs", "Inked Cuffs"), ("cinderwick_trousers", "Clerk's Trousers")),
+    "brimstone": (("brimstone_crown", "Duchess's Crown"), ("brimstone_gown", "Molten Gown"),
+                  ("brimstone_gloves", "Glass Gloves"), ("brimstone_skirt", "Lava Skirt")),
+    "magistrate": (("magistrate_wig", "Burning Wig"), ("magistrate_robe", "Judge's Robe"),
+                   ("magistrate_cuffs", "Bench Cuffs"), ("magistrate_hem", "Robe Hem")),
+    "axel": (("axel_helm", "Smith's Helm"), ("axel_apron", "Forge Apron"),
+             ("axel_gauntlets", "Tong Gauntlets"), ("axel_boots", "Slag Boots")),
+    "zulvahar": (("zul_crown", "The Ember Crown"), ("zul_robe", "Robe of Terms"),
+                 ("zul_claws", "Glass Claws"), ("zul_hem", "Ember Hem")),
+}
+
+
 def kit_gear(boss, helm_id, helm_title, defense=4, weight=4):
+    if boss in OWN:
+        names = ("helm", "chest", "gloves", "pants")
+        slots = {"helm": 0, "gloves": 1, "chest": 2, "pants": 3}
+        return {n: piece(i, t, slots[n], defense if n == "helm" else 2, weight if n == "helm" else 2)
+                for n, (i, t) in zip(names, OWN[boss])}
     gloves, chest, pants = BODY[boss]
     p = "res://data/armor/bosses/%s.tres"
     return {"helm": helm(helm_id, helm_title, defense, weight), "gloves": p % gloves, "chest": p % chest,

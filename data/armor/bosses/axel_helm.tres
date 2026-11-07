@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_script")
 id = &"axel_helm"
-art_id = &"forgelord_helm"
 display_name = "Smith's Helm"
 slot = 0
 rarity = 0

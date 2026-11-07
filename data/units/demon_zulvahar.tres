@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/armor/bosses/zul_crown.tres" id="2_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/forgelord_gauntlets.tres" id="3_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/malphas_plate.tres" id="4_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/forgelord_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/zul_claws.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/zul_robe.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/zul_hem.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/bosses/zulvahar/scepter.tres" id="6_r"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
 [ext_resource type="Resource" path="res://data/bosses/zulvahar/crown_fire.tres" id="8_r"]
