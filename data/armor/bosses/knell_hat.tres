@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"knell_hat"
-art_id = &"grave_knight_helm"
+art_id = &"knell_hat"
 display_name = "Gravedigger's Hat"
 slot = 0
 rarity = 0

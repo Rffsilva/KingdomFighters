@@ -19,10 +19,15 @@ from gen_goblin_bosses import (STATUS, TELEGRAPH, ROOT, Res, action, ai, buff, m
 
 SOLDIER = "res://data/armor/soldier/grunt_%s.tres"
 
-# The helms borrow the look (art_id) and icon of an existing boss piece until the Barrowfields' bosses get models
-# of their own (docs/todo.md, Open World).
-LOOKS = {"choir_hood": "lich_crown", "knell_hat": "grave_knight_helm", "marrow_plume": "bone_king_crown",
-         "cartographer_cowl": "lich_crown", "morwen_crown": "lich_crown", "grave_cap": "grave_knight_helm"}
+# The five bosses wear a head piece and a body piece of their own (tools/lowpoly/barrow_boss_armor.py); the open grave's
+# cap still borrows the Graveyard knight's helm.
+LOOKS = {"choir_hood": "choir_hood", "knell_hat": "knell_hat", "marrow_plume": "marrow_plume",
+         "cartographer_cowl": "cartographer_cowl", "morwen_crown": "morwen_crown", "grave_cap": "grave_knight_helm",
+         "choir_surplice": "choir_surplice", "knell_coat": "knell_coat", "marrow_doublet": "marrow_doublet",
+         "cartographer_coat": "cartographer_coat", "morwen_gown": "morwen_gown"}
+BODY = {"choir_hood": ("choir_surplice", "Choirmaster's Surplice"), "knell_hat": ("knell_coat", "Gravedigger's Coat"),
+        "marrow_plume": ("marrow_doublet", "Duellist's Doublet"), "cartographer_cowl": ("cartographer_coat", "Cartographer's Coat"),
+        "morwen_crown": ("morwen_gown", "The Hollow Gown")}
 
 
 def helm(id, title, defense, weight):
@@ -32,14 +37,26 @@ def helm(id, title, defense, weight):
     r.set("soldier_gear", True).set("defense", defense).set("weight", weight)
     r.write()
     icon = os.path.join(ROOT, "art/icons/armor/%s.png")
-    if os.path.exists(icon % LOOKS[id]):
+    if LOOKS[id] != id and os.path.exists(icon % LOOKS[id]):
         shutil.copy(icon % LOOKS[id], icon % id)
     return path
 
 
+def body(id, title, defense, weight):
+    path = f"res://data/armor/bosses/{id}.tres"
+    r = Res("ArmorData", "res://scripts/sim/armor_data.gd", path)
+    r.set("id", name(id)).set("art_id", name(LOOKS[id])).set("display_name", title).set("slot", 2).set("rarity", 0)
+    r.set("soldier_gear", True).set("defense", defense).set("weight", weight)
+    r.write()
+    return path
+
+
 def kit_gear(helm_id, helm_title, defense=2, weight=2):
+    chest = SOLDIER % "chest"
+    if helm_id in BODY:
+        chest = body(BODY[helm_id][0], BODY[helm_id][1], defense, weight)
     return {"helm": helm(helm_id, helm_title, defense, weight), "gloves": SOLDIER % "gloves",
-            "chest": SOLDIER % "chest", "pants": SOLDIER % "pants"}
+            "chest": chest, "pants": SOLDIER % "pants"}
 
 
 def choir():
