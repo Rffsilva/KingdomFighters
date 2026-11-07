@@ -921,6 +921,13 @@ func _draw() -> void:
 ## Worn flagstones lit by grace from the center, a ritual circle at the
 ## middle and mist closing in at the edges. Drawn on `_floor` (see
 ## _update_floor), not every frame.
+## The Versus floor's lane: how many rows each side of the middle, and its floor style; the
+## contact shade under a pillar (radius in widths, opacity).
+const FLOOR_LANE_HALF_ROWS := 2
+const FLOOR_LANE_STYLE := &"slab"
+const PILLAR_FOOT_SHADE := Vector2(1.1, 0.45)
+
+
 func _draw_floor() -> void:
 	if sim == null:
 		return
@@ -952,7 +959,11 @@ func _draw_floor() -> void:
 			var base: Color = stones[absi(i * 73856093 ^ j * 19349663) % 3]
 			var patch := sin(i * 0.37 + j * 0.21) * 0.6 + sin(i * 0.13 - j * 0.29 + 1.7) * 0.4
 			base = base.lightened(patch * FLOOR_PATCH) if patch > 0.0 else base.darkened(-patch * FLOOR_PATCH)
-			TerrainArt.draw_floor(_floor, rect, i * 7 + j * 3 + (i * j) % 5, base.darkened(FLOOR_DARKEN), part)
+			# The duel's lane (round 2, 2026-11-07): the middle rows are big basalt plates, the rest
+			# flagstones, so the floor has a place where fighting happens.
+			var lane := absi(j - ny / 2) <= FLOOR_LANE_HALF_ROWS
+			TerrainArt.draw_floor(_floor, rect, i * 7 + j * 3 + (i * j) % 5, base.darkened(FLOOR_DARKEN), part,
+					FLOOR_LANE_STYLE if lane else &"")
 	# Light of grace pooling at the center.
 	_floor.draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
 	for k in 16:
@@ -1018,6 +1029,9 @@ func _draw_pillar(canvas: CanvasItem, at: Vector2i, brazier: bool) -> void:
 	var w := PILLAR_WIDTH * (0.6 if brazier else 1.0)
 	var h := BRAZIER_HEIGHT if brazier else PILLAR_HEIGHT
 	Depth.cast(canvas, STYLE, foot, w * 0.75, h)
+	canvas.draw_set_transform(foot, 0.0, Vector2(1.0, Y_SCALE))
+	canvas.draw_circle(Vector2.ZERO, w * PILLAR_FOOT_SHADE.x, Color(STYLE.ink, PILLAR_FOOT_SHADE.y))
+	canvas.draw_set_transform(Vector2.ZERO)
 	var plinth := Rect2(foot + Vector2(-w * 0.7, -12), Vector2(w * 1.4, 12))
 	var shaft := Rect2(foot + Vector2(-w / 2.0, -h), Vector2(w, h - 12))
 	var cap := Rect2(foot + Vector2(-w * 0.7, -h - 10), Vector2(w * 1.4, 10))

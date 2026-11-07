@@ -26,7 +26,7 @@ const FACE_FOOT_DARK := 0.55
 ## The lit rim inside a wall top's edge: how much lighter than the cap, and its alpha.
 const CAP_RIM_LIGHT := 0.35
 const CAP_RIM_ALPHA := 0.5
-const CAP_DARK := 0.78
+const CAP_DARK := 0.62
 const EDGE_DARK := 0.3
 const EDGE_INNER := 340.0
 const EDGE_OUTER := 720.0
