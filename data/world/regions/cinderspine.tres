@@ -52,10 +52,10 @@ ground_weights = {
 }
 helper_units = Array[StringName]([&"dragon_egg", &"wyrmling", &"storm_rod", &"wing_pinion"])
 boss_music = {
-&"skaldrake": &"boss_skaldrake",
-&"emberquill": &"boss_emberquill",
-&"ossuun": &"boss_ossuun",
-&"vael": &"boss_vael"
+&"skaldrake": &"boss_dragonkin_wyrm",
+&"emberquill": &"boss_dragonkin_ember",
+&"ossuun": &"boss_dragonkin_wyrm",
+&"vael": &"boss_dragonkin_frost"
 }
 palette = {
 &"void": Color(0.06, 0.05, 0.07, 1),

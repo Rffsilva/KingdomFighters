@@ -51,3 +51,7 @@ Every boss and the god has its own track in the **Dread** direction ([sound-bibl
 - Not built: the trophy Skill and title for Aurelion, a god unique, models of their own for the four bosses and the god (recolors now), a boss-bar look for the god, the Quartermaster's and board's dragonkin wording, the dungeon's hand-off art, and a bot sim to tune the Health (docs/todo.md). The camps' civilians are not made.
 
 Tests: `tests/test_dragonkin.gd` (map, units, each boss's mechanic, Aurelion's five phases, checkpoint, win, determinism). Shots: `tools/world_shots.gd` with `region=2` (the zone: `camp5` to `camp8` are the yards) or `region=3 god1` to `god5`.
+
+## Music status (2026-11-07)
+
+The briefs above are for the sound thread's own themes (`boss_skaldrake`, `boss_emberquill`, `boss_ossuun`, `boss_vael`, `boss_aurelion_1` to `5`). Until they exist the hooks point at the dragonkin dungeon bosses' themes (`boss_dragonkin_wyrm`, `_ember`, `_frost`) and the Sky Roost plays `dragons_roost`, because `tests/test_sound.gd` requires every hook to name a track that exists. Swap the names in `cinderspine.tres`, `sky_roost.tres` and `aurelion.tres` when the tracks are rendered.

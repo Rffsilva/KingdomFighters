@@ -61,5 +61,3 @@ extends RaceGod
 @export var sun_ring_px := 280
 @export var sun_ring_orbit_px := 400
 @export var sun_ring_orbit_ticks := 1500
-## Music: the track a phase plays (index 0 = phase 1), empty = the god's track.
-@export var phase_music: Array[StringName] = []
