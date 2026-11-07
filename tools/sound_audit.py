@@ -229,7 +229,7 @@ def _keys(music_lib):
     return keys
 
 
-BED_VOICES = ("drone", "bowed_metal", "choir", "pad", "sub_bass", "bass", "toll", "timpani", "taiko", "trem", "organ")
+BED_VOICES = ("drone", "bowed_metal", "choir", "pad", "sub_bass", "bass", "toll", "timpani", "taiko", "trem", "organ", "spiccato", "riser")
 
 
 def music_rows():
