@@ -248,7 +248,8 @@ func _read_events(list: Array = runner.events) -> void:
 				_boss_beaten(e.boss)
 			"patrol_spotted":
 				SoundPlayer.sfx(&"jingle_fight")
-				_say("A patrol spots you!")
+				var patrol_tip := Tips.take(&"world_patrol")
+				_say("A patrol spots you!" if patrol_tip == "" else patrol_tip)
 			"patrol_cleared":
 				_say("The patrol is broken.")
 			"burrow_start":
