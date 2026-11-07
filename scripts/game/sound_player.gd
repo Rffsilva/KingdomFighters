@@ -57,6 +57,24 @@ const TRACKS := {
 	&"gorthak_3": "Gor'Thak III: the siege",
 	&"gorthak_4": "Gor'Thak IV: the wolves",
 	&"gorthak_5": "Gor'Thak V: the Maw opens",
+	&"boss_goblin_warlord": "Gruk Crown-of-Nails (Crypt)",
+	&"boss_goblin_hexmaster": "Zhog the Hexmaster (Crypt)",
+	&"boss_goblin_bomb_king": "Boom the Bomb King (Crypt)",
+	&"boss_skeleton_bone_king": "The Bone King (Graveyard)",
+	&"boss_skeleton_lich": "The Lich (Graveyard)",
+	&"boss_skeleton_grave_knight": "The Grave Knight (Graveyard)",
+	&"boss_orc_warchief": "Throk Bloodaxe (Warcamp)",
+	&"boss_orc_bonecaller": "Grasha the Bonecaller (Warcamp)",
+	&"boss_orc_siegebreaker": "Dukar Ironjaw (Warcamp)",
+	&"boss_troll_mountain": "Mogrash the Mountain (Troll Caverns)",
+	&"boss_troll_bog": "Murkgut the Bog Troll (Troll Caverns)",
+	&"boss_troll_frost": "Frostgrim the Ice Troll (Troll Caverns)",
+	&"boss_demon_forgelord": "Azrakul the Forgelord (Ember Forge)",
+	&"boss_demon_ashwitch": "Vexara the Ashen Witch (Ember Forge)",
+	&"boss_demon_pitwarden": "Malphas the Pit Warden (Ember Forge)",
+	&"boss_dragonkin_wyrm": "The Elder Wyrm (Dragon's Roost)",
+	&"boss_dragonkin_ember": "Skarn the Ember Drake (Dragon's Roost)",
+	&"boss_dragonkin_frost": "Nyssara the Frost Wyrm (Dragon's Roost)",
 }
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
@@ -152,6 +170,13 @@ static func coin(streak := 0) -> void:
 
 
 ## Starts a music track (a file in audio/music/) unless it's already playing.
+## A dungeon or Survive boss's own theme (boss_<unit id>), or the shared
+## boss track when it has none.
+static func boss_track(unit_id: StringName) -> StringName:
+	var track := StringName("boss_" + String(unit_id))
+	return track if track in TRACKS else &"boss"
+
+
 static func music(track: StringName) -> void:
 	var p := instance()
 	if p:
