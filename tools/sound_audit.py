@@ -221,7 +221,7 @@ def _keys(music_lib):
     """Each track's tonic and mode from music_lib's docstring table."""
     import re
     keys = {}
-    for m in re.finditer(r"^\s+(\w+)\s+([A-G][#b]?) (major|minor|mixolydian|dorian|phrygian|lydian)",
+    for m in re.finditer(r"^\s+(\w+)\s+([A-G][#b]?) (major|minor|mixolydian|dorian|phrygian_dom|phrygian|lydian|aeolian|harmonic|locrian)\b",
                          music_lib.__doc__, re.M):
         name, tonic, mode = m.groups()
         pc = _PITCH[tonic[0]] + (1 if tonic[1:] == "#" else -1 if tonic[1:] == "b" else 0)
@@ -229,7 +229,7 @@ def _keys(music_lib):
     return keys
 
 
-BED_VOICES = ("drone", "choir", "pad", "sub_bass", "bass", "toll", "timpani", "taiko", "trem", "organ")
+BED_VOICES = ("drone", "bowed_metal", "choir", "pad", "sub_bass", "bass", "toll", "timpani", "taiko", "trem", "organ")
 
 
 def music_rows():
@@ -275,7 +275,7 @@ def music_rows():
             flags.append("BRIGHTKEY")
         if lead_med > LEAD_MIDI_MAX:
             flags.append("SHRILL")
-        if any(any(b in v for b in BRIGHT_VOICES) for v in lead_voices):
+        if any(v in BRIGHT_VOICES for v in lead_voices):
             flags.append("BRIGHTLEAD")
         row["flags"] = flags
         rows.append(row)
