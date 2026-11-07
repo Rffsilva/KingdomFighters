@@ -337,12 +337,13 @@ These **mirror** the rest of the game; they are the most common thing forgotten.
 
 ## 17. Audio
 
-**Files:** `audio/sfx.bank`, `audio/music/*.ogg` (12 tracks), `tools/audio/` (recipes), `tools/gen_audio.py`, `scripts/game/sound_*.gd`, `data/audio/sound_map.tres`.
+**Files:** `audio/sfx.bank`, `audio/music/*.ogg` (13 area tracks and 50 boss and god themes, about 37 MB), `tools/audio/` (recipes), `tools/gen_audio.py`, `scripts/game/sound_*.gd`, `data/audio/sound_map.tres`.
 
 - Sound is chosen **by category from action data** (element, projectile/area shape, weight) by `SoundMap`; the view plays it (`SoundDirector`, `ArenaView.on_step`), **never the sim** (the sim only emits events).
 - A move flagged `ActionData.telegraphed` with 14+ ticks of startup plays a wind-up cue (`windup_*`, `SoundDirector.windup_sound`, 2026-11-07): changing a boss move's startup or telegraph flag changes its cue.
 - A new element / shape / race → recipes in `tools/audio/sfx_lib.py` / `sfx32.py` first, `voiced_races` in the sound map for races `[T test_sound]`.
 - A new music track / theme → `music_lib.py`, `python3 tools/gen_audio.py --music <track>`, tracks are -14.7 LUFS; the dungeon theme or screen that plays it; Settings sliders (Music default 0%, muted) and **Sound test**; `docs/content/sound-list.md` `[gen]`; commit `audio/` (the bank is rewritten as a whole).
+- **A new boss or god** → its own theme (Ricardo, 2026-11-07, `create-sound` skill): a dungeon boss's is `boss_<unit id>` in `music_lib._dungeon_bosses()` (found by `SoundPlayer.boss_track` in `dungeon.gd` and `survivors.gd`), a field boss's is named in its region's `WorldRegion.boss_music`, a god's in the arena region's `music` / `boss_music` and `RaceGod.phase_music`; list it in `SoundPlayer.TRACKS` `[T test_sound: hooks name listed tracks that exist, every dungeon boss has a theme]`.
 - New event the player should hear (NPC menu, pickup, status, UI step): a sound or a stated reason for silence.
 - Any new or changed sound or track follows the `sound-bible` skill (dark direction, 2026-11-07) and is measured by `tools/sound_audit.py` (flags NOBODY, HIGH, SQUEAK, CHEERY for effects; BRIGHTKEY, SHRILL, BRIGHTLEAD for tracks); `sound_audit.py music` reads each track's key from `music_lib.py`'s docstring table, so keep that table true.
 - **Docs:** `audio.md`.
