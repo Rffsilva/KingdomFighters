@@ -32,6 +32,8 @@ func _init() -> void:
 		test_music_tracks_exist,
 		test_buses_come_from_the_layout,
 		test_music_starts_without_a_press_off_the_web,
+		test_volumes_start_quiet,
+		test_scenes_play_only_bank_sounds,
 		test_races_have_voices,
 		test_director_plays_a_fight_once,
 		test_director_ignores_a_replayed_tick,
@@ -266,6 +268,37 @@ func test_music_tracks_exist() -> void:
 ## On desktop the title music starts by itself; only a browser waits for a press.
 func test_music_starts_without_a_press_off_the_web() -> void:
 	_check(SoundPlayer._needs_no_unlock() == not OS.has_feature("web"), "only the web build locks sound")
+
+
+## Ricardo, 2026-11-07: the menu music gave players a jump scare, and even 5%
+## of the old scale was "medium low". The defaults must be quieter than that,
+## the sliders follow loudness (half a slider is about -12 dB), and the music
+## sits well under the effects at equal settings.
+func test_volumes_start_quiet() -> void:
+	var old_five_percent := linear_to_db(0.05) - 2.0
+	var music_default := SoundPlayer.slider_db(SoundPlayer.DEFAULT_MUSIC, SoundPlayer.MUSIC_TRIM_DB) \
+		+ SoundPlayer.slider_db(SoundPlayer.DEFAULT_MASTER)
+	_check(SoundPlayer.DEFAULT_MUSIC > 0.0, "music is on by default")
+	_check(music_default < old_five_percent, "default music %.1f dB is under the old 5%% (%.1f dB)" % [music_default, old_five_percent])
+	_check(absf(SoundPlayer.slider_db(0.5) + 12.04) < 0.1, "half a slider is -12 dB")
+	_check(SoundPlayer.slider_db(1.0, SoundPlayer.MUSIC_TRIM_DB) <= SoundPlayer.slider_db(SoundPlayer.DEFAULT_SFX) - 8.0,
+		"music at full sits well under the effects' default")
+	_check(SoundPlayer.FIRST_FADE >= 2.0, "the first track fades in")
+	var layout := FileAccess.get_file_as_string("res://scripts/game/audio_settings.gd")
+	_check(layout.contains("set_master_volume"), "Settings has a Master slider")
+
+
+## Every sound a scene asks for by name is in the bank (it has no fallback:
+## a missing name plays nothing).
+func test_scenes_play_only_bank_sounds() -> void:
+	var re := RegEx.create_from_string("SoundPlayer\\.sfx\\(&\"([a-z0-9_]+)\"")
+	var dir := DirAccess.open("res://scripts/game")
+	for file in dir.get_files():
+		if not file.ends_with(".gd"):
+			continue
+		var text := FileAccess.get_file_as_string("res://scripts/game/" + file)
+		for m in re.search_all(text):
+			_check(_bank.has(StringName(m.get_string(1))), "%s plays %s, which is not in the bank" % [file, m.get_string(1)])
 
 
 ## The Music and SFX buses are in the project's bus layout. The web build

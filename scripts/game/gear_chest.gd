@@ -1217,7 +1217,7 @@ func _book_equip(a: ActionData, p: FighterStats) -> void:
 	if a.is_special:
 		_book_last = k
 	roster.save()
-	SoundPlayer.sfx(&"ui_confirm")
+	SoundPlayer.sfx(&"ui_select")
 	_refresh(false)
 
 

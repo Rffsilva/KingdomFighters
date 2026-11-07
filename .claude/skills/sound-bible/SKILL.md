@@ -64,8 +64,8 @@ Measured by `tools/sound_audit.py`; full table in `/mnt/project-files/sound-revi
 - **Cries are square waves**: human pain is a pulse wave at A4, goblins a pulse screech at E5 with a 28 Hz wobble.
 - **No wind up cues**: attack sounds start on the first active frame, so a boss's long startup is silent.
 - **Music**: 13 tracks, loops of 35 to 70 s. Courtyard in G major and the Scrapmoor in D mixolydian; 9 of 13 lead with flute, bells, steel, supersaw or electric piano; 9 of 13 have their lead above E5 (Scrapmoor, Crypt, Graveyard on A5 with tops up to F#6); the training track is house, the battle track breakbeat rock, the arena 165 bpm.
-- **Volume**: music starts muted (0%) because 25% gave a jump scare; there is no Master slider; music plays at the slider's level minus `MUSIC_TRIM_DB` (2 dB) at -14.7 LUFS, which is loud.
-- **Silent**: no ambience anywhere; the loot summary, quests, Skill book, Weapon Master, Quartermaster, bounty board, field bosses, Skrabba and the tombstone have no sounds of their own; `ui_back` and `ui_start` are never played, `ui_confirm` is played but not in the bank.
+- **Volume (fixed 2026-11-07)**: a Master slider; sliders follow loudness (`VOLUME_CURVE` 2: half is -12 dB); music 10 dB under the effects (`MUSIC_TRIM_DB`), on by default at 30% (about -31 dB with the Master at 80%), the first track fading in over 4 s. Keep new defaults at or under that level; `test_volumes_start_quiet` checks it.
+- **Silent**: no ambience anywhere; the loot summary, quests, Skill book, Weapon Master, Quartermaster, bounty board, field bosses, Skrabba and the tombstone have no sounds of their own; `ui_back` and `ui_start` are never played.
 
 ## Checklist for any new sound or track
 1. Read this skill and [create-sound](../create-sound/SKILL.md).

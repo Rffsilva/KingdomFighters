@@ -1,10 +1,12 @@
 class_name AudioSettings
 extends VBoxContainer
-## The Audio tab of the Settings screen: the Music and Sound effects volume
-## sliders (saved by the GameSound autoload) and the button to the sound test.
+## The Audio tab of the Settings screen: the Master, Music and Sound effects
+## volume sliders (saved by the GameSound autoload) and the button to the
+## sound test.
 
 signal sound_test_requested
 
+var master_slider: HSlider
 var music_slider: HSlider
 var sfx_slider: HSlider
 var test_button: Button
@@ -13,10 +15,12 @@ var test_button: Button
 func _ready() -> void:
 	add_theme_constant_override("separation", 6)
 	var player := SoundPlayer.instance()
+	master_slider = _row("Master", player.master_volume if player else SoundPlayer.DEFAULT_MASTER,
+		func(v): _apply(&"master", v))
 	music_slider = _row("Music", player.music_volume if player else SoundPlayer.DEFAULT_MUSIC,
-		func(v): _apply(true, v))
+		func(v): _apply(&"music", v))
 	sfx_slider = _row("Sound effects", player.sfx_volume if player else SoundPlayer.DEFAULT_SFX,
-		func(v): _apply(false, v))
+		func(v): _apply(&"sfx", v))
 	test_button = Button.new()
 	test_button.text = "Sound gallery"
 	test_button.pressed.connect(sound_test_requested.emit)
@@ -53,11 +57,14 @@ func _row(label_text: String, value: float, on_change: Callable) -> HSlider:
 	return slider
 
 
-func _apply(music: bool, v: float) -> void:
+func _apply(which: StringName, v: float) -> void:
 	var player := SoundPlayer.instance()
 	if player == null:
 		return
-	if music:
-		player.set_music_volume(v)
-	else:
-		player.set_sfx_volume(v)
+	match which:
+		&"master":
+			player.set_master_volume(v)
+		&"music":
+			player.set_music_volume(v)
+		_:
+			player.set_sfx_volume(v)

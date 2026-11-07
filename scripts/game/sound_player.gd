@@ -36,12 +36,27 @@ const TRACKS := {
 }
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
-## Music's own level relative to its volume setting, so it sits under the
-## effects at equal settings.
-const MUSIC_TRIM_DB := -2.0
-## Music starts muted (2026-11-01); the Settings slider turns it on.
-const DEFAULT_MUSIC := 0.0
-const DEFAULT_SFX := 0.8
+## Music's own level relative to its volume setting, so it sits well under the
+## effects at equal settings (2026-11-07: players got a jump scare from the
+## menu music; Ricardo found even 5% of the old scale "medium low").
+const MUSIC_TRIM_DB := -10.0
+## Sliders follow loudness, not amplitude: the gain is the slider's value to
+## this power (2: half the slider is -12 dB, a quarter -24 dB), so the low end
+## of a slider is really quiet instead of most of its range being loud.
+const VOLUME_CURVE := 2.0
+## Defaults (2026-11-07): music on but quiet (30%: -21 dB, then the trim),
+## sound effects and the Master near the old effects level.
+const DEFAULT_MASTER := 0.8
+const DEFAULT_MUSIC := 0.3
+const DEFAULT_SFX := 0.9
+## Seconds the first track of a session fades in over, so the first menu
+## press never starts music at full level.
+const FIRST_FADE := 4.0
+## The settings file's version: 2 is the loudness curve and the Master slider.
+## A file from before keeps its effects level; its music, muted by the old
+## default (0%), is moved to the new quiet default.
+const SETTINGS_VERSION := 2
+const MASTER_BUS := &"Master"
 ## Most semitones a run of coin pickups climbs.
 const COIN_STREAK_MAX := 12
 ## The same sound isn't started twice within this many milliseconds.
@@ -51,6 +66,7 @@ const REPEAT_MSEC := 30
 const NEW_NODE_FRAMES := 4
 
 var bank: SoundBank
+var master_volume := DEFAULT_MASTER
 var music_volume := DEFAULT_MUSIC
 var sfx_volume := DEFAULT_SFX
 var current_music := &""
@@ -163,6 +179,9 @@ func play_music(track: StringName, fade := 0.5) -> void:
 		stop_music(fade)
 		return
 	stream.loop = true
+	# The first track of a session comes in slowly.
+	if not _music.playing and not _fading.playing:
+		fade = maxf(fade, FIRST_FADE)
 	# The track playing fades out under the new one.
 	if _tween:
 		_tween.kill()
@@ -207,6 +226,12 @@ func duck_music(seconds: float, to_db := -14.0) -> void:
 	_tween.tween_property(_music, "volume_db", 0.0, 0.8)
 
 
+func set_master_volume(v: float) -> void:
+	master_volume = clampf(v, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+
 func set_music_volume(v: float) -> void:
 	music_volume = clampf(v, 0.0, 1.0)
 	_apply_volumes()
@@ -220,8 +245,14 @@ func set_sfx_volume(v: float) -> void:
 
 
 func _apply_volumes() -> void:
+	_set_bus(MASTER_BUS, master_volume, 0.0)
 	_set_bus(MUSIC_BUS, music_volume, MUSIC_TRIM_DB)
 	_set_bus(SFX_BUS, sfx_volume, 0.0)
+
+
+## The bus level in dB for a slider value (0..1) and a trim.
+static func slider_db(v: float, trim_db := 0.0) -> float:
+	return linear_to_db(pow(maxf(v, 0.001), VOLUME_CURVE)) + trim_db
 
 
 func _set_bus(bus: StringName, v: float, trim_db: float) -> void:
@@ -229,7 +260,7 @@ func _set_bus(bus: StringName, v: float, trim_db: float) -> void:
 	if idx < 0:
 		return
 	AudioServer.set_bus_mute(idx, v <= 0.001)
-	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(v, 0.001)) + trim_db)
+	AudioServer.set_bus_volume_db(idx, slider_db(v, trim_db))
 
 
 ## The Music and SFX buses come from default_bus_layout.tres. A bus added here
@@ -266,12 +297,17 @@ func _free_player() -> AudioStreamPlayer:
 func _load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE_PATH) == OK:
+		master_volume = clampf(float(cfg.get_value("audio", "master", DEFAULT_MASTER)), 0.0, 1.0)
 		music_volume = clampf(float(cfg.get_value("audio", "music", DEFAULT_MUSIC)), 0.0, 1.0)
 		sfx_volume = clampf(float(cfg.get_value("audio", "sfx", DEFAULT_SFX)), 0.0, 1.0)
+		if int(cfg.get_value("audio", "version", 1)) < SETTINGS_VERSION and music_volume <= 0.001:
+			music_volume = DEFAULT_MUSIC
 
 
 func _save_settings() -> void:
 	var cfg := ConfigFile.new()
+	cfg.set_value("audio", "version", SETTINGS_VERSION)
+	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.save(SAVE_PATH)
