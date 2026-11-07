@@ -558,3 +558,88 @@ def cave_mouth():
                                            (52.0, 2.0, 6.0, 14.0, 10.0))):
         m += sphere((x, y, z), (rx, 14.0, rz), 6, 3, WHITE if k % 2 == 0 else "#d0d0d4", phase=k * 0.37)
     return m
+
+
+# --- The orcs' siege and drum models (Gor'Thak's catapults, Urzha's war drums), fixed colors ---
+
+HIDE = "#b9936a"
+HIDE_DARK = "#8c6a48"
+ROPE = "#c9b48a"
+BONE = "#ece4d0"
+RUST = "#8a4a2c"
+STONE_GREY = "#8d8f98"
+
+
+def _disc_y(cx, cy, cz, rad, thick, color, n=10):
+    """A disc whose axis runs along y (a wheel, seen from the side)."""
+    a = [(cx + rad * math.cos(2 * math.pi * k / n), cy, cz + rad * math.sin(2 * math.pi * k / n)) for k in range(n)]
+    return loft([a, [(p[0], p[1] + thick, p[2]) for p in a]], color)
+
+
+def orc_catapult(wind=0.0):
+    """A siege arm on a timber frame: two rails on four spoked wheels, an A frame
+    holding the arm's pivot, the arm with a bucket and a stone. `wind` 0 to 1 swings
+    the arm from upright (loaded and cocked) to thrown forward. The origin is the
+    middle of the base on the ground."""
+    m = Mesh()
+    wood, dark = WOOD, "#6a4e30"
+    for y in (-11.0, 11.0):
+        m += box((0, y, 15.0), (84.0, 6.0, 6.0), wood)
+        m += box((0, y, 10.0), (60.0, 5.0, 3.0), dark)
+    for x in (-30.0, 30.0):
+        m += box((x, 0, 15.0), (6.0, 30.0, 6.0), dark)
+        m += tube([(x, -16.0, 11.0), (x, 16.0, 11.0)], [1.6, 1.6], 4, IRON)
+        for y in (-16.0, 16.0):
+            m += _disc_y(x, y - 1.5, 11.0, 11.0, 3.0, dark)
+            m += _disc_y(x, y - 2.0, 11.0, 3.4, 4.0, IRON, 6)
+    # The A frame.
+    pivot = (-4.0, 0.0, 44.0)
+    for y in (-10.0, 10.0):
+        m += tube([(-26.0, y, 17.0), (pivot[0], y, pivot[2]), (22.0, y, 17.0)], [3.0, 2.6, 3.0], 5, wood)
+    m += tube([(pivot[0], -14.0, pivot[2]), (pivot[0], 14.0, pivot[2])], [2.2, 2.2], 5, IRON)
+    # The arm: from nearly upright to forward and low.
+    a = math.radians(104.0 - 84.0 * wind)
+    ln = 52.0
+    tip = (pivot[0] + ln * math.cos(a), 0.0, pivot[2] + ln * math.sin(a))
+    tail = (pivot[0] - 16.0 * math.cos(a), 0.0, pivot[2] - 16.0 * math.sin(a))
+    m += tube([tail, pivot, tip], [3.6, 3.8, 3.0], 5, wood)
+    m += box((tail[0], 0.0, tail[2] - 4.0), (14.0, 12.0, 12.0), STONE_GREY)
+    m += box((tip[0], 0.0, tip[2] + 1.0), (12.0, 12.0, 4.0), dark)
+    m += sphere((tip[0], 0.0, tip[2] + 7.0), 6.0, 6, 3, STONE_GREY)
+    m += tube([(tail[0], 0.0, tail[2]), (-30.0, 0.0, 22.0)], [0.9, 0.9], 4, ROPE)
+    return m
+
+
+def war_drum(broken=False):
+    """Urzha's war drum: a barrel of staves under a stretched hide, bone studs and iron
+    bands, on three timber legs; broken, it lies on its side with the hide torn and a
+    stick snapped beside it. The origin is the foot, in the middle."""
+    m = Mesh()
+    wood, dark = WOOD, "#6a4e30"
+    if not broken:
+        for k in range(3):
+            a = 2 * math.pi * k / 3 + 0.5
+            m += tube([(24.0 * math.cos(a), 24.0 * math.sin(a) * 0.5, 1.0), (14.0 * math.cos(a), 14.0 * math.sin(a) * 0.5, 14.0)],
+                      [2.6, 2.2], 4, dark)
+        m += column([(12.0, 22.0, 22.0), (22.0, 27.0, 27.0), (32.0, 22.0, 22.0)], 10, wood)
+        for z, r in ((15.0, 24.5), (29.0, 24.5)):
+            m += column([(z - 1.2, r, r), (z + 1.2, r, r)], 10, IRON)
+        m += column([(32.0, 22.6, 22.6), (33.6, 22.6, 22.6)], 10, HIDE)
+        for k in range(10):
+            a = 2 * math.pi * k / 10
+            m += box((22.0 * math.cos(a), 22.0 * math.sin(a) * 0.9, 34.0), (3.0, 3.0, 3.0), BONE)
+        # Two sticks resting on the head.
+        m += tube([(-10.0, 4.0, 36.0), (-26.0, 12.0, 44.0)], [1.4, 1.8], 4, BONE)
+        m += tube([(6.0, -2.0, 36.0), (20.0, -10.0, 46.0)], [1.4, 1.8], 4, BONE)
+    else:
+        # Stove in: one leg gone so it leans, the head torn through to a dark hollow, a scrap of hide and the sticks on the ground.
+        m += tube([(24.0, 12.0, 1.0), (14.0, 7.0, 12.0)], [2.6, 2.2], 4, dark)
+        m += tube([(-22.0, 10.0, 1.0), (-14.0, 6.0, 10.0)], [2.6, 2.2], 4, dark)
+        m += column([(6.0, 22.0, 22.0), (16.0, 27.0, 27.0), (24.0, 23.0, 23.0)], 10, wood)
+        m += column([(9.0, 24.5, 24.5), (11.0, 24.5, 24.5)], 10, IRON)
+        m += column([(24.0, 22.0, 22.0), (20.0, 19.0, 19.0)], 10, "#2a2420")
+        m += box((-16.0, 18.0, 25.0), (14.0, 3.0, 6.0), HIDE_DARK, top_scale=(0.6, 1.0))
+        m += box((14.0, -20.0, 3.0), (18.0, 12.0, 3.0), HIDE)
+        m += tube([(10.0, 24.0, 3.0), (32.0, 30.0, 5.0)], [1.8, 1.4], 4, BONE)
+        m += tube([(-30.0, 24.0, 3.0), (-12.0, 30.0, 5.0)], [1.4, 1.2], 4, BONE)
+    return m

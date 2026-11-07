@@ -43,6 +43,9 @@ const PROP_ANCHORS := {
 	# The Scrapmoor's landmarks (director pass 2026-11-06).
 	"prop_boulder_0": Vector2(22.0, 24.0), "prop_boulder_1": Vector2(18.0, 20.0), "prop_stake_post": Vector2(8.0, 62.0),
 	"prop_junk_heap": Vector2(32.0, 38.0), "prop_cave_mouth": Vector2(75.0, 70.0),
+	# The orcs' siege arm in four poses, and the war drum standing and stove in (OrcYards).
+	"prop_catapult_0": Vector2(60.0, 112.0), "prop_catapult_1": Vector2(60.0, 112.0), "prop_catapult_2": Vector2(60.0, 112.0),
+	"prop_catapult_3": Vector2(60.0, 112.0), "prop_war_drum": Vector2(39.0, 54.0), "prop_war_drum_broken": Vector2(45.0, 54.0),
 }
 ## The packed earth tiles (earth_0..1), drawn like the paving stones.
 const EARTHS := 2

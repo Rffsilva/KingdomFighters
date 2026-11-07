@@ -1194,6 +1194,10 @@ func _resolve_hits() -> void:
 			# A guarding action (a boss's shield wall) takes a cut of the damage,
 			# keeps going, never flinches. Seen and heard as a block.
 			var cut: int = t.action.guard_cut_percent
+			if r.melee and _line_break_ready(f, t):
+				# Line Breaker: the hit goes through a shield wall whole.
+				cut = 0
+				_line_broken(f, r.attacker, t)
 			var through := after_defense_milli(r.damage_milli, t) * (100 - cut) / 100
 			if through > 0:
 				_take_damage(t, through, true)
@@ -1218,6 +1222,17 @@ func _resolve_hits() -> void:
 			t.guard_cancel_ticks = block.guard_cancel_frames
 			if flinches:
 				_push(t, r.facing, a)
+			if r.melee and _line_break_ready(f, t):
+				# Line Breaker: part of the hit comes through, the block stays broken for a moment (no guard to
+				# come back to, no counter), and the guard cannot be raised until the stun is over.
+				_line_broken(f, r.attacker, t)
+				var chip := after_defense_milli(r.damage_milli, t) * Uniques.value(f.stats, Uniques.LINE_BREAK, 0) / 100
+				if chip > 0:
+					_take_damage(t, chip, true)
+				t.stun_ticks += Uniques.value(f.stats, Uniques.LINE_BREAK, 1) * TICKS_PER_SECOND / 10
+				t.block_resume = null
+				t.guard_cancel_ticks = 0
+				_check_ko(t, r.target)
 			var blocked := _event(r)
 			blocked["defense"] = block.id if block else &""
 			events.append(blocked)
@@ -1632,6 +1647,17 @@ func _death_knell(f: FighterState, t: FighterState) -> void:
 	events.append({"type": "death_knell", "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.DEATH_KNELL, 0)})
 
 
+## Gor'Thak's Line Breaker: the wearer's melee hit on a guard (a block, or a boss's shield wall) breaks it, once
+## every `value 2` seconds. Nothing here moves the defender; a boss with a shield wall takes the hit whole.
+func _line_break_ready(f: FighterState, t: FighterState) -> bool:
+	return f.unique_mask & Uniques.bit(Uniques.LINE_BREAK) != 0 and f.breaker_rest_ticks <= 0 and hostile(f, t) and f != t
+
+
+func _line_broken(f: FighterState, index: int, t: FighterState) -> void:
+	f.breaker_rest_ticks = Uniques.value(f.stats, Uniques.LINE_BREAK, 2) * TICKS_PER_SECOND
+	events.append({"type": "line_break", "attacker": index, "pos": t.pos})
+
+
 ## Forgelord's Hammer and Warden's Chainhook, after a hit of the wearer `f` on `t` with `a`.
 func _heat_and_hook(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
 	var w := weapon_of(f)
@@ -1912,6 +1938,10 @@ func _apply_uniques() -> void:
 			f.dive_rest_ticks -= 1
 		if f.veil_rest_ticks > 0:
 			f.veil_rest_ticks -= 1
+
+
+		if f.breaker_rest_ticks > 0:
+			f.breaker_rest_ticks -= 1
 		if f.unique_mask & Uniques.bit(Uniques.STAND_GROUND):
 			f.still_ticks = mini(f.still_ticks + 1, 6000) if f.status == FighterState.Status.FREE and f.pos == f.still_pos else 0
 			f.still_pos = f.pos

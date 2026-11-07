@@ -119,17 +119,11 @@ func _drum_air(canvas: CanvasItem, f: OrcBoss) -> void:
 			continue
 		p._shadow(canvas, s, 34.0)
 		if d.up:
-			var beat := maxf(0.0, 1.0 - float((f.tick - 0) % 60) / 60.0) * (0.0 if f.stacks == 0 else 1.0)
-			p._ellipse(canvas, s + Vector2(0, -22), 34.0 + 3.0 * beat, 16.0 + 3.0 * beat, c.call(&"hide_dark"))
-			p._box(canvas, s + Vector2(0, -2), 64.0, 26.0, 22.0, c.call(&"hide"), c.call(&"bone"))
-			for j in 5:
-				var x := -26.0 + j * 13.0
-				canvas.draw_line(s + Vector2(x, -22), s + Vector2(x + 4, -4), c.call(&"rust"), 2.0)
+			TerrainArt.draw_prop(canvas, "prop_war_drum", s, Color.WHITE, Vector2.ONE * 0.9, false)
 			for h in int(d.hits):
-				canvas.draw_circle(s + Vector2(-12 + h * 12.0, -44), 4.0, c.call(&"flame_red"))
+				canvas.draw_circle(s + Vector2(-12 + h * 12.0, -62), 4.0, c.call(&"flame_red"))
 		else:
-			p._ellipse(canvas, s, 34.0, 12.0, Color(c.call(&"ink"), 0.6), false)
-			canvas.draw_line(s + Vector2(-26, -4), s + Vector2(24, 6), c.call(&"hide_dark"), 5.0)
+			TerrainArt.draw_prop(canvas, "prop_war_drum_broken", s, Color.WHITE, Vector2.ONE * 0.8, false)
 	# The chant: a pip for each beat above her.
 	var u := _s(f._px(f.boss))
 	if f.stacks > 0 and p._vis(u, 200.0):
@@ -264,15 +258,9 @@ func god_air(canvas: CanvasItem, fight: GorthakFight) -> void:
 
 
 func _catapult(canvas: CanvasItem, s: Vector2, fight: GorthakFight, fm: Dictionary) -> void:
-	var c: Callable = p.c
 	if not p._vis(s, 160.0):
 		return
 	p._shadow(canvas, s, 44.0)
 	var wind := clampf(1.0 - float(fm.timer) / float(GorthakFight.CATAPULT_TELEGRAPH), 0.0, 1.0)
-	p._box(canvas, s, 80.0, 30.0, 22.0, c.call(&"wood"), c.call(&"wood_dark"))
-	for sx in [-30.0, 30.0]:
-		p._ellipse(canvas, s + Vector2(sx, 2.0), 13.0, 13.0, c.call(&"wood_dark"))
-	var arm := Vector2(-6.0 + 52.0 * wind, -70.0 + 40.0 * wind)
-	canvas.draw_line(s + Vector2(0, -22), s + arm, c.call(&"wood"), 7.0)
-	canvas.draw_circle(s + arm, 10.0, c.call(&"rust"))
-	canvas.draw_circle(s + arm + Vector2(0, -8), 7.0, c.call(&"stone"))
+	var pose := clampi(int(wind * 3.99), 0, 3)
+	TerrainArt.draw_prop(canvas, "prop_catapult_%d" % pose, s, Color.WHITE, Vector2.ONE * 0.75, false)

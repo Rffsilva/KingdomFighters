@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_checkpoints()
 	_test_win()
 	_test_determinism()
+	_test_chest()
 	if _failures.is_empty():
 		print("test_gorthak: all passed")
 		quit(0)
@@ -239,3 +240,21 @@ func _test_determinism() -> void:
 	_tick(a, 600)
 	_tick(b, 600)
 	_check(a.runner.checksum() == b.runner.checksum(), "two runs agree")
+
+
+## Gor'Thak's chest rolls his unique, the Red Maw Gauntlets, about one chest in ten, surely after enough misses.
+func _test_chest() -> void:
+	var config: ChestConfig = load("res://data/loot/chest_config.tres")
+	var pool: GearPool = load("res://data/loot/gear_pool.tres")
+	var dropped := 0
+	for seed_value in 200:
+		var loot := WorldLoot.god_chest(ARENA, config, pool, 14, &"monk", seed_value, null, 0)
+		_check(loot.unique_boss == &"orc_gorthak", "the chest says whose unique it rolled for")
+		if loot.unique_dropped:
+			dropped += 1
+			var found := false
+			for piece in loot.gear:
+				found = found or piece.item.unique_id == &"red_maw_gauntlets"
+			_check(found, "a dropped unique is the Red Maw Gauntlets")
+	_check(dropped > 5 and dropped < 60, "about one in ten chests drops it (%d of 200)" % dropped)
+	_check(WorldLoot.god_chest(ARENA, config, pool, 14, &"monk", 3, null, 100).unique_dropped, "after enough kills without it, it drops")

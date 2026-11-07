@@ -47,6 +47,7 @@ func _init() -> void:
 	_test_collect()
 	_test_black_veil()
 	_test_barrowfields()
+	_test_line_break()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -105,7 +106,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 29, "the dungeon bosses, the gods and every field boss have uniques in the table")
+	_check(t.uniques.size() == 30, "the dungeon bosses, the gods and every field boss have uniques in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -780,3 +781,44 @@ func _test_barrowfields() -> void:
 	sim4._unique_kill(m4, 0, sim4.fighters[1], 0)
 	var s := sim4.fighters[2]
 	_check(s.status_effect != null and s.status_effect.id == &"slowed", "Death Knell: a neighbour of the fallen is slowed")
+
+
+## Gor'Thak's Line Breaker: a block is broken by the wearer's melee hit (a share of it comes through, a longer stun,
+## no guard to come back to), then it rests; without the unique a block holds.
+func _test_line_break() -> void:
+	var shield: WeaponData = load("res://data/weapons/round_shield/round_shield.tres")
+	var results: Array = []
+	for worn in [false, true]:
+		var sim := _sim(null, null, 0)
+		var guard: FighterStats = PLAYER.duplicate()
+		guard.team = 2
+		guard.max_health = 2000
+		guard.off_hand = shield
+		sim.add_fighter(guard, Vector2i(70, 0), 0)
+		_wear(sim, "gloves", &"red_maw_gauntlets")
+		if not worn:
+			sim.fighters[0].stats.gloves = null
+			sim.fighters[0].unique_mask = 0
+		var me := sim.fighters[0]
+		var foe := sim.fighters[1]
+		foe.health_milli = foe.max_health() * 1000
+		foe.pos = me.pos + Vector2i(70, 0) * CombatSim.UNITS_PER_PX
+		foe.facing = Facing.from_offset(-1, 0)
+		me.facing = Facing.from_offset(1, 0)
+		var broke := false
+		var hp := foe.health_milli
+		var low := hp
+		for k in 90:
+			var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+			inputs[1].defense = true
+			inputs[1].defense_held = true
+			inputs[0].normal = k % 30 == 5
+			sim.step(inputs)
+			low = mini(low, foe.health_milli - foe.stagger_milli - foe.barrier_milli)
+			for e in sim.events:
+				broke = broke or e.get("type", "") == "line_break"
+		results.append({"broke": broke, "lost": hp - low, "rest": me.breaker_rest_ticks})
+	_check(not results[0].broke and results[0].lost == 0, "without Line Breaker a block holds")
+	_check(results[1].broke, "with Line Breaker a blocked hit breaks the guard")
+	_check(results[1].lost > 0, "and part of the hit comes through")
+	_check(results[1].rest > 0, "and the breaker rests")
