@@ -1,0 +1,46 @@
+---
+name: sound-audit
+description: Runs tools/sound_audit.py on Kingdom Fighters' sound - per effect the brightness, body (the low end small speakers play), sub, pitch, rising contour, attack and crest; per music track the key, dark and bright scale degrees, the lead's register and voices; per recipe how much is chip voices - and reads the flags against the sound bible. Also makes audition files (A then B) to listen to on a phone. Use before calling any sound or music change done, to compare two banks, and at the start of a sound review.
+---
+
+# Sound audit
+
+Nobody in the cloud can listen, and Ricardo listens on his own time. The audit puts the sound bible's rules ([sound-bible](../sound-bible/SKILL.md)) in numbers, so a change can be checked before he hears it and a before and after can be compared. Numbers are guides, never the verdict: a sound can pass every flag and still sound like a toy.
+
+## Effects
+```
+python3 tools/sound_audit.py sfx [--all] [--json out.json]   # flagged sounds (every sound with --all)
+python3 tools/sound_audit.py families                         # each family's medians, brightest first
+python3 tools/sound_audit.py recipes                          # chip share of each recipe in sfx_lib.py
+python3 tools/sound_audit.py check                            # exit 1 if an impact sound is flagged
+python3 tools/sound_audit.py diff before.json after.json
+```
+Columns: `cent` (spectral centroid, Hz), `sub` (energy under 100 Hz), `body` (120 to 600 Hz: the punch a laptop or phone can play), `high` (over 2.5 kHz), `pitch` (median of the tonal part, 0 for noise), `rise` (semitones from the first third to the last), `atk` (ms to 90% of the peak), `crest` (peak over RMS, dB).
+
+Flags (thresholds at the top of the script):
+- **NOBODY**: an impact (hits, blocks, parries, KO, strikes, areas, cries, heavy swings) with body under 0.25. The main "low impact" complaint. Heavy tiers should have more body than light ones.
+- **HIGH**: an impact with its centroid over 1.8 kHz.
+- **SOFT**: a hit, block, parry, strike or KO slower than 12 ms to its peak.
+- **SQUEAK**: a tonal sound pitched over 700 Hz.
+- **CHEERY**: a sound whose pitch rises more than 3 semitones (menus and rewards excepted).
+
+`recipes` counts calls to chip voices (`pulse`, `blip`, `arp_up`, `bitcrush`, `_melody`) against the others in each function of `tools/audio/sfx_lib.py`. The direction's target is 0 in anything physical.
+
+Baseline 2026-11-07: 64 of 211 sounds flagged (NOBODY 52, SQUEAK 17, HIGH 12, SOFT 3, CHEERY 3); impact medians body 0.26, sub 0.28; chip voices 38% of all voice calls. JSON in `/mnt/project-files/sound-review/2026-11-07/`.
+
+## Music
+```
+python3 tools/sound_audit.py music [--json out.json]
+python3 tools/audio/music_stats.py            # loudness, loudness range, peak, stereo, loop seam
+```
+Per track: bpm, key (from `music_lib.py`'s docstring table: keep it true when a track changes key), the lead's share of dark degrees (minor 2nd, minor 3rd, tritone, minor 6th) and bright ones (major 3rd, 6th, 7th), the lead's median and top note, the share of melody notes at C6 or over, the lead voices, the centroid and sub share of the rendered .ogg. Flags: **BRIGHTKEY** (major, mixolydian or lydian, or more bright degrees than dark), **SHRILL** (lead median over E5), **BRIGHTLEAD** (led by flute, bell, steel, electric piano, supersaw, plucks, square). Loop seams over 0.1 in `music_stats.py` may click.
+
+## Listening files
+```
+python3 tools/sound_audit.py audition out.mp3 --names "hit_blunt_*,ko,parry_perfect"
+python3 tools/sound_audit.py audition out.mp3 --names "hit_*" --bank before.bank --bank audio/sfx.bank
+```
+Plays each sound (a trailing `*` takes every sound with that prefix) from each bank in turn, A then B, with a gap, and writes the order next to it (`out.txt`). Put it in `/mnt/project-files/sound-review/...` and attach it to the reply: Ricardo plays it on his phone. Keep a copy of the old bank before regenerating (`cp audio/sfx.bank /tmp/.../before.bank`). For music, attach the .ogg itself or a 60 second excerpt (`ffmpeg -t 60`).
+
+## Reading the results
+Write the numbers next to the listening file, never instead of it. Say which flags went away and which family's medians moved toward the bible's rules (body up, centroid and pitch down, no rises on harm, chip share down). A new flag is a bug unless the reply explains why the rule doesn't fit that sound.

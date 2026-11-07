@@ -340,6 +340,7 @@ These **mirror** the rest of the game; they are the most common thing forgotten.
 - A new element / shape / race → recipes in `tools/audio/sfx_lib.py` / `sfx32.py` first, `voiced_races` in the sound map for races `[T test_sound]`.
 - A new music track / theme → `music_lib.py`, `python3 tools/gen_audio.py --music <track>`, tracks are -14.7 LUFS; the dungeon theme or screen that plays it; Settings sliders (Music default 0%, muted) and **Sound test**; `docs/content/sound-list.md` `[gen]`; commit `audio/` (the bank is rewritten as a whole).
 - New event the player should hear (NPC menu, pickup, status, UI step): a sound or a stated reason for silence.
+- Any new or changed sound or track follows the `sound-bible` skill (dark direction, 2026-11-07) and is measured by `tools/sound_audit.py` (flags NOBODY, HIGH, SQUEAK, CHEERY for effects; BRIGHTKEY, SHRILL, BRIGHTLEAD for tracks); `sound_audit.py music` reads each track's key from `music_lib.py`'s docstring table, so keep that table true.
 - **Docs:** `audio.md`.
 
 ---
@@ -369,6 +370,7 @@ A generator **owns** its outputs; fix the source and rerun, never hand-edit the 
 | `gen_weapon_move_motions.py` | the `move_<id>` motions in `art/human/rig.tres` | `gen_weapon_moves.py` `FAMILIES`, the borrowed heavy and Unique motions, `OWN_MOTIONS` |
 | `gen_lowpoly_art.py`, `gen_item_icons.py`, `gen_terrain_art.py`, `gen_familiar_art.py` | `art/…` | models in `tools/lowpoly/` |
 | `gen_audio.py` | `audio/` and `sound-list.md` | `tools/audio/` |
+| `sound_audit.py` | numbers and listening files (nothing committed) | `audio/`, `tools/audio/` |
 | `gen_skills_page.py` | `docs/content/skills-list.html` (the skills Artifact) | any `.claude/skills/*/SKILL.md` |
 
 Diagnostics (read-only): `balance_sim.gd`, `weapon_sim.gd` (+ `weapon_sim_sum.py`), `menu_audit.gd`, `animation_audit.gd`, `hair_audit.py`, `art_shots.gd`, `icon_shots.gd`, `npc_shots.gd`, `dungeon_*`, `server_bench.gd`, `room_probe.gd`, `ws_ping.gd`. Balance tools run **only on request**.
