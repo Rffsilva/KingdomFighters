@@ -16,7 +16,6 @@ boss_music = {
 &"axel": &"ember_axel"
 }
 gate_name = "Throne Gate"
-civilians = false
 decor = {
 &"cook": [[&"soul_cauldron", Vector2i(0, 0)], [&"tent", Vector2i(-160, -100)], [&"fire", Vector2i(100, 70)], [&"brimstone_vent", Vector2i(150, -90)]],
 &"gambling": [[&"contract_pillar", Vector2i(0, 0)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-90, 50)], [&"contract_pillar", Vector2i(-150, -90)]],

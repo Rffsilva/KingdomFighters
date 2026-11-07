@@ -32,6 +32,10 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 18 | Nyssara the Frost Wyrm (Dragon's Roost) | Frost Breath cone (slow), Ice Shards, Winter's Roar twice |
 | 19 | Aurelion (Open World god) | **Sky-Father's Crown** | Helm | **Skyfall.** Your Dodge opens a dive for 2 s: the next Combo or Unique hit lands as a ring of 180 px for 120% of that hit, then it rests 6 s. A boss in the ring takes the damage and is never moved. | Druid |
 | 20 | Zul'Vahar, the Ember Crown (Open World god) | **Gloves of the Ash Contract** | Gloves | **Collect.** Every 6th Combo or Unique hit you land falls due: it lands again on the target for 60% as ash and you mend 3% of your Health. A boss takes the damage and is never moved. | Monk |
+| 21 | Cinderwick the Contractor (Ember Marches field boss) | **Cinderwick's Ledger** | Gloves | **Brand.** Your Combo hits burn the target; a Special that hits a burning enemy deals 60% more. | Wizard |
+| 22 | Lady Brimstone (Ember Marches field boss) | **Lady Brimstone's Veil** | Chest | **Molten Skin.** Whoever hits you in melee catches fire and takes 20% of their own hit back. | Cleric |
+| 23 | the Ashen Magistrate (Ember Marches field boss) | **Magistrate's Ashen Helm** | Helm | **Verdict.** Combo and Unique hits on an enemy under 30% Health deal 60% more. | Crusader |
+| 24 | Forgeborn Axel (Ember Marches field boss) | **Axel's Reforged Greaves** | Pants | **Reforge.** Each Combo or Unique hit hardens your arm (5 stacks), each adding 6% of the hit; a hit you take breaks them. | Gladiator |
 
 ### The overlap, plainly
 

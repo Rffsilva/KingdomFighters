@@ -90,6 +90,18 @@ UNIQUES = [
     ("ash_contract_gloves", "Gloves of the Ash Contract", "demon_zulvahar", "monk", "data/armor/ascended/ascended_gloves.tres",
      "armor", "collect", [6, 60, 3], [F, T, F],
      "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."),
+    ("cinderwicks_ledger", "Cinderwick's Ledger", "demon_cinderwick", "wizard", "data/armor/starweaver/starweaver_gloves.tres",
+     "armor", "brand", [60], [T],
+     "Brand: your Combo hits sear the target with a contract's brand (burning); a Special that hits a burning enemy deals %d%% more."),
+    ("brimstone_veil", "Lady Brimstone's Veil", "demon_brimstone", "cleric", "data/armor/hierophant/hierophant_chest.tres",
+     "armor", "molten", [20], [T],
+     "Molten Skin: whoever hits you in melee catches fire and takes %d%% of their own hit back as scalding lava."),
+    ("magistrates_gavel_helm", "Magistrate's Ashen Helm", "demon_magistrate", "crusader", "data/armor/templar/templar_great_helm.tres",
+     "armor", "verdict", [30, 60], [F, T],
+     "Verdict: your Combo and Unique hits on an enemy under %d%% Health pass sentence and deal %d%% more."),
+    ("axels_reforged_greaves", "Axel's Reforged Greaves", "demon_axel", "gladiator", "data/armor/imperator/imperator_pants.tres",
+     "armor", "reforge", [5, 6], [F, T],
+     "Reforge: every Combo or Unique hit you land hardens your arm (%d stacks at most), each stack adding %d%% of the hit as extra damage. A hit you take breaks the stacks."),
 ]
 
 

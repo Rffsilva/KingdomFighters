@@ -77,25 +77,27 @@ func _add(kind: StringName, pos: Vector2, extra := {}) -> void:
 
 
 func _make_things() -> void:
-	if map.region.theme != &"crypt":
+	var ember := map.region.theme == &"ember_forge"
+	if map.region.theme != &"crypt" and not ember:
 		# The other regions have their own life (the Cinder Spine's: embers, ash and wings passing over, `_weather`).
 		return
-	for i in 36:
+	# The Ember Marches' imps (the goblin figure in the zone's red palette) work the camps; no frogs, flies or crows there.
+	for i in (0 if ember else 36):
 		var p := _spot_on([&"water", &"reeds", &"mud"])
 		if p.is_finite():
 			_add(&"frog", p)
-	for i in 22:
+	for i in (0 if ember else 22):
 		var p := _spot_on([&"water", &"reeds"])
 		if p.is_finite():
 			_add(&"fly", p)
 	for o in map.obstacles:
-		if o.kind in [&"wagon", &"crates"] and things.filter(func(t): return t.kind == &"crow").size() < CROWS_MAX:
+		if not ember and o.kind in [&"wagon", &"crates"] and things.filter(func(t): return t.kind == &"crow").size() < CROWS_MAX:
 			_add(&"crow", Vector2(o.rect.get_center().x, o.rect.position.y + 6))
-	for i in 10:
+	for i in (0 if ember else 10):
 		var p := _spot_on([&"midden", &"mud", &"rocks"])
 		if p.is_finite():
 			_add(&"rat", p)
-	for i in 3:
+	for i in (0 if ember else 3):
 		var p := _spot_on([&"moss"])
 		if p.is_finite():
 			_add(&"chicken", p)
@@ -116,7 +118,7 @@ func _make_things() -> void:
 			&"bomb_shed":
 				_add(&"goblin", Vector2(center) + Vector2(70, 40), {"job": &"fuse", "hide": tent})
 			&"pig_pen":
-				for k in 3:
+				for k in (0 if ember else 3):
 					_add(&"pig", Vector2(center) + Vector2(-60 + k * 55.0, -10 + (k % 2) * 40.0), {"pen": Vector2(center)})
 				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
 	# The outpost's edge: children chasing a hoop, a washer at a tub, a drummer.
