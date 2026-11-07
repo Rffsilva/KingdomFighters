@@ -12,20 +12,13 @@ from synth import note, mix
 
 # --- Room tails: (rule, reverb time, wet amount, tail seconds) ---
 ROOMS = [
-    ("jingle_", 1.0, 0.30, 0.7), ("chest_open", 0.8, 0.28, 0.5), ("gem_", 0.6, 0.25, 0.4),
-    ("super_start", 0.9, 0.30, 0.5), ("ultimate_start", 1.1, 0.32, 0.6), 
-    ("strike_", 0.7, 0.25, 0.35), ("area_", 0.7, 0.22, 0.35),
-    ("gate_", 0.8, 0.25, 0.4), ("heal", 0.5, 0.25, 0.3),
-    ("buff_", 0.5, 0.2, 0.25), 
+    ("jingle_", 1.0, 0.30, 0.7), ("chest_open", 0.8, 0.28, 0.5), ("gem_", 0.6, 0.25, 0.4), ("gate_", 0.8, 0.25, 0.4),
 ]
 
 # --- A low layer under heavy blows: (rule, gain, seconds, start Hz, end Hz) ---
 SUBS = [
-    ("hit_", 0.0, 0, 0, 0),  # the dark hits carry their own weight (dark.py)
+    ("hit_", 0.0, 0, 0, 0),  # the dark sounds carry their own weight (dark.py)
     ("gem_destroyed", 0.5, 0.3, 80, 36),
-    ("super_start", 0.45, 0.35, 80, 36), ("ultimate_start", 0.55, 0.45, 70, 32),
-    ("area_shockwave", 0.5, 0.3, 90, 38), ("area_quake", 0.55, 0.4, 70, 32), ("strike_meteor", 0.5, 0.4, 80, 34),
-    ("strike_pillar", 0.4, 0.3, 90, 40),
 ]
 
 

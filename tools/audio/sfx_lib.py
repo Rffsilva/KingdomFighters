@@ -73,76 +73,16 @@ def arp_up(notes, each, duty=0.5, tau=None, vib=0.0):
     return mix(*out)
 
 
-def whoosh(dur, hi, lo, peak=0.35, rate_curve=1.0):
-    return noise(glide(hi, lo, dur, rate_curve)) * s.swell(dur, peak)
 
-
-# --- Type flavours: the tonal character of each element ------------
-
-def flavor(kind, dur, scale=1.0):
-    """A short layer that makes a hit or a cast sound like `kind`."""
-    d = dur
-    if kind == "blunt":
-        return mix(thump(note("A2") * scale, note("A1"), d), burst(d * 0.6, 3000, 800) * 0.4)
-    if kind == "slash":
-        return mix(burst(d, 12000, 6000, d * 0.3) * 0.6, blip(3200 * scale, 1300, d, 0.125, d * 0.4) * 0.6)
-    if kind == "pierce":
-        return mix(blip(2400 * scale, 700, d * 0.8, 0.25, d * 0.25), burst(d * 0.4, 9000, 4000) * 0.4)
-    if kind == "arcane":
-        notes = [note("E5") * scale, note("B5") * scale, note("G5") * scale, note("E6") * scale]
-        return mix(arp_up(notes, d / 5.0, 0.25, d * 0.4, vib=0.3), blip(note("E3"), note("E4"), d, 0.25) * 0.35)
-    if kind == "holy":
-        return mix(arp_up([note("C6") * scale, note("G6") * scale, note("E7") * scale], d / 4.0, 0.5, d * 0.6),
-                   thump(note("C3"), note("C2"), d * 0.7) * 0.5)
-    if kind == "fire":
-        crackle = burst(d * 1.2, 6000, 1800, d * 0.7) * s.random_gate(d * 1.2, 90, 0.6) * 0.7
-        return mix(crackle, s.lowpass(burst(d, 7000, 900, d * 0.5), 1400) * 1.4, thump(note("D2"), note("D1"), d * 0.8) * 0.6)
-    if kind == "nature":
-        return mix(triangle(glide(520 * scale, 190, d)) * decay(d, d * 0.35),
-                   s.bandpass(burst(d, 6000, 2000), 500, 2500) * 0.6)
-    if kind == "ice":
-        sparkle = [note(n_) * scale for n_ in ("E7", "C7", "G6", "E6", "C6")]
-        return mix(arp_up(sparkle, d / 6.0, 0.125, d * 0.4), s.highpass(burst(d * 0.7, 14000, 8000), 2500) * 0.5)
-    if kind == "sacred":
-        a = note("G5") * scale
-        return mix(arp_up([a, a * 1.5, a * 2], d / 4.0, 0.5, d * 0.7), arp_up([a * 1.007, a * 1.508, a * 2.01], d / 4.0, 0.25, d * 0.7) * 0.6,
-                   thump(note("G2"), note("G1"), d * 0.8) * 0.6)
-    if kind == "lightning":
-        zig = np.repeat(s._rng.uniform(300, 1800, int(d * 40) + 2), int(s.SR / 40))[:s.n_samples(d)]
-        return mix(burst(d, 14000, 5000, d * 0.35) * 0.8, pulse(zig, 0.125) * decay(d, d * 0.4) * 0.5, saw(const(note("A2"), d)) * decay(d, d * 0.3) * 0.4)
-    if kind == "ki":
-        chirp = pulse(glide(note("C4") * scale, note("C5") * scale, d * 0.6, 0.7), 0.5) * adsr(d, 0.01, 0.05, 0.6, 0.3)
-        return mix(chirp * 0.5, pulse(glide(note("G4") * scale, note("G5") * scale, d * 0.6, 0.7), 0.25) * adsr(d, 0.01, 0.05, 0.5, 0.3) * 0.35,
-                   thump(note("C3") * scale, note("C2"), d * 0.8) * 0.6, s.highpass(burst(d * 0.4, 12000, 6000, 0.05), 2000) * 0.4)
-    raise KeyError(kind)
-
-
-# --- Magic weight -------------------------------------------------------
+# --- Magic schools ------------------------------------------------------
 
 MAGIC = ["arcane", "holy", "fire", "nature", "ice", "sacred", "lightning"]
-# The note each school's spells are built on (their low body).
-MAGIC_ROOT = {"arcane": "E2", "holy": "C2", "fire": "D2", "nature": "G2", "ice": "A2", "sacred": "G2", "lightning": "A2"}
 
 
 def _rms(x):
     x = np.asarray(x, dtype=float)
     return float(np.sqrt((x ** 2).mean())) if len(x) else 0.0
 
-
-def weighty(kind, out, dur, amount=1.0, peak=0.8):
-    """Gives a magic sound body and power without making it louder: a
-    detuned low voice, a sub drop and a rumble under the bright layers, then
-    the whole is brought back to the loudness the thin sound had."""
-    root = note(MAGIC_ROOT[kind])
-    d = dur
-    low = mix(pulse(glide(root * 2, root * 1.4, d), 0.25) * adsr(d, 0.01, 0.1, 0.7, 0.3) * 0.5,
-              saw(glide(root * 2.02, root * 1.42, d)) * adsr(d, 0.01, 0.1, 0.6, 0.3) * 0.3,
-              triangle(glide(root, root * 0.5, d * 1.1)) * decay(d * 1.1, d * 0.7) * 0.9,
-              s.lowpass(burst(d * 0.8, 5000, 300, d * 0.4), 700) * 0.7)
-    heavy = s.finish(mix(out, low * amount * 1.6), peak)
-    ref = s.finish(out, peak)
-    heavy = heavy * (_rms(ref) / max(_rms(heavy), 1e-9))
-    return np.clip(heavy, -0.95, 0.95)
 
 
 # --- Impacts (dark, "Grit and dread", 2026-11-07) ----------------------
@@ -274,252 +214,271 @@ def swing(kind, tier):
     return dk.level(x, SWING_DB[tier])
 
 
+# --- Dark element layers (2026-11-07) -----------------------------------
+# What each school of magic (and each kind of thrown thing) sounds like, from
+# the dark blocks: fire roars and crackles, holy and sacred are low choirs
+# (a minor second, a bare fifth) over a cold shimmer or a toll, arcane is a
+# detuned drone with a hiss, nature is creaking wood and leaves, ice is glass
+# and a cold wind, lightning crackles over a low buzz, ki is pressed air.
+
+def _swell(d, at=0.5):
+    tt = dk.t(d) / d
+    return np.where(tt < at, (tt / at) ** 1.5, ((1 - tt) / (1 - at)) ** 1.2)
+
+
+def _choir(roots, d, gain=0.6):
+    sec = max(d, 0.2)
+    out = np.zeros(dk.n(sec + 0.4))
+    for f in roots:
+        v = np.asarray(s32.choir(f, sec, gain))[:len(out)]
+        out[:len(v)] += v
+    return out
+
+
+def element(kind, d):
+    """A dark layer of `kind` lasting about `d` seconds, swelling and dying."""
+    tt = dk.t(d)
+    if kind == "fire":
+        roar = dk.bp(dk.noise(d), 150, 1800) * _swell(d, 0.3) * 2.0
+        crackle = dk.bp(dk.noise(d), 1200, dk.TOP) * (s._rng.random(dk.n(d)) > 0.93) * _swell(d, 0.4) * 3
+        return roar + crackle
+    if kind == "holy":
+        return dk.mix(_choir((146.8, 155.6), d) * 0.5, (dk.resonator(1180, d, ratios=(1.0, 1.41, 2.13, 2.97), taus=(0.4, 0.3, 0.2, 0.1), drop=0.96) * 0.06, 0, 1))
+    if kind == "sacred":
+        return dk.mix(_choir((98.0, 146.8), d) * 0.5, (dk.resonator(196, d + 0.3, drop=0.99) * 0.2, 0, 1))
+    if kind == "arcane":
+        drone = sum(np.sin(2 * np.pi * f * tt + i) for i, f in enumerate((146.8, 155.6, 220.0 * 0.996)))
+        drone = dk.lp(dk.sat(drone * 0.5, 2.0), 900) * _swell(d, 0.45)
+        return drone * 0.7 + dk.bp(dk.noise(d), 600, 2400) * _swell(d, 0.6) * 0.5
+    if kind == "nature":
+        creaks = [(dk.resonator(150 + 30 * i, 0.12, ratios=(1.0, 2.3, 4.1), taus=(0.12, 0.08, 0.05), drop=0.88) * 0.4, i * d / 5, 1) for i in range(4)]
+        leaves = dk.bp(dk.noise(d), 300, 1400) * (0.5 + 0.5 * np.sin(2 * np.pi * 19 * tt)) * _swell(d) * 0.8
+        return dk.mix(leaves, *creaks)
+    if kind == "ice":
+        glass = [(dk.resonator(700 - 60 * i, 0.25, ratios=(1.0, 2.31, 3.89, 5.71), taus=(0.25, 0.18, 0.12, 0.08), drop=0.99) * 0.12, i * d / 5, 1) for i in range(4)]
+        wind = dk.lp(dk.hp(dk.noise(d), 900), 2600) * _swell(d) * 0.6
+        return dk.mix(wind, *glass)
+    if kind == "lightning":
+        zap = dk.lp(dk.bp(dk.noise(d), 500, 2400) * (s._rng.random(dk.n(d)) > 0.9), 2000) * _swell(d, 0.2) * 1.2
+        buzz = dk.lp(np.sign(np.sin(2 * np.pi * 147 * tt)), 900) * _swell(d, 0.3) * 0.4
+        return zap + buzz
+    if kind == "ki":
+        return dk.lp(dk.noise(d), 450) * _swell(d, 0.3) * 1.4 + dk.body(130, 90, d, 1.5, tau=d * 0.5) * 0.3
+    # Thrown steel and stone: air.
+    return dk.swish(d, 1800, 400, 0.4)
+
+
 # --- Projectile launches ----------------------------------------------
 
 def cast(kind):
-    """A projectile leaving: the type's flavour rising out of a puff of air."""
-    d = 0.3
-    rise = whoosh(d, 3000, 9000, 0.7, 0.8) * 0.35 if kind not in ("blunt",) else whoosh(d, 2500, 900, 0.5) * 0.5
-    out = mix(rise, (flavor(kind, d * 0.9, 1.05), 0.03, 0.9))
+    """A projectile leaving: a push of air and the school's dark layer."""
+    d = 0.4 if kind in MAGIC else 0.3
+    x = dk.mix(dk.swish(d * 0.7, 1600, 350, 0.3) * 0.6, (element(kind, d), 0.02, 0.9),
+               (dk.body(150, 90, 0.12, 1.5, tau=0.04) * 0.3, 0, 1))
     if kind in MAGIC:
-        return weighty(kind, out, d * 1.3)
-    return s.finish(out, 0.8)
+        x = dk.room(x, dk.RT * 0.4, dk.WET * 0.6)
+    return dk.level(x, -14.0)
 
 
 def shot(shape):
     if shape == "arrow":
-        d = 0.18
-        out = mix(burst(0.02, 8000, 5000, 0.01) * 1.0, (whoosh(d, 12000, 4000, 0.2) * 0.4, 0.015), blip(note("B3"), note("B2"), 0.12, 0.5, 0.05) * 0.5)
+        twang = dk.mix(dk.body(180, 120, 0.1, 2.0, tau=0.03) * 0.6, (dk.crunch(0.02, 600, 2200, 0.004), 0, 0.7))
+        x = dk.mix(twang, (dk.swish(0.2, 2400, 700, 0.2) * 0.6, 0.01, 1))
     elif shape == "throw":
-        d = 0.16
-        out = mix(whoosh(d, 13000, 5000, 0.3) * 0.7, blip(note("A6"), note("A5"), d * 0.8, 0.125, d * 0.3) * 0.35)
+        x = dk.swish(0.2, 2600, 600, 0.3)
     elif shape == "axe":
-        d = 0.3
-        out = mix(whoosh(d, 6000, 2500, 0.5) * s.gate(d, 22, 0.7), triangle(glide(180, 120, d)) * 0.4 * s.swell(d, 0.4))
+        x = dk.swish(0.32, 1800, 400, 0.5) * (0.55 + 0.45 * np.sin(2 * np.pi * 18 * dk.t(0.32)))
     elif shape == "spin":
-        d = 0.3
-        out = mix(pulse(steps([note("B6"), note("E7"), note("B6"), note("E7"), note("B6"), note("E7")], d / 6), 0.125) * 0.3 * decay(d, d * 0.8),
-                  whoosh(d, 14000, 8000, 0.4) * 0.5)
+        x = dk.mix(dk.swish(0.32, 2200, 600, 0.4) * (0.55 + 0.45 * np.sin(2 * np.pi * 24 * dk.t(0.32))),
+                   (dk.resonator(620, 0.3, drop=0.97) * 0.04, 0, 1))
     elif shape == "spear":
-        d = 0.24
-        out = mix(whoosh(d, 10000, 3500, 0.25) * 0.8, blip(note("G5"), note("G4"), d, 0.25, d * 0.3) * 0.3, thump(note("D3"), note("D2"), 0.12) * 0.5)
+        x = dk.mix(dk.swish(0.26, 2000, 450, 0.25), (dk.thud(0.08, 500) * 0.5, 0, 1))
     elif shape == "chain":
-        d = 0.3
-        links = [(burst(0.025, 12000, 5000, 0.01) * 0.8, i * 0.045 + (0.01 if i % 2 else 0)) for i in range(6)]
-        out = mix(whoosh(d, 8000, 3000, 0.4) * 0.4, *links, blip(note("G2"), note("G3"), 0.2, 0.25, 0.1) * 0.3)
+        links = [(dk.resonator(560 + 40 * (i % 3), 0.06, drop=0.99) * 0.15, i * 0.045 + (0.01 if i % 2 else 0), 1) for i in range(6)]
+        x = dk.mix(dk.swish(0.32, 1600, 400, 0.4) * 0.6, *links)
     elif shape == "boulder":
-        d = 0.32
-        out = mix(thump(note("D2"), note("D1"), d) * 1.0, whoosh(d, 3000, 700, 0.5) * 0.7, burst(0.1, 2500, 800) * 0.6)
+        x = dk.mix(dk.body(140, 60, 0.35, tau=0.15), (dk.rumble(0.4), 0, 0.8), (dk.swish(0.35, 900, 200, 0.5) * 0.7, 0, 1))
     elif shape == "beam":
-        d = 0.42
-        out = mix(pulse(glide(note("A3"), note("A5"), d, 0.7), 0.5) * adsr(d, 0.02, 0.1, 0.6, 0.15) * 0.5,
-                  pulse(glide(note("A3") * 1.005, note("A5") * 1.005, d, 0.7), 0.25) * adsr(d, 0.02, 0.1, 0.5, 0.15) * 0.4,
-                  whoosh(d, 5000, 12000, 0.8) * 0.3)
-    elif shape == "tornado":
         d = 0.45
-        sweep = s.vibrato(glide(note("F3"), note("F4"), d), 9, 3.0)
-        out = mix(pulse(sweep, 0.25) * adsr(d, 0.05, 0.1, 0.6, 0.1) * 0.4, whoosh(d, 5000, 2000, 0.5, 1.0) * s.gate(d, 28, 0.6) * 0.6)
-    elif shape == "crescent":
-        d = 0.3
-        out = mix(whoosh(d, 12000, 3500, 0.35) * 0.9, pulse(glide(note("E6"), note("E4"), d, 0.8), 0.125) * decay(d, d * 0.4) * 0.5)
-    elif shape == "ki":
-        d = 0.36
-        out = mix(pulse(glide(note("C3"), note("C5"), d * 0.7, 0.6), 0.5) * adsr(d, 0.01, 0.08, 0.7, 0.1) * 0.5,
-                  triangle(glide(note("C2"), note("C3"), d)) * 0.6 * decay(d, d * 0.5), whoosh(d * 0.6, 4000, 9000, 0.5) * 0.4)
-    elif shape == "roar":
+        x = dk.mix(element("arcane", d), (dk.bp(dk.noise(d), 300, 1500) * _swell(d, 0.2) * 0.6, 0, 1))
+    elif shape == "tornado":
         d = 0.5
-        growl = pulse(s.vibrato(glide(note("D2"), note("A1"), d), 30, 3.0), 0.125) * adsr(d, 0.02, 0.1, 0.8, 0.2)
-        out = mix(growl * 0.7, noise(glide(1500, 600, d)) * adsr(d, 0.02, 0.1, 0.7, 0.2) * 0.4, s.bitcrush(growl, 4) * 0.2)
+        x = dk.swish(d, 1400, 300, 0.5, q=0.3) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * dk.t(d)))
+    elif shape == "crescent":
+        x = dk.mix(dk.swish(0.32, 2600, 500, 0.35), (dk.resonator(700, 0.3, drop=0.95) * 0.05, 0, 1))
+    elif shape == "ki":
+        x = element("ki", 0.38)
+    elif shape == "roar":
+        x = dk.mix(dk.throat(85, 60, 0.55, ((450, 900), (380, 760)), rasp=0.55, drive=3.0), (dk.rumble(0.5) * 0.4, 0, 1))
+        x = dk.lp(x, 2000)
     elif shape == "missile":
-        d = 0.3
-        out = mix(blip(note("E5"), note("E6"), 0.06, 0.25, 0.03) * 0.5, (whoosh(d, 4000, 9000, 0.6) * 0.5, 0.0),
-                  s.lowpass(burst(d, 6000, 1500, d * 0.6), 2000) * 0.6)
+        x = dk.mix(element("arcane", 0.32) * 0.7, (dk.swish(0.32, 1800, 400, 0.4) * 0.6, 0, 1))
     else:
         raise KeyError(shape)
-    return s.finish(out, 0.8)
+    return dk.level(x, -13.0)
 
 
 # The magic school a spell strike is built on (the others are blows, not spells).
 STRIKE_SCHOOL = {"pillar": "holy", "rune": "arcane", "meteor": "fire", "lightning": "lightning", "flames": "fire", "thorns": "nature"}
 
 
+def _impact(scale=1.0, at=0.0):
+    """A big blow landing on the ground: body, crunch, rumble."""
+    return [(dk.body(200 * scale, 70 * scale, 0.45, tau=0.18), at, 1.0), (dk.crunch(0.06, 900, dk.TOP, 0.02), at, 0.7),
+            (dk.rumble(0.7), at, 0.7), (dk.thud(0.2, 420), at, 0.6)]
+
+
 def strike(shape):
     if shape == "pillar":
-        d = 0.55
-        out = mix(pulse(glide(note("C4"), note("C6"), d * 0.4, 0.7), 0.5) * adsr(d * 0.5, 0.01, 0.05, 0.7, 0.2) * 0.4, (thump(note("C3"), note("C1"), 0.4) * 0.9, 0.18), (burst(0.3, 8000, 1500, 0.15) * 0.7, 0.18),
-                  (arp_up([note("C6"), note("G6"), note("C7")], 0.06, 0.5, 0.2) * 0.4, 0.2))
+        x = dk.mix(*_impact(), (element("holy", 0.5), 0.02, 1))
     elif shape == "rune":
-        d = 0.5
-        out = mix(arp_up([note("A4"), note("C5"), note("E5"), note("A5"), note("E5"), note("C6")], 0.06, 0.25, 0.1, 0.2) * 0.6, thump(note("A2"), note("A1"), 0.3) * 0.4, (s.bitcrush(burst(0.2, 5000, 1500), 5) * 0.4, 0.2))
+        x = dk.mix(*_impact(0.9), (element("arcane", 0.5), 0.02, 1))
     elif shape == "arrow_rain":
-        d = 0.6
-        pat = [(0.0, 8000), (0.07, 6500), (0.12, 7600), (0.2, 5200), (0.26, 8800), (0.33, 6000), (0.4, 7200), (0.47, 5800)]
-        out = mix(whoosh(0.35, 12000, 4000, 0.3) * 0.4, *[(burst(0.03, r, r * 0.4, 0.012) * 0.7, 0.2 + t_) for t_, r in pat])
+        pat = [0.0, 0.07, 0.12, 0.2, 0.26, 0.33, 0.4, 0.47]
+        x = dk.mix(*[(dk.mix(dk.crunch(0.03, 700, 2600, 0.008), (dk.thud(0.06, 500) * 0.6, 0, 1)), p_, 1.0 - 0.06 * i) for i, p_ in enumerate(pat)],
+                   (dk.swish(0.35, 2000, 500, 0.3) * 0.4, 0, 1))
     elif shape == "meteor":
-        d = 0.8
-        out = mix(pulse(glide(note("A5"), note("A3"), 0.4, 0.6), 0.25) * decay(0.4, 0.3) * 0.4, whoosh(0.45, 3000, 11000, 0.95) * 0.5,
-                  (thump(note("E2"), note("E1"), 0.45) * 1.0, 0.4), (burst(0.4, 9000, 700, 0.2) * 0.9, 0.4))
+        x = dk.mix(*_impact(0.8), (element("fire", 0.5) * 0.6, 0.02, 1))
     elif shape == "lightning":
-        d = 0.5
-        zig = np.repeat(s._rng.uniform(200, 2400, 30), int(s.SR / 40))[:s.n_samples(0.4)]
-        out = mix(burst(0.06, 16000, 8000, 0.025) * 1.0, (burst(0.35, 14000, 3000, 0.12) * 0.9, 0.04), pulse(zig, 0.125) * decay(0.4, 0.2) * 0.5, (thump(note("D2"), note("D1"), 0.4) * 0.7, 0.05))
+        x = dk.mix(*_impact(1.0), (dk.crunch(0.08, 900, dk.TOP + 1000, 0.03), 0, 1), (element("lightning", 0.4) * 0.6, 0.02, 1))
     elif shape == "flames":
-        d = 0.55
-        out = mix(s.lowpass(burst(d, 8000, 700, d * 0.6), 1800) * 1.4, burst(d, 7000, 2000, d * 0.7) * s.random_gate(d, 80, 0.6) * 0.6, thump(note("D2"), note("D1"), 0.4) * 0.7)
+        x = dk.mix(*_impact(0.9), (element("fire", 0.6), 0.01, 1))
     elif shape == "thorns":
-        d = 0.45
-        out = mix(*[(blip(note("A5"), note("A4"), 0.07, 0.125, 0.025) * 0.5, i * 0.05) for i in range(5)], s.bandpass(burst(d, 6000, 2500), 400, 2400) * 0.5, (thump(note("G2"), note("G1"), 0.2) * 0.4, 0.05))
+        x = dk.mix(dk.crunch(0.04, 500, 2200, 0.01), (dk.body(170, 90, 0.15, tau=0.05) * 0.6, 0, 1), (element("nature", 0.45), 0.01, 1), (dk.rumble(0.4) * 0.5, 0, 1))
     elif shape == "clap":
-        d = 0.4
-        out = mix(burst(0.06, 12000, 7000, 0.02) * 1.0, (burst(0.3, 6000, 900, 0.1) * 0.8, 0.02), thump(note("G2"), note("G1"), 0.3) * 0.8, (burst(0.04, 12000, 7000, 0.015) * 0.6, 0.07))
+        x = dk.mix(dk.crunch(0.06, 800, dk.TOP, 0.02), (dk.crunch(0.05, 800, dk.TOP, 0.015), 0.07, 0.6), *_impact(1.1))
     else:
         raise KeyError(shape)
-    school = STRIKE_SCHOOL.get(shape)
-    if school:
-        return weighty(school, out, d, 1.0, 0.9)
-    return s.finish(out, 0.9)
+    return dk.level(dk.punch(dk.room(x, dk.RT * 0.6, dk.WET * 0.8)), -13.5)
 
 
 def ground(shape):
     if shape == "roots":
-        d = 0.5
-        out = mix(*[(triangle(glide(160 + 25 * i, 90, 0.12)) * decay(0.12, 0.05) * 0.7, i * 0.07) for i in range(5)], s.bandpass(burst(d, 5000, 1500), 300, 2200) * 0.5)
+        x = dk.mix(element("nature", 0.5), (dk.rumble(0.5, 220) * 0.6, 0, 1))
     elif shape == "fissure":
-        d = 0.6
-        out = mix(s.bitcrush(thump(note("E2"), note("E1"), d) * 1.0, 5), s.lowpass(burst(d, 5000, 400, d * 0.6), 1200) * 1.2, (burst(0.1, 9000, 3000, 0.04) * 0.6, 0.0))
+        x = dk.mix(dk.bp(dk.noise(0.6), 120, 600) * dk.env_dec(0.6, 0.3, 0.01) * 2.0, *_impact(0.9), (dk.crunch(0.3, 500, 2000, 0.12), 0.05, 0.6))
     elif shape == "stampede":
-        d = 0.6
-        beats = [(thump(note("C2"), note("C1"), 0.14) * 1.0, k * 0.11) for k in range(5)]
-        out = mix(*beats, s.lowpass(burst(d, 4000, 600, d * 0.6), 1000) * 0.7)
+        x = dk.mix(*[(dk.mix(dk.body(160, 70, 0.14, tau=0.05), (dk.thud(0.1, 400), 0, 0.8)), k * 0.11, 1) for k in range(5)],
+                   (dk.rumble(0.65) * 0.7, 0, 1))
     elif shape == "crawl_rune":
-        d = 0.5
-        out = mix(pulse(glide(note("E3"), note("E4"), d), 0.25) * adsr(d, 0.02, 0.1, 0.5, 0.2) * 0.35 * s.gate(d, 24, 0.6), s.bitcrush(burst(d, 3500, 1200), 5) * 0.4)
+        x = dk.mix(element("arcane", 0.5) * (0.6 + 0.4 * np.sin(2 * np.pi * 12 * dk.t(0.5))), (dk.rumble(0.5) * 0.5, 0, 1))
     else:
         raise KeyError(shape)
-    return s.finish(out, 0.85)
+    return dk.level(x, -14.0)
+
+
+AREA_DB = {"thorns": -16.0, "frost": -14.0}
 
 
 def area(shape):
     if shape == "shockwave":
-        d = 0.45
-        out = mix(thump(note("E2"), note("E1"), d) * 1.0, burst(0.3, 9000, 800, 0.12) * 0.9, pulse(glide(note("E5"), note("E3"), 0.3), 0.25) * decay(0.3, 0.1) * 0.3)
+        x = dk.mix(*_impact(1.0), (dk.swish(0.4, 1400, 250, 0.2) * 0.8, 0, 1))
     elif shape == "quake":
-        d = 0.8
-        out = mix(s.bitcrush(triangle(s.vibrato(const(note("C1") * 1.5, d), 14, 4.0)) * adsr(d, 0.02, 0.1, 0.9, 0.3), 5) * 1.0,
-                  s.lowpass(burst(d, 5000, 300, d * 0.7), 900) * 1.2, burst(d, 4000, 1500) * s.random_gate(d, 40, 0.4) * 0.4)
+        x = dk.mix(dk.body(160, 60, 1.1, tau=0.5), (dk.rumble(1.2, 300), 0, 1.0),
+                   *[(dk.thud(0.12, 400) * 0.6, 0.1 + 0.13 * i, 1) for i in range(6)], (dk.crunch(0.08, 900, 3000, 0.02), 0, 0.7))
     elif shape == "spin":
-        d = 0.5
-        out = mix(whoosh(d, 9000, 3000, 0.5, 1.0) * s.gate(d, 16, 0.75), pulse(s.vibrato(glide(note("A4"), note("A5"), d), 16, 5.0), 0.125) * adsr(d, 0.03, 0.1, 0.5, 0.2) * 0.25)
+        x = dk.swish(0.5, 1800, 400, 0.5) * (0.55 + 0.45 * np.sin(2 * np.pi * 14 * dk.t(0.5)))
     elif shape == "nova":
-        d = 0.55
-        out = mix(pulse(glide(note("C4"), note("C6"), d * 0.5, 0.8), 0.5) * adsr(d * 0.55, 0.01, 0.05, 0.8, 0.2) * 0.4,
-                  (burst(0.4, 12000, 1500, 0.16) * 0.8, 0.22), (thump(note("C3"), note("C1"), 0.4) * 0.8, 0.2),
-                  arp_up([note("C6"), note("G6"), note("C7"), note("E7")], 0.05, 0.25, 0.15) * 0.35)
+        x = dk.mix(element("arcane", 0.3) * 0.6, *_impact(1.0, 0.2), (dk.swish(0.4, 1200, 250, 0.2) * 0.7, 0.2, 1))
     elif shape == "vortex":
-        d = 0.7
-        out = mix(pulse(s.vibrato(glide(note("D4"), note("D2"), d), 8, 4.0), 0.25) * adsr(d, 0.05, 0.1, 0.7, 0.2) * 0.4, whoosh(d, 8000, 1500, 0.4) * s.gate(d, 20, 0.7) * 0.7)
+        d = 0.75
+        x = dk.mix(dk.swish(d, 1500, 250, 0.5, q=0.3) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * dk.t(d))), (element("arcane", d) * 0.4, 0, 1))
     elif shape == "frost":
-        d = 0.6
-        out = mix(arp_up([note(n_) for n_ in ("E7", "B6", "G6", "E6", "B5", "G5", "E5")], 0.055, 0.125, 0.12) * 0.6, s.highpass(burst(d, 14000, 6000, 0.2), 2000) * 0.7, thump(note("E2"), note("E1"), 0.25) * 0.4)
+        x = dk.mix(element("ice", 0.6), (dk.crunch(0.1, 900, dk.TOP, 0.03), 0, 0.6), (dk.body(180, 90, 0.2, tau=0.06) * 0.5, 0, 1))
     elif shape == "flames":
-        d = 0.65
-        out = mix(s.lowpass(burst(d, 8000, 800, d * 0.6), 1800) * 1.3, burst(d, 7000, 2000, d * 0.7) * s.random_gate(d, 80, 0.55) * 0.6, thump(note("D2"), note("D1"), 0.45) * 0.8)
+        x = dk.mix(element("fire", 0.7), (dk.body(170, 70, 0.4, tau=0.15) * 0.6, 0, 1))
     elif shape == "thorns":
-        d = 0.5
-        out = mix(*[(blip(note("D6") * (1 + 0.1 * (i % 3)), note("D5"), 0.06, 0.125, 0.02) * 0.45, i * 0.04) for i in range(8)], s.bandpass(burst(d, 6000, 2500), 400, 2400) * 0.5, thump(note("G2"), note("G1"), 0.25) * 0.5)
+        x = dk.mix(element("nature", 0.5), *[(dk.crunch(0.02, 900, 2600, 0.005), 0.04 * i, 0.5) for i in range(8)])
     elif shape == "bloom":
-        d = 0.6
-        out = mix(arp_up([note(n_) for n_ in ("G4", "B4", "D5", "G5", "B5", "D6")], 0.07, 0.5, 0.2) * 0.6, triangle(glide(note("G2"), note("G3"), d)) * adsr(d, 0.05, 0.1, 0.5, 0.3) * 0.5)
+        x = dk.mix(element("nature", 0.6) * 0.6, (_choir((146.8, 220.0), 0.5) * 0.4, 0.05, 1))
     elif shape == "holy_light":
-        d = 0.8
-        out = mix(arp_up([note(n_) for n_ in ("C5", "E5", "G5", "C6", "E6", "G6", "C7")], 0.07, 0.5, 0.3) * 0.7, arp_up([note(n_) * 1.006 for n_ in ("C5", "E5", "G5", "C6", "E6")], 0.07, 0.25, 0.3) * 0.4, thump(note("C3"), note("C2"), 0.5) * 0.5)
+        x = dk.mix(_choir((146.8, 174.6, 220.0), 0.7) * 0.5, (element("holy", 0.7) * 0.5, 0, 1), (dk.body(190, 110, 0.4, tau=0.15) * 0.9, 0, 1))
     elif shape == "rune_ring":
-        d = 0.65
-        out = mix(arp_up([note(n_) for n_ in ("A4", "E5", "A5", "C6", "E6", "A5", "E5", "A4")], 0.06, 0.25, 0.15, 0.2) * 0.6, s.bitcrush(burst(d * 0.6, 6000, 2000), 5) * 0.35, thump(note("A2"), note("A1"), 0.4) * 0.6)
+        x = dk.mix(element("arcane", 0.6), (dk.resonator(220, 0.6, drop=0.98) * 0.12, 0, 1), (dk.body(160, 80, 0.3, tau=0.1) * 0.5, 0, 1))
     elif shape == "sky_bolts":
-        d = 0.7
-        out = mix(*[(lightning_crack(0.18) * 0.7, i * 0.14) for i in range(4)])
+        x = dk.mix(*[(lightning_crack(0.2), i * 0.14, 0.8) for i in range(4)])
     elif shape == "meteor_shower":
-        d = 1.0
-        out = mix(*[(mini_meteor(), i * 0.2) for i in range(5)])
+        x = dk.mix(*[(mini_meteor(), i * 0.2, 1) for i in range(5)])
     elif shape == "sky_lightning":
-        d = 0.8
-        out = mix(lightning_crack(0.4), (lightning_crack(0.3) * 0.8, 0.2), (thump(note("D2"), note("D1"), 0.5) * 0.7, 0.03))
+        x = dk.mix(lightning_crack(0.4), (lightning_crack(0.3), 0.2, 0.8), *_impact(1.0, 0.03))
     elif shape == "clock":
-        d = 0.8
-        ticks = [(blip(note("C7"), note("C6"), 0.03, 0.5, 0.015) * 0.7, 0.1 * i) for i in range(8)]
-        out = mix(*ticks, pulse(glide(note("C5"), note("C3"), d, 1.5), 0.25) * adsr(d, 0.05, 0.1, 0.5, 0.3) * 0.3, arp_up([note("C5"), note("G4"), note("E4"), note("C4")], 0.1, 0.5, 0.3) * 0.35)
+        ticks = [(dk.resonator(200, 0.1, ratios=(1.0, 2.76, 5.4), taus=(0.2, 0.1, 0.05), drop=0.995) * 0.3, 0.1 * i, 1) for i in range(8)]
+        x = dk.mix(*ticks, (element("arcane", 0.85) * 0.5, 0, 1))
     elif shape == "roar":
-        d = 0.6
-        growl = pulse(s.vibrato(glide(note("G2"), note("D2"), d), 28, 3.0), 0.125) * adsr(d, 0.03, 0.1, 0.8, 0.25)
-        out = mix(growl * 0.7, noise(glide(1800, 500, d)) * adsr(d, 0.02, 0.1, 0.7, 0.25) * 0.45, thump(note("G2"), note("G1"), 0.3) * 0.5)
+        x = dk.lp(dk.mix(dk.throat(95, 65, 0.65, ((450, 900), (380, 760)), rasp=0.55, drive=3.0), (dk.rumble(0.6) * 0.5, 0, 1)), 2000)
     elif shape == "sweep":
-        d = 0.35
-        out = mix(whoosh(d, 10000, 2500, 0.5) * 0.9, thump(note("A2"), note("A1"), 0.2) * 0.4, blip(note("A5"), note("A4"), d, 0.125, d * 0.3) * 0.25)
+        x = dk.mix(dk.swish(0.38, 1800, 350, 0.5), (dk.body(140, 80, 0.2, tau=0.08) * 0.4, 0.05, 1))
     elif shape == "chi":
-        d = 0.5
-        out = mix(pulse(glide(note("G3"), note("G5"), d * 0.5, 0.7), 0.5) * adsr(d * 0.5, 0.01, 0.05, 0.8, 0.15) * 0.4,
-                  (thump(note("G2"), note("G1"), 0.35) * 0.9, 0.2), (arp_up([note("G5"), note("D6"), note("G6")], 0.05, 0.5, 0.15) * 0.4, 0.22), burst(0.3, 9000, 1500, 0.1) * 0.5)
+        x = dk.mix(element("ki", 0.4), *_impact(1.0, 0.18))
     elif shape == "gale":
-        d = 0.65
-        out = mix(whoosh(d, 7000, 3500, 0.5, 1.0) * 0.9, noise(glide(2500, 1500, d)) * adsr(d, 0.1, 0.1, 0.5, 0.3) * 0.4, pulse(s.vibrato(glide(note("D4"), note("D5"), d), 5, 2.0), 0.25) * adsr(d, 0.1, 0.1, 0.5, 0.3) * 0.15)
+        d = 0.7
+        x = dk.swish(d, 1400, 400, 0.5, q=0.3) * (0.7 + 0.3 * np.sin(2 * np.pi * 5 * dk.t(d)))
     else:
         raise KeyError(shape)
-    return s.finish(out, 0.9)
+    return dk.level(dk.room(x, dk.RT * 0.5, dk.WET * 0.7), AREA_DB.get(shape, -13.0))
 
 
 def lightning_crack(d):
-    zig = np.repeat(s._rng.uniform(300, 2600, int(d * 40) + 2), int(s.SR / 40))[:s.n_samples(d)]
-    return mix(burst(d * 0.2, 16000, 9000, 0.02) * 1.0, (burst(d, 14000, 3000, d * 0.35) * 0.85, 0.02), pulse(zig, 0.125) * decay(d, d * 0.4) * 0.5)
+    """A bolt: a hard crack, crackling zaps and a body under them."""
+    return dk.mix(dk.crunch(0.05, 900, dk.TOP + 1000, 0.015), (element("lightning", d), 0.01, 1),
+                  (dk.body(190, 80, d * 0.6, tau=d * 0.25) * 0.6, 0, 1))
 
 
 def mini_meteor():
-    return mix(whoosh(0.22, 3000, 9000, 0.9) * 0.4, (thump(note("E2"), note("E1"), 0.22) * 0.9, 0.2), (burst(0.2, 9000, 900, 0.08) * 0.7, 0.2))
+    return dk.mix(dk.swish(0.22, 400, 1500, 0.9) * 0.5, (dk.body(180, 70, 0.25, tau=0.09), 0.2, 1),
+                  (dk.crunch(0.05, 800, dk.TOP, 0.015), 0.2, 0.6), (dk.rumble(0.3) * 0.5, 0.2, 1))
 
 
 # --- Buffs, healing, movement -----------------------------------------
 
 def buff(kind):
+    """A buff taken: a low swell of its kind, no arpeggios."""
     if kind == "power":
-        out = mix(arp_up([note(n_) for n_ in ("C4", "E4", "G4", "C5")], 0.06, 0.25, 0.1), triangle(glide(note("C2"), note("C3"), 0.3)) * adsr(0.3, 0.02, 0.1, 0.6, 0.15) * 0.8, thump(note("C3"), note("C2"), 0.2) * 0.4)
+        x = dk.mix(np.asarray(s32.horn(73.4, 0.35, 0.9))[:dk.n(0.6)] * 0.6, (dk.body(140, 90, 0.3, 2.0, tau=0.12) * 0.4, 0, 1))
     elif kind == "haste":
-        out = mix(arp_up([note(n_) for n_ in ("E4", "G4", "B4", "E5", "G5", "B5")], 0.04, 0.125, 0.08) * 0.7, whoosh(0.25, 4000, 11000, 0.8) * 0.4)
+        x = dk.mix(dk.swish(0.4, 600, 1600, 0.7, q=0.2) * 0.7, (element("ki", 0.3) * 0.4, 0, 1))
     elif kind == "ward":
-        out = mix(arp_up([note(n_) for n_ in ("G4", "D5", "G5", "B5")], 0.07, 0.5, 0.2), triangle(const(note("G3"), 0.35)) * adsr(0.35, 0.03, 0.1, 0.6, 0.2) * 0.6)
+        x = dk.mix(_choir((98.0, 146.8), 0.45) * 0.5, (dk.resonator(196, 0.5, drop=0.995) * 0.12, 0, 1))
     elif kind == "nature":
-        out = mix(arp_up([note(n_) for n_ in ("D4", "F#4", "A4", "D5")], 0.07, 0.5, 0.18), s.bandpass(burst(0.3, 6000, 2000), 500, 2500) * 0.4, triangle(glide(note("D3"), note("D4"), 0.3)) * adsr(0.3, 0.03, 0.1, 0.6, 0.15) * 0.5)
+        x = dk.mix(element("nature", 0.45) * 0.7, (_choir((110.0, 164.8), 0.35) * 0.3, 0, 1))
     elif kind == "arcane":
-        out = mix(arp_up([note(n_) for n_ in ("A4", "E5", "C#5", "A5", "E6")], 0.055, 0.25, 0.12, 0.4), pulse(glide(note("A2"), note("A4"), 0.3), 0.25) * adsr(0.3, 0.02, 0.1, 0.5, 0.15) * 0.3)
+        x = element("arcane", 0.5)
     else:
         raise KeyError(kind)
-    return s.finish(out, 0.8)
+    return dk.level(dk.room(x, dk.RT * 0.4, dk.WET * 0.6), -14.0)
 
 
 def heal():
-    out = mix(arp_up([note(n_) for n_ in ("C5", "E5", "G5", "C6", "E6")], 0.075, 0.5, 0.25), arp_up([note(n_) for n_ in ("G4", "C5", "E5")], 0.1, 0.25, 0.3) * 0.35)
-    return s.finish(out, 0.8)
+    """Healing: a warm low choir (D minor to F, a modal lift, not a major
+    arpeggio) and a soft shimmer."""
+    x = dk.mix(_choir((146.8, 174.6, 220.0), 0.3) * 0.5, (_choir((174.6, 220.0, 261.6), 0.35) * 0.5, 0.2, 1),
+               (dk.resonator(880, 0.6, ratios=(1.0, 1.5, 2.0), taus=(0.4, 0.3, 0.2), drop=1.0) * 0.03, 0.15, 1))
+    return dk.level(dk.room(x, dk.RT * 0.4, dk.WET * 0.6), -13.0)
 
 
 def dash(kind):
     if kind == "dash":
-        out = mix(whoosh(0.2, 11000, 2500, 0.25) * 0.9, triangle(glide(note("E3"), note("E2"), 0.18)) * decay(0.18, 0.08) * 0.5)
+        x = dk.mix(dk.swish(0.22, 1800, 400, 0.25), (dk.thud(0.08, 450) * 0.3, 0, 1))
+        db = -13.0
     elif kind == "blink":
-        out = mix(pulse(glide(note("A4"), note("A6"), 0.08, 0.6), 0.25) * decay(0.08, 0.04) * 0.4, (pulse(glide(note("A6"), note("A4"), 0.1, 0.6), 0.25) * decay(0.1, 0.05) * 0.4, 0.1), s.highpass(burst(0.2, 12000, 6000, 0.06), 2000) * 0.4)
+        hiss = dk.bp(dk.noise(0.25), 500, 2200) * _swell(0.25, 0.8) * 0.8
+        x = dk.mix(hiss, (element("arcane", 0.15) * 0.4, 0.15, 1), (dk.body(160, 100, 0.08, 1.5, tau=0.03) * 0.4, 0.22, 1))
+        db = -16.0
     else:
-        out = mix(whoosh(0.3, 4000, 1500, 0.35) * 0.7, triangle(glide(note("A2"), note("A3"), 0.12)) * decay(0.12, 0.06) * 0.6, (thump(note("A2"), note("A1"), 0.16) * 0.8, 0.28))
-    return s.finish(out, 0.8)
+        x = dk.mix(dk.swish(0.32, 1400, 350, 0.35), (dk.body(170, 70, 0.2, tau=0.07), 0.28, 1), (dk.thud(0.12, 420) * 0.8, 0.28, 1))
+        db = -12.0
+    return dk.level(x, db)
 
 
 def power_up(big):
-    """The flash when a Super (or, bigger, the Ultimate) is called."""
-    d = 0.55 if big else 0.4
-    notes = ["A3", "E4", "A4", "C#5", "E5", "A5"] + (["C#6", "E6", "A6"] if big else [])
-    run = steps([note(n_) for n_ in notes], d / len(notes))
-    out = mix(pulse(run, 0.25) * adsr(d, 0.005, 0.05, 0.8, 0.12) * 0.5, pulse(run * 1.004, 0.5) * adsr(d, 0.005, 0.05, 0.7, 0.12) * 0.3,
-              whoosh(d, 3000, 12000, 0.9) * 0.4, (thump(note("A2"), note("A1"), 0.3) * 0.8, d * 0.55))
+    """A Super (bigger: a 3-bar one) called: a dark choir and drone swelling
+    out of the ground, then a driven blow."""
+    d = 0.6 if big else 0.42
+    x = dk.mix(_choir((73.4, 110.0, 155.6) if big else (73.4, 110.0), d) * 0.45, (element("arcane", d) * 0.4, 0, 1),
+               (dk.swish(d, 300, 1200, 0.9, q=0.2) * 0.6, 0, 1), *_impact(0.9, d * 0.8))
     if big:
-        out = mix(out, (burst(0.4, 12000, 900, 0.18) * 0.7, d * 0.55), (arp_up([note("A6"), note("E7"), note("A7")], 0.07, 0.25, 0.2) * 0.35, d * 0.6))
-    return s.finish(out, 0.9)
+        x = dk.mix(x, (dk.rumble(0.9) * 0.6, d * 0.8, 1))
+    return dk.level(dk.room(x, dk.RT * 0.6, dk.WET), -13.0)
 
 
 # --- Defense -----------------------------------------------------------
