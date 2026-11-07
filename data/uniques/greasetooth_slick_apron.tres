@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"greasetooth_slick_apron"
+unique_id = &"greasetooth_slick_apron"
+rarity = 3
+art_id = &"frostfang_pants"
+display_name = "Greasetooth's Slick Apron"
+slot = 3
+armor_type = 8
+requirement = 30
+tier = 3
+barrier = 37
+glancing_percent = 7
+weight = 3
+scaling = 25

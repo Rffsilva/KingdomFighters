@@ -46,3 +46,6 @@ Ulgrim's unique is built (Cairn Gauntlets, [boss-uniques.md](boss-uniques.md)) a
 ## 7. Models (built 2026-11-07)
 
 Each of the five has an armor set of its own (4 pieces, `tools/lowpoly/troll_boss_armor.py`, wired by `PIECES` in `tools/gen_troll_lands.py`, icons rendered by `gen_item_icons.py`) and a weapon of its own (`troll_boss_weapons.py`): Mossback a bark crown with a bird's nest, shelf fungus and a moss cape; Boulderchin a rock brow and jaw with a breastplate of stacked boulders; Greasetooth a dented copper pot, a tallow apron and pots on his belt; Stalagmaw pale stalagmite teeth, a limestone ribcage and blue cave crystal; Ulgrim a snow-capped peak for a brow, cliff strata for a chest, cairn shoulders and fists and glowing amber ore. They wear the troll body; a body of their own (`race_bodies.py`) is not built. Shots: `art_shots.gd arena race=troll unit=troll_<boss>`.
+
+## 8. Uniques and folk (built 2026-11-07)
+Ulgrim drops the Cairn Gauntlets (Monk) and each field boss one piece of pants (see [boss-uniques.md](boss-uniques.md)); the camps have troll civilians of their own (`civilian_figure = troll`, cry "Hrmph!", cast figures `troll` and `troll_kid`, jobs by camp purpose in `WorldAlive._make_civilians`).

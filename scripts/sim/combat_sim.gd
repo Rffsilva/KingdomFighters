@@ -1307,6 +1307,8 @@ func _resolve_hits() -> void:
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		damage_milli = _black_veil(t, f, damage_milli)
+		if t.unique_mask & Uniques.bit(Uniques.ROCKHIDE) and not r.melee and hostile(f, t):
+			damage_milli = damage_milli * (100 - Uniques.value(t.stats, Uniques.ROCKHIDE, 0)) / 100
 		damage_milli = _hold_line(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
 		_blood_bond(t, f, damage_milli)
@@ -1410,6 +1412,8 @@ func _resolve_hits() -> void:
 			_demon_field_wearer_hit(f, t, a, r.melee)
 		if f.unique_mask & Uniques.bit(Uniques.CAIRN) and hostile(f, t):
 			_cairn_on_hit(f, r.attacker, t, a)
+		if t.unique_mask & (Uniques.bit(Uniques.REGROWTH) | Uniques.bit(Uniques.SLICK)) and hostile(f, t):
+			_troll_wearer_hit(f, t, a, r.melee)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
 			t.heat = 0
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
@@ -1444,6 +1448,8 @@ func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> v
 		events.append({"type": "feast", "attacker": index, "pos": f.pos})
 	if f.unique_mask & Uniques.bit(Uniques.DEATH_KNELL):
 		_death_knell(f, t)
+	if f.unique_mask & Uniques.bit(Uniques.CAVE_IN):
+		_cave_in(f, index, t)
 	if f.unique_mask & Uniques.bit(Uniques.PLAGUE) and _poison_left > 0:
 		_plague(f, index, t)
 	if f.unique_mask & Uniques.bit(Uniques.RAISE_FALLEN) and t.thrall_ticks == 0:
@@ -1755,6 +1761,36 @@ func _death_knell(f: FighterState, t: FighterState) -> void:
 		if d.x * d.x + d.y * d.y <= reach * reach:
 			apply_status(e, SLOWED)
 	events.append({"type": "death_knell", "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.DEATH_KNELL, 0)})
+
+## Mossback's Regrowth and Greasetooth's Slick, the wearer `t` having been hit by `f`: Regrowth sets aside `value 0`
+## percent of the damage as Health mended evenly over `value 1` seconds (a new hit adds to the pool); Slick gives a
+## melee attacker a `value 0` percent chance to slip (Slowed).
+func _troll_wearer_hit(f: FighterState, t: FighterState, a: ActionData, melee: bool) -> void:
+	if t.unique_mask & Uniques.bit(Uniques.REGROWTH) and t.status != FighterState.Status.KO:
+		t.regrow_milli += after_defense_milli(hit_damage_milli(f, a, true), t) * Uniques.value(t.stats, Uniques.REGROWTH, 0) / 100
+		t.regrow_ticks = Uniques.value(t.stats, Uniques.REGROWTH, 1) * TICKS_PER_SECOND
+	if t.unique_mask & Uniques.bit(Uniques.SLICK) and melee and f != t and f.status != FighterState.Status.KO:
+		if roll_percent() < Uniques.value(t.stats, Uniques.SLICK, 0):
+			apply_status(f, SLOWED)
+			events.append({"type": "slick", "target": fighters.find(f), "pos": f.pos})
+
+
+## Stalagmaw's Cave-In: a kill by the wearer brings stalactites down: every enemy within `value 0` px of the fallen
+## takes `value 1` percent of the fallen's Health. A boss takes the damage and is never moved.
+func _cave_in(f: FighterState, index: int, t: FighterState) -> void:
+	var reach := Uniques.value(f.stats, Uniques.CAVE_IN, 0) * UNITS_PER_PX
+	var dmg := t.max_health() * 10 * Uniques.value(f.stats, Uniques.CAVE_IN, 1)
+	for j in fighters.size():
+		var e := fighters[j]
+		if e == t or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+			continue
+		var d := e.pos - t.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		_take_damage(e, after_defense_milli(dmg, e))
+		_check_ko(e, j)
+	events.append({"type": "cave_in", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.CAVE_IN, 0)})
+
 
 ## Ulgrim's Cairn: every Combo or Unique hit the wearer lands stacks a stone (up to `value 0`, they crumble after
 ## `value 2` seconds without a hit); each stone takes `value 1` percent off the damage the wearer takes. A hit that lands
@@ -2069,6 +2105,14 @@ func _apply_uniques() -> void:
 			f.rally_ticks -= 1
 		if f.grasp_ticks > 0:
 			f.grasp_ticks -= 1
+		if f.regrow_ticks > 0:
+			var step := f.regrow_milli / f.regrow_ticks
+			f.regrow_milli -= step
+			f.regrow_ticks -= 1
+			if f.status != FighterState.Status.KO and not f.lies_dead():
+				heal(f, step)
+			if f.regrow_ticks == 0:
+				f.regrow_milli = 0
 		if f.cairn_ticks > 0:
 			f.cairn_ticks -= 1
 			if f.cairn_ticks == 0:
