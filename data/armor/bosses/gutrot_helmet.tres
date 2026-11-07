@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"gutrot_helmet"
-art_id = &"bomb_king_crown"
+art_id = &"gutrot_helmet"
 display_name = "Baron's Helmet"
 slot = 0
 rarity = 0

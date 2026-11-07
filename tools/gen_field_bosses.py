@@ -23,18 +23,18 @@ SOLDIER = "res://data/armor/soldier/grunt_%s.tres"
 # The helms borrow the look (art_id) and icon of an existing boss piece until the field bosses get models of
 # their own (docs/todo.md, Open World).
 LOOKS = {"skrabba_crown": "skrabba_crown", "cart_cap": "hexmaster_hood", "larva_cap": "hexmaster_hood",
-         "hand_cap": "hexmaster_hood", "plate_cap": "hexmaster_hood", "snaggle_crown": "warchief_helm", "fenwick_goggles": "hexmaster_hood", "gutrot_helmet": "bomb_king_crown",
-         "mazka_headdress": "bonecaller_helm", "piglet_cap": "hexmaster_hood", "fire_cap": "hexmaster_hood"}
+         "hand_cap": "hexmaster_hood", "plate_cap": "hexmaster_hood", "piglet_cap": "hexmaster_hood",
+         "fire_cap": "hexmaster_hood"}
 
 
 def helm(id, title, defense, weight):
     path = f"res://data/armor/bosses/{id}.tres"
     r = Res("ArmorData", "res://scripts/sim/armor_data.gd", path)
-    r.set("id", name(id)).set("art_id", name(LOOKS[id])).set("display_name", title).set("slot", 0).set("rarity", 0)
+    r.set("id", name(id)).set("art_id", name(LOOKS.get(id, id))).set("display_name", title).set("slot", 0).set("rarity", 0)
     r.set("soldier_gear", True).set("defense", defense).set("weight", weight)
     r.write()
     icon = os.path.join(ROOT, "art/icons/armor/%s.png")
-    if LOOKS[id] != id and os.path.exists(icon % LOOKS[id]):
+    if LOOKS.get(id, id) != id and os.path.exists(icon % LOOKS[id]):
         shutil.copy(icon % LOOKS[id], icon % id)
     return path
 
@@ -89,7 +89,7 @@ def snaggle():
          2, health_percent=700, damage_percent=100, speed_percent=85, size_percent=150, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=kit_gear("snaggle_crown", "Pit Queen's Crown"), weapon=ladle, specials=[spit, squeal], ai=profile,
+         gear=god_gear("snaggle_crown", "Pit Queen's Crown", [("snaggle_mantle", "Pit Queen's Mantle", 2), ("snaggle_wraps", "Pit Queen's Wraps", 1), ("snaggle_skirt", "Pit Queen's Skirt", 3)], 2, 2), weapon=ladle, specials=[spit, squeal], ai=profile,
          phases=phases)
 
     nip = melee(d + "piglet_light.tres", "piglet_nip", "Nip", 20, 3, 24, 60, 40, 24, 16, "light")
@@ -137,7 +137,7 @@ def fenwick():
          2, health_percent=650, damage_percent=100, speed_percent=45, size_percent=120, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=kit_gear("fenwick_goggles", "Trapwright's Goggles"), weapon=wrench, specials=[lob, net, wind],
+         gear=god_gear("fenwick_goggles", "Trapwright's Goggles", [("fenwick_vest", "Trapwright's Vest", 2), ("fenwick_gloves", "Trapwright's Gloves", 1), ("fenwick_overalls", "Trapwright's Overalls", 3)], 2, 2), weapon=wrench, specials=[lob, net, wind],
          ai=profile, phases=[phase(d + "phase_1.tres", 50, wind)])
 
 
@@ -168,7 +168,7 @@ def gutrot():
          2, health_percent=800, damage_percent=100, speed_percent=70, size_percent=170, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=kit_gear("gutrot_helmet", "Baron's Helmet", 3, 4), weapon=scepter, specials=[gravy], ai=profile,
+         gear=god_gear("gutrot_helmet", "Baron's Helmet", [("gutrot_planks", "Baron's Planks", 2), ("gutrot_fists", "Baron's Banded Fists", 1), ("gutrot_chaps", "Baron's Chaps", 3)], 3, 4), weapon=scepter, specials=[gravy], ai=profile,
          phases=[phase(d + "phase_1.tres", 50, roar)])
 
 
@@ -201,7 +201,7 @@ def mazka():
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False, hover_px=30,
          ward_unit="ritual_fire", ward_gain_per_second=40, ward_max=400,
-         gear=kit_gear("mazka_headdress", "Flamecaller's Headdress", 1, 1), weapon=staff, specials=[bolt, ring],
+         gear=god_gear("mazka_headdress", "Flamecaller's Headdress", [("mazka_robe", "Flamecaller's Robe", 2), ("mazka_gloves", "Flamecaller's Gloves", 1), ("mazka_hem", "Flamecaller's Hem", 3)], 1, 1), weapon=staff, specials=[bolt, ring],
          ai=profile)
 
     still = ai(d + "fire_ai.tres", aggro_range=1, spacing=0, spacing_tolerance=0, light_weight=0, medium_weight=0,

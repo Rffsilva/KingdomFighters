@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"mazka_headdress"
-art_id = &"bonecaller_helm"
+art_id = &"mazka_headdress"
 display_name = "Flamecaller's Headdress"
 slot = 0
 rarity = 0

@@ -485,3 +485,8 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [ ] **Exit gate follow-up: a closed game**: (added 2026-11-01, exit gate thread; design: [design/loot-drops.md](design/loot-drops.md#the-exit-gate-and-the-loot-summary-decided-and-built-2026-11-01-proposed)) a Survivor run closed from the OS before leaving loses the summary (the loot is already in the Armory); the gate model, the Online Survivors party's summary and the gate sound and opening animation were built 2026-11-01, not yet seen in the running game (see "Look at the Survivor changes and the exit gate in the running game"). **Status:** ask · **Size:** S · **Waiting for:** Ricardo: is the lost summary worth fixing? Ask: save pending summaries to disk so they show on the next start? Recommended: no, the loot is already kept.
 
 - **Stat chips in the rest of the menus** (2026-11-02, ready): the Kingdom Bank tiles, the creator's weapon line, the Training Room drop-downs, the Gemsmith/Blacksmith and the Glossary still print requirements as words; move them to `StatMarks.row` (red when missed). See [design/menu-ui.md](design/menu-ui.md#stat-icons-and-requirement-chips-built-2026-11-02-ricardo).
+
+## Boss models (2026-11-07, Ricardo "all bosses should be unique")
+- [ ] Mini-bosses (a dungeon's Champion or Elite ranked up) and Race Fighters still share their race's body and soldier armor; give them a look-alike pass if Ricardo wants (ready, on request).
+- [ ] Body marks of orcs and skeletons are small under their armor (wings, tails and hunches read, a rack of skulls does not): a bolder silhouette pass (ready).
+- [ ] Skrabba holds no weapon art (`hoard_mother_hands` is drawn by the view).

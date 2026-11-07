@@ -136,12 +136,14 @@ def urzha():
 
 def gorrek():
     d = "res://data/bosses/gorrek/"
-    cleavers = weapon(
-        d + "cleavers.tres", "twin_cleavers", "The Twin Cleavers",
-        melee(d + "light.tres", "gorrek_light", "Cleave", 22, 4, 28, 80, 90, 60, 28, "medium"),
-        melee(d + "medium.tres", "gorrek_medium", "Cross Cleave", 32, 5, 36, 120, 130, 78, 54, "medium", push=36),
-        melee(d + "heavy.tres", "gorrek_heavy", "Twin Chop", 46, 6, 44, 180, 160, 54, 38, "heavy", push=44),
-        damage=22, weight=6, requirement=0, melee=True, two_handed=True, soldier_unit="orc_gorrek")
+    light = melee(d + "light.tres", "gorrek_light", "Cleave", 22, 4, 28, 80, 90, 60, 28, "medium")
+    medium = melee(d + "medium.tres", "gorrek_medium", "Cross Cleave", 32, 5, 36, 120, 130, 78, 54, "medium", push=36)
+    heavy = melee(d + "heavy.tres", "gorrek_heavy", "Twin Chop", 46, 6, 44, 180, 160, 54, 38, "heavy", push=44)
+    cleavers = weapon(d + "cleavers.tres", "twin_cleavers", "The Twin Cleavers", light, medium, heavy,
+                      damage=22, weight=6, requirement=0, melee=True, two_handed=True, soldier_unit="orc_gorrek")
+    # The brother's own weapon (art: twin_brother_cleavers, the colors the other way and hooked): the same moves.
+    brother = weapon(d + "twin_cleavers.tres", "twin_brother_cleavers", "The Brother's Cleavers", light, medium, heavy,
+                     damage=22, weight=6, requirement=0, melee=True, two_handed=True, soldier_unit="orc_twin")
     whirl = action(
         d + "bladestorm.tres", "bladestorm", "Bladestorm", "Spins both cleavers: a ring of steel.",
         startup=56, active=8, recovery=50, damage=36, hitstun=30, blockstun=14, poise="super", hitstop=14,
@@ -155,7 +157,7 @@ def gorrek():
          "or the first rises again.", 2, health_percent=520, **common)
     unit("orc_twin", "Gorrek's Twin",
          "The other brother, a mirror in red war paint. If he falls, kill Gorrek within five seconds.", 2,
-         health_percent=520, **dict(common, gear=gear("twin")))
+         health_percent=520, **dict(common, gear=gear("twin"), weapon=brother))
     buff(d + "blood_bond.tres", "blood_bond", "Blood Bond", duration=60, move_speed_percent=125,
          action_speed_percent=140, hit_bonus_damage=12)
 
