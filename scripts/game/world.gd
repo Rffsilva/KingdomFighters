@@ -180,6 +180,7 @@ func build() -> void:
 	view.props = painter.props()
 	if map.region.god != null:
 		view.god_unit = map.region.god.unit
+		view.god_id = map.region.god.id
 		view.god_phase = func() -> Vector2i:
 			var gf: GodFight = runner.god_fight()
 			return Vector2i(gf.phase_no if gf != null else 0, 5)

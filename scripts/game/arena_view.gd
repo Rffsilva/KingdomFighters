@@ -1108,6 +1108,8 @@ const SCENE_DRAWN := [&"skrabba_hand", &"war_drum", &"orc_catapult", &"moss_patc
 var scene_hides := Callable()
 ## A god's bar: the unit that is a god and a Callable returning its phase (Vector2i: the phase, how many), set by the Open World scene.
 var god_unit: StringName = &""
+## Which god's bar to dress: picks the frame's color and the ends' shape (`GOD_BAR_THEMES`).
+var god_id: StringName = &""
 var god_phase := Callable()
 
 
@@ -1684,26 +1686,55 @@ func _draw_boss_bars() -> void:
 		_text(pos + Vector2(6, 15), "%d / %d" % [f.health(), f.max_health()], 14)
 
 
-## What sets a god's bar apart: a gold double frame with horns at both ends, a line under the name and a pip for each
-## of the fight's phases (the one he is in lit).
+## Each god's bar: frame color, pip color and the shape at both ends (horn, thorn, fang, block, flame, spike).
+const GOD_BAR_THEMES := {
+	&"aurelion": {"frame": Color(0.98, 0.82, 0.36), "pip": Color(1.0, 0.95, 0.6), "end": &"horn"},
+	&"morwen": {"frame": Color(0.7, 0.55, 0.95), "pip": Color(0.88, 0.8, 1.0), "end": &"thorn"},
+	&"gorthak": {"frame": Color(0.8, 0.18, 0.14), "pip": Color(1.0, 0.5, 0.35), "end": &"fang"},
+	&"ulgrim": {"frame": Color(0.62, 0.6, 0.56), "pip": Color(0.85, 0.9, 0.7), "end": &"block"},
+	&"zul_vahar": {"frame": Color(0.95, 0.4, 0.12), "pip": Color(1.0, 0.8, 0.3), "end": &"flame"},
+	&"skrabba": {"frame": Color(0.62, 0.4, 0.16), "pip": Color(0.7, 0.85, 0.35), "end": &"spike"},
+}
+
+
+## What sets a god's bar apart: a double frame in the god's color with a shape at both ends, a line under the name and
+## a pip for each of the fight's phases (the one the god is in lit).
 func _draw_god_trim(pos: Vector2) -> void:
-	var gold: Color = STYLE.grace
+	var theme: Dictionary = GOD_BAR_THEMES.get(god_id, GOD_BAR_THEMES[&"aurelion"])
+	var gold: Color = theme.frame
 	var rect := Rect2(pos, BOSS_BAR).grow(5.0)
 	draw_rect(rect, Color(gold, 0.9), false, 2.0)
 	draw_rect(Rect2(pos, BOSS_BAR).grow(9.0), Color(gold, 0.35), false, 1.0)
 	for side in [-1.0, 1.0]:
 		var x := (rect.position.x - 4.0) if side < 0.0 else (rect.end.x + 4.0)
 		var mid := rect.position.y + rect.size.y * 0.5
-		draw_colored_polygon(PackedVector2Array([Vector2(x, mid - 12.0), Vector2(x + side * 18.0, mid), Vector2(x, mid + 12.0), Vector2(x - side * 4.0, mid)]), gold)
-		draw_polyline(PackedVector2Array([Vector2(x, mid - 12.0), Vector2(x + side * 18.0, mid), Vector2(x, mid + 12.0)]), STYLE.ink, 1.5)
+		var pts := PackedVector2Array()
+		match theme["end"]:
+			&"thorn":
+				pts = PackedVector2Array([Vector2(x, mid - 14.0), Vector2(x + side * 8.0, mid - 6.0), Vector2(x + side * 22.0, mid - 2.0), Vector2(x + side * 8.0, mid + 2.0), Vector2(x + side * 20.0, mid + 12.0), Vector2(x, mid + 14.0)])
+			&"fang":
+				pts = PackedVector2Array([Vector2(x, mid - 14.0), Vector2(x + side * 14.0, mid - 10.0), Vector2(x + side * 6.0, mid), Vector2(x + side * 14.0, mid + 10.0), Vector2(x, mid + 14.0)])
+			&"block":
+				pts = PackedVector2Array([Vector2(x, mid - 14.0), Vector2(x + side * 16.0, mid - 14.0), Vector2(x + side * 16.0, mid + 14.0), Vector2(x, mid + 14.0)])
+			&"flame":
+				pts = PackedVector2Array([Vector2(x, mid + 14.0), Vector2(x + side * 2.0, mid - 2.0), Vector2(x + side * 10.0, mid - 8.0), Vector2(x + side * 8.0, mid - 20.0), Vector2(x - side * 4.0, mid - 6.0), Vector2(x - side * 6.0, mid + 4.0)])
+			&"spike":
+				pts = PackedVector2Array([Vector2(x, mid - 12.0), Vector2(x + side * 10.0, mid - 16.0), Vector2(x + side * 24.0, mid), Vector2(x + side * 10.0, mid + 16.0), Vector2(x, mid + 12.0)])
+			_:
+				pts = PackedVector2Array([Vector2(x, mid - 12.0), Vector2(x + side * 18.0, mid), Vector2(x, mid + 12.0), Vector2(x - side * 4.0, mid)])
+		draw_colored_polygon(pts, gold)
+		var edge := pts.duplicate()
+		edge.append(pts[0])
+		draw_polyline(edge, STYLE.ink, 1.5)
 	var mid_x := pos.x + BOSS_BAR.x * 0.5
 	draw_line(Vector2(mid_x - 90.0, pos.y - 6.0), Vector2(mid_x + 90.0, pos.y - 6.0), Color(gold, 0.7), 2.0)
 	if god_phase.is_valid():
 		var ph: Vector2i = god_phase.call()
+		draw_rect(Rect2(mid_x - ph.y * 11.0 - 4.0, pos.y + BOSS_BAR.y + 9.0, ph.y * 22.0 + 8.0, 22.0), Color(STYLE.ink, 0.75))
 		for k in ph.y:
 			var c := Vector2(mid_x + (k - (ph.y - 1) / 2.0) * 22.0, pos.y + BOSS_BAR.y + 20.0)
 			draw_circle(c, 6.0, Color(STYLE.ink, 0.8))
-			draw_circle(c, 4.5, gold if k < ph.x else Color(gold, 0.25))
+			draw_circle(c, 4.5, theme.pip if k < ph.x else Color(gold, 0.25))
 
 
 ## A fallen player's tombstone: a stone slab with a cross that cracks a little
