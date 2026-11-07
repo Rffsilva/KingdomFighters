@@ -24,7 +24,7 @@ const POST_SIZE := 10
 const WELL_HEIGHT := 26.0
 const WELL_ROOF_HEIGHT := 78.0
 const BANK_HEIGHT := 78.0
-const BANK_GABLE := 22.0
+const BANK_GABLE := 46.0
 const ARMORY_PLINTH := 12.0
 const ARMORY_HEIGHT := 120.0
 const ARMORY_CHEST := 22.0
@@ -925,8 +925,8 @@ func _draw_pilasters(canvas: CanvasItem, door_x: int, foot_y: float) -> void:
 		var r := Rect2(x - PILASTER_WIDTH / 2.0, foot_y - PILASTER_HEIGHT, PILASTER_WIDTH, PILASTER_HEIGHT)
 		_stone_rect(canvas, r, style.keep_light, int(door_x) + int(side))
 		_poly(canvas, PackedVector2Array([Vector2(r.position.x - 5.0, r.position.y), Vector2(r.end.x + 5.0, r.position.y),
-			Vector2(x, r.position.y - 22.0)]), style.keep_light.lightened(0.12))
-		canvas.draw_circle(Vector2(x, r.position.y - 28.0), 4.0, style.grace)
+			Vector2(x, r.position.y - PILASTER_PEDIMENT)]), style.keep_light.lightened(0.12))
+		canvas.draw_circle(Vector2(x, r.position.y - PILASTER_PEDIMENT - 6.0), 4.0, style.grace)
 
 
 func _rect(r: Rect2) -> PackedVector2Array:
@@ -968,10 +968,15 @@ const YARD_LABELS := {&"online": "ONLINE STAGING", &"arena": "SURVIVE STAGING", 
 const SIGN_FONT := 24
 ## How much of a gate's height its cast shadow takes.
 const GATE_CAST_SHARE := 0.6
+## How tall the gate pilasters' pointed caps are, px.
+const PILASTER_PEDIMENT := 30.0
 ## The bank's front: shaded by the light over its details, and its gable's right half darker.
 const BANK_GABLE_SHADE := 0.28
 ## The band of shade under the Armory's roof on its back wall, px.
 const ARMORY_ROOF_SHADE := 26.0
+## How far the Armory's roof climbs toward its ridge, px, and how dark its shaded half is.
+const ARMORY_ROOF_RISE := 40.0
+const ROOF_SHADE_HALF := 0.3
 
 
 ## A gate in the keep's wall, each one built differently: the Arena's
@@ -1161,13 +1166,22 @@ func _draw_armory(canvas: CanvasItem) -> void:
 	for corner in [fl, fr]:
 		_beam(canvas, corner, corner + up, style.wood, 8.0, "prop_wood_face")
 	var over := Vector2(14, 0)
-	var roof := PackedVector2Array([fl + up - over, fr + up + over, br + up + over - Vector2(0, 14), bl + up - over - Vector2(0, 14)])
+	var roof := PackedVector2Array([fl + up - over, fr + up + over, br + up + over - Vector2(0, ARMORY_ROOF_RISE),
+		bl + up - over - Vector2(0, ARMORY_ROOF_RISE)])
 	_textured(canvas, roof, "prop_wood_top", style.wood_dark)
 	_textured(canvas, PackedVector2Array([fl + up - over, fr + up + over, fr + up + over + Vector2(0, 10), fl + up - over + Vector2(0, 10)]),
 		"prop_wood_top", style.wood)
 	# The roof's shade falls on the pavilion's back wall and the floor in front of it (round 2).
 	canvas.draw_rect(Rect2(bl.x, bl.y - ARMORY_HEIGHT, br.x - bl.x, ARMORY_ROOF_SHADE), Color(style.ink, 0.35))
 	Depth.shade_face(canvas, style, Rect2(bl.x, bl.y - ARMORY_HEIGHT, br.x - bl.x, ARMORY_HEIGHT))
+	# The roof pitches: its right half in shade and a lit ridge line, and it throws a shadow on the ground (round 2).
+	var ridge := (fl.y + bl.y) / 2.0 - ARMORY_HEIGHT - ARMORY_ROOF_RISE * 0.5
+	canvas.draw_colored_polygon(PackedVector2Array([Vector2((fl.x + fr.x) / 2.0, fl.y + up.y), fr + up + over,
+		br + up + over - Vector2(0, ARMORY_ROOF_RISE), Vector2((bl.x + br.x) / 2.0, bl.y + up.y - ARMORY_ROOF_RISE)]),
+		Color(style.ink, ROOF_SHADE_HALF))
+	canvas.draw_line(Vector2(bl.x - over.x, bl.y + up.y - ARMORY_ROOF_RISE), Vector2(br.x + over.x, br.y + up.y - ARMORY_ROOF_RISE),
+		Color(style.bone, 0.5), 2.0)
+	Depth.cast(canvas, style, Vector2((fl.x + fr.x) / 2.0, fl.y), (fr.x - fl.x) * 0.5, ARMORY_HEIGHT * 0.45, 0.4)
 	# A red plaque with crossed swords on the fascia.
 	var mid := (fl.x + fr.x) / 2.0
 	var plaque := Rect2(Vector2(mid - 16, fl.y - ARMORY_HEIGHT - 1), Vector2(32, 18))
