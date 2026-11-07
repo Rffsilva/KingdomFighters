@@ -72,15 +72,9 @@ func _test_icon_follows_the_art_folder() -> void:
 	_check(ItemIcons.texture(light) == ItemIcons.texture(mantle), "so it has its icon")
 
 
-## Every gem (in each size), jewel, potion and status effect, and the gold
+## Every jewel, potion and status effect, and the gold
 ## coin, has its icon: a new one fails here until tools/gen_item_icons.py draws it.
 func _test_gems_loot_and_statuses() -> void:
-	var gems: GemTable = load("res://data/gems/gem_table.tres")
-	var missing := PackedStringArray()
-	for code in gems.code_count():
-		if ItemIcons.gem_texture(gems, code) == null:
-			missing.append(gems.name_of(code))
-	_check(missing.is_empty(), "gems without an icon: %s" % ", ".join(missing))
 	for kind in ChestLoot.Jewel.size():
 		_check(ItemIcons.jewel_texture(kind) != null, "jewel %d has an icon" % kind)
 	_check(ItemIcons.potion_texture(PickupState.Kind.HEALTH_POTION) != null, "the Health potion has an icon")
@@ -96,15 +90,7 @@ func _test_gems_loot_and_statuses() -> void:
 			if SkillIcons.status_colored(style, id) == null:
 				no_status.append(id)
 	_check(no_status.is_empty(), "status effects without an icon: %s" % ", ".join(no_status))
-	# The three sizes of a gem differ, and an icon shows its size as pips.
-	var small := ItemIcons.gem_texture(gems, 0)
-	var large := ItemIcons.gem_texture(gems, 2)
-	_check(small != large, "a gem's sizes have their own art")
 	var icon := ItemIcon.new()
-	icon.set_gem(gems, 2)
-	_check(icon.tier == 3, "a large gem shows three pips")
-	icon.set_gem(gems, 0)
-	_check(icon.tier == 1, "a small gem shows one")
 	icon.set_count(0)
 	_check(icon.count == 0, "a count of 0 is kept (the icon dims)")
 	icon.free()

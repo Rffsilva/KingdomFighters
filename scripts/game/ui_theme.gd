@@ -12,7 +12,7 @@ const TEXT_SIZE := 18
 const BUTTON_PAD := 9
 ## The size of a screen's title (the Settings, Info, Kingdom, Tutorial, ... pages).
 const TITLE_SIZE := 26
-## The button padding of crowded screens (the Gemsmith and Celestial Blacksmith).
+## The button padding of crowded screens (the Celestial Blacksmith and Kingdom Bank).
 const COMPACT_PAD := 4
 ## Below this window scale (a phone in landscape) menus get larger buttons and text.
 const SMALL_SCREEN_SCALE := 0.8
@@ -36,7 +36,7 @@ const TOUCH_SQUARE_MAX := 60.0
 
 
 ## `pad` is the room above and below a button's text; crowded screens (the
-## Gemsmith's panels) pass a smaller one.
+## Blacksmith's panels) pass a smaller one.
 static func build(style: ArtStyle, pad := BUTTON_PAD) -> Theme:
 	var t := Theme.new()
 	t.default_font_size = TEXT_SIZE + touch_text_boost()

@@ -2,7 +2,7 @@ extends SceneTree
 ## Strips of the courtyard NPCs' idle motion. Needs a display:
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/npc_shots.gd -- <spot id> out_prefix [ticks=0,60,...] [lit=1] [away=<px south>] [at=x,y]
 ## Writes out_prefix_<tick>.png for each tick: the character stands at the spot
-## (`lit=0` steps away so the NPC doesn't greet). Spots: blacksmith, gemsmith,
+## (`lit=0` steps away so the NPC doesn't greet). Spots: blacksmith,
 ## trainer, helper, gatekeeper, online, arena, duel_pit, kingdom_bank.
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")

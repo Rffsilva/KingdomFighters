@@ -30,7 +30,6 @@ const ARMORY_HEIGHT := 120.0
 const ARMORY_CHEST := 22.0
 ## How far off screen (px) an NPC still draws.
 const NPC_CULL := 160.0
-const GEMSMITH_SCALE := 1.35
 const BLACKSMITH_SCALE := 1.35
 ## How far the Celestial Blacksmith's jewel floats up and down, and how fast.
 const JEWEL_BOB := 3.0
@@ -535,9 +534,6 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.well.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_well})
 	out.append({"y": layout.armory.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_armory})
 	out.append({"y": layout.kingdom_bank.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_kingdom_bank})
-	# The Gemsmith stands behind the counter, so is drawn first.
-	out.append({"y": (layout.gemsmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith})
-	out.append({"y": layout.gemsmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gemsmith_counter})
 	out.append({"y": (layout.blacksmith.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith})
 	out.append({"y": layout.blacksmith.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_blacksmith_counter})
 	out.append({"y": layout.helper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_helper})
@@ -1201,70 +1197,6 @@ func _draw_teller(canvas: CanvasItem, win: Rect2) -> void:
 	var coin := Vector2(mid, base - 8) + flip
 	canvas.draw_circle(coin, 3.0, style.grace)
 	canvas.draw_circle(coin, 1.2, style.grace_pale)
-
-
-## The Gemsmith: a hooded figure in a deep violet robe holding up a glowing
-## gem, behind the counter.
-func _draw_gemsmith(canvas: CanvasItem) -> void:
-	var r := Rect2(layout.gemsmith)
-	# Drawn a third bigger than a plain figure, so he shows over the counter.
-	if not _npc_begin(canvas, &"gemsmith", Vector2(r.get_center().x, r.position.y - 4), GEMSMITH_SCALE):
-		return
-	var t := _tick()
-	var feet := Vector2.ZERO
-	var robe := style.parry_magic.darkened(0.55)
-	var lit := highlight == &"gemsmith"
-	# He turns the gem to the light now and then and leans in to look at it.
-	var look := NpcMotion.act(&"gemsmith", t)
-	_poly(canvas, PackedVector2Array([feet + Vector2(-26, 0), feet + Vector2(-16, -62), feet + Vector2(16, -62),
-		feet + Vector2(26, 0)]), robe)
-	canvas.draw_line(feet + Vector2(0, -2), feet + Vector2(0, -60), robe.darkened(0.35), 2.0)
-	# The hood, a dark face in it and two glinting eyes that follow the gem.
-	var head := feet + Vector2(2.0 * look, -78 + NpcMotion.greet(t, lit) + 2.0 * look)
-	_poly(canvas, PackedVector2Array([head + Vector2(-17, 12), head + Vector2(-12, -10), head + Vector2(0, -22),
-		head + Vector2(12, -10), head + Vector2(17, 12)]), robe.lightened(0.1))
-	canvas.draw_colored_polygon(PackedVector2Array([head + Vector2(-9, 8), head + Vector2(-8, -6), head + Vector2(8, -6),
-		head + Vector2(9, 8)]), style.ink)
-	var glance := Vector2(1.5 * look, 0.0)
-	canvas.draw_circle(head + Vector2(-4, 0) + glance + _look(), 1.8, style.grace_pale)
-	canvas.draw_circle(head + Vector2(4, 0) + glance + _look(), 1.8, style.grace_pale)
-	# A gem held up in the right hand, faceted and glowing; it floats, turns and
-	# pulses, and glints when he inspects it.
-	var hand := feet + Vector2(30 - 6.0 * look, -52 + sin(t * 0.04) * 2.0 - 4.0 * look)
-	canvas.draw_line(feet + Vector2(16, -56), hand, robe.lightened(0.1), 5.0)
-	var gem := hand + Vector2(0, -16)
-	var pulse := 0.5 + 0.5 * sin(t * 0.08)
-	var glow := Color(style.mana, (0.35 if lit else 0.18) + 0.1 * pulse + 0.15 * look)
-	canvas.draw_circle(gem, (17.0 if lit else 13.0) + 2.0 * pulse + 3.0 * look, glow)
-	var half := 2.0 + 6.0 * absf(cos(t * 0.045))
-	_poly(canvas, PackedVector2Array([gem + Vector2(0, -10), gem + Vector2(half, 0), gem + Vector2(0, 10),
-		gem + Vector2(-half, 0)]), style.mana.lightened(0.2), 1.5)
-	canvas.draw_line(gem + Vector2(0, -10), gem + Vector2(0, 10), style.parry, 1.0)
-	canvas.draw_line(gem + Vector2(-half, 0), gem + Vector2(half, 0), style.parry, 1.0)
-	if look > 0.2:
-		_star(canvas, gem + Vector2(7, -9), 2.0 + 4.0 * look, style.grace_pale)
-	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
-## The Gemsmith's counter: wood, with a few gems on show and a lit rim while
-## the character stands at it.
-func _draw_gemsmith_counter(canvas: CanvasItem) -> void:
-	var r := Rect2(layout.gemsmith)
-	_block(canvas, r, 34.0, style.wood_light, style.wood, 0.0, true)
-	var front_left := at(Vector2(r.position.x, r.end.y))
-	var front_right := at(r.end)
-	var top_y := front_left.y - 34.0
-	var gems := [style.health, style.stamina, style.mana, style.grace, style.parry_magic]
-	for k in gems.size():
-		var x: float = lerpf(front_left.x + 14.0, front_right.x - 14.0, k / float(gems.size() - 1))
-		var g := Vector2(x, top_y - 6.0)
-		_poly(canvas, PackedVector2Array([g + Vector2(0, -6), g + Vector2(5, 0), g + Vector2(0, 5), g + Vector2(-5, 0)]),
-			gems[k], 1.2)
-	if highlight == &"gemsmith":
-		var back_left := at(r.position) - Vector2(0, 34.0)
-		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
-		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 34.0), back_left, back_right,
-			front_right - Vector2(0, 34.0), front_right]), style.grace, 2.5)
 
 
 ## The Celestial Blacksmith: a broad smith in a leather apron over a soot
@@ -1947,7 +1879,7 @@ func _draw_forge(canvas: CanvasItem) -> void:
 	# The bellows on the left side.
 	_poly(canvas, PackedVector2Array([Vector2(fl.x - 4, fl.y - 30), Vector2(fl.x - 30, fl.y - 22), Vector2(fl.x - 30, fl.y - 12),
 		Vector2(fl.x - 4, fl.y - 16)]), style.wood_dark)
-	if highlight == &"blacksmith" or highlight == &"gemsmith":
+	if highlight == &"blacksmith":
 		canvas.draw_rect(Rect2(fl.x, fl.y - FORGE_HEIGHT, fr.x - fl.x, FORGE_HEIGHT), Color(style.grace, 0.5), false, 2.0)
 
 

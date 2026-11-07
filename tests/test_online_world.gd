@@ -185,10 +185,10 @@ func _scenes() -> void:
 	yard.chest.close()
 	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
 	# A new character finds the shops closed (StopReveal); from level 5 they open.
-	yard.use_spot(&"gemsmith")
-	_check(not yard._shop_of(&"gemsmith").visible, "a new character finds the Gemsmith closed in the room too")
+	yard.use_spot(&"blacksmith")
+	_check(not yard._shop_of(&"blacksmith").visible, "a new character finds the Celestial Blacksmith closed in the room too")
 	yard.character.level = StopReveal.OPEN_ALL_LEVEL
-	for shop_id in [&"gemsmith", &"blacksmith", &"kingdom_bank"]:
+	for shop_id in [&"blacksmith", &"kingdom_bank"]:
 		yard.use_spot(shop_id)
 		var shop: Control = yard._shop_of(shop_id)
 		_check(shop.visible and not paused, "the %s opens without pausing the room" % shop_id)

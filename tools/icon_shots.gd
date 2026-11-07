@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|form|sheet|skills|loot|smith_gear|smith_upgrade|smith_gems|smith_chest|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|form|sheet|skills|loot|smith_upgrade|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab (tab=Presets for the presets);
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -10,9 +10,9 @@ extends SceneTree
 ## armor icon in its frame, as a contact sheet; skills: every Skill's icon
 ## (add kind=supers for the others; default specials); hud: the
 ## Training Room's fight view with its Skill bar;
-## loot: every gem, jewel, potion, the gold coin and status
-## effect in its frame; smith_gear, smith_upgrade, smith_gems, smith_chest: the
-## Gemsmith's tabs for a character with gear, gems and jewels in the pouch;
+## loot: every jewel, potion, the gold coin and status
+## effect in its frame; smith_upgrade: the Celestial
+## Blacksmith for a character with gear and jewels in the pouch;
 ## status: the Training Room's fight view with the player burning; menu: the
 ## main menu; archetype: the creator's archetype page; slots: the Kingdom
 ## slots with two characters; gate: the Gatekeeper with a party; glossary: the
@@ -23,8 +23,7 @@ extends SceneTree
 ## sex=1, hair=3, markings=3, jewelry=7, custom=hair_color:40a0c0, modal=1 (the color picker), facing=1, edit=1 for a character already made).
 
 const GearChest := preload("res://scripts/game/gear_chest.gd")
-const GemSmith := preload("res://scripts/game/gem_smith.gd")
-const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
+const GearMenu := preload("res://scripts/game/gear_menu.gd")
 const ACCOUNT := "user://shots_account.json"
 const SAVE := "user://shots_roster.json"
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
@@ -158,13 +157,6 @@ func _initialize() -> void:
 			copy = GearInstance.make(item, 2 if n % 2 == 0 else 1, [], 3 + n % 9)
 		c.owned.append(copy)
 		n += 1
-	if _args.get("gems", "") == "1":
-		# Worn gear with gems, for the chest's Gems line.
-		var weapon_gems: Array[int] = [GEMS.code(0, 1), GEMS.code(0, 2)]
-		c.weapons[0] = GearInstance.make(c.weapons[0], 2, weapon_gems, 0)
-		var armor_kinds := GEMS.kinds_of_face(GemData.Face.ARMOR)
-		var armor_gems: Array[int] = [GEMS.code(armor_kinds[0], 1)]
-		c.armor[ArmorData.Slot.CHEST] = GearInstance.make(c.armor[ArmorData.Slot.CHEST], 1, armor_gems, 0)
 	var level := int(_args.get("stats", "30"))
 	for k in c.stats.size():
 		c.stats[k] = level
@@ -189,7 +181,7 @@ func _initialize() -> void:
 	if _mode.begins_with("smith") or _mode == "kingdom_bank":
 		DirAccess.remove_absolute(ACCOUNT)
 		_smith = (load("res://scripts/game/celestial_blacksmith.gd") if _mode == "smith_upgrade" else
-			load("res://scripts/game/kingdom_bank.gd") if _mode == "kingdom_bank" else GemSmith).new()
+			load("res://scripts/game/kingdom_bank.gd") if _mode == "kingdom_bank" else GearMenu).new()
 		_smith.account_path = ACCOUNT
 		get_root().add_child(_smith)
 		return
@@ -209,9 +201,7 @@ func _sheet() -> void:
 	get_root().add_child(bg)
 	get_root().add_child(grid)
 	if _mode == "loot":
-		grid.columns = 17
-		for code in GEMS.code_count():
-			grid.add_child(ItemTile.of_gem(GEMS, code, -1, "", 64))
+		grid.columns = 8
 		for k in ChestLoot.Jewel.size():
 			grid.add_child(ItemTile.of_jewel(k, 3, "", 64))
 		for kind in [PickupState.Kind.HEALTH_POTION, PickupState.Kind.MANA_POTION]:
@@ -317,8 +307,6 @@ func _process(_delta: float) -> bool:
 		for piece in GEAR_POOL.entry_of(&"barbarian").weapons.slice(0, 6) + GEAR_POOL.entry_of(&"barbarian").armor.slice(0, 5):
 			var lo := LootItem.new(piece, 1 + acc.pieces.size() % 2, &"barbarian")
 			lo.gear_level = acc.pieces.size() % 4 * 3
-			if acc.pieces.size() % 3 == 0:
-				lo.gems.append(GEMS.code(GEMS.kinds_of_face(GearGems.face_of(piece))[0], 1))
 			acc.pieces.append(lo)
 		if _mode == "kingdom_bank":
 			# A well-stocked dump box: the Armory's pieces and a pile of the pool's gear.
@@ -327,11 +315,10 @@ func _process(_delta: float) -> bool:
 				var lo := LootItem.new(pool[k % pool.size()], k % 3, &"barbarian")
 				lo.gear_level = k % 5 * 2
 				acc.kingdom.append(lo)
-		var tab: int = {"smith_gear": GemSmith.Tab.GEAR, "smith_upgrade": 0, "smith_gems": GemSmith.Tab.GEAR,
-			"smith_chest": GemSmith.Tab.GEAR,
+		var tab: int = {"smith_upgrade": 0,
 			"kingdom_bank": int(_args.get("tab", "0"))}[_mode]
 		_smith.show_tab(tab)
-		if tab == GemSmith.Tab.GEAR:
+		if tab == GearMenu.Tab.GEAR:
 			_smith._select(_smith.pieces()[0])
 		if _mode == "smith_upgrade":
 			var picked = _smith.all_pieces()[int(_args.get("piece", "1"))]

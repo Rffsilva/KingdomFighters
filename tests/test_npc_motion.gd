@@ -16,7 +16,7 @@ func _check(ok: bool, what: String) -> void:
 
 func _init() -> void:
 	# Every person in the courtyard and its yards.
-	var people: Array[StringName] = [&"blacksmith", &"gemsmith", &"trainer", &"helper", &"kingdom_bank", &"armory"]
+	var people: Array[StringName] = [&"blacksmith", &"trainer", &"helper", &"kingdom_bank", &"armory"]
 	for id in [&"online", &"arena", &"duel_pit", &"gatekeeper"]:
 		people.append(id)
 		_check(LAYOUT.spots().any(func(s): return s.id == id), "%s is not a spot" % id)

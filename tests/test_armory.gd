@@ -10,7 +10,6 @@ extends SceneTree
 var CONFIG: ChestConfig = load("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
-const GemSmith := preload("res://scripts/game/gem_smith.gd")
 const BARBARIAN: ArchetypeData = preload("res://data/archetypes/barbarian.tres")
 const TEST_ROSTER := "user://test_armory_roster.json"
 const TEST_ACCOUNT := "user://test_armory_account.json"
@@ -211,8 +210,7 @@ func _test_vault_migration() -> void:
 	_check(again.pieces.size() == 3, "migrating twice changes nothing")
 
 
-## Jewels are the Armory's items (shown there, used at the Celestial Blacksmith);
-## the Gemsmith doesn't list them.
+## Jewels are the Armory's items (shown there, used at the Celestial Blacksmith).
 ## B steps back from the list to the slots and never closes the Armory; Start does.
 func _test_back_button() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
@@ -249,15 +247,6 @@ func _test_jewels() -> void:
 			found += 1
 	_check(found == 3, "the Armory shows the 3 jewels")
 	menu.queue_free()
-	var smith := GemSmith.new()
-	smith.account_path = TEST_ACCOUNT
-	root.add_child(smith)
-	smith.open(roster, 0)
-	smith.account.jewels.assign([3, 2, 1])
-	smith.show_tab(GemSmith.Tab.GEAR)
-	var keys := smith._detail.find_children("*", "ItemTile", true, false).filter(func(t): return str(t.get_meta("key", "")).begins_with("jewel"))
-	_check(keys.is_empty(), "the Gemsmith doesn't list jewels")
-	smith.queue_free()
 
 
 

@@ -52,7 +52,7 @@ func _test_quest_guide() -> void:
 	var sheet := CharacterSheet.new()
 	_check(QuestGuide.spot_for(sheet) == &"helper", "a new character is sent to the Helper")
 	_check(QuestGuide.spot_for(null) == &"", "no character, no stop")
-	_check(QuestGuide.next_text(&"gemsmith") == "Next: the Gemsmith", "the Next line names the stop")
+	_check(QuestGuide.next_text(&"armory") == "Next: the Armory", "the Next line names the stop")
 	_check(QuestGuide.next_text(&"") == "", "...and is empty for none")
 	for q in QuestBook.all():
 		sheet.quests_done.append(q.id)
@@ -269,7 +269,7 @@ func _test_courtyard() -> void:
 	await process_frame
 	_check(yard.guide_spot() == QuestGuide.spot_for(yard.character) and yard.guide_spot() != &"",
 		"the courtyard points at the tracked quest's stop")
-	_check(yard.spot_area(&"gemsmith") == LAYOUT.gemsmith.grow(LAYOUT.reach / 2), "a stop's ground is found by its id")
+	_check(yard.spot_area(&"blacksmith") == LAYOUT.blacksmith.grow(LAYOUT.reach / 2), "a stop's ground is found by its id")
 	_check(yard.spot_area(QuestGuide.PEN) == LAYOUT.pen and yard.spot_area(&"nowhere") == Rect2i(), "...the pen too, and nothing for a stranger")
 	yard.character.level = 5
 	yard.character.picked_level = 1

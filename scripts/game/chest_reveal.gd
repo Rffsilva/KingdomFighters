@@ -20,7 +20,7 @@ const PANEL_SIZE := Vector2(980, 400)
 const RARITY_NAMES := ["Normal", "Uncommon", "Rare", "Unique"]
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Jewel of Upgrade", "Jewel of Shuffle"]
 const PIECE_TILE := 84
-const GEM_TILE := 72
+const JEWEL_TILE := 72
 const PIECE_COLUMNS := 8
 
 var _column: VBoxContainer
@@ -136,7 +136,7 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 		grid.add_child(t)
 	for k in loot.jewels.size():
 		if loot.jewels[k] > 0:
-			var t := ItemTile.of_jewel(k, loot.jewels[k], "", GEM_TILE)
+			var t := ItemTile.of_jewel(k, loot.jewels[k], "", JEWEL_TILE)
 			_note(t, "%s x%d" % [JEWEL_NAMES[k], loot.jewels[k]])
 			grid.add_child(t)
 	_column.add_child(_focus)

@@ -16,7 +16,7 @@ Ricardo wants the game's UI built the way the game already builds it: **reuse an
 - **Sparse like Elden Ring's HUD**: ink, a thin gold rim, square-ish corners, no gradients, no emoji. Bars are framed in ink and gold. The world is quiet, whatever matters to combat is brighter.
 - **Icons instead of text where the player chooses things**: tiles (`ItemTile`, `ItemIcon`, `FocusRing`) with the name on focus (the mouse over a tile focuses it), a text button only for actions (Prime, Salvage, Close). Numbers that decide a choice stay text next to the icon.
 
-## Shape of a screen (copy `gem_smith.gd`, `kingdom_bank.gd`, `gear_chest.gd`)
+## Shape of a screen (copy `gear_menu.gd`, `kingdom_bank.gd`, `gear_chest.gd`)
 1. A full-rect `Control` root, `visible = false` until opened, `PROCESS_MODE_ALWAYS` when it pauses the tree (see controller-menus rule 13).
 2. A `ColorRect` dim (`void_color` at 0.8 alpha), a `CenterContainer`, a `PanelContainer` of a fixed size (`PANEL_SIZE`, the Gemsmith's is 1200×690 on the 1280×720 viewport), a `MarginContainer` of 16, a `VBoxContainer` with separation 10.
 3. **Header row**: title (`TitleLabel`, size 24), tabs as toggle buttons if any, then a `Close  (Esc / Start)` button (Start's name from `Gamepads.button_name`).
@@ -26,7 +26,7 @@ Ricardo wants the game's UI built the way the game already builds it: **reuse an
 7. Sounds: `SoundPlayer.sfx(&"ui_select")`, `ui_back`, `ui_move`, `ui_tab`, `ui_start`, `ui_error`, and a sound for the thing the screen does (`chest_open`, `gem_enchant`...). Unavailable or destructive actions get `ui_error` and a message, never silence.
 
 ## Reuse before you build
-- **A new NPC window** (shop, crafter, storage): build on `gem_smith.gd` (the Kingdom Bank and the Celestial Blacksmith already extend it) so tabs, lists, Sort / Show buttons, tiles and the focus line come for free.
+- **A new NPC window** (shop, crafter, storage): build on `gear_menu.gd` (the Kingdom Bank and the Celestial Blacksmith already extend it) so tabs, lists, Sort / Show buttons, tiles and the focus line come for free.
 - **A text field**: `TextPrompt.attach(edit, title)` (opens a typing dialog; never a bare `LineEdit` on a menu page).
 - **A chance or progress readout**: `OddsGauge`. **Defense / weapon numbers**: `defense_readout.gd`, `weapon_readout.gd`. **A star chart**: `star_chart.gd`. **XP**: `xp_bar.gd`. **Dungeon map**: `dungeon_minimap.gd`.
 - **A page of explanation**: the Glossary (`glossary.gd`, numbers read from the data, status icons inline) and the Info screen, not a new popup. A lesson: the Tutorial cards.
