@@ -75,6 +75,9 @@ UNIQUES = [
     ("skyfathers_crown", "Sky-Father's Crown", "dragonkin_aurelion", "druid", "data/armor/worldroot/worldroot_helm.tres",
      "armor", "skyfall", [2, 120, 180, 6], [F, T, F, F],
      "Skyfall: your Dodge opens a dive for %d seconds: the next Combo or Unique hit lands as a dive, a ring round the target for %d%% of that hit in %d px that also hurts everything in it. It rests %d seconds. A boss in the ring takes the damage but is never moved."),
+    ("cairn_gauntlets", "Ulgrim's Cairn Gauntlets", "troll_ulgrim", "monk", "data/armor/ascended/ascended_gloves.tres",
+     "armor", "cairn", [5, 4, 4, 150, 150], [F, T, F, F, T],
+     "Cairn: every Combo or Unique hit you land stacks a stone (up to %d, they crumble after %d seconds without a hit): each stone takes %d%% off the damage you take. A hit that lands on a full cairn topples it: a ring of %d px round the target for %d%% of that hit. A boss in the ring takes the damage but is never moved."),
 ]
 
 

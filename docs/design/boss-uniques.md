@@ -101,6 +101,7 @@ Tier follows the dungeon (built 2026-11-06: `tools/gen_boss_uniques.py` sets eac
 | 16 | Vyrathax | **Wyrmwing Mantle** | Chest | **Wings.** Your Dodge goes 50% farther and you are airborne through it and for 0.5 s after: floor rings, spikes, bombs and ground zones cannot hurt you. | Ranger |
 | 17 | Skarn | **Drakeheel Greaves** | Pants | **Ember Trail.** Moving fast (dash, sprint, charge) leaves burning ground for 3 s that burns enemies, not you or allies. | Monk |
 | 18 | Nyssara | **Seal of Winter** | Off hand (Seal) | **Whiteout.** A cold field of 250 px round you: enemies in it are 15% slower and the projectiles they fire into it are 50% slower. Allies are unaffected. | Cleric |
+| god | Ulgrim, the Mountain | **Ulgrim's Cairn Gauntlets** | Gloves | **Cairn.** Every Combo or Unique hit you land stacks a stone (up to 5, they crumble after 4 s without a hit): each takes 4% off the damage you take. A hit on a full cairn topples it: a 150 px ring round the target for 150% of that hit. A boss in the ring takes the damage and is never moved. | Monk |
 
 Each effect is something no attribute does: an attribute is a number on an existing rule (Frost makes a hit slow; Freeze adds a new state that other hits can cash in). Where an effect leans on an existing system (statuses, Barrier, Dodge) it only adds a trigger.
 
@@ -119,7 +120,7 @@ Every archetype has at least one unique built for it, and all four stats appear 
 | Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll | 2 |
 | Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
 | Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07) | 2 |
-| Monk (Dex + Spirit) | Drakeheel Greaves | 1 |
+| Monk (Dex + Spirit) | Drakeheel Greaves, Ulgrim's Cairn Gauntlets (Ulgrim, Open World god, 2026-11-07) | 2 |
 
 Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
 
