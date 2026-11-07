@@ -36,6 +36,7 @@
 [ext_resource type="Resource" path="res://data/uniques/brimstone_veil.tres" id="p31"]
 [ext_resource type="Resource" path="res://data/uniques/magistrates_gavel_helm.tres" id="p32"]
 [ext_resource type="Resource" path="res://data/uniques/axels_reforged_greaves.tres" id="p33"]
+[ext_resource type="Resource" path="res://data/uniques/cairn_gauntlets.tres" id="p34"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -445,9 +446,21 @@ values = Array[int]([5, 6])
 grows = Array[bool]([false, true])
 text = "Reforge: every Combo or Unique hit you land hardens your arm (%d stacks at most), each stack adding %d%% of the hit as extra damage. A hit you take breaks the stacks."
 
+[sub_resource type="Resource" id="Unique_34"]
+script = ExtResource("2_data")
+id = &"cairn_gauntlets"
+display_name = "Ulgrim's Cairn Gauntlets"
+boss = &"troll_ulgrim"
+archetype = &"monk"
+piece = ExtResource("p34")
+effect = &"cairn"
+values = Array[int]([5, 4, 4, 150, 150])
+grows = Array[bool]([false, true, false, false, true])
+text = "Cairn: every Combo or Unique hit you land stacks a stone (up to %d, they crumble after %d seconds without a hit): each stone takes %d%% off the damage you take. A hit that lands on a full cairn topples it: a ring of %d px round the target for %d%% of that hit. A boss in the ring takes the damage but is never moved."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27"), SubResource("Unique_28"), SubResource("Unique_29"), SubResource("Unique_30"), SubResource("Unique_31"), SubResource("Unique_32"), SubResource("Unique_33")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27"), SubResource("Unique_28"), SubResource("Unique_29"), SubResource("Unique_30"), SubResource("Unique_31"), SubResource("Unique_32"), SubResource("Unique_33"), SubResource("Unique_34")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

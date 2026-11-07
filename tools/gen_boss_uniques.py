@@ -120,6 +120,9 @@ UNIQUES = [
     ("axels_reforged_greaves", "Axel's Reforged Greaves", "demon_axel", "gladiator", "data/armor/imperator/imperator_pants.tres",
      "armor", "reforge", [5, 6], [F, T],
      "Reforge: every Combo or Unique hit you land hardens your arm (%d stacks at most), each stack adding %d%% of the hit as extra damage. A hit you take breaks the stacks."),
+    ("cairn_gauntlets", "Ulgrim's Cairn Gauntlets", "troll_ulgrim", "monk", "data/armor/ascended/ascended_gloves.tres",
+     "armor", "cairn", [5, 4, 4, 150, 150], [F, T, F, F, T],
+     "Cairn: every Combo or Unique hit you land stacks a stone (up to %d, they crumble after %d seconds without a hit): each stone takes %d%% off the damage you take. A hit that lands on a full cairn topples it: a ring of %d px round the target for %d%% of that hit. A boss in the ring takes the damage but is never moved."),
 ]
 
 

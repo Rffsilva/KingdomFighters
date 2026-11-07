@@ -1404,6 +1404,8 @@ func _resolve_hits() -> void:
 			_demon_field_uniques(f, r.attacker, t, a)
 		if t.unique_mask & DEMON_FIELD_UNIQUES and hostile(f, t):
 			_demon_field_wearer_hit(f, t, a, r.melee)
+		if f.unique_mask & Uniques.bit(Uniques.CAIRN) and hostile(f, t):
+			_cairn_on_hit(f, r.attacker, t, a)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
 			t.heat = 0
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
@@ -1687,6 +1689,33 @@ func _death_knell(f: FighterState, t: FighterState) -> void:
 		if d.x * d.x + d.y * d.y <= reach * reach:
 			apply_status(e, SLOWED)
 	events.append({"type": "death_knell", "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.DEATH_KNELL, 0)})
+
+## Ulgrim's Cairn: every Combo or Unique hit the wearer lands stacks a stone (up to `value 0`, they crumble after
+## `value 2` seconds without a hit); each stone takes `value 1` percent off the damage the wearer takes. A hit that lands
+## with the cairn full topples it: a ring of `value 3` px round the target for `value 4` percent of that hit, and the
+## stones are gone. Nothing here moves anyone, so a boss in the ring only takes the damage.
+func _cairn_on_hit(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	if a.is_special:
+		return
+	var most := Uniques.value(f.stats, Uniques.CAIRN, 0)
+	if f.cairn_stones >= most:
+		f.cairn_stones = 0
+		f.cairn_ticks = 0
+		var reach := Uniques.value(f.stats, Uniques.CAIRN, 3) * UNITS_PER_PX
+		var dmg := hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.CAIRN, 4) / 100
+		for j in fighters.size():
+			var e := fighters[j]
+			if e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+				continue
+			var d := e.pos - t.pos
+			if d.x * d.x + d.y * d.y > reach * reach:
+				continue
+			_take_damage(e, after_defense_milli(dmg, e))
+			_check_ko(e, j)
+		events.append({"type": "cairn_fall", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.CAIRN, 3)})
+		return
+	f.cairn_stones += 1
+	f.cairn_ticks = Uniques.value(f.stats, Uniques.CAIRN, 2) * TICKS_PER_SECOND
 
 
 ## Gor'Thak's Line Breaker: the wearer's melee hit on a guard (a block, or a boss's shield wall) breaks it, once
@@ -1974,6 +2003,10 @@ func _apply_uniques() -> void:
 			f.rally_ticks -= 1
 		if f.grasp_ticks > 0:
 			f.grasp_ticks -= 1
+		if f.cairn_ticks > 0:
+			f.cairn_ticks -= 1
+			if f.cairn_ticks == 0:
+				f.cairn_stones = 0
 		if f.dive_ticks > 0:
 			f.dive_ticks -= 1
 		if f.dive_rest_ticks > 0:
@@ -3090,6 +3123,8 @@ func after_defense_milli(damage_milli: int, t: FighterState) -> int:
 		* t.stats.damage_taken_percent() / 100)
 	if _standing(t):
 		after = after * (100 - Uniques.value(t.stats, Uniques.STAND_GROUND, 1)) / 100
+	if t.cairn_stones > 0:
+		after = after * maxi(100 - t.cairn_stones * Uniques.value(t.stats, Uniques.CAIRN, 1), 10) / 100
 	if t.buff != null and t.buff.damage_taken_percent != 100:
 		after = after * t.buff.damage_taken_percent / 100
 	return after
