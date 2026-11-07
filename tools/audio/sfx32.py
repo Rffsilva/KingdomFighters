@@ -14,16 +14,14 @@ from synth import note, mix
 ROOMS = [
     ("jingle_", 1.0, 0.30, 0.7), ("chest_open", 0.8, 0.28, 0.5), ("gem_", 0.6, 0.25, 0.4),
     ("super_start", 0.9, 0.30, 0.5), ("ultimate_start", 1.1, 0.32, 0.6), ("ko", 0.6, 0.25, 0.35),
-    ("hit_super", 0.6, 0.28, 0.3), ("strike_", 0.7, 0.25, 0.35), ("area_", 0.7, 0.22, 0.35),
+    ("strike_", 0.7, 0.25, 0.35), ("area_", 0.7, 0.22, 0.35),
     ("gate_", 0.8, 0.25, 0.4), ("heal", 0.5, 0.25, 0.3),
     ("buff_", 0.5, 0.2, 0.25), ("barrier_break", 0.5, 0.25, 0.25), ("death_", 0.6, 0.2, 0.3),
 ]
 
 # --- A low layer under heavy blows: (rule, gain, seconds, start Hz, end Hz) ---
 SUBS = [
-    ("hit_super", 0.55, 0.30, 100, 38), ("hit_blunt_h", 0.5, 0.22, 95, 42), ("hit_slash_h", 0.4, 0.2, 105, 45),
-    ("hit_pierce_h", 0.4, 0.2, 105, 45), ("hit_fire_h", 0.4, 0.22, 90, 40), ("hit_ki_h", 0.45, 0.24, 90, 40),
-    ("hit_lightning_h", 0.4, 0.2, 100, 44), ("hit_", 0.0, 0, 0, 0),
+    ("hit_", 0.0, 0, 0, 0),  # the dark hits carry their own weight (dark.py)
     ("ko", 0.5, 0.35, 85, 36), ("barrier_break", 0.4, 0.2, 110, 50), ("gem_destroyed", 0.5, 0.3, 80, 36),
     ("super_start", 0.45, 0.35, 80, 36), ("ultimate_start", 0.55, 0.45, 70, 32),
     ("area_shockwave", 0.5, 0.3, 90, 38), ("area_quake", 0.55, 0.4, 70, 32), ("strike_meteor", 0.5, 0.4, 80, 34),

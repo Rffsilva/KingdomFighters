@@ -133,8 +133,9 @@ def sfx_row(name, x, rate):
     sub = float(spec[freqs < 100].sum() / total)
     body = float(spec[(freqs >= 120) & (freqs < 600)].sum() / total)
     high = float(spec[freqs >= 2500].sum() / total)
-    # Envelope in 2 ms windows for the attack.
-    w = max(1, int(rate * 0.002))
+    # Envelope in 6 ms windows for the attack: long enough to hold a whole
+    # cycle of a low body (a 2 ms window rode the waveform's own crests).
+    w = max(1, int(rate * 0.006))
     env = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, mode="same"))
     attack_ms = float(np.argmax(env >= 0.9 * env.max()) / rate * 1000.0)
     # Pitch in 40 ms frames, kept where loud and tonal.

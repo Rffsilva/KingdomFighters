@@ -26,7 +26,8 @@ Volume (same day): players got a jump scare from the music on the first menu pre
 ## Where the sound is set (change the lever, not 200 sounds)
 | Lever | File | Reaches |
 |---|---|---|
-| Building blocks: `thump`, `burst`, `blip`, `arp_up`, `whoosh`, `flavor` (each element's character), `weighty` (magic's low layer) | `tools/audio/sfx_lib.py` (top) | every effect recipe |
+| **Dark building blocks** (2026-11-07, the picked "Grit and dread" style): `body`, `crunch`, `thud`, `rumble`, `sub`, `resonator`, `throat`, `room`, `punch`, `level`, and the style's knobs `DRIVE`, `TOP`, `RT`, `WET` | `tools/audio/dark.py` | every rebuilt recipe (hits so far); new recipes use these |
+| Old building blocks: `thump`, `burst`, `blip`, `arp_up`, `whoosh`, `flavor` (each element's character), `weighty` (magic's low layer) | `tools/audio/sfx_lib.py` (top) | the recipes not rebuilt yet; retire them as families move |
 | Voices: oscillators, noise, filters, `bitcrush`, `finish` | `tools/audio/synth.py` | effects (and music through `synth32`) |
 | Recipes per family: `hit`, `swing`, `cast`, `shot`, `strike`, `ground`, `area`, `parry_ok`, `block_ok`, `voice`, `ui`, `jingle`, ... | `tools/audio/sfx_lib.py`, jingles in `sfx32.py` | one family each |
 | Finish: room tails (`ROOMS`), the sub layer under heavy blows (`SUBS`, 32 to 110 Hz sines), trim, soft ceiling | `tools/audio/sfx32.py` `polish` | every effect |
@@ -56,9 +57,12 @@ Volume (same day): players got a jump scare from the music on the first menu pre
 5. **Loudness**: every track at the same target (`TARGET_LUFS` in `gen_audio.py`, now -14.7), checked with `music_stats.py`. Tracks sit under the effects.
 
 ## The current sound and its known problems (review 2026-11-07)
+
+**Picked 2026-11-07:** effects "Grit and dread", music "Dread" (frames in project files `sound-review/frames/`, their scripts beside them). **Rebuilt so far:** every `hit_*` and `hit_super` (body share 0.7 to 0.96, sub under 0.1 except `hit_super`, no flags; loudness by tier in `sfx_lib.HIT_DB`; no `SUBS` layer under hits any more). Every boss gets a theme from its personality, and the gods' music is godlike (Ricardo, 2026-11-07).
+
 Measured by `tools/sound_audit.py`; full table in `/mnt/project-files/sound-review/2026-11-07/catalog.md`.
 - **Effects are built from chip voices**: 163 of 425 voice calls in `sfx_lib.py` are square waves, blips, arpeggios or bit crushing (38%); UI, gold, heal and the gate chime are 100% chip, voices 60%, parries 58%.
-- **Heavy hits have the least punch you can hear**: `hit_*_h` puts 68% of its energy under 100 Hz and only 17% in the body band (light hits: 30%). On a laptop the heavy hit is a hiss and nothing. Same for `block_ok` (sub 71%, body 14%) and `hit_super`. The levers: `thump` (a triangle drop from G2 to G1, 98 to 49 Hz), the `SUBS` layer in `sfx32.py` (sines from about 100 down to 32 to 45 Hz) and `hit`'s high `crack` (noise sweeping 9 to 3.5 kHz), with `bitcrush` on heavy hits.
+- ~~**Heavy hits have the least punch you can hear**~~ (fixed 2026-11-07 for hits; `block_ok` is still open): `hit_*_h` puts 68% of its energy under 100 Hz and only 17% in the body band (light hits: 30%). On a laptop the heavy hit is a hiss and nothing. Same for `block_ok` (sub 71%, body 14%) and `hit_super`. The levers: `thump` (a triangle drop from G2 to G1, 98 to 49 Hz), the `SUBS` layer in `sfx32.py` (sines from about 100 down to 32 to 45 Hz) and `hit`'s high `crack` (noise sweeping 9 to 3.5 kHz), with `bitcrush` on heavy hits.
 - **Pitched pings in hits**: medium and heavy hits carry a tone around 1 to 1.1 kHz from `flavor`'s blips; parries, chest, gold and blink sit at 2 to 2.3 kHz with a high share of energy above 2.5 kHz.
 - **Major sparkles**: `flavor` builds holy (C6 G6 E7), ice (E7 C7 G6 E6 C6), sacred (root, fifth, octave) and arcane (E5 B5 G5 E6) as arpeggios; the Perfect parry ends on a rising major chime; the victory, round win and level up jingles are C and G major arpeggios.
 - **Cries are square waves**: human pain is a pulse wave at A4, goblins a pulse screech at E5 with a 28 Hz wobble.

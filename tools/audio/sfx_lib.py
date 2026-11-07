@@ -19,7 +19,9 @@ import zlib
 import numpy as np
 
 import synth as s
+import synth32 as s32
 import sfx32
+import dark as dk
 from synth import note, semis, glide, steps, const, decay, adsr, mix, seq, pulse, triangle, noise, saw, white
 
 TYPES = ["blunt", "slash", "pierce", "arcane", "holy", "fire", "nature", "ice", "sacred", "lightning", "ki"]
@@ -143,25 +145,81 @@ def weighty(kind, out, dur, amount=1.0, peak=0.8):
     return np.clip(heavy, -0.95, 0.95)
 
 
-# --- Impacts -----------------------------------------------------------
+# --- Impacts (dark, "Grit and dread", 2026-11-07) ----------------------
+# Every hit is a driven body (the weight, in the band small speakers play), a
+# crunch rolled off at dark.TOP and a flesh thud; the element adds a layer of
+# its own on top, never a chime or a sparkle. Loudness by tier: HIT_DB.
+
+HIT_SHAPE = {"l": (280, 0.16), "m": (240, 0.22), "h": (210, 0.34)}
+HIT_DB = {"l": -16.0, "m": -14.5, "h": -13.0}
+
+
+def _hit_core(tier, body_gain=1.0, crunch_lo=1300, crunch_hi=None, crunch_tau=0.012, crunch_len=0.05, thud_hz=500):
+    f0, d = HIT_SHAPE[tier]
+    x = dk.mix(dk.body(f0, f0 * 0.42, d) * body_gain,
+               (dk.crunch(crunch_len, crunch_lo, crunch_hi, crunch_tau), 0, 0.9),
+               (dk.thud(d * 0.7, thud_hz), 0, 0.8))
+    if tier == "h":
+        x = dk.mix(x, (dk.rumble(0.5), 0.004, 0.38), (dk.sub(58, 40, 0.4), 0, 0.3))
+    return x, d
+
 
 def hit(kind, tier):
-    d = TIER_LEN[tier] * 1.3
-    scale = TIER_PITCH[tier]
-    body = thump(note("G2") * scale, note("G1"), d * 0.8) * (0.6 + 0.2 * TIERS.index(tier))
-    crack = burst(d * 0.5, 9000, 3500, d * 0.12) * 0.7
-    out = mix(body, crack, flavor(kind, d, scale) * 0.8)
-    if kind in MAGIC:
-        return weighty(kind, out, d, 0.8 + 0.2 * TIERS.index(tier), 0.8 + 0.1 * TIERS.index(tier))
+    h = TIERS.index(tier)
+    if kind == "slash":
+        x, d = _hit_core(tier, 0.8, 2000, dk.TOP + 1500, 0.035, 0.12, 700)
+        x = dk.mix(x, (dk.resonator(410 - 40 * h, d + 0.05, drop=0.97) * (0.1 + 0.05 * h), 0, 1))
+    elif kind == "pierce":
+        x, d = _hit_core(tier, 0.75, 1500, 3500, 0.006, 0.04, 650)
+        x = dk.mix(x, (dk.thud(d * 0.5, 900), 0.01, 0.6))
+    elif kind == "fire":
+        x, d = _hit_core(tier, 0.85)
+        roar = dk.bp(dk.noise(d + 0.25), 150, 1800) * dk.env_dec(d + 0.25, d * 0.7, 0.003) * 2.0
+        crackle = dk.bp(dk.noise(d + 0.25), 1500, dk.TOP) * (s._rng.random(dk.n(d + 0.25)) > 0.93) * dk.env_dec(d + 0.25, d * 0.6) * 3
+        x = dk.mix(x, roar, crackle)
+    elif kind in ("holy", "sacred"):
+        x, d = _hit_core(tier, 0.85)
+        root = 146.8 if kind == "holy" else 130.8
+        sec = d + 0.12
+        choir = (np.asarray(s32.choir(root, sec, 0.8))[:dk.n(sec)] + np.asarray(s32.choir(root * 1.06, sec, 0.5))[:dk.n(sec)]) * dk.env_dec(sec, sec * 0.5, 0.03)
+        shimmer = dk.resonator(1180 if kind == "holy" else 880, sec, ratios=(1.0, 1.41, 2.13, 2.97), taus=(0.4, 0.3, 0.2, 0.1), drop=0.96)
+        x = dk.mix(x, (choir * (0.3 + 0.1 * h), 0.02, 1), (shimmer * 0.08, 0.02, 1))
+    elif kind == "arcane":
+        x, d = _hit_core(tier, 0.85)
+        sec = d + 0.2
+        tt = dk.t(sec)
+        drone = sum(np.sin(2 * np.pi * f * tt + i) for i, f in enumerate((73.4, 73.4 * 1.498, 77.8)))
+        drone = dk.lp(dk.sat(drone * 0.5, 2.0) * dk.env_dec(sec, sec * 0.4, 0.01), 700)
+        x = dk.mix(x, (drone * 0.4, 0, 1), (dk.bp(dk.noise(sec), 600, 2400) * dk.env_dec(sec, sec * 0.2) * 0.4, 0, 1))
+    elif kind == "nature":
+        x, d = _hit_core(tier, 0.85, 400, 1800, 0.03, 0.08, 450)
+        x = dk.mix(x, (dk.resonator(190, d, ratios=(1.0, 2.3, 4.1), taus=(0.12, 0.08, 0.05), drop=0.9) * 0.3, 0, 1))
+    elif kind == "ice":
+        x, d = _hit_core(tier, 0.85, 1000, dk.TOP, 0.02, 0.07)
+        glass = dk.resonator(720 - 60 * h, d + 0.15, ratios=(1.0, 2.31, 3.89, 5.71), taus=(0.25, 0.18, 0.12, 0.08), drop=0.995)
+        x = dk.mix(x, (glass * 0.12, 0.005, 1))
+    elif kind == "lightning":
+        x, d = _hit_core(tier, 0.85)
+        sec = d + 0.15
+        zap = dk.bp(dk.noise(sec), 700, dk.TOP) * (s._rng.random(dk.n(sec)) > 0.85) * dk.env_dec(sec, sec * 0.35) * 2.5
+        buzz = dk.lp(np.sign(np.sin(2 * np.pi * 110 * dk.t(sec))), 900) * dk.env_dec(sec, sec * 0.3) * 0.25
+        x = dk.mix(x, zap, buzz)
+    elif kind == "ki":
+        x, d = _hit_core(tier, 1.0)
+        x = dk.mix(x, (dk.lp(dk.noise(d), 600) * dk.env_dec(d, d * 0.3, 0.004) * 1.5, 0, 1))
+    else:
+        x, d = _hit_core(tier)
     if tier == "h":
-        out = s.bitcrush(out, 6)
-    return s.finish(out, 0.8 + 0.1 * TIERS.index(tier))
+        x = dk.room(x, dk.RT * 0.4, dk.WET * 0.6)
+    return dk.level(dk.punch(x), HIT_DB[tier] + (0.5 if kind in MAGIC else 0.0))
 
 
 def hit_super():
-    """A layer on top of the impact of a Super or an Ultimate."""
-    d = 0.35
-    return s.finish(mix(thump(note("E2"), note("E1"), d) * 1.0, burst(d, 7000, 600, 0.12), blip(note("E5"), note("E3"), 0.25, 0.25, 0.1) * 0.5), 0.95)
+    """A layer on top of the impact of a Super: a huge driven body, a long
+    rumble, a dull crack and a big room."""
+    x = dk.mix(dk.body(190, 60, 0.6, dk.DRIVE + 1, tau=0.25), (dk.thud(0.3, 400), 0, 1.0),
+               (dk.rumble(0.8), 0.02, 0.9), (dk.crunch(0.06, 1000, dk.TOP, 0.015), 0, 0.7), (dk.sub(55, 36, 0.6), 0, 0.4))
+    return dk.level(dk.punch(dk.room(x, dk.RT * 0.5, dk.WET)), -13.5)
 
 
 # --- Swings ------------------------------------------------------------
@@ -758,47 +816,9 @@ def potion_pickup():
 
 # --- The Gemsmith -------------------------------------------------------
 
-def gem_enchant():
-    """A gem set in its socket: a hard click, then a bright rising chime."""
-    click = mix(burst(0.02, 9000, 4000, 0.008) * 0.5, thump(note("E3"), note("E2"), 0.06) * 0.6)
-    chime = arp_up([note(n_) for n_ in ("E5", "B5", "E6", "G#6")], 0.07, 0.25, 0.2)
-    return s.finish(mix(click, (chime * 0.7, 0.04)), 0.75)
 
 
-def gem_prime():
-    """Primed: a hammer blow on the piece, a metal ring and a low glow as its
-    gems let go."""
-    hammer = mix(burst(0.04, 9000, 2500, 0.012) * 0.7, thump(note("A2"), note("A1"), 0.14) * 0.8)
-    ring = pulse(glide(note("A5"), note("A5") * 0.99, 0.35), 0.25) * decay(0.35, 0.16) * 0.4
-    glow = triangle(glide(note("A3"), note("E4"), 0.3)) * adsr(0.3, 0.05, 0.1, 0.6, 0.15) * 0.5
-    return s.finish(mix(hammer, (ring, 0.02), (glow, 0.08)), 0.8)
 
-
-def gem_salvage():
-    """The piece broken for its gems: a crack, a crumble of falling bits and
-    a few gem pings among them."""
-    crack = mix(burst(0.1, 12000, 2000, 0.04) * 0.9, thump(note("G2"), note("G1"), 0.16) * 0.8)
-    pings = [(pulse(glide(f, f * 0.98, 0.08), 0.25) * decay(0.08, 0.03) * 0.5, 0.12 + 0.07 * k)
-             for k, f in enumerate((note("B6"), note("G#6"), note("E7")))]
-    return s.finish(mix(crack, (_clatter(0.3, 45, 1500, 5000, 0.12, 0.7), 0.05), *pings), 0.85)
-
-
-def gem_combine():
-    """Three gems fused into a bigger one: three rising pings, then a full
-    chord."""
-    three = arp_up([note(n_) for n_ in ("C6", "E6", "G6")], 0.07, 0.25, 0.1)
-    chord = mix(*[pulse(const(note(n_), 0.35), 0.25) * decay(0.35, 0.16) * 0.3 for n_ in ("C6", "E6", "G6", "C7")])
-    return s.finish(mix(three * 0.7, (chord, 0.22), (thump(note("C3"), note("C2"), 0.12) * 0.5, 0.22)), 0.8)
-
-
-def gem_merge():
-    """Three pieces forged into one: three pings that fall in on one note, an
-    anvil blow where they meet, then a bright chord rising above it."""
-    pings = [(pulse(glide(f, note("G5"), 0.14), 0.25) * decay(0.14, 0.05) * 0.45, 0.05 * k)
-             for k, f in enumerate((note("D7"), note("B6"), note("E7")))]
-    blow = mix(burst(0.04, 9000, 3000, 0.01) * 0.6, thump(note("G2"), note("G1"), 0.14) * 0.8)
-    chord = mix(*[pulse(const(note(n_), 0.45), 0.25) * decay(0.45, 0.2) * 0.28 for n_ in ("G5", "B5", "D6", "G6")])
-    return s.finish(mix(*pings, (blow, 0.17), (chord, 0.2)), 0.8)
 
 
 def gem_upgrade():
@@ -828,12 +848,6 @@ def gem_destroyed():
 
 # --- Dungeon gates and chests ------------------------------------------
 
-def lever_pull():
-    """A stiff lever thrown: a metal creak, then a heavy clunk."""
-    creak = pulse(glide(note("A3"), note("D4"), 0.18), 0.2) * adsr(0.18, 0.02, 0.1, 0.5, 0.06) * 0.35
-    clunk = mix(thump(note("D3"), note("D2"), 0.12) * 0.9, burst(0.03, 7000, 2500, 0.01) * 0.5)
-    return s.finish(mix(creak, (clunk, 0.17)), 0.8)
-
 
 def gate_open():
     """A portcullis hauled up: a low grinding rumble with chain links
@@ -853,11 +867,6 @@ def chest_open():
     chime = arp_up([note(n_) for n_ in ("C6", "E6", "G6", "C7")], 0.08, 0.3, 0.25)
     return s.finish(mix(crack, *coins, (chime * 0.7, 0.32)), 0.85)
 
-
-def gate_chime():
-    """A gate opened somewhere out of sight: two soft rising bell notes."""
-    chime = arp_up([note(n_) for n_ in ("G5", "D6")], 0.14, 0.4, 0.3)
-    return s.finish(chime, 0.7)
 
 
 # --- The registry ------------------------------------------------------
@@ -909,12 +918,9 @@ def recipes():
     r["gold_pickup"] = gold_pickup
     r["gold_drop"] = gold_drop
     r["potion_pickup"] = potion_pickup
-    r["lever_pull"] = lever_pull
     r["gate_open"] = gate_open
-    r["gate_chime"] = gate_chime
     r["chest_open"] = chest_open
-    for name, fn in (("enchant", gem_enchant), ("prime", gem_prime), ("salvage", gem_salvage), ("combine", gem_combine),
-                     ("merge", gem_merge), ("upgrade", gem_upgrade), ("upgrade_fail", gem_upgrade_fail), ("destroyed", gem_destroyed)):
+    for name, fn in (("upgrade", gem_upgrade), ("upgrade_fail", gem_upgrade_fail), ("destroyed", gem_destroyed)):
         r["gem_%s" % name] = fn
     r["dot_tick"] = dot_tick
     r["stagger"] = stagger
