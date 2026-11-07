@@ -22,7 +22,7 @@ const PARKED_AT := Vector2i(90000, 90000)
 ## Coins a Champion and an Elite drop (a Fighter's are the loot config's).
 const COINS := {&"champion": 1, &"elite": 3, &"boss": 6}
 ## What a boss's yard brings besides the boss: they count as no kill of their own and give no XP.
-const HELPERS: Array[StringName] = [&"piglet", &"ritual_fire", &"offering_cart", &"bomb_larva", &"skrabba_hand", &"gold_plate"]
+const HELPERS: Array[StringName] = [&"piglet", &"ritual_fire", &"offering_cart", &"bomb_larva", &"skrabba_hand", &"gold_plate", &"collector"]
 const COIN_VALUE_PER_LEVEL := 2
 ## How often the camps are looked at, in ticks.
 const LOOK_EVERY := 10

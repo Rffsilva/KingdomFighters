@@ -720,7 +720,8 @@ func _spring_rock(canvas: CanvasItem, s: Vector2, k: int, back: bool) -> void:
 
 func _flame_color(boss: StringName) -> Color:
 	return c({&"snaggle": &"flame_red", &"fenwick": &"flame_orange", &"gutrot": &"flame_green",
-		&"mazka": &"flame_blue"}.get(boss, &"fire"))
+		&"mazka": &"flame_blue", &"cinderwick": &"flame_red", &"brimstone": &"flame_orange",
+		&"magistrate": &"flame_green", &"axel": &"flame_blue"}.get(boss, &"fire"))
 
 
 ## A brazier at the outpost: cold iron until its boss falls, then a flame in the boss's color.
@@ -758,6 +759,9 @@ func _draw_yards(canvas: CanvasItem) -> void:
 			continue
 		var field: FieldBoss = runner.camps[k].field
 		if field == null:
+			continue
+		if EmberPainter.is_ember(field):
+			EmberPainter.draw_floor(self, canvas, field, float(camp.radius))
 			continue
 		if field is SkrabbaFight:
 			_draw_god_floor(canvas, field)
@@ -803,6 +807,9 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 	var run: Dictionary = runner.camps[k]
 	var field: FieldBoss = run.field
 	if field == null or run.state != WorldRunner.Camp.SPAWNED:
+		return
+	if EmberPainter.is_ember(field):
+		EmberPainter.draw_air(self, canvas, field)
 		return
 	if field is SkrabbaFight:
 		_draw_god_air(canvas, field)

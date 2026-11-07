@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/zulvahar/crown_fire_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"crown_fire"
+display_name = "Crown Fire"
+description = "Hurls fire from his crown: it bursts where the ring shows."
+kind = 0
+startup = 56
+active = 4
+recovery = 56
+damage = 46
+hitstun = 28
+blockstun = 12
+poise = 2
+hitstop = 12
+is_special = true
+mana_cost = 0
+telegraphed = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

@@ -67,6 +67,10 @@ extends Resource
 ## The words of the places that are named in the scene: the gate of the braziers, and the dungeon's mouth.
 @export var gate_name := "Hoard Gate"
 @export var dungeon_name := "Crypt"
+@export_group("Boss music")
+## A track for each boss (and the god) by id, played while its yard is awake (audio/music/<track>.ogg; a track that is
+## not written yet is skipped and the region's music goes on). The sound thread composes them: docs/design/ember-marches.md.
+@export var boss_music := {}
 @export_group("Field bosses")
 ## The soldiers of a camp by purpose, rank to count (over WorldGenerator.PACKS), and the set dressing round a camp's
 ## heart by purpose, [kind, offset] pairs (over WorldGenerator.CAMP_DECOR): a region adds its own, in its data.

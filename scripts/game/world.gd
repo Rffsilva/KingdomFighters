@@ -108,6 +108,11 @@ func _ready() -> void:
 		run = WorldRun.current if WorldRun.current != null else WorldRun.go(character)
 	WorldRun.current = null
 	SoundPlayer.music(run.region.music)
+	if run.region.god != null:
+		# The god is awake from the first tick: its own track, when it has one.
+		var god_track: StringName = run.region.boss_music.get(StringName(String(run.region.god.unit).trim_prefix(run.region.unit_prefix)), &"")
+		if god_track != &"" and ResourceLoader.exists("res://audio/music/%s.ogg" % god_track):
+			SoundPlayer.music(god_track)
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.tips.enabled = true
@@ -237,6 +242,7 @@ func _read_events(list: Array = runner.events) -> void:
 				alive.camp_woke(e.camp, spots)
 				SoundPlayer.sfx(&"jingle_fight")
 				_say("%s wakes" % _camp_name(map.camps[e.camp]))
+				_boss_music(map.camps[e.camp])
 			"camp_cleared":
 				SoundPlayer.sfx(&"jingle_round_win")
 				var chest_tip := Tips.take(&"world_chest")
@@ -298,6 +304,15 @@ func _read_events(list: Array = runner.events) -> void:
 				pass
 
 
+## The boss's own track while its yard is awake, when the region names one and the file exists.
+func _boss_music(camp: Dictionary) -> void:
+	if not camp.has("boss"):
+		return
+	var track: StringName = map.region.boss_music.get(camp.boss, &"")
+	if track != &"" and ResourceLoader.exists("res://audio/music/%s.ogg" % track):
+		SoundPlayer.music(track)
+
+
 func _say(text: String) -> void:
 	message = text
 	message_ticks = MESSAGE_TICKS
@@ -317,6 +332,7 @@ func _camp_name(camp: Dictionary) -> String:
 
 ## A field boss fell: remember it on the character at once (a fall later does not undo it) and light its brazier.
 func _boss_beaten(id: StringName) -> void:
+	SoundPlayer.music(map.region.music)
 	character.note_quest(WorldRun.boss_flag(id))
 	if map.arena:
 		# The god: the "Hoard Breaker" flag is kept; the message comes with `god_beaten`.
