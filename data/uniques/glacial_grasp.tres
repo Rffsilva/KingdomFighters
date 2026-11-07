@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"glacial_grasp"
+unique_id = &"glacial_grasp"
+rarity = 3
+art_id = &"hierophant_gloves"
+display_name = "Glacial Grasp"
+slot = 1
+armor_type = 4
+requirement = 90
+tier = 3
+health_percent = 4
+weight = 2
+scaling = 25
