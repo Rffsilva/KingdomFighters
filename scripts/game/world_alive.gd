@@ -109,6 +109,8 @@ func _make_critters() -> void:
 ## The folk of a region that has civilians (`WorldRegion.civilians`): the region's own race (`civilian_figure`),
 ## at work in each camp by its purpose and at the outpost's edge.
 func _make_civilians() -> void:
+	# The Ember Marches' imps (the goblin figure in the zone's red palette) keep no pigs.
+	var ember := map.region.theme == &"ember_forge"
 	for camp in map.camps:
 		var tent := _tent_of(camp.id)
 		var center: Vector2i = camp.center
@@ -124,7 +126,7 @@ func _make_civilians() -> void:
 			&"bomb_shed":
 				_add(&"goblin", Vector2(center) + Vector2(70, 40), {"job": &"fuse", "hide": tent})
 			&"pig_pen":
-				for k in 3:
+				for k in (0 if ember else 3):
 					_add(&"pig", Vector2(center) + Vector2(-60 + k * 55.0, -10 + (k % 2) * 40.0), {"pen": Vector2(center)})
 				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
 			# The skeletons' camps (the Barrowfields): bones sorted, vigils kept, gallows built, graves dug.

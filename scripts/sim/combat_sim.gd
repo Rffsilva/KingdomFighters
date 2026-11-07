@@ -1400,6 +1400,10 @@ func _resolve_hits() -> void:
 			_barrow_uniques(f, r.attacker, t, a)
 		if f.unique_mask & Uniques.bit(Uniques.COLLECT) and hostile(f, t) and t.health_milli > 0 and not a.is_special:
 			_collect(f, r.attacker, t, a)
+		if f.unique_mask & DEMON_FIELD_UNIQUES and hostile(f, t) and t.health_milli > 0:
+			_demon_field_uniques(f, r.attacker, t, a)
+		if t.unique_mask & DEMON_FIELD_UNIQUES and hostile(f, t):
+			_demon_field_wearer_hit(f, t, a, r.melee)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
 			t.heat = 0
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
@@ -1516,6 +1520,44 @@ const ASH_CLOUD: ActionData = preload("res://data/uniques/ash_cloud.tres")
 ## Aurelion's Skyfall: the first Combo or Unique hit within the window a Dodge opened lands as a dive: a ring of
 ## `value 2` px round the target for `value 1` percent of the hit (a boss takes the ring's damage but is never moved,
 ## nothing here moves anyone), then the dive rests `value 3` seconds.
+const DEMON_FIELD_UNIQUES := (1 << 30) | (1 << 31) | (1 << 32) | (1 << 33)
+
+
+## The four Ember Marches field bosses' uniques, after a hit of the wearer `f` on `t` with `a` (docs/design/boss-uniques.md).
+## Cinderwick's Brand: a Combo hit burns; a Special that hits a burning enemy deals more. The Ashen Magistrate's Verdict:
+## Combo and Unique hits on an enemy low on Health deal more. Forgeborn Axel's Reforge: each Combo or Unique hit hardens
+## the weapon (stacks, up to a cap) and adds a share of the hit per stack; a hit taken breaks it.
+func _demon_field_uniques(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	var w := weapon_of(f)
+	var combo := not a.is_special and a != w.unique
+	var extra := 0
+	if f.unique_mask & Uniques.bit(Uniques.BRAND):
+		if combo:
+			apply_status(t, BURNING)
+		elif a.is_special and t.status_effect != null and t.status_effect.id == &"burning" and t.status_ticks > 0:
+			extra += hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.BRAND, 0) / 100
+	if f.unique_mask & Uniques.bit(Uniques.VERDICT) and not a.is_special \
+			and t.health_milli * 100 < t.max_health() * 1000 * Uniques.value(f.stats, Uniques.VERDICT, 0):
+		extra += hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.VERDICT, 1) / 100
+	if f.unique_mask & Uniques.bit(Uniques.REFORGE) and not a.is_special:
+		f.reforge_stacks = mini(Uniques.value(f.stats, Uniques.REFORGE, 0), f.reforge_stacks + 1)
+		extra += hit_damage_milli(f, a, true) * f.reforge_stacks * Uniques.value(f.stats, Uniques.REFORGE, 1) / 100
+	if extra > 0:
+		_take_damage(t, after_defense_milli(extra, t))
+		_check_ko(t, fighters.find(t))
+		events.append({"type": "demon_unique", "attacker": index, "pos": t.pos})
+
+
+## The wearer `t` was hit by `f`: Lady Brimstone's Molten Skin scorches a melee attacker; Reforge breaks.
+func _demon_field_wearer_hit(f: FighterState, t: FighterState, a: ActionData, melee: bool) -> void:
+	if t.unique_mask & Uniques.bit(Uniques.REFORGE):
+		t.reforge_stacks = 0
+	if t.unique_mask & Uniques.bit(Uniques.MOLTEN) and melee and f != t and f.status != FighterState.Status.KO:
+		apply_status(f, BURNING)
+		_take_damage(f, hit_damage_milli(f, a, true) * Uniques.value(t.stats, Uniques.MOLTEN, 0) / 100)
+		_check_ko(f, fighters.find(f))
+
+
 ## Zul'Vahar's Contract of Ash: every few Combo or Unique hits the debt falls due, the hit lands again as ash on the
 ## target and the wearer mends a share of their Health. A boss takes the damage and is never moved.
 func _collect(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:

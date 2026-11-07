@@ -48,6 +48,7 @@ func _init() -> void:
 	_test_black_veil()
 	_test_barrowfields()
 	_test_line_break()
+	_test_demon_field()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -106,7 +107,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 30, "the dungeon bosses, the gods and every field boss have uniques in the table")
+	_check(t.uniques.size() == 34, "the dungeon bosses, the gods and every field boss have uniques in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -822,3 +823,60 @@ func _test_line_break() -> void:
 	_check(results[1].broke, "with Line Breaker a blocked hit breaks the guard")
 	_check(results[1].lost > 0, "and part of the hit comes through")
 	_check(results[1].rest > 0, "and the breaker rests")
+
+
+## The four Ember Marches field bosses' uniques (Brand, Molten Skin, Verdict, Reforge).
+func _test_demon_field() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "gloves", &"cinderwicks_ledger")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	foe.stats.max_health = 100000
+	foe.health_milli = foe.max_health() * 1000
+	var combo: ActionData = sim.weapon_of(me).light_attack
+	sim._demon_field_uniques(me, 0, foe, combo)
+	_check(foe.status_effect != null and foe.status_effect.id == &"burning", "Brand: a Combo hit burns the target")
+	var sp := ActionData.new()
+	sp.is_special = true
+	sp.damage = 30
+	var hp := foe.health_milli
+	sim._demon_field_uniques(me, 0, foe, sp)
+	_check(foe.health_milli < hp, "Brand: a Special on a burning enemy deals more")
+	# Molten Skin: the attacker catches fire.
+	var sim2 := _sim(null, null, 1)
+	_wear(sim2, "chest", &"brimstone_veil")
+	var wearer := sim2.fighters[0]
+	var atk := sim2.fighters[1]
+	atk.stats.max_health = 100000
+	atk.health_milli = atk.max_health() * 1000
+	var h := atk.health_milli
+	sim2._demon_field_wearer_hit(atk, wearer, sim2.weapon_of(atk).light_attack, true)
+	_check(atk.status_effect != null and atk.status_effect.id == &"burning" and atk.health_milli < h, "Molten Skin: a melee attacker burns and takes the scald")
+	# Verdict: only below the Health line.
+	var sim3 := _sim(null, null, 1)
+	_wear(sim3, "helm", &"magistrates_gavel_helm")
+	var m3 := sim3.fighters[0]
+	var f3 := sim3.fighters[1]
+	f3.stats.max_health = 100000
+	f3.health_milli = f3.max_health() * 1000
+	var a3: ActionData = sim3.weapon_of(m3).light_attack
+	var full := f3.health_milli
+	sim3._demon_field_uniques(m3, 0, f3, a3)
+	_check(f3.health_milli == full, "Verdict: nothing on a healthy enemy")
+	f3.health_milli = f3.max_health() * 100
+	var low := f3.health_milli
+	sim3._demon_field_uniques(m3, 0, f3, a3)
+	_check(f3.health_milli < low, "Verdict: an enemy under the line takes the sentence")
+	# Reforge: stacks grow to the cap and a hit taken breaks them.
+	var sim4 := _sim(null, null, 1)
+	_wear(sim4, "pants", &"axels_reforged_greaves")
+	var m4 := sim4.fighters[0]
+	var f4 := sim4.fighters[1]
+	f4.stats.max_health = 100000
+	f4.health_milli = f4.max_health() * 1000
+	var cap := Uniques.value(m4.stats, Uniques.REFORGE, 0)
+	for i in cap + 3:
+		sim4._demon_field_uniques(m4, 0, f4, sim4.weapon_of(m4).light_attack)
+	_check(m4.reforge_stacks == cap, "Reforge: the stacks stop at the cap")
+	sim4._demon_field_wearer_hit(f4, m4, sim4.weapon_of(f4).light_attack, true)
+	_check(m4.reforge_stacks == 0, "Reforge: a hit taken breaks the stacks")
