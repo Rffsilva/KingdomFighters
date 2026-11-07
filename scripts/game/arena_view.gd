@@ -1106,6 +1106,9 @@ const SCENE_DRAWN := [&"skrabba_hand", &"war_drum", &"orc_catapult", &"moss_patc
 
 ## A scene's own test for fighters it draws itself (the Cinder Spine's eggs, rods and a boss up in the sky).
 var scene_hides := Callable()
+## A god's bar: the unit that is a god and a Callable returning its phase (Vector2i: the phase, how many), set by the Open World scene.
+var god_unit: StringName = &""
+var god_phase := Callable()
 
 
 func _drawn_by_scene(f: FighterState) -> bool:
@@ -1660,9 +1663,12 @@ func _draw_boss_bars() -> void:
 		var pos := Vector2(640.0 - BOSS_BAR.x / 2.0, 44.0 + 62.0 * row)
 		row += 1
 		var name := unit.display_name
+		var god := god_unit != &"" and unit.id == god_unit
 		var width := _title_font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
 		_title(Vector2(640.0 - width / 2.0, pos.y - 8.0), name, 24, STYLE.grace)
 		_draw_frame(Rect2(pos, BOSS_BAR))
+		if god:
+			_draw_god_trim(pos)
 		var share := float(f.health_milli) / maxf(f.max_health() * 1000.0, 1.0)
 		draw_rect(Rect2(pos, Vector2(BOSS_BAR.x * share, BOSS_BAR.y)), STYLE.health)
 		draw_rect(Rect2(pos, Vector2(BOSS_BAR.x * share, 5)), STYLE.health.lightened(0.25))
@@ -1676,6 +1682,28 @@ func _draw_boss_bars() -> void:
 			_text(pos + Vector2(BOSS_BAR.x - 150, BOSS_BAR.y + 18), "Ward %d" % f.barrier(), 14,
 				STYLE.barrier.lightened(0.5))
 		_text(pos + Vector2(6, 15), "%d / %d" % [f.health(), f.max_health()], 14)
+
+
+## What sets a god's bar apart: a gold double frame with horns at both ends, a line under the name and a pip for each
+## of the fight's phases (the one he is in lit).
+func _draw_god_trim(pos: Vector2) -> void:
+	var gold: Color = STYLE.grace
+	var rect := Rect2(pos, BOSS_BAR).grow(5.0)
+	draw_rect(rect, Color(gold, 0.9), false, 2.0)
+	draw_rect(Rect2(pos, BOSS_BAR).grow(9.0), Color(gold, 0.35), false, 1.0)
+	for side in [-1.0, 1.0]:
+		var x := (rect.position.x - 4.0) if side < 0.0 else (rect.end.x + 4.0)
+		var mid := rect.position.y + rect.size.y * 0.5
+		draw_colored_polygon(PackedVector2Array([Vector2(x, mid - 12.0), Vector2(x + side * 18.0, mid), Vector2(x, mid + 12.0), Vector2(x - side * 4.0, mid)]), gold)
+		draw_polyline(PackedVector2Array([Vector2(x, mid - 12.0), Vector2(x + side * 18.0, mid), Vector2(x, mid + 12.0)]), STYLE.ink, 1.5)
+	var mid_x := pos.x + BOSS_BAR.x * 0.5
+	draw_line(Vector2(mid_x - 90.0, pos.y - 6.0), Vector2(mid_x + 90.0, pos.y - 6.0), Color(gold, 0.7), 2.0)
+	if god_phase.is_valid():
+		var ph: Vector2i = god_phase.call()
+		for k in ph.y:
+			var c := Vector2(mid_x + (k - (ph.y - 1) / 2.0) * 22.0, pos.y + BOSS_BAR.y + 20.0)
+			draw_circle(c, 6.0, Color(STYLE.ink, 0.8))
+			draw_circle(c, 4.5, gold if k < ph.x else Color(gold, 0.25))
 
 
 ## A fallen player's tombstone: a stone slab with a cross that cracks a little

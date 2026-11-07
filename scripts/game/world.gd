@@ -47,6 +47,8 @@ var server_pays := false
 var _left := false
 var _server_chests := 0
 var _god_chest := false
+## Per chest opened Online, in order: the field boss unit whose chest it was, "-" for any other (the server rolls the uniques).
+var _server_units: Array[String] = []
 var map: WorldMap
 var sim: CombatSim
 var runner: WorldRunner
@@ -176,6 +178,11 @@ func build() -> void:
 	view.live_floor = painter.draw_floor
 	view.scene_hides = func(f: FighterState) -> bool: return DragonkinPainter.hides(painter, f)
 	view.props = painter.props()
+	if map.region.god != null:
+		view.god_unit = map.region.god.unit
+		view.god_phase = func() -> Vector2i:
+			var gf: GodFight = runner.god_fight()
+			return Vector2i(gf.phase_no if gf != null else 0, 5)
 	view.center_on(sim.fighters[me].pos)
 	view.clear_popups()
 	touch.sim = sim
@@ -612,6 +619,7 @@ func _open_chest(k: int) -> void:
 		# The server rolls the chest when this player walks out of the moor.
 		_server_chests += 1
 		_god_chest = _god_chest or camp.has("god")
+		_server_units.append(String(_boss_unit(camp)) if _boss_unit(camp) != &"" else "-")
 		SoundPlayer.sfx(&"potion_pickup")
 		_say("Chest opened. Its loot is paid when you leave the moor.")
 		return
@@ -732,7 +740,7 @@ func finish(result: String, go_home := true) -> void:
 	var gold := sim.gold / maxi(online.present().size(), 1) if online != null else sim.gold
 	if online != null and server_pays:
 		# The server pays the XP, the coins and a chest for each one opened, and the vault comes back with it.
-		online.link.ask_server("WORLD|%d|%d|%d|%d" % [xp_banked, gold, _server_chests, 1 if _god_chest else 0])
+		online.link.ask_server("WORLD|%d|%d|%d|%d|%s" % [xp_banked, gold, _server_chests, 1 if _god_chest else 0, ",".join(_server_units)])
 	else:
 		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
 		account.gold += gold
