@@ -727,111 +727,96 @@ def jingle(kind):
 RACES = ["human", "goblin", "skeleton", "orc", "troll", "demon", "dragonkin"]
 
 
+# Cries (dark, 2026-11-07): throats, not pulse waves. Each race is a buzzing
+# source through two moving formants (dark.throat): (start Hz, end Hz, length,
+# (vowel from, vowel to), rasp, drive, loudness dB). Pitch always falls.
+VOICES = {
+    ("human", "pain"): (130, 95, 0.32, ((520, 1100), (700, 1150)), 0.25, 1.8, -12.0),
+    ("human", "death"): (150, 70, 0.85, ((700, 1150), (450, 850)), 0.3, 2.0, -13.0),
+    ("goblin", "pain"): (260, 180, 0.26, ((650, 1700), (500, 1200)), 0.45, 2.5, -14.0),
+    ("goblin", "death"): (330, 120, 0.75, ((650, 1700), (450, 900)), 0.45, 2.5, -15.0),
+    ("orc", "pain"): (100, 78, 0.36, ((550, 950), (620, 1000)), 0.5, 3.0, -11.0),
+    ("orc", "death"): (115, 52, 0.95, ((620, 1000), (420, 800)), 0.5, 3.0, -12.0),
+    ("troll", "pain"): (72, 56, 0.45, ((420, 800), (500, 850)), 0.45, 2.6, -11.0),
+    ("troll", "death"): (80, 38, 1.1, ((500, 850), (350, 700)), 0.5, 2.8, -11.5),
+    ("demon", "pain"): (140, 100, 0.32, ((480, 1300), (380, 1000)), 0.65, 3.5, -13.0),
+    ("demon", "death"): (160, 55, 0.95, ((480, 1300), (330, 800)), 0.7, 3.5, -14.0),
+    ("dragonkin", "pain"): (90, 70, 0.36, ((450, 900), (520, 1000)), 0.55, 3.0, -10.0),
+    ("dragonkin", "death"): (100, 40, 1.05, ((520, 1000), (380, 760)), 0.6, 3.0, -11.0),
+}
+
+
+VOICE_TOP = {"orc": 2200, "troll": 1500, "dragonkin": 2000, "demon": 2600}
+
+
 def voice(race, kind):
     """What a race sounds like when a heavy hit lands (pain) and when it
-    falls (death). Humans grunt low and breathy; goblins screech high with a
-    fast wobble; skeletons have no voice, only a dry clatter of bones and a
-    hollow moan. A bigger body (a Champion, an Elite) plays it lower."""
+    falls (death). Humans grunt; goblins rasp and shriek; orcs bark; trolls
+    groan deep; demons growl in two voices at once; dragonkin hiss and roar;
+    skeletons have no voice, only bones and a hollow wind. A bigger body (a
+    Champion, an Elite) plays it lower."""
     if race == "skeleton":
         return _skeleton_voice(kind)
-    if race in ("orc", "troll", "demon", "dragonkin"):
-        return _beast_voice(race, kind)
-    if race == "human" and kind == "pain":
-        d = 0.26
-        cry = pulse(glide(note("A4"), note("E4"), d, 0.6), 0.25) * adsr(d, 0.01, 0.06, 0.7, 0.1)
-        out = mix(cry * 0.8, pulse(glide(note("A3"), note("E3"), d), 0.5) * adsr(d, 0.01, 0.06, 0.7, 0.1) * 0.5,
-                  s.lowpass(burst(0.1, 6000, 2500, 0.05), 4000) * 0.8)
-    elif race == "human":
-        d = 0.8
-        wail = s.vibrato(glide(note("G4"), note("C3"), d, 0.7), 6, 0.8)
-        out = mix(pulse(wail, 0.25) * adsr(d, 0.02, 0.15, 0.7, 0.3) * 0.8, pulse(wail * 0.5, 0.5) * adsr(d, 0.02, 0.15, 0.7, 0.3) * 0.4,
-                  s.lowpass(burst(0.25, 6000, 1200, 0.1), 4000) * 0.7)
-    elif kind == "pain":
-        d = 0.22
-        screech = s.vibrato(glide(note("E5"), note("A4"), d, 0.5), 28, 1.6)
-        out = mix(pulse(screech, 0.125) * adsr(d, 0.005, 0.05, 0.6, 0.08) * 0.6, pulse(screech * 1.5, 0.25) * adsr(d, 0.005, 0.05, 0.5, 0.08) * 0.25,
-                  burst(0.06, 9000, 4000, 0.025) * 0.5)
-    else:
-        d = 0.6
-        shriek = s.vibrato(glide(note("B5"), note("D3"), d, 0.6), 22, 2.0)
-        out = mix(s.bitcrush(pulse(shriek, 0.125), 5) * adsr(d, 0.005, 0.1, 0.6, 0.2) * 0.6, pulse(shriek * 0.5, 0.5) * adsr(d, 0.005, 0.1, 0.5, 0.2) * 0.3,
-                  burst(0.2, 9000, 1500, 0.08) * 0.6)
-    out = s.finish(out, 0.95)
+    f0, f1, d, vowels, rasp, drive, db = VOICES[(race, kind)]
+    x = dk.throat(f0, f1, d, vowels, rasp=rasp, breath=0.3, drive=drive)
+    # The bigger the race, the darker its throat.
+    x = dk.lp(x, VOICE_TOP.get(race, dk.TOP + 1000))
+    if race == "demon":
+        # The second, lower voice under the first.
+        x = dk.mix(x, (dk.throat(f0 * 0.5, f1 * 0.5, d, ((380, 900), (300, 700)), rasp=0.6, drive=drive) * 0.7, 0.01, 1))
+    elif race == "dragonkin":
+        hiss = dk.bp(dk.noise(d * 0.6), 1200, dk.TOP) * dk.env_dec(d * 0.6, d * 0.3, 0.02) * 0.6
+        x = dk.mix(hiss, (x, d * 0.12, 1))
+    if race in ("troll", "orc", "dragonkin") or kind == "death":
+        x = dk.mix(x, (dk.rumble(d * 0.8, 160) * 0.3, 0, 1))
+    x = dk.level(x, db)
     if kind == "death":
         # The cry comes just after the blow, so the impact doesn't cover it.
-        out = seq(s.silence(0.14), out)
-    return out
-
-
-def _beast_voice(race, kind):
-    """The big races' cries: orcs bark low and rough, trolls rumble, demons growl with a
-    rasping double voice, dragonkin hiss and roar."""
-    pain = kind == "pain"
-    if race == "orc":
-        d = 0.3 if pain else 0.75
-        a, b = ("A3", "E3") if pain else ("E4", "A2")
-        roar = s.bitcrush(pulse(s.vibrato(glide(note(a), note(b), d, 0.6), 14, 0.8), 0.3), 5) * adsr(d, 0.01, 0.08, 0.7, 0.2)
-        out = mix(roar * 0.8, burst(0.12 if pain else 0.3, 5000, 1400, 0.08) * 0.6)
-    elif race == "troll":
-        d = 0.4 if pain else 1.0
-        a, b = ("D3", "A2") if pain else ("A3", "D2")
-        rumble = s.vibrato(glide(note(a), note(b), d, 0.7), 7, 0.5)
-        out = mix(triangle(rumble) * adsr(d, 0.03, 0.1, 0.8, 0.3) * 0.8, pulse(rumble * 0.5, 0.5) * adsr(d, 0.03, 0.1, 0.7, 0.3) * 0.5,
-                  s.lowpass(burst(0.3, 3000, 600, 0.12), 1800) * 0.7)
-    elif race == "demon":
-        d = 0.28 if pain else 0.85
-        a, b = ("B3", "F3") if pain else ("F4", "B2")
-        growl = s.vibrato(glide(note(a), note(b), d, 0.6), 30, 1.2)
-        out = mix(s.bitcrush(pulse(growl, 0.125), 4) * adsr(d, 0.01, 0.1, 0.7, 0.25) * 0.6,
-                  pulse(growl * 1.5, 0.25) * adsr(d, 0.01, 0.1, 0.5, 0.25) * 0.3, burst(0.15, 8000, 2000, 0.06) * 0.5)
-    else:
-        d = 0.3 if pain else 0.9
-        hiss = s.bandpass(s.white(d), 2500, 7000) * adsr(d, 0.02, 0.1, 0.6, 0.3) * (0.5 if pain else 0.6)
-        low = pulse(glide(note("G3"), note("C2"), d, 0.6), 0.5) * adsr(d, 0.02, 0.15, 0.7, 0.3)
-        out = mix(hiss, low * 0.6, s.lowpass(burst(0.2, 4000, 1500, 0.1), 2500) * 0.5)
-    out = s.finish(out, 0.95)
-    if kind == "death":
-        out = seq(s.silence(0.14), out)
-    return out
+        x = dk.room(np.concatenate([np.zeros(dk.n(0.14)), x]), dk.RT * 0.5, dk.WET * 0.5)
+        x = dk.level(x, db - 1.0)
+    return x
 
 
 def _clatter(dur, rate, lo, hi, tau, level=1.0):
-    """Bones knocking: bandpassed noise chopped into fast clicks that die away."""
-    clicks = s.bandpass(s.white(dur), lo, hi) * s.random_gate(dur, rate, 0.55) * decay(dur, tau, 0.002)
-    return clicks * level * 3.0
+    """Bones knocking: dry, low-cut clicks that die away (no hiss over
+    dark.TOP)."""
+    clicks = dk.bp(dk.noise(dur), lo, hi) * (s._rng.random(dk.n(dur)) < rate / s.SR * 12) * dk.env_dec(dur, tau, 0.002)
+    clicks = dk.lp(clicks, hi)
+    return clicks * level * 6.0
+
+
+def _hollow(d, f0=320, f1=220):
+    """Wind through an empty skull: a slow band of noise falling."""
+    return dk.swish(d, f0 * 3, f1, 0.4, q=0.2) * 1.4
 
 
 def _skeleton_voice(kind):
     if kind == "pain":
-        d = 0.24
-        moan = triangle(glide(note("D4"), note("A3"), d, 0.7)) * adsr(d, 0.01, 0.05, 0.6, 0.1)
-        out = mix(_clatter(d, 60, 1800, 5500, 0.09, 0.8), moan * 0.35, burst(0.03, 9000, 5000, 0.012) * 0.5)
-    else:
-        d = 0.9
-        moan = s.vibrato(glide(note("A3"), note("D2"), d, 0.7), 5, 0.4)
-        out = mix(_clatter(d, 46, 1500, 5200, 0.45, 0.9), triangle(moan) * adsr(d, 0.02, 0.2, 0.6, 0.4) * 0.45,
-                  (thump(note("D2"), note("D1"), 0.3) * 0.5, 0.45))
-    out = s.finish(out, 0.9)
-    if kind == "death":
-        out = seq(s.silence(0.14), out)
-    return out
+        d = 0.26
+        x = dk.mix(_clatter(d, 70, 700, 2600, 0.09), (_hollow(d) * 0.5, 0, 1), (dk.thud(0.06, 500) * 0.4, 0, 1))
+        return dk.level(x, -16.0)
+    d = 0.95
+    x = dk.mix(_clatter(d, 50, 600, 2600, 0.45), (_hollow(d, 280, 140) * 0.6, 0, 1),
+               (dk.thud(0.2, 420) * 0.8, 0.45, 1), (dk.body(160, 70, 0.25, tau=0.08) * 0.4, 0.45, 1))
+    x = dk.room(np.concatenate([np.zeros(dk.n(0.14)), x]), dk.RT * 0.5, dk.WET * 0.5)
+    return dk.level(x, -15.5)
 
 
 def bones_rise():
-    """A pile of bones pulling itself together: a rising rattle, then a
-    hollow knock as it stands."""
+    """A pile of bones pulling itself together: a rattle that gathers, then
+    a hollow knock as it stands."""
     d = 0.7
-    rattle = _clatter(d, 52, 1400, 5200, 0.6, 0.8) * s.ramp(d, 0.3, 1.0)
-    out = mix(rattle, triangle(glide(note("D2"), note("A2"), d, 1.5)) * adsr(d, 0.1, 0.1, 0.6, 0.2) * 0.3,
-              (thump(note("A2"), note("D2"), 0.15) * 0.7, 0.55))
-    return s.finish(out, 0.85)
+    rattle = _clatter(d, 55, 600, 2600, 0.6) * np.linspace(0.3, 1.0, dk.n(d))
+    x = dk.mix(rattle, (_hollow(d, 200, 300) * 0.4, 0, 1), (dk.body(150, 90, 0.15, tau=0.05) * 0.7, 0.55, 1),
+               (dk.thud(0.1, 450) * 0.6, 0.55, 1))
+    return dk.level(x, -15.0)
 
 
 def bones_broken():
-    """The bones smashed for good: a dry crack and a spray of knocks."""
-    out = mix(burst(0.12, 12000, 2500, 0.05) * 0.8, thump(note("G2"), note("G1"), 0.18) * 0.7,
-              (_clatter(0.35, 40, 1800, 6000, 0.14, 0.8), 0.04))
-    return s.finish(out, 0.9)
+    """The bones smashed for good: a dry crack, a body and a spray of knocks."""
+    x = dk.mix(dk.crunch(0.1, 800, dk.TOP, 0.03), (dk.body(200, 80, 0.2, tau=0.06) * 0.8, 0, 1),
+               (_clatter(0.35, 45, 700, 2800, 0.14), 0.04, 1))
+    return dk.level(dk.punch(x), -15.0)
 
 
 # --- Gold ---------------------------------------------------------------
