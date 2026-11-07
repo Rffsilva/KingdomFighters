@@ -14,4 +14,4 @@ target_seconds = 720
 target_seconds_solo = 900
 phase_lines = Array[String](["1. The Dive: watch the shadows on the ground; when he lands, hit him.", "2. The Storm: break the four storm rods; lightning arcs between the ones that stand.", "3. The Wing: fight the gale to break his six pinions, and keep off the rim.", "4. Brood and Beam: clear the wyrmlings and keep ahead of the sunbeam.", "5. The Last Sky: stand in the ring of light when meteors fall; hit him when he lands."])
 down_line = "Aurelion, the Sky-Father, is down. The sky goes quiet. His chest is open to you."
-phase_music = Array[StringName]([&"boss_dragonkin_wyrm", &"boss_dragonkin_ember", &"boss_dragonkin_wyrm", &"boss_dragonkin_frost", &"boss_dragonkin_ember"])
+phase_music = Array[StringName]([&"boss_aurelion_1", &"boss_aurelion_2", &"boss_aurelion_3", &"boss_aurelion_4", &"boss_aurelion_5"])
