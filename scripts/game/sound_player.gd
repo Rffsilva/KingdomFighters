@@ -33,6 +33,14 @@ const TRACKS := {
 	&"troll_caverns": "Troll Caverns: a run in the Troll Caverns",
 	&"ember_forge": "Ember Forge: a run in the Ember Forge",
 	&"dragons_roost": "Dragon's Roost: a run in the Dragon's Roost",
+	&"boss_choir": "The Hollow Choir (Barrowfields)",
+	&"boss_knell": "Knell (Barrowfields)",
+	&"boss_marrow": "Sir Marrow-and-Wren (Barrowfields)",
+	&"boss_cartographer": "The Bone Cartographer (Barrowfields)",
+	&"ember_cinderwick": "Cinderwick (Ember Marches)",
+	&"ember_brimstone": "Lady Brimstone (Ember Marches)",
+	&"ember_magistrate": "The Ashen Magistrate (Ember Marches)",
+	&"ember_axel": "Forgeborn Axel (Ember Marches)",
 }
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
