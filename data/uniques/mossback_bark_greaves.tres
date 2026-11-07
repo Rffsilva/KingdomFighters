@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"mossback_bark_greaves"
+unique_id = &"mossback_bark_greaves"
+rarity = 3
+art_id = &"worldroot_pants"
+display_name = "Mossback Bark Greaves"
+slot = 3
+armor_type = 7
+requirement = 30
+tier = 4
+defense = 7
+barrier = 37
+weight = 11
+scaling = 25

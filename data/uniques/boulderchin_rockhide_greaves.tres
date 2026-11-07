@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"boulderchin_rockhide_greaves"
+unique_id = &"boulderchin_rockhide_greaves"
+rarity = 3
+art_id = &"iron_greaves"
+display_name = "Boulderchin's Rockhide Greaves"
+slot = 3
+armor_type = 1
+defense = 9
+weight = 8
+requirement = 60
+tier = 2
+scaling = 25

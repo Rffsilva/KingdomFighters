@@ -50,6 +50,7 @@ func _init() -> void:
 	_test_line_break()
 	_test_demon_field()
 	_test_cairn()
+	_test_troll_field()
 	_test_orc_field()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
@@ -109,7 +110,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 39, "the dungeon bosses, the gods and every field boss have uniques in the table")
+	_check(t.uniques.size() == 43, "the dungeon bosses, the gods and every field boss have uniques in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -966,3 +967,64 @@ func _test_orc_field() -> void:
 	_step(dsim, ticks)
 	_step(plain, ticks)
 	_check(d.stamina_milli > plain.fighters[0].stamina_milli, "the chant beats and gives Stamina back")
+
+
+func _test_troll_field() -> void:
+	# Regrowth: a hit sets aside Health that mends over time.
+	var sim := _sim(null, null, 1)
+	_wear(sim, "pants", &"mossback_bark_greaves")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	var a: ActionData = sim.weapon_of(foe).light_attack
+	me.health_milli = me.max_health() * 500
+	sim._troll_wearer_hit(foe, me, a, true)
+	_check(me.regrow_milli > 0 and me.regrow_ticks > 0, "Regrowth: a hit sets Health aside")
+	var before := me.health_milli
+	for i in 30:
+		sim._apply_uniques()
+	_check(me.health_milli > before and me.regrow_milli >= 0, "Regrowth: the Health mends over time")
+	for i in me.regrow_ticks + 1:
+		sim._apply_uniques()
+	_check(me.regrow_milli == 0 and me.regrow_ticks == 0, "Regrowth: the pool runs dry")
+	# Slick: a melee attacker may slip.
+	var sim2 := _sim(null, null, 1)
+	_wear(sim2, "pants", &"greasetooth_slick_apron")
+	var w2 := sim2.fighters[0]
+	var f2 := sim2.fighters[1]
+	var slipped := false
+	for i in 200:
+		sim2._troll_wearer_hit(f2, w2, sim2.weapon_of(f2).light_attack, true)
+		if f2.status_effect != null and f2.status_effect.id == &"slowed":
+			slipped = true
+			break
+	_check(slipped, "Slick: a melee attacker eventually slips")
+	var sim3 := _sim(null, null, 1)
+	_wear(sim3, "pants", &"greasetooth_slick_apron")
+	for i in 200:
+		sim3._troll_wearer_hit(sim3.fighters[1], sim3.fighters[0], sim3.weapon_of(sim3.fighters[1]).light_attack, false)
+	_check(sim3.fighters[1].status_effect == null, "Slick: a projectile does not slip anyone")
+	# Cave-In: a kill hurts the neighbours of the fallen.
+	var sim4 := _sim(null, null, 2)
+	_wear(sim4, "pants", &"stalagmaw_cave_in_greaves")
+	var m4 := sim4.fighters[0]
+	var fallen := sim4.fighters[1]
+	var near := sim4.fighters[2]
+	near.stats.max_health = 100000
+	near.health_milli = near.max_health() * 1000
+	near.pos = fallen.pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
+	var hp := near.health_milli
+	sim4._cave_in(m4, 0, fallen)
+	_check(near.health_milli < hp, "Cave-In: the neighbour of the fallen is hit")
+	near.pos = fallen.pos + Vector2i(2000, 0) * CombatSim.UNITS_PER_PX
+	hp = near.health_milli
+	sim4._cave_in(m4, 0, fallen)
+	_check(near.health_milli == hp, "Cave-In: one far away is not")
+	# Rockhide is in the table with its value.
+	var u := Uniques.TABLE.of_id(&"boulderchin_rockhide_greaves")
+	_check(u != null and Uniques.value(_wearer(&"pants", &"boulderchin_rockhide_greaves"), Uniques.ROCKHIDE, 0) > 0, "Rockhide has its value")
+
+
+func _wearer(slot: String, id: StringName) -> FighterStats:
+	var sim := _sim(null, null, 0)
+	_wear(sim, slot, id)
+	return sim.fighters[0].stats

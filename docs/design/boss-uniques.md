@@ -126,15 +126,15 @@ Every archetype has at least one unique built for it, and all four stats appear 
 
 | Archetype | Uniques | Count |
 |---|---|---|
-| Barbarian (Str) | Ribcage of the Bone King, Bloodaxe, Skullbanner Helm | 3 |
+| Barbarian (Str) | Ribcage of the Bone King, Bloodaxe, Skullbanner Helm, Boulderchin's Rockhide Greaves (Boulderchin) | 4 |
 | Wizard (Int) | Hexmaster's Focus, Ashen Step Boots, Choirmaster's Mantle | 3 |
 | Ranger (Dex) | Helm of Bombardment, Wyrmwing Mantle, Hakka's Feast Plate | 3 |
 | Cleric (Spirit) | Stoneskin Slab, Seal of Winter, Warchanter's Greaves | 3 |
 | Crusader (Str + Spirit) | Aegis of the Grave Knight, Siegebreaker Greaves, Knell's Tolling Gauntlets | 3 |
 | Gladiator (Str + Dex) | Crown of Nails, Warden's Chainhook, Marrow's Plume, Cleaver-Twin's Gauntlets | 4 |
-| Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll, Veil of the Hollow Queen | 3 |
-| Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
-| Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07), Cartographer's Inked Vestments | 3 |
+| Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll, Veil of the Hollow Queen, Greasetooth's Slick Apron (Greasetooth) | 4 |
+| Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask, Stalagmaw's Cave-In Greaves (Stalagmaw) | 3 |
+| Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07), Cartographer's Inked Vestments, Mossback Bark Greaves (Mossback) | 4 |
 | Monk (Dex + Spirit) | Drakeheel Greaves, Gloves of the Ash Contract (Zul'Vahar, Open World god, 2026-11-07), Red Maw Gauntlets (Gor'Thak, Open World god, 2026-11-07), Ulgrim's Cairn Gauntlets (Ulgrim, 2026-11-07) | 4 |
 
 Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
@@ -167,3 +167,6 @@ Ricardo (2026-11-05): when new bosses come, **keep the number of uniques per arc
 
 ## Decided (Ricardo, 2026-11-05)
 Rework the 12 late bosses (done in this design); drop rates 10% plus 5% per miss up to 50%; uniques never silent; upgrade levels raise unique numbers; keep archetype counts as bosses are added.
+
+### The Deepmoss field bosses (2026-11-07)
+Each is a pair of pants for the archetype with the fewest uniques, and each leans on its boss's mechanic: **Mossback Bark Greaves** (Druid, *Regrowth*: 40% of the damage you take comes back as Health over 6 s), **Boulderchin's Rockhide Greaves** (Barbarian, *Rockhide*: projectiles and spells take 50% less on you), **Greasetooth's Slick Apron** (Assassin, *Slick*: a melee attacker has a 40% chance to slip, Slowed) and **Stalagmaw's Cave-In Greaves** (Scholar, *Cave-In*: a kill drops stalactites on everything within 200 px for 25% of the fallen's Health; a boss takes it and is never moved). `tools/gen_boss_uniques.py`, `tests/test_boss_uniques.gd` `_test_troll_field`.
