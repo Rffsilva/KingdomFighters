@@ -85,6 +85,11 @@ const NAMES := {
 	"nyssara/frost_breath": ["Winter's Breath", "You draw a deep breath, then freeze a long cone in front of you: it chills."],
 	"nyssara/ice_shards": ["Shard Spray", "You beat your wings and throw a spray of ice down the line: it chills whoever it hits."],
 	"skarn/ember_breath": ["Ember Breath", "You draw a deep breath, then burn a long cone in front of you: it burns."],
+	"skaldrake/gale_cry": ["Gale Cry", "You shriek: a ring of wind bursts round you."],
+	"emberquill/ember_spit": ["Cinder Spit", "You spit a slow bolt of embers down the line: it burns whoever it hits."],
+	"ossuun/scale_hex": ["Scale Hex", "You send a green hex down the line: it slows whoever it strikes."],
+	"vael/rime_shard": ["Rime Shard", "You throw a shard of ice down the line: it slows whoever it hits."],
+	"aurelion/dawn_breath": ["Dawn Breath", "You loose a bolt of golden fire down the line: it burns whoever it hits."],
 	"skarn/wing_buffet": ["Wing Buffet", "You spread your wings and beat them down: a wide ring knocks everyone back."],
 }
 
@@ -135,7 +140,12 @@ const RACES := [
 	{"race": "dragonkin", "name": "Dragonkin", "special": "wyrm/wing_gust", "super": "wyrm/tail_sweep", "big": "nyssara/frost_breath", "bosses": [
 		["dragonkin_wyrm", "Vyrathax", "wyrm/fire_breath", true],
 		["dragonkin_ember", "Skarn", "skarn/ember_breath", false],
-		["dragonkin_frost", "Nyssara", "nyssara/ice_shards", false]]},
+		["dragonkin_frost", "Nyssara", "nyssara/ice_shards", false],
+		["dragonkin_skaldrake", "Skaldrake the Storm Drake", "skaldrake/gale_cry", false],
+		["dragonkin_emberquill", "Emberquill the Cinder Mother", "emberquill/ember_spit", false],
+		["dragonkin_ossuun", "Wyrm-Priest Ossuun", "ossuun/scale_hex", false],
+		["dragonkin_vael", "Glacial Vael", "vael/rime_shard", false],
+		["dragonkin_aurelion", "Aurelion, the Sky-Father", "aurelion/dawn_breath", false]]},
 ]
 ## Deeds (section 4): Skills learned by doing something, not by a weapon or a
 ## foe. id, name, counter, quest line, and steps [boss move, Super?, count].

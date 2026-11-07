@@ -84,6 +84,18 @@ static func boss_name(world_region: WorldRegion, id: StringName) -> String:
 	return unit.display_name if unit != null else String(id).capitalize()
 
 
+## The title a character carries: that of the last god (in the order of ALL) they have beaten, "" if none or no
+## title is set. A god's flag is `boss_flag(god.id)`, set when it falls.
+static func title_of(sheet: CharacterSheet) -> String:
+	if sheet == null:
+		return ""
+	var out := ""
+	for r in ALL:
+		if r.god != null and r.god.title != "" and int(sheet.quest_flags.get(boss_flag(r.god.id), 0)) > 0:
+			out = r.god.title
+	return out
+
+
 ## The field bosses of `world_region` the character has beaten.
 static func beaten_of(sheet: CharacterSheet, world_region: WorldRegion) -> Array[StringName]:
 	var out: Array[StringName] = []

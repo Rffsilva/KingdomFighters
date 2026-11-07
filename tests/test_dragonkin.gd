@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_vael()
 	_test_aurelion_phases()
 	_test_aurelion_checkpoint_and_win()
+	_test_aurelion_chest()
 	_test_determinism()
 	if _failures.is_empty():
 		print("test_dragonkin: all passed")
@@ -372,3 +373,29 @@ func _test_determinism() -> void:
 		_tick(w, 300)
 		z.append(_sig(w))
 	_check(z[0] == z[1], "one seed, one Emberquill")
+
+
+func _test_aurelion_chest() -> void:
+	var config: ChestConfig = load("res://data/loot/chest_config.tres")
+	var pool: GearPool = load("res://data/loot/gear_pool.tres")
+	var dropped := 0
+	var rare := true
+	for seed_value in 200:
+		var loot := WorldLoot.god_chest(ARENA, config, pool, 28, &"druid", seed_value, null, 0)
+		_check(loot.unique_boss == &"dragonkin_aurelion", "the chest says whose unique it rolled for")
+		if loot.unique_dropped:
+			dropped += 1
+			var found := false
+			for piece in loot.gear:
+				found = found or piece.item.unique_id == &"skyfathers_crown"
+			_check(found, "a dropped unique is the Sky-Father's Crown")
+	_check(dropped > 5 and dropped < 60, "about one in ten chests drops it (%d of 200)" % dropped)
+	var sure := WorldLoot.god_chest(ARENA, config, pool, 28, &"druid", 3, null, 100)
+	_check(sure.unique_dropped, "after enough kills without it, it drops")
+	_check(rare, "sanity")
+	var sheet := SurvivorCards.sample_character(&"barbarian", 3)
+	_check(WorldRun.title_of(sheet) == "", "no title before a god falls")
+	sheet.quest_flags[WorldRun.boss_flag(&"skrabba")] = 1
+	_check(WorldRun.title_of(sheet) == "Hoard Breaker", "Skrabba gives Hoard Breaker")
+	sheet.quest_flags[WorldRun.boss_flag(&"aurelion")] = 1
+	_check(WorldRun.title_of(sheet) == "Sky-Breaker", "the latest god's title wins")

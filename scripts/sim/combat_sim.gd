@@ -807,6 +807,8 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 		f.facing = dir
 	_auto_face(f, a, dir)
 	_enter_action(f, a)
+	if a.kind == ActionData.Kind.DODGE and f.unique_mask & Uniques.bit(Uniques.SKYFALL) and f.dive_rest_ticks <= 0:
+		f.dive_ticks = Uniques.value(f.stats, Uniques.SKYFALL, 0) * TICKS_PER_SECOND
 	if dash_attack:
 		# The medium's SF is skipped, with the movement of those frames.
 		f.action_tick = a.startup
@@ -1374,6 +1376,8 @@ func _resolve_hits() -> void:
 			_freeze_step(f, r.attacker, t, a, chill_before, chill_ticks_before)
 		if f.unique_mask & (Uniques.bit(Uniques.HEAT) | Uniques.bit(Uniques.HOOK)) and hostile(f, t) and t.health_milli > 0:
 			_heat_and_hook(f, r.attacker, t, a)
+		if hostile(f, t) and t.health_milli > 0:
+			_skyfall_if_armed(f, r.attacker, t, a)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
 			t.heat = 0
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
@@ -1483,6 +1487,31 @@ func _ember_trail(f: FighterState, index: int) -> void:
 
 const BURNING: BuffData = preload("res://data/statuses/burning.tres")
 const ASH_CLOUD: ActionData = preload("res://data/uniques/ash_cloud.tres")
+
+
+## Aurelion's Skyfall: the first Combo or Unique hit within the window a Dodge opened lands as a dive: a ring of
+## `value 2` px round the target for `value 1` percent of the hit (a boss takes the ring's damage but is never moved,
+## nothing here moves anyone), then the dive rests `value 3` seconds.
+func _skyfall_if_armed(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	if f.unique_mask & Uniques.bit(Uniques.SKYFALL) and f.dive_ticks > 0 and not a.is_special:
+		_skyfall(f, index, t, a)
+
+
+func _skyfall(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	f.dive_ticks = 0
+	f.dive_rest_ticks = Uniques.value(f.stats, Uniques.SKYFALL, 3) * TICKS_PER_SECOND
+	var reach := Uniques.value(f.stats, Uniques.SKYFALL, 2) * UNITS_PER_PX
+	var dmg := hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.SKYFALL, 1) / 100
+	for j in fighters.size():
+		var e := fighters[j]
+		if e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+			continue
+		var d := e.pos - t.pos
+		if d.x * d.x + d.y * d.y > reach * reach:
+			continue
+		_take_damage(e, after_defense_milli(dmg, e))
+		_check_ko(e, j)
+	events.append({"type": "skyfall", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.SKYFALL, 2)})
 
 
 ## Forgelord's Hammer and Warden's Chainhook, after a hit of the wearer `f` on `t` with `a`.
@@ -1759,6 +1788,10 @@ func _apply_uniques() -> void:
 			f.rally_ticks -= 1
 		if f.grasp_ticks > 0:
 			f.grasp_ticks -= 1
+		if f.dive_ticks > 0:
+			f.dive_ticks -= 1
+		if f.dive_rest_ticks > 0:
+			f.dive_rest_ticks -= 1
 		if f.unique_mask & Uniques.bit(Uniques.STAND_GROUND):
 			f.still_ticks = mini(f.still_ticks + 1, 6000) if f.status == FighterState.Status.FREE and f.pos == f.still_pos else 0
 			f.still_pos = f.pos
