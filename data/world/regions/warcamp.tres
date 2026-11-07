@@ -28,7 +28,9 @@ boss_names = {
 &"hakka": "Bloodrage Hakka"
 }
 helper_units = Array[StringName]([&"orc_guard", &"war_drum", &"orc_twin", &"orc_escort", &"orc_shieldbearer", &"orc_pikeman", &"orc_standard", &"orc_catapult", &"orc_wolfrider"])
-civilians = false
+civilians = true
+civilian_figure = &"orc"
+civilian_cry = "Hrk!"
 boss_camps = Array[StringName]([&"brakka", &"urzha", &"gorrek", &"hakka"])
 purpose_names = {
 &"warband": "The warband",
