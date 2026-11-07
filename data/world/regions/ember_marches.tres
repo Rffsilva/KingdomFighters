@@ -16,6 +16,19 @@ boss_music = {
 &"axel": &"ember_axel"
 }
 gate_name = "Throne Gate"
+purpose_names = {
+&"cook": "The soul kitchen",
+&"gambling": "The debt den",
+&"smithy": "The brand forge",
+&"bomb_shed": "The brimstone shed",
+&"pig_pen": "The hellhound pen"
+}
+boss_names = {
+&"cinderwick": "Cinderwick the Contractor",
+&"brimstone": "Lady Brimstone",
+&"magistrate": "the Ashen Magistrate",
+&"axel": "Forgeborn Axel"
+}
 dungeon_name = "Ember Forge"
 id = &"ember_marches"
 name = "The Ember Marches"
