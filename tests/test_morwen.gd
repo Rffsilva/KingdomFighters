@@ -13,6 +13,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	_test_map()
+	_test_chest()
 	_test_clock()
 	_test_court()
 	_test_veil()
@@ -209,3 +210,21 @@ func _test_determinism() -> void:
 		_tick(w, 500)
 		sums.append(_fight(w).checksum())
 	_check(sums[0] == sums[1], "the same seed plays the same")
+
+
+func _test_chest() -> void:
+	var config: ChestConfig = load("res://data/loot/chest_config.tres")
+	var pool: GearPool = load("res://data/loot/gear_pool.tres")
+	var dropped := 0
+	for seed_value in 200:
+		var loot := WorldLoot.god_chest(ARENA, config, pool, 10, &"monk", seed_value, null, 0)
+		_check(loot.unique_boss == &"skeleton_morwen", "the chest says whose unique it rolled for")
+		if loot.unique_dropped:
+			dropped += 1
+			var found := false
+			for piece in loot.gear:
+				found = found or piece.item.unique_id == &"veil_of_the_hollow_queen"
+			_check(found, "a dropped unique is the Veil of the Hollow Queen")
+	_check(dropped > 5 and dropped < 60, "about one in ten chests drops it (%d of 200)" % dropped)
+	var sure := WorldLoot.god_chest(ARENA, config, pool, 10, &"monk", 3, null, 100)
+	_check(sure.unique_dropped, "after enough kills without it, it drops")

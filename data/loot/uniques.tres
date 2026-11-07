@@ -21,6 +21,7 @@
 [ext_resource type="Resource" path="res://data/uniques/drakeheel_greaves.tres" id="p16"]
 [ext_resource type="Resource" path="res://data/uniques/seal_of_winter.tres" id="p17"]
 [ext_resource type="Resource" path="res://data/uniques/skyfathers_crown.tres" id="p18"]
+[ext_resource type="Resource" path="res://data/uniques/veil_of_the_hollow_queen.tres" id="p19"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -250,9 +251,21 @@ values = Array[int]([2, 120, 180, 6])
 grows = Array[bool]([false, true, false, false])
 text = "Skyfall: your Dodge opens a dive for %d seconds: the next Combo or Unique hit lands as a dive, a ring round the target for %d%% of that hit in %d px that also hurts everything in it. It rests %d seconds. A boss in the ring takes the damage but is never moved."
 
+[sub_resource type="Resource" id="Unique_19"]
+script = ExtResource("2_data")
+id = &"veil_of_the_hollow_queen"
+display_name = "Veil of the Hollow Queen"
+boss = &"skeleton_morwen"
+archetype = &"monk"
+piece = ExtResource("p19")
+effect = &"black_veil"
+values = Array[int]([70, 20])
+grows = Array[bool]([true, false])
+text = "Black Veil: the first hit you take once the veil is up has %d%% of its damage swallowed, then the veil rests %d seconds. Only damage: nobody is moved or stunned by it."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

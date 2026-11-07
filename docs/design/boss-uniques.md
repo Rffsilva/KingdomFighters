@@ -31,6 +31,7 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 17 | Skarn the Ember Drake (Dragon's Roost) | Ember Breath cone (burn), Wing Buffet ring (stagger), Drake's Roar twice |
 | 18 | Nyssara the Frost Wyrm (Dragon's Roost) | Frost Breath cone (slow), Ice Shards, Winter's Roar twice |
 | 19 | Aurelion (Open World god) | **Sky-Father's Crown** | Helm | **Skyfall.** Your Dodge opens a dive for 2 s: the next Combo or Unique hit lands as a ring of 180 px for 120% of that hit, then it rests 6 s. A boss in the ring takes the damage and is never moved. | Druid |
+| 20 | Morwen (Open World god) | **Veil of the Hollow Queen** | Chest | **Black Veil.** The first hit you take once the veil is up has 70% of its damage swallowed, then the veil rests 20 s (built 2026-11-07; only damage, nobody is moved or stunned). Requirement 15 + 15 (Monk, skeleton tier). | Monk |
 
 ### The overlap, plainly
 
@@ -147,7 +148,7 @@ Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intellig
 
 ## Per-archetype ledger (keep it when bosses are added)
 
-Ricardo (2026-11-05): when new bosses come, **keep the number of uniques per archetype even**. The ledger above is the count today (pure archetypes 2 each, Crusader, Gladiator, Assassin and Scholar 2, Druid and Monk 1). Rule for each new boss: its unique is built for the archetype with the **fewest** uniques (Druid and Monk first), then by slot with the fewest pieces, and the boss's signature must be something that archetype's play would enjoy. Update the table and `UNIQUES` in `tools/gen_boss_uniques.py` (rerun it) with the new boss.
+Ricardo (2026-11-05): when new bosses come, **keep the number of uniques per archetype even**. The ledger above is the count today (pure archetypes 2 each, Crusader, Gladiator, Assassin, Scholar, Druid and Monk 2 since Morwen's). Rule for each new boss: its unique is built for the archetype with the **fewest** uniques (Druid and Monk first), then by slot with the fewest pieces, and the boss's signature must be something that archetype's play would enjoy. Update the table and `UNIQUES` in `tools/gen_boss_uniques.py` (rerun it) with the new boss.
 
 ## Decided (Ricardo, 2026-11-05)
 Rework the 12 late bosses (done in this design); drop rates 10% plus 5% per miss up to 50%; uniques never silent; upgrade levels raise unique numbers; keep archetype counts as bosses are added.

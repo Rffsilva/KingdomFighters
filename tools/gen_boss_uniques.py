@@ -75,6 +75,9 @@ UNIQUES = [
     ("skyfathers_crown", "Sky-Father's Crown", "dragonkin_aurelion", "druid", "data/armor/worldroot/worldroot_helm.tres",
      "armor", "skyfall", [2, 120, 180, 6], [F, T, F, F],
      "Skyfall: your Dodge opens a dive for %d seconds: the next Combo or Unique hit lands as a dive, a ring round the target for %d%% of that hit in %d px that also hurts everything in it. It rests %d seconds. A boss in the ring takes the damage but is never moved."),
+    ("veil_of_the_hollow_queen", "Veil of the Hollow Queen", "skeleton_morwen", "monk", "data/armor/ascended/ascended_chest.tres",
+     "armor", "black_veil", [70, 20], [T, F],
+     "Black Veil: the first hit you take once the veil is up has %d%% of its damage swallowed, then the veil rests %d seconds. Only damage: nobody is moved or stunned by it."),
 ]
 
 

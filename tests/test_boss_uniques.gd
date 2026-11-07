@@ -43,6 +43,7 @@ func _init() -> void:
 	_test_ember_trail()
 	_test_whiteout()
 	_test_skyfall()
+	_test_black_veil()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -101,7 +102,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 19, "the eighteen dungeon bosses' uniques and Aurelion's are in the table")
+	_check(t.uniques.size() == 20, "the eighteen dungeon bosses' uniques, Aurelion's and Morwen's are in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -625,3 +626,21 @@ func _test_skyfall() -> void:
 	hp = other.health_milli
 	sim._skyfall_if_armed(me, 0, foe, a)
 	_check(other.health_milli == hp, "a foe outside the ring is not touched")
+
+
+func _test_black_veil() -> void:
+	var sim := _sim(null, null, 2)
+	_wear(sim, "chest", &"veil_of_the_hollow_queen")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	var full := sim._black_veil(me, foe, 10000)
+	_check(full < 10000 and full == 10000 * (100 - Uniques.value(me.stats, Uniques.BLACK_VEIL, 0)) / 100, "the first hit is cut by the veil")
+	_check(me.veil_rest_ticks > 0, "the veil rests after")
+	_check(sim._black_veil(me, foe, 10000) == 10000, "a second hit while it rests is whole")
+	me.veil_rest_ticks = 0
+	_check(sim._black_veil(me, me, 10000) == 10000, "a hit from an ally is not veiled")
+	_check(sim._black_veil(foe, me, 10000) == 10000, "a fighter without the piece is not veiled")
+	me.veil_rest_ticks = 2
+	sim._apply_uniques()
+	sim._apply_uniques()
+	_check(me.veil_rest_ticks == 0, "the veil is up again once its rest runs out")

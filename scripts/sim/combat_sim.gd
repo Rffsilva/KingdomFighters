@@ -1291,6 +1291,7 @@ func _resolve_hits() -> void:
 		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
+		damage_milli = _black_veil(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
 		_reduce_stagger(f, damage_milli)
 		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
@@ -1512,6 +1513,16 @@ func _skyfall(f: FighterState, index: int, t: FighterState, a: ActionData) -> vo
 		_take_damage(e, after_defense_milli(dmg, e))
 		_check_ko(e, j)
 	events.append({"type": "skyfall", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.SKYFALL, 2)})
+
+
+## Morwen's Black Veil: the first hostile hit on the wearer once the veil is up has `value 0` percent of its damage
+## swallowed, then the veil rests `value 1` seconds. Only damage changes: nobody is moved or stunned by it.
+func _black_veil(t: FighterState, f: FighterState, damage_milli: int) -> int:
+	if not (t.unique_mask & Uniques.bit(Uniques.BLACK_VEIL)) or t.veil_rest_ticks > 0 or not hostile(f, t):
+		return damage_milli
+	t.veil_rest_ticks = Uniques.value(t.stats, Uniques.BLACK_VEIL, 1) * TICKS_PER_SECOND
+	events.append({"type": "black_veil", "target": fighters.find(t), "pos": t.pos})
+	return damage_milli * (100 - Uniques.value(t.stats, Uniques.BLACK_VEIL, 0)) / 100
 
 
 ## Forgelord's Hammer and Warden's Chainhook, after a hit of the wearer `f` on `t` with `a`.
@@ -1792,6 +1803,8 @@ func _apply_uniques() -> void:
 			f.dive_ticks -= 1
 		if f.dive_rest_ticks > 0:
 			f.dive_rest_ticks -= 1
+		if f.veil_rest_ticks > 0:
+			f.veil_rest_ticks -= 1
 		if f.unique_mask & Uniques.bit(Uniques.STAND_GROUND):
 			f.still_ticks = mini(f.still_ticks + 1, 6000) if f.status == FighterState.Status.FREE and f.pos == f.still_pos else 0
 			f.still_pos = f.pos
