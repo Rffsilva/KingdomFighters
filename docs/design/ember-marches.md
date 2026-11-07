@@ -27,7 +27,7 @@ A demon king of black glass and ember, taller than the keep (size 340%), crowned
 
 ## Music briefs (for the sound thread; Ricardo 2026-11-07: each boss its own music, inspired by its personality, in the Dread style)
 
-The hook is `WorldRegion.boss_music` (boss id to track): world.gd plays the track while the yard is awake when `audio/music/<track>.ogg` exists, and goes back to the zone's music when the boss falls. The tracks below are **not written yet**; the zone keeps `ember_forge` until they are.
+The hook is `WorldRegion.boss_music` (boss id to track): world.gd plays the track while the yard is awake when `audio/music/<track>.ogg` exists, and goes back to the zone's music when the boss falls. The tracks are written and merged (sound thread, #817 to #822); the briefs below are what they were made from.
 
 - **`ember_cinderwick`: the clerk with a smile.** Personality: polite, precise, patient, cruel in small print. Low pizzicato strings and a harpsichord-like pluck on a slow waltz in 3, a muted brass motif that rises on the contract's naming (a clock-tick under the ten seconds), a sour major chord that curdles to minor when it falls due. At 66% and 33% one more voice joins the waltz, faster.
 - **`ember_brimstone`: the duchess over the lake.** Personality: regal, bored, dangerous. A tolling cello and bowed metal over a deep, slow pulse like lava breathing; a high choir on the warning, a swell of low brass on the flood, near silence on the ebb so the island call is heard. Under 40% the pulse doubles.
@@ -36,4 +36,4 @@ The hook is `WorldRegion.boss_music` (boss id to track): world.gd plays the trac
 - **`ember_zulvahar`: the reading of the terms.** Personality: ancient, patient, inevitable; a king who never raises his voice. One slow theme in a low choir and a detuned organ, rebuilt each clause: I a march with no dodging in it (stiff, square rhythm), II a ticking clock under rising strings, III a thin, starved texture with no warmth, IV pulsing drones, one per pylon that falls silent when cut, V every layer at once and the rule's name sung. The rests between clauses are a held chord, no beat. His fall: the choir ends mid-word.
 
 ## Not built (docs/todo.md)
-Demon camp dressing and civilians (the zone re-uses the Scrapmoor's goblin camps in the demon palette), models of their own for the five bosses (the bodies borrow Vexara's, Malphas's and Azrakul's sets, the helms borrow too), the five boss tracks, trophy Skills and a unique for the field bosses and Zul'Vahar, his chest and title, a bot sim to tune his Health, the bounty and camp names (still the goblins').
+Demon camp dressing and civilians (the zone re-uses the Scrapmoor's goblin camps in the demon palette; the camp and bounty names are demon: `purpose_names`, `boss_names`), models of their own for the five bosses (the bodies borrow Vexara's, Malphas's and Azrakul's sets, the helms borrow too), his title, a bot sim to tune his Health.

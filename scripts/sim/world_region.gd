@@ -69,6 +69,8 @@ extends Resource
 ## What a camp of each purpose is called in the messages (purpose -> "The cook").
 @export var purpose_names := {}
 @export var dungeon_name := "Crypt"
+## Field boss id -> full name, for the bounty board ("Beat Cinderwick the Contractor"); empty falls back to the Scrapmoor's.
+@export var boss_names := {}
 @export_group("Per region looks")
 ## A region's own ground weights (kind -> weight) and camp names (purpose -> "The hatchery"); empty means the
 ## Scrapmoor's tables (WorldGenerator). Its camp packs and decor are `packs` and `decor` below.
