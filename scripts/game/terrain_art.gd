@@ -15,7 +15,7 @@ const FACE_SIZE := Vector2(64.0, 22.0)
 const FLOORS := 8
 ## The themed floors (floor_<style>_<n>): boards, cobbles and a big plate, this many variants each.
 const STYLE_VARIANTS := 4
-const FLOOR_STYLES: Array[StringName] = [&"plank", &"cobble", &"slab"]
+const FLOOR_STYLES: Array[StringName] = [&"plank", &"cobble", &"slab", &"plate", &"scale", &"cave"]
 const FACES := 2
 const CAPS := 2
 ## Where the chest's footprint center lies in its sprite.

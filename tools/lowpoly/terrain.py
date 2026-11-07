@@ -123,6 +123,58 @@ def floor_slab(seed, size=64.0):
     return m
 
 
+def floor_plate(seed, size=64.0):
+    """Riveted iron plates (the Ember Forge): a 2 by 2 of flat plates with a
+    deep seam between them and a rivet at each corner."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -5.0, "#1e1e22")
+    n = 2
+    step = size / n
+    for j in range(n):
+        for i in range(n):
+            s = _hash(seed, i, j) % 997
+            x0, z0 = i * step, j * step
+            m += stone_slab(x0 + 1.2, z0 + 1.2, x1 := x0 + step - 1.2, z1 := z0 + step - 1.2,
+                            3.0 + 1.0 * _rand(s, 1), 1.8, s, grid=2, rough=0.25)
+            for rx, rz in ((x0 + 5.0, z0 + 5.0), (x1 - 5.0, z0 + 5.0), (x0 + 5.0, z1 - 5.0), (x1 - 5.0, z1 - 5.0)):
+                m += stone_slab(rx - 1.6, rz - 1.6, rx + 1.6, rz + 1.6, 5.8, 0.9, s, grid=1, rough=0.0)
+    return m
+
+
+def floor_scale(seed, size=64.0):
+    """Overlapping scales (the Dragon's Roost): rows of rounded plates, every
+    other row shifted half a scale, each row lying over the one above."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -4.0, "#2a2a2e")
+    rows, cols = 4, 4
+    h, w = size / rows, size / cols
+    for r in range(rows):
+        shift = (w / 2) if (r + seed) % 2 else 0.0
+        for c in range(-1, cols + 1):
+            s = _hash(seed, r, c) % 997
+            x0 = c * w + shift
+            lo, hi = max(x0, 0.0), min(x0 + w, size)
+            if hi - lo < 2.0:
+                continue
+            rise = 1.5 + r * 0.9 + 0.6 * _rand(s, 3)
+            m += stone_slab(lo + 0.8, r * h + 0.8, hi - 0.8, (r + 1) * h + h * 0.35 - 0.8 if r < rows - 1 else size - 0.8,
+                            rise, 2.2, s, grid=2, rough=0.3)
+    return m
+
+
+def floor_cave(seed, size=64.0):
+    """Rough cave rock (the Troll Caverns): a 2 by 2 of big uneven lumps, much
+    more relief than the paved floors, joined by deep cracks."""
+    m = relief(0, 0, size, size, 1, 1, lambda i, j: -5.0, "#34343a")
+    n = 2
+    xs = [0.0, size * (0.5 + (_rand(seed, 1) - 0.5) * 0.35), size]
+    for j in range(n):
+        zs = [0.0, size * (0.5 + (_rand(seed, 2, j) - 0.5) * 0.35), size]
+        for i in range(n):
+            s = _hash(seed, i, j) % 997
+            m += stone_slab(xs[i] + 1.5, zs[j] + 1.5, xs[i + 1] - 1.5, zs[j + 1] - 1.5,
+                            3.5 + 3.0 * _rand(s, 5), 5.0, s, grid=3, rough=2.2)
+    return m
+
+
 def cap_tile(seed, size=64.0):
     """The top of a wall: bigger facets, no mortar bed (the wall is one slab)."""
     return stone_slab(0.0, 0.0, size, size, 2.5, 3.0, seed + 40, grid=4, rough=1.1)

@@ -107,7 +107,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for s in range(8):
         flat(terrain.floor_tile(s * 7 + 1), 64, 64, "floor_%d" % s)
-    for style, build in (("plank", terrain.floor_plank), ("cobble", terrain.floor_cobble), ("slab", terrain.floor_slab)):
+    for style, build in (("plank", terrain.floor_plank), ("cobble", terrain.floor_cobble), ("slab", terrain.floor_slab),
+                         ("plate", terrain.floor_plate), ("scale", terrain.floor_scale), ("cave", terrain.floor_cave)):
         for s in range(4):
             flat(build(s * 11 + 5), 64, 64, "floor_%s_%d" % (style, s))
     for s in range(2):
