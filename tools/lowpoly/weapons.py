@@ -1071,3 +1071,8 @@ def jobs(names):
 import troll_boss_weapons  # noqa: E402
 
 WEAPONS.update(troll_boss_weapons.WEAPONS)
+
+# The Ember Marches' bosses and god (ember_boss_weapons.py).
+import ember_boss_weapons  # noqa: E402
+
+WEAPONS.update(ember_boss_weapons.WEAPONS)

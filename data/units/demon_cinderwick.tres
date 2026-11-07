@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/armor/bosses/cinderwick_hat.tres" id="2_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/vexara_gauntlets.tres" id="3_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/vexara_plate.tres" id="4_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/vexara_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/cinderwick_cuffs.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/cinderwick_coat.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/cinderwick_trousers.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/bosses/cinderwick/lance.tres" id="6_r"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
 [ext_resource type="Resource" path="res://data/bosses/cinderwick/brand.tres" id="8_r"]

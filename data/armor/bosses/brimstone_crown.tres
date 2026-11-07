@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_script")
 id = &"brimstone_crown"
-art_id = &"vexara_helm"
 display_name = "Duchess's Crown"
 slot = 0
 rarity = 0

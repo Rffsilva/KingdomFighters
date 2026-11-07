@@ -15,6 +15,7 @@ var _region := 0
 var _ticks := 90
 var _size := Vector2i(1280, 720)
 var _zone := 0
+var _arena := ""
 var _scene: Node
 var _frames := 0
 
