@@ -468,3 +468,10 @@ func test_boss_music_hooks_name_tracks() -> void:
 		for track in god.phase_music:
 			_check(track in SoundPlayer.TRACKS, "%s's phase music is a listed track (%s)" % [file, track])
 	_check(hooks >= 16, "the field bosses have music hooks (%d)" % hooks)
+	# Every dungeon boss has a theme of its own (boss_<unit id>).
+	for id in [&"goblin_warlord", &"goblin_hexmaster", &"goblin_bomb_king", &"skeleton_bone_king", &"skeleton_lich",
+			&"skeleton_grave_knight", &"orc_warchief", &"orc_bonecaller", &"orc_siegebreaker", &"troll_mountain", &"troll_bog",
+			&"troll_frost", &"demon_forgelord", &"demon_ashwitch", &"demon_pitwarden", &"dragonkin_wyrm", &"dragonkin_ember", &"dragonkin_frost"]:
+		_check(SoundPlayer.boss_track(id) != &"boss", "%s has a theme" % id)
+		_check(ResourceLoader.exists("res://audio/music/boss_%s.ogg" % id), "%s's theme exists" % id)
+	_check(SoundPlayer.boss_track(&"grunt") == &"boss", "a unit without a theme plays the boss track")

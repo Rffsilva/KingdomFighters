@@ -223,7 +223,8 @@ func _read_events() -> void:
 				view.hard_wave_ticks = view.HARD_WAVE_TICKS
 				SoundPlayer.sfx(&"jingle_hard_wave")
 				if e.last:
-					SoundPlayer.music(&"boss")
+					var boss_unit: UnitData = sim.fighters[e.fighter].stats.unit
+					SoundPlayer.music(SoundPlayer.boss_track(boss_unit.id if boss_unit else &""))
 			"fighter":
 				_banner("%s wants a duel" % e.name, STYLE.barrier.lightened(0.2))
 			"boss_down":

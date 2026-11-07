@@ -50,6 +50,27 @@ The gods (godlike: full choir, horns in octaves, organ, great drums, a hall):
   gorthak_4          E phrygian, 150 bpm. Gor'Thak IV: the wolves, a stampede of drums.
   gorthak_5          E phrygian, 64 bpm. Gor'Thak V: the Maw opens, a roar, one voice, then the host.
 
+The dungeon bosses (boss_<unit id>, played when the boss wakes):
+
+  boss_goblin_warlord         C phrygian. Gruk Crown-of-Nails: war drums, a brute's horn, shouted chant.
+  boss_goblin_hexmaster       B phrygian_dom. Zhog the Hexmaster: a hex on a whistle, hand drums, bowed metal.
+  boss_goblin_bomb_king       G harmonic. Boom the Bomb King: a ticking fuse, an oom-pah, the bang.
+  boss_skeleton_bone_king     E aeolian. The Bone King: a dead king's dirge, organ, toll, rattling bones.
+  boss_skeleton_lich          C# locrian. The Lich: a cold choir, a music box in orbit, bowed metal.
+  boss_skeleton_grave_knight  D aeolian. The Grave Knight: a martial snare, a knight's horn.
+  boss_orc_warchief           A phrygian. Throk Bloodaxe: throat-sung drone, war drums, horn.
+  boss_orc_bonecaller         F# phrygian. Grasha the Bonecaller: a ghost wail, rattles, throat song.
+  boss_orc_siegebreaker       D phrygian. Dukar Ironjaw: ram thuds, anvils, a battle horn.
+  boss_troll_mountain         C aeolian. Mogrash the Mountain: one huge drum, a slow horn, organ.
+  boss_troll_bog              Bb phrygian. Murkgut the Bog Troll: bubbling plucks, a swamp whistle.
+  boss_troll_frost            F# aeolian. Frostgrim the Ice Troll: icy music box, glass, a cold horn.
+  boss_demon_forgelord        E phrygian_dom. Azrakul the Forgelord: anvils, organ, the smith-king's horn.
+  boss_demon_ashwitch         C harmonic. Vexara the Ashen Witch: a dance of death in 3.
+  boss_demon_pitwarden        G locrian. Malphas the Pit Warden: rattling chains, a warden's whistle.
+  boss_dragonkin_wyrm         B harmonic. The Elder Wyrm: horns in octaves, a high choir, great drums.
+  boss_dragonkin_ember        D phrygian. Skarn the Ember Drake: a galloping flight, racing strings.
+  boss_dragonkin_frost        A aeolian. Nyssara the Frost Wyrm: a winter choir, a music box, glass.
+
 Every melody here is composed for this game; none quotes another work.
 
 Notation. A bar is 16 steps (sixteenth notes). A melody bar is a string of
@@ -1715,6 +1736,191 @@ def boss_skrabba_track():
     return Track("boss_skrabba", 76, len(chords), ch, drum_bars(drums), 0.6, rt60=3.6, wet=0.48, drum_send=0.25, drum_low=0.2)
 
 
+# --- The dungeon bosses (2026-11-07): a theme each, by the boss's nature.
+# The track is boss_<unit id>; dungeon.gd and survivors.gd play it when the
+# boss wakes (SoundPlayer.boss_track), the shared boss track otherwise.
+
+def color(events, voice, gain, pan=0.0, send=0.35, sections=("a", "b"), chorus=False, echo=None):
+    """A boss theme's own color: events of one 8-bar section, laid in the
+    sections named."""
+    return dict(events=events, voice=voice, gain=gain, pan=pan, send=send, sections=sections, chorus=chorus, echo=echo)
+
+
+def theme(name, bpm, key, mode, mel, chords, lead, drums, colors=(), plan=("in", "a", "b", "a"),
+          drone=True, rt60=2.6, wet=0.4, drum_gain=0.55):
+    """A boss theme from its melody (8 bars in degrees of `mode` on `key`), a
+    lead (voice, gain), drum bars per section and its colors: 'in' (4 bars,
+    the colors alone), 'a' (the lead sings), 'b' (cellos take the melody an
+    octave down, the lead echoes it, the choir comes in)."""
+    voice, gain = lead
+    low = key[:-1] + str(int(key[-1]) - 1)
+    sections = {}
+    for sec in ("in", "a", "b"):
+        n = 4 if sec == "in" else 8
+        ch = [chords[0]] * 4 if sec == "in" else chords
+        parts = {}
+        if sec == "a":
+            parts["lead"] = dmel(mel, key, mode)
+        if sec == "b":
+            parts["lead"] = scale_events(dmel(mel, key, mode), 0.5)
+            parts["cello"] = dmel(mel, low, mode, 0.9)
+            parts["choir"] = pad(chords, 3, 0.4)
+        for i, c in enumerate(colors):
+            if sec in c["sections"]:
+                parts["c%d" % i] = only(c["events"], 0, n)
+        sections[sec] = dict(chords=ch, drums=drums.get(sec, drums.get("a", ["." * STEPS])), parts=parts)
+    allc, p, dr = arrange(list(plan), sections)
+    channels = [
+        Channel(p.get("lead", []), voice, gain, 0.05, 0.40),
+        Channel(p.get("cello", []), s32.cello, 0.42, -0.25, 0.32),
+        Channel(p.get("choir", []), s32.dark_choir, 0.34, 0.0, 0.55, chorus=True),
+    ]
+    for i, c in enumerate(colors):
+        channels.append(Channel(p.get("c%d" % i, []), c["voice"], c["gain"], c["pan"], c["send"], chorus=c["chorus"], echo=c["echo"]))
+    if drone:
+        channels.append(Channel(hold_roots([chords[0]] * len(allc), 2, None, 1.0), s32.drone, 0.22, 0.0, 0.10))
+    return Track(name, bpm, len(allc), channels, drum_bars(dr), drum_gain, rt60=rt60, wet=wet, drum_send=0.2, drum_low=0.2, steps=STEPS)
+
+
+def _dungeon_bosses():
+    t = {}
+    # Gruk Crown-of-Nails, the goblin Warlord: a brute who rules by the drum.
+    ch = ["Cm", "Db", "Cm", "Ab", "Fm", "Db", "G", "Cm"]
+    t["boss_goblin_warlord"] = theme("boss_goblin_warlord", 104, "C3", "phrygian",
+        ["1:4 1:4 b2:4 1:4", "b3:6 b2:2 1:8", "4:4 b3:4 b2:4 b3:4", "1:16", "5:4 4:4 b3:4 4:4", "b6:8 5:8", "4:4 b3:4 b2:4 7,:4", "1:16"],
+        ch, (s32.low_horn, 0.50), {"in": ["K..d....K..d...."], "a": ["K..dK.d.K..dK.dd", "K..dK.d.K..dKdTT"]},
+        [color(dmel(["1:2 -:2 1:2 -:2 1:4 -:4"] * 8, "C3", "phrygian", 0.7), s32.dark_choir, 0.36, 0.15, 0.45, ("b",))])
+    # Zhog the Hexmaster: a hovering hex-caster with acolytes.
+    ch = ["B", "C", "B", "Em", "Am", "B", "C", "B"]
+    t["boss_goblin_hexmaster"] = theme("boss_goblin_hexmaster", 96, "B3", "phrygian_dom",
+        ["1:3 b2:1 3:4 b2:4 1:4", "4:4 3:4 b2:8", "5:3 b6:1 5:4 4:2 3:2 b2:4", "1:16", "3:4 4:4 5:4 b6:4", "5:6 4:2 3:8", "b2:4 3:4 b2:4 1:4", "1:16"],
+        ch, (s32.low_whistle, 0.42), {"a": ["d..t.td.d..t.t.m"]},
+        [color(pulse(["B"] * 8, [0], 3, 16, 0.4), s32.bowed_metal, 0.24, 0.35, 0.7, ("in", "a", "b")),
+         color(dmel(["1:3 -:3 1:3 b2:3 -:4"] * 8, "B2", "phrygian_dom", 0.6), s32.dark_choir, 0.34, -0.15, 0.45)])
+    # Boom the Bomb King: lit fuses and the bang after.
+    ch = ["Gm", "Gm", "D", "Gm", "Cm", "Gm", "D", "Gm"]
+    t["boss_goblin_bomb_king"] = theme("boss_goblin_bomb_king", 120, "G2", "harmonic",
+        ["1:2 1:2 5,:4 1:2 1:2 b3:4", "2:4 1:4 7,:8", "1:2 2:2 b3:4 4:2 b3:2 2:4", "1:8 -:8", "5:4 b6:4 5:4 4:4", "b3:8 2:8", "4:2 b3:2 2:4 1:4 7,:4", "1:16"],
+        ch, (s32.low_horn, 0.50), {"in": ["m.m.m.m.m.m.m.m."], "a": ["k.m.mmm.k.m.mmm.", "k.m.mmm.k.m.C..."]},
+        [color(pulse(ch, [0, 8], 1, 4, 0.8) + stabs(ch, [4, 12], 3, 2, 0.4), s32.pizz, 0.40, -0.1, 0.25, ("in", "a", "b"))],
+        plan=("in", "a", "b", "a", "b"))
+    # The Bone King: a dead king's dirge; he rises twice.
+    ch = ["Em", "C", "Am", "B", "Em", "Am", "C", "Em"]
+    t["boss_skeleton_bone_king"] = theme("boss_skeleton_bone_king", 66, "E3", "aeolian",
+        ["1:8 b3:4 5:4", "b6:8 5:4 4:4", "b3:4 4:4 5:4 4:4", "2:16", "1:8 5,:4 1:4", "4:6 b3:2 2:8", "b3:4 2:4 1:4 7,:4", "1:16"],
+        ch, (s32.low_horn, 0.48), {"a": ["T.......T.......", "T.......T...t.t."]},
+        [color(pad(ch, 3, 0.35), s32.organ, 0.28, -0.1, 0.55, ("in", "a", "b"), chorus=True),
+         color(every_bars(dmel(["1:1 b2:1 1:1 -:13"] * 8, "E3", "aeolian", 0.5), 2), s32.pizz, 0.30, 0.35, 0.3),
+         color([e for e in hold_roots(ch, 2, 16, 0.7)], s32.toll, 0.20, 0.3, 0.75, ("in", "a", "b"))],
+        plan=("in", "a", "b"), rt60=3.4, wet=0.48)
+    # The Lich: cold sorcery, souls in orbit.
+    ch = ["C#dim", "D", "Bm", "C#dim", "A", "D", "G", "C#dim"]
+    t["boss_skeleton_lich"] = theme("boss_skeleton_lich", 62, "C#3", "locrian",
+        ["1:8 2:8", "3:12 2:4", "4:8 5:8", "3:16", "6:8 5:8", "4:4 3:4 2:8", "3:4 2:4 1:4 7,:4", "1:16"],
+        ch, (s32.dark_choir, 0.48), {"a": ["................", "........m......."]},
+        [color(beat_arps(["C#dim", "D", "Bm", "G"] * 8, 4, 0.4), s32.music_box, 0.22, 0.35, 0.6, ("in", "a", "b"), echo=(0.48, 0.3)),
+         color(pulse(ch, [0], 3, 16, 0.35), s32.bowed_metal, 0.22, -0.35, 0.75, ("in", "a", "b"))],
+        plan=("in", "a", "b"), rt60=4.0, wet=0.52)
+    # The Grave Knight: a dead knight's honour behind a shield wall.
+    ch = ["Dm", "Bb", "C", "Dm", "Gm", "Dm", "A", "Dm"]
+    t["boss_skeleton_grave_knight"] = theme("boss_skeleton_grave_knight", 84, "D3", "aeolian",
+        ["1:6 1:2 5:8", "b6:4 5:4 4:4 b3:4", "2:6 b3:2 4:8", "5:16", "1':6 b7:2 b6:4 5:4", "4:6 5:2 b3:8", "2:4 b3:4 2:4 1:4", "1:16"],
+        ch, (s32.low_horn, 0.50), {"in": ["s.g.s.g.s.g.sgss"], "a": ["k.g.s.g.k.g.s.g.", "k.g.s.g.k.gss.ss"]},
+        [color(pad(ch, 2, 0.35), s32.low_trem, 0.24, 0.25, 0.35)], drum_gain=0.42)
+    # Throk Bloodaxe, the orc Warchief.
+    ch = ["Am", "Bb", "Am", "Dm", "Am", "Gm", "Bb", "Am"]
+    t["boss_orc_warchief"] = theme("boss_orc_warchief", 112, "A2", "phrygian",
+        ["1:2 1:2 b2:4 1:2 1:2 b3:4", "b2:8 1:8", "4:4 b3:4 b2:4 b3:4", "1:16", "5:2 5:2 4:4 b3:4 4:4", "5:8 b6:4 5:4", "4:4 b3:4 b2:4 7,:4", "1:16"],
+        ch, (s32.low_horn, 0.52), {"in": ["K...d...K.K.d..."], "a": ["K...d...K.K.d.d.", "K...d...K.K.dddd"]},
+        [color(hold_roots(["Am"] * 8, 2, 16, 1.0), s32.throat_sing, 0.30, 0.0, 0.2, ("in", "a", "b"))],
+        plan=("in", "a", "b", "a", "b"), drone=False)
+    # Grasha the Bonecaller: a shaman who wails up ghosts.
+    ch = ["F#m", "G", "F#m", "Em", "D", "G", "Em", "F#m"]
+    t["boss_orc_bonecaller"] = theme("boss_orc_bonecaller", 72, "F#3", "phrygian",
+        ["1:8 b2:4 1:4", "b3:6 b2:2 1:8", "4:4 5:4 b6:4 5:4", "4:16", "b3:4 4:4 5:8", "b6:6 5:2 4:8", "b3:4 b2:4 1:4 b7,:4", "1:16"],
+        ch, (s32.low_horn, 0.46), {"a": ["d..m..d.m...d.m.", "d..m..d.m...dmm."]},
+        [color(dmel(["5:16", "b6:16", "5:8 4:8", "b3:16"] * 2, "F#4", "phrygian", 0.5), s32.choir, 0.26, 0.3, 0.75, ("in", "a", "b"), chorus=True),
+         color(hold_roots(["F#m"] * 8, 2, 16, 1.0), s32.throat_sing, 0.28, 0.0, 0.2, ("a", "b"))],
+        plan=("in", "a", "b", "a"), rt60=3.2, wet=0.48)
+    # Dukar Ironjaw, the Siege Breaker: a ram and a battle horn.
+    ch = ["Dm", "Eb", "Dm", "Cm", "Gm", "Eb", "Cm", "Dm"]
+    t["boss_orc_siegebreaker"] = theme("boss_orc_siegebreaker", 96, "D3", "phrygian",
+        ["1:8 -:4 1:4", "b2:8 1:8", "-:8 5:4 b6:4", "5:16", "1':8 b7:4 b6:4", "5:8 4:8", "b3:4 b2:4 1:4 b2:4", "1:16"],
+        ch, (s32.low_horn, 0.54), {"in": ["K.......K......."], "a": ["K...a...K.a.K...", "K...a...K.a.KKKK"]},
+        [color(power_stabs(ch, [0, 6, 8], 2, 2), lambda f, d, v: s32.guitar_dist(f, d, v, mute=d < 0.15), 0.14, -0.1, 0.15, ("a", "b"))])
+    # Mogrash the Mountain: a troll as big and slow as a mountainside.
+    ch = ["Cm", "Ab", "Fm", "Cm", "Cm", "Db", "Bb", "Cm"]
+    t["boss_troll_mountain"] = theme("boss_troll_mountain", 50, "C3", "aeolian",
+        ["1:16", "b3:8 2:8", "4:8 b3:8", "1:16", "5:16", "b6:8 5:8", "4:8 b2:8", "1:16"],
+        ch, (s32.low_horn, 0.54), {"a": ["K...............", "K.......d......."]},
+        [color(pad(ch, 3, 0.4), s32.organ, 0.30, -0.1, 0.55, ("in", "a", "b"), chorus=True)],
+        plan=("in", "a", "b"), rt60=4.2, wet=0.52)
+    # Murkgut the Bog Troll: poison, mud, things bubbling.
+    ch = ["Bbm", "B", "Bbm", "Ebm", "Bbm", "Gb", "B", "Bbm"]
+    t["boss_troll_bog"] = theme("boss_troll_bog", 70, "Bb3", "phrygian",
+        ["1:4 b2:2 1:2 b7,:8", "1:4 b3:4 b2:8", "4:3 b3:1 b2:4 1:8", "b7,:16", "1:4 b2:4 b3:4 4:4", "5:6 4:2 b3:8", "b2:4 1:4 b7,:4 b2:4", "1:16"],
+        ch, (s32.low_whistle, 0.42), {"a": ["d.....t...d..t..", "d.....t...d.tt.."]},
+        [color(dmel(["-:3 1:1 -:5 5,:1 -:6", "-:7 b2:1 -:5 1:1 -:2"] * 4, "Bb2", "phrygian", 0.6), s32.pizz, 0.34, -0.3, 0.4, ("in", "a", "b")),
+         color(pulse(ch, [0, 8], 2, 7, 0.6), s32.low_trem, 0.28, 0.2, 0.3)])
+    # Frostgrim the Ice Troll: a cold slab of a troll.
+    ch = ["F#m", "D", "Bm", "C#", "F#m", "G", "D", "F#m"]
+    t["boss_troll_frost"] = theme("boss_troll_frost", 64, "F#3", "aeolian",
+        ["1:8 5,:8", "b3:12 2:4", "1:4 2:4 b3:4 4:4", "5:16", "b6:8 5:8", "4:8 b3:8", "2:4 1:4 7,:8", "1:16"],
+        ch, (s32.low_horn, 0.48), {"a": ["T...............", "T.......T.T....."]},
+        [color(beat_arps(["F#m", "D", "Bm", "C#"] * 8, 4, 0.35), s32.music_box, 0.20, 0.35, 0.65, ("in", "a", "b"), echo=(0.47, 0.3)),
+         color(pulse(ch, [0], 4, 16, 0.3), s32.bowed_metal, 0.22, -0.35, 0.75, ("in", "a", "b"))],
+        plan=("in", "a", "b"), rt60=4.0, wet=0.5)
+    # Azrakul the Forgelord: the demons' smith-king.
+    ch = ["E", "F", "E", "Am", "Dm", "E", "F", "E"]
+    t["boss_demon_forgelord"] = theme("boss_demon_forgelord", 112, "E3", "phrygian_dom",
+        ["1:4 b2:4 3:4 1:4", "4:8 3:4 b2:4", "1:4 3:4 5:4 b6:4", "5:16", "b6:4 5:4 4:4 3:4", "4:6 3:2 b2:8", "3:4 b2:4 1:4 b7,:4", "1:16"],
+        ch, (s32.low_horn, 0.50), {"in": ["a.......a.......", "a.......a...a.a."], "a": ["K...a.d.K..ad.a.", "K...a.d.K..adaaa"]},
+        [color(pad(ch, 3, 0.3), s32.organ, 0.24, -0.1, 0.5, ("in", "a", "b"))],
+        plan=("in", "a", "b", "a", "b"))
+    # Vexara the Ashen Witch: a scythe and violet fire, a dance of death.
+    with bar_of(12):
+        ch = ["Cm", "Ab", "G", "Cm", "Fm", "Cm", "G", "Cm"]
+        t["boss_demon_ashwitch"] = theme("boss_demon_ashwitch", 126, "C3", "harmonic",
+            ["5:6 b6:2 5:4", "b3:4 2:4 1:4", "7,:6 1:2 2:4", "1:12", "1':4 7:4 b6:4", "5:6 4:2 b3:4", "2:4 1:4 7,:4", "1:12"],
+            ch, (s32.pluck_dark, 0.44), {"a": ["m.......m.m.", "m...m...m..."]},
+            [color(pulse(ch, [0], 2, 4, 0.8) + stabs(ch, [4, 8], 3, 2, 0.45), s32.pizz, 0.40, -0.15, 0.3, ("in", "a", "b")),
+             color(dmel(["-:12", "-:6 5':2 4':2 5':2", "-:12", "-:12"] * 2, "C3", "harmonic", 0.5), s32.low_whistle, 0.30, 0.4, 0.55, echo=(0.29, 0.25))],
+            plan=("in", "a", "b", "a", "b", "a"), drone=False)
+    # Malphas the Pit Warden: a burning chain and a warden's whistle.
+    ch = ["Gm", "Ab", "Gm", "Db", "Gm", "Ab", "Bbm", "Gm"]
+    t["boss_demon_pitwarden"] = theme("boss_demon_pitwarden", 100, "G3", "locrian",
+        ["1:4 2:4 1:4 7,:4", "1:8 3:8", "2:4 3:4 4:4 3:4", "2:16", "5:4 4:4 3:4 2:4", "3:8 2:8", "1:4 2:4 7,:4 2:4", "1:16"],
+        ch, (s32.low_horn, 0.50), {"in": ["..ohh.oh..ohh.oh"], "a": ["K.oha.ohK.oha.oh", "K.oha.ohK.ohaaoh"]},
+        [color(dmel(["-:12 1':2 1':2", "-:16", "-:16", "-:16"] * 2, "G3", "locrian", 0.6), s32.low_whistle, 0.34, 0.4, 0.5, ("in", "a", "b"))],
+        plan=("in", "a", "b", "a", "b"))
+    # The Elder Wyrm: the oldest thing in the Roost.
+    ch = ["Bm", "G", "Em", "F#", "Bm", "D", "G", "F#"]
+    t["boss_dragonkin_wyrm"] = theme("boss_dragonkin_wyrm", 72, "B2", "harmonic",
+        ["1:8 5,:4 1:4", "b3:8 2:4 1:4", "b6,:8 7,:8", "1:16", "1:4 b3:4 5:8", "b6:6 5:2 4:8", "b3:4 2:4 1:4 7,:4", "1:16"],
+        ch, (s32.low_horn, 0.52), {"in": ["d...............", "d.......d.d....."], "a": ["d.......d...d...", "d.......d.dddddd"]},
+        [color(octaves(dmel(["1:8 5,:4 1:4", "b3:8 2:4 1:4", "b6,:8 7,:8", "1:16", "1:4 b3:4 5:8", "b6:6 5:2 4:8", "b3:4 2:4 1:4 7,:4", "1:16"], "B2", "harmonic")), s32.low_horn, 0.32, -0.1, 0.4),
+         color(pad(ch, 4, 0.3), s32.choir, 0.24, 0.15, 0.65, ("b",), chorus=True),
+         color([e for e in hold_roots(ch, 2, 16, 0.6) if (e[0] // STEPS) % 4 == 0], s32.toll, 0.22, 0.3, 0.75, ("in", "a", "b"))],
+        plan=("in", "a", "b"), rt60=4.0, wet=0.5)
+    # Skarn the Ember Drake: fast, hot, on the wing.
+    ch = ["Dm", "Eb", "Dm", "Gm", "Cm", "Dm", "Eb", "Dm"]
+    t["boss_dragonkin_ember"] = theme("boss_dragonkin_ember", 140, "D3", "phrygian",
+        ["1:2 b2:2 3:4 1:2 b2:2 3:4", "4:8 3:8", "5:2 4:2 3:4 b2:4 3:4", "1:16", "5:4 b6:4 5:4 4:4", "3:4 4:4 5:8", "b6:4 5:4 3:4 b2:4", "1:16"],
+        ch, (s32.low_horn, 0.50), {"in": ["d.ddd.ddd.ddd.dd"], "a": ["d.ddd.ddd.ddd.dd", "d.ddd.ddK.d.TTTT"]},
+        [color(dmel(["1:1 b2:1 3:1 b2:1 1:1 b2:1 3:1 4:1 5:1 4:1 3:1 b2:1 1:1 b2:1 3:1 b2:1"] * 8, "D3", "phrygian", 0.5), s32.low_trem, 0.30, 0.25, 0.25, ("in", "a", "b"))],
+        plan=("in", "a", "b", "a", "b"))
+    # Nyssara the Frost Wyrm: winter breathing.
+    ch = ["Am", "F", "Dm", "E", "Am", "C", "Dm", "Am"]
+    t["boss_dragonkin_frost"] = theme("boss_dragonkin_frost", 60, "A2", "aeolian",
+        ["1:8 b3:8", "5:12 4:4", "b3:8 2:8", "7,:16", "1:4 2:4 b3:8", "4:8 5:8", "b6:4 5:4 4:4 2:4", "1:16"],
+        ch, (s32.dark_choir, 0.50), {"a": ["................", "d..............."]},
+        [color(pad(ch, 4, 0.3), s32.choir, 0.24, 0.2, 0.7, ("in", "a", "b"), chorus=True),
+         color(beat_arps(["Am", "F", "Dm", "E"] * 8, 4, 0.32), s32.music_box, 0.18, -0.35, 0.65, ("a", "b"), echo=(0.5, 0.3)),
+         color(pulse(ch, [8], 3, 16, 0.3), s32.bowed_metal, 0.20, 0.35, 0.75, ("in", "a", "b"))],
+        plan=("in", "a", "b"), rt60=4.4, wet=0.55)
+    return t
+
+
 def _build():
     s.SR = MUSIC_SR
     return {
@@ -1731,6 +1937,7 @@ def _build():
         "boss_morwen": boss_morwen_track(), "ember_zulvahar": ember_zulvahar_track(), "boss_skrabba": boss_skrabba_track(),
         "gorthak_1": gorthak_1_track(), "gorthak_2": gorthak_2_track(), "gorthak_3": gorthak_3_track(),
         "gorthak_4": gorthak_4_track(), "gorthak_5": gorthak_5_track(),
+        **_dungeon_bosses(),
     }
 
 

@@ -342,7 +342,7 @@ func _read_events(events: Array[Dictionary]) -> void:
 			&"fighter_wakes":
 				_say(RaceFighters.name_card(e.fighter))
 			&"boss_wakes":
-				SoundPlayer.music(&"boss")
+				SoundPlayer.music(SoundPlayer.boss_track(runner.boss_unit_id()))
 
 
 ## The dungeon's own track (a theme without one plays the battle track).
