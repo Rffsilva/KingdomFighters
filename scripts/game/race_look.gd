@@ -22,3 +22,23 @@ extends Resource
 @export var clothes_color := Color(0, 0, 0, 0)
 ## How much bigger the head is drawn than a human's.
 @export var head_scale := 1.0
+
+## How the race moves (art only, a multiplier or an offset on the rig's numbers,
+## 1 and 0 leave the human's motion alone). Monsters move through the same rig as
+## the players, so these are what make a goblin skitter, a troll stomp and a
+## skeleton rattle (docs/design/art-style.md, art-bible "Monsters").
+## The walk's bob (a troll's footfalls are heavy, a demon glides).
+@export var walk_bob_scale := 1.0
+## Idle breathing: how deep and how fast.
+@export var breathe_scale := 1.0
+@export var breathe_speed_scale := 1.0
+## How far the body leans into its blows (rig lean_active, motion leans).
+@export var lean_scale := 1.0
+## The wind-up cue: how far the body leans back and crouches through SF, so a
+## soldier's blow reads before it lands (rig lean_startup and a motion's crouch).
+@export var windup_scale := 1.0
+## Standing posture in px along the facing: positive is hunched forward,
+## negative is upright and proud.
+@export var hunch := 0.0
+## Side to side jitter in px while walking (a goblin's skitter, rattling bones).
+@export var skitter := 0.0

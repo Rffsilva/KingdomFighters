@@ -9,6 +9,8 @@ description: Animate Kingdom Fighters fighters so how they hold and use gear mak
 
 Ricardo's complaint (2026-10-26): how characters **hold** items and **use** them sometimes makes no sense. This skill is the rules for fixing that and for not adding more of it. It is about **art and animation only**: it never touches frame data (startup, active and recovery come from the action's data, [combat.md](../../../docs/design/combat.md)) and never changes a hitbox. Models and the weapon sprites themselves are [create-sprite](../create-sprite/SKILL.md); icons are [create-icon](../create-icon/SKILL.md). Run [add-anything](../add-anything/SKILL.md) before calling anything done.
 
+**Monsters:** a race moves through the same rig; its personality is data on the `RaceLook` (see [monster-art](../monster-art/SKILL.md)), never a second rig or a per-monster hack.
+
 ## How a fighter is animated (read this first)
 - **Legs, body and head** are baked sprites in 5 drawn facings (`S SE E NE N`, mirrored to W, SW, NW). **Arms and held gear are posed by code** in `scripts/game/character_painter.gd`, from `art/human/rig.tres` (`SpriteRig`, `scripts/game/sprite_rig.gd`), so one motion works in all **8 directions**. There are no per-facing animation frames and no free rotation.
 - An arm pose is a **Vector3 (forward, outward, up)** in the fighter's own frame: forward along the facing, outward away from the body on that arm's side, up. `_arm_geometry` projects it to the isometric view (`_project`), so a pose is a 3D direction, not a screen angle. Poses are never given in screen space.

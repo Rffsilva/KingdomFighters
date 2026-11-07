@@ -71,6 +71,13 @@ const BODY_AREA_MIN_RADIUS := 64.0
 const BOSS_MARK_REACH := 1.9
 const BOSS_MARK_ALPHA := 0.35
 const BOSS_MARK_TEETH := 8
+## Champion and Elite soldiers stand on a smaller mark (art review 2026-11-07: ranks
+## read only by size): a ring one size out for a Champion, a doubled ring and
+## RANK_MARK_TEETH spikes for an Elite.
+const RANK_MARK_REACH := 1.35
+const RANK_MARK_ALPHA := 0.55
+const RANK_MARK_TEETH := 4
+const RANK_MARK_TOOTH := 7.0
 const BOSS_MARK_TOOTH := 14.0
 ## Steel and stone projectiles get a pale glint ring and an ink rim, so a thrown
 ## axe or a boulder reads on brown stone (review 2026-11-06).
@@ -916,6 +923,9 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 
 	if BossRules.is_boss(f) and f.status != FighterState.Status.KO:
 		_draw_boss_mark(f, feet)
+	elif f.stats.unit != null and f.stats.unit.rank >= 1 and f.status != FighterState.Status.KO \
+			and f.stats.unit.category == UnitData.Category.SOLDIER:
+		_draw_rank_mark(f, feet)
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
@@ -1362,6 +1372,26 @@ func _draw_boss_mark(f: FighterState, feet: Vector2) -> void:
 		var tooth := PackedVector2Array([dir * r + side * 7.0, dir * (r + BOSS_MARK_TOOTH), dir * r - side * 7.0])
 		draw_colored_polygon(tooth, Color(STYLE.grace, 0.9 * pulse))
 		draw_polyline(PackedVector2Array([tooth[0], tooth[1], tooth[2]]), Color(STYLE.ink, 0.7), 1.5)
+	draw_set_transform(Vector2.ZERO)
+
+
+## A Champion's ring and an Elite's doubled ring with spikes under the feet, in the
+## style's colors, so the rank reads before the soldier's size does. View only.
+func _draw_rank_mark(f: FighterState, feet: Vector2) -> void:
+	var elite: bool = f.stats.unit.rank >= 2
+	var r := float(f.stats.radius()) * RANK_MARK_REACH
+	var color := STYLE.grace if elite else STYLE.health.lightened(0.2)
+	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.5), 4.0)
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA), 2.0)
+	if elite:
+		_arc(Vector2.ZERO, r * 0.85, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA * 0.7), 1.5)
+		for k in RANK_MARK_TEETH:
+			var a := PI * 0.25 + TAU * k / RANK_MARK_TEETH
+			var dir := Vector2(cos(a), sin(a))
+			var side := dir.orthogonal()
+			draw_colored_polygon(PackedVector2Array([dir * r + side * 4.0, dir * (r + RANK_MARK_TOOTH),
+				dir * r - side * 4.0]), Color(color, RANK_MARK_ALPHA + 0.2))
 	draw_set_transform(Vector2.ZERO)
 
 

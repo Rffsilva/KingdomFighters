@@ -54,6 +54,8 @@ Every pass is shown as **before and after videos** ([look-book](../look-book/SKI
 - **Versus arena (review 2026-11-06)**: floor is the dungeons' relief flagstones in patches, a shaded wall foot and a lit rim (`arena_view.gd` `_draw_floor`, `FLOOR_*`). Still open: no props or light in it.
 - **Review 2026-11-06 fixes**: Scrapmoor palette muted (moss, mud, reeds, midden, water; sat 0.52 -> 0.41); each dungeon theme has its own floor stone (`DungeonLook.floor_style`: Graveyard and Troll Caverns cobble, Warcamp planks, Ember Forge basalt plates; `floor_<style>_<n>` from `tools/lowpoly/terrain.py`); fence walls are dark iron bars with a rail and a wider gap (`BARS_*`). Review doc: `docs/content/art-review-2026-11-06.md`.
 
+- **Monsters (2026-11-07, Ricardo: "they need the animation revamp the players got")**: soldiers use the player rig, and each race's motion is data on its `RaceLook` (`walk_bob_scale`, `breathe_*`, `lean_scale`, `windup_scale`, `hunch`, `skitter`), so a goblin skitters, a troll stomps and a skeleton rattles; Champions and Elites stand on a rank mark (`_draw_rank_mark`). Everything about them is in [monster-art](../monster-art/SKILL.md). Still open: rank bodies are scaled copies, troll weapon size.
+
 ## Checklist for any new art
 1. Read the family's section above and its `create-*` skill.
 2. Make it through the lever that owns it. A one-off color in draw code is a bug.
