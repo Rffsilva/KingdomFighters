@@ -24,13 +24,18 @@ const QUILL_BURN := &"quill_burn"
 const VENOM_HEX := &"venom_hex"
 const RIME := &"rime"
 const COLLECT := &"collect"
+const BLACK_VEIL := &"black_veil"
+const DIRGE := &"dirge"
+const DEATH_KNELL := &"death_knell"
+const PLUME := &"plume"
+const INK_BURN := &"ink_burn"
 const HEAT := &"heat"
 const ASH_STEP := &"ash_step"
 const HOOK := &"hook"
 const STAND_GROUND := &"stand_ground"
 const PLAGUE := &"plague"
 const FREEZE := &"freeze"
-const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT, RISE_AGAIN, GRASPING_HANDS, MIRROR_WALL, BLOODRAGE, RAISE_FALLEN, RAM, STAND_GROUND, PLAGUE, FREEZE, HEAT, ASH_STEP, HOOK, WINGS, EMBER_TRAIL, WHITEOUT, SKYFALL, STORM_ARC, QUILL_BURN, VENOM_HEX, RIME, COLLECT]
+const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT, RISE_AGAIN, GRASPING_HANDS, MIRROR_WALL, BLOODRAGE, RAISE_FALLEN, RAM, STAND_GROUND, PLAGUE, FREEZE, HEAT, ASH_STEP, HOOK, WINGS, EMBER_TRAIL, WHITEOUT, SKYFALL, STORM_ARC, QUILL_BURN, VENOM_HEX, RIME, COLLECT, BLACK_VEIL, DIRGE, DEATH_KNELL, PLUME, INK_BURN]
 
 
 static func bit(effect: StringName) -> int:

@@ -32,6 +32,11 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 18 | Nyssara the Frost Wyrm (Dragon's Roost) | Frost Breath cone (slow), Ice Shards, Winter's Roar twice |
 | 19 | Aurelion (Open World god) | **Sky-Father's Crown** | Helm | **Skyfall.** Your Dodge opens a dive for 2 s: the next Combo or Unique hit lands as a ring of 180 px for 120% of that hit, then it rests 6 s. A boss in the ring takes the damage and is never moved. | Druid |
 | 20 | Zul'Vahar, the Ember Crown (Open World god) | **Gloves of the Ash Contract** | Gloves | **Collect.** Every 6th Combo or Unique hit you land falls due: it lands again on the target for 60% as ash and you mend 3% of your Health. A boss takes the damage and is never moved. | Monk |
+| 21 | Morwen (Open World god) | **Veil of the Hollow Queen** | Chest | **Black Veil.** The first hit you take once the veil is up has 70% of its damage swallowed, then the veil rests 20 s (only damage, nobody is moved or stunned). | Assassin |
+| 22 | Hollow Choir (Barrowfields field boss) | **Choirmaster's Mantle** | Helm | **Dirge.** A hit of another kind than your last (Combo, Unique, Special) hits 30% harder. | Wizard |
+| 23 | Knell (Barrowfields field boss) | **Knell's Tolling Gauntlets** | Gloves | **Death Knell.** A kill by you tolls: every enemy within 260 px of the fallen is slowed. | Crusader |
+| 24 | Sir Marrow-and-Wren (Barrowfields field boss) | **Marrow's Plume** | Helm | **Plume.** Each Combo or Unique hit on a different enemy than your last adds a plume worth 4% more damage (5 at most); the same enemy twice drops them. | Gladiator |
+| 25 | Bone Cartographer (Barrowfields field boss) | **Cartographer's Inked Vestments** | Chest | **Ink Burn.** Your Unique sets every enemy within 160 px of the target burning. | Druid |
 
 ### The overlap, plainly
 
@@ -112,14 +117,14 @@ Every archetype has at least one unique built for it, and all four stats appear 
 | Archetype | Uniques | Count |
 |---|---|---|
 | Barbarian (Str) | Ribcage of the Bone King, Bloodaxe | 2 |
-| Wizard (Int) | Hexmaster's Focus, Ashen Step Boots | 2 |
+| Wizard (Int) | Hexmaster's Focus, Ashen Step Boots, Choirmaster's Mantle | 3 |
 | Ranger (Dex) | Helm of Bombardment, Wyrmwing Mantle | 2 |
 | Cleric (Spirit) | Stoneskin Slab, Seal of Winter | 2 |
-| Crusader (Str + Spirit) | Aegis of the Grave Knight, Siegebreaker Greaves | 2 |
-| Gladiator (Str + Dex) | Crown of Nails, Warden's Chainhook | 2 |
-| Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll | 2 |
+| Crusader (Str + Spirit) | Aegis of the Grave Knight, Siegebreaker Greaves, Knell's Tolling Gauntlets | 3 |
+| Gladiator (Str + Dex) | Crown of Nails, Warden's Chainhook, Marrow's Plume | 3 |
+| Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll, Veil of the Hollow Queen | 3 |
 | Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
-| Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07) | 2 |
+| Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07), Cartographer's Inked Vestments | 3 |
 | Monk (Dex + Spirit) | Drakeheel Greaves, Gloves of the Ash Contract (Zul'Vahar, Open World god, 2026-11-07) | 2 |
 
 Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
