@@ -34,6 +34,14 @@ const CLUTTER := {&"moss": [["prop_weeds", &"reeds"], ["prop_weeds", &"moss"], [
 const CLUTTER_CLUMP := 3
 const CLUTTER_THRESHOLD := 0.62
 const CLUTTER_MAX := 3.0
+## A camp's trampled edge (round 2, 2026-11-07): this many dark dabs, bones and stones round its
+## ring so its ground has no clean border; the dabs' size (px), where the ring starts and ends
+## (times the camp's radius) and how dark the dabs are.
+const CAMP_RING_PIECES := 46
+const CAMP_DAB_SIZE := Vector2(16.0, 34.0)
+const CAMP_RING_FROM := 0.55
+const CAMP_RING_TO := 1.2
+const CAMP_DAB_DARK := 0.22
 const HILL_LIGHT := 0.09
 const HILL_SHADE := 0.3
 const HILL_LIGHT_DIR := Vector2(-0.7, -0.7)
@@ -134,6 +142,7 @@ func draw_floor(canvas: CanvasItem) -> void:
 	if not map.arena:
 		_draw_clutter(canvas, t0, t1, kinds)
 		_draw_paths(canvas)
+		_draw_camp_rings(canvas)
 	_draw_yards(canvas)
 
 
@@ -162,6 +171,31 @@ func _draw_clutter(canvas: CanvasItem, t0: Vector2i, t1: Vector2i, kinds: Dictio
 				var size := 0.8 + 0.6 * _unit(k, x + y)
 				Depth.cast(canvas, style, foot, 9.0 * size, 14.0 * size, 0.55)
 				TerrainArt.draw_prop(canvas, piece[0], foot, c(piece[1]).lightened(0.12), Vector2.ONE * size)
+
+
+## Every camp's edge worn into the grass: dark trampled dabs, with bones and rubble among them.
+func _draw_camp_rings(canvas: CanvasItem) -> void:
+	for k in map.camps.size():
+		var camp: Dictionary = map.camps[k]
+		var mid := Vector2(camp.center)
+		var radius := float(camp.radius)
+		if not _vis(at(mid), radius * 1.3 + MARGIN):
+			continue
+		for i in CAMP_RING_PIECES:
+			var ang := _unit(k * 101 + i, 3) * TAU
+			var dist := lerpf(CAMP_RING_FROM, CAMP_RING_TO, _unit(i, k * 7 + 1)) * radius
+			var foot := at(mid + Vector2(cos(ang), sin(ang)) * dist)
+			if not _vis(foot):
+				continue
+			var size := CAMP_DAB_SIZE.x + (CAMP_DAB_SIZE.y - CAMP_DAB_SIZE.x) * _unit(i + 5, k)
+			if i % 3 == 0:
+				var piece: Array = [["prop_bones", &"bone"], ["prop_rubble", &"rocks"]][i % 2]
+				Depth.cast(canvas, style, foot, 9.0, 14.0, 0.55)
+				TerrainArt.draw_prop(canvas, piece[0], foot, c(piece[1]).lightened(0.12), Vector2.ONE * 0.9)
+			else:
+				canvas.draw_set_transform(foot, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+				canvas.draw_circle(Vector2.ZERO, size, Color(c(&"ink"), CAMP_DAB_DARK))
+				canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The ground kind of cell (x, y): the map's patch under the cell's center, nudged by a
