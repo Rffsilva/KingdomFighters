@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"fenwick_goggles"
-art_id = &"hexmaster_hood"
+art_id = &"fenwick_goggles"
 display_name = "Trapwright's Goggles"
 slot = 0
 rarity = 0

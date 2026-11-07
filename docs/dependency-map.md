@@ -228,6 +228,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 - 18 boss files (3 per dungeon theme, 6 themes). A boss move uses **normal `ActionData`**, so any combat field change ([§1](#1-combat-sim-and-actions)) may change a boss. Phases, summons (max 8 alive; the **host spawns the soldiers**: Online), the Ward Barrier, bombs (`burst_radius`), `guard_cut_percent` (Grave Knight).
 - Tests: `test_goblin_bosses`, `test_skeleton_bosses`, `test_late_bosses`; dungeon end rooms (`test_dungeon_run`); co-op referee (`test_dungeon_referee`).
+- **A boss's model** (2026-11-07): armor set, weapon and body, all its own (`tools/lowpoly/*boss_armor.py`, `*boss_weapons.py`, `boss_bodies.py` / `troll_boss_bodies.py`, `art/human/<unit id>/`, `rig.tres` holds and `hair_hidden_by`); `[T test_boss_models]`.
 - Docs: `docs/design/bosses.md`, `dungeons.md`.
 
 ---

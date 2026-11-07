@@ -1511,6 +1511,12 @@ import dragonkin_boss_armor  # noqa: E402
 
 SETS.update(dragonkin_boss_armor.SETS)
 
+# The Scrapmoor's field bosses (goblin_boss_armor.py).
+import goblin_boss_armor  # noqa: E402
+
+SETS.update(goblin_boss_armor.SETS)
+HIDE_HAIR += goblin_boss_armor.HIDE_HAIR
+
 # The races' soldier armor (race_soldier_armor.py).
 import race_soldier_armor  # noqa: E402
 
@@ -1579,7 +1585,7 @@ def _job_arm(folder, fn_name):
 def _fn(name):
     if name in globals():
         return globals()[name]
-    for module in (tier_armor, boss_armor, late_boss_armor, more_boss_armor, race_soldier_armor, god_armor, ember_boss_armor, barrow_boss_armor, orc_boss_armor, troll_boss_armor, dragonkin_boss_armor):
+    for module in (tier_armor, boss_armor, late_boss_armor, more_boss_armor, race_soldier_armor, god_armor, ember_boss_armor, barrow_boss_armor, orc_boss_armor, troll_boss_armor, dragonkin_boss_armor, goblin_boss_armor):
         if hasattr(module, name):
             return getattr(module, name)
     return getattr(grave_boss_armor, name)

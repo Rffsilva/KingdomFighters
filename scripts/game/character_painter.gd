@@ -1244,8 +1244,9 @@ func _unit_body_folder(f: FighterState, race_folder: String) -> String:
 		return race_folder
 	var id := String(f.stats.unit.id)
 	if not _unit_bodies.has(id):
-		_unit_bodies[id] = ResourceLoader.exists("res://art/human/%s/arm.png" % id)
-	return id if _unit_bodies[id] else race_folder
+		_unit_bodies[id] = ResourceLoader.exists("res://art/human/%s/arm.png" % id) \
+			or ResourceLoader.exists("res://art/human/%s/arm_skin.png" % id)
+	return "res://art/human/%s" % id if _unit_bodies[id] else race_folder
 
 
 ## The folder of the bare body's arms and legs: the race's own, else the humans'.

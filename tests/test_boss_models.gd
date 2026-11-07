@@ -1,0 +1,55 @@
+extends SceneTree
+## Every boss has a model of its own (Ricardo 2026-11-07, "all bosses should be unique"): no two bosses share an armor
+## piece's art or a weapon's art, every one of those has its art on disk, and every boss has a body folder of its own
+## (art/human/<unit id>/, tools/lowpoly/boss_bodies.py and troll_boss_bodies.py) . Run with:
+##   godot --headless --path . --script res://tests/test_boss_models.gd
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	var seen := {}
+	var count := 0
+	for file in DirAccess.get_files_at("res://data/units"):
+		if not file.ends_with(".tres"):
+			continue
+		var u: UnitData = load("res://data/units/" + file)
+		if u == null or u.category != UnitData.Category.BOSS:
+			continue
+		count += 1
+		var id := String(u.id)
+		_check(ResourceLoader.exists("res://art/human/%s/arm.png" % id) or ResourceLoader.exists("res://art/human/%s/arm_skin.png" % id),
+			"%s has no body of its own (art/human/%s)" % [id, id])
+		_check(ResourceLoader.exists("res://art/human/%s/body_S.png" % id), "%s has no body_S" % id)
+		for slot in ["helm", "gloves", "chest", "pants"]:
+			var piece: ArmorData = u.get(slot)
+			if piece == null:
+				continue
+			var art := String(piece.art_folder())
+			_claim(seen, "armor:" + art, id)
+			_check(DirAccess.dir_exists_absolute("res://art/armor/%s" % art), "%s: no art for %s" % [id, art])
+		if u.weapon != null:
+			var w := String(u.weapon.id)
+			_claim(seen, "weapon:" + w, id)
+			if not ["hoard_mother_hands"].has(w):
+				_check(DirAccess.dir_exists_absolute("res://art/weapons/%s" % w), "%s: no art for weapon %s" % [id, w])
+	_check(count >= 45, "found the bosses (%d)" % count)
+	if _failures.is_empty():
+		print("test_boss_models: all passed (%d bosses)" % count)
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: " + f)
+		quit(1)
+
+
+func _claim(seen: Dictionary, key: String, id: String) -> void:
+	if seen.has(key):
+		_failures.append("%s and %s share %s" % [seen[key], id, key])
+	else:
+		seen[key] = id
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)

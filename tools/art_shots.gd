@@ -36,6 +36,7 @@ extends SceneTree
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes). races=human,goblin,skeleton
 ##     picks the races; bare=1 leaves the soldier gear off; facing=0..7.
+##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (step=<px>, facing=0..7).
 ##   fighters: the named race Fighters in a row, level=<n> (default 30), facing=0..7,
 ##     races=goblin,skeleton,... (default all).
 
@@ -90,6 +91,8 @@ func _initialize() -> void:
 			_lineup()
 		"fighters":
 			_fighters()
+		"bosses":
+			_bosses()
 		"drops":
 			_drops()
 		"tiers":
@@ -518,6 +521,36 @@ func _fighters() -> void:
 	_vp.add_child(view)
 	sim.step([SimInput.new()] as Array[SimInput])
 	view.on_step(sim.events)
+
+
+## A contact sheet of the bosses named in ids=<unit id>,<unit id>... in their own gear and bodies: cols=<n> a row
+## (default 8), cell=<w>,<h> (default 190,250), facing=0..7 (default 2, facing the camera), zoom=<f>, bare=1 (no armor: the bodies alone). The race is
+## the unit id's first word.
+func _bosses() -> void:
+	var cell: PackedStringArray = args.get("cell", "190,250").split(",")
+	_cell_size = Vector2(float(cell[0]), float(cell[1]))
+	_zoom = float(args.get("zoom", "1.0"))
+	_feet_margin = 30.0
+	var ids: Array = args.get("ids", "").split(",")
+	var cols := int(args.get("cols", "8"))
+	for i in ids.size():
+		var u := _unit(ids[i])
+		var race_id: String = String(ids[i]).split("_")[0]
+		var o: FighterStats = DUMMY.with_race(_race(race_id), u).equipped_as_soldier()
+		o.ai_attack_interval = 0
+		if args.has("bare"):
+			# An armor piece with no art folder: the body shows bare.
+			var none := ArmorData.new()
+			none.id = &"none"
+			for slot in ["helm", "gloves", "chest", "pants"]:
+				var piece := none.duplicate()
+				piece.slot = ["helm", "gloves", "chest", "pants"].find(slot)
+				o.set(slot, piece)
+		var sim := CombatSim.new(CONFIG, 1)
+		sim.add_fighter(o, Vector2i(0, 0), int(args.get("facing", "2")))
+		_press(sim, "", -1)
+		_cells.append({"sim": sim, "col": i % cols, "row": i / cols, "label": u.display_name})
+	_show(mini(cols, ids.size()), (ids.size() + cols - 1) / cols)
 
 
 func _capture() -> void:

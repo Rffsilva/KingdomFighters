@@ -1091,3 +1091,8 @@ WEAPONS.update(ember_boss_weapons.WEAPONS)
 import dragonkin_boss_weapons  # noqa: E402
 
 WEAPONS.update(dragonkin_boss_weapons.WEAPONS)
+
+# The Scrapmoor's field bosses' weapons and Gorrek's Twin's (goblin_boss_weapons.py).
+import goblin_boss_weapons  # noqa: E402
+
+WEAPONS.update(goblin_boss_weapons.WEAPONS)

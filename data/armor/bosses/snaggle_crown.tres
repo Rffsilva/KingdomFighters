@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"snaggle_crown"
-art_id = &"warchief_helm"
+art_id = &"snaggle_crown"
 display_name = "Pit Queen's Crown"
 slot = 0
 rarity = 0

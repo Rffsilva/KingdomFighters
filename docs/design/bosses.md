@@ -60,3 +60,7 @@ Training Room, Esc menu, Dummy tab: pick the Goblin race and the unit **Boss: Wa
 ## Not built yet
 
 The boss room's reward (the end chest and a boss-only drop), bombs that can be hit back, (Online co-op for boss fights works since the co-op descents: bosses are in the shared game.) See [../todo.md](../todo.md).
+
+
+## Every boss has a model of its own (built 2026-11-07, Ricardo)
+Armor, weapon and body: the Scrapmoor's four field bosses (Snaggle, Fenwick, Gutrot, Mazka) got armor sets and weapons of their own (they wore the Grunt's rags under a borrowed helm and held nothing), Gorrek's Twin got his own cleavers, and every other boss got a body of its own (`tools/lowpoly/boss_bodies.py`, `troll_boss_bodies.py`, drawn from `art/human/<unit id>/`). `tests/test_boss_models.gd` keeps it so.
