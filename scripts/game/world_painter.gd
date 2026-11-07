@@ -784,6 +784,7 @@ func _ground_ellipse(canvas: CanvasItem, world: Vector2i, rx: float, fill: Color
 
 func _draw_god_floor(canvas: CanvasItem, fight: SkrabbaFight) -> void:
 	var god := fight.god
+	_draw_god_heap(canvas, fight)
 	# The pit's rim, and the planks in the pit phase: four lanes along the axes through her.
 	_ground_ellipse(canvas, fight.center, float(sim.config.arena_half_width), Color(0, 0, 0, 0), Color(c(&"ink"), 0.6), 6.0)
 	if fight.phase_no == 2:
@@ -810,6 +811,62 @@ func _draw_god_floor(canvas: CanvasItem, fight: SkrabbaFight) -> void:
 		_ground_ellipse(canvas, fight.ring, float(god.ring_px), Color(col, 0.18 if fight.singing else 0.05), Color(col, 0.9 if fight.singing else 0.3), 4.0)
 
 
+## The heap she rises from (art pass 2026-11-07, Ricardo: gods "more epic"): a mound of gold, junk and
+## bones under her, breathing slowly, with her lullaby drifting off it as notes while she sings. View only.
+func _draw_god_heap(canvas: CanvasItem, fight: SkrabbaFight) -> void:
+	var s := at(Vector2(fight.center))
+	if not _vis(s, 700.0):
+		return
+	var breath := 1.0 + 0.02 * sin(tick_now * 0.04)
+	canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	canvas.draw_circle(Vector2.ZERO, 330.0 * breath, Color(c(&"ink"), 0.35))
+	canvas.draw_circle(Vector2.ZERO, 290.0 * breath, c(&"midden").darkened(0.2))
+	canvas.draw_circle(Vector2(0, -10), 220.0 * breath, c(&"midden"))
+	canvas.draw_set_transform(Vector2.ZERO)
+	for k in 26:
+		var a := TAU * (k + 0.37 * _unit(k, 4)) / 26.0
+		var r := 120.0 + 170.0 * _unit(k, 5)
+		var p := s + Vector2(cos(a) * r, sin(a) * r * ArenaView.Y_SCALE)
+		match k % 4:
+			0: canvas.draw_circle(p + Vector2(0, -6), 8.0 + 4.0 * _unit(k, 6), c(&"gold"))
+			1: _poly(canvas, [p + Vector2(-16, 0), p + Vector2(16, 0), p + Vector2(8, -22), p + Vector2(-10, -26)], c(&"iron"))
+			2: canvas.draw_line(p + Vector2(-14, -4), p + Vector2(14, -10), c(&"bone"), 5.0)
+			_: _ellipse(canvas, p + Vector2(0, -8), 12.0, 9.0, c(&"rust"))
+	if fight.singing and fight.phase_no == 5:
+		# The lullaby: notes float up off the heap, a few at a time.
+		for k in 6:
+			var t := fposmod(float(tick_now) * 0.012 + k / 6.0, 1.0)
+			var n := s + Vector2(sin(t * 7.0 + k) * 90.0 + (k - 3) * 40.0, -120.0 - t * 260.0)
+			canvas.draw_circle(n, 7.0, Color(c(&"gold"), 1.0 - t))
+			canvas.draw_line(n + Vector2(6, 0), n + Vector2(6, -22), Color(c(&"gold"), 1.0 - t), 3.0)
+			canvas.draw_line(n + Vector2(6, -22), n + Vector2(16, -16), Color(c(&"gold"), 1.0 - t), 3.0)
+
+
+## One of her giant hands: an arm of packed mud and junk rising from the heap, a palm, four fingers with
+## knuckle rings and a thumb. `raise` 0 lies low on the ground, 1 is lifted high over its target;
+## `slam` squashes it flat as it comes down. View only.
+func _draw_god_hand(canvas: CanvasItem, s: Vector2, raise: float, aim: Vector2, kind: StringName) -> void:
+	var lift := 28.0 + 120.0 * raise
+	var reach := aim * 46.0 * raise
+	var top := s + Vector2(0, -lift) + reach
+	_shadow(canvas, s + reach * 0.6, 54.0 + 26.0 * raise)
+	# The arm: wider at the heap, a column of mud with a seam of junk.
+	_poly(canvas, [s + Vector2(-34, 6), s + Vector2(34, 6), top + Vector2(22, 14), top + Vector2(-22, 14)], c(&"midden").darkened(0.12))
+	canvas.draw_line(s + Vector2(-10, 0), top + Vector2(-6, 14), Color(c(&"iron"), 0.7), 4.0)
+	canvas.draw_circle(s + (top - s) * 0.45 + Vector2(10, 0), 6.0, c(&"gold"))
+	# The palm and the fingers fanned (a clap spreads them wide).
+	var spread := 0.34 if kind == &"clap" else 0.26
+	_ellipse(canvas, top, 40.0, 30.0 - 6.0 * (1.0 - raise), c(&"rust"))
+	for j in 4:
+		var a := -1.57 + (j - 1.5) * spread
+		var base := top + Vector2(cos(a) * 28.0, sin(a) * 20.0)
+		var tip := top + Vector2(cos(a) * 62.0, sin(a) * 50.0 - 6.0)
+		_poly(canvas, [base + Vector2(-7, 4), base + Vector2(7, 4), tip + Vector2(4, 0), tip + Vector2(-4, 0)], c(&"rust").lightened(0.06))
+		canvas.draw_circle(base.lerp(tip, 0.45), 4.0, c(&"gold"))
+		canvas.draw_circle(tip, 3.0, c(&"iron"))
+	_poly(canvas, [top + Vector2(-30, 8), top + Vector2(-48, -4), top + Vector2(-52, 8), top + Vector2(-34, 18)], c(&"rust"))
+
+
 func _draw_god_air(canvas: CanvasItem, fight: SkrabbaFight) -> void:
 	for cart in fight.carts:
 		var s := at(Vector2(cart.pos))
@@ -822,11 +879,17 @@ func _draw_god_air(canvas: CanvasItem, fight: SkrabbaFight) -> void:
 	for h in fight.hand_list:
 		var s := at(Vector2(h.pos))
 		var down: bool = sim.fighters[h.slot].status == FighterState.Status.KO
-		if _vis(s, 120.0) and not down:
-			_ellipse(canvas, s + Vector2(0, -40), 44.0, 52.0, c(&"rust"))
-			for j in 4:
-				var a := -0.6 + j * 0.4
-				_poly(canvas, [s + Vector2(cos(a) * 30.0 - 6, -66), s + Vector2(cos(a) * 30.0 + 6, -66), s + Vector2(cos(a) * 36.0, -102)], c(&"iron"))
+		if _vis(s, 160.0) and not down:
+			# A hand lifts as its blow's telegraph runs out and comes down on it; it rests low otherwise.
+			var raise := 0.0
+			var aim := Vector2.DOWN
+			for st in fight.strikes:
+				if st.kind == h.kind or (h.kind == &"slam" and st.kind == &"slam"):
+					var span := float(fight.god.hand_telegraph + 40)
+					raise = maxf(raise, clampf(1.0 - float(st.ticks) / span, 0.0, 1.0))
+					aim = (at(Vector2(st.aim)) - s).normalized()
+			raise = raise * raise * (3.0 - 2.0 * raise)
+			_draw_god_hand(canvas, s + Vector2(0, sin(tick_now * 0.05 + h.pos.x) * 3.0), raise, aim, h.kind)
 	for plate in fight.plate_list:
 		if sim.fighters[plate.slot].status == FighterState.Status.KO:
 			continue
@@ -835,6 +898,15 @@ func _draw_god_air(canvas: CanvasItem, fight: SkrabbaFight) -> void:
 		_ellipse(canvas, s + Vector2(0, -34), 34.0, 40.0, c(&"gold") if lit else c(&"gold").darkened(0.45))
 		if lit:
 			canvas.draw_arc(s + Vector2(0, -34), 42.0 + 4.0 * sin(tick_now * 0.2), 0.0, TAU, 20, Color(c(&"bone"), 0.9), 3.0)
+	for g in fight.geysers:
+		# A plume of slime rises and splits into drops as the blast nears.
+		var gs := at(Vector2(g.pos))
+		var warn := clampf(1.0 - float(g.ticks) / float(fight.god.geyser_telegraph), 0.0, 1.0)
+		if _vis(gs, 120.0) and warn > 0.35:
+			var h := 150.0 * warn * warn * warn
+			_poly(canvas, [gs + Vector2(-18, 0), gs + Vector2(18, 0), gs + Vector2(10, -h), gs + Vector2(-10, -h)], Color(c(&"goblin"), 0.85))
+			for j in 5:
+				canvas.draw_circle(gs + Vector2((j - 2) * 14.0, -h - 8.0 - 12.0 * _unit(j, g.ticks / 4)), 4.0 + 2.0 * _unit(j, 9), c(&"goblin").lightened(0.2))
 	for larva in fight.larvae:
 		var s := at(Vector2(larva.pos))
 		var blink: bool = larva.ticks < 90 and (tick_now / 5) % 2 == 0
