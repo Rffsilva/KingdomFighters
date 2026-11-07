@@ -53,6 +53,9 @@ Every boss and the god has its own track in the **Dread** direction ([sound-bibl
 
 Tests: `tests/test_dragonkin.gd` (map, units, each boss's mechanic, Aurelion's five phases, checkpoint, win, chest and unique, title, determinism), `tests/test_boss_uniques.gd` (Skyfall). Shots: `tools/world_shots.gd` with the zone's number in `WorldRun.ALL` (the yards are `camp5` to `camp8`) or the arena's `god1` to `god5`.
 
-## Music status (2026-11-07)
+## Music status (2026-11-07, composed the same day)
+
+The ten tracks are rendered (`tools/audio/music_lib.py`: `boss_skaldrake`, `boss_emberquill`, `boss_ossuun`, `boss_vael`, `boss_aurelion` for the Sky Roost, and `boss_aurelion_1` to `_5`, each through `fight()`), the hooks in `cinderspine.tres`, `sky_roost.tres` and `aurelion.tres` name them and they are listed in `SoundPlayer.TRACKS`. The paragraph below is the older state.
+
 
 The briefs above are for the sound thread's own themes (`boss_skaldrake`, `boss_emberquill`, `boss_ossuun`, `boss_vael`, `boss_aurelion_1` to `5`). Until they exist the hooks point at the dragonkin dungeon bosses' themes (`boss_dragonkin_wyrm`, `_ember`, `_frost`) and the Sky Roost plays `dragons_roost`, because `tests/test_sound.gd` requires every hook to name a track that exists. Swap the names in `cinderspine.tres`, `sky_roost.tres` and `aurelion.tres` when the tracks are rendered.
