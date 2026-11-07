@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/armor/bosses/magistrate_wig.tres" id="2_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/malphas_gauntlets.tres" id="3_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/malphas_plate.tres" id="4_r"]
-[ext_resource type="Resource" path="res://data/armor/bosses/malphas_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/magistrate_cuffs.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/magistrate_robe.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/magistrate_hem.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/bosses/magistrate/gavel.tres" id="6_r"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
 [ext_resource type="Resource" path="res://data/bosses/magistrate/sentence.tres" id="8_r"]
