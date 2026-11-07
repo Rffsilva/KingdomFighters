@@ -49,3 +49,6 @@ Each of the five wears a head piece and a body piece of its own (`tools/lowpoly/
 
 ## 8. Not built yet
 Online play test of the Barrowfields beyond the shared plumbing (no pad or second client in the cloud), sounds of their own, gating by the Graveyard's boss.
+
+## 9. Skeleton folk (built 2026-11-07)
+The camps and the outpost have civilians of their own, skeletons (`WorldRegion.civilian_figure = skeleton`, children `skeleton_kid`, cry "Clatter!", figures in `data/kingdom/npc_cast.json`), view only like the Scrapmoor's goblins (`WorldAlive._make_civilians`): they sort bones (sit), dig graves (dig), keep a candle at the vigil and reliquary (pray), build the gallows (hammer), and at the outpost two children chase a hoop, one washes and one drums. They run for their tents when a player comes within 500 px. `tests/test_barrow_bosses.gd`.
