@@ -334,6 +334,7 @@ god = ExtResource("2_god")
 [resource]
 script = ExtResource("1_god")
 id = &"ulgrim"
+title = "Mountain-Breaker"
 display_name = "Ulgrim, the Mountain"
 unit = &"troll_ulgrim"
 fight_script = ExtResource("2_fight")

@@ -92,8 +92,14 @@ func reward(from: int, xp: int, gold: int, chests: int, god: bool) -> void:
 	var count := clampi(chests, 0, 64)
 	for k in count:
 		var boss: bool = god and k == count - 1
-		var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, {"level": clampi(_setup.monster_level, 1, 30),
-				"monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + k * 31}, boss, 0)
+		var setup := {"level": clampi(_setup.monster_level, 1, 30),
+				"monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + k * 31}
+		if boss:
+			# The god's own unique, when it has one (the setup's `level` is the region's number).
+			var region_no := int(_setup.level)
+			if region_no >= 0 and region_no < WorldRun.ALL.size() and WorldRun.ALL[region_no].god != null:
+				setup["boss_id"] = WorldRun.ALL[region_no].god.unit
+		var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, setup, boss, 0)
 		levels += maxi(int(got.levels), 0)
 		chest_xp += int(got.xp)
 	_send.call(from, "WORLD|" + JSON.stringify({"levels": levels, "xp": chest_xp, "chests": count}))

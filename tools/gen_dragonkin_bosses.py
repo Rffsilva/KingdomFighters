@@ -23,10 +23,16 @@ ASSUMED_DPS = 120
 HEALTH_PER_100_PERCENT = 985
 FIELD_SECONDS = 210
 GOD_SECONDS_SOLO = 900
+# Aurelion's Health comes from the bot sim (tools/god_sim.gd region=sky_roost, 2026-11-07): phases 1 to 4 end on mechanics in
+# 4 minutes and take 4% of the Health; phase 5 is the damage race, where the level 30 Greatmaul bot (no dodging, always in
+# reach) deals GOD_DPS a second on average (176 in reach, about half of the phase open). Health = the seconds phase 5 should
+# last x GOD_DPS; the fight is then about GOD_SECONDS_SOLO long for that bot. A player who dodges loses uptime.
+GOD_DPS = 90
+GOD_PHASE5_SECONDS = 640
 
 
-def percent_for(seconds):
-    return seconds * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT
+def percent_for(seconds, dps=None):
+    return seconds * (dps or ASSUMED_DPS) * 100 // HEALTH_PER_100_PERCENT
 
 
 SOLDIER = {"helm": "res://data/armor/soldier/grunt_helm.tres", "gloves": "res://data/armor/soldier/grunt_gloves.tres",
@@ -160,7 +166,7 @@ def aurelion():
          "The god of the dragonkin: gold and white, wings that cover the roost, a voice like a coming storm. He "
          "fights from the sky, in the storm, on his own wing, with his brood and in the last light. Five phases; "
          "nothing he does is a hurry.",
-         2, health_percent=percent_for(GOD_SECONDS_SOLO), damage_percent=100, speed_percent=35, size_percent=380,
+         2, health_percent=percent_for(GOD_PHASE5_SECONDS, GOD_DPS), damage_percent=100, speed_percent=35, size_percent=380,
          rank=3, potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False, hover_px=24, gear=gear("aurelion", "Aurelion's", 12, 10),
          weapon=glaive, specials=[breath, skyfall], ai=profile)

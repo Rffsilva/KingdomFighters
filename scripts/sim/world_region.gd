@@ -68,14 +68,14 @@ extends Resource
 @export var gate_name := "Hoard Gate"
 ## What a camp of each purpose is called in the messages (purpose -> "The cook").
 @export var purpose_names := {}
+## The outpost's board (its title) and the post it stands in.
+@export var board_name := "Rattletown bounty board"
 @export var dungeon_name := "Crypt"
-@export_group("Per region looks")
-## A region's own ground weights (kind -> weight) and camp names (purpose -> "The hatchery"); empty means the
-## Scrapmoor's tables (WorldGenerator). Its camp packs and decor are `packs` and `decor` below.
-@export var ground_weights := {}
-@export var camp_names := {}
-## A field boss's name in the bounty board's lines (boss id -> "Mossback"); the unit's own name when missing.
+## Field boss id -> full name, for the bounty board ("Beat Cinderwick the Contractor"); empty falls back to the Scrapmoor's.
 @export var boss_names := {}
+@export_group("Per region looks")
+## A region's own ground weights (kind -> weight); empty means the Scrapmoor's tables (WorldGenerator). Its camp packs and decor are `packs` and `decor` below.
+@export var ground_weights := {}
 @export_group("Field bosses")
 ## The soldiers of a camp by purpose, rank to count (over WorldGenerator.PACKS), and the set dressing round a camp's
 ## heart by purpose, [kind, offset] pairs (over WorldGenerator.CAMP_DECOR): a region adds its own, in its data.

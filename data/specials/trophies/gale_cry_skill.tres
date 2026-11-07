@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_0wmw3"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_jg2o4"]
+
+[sub_resource type="Resource" id="Resource_fkmtk"]
+script = ExtResource("1_0wmw3")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_jg2o4")
+id = &"gale_cry_skill"
+display_name = "Gale Cry"
+description = "You shriek: a ring of wind bursts round you."
+startup = 17
+active = 6
+recovery = 18
+stamina_cost = 12
+damage = 8
+hitstun = 28
+blockstun = 14
+poise = 2
+hitstop = 14
+area_radius = 150
+own_scaling = SubResource("Resource_fkmtk")
+is_special = true
+mana_cost = 35
+trophy = true
+push_distance = 120
+push_frames = 10

@@ -31,6 +31,7 @@ func _init() -> void:
 	_test_win()
 	_test_determinism()
 	_test_bounty_lines()
+	_test_title()
 	if _failures.is_empty():
 		print("test_troll_lands: all passed")
 		quit(0)
@@ -554,3 +555,9 @@ func _test_bounty_lines() -> void:
 	_check(_god(w).stats.race_regen_percent() == 0, "Ulgrim does not regenerate (the troll passive would outheal any player)")
 	_check(_boss_of(_awake(&"mossback")).stats.race_regen_percent() > 0, "the field trolls still regenerate")
 	_check(WorldBounties.text(map, {"kind": &"field_boss", "boss": &"stalagmaw"}) == "Beat Stalagmaw", "a troll boss bounty names the boss")
+
+
+func _test_title() -> void:
+	var sheet := SurvivorCards.sample_character(&"barbarian", 3)
+	sheet.quest_flags[WorldRun.boss_flag(&"ulgrim")] = 1
+	_check(WorldRun.title_of(sheet) == "Mountain-Breaker", "Ulgrim gives Mountain-Breaker")

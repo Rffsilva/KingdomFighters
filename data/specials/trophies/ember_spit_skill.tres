@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_wd48a"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_of2qy"]
+[ext_resource type="Resource" path="res://data/bosses/emberquill/ember_spit_projectile.tres" id="3_hmgfx"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_lfi3u"]
+
+[sub_resource type="Resource" id="Resource_rwlix"]
+script = ExtResource("2_of2qy")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_lfi3u")
+id = &"ember_spit_skill"
+display_name = "Cinder Spit"
+description = "You spit a slow bolt of embers down the line: it burns whoever it hits."
+startup = 13
+active = 4
+recovery = 20
+stamina_cost = 12
+damage = 9
+hitstun = 26
+blockstun = 12
+poise = 2
+hitstop = 12
+own_scaling = SubResource("Resource_rwlix")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_hmgfx")
+hit_status = ExtResource("1_wd48a")
+trophy = true

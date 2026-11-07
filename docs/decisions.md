@@ -25,6 +25,8 @@
 
 ## Decisions Log
 
+- **2026-11-07 (Ricardo): soldiers wait less between attacks.** After the faster swings, "Ok lets do that": the soldier AI's wait between attacks goes from 150-260 ticks (Grunt), 130-220 (Champion) and 90-150 (Elite) to **90-160, 75-135 and 50-90** (`data/ai/soldier_*.tres`, `attack_cooldown_min` / `max`). At most 2 of a pack still attack one target at once; archers keep their 5 s shot cooldown. Proposed numbers.
+
 - **2026-11-07 (Ricardo): soldiers attack faster.** "Ok lets have them faster please this is way too slow." `UnitData.attack_speed_percent` goes from Grunt 45%, Champion 50%, Elite 65% to **70%, 75%, 85%** (the race's Speed still stacks). A troll Grunt's light SF plays 15 frames instead of 29, a skeleton Grunt's 11 instead of 16, a troll Champion's heavy 39 instead of 71; base frame data unchanged. Proposed numbers.
 
 - **2026-11-07 (Ricardo)**: "The telegraphing of the moves is a bit too slow." Every attack's wind-up pose now arrives by 60% of SF and holds until the strike (`SpriteRig.windup_peak`, `windup_follow` 0.8), for players, soldiers and bosses alike. View only: frame data unchanged.

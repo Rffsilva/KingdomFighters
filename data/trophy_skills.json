@@ -373,6 +373,36 @@
 			"name": "Nyssara",
 			"race": "dragonkin",
 			"skill": "res://data/specials/trophies/ice_shards_skill.tres"
+		},
+		{
+			"unit": "dragonkin_skaldrake",
+			"name": "Skaldrake the Storm Drake",
+			"race": "dragonkin",
+			"skill": "res://data/specials/trophies/gale_cry_skill.tres"
+		},
+		{
+			"unit": "dragonkin_emberquill",
+			"name": "Emberquill the Cinder Mother",
+			"race": "dragonkin",
+			"skill": "res://data/specials/trophies/ember_spit_skill.tres"
+		},
+		{
+			"unit": "dragonkin_ossuun",
+			"name": "Wyrm-Priest Ossuun",
+			"race": "dragonkin",
+			"skill": "res://data/specials/trophies/scale_hex_skill.tres"
+		},
+		{
+			"unit": "dragonkin_vael",
+			"name": "Glacial Vael",
+			"race": "dragonkin",
+			"skill": "res://data/specials/trophies/rime_shard_skill.tres"
+		},
+		{
+			"unit": "dragonkin_aurelion",
+			"name": "Aurelion, the Sky-Father",
+			"race": "dragonkin",
+			"skill": "res://data/specials/trophies/dawn_breath_skill.tres"
 		}
 	],
 	"deeds": [
