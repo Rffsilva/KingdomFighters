@@ -360,7 +360,8 @@ func _test_settled() -> void:
 			if counter == "floors_clean":
 				floor_feats += 1
 				_check(str(step.kind) == "feat" and SkillQuests.quest_text(t, step).ends_with("without falling"), "%s: a clean floor feat (%s)" % [t.id, SkillQuests.quest_text(t, step)])
-	_check(low >= 6, "no level step asks for less than level 6 (%d)" % low)
+	_check(low >= 2, "no level step asks for less than level 2 (%d)" % low)
+	_check(low <= 4, "some level step opens early, at level 2 to 4 (%d)" % low)
 	_check(super_feats >= 1 and floor_feats >= 1, "both feats are asked somewhere (%d, %d)" % [super_feats, floor_feats])
 
 
