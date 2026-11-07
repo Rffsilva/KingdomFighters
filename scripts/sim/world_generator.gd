@@ -268,7 +268,7 @@ static func _make_ground(map: WorldMap, rng: DungeonRng) -> void:
 	for r in n:
 		var row := []
 		for c in n:
-			var kind: StringName = rng.pick_weighted(GROUNDS)
+			var kind: StringName = rng.pick_weighted(map.region.ground_weights if not map.region.ground_weights.is_empty() else GROUNDS)
 			if rng.chance(55) and c > 0:
 				kind = row[c - 1]
 			elif rng.chance(55) and r > 0:

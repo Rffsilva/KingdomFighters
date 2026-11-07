@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/vael/rime_shard_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rime_shard"
+display_name = "Rime Shard"
+description = "A shard of ice down the line: it slows."
+kind = 0
+startup = 46
+active = 4
+recovery = 52
+damage = 34
+hitstun = 24
+blockstun = 12
+poise = 2
+hitstop = 12
+is_special = true
+mana_cost = 0
+telegraphed = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

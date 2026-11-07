@@ -1,0 +1,92 @@
+[gd_resource type="Resource" script_class="WorldRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/world_region.gd" id="1_region"]
+[ext_resource type="Resource" path="res://data/world/regions/sky_roost.tres" id="2_arena"]
+[ext_resource type="Script" path="res://scripts/sim/dragonkin_boss.gd" id="3_boss"]
+
+[resource]
+script = ExtResource("1_region")
+id = &"cinderspine"
+name = "The Cinder Spine"
+theme = &"dragons_roost"
+levels = Vector2i(26, 30)
+half_px = 3000
+cells = 5
+camp_purposes = Array[StringName]([&"hatchery", &"scale_forge", &"hoard_cairn", &"sun_shrine", &"frost_cave"])
+fighter_camp = &"sun_shrine"
+music = &"dragons_roost"
+arena = ExtResource("2_arena")
+boss_script = ExtResource("3_boss")
+unit_prefix = "dragonkin_"
+gate_name = "Sky Gate"
+dungeon_name = "Dragon's Roost"
+boss_camps = Array[StringName]([&"skaldrake", &"emberquill", &"ossuun", &"vael"])
+packs = {
+&"hatchery": {&"grunt": 4, &"champion": 2},
+&"scale_forge": {&"grunt": 4, &"champion": 2, &"elite": 1},
+&"hoard_cairn": {&"grunt": 5, &"champion": 2},
+&"sun_shrine": {&"grunt": 4, &"champion": 1, &"elite": 1},
+&"frost_cave": {&"grunt": 5, &"champion": 1, &"elite": 1}
+}
+decor = {
+&"hatchery": [[&"egg_clutch", Vector2i(0, 0)], [&"tent", Vector2i(-160, -100)], [&"fire", Vector2i(100, 70)], [&"scale_pile", Vector2i(150, -90)]],
+&"scale_forge": [[&"anvil", Vector2i(0, 0)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-90, 50)], [&"scale_pile", Vector2i(-150, -90)]],
+&"hoard_cairn": [[&"scale_pile", Vector2i(0, 0)], [&"banner", Vector2i(-150, -90)], [&"tent", Vector2i(150, -100)], [&"fire", Vector2i(70, 80)]],
+&"sun_shrine": [[&"rune_stone", Vector2i(0, 0)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(-90, 60)], [&"tent", Vector2i(-160, -110)]],
+&"frost_cave": [[&"ice_spire", Vector2i(0, 0)], [&"ice_spire", Vector2i(-140, -70)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-60, 80)]]
+}
+camp_names = {
+&"hatchery": "The hatchery",
+&"scale_forge": "The scale forge",
+&"hoard_cairn": "The hoard cairn",
+&"sun_shrine": "The sun shrine",
+&"frost_cave": "The frost cave"
+}
+ground_weights = {
+&"moss": 40,
+&"mud": 26,
+&"water": 8,
+&"reeds": 8,
+&"rocks": 14,
+&"midden": 4
+}
+helper_units = Array[StringName]([&"dragon_egg", &"wyrmling", &"storm_rod", &"wing_pinion"])
+boss_music = {
+&"skaldrake": &"boss_skaldrake",
+&"emberquill": &"boss_emberquill",
+&"ossuun": &"boss_ossuun",
+&"vael": &"boss_vael"
+}
+palette = {
+&"void": Color(0.06, 0.05, 0.07, 1),
+&"moss": Color(0.24, 0.24, 0.27, 1),
+&"mud": Color(0.18, 0.16, 0.18, 1),
+&"water": Color(0.45, 0.62, 0.74, 1),
+&"reeds": Color(0.5, 0.24, 0.14, 1),
+&"rocks": Color(0.46, 0.44, 0.46, 1),
+&"midden": Color(0.62, 0.4, 0.16, 1),
+&"goblin": Color(0.3, 0.62, 0.55, 1),
+&"goblin_dark": Color(0.18, 0.42, 0.4, 1),
+&"fire": Color(1, 0.78, 0.3, 1),
+&"fire_red": Color(0.95, 0.36, 0.12, 1),
+&"gold": Color(0.98, 0.82, 0.36, 1),
+&"hide": Color(0.42, 0.3, 0.36, 1),
+&"hide_dark": Color(0.28, 0.2, 0.26, 1),
+&"rust": Color(0.62, 0.3, 0.16, 1),
+&"iron": Color(0.32, 0.34, 0.4, 1),
+&"wood": Color(0.38, 0.3, 0.28, 1),
+&"wood_dark": Color(0.24, 0.18, 0.18, 1),
+&"bone": Color(0.92, 0.9, 0.84, 1),
+&"pennant_a": Color(0.55, 0.14, 0.18, 1),
+&"pennant_b": Color(0.9, 0.7, 0.2, 1),
+&"ink": Color(0.07, 0.05, 0.07, 1),
+&"dusk": Color(0.9, 0.42, 0.2, 1),
+&"smoke": Color(0.5, 0.48, 0.52, 1),
+&"stone": Color(0.4, 0.4, 0.44, 1),
+&"firefly": Color(1, 0.7, 0.3, 1),
+&"flame_red": Color(1, 0.32, 0.2, 1),
+&"flame_orange": Color(1, 0.6, 0.15, 1),
+&"flame_green": Color(0.5, 0.9, 0.5, 1),
+&"flame_blue": Color(0.55, 0.75, 1, 1),
+&"trap": Color(0.75, 0.2, 0.18, 1)
+}

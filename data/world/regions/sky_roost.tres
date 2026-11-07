@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="WorldRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/world_region.gd" id="1_region"]
+[ext_resource type="Resource" path="res://data/world/gods/aurelion.tres" id="2_god"]
+
+[resource]
+script = ExtResource("1_region")
+id = &"sky_roost"
+name = "The Sky Roost"
+theme = &"dragons_roost"
+levels = Vector2i(26, 30)
+half_px = 1600
+cells = 1
+camp_purposes = Array[StringName]([])
+boss_camps = Array[StringName]([])
+boss_radius = 1400
+spawn_px = 3000
+despawn_px = 6000
+fighter_camp = &""
+music = &"boss_aurelion"
+unit_prefix = "dragonkin_"
+gate_name = "Sky Gate"
+dungeon_name = "Dragon's Roost"
+god = ExtResource("2_god")
+helper_units = Array[StringName]([&"dragon_egg", &"wyrmling", &"storm_rod", &"wing_pinion"])
+palette = {
+&"void": Color(0.06, 0.05, 0.07, 1),
+&"moss": Color(0.24, 0.24, 0.27, 1),
+&"mud": Color(0.18, 0.16, 0.18, 1),
+&"water": Color(0.45, 0.62, 0.74, 1),
+&"reeds": Color(0.5, 0.24, 0.14, 1),
+&"rocks": Color(0.46, 0.44, 0.46, 1),
+&"midden": Color(0.62, 0.4, 0.16, 1),
+&"goblin": Color(0.3, 0.62, 0.55, 1),
+&"goblin_dark": Color(0.18, 0.42, 0.4, 1),
+&"fire": Color(1, 0.78, 0.3, 1),
+&"fire_red": Color(0.95, 0.36, 0.12, 1),
+&"gold": Color(0.98, 0.82, 0.36, 1),
+&"hide": Color(0.42, 0.3, 0.36, 1),
+&"hide_dark": Color(0.28, 0.2, 0.26, 1),
+&"rust": Color(0.62, 0.3, 0.16, 1),
+&"iron": Color(0.32, 0.34, 0.4, 1),
+&"wood": Color(0.38, 0.3, 0.28, 1),
+&"wood_dark": Color(0.24, 0.18, 0.18, 1),
+&"bone": Color(0.92, 0.9, 0.84, 1),
+&"pennant_a": Color(0.55, 0.14, 0.18, 1),
+&"pennant_b": Color(0.9, 0.7, 0.2, 1),
+&"ink": Color(0.07, 0.05, 0.07, 1),
+&"dusk": Color(0.9, 0.42, 0.2, 1),
+&"smoke": Color(0.5, 0.48, 0.52, 1),
+&"stone": Color(0.4, 0.4, 0.44, 1),
+&"firefly": Color(1, 0.7, 0.3, 1),
+&"flame_red": Color(1, 0.32, 0.2, 1),
+&"flame_orange": Color(1, 0.6, 0.15, 1),
+&"flame_green": Color(0.5, 0.9, 0.5, 1),
+&"flame_blue": Color(0.55, 0.75, 1, 1),
+&"trap": Color(0.75, 0.2, 0.18, 1)
+}
