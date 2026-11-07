@@ -1067,6 +1067,11 @@ def _glove_job(name):
 def jobs(names):
     return [(_job, (n,)) for n in names if n in WEAPONS] + [(_glove_job, (n,)) for n in names if n in GLOVES]
 
+# The orcs' field bosses' and Gor'Thak's weapons (orc_boss_weapons.py).
+import orc_boss_weapons  # noqa: E402
+
+WEAPONS.update(orc_boss_weapons.WEAPONS)
+
 # The Deepmoss field bosses' and Ulgrim's weapons (troll_boss_weapons.py).
 import troll_boss_weapons  # noqa: E402
 
