@@ -56,27 +56,6 @@
 		"size": 110,
 		"act": "light"
 	},
-	"gemsmith": {
-		"look": {
-			"sex": 1,
-			"face": 2,
-			"hair": 5,
-			"hair_color": 6,
-			"jewelry": 3,
-			"jewelry_color": 2,
-			"skin": 3,
-			"eye_color": 4
-		},
-		"armor": {
-			"helm": "res://data/armor/arcane/wizard_hat.tres",
-			"chest": "res://data/armor/arcane/arcane_robe.tres",
-			"gloves": "res://data/armor/arcane/spellweave_gloves.tres",
-			"pants": "res://data/armor/arcane/arcane_leggings.tres"
-		},
-		"weapon": "res://data/weapons/wand/wand.tres",
-		"size": 104,
-		"act": "unique"
-	},
 	"armory": {
 		"look": {
 			"sex": 0,
