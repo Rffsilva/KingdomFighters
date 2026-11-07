@@ -44,6 +44,7 @@ const FLAG_SPOTS := {
 const NAMES := {
 	&"helper": "the Helper",
 	&"weapon_master": "the Weapon Master",
+	&"timeline": "the Timeline Manager",
 	&"armory": "the Armory",
 	&"kingdom_bank": "the Kingdom Bank",
 	&"blacksmith": "the Celestial Blacksmith",

@@ -66,6 +66,18 @@ static func boss_flag(id: StringName) -> String:
 	return "world_boss_%s" % id
 
 
+## What a field boss is called in lines: its unit's name, or a shorter one.
+const SHORT_NAMES := {&"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron"}
+
+
+static func boss_name(world_region: WorldRegion, id: StringName) -> String:
+	if SHORT_NAMES.has(id):
+		return SHORT_NAMES[id]
+	var path := "res://data/units/%s%s.tres" % [world_region.unit_prefix, id]
+	var unit = load(path) if ResourceLoader.exists(path) else null
+	return unit.display_name if unit != null else String(id).capitalize()
+
+
 ## The field bosses of `world_region` the character has beaten.
 static func beaten_of(sheet: CharacterSheet, world_region: WorldRegion) -> Array[StringName]:
 	var out: Array[StringName] = []
