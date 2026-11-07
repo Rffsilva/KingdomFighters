@@ -586,7 +586,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist, "rest": resting,
 			"aim": hold_now.get("aim", Vector3.ZERO), "carry": carry, "twist": twist}
 	elif st.tick != tick:
-		var k := 1.0 if active else rig.pose_follow
+		var k := 1.0 if active else rig.pose_follow * (rig.boss_windup_follow if boss else 1.0)
 		for side in targets:
 			st.poses[side] = _blend(st.poses[side], targets[side], k)
 		st.lean = lerpf(st.lean, lean, k)

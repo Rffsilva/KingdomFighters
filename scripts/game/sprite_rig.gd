@@ -123,6 +123,8 @@ extends Resource
 @export var boss_breathe_speed_mult := 0.45
 @export var boss_walk_bob_mult := 2.2
 @export var boss_sway := 2.5
+## A boss eases into its wind-up pose this much as fast as a fighter, so the telegraph reads from the body.
+@export var boss_windup_follow := 0.6
 ## A boss's strike shakes the screen like a hit of this share of Health (see ArenaView).
 @export var boss_slam_shake_share := 22
 ## Body lean along the facing (px, the head leans 1.5x as far): back in an
