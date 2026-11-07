@@ -57,6 +57,13 @@ SCENES = {
     "anim_poses": ("animation", "art_shots", ["poses", "out={out}"], "Idle, walk, parry, dodge, block hit, hit, KO per weapon"),
     "anim_holds": ("animation", "art_shots", ["holds", "out={out}"], "How each weapon sits in the hands, 8 facings"),
     "anim_arena_hit": ("animation", "art_shots", ["arena", "preset=barbarian", "opponent=brigand", "press=heavy", "ticks=14", "out={out}"], "A heavy hit landing, in the arena"),
+    # Monsters: each race's Grunt, Champion and Elite beside the player (art-bible "Monsters").
+    "monsters_goblin": ("monsters", "art_shots", ["lineup", "races=goblin", "facing=2", "out={out}"], "Goblin: Grunt, Champion, Elite (rank marks, motion)"),
+    "monsters_skeleton": ("monsters", "art_shots", ["lineup", "races=skeleton", "facing=2", "out={out}"], "Skeleton: Grunt, Champion, Elite (rank marks, motion)"),
+    "monsters_orc": ("monsters", "art_shots", ["lineup", "races=orc", "facing=2", "out={out}"], "Orc: Grunt, Champion, Elite (rank marks, motion)"),
+    "monsters_troll": ("monsters", "art_shots", ["lineup", "races=troll", "facing=2", "out={out}"], "Troll: Grunt, Champion, Elite (rank marks, motion)"),
+    "monsters_demon": ("monsters", "art_shots", ["lineup", "races=demon", "facing=2", "out={out}"], "Demon: Grunt, Champion, Elite (rank marks, motion)"),
+    "monsters_dragonkin": ("monsters", "art_shots", ["lineup", "races=dragonkin", "facing=2", "out={out}"], "Dragonkin: Grunt, Champion, Elite (rank marks, motion)"),
 }
 
 THUMB_W = 640
