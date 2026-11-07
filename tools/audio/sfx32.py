@@ -12,22 +12,13 @@ from synth import note, mix
 
 # --- Room tails: (rule, reverb time, wet amount, tail seconds) ---
 ROOMS = [
-    ("jingle_", 1.0, 0.30, 0.7), ("chest_open", 0.8, 0.28, 0.5), ("gem_", 0.6, 0.25, 0.4),
-    ("super_start", 0.9, 0.30, 0.5), ("ultimate_start", 1.1, 0.32, 0.6), ("ko", 0.6, 0.25, 0.35),
-    ("hit_super", 0.6, 0.28, 0.3), ("strike_", 0.7, 0.25, 0.35), ("area_", 0.7, 0.22, 0.35),
-    ("gate_", 0.8, 0.25, 0.4), ("heal", 0.5, 0.25, 0.3),
-    ("buff_", 0.5, 0.2, 0.25), ("barrier_break", 0.5, 0.25, 0.25), ("death_", 0.6, 0.2, 0.3),
+    ("jingle_", 1.0, 0.30, 0.7), ("chest_open", 0.8, 0.28, 0.5), ("gem_", 0.6, 0.25, 0.4), ("gate_", 0.8, 0.25, 0.4),
 ]
 
 # --- A low layer under heavy blows: (rule, gain, seconds, start Hz, end Hz) ---
 SUBS = [
-    ("hit_super", 0.55, 0.30, 100, 38), ("hit_blunt_h", 0.5, 0.22, 95, 42), ("hit_slash_h", 0.4, 0.2, 105, 45),
-    ("hit_pierce_h", 0.4, 0.2, 105, 45), ("hit_fire_h", 0.4, 0.22, 90, 40), ("hit_ki_h", 0.45, 0.24, 90, 40),
-    ("hit_lightning_h", 0.4, 0.2, 100, 44), ("hit_", 0.0, 0, 0, 0),
-    ("ko", 0.5, 0.35, 85, 36), ("barrier_break", 0.4, 0.2, 110, 50), ("gem_destroyed", 0.5, 0.3, 80, 36),
-    ("super_start", 0.45, 0.35, 80, 36), ("ultimate_start", 0.55, 0.45, 70, 32),
-    ("area_shockwave", 0.5, 0.3, 90, 38), ("area_quake", 0.55, 0.4, 70, 32), ("strike_meteor", 0.5, 0.4, 80, 34),
-    ("strike_pillar", 0.4, 0.3, 90, 40),
+    ("hit_", 0.0, 0, 0, 0),  # the dark sounds carry their own weight (dark.py)
+    ("gem_destroyed", 0.5, 0.3, 80, 36),
 ]
 
 
@@ -109,27 +100,33 @@ def _play(notes, step, inst, gain=1.0, start=0.0):
 
 
 def jingle(kind):
+    """The jingles (dark, 2026-11-07): low horns, a dark choir, timpani and
+    taiko in minor and phrygian shapes. A win ends on a bare, hard-won major
+    third, never a bright fanfare."""
     if kind == "fight":
-        layers = (_play([("E4", 1), ("E4", 1), ("B4", 2), ("A4", 1), ("B4", 1), ("E5", 4)], 0.08, s32.brass, 0.6)
-                  + _play([("E2", 2), ("B2", 2), ("E2", 4)], 0.08, s32.timpani, 0.8)
-                  + _play([("E3", 10)], 0.08, s32.strings, 0.4))
+        step = 0.1
+        layers = (_play([("E3", 2), ("F3", 2), ("E3", 6)], step, s32.horn, 0.8)
+                  + _play([("E2", 2), ("E2", 2), ("E2", 6)], step, s32.timpani, 0.8)
+                  + _play([("E3", 10)], step, s32.choir, 0.35))
     elif kind == "victory":
-        step = 0.11
-        layers = (_play([("C5", 1), ("E5", 1), ("G5", 1), ("C6", 3), ("G5", 1), ("C6", 1), ("E6", 6)], step, s32.brass, 0.55)
-                  + _play([("E5", 1), ("G5", 1), ("C6", 1), ("E6", 3), ("C6", 1), ("E6", 1), ("G6", 6)], step, s32.strings, 0.35)
-                  + _play([("C3", 3), ("G2", 3), ("C3", 2), ("G2", 2), ("C3", 4)], step, s32.timpani, 0.8)
-                  + _play([("C4", 14)], step, s32.choir, 0.5, 0.35))
-    elif kind == "defeat":
         step = 0.14
-        layers = (_play([("E4", 3), ("D#4", 3), ("D4", 3), ("C#4", 8)], step, s32.strings, 0.7)
-                  + _play([("A2", 3), ("G2", 3), ("F#2", 3), ("E2", 8)], step, s32.horn, 0.6)
+        layers = []
+        for root, at, beats in ((("D3", "F3", "A3"), 0, 4), (("Bb2", "F3", "Bb3"), 4, 4), (("D3", "F#3", "A3"), 8, 10)):
+            for i, n_ in enumerate(root):
+                layers += _play([(n_, beats)], step, s32.horn, 0.35 if i == 0 else 0.25, at * step)
+                layers += _play([(n_, beats)], step, s32.choir, 0.25, at * step)
+        layers += _play([("D2", 4), ("D2", 4), ("D2", 10)], step, s32.timpani, 0.7)
+    elif kind == "defeat":
+        step = 0.16
+        layers = (_play([("E3", 3), ("D#3", 3), ("D3", 3), ("C#3", 8)], step, s32.strings, 0.7)
+                  + _play([("A1", 3), ("G1", 3), ("F#1", 3), ("E1", 8)], step, s32.horn, 0.6)
                   + _play([("A1", 17)], step, s32.timpani, 0.8)
-                  + _play([("A3", 17)], step, s32.choir, 0.35, 0.2))
+                  + _play([("A2", 17)], step, s32.choir, 0.35, 0.2))
     elif kind == "round_win":
-        step = 0.09
-        layers = (_play([("G4", 1), ("B4", 1), ("D5", 1), ("G5", 4)], step, s32.brass, 0.6)
-                  + _play([("G2", 7)], step, s32.timpani, 0.7)
-                  + _play([("D5", 7)], step, s32.strings, 0.3))
+        step = 0.12
+        layers = (_play([("D3", 2), ("F3", 2), ("A3", 5)], step, s32.horn, 0.6)
+                  + _play([("D2", 4), ("D2", 5)], step, s32.timpani, 0.7)
+                  + _play([("D3", 9)], step, s32.choir, 0.3))
     elif kind == "hard_wave":
         step = 0.11
         layers = (_play([("E3", 2), ("E3", 1), ("F3", 1), ("E3", 2), ("B2", 4)], step, s32.horn, 0.8)
@@ -137,11 +134,11 @@ def jingle(kind):
                   + _play([("E2", 6), ("E1", 4)], step, s32.sub_bass, 0.6)
                   + [(s.lowpass(s32.white(s.n_samples(0.5), 5), 900) * s32.dec(0.5, 0.2) * 0.4, 0.0)])
     elif kind == "levelup":
-        step = 0.07
-        layers = (_play([("C5", 1), ("G4", 1), ("C5", 1), ("E5", 1), ("G5", 1), ("C6", 1), ("E6", 1), ("G6", 4)], step, s32.nylon, 0.9)
-                  + _play([("C6", 1), ("E6", 1), ("G6", 1), ("C7", 4)], step, s32.bell, 0.5, 0.35)
-                  + _play([("C3", 12)], step, s32.strings, 0.5)
-                  + _play([("C4", 12)], step, s32.choir, 0.4, 0.2))
+        step = 0.1
+        layers = (_play([("D3", 2), ("F3", 2), ("G3", 2), ("A3", 6)], step, s32.horn, 0.6)
+                  + _play([("D3", 6), ("F#3", 6)], step, s32.choir, 0.35)
+                  + _play([("A3", 6), ("A3", 6)], step, s32.choir, 0.25)
+                  + _play([("D2", 6), ("D2", 6)], step, s32.timpani, 0.6))
     else:
         raise KeyError(kind)
     return s.finish(mix(*layers), 0.85)

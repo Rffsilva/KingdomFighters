@@ -17,11 +17,11 @@ boss_radius = 1400
 spawn_px = 3000
 despawn_px = 6000
 fighter_camp = &""
-music = &"boss_ulgrim"
+music = &"boss"
 unit_prefix = "troll_"
 gate_name = "Mountain Gate"
 dungeon_name = "Troll Caverns"
-folk = false
+civilians = false
 god = ExtResource("2_god")
 palette = {
 &"void": Color(0.04, 0.06, 0.07, 1),

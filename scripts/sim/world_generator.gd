@@ -14,6 +14,12 @@ const PACKS := {
 	&"smithy": {&"grunt": 4, &"champion": 2},
 	&"bomb_shed": {&"grunt": 5, &"champion": 1, &"elite": 1},
 	&"pig_pen": {&"grunt": 4, &"champion": 1},
+	# The orcs' camps (Warcamp marches).
+	&"warband": {&"grunt": 5, &"champion": 2},
+	&"blood_pit": {&"grunt": 5, &"champion": 2},
+	&"war_forge": {&"grunt": 4, &"champion": 2, &"elite": 1},
+	&"drum_hall": {&"grunt": 5, &"champion": 1, &"elite": 1},
+	&"wolf_pen": {&"grunt": 4, &"champion": 2},
 	# The Deepmoss (troll lands)
 	&"stew_pit": {&"grunt": 4, &"champion": 2},
 	&"toll_bridge": {&"grunt": 5, &"champion": 1, &"elite": 1},
@@ -155,7 +161,7 @@ static func _make_camp(map: WorldMap, rng: DungeonRng, index: int, purpose: Stri
 	var camp := {"id": index, "purpose": purpose, "center": center, "radius": CAMP_RADIUS,
 		"chest": center + Vector2i(0, -40), "fighter": purpose == map.region.fighter_camp and not fighters.is_empty(),
 		"spawns": []}
-	var pack: Dictionary = PACKS.get(purpose, PACKS[&"cook"])
+	var pack: Dictionary = map.region.packs.get(purpose, PACKS.get(purpose, PACKS[&"cook"]))
 	for rank in [&"grunt", &"champion", &"elite"]:
 		var count := int(pack.get(rank, 0))
 		if rank == &"grunt":
@@ -268,7 +274,7 @@ static func _make_ground(map: WorldMap, rng: DungeonRng) -> void:
 	for r in n:
 		var row := []
 		for c in n:
-			var kind: StringName = rng.pick_weighted(GROUNDS)
+			var kind: StringName = rng.pick_weighted(map.region.ground_weights if not map.region.ground_weights.is_empty() else GROUNDS)
 			if rng.chance(55) and c > 0:
 				kind = row[c - 1]
 			elif rng.chance(55) and r > 0:
@@ -301,6 +307,11 @@ const CAMP_DECOR := {
 	&"smithy": [[&"anvil", Vector2i(0, 0)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-90, 50)], [&"banner", Vector2i(-150, -90)]],
 	&"bomb_shed": [[&"bomb_crate", Vector2i(0, 0)], [&"tent", Vector2i(-150, -110)], [&"bomb_crate", Vector2i(120, 60)], [&"fire", Vector2i(-50, 90)]],
 	&"pig_pen": [[&"pen", Vector2i(0, 0)], [&"tent", Vector2i(160, -110)], [&"banner", Vector2i(-150, -90)], [&"fire", Vector2i(-80, 80)]],
+	&"warband": [[&"banner", Vector2i(0, 0)], [&"tent", Vector2i(-160, -100)], [&"tent", Vector2i(160, -100)], [&"fire", Vector2i(0, 80)]],
+	&"blood_pit": [[&"pen", Vector2i(0, 0)], [&"banner", Vector2i(-150, -90)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(70, 90)]],
+	&"war_forge": [[&"anvil", Vector2i(0, 0)], [&"fire", Vector2i(-100, 40)], [&"tent", Vector2i(150, -110)], [&"rack", Vector2i(-150, -90)]],
+	&"drum_hall": [[&"barrel", Vector2i(0, 0)], [&"barrel", Vector2i(60, 40)], [&"tent", Vector2i(-160, -100)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(-60, 80)]],
+	&"wolf_pen": [[&"pen", Vector2i(0, 0)], [&"rack", Vector2i(150, -90)], [&"tent", Vector2i(-160, -100)], [&"fire", Vector2i(80, 80)]],
 	&"stew_pit": [[&"cauldron", Vector2i(0, 0)], [&"cauldron", Vector2i(-130, 50)], [&"rack", Vector2i(140, -70)], [&"fire", Vector2i(0, 80)]],
 	&"toll_bridge": [[&"barrel", Vector2i(0, 0)], [&"banner", Vector2i(-150, -90)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(60, 80)]],
 	&"quarry": [[&"anvil", Vector2i(0, 0)], [&"bomb_crate", Vector2i(130, 50)], [&"rack", Vector2i(-150, -60)], [&"fire", Vector2i(-80, 80)]],
@@ -311,7 +322,7 @@ const CAMP_DECOR := {
 
 static func _make_decor(map: WorldMap, rng: DungeonRng) -> void:
 	for camp in map.camps:
-		for d in CAMP_DECOR.get(camp.purpose, []):
+		for d in map.region.decor.get(camp.purpose, CAMP_DECOR.get(camp.purpose, [])):
 			map.decor.append({"kind": d[0], "pos": camp.center + d[1], "seed": rng.next_int() & 0xFFFF,
 				"camp": camp.id})
 	# The outpost: a ring of cart walls with a gap to the north, a lit sign, the board, the waypoint.

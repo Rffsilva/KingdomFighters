@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_dqrry"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_u7ssy"]
+[ext_resource type="Resource" path="res://data/bosses/gorthak/bloodfire_projectile.tres" id="3_oco5i"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_oay32"]
+
+[sub_resource type="Resource" id="Resource_6etww"]
+script = ExtResource("2_u7ssy")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_oay32")
+id = &"bloodfire_skill"
+display_name = "Bloodfire"
+description = "Spits a gout of burning blood down the line."
+startup = 16
+active = 4
+recovery = 23
+stamina_cost = 12
+damage = 10
+hitstun = 26
+blockstun = 12
+poise = 2
+hitstop = 12
+own_scaling = SubResource("Resource_6etww")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_oco5i")
+hit_status = ExtResource("1_dqrry")
+trophy = true

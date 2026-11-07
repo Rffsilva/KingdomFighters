@@ -36,3 +36,4 @@ push_frames = 10
 move_distance = 420
 move_start = 17
 move_frames = 16
+wall_crash_frames = 180

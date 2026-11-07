@@ -33,6 +33,48 @@ const TRACKS := {
 	&"troll_caverns": "Troll Caverns: a run in the Troll Caverns",
 	&"ember_forge": "Ember Forge: a run in the Ember Forge",
 	&"dragons_roost": "Dragon's Roost: a run in the Dragon's Roost",
+	&"boss_choir": "The Hollow Choir (Barrowfields)",
+	&"boss_knell": "Knell (Barrowfields)",
+	&"boss_marrow": "Sir Marrow-and-Wren (Barrowfields)",
+	&"boss_cartographer": "The Bone Cartographer (Barrowfields)",
+	&"ember_cinderwick": "Cinderwick (Ember Marches)",
+	&"ember_brimstone": "Lady Brimstone (Ember Marches)",
+	&"ember_magistrate": "The Ashen Magistrate (Ember Marches)",
+	&"ember_axel": "Forgeborn Axel (Ember Marches)",
+	&"boss_brakka": "Brakka Skullbanner (Bloodfields)",
+	&"boss_urzha": "Urzha Warchanter (Bloodfields)",
+	&"boss_gorrek": "Gorrek Cleaver-Twin (Bloodfields)",
+	&"boss_hakka": "Bloodrage Hakka (Bloodfields)",
+	&"boss_snaggle": "Snaggle the Pit Queen (Scrapmoor)",
+	&"boss_fenwick": "Old Fenwick Trapwright (Scrapmoor)",
+	&"boss_gutrot": "Gutrot the Cart Baron (Scrapmoor)",
+	&"boss_mazka": "Mazka Flamecaller (Scrapmoor)",
+	&"boss_skrabba": "Skrabba, goblin god of the hoard",
+	&"boss_morwen": "Morwen, the Hollow Queen",
+	&"ember_zulvahar": "Zul'Vahar, the Ember Crown",
+	&"gorthak_1": "Gor'Thak I: the shield wall",
+	&"gorthak_2": "Gor'Thak II: the pikes",
+	&"gorthak_3": "Gor'Thak III: the siege",
+	&"gorthak_4": "Gor'Thak IV: the wolves",
+	&"gorthak_5": "Gor'Thak V: the Maw opens",
+	&"boss_goblin_warlord": "Gruk Crown-of-Nails (Crypt)",
+	&"boss_goblin_hexmaster": "Zhog the Hexmaster (Crypt)",
+	&"boss_goblin_bomb_king": "Boom the Bomb King (Crypt)",
+	&"boss_skeleton_bone_king": "The Bone King (Graveyard)",
+	&"boss_skeleton_lich": "The Lich (Graveyard)",
+	&"boss_skeleton_grave_knight": "The Grave Knight (Graveyard)",
+	&"boss_orc_warchief": "Throk Bloodaxe (Warcamp)",
+	&"boss_orc_bonecaller": "Grasha the Bonecaller (Warcamp)",
+	&"boss_orc_siegebreaker": "Dukar Ironjaw (Warcamp)",
+	&"boss_troll_mountain": "Mogrash the Mountain (Troll Caverns)",
+	&"boss_troll_bog": "Murkgut the Bog Troll (Troll Caverns)",
+	&"boss_troll_frost": "Frostgrim the Ice Troll (Troll Caverns)",
+	&"boss_demon_forgelord": "Azrakul the Forgelord (Ember Forge)",
+	&"boss_demon_ashwitch": "Vexara the Ashen Witch (Ember Forge)",
+	&"boss_demon_pitwarden": "Malphas the Pit Warden (Ember Forge)",
+	&"boss_dragonkin_wyrm": "The Elder Wyrm (Dragon's Roost)",
+	&"boss_dragonkin_ember": "Skarn the Ember Drake (Dragon's Roost)",
+	&"boss_dragonkin_frost": "Nyssara the Frost Wyrm (Dragon's Roost)",
 }
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"
@@ -128,6 +170,13 @@ static func coin(streak := 0) -> void:
 
 
 ## Starts a music track (a file in audio/music/) unless it's already playing.
+## A dungeon or Survive boss's own theme (boss_<unit id>), or the shared
+## boss track when it has none.
+static func boss_track(unit_id: StringName) -> StringName:
+	var track := StringName("boss_" + String(unit_id))
+	return track if track in TRACKS else &"boss"
+
+
 static func music(track: StringName) -> void:
 	var p := instance()
 	if p:

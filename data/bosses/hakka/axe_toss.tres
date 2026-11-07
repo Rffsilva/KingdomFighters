@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/hakka/axe_toss_projectile.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"axe_toss"
+display_name = "Axe Toss"
+description = "Hurls an axe down the line."
+kind = 0
+startup = 50
+active = 4
+recovery = 52
+damage = 44
+hitstun = 28
+blockstun = 14
+poise = 2
+hitstop = 14
+is_special = true
+mana_cost = 0
+telegraphed = true
+projectile = ExtResource("2_r")

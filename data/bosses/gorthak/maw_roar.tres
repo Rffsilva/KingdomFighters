@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"maw_roar"
+display_name = "Maw Roar"
+description = "The god roars: a ring of force shoves you out of reach."
+kind = 0
+startup = 64
+active = 8
+recovery = 56
+damage = 38
+hitstun = 32
+blockstun = 14
+poise = 3
+hitstop = 14
+area_radius = 240
+push_distance = 110
+push_frames = 12
+is_special = true
+mana_cost = 0
+telegraphed = true

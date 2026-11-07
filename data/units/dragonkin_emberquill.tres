@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/emberquill_crown.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/emberquill_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/emberquill_scales.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/emberquill_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/emberquill/emberquill_axe.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/emberquill/ember_spit.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/emberquill/ai.tres" id="9_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dragonkin_emberquill"
+display_name = "Emberquill the Cinder Mother"
+category = 2
+description = "A hen-drake of coals and quills. She breathes cones of fire and every cone leaves the ground burning for half a minute: the yard fills up, and the party must keep finding a way round the flames."
+health_percent = 2558
+damage_percent = 100
+speed_percent = 80
+size_percent = 190
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r")])
+ai = ExtResource("9_r")

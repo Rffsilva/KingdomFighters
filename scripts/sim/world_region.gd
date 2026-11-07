@@ -66,14 +66,25 @@ extends Resource
 @export var unit_prefix := "goblin_"
 ## The words of the places that are named in the scene: the gate of the braziers, and the dungeon's mouth.
 @export var gate_name := "Hoard Gate"
+## What a camp of each purpose is called in the messages (purpose -> "The cook").
+@export var purpose_names := {}
 @export var dungeon_name := "Crypt"
-## Whether the places of the region have civilians (goblin folk: children, a washer, a drummer); a region of another
-## race has none until its folk are modeled.
-@export var folk := true
-## The track each field boss's yard plays once it wakes (boss id -> track in audio/music/); a missing file plays the
-## shared `boss` track. Empty: the zone's music goes on.
-@export var boss_music := {}
+@export_group("Per region looks")
+## A region's own ground weights (kind -> weight) and camp names (purpose -> "The hatchery"); empty means the
+## Scrapmoor's tables (WorldGenerator). Its camp packs and decor are `packs` and `decor` below.
+@export var ground_weights := {}
+@export var camp_names := {}
 @export_group("Field bosses")
+## The soldiers of a camp by purpose, rank to count (over WorldGenerator.PACKS), and the set dressing round a camp's
+## heart by purpose, [kind, offset] pairs (over WorldGenerator.CAMP_DECOR): a region adds its own, in its data.
+@export var packs := {}
+@export var decor := {}
+## The region's helper units (they count for nothing: no kill, no XP), over WorldRunner.HELPERS.
+@export var helper_units: Array[StringName] = []
+## Whether goblin civilians live round the outpost and the camps: the goblins' lands only.
+@export var civilians := true
+## Each field boss's own music track by id (docs/design/barrowfields.md has the briefs); none plays the region's music.
+@export var boss_music := {}
 ## The field bosses' yards, one camp each (WorldGenerator): the ids FieldBoss knows. Each lights one brazier at the
 ## outpost; all of them open the Hoard Gate.
 @export var boss_camps: Array[StringName] = [&"snaggle", &"fenwick", &"gutrot", &"mazka"]

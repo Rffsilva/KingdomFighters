@@ -10,6 +10,14 @@ extends RefCounted
 const ALL: Array[WorldRegion] = [
 	preload("res://data/world/regions/scrapmoor.tres"),
 	preload("res://data/world/regions/hoard_arena.tres"),
+	preload("res://data/world/regions/barrowfields.tres"),
+	preload("res://data/world/regions/hollow_arena.tres"),
+	preload("res://data/world/regions/ember_marches.tres"),
+	preload("res://data/world/regions/ember_arena.tres"),
+	preload("res://data/world/regions/warcamp.tres"),
+	preload("res://data/world/regions/warcamp_arena.tres"),
+	preload("res://data/world/regions/cinderspine.tres"),
+	preload("res://data/world/regions/sky_roost.tres"),
 	preload("res://data/world/regions/deepmoss.tres"),
 	preload("res://data/world/regions/ulgrim_arena.tres"),
 ]
@@ -43,7 +51,7 @@ static func _zones() -> Array[WorldRegion]:
 static func zone_for(level: int) -> WorldRegion:
 	var pick: WorldRegion = REGIONS[0]
 	for r in REGIONS:
-		if r.levels.x <= level:
+		if r.levels.x <= level and r.levels.x >= pick.levels.x:
 			pick = r
 	return pick
 
@@ -62,6 +70,18 @@ static func go(sheet: CharacterSheet) -> WorldRun:
 ## The sheet flag that says boss `id` of the region was beaten (set once, kept on the character).
 static func boss_flag(id: StringName) -> String:
 	return "world_boss_%s" % id
+
+
+## What a field boss is called in lines: its unit's name, or a shorter one.
+const SHORT_NAMES := {&"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron"}
+
+
+static func boss_name(world_region: WorldRegion, id: StringName) -> String:
+	if SHORT_NAMES.has(id):
+		return SHORT_NAMES[id]
+	var path := "res://data/units/%s%s.tres" % [world_region.unit_prefix, id]
+	var unit = load(path) if ResourceLoader.exists(path) else null
+	return unit.display_name if unit != null else String(id).capitalize()
 
 
 ## The field bosses of `world_region` the character has beaten.

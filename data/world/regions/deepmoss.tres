@@ -20,13 +20,13 @@ boss_script = ExtResource("3_boss")
 unit_prefix = "troll_"
 gate_name = "Mountain Gate"
 dungeon_name = "Troll Caverns"
-folk = false
+civilians = false
 boss_camps = Array[StringName]([&"mossback", &"boulderchin", &"greasetooth", &"stalagmaw"])
 boss_music = {
-&"mossback": &"boss_mossback",
-&"boulderchin": &"boss_boulderchin",
-&"greasetooth": &"boss_greasetooth",
-&"stalagmaw": &"boss_stalagmaw"
+&"mossback": &"boss",
+&"boulderchin": &"boss",
+&"greasetooth": &"boss",
+&"stalagmaw": &"boss"
 }
 palette = {
 &"void": Color(0.04, 0.06, 0.07, 1),

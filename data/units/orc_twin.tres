@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/warchief_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/warchief_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/warchief_harness.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/warchief_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/gorrek/cleavers.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/gorrek/bladestorm.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/gorrek/ai.tres" id="9_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orc_twin"
+display_name = "Gorrek's Twin"
+category = 2
+description = "The other brother, a mirror in red war paint. If he falls, kill Gorrek within five seconds."
+health_percent = 520
+damage_percent = 100
+speed_percent = 95
+size_percent = 140
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+potion_drop_percent = 100
+rank = 3
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r")])
+ai = ExtResource("9_r")

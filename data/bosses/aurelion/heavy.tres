@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"aurelion_heavy"
+display_name = "Sunfall Slam"
+kind = 0
+startup = 8
+active = 8
+recovery = 64
+stamina_cost = 0
+damage_percent = 220
+hitstun = 48
+blockstun = 14
+poise = 2
+hitstop = 14
+reach = 170
+half_width = 110
+push_distance = 48
+push_frames = 8
+telegraphed = true

@@ -569,6 +569,10 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.helper.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_helper})
 	out.append({"y": layout.wardrobe.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_wardrobe})
 	out.append({"y": layout.weapon_master.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_weapon_master})
+	# The Timeline Manager stands behind his counter, beside his great clock.
+	out.append({"y": layout.timeline_clock.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_great_clock})
+	out.append({"y": (layout.timeline.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_timeline})
+	out.append({"y": layout.timeline.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_timeline_counter})
 	out.append({"y": layout.book.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_book})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
@@ -1318,6 +1322,158 @@ func _draw_blacksmith_counter(canvas: CanvasItem) -> void:
 		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
 		canvas.draw_polyline(PackedVector2Array([front_left, front_left - Vector2(0, 34.0), back_left, back_right,
 			front_right - Vector2(0, 34.0), front_right]), style.grace, 2.5)
+
+
+## The Timeline Manager (2026-11-07, after the old Gemsmith): a hooded keeper
+## in a violet robe with an orbit-ringed hood and an astrolabe staff, behind
+## his counter. Where the Gemsmith held up a gem, he holds up an hourglass:
+## it floats by his hand, its sand running down, and in his act he turns it
+## over (the sand runs back) with a glint.
+func _draw_timeline(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.timeline)
+	var origin := Vector2(r.get_center().x + 6.0, r.position.y - 4)
+	_npc_begin(canvas, &"timeline", origin, BLACKSMITH_SCALE)
+	var p := at(origin)
+	if not ArenaView.screen_rect(canvas).grow(NPC_CULL).has_point(p):
+		return
+	var t := _tick()
+	var lit := highlight == &"timeline"
+	var flip := NpcMotion.act_progress(&"timeline", t)
+	var glass := p + Vector2(32.0, -74.0 + sin(t * 0.04) * 2.5 - 6.0 * NpcMotion.act(&"timeline", t))
+	var pulse := 0.5 + 0.5 * sin(t * 0.08)
+	canvas.draw_circle(glass, (19.0 if lit else 15.0) + 2.0 * pulse, Color(style.parry_magic, 0.16 + 0.1 * pulse + (0.12 if lit else 0.0)))
+	var d: Array = NpcMotion.DEFS[&"timeline"]
+	var at_tick := posmod(t + int(d[4]), int(d[1]))
+	var in_act := at_tick >= int(d[2]) and at_tick < int(d[2]) + int(d[3])
+	if in_act:
+		# Turned over: the full bottom bulb swings up to the top.
+		_hourglass(canvas, glass, 12.0, PI * flip, 1.0)
+	else:
+		# The sand runs down from one turn to the next.
+		var since := posmod(at_tick - int(d[2]) - int(d[3]), int(d[1]))
+		_hourglass(canvas, glass, 12.0, 0.0, float(since) / float(int(d[1]) - int(d[3])))
+	if flip > 0.4 and flip < 0.9:
+		_star(canvas, glass + Vector2(9, -13), 2.0 + 5.0 * sin((flip - 0.4) / 0.5 * PI), style.grace_pale)
+
+
+## An hourglass at `c`, `h` from its middle to a cap, turned by `angle`: two
+## glass bulbs between brass caps and posts, the sand `run` (0 to 1) of the
+## way down.
+func _hourglass(canvas: CanvasItem, c: Vector2, h: float, angle: float, run: float) -> void:
+	canvas.draw_set_transform(c, angle, Vector2.ONE)
+	var w := h * 0.62
+	var glass := Color(style.parry, 0.35)
+	var sand := style.grace
+	_poly(canvas, PackedVector2Array([Vector2(-w, -h + 2), Vector2(w, -h + 2), Vector2(1.5, -1), Vector2(-1.5, -1)]), glass, 1.0)
+	_poly(canvas, PackedVector2Array([Vector2(-1.5, 1), Vector2(1.5, 1), Vector2(w, h - 2), Vector2(-w, h - 2)]), glass, 1.0)
+	var top := clampf(1.0 - run, 0.0, 1.0)
+	if top > 0.02:
+		var y := -1.0 - (h - 3.0) * top
+		var half := 1.5 + (w - 1.5) * top
+		canvas.draw_colored_polygon(PackedVector2Array([Vector2(-half, y), Vector2(half, y), Vector2(1.2, -1), Vector2(-1.2, -1)]), sand)
+		canvas.draw_line(Vector2(0, -1), Vector2(0, h - 3), Color(sand, 0.8), 1.0)
+	if run > 0.02:
+		var hill := (h - 3.0) * clampf(run, 0.0, 1.0)
+		canvas.draw_colored_polygon(PackedVector2Array([Vector2(-w * 0.9, h - 2), Vector2(w * 0.9, h - 2),
+			Vector2(0, h - 2 - hill)]), sand)
+	var brass := style.grace_dark
+	canvas.draw_rect(Rect2(-w - 3, -h - 2, 2 * w + 6, 4), brass)
+	canvas.draw_rect(Rect2(-w - 3, h - 2, 2 * w + 6, 4), brass)
+	canvas.draw_line(Vector2(-w - 2, -h), Vector2(-w - 2, h), brass.darkened(0.2), 1.5)
+	canvas.draw_line(Vector2(w + 2, -h), Vector2(w + 2, h), brass.darkened(0.2), 1.5)
+	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## A clock face at `c`, radius `r`: a pale dial, twelve marks and two hands
+## at `minutes` (0 to 60, any number: the hands wrap).
+func _clock_face(canvas: CanvasItem, c: Vector2, r: float, minutes: float) -> void:
+	canvas.draw_circle(c, r + 2.0, style.grace_dark)
+	canvas.draw_circle(c, r, style.bone)
+	for k in 12:
+		var a := TAU * k / 12.0
+		canvas.draw_line(c + Vector2(sin(a), -cos(a)) * r * 0.78, c + Vector2(sin(a), -cos(a)) * r * 0.95, style.ink, 1.0)
+	var m := TAU * minutes / 60.0
+	var hr := TAU * minutes / 720.0
+	canvas.draw_line(c, c + Vector2(sin(hr), -cos(hr)) * r * 0.5, style.ink, 2.0)
+	canvas.draw_line(c, c + Vector2(sin(m), -cos(m)) * r * 0.82, style.ink, 1.2)
+	canvas.draw_circle(c, 1.5, style.grace_dark)
+
+
+## The great clock behind the Timeline Manager's counter: a tall dark wood
+## case with a brass dial whose hands run backward (fast while the character
+## stands at the counter) and a pendulum swinging in its window.
+func _draw_great_clock(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.timeline_clock)
+	var foot := at(Vector2(r.get_center().x, r.end.y))
+	if not ArenaView.screen_rect(canvas).grow(NPC_CULL + GREAT_CLOCK_HEIGHT).has_point(foot):
+		return
+	var t := _tick()
+	var lit := highlight == &"timeline"
+	_block(canvas, r, GREAT_CLOCK_HEIGHT, style.wood_dark.lightened(0.1), style.wood_dark, 0.0, true)
+	var fl := at(Vector2(r.position.x, r.end.y))
+	var fr := at(r.end)
+	var cx := (fl.x + fr.x) / 2.0
+	var w := fr.x - fl.x
+	# A crown on top and the dial under it.
+	_poly(canvas, PackedVector2Array([Vector2(fl.x - 2, fl.y - GREAT_CLOCK_HEIGHT), Vector2(cx, fl.y - GREAT_CLOCK_HEIGHT - 12),
+		Vector2(fr.x + 2, fl.y - GREAT_CLOCK_HEIGHT)]), style.wood_dark.darkened(0.15), 1.5)
+	var dial := Vector2(cx, fl.y - GREAT_CLOCK_HEIGHT + w * 0.5)
+	_clock_face(canvas, dial, w * 0.36, 600.0 - t * (0.6 if lit else 0.05))
+	# The pendulum's window and its swinging bob.
+	var win := Rect2(fl.x + w * 0.22, fl.y - GREAT_CLOCK_HEIGHT * 0.62, w * 0.56, GREAT_CLOCK_HEIGHT * 0.42)
+	canvas.draw_rect(win, style.ink.lightened(0.05))
+	var swing := sin(t * TAU / GREAT_CLOCK_SWING) * 0.35
+	var pivot := Vector2(cx, win.position.y + 2.0)
+	var bob := pivot + Vector2(sin(swing), cos(swing)) * (win.size.y - 9.0)
+	canvas.draw_line(pivot, bob, style.grace_dark, 1.5)
+	canvas.draw_circle(bob, 4.0, style.grace)
+	canvas.draw_rect(win, style.ink, false, OUTLINE)
+	if lit:
+		canvas.draw_rect(Rect2(fl.x, fl.y - GREAT_CLOCK_HEIGHT, w, GREAT_CLOCK_HEIGHT), Color(style.grace, 0.7), false, 2.0)
+
+
+const GREAT_CLOCK_HEIGHT := 112.0
+## Ticks a full swing of the great clock's pendulum takes.
+const GREAT_CLOCK_SWING := 120.0
+
+
+## The Timeline Manager's counter: dark wood under a violet runner, with his
+## time tools on it: a pocket watch on its chain, a sundial whose gnomon casts
+## along the world's light, and two small hourglasses. A lit rim while the
+## character stands at it.
+func _draw_timeline_counter(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.timeline)
+	_block(canvas, r, 34.0, style.wood_light, style.wood, 0.0, true)
+	var fl := at(Vector2(r.position.x, r.end.y))
+	var fr := at(r.end)
+	var top_y := fl.y - 34.0
+	var t := _tick()
+	# The violet runner hanging over the front.
+	var robe := style.parry_magic.darkened(0.45)
+	var mid := (fl.x + fr.x) / 2.0
+	_poly(canvas, PackedVector2Array([Vector2(mid - 20, top_y - 1), Vector2(mid + 20, top_y - 1), Vector2(mid + 18, top_y + 16),
+		Vector2(mid, top_y + 21), Vector2(mid - 18, top_y + 16)]), robe, 1.2)
+	canvas.draw_circle(Vector2(mid, top_y + 11), 3.0, style.grace)
+	# A pocket watch, open, on its chain (left).
+	var watch := Vector2(fl.x + 16.0, top_y - 6.0)
+	canvas.draw_polyline(PackedVector2Array([watch + Vector2(6, 2), watch + Vector2(12, 6), watch + Vector2(18, 5)]), style.grace_dark, 1.2)
+	_clock_face(canvas, watch, 5.0, -t * 0.2)
+	# A sundial (middle left): a pale disc, its gnomon and the gnomon's shadow along the one light.
+	var sun := Vector2(fl.x + 36.0, top_y - 5.0)
+	canvas.draw_set_transform(sun, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	canvas.draw_circle(Vector2.ZERO, 8.0, style.bone.darkened(0.15))
+	canvas.draw_arc(Vector2.ZERO, 8.0, 0.0, TAU, 20, style.ink, 1.0)
+	canvas.draw_set_transform(Vector2.ZERO)
+	canvas.draw_line(sun, sun + style.shadow_dir.normalized() * 7.0, Color(style.ink, 0.55), 1.5)
+	_poly(canvas, PackedVector2Array([sun, sun + Vector2(-1, -9), sun + Vector2(3, 0)]), style.grace_dark, 1.0)
+	# Two small hourglasses (right): one running, one just turned.
+	_hourglass(canvas, Vector2(fr.x - 30.0, top_y - 9.0), 7.0, 0.0, fposmod(t / 600.0, 1.0))
+	_hourglass(canvas, Vector2(fr.x - 14.0, top_y - 9.0), 7.0, 0.0, fposmod(t / 900.0 + 0.5, 1.0))
+	if highlight == &"timeline":
+		var back_left := at(r.position) - Vector2(0, 34.0)
+		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
+		canvas.draw_polyline(PackedVector2Array([fl, fl - Vector2(0, 34.0), back_left, back_right,
+			fr - Vector2(0, 34.0), fr]), style.grace, 2.5)
 
 
 ## The Trainer: a broad figure in a red tunic with a headband and a scar,

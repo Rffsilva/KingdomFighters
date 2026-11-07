@@ -11,4 +11,4 @@ unit = &"troll_ulgrim"
 fight_script = ExtResource("2_fight")
 phase_lines = Array[String](["1. The Heave: stay off the marked slabs; a risen slab stops his rubble.", "2. The Walls Close: keep to the middle as the walls move, and cross the quake lines.", "3. The Slope: the floor tilts: walk against the drift, away from the gutter, off the boulder lanes.", "4. The Four Quarters: stand in a raised quarter; the sunk ones hurt. Watch the flip.", "5. The Mountain Stands: hit his Heart while it is open, before the walls close in."])
 down_line = "Ulgrim, the Mountain, is down. The mountain is still. His chest is open to you."
-music = &"boss_ulgrim"
+music = &"boss"

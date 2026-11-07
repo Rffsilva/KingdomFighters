@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/ossuun_crown.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/ossuun_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/ossuun_scales.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/ossuun_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/ossuun/ossuun_staff.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/ossuun/brood_call.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/ossuun/scale_hex.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/ossuun/ai.tres" id="10_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dragonkin_ossuun"
+display_name = "Wyrm-Priest Ossuun"
+category = 2
+description = "A priest of the old eggs. His clutch grows all fight: an egg left whole hatches into a wyrmling, and living wyrmlings feed his Barrier. Break the eggs early."
+health_percent = 2558
+damage_percent = 100
+speed_percent = 75
+size_percent = 160
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+ward_gain_per_second = 40
+ward_max = 500
+ward_unit = &"wyrmling"
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r")])
+ai = ExtResource("10_r")

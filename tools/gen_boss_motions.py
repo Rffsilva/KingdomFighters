@@ -68,6 +68,12 @@ MAP = {
     "ember_breath": "boss_breath", "drake_roar": "boss_roar", "ember_floor": "boss_stomp",
     "frost_breath": "boss_breath", "ice_shards": "boss_hurl", "winter_roar": "boss_roar", "frost_crystals": "boss_stomp",
     "fire_breath": "boss_breath", "tail_sweep": "boss_spin", "wing_gust": "boss_ring", "dragon_roar": "boss_roar", "dragonstorm": "boss_call",
+    # The Cinder Spine: Skaldrake, Emberquill, Ossuun, Vael, Aurelion
+    "skaldrake_light": "boss_jab", "skaldrake_medium": "boss_sweep", "skaldrake_heavy": "boss_leap", "gale_cry": "boss_roar",
+    "emberquill_light": "boss_jab", "emberquill_medium": "boss_sweep", "emberquill_heavy": "boss_smash", "ember_spit": "boss_hurl",
+    "ossuun_light": "boss_jab", "ossuun_medium": "boss_sweep", "ossuun_heavy": "boss_cast", "brood_call": "boss_call", "scale_hex": "boss_cast",
+    "vael_light": "boss_jab", "vael_medium": "boss_sweep", "vael_heavy": "boss_pound", "rime_shard": "boss_hurl", "glacial_stomp": "boss_stomp",
+    "aurelion_light": "boss_jab", "aurelion_medium": "boss_sweep", "aurelion_heavy": "boss_pound", "dawn_breath": "boss_breath", "skyfall_ring": "boss_ring",
     # Goblins
     "bomb_lob": "boss_lob", "bomb_line": "boss_lob", "chain_blast": "boss_spin",
     "gear_lob": "boss_lob", "net_shot": "boss_hurl", "wind_up": "boss_drum",
@@ -92,6 +98,33 @@ MAP = {
     "mazka_light": "boss_jab", "mazka_medium": "boss_sweep", "mazka_heavy": "boss_cast",
     "snaggle_light": "boss_jab", "snaggle_medium": "boss_sweep", "snaggle_heavy": "boss_leap",
     "skrabba_light": "boss_jab", "skrabba_medium": "boss_sweep", "skrabba_heavy": "boss_pound",
+    # The Barrowfields' four yard bosses: the Choir sings (wail, ring), Knell digs (stomp, lob), Marrow fences
+    # (charge, spin), the Cartographer draws (cast, ring)
+    "choir_light": "boss_jab", "choir_medium": "boss_sweep", "choir_heavy": "boss_wail",
+    "dirge": "boss_ring", "high_note": "boss_cast",
+    "knell_light": "boss_jab", "knell_medium": "boss_sweep", "knell_heavy": "boss_smash",
+    "toll": "boss_stomp", "grave_clod": "boss_lob",
+    "marrow_light": "boss_jab", "marrow_medium": "boss_sweep", "marrow_heavy": "boss_leap",
+    "marrow_lunge": "boss_charge", "flourish": "boss_spin",
+    "cartographer_light": "boss_jab", "cartographer_medium": "boss_sweep", "cartographer_heavy": "boss_smash",
+    "ink_blot": "boss_cast", "legend_sweep": "boss_ring",
+    "morwen_light": "boss_jab", "morwen_medium": "boss_sweep", "morwen_heavy": "boss_smash", "grave_wail": "boss_wail",
+    # The Ember Marches' four yard bosses and their god (docs/design/ember-marches.md): each moves its own way
+    "cinderwick_light": "boss_jab", "cinderwick_medium": "boss_sweep", "cinderwick_heavy": "boss_leap",
+    "brand": "boss_hurl", "interest": "boss_ring",
+    "brimstone_light": "boss_jab", "brimstone_medium": "boss_sweep", "brimstone_heavy": "boss_cast",
+    "magma_lob": "boss_lob", "pyre_ring": "boss_ring",
+    "magistrate_light": "boss_jab", "magistrate_medium": "boss_sweep", "magistrate_heavy": "boss_smash",
+    "sentence": "boss_cast", "contempt": "boss_stomp",
+    "axel_light": "boss_jab", "axel_medium": "boss_spin", "axel_heavy": "boss_smash",
+    "sparks": "boss_stomp", "slag_lob": "boss_lob",
+    "zul_light": "boss_jab", "zul_medium": "boss_sweep", "zul_heavy": "boss_pound", "crown_fire": "boss_cast",
+    # The Bloodfields: the four orc yard bosses and Gor'Thak (no two move alike: a banner, a drum, twin blades, a berserker, a god)
+    "brakka_light": "boss_jab", "brakka_medium": "boss_sweep", "brakka_heavy": "boss_smash", "rally_cry": "boss_roar", "standard_stomp": "boss_stomp",
+    "urzha_light": "boss_drum", "urzha_medium": "boss_sweep", "urzha_heavy": "boss_smash", "skull_bolt": "boss_cast", "drum_beat": "boss_drum",
+    "gorrek_light": "boss_jab", "gorrek_medium": "boss_spin", "gorrek_heavy": "boss_smash", "bladestorm": "boss_spin",
+    "hakka_light": "boss_sweep", "hakka_medium": "boss_spin", "hakka_heavy": "boss_leap", "axe_toss": "boss_hurl",
+    "gorthak_light": "boss_jab", "gorthak_medium": "boss_sweep", "gorthak_heavy": "boss_pound", "bloodfire": "boss_breath", "maw_roar": "boss_roar",
     # Trolls of the Deepmoss and Ulgrim (tools/gen_troll_lands.py)
     "boulderchin_heavy": "boss_smash",
     "boulderchin_light": "boss_jab",

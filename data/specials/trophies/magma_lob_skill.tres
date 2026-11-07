@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_mnahw"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_awosi"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="3_v2ib0"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_6rbyi"]
+
+[sub_resource type="Resource" id="Resource_fqgjo"]
+script = ExtResource("2_awosi")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_lgeuy"]
+script = ExtResource("3_v2ib0")
+hit_back_speed = 0
+hit_back_fuse = 0
+speed = 220
+lifetime = 35
+radius = 16
+spawn_distance = 50
+burst_radius = 96
+
+[resource]
+script = ExtResource("4_6rbyi")
+id = &"magma_lob_skill"
+display_name = "Magma Lob"
+description = "Lobs a blob of magma: it bursts."
+startup = 15
+active = 4
+recovery = 21
+stamina_cost = 12
+damage = 11
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_fqgjo")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_lgeuy")
+hit_status = ExtResource("1_mnahw")
+trophy = true

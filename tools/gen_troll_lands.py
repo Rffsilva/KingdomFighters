@@ -273,13 +273,13 @@ boss_script = ExtResource("3_boss")
 unit_prefix = "troll_"
 gate_name = "Mountain Gate"
 dungeon_name = "Troll Caverns"
-folk = false
+civilians = false
 boss_camps = Array[StringName]([&"mossback", &"boulderchin", &"greasetooth", &"stalagmaw"])
 boss_music = {{
-&"mossback": &"boss_mossback",
-&"boulderchin": &"boss_boulderchin",
-&"greasetooth": &"boss_greasetooth",
-&"stalagmaw": &"boss_stalagmaw"
+&"mossback": &"boss",
+&"boulderchin": &"boss",
+&"greasetooth": &"boss",
+&"stalagmaw": &"boss"
 }}
 {pal}''')
     write("data/world/regions/ulgrim_arena.tres", f'''[gd_resource type="Resource" script_class="WorldRegion" format=3]
@@ -301,11 +301,11 @@ boss_radius = 1400
 spawn_px = 3000
 despawn_px = 6000
 fighter_camp = &""
-music = &"boss_ulgrim"
+music = &"boss"
 unit_prefix = "troll_"
 gate_name = "Mountain Gate"
 dungeon_name = "Troll Caverns"
-folk = false
+civilians = false
 god = ExtResource("2_god")
 {pal}''')
     write("data/world/gods/ulgrim.tres", '''[gd_resource type="Resource" script_class="UlgrimGod" format=3]
@@ -321,7 +321,7 @@ unit = &"troll_ulgrim"
 fight_script = ExtResource("2_fight")
 phase_lines = Array[String](["1. The Heave: stay off the marked slabs; a risen slab stops his rubble.", "2. The Walls Close: keep to the middle as the walls move, and cross the quake lines.", "3. The Slope: the floor tilts: walk against the drift, away from the gutter, off the boulder lanes.", "4. The Four Quarters: stand in a raised quarter; the sunk ones hurt. Watch the flip.", "5. The Mountain Stands: hit his Heart while it is open, before the walls close in."])
 down_line = "Ulgrim, the Mountain, is down. The mountain is still. His chest is open to you."
-music = &"boss_ulgrim"
+music = &"boss"
 ''')
 
 

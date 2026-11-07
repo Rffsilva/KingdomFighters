@@ -1,6 +1,6 @@
 # Open World (proposal, 2026-11-05)
 
-Status: **Proposed; build order stages 1 and 2 built 2026-11-05 for the Scrapmoor (solo, see [goblin-lands.md](goblin-lands.md) section 8); the rest is not built.** Ricardo asked for a design proposal ("Make a design proposal for the open world"). The courtyard's south wall already has a shut **Open World gate** (built 2026-11-04, `CourtyardLayout.open_world_open`, see [todo.md](../todo.md)). The first region is designed in [goblin-lands.md](goblin-lands.md) (the Scrapmoor and its god Skrabba). Updated 2026-11-05 with the field bosses, braziers and gods (section 7b). Everything below is Claude's suggestion; the decisions that are Ricardo's are at the end.
+Status: **Proposed; build order stages 1 and 2 built 2026-11-05 for the Scrapmoor (solo, see [goblin-lands.md](goblin-lands.md) section 8); the dragonkin region (Cinder Spine and Sky Roost, [dragonkin-lands.md](dragonkin-lands.md)) was built 2026-11-07; the rest is not built.** Ricardo asked for a design proposal ("Make a design proposal for the open world"). The courtyard's south wall already has a shut **Open World gate** (built 2026-11-04, `CourtyardLayout.open_world_open`, see [todo.md](../todo.md)). The first region is designed in [goblin-lands.md](goblin-lands.md) (the Scrapmoor and its god Skrabba). Updated 2026-11-05 with the field bosses, braziers and gods (section 7b). Everything below is Claude's suggestion; the decisions that are Ricardo's are at the end.
 
 ## 1. The idea in one paragraph
 
@@ -94,6 +94,7 @@ Ricardo: "4 new bosses per each race. Once you kill all 4 you get access to a sp
 - **God arena**: a separate zone (its own seeded map, no camps, no patrols) holding one god. Same sim rules as a zone, so the perf cap is easy: god, a few summons at a time, up to 4 players.
 - **Progress is per character** (like `dungeon_floors`): the braziers lit are a small set on the sheet (`world_bosses`: ids killed). In a party, a boss kill lights the brazier for every character present at the death (so a friend who joins late is not locked out of what the party did, and nobody has to repeat bosses to bring others). The portal opens for each character with all 4.
 - **A boss can be fought again** after it dies (it returns on the next expedition; camps reset too), so the braziers are a record, not a one-off chance. The god also repeats.
+  - **As built (2026-11-05 to 07):** camps, patrols, chests and bounties are new each outing, but a beaten field boss stays beaten (its yard quiet, its chest opened, its brazier lit) until the **Timeline Manager** (built 2026-11-07, Ricardo) rewinds it: a courtyard NPC west of the Open World gate whose hourglass rewinds one boss's yard and whose great clock rewinds a whole region (every boss stands again and the gate of the braziers shuts). Free (Proposed); quest counters and the god's flag are kept. `WorldTimeline` (rules), `TimelineManager` (his page), `tests/test_timeline.gd`.
 - **Zero config**: nothing to set. The braziers explain themselves; a Tips line (once) says "Four flames open the gate".
 
 ### The 24 field bosses (sketches, each signature mechanic still to be checked against all 42 bosses)
@@ -153,7 +154,7 @@ Per [dependency-map.md](../dependency-map.md) (re-read at build time): the `open
 
 ## 9. Build order (if approved)
 
-Each stage is a playable PR. The field bosses and gods are content stages on top (7 below).
+Each stage is a playable PR. (2026-11-07: the orcs' region, field bosses and god are built, see [orc-lands.md](orc-lands.md); the shared plumbing is `GodFight`, `WorldRun.ALL` and `WorldRegion.boss_script`, and the skill `create-world-region` is the checklist for each next race.) The field bosses and gods are content stages on top (7 below).
 
 1. **Zone slice (solo, Crypt lands only):** `WorldRegion`, `WorldGenerator`, a `world.gd` scene on the dungeon's live floor, outpost, 4 camps, proximity spawn and despawn, camp chests, the gate opening it. Tests: `tests/test_world_generator.gd` (same seed same map, every POI reachable, no camp inside a wall), `tests/test_world_run.gd`.
 2. Landmarks, patrols, Race Fighter camps, wandering event, bounties.

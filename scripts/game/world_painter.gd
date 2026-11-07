@@ -64,6 +64,7 @@ var runner: WorldRunner
 var alive: RefCounted
 ## Landmarks and camps the party has seen (the minimap shows them).
 var tick_now := 0
+var orcs := OrcYards.new(self)
 
 
 func _init(world: WorldMap, arena_view: ArenaView, game_sim: CombatSim, world_runner: WorldRunner) -> void:
@@ -534,6 +535,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 				if i < 13:
 					var q := s + Vector2(cos(TAU * (i + 1) / 14.0) * 120.0, sin(TAU * (i + 1) / 14.0) * 120.0 * ArenaView.Y_SCALE)
 					canvas.draw_line(p + Vector2(0, -18), q + Vector2(0, -18), c(&"wood"), 3.0)
+		&"egg_clutch", &"scale_pile", &"rune_stone", &"ice_spire":
+			DragonkinPainter.decor(self, canvas, kind, s, seed_v)
 		&"banner":
 			canvas.draw_line(s, s + Vector2(0, -92), c(&"wood_dark"), 4.0)
 			_flag(canvas, s + Vector2(0, -92), seed_v, c(&"pennant_a") if seed_v % 2 == 0 else c(&"pennant_b"))
@@ -580,6 +583,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 			_ellipse(canvas, s + Vector2(20, -2), 12.0, 12.0, c(&"wood_dark"))
 			if seed_v % 3 == 0:
 				_poly(canvas, [s + Vector2(-30, -26), s + Vector2(0, -50), s + Vector2(30, -26)], c(&"hide"))
+		_:
+			BarrowPainter.decor(self, canvas, kind, s, seed_v)
 
 
 ## A flag on a pole's tip flapping in the wind.
@@ -718,7 +723,9 @@ func _spring_rock(canvas: CanvasItem, s: Vector2, k: int, back: bool) -> void:
 
 func _flame_color(boss: StringName) -> Color:
 	return c({&"snaggle": &"flame_red", &"fenwick": &"flame_orange", &"gutrot": &"flame_green",
-		&"mazka": &"flame_blue"}.get(boss, &"fire"))
+		&"mazka": &"flame_blue", &"cinderwick": &"flame_red", &"brimstone": &"flame_orange",
+		&"magistrate": &"flame_green", &"axel": &"flame_blue", &"brakka": &"flame_orange", &"urzha": &"flame_blue",
+		&"gorrek": &"flame_green", &"hakka": &"flame_red"}.get(boss, &"fire"))
 
 
 ## A brazier at the outpost: cold iron until its boss falls, then a flame in the boss's color.
@@ -757,11 +764,32 @@ func _draw_yards(canvas: CanvasItem) -> void:
 		var field: FieldBoss = runner.camps[k].field
 		if field == null:
 			continue
+		if EmberPainter.is_ember(field):
+			EmberPainter.draw_floor(self, canvas, field, float(camp.radius))
+			continue
 		if field is SkrabbaFight:
 			_draw_god_floor(canvas, field)
 			continue
 		if field is UlgrimFight:
 			TrollView.floor_god(self, canvas, field)
+			continue
+		if field is BarrowBoss:
+			BarrowPainter.ground(self, canvas, field)
+			continue
+		if field is MorwenFight:
+			BarrowPainter.god_ground(self, canvas, field, sim)
+			continue
+		if field is GorthakFight:
+			orcs.god_floor(canvas, field, sim)
+			continue
+		if field is OrcBoss:
+			orcs.yard_floor(canvas, field, camp)
+		continue
+		if field is AurelionFight:
+			DragonkinPainter.god_floor(self, canvas, field)
+			continue
+		if field is DragonkinBoss:
+			DragonkinPainter.yard_floor(self, canvas, field, camp)
 			continue
 		canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, float(camp.radius), 0.0, TAU, 48, Color(c(&"ink"), 0.35), 4.0)
@@ -801,6 +829,9 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 	var field: FieldBoss = run.field
 	if field == null or run.state != WorldRunner.Camp.SPAWNED:
 		return
+	if EmberPainter.is_ember(field):
+		EmberPainter.draw_air(self, canvas, field)
+		return
 	if field is SkrabbaFight:
 		_draw_god_air(canvas, field)
 		return
@@ -809,6 +840,23 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 		return
 	if field is TrollBoss:
 		TrollView.air_boss(self, canvas, field)
+	if field is BarrowBoss:
+		BarrowPainter.air(self, canvas, field, sim)
+		return
+	if field is MorwenFight:
+		BarrowPainter.god_air(self, canvas, field, sim)
+		return
+	if field is GorthakFight:
+		orcs.god_air(canvas, field)
+		return
+	if field is OrcBoss:
+		orcs.yard_air(canvas, field)
+	return
+	if field is AurelionFight:
+		DragonkinPainter.god_air(self, canvas, field)
+		return
+	if field is DragonkinBoss:
+		DragonkinPainter.yard_air(self, canvas, field, map.camps[k])
 		return
 	if field.id == &"snaggle" and field.phase == &"burrowed":
 		var s := at(Vector2(field.hump))

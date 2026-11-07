@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_owd74"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_f2lxk"]
+
+[sub_resource type="Resource" id="Resource_44cx7"]
+script = ExtResource("1_owd74")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_f2lxk")
+id = &"bladestorm_skill"
+display_name = "Bladestorm"
+description = "Spins both cleavers: a ring of steel."
+startup = 16
+active = 8
+recovery = 20
+stamina_cost = 12
+damage = 9
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 14
+area_radius = 110
+own_scaling = SubResource("Resource_44cx7")
+is_special = true
+mana_cost = 35
+trophy = true
+push_distance = 70
+push_frames = 10

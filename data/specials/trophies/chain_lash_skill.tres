@@ -33,5 +33,5 @@ is_special = true
 mana_cost = 35
 hit_status = ExtResource("1_uqs81")
 trophy = true
-push_distance = 40
+push_distance = -170
 push_frames = 8

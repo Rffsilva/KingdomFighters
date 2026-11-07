@@ -26,7 +26,6 @@ const CAMERA_FOLLOW := 0.15
 const MESSAGE_TICKS := 150
 ## Ticks of lying down before the party stands up at the outpost.
 ## Shorter names than a boss unit's, for the messages.
-const SHORT_NAMES := {&"fenwick": "Old Fenwick", &"gutrot": "Gutrot the Cart Baron"}
 const BOARD_TICKS := 420
 const FALL_TICKS := WorldGame.FALL_TICKS
 ## Ticks after a use before the next counts, and after the scene opens.
@@ -108,6 +107,11 @@ func _ready() -> void:
 		run = WorldRun.current if WorldRun.current != null else WorldRun.go(character)
 	WorldRun.current = null
 	SoundPlayer.music(run.region.music)
+	if run.region.god != null:
+		# The god is awake from the first tick: its own track, when it has one.
+		var god_track: StringName = run.region.boss_music.get(StringName(String(run.region.god.unit).trim_prefix(run.region.unit_prefix)), &"")
+		if god_track != &"" and ResourceLoader.exists("res://audio/music/%s.ogg" % god_track):
+			SoundPlayer.music(god_track)
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.tips.enabled = true
@@ -170,6 +174,7 @@ func build() -> void:
 	view.hud_fighter = me
 	view.bounds = map.bounds()
 	view.live_floor = painter.draw_floor
+	view.scene_hides = func(f: FighterState) -> bool: return DragonkinPainter.hides(painter, f)
 	view.props = painter.props()
 	view.center_on(sim.fighters[me].pos)
 	view.clear_popups()
@@ -229,6 +234,12 @@ func _read_events(list: Array = runner.events) -> void:
 		if e.has("say"):
 			# A mechanic that tells the party what it did (the orcs' bosses): the sim writes the line.
 			_say(e.say)
+		if e.has("music"):
+			# A boss's own music (WorldRegion.boss_music, AurelionGod.phase_music): the first track that exists.
+			for track in e.music:
+				if ResourceLoader.exists("res://audio/music/%s.ogg" % track):
+					SoundPlayer.music(track)
+					break
 		match e.type:
 			"camp_woke":
 				var spots: Array[Vector2] = []
@@ -236,13 +247,18 @@ func _read_events(list: Array = runner.events) -> void:
 					spots.append(Vector2(sim.fighters[s].pos / CombatSim.UNITS_PER_PX))
 				alive.camp_woke(e.camp, spots)
 				SoundPlayer.sfx(&"jingle_fight")
+				var camp_track: StringName = map.region.boss_music.get(map.camps[e.camp].get("boss", &""), &"")
+				if camp_track != &"":
+					SoundPlayer.music(camp_track)
 				_say("%s wakes" % _camp_name(map.camps[e.camp]))
-				_boss_music(e.camp, true)
-			"camp_reset":
-				_boss_music(e.camp, false)
-			"camp_cleared":
-				_boss_music(e.camp, false)
-				SoundPlayer.sfx(&"jingle_round_win")
+				_boss_music(map.camps[e.camp])
+			"camp_cleared", "camp_reset":
+				if e.type == "camp_cleared":
+					SoundPlayer.sfx(&"jingle_round_win")
+				if map.camps[e.camp].has("boss") and not map.arena:
+					SoundPlayer.music(run.region.music)
+				if e.type == "camp_reset":
+					continue
 				var chest_tip := Tips.take(&"world_chest")
 				_say("Camp cleared. Its chest is ready." if chest_tip == "" else chest_tip)
 			"boss_beaten":
@@ -279,6 +295,8 @@ func _read_events(list: Array = runner.events) -> void:
 			"phase_start":
 				SoundPlayer.sfx(&"jingle_fight")
 				_say(map.region.god.phase_lines[e.phase - 1])
+				if map.region.god.phase_music.size() >= e.phase:
+					SoundPlayer.music(map.region.god.phase_music[e.phase - 1])
 			"checkpoint":
 				_say("The whole party fell. Phase %d starts again. Retries left: %d." % [e.phase, e.retries])
 			"cart_eaten":
@@ -302,12 +320,23 @@ func _read_events(list: Array = runner.events) -> void:
 				pass
 
 
+## The boss's own track while its yard is awake, when the region names one and the file exists.
+func _boss_music(camp: Dictionary) -> void:
+	if not camp.has("boss"):
+		return
+	var track: StringName = map.region.boss_music.get(camp.boss, &"")
+	if track != &"" and ResourceLoader.exists("res://audio/music/%s.ogg" % track):
+		SoundPlayer.music(track)
+
+
 func _say(text: String) -> void:
 	message = text
 	message_ticks = MESSAGE_TICKS
 
 
-static func _purpose_name(purpose: StringName) -> String:
+func _purpose_name(purpose: StringName) -> String:
+	if map.region.purpose_names.has(purpose):
+		return map.region.purpose_names[purpose]
 	return {&"cook": "The cook", &"gambling": "The gambling den", &"smithy": "The scrap smithy",
 		&"bomb_shed": "The bomb shed", &"pig_pen": "The pig pen", &"stew_pit": "The stew pit",
 		&"toll_bridge": "The toll bridge", &"quarry": "The quarry", &"moss_farm": "The moss farm", &"bone_den": "The bone den"}.get(purpose, "A")
@@ -322,6 +351,7 @@ func _camp_name(camp: Dictionary) -> String:
 
 ## A field boss fell: remember it on the character at once (a fall later does not undo it) and light its brazier.
 func _boss_beaten(id: StringName) -> void:
+	SoundPlayer.music(map.region.music)
 	character.note_quest(WorldRun.boss_flag(id))
 	if map.arena:
 		# The god: the "Hoard Breaker" flag is kept; the message comes with `god_beaten`.
@@ -472,25 +502,9 @@ func _dungeon_index() -> int:
 	return 0
 
 
-## A boss's yard plays the boss's own track once it wakes (region `boss_music`), the zone's music otherwise.
-func _boss_music(camp_index: int, waking: bool) -> void:
-	var camp: Dictionary = map.camps[camp_index]
-	if not camp.has("boss") or map.region.boss_music.is_empty():
-		return
-	var track: StringName = map.region.music
-	if waking:
-		track = map.region.boss_music.get(camp.boss, &"boss")
-		if not ResourceLoader.exists("res://audio/music/%s.ogg" % track):
-			track = &"boss"
-	SoundPlayer.music(track)
-
-
 ## A boss's name for the messages.
 func _boss_name(id: StringName) -> String:
-	if SHORT_NAMES.has(id):
-		return SHORT_NAMES[id]
-	var unit = load("res://data/units/%s%s.tres" % [map.region.unit_prefix, id])
-	return unit.display_name if unit != null else String(id)
+	return WorldRun.boss_name(map.region, id)
 
 
 ## The Crypt's mouth: the outing is banked as if you left, and the first open floor of the Crypt starts for this
@@ -568,6 +582,9 @@ func _board() -> void:
 
 ## Through the Hoard Gate: the outing is banked and the arena of the goblins' god opens.
 func _enter_god() -> void:
+	if map.region.arena == null:
+		_say("The %s is sealed. What waits beyond is not yet awake." % map.region.gate_name)
+		return
 	if online != null:
 		# The party walks out together and stands at the gate again: the next press goes to Skrabba's arena.
 		OnlineOuting.want_arena = true

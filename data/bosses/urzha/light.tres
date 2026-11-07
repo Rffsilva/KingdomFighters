@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"urzha_light"
+display_name = "Stick Rap"
+kind = 0
+startup = 22
+active = 3
+recovery = 28
+stamina_cost = 0
+damage_percent = 80
+hitstun = 30
+blockstun = 14
+poise = 1
+hitstop = 14
+reach = 90
+half_width = 58
+push_distance = 30
+push_frames = 8
+telegraphed = true

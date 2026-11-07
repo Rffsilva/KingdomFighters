@@ -97,6 +97,7 @@ var _loot_queue: Array[Dictionary] = []
 var blacksmith: Blacksmith
 var helper: Helper
 var weapon_master: WeaponMaster
+var timeline: TimelineManager
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels wait (mouse and touch).
 var trainer_button: Button
@@ -202,6 +203,10 @@ func _ready() -> void:
 	weapon_master.closed.connect(_on_weapon_master_closed)
 	weapon_master.changed.connect(func(): roster.save())
 	layer.add_child(weapon_master)
+	timeline = TimelineManager.new()
+	timeline.closed.connect(_on_timeline_closed)
+	timeline.changed.connect(func(): roster.save())
+	layer.add_child(timeline)
 	helper = Helper.new()
 	helper.closed.connect(_on_helper_closed)
 	helper.tour = tour_offered()
@@ -325,6 +330,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_wardrobe
 		&"weapon_master":
 			return LAYOUT.spawn_weapon_master
+		&"timeline":
+			return LAYOUT.spawn_timeline
 		&"book":
 			return LAYOUT.spawn_book
 		&"open_world":
@@ -435,7 +442,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open())
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open())
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -546,6 +553,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			weapon_master.open(character)
+		&"timeline":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			timeline.open(character)
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -793,6 +805,15 @@ func _on_helper_quests_changed() -> void:
 
 
 func _on_weapon_master_closed() -> void:
+	roster.save()
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## Back from the Timeline Manager: the rewinds are saved.
+func _on_timeline_closed() -> void:
 	roster.save()
 	get_tree().paused = false
 	bindings.poll()
@@ -1243,6 +1264,8 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Helper"
 		&"weapon_master":
 			return "Speak to the Weapon Master"
+		&"timeline":
+			return "Speak to the Timeline Manager"
 		&"open_world":
 			return "The Open World gate: coming soon" if not LAYOUT.open_world_open else "Take the road out"
 		&"duel0", &"duel1", &"pit0", &"pit1":

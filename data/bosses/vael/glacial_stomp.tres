@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"glacial_stomp"
+display_name = "Glacial Stomp"
+description = "Stamps the ice: a ring of frost."
+kind = 0
+startup = 62
+active = 6
+recovery = 48
+damage = 36
+hitstun = 30
+blockstun = 14
+poise = 3
+hitstop = 14
+area_radius = 140
+push_distance = 70
+push_frames = 10
+is_special = true
+mana_cost = 0
+telegraphed = true
+hit_status = ExtResource("2_r")

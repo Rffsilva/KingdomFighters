@@ -19,6 +19,8 @@ extends Resource
 	"3. Many Hands: break the hands and their patterns stop.",
 	"4. The Hoard: break the glinting plate. Coins make you Shiny.",
 	"5. The Heart of the Heap: stay in the ring of light while she sings."]
+## The track each phase plays as it starts (empty keeps the arena's music).
+@export var phase_music: Array[StringName] = []
 @export var down_line := "Skrabba, the Hoard Mother, is down. The goblins stop cheering. Her chest is open to you."
 @export var target_seconds := 720
 @export var target_seconds_solo := 900

@@ -77,6 +77,9 @@ func _add(kind: StringName, pos: Vector2, extra := {}) -> void:
 
 
 func _make_things() -> void:
+	if map.region.theme != &"crypt":
+		# The other regions have their own life (the Cinder Spine's: embers, ash and wings passing over, `_weather`).
+		return
 	for i in 36:
 		var p := _spot_on([&"water", &"reeds", &"mud"])
 		if p.is_finite():
@@ -96,6 +99,8 @@ func _make_things() -> void:
 		var p := _spot_on([&"moss"])
 		if p.is_finite():
 			_add(&"chicken", p)
+	if not map.region.civilians:
+		return
 	for camp in map.camps:
 		var tent := _tent_of(camp.id)
 		var center: Vector2i = camp.center
@@ -116,8 +121,6 @@ func _make_things() -> void:
 				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
 	# The outpost's edge: children chasing a hoop, a washer at a tub, a drummer.
 	var o := Vector2(map.outpost)
-	if not map.region.folk:
-		return
 	_add(&"goblin", o + Vector2(-250, 120), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true})
 	_add(&"goblin", o + Vector2(-230, 140), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true, "lag": 40})
 	_add(&"goblin", o + Vector2(260, 100), {"job": &"wash", "hide": o + Vector2(320, 40)})
@@ -430,6 +433,8 @@ func _weather(canvas: CanvasItem, p: RefCounted) -> void:
 			var blink := 0.5 + 0.5 * sin(frame * 0.05 + i * 1.7)
 			canvas.draw_circle(pos, 6.0, Color(p.c(&"firefly"), 0.12 * blink * glow))
 			canvas.draw_circle(pos, 1.8, Color(p.c(&"firefly"), 0.9 * blink * glow))
+	if map.region.theme == &"dragons_roost":
+		DragonkinPainter.sky_life(canvas, p, frame, map.seed_value, reduced)
 	if rainy:
 		for i in 60:
 			var x := fmod(i * 97.0 + frame * 6.0, 1340.0) - 30.0

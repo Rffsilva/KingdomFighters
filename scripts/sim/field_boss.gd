@@ -112,6 +112,16 @@ func _init(run: WorldRunner, camp_index: int, boss_slot: int) -> void:
 			_light_fires()
 
 
+## Whether the yard is won now that the boss is down (Gorrek's twin must fall too), and whether the fall of `slot`
+## is held back from the count (it may still get up).
+func yard_won() -> bool:
+	return true
+
+
+func holds(_slot: int) -> bool:
+	return false
+
+
 func _boss() -> FighterState:
 	return sim.fighters[boss]
 

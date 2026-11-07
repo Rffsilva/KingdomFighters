@@ -133,8 +133,9 @@ def sfx_row(name, x, rate):
     sub = float(spec[freqs < 100].sum() / total)
     body = float(spec[(freqs >= 120) & (freqs < 600)].sum() / total)
     high = float(spec[freqs >= 2500].sum() / total)
-    # Envelope in 2 ms windows for the attack.
-    w = max(1, int(rate * 0.002))
+    # Envelope in 6 ms windows for the attack: long enough to hold a whole
+    # cycle of a low body (a 2 ms window rode the waveform's own crests).
+    w = max(1, int(rate * 0.006))
     env = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, mode="same"))
     attack_ms = float(np.argmax(env >= 0.9 * env.max()) / rate * 1000.0)
     # Pitch in 40 ms frames, kept where loud and tonal.
@@ -220,12 +221,15 @@ def _keys(music_lib):
     """Each track's tonic and mode from music_lib's docstring table."""
     import re
     keys = {}
-    for m in re.finditer(r"^\s+(\w+)\s+([A-G][#b]?) (major|minor|mixolydian|dorian|phrygian|lydian)",
+    for m in re.finditer(r"^\s+(\w+)\s+([A-G][#b]?) (major|minor|mixolydian|dorian|phrygian_dom|phrygian|lydian|aeolian|harmonic|locrian)\b",
                          music_lib.__doc__, re.M):
         name, tonic, mode = m.groups()
         pc = _PITCH[tonic[0]] + (1 if tonic[1:] == "#" else -1 if tonic[1:] == "b" else 0)
         keys[name] = (tonic, mode, pc % 12)
     return keys
+
+
+BED_VOICES = ("drone", "bowed_metal", "choir", "pad", "sub_bass", "bass", "toll", "timpani", "taiko", "trem", "organ", "spiccato", "riser")
 
 
 def music_rows():
@@ -239,7 +243,9 @@ def music_rows():
             held = sum(st for _, st, f, _ in ch.events if f and f > 0)
             if notes:
                 chans.append((float(np.median(notes)), notes, getattr(ch.inst, "__name__", "voice"), ch.gain * held))
-        melodic = [c for c in chans if c[0] >= 64]
+        # The melody parts: not a pad, drone, bell toll or bass (the dark
+        # leads sit low, E3 to E4, so pitch alone can't tell them apart).
+        melodic = [c for c in chans if c[0] >= 64 or (c[0] >= 45 and not any(b in c[2] for b in BED_VOICES))]
         # The lead: the melodic part with the most sound (gain times time held;
         # doublings an octave up are quieter, arpeggios are short notes).
         lead = max(melodic, key=lambda c: c[3]) if melodic else (0.0, [], "", 0)
@@ -269,7 +275,7 @@ def music_rows():
             flags.append("BRIGHTKEY")
         if lead_med > LEAD_MIDI_MAX:
             flags.append("SHRILL")
-        if any(any(b in v for b in BRIGHT_VOICES) for v in lead_voices):
+        if any(v in BRIGHT_VOICES for v in lead_voices):
             flags.append("BRIGHTLEAD")
         row["flags"] = flags
         rows.append(row)

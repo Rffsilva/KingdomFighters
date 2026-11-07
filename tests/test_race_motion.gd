@@ -15,6 +15,21 @@ func _initialize() -> void:
 		if not ok:
 			print("FAIL ", look.race_id, " motion numbers out of range")
 			failures += 1
+	# Body language and effects (view only).
+	for look in LOOKS.looks:
+		var arms_ok: bool = look.rest_arms.length() <= 1.0 and look.arm_swing_scale > 0.0 and look.arm_swing_scale <= 2.0 \
+			and look.windup_arm_scale >= 1.0 and look.windup_arm_scale <= 1.8
+		var fx_ok: bool = look.motes in ["", "embers", "bone_dust", "breath"] and look.footfall_dust >= 0.0 \
+			and look.footfall_dust <= 2.0 and look.footfall_shake >= 0.0 and look.footfall_shake <= 4.0 \
+			and look.heat_glow >= 0.0 and look.heat_glow <= 0.5 and (look.motes == "" or look.mote_color.a > 0.0)
+		if not arms_ok or not fx_ok:
+			print("FAIL ", look.race_id, " body language or effect numbers out of range")
+			failures += 1
+	# Every race has something of its own beyond its colors: a carriage, an effect or both.
+	for look in LOOKS.looks:
+		if look.rest_arms == Vector3.ZERO and look.motes == "" and look.footfall_dust == 0.0:
+			print("FAIL ", look.race_id, " has no body language or effect of its own")
+			failures += 1
 	# No two races share the same motion (a goblin must not stomp like a troll).
 	var seen := {}
 	for look in LOOKS.looks:

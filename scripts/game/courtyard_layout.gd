@@ -125,6 +125,15 @@ extends Resource
 ## walls don't list it).
 @export var weapon_master := Rect2i(230, 110, 70, 24)
 
+## The Timeline Manager's counter (2026-11-07; he stands behind it, to the
+## north), on the grass west of the Open World gate's apron: rewinds the Open
+## World's boss yards (timeline_manager.gd, WorldTimeline). Solid, like the
+## Blacksmith's.
+@export var timeline := Rect2i(-420, 560, 96, 36)
+## The great clock behind his counter's west end: a tall case clock whose
+## hands run backward. Solid, art only.
+@export var timeline_clock := Rect2i(-416, 528, 26, 18)
+
 ## The Wardrobe (2026-10-28), against the keep's wall between the Duel Pit's
 ## and the Dungeon's gates: opens the Characters screen to pick, edit or
 ## create a character (wardrobe in characters_screen.gd). Not solid, like the
@@ -239,6 +248,7 @@ const DRESSING_FOOTPRINTS := {
 @export var spawn_weapon_master := Vector2i(265, 160)
 @export var spawn_book := Vector2i(-100, -165)
 @export var spawn_open_world := Vector2i(-60, 740)
+@export var spawn_timeline := Vector2i(-372, 626)
 
 
 ## The x of the middle of each yard's door, west to east, with the id of the
@@ -286,6 +296,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"weapon_master", "name": "Weapon Master", "area": weapon_master.grow(reach / 2)},
 		{"id": &"book", "name": "Skill book", "area": book.grow(reach / 2)},
 		{"id": &"open_world", "name": "Open World gate", "area": open_world_spot},
+		{"id": &"timeline", "name": "Timeline Manager", "area": timeline.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
@@ -441,7 +452,7 @@ func open_world_walls() -> Array[Rect2i]:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [stands, armory, blacksmith, kingdom_bank, trainer, well, forge,
+	var out: Array[Rect2i] = [stands, armory, blacksmith, timeline, timeline_clock, kingdom_bank, trainer, well, forge,
 		east_wall(), south_wall(), hall_north(), keep_west(), keep_east(), gatekeeper, herald, arena_master, pit_marshal]
 	out.append_array(open_world_walls())
 	out.append_array(bastions)

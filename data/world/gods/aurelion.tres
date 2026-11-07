@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AurelionGod" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/aurelion_god.gd" id="1_god"]
+[ext_resource type="Script" path="res://scripts/sim/aurelion_fight.gd" id="2_fight"]
+
+[resource]
+script = ExtResource("1_god")
+id = &"aurelion"
+display_name = "Aurelion, the Sky-Father"
+unit = &"dragonkin_aurelion"
+fight_script = ExtResource("2_fight")
+target_seconds = 720
+target_seconds_solo = 900
+phase_lines = Array[String](["1. The Dive: watch the shadows on the ground; when he lands, hit him.", "2. The Storm: break the four storm rods; lightning arcs between the ones that stand.", "3. The Wing: fight the gale to break his six pinions, and keep off the rim.", "4. Brood and Beam: clear the wyrmlings and keep ahead of the sunbeam.", "5. The Last Sky: stand in the ring of light when meteors fall; hit him when he lands."])
+down_line = "Aurelion, the Sky-Father, is down. The sky goes quiet. His chest is open to you."
+phase_music = Array[StringName]([&"boss_dragonkin_wyrm", &"boss_dragonkin_ember", &"boss_dragonkin_wyrm", &"boss_dragonkin_frost", &"boss_dragonkin_ember"])

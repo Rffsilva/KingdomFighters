@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="1_0uses"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_w8bul"]
+[ext_resource type="Resource" path="res://data/bosses/choir/high_note_projectile.tres" id="3_p2d5b"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_bg7dt"]
+
+[sub_resource type="Resource" id="Resource_4r7td"]
+script = ExtResource("2_w8bul")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_bg7dt")
+id = &"high_note_skill"
+display_name = "High Note"
+description = "A shrill note down the line: it slows."
+startup = 13
+active = 4
+recovery = 20
+stamina_cost = 12
+damage = 8
+hitstun = 24
+blockstun = 12
+poise = 2
+hitstop = 12
+own_scaling = SubResource("Resource_4r7td")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_p2d5b")
+hit_status = ExtResource("1_0uses")
+trophy = true

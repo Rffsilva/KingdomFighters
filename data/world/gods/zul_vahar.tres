@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ZulGod" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/zul_god.gd" id="1_god"]
+[ext_resource type="Script" path="res://scripts/sim/zul_vahar_fight.gd" id="2_fight"]
+
+[resource]
+script = ExtResource("1_god")
+id = &"zul_vahar"
+display_name = "Zul'Vahar, the Ember Crown"
+unit = &"demon_zulvahar"
+fight_script = ExtResource("2_fight")
+phase_lines = Array[String](["Clause I: no dodging. Walk the gaps in the gavel lines, or parry.", "Clause II: the burning floor. Two hands of fire sweep the arena like a clock: dodge through them.", "Clause III: no healing. Collectors come for the weakest of you: break them first.", "Clause IV: the pylons feed him. Stand on a pylon to cut it while the others strike.", "Clause V: the final judgement. The court changes its rule every few seconds."])
+down_line = "Zul'Vahar, the Ember Crown, is down. The contract is void. His chest is open to you."

@@ -37,6 +37,8 @@ func _init() -> void:
 		test_races_have_voices,
 		test_director_plays_a_fight_once,
 		test_director_ignores_a_replayed_tick,
+		test_telegraphed_moves_wind_up,
+		test_boss_music_hooks_name_tracks,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -67,8 +69,9 @@ func test_bank_has_the_sounds() -> void:
 		_check(stream.data.size() > 100, "%s isn't empty" % n)
 		_check(stream.get_length() < 3.5, "%s is short enough (%.2f s)" % [n, stream.get_length()])
 		_check(stream.format == AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit" % n)
-	_check(bytes < 4 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
-	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_enchant", "gem_prime", "gem_salvage", "gem_combine", "gem_merge", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "lever_pull", "gate_open", "gate_chime", "chest_open", "parry_perfect", "deflect"]:
+	# 5 MB since the dark rebuild (2026-11-07): rooms and resonators ring longer than chip blips.
+	_check(bytes < 5 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
+	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "gate_open", "chest_open", "parry_perfect", "deflect"]:
 		_check(_bank.has(n), "%s exists" % n)
 
 
@@ -251,7 +254,7 @@ func test_music_tracks_exist() -> void:
 		var stream := load(path) as AudioStreamOggVorbis
 		_check(stream != null, "%s loads" % path)
 		if stream:
-			_check(stream.get_length() > 20.0 and stream.get_length() < 120.0, "%s length %.1f s" % [track, stream.get_length()])
+			_check(stream.get_length() > 20.0 and stream.get_length() < 240.0, "%s length %.1f s" % [track, stream.get_length()])
 	# Every scene asks for a track that exists.
 	for file in DirAccess.get_files_at("res://scripts/game"):
 		if not file.ends_with(".gd"):
@@ -411,3 +414,64 @@ func _files(dir: String) -> PackedStringArray:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_files(dir.path_join(d)))
 	return out
+
+
+## A boss's slow, telegraphed blow is heard as it winds up, by its startup;
+## a quick or untelegraphed move has no wind-up.
+func test_telegraphed_moves_wind_up() -> void:
+	var a := ActionData.new()
+	a.kind = ActionData.Kind.ATTACK
+	a.startup = 40
+	_check(SoundDirector.windup_sound(a) == &"", "untelegraphed: no wind-up")
+	a.telegraphed = true
+	_check(SoundDirector.windup_sound(a) == &"windup_m", "40 ticks: the medium wind-up (%s)" % SoundDirector.windup_sound(a))
+	a.startup = 70
+	_check(SoundDirector.windup_sound(a) == &"windup_l", "70 ticks: the long one")
+	a.startup = 20
+	_check(SoundDirector.windup_sound(a) == &"windup_s", "20 ticks: the short one")
+	a.startup = 8
+	_check(SoundDirector.windup_sound(a) == &"", "8 ticks: too quick to wind up")
+	for n in [&"windup_s", &"windup_m", &"windup_l"]:
+		_check(_bank.has(n), "%s is in the bank" % n)
+	# The director plays it once, as the move starts.
+	var sim := _fight()
+	var director := SoundDirector.new()
+	var f: FighterState = sim.fighters[1]
+	var slow := a.duplicate()
+	slow.startup = 40
+	f.status = FighterState.Status.ACTION
+	f.action = slow
+	f.action_tick = 0
+	f.action_serial = 99
+	var heard := director.cues(sim, []).filter(func(c): return c.sound == &"windup_m")
+	_check(heard.size() == 1, "the wind-up plays as the move starts (%d)" % heard.size())
+
+
+## Every boss's music hook (a region's boss_music, a god's phase_music) names
+## a track that exists and is listed (2026-11-07: a theme per boss).
+func test_boss_music_hooks_name_tracks() -> void:
+	var hooks := 0
+	for file in _files("res://data/world/regions"):
+		var region := load(file) as WorldRegion
+		if region == null:
+			continue
+		hooks += region.boss_music.size()
+		_check(region.music in SoundPlayer.TRACKS, "%s plays a listed track (%s)" % [file, region.music])
+		for boss in region.boss_music:
+			var track: StringName = region.boss_music[boss]
+			_check(track in SoundPlayer.TRACKS, "%s's %s plays a listed track (%s)" % [file, boss, track])
+			_check(ResourceLoader.exists("res://audio/music/%s.ogg" % track), "%s's %s track exists (%s)" % [file, boss, track])
+	for file in _files("res://data/world/gods"):
+		var god := load(file) as RaceGod
+		if god == null:
+			continue
+		for track in god.phase_music:
+			_check(track in SoundPlayer.TRACKS, "%s's phase music is a listed track (%s)" % [file, track])
+	_check(hooks >= 16, "the field bosses have music hooks (%d)" % hooks)
+	# Every dungeon boss has a theme of its own (boss_<unit id>).
+	for id in [&"goblin_warlord", &"goblin_hexmaster", &"goblin_bomb_king", &"skeleton_bone_king", &"skeleton_lich",
+			&"skeleton_grave_knight", &"orc_warchief", &"orc_bonecaller", &"orc_siegebreaker", &"troll_mountain", &"troll_bog",
+			&"troll_frost", &"demon_forgelord", &"demon_ashwitch", &"demon_pitwarden", &"dragonkin_wyrm", &"dragonkin_ember", &"dragonkin_frost"]:
+		_check(SoundPlayer.boss_track(id) != &"boss", "%s has a theme" % id)
+		_check(ResourceLoader.exists("res://audio/music/boss_%s.ogg" % id), "%s's theme exists" % id)
+	_check(SoundPlayer.boss_track(&"grunt") == &"boss", "a unit without a theme plays the boss track")

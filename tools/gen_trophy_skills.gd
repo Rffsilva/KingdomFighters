@@ -103,11 +103,22 @@ const RACES := [
 	{"race": "skeleton", "name": "Skeletons", "special": "bone_king/bone_toss", "super": "lich/grave_circle", "big": "grave_knight/dread_rend", "bosses": [
 		["skeleton_bone_king", "the Bone King", "bone_king/grave_slam", true],
 		["skeleton_lich", "the Lich", "lich/soul_orb", false],
-		["skeleton_grave_knight", "the Grave Knight", "grave_knight/shield_bash", false]]},
+		["skeleton_grave_knight", "the Grave Knight", "grave_knight/shield_bash", false],
+		["skeleton_choir", "the Hollow Choir", "choir/high_note", false],
+		["skeleton_knell", "Knell, the Gravedigger", "knell/toll", false],
+		["skeleton_marrow", "Sir Marrow-and-Wren", "marrow/lunge", false],
+		["skeleton_cartographer", "the Bone Cartographer", "cartographer/ink_blot", false],
+		["skeleton_morwen", "Morwen, the Hollow Queen", "morwen/grave_wail", false]]},
 	{"race": "orc", "name": "Orcs", "special": "warchief/savage_leap", "super": "siegebreaker/breaching_slam", "big": "bonecaller/ghost_wail", "bosses": [
 		["orc_warchief", "Throk the Warchief", "warchief/whirling_axes", true],
 		["orc_siegebreaker", "Grasha the Siegebreaker", "siegebreaker/ram_charge", false],
-		["orc_bonecaller", "Dukar the Bonecaller", "bonecaller/bone_volley", false]]},
+		["orc_bonecaller", "Dukar the Bonecaller", "bonecaller/bone_volley", false],
+		["orc_brakka", "Brakka the Standard-Bearer", "brakka/standard_stomp", false],
+		["orc_urzha", "Urzha the Drummer", "urzha/skull_bolt", false],
+		["orc_gorrek", "Gorrek", "gorrek/bladestorm", false],
+		["orc_twin", "Gorrek's Twin", "gorrek/heavy", false],
+		["orc_hakka", "Hakka", "hakka/axe_toss", false],
+		["orc_gorthak", "Gor'Thak, the Red Maw", "gorthak/bloodfire", false]]},
 	{"race": "troll", "name": "Trolls", "special": "mogrash/boulder_throw", "super": "frostgrim/frost_pound", "big": "murkgut/mire_pound", "bosses": [
 		["troll_mountain", "Mogrash", "mogrash/ground_pound", true],
 		["troll_bog", "Murkgut", "murkgut/bog_spit", false],
@@ -115,7 +126,12 @@ const RACES := [
 	{"race": "demon", "name": "Demons", "special": "forgelord/fire_wave", "super": "vexara/cinder_ring", "big": "malphas/hellfire_slam", "bosses": [
 		["demon_forgelord", "Azrakul the Forgelord", "forgelord/molten_slam", true],
 		["demon_ashwitch", "Vexara the Ashwitch", "vexara/ash_bolt", false],
-		["demon_pitwarden", "Malphas the Pit Warden", "malphas/chain_lash", false]]},
+		["demon_pitwarden", "Malphas the Pit Warden", "malphas/chain_lash", false],
+		["demon_cinderwick", "Cinderwick", "cinderwick/brand", false],
+		["demon_brimstone", "Lady Brimstone", "brimstone/magma_lob", false],
+		["demon_magistrate", "the Ashen Magistrate", "magistrate/sentence", false],
+		["demon_axel", "Forgeborn Axel", "axel/slag_lob", false],
+		["demon_zulvahar", "Zul'Vahar, the Ember Crown", "zulvahar/crown_fire", false]]},
 	{"race": "dragonkin", "name": "Dragonkin", "special": "wyrm/wing_gust", "super": "wyrm/tail_sweep", "big": "nyssara/frost_breath", "bosses": [
 		["dragonkin_wyrm", "Vyrathax", "wyrm/fire_breath", true],
 		["dragonkin_ember", "Skarn", "skarn/ember_breath", false],
