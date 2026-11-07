@@ -298,6 +298,8 @@ func rage_below_health_percent() -> int:
 
 ## Health regained per second, in percent of the maximum (a race's passive).
 func race_regen_percent() -> int:
+	if unit != null and not unit.race_regen:
+		return 0
 	return race.regen_percent_per_second if race else 0
 
 

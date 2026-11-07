@@ -84,6 +84,7 @@ func _test_map() -> void:
 	var unit: UnitData = load("res://data/units/skeleton_morwen.tres")
 	_check(unit.category == UnitData.Category.BOSS and unit.size_percent >= 300, "she is a giant Boss")
 	_check(unit.health_percent > 5000, "her Health is scaled for a long fight")
+	_check(ARENA.god.title == "Hollow-Crowned" and WorldRun.title_of(null) == "", "beating her earns a title")
 	var zone: WorldRegion = load("res://data/world/regions/barrowfields.tres")
 	_check(zone.arena == ARENA and WorldRun.ALL.has(ARENA), "the Hollow Gate leads to the arena")
 	_check(WorldRun.god_run(null, zone).region == ARENA, "a god run goes to the zone's arena")

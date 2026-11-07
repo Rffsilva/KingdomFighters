@@ -20,9 +20,23 @@ unit_prefix = "skeleton_"
 boss_script = ExtResource("2_boss")
 gate_name = "Hollow Gate"
 arena = ExtResource("3_arena")
+board_name = "Gravewatch bounty board"
 dungeon_name = "Graveyard"
+boss_names = {
+&"choir": "the Hollow Choir",
+&"knell": "Knell the Gravedigger",
+&"marrow": "Sir Marrow-and-Wren",
+&"cartographer": "the Bone Cartographer"
+}
 helper_units = Array[StringName]([&"open_grave"])
 boss_camps = Array[StringName]([&"choir", &"knell", &"marrow", &"cartographer"])
+purpose_names = {
+&"ossuary": "The ossuary",
+&"vigil": "The vigil",
+&"gallows": "The gallows",
+&"reliquary": "The reliquary",
+&"charnel": "The charnel pit"
+}
 boss_music = {
 &"choir": &"boss_choir",
 &"knell": &"boss_knell",

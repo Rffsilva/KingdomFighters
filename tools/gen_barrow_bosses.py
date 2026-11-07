@@ -168,9 +168,11 @@ def cartographer():
 
 
 # How much Health the god has so that the fight lasts its target for a solo player: seconds x an assumed damage a
-# second x 100 / the Health 100% of a skeleton gives at the region's top level. Proposed: tune with a bot sim.
+# second x 100 / the Health 100% of a skeleton gives at the region's top level. ASSUMED_DPS is the average of the bot sim
+# (tools/god_sim.gd region=hollow_arena, 2026-11-07: the level 10 Greatmaul bot dealt 30049 in 206 s, 146 a second over
+# the whole fight, no dodging). A player who dodges loses uptime.
 TARGET_SECONDS_SOLO = 900
-ASSUMED_DPS = 25
+ASSUMED_DPS = 140
 HEALTH_PER_100_PERCENT = 190
 
 

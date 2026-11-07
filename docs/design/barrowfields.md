@@ -39,7 +39,10 @@ The skeletons' god, forty feet of bone in a ring of hollow light (`skeleton_morw
 - **Music brief:** a requiem for a queen who will not stay dead. A slow choir and a pipe organ, a heartbeat drum, a tolling clock bell. One new voice joins at each rebirth (strings, then children's voices in the Veil, then rain-like glass, then everything at once with the clock bell doubling). Between phases the music falls to the heartbeat alone. Hook: `boss_morwen`.
 
 ## 5. Music hooks
-`WorldRegion.boss_music` names each boss's track (`boss_choir`, `boss_knell`, `boss_marrow`, `boss_cartographer`, `boss_morwen`). The sound thread composes them in the Dread style ([sound-bible](../../.claude/skills/sound-bible/SKILL.md)); until a track exists the zone's music plays.
+`WorldRegion.boss_music` names each boss's track (`boss_choir`, `boss_knell`, `boss_marrow`, `boss_cartographer`, `boss_morwen`). **All five tracks are built** (sound thread, #817 and #818; `audio/music/boss_choir.ogg` and the others, composed in `tools/audio/music_lib.py`). Left: the briefs' Health-driven changes (a voice more at each rebirth, the chant doubling under 35%) need music layers the game can switch.
 
-## 6. Not built yet
-Online for the Barrowfields beyond the shared plumbing, models of their own for the four (they wear borrowed Graveyard helms), their trophy Skills and quests, boss chests tuned, sounds of their own, gating by the Graveyard boss, Her models, sounds and trophy Skill (Morwen's fight itself is built).
+## 6. Camps, board and Health tuning (built 2026-11-07)
+The camps are called by their own names in the messages and on the board (`purpose_names`: the ossuary, the vigil, the gallows, the reliquary, the charnel pit; `WorldBounties._camp_label`, a boss bounty names the unit), and a sleeping soldier shows bone dust, a candle flame or a swaying rope instead of "zzz". Trophy Skills for all five bosses came with #810. Morwen's Health comes from the bot sim (`tools/god_sim.gd region=hollow_arena`, 2026-11-07): the level 10 Greatmaul bot took 3:26 on the first number (146 damage a second over the fight), so `ASSUMED_DPS` in `gen_barrow_bosses.py` is 140 now (about 158k Health) and the bot wins in 14:18 against the 15 minute target; a player who dodges is slower. Beating her earns the title **Hollow-Crowned** (`RaceGod.title`); the board is the Gravewatch bounty board and names the four bosses.
+
+## 7. Not built yet
+Online play test of the Barrowfields beyond the shared plumbing (no pad or second client in the cloud), models of their own for the five (they wear borrowed Graveyard helms), a unique for Morwen (a sim effect, none rolls from her chest yet), sounds of their own, gating by the Graveyard's boss.

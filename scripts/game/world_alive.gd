@@ -413,6 +413,20 @@ func _idle_glyph(canvas: CanvasItem, p: RefCounted, purpose: StringName, at: Vec
 			if (frame / 6 + slot) % 4 == 0:
 				for i in 3:
 					canvas.draw_line(at, at + Vector2((i - 1) * 8.0, -10.0 - i % 2 * 5.0), p.c(&"fire"), 2.0)
+		&"ossuary", &"charnel":
+			# Bone dust drifts up off the heap.
+			for i in 3:
+				var u := fmod(t + i * 0.33, 1.0)
+				canvas.draw_circle(at + Vector2(sin(u * 5.0 + i) * 6.0, -u * 24.0), 1.8, Color(p.c(&"bone"), 0.7 * (1.0 - u)))
+		&"vigil", &"reliquary":
+			# A candle's flame, leaning with the draught.
+			var lean := sin(float(frame + slot * 17) * 0.09) * 2.0
+			canvas.draw_line(at, at + Vector2(lean, -10.0), p.c(&"flame_orange"), 2.5)
+			canvas.draw_circle(at + Vector2(lean, -11.0), 2.5, Color(p.c(&"flame_orange"), 0.85))
+		&"gallows":
+			# The rope sways.
+			var sway := sin(float(frame + slot * 29) * 0.05) * 5.0
+			canvas.draw_line(at + Vector2(0, -24.0), at + Vector2(sway, -4.0), p.c(&"wood"), 2.0)
 		_:
 			var font := ThemeDB.fallback_font
 			for i in 3:

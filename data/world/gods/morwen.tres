@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_god")
 id = &"morwen"
+title = "Hollow-Crowned"
 display_name = "Morwen, the Hollow Queen"
 unit = &"skeleton_morwen"
 fight_script = ExtResource("2_fight")

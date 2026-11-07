@@ -22,6 +22,19 @@ gate_name = "Mountain Gate"
 dungeon_name = "Troll Caverns"
 civilians = false
 boss_camps = Array[StringName]([&"mossback", &"boulderchin", &"greasetooth", &"stalagmaw"])
+purpose_names = {
+&"stew_pit": "The stew pit",
+&"toll_bridge": "The toll bridge",
+&"quarry": "The quarry",
+&"moss_farm": "The moss farm",
+&"bone_den": "The bone den"
+}
+boss_names = {
+&"mossback": "Mossback",
+&"boulderchin": "Boulderchin",
+&"greasetooth": "Greasetooth",
+&"stalagmaw": "Stalagmaw"
+}
 boss_music = {
 &"mossback": &"boss",
 &"boulderchin": &"boss",

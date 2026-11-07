@@ -3336,6 +3336,36 @@
 					"text": "Defeat Frostgrim"
 				},
 				{
+					"skill": "res://data/specials/trophies/spore_puff_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_mossback",
+					"text": "Defeat Mossback"
+				},
+				{
+					"skill": "res://data/specials/trophies/rock_hurl_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_boulderchin",
+					"text": "Defeat Boulderchin"
+				},
+				{
+					"skill": "res://data/specials/trophies/grease_slop_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_greasetooth",
+					"text": "Defeat Greasetooth"
+				},
+				{
+					"skill": "res://data/specials/trophies/rubble_spit_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_stalagmaw",
+					"text": "Defeat Stalagmaw"
+				},
+				{
+					"skill": "res://data/specials/trophies/mountain_slam_skill.tres",
+					"count": 1,
+					"counter": "boss_troll_ulgrim",
+					"text": "Defeat Ulgrim, the Mountain"
+				},
+				{
 					"skill": "res://data/supers/trophies/molten_slam_skill.tres",
 					"count": 1,
 					"counter": "boss_demon_forgelord",

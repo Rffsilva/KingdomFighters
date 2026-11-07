@@ -211,11 +211,11 @@ def gorthak():
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=340,
          gear=gear("warchief"), weapon=maul, specials=[spit, roar], ai=profile, **BOSS)
     for uid, title, desc, hp, size, set_id in (
-            ("orc_shieldbearer", "Shieldbearer", "One of the shield wall. Break three of five and the wall falls.", 360, 110, "siegebreaker"),
-            ("orc_pikeman", "Pikeman", "A pikeman of the square. Its pike reaches out in four directions.", 300, 105, "warchief"),
-            ("orc_standard", "Standard Bearer", "The standard of the pike square. It falls, the square falls.", 420, 115, "siegebreaker"),
-            ("orc_catapult", "Siege Catapult", "A catapult on the rim. It throws a boulder where the ring shows.", 700, 150, "bonecaller"),
-            ("orc_wolfrider", "Wolf Rider", "A rider of the charge. The column breaks when three fall.", 320, 120, "warchief")):
+            ("orc_shieldbearer", "Shieldbearer", "One of the shield wall. Break three of five and the wall falls.", 100, 110, "siegebreaker"),
+            ("orc_pikeman", "Pikeman", "A pikeman of the square. Its pike reaches out in four directions.", 100, 105, "warchief"),
+            ("orc_standard", "Standard Bearer", "The standard of the pike square. It falls, the square falls.", 150, 115, "siegebreaker"),
+            ("orc_catapult", "Siege Catapult", "A catapult on the rim. It throws a boulder where the ring shows.", 250, 150, "bonecaller"),
+            ("orc_wolfrider", "Wolf Rider", "A rider of the charge. The column breaks when three fall.", 100, 120, "warchief")):
         inert(uid, title, desc, hp, size, set_id, maul, d)
 
 
