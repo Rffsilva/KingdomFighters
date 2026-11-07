@@ -958,7 +958,33 @@ func _draw_god_hand(canvas: CanvasItem, s: Vector2, raise: float, aim: Vector2, 
 	_poly(canvas, [top + Vector2(-30, 8), top + Vector2(-48, -4), top + Vector2(-52, 8), top + Vector2(-34, 18)], c(&"rust"))
 
 
+## Her face is this far above her feet on the screen (px), and the carts' pull opens her mouth.
+const GOD_MOUTH_UP := 166.0
+const GOD_MOUTH_REACH := 800.0
+
+
+## In the Offering her mouth opens wider as a cart rolls in (view only): a dark maw with a gold tongue
+## and a few teeth, drawn over her face.
+func _draw_god_mouth(canvas: CanvasItem, fight: SkrabbaFight) -> void:
+	var near := GOD_MOUTH_REACH
+	for cart in fight.carts:
+		near = minf(near, Vector2(cart.pos).distance_to(Vector2(fight.center)))
+	var open := clampf(1.0 - near / GOD_MOUTH_REACH, 0.0, 1.0)
+	if open < 0.05:
+		return
+	var m := at(Vector2(fight.center)) + Vector2(0, -GOD_MOUTH_UP)
+	if not _vis(m, 200.0):
+		return
+	_ellipse(canvas, m, 20.0, 4.0 + 18.0 * open, c(&"ink"))
+	_ellipse(canvas, m + Vector2(0, 5.0 * open), 12.0, 3.0 + 8.0 * open, c(&"gold").darkened(0.15), false)
+	for j in 5:
+		var tx := -14.0 + j * 7.0
+		_poly(canvas, [m + Vector2(tx - 2.5, -3.0 - 9.0 * open), m + Vector2(tx + 2.5, -3.0 - 9.0 * open), m + Vector2(tx, -3.0 - 9.0 * open + 6.0)], c(&"bone"), false)
+
+
 func _draw_god_air(canvas: CanvasItem, fight: SkrabbaFight) -> void:
+	if fight.phase_no == 1:
+		_draw_god_mouth(canvas, fight)
 	for cart in fight.carts:
 		var s := at(Vector2(cart.pos))
 		if _vis(s, 100.0):

@@ -22,7 +22,7 @@ SOLDIER = "res://data/armor/soldier/grunt_%s.tres"
 
 # The helms borrow the look (art_id) and icon of an existing boss piece until the field bosses get models of
 # their own (docs/todo.md, Open World).
-LOOKS = {"skrabba_crown": "bomb_king_crown", "cart_cap": "hexmaster_hood", "larva_cap": "hexmaster_hood",
+LOOKS = {"skrabba_crown": "skrabba_crown", "cart_cap": "hexmaster_hood", "larva_cap": "hexmaster_hood",
          "hand_cap": "hexmaster_hood", "plate_cap": "hexmaster_hood", "snaggle_crown": "warchief_helm", "fenwick_goggles": "hexmaster_hood", "gutrot_helmet": "bomb_king_crown",
          "mazka_headdress": "bonecaller_helm", "piglet_cap": "hexmaster_hood", "fire_cap": "hexmaster_hood"}
 
@@ -34,9 +34,27 @@ def helm(id, title, defense, weight):
     r.set("soldier_gear", True).set("defense", defense).set("weight", weight)
     r.write()
     icon = os.path.join(ROOT, "art/icons/armor/%s.png")
-    if os.path.exists(icon % LOOKS[id]):
+    if LOOKS[id] != id and os.path.exists(icon % LOOKS[id]):
         shutil.copy(icon % LOOKS[id], icon % id)
     return path
+
+
+def piece(id, title, slot, defense, weight):
+    """A piece of a god's own set (tools/lowpoly/god_armor.py): its art is the set's folder of the same id."""
+    path = f"res://data/armor/bosses/{id}.tres"
+    r = Res("ArmorData", "res://scripts/sim/armor_data.gd", path)
+    r.set("id", name(id)).set("display_name", title).set("slot", slot).set("rarity", 0)
+    r.set("soldier_gear", True).set("defense", defense).set("weight", weight)
+    r.write()
+    return path
+
+
+def god_gear(helm_id, helm_title, pieces, defense=4, weight=4):
+    """A full set of the god's own: pieces is [(id, title, slot)] for gloves (1), chest (2) and pants (3)."""
+    gear = {"helm": helm(helm_id, helm_title, defense, weight)}
+    for pid, title, slot in pieces:
+        gear[{1: "gloves", 2: "chest", 3: "pants"}[slot]] = piece(pid, title, slot, 2, 2)
+    return gear
 
 
 def kit_gear(helm_id, helm_title, defense=2, weight=2):
@@ -226,7 +244,9 @@ def skrabba():
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=320, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=kit_gear("skrabba_crown", "The Hoard Mother's Crown", 4, 4), weapon=maw, specials=[spit], ai=profile)
+         gear=god_gear("skrabba_crown", "The Hoard Mother's Crown", [
+             ("skrabba_gloves", "The Hoard Mother's Rings", 1), ("skrabba_gown", "The Hoard Mother's Gown", 2),
+             ("skrabba_skirt", "The Hoard Mother's Skirt", 3)]), weapon=maw, specials=[spit], ai=profile)
     still = ai(d + "still_ai.tres", aggro_range=1, spacing=0, spacing_tolerance=0, light_weight=0, medium_weight=0,
                heavy_weight=0, special_weight=0, attack_cooldown_min=9999, attack_cooldown_max=9999)
     # Inert helpers: the sim moves them (carts) or the fight does what they do (hands, larvae, plates).
