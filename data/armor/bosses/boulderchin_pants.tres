@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"boulderchin_pants"
-art_id = &"mountain_greaves"
+art_id = &"boulderchin_greaves"
 display_name = "Cobble Greaves"
 slot = 3
 rarity = 0

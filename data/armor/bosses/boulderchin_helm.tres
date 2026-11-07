@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"boulderchin_helm"
-art_id = &"mountain_crown"
+art_id = &"boulderchin_brow"
 display_name = "Boulder Brow"
 slot = 0
 rarity = 0

@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"greasetooth_chest"
-art_id = &"murkgut_slab"
+art_id = &"greasetooth_apron"
 display_name = "Tallow Apron"
 slot = 2
 rarity = 0

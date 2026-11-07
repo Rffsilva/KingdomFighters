@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"mossback_chest"
-art_id = &"murkgut_slab"
+art_id = &"mossback_plate"
 display_name = "Peat Plate"
 slot = 2
 rarity = 0

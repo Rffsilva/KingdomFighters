@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"ulgrim_helm"
-art_id = &"mountain_crown"
+art_id = &"ulgrim_peak"
 display_name = "The Mountain's Brow"
 slot = 0
 rarity = 0

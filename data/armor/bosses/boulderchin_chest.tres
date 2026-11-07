@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"boulderchin_chest"
-art_id = &"mountain_slab"
+art_id = &"boulderchin_plate"
 display_name = "Scree Plate"
 slot = 2
 rarity = 0

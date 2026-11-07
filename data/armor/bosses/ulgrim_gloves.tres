@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"ulgrim_gloves"
-art_id = &"mountain_gauntlets"
+art_id = &"ulgrim_cairns"
 display_name = "Cairn Fists"
 slot = 1
 rarity = 0
