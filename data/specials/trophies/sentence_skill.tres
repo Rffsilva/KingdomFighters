@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_l7bnt"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_cxepi"]
+[ext_resource type="Resource" path="res://data/bosses/magistrate/sentence_projectile.tres" id="3_ld68l"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_13yvo"]
+
+[sub_resource type="Resource" id="Resource_30a0q"]
+script = ExtResource("2_cxepi")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_13yvo")
+id = &"sentence_skill"
+display_name = "Sentence"
+description = "A bolt of ash down the line: it burns."
+startup = 14
+active = 4
+recovery = 20
+stamina_cost = 12
+damage = 10
+hitstun = 28
+blockstun = 14
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_30a0q")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_ld68l")
+hit_status = ExtResource("1_l7bnt")
+trophy = true

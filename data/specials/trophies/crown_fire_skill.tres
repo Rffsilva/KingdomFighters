@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_spy8c"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_kagdp"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="3_xxudo"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_dhmig"]
+
+[sub_resource type="Resource" id="Resource_5cvlp"]
+script = ExtResource("2_kagdp")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_8u4l6"]
+script = ExtResource("3_xxudo")
+hit_back_speed = 0
+hit_back_fuse = 0
+speed = 220
+lifetime = 24
+radius = 22
+spawn_distance = 90
+burst_radius = 100
+
+[resource]
+script = ExtResource("4_dhmig")
+id = &"crown_fire_skill"
+display_name = "Crown Fire"
+description = "Hurls fire from his crown: it bursts."
+startup = 16
+active = 4
+recovery = 22
+stamina_cost = 12
+damage = 11
+hitstun = 28
+blockstun = 12
+poise = 2
+hitstop = 12
+own_scaling = SubResource("Resource_5cvlp")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_8u4l6")
+hit_status = ExtResource("1_spy8c")
+trophy = true

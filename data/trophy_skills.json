@@ -177,6 +177,36 @@
 			"skill": "res://data/specials/trophies/shield_bash_skill.tres"
 		},
 		{
+			"unit": "skeleton_choir",
+			"name": "the Hollow Choir",
+			"race": "skeleton",
+			"skill": "res://data/specials/trophies/high_note_skill.tres"
+		},
+		{
+			"unit": "skeleton_knell",
+			"name": "Knell, the Gravedigger",
+			"race": "skeleton",
+			"skill": "res://data/specials/trophies/toll_skill.tres"
+		},
+		{
+			"unit": "skeleton_marrow",
+			"name": "Sir Marrow-and-Wren",
+			"race": "skeleton",
+			"skill": "res://data/specials/trophies/marrow_lunge_skill.tres"
+		},
+		{
+			"unit": "skeleton_cartographer",
+			"name": "the Bone Cartographer",
+			"race": "skeleton",
+			"skill": "res://data/specials/trophies/ink_blot_skill.tres"
+		},
+		{
+			"unit": "skeleton_morwen",
+			"name": "Morwen, the Hollow Queen",
+			"race": "skeleton",
+			"skill": "res://data/specials/trophies/grave_wail_skill.tres"
+		},
+		{
 			"unit": "orc_warchief",
 			"name": "Throk the Warchief",
 			"race": "orc",
@@ -193,6 +223,42 @@
 			"name": "Dukar the Bonecaller",
 			"race": "orc",
 			"skill": "res://data/specials/trophies/bone_volley_skill.tres"
+		},
+		{
+			"unit": "orc_brakka",
+			"name": "Brakka the Standard-Bearer",
+			"race": "orc",
+			"skill": "res://data/specials/trophies/standard_stomp_skill.tres"
+		},
+		{
+			"unit": "orc_urzha",
+			"name": "Urzha the Drummer",
+			"race": "orc",
+			"skill": "res://data/specials/trophies/skull_bolt_skill.tres"
+		},
+		{
+			"unit": "orc_gorrek",
+			"name": "Gorrek",
+			"race": "orc",
+			"skill": "res://data/specials/trophies/bladestorm_skill.tres"
+		},
+		{
+			"unit": "orc_twin",
+			"name": "Gorrek's Twin",
+			"race": "orc",
+			"skill": "res://data/specials/trophies/gorrek_heavy_skill.tres"
+		},
+		{
+			"unit": "orc_hakka",
+			"name": "Hakka",
+			"race": "orc",
+			"skill": "res://data/specials/trophies/axe_toss_skill.tres"
+		},
+		{
+			"unit": "orc_gorthak",
+			"name": "Gor'Thak, the Red Maw",
+			"race": "orc",
+			"skill": "res://data/specials/trophies/bloodfire_skill.tres"
 		},
 		{
 			"unit": "troll_mountain",
@@ -229,6 +295,36 @@
 			"name": "Malphas the Pit Warden",
 			"race": "demon",
 			"skill": "res://data/specials/trophies/chain_lash_skill.tres"
+		},
+		{
+			"unit": "demon_cinderwick",
+			"name": "Cinderwick",
+			"race": "demon",
+			"skill": "res://data/specials/trophies/brand_skill.tres"
+		},
+		{
+			"unit": "demon_brimstone",
+			"name": "Lady Brimstone",
+			"race": "demon",
+			"skill": "res://data/specials/trophies/magma_lob_skill.tres"
+		},
+		{
+			"unit": "demon_magistrate",
+			"name": "the Ashen Magistrate",
+			"race": "demon",
+			"skill": "res://data/specials/trophies/sentence_skill.tres"
+		},
+		{
+			"unit": "demon_axel",
+			"name": "Forgeborn Axel",
+			"race": "demon",
+			"skill": "res://data/specials/trophies/slag_lob_skill.tres"
+		},
+		{
+			"unit": "demon_zulvahar",
+			"name": "Zul'Vahar, the Ember Crown",
+			"race": "demon",
+			"skill": "res://data/specials/trophies/crown_fire_skill.tres"
 		},
 		{
 			"unit": "dragonkin_wyrm",
