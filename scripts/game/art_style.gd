@@ -22,6 +22,21 @@ extends Resource
 ## Parchment: the color of text.
 @export var bone := Color("ecdfc4")
 
+@export_group("Light and depth")
+## One light for the whole world (art revamp, depth pass 2026-11-07): the
+## fighters' models are lit from the upper left and in front
+## (`tools/lowpoly/mesh.py` LIGHT), so every painter's shadows fall along
+## `shadow_dir` (screen pixels per pixel of height: to the right and a little toward the
+## camera, so a shadow peeks out beside its caster instead of hiding behind it)
+## and every prop's lit side is the left, its shaded side the right. `Depth`
+## draws with these.
+@export var shadow_dir := Vector2(0.7, 0.2)
+## How dark a cast shadow is at its foot (it fades toward its tip).
+@export var shadow_alpha := 0.6
+## How much a prop's lit side is lightened and its shaded side darkened.
+@export var lit_side := 0.12
+@export var shade_side := 0.28
+
 @export_group("Resources")
 @export var health := Color("b8323a")
 @export var stamina := Color("6f9a4a")

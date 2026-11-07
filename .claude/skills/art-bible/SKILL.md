@@ -38,6 +38,8 @@ Every pass is shown as **before and after videos** ([look-book](../look-book/SKI
 | Animation | `scripts/game/character_painter.gd` (walk, idle, lean, tilt, twist, step, squash, smear, hit), `art/human/rig.tres` (`SpriteRig`: poses, motions, grips, whole-body numbers) | every fighter in every mode |
 | Effects | `scripts/game/arena_view.gd` (shapes per element, impacts, bursts), `scripts/game/effect_glow.gd` (additive light), `art/style/effects.tres` (each action's element and shape) | every Skill, hit and projectile |
 | Models | `tools/lowpoly/*.py` | one family each |
+| Light and depth: shadow direction and strength, lit and shaded sides | `ArtStyle.shadow_dir`, `shadow_alpha`, `lit_side`, `shade_side` in `art/style/kingdom.tres`, drawn by `scripts/game/depth.gd` (`Depth.cast`, `swept`, `shade_face`, `occlusion_*`) | every shadow and shaded face in every area ([depth-pass](../depth-pass/SKILL.md)) |
+| NPCs: look, armor, weapon, size, act | `data/kingdom/npc_cast.json`, drawn by `scripts/game/npc_figures.gd` with the fighters' painter | every courtyard NPC, the Quartermaster, the goblin folk ([create-npc](../create-npc/SKILL.md)) |
 
 ## The current look and its known problems (baseline 2026-11-05)
 - **Fighters**: low-poly, flat shaded, about 4 heads tall, chunky. Ricardo, 2026-11-06, after the style frames: "great for now". Don't restyle them unless he asks.
@@ -55,12 +57,14 @@ Every pass is shown as **before and after videos** ([look-book](../look-book/SKI
 - **Review 2026-11-06 fixes**: Scrapmoor palette muted (moss, mud, reeds, midden, water; sat 0.52 -> 0.41); each dungeon theme has its own floor stone (`DungeonLook.floor_style`: Graveyard and Troll Caverns cobble, Warcamp planks, Ember Forge basalt plates; `floor_<style>_<n>` from `tools/lowpoly/terrain.py`); fence walls are dark iron bars with a rail and a wider gap (`BARS_*`). Review doc: `docs/content/art-review-2026-11-06.md`.
 
 - **Monsters (2026-11-07, Ricardo: "they need the animation revamp the players got")**: soldiers use the player rig, and each race's motion is data on its `RaceLook` (`walk_bob_scale`, `breathe_*`, `lean_scale`, `windup_scale`, `hunch`, `skitter`), so a goblin skitters, a troll stomps and a skeleton rattles; Champions and Elites stand on a rank mark (`_draw_rank_mark`). Everything about them is in [monster-art](../monster-art/SKILL.md). Still open: rank bodies are scaled copies, troll weapon size.
+- **Depth pass (2026-11-07)**: Ricardo: "Environments and NPCs still feel very 2D." Fixed: everything casts a soft shadow along one light (`Depth`), block faces have a lit edge, a shaded side and a dark foot, NPCs are low-poly figures that turn toward the character (`NpcFigures`), the Scrapmoor rolls in lit hills with clumped clutter (`hill_light`, `CLUTTER`), the plain arena has pillars and braziers (`_arena_pillars`), dungeon wall tops are darker (`CAP_DARK`) and walls cast shadows. **Rules: never draw a person as vector shapes; every new thing in a scene passes [depth-pass](../depth-pass/SKILL.md).** Still open: the courtyard's own building fronts (bank, Armory booth) paint over the shading, dungeon torch pools are faint, NPC acts are only weapon moves. Before and after: project files `art-revamp/review-2026-11-07/`.
 
 ## Checklist for any new art
 1. Read the family's section above and its `create-*` skill.
 2. Make it through the lever that owns it. A one-off color in draw code is a bug.
-3. Shoot it: the [look-book](../look-book/SKILL.md) scenes it appears in, before and after.
-4. Run [art-audit](../art-audit/SKILL.md).
-5. Attach the pictures to the reply. Ricardo judges the look. For a review of the whole game, use [art-review](../art-review/SKILL.md).
-6. **When Ricardo flags one thing, generalize** (his rule, 2026-11-06: "Whenever I tell you something try to abstract to the others that it might apply"): find what it shares (the effect shape in `effects.tres`, a painter helper, a rig motion, a palette), fix it there, check every other user and anything that looks alike, and name in the reply what else changed.
-7. Things on the floor are drawn as the floor: cracks are jagged wedges with a lip, never a stroked line; scorches and zones are faint washes with a thin rim, never an opaque polygon; anything seeded must be seeded by something fixed (distance from its start, its spot), so it never wiggles from frame to frame. Floor light draws under the fighters.
+3. Pass [depth-pass](../depth-pass/SKILL.md): a shadow along the one light, lit and shaded sides, clumped dressing; a person is an NPC figure ([create-npc](../create-npc/SKILL.md)).
+4. Shoot it: the [look-book](../look-book/SKILL.md) scenes it appears in, before and after.
+5. Run [art-audit](../art-audit/SKILL.md).
+6. Attach the pictures to the reply. Ricardo judges the look. For a review of the whole game, use [art-review](../art-review/SKILL.md).
+7. **When Ricardo flags one thing, generalize** (his rule, 2026-11-06: "Whenever I tell you something try to abstract to the others that it might apply"): find what it shares (the effect shape in `effects.tres`, a painter helper, a rig motion, a palette), fix it there, check every other user and anything that looks alike, and name in the reply what else changed.
+8. Things on the floor are drawn as the floor: cracks are jagged wedges with a lip, never a stroked line; scorches and zones are faint washes with a thin rim, never an opaque polygon; anything seeded must be seeded by something fixed (distance from its start, its spot), so it never wiggles from frame to frame. Floor light draws under the fighters.

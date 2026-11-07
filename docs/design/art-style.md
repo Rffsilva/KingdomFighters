@@ -137,6 +137,7 @@ How the 4 defenses ([defenses.md](soft-classes/defenses.md)) show on the HUD and
 - **Mission biomes (Proposed)**: each a ruined place under a big landmark: the **Erdtree-like golden tree** over everything, a **catacomb** (cold blue torchlight), a **rotting swamp** (Nature green haze), a **frozen keep** (Ice), a **burning cathedral** (Fire).
 - **Arena floors**: worn flagstones in 3 close tones, laid like bricks, with soft gold light pooling at the center and dark mist at the edges. Ritual circles and runes on the floor mark special spots (boss arenas, sites of grace).
 - **Atmosphere**: gold embers drifting up, ash, mist, falling leaves; slow, always in the background, never over the fighters.
+- **Depth (2026-11-07, Ricardo: "Environments and NPCs still feel very 2D")**: one light for the whole world, the fighters' (upper left, in front). Everything that stands casts a soft shadow along it (`ArtStyle.shadow_dir`), faces toward the camera are lit on the left and shaded on the right and at the foot, open ground rolls in lit and shaded hills, dressing gathers in clumps, tall things overlap the fighters, every light pool has its source on screen, and NPCs are low-poly figures (`data/kingdom/npc_cast.json`), never vector shapes. The checklist and the calls are the `depth-pass` skill (`scripts/game/depth.gd`); NPCs, the `create-npc` skill.
 
 ## UI
 - **Panels**: ink background, a thin gold rim, square-ish corners. Sparse, like Elden Ring's HUD.

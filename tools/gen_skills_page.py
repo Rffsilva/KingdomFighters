@@ -25,7 +25,7 @@ GROUPS = [
     ("Art, UI and icons", "How sprites, animation, menus and icons are made in the game's own pipeline.",
      ["create-sprite", "create-animation", "create-ui", "create-mobile-controls", "create-icon"]),
     ("Art revamp", "The look's rules, fixed before and after shots, automatic checks, trying a new look, rolling it out and reviewing the whole game (started 2026-11-05).",
-     ["art-bible", "look-book", "art-audit", "style-frames", "restyle-pass", "art-review"]),
+     ["art-bible", "look-book", "art-audit", "style-frames", "restyle-pass", "art-review", "depth-pass", "create-npc"]),
     ("Sound and music", "The sound's rules (dark, dangerous, heavy), its numbers and listening files, making a sound, trying a new direction, rolling it out and reviewing it all (started 2026-11-07).",
      ["sound-bible", "sound-audit", "create-sound", "sound-frames", "resound-pass", "sound-review"]),
     ("Armor and dungeons", "Wearable gear and procedurally generated maps.",

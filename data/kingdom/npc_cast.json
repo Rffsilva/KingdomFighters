@@ -1,0 +1,214 @@
+{
+	"_about": "The courtyard NPCs as low-poly figures (depth pass 2026-11-07): drawn by NpcFigures with the fighters' painter, so they have volume, 5 facings and turn toward the character. look: Appearance fields. armor: data/armor paths (helm, chest, gloves, pants; leave one out to show the face or hair). weapon / off_hand: WeaponData paths. size: percent of a fighter. act: the weapon move played in the NPC's act window (NpcMotion.DEFS), light, medium, heavy or unique, or empty. race: a RaceData path (the figure takes the race's body and head). Scrapmoor folk are here too: the Quartermaster and the goblin civilians (goblin, goblin_kid).",
+	"helper": {
+		"look": {
+			"sex": 0,
+			"face": 3,
+			"hair": 4,
+			"hair_color": 8,
+			"facial_hair": 6,
+			"skin": 2,
+			"clothes_color": 3
+		},
+		"armor": {
+			"chest": "res://data/armor/scribe/scribe_chest.tres",
+			"gloves": "res://data/armor/scribe/scribe_gloves.tres",
+			"pants": "res://data/armor/scribe/scribe_pants.tres"
+		},
+		"weapon": "res://data/weapons/codex_of_ages/codex_of_ages.tres",
+		"size": 100,
+		"act": ""
+	},
+	"trainer": {
+		"look": {
+			"sex": 0,
+			"face": 1,
+			"hair": 2,
+			"hair_color": 1,
+			"facial_hair": 2,
+			"skin": 4,
+			"markings": 2
+		},
+		"armor": {
+			"chest": "res://data/armor/gladiator/gladiator_half_plate.tres",
+			"gloves": "res://data/armor/gladiator/gladiator_manica.tres",
+			"pants": "res://data/armor/gladiator/gladiator_greaves.tres"
+		},
+		"weapon": "res://data/weapons/club/club.tres",
+		"size": 108,
+		"act": "light"
+	},
+	"blacksmith": {
+		"look": {
+			"sex": 0,
+			"face": 5,
+			"hair": 7,
+			"hair_color": 2,
+			"facial_hair": 4,
+			"skin": 6
+		},
+		"armor": {
+			"chest": "res://data/armor/leather/chest.tres",
+			"gloves": "res://data/armor/leather/gloves.tres",
+			"pants": "res://data/armor/leather/pants.tres"
+		},
+		"weapon": "res://data/weapons/war_hammer/war_hammer.tres",
+		"size": 110,
+		"act": "light"
+	},
+	"armory": {
+		"look": {
+			"sex": 0,
+			"face": 6,
+			"hair": 1,
+			"hair_color": 3,
+			"facial_hair": 1,
+			"skin": 5
+		},
+		"armor": {
+			"chest": "res://data/armor/soldier/champion_chest.tres",
+			"gloves": "res://data/armor/soldier/champion_gloves.tres",
+			"pants": "res://data/armor/soldier/champion_pants.tres"
+		},
+		"weapon": "res://data/weapons/rusted_sword/rusted_sword.tres",
+		"off_hand": "res://data/weapons/round_shield/round_shield.tres",
+		"size": 100,
+		"act": ""
+	},
+	"weapon_master": {
+		"look": {
+			"sex": 0,
+			"face": 7,
+			"hair": 9,
+			"hair_color": 0,
+			"facial_hair": 7,
+			"skin": 1,
+			"markings": 1
+		},
+		"armor": {
+			"chest": "res://data/armor/warlord/fur_mantle.tres",
+			"gloves": "res://data/armor/warlord/iron_bracers.tres",
+			"pants": "res://data/armor/warlord/iron_greaves.tres"
+		},
+		"weapon": "res://data/weapons/greatmaul/greatmaul.tres",
+		"size": 108,
+		"act": "heavy"
+	},
+	"gatekeeper": {
+		"look": {
+			"sex": 0,
+			"face": 4,
+			"hair": 3,
+			"hair_color": 9,
+			"facial_hair": 3,
+			"skin": 2
+		},
+		"armor": {
+			"helm": "res://data/armor/templar/templar_great_helm.tres",
+			"chest": "res://data/armor/templar/templar_tabard.tres",
+			"gloves": "res://data/armor/templar/templar_gauntlets.tres",
+			"pants": "res://data/armor/templar/templar_greaves.tres"
+		},
+		"weapon": "res://data/weapons/spear/spear.tres",
+		"size": 108,
+		"act": ""
+	},
+	"arena": {
+		"look": {
+			"sex": 0,
+			"face": 8,
+			"hair": 6,
+			"hair_color": 4,
+			"facial_hair": 5,
+			"skin": 7
+		},
+		"armor": {
+			"helm": "res://data/armor/tribesman/tribesman_hood.tres",
+			"chest": "res://data/armor/tribesman/tribesman_vest.tres",
+			"gloves": "res://data/armor/tribesman/tribesman_wraps.tres",
+			"pants": "res://data/armor/tribesman/tribesman_leggings.tres"
+		},
+		"weapon": "res://data/weapons/warcleaver/warcleaver.tres",
+		"size": 108,
+		"act": "light"
+	},
+	"duel_pit": {
+		"look": {
+			"sex": 1,
+			"face": 6,
+			"hair": 2,
+			"hair_color": 5,
+			"jewelry": 1,
+			"jewelry_color": 4,
+			"skin": 5
+		},
+		"armor": {
+			"helm": "res://data/armor/duelist/plumed_hat.tres",
+			"chest": "res://data/armor/duelist/doublet.tres",
+			"gloves": "res://data/armor/duelist/fencing_gloves.tres",
+			"pants": "res://data/armor/duelist/breeches.tres"
+		},
+		"weapon": "res://data/weapons/rusted_sword/rusted_sword.tres",
+		"size": 104,
+		"act": "light"
+	},
+	"online": {
+		"look": {
+			"sex": 0,
+			"face": 0,
+			"hair": 8,
+			"hair_color": 7,
+			"skin": 3
+		},
+		"armor": {
+			"helm": "res://data/armor/squire/squire_helm.tres",
+			"chest": "res://data/armor/squire/squire_chest.tres",
+			"gloves": "res://data/armor/squire/squire_gloves.tres",
+			"pants": "res://data/armor/squire/squire_pants.tres"
+		},
+		"weapon": "res://data/weapons/litany_scroll/litany_scroll.tres",
+		"size": 104,
+		"act": "unique"
+	},
+	"quartermaster": {
+		"look": {
+			"sex": 1,
+			"face": 4,
+			"hair": 7,
+			"hair_color": 2,
+			"skin": 6,
+			"jewelry": 2,
+			"jewelry_color": 1
+		},
+		"armor": {
+			"chest": "res://data/armor/pilgrim/chest.tres",
+			"gloves": "res://data/armor/pilgrim/gloves.tres",
+			"pants": "res://data/armor/pilgrim/pants.tres"
+		},
+		"weapon": "",
+		"size": 100,
+		"act": ""
+	},
+	"goblin": {
+		"race": "res://data/races/goblin.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/goblin_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/goblin_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 82,
+		"act": ""
+	},
+	"goblin_kid": {
+		"race": "res://data/races/goblin.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/goblin_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/goblin_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 60,
+		"act": ""
+	}
+}

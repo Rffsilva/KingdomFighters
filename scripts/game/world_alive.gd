@@ -330,14 +330,11 @@ func _draw_goblin(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) 
 	var run: bool = t.state in [&"flee", &"back"] or t.job == &"hoop"
 	var bob := absf(sin(frame * (0.5 if run else 0.07) + t.seed)) * (4.0 if run else 1.0)
 	var skin: Color = p.c(&"goblin")
-	var cloth: Color = p.c(&"hide").darkened(0.15 * (t.seed % 3))
 	p._shadow(canvas, s, 14.0 * scale)
-	p._poly(canvas, [s + Vector2(-8, -bob) * scale, s + Vector2(8, -bob) * scale, s + Vector2(6, -26 - bob) * scale, s + Vector2(-6, -26 - bob) * scale], cloth)
-	var head := s + Vector2(0, -34 - bob) * scale
-	p._ellipse(canvas, head, 8.0 * scale, 8.0 * scale, skin)
-	p._poly(canvas, [head + Vector2(-7, -2) * scale, head + Vector2(-18, -8 + sin(frame * 0.1 + t.seed) * 2.0) * scale, head + Vector2(-6, -7) * scale], skin)
-	p._poly(canvas, [head + Vector2(7, -2) * scale, head + Vector2(18, -8) * scale, head + Vector2(6, -7) * scale], skin)
-	canvas.draw_circle(head + Vector2(f * 3.0, -1) * scale, 1.6, p.c(&"ink"))
+	# A low-poly goblin (depth pass 2026-11-07): the soldiers' own body and head,
+	# facing where it goes, walking when it runs.
+	var who := &"goblin_kid" if t.get("kid", false) else &"goblin"
+	p.figures.draw_as(canvas, who, s - Vector2(0, bob * 0.5), 0 if f > 0.0 else 4, frame + int(t.seed) if run else 0, frame)
 	match t.job:
 		&"stir":
 			var a := frame * 0.15

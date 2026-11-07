@@ -1,0 +1,41 @@
+---
+name: depth-pass
+description: The depth cues that keep Kingdom Fighters from reading as flat 2D - one light, soft cast shadows, lit and shaded sides, ambient occlusion, terrain relief, clustered dressing, things that overlap the fighters, light sources with pools - and how to give any new area, prop, building or NPC all of them through the shared Depth helper. Use when adding or reviewing anything that stands in a scene, and whenever Ricardo says something looks flat or 2D.
+---
+
+# Depth pass
+
+Ricardo, 2026-11-07: "Environments and NPCs still feel very 2D." The fighters are lit 3D renders; anything around them drawn as a flat shape with no shadow, no light side and no height reads as a painting under toys. This skill is the checklist every scene and every new thing in it must pass. Read [art-bible](../art-bible/SKILL.md) first.
+
+## The one light
+- The fighters' models are lit from the upper left and in front (`tools/lowpoly/mesh.py` `LIGHT`). Everything else uses the same light: `ArtStyle.shadow_dir` (where shadows fall, screen pixels per pixel of height: to the right and a little toward the camera, so a shadow peeks out beside its caster), `shadow_alpha`, `lit_side`, `shade_side` in `art/style/kingdom.tres`.
+- Never hard-code a shadow offset or a shade color in a painter. Call `Depth` (`scripts/game/depth.gd`).
+
+## The cues, and the call for each
+| Cue | What it looks like | Call |
+|---|---|---|
+| Cast shadow | Soft dark blob at the foot plus a tapered shadow along the light, as long as the thing is tall | `Depth.cast(canvas, style, feet, half_width, height, strength)` |
+| Box shadow | A building, wall or block's footprint swept along the light, in 2 to 3 soft layers | `Depth.swept(corners, reach)` |
+| Lit and shaded sides | Lit left edge, shaded right part, darker toward the floor | `Depth.shade_face(canvas, style, face_rect)` after drawing the face |
+| Ambient occlusion | A dark band where a block meets the floor | `Depth.occlusion_floor` / `occlusion_up` |
+| Posts and poles | Lit left half, shaded right half | `Depth.shade_post` |
+| Terrain relief | Slopes facing the light are lighter, the others darker, smoothly across cells | `WorldPainter.hill_light` / `_draw_hill_light` (Scrapmoor), the relief tiles in `tools/lowpoly/terrain.py` |
+| Clustered dressing | Tufts, stones and junk in clumps, never sprinkled evenly, each with its own shadow | `WorldPainter._draw_clutter` (`CLUTTER`), dungeon dressing near walls |
+| Overlap | Tall things stand in front of fighters at the right y (sorted props), walls turn see-through over a fighter | the area's `props()` (y-sorted by `ArenaView`), `DungeonPainter._hides_a_fighter` |
+| Light sources | Every glow on the floor has a visible source (torch, brazier, lantern) and a warm pool under it | `DungeonDressing.draw_lights`, `ArenaView._draw_pillar_light`, courtyard `_draw_lamp` |
+| Volume on people | NPCs are low-poly figures, not vector shapes | [create-npc](../create-npc/SKILL.md) |
+
+## Checklist for a new scene or a new thing in one
+1. Does it cast a shadow along the one light? Shadows are drawn before the caster, in screen space (no transform set).
+2. Does every face toward the camera have a lit side, a shaded side and a dark foot?
+3. Is the ground under it more than one flat color (relief tiles, hills, patches)?
+4. Is dressing clumped, seeded by something fixed (the cell, the spot), so nothing wiggles?
+5. Does at least one tall thing overlap the fighters somewhere in the scene?
+6. Does every pool of light have its source on screen?
+7. Shoot it with [look-book](../look-book/SKILL.md) before and after and look at the shadows at full size: on a dark floor a shadow needs more strength to read.
+
+## Where it is applied (2026-11-07)
+Fighters (`ArenaView._draw_fighter`), courtyard NPCs, trees, pines, lamps, banner poles and every `_block` (`courtyard_painter.gd`), Scrapmoor props (`WorldPainter._shadow`, `_box`), goblin folk (`world_alive.gd`), dungeon walls (`DungeonPainter._draw_wall_casts`, darker caps `CAP_DARK`), the plain arena's pillars and braziers (`ArenaView._arena_pillars`, Versus and the Training Room).
+
+## When Ricardo says something looks flat
+Generalize (his rule): find which cue above is missing, fix it in the shared call, then check every other user of that call and every scene in the look book.
