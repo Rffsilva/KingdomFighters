@@ -5,7 +5,9 @@
 [ext_resource type="Script" path="res://scripts/sim/dragonkin_boss.gd" id="3_boss"]
 
 [resource]
-civilians = false
+civilians = true
+civilian_figure = &"dragonkin"
+civilian_cry = "Hsst!"
 script = ExtResource("1_region")
 id = &"cinderspine"
 name = "The Cinder Spine"
