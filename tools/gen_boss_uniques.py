@@ -75,6 +75,18 @@ UNIQUES = [
     ("skyfathers_crown", "Sky-Father's Crown", "dragonkin_aurelion", "druid", "data/armor/worldroot/worldroot_helm.tres",
      "armor", "skyfall", [2, 120, 180, 6], [F, T, F, F],
      "Skyfall: your Dodge opens a dive for %d seconds: the next Combo or Unique hit lands as a dive, a ring round the target for %d%% of that hit in %d px that also hurts everything in it. It rests %d seconds. A boss in the ring takes the damage but is never moved."),
+    ("stormcallers_wraps", "Stormcaller's Wraps", "dragonkin_skaldrake", "monk", "data/armor/ascended/ascended_gloves.tres",
+     "armor", "storm_arc", [4, 200, 60, 2], [F, F, T, F],
+     "Storm Arc: every %d Combo hits arc lightning from the target to the nearest enemies within %d px for %d%% of that hit, up to %d of them."),
+    ("cinder_quill_gloves", "Cinder Quill Gloves", "dragonkin_emberquill", "ranger", "data/armor/stormfeather/stormfeather_gloves.tres",
+     "armor", "quill_burn", [25], [F],
+     "Cinder Quills: a Combo or Unique hit has a %d%% chance to lodge a burning quill that sets the target alight."),
+    ("priests_venom_vestment", "Wyrm-Priest's Venom Vestment", "dragonkin_ossuun", "scholar", "data/armor/runescribe/chest.tres",
+     "armor", "venom_hex", [6], [T],
+     "Venom Hex: a Special that hits poisons the target and refills %d%% of your Mana."),
+    ("glacial_grasp", "Glacial Grasp", "dragonkin_vael", "cleric", "data/armor/hierophant/hierophant_gloves.tres",
+     "armor", "rime", [25], [T],
+     "Rime: your Combo hits slow the target; a hit on a slowed enemy deals %d%% more damage."),
 ]
 
 

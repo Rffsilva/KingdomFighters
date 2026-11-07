@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/world/gods/aurelion.tres" id="2_god"]
 
 [resource]
+civilians = false
 script = ExtResource("1_region")
 id = &"sky_roost"
 name = "The Sky Roost"

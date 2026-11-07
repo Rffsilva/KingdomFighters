@@ -7,7 +7,7 @@ extends RefCounted
 
 
 static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
-		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null, boss_camp := false) -> ChestLoot:
+		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null, boss_camp := false, boss_id: StringName = &"", unique_misses := 0) -> ChestLoot:
 	var rolled := ChestRoller.roll(config, pool, level, 0, archetype, seed_value, camp, false, stats)
 	var loot := ChestLoot.new()
 	var pieces := region.boss_chest_gear if boss_camp else (region.fighter_chest_gear if fighter_camp else region.chest_gear)
@@ -20,6 +20,9 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 	for i in (region.boss_chest_jewels if boss_camp else region.chest_jewels):
 		loot.jewels[rng.pick_weighted(weights)] += 1
 	loot.gold = rolled.gold * (region.boss_gold_percent if boss_camp else region.chest_gold_percent) / 100
+	# A field boss that has a unique rolls it (the Armory counts the kills without it, like a dungeon boss's).
+	if boss_camp and boss_id != &"":
+		ChestRoller._roll_unique(loot, config, boss_id, unique_misses, seed_value, camp, stats)
 	return loot
 
 

@@ -621,7 +621,8 @@ func _open_chest(k: int) -> void:
 			run.seed_value, character.fighter_stats(), int(account.unique_misses.get(map.region.god.unit, 0)))
 	else:
 		loot = WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
-			run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"))
+			run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"), _boss_unit(camp),
+			int(account.unique_misses.get(_boss_unit(camp), 0)))
 	var result := account.receive(loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	WorldLoot.add(loot_total, loot)
@@ -641,6 +642,16 @@ func _open_chest(k: int) -> void:
 		parts.append("%d jewel%s" % [jewels, "" if jewels == 1 else "s"])
 	parts.append("%d gold" % loot.gold)
 	_say("Chest: " + ", ".join(parts))
+
+
+## The unit id of a field boss's camp (what its unique is filed under), "" for any other camp.
+func _boss_unit(camp: Dictionary) -> StringName:
+	if not camp.has("boss") or camp.has("god"):
+		return &""
+	for s in camp.spawns:
+		if s.rank == &"boss":
+			return StringName(s.unit)
+	return &""
 
 
 func _stand_up() -> void:
