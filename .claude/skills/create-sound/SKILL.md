@@ -23,10 +23,18 @@ Read [sound-bible](../sound-bible/SKILL.md) first: the direction and the rules e
 `jingle()` in `tools/audio/sfx32.py` with the music voices (`synth32`): low brass, drums, choir, minor or modal; no major fanfares (bible rule 9). Short: 1 to 3 seconds. The music ducks under it (`SoundPlayer.duck_music`).
 
 ## A music track
-1. A function in `tools/audio/music_lib.py`, listed in `_build()`, and a line in the module docstring's table (`name  key mode, bpm. ...`: `sound_audit.py music` reads the key from it). Bars are 16 steps; melodies are `NOTE:steps` tokens that add up to 16.
+1. A function in `tools/audio/music_lib.py`, listed in `_build()`, and a line in the module docstring's table (`name  key mode, bpm. ...`: `sound_audit.py music` reads the key from it). Bars are 16 steps (12 for a waltz or a 6/8: build inside `with bar_of(12):` and pass `steps=12` to the Track). Write melodies in scale degrees with `dmel(bars, tonic, mode)`: a plain degree follows the mode (`MODES`: aeolian, phrygian, dorian, harmonic, locrian, phrygian_dom), an altered one (`b2`, `#4`) is against the major scale, `'` is an octave up, `,` down; each bar adds up to 16. Build the track from sections with `arrange(plan, sections)` (each section: `chords`, `drums`, `parts`); `pulse`, `pad`, `hold_roots`, `beat_arps`, `octaves` make the accompaniment. Give drum-heavy tracks `drum_low=0.2` (the drums' weight goes to the band phones play).
 2. Follow the bible's music rules: minor or darker modes, the lead's median at or under E5, dark low voices, tempo by use, sections and at least 2.5 minutes of loop, drones and space.
 3. `python3 tools/gen_audio.py --music <name>` (brought to the loudness target), then `python3 tools/sound_audit.py music` (no BRIGHTKEY, SHRILL or BRIGHTLEAD) and `python3 tools/audio/music_stats.py` (seam under 0.1).
-4. Hook it: `SoundPlayer.TRACKS` (with its gallery line), the scene's `SoundPlayer.music(&"name")` (a dungeon theme's track is named by its id, a region by `WorldRegion.music`).
+4. Hook it: `SoundPlayer.TRACKS` (with its gallery line), the scene's `SoundPlayer.music(&"name")` (a dungeon theme's track is named by its id, a region by `WorldRegion.music`). `test_sound` fails when a region's music or boss hook or a god's phase names a track that is missing or unlisted.
+
+## A boss or god theme
+Every boss has its own theme from its personality (Ricardo, 2026-11-07), 60 to 96 s; a god's is godlike, 2:30 or more.
+- Read the boss's music brief (the region's design doc: barrowfields.md, ember-marches.md, orc-lands.md; or bosses.md for its nature) and turn each idea into a part: an instrument for its nature, a rhythm for its mechanic, a section for its phases.
+- A **dungeon boss**: `theme(name, bpm, key, mode, mel, chords, lead, drums, colors, plan)` in `_dungeon_bosses()`, named `boss_<unit id>`; `SoundPlayer.boss_track` finds it for the boss room (`dungeon.gd`) and Survive's last boss. A **field boss**: a track function, named in its region's `boss_music` (boss id to track). A **god**: the region's `music` and `boss_music` for the god's unit, or one track per phase in `RaceGod.phase_music`.
+- Godlike: a full choir (`dark_choir` low and `choir` high), horns doubled with `octaves()`, an organ, great drums, a long hall (`rt60` 4 or more).
+- Dynamic parts of a brief (a voice more at a Health threshold, music stopping on a mechanic) cannot be switched yet: write the loop so it has them as sections, and note the rest in docs/todo.md ("Boss music layers").
+- Mind the download: each 75 s theme is about 0.5 MB.
 5. A 60 second excerpt for Ricardo: `ffmpeg -t 60 -i audio/music/<name>.ogg <file>.mp3`.
 
 ## Before calling it done
