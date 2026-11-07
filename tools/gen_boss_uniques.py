@@ -75,6 +75,9 @@ UNIQUES = [
     ("skyfathers_crown", "Sky-Father's Crown", "dragonkin_aurelion", "druid", "data/armor/worldroot/worldroot_helm.tres",
      "armor", "skyfall", [2, 120, 180, 6], [F, T, F, F],
      "Skyfall: your Dodge opens a dive for %d seconds: the next Combo or Unique hit lands as a dive, a ring round the target for %d%% of that hit in %d px that also hurts everything in it. It rests %d seconds. A boss in the ring takes the damage but is never moved."),
+    ("red_maw_gauntlets", "Red Maw Gauntlets", "orc_gorthak", "monk", "data/armor/ascended/ascended_gloves.tres",
+     "armor", "line_break", [60, 8, 5], [T, F, F],
+     "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second and gives no counter; a shield wall takes the hit whole. It rests %d seconds."),
 ]
 
 
