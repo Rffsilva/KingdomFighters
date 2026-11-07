@@ -147,6 +147,9 @@ static func _clock(t: int) -> String:
 ## What the bot goes for: the nearest living hostile that is not the god (rods, brood, eggs), else the god.
 static func _target(sim: CombatSim, p: int, god_slot: int) -> int:
 	var me := sim.fighters[p]
+	# While he can be hurt, he is the target (the helpers left standing are nearer, and a person goes to him).
+	if god_slot >= 0 and not sim.fighters[god_slot].is_invulnerable():
+		return god_slot
 	var best := god_slot
 	var best_d := 3000 * 3000
 	for i in sim.fighters.size():
