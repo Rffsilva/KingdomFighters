@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="WorldRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/world_region.gd" id="1_region"]
+[ext_resource type="Resource" path="res://data/world/gods/zul_vahar.tres" id="2_god"]
+
+[ext_resource type="Script" path="res://scripts/sim/demon_boss.gd" id="9_boss"]
+
+[resource]
+script = ExtResource("1_region")
+boss_script = ExtResource("9_boss")
+unit_prefix = "demon_"
+boss_music = {
+&"zulvahar": &"ember_zulvahar"
+}
+gate_name = "Throne Gate"
+dungeon_name = "Ember Forge"
+id = &"ember_arena"
+name = "The Throne of Cinders"
+theme = &"ember_forge"
+levels = Vector2i(21, 25)
+half_px = 1600
+cells = 1
+camp_purposes = Array[StringName]([])
+boss_camps = Array[StringName]([])
+boss_radius = 1400
+spawn_px = 3000
+despawn_px = 6000
+fighter_camp = &""
+music = &"boss"
+god = ExtResource("2_god")
+palette = {
+&"void": Color(0.06, 0.04, 0.05, 1),
+&"moss": Color(0.2, 0.17, 0.18, 1),
+&"mud": Color(0.29, 0.16, 0.12, 1),
+&"water": Color(0.86, 0.3, 0.09, 1),
+&"reeds": Color(0.24, 0.16, 0.14, 1),
+&"rocks": Color(0.27, 0.26, 0.3, 1),
+&"midden": Color(0.4, 0.2, 0.14, 1),
+&"goblin": Color(0.72, 0.2, 0.15, 1),
+&"goblin_dark": Color(0.5, 0.12, 0.1, 1),
+&"fire": Color(1, 0.72, 0.2, 1),
+&"fire_red": Color(0.95, 0.38, 0.12, 1),
+&"gold": Color(0.9, 0.6, 0.2, 1),
+&"hide": Color(0.62, 0.45, 0.28, 1),
+&"hide_dark": Color(0.42, 0.29, 0.18, 1),
+&"rust": Color(0.66, 0.35, 0.16, 1),
+&"iron": Color(0.36, 0.36, 0.4, 1),
+&"wood": Color(0.5, 0.35, 0.2, 1),
+&"wood_dark": Color(0.33, 0.22, 0.13, 1),
+&"bone": Color(0.9, 0.86, 0.74, 1),
+&"pennant_a": Color(0.72, 0.18, 0.15, 1),
+&"pennant_b": Color(0.85, 0.62, 0.18, 1),
+&"ink": Color(0.1, 0.07, 0.05, 1),
+&"dusk": Color(0.9, 0.3, 0.15, 1),
+&"smoke": Color(0.5, 0.42, 0.42, 1),
+&"stone": Color(0.4, 0.38, 0.42, 1),
+&"firefly": Color(1, 0.55, 0.2, 1),
+&"flame_red": Color(1, 0.3, 0.25, 1),
+&"flame_orange": Color(1, 0.6, 0.15, 1),
+&"flame_green": Color(0.45, 0.9, 0.35, 1),
+&"flame_blue": Color(0.4, 0.62, 1, 1),
+&"trap": Color(0.75, 0.2, 0.18, 1)
+}

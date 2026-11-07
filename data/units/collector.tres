@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/collector_cap.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/malphas_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/vexara_plate.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/vexara_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/zulvahar/scepter.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/bosses/zulvahar/still_ai.tres" id="7_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"collector"
+display_name = "Collector"
+category = 0
+description = "An imp of the Ember Crown's debt office. It runs for the weakest of you and takes what is owed: break it before it arrives."
+health_percent = 450
+damage_percent = 0
+speed_percent = 1
+size_percent = 85
+rank = 0
+potion_drop_percent = 0
+allow_medium = false
+allow_heavy = false
+can_block = false
+can_dodge = false
+uses_skills = false
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+ai = ExtResource("7_r")

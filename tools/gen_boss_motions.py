@@ -103,6 +103,16 @@ MAP = {
     "cartographer_light": "boss_jab", "cartographer_medium": "boss_sweep", "cartographer_heavy": "boss_smash",
     "ink_blot": "boss_cast", "legend_sweep": "boss_ring",
     "morwen_light": "boss_jab", "morwen_medium": "boss_sweep", "morwen_heavy": "boss_smash", "grave_wail": "boss_wail",
+    # The Ember Marches' four yard bosses and their god (docs/design/ember-marches.md): each moves its own way
+    "cinderwick_light": "boss_jab", "cinderwick_medium": "boss_sweep", "cinderwick_heavy": "boss_leap",
+    "brand": "boss_hurl", "interest": "boss_ring",
+    "brimstone_light": "boss_jab", "brimstone_medium": "boss_sweep", "brimstone_heavy": "boss_cast",
+    "magma_lob": "boss_lob", "pyre_ring": "boss_ring",
+    "magistrate_light": "boss_jab", "magistrate_medium": "boss_sweep", "magistrate_heavy": "boss_smash",
+    "sentence": "boss_cast", "contempt": "boss_stomp",
+    "axel_light": "boss_jab", "axel_medium": "boss_spin", "axel_heavy": "boss_smash",
+    "sparks": "boss_stomp", "slag_lob": "boss_lob",
+    "zul_light": "boss_jab", "zul_medium": "boss_sweep", "zul_heavy": "boss_pound", "crown_fire": "boss_cast",
 }
 
 

@@ -11,9 +11,9 @@ const ACCOUNT := "user://world_shots_account.json"
 var _place := "outpost"
 var _out := "world.png"
 var _seed := 7
+var _region := 0
 var _ticks := 90
 var _size := Vector2i(1280, 720)
-var _region := 0
 var _scene: Node
 var _frames := 0
 
@@ -42,9 +42,9 @@ func _initialize() -> void:
 	DisplayServer.window_set_size(_size)
 	get_root().size = _size
 	if _place.begins_with("god"):
-		WorldRun.current = WorldRun.new(WorldRun.ALL[_region] if _region > 0 else WorldRun.ARENA, _seed, 3 if _region == 0 else 8)
+		WorldRun.current = WorldRun.new(WorldRun.REGIONS[_region].arena, _seed, WorldRun.REGIONS[_region].levels.x + 2)
 	else:
-		WorldRun.current = WorldRun.new(WorldRun.REGIONS[_region], _seed, 3 if _region == 0 else 8)
+		WorldRun.current = WorldRun.new(WorldRun.REGIONS[_region], _seed, WorldRun.REGIONS[_region].levels.x + 2)
 	_scene = load("res://scenes/world.tscn").instantiate()
 	get_root().add_child(_scene)
 
