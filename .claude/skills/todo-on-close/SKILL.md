@@ -5,7 +5,7 @@ description: Run this before a Kingdom Fighters thread closes (before resolving 
 
 # To do on close
 
-The project keeps one **central to-do list**, [docs/todo.md](../../../docs/todo.md): everything designed or wanted but not built, and **what each entry is waiting for**. Ricardo reads it, and the coordinator turns it into new threads (the `todo-ready` skill). It is only worth anything if every thread leaves it truer than it found it. Run `docs-sync` first (decision, design doc, CLAUDE.md, terminology), `pre-merge-check` on the PR, and finish with `thread-handoff` for the PR body and last reply. Run these steps (1 to 5 for the to-do list, 6 for the skills list, 7 for the dependency map) **before you resolve the thread**, as part of the thread's last PR (or a small docs PR of its own if it has none).
+The project keeps one **central to-do list**, [docs/todo.md](../../../docs/todo.md): everything designed or wanted but not built, and **what each entry is waiting for**. Ricardo reads it, and the coordinator turns it into new threads (the `todo-ready` skill). It is only worth anything if every thread leaves it truer than it found it. Run `skill-scout` first (its close questions: new skill? stale skills?), then `docs-sync` (decision, design doc, CLAUDE.md, terminology), `pre-merge-check` on the PR, and finish with `thread-handoff` for the PR body and last reply. Run these steps (1 to 5 for the to-do list, 6 for the skills list, 7 for the dependency map) **before you resolve the thread**, as part of the thread's last PR (or a small docs PR of its own if it has none).
 
 Read the top of `docs/todo.md` first: the entry format and the four statuses (`ready`, `blocked`, `ask`, `on request`) are defined there.
 
