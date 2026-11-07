@@ -21,7 +21,17 @@
 [ext_resource type="Resource" path="res://data/uniques/drakeheel_greaves.tres" id="p16"]
 [ext_resource type="Resource" path="res://data/uniques/seal_of_winter.tres" id="p17"]
 [ext_resource type="Resource" path="res://data/uniques/skyfathers_crown.tres" id="p18"]
-[ext_resource type="Resource" path="res://data/uniques/cairn_gauntlets.tres" id="p19"]
+[ext_resource type="Resource" path="res://data/uniques/stormcallers_wraps.tres" id="p19"]
+[ext_resource type="Resource" path="res://data/uniques/cinder_quill_gloves.tres" id="p20"]
+[ext_resource type="Resource" path="res://data/uniques/priests_venom_vestment.tres" id="p21"]
+[ext_resource type="Resource" path="res://data/uniques/glacial_grasp.tres" id="p22"]
+[ext_resource type="Resource" path="res://data/uniques/ash_contract_gloves.tres" id="p23"]
+[ext_resource type="Resource" path="res://data/uniques/veil_of_the_hollow_queen.tres" id="p24"]
+[ext_resource type="Resource" path="res://data/uniques/choirmasters_mantle.tres" id="p25"]
+[ext_resource type="Resource" path="res://data/uniques/knells_tolling_gauntlets.tres" id="p26"]
+[ext_resource type="Resource" path="res://data/uniques/marrows_plume.tres" id="p27"]
+[ext_resource type="Resource" path="res://data/uniques/cartographers_inked_vestments.tres" id="p28"]
+[ext_resource type="Resource" path="res://data/uniques/cairn_gauntlets.tres" id="p29"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -253,11 +263,131 @@ text = "Skyfall: your Dodge opens a dive for %d seconds: the next Combo or Uniqu
 
 [sub_resource type="Resource" id="Unique_19"]
 script = ExtResource("2_data")
+id = &"stormcallers_wraps"
+display_name = "Stormcaller's Wraps"
+boss = &"dragonkin_skaldrake"
+archetype = &"monk"
+piece = ExtResource("p19")
+effect = &"storm_arc"
+values = Array[int]([4, 200, 60, 2])
+grows = Array[bool]([false, false, true, false])
+text = "Storm Arc: every %d Combo hits arc lightning from the target to the nearest enemies within %d px for %d%% of that hit, up to %d of them."
+
+[sub_resource type="Resource" id="Unique_20"]
+script = ExtResource("2_data")
+id = &"cinder_quill_gloves"
+display_name = "Cinder Quill Gloves"
+boss = &"dragonkin_emberquill"
+archetype = &"ranger"
+piece = ExtResource("p20")
+effect = &"quill_burn"
+values = Array[int]([25])
+grows = Array[bool]([false])
+text = "Cinder Quills: a Combo or Unique hit has a %d%% chance to lodge a burning quill that sets the target alight."
+
+[sub_resource type="Resource" id="Unique_21"]
+script = ExtResource("2_data")
+id = &"priests_venom_vestment"
+display_name = "Wyrm-Priest's Venom Vestment"
+boss = &"dragonkin_ossuun"
+archetype = &"scholar"
+piece = ExtResource("p21")
+effect = &"venom_hex"
+values = Array[int]([6])
+grows = Array[bool]([true])
+text = "Venom Hex: a Special that hits poisons the target and refills %d%% of your Mana."
+
+[sub_resource type="Resource" id="Unique_22"]
+script = ExtResource("2_data")
+id = &"glacial_grasp"
+display_name = "Glacial Grasp"
+boss = &"dragonkin_vael"
+archetype = &"cleric"
+piece = ExtResource("p22")
+effect = &"rime"
+values = Array[int]([25])
+grows = Array[bool]([true])
+text = "Rime: your Combo hits slow the target; a hit on a slowed enemy deals %d%% more damage."
+
+[sub_resource type="Resource" id="Unique_23"]
+script = ExtResource("2_data")
+id = &"ash_contract_gloves"
+display_name = "Gloves of the Ash Contract"
+boss = &"demon_zulvahar"
+archetype = &"monk"
+piece = ExtResource("p23")
+effect = &"collect"
+values = Array[int]([6, 60, 3])
+grows = Array[bool]([false, true, false])
+text = "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."
+
+[sub_resource type="Resource" id="Unique_24"]
+script = ExtResource("2_data")
+id = &"veil_of_the_hollow_queen"
+display_name = "Veil of the Hollow Queen"
+boss = &"skeleton_morwen"
+archetype = &"assassin"
+piece = ExtResource("p24")
+effect = &"black_veil"
+values = Array[int]([70, 20])
+grows = Array[bool]([true, false])
+text = "Black Veil: the first hit you take once the veil is up has %d%% of its damage swallowed, then the veil rests %d seconds. Only damage: nobody is moved or stunned by it."
+
+[sub_resource type="Resource" id="Unique_25"]
+script = ExtResource("2_data")
+id = &"choirmasters_mantle"
+display_name = "Choirmaster's Mantle"
+boss = &"skeleton_choir"
+archetype = &"wizard"
+piece = ExtResource("p25")
+effect = &"dirge"
+values = Array[int]([30])
+grows = Array[bool]([true])
+text = "Dirge: a hit of another kind than your last (Combo, Unique, Special) hits %d%% harder. Sing the song in turn."
+
+[sub_resource type="Resource" id="Unique_26"]
+script = ExtResource("2_data")
+id = &"knells_tolling_gauntlets"
+display_name = "Knell's Tolling Gauntlets"
+boss = &"skeleton_knell"
+archetype = &"crusader"
+piece = ExtResource("p26")
+effect = &"death_knell"
+values = Array[int]([260])
+grows = Array[bool]([true])
+text = "Death Knell: a kill by you tolls the bell: every enemy within %d px of the fallen is slowed."
+
+[sub_resource type="Resource" id="Unique_27"]
+script = ExtResource("2_data")
+id = &"marrows_plume"
+display_name = "Marrow's Plume"
+boss = &"skeleton_marrow"
+archetype = &"gladiator"
+piece = ExtResource("p27")
+effect = &"plume"
+values = Array[int]([4, 5])
+grows = Array[bool]([true, false])
+text = "Plume: each Combo or Unique hit on a different enemy than your last adds a plume worth %d%% more damage (%d at most); hitting the same enemy twice drops them."
+
+[sub_resource type="Resource" id="Unique_28"]
+script = ExtResource("2_data")
+id = &"cartographers_inked_vestments"
+display_name = "Cartographer's Inked Vestments"
+boss = &"skeleton_cartographer"
+archetype = &"druid"
+piece = ExtResource("p28")
+effect = &"ink_burn"
+values = Array[int]([160])
+grows = Array[bool]([true])
+text = "Ink Burn: your Unique sets every enemy within %d px of the target burning, as the Cartographer's ink does."
+
+[sub_resource type="Resource" id="Unique_29"]
+script = ExtResource("2_data")
 id = &"cairn_gauntlets"
 display_name = "Ulgrim's Cairn Gauntlets"
 boss = &"troll_ulgrim"
 archetype = &"monk"
-piece = ExtResource("p19")
+piece = ExtResource("p29")
 effect = &"cairn"
 values = Array[int]([5, 4, 4, 150, 150])
 grows = Array[bool]([false, true, false, false, true])
@@ -265,7 +395,7 @@ text = "Cairn: every Combo or Unique hit you land stacks a stone (up to %d, they
 
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27"), SubResource("Unique_28"), SubResource("Unique_29")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

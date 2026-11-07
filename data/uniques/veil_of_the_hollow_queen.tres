@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"veil_of_the_hollow_queen"
+unique_id = &"veil_of_the_hollow_queen"
+rarity = 3
+art_id = &"frostfang_chest"
+display_name = "Veil of the Hollow Queen"
+slot = 2
+armor_type = 8
+requirement = 15
+tier = 3
+barrier = 50
+glancing_percent = 9
+weight = 4
+scaling = 25

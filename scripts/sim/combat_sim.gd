@@ -1291,6 +1291,7 @@ func _resolve_hits() -> void:
 		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
+		damage_milli = _black_veil(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
 		_reduce_stagger(f, damage_milli)
 		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
@@ -1378,6 +1379,12 @@ func _resolve_hits() -> void:
 			_heat_and_hook(f, r.attacker, t, a)
 		if hostile(f, t) and t.health_milli > 0:
 			_skyfall_if_armed(f, r.attacker, t, a)
+			if f.unique_mask & DRAGONKIN_UNIQUES:
+				_dragonkin_uniques(f, r.attacker, t, a)
+		if f.unique_mask & BARROW_UNIQUES and hostile(f, t) and t.health_milli > 0:
+			_barrow_uniques(f, r.attacker, t, a)
+		if f.unique_mask & Uniques.bit(Uniques.COLLECT) and hostile(f, t) and t.health_milli > 0 and not a.is_special:
+			_collect(f, r.attacker, t, a)
 		if f.unique_mask & Uniques.bit(Uniques.CAIRN) and hostile(f, t):
 			_cairn_on_hit(f, r.attacker, t, a)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
@@ -1407,6 +1414,8 @@ const BOMB_ACTION: ActionData = preload("res://data/uniques/bombardment_bomb.tre
 ## Wearer `f` (fighter `index`) just defeated `t`: Crown of Nails counts the kill, Helm of
 ## Bombardment leaves a bomb where it fell (`chain` bombs deep).
 func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> void:
+	if f.unique_mask & Uniques.bit(Uniques.DEATH_KNELL):
+		_death_knell(f, t)
 	if f.unique_mask & Uniques.bit(Uniques.PLAGUE) and _poison_left > 0:
 		_plague(f, index, t)
 	if f.unique_mask & Uniques.bit(Uniques.RAISE_FALLEN) and t.thrall_ticks == 0:
@@ -1494,6 +1503,19 @@ const ASH_CLOUD: ActionData = preload("res://data/uniques/ash_cloud.tres")
 ## Aurelion's Skyfall: the first Combo or Unique hit within the window a Dodge opened lands as a dive: a ring of
 ## `value 2` px round the target for `value 1` percent of the hit (a boss takes the ring's damage but is never moved,
 ## nothing here moves anyone), then the dive rests `value 3` seconds.
+## Zul'Vahar's Contract of Ash: every few Combo or Unique hits the debt falls due, the hit lands again as ash on the
+## target and the wearer mends a share of their Health. A boss takes the damage and is never moved.
+func _collect(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	f.debt_hits += 1
+	if f.debt_hits < Uniques.value(f.stats, Uniques.COLLECT, 0):
+		return
+	f.debt_hits = 0
+	_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.COLLECT, 1) / 100, t))
+	heal(f, f.max_health() * 1000 * Uniques.value(f.stats, Uniques.COLLECT, 2) / 100)
+	_check_ko(t, fighters.find(t))
+	events.append({"type": "collected", "attacker": index, "pos": t.pos})
+
+
 func _skyfall_if_armed(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
 	if f.unique_mask & Uniques.bit(Uniques.SKYFALL) and f.dive_ticks > 0 and not a.is_special:
 		_skyfall(f, index, t, a)
@@ -1515,6 +1537,101 @@ func _skyfall(f: FighterState, index: int, t: FighterState, a: ActionData) -> vo
 		_check_ko(e, j)
 	events.append({"type": "skyfall", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.SKYFALL, 2)})
 
+
+const DRAGONKIN_UNIQUES := (1 << 19) | (1 << 20) | (1 << 21) | (1 << 22)
+
+
+## The four Cinder Spine uniques, after a hit of the wearer `f` on `t` with `a` (docs/design/boss-uniques.md).
+## Storm Arc: every Nth Combo hit arcs to the nearest others. Cinder Quills: a Combo or Unique hit may lodge a burning quill.
+## Venom Hex: a Special that hits poisons and refills Mana. Rime: Combo hits slow; a hit on a slowed enemy bites harder.
+func _dragonkin_uniques(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	var w := weapon_of(f)
+	var combo := not a.is_special and a != w.unique
+	if f.unique_mask & Uniques.bit(Uniques.STORM_ARC) and combo:
+		f.arc_count += 1
+		if f.arc_count >= Uniques.value(f.stats, Uniques.STORM_ARC, 0):
+			f.arc_count = 0
+			var reach := Uniques.value(f.stats, Uniques.STORM_ARC, 1) * UNITS_PER_PX
+			var dmg := hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.STORM_ARC, 2) / 100
+			var left := Uniques.value(f.stats, Uniques.STORM_ARC, 3)
+			for j in fighters.size():
+				var e := fighters[j]
+				if e == t or left <= 0 or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+					continue
+				var d := e.pos - t.pos
+				if d.x * d.x + d.y * d.y > reach * reach:
+					continue
+				left -= 1
+				_take_damage(e, after_defense_milli(dmg, e))
+				_check_ko(e, j)
+				events.append({"type": "storm_arc", "attacker": index, "target": j, "pos": e.pos})
+	if f.unique_mask & Uniques.bit(Uniques.QUILL_BURN) and not a.is_special and roll_percent() < Uniques.value(f.stats, Uniques.QUILL_BURN, 0):
+		apply_status(t, BURNING)
+	if f.unique_mask & Uniques.bit(Uniques.VENOM_HEX) and a.is_special:
+		apply_status(t, POISONED)
+		f.mana_milli = mini(f.max_mana() * 1000, f.mana_milli + f.max_mana() * 10 * Uniques.value(f.stats, Uniques.VENOM_HEX, 0))
+	if f.unique_mask & Uniques.bit(Uniques.RIME) and not a.is_special:
+		if t.status_effect != null and t.status_effect.id == &"slowed" and t.status_ticks > 0:
+			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.RIME, 0) / 100, t))
+		else:
+			apply_status(t, SLOWED)
+
+
+## Morwen's Black Veil: the first hostile hit on the wearer once the veil is up has `value 0` percent of its damage
+## swallowed, then the veil rests `value 1` seconds. Only damage changes: nobody is moved or stunned by it.
+func _black_veil(t: FighterState, f: FighterState, damage_milli: int) -> int:
+	if not (t.unique_mask & Uniques.bit(Uniques.BLACK_VEIL)) or t.veil_rest_ticks > 0 or not hostile(f, t):
+		return damage_milli
+	t.veil_rest_ticks = Uniques.value(t.stats, Uniques.BLACK_VEIL, 1) * TICKS_PER_SECOND
+	events.append({"type": "black_veil", "target": fighters.find(t), "pos": t.pos})
+	return damage_milli * (100 - Uniques.value(t.stats, Uniques.BLACK_VEIL, 0)) / 100
+
+
+const BARROW_UNIQUES := (1 << 25) | (1 << 27) | (1 << 28)
+
+
+## The Barrowfields field bosses' uniques, after a hit of the wearer `f` on `t` with `a` (docs/design/boss-uniques.md).
+## Dirge: a hit of another kind than the last (Combo, Unique, Special) hits `value 0` percent more. Marrow's Plume:
+## each hit on a different enemy than the last adds a plume (`value 1` at most) worth `value 0` percent more damage,
+## hitting the same one twice drops them. Ink Burn: a Unique sets everything within `value 0` px of the target burning.
+func _barrow_uniques(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	var w := weapon_of(f)
+	var kind := 2 if a.is_special else (1 if a == w.unique else 0)
+	if f.unique_mask & Uniques.bit(Uniques.DIRGE):
+		if f.last_kind >= 0 and f.last_kind != kind:
+			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.DIRGE, 0) / 100, t))
+			events.append({"type": "dirge", "attacker": index, "pos": t.pos})
+		f.last_kind = kind
+	if f.unique_mask & Uniques.bit(Uniques.PLUME) and not a.is_special:
+		var ti := fighters.find(t)
+		if ti == f.plume_target:
+			f.plume_stacks = 0
+		else:
+			f.plume_stacks = mini(f.plume_stacks + 1, Uniques.value(f.stats, Uniques.PLUME, 1))
+		f.plume_target = ti
+		if f.plume_stacks > 0:
+			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * f.plume_stacks * Uniques.value(f.stats, Uniques.PLUME, 0) / 100, t))
+	if f.unique_mask & Uniques.bit(Uniques.INK_BURN) and kind == 1:
+		var reach := Uniques.value(f.stats, Uniques.INK_BURN, 0) * UNITS_PER_PX
+		for e in fighters:
+			if e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+				continue
+			var d := e.pos - t.pos
+			if d.x * d.x + d.y * d.y <= reach * reach:
+				apply_status(e, BURNING)
+		events.append({"type": "ink_burn", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.INK_BURN, 0)})
+
+
+## Knell's Death Knell: a kill by the wearer tolls: every enemy within `value 0` px of the fallen is slowed.
+func _death_knell(f: FighterState, t: FighterState) -> void:
+	var reach := Uniques.value(f.stats, Uniques.DEATH_KNELL, 0) * UNITS_PER_PX
+	for e in fighters:
+		if e == t or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+			continue
+		var d := e.pos - t.pos
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			apply_status(e, SLOWED)
+	events.append({"type": "death_knell", "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.DEATH_KNELL, 0)})
 
 ## Ulgrim's Cairn: every Combo or Unique hit the wearer lands stacks a stone (up to `value 0`, they crumble after
 ## `value 2` seconds without a hit); each stone takes `value 1` percent off the damage the wearer takes. A hit that lands
@@ -1826,6 +1943,8 @@ func _apply_uniques() -> void:
 			f.dive_ticks -= 1
 		if f.dive_rest_ticks > 0:
 			f.dive_rest_ticks -= 1
+		if f.veil_rest_ticks > 0:
+			f.veil_rest_ticks -= 1
 		if f.unique_mask & Uniques.bit(Uniques.STAND_GROUND):
 			f.still_ticks = mini(f.still_ticks + 1, 6000) if f.status == FighterState.Status.FREE and f.pos == f.still_pos else 0
 			f.still_pos = f.pos

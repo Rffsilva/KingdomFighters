@@ -16,6 +16,14 @@ boss_music = {
 &"axel": &"ember_axel"
 }
 gate_name = "Throne Gate"
+civilians = false
+decor = {
+&"cook": [[&"soul_cauldron", Vector2i(0, 0)], [&"tent", Vector2i(-160, -100)], [&"fire", Vector2i(100, 70)], [&"brimstone_vent", Vector2i(150, -90)]],
+&"gambling": [[&"contract_pillar", Vector2i(0, 0)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-90, 50)], [&"contract_pillar", Vector2i(-150, -90)]],
+&"smithy": [[&"anvil", Vector2i(0, 0)], [&"brimstone_vent", Vector2i(150, -100)], [&"fire", Vector2i(-90, 60)], [&"tent", Vector2i(-160, -100)]],
+&"bomb_shed": [[&"brimstone_vent", Vector2i(0, 0)], [&"brimstone_vent", Vector2i(-140, -70)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-60, 80)]],
+&"pig_pen": [[&"pen", Vector2i(0, 0)], [&"soul_cauldron", Vector2i(150, -100)], [&"fire", Vector2i(-100, 70)], [&"tent", Vector2i(-170, -110)]]
+}
 purpose_names = {
 &"cook": "The soul kitchen",
 &"gambling": "The debt den",
