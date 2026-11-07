@@ -253,5 +253,27 @@
 		"weapon": "",
 		"size": 64,
 		"act": ""
+	},
+	"troll": {
+		"race": "res://data/races/troll.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/troll_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/troll_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 150,
+		"act": ""
+	},
+	"troll_kid": {
+		"race": "res://data/races/troll.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/troll_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/troll_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 104,
+		"act": ""
 	}
 }
