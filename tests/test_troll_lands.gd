@@ -32,6 +32,7 @@ func _init() -> void:
 	_test_determinism()
 	_test_bounty_lines()
 	_test_title()
+	_test_civilians()
 	if _failures.is_empty():
 		print("test_troll_lands: all passed")
 		quit(0)
@@ -131,7 +132,7 @@ func _test_map() -> void:
 	_check(WorldRun.ALL.has(REGION) and WorldRun.ALL.has(ARENA), "both regions are in the Open World")
 	_check(WorldRun.zone_for(18) == REGION and WorldRun.zone_for(4).id == &"scrapmoor", "Go picks the Deepmoss from level 16")
 	_check(REGION.arena == ARENA and WorldRun.god_run(null, REGION).region == ARENA, "the Mountain Gate leads to Ulgrim's arena")
-	_check(not REGION.civilians and REGION.unit_prefix == "troll_", "the troll lands have no goblin folk")
+	_check(REGION.unit_prefix == "troll_", "the units are trolls")
 	var a := WorldGenerator.generate(REGION, 7, 1, 18)
 	_check(a.camps[6].center == map.camps[6].center, "one seed, one map")
 	var run := WorldRun.new(REGION, 3, 30)
@@ -561,3 +562,17 @@ func _test_title() -> void:
 	var sheet := SurvivorCards.sample_character(&"barbarian", 3)
 	sheet.quest_flags[WorldRun.boss_flag(&"ulgrim")] = 1
 	_check(WorldRun.title_of(sheet) == "Mountain-Breaker", "Ulgrim gives Mountain-Breaker")
+
+
+func _test_civilians() -> void:
+	var map := WorldGenerator.generate(REGION, 7, 1, 18)
+	var alive := WorldAlive.new(map)
+	var folk := alive.things.filter(func(x): return x.kind == &"goblin")
+	_check(REGION.civilians and REGION.civilian_figure == &"troll", "the Deepmoss has troll folk")
+	_check(folk.size() >= map.camps.size(), "every camp has someone (%d)" % folk.size())
+	var jobs := {}
+	for x in folk:
+		jobs[x.job] = true
+	_check(jobs.has(&"stir") or jobs.has(&"hammer") or jobs.has(&"dig"), "they do the camps' work")
+	var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/kingdom/npc_cast.json"))
+	_check(cast.has("troll") and cast.has("troll_kid"), "the figures are in the cast")

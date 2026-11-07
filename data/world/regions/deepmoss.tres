@@ -20,7 +20,9 @@ boss_script = ExtResource("3_boss")
 unit_prefix = "troll_"
 gate_name = "Mountain Gate"
 dungeon_name = "Troll Caverns"
-civilians = false
+civilians = true
+civilian_figure = &"troll"
+civilian_cry = "Hrmph!"
 boss_camps = Array[StringName]([&"mossback", &"boulderchin", &"greasetooth", &"stalagmaw"])
 purpose_names = {
 &"stew_pit": "The stew pit",
