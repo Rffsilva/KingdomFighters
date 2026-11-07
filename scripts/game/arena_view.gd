@@ -905,6 +905,15 @@ func corpse_opacity(i: int, f: FighterState) -> float:
 	return clampf(1.0 - float(over) / CORPSE_FADE_TICKS, 0.0, 1.0)
 
 
+## Helpers of the god's fight whose body the world scene draws itself (her hands), so the goblin figure
+## behind them stays hidden; their shadow, ring, Health bar and hits are still the fighter's.
+const SCENE_DRAWN := [&"skrabba_hand"]
+
+
+func _drawn_by_scene(f: FighterState) -> bool:
+	return f.stats.unit != null and f.stats.unit.id in SCENE_DRAWN
+
+
 func _draw_fighter(i: int, f: FighterState) -> void:
 	var fade := corpse_opacity(i, f)
 	if fade <= 0.0:
@@ -991,7 +1000,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if p == FighterState.Phase.RECOVERY and _timing_shown(i) and _timing_move(f):
 		tint = tint.lerp(STYLE.timing, TIMING_RECOVERY_TINT)
 	tint.a *= fade
-	_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	if not _drawn_by_scene(f):
+		_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 	if f.status != FighterState.Status.KO:
 		_draw_barrier_shell(i, f, feet)
 	if f.is_bones():
