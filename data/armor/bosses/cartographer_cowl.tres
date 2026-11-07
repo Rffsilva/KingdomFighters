@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"cartographer_cowl"
-art_id = &"lich_crown"
+art_id = &"cartographer_cowl"
 display_name = "Cartographer's Cowl"
 slot = 0
 rarity = 0

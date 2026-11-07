@@ -8,7 +8,7 @@ Ricardo's brief (2026-11-07): build the orc region from [open-world.md](open-wor
 
 ## The four field bosses
 
-Each has a signature mechanic no other boss has, in `OrcBoss` (`scripts/sim/orc_boss.gd`); each is slow, telegraphed, heavy hitting and never stunned or moved. Their looks borrow the Warcamp dungeon bosses' armor until they get models of their own (docs/todo.md).
+Each has a signature mechanic no other boss has, in `OrcBoss` (`scripts/sim/orc_boss.gd`); each is slow, telegraphed, heavy hitting and never stunned or moved. Each has a model of its own (built 2026-11-07, `tools/lowpoly/orc_boss_armor.py` and `orc_boss_weapons.py`: Brakka's skull harness and banner pole, Urzha's drum rig and chant sticks, Gorrek's and his twin's mirrored plate and cleavers, Hakka's rage plate and axes, Gor'Thak's red maw armor and maul, a helm for each formation type); the catapult and war drum stay drawn objects.
 
 | Boss | Mechanic | How a party wins it |
 |---|---|---|
@@ -45,4 +45,4 @@ Built: the region and its generator purposes, `OrcBoss` (four mechanics), `Gorth
 
 **Bot sim (`tools/god_sim.gd`, region `warcamp_arena`):** a level 30 Greatmaul Barbarian that never dodges, kept alive, deals about 207 damage a second in reach and beats Gor'Thak in 16:37 (phases begin at 0:15, 3:43, 5:33, 9:40 and 14:59), against the 15 minute solo target. It found two problems, fixed: the formations' helpers had 360% Health and the wall locked in five seconds, so phase 1 could not be won (helpers are now 100% to 250%, `WALL_SPEED` 1), and the riders rallied for five seconds, too short to reach them (`LANE_REST` 480). His Health stays as solved from 70 damage a second: the time is set by the mechanics (reaching the formations), not by the bar.
 
-Left, in docs/todo.md: models of their own for the bosses and the god's helpers (they borrow the Warcamp bosses' sets), a unique for Gor'Thak (needs a new effect), a run in the Online game, and play-testing the numbers by a person.
+Left, in docs/todo.md: a unique for Gor'Thak (needs a new effect), a run in the Online game, and play-testing the numbers by a person.

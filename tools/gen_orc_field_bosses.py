@@ -7,15 +7,37 @@ Every number is a **Proposed** baseline.
 
   python3 tools/gen_orc_field_bosses.py
 
-Writes data/bosses/<boss>/ and data/units/orc_*.tres (plus the helpers). The looks borrow the Warcamp's dungeon bosses'
-armor until the field bosses get models of their own (docs/todo.md).
+Writes data/bosses/<boss>/ and data/units/orc_*.tres (plus the helpers). Each boss, the god and the formation helms have armor of their
+own (tools/lowpoly/orc_boss_armor.py, written by write_armor()).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gen_goblin_bosses import (STATUS, TELEGRAPH, action, ai, buff, melee, phase, projectile, unit,  # noqa: E402
+from gen_goblin_bosses import (STATUS, TELEGRAPH, Res, action, ai, buff, melee, name, phase, projectile, unit,  # noqa: E402
                                weapon)
+
+
+# The bosses' and the god's own armor sets (tools/lowpoly/orc_boss_armor.py): set -> (title, defense, weight).
+OWN_SETS = {"brakka": ("Skullbanner", 8, 8), "urzha": ("Warchanter", 5, 5), "gorrek": ("Cleaver-Twin", 8, 8),
+            "twin": ("Cleaver-Twin's Brother", 8, 8), "hakka": ("Bloodrage", 6, 6), "gorthak": ("Red Maw", 12, 12)}
+OWN_PIECES = (("helm", "Helm", 0), ("gauntlets", "Gauntlets", 1), ("harness", "Harness", 2), ("greaves", "Greaves", 3))
+FORMATION_HELMS = {"shieldbearer": "Shieldbearer's Barbute", "pikeman": "Pikeman's Kettle Hat", "standard": "Standard Bearer's Mask",
+                   "wolfrider": "Wolf-Hide Hood"}
+
+
+def write_armor():
+    """The ArmorData of every piece of the sets above (the art is the folder of the same id in art/armor/)."""
+    def piece(pid, title, slot, defense, weight):
+        r = Res("ArmorData", "res://scripts/sim/armor_data.gd", "res://data/armor/bosses/%s.tres" % pid)
+        r.set("id", name(pid)).set("display_name", title).set("slot", slot).set("rarity", 0)
+        r.set("soldier_gear", True).set("defense", defense).set("weight", weight)
+        r.write()
+    for sid, (title, defense, weight) in OWN_SETS.items():
+        for part, label, slot in OWN_PIECES:
+            piece("%s_%s" % (sid, part), "%s %s" % (title, label), slot, defense, weight)
+    for sid, title in FORMATION_HELMS.items():
+        piece("%s_helm" % sid, title, 0, 4, 4)
 
 
 def gear(set_id, helm=None):
@@ -34,8 +56,8 @@ HELPER = dict(damage_percent=0, speed_percent=1, rank=0, potion_drop_percent=0, 
               has_super_gauge=False)
 
 
-def inert(uid, title, desc, hp, size, set_id="warchief", weapon_path=None, path_d="res://data/bosses/gorthak/"):
-    unit(uid, title, desc, 0, health_percent=hp, size_percent=size, gear=gear(set_id), weapon=weapon_path,
+def inert(uid, title, desc, hp, size, set_id="warchief", weapon_path=None, path_d="res://data/bosses/gorthak/", helm=None):
+    unit(uid, title, desc, 0, health_percent=hp, size_percent=size, gear=gear(set_id, helm), weapon=weapon_path,
          ai=ai(path_d + "still_ai.tres", **STILL), **HELPER)
 
 
@@ -62,7 +84,7 @@ def brakka():
     unit("orc_brakka", "Brakka Skullbanner",
          "A one-eyed orc who carries the war banner of a dead tribe. The banner rallies every orc that stands near it: "
          "stand at its post for three seconds and it falls.",
-         2, health_percent=900, damage_percent=100, speed_percent=80, size_percent=165, gear=gear("siegebreaker"),
+         2, health_percent=900, damage_percent=100, speed_percent=80, size_percent=165, gear=gear("brakka"),
          weapon=pole, specials=[rally, stomp], ai=profile,
          phases=[phase(d + "phase_1.tres", 60, rally), phase(d + "phase_2.tres", 30, rally)], **BOSS)
     gcl = melee(d + "guard_light.tres", "guard_light", "Cleaver Chop", 24, 4, 30, 70, 70, 40, 24, "light")
@@ -101,7 +123,7 @@ def urzha():
     unit("orc_urzha", "Urzha Warchanter",
          "An orc shaman who drums the horde into a frenzy. Every beat of the chant makes her stronger, and at six beats "
          "the whole yard shakes: stand by a drum, or break the drums.",
-         2, health_percent=820, damage_percent=100, speed_percent=90, size_percent=135, gear=gear("bonecaller"),
+         2, health_percent=820, damage_percent=100, speed_percent=90, size_percent=135, gear=gear("urzha"),
          weapon=sticks, specials=[bolt, beat], ai=profile, hover_px=0, **BOSS)
     for n, (hit, spd) in enumerate([(6, 110), (12, 122), (18, 135)], 1):
         buff(d + "chant_%d.tres" % n, "chant_%d" % n, "Chant %d" % n, duration=60, hit_bonus_damage=hit,
@@ -126,14 +148,14 @@ def gorrek():
         area_radius=110, push_distance=70, push_frames=10, is_special=True, mana_cost=0, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=100, spacing_tolerance=26, light_weight=20, medium_weight=16,
                  heavy_weight=14, special_weight=14, attack_cooldown_min=80, attack_cooldown_max=130)
-    common = dict(damage_percent=100, speed_percent=95, size_percent=140, gear=gear("warchief"), weapon=cleavers,
+    common = dict(damage_percent=100, speed_percent=95, size_percent=140, gear=gear("gorrek"), weapon=cleavers,
                   specials=[whirl], ai=profile, **BOSS)
     unit("orc_gorrek", "Gorrek Cleaver-Twin",
          "One of two orc brothers who share a single life. Cut one down and the other has five seconds to follow, "
          "or the first rises again.", 2, health_percent=520, **common)
     unit("orc_twin", "Gorrek's Twin",
          "The other brother, a mirror in red war paint. If he falls, kill Gorrek within five seconds.", 2,
-         health_percent=520, **common)
+         health_percent=520, **dict(common, gear=gear("twin")))
     buff(d + "blood_bond.tres", "blood_bond", "Blood Bond", duration=60, move_speed_percent=125,
          action_speed_percent=140, hit_bonus_damage=12)
 
@@ -158,7 +180,7 @@ def hakka():
     unit("orc_hakka", "Bloodrage Hakka",
          "An orc berserker with five escorts. Every Health his escorts lose feeds his rage, but while they stand they "
          "feed his Barrier: choose which to pay.",
-         2, health_percent=850, damage_percent=100, speed_percent=85, size_percent=155, gear=gear("warchief"),
+         2, health_percent=850, damage_percent=100, speed_percent=85, size_percent=155, gear=gear("hakka"),
          weapon=axes, specials=[throw], ai=profile, ward_unit="orc_escort", ward_gain_per_second=30, ward_max=400,
          **BOSS)
     ecl = melee(d + "escort_light.tres", "escort_light", "Escort Chop", 26, 4, 32, 75, 80, 44, 26, "medium")
@@ -209,17 +231,18 @@ def gorthak():
          "The war god of the orcs: a mountain of red iron with a mouth for a gate. Armies march from his maw, and he can "
          "only be hurt when you break their formation. Five phases; the war never stops.",
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=340,
-         gear=gear("warchief"), weapon=maul, specials=[spit, roar], ai=profile, **BOSS)
-    for uid, title, desc, hp, size, set_id in (
-            ("orc_shieldbearer", "Shieldbearer", "One of the shield wall. Break three of five and the wall falls.", 100, 110, "siegebreaker"),
-            ("orc_pikeman", "Pikeman", "A pikeman of the square. Its pike reaches out in four directions.", 100, 105, "warchief"),
-            ("orc_standard", "Standard Bearer", "The standard of the pike square. It falls, the square falls.", 150, 115, "siegebreaker"),
-            ("orc_catapult", "Siege Catapult", "A catapult on the rim. It throws a boulder where the ring shows.", 250, 150, "bonecaller"),
-            ("orc_wolfrider", "Wolf Rider", "A rider of the charge. The column breaks when three fall.", 100, 120, "warchief")):
-        inert(uid, title, desc, hp, size, set_id, maul, d)
+         gear=gear("gorthak"), weapon=maul, specials=[spit, roar], ai=profile, **BOSS)
+    for uid, title, desc, hp, size, set_id, helm in (
+            ("orc_shieldbearer", "Shieldbearer", "One of the shield wall. Break three of five and the wall falls.", 100, 110, "siegebreaker", "shieldbearer"),
+            ("orc_pikeman", "Pikeman", "A pikeman of the square. Its pike reaches out in four directions.", 100, 105, "warchief", "pikeman"),
+            ("orc_standard", "Standard Bearer", "The standard of the pike square. It falls, the square falls.", 150, 115, "siegebreaker", "standard"),
+            ("orc_catapult", "Siege Catapult", "A catapult on the rim. It throws a boulder where the ring shows.", 250, 150, "bonecaller", None),
+            ("orc_wolfrider", "Wolf Rider", "A rider of the charge. The column breaks when three fall.", 100, 120, "warchief", "wolfrider")):
+        inert(uid, title, desc, hp, size, set_id, maul, d, helm)
 
 
 if __name__ == "__main__":
+    write_armor()
     brakka()
     urzha()
     gorrek()
