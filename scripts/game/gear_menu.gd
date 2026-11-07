@@ -1,10 +1,8 @@
 extends Control
-## The Gemsmith, the NPC at the castle courtyard's counter: a menu over the
-## courtyard. Gems are gone (2026-11-05): gear rolls attributes when it drops
-## (Normal none, Uncommon 1, Rare 2) and the Gemsmith's Enchant, Prime, Salvage
-## and Combine went with them. It stays as a station for the crafting that will
-## come: for now one tab that lists the pieces that have attributes (the
-## character's worn ones and the Armory's) and what they are.
+## The menu the Celestial Blacksmith and the Kingdom Bank are built on (it was
+## the Gemsmith's until 2026-11-07, when that NPC went: gems are gone, gear rolls
+## attributes when it drops). Lists the pieces (the character's worn ones and
+## the Armory's) as icon tiles.
 ## Pieces and jewels are icon tiles (ItemTile, docs/design/item-icons.md): the
 ## focused one's name and numbers show under the lists. Upgrade levels are the
 ## Celestial Blacksmith's (celestial_blacksmith.gd, which builds on this menu).
@@ -24,15 +22,14 @@ const PANEL_SIZE := Vector2(1200, 690)
 const RARITY_NAMES := ["Normal", "Uncommon", "Rare", "Unique"]
 const JEWELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 const JEWEL_NAMES := ["Jewel of Power", "Jewel of Chance", "Jewel of Chaos", "Jewel of Upgrade", "Jewel of Shuffle"]
-## The side of a piece's tile, of a gem's or jewel's, and the tiles in a row.
+## The side of a piece's tile, of a jewel's, and the tiles in a row.
 const PIECE_TILE := 84
-const GEM_TILE := 72
+const JEWEL_TILE := 72
 const PIECE_COLUMNS := 6
 const SORT_NAMES := ["Default", "Tier", "Rarity", "Upgrade level", "Name"]
 const FILTER_NAMES := ["All", "Weapons", "Armor", "Worn"]
 ## A list longer than this gets the sort and filter buttons.
 const BAR_FROM := 12
-const GEM_COLUMNS := 6
 
 enum Tab { GEAR }
 enum Place { CHARACTER, ACCOUNT }
@@ -144,7 +141,7 @@ func _scrolled(parent: Control, width: float) -> VBoxContainer:
 	return body
 
 
-## Opens the Gemsmith for the character in `roster`'s slot `at`.
+## Opens the menu for the character in `roster`'s slot `at`.
 func open(character_roster: CharacterRoster, at: int) -> void:
 	roster = character_roster
 	slot = at
@@ -279,7 +276,7 @@ func help_topic_name() -> StringName:
 
 
 func _title_text() -> String:
-	return "Gemsmith"
+	return "Workshop"
 
 
 ## Fills both columns for the tab; returns the button to focus.
@@ -295,7 +292,7 @@ func _fill_tab() -> Button:
 func _hint() -> String:
 	match tab:
 		Tab.GEAR:
-			return "Pieces with attributes. Normal gear has none; Uncommon has 1 and Rare has 2. The Gemsmith has no crafting yet."
+			return "Pieces with attributes. Normal gear has none; Uncommon has 1 and Rare has 2."
 	return ""
 
 
@@ -494,9 +491,7 @@ func _focus_detail() -> void:
 			return
 
 
-## The Gemsmith's right column: the picked piece and its attributes. Crafting
-## is not built yet (2026-11-05: gems are gone and the Gemsmith's old work with
-## them), so there is nothing to press.
+## The right column: the picked piece and its attributes.
 func _gear_detail() -> void:
 	if selected == null or selected not in pieces():
 		selected = null
@@ -504,7 +499,6 @@ func _gear_detail() -> void:
 		return
 	var piece = selected
 	_piece_header(piece, slot_text(piece))
-	_small(_detail, "The Gemsmith has no crafting yet. It comes later.")
 
 
 ## The picked piece at the top of the detail: its icon, title and its
@@ -576,7 +570,7 @@ func _jewel_tiles(parent: Control) -> void:
 	row.add_theme_constant_override("separation", 8)
 	parent.add_child(row)
 	for k in JEWEL_NAMES.size():
-		var t := _tile(row, ItemTile.of_jewel(k, account.jewels[k], "", GEM_TILE), "%s  x%d\n%s" % [JEWEL_NAMES[k], account.jewels[k],
+		var t := _tile(row, ItemTile.of_jewel(k, account.jewels[k], "", JEWEL_TILE), "%s  x%d\n%s" % [JEWEL_NAMES[k], account.jewels[k],
 			_jewel_use(k)], Callable())
 		t.set_meta("key", "jewel:%d" % k)
 

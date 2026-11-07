@@ -1,13 +1,13 @@
-extends "res://scripts/game/gem_smith.gd"
+extends "res://scripts/game/gear_menu.gd"
 ## The Kingdom Bank, the stone strongroom in the castle courtyard east of the
 ## Celestial Blacksmith's counter: the Kingdom's storage, for most of the things
 ## the characters don't want, kept apart from the Armory (the account's chest,
-## docs/design/loot-drops.md, Storage). Built on the Gemsmith's menu: the
+## docs/design/loot-drops.md, Storage). Built on the gear_menu.gd menu: the
 ## Kingdom Bank is the left list and the Armory (where the dungeons' loot
 ## lands) the right one. Pressing a tile moves that piece to the other side;
 ## what a character wears has to be taken off in the Armory first. A full
 ## chest keeps the piece where it was (nothing is sold). Long lists get the
-## Gemsmith's Sort and Show buttons. Every move is saved at once.
+## gear_menu.gd Sort and Show buttons. Every move is saved at once.
 ## Two kinds of bank: in a Kingdom on the game server (`remote_kingdom` is its
 ## code) the bank is the Kingdom's, shared by every member, and the server
 ## moves the piece (ServerState.bank_move), so two members can't take the same

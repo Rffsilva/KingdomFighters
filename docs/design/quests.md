@@ -40,7 +40,7 @@ Checked against the stat rework, the Arena's removal, Survivor mode, the exit ga
 - The Kingdom tour's closing card and the Glossary's "Your Kingdom" section mention the quests.
 
 ## Code
-`scripts/game/quest_book.gd` (the chain, the goals, refresh and rewards), `quest_log.gd` (the screen), `quest_tracker.gd` (the dungeon's and Arena's note), `courtyard.gd` (`check_quests`, the tracker; the Online courtyard inherits it), hooks in `dungeon.gd`, `arena.gd`, `arena_party.gd`, `duel_pit.gd`, `gem_smith.gd`, `celestial_blacksmith.gd` and `online_courtyard.gd`. Test: `tests/test_quests.gd`.
+`scripts/game/quest_book.gd` (the chain, the goals, refresh and rewards), `quest_log.gd` (the screen), `quest_tracker.gd` (the dungeon's and Arena's note), `courtyard.gd` (`check_quests`, the tracker; the Online courtyard inherits it), hooks in `dungeon.gd`, `arena.gd`, `arena_party.gd`, `duel_pit.gd`, `gear_menu.gd`, `celestial_blacksmith.gd` and `online_courtyard.gd`. Test: `tests/test_quests.gd`.
 
 ## Not built
 - A "claim reward" button or a reward pick: rewards are paid at once.

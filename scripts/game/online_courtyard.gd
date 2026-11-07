@@ -41,7 +41,7 @@ var resumed := false
 var _handing_off := false
 ## Changes scene; tests swap it to stay on the courtyard.
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
-## The shop menu (chest, Gemsmith, ...) that was open when the duel began: it
+## The shop menu (chest, Blacksmith, ...) that was open when the duel began: it
 ## closes when the duel ends.
 var _shop_closed_by_duel: Control
 
@@ -56,7 +56,7 @@ func _ready() -> void:
 	if sim == null:
 		return
 	check_quests()
-	for shop in [chest, smith, blacksmith]:
+	for shop in [chest, blacksmith]:
 		shop.gear_changed.connect(_on_gear_changed)
 	link.ended.connect(_on_ended)
 	link.marks_changed.connect(_on_marks_changed)
@@ -351,11 +351,6 @@ func _on_chest_closed() -> void:
 	link.update_sheet(character)
 
 
-func _on_smith_closed() -> void:
-	super._on_smith_closed()
-	link.update_sheet(character)
-
-
 func _on_blacksmith_closed() -> void:
 	super._on_blacksmith_closed()
 	link.update_sheet(character)
@@ -380,8 +375,6 @@ func _shop_of(id: StringName) -> Control:
 		&"book":
 			chest.next_tab = GearChest.Tab.BOOK
 			return chest
-		&"gemsmith":
-			return smith
 		&"blacksmith":
 			return blacksmith
 		&"kingdom_bank":
@@ -517,7 +510,7 @@ func _on_duel_started(match_seed: int, ids: Array) -> void:
 		link.report_duel(ids[1 - side])
 		return
 	watching = false
-	for shop in [chest, smith, blacksmith, kingdom_bank]:
+	for shop in [chest, blacksmith, kingdom_bank]:
 		if shop.visible:
 			shop.visible = false
 			_shop_closed_by_duel = shop

@@ -12,7 +12,7 @@ extends Resource
 ## the Skill book, the Wardrobe) under the keep and its four gates, the well
 ## square in the middle with the Armory and the Kingdom Bank on its rim, the
 ## training yard (the pen, the Trainer, the Weapon Master) to the east, the
-## crafting quarter round the forge (the Gemsmith, the Celestial Blacksmith)
+## crafting quarter round the forge (the Celestial Blacksmith)
 ## to the south-west, and the Open World gate in the south wall. Worn paths
 ## join them (`paths`), paved squares (`plazas`), trees and lamps stand
 ## between (`dressing`), and bastions break the curtain wall's
@@ -101,10 +101,6 @@ extends Resource
 @export var stands := Rect2i(-1470, -450, 620, 120)
 @export var stands_walkway := 48
 
-## The Gemsmith's counter (the NPC stands behind it, to the north), in the
-## crafting quarter south-east of the forge: the crafting station (gem_smith.gd, no gem work
-## any more: crafting comes later).
-@export var gemsmith := Rect2i(-720, 580, 96, 36)
 ## The Celestial Blacksmith's counter (he stands behind it, to the north), in
 ## the crafting quarter west of the forge: upgrade levels with jewels
 ## (celestial_blacksmith.gd).
@@ -235,7 +231,6 @@ const DRESSING_FOOTPRINTS := {
 ## from the Armory.
 @export var spawn := Vector2i(0, -330)
 @export var spawn_armory := Vector2i(-485, 290)
-@export var spawn_gemsmith := Vector2i(-594, 598)
 @export var spawn_blacksmith := Vector2i(-994, 538)
 @export var spawn_kingdom_bank := Vector2i(215, 438)
 @export var spawn_trainer := Vector2i(238, -120)
@@ -283,7 +278,6 @@ func spots() -> Array[Dictionary]:
 		{"id": &"duel_pit", "name": "Pit Marshal", "area": pit_marshal.grow(reach / 2)},
 		{"id": &"gatekeeper", "name": "Gatekeeper", "area": gatekeeper.grow(reach / 2)},
 		{"id": &"armory", "name": "Armory", "area": armory.grow(reach / 2)},
-		{"id": &"gemsmith", "name": "Gemsmith", "area": gemsmith.grow(reach / 2)},
 		{"id": &"blacksmith", "name": "Celestial Blacksmith", "area": blacksmith.grow(reach / 2)},
 		{"id": &"kingdom_bank", "name": "Kingdom Bank", "area": kingdom_bank.grow(reach / 2)},
 		{"id": &"trainer", "name": "Trainer", "area": trainer.grow(reach / 2)},
@@ -447,7 +441,7 @@ func open_world_walls() -> Array[Rect2i]:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [stands, armory, gemsmith, blacksmith, kingdom_bank, trainer, well, forge,
+	var out: Array[Rect2i] = [stands, armory, blacksmith, kingdom_bank, trainer, well, forge,
 		east_wall(), south_wall(), hall_north(), keep_west(), keep_east(), gatekeeper, herald, arena_master, pit_marshal]
 	out.append_array(open_world_walls())
 	out.append_array(bastions)

@@ -1,7 +1,7 @@
 extends SceneTree
 ## Headless tests for the gems (docs/design/equipment-and-loot.md, Gems and
 ## Crafting): the table, gear copies with gems, every gem's effect in the sim,
-## the Gemsmith's crafting and the chest's gem drops. Run with:
+##  the chest's gem drops. Run with:
 ##   godot --headless --path . --script res://tests/test_gems.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -19,7 +19,6 @@ const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
 const CHESTPLATE: ArmorData = preload("res://data/armor/leather/chest.tres")
 const E := GemData.Effect
-const GemSmith := preload("res://scripts/game/gem_smith.gd")
 const TEST_ROSTER := "user://test_gems_roster.json"
 const TEST_ACCOUNT := "user://test_gems_account.json"
 
@@ -42,7 +41,7 @@ func _init() -> void:
 	_test_chest_gems()
 	_test_saving()
 	_test_gem_summary()
-	_test_gemsmith_menu.call_deferred()
+	_finish()
 
 
 func _finish() -> void:
@@ -414,8 +413,6 @@ func _test_saving() -> void:
 		and again.pieces[0].item == HAMMER and again.pieces[0].rarity == 2, "chest pieces saved with attributes")
 
 
-## The Gemsmith's menu: taking a piece, setting gems, Prime and
-## Salvage with their warnings, combining, storing.
 ## What the gems on worn gear add up to, by where they work.
 const TrainingMenuScript := preload("res://scripts/game/training_menu.gd")
 
@@ -441,86 +438,3 @@ func _test_gem_summary() -> void:
 	var lines := GearGems.worn_summary(p)
 	_check(lines.size() == 1 and lines[0].begins_with("Weapons: "), "a weapon's gems show under Weapons: %s" % ", ".join(lines))
 	_check(TrainingMenuScript.gems_text(p) != "None" and TrainingMenuScript.gems_text(load("res://data/fighters/player.tres")) == "None", "the Character tab's Gems line")
-
-
-func _test_gemsmith_menu() -> void:
-	var roster := CharacterRoster.new(TEST_ROSTER)
-	var c := CharacterSheet.new()
-	c.name = "Ivo"
-	c.start_as(preload("res://data/archetypes/barbarian.tres"))
-	roster.slots[0] = c
-	var smith: GemSmith = GemSmith.new()
-	smith.account_path = TEST_ACCOUNT
-	root.add_child(smith)
-	smith.open(roster, 0)
-	_check(smith.visible, "the Gemsmith opens")
-	# Rolled chests fill the account until a piece with attributes turns up.
-	var tries := 0
-	while smith.account.pieces.filter(func(p): return p.rarity > 0).is_empty() and tries < 60:
-		_fill_chest(smith, 1)
-		tries += 1
-	var piece: LootItem = smith.account.pieces.filter(func(p): return p.rarity > 0)[0]
-	_check(smith.pieces().has(piece), "a piece with attributes is listed")
-	_check(smith.tab_names().size() == 1, "the Gemsmith has one tab (no gem work any more)")
-	smith.show_tab(GemSmith.Tab.GEAR)
-	_check(smith.list_tiles().size() > 0, "the Gear tab lists pieces")
-	smith.selected = piece
-	smith._refresh(false)
-	_check(smith.slot_text(piece) != "" and smith.slot_text(piece) != "No attributes", "a picked piece names its attributes")
-	var normal := LootItem.new(HAMMER, 0, &"barbarian")
-	_check(smith.slot_text(normal) == "No attributes", "a Normal piece has none")
-	smith.sheet.owned.append(piece.to_instance())
-	smith.account.pieces.erase(piece)
-	_check(GearInstance.is_instance(smith.sheet.owned[smith.sheet.owned.size() - 1])
-		and smith.sheet.owned[smith.sheet.owned.size() - 1].gems == piece.gems, "the character's piece keeps its attributes")
-	# Sorting and filtering the long lists keep the same pieces.
-	var all: Array = smith.sheet.owned + smith.account.pieces
-	smith.sort_by = GemSmith.Sort.TIER
-	var by_tier: Array = smith.ordered(all)
-	_check(by_tier.size() == all.size(), "sorting keeps every piece")
-	var tiers: Array = by_tier.map(func(p): return smith.piece_tier(p))
-	var sorted_down := true
-	for k in range(1, tiers.size()):
-		sorted_down = sorted_down and tiers[k - 1] >= tiers[k]
-	_check(sorted_down, "Tier puts the highest first")
-	smith.sort_by = GemSmith.Sort.NAME
-	var names: Array = smith.ordered(all).map(func(p): return smith.piece_name(p))
-	var sorted_up := true
-	for k in range(1, names.size()):
-		sorted_up = sorted_up and names[k - 1] <= names[k]
-	_check(sorted_up, "Name goes A to Z")
-	smith.sort_by = GemSmith.Sort.DEFAULT
-	smith.filter_by = GemSmith.Filter.WEAPONS
-	var weapons: Array = smith.ordered(all)
-	_check(not weapons.is_empty() and weapons.all(func(p): return (p.item if p is LootItem else p) is WeaponData), "Weapons shows only weapons")
-	smith.filter_by = GemSmith.Filter.ARMOR
-	_check(smith.ordered(all).all(func(p): return (p.item if p is LootItem else p) is ArmorData), "Armor shows only armor")
-	smith.filter_by = GemSmith.Filter.WORN
-	_check(smith.ordered(all).all(func(p): return smith.place_of(p) == GemSmith.Place.CHARACTER and smith.is_worn(p)), "Worn shows what is worn")
-	smith.filter_by = GemSmith.Filter.ALL
-	smith._cycle_bar(&"sort")
-	_check(smith.sort_by == GemSmith.Sort.TIER, "the sort button goes to the next order")
-	smith.sort_by = GemSmith.Sort.DEFAULT
-	smith._save()
-	# Everything was saved.
-	var saved := AccountStore.load_saved(TEST_ACCOUNT)
-	_check(saved.gold == smith.account.gold, "the account is saved")
-	var closed := []
-	smith.closed.connect(func(): closed.append(true))
-	smith.close()
-	_check(not smith.visible and closed.size() == 1, "closing the Gemsmith")
-	smith.queue_free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ROSTER))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_ACCOUNT))
-	_finish()
-
-
-var _fill_seed := 0
-
-
-## Rolls end chests into the Gemsmith's account chest.
-func _fill_chest(smith: GemSmith, count: int) -> void:
-	for i in count:
-		_fill_seed += 1
-		var loot := ChestRoller.roll(CHEST_CONFIG, POOL, 1, ChestConfig.Difficulty.EASY, smith.sheet.archetype, _fill_seed, 0)
-		smith.account.receive(loot, CHEST_CONFIG)

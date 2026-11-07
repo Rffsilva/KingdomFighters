@@ -19,12 +19,12 @@ const GOAL_SPOTS := {
 	"mods": &"armory",
 	"armory": &"gatekeeper",
 	"bank": &"kingdom_bank",
-	"geared": &"gemsmith",
+	"geared": &"armory",
 	"gear_level": &"blacksmith",
 	"worn_tier": &"armory",
 	"worn_level": &"blacksmith",
-	"worn_gems": &"gemsmith",
-	"worn_full": &"gemsmith",
+	"worn_gems": &"armory",
+	"worn_full": &"armory",
 }
 
 ## A "flag" quest counts an event; the event says the stop.
@@ -34,7 +34,6 @@ const FLAG_SPOTS := {
 	"super_mod_set": &"armory",
 	"visit_bank": &"kingdom_bank",
 	"visit_blacksmith": &"blacksmith",
-	"visit_gemsmith": &"gemsmith",
 	"visit_pen": PEN,
 	"upgrade_failed": &"blacksmith",
 	"upgrades_done": &"blacksmith",
@@ -48,7 +47,6 @@ const NAMES := {
 	&"armory": "the Armory",
 	&"kingdom_bank": "the Kingdom Bank",
 	&"blacksmith": "the Celestial Blacksmith",
-	&"gemsmith": "the Gemsmith",
 	&"trainer": "the Trainer",
 	&"gatekeeper": "the Gatekeeper",
 	&"arena": "the Survive door",
@@ -84,7 +82,7 @@ static func spot_for(sheet: CharacterSheet) -> StringName:
 	return &"helper" if QuestBook.current(sheet) != null else &""
 
 
-## "Next: the Gemsmith" for the stop, "" for none.
+## "Next: the Armory" for the stop, "" for none.
 static func next_text(spot: StringName) -> String:
 	if spot == &"":
 		return ""

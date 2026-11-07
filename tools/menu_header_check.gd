@@ -11,7 +11,7 @@ var _step := 0
 var _wait := 0
 var _cur := ""
 const MENUS := {
-	"armory": "chest", "gemsmith": "smith", "blacksmith": "blacksmith",
+	"armory": "chest", "blacksmith": "blacksmith",
 	"kingdom_bank": "kingdom_bank", "gatekeeper": "gate", "helper": "helper",
 	"herald": "herald_menu", "quests": "quest_log", "esc": "menu",
 }

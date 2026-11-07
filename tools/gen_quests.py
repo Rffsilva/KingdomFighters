@@ -69,9 +69,6 @@ q(M, "first_descent", "crypt_3", "The goblin boss",
   "The Gatekeeper.", "floors", "crypt", 3, 250, (3, 0, 0))
 
 # --- Gems and the forge ---
-q(M, "forge", "visit_gemsmith", "Meet the Gemsmith",
-  "The Gemsmith will craft gear one day. For now he shows what your pieces carry: Uncommon gear has 1 attribute, Rare gear has 2.",
-  "The counter by the forge, in the crafting quarter (south-west).", "flag", "visit_gemsmith", 1, 50)
 q(M, "forge", "first_attribute", "A piece with an attribute",
   "Uncommon and Rare gear comes with attributes that set it apart from the plain white pieces. Have one piece of gear with an attribute.",
   "Dungeon chests drop them; look in the Armory.", "geared", "", 1, 150)

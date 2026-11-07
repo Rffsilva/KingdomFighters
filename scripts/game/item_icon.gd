@@ -4,7 +4,7 @@ extends Control
 ## with a rim in the color of its rarity, the art (a child TextureRect: an
 ## item's icon from ItemIcons, a Skill's glyph from SkillIcons), and over it
 ## the gear tier (or a Skill's gauge bars) as pips along the bottom, the +level
-## at the bottom right, the gem sockets down the right edge (filled or empty)
+## at the bottom right
 ## and a Skill's weapon type at the top left. Gear that is locked (its
 ## requirements aren't met) is dimmed under a padlock; armor that is too heavy
 ## to wear has a weight on it; what is worn has a gold check. Display only: it
@@ -19,8 +19,6 @@ var ghost := false
 var rarity := 0
 var tier := 0
 var gear_level := 0
-var sockets := 0
-var gems := 0
 var locked := false
 ## Locked because the wearer lacks the stats: a red wash under the padlock.
 var unmet := false
@@ -31,7 +29,7 @@ var equipped := false
 ## A piece better than the one worn in its slot (GearBest): a green arrow at
 ## the top left.
 var better := false
-## How many of it (gems, jewels in the pouch), shown "x3" at the bottom right;
+## How many of it (jewels in the pouch), shown "x3" at the bottom right;
 ## -1 shows nothing and 0 dims the icon.
 var count := -1
 ## The slot being edited: a gold wash behind the icon.
@@ -68,7 +66,7 @@ func art() -> TextureRect:
 
 
 ## Shows `item` (a WeaponData or ArmorData, or a LootItem of the account
-## chest): its icon, rarity, tier, +level and gems.
+## chest): its icon, rarity, tier, +level.
 func set_item(item) -> void:
 	_reset()
 	var piece = item.item if item is LootItem else item
@@ -76,17 +74,6 @@ func set_item(item) -> void:
 	rarity = item.rarity
 	tier = piece.tier
 	gear_level = item.gear_level
-	sockets = item.gems.size()
-	gems = item.gems.size()
-	_changed()
-
-
-## Shows a gem of `code` (a GemTable code): its stone, with a pip for each of
-## its size (small 1, medium 2, large 3).
-func set_gem(table: GemTable, code: int) -> void:
-	_reset()
-	_art.texture = ItemIcons.gem_texture(table, code)
-	tier = table.size_of(code) + 1
 	_changed()
 
 
@@ -199,8 +186,6 @@ func _reset() -> void:
 	rarity = 0
 	tier = 0
 	gear_level = 0
-	sockets = 0
-	gems = 0
 	count = -1
 	weapon_type = 0
 	rim_override = Color(0, 0, 0, 0)
@@ -252,7 +237,6 @@ func _draw_overlay() -> void:
 	if s <= 0.0:
 		return
 	IconFrame.draw_pips(_overlay, box, tier)
-	_draw_sockets(box, s)
 	if gear_level > 0:
 		_draw_text("+%d" % gear_level, box.end - Vector2(s * 0.06, s * 0.08), s * 0.24, STYLE.grace_pale, true)
 	if count > 0:
@@ -272,19 +256,6 @@ func _draw_overlay() -> void:
 
 
 ## One small diamond per tier along the bottom left.
-## Gem sockets down the right edge: a gem is a filled disc, an empty socket
-## a ring.
-func _draw_sockets(box: Rect2, s: float) -> void:
-	var r := s * 0.06
-	for k in sockets:
-		var c := box.position + Vector2(s - s * 0.1, s * 0.14 + k * r * 2.9)
-		if k < gems:
-			_overlay.draw_circle(c, r + 1.0, STYLE.ink)
-			_overlay.draw_circle(c, r, STYLE.gem_filled)
-		else:
-			_overlay.draw_arc(c, r, 0.0, TAU, 12, Color(STYLE.bone, 0.8), 1.5)
-
-
 func _draw_text(text: String, at: Vector2, font_size: float, color: Color, right_aligned := false) -> void:
 	var font := ThemeDB.fallback_font
 	var px := int(font_size)

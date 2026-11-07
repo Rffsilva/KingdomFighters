@@ -12,8 +12,7 @@ Groups: weapons (art/icons/weapons/<weapon id>.png), armor
 (art/icons/armor/<art folder>.png, one per piece in tools/lowpoly/armor.py),
 skills (art/icons/skills/<shape>.png: the glyph of each effect shape in
 tools/lowpoly/skill_glyphs.py, in greys the game recolors by element),
-gems (art/icons/gems/<gem id>_<size 0 to 2>.png: a cut stone in its kind's
-color with its symbol, tools/lowpoly/loot_glyphs.py), menu (art/icons/menu/<entry>.png: the
+menu (art/icons/menu/<entry>.png: the
 main menu's emblems, tools/lowpoly/menu_glyphs.py), loot (art/icons/loot/:
 jewels, potions and the gold coin), status (art/icons/status/<status id>.png:
 greys recolored by the status's element) and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
@@ -144,28 +143,7 @@ def _glyph_job(key):
     save(fit(tight(skill_glyphs.GLYPHS[key](), flat=True)), "skills", key + ".png")
 
 
-# --- Gems, loot and statuses ---
-
-# The gem kinds of the weapon face, the rest are armor gems (GemData.Face).
-WEAPON_GEMS = ("lifesteal", "poise", "swiftness", "concussion", "thrift", "surge", "fleetshot", "focus", "reserve",
-               "lingering", "barbs", "rending", "venom", "cinder", "frost", "executioner", "momentum", "breaker", "reach",
-               "riposte", "bastion", "echo", "quickcast", "siphon_soul", "soul_tap", "resonance", "wide_cast", "mending",
-               "warding_cast")
-
-
-def _gem_job(kind):
-    """The three sizes share one scale: the large stone fills the icon."""
-    weapon = kind in WEAPON_GEMS
-    big = tight(loot_glyphs.gem(kind, weapon, 2), flat=True)
-    k = (SIZE - 2 * PAD) / max(big.getbbox()[2] - big.getbbox()[0], big.getbbox()[3] - big.getbbox()[1])
-    for size in range(3):
-        img = tight(loot_glyphs.gem(kind, weapon, size), flat=True)
-        img = img.crop(img.getbbox())
-        img = img.resize((max(1, round(img.width * k)), max(1, round(img.height * k))), Image.LANCZOS)
-        out = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-        out.alpha_composite(img, ((SIZE - img.width) // 2, (SIZE - img.height) // 2))
-        save(out, "gems", "%s_%d.png" % (kind, size))
-
+# --- Loot and statuses ---
 
 def _loot_job(key):
     kind, name = key.split("_", 1)
@@ -214,7 +192,7 @@ def pieces():
 
 def jobs(groups):
     every = not groups
-    ids = [g for g in groups if g not in ("archetypes", "weapons", "armor", "slots", "skills", "gems", "loot", "status", "menu")]
+    ids = [g for g in groups if g not in ("archetypes", "weapons", "armor", "slots", "skills", "loot", "status", "menu")]
     out = []
     for name in list(W.WEAPONS) + list(W.GLOVES):
         if every or "weapons" in groups or name in ids:
@@ -231,9 +209,6 @@ def jobs(groups):
     for key in skill_glyphs.MARKS:
         if every or "skills" in groups or key in ids:
             out.append((_mark_job, (key,)))
-    for kind in loot_glyphs.GEM_COLORS:
-        if every or "gems" in groups or kind in ids:
-            out.append((_gem_job, (kind,)))
     for key in loot_keys():
         if every or "loot" in groups or key in ids:
             out.append((_loot_job, (key,)))

@@ -193,7 +193,7 @@ func run() -> void:
 			await process_frame
 			await dump("chest skills", get_root().gui_get_focus_owner())
 		"smith":
-			var GS = load("res://scripts/game/gem_smith.gd")
+			var GS = load("res://scripts/game/gear_menu.gd")
 			var roster := CharacterRoster.new("user://audit_roster.json")
 			var c := CharacterSheet.new()
 			c.name = "Hero"

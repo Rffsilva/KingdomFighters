@@ -20,7 +20,7 @@ const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 const GRACE_TICKS := 60
 ## The spots a character may be put at, by the name the client says (every
 ## name `Courtyard.start_point` knows).
-const SPOTS: Array[StringName] = [&"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper",
+const SPOTS: Array[StringName] = [&"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper",
 	&"wardrobe", &"weapon_master", &"book", &"open_world", &"hall", &"door", &"arena", &"duel_pit"]
 
 var sim: CombatSim
