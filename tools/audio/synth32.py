@@ -409,6 +409,10 @@ def chorus(x, rate=0.7, depth=0.0035, base=0.014):
     n = len(x)
     ext = np.concatenate([x, x])    # the signal is a loop: the delay reads its end at the start
     t = np.arange(n) / s.SR
+    # A whole number of wobbles per loop, so the delay is the same at both
+    # ends of the loop (a fractional one jumps at the wrap: a click).
+    cycles = max(1, round(rate * n / s.SR))
+    rate = cycles * s.SR / n
     idx = np.arange(2 * n, dtype=float)
     out = []
     for phase in (0.0, 0.5 * np.pi):

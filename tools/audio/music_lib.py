@@ -1,10 +1,9 @@
-"""The game's music: twelve original looping tracks in the style of the
-32 and 64-bit consoles (PlayStation, Saturn, N64): stereo, band-limited and
-detuned voices, strings, brass, a choir, nylon and distorted guitars, FM
-pianos and bells, sampled-style drums, a chorus, a ping-pong echo and a room
-reverb (voices and effects in synth32.py). The influences from the 8-bit days
-stay (Castlevania, Streets of Rage, Golden Axe) and Doom (metal riffs) and
-Killer Instinct (fast electronic rock) are added.
+"""The game's music: thirteen original looping tracks, synthesized from
+code. Since 2026-11-07 they are all in the "Dread" style Ricardo picked:
+dark modes (aeolian, phrygian, harmonic minor), low leads (a low horn,
+cellos, a low whistle), a dark choir, drones, tolling bells and distant
+taiko, 2:20 to 2:40 loops, the weight in the band phones play (voices in
+synth32.py; the rules in .claude/skills/sound-bible).
 
   title          D aeolian, 60 bpm. The Kingdom's theme on a low horn, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
@@ -12,12 +11,12 @@ Killer Instinct (fast electronic rock) are added.
   training       A aeolian, 92 bpm. Pizzicato walk, rim clicks, cellos, low horn (Dread).
   arena          D phrygian, 140 bpm. Survive: tremolo strings, taiko and kicks, horn, choir (Dread).
   boss           C harmonic, 120 bpm. Taiko, a circling horn, a chanting choir, a toll (Dread).
-  crypt          D minor, 84 bpm. Tolling bells, drone, heartbeat toms.
-  graveyard      E minor, 72 bpm. Flute, bells, a ghostly choir.
-  warcamp        A minor, 112 bpm. War drums, low horns, a stomping riff (Orcs).
-  troll_caverns  C minor, 76 bpm. A deep drone, heartbeat toms, doom chords (Trolls).
-  ember_forge    F# minor, 132 bpm. Industrial: anvil, saw arp, grinding bass (Demons).
-  dragons_roost  B minor, 128 bpm. Epic: racing strings, brass, choir, gallop (Dragonkin).
+  crypt          C# aeolian, 72 bpm. Drips, a heartbeat, a cello, a goblin whistle far off (Dread).
+  graveyard      F# phrygian, 66 bpm. Rattling pizzicato, a cello lament, a cracked music box (Dread).
+  warcamp        A phrygian, 104 bpm. Throat-sung drone, war drums, a horn's call, a chant (Orcs, Dread).
+  troll_caverns  C aeolian, 60 bpm. A drone, a cave organ, a low horn, dripping metal (Trolls, Dread).
+  ember_forge    F# phrygian_dom, 120 bpm. Anvils, an organ, a horn, a chanting choir (Demons, Dread).
+  dragons_roost  B harmonic, 112 bpm. A galloping taiko, racing tremolo, horn, full choir (Dragonkin, Dread).
 
   scrapmoor      D phrygian, 88 bpm. Low whistle, plucked pedal, limping drum, scraped metal (the goblin lands, Dread).
 
@@ -388,7 +387,7 @@ def render(track):
     """The track as a seamlessly looping stereo float array, shape (n, 2)."""
     step_s = 60.0 / track.bpm / 4.0
     n = int(round(track.bars * STEPS * step_s * s.SR))
-    tail = int(3.0 * s.SR)
+    tail = int(6.0 * s.SR)
     left = np.zeros(n)
     right = np.zeros(n)
     send = np.zeros(n)
@@ -416,10 +415,10 @@ def render(track):
         for kind, events in by_kind.items():
             sample = s32.drum_sample(kind)
             if track.drum_low < 1.0:
-                # Low-passed forward and back (no phase shift), so taking it
-                # away really takes the low band out.
-                low = s32.lp(s32.lp(sample, DRUM_LOW_HZ, 2)[::-1], DRUM_LOW_HZ, 2)[::-1]
-                sample = sample - (1.0 - track.drum_low) * low
+                # A blend with the hit high-passed twice (causal, so the hit
+                # still starts from silence: no step at its first sample).
+                high = s32.hp(s32.hp(sample, DRUM_LOW_HZ), DRUM_LOW_HZ)
+                sample = track.drum_low * sample + (1.0 - track.drum_low) * high
             mono = _lay(events, lambda f, d, v, smp=sample: smp * v, n, tail, step_s) * track.drum_gain
             gl, gr = s32.pan_gains(DRUM_PAN.get(kind, 0.0))
             left += mono * gl * 1.414
@@ -464,19 +463,6 @@ def _shift(events, steps):
 
 def _rep(pattern, times):
     return list(pattern) * times
-
-
-# Instruments with their usual settings.
-def guitar(f, d, v):
-    return s32.guitar_dist(f, d, v, mute=d < 0.15)
-
-
-def guitar_ring(f, d, v):
-    return s32.guitar_dist(f, d, v, mute=False)
-
-
-def violin_run(f, d, v):
-    return s32.strings_stac(f, d, v)
 
 
 # =======================================================================
@@ -528,250 +514,6 @@ def courtyard_track():
         Channel(hold_roots(["Em"] * 40, 2, 16, 1.0), s32.drone, 0.32, 0.0, 0.10),
         Channel(tolls, s32.toll, 0.20, 0.25, 0.75),
     ], drum_bars(drums), 0.55, rt60=3.2, wet=0.45, drum_send=0.2, drum_low=0.2)
-
-
-# =======================================================================
-# crypt: D minor, 84 bpm. A slow dungeon crawl: tolling bells, a low drone,
-# a harp-like arpeggio, a distant choir, heartbeat toms.
-# =======================================================================
-
-def crypt_track():
-    chords = ["Dm", "Dm", "Bb", "A7", "Dm", "Gm", "A7", "Dm",
-              "Dm", "F", "Bb", "A7", "Gm", "Dm", "A7", "Dm"]
-    a = [
-        "D5:6 -:2 F5:4 E5:4",
-        "D5:4 C5:4 D5:8",
-        "F5:6 -:2 D5:4 Bb4:4",
-        "A4:8 C#5:4 E5:4",
-        "D5:4 F5:4 A5:6 -:2",
-        "G5:4 Bb5:4 A5:4 G5:4",
-        "E5:4 G5:4 C#5:4 E5:4",
-        "D5:12 -:4",
-    ]
-    b = [
-        "A5:4 G5:2 F5:2 D5:8",
-        "C6:4 A5:4 F5:8",
-        "D6:6 -:2 C6:4 Bb5:4",
-        "C#6:4 E6:4 A5:8",
-        "Bb5:4 G5:4 D5:8",
-        "A5:4 F5:4 D5:4 A4:4",
-        "E5:4 G5:4 A5:4 C#6:4",
-        "D5:12 -:4",
-    ]
-    mel = melody(a + b)
-    bass = bass_line(chords, "r:6 -:2 -:4 5:4", 2)
-    timp = [e for e in bass_line(chords, "r:4 -:12", 2) if e[0] >= 4 * STEPS]
-    drums = []
-    for i in range(len(chords)):
-        drums.append("T.......T......." if i >= 4 else "................")
-        if i % 4 == 3:
-            drums[-1] = "T.......T.t.u.u."
-    return Track("crypt", 84, len(chords), [
-        Channel(only(mel, 0, 8), s32.bell, 0.40, 0.1, 0.80, echo=(0.5, 0.4)),
-        Channel(only(mel, 8, 16), s32.choir, 0.40, 0.0, 0.70),
-        Channel(only(mel, 8, 16), s32.bell, 0.22, 0.15, 0.80, echo=(0.5, 0.4)),
-        Channel(only(arpeggio(chords, 3, (0, 2, 1, 2), 2, 0.6), 4, 16), s32.nylon, 0.30, -0.3, 0.45),
-        Channel(pad(chords, 3, 0.6), s32.pad, 0.30, 0.0, 0.50, chorus=True),
-        Channel(hold_roots(chords, 2, 16, 0.6), s32.strings, 0.26, 0.0, 0.50),
-        Channel(bass, s32.sub_bass, 0.70, 0.0, 0.05),
-        Channel(timp, s32.timpani, 0.40, 0.0, 0.60),
-    ], drum_bars(drums), 0.55, rt60=3.6, wet=0.50)
-
-
-# =======================================================================
-# graveyard: E minor, 72 bpm. Thin and eerie: a high flute, bell plucks,
-# a ghostly choir, a string drone, sparse toms.
-# =======================================================================
-
-def graveyard_track():
-    chords = ["Em", "Em", "C", "B7", "Em", "Am", "B7", "Em",
-              "Em", "G", "C", "B7", "Am", "Em", "B7", "Em"]
-    a = [
-        "B5:8 G5:4 F#5:4",
-        "E5:6 -:2 G5:4 B5:4",
-        "G5:8 E5:4 C5:4",
-        "F#5:4 A5:4 D#5:8",
-        "G5:4 B5:4 E6:8",
-        "C6:4 A5:4 E5:8",
-        "D#5:4 F#5:4 B5:4 A5:4",
-        "E5:12 -:4",
-    ]
-    b = [
-        "E6:6 -:2 D6:4 B5:4",
-        "B5:4 D6:4 G5:8",
-        "E6:4 C6:4 G5:8",
-        "D#6:4 F#6:4 B5:8",
-        "C6:6 -:2 A5:4 E5:4",
-        "G5:4 B5:4 E5:8",
-        "F#5:4 A5:4 D#6:4 F#6:4",
-        "E5:12 -:4",
-    ]
-    bass = bass_line(chords, "r:4 -:4 r:4 -:4", 2)
-    drums = (["................"] * 4 + ["T...........t..."] * 4 + ["T.......T...t.t."] * 4
-             + ["T.......T...t..."] * 3 + ["T.t.t.T.T.t.tuTc"])[:len(chords)]
-    return Track("graveyard", 72, len(chords), [
-        Channel(melody(a + b), s32.flute, 0.48, 0.1, 0.85, echo=(0.55, 0.45)),
-        Channel(arpeggio(chords, 5, (0, 1, 2, 1), 4, 0.5), s32.bell, 0.15, -0.35, 0.85),
-        Channel(pad(chords, 3, 0.55), s32.choir, 0.34, 0.0, 0.70, chorus=True),
-        Channel(hold_roots(chords, 2, 16, 0.7), s32.strings, 0.26, 0.0, 0.50),
-        Channel(bass, s32.sub_bass, 0.70, 0.0, 0.05),
-    ], drum_bars(drums), 0.55, rt60=4.0, wet=0.50)
-
-
-# =======================================================================
-# warcamp: A minor, 112 bpm. The Orcs' camp: war drums and floor toms, low
-# horns calling, a stomping riff.
-# =======================================================================
-
-def warcamp_track():
-    cycle = ["Am", "Am", "G", "Am", "F", "F", "E", "E"]
-    chords = cycle * 3
-    horns = [
-        "A3:6 -:2 A3:2 C4:2 E4:4",
-        "E4:4 D4:2 C4:2 A3:8",
-        "G3:6 -:2 G3:2 B3:2 D4:4",
-        "C4:4 B3:2 A3:2 E4:8",
-        "F3:6 -:2 F3:2 A3:2 C4:4",
-        "C4:4 A3:4 F3:8",
-        "E3:4 G#3:4 B3:4 E4:4",
-        "E4:8 G#4:4 B3:4",
-    ]
-    mel = melody(horns * 3)
-    rhythm = "0:3 -:1 0:3 -:1 3:2 -:2 5:2 -:2"
-    rg = per_bar(chords, [rhythm] * 8, 2)
-    D1 = "K..d..K.d..K..d."
-    D2 = "dTdd.Td.dTdd.TdT"
-    Dc = "C..d..K.d..K..d."
-    drums = ["d...d...d...d...", "d..d..d.d..d..d.", "d..d..d.d..d..d.", D2] + [Dc, D1, D1, D2] * 5
-    drums = drums[:24]
-    return Track("warcamp", 112, len(chords), [
-        Channel(mel, s32.horn, 0.52, -0.1, 0.40),
-        Channel(only(harmonize(mel, chords, shift=1), 8, 24), s32.brass, 0.22, 0.3, 0.35),
-        Channel(only(power(rg), 4, 24), guitar, 0.42, -0.45, 0.15),
-        Channel(only(power(rg), 4, 24), lambda f, d, v: guitar(f * 1.0023, d, v), 0.42, 0.45, 0.15),
-        Channel(only(per_bar(chords, [rhythm] * 8, 1), 4, 24), s32.metal_bass, 0.55, 0.0, 0.02),
-        Channel(only(pad(chords, 3, 0.6), 16, 24), s32.choir, 0.34, 0.0, 0.60),
-        Channel(pad(chords, 2, 0.5), s32.strings, 0.22, 0.0, 0.40),
-    ], drum_bars(drums), 0.88, rt60=2.4, wet=0.30)
-
-
-# =======================================================================
-# troll_caverns: C minor, 76 bpm. Huge and slow: a deep drone, heartbeat
-# toms, low horns, bells dripping in the dark, doom chords late.
-# =======================================================================
-
-def troll_track():
-    chords = ["Cm", "Cm", "Ab", "Bb", "Cm", "Fm", "Ab", "G"] * 2
-    horn = [
-        "C3:12 Eb3:4",
-        "G3:8 F3:4 Eb3:4",
-        "Ab3:12 C4:4",
-        "Bb3:8 D4:4 F3:4",
-        "C4:8 Bb3:4 G3:4",
-        "F3:8 Ab3:4 C4:4",
-        "Eb4:8 C4:4 Ab3:4",
-        "D4:6 B3:2 G3:8",
-    ]
-    mel = _shift(melody(horn), 4 * STEPS) + _shift(melody(horn[:4]), 12 * STEPS)
-    mel = [e for e in mel if e[0] < 16 * STEPS]
-    drums = []
-    for i in range(len(chords)):
-        drums.append("T.....T.T......." if i >= 2 else "T...............")
-        if i % 4 == 3:
-            drums[-1] = "T.....T.T.T.u.uc"
-    return Track("troll_caverns", 76, len(chords), [
-        Channel(mel, s32.horn, 0.50, -0.1, 0.55),
-        Channel(hold_roots(chords, 2, 16, 0.8), s32.strings, 0.36, 0.0, 0.50),
-        Channel(hold_roots(chords, 2, 16, 1.0), s32.sub_bass, 0.60, 0.0, 0.03),
-        Channel(arpeggio(chords, 4, (2, 0), 8, 0.5), s32.bell, 0.15, 0.3, 0.85),
-        Channel(only(power(hold_roots(chords, 2, 8, 0.8)), 8, 16), guitar_ring, 0.34, 0.0, 0.30),
-        Channel(only(pad(chords, 3, 0.6), 8, 16), s32.choir, 0.30, 0.0, 0.70),
-        Channel(bass_line(chords, "r:4 -:12", 2), s32.timpani, 0.40, 0.0, 0.55),
-    ], drum_bars(drums), 0.80, rt60=4.4, wet=0.50)
-
-
-# =======================================================================
-# ember_forge: F# minor, 132 bpm. Industrial: four on the floor, anvil
-# hits, a sequenced saw arp, a grinding bass riff and a shouting lead.
-# =======================================================================
-
-def ember_track():
-    cycle = ["F#m", "F#m", "D", "E", "F#m", "F#m", "A", "E"]
-    chords = cycle * 3
-    mel = [
-        "F#5:2 A5:2 C#6:4 B5:2 A5:2 F#5:4",
-        "E5:2 F#5:2 A5:4 C#6:8",
-        "D6:4 C#6:2 B5:2 A5:4 F#5:4",
-        "G#5:4 B5:4 E6:8",
-        "C#6:4 A5:2 F#5:2 A5:4 C#6:4",
-        "F#6:6 E6:2 C#6:8",
-        "E6:4 C#6:4 A5:4 C#6:4",
-        "B5:2 G#5:2 B5:2 E6:2 E6:8",
-    ]
-    lead = _shift(melody(mel), 8 * STEPS) + _shift(melody(mel), 16 * STEPS)
-    grind = "0:1 0:1 -:1 0:1 0:1 -:1 1:1 0:1 0:1 -:1 0:1 0:1 -:1 3:1 1:1 0:1"
-    chug = "0:2 0:2 0:2 -:2 3:2 3:2 5:2 -:2"
-    E = "K.h.x.hoK.h.x.ha"
-    Ec = "C.h.x.hoK.h.x.ha"
-    F = "K.h.x.hoK.hax.ha"
-    fill = "K.h.x.hoKKxxKxCa"
-    drums = [Ec, E, E, E, E, E, E, F] + [Ec, E, E, F, Ec, E, E, fill] + [Ec, E, F, E, Ec, F, E, fill]
-    return Track("ember_forge", 132, len(chords), [
-        Channel(arpeggio(chords, 3, (0, 1, 2, 1, 2, 1, 0, 2), 1, 0.7), s32.arp_pluck, 0.30, 0.3, 0.25, echo=(0.34, 0.35)),
-        Channel(per_bar(chords, [grind], 2), s32.synth_bass, 0.60, 0.0, 0.02),
-        Channel(only(power(per_bar(chords, [chug], 2)), 8, 24), guitar, 0.42, -0.45, 0.12),
-        Channel(only(power(per_bar(chords, [chug], 2)), 8, 24), lambda f, d, v: guitar(f * 1.0023, d, v), 0.42, 0.45, 0.12),
-        Channel(only(lead, 8, 16), s32.supersaw, 0.40, 0.0, 0.30, echo=(0.34, 0.3)),
-        Channel(only(lead, 16, 24), s32.supersaw, 0.34, 0.0, 0.30, echo=(0.34, 0.3)),
-        Channel(only(lead, 16, 24), s32.guitar_lead, 0.30, 0.2, 0.30),
-        Channel(only(pad(chords, 3, 0.5), 8, 24), s32.pad, 0.20, 0.0, 0.40, chorus=True),
-        Channel(only(pad(chords, 4, 0.5), 16, 24), s32.choir, 0.28, 0.0, 0.60),
-    ], drum_bars(drums), 0.82, rt60=1.6, wet=0.28)
-
-
-# =======================================================================
-# dragons_roost: B minor, 128 bpm. Epic: racing strings, heroic brass, a
-# choir, galloping guitars and timpani under a double kick.
-# =======================================================================
-
-def dragons_track():
-    cycle = ["Bm", "G", "D", "A", "Bm", "G", "Em", "F#7"]
-    chords = cycle * 3
-    mel = [
-        "B5:6 -:2 D6:4 F#6:4",
-        "E6:4 D6:4 B5:8",
-        "A5:4 D6:4 F#6:4 A6:4",
-        "G#6:4 E6:4 C#6:8",
-        "B5:2 D6:2 F#6:4 B6:4 A6:4",
-        "G6:4 F#6:4 D6:4 B5:4",
-        "E6:6 D6:2 B5:4 G5:4",
-        "F#6:8 A#5:4 C#6:4",
-    ]
-    lead = melody(mel * 3)
-    gallop = "0:1 0:1 0:2 0:1 0:1 0:2 0:1 0:1 0:2 0:1 0:1 0:2"
-    rg = per_bar(chords, [gallop], 2)
-    M = "K.KKs.K.K.KKs.KK"
-    Mc = "C.KKs.K.K.KKs.KK"
-    fill = "KKssKKssddddTTTC"
-    drums = ["d...d...d...d...", "d.d.d.d.d.d.d.d.", "dddddddddddddddd", "d.d.d.d.ddddTTTC"] \
-        + [Mc, M, M, M] + [Mc, M, M, M, M, M, M, fill] + [Mc, M, M, M, M, M, M, fill]
-    return Track("dragons_roost", 128, len(chords), [
-        Channel(arpeggio(chords, 3, (0, 1, 2, 1), 1, 0.7), s32.strings_stac, 0.30, -0.3, 0.30),
-        Channel(only(arpeggio(chords, 4, (2, 1, 0, 1), 1, 0.6), 8, 24), s32.strings_stac, 0.20, 0.3, 0.30),
-        Channel(only(lead, 0, 8), s32.brass, 0.46, 0.0, 0.30),
-        Channel(only(lead, 0, 8), s32.strings, 0.30, 0.0, 0.40, chorus=True),
-        Channel(only(lead, 8, 16), s32.brass, 0.42, 0.0, 0.30),
-        Channel(only(lead, 8, 16), s32.guitar_lead, 0.32, 0.2, 0.30),
-        Channel(only(lead, 16, 24), s32.brass, 0.38, 0.0, 0.30),
-        Channel(only(lead, 16, 24), s32.guitar_lead, 0.30, 0.2, 0.30),
-        Channel(only(octave_up(lead, 1), 16, 24), s32.strings, 0.18, -0.2, 0.40),
-        Channel(only(power(rg), 4, 24), guitar, 0.44, -0.5, 0.12),
-        Channel(only(power(rg), 4, 24), lambda f, d, v: guitar(f * 1.0023, d, v), 0.44, 0.5, 0.12),
-        Channel(only(per_bar(chords, [gallop], 1), 4, 24), s32.metal_bass, 0.52, 0.0, 0.02),
-        Channel(only(pad(chords, 4, 0.6), 8, 24), s32.choir, 0.38, 0.0, 0.60),
-        Channel(pad(chords, 3, 0.5), s32.pad, 0.20, 0.0, 0.40, chorus=True),
-        Channel(riff(chords, "0:4 0:4 0:4 0:4", 2), s32.timpani, 0.40, 0.0, 0.50),
-    ], drum_bars(drums), 0.80, rt60=2.4, wet=0.34)
 
 
 # =======================================================================
@@ -1008,6 +750,205 @@ def scrapmoor_track():
         Channel(p["metal"], s32.bowed_metal, 0.30, 0.3, 0.70),
         Channel(hold_roots(["Dm"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
     ], drum_bars(drums), 0.5, rt60=2.4, wet=0.38, drum_send=0.2, drum_low=0.2)
+
+
+
+# =======================================================================
+# The Dread dungeon tracks (2026-11-07): one per theme, 2:24 to 2:30.
+# =======================================================================
+
+def crypt_track():
+    """The Crypt, goblins underground (2026-11-07, "Dread"): C# aeolian, 72
+    bpm, 44 bars (2:27). Water dripping, a heartbeat, a cello that sinks to
+    the flat second (the Neapolitan D), a goblin whistle answering far off."""
+    T, M = "C#3", "aeolian"
+    m = ["1:8 b3:4 2:4", "1:6 b7,:2 b6,:8", "b6,:4 b7,:4 1:4 b3:4", "2:16",
+         "b3:8 4:4 5:4", "b6:6 5:2 4:4 b3:4", "2:4 b3:4 b2:4 1:4", "1:16"]
+    mc = ["C#m", "A", "F#m", "G#", "C#m", "F#m", "D", "C#m"]
+    whistle = dmel(["-:8 5:2 b6:2 5:4", "-:16", "-:8 b3:2 2:2 1:4", "-:16"] * 2, "C#4", M, 0.8)
+    drips = dmel(["-:6 5':1 -:9", "-:16", "-:11 1'':1 -:4", "-:16", "-:3 b3':1 -:12", "-:16", "-:9 5':1 -:6", "-:16"], "C#4", M, 0.5)
+    heart = ["T..T............", "T..T............", "T..T............", "T..T.......d...."]
+    pedal = ["C#m"] * 8
+    sections = {
+        "in": dict(chords=pedal, drums=heart, parts={"drips": drips}),
+        "a": dict(chords=mc, drums=heart, parts={"cello": dmel(m, T, M), "drips": drips, "trem": pad(mc, 3, 0.3)}),
+        "aw": dict(chords=mc, drums=heart, parts={"cello": dmel(m, T, M), "whistle": whistle, "trem": pad(mc, 3, 0.35)}),
+        "br": dict(chords=pedal, drums=["d...............", "................"], parts={"choir": pad(pedal, 3, 0.4), "drips": drips}),
+        "h": dict(chords=mc, drums=heart, parts={"horn": dmel(m, "C#3", M, 0.9), "cello": scale_events(dmel(m, "C#2", M), 0.7), "whistle": whistle, "choir": pad(mc, 3, 0.35)}),
+        "out": dict(chords=pedal[:4], parts={"drips": drips[:3]}),
+    }
+    chords, p, drums = arrange("in a aw br h out".split(), sections)
+    tolls = [e for e in hold_roots(chords, 2, 16, 0.6) if (e[0] // STEPS) in (24, 28)]
+    return Track("crypt", 72, len(chords), [
+        Channel(p["cello"], s32.cello, 0.45, -0.2, 0.35),
+        Channel(p["horn"], s32.low_horn, 0.45, 0.1, 0.45),
+        Channel(p["whistle"], s32.low_whistle, 0.28, 0.5, 0.70, echo=(0.42, 0.35)),
+        Channel(p["drips"], s32.pizz, 0.22, -0.4, 0.80, echo=(0.31, 0.3)),
+        Channel(p["trem"], s32.low_trem, 0.20, -0.2, 0.40),
+        Channel(p["choir"], s32.dark_choir, 0.38, 0.0, 0.55, chorus=True),
+        Channel(hold_roots(["C#m"] * len(chords), 2, 16, 1.0), s32.drone, 0.26, 0.0, 0.10),
+        Channel(tolls, s32.toll, 0.20, 0.25, 0.75),
+    ], drum_bars(drums), 0.5, rt60=3.4, wet=0.48, drum_send=0.25, drum_low=0.2)
+
+
+def graveyard_track():
+    """The Graveyard, the skeletons (2026-11-07, "Dread"): F# phrygian, 66
+    bpm, 40 bars (2:25). Bones rattling (dry pizzicato), a cello's lament
+    on the flat second, a cracked music box above it, a tolling bell."""
+    T, M = "F#2", "phrygian"
+    g = ["1:4 b2:4 1:4 b7,:4", "b6,:8 5,:8", "1:4 b3:4 4:4 b3:4", "b2:12 -:4",
+         "5:6 b6:2 5:4 4:4", "b3:4 4:4 b3:4 b2:4", "1:4 b2:4 b3:4 b2:4", "1:16"]
+    gc = ["F#m", "D", "Bm", "G", "D", "Bm", "Em", "F#m"]
+    box = dmel(["-:8 1':4 b7:4", "b6:16", "-:8 5:4 4:4", "b3:16"] * 2, "F#4", M, 0.6)
+    rattle = every_bars(dmel(["1:1 b2:1 1:1 -:5 1:1 b2:1 1:1 -:5"] * 8, "F#3", M, 0.6), 2)
+    toms = ["T.......T.......", "T.......T...t.t."]
+    pedal = ["F#m"] * 8
+    sections = {
+        "in": dict(chords=pedal, parts={"choir": pad(pedal, 3, 0.35), "rattle": rattle}),
+        "a": dict(chords=gc, parts={"cello": dmel(g, T, M), "rattle": rattle, "trem": pad(gc, 3, 0.3)}),
+        "b": dict(chords=gc, drums=toms, parts={"cello": dmel(g, T, M), "box": box, "rattle": rattle, "trem": pad(gc, 3, 0.35)}),
+        "br": dict(chords=["F#m", "F#m", "G", "G", "Em", "Em", "F#m", "F#m"], parts={"choir": pad(["F#m", "F#m", "G", "G", "Em", "Em", "F#m", "F#m"], 3, 0.45)}),
+        "h": dict(chords=gc, drums=toms, parts={"horn": dmel(g, "F#3", M, 0.9), "cello": scale_events(dmel(g, T, M), 0.6), "box": box, "choir": pad(gc, 3, 0.3)}),
+    }
+    chords, p, drums = arrange("in a b br h".split(), sections)
+    tolls = [e for e in hold_roots(chords, 2, 16, 0.7) if (e[0] // STEPS) % 4 == 0]
+    return Track("graveyard", 66, len(chords), [
+        Channel(p["cello"], s32.cello, 0.48, -0.15, 0.35),
+        Channel(p["horn"], s32.low_horn, 0.45, 0.1, 0.45),
+        Channel(p["box"], s32.music_box, 0.22, 0.35, 0.60, echo=(0.45, 0.3)),
+        Channel(p["rattle"], s32.pizz, 0.30, -0.35, 0.30),
+        Channel(p["trem"], s32.low_trem, 0.20, -0.2, 0.40),
+        Channel(p["choir"], s32.dark_choir, 0.40, 0.0, 0.55, chorus=True),
+        Channel(hold_roots(["F#m"] * len(chords), 2, 16, 1.0), s32.drone, 0.24, 0.0, 0.10),
+        Channel(tolls, s32.toll, 0.22, 0.3, 0.75),
+    ], drum_bars(drums), 0.45, rt60=3.4, wet=0.48, drum_send=0.25, drum_low=0.2)
+
+
+def warcamp_track():
+    """The Warcamp, the orcs (2026-11-07, "Dread"): A phrygian, 104 bpm, 64
+    bars (2:28). A throat-sung drone, stomping war drums, a low horn's
+    battle call, a chanting choir in the break."""
+    T, M = "A3", "phrygian"
+    o = ["1:2 1:2 1:4 b2:4 1:4", "b3:4 b2:4 1:8", "4:2 4:2 4:4 b3:4 b2:4", "1:16",
+         "5:4 4:4 b3:4 4:4", "5:8 b6:4 5:4", "4:4 b3:4 b2:4 b3:4", "1:12 -:4"]
+    oc = ["Am", "Bb", "Dm", "Am", "Dm", "Am", "Gm", "Am"]
+    stomp = ["K...d...K.K.d...", "K...d...K.K.d.dd", "K...d...K.K.d...", "d.d.d.d.ddddTTTT"]
+    chant = dmel(["1:2 -:2 1:2 -:2 b2:2 -:2 1:4"] * 8, "A3", M, 0.7)
+    pedal = ["Am"] * 8
+    sections = {
+        "in": dict(chords=pedal, drums=["K.......K.......", "K.......K...d.d."], parts={}),
+        "a": dict(chords=oc, drums=stomp, parts={"horn": dmel(o, T, M)}),
+        "b": dict(chords=oc, drums=stomp, parts={"horn": dmel(o, T, M), "cello": dmel(o, "A2", M, 0.8), "choir": pad(oc, 3, 0.4)}),
+        "br": dict(chords=pedal, drums=["K...d...K...d...", "K...d...K.d.d.dd"], parts={"chant": chant}),
+        "full": dict(chords=oc, drums=stomp, parts={"horn": dmel(o, T, M), "cello": dmel(o, "A2", M, 0.8), "chant": scale_events(chant, 0.7), "choir": pad(oc, 3, 0.4)}),
+        "out": dict(chords=pedal, drums=["K...d...K.K.d..."], parts={"chant": scale_events(chant, 0.5)}),
+    }
+    chords, p, drums = arrange("in a a b br full full out".split(), sections)
+    return Track("warcamp", 104, len(chords), [
+        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
+        Channel(p["chant"], s32.dark_choir, 0.36, 0.15, 0.45),
+        Channel(p["choir"], s32.dark_choir, 0.34, -0.1, 0.55, chorus=True),
+        Channel(hold_roots(["Am"] * len(chords), 2, 16, 1.0), s32.throat_sing, 0.30, 0.0, 0.15),
+    ], drum_bars(drums), 0.65, rt60=2.2, wet=0.35, drum_send=0.2, drum_low=0.2)
+
+
+def troll_track():
+    """The Troll Caverns (2026-11-07, "Dread"): C aeolian, 60 bpm, 36 bars
+    (2:24). Huge and slow: a drone, a cave organ, a low horn that climbs and
+    falls back, scraped metal dripping, one great drum."""
+    T, M = "C3", "aeolian"
+    t = ["1:8 b3:8", "2:8 1:4 b7,:4", "b6,:12 5,:4", "1:16",
+         "b3:8 4:8", "5:8 b6:4 5:4", "4:4 b3:4 2:4 b2:4", "1:16"]
+    tc = ["Cm", "Bb", "Ab", "Cm", "Cm", "Fm", "Db", "Cm"]
+    drips = every_bars(pulse(["Cm"] * 8, [6], 4, 16, 0.4), 2)
+    great = ["d...............", "................"]
+    sections = {
+        "in": dict(chords=["Cm"] * 4, parts={"metal": drips[:2]}),
+        "a": dict(chords=tc, drums=great, parts={"horn": dmel(t, T, M), "metal": drips}),
+        "b": dict(chords=tc, drums=great, parts={"cello": dmel(t, "C2", M), "organ": pad(tc, 3, 0.35), "metal": drips}),
+        "br": dict(chords=["Cm", "Cm", "Ab", "Ab", "Db", "Db", "Cm", "Cm"], parts={"choir": pad(["Cm", "Cm", "Ab", "Ab", "Db", "Db", "Cm", "Cm"], 3, 0.4), "metal": drips}),
+        "full": dict(chords=tc, drums=["d.......d.......", "d...........d.d."], parts={"horn": dmel(t, T, M), "cello": dmel(t, "C2", M, 0.7), "organ": pad(tc, 3, 0.4)}),
+    }
+    chords, p, drums = arrange("in a b br full".split(), sections)
+    return Track("troll_caverns", 60, len(chords), [
+        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.45),
+        Channel(p["cello"], s32.cello, 0.45, -0.2, 0.35),
+        Channel(p["organ"], s32.organ, 0.25, 0.1, 0.50),
+        Channel(p["choir"], s32.dark_choir, 0.38, 0.0, 0.55, chorus=True),
+        Channel(p["metal"], s32.bowed_metal, 0.28, 0.35, 0.75),
+        Channel(hold_roots(["Cm"] * len(chords), 2, 16, 1.0), s32.drone, 0.26, 0.0, 0.10),
+    ], drum_bars(drums), 0.6, rt60=3.8, wet=0.5, drum_send=0.3, drum_low=0.2)
+
+
+def ember_track():
+    """The Ember Forge, the demons (2026-11-07, "Dread"): F# phrygian
+    dominant, 120 bpm, 72 bars (2:24). Anvils on the offbeat, an organ, a
+    horn that leans on the flat second and the bright third (the hellish
+    "Spanish" mode), a chanting choir."""
+    T, M = "F#3", "phrygian_dom"
+    e = ["1:4 b2:4 3:4 4:4", "5:8 b6:4 5:4", "4:4 3:4 b2:4 3:4", "1:16",
+         "b6:6 5:2 4:4 3:4", "4:4 3:4 b2:4 1:4", "b2:4 3:4 5:4 b6:4", "5:16"]
+    ec = ["F#", "G", "F#", "F#", "Bm", "F#", "G", "F#"]
+    forge = ["K...a.d.K..ad.a.", "K...a.d.K..ad.a.", "K...a.d.K..ad.a.", "K.d.a.d.ddaaTTTT"]
+    chant = dmel(["1:2 -:2 1:2 -:2 b2:2 -:2 1:2 -:2"] * 8, "F#3", M, 0.7)
+    pedal = ["F#"] * 8
+    sections = {
+        "in": dict(chords=pedal, drums=["a.......a.......", "a.......a...a.a."], parts={"organ": pad(["F#m"] * 8, 3, 0.3)}),
+        "a": dict(chords=ec, drums=forge, parts={"horn": dmel(e, T, M), "organ": pad(ec, 3, 0.3)}),
+        "b": dict(chords=ec, drums=forge, parts={"horn": dmel(e, T, M), "chant": chant, "organ": pad(ec, 3, 0.35)}),
+        "br": dict(chords=["Bm", "Bm", "G", "G", "Bm", "Bm", "F#", "F#"], drums=["a...............", "........a......."],
+                   parts={"choir": pad(["Bm", "Bm", "G", "G", "Bm", "Bm", "F#", "F#"], 3, 0.45)}),
+        "c": dict(chords=ec, drums=forge, parts={"cello": dmel(e, "F#2", M), "chant": chant, "organ": pad(ec, 3, 0.3)}),
+        "full": dict(chords=ec, drums=forge, parts={"horn": dmel(e, T, M), "cello": dmel(e, "F#2", M, 0.7), "chant": chant, "choir": pad(ec, 3, 0.4), "organ": pad(ec, 3, 0.3)}),
+        "out": dict(chords=pedal, drums=["K...a.d.K..ad.a."], parts={"organ": pad(["F#m"] * 8, 3, 0.3)}),
+    }
+    chords, p, drums = arrange("in a a b br c full full out".split(), sections)
+    tolls = [e_ for e_ in hold_roots(chords, 2, 16, 0.7) if (e_[0] // STEPS) in (32, 36)]
+    return Track("ember_forge", 120, len(chords), [
+        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
+        Channel(p["organ"], s32.organ, 0.24, 0.15, 0.45),
+        Channel(p["chant"], s32.dark_choir, 0.34, 0.2, 0.45),
+        Channel(p["choir"], s32.dark_choir, 0.36, -0.1, 0.55, chorus=True),
+        Channel(hold_roots(["F#"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
+        Channel(tolls, s32.toll, 0.22, 0.25, 0.75),
+    ], drum_bars(drums), 0.6, rt60=2.4, wet=0.36, drum_send=0.2, drum_low=0.2)
+
+
+def dragons_track():
+    """The Dragon's Roost (2026-11-07, "Dread"): B harmonic minor, 112 bpm, 68
+    bars (2:26). The last dungeon, grand and doomed: a galloping taiko,
+    racing tremolo strings, the low horn's theme, the choir at full voice."""
+    T, M = "B2", "harmonic"
+    d = ["1:6 5,:2 1:4 b3:4", "5:8 4:4 b3:4", "b6:6 5:2 4:4 b3:4", "7,:12 -:4",
+         "1:6 5,:2 1:4 b3:4", "5:8 b6:4 7:4", "1':8 7:4 b6:4", "5:16"]
+    c = ["1':8 7:4 b6:4", "5:8 4:4 b3:4", "4:6 b3:2 2:4 1:4", "7,:8 1:8",
+         "b6:8 5:4 4:4", "b3:8 2:4 1:4", "2:4 b3:4 4:4 7,:4", "1:16"]
+    dc = ["Bm", "Bm", "G", "F#", "Bm", "Em", "G", "F#"]
+    cc = ["Bm", "Em", "Em", "F#", "G", "Bm", "F#", "Bm"]
+    race = dmel(["1:1 2:1 b3:1 2:1 1:1 2:1 b3:1 4:1 5:1 4:1 b3:1 2:1 1:1 2:1 b3:1 2:1"] * 8, "B3", M, 0.55)
+    gallop = ["d.ddd.ddd.ddd.dd", "d.ddd.ddd.ddd.dd", "d.ddd.ddd.ddd.dd", "d.ddd.ddK.d.TTTT"]
+    sections = {
+        "in": dict(chords=["Bm"] * 4, drums=gallop, parts={"race": race[:64]}),
+        "a": dict(chords=dc, drums=gallop, parts={"horn": dmel(d, "B3", M), "race": race}),
+        "b": dict(chords=cc, drums=gallop, parts={"horn": dmel(c, "B3", M), "cello": dmel(c, T, M, 0.8), "choir": pad(cc, 3, 0.45), "race": race}),
+        "br": dict(chords=["Bm", "Bm", "G", "G", "Em", "Em", "F#", "F#"], drums=["d...............", "d.......d.d....."],
+                   parts={"choir": pad(["Bm", "Bm", "G", "G", "Em", "Em", "F#", "F#"], 3, 0.5)}),
+        "a2": dict(chords=dc, drums=gallop, parts={"cello": dmel(d, T, M), "horn": scale_events(dmel(d, "B3", M), 0.5), "race": race}),
+        "full": dict(chords=cc, drums=gallop, parts={"horn": dmel(c, "B3", M), "cello": dmel(c, T, M, 0.8), "choir": pad(cc, 3, 0.5), "race": race}),
+        "out": dict(chords=["Bm"] * 8, drums=["d.ddd.ddd.ddd.dd", "d..............."], parts={"race": scale_events(race, 0.6)}),
+    }
+    chords, p, drums = arrange("in a a b br a2 full full out".split(), sections)
+    tolls = [e for e in hold_roots(chords, 2, 16, 0.7) if (e[0] // STEPS) in (36, 40)]
+    return Track("dragons_roost", 112, len(chords), [
+        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["cello"], s32.cello, 0.42, -0.25, 0.30),
+        Channel(p["race"], s32.low_trem, 0.30, 0.25, 0.25),
+        Channel(p["choir"], s32.dark_choir, 0.40, 0.0, 0.55, chorus=True),
+        Channel(hold_roots(chords, 2, 16, 0.6), s32.cello, 0.20, 0.0, 0.15),
+        Channel(tolls, s32.toll, 0.22, 0.25, 0.75),
+    ], drum_bars(drums), 0.6, rt60=2.6, wet=0.38, drum_send=0.2, drum_low=0.2)
 
 
 
