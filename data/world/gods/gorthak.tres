@@ -11,4 +11,4 @@ unit = &"orc_gorthak"
 fight_script = ExtResource("2_fight")
 phase_lines = Array[String](["1. The Shield Wall: break three shields before the wall locks round him.", "2. The Pike Square: fell the standard, mind the four pikes.", "3. The Siege Line: break the catapults, dodge the boulders.", "4. The Wolf Charge: read the lane, then catch the riders as they rally.", "5. The Red Tide: break a wall before the tide crushes him; then end it."])
 down_line = "Gor'Thak, the Red Maw, falls silent. The warcamps lower their banners. His chest is open to you."
-phase_music = Array[StringName]([&"boss", &"boss", &"boss", &"boss", &"boss"])
+phase_music = Array[StringName]([&"gorthak_1", &"gorthak_2", &"gorthak_3", &"gorthak_4", &"gorthak_5"])
