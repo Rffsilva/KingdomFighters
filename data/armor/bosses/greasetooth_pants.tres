@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"greasetooth_pants"
-art_id = &"murkgut_greaves"
+art_id = &"greasetooth_greaves"
 display_name = "Grimy Greaves"
 slot = 3
 rarity = 0

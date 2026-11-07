@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"mossback_gloves"
-art_id = &"murkgut_gauntlets"
+art_id = &"mossback_gauntlets"
 display_name = "Mossy Fists"
 slot = 1
 rarity = 0

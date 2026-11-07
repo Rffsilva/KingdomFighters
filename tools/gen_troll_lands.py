@@ -26,12 +26,12 @@ HEALTH_PER_100_PERCENT = 784
 ASSUMED_DPS = 70
 TARGET_SECONDS_SOLO = 900
 
-# Where each boss's pieces of armor borrow their look until the field bosses get models of their own.
-SETS = {"mossback": "murkgut", "boulderchin": "mountain", "greasetooth": "murkgut", "stalagmaw": "frostgrim",
-        "ulgrim": "mountain"}
-PIECES = {"murkgut": ("murkgut_crown", "murkgut_gauntlets", "murkgut_slab", "murkgut_greaves"),
-          "mountain": ("mountain_crown", "mountain_gauntlets", "mountain_slab", "mountain_greaves"),
-          "frostgrim": ("frostgrim_crown", "frostgrim_gauntlets", "frostgrim_slab", "frostgrim_greaves")}
+# The art of each boss's four pieces (helm, gloves, chest, pants): models of their own in tools/lowpoly/troll_boss_armor.py.
+PIECES = {"mossback": ("mossback_crown", "mossback_gauntlets", "mossback_plate", "mossback_greaves"),
+          "boulderchin": ("boulderchin_brow", "boulderchin_gauntlets", "boulderchin_plate", "boulderchin_greaves"),
+          "greasetooth": ("greasetooth_pot", "greasetooth_gloves", "greasetooth_apron", "greasetooth_greaves"),
+          "stalagmaw": ("stalagmaw_crown", "stalagmaw_gauntlets", "stalagmaw_plate", "stalagmaw_greaves"),
+          "ulgrim": ("ulgrim_peak", "ulgrim_cairns", "ulgrim_cliff", "ulgrim_foothills")}
 TITLES = {"mossback": ("Moss Crown", "Mossy Fists", "Peat Plate", "Root Greaves"),
           "boulderchin": ("Boulder Brow", "Rock Fists", "Scree Plate", "Cobble Greaves"),
           "greasetooth": ("Grease Cap", "Slick Fists", "Tallow Apron", "Grimy Greaves"),
@@ -46,13 +46,13 @@ def gear(key, big=1):
     out = {}
     for i, slot in enumerate(("helm", "gloves", "chest", "pants")):
         pid = f"{key}_{slot}"
-        art = PIECES[SETS[key]][i]
+        art = PIECES[key][i]
         r = Res("ArmorData", "res://scripts/sim/armor_data.gd", f"res://data/armor/bosses/{pid}.tres")
         r.set("id", name(pid)).set("art_id", name(art)).set("display_name", TITLES[key][i]).set("slot", i).set("rarity", 0)
         r.set("soldier_gear", True).set("defense", STATS["defense"][i] * big).set("weight", STATS["weight"][i] * big)
         r.write()
         icon = os.path.join(ROOT, "art/icons/armor/%s.png")
-        if os.path.exists(icon % art):
+        if art != pid and os.path.exists(icon % art):
             shutil.copy(icon % art, icon % pid)
         out[slot] = f"res://data/armor/bosses/{pid}.tres"
     return out

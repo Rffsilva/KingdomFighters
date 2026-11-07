@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"stalagmaw_chest"
-art_id = &"frostgrim_slab"
+art_id = &"stalagmaw_plate"
 display_name = "Limestone Plate"
 slot = 2
 rarity = 0

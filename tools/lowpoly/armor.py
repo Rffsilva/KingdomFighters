@@ -1485,6 +1485,11 @@ import god_armor  # noqa: E402
 
 SETS.update(god_armor.SETS)
 
+# The Deepmoss trolls' armor (troll_boss_armor.py).
+import troll_boss_armor  # noqa: E402
+
+SETS.update(troll_boss_armor.SETS)
+
 # The races' soldier armor (race_soldier_armor.py).
 import race_soldier_armor  # noqa: E402
 
@@ -1553,7 +1558,7 @@ def _job_arm(folder, fn_name):
 def _fn(name):
     if name in globals():
         return globals()[name]
-    for module in (tier_armor, boss_armor, late_boss_armor, more_boss_armor, race_soldier_armor, god_armor):
+    for module in (tier_armor, boss_armor, late_boss_armor, more_boss_armor, race_soldier_armor, god_armor, troll_boss_armor):
         if hasattr(module, name):
             return getattr(module, name)
     return getattr(grave_boss_armor, name)
