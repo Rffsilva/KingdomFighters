@@ -41,6 +41,22 @@ const TRACKS := {
 	&"ember_brimstone": "Lady Brimstone (Ember Marches)",
 	&"ember_magistrate": "The Ashen Magistrate (Ember Marches)",
 	&"ember_axel": "Forgeborn Axel (Ember Marches)",
+	&"boss_brakka": "Brakka Skullbanner (Bloodfields)",
+	&"boss_urzha": "Urzha Warchanter (Bloodfields)",
+	&"boss_gorrek": "Gorrek Cleaver-Twin (Bloodfields)",
+	&"boss_hakka": "Bloodrage Hakka (Bloodfields)",
+	&"boss_snaggle": "Snaggle the Pit Queen (Scrapmoor)",
+	&"boss_fenwick": "Old Fenwick Trapwright (Scrapmoor)",
+	&"boss_gutrot": "Gutrot the Cart Baron (Scrapmoor)",
+	&"boss_mazka": "Mazka Flamecaller (Scrapmoor)",
+	&"boss_skrabba": "Skrabba, goblin god of the hoard",
+	&"boss_morwen": "Morwen, the Hollow Queen",
+	&"ember_zulvahar": "Zul'Vahar, the Ember Crown",
+	&"gorthak_1": "Gor'Thak I: the shield wall",
+	&"gorthak_2": "Gor'Thak II: the pikes",
+	&"gorthak_3": "Gor'Thak III: the siege",
+	&"gorthak_4": "Gor'Thak IV: the wolves",
+	&"gorthak_5": "Gor'Thak V: the Maw opens",
 }
 const MUSIC_BUS := &"Music"
 const SFX_BUS := &"SFX"

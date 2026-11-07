@@ -38,6 +38,7 @@ func _init() -> void:
 		test_director_plays_a_fight_once,
 		test_director_ignores_a_replayed_tick,
 		test_telegraphed_moves_wind_up,
+		test_boss_music_hooks_name_tracks,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -444,3 +445,26 @@ func test_telegraphed_moves_wind_up() -> void:
 	f.action_serial = 99
 	var heard := director.cues(sim, []).filter(func(c): return c.sound == &"windup_m")
 	_check(heard.size() == 1, "the wind-up plays as the move starts (%d)" % heard.size())
+
+
+## Every boss's music hook (a region's boss_music, a god's phase_music) names
+## a track that exists and is listed (2026-11-07: a theme per boss).
+func test_boss_music_hooks_name_tracks() -> void:
+	var hooks := 0
+	for file in _files("res://data/world/regions"):
+		var region := load(file) as WorldRegion
+		if region == null:
+			continue
+		hooks += region.boss_music.size()
+		_check(region.music in SoundPlayer.TRACKS, "%s plays a listed track (%s)" % [file, region.music])
+		for boss in region.boss_music:
+			var track: StringName = region.boss_music[boss]
+			_check(track in SoundPlayer.TRACKS, "%s's %s plays a listed track (%s)" % [file, boss, track])
+			_check(ResourceLoader.exists("res://audio/music/%s.ogg" % track), "%s's %s track exists (%s)" % [file, boss, track])
+	for file in _files("res://data/world/gods"):
+		var god := load(file) as RaceGod
+		if god == null:
+			continue
+		for track in god.phase_music:
+			_check(track in SoundPlayer.TRACKS, "%s's phase music is a listed track (%s)" % [file, track])
+	_check(hooks >= 16, "the field bosses have music hooks (%d)" % hooks)
