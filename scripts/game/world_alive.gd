@@ -170,6 +170,17 @@ func _make_civilians() -> void:
 				_add(&"goblin", Vector2(center) + Vector2(70, 30), {"job": &"drum", "hide": tent})
 			&"wolf_pen":
 				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
+			# The dragonkin's camps (the Cinder Spine): a clutch tended, scales hammered, a hoard counted, a sun prayed to, a cave kept.
+			&"hatchery", &"frost_cave":
+				_add(&"goblin", Vector2(center) + Vector2(-50, 30), {"job": &"sit", "hide": tent})
+			&"scale_forge":
+				_add(&"goblin", Vector2(center) + Vector2(-40, 20), {"job": &"hammer", "hide": tent})
+			&"hoard_cairn":
+				for k in 2:
+					_add(&"goblin", Vector2(center) + Vector2(-40 + k * 80.0, 50), {"job": &"dice", "hide": tent})
+			&"sun_shrine":
+				for k in 2:
+					_add(&"goblin", Vector2(center) + Vector2(-40 + k * 80.0, 40), {"job": &"pray", "hide": tent})
 	# The outpost's edge: children chasing a hoop, a washer at a tub, a drummer.
 	var o := Vector2(map.outpost)
 	_add(&"goblin", o + Vector2(-250, 120), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true})
