@@ -1086,3 +1086,8 @@ WEAPONS.update(troll_boss_weapons.WEAPONS)
 import ember_boss_weapons  # noqa: E402
 
 WEAPONS.update(ember_boss_weapons.WEAPONS)
+
+# The Cinder Spine's field bosses' and Aurelion's weapons (dragonkin_boss_weapons.py).
+import dragonkin_boss_weapons  # noqa: E402
+
+WEAPONS.update(dragonkin_boss_weapons.WEAPONS)
