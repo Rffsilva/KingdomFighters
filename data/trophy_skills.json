@@ -279,6 +279,36 @@
 			"skill": "res://data/specials/trophies/ice_boulder_skill.tres"
 		},
 		{
+			"unit": "troll_mossback",
+			"name": "Mossback",
+			"race": "troll",
+			"skill": "res://data/specials/trophies/spore_puff_skill.tres"
+		},
+		{
+			"unit": "troll_boulderchin",
+			"name": "Boulderchin",
+			"race": "troll",
+			"skill": "res://data/specials/trophies/rock_hurl_skill.tres"
+		},
+		{
+			"unit": "troll_greasetooth",
+			"name": "Greasetooth",
+			"race": "troll",
+			"skill": "res://data/specials/trophies/grease_slop_skill.tres"
+		},
+		{
+			"unit": "troll_stalagmaw",
+			"name": "Stalagmaw",
+			"race": "troll",
+			"skill": "res://data/specials/trophies/rubble_spit_skill.tres"
+		},
+		{
+			"unit": "troll_ulgrim",
+			"name": "Ulgrim, the Mountain",
+			"race": "troll",
+			"skill": "res://data/specials/trophies/mountain_slam_skill.tres"
+		},
+		{
 			"unit": "demon_forgelord",
 			"name": "Azrakul the Forgelord",
 			"race": "demon",

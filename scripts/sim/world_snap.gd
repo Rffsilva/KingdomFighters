@@ -25,7 +25,7 @@ static func write(obj: Object, state: Dictionary) -> void:
 			# Text brings arrays back untyped: the object's own type is kept.
 			var copy: Array = current.duplicate()
 			copy.clear()
-			copy.append_array(saved)
+			copy.append_array(_copy(saved))
 			obj.set(name, copy)
 		elif saved is Dictionary and saved.has("rng") and saved.size() == 1:
 			continue

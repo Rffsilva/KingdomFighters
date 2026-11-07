@@ -198,6 +198,11 @@ def ulgrim():
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=360, rank=3, potion_drop_percent=100,
          allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_mana=False,
          has_super_gauge=False, gear=gear("ulgrim", 2), weapon=w, specials=[breath, slam], ai=profile)
+    # The troll passive (1% of his Health a second) would outheal any player: the god does not regenerate.
+    ulgrim_path = ROOT + "/data/units/troll_ulgrim.tres"
+    text = open(ulgrim_path).read()
+    if "race_regen" not in text:
+        open(ulgrim_path, "w").write(text.rstrip("\n") + "\nrace_regen = false\n")
     for a, m in (("ulgrim_light", "boss_jab"), ("ulgrim_medium", "boss_sweep"), ("ulgrim_heavy", "boss_smash"),
                  ("rubble_breath", "boss_breath"), ("mountain_slam", "boss_pound")):
         MOTIONS[a] = m
@@ -275,6 +280,19 @@ gate_name = "Mountain Gate"
 dungeon_name = "Troll Caverns"
 civilians = false
 boss_camps = Array[StringName]([&"mossback", &"boulderchin", &"greasetooth", &"stalagmaw"])
+purpose_names = {{
+&"stew_pit": "The stew pit",
+&"toll_bridge": "The toll bridge",
+&"quarry": "The quarry",
+&"moss_farm": "The moss farm",
+&"bone_den": "The bone den"
+}}
+boss_names = {{
+&"mossback": "Mossback",
+&"boulderchin": "Boulderchin",
+&"greasetooth": "Greasetooth",
+&"stalagmaw": "Stalagmaw"
+}}
 boss_music = {{
 &"mossback": &"boss",
 &"boulderchin": &"boss",
@@ -316,6 +334,7 @@ god = ExtResource("2_god")
 [resource]
 script = ExtResource("1_god")
 id = &"ulgrim"
+title = "Mountain-Breaker"
 display_name = "Ulgrim, the Mountain"
 unit = &"troll_ulgrim"
 fight_script = ExtResource("2_fight")

@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="1_5mysx"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_14yk6"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="3_c2dny"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_ldn50"]
+
+[sub_resource type="Resource" id="Resource_p1ebn"]
+script = ExtResource("2_14yk6")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_8k5e5"]
+script = ExtResource("3_c2dny")
+speed = 200
+lifetime = 36
+radius = 26
+spawn_distance = 60
+burst_radius = 90
+
+[resource]
+script = ExtResource("4_ldn50")
+id = &"spore_puff_skill"
+display_name = "Spore Cloud"
+description = "You breathe out a cloud of moss spores: it bursts a short way ahead and chokes whoever it touches."
+startup = 15
+active = 4
+recovery = 21
+stamina_cost = 12
+damage = 10
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_p1ebn")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_8k5e5")
+hit_status = ExtResource("1_5mysx")
+trophy = true

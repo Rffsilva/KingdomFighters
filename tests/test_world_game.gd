@@ -11,6 +11,7 @@ var _failures: Array[String] = []
 var _current := ""
 ## Which camp the party stands at (a plain camp, then a boss yard).
 var _camp := 0
+var _region: WorldRegion = preload("res://data/world/regions/scrapmoor.tres")
 
 
 func _init() -> void:
@@ -19,6 +20,8 @@ func _init() -> void:
 		test_a_saved_game_resumes_identically,
 		test_peers_agree_at_a_camp,
 		test_peers_agree_in_a_boss_yard,
+		test_peers_agree_in_the_trolls_yard,
+		test_peers_agree_in_ulgrims_arena,
 		test_a_player_who_leaves_ends_the_same_everywhere,
 		test_a_fallen_party_wakes_at_the_outpost,
 		test_a_restock_is_an_in_sim_action,
@@ -51,7 +54,7 @@ func _sheets() -> Array:
 
 ## A game with the party standing at camp `_camp`.
 func _game() -> WorldGame:
-	var g := WorldGame.new(WorldRun.new(preload("res://data/world/regions/scrapmoor.tres"), 11, 5), _sheets())
+	var g := WorldGame.new(WorldRun.new(_region, 11, maxi(5, _region.levels.x)), _sheets())
 	var camp: Dictionary = g.map.camps[_camp]
 	for s in PLAYERS:
 		g.sim.fighters[s].pos = (camp.center + Vector2i(60 * s, 380)) * CombatSim.UNITS_PER_PX
@@ -224,6 +227,33 @@ func test_peers_agree_in_a_boss_yard() -> void:
 	_check(_converged(p), "all three should have played the whole script")
 	_check((p.sessions[0].game as WorldGame).runner.camps[5].field != null, "the boss yard's mechanic is running")
 	_agree(p)
+
+
+## The Deepmoss's boss yard (Mossback's moss) and Ulgrim's fight run on the same rollback netcode (2026-11-07).
+func test_peers_agree_in_the_trolls_yard() -> void:
+	_region = preload("res://data/world/regions/deepmoss.tres")
+	_camp = 5
+	var g := _game()
+	for k in g.map.camps.size():
+		if g.map.camps[k].get("boss", &"") == &"mossback":
+			_camp = k
+	var p := _party(2, 8, 3, 4, 3, 8)
+	_play(p, PLAY_TICKS + 500)
+	_check(_converged(p), "all three should have played the whole script")
+	_check((p.sessions[0].game as WorldGame).runner.camps[_camp].field is TrollBoss, "Mossback's mechanic is running")
+	_agree(p)
+	_region = preload("res://data/world/regions/scrapmoor.tres")
+
+
+func test_peers_agree_in_ulgrims_arena() -> void:
+	_region = preload("res://data/world/regions/ulgrim_arena.tres")
+	_camp = 0
+	var p := _party(2, 8, 3, 4, 3, 8)
+	_play(p, PLAY_TICKS + 500)
+	_check(_converged(p), "all three should have played the whole script")
+	_check((p.sessions[0].game as WorldGame).runner.god_fight() is UlgrimFight, "Ulgrim's fight is running")
+	_agree(p)
+	_region = preload("res://data/world/regions/scrapmoor.tres")
 
 
 func test_a_player_who_leaves_ends_the_same_everywhere() -> void:

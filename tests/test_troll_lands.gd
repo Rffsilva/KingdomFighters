@@ -30,6 +30,8 @@ func _init() -> void:
 	_test_floor_and_checkpoints()
 	_test_win()
 	_test_determinism()
+	_test_bounty_lines()
+	_test_title()
 	if _failures.is_empty():
 		print("test_troll_lands: all passed")
 		quit(0)
@@ -538,3 +540,24 @@ func _test_determinism() -> void:
 	var saved: Dictionary = c.runner.save()
 	var sim_state: Variant = c.sim.save() if c.sim.has_method("save") else null
 	_check(saved.has("camps") and sim_state == sim_state, "the runner's state can be saved")
+
+
+## The bounty board names the trolls' camps and bosses, not "a camp" and "a field boss".
+func _test_bounty_lines() -> void:
+	var map := WorldGenerator.generate(REGION, 5, 1, 18)
+	var plain := -1
+	for k in map.camps.size():
+		if not map.camps[k].has("boss") and not map.camps[k].fighter:
+			plain = k
+	var line := WorldBounties.text(map, {"kind": &"clear_camp", "camp": plain})
+	_check(plain >= 0 and line != "Clear a camp" and line.begins_with("Clear the "), "a troll camp bounty names the camp (%s)" % line)
+	var w := _arena()
+	_check(_god(w).stats.race_regen_percent() == 0, "Ulgrim does not regenerate (the troll passive would outheal any player)")
+	_check(_boss_of(_awake(&"mossback")).stats.race_regen_percent() > 0, "the field trolls still regenerate")
+	_check(WorldBounties.text(map, {"kind": &"field_boss", "boss": &"stalagmaw"}) == "Beat Stalagmaw", "a troll boss bounty names the boss")
+
+
+func _test_title() -> void:
+	var sheet := SurvivorCards.sample_character(&"barbarian", 3)
+	sheet.quest_flags[WorldRun.boss_flag(&"ulgrim")] = 1
+	_check(WorldRun.title_of(sheet) == "Mountain-Breaker", "Ulgrim gives Mountain-Breaker")
