@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [seed=N] [ticks=N] [size=WxH]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH]
 ## `place` is outpost, camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
 
 const WorldScene := preload("res://scripts/game/world.gd")
@@ -13,6 +13,7 @@ var _out := "world.png"
 var _seed := 7
 var _ticks := 90
 var _size := Vector2i(1280, 720)
+var _region := 0
 var _scene: Node
 var _frames := 0
 
@@ -26,6 +27,7 @@ func _initialize() -> void:
 		match kv[0]:
 			"seed": _seed = int(kv[1])
 			"ticks": _ticks = int(kv[1])
+			"region": _region = int(kv[1])
 			"size":
 				var wh := kv[1].split("x")
 				_size = Vector2i(int(wh[0]), int(wh[1]))
@@ -42,7 +44,7 @@ func _initialize() -> void:
 	if _place.begins_with("god"):
 		WorldRun.current = WorldRun.new(WorldRun.ARENA, _seed, 3)
 	else:
-		WorldRun.current = WorldRun.new(WorldRun.REGIONS[0], _seed, 3)
+		WorldRun.current = WorldRun.new(WorldRun.REGIONS[_region], _seed, 3 if _region == 0 else 8)
 	_scene = load("res://scenes/world.tscn").instantiate()
 	get_root().add_child(_scene)
 

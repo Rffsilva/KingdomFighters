@@ -68,6 +68,16 @@ extends Resource
 @export var gate_name := "Hoard Gate"
 @export var dungeon_name := "Crypt"
 @export_group("Field bosses")
+## The soldiers of a camp by purpose, rank to count (over WorldGenerator.PACKS), and the set dressing round a camp's
+## heart by purpose, [kind, offset] pairs (over WorldGenerator.CAMP_DECOR): a region adds its own, in its data.
+@export var packs := {}
+@export var decor := {}
+## The region's helper units (they count for nothing: no kill, no XP), over WorldRunner.HELPERS.
+@export var helper_units: Array[StringName] = []
+## Whether goblin civilians live round the outpost and the camps: the goblins' lands only.
+@export var civilians := true
+## Each field boss's own music track by id (docs/design/barrowfields.md has the briefs); none plays the region's music.
+@export var boss_music := {}
 ## The field bosses' yards, one camp each (WorldGenerator): the ids FieldBoss knows. Each lights one brazier at the
 ## outpost; all of them open the Hoard Gate.
 @export var boss_camps: Array[StringName] = [&"snaggle", &"fenwick", &"gutrot", &"mazka"]

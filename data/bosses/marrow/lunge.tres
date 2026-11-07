@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"marrow_lunge"
+display_name = "Duellist's Lunge"
+description = "A long lunge across the floor."
+kind = 0
+startup = 50
+active = 6
+recovery = 48
+damage = 44
+hitstun = 32
+blockstun = 14
+poise = 2
+hitstop = 14
+reach = 150
+half_width = 36
+push_distance = 60
+push_frames = 10
+move_distance = 120
+move_start = 0
+move_frames = 16
+is_special = true
+mana_cost = 0
+telegraphed = true

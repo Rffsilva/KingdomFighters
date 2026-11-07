@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="WorldRegion" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/world_region.gd" id="1_region"]
+[ext_resource type="Script" path="res://scripts/sim/barrow_boss.gd" id="2_boss"]
+
+[resource]
+script = ExtResource("1_region")
+id = &"barrowfields"
+name = "The Barrowfields"
+theme = &"graveyard"
+levels = Vector2i(6, 10)
+half_px = 3000
+cells = 5
+camp_purposes = Array[StringName]([&"ossuary", &"vigil", &"gallows", &"reliquary", &"charnel"])
+fighter_camp = &"gallows"
+music = &"graveyard"
+civilians = false
+unit_prefix = "skeleton_"
+boss_script = ExtResource("2_boss")
+gate_name = "Hollow Gate"
+dungeon_name = "Graveyard"
+helper_units = Array[StringName]([&"open_grave"])
+boss_camps = Array[StringName]([&"choir", &"knell", &"marrow", &"cartographer"])
+boss_music = {
+&"choir": &"boss_choir",
+&"knell": &"boss_knell",
+&"marrow": &"boss_marrow",
+&"cartographer": &"boss_cartographer",
+&"morwen": &"boss_morwen"
+}
+packs = {
+&"ossuary": {&"grunt": 5, &"champion": 1},
+&"vigil": {&"grunt": 5, &"champion": 2},
+&"gallows": {&"grunt": 4, &"champion": 1},
+&"reliquary": {&"grunt": 4, &"champion": 2, &"elite": 1},
+&"charnel": {&"grunt": 6, &"champion": 1}
+}
+decor = {
+&"ossuary": [[&"bone_heap", Vector2i(0, 0)], [&"gravestone", Vector2i(-150, -70)], [&"candles", Vector2i(140, -90)], [&"gravestone", Vector2i(150, 70)]],
+&"vigil": [[&"candles", Vector2i(0, 0)], [&"coffin", Vector2i(-150, -80)], [&"gravestone", Vector2i(140, -100)], [&"candles", Vector2i(-80, 80)]],
+&"gallows": [[&"gibbet", Vector2i(0, 0)], [&"gravestone", Vector2i(-160, -90)], [&"candles", Vector2i(150, -80)], [&"bone_heap", Vector2i(90, 90)]],
+&"reliquary": [[&"crypt_door", Vector2i(0, -40)], [&"urn", Vector2i(-140, 40)], [&"urn", Vector2i(140, 40)], [&"candles", Vector2i(0, 90)]],
+&"charnel": [[&"bone_heap", Vector2i(0, 0)], [&"coffin", Vector2i(-150, -80)], [&"bone_heap", Vector2i(130, 60)], [&"candles", Vector2i(-60, 90)]]
+}
+palette = {
+&"void": Color(0.06, 0.07, 0.09, 1),
+&"moss": Color(0.2, 0.25, 0.22, 1),
+&"mud": Color(0.26, 0.22, 0.2, 1),
+&"water": Color(0.1, 0.16, 0.2, 1),
+&"reeds": Color(0.25, 0.28, 0.2, 1),
+&"rocks": Color(0.38, 0.38, 0.4, 1),
+&"midden": Color(0.5, 0.48, 0.42, 1),
+&"goblin": Color(0.62, 0.8, 0.7, 1),
+&"goblin_dark": Color(0.4, 0.55, 0.5, 1),
+&"fire": Color(0.55, 0.85, 0.9, 1),
+&"fire_red": Color(0.35, 0.65, 0.85, 1),
+&"gold": Color(0.83, 0.75, 0.52, 1),
+&"hide": Color(0.3, 0.3, 0.34, 1),
+&"hide_dark": Color(0.2, 0.2, 0.24, 1),
+&"rust": Color(0.45, 0.32, 0.28, 1),
+&"iron": Color(0.33, 0.35, 0.4, 1),
+&"wood": Color(0.36, 0.3, 0.26, 1),
+&"wood_dark": Color(0.22, 0.18, 0.16, 1),
+&"bone": Color(0.88, 0.85, 0.76, 1),
+&"pennant_a": Color(0.35, 0.3, 0.45, 1),
+&"pennant_b": Color(0.55, 0.6, 0.5, 1),
+&"ink": Color(0.05, 0.05, 0.08, 1),
+&"dusk": Color(0.5, 0.55, 0.8, 1),
+&"smoke": Color(0.6, 0.62, 0.68, 1),
+&"stone": Color(0.46, 0.47, 0.5, 1),
+&"firefly": Color(0.6, 0.95, 0.85, 1),
+&"flame_red": Color(0.75, 0.4, 0.6, 1),
+&"flame_orange": Color(0.9, 0.85, 0.6, 1),
+&"flame_green": Color(0.45, 0.95, 0.7, 1),
+&"flame_blue": Color(0.45, 0.7, 1, 1),
+&"trap": Color(0.55, 0.3, 0.7, 1),
+&"song": Color(0.7, 0.55, 0.95, 1),
+&"ink_tile": Color(0.08, 0.06, 0.14, 1)
+}

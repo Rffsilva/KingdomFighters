@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"legend_sweep"
+display_name = "Legend Sweep"
+description = "Sweeps the map's legend round him in a ring."
+kind = 0
+startup = 60
+active = 6
+recovery = 48
+damage = 38
+hitstun = 30
+blockstun = 14
+poise = 3
+hitstop = 14
+area_radius = 120
+push_distance = 70
+push_frames = 10
+is_special = true
+mana_cost = 0
+telegraphed = true

@@ -96,6 +96,8 @@ func _make_things() -> void:
 		var p := _spot_on([&"moss"])
 		if p.is_finite():
 			_add(&"chicken", p)
+	if not map.region.civilians:
+		return
 	for camp in map.camps:
 		var tent := _tent_of(camp.id)
 		var center: Vector2i = camp.center

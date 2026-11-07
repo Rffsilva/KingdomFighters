@@ -580,6 +580,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 			_ellipse(canvas, s + Vector2(20, -2), 12.0, 12.0, c(&"wood_dark"))
 			if seed_v % 3 == 0:
 				_poly(canvas, [s + Vector2(-30, -26), s + Vector2(0, -50), s + Vector2(30, -26)], c(&"hide"))
+		_:
+			BarrowPainter.decor(self, canvas, kind, s, seed_v)
 
 
 ## A flag on a pole's tip flapping in the wind.
@@ -760,6 +762,9 @@ func _draw_yards(canvas: CanvasItem) -> void:
 		if field is SkrabbaFight:
 			_draw_god_floor(canvas, field)
 			continue
+		if field is BarrowBoss:
+			BarrowPainter.ground(self, canvas, field)
+			continue
 		canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, float(camp.radius), 0.0, TAU, 48, Color(c(&"ink"), 0.35), 4.0)
 		canvas.draw_set_transform(Vector2.ZERO)
@@ -798,6 +803,9 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 		return
 	if field is SkrabbaFight:
 		_draw_god_air(canvas, field)
+		return
+	if field is BarrowBoss:
+		BarrowPainter.air(self, canvas, field, sim)
 		return
 	if field.id == &"snaggle" and field.phase == &"burrowed":
 		var s := at(Vector2(field.hump))

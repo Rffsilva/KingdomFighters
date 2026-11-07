@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/grave_cap.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_chest.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/knell/spade.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/bosses/knell/grave_ai.tres" id="7_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"open_grave"
+display_name = "Open Grave"
+category = 0
+description = "An open grave. Something is climbing out of it. It takes three hits to fill it in before the bell."
+health_percent = 800
+damage_percent = 0
+speed_percent = 1
+size_percent = 70
+rank = 0
+potion_drop_percent = 0
+allow_medium = false
+allow_heavy = false
+can_block = false
+can_dodge = false
+uses_skills = false
+has_mana = false
+has_super_gauge = false
+revives = 0
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+ai = ExtResource("7_r")

@@ -10,6 +10,7 @@ extends RefCounted
 const ALL: Array[WorldRegion] = [
 	preload("res://data/world/regions/scrapmoor.tres"),
 	preload("res://data/world/regions/hoard_arena.tres"),
+	preload("res://data/world/regions/barrowfields.tres"),
 ]
 ## The zones in ALL (the regions without a god): the first is the Scrapmoor.
 static var REGIONS: Array[WorldRegion] = _zones()
