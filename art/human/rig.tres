@@ -34,6 +34,16 @@ walk_frame_ticks = 5
 two_hand_grip = 15.0
 shadow_scale = 1.05
 attack_motions = {
+&"gear_lob": "throw",
+&"net_shot": "throw",
+&"wind_up": "roar",
+&"gravy_splash": "throw",
+&"ember_bolt": "cast",
+&"flame_ring": "roar",
+&"mud_glob": "throw",
+&"mud_spit": "throw",
+&"squeal": "roar",
+&"bone_spires": "slam",
 &"ash_doubles": "roar",
 &"dragonstorm": "roar",
 &"ember_floor": "roar",

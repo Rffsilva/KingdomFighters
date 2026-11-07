@@ -113,6 +113,18 @@ extends Resource
 ## Idle breathing: how far the head rises (px) and how fast (radians per tick).
 @export var breathe_amount := 0.8
 @export var breathe_speed := 0.07
+## Bosses and gods move with weight (art pass 2026-11-07, Ricardo: "reflect power and
+## strength"): these multiply the lean, the wind-up dip and the step of an attack, the
+## idle breath (also slower), the walk bob (a stomp) and add a slow weight shift (px).
+@export var boss_lean_mult := 2.2
+@export var boss_dip_mult := 5.0
+@export var boss_step_mult := 3.0
+@export var boss_breathe_mult := 5.0
+@export var boss_breathe_speed_mult := 0.45
+@export var boss_walk_bob_mult := 2.2
+@export var boss_sway := 2.5
+## A boss's strike shakes the screen like a hit of this share of Health (see ArenaView).
+@export var boss_slam_shake_share := 22
 ## Body lean along the facing (px, the head leans 1.5x as far): back in an
 ## attack's SF, forward in its AF, back when hit or blocking. (Art revamp
 ## 2026-11-05: about doubled, so the whole body joins a swing.)
