@@ -26,10 +26,16 @@
 [ext_resource type="Resource" path="res://data/uniques/priests_venom_vestment.tres" id="p21"]
 [ext_resource type="Resource" path="res://data/uniques/glacial_grasp.tres" id="p22"]
 [ext_resource type="Resource" path="res://data/uniques/ash_contract_gloves.tres" id="p23"]
-[ext_resource type="Resource" path="res://data/uniques/cinderwicks_ledger.tres" id="p24"]
-[ext_resource type="Resource" path="res://data/uniques/brimstone_veil.tres" id="p25"]
-[ext_resource type="Resource" path="res://data/uniques/magistrates_gavel_helm.tres" id="p26"]
-[ext_resource type="Resource" path="res://data/uniques/axels_reforged_greaves.tres" id="p27"]
+[ext_resource type="Resource" path="res://data/uniques/veil_of_the_hollow_queen.tres" id="p24"]
+[ext_resource type="Resource" path="res://data/uniques/choirmasters_mantle.tres" id="p25"]
+[ext_resource type="Resource" path="res://data/uniques/knells_tolling_gauntlets.tres" id="p26"]
+[ext_resource type="Resource" path="res://data/uniques/marrows_plume.tres" id="p27"]
+[ext_resource type="Resource" path="res://data/uniques/cartographers_inked_vestments.tres" id="p28"]
+[ext_resource type="Resource" path="res://data/uniques/red_maw_gauntlets.tres" id="p29"]
+[ext_resource type="Resource" path="res://data/uniques/cinderwicks_ledger.tres" id="p30"]
+[ext_resource type="Resource" path="res://data/uniques/brimstone_veil.tres" id="p31"]
+[ext_resource type="Resource" path="res://data/uniques/magistrates_gavel_helm.tres" id="p32"]
+[ext_resource type="Resource" path="res://data/uniques/axels_reforged_greaves.tres" id="p33"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -321,47 +327,119 @@ text = "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it 
 
 [sub_resource type="Resource" id="Unique_24"]
 script = ExtResource("2_data")
+id = &"veil_of_the_hollow_queen"
+display_name = "Veil of the Hollow Queen"
+boss = &"skeleton_morwen"
+archetype = &"assassin"
+piece = ExtResource("p24")
+effect = &"black_veil"
+values = Array[int]([70, 20])
+grows = Array[bool]([true, false])
+text = "Black Veil: the first hit you take once the veil is up has %d%% of its damage swallowed, then the veil rests %d seconds. Only damage: nobody is moved or stunned by it."
+
+[sub_resource type="Resource" id="Unique_25"]
+script = ExtResource("2_data")
+id = &"choirmasters_mantle"
+display_name = "Choirmaster's Mantle"
+boss = &"skeleton_choir"
+archetype = &"wizard"
+piece = ExtResource("p25")
+effect = &"dirge"
+values = Array[int]([30])
+grows = Array[bool]([true])
+text = "Dirge: a hit of another kind than your last (Combo, Unique, Special) hits %d%% harder. Sing the song in turn."
+
+[sub_resource type="Resource" id="Unique_26"]
+script = ExtResource("2_data")
+id = &"knells_tolling_gauntlets"
+display_name = "Knell's Tolling Gauntlets"
+boss = &"skeleton_knell"
+archetype = &"crusader"
+piece = ExtResource("p26")
+effect = &"death_knell"
+values = Array[int]([260])
+grows = Array[bool]([true])
+text = "Death Knell: a kill by you tolls the bell: every enemy within %d px of the fallen is slowed."
+
+[sub_resource type="Resource" id="Unique_27"]
+script = ExtResource("2_data")
+id = &"marrows_plume"
+display_name = "Marrow's Plume"
+boss = &"skeleton_marrow"
+archetype = &"gladiator"
+piece = ExtResource("p27")
+effect = &"plume"
+values = Array[int]([4, 5])
+grows = Array[bool]([true, false])
+text = "Plume: each Combo or Unique hit on a different enemy than your last adds a plume worth %d%% more damage (%d at most); hitting the same enemy twice drops them."
+
+[sub_resource type="Resource" id="Unique_28"]
+script = ExtResource("2_data")
+id = &"cartographers_inked_vestments"
+display_name = "Cartographer's Inked Vestments"
+boss = &"skeleton_cartographer"
+archetype = &"druid"
+piece = ExtResource("p28")
+effect = &"ink_burn"
+values = Array[int]([160])
+grows = Array[bool]([true])
+text = "Ink Burn: your Unique sets every enemy within %d px of the target burning, as the Cartographer's ink does."
+
+[sub_resource type="Resource" id="Unique_29"]
+script = ExtResource("2_data")
+id = &"red_maw_gauntlets"
+display_name = "Red Maw Gauntlets"
+boss = &"orc_gorthak"
+archetype = &"monk"
+piece = ExtResource("p29")
+effect = &"line_break"
+values = Array[int]([60, 8, 5])
+grows = Array[bool]([true, false, false])
+text = "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second and gives no counter; a shield wall takes the hit whole. It rests %d seconds."
+
+[sub_resource type="Resource" id="Unique_30"]
+script = ExtResource("2_data")
 id = &"cinderwicks_ledger"
 display_name = "Cinderwick's Ledger"
 boss = &"demon_cinderwick"
 archetype = &"wizard"
-piece = ExtResource("p24")
+piece = ExtResource("p30")
 effect = &"brand"
 values = Array[int]([60])
 grows = Array[bool]([true])
 text = "Brand: your Combo hits sear the target with a contract's brand (burning); a Special that hits a burning enemy deals %d%% more."
 
-[sub_resource type="Resource" id="Unique_25"]
+[sub_resource type="Resource" id="Unique_31"]
 script = ExtResource("2_data")
 id = &"brimstone_veil"
 display_name = "Lady Brimstone's Veil"
 boss = &"demon_brimstone"
 archetype = &"cleric"
-piece = ExtResource("p25")
+piece = ExtResource("p31")
 effect = &"molten"
 values = Array[int]([20])
 grows = Array[bool]([true])
 text = "Molten Skin: whoever hits you in melee catches fire and takes %d%% of their own hit back as scalding lava."
 
-[sub_resource type="Resource" id="Unique_26"]
+[sub_resource type="Resource" id="Unique_32"]
 script = ExtResource("2_data")
 id = &"magistrates_gavel_helm"
 display_name = "Magistrate's Ashen Helm"
 boss = &"demon_magistrate"
 archetype = &"crusader"
-piece = ExtResource("p26")
+piece = ExtResource("p32")
 effect = &"verdict"
 values = Array[int]([30, 60])
 grows = Array[bool]([false, true])
 text = "Verdict: your Combo and Unique hits on an enemy under %d%% Health pass sentence and deal %d%% more."
 
-[sub_resource type="Resource" id="Unique_27"]
+[sub_resource type="Resource" id="Unique_33"]
 script = ExtResource("2_data")
 id = &"axels_reforged_greaves"
 display_name = "Axel's Reforged Greaves"
 boss = &"demon_axel"
 archetype = &"gladiator"
-piece = ExtResource("p27")
+piece = ExtResource("p33")
 effect = &"reforge"
 values = Array[int]([5, 6])
 grows = Array[bool]([false, true])
@@ -369,7 +447,7 @@ text = "Reforge: every Combo or Unique hit you land hardens your arm (%d stacks 
 
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27"), SubResource("Unique_28"), SubResource("Unique_29"), SubResource("Unique_30"), SubResource("Unique_31"), SubResource("Unique_32"), SubResource("Unique_33")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

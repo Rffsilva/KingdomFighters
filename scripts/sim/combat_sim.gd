@@ -1194,6 +1194,10 @@ func _resolve_hits() -> void:
 			# A guarding action (a boss's shield wall) takes a cut of the damage,
 			# keeps going, never flinches. Seen and heard as a block.
 			var cut: int = t.action.guard_cut_percent
+			if r.melee and _line_break_ready(f, t):
+				# Line Breaker: the hit goes through a shield wall whole.
+				cut = 0
+				_line_broken(f, r.attacker, t)
 			var through := after_defense_milli(r.damage_milli, t) * (100 - cut) / 100
 			if through > 0:
 				_take_damage(t, through, true)
@@ -1218,6 +1222,17 @@ func _resolve_hits() -> void:
 			t.guard_cancel_ticks = block.guard_cancel_frames
 			if flinches:
 				_push(t, r.facing, a)
+			if r.melee and _line_break_ready(f, t):
+				# Line Breaker: part of the hit comes through, the block stays broken for a moment (no guard to
+				# come back to, no counter), and the guard cannot be raised until the stun is over.
+				_line_broken(f, r.attacker, t)
+				var chip := after_defense_milli(r.damage_milli, t) * Uniques.value(f.stats, Uniques.LINE_BREAK, 0) / 100
+				if chip > 0:
+					_take_damage(t, chip, true)
+				t.stun_ticks += Uniques.value(f.stats, Uniques.LINE_BREAK, 1) * TICKS_PER_SECOND / 10
+				t.block_resume = null
+				t.guard_cancel_ticks = 0
+				_check_ko(t, r.target)
 			var blocked := _event(r)
 			blocked["defense"] = block.id if block else &""
 			events.append(blocked)
@@ -1291,6 +1306,7 @@ func _resolve_hits() -> void:
 		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
+		damage_milli = _black_veil(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
 		_reduce_stagger(f, damage_milli)
 		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
@@ -1380,6 +1396,8 @@ func _resolve_hits() -> void:
 			_skyfall_if_armed(f, r.attacker, t, a)
 			if f.unique_mask & DRAGONKIN_UNIQUES:
 				_dragonkin_uniques(f, r.attacker, t, a)
+		if f.unique_mask & BARROW_UNIQUES and hostile(f, t) and t.health_milli > 0:
+			_barrow_uniques(f, r.attacker, t, a)
 		if f.unique_mask & Uniques.bit(Uniques.COLLECT) and hostile(f, t) and t.health_milli > 0 and not a.is_special:
 			_collect(f, r.attacker, t, a)
 		if f.unique_mask & DEMON_FIELD_UNIQUES and hostile(f, t) and t.health_milli > 0:
@@ -1413,6 +1431,8 @@ const BOMB_ACTION: ActionData = preload("res://data/uniques/bombardment_bomb.tre
 ## Wearer `f` (fighter `index`) just defeated `t`: Crown of Nails counts the kill, Helm of
 ## Bombardment leaves a bomb where it fell (`chain` bombs deep).
 func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> void:
+	if f.unique_mask & Uniques.bit(Uniques.DEATH_KNELL):
+		_death_knell(f, t)
 	if f.unique_mask & Uniques.bit(Uniques.PLAGUE) and _poison_left > 0:
 		_plague(f, index, t)
 	if f.unique_mask & Uniques.bit(Uniques.RAISE_FALLEN) and t.thrall_ticks == 0:
@@ -1500,7 +1520,7 @@ const ASH_CLOUD: ActionData = preload("res://data/uniques/ash_cloud.tres")
 ## Aurelion's Skyfall: the first Combo or Unique hit within the window a Dodge opened lands as a dive: a ring of
 ## `value 2` px round the target for `value 1` percent of the hit (a boss takes the ring's damage but is never moved,
 ## nothing here moves anyone), then the dive rests `value 3` seconds.
-const DEMON_FIELD_UNIQUES := (1 << 24) | (1 << 25) | (1 << 26) | (1 << 27)
+const DEMON_FIELD_UNIQUES := (1 << 30) | (1 << 31) | (1 << 32) | (1 << 33)
 
 
 ## The four Ember Marches field bosses' uniques, after a hit of the wearer `f` on `t` with `a` (docs/design/boss-uniques.md).
@@ -1610,6 +1630,74 @@ func _dragonkin_uniques(f: FighterState, index: int, t: FighterState, a: ActionD
 			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.RIME, 0) / 100, t))
 		else:
 			apply_status(t, SLOWED)
+
+
+## Morwen's Black Veil: the first hostile hit on the wearer once the veil is up has `value 0` percent of its damage
+## swallowed, then the veil rests `value 1` seconds. Only damage changes: nobody is moved or stunned by it.
+func _black_veil(t: FighterState, f: FighterState, damage_milli: int) -> int:
+	if not (t.unique_mask & Uniques.bit(Uniques.BLACK_VEIL)) or t.veil_rest_ticks > 0 or not hostile(f, t):
+		return damage_milli
+	t.veil_rest_ticks = Uniques.value(t.stats, Uniques.BLACK_VEIL, 1) * TICKS_PER_SECOND
+	events.append({"type": "black_veil", "target": fighters.find(t), "pos": t.pos})
+	return damage_milli * (100 - Uniques.value(t.stats, Uniques.BLACK_VEIL, 0)) / 100
+
+
+const BARROW_UNIQUES := (1 << 25) | (1 << 27) | (1 << 28)
+
+
+## The Barrowfields field bosses' uniques, after a hit of the wearer `f` on `t` with `a` (docs/design/boss-uniques.md).
+## Dirge: a hit of another kind than the last (Combo, Unique, Special) hits `value 0` percent more. Marrow's Plume:
+## each hit on a different enemy than the last adds a plume (`value 1` at most) worth `value 0` percent more damage,
+## hitting the same one twice drops them. Ink Burn: a Unique sets everything within `value 0` px of the target burning.
+func _barrow_uniques(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	var w := weapon_of(f)
+	var kind := 2 if a.is_special else (1 if a == w.unique else 0)
+	if f.unique_mask & Uniques.bit(Uniques.DIRGE):
+		if f.last_kind >= 0 and f.last_kind != kind:
+			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.DIRGE, 0) / 100, t))
+			events.append({"type": "dirge", "attacker": index, "pos": t.pos})
+		f.last_kind = kind
+	if f.unique_mask & Uniques.bit(Uniques.PLUME) and not a.is_special:
+		var ti := fighters.find(t)
+		if ti == f.plume_target:
+			f.plume_stacks = 0
+		else:
+			f.plume_stacks = mini(f.plume_stacks + 1, Uniques.value(f.stats, Uniques.PLUME, 1))
+		f.plume_target = ti
+		if f.plume_stacks > 0:
+			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * f.plume_stacks * Uniques.value(f.stats, Uniques.PLUME, 0) / 100, t))
+	if f.unique_mask & Uniques.bit(Uniques.INK_BURN) and kind == 1:
+		var reach := Uniques.value(f.stats, Uniques.INK_BURN, 0) * UNITS_PER_PX
+		for e in fighters:
+			if e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+				continue
+			var d := e.pos - t.pos
+			if d.x * d.x + d.y * d.y <= reach * reach:
+				apply_status(e, BURNING)
+		events.append({"type": "ink_burn", "attacker": index, "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.INK_BURN, 0)})
+
+
+## Knell's Death Knell: a kill by the wearer tolls: every enemy within `value 0` px of the fallen is slowed.
+func _death_knell(f: FighterState, t: FighterState) -> void:
+	var reach := Uniques.value(f.stats, Uniques.DEATH_KNELL, 0) * UNITS_PER_PX
+	for e in fighters:
+		if e == t or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(f, e):
+			continue
+		var d := e.pos - t.pos
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			apply_status(e, SLOWED)
+	events.append({"type": "death_knell", "pos": t.pos, "radius": Uniques.value(f.stats, Uniques.DEATH_KNELL, 0)})
+
+
+## Gor'Thak's Line Breaker: the wearer's melee hit on a guard (a block, or a boss's shield wall) breaks it, once
+## every `value 2` seconds. Nothing here moves the defender; a boss with a shield wall takes the hit whole.
+func _line_break_ready(f: FighterState, t: FighterState) -> bool:
+	return f.unique_mask & Uniques.bit(Uniques.LINE_BREAK) != 0 and f.breaker_rest_ticks <= 0 and hostile(f, t) and f != t
+
+
+func _line_broken(f: FighterState, index: int, t: FighterState) -> void:
+	f.breaker_rest_ticks = Uniques.value(f.stats, Uniques.LINE_BREAK, 2) * TICKS_PER_SECOND
+	events.append({"type": "line_break", "attacker": index, "pos": t.pos})
 
 
 ## Forgelord's Hammer and Warden's Chainhook, after a hit of the wearer `f` on `t` with `a`.
@@ -1890,6 +1978,12 @@ func _apply_uniques() -> void:
 			f.dive_ticks -= 1
 		if f.dive_rest_ticks > 0:
 			f.dive_rest_ticks -= 1
+		if f.veil_rest_ticks > 0:
+			f.veil_rest_ticks -= 1
+
+
+		if f.breaker_rest_ticks > 0:
+			f.breaker_rest_ticks -= 1
 		if f.unique_mask & Uniques.bit(Uniques.STAND_GROUND):
 			f.still_ticks = mini(f.still_ticks + 1, 6000) if f.status == FighterState.Status.FREE and f.pos == f.still_pos else 0
 			f.still_pos = f.pos

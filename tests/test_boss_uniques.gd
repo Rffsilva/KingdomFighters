@@ -45,6 +45,9 @@ func _init() -> void:
 	_test_skyfall()
 	_test_dragonkin_field()
 	_test_collect()
+	_test_black_veil()
+	_test_barrowfields()
+	_test_line_break()
 	_test_demon_field()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
@@ -104,7 +107,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 28, "the eighteen dungeon bosses, Aurelion and the four Cinder Spine field bosses, Zul'Vahar and the four Ember Marches field bosses have uniques in the table")
+	_check(t.uniques.size() == 34, "the dungeon bosses, the gods and every field boss have uniques in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -686,6 +689,7 @@ func _test_dragonkin_field() -> void:
 	var sim3 := _sim(null, null, 1)
 	_wear(sim3, "chest", &"priests_venom_vestment")
 	var m3 := sim3.fighters[0]
+	m3.stats.weapon = load("res://data/weapons/bloodsand_axe/imperator_axe.tres")
 	var f3 := sim3.fighters[1]
 	m3.mana_milli = 0
 	var sp := ActionData.new()
@@ -706,6 +710,119 @@ func _test_dragonkin_field() -> void:
 	sim4._dragonkin_uniques(m4, 0, f4, l4)
 	_check(f4.health_milli < before, "Rime: a hit on a slowed enemy bites")
 
+
+
+func _test_black_veil() -> void:
+	var sim := _sim(null, null, 2)
+	_wear(sim, "chest", &"veil_of_the_hollow_queen")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	var full := sim._black_veil(me, foe, 10000)
+	_check(full == 10000 * (100 - Uniques.value(me.stats, Uniques.BLACK_VEIL, 0)) / 100 and full < 10000, "the first hit is cut by the veil")
+	_check(me.veil_rest_ticks > 0, "the veil rests after")
+	_check(sim._black_veil(me, foe, 10000) == 10000, "a second hit while it rests is whole")
+	me.veil_rest_ticks = 0
+	_check(sim._black_veil(me, me, 10000) == 10000, "a hit from an ally is not veiled")
+	_check(sim._black_veil(foe, me, 10000) == 10000, "a fighter without the piece is not veiled")
+	me.veil_rest_ticks = 2
+	sim._apply_uniques()
+	sim._apply_uniques()
+	_check(me.veil_rest_ticks == 0, "the veil is up again once its rest runs out")
+
+
+func _test_barrowfields() -> void:
+	# Dirge: another kind of hit than the last hits harder.
+	var sim := _sim(null, null, 2)
+	_wear(sim, "helm", &"choirmasters_mantle")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	var other := sim.fighters[2]
+	for e in [foe, other]:
+		e.stats.max_health = 100000
+		e.health_milli = e.max_health() * 1000
+	me.stats.weapon = load("res://data/weapons/bloodsand_axe/imperator_axe.tres")
+	var combo: ActionData = sim.weapon_of(me).light_attack
+	var unique: ActionData = sim.weapon_of(me).unique
+	sim._barrow_uniques(me, 0, foe, combo)
+	var hp := foe.health_milli
+	sim._barrow_uniques(me, 0, foe, combo)
+	_check(foe.health_milli == hp, "Dirge: the same kind twice adds nothing")
+	sim._barrow_uniques(me, 0, foe, unique)
+	_check(foe.health_milli < hp, "Dirge: another kind hits harder")
+	# Plume: a different enemy each hit adds a plume, the same one twice drops them.
+	var sim2 := _sim(null, null, 2)
+	_wear(sim2, "helm", &"marrows_plume")
+	var m2 := sim2.fighters[0]
+	for e in [sim2.fighters[1], sim2.fighters[2]]:
+		e.stats.max_health = 100000
+		e.health_milli = e.max_health() * 1000
+	var c2: ActionData = sim2.weapon_of(m2).light_attack
+	sim2._barrow_uniques(m2, 0, sim2.fighters[1], c2)
+	sim2._barrow_uniques(m2, 0, sim2.fighters[2], c2)
+	_check(m2.plume_stacks == 2, "Plume: two different targets, two plumes")
+	sim2._barrow_uniques(m2, 0, sim2.fighters[2], c2)
+	_check(m2.plume_stacks == 0, "Plume: hitting the same one twice drops them")
+	for i in 20:
+		sim2._barrow_uniques(m2, 0, sim2.fighters[1 + i % 2], c2)
+	_check(m2.plume_stacks <= Uniques.value(m2.stats, Uniques.PLUME, 1), "Plume: capped")
+	# Ink Burn: a Unique sets the neighbours burning too.
+	var sim3 := _sim(null, null, 2)
+	_wear(sim3, "chest", &"cartographers_inked_vestments")
+	var m3 := sim3.fighters[0]
+	m3.stats.weapon = load("res://data/weapons/bloodsand_axe/imperator_axe.tres")
+	sim3.fighters[2].pos = sim3.fighters[1].pos + Vector2i(50, 0) * CombatSim.UNITS_PER_PX
+	sim3._barrow_uniques(m3, 0, sim3.fighters[1], sim3.weapon_of(m3).unique)
+	var n := sim3.fighters[2]
+	_check(n.status_effect != null and n.status_effect.id == &"burning", "Ink Burn: the neighbour burns")
+	# Death Knell: a kill slows the ones near the fallen.
+	var sim4 := _sim(null, null, 2)
+	_wear(sim4, "gloves", &"knells_tolling_gauntlets")
+	var m4 := sim4.fighters[0]
+	sim4.fighters[2].pos = sim4.fighters[1].pos + Vector2i(80, 0) * CombatSim.UNITS_PER_PX
+	sim4._unique_kill(m4, 0, sim4.fighters[1], 0)
+	var s := sim4.fighters[2]
+	_check(s.status_effect != null and s.status_effect.id == &"slowed", "Death Knell: a neighbour of the fallen is slowed")
+
+
+## Gor'Thak's Line Breaker: a block is broken by the wearer's melee hit (a share of it comes through, a longer stun,
+## no guard to come back to), then it rests; without the unique a block holds.
+func _test_line_break() -> void:
+	var shield: WeaponData = load("res://data/weapons/round_shield/round_shield.tres")
+	var results: Array = []
+	for worn in [false, true]:
+		var sim := _sim(null, null, 0)
+		var guard: FighterStats = PLAYER.duplicate()
+		guard.team = 2
+		guard.max_health = 2000
+		guard.off_hand = shield
+		sim.add_fighter(guard, Vector2i(70, 0), 0)
+		_wear(sim, "gloves", &"red_maw_gauntlets")
+		if not worn:
+			sim.fighters[0].stats.gloves = null
+			sim.fighters[0].unique_mask = 0
+		var me := sim.fighters[0]
+		var foe := sim.fighters[1]
+		foe.health_milli = foe.max_health() * 1000
+		foe.pos = me.pos + Vector2i(70, 0) * CombatSim.UNITS_PER_PX
+		foe.facing = Facing.from_offset(-1, 0)
+		me.facing = Facing.from_offset(1, 0)
+		var broke := false
+		var hp := foe.health_milli
+		var low := hp
+		for k in 90:
+			var inputs: Array[SimInput] = [SimInput.new(), SimInput.new()]
+			inputs[1].defense = true
+			inputs[1].defense_held = true
+			inputs[0].normal = k % 30 == 5
+			sim.step(inputs)
+			low = mini(low, foe.health_milli - foe.stagger_milli - foe.barrier_milli)
+			for e in sim.events:
+				broke = broke or e.get("type", "") == "line_break"
+		results.append({"broke": broke, "lost": hp - low, "rest": me.breaker_rest_ticks})
+	_check(not results[0].broke and results[0].lost == 0, "without Line Breaker a block holds")
+	_check(results[1].broke, "with Line Breaker a blocked hit breaks the guard")
+	_check(results[1].lost > 0, "and part of the hit comes through")
+	_check(results[1].rest > 0, "and the breaker rests")
 
 
 ## The four Ember Marches field bosses' uniques (Brand, Molten Skin, Verdict, Reforge).
