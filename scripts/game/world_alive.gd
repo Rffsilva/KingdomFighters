@@ -77,9 +77,14 @@ func _add(kind: StringName, pos: Vector2, extra := {}) -> void:
 
 
 func _make_things() -> void:
-	if map.region.theme != &"crypt":
-		# The other regions have their own life (the Cinder Spine's: embers, ash and wings passing over, `_weather`).
-		return
+	# The other regions have their own life (the Cinder Spine's: embers, ash and wings passing over, `_weather`).
+	if map.region.theme == &"crypt":
+		_make_critters()
+	if map.region.civilians:
+		_make_civilians()
+
+
+func _make_critters() -> void:
 	for i in 36:
 		var p := _spot_on([&"water", &"reeds", &"mud"])
 		if p.is_finite():
@@ -99,8 +104,11 @@ func _make_things() -> void:
 		var p := _spot_on([&"moss"])
 		if p.is_finite():
 			_add(&"chicken", p)
-	if not map.region.civilians:
-		return
+
+
+## The folk of a region that has civilians (`WorldRegion.civilians`): the region's own race (`civilian_figure`),
+## at work in each camp by its purpose and at the outpost's edge.
+func _make_civilians() -> void:
 	for camp in map.camps:
 		var tent := _tent_of(camp.id)
 		var center: Vector2i = camp.center
@@ -119,6 +127,18 @@ func _make_things() -> void:
 				for k in 3:
 					_add(&"pig", Vector2(center) + Vector2(-60 + k * 55.0, -10 + (k % 2) * 40.0), {"pen": Vector2(center)})
 				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
+			# The skeletons' camps (the Barrowfields): bones sorted, vigils kept, gallows built, graves dug.
+			&"ossuary":
+				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"sit", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(-90, 30), {"job": &"dig", "hide": tent})
+			&"vigil", &"reliquary":
+				for k in 2:
+					_add(&"goblin", Vector2(center) + Vector2(-40 + k * 80.0, 40), {"job": &"pray", "hide": tent})
+			&"gallows":
+				_add(&"goblin", Vector2(center) + Vector2(-50, 30), {"job": &"hammer", "hide": tent})
+			&"charnel":
+				for k in 2:
+					_add(&"goblin", Vector2(center) + Vector2(-60 + k * 110.0, 30), {"job": &"dig", "hide": tent})
 	# The outpost's edge: children chasing a hoop, a washer at a tub, a drummer.
 	var o := Vector2(map.outpost)
 	_add(&"goblin", o + Vector2(-250, 120), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true})
@@ -238,7 +258,7 @@ func _step_goblin(t: Dictionary, d: float) -> void:
 			if d < FLEE_PX and t.hide.is_finite():
 				t.state = &"flee"
 				t.t = 0
-				bubbles.append({"pos": t.pos + Vector2(0, -56), "text": "Eek!", "ttl": 50})
+				bubbles.append({"pos": t.pos + Vector2(0, -56), "text": map.region.civilian_cry, "ttl": 50})
 		&"flee":
 			var to: Vector2 = t.hide - t.pos
 			if to.length() < 12.0:
@@ -338,7 +358,9 @@ func _draw_goblin(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) 
 	p._shadow(canvas, s, 14.0 * scale)
 	# A low-poly goblin (depth pass 2026-11-07): the soldiers' own body and head,
 	# facing where it goes, walking when it runs.
-	var who := &"goblin_kid" if t.get("kid", false) else &"goblin"
+	var who: StringName = map.region.civilian_figure
+	if t.get("kid", false):
+		who = StringName(String(who) + "_kid")
 	p.figures.draw_as(canvas, who, s - Vector2(0, bob * 0.5), 0 if f > 0.0 else 4, frame + int(t.seed) if run else 0, frame)
 	match t.job:
 		&"stir":
@@ -362,6 +384,14 @@ func _draw_goblin(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) 
 		&"dice":
 			if (frame / 40 + t.seed) % 4 == 0:
 				canvas.draw_line(s + Vector2(8, -24), s + Vector2(16, -44 - bob), skin, 3.0)
+		&"dig":
+			var swing := sin(frame * 0.12) * 0.5 + 0.5
+			canvas.draw_line(s + Vector2(8, -20), s + Vector2(20, -2 + swing * 6.0), p.c(&"wood"), 3.0)
+			p._ellipse(canvas, s + Vector2(22, 0 + swing * 6.0), 6.0, 3.0, p.c(&"iron"))
+		&"pray":
+			# A candle held low; the flame gutters.
+			canvas.draw_line(s + Vector2(10, -14), s + Vector2(10, -22), p.c(&"bone"), 3.0)
+			canvas.draw_circle(s + Vector2(10 + sin(frame * 0.2 + t.seed) * 1.0, -26), 2.5, p.c(&"fire"))
 		&"fuse":
 			if (frame / 3) % 3 == 0:
 				canvas.draw_circle(s + Vector2(12, -8), 2.5, p.c(&"fire"))

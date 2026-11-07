@@ -231,5 +231,27 @@
 		"weapon": "",
 		"size": 60,
 		"act": ""
+	},
+	"skeleton": {
+		"race": "res://data/races/skeleton.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/skeleton_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/skeleton_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 92,
+		"act": ""
+	},
+	"skeleton_kid": {
+		"race": "res://data/races/skeleton.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/skeleton_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/skeleton_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 64,
+		"act": ""
 	}
 }

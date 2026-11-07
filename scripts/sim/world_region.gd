@@ -83,8 +83,12 @@ extends Resource
 @export var decor := {}
 ## The region's helper units (they count for nothing: no kill, no XP), over WorldRunner.HELPERS.
 @export var helper_units: Array[StringName] = []
-## Whether goblin civilians live round the outpost and the camps: the goblins' lands only.
+## Whether civilians live round the outpost and the camps (view only, `WorldAlive`).
 @export var civilians := true
+## The civilians' figure in `data/kingdom/npc_cast.json` (their children are `<id>_kid`) and what they cry when a
+## player comes near.
+@export var civilian_figure := &"goblin"
+@export var civilian_cry := "Eek!"
 ## Each field boss's own music track by id (docs/design/barrowfields.md has the briefs); none plays the region's music.
 @export var boss_music := {}
 ## The field bosses' yards, one camp each (WorldGenerator): the ids FieldBoss knows. Each lights one brazier at the
