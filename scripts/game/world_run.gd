@@ -47,7 +47,7 @@ static func _zones() -> Array[WorldRegion]:
 static func zone_for(level: int) -> WorldRegion:
 	var pick: WorldRegion = REGIONS[0]
 	for r in REGIONS:
-		if r.levels.x <= level:
+		if r.levels.x <= level and r.levels.x >= pick.levels.x:
 			pick = r
 	return pick
 

@@ -226,7 +226,7 @@ func _gate() -> void:
 	var run := WorldRun.go(fresh)
 	_check(run.region.id == &"scrapmoor" and run.monster_level == 3, "Go picks the Scrapmoor at the character's level")
 	fresh.level = 8
-	_check(WorldRun.go(fresh).region.id == &"scrapmoor" and WorldRun.go(fresh).monster_level == 5, "the monsters' level stays in the region's band")
+	_check(WorldRun.go(fresh).region.id == &"barrowfields" and WorldRun.go(fresh).monster_level == 8, "the monsters' level stays in the region's band")
 	fresh.level = 20
 	_check(WorldRun.go(fresh).monster_level == WorldRun.zone_for(fresh.level).levels.y, "the monsters' level stays in the region's band")
 	var late := WorldRun.go(fresh)

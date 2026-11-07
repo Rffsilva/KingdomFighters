@@ -296,7 +296,7 @@ func test_refusals() -> void:
 	room.players[1].link.request_world(WorldGame.REGION_SCRAPMOOR, 3)
 	_tick(room.net, room.players, 6, room.standing)
 	_check(room.players[1].refusals.size() == 1 and room.players[1].starts.is_empty(), "from the hall the gate refuses")
-	room.players[0].link.request_world(7, 3)
+	room.players[0].link.request_world(99, 3)
 	_tick(room.net, room.players, 6, room.standing)
 	_check(room.players[0].refusals.size() == 1, "an unknown road is refused")
 
