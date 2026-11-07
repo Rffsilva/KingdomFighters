@@ -340,6 +340,7 @@ These **mirror** the rest of the game; they are the most common thing forgotten.
 **Files:** `audio/sfx.bank`, `audio/music/*.ogg` (12 tracks), `tools/audio/` (recipes), `tools/gen_audio.py`, `scripts/game/sound_*.gd`, `data/audio/sound_map.tres`.
 
 - Sound is chosen **by category from action data** (element, projectile/area shape, weight) by `SoundMap`; the view plays it (`SoundDirector`, `ArenaView.on_step`), **never the sim** (the sim only emits events).
+- A move flagged `ActionData.telegraphed` with 14+ ticks of startup plays a wind-up cue (`windup_*`, `SoundDirector.windup_sound`, 2026-11-07): changing a boss move's startup or telegraph flag changes its cue.
 - A new element / shape / race → recipes in `tools/audio/sfx_lib.py` / `sfx32.py` first, `voiced_races` in the sound map for races `[T test_sound]`.
 - A new music track / theme → `music_lib.py`, `python3 tools/gen_audio.py --music <track>`, tracks are -14.7 LUFS; the dungeon theme or screen that plays it; Settings sliders (Music default 0%, muted) and **Sound test**; `docs/content/sound-list.md` `[gen]`; commit `audio/` (the bank is rewritten as a whole).
 - New event the player should hear (NPC menu, pickup, status, UI step): a sound or a stated reason for silence.
