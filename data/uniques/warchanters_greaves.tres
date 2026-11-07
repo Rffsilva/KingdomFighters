@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"warchanters_greaves"
+unique_id = &"warchanters_greaves"
+rarity = 3
+art_id = &"hierophant_pants"
+display_name = "Warchanter's Greaves"
+slot = 3
+armor_type = 4
+requirement = 60
+tier = 3
+health_percent = 14
+weight = 8
+scaling = 25

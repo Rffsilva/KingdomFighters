@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"skullbanner_helm"
+unique_id = &"skullbanner_helm"
+rarity = 3
+art_id = &"horned_helm"
+display_name = "Skullbanner Helm"
+slot = 0
+armor_type = 1
+defense = 6
+weight = 5
+requirement = 60
+tier = 2
+scaling = 25

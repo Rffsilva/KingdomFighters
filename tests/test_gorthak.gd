@@ -258,3 +258,11 @@ func _test_chest() -> void:
 			_check(found, "a dropped unique is the Red Maw Gauntlets")
 	_check(dropped > 5 and dropped < 60, "about one in ten chests drops it (%d of 200)" % dropped)
 	_check(WorldLoot.god_chest(ARENA, config, pool, 14, &"monk", 3, null, 100).unique_dropped, "after enough kills without it, it drops")
+	# Each field boss of the Bloodfields has one too.
+	var zone: WorldRegion = load("res://data/world/regions/warcamp.tres")
+	for pair in [[&"orc_brakka", &"skullbanner_helm"], [&"orc_urzha", &"warchanters_greaves"], [&"orc_gorrek", &"cleaver_twins_gauntlets"], [&"orc_hakka", &"hakkas_feast_plate"]]:
+		var sure := WorldLoot.camp_chest(zone, config, pool, 14, &"barbarian", 5, 1, false, null, true, pair[0], 100)
+		var found := false
+		for piece in sure.gear:
+			found = found or piece.item.unique_id == pair[1]
+		_check(sure.unique_dropped and found, "%s's camp chest drops %s after many misses" % [pair[0], pair[1]])
