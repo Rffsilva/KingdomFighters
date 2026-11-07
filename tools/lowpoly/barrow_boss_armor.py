@@ -386,16 +386,144 @@ def morwen_gown():
     return m
 
 
+# =====================================================================
+# Hands and legs: one small recipe each, in the boss's own colors
+# =====================================================================
+
+def _gloves(sleeve, cuff_c, fist_c, trim, extra=None):
+    """A sleeve to the elbow, two cuffs, a fist with a knuckle plate; `extra(m)` adds the boss's own detail."""
+    m = arm_sleeve(sleeve, (6.2, 5.6))
+    m += cuff(-4.4, 6.2, cuff_c, 1.8, 0.4)
+    m += forearm(sleeve, (6.0, 5.6))
+    for z in (-12.4, -15.0):
+        m += cuff(z, 5.9, trim, 1.0, 0.5)
+    m += fist(fist_c, 1.4)
+    m += box((0, 4.8, FIST_Z + 0.8), (8.4, 2.2, 3.0), trim)
+    if extra:
+        m = extra(m)
+    return m
+
+
+def _legs(frame, thigh_c, shin_c, boot_c, trim, hips_c, hang=None, knee_c=None, toe=None):
+    """Thigh and shin tubes, a knee cop, a boot, a pelvis and whatever hangs from the hips (`hang(hips)`)."""
+    def per_leg(side):
+        x = side * HIP_X
+        thigh = thigh_tube(side, 7.2, 6.2, thigh_c)
+        thigh += thigh_tube(side, 7.6, 6.6, trim, z0=KNEE_Z + 4.0, z1=KNEE_Z + 2.6)
+        knee = sphere((x, 3.6, KNEE_Z + 0.5), (5.2, 3.6, 4.4), 6, 3, knee_c or shin_c)
+        shin = shin_tube(side, 6.0, 5.0, shin_c) + knee
+        shin += shin_tube(side, 6.4, 5.6, trim, z0=ANKLE_Z + 4.4, z1=ANKLE_Z + 2.8)
+        foot = boot_mesh(boot_c, (9.6, 13.0, 7.0), toe=toe or trim)
+        return thigh, shin, foot
+    hips = H.pelvis(hips_c, 1.8)
+    if hang:
+        hips = hang(hips)
+    return legs_piece(frame, per_leg, hips)
+
+
+# The Hollow Choir: cream cuffs over black sleeves, a hem of cassock and rope.
+def choir_cuffs():
+    return _gloves(CASSOCK, CREAM, CREAM_DARK, STOLE,
+                   lambda m: m + skull_charm((0, 5.0, -12.0), 0.9))
+
+
+def choir_hem(frame):
+    def hang(h):
+        h += ragged_skirt(HIP_Z + 1, KNEE_Z - 2, (11.6, 8.6), (13.6, 10.8), CASSOCK, n=12, depth=4.0, seed=2)
+        h += ring_band(HIP_Z + 1.4, HIP_Z + 3.4, 12.0, 9.0, BRASS_DARK)
+        return h
+    return _legs(frame, CASSOCK, CASSOCK, CASSOCK_LIGHT, CREAM_DARK, CASSOCK, hang)
+
+
+# Knell: mud-stiff gloves, rope-wound shins, heavy boots.
+def knell_gloves():
+    def extra(m):
+        for z in (-6.0, -9.0):
+            m += tube([(-6.4, 0.6, z), (0, 6.6, z), (6.4, 0.6, z)], [0.8] * 3, 4, PARCHMENT_DARK)
+        return m
+    return _gloves(MUD, MUD_DARK, MUD_LIGHT, BRASS_DARK, extra)
+
+
+def knell_boots(frame):
+    def hang(h):
+        h += strip(0, 9.4, HIP_Z + 2.0, KNEE_Z + 2.0, 12.0, MUD_DARK, points=3, thick=1.2, seed=4)
+        h += strip(0, -9.2, HIP_Z + 2.0, KNEE_Z, 14.0, MUD, points=3, thick=1.1, seed=2)
+        return h
+    return _legs(frame, MUD, MUD_DARK, MUD_DARK, PARCHMENT_DARK, MUD, hang, toe=CASSOCK)
+
+
+# Sir Marrow-and-Wren: lace cuffs on blue, breeches and tall boots with turned tops.
+def marrow_cuffs():
+    def extra(m):
+        for z in (-8.0, -10.6):
+            m += column([(z, 7.2, 6.6), (z - 2.4, 5.8, 5.4)], 10, LACE)
+        return m
+    return _gloves(FADED_BLUE, FADED_BLUE_DARK, FADED_BLUE_LIGHT, TRIM_GOLD, extra)
+
+
+def marrow_breeches(frame):
+    def hang(h):
+        h += ring_band(HIP_Z + 1.4, HIP_Z + 3.4, 12.0, 9.0, TRIM_GOLD_DARK)
+        h += strip(0, 9.8, HIP_Z + 3.0, HIP_Z - 8.0, 8.0, FADED_BLUE_DARK, points=2, thick=1.0, seed=1)
+        return h
+    return _legs(frame, FADED_BLUE, FADED_BLUE_DARK, MUD_DARK, LACE, FADED_BLUE_DARK, hang, knee_c=FADED_BLUE_LIGHT,
+                 toe=BRASS_DARK)
+
+
+# The Bone Cartographer: ink gloves with brass thimbles, ink-stained leggings.
+def cartographer_gloves():
+    def extra(m):
+        for x in (-3.0, 0.0, 3.0):
+            m += box((x, 5.2, FIST_Z + 2.2), (1.8, 1.8, 1.8), BRASS)
+        m += glowing(box((0, 5.4, FIST_Z - 2.0), (6.0, 0.6, 0.7), INK_GLOW))
+        return m
+    return _gloves(INK, INK_LIGHT, INK_LIGHT, BRASS_DARK, extra)
+
+
+def cartographer_leggings(frame):
+    def hang(h):
+        for k in range(5):
+            a = math.radians(-100 + k * 50)
+            h += glowing(box((11.0 * math.sin(a), 8.0 * math.cos(a), HIP_Z - 4.0), (0.9, 0.7, 5.0), INK_GLOW))
+        h += strip(0, 9.6, HIP_Z + 2.0, KNEE_Z + 4.0, 8.0, INK_LIGHT, points=2, thick=1.0, seed=3)
+        return h
+    return _legs(frame, INK, INK, INK_LIGHT, BRASS_DARK, INK, hang)
+
+
+# Morwen: black gauntlets with a pale ring, a split gown over bone greaves.
+def morwen_gauntlets():
+    def extra(m):
+        m += glowing(tube([(0, 5.0, FIST_Z + 3.0), (0, 5.4, FIST_Z + 3.0)], [3.0, 3.0], 10, HOLLOW_LIGHT_DARK))
+        for x in (-3.3, -1.1, 1.1, 3.3):
+            m += cone((x, 5.6, FIST_Z + 0.8), (x, 9.0, FIST_Z + 1.4), 1.1, 4, GOWN_LIGHT)
+        return m
+    return _gloves(GOWN, GOWN_LIGHT, GOWN_LIGHT, ASH, extra)
+
+
+def morwen_hem(frame):
+    def hang(h):
+        h += ragged_skirt(HIP_Z + 1, 2.0, (11.8, 8.8), (15.0, 12.8), GOWN, n=14, depth=6.0, seed=5, back=1.3)
+        h += ring_band(HIP_Z + 1.4, HIP_Z + 3.4, 12.0, 9.0, ASH)
+        return h
+    return _legs(frame, OSSEOUS_SHADE, OSSEOUS, GOWN_LIGHT, ASH, GOWN, hang, toe=GOWN)
+
+
 # --- The sets (armor.py merges these) ---
 
 BARROW_BOSS_SETS = ["choir", "knell", "marrow", "cartographer", "morwen"]
 
 SETS = {
-    "choir": {"helm": ("choir_hood", choir_hood), "chest": ("choir_surplice", choir_surplice)},
-    "knell": {"helm": ("knell_hat", knell_hat), "chest": ("knell_coat", knell_coat)},
-    "marrow": {"helm": ("marrow_plume", marrow_plume), "chest": ("marrow_doublet", marrow_doublet)},
-    "cartographer": {"helm": ("cartographer_cowl", cartographer_cowl), "chest": ("cartographer_coat", cartographer_coat)},
-    "morwen": {"helm": ("morwen_crown", morwen_crown), "chest": ("morwen_gown", morwen_gown)},
+    "choir": {"helm": ("choir_hood", choir_hood), "chest": ("choir_surplice", choir_surplice),
+             "gloves": ("choir_cuffs", choir_cuffs), "pants": ("choir_hem", choir_hem)},
+    "knell": {"helm": ("knell_hat", knell_hat), "chest": ("knell_coat", knell_coat),
+             "gloves": ("knell_gloves", knell_gloves), "pants": ("knell_boots", knell_boots)},
+    "marrow": {"helm": ("marrow_plume", marrow_plume), "chest": ("marrow_doublet", marrow_doublet),
+               "gloves": ("marrow_cuffs", marrow_cuffs), "pants": ("marrow_breeches", marrow_breeches)},
+    "cartographer": {"helm": ("cartographer_cowl", cartographer_cowl), "chest": ("cartographer_coat", cartographer_coat),
+                     "gloves": ("cartographer_gloves", cartographer_gloves),
+                     "pants": ("cartographer_leggings", cartographer_leggings)},
+    "morwen": {"helm": ("morwen_crown", morwen_crown), "chest": ("morwen_gown", morwen_gown),
+               "gloves": ("morwen_gauntlets", morwen_gauntlets), "pants": ("morwen_hem", morwen_hem)},
 }
 
 DYES = {}

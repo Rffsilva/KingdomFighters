@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_goblin_bosses import (STATUS, TELEGRAPH, ROOT, Res, action, ai, buff, melee, name, phase,  # noqa: E402
                                projectile, unit, weapon)
 
+GLOVES_SLOT, PANTS_SLOT = 1, 3
 SOLDIER = "res://data/armor/soldier/grunt_%s.tres"
 
 # The five bosses wear a head piece and a body piece of their own (tools/lowpoly/barrow_boss_armor.py); the open grave's
@@ -24,10 +25,19 @@ SOLDIER = "res://data/armor/soldier/grunt_%s.tres"
 LOOKS = {"choir_hood": "choir_hood", "knell_hat": "knell_hat", "marrow_plume": "marrow_plume",
          "cartographer_cowl": "cartographer_cowl", "morwen_crown": "morwen_crown", "grave_cap": "grave_knight_helm",
          "choir_surplice": "choir_surplice", "knell_coat": "knell_coat", "marrow_doublet": "marrow_doublet",
-         "cartographer_coat": "cartographer_coat", "morwen_gown": "morwen_gown"}
+         "cartographer_coat": "cartographer_coat", "morwen_gown": "morwen_gown",
+         "choir_cuffs": "choir_cuffs", "choir_hem": "choir_hem", "knell_gloves": "knell_gloves", "knell_boots": "knell_boots",
+         "marrow_cuffs": "marrow_cuffs", "marrow_breeches": "marrow_breeches", "cartographer_gloves": "cartographer_gloves",
+         "cartographer_leggings": "cartographer_leggings", "morwen_gauntlets": "morwen_gauntlets", "morwen_hem": "morwen_hem"}
 BODY = {"choir_hood": ("choir_surplice", "Choirmaster's Surplice"), "knell_hat": ("knell_coat", "Gravedigger's Coat"),
         "marrow_plume": ("marrow_doublet", "Duellist's Doublet"), "cartographer_cowl": ("cartographer_coat", "Cartographer's Coat"),
         "morwen_crown": ("morwen_gown", "The Hollow Gown")}
+# helm id -> (gloves id, title, legs id, title)
+LIMBS = {"choir_hood": ("choir_cuffs", "Choirmaster's Cuffs", "choir_hem", "Choirmaster's Hem"),
+         "knell_hat": ("knell_gloves", "Gravedigger's Gloves", "knell_boots", "Gravedigger's Boots"),
+         "marrow_plume": ("marrow_cuffs", "Duellist's Cuffs", "marrow_breeches", "Duellist's Breeches"),
+         "cartographer_cowl": ("cartographer_gloves", "Cartographer's Gloves", "cartographer_leggings", "Cartographer's Leggings"),
+         "morwen_crown": ("morwen_gauntlets", "The Hollow Gauntlets", "morwen_hem", "The Hollow Hem")}
 
 
 def helm(id, title, defense, weight):
@@ -42,10 +52,10 @@ def helm(id, title, defense, weight):
     return path
 
 
-def body(id, title, defense, weight):
+def body(id, title, defense, weight, slot=2):
     path = f"res://data/armor/bosses/{id}.tres"
     r = Res("ArmorData", "res://scripts/sim/armor_data.gd", path)
-    r.set("id", name(id)).set("art_id", name(LOOKS[id])).set("display_name", title).set("slot", 2).set("rarity", 0)
+    r.set("id", name(id)).set("art_id", name(LOOKS[id])).set("display_name", title).set("slot", slot).set("rarity", 0)
     r.set("soldier_gear", True).set("defense", defense).set("weight", weight)
     r.write()
     return path
@@ -55,8 +65,12 @@ def kit_gear(helm_id, helm_title, defense=2, weight=2):
     chest = SOLDIER % "chest"
     if helm_id in BODY:
         chest = body(BODY[helm_id][0], BODY[helm_id][1], defense, weight)
-    return {"helm": helm(helm_id, helm_title, defense, weight), "gloves": SOLDIER % "gloves",
-            "chest": chest, "pants": SOLDIER % "pants"}
+    gloves, pants = SOLDIER % "gloves", SOLDIER % "pants"
+    if helm_id in LIMBS:
+        g, gt, p, pt = LIMBS[helm_id]
+        gloves, pants = body(g, gt, defense, weight, GLOVES_SLOT), body(p, pt, defense, weight, PANTS_SLOT)
+    return {"helm": helm(helm_id, helm_title, defense, weight), "gloves": gloves,
+            "chest": chest, "pants": pants}
 
 
 def choir():

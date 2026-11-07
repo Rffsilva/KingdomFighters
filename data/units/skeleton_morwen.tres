@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
 [ext_resource type="Resource" path="res://data/armor/bosses/morwen_crown.tres" id="2_r"]
-[ext_resource type="Resource" path="res://data/armor/soldier/grunt_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/morwen_gauntlets.tres" id="3_r"]
 [ext_resource type="Resource" path="res://data/armor/bosses/morwen_gown.tres" id="4_r"]
-[ext_resource type="Resource" path="res://data/armor/soldier/grunt_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/morwen_hem.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/bosses/morwen/sceptre.tres" id="6_r"]
 [ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
 [ext_resource type="Resource" path="res://data/bosses/morwen/grave_wail.tres" id="8_r"]
