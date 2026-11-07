@@ -1,0 +1,18 @@
+---
+name: create-boss
+description: Add a boss, a field boss or a god end to end: the unit and its kit, its signature mechanic, its look and motions, its unique, the fight, tests and docs. Use when asked to add or redesign a boss, a yard boss in the open world, or a race's god.
+---
+
+# Create a boss (or a god)
+
+Rules of a boss ([bosses.md](../../../docs/design/bosses.md), [boss-uniques.md](../../../docs/design/boss-uniques.md)): **slow, telegraphed, heavy hitting; never stunned and never moved; a signature mechanic no other boss has; one boss-only unique drop** (legendaries and uniques drop only from bosses). Frame numbers are Proposed until Ricardo agrees ([workflow.md](../../../docs/content/workflow.md)). A god is bigger than a boss: 5 phases, 10 to 15 minutes ([open-world.md](../../../docs/design/open-world.md), "The six gods", [goblin-lands.md](../../../docs/design/goblin-lands.md) for the goblins').
+
+## Steps
+1. **Design first** in the doc of its place (the dungeon, the zone, `boss-uniques.md`): the name, the story in one line, the mechanic and how a party wins it by reading and positioning, the phases. Check no other boss has the mechanic. Propose the numbers and wait when the frame data is new.
+2. **The unit**: a `UnitData` (category Boss) with `weapon`, `specials`, `ai`, `phases`, `summon_unit`, `ward_unit` as needed, written by a generator (`tools/gen_goblin_bosses.py`, `gen_skeleton_bosses.py`, `gen_late_bosses.py`, `gen_field_bosses.py`: copy the closest one). Telegraph every move (`ActionData.telegraphed`). Health is solved from a target fight length.
+3. **Mechanic**: sim rules in `scripts/sim/` (`BossRules`, `BossPhase`, `FieldBoss`, `SkrabbaFight` for a god), integer math only, deterministic, copyable by `StateUtil`; the Online game and rollback must agree.
+4. **Look**: a model and armor/weapon in `tools/lowpoly/` (`boss_armor.py`, `boss_weapons.py`), then **motions** with [boss-animation](../boss-animation/SKILL.md): every move gets a `boss_*` motion in `tools/gen_boss_motions.py`, and `--check` must pass. Sounds: a wind-up and a hit sound that fit ([sound-list.md](../../../docs/content/sound-list.md)); a boss track when the place has one.
+5. **Unique**: one rare boss-only piece through `tools/gen_boss_uniques.py` (requirements follow the dungeon's gear tier 6 / 30 / 60 / 90; hybrids half of each stat).
+6. **Where it lives**: the dungeon or world data, the Training Room picker (`training_room.gd` `UNITS`), the minimap and boss bar, the quests (`tools/gen_quests.py`) and the trophy Skill (`tools/gen_trophy_skills.gd`) if it has one.
+7. **Tests**: copy the nearest (`test_late_bosses`, `test_field_bosses`, `test_skrabba`, `test_boss_uniques`, `test_animation_hitbox`) and add one for the mechanic.
+8. **Docs and list**: the design doc, [dependency-map.md](../../../docs/dependency-map.md), CLAUDE.md Project Status, [todo.md](../../../docs/todo.md); then run [add-anything](../add-anything/SKILL.md) and [todo-on-close](../todo-on-close/SKILL.md).

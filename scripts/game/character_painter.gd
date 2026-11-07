@@ -558,6 +558,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		targets[RIGHT] -= Vector3(swing, 0, 0)
 		sway = swing / maxf(rig.walk_arm_swing, 0.001) * float(hold_now.get("sway", rig.rest_sway))
 
+	var boss := BossRules.is_boss(f)
 	var race_look := RACE_LOOKS.look_of(f.stats.race)
 	var lean := 0.0
 	match f.status:
@@ -576,6 +577,9 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 				lean = rig.lean_startup * (race_look.windup_scale if race_look else 1.0)
 			elif active:
 				lean = float(_motion_of(f).get("lean", rig.lean_active)) * (race_look.lean_scale if race_look else 1.0)
+	if boss and f.status == FighterState.Status.ACTION:
+		# A boss rears back far in SF and throws its whole weight into AF (on top of its race's numbers).
+		lean *= rig.boss_lean_mult
 
 	var twist := _twist_target(f, facing_index, walk_ticks)
 
@@ -587,7 +591,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist, "rest": resting,
 			"aim": hold_now.get("aim", Vector3.ZERO), "carry": carry, "twist": twist}
 	elif st.tick != tick:
-		var k := 1.0 if active else rig.pose_follow
+		var k := 1.0 if active else rig.pose_follow * (rig.boss_windup_follow if boss else 1.0)
 		for side in targets:
 			st.poses[side] = _blend(st.poses[side], targets[side], k)
 		st.lean = lerpf(st.lean, lean, k)
@@ -620,9 +624,15 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if walk_ticks > 0:
 		# Highest mid-step, lowest as each foot lands.
 		bob = rig.walk_bob * (race_look.walk_bob_scale if race_look else 1.0) * absf(sin(PI * (walk_ticks - rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)))
+		if boss:
+			bob *= rig.boss_walk_bob_mult
 	elif f.status == FighterState.Status.FREE:
 		bob = rig.breathe_amount * (race_look.breathe_scale if race_look else 1.0) * (0.5 + 0.5 * sin(
 				tick * rig.breathe_speed * (race_look.breathe_speed_scale if race_look else 1.0)))
+		if boss:
+			# Slow, deep breaths.
+			bob = rig.breathe_amount * (race_look.breathe_scale if race_look else 1.0) * rig.boss_breathe_mult * (0.5 + 0.5 * sin(
+					tick * rig.breathe_speed * (race_look.breathe_speed_scale if race_look else 1.0) * rig.boss_breathe_speed_mult))
 
 	var squash := Vector2.ONE
 	if f.status == FighterState.Status.HITSTUN and f.hitstop_ticks > 0:
@@ -649,10 +659,10 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			# The wind-up: a dip that deepens toward the strike.
 			crouch = maxf(crouch, rig.attack_dip * float(f.action_tick + 1) / float(maxi(a.startup, 1)))
 		elif active:
-			step = rig.attack_step * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0)
+			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0)
 		else:
 			var back := float(f.action_tick - a.startup - a.active) / float(maxi(a.recovery, 1))
-			step = rig.attack_step * (1.0 - back) * (1.0 - back)
+			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (1.0 - back) * (1.0 - back)
 	if race_look and p == FighterState.Phase.STARTUP:
 		crouch = maxf(crouch, (race_look.windup_scale - 1.0) * RACE_WINDUP_CROUCH)
 	if p != -1 and motion.has("hop"):
@@ -665,6 +675,9 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		lunge = active or (p == FighterState.Phase.RECOVERY and float(f.action_tick - a.startup - a.active)
 			< float(a.recovery) * rig.lunge_recovery_part)
 	var lean_px: Vector2 = along * st.lean
+	if boss and f.status == FighterState.Status.FREE and walk_ticks == 0:
+		# Weight shifting from foot to foot while it waits.
+		lean_px += Vector2(sin(float(tick) * rig.breathe_speed * rig.boss_breathe_speed_mult * 0.5) * rig.boss_sway, 0.0)
 	var side_px := Vector2.ZERO
 	if race_look and f.status != FighterState.Status.KO:
 		# The race's posture, and a skitter across the stride while it walks.

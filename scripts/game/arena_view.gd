@@ -126,6 +126,8 @@ const SHELL_MAX_CRACKS := 5
 ## Screen shake: ticks it lasts at most, pixels at the strongest, and the share
 ## of a fighter's Health a hit takes to shake at all and to shake the most.
 const SHAKE_TICKS := 10
+## A boss's blow shakes the screen for a fighter this close (px).
+const BOSS_SHAKE_RANGE_PX := 900.0
 const SHAKE_PIXELS := 6.0
 const SHAKE_MIN_HEALTH_PERCENT := 6
 const SHAKE_FULL_HEALTH_PERCENT := 30
@@ -529,6 +531,7 @@ func on_step(events: Array[Dictionary]) -> void:
 		_barrier_flash[k] += 1
 		if _barrier_flash[k] >= BARRIER_FLASH_LIFE:
 			_barrier_flash.erase(k)
+	_boss_strikes()
 	_shake_ticks = maxi(_shake_ticks - 1, 0)
 	hard_wave_ticks = maxi(hard_wave_ticks - 1, 0)
 	for i in sim.fighters.size():
@@ -653,6 +656,27 @@ func _hit_feedback(e: Dictionary, target: FighterState, attacker: FighterState) 
 	var share: int = 100 * int(e.damage) / maxi(target.max_health(), 1)
 	if index == hud_fighter or e.attacker == hud_fighter:
 		_shake(share)
+
+
+## A boss's blow lands: dust and chips fly where it strikes and the ground shakes,
+## whether or not it hits anyone (art pass 2026-11-07). View only.
+func _boss_strikes() -> void:
+	for i in sim.fighters.size():
+		var f := sim.fighters[i]
+		if f.status != FighterState.Status.ACTION or not BossRules.is_boss(f) or f.action == null:
+			continue
+		if f.action_tick != f.action.startup or f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+			continue
+		if f.action.projectile != null and f.action.reach <= 0:
+			continue
+		var px := f.stats.radius() + f.stats.scaled(f.action.reach)
+		var spot := f.pos + Facing.VECTORS[f.facing] * px * CombatSim.UNITS_PER_PX / Facing.SCALE
+		_impacts.append({"pos": spot, "type": &"blunt", "facing": f.facing, "age": 0, "big": true,
+			"scale": clampf(f.stats.size_percent() / 100.0, 1.0, 3.0)})
+		if hud_fighter >= 0 and hud_fighter < sim.fighters.size():
+			var d := (sim.fighters[hud_fighter].pos - f.pos).length() / CombatSim.UNITS_PER_PX
+			if d < BOSS_SHAKE_RANGE_PX:
+				_shake(_painter.rig.boss_slam_shake_share)
 
 
 ## Shakes the screen for a hit that took `share` percent of a fighter's Health.
@@ -2194,7 +2218,7 @@ func _draw_impacts() -> void:
 		var center := ground - Vector2(0, _painter.head_top() * 0.5)
 		var t := float(im.age) / IMPACT_LIFE
 		var alpha := 1.0 - t
-		var size := 1.35 if im.big else 1.0
+		var size := (1.35 if im.big else 1.0) * float(im.get("scale", 1.0))
 		var colors: Array = STYLE.type_colors(im.type)
 		var dir := Vector2(Facing.VECTORS[im.facing]) / Facing.SCALE
 		var along := Vector2(dir.x, dir.y * Y_SCALE).normalized()
