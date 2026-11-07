@@ -43,6 +43,8 @@ func _init() -> void:
 	_test_ember_trail()
 	_test_whiteout()
 	_test_skyfall()
+	_test_dragonkin_field()
+	_test_collect()
 	_test_line_break()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
@@ -102,7 +104,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 20, "the eighteen dungeon bosses' uniques, Aurelion's and Gor'Thak's are in the table")
+	_check(t.uniques.size() == 25, "the eighteen dungeon bosses, Aurelion and the four Cinder Spine field bosses Zul'Vahar and Gor'Thak have uniques in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -626,6 +628,84 @@ func _test_skyfall() -> void:
 	hp = other.health_milli
 	sim._skyfall_if_armed(me, 0, foe, a)
 	_check(other.health_milli == hp, "a foe outside the ring is not touched")
+
+
+func _test_collect() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "gloves", &"ash_contract_gloves")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	foe.stats.max_health = 100000
+	foe.health_milli = foe.max_health() * 1000
+	var a: ActionData = sim.weapon_of(me).light_attack
+	var every := Uniques.value(me.stats, Uniques.COLLECT, 0)
+	me.health_milli = me.max_health() * 500
+	var hp := foe.health_milli
+	var mine := me.health_milli
+	for i in every - 1:
+		sim._collect(me, 0, foe, a)
+	_check(foe.health_milli == hp and me.health_milli == mine, "before the debt falls due nothing is collected")
+	sim._collect(me, 0, foe, a)
+	_check(foe.health_milli < hp, "the debt falls due: the hit lands again as ash")
+	_check(me.health_milli > mine, "and the wearer mends")
+	_check(me.debt_hits == 0, "the count starts over")
+
+## The four Cinder Spine field bosses' uniques (Storm Arc, Cinder Quills, Venom Hex, Rime).
+func _test_dragonkin_field() -> void:
+	var sim := _sim(null, null, 2)
+	_wear(sim, "gloves", &"stormcallers_wraps")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	var other := sim.fighters[2]
+	for e in [foe, other]:
+		e.stats.max_health = 100000
+		e.health_milli = e.max_health() * 1000
+	other.pos = foe.pos + Vector2i(60, 0) * CombatSim.UNITS_PER_PX
+	var a: ActionData = sim.weapon_of(me).light_attack
+	var every := Uniques.value(me.stats, Uniques.STORM_ARC, 0)
+	var hp := other.health_milli
+	for i in every - 1:
+		sim._dragonkin_uniques(me, 0, foe, a)
+	_check(other.health_milli == hp, "Storm Arc: no arc before the %dth hit" % every)
+	sim._dragonkin_uniques(me, 0, foe, a)
+	_check(other.health_milli < hp and me.arc_count == 0, "Storm Arc: the arc hits the neighbour and resets")
+	# Cinder Quills at 100% burn the target.
+	var sim2 := _sim(null, null, 1)
+	_wear(sim2, "gloves", &"cinder_quill_gloves")
+	var m2 := sim2.fighters[0]
+	var f2 := sim2.fighters[1]
+	var u := Uniques.TABLE.of_id(&"cinder_quill_gloves")
+	var burned := false
+	for i in 200:
+		sim2._dragonkin_uniques(m2, 0, f2, sim2.weapon_of(m2).light_attack)
+		if f2.status_effect != null and f2.status_effect.id == &"burning":
+			burned = true
+			break
+	_check(burned and u != null, "Cinder Quills: a quill eventually burns the target")
+	# Venom Hex: a Special poisons and refills Mana.
+	var sim3 := _sim(null, null, 1)
+	_wear(sim3, "chest", &"priests_venom_vestment")
+	var m3 := sim3.fighters[0]
+	var f3 := sim3.fighters[1]
+	m3.mana_milli = 0
+	var sp := ActionData.new()
+	sp.is_special = true
+	sim3._dragonkin_uniques(m3, 0, f3, sp)
+	_check(f3.status_effect != null and f3.status_effect.id == &"poisoned" and m3.mana_milli > 0, "Venom Hex: poisons and refills Mana")
+	# Rime: the first hit slows, the next bites harder.
+	var sim4 := _sim(null, null, 1)
+	_wear(sim4, "gloves", &"glacial_grasp")
+	var m4 := sim4.fighters[0]
+	var f4 := sim4.fighters[1]
+	f4.stats.max_health = 100000
+	f4.health_milli = f4.max_health() * 1000
+	var l4: ActionData = sim4.weapon_of(m4).light_attack
+	sim4._dragonkin_uniques(m4, 0, f4, l4)
+	_check(f4.status_effect != null and f4.status_effect.id == &"slowed", "Rime: a Combo hit slows")
+	var before := f4.health_milli
+	sim4._dragonkin_uniques(m4, 0, f4, l4)
+	_check(f4.health_milli < before, "Rime: a hit on a slowed enemy bites")
+
 
 
 ## Gor'Thak's Line Breaker: a block is broken by the wearer's melee hit (a share of it comes through, a longer stun,

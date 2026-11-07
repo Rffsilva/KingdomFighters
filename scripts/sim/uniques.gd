@@ -20,13 +20,18 @@ const EMBER_TRAIL := &"ember_trail"
 const WHITEOUT := &"whiteout"
 const SKYFALL := &"skyfall"
 const LINE_BREAK := &"line_break"
+const STORM_ARC := &"storm_arc"
+const QUILL_BURN := &"quill_burn"
+const VENOM_HEX := &"venom_hex"
+const RIME := &"rime"
+const COLLECT := &"collect"
 const HEAT := &"heat"
 const ASH_STEP := &"ash_step"
 const HOOK := &"hook"
 const STAND_GROUND := &"stand_ground"
 const PLAGUE := &"plague"
 const FREEZE := &"freeze"
-const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT, RISE_AGAIN, GRASPING_HANDS, MIRROR_WALL, BLOODRAGE, RAISE_FALLEN, RAM, STAND_GROUND, PLAGUE, FREEZE, HEAT, ASH_STEP, HOOK, WINGS, EMBER_TRAIL, WHITEOUT, SKYFALL, LINE_BREAK]
+const EFFECTS: Array[StringName] = [RALLY, HEX_SIPHON, BOMBARDMENT, RISE_AGAIN, GRASPING_HANDS, MIRROR_WALL, BLOODRAGE, RAISE_FALLEN, RAM, STAND_GROUND, PLAGUE, FREEZE, HEAT, ASH_STEP, HOOK, WINGS, EMBER_TRAIL, WHITEOUT, SKYFALL, STORM_ARC, QUILL_BURN, VENOM_HEX, RIME, COLLECT, LINE_BREAK]
 
 
 static func bit(effect: StringName) -> int:

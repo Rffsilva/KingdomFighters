@@ -31,7 +31,8 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 17 | Skarn the Ember Drake (Dragon's Roost) | Ember Breath cone (burn), Wing Buffet ring (stagger), Drake's Roar twice |
 | 18 | Nyssara the Frost Wyrm (Dragon's Roost) | Frost Breath cone (slow), Ice Shards, Winter's Roar twice |
 | 19 | Aurelion (Open World god) | **Sky-Father's Crown** | Helm | **Skyfall.** Your Dodge opens a dive for 2 s: the next Combo or Unique hit lands as a ring of 180 px for 120% of that hit, then it rests 6 s. A boss in the ring takes the damage and is never moved. | Druid |
-| 20 | Gor'Thak, the Red Maw (Open World god) | **Red Maw Gauntlets** | Gloves | **Line Breaker.** Your melee hit on a guard breaks it: a block lets 60% of the hit through, cannot be raised again for 0.8 s and gives no counter; a boss's shield wall takes the hit whole. It rests 5 s. Nothing is moved. | Monk |
+| 20 | Zul'Vahar, the Ember Crown (Open World god) | **Gloves of the Ash Contract** | Gloves | **Collect.** Every 6th Combo or Unique hit you land falls due: it lands again on the target for 60% as ash and you mend 3% of your Health. A boss takes the damage and is never moved. | Monk |
+| 21 | Gor'Thak, the Red Maw (Open World god) | **Red Maw Gauntlets** | Gloves | **Line Breaker.** Your melee hit on a guard breaks it: a block lets 60% of the hit through, cannot be raised again for 0.8 s and gives no counter; a boss's shield wall takes the hit whole. It rests 5 s. Nothing is moved. | Monk |
 
 ### The overlap, plainly
 
@@ -120,7 +121,7 @@ Every archetype has at least one unique built for it, and all four stats appear 
 | Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll | 2 |
 | Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
 | Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07) | 2 |
-| Monk (Dex + Spirit) | Drakeheel Greaves, Red Maw Gauntlets (Gor'Thak, Open World god, 2026-11-07) | 2 |
+| Monk (Dex + Spirit) | Drakeheel Greaves, Gloves of the Ash Contract (Zul'Vahar, Open World god, 2026-11-07), Red Maw Gauntlets (Gor'Thak, Open World god, 2026-11-07) | 3 |
 
 Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
 

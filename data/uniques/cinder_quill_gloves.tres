@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cinder_quill_gloves"
+unique_id = &"cinder_quill_gloves"
+rarity = 3
+art_id = &"stormfeather_gloves"
+display_name = "Cinder Quill Gloves"
+slot = 1
+armor_type = 3
+requirement = 90
+tier = 4
+glancing_percent = 4
+weight = 1
+scaling = 25
