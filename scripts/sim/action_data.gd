@@ -316,3 +316,12 @@ static func weapon_class_name(c: WeaponClass) -> String:
 ## stunned for this many frames, the one time a boss can be stunned (and only by its own mistake). 0: no crash.
 ## Dukar's Ram Charge.
 @export var wall_crash_frames := 0
+
+@export_group("Bouncing beam")
+## A boss move whose first line (the hit box) is followed by a beam that bounces: it bends toward the next living
+## `beam_unit` helper (a crystal) up to this many times, then toward the nearest enemy, and hurts every enemy within
+## `beam_width_px` of its lines once (BossRules._beam). 0: no beam. Nyssara's Frost Beam.
+@export var beam_bounces := 0
+@export var beam_unit: StringName
+@export var beam_width_px := 40
+@export var beam_damage := 0

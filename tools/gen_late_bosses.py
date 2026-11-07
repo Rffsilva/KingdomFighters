@@ -101,7 +101,7 @@ def warchief():
          2, health_percent=900, damage_percent=100, speed_percent=75, size_percent=170, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=axe, specials=[whirl, leap, cry], ai=profile, phases=phases)
+         gear=gear, weapon=axe, specials=[whirl, leap, cry], ai=profile, phases=phases, hunts=True, hunt_seconds=12)
     look("warchief_light", "halberd_thrust", "slash")
     look("warchief_medium", "axe_cleave", "slash")
     look("warchief_heavy", "hammer_crush", "slash")
@@ -232,6 +232,21 @@ def forgelord():
                     "Hurls anvils from the forge: each lands burning and keeps burning the ground around it.",
                     startup=70, active=4, recovery=60, damage=14, hitstun=10, blockstun=6, poise="light", hitstop=6,
                     is_special=True, mana_cost=0, projectile=anvil_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+    # Heat gauge (docs/design/boss-uniques.md): every hit he lands adds heat; at full he vents a big Molten Vent ring and
+    # lava patches open on each fighter and across the room.
+    lava_shot = projectile(d + "lava_tiles_projectile.tres", speed=0, lifetime=420, radius=70, spawn_distance=0,
+                           max_hits=20, hit_interval=30, rain_count=4, rain_radius=360)
+    lava = action(d + "lava_tiles.tres", "lava_tiles", "Lava Tiles",
+                  "The vent's heat cracks the floor: lava opens under each of you and across the room, and stays.",
+                  startup=30, active=4, recovery=60, damage=14, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                  is_special=True, mana_cost=0, projectile=lava_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+    vent = action(d + "molten_vent.tres", "molten_vent", "Molten Vent",
+                  "His armor is at full heat: he vents it in a huge ring of fire, and lava breaks through the floor after.",
+                  startup=72, active=8, recovery=14, damage=76, hitstun=44, blockstun=18, poise="super", hitstop=18,
+                  area_radius=190, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
+                  hit_status=STATUS("burning"), next_action=lava, **TELEGRAPH)
+    look("molten_vent", "slam", "fire", area_shape="flames")
+    look("lava_tiles", "roar", "fire", projectile_shape="flames")
     profile = ai(d + "ai.tres", spacing=64, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=70, attack_cooldown_max=130)
     gear = {
@@ -247,7 +262,8 @@ def forgelord():
          2, health_percent=850, damage_percent=100, speed_percent=72, size_percent=170, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=hammer, specials=[slam, wave, imps, anvils], ai=profile, phases=phases)
+         gear=gear, weapon=hammer, specials=[slam, wave, imps, anvils], ai=profile, phases=phases,
+         heat_max=100, heat_per_hit=20, heat_vent=vent)
     look("forgelord_light", "maul_shove", "blunt")
     look("forgelord_medium", "maul_sweep", "blunt")
     look("forgelord_heavy", "maul_smash", "fire")
@@ -506,6 +522,16 @@ def bog_troll():
                    "Stamps in the muck: pools of poisonous bog open under you and across the room, and they stay.",
                    startup=70, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
                    is_special=True, mana_cost=0, projectile=pool_shot, hit_status=STATUS("poisoned"), **TELEGRAPH)
+    # Submerge: he sinks (ripple, then untargetable), travels under the muck toward the nearest fighter and erupts
+    # there after a long telegraph.
+    submerge = action(d + "submerge.tres", "submerge", "Submerge",
+                      "Sinks into the muck and disappears: he cannot be hit while he swims. Watch the ripple, "
+                      "because he bursts out where it stops.",
+                      startup=100, active=8, recovery=70, damage=72, hitstun=42, blockstun=16, poise="super", hitstop=16,
+                      area_radius=135, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
+                      hit_status=STATUS("poisoned"), invulnerable_from=28, invulnerable_frames=80,
+                      move_distance=380, move_start=36, move_frames=60, pass_through=True, **TELEGRAPH)
+    look("submerge", "slam", "nature", area_shape="quake")
     profile = ai(d + "ai.tres", spacing=72, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=80, attack_cooldown_max=140)
     phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
@@ -514,7 +540,7 @@ def bog_troll():
            "Everything he touches is poisoned.",
            d, {"helm": ("murkgut_crown", "Reed Crown", 0, 7, 9), "gloves": ("murkgut_gauntlets", "Mossy Fists", 1, 4, 5),
                "chest": ("murkgut_slab", "Peat Breastplate", 2, 14, 22), "pants": ("murkgut_greaves", "Mud Greaves", 3, 7, 11)},
-           w, [spit, mire, call, flood], profile, phases, 1000, 70, 180)
+           w, [spit, mire, call, flood, submerge], profile, phases, 1000, 70, 180)
     look("murkgut_light", "maul_shove", "blunt")
     look("murkgut_medium", "maul_sweep", "blunt")
     look("murkgut_heavy", "maul_smash", "nature")
@@ -558,7 +584,7 @@ def frost_troll():
            "cold slows whoever he hits.",
            d, {"helm": ("frostgrim_crown", "Rime Crown", 0, 8, 10), "gloves": ("frostgrim_gauntlets", "Ice Fists", 1, 5, 6),
                "chest": ("frostgrim_slab", "Glacier Breastplate", 2, 16, 24), "pants": ("frostgrim_greaves", "Rime Greaves", 3, 8, 12)},
-           w, [shard, frost, call, spikes], profile, phases, 1050, 66, 185, extra=dict(chill_freezes=True))
+           w, [shard, frost, call, spikes], profile, phases, 1050, 66, 185, extra=dict(chill_freezes=True, wall_seconds=14, wall_life_seconds=12, wall_length_px=280, wall_thick_px=36, wall_max=3))
     look("frostgrim_light", "maul_shove", "blunt")
     look("frostgrim_medium", "maul_sweep", "ice")
     look("frostgrim_heavy", "maul_smash", "ice")
@@ -697,9 +723,17 @@ def ember_drake():
                     "Scatters embers as he beats past: the floor catches fire under each of you and across the room.",
                     startup=66, active=4, recovery=60, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
                     is_special=True, mana_cost=0, projectile=floor_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+    # Clutch (docs/design/boss-uniques.md): at half Health he lays eggs along the walls; each hatches into a wyrmling
+    # in 10 seconds unless it is smashed first (DungeonRunner).
+    clutch = action(d + "clutch.tres", "clutch", "Clutch",
+                    "Crouches and lays a clutch: eggs appear along the walls, and each hatches into a wyrmling in ten "
+                    "seconds unless you smash it first.",
+                    startup=80, active=6, recovery=50, no_hitbox=True, is_special=True, mana_cost=0,
+                    summon_unit="dragon_egg", summon_count=3, **TELEGRAPH)
+    look("clutch", "roar", "fire")
     profile = ai(d + "ai.tres", spacing=80, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
-    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_3.tres", 50, clutch), phase(d + "phase_2.tres", 33, last)]
     finish("dragonkin_ember", "Skarn the Ember Drake",
            "A young drake with red scales and the hottest fire in the roost. His breath burns in a long cone and "
            "his wings knock you flat.",
@@ -740,15 +774,35 @@ def frost_wyrm():
                       "Breathes on the floor: crystals burst from it under each of you and across the room.",
                       startup=66, active=4, recovery=60, damage=48, hitstun=32, blockstun=14, poise="heavy", hitstop=12,
                       is_special=True, mana_cost=0, projectile=crystal_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
+    # Mirrors (docs/design/boss-uniques.md): Frost Crystals stand in the room and her Frost Beam bounces from crystal to
+    # crystal, so the beam crosses the room in angles to read; break a crystal to cut the chain.
+    stand = action(d + "raise_crystals.tres", "raise_crystals", "Raise Crystals",
+                   "Plants her glaive: crystals of ice grow along the walls. Her beam will bounce between them.",
+                   startup=70, active=6, recovery=46, no_hitbox=True, is_special=True, mana_cost=0,
+                   summon_unit="frost_crystal", summon_count=3, **TELEGRAPH)
+    stand2 = action(d + "raise_more_crystals.tres", "raise_more_crystals", "More Crystals",
+                    "The cold deepens: more crystals grow, and the beam has more angles.",
+                    startup=70, active=6, recovery=46, no_hitbox=True, is_special=True, mana_cost=0,
+                    summon_unit="frost_crystal", summon_count=3, **TELEGRAPH)
+    beam = action(d + "frost_beam.tres", "frost_beam", "Frost Beam",
+                  "Gathers the cold in her glaive, then fires a beam down the line. It bounces off every crystal it meets "
+                  "and bends on to the next, and chills whoever any of its lines crosses.",
+                  startup=78, active=14, recovery=64, damage=58, hitstun=36, blockstun=16, poise="super", hitstop=14,
+                  reach=520, half_width=34, is_special=True, mana_cost=0, hit_status=STATUS("slowed"),
+                  beam_bounces=4, beam_unit="frost_crystal", beam_width_px=44, beam_damage=52, **TELEGRAPH)
+    look("raise_crystals", "roar", "ice")
+    look("raise_more_crystals", "roar", "ice")
+    look("frost_beam", "spear_lunge", "ice")
     profile = ai(d + "ai.tres", spacing=84, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
-    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_0.tres", 100, stand), phase(d + "phase_1.tres", 66, call), phase(d + "phase_3.tres", 50, stand2),
+              phase(d + "phase_2.tres", 33, last)]
     finish("dragonkin_frost", "Nyssara the Frost Wyrm",
            "A white-scaled wyrm of the high roost, with a glaive of ice. Her breath freezes, her wings throw "
            "shards, and the cold slows everything she touches.",
            d, {"helm": ("nyssara_crown", "Rime Crown", 0, 9, 8), "gloves": ("nyssara_gauntlets", "Frost Gauntlets", 1, 5, 5),
                "chest": ("nyssara_scales", "Frost Scale Mail", 2, 17, 20), "pants": ("nyssara_greaves", "White Greaves", 3, 9, 10)},
-           w, [breath, shards, call, crystals], profile, phases, 850, 72, 170)
+           w, [breath, shards, call, crystals, beam, stand], profile, phases, 850, 72, 170)
     look("nyssara_light", "halberd_thrust", "ice")
     look("nyssara_medium", "halberd_sweep", "ice")
     look("nyssara_heavy", "hammer_crush", "ice")

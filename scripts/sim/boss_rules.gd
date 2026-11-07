@@ -22,6 +22,10 @@ static func step(sim: CombatSim, index: int) -> void:
 	_order_queue(f)
 	_feed_ward(sim, f, unit)
 	_banner(sim, index, f, unit)
+	_hunt(sim, index, f, unit)
+	_heat(sim, index, f, unit)
+	_ice_walls(sim, index, f, unit)
+	_beam(sim, index, f)
 
 
 ## Phases start once the Health falls to their percent; every one crossed
@@ -84,3 +88,153 @@ static func _banner(sim: CombatSim, index: int, f: FighterState, unit: UnitData)
 	elif f.buff == unit.banner_buff:
 		f.buff = null
 		f.buff_ticks = 0
+
+
+## Hunted: the boss's prey is the next living enemy after the last, picked again every `hunt_seconds` or when the
+## prey falls. CombatSim.nearest_opponent then returns it for the boss.
+static func _hunt(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if not unit.hunts:
+		return
+	f.hunt_ticks -= 1
+	var prey := f.hunt_index
+	if prey >= 0 and (prey >= sim.fighters.size() or sim.fighters[prey].status == FighterState.Status.KO):
+		f.hunt_index = -1
+	if f.hunt_index >= 0 and f.hunt_ticks > 0:
+		return
+	var n := sim.fighters.size()
+	for k in range(1, n + 1):
+		var j := ((prey if prey >= 0 else index) + k) % n
+		var o := sim.fighters[j]
+		if j != index and o.status != FighterState.Status.KO and CombatSim.hostile(f, o) and not o.dormant:
+			f.hunt_index = j
+			f.hunt_ticks = unit.hunt_seconds * CombatSim.TICKS_PER_SECOND
+			sim.events.append({"type": "hunted", "target": j, "boss": index, "say": "Throk has marked you. Run, and make him chase."})
+			return
+	f.hunt_index = -1
+
+
+## Heat gauge: at full heat the boss vents as soon as it is free, and the gauge empties.
+static func _heat(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.heat_max <= 0 or unit.heat_vent == null or f.boss_heat < unit.heat_max:
+		return
+	if f.status != FighterState.Status.FREE or not f.boss_queue.is_empty():
+		return
+	f.boss_heat = 0
+	f.boss_queue.append(unit.heat_vent)
+	sim.events.append({"type": "heat_vent", "target": index})
+
+
+## Ice walls: a slab rises between the boss and its nearest enemy now and then, up to `wall_max` at once.
+static func _ice_walls(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.wall_seconds <= 0:
+		return
+	f.wall_ticks -= 1
+	if f.wall_ticks > 0:
+		return
+	f.wall_ticks = unit.wall_seconds * CombatSim.TICKS_PER_SECOND
+	if sim.ice_wall_count() >= unit.wall_max:
+		return
+	var target := sim.nearest_opponent(index)
+	if target < 0:
+		return
+	var t := sim.fighters[target]
+	var from := f.pos / CombatSim.UNITS_PER_PX
+	var to := t.pos / CombatSim.UNITS_PER_PX
+	var mid := from + (to - from) * 6 / 10
+	var d := to - from
+	var long := unit.wall_length_px
+	var thick := unit.wall_thick_px
+	var rect: Rect2i
+	if absi(d.x) >= absi(d.y):
+		rect = Rect2i(mid.x - thick / 2, mid.y - long / 2, thick, long)
+	else:
+		rect = Rect2i(mid.x - long / 2, mid.y - thick / 2, long, thick)
+	sim.add_ice_wall(rect, unit.wall_life_seconds * CombatSim.TICKS_PER_SECOND)
+
+
+## A bouncing beam (ActionData.beam_bounces): once, as the move's active frames begin, the beam runs from the boss
+## along its facing to the first living helper of `beam_unit` it meets, bends to the next nearest helper and so on,
+## then to the nearest enemy. Every enemy near one of its lines takes `beam_damage` once. The lines go out as a
+## `beam` event (sim unit points) for the view.
+static func _beam(sim: CombatSim, index: int, f: FighterState) -> void:
+	var a := f.action
+	if f.status != FighterState.Status.ACTION or a == null or a.beam_bounces <= 0 or f.action_tick != a.startup:
+		return
+	if f.beam_serial == f.action_serial:
+		return
+	f.beam_serial = f.action_serial
+	var points: Array[Vector2i] = [f.pos]
+	var dir := Facing.VECTORS[f.facing] if f.facing >= 0 else Vector2i(1000, 0)
+	var reach := a.reach * CombatSim.UNITS_PER_PX
+	var used: Array[int] = []
+	var at := f.pos
+	var width := a.beam_width_px * CombatSim.UNITS_PER_PX
+	var bounce := 0
+	while bounce < a.beam_bounces:
+		var best := -1
+		var best_along := 0
+		for j in sim.fighters.size():
+			var c := sim.fighters[j]
+			if j == index or used.has(j) or c.status == FighterState.Status.KO or c.stats.unit == null or c.stats.unit.id != a.beam_unit:
+				continue
+			var d := c.pos - at
+			var along := (d.x * dir.x + d.y * dir.y) / Facing.SCALE
+			if along <= 0 or along > reach:
+				continue
+			var across := absi(d.x * dir.y - d.y * dir.x) / Facing.SCALE
+			if across > width:
+				continue
+			if best < 0 or along < best_along:
+				best = j
+				best_along = along
+		if best < 0:
+			break
+		used.append(best)
+		at = sim.fighters[best].pos
+		points.append(at)
+		bounce += 1
+		# Bend toward the next nearest crystal, else toward the nearest enemy.
+		var next := -1
+		var next_d := 0
+		for j in sim.fighters.size():
+			var c := sim.fighters[j]
+			if j == index or used.has(j) or c.status == FighterState.Status.KO or c.stats.unit == null or c.stats.unit.id != a.beam_unit:
+				continue
+			var d2 := c.pos - at
+			var dsq := d2.x * d2.x + d2.y * d2.y
+			if next < 0 or dsq < next_d:
+				next = j
+				next_d = dsq
+		if next >= 0:
+			var to := sim.fighters[next].pos - at
+			dir = CombatSim.unit_toward(at, sim.fighters[next].pos)
+			reach = CombatSim.isqrt(to.x * to.x + to.y * to.y) + width
+		else:
+			var prey := sim.nearest_opponent(index)
+			if prey >= 0:
+				dir = CombatSim.unit_toward(at, sim.fighters[prey].pos)
+				points.append(sim.fighters[prey].pos)
+			break
+	for j in sim.fighters.size():
+		var t := sim.fighters[j]
+		if j == index or t.status == FighterState.Status.KO or not CombatSim.hostile(f, t):
+			continue
+		for k in range(1, points.size()):
+			if _near_segment(t.pos, points[k - 1], points[k], width):
+				sim.hazard_hit(j, a.beam_damage)
+				if a.hit_status != null:
+					sim.apply_status(t, a.hit_status)
+				break
+	sim.events.append({"type": "beam", "boss": index, "points": points})
+
+
+static func _near_segment(p: Vector2i, a: Vector2i, b: Vector2i, width: int) -> bool:
+	var ab := b - a
+	var len_sq := ab.x * ab.x + ab.y * ab.y
+	var ap := p - a
+	var t_num := ap.x * ab.x + ap.y * ab.y
+	var q: Vector2i = a
+	if len_sq > 0 and t_num > 0:
+		q = b if t_num >= len_sq else a + Vector2i(ab.x * t_num / len_sq, ab.y * t_num / len_sq)
+	var d := p - q
+	return d.x * d.x + d.y * d.y <= width * width

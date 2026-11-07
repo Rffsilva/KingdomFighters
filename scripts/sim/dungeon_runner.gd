@@ -60,6 +60,9 @@ var _reinforcements: Array[int] = []
 ## newcomer to an online descent can rebuild them).
 var _made := {}
 var _called := 0
+## Clutch: egg fighter -> frames before it hatches into a wyrmling (a boss's `dragon_egg` summon).
+var _eggs := {}
+const EGG_HATCH_TICKS := 600
 ## Player fighter -> the tick spikes last hurt it.
 var _spiked_at := {}
 
@@ -98,7 +101,7 @@ func save() -> Dictionary:
 	return {"rooms": room_states, "finished": finished, "failed": failed,
 		"kill_xp": kill_xp.duplicate(), "kills": kills,
 		"spawn_of": _spawn_of.duplicate(), "counted": _counted.duplicate(),
-		"reinforcements": _reinforcements.duplicate(), "made": _made.duplicate(), "called": _called,
+		"reinforcements": _reinforcements.duplicate(), "made": _made.duplicate(), "called": _called, "eggs": _eggs.duplicate(),
 		"spiked_at": _spiked_at.duplicate(), "seated": seated.duplicate()}
 
 
@@ -118,6 +121,7 @@ func load(state: Dictionary) -> void:
 	_made = state.made.duplicate()
 	seated.assign(state.seated)
 	_called = state.called
+	_eggs = state.get("eggs", {}).duplicate()
 	_spiked_at = state.spiked_at.duplicate()
 	events.clear()
 
@@ -127,7 +131,7 @@ func checksum() -> int:
 	var parts: Array[String] = []
 	for r in rooms:
 		parts.append("%s%s%s" % [r.entered, r.cleared, r.monsters])
-	return ("%s|%s|%s|%d|%d|%s" % [parts, finished, failed, kills, _called, kill_xp]).hash() ^ ("%s" % [seated]).hash()
+	return ("%s|%s|%s|%d|%d|%s|%s" % [parts, finished, failed, kills, _called, kill_xp, _eggs]).hash() ^ ("%s" % [seated]).hash()
 
 
 ## The monsters of spawn `index` come into the room, asleep until it is entered.
@@ -230,6 +234,7 @@ func _player_inside(room: int) -> bool:
 func step() -> void:
 	events.clear()
 	_call_reinforcements()
+	_hatch_eggs()
 	failed = true
 	for p in seated_players():
 		if _alive(p):
@@ -347,8 +352,37 @@ func _call_reinforcements() -> void:
 			rooms[room].monsters.append(fighter)
 			_reinforcements.append(fighter)
 			_made[fighter] = recipe
+			if unit_id == &"dragon_egg":
+				_eggs[fighter] = EGG_HATCH_TICKS
 			events.append({"type": "reinforcement", "room": room, "fighter": fighter})
 		_called += 1
+
+
+## Clutch: an egg that is not smashed in time hatches into a wyrmling where it lay.
+func _hatch_eggs() -> void:
+	for egg in _eggs.keys():
+		if not _alive(egg):
+			_eggs.erase(egg)
+			continue
+		_eggs[egg] -= 1
+		if _eggs[egg] > 0:
+			continue
+		_eggs.erase(egg)
+		var room := _room_of(egg)
+		if room < 0:
+			continue
+		var at := sim.fighters[egg]
+		_counted[egg] = true
+		sim.hazard_hit(egg, 999999)
+		var recipe: Dictionary = _made[egg].duplicate()
+		recipe["rank"] = &"wyrmling"
+		recipe["unit"] = &"wyrmling"
+		var stats := monster_stats(theme, recipe)
+		var fighter := sim.add_fighter(stats, at.pos / CombatSim.UNITS_PER_PX, at.facing)
+		rooms[room].monsters.append(fighter)
+		_reinforcements.append(fighter)
+		_made[fighter] = recipe
+		events.append({"type": "egg_hatch", "room": room, "fighter": fighter, "pos": at.pos / CombatSim.UNITS_PER_PX})
 
 
 ## Which room's monster fighter `index` is, or -1.

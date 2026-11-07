@@ -1,0 +1,270 @@
+extends SceneTree
+## Headless tests for the rest of the boss reworks (docs/design/boss-uniques.md, Part 1): Throk's Hunted player,
+## Murkgut's submerge, Azrakul's Heat gauge, Frostgrim's ice walls, Nyssara's bouncing beam and Skarn's eggs. Run with:
+##   godot --headless --path . --script res://tests/test_boss_reworks.gd
+
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
+const U := CombatSim.UNITS_PER_PX
+
+var _failures: Array[String] = []
+
+
+func _init() -> void:
+	_test_hunted()
+	_test_heat_gauge()
+	_test_submerge()
+	_test_ice_walls()
+	_test_bouncing_beam()
+	_test_eggs()
+	_test_data()
+	if _failures.is_empty():
+		print("test_boss_reworks: all passed")
+		quit(0)
+	else:
+		for f in _failures:
+			printerr("FAIL: ", f)
+		quit(1)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failures.append(what)
+
+
+func _unit(id: StringName) -> UnitData:
+	return load("res://data/units/%s.tres" % id)
+
+
+func _boss_stats(id: StringName, race: StringName) -> FighterStats:
+	return DungeonRunner.soldier_stats(load("res://data/races/%s.tres" % race), id, 20)
+
+
+## A boss at (300, 0) facing west and `players` players, all on a big empty floor.
+func _sim(id: StringName, race: StringName, players: Array[Vector2i]) -> CombatSim:
+	var config: SimConfig = CONFIG.duplicate()
+	config.arena_half_width = 2000
+	config.arena_half_height = 2000
+	config.loot = null
+	var sim := CombatSim.new(config, 5)
+	for at in players:
+		var p: FighterStats = PLAYER.duplicate()
+		p.team = 1
+		p.max_health = 100000
+		p.refill_on_ko = false
+		sim.add_fighter(p, at, 0)
+	sim.add_fighter(_boss_stats(id, race), Vector2i(300, 0), 4)
+	return sim
+
+
+func _step(sim: CombatSim, ticks: int) -> void:
+	for k in ticks:
+		var inputs: Array[SimInput] = []
+		for i in sim.fighters.size():
+			inputs.append(SimInput.new())
+		sim.step(inputs)
+
+
+func _test_hunted() -> void:
+	var sim := _sim(&"orc_warchief", &"orc", [Vector2i(-300, 0), Vector2i(-600, 100)])
+	var boss := sim.fighters[2]
+	_step(sim, 3)
+	_check(boss.hunt_index == 0 or boss.hunt_index == 1, "Throk picks a player to hunt")
+	var prey := boss.hunt_index
+	var other := 1 - prey
+	# Even when the other player stands right next to him, he goes for his prey.
+	sim.fighters[other].pos = boss.pos + Vector2i(-80, 0) * U
+	sim.fighters[prey].pos = Vector2i(-900, 0) * U
+	_check(sim.nearest_opponent(2) == prey, "he hunts the marked player, not the nearest")
+	_step(sim, 12 * 60 + 5)
+	_check(boss.hunt_index != prey, "after twelve seconds he marks the next")
+	var next := boss.hunt_index
+	sim.hazard_hit(next, 99999999)
+	_step(sim, 3)
+	_check(boss.hunt_index != next, "when his prey falls he turns to the other")
+	var a := _sim(&"orc_warchief", &"orc", [Vector2i(-300, 0), Vector2i(-600, 100)])
+	var b := _sim(&"orc_warchief", &"orc", [Vector2i(-300, 0), Vector2i(-600, 100)])
+	_step(a, 900)
+	_step(b, 900)
+	_check(a.snapshot() == b.snapshot(), "a hunt is deterministic")
+
+
+func _test_heat_gauge() -> void:
+	var sim := _sim(&"demon_forgelord", &"demon", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	var unit := _unit(&"demon_forgelord")
+	_check(unit.heat_max > 0 and unit.heat_vent != null, "Azrakul has a Heat gauge and a vent")
+	# A landed hit adds heat.
+	sim.fighters[0].pos = boss.pos + Vector2i(-90, 0) * U
+	boss.buffered = unit.weapon.light_attack
+	boss.buffer_ticks = 10
+	_step(sim, 60)
+	_check(boss.boss_heat >= unit.heat_per_hit, "a hit he lands adds heat (%d)" % boss.boss_heat)
+	# At full heat he vents, and the gauge empties.
+	boss.boss_heat = unit.heat_max
+	var vented := false
+	for k in 400:
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "heat_vent":
+				vented = true
+		if vented:
+			break
+	_check(vented and boss.boss_heat == 0, "at full heat he vents and the gauge empties")
+	_check(unit.heat_vent.area_radius > 190 - 1 and unit.heat_vent.next_action != null, "the vent is a huge ring with lava after")
+
+
+func _test_submerge() -> void:
+	var sim := _sim(&"troll_bog", &"troll", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	var swim: ActionData = load("res://data/bosses/murkgut/submerge.tres")
+	boss.pos = Vector2i(80, 0) * U
+	boss.buffered = swim
+	boss.buffer_ticks = 10
+	var start_gap: int = absi(boss.pos.x - sim.fighters[0].pos.x) / U
+	var invulnerable_ticks := 0
+	var erupted := false
+	var hurt_before: int = sim.fighters[0].health_milli
+	for k in 260:
+		_step(sim, 1)
+		if boss.is_invulnerable():
+			invulnerable_ticks += 1
+		for e in sim.events:
+			if e.type == "hit" and e.attacker == 1 and e.action == swim.id:
+				erupted = true
+	var gap: int = absi(boss.pos.x - sim.fighters[0].pos.x) / U
+	_check(invulnerable_ticks >= 60, "Murkgut cannot be hit while he swims (%d frames)" % invulnerable_ticks)
+	_check(gap < start_gap - 200, "he swims toward the player (gap %d from %d)" % [gap, start_gap])
+	_check(erupted or sim.fighters[0].health_milli < hurt_before, "and erupts where he stops")
+
+
+func _test_ice_walls() -> void:
+	var sim := _sim(&"troll_frost", &"troll", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	var unit := _unit(&"troll_frost")
+	_check(unit.wall_seconds > 0, "Frostgrim raises ice walls")
+	_step(sim, unit.wall_seconds * 60 + 5)
+	_check(sim.ice_wall_count() >= 1, "a wall of ice stands after %d s" % unit.wall_seconds)
+	# A body inside it is pushed out and cannot walk back through.
+	var rect := Rect2i(sim.ice_walls[0], sim.ice_walls[1], sim.ice_walls[2], sim.ice_walls[3])
+	var player := sim.fighters[0]
+	player.pos = Vector2i(rect.position.x + rect.size.x / 2, rect.position.y + rect.size.y / 2) * U
+	_step(sim, 2)
+	var px := player.pos / U
+	_check(not rect.has_point(px), "the wall pushes a body out of itself")
+	# Save, load, and expire.
+	var saved := sim.save_state()
+	var count := sim.ice_wall_count()
+	_step(sim, unit.wall_life_seconds * 60 + 10)
+	sim.load_state(saved)
+	_check(sim.ice_wall_count() == count, "the walls are part of the saved state")
+	var walls_left := PackedInt32Array()
+	sim.ice_walls = walls_left
+	sim.add_ice_wall(Rect2i(0, 0, 10, 10), 3)
+	_step(sim, 5)
+	_check(sim.ice_wall_count() == 0, "a wall shatters when its time runs out")
+	var a := _sim(&"troll_frost", &"troll", [Vector2i(-300, 0)])
+	var b := _sim(&"troll_frost", &"troll", [Vector2i(-300, 0)])
+	_step(a, 1200)
+	_step(b, 1200)
+	_check(a.snapshot() == b.snapshot(), "walls are deterministic")
+
+
+func _test_bouncing_beam() -> void:
+	var sim := _sim(&"dragonkin_frost", &"dragonkin", [Vector2i(-600, 900)])
+	var boss := sim.fighters[1]
+	boss.pos = Vector2i(0, 0)
+	boss.facing = 0
+	boss.boss_phase = 4
+	var race: RaceData = load("res://data/races/dragonkin.tres")
+	var a := sim.add_fighter(DungeonRunner.soldier_stats(race, &"frost_crystal", 20), Vector2i(300, 0), 0)
+	var b := sim.add_fighter(DungeonRunner.soldier_stats(race, &"frost_crystal", 20), Vector2i(300, 500), 0)
+	# The player stands far out of the boss's reach: only the bounced beam can hurt them.
+	sim.fighters[0].pos = Vector2i(900, 0) * U
+	var beam: ActionData = load("res://data/bosses/nyssara/frost_beam.tres")
+	boss.buffered = beam
+	boss.buffer_ticks = 10
+	var bounced: Array = []
+	var burned := false
+	for k in 200:
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "beam":
+				bounced = e.points
+			if e.type == "hazard" and e.target == 0:
+				burned = true
+	_check(bounced.size() >= 4, "the beam bends off the crystals (%d points)" % bounced.size())
+	_check(burned, "and hurts a player on the bounced line")
+	_check(a >= 0 and b >= 0 and beam.beam_bounces > 0, "Nyssara's Frost Beam has bounces")
+	# Without crystals the beam is only a line.
+	var plain := _sim(&"dragonkin_frost", &"dragonkin", [Vector2i(-600, 900)])
+	plain.fighters[1].pos = Vector2i(0, 0)
+	plain.fighters[1].facing = 0
+	plain.fighters[1].boss_phase = 4
+	plain.fighters[1].buffered = beam
+	plain.fighters[1].buffer_ticks = 10
+	var points := 0
+	for k in 200:
+		_step(plain, 1)
+		for e in plain.events:
+			if e.type == "beam":
+				points = e.points.size()
+	_check(points <= 2, "with no crystal the beam does not bounce")
+
+
+func _test_eggs() -> void:
+	var theme: DungeonTheme = load("res://data/dungeons/themes/crypt.tres")
+	var map := DungeonGenerator.generate(theme, 4, 7, 1, 10)
+	var config: SimConfig = CONFIG.duplicate()
+	config.walls = map.wall_rects()
+	config.arena_half_width = map.half_size_px().x
+	config.arena_half_height = map.half_size_px().y
+	var sim := CombatSim.new(config, 5)
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.refill_on_ko = false
+	var p := sim.add_fighter(stats, map.tile_to_px(map.start_tiles[0]), 0)
+	var players: Array[int] = [p]
+	var runner := DungeonRunner.new(map, theme, sim, players)
+	var room: int = map.boss_room
+	sim.fighters[0].pos = map.tile_to_px(map.rooms[room].rect.get_center()) * U
+	runner.step()
+	var boss := -1
+	for m in runner.rooms[room].monsters:
+		if runner._spawn_of[m].rank == &"boss":
+			boss = m
+	_check(boss >= 0, "the boss is there")
+	sim.events.append({"type": "summon", "fighter": boss, "unit": &"dragon_egg", "count": 2})
+	runner.step()
+	var eggs: Array = runner._eggs.keys()
+	_check(eggs.size() == 2, "the Clutch lays two eggs (%d)" % eggs.size())
+	var count := sim.fighters.size()
+	# One egg is smashed in time; the other hatches.
+	sim.hazard_hit(eggs[0], 99999999)
+	var guard: Array[SimInput] = [SimInput.new()]
+	for k in DungeonRunner.EGG_HATCH_TICKS + 5:
+		sim.step(guard)
+		sim.fighters[0].health_milli = sim.fighters[0].max_health() * 1000
+		runner.step()
+	var wyrmlings := 0
+	for i in range(count, sim.fighters.size()):
+		if sim.fighters[i].stats.unit != null and sim.fighters[i].stats.unit.id == &"wyrmling":
+			wyrmlings += 1
+	_check(wyrmlings == 1, "the smashed egg hatches nothing, the other hatches a wyrmling (%d)" % wyrmlings)
+	_check(runner._eggs.is_empty(), "no egg is left waiting")
+
+
+func _test_data() -> void:
+	var skarn := _unit(&"dragonkin_ember")
+	var laid := false
+	for ph in skarn.phases:
+		if ph.action != null and ph.action.summon_unit == &"dragon_egg":
+			laid = true
+	_check(laid, "Skarn's Clutch phase lays dragon eggs")
+	var nyssara := _unit(&"dragonkin_frost")
+	var stands := false
+	for ph in nyssara.phases:
+		if ph.action != null and ph.action.summon_unit == &"frost_crystal":
+			stands = true
+	_check(stands, "Nyssara raises frost crystals")
+	_check(_unit(&"frost_crystal") != null and _unit(&"frost_crystal").category == UnitData.Category.SOLDIER, "a crystal is a helper unit")
+	_check(_unit(&"orc_warchief").hunts, "Throk hunts")

@@ -92,7 +92,7 @@ def action(path, id, title, desc="", **kw):
     for k, v in kw.items():
         if k == "poise":
             v = POISE[v]
-        if k == "summon_unit":
+        if k in ("summon_unit", "beam_unit"):
             v = name(v)
         r.set(k, v)
     for k, v in refs.items():
@@ -167,6 +167,7 @@ def unit(id, title, desc, category, **kw):
     ward = kw.pop("ward_unit", None)
     rise = kw.pop("rise_action", None)
     banner = kw.pop("banner_buff", None)
+    vent = kw.pop("heat_vent", None)
     for k, v in kw.items():
         r.set(k, v)
     if ward:
@@ -180,6 +181,8 @@ def unit(id, title, desc, category, **kw):
         r.ref("rise_action", rise)
     if banner:
         r.ref("banner_buff", banner)
+    if vent:
+        r.ref("heat_vent", vent)
     r.refs("specials", "res://scripts/sim/action_data.gd", specials)
     if ai_path:
         r.ref("ai", ai_path)
