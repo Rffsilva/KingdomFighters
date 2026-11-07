@@ -27,7 +27,23 @@ const WINDUP_MIN_TICKS := 14
 const WINDUP_LENGTHS := {&"windup_l": 60, &"windup_m": 36, &"windup_s": 18}
 const WINDUP_VOLUME := 1.1
 
+## Variety (mastering pass, 2026-11-07): the same swing or hit twice in a row was the same bytes at the same
+## pitch and volume. Swings, hits and cries now spread a little: the pitch by up to +/- this many percent and the
+## volume by up to +/- this many percent, from the director's own random numbers (view side, so rollback is not
+## involved). Deflects, defense and UI sounds stay exact: they are signals.
+const PITCH_SPREAD_PERCENT := 6
+const VOLUME_SPREAD_PERCENT := 10
+## The hit the player you play takes lands in the chest too: `hit_taken` plays under the hit, from this
+## share of the fighter's Health up to a full-volume blow at HIT_TAKEN_FULL_PERCENT.
+const HIT_TAKEN_MIN_PERCENT := 2
+const HIT_TAKEN_FULL_PERCENT := 25
+const HIT_TAKEN_VOLUME := 1.1
+
 var map: SoundMap = MAP
+## Fighters (indexes) the person at this screen plays: a hit on one of them also thuds in the chest.
+var local_fighters: Array[int] = [0]
+var spread := true
+var _rng := RandomNumberGenerator.new()
 var _sim_id := 0
 var _tick := -1
 ## Fighter index -> serial of the last action whose start sound played, and
@@ -73,7 +89,7 @@ func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
 	if a.kind == ActionData.Kind.ATTACK and f.action_tick >= a.startup and _swung.get(i, 0) < f.action_serial:
 		_swung[i] = f.action_serial
 		var swing := map.start_sound(a)
-		_add(out, swing, f.pos, SWING_VOLUME if String(swing).begins_with("swing_") else 1.0, map.pitch_for(a))
+		_add(out, swing, f.pos, SWING_VOLUME if String(swing).begins_with("swing_") else 1.0, map.pitch_for(a), true)
 
 
 func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
@@ -106,13 +122,14 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 	var target: FighterState = sim.fighters[e.target]
 	match e.type:
 		"hit":
-			_add(out, map.hit_sound(e.action, e.poise), target.pos, HIT_VOLUME)
+			_add(out, map.hit_sound(e.action, e.poise), target.pos, HIT_VOLUME, 1.0, true)
+			_hit_taken(out, sim, e, target)
 			_add(out, map.hit_extra(e.gauge, e.poise), target.pos)
 			if e.get("barrier", 0) > 0:
 				_add(out, &"barrier_break" if target.barrier() <= 0 else &"barrier_hit", target.pos, BARRIER_VOLUME)
 			elif e.get("damage", 0) > 0 and target.stats.total_defense(sim.rules) > 0:
 				_add(out, &"armor_clang", target.pos, ARMOR_VOLUME)
-			_add(out, map.pain_sound(_race_of(target), e.poise), target.pos, 0.9, _voice_pitch(target))
+			_add(out, map.pain_sound(_race_of(target), e.poise), target.pos, 0.9, _voice_pitch(target), true)
 		"thorns":
 			_add(out, &"thorns_hit", sim.fighters[e.attacker].pos, THORNS_VOLUME)
 		"block":
@@ -134,10 +151,10 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"bones_broken":
 			_add(out, &"bones_broken", target.pos)
 		"tombstone_hit":
-			_add(out, &"bones_broken", target.pos, 0.8)
+			_add(out, &"tombstone_hit", target.pos, 0.9, 1.0, true)
 		"revive":
-			_add(out, &"bones_broken", target.pos)
-			_add(out, &"bones_rise", target.pos, 0.9)
+			# A player pulled back from a tombstone (a skeleton's bones getting up is the `rise` event).
+			_add(out, &"tombstone_revive", target.pos)
 		"bones_hit":
 			_add(out, &"bones_broken", target.pos, 0.6)
 		"status":
@@ -151,7 +168,7 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"hazard":
 			_add(out, &"strike_thorns", target.pos, 0.9)
 		"tombstone":
-			_add(out, &"bones_rise", target.pos, 0.8, 0.7)
+			_add(out, &"tombstone_fall", target.pos)
 		"pickup":
 			if e.kind == &"gold":
 				_coin_streak = _coin_streak + 1 if sim.tick - _coin_tick <= COIN_STREAK_TICKS else 0
@@ -187,6 +204,22 @@ static func windup_sound(a: ActionData) -> StringName:
 	return &"windup_s"
 
 
-func _add(out: Array[Dictionary], sound: StringName, pos: Vector2i, volume := 1.0, pitch := 1.0) -> void:
-	if sound != &"":
-		out.append({"sound": sound, "pos": pos, "volume": volume, "pitch": pitch})
+func _add(out: Array[Dictionary], sound: StringName, pos: Vector2i, volume := 1.0, pitch := 1.0, vary := false) -> void:
+	if sound == &"":
+		return
+	if vary and spread:
+		pitch *= 1.0 + _rng.randf_range(-PITCH_SPREAD_PERCENT, PITCH_SPREAD_PERCENT) / 100.0
+		volume *= 1.0 + _rng.randf_range(-VOLUME_SPREAD_PERCENT, VOLUME_SPREAD_PERCENT) / 100.0
+	out.append({"sound": sound, "pos": pos, "volume": volume, "pitch": pitch})
+
+
+## A thud in the chest for a hit on a fighter this screen plays, louder the bigger the share of Health it took.
+func _hit_taken(out: Array[Dictionary], sim: CombatSim, e: Dictionary, target: FighterState) -> void:
+	if e.get("damage", 0) <= 0 or not sim.fighters.find(target) in local_fighters:
+		return
+	var max_health := maxi(target.max_health(), 1)
+	var percent := 100 * int(e.damage) / max_health
+	if percent < HIT_TAKEN_MIN_PERCENT:
+		return
+	var share := clampf(float(percent) / HIT_TAKEN_FULL_PERCENT, 0.35, 1.0)
+	_add(out, &"hit_taken", target.pos, HIT_TAKEN_VOLUME * share)

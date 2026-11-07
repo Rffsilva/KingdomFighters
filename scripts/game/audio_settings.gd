@@ -1,6 +1,6 @@
 class_name AudioSettings
 extends VBoxContainer
-## The Audio tab of the Settings screen: the Master, Music and Sound effects
+## The Audio tab of the Settings screen: the Master, Music, Sound effects and Ambience
 ## volume sliders (saved by the GameSound autoload) and the button to the
 ## sound test.
 
@@ -9,6 +9,7 @@ signal sound_test_requested
 var master_slider: HSlider
 var music_slider: HSlider
 var sfx_slider: HSlider
+var ambience_slider: HSlider
 var test_button: Button
 
 
@@ -21,6 +22,8 @@ func _ready() -> void:
 		func(v): _apply(&"music", v))
 	sfx_slider = _row("Sound effects", player.sfx_volume if player else SoundPlayer.DEFAULT_SFX,
 		func(v): _apply(&"sfx", v))
+	ambience_slider = _row("Ambience", player.ambience_volume if player else SoundPlayer.DEFAULT_AMBIENCE,
+		func(v): _apply(&"ambience", v))
 	test_button = Button.new()
 	test_button.text = "Sound gallery"
 	test_button.pressed.connect(sound_test_requested.emit)
@@ -66,5 +69,7 @@ func _apply(which: StringName, v: float) -> void:
 			player.set_master_volume(v)
 		&"music":
 			player.set_music_volume(v)
+		&"ambience":
+			player.set_ambience_volume(v)
 		_:
 			player.set_sfx_volume(v)

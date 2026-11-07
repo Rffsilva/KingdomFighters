@@ -190,11 +190,13 @@ func _build_main() -> Control:
 			get_tree().change_scene_to_file(SURVIVORS), &"kingdom")
 	var play := _menu_button(column, "Play", func():
 		_open_battle = false
+		SoundPlayer.sfx(&"ui_start")
 		get_tree().change_scene_to_file(KINGDOM), &"kingdom")
 	if _first_button == null:
 		_first_button = play
 	_menu_button(column, "Online", func():
 		_open_battle = false
+		SoundPlayer.sfx(&"ui_start")
 		Versus.main_controller = _last_controller
 		get_tree().change_scene_to_file(ONLINE), &"online")
 	_menu_button(column, "Battle", _show_battle, &"battle")

@@ -295,6 +295,8 @@ var scroll_vertical := false
 ## castle's tall keep wall and its door signs).
 var top_margin := 0.0
 var _sound_director := SoundDirector.new()
+## The fighters (sim indexes) the person at this screen plays: a hit on one thuds in the chest too.
+var local_fighters: Array[int] = [0]
 var _popups: Array[Dictionary] = []
 ## Small lightning bolts on hits (a buff's bonus damage): {pos, age}.
 var _bolts: Array[Dictionary] = []
@@ -825,6 +827,7 @@ func _shake_offset() -> Vector2:
 func _play_sounds(events: Array[Dictionary]) -> void:
 	if not play_sounds or sim == null or not is_inside_tree():
 		return
+	_sound_director.local_fighters = local_fighters
 	for cue in _sound_director.cues(sim, events):
 		SoundPlayer.sfx(cue.sound, cue.volume * _hearing(cue.pos), cue.pitch)
 

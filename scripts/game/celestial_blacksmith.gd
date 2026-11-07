@@ -365,7 +365,7 @@ func shuffle_attribute(piece, index: int, seed_value := -1) -> GearCraft.Result:
 	var r := craft.shuffle(piece, index, seed_value if seed_value >= 0 else rng.randi())
 	selected = piece
 	message = "%s became %s." % [was, GEMS.name_of(piece.gems[index])]
-	SoundPlayer.sfx(&"gem_upgrade")
+	SoundPlayer.sfx(&"jewel_shuffle")
 	_save()
 	if visible:
 		_refresh(false)

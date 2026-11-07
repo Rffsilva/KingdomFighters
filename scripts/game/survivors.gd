@@ -168,6 +168,7 @@ func _set_act(act: int) -> void:
 	var theme := run.themes[act]
 	_look = LOOKS.look_of(theme.id)
 	SoundPlayer.music(theme.id if theme.id in SoundPlayer.TRACKS else &"arena")
+	SoundPlayer.ambience(SoundPlayer.bed_for(theme.id))
 
 
 func _physics_process(_delta: float) -> void:

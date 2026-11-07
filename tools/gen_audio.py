@@ -36,7 +36,7 @@ import synth  # noqa: E402
 import sfx_lib  # noqa: E402
 
 ## The bank's sample rate (the music is rendered at music_lib.MUSIC_SR).
-SFX_SR = 22050
+SFX_SR = 32000
 BANK_PATH = os.path.join(ROOT, "audio", "sfx.bank")
 MUSIC_DIR = os.path.join(ROOT, "audio", "music")
 ## Vorbis quality of the music: 1 is about 80 kbit/s, which keeps the twelve tracks small for the web.
@@ -131,6 +131,26 @@ def match_loudness(samples, wav_path, rate):
     return samples
 
 
+AMBIENCE_DIR = os.path.join(ROOT, "audio", "ambience")
+
+
+def render_ambience(only=None):
+    """The ambience beds: seamless 24 s stereo loops (audio/ambience/*.ogg), tools/audio/ambience.py."""
+    import ambience
+    os.makedirs(AMBIENCE_DIR, exist_ok=True)
+    for name in ambience.BEDS:
+        if only and name not in only:
+            continue
+        samples = ambience.bed(name)
+        wav_path = os.path.join(AMBIENCE_DIR, name + ".wav")
+        ogg_path = os.path.join(AMBIENCE_DIR, name + ".ogg")
+        write_wav(wav_path, samples, ambience.SR)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "2", "-c:a", "libvorbis",
+                        "-q:a", "0", ogg_path], check=True)
+        os.remove(wav_path)
+        print("  %-16s %5.1f s  %4d KB  seam %.2f" % (name, len(samples) / ambience.SR, os.path.getsize(ogg_path) // 1024, ambience.seam(samples)))
+
+
 def render_music(only=None):
     import music_lib
     synth.SR = music_lib.MUSIC_SR
@@ -153,13 +173,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sfx", action="store_true")
     ap.add_argument("--music", nargs="*", default=None, metavar="TRACK")
+    ap.add_argument("--ambience", nargs="*", default=None, metavar="BED")
     ap.add_argument("--preview", metavar="DIR")
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
     if args.list:
         print("\n".join(sorted(sfx_lib.recipes())))
         return
-    everything = not args.sfx and args.music is None
+    if args.ambience is not None:
+        print("ambience:")
+        render_ambience(args.ambience or None)
+    everything = not args.sfx and args.music is None and args.ambience is None
     if args.sfx or everything or args.preview:
         synth.SR = SFX_SR
         sounds = sfx_lib.build_all()
@@ -170,6 +194,9 @@ def main():
             write_preview(sounds, args.preview)
             print("audition sheets in", args.preview)
     if args.music is not None or everything:
+        if everything:
+            print("ambience:")
+            render_ambience()
         print("music:")
         render_music(args.music or None)
 

@@ -509,6 +509,7 @@ def render(track):
     out = np.stack([left, right], axis=1)
     out -= out.mean(axis=0)
     out = master_eq(out, track.low_cut)
+    out = widen(out)
     rms = max(float(np.sqrt(np.mean(out ** 2))), 1e-9)
     out *= (track.rms or TARGET_RMS) / rms
     return s32.soft_limit(out, 1.5)
@@ -521,6 +522,34 @@ LOW_HZ, LOW_CUT = 170, 0.55
 # The air lift is off since the Dread direction (2026-11-07): it brightened
 # every track. Tracks may still ask for it with Track(air=...).
 HIGH_HZ, HIGH_LIFT = 4200, 0.0
+
+
+## Stereo width (mastering pass, 2026-11-07): the tracks measured 0.96 to 0.98
+## stereo correlation, nearly mono. The side signal above WIDTH_HZ is lifted by
+## WIDTH_SIDE and a delayed, high passed copy of the middle is mixed into it
+## (decorrelation), so strings, choir and reverb open up; everything under
+## WIDTH_HZ (the bass, the kick, the drone) stays in the middle, so a small
+## speaker or a mono sum loses nothing (the sum of left and right is the middle,
+## untouched).
+WIDTH_HZ, WIDTH_SIDE, WIDTH_DECORR, WIDTH_DELAY_MS = 250, 1.6, 0.35, 17
+
+
+def widen(out):
+    pad = 8192
+    left, right = out[:, 0], out[:, 1]
+    mid = (left + right) / 2
+    side = (left - right) / 2
+    delay = int(WIDTH_DELAY_MS / 1000 * s.SR)
+
+    def circ(fn, x):
+        return fn(np.concatenate([x[-pad:], x, x[:pad]]))[pad:-pad]
+
+    side_hi = circ(lambda y: s32.hp(y, WIDTH_HZ), side)
+    mid_hi = circ(lambda y: s32.hp(y, 600), mid)
+    wide = WIDTH_SIDE * side_hi + WIDTH_DECORR * np.roll(mid_hi, delay)
+    # The decorrelated part is subtracted from the middle's own copy of itself in mono: it has no sum
+    # (left + right = 2 mid), so it never changes the mono mix.
+    return np.stack([mid + wide, mid - wide], axis=1)
 
 
 def master_eq(out, low_cut=None):

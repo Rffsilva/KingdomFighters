@@ -28,6 +28,12 @@ Flags (thresholds at the top of the script):
 
 Baseline 2026-11-07: 64 of 211 sounds flagged (NOBODY 52, SQUEAK 17, HIGH 12, SOFT 3, CHEERY 3); impact medians body 0.26, sub 0.28; chip voices 38% of all voice calls. JSON in `/mnt/project-files/sound-review/2026-11-07/`.
 
+## Small speakers
+```
+python3 tools/sound_audit.py speaker [--all]    # exit 1 when an impact or a track loses over 9 dB
+```
+Filters each sound and track like a phone or laptop speaker (nothing under 180 Hz, a roll-off over 10 kHz) and prints how many dB of loudness it loses. A flagged impact has its weight in the sub only: give it body (`dark.body`, `thud`) as the NOBODY flag asks. Medians 2026-11-07: effects 2.3 dB, music 2.6 dB, none flagged.
+
 ## Music
 ```
 python3 tools/sound_audit.py music [--json out.json]

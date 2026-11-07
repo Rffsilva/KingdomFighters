@@ -178,12 +178,21 @@ func _test_hands() -> void:
 	var f := _start(w, 3)
 	_check(f.hand_list.size() == 6, "six hands rise")
 	var struck := false
+	var warned := 0
+	var landed := 0
 	for i in 400:
 		_tick(w, 1)
 		for e in w.runner.events:
 			if e.type == "hand_strike":
 				struck = true
+			elif e.type == "strike_warn":
+				warned += 1
+				_check(e.has("kind") and e.has("pos") and e.ticks > 0, "a warning carries its kind, place and time")
+			elif e.type == "strike":
+				landed += 1
 	_check(struck and f.strikes.size() >= 0, "the hands strike")
+	# Every blow is announced once, as it is called (the sound thread's wind-up cue), and lands after.
+	_check(warned > 0 and warned >= landed, "each blow is warned before it lands (%d warned, %d landed)" % [warned, landed])
 	var kinds := {}
 	for h in f.hand_list:
 		kinds[h.kind] = true

@@ -18,7 +18,7 @@ var rest := 0
 var retries_left := 0
 var phase_ticks := 0
 var start_health := 0
-## {kind, pos, aim, ticks, radius, percent}: blows that land when `ticks` runs out.
+## {kind, pos, aim, ticks, radius, percent, warned}: blows that land when `ticks` runs out.
 var strikes: Array[Dictionary] = []
 
 
@@ -151,6 +151,11 @@ func on_wipe() -> bool:
 ## Telegraphed blows land when their time runs out.
 func _strikes() -> void:
 	for i in range(strikes.size() - 1, -1, -1):
+		if not strikes[i].get("warned", false):
+			# A blow just called: the view gives its warning (a sound; the sim is unchanged by it).
+			strikes[i].warned = true
+			runner.events.append({"type": "strike_warn", "camp": camp, "pos": strikes[i].pos, "kind": strikes[i].kind,
+				"ticks": strikes[i].ticks})
 		strikes[i].ticks -= 1
 		if strikes[i].ticks <= 0:
 			_burst(strikes[i].pos, strikes[i].radius, strikes[i].percent)

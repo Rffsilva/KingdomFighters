@@ -7,6 +7,8 @@ description: The steps for moving one lever or family of Kingdom Fighters' sound
 
 Once Ricardo has picked a direction ([sound-frames](../sound-frames/SKILL.md)), the game moves to it one lever at a time. Each pass is one PR of the same shape, so he can hear each in a minute.
 
+Mastering and small speakers: `python3 tools/sound_audit.py speaker` and `python3 tools/audio/music_stats.py` (correlation, seams) after any change to the master chain (`music_lib.master_eq`, `widen`, `gen_audio.SFX_SR`).
+
 Suggested order (most heard first): volumes and the Master slider; the building blocks (body, crunch, resonator) and hits; swings and defense (block, parry, armor, Barrier); cries; Skills by element (`flavor`, `weighty`, cast, shot, strike, area, ground); statuses and the rest of combat; wind up cues; UI and jingles; music track by track (the most played first: courtyard, Scrapmoor, the dungeons, boss, then the rest); ambience; the silent systems.
 
 ## 1. Before

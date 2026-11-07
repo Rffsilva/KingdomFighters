@@ -54,6 +54,7 @@ var sim: CombatSim
 var runner: WorldRunner
 var painter: Painter
 var alive: WorldAlive
+var _emitters := AmbienceEmitters.new(9)
 var view: ArenaView
 var roster: CharacterRoster
 var account: AccountChest
@@ -170,6 +171,7 @@ func build() -> void:
 		var players: Array[int] = [sim.add_fighter(player, map.spawn, 2)]
 		runner = WorldRunner.new(map, sim, players, character.level)
 	alive = WorldAlive.new(map, ViewSettings.reduced_effects_on())
+	_setup_ambience()
 	painter = Painter.new(map, view, sim, runner)
 	painter.alive = alive
 	view.sim = sim
@@ -210,6 +212,7 @@ func _physics_process(_delta: float) -> void:
 			return
 		runner.step()
 		sim.step([bindings.sim_input(state)] as Array[SimInput])
+		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		if WeaponMastery.note_events(character, me, sim.events) > 0:
 			_say(WeaponMastery.rank_line(character))
@@ -220,6 +223,7 @@ func _physics_process(_delta: float) -> void:
 	if state.interact.pressed and _cooldown == 0 and _fall_ticks == 0:
 		_use()
 	alive.update(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
+	_emitters.play(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
 	_discover()
 	if _fall_ticks > 0:
 		_fall_ticks -= 1
@@ -237,8 +241,30 @@ func _physics_process(_delta: float) -> void:
 	_overlay.queue_redraw()
 
 
+## The region's ambience bed (rain in the Scrapmoor on a rainy outing) and the small sounds of the life
+## already drawn: frogs in the reeds, crows on the wagons, rats in the midden (AmbienceEmitters).
+func _setup_ambience() -> void:
+	var bed := SoundPlayer.bed_for(map.region.id, map.region.theme)
+	if bed == &"scrapmoor" and alive.rainy:
+		bed = &"scrapmoor_rain"
+	SoundPlayer.ambience(bed)
+	for t in alive.things:
+		match t.kind:
+			&"frog":
+				_emitters.add(t.home, &"amb_frog", 420, 0.9)
+			&"crow":
+				_emitters.add(t.home, &"amb_crow", 900, 1.0)
+			&"rat":
+				_emitters.add(t.home, &"amb_rat", 600, 0.9)
+
+
 func _read_events(list: Array = runner.events) -> void:
+	var listener := Vector2i(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
 	for e in list:
+		# The warning a boss's own mechanic gives before it lands (WorldCues).
+		var warning := WorldCues.cue(e, listener)
+		if not warning.is_empty():
+			SoundPlayer.sfx(warning.sound, warning.volume, warning.pitch)
 		if e.has("say"):
 			# A mechanic that tells the party what it did (the orcs' bosses): the sim writes the line.
 			_say(e.say)
@@ -280,18 +306,18 @@ func _read_events(list: Array = runner.events) -> void:
 			"burrow_start":
 				_say("The ground trembles. Keep moving!")
 			"burrow_bell":
-				SoundPlayer.sfx(&"jingle_fight")
+				pass
 			"charge_aim":
 				_say("The throne is winding up! Step aside, toward a post.")
 			"jam":
-				SoundPlayer.sfx(&"gate_open")
+				SoundPlayer.sfx(&"gate_open", 0.8)
 				_say("Jammed! A wheel breaks." if e.wheels > 0 else "The last wheel breaks! The throne is stuck.")
 			"restock":
 				if e.fighter == me:
-					SoundPlayer.sfx(&"potion_pickup")
+					SoundPlayer.sfx(&"quartermaster")
 					_say("Quartermaster: \"Patched up. %d gold from the party's coins.\"" % runner.restock_cost())
 			"fire_out":
-				SoundPlayer.sfx(&"potion_pickup")
+				pass
 				_say("A ritual fire goes out. %d burn." % e.left if e.left > 0 else "Every fire is out!")
 			"fire_relit":
 				_say("Mazka relights a fire!")
@@ -402,6 +428,7 @@ func _online_tick(state: Dictionary) -> bool:
 		finish("left")
 		return false
 	if advanced:
+		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		if WeaponMastery.note_events(character, me, sim.events) > 0:
 			_say(WeaponMastery.rank_line(character))
@@ -583,8 +610,10 @@ func _board() -> void:
 	if claimed > 0:
 		AccountStore.save(account, account_path)
 		roster.save()
-		SoundPlayer.sfx(&"jingle_round_win")
+		SoundPlayer.sfx(&"bounty_paid")
 		_say("Bounty paid: %d job%s done. Gold and a jewel for each." % [claimed, "" if claimed == 1 else "s"])
+	else:
+		SoundPlayer.sfx(&"bounty_take")
 	_board_ticks = BOARD_TICKS
 
 

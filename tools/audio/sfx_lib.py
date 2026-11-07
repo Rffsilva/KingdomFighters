@@ -103,7 +103,7 @@ def hit(kind, tier):
         tt = dk.t(sec)
         drone = sum(np.sin(2 * np.pi * f * tt + i) for i, f in enumerate((73.4, 73.4 * 1.498, 77.8)))
         drone = dk.lp(dk.sat(drone * 0.5, 2.0) * dk.env_dec(sec, sec * 0.4, 0.01), 700)
-        x = dk.mix(x, (drone * 0.4, 0, 1), (dk.bp(dk.noise(sec), 600, 2400) * dk.env_dec(sec, sec * 0.2) * 0.4, 0, 1))
+        x = dk.mix(x, (drone * 0.3, 0, 1), (dk.bp(dk.noise(sec), 600, 2400) * dk.env_dec(sec, sec * 0.2) * 0.4, 0, 1))
     elif kind == "nature":
         x, d = _hit_core(tier, 0.85, 400, 1800, 0.03, 0.08, 450)
         x = dk.mix(x, (dk.resonator(190, d, ratios=(1.0, 2.3, 4.1), taus=(0.12, 0.08, 0.05), drop=0.9) * 0.3, 0, 1))
@@ -363,7 +363,7 @@ def area(shape):
     elif shape == "thorns":
         x = dk.mix(element("nature", 0.5), *[(dk.crunch(0.02, 900, 2600, 0.005), 0.04 * i, 0.5) for i in range(8)])
     elif shape == "bloom":
-        x = dk.mix(element("nature", 0.6) * 0.6, (_choir((146.8, 220.0), 0.5) * 0.4, 0.05, 1))
+        x = dk.mix(element("nature", 0.6) * 0.6, (_choir((130.8, 196.0), 0.5) * 0.4, 0.05, 1))
     elif shape == "holy_light":
         x = dk.mix(_choir((146.8, 174.6, 220.0), 0.7) * 0.5, (element("holy", 0.7) * 0.5, 0, 1), (dk.body(190, 110, 0.4, tau=0.15) * 0.9, 0, 1))
     elif shape == "rune_ring":
@@ -891,6 +891,8 @@ def recipes():
         r["ui_%s" % kind] = lambda k=kind: ui(k)
     for kind in JINGLES:
         r["jingle_%s" % kind] = lambda k=kind: sfx32.jingle(k)
+    import sfx_world
+    r.update(sfx_world.recipes())
     return r
 
 

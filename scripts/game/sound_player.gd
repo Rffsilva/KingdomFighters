@@ -95,12 +95,22 @@ const TRACKS := {
 	&"boss_dragonkin_ember": "Skarn the Ember Drake (Dragon's Roost)",
 	&"boss_dragonkin_frost": "Nyssara the Frost Wyrm (Dragon's Roost)",
 }
+const AMBIENCE_DIR := "res://audio/ambience/"
+## The ambience beds (files in audio/ambience/, 24 second loops): one per place.
+const BEDS: Array[StringName] = [&"courtyard", &"crypt", &"graveyard", &"warcamp", &"troll_caverns", &"ember_forge",
+	&"dragons_roost", &"scrapmoor", &"scrapmoor_rain"]
+## Tracks of the places with no ambience bed: leaving a place for one of them fades the bed out.
+const NO_AMBIENCE_TRACKS: Array[StringName] = [&"title", &"battle", &"training"]
 const MUSIC_BUS := &"Music"
+const AMBIENCE_BUS := &"Ambience"
 const SFX_BUS := &"SFX"
 ## Music's own level relative to its volume setting, so it sits well under the
 ## effects at equal settings (2026-11-07: players got a jump scare from the
 ## menu music; Ricardo found even 5% of the old scale "medium low").
 const MUSIC_TRIM_DB := -10.0
+## The beds are rendered at about -30 dB; this puts them a little under the music at the default
+## sliders (ambience is felt, not listened to).
+const AMBIENCE_TRIM_DB := -12.0
 ## Sliders follow loudness, not amplitude: the gain is the slider's value to
 ## this power (2: half the slider is -12 dB, a quarter -24 dB), so the low end
 ## of a slider is really quiet instead of most of its range being loud.
@@ -110,6 +120,7 @@ const VOLUME_CURVE := 2.0
 const DEFAULT_MASTER := 0.8
 const DEFAULT_MUSIC := 0.3
 const DEFAULT_SFX := 0.9
+const DEFAULT_AMBIENCE := 0.6
 ## Seconds the first track of a session fades in over, so the first menu
 ## press never starts music at full level.
 const FIRST_FADE := 4.0
@@ -130,7 +141,9 @@ var bank: SoundBank
 var master_volume := DEFAULT_MASTER
 var music_volume := DEFAULT_MUSIC
 var sfx_volume := DEFAULT_SFX
+var ambience_volume := DEFAULT_AMBIENCE
 var current_music := &""
+var current_ambience := &""
 ## Whether sound may start: always on desktop, in a browser once the player
 ## has pressed anything.
 var unlocked := false
@@ -142,6 +155,10 @@ var _music: AudioStreamPlayer
 var _fading: AudioStreamPlayer
 var _wanted_music := &""
 var _tween: Tween
+var _bed: AudioStreamPlayer
+var _bed_fading: AudioStreamPlayer
+var _wanted_bed := &""
+var _bed_tween: Tween
 
 
 func _ready() -> void:
@@ -149,6 +166,7 @@ func _ready() -> void:
 	bank = SoundBank.load_file()
 	_make_bus(MUSIC_BUS)
 	_make_bus(SFX_BUS)
+	_make_bus(AMBIENCE_BUS)
 	for i in POOL_SIZE:
 		var p := AudioStreamPlayer.new()
 		p.bus = SFX_BUS
@@ -156,6 +174,8 @@ func _ready() -> void:
 		_players.append(p)
 	_music = _music_player()
 	_fading = _music_player()
+	_bed = _bed_player()
+	_bed_fading = _bed_player()
 	_load_settings()
 	_apply_volumes()
 	get_tree().node_added.connect(_on_node_added)
@@ -202,7 +222,25 @@ static func music(track: StringName) -> void:
 		p.play_music(track)
 
 
+## The ambience bed for a place: its own (a region's id) or its theme's, when the file exists.
+static func bed_for(place: StringName, theme := &"") -> StringName:
+	for name in [place, theme]:
+		if name in BEDS:
+			return name
+	return &""
+
+
+## Starts an ambience bed (a loop in audio/ambience/) on the Ambience bus, crossfaded; &"" fades it out.
+static func ambience(bed: StringName) -> void:
+	var p := instance()
+	if p:
+		p.play_ambience(bed)
+
+
 func _input(event: InputEvent) -> void:
+	# Backing out of a menu has its own sound (a lower knock than a press).
+	if unlocked and event.is_action_pressed("ui_cancel") and not event.is_echo():
+		sfx(&"ui_back")
 	if unlocked:
 		return
 	var pressed: bool = (event is InputEventKey and event.pressed) \
@@ -215,6 +253,10 @@ func _input(event: InputEvent) -> void:
 			var track := _wanted_music
 			_wanted_music = &""
 			play_music(track)
+		if _wanted_bed != &"":
+			var bed := _wanted_bed
+			_wanted_bed = &""
+			play_ambience(bed)
 
 
 func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
@@ -234,6 +276,9 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
 func play_music(track: StringName, fade := 0.5) -> void:
 	if _music == null:
 		return
+	# The menus and the training grounds have no place of their own: no ambience.
+	if track in NO_AMBIENCE_TRACKS and current_ambience != &"":
+		stop_ambience()
 	if track == current_music and (_music.playing or not unlocked):
 		return
 	if not unlocked:
@@ -264,6 +309,56 @@ func play_music(track: StringName, fade := 0.5) -> void:
 	if _fading.playing:
 		_tween.tween_property(_fading, "volume_db", -60.0, fade)
 		_tween.chain().tween_callback(_fading.stop)
+
+
+## An ambience bed under the music; asking for the one already playing does nothing.
+func play_ambience(bed: StringName, fade := 2.5) -> void:
+	if _bed == null:
+		return
+	if bed == &"" or not bed in BEDS:
+		stop_ambience(fade)
+		return
+	if bed == current_ambience and (_bed.playing or not unlocked):
+		return
+	current_ambience = bed
+	if not unlocked:
+		_wanted_bed = bed
+		return
+	var path := AMBIENCE_DIR + String(bed) + ".ogg"
+	var stream := load(path) as AudioStreamOggVorbis if ResourceLoader.exists(path) else null
+	if stream == null:
+		stop_ambience(fade)
+		return
+	stream.loop = true
+	if _bed_tween:
+		_bed_tween.kill()
+	var old := _bed
+	_bed = _bed_fading
+	_bed_fading = old
+	_bed.stream = stream
+	_bed.volume_db = -60.0
+	_bed.play()
+	_bed_tween = create_tween().set_parallel(true)
+	_bed_tween.tween_property(_bed, "volume_db", 0.0, fade)
+	if _bed_fading.playing:
+		_bed_tween.tween_property(_bed_fading, "volume_db", -60.0, fade)
+		_bed_tween.chain().tween_callback(_bed_fading.stop)
+
+
+func stop_ambience(fade := 2.0) -> void:
+	if _bed == null:
+		return
+	current_ambience = &""
+	_wanted_bed = &""
+	if _bed_tween:
+		_bed_tween.kill()
+	_bed_tween = create_tween().set_parallel(true)
+	for p in [_bed, _bed_fading]:
+		if p.playing:
+			_bed_tween.tween_property(p, "volume_db", -60.0, fade)
+	_bed_tween.chain().tween_callback(func():
+		_bed.stop()
+		_bed_fading.stop())
 
 
 func stop_music(fade := 0.5) -> void:
@@ -312,10 +407,17 @@ func set_sfx_volume(v: float) -> void:
 	_save_settings()
 
 
+func set_ambience_volume(v: float) -> void:
+	ambience_volume = clampf(v, 0.0, 1.0)
+	_apply_volumes()
+	_save_settings()
+
+
 func _apply_volumes() -> void:
 	_set_bus(MASTER_BUS, master_volume, 0.0)
 	_set_bus(MUSIC_BUS, music_volume, MUSIC_TRIM_DB)
 	_set_bus(SFX_BUS, sfx_volume, 0.0)
+	_set_bus(AMBIENCE_BUS, ambience_volume, AMBIENCE_TRIM_DB)
 
 
 ## The bus level in dB for a slider value (0..1) and a trim.
@@ -350,6 +452,13 @@ func _music_player() -> AudioStreamPlayer:
 	return p
 
 
+func _bed_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = AMBIENCE_BUS
+	add_child(p)
+	return p
+
+
 func _free_player() -> AudioStreamPlayer:
 	for k in POOL_SIZE:
 		var p := _players[(_next_player + k) % POOL_SIZE]
@@ -368,6 +477,7 @@ func _load_settings() -> void:
 		master_volume = clampf(float(cfg.get_value("audio", "master", DEFAULT_MASTER)), 0.0, 1.0)
 		music_volume = clampf(float(cfg.get_value("audio", "music", DEFAULT_MUSIC)), 0.0, 1.0)
 		sfx_volume = clampf(float(cfg.get_value("audio", "sfx", DEFAULT_SFX)), 0.0, 1.0)
+		ambience_volume = clampf(float(cfg.get_value("audio", "ambience", DEFAULT_AMBIENCE)), 0.0, 1.0)
 		if int(cfg.get_value("audio", "version", 1)) < SETTINGS_VERSION and music_volume <= 0.001:
 			music_volume = DEFAULT_MUSIC
 
@@ -378,6 +488,7 @@ func _save_settings() -> void:
 	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("audio", "music", music_volume)
 	cfg.set_value("audio", "sfx", sfx_volume)
+	cfg.set_value("audio", "ambience", ambience_volume)
 	cfg.save(SAVE_PATH)
 
 

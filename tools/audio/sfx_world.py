@@ -1,0 +1,265 @@
+"""The sounds of the systems that were silent, the mechanics' warnings and the
+world's small one-shots (2026-11-07, "Grit and dread" like the rest, built
+from the blocks in dark.py):
+
+  sting_<rarity>        the loot summary arriving: a toll, then more of a dark choir the rarer the best piece
+  quest_done, skill_learned, weapon_equip, book_open, book_page, quartermaster,
+  bounty_take, bounty_paid, jewel_shuffle, tombstone_fall, tombstone_hit, tombstone_revive
+  hit_taken             the thud under a hit on the player you play (the body takes it)
+  cue_<mechanic>        a warning a boss's own mechanic gives before it lands (earth, bell, breath,
+                        drum, flame, snuff, gavel, timber, plate)
+  amb_<thing>           one-shots of things already drawn: torch, forge, crow, frog, rat, drip
+
+sfx_lib.recipes() adds them. Nothing here is a chip voice; none rises in pitch.
+"""
+import numpy as np
+
+import synth as s
+import synth32 as s32
+import dark as dk
+import sfx_lib as lib
+
+STING_RARITIES = ["normal", "uncommon", "rare", "unique"]
+CUES = ["earth", "bell", "breath", "drum", "flame", "snuff", "gavel", "timber", "plate"]
+AMBIENT = ["torch", "forge", "crow", "frog", "rat", "drip"]
+
+
+def _toll(f, sec=1.0, gain=1.0):
+    """A bell struck once: inharmonic partials that fall a little, a body under them."""
+    return dk.mix(dk.resonator(f, sec, ratios=(1.0, 2.0, 2.76, 5.4), taus=(0.7, 0.4, 0.3, 0.15), drop=0.998) * 0.35 * gain,
+                  (dk.body(f / 2, f / 3, 0.25, tau=0.08) * 0.6 * gain, 0, 1),
+                  (dk.crunch(0.02, 800, dk.TOP, 0.004) * 0.4 * gain, 0, 1))
+
+
+def _timp(f, sec=0.8, vel=1.0):
+    return np.asarray(s32.timpani(f, sec, vel))
+
+
+def _clink(f, sec=0.12, gain=0.2):
+    return dk.resonator(f, sec, ratios=(1.0, 2.31, 3.6), taus=(sec, sec * 0.6, sec * 0.4), drop=0.998) * gain
+
+
+# --- The loot summary's stings ------------------------------------------
+
+def sting(rarity):
+    """A toll for what was won, and the rarer the best piece, the more dark
+    choir and drum come after it. The boss unique is the biggest sound in
+    the game outside a fight: a deep double toll, a wide choir, a drum and a
+    long hall."""
+    if rarity == "normal":
+        x, db = dk.mix(_toll(196, 0.7, 0.8), (_clink(1020), 0.1, 1), (_clink(880), 0.17, 1)), -16.0
+    elif rarity == "uncommon":
+        x, db = dk.room(dk.mix(_toll(174.6, 1.0), (lib._choir((146.8, 174.6), 0.5) * 0.4, 0.12, 1), (_clink(1150), 0.2, 1)), dk.RT * 0.4, dk.WET * 0.6), -15.0
+    elif rarity == "rare":
+        x = dk.mix(_toll(146.8, 1.4), (_timp(73.4, 0.7, 0.9) * 0.6, 0.0, 1), (lib._choir((110.0, 146.8, 174.6, 220.0), 0.9) * 0.5, 0.15, 1),
+                   (_clink(1020), 0.3, 1), (_clink(1230), 0.4, 1))
+        x, db = dk.room(x, dk.RT * 0.7, dk.WET), -14.0
+    elif rarity == "unique":
+        x = dk.mix(_toll(98.0, 2.0), (_toll(98.0 * 1.5, 1.6, 0.8), 0.7, 1),
+                   (_timp(55.0, 1.0, 1.0) * 0.8, 0.0, 1), (_timp(55.0, 1.0, 1.0) * 0.8, 0.7, 1),
+                   (lib._choir((73.4, 110.0, 146.8, 185.0, 220.0, 293.7), 1.8) * 0.6, 0.3, 1),
+                   (dk.rumble(1.6) * 0.5, 0.0, 1), (dk.body(110, 40, 0.6, dk.DRIVE + 1, tau=0.25), 0.7, 0.9),
+                   (_clink(1020), 1.1, 1), (_clink(1230), 1.2, 1), (_clink(1380), 1.32, 1))
+        x, db = dk.room(x, dk.RT * 1.6, dk.WET * 1.3), -12.5
+    else:
+        raise KeyError(rarity)
+    return dk.level(x, db)
+
+
+# --- Systems --------------------------------------------------------------
+
+def quest_done():
+    """A seal pressed into wax, a bell, and a bare, hard-won third in the choir."""
+    stamp = dk.mix(dk.body(150, 80, 0.14, tau=0.04), (dk.crunch(0.03, 700, 2800, 0.006) * 0.7, 0, 1), (dk.thud(0.08, 380) * 0.6, 0, 1))
+    x = dk.mix(stamp, (_toll(220, 0.9, 0.7), 0.12, 1), (lib._choir((146.8, 185.0), 0.7) * 0.4, 0.3, 1))
+    return dk.level(dk.room(x, dk.RT * 0.5, dk.WET * 0.7), -15.0)
+
+
+def skill_learned():
+    """A rune taking hold: an arcane drone swelling, a struck iron ring and a
+    low choir. It settles, it does not climb."""
+    x = dk.mix(lib.element("arcane", 1.0) * 0.6, (dk.resonator(330, 1.0, ratios=(1.0, 1.41, 2.13, 2.97), taus=(0.6, 0.4, 0.25, 0.15), drop=0.97) * 0.12, 0.35, 1),
+               (lib._choir((110.0, 164.8), 0.7) * 0.4, 0.4, 1), (dk.body(160, 70, 0.3, tau=0.1) * 0.7, 0.45, 1))
+    return dk.level(dk.room(x, dk.RT * 0.6, dk.WET * 0.8), -15.0)
+
+
+def weapon_equip():
+    """A weapon taken off the rack: a steel scrape, a ring, wood knocked."""
+    x = dk.mix(dk.swish(0.14, 2200, 900, 0.5) * 0.7, (_clink(420, 0.25, 0.25), 0.1, 1), (dk.body(220, 130, 0.08, 1.4, tau=0.025) * 0.7, 0.12, 1),
+               (dk.thud(0.06, 450) * 0.5, 0.12, 1))
+    return dk.level(x, -16.0)
+
+
+def book_open():
+    """The big book's cover coming open: leather and wood thudding, a long
+    page, a breath of dust."""
+    x = dk.mix(dk.body(130, 70, 0.22, tau=0.07), (dk.thud(0.14, 400) * 0.8, 0, 1), (dk.swish(0.35, 1500, 500, 0.4) * 0.5, 0.1, 1),
+               (dk.crunch(0.03, 600, 2000, 0.006) * 0.5, 0.42, 1))
+    return dk.level(x, -16.0)
+
+
+def book_page():
+    return dk.level(dk.mix(dk.swish(0.1, 2400, 800, 0.4), (dk.thud(0.03, 450) * 0.3, 0.07, 1)), -21.0)
+
+
+def quartermaster():
+    """A satchel opened and restocked: leather rustling, glass knocked
+    against glass, a couple of coins."""
+    rustle = dk.bp(dk.noise(0.3), 300, 1800) * (0.5 + 0.5 * np.sin(2 * np.pi * 11 * dk.t(0.3))) * lib._swell(0.3, 0.4) * 1.2
+    x = dk.mix(rustle, (_clink(820, 0.14, 0.2), 0.2, 1), (_clink(760, 0.14, 0.2), 0.3, 1), (_clink(1020, 0.12, 0.15), 0.4, 1),
+               (_clink(900, 0.12, 0.15), 0.46, 1), (dk.thud(0.06, 350) * 0.4, 0.2, 1))
+    return dk.level(x, -16.0)
+
+
+def bounty_take():
+    """A notice pulled off the board: paper crushed and a nail's thunk."""
+    x = dk.mix(dk.crunch(0.1, 900, 3000, 0.04) * 0.8, (dk.body(210, 130, 0.07, tau=0.02) * 0.8, 0.08, 1), (dk.thud(0.05, 420) * 0.5, 0.08, 1))
+    return dk.level(x, -17.0)
+
+
+def bounty_paid():
+    """A job paid: the stamp, then coins spilled into a palm."""
+    coins = [(_clink(f, 0.1, 0.18), 0.14 + 0.06 * k, 1) for k, f in enumerate((1150, 1080, 1020, 960, 880))]
+    x = dk.mix(dk.body(150, 80, 0.12, tau=0.04) * 0.8, (dk.crunch(0.03, 700, 2800, 0.006) * 0.6, 0, 1), *coins, (_toll(165, 0.7, 0.5), 0.0, 1))
+    return dk.level(dk.room(x, dk.RT * 0.4, dk.WET * 0.6), -15.0)
+
+
+def jewel_shuffle():
+    """Stones tumbled in a cup and dropped on the anvil."""
+    rng = np.random.default_rng(7)
+    stones = [(_clink(float(rng.integers(1300, 2300)), 0.06, 0.16), 0.03 * k + float(rng.random()) * 0.012, 1) for k in range(10)]
+    x = dk.mix(dk.bp(dk.noise(0.3), 400, 2600) * lib._swell(0.3, 0.5) * 0.5, *stones, (dk.body(200, 120, 0.12, tau=0.04) * 0.7, 0.3, 1))
+    return dk.level(x, -17.0)
+
+
+def tombstone_fall():
+    """A slab of stone settling over a fallen fighter: a deep thud, a grinding
+    rumble, then bones shifting under it."""
+    bones = [(dk.resonator(900 + 80 * (k % 3), 0.05, ratios=(1.0, 2.2), taus=(0.05, 0.03), drop=0.97) * 0.1, 0.35 + 0.05 * k, 1) for k in range(5)]
+    x = dk.mix(dk.body(110, 45, 0.7, dk.DRIVE + 1, tau=0.25), (dk.crunch(0.07, 600, 2600, 0.02), 0, 0.7), (dk.rumble(1.0), 0.02, 0.8),
+               (dk.thud(0.4, 320), 0, 0.7), *bones)
+    return dk.level(dk.room(x, dk.RT * 0.7, dk.WET), -13.0)
+
+
+def tombstone_hit():
+    """A chip of stone: a crack and a short low knock."""
+    x = dk.mix(dk.crunch(0.06, 800, 3500, 0.012), (dk.body(170, 90, 0.14, tau=0.04), 0, 1), (dk.resonator(260, 0.2, ratios=(1.0, 2.3, 4.1), taus=(0.2, 0.1, 0.05), drop=0.98) * 0.12, 0, 1))
+    return dk.level(x, -15.0)
+
+
+def tombstone_revive():
+    """A fighter pulled back: the slab breaking, a choir lifting out of the
+    rumble, the bones' clatter."""
+    x = dk.mix(dk.crunch(0.1, 600, 3000, 0.03), (dk.body(160, 60, 0.4, tau=0.15), 0, 1), (dk.rumble(0.8), 0, 0.7),
+               (lib._choir((110.0, 146.8, 185.0), 0.8) * 0.5, 0.25, 1))
+    return dk.level(dk.room(x, dk.RT * 0.6, dk.WET), -14.0)
+
+
+def hit_taken():
+    """What the player you play feels when hit: the blow lands in the chest,
+    a low thud, a short rumble and a breath out. Played with the hit's own
+    sound, louder the bigger the share of Health."""
+    breath = dk.lp(dk.noise(0.25), 700) * dk.env_dec(0.25, 0.08, 0.02) * 0.5
+    x = dk.mix(dk.body(210, 80, 0.4, dk.DRIVE, tau=0.1), (dk.thud(0.25, 420), 0, 1.0), (dk.crunch(0.04, 700, 2600, 0.008), 0, 0.7),
+               (dk.rumble(0.5, 200), 0, 0.5), (breath, 0.05, 1), (dk.sub(70, 40, 0.35), 0, 0.15))
+    return dk.level(dk.punch(x), -12.0)
+
+
+# --- Warnings: what a boss's own mechanic sounds like before it lands ------
+
+def cue(kind):
+    """Each is 1 to 1.5 seconds of rising tension, and, like windup(), does
+    not climb in pitch. They are mixed over the music, so they live in the
+    body band."""
+    if kind == "earth":
+        # The ground swelling: a rumble thickening, cracks, a drone under it.
+        d = 1.3
+        tt = dk.t(d)
+        rum = dk.bp(dk.noise(d), 40, 170) * (tt / d) ** 1.5 * 3.0
+        drone = dk.sat(np.sin(2 * np.pi * 49 * tt) + 0.5 * np.sin(2 * np.pi * 73.5 * tt), 2.0) * (tt / d) ** 1.3 * 0.5
+        cracks = [(dk.crunch(0.05, 500, 2400, 0.01) * 0.6, 0.45 + 0.22 * k, 1) for k in range(4)]
+        x, db = dk.mix(rum, drone, *cracks), -13.0
+    elif kind == "bell":
+        x, db = dk.room(dk.mix(_toll(98.0, 1.6), (_toll(98.0, 1.2, 0.5), 0.8, 1)), dk.RT * 0.6, dk.WET), -13.0
+    elif kind == "breath":
+        d = 1.0
+        tt = dk.t(d)
+        drawn = dk.swish(d, 300, 1100, 0.9, q=0.2) * 0.9
+        growl = dk.throat(78, 62, d, ((400, 750), (480, 800)), 0.5, 0.15, 2.0) * (tt / d) ** 1.4 * 0.7
+        x, db = drawn + growl, -13.0
+    elif kind == "drum":
+        hits = [(dk.mix(dk.body(f, f * 0.55, 0.3, dk.DRIVE, tau=0.1) * g, (dk.crunch(0.03, 600, 2200, 0.006) * 0.4, 0, 1)), t0, 1)
+                for f, g, t0 in ((105, 0.7, 0.0), (100, 0.85, 0.28), (95, 1.0, 0.56))]
+        x, db = dk.room(dk.mix(*hits, (dk.rumble(0.9) * 0.4, 0.5, 1)), dk.RT * 0.5, dk.WET), -12.0
+    elif kind == "flame":
+        d = 1.0
+        x, db = dk.mix(lib.element("fire", d) * 0.9, dk.swish(d, 500, 1600, 0.85, q=0.2) * 0.5, (dk.body(90, 55, 0.4, tau=0.15) * 0.5, 0.55, 1)), -13.0
+    elif kind == "snuff":
+        # A flame guttering out: a hiss falling away and a soft thump of air.
+        d = 0.9
+        hiss = dk.lp(dk.hp(dk.noise(d), 1800), 5000) * dk.env_dec(d, 0.25, 0.01) * 1.2
+        x, db = dk.mix(hiss, (dk.body(120, 70, 0.25, tau=0.08) * 0.8, 0, 1), (dk.thud(0.12, 350) * 0.5, 0, 1)), -15.0
+    elif kind == "gavel":
+        knock = lambda: dk.mix(dk.body(260, 150, 0.1, 1.6, tau=0.03), (dk.crunch(0.03, 900, 3000, 0.006) * 0.7, 0, 1))
+        x, db = dk.room(dk.mix(knock(), (knock(), 0.16, 1), (_toll(110, 1.0, 0.8), 0.34, 1)), dk.RT * 0.5, dk.WET), -13.0
+    elif kind == "timber":
+        # A heavy wooden throne straining: groans swelling, wheels, a crack.
+        d = 1.4
+        tt = dk.t(d)
+        groans = [(dk.resonator(90 + 14 * k, 0.4, ratios=(1.0, 2.3, 3.7), taus=(0.4, 0.25, 0.15), drop=0.9) * 0.3, 0.1 + 0.28 * k, 1) for k in range(4)]
+        creak = dk.bp(dk.noise(d), 200, 1400) * (0.5 + 0.5 * np.sin(2 * np.pi * 9 * tt)) * (tt / d) ** 1.4 * 0.9
+        x, db = dk.mix(creak, *groans, (dk.rumble(1.0, 120) * 0.5, 0.3, 1)), -13.0
+    elif kind == "plate":
+        x, db = dk.mix(dk.crunch(0.012, 1200, 3500, 0.003), (_clink(700, 0.12, 0.3), 0.01, 1), (dk.body(260, 200, 0.05, 1.3, tau=0.015) * 0.7, 0, 1)), -16.0
+    else:
+        raise KeyError(kind)
+    x = np.asarray(x, float)
+    # A warning stops dead as the blow comes (the blow is its own sound), except the bell, which rings on.
+    if kind not in ("bell", "gavel", "snuff", "plate", "drum"):
+        x[-dk.n(0.02):] *= np.linspace(1, 0, dk.n(0.02))
+    return dk.level(x, db)
+
+
+# --- One-shots from things already drawn ---------------------------------
+
+def ambient(kind):
+    """Small sounds of the world, quiet by themselves; the scene places and
+    distance-fades them (AmbienceEmitters)."""
+    if kind == "torch":
+        rng = np.random.default_rng(3)
+        pops = [(dk.crunch(0.015, 1500, 4000, 0.003) * float(0.3 + 0.7 * rng.random()), float(rng.random()) * 0.4, 1) for _ in range(5)]
+        x, db = dk.mix(dk.bp(dk.noise(0.5), 200, 1200) * dk.env_dec(0.5, 0.18, 0.03) * 0.5, *pops), -24.0
+    elif kind == "forge":
+        # A hammer on an anvil far off, then the quench's hiss.
+        x, db = dk.mix(dk.body(200, 130, 0.1, 1.5, tau=0.03) * 0.8, (_clink(520, 0.5, 0.35), 0, 1), (dk.crunch(0.02, 900, 3200, 0.004) * 0.6, 0, 1),
+                       (dk.lp(dk.hp(dk.noise(0.5), 2000), 5000) * dk.env_dec(0.5, 0.15, 0.1) * 0.5, 0.25, 1)), -20.0
+    elif kind == "crow":
+        caw = lambda f0, d: dk.throat(f0, f0 * 0.75, d, ((650, 1250), (520, 1000)), 0.55, 0.3, 2.2)
+        x, db = dk.mix(caw(330, 0.28), (caw(310, 0.3), 0.36, 1)), -21.0
+    elif kind == "frog":
+        croak = lambda: dk.throat(135, 100, 0.12, ((420, 900), (380, 800)), 0.3, 0.1, 2.0)
+        x, db = dk.mix(croak(), (croak(), 0.17, 1)), -23.0
+    elif kind == "rat":
+        x, db = dk.mix(*[(dk.crunch(0.012, 2500, 5500, 0.003) * (0.4 + 0.15 * (k % 3)), 0.035 * k, 1) for k in range(8)]), -26.0
+    elif kind == "drip":
+        x, db = dk.room(dk.mix(_clink(1250, 0.2, 0.3), (dk.body(300, 200, 0.04, 1.3, tau=0.01) * 0.3, 0, 1)), dk.RT * 0.8, dk.WET * 1.2), -24.0
+    else:
+        raise KeyError(kind)
+    return dk.level(x, db)
+
+
+def recipes():
+    r = {}
+    for rarity in STING_RARITIES:
+        r["sting_%s" % rarity] = lambda q=rarity: sting(q)
+    for name, fn in (("quest_done", quest_done), ("skill_learned", skill_learned), ("weapon_equip", weapon_equip),
+                     ("book_open", book_open), ("book_page", book_page), ("quartermaster", quartermaster),
+                     ("bounty_take", bounty_take), ("bounty_paid", bounty_paid), ("jewel_shuffle", jewel_shuffle),
+                     ("tombstone_fall", tombstone_fall), ("tombstone_hit", tombstone_hit), ("tombstone_revive", tombstone_revive),
+                     ("hit_taken", hit_taken)):
+        r[name] = fn
+    for kind in CUES:
+        r["cue_%s" % kind] = lambda k=kind: cue(k)
+    for kind in AMBIENT:
+        r["amb_%s" % kind] = lambda k=kind: ambient(k)
+    return r
