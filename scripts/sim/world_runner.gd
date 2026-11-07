@@ -296,6 +296,13 @@ func _put_away(k: int) -> void:
 	events.append({"type": "camp_reset", "camp": k})
 
 
+## Slot `slot` (a fallen helper of a yard) is put away for good, its place free for the next.
+func park(slot: int) -> void:
+	for run in camps:
+		run.slots.erase(slot)
+	_park(slot)
+
+
 func _park(slot: int) -> void:
 	var f := sim.fighters[slot]
 	sim.replace_fighter(slot, f.stats, PARKED_AT, 0)
@@ -317,7 +324,7 @@ func _count_kills() -> void:
 			continue
 		_counted[slot] = true
 		var r: Dictionary = recipes[slot]
-		if HELPERS.has(r.rank):
+		if HELPERS.has(r.rank) or map.region.helper_units.has(r.rank):
 			continue
 		kills += 1
 		if r.rank == &"fighter":

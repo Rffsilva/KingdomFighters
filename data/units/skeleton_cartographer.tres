@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/cartographer_cowl.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_chest.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/soldier/grunt_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/cartographer/compass.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/cartographer/ink_blot.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/cartographer/legend_sweep.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/cartographer/ai.tres" id="10_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"skeleton_cartographer"
+display_name = "The Bone Cartographer"
+category = 2
+description = "A mapmaker of bone who redraws the floor under you. Tiles turn to ink in a pattern, flickering one beat before they burn: read the pattern and stand on the white."
+health_percent = 680
+damage_percent = 100
+speed_percent = 85
+size_percent = 130
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+revives = 0
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r")])
+ai = ExtResource("10_r")

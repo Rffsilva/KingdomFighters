@@ -92,6 +92,16 @@ MAP = {
     "mazka_light": "boss_jab", "mazka_medium": "boss_sweep", "mazka_heavy": "boss_cast",
     "snaggle_light": "boss_jab", "snaggle_medium": "boss_sweep", "snaggle_heavy": "boss_leap",
     "skrabba_light": "boss_jab", "skrabba_medium": "boss_sweep", "skrabba_heavy": "boss_pound",
+    # The Barrowfields' four yard bosses: the Choir sings (wail, ring), Knell digs (stomp, lob), Marrow fences
+    # (charge, spin), the Cartographer draws (cast, ring)
+    "choir_light": "boss_jab", "choir_medium": "boss_sweep", "choir_heavy": "boss_wail",
+    "dirge": "boss_ring", "high_note": "boss_cast",
+    "knell_light": "boss_jab", "knell_medium": "boss_sweep", "knell_heavy": "boss_smash",
+    "toll": "boss_stomp", "grave_clod": "boss_lob",
+    "marrow_light": "boss_jab", "marrow_medium": "boss_sweep", "marrow_heavy": "boss_leap",
+    "marrow_lunge": "boss_charge", "flourish": "boss_spin",
+    "cartographer_light": "boss_jab", "cartographer_medium": "boss_sweep", "cartographer_heavy": "boss_smash",
+    "ink_blot": "boss_cast", "legend_sweep": "boss_ring",
 }
 
 

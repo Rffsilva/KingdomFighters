@@ -550,6 +550,9 @@ func _board() -> void:
 
 ## Through the Hoard Gate: the outing is banked and the arena of the goblins' god opens.
 func _enter_god() -> void:
+	if map.region.arena == null:
+		_say("The %s is sealed. What waits beyond is not yet awake." % map.region.gate_name)
+		return
 	if online != null:
 		# The party walks out together and stands at the gate again: the next press goes to Skrabba's arena.
 		OnlineOuting.want_arena = true

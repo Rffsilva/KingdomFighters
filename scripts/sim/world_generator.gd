@@ -149,7 +149,7 @@ static func _make_camp(map: WorldMap, rng: DungeonRng, index: int, purpose: Stri
 	var camp := {"id": index, "purpose": purpose, "center": center, "radius": CAMP_RADIUS,
 		"chest": center + Vector2i(0, -40), "fighter": purpose == map.region.fighter_camp and not fighters.is_empty(),
 		"spawns": []}
-	var pack: Dictionary = PACKS.get(purpose, PACKS[&"cook"])
+	var pack: Dictionary = map.region.packs.get(purpose, PACKS.get(purpose, PACKS[&"cook"]))
 	for rank in [&"grunt", &"champion", &"elite"]:
 		var count := int(pack.get(rank, 0))
 		if rank == &"grunt":
@@ -300,7 +300,7 @@ const CAMP_DECOR := {
 
 static func _make_decor(map: WorldMap, rng: DungeonRng) -> void:
 	for camp in map.camps:
-		for d in CAMP_DECOR.get(camp.purpose, []):
+		for d in map.region.decor.get(camp.purpose, CAMP_DECOR.get(camp.purpose, [])):
 			map.decor.append({"kind": d[0], "pos": camp.center + d[1], "seed": rng.next_int() & 0xFFFF,
 				"camp": camp.id})
 	# The outpost: a ring of cart walls with a gap to the north, a lit sign, the board, the waypoint.
