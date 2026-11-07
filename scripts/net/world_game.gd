@@ -145,13 +145,17 @@ func step_events() -> Array[Dictionary]:
 
 
 func save() -> Dictionary:
-	return {"sim": sim.save_state(), "runner": runner.save(), "fall": fall_left}
+	# The sim's events are the last step's: a yard's mechanic reads them (a hit on a moss patch), so a rollback must
+	# bring back the events of the frame it returns to, not those of the frame it came from.
+	return {"sim": sim.save_state(), "runner": runner.save(), "fall": fall_left, "events": sim.events.duplicate(true)}
 
 
 func load(state: Dictionary) -> void:
 	sim.load_state(state.sim)
 	runner.load(state.runner)
 	fall_left = state.fall
+	sim.events.clear()
+	sim.events.append_array(state.get("events", []))
 
 
 ## The player in `seat` is gone from tick `tick` on.

@@ -37,3 +37,4 @@ pants = ExtResource("5_r")
 weapon = ExtResource("6_r")
 specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r")])
 ai = ExtResource("10_r")
+race_regen = false

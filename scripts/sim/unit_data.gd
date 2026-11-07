@@ -67,6 +67,10 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## The size of the unit's poise bar (SimConfig.rank_poise_max by rank when 0).
 @export var poise_max := 0
 
+## Whether the race's regeneration passive works on this unit: a god's Health is solved from the damage a player
+## deals, and a race's percent of a god's Health a second would outheal it (Ulgrim turns it off).
+@export var race_regen := true
+
 @export_group("Drops")
 ## Chance, in percent, that a unit of this type drops a potion when it dies.
 @export var potion_drop_percent := 0

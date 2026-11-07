@@ -550,4 +550,7 @@ func _test_bounty_lines() -> void:
 			plain = k
 	var line := WorldBounties.text(map, {"kind": &"clear_camp", "camp": plain})
 	_check(plain >= 0 and line != "Clear a camp" and line.begins_with("Clear the "), "a troll camp bounty names the camp (%s)" % line)
+	var w := _arena()
+	_check(_god(w).stats.race_regen_percent() == 0, "Ulgrim does not regenerate (the troll passive would outheal any player)")
+	_check(_boss_of(_awake(&"mossback")).stats.race_regen_percent() > 0, "the field trolls still regenerate")
 	_check(WorldBounties.text(map, {"kind": &"field_boss", "boss": &"stalagmaw"}) == "Beat Stalagmaw", "a troll boss bounty names the boss")
