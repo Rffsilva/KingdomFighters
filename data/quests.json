@@ -229,23 +229,6 @@
 			"side": false
 		},
 		{
-			"id": "visit_gemsmith",
-			"chapter": "forge",
-			"title": "Meet the Gemsmith",
-			"text": "The Gemsmith will craft gear one day. For now he shows what your pieces carry: Uncommon gear has 1 attribute, Rare gear has 2.",
-			"hint": "The counter by the forge, in the crafting quarter (south-west).",
-			"goal": "flag",
-			"key": "visit_gemsmith",
-			"target": 1,
-			"gold": 50,
-			"jewels": [
-				0,
-				0,
-				0
-			],
-			"side": false
-		},
-		{
 			"id": "first_attribute",
 			"chapter": "forge",
 			"title": "A piece with an attribute",

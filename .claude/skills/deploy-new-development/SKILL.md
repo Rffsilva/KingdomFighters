@@ -22,6 +22,9 @@ Use the GitHub tools (`mcp__github__*`); there is no `gh`. Git push works from t
 - `git log --oneline origin/live..origin/main` lists what the release carries. If it is empty, tell Ricardo `live` is already up to date and stop.
 - Count the commits and read the merged PR titles for a plain-words summary. Note whether anything touched the Online protocol (`scripts/net/`, `scripts/server/`, `scripts/game/online_*.gd`), because the web game already has it and the server was behind.
 
+## 1b. Update the tutorial and guide
+- Run the `tutorial-update` skill against the commit list from step 1 and merge its PR to main first, so the release carries a tutorial that matches the game. If nothing player-facing changed, say "no tutorial changes" in the final message.
+
 ## 2. Run the full test suite locally (preferred), else leave it to GitHub
 Ricardo's rule (2026-10-30): run every test on his laptop before moving `live`, and do not run them again in GitHub. GitHub's gate is only the fallback.
 

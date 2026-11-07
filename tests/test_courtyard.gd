@@ -70,7 +70,7 @@ func _test_walls() -> void:
 func _test_layout() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.spawn_book, LAYOUT.spawn_open_world, LAYOUT.dummy_spot]:
+	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.spawn_book, LAYOUT.spawn_open_world, LAYOUT.dummy_spot]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
@@ -83,8 +83,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"gemsmith", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
-		"the four yards' handlers, the Armory, the Gemsmith, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the Wardrobe, the Weapon Master, the Skill book, the Open World gate, the stands and the duel marks can be used")
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
+		"the four yards' handlers, the Armory, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the Wardrobe, the Weapon Master, the Skill book, the Open World gate, the stands and the duel marks can be used")
 	# No two stops' areas overlap (each walk-up prompt is one stop's).
 	var spots := LAYOUT.spots()
 	for a in spots.size():
@@ -173,7 +173,7 @@ func _test_reachable() -> void:
 		return false
 	for s in LAYOUT.spots():
 		_check(reached.call(s.area), "%s can be walked to from the arrival" % s.name)
-	for p in [LAYOUT.spawn_armory, LAYOUT.spawn_gemsmith, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer,
+	for p in [LAYOUT.spawn_armory, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer,
 			LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.spawn_book, LAYOUT.spawn_open_world,
 			LAYOUT.hall_arrival, LAYOUT.spawn_arena, LAYOUT.spawn_duel_pit]:
 		_check(reached.call(Rect2i(p - Vector2i(step, step), Vector2i(step, step) * 2)), "%s can be walked to" % p)
@@ -531,13 +531,6 @@ func _test_scene() -> void:
 	yard._back()
 	_check(not yard.menu.is_open(), "the chest closes itself on Esc, not the menu")
 	yard.chest.close()
-	yard.use_spot(&"gemsmith")
-	_check(yard.smith.visible and paused and yard.smith.sheet == yard.character, "the Gemsmith opens its menu, the courtyard waits")
-	yard._back()
-	_check(not yard.menu.is_open(), "Esc doesn't open the menu over the Gemsmith")
-	yard.smith.close()
-	_check(not paused and yard.sim.fighters[0].pos == LAYOUT.spawn_gemsmith * CombatSim.UNITS_PER_PX, "back from the Gemsmith, by the counter")
-	_check(Courtyard.spot_at(LAYOUT.spawn_gemsmith).get("id") == &"gemsmith", "the counter's spawn point is at the counter")
 	yard.use_spot(&"blacksmith")
 	_check(yard.blacksmith.visible and paused and yard.blacksmith.sheet == yard.character,
 		"the Celestial Blacksmith opens his menu, the courtyard waits")

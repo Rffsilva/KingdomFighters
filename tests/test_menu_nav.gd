@@ -5,7 +5,7 @@ extends SceneTree
 
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
-const GemSmith := preload("res://scripts/game/gem_smith.gd")
+const Blacksmith := preload("res://scripts/game/celestial_blacksmith.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
 
 var _failures: Array[String] = []
@@ -211,7 +211,7 @@ func _test_screens() -> void:
 	screen.queue_free()
 	await process_frame
 
-	# The gear chest, the Gemsmith and the Gatekeeper.
+	# The gear chest, the Celestial Blacksmith and the Gatekeeper.
 	var roster := CharacterRoster.new("user://test_menu_nav3.json")
 	var hero := CharacterSheet.new()
 	hero.name = "Una"
@@ -229,7 +229,7 @@ func _test_screens() -> void:
 		await process_frame
 		_walks("gear chest tab %d" % tab, chest._slots, root.gui_get_focus_owner())
 	chest.queue_free()
-	var smith := GemSmith.new()
+	var smith := Blacksmith.new()
 	smith.account_path = "user://test_menu_nav_account.json"
 	root.add_child(smith)
 	smith.open(roster, 0)
@@ -237,11 +237,11 @@ func _test_screens() -> void:
 		var loot := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"),
 			1, ChestConfig.Difficulty.EASY, smith.sheet.archetype, i + 1, 0)
 		smith.account.receive(loot, preload("res://data/loot/chest_config.tres"))
-	for tab in [GemSmith.Tab.GEAR]:
+	for tab in [Blacksmith.Tab.GEAR]:
 		smith.show_tab(tab)
 		await process_frame
 		await process_frame
-		_walks("Gemsmith tab %d" % tab, smith._list, root.gui_get_focus_owner() if root.gui_get_focus_owner() else smith._list)
+		_walks("Blacksmith tab %d" % tab, smith._list, root.gui_get_focus_owner() if root.gui_get_focus_owner() else smith._list)
 	smith.queue_free()
 	var gate := DungeonGate.new()
 	root.add_child(gate)

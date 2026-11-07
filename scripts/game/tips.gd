@@ -20,6 +20,7 @@ const TEXTS := {
 	&"level_waiting": "You have levels waiting. Walk to the Trainer to spend them.",
 	&"world_camp": "A banner marks a goblin camp. Step close and it wakes; win, and its chest is yours.",
 	&"world_chest": "A chest opened with Interact stays yours even if you fall later. Unopened ones are lost when you fall.",
+	&"world_patrol": "A patrol has spotted you and hunts you. Break it and the way is clear.",
 	&"skill_book": "A Skill quest taught you a Skill. The Skill book (the lectern) shows every quest and what comes next.",
 }
 

@@ -1,17 +1,17 @@
-extends "res://scripts/game/gem_smith.gd"
+extends "res://scripts/game/gear_menu.gd"
 ## The Celestial Blacksmith, the NPC at his own counter in the castle courtyard,
-## east of the Gemsmith: he raises upgrade levels with jewels from the account's
+## west of the forge: he raises upgrade levels with jewels from the account's
 ## pouch (docs/design/equipment-and-loot.md, Gear tiers, rarity and gear
-## level). One page, built on the Gemsmith's menu: every piece (the
+## level). One page, built on gear_menu.gd: every piece (the
 ## character's worn pieces and the Armory's); picking one shows the jewel its next
 ## upgrade level takes, the chance and what a failure does; from +10 more jewels
 ## of any kind can be added to raise the chance, and a try that can fail asks
-## for a second press. Pieces and jewels are icon tiles (see the Gemsmith).
+## for a second press. Pieces and jewels are icon tiles (see gear_menu.gd).
 ## Every change is saved at once.
 ## Gamepad: D-pad or left stick, A to pick, Start closes, B steps back. Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
-## The one tab (Tab is the Gemsmith's own).
+## The one tab (Tab is gear_menu.gd's own).
 const UPGRADE_TAB := 0
 const ATTRIBUTE_TAB := 1
 

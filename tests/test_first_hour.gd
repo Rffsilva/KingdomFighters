@@ -52,20 +52,17 @@ func _run() -> void:
 func _test_stop_reveal() -> void:
 	var fresh := _sheet(1)
 	var closed := StopReveal.closed_ids(fresh)
-	for id in [&"gemsmith", &"blacksmith", &"kingdom_bank", &"online", &"duel_pit"]:
+	for id in [&"blacksmith", &"kingdom_bank", &"online", &"duel_pit"]:
 		_check(id in closed, "%s is closed to a new character" % id)
 	for id in [&"helper", &"armory", &"trainer", &"wardrobe", &"gatekeeper", &"arena", &"stands"]:
 		_check(StopReveal.is_open(id, fresh), "%s is open from the start" % id)
-	_check(StopReveal.hint(&"gemsmith", fresh) != "", "a closed stop says how to open it")
+	_check(StopReveal.hint(&"blacksmith", fresh) != "", "a closed stop says how to open it")
 	var quest := _sheet(1)
 	quest.quests_done.append("crypt_1")
-	_check(not StopReveal.is_open(&"gemsmith", quest), "the Crypt's first floor does not open the Gemsmith")
-	quest.quests_done.append("first_loot")
-	_check(StopReveal.is_open(&"gemsmith", quest), "the first loot opens the Gemsmith")
+	_check(not StopReveal.is_open(&"blacksmith", quest), "the Crypt's first floor does not open the Celestial Blacksmith")
 	quest.quests_done.append("first_attribute")
 	_check(StopReveal.is_open(&"blacksmith", quest), "the first attribute opens the Celestial Blacksmith")
 	_check(StopReveal.is_open(&"kingdom_bank", _sheet(3)), "level 3 opens the Kingdom Bank")
-	_check(StopReveal.is_open(&"gemsmith", _sheet(3)), "level 3 opens the Gemsmith")
 	_check(not StopReveal.is_open(&"blacksmith", _sheet(3)), "level 3 keeps the Celestial Blacksmith closed")
 	_check(StopReveal.closed_ids(_sheet(StopReveal.OPEN_ALL_LEVEL)).is_empty(), "an older save (level 5 or more) sees everything")
 	_check(StopReveal.closed_ids(null).is_empty(), "no character, nothing closed")
@@ -221,12 +218,12 @@ func _test_courtyard() -> void:
 	var yard = load("res://scenes/courtyard.tscn").instantiate()
 	root.add_child(yard)
 	yard._physics_process(1.0 / 60.0)
-	_check(yard.closed_reason(&"gemsmith") != "", "the Gemsmith shows a closed sign to a new character")
+	_check(yard.closed_reason(&"blacksmith") != "", "the Celestial Blacksmith shows a closed sign to a new character")
 	_check(yard.closed_reason(&"armory") == "", "the Armory is open")
-	yard.use_spot(&"gemsmith")
-	_check(not yard.smith.visible and yard.message.begins_with("Closed"), "Use on a closed stop only says why")
-	yard.character.level = 3
-	_check(yard.closed_reason(&"gemsmith") == "", "level 3 opens it")
+	yard.use_spot(&"blacksmith")
+	_check(not yard.blacksmith.visible and yard.message.begins_with("Closed"), "Use on a closed stop only says why")
+	yard.character.level = 4
+	_check(yard.closed_reason(&"blacksmith") == "", "level 4 opens it")
 	yard.character.level = 1
 	# The tour passes the closed stops.
 	yard.tour_index = 0

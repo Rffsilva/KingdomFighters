@@ -17,7 +17,6 @@ const GREET_BOB := 2.5
 ## id: [breath period, act period, act start, act length, phase]. All in ticks.
 const DEFS := {
 	&"blacksmith": [170, 360, 250, 70, 0],
-	&"gemsmith": [190, 300, 200, 80, 37],
 	&"trainer": [150, 330, 220, 70, 71],
 	&"helper": [180, 270, 180, 60, 13],
 	&"weapon_master": [175, 320, 230, 70, 47],

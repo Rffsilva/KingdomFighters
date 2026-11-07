@@ -4,8 +4,7 @@ extends Node2D
 ## or the Armory and pressing Use picks it: the Arena (waves of soldiers), the
 ## Dungeon door (stairs down to the gate hall, east of the castle: the staging
 ## area, where the Gatekeeper's lectern opens the descent, dungeon_gate.gd),
-## the Armory (its menu, gear_chest.gd), the Gemsmith's counter
-## (gem_smith.gd) and the Celestial Blacksmith's (celestial_blacksmith.gd). Inside
+## the Armory (its menu, gear_chest.gd) and the Celestial Blacksmith's (celestial_blacksmith.gd). Inside
 ## the training pen's fence the whole fight kit works, against a training
 ## dummy. The castle is wider than the screen: the camera follows the
 ## character, and the dueling ground lies to the left (Online mode: two
@@ -28,7 +27,6 @@ const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const GearChest := preload("res://scripts/game/gear_chest.gd")
-const GemSmith := preload("res://scripts/game/gem_smith.gd")
 const Blacksmith := preload("res://scripts/game/celestial_blacksmith.gd")
 const KingdomBank := preload("res://scripts/game/kingdom_bank.gd")
 const DungeonGate := preload("res://scripts/game/dungeon_gate.gd")
@@ -96,7 +94,6 @@ var chest: GearChest
 ## The loot summary a run leaves on arrival (RunLoot), and what is still to show.
 var loot_summary: Control
 var _loot_queue: Array[Dictionary] = []
-var smith: GemSmith
 var blacksmith: Blacksmith
 var helper: Helper
 var weapon_master: WeaponMaster
@@ -141,6 +138,9 @@ var leave_text := "Back to Kingdom"
 ## Whether the game pauses while the menu is open (Online mode's room can't).
 var pause_in_menu := true
 var _use_cooldown := 0
+## False until Interact has been seen released since the scene began: a press that was still held when this
+## scene opened (the Open World's "leave", landing on the gate) must not use what the character stands on.
+var _use_armed := false
 var _overlay := Node2D.new()
 var _font: Font
 var _title_font: Font
@@ -188,11 +188,6 @@ func _ready() -> void:
 	chest.closed.connect(_on_chest_closed)
 	chest.kingdom_requested.connect(_on_chest_kingdom_requested)
 	layer.add_child(chest)
-	smith = GemSmith.new()
-	smith.process_mode = Node.PROCESS_MODE_ALWAYS
-	smith.account_path = account_path
-	smith.closed.connect(_on_smith_closed)
-	layer.add_child(smith)
 	blacksmith = Blacksmith.new()
 	blacksmith.process_mode = Node.PROCESS_MODE_ALWAYS
 	blacksmith.account_path = account_path
@@ -318,8 +313,6 @@ static func start_point(at := &"") -> Vector2i:
 	match at:
 		&"armory":
 			return LAYOUT.spawn_armory
-		&"gemsmith":
-			return LAYOUT.spawn_gemsmith
 		&"blacksmith":
 			return LAYOUT.spawn_blacksmith
 		&"kingdom_bank":
@@ -413,11 +406,15 @@ func _physics_process(_delta: float) -> void:
 	painter.watching = true
 	touch.interact_name = "" if spot.is_empty() or _menu_up() else "Use"
 	var use: bool = state.interact.pressed
+	if not use:
+		_use_armed = true
+	elif not _use_armed:
+		use = false
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
 		use_spot(spot.id)
-		if chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or (desk != null and desk.visible):
+		if chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or (desk != null and desk.visible):
 			return
 	if tour_active and not _menu_up():
 		_tour_check()
@@ -438,7 +435,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or smith.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open())
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open())
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -524,11 +521,6 @@ func use_spot(id: StringName) -> void:
 			if id == &"book":
 				chest.next_tab = GearChest.Tab.BOOK
 			chest.open(roster, CharactersScreen.courtyard_slot)
-		&"gemsmith":
-			get_tree().paused = true
-			touch.release_all()
-			touch.visible = false
-			smith.open(roster, CharactersScreen.courtyard_slot)
 		&"blacksmith":
 			get_tree().paused = true
 			touch.release_all()
@@ -790,17 +782,6 @@ func _on_descend(run: DungeonRun) -> void:
 	get_tree().paused = false
 	DungeonRun.current = run
 	get_tree().change_scene_to_file(DUNGEON)
-
-
-## Back from the Gemsmith: the character wears what is left of its gear.
-func _on_smith_closed() -> void:
-	get_tree().paused = false
-	bindings.poll()
-	touch.visible = touch.wants_visible()
-	character = smith.sheet
-	start(&"gemsmith")
-	check_quests()
-	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 ## Back from the Celestial Blacksmith: the character wears what is left of its
@@ -1248,8 +1229,6 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Gatekeeper"
 		&"armory":
 			return "Open the Armory"
-		&"gemsmith":
-			return "Visit the Gemsmith"
 		&"blacksmith":
 			return "Visit the Celestial Blacksmith"
 		&"kingdom_bank":

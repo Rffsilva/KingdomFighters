@@ -69,15 +69,6 @@ static func of_archetype(a: ArchetypeData, tip := "", side := 72) -> ItemTile:
 	return t
 
 
-## A tile showing gem `code` of `table`, `n` of them when given (>= 0).
-static func of_gem(table: GemTable, code: int, n := -1, tip := "", side := 72) -> ItemTile:
-	var t := ItemTile.new(side)
-	t.icon_view.set_gem(table, code)
-	t.icon_view.set_count(n)
-	t.tooltip_text = tip
-	return t
-
-
 ## A tile showing jewel `kind` (a ChestLoot.Jewel), `n` of them.
 static func of_jewel(kind: int, n := -1, tip := "", side := 72) -> ItemTile:
 	var t := ItemTile.new(side)

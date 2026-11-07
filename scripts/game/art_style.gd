@@ -94,14 +94,13 @@ extends Resource
 @export_group("Item icons")
 ## The frame of an item icon by rarity (Normal, Uncommon, Rare, Legendary).
 @export var rarity_colors: Array[Color] = [Color("6e6a78"), Color("5fa0d8"), Color("e8b84a"), Color("f08a2e")]
-## The tier pips under an icon, a gem in its socket, and the padlock of
+## The tier pips under an icon, and the padlock of
 ## gear that is locked.
 @export var tier_pip := Color("f6e3a8")
 ## Behind an icon: lighter than the ink, so dark gear still reads. The
 ## lighter lower half is the shelf the item sits on.
 @export var icon_back := Color("373040")
 @export var icon_shelf := Color("463e52")
-@export var gem_filled := Color("8fd3e8")
 @export var lock_color := Color("c9c2d0")
 
 @export_group("Effects")

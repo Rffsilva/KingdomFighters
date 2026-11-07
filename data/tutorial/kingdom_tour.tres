@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="KingdomTour" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="KingdomTour" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/kingdom_tour.gd" id="1_tour"]
 [ext_resource type="Script" path="res://scripts/game/tour_stop.gd" id="2_stop"]
@@ -8,7 +8,7 @@ script = ExtResource("2_stop")
 id = &"armory"
 spot = &"armory"
 title = "The Armory"
-intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear. Its Skills tab picks your 2 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor is also limited by your Carry Weight. Press {use} to look inside."
+intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear. Its Skills tab picks your 2 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor too heavy for your Carry Weight cannot be put on at all (a weight chip shows it). Press {use} to look inside."
 instruction = "Walk down to the well square: the Armory is the timber pavilion with the weapon rack on its west side."
 
 [sub_resource type="Resource" id="stop_13"]
@@ -27,20 +27,12 @@ title = "The Trainer"
 intro = "Fights give XP. When you have enough, you gain a level here, one at a time up to level 30. Each level gives 6 stat points to spend: levels give stats, and new Skills come from Skill quests. The Trainer can also take your points back and let you spend them again, for free. Press {use} to speak to him."
 instruction = "Walk to the Trainer's rack, in the training yard beside the pen's gate (east of the well)."
 
-[sub_resource type="Resource" id="stop_2"]
-script = ExtResource("2_stop")
-id = &"gemsmith"
-spot = &"gemsmith"
-title = "The Gemsmith"
-intro = "Armor and weapons give their own values, and attributes add more on top: a plain white piece has none, an Uncommon one has 1 and a Rare one has 2, and they are what make two pieces of the same kind differ. The Gemsmith will craft gear later; for now he shows what your pieces carry. Press {use} to take a look."
-instruction = "Follow the path south-west to the crafting quarter: the Gemsmith's counter stands by the forge."
-
 [sub_resource type="Resource" id="stop_3"]
 script = ExtResource("2_stop")
 id = &"blacksmith"
 spot = &"blacksmith"
 title = "The Celestial Blacksmith"
-intro = "The Blacksmith Upgrades a piece with jewels from +1 up to +12, and each level Increases everything the piece gives by 5%. It gets risky: from +6 a failure can drop the level, and from +10 a failure destroys the piece, so do not risk what you cannot lose. His Merge tab turns 3 equal pieces into 1 of the next rarity. Press {use} to look."
+intro = "The Blacksmith Upgrades a piece with jewels from +1 up to +12, and each level Increases everything the piece gives by 5%. It gets risky: from +6 a failure can drop the level, and from +10 a failure destroys the piece, so do not risk what you cannot lose. His Attributes tab spends two more jewels: Upgrade adds an attribute and raises a piece's rarity by one, Shuffle rerolls one attribute you pick. Press {use} to look."
 instruction = "Walk to the Celestial Blacksmith's counter, on the other side of the forge (west)."
 
 [sub_resource type="Resource" id="stop_4"]
@@ -64,7 +56,7 @@ script = ExtResource("2_stop")
 id = &"wardrobe"
 spot = &"wardrobe"
 title = "The Wardrobe"
-intro = "Your family has 3 character slots, and the Wardrobe is where you pick which one you play, make a new fighter or change a look or name. A new fighter picks an archetype (a starting style) and starting weapons. Only the look and the name can change later: your levels, stats and Skills are earned."
+intro = "Your family has 5 character slots, and the Wardrobe is where you pick which one you play, make a new fighter or change a look or name. A new fighter picks an archetype (a starting style) and starting weapons. Only the look and the name can change later: your levels, stats and Skills are earned."
 instruction = "Walk to the Wardrobe, the tall cabinet with the mirror against the keep's wall, right of the Duel Pit gate."
 
 [sub_resource type="Resource" id="stop_11"]
@@ -88,7 +80,7 @@ script = ExtResource("2_stop")
 id = &"open_world"
 spot = &"open_world"
 title = "The Open World gate"
-intro = "This big gate in the castle's south wall is where the road out into the world will start: the Open World, a mode that is coming soon. For now its portcullis stays shut. When it opens, this is where you will set out."
+intro = "This big gate in the castle's south wall opens onto the Open World, once you reach level 3 or bring home your first loot. Press {use} and then Go: you walk out into the goblin lands, levels 1 to 5, with no timer. Banners mark camps of sleeping soldiers; step close to wake one, win, and open its chest with Interact. Patrols walk between camps and hunt you if they spot you. At the outpost the Quartermaster refills Health, Mana and Stamina for gold, the board pays for jobs, and four beaten field bosses open the Hoard Gate to Skrabba. If you fall you wake at the outpost and lose the chests you did not open. A party of up to 4 can go out together online."
 instruction = "Follow the road south from the well square to the big gate in the castle's south wall."
 
 [sub_resource type="Resource" id="stop_7"]
@@ -96,7 +88,7 @@ script = ExtResource("2_stop")
 id = &"herald"
 spot = &"online"
 title = "The Herald"
-intro = "The Herald takes your character online, to a server's castle where friends share the courtyard, and back to your own castle. Online, walk to the Gatekeeper together: up to 4 of you can go down a dungeon as a party, each with your own chest and XP. In a party every player has a color: it rings your chest and your teammates' names and minimap dots, and the corner of the screen tells you yours. Press {use} to talk to him."
+intro = "The Herald takes your character online, to a server's castle where friends share the courtyard, and back to your own castle. Online, walk to the Gatekeeper together: up to 4 of you can go down a dungeon, or out into the Open World, as a party, each with your own chest and XP. In a party every player has a color: it rings your chest and your teammates' names and minimap dots, and the corner of the screen tells you yours. Press {use} to talk to him."
 instruction = "Walk through the Online gate in the keep's wall (far left) to the Herald."
 
 [sub_resource type="Resource" id="stop_8"]
@@ -120,9 +112,9 @@ script = ExtResource("2_stop")
 id = &"dungeon"
 spot = &"gatekeeper"
 title = "The Dungeon"
-intro = "A dungeon is a maze of rooms full of sleeping monsters of one race, ending at a chest. The Gatekeeper picks the dungeon, its floor (3 floors, ending with an Elite, a Fighter and the boss) and the monsters' level; a recommended level is shown, and a higher monster level pays more. Kills give XP, and at the end you break your own chest with {use}: its gear, gems and jewels land in your Armory. Beat a floor to open the next, and a dungeon's boss to open the next dungeon."
+intro = "A dungeon is a maze of rooms full of sleeping monsters of one race, ending at a chest. The Gatekeeper picks the dungeon, its floor (3 floors, ending with an Elite, a Fighter and the boss) and the monsters' level; a recommended level is shown, and a higher monster level pays more. Kills give XP, and at the end you break your own chest with {use}: its gear and jewels land in your Armory. Only bosses drop Legendary and unique pieces. Beat a floor to open the next, and a dungeon's boss to open the next dungeon."
 instruction = "Walk through the Dungeon gate in the keep's wall (right, green lights) to the Gatekeeper's lectern in the gate hall."
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_2"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
