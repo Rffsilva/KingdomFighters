@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"brimstone_veil"
+unique_id = &"brimstone_veil"
+rarity = 3
+art_id = &"hierophant_chest"
+display_name = "Lady Brimstone's Veil"
+slot = 2
+armor_type = 4
+requirement = 90
+tier = 3
+health_percent = 18
+weight = 10
+scaling = 25

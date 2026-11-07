@@ -37,6 +37,11 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 23 | Knell (Barrowfields field boss) | **Knell's Tolling Gauntlets** | Gloves | **Death Knell.** A kill by you tolls: every enemy within 260 px of the fallen is slowed. | Crusader |
 | 24 | Sir Marrow-and-Wren (Barrowfields field boss) | **Marrow's Plume** | Helm | **Plume.** Each Combo or Unique hit on a different enemy than your last adds a plume worth 4% more damage (5 at most); the same enemy twice drops them. | Gladiator |
 | 25 | Bone Cartographer (Barrowfields field boss) | **Cartographer's Inked Vestments** | Chest | **Ink Burn.** Your Unique sets every enemy within 160 px of the target burning. | Druid |
+| 26 | Gor'Thak, the Red Maw (Open World god) | **Red Maw Gauntlets** | Gloves | **Line Breaker.** Your melee hit on a guard breaks it: a block lets 60% of the hit through, cannot be raised again for 0.8 s and gives no counter; a boss's shield wall takes the hit whole. It rests 5 s. Nothing is moved. | Monk |
+| 27 | Cinderwick the Contractor (Ember Marches field boss) | **Cinderwick's Ledger** | Gloves | **Brand.** Your Combo hits burn the target; a Special that hits a burning enemy deals 60% more. | Wizard |
+| 28 | Lady Brimstone (Ember Marches field boss) | **Lady Brimstone's Veil** | Chest | **Molten Skin.** Whoever hits you in melee catches fire and takes 20% of their own hit back. | Cleric |
+| 29 | the Ashen Magistrate (Ember Marches field boss) | **Magistrate's Ashen Helm** | Helm | **Verdict.** Combo and Unique hits on an enemy under 30% Health deal 60% more. | Crusader |
+| 30 | Forgeborn Axel (Ember Marches field boss) | **Axel's Reforged Greaves** | Pants | **Reforge.** Each Combo or Unique hit hardens your arm (5 stacks), each adding 6% of the hit; a hit you take breaks them. | Gladiator |
 
 ### The overlap, plainly
 
@@ -126,7 +131,7 @@ Every archetype has at least one unique built for it, and all four stats appear 
 | Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll, Veil of the Hollow Queen | 3 |
 | Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
 | Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07), Cartographer's Inked Vestments | 3 |
-| Monk (Dex + Spirit) | Drakeheel Greaves, Gloves of the Ash Contract (Zul'Vahar, Open World god, 2026-11-07), Ulgrim's Cairn Gauntlets (Ulgrim, 2026-11-07) | 3 |
+| Monk (Dex + Spirit) | Drakeheel Greaves, Gloves of the Ash Contract (Zul'Vahar, Open World god, 2026-11-07), Red Maw Gauntlets (Gor'Thak, Open World god, 2026-11-07), Ulgrim's Cairn Gauntlets (Ulgrim, 2026-11-07) | 4 |
 
 Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intelligence 7, Dexterity 7, Spirit 7. Slots: 3 helms, 3 gloves, 3 chests, 3 pants, 3 weapons and 3 off hands. Any archetype can wear any piece it meets the requirement for, so the Druid and Monk (one each) can also take a parent's unique; if the next batch grows, they come first.
 

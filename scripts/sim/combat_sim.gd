@@ -1194,6 +1194,10 @@ func _resolve_hits() -> void:
 			# A guarding action (a boss's shield wall) takes a cut of the damage,
 			# keeps going, never flinches. Seen and heard as a block.
 			var cut: int = t.action.guard_cut_percent
+			if r.melee and _line_break_ready(f, t):
+				# Line Breaker: the hit goes through a shield wall whole.
+				cut = 0
+				_line_broken(f, r.attacker, t)
 			var through := after_defense_milli(r.damage_milli, t) * (100 - cut) / 100
 			if through > 0:
 				_take_damage(t, through, true)
@@ -1218,6 +1222,17 @@ func _resolve_hits() -> void:
 			t.guard_cancel_ticks = block.guard_cancel_frames
 			if flinches:
 				_push(t, r.facing, a)
+			if r.melee and _line_break_ready(f, t):
+				# Line Breaker: part of the hit comes through, the block stays broken for a moment (no guard to
+				# come back to, no counter), and the guard cannot be raised until the stun is over.
+				_line_broken(f, r.attacker, t)
+				var chip := after_defense_milli(r.damage_milli, t) * Uniques.value(f.stats, Uniques.LINE_BREAK, 0) / 100
+				if chip > 0:
+					_take_damage(t, chip, true)
+				t.stun_ticks += Uniques.value(f.stats, Uniques.LINE_BREAK, 1) * TICKS_PER_SECOND / 10
+				t.block_resume = null
+				t.guard_cancel_ticks = 0
+				_check_ko(t, r.target)
 			var blocked := _event(r)
 			blocked["defense"] = block.id if block else &""
 			events.append(blocked)
@@ -1385,6 +1400,10 @@ func _resolve_hits() -> void:
 			_barrow_uniques(f, r.attacker, t, a)
 		if f.unique_mask & Uniques.bit(Uniques.COLLECT) and hostile(f, t) and t.health_milli > 0 and not a.is_special:
 			_collect(f, r.attacker, t, a)
+		if f.unique_mask & DEMON_FIELD_UNIQUES and hostile(f, t) and t.health_milli > 0:
+			_demon_field_uniques(f, r.attacker, t, a)
+		if t.unique_mask & DEMON_FIELD_UNIQUES and hostile(f, t):
+			_demon_field_wearer_hit(f, t, a, r.melee)
 		if f.unique_mask & Uniques.bit(Uniques.CAIRN) and hostile(f, t):
 			_cairn_on_hit(f, r.attacker, t, a)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
@@ -1503,6 +1522,44 @@ const ASH_CLOUD: ActionData = preload("res://data/uniques/ash_cloud.tres")
 ## Aurelion's Skyfall: the first Combo or Unique hit within the window a Dodge opened lands as a dive: a ring of
 ## `value 2` px round the target for `value 1` percent of the hit (a boss takes the ring's damage but is never moved,
 ## nothing here moves anyone), then the dive rests `value 3` seconds.
+const DEMON_FIELD_UNIQUES := (1 << 30) | (1 << 31) | (1 << 32) | (1 << 33)
+
+
+## The four Ember Marches field bosses' uniques, after a hit of the wearer `f` on `t` with `a` (docs/design/boss-uniques.md).
+## Cinderwick's Brand: a Combo hit burns; a Special that hits a burning enemy deals more. The Ashen Magistrate's Verdict:
+## Combo and Unique hits on an enemy low on Health deal more. Forgeborn Axel's Reforge: each Combo or Unique hit hardens
+## the weapon (stacks, up to a cap) and adds a share of the hit per stack; a hit taken breaks it.
+func _demon_field_uniques(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	var w := weapon_of(f)
+	var combo := not a.is_special and a != w.unique
+	var extra := 0
+	if f.unique_mask & Uniques.bit(Uniques.BRAND):
+		if combo:
+			apply_status(t, BURNING)
+		elif a.is_special and t.status_effect != null and t.status_effect.id == &"burning" and t.status_ticks > 0:
+			extra += hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.BRAND, 0) / 100
+	if f.unique_mask & Uniques.bit(Uniques.VERDICT) and not a.is_special \
+			and t.health_milli * 100 < t.max_health() * 1000 * Uniques.value(f.stats, Uniques.VERDICT, 0):
+		extra += hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.VERDICT, 1) / 100
+	if f.unique_mask & Uniques.bit(Uniques.REFORGE) and not a.is_special:
+		f.reforge_stacks = mini(Uniques.value(f.stats, Uniques.REFORGE, 0), f.reforge_stacks + 1)
+		extra += hit_damage_milli(f, a, true) * f.reforge_stacks * Uniques.value(f.stats, Uniques.REFORGE, 1) / 100
+	if extra > 0:
+		_take_damage(t, after_defense_milli(extra, t))
+		_check_ko(t, fighters.find(t))
+		events.append({"type": "demon_unique", "attacker": index, "pos": t.pos})
+
+
+## The wearer `t` was hit by `f`: Lady Brimstone's Molten Skin scorches a melee attacker; Reforge breaks.
+func _demon_field_wearer_hit(f: FighterState, t: FighterState, a: ActionData, melee: bool) -> void:
+	if t.unique_mask & Uniques.bit(Uniques.REFORGE):
+		t.reforge_stacks = 0
+	if t.unique_mask & Uniques.bit(Uniques.MOLTEN) and melee and f != t and f.status != FighterState.Status.KO:
+		apply_status(f, BURNING)
+		_take_damage(f, hit_damage_milli(f, a, true) * Uniques.value(t.stats, Uniques.MOLTEN, 0) / 100)
+		_check_ko(f, fighters.find(f))
+
+
 ## Zul'Vahar's Contract of Ash: every few Combo or Unique hits the debt falls due, the hit lands again as ash on the
 ## target and the wearer mends a share of their Health. A boss takes the damage and is never moved.
 func _collect(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
@@ -1659,6 +1716,17 @@ func _cairn_on_hit(f: FighterState, index: int, t: FighterState, a: ActionData) 
 		return
 	f.cairn_stones += 1
 	f.cairn_ticks = Uniques.value(f.stats, Uniques.CAIRN, 2) * TICKS_PER_SECOND
+
+
+## Gor'Thak's Line Breaker: the wearer's melee hit on a guard (a block, or a boss's shield wall) breaks it, once
+## every `value 2` seconds. Nothing here moves the defender; a boss with a shield wall takes the hit whole.
+func _line_break_ready(f: FighterState, t: FighterState) -> bool:
+	return f.unique_mask & Uniques.bit(Uniques.LINE_BREAK) != 0 and f.breaker_rest_ticks <= 0 and hostile(f, t) and f != t
+
+
+func _line_broken(f: FighterState, index: int, t: FighterState) -> void:
+	f.breaker_rest_ticks = Uniques.value(f.stats, Uniques.LINE_BREAK, 2) * TICKS_PER_SECOND
+	events.append({"type": "line_break", "attacker": index, "pos": t.pos})
 
 
 ## Forgelord's Hammer and Warden's Chainhook, after a hit of the wearer `f` on `t` with `a`.
@@ -1945,6 +2013,10 @@ func _apply_uniques() -> void:
 			f.dive_rest_ticks -= 1
 		if f.veil_rest_ticks > 0:
 			f.veil_rest_ticks -= 1
+
+
+		if f.breaker_rest_ticks > 0:
+			f.breaker_rest_ticks -= 1
 		if f.unique_mask & Uniques.bit(Uniques.STAND_GROUND):
 			f.still_ticks = mini(f.still_ticks + 1, 6000) if f.status == FighterState.Status.FREE and f.pos == f.still_pos else 0
 			f.still_pos = f.pos
