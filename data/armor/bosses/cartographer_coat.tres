@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"cartographer_coat"
+art_id = &"cartographer_coat"
+display_name = "Cartographer's Coat"
+slot = 2
+rarity = 0
+soldier_gear = true
+defense = 1
+weight = 1

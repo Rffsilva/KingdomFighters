@@ -1067,6 +1067,11 @@ def _glove_job(name):
 def jobs(names):
     return [(_job, (n,)) for n in names if n in WEAPONS] + [(_glove_job, (n,)) for n in names if n in GLOVES]
 
+# The Barrowfields bosses' weapons (barrow_boss_weapons.py).
+import barrow_boss_weapons  # noqa: E402
+
+WEAPONS.update(barrow_boss_weapons.WEAPONS)
+
 # The orcs' field bosses' and Gor'Thak's weapons (orc_boss_weapons.py).
 import orc_boss_weapons  # noqa: E402
 
@@ -1076,3 +1081,8 @@ WEAPONS.update(orc_boss_weapons.WEAPONS)
 import troll_boss_weapons  # noqa: E402
 
 WEAPONS.update(troll_boss_weapons.WEAPONS)
+
+# The Ember Marches' bosses and god (ember_boss_weapons.py).
+import ember_boss_weapons  # noqa: E402
+
+WEAPONS.update(ember_boss_weapons.WEAPONS)

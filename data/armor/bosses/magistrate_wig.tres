@@ -5,7 +5,6 @@
 [resource]
 script = ExtResource("1_script")
 id = &"magistrate_wig"
-art_id = &"malphas_helm"
 display_name = "Burning Wig"
 slot = 0
 rarity = 0
