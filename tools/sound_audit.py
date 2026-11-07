@@ -10,6 +10,7 @@ effects and minor, low-registered music; these numbers find what isn't.
   python3 tools/sound_audit.py recipes             how much of each recipe is chip voices
   python3 tools/sound_audit.py diff before.json after.json
   python3 tools/sound_audit.py check               exits 1 when an impact sound is flagged
+  python3 tools/sound_audit.py speaker [--all]     what a small speaker (nothing under 180 Hz) loses of each sound and track
   python3 tools/sound_audit.py audition out.mp3 --names hit_blunt_*,ko [--bank a.bank --bank b.bank]
                                                     a file to listen to (A then B per sound)
 
@@ -406,9 +407,56 @@ def diff(a_path, b_path):
             " ".join(ra["flags"]) or "-", " ".join(rb["flags"]) or "-"))
 
 
+# --- The small speaker check (mastering pass, 2026-11-07) ---
+## A phone or laptop speaker plays little under about 180 Hz and rolls off over 10 kHz. Each sound or track is
+## filtered like that and its loudness compared with the full sound: an impact that loses more than
+## SPEAKER_IMPACT_MAX_LOSS dB, or a track that loses more than SPEAKER_MUSIC_MAX_LOSS dB, has its weight in the
+## sub only, where those speakers never play it.
+SPEAKER_LOW_HZ, SPEAKER_HIGH_HZ = 180.0, 10000.0
+SPEAKER_IMPACT_MAX_LOSS = 9.0
+SPEAKER_MUSIC_MAX_LOSS = 9.0
+
+
+def small_speaker(x, rate):
+    spec = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1.0 / rate)
+    gain = 1.0 / np.sqrt(1.0 + (SPEAKER_LOW_HZ / np.maximum(f, 1e-3)) ** 4) / np.sqrt(1.0 + (f / SPEAKER_HIGH_HZ) ** 4)
+    return np.fft.irfft(spec * gain, len(x))
+
+
+def _rms_db(x):
+    return 20 * np.log10(max(float(np.sqrt(np.mean(np.asarray(x) ** 2))), 1e-9))
+
+
+def speaker_rows():
+    rows = []
+    sounds, rate = read_bank()
+    for name, x in sounds.items():
+        loss = _rms_db(x) - _rms_db(small_speaker(x, rate))
+        rows.append({"name": name, "kind": "sfx", "loss": round(loss, 1),
+                     "flag": is_impact(name) and loss > SPEAKER_IMPACT_MAX_LOSS})
+    for fn in sorted(os.listdir(MUSIC_DIR)):
+        if fn.endswith(".ogg"):
+            x, rate = _decode(os.path.join(MUSIC_DIR, fn))
+            loss = _rms_db(x) - _rms_db(small_speaker(x, rate))
+            rows.append({"name": fn[:-4], "kind": "music", "loss": round(loss, 1), "flag": loss > SPEAKER_MUSIC_MAX_LOSS})
+    return rows
+
+
+def print_speaker(rows, everything):
+    print("%-30s %-6s %s" % ("name", "kind", "dB lost on a small speaker"))
+    for r in sorted(rows, key=lambda r: -r["loss"]):
+        if everything or r["flag"]:
+            print("%-30s %-6s %5.1f%s" % (r["name"], r["kind"], r["loss"], "  SMALL" if r["flag"] else ""))
+    sfx = [r["loss"] for r in rows if r["kind"] == "sfx"]
+    music = [r["loss"] for r in rows if r["kind"] == "music"]
+    print("sfx median loss %.1f dB, music median loss %.1f dB; flagged: %d" % (
+        float(np.median(sfx)), float(np.median(music)) if music else 0.0, sum(1 for r in rows if r["flag"])))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition"])
+    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition", "speaker"])
     ap.add_argument("files", nargs="*")
     ap.add_argument("--json")
     ap.add_argument("--all", action="store_true", help="list unflagged sounds too")
@@ -421,6 +469,13 @@ def main():
     if args.what == "diff":
         diff(*args.files)
         return
+    if args.what == "speaker":
+        rows = speaker_rows()
+        print_speaker(rows, args.all)
+        if args.json:
+            with open(args.json, "w") as f:
+                json.dump(rows, f, indent=1)
+        sys.exit(1 if any(r["flag"] for r in rows) else 0)
     if args.what == "recipes":
         rows = recipe_rows()
         print_recipes(rows)

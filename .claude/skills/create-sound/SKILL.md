@@ -16,6 +16,13 @@ Read [sound-bible](../sound-bible/SKILL.md) first: the direction and the rules e
 6. **Play it**: from data through `SoundMap` (an element, shape or `hit_overrides` / `status_sounds` entry in `data/audio/sound_map.tres`), from a sim event in `SoundDirector._event_cues`, or from a scene with `SoundPlayer.sfx(&"name", volume)`. Never from `scripts/sim/`. Levels per group are `SoundDirector`'s constants; don't stack a level in the recipe.
 7. **Test and gallery**: `tests/test_sound.gd` (elements, shapes, races, levels) covers category sounds; a name a scene plays must exist in the bank (`grep` it, the bank has no fallback). The Settings Sound gallery lists every bank sound by itself.
 
+## A sound for a system, a warning or a world one-shot
+Systems and warnings live in `tools/audio/sfx_world.py` (built from `dark.py` and the element layers, level with `dk.level`; a reward ends on a bare third or a toll, never a major fanfare; nothing rises in pitch: the audit flags CHEERY). Hook it:
+- a **system** (an NPC counter, a reward, a pickup): `SoundPlayer.sfx(&"name")` where it happens (`test_scenes_play_only_bank_sounds` finds a name that is not in the bank; a name picked at run time, like a sting by rarity, needs its own test line);
+- a **warning for a boss mechanic**: a row in `WorldCues.EVENTS` (the runner's event type) or `WorldCues.STRIKES` (a god strike kind: the sim sends `strike_warn` when a blow is called) with the sound, volume and pitch; a long wind-up reuses `windup_s/m/l`, a new family gets a `cue_*` in `sfx_world.cue()`. `test_sound` fails for a god strike kind that has no row;
+- a **one-shot of something drawn** (`amb_*`): `AmbienceEmitters.add(pos_px, &"amb_x", every_ticks, volume)` from the scene that draws the thing, or `add_anywhere` for a drip. They are quiet by themselves (-20 to -26 dB) and fade with distance;
+- an **ambience bed**: a branch in `tools/audio/ambience.py` `bed()` and its name in `BEDS` and `SoundPlayer.BEDS`; keep every slow movement a whole number of cycles per loop (`_cyc`) and every filter on the tiled loop (`_filter`), then `python3 tools/gen_audio.py --ambience <name>`; it plays from the scene's `_ready` with `SoundPlayer.ambience(SoundPlayer.bed_for(id, theme))`.
+
 ## A cry for a race
 `voice()` / `_beast_voice()` in `sfx_lib.py` (pain and death), the race in `voiced_races` (`data/audio/sound_map.tres`); `test_sound` fails until it exists. Throats are formant-filtered noise with a low fundamental, never a pulse wave; a bigger body is pitched down by `SoundMap.voice_pitch`.
 

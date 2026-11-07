@@ -23,6 +23,9 @@ const PIECE_TILE := 84
 const JEWEL_TILE := 72
 const PIECE_COLUMNS := 8
 
+## The sting of the best piece's rarity plays as the summary opens (sting_normal ... sting_unique).
+const STING_NAMES: Array[StringName] = [&"sting_normal", &"sting_uncommon", &"sting_rare", &"sting_unique"]
+
 var _column: VBoxContainer
 var _title: Label
 var _focus: Label
@@ -108,6 +111,14 @@ func ask(account: AccountChest) -> void:
 
 ## What the run brought. `result` is AccountChest.receive's answer; `xp` the
 ## run's XP for this player and `levels` the levels it gave; `note` a line under the tiles.
+## The sting for a run's loot: by the rarest piece of gear in it (only gold and jewels: the plainest).
+static func sting_for(loot: ChestLoot) -> StringName:
+	var best := 0
+	for piece in loot.gear:
+		best = maxi(best, piece.rarity)
+	return STING_NAMES[clampi(best, 0, STING_NAMES.size() - 1)]
+
+
 func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note := "", lesson := "", wearer: CharacterSheet = null) -> void:
 	_clear()
 	_title.text = "Loot from your run"

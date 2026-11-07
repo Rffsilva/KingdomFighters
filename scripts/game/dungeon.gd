@@ -62,6 +62,7 @@ var reveal: ChestReveal
 var account: AccountChest
 var view: ArenaView
 var painter: DungeonPainter
+var _emitters := AmbienceEmitters.new(5)
 var bindings := InputBindings.new()
 var touch: TouchControls
 var menu: CourtyardMenu
@@ -131,6 +132,7 @@ func _ready() -> void:
 		_go_up.call_deferred()
 		return
 	SoundPlayer.music(_theme_track())
+	SoundPlayer.ambience(SoundPlayer.bed_for(run.theme.id))
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.tips.enabled = true
@@ -211,6 +213,7 @@ func build() -> void:
 		view.party_names.assign(run.online.seat_names)
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
+	_setup_ambience()
 	view.center_on(sim.fighters[me].pos)
 	touch.sim = sim
 	view.clear_popups()
@@ -228,10 +231,22 @@ func _save_super_tally() -> void:
 		roster.save()
 
 
+## Small sounds of what is drawn: the torches crackle, the damp themes drip (AmbienceEmitters).
+func _setup_ambience() -> void:
+	if painter.dressing != null:
+		for item in painter.dressing.wall_items:
+			if item.prop.kind == &"torch":
+				_emitters.add(Vector2(item.pos), &"amb_torch", 220, 1.0)
+	if run.theme.id in [&"crypt", &"graveyard", &"troll_caverns"]:
+		_emitters.add_anywhere(&"amb_drip", 480, 0.8)
+
+
 func _physics_process(_delta: float) -> void:
 	_quest.update(character, account)
 	var started := Time.get_ticks_usec()
 	_tick()
+	if sim != null and not get_tree().paused:
+		_emitters.play(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
 	if perf != null:
 		perf.record(Time.get_ticks_usec() - started)
 
@@ -259,6 +274,7 @@ func _tick() -> void:
 	else:
 		runner.step()
 		sim.step([bindings.sim_input(state)] as Array[SimInput])
+		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		_note_mastery(sim.events)
 	minimap.explore(_player_tile())
@@ -298,6 +314,7 @@ func _online_tick(state: Dictionary) -> bool:
 	if online.desynced() and outcome == "":
 		_finish("lost")
 	if advanced:
+		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		_note_mastery(sim.events)
 		if sim.tick % REPORT_TICKS == 0:

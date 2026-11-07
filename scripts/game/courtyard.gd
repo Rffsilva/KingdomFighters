@@ -14,6 +14,7 @@ extends Node2D
 ## Esc (or the gamepad's Start, or the touch Menu button) opens the menu
 ## (courtyard_menu.gd): Resume, Character, Settings and Back to Kingdom.
 
+const ChestReveal := preload("res://scripts/game/chest_reveal.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
@@ -97,6 +98,10 @@ var _loot_queue: Array[Dictionary] = []
 var blacksmith: Blacksmith
 var helper: Helper
 var weapon_master: WeaponMaster
+## Small sounds of what is drawn: the forge.
+var _emitters := AmbienceEmitters.new(11)
+## The Skill book's new-entry count last heard, so a Skill learned plays its sound once.
+var _book_new_heard := 0
 var timeline: TimelineManager
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels wait (mouse and touch).
@@ -149,6 +154,8 @@ var _title_font: Font
 
 func _ready() -> void:
 	SoundPlayer.music(&"courtyard")
+	SoundPlayer.ambience(&"courtyard")
+	_emitters.add(Vector2(LAYOUT.forge.get_center()), &"amb_forge", 240, 1.0)
 	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
 	TouchControls.fit_screen(get_tree().root)
 	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
@@ -201,7 +208,9 @@ func _ready() -> void:
 	layer.add_child(kingdom_bank)
 	weapon_master = WeaponMaster.new()
 	weapon_master.closed.connect(_on_weapon_master_closed)
-	weapon_master.changed.connect(func(): roster.save())
+	weapon_master.changed.connect(func():
+		roster.save()
+		SoundPlayer.sfx(&"weapon_equip"))
 	layer.add_child(weapon_master)
 	timeline = TimelineManager.new()
 	timeline.closed.connect(_on_timeline_closed)
@@ -237,7 +246,7 @@ func _ready() -> void:
 	gate.descend.connect(_on_descend)
 	gate.loadout_fixed.connect(roster.save)
 	layer.add_child(gate)
-	loot_summary = preload("res://scripts/game/chest_reveal.gd").new()
+	loot_summary = ChestReveal.new()
 	loot_summary.closed.connect(_on_loot_summary_closed)
 	var summary_layer := CanvasLayer.new()
 	summary_layer.layer = 20
@@ -403,6 +412,7 @@ func _physics_process(_delta: float) -> void:
 	_quest_ticks += 1
 	if _quest_ticks >= QUEST_CHECK_TICKS:
 		check_quests()
+	_emitters.play(Vector2(feet()), sim.tick)
 	view.show_hud = in_pen
 	trainer_button.visible = level_up_waiting() and not _menu_up() and not tour_active
 	var yard := LAYOUT.yard_at(feet())
@@ -526,6 +536,7 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			if id == &"book":
+				SoundPlayer.sfx(&"book_open")
 				chest.next_tab = GearChest.Tab.BOOK
 			chest.open(roster, CharactersScreen.courtyard_slot)
 		&"blacksmith":
@@ -896,6 +907,9 @@ func _show_next_loot() -> void:
 	get_tree().paused = pause_in_menu
 	if not entry.loot.gear.is_empty() or entry.loot.gold > 0:
 		SoundPlayer.sfx(&"chest_open")
+		# The sting for the best piece comes in just after the chest cracks.
+		var sting: StringName = ChestReveal.sting_for(entry.loot)
+		get_tree().create_timer(0.35, true).timeout.connect(func(): SoundPlayer.sfx(sting))
 	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note, entry.get("lesson", ""), character)
 
 
@@ -953,13 +967,17 @@ func check_quests() -> void:
 	if not done.is_empty():
 		AccountStore.save(account, account_path)
 		roster.save()
-		SoundPlayer.sfx(&"jingle_levelup")
+		SoundPlayer.sfx(&"quest_done")
 		_say(QuestBook.summary(done))
 	var lines := QuestBook.tracker_lines(character, ctx)
 	_quest_title = lines[0]
 	_quest_lines = lines[1]
 	_skill_line = SkillQuests.tracker_line(character)
-	if int(character.quest_flags.get(SkillQuests.BOOK_NEW, 0)) > 0:
+	var book_new := int(character.quest_flags.get(SkillQuests.BOOK_NEW, 0))
+	if book_new > _book_new_heard:
+		SoundPlayer.sfx(&"skill_learned")
+	_book_new_heard = book_new
+	if book_new > 0:
 		var book_tip := Tips.take(&"skill_book")
 		if book_tip != "":
 			_say(book_tip)

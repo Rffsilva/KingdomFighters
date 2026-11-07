@@ -9,6 +9,7 @@ const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
 const MAP: SoundMap = preload("res://data/audio/sound_map.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const ChestReveal := preload("res://scripts/game/chest_reveal.gd")
 
 var _failures: Array[String] = []
 var _current := ""
@@ -39,6 +40,12 @@ func _init() -> void:
 		test_director_ignores_a_replayed_tick,
 		test_telegraphed_moves_wind_up,
 		test_boss_music_hooks_name_tracks,
+		test_silent_systems_have_sounds,
+		test_world_cues,
+		test_ambience,
+		test_director_variety_and_chest_thud,
+		test_tombstone_sounds,
+		test_back_and_start_play,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -61,7 +68,7 @@ func _check(condition: bool, message: String) -> void:
 func test_bank_has_the_sounds() -> void:
 	var names := _bank.names()
 	_check(names.size() >= 150, "the bank has its sounds (%d)" % names.size())
-	_check(_bank.mix_rate == 22050, "sample rate")
+	_check(_bank.mix_rate == 32000, "sample rate")
 	var bytes := 0
 	for n in names:
 		var stream := _bank.stream(n)
@@ -69,8 +76,9 @@ func test_bank_has_the_sounds() -> void:
 		_check(stream.data.size() > 100, "%s isn't empty" % n)
 		_check(stream.get_length() < 3.5, "%s is short enough (%.2f s)" % [n, stream.get_length()])
 		_check(stream.format == AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit" % n)
-	# 5 MB since the dark rebuild (2026-11-07): rooms and resonators ring longer than chip blips.
-	_check(bytes < 5 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
+	# 5 MB since the dark rebuild (2026-11-07): rooms and resonators ring longer than chip blips; 9 MB at 32 kHz
+	# with the sounds of the systems that were silent (the mastering pass, 2026-11-07).
+	_check(bytes < 9 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
 	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "gate_open", "chest_open", "parry_perfect", "deflect"]:
 		_check(_bank.has(n), "%s exists" % n)
 
@@ -475,3 +483,172 @@ func test_boss_music_hooks_name_tracks() -> void:
 		_check(SoundPlayer.boss_track(id) != &"boss", "%s has a theme" % id)
 		_check(ResourceLoader.exists("res://audio/music/boss_%s.ogg" % id), "%s's theme exists" % id)
 	_check(SoundPlayer.boss_track(&"grunt") == &"boss", "a unit without a theme plays the boss track")
+
+
+## The systems that were silent (2026-11-07) have sounds, and the names scenes pick at run time exist.
+func test_silent_systems_have_sounds() -> void:
+	for n in ["sting_normal", "sting_uncommon", "sting_rare", "sting_unique", "quest_done", "skill_learned", "weapon_equip",
+			"book_open", "book_page", "quartermaster", "bounty_take", "bounty_paid", "jewel_shuffle", "tombstone_fall",
+			"tombstone_hit", "tombstone_revive", "hit_taken", "ui_back", "ui_start"]:
+		_check(_bank.has(n), "%s is in the bank" % n)
+	for sting in ChestReveal.STING_NAMES:
+		_check(_bank.has(sting), "%s is in the bank" % sting)
+	# The sting follows the rarest piece of gear.
+	var loot := ChestLoot.new()
+	_check(ChestReveal.sting_for(loot) == &"sting_normal", "no gear: the plainest sting")
+	for rarity in 4:
+		var piece := LootItem.new()
+		piece.rarity = rarity
+		loot.gear = [piece]
+		_check(ChestReveal.sting_for(loot) == ChestReveal.STING_NAMES[rarity], "rarity %d gets its sting" % rarity)
+	# The sound names tables name real sounds, and the unique's is the longest and loudest of the four.
+	_check(_bank.stream(&"sting_unique").get_length() > _bank.stream(&"sting_rare").get_length(), "the unique sting is the longest")
+	_check(_bank.stream(&"sting_unique").get_length() > _bank.stream(&"sting_normal").get_length() * 2.0, "and much longer than the plainest")
+
+
+## The boss mechanics' warnings: every table entry is a bank sound, every strike kind a god fight can call has
+## one, a far warning is quieter, and the god fight reports a blow as it is called.
+func test_world_cues() -> void:
+	for type in WorldCues.EVENTS:
+		_check(_bank.has(WorldCues.EVENTS[type][0]), "event %s plays %s" % [type, WorldCues.EVENTS[type][0]])
+	for kind in WorldCues.STRIKES:
+		_check(_bank.has(WorldCues.STRIKES[kind][0]), "strike %s plays %s" % [kind, WorldCues.STRIKES[kind][0]])
+	var re := RegEx.create_from_string("strikes\\.append\\(\\{\"kind\": &\"([a-z_]+)\"")
+	var found := 0
+	for file in DirAccess.get_files_at("res://scripts/sim"):
+		if file.ends_with("_fight.gd"):
+			for m in re.search_all(FileAccess.get_file_as_string("res://scripts/sim/" + file)):
+				found += 1
+				_check(WorldCues.STRIKES.has(StringName(m.get_string(1))), "%s: strike kind %s has a warning" % [file, m.get_string(1)])
+	_check(found >= 12, "the strike kinds were found (%d)" % found)
+	# The mechanics named in the todo each have a cue.
+	for type in [&"burrow_start", &"plate", &"charge_aim", &"fire_out"]:
+		_check(WorldCues.EVENTS.has(type), "%s has a warning" % type)
+	var near := WorldCues.cue({"type": &"burrow_start", "pos": Vector2i(100, 100)}, Vector2i(100, 100))
+	var far := WorldCues.cue({"type": &"burrow_start", "pos": Vector2i(100, 100)}, Vector2i(1500, 100))
+	_check(near.sound == &"cue_earth" and near.volume > far.volume, "a far warning is quieter (%s, %s)" % [near, far])
+	_check(far.volume >= WorldCues.MIN_SHARE * 0.99, "but still heard")
+	_check(WorldCues.cue({"type": &"nothing_here"}).is_empty(), "an unknown event has no warning")
+	_check(WorldCues.cue({"type": &"strike_warn", "kind": &"slam", "pos": Vector2i.ZERO}).sound == &"windup_l", "a slam winds up long")
+
+
+## The ambience beds: files, the bus, which place gets which bed, and the small sounds of drawn things.
+func test_ambience() -> void:
+	for bed in SoundPlayer.BEDS:
+		_check(ResourceLoader.exists("%s%s.ogg" % [SoundPlayer.AMBIENCE_DIR, bed]), "the %s bed exists" % bed)
+	var layout := FileAccess.get_file_as_string("res://default_bus_layout.tres")
+	_check(layout.contains("&\"%s\"" % SoundPlayer.AMBIENCE_BUS), "the layout names the Ambience bus")
+	_check(AudioServer.get_bus_index(SoundPlayer.AMBIENCE_BUS) >= 0, "the Ambience bus exists")
+	# Every region and dungeon theme has a bed, by its id or its theme.
+	for file in _files("res://data/world/regions"):
+		var region := load(file) as WorldRegion
+		if region != null:
+			_check(SoundPlayer.bed_for(region.id, region.theme) != &"", "%s has a bed" % region.id)
+	for theme in [&"crypt", &"graveyard", &"warcamp", &"troll_caverns", &"ember_forge", &"dragons_roost"]:
+		_check(SoundPlayer.bed_for(theme) == theme, "%s has its bed" % theme)
+	_check(SoundPlayer.bed_for(&"scrapmoor", &"crypt") == &"scrapmoor", "a region's own bed comes first")
+	_check(SoundPlayer.bed_for(&"nowhere") == &"", "an unknown place has none")
+	# The menus have none.
+	for track in [&"title", &"battle", &"training"]:
+		_check(track in SoundPlayer.NO_AMBIENCE_TRACKS, "%s fades the bed out" % track)
+	# One-shots: near is louder than far, beyond the range is silent, "anywhere" plays, and a source speaks again.
+	var e := AmbienceEmitters.new(3)
+	e.add(Vector2(100, 0), &"amb_torch", 60)
+	e.add_anywhere(&"amb_drip", 60)
+	for s in e.sources:
+		_check(_bank.has(s.sound), "%s is in the bank" % s.sound)
+	for n in ["amb_torch", "amb_forge", "amb_crow", "amb_frog", "amb_rat", "amb_drip"]:
+		_check(_bank.has(n), "%s is in the bank" % n)
+	var torches := 0
+	var drips := 0
+	var loudest := 0.0
+	for tick in range(0, 3000, AmbienceEmitters.LOOK_EVERY):
+		for cue in e.update(Vector2(0, 0), tick):
+			if cue.sound == &"amb_torch":
+				torches += 1
+				loudest = maxf(loudest, cue.volume)
+			else:
+				drips += 1
+	_check(torches >= 10 and drips >= 10, "sources speak again (%d, %d)" % [torches, drips])
+	_check(loudest > 0.0 and loudest <= 1.0, "a torch near is heard (%.2f)" % loudest)
+	var far := AmbienceEmitters.new(3)
+	far.add(Vector2(5000, 0), &"amb_torch", 30)
+	var heard := 0
+	for tick in range(0, 3000, AmbienceEmitters.LOOK_EVERY):
+		heard += far.update(Vector2.ZERO, tick).size()
+	_check(heard == 0, "a source out of earshot is silent (%d)" % heard)
+
+
+## Swings, hits and cries spread a little in pitch and volume; a hit on the fighter this screen plays also thuds.
+func test_director_variety_and_chest_thud() -> void:
+	var sim := _fight()
+	sim.step([SimInput.new(), SimInput.new()] as Array[SimInput])
+	var hurt := sim.fighters[1].max_health() / 2
+	var hit := {"type": "hit", "attacker": 0, "target": 1, "action": &"fists_heavy", "poise": ActionData.Poise.HEAVY, "gauge": false, "damage": hurt}
+	var director := SoundDirector.new()
+	var pitches := {}
+	var volumes := {}
+	for i in 30:
+		for c in director.cues(sim, [hit] as Array[Dictionary]):
+			if String(c.sound).begins_with("hit_") and c.sound != &"hit_taken":
+				pitches[snappedf(c.pitch, 0.001)] = true
+				volumes[snappedf(c.volume, 0.001)] = true
+				_check(absf(c.pitch - 1.0) <= SoundDirector.PITCH_SPREAD_PERCENT / 100.0 + 0.001, "pitch stays in its spread (%f)" % c.pitch)
+		director = SoundDirector.new()
+		director._tick = -1
+		sim.tick += 1
+	_check(pitches.size() > 5 and volumes.size() > 5, "a hit does not repeat itself (%d pitches)" % pitches.size())
+	var exact := SoundDirector.new()
+	exact.spread = false
+	var cues := exact.cues(sim, [hit] as Array[Dictionary])
+	for c in cues:
+		if String(c.sound).begins_with("hit_"):
+			_check(c.pitch == 1.0, "no spread: the exact pitch")
+	# A hit on the fighter this screen plays thuds in the chest, bigger for a bigger share of Health; one on
+	# another fighter does not.
+	var mine := SoundDirector.new()
+	mine.local_fighters = [1] as Array[int]
+	mine.spread = false
+	var thuds := mine.cues(sim, [hit] as Array[Dictionary]).filter(func(c): return c.sound == &"hit_taken")
+	_check(thuds.size() == 1, "a hit on me thuds (%d)" % thuds.size())
+	var small := hit.duplicate()
+	small.damage = sim.fighters[1].max_health() * SoundDirector.HIT_TAKEN_MIN_PERCENT / 100 + 1
+	sim.tick += 1
+	var mine2 := SoundDirector.new()
+	mine2.local_fighters = [1] as Array[int]
+	mine2.spread = false
+	var small_thuds := mine2.cues(sim, [small] as Array[Dictionary]).filter(func(c): return c.sound == &"hit_taken")
+	_check(small_thuds.size() == 1 and small_thuds[0].volume < thuds[0].volume, "a small hit thuds softer")
+	var tiny := hit.duplicate()
+	tiny.damage = 1
+	sim.tick += 1
+	var mine3 := SoundDirector.new()
+	mine3.local_fighters = [1] as Array[int]
+	_check(mine3.cues(sim, [tiny] as Array[Dictionary]).filter(func(c): return c.sound == &"hit_taken").is_empty(), "a scratch makes no thud")
+	sim.tick += 1
+	var other := SoundDirector.new()
+	other.local_fighters = [0] as Array[int]
+	_check(other.cues(sim, [hit] as Array[Dictionary]).filter(func(c): return c.sound == &"hit_taken").is_empty(), "a hit on someone else makes no thud")
+	_check(_rms_db(&"hit_taken") + 20.0 * log(SoundDirector.HIT_TAKEN_VOLUME) / log(10.0) > -16.0, "the thud is audible")
+
+
+## A tombstone falls, is chipped and is broken with sounds of its own.
+func test_tombstone_sounds() -> void:
+	var sim := _fight()
+	sim.step([SimInput.new(), SimInput.new()] as Array[SimInput])
+	var director := SoundDirector.new()
+	var seen: Array = []
+	for e in [{"type": "tombstone", "target": 1, "pos": Vector2i.ZERO}, {"type": "tombstone_hit", "attacker": 0, "target": 1, "pos": Vector2i.ZERO},
+			{"type": "revive", "attacker": 0, "target": 1, "pos": Vector2i.ZERO}]:
+		var out: Array[Dictionary] = []
+		director._event_cues(out, sim, e)
+		for c in out:
+			seen.append(c.sound)
+	for n in [&"tombstone_fall", &"tombstone_hit", &"tombstone_revive"]:
+		_check(n in seen, "%s plays (%s)" % [n, seen])
+
+
+## Backing out of a menu and starting the game have their sounds (they never played before 2026-11-07).
+func test_back_and_start_play() -> void:
+	_check(FileAccess.get_file_as_string("res://scripts/game/sound_player.gd").contains("sfx(&\"ui_back\")"), "the player plays ui_back")
+	_check(FileAccess.get_file_as_string("res://scripts/game/main_menu.gd").contains("sfx(&\"ui_start\")"), "the main menu plays ui_start")
