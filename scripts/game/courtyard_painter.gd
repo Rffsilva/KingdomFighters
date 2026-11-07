@@ -966,6 +966,12 @@ const YARD_WALL_HEIGHT := 128.0
 const YARD_LABELS := {&"online": "ONLINE STAGING", &"arena": "SURVIVE STAGING", &"duel_pit": "DUEL PIT STAGING",
 	&"dungeon": "STAGING AREA"}
 const SIGN_FONT := 24
+## How much of a gate's height its cast shadow takes.
+const GATE_CAST_SHARE := 0.6
+## The bank's front: shaded by the light over its details, and its gable's right half darker.
+const BANK_GABLE_SHADE := 0.28
+## The band of shade under the Armory's roof on its back wall, px.
+const ARMORY_ROOF_SHADE := 26.0
 
 
 ## A gate in the keep's wall, each one built differently: the Arena's
@@ -980,6 +986,9 @@ func _draw_door(canvas: CanvasItem, x: int, id: StringName) -> void:
 	var spring := DOOR_HEIGHT - half
 	var thick := 22.0
 	var lit := highlight == id or (highlight == &"gatekeeper" and id == &"dungeon")
+	# Round 2 (2026-11-07): the gate stands on the ground, with a soft cast shadow and a dark band at its foot.
+	Depth.cast(canvas, style, foot, half + thick, DOOR_HEIGHT * GATE_CAST_SHARE)
+	Depth.occlusion_floor(canvas, style, foot - Vector2(half + thick, 0), (half + thick) * 2.0, BLOCK_AO_REACH)
 	_gate_frame(canvas, foot, half, spring, thick, look.frame)
 	match id:
 		&"arena":
@@ -1156,6 +1165,9 @@ func _draw_armory(canvas: CanvasItem) -> void:
 	_textured(canvas, roof, "prop_wood_top", style.wood_dark)
 	_textured(canvas, PackedVector2Array([fl + up - over, fr + up + over, fr + up + over + Vector2(0, 10), fl + up - over + Vector2(0, 10)]),
 		"prop_wood_top", style.wood)
+	# The roof's shade falls on the pavilion's back wall and the floor in front of it (round 2).
+	canvas.draw_rect(Rect2(bl.x, bl.y - ARMORY_HEIGHT, br.x - bl.x, ARMORY_ROOF_SHADE), Color(style.ink, 0.35))
+	Depth.shade_face(canvas, style, Rect2(bl.x, bl.y - ARMORY_HEIGHT, br.x - bl.x, ARMORY_HEIGHT))
 	# A red plaque with crossed swords on the fascia.
 	var mid := (fl.x + fr.x) / 2.0
 	var plaque := Rect2(Vector2(mid - 16, fl.y - ARMORY_HEIGHT - 1), Vector2(32, 18))
@@ -1211,6 +1223,10 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 	canvas.draw_circle(sign_c + Vector2(0, 5), 8.0, style.grace)
 	canvas.draw_arc(sign_c + Vector2(0, 5), 8.0, 0.0, TAU, 14, style.ink, 1.5)
 	canvas.draw_line(sign_c + Vector2(0, 0), sign_c + Vector2(0, 10), style.ink, 1.5)
+	# Painted over the details above, so the front is lit on its left and shaded on its right.
+	Depth.shade_face(canvas, style, Rect2(fl + up, Vector2(w, BANK_HEIGHT)))
+	canvas.draw_colored_polygon(PackedVector2Array([peak, fr + up + Vector2(6, 0), Vector2(peak.x, fl.y - BANK_HEIGHT)]),
+		Color(style.ink, BANK_GABLE_SHADE))
 	if highlight == &"kingdom_bank":
 		var outline := PackedVector2Array([fl, fr, fr + up, peak, fl + up, fl])
 		canvas.draw_polyline(outline, style.grace, 2.5)

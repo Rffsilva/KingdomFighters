@@ -32,7 +32,7 @@ const CLUTTER := {&"moss": [["prop_weeds", &"reeds"], ["prop_weeds", &"moss"], [
 	&"mud": [["prop_weeds", &"reeds"], ["prop_rubble", &"rocks"]],
 	&"midden": [["prop_bones", &"bone"], ["prop_rubble", &"rocks"], ["prop_junk_heap", &"wood"]]}
 const CLUTTER_CLUMP := 3
-const CLUTTER_THRESHOLD := 0.62
+const CLUTTER_THRESHOLD := 0.5
 const CLUTTER_MAX := 3.0
 ## A camp's trampled edge (round 2, 2026-11-07): this many dark dabs, bones and stones round its
 ## ring so its ground has no clean border; the dabs' size (px), where the ring starts and ends
