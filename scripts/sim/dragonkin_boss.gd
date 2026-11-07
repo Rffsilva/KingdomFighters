@@ -110,8 +110,13 @@ func step() -> void:
 	tick += 1
 	var f := _boss()
 	if f.status == FighterState.Status.KO:
+		if not done:
+			runner.events.append({"type": "boss_music", "camp": camp, "music": [runner.map.region.music]})
 		done = true
 		return
+	if tick == 1:
+		# Every boss has its own music (WorldRegion.boss_music); the zone's dungeon track stands in until it is composed.
+		runner.events.append({"type": "boss_music", "camp": camp, "music": [runner.map.region.boss_music.get(id, &"boss"), &"boss"]})
 	match id:
 		&"skaldrake":
 			_skaldrake(f)
@@ -144,7 +149,7 @@ func _skaldrake(f: FighterState) -> void:
 				phase = &"rise"
 				timer = RISE_TICKS
 				_sky(f)
-				runner.events.append({"type": "drake_rise", "camp": camp, "pos": _px(boss)})
+				runner.events.append({"type": "drake_rise", "camp": camp, "pos": _px(boss), "say": "Skaldrake climbs out of sight. Watch the ground."})
 		&"rise":
 			_sky(f)
 			if timer <= 0:
@@ -230,7 +235,7 @@ func _crash(f: FighterState) -> void:
 	f.parry_immunity_ticks = 0
 	f.ai_cooldown = 60
 	sim.mark(f, EXPOSED_MARK_PERCENT, EXPOSED_TICKS)
-	runner.events.append({"type": "drake_crash", "camp": camp, "pos": _last_landing})
+	runner.events.append({"type": "drake_crash", "camp": camp, "pos": _last_landing, "say": "Skaldrake crashes down! Hit him while he catches his breath."})
 	shadows.clear()
 
 
@@ -265,7 +270,7 @@ func _aim_breath(f: FighterState, enraged: bool) -> void:
 	if enraged:
 		# A second cone, turned a good way to one side.
 		cones.append({"dir": _turn(d, 1), "ticks": BREATH_AIM})
-	runner.events.append({"type": "breath_aim", "camp": camp, "pos": _px(boss), "dir": d})
+	runner.events.append({"type": "breath_aim", "camp": camp, "pos": _px(boss), "dir": d, "say": "Emberquill draws breath: get out of the cone."})
 
 
 ## `d` (thousandths) turned about 35 degrees to the left (k = 1) or right (k = -1).
@@ -346,7 +351,7 @@ func _ossuun(f: FighterState) -> void:
 			sim.hazard_hit(egg.slot, 999999)
 			if _alive_minions(&"wyrmling") < MAX_WYRMLINGS:
 				runner.add_minion(camp, &"wyrmling", egg.pos)
-			runner.events.append({"type": "egg_hatch", "camp": camp, "pos": egg.pos})
+			runner.events.append({"type": "egg_hatch", "camp": camp, "pos": egg.pos, "say": "An egg hatches! Break the eggs early."})
 			eggs.remove_at(i)
 
 
@@ -388,13 +393,13 @@ func _vael(f: FighterState) -> void:
 			cold = FROST_AFTER
 			_hurt(p, FROST_PERCENT)
 			sim.apply_status(sim.fighters[p], _rooted)
-			runner.events.append({"type": "frozen", "camp": camp, "fighter": p})
+			runner.events.append({"type": "frozen", "camp": camp, "fighter": p, "say": "Frozen! Keep walking: stand still and the cold takes you."})
 		if cracked >= CRACK_MAX:
 			cracked = 0
 			if holes.size() >= MAX_HOLES:
 				holes.remove_at(0)
 			holes.append({"pos": at, "ticks": HOLE_TICKS})
-			runner.events.append({"type": "ice_crack", "camp": camp, "pos": at, "fighter": p})
+			runner.events.append({"type": "ice_crack", "camp": camp, "pos": at, "fighter": p, "say": "The ice cracks under you! Not so fast."})
 		frost[p] = cold
 		crack[p] = cracked
 

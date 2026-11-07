@@ -55,6 +55,8 @@ func airborne() -> bool:
 # --- Hooks ---
 
 func _arm() -> void:
+	if phase_no >= 1 and phase_no <= ag.phase_music.size():
+		runner.events.append({"type": "boss_music", "camp": camp, "music": [ag.phase_music[phase_no - 1], runner.map.region.music, &"boss"]})
 	match phase_no:
 		1, 5:
 			_go_up()
@@ -172,7 +174,7 @@ func _dive_down() -> void:
 	if _dist_sq(_land_at, center) > (radius - 150) * (radius - 150):
 		_land_at = _toward(center, _land_at, radius - 150)
 	landing.append({"pos": _land_at, "ticks": ag.land_ticks})
-	runner.events.append({"type": "drake_dive", "camp": camp, "pos": _land_at})
+	runner.events.append({"type": "drake_dive", "camp": camp, "pos": _land_at, "say": "Aurelion dives! Leave the gold ring."})
 
 
 func _drop() -> void:
@@ -226,7 +228,7 @@ func _storm(_f: FighterState) -> void:
 			var b: Dictionary = rod_list[(k + 1) % n]
 			if sim.fighters[a.slot].status != FighterState.Status.KO and sim.fighters[b.slot].status != FighterState.Status.KO:
 				arcs.append({"a": a.pos, "b": b.pos, "ticks": ag.arc_telegraph})
-		runner.events.append({"type": "arcs", "camp": camp})
+		runner.events.append({"type": "arcs", "camp": camp, "say": "Lightning arcs between the rods: stay off the lines."})
 	for i in range(arcs.size() - 1, -1, -1):
 		arcs[i].ticks -= 1
 		if arcs[i].ticks <= 0:
@@ -260,7 +262,7 @@ func _wing(_f: FighterState) -> void:
 		gust_warn = ag.gust_warn
 		var a := (phase_ticks / ag.gust_every * 3 + 1) % CombatSim.ORBIT_STEPS
 		wind = Vector2i(CombatSim.ORBIT_COS[a], CombatSim.ORBIT_COS[(a + CombatSim.ORBIT_STEPS * 3 / 4) % CombatSim.ORBIT_STEPS])
-		runner.events.append({"type": "gust_warn", "camp": camp})
+		runner.events.append({"type": "gust_warn", "camp": camp, "say": "A gust is coming: dig in, and keep off the rim."})
 	if gust_warn > 0:
 		gust_warn -= 1
 		if gust_warn == 0:
@@ -297,7 +299,7 @@ func _call_wave() -> void:
 	wave_slots.clear()
 	for k in ag.wave_size:
 		wave_slots.append(runner.add_minion(camp, &"wyrmling", _ring(center, k, ag.wave_size, 520)))
-	runner.events.append({"type": "wave", "camp": camp, "wave": waves_called})
+	runner.events.append({"type": "wave", "camp": camp, "wave": waves_called, "say": "Wave %d of the brood." % waves_called})
 
 
 func _brood(_f: FighterState) -> void:
@@ -314,7 +316,7 @@ func _brood(_f: FighterState) -> void:
 	if beam_flip_in <= 0:
 		beam_dir = -beam_dir
 		beam_flip_in = ag.beam_flip_every
-		runner.events.append({"type": "beam_flip", "camp": camp})
+		runner.events.append({"type": "beam_flip", "camp": camp, "say": "The sunbeam turns the other way!"})
 	var warm := beam_flip_in > ag.beam_flip_every - ag.beam_flip_warn
 	_beam_acc += ag.beam_deg_per_sec * CombatSim.ORBIT_STEPS
 	var steps := _beam_acc / (360 * 60)

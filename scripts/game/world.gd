@@ -174,6 +174,7 @@ func build() -> void:
 	view.hud_fighter = me
 	view.bounds = map.bounds()
 	view.live_floor = painter.draw_floor
+	view.scene_hides = func(f: FighterState) -> bool: return DragonkinPainter.hides(painter, f)
 	view.props = painter.props()
 	view.center_on(sim.fighters[me].pos)
 	view.clear_popups()
@@ -233,6 +234,12 @@ func _read_events(list: Array = runner.events) -> void:
 		if e.has("say"):
 			# A mechanic that tells the party what it did (the orcs' bosses): the sim writes the line.
 			_say(e.say)
+		if e.has("music"):
+			# A boss's own music (WorldRegion.boss_music, AurelionGod.phase_music): the first track that exists.
+			for track in e.music:
+				if ResourceLoader.exists("res://audio/music/%s.ogg" % track):
+					SoundPlayer.music(track)
+					break
 		match e.type:
 			"camp_woke":
 				var spots: Array[Vector2] = []
