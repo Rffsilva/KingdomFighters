@@ -16,7 +16,7 @@ ROOMS = [
     ("super_start", 0.9, 0.30, 0.5), ("ultimate_start", 1.1, 0.32, 0.6), 
     ("strike_", 0.7, 0.25, 0.35), ("area_", 0.7, 0.22, 0.35),
     ("gate_", 0.8, 0.25, 0.4), ("heal", 0.5, 0.25, 0.3),
-    ("buff_", 0.5, 0.2, 0.25), ("death_", 0.6, 0.2, 0.3),
+    ("buff_", 0.5, 0.2, 0.25), 
 ]
 
 # --- A low layer under heavy blows: (rule, gain, seconds, start Hz, end Hz) ---
