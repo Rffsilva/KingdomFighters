@@ -20,6 +20,7 @@ import human as H  # noqa: E402
 import goblin  # noqa: E402
 import race_heads  # noqa: E402
 import race_bodies  # noqa: E402
+import troll_boss_bodies  # noqa: E402,F401  (adds the troll bosses to race_bodies.BODIES)
 import skeleton  # noqa: E402
 import looks  # noqa: E402
 import fighter_looks  # noqa: E402
@@ -349,6 +350,7 @@ def main(groups):
     if not groups or "fighters" in groups:
         jobs += fighter_jobs()
     races = [r for r in list(race_heads.HEADS) + ["goblin"] if not groups or r in groups or "races" in groups or "bodies" in groups]
+    races += [r for r in troll_boss_bodies.VARIANTS if not groups or r in groups or "bossbodies" in groups]
     jobs += race_jobs(races)
     try:
         import armor
