@@ -60,18 +60,27 @@ static func _make(map: WorldMap, kind: StringName, extra: Dictionary, gold: int)
 	return b
 
 
+## A camp's name in a line: the Scrapmoor's, or the region's own ("The stew pit" is "the stew pit" mid line).
+static func _place(map: WorldMap, b: Dictionary) -> String:
+	var purpose: StringName = map.camps[b.camp].purpose
+	if PURPOSE.has(purpose):
+		return PURPOSE[purpose]
+	var own: String = map.region.purpose_names.get(purpose, "")
+	return own.substr(0, 1).to_lower() + own.substr(1) if own != "" else "a camp"
+
+
 static func text(map: WorldMap, b: Dictionary) -> String:
 	match b.kind:
 		&"clear_camp":
-			return "Clear %s" % PURPOSE.get(map.camps[b.camp].purpose, "a camp")
+			return "Clear %s" % _place(map, b)
 		&"beat_fighter":
-			return "Beat the Fighter at %s" % PURPOSE.get(map.camps[b.camp].purpose, "a camp")
+			return "Beat the Fighter at %s" % _place(map, b)
 		&"light_mast":
 			return "Climb the Beacon Mast"
 		&"patrols":
 			return "Break %d patrols" % int(b.count)
 		&"field_boss":
-			return "Beat %s" % BOSS_NAME.get(b.boss, "a field boss")
+			return "Beat %s" % BOSS_NAME.get(b.boss, map.region.boss_names.get(b.boss, "a field boss"))
 	return "A job"
 
 

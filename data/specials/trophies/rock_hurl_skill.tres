@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_f82um"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="2_owedw"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_vqvip"]
+
+[sub_resource type="Resource" id="Resource_dijrf"]
+script = ExtResource("1_f82um")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_w3n6b"]
+script = ExtResource("2_owedw")
+speed = 230
+lifetime = 31
+radius = 30
+spawn_distance = 60
+burst_radius = 90
+
+[resource]
+script = ExtResource("3_vqvip")
+id = &"rock_hurl_skill"
+display_name = "Rock Hurl"
+description = "You sling a rock down the line: heavy to catch."
+startup = 16
+active = 4
+recovery = 22
+stamina_cost = 12
+damage = 12
+hitstun = 34
+blockstun = 16
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_dijrf")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_w3n6b")
+trophy = true

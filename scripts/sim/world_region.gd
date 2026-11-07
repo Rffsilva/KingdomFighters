@@ -74,6 +74,8 @@ extends Resource
 ## Scrapmoor's tables (WorldGenerator). Its camp packs and decor are `packs` and `decor` below.
 @export var ground_weights := {}
 @export var camp_names := {}
+## A field boss's name in the bounty board's lines (boss id -> "Mossback"); the unit's own name when missing.
+@export var boss_names := {}
 @export_group("Field bosses")
 ## The soldiers of a camp by purpose, rank to count (over WorldGenerator.PACKS), and the set dressing round a camp's
 ## heart by purpose, [kind, offset] pairs (over WorldGenerator.CAMP_DECOR): a region adds its own, in its data.
