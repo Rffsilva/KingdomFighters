@@ -443,6 +443,24 @@ def dash(kind):
     return dk.level(x, db)
 
 
+def windup(length):
+    """A telegraphed blow winding up (a boss's slow, heavy move): air drawn
+    in, a low drone and creaking weight thickening to the moment it lands.
+    It rises in tension, not in pitch: the drone holds and grows."""
+    d = {"s": 0.3, "m": 0.6, "l": 1.0}[length]
+    tt = dk.t(d)
+    build = (tt / d) ** 1.6
+    drawn = dk.swish(d, 300, 1100, 0.92, q=0.2) * 0.8
+    drone = sum(np.sin(2 * np.pi * f * tt + i) for i, f in enumerate((146.8, 155.6, 220.0)))
+    drone = dk.lp(dk.sat(drone * 0.4 * (0.3 + build), 2.5), 900) * build
+    creak = dk.mix(*[(dk.resonator(150 + 15 * i, 0.12, ratios=(1.0, 2.3, 4.1), taus=(0.12, 0.08, 0.05), drop=0.95) * 0.12 * (0.4 + i / 4), d * (0.2 + 0.18 * i), 1) for i in range(4)])
+    x = drawn + drone * 0.8
+    x[:min(len(x), len(creak))] += creak[:len(x)]
+    # It stops dead as the blow lands (the hit is its own sound).
+    x[-dk.n(0.02):] *= np.linspace(1, 0, dk.n(0.02))
+    return dk.level(x, -14.0)
+
+
 def power_up(big):
     """A Super (bigger: a 3-bar one) called: a dark choir and drone swelling
     out of the ground, then a driven blow."""
@@ -834,6 +852,8 @@ def recipes():
     for kind in BUFFS:
         r["buff_%s" % kind] = lambda k=kind: buff(k)
     r["heal"] = heal
+    for length in ("s", "m", "l"):
+        r["windup_%s" % length] = lambda ln=length: windup(ln)
     for kind in ("dash", "blink", "leap"):
         r[kind] = lambda k=kind: dash(k)
     r["guard_raise"] = guard_raise

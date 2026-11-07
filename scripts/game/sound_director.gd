@@ -19,6 +19,13 @@ const ARMOR_VOLUME := 1.1
 const THORNS_VOLUME := 1.2
 const STAGGER_VOLUME := 1.3
 const DOT_VOLUME := 1.0
+## A telegraphed move (a boss's slow, heavy blow) with at least this much
+## startup gets a wind-up cue as it starts, so the danger is heard before it
+## lands: windup_s, _m or _l (0.3, 0.6 and 1.0 s; the longest that fits the
+## startup), louder than a swing.
+const WINDUP_MIN_TICKS := 14
+const WINDUP_LENGTHS := {&"windup_l": 60, &"windup_m": 36, &"windup_s": 18}
+const WINDUP_VOLUME := 1.1
 
 var map: SoundMap = MAP
 var _sim_id := 0
@@ -62,6 +69,7 @@ func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
 		if a.kind != ActionData.Kind.ATTACK:
 			_add(out, map.start_sound(a), f.pos, 0.6 if a.kind != ActionData.Kind.DODGE else 0.9)
 		_add(out, map.start_extra(a), f.pos)
+		_add(out, windup_sound(a), f.pos, WINDUP_VOLUME)
 	if a.kind == ActionData.Kind.ATTACK and f.action_tick >= a.startup and _swung.get(i, 0) < f.action_serial:
 		_swung[i] = f.action_serial
 		var swing := map.start_sound(a)
@@ -166,6 +174,17 @@ static func _race_of(f: FighterState) -> StringName:
 
 static func _voice_pitch(f: FighterState) -> float:
 	return SoundMap.voice_pitch(f.stats.size_percent())
+
+
+## The wind-up cue for a telegraphed move, by its startup (none for a short
+## or untelegraphed one).
+static func windup_sound(a: ActionData) -> StringName:
+	if a == null or not a.telegraphed or a.startup < WINDUP_MIN_TICKS:
+		return &""
+	for sound: StringName in WINDUP_LENGTHS:
+		if a.startup >= WINDUP_LENGTHS[sound]:
+			return sound
+	return &"windup_s"
 
 
 func _add(out: Array[Dictionary], sound: StringName, pos: Vector2i, volume := 1.0, pitch := 1.0) -> void:

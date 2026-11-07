@@ -37,6 +37,7 @@ func _init() -> void:
 		test_races_have_voices,
 		test_director_plays_a_fight_once,
 		test_director_ignores_a_replayed_tick,
+		test_telegraphed_moves_wind_up,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -412,3 +413,34 @@ func _files(dir: String) -> PackedStringArray:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_files(dir.path_join(d)))
 	return out
+
+
+## A boss's slow, telegraphed blow is heard as it winds up, by its startup;
+## a quick or untelegraphed move has no wind-up.
+func test_telegraphed_moves_wind_up() -> void:
+	var a := ActionData.new()
+	a.kind = ActionData.Kind.ATTACK
+	a.startup = 40
+	_check(SoundDirector.windup_sound(a) == &"", "untelegraphed: no wind-up")
+	a.telegraphed = true
+	_check(SoundDirector.windup_sound(a) == &"windup_m", "40 ticks: the medium wind-up (%s)" % SoundDirector.windup_sound(a))
+	a.startup = 70
+	_check(SoundDirector.windup_sound(a) == &"windup_l", "70 ticks: the long one")
+	a.startup = 20
+	_check(SoundDirector.windup_sound(a) == &"windup_s", "20 ticks: the short one")
+	a.startup = 8
+	_check(SoundDirector.windup_sound(a) == &"", "8 ticks: too quick to wind up")
+	for n in [&"windup_s", &"windup_m", &"windup_l"]:
+		_check(_bank.has(n), "%s is in the bank" % n)
+	# The director plays it once, as the move starts.
+	var sim := _fight()
+	var director := SoundDirector.new()
+	var f: FighterState = sim.fighters[1]
+	var slow := a.duplicate()
+	slow.startup = 40
+	f.status = FighterState.Status.ACTION
+	f.action = slow
+	f.action_tick = 0
+	f.action_serial = 99
+	var heard := director.cues(sim, []).filter(func(c): return c.sound == &"windup_m")
+	_check(heard.size() == 1, "the wind-up plays as the move starts (%d)" % heard.size())
