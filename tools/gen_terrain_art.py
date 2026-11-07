@@ -80,6 +80,13 @@ MODEL_PROPS = {
     "prop_stake_post": (lambda: props.stake_post(), (16, 66), (8, 62)),
     "prop_junk_heap": (lambda: props.junk_heap(), (64, 56), (32, 38)),
     "prop_cave_mouth": (lambda: props.cave_mouth(), (150, 100), (75, 70)),
+    # The orcs' siege and drum (Gor'Thak's catapults, Urzha's war drums): four poses of the arm, a drum up and broken.
+    "prop_catapult_0": (lambda: props.orc_catapult(0.0), (120, 150), (60, 112)),
+    "prop_catapult_1": (lambda: props.orc_catapult(0.34), (120, 150), (60, 112)),
+    "prop_catapult_2": (lambda: props.orc_catapult(0.67), (120, 150), (60, 112)),
+    "prop_catapult_3": (lambda: props.orc_catapult(1.0), (120, 150), (60, 112)),
+    "prop_war_drum": (lambda: props.war_drum(), (78, 72), (39, 54)),
+    "prop_war_drum_broken": (lambda: props.war_drum(True), (90, 80), (45, 54)),
 }
 
 

@@ -31,6 +31,7 @@
 [ext_resource type="Resource" path="res://data/uniques/knells_tolling_gauntlets.tres" id="p26"]
 [ext_resource type="Resource" path="res://data/uniques/marrows_plume.tres" id="p27"]
 [ext_resource type="Resource" path="res://data/uniques/cartographers_inked_vestments.tres" id="p28"]
+[ext_resource type="Resource" path="res://data/uniques/red_maw_gauntlets.tres" id="p29"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -380,9 +381,21 @@ values = Array[int]([160])
 grows = Array[bool]([true])
 text = "Ink Burn: your Unique sets every enemy within %d px of the target burning, as the Cartographer's ink does."
 
+[sub_resource type="Resource" id="Unique_29"]
+script = ExtResource("2_data")
+id = &"red_maw_gauntlets"
+display_name = "Red Maw Gauntlets"
+boss = &"orc_gorthak"
+archetype = &"monk"
+piece = ExtResource("p29")
+effect = &"line_break"
+values = Array[int]([60, 8, 5])
+grows = Array[bool]([true, false, false])
+text = "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second and gives no counter; a shield wall takes the hit whole. It rests %d seconds."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27"), SubResource("Unique_28")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23"), SubResource("Unique_24"), SubResource("Unique_25"), SubResource("Unique_26"), SubResource("Unique_27"), SubResource("Unique_28"), SubResource("Unique_29")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50

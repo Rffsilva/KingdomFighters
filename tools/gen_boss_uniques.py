@@ -105,6 +105,9 @@ UNIQUES = [
     ("cartographers_inked_vestments", "Cartographer's Inked Vestments", "skeleton_cartographer", "druid", "data/armor/worldroot/worldroot_chest.tres",
      "armor", "ink_burn", [160], [T],
      "Ink Burn: your Unique sets every enemy within %d px of the target burning, as the Cartographer's ink does."),
+    ("red_maw_gauntlets", "Red Maw Gauntlets", "orc_gorthak", "monk", "data/armor/ascended/ascended_gloves.tres",
+     "armor", "line_break", [60, 8, 5], [T, F, F],
+     "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second and gives no counter; a shield wall takes the hit whole. It rests %d seconds."),
 ]
 
 
