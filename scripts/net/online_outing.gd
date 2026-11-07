@@ -75,7 +75,7 @@ func _init(world_link: WorldLink, setup: Dictionary, party_ids: Array, resume_in
 		seat_levels[k] = sheet.level
 		_stats[k] = WorldGame.stats_of(sheet)
 		sheets.append(null if joining else sheet)
-	var world_run := WorldRun.new(WorldRun.ARENA if region == WorldGame.REGION_ARENA else WorldRun.REGIONS[0], seed_value, monster_level)
+	var world_run := WorldRun.new(WorldRun.ALL[clampi(region, 0, WorldRun.ALL.size() - 1)], seed_value, monster_level)
 	if joining:
 		# The game starts with nobody seated; the party's comes in as text.
 		game = WorldGame.new(world_run, [], int(setup.get("made_for", 1)))

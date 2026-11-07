@@ -58,6 +58,15 @@ extends Resource
 @export_group("God arena")
 ## A region that is one god's arena (the Great Midden): its RaceGod, empty for a zone.
 @export var god: RaceGod
+## A zone's god arena (the region the gate of the braziers opens), empty for an arena.
+@export var arena: WorldRegion
+## The script of this region's field bosses (a FieldBoss; empty is the Scrapmoor's goblins).
+@export var boss_script: Script
+## What a boss's unit id starts with (data/units/<prefix><boss>.tres).
+@export var unit_prefix := "goblin_"
+## The words of the places that are named in the scene: the gate of the braziers, and the dungeon's mouth.
+@export var gate_name := "Hoard Gate"
+@export var dungeon_name := "Crypt"
 @export_group("Field bosses")
 ## The field bosses' yards, one camp each (WorldGenerator): the ids FieldBoss knows. Each lights one brazier at the
 ## outpost; all of them open the Hoard Gate.

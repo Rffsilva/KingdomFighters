@@ -160,7 +160,8 @@ func use_spot(id: StringName) -> void:
 		if not LAYOUT.open_world_open:
 			_say(OPEN_WORLD_SHUT)
 			return
-		var region := WorldGame.REGION_ARENA if OnlineOuting.want_arena else WorldGame.REGION_SCRAPMOOR
+		var zone := WorldRun.zone_for(character.level)
+		var region := WorldRun.index_of(zone.arena if OnlineOuting.want_arena else zone)
 		OnlineOuting.want_arena = false
 		var under_way := link.joinable_world_runs()
 		if not under_way.is_empty():
@@ -169,7 +170,7 @@ func use_spot(id: StringName) -> void:
 			link.request_join(under_way[0])
 			return
 		_say("The gate opens...")
-		link.request_world(region, WorldRun.go(character).monster_level if region == WorldGame.REGION_SCRAPMOOR else WorldRun.god_run(character).monster_level)
+		link.request_world(region, clampi(character.level, WorldRun.ALL[region].levels.x, WorldRun.ALL[region].levels.y))
 		return
 	var shop := _shop_of(id)
 	if shop:

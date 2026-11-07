@@ -17,7 +17,8 @@ const SEATS := DungeonRun.MAX_PARTY
 ## A run's `theme` in a descent setup that stands for the Open World (the dungeons are the indexes of
 ## DungeonRun.THEMES, 101 is Survivors).
 const WORLD_KIND := 102
-## The setup's `level` says which region: 0 the Scrapmoor, 1 the god's arena.
+## The setup's `level` says which region: an index of WorldRun.ALL (0 the Scrapmoor, 1 its god's arena; a new
+## region adds its zone and its arena at the end of ALL, nothing here changes).
 const REGION_SCRAPMOOR := 0
 const REGION_ARENA := 1
 ## Where an empty seat's fighter waits (pixels past the map's corner).
