@@ -81,6 +81,16 @@ The dungeon bosses (boss_<unit id>, played when the boss wakes):
   boss_demon_forgelord        E phrygian_dom. Azrakul the Forgelord: anvils, organ, the smith-king's horn.
   boss_demon_ashwitch         C harmonic. Vexara the Ashen Witch: a dance of death in 3.
   boss_demon_pitwarden        G locrian. Malphas the Pit Warden: rattling chains, a warden's whistle.
+  boss_skaldrake      G aeolian, 66 bpm. Skaldrake: thunder rolls, a circling bowed-metal glide, held silence, the crash.
+  boss_emberquill     C aeolian, 58 bpm. Emberquill: breathing bass, a choir that sours, popping embers.
+  boss_ossuun         E phrygian, 72 bpm. Ossuun: a low chant, bone clicks, a slow pipe, a quickening heartbeat.
+  boss_vael           F# aeolian, 44 bpm. Glacial Vael: glass, a held choir, a very low swell, ice cracks.
+  boss_aurelion       A dorian, 52 bpm. The Sky Roost before the fight: a drone, far choir, one bell.
+  boss_aurelion_1     A dorian, 58 bpm. Aurelion I, the dive: airy, a far choir, a golden bell.
+  boss_aurelion_2     A dorian, 96 bpm. Aurelion II, the storm: thunder percussion, rods ringing.
+  boss_aurelion_3     A dorian, 120 bpm. Aurelion III, the wing: a driving ostinato under a rushing wind.
+  boss_aurelion_4     A dorian, 100 bpm. Aurelion IV, brood and beam: a rising sunbeam over snapping rhythms.
+  boss_aurelion_5     A dorian, 72 bpm. Aurelion V, the last sky: everything, stripping to choir and bell.
   boss_dragonkin_wyrm         B harmonic. The Elder Wyrm: horns in octaves, a high choir, great drums.
   boss_dragonkin_ember        D phrygian. Skarn the Ember Drake: a galloping flight, racing strings.
   boss_dragonkin_frost        A aeolian. Nyssara the Frost Wyrm: a winter choir, a music box, glass.
@@ -2290,6 +2300,217 @@ def fight(track, style="drive", double=None, bass=0.32):
     return t
 
 
+def boss_skaldrake_track():
+    """Skaldrake, the storm hunter: patient, then all at once. G aeolian, 66
+    bpm. A wide drone and thunder-drum rolls far off; a high bowed metal
+    glide circles (the shadow); a held silence as the shadow locks; a heavy
+    hit on the landing, low strings stabbing the crash."""
+    T, M = "G3", "aeolian"
+    circle = dmel(["-:16", "5:8 4:4 b3:4", "-:16", "b7:8 5:4 4:4", "-:8 4:4 5:4", "b7:16", "-:16", "5:16"], "G4", M, 0.8)
+    crash = dmel(["1:4 1:4 b3:4 1:4", "b6,:8 5,:8", "1:4 1:4 b3:4 4:4", "b7,:4 5,:4 1:8"], T, M)
+    roll = ["t.t.t.tuT.......", "........tutuTTTT"]
+    sections = {
+        "in": dict(chords=["Gm"] * 4, drums=["T...............", "................", "........t.t.tuTT", "................"], parts={}),
+        "a": dict(chords=["Gm", "Eb", "Gm", "F"] * 2, drums=roll, parts={"metal": circle, "choir": pad(["Gm", "Eb", "Gm", "F"] * 2, 3, 0.3)}),
+        "lock": dict(chords=["Gm"], parts={}),
+        "b": dict(chords=["Gm", "Eb", "Cm", "D"] * 2, drums=["K...T...K..tT...", "K...T...KuKuTTTT"], parts={"horn": crash * 2, "choir": pad(["Gm", "Eb", "Cm", "D"] * 2, 3, 0.45), "metal": scale_events(circle, 0.6)}),
+    }
+    chords, p, drums = arrange("in a lock b lock a b".split(), sections)
+    return Track("boss_skaldrake", 66, len(chords), [
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.40),
+        Channel(p["metal"], s32.bowed_metal, 0.30, 0.35, 0.75),
+        Channel(p["choir"], s32.dark_choir, 0.36, -0.1, 0.55, chorus=True),
+        Channel([e for e in hold_roots(["Gm"] * len(chords), 2, 16, 1.0) if (e[0] // STEPS) not in (12, 21)], s32.drone, 0.24, 0.0, 0.10),
+    ], drum_bars(drums), 0.5, rt60=3.4, wet=0.48, drum_send=0.25, drum_low=0.2)
+
+
+def boss_emberquill_track():
+    """Emberquill, the hearth-mother who burns everything she loves: slow and
+    smouldering. C aeolian, 58 bpm. Breathing bass, a warm choir whose chord
+    sours (Cm to Db), embers popping on dark plucks; a second, higher choir
+    joins the second time round."""
+    T, M = "C3", "aeolian"
+    warm = dmel(["1:8 b3:8", "5:8 b6:8", "b6:8 5:4 b3:4", "1:16"], T, M, 0.9)
+    sour = dmel(["b2:8 1:8", "b6,:8 b2:8", "b2:4 1:4 b7,:8", "1:16"], T, M, 0.8)
+    breath = [(b * STEPS + h, 10, midi_freq(36), 0.5 + 0.2 * (h == 0)) for b in range(24) for h in (0, 8)]
+    ch = ["Cm", "Ab", "Fm", "Cm"]
+    sour_ch = ["Db", "Ab", "Db", "Cm"]
+    embers = stabs(ch * 2, [3, 7, 10, 14], 4, 1, 0.35)
+    sections = {
+        "in": dict(chords=["Cm"] * 4, drums=["d...............", "................"], parts={}),
+        "a": dict(chords=ch * 2, drums=["d.......d.......", "d.......d...m.m."], parts={"choir": warm * 2, "ember": embers}),
+        "sour": dict(chords=sour_ch * 2, drums=["d.......d.....d.", "d...d...d.d.d.d."], parts={"choir": sour * 2, "ember": embers, "high": pad(sour_ch * 2, 4, 0.35)}),
+        "b": dict(chords=ch * 2, drums=["d...d...d...d...", "d...d...d.m.d.m."], parts={"choir": warm * 2, "ember": embers, "high": pad(ch * 2, 4, 0.4), "horn": octaves(warm * 2)}),
+    }
+    chords, p, drums = arrange("in a sour a sour b".split(), sections)
+    return Track("boss_emberquill", 58, len(chords), [
+        Channel(p["choir"], s32.dark_choir, 0.42, -0.1, 0.55, chorus=True),
+        Channel(p["high"], s32.choir, 0.26, 0.15, 0.65, chorus=True),
+        Channel(p["horn"], s32.cello, 0.40, -0.2, 0.40),
+        Channel(p["ember"], s32.pluck_dark, 0.34, 0.25, 0.40),
+        Channel(breath[:len(chords) * 2], s32.low_trem, 0.30, 0.0, 0.30),
+        Channel(hold_roots(["Cm"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
+    ], drum_bars(drums), 0.45, rt60=3.2, wet=0.46, drum_send=0.22, drum_low=0.2)
+
+
+def boss_ossuun_track():
+    """Wyrm-Priest Ossuun, an old priest tending a clutch: soft, ritual,
+    wrong. E phrygian, 72 bpm. A low chant, bone rattles and egg-shell
+    clicks, a slow pipe; the drum heartbeat quickens each section, as the
+    eggs near hatching."""
+    T, M = "E3", "phrygian"
+    chant = dmel(["1:8 b2:4 1:4", "1:4 1:4 b3:4 b2:4", "4:8 b3:4 b2:4", "1:16"], "E2", M, 0.9)
+    pipe = dmel(["-:8 5:4 b6:4", "5:8 4:4 b3:4", "-:8 b3:4 4:4", "b2:16"], "E4", M, 0.7)
+    cl = ["Em", "F", "Em", "Dm"]
+    beat1 = ["k.......k.......", "k.......k.m....."]
+    beat2 = ["k...k...k...k...", "k...k...k...kmm."]
+    beat3 = ["k.k.k.k.k.k.k.k.", "k.k.kmk.k.k.kmkm"]
+    sections = {
+        "in": dict(chords=["Em"] * 4, drums=["m.......m.......", "................"], parts={}),
+        "a": dict(chords=cl * 2, drums=beat1, parts={"chant": chant * 2, "pipe": pipe * 2}),
+        "b": dict(chords=cl * 2, drums=beat2, parts={"chant": chant * 2, "pipe": pipe * 2, "choir": pad(cl * 2, 3, 0.35)}),
+        "c": dict(chords=cl * 2, drums=beat3, parts={"chant": chant * 2, "pipe": scale_events(pipe * 2, 1.0), "choir": pad(cl * 2, 3, 0.45), "horn": octaves(chant * 2)}),
+    }
+    chords, p, drums = arrange("in a b c".split(), sections)
+    return Track("boss_ossuun", 72, len(chords), [
+        Channel(p["chant"], s32.throat_sing, 0.40, 0.0, 0.40),
+        Channel(p["pipe"], s32.low_whistle, 0.30, 0.2, 0.50),
+        Channel(p["choir"], s32.dark_choir, 0.36, -0.1, 0.55, chorus=True),
+        Channel(p["horn"], s32.cello, 0.38, -0.25, 0.35),
+        Channel(hold_roots(["Em"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
+    ], drum_bars(drums), 0.4, rt60=3.0, wet=0.42, drum_send=0.22, drum_low=0.2)
+
+
+def boss_vael_track():
+    """Glacial Vael, a drake frozen into a mountain: vast, slow, cold,
+    listening. F# aeolian, 44 bpm. Glass harmonics, a very low swell, a held
+    choir note, almost no melody; a crack of percussion where the ice breaks."""
+    T, M = "F#3", "aeolian"
+    glass = dmel(["-:16", "5:16", "-:16", "b3:8 2:8", "-:16", "b7:16", "-:16", "1:16"], "F#5", M, 0.5)
+    held = ["F#m", "F#m", "D", "F#m", "A", "F#m", "E", "F#m"]
+    sections = {
+        "in": dict(chords=["F#m"] * 4, drums=["................", "................", "................", "........a......."], parts={}),
+        "a": dict(chords=held, drums=["................", "................", "................", "................", "........a.......", "................", "................", "............a..."], parts={"glass": glass, "choir": pad(held, 3, 0.35)}),
+        "b": dict(chords=held, drums=["................", "......a.........", "................", "........a.a.....", "................", "..a.............", "................", "....a.....a.d..."], parts={"glass": glass, "choir": pad(held, 3, 0.45), "high": pad(held, 4, 0.25), "cello": dmel(["1:16", "5,:16", "b6,:16", "1:16"] * 2, "F#2", M, 0.7)}),
+    }
+    chords, p, drums = arrange("in a b a".split(), sections)
+    return Track("boss_vael", 44, len(chords), [
+        Channel(p["glass"], s32.music_box, 0.30, 0.3, 0.75),
+        Channel(p["choir"], s32.dark_choir, 0.36, -0.1, 0.60, chorus=True),
+        Channel(p["high"], s32.choir, 0.22, 0.15, 0.70, chorus=True),
+        Channel(p["cello"], s32.cello, 0.36, -0.25, 0.40),
+        Channel(hold_roots(["F#m"] * len(chords), 1, 16, 1.0), s32.drone, 0.26, 0.0, 0.10),
+        Channel(hold_roots(["F#m"] * len(chords), 2, 32, 0.8), s32.low_trem, 0.22, 0.0, 0.30),
+    ], drum_bars(drums), 0.4, rt60=4.4, wet=0.55, drum_send=0.30, drum_low=0.2)
+
+
+SKY = ["1:6 5:2 4:4 b3:4", "2:8 1:4 b7,:4", "1:6 b7,:2 5,:4 1:4", "5,:16"]
+SKY_CHORDS = ["Am", "G", "Am", "Em"]
+
+
+def _sky_channels(p, chords):
+    """Aurelion's parts: the god channels and the one bright color, a golden bell."""
+    ch = _god_channels(p, chords, "Am")
+    ch.append(Channel(p.get("bell", []), s32.bell, 0.22, 0.2, 0.60))
+    ch.append(Channel(p.get("organ", []), s32.organ, 0.28, -0.1, 0.55))
+    ch.append(Channel(p.get("ostinato", []), s32.pizz, 0.40, -0.2, 0.25))
+    return ch
+
+
+def _sky_bells(chords, vel=0.6):
+    return stabs(chords, [0], 3, 8, vel)
+
+
+def boss_aurelion_1_track():
+    """Aurelion I, the dive: wide and airy, the choir far off, a golden bell
+    far above. A dorian, 58 bpm."""
+    T, M = "A3", "dorian"
+    mel = dmel(SKY * 2, T, M, 0.8)
+    sections = {
+        "in": dict(chords=["Am"] * 4, drums=["d...............", "................"], parts={"bell": _sky_bells(["Am"] * 4)}),
+        "a": dict(chords=SKY_CHORDS * 2, drums=["d.......d.......", "d.......d.....d."], parts={"horn": mel, "choir": pad(SKY_CHORDS * 2, 3, 0.35), "bell": _sky_bells(SKY_CHORDS * 2), "high": pad(SKY_CHORDS * 2, 4, 0.3)}),
+        "b": dict(chords=SKY_CHORDS * 2, drums=["d...d...d...d...", "d...d...d...d.dd"], parts={"horn": mel + octaves(mel), "choir": pad(SKY_CHORDS * 2, 3, 0.45), "bell": _sky_bells(SKY_CHORDS * 2), "high": pad(SKY_CHORDS * 2, 4, 0.35)}),
+    }
+    chords, p, drums = arrange("in a b a".split(), sections)
+    return Track("boss_aurelion_1", 58, len(chords), _sky_channels(p, chords), drum_bars(drums), 0.6, rt60=4.0, wet=0.50, drum_send=0.28, drum_low=0.2)
+
+
+def boss_aurelion_2_track():
+    """Aurelion II, the storm: thunder percussion, rods ringing as metal. A
+    dorian, 96 bpm."""
+    T, M = "A3", "dorian"
+    mel = dmel(SKY * 2, T, M)
+    thunder = ["T...t.t.K...tuTT", "K.t.T...t.tuTTTT", "T...t.t.K...tuTT", "K.TtT.t.KuKuTTTT"]
+    rods = stabs(SKY_CHORDS * 2, [2, 6, 10, 14], 5, 1, 0.4)
+    sections = {
+        "in": dict(chords=["Am"] * 4, drums=thunder, parts={}),
+        "a": dict(chords=SKY_CHORDS * 2, drums=thunder, parts={"horn": mel + octaves(mel), "choir": pad(SKY_CHORDS * 2, 3, 0.4), "bell": rods}),
+        "b": dict(chords=SKY_CHORDS * 2, drums=thunder, parts={"horn": mel + octaves(mel), "choir": pad(SKY_CHORDS * 2, 3, 0.5), "high": pad(SKY_CHORDS * 2, 4, 0.3), "bell": rods, "organ": pad(SKY_CHORDS * 2, 2, 0.4)}),
+    }
+    chords, p, drums = arrange("in a b a b".split(), sections)
+    return Track("boss_aurelion_2", 96, len(chords), _sky_channels(p, chords), drum_bars(drums), 0.65, rt60=3.0, wet=0.42, drum_send=0.25, drum_low=0.2)
+
+
+def boss_aurelion_3_track():
+    """Aurelion III, the wing: a rushing wind bed under a driving ostinato.
+    A dorian, 120 bpm."""
+    T, M = "A3", "dorian"
+    mel = dmel(SKY * 2, T, M)
+    osti = pulse(SKY_CHORDS * 2, [0, 2, 4, 6, 8, 10, 12, 14], 3, 1, 0.6)
+    drive = ["K.s.K.s.K.s.K.s.", "K.s.K.s.K.sgKsss", "K.s.K.s.K.s.K.s.", "KsKsKsKsKdKdKKKK"]
+    sections = {
+        "in": dict(chords=["Am"] * 4, drums=drive, parts={"ostinato": osti[:len(osti) // 2]}),
+        "a": dict(chords=SKY_CHORDS * 2, drums=drive, parts={"ostinato": osti, "horn": mel, "choir": pad(SKY_CHORDS * 2, 3, 0.35)}),
+        "b": dict(chords=SKY_CHORDS * 2, drums=drive, parts={"ostinato": osti, "horn": mel + octaves(mel), "choir": pad(SKY_CHORDS * 2, 3, 0.45), "high": pad(SKY_CHORDS * 2, 4, 0.3), "bell": _sky_bells(SKY_CHORDS * 2)}),
+    }
+    chords, p, drums = arrange("in a b a b".split(), sections)
+    return Track("boss_aurelion_3", 120, len(chords), _sky_channels(p, chords), drum_bars(drums), 0.6, rt60=2.6, wet=0.38, drum_send=0.22, drum_low=0.2)
+
+
+def boss_aurelion_4_track():
+    """Aurelion IV, brood and beam: a rising, pulsing sunbeam line over
+    snapping rhythms. A dorian, 100 bpm."""
+    T, M = "A3", "dorian"
+    mel = dmel(SKY * 2, T, M)
+    beam = beat_arps(SKY_CHORDS * 2, 4, 0.45, 4)
+    snap = ["k.s.k.s.k.s.k.sg", "k.s.k.sgk.s.ksgs", "k.s.k.s.k.s.k.sg", "ksgsksgsKdKdKsKs"]
+    sections = {
+        "in": dict(chords=["Am"] * 4, drums=snap, parts={}),
+        "a": dict(chords=SKY_CHORDS * 2, drums=snap, parts={"cello": dmel(SKY * 2, "A2", M, 0.8), "choir": pad(SKY_CHORDS * 2, 3, 0.35)}),
+        "b": dict(chords=SKY_CHORDS * 2, drums=snap, parts={"cello": dmel(SKY * 2, "A2", M, 0.8), "horn": mel + octaves(mel), "ostinato": beam, "choir": pad(SKY_CHORDS * 2, 3, 0.45), "bell": _sky_bells(SKY_CHORDS * 2)}),
+    }
+    chords, p, drums = arrange("in a b a b".split(), sections)
+    return Track("boss_aurelion_4", 100, len(chords), _sky_channels(p, chords), drum_bars(drums), 0.6, rt60=2.8, wet=0.40, drum_send=0.22, drum_low=0.2)
+
+
+def boss_aurelion_5_track():
+    """Aurelion V, the last sky: everything, then it strips to choir and
+    bell when he lands, and returns when he rises. A dorian, 72 bpm."""
+    T, M = "A3", "dorian"
+    mel = dmel(SKY * 2, T, M)
+    full = dict(chords=SKY_CHORDS * 2, drums=["C...K...K...K...", "K...K...K.d.KdKK", "K...K...K...K...", "KdKdKKKKCcCcCCCC"],
+                parts={"horn": mel + octaves(mel), "choir": pad(SKY_CHORDS * 2, 3, 0.5), "high": pad(SKY_CHORDS * 2, 4, 0.35), "bell": _sky_bells(SKY_CHORDS * 2, 0.7), "organ": pad(SKY_CHORDS * 2, 2, 0.45), "cello": dmel(SKY * 2, "A2", M, 0.8)})
+    sections = {
+        "in": dict(chords=["Am"] * 4, drums=["C...............", "................"], parts={"organ": pad(["Am"] * 4, 2, 0.4)}),
+        "all": full,
+        "land": dict(chords=SKY_CHORDS, parts={"choir": dmel(SKY, T, M, 0.9), "bell": _sky_bells(SKY_CHORDS, 0.8)}),
+    }
+    chords, p, drums = arrange("in all land all land all".split(), sections)
+    return Track("boss_aurelion_5", 72, len(chords), _sky_channels(p, chords), drum_bars(drums), 0.65, rt60=4.0, wet=0.5, drum_send=0.3, drum_low=0.2)
+
+
+def boss_aurelion_track():
+    """The Sky Roost before the fight: the god asleep in the sun. A dorian, 52
+    bpm: a drone, a far choir, one bell."""
+    T, M = "A3", "dorian"
+    sections = {
+        "a": dict(chords=SKY_CHORDS * 2, drums=["d...............", "........d......."], parts={"choir": dmel(SKY * 2, T, M, 0.7), "bell": _sky_bells(SKY_CHORDS * 2, 0.5), "high": pad(SKY_CHORDS * 2, 4, 0.25)}),
+        "b": dict(chords=SKY_CHORDS * 2, drums=["d.......d.......", "d...............", "d.......d.......", "........d......."], parts={"choir": pad(SKY_CHORDS * 2, 3, 0.4), "bell": _sky_bells(SKY_CHORDS * 2, 0.5), "organ": pad(SKY_CHORDS * 2, 2, 0.3)}),
+    }
+    chords, p, drums = arrange("a b a b".split(), sections)
+    return Track("boss_aurelion", 52, len(chords), _sky_channels(p, chords), drum_bars(drums), 0.5, rt60=4.4, wet=0.55, drum_send=0.3, drum_low=0.2)
+
+
 ## Each boss's and god's ostinato style (drive by default).
 FIGHT_STYLE = {
     "boss_knell": "stomp", "boss_brakka": "stomp", "boss_gutrot": "stomp", "boss_troll_mountain": "stomp",
@@ -2299,12 +2520,15 @@ FIGHT_STYLE = {
     "boss_skrabba": "pound", "gorthak_5": "pound", "boss_dragonkin_wyrm": "pound",
     "boss_mossback": "stomp", "boss_boulderchin": "stomp", "boss_greasetooth": "gallop", "boss_stalagmaw": "gallop",
     "ulgrim_1": "stomp", "ulgrim_2": "stomp", "ulgrim_3": "stomp", "ulgrim_4": "drive", "ulgrim_5": "pound",
+    "boss_skaldrake": "pound", "boss_emberquill": "stomp", "boss_ossuun": "gallop", "boss_vael": "stomp",
+    "boss_aurelion_2": "pound", "boss_aurelion_3": "gallop", "boss_aurelion_4": "drive", "boss_aurelion_5": "pound",
 }
 
 
 ## The gods' movements: their bass sits higher in the mix.
 GODS = ("boss_morwen", "ember_zulvahar", "boss_skrabba", "gorthak_1", "gorthak_2", "gorthak_3", "gorthak_4", "gorthak_5",
-        "ulgrim_1", "ulgrim_2", "ulgrim_3", "ulgrim_4", "ulgrim_5")
+        "ulgrim_1", "ulgrim_2", "ulgrim_3", "ulgrim_4", "ulgrim_5",
+        "boss_aurelion", "boss_aurelion_1", "boss_aurelion_2", "boss_aurelion_3", "boss_aurelion_4", "boss_aurelion_5")
 
 
 def _fights(tracks):
@@ -2334,6 +2558,10 @@ def _build():
         "boss_mossback": boss_mossback_track(), "boss_boulderchin": boss_boulderchin_track(), "boss_greasetooth": boss_greasetooth_track(),
         "boss_stalagmaw": boss_stalagmaw_track(), "ulgrim_1": ulgrim_1_track(), "ulgrim_2": ulgrim_2_track(), "ulgrim_3": ulgrim_3_track(),
         "ulgrim_4": ulgrim_4_track(), "ulgrim_5": ulgrim_5_track(),
+        "boss_skaldrake": boss_skaldrake_track(), "boss_emberquill": boss_emberquill_track(), "boss_ossuun": boss_ossuun_track(),
+        "boss_vael": boss_vael_track(), "boss_aurelion": boss_aurelion_track(), "boss_aurelion_1": boss_aurelion_1_track(),
+        "boss_aurelion_2": boss_aurelion_2_track(), "boss_aurelion_3": boss_aurelion_3_track(), "boss_aurelion_4": boss_aurelion_4_track(),
+        "boss_aurelion_5": boss_aurelion_5_track(),
         **_dungeon_bosses(),
     }
 
