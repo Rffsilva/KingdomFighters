@@ -222,27 +222,56 @@ def hit_super():
     return dk.level(dk.punch(dk.room(x, dk.RT * 0.5, dk.WET)), -13.5)
 
 
-# --- Swings ------------------------------------------------------------
+# --- Swings (dark, 2026-11-07) ----------------------------------------
+# Air moving at the weight of the weapon: a band of noise sliding down
+# (heavier: lower and longer), a low body for the heavy ones, a faint blade
+# ring for edges, leather for fists and feet, and a dark element layer for
+# magic swings. Quieter than the hits (SWING_DB) and never a blip.
+
+SWING_DB = {"l": -16.0, "m": -15.0, "h": -14.0}
+
+
+def _element_layer(kind, d):
+    if kind == "fire":
+        return dk.bp(dk.noise(d), 150, 1500) * dk.env_dec(d, d * 0.6, d * 0.3) * 1.5
+    if kind in ("holy", "sacred"):
+        root = 146.8 if kind == "holy" else 130.8
+        return np.asarray(s32.choir(root, d, 0.6))[:dk.n(d)] * 0.6
+    if kind == "arcane":
+        tt = dk.t(d)
+        drone = sum(np.sin(2 * np.pi * f * tt + i) for i, f in enumerate((146.8, 220.0 * 0.995, 155.6)))
+        return dk.lp(dk.sat(drone * 0.5, 2.0), 700) * np.sin(np.pi * tt / d) * 0.6
+    if kind == "ice":
+        return dk.lp(dk.hp(dk.noise(d), 1200), 2800) * np.sin(np.pi * dk.t(d) / d) * 0.5
+    if kind == "lightning":
+        return dk.lp(dk.bp(dk.noise(d), 600, 2200) * (s._rng.random(dk.n(d)) > 0.9), 1800) * np.sin(np.pi * dk.t(d) / d) * 0.8
+    if kind == "nature":
+        return dk.bp(dk.noise(d), 300, 1400) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * dk.t(d))) * np.sin(np.pi * dk.t(d) / d) * 0.8
+    if kind == "ki":
+        return dk.lp(dk.noise(d), 400) * np.sin(np.pi * dk.t(d) / d) * 1.2
+    raise KeyError(kind)
+
 
 def swing(kind, tier):
-    d = TIER_LEN[tier] * (1.2 if kind in ("kick", "blunt") else 1.0)
+    h = TIERS.index(tier)
+    d = TIER_LEN[tier] * (1.5 if kind in ("kick", "blunt") else 1.3)
     p = TIER_PITCH[tier]
     if kind == "slash":
-        out = mix(whoosh(d, 11000 * p, 3500, 0.4), blip(note("E6") * p, note("E5"), d, 0.125, d * 0.3) * 0.35)
+        x = dk.mix(dk.swish(d, 3200 * p, 600, 0.45), (dk.resonator(820 * p, d, drop=0.96) * 0.04, 0, 1))
     elif kind == "blunt":
-        out = mix(whoosh(d, 5000 * p, 700, 0.45), triangle(glide(220 * p, 70, d)) * s.swell(d, 0.4) * 0.5)
+        x = dk.mix(dk.swish(d, 1500 * p, 250, 0.55), (dk.body(110 * p, 60, d, 1.5, tau=d * 0.5) * 0.3, 0, 1))
     elif kind == "pierce":
-        out = mix(whoosh(d * 0.8, 9000 * p, 5000, 0.3), blip(note("C6") * p, note("C7") * p, d * 0.7, 0.25, d * 0.35) * 0.3)
+        x = dk.swish(d * 0.8, 3000 * p, 900, 0.35)
     elif kind == "fist":
-        out = mix(whoosh(d * 0.7, 7000 * p, 2500, 0.3), thump(note("E3") * p, note("E2"), d * 0.5) * 0.3)
+        x = dk.mix(dk.swish(d * 0.8, 2000 * p, 500, 0.4), (dk.thud(d * 0.4, 600) * 0.15, d * 0.3, 1))
     elif kind == "kick":
-        out = mix(whoosh(d, 6000 * p, 1500, 0.4), triangle(glide(300 * p, 110, d)) * s.swell(d, 0.35) * 0.4)
+        x = dk.mix(dk.swish(d, 1700 * p, 350, 0.5), (dk.thud(d * 0.4, 500) * 0.15, d * 0.4, 1))
     elif kind == "whip":
-        out = mix(burst(0.03, 16000, 9000, 0.012) * 1.0, (pulse(glide(5000, 400, d * 0.6), 0.125) * decay(d * 0.6, d * 0.12)) * 0.5, (whoosh(d * 0.5, 9000, 4000, 0.9), 0.0, 0.5))
-        out = mix(out, (burst(0.025, 15000, 7000, 0.01), d * 0.55, 0.9))
+        crack = dk.crunch(0.03, 1500, dk.TOP, 0.006)
+        x = dk.mix(dk.swish(d * 0.6, 2800, 800, 0.8), (crack, d * 0.55, 1.4))
     else:
-        out = mix(whoosh(d, 9000 * p, 3000, 0.4), flavor(kind, d * 0.9, p) * 0.55)
-    return s.finish(out, 0.55 * TIER_GAIN[tier] + 0.25)
+        x = dk.mix(dk.swish(d, 2400 * p, 450, 0.45), (_element_layer(kind, d), 0, 0.8))
+    return dk.level(x, SWING_DB[tier])
 
 
 # --- Projectile launches ----------------------------------------------
@@ -496,57 +525,68 @@ def power_up(big):
 # --- Defense -----------------------------------------------------------
 
 def guard_raise():
-    return s.finish(mix(whoosh(0.08, 6000, 3000, 0.4) * 0.6, triangle(glide(note("D3"), note("D2"), 0.06)) * decay(0.06, 0.03) * 0.5), 0.45)
+    """Leather and steel shifting into a guard."""
+    return dk.level(dk.mix(dk.crunch(0.05, 500, 2200, 0.015), (dk.resonator(240, 0.15, drop=0.99) * 0.05, 0.01, 1),
+                           (dk.thud(0.06, 450) * 0.4, 0, 1)), -18.0)
 
 
 def parry_ok(look):
-    """Metal on metal; the improved parry flashes high, the magic parry is a
-    bubble, the holy block a ward."""
-    clang = mix(burst(0.04, 14000, 8000, 0.012) * 1.0, pulse(steps([note("E6"), note("B6"), note("E7")], 0.03), 0.5) * decay(0.2, 0.08) * 0.6, pulse(const(note("E6") * 1.47, 0.2), 0.25) * decay(0.2, 0.07) * 0.4)
-    if look == "plain":
-        out = mix(clang, thump(note("A2"), note("A1"), 0.1) * 0.5)
-    elif look == "flash":
-        out = mix(clang, arp_up([note("E7"), note("B7"), note("E8")], 0.03, 0.125, 0.1) * 0.6, thump(note("A2"), note("A1"), 0.1) * 0.4)
+    """Steel on steel, a ring that falls as it dies. The improved parry rings
+    a second, colder blade; the magic parry thumps a dark ward; the holy one
+    sings low under the clang."""
+    clang = dk.mix(dk.resonator(392, 0.45) * 0.55, (dk.crunch(0.03, 2000, dk.TOP + 1500, 0.006), 0, 0.7),
+                   (dk.body(110, 60, 0.18) * 0.6, 0, 1))
+    if look == "flash":
+        clang = dk.mix(clang, (dk.resonator(587.3 * 0.94, 0.45, drop=0.97) * 0.3, 0.0, 1))
     elif look == "bubble":
-        out = mix(pulse(glide(note("C5"), note("C6"), 0.12, 0.6), 0.5) * decay(0.2, 0.07) * 0.5, pulse(glide(note("E5"), note("E6"), 0.14, 0.6), 0.25) * decay(0.22, 0.08) * 0.4,
-                  arp_up([note("A6"), note("E7")], 0.05, 0.5, 0.12) * 0.4, thump(note("A2"), note("A1"), 0.1) * 0.4)
-    else:
-        out = mix(clang * 0.6, arp_up([note("C6"), note("G6"), note("E7"), note("G7")], 0.045, 0.5, 0.15) * 0.7, thump(note("C3"), note("C2"), 0.15) * 0.6)
-    return s.finish(out, 0.9)
+        whomp = dk.lp(dk.noise(0.3), 500) * np.sin(np.pi * dk.t(0.3) / 0.3) * 1.2
+        clang = dk.mix(clang * 0.6, whomp, (dk.resonator(196, 0.4, ratios=(1.0, 1.5, 2.2), taus=(0.4, 0.3, 0.2), drop=0.95) * 0.3, 0, 1))
+    elif look == "holy":
+        clang = dk.mix(clang * 0.8, (np.asarray(s32.choir(146.8, 0.25, 0.6))[:dk.n(0.4)] * 0.35, 0.02, 1))
+    return dk.level(dk.punch(dk.room(clang, dk.RT * 0.35, dk.WET)), -15.0)
 
 
 def parry_perfect():
-    """The Perfect parry: a hard clang, a deep boom under it, a shockwave
-    swelling out and a bright rising chime over the top (a longer, bigger
-    sound than parry_ok_plain, which it replaces the golden ward on)."""
-    clang = mix(burst(0.05, 15000, 7000, 0.015) * 1.0, pulse(steps([note("E6"), note("B6"), note("E7")], 0.03), 0.5) * decay(0.3, 0.1) * 0.6)
-    boom = mix(thump(note("A2"), note("A0"), 0.22) * 0.9, (whoosh(0.2, 2500, 9000, 0.3) * 0.5, 0.03))
-    chime = arp_up([note("E6"), note("B6"), note("E7"), note("G7"), note("B7")], 0.045, 0.25, 0.22) * 0.55
-    return s.finish(mix(clang, boom, (chime, 0.07)), 0.95)
+    """The Perfect parry: two blades ringing a dark interval, a deep body, a
+    crunch and a rumble rolling out into the hall."""
+    x = dk.mix(dk.resonator(392, 1.1) * 0.5, (dk.resonator(587.3 * 0.94, 1.1, drop=0.97) * 0.3, 0, 1),
+               (dk.body(200, 80, 0.6, dk.DRIVE + 1, tau=0.25), 0, 1.0), (dk.crunch(0.04, 2000, dk.TOP + 2000, 0.008), 0, 0.8),
+               (dk.rumble(0.8, 140), 0.02, 0.8))
+    return dk.level(dk.punch(dk.room(x, dk.RT * 0.7, dk.WET * 1.3)), -12.0)
 
 
 def deflect():
-    """A parried shot sent back: a bright ricochet zing."""
-    return s.finish(mix(burst(0.03, 14000, 9000, 0.01) * 0.8, blip(note("E5"), note("E7"), 0.16, 0.125, 0.06) * 0.5, whoosh(0.14, 11000, 4000, 0.3) * 0.6), 0.7)
+    """A parried shot sent back: a hard glancing clang that drops away."""
+    x = dk.mix(dk.resonator(520, 0.35, drop=0.9) * 0.5, (dk.crunch(0.03, 1800, dk.TOP + 1000, 0.006), 0, 0.8),
+               (dk.swish(0.18, 2500, 600, 0.3) * 0.6, 0.02, 1))
+    return dk.level(dk.punch(x), -16.0)
 
 
 def block_ok(holy=False):
-    out = mix(thump(note("D2"), note("D1"), 0.14) * 1.0, burst(0.07, 6000, 2000, 0.025) * 0.9, pulse(glide(note("A4"), note("A3"), 0.1), 0.25) * decay(0.1, 0.04) * 0.3)
+    """A blow taken on a shield: a driven body, a crunch and wood or steel
+    ringing low. A holy block sings under it."""
+    x = dk.mix(dk.body(220, 110, 0.22), (dk.crunch(0.04, 900, 3500, 0.01), 0, 0.8),
+               (dk.thud(0.12, 800), 0, 0.9), (dk.resonator(260, 0.3, drop=0.99) * 0.15, 0, 1))
     if holy:
-        out = mix(out * 0.7, arp_up([note("G5"), note("D6"), note("G6")], 0.045, 0.5, 0.14) * 0.6)
-    return s.finish(out, 0.85)
+        x = dk.mix(x, (np.asarray(s32.choir(130.8, 0.2, 0.6))[:dk.n(0.35)] * 0.4, 0.02, 1))
+    return dk.level(dk.punch(x), -14.0 if holy else -14.5)
 
 
 def dodge():
-    return s.finish(mix(whoosh(0.16, 9000, 2500, 0.3) * 0.8, triangle(glide(note("A3"), note("A2"), 0.12)) * decay(0.12, 0.05) * 0.3), 0.5)
+    """A body rolling: cloth and air, low."""
+    return dk.level(dk.mix(dk.swish(0.22, 1600, 300, 0.35), (dk.thud(0.08, 400) * 0.2, 0.14, 1)), -16.0)
 
 
 def evade():
-    return s.finish(mix(whoosh(0.09, 12000, 6000, 0.3) * 0.7, blip(note("B5"), note("E6"), 0.07, 0.125, 0.04) * 0.3), 0.45)
+    """A blow slipping past: a short low rush of air."""
+    return dk.level(dk.swish(0.14, 2200, 500, 0.3), -18.0)
 
 
 def swap():
-    return s.finish(mix(blip(note("A4"), note("A5"), 0.05, 0.25, 0.03) * 0.6, (blip(note("E5"), note("E6"), 0.06, 0.25, 0.03) * 0.6, 0.05), burst(0.05, 10000, 5000, 0.02) * 0.4), 0.6)
+    """Weapons changing hands: leather and two dull clicks of steel."""
+    x = dk.mix(dk.crunch(0.04, 400, 2000, 0.012), (dk.resonator(300, 0.12, drop=0.99) * 0.08, 0.0, 1),
+               (dk.resonator(250, 0.12, drop=0.99) * 0.08, 0.06, 1), (dk.crunch(0.03, 500, 2200, 0.008), 0.06, 0.8))
+    return dk.level(x, -18.0)
 
 
 # --- Status, KO --------------------------------------------------------
@@ -570,37 +610,51 @@ def status(kind):
 
 
 def dot_tick():
-    return s.finish(mix(blip(note("A4"), note("A3"), 0.05, 0.25, 0.025) * 0.6, burst(0.03, 7000, 3000, 0.01) * 0.4), 0.4)
+    """A wound's tick: a small, wet, low pulse."""
+    return dk.level(dk.mix(dk.thud(0.06, 420), (dk.body(160, 110, 0.05, 1.5) * 0.4, 0, 1)), -21.0)
 
 
 def stagger():
-    return s.finish(mix(blip(note("G5"), note("G4"), 0.1, 0.125, 0.04) * 0.6, thump(note("C3"), note("C2"), 0.1) * 0.5, burst(0.05, 9000, 4000, 0.02) * 0.4), 0.55)
+    """A guard or a stance broken: a heavy body that buckles, armor rattling."""
+    x = dk.mix(dk.body(180, 70, 0.25), (dk.crunch(0.05, 900, dk.TOP, 0.015), 0, 0.7),
+               (dk.resonator(220, 0.25, drop=0.95) * 0.08, 0.01, 1), (dk.thud(0.1, 500), 0.08, 0.5))
+    return dk.level(dk.punch(x), -18.0)
 
 
 def barrier_hit():
-    return s.finish(mix(pulse(glide(note("E6"), note("B5"), 0.12), 0.125) * decay(0.12, 0.05) * 0.4, blip(note("B5"), note("E5"), 0.08, 0.5, 0.04) * 0.4,
-                        burst(0.05, 11000, 6000, 0.02) * 0.4), 0.55)
+    """A blow on a magic Barrier: a dull glassy knock, deep and cold."""
+    x = dk.mix(dk.resonator(330, 0.2, ratios=(1.0, 1.73, 2.41, 3.6), taus=(0.3, 0.2, 0.12, 0.08), drop=0.97) * 0.4,
+               (dk.thud(0.08, 500), 0, 0.6), (dk.crunch(0.02, 1200, dk.TOP, 0.004), 0, 0.4))
+    return dk.level(dk.punch(x), -18.5)
 
 
 def barrier_break():
-    return s.finish(mix(*[(pulse(glide(note("E6") * (1 - 0.1 * i), note("E5"), 0.1), 0.125) * decay(0.1, 0.04) * 0.4, i * 0.03) for i in range(4)],
-                        burst(0.25, 12000, 2000, 0.1) * 0.6, thump(note("A2"), note("A1"), 0.18) * 0.5), 0.75)
+    """A Barrier shattering: a burst of glassy shards falling through a
+    crunch, a driven body under it."""
+    shards = [(dk.resonator(400 * (1 - 0.08 * i), 0.18, ratios=(1.0, 1.73, 2.41), taus=(0.2, 0.12, 0.08), drop=0.93) * 0.2, i * 0.03, 1) for i in range(5)]
+    x = dk.mix(dk.body(200, 80, 0.3), (dk.crunch(0.25, 900, dk.TOP, 0.08), 0, 0.8), *shards)
+    return dk.level(dk.punch(dk.room(x, dk.RT * 0.5, dk.WET * 0.7)), -15.5)
 
 
 def armor_clang():
-    return s.finish(mix(blip(note("A5"), note("A5") * 0.97, 0.09, 0.5, 0.05) * 0.35, blip(note("D#6"), note("D#6") * 0.97, 0.07, 0.5, 0.04) * 0.25,
-                        burst(0.035, 12000, 5000, 0.015) * 0.5), 0.5)
+    """A blow turned by plate: a dull, short ring of steel."""
+    x = dk.mix(dk.resonator(311, 0.35, drop=0.99) * 0.45, (dk.crunch(0.03, 1500, 4500, 0.008), 0, 0.6),
+               (dk.thud(0.1, 600), 0, 0.6))
+    return dk.level(dk.punch(x), -19.0)
 
 
 def thorns_hit():
-    return s.finish(mix(*[(blip(note("A5"), note("E5"), 0.04, 0.125, 0.02) * 0.4, i * 0.025) for i in range(3)], burst(0.08, 9000, 3000, 0.03) * 0.4,
-                        thump(note("G2"), note("G1"), 0.08) * 0.35), 0.5)
+    """Thorns biting back: a few dry pricks over a low thud."""
+    pricks = [(dk.crunch(0.02, 1200, dk.TOP, 0.004), i * 0.025, 0.7) for i in range(3)]
+    return dk.level(dk.mix(dk.thud(0.1, 500), *pricks), -19.5)
 
 
 def ko():
-    out = mix(thump(note("E2"), note("E1"), 0.5) * 1.0, pulse(glide(note("E5"), note("E2"), 0.55, 0.8), 0.25) * decay(0.55, 0.25) * 0.5, burst(0.5, 8000, 500, 0.18) * 0.8,
-              (s.bitcrush(pulse(glide(note("B3"), note("B1"), 0.5), 0.5), 4) * decay(0.5, 0.3) * 0.4, 0.15))
-    return s.finish(out, 0.95)
+    """A fighter going down: a driven body, flesh, a rumble, a crunch and
+    the body landing after."""
+    x = dk.mix(dk.body(190, 70, 0.8, tau=0.3), (dk.thud(0.4, 400), 0, 1.0), (dk.rumble(0.9), 0.05, 0.9),
+               (dk.crunch(0.06, 1000, 3500, 0.015), 0, 0.6), (dk.thud(0.25, 350), 0.32, 0.7), (dk.sub(55, 36, 0.7), 0, 0.4))
+    return dk.level(dk.punch(dk.room(x, dk.RT * 0.8, dk.WET)), -12.5)
 
 
 # --- UI ----------------------------------------------------------------
