@@ -20,7 +20,15 @@ boss_script = ExtResource("3_boss")
 unit_prefix = "orc_"
 gate_name = "War Gate"
 dungeon_name = "Warcamp"
+board_name = "Warband bounty board"
+boss_names = {
+&"brakka": "Brakka Skullbanner",
+&"urzha": "Urzha Warchanter",
+&"gorrek": "Gorrek Cleaver-Twin",
+&"hakka": "Bloodrage Hakka"
+}
 helper_units = Array[StringName]([&"orc_guard", &"war_drum", &"orc_twin", &"orc_escort", &"orc_shieldbearer", &"orc_pikeman", &"orc_standard", &"orc_catapult", &"orc_wolfrider"])
+civilians = false
 boss_camps = Array[StringName]([&"brakka", &"urzha", &"gorrek", &"hakka"])
 purpose_names = {
 &"warband": "The warband",

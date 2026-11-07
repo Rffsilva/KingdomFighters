@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_god")
 id = &"gorthak"
+title = "Maw-Breaker"
 display_name = "Gor'Thak, the Red Maw"
 unit = &"orc_gorthak"
 fight_script = ExtResource("2_fight")

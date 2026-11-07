@@ -110,6 +110,12 @@ func _test_map() -> void:
 	_check(WorldRun.ALL.has(REGION) and REGION.arena == WorldRun.ALL[WorldRun.index_of(REGION) + 1], "the zone's arena follows it in ALL")
 	_check(WorldRun.zone_for(12) == REGION and WorldRun.zone_for(3) == WorldRun.REGIONS[0], "Go picks the zone by level")
 	_check(REGION.boss_script == OrcBoss, "the zone names its boss script")
+	_check(not REGION.civilians, "no goblin civilians in the orc lands")
+	var texts := ""
+	for b in WorldBounties.roll(map):
+		texts += b.text + "|"
+	_check(not texts.contains("cook") and not texts.contains("pig pen") and not texts.contains("a field boss"), "the board speaks of orcs: " + texts)
+	_check(WorldBounties.text(map, {"kind": &"field_boss", "boss": &"urzha"}).contains("Urzha"), "a bounty names the orc boss")
 
 
 func _test_brakka() -> void:
