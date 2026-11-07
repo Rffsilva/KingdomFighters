@@ -136,3 +136,55 @@ static func air(p, canvas: CanvasItem, f: BarrowBoss, sim: CombatSim) -> void:
 				var col: Color = p.c(PLUME_COLORS[f.plume])
 				var top = b + Vector2(0, -130)
 				p._poly(canvas, [top, top + Vector2(18, 10 + sin(p.tick_now * 0.15) * 3.0), top + Vector2(6, 38), top + Vector2(-6, 38), top + Vector2(-18, 10)], col)
+
+
+# --- Morwen's court ---
+
+## On the ground of the Hollow Court (under the fighters): the arena's edge, the clock hand and its hours, the blows
+## that are about to land, the lanterns' pools of light.
+static func god_ground(p, canvas: CanvasItem, f: MorwenFight, sim: CombatSim) -> void:
+	var center = p.at(Vector2(f.center))
+	var half := float(sim.config.arena_half_width)
+	canvas.draw_set_transform(center, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	canvas.draw_arc(Vector2.ZERO, half, 0.0, TAU, 64, Color(p.c(&"song"), 0.5), 5.0)
+	if f.phase_no == 1 or f.phase_no == 5:
+		for k in MorwenFight.HOURS:
+			var a := TAU * k / MorwenFight.HOURS - PI / 2.0
+			canvas.draw_line(Vector2(cos(a), sin(a)) * (half * 0.9), Vector2(cos(a), sin(a)) * (half * 0.97), Color(p.c(&"bone"), 0.7), 5.0)
+		var hands := 1 if f.phase_no == 1 else 2
+		for h in hands:
+			var a := TAU * (f.hand_a + h * CombatSim.ORBIT_STEPS / 2) / CombatSim.ORBIT_STEPS
+			var tip := Vector2(cos(a), sin(a)) * float(MorwenFight.HAND_STEP_PX * MorwenFight.HAND_BLOWS)
+			canvas.draw_line(Vector2.ZERO, tip, Color(p.c(&"bone"), 0.35), 14.0)
+	canvas.draw_set_transform(Vector2.ZERO)
+	for s in f.strikes:
+		var at = p.at(Vector2(s.pos))
+		var frac := 1.0 - clampf(float(s.ticks) / 70.0, 0.0, 1.0)
+		p._ellipse(canvas, at, float(s.radius), float(s.radius) * ArenaView.Y_SCALE, Color(p.c(&"song"), 0.12 + 0.35 * frac), false)
+		canvas.draw_set_transform(at, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		canvas.draw_arc(Vector2.ZERO, float(s.radius) * frac, 0.0, TAU, 20, Color(p.c(&"bone"), 0.9), 3.0)
+		canvas.draw_set_transform(Vector2.ZERO)
+
+
+## Over the fighters in the Hollow Court: her heap of bones between lives, the veil of dark with the lanterns' light.
+static func god_air(p, canvas: CanvasItem, f: MorwenFight, sim: CombatSim) -> void:
+	var b = p.at(Vector2(sim.fighters[f.boss].pos / CombatSim.UNITS_PER_PX))
+	if f.rest > 0:
+		for i in 9:
+			var q = b + Vector2(-70 + i * 17.0, -10 - (i % 3) * 14.0)
+			p._ellipse(canvas, q, 18.0, 12.0, p.c(&"bone").darkened(0.1 * (i % 3)))
+		p._ellipse(canvas, b + Vector2(0, -60), 28.0, 26.0, p.c(&"bone"))
+	if f.veiled and f.rest == 0:
+		canvas.draw_rect(Rect2(-200, -400, 1700, 1300), Color(0.02, 0.02, 0.06, 0.62))
+		for l in f.lanterns:
+			var s = p.at(Vector2(l))
+			var r := float(f.lantern_px)
+			for i in 5:
+				canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+				canvas.draw_circle(Vector2.ZERO, r * (1.0 - i * 0.15), Color(p.c(&"fire"), 0.07))
+				canvas.draw_set_transform(Vector2.ZERO)
+			p._ellipse(canvas, s + Vector2(0, -20), 9.0, 12.0, p.c(&"fire"))
+	if f.phase_no == 2 and f.courtiers() > 0 and f.rest == 0:
+		canvas.draw_set_transform(b, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		canvas.draw_arc(Vector2.ZERO, 120.0, 0.0, TAU, 28, Color(p.c(&"song"), 0.5 + 0.3 * sin(p.tick_now * 0.2)), 5.0)
+		canvas.draw_set_transform(Vector2.ZERO)

@@ -6,7 +6,7 @@ The second region of the Open World ([open-world.md](open-world.md), section 7b;
 - **The Barrowfields** (`data/world/regions/barrowfields.tres`): the Graveyard theme's lands, **levels 6 to 10**, the same 6000 px generator, music `graveyard`. "Go" picks it from level 6 (`WorldRun.zone_for`); Scrapmoor stays levels 1 to 5.
 - Five camps, skeleton packs (`WorldRegion.packs`): **ossuary** (bone heaps, gravestones), **vigil** (candles, coffins), **gallows** (a gibbet; the Race Fighter's camp), **reliquary** (a crypt door and urns, with an Elite), **charnel** (bone heaps). Set dressing is drawn by `BarrowPainter`; the skeletons' ground is the same kinds recoloured (ashen grass, grave dirt, black pools, headstones, bone drift).
 - No goblin civilians (`civilians = false`); the Quartermaster, board and waypoint stand as before.
-- The four field bosses light four braziers at the outpost; they open the **Hollow Gate** to Morwen's arena (PR 2; until then the gate is sealed and says so).
+- The four field bosses light four braziers at the outpost; they open the **Hollow Gate** to Morwen's arena (section 4).
 
 ## 2. Rules every boss keeps
 Slow, telegraphed, heavy; never stunned or moved; a signature mechanic no other boss has ([boss-uniques.md](boss-uniques.md)). The mechanic is `BarrowBoss` (`scripts/sim/barrow_boss.gd`, a `FieldBoss`), the kit is `tools/gen_barrow_bosses.py`. Health 650 to 720 percent of a skeleton at the monster level + 1.
@@ -29,12 +29,17 @@ A duellist with a wren on his shoulder; the fastest field boss, still telegraphe
 A mapmaker who redraws the floor. **Signature: the map.** The yard floor is a 5 by 5 map; some tiles are ink and burn (4% Health every half second). Seven patterns (checkers, rows, columns, ring, cross, diagonals) change every 5 s (3.7 s under half Health) and the next pattern flickers 1.2 s before it flips. His tile is always white.
 - **Music brief:** a ticking clock and scratching quill as percussion, a bowed saw and a detuned music box; the harmony changes each beat as a new pattern is drawn; calm, precise, unsettling.
 
-## 4. Morwen, the Hollow Queen (next PR)
-Death and rebirth: she "dies" at each of five phases and returns with a rule changed. Designed with her PR.
-- **Music brief (placeholder):** a slow requiem for a queen: choir and organ, a heartbeat drum, a new instrument joins at each rebirth.
+## 4. Morwen, the Hollow Queen (built 2026-11-07)
+The skeletons' god, forty feet of bone in a ring of hollow light (`skeleton_morwen`, 300% size, Health solved for 900 s solo). The four braziers open the **Hollow Gate**; it leads to the **Hollow Court** (`hollow_arena.tres`, `MorwenFight` on `GodFight`, numbers in `data/world/gods/morwen.tres` and the constants of the class). **Death and rebirth:** every phase ends with her death (she falls to a heap of bones during the rest, everyone healed) and she rises with a rule changed. Checkpoints, rests and the Health floor are the shared frame (3 retries, restart at the phase).
+1. **The Clock:** a giant hand turns an hour every 2.5 s and lays six blows along where it points (telegraphed 1.2 s). Read the hand, step through the gaps.
+2. **The Court:** she raises two Champions every 10 s (6 at most); while any stands, her bones turn your blows aside (90% healed back). Put the Court down, then hit her.
+3. **The Black Veil:** the court goes dark under three drifting lanterns; whoever is out of the light is slowed and hurt (6% a second).
+4. **The Weeping:** ash rains in telegraphed blasts, one on each player and more as it goes on (4 to 9).
+5. **The Hollow Crown:** the court shrinks; two clock hands sweep, one lantern drifts, and the Court rises again.
+- **Music brief:** a requiem for a queen who will not stay dead. A slow choir and a pipe organ, a heartbeat drum, a tolling clock bell. One new voice joins at each rebirth (strings, then children's voices in the Veil, then rain-like glass, then everything at once with the clock bell doubling). Between phases the music falls to the heartbeat alone. Hook: `boss_morwen`.
 
 ## 5. Music hooks
 `WorldRegion.boss_music` names each boss's track (`boss_choir`, `boss_knell`, `boss_marrow`, `boss_cartographer`, `boss_morwen`). The sound thread composes them in the Dread style ([sound-bible](../../.claude/skills/sound-bible/SKILL.md)); until a track exists the zone's music plays.
 
 ## 6. Not built yet
-Online for the Barrowfields beyond the shared plumbing, models of their own for the four (they wear borrowed Graveyard helms), their trophy Skills and quests, boss chests tuned, sounds of their own, gating by the Graveyard boss, Morwen.
+Online for the Barrowfields beyond the shared plumbing, models of their own for the four (they wear borrowed Graveyard helms), their trophy Skills and quests, boss chests tuned, sounds of their own, gating by the Graveyard boss, Her models, sounds and trophy Skill (Morwen's fight itself is built).
