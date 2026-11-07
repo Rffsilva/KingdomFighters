@@ -30,6 +30,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Avalanche Charge | Barbarian | Melee | 7 | 4 | 7 | 5 | 5 | 1 | 6 | 8 | 6 | **49** |
 | Avatar of Dawn | Crusader | Holy | 7 | 3 | 0 | 10 | 6 | 0 | 9 | 8 | 6 | **49** |
 | Axe Kick | prototype | Neutral | 5 | 5 | 1 | 3 | 6 | 0 | 1 | 6 | 6 | **33** |
+| Axe Toss | prototype | Neutral | 2 | 5 | 8 | 3 | 5 | 0 | 0 | 0 | 6 | **29** |
 | Backflip Shot | Ranger | Ranged | 1 | 8 | 7 | 1 | 3 | 0 | 3 | 1 | 0 | **24** |
 | Barkskin | Druid Spear | Magic | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **12** |
 | Battering Ram | prototype | Neutral | 4 | 3 | 8 | 6 | 8 | 0 | 8 | 0 | 6 | **43** |
@@ -41,15 +42,18 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Benediction | Scholar | Holy | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **10** |
 | Black Frost | Assassin | Magic | 2 | 7 | 0 | 7 | 3 | 0 | 5 | 7 | 0 | **31** |
 | Black Hole | Wizard Staff, Wizard | Magic | 10 | 0 | 6 | 8 | 6 | 5 | 6 | 4 | 6 | **51** |
+| Bladestorm | prototype | Neutral | 2 | 5 | 0 | 8 | 5 | 0 | 7 | 0 | 6 | **33** |
 | Blessed Armor | Crusader | Holy | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | **15** |
 | Blightspore | Druid Spear, Druid Cudgel | Magic | 6 | 5 | 6 | 3 | 2 | 0 | 1 | 5 | 0 | **28** |
 | Blink | Assassin Spellblade, Wizard Wand | Magic | 0 | 7 | 4 | 0 | 0 | 0 | 0 | 5 | 0 | **16** |
 | Blink Nova | Wizard | Magic | 6 | 5 | 4 | 7 | 5 | 0 | 7 | 3 | 0 | **37** |
 | Bloodfang Rend | Barbarian | Melee | 8 | 5 | 1 | 4 | 6 | 0 | 5 | 4 | 3 | **36** |
+| Bloodfire | prototype | Neutral | 5 | 4 | 9 | 4 | 4 | 0 | 0 | 3 | 6 | **35** |
 | Bloodsand Maelstrom | Gladiator Axe, Gladiator | Melee | 6 | 4 | 2 | 8 | 4 | 0 | 4 | 7 | 6 | **41** |
 | Boulder Hurl | Barbarian | Neutral | 7 | 1 | 6 | 5 | 6 | 0 | 6 | 6 | 6 | **43** |
 | Boulder Toss | Barbarian Hammer, Druid Spear, Druid Cudgel | Neutral | 7 | 1 | 6 | 2 | 6 | 0 | 4 | 4 | 6 | **36** |
 | Bramble Snare | Druid | Magic | 2 | 5 | 5 | 5 | 4 | 0 | 0 | 4 | 0 | **25** |
+| Brand | prototype | Neutral | 5 | 5 | 8 | 3 | 4 | 0 | 0 | 3 | 6 | **34** |
 | Briar Ward | Druid Spear | Magic | 1 | 4 | 1 | 7 | 5 | 0 | 2 | 0 | 3 | **23** |
 | Bull Rush | Barbarian | Melee | 3 | 4 | 5 | 5 | 4 | 0 | 7 | 5 | 3 | **36** |
 | Bulwark Bash | prototype | Neutral | 4 | 5 | 1 | 6 | 8 | 0 | 7 | 6 | 6 | **43** |
@@ -67,6 +71,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Chakram Storm | Ranger Bow, Ranger | Ranged | 7 | 6 | 10 | 2 | 2 | 5 | 3 | 4 | 0 | **39** |
 | Champion's Gambit | Gladiator Axe, Gladiator | Melee | 7 | 5 | 4 | 7 | 5 | 0 | 5 | 7 | 3 | **43** |
 | Chapter and Verse | Scholar | Holy | 8 | 8 | 10 | 7 | 4 | 6 | 7 | 4 | 3 | **57** |
+| Cinder Spit | prototype | Neutral | 5 | 5 | 8 | 3 | 4 | 0 | 0 | 3 | 6 | **34** |
 | Circle of Warding | Scholar Codex | Holy | 10 | 4 | 0 | 6 | 5 | 2 | 1 | 2 | 3 | **33** |
 | Cold Gust | prototype | Neutral | 2 | 5 | 8 | 5 | 5 | 0 | 0 | 6 | 3 | **34** |
 | Colossus Fist | Barbarian | Melee | 9 | 0 | 1 | 6 | 8 | 0 | 10 | 7 | 6 | **47** |
@@ -83,14 +88,17 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Crowd Pleaser | Gladiator | Neutral | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **13** |
 | Crowd's Roar | Gladiator Halberd | Neutral | 0 | 5 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | **9** |
 | Crown Breaker | prototype | Neutral | 4 | 4 | 0 | 8 | 7 | 0 | 7 | 6 | 6 | **42** |
+| Crown Fire | prototype | Neutral | 5 | 4 | 4 | 4 | 5 | 0 | 0 | 3 | 6 | **31** |
 | Crusader's Charge | Crusader | Melee | 10 | 4 | 6 | 5 | 4 | 4 | 5 | 7 | 3 | **48** |
 | Cyclone Slash | Barbarian Hammer, Gladiator Halberd | Melee | 3 | 4 | 0 | 7 | 5 | 0 | 7 | 0 | 6 | **32** |
+| Dawn Breath | prototype | Neutral | 5 | 4 | 9 | 4 | 5 | 0 | 0 | 3 | 6 | **36** |
 | Dead Aim | Ranger Bow, Ranger | Ranged | 10 | 3 | 10 | 2 | 5 | 0 | 5 | 5 | 3 | **43** |
 | Death Lotus | Assassin | Ranged | 3 | 6 | 0 | 8 | 3 | 0 | 5 | 3 | 3 | **31** |
 | Death Sentence | Monk Wraps, Monk | Ranged | 5 | 4 | 5 | 6 | 5 | 0 | 4 | 6 | 3 | **38** |
 | Disengage | Ranger Knives | Neutral | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **13** |
 | Dragon Punch | prototype | Melee | 6 | 3 | 1 | 4 | 5 | 0 | 8 | 0 | 6 | **33** |
 | Drifting Soul | prototype | Neutral | 3 | 5 | 4 | 3 | 6 | 0 | 0 | 6 | 6 | **33** |
+| Duellist's Lunge | prototype | Neutral | 2 | 5 | 6 | 5 | 6 | 0 | 6 | 0 | 6 | **36** |
 | Eagle Eye | Ranger Knives | Neutral | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **12** |
 | Earth Spike | Druid | Magic | 5 | 5 | 5 | 5 | 5 | 0 | 5 | 6 | 3 | **39** |
 | Earthquake | Barbarian Maul, Barbarian Hammer, Druid Spear | Melee | 5 | 2 | 0 | 8 | 7 | 0 | 4 | 4 | 3 | **33** |
@@ -119,13 +127,16 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Frost Circle | Wizard Staff, Wizard | Magic | 6 | 4 | 5 | 6 | 2 | 4 | 0 | 6 | 0 | **33** |
 | Frost Crescent | Assassin Spellblade | Magic | 5 | 4 | 7 | 3 | 6 | 0 | 1 | 6 | 3 | **35** |
 | Fuse Toss | prototype | Neutral | 6 | 5 | 4 | 2 | 6 | 0 | 0 | 3 | 6 | **32** |
+| Gale Cry | prototype | Neutral | 2 | 5 | 0 | 10 | 5 | 0 | 9 | 0 | 6 | **37** |
 | Ghost Feint | Ranger | Neutral | 0 | 10 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | **14** |
 | Ghost Kunai | Assassin | Ranged | 2 | 7 | 7 | 2 | 3 | 0 | 3 | 3 | 0 | **27** |
 | Glacier Chunk | prototype | Neutral | 3 | 4 | 4 | 5 | 7 | 0 | 0 | 6 | 6 | **35** |
 | Glacier Spikes | Wizard Staff, Wizard | Magic | 8 | 3 | 7 | 4 | 5 | 0 | 3 | 4 | 3 | **37** |
 | Glyph Bolt | Scholar Codex, Scholar Scroll | Magic | 8 | 6 | 8 | 1 | 4 | 0 | 1 | 3 | 0 | **31** |
 | Grand Grimoire | Scholar | Neutral | 0 | 8 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | **14** |
+| Grave Wail | prototype | Neutral | 2 | 4 | 9 | 4 | 4 | 0 | 0 | 6 | 6 | **35** |
 | Gravity Well | Wizard | Magic | 6 | 3 | 5 | 7 | 4 | 3 | 5 | 0 | 0 | **33** |
+| Grease Slop | prototype | Neutral | 2 | 4 | 4 | 5 | 5 | 0 | 0 | 6 | 6 | **32** |
 | Ground Slam | Barbarian Hammer, Crusader Morning Star, Druid Spear | Melee | 7 | 3 | 2 | 5 | 5 | 0 | 7 | 0 | 6 | **35** |
 | Gut Cleave | Gladiator Axe, Gladiator | Melee | 6 | 5 | 1 | 4 | 5 | 0 | 5 | 4 | 0 | **30** |
 | Gut Hook | Barbarian Maul, Barbarian | Melee | 5 | 6 | 1 | 3 | 5 | 0 | 6 | 4 | 0 | **30** |
@@ -142,6 +153,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Heartwood Slam | Druid Cudgel, Druid | Melee | 7 | 1 | 5 | 8 | 7 | 0 | 4 | 7 | 6 | **45** |
 | Heaven's Tether | Monk Wraps, Monk | Holy | 6 | 4 | 8 | 2 | 5 | 0 | 8 | 5 | 3 | **41** |
 | Hex Bolt | prototype | Neutral | 6 | 5 | 8 | 3 | 5 | 0 | 0 | 5 | 6 | **38** |
+| High Note | prototype | Neutral | 2 | 5 | 8 | 3 | 4 | 0 | 0 | 6 | 6 | **34** |
 | Hoard Glob | prototype | Neutral | 2 | 4 | 9 | 4 | 4 | 0 | 0 | 6 | 6 | **35** |
 | Hoarfrost Sigil | Assassin Spellblade | Magic | 1 | 3 | 2 | 3 | 7 | 2 | 1 | 7 | 3 | **29** |
 | Holy Flail Spin | Crusader Flail, Crusader | Melee | 6 | 4 | 0 | 8 | 4 | 0 | 4 | 6 | 3 | **35** |
@@ -154,6 +166,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Hurricane Kick | prototype | Neutral | 4 | 7 | 2 | 5 | 2 | 0 | 2 | 6 | 3 | **31** |
 | Hurricane Throw | Gladiator | Ranged | 8 | 6 | 10 | 3 | 3 | 5 | 3 | 3 | 3 | **44** |
 | Incense Trail | Monk | Holy | 9 | 8 | 3 | 4 | 0 | 6 | 0 | 4 | 0 | **34** |
+| Ink Blot | prototype | Neutral | 2 | 5 | 8 | 3 | 4 | 0 | 0 | 6 | 6 | **34** |
 | Ink Bolt | Scholar Scroll, Scholar | Magic | 5 | 7 | 6 | 2 | 3 | 0 | 3 | 6 | 0 | **32** |
 | Inscribed Ward | Scholar Codex | Holy | 4 | 3 | 0 | 6 | 5 | 0 | 7 | 6 | 3 | **34** |
 | Iron Gut | Barbarian | Neutral | 3 | 8 | 0 | 7 | 4 | 0 | 7 | 6 | 6 | **41** |
@@ -178,6 +191,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Lumen Shard | Cleric Sceptre, Cleric Lash | Holy | 3 | 6 | 8 | 1 | 3 | 0 | 4 | 4 | 0 | **29** |
 | Lunge | Gladiator Axe, Gladiator Halberd | Melee | 5 | 7 | 3 | 2 | 4 | 0 | 1 | 6 | 3 | **31** |
 | Magic Missile | Assassin Spellblade, Assassin Kris, Assassin Twin Kris, Scholar Codex, Wizard Staff, Wizard Wand | Magic | 3 | 7 | 9 | 0 | 3 | 0 | 1 | 5 | 0 | **28** |
+| Magma Lob | prototype | Neutral | 5 | 5 | 4 | 3 | 5 | 0 | 0 | 3 | 6 | **31** |
 | Mana Surge | Wizard Wand | Magic | 0 | 7 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **12** |
 | Margin Notes | Scholar | Magic | 9 | 8 | 3 | 4 | 0 | 6 | 0 | 3 | 0 | **33** |
 | Mark for Death | Ranger | Ranged | 2 | 4 | 8 | 1 | 4 | 0 | 2 | 6 | 0 | **27** |
@@ -193,6 +207,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Moon Fang | Monk | Ranged | 3 | 6 | 6 | 4 | 4 | 0 | 4 | 3 | 0 | **30** |
 | Morning Star Crush | Crusader Flail, Crusader | Melee | 6 | 2 | 0 | 7 | 6 | 0 | 5 | 8 | 3 | **37** |
 | Mountain Shove | Barbarian | Melee | 2 | 5 | 1 | 5 | 4 | 0 | 10 | 0 | 3 | **30** |
+| Mountain Slam | prototype | Neutral | 4 | 3 | 0 | 10 | 8 | 0 | 6 | 6 | 6 | **43** |
 | Mountain Toss | prototype | Neutral | 4 | 4 | 4 | 5 | 7 | 0 | 0 | 0 | 6 | **30** |
 | Night Incarnate | Assassin | Neutral | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 7 | 0 | **16** |
 | Nightmare Cat | Assassin | Magic | 10 | 5 | 10 | 3 | 3 | 8 | 3 | 5 | 3 | **50** |
@@ -226,8 +241,11 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Retiarius Net | Gladiator | Ranged | 1 | 6 | 6 | 4 | 3 | 0 | 0 | 4 | 0 | **24** |
 | Retreating Shot | Assassin Spellblade, Monk Scythe, Ranger Knives | Ranged | 3 | 7 | 9 | 0 | 4 | 0 | 3 | 0 | 0 | **26** |
 | Rime Knife | Assassin Spellblade, Assassin Kris, Assassin Twin Kris | Ranged | 1 | 8 | 7 | 1 | 2 | 0 | 1 | 6 | 0 | **26** |
+| Rime Shard | prototype | Neutral | 2 | 5 | 8 | 3 | 4 | 0 | 0 | 6 | 6 | **34** |
 | Ritual Ring | prototype | Neutral | 5 | 4 | 0 | 9 | 5 | 0 | 8 | 3 | 6 | **40** |
+| Rock Hurl | prototype | Neutral | 3 | 4 | 4 | 5 | 6 | 0 | 0 | 0 | 6 | **28** |
 | Rolling Volley | Ranger | Ranged | 3 | 8 | 7 | 1 | 2 | 0 | 2 | 2 | 0 | **25** |
+| Rubble Spit | prototype | Neutral | 2 | 5 | 4 | 4 | 6 | 0 | 0 | 0 | 6 | **27** |
 | Sacred Brand | Crusader | Holy | 10 | 4 | 5 | 6 | 4 | 4 | 2 | 3 | 3 | **41** |
 | Sacred Heart | Cleric Sceptre, Cleric | Holy | 6 | 3 | 0 | 8 | 4 | 0 | 5 | 6 | 3 | **35** |
 | Sacred Rebuke | Cleric Lash | Holy | 3 | 1 | 0 | 7 | 7 | 0 | 7 | 3 | 3 | **31** |
@@ -238,8 +256,10 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Sanctified Ground | Cleric Sceptre, Cleric | Holy | 9 | 3 | 5 | 8 | 3 | 6 | 2 | 4 | 3 | **43** |
 | Sand Kick | Gladiator | Neutral | 2 | 7 | 0 | 6 | 3 | 0 | 3 | 7 | 0 | **28** |
 | Scalding Gravy | prototype | Neutral | 5 | 4 | 0 | 9 | 6 | 0 | 7 | 3 | 6 | **40** |
+| Scale Hex | prototype | Neutral | 1 | 5 | 8 | 3 | 3 | 0 | 0 | 6 | 6 | **32** |
 | Scythe Vault | Monk | Ranged | 4 | 6 | 5 | 5 | 5 | 0 | 5 | 2 | 3 | **35** |
 | Second Wind | prototype | Neutral | 1 | 6 | 0 | 6 | 2 | 0 | 4 | 7 | 0 | **26** |
+| Sentence | prototype | Neutral | 5 | 5 | 7 | 3 | 5 | 0 | 0 | 3 | 6 | **34** |
 | Seraph Guard | Cleric Sceptre, Cleric | Holy | 7 | 3 | 10 | 2 | 3 | 7 | 5 | 4 | 3 | **44** |
 | Serpent Coil | Assassin Kris, Assassin Twin Kris, Assassin | Magic | 6 | 5 | 10 | 2 | 3 | 7 | 0 | 4 | 0 | **37** |
 | Shadow Cat | Assassin Kris, Assassin Twin Kris, Assassin | Magic | 9 | 6 | 10 | 2 | 2 | 7 | 1 | 4 | 0 | **41** |
@@ -252,8 +272,10 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Shoulder Charge | Barbarian Hammer, Crusader Morning Star, Gladiator Halberd | Melee | 3 | 6 | 3 | 4 | 5 | 0 | 7 | 2 | 3 | **33** |
 | Shove of Faith | Cleric | Neutral | 2 | 6 | 0 | 4 | 3 | 0 | 8 | 6 | 0 | **29** |
 | Skirmish Throw | Ranger Bow, Ranger Knives | Ranged | 3 | 7 | 4 | 2 | 5 | 0 | 4 | 6 | 3 | **34** |
+| Skull Bolt | prototype | Neutral | 5 | 5 | 8 | 3 | 5 | 0 | 0 | 3 | 6 | **35** |
 | Skull Cracker | Barbarian Maul, Barbarian | Melee | 4 | 6 | 0 | 4 | 5 | 0 | 3 | 6 | 0 | **28** |
 | Skull Splitter | Barbarian Maul, Barbarian Hammer | Melee | 9 | 2 | 4 | 3 | 6 | 0 | 3 | 4 | 6 | **37** |
+| Slag Lob | prototype | Neutral | 2 | 5 | 4 | 3 | 5 | 0 | 0 | 0 | 6 | **25** |
 | Snap Shot | Ranger Bow, Ranger Knives | Ranged | 5 | 9 | 8 | 0 | 2 | 0 | 1 | 5 | 0 | **30** |
 | Snare Wire | Ranger | Ranged | 1 | 7 | 7 | 2 | 3 | 0 | 0 | 4 | 0 | **24** |
 | Somersault Kick | prototype | Neutral | 3 | 5 | 0 | 3 | 5 | 0 | 5 | 6 | 3 | **30** |
@@ -263,6 +285,8 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Spell Card | Scholar | Magic | 10 | 6 | 6 | 6 | 2 | 0 | 3 | 0 | 0 | **33** |
 | Spirit Grizzly | Druid Cudgel, Druid | Magic | 10 | 3 | 10 | 4 | 5 | 8 | 5 | 6 | 3 | **54** |
 | Spirit Owl | Wizard | Magic | 7 | 4 | 10 | 2 | 2 | 8 | 2 | 0 | 0 | **35** |
+| Spore Cloud | prototype | Neutral | 6 | 5 | 4 | 4 | 5 | 0 | 0 | 5 | 6 | **35** |
+| Standard Stomp | prototype | Neutral | 2 | 4 | 0 | 10 | 5 | 0 | 8 | 0 | 6 | **35** |
 | Stomp | Barbarian Hammer, Crusader Morning Star, Druid Spear, Gladiator Halberd | Neutral | 3 | 6 | 0 | 6 | 5 | 0 | 2 | 2 | 3 | **27** |
 | Stone Fling | Barbarian | Neutral | 3 | 5 | 6 | 2 | 4 | 0 | 5 | 0 | 0 | **25** |
 | Storm Crow | Wizard | Magic | 9 | 4 | 10 | 2 | 3 | 8 | 2 | 4 | 0 | **42** |
@@ -287,7 +311,9 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Tiger Knuckle | prototype | Neutral | 3 | 7 | 1 | 2 | 4 | 0 | 5 | 6 | 3 | **31** |
 | Tinker's Net | prototype | Neutral | 1 | 4 | 8 | 3 | 3 | 0 | 0 | 4 | 6 | **29** |
 | Titan Drop | Barbarian Maul, Barbarian | Melee | 7 | 1 | 5 | 8 | 7 | 0 | 6 | 8 | 6 | **48** |
+| Toll | prototype | Neutral | 2 | 4 | 0 | 9 | 5 | 0 | 7 | 0 | 6 | **33** |
 | Trident Hook | Gladiator | Ranged | 1 | 6 | 6 | 2 | 5 | 0 | 8 | 0 | 0 | **28** |
+| Twin Chop | prototype | Neutral | 1 | 6 | 4 | 6 | 7 | 0 | 5 | 0 | 6 | **35** |
 | Umbral Step | Assassin Kris, Assassin Twin Kris, Assassin | Magic | 5 | 9 | 5 | 4 | 0 | 5 | 0 | 7 | 0 | **35** |
 | Unyielding | Gladiator | Neutral | 0 | 9 | 0 | 0 | 0 | 0 | 0 | 8 | 0 | **17** |
 | Vaulting Shot | Ranger Knives | Ranged | 3 | 7 | 3 | 4 | 6 | 0 | 1 | 2 | 3 | **29** |
@@ -303,7 +329,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | War Cry | Barbarian Hammer, Crusader Morning Star | Melee | 0 | 4 | 0 | 0 | 0 | 0 | 0 | 5 | 0 | **9** |
 | War Stomp | Barbarian Maul, Barbarian | Neutral | 3 | 4 | 0 | 8 | 5 | 0 | 5 | 6 | 3 | **34** |
 | Warchief's Leap | prototype | Neutral | 3 | 3 | 8 | 6 | 7 | 0 | 7 | 0 | 6 | **40** |
-| Warden's Chain | prototype | Neutral | 6 | 4 | 5 | 6 | 7 | 0 | 5 | 3 | 6 | **42** |
+| Warden's Chain | prototype | Neutral | 6 | 4 | 5 | 6 | 7 | 0 | 10 | 3 | 6 | **47** |
 | Warding Word | Scholar | Holy | 1 | 6 | 0 | 6 | 3 | 0 | 6 | 3 | 0 | **25** |
 | Whirling Halberd | Gladiator | Melee | 6 | 4 | 0 | 8 | 4 | 0 | 4 | 7 | 3 | **36** |
 | Whirling Reap | Monk Wraps, Monk Scythe | Ranged | 5 | 3 | 0 | 7 | 6 | 0 | 1 | 7 | 6 | **35** |
@@ -404,7 +430,7 @@ Each Skill's primary **purpose** (combo starter, reversal, ...) is in [skill-pur
 | Glory Charge | Gladiator | Melee | 6 | 5 | 8 | 6 | 7 | 0 | 3 | 1 | **36** |
 | Godhand Strike | Barbarian Maul, Barbarian | Melee | 10 | 3 | 2 | 10 | 10 | 0 | 10 | 6 | **51** |
 | Grand Meteor | Wizard Staff, Wizard | Magic | 10 | 0 | 6 | 8 | 8 | 3 | 9 | 4 | **48** |
-| Grasping Dead | prototype | Neutral | 3 | 4 | 0 | 9 | 5 | 0 | 0 | 5 | **26** |
+| Grasping Dead | prototype | Neutral | 8 | 4 | 0 | 9 | 5 | 7 | 0 | 5 | **38** |
 | Grizzly Rampage | Druid Cudgel, Druid | Melee | 8 | 6 | 10 | 5 | 5 | 8 | 5 | 6 | **53** |
 | Hail of Knives | Assassin Spellblade, Assassin Kris | Magic | 5 | 2 | 8 | 3 | 3 | 0 | 4 | 5 | **30** |
 | Hallowed Circle | Cleric Sceptre, Cleric | Holy | 10 | 4 | 0 | 9 | 3 | 6 | 2 | 4 | **38** |
