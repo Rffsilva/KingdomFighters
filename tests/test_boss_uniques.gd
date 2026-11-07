@@ -44,6 +44,7 @@ func _init() -> void:
 	_test_whiteout()
 	_test_skyfall()
 	_test_dragonkin_field()
+	_test_collect()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -102,7 +103,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 23, "the eighteen dungeon bosses, Aurelion and the four Cinder Spine field bosses have uniques in the table")
+	_check(t.uniques.size() == 24, "the eighteen dungeon bosses, Aurelion and the four Cinder Spine field bosses and Zul'Vahar have uniques in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -627,6 +628,26 @@ func _test_skyfall() -> void:
 	sim._skyfall_if_armed(me, 0, foe, a)
 	_check(other.health_milli == hp, "a foe outside the ring is not touched")
 
+
+func _test_collect() -> void:
+	var sim := _sim(null, null, 1)
+	_wear(sim, "gloves", &"ash_contract_gloves")
+	var me := sim.fighters[0]
+	var foe := sim.fighters[1]
+	foe.stats.max_health = 100000
+	foe.health_milli = foe.max_health() * 1000
+	var a: ActionData = sim.weapon_of(me).light_attack
+	var every := Uniques.value(me.stats, Uniques.COLLECT, 0)
+	me.health_milli = me.max_health() * 500
+	var hp := foe.health_milli
+	var mine := me.health_milli
+	for i in every - 1:
+		sim._collect(me, 0, foe, a)
+	_check(foe.health_milli == hp and me.health_milli == mine, "before the debt falls due nothing is collected")
+	sim._collect(me, 0, foe, a)
+	_check(foe.health_milli < hp, "the debt falls due: the hit lands again as ash")
+	_check(me.health_milli > mine, "and the wearer mends")
+	_check(me.debt_hits == 0, "the count starts over")
 
 ## The four Cinder Spine field bosses' uniques (Storm Arc, Cinder Quills, Venom Hex, Rime).
 func _test_dragonkin_field() -> void:

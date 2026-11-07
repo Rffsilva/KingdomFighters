@@ -1380,6 +1380,8 @@ func _resolve_hits() -> void:
 			_skyfall_if_armed(f, r.attacker, t, a)
 			if f.unique_mask & DRAGONKIN_UNIQUES:
 				_dragonkin_uniques(f, r.attacker, t, a)
+		if f.unique_mask & Uniques.bit(Uniques.COLLECT) and hostile(f, t) and t.health_milli > 0 and not a.is_special:
+			_collect(f, r.attacker, t, a)
 		if t.unique_mask & Uniques.bit(Uniques.HEAT) and hostile(f, t):
 			t.heat = 0
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
@@ -1494,6 +1496,19 @@ const ASH_CLOUD: ActionData = preload("res://data/uniques/ash_cloud.tres")
 ## Aurelion's Skyfall: the first Combo or Unique hit within the window a Dodge opened lands as a dive: a ring of
 ## `value 2` px round the target for `value 1` percent of the hit (a boss takes the ring's damage but is never moved,
 ## nothing here moves anyone), then the dive rests `value 3` seconds.
+## Zul'Vahar's Contract of Ash: every few Combo or Unique hits the debt falls due, the hit lands again as ash on the
+## target and the wearer mends a share of their Health. A boss takes the damage and is never moved.
+func _collect(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
+	f.debt_hits += 1
+	if f.debt_hits < Uniques.value(f.stats, Uniques.COLLECT, 0):
+		return
+	f.debt_hits = 0
+	_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.COLLECT, 1) / 100, t))
+	heal(f, f.max_health() * 1000 * Uniques.value(f.stats, Uniques.COLLECT, 2) / 100)
+	_check_ko(t, fighters.find(t))
+	events.append({"type": "collected", "attacker": index, "pos": t.pos})
+
+
 func _skyfall_if_armed(f: FighterState, index: int, t: FighterState, a: ActionData) -> void:
 	if f.unique_mask & Uniques.bit(Uniques.SKYFALL) and f.dive_ticks > 0 and not a.is_special:
 		_skyfall(f, index, t, a)

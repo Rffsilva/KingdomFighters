@@ -87,6 +87,9 @@ UNIQUES = [
     ("glacial_grasp", "Glacial Grasp", "dragonkin_vael", "cleric", "data/armor/hierophant/hierophant_gloves.tres",
      "armor", "rime", [25], [T],
      "Rime: your Combo hits slow the target; a hit on a slowed enemy deals %d%% more damage."),
+    ("ash_contract_gloves", "Gloves of the Ash Contract", "demon_zulvahar", "monk", "data/armor/ascended/ascended_gloves.tres",
+     "armor", "collect", [6, 60, 3], [F, T, F],
+     "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."),
 ]
 
 

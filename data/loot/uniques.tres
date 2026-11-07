@@ -25,6 +25,7 @@
 [ext_resource type="Resource" path="res://data/uniques/cinder_quill_gloves.tres" id="p20"]
 [ext_resource type="Resource" path="res://data/uniques/priests_venom_vestment.tres" id="p21"]
 [ext_resource type="Resource" path="res://data/uniques/glacial_grasp.tres" id="p22"]
+[ext_resource type="Resource" path="res://data/uniques/ash_contract_gloves.tres" id="p23"]
 
 [sub_resource type="Resource" id="Unique_0"]
 script = ExtResource("2_data")
@@ -302,9 +303,21 @@ values = Array[int]([25])
 grows = Array[bool]([true])
 text = "Rime: your Combo hits slow the target; a hit on a slowed enemy deals %d%% more damage."
 
+[sub_resource type="Resource" id="Unique_23"]
+script = ExtResource("2_data")
+id = &"ash_contract_gloves"
+display_name = "Gloves of the Ash Contract"
+boss = &"demon_zulvahar"
+archetype = &"monk"
+piece = ExtResource("p23")
+effect = &"collect"
+values = Array[int]([6, 60, 3])
+grows = Array[bool]([false, true, false])
+text = "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."
+
 [resource]
 script = ExtResource("1_table")
-uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22")])
+uniques = Array[ExtResource("2_data")]([SubResource("Unique_0"), SubResource("Unique_1"), SubResource("Unique_2"), SubResource("Unique_3"), SubResource("Unique_4"), SubResource("Unique_5"), SubResource("Unique_6"), SubResource("Unique_7"), SubResource("Unique_8"), SubResource("Unique_9"), SubResource("Unique_10"), SubResource("Unique_11"), SubResource("Unique_12"), SubResource("Unique_13"), SubResource("Unique_14"), SubResource("Unique_15"), SubResource("Unique_16"), SubResource("Unique_17"), SubResource("Unique_18"), SubResource("Unique_19"), SubResource("Unique_20"), SubResource("Unique_21"), SubResource("Unique_22"), SubResource("Unique_23")])
 base_percent = 10
 miss_percent = 5
 max_percent = 50
