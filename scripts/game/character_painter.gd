@@ -475,7 +475,7 @@ func _chain_stretch(f: FighterState, spec: Dictionary) -> float:
 	var amount := 1.0
 	match f.phase():
 		FighterState.Phase.STARTUP:
-			amount = minf(1.0, float(f.action_tick + 1) / float(maxi(f.action.startup - 1, 1)))
+			amount = _windup_curve(float(f.action_tick + 1) / float(maxi(f.action.startup - 1, 1)))
 		FighterState.Phase.RECOVERY:
 			amount = 1.0 - clampf(float(f.action_tick - f.action.startup - f.action.active) / float(maxi(f.action.recovery, 1)), 0.0, 1.0)
 	return lerpf(1.0, want, amount)
@@ -605,7 +605,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist, "rest": resting,
 			"aim": hold_now.get("aim", Vector3.ZERO), "carry": carry, "twist": twist}
 	elif st.tick != tick:
-		var k := 1.0 if active else rig.pose_follow * (rig.boss_windup_follow if boss else 1.0)
+		var winding := f.status == FighterState.Status.ACTION and p == FighterState.Phase.STARTUP
+		var k := 1.0 if active else (rig.windup_follow if winding else rig.pose_follow) * (rig.boss_windup_follow if boss else 1.0)
 		for side in targets:
 			st.poses[side] = _blend(st.poses[side], targets[side], k)
 		st.lean = lerpf(st.lean, lean, k)
@@ -675,8 +676,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		var a := f.action
 		var since := f.action_tick - a.startup
 		if p == FighterState.Phase.STARTUP:
-			# The wind-up: a dip that deepens toward the strike.
-			crouch = maxf(crouch, rig.attack_dip * float(f.action_tick + 1) / float(maxi(a.startup, 1)))
+			# The wind-up: a dip that gets there early and holds until the strike.
+			crouch = maxf(crouch, rig.attack_dip * _windup_curve(float(f.action_tick + 1) / float(maxi(a.startup, 1))))
 		elif active:
 			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (race_look.step_scale if race_look else 1.0) * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0)
 		else:
@@ -1645,7 +1646,7 @@ func _pose(f: FighterState, side: int) -> Vector3:
 	var p := f.phase()
 	var t := _phase_progress(f)
 	# The wind-up gets there fast and holds (anticipation); the return eases.
-	var wind := 1.0 - (1.0 - t) * (1.0 - t)
+	var wind := _windup_curve(t) if p == FighterState.Phase.STARTUP else 1.0 - (1.0 - t) * (1.0 - t)
 	var back := t * t * (3.0 - 2.0 * t)
 	match a.kind:
 		ActionData.Kind.DODGE:
@@ -1735,6 +1736,13 @@ func _phase_progress(f: FighterState) -> float:
 			return float(f.action_tick - a.startup + 1) / maxi(1, a.active)
 		_:
 			return float(f.action_tick - a.startup - a.active + 1) / maxi(1, a.recovery)
+
+
+## How far into its wind-up pose a move is, `t` of the way through SF: it peaks
+## by rig.windup_peak of SF (eased out) and holds there until AF.
+func _windup_curve(t: float) -> float:
+	var u := clampf(t / maxf(rig.windup_peak, 0.01), 0.0, 1.0)
+	return 1.0 - (1.0 - u) * (1.0 - u)
 
 
 ## World offset (x east, y south, z up) to screen offset.
