@@ -8,6 +8,7 @@ extends SceneTree
 
 const WorldScene := preload("res://scripts/game/world.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
+const Courtyard := preload("res://scripts/game/courtyard.gd")
 const TEST_SAVE := "user://test_world.json"
 const TEST_ACCOUNT := "user://test_world_account.json"
 
@@ -226,6 +227,32 @@ func _gate() -> void:
 	_check(run.region.id == &"scrapmoor" and run.monster_level == 3, "Go picks the Scrapmoor at the character's level")
 	fresh.level = 20
 	_check(WorldRun.go(fresh).monster_level == 5, "the monsters' level stays in the region's band")
+	_back_from_the_moor()
+
+
+## Back from the moor the character lands on the Open World gate's spot; an Interact press still held from the
+## waypoint must not take the road out again: the courtyard waits for Interact to be released first.
+func _back_from_the_moor() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var hero := SurvivorCards.sample_character(&"barbarian", 4)
+	roster.slots[0] = hero
+	roster.save()
+	Courtyard.roster_path = TEST_SAVE
+	Courtyard.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	Courtyard.arrive_at = &"open_world"
+	var yard = load("res://scenes/courtyard.tscn").instantiate()
+	root.add_child(yard)
+	_check(yard.spot_at(yard.feet()).get("id") == &"open_world", "back from the moor the character stands on the gate")
+	_check(not yard._use_armed, "...and Interact is not armed until it has been released")
+	yard._physics_process(1.0 / 60.0)
+	_check(yard._use_armed, "...it arms once Interact is seen released")
+	yard.queue_free()
+	Screen.courtyard_slot = -1
+	Courtyard.roster_path = CharacterRoster.SAVE_PATH
+	Courtyard.account_path = AccountStore.SAVE_PATH
+	for p in [TEST_SAVE, TEST_ACCOUNT]:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(p))
 
 
 ## The Crypt's mouth hands the outing to the dungeon: banked, then the Crypt's first floor starts.
