@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArmorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"choirmasters_mantle"
+unique_id = &"choirmasters_mantle"
+rarity = 3
+art_id = &"archmage_helm"
+display_name = "Choirmaster's Mantle"
+slot = 0
+armor_type = 2
+requirement = 30
+tier = 3
+barrier = 84
+weight = 3
+scaling = 25
