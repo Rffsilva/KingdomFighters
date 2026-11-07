@@ -20,6 +20,17 @@ synth32.py; the rules in .claude/skills/sound-bible).
 
   scrapmoor      D phrygian, 88 bpm. Low whistle, plucked pedal, limping drum, scraped metal (the goblin lands, Dread).
 
+Boss themes (60 to 90 s loops, one per boss, from its personality):
+
+  boss_choir         D phrygian, 54 bpm. The Hollow Choir: a drowned plainchant, a new voice and key each phrase.
+  boss_knell         G aeolian, 56 bpm. Knell: a funeral march, tolling bell, muffled drum, shovel scrape.
+  boss_marrow        A harmonic, 126 bpm. Sir Marrow-and-Wren: a cruel waltz, harpsichord, rapier taps, the wren.
+  boss_cartographer  B locrian, 90 bpm. The Bone Cartographer: clock and quill, a music box changing every beat.
+  ember_cinderwick   E aeolian, 108 bpm. Cinderwick: a clerk's slow waltz, a clock tick, a rising muted horn.
+  ember_brimstone    C# phrygian, 50 bpm. Lady Brimstone: lava breathing, a high warning, a brass flood, the ebb.
+  ember_magistrate   G phrygian, 64 bpm. The Ashen Magistrate: organ, gavel, a chant on one note, dead silence.
+  ember_axel         D phrygian, 150 bpm. Forgeborn Axel: a heavy 6/8 of anvils and bellows, low power chords.
+
 Every melody here is composed for this game; none quotes another work.
 
 Notation. A bar is 16 steps (sixteenth notes). A melody bar is a string of
@@ -89,10 +100,10 @@ def half_bars(chords):
     out, at = [], 0
     for c in chords:
         if isinstance(c, tuple):
-            out.append((c[0], at, 8))
-            out.append((c[1], at + 8, 8))
+            out.append((c[0], at, STEPS // 2))
+            out.append((c[1], at + STEPS // 2, STEPS // 2))
         else:
-            out.append((c, at, 16))
+            out.append((c, at, STEPS))
         at += STEPS
     return out
 
@@ -343,7 +354,7 @@ class Channel:
 
 class Track:
     def __init__(self, name, bpm, bars, channels, drums=None, drum_gain=0.8, rt60=1.8, wet=0.35,
-                 drum_send=0.12, rms=None, drum_low=1.0):
+                 drum_send=0.12, rms=None, drum_low=1.0, steps=16):
         self.name = name
         self.bpm = bpm
         self.bars = bars
@@ -357,6 +368,8 @@ class Track:
         ## How much of the drums under DRUM_LOW_HZ is kept (the Dread tracks
         ## keep a fifth: the taiko's weight is its body, which phones play).
         self.drum_low = drum_low
+        ## Sixteenths in a bar (12 for a waltz or a 6/8; see bar_of).
+        self.steps = steps
 
 
 DRUM_LOW_HZ = 90
@@ -386,7 +399,7 @@ def _lay(events, make, n, tail, step_s):
 def render(track):
     """The track as a seamlessly looping stereo float array, shape (n, 2)."""
     step_s = 60.0 / track.bpm / 4.0
-    n = int(round(track.bars * STEPS * step_s * s.SR))
+    n = int(round(track.bars * track.steps * step_s * s.SR))
     tail = int(6.0 * s.SR)
     left = np.zeros(n)
     right = np.zeros(n)
@@ -952,6 +965,278 @@ def dragons_track():
 
 
 
+# =======================================================================
+# Boss themes (2026-11-07, Ricardo: "Each boss should have their own music
+# and it should be inspired by their own personality / theme"). Loops of
+# 60 to 90 s from the bosses' music briefs (docs/design/barrowfields.md,
+# ember-marches.md, orc-lands.md), played while a boss's yard is awake
+# (WorldRegion.boss_music) or its room is (DungeonTheme boss_music).
+# =======================================================================
+
+class bar_of:
+    """Builds a track's events in bars of `steps` sixteenths (12: a bar of
+    3/4 or 6/8); the Track must say the same steps."""
+
+    def __init__(self, steps):
+        self.steps = steps
+
+    def __enter__(self):
+        global STEPS
+        self.saved, STEPS = STEPS, self.steps
+
+    def __exit__(self, *exc):
+        global STEPS
+        STEPS = self.saved
+
+
+def beat_arps(chords, octave=4, vel=0.5, per_beat=4):
+    """A rising triad on every beat, the chord changing each beat (one
+    chord per beat in `chords`)."""
+    out = []
+    for i, c in enumerate(chords):
+        tones = chord_midi(c, octave)
+        for k in range(min(3, per_beat)):
+            out.append((i * 4 + k, 1, midi_freq(tones[k]), vel))
+    return out
+
+
+def boss_choir_track():
+    """The Hollow Choir: a drowned choir's plainchant in an empty cathedral.
+    D phrygian, 54 bpm, no beat; each of four phrases moves the chant up a
+    minor third with a new voice (iron: bass men; arrows: thin high voices;
+    runes: whispers; light: a clean organ), over a drone and bowed glass.
+    Menace through stillness."""
+    chant = ["1:4 b2:4 1:4 b3:4", "4:8 b3:4 b2:4", "1:4 b3:4 4:4 5:4", "4:6 b3:2 1:8"]
+    keys = ["D3", "F3", "G#3", "B2"]
+    bars = 2 + 4 * len(keys)
+    voices = {"bass": [], "high": [], "whisper": [], "organ": [], "fifth": []}
+    for i, (k, v) in enumerate(zip(keys, ["bass", "high", "whisper", "organ"])):
+        ev = at_bar(dmel(chant, k, "phrygian", 0.9), 2 + i * 4)
+        voices[v] += ev
+        # Organum: the chant doubled a fifth below, quietly.
+        voices["fifth"] += [(e[0], e[1], e[2] * 2 / 3, e[3] * 0.5) for e in ev]
+    glass = [(b * STEPS, 32, midi_freq(74 + (b // 4) % 3), 0.35) for b in range(0, bars, 4)]
+    return Track("boss_choir", 54, bars, [
+        Channel(voices["bass"], s32.dark_choir, 0.50, 0.0, 0.60),
+        Channel(voices["high"], s32.choir, 0.32, 0.1, 0.70, chorus=True),
+        Channel(voices["whisper"], s32.low_whistle, 0.30, -0.2, 0.80, echo=(0.5, 0.3)),
+        Channel(voices["organ"], s32.organ, 0.40, 0.0, 0.55),
+        Channel(voices["fifth"], s32.dark_choir, 0.30, -0.15, 0.60),
+        Channel(glass, s32.bowed_metal, 0.22, 0.4, 0.80),
+        Channel(hold_roots(["Dm"] * bars, 2, 16, 1.0), s32.drone, 0.30, 0.0, 0.15),
+    ], [], 0.5, rt60=4.5, wet=0.55, drum_send=0.2)
+
+
+def boss_knell_track():
+    """Knell, the gravedigger: a funeral march. G aeolian, 56 bpm. A tolling
+    bell, a muffled drum, a shovel's scrape in the rhythm, a low horn and a
+    cracked organ; in the second half the bell tolls every beat, as a grave
+    nears its ring. Grim, patient, weary."""
+    T, M = "G2", "aeolian"
+    march = ["1:6 1:2 1:4 b3:4", "2:6 1:2 b7,:8", "b6,:6 b7,:2 1:4 2:4", "b3:12 2:4",
+             "4:6 b3:2 2:4 1:4", "b7,:6 b6,:2 5,:8", "b6,:4 b7,:4 1:4 b2:4", "1:16"]
+    mc = ["Gm", "Dm", "Eb", "Cm", "Cm", "Gm", "Eb", "Gm"]
+    step = ["T.....g.T...g...", "T.....g.T...g.g."]
+    sections = {
+        "in": dict(chords=["Gm"] * 2, drums=step, parts={}),
+        "a": dict(chords=mc, drums=step, parts={"horn": dmel(march, "G3", M), "organ": pad(mc, 3, 0.35)}),
+        "b": dict(chords=mc, drums=step, parts={"cello": dmel(march, T, M), "horn": scale_events(dmel(march, "G3", M), 0.5), "choir": pad(mc, 3, 0.4), "organ": pad(mc, 3, 0.3)}),
+        "out": dict(chords=["Gm"] * 2, drums=["T.......T......."], parts={}),
+    }
+    chords, p, drums = arrange("in a b out".split(), sections)
+    tolls = []
+    for b in range(len(chords)):
+        hits = (0, 4, 8, 12) if 10 <= b < 18 else (0, 8)
+        tolls += [(b * STEPS + h, 8, midi_freq(43), 0.7) for h in hits]
+    return Track("boss_knell", 56, len(chords), [
+        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.45),
+        Channel(p["cello"], s32.cello, 0.45, -0.2, 0.35),
+        Channel(p["organ"], s32.organ, 0.26, 0.15, 0.50),
+        Channel(p["choir"], s32.dark_choir, 0.36, 0.0, 0.55, chorus=True),
+        Channel(tolls, s32.toll, 0.26, 0.25, 0.70),
+        Channel(hold_roots(["Gm"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
+    ], drum_bars(drums), 0.5, rt60=3.0, wet=0.45, drum_send=0.2, drum_low=0.2)
+
+
+def boss_marrow_track():
+    """Sir Marrow-and-Wren, the duellist: a minor waltz in 3, courtly and
+    cruel. A harmonic minor, 126 bpm: a harpsichord-like pluck, a plucked
+    cello's oom-pah-pah, a rapier tapping the floor, and the wren's whistle
+    (his parry cue) every few bars."""
+    T, M = "A3", "harmonic"
+    with bar_of(12):
+        a = ["5:6 b6:2 5:2 4:2", "b3:6 2:2 1:4", "7,:4 1:4 2:4", "b3:12",
+             "4:6 5:2 4:2 b3:2", "2:6 1:2 7,:4", "1:4 b3:4 7,:4", "1:12"]
+        b = ["1':4 7:4 b6:4", "5:4 b6:2 5:2 4:4", "b3:4 4:2 b3:2 2:4", "7,:12",
+             "1':4 7:4 b6:4", "5:2 4:2 b3:2 2:2 1:4", "7,:4 2:4 7,:4", "1:12"]
+        ac = ["Am", "Am", "E", "Am", "Dm", "Dm", "E", "Am"]
+        bc = ["Am", "Dm", "Dm", "E", "Am", "Dm", "E", "Am"]
+        wren = dmel(["-:8 5':1 4':1 5':2", "-:12", "-:12", "-:12"] * 2, "A3", M, 0.6)
+        taps = ["m.......m.m.", "m.......m..."]
+
+        def oompah(ch):
+            return pulse(ch, [0], 2, 4, 0.8) + stabs(ch, [4, 8], 3, 2, 0.5)
+        sections = {
+            "in": dict(chords=ac[:4], drums=taps, parts={"oom": oompah(ac[:4])}),
+            "a": dict(chords=ac, drums=taps, parts={"oom": oompah(ac), "lead": dmel(a, T, M)}),
+            "b": dict(chords=bc, drums=taps, parts={"oom": oompah(bc), "lead": dmel(b, T, M), "wren": wren}),
+            "bc": dict(chords=bc, drums=taps, parts={"oom": oompah(bc), "cello": dmel(b, "A2", M), "lead": scale_events(dmel(b, T, M), 0.5)}),
+            "out": dict(chords=ac[:4], drums=taps, parts={"oom": oompah(ac[:4]), "wren": wren[:3]}),
+        }
+        chords, p, drums = arrange("in a b a bc a out".split(), sections)
+        dbars = drum_bars(drums)
+        drone = hold_roots(["Am"] * len(chords), 2, None, 1.0)
+    return Track("boss_marrow", 126, len(chords), [
+        Channel(drone, s32.drone, 0.30, 0.0, 0.10),
+        Channel(p["lead"], s32.pluck_dark, 0.40, 0.15, 0.35),
+        Channel(p["cello"], s32.cello, 0.45, -0.2, 0.35),
+        Channel(p["oom"], s32.pizz, 0.40, -0.15, 0.30),
+        Channel(p["wren"], s32.low_whistle, 0.30, 0.45, 0.55, echo=(0.24, 0.25)),
+    ], dbars, 0.4, rt60=2.4, wet=0.40, drum_send=0.15, steps=12)
+
+
+def boss_cartographer_track():
+    """The Bone Cartographer: calm, precise, unsettling. B locrian, 90 bpm. A
+    ticking clock and a scratching quill for drums, a detuned music box whose
+    chord changes every beat (a new pattern drawn), a bowed saw's long line,
+    then a cello's."""
+    T, M = "B3", "locrian"
+    line = ["1:8 2:8", "3:16", "2:8 5:8", "4:16", "6:8 5:4 4:4", "3:16", "2:8 7,:8", "1:16"]
+    beats = ["Bdim", "C", "Em", "F", "Am", "Dm", "G", "Bdim"] * 4
+    box = beat_arps(beats, 4, 0.45)
+    lc = ["Bdim", "C", "G", "Dm", "F", "Em", "Am", "Bdim"]
+    tick = ["m.m.m.m.m.m.m.m.", "m.m.m.m.m.m.m.m."]
+    quill = ["m.m.mhm.m.m.mhmh", "m.mhm.m.mhm.m.m."]
+    sections = {
+        "in": dict(chords=["Bdim"] * 4, drums=tick, parts={"box": box[:48]}),
+        "a": dict(chords=lc, drums=tick, parts={"saw": dmel(line, T, M), "box": box}),
+        "b": dict(chords=lc, drums=quill, parts={"cello": dmel(line, "B2", M), "box": box, "trem": pad(lc, 3, 0.25)}),
+    }
+    chords, p, drums = arrange("in a b a".split(), sections)
+    return Track("boss_cartographer", 90, len(chords), [
+        Channel(p["saw"], s32.bowed_metal, 0.40, 0.1, 0.55),
+        Channel(p["cello"], s32.cello, 0.45, -0.2, 0.35),
+        Channel(p["box"], s32.music_box, 0.25, 0.3, 0.50, echo=(0.33, 0.25)),
+        Channel(p["trem"], s32.low_trem, 0.18, -0.25, 0.40),
+        Channel(hold_roots(["Bdim"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
+    ], drum_bars(drums), 0.35, rt60=2.2, wet=0.35, drum_send=0.15, drum_low=0.2)
+
+
+def ember_cinderwick_track():
+    """Cinderwick, the clerk with a smile: polite, precise, patient, cruel in
+    small print. E aeolian, a slow waltz in 3 at 108 bpm: pizzicato and a
+    harpsichord-like pluck, a clock tick on every beat, a muted horn that
+    rises bar by bar like a contract being named, and a sour major chord
+    that curdles to minor. One more voice joins each time round."""
+    T, M = "E3", "aeolian"
+    with bar_of(12):
+        c = ["1:4 5,:4 1:4", "b3:6 2:2 1:4", "2:4 b3:4 4:4", "5:12",
+             "b6:4 5:4 4:4", "b3:6 4:2 b3:4", "2:4 1:4 b7,:4", "1:12"]
+        cc = ["E", "Em", "Am", "Em", "C", "Am", "B", "Em"]
+        rise = dmel(["1:12", "2:12", "b3:12", "4:6 5:6"] * 2, "E3", M, 0.6)
+        tick = ["m...m...m...", "m...m...m.m."]
+
+        def oompah(ch):
+            return pulse(ch, [0], 2, 4, 0.7) + stabs(ch, [4, 8], 3, 2, 0.45)
+        sections = {
+            "in": dict(chords=cc[:4], drums=tick, parts={"oom": oompah(cc[:4])}),
+            "a": dict(chords=cc, drums=tick, parts={"oom": oompah(cc), "lead": dmel(c, T, M)}),
+            "a2": dict(chords=cc, drums=tick, parts={"oom": oompah(cc), "lead": dmel(c, T, M), "horn": rise}),
+            "b": dict(chords=cc, drums=tick, parts={"oom": oompah(cc), "cello": dmel(c, "E2", M), "lead": scale_events(dmel(c, "E4", M), 0.4), "horn": rise}),
+            "out": dict(chords=cc[:4], drums=tick, parts={"oom": oompah(cc[:4])}),
+        }
+        chords, p, drums = arrange("in a a2 b a2 out".split(), sections)
+        dbars = drum_bars(drums)
+        drone = hold_roots(["Em"] * len(chords), 2, None, 1.0)
+    return Track("ember_cinderwick", 108, len(chords), [
+        Channel(drone, s32.drone, 0.28, 0.0, 0.10),
+        Channel(p["lead"], s32.pluck_dark, 0.42, 0.15, 0.35),
+        Channel(p["cello"], s32.cello, 0.42, -0.2, 0.35),
+        Channel(p["horn"], s32.low_horn, 0.32, 0.05, 0.45),
+        Channel(p["oom"], s32.pizz, 0.40, -0.15, 0.30),
+    ], dbars, 0.4, rt60=2.4, wet=0.40, drum_send=0.15, steps=12)
+
+
+def ember_brimstone_track():
+    """Lady Brimstone, the duchess over the lake: regal, bored, dangerous.
+    C# phrygian, 50 bpm. A slow pulse like lava breathing and a cello
+    tolling the root; a high choir on the warning, a swell of low brass on
+    the flood, near silence on the ebb (so the island call is heard)."""
+    T, M = "C#3", "phrygian"
+    flood = ["1:8 b2:8", "b3:4 b2:4 1:8", "b6,:8 5,:8", "1:16"]
+    breath = [(b * STEPS + h, 8, midi_freq(37), 0.5 + 0.2 * (h == 0)) for b in range(16) for h in (0, 8)]
+    ped = ["C#m"] * 4
+    sections = {
+        "breathe": dict(chords=ped, drums=["d.......d.......", "d.......d......."], parts={"metal": pulse(ped, [4], 3, 12, 0.4)}),
+        "warn": dict(chords=["C#m", "D", "C#m", "D"], drums=["d.......d......."], parts={"high": pad(["C#m", "D", "C#m", "D"], 4, 0.35)}),
+        "flood": dict(chords=["C#m", "A", "F#m", "C#m"], drums=["d...d...d...d..."], parts={"horn": dmel(flood, T, M), "choir": pad(["C#m", "A", "F#m", "C#m"], 3, 0.45)}),
+        "ebb": dict(chords=ped, parts={}),
+    }
+    chords, p, drums = arrange("breathe warn flood ebb".split(), sections)
+    toll = [e for e in hold_roots(chords, 2, 16, 0.8) if (e[0] // STEPS) < 12]
+    return Track("ember_brimstone", 50, len(chords), [
+        Channel(p["horn"], s32.low_horn, 0.52, 0.05, 0.45),
+        Channel(p["high"], s32.choir, 0.30, 0.1, 0.65, chorus=True),
+        Channel(p["choir"], s32.dark_choir, 0.38, -0.1, 0.55, chorus=True),
+        Channel(p["metal"], s32.bowed_metal, 0.26, 0.35, 0.75),
+        Channel(toll, s32.cello, 0.40, -0.2, 0.40),
+        Channel(breath, s32.low_trem, 0.28, 0.0, 0.30),
+        Channel(hold_roots(["C#m"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
+    ], drum_bars(drums), 0.4, rt60=3.6, wet=0.50, drum_send=0.25, drum_low=0.2)
+
+
+def ember_magistrate_track():
+    """The Ashen Magistrate, the court in session: grave, procedural,
+    absolute. G phrygian, 64 bpm. A pipe organ, a wooden gavel on the beat, a
+    low chant reading the clause on one note; the music stops dead for a bar
+    (the verdict), then the organ falls back in with the gavel doubled."""
+    T, M = "G3", "phrygian"
+    clause = ["1:2 1:2 1:2 1:2 1:2 1:2 b2:2 1:2", "1:2 1:2 1:2 b3:2 b2:4 1:4",
+              "1:2 1:2 1:2 1:2 4:4 b3:4", "b2:8 1:8"]
+    sentence = ["1:8 b2:8", "b3:8 b2:8", "4:4 b3:4 b2:4 1:4", "1:16"]
+    oc = ["Gm", "Gm", "Ab", "Gm", "Cm", "Cm", "Ab", "Gm"]
+    sections = {
+        "in": dict(chords=["Gm"] * 2, drums=["T.......T......."], parts={"organ": pad(["Gm"] * 2, 3, 0.4)}),
+        "a": dict(chords=oc, drums=["T.......T......."], parts={"chant": dmel(clause * 2, "G2", M, 0.8), "organ": pad(oc, 3, 0.4)}),
+        "verdict": dict(chords=["Gm"], parts={}),
+        "b": dict(chords=oc, drums=["T...T...T...T..."], parts={"horn": dmel(sentence * 2, T, M), "organ": pad(oc, 3, 0.45), "chant": scale_events(dmel(clause * 2, "G2", M), 0.5)}),
+    }
+    chords, p, drums = arrange("in a verdict b verdict".split(), sections)
+    drone = [e for e in hold_roots(["Gm"] * len(chords), 1, 16, 1.0) if (e[0] // STEPS) not in (10, 19)]
+    return Track("ember_magistrate", 64, len(chords), [
+        Channel(p["chant"], s32.dark_choir, 0.45, 0.0, 0.50),
+        Channel(p["horn"], s32.low_horn, 0.45, 0.1, 0.45),
+        Channel(p["organ"], s32.organ, 0.32, -0.1, 0.55),
+        Channel(drone, s32.organ, 0.22, 0.0, 0.40),
+    ], drum_bars(drums), 0.45, rt60=3.4, wet=0.45, drum_send=0.25, drum_low=0.2)
+
+
+def ember_axel_track():
+    """Forgeborn Axel, the forge: proud, loud, rhythmic. D phrygian in a heavy
+    6/8 (150 bpm, a dotted beat of 75): anvil, chain and bellows for drums,
+    low power chords under a horn that hammers the root, the choir on the
+    second time round."""
+    T, M = "D3", "phrygian"
+    with bar_of(12):
+        x = ["1:6 b2:6", "1:4 b3:2 b2:6", "4:6 b3:3 b2:3", "1:12",
+             "5:6 b6:6", "5:4 4:2 b3:6", "b2:3 b3:3 4:3 b3:3", "1:12"]
+        xc = ["Dm", "Eb", "Gm", "Dm", "Am", "Bb", "Eb", "Dm"]
+        forge = ["K.a.a.K.a.a.", "K.a.a.Koa.a.", "K.a.a.K.a.a.", "K.aaa.Kdaddd"]
+        sections = {
+            "in": dict(chords=["Dm"] * 4, drums=["K.....K.....", "K.....K.a.a."], parts={"pow": power_stabs(["Dm"] * 4, [0, 6], 2, 3)}),
+            "a": dict(chords=xc, drums=forge, parts={"horn": dmel(x, T, M), "pow": power_stabs(xc, [0, 6], 2, 3)}),
+            "b": dict(chords=xc, drums=forge, parts={"horn": dmel(x, T, M), "cello": dmel(x, "D2", M, 0.8), "choir": pad(xc, 3, 0.4), "pow": power_stabs(xc, [0, 3, 6, 9], 2, 2)}),
+        }
+        chords, p, drums = arrange("in a b a b a b".split(), sections)
+        dbars = drum_bars(drums)
+    return Track("ember_axel", 150, len(chords), [
+        Channel(p["horn"], s32.low_horn, 0.50, 0.05, 0.35),
+        Channel(p["cello"], s32.cello, 0.40, -0.25, 0.30),
+        Channel(p["choir"], s32.dark_choir, 0.34, 0.0, 0.50, chorus=True),
+        Channel(p["pow"], lambda f, d, v: s32.guitar_dist(f, d, v, mute=d < 0.15), 0.16, -0.1, 0.15),
+    ], dbars, 0.65, rt60=2.0, wet=0.32, drum_send=0.2, drum_low=0.2, steps=12)
+
+
 def _build():
     s.SR = MUSIC_SR
     return {
@@ -959,6 +1244,9 @@ def _build():
         "training": training_track(), "arena": arena_track(), "boss": boss_track(),
         "crypt": crypt_track(), "graveyard": graveyard_track(), "warcamp": warcamp_track(),
         "scrapmoor": scrapmoor_track(), "troll_caverns": troll_track(), "ember_forge": ember_track(), "dragons_roost": dragons_track(),
+        "boss_choir": boss_choir_track(), "boss_knell": boss_knell_track(), "boss_marrow": boss_marrow_track(),
+        "boss_cartographer": boss_cartographer_track(), "ember_cinderwick": ember_cinderwick_track(),
+        "ember_brimstone": ember_brimstone_track(), "ember_magistrate": ember_magistrate_track(), "ember_axel": ember_axel_track(),
     }
 
 
