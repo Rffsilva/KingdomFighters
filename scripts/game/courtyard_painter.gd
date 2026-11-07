@@ -101,6 +101,8 @@ func _npc_begin(canvas: CanvasItem, id: StringName, origin: Vector2, scale: floa
 	var p := at(origin)
 	if not ArenaView.screen_rect(canvas).grow(NPC_CULL).has_point(p):
 		return false
+	# A soft cast shadow on the ground, along the world's one light (depth pass 2026-11-07).
+	Depth.cast(canvas, style, p, NPC_SHADOW_HALF_WIDTH * scale, NPC_SHADOW_HEIGHT * scale)
 	var b := NpcMotion.breath(id, _tick())
 	_gaze = NpcMotion.facing(origin, watch_at) if watching else Vector2.ZERO
 	canvas.draw_set_transform(p, 0.0, Vector2(scale, scale * (1.0 + b)))
@@ -159,16 +161,18 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 	var d := at(Vector2(ground.position.x, ground.end.y))
 	# A contact shadow on the ground beside and in front of the block, so it stands on the
 	# floor instead of being stuck on it (review 2026-11-06).
-	var reach := minf(height * BLOCK_SHADOW_REACH, BLOCK_SHADOW_MAX)
-	canvas.draw_colored_polygon(PackedVector2Array([d, c, c + Vector2(reach, -reach * 0.4),
-		b + Vector2(reach, -reach * 0.4), b, d + Vector2(0, 0)]), Color(style.ink, BLOCK_SHADOW_ALPHA))
-	canvas.draw_colored_polygon(PackedVector2Array([d, c, c + Vector2(0, reach * 0.35), d + Vector2(0, reach * 0.35)]),
-		Color(style.ink, BLOCK_SHADOW_ALPHA))
+	# Cast along the world's one light (depth pass 2026-11-07), soft at its edge.
+	var reach := style.shadow_dir * minf(height, BLOCK_SHADOW_MAX)
+	for k in BLOCK_SHADOW_LAYERS:
+		var r := reach * (1.0 + 0.18 * k)
+		canvas.draw_colored_polygon(Depth.swept([a, b, c, d], r), Color(style.ink, BLOCK_SHADOW_ALPHA / BLOCK_SHADOW_LAYERS))
+	Depth.occlusion_floor(canvas, style, d, c.x - d.x, BLOCK_AO_REACH)
 	if stone > 0.0:
 		# Cut stone: the low-poly face and cap textures, outlined.
 		var face := Rect2(d.x, d.y - height, c.x - d.x, height)
 		var cap := Rect2(a.x, a.y - height, b.x - a.x, d.y - a.y)
 		TerrainArt.draw_face(canvas, face, int(ground.position.x / 64.0), front, stone)
+		Depth.shade_face(canvas, style, face)
 		TerrainArt.draw_caps(canvas, cap, top, Vector2(TerrainArt.TILE, TerrainArt.TILE * ArenaView.Y_SCALE),
 			int(ground.position.y / 64.0))
 		canvas.draw_rect(face, style.ink, false, OUTLINE)
@@ -179,18 +183,22 @@ func _block(canvas: CanvasItem, ground: Rect2, height: float, top: Color, front:
 		var face := Rect2(d.x, d.y - height, c.x - d.x, height)
 		var cap := Rect2(a.x, a.y - height, b.x - a.x, d.y - a.y)
 		TerrainArt.draw_wood_face(canvas, face, front, 0.5 if face.size.x < 40.0 else 1.0)
+		Depth.shade_face(canvas, style, face)
 		TerrainArt.draw_wood_top(canvas, cap, top)
 		canvas.draw_rect(face, style.ink, false, OUTLINE)
 		canvas.draw_rect(cap, style.ink, false, OUTLINE)
 		return
 	_poly(canvas, PackedVector2Array([d, c, c + up, d + up]), front)
+	Depth.shade_face(canvas, style, Rect2(d + up, Vector2(c.x - d.x, height)))
 	_poly(canvas, PackedVector2Array([a + up, b + up, c + up, d + up]), top)
 
 
 ## A block's contact shadow: its reach (times the block's height, at most), and its strength.
-const BLOCK_SHADOW_REACH := 0.3
-const BLOCK_SHADOW_MAX := 18.0
-const BLOCK_SHADOW_ALPHA := 0.28
+const BLOCK_SHADOW_MAX := 90.0
+const BLOCK_SHADOW_ALPHA := 0.34
+const BLOCK_SHADOW_LAYERS := 3
+## The dark band on the ground in front of a block's foot (ambient occlusion).
+const BLOCK_AO_REACH := 7.0
 
 # --- Ground ---
 
@@ -1740,6 +1748,14 @@ func _draw_gatekeeper(canvas: CanvasItem, r: Rect2) -> void:
 ## How tall the dressing and the new buildings stand, in screen pixels.
 const FORGE_HEIGHT := 64.0
 const CHIMNEY_HEIGHT := 150.0
+## Cast shadows (depth pass 2026-11-07, `Depth.cast`): how wide each thing's
+## shadow is at its foot, and how dark a thin post's is.
+const NPC_SHADOW_HALF_WIDTH := 22.0
+const NPC_SHADOW_HEIGHT := 78.0
+const TREE_SHADOW_HALF_WIDTH := 30.0
+const PINE_SHADOW_HALF_WIDTH := 24.0
+const POST_SHADOW_HALF_WIDTH := 7.0
+const POST_SHADOW_STRENGTH := 0.7
 const TREE_HEIGHT := 128.0
 const PINE_HEIGHT := 150.0
 const LAMP_HEIGHT := 86.0
@@ -1788,6 +1804,7 @@ func _draw_dressing(canvas: CanvasItem, kind: StringName, foot: Vector2) -> void
 		&"lamp":
 			_draw_lamp(canvas, p, int(foot.x))
 		&"banner_pole":
+			Depth.cast(canvas, style, p, POST_SHADOW_HALF_WIDTH, 108.0, POST_SHADOW_STRENGTH)
 			_beam(canvas, p, p + Vector2(0, -108), style.wood_dark, 5.0, "prop_wood_face")
 			canvas.draw_circle(p + Vector2(0, -110), 4.0, style.grace)
 			_draw_banner(canvas, p + Vector2(0, -100))
@@ -1802,7 +1819,7 @@ func _draw_dressing(canvas: CanvasItem, kind: StringName, foot: Vector2) -> void
 ## A broadleaf tree: a shadow, a forked trunk and a crown of faceted leaf
 ## clumps, lit from the left.
 func _draw_tree(canvas: CanvasItem, p: Vector2, seed: int) -> void:
-	canvas.draw_colored_polygon(_ellipse(p + Vector2(6, 2), 46.0, 14.0), Color(style.ink, 0.25))
+	Depth.cast(canvas, style, p, TREE_SHADOW_HALF_WIDTH, TREE_HEIGHT)
 	var lean := (_noise(seed) - 0.5) * 12.0
 	var fork := p + Vector2(lean, -TREE_HEIGHT * 0.45)
 	_poly(canvas, PackedVector2Array([p + Vector2(-9, 0), p + Vector2(9, 0), fork + Vector2(6, 0), fork + Vector2(-6, 0)]),
@@ -1823,7 +1840,7 @@ func _draw_tree(canvas: CanvasItem, p: Vector2, seed: int) -> void:
 
 ## A pine: a shadow, a short trunk and three tiers of needles.
 func _draw_pine(canvas: CanvasItem, p: Vector2, seed: int) -> void:
-	canvas.draw_colored_polygon(_ellipse(p + Vector2(4, 2), 30.0, 10.0), Color(style.ink, 0.25))
+	Depth.cast(canvas, style, p, PINE_SHADOW_HALF_WIDTH, PINE_HEIGHT)
 	_poly(canvas, _rect(Rect2(p + Vector2(-5, -24), Vector2(10, 24))), style.wood_dark)
 	for tier in 3:
 		var base := p.y - 20.0 - tier * PINE_HEIGHT * 0.24
@@ -1836,6 +1853,7 @@ func _draw_pine(canvas: CanvasItem, p: Vector2, seed: int) -> void:
 
 ## A lamp post: an iron post, a lantern and its glow.
 func _draw_lamp(canvas: CanvasItem, p: Vector2, seed: int) -> void:
+	Depth.cast(canvas, style, p, POST_SHADOW_HALF_WIDTH, LAMP_HEIGHT, POST_SHADOW_STRENGTH)
 	_poly(canvas, _rect(Rect2(p + Vector2(-6, -6), Vector2(12, 6))), style.keep_stone)
 	_beam(canvas, p + Vector2(0, -4), p + Vector2(0, -LAMP_HEIGHT), style.iron, 4.0, "prop_wood_face")
 	canvas.draw_line(p + Vector2(0, -LAMP_HEIGHT), p + Vector2(10, -LAMP_HEIGHT), style.iron, 3.0)

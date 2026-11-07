@@ -10,6 +10,9 @@ extends RefCounted
 ## see-through (WALL_SEE_THROUGH), so it never hides who is behind it.
 const WALL_HEIGHT := 44.0
 const WALL_SEE_THROUGH := 0.4
+## The walls' cast shadows on the floor: how dark, in how many soft layers.
+const WALL_CAST_ALPHA := 0.6
+const WALL_CAST_LAYERS := 3
 ## Floor shading (art only): the share of a tile darkened next to a wall on
 ## each side and how dark (light comes from the top left, so walls to the north
 ## and west throw the longer shadows), the large-scale light and dark patches
@@ -23,7 +26,7 @@ const FACE_FOOT_DARK := 0.55
 ## The lit rim inside a wall top's edge: how much lighter than the cap, and its alpha.
 const CAP_RIM_LIGHT := 0.35
 const CAP_RIM_ALPHA := 0.5
-const CAP_DARK := 0.6
+const CAP_DARK := 0.78
 const EDGE_DARK := 0.3
 const EDGE_INNER := 340.0
 const EDGE_OUTER := 720.0
@@ -143,6 +146,7 @@ func draw_floor(canvas: CanvasItem) -> void:
 					look.floor_style if look else &"")
 	if not low_detail:
 		_draw_wall_shade(canvas, seen, size)
+		_draw_wall_casts(canvas)
 	if dressing:
 		var screen := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0)).grow(MARGIN)
 		dressing.draw_rugs(canvas, screen)
@@ -211,6 +215,21 @@ func _draw_wall_shade(canvas: CanvasItem, seen: Rect2i, size: float) -> void:
 						pts = PackedVector2Array([top + Vector2(w, 0), top + Vector2(w, h), top + Vector2(w * (1.0 - band.x), h), top + Vector2(w * (1.0 - band.x), 0)])
 				var strong := Color(style.ink, band.y)
 				canvas.draw_polygon(pts, PackedColorArray([strong, strong, dark, dark]))
+
+
+## The shadows the walls cast on the floor along the world's one light (depth
+## pass 2026-11-07, `Depth.swept`): soft, in a few layers.
+func _draw_wall_casts(canvas: CanvasItem) -> void:
+	var reach := style.shadow_dir * WALL_HEIGHT
+	for w in _walls:
+		var a := at(Vector2(w.position))
+		var c := at(Vector2(w.end))
+		if not _on_screen(a, c + reach):
+			continue
+		var corners := [a, Vector2(c.x, a.y), c, Vector2(a.x, c.y)]
+		for k in WALL_CAST_LAYERS:
+			canvas.draw_colored_polygon(Depth.swept(corners, reach * (0.7 + 0.3 * k / maxf(WALL_CAST_LAYERS - 1, 1))),
+				Color(style.ink, WALL_CAST_ALPHA / WALL_CAST_LAYERS))
 
 
 ## The way back up, in the start room.

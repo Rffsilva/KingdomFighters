@@ -33,6 +33,10 @@ const GROUND_ORDER: Array[StringName] = [&"water", &"mud", &"midden", &"rocks", 
 const GROUND_VARIANTS := {&"moss": 8, &"reeds": 2, &"mud": 8, &"water": 2, &"rocks": 6, &"midden": 6}
 
 var map: WorldMap
+## The game's look: the one light and its shadows (`Depth`).
+var style: ArtStyle = ArenaView.STYLE
+## A prop's cast shadow's length, times its half width (depth pass 2026-11-07).
+const PROP_SHADOW_HEIGHT := 1.6
 var region: WorldRegion
 var view: ArenaView
 var sim: CombatSim
@@ -309,11 +313,15 @@ func _ellipse(canvas: CanvasItem, center: Vector2, rx: float, ry: float, fill: C
 ## A box seen from the front and above: `base` is the middle of its footprint's front edge.
 func _box(canvas: CanvasItem, base: Vector2, w: float, h: float, d: float, front: Color, top: Color) -> void:
 	_poly(canvas, [base + Vector2(-w / 2, 0), base + Vector2(w / 2, 0), base + Vector2(w / 2, -h), base + Vector2(-w / 2, -h)], front)
+	Depth.shade_face(canvas, style, Rect2(base + Vector2(-w / 2, -h), Vector2(w, h)))
 	_poly(canvas, [base + Vector2(-w / 2, -h), base + Vector2(w / 2, -h), base + Vector2(w / 2 - d / 2, -h - d), base + Vector2(-w / 2 + d / 2, -h - d)], top)
 
 
-func _shadow(canvas: CanvasItem, s: Vector2, rx: float) -> void:
-	_ellipse(canvas, s + Vector2(0, 3), rx, rx * 0.35, Color(c(&"ink"), 0.28), false)
+## A prop's soft cast shadow along the world's one light (depth pass
+## 2026-11-07): `rx` is its half width, `height` how tall it stands (by default
+## about as tall as it is wide).
+func _shadow(canvas: CanvasItem, s: Vector2, rx: float, height := -1.0) -> void:
+	Depth.cast(canvas, style, s, rx * 0.8, height if height >= 0.0 else rx * PROP_SHADOW_HEIGHT)
 
 
 func _draw_obstacle(canvas: CanvasItem, o: Dictionary) -> void:

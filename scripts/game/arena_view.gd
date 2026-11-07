@@ -914,6 +914,10 @@ func _drawn_by_scene(f: FighterState) -> bool:
 	return f.stats.unit != null and f.stats.unit.id in SCENE_DRAWN
 
 
+## A fighter's cast shadow's length, times its height (depth pass 2026-11-07).
+const FIGHTER_SHADOW_HEIGHT := 0.55
+
+
 func _draw_fighter(i: int, f: FighterState) -> void:
 	var fade := corpse_opacity(i, f)
 	if fade <= 0.0:
@@ -927,8 +931,11 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	# Shadow, with a ring in the fighter's team color. Both are as wide as
 	# the chunky sprite, not the (narrower) body in the sim.
 	var ring := r * RIG.shadow_scale
+	# A soft cast shadow laid along the world's one light (depth pass
+	# 2026-11-07): the fighter stands on the floor instead of being pasted on.
+	Depth.cast(self, STYLE, feet, ring * 0.95, _head_top(f) * FIGHTER_SHADOW_HEIGHT, fade)
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
-	draw_circle(Vector2.ZERO, ring, Color(STYLE.ink, 0.5))
+	draw_circle(Vector2.ZERO, ring, Color(STYLE.ink, 0.22 * fade))
 	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.ink, 4.5)
 	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)], 2.5)
 	draw_set_transform(Vector2.ZERO)
