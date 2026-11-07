@@ -67,6 +67,12 @@ extends Resource
 ## The words of the places that are named in the scene: the gate of the braziers, and the dungeon's mouth.
 @export var gate_name := "Hoard Gate"
 @export var dungeon_name := "Crypt"
+## Whether the places of the region have civilians (goblin folk: children, a washer, a drummer); a region of another
+## race has none until its folk are modeled.
+@export var folk := true
+## The track each field boss's yard plays once it wakes (boss id -> track in audio/music/); a missing file plays the
+## shared `boss` track. Empty: the zone's music goes on.
+@export var boss_music := {}
 @export_group("Field bosses")
 ## The field bosses' yards, one camp each (WorldGenerator): the ids FieldBoss knows. Each lights one brazier at the
 ## outpost; all of them open the Hoard Gate.

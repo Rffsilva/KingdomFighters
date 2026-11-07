@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [seed=N] [ticks=N] [size=WxH]
-## `place` is outpost, camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
+## `place` (options zone=N for the region, arena=ulgrim for the god) is outpost, camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
 
 const WorldScene := preload("res://scripts/game/world.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -11,6 +11,8 @@ const ACCOUNT := "user://world_shots_account.json"
 var _place := "outpost"
 var _out := "world.png"
 var _seed := 7
+var _zone := 0
+var _arena := "hoard"
 var _ticks := 90
 var _size := Vector2i(1280, 720)
 var _scene: Node
@@ -25,6 +27,8 @@ func _initialize() -> void:
 		var kv := a.split("=", true, 1)
 		match kv[0]:
 			"seed": _seed = int(kv[1])
+			"zone": _zone = int(kv[1])
+			"arena": _arena = kv[1]
 			"ticks": _ticks = int(kv[1])
 			"size":
 				var wh := kv[1].split("x")
@@ -40,9 +44,13 @@ func _initialize() -> void:
 	DisplayServer.window_set_size(_size)
 	get_root().size = _size
 	if _place.begins_with("god"):
-		WorldRun.current = WorldRun.new(WorldRun.ARENA, _seed, 3)
+		var arena: WorldRegion = WorldRun.ARENA
+		for r in WorldRun.ALL:
+			if _arena != "hoard" and str(r.resource_path).contains(_arena):
+				arena = r
+		WorldRun.current = WorldRun.new(arena, _seed, 3)
 	else:
-		WorldRun.current = WorldRun.new(WorldRun.REGIONS[0], _seed, 3)
+		WorldRun.current = WorldRun.new(WorldRun.REGIONS[_zone], _seed, 3)
 	_scene = load("res://scenes/world.tscn").instantiate()
 	get_root().add_child(_scene)
 
@@ -69,7 +77,7 @@ func _process(_delta: float) -> bool:
 	_frames += 1
 	if _place.begins_with("god") and _frames == 6:
 		# god1 .. god5: that phase of Skrabba's fight, its rest skipped.
-		var fight: SkrabbaFight = _scene.runner.god_fight()
+		var fight = _scene.runner.god_fight()
 		fight._begin(int(_place.trim_prefix("god")), 1)
 	if _frames == 3:
 		_scene.sim.fighters[0].pos = _spot() * CombatSim.UNITS_PER_PX

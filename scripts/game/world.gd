@@ -237,7 +237,11 @@ func _read_events(list: Array = runner.events) -> void:
 				alive.camp_woke(e.camp, spots)
 				SoundPlayer.sfx(&"jingle_fight")
 				_say("%s wakes" % _camp_name(map.camps[e.camp]))
+				_boss_music(e.camp, true)
+			"camp_reset":
+				_boss_music(e.camp, false)
 			"camp_cleared":
+				_boss_music(e.camp, false)
 				SoundPlayer.sfx(&"jingle_round_win")
 				var chest_tip := Tips.take(&"world_chest")
 				_say("Camp cleared. Its chest is ready." if chest_tip == "" else chest_tip)
@@ -305,7 +309,8 @@ func _say(text: String) -> void:
 
 static func _purpose_name(purpose: StringName) -> String:
 	return {&"cook": "The cook", &"gambling": "The gambling den", &"smithy": "The scrap smithy",
-		&"bomb_shed": "The bomb shed", &"pig_pen": "The pig pen"}.get(purpose, "A")
+		&"bomb_shed": "The bomb shed", &"pig_pen": "The pig pen", &"stew_pit": "The stew pit",
+		&"toll_bridge": "The toll bridge", &"quarry": "The quarry", &"moss_farm": "The moss farm", &"bone_den": "The bone den"}.get(purpose, "A")
 
 
 ## What a camp is called when it wakes: its purpose, or its boss's name.
@@ -465,6 +470,19 @@ func _dungeon_index() -> int:
 		if DungeonRun.THEMES[i].id == map.region.theme:
 			return i
 	return 0
+
+
+## A boss's yard plays the boss's own track once it wakes (region `boss_music`), the zone's music otherwise.
+func _boss_music(camp_index: int, waking: bool) -> void:
+	var camp: Dictionary = map.camps[camp_index]
+	if not camp.has("boss") or map.region.boss_music.is_empty():
+		return
+	var track: StringName = map.region.music
+	if waking:
+		track = map.region.boss_music.get(camp.boss, &"boss")
+		if not ResourceLoader.exists("res://audio/music/%s.ogg" % track):
+			track = &"boss"
+	SoundPlayer.music(track)
 
 
 ## A boss's name for the messages.

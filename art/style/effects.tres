@@ -5,6 +5,15 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"root_slam": &"nature",
+&"spore_puff": &"nature",
+&"rock_hurl": &"blunt",
+&"stir_the_pot": &"nature",
+&"grease_slop": &"nature",
+&"rubble_spit": &"blunt",
+&"cavern_roar": &"blunt",
+&"rubble_breath": &"blunt",
+&"mountain_slam": &"blunt",
 &"ash_doubles": &"fire",
 &"dragonstorm": &"fire",
 &"ember_floor": &"fire",
@@ -699,6 +708,11 @@ elements = {
 &"apocalypse_dragon": &"fire"
 }
 projectile_shapes = {
+&"spore_puff": &"boulder",
+&"rock_hurl": &"boulder",
+&"grease_slop": &"boulder",
+&"rubble_spit": &"boulder",
+&"rubble_breath": &"boulder",
 &"dragonstorm": &"flames",
 &"ember_floor": &"flames",
 &"frost_crystals": &"thorns",
@@ -987,6 +1001,8 @@ projectile_shapes = {
 &"apocalypse_dragon": &"orb"
 }
 area_shapes = {
+&"root_slam": &"quake",
+&"mountain_slam": &"quake",
 &"wing_buffet_skill": &"nova",
 &"flame_ring_skill": &"flames",
 &"gravy_splash_skill": &"nova",

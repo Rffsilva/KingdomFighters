@@ -14,6 +14,12 @@ const PACKS := {
 	&"smithy": {&"grunt": 4, &"champion": 2},
 	&"bomb_shed": {&"grunt": 5, &"champion": 1, &"elite": 1},
 	&"pig_pen": {&"grunt": 4, &"champion": 1},
+	# The Deepmoss (troll lands)
+	&"stew_pit": {&"grunt": 4, &"champion": 2},
+	&"toll_bridge": {&"grunt": 5, &"champion": 1, &"elite": 1},
+	&"quarry": {&"grunt": 4, &"champion": 2},
+	&"moss_farm": {&"grunt": 5, &"champion": 1},
+	&"bone_den": {&"grunt": 4, &"champion": 1, &"elite": 1},
 }
 ## How many of a camp's or a patrol's Grunts carry the race's bow (Ricardo 2026-11-06: a single archer per pack, so the
 ## arrows' poise never stacks into a stagger lock). The Grunt that carries it is the second of the pack.
@@ -295,6 +301,11 @@ const CAMP_DECOR := {
 	&"smithy": [[&"anvil", Vector2i(0, 0)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-90, 50)], [&"banner", Vector2i(-150, -90)]],
 	&"bomb_shed": [[&"bomb_crate", Vector2i(0, 0)], [&"tent", Vector2i(-150, -110)], [&"bomb_crate", Vector2i(120, 60)], [&"fire", Vector2i(-50, 90)]],
 	&"pig_pen": [[&"pen", Vector2i(0, 0)], [&"tent", Vector2i(160, -110)], [&"banner", Vector2i(-150, -90)], [&"fire", Vector2i(-80, 80)]],
+	&"stew_pit": [[&"cauldron", Vector2i(0, 0)], [&"cauldron", Vector2i(-130, 50)], [&"rack", Vector2i(140, -70)], [&"fire", Vector2i(0, 80)]],
+	&"toll_bridge": [[&"barrel", Vector2i(0, 0)], [&"banner", Vector2i(-150, -90)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(60, 80)]],
+	&"quarry": [[&"anvil", Vector2i(0, 0)], [&"bomb_crate", Vector2i(130, 50)], [&"rack", Vector2i(-150, -60)], [&"fire", Vector2i(-80, 80)]],
+	&"moss_farm": [[&"pen", Vector2i(0, 0)], [&"tent", Vector2i(150, -110)], [&"rack", Vector2i(-150, -70)], [&"fire", Vector2i(70, 80)]],
+	&"bone_den": [[&"tent", Vector2i(-150, -110)], [&"rack", Vector2i(0, 0)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(-60, 80)]],
 }
 
 

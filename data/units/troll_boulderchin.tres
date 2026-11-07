@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/boulderchin_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/boulderchin_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/boulderchin_chest.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/boulderchin_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/boulderchin/boulderchin_sling.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/boulderchin/rock_hurl.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/boulderchin/shoulder_charge.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/boulderchin/ai.tres" id="10_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"troll_boulderchin"
+display_name = "Boulderchin"
+category = 2
+description = "A troll with a jaw like a quarry. He throws boulders from a stock; the ones that land are cover for a while and then roll home. Break them and, empty-handed, he is easy to hit."
+health_percent = 900
+damage_percent = 100
+speed_percent = 65
+size_percent = 180
+rank = 3
+potion_drop_percent = 100
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r")])
+ai = ExtResource("10_r")

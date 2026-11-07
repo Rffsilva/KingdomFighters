@@ -116,6 +116,8 @@ func _make_things() -> void:
 				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
 	# The outpost's edge: children chasing a hoop, a washer at a tub, a drummer.
 	var o := Vector2(map.outpost)
+	if not map.region.folk:
+		return
 	_add(&"goblin", o + Vector2(-250, 120), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true})
 	_add(&"goblin", o + Vector2(-230, 140), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true, "lag": 40})
 	_add(&"goblin", o + Vector2(260, 100), {"job": &"wash", "hide": o + Vector2(320, 40)})

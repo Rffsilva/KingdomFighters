@@ -317,7 +317,7 @@ func _count_kills() -> void:
 			continue
 		_counted[slot] = true
 		var r: Dictionary = recipes[slot]
-		if HELPERS.has(r.rank):
+		if HELPERS.has(r.rank) or TrollBoss.HELPERS.has(r.rank):
 			continue
 		kills += 1
 		if r.rank == &"fighter":

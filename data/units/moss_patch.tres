@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mossback_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mossback_gloves.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mossback_chest.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/mossback_pants.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/mossback/mossback_club.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/bosses/mossback/moss_patch_ai.tres" id="7_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"moss_patch"
+display_name = "Moss Patch"
+category = 0
+description = "Living moss that heals Mossback while he stands near it. Three hits cut it."
+health_percent = 800
+damage_percent = 0
+speed_percent = 1
+size_percent = 70
+rank = 0
+potion_drop_percent = 0
+allow_medium = false
+allow_heavy = false
+can_block = false
+can_dodge = false
+uses_skills = false
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+ai = ExtResource("7_r")

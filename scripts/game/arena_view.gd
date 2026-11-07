@@ -999,7 +999,7 @@ func corpse_opacity(i: int, f: FighterState) -> float:
 
 ## Helpers of the god's fight whose body the world scene draws itself (her hands), so the goblin figure
 ## behind them stays hidden; their shadow, ring, Health bar and hits are still the fighter's.
-const SCENE_DRAWN := [&"skrabba_hand"]
+const SCENE_DRAWN := [&"skrabba_hand", &"moss_patch", &"troll_boulder", &"troll_cauldron"]
 
 
 func _drawn_by_scene(f: FighterState) -> bool:
