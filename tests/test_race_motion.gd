@@ -9,8 +9,9 @@ func _initialize() -> void:
 	for look in LOOKS.looks:
 		var ok: bool = look.walk_bob_scale > 0.0 and look.walk_bob_scale <= 3.0 \
 			and look.breathe_scale >= 0.0 and look.breathe_speed_scale > 0.0 \
-			and look.lean_scale > 0.0 and look.windup_scale >= 1.0 \
-			and absf(look.hunch) <= 5.0 and look.skitter >= 0.0 and look.skitter <= 2.0
+			and look.lean_scale > 0.0 and look.windup_scale >= 1.0 and look.windup_scale <= 2.5 \
+			and absf(look.hunch) <= 6.0 and look.skitter >= 0.0 and look.skitter <= 2.0 \
+			and look.step_scale > 0.0 and look.step_scale <= 2.0 and look.rattle >= 0.0 and look.rattle <= 2.0
 		if not ok:
 			print("FAIL ", look.race_id, " motion numbers out of range")
 			failures += 1
