@@ -15,6 +15,7 @@ spirit = 135
 script = ExtResource("2_4gxim")
 id = &"gorrek_heavy_skill"
 display_name = "Twin Chop"
+description = "You bring both blades down in two heavy chops, one after the other, shoving whoever they hit."
 startup = 13
 active = 6
 recovery = 17

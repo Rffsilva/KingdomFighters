@@ -41,6 +41,7 @@ const BIG_DAMAGE_PERCENT := 60
 ## [name, what it does in the player's words, and what the eye sees]. A line that
 ## the boss shouts at you ("where the ring shows") never reaches the player.
 const NAMES := {
+	"gorrek/heavy": ["Twin Chop", "You bring both blades down in two heavy chops, one after the other, shoving whoever they hit."],
 	"warlord/skull_crusher": ["Crown Breaker", "You raise your blade and slam it into the floor: a ring bursts around you. A heavy hit with a short wind-up."],
 	"warlord/warlords_charge": ["Conqueror's Charge", "You lower a shoulder and run a long lane through whatever is in the way, then stand staggered."],
 	"bomb_king/chain_blast": ["Powder Keg", "You set off the keg on your back: a huge burning ring around you."],
