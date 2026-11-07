@@ -141,6 +141,21 @@ func _make_civilians() -> void:
 			&"charnel":
 				for k in 2:
 					_add(&"goblin", Vector2(center) + Vector2(-60 + k * 110.0, 30), {"job": &"dig", "hide": tent})
+			# The trolls' camps (the Deepmoss): a stew stirred, a toll counted, stone cut, moss tended, bones gnawed.
+			&"stew_pit":
+				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"stir", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": &"sit", "hide": tent})
+			&"toll_bridge":
+				for k in 2:
+					_add(&"goblin", Vector2(center) + Vector2(-40 + k * 80.0, 50), {"job": &"dice", "hide": tent})
+			&"quarry":
+				for k in 2:
+					_add(&"goblin", Vector2(center) + Vector2(-60 + k * 110.0, 30), {"job": &"hammer", "hide": tent})
+			&"moss_farm":
+				_add(&"goblin", Vector2(center) + Vector2(-60, 30), {"job": &"dig", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(70, 40), {"job": &"sit", "hide": tent})
+			&"bone_den":
+				_add(&"goblin", Vector2(center) + Vector2(-50, 30), {"job": &"sit", "hide": tent})
 			# The orcs' camps (the Bloodfields): fires tended, bets laid in the pit, iron beaten, drums kept, wolves watched.
 			&"warband":
 				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"stir", "hide": tent})

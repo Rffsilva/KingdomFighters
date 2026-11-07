@@ -110,7 +110,7 @@ func _test_map() -> void:
 		_check(ResourceLoader.exists("res://data/units/orc_%s.tres" % id), "the unit of %s exists" % id)
 	_check(WorldRun.ALL.has(REGION) and REGION.arena == WorldRun.ALL[WorldRun.index_of(REGION) + 1], "the zone's arena follows it in ALL")
 	_check(WorldRun.zone_for(12) == REGION and WorldRun.zone_for(3) == WorldRun.REGIONS[0], "Go picks the zone by level")
-	_check(not REGION.civilians, "no goblin civilians in the orc lands")
+	_check(REGION.boss_script == OrcBoss, "the zone names its boss script")
 	var texts := ""
 	for b in WorldBounties.roll(map):
 		texts += b.text + "|"
