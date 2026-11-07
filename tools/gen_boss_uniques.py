@@ -75,6 +75,9 @@ UNIQUES = [
     ("skyfathers_crown", "Sky-Father's Crown", "dragonkin_aurelion", "druid", "data/armor/worldroot/worldroot_helm.tres",
      "armor", "skyfall", [2, 120, 180, 6], [F, T, F, F],
      "Skyfall: your Dodge opens a dive for %d seconds: the next Combo or Unique hit lands as a dive, a ring round the target for %d%% of that hit in %d px that also hurts everything in it. It rests %d seconds. A boss in the ring takes the damage but is never moved."),
+    ("ash_contract_gloves", "Gloves of the Ash Contract", "demon_zulvahar", "monk", "data/armor/ascended/ascended_gloves.tres",
+     "armor", "collect", [6, 60, 3], [F, T, F],
+     "Contract of Ash: every %d-th Combo or Unique hit you land falls due: it lands again on the target for %d%% as ash and you mend %d%% of your Health. A boss takes the damage and is never moved."),
 ]
 
 

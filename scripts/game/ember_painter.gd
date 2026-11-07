@@ -188,3 +188,25 @@ static func _zul_air(p, canvas: CanvasItem, f: ZulVaharFight) -> void:
 			var fs2: FighterState = p.sim.fighters[pl]
 			if fs2.status != FighterState.Status.KO:
 				_rule_mark(p, canvas, rule, p.at(Vector2(fs2.pos / CombatSim.UNITS_PER_PX)) + Vector2(0, -110))
+
+
+## Camp set dressing for the demon zone (view only): a brimstone vent, a contract pillar and a cauldron of souls.
+static func decor(p, canvas: CanvasItem, kind: StringName, s: Vector2, seed_v: int) -> void:
+	match kind:
+		&"brimstone_vent":
+			p._shadow(canvas, s, 40.0)
+			p._ellipse(canvas, s + Vector2(0, -4), 44.0, 16.0, p.c(&"rocks").darkened(0.3))
+			p._ellipse(canvas, s + Vector2(0, -6), 28.0, 9.0, p.c(&"water"))
+			var puff := float((p.tick_now / 6 + seed_v) % 10) / 10.0
+			canvas.draw_circle(s + Vector2(sin(puff * 6.0) * 6.0, -14.0 - 70.0 * puff), 10.0 + 14.0 * puff, Color(p.c(&"smoke"), 0.35 * (1.0 - puff)))
+		&"contract_pillar":
+			p._shadow(canvas, s, 30.0)
+			p._poly(canvas, [s + Vector2(-22, 0), s + Vector2(22, 0), s + Vector2(16, -130), s + Vector2(-16, -130)], p.c(&"stone").darkened(0.35))
+			p._poly(canvas, [s + Vector2(0, 0), s + Vector2(22, 0), s + Vector2(16, -130), s + Vector2(0, -130)], p.c(&"stone").darkened(0.5), false)
+			for k in 4:
+				canvas.draw_line(s + Vector2(-10, -30 - k * 26.0), s + Vector2(10, -30 - k * 26.0), Color(p.c(&"flame_red"), 0.5 + 0.4 * sin(p.tick_now * 0.06 + k + seed_v)), 3.0)
+		&"soul_cauldron":
+			p._shadow(canvas, s, 42.0)
+			p._ellipse(canvas, s + Vector2(0, -28), 40.0, 30.0, p.c(&"iron").darkened(0.4))
+			p._ellipse(canvas, s + Vector2(0, -52), 34.0, 12.0, p.c(&"flame_green"), false)
+			canvas.draw_circle(s + Vector2(sin(p.tick_now * 0.05 + seed_v) * 10.0, -64.0 - 6.0 * sin(p.tick_now * 0.09)), 6.0, Color(p.c(&"flame_green"), 0.6))
