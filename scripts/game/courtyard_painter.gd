@@ -77,6 +77,8 @@ var watch_at := Vector2.ZERO
 var watching := false
 ## The current NPC's gaze, one of 8 unit steps or zero (set by `_npc_begin`).
 var _gaze := Vector2.ZERO
+## The NPCs drawn as low-poly figures (`data/kingdom/npc_cast.json`).
+var figures := NpcFigures.new()
 ## Whether a player stands ready on each duel mark (it stays lit).
 var marks_taken: Array[bool] = [false, false]
 var _font: Font
@@ -101,12 +103,32 @@ func _npc_begin(canvas: CanvasItem, id: StringName, origin: Vector2, scale: floa
 	var p := at(origin)
 	if not ArenaView.screen_rect(canvas).grow(NPC_CULL).has_point(p):
 		return false
+	if figures.has(id):
+		_draw_figure(canvas, id, origin, p)
+		return false
 	# A soft cast shadow on the ground, along the world's one light (depth pass 2026-11-07).
 	Depth.cast(canvas, style, p, NPC_SHADOW_HALF_WIDTH * scale, NPC_SHADOW_HEIGHT * scale)
 	var b := NpcMotion.breath(id, _tick())
 	_gaze = NpcMotion.facing(origin, watch_at) if watching else Vector2.ZERO
 	canvas.draw_set_transform(p, 0.0, Vector2(scale, scale * (1.0 + b)))
 	return true
+
+
+## An NPC drawn as a low-poly figure (`NpcFigures`, depth pass 2026-11-07):
+## its shadow, the figure turned toward the character when it is near, its
+## act played as a weapon move, and a gold ring at its feet while lit.
+func _draw_figure(canvas: CanvasItem, id: StringName, origin: Vector2, p: Vector2) -> void:
+	var t := _tick()
+	var height := figures.height(id)
+	Depth.cast(canvas, style, p, NPC_SHADOW_HALF_WIDTH, height * NPC_FIGURE_SHADOW)
+	var toward := -1
+	if watching and NpcMotion.facing(origin, watch_at) != Vector2.ZERO:
+		toward = NpcMotion.facing_index(origin, watch_at)
+	if highlight == id:
+		canvas.draw_set_transform(p, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		canvas.draw_arc(Vector2.ZERO, NPC_RING, 0.0, TAU, 32, Color(style.grace, 0.85), 2.5)
+		canvas.draw_set_transform(Vector2.ZERO)
+	figures.draw(canvas, id, p, toward, NpcMotion.act_progress(id, t), t)
 
 
 ## How far the eyes and head slide toward the gaze (pixels, in figure space).
@@ -1752,6 +1774,9 @@ const CHIMNEY_HEIGHT := 150.0
 ## shadow is at its foot, and how dark a thin post's is.
 const NPC_SHADOW_HALF_WIDTH := 22.0
 const NPC_SHADOW_HEIGHT := 78.0
+## A figure NPC's cast shadow's length, times its height, and its lit ring's radius.
+const NPC_FIGURE_SHADOW := 0.55
+const NPC_RING := 26.0
 const TREE_SHADOW_HALF_WIDTH := 30.0
 const PINE_SHADOW_HALF_WIDTH := 24.0
 const POST_SHADOW_HALF_WIDTH := 7.0

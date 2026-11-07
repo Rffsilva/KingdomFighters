@@ -33,6 +33,8 @@ const GROUND_ORDER: Array[StringName] = [&"water", &"mud", &"midden", &"rocks", 
 const GROUND_VARIANTS := {&"moss": 8, &"reeds": 2, &"mud": 8, &"water": 2, &"rocks": 6, &"midden": 6}
 
 var map: WorldMap
+## The Quartermaster and the goblin folk as low-poly figures (`NpcFigures`).
+var figures := NpcFigures.new()
 ## The game's look: the one light and its shadows (`Depth`).
 var style: ArtStyle = ArenaView.STYLE
 ## A prop's cast shadow's length, times its half width (depth pass 2026-11-07).
@@ -476,15 +478,18 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 					s + Vector2(-18 + i * 16.0, -44 + (i % 2) * 14.0), s + Vector2(-28 + i * 16.0, -44 + (i % 2) * 14.0)], c(&"bone"), false)
 		&"quartermaster":
 			_shadow(canvas, s, 46.0)
+			canvas.draw_line(s + Vector2(-40, -8), s + Vector2(-40, -118), c(&"wood_dark"), 4.0)
+			canvas.draw_line(s + Vector2(40, -8), s + Vector2(40, -118), c(&"wood_dark"), 4.0)
+			# The Quartermaster: a human behind the counter, not a goblin, as a
+			# low-poly figure that faces the player (depth pass 2026-11-07).
+			var toward := 2
+			if view and view.sim and not view.sim.fighters.is_empty():
+				toward = NpcMotion.facing_index(s, view.to_screen(view.sim.fighters[0].pos))
+			figures.draw(canvas, &"quartermaster", s - Vector2(0, 12), toward, 0.0, tick_now)
 			_box(canvas, s + Vector2(0, 4), 70.0, 28.0, 18.0, c(&"wood"), c(&"wood").lightened(0.1))
 			for i in 3:
 				_ellipse(canvas, s + Vector2(-20 + i * 20.0, -34), 7.0, 9.0, [c(&"flame_red"), c(&"flame_blue"), c(&"gold")][i])
-			canvas.draw_line(s + Vector2(-40, -8), s + Vector2(-40, -78), c(&"wood_dark"), 4.0)
-			canvas.draw_line(s + Vector2(40, -8), s + Vector2(40, -78), c(&"wood_dark"), 4.0)
-			_poly(canvas, [s + Vector2(-48, -74), s + Vector2(48, -74), s + Vector2(40, -56), s + Vector2(-40, -56)], c(&"pennant_a"))
-			# The Quartermaster: a human behind the counter, not a goblin.
-			_ellipse(canvas, s + Vector2(0, -50), 11.0, 12.0, Color(0.86, 0.68, 0.52), true)
-			_poly(canvas, [s + Vector2(-13, -38), s + Vector2(13, -38), s + Vector2(10, -20), s + Vector2(-10, -20)], c(&"iron"))
+			_poly(canvas, [s + Vector2(-48, -122), s + Vector2(48, -122), s + Vector2(40, -104), s + Vector2(-40, -104)], c(&"pennant_a"))
 		&"sign":
 			canvas.draw_line(s, s + Vector2(0, -66), c(&"wood_dark"), 5.0)
 			_poly(canvas, [s + Vector2(-34, -70), s + Vector2(30, -70), s + Vector2(40, -60), s + Vector2(30, -50), s + Vector2(-34, -50)], c(&"wood"))
