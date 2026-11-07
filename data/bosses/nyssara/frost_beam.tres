@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"frost_beam"
+display_name = "Frost Beam"
+description = "Gathers the cold in her glaive, then fires a beam down the line. It bounces off every crystal it meets and bends on to the next, and chills whoever any of its lines crosses."
+kind = 0
+startup = 78
+active = 14
+recovery = 64
+damage = 58
+hitstun = 36
+blockstun = 16
+poise = 3
+hitstop = 14
+reach = 520
+half_width = 34
+is_special = true
+mana_cost = 0
+beam_bounces = 4
+beam_unit = &"frost_crystal"
+beam_width_px = 44
+beam_damage = 52
+telegraphed = true
+hit_status = ExtResource("2_r")

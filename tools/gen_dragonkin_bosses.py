@@ -187,6 +187,7 @@ def helpers(d):
     still = still_ai(d)
     for uid, title, desc, hp, size in (
             ("dragon_egg", "Dragon Egg", "A clutch egg. Break it before it hatches.", 90, 80),
+            ("frost_crystal", "Frost Crystal", "A crystal of Nyssara's cold. Her beam bounces from crystal to crystal: break one to cut the chain.", 220, 90),
             ("storm_rod", "Storm Rod", "A rod of the Sky-Father's storm. Lightning arcs between the rods that stand.", 160, 90),
             ("wing_pinion", "Wing Pinion", "A great feather of Aurelion's wing. Break it and its strikes stop.", 260, 150)):
         unit(uid, title, desc, 0, health_percent=hp, damage_percent=0, speed_percent=1, size_percent=size, rank=0,

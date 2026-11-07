@@ -311,6 +311,9 @@ var _impacts: Array[Dictionary] = []
 var _perfect_parries: Array[Dictionary] = []
 ## Bombs that burst: {pos, radius, age, colors}.
 var _bursts: Array[Dictionary] = []
+## Frost Beams in flight (BossRules._beam): sim-unit points and the age of the picture.
+var _beams: Array[Dictionary] = []
+const BEAM_LIFE := 26
 ## Gray sparks off a hit armor: {pos, facing, age}. Shards of a Barrier that
 ## broke: {pos, age}. Fighter index -> age of the flash of a Barrier that took a hit.
 var _sparks: Array[Dictionary] = []
@@ -550,6 +553,9 @@ func on_step(events: Array[Dictionary]) -> void:
 	for bu in _bursts:
 		bu.age += 1
 	_bursts = _bursts.filter(func(bu): return bu.age < BURST_LIFE)
+	for bm in _beams:
+		bm.age += 1
+	_beams = _beams.filter(func(bm): return bm.age < BEAM_LIFE)
 	for sp in _sparks:
 		sp.age += 1
 	_sparks = _sparks.filter(func(sp): return sp.age < SPARK_LIFE)
@@ -602,6 +608,8 @@ func on_step(events: Array[Dictionary]) -> void:
 		elif e.type == "heal" and e.has("healer"):
 			_heal_waves.append({"pos": sim.fighters[e.target].pos, "radius": 0.0, "age": 0,
 				"colors": STYLE.type_colors(&"holy")})
+		if e.type == "beam":
+			_beams.append({"points": e.points, "age": 0})
 		if e.type == "burst":
 			_bursts.append({"pos": e.pos, "radius": float(e.radius), "age": 0, "colors": _effect_colors(e.action)})
 		elif e.type == "summon":
@@ -856,6 +864,7 @@ func _draw() -> void:
 	else:
 		_draw_embers(screen_rect(self).size)
 	_draw_ground_zones()
+	_draw_boss_rework_floor()
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
 	for i in sim.fighters.size():
@@ -876,6 +885,7 @@ func _draw() -> void:
 	_draw_pickups()
 	_draw_projectiles()
 	_draw_bursts()
+	_draw_beams()
 	_draw_heal_waves()
 	_draw_sky_strikes()
 	_draw_race_motes()
@@ -1101,7 +1111,7 @@ func corpse_opacity(i: int, f: FighterState) -> float:
 
 ## Helpers of the god's fight whose body the world scene draws itself (her hands), so the goblin figure
 ## behind them stays hidden; their shadow, ring, Health bar and hits are still the fighter's.
-const SCENE_DRAWN := [&"skrabba_hand", &"war_drum", &"orc_catapult", &"moss_patch", &"troll_boulder", &"troll_cauldron"]
+const SCENE_DRAWN := [&"dragon_egg", &"frost_crystal", &"skrabba_hand", &"war_drum", &"orc_catapult", &"moss_patch", &"troll_boulder", &"troll_cauldron"]
 
 
 ## A scene's own test for fighters it draws itself (the Cinder Spine's eggs, rods and a boss up in the sky).
@@ -1564,6 +1574,94 @@ func _draw_bursts() -> void:
 			var ang := TAU * k / 6.0 + _hash(bu.age, k)
 			_draw_flame(_ground(ground, Vector2(cos(ang), sin(ang)) * radius * 0.7), 26.0 * (1.0 - t * 0.6),
 				bu.colors, alpha, k)
+
+
+## The floor marks of the boss reworks, all read from the sim: a red ring and a mark under the fighter a boss hunts
+## (Throk), the heat building round an armor that glows (Azrakul), and the slabs of ice a troll raised (Frostgrim).
+func _draw_boss_rework_floor() -> void:
+	for f in sim.fighters:
+		var unit := f.stats.unit
+		if unit == null or f.status == FighterState.Status.KO:
+			continue
+		if unit.hunts and f.hunt_index >= 0 and f.hunt_index < sim.fighters.size():
+			var prey := sim.fighters[f.hunt_index]
+			var pulse := 0.5 + 0.5 * sin(sim.tick * 0.2)
+			var at := to_screen(prey.pos)
+			draw_set_transform(at, 0.0, Vector2(1.0, Y_SCALE))
+			_arc(Vector2.ZERO, 46.0 + 4.0 * pulse, 0.0, TAU, 24, Color(STYLE.ink, 0.7), 7.0)
+			_arc(Vector2.ZERO, 46.0 + 4.0 * pulse, 0.0, TAU, 24, Color(0.85, 0.12, 0.1, 0.85), 3.5)
+			draw_set_transform(Vector2.ZERO)
+			for k in 3:
+				var a := TAU * k / 3.0 + sim.tick * 0.03
+				_draw_flame(_ground(at, Vector2(cos(a), sin(a)) * 46.0), 14.0, [Color(0.9, 0.15, 0.1), Color(1.0, 0.5, 0.2)], 0.8, k)
+		if unit.heat_max > 0 and f.boss_heat > 0:
+			var share := float(f.boss_heat) / unit.heat_max
+			var radius := 60.0 + 70.0 * share
+			var glow := to_screen(f.pos)
+			draw_set_transform(glow, 0.0, Vector2(1.0, Y_SCALE))
+			_floor_wash(radius, Color(1.0, 0.35 + 0.3 * share, 0.1, 0.12 + 0.3 * share))
+			_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(1.0, 0.5, 0.15, 0.3 + 0.6 * share), 2.0 + 3.0 * share)
+			draw_set_transform(Vector2.ZERO)
+	if not scene_hides.is_valid():
+		_draw_clutch_helpers()
+	var k := 0
+	var ice := STYLE.type_colors(&"ice")
+	while k < sim.ice_walls.size():
+		var r := Vector2i(sim.ice_walls[k], sim.ice_walls[k + 1]) * CombatSim.UNITS_PER_PX
+		var e := Vector2i(sim.ice_walls[k] + sim.ice_walls[k + 2], sim.ice_walls[k + 1] + sim.ice_walls[k + 3]) * CombatSim.UNITS_PER_PX
+		var life := sim.ice_walls[k + 4]
+		var fade := clampf(life / 40.0, 0.0, 1.0)
+		var a0 := to_screen(r)
+		var b0 := to_screen(Vector2i(e.x, r.y))
+		var c0 := to_screen(e)
+		var d0 := to_screen(Vector2i(r.x, e.y))
+		var rise := Vector2(0.0, -64.0)
+		_inked(PackedVector2Array([d0, c0, c0 + rise, d0 + rise]), Color(ice[1], 0.9 * fade), 2.0)
+		_inked(PackedVector2Array([c0, b0, b0 + rise, c0 + rise]), Color(ice[1].darkened(0.2), 0.9 * fade), 2.0)
+		_inked(PackedVector2Array([a0 + rise, b0 + rise, c0 + rise, d0 + rise]), Color(ice[0], 0.85 * fade), 2.0)
+		k += 5
+
+
+## In a dungeon, Skarn's eggs and Nyssara's crystals (the world's painter draws its own): an egg is a speckled oval that
+## shivers, a crystal a tall faceted shard.
+func _draw_clutch_helpers() -> void:
+	for f in sim.fighters:
+		var unit := f.stats.unit
+		if unit == null or f.status == FighterState.Status.KO or not (unit.id == &"dragon_egg" or unit.id == &"frost_crystal"):
+			continue
+		var at := to_screen(f.pos)
+		draw_circle(at + Vector2(0.0, 6.0), 22.0, Color(0, 0, 0, 0.25))
+		if unit.id == &"dragon_egg":
+			var shiver := sin(sim.tick * 0.5) * 1.5
+			var pts := PackedVector2Array()
+			for k in 14:
+				var a := TAU * k / 14.0
+				pts.append(at + Vector2(cos(a) * 17.0 + shiver, sin(a) * 24.0 - 22.0))
+			_inked(pts, Color(0.86, 0.55, 0.22), 2.5)
+			for k in 4:
+				draw_circle(at + Vector2(-6.0 + 5.0 * k + shiver, -26.0 + 4.0 * ((k * 7) % 3)), 3.0, Color(0.6, 0.3, 0.12))
+		else:
+			var ice := STYLE.type_colors(&"ice")
+			var glint := 0.6 + 0.4 * sin(sim.tick * 0.1 + f.pos.x)
+			_inked(PackedVector2Array([at + Vector2(0, -78), at + Vector2(16, -34), at + Vector2(0, 0), at + Vector2(-16, -34)]), Color(ice[0], 0.9), 2.5)
+			_inked(PackedVector2Array([at + Vector2(0, -78), at + Vector2(16, -34), at + Vector2(0, -26)]), Color(ice[1], 0.9), 2.0)
+			draw_circle(at + Vector2(-4, -50), 3.0 * glint, Color(1, 1, 1, 0.9))
+
+
+## The Frost Beam: bright lines from point to point with a pulse at every bounce.
+func _draw_beams() -> void:
+	for bm in _beams:
+		var t := float(bm.age) / BEAM_LIFE
+		var alpha := 1.0 - t
+		var ice := STYLE.type_colors(&"ice")
+		var pts: Array = bm.points
+		for k in range(1, pts.size()):
+			var a := to_screen(pts[k - 1]) + Vector2(0.0, -40.0)
+			var b := to_screen(pts[k]) + Vector2(0.0, -40.0)
+			draw_line(a, b, Color(STYLE.ink, 0.6 * alpha), 12.0 * (1.0 - t * 0.5))
+			draw_line(a, b, Color(ice[0], alpha), 7.0 * (1.0 - t * 0.5))
+			draw_line(a, b, Color(1, 1, 1, alpha), 2.5)
+			draw_circle(b, 12.0 * (1.0 - t * 0.5), Color(ice[1], alpha))
 
 
 ## Party heals: a ring of light spreading over the healed area with motes

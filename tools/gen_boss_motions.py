@@ -66,7 +66,7 @@ MAP = {
     "chain_lash": "whip_overhead", "hellfire_slam": "boss_smash", "wardens_whistle": "boss_wail", "executioners_verdict": "boss_stomp",
     # Skarn, Nyssara, the Elder Wyrm
     "ember_breath": "boss_breath", "drake_roar": "boss_roar", "ember_floor": "boss_stomp",
-    "frost_breath": "boss_breath", "ice_shards": "boss_hurl", "winter_roar": "boss_roar", "frost_crystals": "boss_stomp",
+    "frost_breath": "boss_breath", "ice_shards": "boss_hurl", "winter_roar": "boss_roar", "frost_crystals": "boss_stomp", "frost_beam": "boss_breath", "raise_crystals": "boss_call", "raise_more_crystals": "boss_call", "clutch": "boss_call", "submerge": "boss_pound", "molten_vent": "boss_pound", "lava_tiles": "boss_stomp",
     "fire_breath": "boss_breath", "tail_sweep": "boss_spin", "wing_gust": "boss_ring", "dragon_roar": "boss_roar", "dragonstorm": "boss_call",
     # The Cinder Spine: Skaldrake, Emberquill, Ossuun, Vael, Aurelion
     "skaldrake_light": "boss_jab", "skaldrake_medium": "boss_sweep", "skaldrake_heavy": "boss_leap", "gale_cry": "boss_roar",

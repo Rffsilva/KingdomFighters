@@ -68,6 +68,9 @@ const WALL_CELL_PX := 128
 const WALL_CELL_UNITS := WALL_CELL_PX * UNITS_PER_PX
 ## Below this many walls the plain loop is as fast.
 const WALL_GRID_MIN_WALLS := 24
+## Ice walls a boss raised mid-fight (UnitData.wall_seconds): groups of 5 ints, x, y, width, height (px, the wall's
+## top left corner) and the frames it has left. They stop every body like the config's walls and are part of the state.
+var ice_walls := PackedInt32Array()
 var _wall_grid := {}
 var _wall_grid_margin := -1
 var _wall_grid_source: Array[Rect2i] = []
@@ -145,6 +148,7 @@ func note_slot_holder(f: FighterState) -> void:
 ## mean no input. AI-controlled fighters ignore their entry.
 func step(inputs: Array[SimInput]) -> void:
 	events.clear()
+	_age_ice_walls()
 	# Every fighter decides from the same state before anyone acts, so the
 	# order of the fighters doesn't matter.
 	var resolved: Array[SimInput] = []
@@ -1390,6 +1394,9 @@ func _resolve_hits() -> void:
 				var chance := attack_gem(f, a, STATUS_GEMS[k][0])
 				if chance > 0 and roll_percent() < chance:
 					apply_status(t, STATUS_GEMS[k][1])
+		if f.stats.unit != null and f.stats.unit.heat_max > 0 and hostile(f, t) \
+				and a != f.stats.unit.heat_vent and (f.stats.unit.heat_vent == null or a != f.stats.unit.heat_vent.next_action):
+			f.boss_heat = mini(f.stats.unit.heat_max, f.boss_heat + f.stats.unit.heat_per_hit)
 		if f.stats.unit != null and f.stats.unit.chill_freezes and hostile(f, t) and t.health_milli > 0:
 			_chill_stack(t, chill_before, chill_ticks_before)
 		if f.unique_mask & Uniques.bit(Uniques.FREEZE) and hostile(f, t) and t.health_milli > 0:
@@ -3661,6 +3668,37 @@ func _passing_through(f: FighterState) -> bool:
 
 
 func _clamp_to_arena(f: FighterState) -> void:
+	_clamp_static(f)
+	if not ice_walls.is_empty():
+		var r := f.stats.radius()
+		for k in range(0, ice_walls.size(), 5):
+			_push_out_of_wall(f, Rect2i(ice_walls[k], ice_walls[k + 1], ice_walls[k + 2], ice_walls[k + 3]), r)
+
+
+## Raises a slab of ice (px) that stands for `ticks` frames: nobody is pushed by it, but it stops bodies from then on.
+func add_ice_wall(rect: Rect2i, ticks: int) -> void:
+	ice_walls.append_array(PackedInt32Array([rect.position.x, rect.position.y, rect.size.x, rect.size.y, ticks]))
+	events.append({"type": "ice_wall", "rect": rect})
+
+
+func ice_wall_count() -> int:
+	return ice_walls.size() / 5
+
+
+## One frame older; a slab that runs out shatters (an event for the view).
+func _age_ice_walls() -> void:
+	var k := 0
+	while k < ice_walls.size():
+		ice_walls[k + 4] -= 1
+		if ice_walls[k + 4] <= 0:
+			events.append({"type": "ice_wall_gone", "rect": Rect2i(ice_walls[k], ice_walls[k + 1], ice_walls[k + 2], ice_walls[k + 3])})
+			for _n in 5:
+				ice_walls.remove_at(k)
+		else:
+			k += 5
+
+
+func _clamp_static(f: FighterState) -> void:
 	var r := f.stats.radius()
 	var hw := (config.arena_half_width - r) * UNITS_PER_PX
 	var hh := (config.arena_half_height - r) * UNITS_PER_PX
@@ -3780,6 +3818,11 @@ func _ai_input(i: int) -> SimInput:
 
 ## The closest fighter to fighters[i] that isn't defeated, or -1.
 func nearest_opponent(i: int) -> int:
+	# A hunting boss (UnitData.hunts) goes only for its prey while that fighter stands.
+	var hunter := fighters[i]
+	if hunter.hunt_index >= 0 and hunter.hunt_index < fighters.size() \
+			and fighters[hunter.hunt_index].status != FighterState.Status.KO and hostile(hunter, fighters[hunter.hunt_index]):
+		return hunter.hunt_index
 	var nearest := -1
 	var best := 0
 	var team := fighters[i].stats.team
@@ -3865,6 +3908,8 @@ func snapshot() -> String:
 		parts.append(f.snapshot())
 	for p in projectiles:
 		parts.append(p.snapshot())
+	if not ice_walls.is_empty():
+		parts.append("I" + ",".join(Array(ice_walls).map(func(v): return str(v))))
 	if gold > 0 or not pickups.is_empty():
 		parts.append("G%d" % gold)
 		for p in pickups:
@@ -3885,7 +3930,7 @@ func save_state() -> Dictionary:
 	for p in pickups:
 		pickup_states.append(StateUtil.read(p))
 	return {"tick": tick, "rng_state": rng_state, "next_action_serial": next_action_serial,
-		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold}
+		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold, "ice_walls": ice_walls.duplicate()}
 
 
 ## Goes back to a state from save_state() of this sim (same fighters, plus
@@ -3909,4 +3954,5 @@ func load_state(state: Dictionary) -> void:
 		StateUtil.write(p, saved)
 		pickups.append(p)
 	gold = state.gold
+	ice_walls = state.get("ice_walls", PackedInt32Array()).duplicate()
 	events.clear()

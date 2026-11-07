@@ -11,10 +11,14 @@
 [ext_resource type="Resource" path="res://data/bosses/nyssara/ice_shards.tres" id="9_r"]
 [ext_resource type="Resource" path="res://data/bosses/nyssara/winter_roar.tres" id="10_r"]
 [ext_resource type="Resource" path="res://data/bosses/nyssara/frost_crystals.tres" id="11_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/ai.tres" id="12_r"]
-[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="13_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_1.tres" id="14_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_2.tres" id="15_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_beam.tres" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/raise_crystals.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/ai.tres" id="14_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="15_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_0.tres" id="16_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_1.tres" id="17_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_3.tres" id="18_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_2.tres" id="19_r"]
 
 [resource]
 script = ExtResource("1_script")
@@ -40,6 +44,6 @@ gloves = ExtResource("3_r")
 chest = ExtResource("4_r")
 pants = ExtResource("5_r")
 weapon = ExtResource("6_r")
-specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r"), ExtResource("11_r")])
-ai = ExtResource("12_r")
-phases = Array[ExtResource("13_r")]([ExtResource("14_r"), ExtResource("15_r")])
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r"), ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r")])
+ai = ExtResource("14_r")
+phases = Array[ExtResource("15_r")]([ExtResource("16_r"), ExtResource("17_r"), ExtResource("18_r"), ExtResource("19_r")])

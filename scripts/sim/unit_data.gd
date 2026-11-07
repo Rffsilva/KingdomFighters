@@ -111,3 +111,23 @@ func uses_all_attacks() -> bool:
 ## A boss whose hits that slow stack chills on a target: the third chill freezes it solid (rooted) for a moment.
 ## Frostgrim.
 @export var chill_freezes := false
+
+## Hunted: the boss paints one living enemy as its prey and goes only for that fighter (its charges and leaps
+## included); every `hunt_seconds` it moves on to the next. Throk Bloodaxe.
+@export var hunts := false
+@export var hunt_seconds := 12
+
+## Heat gauge: every hit the boss lands adds `heat_per_hit`; at `heat_max` it vents (the move `heat_vent` starts as
+## soon as it is free) and the gauge empties. Azrakul's armor glows with it.
+@export var heat_max := 0
+@export var heat_per_hit := 0
+@export var heat_vent: ActionData
+
+## Ice walls: every `wall_seconds` the boss raises a slab of ice (`wall_length_px` long, `wall_thick_px` thick)
+## between itself and the nearest enemy; a slab stands `wall_life_seconds`, at most `wall_max` at once, and stops
+## everyone, boss included (CombatSim.ice_walls). Frostgrim.
+@export var wall_seconds := 0
+@export var wall_life_seconds := 12
+@export var wall_length_px := 260
+@export var wall_thick_px := 36
+@export var wall_max := 3
