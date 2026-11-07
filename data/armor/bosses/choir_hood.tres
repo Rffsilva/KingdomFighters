@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"choir_hood"
-art_id = &"lich_crown"
+art_id = &"choir_hood"
 display_name = "Choirmaster's Hood"
 slot = 0
 rarity = 0

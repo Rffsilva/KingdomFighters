@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_script")
 id = &"marrow_plume"
-art_id = &"bone_king_crown"
+art_id = &"marrow_plume"
 display_name = "Duellist's Plume"
 slot = 0
 rarity = 0
