@@ -54,6 +54,10 @@ const TINT_LAYERS := [
 ]
 ## The races' looks (a goblin's green skin and head, a skeleton's bones).
 const RACE_LOOKS: RaceLooks = preload("res://art/style/races.tres")
+## px of crouch through a wind-up per point of RaceLook.windup_scale above 1.
+const RACE_WINDUP_CROUCH := 6.0
+## Radians per tick of a race's skitter.
+const RACE_SKITTER_SPEED := 1.1
 ## The look of a fighter with none (FighterStats.appearance unset).
 static var DEFAULT_LOOK := Appearance.new()
 
@@ -555,6 +559,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		sway = swing / maxf(rig.walk_arm_swing, 0.001) * float(hold_now.get("sway", rig.rest_sway))
 
 	var boss := BossRules.is_boss(f)
+	var race_look := RACE_LOOKS.look_of(f.stats.race)
 	var lean := 0.0
 	match f.status:
 		FighterState.Status.HITSTUN:
@@ -569,11 +574,11 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			elif f.action.kind in [ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
 				lean = rig.lean_block
 			elif p == FighterState.Phase.STARTUP:
-				lean = rig.lean_startup
+				lean = rig.lean_startup * (race_look.windup_scale if race_look else 1.0)
 			elif active:
-				lean = float(_motion_of(f).get("lean", rig.lean_active))
+				lean = float(_motion_of(f).get("lean", rig.lean_active)) * (race_look.lean_scale if race_look else 1.0)
 	if boss and f.status == FighterState.Status.ACTION:
-		# A boss rears back far in SF and throws its whole weight into AF.
+		# A boss rears back far in SF and throws its whole weight into AF (on top of its race's numbers).
 		lean *= rig.boss_lean_mult
 
 	var twist := _twist_target(f, facing_index, walk_ticks)
@@ -618,14 +623,16 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var bob := 0.0
 	if walk_ticks > 0:
 		# Highest mid-step, lowest as each foot lands.
-		bob = rig.walk_bob * absf(sin(PI * (walk_ticks - rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)))
+		bob = rig.walk_bob * (race_look.walk_bob_scale if race_look else 1.0) * absf(sin(PI * (walk_ticks - rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)))
 		if boss:
 			bob *= rig.boss_walk_bob_mult
 	elif f.status == FighterState.Status.FREE:
-		bob = rig.breathe_amount * (0.5 + 0.5 * sin(tick * rig.breathe_speed))
+		bob = rig.breathe_amount * (race_look.breathe_scale if race_look else 1.0) * (0.5 + 0.5 * sin(
+				tick * rig.breathe_speed * (race_look.breathe_speed_scale if race_look else 1.0)))
 		if boss:
 			# Slow, deep breaths.
-			bob = rig.breathe_amount * rig.boss_breathe_mult * (0.5 + 0.5 * sin(tick * rig.breathe_speed * rig.boss_breathe_speed_mult))
+			bob = rig.breathe_amount * (race_look.breathe_scale if race_look else 1.0) * rig.boss_breathe_mult * (0.5 + 0.5 * sin(
+					tick * rig.breathe_speed * (race_look.breathe_speed_scale if race_look else 1.0) * rig.boss_breathe_speed_mult))
 
 	var squash := Vector2.ONE
 	if f.status == FighterState.Status.HITSTUN and f.hitstop_ticks > 0:
@@ -656,6 +663,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		else:
 			var back := float(f.action_tick - a.startup - a.active) / float(maxi(a.recovery, 1))
 			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (1.0 - back) * (1.0 - back)
+	if race_look and p == FighterState.Phase.STARTUP:
+		crouch = maxf(crouch, (race_look.windup_scale - 1.0) * RACE_WINDUP_CROUCH)
 	if p != -1 and motion.has("hop"):
 		lift = float(motion.hop) * _hop_curve(f)
 	var lunge := false
@@ -669,6 +678,13 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if boss and f.status == FighterState.Status.FREE and walk_ticks == 0:
 		# Weight shifting from foot to foot while it waits.
 		lean_px += Vector2(sin(float(tick) * rig.breathe_speed * rig.boss_breathe_speed_mult * 0.5) * rig.boss_sway, 0.0)
+	var side_px := Vector2.ZERO
+	if race_look and f.status != FighterState.Status.KO:
+		# The race's posture, and a skitter across the stride while it walks.
+		lean_px += along * race_look.hunch
+		if walk_ticks > 0 and race_look.skitter != 0.0:
+			side_px.x = sin(walk_ticks * RACE_SKITTER_SPEED) * race_look.skitter
+	lean_px += side_px
 	var head_lean := lean_px * (rig.hit_head_snap if f.status == FighterState.Status.HITSTUN else 1.5)
 	return {
 		"poses": st.poses,

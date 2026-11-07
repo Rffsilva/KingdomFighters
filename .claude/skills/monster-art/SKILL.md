@@ -1,0 +1,34 @@
+---
+name: monster-art
+description: The look and motion of regular monsters (soldiers of every race, Grunt, Champion, Elite) in Kingdom Fighters - per-race motion numbers in RaceLook, rank floor marks, race bodies and soldier armor, and how to review and fix them. Use when you add or change a race, a soldier rank, a monster's motion or silhouette, or when Ricardo says monsters look or move like the players. Bosses and gods are a separate thread's work; share the rig, never fork it.
+---
+
+# Monster art
+
+Read [art-bible](../art-bible/SKILL.md) first (rules, levers). Monsters are drawn by the **same painter and rig as the players** (`character_painter.gd`, `art/human/rig.tres`), so every whole-body motion of the animation revamp already reaches them. What makes a race feel different is **data on the race**, never a second rig.
+
+## Levers (change the lever, not each monster)
+| What | Where |
+|---|---|
+| How a race moves: walk bob (heavy or gliding), breathing depth and speed, lean into blows, wind-up lean and crouch, posture (`hunch`, negative is upright), `skitter` | `RaceLook` fields in `art/style/races.tres` (`scripts/game/race_look.gd`), read in `CharacterPainter._animate` |
+| Rank at a glance: Champion ring, Elite doubled ring with spikes under the feet (view only) | `ArenaView._draw_rank_mark`, `RANK_MARK_*` |
+| Boss crown mark | `ArenaView._draw_boss_mark` (bosses only, not this skill) |
+| Race bodies, heads, soldier armor, weapons | `tools/lowpoly/race_bodies.py`, `race_heads.py`, `race_soldier_armor.py`, `race_weapons.py` (then `python3 tools/gen_lowpoly_art.py <race>`) |
+| Size | `RaceData.size_percent` (sim: scales reach, so a size change is a design call, ask Ricardo) |
+
+## Current motion by race (2026-11-07)
+goblin skitters (fast shallow breathing, hunch); skeleton rattles (stiff, quick breath, small skitter); orc heavy and hunched; troll stomps (bob x2.4, slow breath, big lean); demon glides upright; dragonkin slow and weighty. Every race has its own combination (`tests/test_race_motion.gd` fails if two match or a number leaves its range).
+
+## Adding a race or changing motion
+1. Give the race a `RaceLook` in `art/style/races.tres` with all motion fields (defaults 1 and 0 are the human's motion).
+2. Keep `windup_scale` at 1 or more: the wind-up cue is for the player to read a soldier's blow. Animation must never change frame data (SF/AF/RF come from the action).
+3. `tests/test_race_motion.gd`, `tests/test_animation_hitbox.gd` (any motion change), `tests/test_races.gd`.
+4. Shoot: `python3 tools/look_book.py shoot <dir> --group monsters`, and a video of each race walking and attacking (`tools/look_video.py`) for before and after.
+5. Check bosses of the race (they share the RaceLook): a boss's own epic motion lives in the boss thread's rig work; keep to shared numbers.
+
+## Review checklist (art-review step for monsters)
+- Does each race read by silhouette and motion, not only color?
+- Are ranks readable without their size (rank mark, helm, plate)?
+- Does a soldier telegraph a blow (lean back and dip in SF)?
+- Are the biggest races and their weapons still on screen in a room?
+Known open (2026-11-07): troll weapons are huge in rooms (race size 140%, a design number); models of ranks are still the same body at different size (a body pass would go through `race_bodies.py`).
