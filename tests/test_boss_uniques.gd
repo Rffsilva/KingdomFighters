@@ -48,6 +48,7 @@ func _init() -> void:
 	_test_black_veil()
 	_test_barrowfields()
 	_test_line_break()
+	_test_orc_field()
 	if _failures.is_empty():
 		print("test_boss_uniques: all passed")
 		quit(0)
@@ -106,7 +107,7 @@ func _kill(sim: CombatSim, index: int) -> void:
 
 func _test_the_table_and_the_pieces() -> void:
 	var t := Uniques.TABLE
-	_check(t.uniques.size() == 30, "the dungeon bosses, the gods and every field boss have uniques in the table")
+	_check(t.uniques.size() == 34, "the dungeon bosses, the gods and every field boss have uniques in the table")
 	for u in t.uniques:
 		_check(u.piece.unique_id == u.id, "%s's piece carries its id" % u.id)
 		_check(u.piece.rarity == 3, "%s is a Unique" % u.id)
@@ -822,3 +823,52 @@ func _test_line_break() -> void:
 	_check(results[1].broke, "with Line Breaker a blocked hit breaks the guard")
 	_check(results[1].lost > 0, "and part of the hit comes through")
 	_check(results[1].rest > 0, "and the breaker rests")
+
+
+## The four Bloodfields field bosses' uniques: Hold the Line, Drumbeat, Blood Bond and Feast.
+func _test_orc_field() -> void:
+	var sim := _sim(null, null, 6)
+	_wear(sim, "helm", &"skullbanner_helm")
+	var me := sim.fighters[0]
+	for k in 6:
+		sim.fighters[1 + k].pos = me.pos + Vector2i(60 + 10 * k, 0) * CombatSim.UNITS_PER_PX
+	var per := Uniques.value(me.stats, Uniques.HOLD_LINE, 2)
+	var cap := Uniques.value(me.stats, Uniques.HOLD_LINE, 1)
+	_check(sim._hold_line(me, sim.fighters[1], 10000) == 10000 * (100 - cap * per) / 100, "a crowd cuts the damage, at most %d foes count" % cap)
+	for k in range(2, 7):
+		sim.fighters[k].pos = me.pos + Vector2i(1500, 0) * CombatSim.UNITS_PER_PX
+	_check(sim._hold_line(me, sim.fighters[1], 10000) == 10000 * (100 - per) / 100, "one foe near cuts one share")
+	# Blood Bond.
+	var bsim := _sim(null, null, 2)
+	_wear(bsim, "gloves", &"cleaver_twins_gauntlets")
+	var b := bsim.fighters[0]
+	var victim := bsim.fighters[2]
+	victim.stats.max_health = 100000
+	victim.health_milli = victim.max_health() * 1000
+	b.bond_target = 2
+	var hp := victim.health_milli
+	bsim._blood_bond(b, bsim.fighters[1], 20000)
+	_check(victim.health_milli < hp, "the damage the wearer takes bites the enemy it last hit")
+	b.bond_target = -1
+	hp = victim.health_milli
+	bsim._blood_bond(b, bsim.fighters[1], 20000)
+	_check(victim.health_milli == hp, "with no one hit yet, nothing bites")
+	# Feast.
+	var fsim := _sim(null, null, 1)
+	_wear(fsim, "chest", &"hakkas_feast_plate")
+	var feaster := fsim.fighters[0]
+	fsim.fighters[1].stats.max_health = 400
+	feaster.barrier_milli = 0
+	fsim._unique_kill(feaster, 0, fsim.fighters[1], 0)
+	_check(feaster.barrier_milli > 0, "a kill feeds the Barrier")
+	# Drumbeat.
+	var dsim := _sim(null, null, 1)
+	_wear(dsim, "pants", &"warchanters_greaves")
+	var d := dsim.fighters[0]
+	d.stamina_milli = 0
+	var plain := _sim(null, null, 1)
+	plain.fighters[0].stamina_milli = 0
+	var ticks := Uniques.value(d.stats, Uniques.DRUMBEAT, 0) * 60 + 5
+	_step(dsim, ticks)
+	_step(plain, ticks)
+	_check(d.stamina_milli > plain.fighters[0].stamina_milli, "the chant beats and gives Stamina back")

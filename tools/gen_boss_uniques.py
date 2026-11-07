@@ -108,6 +108,18 @@ UNIQUES = [
     ("red_maw_gauntlets", "Red Maw Gauntlets", "orc_gorthak", "monk", "data/armor/ascended/ascended_gloves.tres",
      "armor", "line_break", [60, 8, 5], [T, F, F],
      "Line Breaker: your melee hit on a guard breaks it: a block lets %d%% of the hit through, cannot be raised again for %d tenths of a second and gives no counter; a shield wall takes the hit whole. It rests %d seconds."),
+    ("skullbanner_helm", "Skullbanner Helm", "orc_brakka", "barbarian", "data/armor/warlord/horned_helm.tres",
+     "armor", "hold_line", [220, 4, 6], [F, F, T],
+     "Hold the Line: every enemy close round you (within %d px, %d at most) each cuts %d%% of the damage you take. Stand in the crowd."),
+    ("warchanters_greaves", "Warchanter's Greaves", "orc_urzha", "cleric", "data/armor/hierophant/hierophant_pants.tres",
+     "armor", "drumbeat", [5, 250, 40], [F, F, T],
+     "Drumbeat: with an enemy near, the chant beats every %d seconds: you and your allies within %d px recover %d Stamina."),
+    ("cleaver_twins_gauntlets", "Cleaver-Twin's Gauntlets", "orc_gorrek", "gladiator", "data/armor/gladiator/gladiator_manica.tres",
+     "armor", "blood_bond", [30], [T],
+     "Blood Bond: %d%% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved."),
+    ("hakkas_feast_plate", "Hakka's Feast Plate", "orc_hakka", "ranger", "data/armor/poacher/poacher_chest.tres",
+     "armor", "feast", [25, 40], [T, F],
+     "Feast: an enemy you defeat feeds your Barrier with %d%% of its Health, up to %d%% of yours."),
 ]
 
 

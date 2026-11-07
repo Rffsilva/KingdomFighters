@@ -38,6 +38,10 @@ Read from `docs/design/bosses.md`, `tools/gen_goblin_bosses.py`, `gen_skeleton_b
 | 24 | Sir Marrow-and-Wren (Barrowfields field boss) | **Marrow's Plume** | Helm | **Plume.** Each Combo or Unique hit on a different enemy than your last adds a plume worth 4% more damage (5 at most); the same enemy twice drops them. | Gladiator |
 | 25 | Bone Cartographer (Barrowfields field boss) | **Cartographer's Inked Vestments** | Chest | **Ink Burn.** Your Unique sets every enemy within 160 px of the target burning. | Druid |
 | 26 | Gor'Thak, the Red Maw (Open World god) | **Red Maw Gauntlets** | Gloves | **Line Breaker.** Your melee hit on a guard breaks it: a block lets 60% of the hit through, cannot be raised again for 0.8 s and gives no counter; a boss's shield wall takes the hit whole. It rests 5 s. Nothing is moved. | Monk |
+| 27 | Brakka Skullbanner (Bloodfields field boss) | **Skullbanner Helm** | Helm | **Hold the Line.** Every enemy within 220 px of you (4 at most) cuts 6% of the damage you take. | Barbarian |
+| 28 | Urzha Warchanter (Bloodfields field boss) | **Warchanter's Greaves** | Pants | **Drumbeat.** With an enemy near, the chant beats every 5 s: you and allies within 250 px recover 40 Stamina. | Cleric |
+| 29 | Gorrek Cleaver-Twin (Bloodfields field boss) | **Cleaver-Twin's Gauntlets** | Gloves | **Blood Bond.** 30% of the damage you take is dealt, too, to the enemy you last hit. A boss takes it but is never moved. | Gladiator |
+| 30 | Bloodrage Hakka (Bloodfields field boss) | **Hakka's Feast Plate** | Chest | **Feast.** An enemy you defeat feeds your Barrier with 25% of its Health, up to 40% of yours. | Ranger |
 
 ### The overlap, plainly
 
@@ -117,12 +121,12 @@ Every archetype has at least one unique built for it, and all four stats appear 
 
 | Archetype | Uniques | Count |
 |---|---|---|
-| Barbarian (Str) | Ribcage of the Bone King, Bloodaxe | 2 |
+| Barbarian (Str) | Ribcage of the Bone King, Bloodaxe, Skullbanner Helm | 3 |
 | Wizard (Int) | Hexmaster's Focus, Ashen Step Boots, Choirmaster's Mantle | 3 |
-| Ranger (Dex) | Helm of Bombardment, Wyrmwing Mantle | 2 |
-| Cleric (Spirit) | Stoneskin Slab, Seal of Winter | 2 |
+| Ranger (Dex) | Helm of Bombardment, Wyrmwing Mantle, Hakka's Feast Plate | 3 |
+| Cleric (Spirit) | Stoneskin Slab, Seal of Winter, Warchanter's Greaves | 3 |
 | Crusader (Str + Spirit) | Aegis of the Grave Knight, Siegebreaker Greaves, Knell's Tolling Gauntlets | 3 |
-| Gladiator (Str + Dex) | Crown of Nails, Warden's Chainhook, Marrow's Plume | 3 |
+| Gladiator (Str + Dex) | Crown of Nails, Warden's Chainhook, Marrow's Plume, Cleaver-Twin's Gauntlets | 4 |
 | Assassin (Int + Dex) | Bogrot Gauntlets, Bracers of the Ice Troll, Veil of the Hollow Queen | 3 |
 | Scholar (Int + Spirit) | Gloves of the Grasping Dead, Bonecaller's Skullmask | 2 |
 | Druid (Str + Int) | Forgelord's Hammer, Sky-Father's Crown (Aurelion, Open World god, 2026-11-07), Cartographer's Inked Vestments | 3 |

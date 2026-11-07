@@ -1307,7 +1307,9 @@ func _resolve_hits() -> void:
 		if bonus > 0:
 			damage_milli += damage_after_defense_milli(bonus, t)
 		damage_milli = _black_veil(t, f, damage_milli)
+		damage_milli = _hold_line(t, f, damage_milli)
 		var absorbed := _take_damage(t, damage_milli, true)
+		_blood_bond(t, f, damage_milli)
 		_reduce_stagger(f, damage_milli)
 		# Hexed: the damage this fighter deals feeds the Barrier of whoever hexed it.
 		if f.hex_ticks > 0 and f.hex_owner >= 0 and f.hex_owner < fighters.size() and hostile(f, t):
@@ -1396,6 +1398,8 @@ func _resolve_hits() -> void:
 			_skyfall_if_armed(f, r.attacker, t, a)
 			if f.unique_mask & DRAGONKIN_UNIQUES:
 				_dragonkin_uniques(f, r.attacker, t, a)
+		if f.unique_mask & Uniques.bit(Uniques.BLOOD_BOND) and hostile(f, t):
+			f.bond_target = r.target
 		if f.unique_mask & BARROW_UNIQUES and hostile(f, t) and t.health_milli > 0:
 			_barrow_uniques(f, r.attacker, t, a)
 		if f.unique_mask & Uniques.bit(Uniques.COLLECT) and hostile(f, t) and t.health_milli > 0 and not a.is_special:
@@ -1427,6 +1431,11 @@ const BOMB_ACTION: ActionData = preload("res://data/uniques/bombardment_bomb.tre
 ## Wearer `f` (fighter `index`) just defeated `t`: Crown of Nails counts the kill, Helm of
 ## Bombardment leaves a bomb where it fell (`chain` bombs deep).
 func _unique_kill(f: FighterState, index: int, t: FighterState, chain: int) -> void:
+	if f.unique_mask & Uniques.bit(Uniques.FEAST) and f.status != FighterState.Status.KO:
+		# Hakka's Feast: the fallen feeds the wearer's Barrier (up to a share of the wearer's Health).
+		var cap := f.max_health() * 10 * Uniques.value(f.stats, Uniques.FEAST, 1)
+		f.barrier_milli = mini(maxi(cap, f.barrier_milli), f.barrier_milli + t.max_health() * 10 * Uniques.value(f.stats, Uniques.FEAST, 0))
+		events.append({"type": "feast", "attacker": index, "pos": f.pos})
 	if f.unique_mask & Uniques.bit(Uniques.DEATH_KNELL):
 		_death_knell(f, t)
 	if f.unique_mask & Uniques.bit(Uniques.PLAGUE) and _poison_left > 0:
@@ -1588,6 +1597,63 @@ func _dragonkin_uniques(f: FighterState, index: int, t: FighterState, a: ActionD
 			_take_damage(t, after_defense_milli(hit_damage_milli(f, a, true) * Uniques.value(f.stats, Uniques.RIME, 0) / 100, t))
 		else:
 			apply_status(t, SLOWED)
+
+
+## Brakka's Hold the Line: every enemy within `value 0` px of the wearer (`value 1` at most) cuts `value 2` percent of
+## the damage of a hostile hit on the wearer.
+func _hold_line(t: FighterState, f: FighterState, damage_milli: int) -> int:
+	if not (t.unique_mask & Uniques.bit(Uniques.HOLD_LINE)) or not hostile(f, t):
+		return damage_milli
+	var reach := Uniques.value(t.stats, Uniques.HOLD_LINE, 0) * UNITS_PER_PX
+	var near := 0
+	for e in fighters:
+		if e == t or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(t, e):
+			continue
+		var d := e.pos - t.pos
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			near += 1
+	near = mini(near, Uniques.value(t.stats, Uniques.HOLD_LINE, 1))
+	return damage_milli * (100 - near * Uniques.value(t.stats, Uniques.HOLD_LINE, 2)) / 100
+
+
+## Gorrek's Blood Bond: `value 0` percent of the damage the wearer takes from a hostile hit is dealt to the enemy the
+## wearer last hit (a boss takes it, nobody is moved).
+func _blood_bond(t: FighterState, f: FighterState, damage_milli: int) -> void:
+	if not (t.unique_mask & Uniques.bit(Uniques.BLOOD_BOND)) or not hostile(f, t) or t.bond_target < 0 or t.bond_target >= fighters.size():
+		return
+	var e := fighters[t.bond_target]
+	if e == t or e.lies_dead() or e.status == FighterState.Status.KO or not hostile(t, e):
+		return
+	_take_damage(e, after_defense_milli(damage_milli * Uniques.value(t.stats, Uniques.BLOOD_BOND, 0) / 100, e))
+	events.append({"type": "blood_bond", "attacker": fighters.find(t), "target": t.bond_target, "pos": e.pos})
+	_check_ko(e, t.bond_target)
+
+
+## Urzha's Drumbeat: while an enemy is within 600 px, every `value 0` seconds the chant beats and the wearer and
+## the allies within `value 1` px recover `value 2` Stamina.
+func _drumbeat(f: FighterState, index: int) -> void:
+	var near := false
+	for e in fighters:
+		if not e.lies_dead() and e.status != FighterState.Status.KO and hostile(f, e):
+			var d := e.pos - f.pos
+			if d.x * d.x + d.y * d.y <= 600 * UNITS_PER_PX * 600 * UNITS_PER_PX:
+				near = true
+				break
+	if not near:
+		f.chant_ticks = 0
+		return
+	f.chant_ticks += 1
+	if f.chant_ticks < Uniques.value(f.stats, Uniques.DRUMBEAT, 0) * TICKS_PER_SECOND:
+		return
+	f.chant_ticks = 0
+	var reach := Uniques.value(f.stats, Uniques.DRUMBEAT, 1) * UNITS_PER_PX
+	for ally in fighters:
+		if ally.lies_dead() or ally.status == FighterState.Status.KO or ally.stats.team != f.stats.team:
+			continue
+		var d := ally.pos - f.pos
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			ally.stamina_milli = mini(ally.max_stamina() * 1000, ally.stamina_milli + Uniques.value(f.stats, Uniques.DRUMBEAT, 2) * 1000)
+	events.append({"type": "drumbeat", "attacker": index, "pos": f.pos, "radius": Uniques.value(f.stats, Uniques.DRUMBEAT, 1)})
 
 
 ## Morwen's Black Veil: the first hostile hit on the wearer once the veil is up has `value 0` percent of its damage
@@ -1942,6 +2008,8 @@ func _apply_uniques() -> void:
 
 		if f.breaker_rest_ticks > 0:
 			f.breaker_rest_ticks -= 1
+		if f.unique_mask & Uniques.bit(Uniques.DRUMBEAT) and f.status != FighterState.Status.KO and not f.lies_dead():
+			_drumbeat(f, fighters.find(f))
 		if f.unique_mask & Uniques.bit(Uniques.STAND_GROUND):
 			f.still_ticks = mini(f.still_ticks + 1, 6000) if f.status == FighterState.Status.FREE and f.pos == f.still_pos else 0
 			f.still_pos = f.pos
