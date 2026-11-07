@@ -154,7 +154,7 @@ Per [dependency-map.md](../dependency-map.md) (re-read at build time): the `open
 
 ## 9. Build order (if approved)
 
-Each stage is a playable PR. The field bosses and gods are content stages on top (7 below).
+Each stage is a playable PR. (2026-11-07: the orcs' region, field bosses and god are built, see [orc-lands.md](orc-lands.md); the shared plumbing is `GodFight`, `WorldRun.ALL` and `WorldRegion.boss_script`, and the skill `create-world-region` is the checklist for each next race.) The field bosses and gods are content stages on top (7 below).
 
 1. **Zone slice (solo, Crypt lands only):** `WorldRegion`, `WorldGenerator`, a `world.gd` scene on the dungeon's live floor, outpost, 4 camps, proximity spawn and despawn, camp chests, the gate opening it. Tests: `tests/test_world_generator.gd` (same seed same map, every POI reachable, no camp inside a wall), `tests/test_world_run.gd`.
 2. Landmarks, patrols, Race Fighter camps, wandering event, bounties.

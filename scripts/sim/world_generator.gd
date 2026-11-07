@@ -14,6 +14,12 @@ const PACKS := {
 	&"smithy": {&"grunt": 4, &"champion": 2},
 	&"bomb_shed": {&"grunt": 5, &"champion": 1, &"elite": 1},
 	&"pig_pen": {&"grunt": 4, &"champion": 1},
+	# The orcs' camps (Warcamp marches).
+	&"warband": {&"grunt": 5, &"champion": 2},
+	&"blood_pit": {&"grunt": 5, &"champion": 2},
+	&"war_forge": {&"grunt": 4, &"champion": 2, &"elite": 1},
+	&"drum_hall": {&"grunt": 5, &"champion": 1, &"elite": 1},
+	&"wolf_pen": {&"grunt": 4, &"champion": 2},
 }
 ## How many of a camp's or a patrol's Grunts carry the race's bow (Ricardo 2026-11-06: a single archer per pack, so the
 ## arrows' poise never stacks into a stagger lock). The Grunt that carries it is the second of the pack.
@@ -295,6 +301,11 @@ const CAMP_DECOR := {
 	&"smithy": [[&"anvil", Vector2i(0, 0)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-90, 50)], [&"banner", Vector2i(-150, -90)]],
 	&"bomb_shed": [[&"bomb_crate", Vector2i(0, 0)], [&"tent", Vector2i(-150, -110)], [&"bomb_crate", Vector2i(120, 60)], [&"fire", Vector2i(-50, 90)]],
 	&"pig_pen": [[&"pen", Vector2i(0, 0)], [&"tent", Vector2i(160, -110)], [&"banner", Vector2i(-150, -90)], [&"fire", Vector2i(-80, 80)]],
+	&"warband": [[&"banner", Vector2i(0, 0)], [&"tent", Vector2i(-160, -100)], [&"tent", Vector2i(160, -100)], [&"fire", Vector2i(0, 80)]],
+	&"blood_pit": [[&"pen", Vector2i(0, 0)], [&"banner", Vector2i(-150, -90)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(70, 90)]],
+	&"war_forge": [[&"anvil", Vector2i(0, 0)], [&"fire", Vector2i(-100, 40)], [&"tent", Vector2i(150, -110)], [&"rack", Vector2i(-150, -90)]],
+	&"drum_hall": [[&"barrel", Vector2i(0, 0)], [&"barrel", Vector2i(60, 40)], [&"tent", Vector2i(-160, -100)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(-60, 80)]],
+	&"wolf_pen": [[&"pen", Vector2i(0, 0)], [&"rack", Vector2i(150, -90)], [&"tent", Vector2i(-160, -100)], [&"fire", Vector2i(80, 80)]],
 }
 
 

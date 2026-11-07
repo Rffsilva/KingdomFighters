@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"urzha_medium"
+display_name = "Beat Sweep"
+kind = 0
+startup = 34
+active = 5
+recovery = 38
+stamina_cost = 0
+damage_percent = 120
+hitstun = 56
+blockstun = 14
+poise = 1
+hitstop = 14
+reach = 150
+half_width = 70
+push_distance = 30
+push_frames = 8
+telegraphed = true

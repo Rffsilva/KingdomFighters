@@ -240,10 +240,18 @@ func _read_events(list: Array = runner.events) -> void:
 					spots.append(Vector2(sim.fighters[s].pos / CombatSim.UNITS_PER_PX))
 				alive.camp_woke(e.camp, spots)
 				SoundPlayer.sfx(&"jingle_fight")
+				var camp_track: StringName = map.region.boss_music.get(map.camps[e.camp].get("boss", &""), &"")
+				if camp_track != &"":
+					SoundPlayer.music(camp_track)
 				_say("%s wakes" % _camp_name(map.camps[e.camp]))
 				_boss_music(map.camps[e.camp])
-			"camp_cleared":
-				SoundPlayer.sfx(&"jingle_round_win")
+			"camp_cleared", "camp_reset":
+				if e.type == "camp_cleared":
+					SoundPlayer.sfx(&"jingle_round_win")
+				if map.camps[e.camp].has("boss") and not map.arena:
+					SoundPlayer.music(run.region.music)
+				if e.type == "camp_reset":
+					continue
 				var chest_tip := Tips.take(&"world_chest")
 				_say("Camp cleared. Its chest is ready." if chest_tip == "" else chest_tip)
 			"boss_beaten":
@@ -280,6 +288,8 @@ func _read_events(list: Array = runner.events) -> void:
 			"phase_start":
 				SoundPlayer.sfx(&"jingle_fight")
 				_say(map.region.god.phase_lines[e.phase - 1])
+				if map.region.god.phase_music.size() >= e.phase:
+					SoundPlayer.music(map.region.god.phase_music[e.phase - 1])
 			"checkpoint":
 				_say("The whole party fell. Phase %d starts again. Retries left: %d." % [e.phase, e.retries])
 			"cart_eaten":
@@ -317,7 +327,9 @@ func _say(text: String) -> void:
 	message_ticks = MESSAGE_TICKS
 
 
-static func _purpose_name(purpose: StringName) -> String:
+func _purpose_name(purpose: StringName) -> String:
+	if map.region.purpose_names.has(purpose):
+		return map.region.purpose_names[purpose]
 	return {&"cook": "The cook", &"gambling": "The gambling den", &"smithy": "The scrap smithy",
 		&"bomb_shed": "The bomb shed", &"pig_pen": "The pig pen"}.get(purpose, "A")
 

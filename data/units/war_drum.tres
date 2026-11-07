@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/bonecaller_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/bonecaller_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/bonecaller_harness.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/bonecaller_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/urzha/drumsticks.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/bosses/urzha/still_ai.tres" id="7_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"war_drum"
+display_name = "War Drum"
+category = 0
+description = "One of Urzha's drums. Three hits break it; stand beside one when the chant ends."
+health_percent = 800
+size_percent = 80
+damage_percent = 0
+speed_percent = 1
+rank = 0
+potion_drop_percent = 0
+allow_medium = false
+allow_heavy = false
+can_block = false
+can_dodge = false
+uses_skills = false
+has_mana = false
+has_super_gauge = false
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+ai = ExtResource("7_r")

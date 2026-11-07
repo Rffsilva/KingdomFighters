@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/unit_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/armor/bosses/siegebreaker_helm.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/siegebreaker_gauntlets.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/siegebreaker_harness.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/armor/bosses/siegebreaker_greaves.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/bosses/brakka/pole.tres" id="6_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/brakka/rally_cry.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/brakka/standard_stomp.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/brakka/ai.tres" id="10_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="11_r"]
+[ext_resource type="Resource" path="res://data/bosses/brakka/phase_1.tres" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/brakka/phase_2.tres" id="13_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"orc_brakka"
+display_name = "Brakka Skullbanner"
+category = 2
+description = "A one-eyed orc who carries the war banner of a dead tribe. The banner rallies every orc that stands near it: stand at its post for three seconds and it falls."
+health_percent = 900
+damage_percent = 100
+speed_percent = 80
+size_percent = 165
+allow_medium = true
+allow_heavy = true
+can_block = false
+can_dodge = false
+uses_skills = true
+has_mana = false
+has_super_gauge = false
+potion_drop_percent = 100
+rank = 3
+helm = ExtResource("2_r")
+gloves = ExtResource("3_r")
+chest = ExtResource("4_r")
+pants = ExtResource("5_r")
+weapon = ExtResource("6_r")
+specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r")])
+ai = ExtResource("10_r")
+phases = Array[ExtResource("11_r")]([ExtResource("12_r"), ExtResource("13_r")])

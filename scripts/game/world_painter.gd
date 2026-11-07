@@ -64,6 +64,7 @@ var runner: WorldRunner
 var alive: RefCounted
 ## Landmarks and camps the party has seen (the minimap shows them).
 var tick_now := 0
+var orcs := OrcYards.new(self)
 
 
 func _init(world: WorldMap, arena_view: ArenaView, game_sim: CombatSim, world_runner: WorldRunner) -> void:
@@ -721,7 +722,8 @@ func _spring_rock(canvas: CanvasItem, s: Vector2, k: int, back: bool) -> void:
 func _flame_color(boss: StringName) -> Color:
 	return c({&"snaggle": &"flame_red", &"fenwick": &"flame_orange", &"gutrot": &"flame_green",
 		&"mazka": &"flame_blue", &"cinderwick": &"flame_red", &"brimstone": &"flame_orange",
-		&"magistrate": &"flame_green", &"axel": &"flame_blue"}.get(boss, &"fire"))
+		&"magistrate": &"flame_green", &"axel": &"flame_blue", &"brakka": &"flame_orange", &"urzha": &"flame_blue",
+		&"gorrek": &"flame_green", &"hakka": &"flame_red"}.get(boss, &"fire"))
 
 
 ## A brazier at the outpost: cold iron until its boss falls, then a flame in the boss's color.
@@ -772,6 +774,12 @@ func _draw_yards(canvas: CanvasItem) -> void:
 		if field is MorwenFight:
 			BarrowPainter.god_ground(self, canvas, field, sim)
 			continue
+		if field is GorthakFight:
+			orcs.god_floor(canvas, field, sim)
+			continue
+		if field is OrcBoss:
+			orcs.yard_floor(canvas, field, camp)
+			continue
 		canvas.draw_set_transform(s, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, float(camp.radius), 0.0, TAU, 48, Color(c(&"ink"), 0.35), 4.0)
 		canvas.draw_set_transform(Vector2.ZERO)
@@ -819,6 +827,12 @@ func _draw_yard_air(canvas: CanvasItem, k: int) -> void:
 		return
 	if field is MorwenFight:
 		BarrowPainter.god_air(self, canvas, field, sim)
+		return
+	if field is GorthakFight:
+		orcs.god_air(canvas, field)
+		return
+	if field is OrcBoss:
+		orcs.yard_air(canvas, field)
 		return
 	if field.id == &"snaggle" and field.phase == &"burrowed":
 		var s := at(Vector2(field.hump))

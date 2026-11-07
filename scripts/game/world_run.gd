@@ -14,6 +14,8 @@ const ALL: Array[WorldRegion] = [
 	preload("res://data/world/regions/hollow_arena.tres"),
 	preload("res://data/world/regions/ember_marches.tres"),
 	preload("res://data/world/regions/ember_arena.tres"),
+	preload("res://data/world/regions/warcamp.tres"),
+	preload("res://data/world/regions/warcamp_arena.tres"),
 ]
 ## The zones in ALL (the regions without a god): the first is the Scrapmoor.
 static var REGIONS: Array[WorldRegion] = _zones()
@@ -45,7 +47,7 @@ static func _zones() -> Array[WorldRegion]:
 static func zone_for(level: int) -> WorldRegion:
 	var pick: WorldRegion = REGIONS[0]
 	for r in REGIONS:
-		if r.levels.x <= level:
+		if r.levels.x <= level and r.levels.x >= pick.levels.x:
 			pick = r
 	return pick
 

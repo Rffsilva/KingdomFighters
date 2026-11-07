@@ -322,8 +322,11 @@ func _count_kills() -> void:
 		var f := sim.fighters[slot]
 		if f.status != FighterState.Status.KO or f.is_bones() or _counted.has(slot):
 			continue
-		_counted[slot] = true
 		var r: Dictionary = recipes[slot]
+		if int(r.camp) >= 0 and _held(int(r.camp), slot):
+			# A boss whose fall is not final yet (Gorrek and his twin): counted when the yard says so.
+			continue
+		_counted[slot] = true
 		if HELPERS.has(r.rank) or map.region.helper_units.has(r.rank):
 			continue
 		kills += 1
@@ -345,7 +348,7 @@ func _check_cleared(k: int) -> void:
 	var camp: Dictionary = map.camps[k]
 	if camp.has("boss"):
 		# A boss yard is won when the boss falls; whatever it called goes down with it.
-		if _alive(run.slots[0]):
+		if _alive(run.slots[0]) or (run.field != null and not run.field.yard_won()):
 			return
 		for s in run.slots:
 			if _alive(s):
@@ -484,12 +487,30 @@ func _check_patrol_cleared(k: int) -> void:
 	events.append({"type": "patrol_cleared", "patrol": k})
 
 
-## A helper of camp `k`'s boss (a piglet, a ritual fire) comes into the yard at pixel `at`. Returns its slot.
-func add_minion(k: int, unit_id: StringName, at: Vector2i) -> int:
+## Whether camp `k`'s boss holds the fall of `slot` back (its controller says so).
+func _held(k: int, slot: int) -> bool:
+	var field = camps[k].field
+	return field != null and field.holds(slot)
+
+
+## Slot `slot`, a fallen boss or helper, gets up again at `percent` of its Health where it lies.
+func revive(slot: int, percent: int) -> void:
+	var f := sim.fighters[slot]
+	var at: Vector2i = f.pos / CombatSim.UNITS_PER_PX
+	sim.replace_fighter(slot, stats_for(recipes[slot]), at, f.facing)
+	var made := sim.fighters[slot]
+	made.dormant = false
+	made.health_milli = made.max_health() * 10 * percent
+	_counted.erase(slot)
+
+
+## A helper of camp `k`'s boss (a piglet, a ritual fire) comes into the yard at pixel `at`. Returns its slot. `as_rank`
+## sets its level (a twin is as strong as a boss).
+func add_minion(k: int, unit_id: StringName, at: Vector2i, as_rank := &"grunt") -> int:
 	if _restoring:
 		return -1
 	var run: Dictionary = camps[k]
-	var recipe := {"camp": k, "rank": unit_id, "level": _level_of(&"grunt"), "fighter": &"", "tile": Vector2i.ZERO,
+	var recipe := {"camp": k, "rank": unit_id, "level": _level_of(as_rank), "fighter": &"", "tile": Vector2i.ZERO,
 		"party": map.party_size, "pos": at, "unit": &""}
 	var boss_at: Vector2i = sim.fighters[run.slots[0]].pos / CombatSim.UNITS_PER_PX
 	var toward := boss_at - at

@@ -113,6 +113,12 @@ MAP = {
     "axel_light": "boss_jab", "axel_medium": "boss_spin", "axel_heavy": "boss_smash",
     "sparks": "boss_stomp", "slag_lob": "boss_lob",
     "zul_light": "boss_jab", "zul_medium": "boss_sweep", "zul_heavy": "boss_pound", "crown_fire": "boss_cast",
+    # The Bloodfields: the four orc yard bosses and Gor'Thak (no two move alike: a banner, a drum, twin blades, a berserker, a god)
+    "brakka_light": "boss_jab", "brakka_medium": "boss_sweep", "brakka_heavy": "boss_smash", "rally_cry": "boss_roar", "standard_stomp": "boss_stomp",
+    "urzha_light": "boss_drum", "urzha_medium": "boss_sweep", "urzha_heavy": "boss_smash", "skull_bolt": "boss_cast", "drum_beat": "boss_drum",
+    "gorrek_light": "boss_jab", "gorrek_medium": "boss_spin", "gorrek_heavy": "boss_smash", "bladestorm": "boss_spin",
+    "hakka_light": "boss_sweep", "hakka_medium": "boss_spin", "hakka_heavy": "boss_leap", "axe_toss": "boss_hurl",
+    "gorthak_light": "boss_jab", "gorthak_medium": "boss_sweep", "gorthak_heavy": "boss_pound", "bloodfire": "boss_breath", "maw_roar": "boss_roar",
 }
 
 
