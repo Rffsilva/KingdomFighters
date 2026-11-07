@@ -110,6 +110,8 @@ extends Resource
 @export var walk_bob := 3.0
 ## How far the arms swing forward and back while walking (pose units).
 @export var walk_arm_swing := 0.5
+## How much broader a soldier is drawn by rank (Grunt, Champion, Elite): view only, the sim's size is unchanged.
+@export var rank_width: Array[float] = [1.0, 1.07, 1.16]
 ## Idle breathing: how far the head rises (px) and how fast (radians per tick).
 @export var breathe_amount := 0.8
 @export var breathe_speed := 0.07

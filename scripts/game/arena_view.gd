@@ -335,6 +335,20 @@ var _painter := CharacterPainter.new(RIG)
 var _painters := {}
 ## Per fighter: {"pos": last position, "ticks": ticks spent walking}.
 var _walking := {}
+## Race motes (dust at footfalls, embers, bone dust, breath), view only: RaceLook's effect fields.
+var _race_motes: Array[Dictionary] = []
+## Races' looks, for their effects.
+const RACE_LOOKS: RaceLooks = preload("res://art/style/races.tres")
+## How long a mote lives (ticks), and at most how many at once.
+const RACE_MOTE_LIFE := {&"dust": 26, &"embers": 50, &"bone_dust": 34, &"breath": 40}
+const RACE_MOTE_CAP := 260
+## Ticks between a demon's embers, and between a dragonkin's breaths.
+const RACE_EMBER_EVERY := 5
+const RACE_BREATH_EVERY := 110
+## A footfall shakes the screen only near the player (px).
+const RACE_SHAKE_RANGE_PX := 420.0
+## A rattling race's shiver: the same beat as CharacterPainter.RACE_RATTLE_EVERY.
+const RACE_RATTLE_EVERY := 90
 ## Per fighter: ticks it has lain dead (view only; the body fades after).
 var _dead_ticks := {}
 ## An enemy's body lies this long after its fall, then fades over the next ticks.
@@ -521,6 +535,9 @@ func on_step(events: Array[Dictionary]) -> void:
 	_sky_strikes = _sky_strikes.filter(func(st): return st.age < SKY_STRIKE_LIFE)
 	if _glow:
 		_glow.step()
+	for m in _race_motes:
+		m.age += 1
+	_race_motes = _race_motes.filter(func(m): return m.age < RACE_MOTE_LIFE[m.kind])
 	for im in _impacts:
 		im.age += 1
 	_impacts = _impacts.filter(func(im): return im.age < IMPACT_LIFE)
@@ -562,6 +579,7 @@ func on_step(events: Array[Dictionary]) -> void:
 		w.ticks = w.ticks + 1 if walking else 0
 		w.pos = f.pos
 		_walking[i] = w
+	_race_effects()
 	for i in sim.fighters.size():
 		if sim.fighters[i].lies_dead():
 			_dead_ticks[i] = _dead_ticks.get(i, 0) + 1
@@ -691,6 +709,89 @@ func _boss_strikes() -> void:
 				_shake(_painter.rig.boss_slam_shake_share)
 
 
+## The races' own effects this tick (art only, RaceLook): dust at each footfall
+## (and a small shake near the player for the heavy ones), a demon's embers, a
+## skeleton's bone dust when it rattles, a dragonkin's breath. Off with Reduced effects.
+func _race_effects() -> void:
+	if ViewSettings.reduced_effects_on():
+		return
+	var foot_every := RIG.walk_frame_ticks * 2
+	for i in sim.fighters.size():
+		var f := sim.fighters[i]
+		if f.status == FighterState.Status.KO or f.dormant:
+			continue
+		var look := RACE_LOOKS.look_of(f.stats.race)
+		if look == null:
+			continue
+		var size := clampf(f.stats.size_percent() / 100.0, 0.7, 2.0)
+		var walk_ticks: int = _walking.get(i, {}).get("ticks", 0)
+		var footfall := walk_ticks > 0 and walk_ticks % foot_every == 0
+		if footfall and look.footfall_dust > 0.0:
+			_add_mote(&"dust", f.pos, i, look.footfall_dust * size, STYLE.stone_light)
+			if look.footfall_shake > 0.0 and hud_fighter >= 0 and hud_fighter < sim.fighters.size() and hud_fighter != i \
+					and ViewSettings.shake_enabled():
+				var d := (sim.fighters[hud_fighter].pos - f.pos).length() / CombatSim.UNITS_PER_PX
+				if d < RACE_SHAKE_RANGE_PX and look.footfall_shake >= _shake_pixels * float(_shake_ticks) / SHAKE_TICKS:
+					_shake_pixels = look.footfall_shake
+					_shake_ticks = SHAKE_TICKS / 2
+		match look.motes:
+			"embers":
+				if (sim.tick + i) % RACE_EMBER_EVERY == 0:
+					_add_mote(&"embers", f.pos, i, size, look.mote_color)
+			"bone_dust":
+				var rattle := f.status == FighterState.Status.FREE and walk_ticks == 0 and sim.tick % RACE_RATTLE_EVERY == 0
+				if rattle or footfall:
+					_add_mote(&"bone_dust", f.pos, i, size, look.mote_color)
+			"breath":
+				if (sim.tick + i * 37) % RACE_BREATH_EVERY == 0:
+					var m := _add_mote(&"breath", f.pos, i, size, look.mote_color)
+					m["facing"] = f.facing
+
+
+func _add_mote(kind: StringName, pos: Vector2i, who: int, size: float, color: Color) -> Dictionary:
+	var m := {"kind": kind, "pos": pos, "age": 0, "seed": sim.tick * 7 + who * 13, "size": size, "color": color}
+	if _race_motes.size() < RACE_MOTE_CAP:
+		_race_motes.append(m)
+	return m
+
+
+func _draw_race_motes() -> void:
+	var head := _painter.head_top()
+	for m in _race_motes:
+		var ground := to_screen(m.pos)
+		var t := float(m.age) / float(RACE_MOTE_LIFE[m.kind])
+		var fade := 1.0 - t
+		var seed: int = m.seed
+		var size: float = m.size
+		var color: Color = m.color
+		match m.kind:
+			&"dust":
+				# Two or three soft puffs rolling out from the feet.
+				for k in 3:
+					var side := -1.0 if k == 0 else (1.0 if k == 1 else 0.0)
+					var at := ground + Vector2(side * (8.0 + 22.0 * t) * size, -3.0 - 6.0 * t)
+					_facet(at, (5.0 + 9.0 * t) * size, Color(color, 0.45 * fade * fade))
+			&"embers":
+				# A spark rising from the body, drifting and fading.
+				var x := (_hash(seed, 3) - 0.5) * 30.0 * size + sin(m.age * 0.2 + seed) * 4.0
+				var at := ground + Vector2(x, -head * (0.3 + 0.5 * _hash(seed, 5)) * size - 40.0 * t)
+				_facet(at, 2.5 * (1.0 - 0.5 * t), Color(color, fade))
+				_facet(at, 5.0 * (1.0 - 0.5 * t), Color(color, 0.25 * fade))
+			&"bone_dust":
+				# Pale chips falling from the bones, and a faint puff at the feet.
+				for k in 4:
+					var x := (_hash(seed, k) - 0.5) * 36.0 * size
+					var at := ground + Vector2(x, -head * 0.6 * size * (1.0 - t) - 2.0)
+					_facet(at, 1.8, Color(color, 0.9 * fade))
+				_facet(ground + Vector2(0, -2), (6.0 + 10.0 * t) * size, Color(color, 0.18 * fade))
+			&"breath":
+				# A pale puff from the head drifting the way it faces.
+				var dir := Vector2(Facing.VECTORS[m.get("facing", 2)]) / Facing.SCALE
+				var at := ground + Vector2(0, -head * 0.88 * size) + Vector2(dir.x, dir.y * Y_SCALE) * (12.0 + 26.0 * t) * size \
+					+ Vector2(0, -8.0 * t)
+				_facet(at, (3.0 + 8.0 * t) * size, Color(color, 0.4 * fade))
+
+
 ## Shakes the screen for a hit that took `share` percent of a fighter's Health.
 func _shake(share: int) -> void:
 	if share < SHAKE_MIN_HEALTH_PERCENT or not ViewSettings.shake_enabled():
@@ -777,6 +878,7 @@ func _draw() -> void:
 	_draw_bursts()
 	_draw_heal_waves()
 	_draw_sky_strikes()
+	_draw_race_motes()
 	_draw_impacts()
 	_draw_perfect_parries()
 	_draw_sparks()
@@ -1058,6 +1160,14 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	elif f.stats.unit != null and f.stats.unit.rank >= 1 and f.status != FighterState.Status.KO \
 			and f.stats.unit.category == UnitData.Category.SOLDIER:
 		_draw_rank_mark(f, feet)
+	var race_look := RACE_LOOKS.look_of(f.stats.race)
+	if race_look and race_look.heat_glow > 0.0 and f.status != FighterState.Status.KO \
+			and not ViewSettings.reduced_effects_on():
+		# A demon's heat on the floor, flickering.
+		var flick := 0.8 + 0.2 * sin(sim.tick * 0.23 + i)
+		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+		_floor_wash(ring * 1.5, Color(race_look.mote_color, race_look.heat_glow * flick * fade))
+		draw_set_transform(Vector2.ZERO)
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
