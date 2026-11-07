@@ -141,6 +141,9 @@ var leave_text := "Back to Kingdom"
 ## Whether the game pauses while the menu is open (Online mode's room can't).
 var pause_in_menu := true
 var _use_cooldown := 0
+## False until Interact has been seen released since the scene began: a press that was still held when this
+## scene opened (the Open World's "leave", landing on the gate) must not use what the character stands on.
+var _use_armed := false
 var _overlay := Node2D.new()
 var _font: Font
 var _title_font: Font
@@ -413,6 +416,10 @@ func _physics_process(_delta: float) -> void:
 	painter.watching = true
 	touch.interact_name = "" if spot.is_empty() or _menu_up() else "Use"
 	var use: bool = state.interact.pressed
+	if not use:
+		_use_armed = true
+	elif not _use_armed:
+		use = false
 	if _use_cooldown > 0:
 		_use_cooldown -= 1
 	elif not spot.is_empty() and use and not _menu_up():
