@@ -11,13 +11,16 @@ Read [art-bible](../art-bible/SKILL.md) first (rules, levers). Monsters are draw
 | What | Where |
 |---|---|
 | How a race moves: walk bob (heavy or gliding), breathing depth and speed, lean into blows, wind-up lean and crouch (`windup_scale`, `RACE_WINDUP_CROUCH` px per point over 1), the step into a blow (`step_scale`), posture (`hunch`, negative is upright), `skitter` while walking, an idle `rattle` | `RaceLook` fields in `art/style/races.tres` (`scripts/game/race_look.gd`), read in `CharacterPainter._animate` |
+| Body language: arm carriage at rest (`rest_arms`, added to the guard pose: x forward, y out, z up), arm swing while walking (`arm_swing_scale`), the arms' wind-up pushed further in SF only (`windup_arm_scale`) | `RaceLook` in `races.tres`, read in `CharacterPainter._animate` |
+| Race effects, view only and off with Reduced effects: footfall dust (`footfall_dust`), a small shake near the player (`footfall_shake`), motes (`motes`: embers, bone_dust, breath; `mote_color`), floor heat (`heat_glow`) | `ArenaView._race_effects` / `_draw_race_motes`, `RACE_MOTE_*` |
+| Rank silhouette: soldiers are drawn broader by rank | `SpriteRig.rank_width` (Grunt, Champion, Elite), view only |
 | Rank at a glance: a bone ring for a Champion, a gold doubled ring with spikes and a faint wash for an Elite, outside the red enemy ring and never red (view only) | `ArenaView._draw_rank_mark`, `RANK_MARK_*` |
 | Boss crown mark | `ArenaView._draw_boss_mark` (bosses only, not this skill) |
 | Race bodies, heads, soldier armor, weapons | `tools/lowpoly/race_bodies.py`, `race_heads.py`, `race_soldier_armor.py`, `race_weapons.py` (then `python3 tools/gen_lowpoly_art.py <race>`) |
 | Size | `RaceData.size_percent` (sim: scales reach, so a size change is a design call, ask Ricardo) |
 
-## Current motion by race (2026-11-07, second pass)
-goblin hunched and skittering, quick breath; skeleton stiff, shivers now and then (`rattle`), short steps; orc heavy and hunched, deep breath; troll stomps (bob x2.3, breath x3.5 slow, wind-up x2.2, lunge x1.6); demon glides upright (hunch -2.5); dragonkin slow and weighty.
+## Current motion by race (2026-11-07, third pass adds body language and effects)
+goblin hunched and skittering, quick breath; skeleton stiff, shivers now and then (`rattle`), short steps; orc heavy and hunched, deep breath; troll stomps (bob x2.3, breath x3.5 slow, wind-up x2.2, lunge x1.6); demon glides upright (hunch -2.5); dragonkin slow and weighty. Third pass: trolls hang their arms low and wide, kick up dust and shake the screen a little; orcs carry wide and stomp; goblins reach forward and swing their arms; skeletons hold stiff and shed bone dust; demons spread their arms, shed embers and heat the floor; dragonkin puff breath.
 
 **Scale lesson (2026-11-07):** the first pass used multipliers of 1.1 to 1.8 and Ricardo could not see a difference in the pictures. A body is about 100 px tall: a change under about 4 px does not read. Use numbers on the bosses' scale (`SpriteRig.boss_*`: breathe x5, bob x2.2) and judge it in the `monsters` video, not in strips.
 
@@ -25,7 +28,7 @@ goblin hunched and skittering, quick breath; skeleton stiff, shivers now and the
 
 ## Adding a race or changing motion
 1. Give the race a `RaceLook` in `art/style/races.tres` with all motion fields (defaults 1 and 0 are the human's motion).
-2. Keep `windup_scale` at 1 or more: the wind-up cue is for the player to read a soldier's blow. Animation must never change frame data (SF/AF/RF come from the action).
+2. Every race needs something of its own beyond color (a carriage, an effect or both: the test checks). Keep `windup_scale` at 1 or more: the wind-up cue is for the player to read a soldier's blow. Animation must never change frame data (SF/AF/RF come from the action).
 3. `tests/test_race_motion.gd`, `tests/test_animation_hitbox.gd` (any motion change), `tests/test_races.gd`.
 4. Shoot: `python3 tools/look_book.py shoot <dir> --group monsters` (stills, rank marks) and the `monsters` clip: `python3 tools/look_video.py record <dir> --only monsters` (a Champion of each race on Full AI in the Training Room), before and after, then `look_video.py compare`. For a quick before, strip the motion lines from `races.tres`, record, and restore it.
 5. Check bosses of the race (they share the RaceLook): a boss's own epic motion lives in the boss thread's rig work; keep to shared numbers.
@@ -35,4 +38,4 @@ goblin hunched and skittering, quick breath; skeleton stiff, shivers now and the
 - Are ranks readable without their size (rank mark, helm, plate)?
 - Does a soldier telegraph a blow (lean back and dip in SF)?
 - Are the biggest races and their weapons still on screen in a room?
-Known open (2026-11-07): troll weapons are huge in rooms (race size 140%, a design number); models of ranks are still the same body at different size (a body pass would go through `race_bodies.py`); the skeleton Grunt shows no bones.
+Known open (2026-11-07): troll weapons are huge in rooms (race size 140%, a design number); models of ranks are still the same body at different size (a body pass would go through `race_bodies.py`); the skeleton Grunt shows no bones; rank bodies are wider, not a different model.

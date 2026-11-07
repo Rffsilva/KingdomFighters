@@ -543,6 +543,16 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var active := p == FighterState.Phase.ACTIVE
 
 	var targets := {LEFT: _pose(f, LEFT), RIGHT: _pose(f, RIGHT)}
+	var race_arms := RACE_LOOKS.look_of(f.stats.race)
+	if race_arms:
+		# The race's body language: its arm carriage at rest, and a wind-up pushed further.
+		if f.status == FighterState.Status.FREE:
+			for side in targets:
+				targets[side] += race_arms.rest_arms
+		elif p == FighterState.Phase.STARTUP and race_arms.windup_arm_scale != 1.0 \
+				and not f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+			for side in targets:
+				targets[side] = GUARD + (targets[side] - GUARD) * race_arms.windup_arm_scale
 	# A rest hold applies while free (idle and walking): its weight eases in
 	# and out with the pose, and the aim sways with the stride.
 	var hold_now := _hold_for(f)
@@ -556,7 +566,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		wrist = motion.wrist
 	if f.status == FighterState.Status.FREE and walk_ticks > 0:
 		# Arms swing opposite each other while walking.
-		var swing := sin(PI * (walk_ticks + rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)) * rig.walk_arm_swing
+		var swing := sin(PI * (walk_ticks + rig.walk_frame_ticks * 0.5) / (2.0 * rig.walk_frame_ticks)) * rig.walk_arm_swing \
+			* (race_arms.arm_swing_scale if race_arms else 1.0)
 		targets[LEFT] += Vector3(swing, 0, 0)
 		targets[RIGHT] -= Vector3(swing, 0, 0)
 		sway = swing / maxf(rig.walk_arm_swing, 0.001) * float(hold_now.get("sway", rig.rest_sway))
@@ -646,6 +657,11 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		squash = rig.dodge_squash
 	elif active and f.action_tick - f.action.startup < rig.stretch_ticks:
 		squash = Vector2(1.0 - rig.attack_stretch, 1.0 + rig.attack_stretch)
+
+	# A Champion's and an Elite's body is broader than a Grunt's (rig.rank_width), so rank reads from the silhouette.
+	var unit := f.stats.unit
+	if unit != null and unit.category == UnitData.Category.SOLDIER and unit.rank > 0:
+		squash.x *= rig.rank_width[mini(unit.rank, rig.rank_width.size() - 1)]
 
 	# Body moves: a lean of their own, a crouch through SF and AF, a hop.
 	var crouch := 0.0

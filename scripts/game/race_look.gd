@@ -46,3 +46,25 @@ extends Resource
 @export var step_scale := 1.0
 ## An idle shiver in px (rattling bones), fast and small.
 @export var rattle := 0.0
+
+## Body language (art only): how the race carries its arms while free, added to
+## the guard or rest-hold pose (x forward, y out to the side, z up; see
+## CharacterPainter.GUARD). A troll's hang low and out, a goblin's reach forward.
+@export var rest_arms := Vector3.ZERO
+## How far the arms swing while walking (rig walk_arm_swing): stiff bones swing little.
+@export var arm_swing_scale := 1.0
+## The arms' wind-up in SF is pushed this much further from the guard, so a big
+## race's blow reads from across the room. AF and RF are never touched.
+@export var windup_arm_scale := 1.0
+
+## Race effects (view only, off with Reduced effects; ArenaView._race_effects).
+## Dust thrown up at each footfall, as a share of a full puff (0 = none).
+@export var footfall_dust := 0.0
+## px the screen shakes at a footfall near the player (0 = none).
+@export var footfall_shake := 0.0
+## Motes the body sheds: "" none, "embers" (rise and glow), "bone_dust" (with each
+## rattle and footfall), "breath" (a puff from the head now and then).
+@export var motes := ""
+@export var mote_color := Color(1, 1, 1, 0)
+## A glow on the floor under the fighter (a demon's heat), its alpha.
+@export var heat_glow := 0.0

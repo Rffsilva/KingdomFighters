@@ -22,6 +22,11 @@ hunch = 4.0
 skitter = 1.6
 step_scale = 1.1
 rattle = 0.0
+rest_arms = Vector3(0.35, -0.05, -0.25)
+arm_swing_scale = 1.4
+windup_arm_scale = 1.15
+footfall_dust = 0.4
+footfall_shake = 0.0
 
 [sub_resource type="Resource" id="Resource_skeleton"]
 script = ExtResource("2_look")
@@ -42,6 +47,11 @@ hunch = 1.0
 skitter = 1.2
 step_scale = 0.8
 rattle = 1.2
+rest_arms = Vector3(-0.1, -0.1, -0.15)
+arm_swing_scale = 0.35
+windup_arm_scale = 1.1
+motes = "bone_dust"
+mote_color = Color(0.9, 0.86, 0.74, 1)
 
 [sub_resource type="Resource" id="Resource_orc"]
 script = ExtResource("2_look")
@@ -62,6 +72,11 @@ hunch = 4.0
 skitter = 0.0
 step_scale = 1.3
 rattle = 0.0
+rest_arms = Vector3(0.15, 0.3, -0.25)
+arm_swing_scale = 1.2
+windup_arm_scale = 1.35
+footfall_dust = 0.8
+footfall_shake = 0.0
 
 [sub_resource type="Resource" id="Resource_troll"]
 script = ExtResource("2_look")
@@ -82,6 +97,11 @@ hunch = 5.0
 skitter = 0.0
 step_scale = 1.6
 rattle = 0.0
+rest_arms = Vector3(-0.1, 0.35, -0.7)
+arm_swing_scale = 1.6
+windup_arm_scale = 1.5
+footfall_dust = 1.3
+footfall_shake = 2.0
 
 [sub_resource type="Resource" id="Resource_demon"]
 script = ExtResource("2_look")
@@ -102,6 +122,12 @@ hunch = -2.5
 skitter = 0.0
 step_scale = 1.4
 rattle = 0.0
+rest_arms = Vector3(0.0, 0.55, 0.05)
+arm_swing_scale = 0.8
+windup_arm_scale = 1.25
+motes = "embers"
+mote_color = Color(1, 0.45, 0.15, 1)
+heat_glow = 0.22
 
 [sub_resource type="Resource" id="Resource_dragonkin"]
 script = ExtResource("2_look")
@@ -122,6 +148,12 @@ hunch = 2.0
 skitter = 0.0
 step_scale = 1.2
 rattle = 0.0
+rest_arms = Vector3(0.2, 0.25, -0.1)
+arm_swing_scale = 1.0
+windup_arm_scale = 1.35
+footfall_dust = 0.6
+motes = "breath"
+mote_color = Color(0.85, 0.92, 0.95, 1)
 
 [resource]
 script = ExtResource("1_looks")
