@@ -253,5 +253,27 @@
 		"weapon": "",
 		"size": 64,
 		"act": ""
+	},
+	"orc": {
+		"race": "res://data/races/orc.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/orc_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/orc_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 100,
+		"act": ""
+	},
+	"orc_kid": {
+		"race": "res://data/races/orc.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/orc_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/orc_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 68,
+		"act": ""
 	}
 }

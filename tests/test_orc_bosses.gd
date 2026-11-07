@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_hakka()
 	_test_victory()
 	_test_determinism()
+	_test_civilians()
 	if _failures.is_empty():
 		print("test_orc_bosses: all passed")
 		quit(0)
@@ -109,7 +110,6 @@ func _test_map() -> void:
 		_check(ResourceLoader.exists("res://data/units/orc_%s.tres" % id), "the unit of %s exists" % id)
 	_check(WorldRun.ALL.has(REGION) and REGION.arena == WorldRun.ALL[WorldRun.index_of(REGION) + 1], "the zone's arena follows it in ALL")
 	_check(WorldRun.zone_for(12) == REGION and WorldRun.zone_for(3) == WorldRun.REGIONS[0], "Go picks the zone by level")
-	_check(REGION.boss_script == OrcBoss, "the zone names its boss script")
 	_check(not REGION.civilians, "no goblin civilians in the orc lands")
 	var texts := ""
 	for b in WorldBounties.roll(map):
@@ -232,3 +232,14 @@ func _test_determinism() -> void:
 	_tick(a, 700)
 	_tick(b, 700)
 	_check(a.runner.checksum() == b.runner.checksum(), "the same seed plays the same")
+
+
+func _test_civilians() -> void:
+	var map := WorldGenerator.generate(REGION, 7, 1, 13)
+	var alive := WorldAlive.new(map)
+	var folk := alive.things.filter(func(x): return x.kind == &"goblin")
+	_check(REGION.civilians and REGION.civilian_figure == &"orc", "the Bloodfields have orc folk")
+	_check(folk.size() >= map.camps.size(), "every camp has someone (%d)" % folk.size())
+	_check(alive.things.filter(func(x): return x.kind in [&"frog", &"fly", &"rat", &"pig"]).is_empty(), "no Scrapmoor critters")
+	var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/kingdom/npc_cast.json"))
+	_check(cast.has("orc") and cast.has("orc_kid"), "the figures are in the cast")

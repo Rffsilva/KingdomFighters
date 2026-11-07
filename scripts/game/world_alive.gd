@@ -141,6 +141,20 @@ func _make_civilians() -> void:
 			&"charnel":
 				for k in 2:
 					_add(&"goblin", Vector2(center) + Vector2(-60 + k * 110.0, 30), {"job": &"dig", "hide": tent})
+			# The orcs' camps (the Bloodfields): fires tended, bets laid in the pit, iron beaten, drums kept, wolves watched.
+			&"warband":
+				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"stir", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": &"sit", "hide": tent})
+			&"blood_pit":
+				for k in 2:
+					_add(&"goblin", Vector2(center) + Vector2(-40 + k * 80.0, 50), {"job": &"dice", "hide": tent})
+			&"war_forge":
+				_add(&"goblin", Vector2(center) + Vector2(-40, 20), {"job": &"hammer", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(70, 30), {"job": &"fuse", "hide": tent})
+			&"drum_hall":
+				_add(&"goblin", Vector2(center) + Vector2(70, 30), {"job": &"drum", "hide": tent})
+			&"wolf_pen":
+				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
 	# The outpost's edge: children chasing a hoop, a washer at a tub, a drummer.
 	var o := Vector2(map.outpost)
 	_add(&"goblin", o + Vector2(-250, 120), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true})
