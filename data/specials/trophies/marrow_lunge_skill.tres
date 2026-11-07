@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_0ox5r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_e0nx8"]
+
+[sub_resource type="Resource" id="Resource_ggfc4"]
+script = ExtResource("1_0ox5r")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_e0nx8")
+id = &"marrow_lunge_skill"
+display_name = "Duellist's Lunge"
+description = "A long lunge across the floor."
+startup = 15
+active = 6
+recovery = 19
+stamina_cost = 12
+damage = 11
+hitstun = 32
+blockstun = 14
+poise = 2
+hitstop = 14
+reach = 150
+half_width = 36
+own_scaling = SubResource("Resource_ggfc4")
+is_special = true
+mana_cost = 35
+trophy = true
+push_distance = 60
+push_frames = 10
+move_distance = 120
+move_frames = 16

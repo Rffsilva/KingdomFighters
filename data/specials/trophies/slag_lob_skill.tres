@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_lfaac"]
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="2_lna6e"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_iw1ij"]
+
+[sub_resource type="Resource" id="Resource_4b8tn"]
+script = ExtResource("1_lfaac")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[sub_resource type="Resource" id="Resource_pifks"]
+script = ExtResource("2_lna6e")
+hit_back_speed = 0
+hit_back_fuse = 0
+speed = 210
+lifetime = 37
+radius = 16
+spawn_distance = 50
+burst_radius = 90
+
+[resource]
+script = ExtResource("3_iw1ij")
+id = &"slag_lob_skill"
+display_name = "Slag Lob"
+description = "Flings a gob of slag: it bursts."
+startup = 15
+active = 4
+recovery = 21
+stamina_cost = 12
+damage = 11
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 14
+own_scaling = SubResource("Resource_4b8tn")
+is_special = true
+mana_cost = 35
+projectile = SubResource("Resource_pifks")
+trophy = true

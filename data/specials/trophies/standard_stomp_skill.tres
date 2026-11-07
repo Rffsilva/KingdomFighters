@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="1_3ohas"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="2_dc3u1"]
+
+[sub_resource type="Resource" id="Resource_ruovf"]
+script = ExtResource("1_3ohas")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("2_dc3u1")
+id = &"standard_stomp_skill"
+display_name = "Standard Stomp"
+description = "Drives the pole into the ground: a ring of force."
+startup = 18
+active = 6
+recovery = 20
+stamina_cost = 12
+damage = 10
+hitstun = 30
+blockstun = 14
+poise = 2
+hitstop = 14
+area_radius = 140
+own_scaling = SubResource("Resource_ruovf")
+is_special = true
+mana_cost = 35
+trophy = true
+push_distance = 90
+push_frames = 10

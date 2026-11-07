@@ -1,11 +1,12 @@
 [gd_resource type="Resource" script_class="ActionData" format=3]
 
-[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="1_go2wt"]
-[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_g8u77"]
-[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="3_sv6qx"]
+[ext_resource type="Resource" path="res://data/statuses/rooted.tres" id="1_g8u77"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_sv6qx"]
+[ext_resource type="Resource" path="res://data/bosses/lich/grave_circle_zone.tres" id="3_tmgbk"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_cgs37"]
 
-[sub_resource type="Resource" id="Resource_tmgbk"]
-script = ExtResource("2_g8u77")
+[sub_resource type="Resource" id="Resource_pc6v8"]
+script = ExtResource("2_sv6qx")
 strength = 135
 speed = 135
 intelligence = 135
@@ -13,22 +14,22 @@ dexterity = 135
 spirit = 135
 
 [resource]
-script = ExtResource("3_sv6qx")
+script = ExtResource("4_cgs37")
 id = &"grave_circle_skill"
 display_name = "Grasping Dead"
 description = "Bony hands claw out of the floor in a ring around you and hold whoever stands in it."
 startup = 18
 active = 6
 recovery = 20
-damage = 14
+damage = 11
 hitstun = 30
 blockstun = 14
 poise = 3
 hitstop = 14
-area_radius = 130
-own_scaling = SubResource("Resource_tmgbk")
+own_scaling = SubResource("Resource_pc6v8")
+projectile = ExtResource("3_tmgbk")
 super_cost = 1
 is_gauge_move = true
-hit_status = ExtResource("1_go2wt")
+hit_status = ExtResource("1_g8u77")
 trophy = true
 invulnerable_frames = 18

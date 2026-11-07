@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="1_7cr1k"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="2_o1cov"]
+[ext_resource type="Resource" path="res://data/bosses/cinderwick/brand_projectile.tres" id="3_phose"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="4_ygmpk"]
+
+[sub_resource type="Resource" id="Resource_y1fh4"]
+script = ExtResource("2_o1cov")
+strength = 135
+speed = 135
+intelligence = 135
+dexterity = 135
+spirit = 135
+
+[resource]
+script = ExtResource("4_ygmpk")
+id = &"brand_skill"
+display_name = "Brand"
+description = "Throws a burning brand down the line: whoever it hits burns."
+startup = 13
+active = 4
+recovery = 20
+stamina_cost = 12
+damage = 10
+hitstun = 26
+blockstun = 12
+poise = 2
+hitstop = 12
+own_scaling = SubResource("Resource_y1fh4")
+is_special = true
+mana_cost = 35
+projectile = ExtResource("3_phose")
+hit_status = ExtResource("1_7cr1k")
+trophy = true

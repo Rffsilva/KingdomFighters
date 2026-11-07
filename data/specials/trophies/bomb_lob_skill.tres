@@ -15,6 +15,7 @@ spirit = 135
 
 [sub_resource type="Resource" id="Resource_hur58"]
 script = ExtResource("3_pjgqq")
+hit_back_percent = 200
 speed = 240
 lifetime = 32
 radius = 14
