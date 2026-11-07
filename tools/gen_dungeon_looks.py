@@ -105,7 +105,7 @@ LOOKS = {
     # The Troll Caverns: wet grey stone, green moss and mushrooms, glowing crystal torches.
     "troll_caverns": dict(
         void="#0c1014", floors=["#3a4048", "#40474f", "#464e56"], face="#252a30", top="#3c4a52", line="#161a1e",
-        style="brick", floor_style="cobble",
+        style="brick", floor_style="cave",
         props=[
             P("rug", "room", 1, ["start"], "#3a4a3a", "#8aa070"),
             P("rug", "room", 1, ["chest"], "#3a4a4a", "#7dffa0"),
@@ -130,7 +130,7 @@ LOOKS = {
     # The Ember Forge: black iron halls over slag, forge fires, chains and heat shimmer.
     "ember_forge": dict(
         void="#0e0808", floors=["#2c2224", "#342a2c", "#3c3032"], face="#1c1416", top="#4a3a3c", line="#0e0808",
-        style="brick", floor_style="slab",
+        style="brick", floor_style="plate",
         props=[
             P("rug", "room", 1, ["start"], "#4a2a22", "#ff9a30"),
             P("rug", "room", 1, ["chest"], "#5a2a1a", "#ffc060"),
@@ -152,7 +152,7 @@ LOOKS = {
     # The Dragon's Roost: pale cold stone laid with gold, teal banners, a dragon's hoard of coffins and bones.
     "dragons_roost": dict(
         void="#0c1214", floors=["#4a4638", "#524e3e", "#5a5644"], face="#2a3436", top="#5a6a68", line="#e0b44055",
-        style="brick",
+        style="brick", floor_style="scale",
         props=[
             P("rug", "room", 1, ["start"], "#1d4c42", "#e0b440"),
             P("rug", "room", 1, ["chest"], "#2f7a68", "#ffd870"),
