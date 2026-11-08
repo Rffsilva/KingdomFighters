@@ -73,6 +73,13 @@ static var account_path := ""
 ## Where the character appears when the courtyard opens (&"" = the spawn
 ## point, &"hall" = the gate hall, back from a dungeon). Used once.
 static var arrive_at := &""
+## Where the character (pixels) stood when it left the courtyard for an NPC's
+## own screen (the Wardrobe, the Trainer, the Helper's lessons): it comes back
+## to that very spot, not to the NPC's spawn point or the gate. Used once.
+static var return_from := Vector2i.ZERO
+## The names in `arrive_at` that the saved spot overrides (the NPC screens);
+## a door or a gate keeps its own arrival.
+const RETURN_SPOT_AT: Array[StringName] = [&"", &"trainer", &"wardrobe", &"helper"]
 
 var sim: CombatSim
 var xp_bar: XpBar
@@ -287,7 +294,13 @@ func _ready() -> void:
 ## Builds the courtyard's sim: the character at the spawn point (or by the
 ## chest, `at` = &"armory") and the training dummy in the pen.
 func start(at := &"") -> void:
-	sim = make_sim(character, at, pen_options)
+	var back := return_from
+	return_from = Vector2i.ZERO
+	if not at in RETURN_SPOT_AT or not LAYOUT.bounds.has_point(back):
+		back = Vector2i.ZERO
+	sim = make_sim(character, at, pen_options, back)
+	if back != Vector2i.ZERO:
+		at = &""
 	view.sim = sim
 	view.bounds = LAYOUT.bounds
 	view.center_on(sim.fighters[0].pos)
@@ -547,11 +560,13 @@ func use_spot(id: StringName) -> void:
 		&"wardrobe":
 			# The Characters screen picks, edits or creates; leaving it comes back here.
 			get_tree().paused = false
+			return_from = feet()
 			CharactersScreen.wardrobe_open = true
 			get_tree().change_scene_to_file(CHARACTERS)
 		&"trainer":
 			# The Trainer's pages are on the Characters screen; leaving them comes back here.
 			get_tree().paused = false
+			return_from = feet()
 			CharactersScreen.trainer_slot = CharactersScreen.courtyard_slot
 			get_tree().change_scene_to_file(CHARACTERS)
 		&"kingdom_bank":
@@ -576,6 +591,7 @@ func use_spot(id: StringName) -> void:
 			touch.visible = false
 			character.note_quest("met_helper")
 			helper.sheet = character
+			helper.lesson_picked = _on_lesson
 			helper.open()
 
 
@@ -1028,6 +1044,13 @@ func _back() -> void:
 		touch.release_all()
 		touch.visible = false
 		menu.open()
+
+
+## A Helper lesson leaves for the Tutorial scene: the character comes back to
+## the spot it stood on.
+func _on_lesson(level: int) -> void:
+	return_from = feet()
+	helper.teach_now(level)
 
 
 ## Back from the menu: the character takes the controls again.
