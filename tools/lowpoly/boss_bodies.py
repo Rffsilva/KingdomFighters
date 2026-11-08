@@ -281,6 +281,8 @@ def _skrabba_arm():
 
 def _warchief_body():
     m = R.orc_body()
+    m += _spikes(Mesh(), [(-12, 0, 53), (12, 0, 53)], 9.0, 3.0, IRON_LIGHT, out=(0, 0, 1.0))
+    m += box((0, -9.0, 46.0), (14.0, 2.0, 22.0), BANNER)
     m += sphere((0, -3.0, 55.0), (9.0, 6.0, 5.0), 6, 4, H.SKIN)
     for k in range(3):
         m += box((-4.0 + k * 4.0, 8.4, 44.0 - k * 0.4), (0.8, 0.5, 9.0), H.SKIN_DARK)
@@ -299,6 +301,9 @@ def _warchief_arm():
 
 def _bonecaller_body():
     m = R.orc_body()
+    for k in range(5):
+        m += sphere((-12.0 + k * 6.0, 9.0, 33.0 - (k % 2) * 2), (3.2, 2.8, 3.4), 6, 4, TUSK)
+    m += _spikes(Mesh(), [(-9, 0, 54), (9, 0, 54)], 10.0, 2.6, TUSK, out=(0, 0, 1.0))
     for k in range(7):
         a = math.radians(-70 + k * 23)
         m += sphere((9.0 * math.sin(a), 7.0 * math.cos(a) + 1.0, 56.0 - abs(k - 3) * 0.6), (1.7, 1.5, 1.8), 5, 3, TUSK)
@@ -320,6 +325,7 @@ def _bonecaller_arm():
 
 def _brakka_body():
     m = R.orc_body()
+    m += box((0, -9.0, 60.0), (16.0, 1.4, 16.0), BANNER)
     m += tube([(0, -7.0, 28.0), (0, -9.0, 50.0), (0, -9.0, 78.0)], [1.4, 1.2, 1.0], 5, IRON_DARK)
     m += box((0, -9.0, 50.0), (3.4, 1.6, 2.0), IRON_LIGHT)
     for z in (36.0, 44.0):
@@ -373,6 +379,7 @@ def _twin_brother_arm():
 
 def _hakka_body():
     m = R.orc_body()
+    m += _spikes(Mesh(), [(-14, 0, 52), (14, 0, 52), (-12, 0, 56), (12, 0, 56)], 8.0, 2.4, IRON_LIGHT, out=(0, 0, 1.0))
     for k in range(3):
         m += tube([(-9.0, 7.0, 52.0 - k * 4.0), (-2.0, 9.0, 46.0 - k * 4.0), (9.0, 7.0, 39.0 - k * 4.0)], [0.9] * 3, 4, CHAIN)
     for z, ang in ((50.0, 0), (45.0, 20), (40.0, 40)):
@@ -414,6 +421,7 @@ def _siegebreaker_arm():
 
 def _urzha_body():
     m = R.orc_body()
+    m += sphere((12.0, 6.0, 34.0), (6.0, 3.4, 6.0), 6, 4, "#d8c49a")
     for side in (-1, 1):
         m += tube([(side * 10.0, 4.0, 53.0), (side * 4.0, 8.0, 44.0), (-side * 6.0, 7.0, 34.0)], [1.0] * 3, 4, "#c8aa72")
     m += sphere((8.0, 7.0, 31.0), (4.6, 2.0, 4.6), 6, 3, "#d8c49a")
@@ -783,6 +791,7 @@ def _sk(extra, arm_extra=None):
 
 def _bone_king_extra():
     m = Mesh()
+    m += _spikes(Mesh(), [(-14, 0, 55), (-10, 0, 57), (10, 0, 57), (14, 0, 55)], 11.0, 2.6, S.BONE, out=(0, 0, 1.0))
     for side in (-1, 1):
         m += sphere((side * 13.0, 0.0, 52.0), (5.4, 5.0, 4.0), 6, 4, S.BONE_DARK)
         m += _spikes(Mesh(), [(side * 14.0, 0.0, 55.0), (side * 11.0, 0.0, 56.0)], 6.0, 1.6, S.BONE, out=(side * 0.3, 0, 1.0))
@@ -806,6 +815,8 @@ def _cartographer_extra():
 
 def _choir_extra():
     m = Mesh()
+    for dx in (-13.0, 13.0):
+        m += sphere((dx, 4.0, 52.0), (4.4, 4.0, 4.6), 6, 4, S.BONE)
     for k, dx in enumerate((-10.0, -3.5, 3.5, 10.0)):
         m += sphere((dx, 7.0, 31.0 - (k % 2) * 1.2), (2.4, 2.2, 2.6), 6, 4, S.BONE)
         m += sphere((dx - 0.8, 9.0, 31.6 - (k % 2) * 1.2), (0.6, 0.4, 0.8), 4, 2, S.HOLLOW)
@@ -818,6 +829,7 @@ def _choir_extra():
 
 def _grave_knight_extra():
     m = Mesh()
+    m += box((-16.0, 6.0, 40.0), (3.0, 3.0, 26.0), GRAVE_STEEL)
     for side in (-1, 1):
         m += box((side * 13.0, 0.0, 52.0), (7.0, 6.0, 4.0), GRAVE_STEEL)
     m += box((0, 7.0, 44.0), (15.0, 1.6, 14.0), GRAVE_STEEL)
@@ -831,6 +843,7 @@ def _grave_knight_extra():
 
 def _knell_extra():
     m = Mesh()
+    m += sphere((0, -2.0, 70.0), (6.0, 6.0, 5.0), 6, 4, BELL_BRONZE)
     m += cone((0, -2.0, 62.0), (0, -2.0, 52.0), 7.0, 6, BELL_BRONZE)
     m += tube([(0, -2.0, 62.0), (0, -2.0, 64.0)], [1.0, 1.0], 4, IRON)
     m += sphere((0, -2.0, 50.0), (1.4, 1.4, 1.4), 4, 3, IRON)
