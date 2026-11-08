@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/weapon_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/spear/light.tres" id="2_light"]
+[ext_resource type="Resource" path="res://data/weapons/spear/medium.tres" id="3_medium"]
+[ext_resource type="Resource" path="res://data/weapons/spear/heavy.tres" id="4_heavy"]
+[ext_resource type="Resource" path="res://data/weapons/spear/elderthorn_spear_unique.tres" id="99_unique"]
+[ext_resource type="Resource" path="res://data/weapons/spear/parry.tres" id="5_parry"]
+[ext_resource type="Script" path="res://scripts/sim/stat_scaling.gd" id="9_scaling"]
+
+[sub_resource type="Resource" id="StatScaling_1"]
+script = ExtResource("9_scaling")
+strength = 100
+
+[resource]
+script = ExtResource("1_script")
+family = &"spear"
+id = &"warden_halberd"
+damage = 11
+requirement = 15
+display_name = "Warden's Halberd"
+projectile_offset = 60
+scaling = SubResource("StatScaling_1")
+melee = true
+two_handed = true
+light_attack = ExtResource("2_light")
+medium_attack = ExtResource("3_medium")
+heavy_attack = ExtResource("4_heavy")
+unique = ExtResource("99_unique")
+defense = ExtResource("5_parry")

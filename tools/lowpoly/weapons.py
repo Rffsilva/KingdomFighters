@@ -1096,3 +1096,8 @@ WEAPONS.update(dragonkin_boss_weapons.WEAPONS)
 import goblin_boss_weapons  # noqa: E402
 
 WEAPONS.update(goblin_boss_weapons.WEAPONS)
+
+# The Kingdom's NPCs' tools (npc_tools.py).
+import npc_tools  # noqa: E402
+
+WEAPONS.update(npc_tools.WEAPONS)
