@@ -92,6 +92,10 @@ var _bow_tips := {}
 var _dir := "S"
 ## The fall of the fighter being drawn when it is down (IDENTITY otherwise).
 var _ko_xf := Transform2D.IDENTITY
+## A build for the whole figure (NPCs, 2026-11-08): x and y stretch about the feet, and `lean` slants the head forward in
+## screen x (a stoop). View only; ONE and 0 leave the figure as it is.
+var build := Vector2.ONE
+var lean := 0.0
 var _mirror := 1.0
 ## The upgrade level of the piece being drawn (0 for the body), the tick it is
 ## drawn on, and the art made for upgrade levels: the piece's art with more
@@ -154,6 +158,8 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	# on the floor, its weapons with it (art revamp 2026-11-06: no weapon floats).
 	var fall: float = posed.get("fall", 0.0)
 	_ko_xf = Transform2D(fall, feet) * Transform2D(0.0, -feet) if fall != 0.0 else Transform2D.IDENTITY
+	if fall == 0.0 and (build != Vector2.ONE or lean != 0.0):
+		_ko_xf = Transform2D(Vector2(build.x, 0.0), Vector2(lean * build.y, build.y), feet - Vector2(build.x * feet.x + lean * build.y * feet.y, build.y * feet.y))
 	# Gear at its glow level: the glows of every piece first, behind the whole
 	# figure, so they ring it like an aura.
 	if _glows(f):

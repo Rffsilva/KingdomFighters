@@ -65,6 +65,13 @@ func _init() -> void:
 	_check(figures.fighter(&"trainer").status == FighterState.Status.ACTION, "the Trainer's act plays his move")
 	figures.draw(view, &"trainer", Vector2(100, 100), -1, 0.0, 2)
 	_check(figures.fighter(&"trainer").status == FighterState.Status.FREE, "the Trainer stands free outside his act")
+	# The camps' folk wear work gear by job over their race's body.
+	var cook := figures.fighter(&"goblin/stir")
+	_check(cook.stats.helm != null and cook.stats.helm.id == &"npc_cook_toque", "a stirring goblin wears a cook's toque")
+	_check(figures.fighter(&"goblin").stats.helm == null, "a goblin with no job wears no helm")
+	for job in figures._jobs:
+		for slot in figures._jobs[job]:
+			_check(load(figures._jobs[job][slot]) is ArmorData, "job %s: %s does not load" % [job, slot])
 	# Life (2026-11-08): it looks about on its own rhythm and glances only when the character is near.
 	var far := figures.live(&"gatekeeper", Vector2.ZERO, Vector2(NpcMotion.GLANCE_RANGE + 300.0, 0), true, false, 0)
 	_check(far.toward == NpcMotion.idle_facing(&"gatekeeper", 0), "a far character is not looked at")

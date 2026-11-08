@@ -672,6 +672,67 @@ def teller_trousers(frame):
     return _legs(frame, SOOT, SOOT_LIGHT, SOOT, SOOT_LIGHT, SOOT, (8.6, 11.8, 5.8), shin_extra=stripe)
 
 
+# ------------------------------------------------------------------ the camps' folk by job (helm and chest only)
+def cook_toque():
+    m = Mesh()
+    m += head_band(2.0, 4.4, 1.8, WHITE_N)
+    m += column([(hz(4.0), 4.6, 4.2, 0, -0.4), (hz(9.0), 6.4, 5.8, 0, -0.4), (hz(13.0), 5.6, 5.0, 0, -0.4)], 10, WHITE_N)
+    m += sphere((0, -0.4, hz(14.0)), (5.6, 5.0, 2.0), 8, 4, WHITE_NDARK)
+    return m
+
+
+def cook_apron():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.4, 46.0, 2.1, WHITE_N)
+    m += skirt(HIP_Z + 3.0, HIP_Z - 8.0, (9.9, 7.0), (11.2, 8.2), WHITE_N, n=9, points=0, seed=41)
+    m += box(front(36.0, 3.0), (7.0, 0.8, 5.0), WHITE_NDARK)
+    m += _belt(LEATHER_NDARK, BRASS_N, HIP_Z + 3.0, 2.4)
+    m += tube([(9.0, 6.0, HIP_Z + 3.0), (11.0, 6.4, HIP_Z - 8.0)], [0.7, 0.9], 3, IRON_NDARK)
+    m += sphere((11.0, 6.4, HIP_Z - 9.0), (2.0, 1.2, 2.0), 5, 3, IRON_N)
+    for k in range(3):
+        m += sphere(front(40.0 - k * 3.0, 3.2, -3.0 + k * 3.0), (1.0, 0.5, 1.0), 4, 2, RED_N)
+    return m
+
+
+def digger_cap():
+    m = Mesh()
+    m += helm_shell(1.6, hz(0.6), LEATHER_N, top_extra=0.8)
+    m += head_band(1.6, 3.6, 2.0, BRASS_NDARK)
+    c = at_skull(0, 5.4, 2.6)
+    m += sphere(c, (2.2, 1.6, 2.2), 6, 4, BRASS_N)
+    m += glowing(sphere((c[0], c[1] + 1.2, c[2]), (1.2, 0.6, 1.2), 4, 3, GOLD_N))
+    return m
+
+
+def digger_vest():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.4, SHOULDER_Z - 2.0, 1.4, LEATHER_N)
+    m += tube([front(SHOULDER_Z - 3.0, 1.8, -9.0), front(40.0, 2.4, 0.0), front(HIP_Z + 4.0, 2.0, 9.0)], [1.4] * 3, 4, CANVAS_DARK)
+    m += tube([front(SHOULDER_Z - 3.0, 1.8, 9.0), front(40.0, 2.4, 0.0), front(HIP_Z + 4.0, 2.0, -9.0)], [1.4] * 3, 4, CANVAS_DARK)
+    m += _belt(LEATHER_NDARK, IRON_N, HIP_Z + 3.0, 2.2)
+    m += tube([(-10.0, 5.0, HIP_Z + 2.0), (-10.0, 5.4, HIP_Z - 10.0)], [0.8, 0.8], 3, LEATHER_NLIGHT)
+    m += box((-10.0, 5.4, HIP_Z - 11.0), (5.0, 1.6, 2.0), IRON_N)
+    return m
+
+
+def acolyte_hood():
+    m = Mesh()
+    m += helm_shell(2.4, hz(-2.2), PLUM_DARK, top_extra=2.2)
+    m += cone(at_skull(180, 4.0, 2.2), (0, -8.0, hz(8.0)), 2.4, 5, PLUM_DARK)
+    m += head_band(4.0, 6.0, 2.6, GOLD_NDARK)
+    return m
+
+
+def acolyte_robe():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.4, SHOULDER_Z - 1.6, 1.8, PLUM)
+    m += skirt(HIP_Z + 3.0, 6.0, (9.8, 6.9), (12.6, 9.6), PLUM, n=11, points=1, seed=42)
+    m += tube([front(SHOULDER_Z - 2.0, 2.0, -6.0), front(36.0, 3.0, 0.0), front(HIP_Z + 2.0, 2.0, 6.0)], [1.0] * 3, 4, GOLD_N)
+    m += _belt(GOLD_NDARK, GOLD_N, HIP_Z + 3.0, 2.2)
+    m += glowing(sphere(front(42.0, 3.2), (1.4, 0.6, 1.4), 5, 3, GOLD_N))
+    return m
+
+
 SETS = {
     "guide": {"helm": ("npc_guide_hat", guide_hat), "chest": ("npc_guide_coat", guide_coat),
               "gloves": ("npc_guide_gloves", guide_gloves), "pants": ("npc_guide_boots", guide_boots)},
@@ -695,10 +756,13 @@ SETS = {
                "gloves": ("npc_herald_gloves", herald_gloves), "pants": ("npc_herald_hose", herald_hose)},
     "peddler": {"helm": ("npc_peddler_scarf", peddler_scarf), "chest": ("npc_peddler_apron", peddler_apron),
                 "gloves": ("npc_peddler_mitts", peddler_mitts), "pants": ("npc_peddler_skirt", peddler_skirt)},
+    "cook": {"helm": ("npc_cook_toque", cook_toque), "chest": ("npc_cook_apron", cook_apron)},
+    "digger": {"helm": ("npc_digger_cap", digger_cap), "chest": ("npc_digger_vest", digger_vest)},
+    "acolyte": {"helm": ("npc_acolyte_hood", acolyte_hood), "chest": ("npc_acolyte_robe", acolyte_robe)},
     "teller": {"helm": ("npc_teller_visor", teller_visor), "chest": ("npc_teller_waistcoat", teller_waistcoat),
                "gloves": ("npc_teller_sleeves", teller_sleeves), "pants": ("npc_teller_trousers", teller_trousers)},
 }
 
 # Helms that cover the hair (the others sit on top of it).
 HIDE_HAIR = ["npc_smith_bandana", "npc_keeper_cap", "npc_timekeeper_hood", "npc_warden_helm", "npc_herald_cap",
-             "npc_peddler_scarf", "npc_marshal_tricorn"]
+             "npc_peddler_scarf", "npc_marshal_tricorn", "npc_acolyte_hood", "npc_digger_cap", "npc_cook_toque"]
