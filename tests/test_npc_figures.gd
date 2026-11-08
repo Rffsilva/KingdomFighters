@@ -39,6 +39,10 @@ func _init() -> void:
 				_check(DirAccess.dir_exists_absolute("res://art/armor/%s" % piece.id), "%s: no art folder for %s" % [key, piece.id])
 		for slot in d.get("armor", {}):
 			_check(load(d.armor[slot]) is ArmorData, "%s: %s does not load" % [key, slot])
+		if d.get("race", "") == "" and d.get("weapon", "") != "":
+			_check(String(d.weapon).begins_with("res://data/npc_gear/tools/"), "%s holds a weapon that is not a tool of its own" % key)
+			var tool: WeaponData = load(d.weapon)
+			_check(DirAccess.dir_exists_absolute("res://art/weapons/%s" % tool.id), "%s: no art for tool %s" % [key, tool.id])
 		for slot in ["weapon", "off_hand"]:
 			if d.get(slot, "") != "":
 				_check(load(d[slot]) is WeaponData, "%s: %s does not load" % [key, slot])
