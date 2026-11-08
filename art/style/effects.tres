@@ -712,7 +712,33 @@ elements = {
 &"summoning_circle": &"fire",
 &"sea_of_flames": &"fire",
 &"star_familiars": &"arcane",
-&"apocalypse_dragon": &"fire"
+&"apocalypse_dragon": &"fire",
+&"grease_slop_skill": &"nature",
+&"mountain_slam_skill": &"blunt",
+&"rock_hurl_skill": &"blunt",
+&"rubble_spit_skill": &"blunt",
+&"spore_puff_skill": &"nature",
+&"axe_toss_skill": &"slash",
+&"bladestorm_skill": &"slash",
+&"bloodfire_skill": &"fire",
+&"brand_skill": &"fire",
+&"crown_fire_skill": &"fire",
+&"dawn_breath_skill": &"holy",
+&"ember_spit_skill": &"fire",
+&"gale_cry_skill": &"nature",
+&"gorrek_heavy_skill": &"slash",
+&"grave_wail_skill": &"arcane",
+&"high_note_skill": &"arcane",
+&"ink_blot_skill": &"arcane",
+&"magma_lob_skill": &"fire",
+&"marrow_lunge_skill": &"pierce",
+&"rime_shard_skill": &"ice",
+&"scale_hex_skill": &"nature",
+&"sentence_skill": &"fire",
+&"skull_bolt_skill": &"fire",
+&"slag_lob_skill": &"fire",
+&"standard_stomp_skill": &"blunt",
+&"toll_skill": &"blunt"
 }
 projectile_shapes = {
 &"lava_tiles": &"flames",
@@ -1006,7 +1032,27 @@ projectile_shapes = {
 &"summoning_circle": &"orb",
 &"sea_of_flames": &"flames",
 &"star_familiars": &"orb",
-&"apocalypse_dragon": &"orb"
+&"apocalypse_dragon": &"orb",
+&"grease_slop_skill": &"boulder",
+&"rock_hurl_skill": &"boulder",
+&"rubble_spit_skill": &"boulder",
+&"spore_puff_skill": &"boulder",
+&"axe_toss_skill": &"axe",
+&"bloodfire_skill": &"fireball",
+&"brand_skill": &"fireball",
+&"crown_fire_skill": &"fireball",
+&"dawn_breath_skill": &"fireball",
+&"ember_spit_skill": &"fireball",
+&"grave_circle_skill": &"thorns",
+&"grave_wail_skill": &"roar",
+&"high_note_skill": &"roar",
+&"ink_blot_skill": &"orb",
+&"magma_lob_skill": &"fireball",
+&"rime_shard_skill": &"shard",
+&"scale_hex_skill": &"orb",
+&"sentence_skill": &"bolt",
+&"skull_bolt_skill": &"orb",
+&"slag_lob_skill": &"fireball"
 }
 area_shapes = {
 &"molten_vent": &"flames",
@@ -1162,7 +1208,12 @@ area_shapes = {
 &"hymn_of_dawn": &"nova",
 &"blink_nova_nova": &"nova",
 &"fire_carpet": &"flames",
-&"arcane_tempest": &"vortex"
+&"arcane_tempest": &"vortex",
+&"mountain_slam_skill": &"quake",
+&"bladestorm_skill": &"spin",
+&"gale_cry_skill": &"gale",
+&"standard_stomp_skill": &"shockwave",
+&"toll_skill": &"shockwave"
 }
 melee_shapes = {
 &"rimeblood_kris_unique_lunge": &"frost_stab",
