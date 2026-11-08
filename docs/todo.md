@@ -488,5 +488,5 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 
 ## Boss models (2026-11-07, Ricardo "all bosses should be unique")
 - [ ] Mini-bosses (a dungeon's Champion or Elite ranked up) and Race Fighters still share their race's body and soldier armor; give them a look-alike pass if Ricardo wants (ready, on request).
-- [ ] Body marks of orcs and skeletons are small under their armor (wings, tails and hunches read, a rack of skulls does not): a bolder silhouette pass (ready).
+- [x] Orc and skeleton body marks made bolder (2026-11-08); they still read mostly as silhouette under armor.
 - [ ] Skrabba holds no weapon art (`hoard_mother_hands` is drawn by the view).
