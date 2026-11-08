@@ -79,6 +79,11 @@ jobs:
           mkdir -p build/web
           ~/godot/godot --headless --path . --export-release "Web" build/web/index.html
           test -f build/web/index.wasm
+          # The build's id: the page compares it with version.txt to notice it is stale.
+          build_id=$(git rev-parse --short=7 HEAD)
+          echo "$build_id" > build/web/version.txt
+          sed -i "s|<head>|<head><meta name=\"kf-build\" content=\"$build_id\">|" build/web/index.html
+          grep -q "kf-build" build/web/index.html
           ~/godot/godot --headless --path . --script res://tools/check_web_export.gd
 
       - uses: actions/upload-pages-artifact@v4
