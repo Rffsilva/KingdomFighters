@@ -20,8 +20,14 @@ const TURN_TICKS := 6
 const MOVES := {"light": "light_attack", "medium": "medium_attack", "heavy": "heavy_attack", "unique": "unique"}
 
 var _cast := {}
+## Work gear by job for the camps' folk (`_jobs` in the cast file): job -> {slot: armor path}.
+var _jobs := {}
 var _fighters := {}
 var _painters := {}
+## Walking time each pacing NPC has put in (it stands still, and stops counting, while it is used) and the
+## last tick it was stepped, per id: view only.
+var _clock := {}
+var _last := {}
 
 
 func _init() -> void:
@@ -30,13 +36,24 @@ func _init() -> void:
 		return
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	if parsed is Dictionary:
+		_jobs = parsed.get("_jobs", {})
 		for key in parsed:
 			if not String(key).begins_with("_"):
 				_cast[StringName(key)] = parsed[key]
 
 
+## The cast entry for `key`: an id, or "<id>/<job>" for a camp's folk at work (the job's helm and chest over the entry).
+func _entry(key: StringName) -> Dictionary:
+	var parts := String(key).split("/")
+	var d: Dictionary = _cast[StringName(parts[0])]
+	if parts.size() > 1 and _jobs.has(parts[1]):
+		d = d.duplicate(true)
+		d.armor.merge(_jobs[parts[1]], true)
+	return d
+
+
 func has(id: StringName) -> bool:
-	return _cast.has(id)
+	return _cast.has(StringName(String(id).split("/")[0]))
 
 
 static func ids_in(path := CAST_PATH) -> Array:
@@ -54,7 +71,7 @@ static func ids_in(path := CAST_PATH) -> Array:
 func fighter(id: StringName) -> FighterState:
 	if _fighters.has(id):
 		return _fighters[id]
-	var d: Dictionary = _cast[id]
+	var d := _entry(id)
 	var stats: FighterStats = BASE.duplicate()
 	stats.appearance = Appearance.from_dict(d.get("look", {}), RIG.skin_tones.size())
 	for slot in ["helm", "gloves", "chest", "pants"]:
@@ -71,10 +88,18 @@ func fighter(id: StringName) -> FighterState:
 
 
 func _painter(id: StringName) -> CharacterPainter:
-	var size: int = int(_cast[id].get("size", 100))
-	if not _painters.has(size):
-		_painters[size] = CharacterPainter.new(RIG.scaled(size))
-	return _painters[size]
+	var d := _entry(id)
+	var size: int = int(d.get("size", 100))
+	var width: int = int(d.get("width", 100))
+	var lean: int = int(d.get("lean", 0))
+	var key := "%d/%d/%d" % [size, width, lean]
+	if not _painters.has(key):
+		var painter := CharacterPainter.new(RIG.scaled(size))
+		# The NPC's own build: broad or lean, and a stoop (cast `width` percent, `lean` percent of its height).
+		painter.build = Vector2(width / 100.0, 1.0)
+		painter.lean = lean / 1000.0
+		_painters[key] = painter
+	return _painters[key]
 
 
 ## How tall `id` stands, in screen pixels (for its shadow and highlight).
@@ -84,21 +109,58 @@ func height(id: StringName) -> float:
 
 ## Draws `id` standing at `feet` (screen). `toward` is the facing to turn to
 ## (an index, 0 east turning clockwise) or -1 to rest, `act` 0..1 how far
-## through its act window it is (0 outside it), `tick` the view's tick.
-func draw(canvas: CanvasItem, id: StringName, feet: Vector2, toward: int, act: float, tick: int) -> void:
+## through its act window it is (0 outside it), `tick` the view's tick. With
+## `walk_ticks` > 0 it walks (facing `toward` at once).
+func draw(canvas: CanvasItem, id: StringName, feet: Vector2, toward: int, act: float, tick: int, walk_ticks := 0) -> void:
 	var f := fighter(id)
 	var goal := REST_FACING if toward < 0 else toward
-	if f.facing != goal and tick % TURN_TICKS == 0:
+	if walk_ticks > 0:
+		f.facing = goal
+	elif f.facing != goal and tick % TURN_TICKS == 0:
 		# One step the short way round.
 		var diff := posmod(goal - f.facing, 8)
 		f.facing = posmod(f.facing + (1 if diff <= 4 else -1), 8)
-	_pose(f, String(_cast[id].get("act", "")), act)
-	_painter(id).draw(canvas, f, feet, ArenaView.Y_SCALE, 0, tick, Color.WHITE)
+	_pose(f, String(_entry(id).get("act", "")), 0.0 if walk_ticks > 0 else act)
+	_painter(id).draw(canvas, f, feet, ArenaView.Y_SCALE, walk_ticks, tick, Color.WHITE)
+
+
+## One view step of `id`'s life (Ricardo 2026-11-08: NPCs looked at the character all the time). `origin` is where
+## it stands and `target` where the character stands (courtyard pixels), `watching` whether there is a character,
+## `lit` whether the character is using it. Returns {"offset": Vector2 courtyard px from `origin` (pacing),
+## "toward": the facing, "walk": walking ticks (0 standing), "act": 0..1 through its act}: it faces the character
+## while used or standing close by, glances at it now and then when it is near, and otherwise looks about on its
+## own rhythm (`NpcMotion.LOOKS`) or walks its beat (`NpcMotion.PACE`).
+func live(id: StringName, origin: Vector2, target: Vector2, watching: bool, lit: bool, tick: int) -> Dictionary:
+	var last: int = _last.get(id, tick)
+	_last[id] = tick
+	var clock: float = _clock.get(id, 0.0)
+	var used := lit
+	if not used:
+		clock += float(clampi(tick - last, 0, 3))
+	_clock[id] = clock
+	var pace := NpcMotion.pace(id, int(clock))
+	var offset: Vector2 = pace.offset
+	var dist := origin.distance_to(target) if watching else INF
+	var out := {"offset": offset, "toward": NpcMotion.idle_facing(id, tick), "walk": 0, "act": 0.0}
+	if lit or (watching and NpcMotion.glancing(id, tick, dist)):
+		out.toward = NpcMotion.facing_index(origin + offset, target) if dist > 1.0 else REST_FACING
+		if lit and offset != Vector2.ZERO:
+			# Used mid beat: it stops where it is.
+			out.walk = 0
+		return out
+	if pace.walking:
+		out.toward = pace.facing
+		out.walk = int(clock) + 1
+		return out
+	out.act = NpcMotion.act_repeating(id, tick)
+	return out
 
 
 ## Draws `id` at `feet` facing `facing` at once (no turning), walking when
 ## `walk_ticks` > 0: for crowds that share one figure (the Scrapmoor's goblins).
-func draw_as(canvas: CanvasItem, id: StringName, feet: Vector2, facing: int, walk_ticks: int, tick: int) -> void:
+func draw_as(canvas: CanvasItem, id: StringName, feet: Vector2, facing: int, walk_ticks: int, tick: int, job := &"") -> void:
+	if job != &"" and _jobs.has(String(job)):
+		id = StringName("%s/%s" % [id, job])
 	var f := fighter(id)
 	f.facing = facing
 	_pose(f, "", 0.0)

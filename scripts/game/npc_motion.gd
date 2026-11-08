@@ -27,6 +27,7 @@ const DEFS := {
 	&"online": [185, 360, 240, 90, 29],
 	&"kingdom_bank": [0, 90, 0, 90, 0],
 	&"armory": [165, 310, 210, 80, 19],
+	&"banker": [175, 330, 100, 60, 7],
 }
 
 
@@ -101,3 +102,111 @@ static func facing(from: Vector2, to: Vector2) -> Vector2:
 	if d.length() < 1.0 or d.length() > NOTICE_RANGE:
 		return Vector2.ZERO
 	return FACE_STEPS[facing_index(from, to)]
+
+
+# --- Life of an NPC (2026-11-08, Ricardo: "it's weird that the NPCs just look at me all the time while walking
+# around", "animations based on their roles"). An NPC no longer turns to the character from across the yard:
+# it looks about on a rhythm of its own (LOOKS), glances at the character now and then when the character is
+# near (not the whole time), faces the character while the character is using it, and some NPCs pace a short
+# beat or work in bursts (PACE, REPEAT). All of it is a function of the tick and the character's place: view
+# only, nothing in the sim.
+
+## Beyond this many courtyard pixels the character is not worth a glance.
+const GLANCE_RANGE := 230.0
+## Inside it, the NPC glances for GLANCE_LENGTH ticks every GLANCE_EVERY (each NPC on its own phase).
+const GLANCE_EVERY := 480
+const GLANCE_LENGTH := 100
+## The character this close to an NPC is looked at (a greeting) even when it is not using it.
+const CLOSE_RANGE := 70.0
+
+## id: [ticks to hold each look, facing, facing, ...] (0 east, 1 south east, 2 south, turning clockwise on
+## screen): what the NPC looks at while nobody is by, in its order.
+const LOOKS := {
+	&"helper": [150, 2, 3, 2, 1, 2, 4],
+	&"trainer": [130, 0, 1, 0, 2, 0, 7],
+	&"blacksmith": [170, 2, 3, 2, 2, 1],
+	&"weapon_master": [200, 2, 0, 2, 1, 2, 4],
+	&"timeline": [210, 2, 3, 2, 1, 2],
+	&"gatekeeper": [110, 2, 1, 2, 3, 2, 0, 2, 4],
+	&"arena": [140, 2, 3, 2, 1, 7],
+	&"duel_pit": [160, 2, 1, 2, 3, 0, 4],
+	&"online": [120, 2, 1, 2, 3, 2, 4, 2, 0],
+	&"armory": [190, 2, 3, 2, 4, 2],
+	&"kingdom_bank": [220, 2, 1, 2],
+	&"banker": [220, 2, 1, 2],
+	&"quartermaster": [180, 2, 3, 2, 1],
+}
+const DEFAULT_LOOK := [160, 2, 1, 2, 3]
+
+## id: [axis x, axis y, half beat in courtyard pixels, cycle ticks]: the NPC walks the beat to and fro, pausing
+## at each end, while nobody uses it. Only NPCs standing in the open pace; the ones behind a counter stay.
+const PACE := {
+	&"gatekeeper": [1.0, 0.0, 34.0, 900],
+	&"trainer": [0.0, 1.0, 26.0, 820],
+	&"helper": [1.0, 0.0, 30.0, 960],
+	&"arena": [1.0, 0.0, 30.0, 880],
+	&"duel_pit": [1.0, 0.0, 26.0, 940],
+	&"online": [1.0, 0.0, 30.0, 860],
+	&"weapon_master": [0.0, 1.0, 18.0, 1000],
+}
+
+## id: how many times its act repeats inside the act window (the smith's hammer falls three times).
+const REPEAT := {&"blacksmith": 3, &"trainer": 2}
+
+
+## Whether `id` glances at the character `dist` courtyard pixels away on this tick.
+static func glancing(id: StringName, tick: int, dist: float) -> bool:
+	if dist > GLANCE_RANGE:
+		return false
+	if dist <= CLOSE_RANGE:
+		return true
+	var d: Array = DEFS.get(id, [])
+	var phase: int = d[4] if not d.is_empty() else 0
+	return (tick + phase * 7) % GLANCE_EVERY < GLANCE_LENGTH
+
+
+## The facing (0 east .. 7, turning clockwise on screen) `id` looks toward when nobody is by.
+static func idle_facing(id: StringName, tick: int) -> int:
+	var l: Array = LOOKS.get(id, DEFAULT_LOOK)
+	var d: Array = DEFS.get(id, [])
+	var phase: int = d[4] if not d.is_empty() else 0
+	var n: int = l.size() - 1
+	return l[1 + ((tick + phase * 13) / l[0]) % n]
+
+
+## `id`'s pacing at `clock` ticks of walking time: {"offset": Vector2 (courtyard px), "walking": bool,
+## "facing": the facing it walks in or -1 while it pauses}. The beat is a pause, a walk to one end, a pause and a
+## walk back; an NPC that does not pace stays at 0.
+static func pace(id: StringName, clock: int) -> Dictionary:
+	var d: Array = PACE.get(id, [])
+	if d.is_empty():
+		return {"offset": Vector2.ZERO, "walking": false, "facing": -1}
+	var axis := Vector2(d[0], d[1])
+	var amp: float = d[2]
+	var cycle: int = d[3]
+	var at: float = float(posmod(clock, cycle)) / float(cycle)
+	var t := 0.0
+	var dir := 0
+	if at < 0.1:
+		t = -1.0
+	elif at < 0.5:
+		t = lerpf(-1.0, 1.0, (at - 0.1) / 0.4)
+		dir = 1
+	elif at < 0.6:
+		t = 1.0
+	else:
+		t = lerpf(1.0, -1.0, (at - 0.6) / 0.4)
+		dir = -1
+	var face := -1
+	if dir != 0:
+		face = facing_index(Vector2.ZERO, axis * dir)
+	return {"offset": axis * amp * t, "walking": dir != 0, "facing": face}
+
+
+## The act's progress 0 .. 1 repeated REPEAT times through the window (0 outside it).
+static func act_repeating(id: StringName, tick: int) -> float:
+	var p := act_progress(id, tick)
+	if p <= 0.0:
+		return 0.0
+	var n: int = REPEAT.get(id, 1)
+	return maxf(fposmod(p * n, 1.0), 0.001)

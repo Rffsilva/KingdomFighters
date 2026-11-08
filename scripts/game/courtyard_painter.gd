@@ -119,16 +119,15 @@ func _npc_begin(canvas: CanvasItem, id: StringName, origin: Vector2, scale: floa
 ## act played as a weapon move, and a gold ring at its feet while lit.
 func _draw_figure(canvas: CanvasItem, id: StringName, origin: Vector2, p: Vector2) -> void:
 	var t := _tick()
+	var life := figures.live(id, origin, watch_at, watching, highlight == id, t)
+	p = at(origin + life.offset)
 	var height := figures.height(id)
 	Depth.cast(canvas, style, p, NPC_SHADOW_HALF_WIDTH, height * NPC_FIGURE_SHADOW)
-	var toward := -1
-	if watching and NpcMotion.facing(origin, watch_at) != Vector2.ZERO:
-		toward = NpcMotion.facing_index(origin, watch_at)
 	if highlight == id:
 		canvas.draw_set_transform(p, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 		canvas.draw_arc(Vector2.ZERO, NPC_RING, 0.0, TAU, 32, Color(style.grace, 0.85), 2.5)
 		canvas.draw_set_transform(Vector2.ZERO)
-	figures.draw(canvas, id, p, toward, NpcMotion.act_progress(id, t), t)
+	figures.draw(canvas, id, p, life.toward, life.act, t, life.walk)
 
 
 ## How far the eyes and head slide toward the gaze (pixels, in figure space).
@@ -1246,16 +1245,17 @@ func _draw_kingdom_bank(canvas: CanvasItem) -> void:
 		canvas.draw_polyline(outline, style.grace, 2.5)
 
 
-## The bank's teller in the window: a green visor, and a coin tossed in an arc.
+## The bank's teller in the window: a green eyeshade, and a coin tossed in an arc.
 func _draw_teller(canvas: CanvasItem, win: Rect2) -> void:
 	if not ArenaView.screen_rect(canvas).grow(NPC_CULL).has_point(win.get_center()):
 		return
 	var t := _tick()
 	var mid := win.get_center().x
 	var base := win.end.y
-	canvas.draw_circle(Vector2(mid, base - 24), 7.0, style.bone.darkened(0.15))
-	canvas.draw_rect(Rect2(Vector2(mid - 8, base - 28), Vector2(16, 4)), style.grace_dark, true)
-	canvas.draw_rect(Rect2(Vector2(mid - 10, base - 16), Vector2(20, 16)), style.banner.darkened(0.3), true)
+	# A little low-poly teller in the window (no vector person: create-npc), looking about and
+	# glancing at the character at the counter now and then.
+	var life := figures.live(&"banker", Vector2(layout.kingdom_bank.get_center()), watch_at, watching, highlight == &"kingdom_bank", t)
+	figures.draw(canvas, &"banker", Vector2(mid, base + 2.0), life.toward, 0.0, t)
 	var n := float(t % 60) / 60.0
 	var flip := Vector2(lerpf(-9.0, 9.0, n), -sin(PI * n) * 12.0)
 	var coin := Vector2(mid, base - 8) + flip
