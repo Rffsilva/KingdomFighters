@@ -410,6 +410,7 @@ func _can_visit(what: String) -> bool:
 func _visit_wardrobe() -> void:
 	if not _can_visit("The Wardrobe"):
 		return
+	return_from = feet()
 	OnlineMode.visit_back = {"slot": slot, "kingdom": kingdom}
 	CharactersScreen.courtyard_slot = slot
 	CharactersScreen.wardrobe_open = true
@@ -422,6 +423,7 @@ func _on_lesson(level: int) -> void:
 	if not _can_visit("The Helper's lessons"):
 		helper.close()
 		return
+	return_from = feet()
 	OnlineMode.visit_back = {"slot": slot, "kingdom": kingdom}
 	link.close()
 	helper.teach_now(level)
@@ -441,6 +443,7 @@ func _on_helper_closed() -> void:
 func _visit_trainer() -> void:
 	if not _can_visit("The Trainer"):
 		return
+	return_from = feet()
 	OnlineMode.rejoin = {"slot": slot, "kingdom": kingdom, "tries": 0}
 	CharactersScreen.trainer_slot = slot
 	CharactersScreen.courtyard_slot = slot

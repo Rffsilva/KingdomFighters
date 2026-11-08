@@ -28,6 +28,7 @@ func _init() -> void:
 	_test_reachable()
 	_test_open_world_gate()
 	_test_equip_new()
+	_test_return_spot()
 	_test_chest.call_deferred()
 	_test_scene.call_deferred()
 
@@ -35,6 +36,18 @@ func _init() -> void:
 func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_failures.append(what)
+
+
+## Back from an NPC's own screen the character stands where it left, not at his spawn point.
+func _test_return_spot() -> void:
+	var spot := Vector2i(-300, 120)
+	Courtyard.return_from = spot
+	var back := Courtyard.return_from
+	_check(Courtyard.RETURN_SPOT_AT.has(&"trainer") and Courtyard.RETURN_SPOT_AT.has(&"helper") and Courtyard.RETURN_SPOT_AT.has(&"wardrobe"), "the NPC screens return to the saved spot")
+	_check(not Courtyard.RETURN_SPOT_AT.has(&"hall") and not Courtyard.RETURN_SPOT_AT.has(&"open_world"), "a gate keeps its own arrival")
+	var sim := Courtyard.make_sim(CharacterSheet.new(), &"trainer", null, back)
+	_check(sim.fighters[0].pos == spot * CombatSim.UNITS_PER_PX, "the sim puts the character on the saved spot")
+	Courtyard.return_from = Vector2i.ZERO
 
 
 func _walk(sim: CombatSim, dir: int, ticks: int, extra := "") -> void:
