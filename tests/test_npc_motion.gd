@@ -50,6 +50,31 @@ func _init() -> void:
 	_check(NpcMotion.facing(o, o + Vector2(NpcMotion.NOTICE_RANGE + 50, 0)) == Vector2.ZERO, "notices from afar")
 	_check(NpcMotion.greet(7, false) == 0.0, "greeting while nobody is near")
 	_check(NpcMotion.greet(7, true) != 0.0, "no greeting when the character is near")
+	# Life (2026-11-08): looks, glances and pacing.
+	for id in NpcMotion.LOOKS:
+		var l: Array = NpcMotion.LOOKS[id]
+		_check(l[0] > 0 and l.size() > 2, "%s has a look list" % id)
+		for k in range(1, l.size()):
+			_check(l[k] >= 0 and l[k] < 8, "%s look %d is not a facing" % [id, l[k]])
+	_check(not NpcMotion.glancing(&"armory", 0, NpcMotion.GLANCE_RANGE + 1.0), "glances at a far character")
+	_check(NpcMotion.glancing(&"armory", 0, NpcMotion.CLOSE_RANGE - 1.0), "does not greet a character right beside it")
+	var glances := 0
+	for tick in NpcMotion.GLANCE_EVERY:
+		if NpcMotion.glancing(&"armory", tick, 150.0):
+			glances += 1
+	_check(glances == NpcMotion.GLANCE_LENGTH, "glances for %d ticks a cycle, got %d" % [NpcMotion.GLANCE_LENGTH, glances])
+	for id in NpcMotion.PACE:
+		var d: Array = NpcMotion.PACE[id]
+		var walked := 0
+		for clock in range(0, d[3], 5):
+			var p := NpcMotion.pace(id, clock)
+			_check(p.offset.length() <= d[2] + 0.01, "%s paces past its beat" % id)
+			if p.walking:
+				walked += 1
+				_check(p.facing >= 0, "%s walks facing nowhere" % id)
+		_check(walked > 0, "%s never walks" % id)
+	_check(NpcMotion.pace(&"blacksmith", 100).offset == Vector2.ZERO, "the smith stays at his anvil")
+	_check(NpcMotion.act_repeating(&"blacksmith", 0) >= 0.0, "repeating act")
 	if _failures.is_empty():
 		print("test_npc_motion: all passed")
 	else:

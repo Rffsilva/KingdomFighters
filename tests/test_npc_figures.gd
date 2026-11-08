@@ -23,10 +23,20 @@ func _init() -> void:
 	for id in [&"quartermaster", &"goblin", &"goblin_kid"]:
 		_check(figures.has(id), "%s has no figure" % id)
 	var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NpcFigures.CAST_PATH))
+	var chests := {}
 	for key in cast:
 		if String(key).begins_with("_"):
 			continue
 		var d: Dictionary = cast[key]
+		# Every human NPC wears an outfit of its own (tools/lowpoly/npc_armor.py), no two the same.
+		if d.get("race", "") == "":
+			var chest: String = d.armor.get("chest", "")
+			_check(chest.begins_with("res://data/npc_gear/"), "%s does not wear an outfit of its own" % key)
+			_check(not chests.has(chest), "%s and %s share a chest piece" % [key, chests.get(chest, "")])
+			chests[chest] = key
+			for slot in d.armor:
+				var piece: ArmorData = load(d.armor[slot])
+				_check(DirAccess.dir_exists_absolute("res://art/armor/%s" % piece.id), "%s: no art folder for %s" % [key, piece.id])
 		for slot in d.get("armor", {}):
 			_check(load(d.armor[slot]) is ArmorData, "%s: %s does not load" % [key, slot])
 		for slot in ["weapon", "off_hand"]:
@@ -55,6 +65,17 @@ func _init() -> void:
 	_check(figures.fighter(&"trainer").status == FighterState.Status.ACTION, "the Trainer's act plays his move")
 	figures.draw(view, &"trainer", Vector2(100, 100), -1, 0.0, 2)
 	_check(figures.fighter(&"trainer").status == FighterState.Status.FREE, "the Trainer stands free outside his act")
+	# Life (2026-11-08): it looks about on its own rhythm and glances only when the character is near.
+	var far := figures.live(&"gatekeeper", Vector2.ZERO, Vector2(NpcMotion.GLANCE_RANGE + 300.0, 0), true, false, 0)
+	_check(far.toward == NpcMotion.idle_facing(&"gatekeeper", 0), "a far character is not looked at")
+	var used := figures.live(&"armory", Vector2.ZERO, Vector2(0, -50), true, true, 0)
+	_check(used.toward == 6, "a NPC in use faces the character, got %d" % used.toward)
+	var stares := 0
+	for tick in range(0, 2400, 6):
+		var life := figures.live(&"armory", Vector2.ZERO, Vector2(150, 0), true, false, tick)
+		if life.toward == 0:
+			stares += 1
+	_check(stares > 0 and stares < 2400 / 6 * 0.4, "an NPC glances at a near character now and then, not all the time (%d of %d)" % [stares, 2400 / 6])
 	view.free()
 	if _failures.is_empty():
 		print("test_npc_figures: all passed")

@@ -22,6 +22,10 @@ const MOVES := {"light": "light_attack", "medium": "medium_attack", "heavy": "he
 var _cast := {}
 var _fighters := {}
 var _painters := {}
+## Walking time each pacing NPC has put in (it stands still, and stops counting, while it is used) and the
+## last tick it was stepped, per id: view only.
+var _clock := {}
+var _last := {}
 
 
 func _init() -> void:
@@ -84,16 +88,51 @@ func height(id: StringName) -> float:
 
 ## Draws `id` standing at `feet` (screen). `toward` is the facing to turn to
 ## (an index, 0 east turning clockwise) or -1 to rest, `act` 0..1 how far
-## through its act window it is (0 outside it), `tick` the view's tick.
-func draw(canvas: CanvasItem, id: StringName, feet: Vector2, toward: int, act: float, tick: int) -> void:
+## through its act window it is (0 outside it), `tick` the view's tick. With
+## `walk_ticks` > 0 it walks (facing `toward` at once).
+func draw(canvas: CanvasItem, id: StringName, feet: Vector2, toward: int, act: float, tick: int, walk_ticks := 0) -> void:
 	var f := fighter(id)
 	var goal := REST_FACING if toward < 0 else toward
-	if f.facing != goal and tick % TURN_TICKS == 0:
+	if walk_ticks > 0:
+		f.facing = goal
+	elif f.facing != goal and tick % TURN_TICKS == 0:
 		# One step the short way round.
 		var diff := posmod(goal - f.facing, 8)
 		f.facing = posmod(f.facing + (1 if diff <= 4 else -1), 8)
-	_pose(f, String(_cast[id].get("act", "")), act)
-	_painter(id).draw(canvas, f, feet, ArenaView.Y_SCALE, 0, tick, Color.WHITE)
+	_pose(f, String(_cast[id].get("act", "")), 0.0 if walk_ticks > 0 else act)
+	_painter(id).draw(canvas, f, feet, ArenaView.Y_SCALE, walk_ticks, tick, Color.WHITE)
+
+
+## One view step of `id`'s life (Ricardo 2026-11-08: NPCs looked at the character all the time). `origin` is where
+## it stands and `target` where the character stands (courtyard pixels), `watching` whether there is a character,
+## `lit` whether the character is using it. Returns {"offset": Vector2 courtyard px from `origin` (pacing),
+## "toward": the facing, "walk": walking ticks (0 standing), "act": 0..1 through its act}: it faces the character
+## while used or standing close by, glances at it now and then when it is near, and otherwise looks about on its
+## own rhythm (`NpcMotion.LOOKS`) or walks its beat (`NpcMotion.PACE`).
+func live(id: StringName, origin: Vector2, target: Vector2, watching: bool, lit: bool, tick: int) -> Dictionary:
+	var last: int = _last.get(id, tick)
+	_last[id] = tick
+	var clock: float = _clock.get(id, 0.0)
+	var used := lit
+	if not used:
+		clock += float(clampi(tick - last, 0, 3))
+	_clock[id] = clock
+	var pace := NpcMotion.pace(id, int(clock))
+	var offset: Vector2 = pace.offset
+	var dist := origin.distance_to(target) if watching else INF
+	var out := {"offset": offset, "toward": NpcMotion.idle_facing(id, tick), "walk": 0, "act": 0.0}
+	if lit or (watching and NpcMotion.glancing(id, tick, dist)):
+		out.toward = NpcMotion.facing_index(origin + offset, target) if dist > 1.0 else REST_FACING
+		if lit and offset != Vector2.ZERO:
+			# Used mid beat: it stops where it is.
+			out.walk = 0
+		return out
+	if pace.walking:
+		out.toward = pace.facing
+		out.walk = int(clock) + 1
+		return out
+	out.act = NpcMotion.act_repeating(id, tick)
+	return out
 
 
 ## Draws `id` at `feet` facing `facing` at once (no turning), walking when

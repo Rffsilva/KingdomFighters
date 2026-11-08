@@ -598,10 +598,13 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 			canvas.draw_line(s + Vector2(-40, -8), s + Vector2(-40, -118), c(&"wood_dark"), 4.0)
 			canvas.draw_line(s + Vector2(40, -8), s + Vector2(40, -118), c(&"wood_dark"), 4.0)
 			# The Quartermaster: a human behind the counter, not a goblin, as a
-			# low-poly figure that faces the player (depth pass 2026-11-07).
-			var toward := 2
+			# low-poly figure that glances at the player now and then, not the whole time
+			# (depth pass 2026-11-07; 2026-11-08).
+			var toward := NpcMotion.idle_facing(&"quartermaster", tick_now)
 			if view and view.sim and not view.sim.fighters.is_empty():
-				toward = NpcMotion.facing_index(s, view.to_screen(view.sim.fighters[0].pos))
+				var me: Vector2 = view.to_screen(view.sim.fighters[0].pos)
+				if NpcMotion.glancing(&"quartermaster", tick_now, s.distance_to(me)):
+					toward = NpcMotion.facing_index(s, me)
 			figures.draw(canvas, &"quartermaster", s - Vector2(0, 12), toward, 0.0, tick_now)
 			_box(canvas, s + Vector2(0, 4), 70.0, 28.0, 18.0, c(&"wood"), c(&"wood").lightened(0.1))
 			for i in 3:
