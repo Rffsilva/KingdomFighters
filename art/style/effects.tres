@@ -1050,7 +1050,7 @@ projectile_shapes = {
 &"magma_lob_skill": &"fireball",
 &"rime_shard_skill": &"shard",
 &"scale_hex_skill": &"orb",
-&"sentence_skill": &"bolt",
+&"sentence_skill": &"orb",
 &"skull_bolt_skill": &"orb",
 &"slag_lob_skill": &"fireball"
 }
