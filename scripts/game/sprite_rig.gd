@@ -79,7 +79,7 @@ extends Resource
 ## brightness to the piece's colors (1 = its own).
 @export var level_saturation := 0.12
 @export var level_contrast := 0.03
-@export var level_brightness := 0.0
+@export var level_brightness := 0.025
 ## The glint sweeping across a piece from its shine level: its color, its
 ## alpha at the top level before the glow, its width (a share of the piece's),
 ## its slant (how far its top leads its bottom, a share of the piece's height),
@@ -96,10 +96,22 @@ extends Resource
 ## min and max.
 @export var glow_colors := PackedColorArray([Color("ffc94a"), Color("6fe3ff"), Color("ff5ad9")])
 @export var glow_rings := PackedInt32Array([3, 6, 10, 15])
-@export var glow_ring_alpha := PackedFloat32Array([0.5, 0.35, 0.22, 0.12])
+@export var glow_ring_alpha := PackedFloat32Array([0.26, 0.2, 0.14, 0.08])
 @export var glow_alpha_min := 0.45
 @export var glow_alpha_max := 0.8
 @export var glow_period_ticks := 120
+## Before the glow level a piece already has a faint pale glow from `preglow_level` (art review
+## 2026-11-10: +1 to +9 could not be told apart): its color and its share of the glow's alpha.
+@export var preglow_level := 6
+@export var preglow_color := Color("fff1c4")
+@export var preglow_alpha := 0.55
+## Sparks rising round a fighter whose gear is at its glow level, in the glow's color: how many, how
+## high they rise (px), how long one takes (ticks), how wide they spread (px) and their size (px).
+@export var spark_count := 6
+@export var spark_rise := 78.0
+@export var spark_ticks := 80
+@export var spark_spread := 26.0
+@export var spark_size := 2.2
 
 @export_group("Animation")
 ## Walk frames: legs_<dir>_1 to legs_<dir>_<walk_frames>. legs_<dir>_0 is standing.

@@ -13,5 +13,5 @@ extra_jewels_from_level = 10
 extra_jewel_percent = Array[int]([2, 5, 10])
 max_success_percent = 75
 intensity_until_level = 5
-shine_from_level = 7
+shine_from_level = 3
 glow_from_level = 10

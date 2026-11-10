@@ -370,7 +370,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [x] God camera: the whole god on screen (`world.gd` `GOD_ZOOM`, `camera_focus`).
 - [x] Rim light on fighters (`SpriteRig.rim_color`); no floor on darkness was needed with it.
 - [x] Elites keep their race: an open war helm, no cape on goblins, trolls and dragonkin, blood iron for orcs (`race_soldier_armor.py` `elite_open_helm`, `NO_CAPE`).
-- [ ] Upgrade level looks: visible steps at +3, +6, +9, a soft glow from +10. *ready*
+- [x] Upgrade level looks: glint from +3, a pale glow from +6, a softer aura and rising sparks from +10 (`SpriteRig.preglow_*`, `spark_*`).
 - [ ] Boss builds, stances and a sharper render at boss size. *ready*
 - [ ] Gods rendered at their own size, then bodies of their own. *ready*
 - [ ] Cape backs, hands, Monk and Crusader clutter, glove and pants icons, civilian variants and child builds. *ready*

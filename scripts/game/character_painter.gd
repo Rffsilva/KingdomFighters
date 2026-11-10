@@ -190,6 +190,8 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 	_draw_figure(canvas, f, posed, look, race_look, tint, tint.a)
 	_ko_xf = Transform2D.IDENTITY
 	_xf(canvas, Transform2D.IDENTITY)
+	if fall == 0.0 and not ViewSettings.reduced_effects_on():
+		_draw_sparks(canvas, f, feet, tick, tint.a)
 	_draw_trail(canvas, f, posed.arms, posed.feet, tick)
 
 
@@ -205,11 +207,32 @@ func _draw_bones(canvas: CanvasItem, f: FighterState, feet: Vector2, squash: Vec
 	_xf(canvas, Transform2D.IDENTITY)
 
 
+## Sparks rising round a fighter whose best piece is at its glow level, in that level's color.
+func _draw_sparks(canvas: CanvasItem, f: FighterState, feet: Vector2, tick: int, alpha: float) -> void:
+	var s := f.stats
+	var best := 0
+	for piece in [s.helm, s.gloves, s.chest, s.pants, _held_in(f, LEFT), _held_in(f, RIGHT)]:
+		if piece:
+			best = maxi(best, piece.gear_level)
+	if best < LEVELS.glow_from_level or rig.glow_colors.is_empty() or rig.spark_ticks <= 0:
+		return
+	var color := rig.glow_colors[mini(best - LEVELS.glow_from_level, rig.glow_colors.size() - 1)]
+	var size := s.size_percent() / 100.0
+	var seed_of := f.get_instance_id() % 97
+	for k in rig.spark_count:
+		var age := fposmod(float(tick + seed_of) / rig.spark_ticks + float(k) / rig.spark_count, 1.0)
+		var side := sin(float(k * 7 + seed_of) * 2.4) * rig.spark_spread + sin(age * TAU + k) * 3.0
+		var at := feet + Vector2(side, -6.0 - age * rig.spark_rise) * size
+		var a := alpha * sin(age * PI)
+		canvas.draw_rect(Rect2(at - Vector2(rig.spark_size, rig.spark_size) * 0.5, Vector2(rig.spark_size, rig.spark_size) * (1.0 + (1.0 - age))),
+			Color(color.lerp(Color.WHITE, 0.45), a))
+
+
 ## Whether any piece the fighter wears or holds is at its glow level.
 func _glows(f: FighterState) -> bool:
 	var s := f.stats
 	for piece in [s.helm, s.gloves, s.chest, s.pants, _held_in(f, LEFT), _held_in(f, RIGHT)]:
-		if piece and piece.gear_level >= LEVELS.glow_from_level:
+		if piece and piece.gear_level >= mini(LEVELS.glow_from_level, rig.preglow_level):
 			return true
 	return false
 
@@ -1304,11 +1327,15 @@ func _draw_shine(canvas: CanvasItem, path: String, at: Vector2, level: int, tint
 ## (on the glow pass, behind the figure): its shape grown wider and fainter,
 ## breathing.
 func _draw_glow(canvas: CanvasItem, path: String, at: Vector2, level: int) -> void:
-	if level < LEVELS.glow_from_level or rig.glow_colors.is_empty():
+	if level < mini(LEVELS.glow_from_level, rig.preglow_level) or rig.glow_colors.is_empty():
 		return
-	var color := rig.glow_colors[mini(level - LEVELS.glow_from_level, rig.glow_colors.size() - 1)]
+	var early := level < LEVELS.glow_from_level
+	var color := rig.preglow_color if early else rig.glow_colors[mini(level - LEVELS.glow_from_level, rig.glow_colors.size() - 1)]
 	var breath := 0.5 + 0.5 * sin(float(_tick) * TAU / rig.glow_period_ticks)
 	var alpha := lerpf(rig.glow_alpha_min, rig.glow_alpha_max, breath) * _glow_alpha
+	if early:
+		# Fainter the further the piece is from its glow level.
+		alpha *= rig.preglow_alpha * float(level - rig.preglow_level + 1) / float(maxi(LEVELS.glow_from_level - rig.preglow_level, 1))
 	for k in rig.glow_rings.size():
 		var ring := _silhouette(path, rig.glow_rings[k])
 		if ring:
