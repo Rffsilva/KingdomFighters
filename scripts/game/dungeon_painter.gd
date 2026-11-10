@@ -108,6 +108,7 @@ func _init(dungeon: DungeonMap, art: ArtStyle, arena_view: ArenaView, game_sim: 
 	_build_levels()
 	if look and not look.props.is_empty() and not low_detail:
 		dressing = Dressing.new(map, look, style, view, _walls, WALL_HEIGHT)
+		dressing.fit_to_levels(level_at)
 
 
 ## Dungeon pixels to screen.

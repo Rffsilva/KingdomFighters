@@ -149,8 +149,65 @@ func _place_rugs() -> void:
 			# A runner along the room's long side, at most 3 tiles across.
 			if inner.size.y > 3:
 				inner = Rect2i(inner.position + Vector2i(0, (inner.size.y - 3) / 2), Vector2i(inner.size.x, 3))
-			rugs.append({"rect": map.rect_to_px(inner), "prop": p, "h": _h(r.id, 9, i + 200)})
+			rugs.append({"rect": map.rect_to_px(inner), "tiles": inner, "prop": p, "h": _h(r.id, 9, i + 200)})
 			break
+
+
+## The smallest rug worth laying, in tiles.
+const RUG_MIN := Vector2i(3, 2)
+
+
+## Ground depth (2026-11-10): the floor has steps (`level_at(tile)`, the painter's). A rug
+## lies on one level: it shrinks to the part of it at its middle tile's level, and is taken
+## away when that is too small. A floor decal never lies on a tile beside a step, where it
+## would hang over the edge.
+func fit_to_levels(level_at: Callable) -> void:
+	var kept: Array[Dictionary] = []
+	for rug in rugs:
+		var fitted := level_rect(rug.tiles, level_at)
+		if fitted.size.x < RUG_MIN.x or fitted.size.y < RUG_MIN.y:
+			continue
+		rug.tiles = fitted
+		rug.rect = map.rect_to_px(fitted)
+		kept.append(rug)
+	rugs = kept
+	for y in map.size.y:
+		for x in map.size.x:
+			var t := Vector2i(x, y)
+			if not map.is_floor(t):
+				continue
+			var here: int = level_at.call(t)
+			for side in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if map.is_floor(t + side) and level_at.call(t + side) != here:
+					_skip[t] = true
+					break
+	_decal.clear()
+
+
+## The part of `tiles` round its middle that lies at the middle tile's level: rows and
+## columns are cut from each side while any of their tiles is at another level.
+static func level_rect(tiles: Rect2i, level_at: Callable) -> Rect2i:
+	var mid := tiles.position + tiles.size / 2
+	var level: int = level_at.call(mid)
+	var flat := func(r: Rect2i) -> bool:
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				if level_at.call(Vector2i(x, y)) != level:
+					return false
+		return true
+	var out := tiles
+	while out.size.x > 0 and out.size.y > 0:
+		if not flat.call(Rect2i(out.position, Vector2i(1, out.size.y))):
+			out = out.grow_individual(-1, 0, 0, 0)
+		elif not flat.call(Rect2i(out.end.x - 1, out.position.y, 1, out.size.y)):
+			out = out.grow_individual(0, 0, -1, 0)
+		elif not flat.call(Rect2i(out.position, Vector2i(out.size.x, 1))):
+			out = out.grow_individual(0, -1, 0, 0)
+		elif not flat.call(Rect2i(out.position.x, out.end.y - 1, out.size.x, 1)):
+			out = out.grow_individual(0, 0, 0, -1)
+		else:
+			break
+	return out
 
 
 func at(p: Vector2) -> Vector2:
