@@ -118,7 +118,7 @@ func at(p: Vector2) -> Vector2:
 
 
 func _vis(s: Vector2, m := MARGIN) -> bool:
-	return s.x > -m and s.x < 1280.0 + m and s.y > -m - 160.0 and s.y < 720.0 + m + 60.0
+	return s.x > -m and s.x < seen.x + m and s.y > -m - 160.0 and s.y < seen.y + m + 60.0
 
 
 ## A screen point to world pixels (the inverse of `at`).
@@ -129,12 +129,18 @@ func _to_world(p: Vector2) -> Vector2:
 
 # --- The ground ---
 
+## How much of the scene the screen shows (more than 1280 x 720 when the view is pulled back, as in a god's arena).
+var seen := Vector2(1280.0, 720.0)
+
+
 func draw_floor(canvas: CanvasItem) -> void:
 	tick_now = sim.tick
-	canvas.draw_rect(Rect2(-MARGIN, -MARGIN - 200.0, 1280.0 + 2.0 * MARGIN, 1200.0), c(&"void"))
+	if canvas.has_method(&"view_size"):
+		seen = canvas.view_size().max(Vector2(1280.0, 720.0))
+	canvas.draw_rect(Rect2(-MARGIN, -MARGIN - 200.0, seen.x + 2.0 * MARGIN, seen.y + 480.0), c(&"void"))
 	var half := map.half_px
 	var tl := _to_world(Vector2(-CELL, -CELL))
-	var br := _to_world(Vector2(1280.0 + CELL, 720.0 + CELL))
+	var br := _to_world(seen + Vector2(CELL, CELL))
 	var lim := half / int(CELL)
 	var t0 := Vector2i((tl / CELL).floor()).clamp(Vector2i(-lim, -lim), Vector2i(lim, lim))
 	var t1 := Vector2i((br / CELL).ceil()).clamp(Vector2i(-lim, -lim), Vector2i(lim, lim))

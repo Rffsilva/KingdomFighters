@@ -554,6 +554,9 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 	var low := rect.position.x
 	var high := rect.end.x - screen.x
 	var target := Vector2(clampf(at_x - screen.x / 2.0, low, high) if high > low else 0.0, 0.0)
+	if high <= low and zoom < 1.0:
+		# A ground narrower than a pulled back screen sits in its middle.
+		target.x = rect.get_center().x - screen.x / 2.0
 	if scroll_vertical:
 		var at_y := ARENA_CENTER.y + float(pos.y) * Y_SCALE / CombatSim.UNITS_PER_PX
 		var top := rect.position.y - top_margin

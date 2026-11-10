@@ -23,6 +23,15 @@ const CourtyardMenu := preload("res://scripts/game/courtyard_menu.gd")
 const CourtyardScene := preload("res://scripts/game/courtyard.gd")
 const Painter := preload("res://scripts/game/world_painter.gd")
 const CAMERA_FOLLOW := 0.15
+## A god's arena is drawn from further back and the camera looks from the player toward the god's chest,
+## so the whole god stays on screen (art review 2026-11-10: at melee range its head left the screen).
+const GOD_ZOOM := 0.85
+## How far of the way from the player to the god's chest the camera looks, and at most how far (px).
+const GOD_LOOK := 0.6
+const GOD_LOOK_MAX := 280.0
+## The god's chest, as a share of its height (a fighter is FIGHTER_PX tall at size 100%).
+const GOD_CHEST := 0.5
+const FIGHTER_PX := 100.0
 const MESSAGE_TICKS := 150
 ## Ticks of lying down before the party stands up at the outpost.
 ## Shorter names than a boss unit's, for the messages.
@@ -198,7 +207,9 @@ func build() -> void:
 		view.god_phase = func() -> Vector2i:
 			var gf: GodFight = runner.god_fight()
 			return Vector2i(gf.phase_no if gf != null else 0, 5)
-	view.center_on(sim.fighters[me].pos)
+	if map.arena and map.region.god != null:
+		view.zoom = GOD_ZOOM
+	view.center_on(camera_focus())
 	view.clear_popups()
 	touch.sim = sim
 	touch.fighter = me
@@ -245,7 +256,7 @@ func _physics_process(_delta: float) -> void:
 			_stand_up()
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
 		maxi(runner.xp - xp_banked, 0))
-	view.center_on(sim.fighters[me].pos, CAMERA_FOLLOW)
+	view.center_on(camera_focus(), CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
 	if _board_ticks > 0:
@@ -922,3 +933,16 @@ func _dot(p: Vector2i, color: Color, radius: float, k: float, square := false) -
 		_overlay.draw_rect(Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2.0), STYLE.ink, false, 1.0)
 	else:
 		_overlay.draw_circle(at, radius, color)
+
+
+## Where the camera looks: the player, or in a god's arena a point between the player and the god's chest.
+func camera_focus() -> Vector2i:
+	var at: Vector2i = sim.fighters[me].pos
+	if not map.arena or map.region.god == null:
+		return at
+	for f in sim.fighters:
+		if f.health() > 0 and f.stats.unit != null and f.stats.unit.resource_path.get_file().get_basename() == String(map.region.god.unit):
+			var chest := FIGHTER_PX * GOD_CHEST * f.stats.size_percent() / 100.0
+			var to := Vector2(f.pos - at) / CombatSim.UNITS_PER_PX + Vector2(0.0, -chest / ArenaView.Y_SCALE)
+			return at + Vector2i((to * GOD_LOOK).limit_length(GOD_LOOK_MAX) * CombatSim.UNITS_PER_PX)
+	return at

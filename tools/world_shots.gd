@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH] [hour=0..1]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH] [hour=0..1] [spot=x,y]
 ## `place` is outpost, near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
 
 const WorldScene := preload("res://scripts/game/world.gd")
@@ -18,6 +18,8 @@ var _zone := 0
 ## The hour to shoot at (0 dawn .. 1 night); below 0 leaves the seed's own.
 var _hour := -1.0
 var _arena := ""
+## Where the player stands in a god's arena (spot=x,y): 0,-230 is at the god's feet.
+var _god_spot := Vector2i(0, -40)
 var _scene: Node
 var _frames := 0
 
@@ -34,6 +36,9 @@ func _initialize() -> void:
 			"ticks": _ticks = int(kv[1])
 			"region": _region = int(kv[1])
 			"hour": _hour = float(kv[1])
+			"spot":
+				var xy := kv[1].split(",")
+				_god_spot = Vector2i(int(xy[0]), int(xy[1]))
 			"size":
 				var wh := kv[1].split("x")
 				_size = Vector2i(int(wh[0]), int(wh[1]))
@@ -66,7 +71,7 @@ func _spot() -> Vector2i:
 		"hoard": return m.hoard_gate + Vector2i(0, 160)
 		"brazier": return m.braziers[1] + Vector2i(0, 200)
 	if _place.begins_with("god"):
-		return Vector2i(0, -40)
+		return _god_spot
 	if _place.begins_with("near"):
 		return m.camps[int(_place.trim_prefix("near"))].center + Vector2i(0, 170)
 	if _place.begins_with("camp"):

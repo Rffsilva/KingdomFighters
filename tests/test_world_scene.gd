@@ -157,6 +157,12 @@ func _god() -> void:
 	for n in 300:
 		arena._physics_process(0.0)
 	_check(arena.outcome == "", "the fight plays without errors")
+	# The camera looks from the player toward the god, from further back, so the whole god is on screen.
+	var focus: Vector2i = arena.camera_focus()
+	var hero_at: Vector2i = arena.sim.fighters[0].pos
+	_check(arena.view.zoom < 1.0, "a god's arena is seen from further back")
+	_check(focus != hero_at and Vector2(focus - hero_at).length() <= arena.GOD_LOOK_MAX * CombatSim.UNITS_PER_PX + 1.0,
+		"the camera looks toward the god, no further than its limit")
 	var fight: SkrabbaFight = arena.runner.god_fight()
 	fight.retries_left = 0
 	arena.runner.xp = 100
