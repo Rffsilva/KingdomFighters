@@ -178,6 +178,8 @@ func _set_act(act: int) -> void:
 	_look = LOOKS.look_of(theme.id)
 	SoundPlayer.music(theme.id if theme.id in SoundPlayer.TRACKS else &"arena")
 	SoundPlayer.ambience(SoundPlayer.bed_for(theme.id))
+	# A Survivor run is open ground, whatever the act's theme.
+	SoundPlayer.space(SoundSpace.open())
 
 
 func _physics_process(_delta: float) -> void:

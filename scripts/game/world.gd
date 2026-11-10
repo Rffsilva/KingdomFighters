@@ -262,6 +262,8 @@ func _setup_ambience() -> void:
 	if bed == &"scrapmoor" and alive.rainy:
 		bed = &"scrapmoor_rain"
 	SoundPlayer.ambience(bed)
+	# The land's own space (an open moor, a mountain side; a god's arena is a hall), not its bed's.
+	SoundPlayer.space(SoundSpace.for_region(map.region.id, map.region.god != null))
 	for t in alive.things:
 		match t.kind:
 			&"frog":

@@ -618,3 +618,126 @@ def throat_sing(f, dur, v):
         w = np.exp(-((hz - peak) / 120.0) ** 2) * 1.2 + 0.8 / k
         out = out + w * sine(fr * k, 0.2 * k)
     return lp(out, 2600) * env(d, 0.3, 0.2, 0.85, 0.4) * v * 0.35
+
+
+# --- Signature instruments (2026-11-10): one per land, so a land is known by
+# the voice that leads its music (the Kingdom keeps the marcato strings and
+# the cello). music_lib.SIGNATURE says which land has which; each is leveled
+# to the marcato's loudness (SIGNATURE_GAIN below), so one can stand in for
+# the other in any part.
+
+def _scoop(f, d, semitones, seconds):
+    """A note reached from `semitones` away over `seconds` (a slide in)."""
+    n = n_samples(d)
+    k = np.clip(np.arange(n) / max(seconds * s.SR, 1.0), 0.0, 1.0)
+    return f * 2 ** (semitones * (1.0 - k) ** 2 / 12.0)
+
+
+def gurdy(f, dur, v):
+    """The goblins' wheel fiddle (a hurdy-gurdy of scrap): a wheel's endless
+    rasping bow, a nasal box and the buzzing bridge that snarls on each note."""
+    d = dur + 0.18
+    n = n_samples(d)
+    fr = const(f, d) * (1.0 + 0.002 * np.sin(TWO_PI * 6.3 * np.arange(n) / s.SR))
+    x = stack(fr, (-11, -2, 6)) + 0.2 * blpulse(fr * 0.5, 0.3)
+    box = lp(hp(x, 700), 1700) * 2.6 + lp(x, 500) * 0.45
+    # The buzzing bridge: a hard, clipped rattle at the note's start.
+    buzz = np.tanh(x * 9.0) * dec(d, 0.09, 0.002) * 0.5
+    rosin = bandpass_noise(n, 31 + int(f), 900, 2600) * 0.10
+    out = lp(np.tanh((box + buzz) * 1.4) + rosin, 2600)
+    return out * env(d, 0.03, 0.08, 0.85, 0.15) * v * SIGNATURE_GAIN["gurdy"]
+
+
+def grave_glass(f, dur, v):
+    """The skeletons' grave glass (a glass harmonica): wet fingers on glass. No
+    stroke and no vibrato: the note swells out of nothing, two tones a hair
+    apart beat slowly against each other, a faint hiss of friction rides on it.
+    (It replaced a bone xylophone on 2026-11-10: Ricardo heard cow bells in its
+    struck, out-of-tune bars. Nothing struck and inharmonic leads a track.)"""
+    d = dur + 0.7
+    n = n_samples(d)
+    fr = const(f, d)
+    out = 0.0
+    # A strong fundamental and a few soft, true harmonics: body enough for a small speaker.
+    for k, g in ((1, 1.0), (2, 0.42), (3, 0.2), (4, 0.09), (5, 0.04)):
+        if f * k > s.SR * 0.42:
+            break
+        out = out + g * (sine(fr * k, 0.13 * k) + sine(fr * k * 1.0022, 0.41 * k)) * 0.5
+    rub = bandpass_noise(n, 83 + int(f), 1400, 3200) * 0.035
+    swell = env(d, min(0.45, 0.25 + dur * 0.2), 0.3, 0.9, 0.7)
+    return lp(out + rub, 2600) * swell * v * SIGNATURE_GAIN["grave_glass"]
+
+
+def horse_fiddle(f, dur, v):
+    """The orcs' horse-head fiddle: two coarse horsehair strings bowed hard, a
+    slide up into each note, a wide vibrato that comes late, a throat of a box."""
+    d = dur + 0.25
+    n = n_samples(d)
+    fr = vib(_scoop(f, d, -1.6, 0.11), d, 5.6, 0.32, 0.22)
+    x = stack(fr, (-14, 3, 12)) + 0.35 * blsaw(fr * 2.0, 0.2)
+    x = np.tanh(x * 2.6)
+    box = lp(hp(x, 350), 900) * 1.2 + lp(hp(x, 1100), 2200) * 1.5 + lp(x, 350) * 0.5
+    hair = bandpass_noise(n, 47 + int(f), 1200, 3000) * 0.14 * (0.6 + 0.4 * np.sin(TWO_PI * 5.6 * np.arange(n) / s.SR))
+    return lp(box + hair, 2600) * env(d, 0.06, 0.12, 0.85, 0.22) * v * SIGNATURE_GAIN["horse_fiddle"]
+
+
+def stone_voice(f, dur, v):
+    """The trolls' stone voice: one huge closed-mouth bass, a growl an octave
+    under it, sliding slowly onto each note."""
+    d = dur + 0.6
+    fr = vib(_scoop(f, d, -2.2, 0.35), d, 3.4, 0.12, 0.6)
+    out = 0.0
+    for k in range(1, 14):
+        hz = f * k
+        if hz > s.SR * 0.42:
+            break
+        w = np.exp(-((hz - 300) / 160.0) ** 2) + 0.35 * np.exp(-((hz - 950) / 200.0) ** 2) + 0.5 / (k ** 1.5)
+        out = out + w * sine(fr * k, 0.17 * k)
+    growl = np.tanh(blsaw(fr * 0.5) * 3.0) * 0.35
+    growl = lp(growl, 420) * (0.75 + 0.25 * np.sin(TWO_PI * 27.0 * np.arange(len(growl)) / s.SR))
+    return lp(out + growl, 1800) * env(d, 0.35, 0.3, 0.9, 0.55) * v * SIGNATURE_GAIN["stone_voice"]
+
+
+def ash_reed(f, dur, v):
+    """The demons' ash reed (a duduk's cousin): a soft, hollow double reed,
+    breath in it, a slow deep vibrato, each note bent up from below."""
+    d = dur + 0.3
+    n = n_samples(d)
+    fr = vib(_scoop(f, d, -0.9, 0.16), d, 4.2, 0.28, 0.3)
+    # Odd harmonics (a stopped pipe), the upper ones soft.
+    x = sine(fr) + 0.42 * sine(fr * 3, 0.1) + 0.16 * sine(fr * 5, 0.2) + 0.12 * sine(fr * 2, 0.3) + 0.06 * sine(fr * 7, 0.4)
+    x = np.tanh(x * 1.5)
+    breath = bandpass_noise(n, 59 + int(f), 500, 2400) * (0.10 + 0.25 * dec(d, 0.08, 0.004))
+    return lp(x + breath, 2000) * env(d, 0.09, 0.15, 0.88, 0.28) * v * SIGNATURE_GAIN["ash_reed"]
+
+
+def wyrm_zither(f, dur, v):
+    """The dragonkin's long zither: a plucked silk string pressed after the
+    pluck so the note bends and sinks back; a long note is plucked again."""
+    ring = 1.3
+    d = max(dur, 0.25) + ring
+    n = n_samples(d)
+    out = np.zeros(n)
+    at, k = 0.0, 0
+    again = 0.19
+    while at < max(dur - 0.08, 0.01):
+        m = n_samples(ring)
+        t = np.arange(m) / s.SR
+        # The press: up a little under a semitone 60 ms after the pluck, back by 400 ms.
+        bend = 0.8 * np.exp(-((t - 0.11) / 0.07) ** 2) if k == 0 else 0.0
+        fr = f * 2 ** (bend / 12.0) * np.ones(m)
+        tone = sine(fr) + 0.55 * sine(fr * 2.003, 0.1) + 0.3 * sine(fr * 3.01, 0.2) + 0.14 * sine(fr * 4.02, 0.3)
+        pick = karplus(f, ring, 0.35, 5 + k)[:m]
+        nail = bandpass_noise(m, 71 + k, 1500, 3500) * dec(ring, 0.006, 0.0005) * 0.5
+        pluck_ = (tone * 0.6 + pick * 0.8) * dec(ring, 0.42, 0.001) + nail
+        i = int(at * s.SR)
+        out[i:i + m] += pluck_[:n - i] * (1.0 if k == 0 else 0.5)
+        at += again if dur > 1.1 else 1e9
+        k += 1
+    return lp(out, 2800) * v * SIGNATURE_GAIN["wyrm_zither"]
+
+
+## Each signature voice's level against the marcato (measured over C3 to C5 by
+## tools/audio/signature_check.py; rerun it after changing a voice).
+## The plucked one sits a little under the match: its plucks peak over their average.
+SIGNATURE_GAIN = {"gurdy": 0.60, "grave_glass": 0.63, "horse_fiddle": 0.51, "stone_voice": 0.30, "ash_reed": 0.35, "wyrm_zither": 1.0}
