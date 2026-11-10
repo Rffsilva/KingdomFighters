@@ -573,6 +573,11 @@ func _go_up() -> bool:
 	if run != null and run.online != null:
 		_go_up_online()
 		return true
+	if run != null and run.return_zone != null and character != null:
+		# Entered from the Open World's mouth: the way up leads back out, as a new outing in the same land.
+		WorldRun.current = WorldRun.new(run.return_zone, DungeonRun.random_seed(), character.level)
+		open_scene.call(WorldRun.SCENE)
+		return true
 	CourtyardScene.arrive_at = &"hall"
 	open_scene.call(COURTYARD)
 	return true

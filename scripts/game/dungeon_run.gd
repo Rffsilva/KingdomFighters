@@ -21,6 +21,9 @@ const MODE_NAMES := ["Easy", "Medium", "Hardcore"]
 ## The run the dungeon scene plays next, set by whoever starts it.
 static var current: DungeonRun
 
+## The land of the Open World this dungeon was entered from (its mouth): leaving a solo run goes back out there.
+var return_zone: WorldRegion
+
 var theme: DungeonTheme
 var level := 1
 ## How strong the monsters are (the party's average level unless the players
