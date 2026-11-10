@@ -29,7 +29,7 @@ extends Resource
 ## The gear's color grows more intense up to this level; a shine pulses over
 ## it from the second; a glow rings it from the third (see SpriteRig).
 @export var intensity_until_level := 5
-@export var shine_from_level := 7
+@export var shine_from_level := 3
 @export var glow_from_level := 10
 
 
