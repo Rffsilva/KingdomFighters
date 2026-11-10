@@ -126,3 +126,7 @@ xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_s
 - A plain weapon's arm is drawn **in front of the body** unless the fighter faces away from the camera (N, NE, NW), so a two-hander is never hidden behind the torso (`CharacterPainter._posed`).
 - A weapon is squashed along its length by the aim's foreshortening, but never below `SpriteRig.weapon_min_scale` (0.8) and never stretched, so it keeps one size in every facing.
 - Check: `art_shots.gd holds weapons=<id>,... preset=<name>` (a row per weapon, all 8 facings; `move=light at=6` for a swing). Before / after: `docs/screenshots/animation/holds_*.png`.
+
+## Hit recoil, the impact bite, the walk lean and the hair trail (2026-11-10)
+
+`CharacterPainter._animate` reads the sim's push (`FighterState.push_total`) and hitstun to knock a hit fighter's upper body the way it was pushed, on a spring (`SpriteRig.hit_knock`, `hit_knock_stiffness`, `hit_knock_damping`, `hit_knock_max`, `hit_knock_head`), heavier for a longer hitstun (`hit_weight_ticks`, `hit_weight_min`, `hit_weight_max`). The attacker leans further through its hit freeze (`impact_lean`), a walking fighter leans forward (`walk_lean`) and hair trails the head (`hair_trail`, `hair_trail_max`). Tune these numbers in the rig, never in code; `tests/test_scene_light.gd` keeps them in range. Check a change with `tools/look_video.py record` (`hammer_closeup` has a Combo, a hit taken and a block).
