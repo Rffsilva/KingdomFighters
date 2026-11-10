@@ -5,6 +5,8 @@ extends SceneTree
 
 const LOOKS: DungeonLooks = preload("res://art/style/dungeon_looks.tres")
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+const CourtyardPainter := preload("res://scripts/game/courtyard_painter.gd")
 
 func _initialize() -> void:
 	var failures := 0
@@ -23,6 +25,18 @@ func _initialize() -> void:
 	if SceneLight.WASH <= 0.0 or SceneLight.WASH > 0.5 or SceneLight.OCCLUDER_SHARE > 1.0 \
 			or SceneLight.CARRIED_REACH < 200.0 or SceneLight.DOWNSCALE < 1.0:
 		print("FAIL the scene light's numbers are out of range")
+		failures += 1
+	# The other scenes: every ambient light keeps a fight readable, the open world's night is its darkest
+	# hour and its day is close to white (the light map tops out at white, so day lights fade by themselves).
+	for a in [ArenaView.ARENA_AMBIENT, CourtyardPainter.AMBIENT, WorldAlive.LIGHT_DAY, WorldAlive.LIGHT_DUSK,
+			WorldAlive.LIGHT_NIGHT, WorldAlive.LIGHT_ARENA]:
+		var value := maxf(a.r, maxf(a.g, a.b))
+		if value < 0.45 or value > 1.0:
+			print("FAIL an ambient light is out of range: ", a)
+			failures += 1
+	if WorldAlive.LIGHT_NIGHT.get_luminance() >= WorldAlive.LIGHT_DUSK.get_luminance() \
+			or WorldAlive.LIGHT_DUSK.get_luminance() >= WorldAlive.LIGHT_DAY.get_luminance() or WorldAlive.LIGHT_DAY.get_luminance() < 0.85:
+		print("FAIL the open world's light does not fall from day to dusk to night")
 		failures += 1
 	for tick in [0, 7, 100, 1234]:
 		if absf(SceneLight.flicker(tick, 3)) > 1.0001:

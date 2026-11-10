@@ -69,6 +69,12 @@ var style: ArtStyle
 ## The ArenaView: its to_screen maps the courtyard onto the screen and its
 ## sim's tick makes the torches flicker.
 var view: ArenaView
+## The scene light: the courtyard's ambient light (a haven at dusk, warm lights in a cool evening), and how far
+## a torch's, a lamp's and the forge's light reaches (the drawn glow SceneLight widens).
+const AMBIENT := Color(0.84, 0.82, 0.88)
+const TORCH_LIGHT := 80.0
+const LAMP_LIGHT := 95.0
+const FORGE_LIGHT := 120.0
 ## The spot to light up (the one the character stands at), or &"".
 var highlight := &""
 ## Where the character stands (courtyard pixels) and whether to look at it:
@@ -1101,6 +1107,7 @@ func _draw_torch(canvas: CanvasItem, at_point: Vector2, seed: int, flame_color :
 		at_point + Vector2(0, -20 - flicker), at_point + Vector2(4, -9), at_point + Vector2(6, 0)])
 	var fire := style.grace if flame_color.a == 0.0 else flame_color
 	canvas.draw_circle(at_point - Vector2(0, 8), 18.0, Color(fire, 0.12))
+	view.note_light(canvas, at_point + Vector2(0, 50), TORCH_LIGHT, fire)
 	_poly(canvas, flame, fire, 1.0)
 	canvas.draw_colored_polygon(PackedVector2Array([at_point + Vector2(-3, 0), at_point + Vector2(0, -10 - flicker),
 		at_point + Vector2(3, 0)]), style.grace_pale)
@@ -2071,6 +2078,7 @@ func _draw_lamp(canvas: CanvasItem, p: Vector2, seed: int) -> void:
 	var lamp := p + Vector2(10, -LAMP_HEIGHT + 20)
 	var flicker := 0.03 * sin(_tick() * 0.6 + seed)
 	canvas.draw_circle(lamp + Vector2(0, -6), 22.0, Color(style.grace, 0.12 + flicker))
+	view.note_light(canvas, p + Vector2(8, 0), LAMP_LIGHT, style.grace)
 	canvas.draw_circle(lamp + Vector2(0, -6), 5.0, style.grace_pale)
 	TerrainArt.draw_prop(canvas, "prop_lantern", lamp, Color.WHITE, Vector2.ONE, false)
 
@@ -2091,6 +2099,7 @@ func _draw_forge(canvas: CanvasItem) -> void:
 		Vector2(mid + 16, fl.y - 42), Vector2(mid + 28, fl.y - 30), Vector2(mid + 28, fl.y - 6)])
 	_poly(canvas, mouth, style.void_color)
 	canvas.draw_circle(Vector2(mid, fl.y - 18), 34.0, Color(style.parry_aura, 0.12))
+	view.note_light(canvas, Vector2(mid, fl.y + 20), FORGE_LIGHT, style.hyperarmor_rim)
 	_poly(canvas, PackedVector2Array([Vector2(mid - 22, fl.y - 8), Vector2(mid - 10, fl.y - 30 - flicker), Vector2(mid, fl.y - 22),
 		Vector2(mid + 8, fl.y - 34 + flicker), Vector2(mid + 22, fl.y - 8)]), style.hyperarmor_rim, 1.0)
 	canvas.draw_colored_polygon(PackedVector2Array([Vector2(mid - 12, fl.y - 8), Vector2(mid, fl.y - 24 - flicker),

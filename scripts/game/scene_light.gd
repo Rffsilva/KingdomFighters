@@ -53,7 +53,9 @@ const WASH := 0.22
 var view: Node2D
 ## The scene's light with nothing lit.
 var ambient := Color(0.5, 0.5, 0.6)
-## Returns the scene's own lights: [{pos (screen px), radius, color, h (a seed)}].
+## Returns the scene's own lights: [{pos (screen px), radius, color, h (a seed)}]. A painter
+## can also note a light as it draws its flame (ArenaView.note_light). The map tops out at
+## white, so in daylight the lights fade by themselves.
 var sources := Callable()
 ## Returns the screen rects no light reaches (wall tops).
 var occluders := Callable()
@@ -153,10 +155,12 @@ func _draw_lights() -> void:
 	var sim: CombatSim = v.sim
 	if sim == null:
 		return
+	var scene: Array = v.frame_lights.duplicate()
 	if sources.is_valid():
-		for s in sources.call():
-			var f := 1.0 + SOURCE_FLICKER * flicker(sim.tick, s.get("h", 0))
-			_pool(s.pos, s.radius * SOURCE_REACH * f, s.color, 0.9 * f)
+		scene.append_array(sources.call())
+	for s in scene:
+		var f := 1.0 + SOURCE_FLICKER * flicker(sim.tick, s.get("h", 0))
+		_pool(s.pos, s.radius * SOURCE_REACH * f, s.color, 0.9 * f)
 	for i in sim.fighters.size():
 		var f: FighterState = sim.fighters[i]
 		if f.stats.unit != null or f.status == FighterState.Status.KO:

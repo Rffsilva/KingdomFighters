@@ -190,6 +190,7 @@ func build() -> void:
 	view.live_floor = painter.draw_floor
 	view.scene_hides = func(f: FighterState) -> bool: return DragonkinPainter.hides(painter, f)
 	view.props = painter.props()
+	view.light_scene(alive.ambient())
 	if map.region.god != null:
 		view.god_unit = map.region.god.unit
 		view.god_id = map.region.god.id
@@ -233,6 +234,8 @@ func _physics_process(_delta: float) -> void:
 	if state.interact.pressed and _cooldown == 0 and _fall_ticks == 0:
 		_use()
 	alive.update(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
+	alive.lit = view.scene_light.on()
+	view.scene_light.ambient = alive.ambient()
 	_emitters.play(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
 	_discover()
 	if _fall_ticks > 0:

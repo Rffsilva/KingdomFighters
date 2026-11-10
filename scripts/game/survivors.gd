@@ -82,6 +82,7 @@ func _ready() -> void:
 		open_scene.call(COURTYARD)
 		return
 	view = ArenaView.new()
+	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.bindings = bindings
 	view.tips.enabled = true
 	view.tips.start_run()

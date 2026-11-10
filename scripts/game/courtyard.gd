@@ -308,6 +308,7 @@ func start(at := &"") -> void:
 	painter = CourtyardPainter.new(LAYOUT, STYLE, view)
 	view.floor_drawer = painter.draw_ground
 	view.props = painter.props()
+	view.light_scene(CourtyardPainter.AMBIENT)
 	view.clear_popups()
 	if at != &"":
 		moved_to(at)
