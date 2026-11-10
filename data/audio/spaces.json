@@ -19,7 +19,7 @@
     "cave": {"about": "a huge cavern: three echoes coming back from far walls, a long dark tail with lumps in it",
       "taps": [[130, -10], [290, -14], [520, -19]], "tail": {"seconds": 3.2, "band": [90, 700], "pre_ms": 45, "low_db": -15, "ring_db": -18, "lumps": 5}},
     "forge": {"about": "an iron hall: hard close reflections and a tail that rings like plate",
-      "taps": [[58, -12], [127, -17]], "tail": {"seconds": 1.4, "band": [250, 2200], "pre_ms": 15, "low_db": -18, "ring_db": -16, "metal": 0.5}},
+      "taps": [[58, -12], [127, -17]], "tail": {"seconds": 1.4, "band": [250, 2200], "pre_ms": 15, "low_db": -18, "ring_db": -16, "metal": 0.15}},
     "peak": {"about": "a mountain side: the cliff answers late, twice, and the air takes the rest",
       "taps": [[340, -15], [720, -22]], "tail": {"seconds": 1.2, "band": [400, 2400], "pre_ms": 60, "low_db": -27, "ring_db": -27}},
     "bog": {"about": "wet moss and roots: nothing comes back but a short dull wash",

@@ -648,27 +648,24 @@ def gurdy(f, dur, v):
     return out * env(d, 0.03, 0.08, 0.85, 0.15) * v * SIGNATURE_GAIN["gurdy"]
 
 
-def bone_keys(f, dur, v):
-    """The skeletons' bone xylophone: dry, hollow bars with partials that do
-    not agree, a clack on each stroke; a long note is a roll of strokes."""
-    hit = 0.55
-    d = max(dur, 0.2) + hit
+def grave_glass(f, dur, v):
+    """The skeletons' grave glass (a glass harmonica): wet fingers on glass. No
+    stroke and no vibrato: the note swells out of nothing, two tones a hair
+    apart beat slowly against each other, a faint hiss of friction rides on it.
+    (It replaced a bone xylophone on 2026-11-10: Ricardo heard cow bells in its
+    struck, out-of-tune bars. Nothing struck and inharmonic leads a track.)"""
+    d = dur + 0.7
     n = n_samples(d)
-    out = np.zeros(n)
-    # One stroke, then a roll every ROLL seconds while the note is held.
-    roll = 0.115
-    at, k = 0.0, 0
-    while at < max(dur - 0.05, 0.01):
-        m = n_samples(hit)
-        fr = const(f, hit)
-        bar = sine(fr) + 0.45 * sine(fr * 2.76) + 0.22 * sine(fr * 5.4) + 0.5 * sine(fr * 0.5)
-        clack = bandpass_noise(m, 11 + k + int(f), 900, 3200) * dec(hit, 0.012, 0.0005) * 1.6
-        stroke = (bar * dec(hit, 0.16, 0.001) + clack) * (1.0 if k == 0 else 0.6 + 0.12 * (k % 3))
-        i = int(at * s.SR)
-        out[i:i + m] += stroke[:n - i]
-        at += roll if dur > 0.45 else 1e9
-        k += 1
-    return lp(out, 3000) * v * SIGNATURE_GAIN["bone_keys"]
+    fr = const(f, d)
+    out = 0.0
+    # A strong fundamental and a few soft, true harmonics: body enough for a small speaker.
+    for k, g in ((1, 1.0), (2, 0.42), (3, 0.2), (4, 0.09), (5, 0.04)):
+        if f * k > s.SR * 0.42:
+            break
+        out = out + g * (sine(fr * k, 0.13 * k) + sine(fr * k * 1.0022, 0.41 * k)) * 0.5
+    rub = bandpass_noise(n, 83 + int(f), 1400, 3200) * 0.035
+    swell = env(d, min(0.45, 0.25 + dur * 0.2), 0.3, 0.9, 0.7)
+    return lp(out + rub, 2600) * swell * v * SIGNATURE_GAIN["grave_glass"]
 
 
 def horse_fiddle(f, dur, v):
@@ -742,5 +739,5 @@ def wyrm_zither(f, dur, v):
 
 ## Each signature voice's level against the marcato (measured over C3 to C5 by
 ## tools/audio/signature_check.py; rerun it after changing a voice).
-## The struck and plucked ones sit a little under the match: their strokes peak over their average.
-SIGNATURE_GAIN = {"gurdy": 0.60, "bone_keys": 0.42, "horse_fiddle": 0.51, "stone_voice": 0.30, "ash_reed": 0.35, "wyrm_zither": 1.0}
+## The plucked one sits a little under the match: its plucks peak over their average.
+SIGNATURE_GAIN = {"gurdy": 0.60, "grave_glass": 0.63, "horse_fiddle": 0.51, "stone_voice": 0.30, "ash_reed": 0.35, "wyrm_zither": 1.0}

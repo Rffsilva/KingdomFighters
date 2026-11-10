@@ -92,7 +92,7 @@ A dungeon plays the track named after its theme id (`dungeon.gd` `_theme_track`,
 | Land | Instrument (`synth32`) | What it is |
 |---|---|---|
 | Goblins (Scrapmoor, Crypt) | `gurdy` | a wheel fiddle of scrap: an endless rasping bow, a nasal box, a bridge that snarls on each note |
-| Skeletons (Barrowfields, Graveyard) | `bone_keys` | a bone xylophone: dry hollow strokes with partials that do not agree; a long note is a roll |
+| Skeletons (Barrowfields, Graveyard) | `grave_glass` | a glass harmonica: no stroke and no vibrato, a cold tone swelling out of nothing, two tones a hair apart beating (a bone xylophone at first; Ricardo, the same day: "I don't like the cow bells") |
 | Orcs (Bloodfields, Warcamp) | `horse_fiddle` | a horse-head fiddle: coarse strings bowed hard, a slide into each note, a wide late vibrato |
 | Trolls (Deepmoss, Troll Caverns) | `stone_voice` | one huge closed-mouth bass with a growl an octave under it, sliding slowly onto each note |
 | Demons (Ember Marches, Ember Forge) | `ash_reed` | a hollow double reed with breath in it, each note bent up from below |
@@ -113,7 +113,7 @@ The lever is `music_lib.SIGNATURE`, `LAND_TRACKS` (which track belongs to which 
 | `crypt` | the Crypt | close, hard reflections (42 and 97 ms), a dark 1.6 s tail |
 | `graveyard` | the Graveyard | a far slap, a thin wash |
 | `cave` | the Troll Caverns | three echoes from far walls (130, 290, 520 ms), a 3.2 s dark tail with lumps in it |
-| `forge` | the Ember Forge | hard close reflections, a tail that rings like plate |
+| `forge` | the Ember Forge | hard close reflections, a tail with a faint ring of plate in it |
 | `peak` | the Dragon's Roost, the Cinder Spine | the cliff answers late, twice (340 and 720 ms), thin air |
 | `bog` | the Deepmoss | nothing comes back but a short dull wash |
 | `moor` | the Scrapmoor, the Barrowfields | dry, one faint answer from far off |

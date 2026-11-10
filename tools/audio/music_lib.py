@@ -13,7 +13,7 @@ through fight() (double time, a bass ostinato, war drums, builds).
 Since 2026-11-10 every land has a signature instrument (SIGNATURE, sign()):
 the marcato and the cello are the Kingdom's; in a land's tracks the part the
 table below calls horn or low strings is played by the land's own voice (the
-goblins' wheel fiddle, the skeletons' bone xylophone, the orcs' horse-head
+goblins' wheel fiddle, the skeletons' grave glass, the orcs' horse-head
 fiddle, the trolls' stone voice, the demons' ash reed, the dragonkin's long
 zither), and the land's hall has its own air (HALLS).
 
@@ -24,7 +24,7 @@ zither), and the land's hall has its own air (HALLS).
   arena          D phrygian, 140 bpm. Survive: tremolo strings, taiko and kicks, horn, choir (Dread).
   boss           C harmonic, 120 bpm. Taiko, a circling horn, a chanting choir, a toll (Dread).
   crypt          C# aeolian, 72 bpm. Drips, a heartbeat, the goblins' wheel fiddle over a cello, a whistle far off (Dread).
-  graveyard      F# phrygian, 66 bpm. Rattling pizzicato, a lament on the bone xylophone over a cello, a cracked music box (Dread).
+  graveyard      F# phrygian, 66 bpm. Rattling pizzicato, a lament on the grave glass over a cello, a cracked music box (Dread).
   warcamp        A phrygian, 104 bpm. Throat-sung drone, war drums, the horse-head fiddle's call, a chant (Orcs, Dread).
   troll_caverns  C aeolian, 60 bpm. A drone, a cave organ, the stone voice, dripping metal (Trolls, Dread).
   ember_forge    F# phrygian_dom, 120 bpm. Anvils, an organ, the ash reed, a chanting choir (Demons, Dread).
@@ -2618,7 +2618,7 @@ def _build():
 
 SIGNATURE = {
     "goblin": s32.gurdy,          # a wheel fiddle of scrap: rasping, nasal, snarling
-    "skeleton": s32.bone_keys,    # a bone xylophone: dry hollow strokes and rolls
+    "skeleton": s32.grave_glass,  # a glass harmonica: a cold tone swelling out of nothing, beating
     "orc": s32.horse_fiddle,      # a horse-head fiddle: coarse, sliding, wide vibrato
     "troll": s32.stone_voice,     # one huge closed-mouth bass with a growl under it
     "demon": s32.ash_reed,        # a hollow double reed bent up from below
