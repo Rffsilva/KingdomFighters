@@ -188,7 +188,8 @@ func _ready() -> void:
 	view.top_margin = 120.0
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
-	view.add_child(_overlay)
+	view.zoom = ArenaView.CLOSE_ZOOM
+	view.add_overlay(_overlay)
 	touch = TouchControls.new()
 	touch.bindings = bindings
 	touch.menu_pressed.connect(_back)
@@ -1118,13 +1119,13 @@ func _go_offline() -> void:
 func _minimap_alpha() -> float:
 	var box := Rect2(MINIMAP_AT, minimap.size_px()).grow(40.0)
 	for f in sim.fighters:
-		var at := view.to_screen(f.pos)
+		var at := view.window_pos(f.pos)
 		if box.intersects(Rect2(at - Vector2(30, 110), Vector2(60, 120))):
 			return MINIMAP_FADED
 	# The training pen too: its fence and dummy are what you walk toward.
 	var pen := LAYOUT.pen
-	var top_left := view.to_screen(pen.position * CombatSim.UNITS_PER_PX)
-	var bottom_right := view.to_screen(pen.end * CombatSim.UNITS_PER_PX)
+	var top_left := view.window_pos(pen.position * CombatSim.UNITS_PER_PX)
+	var bottom_right := view.window_pos(pen.end * CombatSim.UNITS_PER_PX)
 	if box.intersects(Rect2(top_left, bottom_right - top_left)):
 		return MINIMAP_FADED
 	return 1.0
@@ -1190,7 +1191,7 @@ func _draw_overlay() -> void:
 	if not spot.is_empty():
 		var text := "%s   (%s)" % [_spot_text(spot.id), _use_names()]
 		# Under the character's feet, so it never leaves the screen at the doors.
-		var under := view.to_screen(sim.fighters[0].pos) + Vector2(0, 48)
+		var under := view.window_pos(sim.fighters[0].pos) + Vector2(0, 48)
 		_bubble(Vector2(clampf(under.x, 260, 1020), minf(under.y, 660)), text, STYLE.bone)
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
@@ -1210,7 +1211,7 @@ func _draw_closed_signs() -> void:
 			if s.id != id:
 				continue
 			var area: Rect2i = s.area
-			var top := view.to_screen((area.position + Vector2i(area.size.x / 2, 0)) * CombatSim.UNITS_PER_PX)
+			var top := view.window_pos((area.position + Vector2i(area.size.x / 2, 0)) * CombatSim.UNITS_PER_PX)
 			if top.x < -80 or top.x > 1360 or top.y < -40 or top.y > 760:
 				continue
 			_bubble(top + Vector2(0, -26), "CLOSED", Color(STYLE.bone, 0.85))
@@ -1258,7 +1259,7 @@ func _draw_tour() -> void:
 ## A marker over `area` when it is on screen, else an arrow at the screen's
 ## edge pointing toward it. Shared by the tour and the quest guide.
 func _draw_pointer(area: Rect2i) -> void:
-	var p := view.to_screen(area.get_center() * CombatSim.UNITS_PER_PX)
+	var p := view.window_pos(area.get_center() * CombatSim.UNITS_PER_PX)
 	var bob := sin(Time.get_ticks_msec() / 200.0) * 6.0
 	var color := STYLE.grace
 	if Rect2(40, 90, 1200, 590).has_point(p):

@@ -78,6 +78,8 @@ func _process(_delta: float) -> bool:
 		# Park the character in the pen, hide the HUD, freeze the camera.
 		_scene.sim.fighters[0].pos = Courtyard.LAYOUT.dummy_spot * CombatSim.UNITS_PER_PX + Vector2i(-60, 0) * CombatSim.UNITS_PER_PX
 		_scene.set_physics_process(false)
+		# The overview stitches whole screens of the world: no closer camera.
+		view.zoom = 1.0
 		_scene.view._floor_key = []
 		_hide_ui()
 		var floor_rect: Rect2 = view._floor_rect()
