@@ -558,7 +558,6 @@ func _equipment_list(p: FighterStats) -> Button:
 	_list_title.text = EQUIPMENT_SLOTS[k]
 	if k == 1 and _two_handed_main():
 		_small("Two-handed main hand: an off hand replaces it")
-	_jewel_row()
 	var current = sheet.weapons[k] if k < HANDS else sheet.armor[k - HANDS]
 	if sheet.owns_gear():
 		_best_row()
@@ -581,6 +580,9 @@ func _equipment_list(p: FighterStats) -> Button:
 		grid.add_child(tile)
 		if first == null or item == current:
 			first = tile
+	# The jewels sit under the pieces: on a phone the list is short, and the
+	# pieces are what this page is for (the jewels are used at the Blacksmith).
+	_jewel_row()
 	_show_detail(_choice_text(k, current, false, false), null, current, k)
 	_show_stats()
 	return first
@@ -962,7 +964,10 @@ func _forge(sup: ActionData) -> Button:
 			var have: Array = SuperMods.progress(sup, m, sheet.quest_flags)
 			b.text = "Locked: %s  %d/%d" % [m.name, mini(have[0], have[1]), have[1]]
 		else:
-			b.text = ("[x] " if on else "[  ] ") + str(m.name)
+			# A switch, lit gold while carried (the tabs' look), not "[x]" text.
+			b.text = str(m.name)
+			b.toggle_mode = true
+			b.button_pressed = on
 		var detail: String = "%s\n%s" % [m.name, m.text]
 		if not open:
 			detail += "\nTo unlock: %s." % m.unlock.text
