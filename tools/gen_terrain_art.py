@@ -12,6 +12,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "lowpoly"))
 
+import numpy as np  # noqa: E402
+
 import mesh  # noqa: E402
 import props  # noqa: E402
 import terrain  # noqa: E402
@@ -21,6 +23,29 @@ OUT = os.path.join(HERE, "..", "art", "terrain")
 
 def flat(model, w, h, name):
     mesh.render(model, (w, h), (0, h), flat=True, outline=0).save(os.path.join(OUT, name + ".png"))
+
+
+# Ground depth (2026-11-10): the floor and ground tiles were looked at straight
+# down while everything standing on them is seen at 3/4. Each tile's relief now
+# leans up the screen by TILT pixels per pixel of height, as the game's camera
+# would show it: a raised stone shows a front face along its near edge and hides
+# its far one. The lean fades out within TILT_EDGE of the tile's border, so any
+# two tiles still meet without a seam.
+TILT = 1.0
+TILT_EDGE = 2.5
+
+
+def tilted(model, size=64.0):
+    def lean(p):
+        q = p.copy()
+        rim = np.minimum(np.minimum(p[:, 0], size - p[:, 0]), np.minimum(p[:, 2], size - p[:, 2]))
+        q[:, 2] += p[:, 1] * TILT * np.clip(rim / TILT_EDGE, 0.0, 1.0)
+        return q
+    return model.apply(lean)
+
+
+def ground(model, name):
+    flat(tilted(model), 64, 64, name)
 
 
 # name -> (model, canvas size, anchor): flat ones look straight on, the rest are
@@ -106,11 +131,11 @@ def main():
         return
     os.makedirs(OUT, exist_ok=True)
     for s in range(8):
-        flat(terrain.floor_tile(s * 7 + 1), 64, 64, "floor_%d" % s)
+        ground(terrain.floor_tile(s * 7 + 1), "floor_%d" % s)
     for style, build in (("plank", terrain.floor_plank), ("cobble", terrain.floor_cobble), ("slab", terrain.floor_slab),
                          ("plate", terrain.floor_plate), ("scale", terrain.floor_scale), ("cave", terrain.floor_cave)):
         for s in range(4):
-            flat(build(s * 11 + 5), 64, 64, "floor_%s_%d" % (style, s))
+            ground(build(s * 11 + 5), "floor_%s_%d" % (style, s))
     for s in range(2):
         flat(terrain.wall_face(s * 5 + 3), 64, 22, "wall_face_%d" % s)
         flat(terrain.cap_tile(s * 5 + 2), 64, 64, "cap_%d" % s)
@@ -125,7 +150,7 @@ def ground_out():
     """The open world's ground tiles (ground_<kind>_<n>), grey reliefs tinted by the region."""
     for kind, (build, count) in terrain.GROUND_TILES.items():
         for n in range(count):
-            flat(build(n * 11 + 5), 64, 64, "ground_%s_%d" % (kind, n))
+            ground(build(n * 11 + 5), "ground_%s_%d" % (kind, n))
 
 
 if __name__ == "__main__":

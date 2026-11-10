@@ -47,11 +47,13 @@ def stone_slab(x0, z0, x1, z1, rise, bevel, seed, color=STONE, grid=3, rough=1.4
     def top(i, j):
         return rise + (_rand(seed, i, j) - 0.5) * 2 * rough
     m = relief(x0 + bevel, z0 + bevel, x1 - bevel, z1 - bevel, grid, grid, top, color, seed)
+    # The sloped edge, mitred at the corners (ground depth 2026-11-10: with the
+    # tiles leaned to the 3/4 view, open corners showed as ticks in the joints).
     lo, hi = 0.0, rise * 0.55
-    m += relief(x0, z0, x1, z0 + bevel, 1, 1, lambda i, j: lo if j == 0 else hi, color, seed)
-    m += relief(x0, z1 - bevel, x1, z1, 1, 1, lambda i, j: hi if j == 0 else lo, color, seed + 1)
-    m += relief(x0, z0 + bevel, x0 + bevel, z1 - bevel, 1, 1, lambda i, j: lo if i == 0 else hi, color, seed + 2)
-    m += relief(x1 - bevel, z0 + bevel, x1, z1 - bevel, 1, 1, lambda i, j: hi if i == 0 else lo, color, seed + 3)
+    a, b, c, d = (x0, lo, z0), (x1, lo, z0), (x1, lo, z1), (x0, lo, z1)
+    e, f, g, h = (x0 + bevel, hi, z0 + bevel), (x1 - bevel, hi, z0 + bevel), (x1 - bevel, hi, z1 - bevel), (x0 + bevel, hi, z1 - bevel)
+    for p, q, r, s in ((a, b, f, e), (b, c, g, f), (c, d, h, g), (d, a, e, h)):
+        m += Mesh.of([(p, q, r), (p, r, s)], color)
     return m
 
 

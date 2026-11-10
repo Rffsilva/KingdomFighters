@@ -126,6 +126,7 @@ func _ready() -> void:
 		if god_track != &"" and ResourceLoader.exists("res://audio/music/%s.ogg" % god_track):
 			SoundPlayer.music(god_track)
 	view = ArenaView.new()
+	view.zoom = ArenaView.CLOSE_ZOOM
 	view.bindings = bindings
 	view.tips.enabled = true
 	view.tips.start_run()
@@ -137,7 +138,7 @@ func _ready() -> void:
 	view.scroll_vertical = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
-	view.add_child(_overlay)
+	view.add_overlay(_overlay)
 	touch = TouchControls.new()
 	touch.bindings = bindings
 	touch.menu_pressed.connect(_back)
@@ -190,6 +191,7 @@ func build() -> void:
 	view.live_floor = painter.draw_floor
 	view.scene_hides = func(f: FighterState) -> bool: return DragonkinPainter.hides(painter, f)
 	view.props = painter.props()
+	view.light_scene(alive.ambient())
 	if map.region.god != null:
 		view.god_unit = map.region.god.unit
 		view.god_id = map.region.god.id
@@ -233,6 +235,8 @@ func _physics_process(_delta: float) -> void:
 	if state.interact.pressed and _cooldown == 0 and _fall_ticks == 0:
 		_use()
 	alive.update(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
+	alive.lit = view.scene_light.on()
+	view.scene_light.ambient = alive.ambient()
 	_emitters.play(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
 	_discover()
 	if _fall_ticks > 0:
@@ -258,6 +262,8 @@ func _setup_ambience() -> void:
 	if bed == &"scrapmoor" and alive.rainy:
 		bed = &"scrapmoor_rain"
 	SoundPlayer.ambience(bed)
+	# The land's own space (an open moor, a mountain side; a god's arena is a hall), not its bed's.
+	SoundPlayer.space(SoundSpace.for_region(map.region.id, map.region.god != null))
 	for t in alive.things:
 		match t.kind:
 			&"frog":
@@ -421,6 +427,9 @@ func _boss_beaten(id: StringName) -> void:
 	if runner.hoard_gate_open():
 		SoundPlayer.sfx(&"gate_open")
 		_say("%s falls. The fourth brazier burns: the %s stands open." % [_boss_name(id), map.region.gate_name])
+		var rewind_tip := Tips.take(&"world_rewind")
+		if rewind_tip != "":
+			_say(rewind_tip)
 	else:
 		_say("%s falls. Its brazier burns at the outpost. %d of %d lit." % [_boss_name(id), runner.braziers_lit(), map.region.boss_camps.size()])
 
@@ -567,7 +576,7 @@ func _boss_name(id: StringName) -> String:
 
 
 ## The Crypt's mouth: the outing is banked as if you left, and the first open floor of the Crypt starts for this
-## character at the outing's monster level (the dungeon's own exit goes to the courtyard).
+## character at the outing's monster level (the dungeon's exit leads back out to the land, a new outing).
 func _enter_crypt() -> void:
 	var floor_number := _crypt_floor()
 	if floor_number <= 0:
@@ -577,6 +586,7 @@ func _enter_crypt() -> void:
 	var theme: DungeonTheme = DungeonRun.THEMES[_dungeon_index()]
 	var members: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
 	var dungeon := DungeonRun.new(theme, theme.level_of_floor(floor_number), DungeonRun.random_seed(), members, map.monster_level)
+	dungeon.return_zone = map.region
 	finish("crypt", false)
 	get_tree().paused = false
 	DungeonRun.current = dungeon
@@ -834,7 +844,8 @@ func _draw_overlay() -> void:
 	_overlay.draw_string(_font, Vector2(1078, 36), map.region.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1078, 56), "Monsters level %d   Camps %d/%d" % [map.monster_level, runner.cleared_count(), map.camps.size()],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(STYLE.bone, 0.8))
-	_overlay.draw_string(_font, Vector2(24, 36), "Kills %d   Gold %d" % [runner.kills, sim.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
+	# Under the HUD's bars and its gold coin (it sat on the Health bar): the HUD already counts the gold.
+	_overlay.draw_string(_font, Vector2(MAP_AT.x, MAP_AT.y + MAP_SIZE + 20.0), "Kills %d" % runner.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(STYLE.bone, 0.8))
 	touch.interact_name = ""
 	if _prompt != "":
 		_bubble(Vector2(640, 640), "%s: %s" % [bindings.use_names(), _prompt], STYLE.grace)

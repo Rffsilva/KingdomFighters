@@ -10,20 +10,27 @@ and adrenaline, the gods "flat") no track has a horn: where the table says
 horn, `marcato` low strings play it; and every boss and god theme runs
 through fight() (double time, a bass ostinato, war drums, builds).
 
+Since 2026-11-10 every land has a signature instrument (SIGNATURE, sign()):
+the marcato and the cello are the Kingdom's; in a land's tracks the part the
+table below calls horn or low strings is played by the land's own voice (the
+goblins' wheel fiddle, the skeletons' grave glass, the orcs' horse-head
+fiddle, the trolls' stone voice, the demons' ash reed, the dragonkin's long
+zither), and the land's hall has its own air (HALLS).
+
   title          D aeolian, 60 bpm. The Kingdom's theme on a low horn, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
   battle         E phrygian_dom, 132 bpm. Low string ostinato, taiko, low horn, choir (Dread).
   training       A aeolian, 92 bpm. Pizzicato walk, rim clicks, cellos, low horn (Dread).
   arena          D phrygian, 140 bpm. Survive: tremolo strings, taiko and kicks, horn, choir (Dread).
   boss           C harmonic, 120 bpm. Taiko, a circling horn, a chanting choir, a toll (Dread).
-  crypt          C# aeolian, 72 bpm. Drips, a heartbeat, a cello, a goblin whistle far off (Dread).
-  graveyard      F# phrygian, 66 bpm. Rattling pizzicato, a cello lament, a cracked music box (Dread).
-  warcamp        A phrygian, 104 bpm. Throat-sung drone, war drums, a horn's call, a chant (Orcs, Dread).
-  troll_caverns  C aeolian, 60 bpm. A drone, a cave organ, a low horn, dripping metal (Trolls, Dread).
-  ember_forge    F# phrygian_dom, 120 bpm. Anvils, an organ, a horn, a chanting choir (Demons, Dread).
-  dragons_roost  B harmonic, 112 bpm. A galloping taiko, racing tremolo, horn, full choir (Dragonkin, Dread).
+  crypt          C# aeolian, 72 bpm. Drips, a heartbeat, the goblins' wheel fiddle over a cello, a whistle far off (Dread).
+  graveyard      F# phrygian, 66 bpm. Rattling pizzicato, a lament on the grave glass over a cello, a cracked music box (Dread).
+  warcamp        A phrygian, 104 bpm. Throat-sung drone, war drums, the horse-head fiddle's call, a chant (Orcs, Dread).
+  troll_caverns  C aeolian, 60 bpm. A drone, a cave organ, the stone voice, dripping metal (Trolls, Dread).
+  ember_forge    F# phrygian_dom, 120 bpm. Anvils, an organ, the ash reed, a chanting choir (Demons, Dread).
+  dragons_roost  B harmonic, 112 bpm. A galloping taiko, racing tremolo, the long zither, full choir (Dragonkin, Dread).
 
-  scrapmoor      D phrygian, 88 bpm. Low whistle, plucked pedal, limping drum, scraped metal (the goblin lands, Dread).
+  scrapmoor      D phrygian, 88 bpm. Low whistle over the wheel fiddle's drone, plucked pedal, limping drum, scraped metal (the goblin lands, Dread).
 
 Boss themes (60 to 90 s loops, one per boss, from its personality):
 
@@ -418,7 +425,7 @@ class Channel:
 
 class Track:
     def __init__(self, name, bpm, bars, channels, drums=None, drum_gain=0.8, rt60=1.8, wet=0.35,
-                 drum_send=0.12, rms=None, drum_low=1.0, steps=16, low_cut=None):
+                 drum_send=0.12, rms=None, drum_low=1.0, steps=16, low_cut=None, damp=4800):
         self.name = name
         self.bpm = bpm
         self.bars = bars
@@ -436,6 +443,8 @@ class Track:
         self.steps = steps
         ## The master low shelf's cut for this track (None: LOW_CUT).
         self.low_cut = low_cut
+        ## Where the hall's echo rolls off (Hz): a land's air (HALLS) sets it.
+        self.damp = damp
 
 
 DRUM_LOW_HZ = 90
@@ -503,7 +512,7 @@ def render(track):
             left += mono * gl * 1.414
             right += mono * gr * 1.414
             send += mono * track.drum_send * DRUM_SEND.get(kind, 1.0)
-    wet = s32.reverb(send, track.rt60) * track.wet
+    wet = s32.reverb(send, track.rt60, track.damp) * track.wet
     left += wet[0]
     right += wet[1]
     out = np.stack([left, right], axis=1)
@@ -843,11 +852,11 @@ def scrapmoor_track():
     quiet = pulse(["Dm"] * 8, [8], 3, 16, 0.4)
     sections = {
         "in": dict(chords=["Dm"] * 8, drums=["d.......d.......", "................"], parts={"metal": every_bars(scrape, 4)}),
-        "w": dict(chords=wc, drums=limp, parts={"pluck": pluck, "whistle": dmel(w, T, M, 0.9)}),
-        "a": dict(chords=ac, drums=limp, parts={"pluck": pluck, "whistle": dmel(a, T, M, 0.9), "pizz": pulse(ac, [0, 6, 10], 2, 2, 0.7)}),
+        "w": dict(chords=wc, drums=limp, parts={"pluck": pluck, "whistle": dmel(w, T, M, 0.9), "gurdy": dmel(["1:16", "b7,:16", "4,:16", "1:16", "1:16", "b6,:16", "b7,:16", "1:16"], "D3", M, 0.5)}),
+        "a": dict(chords=ac, drums=limp, parts={"pluck": pluck, "whistle": dmel(a, T, M, 0.9), "pizz": pulse(ac, [0, 6, 10], 2, 2, 0.7), "gurdy": dmel(["b6,:16", "b3:16", "5,:16", "1:16", "1:16", "b7,:16", "b3:16", "1:16"], "D3", M, 0.5)}),
         "gap": dict(chords=["Dm"] * 8, parts={"metal": every_bars(quiet, 2)}),
-        "wc": dict(chords=wc, drums=limp, parts={"pluck": pluck, "whistle": dmel(w, T, M), "cello": dmel(["1:16", "b7,:16", "4,:16", "1:16", "1:16", "b6,:16", "b7,:16", "1:16"], "D2", M, 0.7)}),
-        "af": dict(chords=ac, drums=limp, parts={"pluck": pluck, "whistle": dmel(a, T, M), "pizz": pulse(ac, [0, 6, 10], 2, 2, 0.8), "cello": dmel(a, "D2", M, 0.6)}),
+        "wc": dict(chords=wc, drums=limp, parts={"pluck": pluck, "whistle": dmel(w, T, M), "gurdy": dmel(["1:16", "b7,:16", "4,:16", "1:16", "1:16", "b6,:16", "b7,:16", "1:16"], "D3", M, 0.7)}),
+        "af": dict(chords=ac, drums=limp, parts={"pluck": pluck, "whistle": dmel(a, T, M), "pizz": pulse(ac, [0, 6, 10], 2, 2, 0.8), "cello": dmel(a, "D2", M, 0.6), "gurdy": dmel(a, "D3", M, 0.75)}),
     }
     chords, p, drums = arrange("in w a gap wc af gap".split(), sections)
     return Track("scrapmoor", 88, len(chords), [
@@ -855,6 +864,7 @@ def scrapmoor_track():
         Channel(p["pluck"], s32.pluck_dark, 0.40, -0.25, 0.25),
         Channel(p["pizz"], s32.pizz, 0.35, 0.3, 0.25),
         Channel(p["cello"], s32.cello, 0.38, -0.1, 0.30),
+        Channel(p["gurdy"], s32.gurdy, 0.40, -0.05, 0.35),
         Channel(p["metal"], s32.bowed_metal, 0.30, 0.3, 0.70),
         Channel(hold_roots(["Dm"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
     ], drum_bars(drums), 0.5, rt60=2.4, wet=0.38, drum_send=0.2, drum_low=0.2)
@@ -879,8 +889,8 @@ def crypt_track():
     pedal = ["C#m"] * 8
     sections = {
         "in": dict(chords=pedal, drums=heart, parts={"drips": drips}),
-        "a": dict(chords=mc, drums=heart, parts={"cello": dmel(m, T, M), "drips": drips, "trem": pad(mc, 3, 0.3)}),
-        "aw": dict(chords=mc, drums=heart, parts={"cello": dmel(m, T, M), "whistle": whistle, "trem": pad(mc, 3, 0.35)}),
+        "a": dict(chords=mc, drums=heart, parts={"horn": dmel(m, T, M, 0.8), "cello": scale_events(dmel(m, "C#2", M), 0.6), "drips": drips, "trem": pad(mc, 3, 0.3)}),
+        "aw": dict(chords=mc, drums=heart, parts={"horn": dmel(m, T, M, 0.85), "cello": scale_events(dmel(m, "C#2", M), 0.6), "whistle": whistle, "trem": pad(mc, 3, 0.35)}),
         "br": dict(chords=pedal, drums=["d...............", "................"], parts={"choir": pad(pedal, 3, 0.4), "drips": drips}),
         "h": dict(chords=mc, drums=heart, parts={"horn": dmel(m, "C#3", M, 0.9), "cello": scale_events(dmel(m, "C#2", M), 0.7), "whistle": whistle, "choir": pad(mc, 3, 0.35)}),
         "out": dict(chords=pedal[:4], parts={"drips": drips[:3]}),
@@ -913,8 +923,8 @@ def graveyard_track():
     pedal = ["F#m"] * 8
     sections = {
         "in": dict(chords=pedal, parts={"choir": pad(pedal, 3, 0.35), "rattle": rattle}),
-        "a": dict(chords=gc, parts={"cello": dmel(g, T, M), "rattle": rattle, "trem": pad(gc, 3, 0.3)}),
-        "b": dict(chords=gc, drums=toms, parts={"cello": dmel(g, T, M), "box": box, "rattle": rattle, "trem": pad(gc, 3, 0.35)}),
+        "a": dict(chords=gc, parts={"horn": dmel(g, "F#3", M, 0.8), "cello": scale_events(dmel(g, T, M), 0.6), "rattle": rattle, "trem": pad(gc, 3, 0.3)}),
+        "b": dict(chords=gc, drums=toms, parts={"horn": dmel(g, "F#3", M, 0.85), "cello": scale_events(dmel(g, T, M), 0.6), "box": box, "rattle": rattle, "trem": pad(gc, 3, 0.35)}),
         "br": dict(chords=["F#m", "F#m", "G", "G", "Em", "Em", "F#m", "F#m"], parts={"choir": pad(["F#m", "F#m", "G", "G", "Em", "Em", "F#m", "F#m"], 3, 0.45)}),
         "h": dict(chords=gc, drums=toms, parts={"horn": dmel(g, "F#3", M, 0.9), "cello": scale_events(dmel(g, T, M), 0.6), "box": box, "choir": pad(gc, 3, 0.3)}),
     }
@@ -2595,4 +2605,93 @@ def _build():
     }
 
 
-TRACKS = _fights(_build())
+# --- A signature instrument and an air for every land (2026-11-10) -----------
+# The pipeline review found 53 of the 74 tracks led by the same marcato
+# strings. Now the marcato and the cello are the Kingdom's voice, and each of
+# the six lands has an instrument nobody else plays (voices in synth32): in a
+# land's area track, its dungeon's and every one of its bosses' and its god's,
+# the part the marcato played is the land's instrument (a track with no
+# marcato gives it the cello's part; a track with neither keeps its own
+# colors). A land also has its own air: where its hall's echo rolls off
+# (HALLS), so a cave is dark and close and a mountain thin and far. The web
+# build cannot add reverb at run time, so this is baked into the tracks.
+
+SIGNATURE = {
+    "goblin": s32.gurdy,          # a wheel fiddle of scrap: rasping, nasal, snarling
+    "skeleton": s32.grave_glass,  # a glass harmonica: a cold tone swelling out of nothing, beating
+    "orc": s32.horse_fiddle,      # a horse-head fiddle: coarse, sliding, wide vibrato
+    "troll": s32.stone_voice,     # one huge closed-mouth bass with a growl under it
+    "demon": s32.ash_reed,        # a hollow double reed bent up from below
+    "dragonkin": s32.wyrm_zither,  # a long zither whose notes bend after the pluck
+}
+## Reverb damping per land (Hz): the lower, the darker and closer the echo.
+HALLS = {"goblin": 3600, "skeleton": 5200, "orc": 4200, "troll": 2400, "demon": 3200, "dragonkin": 6500}
+## Which land a track belongs to, by the start of its name (the first match wins).
+LAND_TRACKS = (
+    ("goblin", ("scrapmoor", "crypt", "boss_snaggle", "boss_fenwick", "boss_gutrot", "boss_mazka", "boss_skrabba", "boss_goblin_")),
+    ("skeleton", ("graveyard", "boss_choir", "boss_knell", "boss_marrow", "boss_cartographer", "boss_morwen", "boss_skeleton_")),
+    ("orc", ("warcamp", "boss_brakka", "boss_urzha", "boss_gorrek", "boss_hakka", "gorthak_", "boss_orc_")),
+    ("troll", ("troll_caverns", "boss_mossback", "boss_boulderchin", "boss_greasetooth", "boss_stalagmaw", "ulgrim_", "boss_troll_")),
+    ("demon", ("ember_", "boss_demon_")),
+    ("dragonkin", ("dragons_roost", "boss_skaldrake", "boss_emberquill", "boss_ossuun", "boss_vael", "boss_aurelion", "boss_dragonkin_")),
+)
+
+
+def land_of(name):
+    """The land a track belongs to ('' for the Kingdom's own: title, courtyard, battle, training, arena, boss)."""
+    for land, starts in LAND_TRACKS:
+        if any(name == s_ or (s_.endswith("_") and name.startswith(s_)) or name.startswith(s_ + "_") for s_ in starts):
+            return land
+    return ""
+
+
+def sign(track):
+    """Gives a land's track its signature instrument and its air (see above)."""
+    land = land_of(track.name)
+    if not land:
+        return track
+    voice = SIGNATURE[land]
+    for old in (s32.marcato, s32.cello):
+        mine = [ch for ch in track.channels if ch.inst is old and ch.events]
+        if any(ch.inst is voice and ch.events for ch in track.channels):
+            break
+        if mine:
+            for ch in mine:
+                ch.inst = voice
+            break
+    track.damp = HALLS[land]
+    return track
+
+
+def _signed(tracks):
+    return {name: sign(t) for name, t in tracks.items()}
+
+
+TRACKS = _fights(_signed(_build()))
+
+
+## Adaptive music (2026-11-10, pipeline review): an area's track plays calm, and its **fight stem**
+## (`<track>_fight.ogg`: only the fight layer above, the ostinato bass, the spiccato, the war drums and
+## the risers, written against that track's own bars) plays under it in step, silent until a fight
+## breaks out (SoundPlayer.fighting). The stem is exactly as long as its track, so both loop together.
+STEM_AREAS = ("crypt", "graveyard", "warcamp", "scrapmoor", "troll_caverns", "ember_forge", "dragons_roost")
+STEM_STYLE = {"warcamp": "stomp", "troll_caverns": "stomp", "scrapmoor": "gallop", "dragons_roost": "pound"}
+STEM_SUFFIX = "_fight"
+## A stem's loudness under its track (LUFS; the tracks sit at gen_audio's TARGET_LUFS).
+STEM_LUFS = -17.5
+
+
+def fight_stem(name):
+    """The fight stem of the area track `name`: a Track holding only the fight layer."""
+    import copy
+    t = copy.deepcopy(TRACKS[name])
+    channels, drums = len(t.channels), len(t.drums)
+    fight(t, STEM_STYLE.get(name, "drive"))
+    t.channels = t.channels[channels:]
+    t.drums = t.drums[drums:]
+    t.name = name + STEM_SUFFIX
+    return t
+
+
+def stems():
+    return {name + STEM_SUFFIX: fight_stem(name) for name in STEM_AREAS}

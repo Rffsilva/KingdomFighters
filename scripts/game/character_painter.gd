@@ -162,6 +162,18 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		_ko_xf = Transform2D(Vector2(build.x, 0.0), Vector2(lean * build.y, build.y), feet - Vector2(build.x * feet.x + lean * build.y * feet.y, build.y * feet.y))
 	# Gear at its glow level: the glows of every piece first, behind the whole
 	# figure, so they ring it like an aura.
+	if fall == 0.0 and not ViewSettings.reduced_effects_on():
+		# Afterimages of a dodge, oldest first, each where the body was.
+		var base := _ko_xf
+		for g in _anim_state.get(f.get_instance_id(), {}).get("ghosts", []):
+			var age := float(tick - int(g.tick)) / float(maxi(rig.dodge_ghost_life, 1))
+			if age <= 0.0 or age >= 1.0:
+				continue
+			var d := Vector2(g.pos - f.pos) / float(CombatSim.UNITS_PER_PX)
+			_ko_xf = Transform2D(0.0, Vector2(d.x, d.y * y_scale)) * base
+			var ghost := Color(rig.dodge_ghost_color, rig.dodge_ghost_color.a * (1.0 - age))
+			_draw_figure(canvas, f, posed, look, race_look, ghost, ghost.a)
+		_ko_xf = base
 	if _glows(f):
 		_glow_pass = true
 		_draw_figure(canvas, f, posed, look, race_look, Color(tint, 0.0), tint.a)
@@ -252,7 +264,7 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var head_dir: String = DIRECTIONS[posed.head_facing][0]
 	var head_mirror := -1.0 if DIRECTIONS[posed.head_facing][1] else 1.0
 	_draw_head(canvas, head_dir, s.helm, look, head_folder, hip + (neck - hip).rotated(tilt),
-		head_mirror, head_squash, tint, tilt)
+		head_mirror, head_squash, tint, tilt, posed.get("hair_shift", Vector2.ZERO))
 
 	if not kick.is_empty() and not kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
@@ -373,7 +385,7 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 		"head_shift": head_shift, "arms": arms, "order": order, "tilt": tilt, "hip": hip,
 		"body_facing": posmod(facing + roundi(anim.twist / step_45), 8),
 		"head_facing": posmod(facing + roundi(anim.twist * rig.head_twist_follow / step_45), 8),
-		"lunge": anim.lunge, "fall": anim.fall}
+		"lunge": anim.lunge, "fall": anim.fall, "hair_shift": anim.hair}
 
 
 ## Dangling weapons (flails, whips): a chain of points from the end of the
@@ -585,6 +597,9 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	match f.status:
 		FighterState.Status.HITSTUN:
 			lean = rig.lean_hit
+		FighterState.Status.FREE:
+			if walk_ticks > 0:
+				lean = rig.walk_lean
 		FighterState.Status.KO:
 			lean = rig.ko_lean
 		FighterState.Status.BLOCKSTUN:
@@ -601,10 +616,19 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if boss and f.status == FighterState.Status.ACTION:
 		# A boss rears back far in SF and throws its whole weight into AF (on top of its race's numbers).
 		lean *= rig.boss_lean_mult
+	# The attacker bites into a hit that lands: its lean grows through the hit freeze.
+	var biting := active and f.hitstop_ticks > 0
+	if biting:
+		lean *= rig.impact_lean
+	# The way a hit pushed this fighter, on screen (away from the facing when the hit did not push).
+	var pushed := Vector2(f.push_total.x, f.push_total.y * 0.5)
+	pushed = pushed.normalized() if pushed.length_squared() > 0.0 else -along.normalized()
 
 	var twist := _twist_target(f, facing_index, walk_ticks)
 
 	var carry := 1.0 if _carrying(f) else 0.0
+	var advanced := false
+	var sprung := false
 	# Ease from last tick's state (render-only, kept per fighter).
 	var key := f.get_instance_id()
 	var st: Dictionary = _anim_state.get(key, {})
@@ -612,11 +636,48 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist, "rest": resting,
 			"aim": hold_now.get("aim", Vector3.ZERO), "carry": carry, "twist": twist}
 	elif st.tick != tick:
+		advanced = true
+		# A new hit: how heavy it is (its hitstun) and a jolt the way it pushed.
+		var stunned := f.stun_ticks if f.status == FighterState.Status.HITSTUN else 0
+		if stunned > int(st.get("stun", 0)):
+			st.weight = clampf(float(stunned) / float(maxi(rig.hit_weight_ticks, 1)), rig.hit_weight_min, rig.hit_weight_max)
+			st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) + pushed * rig.hit_knock * float(st.weight)
+			# Hit from behind, the body pitches forward instead of back.
+			st.hit_side = -1.0 if pushed.dot(along) > 0.0 else 1.0
+		st.stun = stunned
+		st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) * rig.hit_knock_damping - (st.get("knock", Vector2.ZERO) as Vector2) * rig.hit_knock_stiffness
+		st.knock = ((st.get("knock", Vector2.ZERO) as Vector2) + (st.knock_v as Vector2)).limit_length(rig.hit_knock_max)
+		if f.status == FighterState.Status.HITSTUN:
+			lean *= float(st.get("weight", 1.0)) * float(st.get("hit_side", 1.0))
+		# Hair trails the head: it lags behind the fighter's own motion on screen.
+		var here := Vector2(f.pos) / float(CombatSim.UNITS_PER_PX)
+		var moved_px: Vector2 = here - (st.get("at", here) as Vector2)
+		st.at = here
+		var trail := (-Vector2(moved_px.x, moved_px.y * 0.5) * rig.hair_trail).limit_length(rig.hair_trail_max)
+		st.hair = (st.get("hair", Vector2.ZERO) as Vector2).lerp(trail, rig.head_stiffness)
 		var winding := f.status == FighterState.Status.ACTION and p == FighterState.Phase.STARTUP
 		var k := 1.0 if active else (rig.windup_follow if winding else rig.pose_follow) * (rig.boss_windup_follow if boss else 1.0)
+		# Outside SF and AF the pose rides a spring: it overshoots and settles (rig.spring_*).
+		sprung = not active and not winding and rig.spring_stiffness > 0.0 and f.status != FighterState.Status.KO
+		var vel: Dictionary = st.get("vel", {})
 		for side in targets:
-			st.poses[side] = _blend(st.poses[side], targets[side], k)
-		st.lean = lerpf(st.lean, lean, k)
+			var before: Vector3 = st.poses[side]
+			if sprung:
+				var v: Vector3 = vel.get(side, Vector3.ZERO) * rig.spring_damping + (targets[side].normalized() - before.normalized()) * rig.spring_stiffness
+				var moved := before.normalized() + v
+				st.poses[side] = moved.normalized() if moved.length_squared() > 0.01 else targets[side]
+				vel[side] = v
+			else:
+				st.poses[side] = _blend(before, targets[side], k)
+				vel[side] = ((st.poses[side] as Vector3).normalized() - before.normalized()).limit_length(rig.spring_max_speed / maxf(rig.spring_carry, 0.01)) * rig.spring_carry
+		st.vel = vel
+		if sprung:
+			st.lean_v = float(st.get("lean_v", 0.0)) * rig.spring_damping + (lean - st.lean) * rig.spring_stiffness * (2.0 if f.status == FighterState.Status.HITSTUN else 1.0)
+			st.lean += st.lean_v
+		else:
+			var lean_before: float = st.lean
+			st.lean = lerpf(st.lean, lean, k)
+			st.lean_v = (st.lean - lean_before) * rig.spring_carry
 		# A move or a hit sets the twist itself (its curve is already smooth);
 		# walking and settling back ease into it.
 		var twist_k := 1.0 if f.status in [FighterState.Status.ACTION, FighterState.Status.HITSTUN] else rig.pose_follow
@@ -663,7 +724,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		squash = rig.ko_squash
 	elif p != -1 and f.action.kind == ActionData.Kind.DODGE:
 		squash = rig.dodge_squash
-	elif active and f.action_tick - f.action.startup < rig.stretch_ticks:
+	elif active and (f.action_tick - f.action.startup < rig.stretch_ticks or biting):
 		squash = Vector2(1.0 - rig.attack_stretch, 1.0 + rig.attack_stretch)
 
 	# A Champion's and an Elite's body is broader than a Grunt's (rig.rank_width), so rank reads from the silhouette.
@@ -717,10 +778,35 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 				side_px.x = (1.0 if tick % 2 == 0 else -1.0) * race_look.rattle
 	lean_px += side_px
 	var head_lean := lean_px * (rig.hit_head_snap if f.status == FighterState.Status.HITSTUN else 1.5)
+	# The dip rides the body's spring (the body pops up out of a wind-up and settles) and the
+	# head trails the body on a softer one. Once a tick; the view may draw a fighter twice.
+	if not st.has("head"):
+		st.head = head_lean
+		st.dip = crouch
+	elif advanced:
+		if rig.spring_stiffness > 0.0 and f.status != FighterState.Status.KO:
+			st.dip_v = float(st.get("dip_v", 0.0)) * rig.spring_damping + (crouch - float(st.dip)) * rig.spring_stiffness * 1.6
+			st.dip = float(st.dip) + float(st.dip_v)
+			st.head_v = (st.get("head_v", Vector2.ZERO) as Vector2) * rig.head_damping + (head_lean - (st.head as Vector2)) * rig.head_stiffness
+			st.head = (st.head as Vector2) + (st.head_v as Vector2)
+		else:
+			st.dip = crouch
+			st.head = head_lean
+		# A dodge leaves afterimages where the body was (rig.dodge_ghosts).
+		var ghosts: Array = st.get("ghosts", [])
+		ghosts = ghosts.filter(func(g): return tick - int(g.tick) < rig.dodge_ghost_life)
+		if p != -1 and p != FighterState.Phase.RECOVERY and f.action.kind == ActionData.Kind.DODGE \
+				and f.action_tick % maxi(rig.dodge_ghost_every, 1) == 0 and ghosts.size() < rig.dodge_ghosts * 2:
+			ghosts.append({"pos": f.pos, "tick": tick})
+		st.ghosts = ghosts
+	crouch = float(st.dip)
+	head_lean = st.head
+	var knock: Vector2 = st.get("knock", Vector2.ZERO)
 	return {
 		"poses": st.poses,
-		"body": lean_px - Vector2(0, bob * 0.6 - crouch),
-		"head": head_lean - Vector2(0, bob - crouch),
+		"body": lean_px + knock - Vector2(0, bob * 0.6 - crouch),
+		"head": head_lean + knock * rig.hit_knock_head - Vector2(0, bob - crouch),
+		"hair": st.get("hair", Vector2.ZERO) - knock * 0.25,
 		"squash": squash,
 		"wrist": st.get("wrist", wrist),
 		"rest": st.get("rest", resting),
@@ -733,6 +819,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		"tilt": st.lean * rig.tilt_per_lean * facing.x,
 		"lunge": lunge,
 		"fall": fall,
+		"ghosts": st.get("ghosts", []),
 	}
 
 
@@ -1009,8 +1096,10 @@ func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vect
 ## covers it) and the helm. Their outlines go under all of them, so none
 ## crosses the face.
 func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearance, folder: String,
-		bottom: Vector2, mirror: float, squash: Vector2, tint: Color, rotation := 0.0) -> void:
+		bottom: Vector2, mirror: float, squash: Vector2, tint: Color, rotation := 0.0, hair_shift := Vector2.ZERO) -> void:
 	var xf := _part_transform(bottom, mirror, squash, rotation)
+	# Hair trails the head by a few px.
+	var hair_xf := xf.translated(hair_shift)
 	var parts := [["%s/head_%d_%s" % [folder, look.face, dir], rig.head_drop]]
 	if look.markings > 0:
 		parts.append(["%s/mark_%d_%s" % [folder, look.markings, dir], rig.head_drop])
@@ -1021,9 +1110,9 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 	if not (helm and helm.art_folder() in rig.hair_hidden_by):
 		parts.append(["%s/hair_%d_%s" % [folder, look.hair, dir], rig.hair_drop])
 	for part in parts:
-		_draw_file(canvas, part[0] + "_ink.png", xf, part[1], tint)
+		_draw_file(canvas, part[0] + "_ink.png", hair_xf if "/hair_" in part[0] else xf, part[1], tint)
 	for part in parts:
-		_draw_layers(canvas, part[0], xf, part[1], tint, false)
+		_draw_layers(canvas, part[0], hair_xf if "/hair_" in part[0] else xf, part[1], tint, false)
 	if helm:
 		_draw_piece(canvas, "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir], xf, rig.head_drop, tint,
 			helm.gear_level)

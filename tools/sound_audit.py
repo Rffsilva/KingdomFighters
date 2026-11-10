@@ -11,6 +11,10 @@ effects and minor, low-registered music; these numbers find what isn't.
   python3 tools/sound_audit.py diff before.json after.json
   python3 tools/sound_audit.py check               exits 1 when an impact sound is flagged
   python3 tools/sound_audit.py speaker [--all]     what a small speaker (nothing under 180 Hz) loses of each sound and track
+  python3 tools/sound_audit.py lands                which instrument leads each land's tracks; exits 1 when a land's
+                                                    area track lacks its signature or another land plays it
+  python3 tools/sound_audit.py space out.mp3 [--names hit_blunt_h,parry_ok,ko]
+                                                    a file to listen to: each sound dry, then in every space
   python3 tools/sound_audit.py audition out.mp3 --names hit_blunt_*,ko [--bank a.bank --bank b.bank]
                                                     a file to listen to (A then B per sound)
 
@@ -454,9 +458,64 @@ def print_speaker(rows, everything):
         float(np.median(sfx)), float(np.median(music)) if music else 0.0, sum(1 for r in rows if r["flag"])))
 
 
+def land_rows():
+    """Every track with its land, the land's signature voice and how many notes that voice plays in it."""
+    import music_lib
+    rows = []
+    signatures = {v.__name__: land for land, v in music_lib.SIGNATURE.items()}
+    areas = set(music_lib.STEM_AREAS)
+    for name, track in music_lib.TRACKS.items():
+        land = music_lib.land_of(name)
+        counts = {}
+        for ch in track.channels:
+            if ch.events:
+                voice = getattr(ch.inst, "__name__", "voice")
+                counts[voice] = counts.get(voice, 0) + len(ch.events)
+        mine = music_lib.SIGNATURE[land].__name__ if land else ""
+        flags = []
+        if name in areas and counts.get(mine, 0) == 0:
+            flags.append("NOSIGN")
+        if any(v in counts and owner != land for v, owner in signatures.items()):
+            flags.append("BORROWED")
+        if land and counts.get("marcato", 0):
+            flags.append("KINGDOMLEAD")
+        rows.append(dict(name=name, land=land or "kingdom", signature=mine or "marcato, cello",
+                         notes=counts.get(mine, 0) if mine else counts.get("marcato", 0) + counts.get("cello", 0), flags=flags))
+    return rows
+
+
+def print_lands(rows):
+    print("%-28s %-10s %-14s %5s  %s" % ("track", "land", "signature", "notes", "flags"))
+    for r in rows:
+        print("%-28s %-10s %-14s %5d  %s" % (r["name"], r["land"], r["signature"], r["notes"], " ".join(r["flags"])))
+    lands = sorted({r["land"] for r in rows})
+    for land in lands:
+        mine = [r for r in rows if r["land"] == land]
+        print("%-10s %2d tracks, %2d with its signature" % (land, len(mine), sum(1 for r in mine if r["notes"])))
+
+
+def space_audition(out_path, names):
+    """Each sound dry, then as the game plays it in every space (echoes and tail, tools/audio/space.py)."""
+    import space
+    sounds, rate = read_bank()
+    data = space.load()
+    gap = np.zeros(int(rate * 0.45))
+    parts = []
+    for name in names:
+        x = sounds[name]
+        parts += [x, gap]
+        for sp in data["spaces"]:
+            parts += [space.apply(x, name, sp, rate, data), gap]
+        parts.append(gap)
+    pcm = (np.clip(np.concatenate(parts), -1, 1) * 32767).astype("<i2").tobytes()
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(rate), "-ac", "1", "-i", "-", out_path],
+                   input=pcm, check=True)
+    print("%s: %s, each dry then in %s" % (out_path, ", ".join(names), ", ".join(data["spaces"])))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition", "speaker"])
+    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition", "speaker", "lands", "space"])
     ap.add_argument("files", nargs="*")
     ap.add_argument("--json")
     ap.add_argument("--all", action="store_true", help="list unflagged sounds too")
@@ -465,6 +524,16 @@ def main():
     args = ap.parse_args()
     if args.what == "audition":
         audition(args.files[0], args.names.split(","), args.bank or [BANK])
+        return
+    if args.what == "lands":
+        rows = land_rows()
+        print_lands(rows)
+        if args.json:
+            with open(args.json, "w") as f:
+                json.dump(rows, f, indent=1)
+        sys.exit(1 if any(f in r["flags"] for r in rows for f in ("NOSIGN", "BORROWED")) else 0)
+    if args.what == "space":
+        space_audition(args.files[0], (args.names or "hit_blunt_h,parry_ok,ko").split(","))
         return
     if args.what == "diff":
         diff(*args.files)

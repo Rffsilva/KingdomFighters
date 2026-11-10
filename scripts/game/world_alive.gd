@@ -34,6 +34,28 @@ var _rng: DungeonRng
 ## The hour (0 dawn .. 1 night) the outing starts at; it drifts a little.
 var dusk_base := 0.4
 var rainy := false
+## The night: the hour rises by this much a frame (about 15 minutes from dusk to night), the dark starts at
+## NIGHT_FROM and is at most NIGHT_MAX of a near black blue.
+const NIGHT_PER_FRAME := 0.0000125
+const NIGHT_FROM := 0.55
+const NIGHT_MAX := 0.42
+## The scene light's ambient color by the hour (SceneLight): day, dusk (at NIGHT_FROM), full night,
+## and a god's arena, which has no night.
+const LIGHT_DAY := Color(0.93, 0.91, 0.87)
+const LIGHT_DUSK := Color(0.86, 0.74, 0.68)
+const LIGHT_NIGHT := Color(0.46, 0.52, 0.74)
+const LIGHT_ARENA := Color(0.8, 0.79, 0.84)
+## A god's arena with a light of its own (by region id): the Great Midden is a pit at dusk, lit by its lanterns.
+const LIGHT_ARENAS := {
+	&"hoard_arena": Color(0.6, 0.55, 0.58),
+	&"hollow_arena": Color(0.56, 0.6, 0.72),
+	&"ember_arena": Color(0.68, 0.52, 0.5),
+	&"warcamp_arena": Color(0.7, 0.62, 0.58),
+	&"ulgrim_arena": Color(0.52, 0.62, 0.64),
+}
+const LIGHT_DAY_UNTIL := 0.3
+## True when a SceneLight shows the night (the dark veil is then not drawn).
+var lit := false
 
 
 func _init(world: WorldMap, reduced_effects := false) -> void:
@@ -507,11 +529,32 @@ func _idle_glyph(canvas: CanvasItem, p: RefCounted, purpose: StringName, at: Vec
 					Color(p.c(&"bone"), 1.0 - u))
 
 
+## The hour now: 0 dawn .. 1 night.
+func hour() -> float:
+	return minf(dusk_base + 0.12 * sin(frame * 0.0008) + float(frame) * NIGHT_PER_FRAME, 1.0)
+
+
+## The scene light's ambient color now: bright by day, warm at dusk, a blue night the fires and
+## the player's own light stand out in.
+func ambient() -> Color:
+	if map.arena:
+		return LIGHT_ARENAS.get(map.region.id, LIGHT_ARENA)
+	var h := hour()
+	if h <= NIGHT_FROM:
+		return LIGHT_DAY.lerp(LIGHT_DUSK, clampf((h - LIGHT_DAY_UNTIL) / (NIGHT_FROM - LIGHT_DAY_UNTIL), 0.0, 1.0))
+	return LIGHT_DUSK.lerp(LIGHT_NIGHT, (h - NIGHT_FROM) / (1.0 - NIGHT_FROM))
+
+
 ## Fireflies at dusk near the player, rain in a rainy seed, and the dusk's warm tint.
 func _weather(canvas: CanvasItem, p: RefCounted) -> void:
-	var hour := dusk_base + 0.12 * sin(frame * 0.0008)
+	var hour := hour()
 	var glow := clampf((hour - 0.3) * 2.0, 0.0, 1.0)
 	canvas.draw_rect(Rect2(-20, -20, 1320, 760), Color(p.c(&"dusk"), 0.05 + 0.1 * hour))
+	if not map.arena and not lit:
+		# A real night: the longer the outing, the darker, but never so dark that a fight cannot be read.
+		var dark := clampf((hour - NIGHT_FROM) / (1.0 - NIGHT_FROM), 0.0, 1.0) * NIGHT_MAX
+		if dark > 0.01:
+			canvas.draw_rect(Rect2(-20, -20, 1320, 760), Color(0.02, 0.03, 0.1, dark))
 	if glow > 0.05:
 		for i in 14:
 			var base := Vector2(fmod(i * 197.0, 1280.0), fmod(i * 331.0, 620.0) + 60.0)

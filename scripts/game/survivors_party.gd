@@ -60,6 +60,8 @@ func _ready() -> void:
 		_leave_scene.call_deferred()
 		return
 	view = ArenaView.new()
+	view.zoom = ArenaView.CLOSE_ZOOM
+	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.bindings = bindings
 	view.tips.enabled = true
 	view.tips.start_run()
@@ -74,7 +76,7 @@ func _ready() -> void:
 	view.live_floor = _draw_floor
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
-	view.add_child(_overlay)
+	view.add_overlay(_overlay)
 	touch = TouchControls.new()
 	touch.bindings = bindings
 	touch.menu_pressed.connect(_back)

@@ -371,6 +371,19 @@ var _floor_key := []
 ## the pit). They are drawn by a second view that only draws the HUD, so its
 ## `modulate` can fade them: `hud_only` marks that view.
 var hud_only := false
+## The scene's light (SceneLight), when the scene has one: see light_scene.
+var scene_light: SceneLight
+## A HUD twin of a lit scene draws everything that is not the world (boss bars, combos, tips, the banner).
+var lit_hud := false
+## How close the camera is: every pixel of the world is drawn this many times larger (the pipeline review,
+## 2026-11-10: fighters were about 100 px tall at 720p). The scrolling scenes use CLOSE_ZOOM; an arena that
+## fits the screen stays at 1, or its edges would leave it. The HUD is the twin's then, at its own size.
+const CLOSE_ZOOM := 1.15
+var zoom := 1.0
+var _overlays: Array[Node2D] = []
+## The light sources the painters drew last frame (note_light), and the ones being collected now.
+var frame_lights: Array = []
+var _lights_next: Array = []
 var _hud_twin
 var _hud_fade := 1.0
 const HUD_FADE_ALPHA := 0.25
@@ -384,6 +397,11 @@ const BAR_SIZE := Vector2(240, 18)
 const BAR_TEXT_SIZE := 14
 const BARRIER_TEXT_SIZE := 13
 const BARRIER_TEXT_X := 170.0
+## The fight HUD speaks in glyphs (Ricardo's rule: visual language over text): a player's bars are a heart,
+## a bolt and a drop, the Super gauge a star, the Barrier a shield and Delayed damage an hourglass.
+const BAR_GLYPHS := {"Health": &"health", "Stamina": &"stamina", "Mana": &"mana"}
+const HUD_GLYPH := 14.0
+const BARRIER_GLYPH_ROOM := 14.0
 const HUD_COVER_OPPONENT := Rect2(930, 10, 340, 110)
 const BODY_UP := 110.0
 const BODY_DOWN := 10.0
@@ -413,12 +431,17 @@ func _ready() -> void:
 	add_child(_floor_glow)
 	_glow = EffectGlow.new(self)
 	add_child(_glow)
+	_place_light()
 
 
 func _process(_delta: float) -> void:
 	if hud_only:
 		return
 	position = _shake_offset()
+	scale = Vector2(zoom, zoom)
+	for node in _overlays:
+		if is_instance_valid(node):
+			node.scale = Vector2.ONE / zoom
 	_update_hud_fade()
 	_update_floor()
 	_floor_sprite.position = _floor_rect().position - camera
@@ -426,6 +449,71 @@ func _process(_delta: float) -> void:
 	if _glow:
 		_glow.queue_redraw()
 		_floor_glow.queue_redraw()
+
+
+## Lights the scene (SceneLight): dark at `ambient`, lit by `sources` (the scene's torches), by the
+## players and by every effect; `occluders` are the screen rects no light reaches. The HUD moves to
+## the HUD twin so it stays bright.
+## The plain arena's light (Versus, the Training Room, the Duel Pit, the Tutorial, Survivor
+## runs): a dim hall lit by its braziers.
+const ARENA_AMBIENT := Color(0.66, 0.66, 0.8)
+
+
+## The light sits under the effects' glow; a scene lit before the view is ready gets it placed in _ready.
+func _place_light() -> void:
+	if scene_light == null or _glow == null or scene_light.get_parent() != null:
+		return
+	add_child(scene_light)
+	move_child(scene_light, _glow.get_index())
+
+
+func light_scene(ambient: Color, sources := Callable(), occluders := Callable()) -> void:
+	if hud_only:
+		return
+	if scene_light == null:
+		scene_light = SceneLight.new(self)
+		_place_light()
+	scene_light.ambient = ambient
+	scene_light.sources = sources
+	scene_light.occluders = occluders
+
+
+## A painter drew a light source this frame (a lamp, a fire, a brazier) at `spot` (screen px, where its
+## light falls on the floor), `radius` its drawn glow: the scene light makes a pool of it. Only draws
+## on the view itself count (a cached floor is drawn elsewhere, with the camera at zero).
+func note_light(canvas: CanvasItem, spot: Vector2, radius: float, color: Color) -> void:
+	if canvas == self and scene_light != null:
+		_lights_next.append({"pos": spot, "radius": radius, "color": Color(color, 1.0), "h": int(spot.x) + _lights_next.size() * 7})
+
+
+## Whether the HUD is drawn by the twin: the scene is lit (the light would darken it) or zoomed (the zoom
+## would scale it).
+func _hud_apart() -> bool:
+	return _lit() or zoom != 1.0
+
+
+## Adds a scene's own overlay (its title, minimap, names: drawn in window pixels) over the view. It rides
+## the view's shake but not its zoom.
+func add_overlay(node: Node2D) -> void:
+	add_child(node)
+	_overlays.append(node)
+	node.scale = Vector2.ONE / zoom
+
+
+## The part of the world canvas the screen shows, in its own pixels: the screen, or less of it when zoomed.
+func view_size() -> Vector2:
+	return screen_rect(self).size / zoom
+
+
+## Where a point of the sim is in the window (to_screen is in the view's own canvas, which a zoom scales):
+## for labels and prompts other nodes draw over the view.
+func window_pos(p: Vector2i) -> Vector2:
+	return to_screen(p) * zoom
+
+
+## Whether the scene is lit now: the HUD is then the twin's.
+func _lit() -> bool:
+	return scene_light != null and scene_light.on()
 
 
 ## The visible screen of a node. A node that has left the tree (a scene is
@@ -440,7 +528,7 @@ static func screen_rect(item: CanvasItem) -> Rect2:
 ## the arena, or the courtyard's bounds. The floor's texture covers this, or
 ## the screen when that is bigger.
 func _floor_rect() -> Rect2:
-	var screen := screen_rect(self).size
+	var screen := view_size()
 	var rect := Rect2(Vector2.ZERO, screen)
 	if sim == null:
 		return rect
@@ -460,7 +548,7 @@ func _floor_rect() -> Rect2:
 ## `scroll_vertical` is on, as in the dungeon.)
 ## `follow` is how much of the way to go (1 = all of it).
 func center_on(pos: Vector2i, follow := 1.0) -> void:
-	var screen := screen_rect(self).size
+	var screen := view_size()
 	var rect := _floor_rect()
 	var at_x := ARENA_CENTER.x + float(pos.x) / CombatSim.UNITS_PER_PX
 	var low := rect.position.x
@@ -477,8 +565,8 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 ## Redraws the floor's texture when the screen or the arena changed. It is
 ## drawn at the screen's real resolution, so it stays as sharp as the rest.
 func _update_floor() -> void:
-	var view := screen_rect(self).size
-	var k := get_viewport().get_final_transform().get_scale().x
+	var view := view_size()
+	var k := get_viewport().get_final_transform().get_scale().x * zoom
 	if live_floor.is_valid():
 		_floor_sprite.visible = false
 		return
@@ -828,14 +916,40 @@ func _play_sounds(events: Array[Dictionary]) -> void:
 	if not play_sounds or sim == null or not is_inside_tree():
 		return
 	_sound_director.local_fighters = local_fighters
+	if _fight_on(events):
+		SoundPlayer.fighting()
 	for cue in _sound_director.cues(sim, events):
+		# A long wind-up (a boss's heavy blow): the music steps back until it lands.
+		if cue.sound in DIP_WINDUPS:
+			SoundPlayer.dip(SoundDirector.WINDUP_LENGTHS[cue.sound] / 60.0)
 		SoundPlayer.sfx(cue.sound, cue.volume * _hearing(cue.pos), cue.pitch)
+
+
+## Whether a fight is on this step, for the music (SoundPlayer.fighting): a blow landed, was blocked or
+## parried, or a soldier or boss within FIGHT_NEAR pixels of a player you play is attacking.
+const DIP_WINDUPS: Array[StringName] = [&"windup_m", &"windup_l"]
+const FIGHT_NEAR := 640
+const FIGHT_EVENTS := ["hit", "block", "parry", "deflect", "evade"]
+
+
+func _fight_on(events: Array[Dictionary]) -> bool:
+	for e in events:
+		if e.get("type", "") in FIGHT_EVENTS:
+			return true
+	var near := FIGHT_NEAR * CombatSim.UNITS_PER_PX
+	for f in sim.fighters:
+		if f.stats.unit == null or f.status != FighterState.Status.ACTION:
+			continue
+		for i in local_fighters:
+			if i < sim.fighters.size() and absi(f.pos.x - sim.fighters[i].pos.x) + absi(f.pos.y - sim.fighters[i].pos.y) < near:
+				return true
+	return false
 
 
 ## 1 on screen, fading to 0 over HEARING_FADE pixels beyond its edge.
 func _hearing(pos: Vector2i) -> float:
 	var p := to_screen(pos)
-	var screen := screen_rect(self).size
+	var screen := view_size()
 	var beyond := maxf(maxf(-p.x, p.x - screen.x), maxf(-p.y, p.y - screen.y))
 	return clampf(1.0 - maxf(beyond, 0.0) / HEARING_FADE, 0.0, 1.0)
 
@@ -848,7 +962,7 @@ func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
 ## body, telegraph or effects) shows: a dungeon holds dozens, most far away.
 func _far_off_screen(f: FighterState) -> bool:
 	var at := to_screen(f.pos)
-	var size := screen_rect(self).size
+	var size := view_size()
 	return at.x < -OFF_SCREEN_PX or at.x > size.x + OFF_SCREEN_PX or at.y < -OFF_SCREEN_PX or at.y > size.y + OFF_SCREEN_PX
 
 
@@ -860,12 +974,21 @@ func _draw() -> void:
 	if sim == null:
 		return
 	if hud_only:
-		_draw_hud()
+		if lit_hud:
+			_draw_boss_bars()
+		if versus_names.is_empty():
+			_draw_hud()
+		else:
+			_draw_versus_hud()
+		if lit_hud:
+			_draw_over_hud()
 		return
+	frame_lights = _lights_next
+	_lights_next = []
 	if live_floor.is_valid():
 		live_floor.call(self)
 	else:
-		_draw_embers(screen_rect(self).size)
+		_draw_embers(view_size())
 	_draw_ground_zones()
 	_draw_boss_rework_floor()
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
@@ -898,15 +1021,22 @@ func _draw() -> void:
 	_draw_shards()
 	_draw_bolts()
 	_draw_popups()
-	if show_hud:
+	var lit := _hud_apart() and _hud_twin != null
+	if show_hud and not lit:
 		_draw_boss_bars()
 	if not show_hud:
 		pass
 	elif versus_names.is_empty():
-		if not (plain_hud and _hud_twin):
+		if not ((plain_hud or lit) and _hud_twin):
 			_draw_hud()
-	else:
+	elif not lit:
 		_draw_versus_hud()
+	if not lit:
+		_draw_over_hud()
+
+
+## What lies over the HUD: the combo counters, the hard wave's frame, tips, the legend and the banner.
+func _draw_over_hud() -> void:
 	_draw_combos()
 	_draw_hard_wave()
 	if show_hud:
@@ -1046,6 +1176,7 @@ func _draw_pillar(canvas: CanvasItem, at: Vector2i, brazier: bool) -> void:
 		top + Vector2(-12, -10)]), STYLE.ink)
 	var t := sim.tick if sim else 0
 	var flick := sin(t * 0.37 + at.x) * 3.0
+	note_light(canvas, foot + Vector2(0, 10), PILLAR_LIGHT * 0.5, STYLE.grace)
 	for k in 3:
 		canvas.draw_circle(top + Vector2(0, -18), 46.0 - k * 12.0, Color(STYLE.grace, 0.06 + 0.04 * k))
 	canvas.draw_colored_polygon(PackedVector2Array([top + Vector2(-11, -10), top + Vector2(-5, -32 - flick),
@@ -1379,7 +1510,7 @@ func _draw_shards() -> void:
 func _draw_hard_wave() -> void:
 	if hard_wave_ticks <= 0:
 		return
-	var screen := screen_rect(self).size
+	var screen := view_size()
 	var fade := float(hard_wave_ticks) / HARD_WAVE_TICKS
 	# A slow throb on top of the fade.
 	var pulse := 0.75 + 0.25 * sin(hard_wave_ticks * 0.35)
@@ -3935,8 +4066,8 @@ func _hud_covered() -> bool:
 		var f := sim.fighters[i]
 		if i == hud_fighter or f.health() <= 0:
 			continue
-		var at := to_screen(f.pos)
-		var body := Rect2(at.x - BODY_SIDE, at.y - BODY_UP, BODY_SIDE * 2.0, BODY_UP + BODY_DOWN)
+		var at := window_pos(f.pos)
+		var body := Rect2(at.x - BODY_SIDE * zoom, at.y - BODY_UP * zoom, BODY_SIDE * 2.0 * zoom, (BODY_UP + BODY_DOWN) * zoom)
 		if body.intersects(HUD_COVER) or (show_opponent and body.intersects(HUD_COVER_OPPONENT)):
 			return true
 	return false
@@ -3944,7 +4075,8 @@ func _hud_covered() -> bool:
 
 ## Keeps the HUD twin in step and fades it while something is behind the bars.
 func _update_hud_fade() -> void:
-	if not (plain_hud and show_hud and versus_names.is_empty() and sim):
+	var lit := _hud_apart()
+	if not (((plain_hud and versus_names.is_empty()) or lit) and show_hud and sim):
 		if _hud_twin:
 			_hud_twin.queue_free()
 			_hud_twin = null
@@ -3956,12 +4088,28 @@ func _update_hud_fade() -> void:
 	_hud_twin.sim = sim
 	_hud_twin.bindings = bindings
 	_hud_twin.hud_fighter = hud_fighter
-	_hud_twin.plain_hud = true
+	_hud_twin.plain_hud = plain_hud
+	_hud_twin.lit_hud = lit
+	if lit:
+		_hud_twin.tips = tips
+		_hud_twin._combos = _combos
+		_hud_twin.hard_wave_ticks = hard_wave_ticks
+		_hud_twin.banner = banner
+		_hud_twin.banner_color = banner_color
+		_hud_twin.god_unit = god_unit
+		_hud_twin.side_bindings = side_bindings
+		_hud_twin.party_names = party_names
+		_hud_twin.versus_names = versus_names
+		_hud_twin.round_wins = round_wins
+		_hud_twin.rounds_to_win = rounds_to_win
+		_hud_twin.round_number = round_number
 	_hud_twin.show_opponent = show_opponent
 	_hud_twin.show_hud = show_hud
 	_hud_twin.frame_by_frame = frame_by_frame
-	_hud_fade = move_toward(_hud_fade, HUD_FADE_ALPHA if _hud_covered() else 1.0, HUD_FADE_SPEED)
+	_hud_fade = move_toward(_hud_fade, HUD_FADE_ALPHA if plain_hud and _hud_covered() else 1.0, HUD_FADE_SPEED)
 	_hud_twin.modulate.a = _hud_fade
+	# The twin is a child: it undoes the world's zoom, so the HUD stays its own size.
+	_hud_twin.scale = Vector2.ONE / zoom
 	_hud_twin.queue_redraw()
 
 
@@ -4013,7 +4161,12 @@ func _draw_hud() -> void:
 			y = 88
 		var rank_name: String = FighterStats.Rank.keys()[dummy.stats.effective_rank()]
 		if plain_hud:
-			_text(Vector2(940, y), "Rank: %s" % rank_name.capitalize(), 16)
+			# The rank is its emblem (the Gatekeeper's), not a word.
+			var emblem := ItemIcons.rank_texture(StringName(rank_name.to_lower()))
+			if emblem:
+				draw_texture_rect(emblem, Rect2(Vector2(940, y - 16), Vector2(HUD_ICON, HUD_ICON)), false)
+			else:
+				_text(Vector2(940, y), "Rank: %s" % rank_name.capitalize(), 16)
 		else:
 			_text(Vector2(940, y), _status_text(dummy), 16)
 			var interval := dummy.stats.ai_attack_interval
@@ -4180,7 +4333,7 @@ func _draw_super_gauge(pos: Vector2, f: FighterState) -> void:
 		draw_line(Vector2(x, pos.y - 3), Vector2(x, pos.y + size.y + 3), STYLE.bone, 2.0)
 	_text(pos + Vector2(size.x + 8, 15), "%d" % stock, 18,
 		STYLE.grace if stock > 0 else Color(STYLE.bone, 0.5))
-	_text(pos + Vector2(size.x + 28, 14), "Super", 14)
+	_draw_glyph(pos + Vector2(size.x + 36, 9), &"super", HUD_GLYPH, STYLE.grace if stock > 0 else Color(STYLE.bone, 0.5))
 
 
 ## `staggered`: Delayed damage, drawn over the end of the
@@ -4195,9 +4348,15 @@ func _draw_bar(pos: Vector2, label: String, value: int, max_value: int, color: C
 	if pending > 0:
 		draw_rect(Rect2(pos + Vector2(size.x * (value - pending) / max_value, 0), Vector2(size.x * pending / max_value, size.y)),
 			STYLE.staggered)
-	_text(pos + Vector2(6, 14), bar_text(label, value, max_value), BAR_TEXT_SIZE)
+	if BAR_GLYPHS.has(label):
+		# A player's own bars say what they are with a glyph, not a word.
+		_draw_glyph(pos + Vector2(11, 9), BAR_GLYPHS[label], HUD_GLYPH)
+		_text(pos + Vector2(24, 14), "%d / %d" % [value, max_value], BAR_TEXT_SIZE)
+	else:
+		_text(pos + Vector2(6, 14), bar_text(label, value, max_value), BAR_TEXT_SIZE)
 	if staggered > 0 or ViewSettings.gauges_forced():
-		_text(pos + Vector2(140, -6), "Delayed %d" % staggered, 13, STYLE.staggered.lightened(0.5))
+		_draw_glyph(pos + Vector2(146, -10), &"delayed", HUD_GLYPH - 3.0, STYLE.staggered.lightened(0.5))
+		_text(pos + Vector2(156, -6), "%d" % staggered, 13, STYLE.staggered.lightened(0.5))
 
 
 ## Delayed damage: the end of the Health bar `bar` that it
@@ -4229,9 +4388,11 @@ func _draw_barrier(pos: Vector2, f: FighterState, label := "Health") -> void:
 		return
 	var width := 240.0 * f.barrier() / f.max_barrier()
 	draw_rect(Rect2(pos - Vector2(0, 2), Vector2(width, 7)), STYLE.barrier)
-	var text := "Barrier %d" % f.barrier()
+	var text := "%d" % f.barrier()
 	var label_text := bar_text(label, f.health(), f.max_health())
-	_text(barrier_text_pos(pos, label_text, text, _font), text, BARRIER_TEXT_SIZE, STYLE.barrier.lightened(0.5))
+	var at := barrier_text_pos(pos, label_text, text, _font, BARRIER_GLYPH_ROOM)
+	_draw_glyph(at + Vector2(6, -5), &"barrier", HUD_GLYPH - 3.0, STYLE.barrier.lightened(0.5))
+	_text(at + Vector2(BARRIER_GLYPH_ROOM, 0), text, BARRIER_TEXT_SIZE, STYLE.barrier.lightened(0.5))
 
 
 ## A bar's text: its label and value, e.g. "Health  230 / 230".
@@ -4249,9 +4410,9 @@ static func bar_text_rect(pos: Vector2, label_text: String, font: Font) -> Rect2
 ## its usual place near the bar's end, after the label when a long label (a
 ## Race Fighter's name) reaches it, or right of the bar when, pushed, it
 ## would no longer fit inside.
-static func barrier_text_pos(pos: Vector2, label_text: String, barrier_text: String, font: Font) -> Vector2:
+static func barrier_text_pos(pos: Vector2, label_text: String, barrier_text: String, font: Font, glyph_room := 0.0) -> Vector2:
 	var label_end := bar_text_rect(pos, label_text, font).end.x - pos.x
-	var width := font.get_string_size(barrier_text, HORIZONTAL_ALIGNMENT_LEFT, -1, BARRIER_TEXT_SIZE).x
+	var width := font.get_string_size(barrier_text, HORIZONTAL_ALIGNMENT_LEFT, -1, BARRIER_TEXT_SIZE).x + glyph_room
 	var x := maxf(BARRIER_TEXT_X, label_end + 10.0)
 	if x > BARRIER_TEXT_X and x + width > BAR_SIZE.x - 4.0:
 		x = BAR_SIZE.x + 8.0
@@ -4276,6 +4437,48 @@ func _draw_frame(rect: Rect2) -> void:
 	draw_rect(rect.grow(3.0), STYLE.ink)
 	draw_rect(rect.grow(2.0), STYLE.grace_dark, false, 1.0)
 	draw_rect(rect, Color(STYLE.void_color, 0.9))
+
+
+## A HUD glyph `size` px across, centered on `at`, with an ink rim.
+func _draw_glyph(at: Vector2, kind: StringName, size: float, color := STYLE.bone) -> void:
+	for shape in glyph_shapes(kind):
+		var pts := PackedVector2Array()
+		for p in shape:
+			pts.append(at + p * size * 0.5)
+		var rim := pts.duplicate()
+		rim.append(pts[0])
+		draw_polyline(rim, STYLE.ink, 3.0)
+		draw_colored_polygon(pts, color)
+
+
+## A glyph's shapes, each a polygon in -1 .. 1.
+static func glyph_shapes(kind: StringName) -> Array:
+	match kind:
+		&"health":
+			var heart: Array = []
+			for i in 16:
+				var t := TAU * i / 16.0
+				heart.append(Vector2(16.0 * pow(sin(t), 3.0), -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)) - 2.0) / 17.0)
+			return [heart]
+		&"stamina":
+			return [[Vector2(0.25, -1.0), Vector2(-0.65, 0.15), Vector2(-0.05, 0.15), Vector2(-0.3, 1.0), Vector2(0.65, -0.25), Vector2(0.05, -0.25)]]
+		&"mana":
+			var drop: Array = [Vector2(0.0, -1.0)]
+			for i in 9:
+				var a := deg_to_rad(-35.0 + 250.0 * i / 8.0)
+				drop.append(Vector2(cos(a), sin(a)) * 0.68 + Vector2(0.0, 0.3))
+			return [drop]
+		&"super":
+			var star: Array = []
+			for i in 8:
+				var a := TAU * i / 8.0 - PI / 2.0
+				star.append(Vector2(cos(a), sin(a)) * (1.0 if i % 2 == 0 else 0.38))
+			return [star]
+		&"barrier":
+			return [[Vector2(-0.8, -0.9), Vector2(0.8, -0.9), Vector2(0.8, 0.1), Vector2(0.0, 1.0), Vector2(-0.8, 0.1)]]
+		&"delayed":
+			return [[Vector2(-0.7, -1.0), Vector2(0.7, -1.0), Vector2(0.0, 0.0)], [Vector2(0.0, 0.0), Vector2(0.7, 1.0), Vector2(-0.7, 1.0)]]
+	return []
 
 
 func _text(pos: Vector2, text: String, size: int, color := STYLE.bone) -> void:

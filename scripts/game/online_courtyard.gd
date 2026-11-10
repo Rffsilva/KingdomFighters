@@ -704,7 +704,7 @@ func _draw_overlay() -> void:
 	if sim == null or world == null:
 		return
 	if link.dueling():
-		_bubble(view.to_screen(_duel_middle()) + Vector2(0, -150), "Duel: %s vs %s" % [
+		_bubble(view.window_pos(_duel_middle()) + Vector2(0, -150), "Duel: %s vs %s" % [
 			_name_of(link.duelists[0]), _name_of(link.duelists[1])], STYLE.grace)
 	_name_tag(sim.fighters[0], character.name, STYLE.grace, own_color())
 	for id in link.remotes:
@@ -760,7 +760,7 @@ func _player_names() -> Array[String]:
 
 func _name_tag(f: FighterState, text: String, color: Color, square: Color) -> void:
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-	var at := view.to_screen(f.pos) - Vector2(width / 2.0 - 9.0, NAME_HEIGHT)
+	var at := view.window_pos(f.pos) - Vector2(width / 2.0 - 9.0, NAME_HEIGHT)
 	draw_color_square(at + Vector2(-22, -12), square, 13.0)
 	_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))
 	_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)

@@ -72,6 +72,7 @@ func _ready() -> void:
 	presets.append_array(CharacterRoster.playable(CATALOG.presets, PLAYER))
 	setup = VersusSetup.new(main_controller, presets.size(), saved.gamepad_preset)
 	view = ArenaView.new()
+	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.show_hitboxes = false
 	add_child(view)
 	touch = TouchControls.new()

@@ -46,6 +46,31 @@ const HILL_LIGHT := 0.09
 const HILL_SHADE := 0.3
 const HILL_LIGHT_DIR := Vector2(-0.7, -0.7)
 ## Half the width of a trodden path, px (it wanders 75% to 125%).
+## Ground depth (2026-11-10): the land was one flat carpet seen from straight above.
+## Terraces: the rolling hills' height (`hill_height`, the field `hill_light` shades)
+## is cut at TERRACE_LEVELS into shelves; where a shelf ends a low ledge runs along
+## the contour (`Depth.ledge`): its earth face shows where the ground drops toward
+## the camera, a lit lip where it drops away. The ledges stop short of roads, camps,
+## the outpost and the landmarks (TERRACE_CLEAR, TERRACE_ROAD_CLEAR), so a road
+## climbs a shelf through a gap, and never cross water. View only: the map
+## the sim walks on is flat, so they stay low (TERRACE_HEIGHT screen pixels).
+const TERRACE_LEVELS := [-1.3, 1.5]
+const TERRACE_HEIGHT := 16.0
+const TERRACE_FACE_DARK := 0.42
+const TERRACE_WOBBLE := 0.3
+const TERRACE_CLEAR := 110.0
+const TERRACE_ROAD_CLEAR := 100.0
+## Banks: how far the ground stands over each low kind where a higher kind meets it
+## (screen pixels): water lies in its bed, mud a little under the sod.
+const BANK_HEIGHT := {&"water": 10.0, &"mud": 5.0}
+const BANK_FACE_DARK := 0.45
+## A god's arena is a mound: the god's yard is the high ground and the land falls
+## away from it in rings of steps (their radius as a share of the arena's half size,
+## ARENA_STEPS pixels each), so the party climbs toward the god and the risers on
+## the side they come from face the camera.
+const ARENA_RINGS := [0.3, 0.5, 0.72]
+const ARENA_STEPS := [13.0, 13.0, 15.0]
+const ARENA_RING_PIECE := 46.0
 const PATH_WIDTH := 15.0
 ## The outpost's square: the roads stop at its edge instead of meeting at one point
 ## like a wheel's spokes (director pass 2026-11-06), its radius in world pixels.
@@ -139,6 +164,10 @@ func draw_floor(canvas: CanvasItem) -> void:
 				var there: StringName = kinds[Vector2i(x, y) + step]
 				if there != here:
 					_edge(canvas, Vector2i(x, y), step, here, there)
+	if map.arena:
+		_draw_arena_rings(canvas)
+	else:
+		_draw_terraces(canvas, t0, t1)
 	if not map.arena:
 		_draw_clutter(canvas, t0, t1, kinds)
 		_draw_paths(canvas)
@@ -262,6 +291,92 @@ static func hill_light(x: int, y: int) -> float:
 	return clampf(gx * HILL_LIGHT_DIR.x + gy * HILL_LIGHT_DIR.y, -1.0, 1.0) * -1.0
 
 
+## The height of the rolling hills at cell corner (x, y): the smooth field whose
+## slopes `hill_light` shades (long crossing waves), about -5 to 5.
+static func hill_height(x: float, y: float) -> float:
+	return Depth.rolling(x, y, HILL_WAVES)
+
+
+## The terraces' ledges in the cells on screen: each cell's pieces are found once
+## (`Depth.cell_ledges`; none where a ledge may not go) and kept.
+func _draw_terraces(canvas: CanvasItem, t0: Vector2i, t1: Vector2i) -> void:
+	var face := c(&"rocks").lerp(c(&"mud"), 0.5).darkened(TERRACE_FACE_DARK)
+	for y in range(t0.y, t1.y):
+		for x in range(t0.x, t1.x):
+			var cell := Vector2i(x, y)
+			if not _terrace_cells.has(cell):
+				var found := Depth.cell_ledges(x, y, CELL, hill_height, TERRACE_LEVELS, TERRACE_WOBBLE, ArenaView.Y_SCALE)
+				_terrace_cells[cell] = found if found.is_empty() or _terrace_free(cell) else []
+			for piece in _terrace_cells[cell]:
+				Depth.ledge(canvas, style, at(piece[0]), at(piece[1]), piece[2], TERRACE_HEIGHT, face)
+
+
+## Whether a terrace's ledge may cross cell `cell`: not through or beside water, and
+## clear of the outpost, the camps, the landmarks, the obstacles and the roads.
+var _terrace_cells := {}
+var _terrace_roads: Array = []
+
+func _terrace_free(cell: Vector2i) -> bool:
+	if _terrace_roads.is_empty():
+		for p in [map.mast, map.crypt_gate, map.region_gate]:
+			_terrace_roads.append([Vector2(map.waypoint), Vector2(p)])
+		for camp in map.camps:
+			_terrace_roads.append([Vector2(map.waypoint), Vector2(camp.center)])
+	var spot := (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
+	var free := true
+	for side in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var kind := _kind_at(cell.x + side.x, cell.y + side.y)
+		if kind == &"water":
+			free = false
+	if free and spot.distance_to(Vector2(map.outpost)) < map.outpost_radius + TERRACE_CLEAR:
+		free = false
+	if free:
+		for camp in map.camps:
+			if spot.distance_to(Vector2(camp.center)) < float(camp.radius) + TERRACE_CLEAR:
+				free = false
+				break
+	if free:
+		var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.waypoint]
+		marks.append_array(map.braziers)
+		for m in marks:
+			if spot.distance_to(Vector2(m)) < TERRACE_CLEAR + 60.0:
+				free = false
+				break
+	if free:
+		for o in map.obstacles:
+			if Rect2(o.rect).grow(CELL * 0.6).has_point(spot):
+				free = false
+				break
+	if free:
+		for r in _terrace_roads:
+			if Geometry2D.get_closest_point_to_segment(spot, r[0], r[1]).distance_to(spot) < TERRACE_ROAD_CLEAR:
+				free = false
+				break
+	return free
+
+
+## A god's arena as a mound (see ARENA_RINGS): rings of steps round the god's yard,
+## each dropping away from it. The near arcs show their risers, the far ones a lip.
+func _draw_arena_rings(canvas: CanvasItem) -> void:
+	if map.camps.is_empty():
+		return
+	var center := Vector2(map.camps[0].center)
+	var face := c(&"rocks").lerp(c(&"mud"), 0.5).darkened(TERRACE_FACE_DARK)
+	for ri in ARENA_RINGS.size():
+		var radius: float = float(map.half_px) * float(ARENA_RINGS[ri])
+		var n := maxi(int(TAU * radius / ARENA_RING_PIECE), 12)
+		var prev := Vector2.ZERO
+		for k in n + 1:
+			var a := TAU * float(k % n) / n
+			# A worn rim: the radius wanders a little, the same way every frame.
+			var r := radius * (1.0 + 0.018 * sin(a * 7.0 + ri * 1.9) + 0.012 * sin(a * 17.0 + ri))
+			var p := at(center + Vector2(cos(a), sin(a)) * r)
+			if k > 0 and (_vis(p, 60.0) or _vis(prev, 60.0)):
+				var low := Vector2(cos(a), sin(a) * ArenaView.Y_SCALE).normalized()
+				Depth.ledge(canvas, style, prev, p, low, ARENA_STEPS[ri], face)
+			prev = p
+
+
 func _swell(x: int, y: int) -> float:
 	return float(absi(x * 73856093 ^ y * 19349663) % 1001) / 500.0 - 1.0
 
@@ -297,6 +412,13 @@ func _edge(canvas: CanvasItem, a: Vector2i, step: Vector2i, ka: StringName, kb: 
 		shade.append(s + Vector2(0, 3.0))
 	canvas.draw_colored_polygon(shade, Color(0, 0, 0, 0.18))
 	canvas.draw_colored_polygon(screen, TerrainArt.tint(_ground_color(top, from.x, from.y)), uvs, _ground_tex(top, into.x, into.y))
+	# Over water and mud the higher ground ends in a bank: its earth face toward the
+	# camera, a lip and a shadow elsewhere (ground depth 2026-11-10).
+	var under: StringName = kb if top_a else ka
+	if BANK_HEIGHT.has(under):
+		var rim := screen.slice(n + 1)
+		Depth.ledge_line(canvas, style, rim, Vector2(dir.x, dir.y * ArenaView.Y_SCALE).normalized(), BANK_HEIGHT[under],
+			c(top).lerp(c(&"mud"), 0.6).darkened(BANK_FACE_DARK))
 
 
 ## Pale ripples on water, sliding with the tick.
@@ -402,6 +524,9 @@ func props() -> Array[Dictionary]:
 		out.append({"y": (pos.y + 30) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_landmark(canvas, kind, pos)})
 	if map.arena:
 		out.append_array(_midden_edge())
+		out.append_array(_midden_set())
+	else:
+		out.append_array(_wild_set())
 	if alive != null:
 		out.append_array(alive.props(self))
 		out.append({"y": 1 << 30, "draw": func(canvas): alive.draw_air(canvas, self)})
@@ -633,6 +758,7 @@ func _flag(canvas: CanvasItem, tip: Vector2, seed_v: int, col: Color) -> void:
 
 
 func _glow(canvas: CanvasItem, s: Vector2, radius: float, strength: float) -> void:
+	view.note_light(canvas, s + Vector2(0, 12), radius * (0.6 + strength), c(&"fire"))
 	var flicker := 0.85 + 0.15 * sin(tick_now * 0.3 + s.x)
 	for i in 3:
 		canvas.draw_circle(s, radius * (1.0 - i * 0.28), Color(c(&"fire"), strength * flicker * 0.4))
@@ -954,6 +1080,482 @@ func _midden_edge() -> Array[Dictionary]:
 						_shadow(canvas, s, 30.0 * size)
 					TerrainArt.draw_prop(canvas, key, s, color, Vector2.ONE * size)})
 	return out
+
+
+## The Great Midden's set (2026-11-10, the pipeline review: god arenas were empty fields): the hoard yard
+## Skrabba keeps. On a loose grid over the whole pit stand lantern poles (each a light in the dusk of the
+## pit, SceneLight), totems of skulls and banners, and piles of gold that glint. Thin and tall, so a
+## fight reads against them and passes in front of and behind them. Dressing only: nothing blocks.
+const SET_GRID := 330.0
+const SET_JITTER := 100.0
+const SET_LANTERN_HEIGHT := 128.0
+const SET_LANTERN_LIGHT := 120.0
+const SET_TOTEM_HEIGHT := 140.0
+
+
+## Each god's arena has a set of its own, in the same three roles: a light, a tall landmark, a low heap
+## (the colors are the region's palette). An arena without an entry has no set.
+const ARENA_SETS := {
+	&"hoard_arena": [&"lantern", &"totem", &"gold"],
+	&"hollow_arena": [&"candles", &"obelisk", &"graves"],
+	&"ember_arena": [&"brazier", &"spike", &"slag"],
+	&"warcamp_arena": [&"torch", &"banner", &"stakes"],
+	&"sky_roost": [&"beacon", &"column", &"ribs"],
+	&"ulgrim_arena": [&"crystal", &"stalagmite", &"shrooms"],
+}
+
+
+func _midden_set() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not ARENA_SETS.has(region.id):
+		return out
+	for camp in map.camps:
+		if not camp.has("boss"):
+			continue
+		var center := Vector2(camp.center)
+		var n := int(float(map.half_px) * 0.94 / SET_GRID)
+		for gy in range(-n, n + 1):
+			for gx in range(-n, n + 1):
+				var k := gx * 31 + gy * 57 + 1000
+				var spot := center + Vector2(gx, gy) * SET_GRID \
+					+ Vector2(_unit(k, 11) * 2.0 - 1.0, _unit(k, 12) * 2.0 - 1.0) * SET_JITTER
+				if spot.distance_to(center) < MIDDEN_CLEAR + 160.0:
+					continue
+				var kind := int(_unit(k, 13) * 3.0) % 3
+				out.append({"y": int(spot.y) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_set_piece(canvas, spot, kind, k)})
+	return out
+
+
+func _draw_set_piece(canvas: CanvasItem, spot: Vector2, kind: int, k: int) -> void:
+	var s := at(spot)
+	if not _vis(s, 200.0):
+		return
+	_draw_set_kind(canvas, s, ARENA_SETS[region.id][kind], k)
+
+
+func _draw_set_kind(canvas: CanvasItem, s: Vector2, name: StringName, k: int) -> void:
+	match name:
+		&"lantern": _draw_set_lantern(canvas, s, k)
+		&"totem": _draw_set_totem(canvas, s, k)
+		&"gold": _draw_set_gold(canvas, s, k)
+		&"candles": _draw_set_candles(canvas, s, k)
+		&"obelisk": _draw_set_obelisk(canvas, s, k)
+		&"graves": _draw_set_graves(canvas, s, k)
+		&"brazier": _draw_set_brazier(canvas, s, k, c(&"iron"), 1.0)
+		&"spike": _draw_set_spikes(canvas, s, k, c(&"ink").lerp(c(&"rocks"), 0.25), c(&"fire_red"))
+		&"slag": _draw_set_slag(canvas, s, k)
+		&"torch": _draw_set_torch(canvas, s, k)
+		&"banner": _draw_set_banner(canvas, s, k)
+		&"stakes": _draw_set_stakes(canvas, s, k)
+		&"beacon": _draw_set_brazier(canvas, s, k, c(&"stone"), 1.5)
+		&"column": _draw_set_column(canvas, s, k)
+		&"ribs": _draw_set_ribs(canvas, s, k)
+		&"crystal": _draw_set_crystal(canvas, s, k)
+		&"stalagmite": _draw_set_spikes(canvas, s, k, c(&"rocks"), Color(0, 0, 0, 0))
+		&"shrooms": _draw_set_shrooms(canvas, s, k)
+		&"dead_tree": _draw_set_tree(canvas, s, k, c(&"wood_dark").lerp(c(&"ink"), 0.25))
+		&"charred": _draw_set_tree(canvas, s, k, c(&"ink").lerp(c(&"rocks"), 0.15), c(&"fire_red"))
+		&"standing_stone": _draw_set_standing_stone(canvas, s, k)
+		&"giant_shroom": _draw_set_giant_shroom(canvas, s, k)
+		&"spire": _draw_set_spikes(canvas, s, k, c(&"rocks").darkened(0.25), Color(0, 0, 0, 0))
+
+
+## Tall things in the wild (2026-11-10, the pipeline review: the open world had no tall silhouettes, a
+## fight read against flat ground only). Each land names its pieces; they stand on a loose grid over the
+## whole zone, off the camps, the outpost, the roads, the landmarks and the water. Thin and tall, so a
+## fight passes in front of and behind them. View only and dressing only: nothing blocks, and the map
+## the sim made is not touched.
+const WILD_SETS := {
+	&"scrapmoor": [&"dead_tree", &"dead_tree", &"totem", &"standing_stone"],
+	&"barrowfields": [&"dead_tree", &"obelisk", &"standing_stone", &"graves"],
+	&"ember_marches": [&"charred", &"spike", &"spike", &"slag"],
+	&"warcamp": [&"dead_tree", &"banner", &"stakes", &"standing_stone"],
+	&"cinderspine": [&"spire", &"spire", &"ribs", &"column"],
+	&"deepmoss": [&"giant_shroom", &"giant_shroom", &"stalagmite", &"crystal"],
+}
+const WILD_GRID := 360.0
+const WILD_JITTER := 140.0
+## The share of grid spots left empty, so the pieces stand in uneven groups.
+const WILD_GAPS := 0.3
+const WILD_CLEAR := 170.0
+const WILD_ROAD_CLEAR := 90.0
+
+
+func _wild_set() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not WILD_SETS.has(region.id):
+		return out
+	var kinds: Array = WILD_SETS[region.id]
+	var roads: Array = []
+	for p in [map.mast, map.crypt_gate, map.region_gate]:
+		roads.append([Vector2(map.waypoint), Vector2(p)])
+	for camp in map.camps:
+		roads.append([Vector2(map.waypoint), Vector2(camp.center)])
+	var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.waypoint]
+	marks.append_array(map.braziers)
+	var n := int(float(map.half_px) * 0.97 / WILD_GRID)
+	for gy in range(-n, n + 1):
+		for gx in range(-n, n + 1):
+			var k := gx * 37 + gy * 53 + 5000
+			if _unit(k, 21) < WILD_GAPS:
+				continue
+			var spot := Vector2(gx, gy) * WILD_GRID + Vector2(_unit(k, 22) * 2.0 - 1.0, _unit(k, 23) * 2.0 - 1.0) * WILD_JITTER
+			if not _wild_free(spot, roads, marks):
+				continue
+			var kind: StringName = kinds[int(_unit(k, 24) * kinds.size()) % kinds.size()]
+			out.append({"y": int(spot.y) * CombatSim.UNITS_PER_PX, "draw": func(canvas):
+				var s := at(spot)
+				if _vis(s, 220.0):
+					_draw_set_kind(canvas, s, kind, k)})
+	return out
+
+
+## Whether a wild piece may stand at `spot` (map pixels).
+func _wild_free(spot: Vector2, roads: Array, marks: Array) -> bool:
+	if map.ground_at(Vector2i(spot)) == &"water":
+		return false
+	if spot.distance_to(Vector2(map.outpost)) < map.outpost_radius + WILD_CLEAR:
+		return false
+	for camp in map.camps:
+		if spot.distance_to(Vector2(camp.center)) < float(camp.radius) + WILD_CLEAR:
+			return false
+	for m in marks:
+		if spot.distance_to(Vector2(m)) < WILD_CLEAR + 60.0:
+			return false
+	for o in map.obstacles:
+		if Rect2(o.rect).grow(WILD_CLEAR * 0.5).has_point(spot):
+			return false
+	for r in roads:
+		if Geometry2D.get_closest_point_to_segment(spot, r[0], r[1]).distance_to(spot) < WILD_ROAD_CLEAR:
+			return false
+	return true
+
+
+## A bare tree: a leaning trunk that forks into a few crooked limbs. `glow` (if any) is an ember crack.
+func _draw_set_tree(canvas: CanvasItem, s: Vector2, k: int, bark: Color, glow := Color(0, 0, 0, 0)) -> void:
+	var h := 120.0 + 70.0 * _unit(k, 31)
+	var lean := (_unit(k, 32) - 0.5) * 36.0
+	_shadow(canvas, s, 16.0, h * 0.8)
+	var top := s + Vector2(lean, -h * 0.55)
+	_poly(canvas, [s + Vector2(-11, 0), s + Vector2(11, 0), top + Vector2(6, 0), top + Vector2(-6, 0)], bark)
+	_poly(canvas, [s + Vector2(3, 0), s + Vector2(11, 0), top + Vector2(6, 0), top + Vector2(2, 0)], Color(c(&"ink"), 0.3), false)
+	# Roots.
+	for side in [-1.0, 1.0]:
+		_poly(canvas, [s + Vector2(side * 6.0, -8), s + Vector2(side * 22.0, 3), s + Vector2(side * 8.0, 2)], bark, false)
+	var limbs := 3 + int(_unit(k, 33) * 2.0)
+	for i in limbs:
+		var a := -PI / 2.0 + (float(i) / float(limbs - 1) - 0.5) * 2.1 + (_unit(k, 40 + i) - 0.5) * 0.4
+		var from := top + Vector2(0, h * 0.12 * _unit(k, 50 + i))
+		var elbow := from + Vector2(cos(a), sin(a)) * h * (0.22 + 0.1 * _unit(k, 60 + i))
+		var tip := elbow + Vector2(cos(a - 0.5 + _unit(k, 70 + i)), sin(a - 0.5 + _unit(k, 70 + i)) - 0.35) * h * 0.2
+		canvas.draw_polyline(PackedVector2Array([from, elbow, tip]), c(&"ink"), 8.0)
+		canvas.draw_polyline(PackedVector2Array([from, elbow, tip]), bark, 4.5)
+		var twig := elbow + Vector2(cos(a + 0.9), sin(a + 0.9) - 0.3) * h * 0.11
+		canvas.draw_line(elbow, twig, c(&"ink"), 3.0)
+	if glow.a > 0.0:
+		var pulse := 0.45 + 0.35 * sin(tick_now * 0.05 + k)
+		canvas.draw_polyline(PackedVector2Array([s + Vector2(-2, -6), s + Vector2(3, -h * 0.2) + Vector2(lean * 0.3, 0), s + Vector2(-1, -h * 0.4) + Vector2(lean * 0.7, 0)]),
+			Color(glow, pulse), 2.5)
+
+
+## A weathered standing stone, leaning, with moss at its foot.
+func _draw_set_standing_stone(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 90.0 + 50.0 * _unit(k, 34)
+	var lean := (_unit(k, 35) - 0.5) * 22.0
+	var rock := c(&"rocks").lerp(c(&"stone"), 0.4)
+	_shadow(canvas, s, 24.0, h * 0.8)
+	var pts := [s + Vector2(-20, 0), s + Vector2(20, 0), s + Vector2(16 + lean, -h * 0.8), s + Vector2(4 + lean, -h), s + Vector2(-14 + lean, -h * 0.88)]
+	_poly(canvas, pts, rock)
+	_poly(canvas, [s + Vector2(6, 0), s + Vector2(20, 0), s + Vector2(16 + lean, -h * 0.8), s + Vector2(4 + lean, -h)], Color(c(&"ink"), 0.28), false)
+	canvas.draw_line(s + Vector2(-15, -6), s + Vector2(-11 + lean, -h * 0.84), Color(rock.lightened(0.35), 0.7), 1.5)
+	canvas.draw_line(s + Vector2(-6 + lean * 0.4, -h * 0.45), s + Vector2(8 + lean * 0.4, -h * 0.5), Color(c(&"ink"), 0.5), 1.5)
+	_poly(canvas, [s + Vector2(-22, 0), s + Vector2(-16, -12), s + Vector2(-4, -5), s + Vector2(6, -10), s + Vector2(22, 0)], c(&"moss").darkened(0.15), false)
+
+
+## A mushroom as tall as a tree: a pale stalk and a wide cap that glows a little underneath.
+func _draw_set_giant_shroom(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 110.0 + 60.0 * _unit(k, 36)
+	var lean := (_unit(k, 37) - 0.5) * 26.0
+	var cap := c(&"reeds").lerp(c(&"flame_blue"), 0.35)
+	_shadow(canvas, s, 30.0, h * 0.7)
+	var top := s + Vector2(lean, -h)
+	_poly(canvas, [s + Vector2(-9, 0), s + Vector2(9, 0), top + Vector2(5, 0), top + Vector2(-5, 0)], c(&"bone").darkened(0.2))
+	_poly(canvas, [s + Vector2(2, 0), s + Vector2(9, 0), top + Vector2(5, 0), top + Vector2(1, 0)], Color(c(&"ink"), 0.25), false)
+	var w := 46.0 + 20.0 * _unit(k, 38)
+	_ellipse(canvas, top + Vector2(0, 4), w * 0.8, 9.0, Color(c(&"flame_blue"), 0.55), false)
+	var dome: Array = []
+	for i in 9:
+		var a := PI + PI * i / 8.0
+		dome.append(top + Vector2(cos(a) * w, sin(a) * w * 0.55 + 4.0))
+	_poly(canvas, dome, cap)
+	for i in 3:
+		canvas.draw_circle(top + Vector2((i - 1) * w * 0.45, -w * 0.25 - (1 - absi(i - 1)) * 6.0), 4.0, Color(c(&"bone"), 0.6))
+	canvas.draw_arc(top + Vector2(0, 4), w * 0.8, PI * 1.15, PI * 1.45, 6, Color(cap.lightened(0.4), 0.7), 2.0)
+
+
+## A flame at `p` (the palette's fire), flickering.
+func _set_flame(canvas: CanvasItem, p: Vector2, k: int, size := 1.0) -> void:
+	var f := tick_now * 0.22 + k
+	for i in 3:
+		canvas.draw_circle(p + Vector2(0, -8.0 * size), (26.0 - i * 8.0) * size, Color(c(&"fire"), 0.1))
+	_poly(canvas, [p + Vector2(-7, 0) * size, p + Vector2(7, 0) * size, p + Vector2(sin(f) * 3.0, -20.0 - 4.0 * sin(f * 1.3)) * size],
+		c(&"fire_red"), false)
+	_poly(canvas, [p + Vector2(-4, 0) * size, p + Vector2(4, 0) * size, p + Vector2(sin(f + 1.0) * 2.0, -12.0 - 3.0 * sin(f * 1.7)) * size],
+		c(&"fire"), false)
+
+
+## An iron stand of grave candles (the Hollow Court).
+func _draw_set_candles(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 96.0
+	_shadow(canvas, s, 12.0, h)
+	view.note_light(canvas, s + Vector2(0, 6), SET_LANTERN_LIGHT, c(&"fire"))
+	_poly(canvas, [s + Vector2(-12, 0), s + Vector2(12, 0), s + Vector2(0, -10)], c(&"iron"))
+	canvas.draw_line(s, s + Vector2(0, -h), c(&"ink"), 7.0)
+	canvas.draw_line(s, s + Vector2(0, -h), c(&"iron"), 4.0)
+	canvas.draw_line(s + Vector2(-22, -h + 8), s + Vector2(22, -h + 8), c(&"ink"), 6.0)
+	canvas.draw_line(s + Vector2(-22, -h + 8), s + Vector2(22, -h + 8), c(&"iron"), 3.0)
+	for i in 3:
+		var p := s + Vector2((i - 1) * 20.0, -h + (0.0 if i == 1 else 6.0))
+		canvas.draw_rect(Rect2(p + Vector2(-3, -12), Vector2(6, 12)), c(&"bone"))
+		_set_flame(canvas, p + Vector2(0, -12), k + i, 0.5)
+
+
+## A broken standing stone with a rune that breathes.
+func _draw_set_obelisk(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 110.0 + 50.0 * _unit(k, 14)
+	_shadow(canvas, s, 20.0, h)
+	_box(canvas, s, 44.0, 14.0, 8.0, c(&"stone").darkened(0.25), c(&"stone").darkened(0.1))
+	_poly(canvas, [s + Vector2(-15, -14), s + Vector2(15, -14), s + Vector2(11, -h + 16), s + Vector2(2, -h), s + Vector2(-10, -h + 8)], c(&"stone"))
+	_poly(canvas, [s + Vector2(4, -14), s + Vector2(15, -14), s + Vector2(11, -h + 16), s + Vector2(2, -h)], Color(c(&"ink"), 0.25), false)
+	var glow := 0.45 + 0.35 * sin(tick_now * 0.03 + k)
+	var mid := s + Vector2(-2, -h * 0.55)
+	canvas.draw_line(mid + Vector2(0, -14), mid + Vector2(0, 14), Color(c(&"fire"), glow), 3.0)
+	canvas.draw_line(mid + Vector2(-7, -4), mid + Vector2(7, 4), Color(c(&"fire"), glow), 3.0)
+
+
+## A cluster of headstones.
+func _draw_set_graves(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	_shadow(canvas, s, 40.0, 30.0)
+	for i in 3:
+		var p := s + Vector2((i - 1) * 34.0 + (_unit(k, 20 + i) - 0.5) * 10.0, (i % 2) * -14.0)
+		var h := 34.0 + 14.0 * _unit(k, 30 + i)
+		var lean := (_unit(k, 40 + i) - 0.5) * 8.0
+		_poly(canvas, [p + Vector2(-12, 0), p + Vector2(12, 0), p + Vector2(12 + lean, -h), p + Vector2(6 + lean, -h - 8),
+			p + Vector2(-6 + lean, -h - 8), p + Vector2(-12 + lean, -h)], c(&"stone").darkened(0.1 * i))
+		canvas.draw_line(p + Vector2(lean * 0.6, -h * 0.7), p + Vector2(lean * 0.6, -h * 0.3), Color(c(&"ink"), 0.5), 2.0)
+		canvas.draw_line(p + Vector2(-5 + lean * 0.6, -h * 0.58), p + Vector2(5 + lean * 0.6, -h * 0.58), Color(c(&"ink"), 0.5), 2.0)
+		_ellipse(canvas, p + Vector2(0, 4), 16.0, 5.0, c(&"mud").darkened(0.2), false)
+
+
+## A fire bowl on a stand (`size` 1.5: a beacon on a stone drum).
+func _draw_set_brazier(canvas: CanvasItem, s: Vector2, k: int, body: Color, size: float) -> void:
+	var h := 58.0 * size
+	_shadow(canvas, s, 18.0 * size, h)
+	view.note_light(canvas, s + Vector2(0, 6), SET_LANTERN_LIGHT * (0.9 + 0.2 * size), c(&"fire"))
+	if size > 1.2:
+		_box(canvas, s, 34.0, h - 10.0, 8.0, body.darkened(0.15), body)
+	else:
+		for sx in [-1.0, 0.0, 1.0]:
+			canvas.draw_line(s + Vector2(sx * 14.0, 0), s + Vector2(sx * 4.0, -h + 6), c(&"ink"), 6.0)
+			canvas.draw_line(s + Vector2(sx * 14.0, 0), s + Vector2(sx * 4.0, -h + 6), body, 3.0)
+	var top := s + Vector2(0, -h)
+	_poly(canvas, [top + Vector2(-20, -6) * size, top + Vector2(20, -6) * size, top + Vector2(13, 8) * size, top + Vector2(-13, 8) * size], body.darkened(0.3))
+	_ellipse(canvas, top + Vector2(0, -6 * size), 20.0 * size, 6.0 * size, c(&"fire_red").darkened(0.3))
+	_set_flame(canvas, top + Vector2(0, -6 * size), k, 1.1 * size)
+
+
+## A cluster of tall shards (obsidian with a glowing crack, or plain rock: a stalagmite).
+func _draw_set_spikes(canvas: CanvasItem, s: Vector2, k: int, rock: Color, crack: Color) -> void:
+	var h := 100.0 + 60.0 * _unit(k, 14)
+	_shadow(canvas, s, 26.0, h * 0.8)
+	for i in 3:
+		var p := s + Vector2((i - 1) * 20.0, (1 - absi(i - 1)) * 4.0)
+		var hh := h * (1.0 if i == 1 else 0.45 + 0.25 * _unit(k, 50 + i))
+		var lean := (i - 1) * 8.0 + (_unit(k, 60 + i) - 0.5) * 10.0
+		var tip := p + Vector2(lean, -hh)
+		_poly(canvas, [p + Vector2(-13, 0), p + Vector2(13, 0), tip], rock)
+		_poly(canvas, [p + Vector2(2, 0), p + Vector2(13, 0), tip], Color(c(&"ink"), 0.3), false)
+		canvas.draw_line(p + Vector2(-9, -2), tip, Color(rock.lightened(0.35), 0.7), 1.5)
+		if crack.a > 0.0 and i == 1:
+			var pulse := 0.5 + 0.4 * sin(tick_now * 0.05 + k)
+			canvas.draw_polyline(PackedVector2Array([p + Vector2(-2, -4), p + Vector2(3 + lean * 0.3, -hh * 0.35), p + Vector2(-2 + lean * 0.6, -hh * 0.6)]),
+				Color(crack, pulse), 2.5)
+
+
+## A mound of slag with ember cracks.
+func _draw_set_slag(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var r := 42.0 + 26.0 * _unit(k, 15)
+	_shadow(canvas, s, r * 0.9, r * 0.5)
+	var dark := c(&"ink").lerp(c(&"rocks"), 0.3)
+	_ellipse(canvas, s + Vector2(0, -r * 0.14), r, r * 0.44, dark)
+	_ellipse(canvas, s + Vector2(-r * 0.1, -r * 0.36), r * 0.6, r * 0.3, dark.lightened(0.08))
+	var pulse := 0.45 + 0.4 * sin(tick_now * 0.04 + k)
+	for i in 4:
+		var p := s + Vector2((_unit(k, 20 + i) - 0.5) * r * 1.3, -r * (0.1 + 0.35 * _unit(k, 30 + i)))
+		canvas.draw_line(p, p + Vector2(10.0 * (_unit(k, 40 + i) - 0.5) * 2.0, -8.0), Color(c(&"fire"), pulse), 2.5)
+
+
+## A torch on a rough pole.
+func _draw_set_torch(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 104.0
+	var top := s + Vector2((k % 3 - 1) * 5.0, -h)
+	_shadow(canvas, s, 10.0, h)
+	view.note_light(canvas, s + Vector2(0, 6), SET_LANTERN_LIGHT, c(&"fire"))
+	canvas.draw_line(s, top, c(&"ink"), 9.0)
+	canvas.draw_line(s, top, c(&"wood_dark"), 6.0)
+	_poly(canvas, [top + Vector2(-8, 4), top + Vector2(8, 4), top + Vector2(10, -8), top + Vector2(-10, -8)], c(&"iron"))
+	_set_flame(canvas, top + Vector2(0, -8), k, 1.0)
+
+
+## A war banner on a tall pole, a skull at its top.
+func _draw_set_banner(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 170.0
+	var top := s + Vector2(0, -h)
+	_shadow(canvas, s, 12.0, h)
+	canvas.draw_line(s, top, c(&"ink"), 8.0)
+	canvas.draw_line(s, top, c(&"wood"), 5.0)
+	var wave := sin(tick_now * 0.07 + k) * 5.0
+	var col := c(&"pennant_a") if k % 2 == 0 else c(&"flame_red")
+	_poly(canvas, [top + Vector2(3, 8), top + Vector2(44, 12 + wave), top + Vector2(40, 46 + wave * 0.5), top + Vector2(22, 70 - wave),
+		top + Vector2(3, 58)], col)
+	canvas.draw_line(top + Vector2(12, 22), top + Vector2(30, 44 + wave * 0.4), Color(c(&"ink"), 0.6), 4.0)
+	canvas.draw_line(top + Vector2(30, 22 + wave * 0.5), top + Vector2(12, 44), Color(c(&"ink"), 0.6), 4.0)
+	canvas.draw_circle(top, 10.0, c(&"ink"))
+	canvas.draw_circle(top, 8.0, c(&"bone"))
+	canvas.draw_circle(top + Vector2(-3, -1), 2.0, c(&"ink"))
+	canvas.draw_circle(top + Vector2(3, -1), 2.0, c(&"ink"))
+
+
+## A row of sharpened stakes.
+func _draw_set_stakes(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	_shadow(canvas, s, 44.0, 40.0)
+	for i in 5:
+		var p := s + Vector2((i - 2) * 18.0, (i % 2) * 5.0)
+		var lean := (i - 2) * 5.0 + (_unit(k, 20 + i) - 0.5) * 8.0
+		var h := 48.0 + 18.0 * _unit(k, 30 + i)
+		_poly(canvas, [p + Vector2(-6, 0), p + Vector2(6, 0), p + Vector2(5 + lean, -h + 14), p + Vector2(lean, -h), p + Vector2(-5 + lean, -h + 14)],
+			c(&"wood") if i % 2 == 0 else c(&"wood_dark"))
+	canvas.draw_line(s + Vector2(-42, -18), s + Vector2(42, -16), c(&"ink"), 6.0)
+	canvas.draw_line(s + Vector2(-42, -18), s + Vector2(42, -16), c(&"hide"), 3.0)
+
+
+## A broken column of pale stone.
+func _draw_set_column(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 90.0 + 80.0 * _unit(k, 14)
+	var stone := c(&"stone").lightened(0.15)
+	_shadow(canvas, s, 22.0, h)
+	_box(canvas, s, 50.0, 12.0, 8.0, stone.darkened(0.2), stone.darkened(0.05))
+	_box(canvas, s + Vector2(0, -12), 34.0, h - 12.0, 8.0, stone, stone.lightened(0.1))
+	for i in 3:
+		var x := (i - 1) * 9.0
+		canvas.draw_line(s + Vector2(x, -18), s + Vector2(x, -h + 4), Color(c(&"ink"), 0.22), 2.0)
+	_poly(canvas, [s + Vector2(-17, -h), s + Vector2(-4, -h - 14), s + Vector2(6, -h - 4), s + Vector2(17, -h - 10), s + Vector2(17, -h)], stone, false)
+
+
+## The ribs of something huge, half buried.
+func _draw_set_ribs(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	_shadow(canvas, s, 50.0, 50.0)
+	var flip := -1.0 if k % 2 == 0 else 1.0
+	for i in 4:
+		var p := s + Vector2((i - 1.5) * 26.0, (i % 2) * 4.0)
+		var h := 62.0 + 22.0 * sin(float(i) * 1.1 + 0.6)
+		var pts := PackedVector2Array()
+		for j in 7:
+			var t := j / 6.0
+			pts.append(p + Vector2(flip * 34.0 * sin(t * PI * 0.62), -h * sin(t * PI * 0.5)))
+		canvas.draw_polyline(pts, c(&"ink"), 9.0)
+		canvas.draw_polyline(pts, c(&"bone"), 6.0)
+
+
+## A cluster of glowing crystals (the Mountain's Heart).
+func _draw_set_crystal(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var col := c(&"flame_green")
+	var pulse := 0.75 + 0.25 * sin(tick_now * 0.04 + k)
+	_shadow(canvas, s, 22.0, 40.0)
+	view.note_light(canvas, s + Vector2(0, 4), SET_LANTERN_LIGHT, col)
+	for i in 3:
+		canvas.draw_circle(s + Vector2(0, -26), 46.0 - i * 12.0, Color(col, 0.07 * pulse))
+	for i in 4:
+		var p := s + Vector2((i - 1.5) * 13.0, (i % 2) * 3.0)
+		var h := 34.0 + 34.0 * _unit(k, 20 + i)
+		var lean := (i - 1.5) * 7.0
+		var tip := p + Vector2(lean, -h)
+		_poly(canvas, [p + Vector2(-8, 0), p + Vector2(8, 0), tip + Vector2(5, 8), tip, tip + Vector2(-5, 8)], col.darkened(0.25).lerp(col, pulse * 0.6))
+		canvas.draw_line(p + Vector2(-3, -3), tip + Vector2(-2, 6), Color(col.lightened(0.6), 0.8), 1.5)
+
+
+## Cave mushrooms on a rubble patch.
+func _draw_set_shrooms(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	_shadow(canvas, s, 34.0, 26.0)
+	_ellipse(canvas, s, 40.0, 12.0, c(&"rocks").darkened(0.3), false)
+	for i in 4:
+		var p := s + Vector2((i - 1.5) * 20.0 + (_unit(k, 20 + i) - 0.5) * 8.0, (i % 2) * 5.0 - 2.0)
+		var h := 20.0 + 26.0 * _unit(k, 30 + i)
+		canvas.draw_line(p, p + Vector2(0, -h), c(&"ink"), 7.0)
+		canvas.draw_line(p, p + Vector2(0, -h), c(&"bone").darkened(0.15), 4.0)
+		_ellipse(canvas, p + Vector2(0, -h), 13.0 + h * 0.15, 7.0 + h * 0.06, c(&"reeds").lerp(c(&"flame_green"), 0.35))
+		canvas.draw_circle(p + Vector2(-4, -h - 1), 2.0, Color(c(&"flame_green").lightened(0.4), 0.8))
+
+
+## A lantern on a crooked pole: the pit's light.
+func _draw_set_lantern(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var side := -1.0 if k % 2 == 0 else 1.0
+	var top := s + Vector2(side * 6.0, -SET_LANTERN_HEIGHT)
+	var arm := top + Vector2(side * 26.0, 4.0)
+	var sway := sin(tick_now * 0.05 + k) * 2.5
+	var lamp := arm + Vector2(sway, 20.0)
+	_shadow(canvas, s, 12.0, SET_LANTERN_HEIGHT)
+	view.note_light(canvas, s + Vector2(side * 20.0, 6.0), SET_LANTERN_LIGHT, c(&"fire"))
+	canvas.draw_line(s, top, c(&"ink"), 9.0)
+	canvas.draw_line(s, top, c(&"wood_dark"), 6.0)
+	canvas.draw_line(s + Vector2(-1.5, 0), top + Vector2(-1.5, 0), c(&"wood"), 2.0)
+	canvas.draw_line(top, arm, c(&"ink"), 7.0)
+	canvas.draw_line(top, arm, c(&"wood_dark"), 4.0)
+	canvas.draw_line(arm, lamp, c(&"iron"), 2.0)
+	var flicker := 0.8 + 0.2 * sin(tick_now * 0.31 + k * 1.7)
+	for i in 3:
+		canvas.draw_circle(lamp + Vector2(0, 8), 30.0 - i * 9.0, Color(c(&"fire"), 0.1 * flicker))
+	_poly(canvas, [lamp + Vector2(-8, 0), lamp + Vector2(8, 0), lamp + Vector2(10, 18), lamp + Vector2(-10, 18)], c(&"rust"))
+	_poly(canvas, [lamp + Vector2(-5, 4), lamp + Vector2(5, 4), lamp + Vector2(6, 15), lamp + Vector2(-6, 15)],
+		c(&"fire").lerp(c(&"fire_red"), 0.3 * (1.0 - flicker)), false)
+	_poly(canvas, [lamp + Vector2(-10, 0), lamp + Vector2(10, 0), lamp + Vector2(0, -8)], c(&"iron"))
+
+
+## A totem of the hoard: a post, skulls on it, a crossbar hung with a ragged banner and a gold ring.
+func _draw_set_totem(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := SET_TOTEM_HEIGHT * (0.85 + 0.3 * _unit(k, 14))
+	_shadow(canvas, s, 16.0, h)
+	_box(canvas, s, 18.0, h, 6.0, c(&"wood_dark"), c(&"wood"))
+	canvas.draw_line(s + Vector2(-5, -6), s + Vector2(-5, -h + 6), Color(c(&"wood"), 0.7), 2.0)
+	for i in 2 + k % 2:
+		var at_skull := s + Vector2(0, -h * (0.42 + 0.2 * i))
+		canvas.draw_circle(at_skull, 10.0, c(&"ink"))
+		canvas.draw_circle(at_skull, 8.0, c(&"bone"))
+		canvas.draw_circle(at_skull + Vector2(-3, -1), 2.0, c(&"ink"))
+		canvas.draw_circle(at_skull + Vector2(3, -1), 2.0, c(&"ink"))
+	var bar := s + Vector2(0, -h + 12)
+	canvas.draw_line(bar + Vector2(-30, 0), bar + Vector2(30, 0), c(&"ink"), 8.0)
+	canvas.draw_line(bar + Vector2(-30, 0), bar + Vector2(30, 0), c(&"wood"), 5.0)
+	_flag(canvas, bar + Vector2(-28, 2), k, c(&"rust") if k % 2 == 0 else c(&"goblin_dark"))
+	canvas.draw_arc(bar + Vector2(22, 12), 8.0, 0.0, TAU, 12, c(&"ink"), 5.0)
+	canvas.draw_arc(bar + Vector2(22, 12), 8.0, 0.0, TAU, 12, c(&"gold"), 3.0)
+
+
+## A pile of the hoard: gold heaped on the mud, glinting.
+func _draw_set_gold(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var r := 44.0 + 30.0 * _unit(k, 15)
+	_shadow(canvas, s, r * 0.9, r * 0.5)
+	_ellipse(canvas, s + Vector2(0, -r * 0.12), r, r * 0.42, c(&"gold").darkened(0.45))
+	_ellipse(canvas, s + Vector2(-r * 0.08, -r * 0.3), r * 0.72, r * 0.34, c(&"gold").darkened(0.2))
+	_ellipse(canvas, s + Vector2(r * 0.05, -r * 0.5), r * 0.4, r * 0.22, c(&"gold"))
+	for i in 5:
+		var p := s + Vector2((_unit(k, 20 + i) - 0.5) * r * 1.3, -r * (0.15 + 0.5 * _unit(k, 30 + i)))
+		var glint := maxf(sin(tick_now * 0.06 + k + i * 2.1), 0.0)
+		canvas.draw_circle(p, 2.0 + 2.5 * glint, Color(c(&"gold").lightened(0.6), 0.35 + 0.65 * glint))
+	if k % 3 == 0:
+		# A blade or a crown stuck in the pile.
+		canvas.draw_line(s + Vector2(r * 0.3, -r * 0.4), s + Vector2(r * 0.55, -r * 1.15), c(&"ink"), 6.0)
+		canvas.draw_line(s + Vector2(r * 0.3, -r * 0.4), s + Vector2(r * 0.55, -r * 1.15), c(&"iron").lightened(0.2), 3.0)
 
 
 ## A steady number in [0, 1) for a pair of ints.

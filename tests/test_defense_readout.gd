@@ -74,6 +74,17 @@ func _test_barrier_text() -> void:
 		_check(barrier_rect.end.x <= 1280.0, "...and stays on screen (%s)" % barrier_rect)
 	var plain := ArenaView.barrier_text_pos(Vector2(20, 20), ArenaView.bar_text("Health", 230, 230), "Barrier 230", font)
 	_check(plain == Vector2(20 + ArenaView.BARRIER_TEXT_X, 34), "the player's Barrier value keeps its place on the bar (%s)" % plain)
+	# The HUD's glyphs (visual language over text): every one has a shape that stays in its box.
+	var kinds: Array = ArenaView.BAR_GLYPHS.values() + [&"super", &"barrier", &"delayed"]
+	for kind in kinds:
+		var shapes: Array = ArenaView.glyph_shapes(kind)
+		var inside := not shapes.is_empty()
+		for shape in shapes:
+			for p in shape:
+				inside = inside and absf(p.x) <= 1.001 and absf(p.y) <= 1.001
+			inside = inside and shape.size() >= 3
+		_check(inside, "the HUD glyph %s has a shape inside its box" % kind)
+	_check(ArenaView.glyph_shapes(&"none").is_empty(), "an unknown HUD glyph draws nothing")
 
 
 func _sim(stats: FighterStats) -> CombatSim:

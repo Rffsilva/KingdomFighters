@@ -31,6 +31,8 @@ func _init() -> void:
 		test_combat_levels,
 		test_events_without_a_sound_of_their_own,
 		test_music_tracks_exist,
+		test_fight_stems,
+		test_impact_takes,
 		test_buses_come_from_the_layout,
 		test_music_starts_without_a_press_off_the_web,
 		test_volumes_start_quiet,
@@ -46,6 +48,7 @@ func _init() -> void:
 		test_director_variety_and_chest_thud,
 		test_tombstone_sounds,
 		test_back_and_start_play,
+		test_space,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -251,6 +254,69 @@ func test_defense_sounds() -> void:
 	_check(MAP.defense_sound(&"sunward_seal_guard", false) == &"block_holy", "holy block")
 	for look in EffectLooks.DEFENSE_SHAPES:
 		_check(_bank.has("parry_ok_" + look), "parry_ok_%s exists" % look)
+
+
+## The impacts heard most have several takes, as loud as each other, and the same take never plays twice running.
+func test_impact_takes() -> void:
+	for kind in ["blunt", "slash", "pierce"]:
+		for tier in ["l", "m", "h"]:
+			var sound := StringName("hit_%s_%s" % [kind, tier])
+			_check(_bank.takes(sound) >= 2, "%s has takes (%d)" % [sound, _bank.takes(sound)])
+	_check(_bank.takes(&"block_ok") >= 2, "block_ok has takes")
+	_check(_bank.takes(&"ui_move") == 1 and _bank.takes(&"no_such_sound") == 1, "a sound without takes has one")
+	_check(SoundBank.take_name(&"hit_blunt_l", 1) == &"hit_blunt_l" and SoundBank.take_name(&"hit_blunt_l", 2) == &"hit_blunt_l_2", "take names")
+	for n in _bank.names():
+		var takes: int = _bank.takes(n)
+		for take in range(2, takes + 1):
+			var other := _bank.stream(SoundBank.take_name(n, take))
+			_check(other.data != _bank.stream(n).data, "%s take %d is its own sound" % [n, take])
+			_check(absf(_rms_db(SoundBank.take_name(n, take)) - _rms_db(n)) < 1.0, "%s take %d is as loud as take 1" % [n, take])
+	for count in [2, 3]:
+		var last := 0
+		var seen := {}
+		for roll in 40:
+			var take := SoundPlayer.pick_take(count, last, roll * 7 + 3)
+			_check(take >= 1 and take <= count and take != last, "take %d of %d after %d" % [take, count, last])
+			seen[take] = true
+			last = take
+		_check(seen.size() == count, "every one of %d takes is played" % count)
+	_check(SoundPlayer.pick_take(1, 0, 5) == 1, "one take is always itself")
+
+
+## Adaptive music: every area track (a dungeon theme's, a land's) has a fight stem exactly as long as it,
+## so the two loop in step; the stem comes in fast and leaves slowly; no boss theme has one (the fight
+## is already written into it).
+func test_fight_stems() -> void:
+	var areas: Array[StringName] = [&"crypt", &"graveyard", &"warcamp", &"scrapmoor", &"troll_caverns", &"ember_forge", &"dragons_roost"]
+	for file in DirAccess.get_files_at("res://data/world/regions"):
+		var region := load("res://data/world/regions/" + file) as WorldRegion
+		if region != null and region.god == null and not region.music in areas:
+			areas.append(region.music)
+	for track in areas:
+		_check(SoundPlayer.has_stem(track), "%s has a fight stem" % track)
+		var base := load("%s%s.ogg" % [SoundPlayer.MUSIC_DIR, track]) as AudioStreamOggVorbis
+		var stem := load("%s%s%s.ogg" % [SoundPlayer.MUSIC_DIR, track, SoundPlayer.FIGHT_SUFFIX]) as AudioStreamOggVorbis
+		if base != null and stem != null:
+			_check(absf(base.get_length() - stem.get_length()) < 0.002, "%s and its stem are the same length (%.3f, %.3f)" % [track, base.get_length(), stem.get_length()])
+	for track in SoundPlayer.TRACKS:
+		if String(track).begins_with("boss"):
+			_check(not SoundPlayer.has_stem(track), "%s has no stem" % track)
+	_check(SoundPlayer.FIGHT_IN < SoundPlayer.FIGHT_OUT, "the stem comes in faster than it leaves")
+	var mix := 0.0
+	for k in 60:
+		mix = SoundPlayer.next_fight_mix(mix, true, 1.0 / 60.0)
+	_check(mix >= 0.999, "a second of fighting brings the stem all the way in (%.2f)" % mix)
+	mix = SoundPlayer.next_fight_mix(mix, false, 1.0)
+	_check(mix > 0.5 and mix < 1.0, "a second of calm only starts to take it out (%.2f)" % mix)
+	# The dip under a boss's wind-up: down fast, never under DIP_DB, back to nothing.
+	var db := 0.0
+	for k in 30:
+		db = SoundPlayer.next_dip(db, true, 1.0 / 60.0)
+	_check(is_equal_approx(db, SoundPlayer.DIP_DB), "the dip reaches its depth (%.1f dB)" % db)
+	for k in 120:
+		db = SoundPlayer.next_dip(db, false, 1.0 / 60.0)
+	_check(is_zero_approx(db), "the dip comes back (%.1f dB)" % db)
+	_check(SoundPlayer.DIP_DB < 0.0 and SoundPlayer.DIP_DB >= -9.0, "the dip is a step back, not a mute")
 
 
 ## Every track the game asks for is a file that loads and is long enough to
@@ -652,3 +718,75 @@ func test_tombstone_sounds() -> void:
 func test_back_and_start_play() -> void:
 	_check(FileAccess.get_file_as_string("res://scripts/game/sound_player.gd").contains("sfx(&\"ui_back\")"), "the player plays ui_back")
 	_check(FileAccess.get_file_as_string("res://scripts/game/main_menu.gd").contains("sfx(&\"ui_start\")"), "the main menu plays ui_start")
+
+
+## The space of each place (SoundSpace, data/audio/spaces.json): every ambience bed and every open world
+## region has a space, every space's tails are rendered, blows carry and menus do not, steel gets the
+## ringing tail, a cavern answers later and louder than a yard, and the echoes are rationed.
+func test_space() -> void:
+	var d := SoundSpace.data()
+	_check(not SoundSpace.names().is_empty(), "the spaces are read")
+	for bed in SoundPlayer.BEDS:
+		_check(String(SoundSpace.for_bed(bed)) in d.spaces, "the bed %s has a space" % bed)
+	_check(SoundSpace.for_bed(&"") == &"", "no bed is dry")
+	var dir := DirAccess.open("res://data/world/regions")
+	for file in dir.get_files():
+		if not file.ends_with(".tres"):
+			continue
+		var region := load("res://data/world/regions/" + file) as WorldRegion
+		var space := SoundSpace.for_region(region.id, region.god != null)
+		_check(String(space) in d.spaces, "the region %s has a space (%s)" % [region.id, space])
+		if region.god == null:
+			_check(d.regions.has(String(region.id)), "the land %s names its own space" % region.id)
+		else:
+			_check(space == StringName(d.arena), "a god's arena (%s) is a hall" % region.id)
+	_check(String(SoundSpace.open()) in d.spaces, "open ground is a space")
+	for name: String in d.spaces:
+		var sp: Dictionary = d.spaces[name]
+		for tap: Array in sp.taps:
+			_check(int(tap[0]) >= 30 and float(tap[1]) <= -9.0, "%s: an echo comes at least 30 ms later and 9 dB under" % name)
+		if sp.tail != null:
+			for kind in ["low", "ring"]:
+				_check(ResourceLoader.exists("%s%s_%s.ogg" % [SoundSpace.TAIL_DIR, name, kind]), "%s has its %s tail" % [name, kind])
+				_check(float(sp.tail[kind + "_db"]) <= -14.0, "%s: the %s tail sits well under the sound" % [name, kind])
+	for prefix: String in d.carry:
+		_check(_bank_has_prefix(prefix), "carry names sounds that exist (%s)" % prefix)
+	for prefix: String in d.ring:
+		_check(_bank_has_prefix(prefix), "ring names sounds that exist (%s)" % prefix)
+	# What carries.
+	_check(SoundSpace.carry_of(&"hit_blunt_h") > 0.9, "a heavy hit excites the room")
+	_check(SoundSpace.carry_of(&"hit_taken") == 0.0, "the thud in your own chest does not")
+	for dry: StringName in [&"ui_select", &"ui_move", &"gold_pickup", &"amb_drip", &"jingle_victory", &"swing_blunt_m"]:
+		_check(SoundSpace.carry_of(dry) == 0.0, "%s stays dry" % dry)
+	_check(SoundSpace.rings(&"parry_perfect") and not SoundSpace.rings(&"hit_blunt_m"), "steel rings, a blow does not")
+	# The plan.
+	var cave := SoundSpace.plan(&"cave", &"hit_blunt_h", 1.0)
+	var yard := SoundSpace.plan(&"yard", &"hit_blunt_h", 1.0)
+	_check(cave.echoes.size() > yard.echoes.size(), "a cavern answers more often than a yard")
+	_check(cave.tail == &"cave_low" and cave.tail_volume > yard.tail_volume, "and its tail is louder (%.2f, %.2f)" % [cave.tail_volume, yard.tail_volume])
+	_check(cave.tail_volume < 1.0, "a tail is never louder than the file (%.2f)" % cave.tail_volume)
+	for echo: Array in cave.echoes:
+		_check(float(echo[1]) < 0.4, "an echo is far under the blow (%.2f)" % float(echo[1]))
+	_check(SoundSpace.plan(&"cave", &"parry_ok", 1.0).tail == &"cave_ring", "a parry in a cavern rings")
+	_check(SoundSpace.plan(&"moor", &"hit_blunt_h", 1.0).tail == &"", "the open moor has no tail")
+	_check(SoundSpace.plan(&"cave", &"ui_select", 1.0).echoes.is_empty(), "a menu click has no echo")
+	_check(SoundSpace.plan(&"cave", &"hit_blunt_l", 0.1).echoes.is_empty(), "a far, quiet blow has no echo")
+	_check(SoundSpace.plan(&"", &"hit_blunt_h", 1.0).echoes.is_empty() and SoundSpace.plan(&"nowhere", &"ko", 1.0).tail == &"", "no space, no answer")
+	# The rationing.
+	var queue: Array[Dictionary] = [{"at": 100}, {"at": 300}, {"at": 90}]
+	_check(SoundPlayer.due_echoes(queue, 100) == [0, 2], "the echoes due play, the later one waits")
+	_check(not SoundPlayer.tail_allowed(1000, 950, 0.3, 0.3), "a tail does not start on top of another")
+	_check(SoundPlayer.tail_allowed(1000, 950, 0.6, 0.3), "unless the blow is clearly louder")
+	_check(SoundPlayer.tail_allowed(1000, 1000 - SoundPlayer.TAIL_MSEC, 0.1, 0.9), "or the last one is old enough")
+	# The player: a scene's bed names the space, a menu track is dry again.
+	var player := SoundPlayer.new()
+	player.current_space = SoundSpace.for_bed(&"troll_caverns")
+	_check(player.current_space == &"cave", "the Troll Caverns are a cavern")
+	player.free()
+
+
+func _bank_has_prefix(prefix: String) -> bool:
+	for name in _bank.names():
+		if String(name).begins_with(prefix):
+			return true
+	return false

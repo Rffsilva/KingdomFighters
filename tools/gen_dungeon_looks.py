@@ -178,6 +178,17 @@ LOOKS = {
 }
 
 
+# The light of each theme where nothing lights it (DungeonLook.ambient, SceneLight).
+AMBIENT = {
+    "crypt": "#8886b2",          # cold violet: torches are the only warmth
+    "graveyard": "#84a4ae",      # moonlight
+    "warcamp": "#ae947a",        # dusk and smoke
+    "troll_caverns": "#70949a",  # deep cave teal
+    "ember_forge": "#a66c62",    # the forge's red
+    "dragons_roost": "#969eaa",  # high cold air
+}
+
+
 def col(c):
     c = c.lstrip("#")
     r, g, b = (int(c[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
@@ -212,6 +223,7 @@ def main():
             lines.append("floor_style = &\"%s\"" % look["floor_style"])
         lines += ["wall_face = " + col(look["face"]), "wall_top = " + col(look["top"]),
                   "wall_line = " + col(look["line"]), "wall_style = &\"%s\"" % look["style"],
+                  "ambient = " + col(AMBIENT[tid]),
                   "props = Array[ExtResource(\"3_prop\")]([%s])" % ", ".join('SubResource("%s")' % p for p in prop_ids), ""]
     lines += ["[resource]", 'script = ExtResource("1_looks")',
               'looks = Array[ExtResource("2_look")]([%s])' % ", ".join('SubResource("%s")' % l for l in look_ids), ""]

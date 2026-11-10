@@ -131,6 +131,7 @@ func _ready() -> void:
 	get_tree().root.size_changed.connect(_fit_screen)
 	bindings.load_saved()
 	view = ArenaView.new()
+	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.bindings = bindings
 	add_child(view)
 	touch = TouchControls.new()

@@ -119,12 +119,12 @@ def measure_lufs(wav_path):
     return float(tail.split("I:")[1].split("LUFS")[0])
 
 
-def match_loudness(samples, wav_path, rate):
-    """Scales the track until it measures TARGET_LUFS (a soft limiter after
+def match_loudness(samples, wav_path, rate, target=TARGET_LUFS):
+    """Scales the track until it measures `target` LUFS (a soft limiter after
     the gain bends it a little, so it takes a second pass)."""
     for _ in range(3):
         write_wav(wav_path, samples, rate)
-        delta = TARGET_LUFS - measure_lufs(wav_path)
+        delta = target - measure_lufs(wav_path)
         if abs(delta) < 0.15:
             break
         samples = np.tanh(np.arctanh(np.clip(samples, -0.999, 0.999)) * 10 ** (delta / 20.0))
@@ -151,20 +151,48 @@ def render_ambience(only=None):
         print("  %-16s %5.1f s  %4d KB  seam %.2f" % (name, len(samples) / ambience.SR, os.path.getsize(ogg_path) // 1024, ambience.seam(samples)))
 
 
+SPACE_DIR = os.path.join(ROOT, "audio", "space")
+
+
+def render_space():
+    """The room tails of every space (audio/space/<space>_low.ogg, _ring.ogg), tools/audio/space.py."""
+    import space
+    os.makedirs(SPACE_DIR, exist_ok=True)
+    data = space.load()
+    wanted = set(space.tail_names(data))
+    for old in os.listdir(SPACE_DIR):
+        if old.endswith(".ogg") and old[:-4] not in wanted:
+            os.remove(os.path.join(SPACE_DIR, old))
+    for name in sorted(wanted):
+        place, kind = name.rsplit("_", 1)
+        samples = space.tail(place, kind, data)
+        wav_path = os.path.join(SPACE_DIR, name + ".wav")
+        ogg_path = os.path.join(SPACE_DIR, name + ".ogg")
+        write_wav(wav_path, samples, space.SR)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1", "-c:a", "libvorbis",
+                        "-q:a", "2", ogg_path], check=True)
+        os.remove(wav_path)
+        print("  %-16s %4.2f s  %3d KB" % (name, len(samples) / space.SR, os.path.getsize(ogg_path) // 1024))
+
+
 def render_music(only=None):
     import music_lib
     synth.SR = music_lib.MUSIC_SR
     os.makedirs(MUSIC_DIR, exist_ok=True)
-    for name, track in music_lib.TRACKS.items():
+    # The area tracks' fight stems (music_lib.stems) render after the tracks, quieter than them.
+    stems = music_lib.stems()
+    for name, track in list(music_lib.TRACKS.items()) + list(stems.items()):
         if only and name not in only:
             continue
         samples = music_lib.render(track)
         wav_path = os.path.join(MUSIC_DIR, name + ".wav")
         ogg_path = os.path.join(MUSIC_DIR, name + ".ogg")
-        samples = match_loudness(samples, wav_path, music_lib.MUSIC_SR)
+        samples = match_loudness(samples, wav_path, music_lib.MUSIC_SR,
+                                 music_lib.STEM_LUFS if name in stems else TARGET_LUFS)
         write_wav(wav_path, samples, music_lib.MUSIC_SR)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "2", "-c:a", "libvorbis",
-                        "-q:a", str(OGG_QUALITY), ogg_path], check=True)
+        # A stem is bass and drums, which sit in the middle anyway: mono halves its size.
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1" if name in stems else "2",
+                        "-c:a", "libvorbis", "-q:a", str(OGG_QUALITY), ogg_path], check=True)
         os.remove(wav_path)
         print("  %-10s %5.1f s  %4d KB" % (name, len(samples) / music_lib.MUSIC_SR, os.path.getsize(ogg_path) // 1024))
 
@@ -174,6 +202,7 @@ def main():
     ap.add_argument("--sfx", action="store_true")
     ap.add_argument("--music", nargs="*", default=None, metavar="TRACK")
     ap.add_argument("--ambience", nargs="*", default=None, metavar="BED")
+    ap.add_argument("--space", action="store_true", help="the room tails of data/audio/spaces.json")
     ap.add_argument("--preview", metavar="DIR")
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
@@ -183,7 +212,10 @@ def main():
     if args.ambience is not None:
         print("ambience:")
         render_ambience(args.ambience or None)
-    everything = not args.sfx and args.music is None and args.ambience is None
+    if args.space:
+        print("space:")
+        render_space()
+    everything = not args.sfx and args.music is None and args.ambience is None and not args.space
     if args.sfx or everything or args.preview:
         synth.SR = SFX_SR
         sounds = sfx_lib.build_all()
@@ -197,6 +229,8 @@ def main():
         if everything:
             print("ambience:")
             render_ambience()
+            print("space:")
+            render_space()
         print("music:")
         render_music(args.music or None)
 

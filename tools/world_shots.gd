@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH] [hour=0..1]
 ## `place` is outpost, near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
 
 const WorldScene := preload("res://scripts/game/world.gd")
@@ -15,6 +15,8 @@ var _region := 0
 var _ticks := 90
 var _size := Vector2i(1280, 720)
 var _zone := 0
+## The hour to shoot at (0 dawn .. 1 night); below 0 leaves the seed's own.
+var _hour := -1.0
 var _arena := ""
 var _scene: Node
 var _frames := 0
@@ -31,6 +33,7 @@ func _initialize() -> void:
 			"zone": _zone = int(kv[1])
 			"ticks": _ticks = int(kv[1])
 			"region": _region = int(kv[1])
+			"hour": _hour = float(kv[1])
 			"size":
 				var wh := kv[1].split("x")
 				_size = Vector2i(int(wh[0]), int(wh[1]))
@@ -79,6 +82,8 @@ func _process(_delta: float) -> bool:
 		var fight: GodFight = _scene.runner.god_fight()
 		fight._begin(int(_place.trim_prefix("god")), 1)
 	if _frames == 3:
+		if _hour >= 0.0:
+			_scene.alive.dusk_base = _hour
 		_scene.sim.fighters[0].pos = _spot() * CombatSim.UNITS_PER_PX
 		_scene.view.center_on(_scene.sim.fighters[0].pos)
 	if _frames == 3 + _ticks:

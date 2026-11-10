@@ -95,6 +95,20 @@ const TRACKS := {
 	&"boss_dragonkin_ember": "Skarn the Ember Drake (Dragon's Roost)",
 	&"boss_dragonkin_frost": "Nyssara the Frost Wyrm (Dragon's Roost)",
 }
+## Adaptive music (2026-11-10): an area track with a fight stem (`<track>_fight.ogg`, exactly as long as
+## the track: only its war drums and driving bass, tools/audio/music_lib.py `stems`) plays calm, with the
+## stem silent under it in step; while a fight is on (`fighting`, told by the view each step blows land
+## or a monster swings near the player) the stem comes in over FIGHT_IN seconds, and FIGHT_HOLD seconds
+## after the last sign of the fight it leaves over FIGHT_OUT.
+const FIGHT_SUFFIX := "_fight"
+const FIGHT_IN := 0.7
+const FIGHT_OUT := 5.0
+const FIGHT_HOLD := 6.0
+## The dip: under a boss's long wind-up the music and the ambience step back by DIP_DB (down over DIP_IN
+## seconds, back over DIP_OUT once the blow is out), so the blow lands in a pocket of quiet.
+const DIP_DB := -6.0
+const DIP_IN := 0.12
+const DIP_OUT := 0.7
 const AMBIENCE_DIR := "res://audio/ambience/"
 ## The ambience beds (files in audio/ambience/, 24 second loops): one per place.
 const BEDS: Array[StringName] = [&"courtyard", &"crypt", &"graveyard", &"warcamp", &"troll_caverns", &"ember_forge",
@@ -129,6 +143,16 @@ const FIRST_FADE := 4.0
 ## default (0%), is moved to the new quiet default.
 const SETTINGS_VERSION := 2
 const MASTER_BUS := &"Master"
+## The space of the place (SoundSpace, 2026-11-10): echoes are played from their own small pool, so a
+## busy fight's echoes never take a player from the blows themselves; a sound echoes again only after
+## ECHO_REPEAT_MSEC, at most ECHO_QUEUE echoes wait at once, and a tail starts at most every TAIL_MSEC
+## (a louder blow may start one sooner). SPACE_TRIM_DB turns the whole space up or down.
+const ECHO_POOL := 8
+const TAIL_POOL := 4
+const ECHO_REPEAT_MSEC := 140
+const ECHO_QUEUE := 12
+const TAIL_MSEC := 160
+const SPACE_TRIM_DB := 0.0
 ## Most semitones a run of coin pickups climbs.
 const COIN_STREAK_MAX := 12
 ## The same sound isn't started twice within this many milliseconds.
@@ -144,6 +168,9 @@ var sfx_volume := DEFAULT_SFX
 var ambience_volume := DEFAULT_AMBIENCE
 var current_music := &""
 var current_ambience := &""
+## The space sounds are heard in now (a name in data/audio/spaces.json, &"" for dry): it follows the
+## ambience bed's place unless a scene names it (`space`).
+var current_space := &""
 ## Whether sound may start: always on desktop, in a browser once the player
 ## has pressed anything.
 var unlocked := false
@@ -151,14 +178,33 @@ var unlocked := false
 var _players: Array[AudioStreamPlayer] = []
 var _next_player := 0
 var _last_start := {}
+## Sound -> the take played last (pick_take never repeats it).
+var _last_take := {}
 var _music: AudioStreamPlayer
 var _fading: AudioStreamPlayer
 var _wanted_music := &""
+## The fight stem of the track playing (silent when it has none) and the one fading out with the old track.
+var _stem: AudioStreamPlayer
+var _stem_fading: AudioStreamPlayer
+## How much of the stem sounds now (0 calm .. 1 fight), and when the fight was last seen (msec).
+var fight_mix := 0.0
+var _fight_seen := -1000000
+## The dip now (dB, 0 none) and when it ends (msec).
+var dip_db := 0.0
+var _dip_until := 0
 var _tween: Tween
 var _bed: AudioStreamPlayer
 var _bed_fading: AudioStreamPlayer
 var _wanted_bed := &""
 var _bed_tween: Tween
+var _echo_players: Array[AudioStreamPlayer] = []
+var _tail_players: Array[AudioStreamPlayer] = []
+## Echoes waiting: each {at (msec), stream, volume, pitch}.
+var _echoes: Array[Dictionary] = []
+var _last_echo := {}
+var _last_tail := -1000
+var _last_tail_volume := 0.0
+var _tails := {}
 
 
 func _ready() -> void:
@@ -172,8 +218,15 @@ func _ready() -> void:
 		p.bus = SFX_BUS
 		add_child(p)
 		_players.append(p)
+	for i in ECHO_POOL + TAIL_POOL:
+		var p := AudioStreamPlayer.new()
+		p.bus = SFX_BUS
+		add_child(p)
+		(_echo_players if i < ECHO_POOL else _tail_players).append(p)
 	_music = _music_player()
 	_fading = _music_player()
+	_stem = _music_player()
+	_stem_fading = _music_player()
 	_bed = _bed_player()
 	_bed_fading = _bed_player()
 	_load_settings()
@@ -214,6 +267,49 @@ static func coin(streak := 0) -> void:
 static func boss_track(unit_id: StringName) -> StringName:
 	var track := StringName("boss_" + String(unit_id))
 	return track if track in TRACKS else &"boss"
+
+
+## A fight is on right now (the view calls it every step it sees one): the track's fight stem comes in.
+static func fighting() -> void:
+	var p := instance()
+	if p:
+		p._fight_seen = Time.get_ticks_msec()
+
+
+## The music steps back for `seconds` (a boss winds up a heavy blow).
+static func dip(seconds: float) -> void:
+	var p := instance()
+	if p:
+		p._dip_until = maxi(p._dip_until, Time.get_ticks_msec() + int(seconds * 1000.0))
+
+
+## The dip after `delta` seconds, moving toward DIP_DB while it is `on` and back to 0 after.
+static func next_dip(db: float, on: bool, delta: float) -> float:
+	return clampf(db + DIP_DB * delta / (DIP_IN if on else -DIP_OUT), DIP_DB, 0.0)
+
+
+## Whether a track has a fight stem.
+static func has_stem(track: StringName) -> bool:
+	return ResourceLoader.exists(MUSIC_DIR + String(track) + FIGHT_SUFFIX + ".ogg")
+
+
+## The stem's share after `delta` seconds: up fast while the fight is on, down slowly once it is over.
+static func next_fight_mix(mix: float, on: bool, delta: float) -> float:
+	return clampf(mix + delta / (FIGHT_IN if on else -FIGHT_OUT), 0.0, 1.0)
+
+
+func _process(delta: float) -> void:
+	_play_echoes(Time.get_ticks_msec())
+	var dipped := next_dip(dip_db, Time.get_ticks_msec() < _dip_until, delta)
+	if dipped != dip_db:
+		dip_db = dipped
+		_apply_volumes()
+	if _stem == null or not _stem.playing:
+		fight_mix = 0.0
+		return
+	var on := Time.get_ticks_msec() - _fight_seen < int(FIGHT_HOLD * 1000.0)
+	fight_mix = next_fight_mix(fight_mix, on, delta)
+	_stem.volume_db = linear_to_db(maxf(fight_mix, 0.001))
 
 
 static func music(track: StringName) -> void:
@@ -259,6 +355,17 @@ func _input(event: InputEvent) -> void:
 			play_ambience(bed)
 
 
+## Which take of a sound with `count` takes plays next: any but the `last` one played (0: none yet),
+## chosen by `roll` (a random number).
+static func pick_take(count: int, last: int, roll: int) -> int:
+	if count <= 1:
+		return 1
+	if last < 1 or last > count:
+		return 1 + absi(roll) % count
+	var take := 1 + absi(roll) % (count - 1)
+	return take if take < last else take + 1
+
+
 func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
 	if bank == null or not bank.has(sound) or volume <= 0.01:
 		return
@@ -266,19 +373,103 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
 	if now - _last_start.get(sound, -1000) < REPEAT_MSEC:
 		return
 	_last_start[sound] = now
+	# A sound with several takes plays a different one each time.
+	var takes := bank.takes(sound)
+	var take := 1
+	if takes > 1:
+		take = pick_take(takes, _last_take.get(sound, 0), randi())
+		_last_take[sound] = take
 	var p := _free_player()
-	p.stream = bank.stream(sound)
+	p.stream = bank.stream(SoundBank.take_name(sound, take))
 	p.volume_db = linear_to_db(volume)
 	p.pitch_scale = pitch
 	p.play()
+	_excite(sound, p.stream, volume, pitch, now)
+
+
+## Names the space sounds are heard in (a scene whose place differs from its ambience bed's: the open
+## world, a Survivor run). &"" is dry.
+static func space(name: StringName) -> void:
+	var p := instance()
+	if p:
+		p.current_space = name
+
+
+## Which of the echoes waiting are due at `now` (indexes into `queue`, each entry has `at` in msec).
+static func due_echoes(queue: Array[Dictionary], now: int) -> Array[int]:
+	var out: Array[int] = []
+	for i in queue.size():
+		if int(queue[i].at) <= now:
+			out.append(i)
+	return out
+
+
+## Whether a tail may start: none started within TAIL_MSEC, or this blow is clearly louder than that one.
+static func tail_allowed(now: int, last: int, volume: float, last_volume: float) -> bool:
+	return now - last >= TAIL_MSEC or volume > last_volume * 1.5
+
+
+## The space answers a sound: its echoes are queued and its tail starts (SoundSpace.plan).
+func _excite(sound: StringName, stream: AudioStream, volume: float, pitch: float, now: int) -> void:
+	if current_space == &"":
+		return
+	var plan := SoundSpace.plan(current_space, sound, volume)
+	var trim := db_to_linear(SPACE_TRIM_DB)
+	if not plan.echoes.is_empty() and now - _last_echo.get(sound, -1000) >= ECHO_REPEAT_MSEC:
+		_last_echo[sound] = now
+		for echo: Array in plan.echoes:
+			if _echoes.size() >= ECHO_QUEUE:
+				break
+			_echoes.append({"at": now + int(echo[0]), "stream": stream, "volume": float(echo[1]) * trim, "pitch": pitch})
+	if plan.tail != &"" and tail_allowed(now, _last_tail, plan.tail_volume, _last_tail_volume):
+		var tail := _tail_stream(plan.tail)
+		if tail != null:
+			_last_tail = now
+			_last_tail_volume = plan.tail_volume
+			_start(_tail_players, tail, plan.tail_volume * trim, 1.0)
+
+
+func _play_echoes(now: int) -> void:
+	if _echoes.is_empty():
+		return
+	var due := due_echoes(_echoes, now)
+	due.reverse()
+	for i in due:
+		var e := _echoes[i]
+		_echoes.remove_at(i)
+		_start(_echo_players, e.stream, e.volume, e.pitch)
+
+
+## Plays on the first free player of a pool (or the first one, when all are busy).
+func _start(pool: Array[AudioStreamPlayer], stream: AudioStream, volume: float, pitch: float) -> void:
+	if volume <= 0.01:
+		return
+	var p := pool[0]
+	for q in pool:
+		if not q.playing:
+			p = q
+			break
+	p.stream = stream
+	p.volume_db = linear_to_db(volume)
+	p.pitch_scale = pitch
+	p.play()
+
+
+func _tail_stream(tail: StringName) -> AudioStream:
+	if not _tails.has(tail):
+		var path := SoundSpace.TAIL_DIR + String(tail) + ".ogg"
+		_tails[tail] = load(path) if ResourceLoader.exists(path) else null
+	return _tails[tail]
 
 
 func play_music(track: StringName, fade := 0.5) -> void:
 	if _music == null:
 		return
 	# The menus and the training grounds have no place of their own: no ambience.
-	if track in NO_AMBIENCE_TRACKS and current_ambience != &"":
-		stop_ambience()
+	if track in NO_AMBIENCE_TRACKS:
+		current_space = &""
+		if current_ambience != &"":
+			stop_ambience()
 	if track == current_music and (_music.playing or not unlocked):
 		return
 	if not unlocked:
@@ -303,12 +494,29 @@ func play_music(track: StringName, fade := 0.5) -> void:
 	_fading = old
 	_music.stream = stream
 	_music.volume_db = -60.0
+	# The fight stem starts with its track, silent, so the two stay in step; the old track's stem leaves with it.
+	var old_stem := _stem
+	_stem = _stem_fading
+	_stem_fading = old_stem
+	_stem.stop()
+	fight_mix = 0.0
+	var stem := load(path.trim_suffix(".ogg") + FIGHT_SUFFIX + ".ogg") as AudioStreamOggVorbis if has_stem(track) else null
+	if stem != null:
+		stem.loop = true
+		_stem.stream = stem
+		_stem.volume_db = -60.0
 	_music.play()
+	if stem != null:
+		_stem.play()
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(_music, "volume_db", 0.0, fade)
+	if _stem_fading.playing:
+		_tween.tween_property(_stem_fading, "volume_db", -60.0, minf(fade, 1.0))
 	if _fading.playing:
 		_tween.tween_property(_fading, "volume_db", -60.0, fade)
-		_tween.chain().tween_callback(_fading.stop)
+	_tween.chain().tween_callback(func():
+		_fading.stop()
+		_stem_fading.stop())
 
 
 ## An ambience bed under the music; asking for the one already playing does nothing.
@@ -318,6 +526,7 @@ func play_ambience(bed: StringName, fade := 2.5) -> void:
 	if bed == &"" or not bed in BEDS:
 		stop_ambience(fade)
 		return
+	current_space = SoundSpace.for_bed(bed)
 	if bed == current_ambience and (_bed.playing or not unlocked):
 		return
 	current_ambience = bed
@@ -349,6 +558,7 @@ func stop_ambience(fade := 2.0) -> void:
 	if _bed == null:
 		return
 	current_ambience = &""
+	current_space = &""
 	_wanted_bed = &""
 	if _bed_tween:
 		_bed_tween.kill()
@@ -369,12 +579,16 @@ func stop_music(fade := 0.5) -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_parallel(true)
-	for p in [_music, _fading]:
+	# The stem goes quiet through its own fade (_process would fight a tween on its volume).
+	_fight_seen = -1000000
+	for p in [_music, _fading, _stem_fading]:
 		if p.playing:
 			_tween.tween_property(p, "volume_db", -60.0, fade)
 	_tween.chain().tween_callback(func():
 		_music.stop()
-		_fading.stop())
+		_fading.stop()
+		_stem.stop()
+		_stem_fading.stop())
 
 
 ## Lowers the music for `seconds` (a jingle plays over it).
@@ -415,9 +629,9 @@ func set_ambience_volume(v: float) -> void:
 
 func _apply_volumes() -> void:
 	_set_bus(MASTER_BUS, master_volume, 0.0)
-	_set_bus(MUSIC_BUS, music_volume, MUSIC_TRIM_DB)
+	_set_bus(MUSIC_BUS, music_volume, MUSIC_TRIM_DB + dip_db)
 	_set_bus(SFX_BUS, sfx_volume, 0.0)
-	_set_bus(AMBIENCE_BUS, ambience_volume, AMBIENCE_TRIM_DB)
+	_set_bus(AMBIENCE_BUS, ambience_volume, AMBIENCE_TRIM_DB + dip_db)
 
 
 ## The bus level in dB for a slider value (0..1) and a trim.
