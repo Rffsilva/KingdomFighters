@@ -402,6 +402,7 @@ func props() -> Array[Dictionary]:
 		out.append({"y": (pos.y + 30) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_landmark(canvas, kind, pos)})
 	if map.arena:
 		out.append_array(_midden_edge())
+		out.append_array(_midden_set())
 	if alive != null:
 		out.append_array(alive.props(self))
 		out.append({"y": 1 << 30, "draw": func(canvas): alive.draw_air(canvas, self)})
@@ -955,6 +956,109 @@ func _midden_edge() -> Array[Dictionary]:
 						_shadow(canvas, s, 30.0 * size)
 					TerrainArt.draw_prop(canvas, key, s, color, Vector2.ONE * size)})
 	return out
+
+
+## The Great Midden's set (2026-11-10, the pipeline review: god arenas were empty fields): the hoard yard
+## Skrabba keeps. On a loose grid over the whole pit stand lantern poles (each a light in the dusk of the
+## pit, SceneLight), totems of skulls and banners, and piles of gold that glint. Thin and tall, so a
+## fight reads against them and passes in front of and behind them. Dressing only: nothing blocks.
+const SET_GRID := 330.0
+const SET_JITTER := 100.0
+const SET_LANTERN_HEIGHT := 128.0
+const SET_LANTERN_LIGHT := 120.0
+const SET_TOTEM_HEIGHT := 140.0
+
+
+func _midden_set() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for camp in map.camps:
+		if not camp.has("boss"):
+			continue
+		var center := Vector2(camp.center)
+		var n := int(float(map.half_px) * 0.94 / SET_GRID)
+		for gy in range(-n, n + 1):
+			for gx in range(-n, n + 1):
+				var k := gx * 31 + gy * 57 + 1000
+				var spot := center + Vector2(gx, gy) * SET_GRID \
+					+ Vector2(_unit(k, 11) * 2.0 - 1.0, _unit(k, 12) * 2.0 - 1.0) * SET_JITTER
+				if spot.distance_to(center) < MIDDEN_CLEAR + 160.0:
+					continue
+				var kind := int(_unit(k, 13) * 3.0) % 3
+				out.append({"y": int(spot.y) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_set_piece(canvas, spot, kind, k)})
+	return out
+
+
+func _draw_set_piece(canvas: CanvasItem, spot: Vector2, kind: int, k: int) -> void:
+	var s := at(spot)
+	if not _vis(s, 200.0):
+		return
+	if kind == 0:
+		_draw_set_lantern(canvas, s, k)
+	elif kind == 1:
+		_draw_set_totem(canvas, s, k)
+	else:
+		_draw_set_gold(canvas, s, k)
+
+
+## A lantern on a crooked pole: the pit's light.
+func _draw_set_lantern(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var side := -1.0 if k % 2 == 0 else 1.0
+	var top := s + Vector2(side * 6.0, -SET_LANTERN_HEIGHT)
+	var arm := top + Vector2(side * 26.0, 4.0)
+	var sway := sin(tick_now * 0.05 + k) * 2.5
+	var lamp := arm + Vector2(sway, 20.0)
+	_shadow(canvas, s, 12.0, SET_LANTERN_HEIGHT)
+	view.note_light(canvas, s + Vector2(side * 20.0, 6.0), SET_LANTERN_LIGHT, c(&"fire"))
+	canvas.draw_line(s, top, c(&"ink"), 9.0)
+	canvas.draw_line(s, top, c(&"wood_dark"), 6.0)
+	canvas.draw_line(s + Vector2(-1.5, 0), top + Vector2(-1.5, 0), c(&"wood"), 2.0)
+	canvas.draw_line(top, arm, c(&"ink"), 7.0)
+	canvas.draw_line(top, arm, c(&"wood_dark"), 4.0)
+	canvas.draw_line(arm, lamp, c(&"iron"), 2.0)
+	var flicker := 0.8 + 0.2 * sin(tick_now * 0.31 + k * 1.7)
+	for i in 3:
+		canvas.draw_circle(lamp + Vector2(0, 8), 30.0 - i * 9.0, Color(c(&"fire"), 0.1 * flicker))
+	_poly(canvas, [lamp + Vector2(-8, 0), lamp + Vector2(8, 0), lamp + Vector2(10, 18), lamp + Vector2(-10, 18)], c(&"rust"))
+	_poly(canvas, [lamp + Vector2(-5, 4), lamp + Vector2(5, 4), lamp + Vector2(6, 15), lamp + Vector2(-6, 15)],
+		c(&"fire").lerp(c(&"fire_red"), 0.3 * (1.0 - flicker)), false)
+	_poly(canvas, [lamp + Vector2(-10, 0), lamp + Vector2(10, 0), lamp + Vector2(0, -8)], c(&"iron"))
+
+
+## A totem of the hoard: a post, skulls on it, a crossbar hung with a ragged banner and a gold ring.
+func _draw_set_totem(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := SET_TOTEM_HEIGHT * (0.85 + 0.3 * _unit(k, 14))
+	_shadow(canvas, s, 16.0, h)
+	_box(canvas, s, 18.0, h, 6.0, c(&"wood_dark"), c(&"wood"))
+	canvas.draw_line(s + Vector2(-5, -6), s + Vector2(-5, -h + 6), Color(c(&"wood"), 0.7), 2.0)
+	for i in 2 + k % 2:
+		var at_skull := s + Vector2(0, -h * (0.42 + 0.2 * i))
+		canvas.draw_circle(at_skull, 10.0, c(&"ink"))
+		canvas.draw_circle(at_skull, 8.0, c(&"bone"))
+		canvas.draw_circle(at_skull + Vector2(-3, -1), 2.0, c(&"ink"))
+		canvas.draw_circle(at_skull + Vector2(3, -1), 2.0, c(&"ink"))
+	var bar := s + Vector2(0, -h + 12)
+	canvas.draw_line(bar + Vector2(-30, 0), bar + Vector2(30, 0), c(&"ink"), 8.0)
+	canvas.draw_line(bar + Vector2(-30, 0), bar + Vector2(30, 0), c(&"wood"), 5.0)
+	_flag(canvas, bar + Vector2(-28, 2), k, c(&"rust") if k % 2 == 0 else c(&"goblin_dark"))
+	canvas.draw_arc(bar + Vector2(22, 12), 8.0, 0.0, TAU, 12, c(&"ink"), 5.0)
+	canvas.draw_arc(bar + Vector2(22, 12), 8.0, 0.0, TAU, 12, c(&"gold"), 3.0)
+
+
+## A pile of the hoard: gold heaped on the mud, glinting.
+func _draw_set_gold(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var r := 44.0 + 30.0 * _unit(k, 15)
+	_shadow(canvas, s, r * 0.9, r * 0.5)
+	_ellipse(canvas, s + Vector2(0, -r * 0.12), r, r * 0.42, c(&"gold").darkened(0.45))
+	_ellipse(canvas, s + Vector2(-r * 0.08, -r * 0.3), r * 0.72, r * 0.34, c(&"gold").darkened(0.2))
+	_ellipse(canvas, s + Vector2(r * 0.05, -r * 0.5), r * 0.4, r * 0.22, c(&"gold"))
+	for i in 5:
+		var p := s + Vector2((_unit(k, 20 + i) - 0.5) * r * 1.3, -r * (0.15 + 0.5 * _unit(k, 30 + i)))
+		var glint := maxf(sin(tick_now * 0.06 + k + i * 2.1), 0.0)
+		canvas.draw_circle(p, 2.0 + 2.5 * glint, Color(c(&"gold").lightened(0.6), 0.35 + 0.65 * glint))
+	if k % 3 == 0:
+		# A blade or a crown stuck in the pile.
+		canvas.draw_line(s + Vector2(r * 0.3, -r * 0.4), s + Vector2(r * 0.55, -r * 1.15), c(&"ink"), 6.0)
+		canvas.draw_line(s + Vector2(r * 0.3, -r * 0.4), s + Vector2(r * 0.55, -r * 1.15), c(&"iron").lightened(0.2), 3.0)
 
 
 ## A steady number in [0, 1) for a pair of ints.

@@ -45,6 +45,8 @@ const LIGHT_DAY := Color(0.93, 0.91, 0.87)
 const LIGHT_DUSK := Color(0.86, 0.74, 0.68)
 const LIGHT_NIGHT := Color(0.46, 0.52, 0.74)
 const LIGHT_ARENA := Color(0.8, 0.79, 0.84)
+## A god's arena with a light of its own (by region id): the Great Midden is a pit at dusk, lit by its lanterns.
+const LIGHT_ARENAS := {&"hoard_arena": Color(0.6, 0.55, 0.58)}
 const LIGHT_DAY_UNTIL := 0.3
 ## True when a SceneLight shows the night (the dark veil is then not drawn).
 var lit := false
@@ -530,7 +532,7 @@ func hour() -> float:
 ## the player's own light stand out in.
 func ambient() -> Color:
 	if map.arena:
-		return LIGHT_ARENA
+		return LIGHT_ARENAS.get(map.region.id, LIGHT_ARENA)
 	var h := hour()
 	if h <= NIGHT_FROM:
 		return LIGHT_DAY.lerp(LIGHT_DUSK, clampf((h - LIGHT_DAY_UNTIL) / (NIGHT_FROM - LIGHT_DAY_UNTIL), 0.0, 1.0))
