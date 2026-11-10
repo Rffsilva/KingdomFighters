@@ -90,6 +90,7 @@ func _ready() -> void:
 	transport.failed.connect(_fail)
 	transport.message.connect(_on_message)
 	view = ArenaView.new()
+	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.show_hitboxes = false
 	view.visible = false
 	add_child(view)

@@ -60,6 +60,7 @@ func _ready() -> void:
 		_leave_scene.call_deferred()
 		return
 	view = ArenaView.new()
+	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.bindings = bindings
 	view.tips.enabled = true
 	view.tips.start_run()

@@ -375,6 +375,9 @@ var hud_only := false
 var scene_light: SceneLight
 ## A HUD twin of a lit scene draws everything that is not the world (boss bars, combos, tips, the banner).
 var lit_hud := false
+## The light sources the painters drew last frame (note_light), and the ones being collected now.
+var frame_lights: Array = []
+var _lights_next: Array = []
 var _hud_twin
 var _hud_fade := 1.0
 const HUD_FADE_ALPHA := 0.25
@@ -417,6 +420,7 @@ func _ready() -> void:
 	add_child(_floor_glow)
 	_glow = EffectGlow.new(self)
 	add_child(_glow)
+	_place_light()
 
 
 func _process(_delta: float) -> void:
@@ -435,16 +439,36 @@ func _process(_delta: float) -> void:
 ## Lights the scene (SceneLight): dark at `ambient`, lit by `sources` (the scene's torches), by the
 ## players and by every effect; `occluders` are the screen rects no light reaches. The HUD moves to
 ## the HUD twin so it stays bright.
+## The plain arena's light (Versus, the Training Room, the Duel Pit, the Tutorial, Survivor
+## runs): a dim hall lit by its braziers.
+const ARENA_AMBIENT := Color(0.66, 0.66, 0.8)
+
+
+## The light sits under the effects' glow; a scene lit before the view is ready gets it placed in _ready.
+func _place_light() -> void:
+	if scene_light == null or _glow == null or scene_light.get_parent() != null:
+		return
+	add_child(scene_light)
+	move_child(scene_light, _glow.get_index())
+
+
 func light_scene(ambient: Color, sources := Callable(), occluders := Callable()) -> void:
 	if hud_only:
 		return
 	if scene_light == null:
 		scene_light = SceneLight.new(self)
-		add_child(scene_light)
-		move_child(scene_light, _glow.get_index())
+		_place_light()
 	scene_light.ambient = ambient
 	scene_light.sources = sources
 	scene_light.occluders = occluders
+
+
+## A painter drew a light source this frame (a lamp, a fire, a brazier) at `spot` (screen px, where its
+## light falls on the floor), `radius` its drawn glow: the scene light makes a pool of it. Only draws
+## on the view itself count (a cached floor is drawn elsewhere, with the camera at zero).
+func note_light(canvas: CanvasItem, spot: Vector2, radius: float, color: Color) -> void:
+	if canvas == self and scene_light != null:
+		_lights_next.append({"pos": spot, "radius": radius, "color": Color(color, 1.0), "h": int(spot.x) + _lights_next.size() * 7})
 
 
 ## Whether the scene is lit now: the HUD is then the twin's.
@@ -886,10 +910,15 @@ func _draw() -> void:
 	if hud_only:
 		if lit_hud:
 			_draw_boss_bars()
-		_draw_hud()
+		if versus_names.is_empty():
+			_draw_hud()
+		else:
+			_draw_versus_hud()
 		if lit_hud:
 			_draw_over_hud()
 		return
+	frame_lights = _lights_next
+	_lights_next = []
 	if live_floor.is_valid():
 		live_floor.call(self)
 	else:
@@ -934,7 +963,7 @@ func _draw() -> void:
 	elif versus_names.is_empty():
 		if not ((plain_hud or lit) and _hud_twin):
 			_draw_hud()
-	else:
+	elif not lit:
 		_draw_versus_hud()
 	if not lit:
 		_draw_over_hud()
@@ -1081,6 +1110,7 @@ func _draw_pillar(canvas: CanvasItem, at: Vector2i, brazier: bool) -> void:
 		top + Vector2(-12, -10)]), STYLE.ink)
 	var t := sim.tick if sim else 0
 	var flick := sin(t * 0.37 + at.x) * 3.0
+	note_light(canvas, foot + Vector2(0, 10), PILLAR_LIGHT * 0.5, STYLE.grace)
 	for k in 3:
 		canvas.draw_circle(top + Vector2(0, -18), 46.0 - k * 12.0, Color(STYLE.grace, 0.06 + 0.04 * k))
 	canvas.draw_colored_polygon(PackedVector2Array([top + Vector2(-11, -10), top + Vector2(-5, -32 - flick),
@@ -3980,7 +4010,7 @@ func _hud_covered() -> bool:
 ## Keeps the HUD twin in step and fades it while something is behind the bars.
 func _update_hud_fade() -> void:
 	var lit := _lit()
-	if not ((plain_hud or lit) and show_hud and versus_names.is_empty() and sim):
+	if not (((plain_hud and versus_names.is_empty()) or lit) and show_hud and sim):
 		if _hud_twin:
 			_hud_twin.queue_free()
 			_hud_twin = null
@@ -4003,6 +4033,10 @@ func _update_hud_fade() -> void:
 		_hud_twin.god_unit = god_unit
 		_hud_twin.side_bindings = side_bindings
 		_hud_twin.party_names = party_names
+		_hud_twin.versus_names = versus_names
+		_hud_twin.round_wins = round_wins
+		_hud_twin.rounds_to_win = rounds_to_win
+		_hud_twin.round_number = round_number
 	_hud_twin.show_opponent = show_opponent
 	_hud_twin.show_hud = show_hud
 	_hud_twin.frame_by_frame = frame_by_frame

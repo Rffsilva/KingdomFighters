@@ -633,6 +633,7 @@ func _flag(canvas: CanvasItem, tip: Vector2, seed_v: int, col: Color) -> void:
 
 
 func _glow(canvas: CanvasItem, s: Vector2, radius: float, strength: float) -> void:
+	view.note_light(canvas, s + Vector2(0, 12), radius * (0.6 + strength), c(&"fire"))
 	var flicker := 0.85 + 0.15 * sin(tick_now * 0.3 + s.x)
 	for i in 3:
 		canvas.draw_circle(s, radius * (1.0 - i * 0.28), Color(c(&"fire"), strength * flicker * 0.4))

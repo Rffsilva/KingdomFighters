@@ -76,6 +76,7 @@ func _ready() -> void:
 		return
 	rival_level = character.level
 	view = ArenaView.new()
+	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.bindings = bindings
 	view.show_hitboxes = false
 	# A finished duel counts for player 1's Skill quests and Super modifiers.

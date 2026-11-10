@@ -105,6 +105,7 @@ func _ready() -> void:
 	if DisplayServer.is_touchscreen_available():
 		device = Device.TOUCH
 	view = ArenaView.new()
+	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.bindings = bindings
 	view.plain_hud = true
 	view.show_hitboxes = false
