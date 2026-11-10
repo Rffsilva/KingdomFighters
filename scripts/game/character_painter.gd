@@ -108,6 +108,8 @@ var _silhouettes := {}
 var _used_rects := {}
 ## True while only the glows are drawn (behind the figure), and their alpha.
 var _glow_pass := false
+## The rim light's pass: every piece as its shape in the rim's color (see SpriteRig.rim_color).
+var _rim_pass := false
 var _glow_alpha := 1.0
 const LEVELS: JewelTable = preload("res://data/loot/jewel_table.tres")
 
@@ -174,6 +176,13 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 			var ghost := Color(rig.dodge_ghost_color, rig.dodge_ghost_color.a * (1.0 - age))
 			_draw_figure(canvas, f, posed, look, race_look, ghost, ghost.a)
 		_ko_xf = base
+	if fall == 0.0 and rig.rim_color.a > 0.0 and tint.a >= 1.0 and not ViewSettings.reduced_effects_on():
+		var body := _ko_xf
+		_ko_xf = Transform2D(0.0, rig.rim_offset) * body
+		_rim_pass = true
+		_draw_figure(canvas, f, posed, look, race_look, Color(tint, 0.0), tint.a)
+		_rim_pass = false
+		_ko_xf = body
 	if _glows(f):
 		_glow_pass = true
 		_draw_figure(canvas, f, posed, look, race_look, Color(tint, 0.0), tint.a)
@@ -970,6 +979,8 @@ func _leg_colors(pants: ArmorData) -> Array:
 
 
 func _draw_kick_leg(canvas: CanvasItem, kick: Dictionary, tint: Color) -> void:
+	if _rim_pass:
+		return
 	var hip: Vector2 = kick.hip
 	var foot: Vector2 = kick.foot
 	var knee := hip.lerp(foot, 0.5) - Vector2(0, 2)
@@ -1140,6 +1151,9 @@ func _part_transform(bottom: Vector2, mirror: float, squash: Vector2, rotation :
 ## from its top (arms).
 func _draw_layers(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, tint: Color,
 		ink := true) -> void:
+	if _rim_pass:
+		_draw_rim(canvas, stem + ("_ink.png" if ink and ResourceLoader.exists(stem + "_ink.png") else ".png"), xf, drop)
+		return
 	if ink:
 		_draw_file(canvas, stem + "_ink.png", xf, drop, tint)
 	for layer in TINT_LAYERS:
@@ -1150,12 +1164,27 @@ func _draw_layers(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float
 ## An armor piece's dyeable colors (<stem>_dye), over it, in the fighter's
 ## armor dye (none for the armor's own colors).
 func _draw_dye(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, tint: Color) -> void:
-	if _dye.a > 0.0:
+	if _dye.a > 0.0 and not _rim_pass:
 		_draw_file(canvas, stem + "_dye.png", xf, drop, tint * _dye)
+
+
+## The rim pass's draw: the shape of the art at `path` in the rim's color.
+func _draw_rim(canvas: CanvasItem, path: String, xf: Transform2D, drop: float) -> void:
+	if _texture(path) == null:
+		return
+	var shape := _silhouette(path, 0)
+	if shape == null:
+		return
+	_xf(canvas, xf)
+	var y := 0.0 if drop < 0.0 else drop / rig.art_scale - shape.get_height()
+	canvas.draw_texture(shape, Vector2(-shape.get_width() / 2.0, y), rig.rim_color)
 
 
 func _draw_file(canvas: CanvasItem, path: String, xf: Transform2D, drop: float, tint: Color) -> void:
 	if _glow_pass:
+		return
+	if _rim_pass:
+		_draw_rim(canvas, path, xf, drop)
 		return
 	var tex := _gear_texture(path, _level)
 	if tex == null:
@@ -1210,6 +1239,11 @@ func _draw_gear(canvas: CanvasItem, path: String, at: Vector2, level: int, tint:
 	if _glow_pass:
 		_draw_glow(canvas, path, at, level)
 		return
+	if _rim_pass:
+		var shape := _silhouette(path, 0)
+		if shape:
+			canvas.draw_texture(shape, at, rig.rim_color)
+		return
 	canvas.draw_texture(_gear_texture(path, level), at, tint)
 	_draw_shine(canvas, path, at, level, tint)
 
@@ -1235,7 +1269,7 @@ func _gear_texture(path: String, level: int) -> Texture2D:
 ## A glint sweeping across the piece from the shine level, brighter each
 ## level after; then a rest until the next.
 func _draw_shine(canvas: CanvasItem, path: String, at: Vector2, level: int, tint: Color) -> void:
-	if level < LEVELS.shine_from_level:
+	if level < LEVELS.shine_from_level or _rim_pass:
 		return
 	var silhouette := _silhouette(path, 0)
 	if silhouette == null:
@@ -1497,6 +1531,8 @@ func _draw_arm(canvas: CanvasItem, arm: Dictionary, s: FighterStats, weapon: Wea
 ## A dangling weapon's chain or lash, and its head (head.png, centered on
 ## the last link) or tip: faceted in two tones, with a dark rim.
 func _draw_chain(canvas: CanvasItem, arm: Dictionary, weapon: WeaponData, tint: Color) -> void:
+	if _rim_pass:
+		return
 	var points: PackedVector2Array = arm.chain
 	var spec: Dictionary = arm.chain_spec
 	var light: Color = spec.get("color", Color.GRAY) * tint
@@ -1691,6 +1727,8 @@ func _tips_of(path: String) -> Array:
 ## A bow's string, straight or pulled to the drawing hand, and the nocked
 ## arrow, in `xf` (the bow art's transform).
 func _draw_bow_string(canvas: CanvasItem, weapon: WeaponData, path: String, xf: Transform2D, arm: Dictionary, tint: Color) -> void:
+	if _rim_pass:
+		return
 	var tips := _tips_of(path)
 	if tips.size() < 2:
 		return
