@@ -16,6 +16,7 @@ func _init() -> void:
 	_test_data()
 	_test_ordered_chain()
 	_test_questline_counters()
+	_test_world_questline()
 	_test_goals()
 	_test_flags_and_rewards()
 	_test_tracker()
@@ -182,6 +183,27 @@ func _test_questline_counters() -> void:
 	_check(not QuestBook.met(s, _quest("upgrades_3"), ctx), "two upgrades are not three")
 	s.bump_quest("upgrades_done")
 	_check(QuestBook.met(s, _quest("upgrades_3"), ctx) and QuestBook.value(s, _quest("upgrades_3"), ctx) == 3, "upgrades are counted")
+
+
+func _test_world_questline() -> void:
+	var s := _sheet()
+	var ctx := QuestBook.Context.new()
+	for id in ["world_1", "world_2", "world_3", "world_4", "world_5", "world_6", "world_7", "world_8"]:
+		_check(_quest(id).side, "%s is an optional side quest" % id)
+	_check(not QuestBook.met(s, _quest("world_1"), ctx), "no outing yet")
+	s.bump_quest("world_outings")
+	_check(QuestBook.met(s, _quest("world_1"), ctx), "an outing counts")
+	s.note_quest("world_camps_cleared", 3)
+	_check(QuestBook.met(s, _quest("world_3"), ctx), "three camps in one outing")
+	var zone: WorldRegion = WorldRun.REGIONS[0]
+	var ids: Array = zone.boss_camps
+	s.note_quest(WorldRun.boss_flag(ids[0]))
+	_check(QuestBook.met(s, _quest("world_5"), ctx) and not QuestBook.met(s, _quest("world_6"), ctx), "one boss lights a brazier, not four")
+	for r in WorldRun.ALL:
+		if r.god != null:
+			s.note_quest(WorldRun.boss_flag(r.god.id))
+	_check(WorldRun.gods_beaten(s) == 6 and QuestBook.met(s, _quest("world_8"), ctx), "six gods")
+	_check(QuestGuide.spot_of(_quest("world_5")) == &"open_world", "the guide points at the gate")
 
 
 func _test_goals() -> void:

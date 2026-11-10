@@ -61,6 +61,25 @@ static func index_of(world_region: WorldRegion) -> int:
 	return ALL.find(world_region)
 
 
+## How many field bosses (every land) the character has beaten.
+static func bosses_beaten(sheet: CharacterSheet) -> int:
+	var n := 0
+	for r in REGIONS:
+		n += beaten_of(sheet, r).size()
+	return n
+
+
+## How many gods the character has beaten.
+static func gods_beaten(sheet: CharacterSheet) -> int:
+	var n := 0
+	if sheet == null:
+		return n
+	for r in ALL:
+		if r.god != null and int(sheet.quest_flags.get(boss_flag(r.god.id), 0)) > 0:
+			n += 1
+	return n
+
+
 ## The outing "Go" starts for `sheet`.
 static func go(sheet: CharacterSheet) -> WorldRun:
 	var level := sheet.level if sheet != null else 1

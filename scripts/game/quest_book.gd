@@ -18,7 +18,7 @@ const NO_TRACK := "none"
 
 ## What a quest measures (its `goal`).
 const GOALS := ["level", "spent", "floors", "flag", "tutorial", "tour", "mods", "armory", "bank",
-	"geared", "gear_level", "worn_tier", "worn_level", "worn_gems", "worn_full"]
+	"geared", "gear_level", "worn_tier", "worn_level", "worn_gems", "worn_full", "world_bosses", "world_gods"]
 
 
 ## One quest.
@@ -266,6 +266,10 @@ static func value(sheet: CharacterSheet, quest: Quest, ctx: Context) -> int:
 			for p in _pieces(sheet, ctx.chest):
 				most = maxi(most, p.level)
 			return most
+		"world_bosses":
+			return WorldRun.bosses_beaten(sheet)
+		"world_gods":
+			return WorldRun.gods_beaten(sheet)
 		"worn_tier":
 			return _worn_min(sheet, "tier")
 		"worn_level":
