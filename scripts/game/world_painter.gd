@@ -403,6 +403,8 @@ func props() -> Array[Dictionary]:
 	if map.arena:
 		out.append_array(_midden_edge())
 		out.append_array(_midden_set())
+	else:
+		out.append_array(_wild_set())
 	if alive != null:
 		out.append_array(alive.props(self))
 		out.append({"y": 1 << 30, "draw": func(canvas): alive.draw_air(canvas, self)})
@@ -1006,7 +1008,11 @@ func _draw_set_piece(canvas: CanvasItem, spot: Vector2, kind: int, k: int) -> vo
 	var s := at(spot)
 	if not _vis(s, 200.0):
 		return
-	match ARENA_SETS[region.id][kind]:
+	_draw_set_kind(canvas, s, ARENA_SETS[region.id][kind], k)
+
+
+func _draw_set_kind(canvas: CanvasItem, s: Vector2, name: StringName, k: int) -> void:
+	match name:
 		&"lantern": _draw_set_lantern(canvas, s, k)
 		&"totem": _draw_set_totem(canvas, s, k)
 		&"gold": _draw_set_gold(canvas, s, k)
@@ -1025,6 +1031,144 @@ func _draw_set_piece(canvas: CanvasItem, spot: Vector2, kind: int, k: int) -> vo
 		&"crystal": _draw_set_crystal(canvas, s, k)
 		&"stalagmite": _draw_set_spikes(canvas, s, k, c(&"rocks"), Color(0, 0, 0, 0))
 		&"shrooms": _draw_set_shrooms(canvas, s, k)
+		&"dead_tree": _draw_set_tree(canvas, s, k, c(&"wood_dark").lerp(c(&"ink"), 0.25))
+		&"charred": _draw_set_tree(canvas, s, k, c(&"ink").lerp(c(&"rocks"), 0.15), c(&"fire_red"))
+		&"standing_stone": _draw_set_standing_stone(canvas, s, k)
+		&"giant_shroom": _draw_set_giant_shroom(canvas, s, k)
+		&"spire": _draw_set_spikes(canvas, s, k, c(&"rocks").darkened(0.25), Color(0, 0, 0, 0))
+
+
+## Tall things in the wild (2026-11-10, the pipeline review: the open world had no tall silhouettes, a
+## fight read against flat ground only). Each land names its pieces; they stand on a loose grid over the
+## whole zone, off the camps, the outpost, the roads, the landmarks and the water. Thin and tall, so a
+## fight passes in front of and behind them. View only and dressing only: nothing blocks, and the map
+## the sim made is not touched.
+const WILD_SETS := {
+	&"scrapmoor": [&"dead_tree", &"dead_tree", &"totem", &"standing_stone"],
+	&"barrowfields": [&"dead_tree", &"obelisk", &"standing_stone", &"graves"],
+	&"ember_marches": [&"charred", &"spike", &"spike", &"slag"],
+	&"warcamp": [&"dead_tree", &"banner", &"stakes", &"standing_stone"],
+	&"cinderspine": [&"spire", &"spire", &"ribs", &"column"],
+	&"deepmoss": [&"giant_shroom", &"giant_shroom", &"stalagmite", &"crystal"],
+}
+const WILD_GRID := 360.0
+const WILD_JITTER := 140.0
+## The share of grid spots left empty, so the pieces stand in uneven groups.
+const WILD_GAPS := 0.3
+const WILD_CLEAR := 170.0
+const WILD_ROAD_CLEAR := 90.0
+
+
+func _wild_set() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if not WILD_SETS.has(region.id):
+		return out
+	var kinds: Array = WILD_SETS[region.id]
+	var roads: Array = []
+	for p in [map.mast, map.crypt_gate, map.region_gate]:
+		roads.append([Vector2(map.waypoint), Vector2(p)])
+	for camp in map.camps:
+		roads.append([Vector2(map.waypoint), Vector2(camp.center)])
+	var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.waypoint]
+	marks.append_array(map.braziers)
+	var n := int(float(map.half_px) * 0.97 / WILD_GRID)
+	for gy in range(-n, n + 1):
+		for gx in range(-n, n + 1):
+			var k := gx * 37 + gy * 53 + 5000
+			if _unit(k, 21) < WILD_GAPS:
+				continue
+			var spot := Vector2(gx, gy) * WILD_GRID + Vector2(_unit(k, 22) * 2.0 - 1.0, _unit(k, 23) * 2.0 - 1.0) * WILD_JITTER
+			if not _wild_free(spot, roads, marks):
+				continue
+			var kind: StringName = kinds[int(_unit(k, 24) * kinds.size()) % kinds.size()]
+			out.append({"y": int(spot.y) * CombatSim.UNITS_PER_PX, "draw": func(canvas):
+				var s := at(spot)
+				if _vis(s, 220.0):
+					_draw_set_kind(canvas, s, kind, k)})
+	return out
+
+
+## Whether a wild piece may stand at `spot` (map pixels).
+func _wild_free(spot: Vector2, roads: Array, marks: Array) -> bool:
+	if map.ground_at(Vector2i(spot)) == &"water":
+		return false
+	if spot.distance_to(Vector2(map.outpost)) < map.outpost_radius + WILD_CLEAR:
+		return false
+	for camp in map.camps:
+		if spot.distance_to(Vector2(camp.center)) < float(camp.radius) + WILD_CLEAR:
+			return false
+	for m in marks:
+		if spot.distance_to(Vector2(m)) < WILD_CLEAR + 60.0:
+			return false
+	for o in map.obstacles:
+		if Rect2(o.rect).grow(WILD_CLEAR * 0.5).has_point(spot):
+			return false
+	for r in roads:
+		if Geometry2D.get_closest_point_to_segment(spot, r[0], r[1]).distance_to(spot) < WILD_ROAD_CLEAR:
+			return false
+	return true
+
+
+## A bare tree: a leaning trunk that forks into a few crooked limbs. `glow` (if any) is an ember crack.
+func _draw_set_tree(canvas: CanvasItem, s: Vector2, k: int, bark: Color, glow := Color(0, 0, 0, 0)) -> void:
+	var h := 120.0 + 70.0 * _unit(k, 31)
+	var lean := (_unit(k, 32) - 0.5) * 36.0
+	_shadow(canvas, s, 16.0, h * 0.8)
+	var top := s + Vector2(lean, -h * 0.55)
+	_poly(canvas, [s + Vector2(-11, 0), s + Vector2(11, 0), top + Vector2(6, 0), top + Vector2(-6, 0)], bark)
+	_poly(canvas, [s + Vector2(3, 0), s + Vector2(11, 0), top + Vector2(6, 0), top + Vector2(2, 0)], Color(c(&"ink"), 0.3), false)
+	# Roots.
+	for side in [-1.0, 1.0]:
+		_poly(canvas, [s + Vector2(side * 6.0, -8), s + Vector2(side * 22.0, 3), s + Vector2(side * 8.0, 2)], bark, false)
+	var limbs := 3 + int(_unit(k, 33) * 2.0)
+	for i in limbs:
+		var a := -PI / 2.0 + (float(i) / float(limbs - 1) - 0.5) * 2.1 + (_unit(k, 40 + i) - 0.5) * 0.4
+		var from := top + Vector2(0, h * 0.12 * _unit(k, 50 + i))
+		var elbow := from + Vector2(cos(a), sin(a)) * h * (0.22 + 0.1 * _unit(k, 60 + i))
+		var tip := elbow + Vector2(cos(a - 0.5 + _unit(k, 70 + i)), sin(a - 0.5 + _unit(k, 70 + i)) - 0.35) * h * 0.2
+		canvas.draw_polyline(PackedVector2Array([from, elbow, tip]), c(&"ink"), 8.0)
+		canvas.draw_polyline(PackedVector2Array([from, elbow, tip]), bark, 4.5)
+		var twig := elbow + Vector2(cos(a + 0.9), sin(a + 0.9) - 0.3) * h * 0.11
+		canvas.draw_line(elbow, twig, c(&"ink"), 3.0)
+	if glow.a > 0.0:
+		var pulse := 0.45 + 0.35 * sin(tick_now * 0.05 + k)
+		canvas.draw_polyline(PackedVector2Array([s + Vector2(-2, -6), s + Vector2(3, -h * 0.2) + Vector2(lean * 0.3, 0), s + Vector2(-1, -h * 0.4) + Vector2(lean * 0.7, 0)]),
+			Color(glow, pulse), 2.5)
+
+
+## A weathered standing stone, leaning, with moss at its foot.
+func _draw_set_standing_stone(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 90.0 + 50.0 * _unit(k, 34)
+	var lean := (_unit(k, 35) - 0.5) * 22.0
+	var rock := c(&"rocks").lerp(c(&"stone"), 0.4)
+	_shadow(canvas, s, 24.0, h * 0.8)
+	var pts := [s + Vector2(-20, 0), s + Vector2(20, 0), s + Vector2(16 + lean, -h * 0.8), s + Vector2(4 + lean, -h), s + Vector2(-14 + lean, -h * 0.88)]
+	_poly(canvas, pts, rock)
+	_poly(canvas, [s + Vector2(6, 0), s + Vector2(20, 0), s + Vector2(16 + lean, -h * 0.8), s + Vector2(4 + lean, -h)], Color(c(&"ink"), 0.28), false)
+	canvas.draw_line(s + Vector2(-15, -6), s + Vector2(-11 + lean, -h * 0.84), Color(rock.lightened(0.35), 0.7), 1.5)
+	canvas.draw_line(s + Vector2(-6 + lean * 0.4, -h * 0.45), s + Vector2(8 + lean * 0.4, -h * 0.5), Color(c(&"ink"), 0.5), 1.5)
+	_poly(canvas, [s + Vector2(-22, 0), s + Vector2(-16, -12), s + Vector2(-4, -5), s + Vector2(6, -10), s + Vector2(22, 0)], c(&"moss").darkened(0.15), false)
+
+
+## A mushroom as tall as a tree: a pale stalk and a wide cap that glows a little underneath.
+func _draw_set_giant_shroom(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 110.0 + 60.0 * _unit(k, 36)
+	var lean := (_unit(k, 37) - 0.5) * 26.0
+	var cap := c(&"reeds").lerp(c(&"flame_blue"), 0.35)
+	_shadow(canvas, s, 30.0, h * 0.7)
+	var top := s + Vector2(lean, -h)
+	_poly(canvas, [s + Vector2(-9, 0), s + Vector2(9, 0), top + Vector2(5, 0), top + Vector2(-5, 0)], c(&"bone").darkened(0.2))
+	_poly(canvas, [s + Vector2(2, 0), s + Vector2(9, 0), top + Vector2(5, 0), top + Vector2(1, 0)], Color(c(&"ink"), 0.25), false)
+	var w := 46.0 + 20.0 * _unit(k, 38)
+	_ellipse(canvas, top + Vector2(0, 4), w * 0.8, 9.0, Color(c(&"flame_blue"), 0.55), false)
+	var dome: Array = []
+	for i in 9:
+		var a := PI + PI * i / 8.0
+		dome.append(top + Vector2(cos(a) * w, sin(a) * w * 0.55 + 4.0))
+	_poly(canvas, dome, cap)
+	for i in 3:
+		canvas.draw_circle(top + Vector2((i - 1) * w * 0.45, -w * 0.25 - (1 - absi(i - 1)) * 6.0), 4.0, Color(c(&"bone"), 0.6))
+	canvas.draw_arc(top + Vector2(0, 4), w * 0.8, PI * 1.15, PI * 1.45, 6, Color(cap.lightened(0.4), 0.7), 2.0)
 
 
 ## A flame at `p` (the palette's fire), flickering.
