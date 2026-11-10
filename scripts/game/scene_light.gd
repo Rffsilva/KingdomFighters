@@ -86,8 +86,7 @@ func _init(arena_view: Node2D) -> void:
 
 
 func _ready() -> void:
-	var size := (SCREEN + Vector2(MARGIN, MARGIN) * 2.0) / DOWNSCALE
-	_viewport.size = Vector2i(size.ceil())
+	_fit()
 	_viewport.disable_3d = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_viewport)
@@ -116,6 +115,18 @@ func _ready() -> void:
 	_wash.material = wash
 
 
+## How much of the scene the light map covers: the screen, or more when the view is pulled back (a god's arena).
+var seen := SCREEN
+
+
+func _fit() -> void:
+	if view != null and view.sim != null:
+		seen = view.view_size().max(SCREEN)
+	var size := Vector2i(((seen + Vector2(MARGIN, MARGIN) * 2.0) / DOWNSCALE).ceil())
+	if _viewport.size != size:
+		_viewport.size = size
+
+
 ## Whether the scene is lit now (not with Reduced effects).
 func on() -> bool:
 	return not ViewSettings.reduced_effects_on()
@@ -123,6 +134,7 @@ func on() -> bool:
 
 func _process(_delta: float) -> void:
 	var lit := on() and view.sim != null
+	_fit()
 	visible = lit
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if lit else SubViewport.UPDATE_DISABLED
 	if not lit:
@@ -135,7 +147,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw_base() -> void:
-	_base.draw_rect(Rect2(-Vector2(MARGIN, MARGIN), SCREEN + Vector2(MARGIN, MARGIN) * 2.0), Color(ambient, 1.0))
+	_base.draw_rect(Rect2(-Vector2(MARGIN, MARGIN), seen + Vector2(MARGIN, MARGIN) * 2.0), Color(ambient, 1.0))
 
 
 func _pool(c: Vector2, r: float, color: Color, power: float) -> void:
