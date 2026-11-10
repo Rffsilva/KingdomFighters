@@ -120,6 +120,8 @@ var _back_button: Button
 var _next_button: Button
 var _name_edit: LineEdit
 var _detail: Label
+## Under the Weapons step's detail: the focused weapon's requirements as stat chips.
+var _detail_reqs: HBoxContainer
 var _hint: Label
 ## Whether the last input came from a gamepad (else keyboard or pointer).
 var _pad_input := false
@@ -582,7 +584,10 @@ func _build_weapons() -> void:
 			grid.add_child(tile)
 			_weapon_tiles.append(tile)
 	_detail = _label("")
-	_detail.custom_minimum_size = Vector2(0, 150)
+	_detail.custom_minimum_size = Vector2(0, 120)
+	_detail_reqs = HBoxContainer.new()
+	_detail_reqs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_options.add_child(_detail_reqs)
 	_show_weapon_detail(weapons[0], 0)
 
 
@@ -596,6 +601,7 @@ func _show_weapon_detail(w: WeaponData, hand: int) -> void:
 		return
 	if w == null:
 		_detail.text = "No off hand\n" + STYLE_ONE_HANDED
+		StatMarks.fill(_detail_reqs, [])
 		return
 	var lines := PackedStringArray([w.display_name])
 	var kinds := w.types_text()
@@ -603,8 +609,6 @@ func _show_weapon_detail(w: WeaponData, hand: int) -> void:
 		lines.append(kinds)
 	if w.two_handed:
 		lines.append("Two-handed: no off hand")
-	if w.requirement > 0:
-		lines.append("Needs " + w.requirement_text(hand == 1))
 	var text := " · ".join(lines)
 	if w.is_off_hand():
 		text += "\n" + OFF_HAND_HELP[w.off_hand_kind] + "\n" + STYLE_OFF_HAND
@@ -615,6 +619,7 @@ func _show_weapon_detail(w: WeaponData, hand: int) -> void:
 	else:
 		text += "\n" + STYLE_ONE_HANDED
 	_detail.text = text
+	StatMarks.fill(_detail_reqs, StatMarks.requirements_of(w, hand == 1), null, 16)
 
 
 func _build_face() -> void:
