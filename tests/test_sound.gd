@@ -48,6 +48,7 @@ func _init() -> void:
 		test_director_variety_and_chest_thud,
 		test_tombstone_sounds,
 		test_back_and_start_play,
+		test_space,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -717,3 +718,75 @@ func test_tombstone_sounds() -> void:
 func test_back_and_start_play() -> void:
 	_check(FileAccess.get_file_as_string("res://scripts/game/sound_player.gd").contains("sfx(&\"ui_back\")"), "the player plays ui_back")
 	_check(FileAccess.get_file_as_string("res://scripts/game/main_menu.gd").contains("sfx(&\"ui_start\")"), "the main menu plays ui_start")
+
+
+## The space of each place (SoundSpace, data/audio/spaces.json): every ambience bed and every open world
+## region has a space, every space's tails are rendered, blows carry and menus do not, steel gets the
+## ringing tail, a cavern answers later and louder than a yard, and the echoes are rationed.
+func test_space() -> void:
+	var d := SoundSpace.data()
+	_check(not SoundSpace.names().is_empty(), "the spaces are read")
+	for bed in SoundPlayer.BEDS:
+		_check(String(SoundSpace.for_bed(bed)) in d.spaces, "the bed %s has a space" % bed)
+	_check(SoundSpace.for_bed(&"") == &"", "no bed is dry")
+	var dir := DirAccess.open("res://data/world/regions")
+	for file in dir.get_files():
+		if not file.ends_with(".tres"):
+			continue
+		var region := load("res://data/world/regions/" + file) as WorldRegion
+		var space := SoundSpace.for_region(region.id, region.god != null)
+		_check(String(space) in d.spaces, "the region %s has a space (%s)" % [region.id, space])
+		if region.god == null:
+			_check(d.regions.has(String(region.id)), "the land %s names its own space" % region.id)
+		else:
+			_check(space == StringName(d.arena), "a god's arena (%s) is a hall" % region.id)
+	_check(String(SoundSpace.open()) in d.spaces, "open ground is a space")
+	for name: String in d.spaces:
+		var sp: Dictionary = d.spaces[name]
+		for tap: Array in sp.taps:
+			_check(int(tap[0]) >= 30 and float(tap[1]) <= -9.0, "%s: an echo comes at least 30 ms later and 9 dB under" % name)
+		if sp.tail != null:
+			for kind in ["low", "ring"]:
+				_check(ResourceLoader.exists("%s%s_%s.ogg" % [SoundSpace.TAIL_DIR, name, kind]), "%s has its %s tail" % [name, kind])
+				_check(float(sp.tail[kind + "_db"]) <= -14.0, "%s: the %s tail sits well under the sound" % [name, kind])
+	for prefix: String in d.carry:
+		_check(_bank_has_prefix(prefix), "carry names sounds that exist (%s)" % prefix)
+	for prefix: String in d.ring:
+		_check(_bank_has_prefix(prefix), "ring names sounds that exist (%s)" % prefix)
+	# What carries.
+	_check(SoundSpace.carry_of(&"hit_blunt_h") > 0.9, "a heavy hit excites the room")
+	_check(SoundSpace.carry_of(&"hit_taken") == 0.0, "the thud in your own chest does not")
+	for dry: StringName in [&"ui_select", &"ui_move", &"gold_pickup", &"amb_drip", &"jingle_victory", &"swing_blunt_m"]:
+		_check(SoundSpace.carry_of(dry) == 0.0, "%s stays dry" % dry)
+	_check(SoundSpace.rings(&"parry_perfect") and not SoundSpace.rings(&"hit_blunt_m"), "steel rings, a blow does not")
+	# The plan.
+	var cave := SoundSpace.plan(&"cave", &"hit_blunt_h", 1.0)
+	var yard := SoundSpace.plan(&"yard", &"hit_blunt_h", 1.0)
+	_check(cave.echoes.size() > yard.echoes.size(), "a cavern answers more often than a yard")
+	_check(cave.tail == &"cave_low" and cave.tail_volume > yard.tail_volume, "and its tail is louder (%.2f, %.2f)" % [cave.tail_volume, yard.tail_volume])
+	_check(cave.tail_volume < 1.0, "a tail is never louder than the file (%.2f)" % cave.tail_volume)
+	for echo: Array in cave.echoes:
+		_check(float(echo[1]) < 0.4, "an echo is far under the blow (%.2f)" % float(echo[1]))
+	_check(SoundSpace.plan(&"cave", &"parry_ok", 1.0).tail == &"cave_ring", "a parry in a cavern rings")
+	_check(SoundSpace.plan(&"moor", &"hit_blunt_h", 1.0).tail == &"", "the open moor has no tail")
+	_check(SoundSpace.plan(&"cave", &"ui_select", 1.0).echoes.is_empty(), "a menu click has no echo")
+	_check(SoundSpace.plan(&"cave", &"hit_blunt_l", 0.1).echoes.is_empty(), "a far, quiet blow has no echo")
+	_check(SoundSpace.plan(&"", &"hit_blunt_h", 1.0).echoes.is_empty() and SoundSpace.plan(&"nowhere", &"ko", 1.0).tail == &"", "no space, no answer")
+	# The rationing.
+	var queue: Array[Dictionary] = [{"at": 100}, {"at": 300}, {"at": 90}]
+	_check(SoundPlayer.due_echoes(queue, 100) == [0, 2], "the echoes due play, the later one waits")
+	_check(not SoundPlayer.tail_allowed(1000, 950, 0.3, 0.3), "a tail does not start on top of another")
+	_check(SoundPlayer.tail_allowed(1000, 950, 0.6, 0.3), "unless the blow is clearly louder")
+	_check(SoundPlayer.tail_allowed(1000, 1000 - SoundPlayer.TAIL_MSEC, 0.1, 0.9), "or the last one is old enough")
+	# The player: a scene's bed names the space, a menu track is dry again.
+	var player := SoundPlayer.new()
+	player.current_space = SoundSpace.for_bed(&"troll_caverns")
+	_check(player.current_space == &"cave", "the Troll Caverns are a cavern")
+	player.free()
+
+
+func _bank_has_prefix(prefix: String) -> bool:
+	for name in _bank.names():
+		if String(name).begins_with(prefix):
+			return true
+	return false

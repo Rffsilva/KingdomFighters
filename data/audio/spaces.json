@@ -1,0 +1,44 @@
+{
+  "about": "The space of each place (2026-11-10). The web build plays samples, which bus effects (reverb) do not touch, so a place's space is made of two things that do work there: echoes (the same sound played again, later and quieter: `taps`, each [milliseconds, dB]) and a tail (a baked wash of the room, audio/space/<space>_low.ogg under blows and <space>_ring.ogg under steel, rendered by tools/audio/space.py from `tail`). Read by SoundSpace (scripts/game/sound_space.gd) and by the tool. After changing a tail: python3 tools/gen_audio.py --space.",
+  "tail_rms_db": -22.0,
+  "source_ref_db": -13.0,
+  "carry": {
+    "hit_taken": 0.0, "hit_": 1.0, "ko": 1.0, "death_": 0.9, "pain_": 0.5, "block_": 0.8, "parry_": 0.9, "deflect": 0.8,
+    "armor_clang": 0.7, "barrier_break": 0.9, "stagger": 0.8, "strike_": 1.0, "area_": 1.0, "ground_": 1.0,
+    "bones_": 0.7, "tombstone_": 0.8, "windup_": 0.6, "cue_": 0.8, "super_start": 1.0, "shot_": 0.5, "gate_": 0.8,
+    "chest_open": 0.6
+  },
+  "ring": ["block_", "parry_", "deflect", "armor_clang", "barrier_break", "gate_"],
+  "spaces": {
+    "yard": {"about": "walls round an open yard: one slap off the wall, a short wash",
+      "taps": [[85, -15]], "tail": {"seconds": 0.7, "band": [200, 1400], "pre_ms": 25, "low_db": -24, "ring_db": -24}},
+    "crypt": {"about": "tight stone underground: close, hard reflections and a dark tail",
+      "taps": [[42, -11], [97, -16]], "tail": {"seconds": 1.6, "band": [120, 900], "pre_ms": 18, "low_db": -17, "ring_db": -19}},
+    "graveyard": {"about": "fog between walls and stones: a far slap, a thin short wash",
+      "taps": [[210, -20]], "tail": {"seconds": 1.0, "band": [300, 1800], "pre_ms": 40, "low_db": -24, "ring_db": -25}},
+    "cave": {"about": "a huge cavern: three echoes coming back from far walls, a long dark tail with lumps in it",
+      "taps": [[130, -10], [290, -14], [520, -19]], "tail": {"seconds": 3.2, "band": [90, 700], "pre_ms": 45, "low_db": -15, "ring_db": -18, "lumps": 5}},
+    "forge": {"about": "an iron hall: hard close reflections and a tail that rings like plate",
+      "taps": [[58, -12], [127, -17]], "tail": {"seconds": 1.4, "band": [250, 2200], "pre_ms": 15, "low_db": -18, "ring_db": -16, "metal": 0.5}},
+    "peak": {"about": "a mountain side: the cliff answers late, twice, and the air takes the rest",
+      "taps": [[340, -15], [720, -22]], "tail": {"seconds": 1.2, "band": [400, 2400], "pre_ms": 60, "low_db": -27, "ring_db": -27}},
+    "bog": {"about": "wet moss and roots: nothing comes back but a short dull wash",
+      "taps": [], "tail": {"seconds": 0.6, "band": [150, 600], "pre_ms": 12, "low_db": -22, "ring_db": -26}},
+    "moor": {"about": "open marsh: dry, one faint answer from far off",
+      "taps": [[430, -25]], "tail": null},
+    "field": {"about": "open ground: dry, a far slap",
+      "taps": [[300, -22]], "tail": null},
+    "hall": {"about": "a god's arena: a vast hall, three returns and a long tail",
+      "taps": [[75, -12], [170, -16], [390, -21]], "tail": {"seconds": 2.6, "band": [120, 1500], "pre_ms": 30, "low_db": -15, "ring_db": -16}}
+  },
+  "beds": {
+    "courtyard": "yard", "crypt": "crypt", "graveyard": "graveyard", "warcamp": "yard", "troll_caverns": "cave",
+    "ember_forge": "forge", "dragons_roost": "peak", "scrapmoor": "moor", "scrapmoor_rain": "moor"
+  },
+  "regions": {
+    "scrapmoor": "moor", "barrowfields": "moor", "warcamp": "field", "deepmoss": "bog", "ember_marches": "field",
+    "cinderspine": "peak"
+  },
+  "arena": "hall",
+  "open": "field"
+}

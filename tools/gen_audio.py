@@ -151,6 +151,30 @@ def render_ambience(only=None):
         print("  %-16s %5.1f s  %4d KB  seam %.2f" % (name, len(samples) / ambience.SR, os.path.getsize(ogg_path) // 1024, ambience.seam(samples)))
 
 
+SPACE_DIR = os.path.join(ROOT, "audio", "space")
+
+
+def render_space():
+    """The room tails of every space (audio/space/<space>_low.ogg, _ring.ogg), tools/audio/space.py."""
+    import space
+    os.makedirs(SPACE_DIR, exist_ok=True)
+    data = space.load()
+    wanted = set(space.tail_names(data))
+    for old in os.listdir(SPACE_DIR):
+        if old.endswith(".ogg") and old[:-4] not in wanted:
+            os.remove(os.path.join(SPACE_DIR, old))
+    for name in sorted(wanted):
+        place, kind = name.rsplit("_", 1)
+        samples = space.tail(place, kind, data)
+        wav_path = os.path.join(SPACE_DIR, name + ".wav")
+        ogg_path = os.path.join(SPACE_DIR, name + ".ogg")
+        write_wav(wav_path, samples, space.SR)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1", "-c:a", "libvorbis",
+                        "-q:a", "2", ogg_path], check=True)
+        os.remove(wav_path)
+        print("  %-16s %4.2f s  %3d KB" % (name, len(samples) / space.SR, os.path.getsize(ogg_path) // 1024))
+
+
 def render_music(only=None):
     import music_lib
     synth.SR = music_lib.MUSIC_SR
@@ -178,6 +202,7 @@ def main():
     ap.add_argument("--sfx", action="store_true")
     ap.add_argument("--music", nargs="*", default=None, metavar="TRACK")
     ap.add_argument("--ambience", nargs="*", default=None, metavar="BED")
+    ap.add_argument("--space", action="store_true", help="the room tails of data/audio/spaces.json")
     ap.add_argument("--preview", metavar="DIR")
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
@@ -187,7 +212,10 @@ def main():
     if args.ambience is not None:
         print("ambience:")
         render_ambience(args.ambience or None)
-    everything = not args.sfx and args.music is None and args.ambience is None
+    if args.space:
+        print("space:")
+        render_space()
+    everything = not args.sfx and args.music is None and args.ambience is None and not args.space
     if args.sfx or everything or args.preview:
         synth.SR = SFX_SR
         sounds = sfx_lib.build_all()
@@ -201,6 +229,8 @@ def main():
         if everything:
             print("ambience:")
             render_ambience()
+            print("space:")
+            render_space()
         print("music:")
         render_music(args.music or None)
 

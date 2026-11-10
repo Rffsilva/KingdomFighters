@@ -28,6 +28,15 @@ Flags (thresholds at the top of the script):
 
 Baseline 2026-11-07: 64 of 211 sounds flagged (NOBODY 52, SQUEAK 17, HIGH 12, SOFT 3, CHEERY 3); impact medians body 0.26, sub 0.28; chip voices 38% of all voice calls. JSON in `/mnt/project-files/sound-review/2026-11-07/`.
 
+## Lands and spaces (2026-11-10)
+```
+python3 tools/sound_audit.py lands                 # each track's land, signature voice, its notes; exit 1 on NOSIGN or BORROWED
+python3 tools/audio/signature_check.py             # each signature voice's level and tone against the marcato
+python3 tools/audio/signature_check.py --demo out.mp3    # each instrument alone, to listen to
+python3 tools/sound_audit.py space out.mp3 --names hit_blunt_h,parry_ok   # a sound dry, then in every space as the game mixes it
+```
+NOSIGN: an area track without its land's instrument. BORROWED: a track playing another land's. KINGDOMLEAD (a note, not an error): a land's track still has a marcato part.
+
 ## Small speakers
 ```
 python3 tools/sound_audit.py speaker [--all]    # exit 1 when an impact or a track loses over 9 dB

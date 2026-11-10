@@ -85,6 +85,45 @@ A dungeon plays the track named after its theme id (`dungeon.gd` `_theme_track`,
 
 `tools/audio/synth.py` has `MODERN` on: band-limited (polyBLEP) pulses and saws, a smooth triangle, interpolated noise and no bit crushing. `tools/audio/sfx32.py` finishes every sound (`polish`): a **room tail** on the big ones (jingles, Skills that fall from the sky or burst around the user, chest, gems, KO), a **low layer** under heavy blows and Supers, a trimmed silent end and a soft ceiling. The six **jingles** are played by brass, strings, horn, timpani, nylon guitar, bells and a choir. Sound names and categories did not change, so `SoundMap` and the Skill and weapon data need nothing. The per-group levels are still the `SoundDirector`'s volumes (see "Levels and event sounds" above); `test_combat_levels` reads the bank's 16-bit samples.
 
+## Each land's own sound (built 2026-11-10, the pipeline review; Ricardo: "hit them all")
+
+**A signature instrument per land.** The review found 53 of the 74 tracks led by the same `marcato` strings. Now the marcato and the cello are the **Kingdom's** voice (title, courtyard, battle, training, Survive, the shared boss track), and each land has an instrument no other land plays, in its area track, its dungeon's track and the themes of all its bosses and its god (68 tracks):
+
+| Land | Instrument (`synth32`) | What it is |
+|---|---|---|
+| Goblins (Scrapmoor, Crypt) | `gurdy` | a wheel fiddle of scrap: an endless rasping bow, a nasal box, a bridge that snarls on each note |
+| Skeletons (Barrowfields, Graveyard) | `bone_keys` | a bone xylophone: dry hollow strokes with partials that do not agree; a long note is a roll |
+| Orcs (Bloodfields, Warcamp) | `horse_fiddle` | a horse-head fiddle: coarse strings bowed hard, a slide into each note, a wide late vibrato |
+| Trolls (Deepmoss, Troll Caverns) | `stone_voice` | one huge closed-mouth bass with a growl an octave under it, sliding slowly onto each note |
+| Demons (Ember Marches, Ember Forge) | `ash_reed` | a hollow double reed with breath in it, each note bent up from below |
+| Dragonkin (Cinder Spine, Dragon's Roost) | `wyrm_zither` | a long zither whose note bends after the pluck; a long note is plucked again |
+
+The lever is `music_lib.SIGNATURE`, `LAND_TRACKS` (which track belongs to which land, by the start of its name) and `sign()`: in a land's track the part the marcato played is the land's instrument; a track with no marcato gives it the cello's part; a track with neither keeps its own colors (three do: the Hollow Choir, Greasetooth, the sleeping Sky Roost). The area tracks bring it in with the first statement of the melody (in the Crypt and the Graveyard over the cello an octave under; in the Scrapmoor as a drone under the whistle, then the melody). Each voice is leveled to the marcato (`synth32.SIGNATURE_GAIN`, measured by `python3 tools/audio/signature_check.py`, whose `--demo out.mp3` makes a file of each instrument alone). `python3 tools/sound_audit.py lands` lists every track's land, signature and how many notes it plays, and exits 1 when an area track lacks its signature (NOSIGN) or a land plays another's (BORROWED). The fight stems are unchanged in bars and chords.
+
+**A land's air in its music.** The reverb of a land's tracks rolls off where the land's air does (`music_lib.HALLS`, `Track.damp`): the troll caverns dark and close (2400 Hz), the demons' forge 3200, the goblins 3600, the orcs 4200, the skeletons 5200, the dragonkin's mountain thin and open (6500).
+
+**The space of each place, for sound effects (`SoundSpace`, `data/audio/spaces.json`).** A reverb on the bus is out (the web build plays samples, which bus effects do not touch), so a place's space is made of two things that work everywhere:
+
+- **Echoes**: `SoundPlayer` plays the same sound again, later and quieter (a space's `taps`, each milliseconds and dB), from a pool of its own (`ECHO_POOL`), so echoes never take a player from the blows.
+- **A tail**: a baked wash of the room played under the sound (`audio/space/<space>_low.ogg` under blows, `<space>_ring.ogg` under steel; `tools/audio/space.py`, `python3 tools/gen_audio.py --space`; 16 files, 0.24 MB).
+
+| Space | Where | What you hear |
+|---|---|---|
+| `yard` | the courtyard, the Warcamp | one slap off the wall, a short wash |
+| `crypt` | the Crypt | close, hard reflections (42 and 97 ms), a dark 1.6 s tail |
+| `graveyard` | the Graveyard | a far slap, a thin wash |
+| `cave` | the Troll Caverns | three echoes from far walls (130, 290, 520 ms), a 3.2 s dark tail with lumps in it |
+| `forge` | the Ember Forge | hard close reflections, a tail that rings like plate |
+| `peak` | the Dragon's Roost, the Cinder Spine | the cliff answers late, twice (340 and 720 ms), thin air |
+| `bog` | the Deepmoss | nothing comes back but a short dull wash |
+| `moor` | the Scrapmoor, the Barrowfields | dry, one faint answer from far off |
+| `field` | the Bloodfields, the Ember Marches, Survivor runs | dry, a far slap |
+| `hall` | every god's arena | three returns and a 2.6 s tail |
+
+Only sounds that would excite a room do (`carry`, by the start of the sound's name: hits, falls, cries, blocks, parries, strikes, areas, wind-ups, gates; never menus, pickups, swings, ambience or the thud in your own chest), in proportion to how loud they are heard, so a far blow has no echo. The space follows the ambience bed's place (`SoundSpace.for_bed`); the open world names its region's (`for_region`: a god's arena is the hall) and a Survivor run is open ground (`SoundPlayer.space`). The menus, Versus and the training grounds are dry. Rationing: a sound echoes again only after 140 ms, at most 12 echoes wait, a tail starts at most every 160 ms unless the blow is clearly louder; `SoundPlayer.SPACE_TRIM_DB` turns the whole space up or down. `python3 tools/sound_audit.py space out.mp3 --names hit_blunt_h` makes a file of a sound dry, then in every space, mixed exactly as the game does. `test_sound` (`test_space`) checks every bed and region has a space, every tail is rendered and the rationing.
+
+Listening files: project files `sound-review/lands/` (the instruments alone; each area track before then after; a heavy hit, a Perfect parry and a fall in every space). Not yet heard by Ricardo.
+
 ## Silent systems, warnings, ambience and mastering (2026-11-07, the sound thread)
 
 - **Systems** (`tools/audio/sfx_world.py`): the loot summary plays a `sting_<rarity>` for the rarest piece of gear just after the chest cracks (`ChestReveal.sting_for`; the boss unique's is the longest and loudest sound outside a fight), `quest_done`, `skill_learned` (the Skill book's new-entry count rose), `weapon_equip` (Weapon Master), `book_open` (the lectern), `quartermaster`, `bounty_take` / `bounty_paid`, `jewel_shuffle`, and a tombstone's `tombstone_fall` / `tombstone_hit` / `tombstone_revive`. `ui_back` plays on every Cancel press and `ui_start` on the main menu's Play and Online.

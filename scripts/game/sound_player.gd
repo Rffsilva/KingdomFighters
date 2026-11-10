@@ -143,6 +143,16 @@ const FIRST_FADE := 4.0
 ## default (0%), is moved to the new quiet default.
 const SETTINGS_VERSION := 2
 const MASTER_BUS := &"Master"
+## The space of the place (SoundSpace, 2026-11-10): echoes are played from their own small pool, so a
+## busy fight's echoes never take a player from the blows themselves; a sound echoes again only after
+## ECHO_REPEAT_MSEC, at most ECHO_QUEUE echoes wait at once, and a tail starts at most every TAIL_MSEC
+## (a louder blow may start one sooner). SPACE_TRIM_DB turns the whole space up or down.
+const ECHO_POOL := 8
+const TAIL_POOL := 4
+const ECHO_REPEAT_MSEC := 140
+const ECHO_QUEUE := 12
+const TAIL_MSEC := 160
+const SPACE_TRIM_DB := 0.0
 ## Most semitones a run of coin pickups climbs.
 const COIN_STREAK_MAX := 12
 ## The same sound isn't started twice within this many milliseconds.
@@ -158,6 +168,9 @@ var sfx_volume := DEFAULT_SFX
 var ambience_volume := DEFAULT_AMBIENCE
 var current_music := &""
 var current_ambience := &""
+## The space sounds are heard in now (a name in data/audio/spaces.json, &"" for dry): it follows the
+## ambience bed's place unless a scene names it (`space`).
+var current_space := &""
 ## Whether sound may start: always on desktop, in a browser once the player
 ## has pressed anything.
 var unlocked := false
@@ -184,6 +197,14 @@ var _bed: AudioStreamPlayer
 var _bed_fading: AudioStreamPlayer
 var _wanted_bed := &""
 var _bed_tween: Tween
+var _echo_players: Array[AudioStreamPlayer] = []
+var _tail_players: Array[AudioStreamPlayer] = []
+## Echoes waiting: each {at (msec), stream, volume, pitch}.
+var _echoes: Array[Dictionary] = []
+var _last_echo := {}
+var _last_tail := -1000
+var _last_tail_volume := 0.0
+var _tails := {}
 
 
 func _ready() -> void:
@@ -197,6 +218,11 @@ func _ready() -> void:
 		p.bus = SFX_BUS
 		add_child(p)
 		_players.append(p)
+	for i in ECHO_POOL + TAIL_POOL:
+		var p := AudioStreamPlayer.new()
+		p.bus = SFX_BUS
+		add_child(p)
+		(_echo_players if i < ECHO_POOL else _tail_players).append(p)
 	_music = _music_player()
 	_fading = _music_player()
 	_stem = _music_player()
@@ -273,6 +299,7 @@ static func next_fight_mix(mix: float, on: bool, delta: float) -> float:
 
 
 func _process(delta: float) -> void:
+	_play_echoes(Time.get_ticks_msec())
 	var dipped := next_dip(dip_db, Time.get_ticks_msec() < _dip_until, delta)
 	if dipped != dip_db:
 		dip_db = dipped
@@ -357,14 +384,92 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
 	p.volume_db = linear_to_db(volume)
 	p.pitch_scale = pitch
 	p.play()
+	_excite(sound, p.stream, volume, pitch, now)
+
+
+## Names the space sounds are heard in (a scene whose place differs from its ambience bed's: the open
+## world, a Survivor run). &"" is dry.
+static func space(name: StringName) -> void:
+	var p := instance()
+	if p:
+		p.current_space = name
+
+
+## Which of the echoes waiting are due at `now` (indexes into `queue`, each entry has `at` in msec).
+static func due_echoes(queue: Array[Dictionary], now: int) -> Array[int]:
+	var out: Array[int] = []
+	for i in queue.size():
+		if int(queue[i].at) <= now:
+			out.append(i)
+	return out
+
+
+## Whether a tail may start: none started within TAIL_MSEC, or this blow is clearly louder than that one.
+static func tail_allowed(now: int, last: int, volume: float, last_volume: float) -> bool:
+	return now - last >= TAIL_MSEC or volume > last_volume * 1.5
+
+
+## The space answers a sound: its echoes are queued and its tail starts (SoundSpace.plan).
+func _excite(sound: StringName, stream: AudioStream, volume: float, pitch: float, now: int) -> void:
+	if current_space == &"":
+		return
+	var plan := SoundSpace.plan(current_space, sound, volume)
+	var trim := db_to_linear(SPACE_TRIM_DB)
+	if not plan.echoes.is_empty() and now - _last_echo.get(sound, -1000) >= ECHO_REPEAT_MSEC:
+		_last_echo[sound] = now
+		for echo: Array in plan.echoes:
+			if _echoes.size() >= ECHO_QUEUE:
+				break
+			_echoes.append({"at": now + int(echo[0]), "stream": stream, "volume": float(echo[1]) * trim, "pitch": pitch})
+	if plan.tail != &"" and tail_allowed(now, _last_tail, plan.tail_volume, _last_tail_volume):
+		var tail := _tail_stream(plan.tail)
+		if tail != null:
+			_last_tail = now
+			_last_tail_volume = plan.tail_volume
+			_start(_tail_players, tail, plan.tail_volume * trim, 1.0)
+
+
+func _play_echoes(now: int) -> void:
+	if _echoes.is_empty():
+		return
+	var due := due_echoes(_echoes, now)
+	due.reverse()
+	for i in due:
+		var e := _echoes[i]
+		_echoes.remove_at(i)
+		_start(_echo_players, e.stream, e.volume, e.pitch)
+
+
+## Plays on the first free player of a pool (or the first one, when all are busy).
+func _start(pool: Array[AudioStreamPlayer], stream: AudioStream, volume: float, pitch: float) -> void:
+	if volume <= 0.01:
+		return
+	var p := pool[0]
+	for q in pool:
+		if not q.playing:
+			p = q
+			break
+	p.stream = stream
+	p.volume_db = linear_to_db(volume)
+	p.pitch_scale = pitch
+	p.play()
+
+
+func _tail_stream(tail: StringName) -> AudioStream:
+	if not _tails.has(tail):
+		var path := SoundSpace.TAIL_DIR + String(tail) + ".ogg"
+		_tails[tail] = load(path) if ResourceLoader.exists(path) else null
+	return _tails[tail]
 
 
 func play_music(track: StringName, fade := 0.5) -> void:
 	if _music == null:
 		return
 	# The menus and the training grounds have no place of their own: no ambience.
-	if track in NO_AMBIENCE_TRACKS and current_ambience != &"":
-		stop_ambience()
+	if track in NO_AMBIENCE_TRACKS:
+		current_space = &""
+		if current_ambience != &"":
+			stop_ambience()
 	if track == current_music and (_music.playing or not unlocked):
 		return
 	if not unlocked:
@@ -421,6 +526,7 @@ func play_ambience(bed: StringName, fade := 2.5) -> void:
 	if bed == &"" or not bed in BEDS:
 		stop_ambience(fade)
 		return
+	current_space = SoundSpace.for_bed(bed)
 	if bed == current_ambience and (_bed.playing or not unlocked):
 		return
 	current_ambience = bed
@@ -452,6 +558,7 @@ func stop_ambience(fade := 2.0) -> void:
 	if _bed == null:
 		return
 	current_ambience = &""
+	current_space = &""
 	_wanted_bed = &""
 	if _bed_tween:
 		_bed_tween.kill()
