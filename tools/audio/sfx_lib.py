@@ -67,17 +67,40 @@ HIT_SHAPE = {"l": (280, 0.16), "m": (240, 0.22), "h": (210, 0.34)}
 HIT_DB = {"l": -16.0, "m": -14.5, "h": -13.0}
 
 
+## Takes (2026-11-10, the pipeline review): the impacts heard most (steel and fists on flesh, a blow on a
+## shield) are rendered several times, each a different blow: the body a little lower or higher, the crunch
+## longer or shorter, the thud duller or harder, and noise of its own (the seed is the sound's name).
+## The game plays a different take each time (SoundPlayer.play). Take 1 is the sound as it always was;
+## take k is named `<sound>_<k>`. Each row: body pitch, crunch length, thud pitch, body gain.
+TAKES = [(1.0, 1.0, 1.0, 1.0), (0.92, 1.25, 0.85, 1.06), (1.08, 0.8, 1.2, 0.94)]
+## How many takes each tier of a physical hit gets (the heavy ones are long: two keep the bank small).
+HIT_TAKES = {"l": 3, "m": 3, "h": 2}
+PHYSICAL_HITS = ["blunt", "slash", "pierce"]
+BLOCK_TAKES = 3
+_take = TAKES[0]
+
+
 def _hit_core(tier, body_gain=1.0, crunch_lo=1300, crunch_hi=None, crunch_tau=0.012, crunch_len=0.05, thud_hz=500):
     f0, d = HIT_SHAPE[tier]
-    x = dk.mix(dk.body(f0, f0 * 0.42, d) * body_gain,
-               (dk.crunch(crunch_len, crunch_lo, crunch_hi, crunch_tau), 0, 0.9),
-               (dk.thud(d * 0.7, thud_hz), 0, 0.8))
+    f0 *= _take[0]
+    x = dk.mix(dk.body(f0, f0 * 0.42, d) * body_gain * _take[3],
+               (dk.crunch(crunch_len * _take[1], crunch_lo, crunch_hi, crunch_tau * _take[1]), 0, 0.9),
+               (dk.thud(d * 0.7, thud_hz * _take[2]), 0, 0.8))
     if tier == "h":
         x = dk.mix(x, (dk.rumble(0.5), 0.004, 0.38), (dk.sub(58, 40, 0.4), 0, 0.3))
     return x, d
 
 
-def hit(kind, tier):
+def hit(kind, tier, take=1):
+    global _take
+    _take = TAKES[take - 1]
+    try:
+        return _hit(kind, tier)
+    finally:
+        _take = TAKES[0]
+
+
+def _hit(kind, tier):
     h = TIERS.index(tier)
     if kind == "slash":
         x, d = _hit_core(tier, 0.8, 2000, dk.TOP + 1500, 0.035, 0.12, 700)
@@ -512,11 +535,12 @@ def deflect():
     return dk.level(dk.punch(x), -16.0)
 
 
-def block_ok(holy=False):
+def block_ok(holy=False, take=1):
     """A blow taken on a shield: a driven body, a crunch and wood or steel
     ringing low. A holy block sings under it."""
-    x = dk.mix(dk.body(220, 110, 0.22), (dk.crunch(0.04, 900, 3500, 0.01), 0, 0.8),
-               (dk.thud(0.12, 800), 0, 0.9), (dk.resonator(260, 0.3, drop=0.99) * 0.15, 0, 1))
+    v = TAKES[take - 1]
+    x = dk.mix(dk.body(220 * v[0], 110 * v[0], 0.22) * v[3], (dk.crunch(0.04 * v[1], 900, 3500, 0.01 * v[1]), 0, 0.8),
+               (dk.thud(0.12, 800 * v[2]), 0, 0.9), (dk.resonator(260 * v[0], 0.3, drop=0.99) * 0.15, 0, 1))
     if holy:
         x = dk.mix(x, (np.asarray(s32.choir(130.8, 0.2, 0.6))[:dk.n(0.35)] * 0.4, 0.02, 1))
     return dk.level(dk.punch(x), -14.0 if holy else -14.5)
@@ -838,6 +862,12 @@ def recipes():
         for t in TIERS:
             r["hit_%s_%s" % (kind, t)] = lambda k=kind, t=t: hit(k, t)
         r["cast_%s" % kind] = lambda k=kind: cast(k)
+    for kind in PHYSICAL_HITS:
+        for t in TIERS:
+            for take in range(2, HIT_TAKES[t] + 1):
+                r["hit_%s_%s_%d" % (kind, t, take)] = lambda k=kind, t=t, n=take: hit(k, t, n)
+    for take in range(2, BLOCK_TAKES + 1):
+        r["block_ok_%d" % take] = lambda n=take: block_ok(False, n)
     r["hit_super"] = hit_super
     r["super_start"] = lambda: power_up(False)
     r["ultimate_start"] = lambda: power_up(True)

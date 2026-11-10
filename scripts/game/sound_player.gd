@@ -165,6 +165,8 @@ var unlocked := false
 var _players: Array[AudioStreamPlayer] = []
 var _next_player := 0
 var _last_start := {}
+## Sound -> the take played last (pick_take never repeats it).
+var _last_take := {}
 var _music: AudioStreamPlayer
 var _fading: AudioStreamPlayer
 var _wanted_music := &""
@@ -326,6 +328,17 @@ func _input(event: InputEvent) -> void:
 			play_ambience(bed)
 
 
+## Which take of a sound with `count` takes plays next: any but the `last` one played (0: none yet),
+## chosen by `roll` (a random number).
+static func pick_take(count: int, last: int, roll: int) -> int:
+	if count <= 1:
+		return 1
+	if last < 1 or last > count:
+		return 1 + absi(roll) % count
+	var take := 1 + absi(roll) % (count - 1)
+	return take if take < last else take + 1
+
+
 func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
 	if bank == null or not bank.has(sound) or volume <= 0.01:
 		return
@@ -333,8 +346,14 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
 	if now - _last_start.get(sound, -1000) < REPEAT_MSEC:
 		return
 	_last_start[sound] = now
+	# A sound with several takes plays a different one each time.
+	var takes := bank.takes(sound)
+	var take := 1
+	if takes > 1:
+		take = pick_take(takes, _last_take.get(sound, 0), randi())
+		_last_take[sound] = take
 	var p := _free_player()
-	p.stream = bank.stream(sound)
+	p.stream = bank.stream(SoundBank.take_name(sound, take))
 	p.volume_db = linear_to_db(volume)
 	p.pitch_scale = pitch
 	p.play()
