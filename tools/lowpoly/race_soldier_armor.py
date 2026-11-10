@@ -61,7 +61,7 @@ PALETTES = {
         "grunt": dict(RAG="#6a4a2c", RAG_DARK="#473020", RAG_PATCH="#8a5a34", ROPE_TAN="#a88554"),
         "champion": dict(RUST="#7a3a24", RUST_DARK="#4e2418", SCRAP="#6a6e62", SCRAP_DARK="#454840", LEATHER="#5a3e28",
                          LEATHER_DARK="#3a281c", MAIL="#5c5e58", RIVET="#c4b898", STRAP="#3a281c"),
-        "elite": dict(WAR_IRON="#3a3a34", WAR_IRON_MID="#58584c", WAR_IRON_LIGHT="#8a8a78", WAR_RED="#a8251e"),
+        "elite": dict(WAR_IRON="#4e2c26", WAR_IRON_MID="#74423a", WAR_IRON_LIGHT="#a89280", WAR_RED="#a8251e"),
     },
     "troll": {
         "grunt": dict(RAG="#5a5a40", RAG_DARK="#3a3a2a", RAG_PATCH="#6e7a4a", ROPE_TAN="#8a7a52"),
@@ -299,6 +299,30 @@ def pants_extra(race, rank):
 EXTRAS = {"helm": helm_extra, "chest": chest_extra, "gloves": gloves_extra, "pants": pants_extra}
 
 
+# --- The Elite's open war helm ----------------------------------------------
+
+# Races whose Elite wears no cape (art review 2026-11-10: every Elite was the same caped dark knight).
+NO_CAPE = ("troll", "goblin", "dragonkin")
+
+
+def elite_open_helm():
+    """The Elite's war helm, open over the face so the race shows (art review 2026-11-10: closed, every
+    race's Elite read as a human dark knight): a dome to the brow, a brow band, cheek plates and a crest."""
+    A = _a()
+    m = A.helm_shell(2.4, A.hz(0.6), A.WAR_IRON)
+    rx, ry = A.H.skull_radius(A.hz(0.6), 2.4)
+    m += A.ring_band(A.hz(0.0), A.hz(2.2), rx + 0.7, ry + 0.7, A.WAR_IRON_MID, n=10)
+    for side in (-1, 1):
+        m += box(A.on_skull(side * 84, A.hz(-3.2), 2.4), (2.2, 6.0, 7.5), A.WAR_IRON_MID)
+    m += tube([A.on_skull(0, A.hz(3), 2.8), (0, -1, A.SKULL_TOP + 3.6), A.on_skull(180, A.hz(3), 2.8)], [1.6, 2.2, 1.6], 4,
+              A.WAR_IRON_MID)
+    for k in range(4):
+        z = A.SKULL_TOP + 2.4 - k * 0.1
+        y = -1.0 - 3.6 * (k - 1.5)
+        m += cone((0, y, z + 1.2), (0, y - 0.6, z + 6.0), 1.5, 4, A.WAR_IRON_LIGHT)
+    return m
+
+
 # --- Building the pieces -------------------------------------------------------
 
 def make(race, rank, slot):
@@ -310,9 +334,12 @@ def make(race, rank, slot):
 
     def draw(*args):
         A = _a()
-        base = getattr(A, base_name)
-        saved = {k: getattr(A, k) for k in palette}
-        for k, v in palette.items():
+        base = elite_open_helm if base_name == "elite_warhelm" else getattr(A, base_name)
+        swaps = dict(palette)
+        if rank == "elite" and slot == "chest" and race in NO_CAPE:
+            swaps["cape"] = lambda *_a, **_k: Mesh()
+        saved = {k: getattr(A, k) for k in swaps}
+        for k, v in swaps.items():
             setattr(A, k, v)
         try:
             mesh = base(*args)
