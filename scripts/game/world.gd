@@ -126,6 +126,7 @@ func _ready() -> void:
 		if god_track != &"" and ResourceLoader.exists("res://audio/music/%s.ogg" % god_track):
 			SoundPlayer.music(god_track)
 	view = ArenaView.new()
+	view.zoom = ArenaView.CLOSE_ZOOM
 	view.bindings = bindings
 	view.tips.enabled = true
 	view.tips.start_run()
@@ -137,7 +138,7 @@ func _ready() -> void:
 	view.scroll_vertical = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
-	view.add_child(_overlay)
+	view.add_overlay(_overlay)
 	touch = TouchControls.new()
 	touch.bindings = bindings
 	touch.menu_pressed.connect(_back)
