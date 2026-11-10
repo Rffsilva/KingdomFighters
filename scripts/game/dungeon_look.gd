@@ -17,6 +17,9 @@ extends Resource
 @export var wall_line := Color(0.1, 0.09, 0.11)
 ## `brick` (lines across the face) or `fence` (iron bars with pointed tips).
 @export var wall_style: StringName = &"brick"
+## The scene's light where nothing lights it (SceneLight multiplies the scene by it): the theme's
+## mood, cold in a crypt, red in a forge. White is no darkness.
+@export var ambient := Color(0.5, 0.5, 0.62)
 ## The set dressing (DungeonProp): floor decals, wall art, torches and rugs,
 ## in priority order. See DungeonDressing.
 @export var props: Array[DungeonProp] = []

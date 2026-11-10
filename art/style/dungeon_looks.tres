@@ -277,6 +277,7 @@ wall_face = Color(0.1647, 0.1412, 0.1882, 1.0000)
 wall_top = Color(0.2275, 0.2000, 0.2549, 1.0000)
 wall_line = Color(0.1020, 0.0784, 0.0941, 1.0000)
 wall_style = &"brick"
+ambient = Color(0.5333, 0.5255, 0.6980, 1.0000)
 props = Array[ExtResource("3_prop")]([SubResource("Prop_crypt_0"), SubResource("Prop_crypt_1"), SubResource("Prop_crypt_2"), SubResource("Prop_crypt_3"), SubResource("Prop_crypt_4"), SubResource("Prop_crypt_5"), SubResource("Prop_crypt_6"), SubResource("Prop_crypt_7"), SubResource("Prop_crypt_8"), SubResource("Prop_crypt_9"), SubResource("Prop_crypt_10"), SubResource("Prop_crypt_11"), SubResource("Prop_crypt_12"), SubResource("Prop_crypt_13"), SubResource("Prop_crypt_14"), SubResource("Prop_crypt_15"), SubResource("Prop_crypt_16"), SubResource("Prop_crypt_17"), SubResource("Prop_crypt_18"), SubResource("Prop_crypt_19"), SubResource("Prop_crypt_20"), SubResource("Prop_crypt_21"), SubResource("Prop_crypt_22"), SubResource("Prop_crypt_23"), SubResource("Prop_crypt_24")])
 
 [sub_resource type="Resource" id="Prop_graveyard_0"]
@@ -487,6 +488,7 @@ wall_face = Color(0.1020, 0.1294, 0.1098, 1.0000)
 wall_top = Color(0.1882, 0.2471, 0.1686, 1.0000)
 wall_line = Color(0.3608, 0.3804, 0.4392, 1.0000)
 wall_style = &"fence"
+ambient = Color(0.5176, 0.6431, 0.6824, 1.0000)
 props = Array[ExtResource("3_prop")]([SubResource("Prop_graveyard_0"), SubResource("Prop_graveyard_1"), SubResource("Prop_graveyard_2"), SubResource("Prop_graveyard_3"), SubResource("Prop_graveyard_4"), SubResource("Prop_graveyard_5"), SubResource("Prop_graveyard_6"), SubResource("Prop_graveyard_7"), SubResource("Prop_graveyard_8"), SubResource("Prop_graveyard_9"), SubResource("Prop_graveyard_10"), SubResource("Prop_graveyard_11"), SubResource("Prop_graveyard_12"), SubResource("Prop_graveyard_13"), SubResource("Prop_graveyard_14"), SubResource("Prop_graveyard_15"), SubResource("Prop_graveyard_16"), SubResource("Prop_graveyard_17"), SubResource("Prop_graveyard_18")])
 
 [sub_resource type="Resource" id="Prop_warcamp_0"]
@@ -668,6 +670,7 @@ wall_face = Color(0.2275, 0.1647, 0.1098, 1.0000)
 wall_top = Color(0.4784, 0.3373, 0.2039, 1.0000)
 wall_line = Color(0.7882, 0.6588, 0.4078, 1.0000)
 wall_style = &"fence"
+ambient = Color(0.6824, 0.5804, 0.4784, 1.0000)
 props = Array[ExtResource("3_prop")]([SubResource("Prop_warcamp_0"), SubResource("Prop_warcamp_1"), SubResource("Prop_warcamp_2"), SubResource("Prop_warcamp_3"), SubResource("Prop_warcamp_4"), SubResource("Prop_warcamp_5"), SubResource("Prop_warcamp_6"), SubResource("Prop_warcamp_7"), SubResource("Prop_warcamp_8"), SubResource("Prop_warcamp_9"), SubResource("Prop_warcamp_10"), SubResource("Prop_warcamp_11"), SubResource("Prop_warcamp_12"), SubResource("Prop_warcamp_13"), SubResource("Prop_warcamp_14"), SubResource("Prop_warcamp_15")])
 
 [sub_resource type="Resource" id="Prop_troll_caverns_0"]
@@ -867,6 +870,7 @@ wall_face = Color(0.1451, 0.1647, 0.1882, 1.0000)
 wall_top = Color(0.2353, 0.2902, 0.3216, 1.0000)
 wall_line = Color(0.0863, 0.1020, 0.1176, 1.0000)
 wall_style = &"brick"
+ambient = Color(0.4392, 0.5804, 0.6039, 1.0000)
 props = Array[ExtResource("3_prop")]([SubResource("Prop_troll_caverns_0"), SubResource("Prop_troll_caverns_1"), SubResource("Prop_troll_caverns_2"), SubResource("Prop_troll_caverns_3"), SubResource("Prop_troll_caverns_4"), SubResource("Prop_troll_caverns_5"), SubResource("Prop_troll_caverns_6"), SubResource("Prop_troll_caverns_7"), SubResource("Prop_troll_caverns_8"), SubResource("Prop_troll_caverns_9"), SubResource("Prop_troll_caverns_10"), SubResource("Prop_troll_caverns_11"), SubResource("Prop_troll_caverns_12"), SubResource("Prop_troll_caverns_13"), SubResource("Prop_troll_caverns_14"), SubResource("Prop_troll_caverns_15"), SubResource("Prop_troll_caverns_16"), SubResource("Prop_troll_caverns_17")])
 
 [sub_resource type="Resource" id="Prop_ember_forge_0"]
@@ -1037,6 +1041,7 @@ wall_face = Color(0.1098, 0.0784, 0.0863, 1.0000)
 wall_top = Color(0.2902, 0.2275, 0.2353, 1.0000)
 wall_line = Color(0.0549, 0.0314, 0.0314, 1.0000)
 wall_style = &"brick"
+ambient = Color(0.6510, 0.4235, 0.3843, 1.0000)
 props = Array[ExtResource("3_prop")]([SubResource("Prop_ember_forge_0"), SubResource("Prop_ember_forge_1"), SubResource("Prop_ember_forge_2"), SubResource("Prop_ember_forge_3"), SubResource("Prop_ember_forge_4"), SubResource("Prop_ember_forge_5"), SubResource("Prop_ember_forge_6"), SubResource("Prop_ember_forge_7"), SubResource("Prop_ember_forge_8"), SubResource("Prop_ember_forge_9"), SubResource("Prop_ember_forge_10"), SubResource("Prop_ember_forge_11"), SubResource("Prop_ember_forge_12"), SubResource("Prop_ember_forge_13"), SubResource("Prop_ember_forge_14")])
 
 [sub_resource type="Resource" id="Prop_dragons_roost_0"]
@@ -1251,6 +1256,7 @@ wall_face = Color(0.1647, 0.2039, 0.2118, 1.0000)
 wall_top = Color(0.3529, 0.4157, 0.4078, 1.0000)
 wall_line = Color(0.8784, 0.7059, 0.2510, 0.3333)
 wall_style = &"brick"
+ambient = Color(0.5882, 0.6196, 0.6667, 1.0000)
 props = Array[ExtResource("3_prop")]([SubResource("Prop_dragons_roost_0"), SubResource("Prop_dragons_roost_1"), SubResource("Prop_dragons_roost_2"), SubResource("Prop_dragons_roost_3"), SubResource("Prop_dragons_roost_4"), SubResource("Prop_dragons_roost_5"), SubResource("Prop_dragons_roost_6"), SubResource("Prop_dragons_roost_7"), SubResource("Prop_dragons_roost_8"), SubResource("Prop_dragons_roost_9"), SubResource("Prop_dragons_roost_10"), SubResource("Prop_dragons_roost_11"), SubResource("Prop_dragons_roost_12"), SubResource("Prop_dragons_roost_13"), SubResource("Prop_dragons_roost_14"), SubResource("Prop_dragons_roost_15"), SubResource("Prop_dragons_roost_16"), SubResource("Prop_dragons_roost_17"), SubResource("Prop_dragons_roost_18")])
 
 [resource]
