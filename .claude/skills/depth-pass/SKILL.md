@@ -37,14 +37,16 @@ Ricardo, 2026-11-07: "Environments and NPCs still feel very 2D." The fighters ar
 7. Shoot it with [look-book](../look-book/SKILL.md) before and after and look at the shadows at full size: on a dark floor a shadow needs more strength to read.
 
 ## Where it is applied (2026-11-07, ground height 2026-11-10)
-Ground height: dungeon rooms and wall plinths (`dungeon_painter.gd`), every land's terraces and banks and every god arena's rings (`world_painter.gd`), the Survivor field (`survivors.gd`). Fighters (`ArenaView._draw_fighter`), courtyard NPCs, trees, pines, lamps, banner poles and every `_block` (`courtyard_painter.gd`), Scrapmoor props (`WorldPainter._shadow`, `_box`), goblin folk (`world_alive.gd`), dungeon walls (`DungeonPainter._draw_wall_casts`, darker caps `CAP_DARK`), the plain arena's pillars and braziers (`ArenaView._arena_pillars`, Versus and the Training Room).
+Ground height: dungeon rooms and wall plinths (`dungeon_painter.gd`), every land's terraces and banks and every god arena's rings (`world_painter.gd`), the Survivor field (`survivors.gd`), the plain arena's platform (`ArenaView._draw_floor`), the courtyard's kerbs and yard daises (`courtyard_painter.gd`). Fighters (`ArenaView._draw_fighter`), courtyard NPCs, trees, pines, lamps, banner poles and every `_block` (`courtyard_painter.gd`), Scrapmoor props (`WorldPainter._shadow`, `_box`), goblin folk (`world_alive.gd`), dungeon walls (`DungeonPainter._draw_wall_casts`, darker caps `CAP_DARK`), the plain arena's pillars and braziers (`ArenaView._arena_pillars`, Versus and the Training Room).
 
 ## Ground height: what was learned (2026-11-10)
 - A far or side edge is a soft dark band plus a faint lip, never a hard line: a thin dark line on the ground reads as a crack, a bright rectangle as a selection box.
 - Contours through square paving read as scratches. Paved floors step along the tile grid (`Depth.steps`); only earth and grass follow a contour (`Depth.cell_ledges`).
 - In an arena the ground must fall **away** from the middle (a mound): the party comes from the south, so only then do the risers face the camera. A bowl shows nothing but lips.
 - The floor and ground tiles lean to the camera in the generator (`TILT`), fading out at the tile's border so tiles still meet; a stone's edge must be mitred (`stone_slab`) or the corners show as ticks. Re-rendering keeps the file count and size.
-- Not done: the Versus and Training Room floor (`arena_view.gd`), the courtyard's paved squares (docs/todo.md).
+- A stone by stone edge (the courtyard's squares) gets its kerb stone by stone too: every half side of a stone with turf beyond it is a `Depth.ledge` (`CourtyardPainter._draw_kerbs`), and a path counts as paving so it runs up without a step. A smooth ring under a ragged edge never lines up.
+- What lies on the floor has to know the levels: a rug shrinks to one level and decals keep off the tiles beside a step (`DungeonDressing.fit_to_levels`). Anything new laid flat on a stepped floor needs the same.
+- The plain arena's lane is a platform (`ArenaView.PLATFORM_*`), each gate yard's staging circle a dais of its own slabs (`CourtyardPainter.DAIS_*`). Every floor is done; what is left is Ricardo's look at the heights (docs/todo.md).
 
 ## When Ricardo says something looks flat
 Generalize (his rule): find which cue above is missing, fix it in the shared call, then check every other user of that call and every scene in the look book.

@@ -1059,6 +1059,24 @@ func _draw_over_hud() -> void:
 const FLOOR_LANE_HALF_ROWS := 2
 const FLOOR_LANE_STYLE := &"slab"
 const PILLAR_FOOT_SHADE := Vector2(1.1, 0.45)
+## The fighting platform (ground depth, 2026-11-10, view only): the lane's plates stand a
+## step above the flagstones round them, this many cells in from the arena's sides, with a
+## front face toward the camera. The step's height in screen pixels, how much lighter the
+## raised plates are and how much darker their front face. No platform in an arena narrower
+## than PLATFORM_MIN_CELLS, or with Reduced effects.
+const PLATFORM_INSET := 2
+const PLATFORM_HEIGHT := 14.0
+const PLATFORM_TINT := 0.08
+const PLATFORM_FACE_DARK := 0.22
+const PLATFORM_MIN_CELLS := 8
+
+
+## The fighting platform's cells (columns and rows of the floor's grid) in an arena of `nx`
+## by `ny` cells: an empty rectangle when there is none.
+static func platform_cells(nx: int, ny: int) -> Rect2i:
+	if nx < PLATFORM_MIN_CELLS or ny < FLOOR_LANE_HALF_ROWS * 2 + 3:
+		return Rect2i()
+	return Rect2i(PLATFORM_INSET, ny / 2 - FLOOR_LANE_HALF_ROWS, nx - PLATFORM_INSET * 2, FLOOR_LANE_HALF_ROWS * 2 + 1)
 
 
 func _draw_floor() -> void:
@@ -1085,6 +1103,8 @@ func _draw_floor() -> void:
 	var cy := cell * Y_SCALE
 	var ny := ceili((br.y - tl.y) / cy)
 	var nx := ceili((br.x - tl.x) / cell)
+	var platform := Rect2i() if ViewSettings.reduced_effects_on() else platform_cells(nx, ny)
+	var faces := {}
 	for j in ny:
 		for i in nx:
 			var rect := Rect2(tl + Vector2(i * cell, j * cy), Vector2(cell, cy)).intersection(Rect2(tl, br - tl))
@@ -1095,8 +1115,20 @@ func _draw_floor() -> void:
 			# The duel's lane (round 2, 2026-11-07): the middle rows are big basalt plates, the rest
 			# flagstones, so the floor has a place where fighting happens.
 			var lane := absi(j - ny / 2) <= FLOOR_LANE_HALF_ROWS
+			if platform.has_point(Vector2i(i, j)):
+				base = base.lightened(PLATFORM_TINT)
+				faces[Vector2i(i, j)] = base.darkened(FLOOR_DARKEN + PLATFORM_FACE_DARK)
 			TerrainArt.draw_floor(_floor, rect, i * 7 + j * 3 + (i * j) % 5, base.darkened(FLOOR_DARKEN), part,
 					FLOOR_LANE_STYLE if lane else &"")
+	if platform.has_area():
+		Depth.steps(_floor, STYLE, Rect2i(0, 0, nx, ny), Vector2(cell, cy),
+			func(t: Vector2i) -> Vector2: return tl + Vector2(t.x * cell, t.y * cy),
+			func(t: Vector2i) -> int:
+				if t.x < 0 or t.y < 0 or t.x >= nx or t.y >= ny:
+					return Depth.NO_FLOOR
+				return 1 if platform.has_point(t) else 0,
+			PLATFORM_HEIGHT,
+			func(t: Vector2i) -> Color: return faces.get(t, STYLE.stone_dark))
 	# Light of grace pooling at the center.
 	_floor.draw_set_transform(ARENA_CENTER, 0.0, Vector2(1.0, Y_SCALE))
 	for k in 16:
