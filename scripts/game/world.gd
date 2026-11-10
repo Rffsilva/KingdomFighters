@@ -842,7 +842,8 @@ func _draw_overlay() -> void:
 	_overlay.draw_string(_font, Vector2(1078, 36), map.region.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(1078, 56), "Monsters level %d   Camps %d/%d" % [map.monster_level, runner.cleared_count(), map.camps.size()],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(STYLE.bone, 0.8))
-	_overlay.draw_string(_font, Vector2(24, 36), "Kills %d   Gold %d" % [runner.kills, sim.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
+	# Under the HUD's bars and its gold coin (it sat on the Health bar): the HUD already counts the gold.
+	_overlay.draw_string(_font, Vector2(MAP_AT.x, MAP_AT.y + MAP_SIZE + 20.0), "Kills %d" % runner.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(STYLE.bone, 0.8))
 	touch.interact_name = ""
 	if _prompt != "":
 		_bubble(Vector2(640, 640), "%s: %s" % [bindings.use_names(), _prompt], STYLE.grace)
