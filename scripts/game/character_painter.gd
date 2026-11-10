@@ -264,7 +264,7 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var head_dir: String = DIRECTIONS[posed.head_facing][0]
 	var head_mirror := -1.0 if DIRECTIONS[posed.head_facing][1] else 1.0
 	_draw_head(canvas, head_dir, s.helm, look, head_folder, hip + (neck - hip).rotated(tilt),
-		head_mirror, head_squash, tint, tilt)
+		head_mirror, head_squash, tint, tilt, posed.get("hair_shift", Vector2.ZERO))
 
 	if not kick.is_empty() and not kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
@@ -385,7 +385,7 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 		"head_shift": head_shift, "arms": arms, "order": order, "tilt": tilt, "hip": hip,
 		"body_facing": posmod(facing + roundi(anim.twist / step_45), 8),
 		"head_facing": posmod(facing + roundi(anim.twist * rig.head_twist_follow / step_45), 8),
-		"lunge": anim.lunge, "fall": anim.fall}
+		"lunge": anim.lunge, "fall": anim.fall, "hair_shift": anim.hair}
 
 
 ## Dangling weapons (flails, whips): a chain of points from the end of the
@@ -597,6 +597,9 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	match f.status:
 		FighterState.Status.HITSTUN:
 			lean = rig.lean_hit
+		FighterState.Status.FREE:
+			if walk_ticks > 0:
+				lean = rig.walk_lean
 		FighterState.Status.KO:
 			lean = rig.ko_lean
 		FighterState.Status.BLOCKSTUN:
@@ -613,6 +616,13 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if boss and f.status == FighterState.Status.ACTION:
 		# A boss rears back far in SF and throws its whole weight into AF (on top of its race's numbers).
 		lean *= rig.boss_lean_mult
+	# The attacker bites into a hit that lands: its lean grows through the hit freeze.
+	var biting := active and f.hitstop_ticks > 0
+	if biting:
+		lean *= rig.impact_lean
+	# The way a hit pushed this fighter, on screen (away from the facing when the hit did not push).
+	var pushed := Vector2(f.push_total.x, f.push_total.y * 0.5)
+	pushed = pushed.normalized() if pushed.length_squared() > 0.0 else -along.normalized()
 
 	var twist := _twist_target(f, facing_index, walk_ticks)
 
@@ -627,6 +637,24 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			"aim": hold_now.get("aim", Vector3.ZERO), "carry": carry, "twist": twist}
 	elif st.tick != tick:
 		advanced = true
+		# A new hit: how heavy it is (its hitstun) and a jolt the way it pushed.
+		var stunned := f.stun_ticks if f.status == FighterState.Status.HITSTUN else 0
+		if stunned > int(st.get("stun", 0)):
+			st.weight = clampf(float(stunned) / float(maxi(rig.hit_weight_ticks, 1)), rig.hit_weight_min, rig.hit_weight_max)
+			st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) + pushed * rig.hit_knock * float(st.weight)
+			# Hit from behind, the body pitches forward instead of back.
+			st.hit_side = -1.0 if pushed.dot(along) > 0.0 else 1.0
+		st.stun = stunned
+		st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) * rig.hit_knock_damping - (st.get("knock", Vector2.ZERO) as Vector2) * rig.hit_knock_stiffness
+		st.knock = ((st.get("knock", Vector2.ZERO) as Vector2) + (st.knock_v as Vector2)).limit_length(rig.hit_knock_max)
+		if f.status == FighterState.Status.HITSTUN:
+			lean *= float(st.get("weight", 1.0)) * float(st.get("hit_side", 1.0))
+		# Hair trails the head: it lags behind the fighter's own motion on screen.
+		var here := Vector2(f.pos) / float(CombatSim.UNITS_PER_PX)
+		var moved_px: Vector2 = here - (st.get("at", here) as Vector2)
+		st.at = here
+		var trail := (-Vector2(moved_px.x, moved_px.y * 0.5) * rig.hair_trail).limit_length(rig.hair_trail_max)
+		st.hair = (st.get("hair", Vector2.ZERO) as Vector2).lerp(trail, rig.head_stiffness)
 		var winding := f.status == FighterState.Status.ACTION and p == FighterState.Phase.STARTUP
 		var k := 1.0 if active else (rig.windup_follow if winding else rig.pose_follow) * (rig.boss_windup_follow if boss else 1.0)
 		# Outside SF and AF the pose rides a spring: it overshoots and settles (rig.spring_*).
@@ -696,7 +724,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		squash = rig.ko_squash
 	elif p != -1 and f.action.kind == ActionData.Kind.DODGE:
 		squash = rig.dodge_squash
-	elif active and f.action_tick - f.action.startup < rig.stretch_ticks:
+	elif active and (f.action_tick - f.action.startup < rig.stretch_ticks or biting):
 		squash = Vector2(1.0 - rig.attack_stretch, 1.0 + rig.attack_stretch)
 
 	# A Champion's and an Elite's body is broader than a Grunt's (rig.rank_width), so rank reads from the silhouette.
@@ -773,10 +801,12 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		st.ghosts = ghosts
 	crouch = float(st.dip)
 	head_lean = st.head
+	var knock: Vector2 = st.get("knock", Vector2.ZERO)
 	return {
 		"poses": st.poses,
-		"body": lean_px - Vector2(0, bob * 0.6 - crouch),
-		"head": head_lean - Vector2(0, bob - crouch),
+		"body": lean_px + knock - Vector2(0, bob * 0.6 - crouch),
+		"head": head_lean + knock * rig.hit_knock_head - Vector2(0, bob - crouch),
+		"hair": st.get("hair", Vector2.ZERO) - knock * 0.25,
 		"squash": squash,
 		"wrist": st.get("wrist", wrist),
 		"rest": st.get("rest", resting),
@@ -1066,8 +1096,10 @@ func _draw_part(canvas: CanvasItem, file: String, armor: ArmorData, bottom: Vect
 ## covers it) and the helm. Their outlines go under all of them, so none
 ## crosses the face.
 func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearance, folder: String,
-		bottom: Vector2, mirror: float, squash: Vector2, tint: Color, rotation := 0.0) -> void:
+		bottom: Vector2, mirror: float, squash: Vector2, tint: Color, rotation := 0.0, hair_shift := Vector2.ZERO) -> void:
 	var xf := _part_transform(bottom, mirror, squash, rotation)
+	# Hair trails the head by a few px.
+	var hair_xf := xf.translated(hair_shift)
 	var parts := [["%s/head_%d_%s" % [folder, look.face, dir], rig.head_drop]]
 	if look.markings > 0:
 		parts.append(["%s/mark_%d_%s" % [folder, look.markings, dir], rig.head_drop])
@@ -1078,9 +1110,9 @@ func _draw_head(canvas: CanvasItem, dir: String, helm: ArmorData, look: Appearan
 	if not (helm and helm.art_folder() in rig.hair_hidden_by):
 		parts.append(["%s/hair_%d_%s" % [folder, look.hair, dir], rig.hair_drop])
 	for part in parts:
-		_draw_file(canvas, part[0] + "_ink.png", xf, part[1], tint)
+		_draw_file(canvas, part[0] + "_ink.png", hair_xf if "/hair_" in part[0] else xf, part[1], tint)
 	for part in parts:
-		_draw_layers(canvas, part[0], xf, part[1], tint, false)
+		_draw_layers(canvas, part[0], hair_xf if "/hair_" in part[0] else xf, part[1], tint, false)
 	if helm:
 		_draw_piece(canvas, "%s/%s/head_%s" % [rig.armor_folder, helm.art_folder(), dir], xf, rig.head_drop, tint,
 			helm.gear_level)

@@ -177,6 +177,25 @@ extends Resource
 @export var hit_squash := 0.16
 ## How far the head snaps back in a hit, compared with the usual head lean.
 @export var hit_head_snap := 2.6
+## A hit knocks the upper body the way it was pushed (art pass 2026-11-10, view only): a jolt of
+## `hit_knock` px a tick that a spring pulls back (`hit_knock_stiffness`, `hit_knock_damping`), never
+## past `hit_knock_max` px; the head goes `hit_knock_head` as far. A heavier hit (a longer hitstun,
+## against `hit_weight_ticks`) leans and knocks more, between `hit_weight_min` and `hit_weight_max`.
+@export var hit_knock := 3.2
+@export var hit_knock_stiffness := 0.16
+@export var hit_knock_damping := 0.7
+@export var hit_knock_max := 12.0
+@export var hit_knock_head := 1.7
+@export var hit_weight_ticks := 20
+@export var hit_weight_min := 0.6
+@export var hit_weight_max := 1.8
+## The attacker bites into a hit that lands: through its hit freeze the lean grows by this and the stretch holds.
+@export var impact_lean := 1.4
+## A fighter leans into a walk (px along the facing); stopping, the spring rocks it back.
+@export var walk_lean := 3.0
+## Hair trails the head: it lags this share of the head's speed on screen, at most `hair_trail_max` px.
+@export var hair_trail := 0.6
+@export var hair_trail_max := 3.0
 ## A fighter who is down kneels: squash (wider, shorter) and a lean forward (px).
 @export var ko_squash := Vector2(1.1, 0.72)
 @export var ko_lean := 4.0
@@ -361,6 +380,7 @@ extends Resource
 const BODY_LENGTHS: Array[StringName] = [&"art_scale", &"hip_height", &"neck_height", &"shoulder_height",
 	&"shoulder_half_width", &"arm_length", &"legs_drop", &"body_drop", &"head_drop", &"head_top_height",
 	&"hair_drop", &"walk_bob", &"lean_startup", &"lean_active", &"lean_hit", &"lean_block", &"breathe_amount",
+	&"hit_knock", &"hit_knock_max", &"walk_lean", &"hair_trail_max",
 	&"kick_length", &"kick_width", &"bow_arrow_length", &"bow_arrow_fly", &"two_hand_grip", &"chain_floor", &"ko_lean"]
 
 

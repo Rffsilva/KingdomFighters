@@ -73,5 +73,22 @@ func _initialize() -> void:
 	if RIG.dodge_ghosts < 0 or RIG.dodge_ghosts > 8 or RIG.dodge_ghost_life <= 0 or RIG.dodge_ghost_color.a > 0.6:
 		print("FAIL the dodge afterimages' numbers are out of range")
 		failures += 1
+	# The hit knock: a jolt that a spring pulls back to rest within a second, never past its cap; a heavier
+	# hit weighs more; the walk lean and the hair trail stay small.
+	var knock := 0.0
+	var knock_v := RIG.hit_knock * RIG.hit_weight_max
+	var far := 0.0
+	for k in 60:
+		knock_v = knock_v * RIG.hit_knock_damping - knock * RIG.hit_knock_stiffness
+		knock = clampf(knock + knock_v, -RIG.hit_knock_max, RIG.hit_knock_max)
+		far = maxf(far, absf(knock))
+	if far < 2.0 or far > RIG.hit_knock_max or absf(knock) > 0.2:
+		print("FAIL the hit knock does not jolt and settle (far %.2f, after a second %.2f)" % [far, knock])
+		failures += 1
+	if RIG.hit_weight_min <= 0.0 or RIG.hit_weight_min > 1.0 or RIG.hit_weight_max < 1.0 or RIG.hit_weight_max > 2.5 \
+			or RIG.hit_knock_max > 16.0 or RIG.hit_knock_head < 1.0 or RIG.impact_lean < 1.0 or RIG.impact_lean > 2.0 \
+			or RIG.walk_lean < 0.0 or RIG.walk_lean > 6.0 or RIG.hair_trail < 0.0 or RIG.hair_trail_max > 5.0:
+		print("FAIL the hit and walk animation numbers are out of range")
+		failures += 1
 	print("scene light: ", "ok" if failures == 0 else "%d failures" % failures)
 	quit(1 if failures else 0)
