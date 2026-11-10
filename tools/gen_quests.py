@@ -24,6 +24,7 @@ CHAPTERS = [
     ("tutorials", "Fight tutorials (optional)"),
     ("gem_craft", "Attributes (side questline)"),
     ("gear_evolve", "Evolve your gear (side questline)"),
+    ("open_world", "The Open World (side questline)"),
 ]
 
 M = []  # main chain
@@ -237,6 +238,32 @@ q(S, "gear_evolve", "evolve_worn_7", "Evolve VI: everything at +7",
 q(S, "gear_evolve", "evolve_plus_10", "Evolve VII: a piece at +10",
   "Raise one piece to +10. From +10 a failure can destroy it.", "Jewels of Chaos come from chests.",
   "gear_level", "", 10, 1000, (0, 0, 1))
+
+# --- The Open World (side questline, all alone; counted by world.gd and WorldRun) ---
+q(S, "open_world", "world_1", "The road out: first outing",
+  "Take the south gate and press Go: an outing into the lands, no timer. Interact at the outpost's waypoint brings you home.",
+  "The big gate in the south wall.", "flag", "world_outings", 1, 50, (1, 0, 0))
+q(S, "open_world", "world_2", "Camp chests",
+  "Wake a camp, win, and open its chest with Interact. Open three chests over your outings.",
+  "The south gate.", "flag", "world_chests", 3, 100, (1, 0, 0))
+q(S, "open_world", "world_3", "Camp breaker",
+  "Clear three camps in one outing.",
+  "The south gate.", "flag", "world_camps_cleared", 3, 100)
+q(S, "open_world", "world_4", "Take a bounty",
+  "Finish a job from the bounty board at the outpost.",
+  "The south gate, then the board.", "flag", "world_bounties", 1, 100, (0, 1, 0))
+q(S, "open_world", "world_5", "Light a brazier",
+  "Beat a field boss in its yard. Its brazier burns at the outpost.",
+  "The south gate.", "world_bosses", "", 1, 150, (1, 0, 0))
+q(S, "open_world", "world_6", "Boss hunter",
+  "Beat four field bosses, in any lands.",
+  "The south gate.", "world_bosses", "", 4, 300, (0, 1, 0))
+q(S, "open_world", "world_7", "Break a god",
+  "Light a land's four braziers, open its gate and beat its god. You take its title.",
+  "The south gate.", "world_gods", "", 1, 400, (0, 0, 1))
+q(S, "open_world", "world_8", "Every land's god",
+  "Beat the god of every land: goblins, skeletons, orcs, trolls, demons and dragonkin.",
+  "The south gate. The Timeline Manager rewinds a yard if you want to do it again.", "world_gods", "", 6, 1000, (0, 0, 3))
 
 out = {"chapters": [{"id": c, "name": n} for c, n in CHAPTERS], "quests": M + S}
 path = os.path.join(os.path.dirname(__file__), "..", "data", "quests.json")

@@ -55,6 +55,10 @@
 		{
 			"id": "gear_evolve",
 			"name": "Evolve your gear (side questline)"
+		},
+		{
+			"id": "open_world",
+			"name": "The Open World (side questline)"
 		}
 	],
 	"quests": [
@@ -1211,6 +1215,142 @@
 				0,
 				0,
 				1
+			],
+			"side": true
+		},
+		{
+			"id": "world_1",
+			"chapter": "open_world",
+			"title": "The road out: first outing",
+			"text": "Take the south gate and press Go: an outing into the lands, no timer. Interact at the outpost's waypoint brings you home.",
+			"hint": "The big gate in the south wall.",
+			"goal": "flag",
+			"key": "world_outings",
+			"target": 1,
+			"gold": 50,
+			"jewels": [
+				1,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "world_2",
+			"chapter": "open_world",
+			"title": "Camp chests",
+			"text": "Wake a camp, win, and open its chest with Interact. Open three chests over your outings.",
+			"hint": "The south gate.",
+			"goal": "flag",
+			"key": "world_chests",
+			"target": 3,
+			"gold": 100,
+			"jewels": [
+				1,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "world_3",
+			"chapter": "open_world",
+			"title": "Camp breaker",
+			"text": "Clear three camps in one outing.",
+			"hint": "The south gate.",
+			"goal": "flag",
+			"key": "world_camps_cleared",
+			"target": 3,
+			"gold": 100,
+			"jewels": [
+				0,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "world_4",
+			"chapter": "open_world",
+			"title": "Take a bounty",
+			"text": "Finish a job from the bounty board at the outpost.",
+			"hint": "The south gate, then the board.",
+			"goal": "flag",
+			"key": "world_bounties",
+			"target": 1,
+			"gold": 100,
+			"jewels": [
+				0,
+				1,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "world_5",
+			"chapter": "open_world",
+			"title": "Light a brazier",
+			"text": "Beat a field boss in its yard. Its brazier burns at the outpost.",
+			"hint": "The south gate.",
+			"goal": "world_bosses",
+			"key": "",
+			"target": 1,
+			"gold": 150,
+			"jewels": [
+				1,
+				0,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "world_6",
+			"chapter": "open_world",
+			"title": "Boss hunter",
+			"text": "Beat four field bosses, in any lands.",
+			"hint": "The south gate.",
+			"goal": "world_bosses",
+			"key": "",
+			"target": 4,
+			"gold": 300,
+			"jewels": [
+				0,
+				1,
+				0
+			],
+			"side": true
+		},
+		{
+			"id": "world_7",
+			"chapter": "open_world",
+			"title": "Break a god",
+			"text": "Light a land's four braziers, open its gate and beat its god. You take its title.",
+			"hint": "The south gate.",
+			"goal": "world_gods",
+			"key": "",
+			"target": 1,
+			"gold": 400,
+			"jewels": [
+				0,
+				0,
+				1
+			],
+			"side": true
+		},
+		{
+			"id": "world_8",
+			"chapter": "open_world",
+			"title": "Every land's god",
+			"text": "Beat the god of every land: goblins, skeletons, orcs, trolls, demons and dragonkin.",
+			"hint": "The south gate. The Timeline Manager rewinds a yard if you want to do it again.",
+			"goal": "world_gods",
+			"key": "",
+			"target": 6,
+			"gold": 1000,
+			"jewels": [
+				0,
+				0,
+				3
 			],
 			"side": true
 		}

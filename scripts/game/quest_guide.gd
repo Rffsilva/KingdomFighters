@@ -25,6 +25,8 @@ const GOAL_SPOTS := {
 	"worn_level": &"blacksmith",
 	"worn_gems": &"armory",
 	"worn_full": &"armory",
+	"world_bosses": &"open_world",
+	"world_gods": &"open_world",
 }
 
 ## A "flag" quest counts an event; the event says the stop.
@@ -38,6 +40,10 @@ const FLAG_SPOTS := {
 	"upgrade_failed": &"blacksmith",
 	"upgrades_done": &"blacksmith",
 	"survivors_best_seconds": &"arena",
+	"world_outings": &"open_world",
+	"world_chests": &"open_world",
+	"world_camps_cleared": &"open_world",
+	"world_bounties": &"open_world",
 }
 
 ## What the "Next:" line calls each stop.
@@ -45,6 +51,7 @@ const NAMES := {
 	&"helper": "the Helper",
 	&"weapon_master": "the Weapon Master",
 	&"timeline": "the Timeline Manager",
+	&"open_world": "the Open World gate",
 	&"armory": "the Armory",
 	&"kingdom_bank": "the Kingdom Bank",
 	&"blacksmith": "the Celestial Blacksmith",
