@@ -41,3 +41,8 @@ goblin hunched and skittering, quick breath; skeleton stiff, shivers now and the
 Known open (2026-11-07): troll weapons are huge in rooms (race size 140%, a design number); models of ranks are still the same body at different size (a body pass would go through `race_bodies.py`); the skeleton Grunt shows no bones; rank bodies are wider, not a different model.
 
 Boss bodies (2026-11-07): every boss draws `art/human/<unit id>/` instead of its race's body (`tools/lowpoly/boss_bodies.py`, `troll_boss_bodies.py`; see create-boss). The painter used to look the folder up by the bare unit id, so the troll bosses' bodies never showed; it is now `res://art/human/<unit id>` and a skeleton's folder counts when it has `arm_skin.png` (skeleton art has no `arm.png`).
+
+
+## Ranked soldiers keep their race (art review 2026-11-10)
+
+A soldier's helm never closes over the face: the race's head is how the player knows what it fights. The Elite's helm is `elite_open_helm` in `tools/lowpoly/race_soldier_armor.py`; races in `NO_CAPE` wear no cape so Elites differ in outline, not only in cape color. After changing soldier armor run `python3 tools/gen_lowpoly_art.py <race>_elite ...`, then `godot --headless --path . --import` before shooting (the game reads the imported textures).

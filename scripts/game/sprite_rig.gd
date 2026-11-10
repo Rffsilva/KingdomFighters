@@ -196,6 +196,11 @@ extends Resource
 ## Hair trails the head: it lags this share of the head's speed on screen, at most `hair_trail_max` px.
 @export var hair_trail := 0.6
 @export var hair_trail_max := 3.0
+## Rim light (art review 2026-11-10: dark figures vanished on dark floors): the figure's shape in
+## `rim_color`, drawn behind it and shifted `rim_offset` px toward the scene's light, so a thin bright
+## edge shows on its lit side. Alpha 0 turns it off; off with Reduced effects.
+@export var rim_color := Color(1.0, 0.93, 0.8, 0.5)
+@export var rim_offset := Vector2(-1.7, -1.3)
 ## A fighter who is down kneels: squash (wider, shorter) and a lean forward (px).
 @export var ko_squash := Vector2(1.1, 0.72)
 @export var ko_lean := 4.0

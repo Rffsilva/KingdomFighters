@@ -27,6 +27,7 @@ func _initialize() -> void:
 	if WorldPainter.ARENA_RINGS.size() != WorldPainter.ARENA_STEPS.size():
 		print("FAIL every arena ring needs its step height")
 		failures += 1
+	failures += _platform_and_kerbs()
 	print("test_ground_depth: ", "ok" if failures == 0 else "%d failures" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -133,3 +134,33 @@ func _shelves() -> int:
 		print("FAIL the Survivor field's shelves are lopsided: ", counts)
 		return 1
 	return 0
+
+
+## The plain arena's platform keeps to the lane and off the arena's rim, a small arena has
+## none, and a rug shrinks to one floor level.
+func _platform_and_kerbs() -> int:
+	var failures := 0
+	var CourtyardPainter = load("res://scripts/game/courtyard_painter.gd")
+	var Dressing = load("res://scripts/game/dungeon_dressing.gd")
+	for h in [ArenaView.PLATFORM_HEIGHT, CourtyardPainter.KERB_HEIGHT, CourtyardPainter.DAIS_HEIGHT]:
+		if h < 6.0 or h > 18.0:
+			print("FAIL a platform, kerb or dais is ", h, " px")
+			failures += 1
+	var cells := ArenaView.platform_cells(16, 9)
+	if not cells.has_area() or cells.position.x < 1 or cells.end.x > 15 or cells.position.y < 1 or cells.end.y > 8:
+		print("FAIL the platform ", cells, " must lie inside a 16 by 9 arena's rim")
+		failures += 1
+	if ArenaView.platform_cells(5, 9).has_area() or ArenaView.platform_cells(16, 4).has_area():
+		print("FAIL a small arena has no platform")
+		failures += 1
+	# A room 9 by 7 whose middle (2 tiles in) is raised: a rug 7 by 3 shrinks to the middle.
+	var raised := Rect2i(2, 2, 5, 3)
+	var level_at := func(t: Vector2i) -> int: return 1 if raised.has_point(t) else 0
+	var fitted: Rect2i = Dressing.level_rect(Rect2i(1, 2, 7, 3), level_at)
+	if fitted != Rect2i(2, 2, 5, 3):
+		print("FAIL a rug over a step became ", fitted)
+		failures += 1
+	if Dressing.level_rect(Rect2i(3, 2, 3, 3), level_at) != Rect2i(3, 2, 3, 3):
+		print("FAIL a rug on one level must stay as it is")
+		failures += 1
+	return failures

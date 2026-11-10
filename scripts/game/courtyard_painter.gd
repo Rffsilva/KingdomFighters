@@ -231,7 +231,27 @@ const BLOCK_AO_REACH := 7.0
 
 ## Flagstones over the courtyard, moss between some, the pen's packed earth
 ## and the keep's shadow. Drawn once on the floor's canvas.
+## Kerbs (ground depth, 2026-11-10, view only): the paved squares, the keep's apron and the
+## gate's passage stand a kerb above the turf, stone by stone, with a front face toward the
+## camera; a path runs up onto them without a step. The kerb's height in screen pixels and
+## how much darker its face is than the paving. Each yard's staging circle is a low dais of
+## its own slabs: its half size (courtyard pixels), slab size, height and how much lighter.
+const KERB_HEIGHT := 7.0
+const KERB_FACE_DARK := 0.3
+const KERB_PROBE := 5.0
+const DAIS_HALF := 104.0
+const DAIS_SLAB := 52.0
+const DAIS_HEIGHT := 10.0
+const DAIS_TINT := 0.1
+const DAIS_FACE_DARK := 0.25
+## The paved stones (courtyard pixels) and the smoothed paths, noted while the ground is drawn.
+var _paved: Array[Rect2] = []
+var _path_curves: Array[PackedVector2Array] = []
+
+
 func draw_ground(canvas: CanvasItem) -> void:
+	_paved.clear()
+	_path_curves.clear()
 	var left := layout.bounds.position.x
 	var right := layout.bounds.end.x
 	var top := layout.bounds.position.y
@@ -295,6 +315,8 @@ func _draw_bailey(canvas: CanvasItem, area: Rect2) -> void:
 		_draw_plaza(canvas, Vector2(plaza.x, plaza.y), plaza.z)
 	# The Open World gate's passage is paved up to its portcullis.
 	_draw_stones(canvas, Rect2(layout.open_world_lane()), [style.stone, style.stone_light, style.stone_light.lightened(0.08)])
+	_paved.append(Rect2(layout.open_world_lane()))
+	_draw_kerbs(canvas)
 	# Tufts on the turf (not on the stone).
 	for k in 240:
 		var p := area.position + Vector2(_noise(k * 5 + 7) * area.size.x, _noise(k * 5 + 8) * area.size.y)
@@ -359,14 +381,45 @@ func _draw_plaza(canvas: CanvasItem, center: Vector2, radius: float) -> void:
 				var pick := absi(x * 73856093 ^ y * 19349663) % 7
 				TerrainArt.draw_floor(canvas, Rect2(from, at(Vector2(x + step, y + step)) - from), pick + row,
 					stones[pick % 4])
+				_paved.append(Rect2(x, y, step, step))
 			x += step
-	# A ring of darker kerb stones half sunk at the edge.
-	var ring := PackedVector2Array()
-	for k in 48:
-		var a := TAU * k / 48.0
-		ring.append(at(center + Vector2(cos(a), sin(a)) * _wobble(radius, a, seed)))
-	ring.append(ring[0])
-	canvas.draw_polyline(ring, Color(style.ink, 0.35), 2.0)
+
+
+## Whether `p` (courtyard pixels) is at the paving's height: on a paved stone, under the
+## keep, or on a path (which runs up onto the paving without a step).
+func _at_paving(p: Vector2) -> bool:
+	if p.y < layout.keep_wall.end.y or p.y > layout.bounds.end.y:
+		return true
+	for r in _paved:
+		if r.has_point(p):
+			return true
+	for curve in _path_curves:
+		for i in curve.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(p, curve[i], curve[i + 1]).distance_to(p) < PATH_HALF_WIDTH:
+				return true
+	return false
+
+
+## The kerbs: every half of a paved stone's side with turf beyond it is a ledge
+## (`Depth.ledge`): a front face on the sides toward the camera, a soft shade on the others.
+func _draw_kerbs(canvas: CanvasItem) -> void:
+	var face := style.stone_light.darkened(KERB_FACE_DARK)
+	for r in _paved:
+		var c := [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]
+		for side in 4:
+			var from: Vector2 = c[side]
+			var to: Vector2 = c[(side + 1) % 4]
+			var out := (to - from).normalized().orthogonal()
+			out = out if out.dot((from + to) / 2.0 - r.get_center()) > 0.0 else -out
+			var parts := maxi(1, roundi(from.distance_to(to) / (STONE_SIZE / 2.0)))
+			for k in parts:
+				var a := from.lerp(to, float(k) / parts)
+				var b := from.lerp(to, float(k + 1) / parts)
+				if _at_paving((a + b) / 2.0 + out * KERB_PROBE):
+					continue
+				var sa := at(a)
+				var sb := at(b)
+				Depth.ledge(canvas, style, sa if sa.x <= sb.x else sb, sb if sa.x <= sb.x else sa, out, KERB_HEIGHT, face)
 
 
 ## Flagstones over a courtyard rectangle (the gate's passage).
@@ -405,6 +458,7 @@ func _draw_patch(canvas: CanvasItem, center: Vector2, radius: float, color: Colo
 ## with cobbles laid along it, some missing, the line smoothed into a curve.
 func _draw_path(canvas: CanvasItem, points: PackedVector2Array) -> void:
 	var curve := _smooth(points)
+	_path_curves.append(curve)
 	var screen := PackedVector2Array()
 	for p in curve:
 		screen.append(at(p))
@@ -471,6 +525,7 @@ func _draw_keep_apron(canvas: CanvasItem, area: Rect2) -> void:
 			var from := at(Vector2(x, y))
 			var pick := absi(x * 73856093 ^ y * 19349663) % 11
 			TerrainArt.draw_floor(canvas, Rect2(from, at(Vector2(x + step, y + step)) - from), pick, stones[pick % 3])
+			_paved.append(Rect2(x, y, step, step))
 		x += step
 
 
@@ -482,23 +537,23 @@ func _draw_yard_floor(canvas: CanvasItem, id: StringName, yard: Rect2) -> void:
 	var step := 56.0
 	var cols := int(yard.size.x / step) + 1
 	var rows := int(yard.size.y / step) + 1
+	var tone_of := func(pick: int) -> Color:
+		match id:
+			&"arena":
+				return style.grace_dark.lerp(style.dirt, 0.55 + 0.05 * (pick % 3))
+			&"duel_pit":
+				return style.dirt_dark.lerp(style.void_color, 0.2 + 0.1 * (pick % 3))
+			&"online":
+				return style.keep_light.lerp(Color("a8b4c8"), 0.35 + 0.08 * (pick % 3))
+		return style.keep_dark.lerp(style.void_color, 0.35 + 0.1 * (pick % 3))
 	for row in rows:
 		for col in cols:
 			var tile := Rect2(yard.position + Vector2(col, row) * step, Vector2(step, step)).intersection(yard)
 			var pick := absi(col * 73856093 ^ row * 19349663) % 7
-			var tone: Color
-			match id:
-				&"arena":
-					tone = style.grace_dark.lerp(style.dirt, 0.55 + 0.05 * (pick % 3))
-				&"duel_pit":
-					tone = style.dirt_dark.lerp(style.void_color, 0.2 + 0.1 * (pick % 3))
-				&"online":
-					tone = style.keep_light.lerp(Color("a8b4c8"), 0.35 + 0.08 * (pick % 3))
-				_:
-					tone = style.keep_dark.lerp(style.void_color, 0.35 + 0.1 * (pick % 3))
 			var from := at(tile.position)
-			TerrainArt.draw_floor(canvas, Rect2(from, at(tile.end) - from), pick + col, tone, tile.size / step)
+			TerrainArt.draw_floor(canvas, Rect2(from, at(tile.end) - from), pick + col, tone_of.call(pick), tile.size / step)
 	var center := Vector2(yard.get_center().x, yard.position.y + yard.size.y * 0.62)
+	_draw_dais(canvas, center, tone_of)
 	var ring_color: Color = style.grace_dark
 	match id:
 		&"duel_pit":
@@ -526,6 +581,28 @@ func _draw_yard_floor(canvas: CanvasItem, id: StringName, yard: Rect2) -> void:
 	# The edge of the keep's gate, a worn path to the lectern.
 	var path := Rect2(yard.get_center().x - 34, yard.position.y + 190, 68, yard.size.y - 190)
 	canvas.draw_colored_polygon(_ground_rect(path), Color(style.ink, 0.12))
+
+
+## A yard's staging dais: slabs of the yard's own ground, a little lighter, a step above the
+## floor round them, with a front face of masonry (`Depth.ledge`).
+func _draw_dais(canvas: CanvasItem, center: Vector2, tone_of: Callable) -> void:
+	var dais := Rect2(center - Vector2.ONE * DAIS_HALF, Vector2.ONE * DAIS_HALF * 2.0)
+	var n := int(dais.size.x / DAIS_SLAB)
+	for row in n:
+		for col in n:
+			var from := at(dais.position + Vector2(col, row) * DAIS_SLAB)
+			var pick := absi(col * 19349663 ^ row * 73856093) % 7
+			var tone: Color = tone_of.call(pick)
+			TerrainArt.draw_floor(canvas, Rect2(from, at(dais.position + Vector2(col + 1, row + 1) * DAIS_SLAB) - from),
+				pick + row, tone.lightened(DAIS_TINT))
+	var tl := at(dais.position)
+	var br := at(dais.end)
+	var face: Color = (tone_of.call(1) as Color).lightened(DAIS_TINT).darkened(DAIS_FACE_DARK)
+	TerrainArt.draw_face(canvas, Rect2(tl.x, br.y, br.x - tl.x, DAIS_HEIGHT), int(center.x), face)
+	Depth.ledge(canvas, style, Vector2(tl.x, br.y), br, Vector2.DOWN, DAIS_HEIGHT, face, 1.0, false)
+	Depth.ledge(canvas, style, tl, Vector2(br.x, tl.y), Vector2.UP, DAIS_HEIGHT, face)
+	Depth.ledge(canvas, style, tl, Vector2(tl.x, br.y), Vector2.LEFT, DAIS_HEIGHT, face)
+	Depth.ledge(canvas, style, Vector2(br.x, tl.y), br, Vector2.RIGHT, DAIS_HEIGHT, face)
 
 
 ## The dueling ground: sand, raked in rings, with a circle of grace around
