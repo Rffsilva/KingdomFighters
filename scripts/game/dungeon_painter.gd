@@ -291,6 +291,37 @@ func props() -> Array[Dictionary]:
 	return out
 
 
+## The scene's lights for SceneLight: every torch and lantern of the dressing on screen.
+func light_sources() -> Array:
+	var out := []
+	if dressing == null:
+		return out
+	var screen := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0))
+	for light in dressing.lights:
+		var p: DungeonProp = light.prop
+		var c := at(Vector2(light.pos))
+		var reach := p.light_radius * SceneLight.SOURCE_REACH
+		if screen.grow(reach).has_point(c):
+			out.append({"pos": c, "radius": p.light_radius, "color": Color(p.light, 1.0), "h": light.h})
+	return out
+
+
+## Where no light reaches, for SceneLight: the tops of the walls on screen (the rock between rooms).
+func light_occluders() -> Array:
+	var out := []
+	for w in _walls:
+		var a := at(Vector2(w.position))
+		var c := at(Vector2(w.end))
+		if _on_screen(a - Vector2(0, WALL_HEIGHT), c):
+			out.append(Rect2(a.x, a.y - WALL_HEIGHT, c.x - a.x, c.y - a.y))
+	return out
+
+
+## The scene's light with nothing lit (the theme's, or a cold default).
+func ambient() -> Color:
+	return look.ambient if look else DungeonLook.new().ambient
+
+
 func _on_screen(a: Vector2, b: Vector2) -> bool:
 	return b.x > -MARGIN and a.x < 1280.0 + MARGIN and b.y > -MARGIN - 40.0 and a.y < 720.0 + MARGIN + 40.0
 

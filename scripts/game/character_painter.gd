@@ -162,6 +162,18 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		_ko_xf = Transform2D(Vector2(build.x, 0.0), Vector2(lean * build.y, build.y), feet - Vector2(build.x * feet.x + lean * build.y * feet.y, build.y * feet.y))
 	# Gear at its glow level: the glows of every piece first, behind the whole
 	# figure, so they ring it like an aura.
+	if fall == 0.0 and not ViewSettings.reduced_effects_on():
+		# Afterimages of a dodge, oldest first, each where the body was.
+		var base := _ko_xf
+		for g in _anim_state.get(f.get_instance_id(), {}).get("ghosts", []):
+			var age := float(tick - int(g.tick)) / float(maxi(rig.dodge_ghost_life, 1))
+			if age <= 0.0 or age >= 1.0:
+				continue
+			var d := Vector2(g.pos - f.pos) / float(CombatSim.UNITS_PER_PX)
+			_ko_xf = Transform2D(0.0, Vector2(d.x, d.y * y_scale)) * base
+			var ghost := Color(rig.dodge_ghost_color, rig.dodge_ghost_color.a * (1.0 - age))
+			_draw_figure(canvas, f, posed, look, race_look, ghost, ghost.a)
+		_ko_xf = base
 	if _glows(f):
 		_glow_pass = true
 		_draw_figure(canvas, f, posed, look, race_look, Color(tint, 0.0), tint.a)
@@ -605,6 +617,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var twist := _twist_target(f, facing_index, walk_ticks)
 
 	var carry := 1.0 if _carrying(f) else 0.0
+	var advanced := false
+	var sprung := false
 	# Ease from last tick's state (render-only, kept per fighter).
 	var key := f.get_instance_id()
 	var st: Dictionary = _anim_state.get(key, {})
@@ -612,11 +626,30 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		st = {"tick": tick, "poses": targets.duplicate(), "lean": lean, "wrist": wrist, "rest": resting,
 			"aim": hold_now.get("aim", Vector3.ZERO), "carry": carry, "twist": twist}
 	elif st.tick != tick:
+		advanced = true
 		var winding := f.status == FighterState.Status.ACTION and p == FighterState.Phase.STARTUP
 		var k := 1.0 if active else (rig.windup_follow if winding else rig.pose_follow) * (rig.boss_windup_follow if boss else 1.0)
+		# Outside SF and AF the pose rides a spring: it overshoots and settles (rig.spring_*).
+		sprung = not active and not winding and rig.spring_stiffness > 0.0 and f.status != FighterState.Status.KO
+		var vel: Dictionary = st.get("vel", {})
 		for side in targets:
-			st.poses[side] = _blend(st.poses[side], targets[side], k)
-		st.lean = lerpf(st.lean, lean, k)
+			var before: Vector3 = st.poses[side]
+			if sprung:
+				var v: Vector3 = vel.get(side, Vector3.ZERO) * rig.spring_damping + (targets[side].normalized() - before.normalized()) * rig.spring_stiffness
+				var moved := before.normalized() + v
+				st.poses[side] = moved.normalized() if moved.length_squared() > 0.01 else targets[side]
+				vel[side] = v
+			else:
+				st.poses[side] = _blend(before, targets[side], k)
+				vel[side] = ((st.poses[side] as Vector3).normalized() - before.normalized()).limit_length(rig.spring_max_speed / maxf(rig.spring_carry, 0.01)) * rig.spring_carry
+		st.vel = vel
+		if sprung:
+			st.lean_v = float(st.get("lean_v", 0.0)) * rig.spring_damping + (lean - st.lean) * rig.spring_stiffness * (2.0 if f.status == FighterState.Status.HITSTUN else 1.0)
+			st.lean += st.lean_v
+		else:
+			var lean_before: float = st.lean
+			st.lean = lerpf(st.lean, lean, k)
+			st.lean_v = (st.lean - lean_before) * rig.spring_carry
 		# A move or a hit sets the twist itself (its curve is already smooth);
 		# walking and settling back ease into it.
 		var twist_k := 1.0 if f.status in [FighterState.Status.ACTION, FighterState.Status.HITSTUN] else rig.pose_follow
@@ -717,6 +750,29 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 				side_px.x = (1.0 if tick % 2 == 0 else -1.0) * race_look.rattle
 	lean_px += side_px
 	var head_lean := lean_px * (rig.hit_head_snap if f.status == FighterState.Status.HITSTUN else 1.5)
+	# The dip rides the body's spring (the body pops up out of a wind-up and settles) and the
+	# head trails the body on a softer one. Once a tick; the view may draw a fighter twice.
+	if not st.has("head"):
+		st.head = head_lean
+		st.dip = crouch
+	elif advanced:
+		if rig.spring_stiffness > 0.0 and f.status != FighterState.Status.KO:
+			st.dip_v = float(st.get("dip_v", 0.0)) * rig.spring_damping + (crouch - float(st.dip)) * rig.spring_stiffness * 1.6
+			st.dip = float(st.dip) + float(st.dip_v)
+			st.head_v = (st.get("head_v", Vector2.ZERO) as Vector2) * rig.head_damping + (head_lean - (st.head as Vector2)) * rig.head_stiffness
+			st.head = (st.head as Vector2) + (st.head_v as Vector2)
+		else:
+			st.dip = crouch
+			st.head = head_lean
+		# A dodge leaves afterimages where the body was (rig.dodge_ghosts).
+		var ghosts: Array = st.get("ghosts", [])
+		ghosts = ghosts.filter(func(g): return tick - int(g.tick) < rig.dodge_ghost_life)
+		if p != -1 and p != FighterState.Phase.RECOVERY and f.action.kind == ActionData.Kind.DODGE \
+				and f.action_tick % maxi(rig.dodge_ghost_every, 1) == 0 and ghosts.size() < rig.dodge_ghosts * 2:
+			ghosts.append({"pos": f.pos, "tick": tick})
+		st.ghosts = ghosts
+	crouch = float(st.dip)
+	head_lean = st.head
 	return {
 		"poses": st.poses,
 		"body": lean_px - Vector2(0, bob * 0.6 - crouch),
@@ -733,6 +789,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		"tilt": st.lean * rig.tilt_per_lean * facing.x,
 		"lunge": lunge,
 		"fall": fall,
+		"ghosts": st.get("ghosts", []),
 	}
 
 

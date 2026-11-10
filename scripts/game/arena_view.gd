@@ -371,6 +371,10 @@ var _floor_key := []
 ## the pit). They are drawn by a second view that only draws the HUD, so its
 ## `modulate` can fade them: `hud_only` marks that view.
 var hud_only := false
+## The scene's light (SceneLight), when the scene has one: see light_scene.
+var scene_light: SceneLight
+## A HUD twin of a lit scene draws everything that is not the world (boss bars, combos, tips, the banner).
+var lit_hud := false
 var _hud_twin
 var _hud_fade := 1.0
 const HUD_FADE_ALPHA := 0.25
@@ -426,6 +430,26 @@ func _process(_delta: float) -> void:
 	if _glow:
 		_glow.queue_redraw()
 		_floor_glow.queue_redraw()
+
+
+## Lights the scene (SceneLight): dark at `ambient`, lit by `sources` (the scene's torches), by the
+## players and by every effect; `occluders` are the screen rects no light reaches. The HUD moves to
+## the HUD twin so it stays bright.
+func light_scene(ambient: Color, sources := Callable(), occluders := Callable()) -> void:
+	if hud_only:
+		return
+	if scene_light == null:
+		scene_light = SceneLight.new(self)
+		add_child(scene_light)
+		move_child(scene_light, _glow.get_index())
+	scene_light.ambient = ambient
+	scene_light.sources = sources
+	scene_light.occluders = occluders
+
+
+## Whether the scene is lit now: the HUD is then the twin's.
+func _lit() -> bool:
+	return scene_light != null and scene_light.on()
 
 
 ## The visible screen of a node. A node that has left the tree (a scene is
@@ -860,7 +884,11 @@ func _draw() -> void:
 	if sim == null:
 		return
 	if hud_only:
+		if lit_hud:
+			_draw_boss_bars()
 		_draw_hud()
+		if lit_hud:
+			_draw_over_hud()
 		return
 	if live_floor.is_valid():
 		live_floor.call(self)
@@ -898,15 +926,22 @@ func _draw() -> void:
 	_draw_shards()
 	_draw_bolts()
 	_draw_popups()
-	if show_hud:
+	var lit := _lit() and _hud_twin != null
+	if show_hud and not lit:
 		_draw_boss_bars()
 	if not show_hud:
 		pass
 	elif versus_names.is_empty():
-		if not (plain_hud and _hud_twin):
+		if not ((plain_hud or lit) and _hud_twin):
 			_draw_hud()
 	else:
 		_draw_versus_hud()
+	if not lit:
+		_draw_over_hud()
+
+
+## What lies over the HUD: the combo counters, the hard wave's frame, tips, the legend and the banner.
+func _draw_over_hud() -> void:
 	_draw_combos()
 	_draw_hard_wave()
 	if show_hud:
@@ -3944,7 +3979,8 @@ func _hud_covered() -> bool:
 
 ## Keeps the HUD twin in step and fades it while something is behind the bars.
 func _update_hud_fade() -> void:
-	if not (plain_hud and show_hud and versus_names.is_empty() and sim):
+	var lit := _lit()
+	if not ((plain_hud or lit) and show_hud and versus_names.is_empty() and sim):
 		if _hud_twin:
 			_hud_twin.queue_free()
 			_hud_twin = null
@@ -3956,11 +3992,21 @@ func _update_hud_fade() -> void:
 	_hud_twin.sim = sim
 	_hud_twin.bindings = bindings
 	_hud_twin.hud_fighter = hud_fighter
-	_hud_twin.plain_hud = true
+	_hud_twin.plain_hud = plain_hud
+	_hud_twin.lit_hud = lit
+	if lit:
+		_hud_twin.tips = tips
+		_hud_twin._combos = _combos
+		_hud_twin.hard_wave_ticks = hard_wave_ticks
+		_hud_twin.banner = banner
+		_hud_twin.banner_color = banner_color
+		_hud_twin.god_unit = god_unit
+		_hud_twin.side_bindings = side_bindings
+		_hud_twin.party_names = party_names
 	_hud_twin.show_opponent = show_opponent
 	_hud_twin.show_hud = show_hud
 	_hud_twin.frame_by_frame = frame_by_frame
-	_hud_fade = move_toward(_hud_fade, HUD_FADE_ALPHA if _hud_covered() else 1.0, HUD_FADE_SPEED)
+	_hud_fade = move_toward(_hud_fade, HUD_FADE_ALPHA if plain_hud and _hud_covered() else 1.0, HUD_FADE_SPEED)
 	_hud_twin.modulate.a = _hud_fade
 	_hud_twin.queue_redraw()
 

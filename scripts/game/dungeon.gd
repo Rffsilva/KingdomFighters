@@ -213,6 +213,7 @@ func build() -> void:
 		view.party_names.assign(run.online.seat_names)
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
+	view.light_scene(painter.ambient(), painter.light_sources, painter.light_occluders)
 	_setup_ambience()
 	view.center_on(sim.fighters[me].pos)
 	touch.sim = sim

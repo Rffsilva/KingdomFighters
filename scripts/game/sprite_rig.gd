@@ -198,6 +198,26 @@ extends Resource
 ## How much of the way to the new arm pose and lean is covered each tick
 ## outside AF (1 = snap). AF always snaps, so swings stay crisp.
 @export var pose_follow := 0.45
+## Outside SF and AF the arms, the lean and the dip follow their target on a spring
+## (art slice 2026-11-10): each tick the speed keeps `spring_damping` of itself and
+## gains `spring_stiffness` of the gap, so a swing overshoots its end pose and
+## settles, a heavy weapon bounces as it lands and a hit rocks the body. A strike
+## hands `spring_carry` of its own speed to the spring (at most `spring_max_speed`
+## a tick). Stiffness 0 turns the spring off (the old ease by pose_follow).
+@export var spring_stiffness := 0.2
+@export var spring_damping := 0.72
+@export var spring_carry := 0.3
+@export var spring_max_speed := 0.4
+## The head trails the body on a softer spring of its own, so it lags into a lean
+## and nods as the body stops.
+@export var head_stiffness := 0.16
+@export var head_damping := 0.74
+## A dodge leaves afterimages: how many, one every this many ticks, each fading
+## over `dodge_ghost_life` ticks from `dodge_ghost_color`'s alpha. Off with Reduced effects.
+@export var dodge_ghosts := 4
+@export var dodge_ghost_every := 3
+@export var dodge_ghost_life := 14
+@export var dodge_ghost_color := Color(0.72, 0.84, 1.0, 0.34)
 ## The wind-up (SF) eases faster than other poses, and its pose curve peaks by
 ## this share of SF and then holds, so the telegraph reads early instead of
 ## only arriving as the strike lands (Ricardo 2026-11-07: "the telegraphing of
