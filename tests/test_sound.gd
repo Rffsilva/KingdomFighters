@@ -31,6 +31,7 @@ func _init() -> void:
 		test_combat_levels,
 		test_events_without_a_sound_of_their_own,
 		test_music_tracks_exist,
+		test_fight_stems,
 		test_buses_come_from_the_layout,
 		test_music_starts_without_a_press_off_the_web,
 		test_volumes_start_quiet,
@@ -251,6 +252,42 @@ func test_defense_sounds() -> void:
 	_check(MAP.defense_sound(&"sunward_seal_guard", false) == &"block_holy", "holy block")
 	for look in EffectLooks.DEFENSE_SHAPES:
 		_check(_bank.has("parry_ok_" + look), "parry_ok_%s exists" % look)
+
+
+## Adaptive music: every area track (a dungeon theme's, a land's) has a fight stem exactly as long as it,
+## so the two loop in step; the stem comes in fast and leaves slowly; no boss theme has one (the fight
+## is already written into it).
+func test_fight_stems() -> void:
+	var areas: Array[StringName] = [&"crypt", &"graveyard", &"warcamp", &"scrapmoor", &"troll_caverns", &"ember_forge", &"dragons_roost"]
+	for file in DirAccess.get_files_at("res://data/world/regions"):
+		var region := load("res://data/world/regions/" + file) as WorldRegion
+		if region != null and region.god == null and not region.music in areas:
+			areas.append(region.music)
+	for track in areas:
+		_check(SoundPlayer.has_stem(track), "%s has a fight stem" % track)
+		var base := load("%s%s.ogg" % [SoundPlayer.MUSIC_DIR, track]) as AudioStreamOggVorbis
+		var stem := load("%s%s%s.ogg" % [SoundPlayer.MUSIC_DIR, track, SoundPlayer.FIGHT_SUFFIX]) as AudioStreamOggVorbis
+		if base != null and stem != null:
+			_check(absf(base.get_length() - stem.get_length()) < 0.002, "%s and its stem are the same length (%.3f, %.3f)" % [track, base.get_length(), stem.get_length()])
+	for track in SoundPlayer.TRACKS:
+		if String(track).begins_with("boss"):
+			_check(not SoundPlayer.has_stem(track), "%s has no stem" % track)
+	_check(SoundPlayer.FIGHT_IN < SoundPlayer.FIGHT_OUT, "the stem comes in faster than it leaves")
+	var mix := 0.0
+	for k in 60:
+		mix = SoundPlayer.next_fight_mix(mix, true, 1.0 / 60.0)
+	_check(mix >= 0.999, "a second of fighting brings the stem all the way in (%.2f)" % mix)
+	mix = SoundPlayer.next_fight_mix(mix, false, 1.0)
+	_check(mix > 0.5 and mix < 1.0, "a second of calm only starts to take it out (%.2f)" % mix)
+	# The dip under a boss's wind-up: down fast, never under DIP_DB, back to nothing.
+	var db := 0.0
+	for k in 30:
+		db = SoundPlayer.next_dip(db, true, 1.0 / 60.0)
+	_check(is_equal_approx(db, SoundPlayer.DIP_DB), "the dip reaches its depth (%.1f dB)" % db)
+	for k in 120:
+		db = SoundPlayer.next_dip(db, false, 1.0 / 60.0)
+	_check(is_zero_approx(db), "the dip comes back (%.1f dB)" % db)
+	_check(SoundPlayer.DIP_DB < 0.0 and SoundPlayer.DIP_DB >= -9.0, "the dip is a step back, not a mute")
 
 
 ## Every track the game asks for is a file that loads and is long enough to
