@@ -298,7 +298,7 @@ func _show_cards() -> void:
 			b.icon = StatMarks.icon(StatMarks.KEYS[card.stat])
 			b.add_theme_color_override("font_color", StatMarks.color(StatMarks.KEYS[card.stat]).lerp(Color.WHITE, 0.45))
 		else:
-			b.icon = ItemIcons.menu_texture(&"training" if card.kind == "stat" else &"rank_elite")
+			b.icon = _card_icon(card)
 		b.pressed.connect(pick_card.bind(k))
 		# No press counts for a moment, so a player mashing in the fight
 		# never picks a card by accident (2026-11-03).
@@ -349,6 +349,19 @@ func _unlock_cards() -> void:
 	for child in _cards_row.get_children():
 		if child is Button:
 			child.disabled = false
+
+
+## The picture of a card with no Skill or stat: each kind has its own, so a
+## Magnet is not told from a Second Breath by its words alone.
+func _card_icon(card: Dictionary) -> Texture2D:
+	match card.kind:
+		"magnet":
+			return ItemIcons.gold_texture()
+		"heal":
+			return ItemIcons.potion_texture(PickupState.Kind.HEALTH_POTION)
+		"stat":
+			return ItemIcons.menu_texture(&"training")
+	return ItemIcons.menu_texture(&"rank_elite")
 
 
 func _kind_line(card: Dictionary) -> String:

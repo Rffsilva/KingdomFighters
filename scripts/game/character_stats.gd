@@ -34,7 +34,7 @@ static func rows(p: FighterStats, rules: StatRules, config: SimConfig) -> Array[
 		var names := ["Combo hit 1", "Combo hit 2", "Combo hit 3", "Unique"]
 		for k in damage.size():
 			_add(out, "Damage", names[k], damage[k], Fmt.INT)
-		_add(out, "Damage", "Power (Increase to damage)", rules.power(WeaponReadout.hands(w, partner), p),
+		_add(out, "Damage", "Power", rules.power(WeaponReadout.hands(w, partner), p),
 			Fmt.HUNDREDTH_PERCENT)
 	_add(out, "Vitals", "Health", rules.max_health(p), Fmt.INT)
 	_add(out, "Vitals", "Health regen a second", p.health_regen_milli(rules) + p.armor_gem(GemData.Effect.ADD_HEALTH_REGEN), Fmt.MILLI)

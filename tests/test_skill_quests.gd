@@ -503,7 +503,8 @@ func _test_book() -> void:
 	chest.picked = SkillQuests.visible_themes(c).size()
 	chest._refresh(false)
 	labels = chest.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
-	_check(labels.any(func(s): return s.begins_with("[x] ") or s.begins_with("[  ] ") or s.begins_with("Locked: ")),
+	var switches: Array = chest.find_children("*", "Button", true, false).filter(func(b: Button): return b.toggle_mode)
+	_check(not switches.is_empty() or labels.any(func(s): return s.begins_with("Locked: ")),
 		"the forge page shows the equipped Super's modifiers (%s)" % str(labels.slice(0, 12)))
 	# Reveal rules: the book shows a page only for what the character has met.
 	var page_names := SkillQuests.visible_themes(c).map(func(x): return x.name)
