@@ -20,6 +20,7 @@ Ricardo, 2026-11-07: "Environments and NPCs still feel very 2D." The fighters ar
 | Ambient occlusion | A dark band where a block meets the floor | `Depth.occlusion_floor` / `occlusion_up` |
 | Posts and poles | Lit left half, shaded right half | `Depth.shade_post` |
 | Terrain relief | Slopes facing the light are lighter, the others darker, smoothly across cells | `WorldPainter.hill_light` / `_draw_hill_light` (Scrapmoor), the relief tiles in `tools/lowpoly/terrain.py` |
+| Ground height | The ground is seen at the camera's angle, not from straight above: a drop toward the camera shows a front face (a riser), a drop away from it a lit lip and a soft dark band, either a shadow along the light | `Depth.ledge` / `ledge_line`; tiled floors `Depth.steps`; open land `Depth.cell_ledges` (terraces along a height field's contours, kept per cell); tiles rendered leaning to the camera (`tilted` in `tools/gen_terrain_art.py`) |
 | Clustered dressing | Tufts, stones and junk in clumps, never sprinkled evenly, each with its own shadow | `WorldPainter._draw_clutter` (`CLUTTER`), dungeon dressing near walls |
 | Overlap | Tall things stand in front of fighters at the right y (sorted props), walls turn see-through over a fighter | the area's `props()` (y-sorted by `ArenaView`), `DungeonPainter._hides_a_fighter` |
 | Light sources | Every glow on the floor has a visible source (torch, brazier, lantern) and a warm pool under it | `DungeonDressing.draw_lights`, `ArenaView._draw_pillar_light`, courtyard `_draw_lamp` |
@@ -29,13 +30,21 @@ Ricardo, 2026-11-07: "Environments and NPCs still feel very 2D." The fighters ar
 1. Does it cast a shadow along the one light? Shadows are drawn before the caster, in screen space (no transform set).
 2. Does every face toward the camera have a lit side, a shaded side and a dark foot?
 3. Is the ground under it more than one flat color (relief tiles, hills, patches)?
+3b. Does the ground have height (ground depth, 2026-11-10)? A room's floor sinks or rises in a step (`DungeonPainter._build_levels`), open land is cut into terraces (`WorldPainter._draw_terraces`), higher ground ends in a bank over water and mud (`BANK_HEIGHT`), a god's arena is a mound of rings (`ARENA_RINGS`), a paved field lies in shelves (`survivors.gd` `shelf_at`). All of it is **view only**: the sim's floor is flat and nobody's feet move, so a step stays between 6 and 18 px (`tests/test_ground_depth.gd`), comes from the map alone (never from the frame or a random call) and keeps clear of doors, roads, camps and landmarks.
 4. Is dressing clumped, seeded by something fixed (the cell, the spot), so nothing wiggles?
 5. Does at least one tall thing overlap the fighters somewhere in the scene?
 6. Does every pool of light have its source on screen?
 7. Shoot it with [look-book](../look-book/SKILL.md) before and after and look at the shadows at full size: on a dark floor a shadow needs more strength to read.
 
-## Where it is applied (2026-11-07)
-Fighters (`ArenaView._draw_fighter`), courtyard NPCs, trees, pines, lamps, banner poles and every `_block` (`courtyard_painter.gd`), Scrapmoor props (`WorldPainter._shadow`, `_box`), goblin folk (`world_alive.gd`), dungeon walls (`DungeonPainter._draw_wall_casts`, darker caps `CAP_DARK`), the plain arena's pillars and braziers (`ArenaView._arena_pillars`, Versus and the Training Room).
+## Where it is applied (2026-11-07, ground height 2026-11-10)
+Ground height: dungeon rooms and wall plinths (`dungeon_painter.gd`), every land's terraces and banks and every god arena's rings (`world_painter.gd`), the Survivor field (`survivors.gd`). Fighters (`ArenaView._draw_fighter`), courtyard NPCs, trees, pines, lamps, banner poles and every `_block` (`courtyard_painter.gd`), Scrapmoor props (`WorldPainter._shadow`, `_box`), goblin folk (`world_alive.gd`), dungeon walls (`DungeonPainter._draw_wall_casts`, darker caps `CAP_DARK`), the plain arena's pillars and braziers (`ArenaView._arena_pillars`, Versus and the Training Room).
+
+## Ground height: what was learned (2026-11-10)
+- A far or side edge is a soft dark band plus a faint lip, never a hard line: a thin dark line on the ground reads as a crack, a bright rectangle as a selection box.
+- Contours through square paving read as scratches. Paved floors step along the tile grid (`Depth.steps`); only earth and grass follow a contour (`Depth.cell_ledges`).
+- In an arena the ground must fall **away** from the middle (a mound): the party comes from the south, so only then do the risers face the camera. A bowl shows nothing but lips.
+- The floor and ground tiles lean to the camera in the generator (`TILT`), fading out at the tile's border so tiles still meet; a stone's edge must be mitred (`stone_slab`) or the corners show as ticks. Re-rendering keeps the file count and size.
+- Not done: the Versus and Training Room floor (`arena_view.gd`), the courtyard's paved squares (docs/todo.md).
 
 ## When Ricardo says something looks flat
 Generalize (his rule): find which cue above is missing, fix it in the shared call, then check every other user of that call and every scene in the look book.

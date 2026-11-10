@@ -21,6 +21,13 @@ const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const ChestReveal := preload("res://scripts/game/chest_reveal.gd")
 ## Floor tiles, in pixels, and how much the act's look tints them.
 const TILE := 128
+## The field's shelves (ground depth 2026-11-10, view only): a slow height field over the
+## tiles (`Depth.rolling`), cut at SHELF_LEVELS; each shelf's edge is a low stone step.
+const SHELF_WAVES := [[Vector2(0.55, 0.21), 2.0, 0.4], [Vector2(-0.23, 0.47), 1.7, 1.9], [Vector2(0.9, -0.6), 0.6, 2.6]]
+const SHELF_LEVELS := [-1.2, 1.3]
+const SHELF_HEIGHT := 12.0
+const SHELF_FACE_DARK := 0.25
+const SHELF_TINT := 0.09
 ## Frames a banner stays up, and before Use leaves after the end.
 const BANNER_TICKS := 180
 const LEAVE_DELAY := 60
@@ -598,8 +605,24 @@ func _draw_floor(canvas: CanvasItem) -> void:
 			var top := view.to_screen(Vector2i(x * TILE, y * TILE) * CombatSim.UNITS_PER_PX)
 			var rect := Rect2(top, Vector2(TILE, TILE * ArenaView.Y_SCALE))
 			var base: Color = stones[absi(x * 73856093 ^ y * 19349663) % 3]
+			var shelf := shelf_at(Vector2i(x, y))
+			base = base.lightened(shelf * SHELF_TINT) if shelf > 0 else base.darkened(-shelf * SHELF_TINT)
 			TerrainArt.draw_floor(canvas, rect, x * 7 + y * 3 + (x * y) % 5, base)
+	# Ground depth (2026-11-10): the field is paved in shelves, a stone step along each one's edge.
+	Depth.steps(canvas, STYLE, Rect2i(t0, t1 - t0), Vector2(TILE, TILE * ArenaView.Y_SCALE),
+		func(t: Vector2i) -> Vector2: return view.to_screen(t * TILE * CombatSim.UNITS_PER_PX), shelf_at, SHELF_HEIGHT,
+		func(t: Vector2i) -> Color: return Color(stones[absi(t.x * 73856093 ^ t.y * 19349663) % 3]).darkened(SHELF_FACE_DARK))
 	_draw_shards(canvas)
+
+
+## The shelf a field tile lies on: -1 the low ground, 0, or 1 the high (see SHELF_WAVES).
+static func shelf_at(t: Vector2i) -> int:
+	var h := Depth.rolling(t.x + 0.5, t.y + 0.5, SHELF_WAVES)
+	var level := -1
+	for cut in SHELF_LEVELS:
+		if h > cut:
+			level += 1
+	return level
 
 
 ## Screen pixels to field pixels (the inverse of view.to_screen).

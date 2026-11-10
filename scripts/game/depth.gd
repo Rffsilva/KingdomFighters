@@ -130,3 +130,161 @@ static func shade_post(canvas: CanvasItem, style: ArtStyle, foot: Vector2, width
 	canvas.draw_rect(Rect2(foot.x, foot.y - height, width / 2.0, height), Color(style.ink, style.shade_side * 0.8))
 	canvas.draw_rect(Rect2(foot.x - width / 2.0, foot.y - height, minf(2.0, width / 3.0), height),
 		Color(style.bone, style.lit_side))
+
+
+# --- Ground relief (ground depth 2026-11-10) ---
+# The ground was drawn flat, looked at straight down, while everything on it is
+# seen at 3/4. A change of ground height is drawn the way that camera shows it:
+# a drop toward the camera shows its front face (a riser), a drop away from it
+# only the lit lip of the upper edge, and either throws a shadow on the lower
+# ground when the light comes over it. View only: nothing here moves a fighter.
+
+## The lit lip along the upper edge of a ledge (bone, this alpha) and its width.
+const LEDGE_LIP := 0.42
+const LEDGE_LIP_WIDTH := 1.5
+## How much a riser darkens from its top to its foot, and the dark line at its foot.
+const LEDGE_FOOT_DARK := 0.5
+const LEDGE_FOOT_LINE := 0.55
+## The shadow a ledge throws on the lower ground, over the world's shadow_alpha.
+const LEDGE_CAST := 0.8
+## How far that shadow reaches, in ledge heights along the light.
+const LEDGE_CAST_REACH := 2.2
+## The far side of a ledge: how far the dark band past its lip reaches (in ledge heights) and how dark.
+const LEDGE_FALL := 1.1
+const LEDGE_FALL_DARK := 0.42
+## Below this much of `low` pointing down the screen, the riser faces away and isn't seen.
+const LEDGE_FACING := 0.2
+
+
+## A change of ground height along the screen segment `a` to `b`. `low` is the
+## screen direction (unit) from the edge toward the lower ground, `height` the
+## drop in screen pixels and `face` the riser's color (the ground's, a little
+## darker; with `fill` false the caller has drawn the riser and only its shading is added). Draw it over the ground, before anything standing on it.
+static func ledge(canvas: CanvasItem, style: ArtStyle, a: Vector2, b: Vector2, low: Vector2, height: float,
+		face: Color, strength := 1.0, fill := true) -> void:
+	if height <= 0.0 or a.distance_squared_to(b) < 1.0:
+		return
+	var foot_a := a
+	var foot_b := b
+	var seen := low.y > LEDGE_FACING and absf(b.x - a.x) > 1.0
+	if seen:
+		foot_a = a + Vector2(0, height)
+		foot_b = b + Vector2(0, height)
+	# The shadow on the lower ground: along the one light, and a contact shade under a riser.
+	var light := style.shadow_dir.normalized()
+	var over := low.dot(light)
+	var none := Color(style.ink, 0.0)
+	if over > 0.1:
+		var reach := style.shadow_dir * height * LEDGE_CAST_REACH * over
+		_quad(canvas, foot_a, foot_b, foot_b + reach, foot_a + reach,
+			Color(style.ink, style.shadow_alpha * LEDGE_CAST * strength * face.a), none)
+	if seen:
+		_quad(canvas, foot_a, foot_b, foot_b + Vector2(0, height * 0.8), foot_a + Vector2(0, height * 0.8),
+			Color(style.ink, AO_ALPHA * strength * face.a), none)
+		if fill:
+			_quad(canvas, a, b, foot_b, foot_a, Color(face.lightened(0.06), face.a), Color(face.lerp(style.ink, LEDGE_FOOT_DARK), face.a))
+		else:
+			_quad(canvas, a, b, foot_b, foot_a, none, Color(style.ink, LEDGE_FOOT_DARK * face.a))
+		canvas.draw_line(foot_a, foot_b, Color(style.ink, LEDGE_FOOT_LINE * strength * face.a), 1.5)
+		canvas.draw_line(a, b, Color(style.bone, LEDGE_LIP * strength * face.a), LEDGE_LIP_WIDTH)
+		return
+	# The far or side edge: the ground falls out of sight behind its own lip. A soft
+	# dark band past the edge (never a hard line, which reads as a crack), and the lip
+	# lit where it faces the light.
+	var fall := low * height * LEDGE_FALL
+	_quad(canvas, a, b, b + fall, a + fall, Color(style.ink, LEDGE_FALL_DARK * strength * face.a), none)
+	canvas.draw_line(a, b, Color(style.bone, LEDGE_LIP * (0.3 + 0.7 * maxf(-over, 0.0)) * strength * face.a), LEDGE_LIP_WIDTH)
+
+
+## A four-cornered polygon shaded from `from` (its first two corners) to `to`.
+static func _quad(canvas: CanvasItem, p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, from: Color, to: Color) -> void:
+	# Every quad here is a parallelogram: one with no area can't be triangulated.
+	if absf((p1 - p0).cross(p3 - p0)) < 1.0:
+		return
+	canvas.draw_polygon(PackedVector2Array([p0, p1, p2, p3]), PackedColorArray([from, from, to, to]))
+
+
+## A ledge along a bent line of screen points (a contour, a bank, a ring's
+## arc), all of it dropping toward `low`.
+static func ledge_line(canvas: CanvasItem, style: ArtStyle, pts: PackedVector2Array, low: Vector2, height: float,
+		face: Color, strength := 1.0, fill := true) -> void:
+	for k in pts.size() - 1:
+		ledge(canvas, style, pts[k], pts[k + 1], low, height, face, strength, fill)
+
+
+## A smooth height field of long crossing waves at (x, y): each wave is
+## [direction and frequency (Vector2), height, phase].
+static func rolling(x: float, y: float, waves: Array) -> float:
+	var h := 0.0
+	for w in waves:
+		var k: Vector2 = w[0]
+		h += sin(k.dot(Vector2(x, y)) + float(w[2])) * float(w[1])
+	return h
+
+
+## Terraces: a height field cut into shelves at `levels`, a ledge along each
+## shelf's edge. This finds the ledges through one cell (x, y) of `cell` world
+## pixels: the contour of each level (marching squares over the corners'
+## `height_at(x, y)`), its crossings nudged by a fixed `wobble` per cell edge, so
+## the line wanders the same way seen from either cell. Returns the pieces as
+## [from, to (world pixels), low (the screen direction the ground drops in)],
+## the same every time: a painter keeps them per cell and draws them with
+## `ledge`. `y_scale` is the camera's squash.
+static func cell_ledges(x: int, y: int, cell: float, height_at: Callable, levels: Array, wobble := 0.3,
+		y_scale := 0.8) -> Array:
+	var out := []
+	var h := [height_at.call(x, y), height_at.call(x + 1, y), height_at.call(x + 1, y + 1), height_at.call(x, y + 1)]
+	for li in levels.size():
+		var level: float = levels[li]
+		var cross := PackedVector2Array()
+		# The cell's four edges as corner pairs (top, right, bottom, left) and where each starts, along x (0) or y (1).
+		for e in [[0, 1, Vector3i(0, 0, 0)], [1, 2, Vector3i(1, 0, 1)], [3, 2, Vector3i(0, 1, 0)], [0, 3, Vector3i(0, 0, 1)]]:
+			var ha: float = h[e[0]]
+			var hb: float = h[e[1]]
+			if (ha > level) == (hb > level):
+				continue
+			var id: Vector3i = e[2] + Vector3i(x, y, 0)
+			var seed := id.x * 131 + id.y * 71 + id.z * 7 + li * 3
+			var t := (level - ha) / (hb - ha) + (fposmod(sin(float(seed) * 12.9898) * 43758.5453, 1.0) - 0.5) * wobble
+			t = clampf(t, 0.08, 0.92)
+			cross.append((Vector2(id.x, id.y) + (Vector2(t, 0) if id.z == 0 else Vector2(0, t))) * cell)
+		var down := Vector2(h[0] + h[3] - h[1] - h[2], (h[0] + h[1] - h[2] - h[3]) * y_scale)
+		if cross.size() < 2 or down.length_squared() < 0.0001:
+			continue
+		for k in range(0, cross.size() - 1, 2):
+			out.append([cross[k], cross[k + 1], down.normalized()])
+	return out
+
+
+## A level for `steps` that means "no floor here": no step is drawn against it.
+const NO_FLOOR := -99
+
+
+## Steps between the tiles of a paved floor whose tiles stand at whole levels:
+## for each tile of `seen`, its far and left edges where the neighbor's level
+## differs (the other two edges are a neighbor's). `corner(tile)` is the tile's
+## top left on screen, `size` a tile's size there, `level_at(tile)` its level
+## (NO_FLOOR off the floor), `drop` a level's height in screen pixels and
+## `face_at(tile)` the color of the riser under that tile's edge. With `masonry`
+## a riser is drawn in the wall's stone courses.
+static func steps(canvas: CanvasItem, style: ArtStyle, seen: Rect2i, size: Vector2, corner: Callable, level_at: Callable,
+		drop: float, face_at: Callable, masonry := true) -> void:
+	for y in range(seen.position.y, seen.end.y):
+		for x in range(seen.position.x, seen.end.x):
+			var t := Vector2i(x, y)
+			var here: int = level_at.call(t)
+			if here == NO_FLOOR:
+				continue
+			for side in [Vector2i(0, -1), Vector2i(-1, 0)]:
+				var there: int = level_at.call(t + side)
+				if there == NO_FLOOR or there == here:
+					continue
+				var top: Vector2 = corner.call(t)
+				var b := top + (Vector2(size.x, 0) if side.y != 0 else Vector2(0, size.y))
+				# From the edge toward the lower tile: this one when the neighbor is higher.
+				var low := -Vector2(side) if there > here else Vector2(side)
+				var face: Color = face_at.call(t + side if there > here else t)
+				var fall := drop * absi(there - here)
+				if masonry and low.y > 0.0:
+					TerrainArt.draw_face(canvas, Rect2(top, Vector2(size.x, fall)), x + y, face)
+				ledge(canvas, style, top, b, low, fall, face, 1.0, not (masonry and low.y > 0.0))
