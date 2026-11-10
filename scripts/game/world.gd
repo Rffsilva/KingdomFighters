@@ -421,6 +421,9 @@ func _boss_beaten(id: StringName) -> void:
 	if runner.hoard_gate_open():
 		SoundPlayer.sfx(&"gate_open")
 		_say("%s falls. The fourth brazier burns: the %s stands open." % [_boss_name(id), map.region.gate_name])
+		var rewind_tip := Tips.take(&"world_rewind")
+		if rewind_tip != "":
+			_say(rewind_tip)
 	else:
 		_say("%s falls. Its brazier burns at the outpost. %d of %d lit." % [_boss_name(id), runner.braziers_lit(), map.region.boss_camps.size()])
 
@@ -567,7 +570,7 @@ func _boss_name(id: StringName) -> String:
 
 
 ## The Crypt's mouth: the outing is banked as if you left, and the first open floor of the Crypt starts for this
-## character at the outing's monster level (the dungeon's own exit goes to the courtyard).
+## character at the outing's monster level (the dungeon's exit leads back out to the land, a new outing).
 func _enter_crypt() -> void:
 	var floor_number := _crypt_floor()
 	if floor_number <= 0:
@@ -577,6 +580,7 @@ func _enter_crypt() -> void:
 	var theme: DungeonTheme = DungeonRun.THEMES[_dungeon_index()]
 	var members: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
 	var dungeon := DungeonRun.new(theme, theme.level_of_floor(floor_number), DungeonRun.random_seed(), members, map.monster_level)
+	dungeon.return_zone = map.region
 	finish("crypt", false)
 	get_tree().paused = false
 	DungeonRun.current = dungeon

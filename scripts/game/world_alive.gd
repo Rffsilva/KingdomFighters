@@ -34,6 +34,11 @@ var _rng: DungeonRng
 ## The hour (0 dawn .. 1 night) the outing starts at; it drifts a little.
 var dusk_base := 0.4
 var rainy := false
+## The night: the hour rises by this much a frame (about 15 minutes from dusk to night), the dark starts at
+## NIGHT_FROM and is at most NIGHT_MAX of a near black blue.
+const NIGHT_PER_FRAME := 0.0000125
+const NIGHT_FROM := 0.55
+const NIGHT_MAX := 0.42
 
 
 func _init(world: WorldMap, reduced_effects := false) -> void:
@@ -509,9 +514,14 @@ func _idle_glyph(canvas: CanvasItem, p: RefCounted, purpose: StringName, at: Vec
 
 ## Fireflies at dusk near the player, rain in a rainy seed, and the dusk's warm tint.
 func _weather(canvas: CanvasItem, p: RefCounted) -> void:
-	var hour := dusk_base + 0.12 * sin(frame * 0.0008)
+	var hour := minf(dusk_base + 0.12 * sin(frame * 0.0008) + float(frame) * NIGHT_PER_FRAME, 1.0)
 	var glow := clampf((hour - 0.3) * 2.0, 0.0, 1.0)
 	canvas.draw_rect(Rect2(-20, -20, 1320, 760), Color(p.c(&"dusk"), 0.05 + 0.1 * hour))
+	if not map.arena:
+		# A real night: the longer the outing, the darker, but never so dark that a fight cannot be read.
+		var dark := clampf((hour - NIGHT_FROM) / (1.0 - NIGHT_FROM), 0.0, 1.0) * NIGHT_MAX
+		if dark > 0.01:
+			canvas.draw_rect(Rect2(-20, -20, 1320, 760), Color(0.02, 0.03, 0.1, dark))
 	if glow > 0.05:
 		for i in 14:
 			var base := Vector2(fmod(i * 197.0, 1280.0), fmod(i * 331.0, 620.0) + 60.0)
