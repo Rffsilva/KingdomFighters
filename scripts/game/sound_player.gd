@@ -95,6 +95,20 @@ const TRACKS := {
 	&"boss_dragonkin_ember": "Skarn the Ember Drake (Dragon's Roost)",
 	&"boss_dragonkin_frost": "Nyssara the Frost Wyrm (Dragon's Roost)",
 }
+## Adaptive music (2026-11-10): an area track with a fight stem (`<track>_fight.ogg`, exactly as long as
+## the track: only its war drums and driving bass, tools/audio/music_lib.py `stems`) plays calm, with the
+## stem silent under it in step; while a fight is on (`fighting`, told by the view each step blows land
+## or a monster swings near the player) the stem comes in over FIGHT_IN seconds, and FIGHT_HOLD seconds
+## after the last sign of the fight it leaves over FIGHT_OUT.
+const FIGHT_SUFFIX := "_fight"
+const FIGHT_IN := 0.7
+const FIGHT_OUT := 5.0
+const FIGHT_HOLD := 6.0
+## The dip: under a boss's long wind-up the music and the ambience step back by DIP_DB (down over DIP_IN
+## seconds, back over DIP_OUT once the blow is out), so the blow lands in a pocket of quiet.
+const DIP_DB := -6.0
+const DIP_IN := 0.12
+const DIP_OUT := 0.7
 const AMBIENCE_DIR := "res://audio/ambience/"
 ## The ambience beds (files in audio/ambience/, 24 second loops): one per place.
 const BEDS: Array[StringName] = [&"courtyard", &"crypt", &"graveyard", &"warcamp", &"troll_caverns", &"ember_forge",
@@ -154,6 +168,15 @@ var _last_start := {}
 var _music: AudioStreamPlayer
 var _fading: AudioStreamPlayer
 var _wanted_music := &""
+## The fight stem of the track playing (silent when it has none) and the one fading out with the old track.
+var _stem: AudioStreamPlayer
+var _stem_fading: AudioStreamPlayer
+## How much of the stem sounds now (0 calm .. 1 fight), and when the fight was last seen (msec).
+var fight_mix := 0.0
+var _fight_seen := -1000000
+## The dip now (dB, 0 none) and when it ends (msec).
+var dip_db := 0.0
+var _dip_until := 0
 var _tween: Tween
 var _bed: AudioStreamPlayer
 var _bed_fading: AudioStreamPlayer
@@ -174,6 +197,8 @@ func _ready() -> void:
 		_players.append(p)
 	_music = _music_player()
 	_fading = _music_player()
+	_stem = _music_player()
+	_stem_fading = _music_player()
 	_bed = _bed_player()
 	_bed_fading = _bed_player()
 	_load_settings()
@@ -214,6 +239,48 @@ static func coin(streak := 0) -> void:
 static func boss_track(unit_id: StringName) -> StringName:
 	var track := StringName("boss_" + String(unit_id))
 	return track if track in TRACKS else &"boss"
+
+
+## A fight is on right now (the view calls it every step it sees one): the track's fight stem comes in.
+static func fighting() -> void:
+	var p := instance()
+	if p:
+		p._fight_seen = Time.get_ticks_msec()
+
+
+## The music steps back for `seconds` (a boss winds up a heavy blow).
+static func dip(seconds: float) -> void:
+	var p := instance()
+	if p:
+		p._dip_until = maxi(p._dip_until, Time.get_ticks_msec() + int(seconds * 1000.0))
+
+
+## The dip after `delta` seconds, moving toward DIP_DB while it is `on` and back to 0 after.
+static func next_dip(db: float, on: bool, delta: float) -> float:
+	return clampf(db + DIP_DB * delta / (DIP_IN if on else -DIP_OUT), DIP_DB, 0.0)
+
+
+## Whether a track has a fight stem.
+static func has_stem(track: StringName) -> bool:
+	return ResourceLoader.exists(MUSIC_DIR + String(track) + FIGHT_SUFFIX + ".ogg")
+
+
+## The stem's share after `delta` seconds: up fast while the fight is on, down slowly once it is over.
+static func next_fight_mix(mix: float, on: bool, delta: float) -> float:
+	return clampf(mix + delta / (FIGHT_IN if on else -FIGHT_OUT), 0.0, 1.0)
+
+
+func _process(delta: float) -> void:
+	var dipped := next_dip(dip_db, Time.get_ticks_msec() < _dip_until, delta)
+	if dipped != dip_db:
+		dip_db = dipped
+		_apply_volumes()
+	if _stem == null or not _stem.playing:
+		fight_mix = 0.0
+		return
+	var on := Time.get_ticks_msec() - _fight_seen < int(FIGHT_HOLD * 1000.0)
+	fight_mix = next_fight_mix(fight_mix, on, delta)
+	_stem.volume_db = linear_to_db(maxf(fight_mix, 0.001))
 
 
 static func music(track: StringName) -> void:
@@ -303,12 +370,29 @@ func play_music(track: StringName, fade := 0.5) -> void:
 	_fading = old
 	_music.stream = stream
 	_music.volume_db = -60.0
+	# The fight stem starts with its track, silent, so the two stay in step; the old track's stem leaves with it.
+	var old_stem := _stem
+	_stem = _stem_fading
+	_stem_fading = old_stem
+	_stem.stop()
+	fight_mix = 0.0
+	var stem := load(path.trim_suffix(".ogg") + FIGHT_SUFFIX + ".ogg") as AudioStreamOggVorbis if has_stem(track) else null
+	if stem != null:
+		stem.loop = true
+		_stem.stream = stem
+		_stem.volume_db = -60.0
 	_music.play()
+	if stem != null:
+		_stem.play()
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(_music, "volume_db", 0.0, fade)
+	if _stem_fading.playing:
+		_tween.tween_property(_stem_fading, "volume_db", -60.0, minf(fade, 1.0))
 	if _fading.playing:
 		_tween.tween_property(_fading, "volume_db", -60.0, fade)
-		_tween.chain().tween_callback(_fading.stop)
+	_tween.chain().tween_callback(func():
+		_fading.stop()
+		_stem_fading.stop())
 
 
 ## An ambience bed under the music; asking for the one already playing does nothing.
@@ -369,12 +453,16 @@ func stop_music(fade := 0.5) -> void:
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_parallel(true)
-	for p in [_music, _fading]:
+	# The stem goes quiet through its own fade (_process would fight a tween on its volume).
+	_fight_seen = -1000000
+	for p in [_music, _fading, _stem_fading]:
 		if p.playing:
 			_tween.tween_property(p, "volume_db", -60.0, fade)
 	_tween.chain().tween_callback(func():
 		_music.stop()
-		_fading.stop())
+		_fading.stop()
+		_stem.stop()
+		_stem_fading.stop())
 
 
 ## Lowers the music for `seconds` (a jingle plays over it).
@@ -415,9 +503,9 @@ func set_ambience_volume(v: float) -> void:
 
 func _apply_volumes() -> void:
 	_set_bus(MASTER_BUS, master_volume, 0.0)
-	_set_bus(MUSIC_BUS, music_volume, MUSIC_TRIM_DB)
+	_set_bus(MUSIC_BUS, music_volume, MUSIC_TRIM_DB + dip_db)
 	_set_bus(SFX_BUS, sfx_volume, 0.0)
-	_set_bus(AMBIENCE_BUS, ambience_volume, AMBIENCE_TRIM_DB)
+	_set_bus(AMBIENCE_BUS, ambience_volume, AMBIENCE_TRIM_DB + dip_db)
 
 
 ## The bus level in dB for a slider value (0..1) and a trim.

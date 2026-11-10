@@ -119,12 +119,12 @@ def measure_lufs(wav_path):
     return float(tail.split("I:")[1].split("LUFS")[0])
 
 
-def match_loudness(samples, wav_path, rate):
-    """Scales the track until it measures TARGET_LUFS (a soft limiter after
+def match_loudness(samples, wav_path, rate, target=TARGET_LUFS):
+    """Scales the track until it measures `target` LUFS (a soft limiter after
     the gain bends it a little, so it takes a second pass)."""
     for _ in range(3):
         write_wav(wav_path, samples, rate)
-        delta = TARGET_LUFS - measure_lufs(wav_path)
+        delta = target - measure_lufs(wav_path)
         if abs(delta) < 0.15:
             break
         samples = np.tanh(np.arctanh(np.clip(samples, -0.999, 0.999)) * 10 ** (delta / 20.0))
@@ -155,16 +155,20 @@ def render_music(only=None):
     import music_lib
     synth.SR = music_lib.MUSIC_SR
     os.makedirs(MUSIC_DIR, exist_ok=True)
-    for name, track in music_lib.TRACKS.items():
+    # The area tracks' fight stems (music_lib.stems) render after the tracks, quieter than them.
+    stems = music_lib.stems()
+    for name, track in list(music_lib.TRACKS.items()) + list(stems.items()):
         if only and name not in only:
             continue
         samples = music_lib.render(track)
         wav_path = os.path.join(MUSIC_DIR, name + ".wav")
         ogg_path = os.path.join(MUSIC_DIR, name + ".ogg")
-        samples = match_loudness(samples, wav_path, music_lib.MUSIC_SR)
+        samples = match_loudness(samples, wav_path, music_lib.MUSIC_SR,
+                                 music_lib.STEM_LUFS if name in stems else TARGET_LUFS)
         write_wav(wav_path, samples, music_lib.MUSIC_SR)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "2", "-c:a", "libvorbis",
-                        "-q:a", str(OGG_QUALITY), ogg_path], check=True)
+        # A stem is bass and drums, which sit in the middle anyway: mono halves its size.
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1" if name in stems else "2",
+                        "-c:a", "libvorbis", "-q:a", str(OGG_QUALITY), ogg_path], check=True)
         os.remove(wav_path)
         print("  %-10s %5.1f s  %4d KB" % (name, len(samples) / music_lib.MUSIC_SR, os.path.getsize(ogg_path) // 1024))
 

@@ -2596,3 +2596,30 @@ def _build():
 
 
 TRACKS = _fights(_build())
+
+
+## Adaptive music (2026-11-10, pipeline review): an area's track plays calm, and its **fight stem**
+## (`<track>_fight.ogg`: only the fight layer above, the ostinato bass, the spiccato, the war drums and
+## the risers, written against that track's own bars) plays under it in step, silent until a fight
+## breaks out (SoundPlayer.fighting). The stem is exactly as long as its track, so both loop together.
+STEM_AREAS = ("crypt", "graveyard", "warcamp", "scrapmoor", "troll_caverns", "ember_forge", "dragons_roost")
+STEM_STYLE = {"warcamp": "stomp", "troll_caverns": "stomp", "scrapmoor": "gallop", "dragons_roost": "pound"}
+STEM_SUFFIX = "_fight"
+## A stem's loudness under its track (LUFS; the tracks sit at gen_audio's TARGET_LUFS).
+STEM_LUFS = -17.5
+
+
+def fight_stem(name):
+    """The fight stem of the area track `name`: a Track holding only the fight layer."""
+    import copy
+    t = copy.deepcopy(TRACKS[name])
+    channels, drums = len(t.channels), len(t.drums)
+    fight(t, STEM_STYLE.get(name, "drive"))
+    t.channels = t.channels[channels:]
+    t.drums = t.drums[drums:]
+    t.name = name + STEM_SUFFIX
+    return t
+
+
+def stems():
+    return {name + STEM_SUFFIX: fight_stem(name) for name in STEM_AREAS}

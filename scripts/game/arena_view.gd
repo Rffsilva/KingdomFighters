@@ -876,8 +876,34 @@ func _play_sounds(events: Array[Dictionary]) -> void:
 	if not play_sounds or sim == null or not is_inside_tree():
 		return
 	_sound_director.local_fighters = local_fighters
+	if _fight_on(events):
+		SoundPlayer.fighting()
 	for cue in _sound_director.cues(sim, events):
+		# A long wind-up (a boss's heavy blow): the music steps back until it lands.
+		if cue.sound in DIP_WINDUPS:
+			SoundPlayer.dip(SoundDirector.WINDUP_LENGTHS[cue.sound] / 60.0)
 		SoundPlayer.sfx(cue.sound, cue.volume * _hearing(cue.pos), cue.pitch)
+
+
+## Whether a fight is on this step, for the music (SoundPlayer.fighting): a blow landed, was blocked or
+## parried, or a soldier or boss within FIGHT_NEAR pixels of a player you play is attacking.
+const DIP_WINDUPS: Array[StringName] = [&"windup_m", &"windup_l"]
+const FIGHT_NEAR := 640
+const FIGHT_EVENTS := ["hit", "block", "parry", "deflect", "evade"]
+
+
+func _fight_on(events: Array[Dictionary]) -> bool:
+	for e in events:
+		if e.get("type", "") in FIGHT_EVENTS:
+			return true
+	var near := FIGHT_NEAR * CombatSim.UNITS_PER_PX
+	for f in sim.fighters:
+		if f.stats.unit == null or f.status != FighterState.Status.ACTION:
+			continue
+		for i in local_fighters:
+			if i < sim.fighters.size() and absi(f.pos.x - sim.fighters[i].pos.x) + absi(f.pos.y - sim.fighters[i].pos.y) < near:
+				return true
+	return false
 
 
 ## 1 on screen, fading to 0 over HEARING_FADE pixels beyond its edge.

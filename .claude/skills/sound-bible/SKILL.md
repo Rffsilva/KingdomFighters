@@ -21,7 +21,7 @@ Volume (same day): players got a jump scare from the music on the first menu pre
 - **The sim stays silent.** Sound is view side (`SoundDirector` reads the step's events), so rollback, replays and Online stay deterministic. A sound may never change frame data or timing.
 - **Data driven**: sounds are picked by category (`SoundMap` from element, shape, poise), never listed per Skill or weapon. A new element, shape or race gets its sounds in the library and `tests/test_sound.gd` keeps it so.
 - **Readable first**: a sound tells the player something (a hit landed, a guard broke, a boss is winding up, a Perfect parry). Danger cues (wind ups, boss moves, low Health) win the mix over decoration.
-- **Works in the web build and on small speakers**: buses live in `default_bus_layout.tres` (runtime buses are silent in the browser); the weight must be heard on a laptop or phone (see the body band rule).
+- **Works in the web build and on small speakers**: buses live in `default_bus_layout.tres` (runtime buses are silent in the browser); the weight must be heard on a laptop or phone (see the body band rule). **No bus effects at run time** (reverb, limiter, filters): the web build plays samples, which the engine's bus effects do not process, so they would be heard on desktop only. Use volumes (player and bus) at run time and bake space into the sounds.
 
 ## Where the sound is set (change the lever, not 200 sounds)
 | Lever | File | Reaches |
@@ -55,6 +55,7 @@ Volume (same day): players got a jump scare from the music on the first menu pre
 3. **Tempo**: exploration 60 to 100 bpm; fights 100 to 140 with heavy, sparse percussion (war drums, taiko, timpani, low toms). No house grooves, breakbeats, slap bass or four on the floor.
 4. **Space and dread**: drones, pedal tones, dissonance (minor seconds, tritones), silence. A long loop: at least 2.5 minutes with sections (A, B, a breakdown), so a 20 minute run does not hear the same 40 seconds 30 times. The open world may leave gaps of ambience between plays.
 5. **Loudness**: every track at the same target (`TARGET_LUFS` in `gen_audio.py`, now -14.7), checked with `music_stats.py`. Tracks sit under the effects.
+6. **An area track has a fight stem** (2026-11-10): `<track>_fight.ogg`, made by `music_lib.fight_stem` (add the track to `STEM_AREAS`, pick its drive in `STEM_STYLE`), rendered with `python3 tools/gen_audio.py --music <track>_fight`. It must be exactly as long as its track (`test_sound` checks) and is brought in by `SoundPlayer.fighting()`. **Rerender the stem whenever its track's bars, tempo or chords change.** Boss themes get no stem.
 
 ## The current sound and its known problems (review 2026-11-07)
 
