@@ -19,6 +19,8 @@ var ghost := false
 var rarity := 0
 var tier := 0
 var gear_level := 0
+## How many attributes the piece rolled: small stones at the top right.
+var attributes := 0
 var locked := false
 ## Locked because the wearer lacks the stats: a red wash under the padlock.
 var unmet := false
@@ -74,6 +76,7 @@ func set_item(item) -> void:
 	rarity = item.rarity
 	tier = piece.tier
 	gear_level = item.gear_level
+	attributes = item.gems.size() if "gems" in item else 0
 	_changed()
 
 
@@ -186,6 +189,7 @@ func _reset() -> void:
 	rarity = 0
 	tier = 0
 	gear_level = 0
+	attributes = 0
 	count = -1
 	weapon_type = 0
 	rim_override = Color(0, 0, 0, 0)
@@ -237,6 +241,7 @@ func _draw_overlay() -> void:
 	if s <= 0.0:
 		return
 	IconFrame.draw_pips(_overlay, box, tier)
+	IconFrame.draw_attributes(_overlay, box, attributes)
 	if gear_level > 0:
 		_draw_text("+%d" % gear_level, box.end - Vector2(s * 0.06, s * 0.08), s * 0.24, STYLE.grace_pale, true)
 	if count > 0:

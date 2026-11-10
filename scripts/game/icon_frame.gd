@@ -33,6 +33,16 @@ static func draw_pips(canvas: CanvasItem, box: Rect2, tier: int) -> void:
 		canvas.draw_polyline(diamond, STYLE.ink, 1.0)
 
 
+## One small round stone per attribute along the top right.
+static func draw_attributes(canvas: CanvasItem, box: Rect2, count: int) -> void:
+	var s := box.size.x
+	var r := s * 0.05
+	for k in count:
+		var c := Vector2(box.end.x - s * 0.11 - k * r * 2.8, box.position.y + s * 0.11)
+		canvas.draw_circle(c, r + 1.0, STYLE.ink)
+		canvas.draw_circle(c, r, STYLE.grace_pale)
+
+
 static func draw_weapon_type(canvas: CanvasItem, box: Rect2, weapon_type: int) -> void:
 	var s := box.size.x
 	var c := box.position + Vector2(s * 0.2, s * 0.2)
