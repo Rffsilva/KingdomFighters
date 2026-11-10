@@ -28,6 +28,15 @@ func _init() -> void:
 			var art := String(piece.art_folder())
 			_claim(seen, "armor:" + art, id)
 			_check(DirAccess.dir_exists_absolute("res://art/armor/%s" % art), "%s: no art for %s" % [id, art])
+		# A build of its own (art review 2026-11-10): no two bosses of a race stand with the same width and height.
+		var build: Dictionary = CharacterPainter.boss_build(u)
+		_check(not build.is_empty(), "%s has no build in data/boss_builds.json" % id)
+		if not build.is_empty():
+			var w0: float = build.get("width", 1.0)
+			var h0: float = build.get("height", 1.0)
+			_check(w0 >= 0.8 and w0 <= 1.45 and h0 >= 0.85 and h0 <= 1.2, "%s: build out of range" % id)
+			if id != "orc_twin":
+				_claim(seen, "build:%s:%.2f:%.2f" % [id.get_slice("_", 0), w0, h0], id)
 		if u.weapon != null:
 			var w := String(u.weapon.id)
 			_claim(seen, "weapon:" + w, id)
