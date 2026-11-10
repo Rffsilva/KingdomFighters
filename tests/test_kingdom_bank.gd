@@ -158,9 +158,12 @@ func _test_menu() -> void:
 	_check(menu.list_tiles().size() == 1, "and shows on the left")
 	_check(AccountStore.load_saved(TEST_ACCOUNT).kingdom.size() == 1, "at once saved")
 	_check(menu.to_account(a) and a in menu.account.pieces and menu.account.kingdom.is_empty(), "and comes back")
-	var needs: String = menu._needs_line(a)
-	_check(a.item.requirement_text() == "" or needs.contains(a.item.requirement_text()), "a piece's tile says what it needs")
-	_check(menu._needs_line(a).begins_with("\nLocked") == not menu.meets_piece(a), "and whether it is locked for this character")
+	var reqs: Array = StatMarks.requirements_of(a.item)
+	var tile_focus: Button = menu.list_tiles()[0] if not menu.list_tiles().is_empty() else null
+	_check(menu._focus_reqs != null, "the menu has a chip row for what the focused piece needs")
+	if tile_focus != null and not reqs.is_empty():
+		tile_focus.focus_entered.emit()
+		_check(menu._focus_reqs.get_child_count() > 0, "a piece's focus shows its requirements as chips")
 	# The Armory's Kingdom Bank button asks for this menu.
 	var gear := GearChest.new()
 	gear.account_path = TEST_ACCOUNT

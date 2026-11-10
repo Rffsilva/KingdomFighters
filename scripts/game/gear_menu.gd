@@ -61,6 +61,8 @@ var _detail: VBoxContainer
 var _info: Label
 ## The name and numbers of the focused tile.
 var _focus: Label
+## Under the focus text: the focused piece's requirements as stat chips (StatMarks).
+var _focus_reqs: HBoxContainer
 
 
 func _ready() -> void:
@@ -118,6 +120,9 @@ func _ready() -> void:
 	_focus.custom_minimum_size = Vector2(0, 62)
 	_focus.add_theme_color_override("font_color", STYLE.grace_pale)
 	column.add_child(_focus)
+	_focus_reqs = HBoxContainer.new()
+	_focus_reqs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.add_child(_focus_reqs)
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size = Vector2(0, 46)
@@ -195,6 +200,7 @@ func _refresh(focus := true) -> void:
 	var kept := _focused_key()
 	var button_text := _focused_button_text()
 	_focus.text = ""
+	StatMarks.fill(_focus_reqs, [])
 	for body in [_list, _detail]:
 		for child in body.get_children():
 			body.remove_child(child)
@@ -361,6 +367,10 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 	for piece in list:
 		var t := _tile(grid, ItemTile.of(piece, 0, "", PIECE_TILE), text.call(piece), func(): press.call(piece))
 		t.set_meta("key", "piece:%d" % piece.get_instance_id())
+		var reqs: Array = StatMarks.requirements_of(piece.item)
+		if not reqs.is_empty():
+			var stats: FighterStats = sheet.fighter_stats() if sheet.owns_gear() else null
+			t.focus_entered.connect(func(): StatMarks.fill(_focus_reqs, reqs, stats, 16))
 		t.icon_view.selected = piece == selected
 		t.icon_view.check_selected = true
 		var unmet := not meets_piece(piece)
@@ -602,7 +612,9 @@ func _grid(parent: Control, columns: int) -> GridContainer:
 func _tile(grid: Control, tile: ItemTile, text: String, on_press: Callable) -> ItemTile:
 	grid.add_child(tile)
 	tile.tooltip_text = text.get_slice("\n", 0)
-	tile.focus_entered.connect(func(): _focus.text = text)
+	tile.focus_entered.connect(func():
+		_focus.text = text
+		StatMarks.fill(_focus_reqs, []))
 	if on_press.is_valid():
 		tile.pressed.connect(on_press)
 	return tile

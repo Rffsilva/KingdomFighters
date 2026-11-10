@@ -100,21 +100,11 @@ func _fill_tab() -> Button:
 		"Kingdom Bank: %d of %d pieces.") % [bank_pieces().size(), CHEST_CONFIG.kingdom_capacity]
 		+ (" Press a piece to move it to the Armory:" if _loaded else " Loading..."))
 	var first := _piece_grid(_list, bank_pieces(), func(piece): return "Take to the Armory  %s\n%s%s" % [
-		piece_title(piece), slot_text(piece), _damage_line(piece) + _needs_line(piece)], func(piece): to_account(piece))
+		piece_title(piece), slot_text(piece), _damage_line(piece)], func(piece): to_account(piece))
 	_small(_detail, "Armory: %d pieces. Press a piece to put it in the Kingdom Bank:" % account.pieces.size())
 	var side := _piece_grid(_detail, account.pieces, func(piece): return "Put in the Kingdom Bank  %s\n%s%s" % [
-		piece_title(piece), slot_text(piece), _damage_line(piece) + _needs_line(piece)], func(piece): from_account(piece))
+		piece_title(piece), slot_text(piece), _damage_line(piece)], func(piece): from_account(piece))
 	return first if first else side
-
-
-## What a piece needs to be worn ("Needs Str 30", "Locked: needs Str 30" when
-## this character falls short); "" when it needs nothing.
-func _needs_line(piece: LootItem) -> String:
-	var base = piece.item
-	var needs: String = base.requirement_text()
-	if needs == "":
-		return ""
-	return "\n%s: needs %s" % ["Locked" if not meets_piece(piece) else "Requires", needs]
 
 
 ## A weapon piece's damage on its tile (WeaponReadout, as this character would
