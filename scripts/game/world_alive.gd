@@ -46,7 +46,13 @@ const LIGHT_DUSK := Color(0.86, 0.74, 0.68)
 const LIGHT_NIGHT := Color(0.46, 0.52, 0.74)
 const LIGHT_ARENA := Color(0.8, 0.79, 0.84)
 ## A god's arena with a light of its own (by region id): the Great Midden is a pit at dusk, lit by its lanterns.
-const LIGHT_ARENAS := {&"hoard_arena": Color(0.6, 0.55, 0.58)}
+const LIGHT_ARENAS := {
+	&"hoard_arena": Color(0.6, 0.55, 0.58),
+	&"hollow_arena": Color(0.56, 0.6, 0.72),
+	&"ember_arena": Color(0.68, 0.52, 0.5),
+	&"warcamp_arena": Color(0.7, 0.62, 0.58),
+	&"ulgrim_arena": Color(0.52, 0.62, 0.64),
+}
 const LIGHT_DAY_UNTIL := 0.3
 ## True when a SceneLight shows the night (the dark veil is then not drawn).
 var lit := false

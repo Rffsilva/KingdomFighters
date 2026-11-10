@@ -969,8 +969,22 @@ const SET_LANTERN_LIGHT := 120.0
 const SET_TOTEM_HEIGHT := 140.0
 
 
+## Each god's arena has a set of its own, in the same three roles: a light, a tall landmark, a low heap
+## (the colors are the region's palette). An arena without an entry has no set.
+const ARENA_SETS := {
+	&"hoard_arena": [&"lantern", &"totem", &"gold"],
+	&"hollow_arena": [&"candles", &"obelisk", &"graves"],
+	&"ember_arena": [&"brazier", &"spike", &"slag"],
+	&"warcamp_arena": [&"torch", &"banner", &"stakes"],
+	&"sky_roost": [&"beacon", &"column", &"ribs"],
+	&"ulgrim_arena": [&"crystal", &"stalagmite", &"shrooms"],
+}
+
+
 func _midden_set() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
+	if not ARENA_SETS.has(region.id):
+		return out
 	for camp in map.camps:
 		if not camp.has("boss"):
 			continue
@@ -992,12 +1006,229 @@ func _draw_set_piece(canvas: CanvasItem, spot: Vector2, kind: int, k: int) -> vo
 	var s := at(spot)
 	if not _vis(s, 200.0):
 		return
-	if kind == 0:
-		_draw_set_lantern(canvas, s, k)
-	elif kind == 1:
-		_draw_set_totem(canvas, s, k)
+	match ARENA_SETS[region.id][kind]:
+		&"lantern": _draw_set_lantern(canvas, s, k)
+		&"totem": _draw_set_totem(canvas, s, k)
+		&"gold": _draw_set_gold(canvas, s, k)
+		&"candles": _draw_set_candles(canvas, s, k)
+		&"obelisk": _draw_set_obelisk(canvas, s, k)
+		&"graves": _draw_set_graves(canvas, s, k)
+		&"brazier": _draw_set_brazier(canvas, s, k, c(&"iron"), 1.0)
+		&"spike": _draw_set_spikes(canvas, s, k, c(&"ink").lerp(c(&"rocks"), 0.25), c(&"fire_red"))
+		&"slag": _draw_set_slag(canvas, s, k)
+		&"torch": _draw_set_torch(canvas, s, k)
+		&"banner": _draw_set_banner(canvas, s, k)
+		&"stakes": _draw_set_stakes(canvas, s, k)
+		&"beacon": _draw_set_brazier(canvas, s, k, c(&"stone"), 1.5)
+		&"column": _draw_set_column(canvas, s, k)
+		&"ribs": _draw_set_ribs(canvas, s, k)
+		&"crystal": _draw_set_crystal(canvas, s, k)
+		&"stalagmite": _draw_set_spikes(canvas, s, k, c(&"rocks"), Color(0, 0, 0, 0))
+		&"shrooms": _draw_set_shrooms(canvas, s, k)
+
+
+## A flame at `p` (the palette's fire), flickering.
+func _set_flame(canvas: CanvasItem, p: Vector2, k: int, size := 1.0) -> void:
+	var f := tick_now * 0.22 + k
+	for i in 3:
+		canvas.draw_circle(p + Vector2(0, -8.0 * size), (26.0 - i * 8.0) * size, Color(c(&"fire"), 0.1))
+	_poly(canvas, [p + Vector2(-7, 0) * size, p + Vector2(7, 0) * size, p + Vector2(sin(f) * 3.0, -20.0 - 4.0 * sin(f * 1.3)) * size],
+		c(&"fire_red"), false)
+	_poly(canvas, [p + Vector2(-4, 0) * size, p + Vector2(4, 0) * size, p + Vector2(sin(f + 1.0) * 2.0, -12.0 - 3.0 * sin(f * 1.7)) * size],
+		c(&"fire"), false)
+
+
+## An iron stand of grave candles (the Hollow Court).
+func _draw_set_candles(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 96.0
+	_shadow(canvas, s, 12.0, h)
+	view.note_light(canvas, s + Vector2(0, 6), SET_LANTERN_LIGHT, c(&"fire"))
+	_poly(canvas, [s + Vector2(-12, 0), s + Vector2(12, 0), s + Vector2(0, -10)], c(&"iron"))
+	canvas.draw_line(s, s + Vector2(0, -h), c(&"ink"), 7.0)
+	canvas.draw_line(s, s + Vector2(0, -h), c(&"iron"), 4.0)
+	canvas.draw_line(s + Vector2(-22, -h + 8), s + Vector2(22, -h + 8), c(&"ink"), 6.0)
+	canvas.draw_line(s + Vector2(-22, -h + 8), s + Vector2(22, -h + 8), c(&"iron"), 3.0)
+	for i in 3:
+		var p := s + Vector2((i - 1) * 20.0, -h + (0.0 if i == 1 else 6.0))
+		canvas.draw_rect(Rect2(p + Vector2(-3, -12), Vector2(6, 12)), c(&"bone"))
+		_set_flame(canvas, p + Vector2(0, -12), k + i, 0.5)
+
+
+## A broken standing stone with a rune that breathes.
+func _draw_set_obelisk(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 110.0 + 50.0 * _unit(k, 14)
+	_shadow(canvas, s, 20.0, h)
+	_box(canvas, s, 44.0, 14.0, 8.0, c(&"stone").darkened(0.25), c(&"stone").darkened(0.1))
+	_poly(canvas, [s + Vector2(-15, -14), s + Vector2(15, -14), s + Vector2(11, -h + 16), s + Vector2(2, -h), s + Vector2(-10, -h + 8)], c(&"stone"))
+	_poly(canvas, [s + Vector2(4, -14), s + Vector2(15, -14), s + Vector2(11, -h + 16), s + Vector2(2, -h)], Color(c(&"ink"), 0.25), false)
+	var glow := 0.45 + 0.35 * sin(tick_now * 0.03 + k)
+	var mid := s + Vector2(-2, -h * 0.55)
+	canvas.draw_line(mid + Vector2(0, -14), mid + Vector2(0, 14), Color(c(&"fire"), glow), 3.0)
+	canvas.draw_line(mid + Vector2(-7, -4), mid + Vector2(7, 4), Color(c(&"fire"), glow), 3.0)
+
+
+## A cluster of headstones.
+func _draw_set_graves(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	_shadow(canvas, s, 40.0, 30.0)
+	for i in 3:
+		var p := s + Vector2((i - 1) * 34.0 + (_unit(k, 20 + i) - 0.5) * 10.0, (i % 2) * -14.0)
+		var h := 34.0 + 14.0 * _unit(k, 30 + i)
+		var lean := (_unit(k, 40 + i) - 0.5) * 8.0
+		_poly(canvas, [p + Vector2(-12, 0), p + Vector2(12, 0), p + Vector2(12 + lean, -h), p + Vector2(6 + lean, -h - 8),
+			p + Vector2(-6 + lean, -h - 8), p + Vector2(-12 + lean, -h)], c(&"stone").darkened(0.1 * i))
+		canvas.draw_line(p + Vector2(lean * 0.6, -h * 0.7), p + Vector2(lean * 0.6, -h * 0.3), Color(c(&"ink"), 0.5), 2.0)
+		canvas.draw_line(p + Vector2(-5 + lean * 0.6, -h * 0.58), p + Vector2(5 + lean * 0.6, -h * 0.58), Color(c(&"ink"), 0.5), 2.0)
+		_ellipse(canvas, p + Vector2(0, 4), 16.0, 5.0, c(&"mud").darkened(0.2), false)
+
+
+## A fire bowl on a stand (`size` 1.5: a beacon on a stone drum).
+func _draw_set_brazier(canvas: CanvasItem, s: Vector2, k: int, body: Color, size: float) -> void:
+	var h := 58.0 * size
+	_shadow(canvas, s, 18.0 * size, h)
+	view.note_light(canvas, s + Vector2(0, 6), SET_LANTERN_LIGHT * (0.9 + 0.2 * size), c(&"fire"))
+	if size > 1.2:
+		_box(canvas, s, 34.0, h - 10.0, 8.0, body.darkened(0.15), body)
 	else:
-		_draw_set_gold(canvas, s, k)
+		for sx in [-1.0, 0.0, 1.0]:
+			canvas.draw_line(s + Vector2(sx * 14.0, 0), s + Vector2(sx * 4.0, -h + 6), c(&"ink"), 6.0)
+			canvas.draw_line(s + Vector2(sx * 14.0, 0), s + Vector2(sx * 4.0, -h + 6), body, 3.0)
+	var top := s + Vector2(0, -h)
+	_poly(canvas, [top + Vector2(-20, -6) * size, top + Vector2(20, -6) * size, top + Vector2(13, 8) * size, top + Vector2(-13, 8) * size], body.darkened(0.3))
+	_ellipse(canvas, top + Vector2(0, -6 * size), 20.0 * size, 6.0 * size, c(&"fire_red").darkened(0.3))
+	_set_flame(canvas, top + Vector2(0, -6 * size), k, 1.1 * size)
+
+
+## A cluster of tall shards (obsidian with a glowing crack, or plain rock: a stalagmite).
+func _draw_set_spikes(canvas: CanvasItem, s: Vector2, k: int, rock: Color, crack: Color) -> void:
+	var h := 100.0 + 60.0 * _unit(k, 14)
+	_shadow(canvas, s, 26.0, h * 0.8)
+	for i in 3:
+		var p := s + Vector2((i - 1) * 20.0, (1 - absi(i - 1)) * 4.0)
+		var hh := h * (1.0 if i == 1 else 0.45 + 0.25 * _unit(k, 50 + i))
+		var lean := (i - 1) * 8.0 + (_unit(k, 60 + i) - 0.5) * 10.0
+		var tip := p + Vector2(lean, -hh)
+		_poly(canvas, [p + Vector2(-13, 0), p + Vector2(13, 0), tip], rock)
+		_poly(canvas, [p + Vector2(2, 0), p + Vector2(13, 0), tip], Color(c(&"ink"), 0.3), false)
+		canvas.draw_line(p + Vector2(-9, -2), tip, Color(rock.lightened(0.35), 0.7), 1.5)
+		if crack.a > 0.0 and i == 1:
+			var pulse := 0.5 + 0.4 * sin(tick_now * 0.05 + k)
+			canvas.draw_polyline(PackedVector2Array([p + Vector2(-2, -4), p + Vector2(3 + lean * 0.3, -hh * 0.35), p + Vector2(-2 + lean * 0.6, -hh * 0.6)]),
+				Color(crack, pulse), 2.5)
+
+
+## A mound of slag with ember cracks.
+func _draw_set_slag(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var r := 42.0 + 26.0 * _unit(k, 15)
+	_shadow(canvas, s, r * 0.9, r * 0.5)
+	var dark := c(&"ink").lerp(c(&"rocks"), 0.3)
+	_ellipse(canvas, s + Vector2(0, -r * 0.14), r, r * 0.44, dark)
+	_ellipse(canvas, s + Vector2(-r * 0.1, -r * 0.36), r * 0.6, r * 0.3, dark.lightened(0.08))
+	var pulse := 0.45 + 0.4 * sin(tick_now * 0.04 + k)
+	for i in 4:
+		var p := s + Vector2((_unit(k, 20 + i) - 0.5) * r * 1.3, -r * (0.1 + 0.35 * _unit(k, 30 + i)))
+		canvas.draw_line(p, p + Vector2(10.0 * (_unit(k, 40 + i) - 0.5) * 2.0, -8.0), Color(c(&"fire"), pulse), 2.5)
+
+
+## A torch on a rough pole.
+func _draw_set_torch(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 104.0
+	var top := s + Vector2((k % 3 - 1) * 5.0, -h)
+	_shadow(canvas, s, 10.0, h)
+	view.note_light(canvas, s + Vector2(0, 6), SET_LANTERN_LIGHT, c(&"fire"))
+	canvas.draw_line(s, top, c(&"ink"), 9.0)
+	canvas.draw_line(s, top, c(&"wood_dark"), 6.0)
+	_poly(canvas, [top + Vector2(-8, 4), top + Vector2(8, 4), top + Vector2(10, -8), top + Vector2(-10, -8)], c(&"iron"))
+	_set_flame(canvas, top + Vector2(0, -8), k, 1.0)
+
+
+## A war banner on a tall pole, a skull at its top.
+func _draw_set_banner(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 170.0
+	var top := s + Vector2(0, -h)
+	_shadow(canvas, s, 12.0, h)
+	canvas.draw_line(s, top, c(&"ink"), 8.0)
+	canvas.draw_line(s, top, c(&"wood"), 5.0)
+	var wave := sin(tick_now * 0.07 + k) * 5.0
+	var col := c(&"pennant_a") if k % 2 == 0 else c(&"flame_red")
+	_poly(canvas, [top + Vector2(3, 8), top + Vector2(44, 12 + wave), top + Vector2(40, 46 + wave * 0.5), top + Vector2(22, 70 - wave),
+		top + Vector2(3, 58)], col)
+	canvas.draw_line(top + Vector2(12, 22), top + Vector2(30, 44 + wave * 0.4), Color(c(&"ink"), 0.6), 4.0)
+	canvas.draw_line(top + Vector2(30, 22 + wave * 0.5), top + Vector2(12, 44), Color(c(&"ink"), 0.6), 4.0)
+	canvas.draw_circle(top, 10.0, c(&"ink"))
+	canvas.draw_circle(top, 8.0, c(&"bone"))
+	canvas.draw_circle(top + Vector2(-3, -1), 2.0, c(&"ink"))
+	canvas.draw_circle(top + Vector2(3, -1), 2.0, c(&"ink"))
+
+
+## A row of sharpened stakes.
+func _draw_set_stakes(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	_shadow(canvas, s, 44.0, 40.0)
+	for i in 5:
+		var p := s + Vector2((i - 2) * 18.0, (i % 2) * 5.0)
+		var lean := (i - 2) * 5.0 + (_unit(k, 20 + i) - 0.5) * 8.0
+		var h := 48.0 + 18.0 * _unit(k, 30 + i)
+		_poly(canvas, [p + Vector2(-6, 0), p + Vector2(6, 0), p + Vector2(5 + lean, -h + 14), p + Vector2(lean, -h), p + Vector2(-5 + lean, -h + 14)],
+			c(&"wood") if i % 2 == 0 else c(&"wood_dark"))
+	canvas.draw_line(s + Vector2(-42, -18), s + Vector2(42, -16), c(&"ink"), 6.0)
+	canvas.draw_line(s + Vector2(-42, -18), s + Vector2(42, -16), c(&"hide"), 3.0)
+
+
+## A broken column of pale stone.
+func _draw_set_column(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var h := 90.0 + 80.0 * _unit(k, 14)
+	var stone := c(&"stone").lightened(0.15)
+	_shadow(canvas, s, 22.0, h)
+	_box(canvas, s, 50.0, 12.0, 8.0, stone.darkened(0.2), stone.darkened(0.05))
+	_box(canvas, s + Vector2(0, -12), 34.0, h - 12.0, 8.0, stone, stone.lightened(0.1))
+	for i in 3:
+		var x := (i - 1) * 9.0
+		canvas.draw_line(s + Vector2(x, -18), s + Vector2(x, -h + 4), Color(c(&"ink"), 0.22), 2.0)
+	_poly(canvas, [s + Vector2(-17, -h), s + Vector2(-4, -h - 14), s + Vector2(6, -h - 4), s + Vector2(17, -h - 10), s + Vector2(17, -h)], stone, false)
+
+
+## The ribs of something huge, half buried.
+func _draw_set_ribs(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	_shadow(canvas, s, 50.0, 50.0)
+	var flip := -1.0 if k % 2 == 0 else 1.0
+	for i in 4:
+		var p := s + Vector2((i - 1.5) * 26.0, (i % 2) * 4.0)
+		var h := 62.0 + 22.0 * sin(float(i) * 1.1 + 0.6)
+		var pts := PackedVector2Array()
+		for j in 7:
+			var t := j / 6.0
+			pts.append(p + Vector2(flip * 34.0 * sin(t * PI * 0.62), -h * sin(t * PI * 0.5)))
+		canvas.draw_polyline(pts, c(&"ink"), 9.0)
+		canvas.draw_polyline(pts, c(&"bone"), 6.0)
+
+
+## A cluster of glowing crystals (the Mountain's Heart).
+func _draw_set_crystal(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	var col := c(&"flame_green")
+	var pulse := 0.75 + 0.25 * sin(tick_now * 0.04 + k)
+	_shadow(canvas, s, 22.0, 40.0)
+	view.note_light(canvas, s + Vector2(0, 4), SET_LANTERN_LIGHT, col)
+	for i in 3:
+		canvas.draw_circle(s + Vector2(0, -26), 46.0 - i * 12.0, Color(col, 0.07 * pulse))
+	for i in 4:
+		var p := s + Vector2((i - 1.5) * 13.0, (i % 2) * 3.0)
+		var h := 34.0 + 34.0 * _unit(k, 20 + i)
+		var lean := (i - 1.5) * 7.0
+		var tip := p + Vector2(lean, -h)
+		_poly(canvas, [p + Vector2(-8, 0), p + Vector2(8, 0), tip + Vector2(5, 8), tip, tip + Vector2(-5, 8)], col.darkened(0.25).lerp(col, pulse * 0.6))
+		canvas.draw_line(p + Vector2(-3, -3), tip + Vector2(-2, 6), Color(col.lightened(0.6), 0.8), 1.5)
+
+
+## Cave mushrooms on a rubble patch.
+func _draw_set_shrooms(canvas: CanvasItem, s: Vector2, k: int) -> void:
+	_shadow(canvas, s, 34.0, 26.0)
+	_ellipse(canvas, s, 40.0, 12.0, c(&"rocks").darkened(0.3), false)
+	for i in 4:
+		var p := s + Vector2((i - 1.5) * 20.0 + (_unit(k, 20 + i) - 0.5) * 8.0, (i % 2) * 5.0 - 2.0)
+		var h := 20.0 + 26.0 * _unit(k, 30 + i)
+		canvas.draw_line(p, p + Vector2(0, -h), c(&"ink"), 7.0)
+		canvas.draw_line(p, p + Vector2(0, -h), c(&"bone").darkened(0.15), 4.0)
+		_ellipse(canvas, p + Vector2(0, -h), 13.0 + h * 0.15, 7.0 + h * 0.06, c(&"reeds").lerp(c(&"flame_green"), 0.35))
+		canvas.draw_circle(p + Vector2(-4, -h - 1), 2.0, Color(c(&"flame_green").lightened(0.4), 0.8))
 
 
 ## A lantern on a crooked pole: the pit's light.
