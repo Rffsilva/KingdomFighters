@@ -90,5 +90,11 @@ func _initialize() -> void:
 			or RIG.walk_lean < 0.0 or RIG.walk_lean > 6.0 or RIG.hair_trail < 0.0 or RIG.hair_trail_max > 5.0:
 		print("FAIL the hit and walk animation numbers are out of range")
 		failures += 1
+	# The rim light is a thin edge on the side the scene's light comes from (shadows fall the other way).
+	var style: ArtStyle = load("res://art/style/kingdom.tres")
+	if RIG.rim_color.a <= 0.0 or RIG.rim_color.a > 0.8 or RIG.rim_offset.length() > 3.0 \
+			or RIG.rim_offset.x * style.shadow_dir.x >= 0.0:
+		print("FAIL the rim light is not a thin edge on the lit side")
+		failures += 1
 	print("scene light: ", "ok" if failures == 0 else "%d failures" % failures)
 	quit(1 if failures else 0)

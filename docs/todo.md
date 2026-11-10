@@ -368,7 +368,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 
 **Art review of characters, bosses, gods and gear (2026-11-10, Ricardo "Go for it", "All"; report https://claude.ai/artifact/UJUcxnXh5sVZieRATRpCyn, pictures in project files `art-revamp/review-characters-2026-11-10/`).** In order:
 - [x] God camera: the whole god on screen (`world.gd` `GOD_ZOOM`, `camera_focus`).
-- [ ] Rim light on fighters and a floor on how dark a figure is. *ready*
+- [x] Rim light on fighters (`SpriteRig.rim_color`); no floor on darkness was needed with it.
 - [ ] Elites and Champions keep their race (open helms, race materials). *ready*
 - [ ] Upgrade level looks: visible steps at +3, +6, +9, a soft glow from +10. *ready*
 - [ ] Boss builds, stances and a sharper render at boss size. *ready*
