@@ -38,6 +38,16 @@ func _initialize() -> void:
 			or WorldAlive.LIGHT_DUSK.get_luminance() >= WorldAlive.LIGHT_DAY.get_luminance() or WorldAlive.LIGHT_DAY.get_luminance() < 0.85:
 		print("FAIL the open world's light does not fall from day to dusk to night")
 		failures += 1
+	# The closer camera: a zoomed view shows less of the world, and a point's window position scales with it.
+	var view = ArenaView.new()
+	var spot := Vector2i(120, -80) * CombatSim.UNITS_PER_PX
+	var plain: Vector2 = view.window_pos(spot)
+	view.zoom = ArenaView.CLOSE_ZOOM
+	if ArenaView.CLOSE_ZOOM <= 1.0 or ArenaView.CLOSE_ZOOM > 1.4 or not view.view_size().is_equal_approx(Vector2(1280, 720) / ArenaView.CLOSE_ZOOM) \
+			or not view.window_pos(spot).is_equal_approx(plain * ArenaView.CLOSE_ZOOM) or not view._hud_apart():
+		print("FAIL the closer camera's numbers are off")
+		failures += 1
+	view.free()
 	for tick in [0, 7, 100, 1234]:
 		if absf(SceneLight.flicker(tick, 3)) > 1.0001:
 			print("FAIL the flicker leaves -1 .. 1")

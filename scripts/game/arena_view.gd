@@ -375,6 +375,12 @@ var hud_only := false
 var scene_light: SceneLight
 ## A HUD twin of a lit scene draws everything that is not the world (boss bars, combos, tips, the banner).
 var lit_hud := false
+## How close the camera is: every pixel of the world is drawn this many times larger (the pipeline review,
+## 2026-11-10: fighters were about 100 px tall at 720p). The scrolling scenes use CLOSE_ZOOM; an arena that
+## fits the screen stays at 1, or its edges would leave it. The HUD is the twin's then, at its own size.
+const CLOSE_ZOOM := 1.15
+var zoom := 1.0
+var _overlays: Array[Node2D] = []
 ## The light sources the painters drew last frame (note_light), and the ones being collected now.
 var frame_lights: Array = []
 var _lights_next: Array = []
@@ -427,6 +433,10 @@ func _process(_delta: float) -> void:
 	if hud_only:
 		return
 	position = _shake_offset()
+	scale = Vector2(zoom, zoom)
+	for node in _overlays:
+		if is_instance_valid(node):
+			node.scale = Vector2.ONE / zoom
 	_update_hud_fade()
 	_update_floor()
 	_floor_sprite.position = _floor_rect().position - camera
@@ -471,6 +481,31 @@ func note_light(canvas: CanvasItem, spot: Vector2, radius: float, color: Color) 
 		_lights_next.append({"pos": spot, "radius": radius, "color": Color(color, 1.0), "h": int(spot.x) + _lights_next.size() * 7})
 
 
+## Whether the HUD is drawn by the twin: the scene is lit (the light would darken it) or zoomed (the zoom
+## would scale it).
+func _hud_apart() -> bool:
+	return _lit() or zoom != 1.0
+
+
+## Adds a scene's own overlay (its title, minimap, names: drawn in window pixels) over the view. It rides
+## the view's shake but not its zoom.
+func add_overlay(node: Node2D) -> void:
+	add_child(node)
+	_overlays.append(node)
+	node.scale = Vector2.ONE / zoom
+
+
+## The part of the world canvas the screen shows, in its own pixels: the screen, or less of it when zoomed.
+func view_size() -> Vector2:
+	return screen_rect(self).size / zoom
+
+
+## Where a point of the sim is in the window (to_screen is in the view's own canvas, which a zoom scales):
+## for labels and prompts other nodes draw over the view.
+func window_pos(p: Vector2i) -> Vector2:
+	return to_screen(p) * zoom
+
+
 ## Whether the scene is lit now: the HUD is then the twin's.
 func _lit() -> bool:
 	return scene_light != null and scene_light.on()
@@ -488,7 +523,7 @@ static func screen_rect(item: CanvasItem) -> Rect2:
 ## the arena, or the courtyard's bounds. The floor's texture covers this, or
 ## the screen when that is bigger.
 func _floor_rect() -> Rect2:
-	var screen := screen_rect(self).size
+	var screen := view_size()
 	var rect := Rect2(Vector2.ZERO, screen)
 	if sim == null:
 		return rect
@@ -508,7 +543,7 @@ func _floor_rect() -> Rect2:
 ## `scroll_vertical` is on, as in the dungeon.)
 ## `follow` is how much of the way to go (1 = all of it).
 func center_on(pos: Vector2i, follow := 1.0) -> void:
-	var screen := screen_rect(self).size
+	var screen := view_size()
 	var rect := _floor_rect()
 	var at_x := ARENA_CENTER.x + float(pos.x) / CombatSim.UNITS_PER_PX
 	var low := rect.position.x
@@ -525,8 +560,8 @@ func center_on(pos: Vector2i, follow := 1.0) -> void:
 ## Redraws the floor's texture when the screen or the arena changed. It is
 ## drawn at the screen's real resolution, so it stays as sharp as the rest.
 func _update_floor() -> void:
-	var view := screen_rect(self).size
-	var k := get_viewport().get_final_transform().get_scale().x
+	var view := view_size()
+	var k := get_viewport().get_final_transform().get_scale().x * zoom
 	if live_floor.is_valid():
 		_floor_sprite.visible = false
 		return
@@ -909,7 +944,7 @@ func _fight_on(events: Array[Dictionary]) -> bool:
 ## 1 on screen, fading to 0 over HEARING_FADE pixels beyond its edge.
 func _hearing(pos: Vector2i) -> float:
 	var p := to_screen(pos)
-	var screen := screen_rect(self).size
+	var screen := view_size()
 	var beyond := maxf(maxf(-p.x, p.x - screen.x), maxf(-p.y, p.y - screen.y))
 	return clampf(1.0 - maxf(beyond, 0.0) / HEARING_FADE, 0.0, 1.0)
 
@@ -922,7 +957,7 @@ func _popup(text: String, pos: Vector2i, color: Color) -> Dictionary:
 ## body, telegraph or effects) shows: a dungeon holds dozens, most far away.
 func _far_off_screen(f: FighterState) -> bool:
 	var at := to_screen(f.pos)
-	var size := screen_rect(self).size
+	var size := view_size()
 	return at.x < -OFF_SCREEN_PX or at.x > size.x + OFF_SCREEN_PX or at.y < -OFF_SCREEN_PX or at.y > size.y + OFF_SCREEN_PX
 
 
@@ -948,7 +983,7 @@ func _draw() -> void:
 	if live_floor.is_valid():
 		live_floor.call(self)
 	else:
-		_draw_embers(screen_rect(self).size)
+		_draw_embers(view_size())
 	_draw_ground_zones()
 	_draw_boss_rework_floor()
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
@@ -981,7 +1016,7 @@ func _draw() -> void:
 	_draw_shards()
 	_draw_bolts()
 	_draw_popups()
-	var lit := _lit() and _hud_twin != null
+	var lit := _hud_apart() and _hud_twin != null
 	if show_hud and not lit:
 		_draw_boss_bars()
 	if not show_hud:
@@ -1470,7 +1505,7 @@ func _draw_shards() -> void:
 func _draw_hard_wave() -> void:
 	if hard_wave_ticks <= 0:
 		return
-	var screen := screen_rect(self).size
+	var screen := view_size()
 	var fade := float(hard_wave_ticks) / HARD_WAVE_TICKS
 	# A slow throb on top of the fade.
 	var pulse := 0.75 + 0.25 * sin(hard_wave_ticks * 0.35)
@@ -4026,8 +4061,8 @@ func _hud_covered() -> bool:
 		var f := sim.fighters[i]
 		if i == hud_fighter or f.health() <= 0:
 			continue
-		var at := to_screen(f.pos)
-		var body := Rect2(at.x - BODY_SIDE, at.y - BODY_UP, BODY_SIDE * 2.0, BODY_UP + BODY_DOWN)
+		var at := window_pos(f.pos)
+		var body := Rect2(at.x - BODY_SIDE * zoom, at.y - BODY_UP * zoom, BODY_SIDE * 2.0 * zoom, (BODY_UP + BODY_DOWN) * zoom)
 		if body.intersects(HUD_COVER) or (show_opponent and body.intersects(HUD_COVER_OPPONENT)):
 			return true
 	return false
@@ -4035,7 +4070,7 @@ func _hud_covered() -> bool:
 
 ## Keeps the HUD twin in step and fades it while something is behind the bars.
 func _update_hud_fade() -> void:
-	var lit := _lit()
+	var lit := _hud_apart()
 	if not (((plain_hud and versus_names.is_empty()) or lit) and show_hud and sim):
 		if _hud_twin:
 			_hud_twin.queue_free()
@@ -4068,6 +4103,8 @@ func _update_hud_fade() -> void:
 	_hud_twin.frame_by_frame = frame_by_frame
 	_hud_fade = move_toward(_hud_fade, HUD_FADE_ALPHA if plain_hud and _hud_covered() else 1.0, HUD_FADE_SPEED)
 	_hud_twin.modulate.a = _hud_fade
+	# The twin is a child: it undoes the world's zoom, so the HUD stays its own size.
+	_hud_twin.scale = Vector2.ONE / zoom
 	_hud_twin.queue_redraw()
 
 

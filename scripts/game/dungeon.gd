@@ -134,6 +134,7 @@ func _ready() -> void:
 	SoundPlayer.music(_theme_track())
 	SoundPlayer.ambience(SoundPlayer.bed_for(run.theme.id))
 	view = ArenaView.new()
+	view.zoom = ArenaView.CLOSE_ZOOM
 	view.bindings = bindings
 	view.tips.enabled = true
 	view.tips.start_run()
@@ -145,7 +146,7 @@ func _ready() -> void:
 	view.scroll_vertical = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
-	view.add_child(_overlay)
+	view.add_overlay(_overlay)
 	touch = TouchControls.new()
 	touch.bindings = bindings
 	touch.menu_pressed.connect(_back)
@@ -719,8 +720,8 @@ func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:
 ## so they know which chest and which minimap dot are theirs.
 func _draw_own_color() -> void:
 	var color := DungeonMinimap.mate_color(STYLE, me)
-	var feet := view.to_screen(sim.fighters[me].pos)
-	_overlay.draw_set_transform(feet + Vector2(0, 6), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	var feet := view.window_pos(sim.fighters[me].pos)
+	_overlay.draw_set_transform(feet + Vector2(0, 6) * view.zoom, 0.0, Vector2(1.0, ArenaView.Y_SCALE) * view.zoom)
 	_overlay.draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 28, Color(color, 0.85), 3.0)
 	_overlay.draw_set_transform(Vector2.ZERO)
 	var text := "You are %s: your chest has a %s ring" % [DungeonMinimap.mate_color_name(me), DungeonMinimap.mate_color_name(me).to_lower()]
@@ -738,7 +739,7 @@ func _draw_party_names() -> void:
 		var text: String = run.online.seat_names[k]
 		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		var color := DungeonMinimap.mate_color(STYLE, k)
-		var at := view.to_screen(f.pos) - Vector2((width + 14.0) / 2.0, 112.0)
+		var at := view.window_pos(f.pos) - Vector2((width + 14.0) / 2.0, 112.0 * view.zoom)
 		_overlay.draw_rect(Rect2(at + Vector2(0, -11), Vector2(10, 10)), STYLE.ink)
 		_overlay.draw_rect(Rect2(at + Vector2(1, -10), Vector2(8, 8)), color)
 		at.x += 14.0
