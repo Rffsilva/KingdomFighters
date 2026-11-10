@@ -46,6 +46,31 @@ const HILL_LIGHT := 0.09
 const HILL_SHADE := 0.3
 const HILL_LIGHT_DIR := Vector2(-0.7, -0.7)
 ## Half the width of a trodden path, px (it wanders 75% to 125%).
+## Ground depth (2026-11-10): the land was one flat carpet seen from straight above.
+## Terraces: the rolling hills' height (`hill_height`, the field `hill_light` shades)
+## is cut at TERRACE_LEVELS into shelves; where a shelf ends a low ledge runs along
+## the contour (`Depth.ledge`): its earth face shows where the ground drops toward
+## the camera, a lit lip where it drops away. The ledges stop short of roads, camps,
+## the outpost and the landmarks (TERRACE_CLEAR, TERRACE_ROAD_CLEAR), so a road
+## climbs a shelf through a gap, and never cross water. View only: the map
+## the sim walks on is flat, so they stay low (TERRACE_HEIGHT screen pixels).
+const TERRACE_LEVELS := [-1.3, 1.5]
+const TERRACE_HEIGHT := 16.0
+const TERRACE_FACE_DARK := 0.42
+const TERRACE_WOBBLE := 0.3
+const TERRACE_CLEAR := 110.0
+const TERRACE_ROAD_CLEAR := 100.0
+## Banks: how far the ground stands over each low kind where a higher kind meets it
+## (screen pixels): water lies in its bed, mud a little under the sod.
+const BANK_HEIGHT := {&"water": 10.0, &"mud": 5.0}
+const BANK_FACE_DARK := 0.45
+## A god's arena is a mound: the god's yard is the high ground and the land falls
+## away from it in rings of steps (their radius as a share of the arena's half size,
+## ARENA_STEPS pixels each), so the party climbs toward the god and the risers on
+## the side they come from face the camera.
+const ARENA_RINGS := [0.3, 0.5, 0.72]
+const ARENA_STEPS := [13.0, 13.0, 15.0]
+const ARENA_RING_PIECE := 46.0
 const PATH_WIDTH := 15.0
 ## The outpost's square: the roads stop at its edge instead of meeting at one point
 ## like a wheel's spokes (director pass 2026-11-06), its radius in world pixels.
@@ -139,6 +164,10 @@ func draw_floor(canvas: CanvasItem) -> void:
 				var there: StringName = kinds[Vector2i(x, y) + step]
 				if there != here:
 					_edge(canvas, Vector2i(x, y), step, here, there)
+	if map.arena:
+		_draw_arena_rings(canvas)
+	else:
+		_draw_terraces(canvas, t0, t1)
 	if not map.arena:
 		_draw_clutter(canvas, t0, t1, kinds)
 		_draw_paths(canvas)
@@ -262,6 +291,92 @@ static func hill_light(x: int, y: int) -> float:
 	return clampf(gx * HILL_LIGHT_DIR.x + gy * HILL_LIGHT_DIR.y, -1.0, 1.0) * -1.0
 
 
+## The height of the rolling hills at cell corner (x, y): the smooth field whose
+## slopes `hill_light` shades (long crossing waves), about -5 to 5.
+static func hill_height(x: float, y: float) -> float:
+	return Depth.rolling(x, y, HILL_WAVES)
+
+
+## The terraces' ledges in the cells on screen: each cell's pieces are found once
+## (`Depth.cell_ledges`; none where a ledge may not go) and kept.
+func _draw_terraces(canvas: CanvasItem, t0: Vector2i, t1: Vector2i) -> void:
+	var face := c(&"rocks").lerp(c(&"mud"), 0.5).darkened(TERRACE_FACE_DARK)
+	for y in range(t0.y, t1.y):
+		for x in range(t0.x, t1.x):
+			var cell := Vector2i(x, y)
+			if not _terrace_cells.has(cell):
+				var found := Depth.cell_ledges(x, y, CELL, hill_height, TERRACE_LEVELS, TERRACE_WOBBLE, ArenaView.Y_SCALE)
+				_terrace_cells[cell] = found if found.is_empty() or _terrace_free(cell) else []
+			for piece in _terrace_cells[cell]:
+				Depth.ledge(canvas, style, at(piece[0]), at(piece[1]), piece[2], TERRACE_HEIGHT, face)
+
+
+## Whether a terrace's ledge may cross cell `cell`: not through or beside water, and
+## clear of the outpost, the camps, the landmarks, the obstacles and the roads.
+var _terrace_cells := {}
+var _terrace_roads: Array = []
+
+func _terrace_free(cell: Vector2i) -> bool:
+	if _terrace_roads.is_empty():
+		for p in [map.mast, map.crypt_gate, map.region_gate]:
+			_terrace_roads.append([Vector2(map.waypoint), Vector2(p)])
+		for camp in map.camps:
+			_terrace_roads.append([Vector2(map.waypoint), Vector2(camp.center)])
+	var spot := (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
+	var free := true
+	for side in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var kind := _kind_at(cell.x + side.x, cell.y + side.y)
+		if kind == &"water":
+			free = false
+	if free and spot.distance_to(Vector2(map.outpost)) < map.outpost_radius + TERRACE_CLEAR:
+		free = false
+	if free:
+		for camp in map.camps:
+			if spot.distance_to(Vector2(camp.center)) < float(camp.radius) + TERRACE_CLEAR:
+				free = false
+				break
+	if free:
+		var marks: Array = [map.mast, map.spring, map.crypt_gate, map.region_gate, map.hoard_gate, map.waypoint]
+		marks.append_array(map.braziers)
+		for m in marks:
+			if spot.distance_to(Vector2(m)) < TERRACE_CLEAR + 60.0:
+				free = false
+				break
+	if free:
+		for o in map.obstacles:
+			if Rect2(o.rect).grow(CELL * 0.6).has_point(spot):
+				free = false
+				break
+	if free:
+		for r in _terrace_roads:
+			if Geometry2D.get_closest_point_to_segment(spot, r[0], r[1]).distance_to(spot) < TERRACE_ROAD_CLEAR:
+				free = false
+				break
+	return free
+
+
+## A god's arena as a mound (see ARENA_RINGS): rings of steps round the god's yard,
+## each dropping away from it. The near arcs show their risers, the far ones a lip.
+func _draw_arena_rings(canvas: CanvasItem) -> void:
+	if map.camps.is_empty():
+		return
+	var center := Vector2(map.camps[0].center)
+	var face := c(&"rocks").lerp(c(&"mud"), 0.5).darkened(TERRACE_FACE_DARK)
+	for ri in ARENA_RINGS.size():
+		var radius: float = float(map.half_px) * float(ARENA_RINGS[ri])
+		var n := maxi(int(TAU * radius / ARENA_RING_PIECE), 12)
+		var prev := Vector2.ZERO
+		for k in n + 1:
+			var a := TAU * float(k % n) / n
+			# A worn rim: the radius wanders a little, the same way every frame.
+			var r := radius * (1.0 + 0.018 * sin(a * 7.0 + ri * 1.9) + 0.012 * sin(a * 17.0 + ri))
+			var p := at(center + Vector2(cos(a), sin(a)) * r)
+			if k > 0 and (_vis(p, 60.0) or _vis(prev, 60.0)):
+				var low := Vector2(cos(a), sin(a) * ArenaView.Y_SCALE).normalized()
+				Depth.ledge(canvas, style, prev, p, low, ARENA_STEPS[ri], face)
+			prev = p
+
+
 func _swell(x: int, y: int) -> float:
 	return float(absi(x * 73856093 ^ y * 19349663) % 1001) / 500.0 - 1.0
 
@@ -297,6 +412,13 @@ func _edge(canvas: CanvasItem, a: Vector2i, step: Vector2i, ka: StringName, kb: 
 		shade.append(s + Vector2(0, 3.0))
 	canvas.draw_colored_polygon(shade, Color(0, 0, 0, 0.18))
 	canvas.draw_colored_polygon(screen, TerrainArt.tint(_ground_color(top, from.x, from.y)), uvs, _ground_tex(top, into.x, into.y))
+	# Over water and mud the higher ground ends in a bank: its earth face toward the
+	# camera, a lip and a shadow elsewhere (ground depth 2026-11-10).
+	var under: StringName = kb if top_a else ka
+	if BANK_HEIGHT.has(under):
+		var rim := screen.slice(n + 1)
+		Depth.ledge_line(canvas, style, rim, Vector2(dir.x, dir.y * ArenaView.Y_SCALE).normalized(), BANK_HEIGHT[under],
+			c(top).lerp(c(&"mud"), 0.6).darkened(BANK_FACE_DARK))
 
 
 ## Pale ripples on water, sliding with the tick.

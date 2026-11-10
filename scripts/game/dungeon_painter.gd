@@ -37,6 +37,32 @@ const TINT := 0.16
 ## takes to rise once the dungeon is cleared (ticks).
 const GATE_HEIGHT := 180.0
 const OPEN_TICKS := 90
+## Ground depth (2026-11-10): a room's floor is not one flat sheet. Rooms at least
+## STEP_MIN_ROOM tiles across sink or raise the middle of their floor (STEP_INSET
+## tiles in from the walls, so doors and the walk along the walls stay level) by a
+## step of STEP_HEIGHT screen pixels; the biggest get a second step STEP_INSET_2
+## further in. Seen at the camera's angle: the far edge of a sunken floor and the
+## near edge of a raised one show a riser (`Depth.ledge`), the others a lit lip.
+## Lower floors are a little darker, raised ones lighter (STEP_TINT a level).
+## View only: the sim's floor is flat and nobody's feet move.
+const STEP_HEIGHT := 12.0
+const STEP_INSET := 2
+const STEP_INSET_2 := 2
+const STEP_MIN_ROOM := 7
+const STEP_MIN_ROOM_2 := 11
+const STEP_TINT := 0.11
+const STEP_FACE_DARK := 0.22
+## What each kind of room does with its floor: -1 sinks it, 1 raises it, 0 picks
+## by the room's place (STEP_PICKS). Trap rooms stay flat: spikes need a level floor.
+## What a room of any other kind does, picked by its place: most sink or rise, one in five stays flat.
+const STEP_PICKS := [-1, 1, -1, 1, 0]
+const STEP_BY_KIND := {&"start": 1, &"chest": 1, &"mini_boss": -1, &"rest": -1, &"trap": 2}
+## The plinth at a wall's foot: a base course that stands out from the face
+## (its height on screen and how much of that is its lit top).
+const PLINTH_HEIGHT := 9.0
+const PLINTH_TOP := 3.0
+const PLINTH_LIGHT := 0.16
+const PLINTH_DARK := 0.2
 ## Extra screen pixels drawn past the edge, so nothing pops in.
 const MARGIN := 80.0
 const ArenaView := preload("res://scripts/game/arena_view.gd")
@@ -64,6 +90,8 @@ var party := false
 var own_seat := -1
 var _walls: Array[Rect2i] = []
 var _tile_colors := PackedColorArray()
+## Each tile's floor level (0 the corridors' and a room's rim), 8 added so a byte holds it.
+var _levels := PackedByteArray()
 ## The sim tick the exit gate was first seen open (-1 while shut), for its opening animation.
 var _open_since := -1
 
@@ -77,6 +105,7 @@ func _init(dungeon: DungeonMap, art: ArtStyle, arena_view: ArenaView, game_sim: 
 	view = arena_view
 	sim = game_sim
 	_walls = map.wall_rects()
+	_build_levels()
 	if look and not look.props.is_empty() and not low_detail:
 		dressing = Dressing.new(map, look, style, view, _walls, WALL_HEIGHT)
 
@@ -145,6 +174,7 @@ func draw_floor(canvas: CanvasItem) -> void:
 			TerrainArt.draw_floor(canvas, rect, t.x * 7 + t.y * 3 + (t.x * t.y) % 5, base, Vector2.ONE,
 					look.floor_style if look else &"")
 	if not low_detail:
+		_draw_steps(canvas, seen, size, stones)
 		_draw_wall_shade(canvas, seen, size)
 		_draw_wall_casts(canvas)
 	if dressing:
@@ -174,8 +204,59 @@ func _tile_color(t: Vector2i, stones: Array) -> Color:
 		# Big soft patches of lighter and darker stone across the floor, so it doesn't read as a grid.
 		var patch := sin(t.x * 0.37 + t.y * 0.21) * 0.6 + sin(t.x * 0.13 - t.y * 0.29 + 1.7) * 0.4
 		base = base.lightened(patch * PATCH_STRENGTH) if patch > 0.0 else base.darkened(-patch * PATCH_STRENGTH)
+		var lvl := level_at(t)
+		base = base.lightened(lvl * STEP_TINT) if lvl > 0 else base.darkened(-lvl * STEP_TINT)
 		_tile_colors[i] = base
 	return _tile_colors[i]
+
+
+## The floor levels of every room (see STEP_HEIGHT), from the map alone, so every
+## player of a party sees the same steps.
+func _build_levels() -> void:
+	_levels.resize(map.size.x * map.size.y)
+	_levels.fill(8)
+	if low_detail:
+		return
+	for room in map.rooms:
+		var r: Rect2i = room.rect
+		if mini(r.size.x, r.size.y) < STEP_MIN_ROOM:
+			continue
+		var way: int = STEP_BY_KIND.get(room.kind, 0)
+		if way == 2:
+			continue
+		if way == 0:
+			way = STEP_PICKS[absi(r.position.x * 73856093 ^ r.position.y * 19349663 ^ map.seed_value * 83492791) % STEP_PICKS.size()]
+		if way == 0:
+			continue
+		var inner := r.grow(-STEP_INSET)
+		_raise(inner, way)
+		if mini(r.size.x, r.size.y) >= STEP_MIN_ROOM_2:
+			_raise(inner.grow(-STEP_INSET_2), way)
+
+
+func _raise(r: Rect2i, by: int) -> void:
+	if r.size.x < 2 or r.size.y < 2:
+		return
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			if map.is_floor(Vector2i(x, y)):
+				_levels[y * map.size.x + x] += by
+
+
+## A tile's floor level: 0 the corridors and a room's rim, below 0 sunken, above 0 raised.
+func level_at(t: Vector2i) -> int:
+	if t.x < 0 or t.y < 0 or t.x >= map.size.x or t.y >= map.size.y:
+		return 0
+	return _levels[t.y * map.size.x + t.x] - 8
+
+
+## The steps between floor levels on screen (`Depth.steps`).
+func _draw_steps(canvas: CanvasItem, seen: Rect2i, size: float, stones: Array) -> void:
+	Depth.steps(canvas, style, seen, Vector2(size, size * ArenaView.Y_SCALE),
+		func(t: Vector2i) -> Vector2: return at(Vector2(map.origin_px() + t * map.tile_size)),
+		func(t: Vector2i) -> int: return level_at(t) if map.is_floor(t) else Depth.NO_FLOOR, STEP_HEIGHT,
+		func(t: Vector2i) -> Color:
+			return _tile_color(t, stones).darkened(STEP_FACE_DARK).lerp(style.ink, dark_at(at(Vector2(map.origin_px() + t * map.tile_size)))))
 
 
 ## How far a screen point has fallen into the dark at the screen's edges: 0 near
@@ -359,6 +440,7 @@ func _draw_wall(canvas: CanvasItem, w: Rect2i) -> void:
 		var foot := Color(style.ink, FACE_FOOT_DARK * face.a)
 		canvas.draw_polygon(PackedVector2Array([face_rect.position, face_rect.position + Vector2(face_rect.size.x, 0),
 			face_rect.end, face_rect.end - Vector2(face_rect.size.x, 0)]), PackedColorArray([lit, lit, foot, foot]))
+		_draw_plinth(canvas, face_rect, face)
 	var size := float(map.tile_size)
 	TerrainArt.draw_caps(canvas, top_rect, cap, Vector2(size, size * ArenaView.Y_SCALE),
 		w.position.x / map.tile_size * 7 + w.position.y / map.tile_size * 3)
@@ -371,6 +453,19 @@ func _draw_wall(canvas: CanvasItem, w: Rect2i) -> void:
 	canvas.draw_line(Vector2(a.x, c.y - WALL_HEIGHT), Vector2(c.x, c.y - WALL_HEIGHT), Color(cap.lightened(0.25), 0.6 * face.a), 2.0)
 	if look and look.wall_style == &"fence":
 		_draw_bars(canvas, a, c)
+
+
+## The base course at a wall's foot (ground depth 2026-11-10): it stands out from
+## the face, so its top catches the light and its front is a shade darker, and
+## the wall meets the floor in a step instead of a line.
+func _draw_plinth(canvas: CanvasItem, face_rect: Rect2, face: Color) -> void:
+	if look and look.wall_style == &"fence":
+		return
+	var top := Rect2(face_rect.position.x, face_rect.end.y - PLINTH_HEIGHT, face_rect.size.x, PLINTH_TOP)
+	var front := Rect2(face_rect.position.x, top.end.y, face_rect.size.x, PLINTH_HEIGHT - PLINTH_TOP)
+	canvas.draw_rect(front, Color(face.darkened(PLINTH_DARK), face.a))
+	canvas.draw_rect(top, Color(face.lightened(PLINTH_LIGHT), face.a))
+	canvas.draw_line(top.position, top.position + Vector2(top.size.x, 0), Color(style.ink, 0.35 * face.a), 1.0)
 
 
 ## Whether a fighter's feet stand where the wall is drawn over them (behind it on screen).

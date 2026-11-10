@@ -333,6 +333,7 @@ These **mirror** the rest of the game; they are the most common thing forgotten.
 - **Animation** (`rig.tres`: motions, attack_motions, hair_hidden_by, Upgrade-levels group): `test_animation_rig`, `test_animation_hitbox`, `tools/animation_audit.gd`, `docs/content/pose-review.md`; held weapon rules (far arm in front, foreshortening 80 to 100%, two-hand carry points).
 - **Race looks / bodies / heads**: `RaceLook`, `tools/lowpoly/race_bodies.py`; every race armor set for soldiers (`race_soldier_armor.py`).
 - **World art** (floors, walls, chests, props, dressing): `terrain.py`, `props.py` → `gen_terrain_art.py` `[T test_terrain_art]`; dungeon looks by `gen_dungeon_looks.py`.
+- **Ground height** (2026-11-10, view only): `Depth.ledge` / `steps` / `cell_ledges` (`scripts/game/depth.gd`) are used by `dungeon_painter.gd` (room levels from `DungeonMap.rooms`; a new room kind may want a row in `STEP_BY_KIND`), `world_painter.gd` (terraces keep clear of whatever `_terrace_free` lists: a new landmark or road goes there; `ARENA_RINGS` round `map.camps[0]`) and `survivors.gd` (`shelf_at`). `stone_slab` in `terrain.py` is shared by floors, caps, wall faces and some props: changing it re-renders them all. `[T test_ground_depth]`
 - **Docs:** `art.md`, `art-style.md`, `item-icons.md`; screenshots live in the project files, not the repo (some in `docs/screenshots/`).
 
 ---
