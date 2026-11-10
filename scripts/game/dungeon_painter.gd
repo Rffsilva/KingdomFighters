@@ -8,7 +8,7 @@ extends RefCounted
 ## How tall a wall stands, in screen pixels (art revamp 2026-11-05: 22 before,
 ## too flat to read as a wall). A wall a fighter stands behind is drawn
 ## see-through (WALL_SEE_THROUGH), so it never hides who is behind it.
-const WALL_HEIGHT := 44.0
+const WALL_HEIGHT := 64.0
 const WALL_SEE_THROUGH := 0.4
 ## The walls' cast shadows on the floor: how dark, in how many soft layers.
 const WALL_CAST_ALPHA := 0.6
