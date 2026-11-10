@@ -32,6 +32,7 @@ func _init() -> void:
 		test_events_without_a_sound_of_their_own,
 		test_music_tracks_exist,
 		test_fight_stems,
+		test_impact_takes,
 		test_buses_come_from_the_layout,
 		test_music_starts_without_a_press_off_the_web,
 		test_volumes_start_quiet,
@@ -252,6 +253,33 @@ func test_defense_sounds() -> void:
 	_check(MAP.defense_sound(&"sunward_seal_guard", false) == &"block_holy", "holy block")
 	for look in EffectLooks.DEFENSE_SHAPES:
 		_check(_bank.has("parry_ok_" + look), "parry_ok_%s exists" % look)
+
+
+## The impacts heard most have several takes, as loud as each other, and the same take never plays twice running.
+func test_impact_takes() -> void:
+	for kind in ["blunt", "slash", "pierce"]:
+		for tier in ["l", "m", "h"]:
+			var sound := StringName("hit_%s_%s" % [kind, tier])
+			_check(_bank.takes(sound) >= 2, "%s has takes (%d)" % [sound, _bank.takes(sound)])
+	_check(_bank.takes(&"block_ok") >= 2, "block_ok has takes")
+	_check(_bank.takes(&"ui_move") == 1 and _bank.takes(&"no_such_sound") == 1, "a sound without takes has one")
+	_check(SoundBank.take_name(&"hit_blunt_l", 1) == &"hit_blunt_l" and SoundBank.take_name(&"hit_blunt_l", 2) == &"hit_blunt_l_2", "take names")
+	for n in _bank.names():
+		var takes: int = _bank.takes(n)
+		for take in range(2, takes + 1):
+			var other := _bank.stream(SoundBank.take_name(n, take))
+			_check(other.data != _bank.stream(n).data, "%s take %d is its own sound" % [n, take])
+			_check(absf(_rms_db(SoundBank.take_name(n, take)) - _rms_db(n)) < 1.0, "%s take %d is as loud as take 1" % [n, take])
+	for count in [2, 3]:
+		var last := 0
+		var seen := {}
+		for roll in 40:
+			var take := SoundPlayer.pick_take(count, last, roll * 7 + 3)
+			_check(take >= 1 and take <= count and take != last, "take %d of %d after %d" % [take, count, last])
+			seen[take] = true
+			last = take
+		_check(seen.size() == count, "every one of %d takes is played" % count)
+	_check(SoundPlayer.pick_take(1, 0, 5) == 1, "one take is always itself")
 
 
 ## Adaptive music: every area track (a dungeon theme's, a land's) has a fight stem exactly as long as it,

@@ -11,6 +11,7 @@ const HEADER_SIZE := 12
 
 var mix_rate := 22050
 var _streams := {}
+var _takes := {}
 
 
 ## Reads a bank file. A missing or broken one gives an empty bank (the game
@@ -46,6 +47,23 @@ static func load_file(path := PATH) -> SoundBank:
 
 func has(sound_name: StringName) -> bool:
 	return _streams.has(sound_name)
+
+
+## How many takes a sound has: itself plus every `<name>_2`, `<name>_3`... in the bank (the impacts heard
+## most are rendered several times, tools/audio/sfx_lib.py TAKES).
+func takes(sound_name: StringName) -> int:
+	if _takes.has(sound_name):
+		return _takes[sound_name]
+	var n := 1
+	while _streams.has(take_name(sound_name, n + 1)):
+		n += 1
+	_takes[sound_name] = n
+	return n
+
+
+## The name of take `take` of a sound (take 1 is the sound itself).
+static func take_name(sound_name: StringName, take: int) -> StringName:
+	return sound_name if take <= 1 else StringName("%s_%d" % [sound_name, take])
 
 
 func stream(sound_name: StringName) -> AudioStreamWAV:
