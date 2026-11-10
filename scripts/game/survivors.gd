@@ -339,7 +339,8 @@ func _highlight() -> void:
 		if not child is Button or child.is_queued_for_deletion():
 			continue
 		var on: bool = k == _nav.index
-		child.modulate = Color.WHITE if on else Color(1, 1, 1, 0.6)
+		# Dimmed, never see-through: the horde must not show behind the text.
+		child.modulate = Color.WHITE if on else Color(0.68, 0.68, 0.68, 1.0)
 		for name in ["normal", "hover", "pressed", "disabled"]:
 			if on:
 				var box := StyleBoxFlat.new()
@@ -350,7 +351,13 @@ func _highlight() -> void:
 				box.set_content_margin_all(12)
 				child.add_theme_stylebox_override(name, box)
 			else:
-				child.remove_theme_stylebox_override(name)
+				var off := StyleBoxFlat.new()
+				off.bg_color = Color(STYLE.void_color, 1.0).lightened(0.06)
+				off.border_color = Color(STYLE.bone, 0.25)
+				off.set_border_width_all(2)
+				off.set_corner_radius_all(6)
+				off.set_content_margin_all(12)
+				child.add_theme_stylebox_override(name, off)
 		k += 1
 
 
