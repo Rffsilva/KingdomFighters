@@ -42,6 +42,9 @@ Checked against the stat rework, the Arena's removal, Survivor mode, the exit ga
 ## Code
 `scripts/game/quest_book.gd` (the chain, the goals, refresh and rewards), `quest_log.gd` (the screen), `quest_tracker.gd` (the dungeon's and Arena's note), `courtyard.gd` (`check_quests`, the tracker; the Online courtyard inherits it), hooks in `dungeon.gd`, `arena.gd`, `arena_party.gd`, `duel_pit.gd`, `gear_menu.gd`, `celestial_blacksmith.gd` and `online_courtyard.gd`. Test: `tests/test_quests.gd`.
 
+## Review (2026-11-11, gameplay review)
+The chain is 57 main quests and 19 side quests (`python3 tools/gen_quests.py` prints the counts); the gem quests above became attribute quests when gems were retired (2026-11-05) and the Open World's eight are side quests. The Advanced tutorial quest is "Supers, poise and statuses" (it named the Ultimate). Two changes wait for Ricardo on [todo.md](../todo.md): taking main quests automatically, and putting the Open World into the main chain.
+
 ## Not built
 - A "claim reward" button or a reward pick: rewards are paid at once.
 - Per-archetype quests or a different chain per archetype.

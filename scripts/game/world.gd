@@ -567,7 +567,7 @@ func _use() -> void:
 	elif runner.near(me, map.crypt_gate, 160):
 		_enter_crypt()
 	elif runner.near(me, map.region_gate, 160):
-		_say("The road north is shut for now. The Graveyard lands are not open yet.")
+		_say("The road north is shut for now. The castle's south gate sends you to the land that suits your level.")
 
 
 ## The first Crypt floor the character may enter (0 when it has none open).

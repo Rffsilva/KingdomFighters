@@ -141,6 +141,8 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 ## 4. Stats, levels and XP
 
+**Pacing check:** a change to XP (`data/xp_config.tres`, rank counts in a `DungeonLevel`, a land's packs, the Survivor chest) is measured with `tools/pacing_sim.gd` (the `gameplay-review` skill); update the pace stated in `docs/design/experience.md`.
+
 **Files:** `scripts/sim/stat_rules.gd`, `stat_scaling.gd`, `xp_rules.gd`, `xp_config.gd`; `data/xp_config.tres`; `scripts/game/character_sheet.gd`, `character_stats.gd`, `skill_offers.gd`.
 
 `StatRules` is referenced by ~77 files (sim, character sheet, gear chest, creator, Gemsmith, Glossary, server referee, race fighters, Survivor mode, dungeons).
