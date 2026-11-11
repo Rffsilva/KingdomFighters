@@ -73,6 +73,24 @@ func _init() -> void:
 	view.on_step([summon] as Array[Dictionary])
 	_check(view.hard_wave_ticks == ArenaView.HARD_WAVE_TICKS, "a boss calling soldiers is a hard wave")
 
+	# A popup never covers a Health bar: it slides aside, toward the middle.
+	view.show_hud = true
+	var bars: Array = view.health_bar_rects()
+	_check(bars.size() >= 1, "the HUD's Health bars are known to the popups")
+	for bar in bars:
+		var on_bar: Vector2 = bar.get_center() + Vector2(16, 60)
+		var moved: Vector2 = view._popup_clear_of_bars(on_bar, "PERFECT")
+		var width: float = ThemeDB.fallback_font.get_string_size("PERFECT", HORIZONTAL_ALIGNMENT_LEFT, -1, ArenaView.POPUP_TEXT_SIZE).x
+		var box := Rect2(moved - Vector2(0, ArenaView.POPUP_TEXT_SIZE), Vector2(width, ArenaView.POPUP_TEXT_SIZE + 4))
+		_check(not bar.intersects(box), "a PERFECT popup over the bar at %s is moved off it" % bar.position)
+	# ...and off the Health bar over a head: it rises above it.
+	for bar in view._head_bar_rects():
+		var on_head: Vector2 = bar.get_center() + Vector2(0, 14)
+		var risen: Vector2 = view._popup_clear_of_bars(on_head, "PERFECT")
+		var text_box := Rect2(risen - Vector2(0, ArenaView.POPUP_TEXT_SIZE), Vector2(60, ArenaView.POPUP_TEXT_SIZE + 4))
+		_check(risen.y < on_head.y and not bar.intersects(text_box), "a popup over a head's Health bar rises above it")
+	_check(view._popup_clear_of_bars(Vector2(600, 400), "PERFECT") == Vector2(600, 400), "a popup in the open stays put")
+
 	# The screen shake switch (Settings > Screen shake).
 	var cfg := "user://test_view.cfg"
 	ViewSettings.set_screen_shake(false, cfg)
