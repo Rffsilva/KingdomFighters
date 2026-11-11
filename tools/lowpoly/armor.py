@@ -110,9 +110,12 @@ def pauldron(side, color, size=1.0, trim=None, layers=2):
 
 def cape(color, top=SHOULDER_Z + 1.5, bottom=10.0, spread=1.0, rows=6, cols=7, back=1.0, seed=3):
     """A cloth cape from the shoulders down the back, flaring and folded,
-    its hem cut in points."""
+    its hem cut in points. One color (capes are dyed by their color), so its
+    detail is all shape (art review 2026-11-10: the backs were flat sheets):
+    deep folds that the flat shading picks out, a rolled hem and a collar roll."""
     pts = []
     rx_top, ry_top = 13.5, 8.8
+    long = rows >= 4
     for i in range(rows + 1):
         t = i / rows
         z = top + (bottom - top) * t
@@ -122,7 +125,7 @@ def cape(color, top=SHOULDER_Z + 1.5, bottom=10.0, spread=1.0, rows=6, cols=7, b
         for j in range(cols + 1):
             u = j / cols
             a = math.radians(95 + 170 * u)
-            fold = 1.2 * math.sin(u * math.pi * 4) * t
+            fold = (2.4 if long else 1.2) * math.sin(u * math.pi * 4) * t
             z_j = z
             if i == rows:
                 z_j += 2.6 * (j % 2)
@@ -133,7 +136,18 @@ def cape(color, top=SHOULDER_Z + 1.5, bottom=10.0, spread=1.0, rows=6, cols=7, b
         for j in range(cols):
             a, b, c, d = pts[i][j], pts[i][j + 1], pts[i + 1][j + 1], pts[i + 1][j]
             tris += [(a, b, c), (a, c, d)]
-    return Mesh.of(tris, color).jitter(0.35, seed)
+    m = Mesh.of(tris, color).jitter(0.35, seed)
+    if long:
+        # The rolled hem: a lip turned out along the bottom edge.
+        hem = [(p[0] * 1.06, p[1] * 1.06 - 0.6, p[2] + 1.6) for p in pts[rows]]
+        lip = []
+        for j in range(cols):
+            a, b, c, d = pts[rows][j], pts[rows][j + 1], hem[j + 1], hem[j]
+            lip += [(a, b, c), (a, c, d)]
+        m += Mesh.of(lip, color)
+        # The collar roll across the shoulders.
+        m += tube([pts[0][j] for j in range(0, cols + 1)], [1.5] * (cols + 1), 4, color)
+    return m
 
 
 def skirt(z_top, z_bottom, r_top, r_bottom, color, n=10, points=0, seed=5, cy=0.3, flare_back=1.0):
@@ -332,7 +346,7 @@ def fur_mantle():
     m += fur_ring(SHOULDER_Z + 1.5, 12.5, 8.2, FUR, FUR_LIGHT, n=11, size=4.0)
     # A golden clasp holding the cape (the reference's pendant).
     m += sphere(front(51.0, 1.5), (1.6, 1.2, 2.0), 4, 2, GOLD)
-    m += cape(CAPE_RED, bottom=6.0, spread=1.1)
+    m += cape(CAPE_RED, bottom=10.0, spread=1.1)
     return m
 
 
@@ -1257,8 +1271,8 @@ def bloodbear_pelt():
         m += claws((paw[0], paw[1] + 0.8, paw[2] - 1.6), (0, 0.2, -1), 3, spread=1.4, length=3.0, r=0.6)
     m += fur_ring(SHOULDER_Z + 1.8, 13.0, 8.6, BEAR, BEAR_LIGHT, n=12, size=4.4, seed=23)
     m += claws((0, 9.4, 49.5), (0, 0.3, -1), 5, spread=1.7, length=2.8, r=0.6)
-    m += cape(BEAR, bottom=4.0, spread=1.3, back=1.2, seed=7)
-    m += cape(BEAR_DARK, top=12.0, bottom=4.5, spread=1.4, rows=1, back=1.25, seed=9)
+    m += cape(BEAR, bottom=8.0, spread=1.3, back=1.2, seed=7)
+    m += cape(BEAR_DARK, top=14.0, bottom=8.5, spread=1.4, rows=1, back=1.25, seed=9)
     return m
 
 
@@ -1338,7 +1352,7 @@ def jotun_bone_plate():
             m += cone((x + side * (2 + k * 2.2), 1.0 - k, SHOULDER_Z + 4.0), (x + side * (3 + k * 2.6), 1.6 - k,
                       SHOULDER_Z + 8.5 - k), 1.0, 3, RIME_LIGHT)
     m += fur_ring(SHOULDER_Z + 1.5, 12.8, 8.4, RIME_LIGHT, "#c8e8f0", n=11, size=3.4, seed=37)
-    m += cape(JOTUN_CAPE, bottom=4.0, spread=1.3, back=1.1, seed=5)
+    m += cape(JOTUN_CAPE, bottom=8.0, spread=1.3, back=1.1, seed=5)
     return m
 
 

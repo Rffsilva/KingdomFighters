@@ -42,18 +42,38 @@ func _init() -> void:
 				_cast[StringName(key)] = parsed[key]
 
 
-## The cast entry for `key`: an id, or "<id>/<job>" for a camp's folk at work (the job's helm and chest over the entry).
+## How a crowd's figures differ from one another (art review 2026-11-10: every civilian of a race was one
+## figure): by variant, a size and a width in percent of the entry's, and whether it goes bare headed.
+const VARIANTS := [
+	{"size": 100, "width": 100, "bare": false},
+	{"size": 94, "width": 110, "bare": true},
+	{"size": 105, "width": 94, "bare": false},
+	{"size": 98, "width": 118, "bare": false},
+	{"size": 108, "width": 104, "bare": true},
+]
+
+
+## The cast entry for `key`: an id, or "<id>/<job>" for a camp's folk at work (the job's helm and chest over the
+## entry), either with "~<variant>" at its end for one of a crowd (`VARIANTS`).
 func _entry(key: StringName) -> Dictionary:
-	var parts := String(key).split("/")
+	var whole := String(key).split("~")
+	var parts := whole[0].split("/")
 	var d: Dictionary = _cast[StringName(parts[0])]
 	if parts.size() > 1 and _jobs.has(parts[1]):
 		d = d.duplicate(true)
 		d.armor.merge(_jobs[parts[1]], true)
+	if whole.size() > 1:
+		var v: Dictionary = VARIANTS[posmod(int(whole[1]), VARIANTS.size())]
+		d = d.duplicate(true)
+		d.size = int(d.get("size", 100)) * int(v.size) / 100
+		d.width = int(d.get("width", 100)) * int(v.width) / 100
+		if v.bare:
+			d.armor.erase("helm")
 	return d
 
 
 func has(id: StringName) -> bool:
-	return _cast.has(StringName(String(id).split("/")[0]))
+	return _cast.has(StringName(String(id).split("~")[0].split("/")[0]))
 
 
 static func ids_in(path := CAST_PATH) -> Array:
@@ -92,12 +112,15 @@ func _painter(id: StringName) -> CharacterPainter:
 	var size: int = int(d.get("size", 100))
 	var width: int = int(d.get("width", 100))
 	var lean: int = int(d.get("lean", 0))
-	var key := "%d/%d/%d" % [size, width, lean]
+	var head: int = int(d.get("head", 100))
+	var key := "%d/%d/%d/%d" % [size, width, lean, head]
 	if not _painters.has(key):
 		var painter := CharacterPainter.new(RIG.scaled(size))
 		# The NPC's own build: broad or lean, and a stoop (cast `width` percent, `lean` percent of its height).
 		painter.build = Vector2(width / 100.0, 1.0)
 		painter.lean = lean / 1000.0
+		# A child's head is big for its body (cast `head` percent).
+		painter.head_grow = head / 100.0
 		_painters[key] = painter
 	return _painters[key]
 
@@ -158,9 +181,11 @@ func live(id: StringName, origin: Vector2, target: Vector2, watching: bool, lit:
 
 ## Draws `id` at `feet` facing `facing` at once (no turning), walking when
 ## `walk_ticks` > 0: for crowds that share one figure (the Scrapmoor's goblins).
-func draw_as(canvas: CanvasItem, id: StringName, feet: Vector2, facing: int, walk_ticks: int, tick: int, job := &"") -> void:
+func draw_as(canvas: CanvasItem, id: StringName, feet: Vector2, facing: int, walk_ticks: int, tick: int, job := &"", variant := -1) -> void:
 	if job != &"" and _jobs.has(String(job)):
 		id = StringName("%s/%s" % [id, job])
+	if variant >= 0:
+		id = StringName("%s~%d" % [id, variant % VARIANTS.size()])
 	var f := fighter(id)
 	f.facing = facing
 	_pose(f, "", 0.0)

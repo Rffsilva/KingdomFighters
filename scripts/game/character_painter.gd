@@ -96,6 +96,8 @@ var _ko_xf := Transform2D.IDENTITY
 ## screen x (a stoop). View only; ONE and 0 leave the figure as it is.
 var build := Vector2.ONE
 var lean := 0.0
+## How much bigger the head is drawn than the body's scale (an NPC child's: `NpcFigures`).
+var head_grow := 1.0
 var _mirror := 1.0
 ## The upgrade level of the piece being drawn (0 for the body), the tick it is
 ## drawn on, and the art made for upgrade levels: the piece's art with more
@@ -286,10 +288,10 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var body_mirror := -1.0 if DIRECTIONS[posed.body_facing][1] else 1.0
 	_draw_part(canvas, "body_" + body_dir, s.chest, hip, body_mirror, squash, tint, rig.body_drop,
 		own if own != "" else folder, tilt)
-	var head_squash := squash
+	var head_squash := squash * head_grow
 	var head_folder := folder
 	if race_look:
-		head_squash = squash * race_look.head_scale
+		head_squash = squash * race_look.head_scale * head_grow
 		if race_look.folder != "":
 			head_folder = race_look.folder
 	var neck := feet - Vector2(0, rig.neck_height * squash.y) + head_shift

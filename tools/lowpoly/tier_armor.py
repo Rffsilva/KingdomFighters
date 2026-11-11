@@ -293,7 +293,7 @@ def _open_coat(color, pad, bottom, r_bottom, half_angle):
 
 def starweaver_chest():
     # A night-sky cape down to the heels, strewn with stars.
-    m = cape(COSMOS, bottom=6.0, spread=1.25, rows=7, back=1.2, seed=12)
+    m = cape(COSMOS, bottom=9.0, spread=1.25, rows=7, back=1.2, seed=12)
     rnd = np.random.default_rng(5)
     stars = []
     for _ in range(16):
@@ -696,7 +696,7 @@ def stormfeather_chest():
     bolt = [front(48, 1.8, -3), front(43, 1.8, 2), front(41, 1.8, -2), front(35, 1.8, 3)]
     m += lit(tube(bolt, [0.8] * 4, 3, LIGHTNING))
     # The feather cloak, white over blue, and feathered pauldrons.
-    m += cape(STORM_DARK, bottom=8.0, spread=1.2, back=1.1, seed=13)
+    m += cape(STORM_DARK, bottom=10.0, spread=1.2, back=1.1, seed=13)
     for row in range(2):
         z = SHOULDER_Z + 1.5 - row * 4
         for k in range(12):
@@ -820,7 +820,6 @@ def seraph_helm():
     # A wing on each side of the helm.
     for side in (-1, 1):
         m += wing((side * (rx + 0.8), -1.0, hz(3)), side, SERAPH, SERAPH_MID, size=1.25, seed=6 + side, sweep=22)
-    m += halo(SKULL_TOP + 6.0, 9.0, HALO_FIRE, cy=-3.0, n=14, thick=1.0).rot("x", 70, about=(0, -3, SKULL_TOP + 6))
     return m
 
 
@@ -828,7 +827,8 @@ def seraph_chest():
     m = swap(templar_tabard(), {TABARD: SERAPH, CROSS: (HALO_FIRE, True), MAIL: SERAPH_MID, STEEL: SERAPH,
                                 STEEL_MID: GILT, GOLD: GILT})
     for side in (-1, 1):
-        for k in range(3):
+        # One tier of feathers (three, and a halo on the helm, until the art review of 2026-11-10: too busy).
+        for k in range(1):
             m += feathers((side * (SHOULDER_X - 1), 0.5 - k, SHOULDER_Z + 4 - k * 2.6), (side, -0.7 - k * 0.3), 4,
                           SERAPH, length=8 - k, spread=40, r=2.0, tip=GILT, seed=3 * k + side)
     m += sun(front(42, 2.6), 3.4, GILT, rays=8)
@@ -947,7 +947,7 @@ def imperator_chest():
         m += box(p, (3.6, 1.0, 7.5), PURPLE if k % 2 else IMP_GOLD_DARK).rot("z", -math.degrees(a), about=p)
     for side in (-1, 1):
         m += pauldron(side, IMP_GOLD, 1.1, IMP_GOLD_DARK, layers=2)
-    m += cape(PURPLE, bottom=6.0, spread=1.1, seed=17)
+    m += cape(PURPLE, bottom=10.0, spread=1.1, seed=17)
     return m
 
 
@@ -1115,18 +1115,14 @@ def ascended_helm():
 
 
 def ascended_chest():
-    """A white silk wrap robe trimmed in gold, a silk ribbon floating in an
-    arch behind the shoulders, and a wheel of light behind the back."""
+    """A white silk wrap robe trimmed in gold and a wheel of light behind the back (the floating ribbon and the
+    motes went 2026-11-10, art review: one accessory, the wheel)."""
     m = torso(ASCEND, pad=1.0)
     m += skirt(HIP_Z + 4, 17.0, (12.6, 8.8), (14.0, 10.2), ASCEND, points=1)
     for side in (-1, 1):
         m += tube([(side * 7.5, 6.0, 53.5), front(46, 1.6, side * 3), front(38, 1.7, -side * 5),
                    front(HIP_Z + 5, 1.7, -side * 8)], [0.9] * 4, 4, ASCEND_GOLD, squash=0.5)
     m += torso_band(HIP_Z + 2.0, HIP_Z + 5.0, 2.2, ASCEND_GOLD)
-    # The floating ribbon, from hip to hip in an arch behind the shoulders.
-    path = [(-12, 7, 13), (-19, 2, 23), (-17, -2, 35), (-23, -6, 48), (-16, -11, 60), (-6, -13, 64), (6, -13, 64),
-            (16, -11, 60), (23, -6, 48), (17, -2, 35), (19, 2, 23), (12, 7, 13)]
-    m += tube(path, [1.8] * len(path), 4, SILK, squash=0.3)
     # The wheel of light: a rim, eight spokes and a hub, upright behind the back.
     wheel = loop(12.0, LIGHT, n=16, thick=0.8) + loop(8.0, ASCEND_GOLD, n=12, thick=0.5)
     for k in range(8):
@@ -1134,7 +1130,6 @@ def ascended_chest():
         wheel += tube([(0, 0, 0), (12.0 * math.cos(a), 12.0 * math.sin(a), 0)], [0.5, 0.5], 3, ASCEND_GOLD)
     wheel += sphere((0, 0, 0), 2.0, 6, 3, LIGHT)
     m += lit(wheel.rot("x", 90)).move(0, -14.5, 42)
-    m += dots(around(36, 19, 15, 10, phase=0.3), 1.0, LIGHT)
     return m
 
 
@@ -1629,7 +1624,7 @@ def gloam_wraith_chest():
     m = swap(shadowweave_coat(), {SHADOW: WRAITH, SHADOW_DARK: WRAITH_DARK, SHADOW_LIGHT: SMOKE, BLOOD: SMOKE,
                                   FROST: (ICE, True)})
     # A ragged cloak trailing smoke, and ice crystals at the shoulders.
-    m += cape(WRAITH_DARK, bottom=2.0, spread=1.5, back=1.3, rows=7, seed=33).jitter(1.0, 3)
+    m += cape(WRAITH_DARK, bottom=7.0, spread=1.5, back=1.3, rows=7, seed=33).jitter(1.0, 3)
     for k in range(6):
         m += sphere((-8 + k * 3.2, -16 - (k % 2) * 2, 6 + (k % 3) * 3), 2.6, 4, 2, SMOKE).jitter(0.5, k)
     for side in (-1, 1):

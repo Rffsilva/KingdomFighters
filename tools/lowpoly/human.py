@@ -417,7 +417,8 @@ def base_arm():
 def fist(color, grow=0.0):
     """A big blocky fist around FIST_Z, knuckles forward."""
     g = grow
-    m = box((0, 0.6, FIST_Z), (7.6 + g, 7.0 + g, 7.2 + g), color, top_scale=(0.9, 0.9))
+    # Tapered to the wrist (art review 2026-11-10: the fists were plain blocks).
+    m = box((0, 0.6, FIST_Z), (7.6 + g, 7.0 + g, 7.2 + g), color, top_scale=(0.72, 0.78))
     m += box((0, 3.9 + g / 2, FIST_Z - 0.6), (6.6 + g, 2.0, 5.4 + g), color, top_scale=(0.9, 0.8))
     m += box((-4.2 - g / 2, 1.2, FIST_Z + 0.8), (1.8, 3.4, 4.4), color)
     return m

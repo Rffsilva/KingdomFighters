@@ -1,5 +1,5 @@
 {
-	"_about": "The courtyard NPCs as low-poly figures (depth pass 2026-11-07): drawn by NpcFigures with the fighters' painter, so they have volume, 5 facings and turn toward the character. look: Appearance fields. armor: data/npc_gear paths (each NPC has outfits of its own, tools/lowpoly/npc_armor.py, written by tools/gen_npc_gear.py) (helm, chest, gloves, pants; leave one out to show the face or hair). weapon / off_hand: WeaponData paths. size: percent of a fighter. act: the weapon move played in the NPC's act window (NpcMotion.DEFS), light, medium, heavy or unique, or empty. race: a RaceData path (the figure takes the race's body and head). Scrapmoor folk are here too: the Quartermaster and the goblin civilians (goblin, goblin_kid). _jobs: the camps' folk wear work gear over their race's body by job (`draw_as(..., job)`): a cook's toque and apron, a smith's apron, a gambler's eyeshade, a digger's lamp, an acolyte's robe. weapon: an NPC's own tool (tools/lowpoly/npc_tools.py, data/npc_gear/tools/), a copy of a weapon whose moves and hold it shares.",
+	"_about": "The courtyard NPCs as low-poly figures (depth pass 2026-11-07): drawn by NpcFigures with the fighters' painter, so they have volume, 5 facings and turn toward the character. look: Appearance fields. armor: data/npc_gear paths (each NPC has outfits of its own, tools/lowpoly/npc_armor.py, written by tools/gen_npc_gear.py) (helm, chest, gloves, pants; leave one out to show the face or hair). weapon / off_hand: WeaponData paths. size: percent of a fighter. act: the weapon move played in the NPC's act window (NpcMotion.DEFS), light, medium, heavy or unique, or empty. race: a RaceData path (the figure takes the race's body and head). Scrapmoor folk are here too: the Quartermaster and the goblin civilians (goblin, goblin_kid). _jobs: the camps' folk wear work gear over their race's body by job (`draw_as(..., job)`): a cook's toque and apron, a smith's apron, a gambler's eyeshade, a digger's lamp, an acolyte's robe. weapon: an NPC's own tool (tools/lowpoly/npc_tools.py, data/npc_gear/tools/), a copy of a weapon whose moves and hold it shares. head: percent the head is drawn at over the body's size (the children's: a big head on a slight body). Crowds differ by variant (NpcFigures.VARIANTS: size, width, bare headed).",
 	"helper": {
 		"look": {
 			"sex": 0,
@@ -248,7 +248,9 @@
 		},
 		"weapon": "",
 		"size": 60,
-		"act": ""
+		"act": "",
+		"width": 90,
+		"head": 128
 	},
 	"skeleton": {
 		"race": "res://data/races/skeleton.tres",
@@ -270,7 +272,9 @@
 		},
 		"weapon": "",
 		"size": 64,
-		"act": ""
+		"act": "",
+		"width": 90,
+		"head": 128
 	},
 	"troll": {
 		"race": "res://data/races/troll.tres",
@@ -292,7 +296,9 @@
 		},
 		"weapon": "",
 		"size": 104,
-		"act": ""
+		"act": "",
+		"width": 90,
+		"head": 128
 	},
 	"orc": {
 		"race": "res://data/races/orc.tres",
@@ -314,7 +320,9 @@
 		},
 		"weapon": "",
 		"size": 68,
-		"act": ""
+		"act": "",
+		"width": 90,
+		"head": 128
 	},
 	"dragonkin": {
 		"race": "res://data/races/dragonkin.tres",
@@ -336,7 +344,9 @@
 		},
 		"weapon": "",
 		"size": 92,
-		"act": ""
+		"act": "",
+		"width": 90,
+		"head": 128
 	},
 	"banker": {
 		"look": {

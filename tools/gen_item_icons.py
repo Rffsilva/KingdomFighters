@@ -75,8 +75,20 @@ def save(img, *parts):
     img.save(path)
 
 
+# A glove icon shows the forearm and fist only, as a pair (art review 2026-11-10: a whole sleeve read as a
+# tube): triangles above this height on the arm are left out, and the second glove stands this far beside.
+GLOVE_CUT_Z = -8.0
+GLOVE_PAIR_GAP = 10.5
+
+
 def glove_icon(m):
-    return fit(tight(m.rot("y", GLOVE_TURN), yaw=GLOVE_YAW))
+    keep = m.tris[:, :, 2].max(axis=1) <= GLOVE_CUT_Z + 2.0
+    if keep.sum() >= 8:
+        m = M.Mesh(m.tris[keep], m.cols[keep], m.glow[keep], m.hold[keep])
+    # Fists up, side by side, the second a little behind.
+    one = m.rot("x", 180).rot("z", 20)
+    pair = one.move(-GLOVE_PAIR_GAP / 2, 0, 0) + one.move(GLOVE_PAIR_GAP / 2, -3.0, 1.5)
+    return fit(tight(pair, yaw=GLOVE_YAW))
 
 
 # --- Weapons ---
