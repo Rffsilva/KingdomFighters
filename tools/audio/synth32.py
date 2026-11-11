@@ -571,8 +571,15 @@ def dark_choir(f, dur, v):
 
 
 def toll(f, dur, v):
-    """A low, dull bell: inharmonic, rolled off."""
-    return lp(bell(f, max(dur, 2.0), v), 1800) * 1.4
+    """A low, dull toll: one deep struck note that rings for a long time. Its partials are in tune
+    (the note, the octave, the fifth over it) since 2026-11-11: it was a low passed bell with
+    partials at 2.76 and 5.4 times the note, the cow bell fault an octave down (see handpan)."""
+    d = max(dur, 2.0) + 0.8
+    out = 0.0
+    for ratio, g, tau in ((1.0, 1.0, 1.1), (2.0, 0.45, 0.8), (3.0, 0.22, 0.5), (0.5, 0.3, 1.3)):
+        out = out + sine(const(f * ratio, d), 0.2 * ratio) * g * dec(d, tau, 0.003)
+    thud = lp(white(n_samples(d), 29), 500) * dec(d, 0.03, 0.001) * 0.3
+    return lp(out + thud, 1800) * v * 0.7
 
 
 def drone(f, dur, v):
@@ -622,10 +629,11 @@ def bowed_metal(f, dur, v):
 
 
 def music_box(f, dur, v):
-    """A small, old music box: a struck tine, slightly out of tune."""
+    """A small, old music box: a struck tine. In tune since 2026-11-11 (it was 0.6% sharp with
+    partials at 3.02 and 5.4: struck and out of tune, which the music does not play)."""
     d = max(dur, 0.4) + 0.5
-    fr = const(f * 1.006, d)
-    x = sine(fr) + 0.25 * sine(fr * 3.02) + 0.1 * sine(fr * 5.4)
+    fr = const(f, d)
+    x = sine(fr) + 0.25 * sine(fr * 3.0) * dec(d, 0.3, 0.001) + 0.1 * sine(fr * 5.0) * dec(d, 0.15, 0.001)
     return lp(x, 3500) * dec(d, 0.5, 0.001) * v * 0.6
 
 

@@ -31,7 +31,7 @@ A god of a second race (`MorwenFight`) extends `GodFight` and fills the four hoo
 - A mechanic that talks to the party puts `"say": "<line>"` on its runner event; world.gd shows it, no scene change. A rule on players (no dodging, stand still, no healing) goes through `ClauseRules`.
 - Helpers a fight moves itself are inert units listed in `WorldRunner.HELPERS`; mechanics read `sim.events` (`hit` has `attacker` and `target`).
 - The view for a region's bosses is its own painter called from `WorldPainter` (`EmberPainter`): it takes the painter untyped (WorldPainter and ArenaView have no `class_name`; preload ArenaView).
-- A boss's death is silence, one toll and a sting, not a jingle (`SoundPlayer.fall(SoundScore.sting(...))`, 2026-11-11); a new field boss also takes its bar of the god's theme (`music_lib.FIELD_BOSSES`, rerender its theme and `--theme`). See [create-sound](../create-sound/SKILL.md).
+- A boss's death is silence, one toll and a sting, not a jingle (`SoundPlayer.fall(SoundScore.sting(...))`, 2026-11-11); a new field boss also takes its bar of the god's theme (`music_lib.FIELD_BOSSES`, rerender its theme and `--theme`); its theme passes `python3 tools/sound_audit.py mix <track>` (beds under the tune, no cow bells, drums on the beat: the sound bible's music rules 8 to 12). See [create-sound](../create-sound/SKILL.md).
 - Every boss gets a **music brief** in its design doc and a line in `WorldRegion.boss_music` (boss id to track, skipped while the .ogg is missing); the sound thread composes.
 - After a new `class_name` run `godot --headless --path . --import`; shots: `tools/world_shots.gd` with `region=N` and `god1..god5`.
 

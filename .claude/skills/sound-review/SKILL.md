@@ -17,6 +17,7 @@ python3 tools/sound_audit.py sfx --all --json <dir>/sfx_audit.json
 python3 tools/sound_audit.py families
 python3 tools/sound_audit.py recipes
 python3 tools/sound_audit.py music --json <dir>/music_audit.json
+python3 tools/sound_audit.py mix --json <dir>/mix_audit.json      # beds under the tune, no cow bells, not muffled, drums on the beat (10 minutes)
 python3 tools/audio/music_stats.py
 ```
 `<dir>` is `/mnt/project-files/sound-review/<date>/`. Diff against the last review's JSON.

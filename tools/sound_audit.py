@@ -13,6 +13,10 @@ effects and minor, low-registered music; these numbers find what isn't.
   python3 tools/sound_audit.py speaker [--all]     what a small speaker (nothing under 180 Hz) loses of each sound and track
   python3 tools/sound_audit.py lands                which instrument leads each land's tracks; exits 1 when a land's
                                                     area track lacks its signature or another land plays it
+  python3 tools/sound_audit.py mix [track ...] [--jobs 4]
+                                                    the music rules of 2026-11-11 (see "Mix flags" below) on every track,
+                                                    or on the named ones; exits 1 when a track or a voice is flagged
+                                                    (about 10 minutes for all of them: it lays every part of every track)
   python3 tools/sound_audit.py space out.mp3 [--names hit_blunt_h,parry_ok,ko]
                                                     a file to listen to: each sound dry, then in every space
   python3 tools/sound_audit.py audition out.mp3 --names hit_blunt_*,ko [--bank a.bank --bank b.bank]
@@ -45,6 +49,18 @@ Flags (thresholds at the top; guides, not targets to game):
           degrees (major 3rd, 6th, 7th) than dark ones (minor 2nd, 3rd, 6th, tritone)
   SHRILL  a track whose lead sits above LEAD_MIDI_MAX
   BRIGHTLEAD a track led by a bright, playful voice (BRIGHT_VOICES)
+
+Mix flags (`mix`; Ricardo's rules of 2026-11-11, in the sound bible's rules for every music track):
+  COWBELL a track that plays a banned voice (BANNED_VOICES: the anvil, the bell), or a struck or
+          plucked voice whose partials are out of tune (see `struck_rows`: the clank he hears as a cow bell)
+  BEDLOUD a held bed (a music_lib.BED voice playing chords or notes a bar long: drone, choir chords,
+          organ, tremolo, pad) that is louder than the loudest tune part (not a bed, not the fight
+          layer), each part laid alone and measured while it sounds, after the bed's share. A bed
+          voice singing one line (a chanting choir) counts as a tune
+  MUFFLED a rendered track with less than MIX_HIGH_MIN of its energy over 2 kHz
+  NOPERC  a track without the shared hand percussion (the frame drum and the shaker)
+  OFFBEAT a frame drum hit that is not on the track's own beat (music_lib.beat_steps)
+  BRASS   a track that plays a brass voice (BRASS_VOICES)
 """
 import argparse
 import json
@@ -68,6 +84,25 @@ SQUEAK_HZ = 700.0
 RISE_SEMITONES = 3.0
 LEAD_MIDI_MAX = 76  # E5
 BRIGHT_VOICES = ("flute", "bell", "steel", "ep", "supersaw", "glock", "whistle", "pluck", "square")
+
+## The mix check (2026-11-11).
+BANNED_VOICES = ("anvil", "bell")
+BRASS_VOICES = ("brass", "horn", "trumpet", "trombone", "tuba")
+## A voice is struck (or plucked) when it reaches its peak within this time.
+STRUCK_ATTACK_MS = 25.0
+## A partial this strong against the loudest one must be in tune...
+PARTIAL_FLOOR_DB = -24.0
+## ...which is this close to a whole multiple of the note (or to its octave below).
+PARTIAL_TOLERANCE = 0.025
+MIX_HIGH_MIN = 0.003
+## A bed may be this much louder than the loudest other part before it is flagged (measuring slack).
+BED_SLACK = 1.0
+## A part sounds in the 100 ms frames that are at least this share of its loudest frame.
+SOUNDING = 0.1
+## A part whose notes start this many at a time plays chords.
+BED_CHORD = 1.5
+## Parts that are neither a bed nor the tune (the fight layer, swells): not what a bed is measured against.
+UNDER_VOICES = ("riser", "war_bass", "spiccato", "pizz", "<lambda>")
 
 ## Sound families that must land heavy: hits, blows, deaths, blocks, parries,
 ## big Skills. Menu, reward and pickup sounds are judged by pitch only.
@@ -458,6 +493,147 @@ def print_speaker(rows, everything):
         float(np.median(sfx)), float(np.median(music)) if music else 0.0, sum(1 for r in rows if r["flag"])))
 
 
+def _voices(music_lib):
+    """Every voice the music plays, by name: the tracks', the stems', the stings' and the tunes'."""
+    out = {}
+    tracks = list(music_lib.TRACKS.values())
+    for extra in ("stings", "tunes"):
+        fn = getattr(music_lib, extra, None)
+        if fn:
+            got = fn()
+            tracks += list(got.values()) if isinstance(got, dict) else list(got)
+    for t in tracks:
+        for ch in getattr(t, "channels", []):
+            out.setdefault(getattr(ch.inst, "__name__", "voice"), ch.inst)
+    import synth32
+    out.setdefault("handpan", synth32.handpan)
+    return out
+
+
+def struck_rows(music_lib=None):
+    """Each struck or plucked voice of the music and whether its partials are in tune."""
+    if music_lib is None:
+        import music_lib
+    import synth as base
+    rate, f0 = base.SR, 220.0
+    rows = []
+    for name, make in sorted(_voices(music_lib).items()):
+        if name == "<lambda>":
+            continue
+        x = np.asarray(make(f0, 1.0, 1.0), dtype=np.float64)
+        if not len(x) or not np.abs(x).max():
+            continue
+        env = np.abs(x)
+        attack = 1000.0 * int(np.argmax(env >= 0.9 * env.max())) / rate
+        if attack > STRUCK_ATTACK_MS:
+            continue
+        spec = np.abs(np.fft.rfft(x * np.hanning(len(x))))
+        freqs = np.fft.rfftfreq(len(x), 1.0 / rate)
+        floor = spec.max() * 10 ** (PARTIAL_FLOOR_DB / 20.0)
+        off = []
+        peaks = [i for i in range(2, len(spec) - 2) if spec[i] > floor and spec[i] >= spec[i - 1] and spec[i] > spec[i + 1]
+                 and spec[i] >= spec[i - 2] and spec[i] > spec[i + 2] and freqs[i] > 40]
+        tonal = float(sum(spec[i] ** 2 for i in peaks) / max((spec ** 2).sum(), 1e-12))
+        for i in peaks:
+            ratio = freqs[i] / f0
+            near = 0.5 if ratio < 0.75 else float(round(ratio))
+            if near and abs(ratio - near) / near > PARTIAL_TOLERANCE:
+                off.append(round(float(ratio), 2))
+        rows.append(dict(name=name, attack_ms=round(attack, 1), off=sorted(set(off)), flag="COWBELL" if off else ""))
+    return rows
+
+
+def _mix_row(name):
+    import music_lib
+    import synth as base
+    track = music_lib.TRACKS[name]
+    step_s = 60.0 / track.bpm / 4.0
+    n = int(round(track.bars * track.steps * step_s * base.SR))
+    tail = int(6.0 * base.SR)
+    # Each part alone: its level while it sounds (over the 100 ms frames within SOUNDING of its loudest), so a
+    # sparse lead is not judged quieter than a bed that never stops.
+    win = int(0.1 * base.SR)
+    parts = []
+    voices = set()
+    for ch in track.channels:
+        if not ch.events:
+            continue
+        voice = getattr(ch.inst, "__name__", "voice")
+        voices.add(voice)
+        mono = music_lib._lay(ch.events, ch.inst, n, tail, step_s) * music_lib.bed_gain(ch)
+        frames = mono[:len(mono) // win * win].reshape(-1, win)
+        frame_rms = np.sqrt((frames ** 2).mean(axis=1))
+        sounding = frame_rms[frame_rms > SOUNDING * frame_rms.max()] if frame_rms.max() > 0 else frame_rms
+        loud = float(np.sqrt((sounding ** 2).mean())) if len(sounding) else 0.0
+        starts = {}
+        for e in ch.events:
+            starts[e[0]] = starts.get(e[0], 0) + 1
+        chords = float(np.mean(list(starts.values()))) >= BED_CHORD
+        held = float(np.median([e[1] for e in ch.events])) >= track.steps
+        # A bed voice that sings one line of notes shorter than a bar is a tune (a chanting choir).
+        kind = "bed" if voice in music_lib.BED and (chords or held) else ("under" if voice in UNDER_VOICES else "tune")
+        parts.append((voice, kind, loud))
+    beds = [(v, l) for v, k, l in parts if k == "bed"]
+    others = [(v, l) for v, k, l in parts if k == "tune"]
+    top_bed = max(beds, key=lambda kv: kv[1]) if beds else ("-", 0.0)
+    top = max(others, key=lambda kv: kv[1]) if others else ("-", 0.0)
+    flags = []
+    if voices & set(BANNED_VOICES):
+        flags.append("COWBELL")
+    if any(b in v for v in voices for b in BRASS_VOICES):
+        flags.append("BRASS")
+    if top[1] and top_bed[1] > top[1] * BED_SLACK:
+        flags.append("BEDLOUD")
+    kinds = {d[2] for d in track.drums}
+    if not {"f", "j"} <= kinds:
+        flags.append("NOPERC")
+    beat = music_lib.beat_steps(track)
+    if any(d[2] == "f" and (d[0] % track.steps) % beat for d in track.drums):
+        flags.append("OFFBEAT")
+    high = 0.0
+    path = os.path.join(MUSIC_DIR, name + ".ogg")
+    if os.path.exists(path):
+        x, rate = _decode(path)
+        spec = np.abs(np.fft.rfft(x)) ** 2
+        freqs = np.fft.rfftfreq(len(x), 1.0 / rate)
+        high = float(spec[freqs > 2000].sum() / (spec.sum() or 1.0))
+        if high < MIX_HIGH_MIN:
+            flags.append("MUFFLED")
+    return dict(name=name, bed=top_bed[0], bed_level=round(top_bed[1], 4), tune=top[0], tune_level=round(top[1], 4),
+                bed_over_tune=round(top_bed[1] / top[1], 2) if top[1] else 0.0, high=round(high, 4),
+                drums=len(track.drums), voices=sorted(voices),
+                parts=[(v, k, round(l, 4)) for v, k, l in parts], flags=flags)
+
+
+def mix_rows(names=None, jobs=4):
+    import multiprocessing
+    import music_lib
+    names = list(names) if names else list(music_lib.TRACKS)
+    struck = struck_rows(music_lib)
+    sour = {r["name"] for r in struck if r["flag"]}
+    with multiprocessing.Pool(jobs) as pool:
+        rows = pool.map(_mix_row, names, chunksize=1)
+    for r in rows:
+        if sour & set(r["voices"]) and "COWBELL" not in r["flags"]:
+            r["flags"].insert(0, "COWBELL")
+    return struck, rows
+
+
+def print_mix(struck, rows):
+    print("Struck and plucked voices (a partial out of tune is the clank of a cow bell):")
+    for r in struck:
+        print("  %-14s attack %5.1f ms  %s" % (r["name"], r["attack_ms"],
+                                             ("out of tune at x%s  COWBELL" % ", x".join(str(o) for o in r["off"])) if r["off"] else "in tune"))
+    print()
+    print("%-22s %-11s %7s  %-12s %7s %6s %7s  %s" % ("track", "bed", "level", "loudest", "level", "ratio", ">2kHz", "flags"))
+    for r in sorted(rows, key=lambda r: -r["bed_over_tune"]):
+        print("%-22s %-11s %7.4f  %-12s %7.4f %6.2f %6.2f%%  %s" % (r["name"], r["bed"], r["bed_level"], r["tune"], r["tune_level"],
+                                                               r["bed_over_tune"], 100 * r["high"], " ".join(r["flags"])))
+    bad = [r for r in rows if r["flags"]]
+    print()
+    print("%d of %d tracks flagged, %d of %d struck voices out of tune" % (len(bad), len(rows), sum(1 for r in struck if r["flag"]), len(struck)))
+
+
 def land_rows():
     """Every track with its land, the land's signature voice and how many notes that voice plays in it."""
     import music_lib
@@ -515,16 +691,24 @@ def space_audition(out_path, names):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition", "speaker", "lands", "space"])
+    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition", "speaker", "lands", "space", "mix"])
     ap.add_argument("files", nargs="*")
     ap.add_argument("--json")
     ap.add_argument("--all", action="store_true", help="list unflagged sounds too")
     ap.add_argument("--bank", action="append", help="audition: a bank to play from (twice to compare A then B)")
+    ap.add_argument("--jobs", type=int, default=4, help="mix: how many tracks are measured at once")
     ap.add_argument("--names", help="audition: comma separated sound names, a trailing * for a prefix")
     args = ap.parse_args()
     if args.what == "audition":
         audition(args.files[0], args.names.split(","), args.bank or [BANK])
         return
+    if args.what == "mix":
+        struck, rows = mix_rows(args.files, args.jobs)
+        print_mix(struck, rows)
+        if args.json:
+            with open(args.json, "w") as f:
+                json.dump(dict(struck=struck, tracks=rows), f, indent=1)
+        sys.exit(1 if any(r["flags"] for r in rows) or any(r["flag"] for r in struck) else 0)
     if args.what == "lands":
         rows = land_rows()
         print_lands(rows)

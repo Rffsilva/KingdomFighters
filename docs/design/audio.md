@@ -125,6 +125,17 @@ After: the courtyard has 22% of its energy under 150 Hz (39% before) and 1.0% ov
 
 Too much percussion: lower `PERC_GAIN` or `DRUM_LIFT`. Handpan too loud or too long: `HANDPAN_GAIN`, or the decay times in `synth32.handpan`. Listening file: project files `sound-review/mix/handpan-and-drums.mp3`.
 
+## The music review against the new rules (2026-11-11, Ricardo: "Sounds really good. Please update the skills and review all music with the new guidelines"; numbers Proposed until he has listened)
+
+The rules of the last three rounds are now checked by numbers: `python3 tools/sound_audit.py mix` lays each part of a track alone and measures it while it sounds, and flags **COWBELL** (a struck voice out of tune), **BEDLOUD** (a bed over the tune), **MUFFLED**, **NOPERC** (no percussion), **OFFBEAT** (percussion off the track's pulse) and **BRASS**. It exits 1 when any track is flagged. What it found in all 74 tracks:
+
+- **The last out of tune struck voices.** The low toll (`synth32.toll`, in 19 tracks and every sting) and the music box (8 tracks) were still struck partials off the note. Both are in tune now.
+- **No track is muffled, without percussion or off the beat.**
+- **Seven themes had choir chords over their land's voice**: boss_emberquill (1.92 times the tune), boss_aurelion (1.68), boss_skeleton_lich (1.25), ulgrim_2 (1.22), ulgrim_1 (1.17), boss_dragonkin_frost (1.16) and boss_vael (1.03). Their choir gains in `music_lib.py` are now 0.82 to 0.86 of what they were, which puts each under its tune.
+- `bowed_metal` stays: it is bowed and swells, it is not struck.
+
+Listening files: project files `sound-review/mix/beds-under-the-tune.mp3` (the seven, before then after) and `sound-review/mix/toll-and-music-box.mp3` (the courtyard, then the Lich's theme).
+
 ## Each land's own sound (built 2026-11-10, the pipeline review; Ricardo: "hit them all")
 
 **A signature instrument per land.** The review found 53 of the 74 tracks led by the same `marcato` strings. Now the marcato and the cello are the **Kingdom's** voice (title, courtyard, battle, training, Survive, the shared boss track), and each land has an instrument no other land plays, in its area track, its dungeon's track and the themes of all its bosses and its god (68 tracks):
