@@ -33,4 +33,7 @@ extends Resource
 
 @export_group("Levels")
 ## XP to go from level L to L + 1 is this times L.
-@export var xp_to_next_per_level := 300
+@export var xp_to_next_per_level := 900
+## The first levels cost a share of that, in percent, from level 1 on (a level past the list costs all of it),
+## so a first run still ends on a level.
+@export var early_need_percent: Array[int] = [50, 75]

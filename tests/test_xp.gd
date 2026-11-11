@@ -45,7 +45,8 @@ func _test_baseline_numbers() -> void:
 	_check(CONFIG.rank_xp_per_level[&"grunt"] == 5 and CONFIG.rank_xp_per_level[&"boss"] == 250, "rank XP per level")
 	_check(CONFIG.mini_boss_percent == 300, "a mini-boss gives 3 times")
 	_check(Array(CONFIG.mode_percent) == [100, 150, 200], "modes give 100, 150, 200 percent")
-	_check(CONFIG.xp_to_next_per_level == 300, "300 XP per level to the next")
+	_check(CONFIG.xp_to_next_per_level == 900, "900 XP per level to the next")
+	_check(Array(CONFIG.early_need_percent) == [50, 75], "the first two levels cost 50 and 75 percent")
 
 
 func _test_kill_pool_by_rank() -> void:
@@ -98,21 +99,23 @@ func _test_chest_is_not_split() -> void:
 
 
 func _test_curve() -> void:
-	_check(XpRules.xp_to_next(CONFIG, 1, 30) == 300, "level 1 to 2 takes 300")
-	_check(XpRules.xp_to_next(CONFIG, 29, 30) == 8700, "level 29 to 30 takes 8700")
+	_check(XpRules.xp_to_next(CONFIG, 1, 30) == 450, "level 1 to 2 takes 450, half of 900")
+	_check(XpRules.xp_to_next(CONFIG, 2, 30) == 1350, "level 2 to 3 takes 1350, three quarters of 1800")
+	_check(XpRules.xp_to_next(CONFIG, 3, 30) == 2700, "level 3 to 4 takes all of 2700")
+	_check(XpRules.xp_to_next(CONFIG, 29, 30) == 26100, "level 29 to 30 takes 26100")
 	_check(XpRules.xp_to_next(CONFIG, 30, 30) == 0, "nothing past the highest level")
 	var total := 0
 	for l in range(1, 30):
 		total += XpRules.xp_to_next(CONFIG, l, 30)
-	_check(total == 130500, "130,500 XP from level 1 to 30")
+	_check(total == 390600, "390,600 XP from level 1 to 30")
 
 
 func _test_add_xp_levels_up_and_caps() -> void:
-	_check(XpRules.add_xp(CONFIG, 1, 0, 299, 30) == [1, 299], "short of a level")
-	_check(XpRules.add_xp(CONFIG, 1, 299, 1, 30) == [2, 0], "the level comes at exactly the cost")
-	_check(XpRules.add_xp(CONFIG, 1, 0, 300 + 600 + 50, 30) == [3, 50], "several levels at once keep the rest")
+	_check(XpRules.add_xp(CONFIG, 1, 0, 449, 30) == [1, 449], "short of a level")
+	_check(XpRules.add_xp(CONFIG, 1, 449, 1, 30) == [2, 0], "the level comes at exactly the cost")
+	_check(XpRules.add_xp(CONFIG, 1, 0, 450 + 1350 + 50, 30) == [3, 50], "several levels at once keep the rest")
 	_check(XpRules.add_xp(CONFIG, 30, 0, 99999, 30) == [30, 0], "XP is dropped at the highest level")
-	_check(XpRules.add_xp(CONFIG, 29, 0, 8700 + 5000, 30) == [30, 0], "the surplus past level 30 is dropped")
+	_check(XpRules.add_xp(CONFIG, 29, 0, 26100 + 5000, 30) == [30, 0], "the surplus past level 30 is dropped")
 	_check(XpRules.add_xp(CONFIG, 5, 10, -50, 30) == [5, 10], "XP never goes down")
 
 
@@ -130,7 +133,7 @@ func _test_character_sheet() -> void:
 	var c := CharacterSheet.new()
 	_check(c.xp == 0 and c.level == 1, "a new character is level 1 with no XP")
 	_check(c.gain_xp(250, RULES, CONFIG) == 0 and c.level == 1 and c.xp == 250, "XP builds up")
-	_check(c.gain_xp(100, RULES, CONFIG) == 1 and c.level == 2 and c.xp == 50, "a level is gained")
+	_check(c.gain_xp(250, RULES, CONFIG) == 1 and c.level == 2 and c.xp == 50, "a level is gained")
 	var back := CharacterSheet.from_dict(c.to_dict())
 	_check(back.level == 2 and back.xp == 50, "XP is saved with the character")
 	_check(CharacterSheet.from_dict({}).xp == 0, "older saves start with no XP")
@@ -161,8 +164,8 @@ func _test_xp_bar() -> void:
 	var sheet := CharacterSheet.new()
 	sheet.xp = 100
 	bar.show_sheet(sheet, RULES, CONFIG)
-	_check(bar._level == 1 and bar._xp == 100 and bar._need == 300, "bar shows level, XP and need")
-	bar.show_sheet(sheet, RULES, CONFIG, 250)
+	_check(bar._level == 1 and bar._xp == 100 and bar._need == 450, "bar shows level, XP and need")
+	bar.show_sheet(sheet, RULES, CONFIG, 400)
 	_check(bar._level == 2 and bar._xp == 50 and bar._waiting == 1, "earned XP shows the next level waiting")
-	_check(bar._gain == 250, "a gain pops up")
+	_check(bar._gain == 400, "a gain pops up")
 	bar.free()
