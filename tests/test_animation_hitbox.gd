@@ -11,6 +11,17 @@ const Audit := preload("res://tools/animation_audit.gd")
 ## px per tick, a Unique's advance at most (walking is about 3).
 const MAX_UNIQUE_STEP_PX_PER_TICK := 10
 
+## The Weapon Master's extra moves (2nd and 3rd Combo ender, 2nd and 3rd Unique of every family) that the audit
+## flags today (polish round 6, docs in the motion artist's list). THIS LIST MUST ONLY SHRINK: fix a move's motion,
+## then delete its id here. A move not in the list that fails is a new regression.
+const MOVE_SET_KNOWN_FAILING := [
+	&"bloodsand_axe_unique_hook", &"censer_flail_ender_breaker", &"censer_flail_unique_hook",
+	&"codex_of_ages_ender_breaker", &"codex_of_ages_unique_hook", &"dawnfist_wraps_unique_impale",
+	&"gloamfrost_spellblade_unique_lunge", &"greatmaul_unique_cleave", &"litany_scroll_unique_impale",
+	&"penitent_lash_ender_breaker", &"penitent_lash_ender_smite", &"staff_ender_breaker", &"staff_unique_hook",
+	&"wand_ender_breaker", &"war_hammer_unique_impale", &"windreaper_unique_hook",
+]
+
 var _failures: Array[String] = []
 
 
@@ -35,6 +46,20 @@ func _init() -> void:
 		_check(row.flags.is_empty(), "skill %s (%s) facing %s reaches %d px for a %d px hitbox: %s" % [
 			row.action, row.motion, Facing.NAMES[row.facing], row.best_fwd, row.length, " ".join(row.flags)])
 	_check(skills.size() > 100 * 8, "the audit covers the melee Skills (%d)" % skills.size())
+	# The extra moves of every weapon move set, drawn with their family's weapon (all but the known failing).
+	var set_rows := Audit.move_set_rows(painter, range(8))
+	var failing_now := {}
+	for row in set_rows:
+		if not row.flags.is_empty():
+			failing_now[row.action] = true
+		if not StringName(row.action) in MOVE_SET_KNOWN_FAILING:
+			_check(row.flags.is_empty(), "move set %s (%s, motion %s) facing %s: weapon %d..%d px, %d to the side, for a %d px hitbox (%d px off): %s" % [
+				row.action, row.family, row.motion, Facing.NAMES[row.facing], row.first_fwd, row.best_fwd, row.side,
+				row.length, row.miss, " ".join(row.flags)])
+	_check(set_rows.size() >= 50 * 8, "the audit covers the move sets (%d)" % set_rows.size())
+	for id in MOVE_SET_KNOWN_FAILING:
+		if not failing_now.has(id):
+			print("note: %s passes now: delete it from MOVE_SET_KNOWN_FAILING" % id)
 	# A Unique that moves its user does it as a glide, not a jump: at most the speed of a quick
 	# step, and finished by the first active frame (the body then stands where the hit lands).
 	for id in dir.get_directories():

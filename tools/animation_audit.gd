@@ -4,6 +4,7 @@ extends SceneTree
 ## weapon head's forward reach and height (px above the feet) in the first and last active frame,
 ## and flags a weapon that is drawn short of or beyond its hitbox, or raised high in the strike.
 ##   godot --headless --path . --script res://tools/animation_audit.gd -- [weapon=<id>] [all=1] [facings=1]
+##   ... -- movesets=1 [family=<id>] [all=1] [facings=1]   (the Weapon Master's extra Combo enders and Uniques)
 ##   ... -- skills=1 [weapon=<id>] [projectiles=1] [facings=1] [all=1]   (the melee Skills instead of the weapon attacks)
 ## Needs no display. See tests/test_animation_hitbox.gd for the rules the data must keep.
 
@@ -42,6 +43,10 @@ func _initialize() -> void:
 		_print_skills(args)
 		quit()
 		return
+	if args.has("movesets"):
+		_print_move_sets(args)
+		quit()
+		return
 	var dir := DirAccess.open("res://data/weapons")
 	var ids: Array = []
 	for d in dir.get_directories():
@@ -60,6 +65,69 @@ func _initialize() -> void:
 					id, row.action, Facing.NAMES[row.facing], row.startup, row.active, row.length,
 					row.first_fwd, row.last_fwd, row.best_fwd, row.side, row.first_z, row.last_z, " ".join(row.flags)])
 	quit()
+
+
+func _print_move_sets(args: Dictionary) -> void:
+	var skipped: Array = []
+	var rows := move_set_rows(painter, range(8) if args.has("facings") else [0], args.get("family", ""), skipped)
+	var failed := 0
+	for row in rows:
+		if row.flags.is_empty():
+			if args.has("all"):
+				print("PASS %-20s %-34s %-6s %-30s %-2s margin %4d" % [row.family, row.action, row.kind, row.motion, Facing.NAMES[row.facing], row.miss])
+			continue
+		failed += 1
+		print("FAIL %-20s %-34s %-6s %-30s %-2s miss %4d  SF%2d AF%2d hitbox %3d  tip fwd %4d -> %4d side %3d  %s" % [
+			row.family, row.action, row.kind, row.motion, Facing.NAMES[row.facing], row.miss, row.startup, row.active, row.length,
+			row.first_fwd, row.best_fwd, row.side, " ".join(row.flags)])
+	for sk in skipped:
+		if args.has("all"):
+			print("SKIP %-20s %-34s %-6s %-30s (%s: not a melee box, nothing to compare)" % [sk.family, sk.action, sk.kind, sk.motion, sk.reason])
+	print("move sets: %d skipped (area, projectile), %d moves audited, %d pass, %d fail" % [skipped.size(), rows.size(), rows.size() - failed, failed])
+
+
+## One row per extra move of every weapon family's WeaponMoveSet (the 2nd and 3rd Combo ender and the 2nd and
+## 3rd Unique; the first of each is the family's own move, audited with the weapon), per facing, drawn with the
+## family's weapon in hand. Rows add family, kind ("ender" / "unique"), motion (the rig motion the move borrows)
+## and weapon. Moves with no melee hitbox of their own (area, projectile) have no row.
+static func move_set_rows(painter_in: CharacterPainter = null, facings: Array = [0], only_family := "", skipped: Array = []) -> Array:
+	var painter := painter_in if painter_in else CharacterPainter.new(RIG)
+	var index: WeaponMoveIndex = load("res://data/weapon_moves/index.tres")
+	var weapons: Array = []
+	var dir := DirAccess.open("res://data/weapons")
+	for d in dir.get_directories():
+		var path := "res://data/weapons/%s/%s.tres" % [d, d]
+		if ResourceLoader.exists(path):
+			weapons.append(load(path))
+	var rows: Array = []
+	for ms: WeaponMoveSet in index.sets:
+		if only_family != "" and String(ms.family) != only_family:
+			continue
+		var w: WeaponData = null
+		for c: WeaponData in weapons:
+			if ms.fits(c):
+				w = c
+				break
+		if w == null:
+			continue
+		for kind in ["ender", "unique"]:
+			var moves: Array = ms.enders if kind == "ender" else ms.uniques
+			for i in range(1, moves.size()):
+				var a: ActionData = moves[i]
+				if a == null or not a.has_melee_hitbox() or a.area_radius > 0 or a.projectile != null:
+					if a != null:
+						skipped.append({"family": String(ms.family), "action": a.id, "kind": kind,
+							"motion": RIG.attack_motions.get(a.id, RIG.default_motion),
+							"reason": "area" if a.area_radius > 0 else ("projectile" if a.projectile != null else "no melee hitbox")})
+					continue
+				for facing: int in facings:
+					var row := audit_action(w, a, facing, painter)
+					row.family = String(ms.family)
+					row.kind = kind
+					row.motion = RIG.attack_motions.get(a.id, RIG.default_motion)
+					row.weapon = String(w.id)
+					rows.append(row)
+	return rows
 
 
 func _print_skills(args: Dictionary) -> void:
@@ -169,6 +237,18 @@ static func audit_action(w: WeaponData, a: ActionData, facing: int, painter: Cha
 	# A lash's tip is a swinging chain drawn on the screen, so its side offset is not a box edge.
 	if worst_side > allowed and not RIG.dangling.has(w.family_id()):
 		row.flags.append("SIDE")
+	# How far the weapon is from the hit area, in px: the worst of the shortfalls and excesses against
+	# each rule's tolerance. Above 0 is a fail by that many px; below 0 is the margin to spare.
+	var miss := -9999.0
+	if reaches:
+		miss = maxf(miss, length * SHORT_PERCENT / 100.0 - best)
+		if not RIG.dangling.has(w.family_id()):
+			miss = maxf(miss, length * SHORT_PERCENT / 100.0 - first.x)
+	miss = maxf(miss, best - length * LONG_PERCENT / 100.0)
+	if not RIG.dangling.has(w.family_id()):
+		miss = maxf(miss, worst_side - allowed)
+	miss = maxf(miss, row.jump - MAX_JUMP)
+	row.miss = int(roundf(miss))
 	return row
 
 
