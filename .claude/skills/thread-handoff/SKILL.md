@@ -5,6 +5,8 @@ description: The standard last reply and PR body for a Kingdom Fighters thread: 
 
 # Thread handoff
 
+A Fable thread that delegates to Opus and Sonnet children uses `fable-orchestrator` for the spec, the child handoffs and the final report; this skill's PR body still applies to each child's PR, and the parent's last reply follows the report format there.
+
 Ricardo skims. Every thread ends the same way so he can read the first lines and know the state. (The PR attribution block from the session context is mandatory and stays the first two lines of every PR body.)
 
 ## PR body

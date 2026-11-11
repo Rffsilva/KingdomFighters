@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 69 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 70 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -375,7 +375,7 @@
   </ul>
 </section>
 <section id="project-workflow">
-  <h2>Project workflow <span class="count">15</span></h2>
+  <h2>Project workflow <span class="count">16</span></h2>
   <p class="blurb">Run by the coordinator or by every thread, not tied to one piece of content. add-anything is the checklist for whatever a thread adds.</p>
   <ul class="list">
 <li class="skill" data-hay="add-anything the checklist for adding anything new to kingdom fighters (a weapon, armor, skill, archetype, gem, status, buff, race, npc, menu, dungeon theme, drop, sound, setting, tutorial lesson...): its icon, sound, look, text, glossary entry, the other systems that share space with it, online and save compatibility, tests, docs and the to-do list. you build or change something the player can see, hold, fight or choose, alongside the matching create-* skill (or alone when none fits), and before you call the work done, even if the user only asked for &quot;a new x&quot;.">
@@ -447,6 +447,11 @@
   <div class="head"><code>skill-scout</code></div>
   <p class="what">Run at the start and at the close of every Kingdom Fighters thread. Judges whether the thread&#x27;s subject is big enough to deserve a skill of its own, and which existing related skills the work will need (start) or has made out of date (close), then creates or updates them.</p>
   <p class="when"><b>Use when</b> Use it first thing in a new thread and again before todo-on-close, even if nobody mentioned skills.</p>
+</li>
+<li class="skill" data-hay="fable-orchestrator how a fable thread works on kingdom fighters - fable is the vision and architecture lead who writes the full spec, discusses it with ricardo, waits for his green light, then breaks the work into child tasks for opus (anything creative) and sonnet (code, tests, deploys), answers their questions, and reports back. use in every thread run by fable, and whenever a thread plans to hand work to child sessions or subagents. ">
+  <div class="head"><code>fable-orchestrator</code></div>
+  <p class="what">How a Fable thread works on Kingdom Fighters - Fable is the vision and architecture lead who writes the full spec, discusses it with Ricardo, waits for his green light, then breaks the work into child tasks for Opus (anything creative) and Sonnet (code, tests, deploys), answers their questions, and reports back. Use in every thread run by Fable, and whenever a thread plans to hand work to child sessions or subagents.</p>
+  
 </li>
 <li class="skill" data-hay="mac-testing how to test kingdom fighters on ricardo&#x27;s mac, where godot 4.7.2 is installed (/opt/homebrew/bin/godot): headless tests, running the real game, screenshots, and what to state in a &quot;done&quot; claim. you finish a change and are about to say it works, fixed or tested, and whenever ricardo asks you to play-test, check or try something.">
   <div class="head"><code>mac-testing</code></div>
