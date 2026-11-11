@@ -183,7 +183,7 @@ Listening files: project files `sound-review/lands/` (the instruments alone; eac
 
 | Boss | Moment | Cue | Plays from |
 |---|---|---|---|
-| The Hollow Choir | the next song, 1.5 s before it starts (names the kind of hit that hurts) | `cue_song_melee` (two chest barks), `cue_song_ranged` (a hiss and a thin cry), `cue_song_magic` (a held hum over beating glass), `cue_song_holy` (an open fifth sung) | `song_warn` by its `next` (`WorldCues.VARIANTS`) |
+| The Hollow Choir | the next song, 1.5 s before it starts (names the kind of hit that hurts) | `cue_song_melee` (two chest barks), `cue_song_ranged` (a hiss and a thin cry), `cue_song_magic` (a held hum over beating glass), `cue_song_holy` (an open fifth sung) | `song_warn` by its `next` (`WorldCues.VARIANTS`); the first song as the yard wakes (`camp_woke`, `WorldCues.woke_cue`) |
 | | a hit of the wrong kind sung back (healed) | `cue_song_wrong` (a sour minor second sliding down) | `wrong_note` |
 | Knell | a grave opens | `cue_grave_open` (a spade bite, a lid scraping) | `grave_dug` |
 | | 1.5 s before its Champion rises | `cue_grave_stir` (bones scrabbling under the earth, quicker) | `BarrowWatch` (grave ticks at `GRAVE_STIR_TICKS`) |

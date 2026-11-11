@@ -121,6 +121,15 @@ static func cue(e: Dictionary, listener := Vector2i.ZERO) -> Dictionary:
 	return {"sound": sound, "volume": float(entry[1]) * share, "pitch": float(entry[2])}
 
 
+## The cue a field boss's yard gives as it wakes, or an empty dictionary: the Hollow Choir sings its first song, so it is
+## announced like the ones after it (`song_warn` only names the next).
+static func woke_cue(field) -> Dictionary:
+	if field is BarrowBoss and field.id == &"choir":
+		var entry: Array = EVENTS[&"song_warn"]
+		return {"sound": VARIANTS[&"song_warn"][1][field.song], "volume": float(entry[1]), "pitch": float(entry[2])}
+	return {}
+
+
 ## The cue of god `god_id`'s phase `phase` (from 1) as {sound, volume, pitch}, or an empty dictionary when the god
 ## has none (it keeps the shared fight jingle).
 static func phase_cue(god_id: StringName, phase: int) -> Dictionary:

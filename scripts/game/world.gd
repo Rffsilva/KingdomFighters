@@ -329,6 +329,9 @@ func _read_events(list: Array = runner.events) -> void:
 					spots.append(Vector2(sim.fighters[s].pos / CombatSim.UNITS_PER_PX))
 				alive.camp_woke(e.camp, spots)
 				SoundPlayer.sfx(&"jingle_fight")
+				var woke_cue := WorldCues.woke_cue(runner.camps[e.camp].field)
+				if not woke_cue.is_empty():
+					SoundPlayer.sfx(woke_cue.sound, woke_cue.volume, woke_cue.pitch)
 				var camp_track: StringName = map.region.boss_music.get(map.camps[e.camp].get("boss", &""), &"")
 				if camp_track != &"":
 					SoundPlayer.music(camp_track)

@@ -317,6 +317,10 @@ func _test_cues() -> void:
 		_check(String(c.get("sound", "")).begins_with("cue_song_"), "the song %d is sung (%s)" % [k, c])
 		names[c.sound] = true
 	_check(names.size() == BarrowBoss.SONGS.size(), "each kind of hit has a song of its own")
+	var choir := _awake(&"choir")
+	var first := WorldCues.woke_cue(_field(choir))
+	_check(first.get("sound", &"") == WorldCues.VARIANTS[&"song_warn"][1][_field(choir).song], "the first song is sung as the yard wakes (%s)" % [first])
+	_check(WorldCues.woke_cue(null).is_empty(), "a camp without a mechanic has no wake cue")
 	for pair in [[&"wrong_note", &"cue_song_wrong"], [&"grave_dug", &"cue_grave_open"], [&"grave_filled", &"cue_grave_filled"],
 			[&"grave_bell", &"cue_grave_rise"], [&"riposte", &"cue_plume_riposte"], [&"ink_warn", &"cue_ink_light"],
 			[&"ink_flip", &"cue_ink_burn"]]:
