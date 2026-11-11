@@ -1,0 +1,615 @@
+extends Node2D
+## A siege (Battles, step 1: defend the castle, docs/design/battles.md; built 2026-11-11, numbers Proposed): the field
+## in front of the castle's gate, the character at the head of the Kingdom's battalion in the middle lane, the other
+## lanes held by the garrison, a race coming down the lanes in waves that end on a warlord. The rules are
+## BattleRunner's; this scene builds the sim, reads the input (the fight kit, and the orders: the wheel, the keys 1 2 3
+## or the touch buttons), draws the HUD (the gate's strength, the wave and clock, the order in force, a pointer to
+## the gate when it is off screen, short event lines) and, at the end, settles the Kingdom (KingdomState.apply_battle,
+## or the server's realm_battle), pays the character's XP and chest and leaves the loot summary for the courtyard.
+## Solo in step 1; an Online Kingdom only keeps the army and the result on its server (`BattleSetup.kingdom`).
+## The field's art is BattlePainter (a placeholder until the final art).
+
+const BattlePainterRef := preload("res://scripts/game/battle_painter.gd")
+const CONFIG: SimConfig = preload("res://data/sim_config.tres")
+const BASE: FighterStats = preload("res://data/fighters/player.tres")
+const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const BATTLE: BattleConfig = preload("res://data/battles/battle_config.tres")
+const KINGDOM: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
+const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
+const COURTYARD := "res://scenes/courtyard.tscn"
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+const TouchControls := preload("res://scripts/game/touch_controls.gd")
+const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
+const CourtyardScene := preload("res://scripts/game/courtyard.gd")
+## The music and sound bed of each race's siege: the theme of the race's dungeon.
+const RACE_THEMES := {&"goblin": &"crypt", &"skeleton": &"graveyard", &"orc": &"warcamp", &"troll": &"troll_caverns",
+	&"demon": &"ember_forge", &"dragonkin": &"dragons_roost"}
+const CAMERA_FOLLOW := 0.2
+## Frames a banner stays up, how long the event lines stay, and how many show.
+const BANNER_TICKS := 180
+const FEED_TICKS := 300
+const FEED_LINES := 4
+## Ticks after the end before Interact leaves, and how long the settled siege waits for the server.
+const LEAVE_DELAY := 60
+const SERVER_WAIT_TICKS := 600
+## The edge pointer: how far in from the screen's edge it sits, and when the gate counts as on screen.
+const POINTER_MARGIN := 46.0
+const GATE_SEEN_MARGIN := 30.0
+## Where the order wheel's wedges sit from the character, in window pixels.
+const WHEEL_REACH := 62.0
+const WHEEL_UP := 96.0
+
+static var roster_path := ""
+static var account_path := ""
+## The siege's setup is BattleSetup's (the Marshal fills it, tests may too).
+
+var roster: CharacterRoster
+var account: AccountChest
+var character: CharacterSheet
+var sim: CombatSim
+var run: BattleRunner
+var battle: BattleConfig
+var view: ArenaView
+var painter: BattlePainterRef
+var wheel := OrderWheel.new()
+var bindings := InputBindings.new()
+var touch: TouchControls
+## "", "won", "fell" (lost) or "left" (retreated) once the siege is over.
+var outcome := ""
+var threat := 1
+var kingdom_code := ""
+## What the Kingdom's settling answered ({spoils, renown, repair, levels, lost}), once it did.
+var paid := {}
+var levels_gained := 0
+var xp_banked := 0
+var loot: ChestLoot
+var open_scene := func(path: String): get_tree().change_scene_to_file(path)
+var _seed := 1
+var _fighting := false
+var _end_ticks := 0
+var _banner_ticks := 0
+var _touch_order := 0
+var _wave := -1
+var _warlord_name := ""
+var _kill_xp := 0
+var _feed: Array[Dictionary] = []
+var _layer: CanvasLayer
+var _pause_root: Control
+var _resume: Button
+var _overlay := Node2D.new()
+var _font: Font
+var _settled := false
+var _settle_wait := 0
+var _summary_pushed := false
+var _saved_result := {}
+
+
+func _ready() -> void:
+	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
+	TouchControls.fit_screen(get_tree().root)
+	InputBindings.add_gamepad_ui_buttons()
+	bindings.load_saved()
+	_font = ThemeDB.fallback_font
+	roster = CharacterRoster.new(roster_path)
+	roster.load_saved()
+	account = AccountStore.load_saved(account_path)
+	var slot := CharactersScreen.courtyard_slot
+	character = roster.slots[slot] if slot >= 0 and slot < roster.slots.size() else null
+	if character == null:
+		open_scene.call(COURTYARD)
+		return
+	battle = BattleSetup.config if BattleSetup.config != null else BATTLE
+	view = ArenaView.new()
+	view.zoom = 1.0
+	view.bindings = bindings
+	view.tips.enabled = true
+	view.tips.start_run()
+	view.coach.enabled = true
+	view.super_tally.enabled = true
+	view.show_hitboxes = false
+	view.plain_hud = true
+	view.show_opponent = false
+	view.scroll_vertical = true
+	view.team_rings = true
+	add_child(view)
+	_overlay.draw.connect(_draw_overlay)
+	view.add_overlay(_overlay)
+	touch = TouchControls.new()
+	touch.bindings = bindings
+	touch.battle_orders = true
+	touch.menu_pressed.connect(_toggle_pause)
+	touch.order_picked.connect(func(o: int): _touch_order = o)
+	add_child(touch)
+	_layer = CanvasLayer.new()
+	add_child(_layer)
+	_build_pause()
+	start_siege()
+
+
+# --- The siege ---
+
+func start_siege() -> void:
+	threat = clampi(BattleSetup.threat, 1, battle.max_threat)
+	kingdom_code = BattleSetup.kingdom
+	outcome = ""
+	paid = {}
+	levels_gained = 0
+	xp_banked = 0
+	loot = null
+	_end_ticks = 0
+	_kill_xp = 0
+	_wave = -1
+	_warlord_name = ""
+	_feed.clear()
+	_settled = false
+	_summary_pushed = false
+	_settle_wait = 0
+	_seed = BattleSetup.seed_value if BattleSetup.seed_value >= 0 else randi() & 0x3FFFFFFF
+	var config := BattleRunner.sim_config(CONFIG, battle)
+	sim = CombatSim.new(config, _seed)
+	sim.cache_stats = true
+	var player := character.to_preset(CATALOG.presets, BASE)
+	player.refill_on_ko = false
+	var index := sim.add_fighter(player, Vector2i.ZERO, 2)
+	var army: Dictionary = BattleSetup.army if not BattleSetup.army.is_empty() else _army()
+	run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race)
+	painter = BattlePainterRef.new(STYLE, view, run)
+	view.sim = sim
+	view.hud_fighter = 0
+	view.local_fighters = [0] as Array[int]
+	view.bounds = Rect2i(Vector2i(-battle.field_half_x_px, -battle.field_half_y_px),
+		Vector2i(battle.field_half_x_px, battle.field_half_y_px) * 2)
+	view.banner = ""
+	view.clear_popups()
+	view.live_floor = painter.draw_floor
+	view.props = painter.props()
+	view.scene_hides = func(f: FighterState) -> bool: return run != null and f == sim.fighters[run.gate]
+	view.light_scene(painter.ambient())
+	view.center_on(sim.fighters[0].pos)
+	touch.sim = sim
+	touch.fighter = 0
+	touch.visible = touch.wants_visible()
+	_pause_root.visible = false
+	bindings.poll()
+	_fighting = true
+	var theme: StringName = RACE_THEMES.get(run.race_id, &"crypt")
+	SoundPlayer.music(theme if theme in SoundPlayer.TRACKS else &"arena")
+	SoundPlayer.ambience(SoundPlayer.bed_for(theme))
+	SoundPlayer.space(SoundSpace.open())
+	_banner("Defend the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
+	if kingdom_code != "":
+		_ask({"op": "realm_siege", "threat": threat}, func(a: Dictionary):
+			if not a.get("ok", false):
+				_say("The Kingdom's server did not take the siege: its result may not count.", STYLE.health.lightened(0.2)))
+
+
+## The Kingdom's soldiers: the device's own (`BattleSetup.army` for tests and Online); an Online Kingdom's are fetched by the Marshal
+## and handed over in `BattleSetup.army` too, so this reads the device's when none came.
+func _army() -> Dictionary:
+	return account.realm.army.duplicate()
+
+
+func _ask(op: Dictionary, done: Callable) -> void:
+	op["kingdom"] = kingdom_code
+	if BattleSetup.request.is_valid():
+		BattleSetup.request.call(op, done)
+		return
+	var sync := VaultSync.service()
+	if sync == null:
+		done.call({"ok": false, "error": "unreachable"})
+	else:
+		sync.request(op, done)
+
+
+func _physics_process(_delta: float) -> void:
+	if sim == null:
+		return
+	if not _fighting:
+		if outcome != "":
+			_end_ticks += 1
+			_settle_tick()
+			var use: bool = bindings.poll().interact.pressed
+			if use and _end_ticks > LEAVE_DELAY and _summary_pushed:
+				leave()
+		_overlay.queue_redraw()
+		return
+	if _pause_root.visible:
+		return
+	tick_once(bindings.poll())
+	_overlay.queue_redraw()
+
+
+## One tick of the siege from a poll() of the controls: the orders, the runner, the sim, the view, the events.
+func tick_once(state: Dictionary) -> void:
+	var move := bindings.move_vector(state)
+	var given := wheel.update(state, move, run.orders[0])
+	if _touch_order != 0:
+		given = _touch_order
+		_touch_order = 0
+	var input := bindings.sim_input(state)
+	if wheel.open:
+		# The wheel is open: the character stands and gives no blows.
+		var calm := SimInput.new()
+		calm.auto_flags = input.auto_flags
+		input = calm
+	input.order = given
+	var inputs: Array[SimInput] = [input]
+	run.step(inputs)
+	sim.step(inputs)
+	view.on_step(sim.events)
+	if WeaponMastery.note_events(character, 0, sim.events) > 0:
+		_say(WeaponMastery.rank_line(character), STYLE.grace)
+	_read_events()
+	touch.order_active = run.orders[0]
+	touch.interact_name = ""
+	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
+	if _banner_ticks > 0:
+		_banner_ticks -= 1
+		if _banner_ticks == 0:
+			view.banner = ""
+	for line in _feed:
+		line.ticks -= 1
+	_feed = _feed.filter(func(l: Dictionary) -> bool: return l.ticks > 0)
+	if run.is_over():
+		finish(false)
+
+
+func _banner(text: String, color: Color) -> void:
+	view.banner = text
+	view.banner_color = color
+	_banner_ticks = BANNER_TICKS
+
+
+## A short line of the siege's news, at the left of the screen.
+func _say(text: String, color := Color(0, 0, 0, 0)) -> void:
+	_feed.append({"text": text, "color": color if color.a > 0.0 else STYLE.bone, "ticks": FEED_TICKS})
+	while _feed.size() > FEED_LINES:
+		_feed.pop_front()
+
+
+## The XP a kill gives this character: the rank's pool (a warlord is a race Fighter's), alone in the party.
+func kill_xp_of(rank: StringName, level: int) -> int:
+	var pool_rank: StringName = &"grunt" if rank == &"archer" else (&"fighter" if rank == &"warlord" else rank)
+	var pool := XpRules.kill_pool(XP_CONFIG, pool_rank, level, false, rank == &"warlord")
+	return XpRules.kill_xp(XP_CONFIG, pool, level, character.level, 1, 1)
+
+
+func _read_events() -> void:
+	for e in run.events:
+		match e.type:
+			"order":
+				_say(["", "Push", "Hold", "Fall back to me"][e.order], STYLE.grace)
+			"wave":
+				_wave = int(e.wave)
+				_banner("Wave %d of %d" % [_wave + 1, battle.waves_of(threat)], STYLE.health.lightened(0.25))
+				SoundPlayer.sfx(&"jingle_fight")
+			"warlord":
+				_warlord_name = str(e.name)
+				_banner("%s, the warlord, comes" % _warlord_name, STYLE.health.lightened(0.25))
+				SoundPlayer.sfx(&"jingle_hard_wave")
+			"ally_down":
+				_say("A %s of the Kingdom fell" % str(e.kind), STYLE.health.lightened(0.3))
+			"kill":
+				_kill_xp += kill_xp_of(e.rank, int(run.recipes[e.fighter].level))
+			"rescue":
+				_say("Your soldiers run to raise you", STYLE.grace)
+			"final_push":
+				_banner("Out of time: they push the gate down", STYLE.health.lightened(0.25))
+				SoundPlayer.sfx(&"jingle_hard_wave")
+
+
+# --- The end ---
+
+## The siege is over (won, lost, or `retreat`: the player gave it up, which counts as lost): the character's XP and
+## chest, the Kingdom's settling (dead soldiers, spoils or repairs, Renown, the next threat), and the loot summary the
+## courtyard shows. Runs once.
+func finish(retreat: bool) -> void:
+	if outcome != "":
+		return
+	var result := run.result()
+	if retreat:
+		result["won"] = false
+		result["reason"] = "retreat"
+	outcome = "won" if result.won else ("left" if retreat else "fell")
+	_fighting = false
+	_end_ticks = 0
+	touch.visible = false
+	touch.release_all()
+	touch.battle_orders = false
+	_saved_result = result
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	xp_banked = _kill_xp
+	if result.won:
+		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, battle.chest_depth_of(threat), run.enemy_level, 1, character.archetype,
+			_seed, 0, true, character.fighter_stats(), 1, &"", 0, [], account.unique_misses)
+		_chest_result = account.receive(loot, CHEST_CONFIG)
+		xp_banked += XpRules.chest_xp(XP_CONFIG, run.enemy_level, battle.chest_depth_of(threat), character.level, 1)
+	levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
+	view.super_tally.save_into(character)
+	roster.save()
+	AccountStore.save(account, account_path)
+	match outcome:
+		"won":
+			_banner("The gate held", STYLE.grace)
+			SoundPlayer.sfx(&"jingle_victory")
+		"fell":
+			_banner("The gate fell" if result.reason == "gate" else "You fell, and no one raised you", STYLE.health.lightened(0.2))
+			SoundPlayer.sfx(&"jingle_defeat")
+		_:
+			_banner("You gave up the siege", STYLE.bone)
+	_banner_ticks = 0
+	if kingdom_code == "":
+		paid = account.realm.apply_battle(result, character.name, int(Time.get_unix_time_from_system()), KINGDOM, battle)
+		AccountStore.save(account, account_path)
+		_settled = true
+	else:
+		_ask({"op": "realm_battle", "won": result.won, "lost": result.lost}, func(a: Dictionary):
+			paid = a.get("paid", {}) if a.get("ok", false) else {}
+			_settled = true)
+	_settle_tick()
+
+
+var _chest_result := {}
+
+
+## Once the Kingdom has settled the siege (at once on the device, or when the server answers), the loot summary is
+## queued for the courtyard.
+func _settle_tick() -> void:
+	if _summary_pushed:
+		return
+	_settle_wait += 1
+	if not _settled and _settle_wait < SERVER_WAIT_TICKS:
+		return
+	_summary_pushed = true
+	var note := summary_note()
+	var lesson := view.coach.lesson() if ViewSettings.hints_enabled() else ""
+	if loot != null:
+		RunLoot.push("The siege", loot, _chest_result, xp_banked, levels_gained, note, lesson)
+	else:
+		RunLoot.push_none("The siege", 0, xp_banked, levels_gained, note, lesson)
+
+
+## The lines under the loot summary: how it ended, the spoils and Renown, the soldiers lost, the repair bill.
+func summary_note() -> String:
+	var lines: Array[String] = []
+	var race := str(run.race_id).capitalize()
+	match outcome:
+		"won":
+			lines.append("The gate held against the %s at threat %d." % [race, threat])
+		"fell":
+			lines.append("The gate fell." if _saved_result.reason == "gate" else "You fell and no soldier raised you.")
+		_:
+			lines.append("You gave up the siege.")
+	if int(paid.get("spoils", 0)) > 0:
+		lines.append("Spoils: %d gold to the treasury. Renown: %d." % [int(paid.spoils), int(paid.get("renown", 0))])
+	if int(paid.get("repair", 0)) > 0:
+		lines.append("Repairs: %d gold from the treasury." % int(paid.repair))
+	var lost_total := 0
+	var parts: Array[String] = []
+	for kind in _saved_result.get("lost", {}):
+		lost_total += int(_saved_result.lost[kind])
+		parts.append("%d %s" % [int(_saved_result.lost[kind]), kind])
+	if lost_total > 0:
+		lines.append("Soldiers lost: %s." % ", ".join(parts))
+	elif not run.allies.is_empty():
+		lines.append("No soldier was lost.")
+	if outcome == "won" and threat < battle.max_threat and int(paid.get("spoils", 0)) > 0:
+		lines.append("Threat %d is open." % mini(threat + 1, battle.max_threat))
+	return "\n".join(lines)
+
+
+func leave() -> void:
+	get_tree().paused = false
+	CourtyardScene.arrive_at = &"marshal"
+	open_scene.call(COURTYARD)
+
+
+# --- Pause ---
+
+func _build_pause() -> void:
+	_pause_root = Control.new()
+	_pause_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause_root.theme = UiTheme.build(STYLE)
+	_pause_root.visible = false
+	_layer.add_child(_pause_root)
+	var dim := ColorRect.new()
+	dim.color = Color(STYLE.void_color, 0.8)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause_root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_pause_root.add_child(center)
+	var box := PanelContainer.new()
+	box.custom_minimum_size = Vector2(460, 0)
+	center.add_child(box)
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 22)
+	box.add_child(margin)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 10)
+	margin.add_child(column)
+	var title := Label.new()
+	title.theme_type_variation = &"TitleLabel"
+	title.add_theme_font_size_override("font_size", 28)
+	title.text = "Paused"
+	column.add_child(title)
+	var words := Label.new()
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.text = "Hold the Order button and push a direction (or press 1, 2, 3) to tell your battalion what to do. Giving up counts as a lost siege."
+	column.add_child(words)
+	_resume = Button.new()
+	_resume.text = "Resume"
+	_resume.custom_minimum_size = Vector2(0, 48)
+	_resume.pressed.connect(_toggle_pause)
+	column.add_child(_resume)
+	var out := Button.new()
+	out.text = "Give up the siege"
+	out.custom_minimum_size = Vector2(0, 48)
+	out.pressed.connect(func():
+		_pause_root.visible = false
+		finish(true))
+	column.add_child(out)
+
+
+func _toggle_pause() -> void:
+	if not _fighting:
+		return
+	_pause_root.visible = not _pause_root.visible
+	touch.release_all()
+	if _pause_root.visible:
+		_resume.grab_focus()
+	else:
+		bindings.poll()
+
+
+func _input(event: InputEvent) -> void:
+	var pressed: bool = ((event is InputEventKey and event.pressed and not event.echo
+			and event.physical_keycode == KEY_ESCAPE)
+			or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START))
+	if not pressed or character == null:
+		return
+	get_viewport().set_input_as_handled()
+	if _fighting:
+		_toggle_pause()
+	elif outcome != "" and _summary_pushed:
+		leave()
+
+
+# --- The HUD ---
+
+## The HUD over the field, in window pixels: the gate's strength, the wave and the clock, the order in force, the
+## pointer to the gate when it is off screen, the order wheel, the event lines and the end panel.
+func _draw_overlay() -> void:
+	if run == null or view == null:
+		return
+	var screen := ArenaView.screen_rect(view).size
+	_draw_gate_bar(screen)
+	_draw_clock(screen)
+	_draw_order_badge(screen)
+	_draw_gate_pointer(screen)
+	if wheel.open:
+		_draw_wheel()
+	var y := 150.0
+	for line in _feed:
+		var fade := clampf(float(line.ticks) / 60.0, 0.0, 1.0)
+		_text(line.text, Vector2(24, y), 16, Color(line.color, fade))
+		y += 22.0
+	if outcome != "":
+		_draw_end(screen)
+
+
+func _draw_gate_bar(screen: Vector2) -> void:
+	var ratio := clampf(float(run.gate_milli) / maxf(float(run.gate_max) * 1000.0, 1.0), 0.0, 1.0)
+	var bar := Rect2(Vector2(screen.x / 2.0 - 150.0, 24.0), Vector2(300.0, 16.0))
+	var glyph := ItemIcons.menu_texture(&"dungeon_crypt")
+	if glyph != null:
+		_overlay.draw_texture_rect(glyph, Rect2(bar.position + Vector2(-50.0, -12.0), Vector2(40.0, 40.0)), false)
+	_overlay.draw_rect(bar.grow(2.0), Color(STYLE.ink, 0.85))
+	var color := STYLE.grace if ratio > 0.5 else (STYLE.grace_dark if ratio > 0.25 else STYLE.health.lightened(0.2))
+	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), color)
+	_overlay.draw_rect(bar.grow(2.0), STYLE.grace_dark, false, 2.0)
+	_text("%d%%" % ceili(ratio * 100.0), bar.position + Vector2(bar.size.x + 10.0, 14.0), 17, STYLE.bone)
+
+
+func _draw_clock(screen: Vector2) -> void:
+	var left := maxi(battle.clock_ticks - run.tick, 0) / CombatSim.TICKS_PER_SECOND
+	var wave_text := "Warlord" if run.warlord >= 0 else ("Wave %d / %d" % [maxi(_wave, 0) + 1, battle.waves_of(threat)] if _wave >= 0 else "Waves: %d" % battle.waves_of(threat))
+	var text := "%s    %02d:%02d    Enemies %d" % [wave_text, left / 60, left % 60, run.enemies_alive()]
+	_centered(text, Vector2(screen.x / 2.0, 66.0), 16, STYLE.bone)
+
+
+## The order in force at the top right: a glyph (two chevrons forward, a bar, two chevrons back) in a ring.
+func _draw_order_badge(screen: Vector2) -> void:
+	var at := Vector2(screen.x - 54.0, 56.0)
+	_overlay.draw_circle(at, 28.0, Color(STYLE.ink, 0.8))
+	_overlay.draw_arc(at, 28.0, 0.0, TAU, 32, STYLE.grace_dark, 2.0)
+	_order_glyph(at, run.orders[0], 14.0, STYLE.grace)
+
+
+## An order as a plain glyph: Push two chevrons ahead, Hold a block, Fall back two chevrons behind.
+func _order_glyph(at: Vector2, order: int, size: float, color: Color) -> void:
+	match order:
+		BattleConfig.ORDER_PUSH:
+			for k in 2:
+				var x := at.x + (k - 0.5) * size * 0.9
+				_overlay.draw_polyline(PackedVector2Array([Vector2(x - size * 0.35, at.y - size * 0.7), Vector2(x + size * 0.35, at.y),
+					Vector2(x - size * 0.35, at.y + size * 0.7)]), color, 3.0)
+		BattleConfig.ORDER_FALL_BACK:
+			for k in 2:
+				var x := at.x + (k - 0.5) * size * 0.9
+				_overlay.draw_polyline(PackedVector2Array([Vector2(x + size * 0.35, at.y - size * 0.7), Vector2(x - size * 0.35, at.y),
+					Vector2(x + size * 0.35, at.y + size * 0.7)]), color, 3.0)
+		_:
+			_overlay.draw_rect(Rect2(at - Vector2(size * 0.8, size * 0.55), Vector2(size * 1.6, size * 1.1)), color, false, 3.0)
+			_overlay.draw_line(at + Vector2(-size * 0.8, 0.0), at + Vector2(size * 0.8, 0.0), color, 3.0)
+
+
+## A gold arrow on the screen's edge toward the gate while the gate is off screen.
+func _draw_gate_pointer(screen: Vector2) -> void:
+	var gate_at := view.window_pos(run.gate_pos_px() * CombatSim.UNITS_PER_PX)
+	var seen := Rect2(Vector2.ZERO, screen).grow(-GATE_SEEN_MARGIN)
+	if seen.has_point(gate_at):
+		return
+	var middle := screen / 2.0
+	var dir := (gate_at - middle).normalized()
+	var limit := Rect2(Vector2.ZERO, screen).grow(-POINTER_MARGIN)
+	var tx := (limit.size.x / 2.0) / maxf(absf(dir.x), 0.001)
+	var ty := (limit.size.y / 2.0) / maxf(absf(dir.y), 0.001)
+	var at := middle + dir * minf(tx, ty)
+	var side := Vector2(-dir.y, dir.x)
+	var tip := at + dir * 22.0
+	_overlay.draw_colored_polygon(PackedVector2Array([tip, at + side * 14.0 - dir * 6.0, at - side * 14.0 - dir * 6.0]), Color(STYLE.ink, 0.9))
+	_overlay.draw_colored_polygon(PackedVector2Array([tip - dir * 3.0, at + side * 10.0 - dir * 6.0, at - side * 10.0 - dir * 6.0]), STYLE.grace)
+	var glyph := ItemIcons.menu_texture(&"dungeon_crypt")
+	if glyph != null:
+		_overlay.draw_texture_rect(glyph, Rect2(at - dir * 30.0 - Vector2(14.0, 14.0), Vector2(28.0, 28.0)), false)
+
+
+## The wheel round the character while the Order button is held: up Push, the sides Hold, down Fall back.
+func _draw_wheel() -> void:
+	var middle := view.window_pos(sim.fighters[0].pos) + Vector2(0.0, -WHEEL_UP)
+	var wedges := [[BattleConfig.ORDER_PUSH, Vector2(0, -WHEEL_REACH)], [BattleConfig.ORDER_HOLD, Vector2(-WHEEL_REACH, 0)],
+		[BattleConfig.ORDER_HOLD, Vector2(WHEEL_REACH, 0)], [BattleConfig.ORDER_FALL_BACK, Vector2(0, WHEEL_REACH)]]
+	for wedge in wedges:
+		var at: Vector2 = middle + wedge[1]
+		var lit: bool = wedge[0] == wheel.highlight
+		var current: bool = wedge[0] == run.orders[0]
+		_overlay.draw_circle(at, 26.0, Color(STYLE.grace_dark if lit else STYLE.ink, 0.9))
+		_overlay.draw_arc(at, 26.0, 0.0, TAU, 28, STYLE.grace if (lit or current) else STYLE.bone.darkened(0.3), 3.0 if lit else 2.0)
+		_order_glyph(at, wedge[0], 12.0, STYLE.ink if lit else STYLE.bone)
+
+
+func _draw_end(screen: Vector2) -> void:
+	var seconds := run.tick / CombatSim.TICKS_PER_SECOND
+	var lines: Array[String] = [
+		{"won": "The gate held", "fell": "The gate fell", "left": "You gave up the siege"}[outcome],
+		"Time %02d:%02d   Kills %d   Gate %d / %d" % [seconds / 60, seconds % 60, run.kills, _saved_result.gate_left, _saved_result.gate_max],
+		"Experience +%d%s" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else ""],
+	]
+	if _summary_pushed:
+		lines.append("Press %s to leave" % bindings.use_names())
+		touch.interact_name = "Leave"
+	else:
+		lines.append("Counting the spoils...")
+	var y := 300.0
+	for text in lines:
+		var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+		var rect := Rect2(Vector2(screen.x / 2.0 - width / 2.0 - 14.0, y), Vector2(width + 28.0, 34.0))
+		_overlay.draw_rect(rect, Color(STYLE.ink, 0.85))
+		_overlay.draw_rect(rect, STYLE.grace_dark, false, 2.0)
+		_overlay.draw_string(_font, rect.position + Vector2(14.0, 23.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
+		y += 44.0
+
+
+func _text(text: String, at: Vector2, size: int, color: Color) -> void:
+	_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color(STYLE.ink, 0.9 * color.a))
+	_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
+
+
+func _centered(text: String, at: Vector2, size: int, color: Color) -> void:
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_text(text, Vector2(at.x - width / 2.0, at.y), size, color)

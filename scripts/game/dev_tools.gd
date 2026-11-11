@@ -11,6 +11,7 @@ const ARG := "--dev"
 const QUERY := "dev"
 const CHEST: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
+const KINGDOM: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 
 
 ## Whether the dev panel is on this run.
@@ -55,6 +56,11 @@ static func grant_gear(chest: AccountChest, archetype: StringName, tier: int) ->
 
 static func grant_gold(chest: AccountChest, amount: int) -> void:
 	chest.gold += maxi(amount, 0)
+
+
+## Gold into the Kingdom's treasury (the device's own), as income with a ledger line: to try hiring at the Marshal.
+static func grant_treasury(chest: AccountChest, amount: int, at := 0) -> void:
+	chest.realm.earn("Dev gift", maxi(amount, 0), at, KINGDOM)
 
 
 ## `each` jewels of every kind (Power, Chance, Chaos).

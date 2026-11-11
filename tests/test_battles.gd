@@ -266,11 +266,14 @@ func _test_build() -> void:
 	for sd in 30:
 		seen[_make(_fast(), _army(1), 1, &"", sd).run.race_id] = true
 	_check(seen.size() >= 4, "different seeds draw different races")
-	# Battalions: round the battalions, an Elite each.
+	# Battalions: the leader's filled first, the kinds dealt round them, an Elite each.
 	var deal := BattleRunner.battalions({"grunt": 20, "archer": 5, "champion": 4, "elite": 3}, B)
 	_check(deal.size() == 3, "32 soldiers fill three battalions")
 	for bat in deal:
 		_check(bat.size() <= B.battalion_size and bat.count(&"elite") == 1, "a battalion holds at most 12 and one Elite")
+	_check(deal[0].size() == B.battalion_size and deal[1].size() == B.battalion_size and deal[2].size() == 8, "12, 12 and 8: the leader's battalion first")
+	var part := BattleRunner.battalions({"grunt": 14, "elite": 3}, B)
+	_check(part.size() == 2 and part[0].size() == 12 and part[1].size() == 5, "17 soldiers: the leader's battalion full, 5 in the next")
 	_check(BattleRunner.battalions({"grunt": 5}, B).size() == 1, "five soldiers are one battalion")
 	_check(BattleRunner.battalions({}, B).is_empty(), "no army, no battalions")
 	# Lanes.

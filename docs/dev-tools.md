@@ -29,3 +29,7 @@ The courtyard is rebuilt after a character change (the character stands at
 the spawn again); a dungeon run goes on.
 
 Not included: Mana and gem codes, Online play (the server decides there).
+
+## Battles (2026-11-11)
+
+The Marshal, his page and the siege are hidden from players: the courtyard has no Marshal stop unless the dev flag is on (`Marshal.available()`; flip `Marshal.ENABLED_FOR_ALL` to open it to everyone). The dev panel's **Treasury** row gives the Kingdom 1000, 10000 or 100000 gold (`DevTools.grant_treasury`, a ledger line "Dev gift") so the army can be hired. The Marshal opens at level 10.

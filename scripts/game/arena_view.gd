@@ -1406,6 +1406,18 @@ func _drawn_by_scene(f: FighterState) -> bool:
 const FIGHTER_SHADOW_HEIGHT := 0.55
 
 
+## Whether the ring under a fighter follows its side of the fight instead of its place in the list (a battle: every
+## soldier on the player's side is gold, every enemy red; other modes keep the ring by index).
+var team_rings := false
+
+
+## The color of the ring under fighter `i`.
+func ring_color(i: int, f: FighterState) -> Color:
+	if team_rings and sim != null and hud_fighter >= 0 and hud_fighter < sim.fighters.size():
+		return STYLE.team_colors[1 if CombatSim.hostile(sim.fighters[hud_fighter], f) else 0]
+	return STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)]
+
+
 func _draw_fighter(i: int, f: FighterState) -> void:
 	# A weapon thrown to come back (Throk's axe) is out of the hand while it flies.
 	CharacterPainter.weapon_away = sim.weapon_away(f)
@@ -1432,7 +1444,7 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	draw_circle(Vector2.ZERO, ring, Color(STYLE.ink, 0.22 * fade))
 	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.ink, 4.5)
-	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)], 2.5)
+	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, ring_color(i, f), 2.5)
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()

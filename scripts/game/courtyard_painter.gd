@@ -659,6 +659,10 @@ func props() -> Array[Dictionary]:
 	out.append({"y": (layout.gambler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gambler})
 	out.append({"y": layout.gambler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gambler_table})
 	out.append({"y": layout.book.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_book})
+	# The Marshal at his map table (Battles step 1; hidden until the mode's art lands, Marshal.available()).
+	if Marshal.available():
+		out.append({"y": (layout.marshal.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_marshal})
+		out.append({"y": layout.marshal.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_marshal_table})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
 	for piece in fence_pieces() + duel_fence_pieces():
@@ -1661,6 +1665,34 @@ static func _pips(face: int) -> Array[Vector2]:
 		out.append(Vector2(-1, 0))
 		out.append(Vector2(1, 0))
 	return out
+
+
+## The Marshal (placeholder look until the sieges' art, task B4): a veteran in the Pit Marshal's outfit behind his map
+## table.
+func _draw_marshal(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.marshal)
+	_npc_begin(canvas, &"marshal", Vector2(r.get_center().x, r.position.y - 4), BLACKSMITH_SCALE)
+
+
+## His map table: a plank table with a map of three lanes and the gate pinned to it, and a lit rim while the character
+## stands at it.
+func _draw_marshal_table(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.marshal)
+	_block(canvas, r, 28.0, style.wood, style.wood_dark, 0.0, true)
+	var fl := at(Vector2(r.position.x, r.end.y))
+	var fr := at(r.end)
+	var bl := at(r.position)
+	var br := at(Vector2(r.end.x, r.position.y))
+	var up := Vector2(0, 28.0)
+	_poly(canvas, PackedVector2Array([fl - up + Vector2(4, -2), bl - up + Vector2(4, 2), br - up + Vector2(-4, 2), fr - up + Vector2(-4, -2)]),
+		style.hay.darkened(0.25), 1.0)
+	var mid := (fl + fr + bl + br) / 4.0 - up
+	for k in 3:
+		canvas.draw_line(mid + Vector2(-18 + k * 18, 3), mid + Vector2(-18 + k * 18, -3), style.dirt_dark, 2.0)
+	canvas.draw_rect(Rect2(mid + Vector2(-8, -5), Vector2(16, 3)), style.stone_light)
+	canvas.draw_circle(mid + Vector2(14, 1), 2.0, style.banner)
+	if highlight == &"marshal":
+		canvas.draw_polyline(PackedVector2Array([fl, fl - up, bl - up, br - up, fr - up, fr]), style.grace, 2.5)
 
 
 ## The Trainer: a broad figure in a red tunic with a headband and a scar,
