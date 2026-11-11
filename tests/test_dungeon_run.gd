@@ -500,8 +500,8 @@ func _test_gate_menu() -> void:
 	gate.pick_daily(false)
 	gate.pick_mode(ChestConfig.Difficulty.HARDCORE)
 	_check(gate.mode == ChestConfig.Difficulty.EASY, "only Easy can be picked for now")
-	_check(not gate._mode_buttons[0].disabled and gate._mode_buttons[1].disabled and gate._mode_buttons[2].disabled,
-		"Medium and Hardcore are shown but closed")
+	_check(gate._mode_buttons.size() == 1 and not gate._mode_buttons[0].disabled and gate._mode_buttons[0].text == "Easy",
+		"only Easy is shown: Medium and Hardcore have no names on the Gatekeeper (2026-11-11)")
 	var got: Array = []
 	gate.descend.connect(func(r): got.append(r))
 	gate._on_start()

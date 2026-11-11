@@ -70,6 +70,11 @@ func _test_dungeons() -> void:
 	_check(DungeonRun.dungeon_open(c, 2), "dungeon 3 is open")
 	_check(DungeonRun.floor_open(c, 2, 3), "its last floor is open")
 	_check(not DungeonRun.dungeon_open(c, 3), "the next dungeon stays shut")
+	var d := CharacterSheet.new()
+	_check(not DeepRules.unlocked(d), "a new character has no Deep")
+	var rules := StatRules.new()
+	_check(DevTools.open_deep(d, 4, rules) == 4 and DeepRules.unlocked(d) and DeepRules.open_depth(d) == 4, "the dev panel opens the Deep at a Depth")
+	_check(DevTools.open_deep(d, 99, rules) == DeepRules.CONFIG.last_depth, "...up to the last built Depth")
 
 
 func _test_fight() -> void:

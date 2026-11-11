@@ -69,6 +69,7 @@ extends RefCounted
 ## What `ended` says when the connection to the server dropped (not when the
 ## server sent the player away): Online mode tries to get back in.
 const LOST := "The server closed."
+const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
 
 ## A player who joined (not this one): read `remotes[id]`.
 signal joined(id: int)
@@ -1072,6 +1073,8 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 		for id in everyone:
 			if not delving.has(id) and _stands_in(id, yard):
 				ids.append(id)
+		if not arena and not world:
+			refusal = _deep_refusal(setup, ids)
 		if ids.size() > DungeonRun.MAX_PARTY:
 			refusal = "%s takes %d adventurers at most: %d are standing in the %s." % [
 				"The Open World" if world else ("The Survive field" if arena else "A dungeon"), DungeonRun.MAX_PARTY, ids.size(),
@@ -1085,6 +1088,11 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 				transport.send(peer, "ctl", "F|" + refusal)
 		return
 	setup.seed = DungeonRun.todays_seed() if setup.daily and not is_survivor_setup(setup) else DungeonRun.random_seed()
+	if not is_survivor_setup(setup) and not is_world_setup(setup) and DEEP.depth_of(int(setup.monster_level)) > 0:
+		# The Deep: the host draws the theme from the seed and plays its boss floor (everyone reads it from the setup).
+		var drawn := DEEP.theme_index(int(setup.seed), DungeonRun.THEMES.size())
+		setup.theme = drawn
+		setup.level = DungeonRun.THEMES[drawn].level_of_floor(DEEP.floor_number if DEEP.floor_number > 0 else DungeonRun.THEMES[drawn].floor_count())
 	var run := _next_run
 	_next_run += 1
 	var seats: Array[int] = [-1, -1, -1, -1]
@@ -1140,8 +1148,24 @@ func _refusal(requester: int, setup: Dictionary) -> String:
 		return "A dungeon is live already. Enter it, or close it at the Gatekeeper, to start another."
 	if setup.theme < 0 or setup.theme >= DungeonRun.THEMES.size() or setup.level < 1 or setup.level > 4:
 		return "The Gatekeeper doesn't know that dungeon."
-	if setup.monster_level < 1 or setup.monster_level > DungeonRun.max_level() or not setup.mode in DungeonRun.OPEN_MODES:
+	var depth: int = DEEP.depth_of(setup.monster_level)
+	if setup.monster_level < 1 or setup.monster_level > DungeonRun.max_level(depth > 0) or not setup.mode in DungeonRun.OPEN_MODES:
 		return "The Gatekeeper doesn't know that difficulty."
+	if depth > 0 and not DEEP.is_built(depth):
+		return "The Deep goes no deeper yet."
+	return ""
+
+
+## Why a Deep descent can't take `ids` down, or "": every one of them needs the asked Depth open (the party plays the
+## lowest of its members' open Depths, so the Gatekeeper asked for that or lower).
+func _deep_refusal(setup: Dictionary, ids: Array[int]) -> String:
+	var depth: int = DEEP.depth_of(int(setup.get("monster_level", 0)))
+	if depth <= 0:
+		return ""
+	for id in ids:
+		var sheet: CharacterSheet = my_sheet if id == 0 else (remotes[id].sheet if remotes.has(id) else null)
+		if sheet == null or DeepRules.open_depth(sheet) < depth:
+			return "%s has not opened Depth %d of the Deep." % [_name_of(id) if _name_of(id) != "" else "Someone", depth]
 	return ""
 
 

@@ -10,11 +10,14 @@ extends RefCounted
 ## does for Skills): its tier weight times ChestConfig.usable_percent.
 
 
+const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
+
+
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
 static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level: int, difficulty: int, archetype: StringName,
 		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null,
 		fighters_beaten := 0, boss_id: StringName = &"", unique_misses := 0, boss_kills: Array = [], misses_by: Dictionary = {},
-		survivors_uniques := false) -> ChestLoot:
+		survivors_uniques := false, deep_depth := 0, deep_first_clear := false) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
 	var tiers := ChestConfig.as_weights(config.tier_row(monster_level))
@@ -42,12 +45,17 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	if boss_room_cleared:
 		jewel_rolls += config.boss_jewel_rolls
 	jewel_rolls += config.fighter_jewel_rolls * fighters
+	# The Deep (docs/design/the-deep.md): some Depths roll extra jewels.
+	jewel_rolls += DEEP.jewel_rolls(deep_depth)
 	var jewels := ChestConfig.as_weights(config.jewel_row(level))
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
+	# A character's first clear of a Depth pays its jewel on top (not rolled).
+	if deep_first_clear and deep_depth > 0:
+		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
 	loot.gold = config.gold_for(monster_level, level, difficulty)
 	if boss_room_cleared and boss_id != &"":
-		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats)
+		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats, false, DEEP.unique_percent(deep_depth))
 	# A Survivors run: each act boss that fell rolls its own unique, at a lower chance.
 	var by_name := {}
 	for k in misses_by:
@@ -64,7 +72,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 ## grows with each kill without it. A separate seed, so the rest of the chest is the same with or
 ## without uniques.
 static func _roll_unique(loot: ChestLoot, config: ChestConfig, boss_id: StringName, misses: int,
-		dungeon_seed: int, slot: int, stats: FighterStats, act_boss := false) -> void:
+		dungeon_seed: int, slot: int, stats: FighterStats, act_boss := false, chance_scale_percent := 100) -> void:
 	var u := Uniques.TABLE.of_boss(boss_id)
 	if u == null:
 		return
@@ -73,6 +81,7 @@ static func _roll_unique(loot: ChestLoot, config: ChestConfig, boss_id: StringNa
 		loot.unique_boss = boss_id
 	loot.unique_rolls[boss_id] = false
 	var percent := Uniques.TABLE.survivors_chance_percent(misses) if act_boss else Uniques.TABLE.chance_percent(misses)
+	percent = mini(percent * chance_scale_percent / 100, 100)
 	if not rng.chance(percent):
 		return
 	loot.unique_rolls[boss_id] = true

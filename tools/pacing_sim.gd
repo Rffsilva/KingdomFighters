@@ -25,6 +25,7 @@ func _init() -> void:
 	_lands(seeds)
 	_survivors()
 	_loot()
+	_deep(seeds)
 	quit(0)
 
 
@@ -189,3 +190,39 @@ func _tiers(level: int) -> String:
 func _loot_row(place: String, low: int, high: int, depth: int, share: int) -> void:
 	print("%-25s %3d to %2d   %-15s  %d to %d" % [place, low, high, _tiers(low),
 		CHESTS.gold_for(low, depth, 0) * share / 100, CHESTS.gold_for(high, depth, 0) * share / 100])
+
+
+## The Deep (docs/design/the-deep.md): what one clear of each Depth pays a level 30 character, the mean over the six
+## themes and `seeds` seeds: the monsters, the XP of kills and chest (all of it Renown at the top level), the gold
+## and the jewel rolls (the chest's, plus the first clear's Chaos).
+func _deep(seeds: int) -> void:
+	var deep: DeepConfig = preload("res://data/dungeons/deep_config.tres")
+	var kingdom: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+	print("")
+	print("== The Deep: one clear of each Depth, a level %d character, Easy (mean of %d themes x %d seeds) ==" % [MAX_LEVEL, THEMES.size(), seeds])
+	print("depth  monster lv  monsters  elites  kill XP  chest XP  Renown  gold  jewel rolls  first clear  unique chance")
+	for depth in range(1, deep.last_depth + 1):
+		var ml := deep.monster_level(depth)
+		var kill_xp := 0
+		var kills := 0
+		var elites := 0
+		var maps := 0
+		for id in THEMES:
+			var theme := _theme(id)
+			var floor_level := theme.level_of_floor(theme.floor_count())
+			for s in seeds:
+				var map := DungeonGenerator.generate(theme, floor_level, 1000 + s * 77, 1, ml, 0, depth)
+				maps += 1
+				for spawn in map.spawns:
+					var pool := XpRules.kill_pool(XP, spawn.rank, spawn.level, DungeonRunner.is_mini_boss(spawn), spawn.get("fighter", &"") != &"")
+					kill_xp += XpRules.kill_xp(XP, pool, spawn.level, MAX_LEVEL, 1, 0)
+					kills += 1
+					if spawn.rank == &"elite":
+						elites += 1
+		kill_xp /= maps
+		var chest_xp := XpRules.chest_xp(XP, ml, 4, MAX_LEVEL, 0)
+		var rolls := CHESTS.jewel_rolls + CHESTS.boss_jewel_rolls + deep.jewel_rolls(depth)
+		var unique := Uniques.TABLE.chance_percent(0) * deep.unique_percent(depth) / 100
+		print("%5d  %10d  %8d  %6d  %7d  %8d  %6d  %4d  %11d  %11s  %12d%%" % [depth, ml, kills / maps, elites / maps, kill_xp, chest_xp,
+			(kill_xp + chest_xp) * kingdom.xp_renown_percent / 100, CHESTS.gold_for(ml, 4, 0), rolls,
+			"1 Chaos", unique])

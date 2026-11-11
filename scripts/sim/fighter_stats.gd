@@ -33,6 +33,9 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## 1 to 30 (StatRules.max_level). Each level past 1 adds Health, Mana, Stamina and carry capacity
 ## (see StatRules) and stat points to spend.
 @export var level := 1
+## Levels a Deep monster has past StatRules.max_level (docs/design/the-deep.md): they count as levels for Health, Mana,
+## Stamina and a monster's damage. 0 for everyone else (a player's level stops at the top).
+@export var deep_levels := 0
 ## The 4 combat stats (Strength, Intelligence, Dexterity, Spirit) and the 3
 ## secondary stats (Speed, Carry Weight). All start at 0. What
 ## each one does is in StatRules; they count after diminishing returns.
