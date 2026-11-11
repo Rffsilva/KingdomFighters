@@ -26,7 +26,7 @@ Sound effects and music in the style of the **32 and 64-bit consoles** (PlayStat
 | Ground shape | `ground_<shape>` (roots, fissure, stampede, crawl rune) | the projectile shape |
 | Area around the user | `area_<shape>` (19 shapes: quake, nova, spin, frost...) | the area shape |
 | Heal, buff, dash | `heal`, `buff_<power\|haste\|ward\|nature\|arcane>`, `dash`, `blink` | what the action does, then its element |
-| Super, Ultimate | `super_start` / `ultimate_start` on top, and `hit_super` on its hits | gauge cost |
+| Super, Ultimate | `super_start` / `ultimate_start` on top, and `hit_super` on its hits | gauge cost (since 2026-11-11 the start is an inhale cut to silence and a Skill landing adds `blast_<element>`, `blast_boom`, `aftermath_*` and `kill_*` by rung: see "The impact ladder" below) |
 | Hit | `hit_<type>_<l\|m\|h>` | the element (every type of the art style has one) and the poise of the hit |
 | Parry that worked | `parry_ok_<plain\|flash\|bubble\|holy>` | the parry's look (every parry is plain now; the others stay for blocks) |
 | Perfect parry, deflect | `parry_perfect`, `deflect` | own sounds (2026-10-30): clang, boom, shockwave and rising chime; a ricochet zing |
@@ -45,6 +45,36 @@ Sound effects and music in the style of the **32 and 64-bit consoles** (PlayStat
 | Match | `jingle_fight` (round start), `jingle_round_win`, `jingle_victory`, `jingle_defeat`, `jingle_levelup` | Versus and Online Versus |
 
 Skills of one category sound alike but not the same: a Skill's sound is moved up or down by up to 3 semitones from its id (the same every time; weapon attacks keep theirs). `pitch_overrides`, `start_overrides`, `hit_overrides` and `status_sounds` in `data/audio/sound_map.tres` tune the exceptions. The full list with lengths is [sound-list.md](../content/sound-list.md).
+
+## The impact ladder (sounds built 2026-11-11, the impact pass; Ricardo: attacks "don't look impactful ... specially sounds"; numbers Proposed until he has listened)
+
+Spec: project files `specs/impact-pass.md`. The survey found every hit all thud and no crack (0.4 to 0.7% of the energy over 2.5 kHz), every attack about as loud as every other (3 dB from a jab to a heavy, none from a heavy to a Super), and nothing sounding when a Skill detonates, kills or settles. The sound side of the pass (S1) built the parts; the hooks (`SoundDirector`, `SoundMap`, the mix constants) are S2's.
+
+**The anatomy of a blow**, in order: **air** (the swing, its own sound, 1.5 dB quieter than before so the hit is the peak of the pair), the **crack** (`dark.crack`: band-limited noise driven into saturation, 2 to 7 kHz, under 10 ms, never a tone, nothing over about 7.5 kHz; one character per material: `steel` bites higher and tighter, `blunt` is a wider, lower knock, `flesh` softer with a damp slap under it, `wood` dry, `glass` the highest, `clap` flat and wide), the **body** (as before: a driven body, a crunch rolled off at `dark.TOP`, a flesh thud) and the **tail** (rumble, debris, room: heavy hits and up only). The crack is laid on by share, not by gain (`dark.bite`): it takes as much crack as it needs for a set share of the energy of the blow's first 20 ms to be over 2.5 kHz (`CRACK_SHARE`: 0.2 / 0.24 / 0.28 by tier, 0.3 for a blast, 0.33 for `hit_super`, 0.22 for blocks, parries, the KO and kills), so every material bites by the same measure. `dark.glue` then drives the blow into a soft ceiling 12 to 13.5 dB over its loudness (`GLUE`), so the crack is a bite and not a spike the bank's peak limit would pay for in loudness.
+
+**The ladder**: five rungs, each louder in its blow, heavier in the body band and longer than the one under it.
+
+| Rung | What it is | What plays (S2 hooks it) | Blow (dB, mix applied) |
+|---|---|---|---|
+| 1 | a Combo hit | `hit_<element>_l` or `_m`: short and dry (0.11 to 0.3 s), crack and body only | -18 |
+| 2 | a Combo ender or a Unique | `hit_<element>_h`: 0.35 to 0.6 s, a rumble and a room | -15 |
+| 3 | a Special landing | `hit_<element>_h` + `blast_<element>` (+8 ms), then `aftermath_<kind>` (+60 ms) | -12 |
+| 4 | a Super | `super_start` (the inhale, cut), then the hit + the blast + `hit_super` (+16 ms) + `blast_boom` + the victim's `pain_<race>` (+30 ms) | -10 |
+| 5 | a big Super (2 or 3 bars) | `ultimate_start` (a longer inhale and silence), then all of rung 4 with the boom louder, `kill_<kind>` on a kill (+10 ms) and an aftermath (+80 ms) | -8 |
+
+The per layer multipliers that land those blows are printed by `python3 tools/audio/impact_ladder.py out.mp3`, which also writes the five moments a second apart as one listening file (project files `impact-review/ladder.mp3`). In the files: hit tiers at -19 / -17.5 / -16.5 dB RMS (`HIT_DB`, magic +0.5), blasts at -15 (`BLAST_DB`), `hit_super` -12 (`SUPER_DB`), `blast_boom` -15, kills -15, aftermath -24, `super_start` -17, `ultimate_start` -15.5. Staggering the blast (8 ms) and `hit_super` (16 ms) behind the hit keeps the summed cracks from stacking into one peak (rung 5's peak is +1.5 dB over full scale at the game's volumes before the player's sliders, about -1.3 dBFS at the default Master and Sound effects; struck together it would be +5.8).
+
+**The new families** (names are the contract with the hooks):
+- `blast_<element>` for every hit type (`blunt slash pierce fire holy sacred arcane nature ice lightning ki`), 0.34 to 0.63 s, what a Special adds when it lands: fire a whump of air catching, a roar and flame cracks; ice a glass crack, the mass splitting low and shards grinding (noise, never a ring); lightning a flat, hard clap, the air slamming shut and thunder rolling low; arcane a pressure pop, the air sucked back and a dark drone falling away; holy and sacred a low choir struck at once (a minor second, a bare fifth) over a stone blow, a cold breath of air on top, no bell; nature green wood splitting and splinters; ki a blast of pressed air; slash a rending blow (steel bites, mail tears); pierce punched through (a tight bite, a deep thunk, a short tear); blunt a crushing blow and grit thrown up.
+- `blast_boom` (0.76 s): the room-shaking low blow under rungs 4 and 5, a driven body falling from 150 Hz with a knock on its front, body band first (its loss on a phone speaker is under the 9 dB limit).
+- `aftermath_debris`, `aftermath_embers`, `aftermath_shards` (0.5 to 0.7 s, -24 dB): grit and stones falling, fire crackling down, ice bits skittering; sparse grains (`dark.grains`) at random times, so no pitch is ever heard.
+- `kill_flesh` (a wet crunch), `kill_bone` (a dry break, three snaps and a hollow knock), 0.16 and 0.25 s.
+- `super_start` (0.48 s) and `ultimate_start` (0.77 s) rebuilt as **the Super beat**: air pulled in (a rising band of breath, no pitch) over a low pressure swell, then a hard cut into silence, so the blow is the event; the big one draws a longer breath with a catch and two dull heartbeat knocks under it. No choir, no drone, no blow of their own any more. Super startups are 2 to 22 frames, shorter than the inhale: S2 plays the start from an offset so its cut lands about two frames before the first active frame.
+- `hit_super` rebuilt: the hardest crack in the game, its weight in the body band (it ends at 95 Hz; sub share 0.41 before, 0.03 now).
+
+**The checks** (`tools/sound_audit.py`, `check` fails on both): **DULL**, a hit, block, parry, blast, KO or kill with under 15% of its first 20 ms over 2.5 kHz (the hits before the pass measured 1 to 12%; the rebuilt ones 18 to 36%; `blast_boom`, `hit_taken` and the Perfect parry's tuned ring are exempt as layers under a blow that cracks); **LADDER** (`ladder` prints it), a kind of hit whose rungs `hit_l < hit_m < hit_h < blast < hit_super` are not each louder in the blow (first 250 ms) and heavier in the body band.
+
+**The bank** stays under its 9.5 MB cap (9,925,879 bytes, 9.47 MB, 35 KB to spare): the light and medium elemental hits are shorter (their element layers ring 0.3 and 0.55 of a heavy's), `super_start` and `ultimate_start` lost 1.1 s between them, and the impact pass's sounds, the swings and the casts, shots, ground and area Skills end where their tail is 36 dB under their peak instead of 40 (`TAIL_FLOOR_DB`). The next long sound must pay for itself.
 
 ## Music
 
