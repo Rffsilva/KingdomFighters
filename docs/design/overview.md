@@ -34,7 +34,7 @@ One dungeon and its land played once cover that dungeon's five levels ([experien
 ## What a character chases
 - **To level 30**: the main quest chain (62 quests) walks every system in order; levels give stats, quests give Skills, chests give gear in four tiers.
 - **At level 30**: Rare pieces with the right attributes, upgrade levels to +12, the 18 dungeon bosses' and the gods' uniques, Super modifiers, weapon mastery, the gods' titles.
-- **After that**: open. What keeps a player going past a finished character (a harder ladder, the family's other characters, friends) is not decided; the options are in [decisions.md](../decisions.md) and [todo.md](../todo.md).
+- **After that** (Ricardo's direction 2026-11-11, designs waiting for his look, nothing built): dungeons become the climb after 30, harder Depth by Depth, and Battles let the family lead hired soldiers in sieges. Survivor mode is the chill mode, and PvP-minded features are played against AI until there are players. See [decisions.md](../decisions.md) and [todo.md](../todo.md).
 
 ## Death and Difficulty
 - **Only Easy exists.** A fall costs the run's unopened loot and the time, nothing else: in a dungeon the run is lost, in a land the character wakes at the outpost, in a party a fallen player is a tombstone teammates can break to bring them back.
