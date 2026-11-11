@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_test_saves()
 	_test_party()
 	_test_high_levels()
+	_test_party_game()
 	await _test_gate()
 	if _failures.is_empty():
 		print("test_deep: all passed")
@@ -319,11 +320,36 @@ func _test_saves() -> void:
 	old.erase("deep_best")
 	var loaded := CharacterSheet.from_dict(old)
 	_check(loaded.deep_open == 0 and loaded.deep_best == 0, "an old save loads with the Deep at 0")
-	var code := c.to_code()
-	_check(not code.contains("deep_open"), "the Deep's progress is not sent in the character's code")
+	# A character sent as text carries its open Depth (the floors it comes from stay home).
+	var sent := CharacterSheet.from_code(c.to_code(), StatRules.new())
+	_check(sent.deep_remote and DeepRules.open_depth(sent) == 6, "a character's text carries its open Depth for the party rule")
+	var shut := _sheet(30, 2)
+	shut.deep_open = 4
+	var shut_sent := CharacterSheet.from_code(shut.to_code(), StatRules.new())
+	_check(DeepRules.open_depth(shut_sent) == 0, "a closed Deep stays closed in a character's text")
+
+
+func _vault_with(sheet: CharacterSheet) -> Dictionary:
+	return {"roster": {"slots": [sheet.to_dict()]}, "chest": AccountStore.to_dict(AccountChest.new())}
+
+
+func _test_server_pay() -> void:
+	var c := _sheet(30, 3)
+	c.deep_open = 3
+	var vault := _vault_with(c)
+	var got := DungeonRewards.deep_clear(vault, 0, 3, true)
+	var back := CharacterSheet.from_dict(vault.roster.slots[0])
+	_check(got.depth == 3 and got.first and back.deep_open == 4 and back.deep_best == 3, "the server writes an in time clear on the vault's character")
+	got = DungeonRewards.deep_clear(vault, 0, 3, false)
+	_check(got.depth == 3 and not got.first and CharacterSheet.from_dict(vault.roster.slots[0]).deep_open == 4, "a repeat is no first clear")
+	got = DungeonRewards.deep_clear(vault, 0, 9, true)
+	_check(got.depth == 0 and not got.first and CharacterSheet.from_dict(vault.roster.slots[0]).deep_open == 4, "a Depth the vault has not opened pays as a plain boss floor")
+	var open := DungeonRewards.chest(vault, 0, 0, 4, 35, 0, 77, true, 0, &"dragonkin_wyrm", [], false, 5, true)
+	_check(open.has("loot") and open.loot.jewels[D.first_clear_jewel] >= D.first_clear_jewels, "the server's chest carries the Depth's pay")
 
 
 func _test_party() -> void:
+	_test_server_pay()
 	var a := _sheet(30, 3)
 	a.deep_open = 5
 	var b := _sheet(30, 3)
@@ -382,6 +408,43 @@ func _test_high_levels() -> void:
 			inputs.append(SimInput.new())
 		runner.sim.step(inputs)
 	_check(runner.sim.tick == 100, "a Depth 10 floor plays")
+
+
+## The party's game of a Deep run is deterministic and its clock travels with the saved game (rollback, a newcomer, a
+## kept dungeon).
+func _test_party_game() -> void:
+	var members: Array[Dictionary] = [{"name": "A", "level": 30}, {"name": "B", "level": 30}]
+	var make := func() -> DungeonGame:
+		var run := DungeonRun.deep(10, 21, members)
+		run.seats = DungeonRun.MAX_PARTY
+		var presets: Array[FighterStats] = []
+		for m in members:
+			presets.append(DungeonGame.player_stats(PLAYER.duplicate()))
+		return DungeonGame.new(run, presets, true)
+	var a: DungeonGame = make.call()
+	var b: DungeonGame = make.call()
+	_check(a.runner.has_clock() and a.map.depth == 10, "the party's game is the Deep's")
+	for k in 200:
+		var inputs: Array[SimInput] = []
+		for n in DungeonRun.MAX_PARTY:
+			inputs.append(SimInput.new())
+		a.step(inputs)
+		b.step(inputs)
+	_check(a.checksum() == b.checksum() and a.runner.ticks == 200, "two games of the same Deep run agree")
+	var saved := a.save()
+	for k in 50:
+		var inputs: Array[SimInput] = []
+		for n in DungeonRun.MAX_PARTY:
+			inputs.append(SimInput.new())
+		a.step(inputs)
+	a.load(saved)
+	_check(a.runner.ticks == 200 and a.checksum() == b.checksum(), "a rollback puts the clock back with the game")
+	var text := a.pack(saved)
+	var c: DungeonGame = make.call()
+	var stats := {}
+	for k in 2:
+		stats[k] = DungeonGame.player_stats(PLAYER.duplicate())
+	_check(c.unpack(text, stats) and c.runner.ticks == 200 and c.runner.clock_limit == D.clock_ticks, "a newcomer receives the clock")
 
 
 func _test_gate() -> void:

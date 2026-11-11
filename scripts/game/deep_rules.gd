@@ -9,6 +9,8 @@ const CONFIG: DeepConfig = preload("res://data/dungeons/deep_config.tres")
 
 ## Whether the Deep is open to `sheet`: the open level reached and the Dragon's Roost's floors beaten.
 static func unlocked(sheet: CharacterSheet) -> bool:
+	if sheet != null and sheet.deep_remote:
+		return sheet.deep_open > 0
 	return sheet != null and sheet.level >= CONFIG.open_level \
 		and sheet.floors_cleared(CONFIG.open_theme) >= CONFIG.open_floor
 

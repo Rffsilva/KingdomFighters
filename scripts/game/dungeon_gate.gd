@@ -692,7 +692,7 @@ func deep_text() -> String:
 func _fill_deep_card(dungeon: DungeonTheme) -> void:
 	var cells: Array = [
 		{"glyph": &"delayed", "text": DeepRules.clock_text(DEEP.clock_ticks), "tint": STYLE.grace},
-		{"texture": ItemIcons.rank_texture(&"elite"), "text": "Lv %d" % DEEP.monster_level(depth_picked)},
+		{"texture": ItemIcons.menu_texture(&"training"), "text": "Lv %d" % DEEP.monster_level(depth_picked)},
 		{"texture": ItemIcons.dungeon_texture(dungeon.id if deep_theme_known else DEEP.open_theme),
 			"text": _race_name(dungeon) if deep_theme_known else "Drawn"},
 	]

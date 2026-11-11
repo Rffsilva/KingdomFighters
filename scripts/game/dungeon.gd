@@ -43,6 +43,8 @@ const MESSAGE_TICKS := 150
 const END_DELAY_TICKS := 90
 ## Ticks to wait for the server to open the chest before leaving without its answer.
 const CHEST_WAIT_TICKS := 600
+## The room the sand clock takes under the title (the minimap moves down by it in the Deep).
+const SAND_ROOM := 32
 ## Where the characters are saved (tests use their own file).
 static var roster_path := ""
 static var account_path := ""
@@ -465,7 +467,8 @@ func _pay_gate() -> bool:
 			# The server trusts this game: it is told the boss room and the chest's XP.
 			_chest_asked = true
 			_chest_wait = 0
-			run.online.link.ask_server("CHEST|%d|%d|%s" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me], runner.boss_unit_id()])
+			run.online.link.ask_server("CHEST|%d|%d|%s|%d" % [1 if runner.boss_room_cleared() else 0, runner.chest_xp[me], runner.boss_unit_id(),
+				1 if runner.cleared_in_time() else 0])
 		return false
 	if not runner.open_chest(me, true):
 		return true
@@ -561,8 +564,8 @@ func _keep_for_continuing(online: OnlineDescent) -> void:
 func _report_to_server() -> void:
 	if not server_pays:
 		return
-	var text := "REPORT|%d|%d|%d|%d" % [runner.kill_xp[me], sim.gold if runner.finished else 0,
-			1 if runner.finished else 0, 1 if runner.boss_room_cleared() else 0]
+	var text := "REPORT|%d|%d|%d|%d|%d" % [runner.kill_xp[me], sim.gold if runner.finished else 0,
+			1 if runner.finished else 0, 1 if runner.boss_room_cleared() else 0, 1 if runner.cleared_in_time() else 0]
 	if text != _last_report:
 		_last_report = text
 		run.online.link.ask_server(text)
@@ -707,7 +710,7 @@ func _draw_overlay() -> void:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
 	_quest.draw(_overlay, _font, STYLE, Vector2(340, 36))
-	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates(), me if run.online else -1)
+	minimap.draw(_overlay, Vector2(1010, 84 + (SAND_ROOM if run.is_deep() else 0)), _player_tile(), STYLE, _mates(), me if run.online else -1)
 	var title := "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)]
 	if run.is_deep():
 		title = "The Deep   Depth %d" % run.depth

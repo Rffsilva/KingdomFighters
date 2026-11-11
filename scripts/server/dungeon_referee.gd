@@ -454,11 +454,12 @@ func _pay_gold(span: Dictionary, gold: int) -> void:
 ## A trusting referee: player `from` says what their game made so far: the XP
 ## of their kills (all of it, the referee pays the part not paid yet), the
 ## dungeon's gold and whether it is cleared. The gold is paid once, on a clear.
-func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false) -> void:
+func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false, in_time := false) -> void:
 	var span := _span_of(from)
 	if not trusting or not valid or span.is_empty() or span.cheating:
 		return
 	span["boss"] = boss
+	span["in_time"] = in_time
 	if cleared and not self.cleared:
 		self.cleared = true
 		boss_cleared = boss
@@ -475,7 +476,7 @@ func report(from: int, kill_xp: int, gold: int, cleared: bool, boss := false) ->
 
 
 ## Player `from` asks to break their end chest.
-func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: StringName = &"") -> void:
+func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: StringName = &"", claimed_in_time := false) -> void:
 	var span := _span_of(from)
 	if not valid or span.is_empty():
 		# The player waits for an answer: never leave them hanging.
@@ -485,6 +486,7 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: S
 	var boss := claimed_boss
 	var xp := maxi(claimed_xp, 0)
 	span["boss_id"] = claimed_boss_id
+	span["in_time"] = claimed_in_time
 	if trusting:
 		if span.cheating or span.chest_done or not span.get("cleared", false):
 			_send.call(from, "CHEST|{}")
@@ -497,6 +499,7 @@ func chest(from: int, claimed_boss := false, claimed_xp := 0, claimed_boss_id: S
 		boss = runner.boss_room_cleared()
 		xp = runner.chest_xp[side]
 		span["boss_id"] = runner.boss_unit_id()
+		span["in_time"] = runner.cleared_in_time()
 	_pay_chest(span, xp, boss, from)
 
 
@@ -530,7 +533,7 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 	var runner_mode: int = run.mode if trusting else game.runner.mode
 	var got := grant_chest(state, span.who.merged({"name": _names[span.seat]}), span.seat, {"level": run.level, "monster_level": run.monster_level,
 		"mode": runner_mode, "seed": run.seed_value, "theme": run.theme.id,
-		"boss_id": span.get("boss_id", &"")}, boss, xp)
+		"boss_id": span.get("boss_id", &""), "in_time": span.get("in_time", false)}, boss, xp)
 	if got.opened.is_empty():
 		# Nothing was paid (no character to pay): the chest stays unopened, it is
 		# never marked as taken.
@@ -551,7 +554,7 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 				sold.append(k)
 	_send.call(to, "CHEST|" + JSON.stringify({"xp": xp, "levels": maxi(int(got.levels), 0), "sold": sold,
 		"gold": int(opened.result.gold) if not opened.is_empty() else 0, "boss": boss,
-		"misses": int(opened.get("misses", 0))}))
+		"misses": int(opened.get("misses", 0)), "deep_first": bool(got.get("deep_first", false))}))
 
 
 ## Pays the end chest in seat `seat` into the vault of `who` ({account, slot}):
@@ -568,12 +571,18 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 			got[1] = XpRules.chest_xp(DungeonRewards.XP_CONFIG, setup.monster_level, setup.level,
 					DungeonRewards.level_of(v, slot), setup.mode)
 		var levels := DungeonRewards.grant(v, slot, got[1], 0)
-		if setup.has("theme"):
+		var depth: int = DungeonRun.DEEP.depth_of(int(setup.monster_level)) if setup.has("theme") else 0
+		var deep := {"depth": 0, "first": false}
+		if depth > 0:
+			# The Deep: the clear is written on the character (a Depth it has not opened pays as a plain boss floor).
+			deep = DungeonRewards.deep_clear(v, slot, depth, bool(setup.get("in_time", false)))
+		elif setup.has("theme"):
 			DungeonRewards.record_clear(v, slot, setup.theme, setup.level)
-		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)), setup.mode,
+		got[0] = {"levels": levels, "deep_first": deep.first, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)), setup.mode,
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
-				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)))})
-	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {})}
+				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)),
+				deep.depth, deep.first)})
+	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {}), "deep_first": got[0].get("deep_first", false)}
 
 
 ## The slot of the vault `vault` that `who` ({slot, name}) plays: their slot, or

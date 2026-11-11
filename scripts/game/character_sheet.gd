@@ -35,6 +35,9 @@ var dungeon_floors := {}
 ## entered once; DeepRules.open_depth counts it as 1 from the day it opens) and the best Depth cleared, in time or late.
 var deep_open := 0
 var deep_best := 0
+## True for a character that came as text (`from_code`): its floors are not sent, so its `deep_open` already counts
+## whether the Deep is open to it (0 when it is not).
+var deep_remote := false
 ## The Kingdom quests (docs/design/quests.md): the ids of the finished ones, and
 ## the best value of each event counter ("arena_round", "visit_armory", ...).
 var quests_done: Array[String] = []
@@ -708,8 +711,8 @@ func to_code() -> String:
 	d.erase("xp")
 	d.erase("renown_owed")
 	d.erase("dungeon_floors")
-	d.erase("deep_open")
-	d.erase("deep_best")
+	# The Deep's open Depth, as the Gatekeeper's party rule and the banner need it (the floors it comes from stay home).
+	d["deep_open"] = DeepRules.open_depth(self)
 	d.erase("quests_done")
 	d.erase("quest_flags")
 	d.erase("quests_accepted")
@@ -729,6 +732,7 @@ static func from_code(code: String, rules: StatRules) -> CharacterSheet:
 		return null
 	var d: Dictionary = json.data
 	var c := from_dict(d)
+	c.deep_remote = true
 	c.name = c.name.left(24)
 	c.level = clampi(c.level, 1, rules.max_level)
 	var budget := points_at(c.level, rules)
