@@ -1,250 +1,386 @@
 {
- "_about": "A boss's build (art review 2026-11-10: every boss was one body in one stance): width and height stretch its body, hunch leans it forward (px). View only; read by CharacterPainter.",
+ "_about": "A boss's build (art review 2026-11-10: every boss was one body in one stance): width and height stretch its body, hunch leans it forward (px), stance names how it stands while it waits (stances below). View only; read by CharacterPainter.",
+ "stances": {
+  "_about": "left and right are added to that arm's rest pose (x forward, y out, z up), breath and sway multiply the boss's idle breathing and weight shift.",
+  "brute": {
+   "left": [
+    0.1,
+    0.45,
+    0.15
+   ],
+   "right": [
+    0.1,
+    0.45,
+    0.15
+   ],
+   "breath": 1.2,
+   "sway": 1.3
+  },
+  "caster": {
+   "left": [
+    0.45,
+    0.1,
+    0.75
+   ],
+   "right": [
+    0.0,
+    0.05,
+    0.0
+   ],
+   "breath": 0.8,
+   "sway": 0.6
+  },
+  "regal": {
+   "left": [
+    -0.1,
+    -0.1,
+    0.0
+   ],
+   "right": [
+    -0.1,
+    -0.1,
+    0.0
+   ],
+   "breath": 0.6,
+   "sway": 0.2
+  },
+  "prowl": {
+   "left": [
+    0.5,
+    0.2,
+    0.35
+   ],
+   "right": [
+    0.5,
+    0.2,
+    0.35
+   ],
+   "breath": 1.0,
+   "sway": 1.8
+  },
+  "guard": {
+   "left": [
+    0.2,
+    0.0,
+    0.1
+   ],
+   "right": [
+    0.5,
+    0.05,
+    0.6
+   ],
+   "breath": 0.9,
+   "sway": 0.7
+  },
+  "looming": {
+   "left": [
+    0.15,
+    0.3,
+    -0.1
+   ],
+   "right": [
+    0.15,
+    0.3,
+    -0.1
+   ],
+   "breath": 1.5,
+   "sway": 1.0
+  }
+ },
  "builds": {
   "goblin_warlord": {
    "width": 1.15,
    "height": 1.0,
-   "hunch": 2
+   "hunch": 2,
+   "stance": "guard"
   },
   "goblin_hexmaster": {
    "width": 0.9,
    "height": 1.05,
-   "hunch": 4
+   "hunch": 4,
+   "stance": "caster"
   },
   "goblin_bomb_king": {
    "width": 1.3,
    "height": 0.9,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "brute"
   },
   "goblin_snaggle": {
    "width": 1.05,
    "height": 0.92,
-   "hunch": 5
+   "hunch": 5,
+   "stance": "prowl"
   },
   "goblin_fenwick": {
    "width": 0.88,
    "height": 0.95,
-   "hunch": 6
+   "hunch": 6,
+   "stance": "prowl"
   },
   "goblin_gutrot": {
    "width": 1.35,
    "height": 0.95,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "brute"
   },
   "goblin_mazka": {
    "width": 0.92,
    "height": 1.08,
-   "hunch": 1
+   "hunch": 1,
+   "stance": "caster"
   },
   "goblin_skrabba": {
    "width": 1.4,
    "height": 0.86,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "regal"
   },
   "skeleton_bone_king": {
    "width": 1.1,
    "height": 1.08,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "regal"
   },
   "skeleton_lich": {
    "width": 0.85,
    "height": 1.12,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "caster"
   },
   "skeleton_grave_knight": {
    "width": 1.22,
    "height": 1.0,
-   "hunch": 1
+   "hunch": 1,
+   "stance": "guard"
   },
   "skeleton_choir": {
    "width": 0.95,
    "height": 1.1,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "caster"
   },
   "skeleton_knell": {
    "width": 1.15,
    "height": 0.94,
-   "hunch": 6
+   "hunch": 6,
+   "stance": "looming"
   },
   "skeleton_marrow": {
    "width": 0.9,
    "height": 1.1,
-   "hunch": -1
+   "hunch": -1,
+   "stance": "guard"
   },
   "skeleton_cartographer": {
    "width": 0.86,
    "height": 1.02,
-   "hunch": 5
+   "hunch": 5,
+   "stance": "prowl"
   },
   "skeleton_morwen": {
    "width": 0.88,
    "height": 1.15,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "regal"
   },
   "orc_warchief": {
    "width": 1.25,
    "height": 1.02,
-   "hunch": 2
+   "hunch": 2,
+   "stance": "brute"
   },
   "orc_bonecaller": {
    "width": 0.92,
    "height": 1.06,
-   "hunch": 5
+   "hunch": 5,
+   "stance": "caster"
   },
   "orc_siegebreaker": {
    "width": 1.35,
    "height": 0.96,
-   "hunch": 1
+   "hunch": 1,
+   "stance": "looming"
   },
   "orc_brakka": {
    "width": 1.2,
    "height": 1.04,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "guard"
   },
   "orc_urzha": {
    "width": 1.0,
    "height": 1.08,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "caster"
   },
   "orc_gorrek": {
    "width": 1.15,
    "height": 0.98,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "prowl"
   },
   "orc_twin": {
    "width": 1.15,
    "height": 0.98,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "prowl"
   },
   "orc_hakka": {
    "width": 1.28,
    "height": 1.0,
-   "hunch": 4
+   "hunch": 4,
+   "stance": "brute"
   },
   "orc_gorthak": {
    "width": 1.3,
    "height": 1.0,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "regal"
   },
   "troll_mountain": {
    "width": 1.3,
    "height": 1.0,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "looming"
   },
   "troll_bog": {
    "width": 1.2,
    "height": 0.9,
-   "hunch": 6
+   "hunch": 6,
+   "stance": "prowl"
   },
   "troll_frost": {
    "width": 1.1,
    "height": 1.08,
-   "hunch": 2
+   "hunch": 2,
+   "stance": "caster"
   },
   "troll_mossback": {
    "width": 1.3,
    "height": 0.9,
-   "hunch": 7
+   "hunch": 7,
+   "stance": "looming"
   },
   "troll_boulderchin": {
    "width": 1.4,
    "height": 0.96,
-   "hunch": 2
+   "hunch": 2,
+   "stance": "brute"
   },
   "troll_greasetooth": {
    "width": 1.2,
    "height": 0.86,
-   "hunch": 4
+   "hunch": 4,
+   "stance": "prowl"
   },
   "troll_stalagmaw": {
    "width": 0.98,
    "height": 1.14,
-   "hunch": 1
+   "hunch": 1,
+   "stance": "guard"
   },
   "troll_ulgrim": {
    "width": 1.35,
    "height": 0.98,
-   "hunch": 2
+   "hunch": 2,
+   "stance": "regal"
   },
   "demon_forgelord": {
    "width": 1.3,
    "height": 1.0,
-   "hunch": 2
+   "hunch": 2,
+   "stance": "brute"
   },
   "demon_ashwitch": {
    "width": 0.86,
    "height": 1.1,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "caster"
   },
   "demon_pitwarden": {
    "width": 1.2,
    "height": 1.05,
-   "hunch": 1
+   "hunch": 1,
+   "stance": "guard"
   },
   "demon_cinderwick": {
    "width": 0.82,
    "height": 1.12,
-   "hunch": 4
+   "hunch": 4,
+   "stance": "prowl"
   },
   "demon_brimstone": {
    "width": 0.95,
    "height": 1.06,
-   "hunch": -1
+   "hunch": -1,
+   "stance": "caster"
   },
   "demon_magistrate": {
    "width": 1.05,
    "height": 1.12,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "regal"
   },
   "demon_axel": {
    "width": 1.3,
    "height": 0.95,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "looming"
   },
   "demon_zulvahar": {
    "width": 1.1,
    "height": 1.12,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "regal"
   },
   "dragonkin_wyrm": {
    "width": 1.25,
    "height": 1.0,
-   "hunch": 4
+   "hunch": 4,
+   "stance": "looming"
   },
   "dragonkin_ember": {
    "width": 1.0,
    "height": 1.05,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "caster"
   },
   "dragonkin_frost": {
    "width": 1.05,
    "height": 1.12,
-   "hunch": 2
+   "hunch": 2,
+   "stance": "guard"
   },
   "dragonkin_skaldrake": {
    "width": 1.2,
    "height": 1.02,
-   "hunch": 3
+   "hunch": 3,
+   "stance": "brute"
   },
   "dragonkin_emberquill": {
    "width": 1.05,
    "height": 0.95,
-   "hunch": 5
+   "hunch": 5,
+   "stance": "prowl"
   },
   "dragonkin_ossuun": {
    "width": 0.9,
    "height": 1.12,
-   "hunch": 6
+   "hunch": 6,
+   "stance": "caster"
   },
   "dragonkin_vael": {
    "width": 0.95,
    "height": 1.1,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "guard"
   },
   "dragonkin_aurelion": {
    "width": 1.15,
    "height": 1.1,
-   "hunch": 0
+   "hunch": 0,
+   "stance": "regal"
   }
  }
 }

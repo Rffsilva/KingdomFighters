@@ -604,6 +604,11 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 				and not f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
 			for side in targets:
 				targets[side] = GUARD + (targets[side] - GUARD) * race_arms.windup_arm_scale
+	# A boss's own stance while it waits (data/boss_builds.json).
+	var stance := boss_stance(f.stats.unit)
+	if not stance.is_empty() and f.status == FighterState.Status.FREE:
+		targets[LEFT] += _vec3(stance.get("left", []))
+		targets[RIGHT] += _vec3(stance.get("right", []))
 	# A rest hold applies while free (idle and walking): its weight eases in
 	# and out with the pose, and the aim sways with the stride.
 	var hold_now := _hold_for(f)
@@ -748,6 +753,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			# Slow, deep breaths.
 			bob = rig.breathe_amount * (race_look.breathe_scale if race_look else 1.0) * rig.boss_breathe_mult * (0.5 + 0.5 * sin(
 					tick * rig.breathe_speed * (race_look.breathe_speed_scale if race_look else 1.0) * rig.boss_breathe_speed_mult))
+			bob *= float(stance.get("breath", 1.0))
 
 	var squash := Vector2.ONE
 	if f.status == FighterState.Status.HITSTUN and f.hitstop_ticks > 0:
@@ -802,7 +808,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var lean_px: Vector2 = along * st.lean
 	if boss and f.status == FighterState.Status.FREE and walk_ticks == 0:
 		# Weight shifting from foot to foot while it waits.
-		lean_px += Vector2(sin(float(tick) * rig.breathe_speed * rig.boss_breathe_speed_mult * 0.5) * rig.boss_sway, 0.0)
+		lean_px += Vector2(sin(float(tick) * rig.breathe_speed * rig.boss_breathe_speed_mult * 0.5) * rig.boss_sway * float(stance.get("sway", 1.0)), 0.0)
 	if not own.is_empty() and f.status != FighterState.Status.KO:
 		lean_px += along * float(own.get("hunch", 0.0))
 	var side_px := Vector2.ZERO
@@ -1400,6 +1406,7 @@ func look_tints(look: Appearance) -> Dictionary:
 ## The builds of the bosses (data/boss_builds.json), by unit id: width, height, hunch.
 const BOSS_BUILDS_PATH := "res://data/boss_builds.json"
 static var _boss_builds := {}
+static var _boss_stances := {}
 static var _boss_builds_read := false
 
 
@@ -1412,7 +1419,18 @@ static func boss_build(unit: UnitData) -> Dictionary:
 		var parsed = JSON.parse_string(text) if text != "" else null
 		if parsed is Dictionary:
 			_boss_builds = parsed.get("builds", {})
+			_boss_stances = parsed.get("stances", {})
 	return _boss_builds.get(String(unit.id), {})
+
+
+## How a boss stands while it waits: its build's stance (arm offsets, breath and sway multipliers).
+static func boss_stance(unit: UnitData) -> Dictionary:
+	var named := String(boss_build(unit).get("stance", ""))
+	return _boss_stances.get(named, {}) if named != "" else {}
+
+
+static func _vec3(a: Array) -> Vector3:
+	return Vector3(a[0], a[1], a[2]) if a.size() == 3 else Vector3.ZERO
 
 
 ## A unit with a body of its own (a boss: art/human/<unit id>/, tools/lowpoly/troll_boss_bodies.py) draws that
