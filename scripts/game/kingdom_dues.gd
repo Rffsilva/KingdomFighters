@@ -1,0 +1,47 @@
+class_name KingdomDues
+extends RefCounted
+## Hands a character's earned Renown in to its Kingdom (docs/design/kingdom.md): XP past the highest level, field
+## bosses and gods add to `CharacterSheet.renown_owed` wherever they happen, and the courtyard pays it in on
+## arrival. In a Kingdom on the game server the server keeps the Renown (`realm_renown`); otherwise the device does.
+
+const CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+## The member key of the player on their own device.
+const LOCAL_MEMBER := "me"
+
+
+## Pays what `sheet` owes into the device's Kingdom. Returns {renown, levels, level}: what was paid, the Kingdom
+## levels it gained and the level now. The caller saves the account and the roster.
+static func pay_local(sheet: CharacterSheet, account: AccountChest) -> Dictionary:
+	var owed := sheet.renown_owed
+	var levels := 0
+	if owed > 0:
+		levels = account.realm.add_renown(owed, CONFIG)
+		sheet.renown_owed = 0
+	return {"renown": owed, "levels": levels, "level": account.realm.level(CONFIG)}
+
+
+## Pays what `sheet` owes into Kingdom `code` on the game server through `request` (op, done). `done` gets the
+## same dictionary as pay_local once the server has it; a failed request keeps the debt for the next arrival.
+static func pay_remote(sheet: CharacterSheet, code: String, request: Callable, done: Callable) -> void:
+	var owed := sheet.renown_owed
+	if owed <= 0 or code == "" or not request.is_valid():
+		return
+	request.call({"op": "realm_renown", "kingdom": code, "amount": mini(owed, CONFIG.report_cap)}, func(a: Dictionary):
+		if not a.get("ok", false):
+			return
+		var before := sheet.renown_owed
+		sheet.renown_owed = maxi(before - mini(owed, CONFIG.report_cap), 0)
+		var state := KingdomState.from_dict(a.get("realm", {}))
+		var now := state.level(CONFIG)
+		var was := KingdomState.new()
+		was.renown = maxi(state.renown - mini(owed, CONFIG.report_cap), 0)
+		done.call({"renown": mini(owed, CONFIG.report_cap), "levels": now - was.level(CONFIG), "level": now}))
+
+
+## The line the courtyard says after a payment ("" when nothing was paid).
+static func line(paid: Dictionary) -> String:
+	if int(paid.get("renown", 0)) <= 0:
+		return ""
+	if int(paid.get("levels", 0)) > 0:
+		return "Your Kingdom reached level %d. A reward waits for every member at the Kingdom Bank." % int(paid.level)
+	return "+%d Renown for your Kingdom." % int(paid.renown)

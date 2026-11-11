@@ -79,3 +79,12 @@ static func add_xp(config: XpConfig, level: int, xp: int, gained: int, max_level
 	if level >= max_level:
 		xp = 0
 	return [level, xp]
+
+
+## The XP of `gained` that add_xp drops because the highest level is reached: what a Kingdom takes as Renown.
+static func spill(config: XpConfig, level: int, xp: int, gained: int, max_level: int) -> int:
+	xp += maxi(gained, 0)
+	while level < max_level and xp >= xp_to_next(config, level, max_level):
+		xp -= xp_to_next(config, level, max_level)
+		level += 1
+	return xp if level >= max_level else 0
