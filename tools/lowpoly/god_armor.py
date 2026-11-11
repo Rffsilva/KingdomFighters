@@ -23,6 +23,8 @@ RAG_DARK = "#5e3a52"
 RAG_LIGHT = "#b07a96"
 POT = "#5a5660"
 POT_LIGHT = "#85808f"
+STEEL_HOARD = "#a9b4c2"
+STEEL_HOARD_LIGHT = "#dfe6ee"
 
 
 def skrabba_crown():
@@ -84,6 +86,31 @@ def skrabba_gown():
     # A ragged cape of rags down the back.
     for x in (-10.0, -3.0, 4.0, 11.0):
         m += strip(x, -13.5, 56.0, 28.0 - 3.0 * (abs(x) < 5), 6.0, RAG_LIGHT if x > 0 else RAG_DARK, points=2, thick=0.8, seed=int(x))
+    # The hoard at her back (art review 2026-11-11, Ricardo: "ok, not as fire"): everything she ever took fans out
+    # behind her like a tail, stolen swords and sceptres with a crown hung on the tallest, so her outline is a
+    # sunburst of loot before it is a goblin.
+    hub = (0.0, -15.0, 40.0)
+    for k in range(9):
+        a = math.radians(-76.0 + k * 19.0)
+        ln = (44.0, 60.0, 52.0, 70.0, 80.0, 64.0, 54.0, 62.0, 42.0)[k]
+        ux, uz = math.sin(a), math.cos(a)
+        foot = (hub[0] + ux * 8.0, hub[1] - 0.3 * (k % 2), hub[2] + uz * 8.0)
+        guard = (hub[0] + ux * 19.0, foot[1], hub[2] + uz * 19.0)
+        tip = (hub[0] + ux * ln, foot[1], hub[2] + uz * ln)
+        m += tube([foot, guard], [1.3, 1.3], 4, GOLD_DARK)
+        m += box(guard, (2.4 + 5.0 * abs(uz), 1.6, 2.4 + 5.0 * abs(ux)), GOLD)
+        if k % 4 == 1:  # a sceptre: a gold rod with a red stone
+            m += tube([guard, tip], [1.4, 1.4], 4, GOLD)
+            m += sphere(tip, (4.2, 2.4, 4.2), 6, 3, "#c4402e", glow=True)
+        else:
+            m += tube([guard, tip], [3.6, 0.3], 4, STEEL_HOARD if k % 2 == 0 else STEEL_HOARD_LIGHT, squash=0.35)
+    top = (hub[0] + math.sin(math.radians(0.0)) * 62.0, hub[1] + 1.0, hub[2] + 64.0)
+    m += column([(top[2] - 2.6, 7.0, 3.4, 0, hub[1] + 1.0), (top[2] + 2.6, 7.8, 3.8, 0, hub[1] + 1.0)], 8, GOLD_LIGHT)
+    for k in range(5):
+        x = -6.4 + k * 3.2
+        m += cone((x, hub[1] + 1.0, top[2] + 2.6), (x * 1.15, hub[1] + 1.0, top[2] + 8.5), 1.6, 4, GOLD)
+    m += sphere(hub, (10.0, 2.0, 10.0), 9, 3, GOLD_DARK)
+    m += sphere((hub[0], hub[1] - 0.2, hub[2]), (6.0, 2.6, 6.0), 8, 3, GOLD)
     return m
 
 
