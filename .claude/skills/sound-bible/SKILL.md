@@ -44,6 +44,7 @@ Volume (same day): players got a jump scare from the music on the first menu pre
 One family tune holds the score together; do not write a new melody for a land, a sting or a jingle before asking whether the tune should be there instead.
 - `music_lib.FAMILY_CALL` / `FAMILY_ANSWER` (scale degrees): the lands play **only the call**, bent by `BEND` on their signature; the whole tune belongs to the courtyard, the Helper's hum and a fallen god. Keep that rule: the answer is the reward.
 - A god's theme is `GOD_THEME` (four bars), one bar under each field boss (`FIELD_BOSSES`), assembled by the `omen_<land>_<n>` stings.
+- **No long ringing metal on the player's own moves** (Ricardo, 2026-11-11, the Perfect parry: "too much like a bell ... more energetic", after the cow bells): a reward sound is a crack, a bright driven tone under a third of a second and a rush of air.
 - A boss's death is **silence, one toll, a sting** (`SoundPlayer.fall`), never a cheerful jingle.
 - Anything tonal that plays over music (the Perfect parry's ring) is tuned to the track through `SoundScore` and `data/audio/score.json`; keep the key table in `music_lib.py`'s docstring true.
 - Woven parts are `Channel.extra` so `fight()` and the fight stems ignore them.
