@@ -349,6 +349,16 @@ def zul_robe():
                               0.8, 3, LAVA))
     m += cape(GLASS, top=SHOULDER_Z - 1.0, bottom=2.0, spread=1.3, rows=8, cols=9, back=1.4, seed=29)
     m += glowing(cape(LAVA_DARK, top=SHOULDER_Z - 8.0, bottom=8.0, spread=0.6, rows=5, cols=5, back=1.0, seed=5).move(0, -1.4, 0))
+    # A throne of horns (art review 2026-11-10): great black horns rise from his back and curl in over the crown,
+    # so his outline is nobody else's.
+    for side in (-1, 1):
+        for k, (out, up, r) in enumerate(((22.0, 24.0, 3.6), (29.0, 15.0, 3.2), (31.0, 4.0, 2.8))):
+            base = (side * (5.0 + k * 3.0), -9.0, SHOULDER_Z - 6.0 - k * 6.0)
+            mid = (side * (out + 3.0), -11.0, SHOULDER_Z + up * 0.45 - k * 3.0)
+            tip = (side * (out - 5.0), -8.0, SHOULDER_Z + up)
+            m += tube([base, mid, tip], [r, r * 0.75, 0.3], 5, GLASS_LIGHT if k % 2 == 0 else GLASS_MID)
+            m += glowing(tube([mid, tip], [0.9, 0.5], 3, LAVA).move(0, 1.6, 0))
+            m += glowing(sphere(tip, (1.4, 1.4, 1.4), 4, 2, LAVA_LIGHT))
     return m
 
 

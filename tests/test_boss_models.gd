@@ -35,6 +35,7 @@ func _init() -> void:
 			var w0: float = build.get("width", 1.0)
 			var h0: float = build.get("height", 1.0)
 			_check(w0 >= 0.8 and w0 <= 1.45 and h0 >= 0.85 and h0 <= 1.2, "%s: build out of range" % id)
+			_check(not CharacterPainter.boss_stance(u).is_empty(), "%s has no stance in data/boss_builds.json" % id)
 			if id != "orc_twin":
 				_claim(seen, "build:%s:%.2f:%.2f" % [id.get_slice("_", 0), w0, h0], id)
 		if u.weapon != null:

@@ -425,7 +425,19 @@ def aurelion_scales():
         for k in range(6):
             sx = (-1, 1)[k % 2]
             x = sx * (spreadx + (k // 2) * 5.0)
-            m += cone((x * 0.5, -11.4, z0), (x * 2.6, -12.4, 8.0 + tier * 6.0 + (k // 2) * 4.0), 2.4, 4, color)
+            m += cone((x * 0.5, -11.4, z0), (max(-35.0, min(35.0, x * 2.6)), -12.4, 8.0 + tier * 6.0 + (k // 2) * 4.0), 2.4, 4, color)
+    # Wings spread (art review 2026-11-10): an arm of gold from each shoulder blade up and out, and long flight
+    # feathers fanning from it, so he reads as winged from every side.
+    for side in (-1, 1):
+        root = (side * 5.0, -10.5, SHOULDER_Z - 4.0)
+        wrist = (side * 17.0, -12.0, SHOULDER_Z + 15.0)
+        m += tube([root, (side * 12.0, -12.0, SHOULDER_Z + 10.0), wrist], [2.6, 2.2, 1.4], 5, SUN_GOLD)
+        for k in range(7):
+            t = k / 6.0
+            b = (root[0] + (wrist[0] - root[0]) * (0.35 + 0.65 * t), -11.6, root[2] + (wrist[2] - root[2]) * (0.35 + 0.65 * t))
+            tip = (b[0] + side * (4.0 + 13.0 * t), -12.6, b[2] - 24.0 + 20.0 * t)
+            m += cone(b, tip, 2.6, 4, SUN_WHITE if k % 2 == 0 else SUN_FEATHER)
+        m += glowing(sphere(wrist, (1.6, 1.6, 1.6), 5, 3, SUN_CORE))
     return m
 
 

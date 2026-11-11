@@ -45,4 +45,6 @@ A god of a second race (`MorwenFight`) extends `GodFight` and fills the four hoo
 
 ## Its build (2026-11-10)
 
-Every boss and god has an entry in `data/boss_builds.json` (width, height, hunch in px), read by `CharacterPainter.boss_build`: wide, squat, tall or thin, so bosses differ in outline and not only in hat and color. `tests/test_boss_models.gd` fails for a boss without one, or when two bosses of a race share a width and height. View only: hitboxes do not change.
+Every boss and god has an entry in `data/boss_builds.json` (width, height, hunch in px, and a `stance` named in the same file's `stances`: brute, caster, regal, prowl, guard, looming), read by `CharacterPainter.boss_build` and `boss_stance`: wide, squat, tall or thin, so bosses differ in outline and not only in hat and color. `tests/test_boss_models.gd` fails for a boss without one or without a stance, or when two bosses of a race share a width and height. View only: hitboxes do not change.
+
+A god's or boss's extra parts must fit the part canvases: a body piece reaches about 38 model units to each side and a legs piece about 23 (`H.BODY`, `H.LEGS` with the 1.5 bulk); check a rendered PNG's bounding box does not touch the canvas edge.

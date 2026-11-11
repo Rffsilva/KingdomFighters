@@ -373,8 +373,8 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [x] Elites keep their race: an open war helm, no cape on goblins, trolls and dragonkin, blood iron for orcs (`race_soldier_armor.py` `elite_open_helm`, `NO_CAPE`).
 - [x] Upgrade level looks: glint from +3, a pale glow from +6, a softer aura and rising sparks from +10 (`SpriteRig.preglow_*`, `spark_*`).
 - [x] Boss builds: every boss and god has a width, height and hunch of its own (`data/boss_builds.json`, `CharacterPainter.boss_build`). The art is already rendered at 3 times its drawn size, so no sharper render was needed.
-- [ ] An idle stance per boss (how it holds its weapon while it waits). *ready*
-- [ ] Gods: model parts of their own past the build (Aurelion's wings, Skrabba's hoard seat, Zul'Vahar's throne of horns). *ready*
+- [x] An idle stance per boss: six named stances in `data/boss_builds.json` (arm carriage, breath, sway), one per boss (2026-11-11). Left: the weapon's own hold still wins on the weapon arm; a hold per boss would need the rig's rest holds. *on request*
+- [x] Gods: Aurelion's spread wings, Skrabba's hoard heap and Zul'Vahar's back horns modeled (2026-11-11). Left: the part canvases (116 and 70 px wide) cap how far a part can reach; bigger parts need a wider god canvas. *on request*
 - [ ] Cape backs, hands, Monk and Crusader clutter, glove and pants icons, civilian variants and child builds. *ready*
   **Status:** ready · **Size:** L (one slice per PR, each with a before and after video)
 - [ ] **Ground depth: Ricardo's look in play** (added 2026-11-10, thread "Give the ground depth"; design: [design/art-style.md](design/art-style.md#environment), skill `depth-pass`). Every floor is built (PR #889 and its follow-up the same day: leaning tiles, dungeon steps and plinths, terraces, banks, god arena mounds, Survivor shelves, the plain arena's fighting platform, courtyard kerbs and yard daises, rugs fitted to one level). Left: Ricardo's look at the step, platform and kerb heights in play (`STEP_HEIGHT`, `TERRACE_HEIGHT`, `SHELF_HEIGHT`, `PLATFORM_HEIGHT`, `KERB_HEIGHT`, `DAIS_HEIGHT`). Status: ask (waiting for Ricardo's eyes).
