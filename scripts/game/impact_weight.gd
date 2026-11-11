@@ -1,0 +1,148 @@
+class_name ImpactWeight
+extends RefCounted
+## The impact ladder (docs: specs/impact-pass.md, 2026-11-11): how big an attack lands on screen, in five
+## rungs read from data the sim already reports. View side only: a pure function of an action (or a hit
+## event) to a rung, and one table of constants per rung. The sim never reads this.
+##
+##   1 Combo hit (the chain's first hits)      2 Combo ender and Unique (the chain's heavy slot)
+##   3 Special                                 4 Super costing 1 bar
+##   5 Super costing 2 or 3 bars
+##
+## How a rung is told from the data: a move of the Super gauge (`is_gauge_move`) is 4, or 5 when it costs 2
+## or more bars (`super_cost`); a follow-up of a Super has no cost of its own, so its poise says it (ULTIMATE
+## is the big Super). A Special (`is_special`) is 3. A Combo move in the chain's heavy slot
+## (`gatling_slot` HEAVY: every `<family>_ender_*`, the Unique, `<family>_unique_*`) is 2; so is any
+## other attack of poise HEAVY or more that sits in no chain (a soldier's or a boss's heavy blow). The rest
+## are 1. Soldiers and bosses use the same function.
+
+const MIN_RUNG := 1
+const MAX_RUNG := 5
+const RUNG_COMBO := 1
+const RUNG_ENDER := 2
+const RUNG_SPECIAL := 3
+const RUNG_SUPER := 4
+const RUNG_BIG_SUPER := 5
+
+## Id markers of the heavy slot's moves (also what SoundMap.move_kind reads).
+const ENDER_MARKER := "_ender_"
+const UNIQUE_MARKER := "_unique"
+## Bars from which a Super is a big Super.
+const BIG_SUPER_BARS := 2
+
+# --- The table: one entry per rung, index 0 is rung 1. ---
+
+## Screen shake when the followed fighter attacks: pixels it starts at and ticks it lasts.
+const SHAKE_PIXELS := [0.0, 2.5, 4.5, 7.0, 11.0]
+const SHAKE_TICKS := [0, 6, 8, 11, 16]
+## Impact burst: scale of the star and chips, scale of the floor ring's reach, number of chips.
+const BURST_SCALE := [1.0, 1.35, 1.7, 2.3, 3.0]
+const RING_SCALE := [1.0, 1.2, 1.6, 2.2, 3.0]
+const CHIP_COUNT := [7, 9, 12, 18, 26]
+## The white core flash at the hit: opacity at the first frame and ticks it lasts.
+const FLASH_STRENGTH := [0.0, 0.0, 0.6, 0.85, 1.0]
+const FLASH_TICKS := [0, 0, 1, 2, 2]
+## Camera punch-in when the followed fighter attacks: percent of the zoom, and ticks it springs back over.
+const PUNCH_PERCENT := [0.0, 0.0, 0.0, 4.0, 6.0]
+const PUNCH_TICKS := 10
+## The ground scar a blow leaves (seconds it lingers), for the effects pass to draw.
+const SCAR_SECONDS := [0.0, 0.0, 0.5, 1.5, 3.0]
+## The weapon trail's width in pixels (0: none), for the effects pass to draw.
+const TRAIL_WIDTH := [0.0, 2.0, 3.0, 5.0, 8.0]
+## The Super beat: how much the world darkens when the followed fighter starts a Super (0.45 leaves 55%),
+## and the ticks it lasts. Only the followed fighter's own Super dims.
+const DIM_STRENGTH := [0.0, 0.0, 0.0, 0.3, 0.45]
+const DIM_TICKS := [0, 0, 0, 8, 12]
+
+
+static func clamp_rung(rung: int) -> int:
+	return clampi(rung, MIN_RUNG, MAX_RUNG)
+
+
+## The rung of one action (1 to 5).
+static func rung(action: ActionData) -> int:
+	if action == null:
+		return RUNG_COMBO
+	if action.is_gauge_move or action.super_cost > 0:
+		if action.super_cost >= BIG_SUPER_BARS or (action.super_cost <= 0 and action.poise >= ActionData.Poise.ULTIMATE):
+			return RUNG_BIG_SUPER
+		return RUNG_SUPER
+	if action.is_special:
+		return RUNG_SPECIAL
+	if action.gatling_slot == ActionData.GatlingSlot.HEAVY:
+		return RUNG_ENDER
+	var s := String(action.id)
+	if s.contains(ENDER_MARKER) or s.contains(UNIQUE_MARKER):
+		return RUNG_ENDER
+	if action.gatling_slot == ActionData.GatlingSlot.NONE and action.poise >= ActionData.Poise.HEAVY:
+		return RUNG_ENDER
+	return RUNG_COMBO
+
+
+## The rung of a "hit" event. The event carries the action's id, so the attacker's current action is used
+## when it is that one; else `remembered` (the rung the view saw that fighter start, 0 for none: a
+## projectile outlives its action); else a guess from the event's poise and gauge flag.
+static func rung_of_event(sim: CombatSim, e: Dictionary, remembered := 0) -> int:
+	var attacker := int(e.get("attacker", -1))
+	if sim != null and attacker >= 0 and attacker < sim.fighters.size():
+		var f: FighterState = sim.fighters[attacker]
+		if f.action != null and f.action.id == e.get("action", &""):
+			return rung(f.action)
+	if remembered > 0:
+		return clamp_rung(remembered)
+	var poise := int(e.get("poise", 0))
+	if e.get("gauge", false):
+		return RUNG_BIG_SUPER if poise >= ActionData.Poise.ULTIMATE else RUNG_SUPER
+	return RUNG_ENDER if poise >= ActionData.Poise.HEAVY else RUNG_COMBO
+
+
+static func _at(table: Array, rung_: int):
+	return table[clamp_rung(rung_) - 1]
+
+
+static func shake_pixels(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(SHAKE_PIXELS, r))
+
+
+static func shake_ticks(r: int) -> int:
+	return int(_at(SHAKE_TICKS, r))
+
+
+static func burst_scale(r: int) -> float:
+	return float(_at(BURST_SCALE, r))
+
+
+static func ring_scale(r: int) -> float:
+	return float(_at(RING_SCALE, r))
+
+
+static func chip_count(r: int) -> int:
+	return int(_at(CHIP_COUNT, r))
+
+
+static func flash_strength(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(FLASH_STRENGTH, r))
+
+
+static func flash_ticks(r: int) -> int:
+	return int(_at(FLASH_TICKS, r))
+
+
+## Percent the camera punches in (0 with Reduced effects).
+static func punch_percent(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(PUNCH_PERCENT, r))
+
+
+static func scar_seconds(r: int) -> float:
+	return float(_at(SCAR_SECONDS, r))
+
+
+static func trail_width(r: int) -> float:
+	return float(_at(TRAIL_WIDTH, r))
+
+
+static func dim_strength(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(DIM_STRENGTH, r))
+
+
+static func dim_ticks(r: int) -> int:
+	return int(_at(DIM_TICKS, r))
