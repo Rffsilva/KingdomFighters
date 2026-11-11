@@ -14,7 +14,7 @@ signal changed
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
-const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
+const ATTRIBUTES: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 ## The slots in the order of ChestRoller.Gamble: their names and the empty-slot icon each shows (ItemIcons.slot_texture).
 const SLOT_NAMES: Array[String] = ["Main hand", "Off hand", "Helm", "Gloves", "Chest", "Pants"]
 const SLOT_ICONS: Array[int] = [0, 1, 4, 5, 6, 7]
@@ -248,7 +248,7 @@ func _won_row() -> void:
 	text.add_child(kind)
 	for code in won.gems:
 		var attribute := Label.new()
-		attribute.text = GEMS.text_of(code)
+		attribute.text = ATTRIBUTES.text_of(code)
 		text.add_child(attribute)
 	var where := Label.new()
 	where.text = message
