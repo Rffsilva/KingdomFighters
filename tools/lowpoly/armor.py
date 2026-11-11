@@ -218,6 +218,76 @@ def front(z, pad=0.0, cx=0.0):
     return (cx, H.TORSO[0][2] + pad, z)
 
 
+def back(z, pad=0.0, cx=0.0):
+    """The back surface of the torso at height z: (x, y, z)."""
+    f = front(z, 0.0, cx)
+    for a_, b_ in zip(H.TORSO, H.TORSO[1:]):
+        if a_[0] <= z <= b_[0]:
+            t = (z - a_[0]) / (b_[0] - a_[0])
+            cy = a_[4] + (b_[4] - a_[4]) * t
+            return (cx, 2 * cy - f[1] - pad, z)
+    return (cx, -f[1] - pad, z)
+
+
+# What a set carries on its back (gear review 2026-11-11: many backs were a plain sheet, and the back is what
+# the player sees most). Each lies outside a cape's reach (`out`), in its own colors so a set's dye leaves it.
+
+def quiver(leather=LEATHER_DARK, trim=LEATHER, shaft=PARCH_DARK, fletch=FEATHER, out=3.0, arrows=4):
+    """A quiver slung across the back from the right hip to over the left shoulder, arrows' fletchings showing."""
+    lo = back(HIP_Z + 4.0, out, 8.0)
+    hi = back(SHOULDER_Z + 1.0, out + 0.6, -6.0)
+    m = tube([lo, hi], [3.0, 3.4], 6, leather)
+    m += tube([(lo[0] + (hi[0] - lo[0]) * 0.86, hi[1], lo[2] + (hi[2] - lo[2]) * 0.86), hi], [3.7, 3.7], 6, trim)
+    dx, dz = hi[0] - lo[0], hi[2] - lo[2]
+    ln = math.hypot(dx, dz)
+    ux, uz = dx / ln, dz / ln
+    for k in range(arrows):
+        off = (k - (arrows - 1) / 2.0) * 1.3
+        b0 = (hi[0] + off * uz, hi[1] - 0.4 * (k % 2), hi[2] - off * ux)
+        b1 = (b0[0] + ux * (5.0 + k % 2), b0[1], b0[2] + uz * (5.0 + k % 2))
+        m += tube([b0, b1], [0.45, 0.45], 3, shaft)
+        m += cone((b1[0] - ux * 2.6, b1[1], b1[2] - uz * 2.6), (b1[0] + ux * 0.6, b1[1], b1[2] + uz * 0.6), 1.3, 3, fletch, squash=0.4)
+    # The strap across the chest.
+    m += tube([front(SHOULDER_Z + 1.0, 1.4, -6.0), front(40.0, 1.6, 1.0), front(HIP_Z + 4.0, 1.5, 8.0)], [0.9] * 3, 4, trim)
+    return m
+
+
+def back_sheaths(leather=BLACK_LEATHER, hilt=STEEL_DARK, pommel=SILVER, out=2.4, crossed=True, glow=None):
+    """Two short blades sheathed on the back, crossed, hilts over the shoulders (one, low and level, when not)."""
+    m = Mesh()
+    if not crossed:
+        a_, b_ = back(HIP_Z + 5.0, out, -7.0), back(HIP_Z + 6.0, out, 6.0)
+        m += tube([a_, b_], [1.5, 1.2], 4, leather)
+        m += tube([b_, (b_[0] + 3.6, b_[1], b_[2] + 0.3)], [0.9, 0.9], 4, hilt)
+        return m
+    for side in (-1, 1):
+        lo = back(HIP_Z + 5.0, out + (0.9 if side > 0 else 0.0), -side * 7.5)
+        hi = back(SHOULDER_Z + 2.0, out + (0.9 if side > 0 else 0.0), side * 8.5)
+        m += tube([lo, hi], [1.2, 1.7], 4, leather)
+        ux, uz = hi[0] - lo[0], hi[2] - lo[2]
+        ln = math.hypot(ux, uz)
+        ux, uz = ux / ln, uz / ln
+        m += box((hi[0] + ux * 0.6, hi[1], hi[2] + uz * 0.6), (4.6, 1.0, 1.0), pommel).rot("y", -side * 30, about=hi)
+        tip = (hi[0] + ux * 5.0, hi[1], hi[2] + uz * 5.0)
+        m += tube([hi, tip], [0.9, 0.9], 4, hilt)
+        g = sphere(tip, (1.2, 1.2, 1.2), 4, 2, glow if glow else pommel)
+        if glow:
+            g.glow[:] = True
+        m += g
+    return m
+
+
+def scroll_case(case=LEATHER_DARK, cap=GOLD, out=2.6):
+    """A scroll case slung level across the small of the back, a rolled sheet showing at one end."""
+    a_, b_ = back(HIP_Z + 9.0, out, -9.0), back(HIP_Z + 11.0, out, 9.0)
+    m = tube([a_, b_], [2.4, 2.4], 6, case)
+    for p_ in (a_, b_):
+        m += sphere(p_, (2.8, 2.8, 2.8), 6, 3, cap)
+    m += tube([b_, (b_[0] + 3.0, b_[1], b_[2] + 0.4)], [1.6, 1.6], 5, PARCH)
+    m += tube([back(SHOULDER_Z, 1.6, 7.0), back(42.0, 1.8, 0.0), a_], [0.8] * 3, 4, case)
+    return m
+
+
 def helm_shell(pad, z_cut, color, n=10, top_extra=0.0, flat_top=False):
     """A shell over the skull from z_cut up (a helm, a cap)."""
     rings = []
@@ -408,6 +478,9 @@ def arcane_robe():
     m += column([(SHOULDER_Z + 0.5, 12.0, 8.0, 0, -1.6), (SHOULDER_Z + 4.0, 10.0, 7.0, 0, -2.6),
                  (SHOULDER_Z + 5.5, 6.0, 4.0, 0, -4.0)], 8, VIOLET_LIGHT)
     m += sphere(front(50.5, 1.8), (1.8, 1.2, 2.6), 4, 2, CRYSTAL, glow=True)
+    # A gold star on the back, under the hood.
+    m += sun(back(40, 1.6), 5.0, GOLD, rays=5)
+    m += sphere(back(40, 2.2), (1.4, 0.8, 1.4), 4, 2, CRYSTAL, glow=True)
     return m
 
 
@@ -456,6 +529,7 @@ def duelist_doublet():
     m += cape(WINE, top=SHOULDER_Z + 1.5, bottom=30.0, spread=0.6, rows=3, cols=5, seed=12).move(2.5, 0, 0)
     for side in (-1, 1):
         m += pauldron(side, TEAL_DARK, 0.75, TEAL, layers=1)
+    m += quiver()
     return m
 
 
@@ -516,6 +590,8 @@ def dawn_chasuble():
               [0.4] * 5, 3, GOLD)
     m += sun((0, 14.2, 38.5), 3.0, DAWN, rays=8)
     m += sphere((0, 14.6, 38.5), 1.2, 5, 2, GOLD)
+    # The dawn sun on the back.
+    m += sun(back(41, 1.9), 6.0, GOLD, rays=8)
     return m
 
 
@@ -631,6 +707,7 @@ def templar_tabard():
     m += box(front(HIP_Z + 3.7, 2.5), (3.2, 1.2, 3.2), GOLD)
     for side in (-1, 1):
         m += pauldron(side, STEEL, 1.05, STEEL_MID, layers=2)
+    m += emblem_cross(back(42, 1.7), 13.0, CROSS)
     return m
 
 
@@ -757,6 +834,7 @@ def shadowweave_coat():
     m += column([(SHOULDER_Z + 1.0, 9.0, 7.0, 0, -0.6), (SHOULDER_Z + 4.0, 6.0, 5.0, 0, -0.6)], 8, SHADOW_DARK)
     for side in (-1, 1):
         m += pauldron(side, SHADOW_LIGHT, 0.7, SHADOW, layers=1)
+    m += back_sheaths(glow=FROST)
     return m
 
 
@@ -824,6 +902,7 @@ def runescribe_robe():
     v = [(-9.5, 0), (9.5, 0), (0, -19)]
     m += slab(v, 1.0, PARCH, axis="y").move(0, -10.6, SHOULDER_Z + 1.5)
     m += slab([(-6.5, -1.5), (6.5, -1.5), (0, -14)], 1.0, WINE, axis="y").move(0, -11.3, SHOULDER_Z + 1.5)
+    m += scroll_case()
     return m
 
 

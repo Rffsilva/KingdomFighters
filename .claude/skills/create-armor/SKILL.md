@@ -44,7 +44,7 @@ Follow the shared workflow in `docs/content/workflow.md`. Read it first, along w
 ## Art
 Armor is low poly (see `docs/design/art-style.md#low-poly-2026-10-21`). Add a builder to `tools/lowpoly/armor.py` and an entry in its `SETS` (slot → art folder, builder), following the sets there:
 - **Helm** → a mesh around the skull (`helm_shell()`, `on_skull()`, `hz()` for heights on the head). If it covers the hair, add its folder to `HIDE_HAIR` and to `hair_hidden_by` in `art/human/rig.tres`.
-- **Chest** → a mesh around the torso (`torso()` with a pad, `torso_band()`, `pauldron()`, `cape()`, `skirt()`, `front()` for things on the chest).
+- **Chest** → a mesh around the torso (`torso()` with a pad, `torso_band()`, `pauldron()`, `cape()`, `skirt()`, `front()` for things on the chest). **Give the back something too** (gear pass 2026-11-11: players see their fighter from behind most of the time): `back()` places a thing on the back, `quiver()`, `back_sheaths()` and `scroll_case()` are ready pieces, `emblem_cross(back(...))` and `sun(back(...))` put a mark there. Pick colors that stand out from the set's cape, and check the N and NE facings with `art_shots.gd -- tiers only=<preset>`.
 - **Gloves** → the arm hanging from the shoulder at the origin (`arm_sleeve()`, `forearm()`, `cuff()`, `fist()` with a grow).
 - **Pants** → `legs_piece(frame, per_leg, hips)`: `per_leg(side)` gives the thigh, shin and foot at rest (`thigh_tube()`, `shin_tube()`, `boot_mesh()`), posed for each walk frame.
 

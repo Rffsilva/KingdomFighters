@@ -609,6 +609,7 @@ def poacher_chest():
     # A short drab cape and a rabbit pelt at the belt.
     m += cape(POACH, top=SHOULDER_Z + 1.5, bottom=34.0, spread=0.5, rows=3, cols=5, seed=21)
     m += sphere((-9.0, 7.0, HIP_Z - 2.0), (2.4, 2.0, 4.0), 5, 3, "#9a8a70").jitter(0.4, 3)
+    m += quiver(POACH_LEATHER, "#dcd0a4", out=4.2, arrows=3)
     return m
 
 
@@ -708,6 +709,7 @@ def stormfeather_chest():
     for side in (-1, 1):
         m += feathers((side * (SHOULDER_X + 1), 0, SHOULDER_Z + 3), (side, -0.4), 4, EAGLE_WHITE, length=8,
                       spread=50, r=2.0, tip=STORM_LIGHT, seed=2 + side)
+    m += quiver(EAGLE_WHITE, PONTIFF_GOLD, fletch=EAGLE_WHITE, out=7.0, arrows=5)
     return m
 
 
@@ -1560,6 +1562,7 @@ def cutpurse_helm():
 def cutpurse_chest():
     m = swap(leather_jerkin(), {LEATHER: CUT, LEATHER_DARK: CUT_DARK, LEATHER_LIGHT: CUT_LIGHT})
     m += box((-9.0, 7.4, HIP_Z - 1.0), (3.4, 2.6, 4.0), LEATHER_DARK)
+    m += back_sheaths(CUT_DARK, crossed=False)
     return m
 
 

@@ -472,10 +472,11 @@ def poacher_buckler():
 
 def falconer_buckler():
     """A leather buckler with a gilt hawk-boss and feathered rim."""
-    m = _buckler(18, [FALCON, LEATHER], GILT, GILT, spike=GILT)
-    for k in range(6):
-        a = 2 * math.pi * k / 6
-        m += sphere((19 * math.cos(a), 1.5, 19 * math.sin(a)), 1.1, 4, 2, FEATHER)
+    m = _buckler(18, [FALCON, FEATHER], GILT, GILT, spike=GILT)
+    for k in range(7):
+        a = 2 * math.pi * (k + 0.5) / 7
+        m += sphere((19 * math.cos(a), 1.6, 19 * math.sin(a)), 1.7, 4, 2, GILT)
+        m += sphere((10 * math.cos(a), 1.9, 10 * math.sin(a)), 1.2, 4, 2, GILT)
     return m
 
 
