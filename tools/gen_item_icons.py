@@ -15,7 +15,9 @@ tools/lowpoly/skill_glyphs.py, in greys the game recolors by element),
 menu (art/icons/menu/<entry>.png: the
 main menu's emblems, tools/lowpoly/menu_glyphs.py), loot (art/icons/loot/:
 jewels, potions and the gold coin), status (art/icons/status/<status id>.png:
-greys recolored by the status's element) and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
+greys recolored by the status's element), cards (art/icons/cards/<key>.png:
+Survivor run-level card glyphs, tools/lowpoly/card_glyphs.py, greys the game
+recolors) and slots (art/icons/slots/<slot>.png: white silhouettes the game draws,
 dimmed, in an empty equipment slot).
 """
 import sys
@@ -27,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "lowpoly"))
 from PIL import Image  # noqa: E402
 
 import armor  # noqa: E402
+import card_glyphs  # noqa: E402
 import loot_glyphs  # noqa: E402
 import menu_glyphs  # noqa: E402
 import skill_glyphs  # noqa: E402
@@ -173,6 +176,10 @@ def _menu_job(key):
     save(fit(tight(menu_glyphs.MENU_GLYPHS[key](), flat=True)), "menu", key + ".png")
 
 
+def _card_job(key):
+    save(fit(tight(card_glyphs.CARD_GLYPHS[key](), flat=True)), "cards", key + ".png")
+
+
 def _status_job(key):
     save(fit(tight(loot_glyphs.STATUS_GLYPHS[key](), flat=True)), "status", key + ".png")
 
@@ -204,7 +211,7 @@ def pieces():
 
 def jobs(groups):
     every = not groups
-    ids = [g for g in groups if g not in ("archetypes", "weapons", "armor", "slots", "skills", "loot", "status", "menu")]
+    ids = [g for g in groups if g not in ("archetypes", "weapons", "armor", "slots", "skills", "loot", "status", "menu", "cards")]
     out = []
     for name in list(W.WEAPONS) + list(W.GLOVES):
         if every or "weapons" in groups or name in ids:
@@ -230,6 +237,9 @@ def jobs(groups):
     for key in loot_glyphs.STATUS_GLYPHS:
         if every or "status" in groups or key in ids:
             out.append((_status_job, (key,)))
+    for key in card_glyphs.CARD_GLYPHS:
+        if every or "cards" in groups or key in ids:
+            out.append((_card_job, (key,)))
     return out
 
 
