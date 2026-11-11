@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_checkpoints()
 	_test_floor()
 	_test_determinism()
+	_test_cues()
 	if _failures.is_empty():
 		print("test_morwen: all passed")
 		quit(0)
@@ -209,3 +210,32 @@ func _test_determinism() -> void:
 		_tick(w, 500)
 		sums.append(_fight(w).checksum())
 	_check(sums[0] == sums[1], "the same seed plays the same")
+
+
+## Her cues (polish round 6): a cue of its own for each phase, and the veil warns once when you step out of the light.
+func _test_cues() -> void:
+	var w := _world()
+	var god: RaceGod = w.map.region.god
+	var heard := {}
+	for phase in range(1, 6):
+		var c := WorldCues.phase_cue(god.id, phase)
+		_check(not c.is_empty(), "phase %d has a cue" % phase)
+		heard[c.get("sound", &"")] = true
+	_check(heard.size() == 5, "five phases, five cues")
+	_check(WorldCues.phase_cue(&"skrabba", 1).is_empty(), "a god without cues keeps the fight jingle")
+	for pair in [[&"hour", &"cue_morwen_clock"], [&"court_raised", &"cue_morwen_court"], [&"rain", &"cue_morwen_weep"]]:
+		_check(WorldCues.cue({"type": pair[0], "camp": 0}).get("sound", &"") == pair[1], "%s plays %s" % pair)
+	var f := _start(w, 3)
+	var watch := BarrowWatch.new()
+	w.sim.fighters[w.p].pos = f.lanterns[0] * CombatSim.UNITS_PER_PX
+	_tick(w, 1)
+	_check(watch.step(w.runner, w.sim, w.p).is_empty(), "in the light: no warning")
+	w.sim.fighters[w.p].pos = Vector2i(f.center.x + 1500, f.center.y) * CombatSim.UNITS_PER_PX
+	var lost := 0
+	for i in 60:
+		_tick(w, 1)
+		w.sim.fighters[w.p].pos = Vector2i(f.center.x + 1500, f.center.y) * CombatSim.UNITS_PER_PX
+		for c in watch.step(w.runner, w.sim, w.p):
+			if c.sound == &"cue_morwen_veil":
+				lost += 1
+	_check(lost == 1, "stepping out of the light warns once (%d)" % lost)
