@@ -520,9 +520,10 @@ def parry_ok(look):
 
 
 def parry_perfect():
-    """The Perfect parry: two blades ringing a dark interval, a deep body, a
-    crunch and a rumble rolling out into the hall."""
-    x = dk.mix(dk.resonator(392, 1.1) * 0.5, (dk.resonator(587.3 * 0.94, 1.1, drop=0.97) * 0.3, 0, 1),
+    """The Perfect parry: two blades struck on a dark interval and choked at once (no long
+    ring: Ricardo, 2026-11-11, "too much like a bell"), a deep body, a crunch and a rumble."""
+    x = dk.mix(dk.resonator(392, 0.5, taus=(0.16, 0.12, 0.09, 0.06, 0.04)) * 0.5,
+               (dk.resonator(587.3 * 0.94, 0.5, taus=(0.14, 0.1, 0.08, 0.05, 0.03), drop=0.97) * 0.3, 0, 1),
                (dk.body(200, 80, 0.6, dk.DRIVE + 1, tau=0.25), 0, 1.0), (dk.crunch(0.04, 2000, dk.TOP + 2000, 0.008), 0, 0.8),
                (dk.rumble(0.8, 140), 0.02, 0.8))
     return dk.level(dk.punch(dk.room(x, dk.RT * 0.7, dk.WET * 1.3)), -12.0)
@@ -536,13 +537,20 @@ PARRY_TONE_MIDI = 57
 
 
 def parry_tone(octave=0):
-    """True harmonics (no inharmonic partials: it has to sit in a key), the octave strongest so a phone
-    plays the note, a short steel tick in front, no pitch drop."""
+    """An energetic burst, not a bell (Ricardo, 2026-11-11: "too much like a bell ... more energetic"):
+    a crack, a bright driven tone that whips up into its note in 30 ms and is gone in a quarter second,
+    a rising rush of air and a short punch under it. Still one true note, so it sits in the key."""
     f = 440.0 * 2 ** ((PARRY_TONE_MIDI - 69) / 12.0) * 2 ** octave
-    ring = dk.resonator(f, 0.85, ratios=(1.0, 2.0, 3.0, 4.0, 6.0), taus=(0.42, 0.34, 0.2, 0.12, 0.06), drop=1.0)
-    twin = dk.resonator(f * 1.003, 0.85, ratios=(2.0, 4.0), taus=(0.3, 0.1), drop=1.0)
-    x = dk.mix(ring * 0.6, (twin * 0.35, 0, 1), (dk.crunch(0.012, 2500, dk.TOP + 1500, 0.004), 0, 0.25))
-    return dk.level(dk.room(x, dk.RT * 0.5, dk.WET), -15.0)
+    sec = 0.3
+    ph = dk.glide_phase(f * 0.5, f, 0.03, 1.0)
+    ph = np.concatenate([ph, ph[-1] + 2 * np.pi * f * (np.arange(dk.n(sec - 0.03)) + 1) / s.SR])[:dk.n(sec)]
+    tone = sum(np.sin(ph * k) / k ** 0.6 for k in range(1, 21) if f * k < 9000)
+    tone = dk.sat(tone * dk.env_dec(sec, 0.07, 0.002), 2.5)
+    twin = np.sin(ph * 2 * 1.006) * dk.env_dec(sec, 0.11, 0.004)
+    rush = dk.hp(dk.swish(0.16, 1200, 7000, 0.7), 900)
+    x = dk.mix(tone * 0.6, (twin * 0.25, 0, 1), (rush * 0.8, 0, 1),
+               (dk.crunch(0.02, 2500, dk.TOP + 3000, 0.005), 0, 0.7), (dk.body(260, 120, 0.09), 0, 0.5))
+    return dk.level(dk.punch(dk.room(x, dk.RT * 0.25, dk.WET * 0.5)), -14.0)
 
 
 def deflect():
