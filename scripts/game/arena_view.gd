@@ -177,6 +177,14 @@ const BLINK_PUFF := 90.0
 const SACRIFICE_PUFF := 80.0
 const SACRIFICE_COLORS := [Color(0.45, 0.3, 0.75), Color(0.8, 0.7, 1.0)]
 ## The molt (Skarn): the bar of scales under his Health, the puff of scales a crack throws and how his body glows.
+## How big Azrakul's forge anvils are drawn.
+const ANVIL_SCALE := 1.35
+## The doubles' whisper in the Veil of Ash.
+const WHISPER_COLOR := Color(0.92, 0.78, 1.0)
+const WHISPER_VOLUME := 0.6
+const WHISPER_PITCH := 1.6
+## The mossy rim of Murkgut's dry stones.
+const DRY_MOSS := Color(0.45, 0.62, 0.25)
 const MOLT_SCALE := Vector2(34.0, 12.0)
 const MOLT_GAP := 6.0
 const MOLT_PUFF := 110.0
@@ -192,6 +200,8 @@ const VEIL_CLEAR := 250.0
 const UNBOUND_LIGHT := Color(1.0, 0.42, 0.12)
 const UNBOUND_ALPHA := 0.14
 var _ash_veil: GradientTexture2D
+## The move each boss's doubles last whispered (fighter: action serial), so the whisper sounds once a move.
+var _whispered := {}
 const BLIZZARD_CLEAR := 230.0
 var _blizzard_veil: GradientTexture2D
 const BLIZZARD_ALPHA := 0.9
@@ -1090,6 +1100,7 @@ func _draw() -> void:
 	_draw_popups()
 	_draw_blizzard()
 	_draw_veils()
+	_draw_whispers()
 	var lit := _hud_apart() and _hud_twin != null
 	if show_hud and not lit:
 		_draw_boss_bars()
@@ -1360,7 +1371,7 @@ func corpse_opacity(i: int, f: FighterState) -> float:
 
 ## Helpers of the god's fight whose body the world scene draws itself (her hands), so the goblin figure
 ## behind them stays hidden; their shadow, ring, Health bar and hits are still the fighter's.
-const SCENE_DRAWN := [&"dragon_egg", &"frost_crystal", &"skrabba_hand", &"war_drum", &"orc_catapult", &"moss_patch", &"troll_boulder", &"troll_cauldron"]
+const SCENE_DRAWN := [&"dragon_egg", &"frost_crystal", &"forge_anvil", &"skrabba_hand", &"war_drum", &"orc_catapult", &"moss_patch", &"troll_boulder", &"troll_cauldron"]
 
 
 ## A scene's own test for fighters it draws itself (the Cinder Spine's eggs, rods and a boss up in the sky).
@@ -1384,10 +1395,7 @@ const FIGHTER_SHADOW_HEIGHT := 0.55
 
 func _draw_fighter(i: int, f: FighterState) -> void:
 	# A weapon thrown to come back (Throk's axe) is out of the hand while it flies.
-	for p in sim.projectiles:
-		if p.owner == i and p.action.projectile.returns:
-			CharacterPainter.weapon_away = true
-			break
+	CharacterPainter.weapon_away = sim.weapon_away(f)
 	_draw_fighter_body(i, f)
 	CharacterPainter.weapon_away = false
 
@@ -1697,6 +1705,17 @@ func _draw_burning_floor(f: FighterState) -> void:
 	var spots := BossRules.floor_spots(f)
 	var u := CombatSim.UNITS_PER_PX
 	var safe := float(unit.floor_island_px)
+	if unit.floor_dry:
+		# Dry stone in the bog: slabs with a mossy rim, and nothing on the floor round them but his pools.
+		for spot in spots:
+			draw_set_transform(to_screen(spot), 0.0, Vector2(1.0, Y_SCALE))
+			_facet(Vector2.ZERO, safe + 8.0, Color(DRY_MOSS.darkened(0.35), 0.9))
+			_facet(Vector2.ZERO, safe, Color(STYLE.stone_light.darkened(0.2), 0.97))
+			_facet(Vector2.ZERO, safe - 16.0, Color(STYLE.stone_light, 0.97))
+			_arc(Vector2.ZERO, safe + 8.0, 0.0, TAU, 32, Color(STYLE.ink, 0.8), 5.0)
+			_arc(Vector2.ZERO, safe + 8.0, 0.0, TAU, 32, Color(DRY_MOSS, 0.6 + 0.2 * sin(sim.tick * 0.08)), 2.5)
+			draw_set_transform(Vector2.ZERO)
+		return
 	draw_rect(Rect2(Vector2.ZERO, view_size()), Color(colors[0], FLOOR_GLOW * share))
 	# Flames (or rime) on a grid over the floor, each a little off its cell, none on an island.
 	for gx in range(-FLOOR_CELLS.x, FLOOR_CELLS.x + 1):
@@ -2111,6 +2130,32 @@ func _draw_blizzard() -> void:
 		draw_line(s, s + Vector2(-34.0, 12.0), Color(BLIZZARD_COLOR, 0.5), 2.0)
 
 
+## The doubles' whisper (BossRules.whisper_of): each living double says the boss's next move over its head, through
+## the dark, and a breath sounds once a move.
+func _draw_whispers() -> void:
+	for f in sim.fighters:
+		if f.status == FighterState.Status.KO or f.dormant:
+			continue
+		var line := BossRules.whisper_of(f)
+		if line == "":
+			if _whispered.get(f, -1) != -1 and f.status != FighterState.Status.ACTION:
+				_whispered.erase(f)
+			continue
+		var doubles := BossRules.whisperers(sim, f)
+		if doubles.is_empty():
+			continue
+		if _whispered.get(f, -1) != f.action_serial:
+			_whispered[f] = f.action_serial
+			if play_sounds:
+				SoundPlayer.sfx(&"cue_breath", WHISPER_VOLUME * _hearing(doubles[0].pos), WHISPER_PITCH)
+		var grow := clampf(f.action_tick / 12.0, 0.0, 1.0)
+		for d in doubles:
+			var text := "\u201c%s\u2026\u201d" % line
+			var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x
+			var at := to_screen(d.pos) - Vector2(width / 2.0, 118.0 + 6.0 * sin(sim.tick * 0.12))
+			_text(at, text, 15, Color(WHISPER_COLOR, 0.95 * grow))
+
+
 ## The Veil of Ash (UnitData.veil_phase): the room goes dark but for a pool round the fighter the HUD follows. An
 ## Unbound boss (UnitData.unbound_phase) lights the whole room with its fire instead.
 func _draw_veils() -> void:
@@ -2155,10 +2200,13 @@ func _draw_veils() -> void:
 func _draw_clutch_helpers() -> void:
 	for f in sim.fighters:
 		var unit := f.stats.unit
-		if unit == null or f.status == FighterState.Status.KO or not (unit.id == &"dragon_egg" or unit.id == &"frost_crystal"):
+		if unit == null or f.status == FighterState.Status.KO or not (unit.id == &"dragon_egg" or unit.id == &"frost_crystal" or unit.id == &"forge_anvil"):
 			continue
 		var at := to_screen(f.pos)
 		draw_circle(at + Vector2(0.0, 6.0), 22.0, Color(0, 0, 0, 0.25))
+		if unit.id == &"forge_anvil":
+			_draw_forge_anvil(f, at)
+			continue
 		if unit.id == &"dragon_egg":
 			var shiver := sin(sim.tick * 0.5) * 1.5
 			var pts := PackedVector2Array()
@@ -2174,6 +2222,26 @@ func _draw_clutch_helpers() -> void:
 			_inked(PackedVector2Array([at + Vector2(0, -78), at + Vector2(16, -34), at + Vector2(0, 0), at + Vector2(-16, -34)]), Color(ice[0], 0.9), 2.5)
 			_inked(PackedVector2Array([at + Vector2(0, -78), at + Vector2(16, -34), at + Vector2(0, -26)]), Color(ice[1], 0.9), 2.0)
 			draw_circle(at + Vector2(-4, -50), 3.0 * glint, Color(1, 1, 1, 0.9))
+
+
+## Azrakul's forge anvil: a black anvil on a block, its face white-hot. The glow swells while it winds a fireball up.
+func _draw_forge_anvil(f: FighterState, at: Vector2) -> void:
+	var fire := STYLE.type_colors(&"fire")
+	var charge := 0.0
+	if f.status == FighterState.Status.ACTION and f.action != null and f.action_tick < f.action.startup:
+		charge = float(f.action_tick) / maxf(1.0, f.action.startup)
+	var heat := 0.55 + 0.15 * sin(sim.tick * 0.12 + f.pos.x) + 0.3 * charge
+	var iron := STYLE.iron.darkened(0.2)
+	var k := ANVIL_SCALE
+	# The block, the waist, the body with its horn, the hot face.
+	_inked(PackedVector2Array([at + Vector2(-20, 0) * k, at + Vector2(20, 0) * k, at + Vector2(16, -14) * k, at + Vector2(-16, -14) * k]), iron.darkened(0.3), 3.0)
+	_inked(PackedVector2Array([at + Vector2(-9, -14) * k, at + Vector2(9, -14) * k, at + Vector2(12, -30) * k, at + Vector2(-12, -30) * k]), iron.darkened(0.15), 3.0)
+	_inked(PackedVector2Array([at + Vector2(-26, -30) * k, at + Vector2(22, -30) * k, at + Vector2(40, -38) * k, at + Vector2(22, -46) * k, at + Vector2(-26, -46) * k]), iron, 3.0)
+	draw_colored_polygon(PackedVector2Array([at + Vector2(-24, -46) * k, at + Vector2(21, -46) * k, at + Vector2(21, -40) * k, at + Vector2(-24, -40) * k]),
+		Color(fire[0].lerp(Color.WHITE, 0.5 * heat), 0.95))
+	draw_circle(at + Vector2(-2, -46) * k, (20.0 + 16.0 * charge) * k, Color(fire[1], 0.14 + 0.2 * heat))
+	if charge > 0.0:
+		_draw_flame(at + Vector2(-2, -46) * k, 12.0 + 18.0 * charge, [fire[0], fire[1]], 0.9, int(f.pos.x))
 
 
 ## The Frost Beam: bright lines from point to point with a pulse at every bounce.

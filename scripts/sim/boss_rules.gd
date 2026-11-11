@@ -352,6 +352,10 @@ static func _frenzy(sim: CombatSim, index: int, f: FighterState, unit: UnitData)
 	if d.x * d.x + d.y * d.y < step * step:
 		return
 	var a := unit.frenzy_pool
+	# No pool is left on dry stone.
+	if on_dry(f, f.frenzy_at, a.projectile.radius):
+		f.frenzy_at = f.pos
+		return
 	var p := ProjectileState.new()
 	p.owner = index
 	p.action = a
@@ -479,6 +483,18 @@ static func floor_spots(f: FighterState) -> Array[Vector2i]:
 	return out
 
 
+## True when `at` (sim units) lies on one of the boss's dry stones (UnitData.floor_dry), `margin_px` round them counted in.
+static func on_dry(f: FighterState, at: Vector2i, margin_px := 0) -> bool:
+	if not f.floor_on or f.stats.unit == null or not f.stats.unit.floor_dry:
+		return false
+	var safe := (f.stats.unit.floor_island_px + margin_px) * CombatSim.UNITS_PER_PX
+	for spot in floor_spots(f):
+		var d := at - spot
+		if d.x * d.x + d.y * d.y <= safe * safe:
+			return true
+	return false
+
+
 ## True once the burning floor's warning is over and it hurts.
 static func floor_burns(f: FighterState) -> bool:
 	return f.floor_on and f.floor_ticks >= f.stats.unit.floor_warn_seconds * CombatSim.TICKS_PER_SECOND
@@ -495,6 +511,8 @@ static func _floor(sim: CombatSim, index: int, f: FighterState, unit: UnitData) 
 		f.floor_ticks = 0
 		sim.events.append({"type": "floor_start", "target": index, "pos": f.pos})
 	f.floor_ticks += 1
+	if unit.floor_dry:
+		return
 	if not floor_burns(f) or f.floor_ticks % CombatSim.TICKS_PER_SECOND != 0:
 		return
 	var spots := floor_spots(f)
@@ -579,3 +597,38 @@ static func _near_segment(p: Vector2i, a: Vector2i, b: Vector2i, width: int) -> 
 		q = b if t_num >= len_sq else a + Vector2i(ab.x * t_num / len_sq, ab.y * t_num / len_sq)
 	var d := p - q
 	return d.x * d.x + d.y * d.y <= width * width
+
+
+## The doubles' whisper: in the Veil of Ash a boss's doubles (UnitData.blink_double) give its next move away. While
+## it winds a telegraphed move up, each living double says the move's name over its head, through the dark.
+static func whisper_of(f: FighterState) -> String:
+	var unit := f.stats.unit
+	if unit == null or unit.veil_phase <= 0 or unit.blink_double == &"" or f.boss_phase < unit.veil_phase:
+		return ""
+	if f.status != FighterState.Status.ACTION or f.action == null or not f.action.telegraphed \
+			or f.action_tick >= f.action.startup:
+		return ""
+	return f.action.display_name
+
+
+## The fighters that whisper for boss `f`: its living doubles.
+static func whisperers(sim: CombatSim, f: FighterState) -> Array[FighterState]:
+	var out: Array[FighterState] = []
+	for d in sim.fighters:
+		if d != f and d.stats.unit != null and d.stats.unit.id == f.stats.unit.blink_double \
+				and d.stats.team == f.stats.team and d.status != FighterState.Status.KO and not d.lies_dead():
+			out.append(d)
+	return out
+
+
+## True when the soldiers `f`'s move calls come tempered (ActionData.summon_temper_at): one of its side's fighters of
+## that unit is alive.
+static func tempered(sim: CombatSim, f: FighterState) -> bool:
+	var a := f.action
+	if a == null or a.summon_temper_at == &"" or a.summon_tempered_unit == &"":
+		return false
+	for o in sim.fighters:
+		if o != f and o.stats.unit != null and o.stats.unit.id == a.summon_temper_at and o.stats.team == f.stats.team \
+				and o.status != FighterState.Status.KO and not o.lies_dead():
+			return true
+	return false

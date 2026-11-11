@@ -5,6 +5,10 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"warchief_fist_light": &"blunt",
+&"warchief_fist_medium": &"blunt",
+&"warchief_fist_heavy": &"blunt",
+&"anvil_fireball": &"fire",
 &"mogrash_avalanche": &"blunt",
 &"take_flight": &"fire",
 &"dragonstorm_rising": &"fire",
@@ -759,6 +763,7 @@ elements = {
 &"toll_skill": &"blunt"
 }
 projectile_shapes = {
+&"anvil_fireball": &"fireball",
 &"mogrash_avalanche": &"boulder",
 &"take_flight": &"flames",
 &"dragonstorm_rising": &"flames",

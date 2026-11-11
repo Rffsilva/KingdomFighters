@@ -25,7 +25,7 @@ extends SceneTree
 ##     the nth weapon of its unit type).
 ##   bossmove: a boss in the arena doing one of its moves: race=orc unit=orc_warchief move=<res path of the
 ##     action> phase=<n> (its boss phase) health=<percent> ticks=<n> gap=<px>; corpse=1 adds a dead grunt of its side; molt=<cracks>
-##     molthits=<n> set Skarn's molt.
+##     molthits=<n> set Skarn's molt; then=<action> thenat=<tick> queues a second move.
 ##   drops: a mini-boss dummy dies (10 coins and 2 potions), `ticks` ticks (default 60)
 ##     later; `preset` is the player.
 ##   tiers: a preset in each of its gear tiers 1 to 4 (a row each; only=<preset>,
@@ -509,6 +509,8 @@ func _bossmove() -> void:
 		f.boss_queue.append(load(args["move"]))
 	for t in int(args.get("ticks", "60")):
 		f.ai_cooldown = 100000
+		if args.has("then") and t == int(args.get("thenat", "200")):
+			f.boss_queue.append(load(args["then"]))
 		var inputs: Array[SimInput] = []
 		for i in sim.fighters.size():
 			inputs.append(SimInput.new())

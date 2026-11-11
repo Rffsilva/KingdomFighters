@@ -6,7 +6,7 @@
 script = ExtResource("1_script")
 id = &"summon_imps"
 display_name = "Summon Imps"
-description = "Stamps the floor: imps climb out of the cracks, and their claws burn."
+description = "Stamps the floor: imps climb out of the cracks, and their claws burn. While one of his anvils stands they come tempered, in armor: break the anvils first."
 kind = 0
 startup = 76
 active = 6
@@ -16,4 +16,6 @@ is_special = true
 mana_cost = 0
 summon_unit = &"grunt"
 summon_count = 3
+summon_temper_at = &"forge_anvil"
+summon_tempered_unit = &"champion"
 telegraphed = true

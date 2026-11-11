@@ -301,9 +301,22 @@ func weapon_of(f: FighterState) -> WeaponData:
 	if f.buff and f.buff.form_moves:
 		moves = _form_of(moves, f.buff.form_moves)
 	var unit := f.stats.unit
+	if unit != null and unit.unarmed_weapon != null and weapon_away(f):
+		moves = unit.unarmed_weapon
 	if unit == null or (unit.uses_all_attacks() and unit.can_block):
 		return moves
 	return _restricted(unit, moves)
+
+
+## True while a weapon `f` threw to come back (ProjectileData.returns) is still in the air.
+func weapon_away(f: FighterState) -> bool:
+	if projectiles.is_empty():
+		return false
+	var index := fighters.find(f)
+	for p in projectiles:
+		if p.owner == index and p.action.projectile.returns:
+			return true
+	return false
 
 
 ## `moves` in a transformation: the form's Combo chain and Unique (where it has
@@ -1126,6 +1139,9 @@ func _resolve_hits() -> void:
 					p.cooldown = p.action.projectile.hit_interval
 				break
 			if t.airborne_ticks > 0 and p.action.projectile.speed == 0:
+				continue
+			# A pool that lies there cannot reach a fighter on the boss's dry stone.
+			if shooter.floor_on and p.action.projectile.speed == 0 and BossRules.on_dry(shooter, t.pos):
 				continue
 			if t.is_invulnerable():
 				if not p.evaded_by.has(j):
@@ -2784,8 +2800,10 @@ func _apply_self_effects() -> void:
 		if f.action.shatter_walls:
 			shatter_ice_walls(i, f.action.shatter_damage, f.action.shatter_radius)
 		if f.action.summon_count > 0:
-			events.append({"type": "summon", "fighter": i, "unit": f.action.summon_unit,
-				"count": f.action.summon_count, "action": f.action.id})
+			var tempered := BossRules.tempered(self, f)
+			events.append({"type": "summon", "fighter": i,
+				"unit": f.action.summon_tempered_unit if tempered else f.action.summon_unit,
+				"count": f.action.summon_count, "action": f.action.id, "tempered": tempered})
 		if f.action.heal > 0:
 			var amount := skill_heal_milli(f, f.action, f.action.heal)
 			var healed := heal(f, amount)
@@ -2957,6 +2975,9 @@ func _rain(p: ProjectileState, f: FighterState) -> void:
 		drop.pos = Vector2i(
 			clampi(drop.pos.x, -config.arena_half_width * UNITS_PER_PX, config.arena_half_width * UNITS_PER_PX),
 			clampi(drop.pos.y, -config.arena_half_height * UNITS_PER_PX, config.arena_half_height * UNITS_PER_PX))
+		# A pool never lands on the boss's dry stone.
+		if data.speed == 0 and f.floor_on and BossRules.on_dry(f, drop.pos, data.radius):
+			continue
 		projectiles.append(drop)
 
 
@@ -3527,6 +3548,8 @@ func _advance_timers(f: FighterState, index: int) -> void:
 				else:
 					f.action_tick += 1
 					_speed_up(f)
+					if f.action.sweep_turns > 0:
+						_sweep(f, index)
 					if _block_holds(f):
 						f.action_tick -= 1
 						f.holding_block = true
@@ -3595,7 +3618,9 @@ func _speed_up(f: FighterState) -> void:
 	if a.kind != ActionData.Kind.ATTACK:
 		return
 	# Tenths of a percent faster than normal.
-	var faster := rules.action_speed_bonus(f.stats) + (f.stats.speed_percent() - 100) * 10
+	var faster := rules.action_speed_bonus(f.stats)
+	if f.stats.unit == null or not f.stats.unit.stands_still:
+		faster += (f.stats.speed_percent() - 100) * 10
 	if f.stats.unit:
 		faster += (f.stats.unit.attack_speed_percent - 100) * 10
 		faster += BossRules.molt_percent(f) * 10
@@ -3787,6 +3812,30 @@ func add_ice_wall(rect: Rect2i, ticks: int) -> void:
 
 func ice_wall_count() -> int:
 	return ice_walls.size() / 5
+
+
+## A sweeping attack (ActionData.sweep_turns): once its active frames begin the user turns an eighth of a turn at a
+## time, toward the side its nearest enemy stands on (by the action's serial when it is dead ahead).
+func _sweep(f: FighterState, index: int) -> void:
+	var a := f.action
+	if f.action_tick < a.startup or f.action_tick >= a.startup + a.active:
+		return
+	if f.sweep_serial != f.action_serial:
+		f.sweep_serial = f.action_serial
+		f.sweep_done = 0
+		f.sweep_way = 1 if f.action_serial % 2 == 0 else -1
+		var foe := nearest_opponent(index)
+		if foe >= 0:
+			var ahead: Vector2i = Facing.VECTORS[f.facing]
+			var to := fighters[foe].pos - f.pos
+			var side := ahead.x * to.y - ahead.y * to.x
+			if side != 0:
+				f.sweep_way = 1 if side > 0 else -1
+	var due := (f.action_tick - a.startup) * (a.sweep_turns + 1) / maxi(1, a.active)
+	while f.sweep_done < mini(due, a.sweep_turns):
+		f.sweep_done += 1
+		f.facing = posmod(f.facing + f.sweep_way, Facing.VECTORS.size())
+		events.append({"type": "sweep_turn", "target": index, "facing": f.facing})
 
 
 ## A heap of rubble (px) that stands for `ticks` frames; past `most` heaps the oldest crumbles.
