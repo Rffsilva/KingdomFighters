@@ -151,7 +151,7 @@ Stat pull (full for a pure archetype, shared for a hybrid): Strength 7, Intellig
 
 **Upgrade levels** Increase a unique's effect numbers by 5% a level, like everything else the piece gives (decided 2026-11-05); cooldowns and counts stay.
 
-**Sim cost** (the sim stays integer and deterministic; each effect is a small rule on `FighterStats` or `GearGems`'s sibling, read by `CombatSim`, copyable by `StateUtil`): a **unique id on the piece** (`GearInstance.unique`), a table `data/loot/uniques.tres` for numbers, and per effect:
+**Sim cost** (the sim stays integer and deterministic; each effect is a small rule on `FighterStats` or `GearAttributes`'s sibling, read by `CombatSim`, copyable by `StateUtil`): a **unique id on the piece** (`GearInstance.unique`), a table `data/loot/uniques.tres` for numbers, and per effect:
 - Small: Rally (kill streak buff), Hex Siphon, Bloodrage, Stand Your Ground, Wings, Seal of Winter (an aura), Ash Step (dodge variant), Hook (a pull on one hit).
 - Medium: Bombardment, Rise Again (a revive state), Raise the Fallen (allied units, caps), Plague, Freeze (a new state), Heat, Grasping Hands, Ember Trail (`trail_action` already exists for fire carpets), Mirror Wall (a deflect on block, parry rewards deflect already exists), Ram.
 - Boss changes (Part 1) add: banner bearer, corpses, wall crash, shell and crack bar, freeze, heat gauge, blink, pull, flight, trail, field.

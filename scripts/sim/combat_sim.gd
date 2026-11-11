@@ -29,11 +29,11 @@ const PROJECTILE_LINGER_TICKS := 5
 const GROUND_CAST_MIN_DISTANCE := 60
 ## The statuses the Rending, Venom, Cinder and Frost gems can put on a target:
 ## [gem effect, status].
-const STATUS_GEMS := [
-	[GemData.Effect.CHANCE_BLEEDING, preload("res://data/statuses/bleeding.tres")],
-	[GemData.Effect.CHANCE_POISONED, preload("res://data/statuses/poisoned.tres")],
-	[GemData.Effect.CHANCE_BURNING, preload("res://data/statuses/burning.tres")],
-	[GemData.Effect.CHANCE_SLOWED, preload("res://data/statuses/slowed.tres")],
+const STATUS_ATTRIBUTES := [
+	[AttributeData.Effect.CHANCE_BLEEDING, preload("res://data/statuses/bleeding.tres")],
+	[AttributeData.Effect.CHANCE_POISONED, preload("res://data/statuses/poisoned.tres")],
+	[AttributeData.Effect.CHANCE_BURNING, preload("res://data/statuses/burning.tres")],
+	[AttributeData.Effect.CHANCE_SLOWED, preload("res://data/statuses/slowed.tres")],
 ]
 var tick := 0
 ## What happened during the last step: hits, parries, evades, KOs.
@@ -708,10 +708,10 @@ func stamina_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.stamina_cost * 1000
 	if is_gatling(f, a) or is_special_cancel(f, a):
 		cost = cost * config.gatling_stamina_percent / 100
-	cost = cost * maxi(0, 100 - attack_gem(f, a, GemData.Effect.DECREASE_STAMINA_COST)) / 100
+	cost = cost * maxi(0, 100 - attack_attribute(f, a, AttributeData.Effect.DECREASE_STAMINA_COST)) / 100
 	if a.kind == ActionData.Kind.DODGE:
 		# Armor gems Reduce the Stamina a dash costs by a flat amount.
-		cost = maxi(0, cost - f.stats.armor_gem(GemData.Effect.REDUCE_DASH_STAMINA) * 1000)
+		cost = maxi(0, cost - f.stats.armor_attribute(AttributeData.Effect.REDUCE_DASH_STAMINA) * 1000)
 	return _apply_cost_buff(f, cost)
 
 
@@ -726,7 +726,7 @@ func is_combo_hit(f: FighterState, a: ActionData) -> bool:
 func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 	var cost := a.mana_cost * 1000
 	if a.is_special:
-		var cut := skill_gem(f, a, GemData.Effect.DECREASE_MANA_COST)
+		var cut := skill_attribute(f, a, AttributeData.Effect.DECREASE_MANA_COST)
 		if f.unique_mask & Uniques.bit(Uniques.HEX_SIPHON):
 			cut += Uniques.value(f.stats, Uniques.HEX_SIPHON, 2)
 		cost = cost * maxi(0, 100 - cut) / 100
@@ -737,7 +737,7 @@ func mana_cost_milli(f: FighterState, a: ActionData) -> int:
 func super_cost_milli(a: ActionData, f: FighterState = null) -> int:
 	var cost := a.super_cost * config.super_bar_size * 1000 * a.super_cost_percent / 100
 	if f and a.is_gauge_move:
-		cost = cost * maxi(0, 100 - skill_gem(f, a, GemData.Effect.DECREASE_SUPER_COST)) / 100
+		cost = cost * maxi(0, 100 - skill_attribute(f, a, AttributeData.Effect.DECREASE_SUPER_COST)) / 100
 	return cost
 
 
@@ -745,18 +745,18 @@ func super_cost_milli(a: ActionData, f: FighterState = null) -> int:
 
 ## What weapon gem `effect` adds up to for `a`, when `a` is one of the
 ## attacks of a held weapon (not a Skill): the gems of the weapon it comes from.
-func attack_gem(f: FighterState, a: ActionData, effect: int) -> int:
-	if not f.stats.has_weapon_gems():
+func attack_attribute(f: FighterState, a: ActionData, effect: int) -> int:
+	if not f.stats.has_weapon_attributes():
 		return 0
 	var w := weapon_with_move(f, a)
-	return f.stats.weapon_gem(w, effect) if w else 0
+	return f.stats.weapon_attribute(w, effect) if w else 0
 
 
 ## What weapon gem `effect` adds up to for Skill `a` (a Special or Super): the gems of both hands of the current weapon set.
-func skill_gem(f: FighterState, a: ActionData, effect: int) -> int:
-	if not (a.is_special or a.is_gauge_move) or not f.stats.has_weapon_gems():
+func skill_attribute(f: FighterState, a: ActionData, effect: int) -> int:
+	if not (a.is_special or a.is_gauge_move) or not f.stats.has_weapon_attributes():
 		return 0
-	return f.stats.set_gem(effect)
+	return f.stats.worn_attribute(effect)
 
 
 ## The Super gauge's capacity: 3 bars, plus what `f`'s Spirit adds (a gauge
@@ -768,7 +768,7 @@ func super_max_milli(f: FighterState = null) -> int:
 	var capacity := base + (rules.super_capacity_bonus_milli(f.stats) if f else 0)
 	if f:
 		# Add max Super gauge gems: a percent of a bar each.
-		capacity += f.stats.armor_gem(GemData.Effect.ADD_SUPER_CAPACITY) * config.super_bar_size * 10
+		capacity += f.stats.armor_attribute(AttributeData.Effect.ADD_SUPER_CAPACITY) * config.super_bar_size * 10
 	return capacity * f.stats.spirit_percent() / 100 if f else capacity
 
 
@@ -781,11 +781,11 @@ func _start_action(f: FighterState, a: ActionData, dir: int) -> void:
 	var mana := mana_cost_milli(f, a)
 	if a.is_special:
 		# Echo gems: a chance for a Special to cost no Mana.
-		var echo := skill_gem(f, a, GemData.Effect.CHANCE_FREE_CAST)
+		var echo := skill_attribute(f, a, AttributeData.Effect.CHANCE_FREE_CAST)
 		if echo > 0 and mana > 0 and roll_percent() < echo:
 			mana = 0
 		# Warding Cast gems: casting a Special adds Barrier.
-		var ward := skill_gem(f, a, GemData.Effect.ADD_BARRIER_ON_CAST)
+		var ward := skill_attribute(f, a, AttributeData.Effect.ADD_BARRIER_ON_CAST)
 		if ward > 0 and f.max_barrier() > 0:
 			f.barrier_milli = mini(f.max_barrier() * 1000, f.barrier_milli + ward * 1000)
 	var from_attack := f.status == FighterState.Status.ACTION and f.action.kind == ActionData.Kind.ATTACK
@@ -1181,7 +1181,7 @@ func _resolve_hits() -> void:
 		# A melee attacker always freezes; the defender only if the attack's
 		# poise is enough to make it flinch. A multi-hit projectile move freezes nobody:
 		# each hit would hold its user in place for the whole barrage.
-		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_gem(f, a, GemData.Effect.INCREASE_POISE_DAMAGE)) / 100
+		var poise_damage := poise_damage_milli(f, r.poise) * (100 + attack_attribute(f, a, AttributeData.Effect.INCREASE_POISE_DAMAGE)) / 100
 		if not r.melee and a.projectile != null and a.projectile.familiar:
 			poise_damage = poise_damage * config.familiar_poise_percent / 100
 		# A boss is never staggered or interrupted by a hit, whatever its poise.
@@ -1296,9 +1296,9 @@ func _resolve_hits() -> void:
 		# Riposte gems for a moment after a parry.
 		var more := 0
 		if t.health_milli * 100 < t.max_health() * 1000 * config.finisher_health_percent:
-			more += attack_gem(f, a, GemData.Effect.INCREASE_FINISHER_DAMAGE)
+			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_FINISHER_DAMAGE)
 		if f.riposte_ticks > 0:
-			more += attack_gem(f, a, GemData.Effect.INCREASE_RIPOSTE_DAMAGE)
+			more += attack_attribute(f, a, AttributeData.Effect.INCREASE_RIPOSTE_DAMAGE)
 		# Mark (the Ranger's unique): every hostile hit on a marked target hits harder.
 		if t.mark_ticks > 0 and hostile(t, f):
 			more += t.mark_percent
@@ -1310,9 +1310,9 @@ func _resolve_hits() -> void:
 		if more > 0:
 			damage_milli = damage_milli * (100 + more) / 100
 		# Barbs gems: the hit also deals a share of the wearer's Thorns damage.
-		var barbs := attack_gem(f, a, GemData.Effect.BARBS)
+		var barbs := attack_attribute(f, a, AttributeData.Effect.BARBS)
 		if barbs > 0:
-			damage_milli += f.stats.armor_gem(GemData.Effect.ADD_THORNS) * 1000 * barbs / 100
+			damage_milli += f.stats.armor_attribute(AttributeData.Effect.ADD_THORNS) * 1000 * barbs / 100
 		# A buff can add a small lightning strike to weapon attacks and Specials.
 		var bonus := f.buff.hit_bonus_damage if f.buff and not a.is_gauge_move else 0
 		if bonus > 0:
@@ -1331,11 +1331,11 @@ func _resolve_hits() -> void:
 				var cap := maxi(hexer.max_barrier(), hexer.stats.unit.ward_max if hexer.stats.unit else 0) * 1000
 				hexer.barrier_milli = mini(cap, hexer.barrier_milli + damage_milli * f.hex_percent / 100)
 		# Lifesteal gems: a share of all the damage you deal (Combo, Unique, Skills) comes back as Health.
-		var steal := f.stats.set_gem(GemData.Effect.LIFESTEAL) if f.stats.has_weapon_gems() else 0
+		var steal := f.stats.worn_attribute(AttributeData.Effect.LIFESTEAL) if f.stats.has_weapon_attributes() else 0
 		if steal > 0 and f.status != FighterState.Status.KO:
 			heal(f, damage_milli * steal / 100)
 		# Soul Tap gems: a Skill that hits adds Mana.
-		var tap := skill_gem(f, a, GemData.Effect.ADD_MANA_ON_SKILL_HIT)
+		var tap := skill_attribute(f, a, AttributeData.Effect.ADD_MANA_ON_SKILL_HIT)
 		if tap > 0 and f.status != FighterState.Status.KO:
 			f.mana_milli = mini(f.max_mana() * 1000, f.mana_milli + tap * 1000)
 		# Weapon attack damage restores Mana; Special damage doesn't. Both fill
@@ -1348,19 +1348,19 @@ func _resolve_hits() -> void:
 			_gain_super(f, damage_milli, config.super_gain_milli_per_damage)
 			_gain_super(t, damage_milli, config.super_taken_milli_per_damage)
 			# Add Super gauge gems: a percent of a bar for every hit of an attack.
-			var surge := attack_gem(f, a, GemData.Effect.ADD_SUPER_GAIN)
+			var surge := attack_attribute(f, a, AttributeData.Effect.ADD_SUPER_GAIN)
 			if surge > 0 and f.status != FighterState.Status.KO:
 				f.super_milli = mini(super_max_milli(f), f.super_milli + surge * config.super_bar_size * 10)
 			# Resonance gems: the same for a Special that hits.
-			var resonance := skill_gem(f, a, GemData.Effect.ADD_SUPER_ON_SKILL_HIT)
+			var resonance := skill_attribute(f, a, AttributeData.Effect.ADD_SUPER_ON_SKILL_HIT)
 			if resonance > 0 and f.status != FighterState.Status.KO:
 				f.super_milli = mini(super_max_milli(f), f.super_milli + resonance * config.super_bar_size * 10)
 			# Reprisal gems: being hit fills the target's gauge.
-			var reprisal := t.stats.armor_gem(GemData.Effect.ADD_SUPER_WHEN_HIT)
+			var reprisal := t.stats.armor_attribute(AttributeData.Effect.ADD_SUPER_WHEN_HIT)
 			if reprisal > 0 and t.status != FighterState.Status.KO:
 				t.super_milli = mini(super_max_milli(t), t.super_milli + reprisal * config.super_bar_size * 10)
 		# Momentum gems: a hit speeds the attacker up for a moment.
-		if attack_gem(f, a, GemData.Effect.INCREASE_MOMENTUM_SPEED) > 0:
+		if attack_attribute(f, a, AttributeData.Effect.INCREASE_MOMENTUM_SPEED) > 0:
 			f.momentum_ticks = config.momentum_ticks
 		t.parry_immunity_ticks = 0
 		t.perfect_streak = 0
@@ -1376,7 +1376,7 @@ func _resolve_hits() -> void:
 			t.buffered = null
 			t.status = FighterState.Status.HITSTUN
 			_push(t, r.facing, a)
-			t.stun_ticks = a.hitstun + attack_gem(f, a, GemData.Effect.ADD_HITSTUN)
+			t.stun_ticks = a.hitstun + attack_attribute(f, a, AttributeData.Effect.ADD_HITSTUN)
 		events.append(e)
 		if a.mark_percent > 0 and t.health_milli > 0:
 			mark(t, a.mark_percent, a.mark_frames)
@@ -1392,15 +1392,15 @@ func _resolve_hits() -> void:
 		var chill_before := t.status_effect
 		var chill_ticks_before := t.status_ticks
 		if a.hit_status and t.health_milli > 0:
-			apply_status(t, a.hit_status, skill_gem(f, a, GemData.Effect.INCREASE_STATUS_DURATION))
+			apply_status(t, a.hit_status, skill_attribute(f, a, AttributeData.Effect.INCREASE_STATUS_DURATION))
 		elif f.stats.touch_status() and t.health_milli > 0 and t.status_ticks <= 0:
 			apply_status(t, f.stats.touch_status())
 		# Rending, Venom, Cinder and Frost gems: a chance to put a status on the target.
 		if t.health_milli > 0:
-			for k in STATUS_GEMS.size():
-				var chance := attack_gem(f, a, STATUS_GEMS[k][0])
+			for k in STATUS_ATTRIBUTES.size():
+				var chance := attack_attribute(f, a, STATUS_ATTRIBUTES[k][0])
 				if chance > 0 and roll_percent() < chance:
-					apply_status(t, STATUS_GEMS[k][1])
+					apply_status(t, STATUS_ATTRIBUTES[k][1])
 		if f.stats.unit != null and f.stats.unit.heat_max > 0 and hostile(f, t) \
 				and not BossRules.is_vent(f.stats.unit, a):
 			f.boss_heat = mini(f.stats.unit.heat_max, f.boss_heat + BossRules.heat_per_hit(f))
@@ -1432,7 +1432,7 @@ func _resolve_hits() -> void:
 			t.heat = 0
 		# Thorns gems: whoever hits the wearer in melee takes the Thorns damage.
 		if r.melee and f != t and f.status != FighterState.Status.KO:
-			var thorns := t.stats.armor_gem(GemData.Effect.ADD_THORNS)
+			var thorns := t.stats.armor_attribute(AttributeData.Effect.ADD_THORNS)
 			if thorns > 0:
 				_take_damage(f, thorns * 1000)
 				events.append({"type": "thorns", "attacker": r.attacker, "target": r.target, "damage": thorns})
@@ -2197,7 +2197,7 @@ func _pay_block_hit(t: FighterState, damage_milli: int) -> void:
 		cost = cost * (1000 - rules.off_hand_effect(off, t.stats)) / 1000
 	if off:
 		# Bastion gems in the off hand Decrease what blocking costs.
-		cost = cost * maxi(0, 100 - GearGems.sum(off, GemData.Effect.DECREASE_BLOCK_STAMINA)) / 100
+		cost = cost * maxi(0, 100 - GearAttributes.sum(off, AttributeData.Effect.DECREASE_BLOCK_STAMINA)) / 100
 	t.stamina_milli = maxi(0, t.stamina_milli - cost)
 
 
@@ -2502,7 +2502,7 @@ func _taken(p: PickupState, radius: int) -> bool:
 				return true
 			PickupState.Kind.HEALTH_POTION:
 				var healed := heal(f, f.max_health() * 1000 * config.loot.health_restore_percent / 100
-					+ f.stats.armor_gem(GemData.Effect.ADD_POTION_HEALING) * 1000)
+					+ f.stats.armor_attribute(AttributeData.Effect.ADD_POTION_HEALING) * 1000)
 				if healed > 0:
 					events.append({"type": "pickup", "kind": &"health", "target": i, "amount": healed / 1000})
 					return true
@@ -2535,7 +2535,7 @@ func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	var ticks := s.duration * maxi(0, 100 - t.stats.effective_rank() * config.status_rank_cut_percent) / 100
 	ticks = ticks * (100 + longer_percent) / 100
 	# Steadfast gems Reduce how long a status lasts on the wearer.
-	ticks -= t.stats.armor_gem(GemData.Effect.REDUCE_STATUS_TIME)
+	ticks -= t.stats.armor_attribute(AttributeData.Effect.REDUCE_STATUS_TIME)
 	if ticks <= 0:
 		return
 	t.status_effect = s
@@ -2793,7 +2793,7 @@ func _apply_self_effects() -> void:
 ## damage, with the Skill's Upgrade levels and Increase Skill healing gems.
 func skill_heal_milli(f: FighterState, a: ActionData, base: int) -> int:
 	return (scaled_milli(base, scaling_bonus(f, a)) * gear_level_percent(f, a) / 100
-		* (100 + skill_gem(f, a, GemData.Effect.INCREASE_SKILL_HEALING)) / 100)
+		* (100 + skill_attribute(f, a, AttributeData.Effect.INCREASE_SKILL_HEALING)) / 100)
 
 
 ## A party heal: heals by `amount_milli` every ally of fighter `i` within
@@ -2847,9 +2847,9 @@ func _walk_speed_exempt(f: FighterState) -> bool:
 func move_speed_of(f: FighterState) -> int:
 	var speed := f.stats.move_speed * (1000 + rules.move_speed_bonus(f.stats)) / 1000
 	speed = speed * f.stats.speed_percent() / 100
-	speed += f.stats.armor_gem(GemData.Effect.ADD_MOVE_SPEED)
+	speed += f.stats.armor_attribute(AttributeData.Effect.ADD_MOVE_SPEED)
 	if f.momentum_ticks > 0:
-		speed = speed * (100 + f.stats.set_gem(GemData.Effect.INCREASE_MOMENTUM_SPEED)) / 100
+		speed = speed * (100 + f.stats.worn_attribute(AttributeData.Effect.INCREASE_MOMENTUM_SPEED)) / 100
 	if config.walk_speed_increase_percent != 0 and not _walk_speed_exempt(f):
 		speed = speed * (100 + config.walk_speed_increase_percent) / 100
 	if f.status_effect:
@@ -2877,7 +2877,7 @@ func _spawn_projectiles() -> void:
 		p.action_serial = f.action_serial
 		p.facing = f.facing
 		p.poise = attack_poise(f)
-		p.speed_percent = 100 + attack_gem(f, f.action, GemData.Effect.INCREASE_PROJECTILE_SPEED)
+		p.speed_percent = 100 + attack_attribute(f, f.action, AttributeData.Effect.INCREASE_PROJECTILE_SPEED)
 		p.damage_milli = hit_damage_milli(f, f.action, false)
 		p.ticks_left = data.lifetime
 		p.hits_left = data.max_hits
@@ -3267,7 +3267,7 @@ func poise_damage_milli(f: FighterState, level: int) -> int:
 
 func apply_buff(f: FighterState, b: BuffData) -> void:
 	f.buff = b
-	f.buff_ticks = b.duration + f.stats.armor_gem(GemData.Effect.ADD_BUFF_SECONDS) * TICKS_PER_SECOND
+	f.buff_ticks = b.duration + f.stats.armor_attribute(AttributeData.Effect.ADD_BUFF_SECONDS) * TICKS_PER_SECOND
 	if b.refill_stamina_percent > 0:
 		f.stamina_milli = mini(f.stamina_milli + f.max_stamina() * b.refill_stamina_percent * 10, f.max_stamina() * 1000)
 	if b.refill_mana_percent > 0:
@@ -3299,7 +3299,7 @@ func attack_poise(f: FighterState) -> int:
 		return f.action.poise
 	var base := f.action.poise
 	# Add poise gems raise the poise of a weapon's attacks by levels.
-	return mini(base + attack_gem(f, f.action, GemData.Effect.ADD_POISE), ActionData.Poise.ULTIMATE)
+	return mini(base + attack_attribute(f, f.action, AttributeData.Effect.ADD_POISE), ActionData.Poise.ULTIMATE)
 
 
 ## The direction a hit pushes the target: the attacker's facing, or away from
@@ -3331,7 +3331,7 @@ func hitbox_contains_point(f: FighterState, at: Vector2i, radius_px: int) -> boo
 	var forward := (rel.x * dir.x + rel.y * dir.y) / Facing.SCALE
 	var lateral := absi(rel.x * dir.y - rel.y * dir.x) / Facing.SCALE
 	var target_r := radius_px * UNITS_PER_PX
-	var length := (f.stats.radius() + f.stats.scaled(f.action.reach) + attack_gem(f, f.action, GemData.Effect.ADD_REACH)) * UNITS_PER_PX
+	var length := (f.stats.radius() + f.stats.scaled(f.action.reach) + attack_attribute(f, f.action, AttributeData.Effect.ADD_REACH)) * UNITS_PER_PX
 	if (forward >= -target_r
 			and forward <= length + target_r
 			and lateral <= f.stats.scaled(f.action.half_width) * UNITS_PER_PX + target_r):
@@ -3345,13 +3345,13 @@ func hitbox_contains_point(f: FighterState, at: Vector2i, radius_px: int) -> boo
 ## The radius in pixels of the area action `f` is performing, with its Wide Cast gems.
 func area_radius_of(f: FighterState) -> int:
 	return f.stats.scaled(f.action.area_radius) \
-		* (100 + skill_gem(f, f.action, GemData.Effect.INCREASE_SKILL_AREA)) / 100 * f.stats.run_area_percent / 100 \
+		* (100 + skill_attribute(f, f.action, AttributeData.Effect.INCREASE_SKILL_AREA)) / 100 * f.stats.run_area_percent / 100 \
 		* BossRules.ramp_percent(f, false) / 100
 
 
 ## The pixels a Reach gem adds to the melee action `f` is performing.
-func reach_gem_of(f: FighterState) -> int:
-	return attack_gem(f, f.action, GemData.Effect.ADD_REACH)
+func reach_attribute_of(f: FighterState) -> int:
+	return attack_attribute(f, f.action, AttributeData.Effect.ADD_REACH)
 
 
 ## The cone an action's hit also covers (see SimConfig.normal_cone_percent):
@@ -3369,7 +3369,7 @@ func cone_percent_of(a: ActionData) -> int:
 func hitbox_corners(f: FighterState) -> Array[Vector2i]:
 	var dir := Facing.VECTORS[f.facing]
 	var side := Vector2i(-dir.y, dir.x)
-	var length := (f.stats.radius() + f.stats.scaled(f.action.reach) + attack_gem(f, f.action, GemData.Effect.ADD_REACH)) * UNITS_PER_PX
+	var length := (f.stats.radius() + f.stats.scaled(f.action.reach) + attack_attribute(f, f.action, AttributeData.Effect.ADD_REACH)) * UNITS_PER_PX
 	var half := f.stats.scaled(f.action.half_width) * UNITS_PER_PX
 	var tip := f.pos + dir * length / Facing.SCALE
 	var offset := side * half / Facing.SCALE
@@ -3406,9 +3406,9 @@ func _derived(f: FighterState) -> Array:
 		var made := [f.max_health() * 1000, f.max_stamina() * 1000, f.max_mana() * 1000,
 			f.max_barrier() * 1000,
 			stats.health_regen_milli(rules) + f.max_health() * 10 * stats.race_regen_percent()
-				+ stats.armor_gem(GemData.Effect.ADD_HEALTH_REGEN),
-			rules.stamina_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_STAMINA_REGEN),
-			(rules.mana_regen_milli_per_second(stats) + stats.armor_gem(GemData.Effect.ADD_MANA_REGEN)) * stats.run_recovery_percent / 100]
+				+ stats.armor_attribute(AttributeData.Effect.ADD_HEALTH_REGEN),
+			rules.stamina_regen_milli_per_second(stats) + stats.armor_attribute(AttributeData.Effect.ADD_STAMINA_REGEN),
+			(rules.mana_regen_milli_per_second(stats) + stats.armor_attribute(AttributeData.Effect.ADD_MANA_REGEN)) * stats.run_recovery_percent / 100]
 		if not cache_stats:
 			return made
 		_derived_cache[stats] = made
@@ -3520,7 +3520,7 @@ func _regen_barrier(f: FighterState, cap: int) -> void:
 	elif f.barrier_milli < cap:
 		var ticks := maxi(1, rules.barrier_refill_ticks)
 		# Quickmend gems Add to how much Barrier refills a second.
-		var extra := f.stats.armor_gem(GemData.Effect.ADD_BARRIER_REFILL) * 1000 / TICKS_PER_SECOND
+		var extra := f.stats.armor_attribute(AttributeData.Effect.ADD_BARRIER_REFILL) * 1000 / TICKS_PER_SECOND
 		f.barrier_milli = mini(cap, f.barrier_milli + (cap + ticks - 1) / ticks + extra)
 
 
@@ -3544,9 +3544,9 @@ func _speed_up(f: FighterState) -> void:
 	if f.stats.unit:
 		faster += (f.stats.unit.attack_speed_percent - 100) * 10
 	# Increase attack speed gems (tenths of a percent), on a weapon's attacks.
-	faster += attack_gem(f, a, GemData.Effect.INCREASE_ATTACK_SPEED) * 10
+	faster += attack_attribute(f, a, AttributeData.Effect.INCREASE_ATTACK_SPEED) * 10
 	# Quickcast gems play a Special's startup and recovery faster.
-	faster += skill_gem(f, a, GemData.Effect.DECREASE_SPECIAL_STARTUP) * 10
+	faster += skill_attribute(f, a, AttributeData.Effect.DECREASE_SPECIAL_STARTUP) * 10
 	if f.buff and f.buff.action_speed_percent > 100:
 		faster += (f.buff.action_speed_percent - 100) * 10
 	if f.unique_mask & Uniques.bit(Uniques.BLOODRAGE):

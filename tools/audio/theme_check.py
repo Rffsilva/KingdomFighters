@@ -86,10 +86,10 @@ def stamp(t):
 
 
 def candidates(out):
-    """Each candidate tune whole (call, then answer) on the Kingdom's cello over a drone, twice."""
+    """The family's tune whole (call, then answer) on the Kingdom's cello over a drone."""
     s.SR = SR
     parts, notes, at = [], [], 0.0
-    for name, (call, answer) in m.CANDIDATES.items():
+    for name, (call, answer) in {"the family's tune": (m.FAMILY_CALL, m.FAMILY_ANSWER)}.items():
         bars = call + answer
         tune = m.dmel(bars, "D3", "aeolian")
         tr = m.Track("candidate", 60, len(bars) + 2, [
@@ -97,7 +97,7 @@ def candidates(out):
             m.Channel(m.hold_roots(["Dm"] * len(bars), 2, 16, 1.0), s32.drone, 0.2, 0.0, 0.1),
         ], rt60=2.6, wet=0.4)
         x = m.render_once(tr) * 1.6
-        notes.append("%s  candidate %s" % (stamp(at), name))
+        notes.append("%s  %s" % (stamp(at), name))
         parts += [x, gap(1.5)]
         at += len(x) / SR + 1.5
     write(out, parts)
@@ -202,7 +202,7 @@ def pieces(out):
 def demo(folder):
     os.makedirs(folder, exist_ok=True)
     files = [
-        ("1-three-candidate-tunes.mp3", "The family's tune: three candidates, each whole (the call, then the answer) on the Kingdom's cello. The first is the one built into everything below (it is the tune the title screen already sings). Pick by ear; swapping is two lines (FAMILY_CALL, FAMILY_ANSWER) and a rerender.", candidates),
+        ("1-the-family-tune.mp3", "The family's tune whole (the call, then the answer) on the Kingdom's cello: the cradle song Ricardo picked on 2026-11-11.", candidates),
         ("2-the-call-in-every-land.mp3", "The call (never the answer) as each land's area track plays it, on the land's own instrument, in the land's own rhythm and mode.", calls),
         ("3-a-boss-falls.mp3", "The killing blow as the game plays it: six seconds of the fight, the music cut dead, a second of silence, one toll, the sting, and nothing after (in the game the area's music fades back in).", falls),
         ("4-perfect-parry-streak.mp3", "Eight Perfect parries in a row over three tracks in three keys (the music turned down so the ring is clear): the clang as before, and the new ring a step of the track's own scale higher each time.", parries),

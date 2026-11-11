@@ -159,12 +159,12 @@ FIGHTERS = [
      ["fire_carpet", "storm_halo", "arcane_tempest"], ["sea_of_flames", "star_familiars"]),
 ]
 
-GEM_FACE = {}
-for block in open(os.path.join(ROOT, "data/gems/gem_table.tres")).read().split("[sub_resource")[1:]:
+ATTRIBUTE_FACE = {}
+for block in open(os.path.join(ROOT, "data/attributes/attribute_table.tres")).read().split("[sub_resource")[1:]:
     gid = re.search(r'id = &"(\w+)"', block)
     face = re.search(r"face = (\d)", block)
     if gid and face:
-        GEM_FACE[gid.group(1)] = int(face.group(1))
+        ATTRIBUTE_FACE[gid.group(1)] = int(face.group(1))
 
 
 def find_one(pattern):
@@ -296,7 +296,7 @@ def write_fighter(f):
             items.append('ExtResource("%s")' % ref(p))
         lists[kind] = "[%s]" % ", ".join(items)
     for g, want in [(g, 0) for g in wgems] + [(g, 1) for g in agems]:
-        if GEM_FACE.get(g) != want:
+        if ATTRIBUTE_FACE.get(g) != want:
             sys.exit("%s: gem %s is not a %s gem" % (fid, g, "weapon" if want == 0 else "armor"))
     lines = ['[gd_resource type="Resource" script_class="RaceFighterData" format=3]', "",
              '[ext_resource type="Script" path="res://scripts/sim/race_fighter_data.gd" id="1_script"]',
@@ -307,8 +307,8 @@ def write_fighter(f):
               'epithet = "%s"' % epithet, 'bio = "%s"' % bio.replace('"', '\\"'),
               'main_family = &"%s"' % main, 'off_family = &"%s"' % off,
               "stat_weights = Array[int](%s)" % STATS[arch],
-              "weapon_gems = Array[StringName]([%s])" % ", ".join('&"%s"' % g for g in wgems),
-              "armor_gems = Array[StringName]([%s])" % ", ".join('&"%s"' % g for g in agems),
+              "weapon_attributes = Array[StringName]([%s])" % ", ".join('&"%s"' % g for g in wgems),
+              "armor_attributes = Array[StringName]([%s])" % ", ".join('&"%s"' % g for g in agems),
               'specials = Array[ExtResource("2_action")](%s)' % lists["special"],
               'supers = Array[ExtResource("2_action")](%s)' % lists["super"],
               'ultimates = Array[ExtResource("2_action")](%s)' % lists["ultimate"],

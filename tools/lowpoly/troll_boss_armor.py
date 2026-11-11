@@ -57,6 +57,11 @@ SNOW = "#f2f5f7"
 SNOW_SHADE = "#c3ccd4"
 ORE = "#ffb24a"
 ORE_DARK = "#c47a1e"
+SLATE = "#5d6877"
+SLATE_DARK = "#3c4450"
+SLATE_LIGHT = "#8b97a6"
+GEODE = "#5fe6bc"
+GEODE_LIGHT = "#d2fff0"
 
 
 def _crown_teeth(m, n, base_r, length, color, color2, z=8.0, lean=0.0, seed=0):
@@ -329,79 +334,72 @@ def stalagmaw_greaves(frame):
 
 
 # ---------------------------------------------------------------- Ulgrim, the Mountain
+# Ulgrim, the Mountain (third pass, 2026-11-11, Ricardo: "busy", and the gods "are all just elements of their races.
+# We can go a bit outside of the box ... extra terrestrial authorities or entities"): not a troll made of rock but
+# the thing the trolls call the Mountain: a smooth black monolith that came from somewhere else. No face, one
+# seam of cold light, and three obelisks that hang in the air behind it. Few shapes, all of them plain.
+MONO = "#23262e"
+MONO_MID = "#343946"
+MONO_LIGHT = "#4d5566"
+SEAM = "#7ff5d2"
+SEAM_LIGHT = "#e2fff6"
+
+
+def _obelisk(x, y, z0, h, w, color=MONO_MID):
+    m = box((x, y, z0 + h / 2.0), (w, w * 0.7, h), color, top_scale=(0.62, 0.62))
+    m += cone((x, y, z0 + h), (x, y, z0 + h + w * 0.9), w * 0.44, 4, MONO_LIGHT, phase=math.pi / 4)
+    m += cone((x, y, z0), (x, y, z0 - w * 1.5), w * 0.52, 4, MONO, phase=math.pi / 4)
+    m += glowing(box((x, y + w * 0.36, z0 + h * 0.5), (0.9, 0.6, h * 0.62), SEAM))
+    return m
+
+
 def ulgrim_peak():
-    m = Mesh()
-    m += head_band(4.4, 8.4, 2.6, STRATA_B)
-    m += box(at_skull(0, 8.0, 0.4), (13.0, 10.0, 6.0), STRATA_A, top_scale=(0.8, 0.8))
-    m += box(at_skull(0, 14.0, 0.4), (9.6, 7.4, 6.0), STRATA_C, top_scale=(0.6, 0.6))
-    m += cone(at_skull(0, 17.0, 0.4), (at_skull(0, 17.0, 0.4)[0], at_skull(0, 17.0, 0.4)[1], at_skull(0, 17.0, 0.4)[2] + 14.0), 5.2, 6, SNOW)
-    m += cone(at_skull(0, 17.0, 0.4), (at_skull(0, 17.0, 0.4)[0] + 1.4, at_skull(0, 17.0, 0.4)[1] - 1.0, at_skull(0, 17.0, 0.4)[2] + 8.0), 5.4, 6, SNOW_SHADE)
-    for ang, ln in ((-55, 12.0), (55, 11.0), (180, 13.0)):
-        b = at_skull(ang, 9.0, 1.8)
-        m += cone(b, (b[0] * 1.1, b[1] * 1.1, b[2] + ln), 2.6, 5, STRATA_C)
-        m += cone((b[0], b[1], b[2] + ln * 0.78), (b[0] * 1.1, b[1] * 1.1, b[2] + ln), 2.0, 5, SNOW)
-    for side in (-1, 1):
-        c = at_skull(side * 55, 5.0, 2.8)
-        m += glowing(sphere(c, (1.6, 1.0, 1.2), 5, 3, ORE))
+    front_p, back_p = at_skull(0, 5.0, 0.0), at_skull(180, 5.0, 0.0)
+    cy = (front_p[1] + back_p[1]) / 2.0
+    half = abs(front_p[1] - back_p[1]) / 2.0
+    cz = front_p[2]
+    m = box((0, cy, cz + 5.0), (half * 2.0 + 5.0, half * 2.0 + 4.0, 38.0), MONO, top_scale=(0.7, 0.7))
+    m += box((0, cy, cz - 13.0), (half * 2.0 + 8.0, half * 2.0 + 6.0, 3.0), MONO_MID)
+    m += glowing(box((0, cy + half + 2.2, cz + 4.0), (1.4, 0.8, 22.0), SEAM_LIGHT))
+    m += glowing(box((0, cy + half + 2.0, cz + 4.0), (3.0, 0.5, 26.0), SEAM))
     return m
 
 
 def ulgrim_cliff():
-    m = Mesh()
-    for k, (z, h, col) in enumerate(((50.0, 6.0, STRATA_C), (43.0, 7.0, STRATA_B), (35.0, 7.0, STRATA_A), (28.0, 6.0, STRATA_B))):
-        m += box(front(z, 2.6 + (k % 2) * 0.6), (21.0 - k * 1.0, 4.0, h), col, top_scale=(0.94, 1.0))
-    for z, x in ((46.0, -6.0), (39.0, 5.0), (32.0, -3.0)):  # veins of ore
-        m += glowing(tube([front(z + 2, 4.8, x - 3), front(z, 5.0, x), front(z - 2, 4.8, x + 3)], [0.6, 0.6, 0.6], 4, ORE))
-    m += torso_band(HIP_Z + 1.2, HIP_Z + 5.0, 2.4, STRATA_B)
+    m = torso(MONO, pad=2.6)
+    m += box(front(41.0, 2.4), (20.0, 3.4, 24.0), MONO_MID, top_scale=(1.0, 0.86))
+    m += glowing(box(front(41.0, 4.2), (1.2, 0.8, 22.0), SEAM_LIGHT))
+    m += glowing(box(front(41.0, 4.0), (2.8, 0.5, 24.0), SEAM))
+    m += torso_band(HIP_Z + 1.0, HIP_Z + 4.4, 3.0, MONO_LIGHT)
     for side in (-1, 1):
-        x = side * (SHOULDER_X + 2.0)
-        for j, (r, dz, col) in enumerate(((9.0, 2.0, STRATA_A), (7.0, 7.0, STRATA_C), (4.6, 11.0, STRATA_B))):  # a cairn
-            m += sphere((x + side * j * 0.8, 0.4, SHOULDER_Z + dz), (r, r * 0.9, 3.4), 6, 3, col).jitter(0.6, j + 3 * side)
-        m += cone((x, 0.4, SHOULDER_Z + 12.0), (x, 0.4, SHOULDER_Z + 21.0), 3.2, 5, SNOW)
-    m += column([(SHOULDER_Z + 1.5, 11.2, 8.2, 0, 0), (SHOULDER_Z + 3.8, 8.8, 6.6, 0, 0)], 10, STRATA_B)
-    m += cape(SNOW_SHADE, top=SHOULDER_Z + 2, bottom=26.0, spread=0.9, rows=4, cols=6, back=1.0, seed=13)
-    # The mountain on his back (art review 2026-11-11, on the gods' wide canvas): a range of stone peaks stands
-    # behind his shoulders, snow on the tall ones and a vein of ore down the middle.
-    for k, (x, h, r, col) in enumerate(((0.0, 50.0, 13.0, STRATA_A), (-17.0, 38.0, 11.0, STRATA_B), (17.0, 40.0, 11.0, STRATA_C),
-                                        (-33.0, 24.0, 9.0, STRATA_C), (33.0, 26.0, 9.0, STRATA_A), (-45.0, 12.0, 7.0, STRATA_B),
-                                        (45.0, 13.0, 7.0, STRATA_B))):
-        base = (x, -12.0, SHOULDER_Z - 12.0)
-        tip = (x * 1.04, -13.0, SHOULDER_Z + h)
-        m += cone(base, tip, r, 5, col, phase=0.3 * k).jitter(0.8, 11 + k)
-        if h > 30.0:
-            m += cone((x * 1.02, -13.0, SHOULDER_Z + h - 12.0), tip, r * 0.36, 5, SNOW)
-    m += glowing(tube([(0, -9.6, SHOULDER_Z + 30.0), (-2.5, -8.8, SHOULDER_Z + 18.0), (1.5, -8.2, SHOULDER_Z + 6.0)], [0.7, 0.8, 0.7], 4, ORE))
+        x = side * (SHOULDER_X + 2.5)
+        m += box((x, 0.4, SHOULDER_Z + 3.0), (13.0, 12.0, 9.0), MONO_MID, top_scale=(0.7, 0.8))
+    m += column([(SHOULDER_Z + 1.5, 11.0, 8.0, 0, 0), (SHOULDER_Z + 4.6, 8.6, 6.4, 0, 0)], 8, MONO_LIGHT)
+    # Three obelisks hang in the air behind it, one tall and two lesser, not in a row.
+    m += _obelisk(-33.0, -13.0, SHOULDER_Z - 2.0, 72.0, 9.6)
+    m += _obelisk(29.0, -14.0, SHOULDER_Z + 12.0, 44.0, 7.4)
+    m += _obelisk(45.0, -12.0, SHOULDER_Z - 8.0, 24.0, 5.6)
     return m
 
 
 def ulgrim_cairns():
-    m = arm_sleeve(STRATA_B, (7.0, 6.4))
-    m += forearm(STRATA_A, (6.8, 6.4), z=(-9.0, -17.4))
-    for dx, dz, r in ((-2.4, -11.0, 2.6), (2.4, -12.6, 2.2), (0.0, -14.8, 2.0)):
-        m += sphere((dx, 5.2, dz), (r, r * 0.8, r * 0.7), 5, 3, STRATA_C).jitter(0.4, 3)
-    m += fist(STRATA_A, 2.6)
-    for i, x in enumerate((-3.2, 0.0, 3.2)):
-        m += sphere((x, 5.0, FIST_Z + 1.4 + i * 0.0), (2.4, 2.0, 1.6), 5, 3, STRATA_C if i % 2 else STRATA_B).jitter(0.4, 2)
-    m += cone((0, 5.0, FIST_Z + 2.6), (0, 5.0, FIST_Z + 6.0), 1.6, 5, SNOW)
-    m += glowing(cone((0, 4.0, -9.0), (0, 7.6, -5.0), 1.8, 5, ORE))
+    m = arm_sleeve(MONO, (7.0, 6.4))
+    m += forearm(MONO_MID, (6.8, 6.4), z=(-9.0, -17.4))
+    m += glowing(box((0, 5.6, -13.0), (0.9, 0.6, 7.0), SEAM))
+    m += fist(MONO, 2.6)
     return m
 
 
 def ulgrim_foothills(frame):
     def per_leg(side):
         x = side * HIP_X
-        thigh = thigh_tube(side, 8.4, 7.2, STRATA_B)
-        knee = sphere((x, 4.0, KNEE_Z + 0.5), (6.4, 4.4, 5.2), 6, 3, STRATA_A).jitter(0.7, 5)
-        knee += cone((x, 6.4, KNEE_Z + 1.0), (x, 10.0, KNEE_Z + 3.0), 2.0, 5, SNOW)
-        shin = shin_tube(side, 7.2, 6.0, STRATA_B) + knee
-        shin += box((x, 4.8, KNEE_Z - 5.0), (7.6, 2.8, 8.0), STRATA_C, top_scale=(0.8, 1.0))
-        foot = boot_mesh(STRATA_B, (11.6, 15.0, 7.8), toe=STRATA_A)
-        foot += glowing(box((0, 0.8, 2.8), (6.0, 3.0, 0.8), ORE_DARK))
+        thigh = thigh_tube(side, 8.4, 7.2, MONO)
+        shin = shin_tube(side, 7.2, 6.0, MONO_MID)
+        shin += glowing(box((x, 5.6, KNEE_Z - 5.0), (0.9, 0.6, 7.0), SEAM))
+        foot = boot_mesh(MONO, (11.6, 15.0, 7.8), toe=MONO_LIGHT)
         return thigh, shin, foot
-    hips = H.pelvis(STRATA_B, 2.4)
-    hips += tatter(0, 9.4, HIP_Z - 2.0, 12.0, 8.0, STRATA_C, seed=2, thick=1.2)
-    hips += tatter(-8.0, -8.0, HIP_Z + 1.0, 13.0, 8.0, SNOW_SHADE, seed=1, thick=1.0)
-    hips += tatter(8.0, -8.0, HIP_Z + 1.0, 12.0, 8.0, SNOW_SHADE, seed=3, thick=1.0)
+    hips = H.pelvis(MONO, 2.4)
+    hips += box((0, 8.6, HIP_Z - 6.0), (9.0, 1.6, 15.0), MONO_MID, top_scale=(1.0, 1.0))
     return legs_piece(frame, per_leg, hips)
 
 

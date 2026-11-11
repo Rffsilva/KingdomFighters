@@ -9,7 +9,7 @@ extends RefCounted
 var item: Resource
 var rarity := 0
 var archetype: StringName = &""
-## The attribute codes (GemTable) it rolled, and the upgrade level (+0 to +12).
+## The attribute codes (AttributeTable) it rolled, and the upgrade level (+0 to +12).
 var gems: Array[int] = []
 var gear_level := 0
 

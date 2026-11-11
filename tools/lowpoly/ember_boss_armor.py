@@ -9,8 +9,8 @@ pieces on the humans' sprite contract, each with a shape of its own. armor.py me
                 white jabot and green piping, wide cuffs, robe skirts
   axel_*        Forgeborn Axel: a smith's helm with a blue-hot visor slit, a heavy leather and steel apron over a
                 blue-furnace chest, anvil pauldrons, tong gauntlets, slag boots
-  zul_*         Zul'Vahar, the Ember Crown: a tall crown of black glass spikes ringed in floating flame, a long
-                cracked-glass robe with ember seams, huge shards for shoulders, clawed gauntlets, an ember hem
+  zul_*         Zul'Vahar, the Ember Crown, a being from outside his race: a smooth pointed hood of black glass
+                with one burning line, a plain glass robe, and the Verdict, a black star of four points behind him
 """
 import math
 
@@ -309,67 +309,51 @@ def axel_boots(frame):
 # Zul'Vahar, the Ember Crown
 # =====================================================================
 
+def _zul_head():
+    f, b = at_skull(0, 5.0, 0.0), at_skull(180, 5.0, 0.0)
+    return (f[1] + b[1]) / 2.0, abs(f[1] - b[1]) / 2.0, f[2]
+
+
 def zul_crown():
-    """A tall crown of nine black glass spikes round a ring of floating ember flame, a molten seam down the brow."""
-    m = Mesh()
-    m += head_band(4.0, 7.4, 2.4, GLASS)
-    m += head_band(7.0, 8.6, 3.0, GLASS_LIGHT)
-    n = 9
-    for k in range(n):
-        a = 360.0 * k / n
-        b = at_skull(a, 8.0, 2.4)
-        tall = 24.0 if k == 0 else (17.0 if k in (1, 8) else 11.0)
-        m += cone(b, (b[0] * 1.15, b[1] * 1.15, b[2] + tall), 2.4, 5, GLASS_MID if k % 2 else GLASS)
-        m += glowing(sphere((b[0] * 1.15, b[1] * 1.15, b[2] + tall), (1.0, 1.0, 1.0), 4, 2, LAVA))
-    for k in range(6):
-        a = 360.0 * k / 6
-        p = at_skull(a, 6.0, 22.0)
-        m += _flame(p, 7.0 + (k % 2) * 3.0, 1.8, RED_FLAME, LAVA_LIGHT)
-    m += glowing(tube([at_skull(0, 8.6, 2.0), at_skull(0, 9.0, 6.0), at_skull(0, 8.6, 10.0)], [1.1, 0.9, 0.3], 4, LAVA))
+    """A being from outside his race (Ricardo, 2026-11-11): a smooth pointed hood of black glass with one burning
+    line where eyes should be."""
+    cy, half, cz = _zul_head()
+    m = sphere((0, cy + 0.4, cz - 5.0), (half + 3.8, half + 4.0, 17.0), 10, 5, GLASS)
+    m += cone((0, cy, cz + 5.0), (0, cy - 2.0, cz + 25.0), half + 2.6, 8, GLASS_MID)
+    m += glowing(box((0, cy + half + 4.0, cz - 5.0), (half * 1.7, 0.8, 1.8), LAVA))
+    m += glowing(box((0, cy + half + 4.3, cz - 5.0), (half * 1.0, 0.6, 0.8), LAVA_LIGHT))
     return m
 
 
 def zul_robe():
-    """A long robe of cracked black glass with ember seams, enormous shards for shoulders, a molten sigil on the chest."""
-    m = Mesh()
-    m += torso(GLASS, pad=1.6)
+    """A plain robe of black glass with one burning seam, and the Verdict: a black star with four points standing
+    behind him, rimmed in fire, its heart white hot."""
+    m = torso(GLASS, pad=1.8)
     m += column([(HIP_Z + 2, 11.0, 8.8, 0, 1.0), (HIP_Z - 10, 14.0, 11.0, 0, 1.2)], 9, GLASS_MID)
-    for k, z in enumerate((48.0, 41.0, 34.0, 27.0)):
-        m += glowing(slab([(-7.0 + k, z), (-1.0, z + 3.0), (6.0 - k, z), (0, z - 4.0)], 0.8, LAVA_DARK if k % 2 else LAVA, axis="y",
-                          center=(0, front(40.0, 2.7)[1] + 0.5, 0)))
-    m += glowing(slab([(-3.0, 40.0), (0, 48.0), (3.0, 40.0), (0, 33.0)], 1.0, LAVA_LIGHT, axis="y",
-                      center=(0, front(40.0, 2.7)[1] + 1.0, 0)))
+    m += glowing(box(front(40.0, 2.4), (1.4, 0.8, 24.0), LAVA))
     for side in (-1, 1):
-        x = side * (SHOULDER_X + 2.0)
-        m += sphere((x, 0.4, SHOULDER_Z + 2.0), (6.8, 6.2, 4.6), 6, 3, GLASS_MID)
-        for dx, ln, tilt in ((0.0, 20.0, 0.5), (side * 4.0, 15.0, 1.4), (-side * 3.0, 12.0, -0.4)):
-            base = (x + dx, 0.4, SHOULDER_Z + 4.0)
-            m += cone(base, (base[0] + side * (3.0 + tilt * 4.0), 0.4, base[2] + ln), 3.0, 4, GLASS if dx == 0 else GLASS_LIGHT)
-            m += glowing(cone((base[0], base[1] + 0.6, base[2] + 2), (base[0] + side * 1.5, base[1] + 0.6, base[2] + ln * 0.6),
-                              0.8, 3, LAVA))
-    m += cape(GLASS, top=SHOULDER_Z - 1.0, bottom=2.0, spread=1.3, rows=8, cols=9, back=1.4, seed=29)
-    m += glowing(cape(LAVA_DARK, top=SHOULDER_Z - 8.0, bottom=8.0, spread=0.6, rows=5, cols=5, back=1.0, seed=5).move(0, -1.4, 0))
-    # A throne of horns (art review 2026-11-10): great black horns rise from his back and curl in over the crown,
-    # so his outline is nobody else's.
-    for side in (-1, 1):
-        for k, (out, up, r) in enumerate(((30.0, 44.0, 4.6), (43.0, 30.0, 4.0), (50.0, 12.0, 3.4))):
-            base = (side * (5.0 + k * 3.0), -9.0, SHOULDER_Z - 6.0 - k * 6.0)
-            mid = (side * (out + 3.0), -11.0, SHOULDER_Z + up * 0.45 - k * 3.0)
-            tip = (side * (out - 5.0), -8.0, SHOULDER_Z + up)
-            m += tube([base, mid, tip], [r, r * 0.75, 0.3], 5, GLASS_LIGHT if k % 2 == 0 else GLASS_MID)
-            m += glowing(tube([mid, tip], [0.9, 0.5], 3, LAVA).move(0, 1.6, 0))
-            m += glowing(sphere(tip, (1.4, 1.4, 1.4), 4, 2, LAVA_LIGHT))
+        m += sphere((side * (SHOULDER_X + 2.0), 0.4, SHOULDER_Z + 2.0), (7.0, 6.4, 4.8), 6, 3, GLASS_MID)
+    m += column([(SHOULDER_Z + 1.5, 11.0, 8.0, 0, 0), (SHOULDER_Z + 4.6, 8.6, 6.4, 0, 0)], 8, GLASS_LIGHT)
+    m += cape(GLASS, top=SHOULDER_Z - 1.0, bottom=2.0, spread=1.2, rows=8, cols=9, back=1.4, seed=29)
+    cz, cy = SHOULDER_Z + 48.0, -14.0
+    up, down, wide, waist = 50.0, 66.0, 40.0, 5.0
+
+    def star(k):
+        return [(0, up * k), (waist * k, waist * k), (wide * k, 0), (waist * k, -waist * k), (0, -down * k),
+                (-waist * k, -waist * k), (-wide * k, 0), (-waist * k, waist * k)]
+    m += glowing(slab([(x * 1.0 + (2.6 if x > 0 else -2.6 if x < 0 else 0), z + (4.0 if z > 0 else -4.0 if z < 0 else 0))
+                       for x, z in star(1.0)], 1.0, LAVA, axis="y", center=(0, cy - 0.8, cz)))
+    m += slab(star(1.0), 1.6, BLK, axis="y", center=(0, cy, cz))
+    m += glowing(slab([(-9.0, 0), (0, 9.0), (9.0, 0), (0, -9.0)], 0.8, LAVA, axis="y", center=(0, cy + 1.2, cz)))
+    m += glowing(slab([(-5.0, 0), (0, 5.0), (5.0, 0), (0, -5.0)], 0.6, "#fff2c8", axis="y", center=(0, cy + 1.7, cz)))
     return m
 
 
 def zul_claws():
     m = arm_sleeve(GLASS_MID, (6.2, 5.4))
-    m += cuff(-4.0, 6.6, GLASS_LIGHT, 2.4, 0.6)
     m += forearm(GLASS, (5.6, 4.8), z=(-9.6, -17.2))
     m += glowing(cuff(-13.0, 5.0, LAVA, 0.8, 0.3))
     m += fist(GLASS, 0.6)
-    for x in (-2.8, -0.9, 0.9, 2.8):
-        m += cone((x, 4.4, FIST_Z - 0.4), (x, 11.0, FIST_Z - 2.6), 1.0, 3, GLASS_LIGHT)
     return m
 
 
@@ -377,13 +361,11 @@ def zul_hem(frame):
     def per_leg(side):
         thigh = thigh_tube(side, 7.0, 5.8, GLASS)
         shin = shin_tube(side, 5.8, 4.6, GLASS_MID)
-        foot = boot_mesh(GLASS, (8.6, 12.0, 6.2), toe=LAVA_DARK)
-        foot += glowing(cone((0, 8.0, -1.0), (0, 12.6, -0.4), 1.6, 4, LAVA))
+        foot = boot_mesh(GLASS, (8.6, 12.0, 6.2), toe=GLASS_MID)
         return thigh, shin, foot
     hips = H.pelvis(GLASS, 1.4)
-    hips += ragged_skirt(HIP_Z + 3.0, KNEE_Z - 8.0, (13.4, 10.2), (19.0, 15.4), GLASS, n=12, depth=5.0, seed=6, rows=3)
-    hips += glowing(ragged_skirt(HIP_Z + 1.0, KNEE_Z - 10.0, (13.8, 10.6), (18.0, 15.8), LAVA_DARK, n=10, depth=2.4, seed=12,
-                                 cy=-1.6, rows=2))
+    hips += glowing(column([(KNEE_Z - 10.0, 18.6, 15.2, 0, 0.3), (KNEE_Z - 8.4, 18.2, 14.9, 0, 0.3)], 12, LAVA))
+    hips += column([(KNEE_Z - 8.4, 18.0, 14.8, 0, 0.3), (HIP_Z + 3.0, 13.4, 10.2, 0, 0.3)], 12, GLASS)
     return legs_piece(frame, per_leg, hips)
 
 

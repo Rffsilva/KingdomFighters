@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ChestConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/chest_config.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/gems/gem_table.tres" id="2_gems"]
+[ext_resource type="Resource" path="res://data/attributes/attribute_table.tres" id="2_gems"]
 
 [resource]
 script = ExtResource("1_script")

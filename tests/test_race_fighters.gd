@@ -92,13 +92,13 @@ func _test_gear_ladder() -> void:
 	_check(top.weapon.rarity == 2 and top.weapon.gems.size() == 2, "level 30: a Rare weapon with 2 attributes")
 	_check(low.weapon.gear_level == 0 and mid.weapon.gear_level > 0 and top.weapon.gear_level == RaceFighters.RULES.gear_level_max,
 		"the upgrade level climbs from +0 to +%d" % RaceFighters.RULES.gear_level_max)
-	_check(GemTable.SIZES == 3 and mid.weapon.gems[0] % 3 == 1 and top.weapon.gems[0] % 3 == 2, "attributes grow to medium, then large")
+	_check(AttributeTable.SIZES == 3 and mid.weapon.gems[0] % 3 == 1 and top.weapon.gems[0] % 3 == 2, "attributes grow to medium, then large")
 	_check(top.chest != null and top.chest.tier == 4 and top.chest.rarity == 2 and top.chest.gear_level == top.weapon.gear_level,
 		"the armor is worn at the same tier, rarity and +level")
 	# Gems only in a slot of their own face.
 	for piece in [top.weapon, top.chest]:
 		for code in piece.gems:
-			_check(GearGems.TABLE.gem_of(code).face == GearGems.face_of(piece), "gems fit their piece")
+			_check(GearAttributes.TABLE.attribute_of(code).face == GearAttributes.face_of(piece), "gems fit their piece")
 	# A one-handed weapon keeps the shield, a two-handed one drops the off hand.
 	var tuk := _build(RaceFighters.find(&"boulderhand_tuk"), 20)
 	_check(tuk.off_hand != null and tuk.off_hand.is_off_hand(), "a one-handed Fighter carries an off hand")

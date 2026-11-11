@@ -18,14 +18,14 @@ fiddle, the trolls' stone voice, the demons' ash reed, the dragonkin's long
 zither), and the land's hall has its own air (HALLS).
 
 Since 2026-11-11 one tune runs through the game (FAMILY_CALL, FAMILY_ANSWER,
-the title's own): the lands play only its call, bent on their instrument
+the cradle song Ricardo picked): the lands play only its call, bent on their instrument
 (BEND, weave()); the whole tune is the courtyard's, the lullaby's and a
 fallen god's; a god's theme (GOD_THEME) lies in four pieces under its field
 bosses. The stings, camp tunes and lullaby (audio/theme/) and the keys the
 Perfect parry is tuned to (score(), read from the table below) are rendered
 by gen_audio.py --theme.
 
-  title          D aeolian, 60 bpm. The Kingdom's theme on a low horn, cellos, dark choir, drone, taiko (Dread).
+  title          D aeolian, 60 bpm. The family's call (never its answer) on low strings, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
   battle         E phrygian_dom, 132 bpm. Low string ostinato, taiko, low horn, choir (Dread).
   training       A aeolian, 92 bpm. Pizzicato walk, rim clicks, cellos, low horn (Dread).
@@ -481,6 +481,21 @@ def _lay(events, make, n, tail, step_s):
     return _loop_fold(buf, n, tail)
 
 
+## The beds (2026-11-11, Ricardo: "the organ is overpowering the rest of the
+## instruments ... making the songs sound muffled"). The held voices (the
+## drone, the dark choir's chords, the organ, the tremolo) are stacks of
+## low passed sines that never stop: measured per voice they were the loudest
+## thing in nearly every track, over the lead, and they sit in the lead's own
+## band (150 to 600 Hz). Every channel that plays one of them is turned down by
+## its share here, in one place, so a track cannot bury its tune under its
+## bed; a channel's own gain still sets it against the other beds.
+BED = {"drone": 0.50, "dark_choir": 0.60, "organ": 0.55, "low_trem": 0.80, "pad": 0.70}
+
+
+def bed_gain(ch):
+    return ch.gain * BED.get(getattr(ch.inst, "__name__", ""), 1.0)
+
+
 def render(track):
     """The track as a seamlessly looping stereo float array, shape (n, 2)."""
     step_s = 60.0 / track.bpm / 4.0
@@ -491,21 +506,22 @@ def render(track):
     send = np.zeros(n)
     for ch in track.channels:
         mono = _lay(ch.events, ch.inst, n, tail, step_s)
+        gain = bed_gain(ch)
         if ch.chorus:
             st = s32.chorus(mono)
             gl, gr = s32.pan_gains(ch.pan)
-            left += st[0] * ch.gain * gl * 1.4
-            right += st[1] * ch.gain * gr * 1.4
+            left += st[0] * gain * gl * 1.4
+            right += st[1] * gain * gr * 1.4
         else:
             gl, gr = s32.pan_gains(ch.pan)
-            left += mono * ch.gain * gl * 1.414
-            right += mono * ch.gain * gr * 1.414
+            left += mono * gain * gl * 1.414
+            right += mono * gain * gr * 1.414
         if ch.echo:
-            e = s32.ping_pong(mono, ch.echo[0], ch.echo[1]) * ch.gain
+            e = s32.ping_pong(mono, ch.echo[0], ch.echo[1]) * gain
             left += e[0]
             right += e[1]
             send += (e[0] + e[1]) * 0.3 * ch.send
-        send += mono * ch.gain * ch.send
+        send += mono * gain * ch.send
     if track.drums:
         by_kind = {}
         for start, length, kind, vel in track.drums:
@@ -538,6 +554,11 @@ def render(track):
 ## low shelf) and how much of everything over HIGH_HZ is added (air). The
 ## sums of many bass voices and a reverb run dark and heavy without it.
 LOW_HZ, LOW_CUT = 170, 0.55
+## Presence (2026-11-11, with BED): the tracks had next to nothing over 2 kHz,
+## which read as muffled. A lift of what is over PRESENCE_HZ gives the bow, the
+## pluck and the drum skin back their edge; it is not the old air lift (4.2 kHz
+## and up, which made the tracks bright).
+PRESENCE_HZ, PRESENCE_LIFT = 1600, 1.0
 # The air lift is off since the Dread direction (2026-11-07): it brightened
 # every track. Tracks may still ask for it with Track(air=...).
 HIGH_HZ, HIGH_LIFT = 4200, 0.0
@@ -579,7 +600,7 @@ def master_eq(out, low_cut=None):
     for c in range(2):
         x = out[:, c]
         ext = np.concatenate([x[-pad:], x, x[:pad]])
-        y = ext - (LOW_CUT if low_cut is None else low_cut) * s32.lp(ext, LOW_HZ, 2) + HIGH_LIFT * s32.hp(ext, HIGH_HZ)
+        y = ext - (LOW_CUT if low_cut is None else low_cut) * s32.lp(ext, LOW_HZ, 2) + HIGH_LIFT * s32.hp(ext, HIGH_HZ) + PRESENCE_LIFT * s32.hp(ext, PRESENCE_HZ)
         shaped[:, c] = y[pad:-pad]
     return shaped
 
@@ -598,8 +619,10 @@ def _rep(pattern, times):
 # =======================================================================
 
 ## The family's theme (see "One family theme" below): the call and its answer, in scale degrees.
-FAMILY_CALL = ["1:6 5,:2 1:4 3:4", "6:8 5:4 4:4"]
-FAMILY_ANSWER = ["3:4 4:4 5:4 3:4", "2:4 1:12"]
+## Ricardo's pick (2026-11-11, "Number 2 is my favorite. I like it"): the cradle song, rocking in three and
+## three and two. The first three candidates (the title's own tune among them) were rejected.
+FAMILY_CALL = ["1:3 3:3 5:2 6:3 5:3 3:2", "4:3 3:3 2:2 3:8"]
+FAMILY_ANSWER = ["1:3 3:3 5:2 1':3 7:3 5:2", "6:3 5:3 4:2 1:8"]
 
 
 def courtyard_track():
@@ -615,7 +638,7 @@ def courtyard_track():
     T, M = "E3", "phrygian"
     chords = (["Em", "F", "Em", "Em", "Dm", "F", "Em", "Em"]
               + ["Am", "F", "Em", "F", "Dm", "C", "F", "Em"]
-              + ["Em", "Em", "F", "Em", "Am", "Am", "F", "Em"]
+              + ["Em", "Am", "Em", "Em", "Am", "Am", "F", "Em"]
               + ["Em", "F", "Em", "Em", "Dm", "F", "Em", "Em"]
               + ["Am", "F", "Em", "F", "Em", "F", "Em", "Em"])
     q = ["1:8 -:8", "b2:6 1:2 -:8", "b3:4 b2:4 1:8", "-:16",
@@ -691,16 +714,16 @@ def arrange(plan, sections):
 
 def title_track():
     """The Kingdom's theme in the dark (2026-11-07, "Dread"): D aeolian, 60
-    bpm, 36 bars (2:24). A low horn sings the theme over a drone and a dark
-    choir; the cellos take the answer; the taiko come in for the full
+    bpm, 36 bars (2:24). The low strings sing the family's call over a drone
+    and a dark choir; the cellos take it up without answering it; the taiko come in for the full
     statement; it sinks back to the drone so the loop comes round."""
     T, M = "D3", "aeolian"
-    theme = ["1:6 5,:2 1:4 b3:4", "b6:8 5:4 4:4", "b3:4 4:4 5:4 b3:4", "2:12 -:4",
-             "1:6 5,:2 1:4 b3:4", "b6:8 b7:4 1':4", "b7:4 b6:4 5:4 4:4", "5:12 -:4"]
-    answer = ["1':8 b7:4 b6:4", "5:8 4:4 b3:4", "4:4 b3:4 2:4 b3:4", "1:16",
-              "b3:8 4:4 5:4", "b6:6 5:2 4:8", "b3:4 2:4 1:4 5,:4", "1:16"]
-    tc = ["Dm", "Bb", "Gm", "A", "Dm", "Bb", "C", "A"]
-    ac = ["Bb", "Am", "Gm", "Dm", "F", "Bb", "A", "Dm"]
+    # Since 2026-11-11 the title sings the family's call (FAMILY_CALL) and never its answer: the
+    # question is asked here and answered only at home, in the courtyard.
+    theme = FAMILY_CALL + ["5:6 4:2 3:4 2:4", "1:12 -:4"] + FAMILY_CALL + ["5:4 6:4 5:4 4:4", "5:12 -:4"]
+    answer = ["1':8 b7:4 b6:4", "5:8 4:4 b3:4", "4:4 b3:4 2:4 b3:4", "1:16"] + FAMILY_CALL + ["4:4 3:4 2:4 5,:4", "1:16"]
+    tc = ["Dm", "Gm", "Dm", "Dm", "Dm", "Gm", "Bb", "A"]
+    ac = ["Bb", "Am", "Gm", "Dm", "Dm", "Gm", "A", "Dm"]
     dk = "d...............", "d.......d...T...", "d.......d.d.T.T."
     sections = {
         "A": dict(chords=tc, parts={"horn": dmel(theme, T, M, 0.9), "choir": pad(tc, 3, 0.4)}),
@@ -2689,31 +2712,27 @@ def _signed(tracks):
 
 # --- One family theme, the gods' themes in pieces, the stings (2026-11-11) -----
 # Ricardo: "How could I make this fire. Like super memorable." Six ideas, all
-# hung on one tune. The family's theme is the tune the title screen has sung
-# since the Dread rewrite (the most heard melody in the game): a CALL of seven
-# notes that ends hanging on the fourth, and an ANSWER that walks home to the
+# hung on one tune. The family's theme is the cradle song Ricardo picked on
+# 2026-11-11 (the second of the second batch; the title's own tune and two
+# others were rejected first): a CALL that rocks up the chord in three and
+# three and two and comes to rest on the third, and an ANSWER that climbs to
+# the octave and walks home to the
 # tonic. It is written in plain scale degrees, so every land's own mode bends
 # it (the goblins' and orcs' phrygian flattens nothing here but colors the
 # answer's second; the demons' phrygian dominant makes the third major; the
 # dragonkin's dorian raises the sixth), every land plays it in its own rhythm
 # (BEND) on its own instrument, and **no land ever plays the answer**: the
-# whole tune is heard only at home (title, courtyard, the Helper's lullaby)
+# whole tune is heard only at home (the courtyard, the Helper's lullaby; not yet the title)
 # and when a god falls (fall_god_<land>: the land's voice asks, the Kingdom's
 # strings answer).
-## The three tunes Ricardo is asked to pick from by ear (sound_audit.py family); the first is the one built.
-CANDIDATES = {
-    "1 the title's own tune": (FAMILY_CALL, FAMILY_ANSWER),
-    "2 the oath": (["1:4 5:6 4:2 3:4", "2:8 5,:8"], ["1:4 5:4 6:4 5:4", "3:4 2:4 1:8"]),
-    "3 the cradle": (["5:4 3:4 5:4 6:4", "5:6 3:2 2:8"], ["3:4 1:4 3:4 4:4", "3:4 2:4 1:8"]),
-}
 ## How each land bends the call (its rhythm and reach; the notes are the call's).
 BEND = {
-    "goblin": ["1:3 5,:1 1:4 3:3 -:1 3:4", "6:6 5:2 4:2 -:2 4:4"],          # limping, snatched
-    "skeleton": ["1:12 5,:4", "1:8 3:8", "6:16", "5:8 4:8"],                # half speed, every note left to ring
-    "orc": ["1:4 1:2 5,:2 1:4 3:4", "6:6 6:2 5:4 4:4"],                     # a war call: struck twice
-    "troll": ["1:10 5,:6", "1:8 3:8", "6:12 5:4", "4:16"],                  # half speed, leaning on the long notes
-    "demon": ["1:4 2:1 1:1 5,:2 1:4 3:2 4:1 3:1", "6:6 7:1 6:1 5:4 4:4"],   # turned round each note
-    "dragonkin": ["1:6 5,:2 1':4 3':4", "6':8 5':4 4':4"],                  # it leaps the octave and stays up
+    "goblin": ["1:2 -:1 3:3 5:2 6:2 -:1 5:3 3:2", "4:3 3:2 -:1 2:2 3:6 -:2"],   # limping, snatched
+    "skeleton": ["1:6 3:6 5:4", "6:6 5:6 3:4", "4:6 3:6 2:4", "3:16"],           # half speed, every note left to ring
+    "orc": ["1:2 1:1 3:3 5:2 6:3 5:3 3:2", "4:3 3:3 2:2 3:2 3:6"],               # a war call: struck twice
+    "troll": ["1:8 3:4 5:4", "6:8 5:4 3:4", "4:6 3:6 2:4", "3:16"],              # half speed, leaning on the long notes
+    "demon": ["1:2 2:1 3:3 5:2 6:2 7:1 5:3 3:2", "4:2 5:1 3:3 2:2 3:8"],         # turned round each note
+    "dragonkin": ["1:3 3:3 5:2 6':3 5':3 3':2", "4':3 3':3 2':2 3':8"],          # it leaps the octave and stays up
 }
 ## The octave each land's voice sings it in.
 LAND_OCTAVE = {"goblin": 3, "skeleton": 4, "orc": 3, "troll": 2, "demon": 3, "dragonkin": 3}

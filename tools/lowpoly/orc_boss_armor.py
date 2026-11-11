@@ -486,95 +486,53 @@ def hakka_greaves(frame):
 # Gor'Thak, the Red Maw
 # =====================================================================
 
+# Gor'Thak, the Red Maw (third pass, 2026-11-11, Ricardo: "busy", and the gods should go "outside of the box ...
+# extra terrestrial authorities or entities"): the skulls, chains, standards and braziers are gone. The Red Maw is
+# not his name but the thing behind him: a black sun with a red rim that opens like a mouth, white teeth above and
+# below a slit of fire. He is only its herald. One shape, three colors.
 def gorthak_helm():
-    """A crown that is an iron jaw: a heavy brow with a row of long teeth hanging over the face, a furnace
-    glow behind them, two enormous curved horns and cheek plates like jawbones."""
+    """A plain iron brow with a row of teeth over the eyes and two short horns."""
     m = Mesh()
     m += head_band(3.6, 8.8, 2.4, RED_IRON)
     m += head_band(3.4, 4.8, 2.9, RED_IRON_DARK)
-    # The furnace glow behind the teeth.
-    m += glowing(head_band(4.8, 6.0, 2.6, FURNACE))
-    # The upper teeth of the jaw: long fangs hanging over the brow.
-    for k in range(11):
-        a = -100 + k * 20
-        big = 1.0 + 0.4 * (1.0 - abs(k - 5) / 5.0)
-        p = at_skull(a, 6.0, 2.8)
-        m += cone((p[0], p[1], p[2]), (p[0], p[1] + 0.6, p[2] - 5.4 * big), 1.5, 4, FANG)
-    # Horns like a bull's, huge.
+    for k in range(7):
+        a = -60 + k * 20
+        p = at_skull(a, 5.0, 2.8)
+        m += cone((p[0], p[1], p[2]), (p[0], p[1] + 0.6, p[2] - 5.6), 1.7, 4, FANG)
     for side in (-1, 1):
         b = at_skull(side * 82, 8.0, 2.0)
-        m += bone_horn(b, (b[0] + side * 13.0, b[1] - 2.0, b[2] + 4.0), 4.4, RED_IRON_LIGHT, bend=(side * 3.0, 0.0, -3.0))
-        p = (b[0] + side * 13.0, b[1] - 2.0, b[2] + 4.0)
-        m += bone_horn(p, (p[0] - side * 1.0, p[1], p[2] + 18.0), 3.0, RED_IRON_LIGHT, bend=(side * 1.0, 0.0, 2.0))
-        # Cheek plates: jawbones.
-        c = at_skull(side * 60, 1.2, 1.8)
-        m += box(c, (2.2, 6.4, 11.0), RED_IRON).rot("z", -side * 60, about=c)
-        m += cone((c[0], c[1] + 2.0, c[2] - 5.0), (c[0] + side * 0.6, c[1] + 4.0, c[2] - 10.0), 1.6, 4, FANG)
-    # Rivets.
-    for k in range(9):
-        m += sphere(at_skull(-120 + k * 30, 8.2, 2.9), (0.9, 0.9, 0.9), 4, 2, RED_IRON_LIGHT)
+        m += bone_horn(b, (b[0] + side * 9.0, b[1] - 1.0, b[2] + 9.0), 3.6, RED_IRON_LIGHT, bend=(side * 3.0, 0.0, -2.0))
     return m
 
 
 def gorthak_harness():
-    """A breastplate of red iron with a mouth for a gate: a great dark arch on the belly lined with teeth and
-    a furnace glowing deep inside, rivets, enormous pauldrons that are skulls of beasts, hanging chains and a
-    ragged banner cape."""
+    """Red iron, plain: a breastplate, the furnace mouth on the belly, round pauldrons and a dark cape, and the
+    black sun of the Maw standing behind him."""
     m = torso(RED_IRON, pad=2.0)
-    for k in range(3):
-        z = HIP_Z + 3.4 + k * 3.8
-        m += torso_band(z, z + 2.8, 2.7 - k * 0.12, RED_IRON_LIGHT if k % 2 else RED_IRON_DARK)
     m += box(front(48.0, 1.6), (22.0, 3.2, 12.0), RED_IRON_LIGHT, top_scale=(0.9, 0.6))
-    # The mouth: a dark arch on the belly with a glow inside and teeth round it.
     mouth = front(31.0, 3.0)
     m += box((0, mouth[1] + 0.2, 31.0), (14.0, 1.4, 14.0), SOOT, top_scale=(0.7, 1.0))
     m += glowing(box((0, mouth[1] + 0.8, 30.0), (10.0, 0.8, 10.0), FURNACE, top_scale=(0.6, 1.0)))
     m += glowing(box((0, mouth[1] + 1.1, 29.0), (5.6, 0.6, 5.6), FURNACE_LIGHT, top_scale=(0.5, 1.0)))
-    for k in range(9):
-        a = math.radians(-70 + k * 17.5)
-        px, pz = 7.2 * math.sin(a), 31.0 + 7.4 * math.cos(a)
-        m += cone((px, mouth[1] + 1.8, pz), (px * 0.7, mouth[1] + 2.0, 31.0 + (pz - 31.0) * 0.45), 1.5, 4, FANG)
     m += torso_band(HIP_Z + 0.4, HIP_Z + 3.4, 3.2, SOOT)
-    m += sphere(front(HIP_Z + 1.9, 3.8), (3.2, 1.8, 3.2), 6, 4, RED_IRON_LIGHT)
-    # Rivets in two lines and spikes along the collarbone.
-    for k in range(7):
-        m += sphere(front(55.0, 2.2, -9.0 + k * 3.0), (0.9, 0.9, 0.9), 4, 2, RED_IRON_LIGHT)
-    # Beast-skull pauldrons: a big horned skull on each shoulder.
     for side in (-1, 1):
-        m += pauldron(side, RED_IRON, 1.8, RED_IRON_LIGHT, layers=3)
-        x = side * (SHOULDER_X + 2.0)
-        m += sphere((x, 1.0, SHOULDER_Z + 6.0), (6.0, 5.4, 5.6), 7, 4, FANG)
-        m += sphere((x - 2.4, 5.0, SHOULDER_Z + 7.0), (1.6, 1.0, 1.8), 5, 3, SOOT)
-        m += sphere((x + 2.4, 5.0, SHOULDER_Z + 7.0), (1.6, 1.0, 1.8), 5, 3, SOOT)
-        m += bone_horn((x + side * 4.0, 1.0, SHOULDER_Z + 8.0), (x + side * 14.0, 1.0, SHOULDER_Z + 16.0), 2.4, FANG, bend=(side * 2.0, 0.0, -3.0))
-        m += cone((x + side * 8.0, 0.4, SHOULDER_Z + 2.0), (x + side * 16.0, 0.4, SHOULDER_Z + 4.0), 2.4, 4, RED_IRON_LIGHT)
+        m += pauldron(side, RED_IRON, 1.9, RED_IRON_LIGHT, layers=2)
     m += column([(SHOULDER_Z + 1.5, 13.0, 9.0, 0, 0), (SHOULDER_Z + 4.2, 10.0, 7.0, 0, 0)], 10, RED_IRON_DARK)
-    # Hanging chains and a banner cape of the war camps.
-    for x in (-12.0, 12.0):
-        pts = [front(SHOULDER_Z - 2.0, 2.0, x * 0.8), front(40.0, 3.0, x * 0.9), front(HIP_Z + 6.0, 3.4, x * 0.7)]
-        m += tube(pts, [1.0] * 3, 4, WAR_IRON_MID)
-    m += cape(BANNER, top=SHOULDER_Z, bottom=8.0, spread=1.1, rows=6, cols=8, back=1.1, seed=5)
-    m += cape(BANNER_DARK, top=SHOULDER_Z - 4.0, bottom=14.0, spread=0.8, rows=5, cols=6, back=0.9, seed=3).move(0, -1.2, 0)
-    m += glowing(sphere((0, -13.4, 40.0), (3.0, 0.7, 3.4), 5, 3, FURNACE))
-    # War standards (art review 2026-11-11, on the gods' wide canvas): two tall poles rise from his back, a red
-    # banner and a beast skull on each, and a rack of spears between them.
-    for side in (-1, 1):
-        foot = (side * 9.0, -11.0, SHOULDER_Z - 8.0)
-        top = (side * 34.0, -13.0, SHOULDER_Z + 46.0)
-        m += tube([foot, top], [1.6, 1.3], 5, SOOT)
-        m += sphere((top[0], top[1], top[2] + 3.0), (4.6, 4.0, 4.4), 6, 3, FANG)
-        m += bone_horn((top[0] + side * 3.0, top[1], top[2] + 4.0), (top[0] + side * 11.0, top[1], top[2] + 10.0), 1.8, FANG, bend=(side * 1.5, 0.0, -2.0))
-        m += bone_horn((top[0] - side * 3.0, top[1], top[2] + 4.0), (top[0] - side * 9.0, top[1], top[2] + 10.0), 1.8, FANG, bend=(-side * 1.5, 0.0, -2.0))
-        # The banner hangs out from the pole, torn at its foot.
-        for k in range(4):
-            z0 = top[2] - 3.0 - k * 7.0
-            x0 = foot[0] + (top[0] - foot[0]) * ((z0 - foot[2]) / (top[2] - foot[2]))
-            m += box((x0 + side * 7.5, -13.6, z0 - 3.0), (14.0 - k * 1.6, 0.9, 6.6), BANNER if k % 2 == 0 else BANNER_DARK)
-        m += glowing(sphere((foot[0] + (top[0] - foot[0]) * 0.72 + side * 7.5, -14.3, top[2] - 13.0), (2.4, 0.5, 2.4), 5, 3, FURNACE))
-    for k in range(5):
-        x = -12.0 + k * 6.0
-        m += tube([(x, -12.0, SHOULDER_Z - 4.0), (x * 1.5, -13.0, SHOULDER_Z + 26.0 + (k % 2) * 6.0)], [0.8, 0.7], 4, WAR_IRON_MID)
-        m += cone((x * 1.5, -13.0, SHOULDER_Z + 26.0 + (k % 2) * 6.0), (x * 1.56, -13.0, SHOULDER_Z + 33.0 + (k % 2) * 6.0), 1.6, 4, RED_IRON_LIGHT)
+    m += cape(SOOT, top=SHOULDER_Z, bottom=8.0, spread=1.1, rows=6, cols=8, back=1.1, seed=5)
+    # The Maw: a black sun behind his head.
+    cz, cy, rad = SHOULDER_Z + 40.0, -14.0, 37.0
+    disc = [(rad * math.cos(2 * math.pi * k / 20), rad * math.sin(2 * math.pi * k / 20)) for k in range(20)]
+    rim = [((rad + 3.4) * math.cos(2 * math.pi * k / 20), (rad + 3.4) * math.sin(2 * math.pi * k / 20)) for k in range(20)]
+    m += glowing(slab(rim, 1.0, FURNACE, axis="y", center=(0, cy - 0.8, cz)))
+    m += slab(disc, 1.6, SOOT, axis="y", center=(0, cy, cz))
+    m += glowing(slab([(-rad * 0.86, 0), (0, 3.6), (rad * 0.86, 0), (0, -3.6)], 0.8, FURNACE, axis="y", center=(0, cy + 1.2, cz)))
+    m += glowing(slab([(-rad * 0.5, 0), (0, 1.5), (rad * 0.5, 0), (0, -1.5)], 0.6, FURNACE_LIGHT, axis="y", center=(0, cy + 1.7, cz)))
+    for k in range(7):
+        x = -25.5 + k * 8.5
+        reach = math.sqrt(max(rad * rad - x * x, 1.0)) * 0.86
+        big = 3.9 - 0.25 * abs(k - 3)
+        m += cone((x, cy + 1.4, cz + reach), (x, cy + 1.4, cz + 4.0), big, 4, FANG, squash=0.35)
+        m += cone((x, cy + 1.4, cz - reach), (x, cy + 1.4, cz - 4.0), big, 4, FANG, squash=0.35)
     return m
 
 

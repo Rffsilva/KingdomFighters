@@ -80,6 +80,9 @@ const RANK_MARK_TEETH := 6
 const RANK_MARK_TOOTH := 10.0
 const RANK_MARK_WIDTH := 3.0
 const BOSS_MARK_TOOTH := 14.0
+## A mini-boss's crown: its reach (outside the rank mark) and its teeth.
+const MINI_BOSS_MARK_REACH := 2.15
+const MINI_BOSS_MARK_TEETH := 10
 ## Steel and stone projectiles get a pale glint ring and an ink rim, so a thrown
 ## axe or a boulder reads on brown stone (review 2026-11-06).
 const STEEL_GLINT_ALPHA := 0.35
@@ -1412,6 +1415,8 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	elif f.stats.unit != null and f.stats.unit.rank >= 1 and f.status != FighterState.Status.KO \
 			and f.stats.unit.category == UnitData.Category.SOLDIER:
 		_draw_rank_mark(f, feet)
+		if CharacterPainter.is_mini_boss(f.stats):
+			_draw_mini_boss_mark(f, feet)
 	var race_look := RACE_LOOKS.look_of(f.stats.race)
 	if race_look and race_look.heat_glow > 0.0 and f.status != FighterState.Status.KO \
 			and not ViewSettings.reduced_effects_on():
@@ -1726,7 +1731,7 @@ func _cone_points(f: FighterState, scale: float) -> PackedVector2Array:
 	var dir := Facing.VECTORS[f.facing]
 	var side := Vector2i(-dir.y, dir.x)
 	var unit := float(CombatSim.UNITS_PER_PX)
-	var length := float(f.stats.radius() + f.stats.scaled(a.reach) + sim.reach_gem_of(f)) * unit
+	var length := float(f.stats.radius() + f.stats.scaled(a.reach) + sim.reach_attribute_of(f)) * unit
 	var half := float(f.stats.scaled(a.half_width)) * unit
 	var spread := length * cone / 100.0
 	var elbow := minf(half * 100.0 / cone, length)
@@ -2238,6 +2243,26 @@ func _draw_rank_mark(f: FighterState, feet: Vector2) -> void:
 			var tooth := PackedVector2Array([dir * r + side * 5.0, dir * (r + RANK_MARK_TOOTH), dir * r - side * 5.0])
 			draw_colored_polygon(tooth, Color(color, pulse))
 			draw_polyline(PackedVector2Array([tooth[0], tooth[1], tooth[2]]), Color(STYLE.ink, 0.7), 1.5)
+	draw_set_transform(Vector2.ZERO)
+
+
+## A mini-boss (a soldier guarding a side room's gold) wears a turning crown of gold teeth outside its rank's mark,
+## over a gold wash: smaller than a boss's and never red, so it reads as "the one with the treasure". View only.
+func _draw_mini_boss_mark(f: FighterState, feet: Vector2) -> void:
+	var r := float(f.stats.radius()) * MINI_BOSS_MARK_REACH
+	var pulse := 0.8 + 0.2 * sin(sim.tick * 0.08)
+	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
+	_floor_wash(r, Color(STYLE.grace_dark, 0.3 * pulse))
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.6), 4.5)
+	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.grace, 0.9 * pulse), 2.0)
+	var turn := -sim.tick * 0.012
+	for k in MINI_BOSS_MARK_TEETH:
+		var a := turn + TAU * k / MINI_BOSS_MARK_TEETH
+		var dir := Vector2(cos(a), sin(a))
+		var side := dir.orthogonal()
+		var tooth := PackedVector2Array([dir * r + side * 5.0, dir * (r + RANK_MARK_TOOTH), dir * r - side * 5.0])
+		draw_colored_polygon(tooth, Color(STYLE.grace, pulse))
+		draw_polyline(PackedVector2Array([tooth[0], tooth[1], tooth[2]]), Color(STYLE.ink, 0.7), 1.5)
 	draw_set_transform(Vector2.ZERO)
 
 

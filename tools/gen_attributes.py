@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Writes data/gems/gem_table.tres: every gem kind and the gold around them
+"""Writes data/attributes/attribute_table.tres: every gem kind and the gold around them
 (docs/design/equipment-and-loot.md, Gems and Crafting). All numbers are
 Proposed baselines, tweakable here.
 
-  python3 tools/gen_gems.py
+  python3 tools/gen_attributes.py
 """
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT = os.path.join(ROOT, "data", "gems", "gem_table.tres")
+OUT = os.path.join(ROOT, "data", "gems", "attribute_table.tres")
 
-W, A = 0, 1                      # GemData.Face
-ATK, SKL, BODY = 0, 1, 2         # GemData.Scope
+W, A = 0, 1                      # AttributeData.Face
+ATK, SKL, BODY = 0, 1, 2         # AttributeData.Scope
 EFFECTS = ["LIFESTEAL", "ADD_POISE", "INCREASE_ATTACK_SPEED", "ADD_HITSTUN", "DECREASE_STAMINA_COST",
            "ADD_SUPER_GAIN", "INCREASE_PROJECTILE_SPEED", "DECREASE_MANA_COST", "DECREASE_SUPER_COST",
            "INCREASE_STATUS_DURATION", "INCREASE_DEFENSES", "ADD_HEALTH", "ADD_MANA_REGEN",
@@ -33,7 +33,7 @@ RETIRED = {"ward": "bulwark", "quickmend": "bulwark", "siphon_soul": "lifesteal"
 # id, name, face, scope, effect, small / medium / large, display divisor, description
 # Armor gems Add (flat) what a build lacks; weapon gems Decrease (a percent of) costs or change what
 # a hit does. The table keeps the first 17 in place: a gem is saved as its kind's index.
-GEMS = [
+ATTRIBUTES = [
     ("lifesteal", "Lifesteal", W, ATK, "LIFESTEAL", (2, 4, 8), 1,
      "Heal {v}% of all the damage you deal"),
     ("poise", "Poise", W, ATK, "ADD_POISE", (1, 2, 4), 1,
@@ -135,10 +135,10 @@ GEMS = [
 
 
 def main():
-    lines = ['[gd_resource type="Resource" script_class="GemTable" format=3]', "",
-             '[ext_resource type="Script" path="res://scripts/sim/gem_table.gd" id="1_table"]',
-             '[ext_resource type="Script" path="res://scripts/sim/gem_data.gd" id="2_gem"]', ""]
-    for i, g in enumerate(GEMS):
+    lines = ['[gd_resource type="Resource" script_class="AttributeTable" format=3]', "",
+             '[ext_resource type="Script" path="res://scripts/sim/attribute_table.gd" id="1_table"]',
+             '[ext_resource type="Script" path="res://scripts/sim/attribute_data.gd" id="2_gem"]', ""]
+    for i, g in enumerate(ATTRIBUTES):
         gid, name, face, scope, effect, values, div, desc = g
         lines += [f'[sub_resource type="Resource" id="Resource_{gid}"]',
                   'script = ExtResource("2_gem")',
@@ -150,12 +150,12 @@ def main():
                   f'values = Array[int]([{", ".join(str(v) for v in values)}])',
                   f'description = "{desc}"',
                   f'display_divisor = {div}'] + ([f'retired_into = &"{RETIRED[gid]}"'] if gid in RETIRED else []) + [""]
-    refs = ", ".join(f'SubResource("Resource_{g[0]}")' for g in GEMS)
+    refs = ", ".join(f'SubResource("Resource_{g[0]}")' for g in ATTRIBUTES)
     lines += ['[resource]', 'script = ExtResource("1_table")',
               f'gems = Array[ExtResource("2_gem")]([{refs}])', ""]
     with open(OUT, "w") as f:
         f.write("\n".join(lines))
-    print("wrote", OUT, len(GEMS), "gems")
+    print("wrote", OUT, len(ATTRIBUTES), "gems")
 
 
 if __name__ == "__main__":
