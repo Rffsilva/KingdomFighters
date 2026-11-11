@@ -262,8 +262,7 @@ func _refresh_hand() -> void:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.focus_mode = Control.FOCUS_NONE
 		b.text = "[%s]  %s\n%s\n%s" % [names[k], card.title, _kind_line(card), card.text]
-		if card.has("skill"):
-			b.icon = SkillIcons.texture(card.skill, true)
+		b.icon = CardIcons.texture(card)
 		b.pressed.connect(func(): _clicked = k + 1)
 		_hand_row.add_child(b)
 		_buttons.append(b)
