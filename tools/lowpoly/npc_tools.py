@@ -14,6 +14,7 @@ tools/gen_npc_gear.py). weapons.py merges WEAPONS from here.
   marshal_rapier    the Pit Marshal: a slim rapier with a gold basket hilt
   herald_horn       the Herald: a long brass horn with a banner
   peddler_lantern   the Quartermaster: a hooked pole with a lantern and a cup
+  gambler_cup       the Gambler: a leather dice cup with brass bands, two dice jumping out of it
 """
 from goblin_boss_weapons import *  # noqa: F401,F403 (the shapes and the colors)
 from goblin_boss_weapons import glowing
@@ -162,6 +163,18 @@ def peddler_lantern():
     return m
 
 
+def gambler_cup():
+    # Held like a wand: a short handle, the cup at its end with its mouth away from the hand.
+    m = shaft(1, -12, 2.0, WOOD, r1=2.2)
+    m += column([(-10, 4.4, 4.4, 0, 0), (-13, 6.0, 6.0, 0, 0), (-28, 7.6, 7.6, 0, 0)], 8, LEATHER)
+    m += bands([-14, -27], 7.4, BRASS_T, 1.6)
+    m += box((2.6, 0, -33), (5.0, 5.0, 5.0), BONE_T)
+    m += box((2.6, 2.7, -33), (1.3, 0.3, 1.3), SOOT)
+    m += box((-3.4, 1.0, -38), (4.4, 4.4, 4.4), RED_T)
+    m += box((-3.4, 3.3, -38), (1.1, 0.3, 1.1), BONE_T)
+    return m
+
+
 WEAPONS = {
     "smith_hammer": (smith_hammer, (36, 80), False),
     "guide_lantern": (guide_lantern, (34, 110), False),
@@ -174,4 +187,5 @@ WEAPONS = {
     "marshal_rapier": (marshal_rapier, (30, 108), False),
     "herald_horn": (herald_horn, (50, 62), False),
     "peddler_lantern": (peddler_lantern, (30, 74), False),
+    "gambler_cup": (gambler_cup, (26, 50), False),
 }

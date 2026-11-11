@@ -36,9 +36,22 @@ Each player's chest gives **125 x monster level x dungeon level** XP (then that 
 The XP of kills is **kept** on any death (Hardcore's permadeath ends the character anyway). Medium's penalty stays the items.
 
 ## The curve
-XP from level L to L + 1 is **300 x L**: level 1 to 2 takes 300, 29 to 30 takes 8,700, **130,500** in all. XP past level 30 is dropped. With these baselines an on-level run is worth about one level (roughly 35 grunts, 6 champions, the end guard and the chest), so **30 to 40 runs from 1 to 30**, fewer at higher dungeon levels or monster levels above the player's.
+XP from level L to L + 1 is **900 x L** (`XpConfig.xp_to_next_per_level`; 300 until 2026-11-11), and the first two levels cost a share of it, **50% and 75%** (`early_need_percent`: 450 and 1,350), so a first run still ends on a level. 29 to 30 takes 26,100, **390,600** in all. XP past level 30 is dropped.
 
-**Measured 2026-11-11 (gameplay review, `tools/pacing_sim.gd`): the game is much faster than that.** Floors play dungeon levels 2, 3 and 4 and hold many Champions and Elites, so one clear pays about 1.7, 3.2 and 5 levels, a whole land of the Open World about 5, and a character that clears each floor once is level 30 on floor 11 of 18. A pacing pass is on [todo.md](../todo.md) (on request). The same review fixed a bug: the floor's boss carries a gold drop, which made it count as a mini-boss and pay three times its XP; it is paid as a Boss, once (`DungeonRunner.is_mini_boss`).
+**The target (2026-11-11, Ricardo's pick from the gameplay review, numbers Proposed): each dungeon and its land, played once, cover the dungeon's five levels.** Measured with `tools/pacing_sim.gd` (solo, Easy, monsters at the character's level, nothing repeated):
+
+| Dungeon, then its land | Before (300 x L) | After (900 x L) | Band ends |
+|---|---|---|---|
+| Crypt, the Scrapmoor | 10 | 6 | 5 |
+| Graveyard, the Barrowfields | 20 | 11 | 10 |
+| Warcamp, the Bloodfields | 29 | 16 | 15 |
+| Troll Caverns, the Deepmoss | 30 | 21 | 20 |
+| Ember Forge, the Ember Marches | 30 | 25 | 25 |
+| Dragon's Roost, the Cinder Spine | 30 | 30 | 30 |
+
+One floor now pays about 0.55, 1 and 1.6 levels at its band's start (1.7, 3.2 and 5 before), a land about 1.8 (5.3), a Survivor chest 0.1 of a level at level 3 and 0.9 at 29 (0.3 and 2.7). The dungeons alone, each floor once, reach level 20: the lands, the gods, Survivor runs and repeats are the rest. Only the curve moved: what a kill and a chest pay is unchanged. A saved character keeps its level and the XP it holds.
+
+The gameplay review (2026-11-11) had measured the old curve at level 30 on floor 11 of 18. It also fixed a bug: the floor's boss carries a gold drop, which made it count as a mini-boss and pay three times its XP; it is paid as a Boss, once (`DungeonRunner.is_mini_boss`).
 
 Gaining XP raises `CharacterSheet.level` as it fills, so a fight never opens a menu: the level-up pages (stat points, Skill offers) are shown after the run (built 2026-10-25). The sheet keeps `picked_level`, the highest level whose stat points and Skill offers were handled; `levels_to_pick()` is the gap. Since 2026-10-25 the pages are the **Trainer's** (see [progression.md](progression.md#the-trainer-built-2026-10-25)): the courtyard's Trainer opens them (`CharactersScreen.trainer_slot`), with four buttons since 2026-11-02 (Level stats, Level specials, Level supers, Level ultimates, see progression.md), and back at his page when the last is picked; neither the dungeon's end nor the Arena nor the Kingdom slots open them any more (a "Visit the Trainer" line says so), and stopping halfway loses nothing. Until picked, the character fights at the new level (more Health) with the old stats. A save from before this has all its levels picked.
 

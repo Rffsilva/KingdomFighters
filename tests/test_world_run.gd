@@ -197,9 +197,17 @@ func _positions(sim: CombatSim) -> int:
 func _test_loot() -> void:
 	var map := WorldGenerator.generate(REGION, 3, 1, 3)
 	var chest := WorldLoot.camp_chest(REGION, CHEST_CONFIG, GEAR_POOL, 3, &"barbarian", 3, 0, false)
-	var big := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 0, &"barbarian", 3, 0)
+	var big := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, 3, 13, 0, &"barbarian", 3, 0)
 	_check(chest.gear.size() <= REGION.chest_gear, "a camp chest holds %d piece" % REGION.chest_gear)
 	_check(chest.gold < big.gold, "and less gold than a dungeon chest")
+	# One loot level (2026-11-11): the monsters' level sets the tier and the gold, the region's depths the rarity.
+	_check(REGION.chest_depth == 2 and REGION.boss_chest_depth == 3 and REGION.god_chest_depth == 4, "a camp, a field boss and the god roll at depths 2, 3 and 4")
+	_check(chest.gold == CHEST_CONFIG.gold_per_level * 3 * REGION.chest_gold_percent / 100, "a camp's gold is its share of 100 a monster level")
+	for seed_value in 60:
+		for g in WorldLoot.camp_chest(REGION, CHEST_CONFIG, GEAR_POOL, 3, &"barbarian", seed_value, 0, true).gear:
+			_check(g.tier() <= 2, "level 3 monsters' camps never hold tier 3 or 4")
+		for g in WorldLoot.camp_chest(REGION, CHEST_CONFIG, GEAR_POOL, 28, &"barbarian", seed_value, 0, true).gear:
+			_check(g.tier() >= 3, "level 28 monsters' camps hold tier 3 and 4")
 	var fighter := WorldLoot.camp_chest(REGION, CHEST_CONFIG, GEAR_POOL, 3, &"barbarian", 3, 4, true)
 	_check(fighter.gear.size() <= REGION.fighter_chest_gear and fighter.gear.size() >= chest.gear.size(), "the Fighter's camp holds more")
 	var sum := ChestLoot.new()

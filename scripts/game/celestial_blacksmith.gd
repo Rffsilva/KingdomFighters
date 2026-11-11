@@ -20,6 +20,8 @@ var craft: GearCraft
 ## The extra jewels (by kind) added to the picked piece's next try, and the
 ## dice of the tries (tests seed it).
 var extras: Array[int] = [0, 0, 0]
+## Whether the next try pays the insurance (JewelTable.insurance_gold): a failure then keeps the piece.
+var insured := false
 var rng := RandomNumberGenerator.new()
 
 
@@ -41,6 +43,7 @@ func show_tab(t: Tab) -> void:
 
 func _select(piece) -> void:
 	extras = [0, 0, 0]
+	insured = false
 	super(piece)
 
 
@@ -66,7 +69,7 @@ func _hint() -> String:
 	if tab == ATTRIBUTE_TAB:
 		return "Jewel of Upgrade: adds a random attribute and raises the rarity (not Rare pieces). Jewel of Shuffle: rerolls one attribute into a new random one."
 	return ("Each upgrade level is worth %d%% more of everything the piece gives. Jewels of Power raise it to +%d, "
-		+ "Jewels of Chance to +%d (a failure goes back to +%d), Jewels of Chaos to +%d (a failure destroys it).") % [
+		+ "Jewels of Chance to +%d (a failure goes back to +%d), Jewels of Chaos to +%d (a failure destroys it, unless you pay gold to insure the try).") % [
 		JEWELS.percent_per_level, JEWELS.intensity_until_level, JEWELS.extra_jewels_from_level - 1,
 		JEWELS.fail_to[JEWELS.intensity_until_level], JEWELS.max_level]
 
@@ -137,7 +140,7 @@ func _upgrade_detail() -> void:
 	var to := JEWELS.failed_level(piece.gear_level)
 	gauge.set_odds(odds, OddsGauge.Fail.DESTROYED if to < 0 else OddsGauge.Fail.STAYS if to == piece.gear_level else OddsGauge.Fail.DROPS, to)
 	_detail.add_child(gauge)
-	if odds < 100:
+	if odds < 100 and forge.insurance_cost(piece) == 0:
 		_small(_detail, "On a failure %s." % failure_text(piece))
 	if JEWELS.takes_extras(piece.gear_level):
 		_small(_detail, "Add jewels, up to %d%%: %s" % [JEWELS.max_success_percent, ", ".join(range(JEWELS.extra_jewel_percent.size()).map(
@@ -162,10 +165,35 @@ func _upgrade_detail() -> void:
 			with_more[k] += 1
 			more.disabled = forge.can_upgrade(piece, with_more) != GearUpgrade.Result.OK \
 				or forge.chance(piece, extras) >= JEWELS.max_success_percent
-	var r := forge.can_upgrade(piece, extras)
+	var premium := forge.insurance_cost(piece)
+	if premium > 0:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_detail.add_child(row)
+		var coin := TextureRect.new()
+		coin.texture = ItemIcons.gold_texture()
+		coin.custom_minimum_size = Vector2(30, 30)
+		coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(coin)
+		var insure := CheckBox.new()
+		insure.text = "Insure for %d gold: a failure keeps the piece" % premium
+		insure.button_pressed = insured
+		insure.toggled.connect(func(on: bool): set_insured(on))
+		insure.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(insure)
+		if account.gold < premium:
+			insured = false
+			insure.set_pressed_no_signal(false)
+			insure.disabled = true
+			insure.text = "Insure for %d gold (you have %d)" % [premium, account.gold]
+	var r := forge.can_upgrade(piece, extras, insured)
 	var text := "Upgrade to +%d   %d%%" % [piece.gear_level + 1, odds]
 	var warning := "Really? On a failure %s. Press again to try." % failure_text(piece)
-	if JEWELS.failed_level(piece.gear_level) < 0:
+	if premium > 0 and insured:
+		text += "   insured"
+		warning = "On a failure (%d%%) the jewels and the %d gold are spent and the piece stays +%d. Press again to try." % [100 - odds, premium, piece.gear_level]
+	elif JEWELS.failed_level(piece.gear_level) < 0:
 		warning = "WARNING: on a failure (%d%%) %s. Press again to try." % [100 - odds, failure_text(piece)]
 	if odds >= 100:
 		var b := _button(_detail, text, func(): upgrade(selected))
@@ -200,6 +228,14 @@ func _press_upgrade() -> void:
 	upgrade(selected)
 
 
+## Turns the insurance of the next try on or off.
+func set_insured(on: bool) -> void:
+	insured = on and selected != null and forge.insurance_cost(selected) > 0 and account.gold >= forge.insurance_cost(selected)
+	pending = ""
+	if visible:
+		_refresh(false)
+
+
 ## Changes the extra jewels of kind `k` on the next try by `by`.
 func add_extra(k: int, by: int) -> void:
 	var next := extras.duplicate()
@@ -220,6 +256,8 @@ func _upgrade_why(r: GearUpgrade.Result) -> String:
 			return "No such jewel in the Armory."
 		GearUpgrade.Result.NO_EXTRA:
 			return "Not enough jewels for the extras."
+		GearUpgrade.Result.NO_GOLD:
+			return "Not enough gold for the insurance."
 	return ""
 
 
@@ -227,16 +265,17 @@ func _upgrade_why(r: GearUpgrade.Result) -> String:
 ## (0 to 99; a random one when negative). The character's own shared piece
 ## becomes its own copy first; a destroyed piece is taken off and removed.
 func upgrade(piece, roll := -1) -> GearUpgrade.Result:
-	if forge.can_upgrade(piece, extras) != GearUpgrade.Result.OK:
-		var why := forge.can_upgrade(piece, extras)
+	if forge.can_upgrade(piece, extras, insured) != GearUpgrade.Result.OK:
+		var why := forge.can_upgrade(piece, extras, insured)
 		message = _upgrade_why(why)
 		if visible:
 			_refresh(false)
 		return why
 	piece = _own_level_copy(piece)
 	var name := piece_name(piece)
-	var r := forge.upgrade(piece, extras, roll if roll >= 0 else rng.randi_range(0, 99))
+	var r := forge.upgrade(piece, extras, roll if roll >= 0 else rng.randi_range(0, 99), insured)
 	extras = [0, 0, 0]
+	insured = false
 	selected = piece
 	match r:
 		GearUpgrade.Result.UPGRADED:
@@ -245,6 +284,10 @@ func upgrade(piece, roll := -1) -> GearUpgrade.Result:
 			SoundPlayer.sfx(&"gem_upgrade")
 		GearUpgrade.Result.FAILED:
 			message = "The jewel failed: %s is +%d." % [name, piece.gear_level]
+			sheet.note_quest("upgrade_failed")
+			SoundPlayer.sfx(&"gem_upgrade_fail")
+		GearUpgrade.Result.SAVED:
+			message = "The Jewel of Chaos failed, and the insurance paid: %s is still +%d." % [name, piece.gear_level]
 			sheet.note_quest("upgrade_failed")
 			SoundPlayer.sfx(&"gem_upgrade_fail")
 		GearUpgrade.Result.DESTROYED:

@@ -655,6 +655,9 @@ func props() -> Array[Dictionary]:
 	out.append({"y": layout.timeline_clock.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_great_clock})
 	out.append({"y": (layout.timeline.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_timeline})
 	out.append({"y": layout.timeline.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_timeline_counter})
+	# The Gambler stands behind her dice table.
+	out.append({"y": (layout.gambler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gambler})
+	out.append({"y": layout.gambler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gambler_table})
 	out.append({"y": layout.book.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_book})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
 	out.append({"y": layout.trainer.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_trainer_rack})
@@ -1588,6 +1591,76 @@ func _draw_timeline_counter(canvas: CanvasItem) -> void:
 		var back_right := at(Vector2(r.end.x, r.position.y)) - Vector2(0, 34.0)
 		canvas.draw_polyline(PackedVector2Array([fl, fl - Vector2(0, 34.0), back_left, back_right,
 			fr - Vector2(0, 34.0), fr]), style.grace, 2.5)
+
+
+## The Gambler (2026-11-11): a figure in a plum top hat behind her table, shaking her dice cup in her act.
+func _draw_gambler(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.gambler)
+	_npc_begin(canvas, &"gambler", Vector2(r.get_center().x + 4.0, r.position.y - 4), BLACKSMITH_SCALE)
+
+
+## Her table: dark wood under a green baize top, a pile of coins, two dice that tumble in her act and land on a new
+## face each time, three face-down cards. A lit rim while the character stands at it.
+func _draw_gambler_table(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.gambler)
+	_block(canvas, r, 32.0, style.wood, style.wood_dark, 0.0, true)
+	var fl := at(Vector2(r.position.x, r.end.y))
+	var fr := at(r.end)
+	var bl := at(r.position)
+	var br := at(Vector2(r.end.x, r.position.y))
+	var up := Vector2(0, 32.0)
+	var t := _tick()
+	var baize := style.stamina.darkened(0.45)
+	_poly(canvas, PackedVector2Array([fl - up + Vector2(3, -2), bl - up + Vector2(3, 2), br - up + Vector2(-3, 2), fr - up + Vector2(-3, -2)]), baize, 1.2)
+	var top_mid := (fl + fr + bl + br) / 4.0 - up
+	# The coins: three short stacks at the left.
+	for k in 3:
+		var base := Vector2(fl.x + 14.0 + k * 9.0, top_mid.y + 3.0 - (k % 2) * 4.0)
+		for c in 2 + (k * 2) % 3:
+			canvas.draw_set_transform(base - Vector2(0, c * 2.2), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+			canvas.draw_circle(Vector2.ZERO, 4.2, style.grace_dark)
+			canvas.draw_circle(Vector2.ZERO, 3.2, style.grace)
+			canvas.draw_set_transform(Vector2.ZERO)
+	# Two dice: they hop in her act and show a new face after each throw.
+	var d: Array = NpcMotion.DEFS[&"gambler"]
+	var throw_no := (t + int(d[4])) / int(d[1])
+	var hop := NpcMotion.act(&"gambler", t)
+	for k in 2:
+		var at_die := Vector2(top_mid.x - 4.0 + k * 13.0, top_mid.y + 1.0 - k * 3.0) - Vector2(0, 9.0 * hop * (1.0 if k == 0 else 0.7))
+		var size := 7.0
+		var rect := Rect2(at_die - Vector2(size, size) / 2.0, Vector2(size, size))
+		canvas.draw_rect(rect, style.bone)
+		canvas.draw_rect(rect, style.ink, false, 1.0)
+		var face := 1 + posmod(throw_no * (3 + k * 2) + k * 4, 6)
+		if hop > 0.05:
+			face = 1 + posmod(t / 4 + k * 3, 6)
+		for pip in _pips(face):
+			canvas.draw_circle(at_die + pip * 2.0, 0.9, style.ink)
+	# Three cards, face down, fanned at the right.
+	for k in 3:
+		var card := Vector2(fr.x - 30.0 + k * 8.0, top_mid.y + 2.0 - k * 1.5)
+		_poly(canvas, PackedVector2Array([card + Vector2(-4, -3), card + Vector2(4, -4), card + Vector2(5, 3), card + Vector2(-3, 4)]),
+			style.parry_magic.darkened(0.3), 1.0)
+		canvas.draw_circle(card, 1.3, style.grace)
+	if highlight == &"gambler":
+		canvas.draw_polyline(PackedVector2Array([fl, fl - up, bl - up, br - up, fr - up, fr]), style.grace, 2.5)
+
+
+## Where the pips of a die's `face` (1 to 6) sit, in units of a third of the face.
+static func _pips(face: int) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	if face % 2 == 1:
+		out.append(Vector2.ZERO)
+	if face >= 2:
+		out.append(Vector2(-1, -1))
+		out.append(Vector2(1, 1))
+	if face >= 4:
+		out.append(Vector2(1, -1))
+		out.append(Vector2(-1, 1))
+	if face == 6:
+		out.append(Vector2(-1, 0))
+		out.append(Vector2(1, 0))
+	return out
 
 
 ## The Trainer: a broad figure in a red tunic with a headband and a scar,

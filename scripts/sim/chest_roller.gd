@@ -2,20 +2,22 @@ class_name ChestRoller
 extends RefCounted
 ## Rolls a player's end chest (docs/design/loot-drops.md). Each chest rolls
 ## alone, from the dungeon seed and the player's slot, with DungeonRng (integer
-## math), so every machine agrees and teammates change nothing. Only the dungeon
-## level moves the odds, never the character's level. The piece itself leans
+## math), so every machine agrees and teammates change nothing. The monsters'
+## level sets the gear's tier and the chest's depth (`level`, 1 to 4) the rarity,
+## the jewels and the gold's share, the same in every mode; never the
+## character's level. The piece itself leans
 ## toward what the character can use now or soon (`stats`, like SkillOffers
 ## does for Skills): its tier weight times ChestConfig.usable_percent.
 
 
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
-static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: int, archetype: StringName,
+static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level: int, difficulty: int, archetype: StringName,
 		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null,
 		fighters_beaten := 0, boss_id: StringName = &"", unique_misses := 0, boss_kills: Array = [], misses_by: Dictionary = {},
 		survivors_uniques := false) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
-	var tiers := ChestConfig.as_weights(config.tier_row(level))
+	var tiers := ChestConfig.as_weights(config.tier_row(monster_level))
 	var rarities := ChestConfig.as_weights(config.rarity_row(level, difficulty))
 	var base_rolls: int = config.gear_rolls + config.extra_gear_rolls[difficulty]
 	var own := 0
@@ -43,7 +45,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	var jewels := ChestConfig.as_weights(config.jewel_row(level))
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
-	loot.gold = config.gold_for(level, difficulty)
+	loot.gold = config.gold_for(monster_level, level, difficulty)
 	if boss_room_cleared and boss_id != &"":
 		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats)
 	# A Survivors run: each act boss that fell rolls its own unique, at a lower chance.
@@ -140,6 +142,49 @@ static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, ti
 	return piece
 
 
+## The slots the Gambler sells (docs/design/loot-drops.md, the Gambler).
+enum Gamble { MAIN_HAND, OFF_HAND, HELM, GLOVES, CHEST, PANTS }
+
+
+## The Gambler's piece: one of `archetype`'s own in `slot` (a Gamble value), its tier by `level` (the character's)
+## as a chest's follows its monsters, its rarity at the Gambler's depth, leaning to what `stats` can use. Null when
+## the archetype has nothing for the slot. `seed_value` decides it all.
+static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, slot: int, level: int, seed_value: int,
+		stats: FighterStats = null) -> LootItem:
+	var entry := pool.entry_of(archetype)
+	if entry == null:
+		return null
+	var rng := DungeonRng.new(seed_value * 61 + slot * 7919 + 29)
+	var list: Array = []
+	if slot <= Gamble.OFF_HAND:
+		for w in entry.weapons:
+			if w.is_off_hand() == (slot == Gamble.OFF_HAND):
+				list.append(w)
+	else:
+		list = entry.candidates(false, slot - Gamble.HELM)
+	# A hybrid has no off hand of its own: it carries its parents', so any archetype's can come (the usable lean
+	# picks the ones its stats can hold).
+	var owner_of := {}
+	if list.is_empty() and slot == Gamble.OFF_HAND:
+		for other in pool.entries:
+			for w in other.weapons:
+				if w.is_off_hand():
+					list.append(w)
+					owner_of[w] = other.archetype
+	var tiers := ChestConfig.as_weights(config.tier_row(level))
+	var item := _pick_from(rng, config, list, tiers, stats)
+	if item == null and not list.is_empty():
+		# No piece of a tier this level rolls: the lowest tier the slot has.
+		list.sort_custom(func(a, b): return a.tier < b.tier)
+		item = list[0]
+	if item == null:
+		return null
+	var rarity: int = rng.pick_weighted(ChestConfig.as_weights(config.rarity_row(config.gamble_depth, 0)))
+	var piece := LootItem.new(item, rarity, owner_of.get(item, archetype))
+	piece.gems = _roll_attributes(rng, config, item, rarity, stats)
+	return piece
+
+
 ## The stat points `stats` is short of what `item` requires, added up (0 when
 ## it needs nothing or `stats` is null).
 static func missing_points(item: Resource, stats: FighterStats) -> int:
@@ -156,7 +201,11 @@ static func missing_points(item: Resource, stats: FighterStats) -> int:
 ## Null when the entry has none, or none of a tier the level can drop.
 static func _pick_usable(rng: DungeonRng, config: ChestConfig, entry: GearPoolEntry, weapon: bool, slot: int,
 		tiers: Dictionary, stats: FighterStats) -> Resource:
-	var list := entry.candidates(weapon, slot)
+	return _pick_from(rng, config, entry.candidates(weapon, slot), tiers, stats)
+
+
+## One of `list` by its tier's weight in `tiers` times how usable it is for `stats` (null when none can drop).
+static func _pick_from(rng: DungeonRng, config: ChestConfig, list: Array, tiers: Dictionary, stats: FighterStats) -> Resource:
 	var weights := {}
 	for i in list.size():
 		var item: Resource = list[i]

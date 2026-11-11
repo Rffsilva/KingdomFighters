@@ -88,9 +88,9 @@ var _now := 1000000
 func _test_allowance(base: ServerRules) -> void:
 	var rules: ServerRules = base.duplicate()
 	rules.vault_check = true
-	rules.allow_xp_start = 1000
-	rules.allow_xp_cap = 2000
-	rules.allow_xp_per_minute = 10
+	rules.allow_xp_start = 3000
+	rules.allow_xp_cap = 6000
+	rules.allow_xp_per_minute = 30
 	rules.allow_gold_start = 500
 	rules.allow_gold_cap = 800
 	rules.allow_gold_per_minute = 5
@@ -117,20 +117,20 @@ func _test_allowance(base: ServerRules) -> void:
 		return _ask(s, {"op": "vault_get", "token": token})
 	var held: Dictionary = put.call(barb)
 	_check(held.roster.slots[0].level == 1, "a new level 1 character costs nothing")
-	# A level 5 character: 300 + 600 + 900 + 1200 = 3000 XP.
+	# A level 5 character: 450 + 1350 + 2700 + 3600 = 8100 XP.
 	var claimed := CharacterSheet.from_dict(barb.to_dict())
 	claimed.level = 5
 	claimed.stats[0] = 30
 	var cut: Dictionary = put.call(claimed)
 	var kept := CharacterSheet.from_dict(cut.roster.slots[0])
-	_check(AccountVault.total_xp(kept.level, kept.xp) == 1000 and kept.level == 3, "a level past the allowance is cut back to what it pays for (level 3 and 100 XP)")
+	_check(AccountVault.total_xp(kept.level, kept.xp) == 3000 and kept.level == 3, "a level past the allowance is cut back to what it pays for (level 3 and 1200 XP)")
 	_check(kept.spent_points() <= CharacterSheet.points_at(kept.picked(), rules_of), "and its stat points to the levels handled")
 	var again: Dictionary = put.call(claimed)
 	_check(CharacterSheet.from_dict(again.roster.slots[0]).level == 3, "the allowance is spent: the same claim gets nothing more")
 	_now += 60 * 30
 	var later: Dictionary = put.call(claimed)
-	_check(AccountVault.total_xp(CharacterSheet.from_dict(later.roster.slots[0]).level, CharacterSheet.from_dict(later.roster.slots[0]).xp) == 1000 + 300,
-			"it refills with time (10 XP a minute)")
+	_check(AccountVault.total_xp(CharacterSheet.from_dict(later.roster.slots[0]).level, CharacterSheet.from_dict(later.roster.slots[0]).xp) == 3000 + 900,
+			"it refills with time (30 XP a minute)")
 	_now += 60 * 100000
 	var full: Dictionary = put.call(claimed)
 	_check(CharacterSheet.from_dict(full.roster.slots[0]).level == 5, "and a long wait pays for the level")

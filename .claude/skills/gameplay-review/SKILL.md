@@ -17,7 +17,7 @@ The art and sound reviews look at how the game looks and sounds; this one looks 
 godot --headless --path . --import          # once per checkout, a few minutes
 godot --headless --path . --script res://tools/pacing_sim.gd -- seeds=5 > /mnt/project-files/gameplay-review/<date>/pacing.txt
 ```
-It prints the level a character reaches clearing every dungeon floor once, what one floor, one land and a Survivor chest pay as a share of a level. Compare with the last review's `pacing.txt` and with the design's target (experience.md). Add a section to the script when a new mode pays XP.
+It prints the level a character reaches clearing every dungeon floor once, the level after each dungeon and its land played once (the target since 2026-11-11: the dungeon's band end, 5, 10, ... 30), what one floor, one land and a Survivor chest pay as a share of a level, and each place's gear tiers and gold. Compare with the last review's `pacing.txt` and with the design's target (experience.md). Add a section to the script when a new mode pays XP.
 
 Then follow each currency from where it is earned to where it is spent, in the code, not the docs:
 - **XP**: `XpRules`, `data/xp_config.tres`, `DungeonRunner._count_kills`, `WorldRunner._count_kills`, `SurvivorRun`, the chest XP calls in `dungeon.gd`, `survivors.gd`.

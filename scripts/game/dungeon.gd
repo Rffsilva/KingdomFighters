@@ -426,7 +426,7 @@ func _unique_misses(boss: StringName) -> int:
 func _pay_chest_early() -> void:
 	if server_pays or _paid_loot != null:
 		return
-	_paid_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
+	_paid_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
 		run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats(),
 			run.theme.fighters_guarding(run.level), runner.boss_unit_id(), _unique_misses(runner.boss_unit_id()))
 	_paid_result = account.receive(_paid_loot, CHEST_CONFIG)
@@ -451,7 +451,7 @@ func _pay_gate() -> bool:
 		chest_loot = _paid_loot
 		chest_result = _paid_result
 	else:
-		chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
+		chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
 			run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats(),
 			run.theme.fighters_guarding(run.level), runner.boss_unit_id(), _unique_misses(runner.boss_unit_id()))
 		chest_result = account.receive(chest_loot, CHEST_CONFIG)
@@ -476,7 +476,7 @@ func _on_server_said(text: String) -> void:
 	if not runner.open_chest(me, true):
 		runner.chest_opened[me] = true
 		runner.chest_xp[me] = int(answer.xp)
-	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, runner.mode, character.archetype,
+	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
 		run.seed_value, me, bool(answer.boss), character.fighter_stats(),
 		run.theme.fighters_guarding(run.level), runner.boss_unit_id(), int(answer.get("misses", 0)))
 	var sold: Array[LootItem] = []

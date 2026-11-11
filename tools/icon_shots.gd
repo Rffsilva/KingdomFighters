@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|form|sheet|skills|loot|smith_upgrade|kingdom_bank|status|menu|archetype|slots|gate|world_gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|form|sheet|skills|loot|smith_upgrade|kingdom_bank|status|menu|archetype|slots|gate|world_gate|gambler|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab (tab=Presets for the presets);
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -117,6 +117,22 @@ func _initialize() -> void:
 		walker.note_quest(WorldRun.boss_flag(lands[0].arena.god.id))
 		walker.note_quest(WorldRun.boss_flag(lands[1].boss_camps[0]))
 		picker.open(walker)
+		return
+	if _mode == "gambler":
+		# The Gambler's page after one gamble (level=<character level>, default 17; gold=<the account's gold>).
+		var dice := Gambler.new()
+		dice.account_path = "user://shots_gambler_account.json"
+		var rich := AccountChest.new()
+		rich.gold = int(_args.get("gold", "9000"))
+		AccountStore.save(rich, dice.account_path)
+		get_root().add_child(dice)
+		var player := CharacterSheet.new()
+		player.name = "Brann"
+		player.start_as(ARCHETYPES.archetypes[0])
+		player.level = int(_args.get("level", "17"))
+		dice.open(player)
+		if rich.gold >= dice.price():
+			dice.gamble(ChestRoller.Gamble.HELM, 11)
 		return
 	if _mode == "gate":
 		var gate: Control = load("res://scripts/game/dungeon_gate.gd").new()
@@ -317,7 +333,7 @@ func _process(_delta: float) -> bool:
 	if _frames == 3 and _smith:
 		_smith.open(_roster, 0)
 		var acc: AccountChest = _smith.account
-		acc.gold = 1840
+		acc.gold = int(_args.get("gold", "1840"))
 		acc.jewels = [14, 3, 1]
 		for piece in GEAR_POOL.entry_of(&"barbarian").weapons.slice(0, 6) + GEAR_POOL.entry_of(&"barbarian").armor.slice(0, 5):
 			var lo := LootItem.new(piece, 1 + acc.pieces.size() % 2, &"barbarian")
