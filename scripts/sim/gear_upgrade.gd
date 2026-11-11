@@ -8,7 +8,7 @@ extends RefCounted
 ## Nothing here removes a destroyed piece from where it is kept: the result
 ## says it must go.
 
-enum Result { OK, MAXED, NO_JEWEL, NO_EXTRA, UPGRADED, FAILED, DESTROYED }
+enum Result { OK, MAXED, NO_JEWEL, NO_EXTRA, UPGRADED, FAILED, DESTROYED, NO_GOLD, SAVED }
 
 var table: JewelTable
 var chest: AccountChest
@@ -40,8 +40,18 @@ func chance(piece, extras: Array[int] = []) -> int:
 	return table.chance(piece.gear_level, extras)
 
 
-## Why `piece` can't be tried with `extras` now, or Result.OK.
-func can_upgrade(piece, extras: Array[int] = []) -> Result:
+## The tier of `piece` (a LootItem or an owned weapon or armor piece).
+static func tier_of(piece) -> int:
+	return int(piece.tier()) if piece is LootItem else int(piece.tier)
+
+
+## The gold that insures `piece`'s next step (JewelTable.insurance_gold; 0: nothing to insure).
+func insurance_cost(piece) -> int:
+	return table.insurance_gold(piece.gear_level, tier_of(piece))
+
+
+## Why `piece` can't be tried with `extras` now (`insured`: with the insurance paid), or Result.OK.
+func can_upgrade(piece, extras: Array[int] = [], insured := false) -> Result:
 	var kind := next_jewel(piece)
 	if kind < 0:
 		return Result.MAXED
@@ -51,24 +61,32 @@ func can_upgrade(piece, extras: Array[int] = []) -> Result:
 	for k in need.size():
 		if chest.jewels[k] < need[k]:
 			return Result.NO_EXTRA
+	if insured and insurance_cost(piece) > 0 and chest.gold < insurance_cost(piece):
+		return Result.NO_GOLD
 	return Result.OK
 
 
 ## Tries the next level of `piece`: `roll` (0 to 99) under the chance
 ## succeeds. UPGRADED, FAILED (the piece is back to its failed level) or
-## DESTROYED (its gems are lost; the caller removes it); or why not.
-func upgrade(piece, extras: Array[int], roll: int) -> Result:
-	var r := can_upgrade(piece, extras)
+## DESTROYED (its gems are lost; the caller removes it); or why not. `insured`
+## pays the insurance with the jewels, and a failure that would destroy the
+## piece is SAVED: it stays as it was.
+func upgrade(piece, extras: Array[int], roll: int, insured := false) -> Result:
+	var r := can_upgrade(piece, extras, insured)
 	if r != Result.OK:
 		return r
 	var odds := chance(piece, extras)
 	var need := cost(piece, extras)
 	for k in need.size():
 		chest.jewels[k] -= need[k]
+	var premium := insurance_cost(piece) if insured else 0
+	chest.gold -= premium
 	if roll < odds:
 		piece.gear_level += 1
 		return Result.UPGRADED
 	var to := table.failed_level(piece.gear_level)
+	if to < 0 and premium > 0:
+		return Result.SAVED
 	if to < 0:
 		piece.gems.clear()
 		return Result.DESTROYED

@@ -25,6 +25,12 @@ extends Resource
 @export var extra_jewels_from_level := 10
 @export var extra_jewel_percent: Array[int] = [2, 5, 10]
 @export var max_success_percent := 75
+@export_group("Insurance")
+## Gold that keeps a piece whole when a step that would destroy it fails (2026-11-11, Proposed): this times the
+## piece's tier, times the step's share (percent, by the level reached; 0: the step can't be insured). The gold is
+## paid on every insured try, whatever comes of it; an insured failure leaves the piece at the level it had.
+@export var insurance_gold_per_tier := 1250
+@export var insurance_step_percent: Array[int] = [0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 200, 300]
 @export_group("Looks")
 ## The gear's color grows more intense up to this level; a shine pulses over
 ## it from the second; a glow rings it from the third (see SpriteRig).
@@ -59,6 +65,13 @@ func chance(level: int, extras: Array[int] = []) -> int:
 	for kind in mini(extras.size(), extra_jewel_percent.size()):
 		c += maxi(extras[kind], 0) * extra_jewel_percent[kind]
 	return mini(c, maxi(max_success_percent, success_percent[level]))
+
+
+## What insuring the step from `level` costs a piece of `tier` (0: it can't be insured, or has nothing to lose).
+func insurance_gold(level: int, tier: int) -> int:
+	if level < 0 or level >= insurance_step_percent.size() or failed_level(level) >= 0:
+		return 0
+	return insurance_gold_per_tier * maxi(tier, 1) * insurance_step_percent[level] / 100
 
 
 ## The level a failed step from `level` leaves (-1: destroyed).
