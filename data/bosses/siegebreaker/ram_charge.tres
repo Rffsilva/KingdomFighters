@@ -26,4 +26,5 @@ move_distance = 420
 move_start = 58
 move_frames = 16
 wall_crash_frames = 180
+max_boss_phase = 1
 telegraphed = true

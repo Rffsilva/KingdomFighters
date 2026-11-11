@@ -26,6 +26,7 @@ static func step(sim: CombatSim, index: int) -> void:
 	_heat(sim, index, f, unit)
 	_ice_walls(sim, index, f, unit)
 	_beam(sim, index, f)
+	_ramp(sim, index, f, unit)
 
 
 ## Phases start once the Health falls to their percent; every one crossed
@@ -226,6 +227,61 @@ static func _beam(sim: CombatSim, index: int, f: FighterState) -> void:
 					sim.apply_status(t, a.hit_status)
 				break
 	sim.events.append({"type": "beam", "boss": index, "points": points})
+
+
+## The ramp's steps: how many times `ramp_step_percent` of its Health the boss has lost.
+static func ramp_steps(f: FighterState) -> int:
+	var unit := f.stats.unit
+	if unit == null or unit.ramp_step_percent <= 0 or (unit.ramp_damage_percent <= 0 and unit.ramp_area_percent <= 0):
+		return 0
+	var lost := clampi(100 - f.health_milli * 100 / maxi(1, f.max_health() * 1000), 0, 100)
+	return lost / unit.ramp_step_percent
+
+
+## The percent the ramp makes of the boss's damage (`damage` true) or of its ring's radius; 100 without a ramp.
+static func ramp_percent(f: FighterState, damage: bool) -> int:
+	var steps := ramp_steps(f)
+	if steps <= 0:
+		return 100
+	return 100 + steps * (f.stats.unit.ramp_damage_percent if damage else f.stats.unit.ramp_area_percent)
+
+
+## Tells the view each time the ramp climbs a step (the boss turns redder).
+static func _ramp(sim: CombatSim, index: int, f: FighterState, _unit: UnitData) -> void:
+	var steps := ramp_steps(f)
+	if steps > f.boss_ramp:
+		f.boss_ramp = steps
+		sim.events.append({"type": "boss_ramp", "target": index, "steps": steps})
+
+
+## Raise the Fallen (ActionData.raise_fallen): the nearest of the user's own dead get up as ghosts, once each.
+static func raise_fallen(sim: CombatSim, index: int, f: FighterState) -> void:
+	var a := f.action
+	var left := a.raise_fallen
+	while left > 0:
+		var best := -1
+		var best_d := 0
+		for j in sim.fighters.size():
+			var c := sim.fighters[j]
+			if j == index or c.raised or not c.lies_dead() or c.stats.team != f.stats.team or is_boss(c) or c.stats.replica:
+				continue
+			if c.stats.unit != null and c.stats.unit.speed_percent <= 1:
+				continue
+			var d := c.pos - f.pos
+			var dsq := d.x * d.x + d.y * d.y
+			if best < 0 or dsq < best_d:
+				best = j
+				best_d = dsq
+		if best < 0:
+			break
+		var c := sim.fighters[best]
+		c.raised = true
+		c.health_milli = c.max_health() * 10 * a.raise_health_percent
+		c.stamina_milli = c.max_stamina() * 1000
+		c.stagger_milli = 0
+		c.status = FighterState.Status.FREE
+		sim.events.append({"type": "raise_fallen", "target": best, "boss": index, "pos": c.pos})
+		left -= 1
 
 
 static func _near_segment(p: Vector2i, a: Vector2i, b: Vector2i, width: int) -> bool:

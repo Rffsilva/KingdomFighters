@@ -316,6 +316,10 @@ static func weapon_class_name(c: WeaponClass) -> String:
 ## stunned for this many frames, the one time a boss can be stunned (and only by its own mistake). 0: no crash.
 ## Dukar's Ram Charge.
 @export var wall_crash_frames := 0
+## Raise the Fallen: on its first active frame, up to this many of the user's own side that lie dead (never a boss,
+## never one raised before) get up as ghosts with `raise_health_percent` of their Health. Grasha.
+@export var raise_fallen := 0
+@export var raise_health_percent := 50
 
 @export_group("Bouncing beam")
 ## A boss move whose first line (the hit box) is followed by a beam that bounces: it bends toward the next living

@@ -148,6 +148,18 @@ const FORM_RAYS := 8
 ## How much a transformed fighter's body takes on the form's colors (and how
 ## far that pulses).
 const FORM_TINT := 0.3
+## Boss reworks: how red a ramp's step turns the boss, the ghost look of a raised corpse, the slab Dukar carries.
+const RAMP_COLOR := Color(0.95, 0.16, 0.12)
+const RAMP_TINT_STEP := 0.05
+const RAMP_TINT_MAX := 0.45
+const GHOST_COLOR := Color(0.72, 0.6, 1.0)
+const GHOST_TINT := 0.85
+const GHOST_ALPHA := 0.5
+const GATE_BUFF := &"siege_gate"
+const GATE_SLAB := Vector2(44.0, 84.0)
+const GATE_THICK := 9.0
+const GATE_SKEW := 0.7
+const GATE_REACH := 58.0
 const FORM_TINT_PULSE := 0.1
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
@@ -1412,9 +1424,21 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 		tint = tint.lerp(form_colors[1], FORM_TINT + FORM_TINT_PULSE * sin(sim.tick * 0.1))
 	if p == FighterState.Phase.RECOVERY and _timing_shown(i) and _timing_move(f):
 		tint = tint.lerp(STYLE.timing, TIMING_RECOVERY_TINT)
+	# A boss on a ramp (Throk's Bloodrage) turns redder with every step; a corpse a boss raised walks as a ghost.
+	if f.boss_ramp > 0 and f.status != FighterState.Status.KO:
+		tint = tint.lerp(RAMP_COLOR, minf(RAMP_TINT_MAX, RAMP_TINT_STEP * f.boss_ramp))
+	if f.raised and f.status != FighterState.Status.KO:
+		tint = tint.lerp(GHOST_COLOR, GHOST_TINT)
+		tint.a *= GHOST_ALPHA + 0.1 * sin(sim.tick * 0.08 + i)
 	tint.a *= fade
+	var slab := f.buff != null and f.buff.id == GATE_BUFF and f.status != FighterState.Status.KO
+	var slab_front := Facing.VECTORS[f.facing].y >= 0
+	if slab and not slab_front:
+		_draw_gate_slab(f)
 	if not _drawn_by_scene(f):
 		_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	if slab and slab_front:
+		_draw_gate_slab(f)
 	if f.status != FighterState.Status.KO:
 		_draw_barrier_shell(i, f, feet)
 	if f.is_bones():
@@ -1759,6 +1783,31 @@ func _draw_bursts() -> void:
 				bu.colors, alpha, k)
 
 
+## The slab of a gate Dukar holds before him (Siege Gate): iron-bound planks standing across his facing.
+func _draw_gate_slab(f: FighterState) -> void:
+	var dir := Vector2(Facing.VECTORS[f.facing]) / float(Facing.SCALE)
+	var size := float(f.stats.size_percent()) / 100.0
+	var at := _ground(to_screen(f.pos), dir * GATE_REACH * size)
+	# Held a little askew, so the wide face shows whichever way he charges.
+	var half := _ground(Vector2.ZERO, Vector2(-dir.y, dir.x).rotated(GATE_SKEW) * GATE_SLAB.x * size)
+	var deep := _ground(Vector2.ZERO, dir.rotated(GATE_SKEW) * GATE_THICK * size)
+	var up := Vector2(0.0, -GATE_SLAB.y * size)
+	var wood := STYLE.wood
+	# The two standing faces a camera can see (the wide one and an end), then the top.
+	var end := half if half.x * deep.y - half.y * deep.x < 0.0 else -half
+	for face: Array in [[at - half, at + half, wood], [at + end - deep, at + end + deep, wood.darkened(0.25)]]:
+		var a: Vector2 = face[0]
+		var b: Vector2 = face[1]
+		draw_colored_polygon(PackedVector2Array([a, b, b + up, a + up]), face[2])
+		draw_polyline(PackedVector2Array([a, b, b + up, a + up, a]), STYLE.ink, 3.0)
+		for k in 3:
+			var band := up * (0.2 + 0.3 * k)
+			draw_line(a + band, b + band, STYLE.ink, 4.0 * size)
+	var top := PackedVector2Array([at - half - deep + up, at + half - deep + up, at + half + deep + up, at - half + deep + up])
+	draw_colored_polygon(top, wood.lightened(0.15))
+	draw_polyline(PackedVector2Array([top[0], top[1], top[2], top[3], top[0]]), STYLE.ink, 3.0)
+
+
 ## The floor marks of the boss reworks, all read from the sim: a red ring and a mark under the fighter a boss hunts
 ## (Throk), the heat building round an armor that glows (Azrakul), and the slabs of ice a troll raised (Frostgrim).
 func _draw_boss_rework_floor() -> void:
@@ -1784,6 +1833,12 @@ func _draw_boss_rework_floor() -> void:
 			draw_set_transform(glow, 0.0, Vector2(1.0, Y_SCALE))
 			_floor_wash(radius, Color(1.0, 0.35 + 0.3 * share, 0.1, 0.12 + 0.3 * share))
 			_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(1.0, 0.5, 0.15, 0.3 + 0.6 * share), 2.0 + 3.0 * share)
+			draw_set_transform(Vector2.ZERO)
+		if f.raised:
+			var wisp := to_screen(f.pos)
+			draw_set_transform(wisp, 0.0, Vector2(1.0, Y_SCALE))
+			_floor_wash(34.0, Color(GHOST_COLOR, 0.22 + 0.08 * sin(sim.tick * 0.1)))
+			_arc(Vector2.ZERO, 30.0, 0.0, TAU, 20, Color(GHOST_COLOR, 0.7), 2.0)
 			draw_set_transform(Vector2.ZERO)
 	if not scene_hides.is_valid():
 		_draw_clutch_helpers()

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/warchief/hurled_axe_projectile.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hurl_the_axe"
+display_name = "Hurl the Axe"
+description = "Throws the greataxe the length of the room. It turns in the air and comes back to his hand: mind your back."
+kind = 0
+startup = 56
+active = 4
+recovery = 64
+damage = 58
+hitstun = 38
+blockstun = 16
+poise = 2
+hitstop = 14
+is_special = true
+mana_cost = 0
+min_boss_phase = 3
+telegraphed = true
+projectile = ExtResource("2_r")

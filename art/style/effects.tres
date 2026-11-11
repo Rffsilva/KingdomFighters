@@ -5,6 +5,12 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"hurl_the_axe": &"slash",
+&"raise_the_fallen": &"arcane",
+&"ghost_walk": &"arcane",
+&"raise_totems_again": &"arcane",
+&"gate_charge": &"blunt",
+&"siege_gate": &"blunt",
 &"molten_vent": &"fire",
 &"lava_tiles": &"fire",
 &"submerge": &"nature",
@@ -741,6 +747,7 @@ elements = {
 &"toll_skill": &"blunt"
 }
 projectile_shapes = {
+&"hurl_the_axe": &"axe",
 &"lava_tiles": &"flames",
 &"spore_puff": &"boulder",
 &"rock_hurl": &"boulder",

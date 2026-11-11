@@ -131,3 +131,9 @@ func uses_all_attacks() -> bool:
 @export var wall_length_px := 260
 @export var wall_thick_px := 36
 @export var wall_max := 3
+
+## The ramp: for every `ramp_step_percent` of its Health the boss has lost, its hits deal `ramp_damage_percent`
+## more and its ring moves (ActionData.area_radius) reach `ramp_area_percent` further. Throk's Bloodrage.
+@export var ramp_step_percent := 10
+@export var ramp_damage_percent := 0
+@export var ramp_area_percent := 0

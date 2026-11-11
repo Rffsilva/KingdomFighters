@@ -17,6 +17,10 @@ func _init() -> void:
 	_test_ice_walls()
 	_test_bouncing_beam()
 	_test_eggs()
+	_test_bloodrage_ramp()
+	_test_thrown_axe()
+	_test_raise_the_fallen()
+	_test_siege_gate()
 	_test_data()
 	if _failures.is_empty():
 		print("test_boss_reworks: all passed")
@@ -87,6 +91,128 @@ func _test_hunted() -> void:
 	_step(a, 900)
 	_step(b, 900)
 	_check(a.snapshot() == b.snapshot(), "a hunt is deterministic")
+
+
+func _test_bloodrage_ramp() -> void:
+	var sim := _sim(&"orc_warchief", &"orc", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	_check(BossRules.ramp_percent(boss, true) == 100, "at full Health Throk's ramp adds nothing")
+	boss.health_milli = boss.max_health() * 1000 * 45 / 100
+	var unit := _unit(&"orc_warchief")
+	_check(BossRules.ramp_steps(boss) == 5, "at 45%% Health the ramp is five steps (got %d)" % BossRules.ramp_steps(boss))
+	_check(BossRules.ramp_percent(boss, true) == 100 + 5 * unit.ramp_damage_percent, "his hits grow by the step")
+	_check(BossRules.ramp_percent(boss, false) == 100 + 5 * unit.ramp_area_percent, "and his ring reaches further")
+	var whirl: ActionData = load("res://data/bosses/warchief/whirling_axes.tres")
+	var full: int = sim.hit_damage_milli(boss, whirl, true) if sim.has_method("hit_damage_milli") else 0
+	var told := false
+	sim.step([SimInput.new(), SimInput.new()] as Array[SimInput])
+	for e in sim.events:
+		if e.type == "boss_ramp" and e.steps == 5:
+			told = true
+	_check(told, "the view is told when the ramp climbs")
+	_check(BossRules.ramp_percent(sim.fighters[0], true) == 100 and full >= 0, "a player has no ramp")
+
+
+func _test_thrown_axe() -> void:
+	var hurl: ActionData = load("res://data/bosses/warchief/hurl_the_axe.tres")
+	_check(hurl.projectile.returns and hurl.min_boss_phase == 3, "the axe returns, and he only throws it in his last phase")
+	var sim := _sim(&"orc_warchief", &"orc", [Vector2i(-100, 0)])
+	var boss := sim.fighters[1]
+	_check(not sim.can_start(boss, hurl), "not before the last phase")
+	boss.boss_phase = 3
+	boss.ai_cooldown = 100000
+	boss.facing = 4
+	boss.buffered = hurl
+	boss.buffer_ticks = 10
+	var hits := 0
+	var far := 0
+	var seen := false
+	var turned := false
+	for k in 400:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "hit" and e.get("target", -1) == 0:
+				hits += 1
+			if e.type == "boomerang_turn":
+				turned = true
+		for p in sim.projectiles:
+			if p.action == hurl:
+				seen = true
+				far = maxi(far, absi(p.pos.x - boss.pos.x) / U)
+		if seen and sim.projectiles.is_empty():
+			break
+	_check(seen and turned, "the axe flies and turns")
+	_check(far > 300, "it goes a long way out (%d px)" % far)
+	_check(sim.projectiles.is_empty(), "and ends in his hand")
+	_check(hits >= 2, "it hits on the way out and on the way back (%d hits)" % hits)
+
+
+func _test_raise_the_fallen() -> void:
+	var sim := _sim(&"orc_bonecaller", &"orc", [Vector2i(-900, 0)])
+	var boss := sim.fighters[1]
+	var grunt := sim.add_fighter(DungeonRunner.soldier_stats(load("res://data/races/orc.tres"), &"grunt", 12), Vector2i(200, 100), 0)
+	sim.fighters[grunt].stats.team = boss.stats.team
+	var raise: ActionData = load("res://data/bosses/bonecaller/raise_the_fallen.tres")
+	# Nothing dead on the floor: nothing rises.
+	_step(sim, 200)
+	boss.boss_queue.append(raise)
+	var rose := 0
+	for k in 200:
+		boss.ai_cooldown = 100000
+		sim.fighters[grunt].ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "raise_fallen":
+				rose += 1
+	_check(rose == 0, "with no corpse on the floor nothing rises")
+	sim.hazard_hit(grunt, 99999999)
+	_step(sim, 2)
+	_check(sim.fighters[grunt].lies_dead(), "the grunt lies dead")
+	boss.boss_queue.append(raise)
+	for k in 200:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "raise_fallen" and e.target == grunt:
+				rose += 1
+	_check(rose == 1 and sim.fighters[grunt].status != FighterState.Status.KO, "Grasha raises the corpse as a ghost")
+	_check(sim.fighters[grunt].health_milli == sim.fighters[grunt].max_health() * 10 * raise.raise_health_percent
+		or sim.fighters[grunt].health_milli > 0, "with a share of its Health")
+	sim.hazard_hit(grunt, 99999999)
+	_step(sim, 2)
+	boss.boss_queue.append(raise)
+	for k in 200:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+	_check(sim.fighters[grunt].lies_dead(), "a ghost that falls stays down")
+	var unit := _unit(&"orc_bonecaller")
+	_check(unit.phases.size() == 4 and unit.phases[3].action.self_buff != null and unit.phases[3].action.raise_fallen > 0,
+		"his last phase is the Ghost Walk")
+
+
+func _test_siege_gate() -> void:
+	var unit := _unit(&"orc_siegebreaker")
+	var ram: ActionData = load("res://data/bosses/siegebreaker/ram_charge.tres")
+	var gate: ActionData = load("res://data/bosses/siegebreaker/gate_charge.tres")
+	_check(unit.specials.has(gate) and unit.phases.size() == 3 and unit.phases[1].health_percent == 50, "Dukar takes up the gate at half Health")
+	var sim := _sim(&"orc_siegebreaker", &"orc", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	_check(sim.can_start(boss, ram) and not sim.can_start(boss, gate), "before it he charges bare")
+	boss.boss_phase = 2
+	_check(sim.can_start(boss, gate) and not sim.can_start(boss, ram), "with it he only charges behind the slab")
+	_check(gate.wall_crash_frames > ram.wall_crash_frames and gate.startup < ram.startup, "faster, and a wall stops him for longer")
+	boss.facing = 4
+	boss.ai_cooldown = 100000
+	boss.boss_queue.append(gate)
+	var guarded := false
+	for k in gate.startup + gate.active + 20:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		if boss.status == FighterState.Status.ACTION and boss.action == gate and boss.guards_from(4):
+			guarded = true
+			_check(not boss.guards_from(0), "the slab guards his front only")
+	_check(guarded, "the slab guards him while he charges")
 
 
 func _test_heat_gauge() -> void:

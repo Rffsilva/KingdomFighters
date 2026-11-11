@@ -86,6 +86,15 @@ def warchief():
         startup=70, active=8, recovery=26, damage=64, hitstun=44, blockstun=18, poise="heavy", hitstop=16,
         reach=52, half_width=70, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
         next_action=moon2, **TELEGRAPH)
+    # The thrown axe (boss-uniques.md, 33%): after the Blood Roar he hurls the greataxe; it turns at the end of its
+    # flight and comes back to his hand, hitting again on the way.
+    axe_flight = projectile(d + "hurled_axe_projectile.tres", speed=340, lifetime=150, radius=40, spawn_distance=70,
+                            max_hits=3, hit_interval=20, pierce=True, returns=True)
+    hurl = action(
+        d + "hurl_the_axe.tres", "hurl_the_axe", "Hurl the Axe",
+        "Throws the greataxe the length of the room. It turns in the air and comes back to his hand: mind your back.",
+        startup=56, active=4, recovery=64, damage=58, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+        is_special=True, mana_cost=0, projectile=axe_flight, min_boss_phase=3, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=64, light_weight=30, medium_weight=30, heavy_weight=20,
                  special_weight=25, attack_cooldown_min=70, attack_cooldown_max=130)
     gear = {
@@ -101,7 +110,8 @@ def warchief():
          2, health_percent=900, damage_percent=100, speed_percent=75, size_percent=170, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=axe, specials=[whirl, leap, cry], ai=profile, phases=phases, hunts=True, hunt_seconds=12)
+         gear=gear, weapon=axe, specials=[whirl, leap, cry, hurl], ai=profile, phases=phases, hunts=True, hunt_seconds=12,
+         ramp_step_percent=10, ramp_damage_percent=4, ramp_area_percent=3)
     look("warchief_light", "halberd_thrust", "slash")
     look("warchief_medium", "axe_cleave", "slash")
     look("warchief_heavy", "hammer_crush", "slash")
@@ -111,6 +121,7 @@ def warchief():
     for k in ("blood_moon", "blood_moon_2", "blood_moon_3"):
         look(k, "axe_cleave", "slash")
     look("blood_roar", "roar", "blunt")
+    look("hurl_the_axe", "throw", "slash", projectile_shape="axe")
 
 
 # --- Mogrash, the Mountain Troll -----------------------------------------------------------
@@ -442,11 +453,30 @@ def bonecaller():
                     "Drives bone pillars into the ground. While they stand they shield him: break them first.",
                     startup=70, active=6, recovery=46, no_hitbox=True, is_special=True, mana_cost=0,
                     summon_unit="spirit_totem", summon_count=3, **TELEGRAPH)
+    # The fallen (boss-uniques.md): only corpses on the floor rise, as ghosts, once each. At 50% he raises them where
+    # they lie; at 33% he walks as a fast ghost for 8 s, raises every corpse and plants new totems.
+    raise_dead = action(d + "raise_the_fallen.tres", "raise_the_fallen", "Raise the Fallen",
+                        "Calls the dead on the floor back up as ghosts. Only what lies there can rise.",
+                        startup=66, active=6, recovery=44, no_hitbox=True, is_special=True, mana_cost=0,
+                        raise_fallen=3, raise_health_percent=50, **TELEGRAPH)
+    ghost = buff(d + "ghost_walk_buff.tres", "ghost_walk", "Ghost Walk", duration=480, move_speed_percent=170,
+                 action_speed_percent=115)
+    totems_again = action(d + "raise_totems_again.tres", "raise_totems_again", "Raise Totems", "",
+                          startup=40, active=6, recovery=36, no_hitbox=True, is_special=True, mana_cost=0,
+                          summon_unit="spirit_totem", summon_count=3, **TELEGRAPH)
+    ghost_walk = action(d + "ghost_walk.tres", "ghost_walk", "Ghost Walk",
+                        "Steps out of his body: a fast ghost for a few seconds, and every corpse in the room rises.",
+                        startup=58, active=6, recovery=30, no_hitbox=True, is_special=True, mana_cost=0,
+                        self_buff=ghost, raise_fallen=6, raise_health_percent=40, next_action=totems_again, **TELEGRAPH)
+    look("raise_the_fallen", "roar", "arcane")
+    look("ghost_walk", "roar", "arcane")
+    look("raise_totems_again", "roar", "arcane")
     look("raise_totems", "roar", "arcane")
     look("totem_bolt", "throw", "arcane", projectile_shape="orb")
     profile = ai(d + "ai.tres", spacing=140, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
-    phases = [phase(d + "phase_0.tres", 100, totems), phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_0.tres", 100, totems), phase(d + "phase_1.tres", 66, call),
+              phase(d + "phase_3.tres", 50, raise_dead), phase(d + "phase_2.tres", 33, ghost_walk)]
     finish("orc_bonecaller", "Grasha the Bonecaller",
            "A shaman of the horde, hung with skulls and wrapped in purple ghost-light. He keeps his distance with a "
            "bone spear and throws volleys of bone, and the dead answer when he calls.",
@@ -469,7 +499,22 @@ def siegebreaker():
                     "Lowers his shoulder and charges the length of the room, knocking down whatever is in the way.",
                     startup=58, active=16, recovery=72, damage=66, hitstun=42, blockstun=16, poise="heavy", hitstop=16,
                     reach=50, half_width=58, push_distance=90, push_frames=10, is_special=True, mana_cost=0,
-                    move_distance=420, move_start=58, move_frames=16, wall_crash_frames=180, **TELEGRAPH)
+                    move_distance=420, move_start=58, move_frames=16, wall_crash_frames=180, max_boss_phase=1, **TELEGRAPH)
+    # Siege Gate (boss-uniques.md, 50%): he tears a slab of a gate loose and carries it as a shield. The charge
+    # behind it is faster and guards his front, and a wall stops him for longer (4 s).
+    gate_buff = buff(d + "siege_gate_buff.tres", "siege_gate", "Siege Gate", duration=36000, move_speed_percent=112)
+    gate = action(d + "siege_gate.tres", "siege_gate", "Siege Gate",
+                  "Tears a slab of the gate loose and holds it before him: hits from the front barely reach him "
+                  "while he charges.",
+                  startup=70, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0, self_buff=gate_buff,
+                  **TELEGRAPH)
+    gate_charge = action(d + "gate_charge.tres", "gate_charge", "Gate Charge",
+                         "Charges behind the slab of the gate, faster than before. Get out of the lane: if he meets a "
+                         "wall he is down for longer.",
+                         startup=44, active=18, recovery=72, damage=72, hitstun=42, blockstun=16, poise="heavy",
+                         hitstop=16, reach=54, half_width=66, push_distance=100, push_frames=10, is_special=True,
+                         mana_cost=0, move_distance=470, move_start=44, move_frames=18, wall_crash_frames=240,
+                         guard_cut_percent=70, block_arc=1, min_boss_phase=2, **TELEGRAPH)
     breach = action(d + "breaching_slam.tres", "breaching_slam", "Breaching Slam",
                     "Brings the hammer down like a battering ram: the floor cracks in a wide ring.",
                     startup=68, active=6, recovery=58, damage=68, hitstun=42, blockstun=16, poise="super", hitstop=16,
@@ -481,17 +526,19 @@ def siegebreaker():
                              "break_the_line", "blunt", 3, 4)
     profile = ai(d + "ai.tres", spacing=64, light_weight=25, medium_weight=30, heavy_weight=25,
                  special_weight=25, attack_cooldown_min=80, attack_cooldown_max=140)
-    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_3.tres", 50, gate), phase(d + "phase_2.tres", 33, last)]
     finish("orc_siegebreaker", "Dukar Ironjaw the Siege Breaker",
            "An orc in steel plate with an iron jaw, who broke the gates of a hundred keeps. His hammer is a ram, "
            "and he charges with it.",
            d, {"helm": ("siegebreaker_helm", "Iron Jaw Helm", 0, 9, 9), "gloves": ("siegebreaker_gauntlets", "Ram Gauntlets", 1, 6, 6),
                "chest": ("siegebreaker_harness", "Siege Harness", 2, 16, 22), "pants": ("siegebreaker_greaves", "Breaker's Greaves", 3, 9, 11)},
-           w, [charge, breach, call], profile, phases, 1000, 68, 175)
+           w, [charge, breach, call, gate_charge], profile, phases, 1000, 68, 175)
     look("siegebreaker_light", "maul_shove", "blunt")
     look("siegebreaker_medium", "maul_sweep", "blunt")
     look("siegebreaker_heavy", "maul_smash", "blunt")
     look("ram_charge", "dash", "blunt")
+    look("gate_charge", "dash", "blunt")
+    look("siege_gate", "roar", "blunt")
     look("breaching_slam", "slam", "blunt", area_shape="quake")
 
 
