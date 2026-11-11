@@ -39,3 +39,6 @@ var auto_flags := 0
 ## The Open World's Quartermaster asked for this tick (a restock for the party's coins): in the input so a party's
 ## games all restock at the same tick.
 var restock := false
+## A Battles leader's order for their battalion this tick (BattleConfig.ORDER_*: 0 keeps the last one, 1 Push, 2 Hold,
+## 3 Fall back to me). It travels in the input like `auto_flags`, so a party's games all give the order at the same tick.
+var order := 0

@@ -20,6 +20,12 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	if f.ai_cooldown > 0 and f.hitstop_ticks == 0:
 		f.ai_cooldown -= 1
 
+	# Battles: a goal to walk to (a lane, a hold line, the leader), or a tombstone to break.
+	if f.ai_goal_on and f.status == FighterState.Status.FREE:
+		var pulled := _goal_input(sim, f)
+		if pulled != null:
+			return pulled
+
 	var target_index := sim.nearest_opponent(i)
 	# Hit from outside its aggro range (a bow, a spell): go after the attacker.
 	var by := f.provoked_by
@@ -28,6 +34,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		target_index = by
 	if target_index == -1:
 		f.ai_mode = Mode.IDLE
+		_walk_to_goal(f, input)
 		return input
 	var t := sim.fighters[target_index]
 	var d := t.pos - f.pos
@@ -36,6 +43,7 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 	var gap := sim.gap_px(f, t)
 	if gap > p.aggro_range and f.provoked_by < 0:
 		f.ai_mode = Mode.IDLE
+		_walk_to_goal(f, input)
 		return input
 	var w := sim.weapon_of(f)
 
@@ -203,6 +211,49 @@ static func think(sim: CombatSim, i: int) -> SimInput:
 		sim.note_slot_holder(f)
 		_start_attack(sim, f, input, a, toward)
 	return input
+
+
+## Battles: how far (px) fighter `f` is from its goal.
+static func goal_gap_px(f: FighterState) -> int:
+	var d := f.ai_goal - f.pos
+	return CombatSim.isqrt(d.x * d.x + d.y * d.y) / CombatSim.UNITS_PER_PX
+
+
+## Battles: with nobody to fight, walk toward the goal until close to it (`FighterState.ai_goal_radius`).
+static func _walk_to_goal(f: FighterState, input: SimInput) -> void:
+	if f.ai_goal_on and goal_gap_px(f) > f.ai_goal_radius:
+		var d := f.ai_goal - f.pos
+		input.move_dir = Facing.from_offset(d.x, d.y)
+		f.ai_mode = Mode.APPROACH
+
+
+## Battles: an input that overrides the usual thinking while a free fighter has a goal: break a tombstone it was
+## sent to (walk to it, then press the light attack), or come back to the goal when further from it than its leash.
+## Null when the usual thinking goes on.
+static func _goal_input(sim: CombatSim, f: FighterState) -> SimInput:
+	var input := SimInput.new()
+	if f.ai_rescue >= 0 and f.ai_rescue < sim.fighters.size() and sim.fighters[f.ai_rescue].is_tombstone():
+		var t := sim.fighters[f.ai_rescue]
+		var d := t.pos - f.pos
+		var toward := Facing.from_offset(d.x, d.y)
+		var w := sim.weapon_of(f)
+		f.ai_mode = Mode.APPROACH
+		if w.light_attack != null and sim.gap_px(f, t) <= reach_of(w.light_attack, f.stats.radius(), f.stats.size_percent(), _tip(f)) - f.stats.ai.reach_margin:
+			if f.ai_cooldown == 0 and _affordable(sim, f, w.light_attack):
+				f.ai_mode = Mode.ATTACK
+				_start_attack(sim, f, input, w.light_attack, toward)
+			else:
+				input.move_dir = Facing.NONE
+				input.aim_dir = toward
+		else:
+			input.move_dir = toward
+		return input
+	if f.ai_goal_leash >= 0 and goal_gap_px(f) > f.ai_goal_leash:
+		var d := f.ai_goal - f.pos
+		f.ai_mode = Mode.APPROACH
+		input.move_dir = Facing.from_offset(d.x, d.y)
+		return input
+	return null
 
 
 ## Whether `p.max_attackers` teammates of `f` are already attacking `t`: in an
