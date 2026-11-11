@@ -23,7 +23,7 @@ FACE = 7.5
 # --- Gems ---
 
 # Each kind: (stone color, shape: "lozenge" for weapon gems, "round" for armor gems).
-GEM_COLORS = {
+ATTRIBUTE_COLORS = {
     "lifesteal": "#c42f3a", "poise": "#8d94a4", "swiftness": "#e1b02e", "concussion": "#dc7226",
     "thrift": "#5aa65c", "surge": "#e6d23c", "fleetshot": "#46a9dc", "focus": "#7d58d6",
     "reserve": "#d24aa4", "lingering": "#34ab8c",
@@ -40,7 +40,7 @@ GEM_COLORS = {
     "steadfast": "#a89868", "stoic": "#98a0b0", "medic": "#e8506a",
 }
 # How big each size is, against the biggest.
-GEM_SCALES = (0.6, 0.8, 1.0)
+ATTRIBUTE_SCALES = (0.6, 0.8, 1.0)
 
 
 def stone(color, weapon):
@@ -309,7 +309,7 @@ def s_medic():
 
 
 SYMBOLS = {name[2:]: fn for name, fn in globals().items()
-           if name.startswith("s_") and name[2:] in GEM_COLORS}
+           if name.startswith("s_") and name[2:] in ATTRIBUTE_COLORS}
 
 
 def gem(kind, weapon, size):
@@ -317,8 +317,8 @@ def gem(kind, weapon, size):
     symbol = SYMBOLS[kind]()
     if weapon:
         symbol = symbol.scale(0.78, 1.0, 0.78)
-    m = stone(GEM_COLORS[kind], weapon) + on_face(symbol)
-    return m.scale(GEM_SCALES[size])
+    m = stone(ATTRIBUTE_COLORS[kind], weapon) + on_face(symbol)
+    return m.scale(ATTRIBUTE_SCALES[size])
 
 
 # --- Jewels ---

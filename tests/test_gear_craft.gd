@@ -3,7 +3,7 @@ extends SceneTree
 ## Attributes). Run with:
 ##   godot --headless --path . --script res://tests/test_gear_craft.gd
 
-const TABLE: GemTable = preload("res://data/gems/gem_table.tres")
+const TABLE: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const UP := ChestLoot.Jewel.UPGRADE
 const SHUF := ChestLoot.Jewel.SHUFFLE
@@ -24,7 +24,7 @@ func _init() -> void:
 	chest.jewels[UP] = 3
 	chest.jewels[SHUF] = 2
 	_check(craft.upgrade(piece, 1) == GearCraft.Result.OK and piece.rarity == 1 and piece.gems.size() == 1, "Upgrade: Normal to Uncommon with 1 attribute")
-	_check(TABLE.gem_of(piece.gems[0]).face == GemData.Face.WEAPON, "a weapon rolls a weapon attribute")
+	_check(TABLE.attribute_of(piece.gems[0]).face == AttributeData.Face.WEAPON, "a weapon rolls a weapon attribute")
 	_check(craft.upgrade(piece, 2) == GearCraft.Result.OK and piece.rarity == 2 and piece.gems.size() == 2, "Upgrade: Uncommon to Rare with 2")
 	_check(TABLE.kind_of(piece.gems[0]) != TABLE.kind_of(piece.gems[1]), "never the same kind twice")
 	_check(craft.can_upgrade(piece) == GearCraft.Result.MAXED and craft.upgrade(piece, 3) == GearCraft.Result.MAXED, "a Rare piece can't take it")
@@ -45,7 +45,7 @@ func _init() -> void:
 	chest.jewels[UP] = 2
 	craft.upgrade(a, 99)
 	craft.upgrade(b, 99)
-	_check(a.gems == b.gems and TABLE.gem_of(a.gems[0]).face == GemData.Face.ARMOR, "armor rolls armor attributes, the seed decides")
+	_check(a.gems == b.gems and TABLE.attribute_of(a.gems[0]).face == AttributeData.Face.ARMOR, "armor rolls armor attributes, the seed decides")
 	# An owned copy works the same.
 	var mine: WeaponData = GearInstance.own(HAMMER)
 	chest.jewels[UP] = 1

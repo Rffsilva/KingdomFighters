@@ -15,7 +15,7 @@ signal gear_changed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
-const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
+const ATTRIBUTES: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const PANEL_SIZE := Vector2(1200, 690)
@@ -338,7 +338,7 @@ func piece_title(piece) -> String:
 func slot_text(piece) -> String:
 	var parts := PackedStringArray()
 	for code in piece.gems:
-		parts.append(GEMS.name_of(code))
+		parts.append(ATTRIBUTES.name_of(code))
 	return " | ".join(parts) if not parts.is_empty() else "No attributes"
 
 
@@ -526,7 +526,7 @@ func _piece_header(piece, extra: String, icon_size := 96, with_damage := true) -
 	row.add_child(text)
 	_small(text, piece_title(piece))
 	for code in piece.gems:
-		_small(text, GEMS.text_of(code))
+		_small(text, ATTRIBUTES.text_of(code))
 	_small(text, extra)
 	if with_damage and piece is WeaponData:
 		_small(text, damage_text(piece))

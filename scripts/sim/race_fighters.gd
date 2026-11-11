@@ -56,8 +56,8 @@ static func rarity_at(level: int) -> int:
 	return RaceFighterRules.reached(RULES.rarity_levels, level)
 
 
-static func gem_size_at(level: int) -> int:
-	return RaceFighterRules.reached(RULES.gem_size_levels, level)
+static func attribute_size_at(level: int) -> int:
+	return RaceFighterRules.reached(RULES.attribute_size_levels, level)
 
 
 ## The upgrade level (+0 to +12) of its gear at `level`.
@@ -120,18 +120,18 @@ static func _wear(f: RaceFighterData, s: FighterStats) -> void:
 	var tier := tier_at(s.level)
 	var rarity := rarity_at(s.level)
 	var gear_level := gear_level_at(s.level)
-	var size := gem_size_at(s.level)
+	var size := attribute_size_at(s.level)
 	var main := _weapon(entry, f.main_family, tier)
 	var off := _weapon(entry, f.off_family, tier) if f.off_family != &"" else null
 	if main:
-		s.weapon = GearInstance.make(main, rarity, _gems(f.weapon_gems, rarity, size), gear_level)
+		s.weapon = GearInstance.make(main, rarity, _gems(f.weapon_attributes, rarity, size), gear_level)
 	if main and main.two_handed:
 		off = null
 	s.off_hand = GearInstance.make(off, 0, [], gear_level) if off else null
 	var pieces: Array = []
 	for slot in 4:
 		var piece := _armor(entry, tier, slot)
-		pieces.append(GearInstance.make(piece, rarity, _gems(f.armor_gems, rarity, size), gear_level) if piece else null)
+		pieces.append(GearInstance.make(piece, rarity, _gems(f.armor_attributes, rarity, size), gear_level) if piece else null)
 	var fitted := CharacterSheet.fit_armor(pieces, stat_rules().carry_capacity(s))
 	for slot in 4:
 		s.set(ARMOR_KEYS[slot], fitted[slot])
@@ -166,7 +166,7 @@ static func _gems(ids: Array[StringName], rarity: int, size: int) -> Array[int]:
 	var out: Array[int] = []
 	if ids.is_empty():
 		return out
-	var table := GearGems.TABLE
+	var table := GearAttributes.TABLE
 	for slot in table.slots(rarity):
 		var id := ids[slot % ids.size()]
 		for kind in table.gems.size():

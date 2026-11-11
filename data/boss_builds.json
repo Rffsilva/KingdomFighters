@@ -462,5 +462,109 @@
    "hunch": 0,
    "stance": "regal"
   }
+ },
+ "fighters": {
+  "_about": "A Race Fighter's build by its id: its archetype's frame (a Barbarian is broad, a Wizard thin and tall) nudged so no two of a race stand alike. View only.",
+  "karzul_oathbreaker": {
+   "width": 1.05,
+   "height": 1.03
+  },
+  "mammon_ledgerhorn": {
+   "width": 0.93,
+   "height": 1.06
+  },
+  "vex_silkblade": {
+   "width": 0.92,
+   "height": 0.98
+  },
+  "zelthara_cindermind": {
+   "width": 0.89,
+   "height": 1.06
+  },
+  "drakkon_scalewarden": {
+   "width": 1.13,
+   "height": 1.04
+  },
+  "ilvane_frostbrand": {
+   "width": 0.92,
+   "height": 1.05
+  },
+  "sunjael_dawnscale": {
+   "width": 0.99,
+   "height": 1.01
+  },
+  "syrah_windtalon": {
+   "width": 0.96,
+   "height": 1.05
+  },
+  "brindle_longshot": {
+   "width": 0.93,
+   "height": 1.06
+  },
+  "grubnok_pitbrawler": {
+   "width": 1.08,
+   "height": 0.98
+  },
+  "mizzle_sparkfinger": {
+   "width": 0.91,
+   "height": 1.06
+  },
+  "nix_knifewhisper": {
+   "width": 0.87,
+   "height": 0.98
+  },
+  "dagmar_redsand": {
+   "width": 1.12,
+   "height": 1.01
+  },
+  "gorlag_barkspeaker": {
+   "width": 1.03,
+   "height": 1.0
+  },
+  "rukka_skullsplitter": {
+   "width": 1.14,
+   "height": 1.0
+  },
+  "taz_ironfist": {
+   "width": 0.95,
+   "height": 1.02
+  },
+  "archivist_ossian": {
+   "width": 0.94,
+   "height": 1.06
+  },
+  "sir_vael_hollowheart": {
+   "width": 1.1,
+   "height": 1.02
+  },
+  "sister_mourn": {
+   "width": 1.0,
+   "height": 1.05
+  },
+  "wen_dusthand": {
+   "width": 0.94,
+   "height": 1.02
+  },
+  "boulderhand_tuk": {
+   "width": 1.14,
+   "height": 1.01
+  },
+  "brom_ridgehunter": {
+   "width": 0.93,
+   "height": 1.05
+  },
+  "mossmother_gurl": {
+   "width": 1.01,
+   "height": 0.98
+  },
+  "old_knobb": {
+   "width": 0.96,
+   "height": 1.09
+  }
+ },
+ "mini_boss": {
+  "_about": "A dungeon's mini-boss (a soldier guarding a side room's gold) stands taller and broader than its rank. View only.",
+  "width": 1.1,
+  "height": 1.12
  }
 }

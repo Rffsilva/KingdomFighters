@@ -441,7 +441,7 @@ func max_barrier(rules: StatRules = null) -> int:
 	var total := 0
 	for piece in active_armor():
 		total += piece.scaled_hundredths(piece.barrier, self, rules)
-	return (total + 50) / 100 + armor_gem(GemData.Effect.ADD_BARRIER)
+	return (total + 50) / 100 + armor_attribute(AttributeData.Effect.ADD_BARRIER)
 
 
 ## Delayed damage percent from the armor worn (Duelist and its hybrids).
@@ -455,7 +455,7 @@ func glancing_percent(rules: StatRules = null) -> int:
 ## Flat max Health the worn armor's gems add (Add Health). No armor piece gives
 ## flat Health since 2026-10-31; see `armor_health_percent`.
 func armor_health(_rules: StatRules = null) -> int:
-	return armor_gem(GemData.Effect.ADD_HEALTH)
+	return armor_attribute(AttributeData.Effect.ADD_HEALTH)
 
 
 ## Percent Health the armor worn gives (Vestments and its hybrids): max Health
@@ -479,29 +479,29 @@ func health_regen_milli(rules: StatRules = null) -> int:
 # --- Gems (docs/design/equipment-and-loot.md, Gems and Crafting) ---
 
 ## What the armor worn adds up to for armor gem `effect`.
-func armor_gem(effect: int) -> int:
+func armor_attribute(effect: int) -> int:
 	var total := 0
 	for piece in armor():
-		total += GearGems.sum(piece, effect)
+		total += GearAttributes.sum(piece, effect)
 	return total
 
 
 ## What weapon gem `effect` adds up to in `w` (an attacking weapon's gems).
-func weapon_gem(w: WeaponData, effect: int) -> int:
-	return GearGems.sum(w, effect)
+func weapon_attribute(w: WeaponData, effect: int) -> int:
+	return GearAttributes.sum(w, effect)
 
 
 ## What weapon gem `effect` adds up to over the weapons in hand (the Skills
 ## take the gems of both hands).
-func set_gem(effect: int) -> int:
+func worn_attribute(effect: int) -> int:
 	var total := 0
 	for w in held_weapons(null):
-		total += GearGems.sum(w, effect)
+		total += GearAttributes.sum(w, effect)
 	return total
 
 
 ## Whether any weapon carries a gem (a quick way out for the sim).
-func has_weapon_gems() -> bool:
+func has_weapon_attributes() -> bool:
 	for w in [weapon, off_hand]:
 		if w and not w.gems.is_empty():
 			return true

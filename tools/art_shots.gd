@@ -537,6 +537,11 @@ func _lineup() -> void:
 				o = o.equipped_as_soldier()
 			o.ai_attack_interval = 0
 			sim.add_fighter(o, Vector2i(x, 0), int(args.get("facing", "0")))
+			# mini=1: a mini-boss of the same rank stands in front of each Champion and Elite.
+			if args.has("mini") and unit != "grunt":
+				var m: FighterStats = o.duplicate()
+				m.drop_coins = 10
+				sim.add_fighter(m, Vector2i(x, 170), int(args.get("facing", "0")))
 			x += step
 		x += step / 3
 	var view := ArenaView.new()

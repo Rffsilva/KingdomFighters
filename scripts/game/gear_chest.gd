@@ -460,9 +460,9 @@ func _equipped_name(k: int) -> String:
 		if k == 1 and _two_handed_main():
 			return "(two-handed main hand)"
 		var w: WeaponData = sheet.weapons[k]
-		return w.display_name + gem_suffix(w) if w else "Empty"
+		return w.display_name + attribute_suffix(w) if w else "Empty"
 	var piece: ArmorData = sheet.armor[k - HANDS]
-	return piece.display_name + gem_suffix(piece) if piece else "None"
+	return piece.display_name + attribute_suffix(piece) if piece else "None"
 
 
 func _two_handed_main() -> bool:
@@ -733,23 +733,23 @@ func _damage_text(k: int, w: WeaponData) -> String:
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s%s\n%s%s%s" % [w.display_name, gem_suffix(w), Screen._tier_text(w.tier, ""), w.types_text(),
+	return "%s%s\n%s%s%s" % [w.display_name, attribute_suffix(w), Screen._tier_text(w.tier, ""), w.types_text(),
 		", two-handed: takes both hands" if w.two_handed else ", off hand: gives the block" if w.is_off_hand() else ""]
 
 
 static func _armor_text(piece: ArmorData) -> String:
 	if piece == null:
 		return "None"
-	return Screen._armor_text(piece, false) + gem_suffix(piece)
+	return Screen._armor_text(piece, false) + attribute_suffix(piece)
 
 
 ## " [Rare: Small Lifesteal | Medium Poise]" for a piece with attributes.
-static func gem_suffix(item) -> String:
-	if GearGems.slots_of(item) == 0:
+static func attribute_suffix(item) -> String:
+	if GearAttributes.slots_of(item) == 0:
 		return ""
 	var parts := PackedStringArray()
 	for code in item.gems:
-		parts.append(GearGems.TABLE.name_of(code))
+		parts.append(GearAttributes.TABLE.name_of(code))
 	return "  [%s%s%s]" % [["Normal", "Uncommon", "Rare", "Unique"][clampi(item.rarity, 0, 3)],
 		"" if item.gear_level == 0 else ", +%d" % item.gear_level, ": " + " | ".join(parts) if not parts.is_empty() else ""]
 
@@ -900,8 +900,8 @@ func _say(text: String) -> void:
 
 
 func _equipment_info(p: FighterStats) -> String:
-	var gems := GearGems.worn_summary(p)
-	return ("Gems: %s\n" % "   ".join(gems) if not gems.is_empty() else "") + "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Delayed damage %d%%   Health %d" % [
+	var gems := GearAttributes.worn_summary(p)
+	return ("Attributes: %s\n" % "   ".join(gems) if not gems.is_empty() else "") + "Armor weight %d of %d (carry capacity)   Defense %d   Barrier %d   Delayed damage %d%%   Health %d" % [
 		CharacterSheet.armor_weight(sheet.armor), rules.carry_capacity(sheet.fighter_stats()), p.total_defense(rules), p.max_barrier(rules),
 		p.glancing_percent(rules), rules.max_health(p)]
 

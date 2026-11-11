@@ -121,7 +121,7 @@ func _test_the_table_and_the_pieces() -> void:
 	for u in t.uniques:
 		_check(ResourceLoader.exists("res://data/archetypes/%s.tres" % u.archetype), "%s is built for a real archetype" % u.id)
 	_check(t.of_boss(&"nobody") == null, "no unique for a boss without one")
-	_check(GearGems.TABLE.slots(3) == 1, "a Unique has one attribute")
+	_check(GearAttributes.TABLE.slots(3) == 1, "a Unique has one attribute")
 
 
 func _test_drop_chance_grows_with_misses() -> void:
