@@ -1125,7 +1125,9 @@ func _play_sounds(events: Array[Dictionary]) -> void:
 		# A long wind-up (a boss's heavy blow): the music steps back until it lands.
 		if cue.sound in DIP_WINDUPS:
 			SoundPlayer.dip(SoundDirector.WINDUP_LENGTHS[cue.sound] / 60.0)
-		SoundPlayer.sfx(cue.sound, cue.volume * _hearing(cue.pos), cue.pitch)
+		if cue.has("dip"):
+			SoundPlayer.dip(cue.dip)
+		SoundPlayer.sfx(cue.sound, cue.volume * _hearing(cue.pos), cue.pitch, cue.get("delay_ms", 0), cue.get("from_ms", 0))
 
 
 ## Whether a fight is on this step, for the music (SoundPlayer.fighting): a blow landed, was blocked or
