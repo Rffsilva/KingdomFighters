@@ -7,7 +7,9 @@ from the blocks in dark.py):
   bounty_take, bounty_paid, jewel_shuffle, tombstone_fall, tombstone_hit, tombstone_revive
   hit_taken             the thud under a hit on the player you play (the body takes it)
   cue_<mechanic>        a warning a boss's own mechanic gives before it lands (earth, bell, breath,
-                        drum, flame, snuff, gavel, timber, plate)
+                        drum, flame, snuff, gavel, timber, plate), and the Barrowfields' own (BARROW:
+                        the Choir's four songs and its wrong note, Knell's graves, Marrow's plume, the
+                        Cartographer's ink, Morwen's five phases)
   amb_<thing>           one-shots of things already drawn: torch, forge, crow, frog, rat, drip, and a camp's work (stir, dice, drum, chant, fuse, pig, howl, dig) and the other lands (ember, bones, wyrm)
 
 sfx_lib.recipes() adds them. Nothing here is a chip voice; none rises in pitch.
@@ -220,6 +222,200 @@ def cue(kind):
     return dk.level(x, db)
 
 
+# --- The Barrowfields' own cues (2026-11-11, polish round 6) ----------------
+#
+# Each field boss and each of Morwen's phases has a sound of its own, tuned to
+# the land's key (F#: the graveyard's phrygian, Morwen's aeolian) and in the
+# family of its signature, the grave glass (wet glass, two tones beating,
+# swelling out of nothing). Short and dry, no room: a warning stops dead,
+# nothing rings like a bell, no long tolls (Ricardo, 2026-11-11). Voices are
+# throats (formant-weighted harmonics and breath), never oscillators.
+
+F2, G2, A2, C3, D3, F3, G3, A3, C4 = 92.5, 98.0, 110.0, 138.6, 146.8, 185.0, 196.0, 220.0, 277.2   # F# phrygian: F#, G, A, C#, D
+
+# Vowels as (first formant, second formant), Hz.
+VOWEL_A = (700, 1150)
+VOWEL_EE = (300, 2100)
+VOWEL_OO = (320, 780)
+VOWEL_OH = (460, 820)
+VOWEL_UH = (560, 1000)
+
+
+def _sung(f0, f1, sec, vowel, attack=0.02, release=0.08, rasp=0.15, breath=0.25, drive=1.4):
+    """A sung or barked syllable: true harmonics of a falling (never rising)
+    note weighted by two formants, breath on top, a fast attack and a dead
+    stop. The voice of the Hollow Choir and the Queen."""
+    assert f1 <= f0, "harm falls, never rises"
+    tt = dk.t(sec)
+    ph = dk.glide_phase(f0, f1, sec, 1.0)
+    fa, fb = vowel
+    out = 0.0
+    for k in range(1, 30):
+        hz = f0 * k
+        if hz > 3600:
+            break
+        w = np.exp(-((hz - fa) / (fa * 0.35)) ** 2) + 0.6 * np.exp(-((hz - fb) / (fb * 0.25)) ** 2) + 0.5 / k ** 1.5
+        out = out + w * np.sin(k * ph + 0.7 * k)
+    out = out * (1 - rasp) + dk.bp(dk.noise(sec), fa * 0.7, fb * 1.2) * rasp * 2.0
+    out = out + dk.bp(dk.noise(sec), 1200, dk.TOP) * breath * 0.6
+    shape = np.minimum(1.0, tt / max(attack, 1e-4)) * np.minimum(1.0, (sec - tt) / max(release, 1e-4))
+    return dk.sat(out * shape * 0.5, drive)
+
+
+def _glass(f, sec, beat=1.0022, swell=0.25):
+    """The grave glass, cut short: two tones a hair apart swelling out of
+    nothing, true harmonics only (in tune, never a bell)."""
+    tt = dk.t(sec)
+    out = 0.0
+    for k, g in ((1, 1.0), (2, 0.42), (3, 0.2), (4, 0.09)):
+        out = out + g * (np.sin(2 * np.pi * f * k * tt + 0.13 * k) + np.sin(2 * np.pi * f * k * beat * tt + 0.41 * k)) * 0.5
+    rub = dk.bp(dk.noise(sec), 1400, dk.TOP) * 0.04
+    shape = np.minimum(1.0, tt / max(swell, 1e-3)) ** 1.5
+    return dk.lp(out + rub, 2600) * shape
+
+
+def _dead_stop(x, sec=0.015):
+    x = np.asarray(x, float).copy()
+    k = min(len(x), dk.n(sec))
+    x[-k:] *= np.linspace(1, 0, k)
+    return x
+
+
+def _knock(f, sec=0.12, gain=1.0):
+    """A dry knock of wood or bone: a short driven body and a crunch, no ring."""
+    return dk.mix(dk.body(f, f * 0.6, sec, 1.8, tau=sec * 0.25) * gain, (dk.crunch(0.025, 700, 2600, 0.005) * 0.6 * gain, 0, 1))
+
+
+def _bones(count, span, lo=900, hi=2800, gain=0.5, seed_gap=None):
+    """Bones clattering: short band-limited cracks with small bone bodies, spread over `span` seconds."""
+    parts = []
+    for k in range(count):
+        at = span * (k / max(count - 1, 1)) ** 0.8
+        g = gain * (0.55 + 0.45 * float(s._rng.random()))
+        parts.append((dk.mix(dk.crunch(0.02, lo, hi, 0.004), (dk.body(330 + 40 * (k % 4), 230, 0.04, 1.4, tau=0.01) * 0.35, 0, 1)) * g, at, 1))
+    return dk.mix(*parts)
+
+
+BARROW = ["song_melee", "song_ranged", "song_magic", "song_holy", "song_wrong",
+          "grave_open", "grave_stir", "grave_rise", "grave_filled",
+          "plume_arm", "plume_riposte", "ink_light", "ink_burn",
+          "morwen_clock", "morwen_court", "morwen_veil", "morwen_weep", "morwen_crown"]
+
+
+def barrow(kind):
+    """One Barrowfields cue (`cue_<kind>`); see docs/design/audio.md, the
+    Barrowfields' cues, for when each plays."""
+    # --- The Hollow Choir: the song about to be sung names the kind of hit that hurts. Four shapes an ear
+    #     tells apart: two barks (Melee), a hiss and a thin cry (Ranged), a held hum over glass (Magic), an open chord (Holy).
+    if kind == "song_melee":
+        bark = lambda f: dk.mix(_sung(f, f * 0.94, 0.16, VOWEL_A, 0.006, 0.04, rasp=0.3, drive=2.2),
+                                (dk.body(F3, G2 * 1.2, 0.14, dk.DRIVE, tau=0.05) * 1.1, 0, 1), (dk.crunch(0.02, 600, 2200, 0.005) * 0.4, 0, 1))
+        x, db = dk.mix(bark(F2 * 2), (bark(F2 * 2 * 0.94), 0.2, 1)), -13.0
+    elif kind == "song_ranged":
+        hiss = dk.bp(dk.noise(0.12), 1800, dk.TOP) * dk.env_dec(0.12, 0.05, 0.002) * 1.4
+        cry = _sung(C3 * 2, C3 * 2 * 0.94, 0.3, VOWEL_EE, 0.012, 0.05, rasp=0.2, breath=0.35)
+        x, db = dk.mix(hiss, (cry, 0.07, 1), (dk.body(170, 120, 0.06, 1.5, tau=0.015) * 0.4, 0.07, 1)), -14.0
+    elif kind == "song_magic":
+        hum = _sung(A2, A2 * 0.98, 0.5, VOWEL_OO, 0.06, 0.04, rasp=0.08, breath=0.1)
+        glass = _glass(A3, 0.5, beat=1.006, swell=0.3) * 0.5
+        x, db = dk.mix(hum, glass, (dk.rumble(0.4, 160) * 0.25, 0, 1)), -14.0
+    elif kind == "song_holy":
+        sec = 0.48
+        chord = dk.mix(*[(_sung(f, f, sec, VOWEL_OH, 0.03, 0.04, rasp=0.06, breath=0.12) * g, 0, 1)
+                         for f, g in ((F2, 1.0), (C3, 0.8), (F3, 0.55))])
+        x, db = dk.mix(chord, (_knock(120, 0.1, 0.5), 0, 1)), -14.0
+    elif kind == "song_wrong":
+        # Sung back: a sour minor second sliding down, the Choir drinking the hit.
+        sec = 0.4
+        sour = dk.mix(_sung(F3, F3 * 0.94, sec, VOWEL_UH, 0.01, 0.06, rasp=0.25),
+                      (_sung(G3, G3 * 0.94, sec, VOWEL_UH, 0.01, 0.06, rasp=0.25) * 0.8, 0, 1))
+        x, db = dk.mix(sour, (dk.swish(sec, 1400, 300, 0.2, q=0.2) * 0.4, 0, 1)), -15.0
+    # --- Knell: a grave opens, the dead stir under it, a Champion rises; or the party fills it.
+    elif kind == "grave_open":
+        bite = dk.mix(dk.crunch(0.06, 300, 1800, 0.014) * 1.0, (dk.body(220, 140, 0.1, 1.8, tau=0.03) * 0.8, 0, 1))
+        sec = 0.45
+        tt = dk.t(sec)
+        scrape = dk.bp(dk.noise(sec), 180, 900) * (0.6 + 0.4 * np.sin(2 * np.pi * 13 * tt)) * dk.env_dec(sec, 0.2, 0.02) * 1.6
+        x, db = dk.mix(bite, (scrape, 0.08, 1), (dk.body(F3, C3, 0.3, 2.0, tau=0.1) * 0.6, 0.1, 1)), -13.0
+    elif kind == "grave_stir":
+        # Bones scrabbling under the earth, quicker and nearer: the warning before the rise.
+        sec = 0.65
+        tt = dk.t(sec)
+        rum = dk.bp(dk.noise(sec), 120, 420) * (tt / sec) ** 1.4 * 1.6
+        taps = [(dk.lp(dk.crunch(0.02, 400, 1600, 0.004), 1400) * (0.3 + 0.7 * (k / 9)), 0.6 * (k / 9) ** 0.7, 1) for k in range(10)]
+        x, db = _dead_stop(dk.mix(rum, *taps, (dk.body(F3, F3 * 0.8, sec, 1.6, tau=sec) * (tt / sec) * 0.4, 0, 1))), -13.0
+    elif kind == "grave_rise":
+        x = dk.mix(dk.thud(0.25, 500), (dk.crunch(0.05, 400, 2400, 0.012), 0, 1), (dk.body(200, 95, 0.3, dk.DRIVE, tau=0.08), 0, 1),
+                   (_bones(6, 0.22, gain=0.45), 0.04, 1), (dk.throat(80, 62, 0.35, ((420, 760), (380, 700)), 0.5, 0.2, 2.0) * 0.5, 0.06, 1))
+        x, db = dk.punch(x), -12.0
+    elif kind == "grave_filled":
+        # Done: packed earth slammed shut and one short bright, driven note (a reward, under a third of a second).
+        note = dk.sat(_glass(F3 * 2, 0.18, swell=0.004) * dk.env_dec(0.18, 0.06, 0.002) * 3.0, 2.5)
+        x = dk.mix(dk.thud(0.14, 450), (dk.crunch(0.02, 1200, dk.TOP, 0.004) * 0.8, 0, 1), (note * 0.7, 0, 1))
+        x, db = dk.punch(x), -14.0
+    # --- Sir Marrow-and-Wren: the plume settles on the kind you used (now a repeat is punished), then the riposte.
+    elif kind == "plume_arm":
+        flick = dk.swish(0.16, 2600, 700, 0.3, q=0.3) * 1.2
+        sec = 0.22
+        draw = dk.bp(dk.noise(sec), 1500, dk.TOP) * dk.env_dec(sec, 0.08, 0.01) * 0.5
+        x, db = dk.mix(flick, (draw, 0.1, 1), (_knock(D3 * 2, 0.06, 0.4), 0.12, 1)), -16.0
+    elif kind == "plume_riposte":
+        x = dk.mix(dk.crunch(0.03, 1500, dk.TOP, 0.006) * 1.2, (dk.swish(0.12, 2400, 900, 0.15, q=0.3) * 0.6, 0.02, 1),
+                   (dk.body(230, 110, 0.2, dk.DRIVE, tau=0.05), 0.035, 1), (dk.thud(0.12, 420) * 0.8, 0.035, 1),
+                   (dk.crunch(0.02, 900, 2600, 0.004) * 0.6, 0.035, 1))
+        x, db = dk.punch(x), -12.0
+    # --- The Bone Cartographer: the next map is inked (a quill racing over a glass minor second), then it burns.
+    elif kind == "ink_light":
+        sec = 0.6
+        tt = dk.t(sec)
+        quill = dk.bp(dk.noise(sec), 1100, dk.TOP) * (np.sin(2 * np.pi * 17 * tt) > 0.2) * dk.env_dec(sec, 0.5, 0.02) * 0.6
+        glass = dk.mix(_glass(F3, sec, swell=0.5), (_glass(G3, sec, swell=0.5) * 0.7, 0, 1))
+        x, db = _dead_stop(dk.mix(quill, glass * 0.7, (dk.body(F2, F2, sec, 1.4, tau=sec) * (tt / sec) * 0.35, 0, 1))), -14.0
+    elif kind == "ink_burn":
+        sec = 0.45
+        whoomph = dk.bp(dk.noise(sec), 140, 800) * dk.env_dec(sec, 0.12, 0.012) * 2.2
+        x = dk.mix(whoomph, (dk.body(190, 100, 0.3, dk.DRIVE, tau=0.08), 0, 1), (lib.element("fire", 0.4) * 0.35, 0.02, 1),
+                   (dk.crunch(0.03, 800, 2600, 0.006) * 0.6, 0, 1))
+        x, db = dk.punch(x), -13.0
+    # --- Morwen, the Hollow Queen: one cue a phase, at its start and whenever its own mechanic is called.
+    elif kind == "morwen_clock":
+        # The clock hand steps an hour: tick, the bone teeth of its wheel, tock; the glass under it.
+        x = dk.mix(_knock(D3 * 2, 0.12, 1.4), (_bones(5, 0.18, 600, 2000, 0.3), 0.08, 1), (_knock(A2 * 2, 0.16, 1.6), 0.3, 1),
+                   (_glass(F2 * 2, 0.46, swell=0.3) * 0.15, 0, 1))
+        x, db = _dead_stop(x), -13.0
+    elif kind == "morwen_court":
+        # The Court rises: bones snapping together and a low closed hum, one stamp.
+        hum = dk.mix(*[(_sung(f, f, 0.42, VOWEL_OO, 0.06, 0.05, rasp=0.1, breath=0.1) * g, 0.15, 1) for f, g in ((F2, 1.0), (C3, 0.7))])
+        x = dk.mix(_bones(9, 0.22, gain=0.6), hum, (_knock(130, 0.2, 1.4), 0.24, 1))
+        x, db = _dead_stop(x), -13.0
+    elif kind == "morwen_veil":
+        # The Black Veil: a breath drawn through teeth, cloth falling heavy, the glass snuffed.
+        sec = 0.45
+        tt = dk.t(sec)
+        inhale = dk.bp(dk.noise(0.3), 900, dk.TOP) * (dk.t(0.3) / 0.3) ** 2 * 0.8
+        snuffed = _glass(C3 * 2, sec, swell=0.05) * np.exp(-tt / 0.12) * 0.6
+        x = dk.mix(inhale, (dk.swish(0.3, 1200, 160, 0.25, q=0.4) * 1.2, 0.22, 1), (dk.body(F3, G2 * 1.2, 0.3, 2.0, tau=0.1) * 0.8, 0.26, 1),
+                   (snuffed, 0.26, 1))
+        x, db = _dead_stop(x), -14.0
+    elif kind == "morwen_weep":
+        # The Weeping: a sob falling, ash hissing down after it.
+        sob = dk.mix(_sung(C4, A3 * 0.98, 0.22, VOWEL_OH, 0.015, 0.03, rasp=0.35, breath=0.4),
+                     (_sung(A3, F3, 0.3, VOWEL_UH, 0.02, 0.06, rasp=0.35, breath=0.4), 0.2, 1))
+        ash = dk.swish(0.4, 2400, 400, 0.4, q=0.2) * 0.5
+        x, db = _dead_stop(dk.mix(sob, (ash, 0.15, 1), (dk.body(F2 * 2, F2, 0.2, 1.6, tau=0.06) * 0.4, 0.2, 1))), -14.0
+    elif kind == "morwen_crown":
+        # The Hollow Crown: a skull cracked, then the Court's minor chord sung once and the glass, cut dead.
+        sec = 0.55
+        chord = dk.mix(*[(_sung(f, f, sec, VOWEL_OH, 0.02, 0.04, rasp=0.1, breath=0.15) * g, 0, 1)
+                         for f, g in ((F2, 1.0), (A2, 0.75), (C3, 0.7), (F3, 0.4))])
+        x = dk.mix(dk.crunch(0.05, 500, 2800, 0.01), (dk.body(160, 80, 0.35, dk.DRIVE, tau=0.12), 0, 1), (dk.thud(0.2, 450), 0, 1),
+                   (chord, 0.08, 1), (_glass(F3, sec, swell=0.2) * 0.3, 0.08, 1))
+        x, db = _dead_stop(dk.punch(x)), -12.5
+    else:
+        raise KeyError(kind)
+    return dk.level(x, db)
+
+
 # --- One-shots from things already drawn ---------------------------------
 
 def ambient(kind):
@@ -288,6 +484,8 @@ def recipes():
         r[name] = fn
     for kind in CUES:
         r["cue_%s" % kind] = lambda k=kind: cue(k)
+    for kind in BARROW:
+        r["cue_%s" % kind] = lambda k=kind: barrow(k)
     for kind in AMBIENT:
         r["amb_%s" % kind] = lambda k=kind: ambient(k)
     return r

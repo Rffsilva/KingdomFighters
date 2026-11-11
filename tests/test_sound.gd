@@ -83,7 +83,8 @@ func test_bank_has_the_sounds() -> void:
 		_check(stream.format == AudioStreamWAV.FORMAT_16_BITS, "%s is 16-bit" % n)
 	# 5 MB since the dark rebuild (2026-11-07): rooms and resonators ring longer than chip blips; 9 MB at 32 kHz
 	# with the sounds of the systems that were silent (the mastering pass, 2026-11-07).
-	_check(bytes < 9 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
+	# 9.5 MB with the Barrowfields' own cues (polish round 6, 2026-11-11: eighteen short dry cues, about 530 KB).
+	_check(bytes < 9.5 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
 	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "gate_open", "chest_open", "parry_perfect", "deflect"]:
 		_check(_bank.has(n), "%s exists" % n)
 
@@ -598,6 +599,38 @@ func test_world_cues() -> void:
 	_check(far.volume >= WorldCues.MIN_SHARE * 0.99, "but still heard")
 	_check(WorldCues.cue({"type": &"nothing_here"}).is_empty(), "an unknown event has no warning")
 	_check(WorldCues.cue({"type": &"strike_warn", "kind": &"slam", "pos": Vector2i.ZERO}).sound == &"windup_l", "a slam winds up long")
+	_barrow_cues()
+
+
+## The Barrowfields' own cues (polish round 6, 2026-11-11): every event their mechanics report has a cue unless it is
+## deliberately silent, none is the shared bell, the songs, phases and state-read warnings are in the bank.
+func _barrow_cues() -> void:
+	# `song`: its warning already named it; `grave_hit`: the hit's own sound plays.
+	var silent := ["song", "grave_hit"]
+	var re := RegEx.create_from_string("\"type\": \"([a-z_]+)\"")
+	for file in ["barrow_boss.gd", "morwen_fight.gd"]:
+		for m in re.search_all(FileAccess.get_file_as_string("res://scripts/sim/" + file)):
+			var type := m.get_string(1)
+			if type in silent:
+				continue
+			_check(WorldCues.EVENTS.has(StringName(type)), "%s: %s has a cue" % [file, type])
+			var sound: StringName = WorldCues.EVENTS.get(StringName(type), [&""])[0]
+			_check(sound != &"cue_bell" and sound != &"cue_breath", "%s: %s has a cue of its own, not a shared one (%s)" % [file, type, sound])
+	for type in WorldCues.VARIANTS:
+		for sound in WorldCues.VARIANTS[type][1]:
+			_check(_bank.has(sound), "%s plays %s" % [type, sound])
+	for god in WorldCues.PHASE_CUES:
+		for sound in WorldCues.PHASE_CUES[god]:
+			_check(_bank.has(sound), "%s's phase cue %s" % [god, sound])
+	_check(WorldCues.PHASE_CUES[&"morwen"].size() == 5, "Morwen's five phases each have a cue")
+	for sound in [&"cue_grave_stir", &"cue_plume_arm", &"cue_morwen_veil"]:
+		_check(_bank.has(sound), "BarrowWatch plays %s" % sound)
+		_check(FileAccess.get_file_as_string("res://scripts/game/barrow_watch.gd").contains(String(sound)), "BarrowWatch names %s" % sound)
+	# Short and dry: no Barrowfields cue rings on (Ricardo: no long ringing bells).
+	for sound in _bank.names():
+		if String(sound).begins_with("cue_song_") or String(sound).begins_with("cue_grave_") or String(sound).begins_with("cue_plume_") \
+				or String(sound).begins_with("cue_ink_") or String(sound).begins_with("cue_morwen_"):
+			_check(_bank.stream(sound).get_length() < 1.0, "%s is short (%.2f s)" % [sound, _bank.stream(sound).get_length()])
 
 
 ## The ambience beds: files, the bus, which place gets which bed, and the small sounds of drawn things.

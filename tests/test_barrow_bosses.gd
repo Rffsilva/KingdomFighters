@@ -23,6 +23,7 @@ func _init() -> void:
 	_test_civilians()
 	_test_victory()
 	_test_determinism()
+	_test_cues()
 	if _failures.is_empty():
 		print("test_barrow_bosses: all passed")
 		quit(0)
@@ -304,3 +305,48 @@ func _test_civilians() -> void:
 	_check(alive.things.filter(func(x): return x.kind in [&"frog", &"fly", &"rat"]).is_empty(), "no Scrapmoor frogs or rats")
 	var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/kingdom/npc_cast.json"))
 	_check(cast.has("skeleton") and cast.has("skeleton_kid"), "the figures are in the cast")
+
+
+## The bosses' own cues (polish round 6): every event a mechanic reports has its Barrowfields cue, the Choir's coming
+## song names its kind by ear (a cue a kind), and the warnings with no event (a grave stirring, the plume settling) are
+## read from the state once a mechanic tick (BarrowWatch), never again while the yard stands still.
+func _test_cues() -> void:
+	var names := {}
+	for k in BarrowBoss.SONGS.size():
+		var c := WorldCues.cue({"type": &"song_warn", "camp": 0, "next": k})
+		_check(String(c.get("sound", "")).begins_with("cue_song_"), "the song %d is sung (%s)" % [k, c])
+		names[c.sound] = true
+	_check(names.size() == BarrowBoss.SONGS.size(), "each kind of hit has a song of its own")
+	for pair in [[&"wrong_note", &"cue_song_wrong"], [&"grave_dug", &"cue_grave_open"], [&"grave_filled", &"cue_grave_filled"],
+			[&"grave_bell", &"cue_grave_rise"], [&"riposte", &"cue_plume_riposte"], [&"ink_warn", &"cue_ink_light"],
+			[&"ink_flip", &"cue_ink_burn"]]:
+		_check(WorldCues.cue({"type": pair[0], "camp": 0}).get("sound", &"") == pair[1], "%s plays %s" % pair)
+	# Knell: a grave stirs GRAVE_STIR_TICKS before it rises.
+	var w := _awake(&"knell")
+	var f := _field(w)
+	var watch := BarrowWatch.new()
+	watch.step(w.runner, w.sim, w.p)
+	f.dig_in = 1
+	w.runner.step()
+	f.graves[0].ticks = BarrowWatch.GRAVE_STIR_TICKS + 1
+	w.runner.step()
+	var heard := watch.step(w.runner, w.sim, w.p)
+	_check(heard.size() == 1 and heard[0].sound == &"cue_grave_stir", "a grave stirs before it rises (%s)" % [heard])
+	_check(watch.step(w.runner, w.sim, w.p).is_empty(), "a yard that stands still is not heard again")
+	w.runner.step()
+	_check(watch.step(w.runner, w.sim, w.p).is_empty(), "the stir is heard once")
+	# Marrow: the plume settles on your kind of attack COMBO_GAP ticks after your last hit.
+	w = _awake(&"marrow")
+	f = _field(w)
+	var combo := ActionData.new()
+	combo.id = &"c"
+	w.sim.fighters[w.p].action = combo
+	watch = BarrowWatch.new()
+	_hit(w, 50, &"c")
+	watch.step(w.runner, w.sim, w.p)
+	var armed := false
+	for i in BarrowBoss.COMBO_GAP + 3:
+		w.runner.step()
+		for c in watch.step(w.runner, w.sim, w.p):
+			armed = armed or c.sound == &"cue_plume_arm"
+	_check(armed, "the plume settles on the kind you used")

@@ -74,6 +74,8 @@ const CAMP_SOUNDS := {
 	&"quarry": &"amb_dig", &"moss_farm": &"amb_dig", &"gallows": &"amb_bones", &"charnel": &"amb_bones",
 }
 var _emitters := AmbienceEmitters.new(9)
+## The Barrowfields' warnings the sim has no event for (BarrowWatch).
+var _barrow_watch := BarrowWatch.new()
 var view: ArenaView
 var roster: CharacterRoster
 var account: AccountChest
@@ -240,6 +242,9 @@ func _physics_process(_delta: float) -> void:
 		if WeaponMastery.note_events(character, me, sim.events) > 0:
 			_say(WeaponMastery.rank_line(character))
 		_read_events()
+	# The Barrowfields' warnings read from the mechanics' state (a grave stirring, the plume settling, the veil).
+	for c in _barrow_watch.step(runner, sim, me):
+		SoundPlayer.sfx(c.sound, c.volume, c.pitch)
 	if _cooldown > 0:
 		_cooldown -= 1
 	_prompt = _find_prompt()
@@ -370,7 +375,12 @@ func _read_events(list: Array = runner.events) -> void:
 			"phase_rest":
 				_say("Phase %d. Catch your breath: everyone is healed." % e.phase)
 			"phase_start":
-				SoundPlayer.sfx(&"jingle_fight")
+				# A god whose phases have cues of their own (WorldCues.PHASE_CUES) is heard by them, not the shared jingle.
+				var phase_cue := WorldCues.phase_cue(map.region.god.id, e.phase)
+				if phase_cue.is_empty():
+					SoundPlayer.sfx(&"jingle_fight")
+				else:
+					SoundPlayer.sfx(phase_cue.sound, phase_cue.volume, phase_cue.pitch)
 				_say(map.region.god.phase_lines[e.phase - 1])
 				if map.region.god.phase_music.size() >= e.phase:
 					SoundPlayer.music(map.region.god.phase_music[e.phase - 1])
