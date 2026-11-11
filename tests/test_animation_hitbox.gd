@@ -15,11 +15,11 @@ const MAX_UNIQUE_STEP_PX_PER_TICK := 10
 ## flags today (polish round 6, docs in the motion artist's list). THIS LIST MUST ONLY SHRINK: fix a move's motion,
 ## then delete its id here. A move not in the list that fails is a new regression.
 const MOVE_SET_KNOWN_FAILING := [
-	&"bloodsand_axe_unique_hook", &"censer_flail_ender_breaker", &"censer_flail_unique_hook",
-	&"codex_of_ages_ender_breaker", &"codex_of_ages_unique_hook", &"dawnfist_wraps_unique_impale",
-	&"gloamfrost_spellblade_unique_lunge", &"greatmaul_unique_cleave", &"litany_scroll_unique_impale",
-	&"penitent_lash_ender_breaker", &"penitent_lash_ender_smite", &"staff_ender_breaker", &"staff_unique_hook",
-	&"wand_ender_breaker", &"war_hammer_unique_impale", &"windreaper_unique_hook",
+	# Still short after round 6's motions (2026-11-11): the drawn weapon cannot reach the box at any pose
+	# (a book, a scroll, a fist, a wand, a staff or a scythe against a 74 to 214 px line, 3 to 63 px short at
+	# best); the box or a cast effect must fill it.
+	&"codex_of_ages_unique_hook", &"dawnfist_wraps_unique_impale", &"litany_scroll_unique_impale",
+	&"staff_ender_breaker", &"staff_unique_hook", &"wand_ender_breaker", &"windreaper_unique_hook",
 ]
 
 var _failures: Array[String] = []

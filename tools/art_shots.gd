@@ -12,7 +12,8 @@ extends SceneTree
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
 ##     moves also takes hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
-##     needs a connecting hit), and defense, dodge (block or parry, dash).
+##     needs a connecting hit), and defense, dodge (block or parry, dash); act:<action id> enters any
+##     weapon move directly (a Weapon Master move set's ender or Unique; pair it with weapon=<family weapon>).
 ##   poses: the non-attack poses (a column each: idle, walk, parry, dodge, block hit, hit, KO) of
 ##     each weapon (a row each): weapons=<id>,<id>,... (default: one per preset), or only=<preset>,...;
 ##     facing=0..7, set=2 for the second weapon set.
@@ -184,6 +185,10 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 		var chain: Array[ActionData] = [w.light_attack, w.medium_attack, w.heavy_attack]
 		sim._enter_action(sim.fighters[0], chain[clampi(int(button.substr(3)), 1, 3) - 1])
 		button = ""
+	elif button.begins_with("act:"):
+		# act:<action id>: any weapon move (a Weapon Master move set's ender or Unique), entered directly.
+		sim._enter_action(sim.fighters[0], _weapon_action(button.substr(4)))
+		button = ""
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and button != "":
@@ -192,6 +197,16 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 		sim.step(inputs)
 		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
 
+
+
+## The weapon move (data/weapons/<weapon>/<id>.tres) with this action id.
+func _weapon_action(id: String) -> ActionData:
+	for d in DirAccess.open("res://data/weapons").get_directories():
+		var path := "res://data/weapons/%s/%s.tres" % [d, id]
+		if ResourceLoader.exists(path):
+			return load(path)
+	push_error("no weapon move " + id)
+	return null
 
 ## Idles, then walks the fighter toward `facing` for `ticks` ticks (a walk frame of a contact sheet).
 func _walk(sim: CombatSim, facing: int, ticks: int) -> void:
