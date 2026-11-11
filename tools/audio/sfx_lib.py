@@ -12,7 +12,9 @@ Naming: swing_<kind>_<l|m|h> (a weapon swing starting), hit_<type>_<l|m|h>
 (an impact), cast_<type> / shot_<shape> (a projectile leaving), strike_<shape>
 (something coming down on a spot), ground_<shape>, area_<shape> (a burst
 around the user), buff_*, heal, dash, blink, leap, parry_ok_<look>, block_*,
-dodge, evade, status_*, ui_*, jingle_*.
+dodge, evade, status_*, ui_*, jingle_*; since the impact pass (2026-11-11)
+blast_<type> (a Skill landing), blast_boom (the low blow under a Super),
+aftermath_<debris|embers|shards> (what settles after) and kill_<flesh|bone>.
 """
 import zlib
 
@@ -43,6 +45,10 @@ STATUSES = ["burn", "poison", "bleed", "slow", "root", "stun", "generic"]
 DEFENSE_LOOKS = ["plain", "flash", "bubble", "holy"]
 UI = ["move", "select", "back", "error", "start", "tab"]
 JINGLES = ["fight", "victory", "defeat", "round_win", "levelup", "hard_wave"]
+## The impact pass (2026-11-11): a blast for every kind of hit, what settles after, what a kill adds.
+BLAST_KINDS = TYPES
+AFTERMATHS = ["debris", "embers", "shards"]
+KILLS = ["flesh", "bone"]
 
 
 # --- Building blocks ---------------------------------------------------
@@ -58,13 +64,40 @@ MAGIC = ["arcane", "holy", "fire", "nature", "ice", "sacred", "lightning"]
 
 
 
-# --- Impacts (dark, "Grit and dread", 2026-11-07) ----------------------
-# Every hit is a driven body (the weight, in the band small speakers play), a
-# crunch rolled off at dark.TOP and a flesh thud; the element adds a layer of
-# its own on top, never a chime or a sparkle. Loudness by tier: HIT_DB.
+# --- Impacts (dark, "Grit and dread", 2026-11-07; the impact pass, 2026-11-11) --
+# The anatomy of a blow, in order: air (the swing, its own sound), the crack
+# (dark.crack: 2 to 7 kHz, under 10 ms, by material), the body (a driven body,
+# a crunch rolled off at dark.TOP and a flesh thud: the weight, in the band
+# small speakers play) and the tail (rumble and room, heavy only). The element
+# adds a layer of its own on top, never a chime or a sparkle.
+#
+# The ladder (2026-11-11): rung 1 is a Combo hit (tiers l and m: short and
+# dry), rung 2 an ender or Unique (tier h: longer, heavier, a room), rung 3 a
+# Special (the tier h hit and its element's blast_<element>, then an
+# aftermath_*), rung 4 a Super (adds hit_super and blast_boom), rung 5 a big
+# Super (all of it, louder, after the cut of ultimate_start). Each rung is
+# louder, longer, lower and punchier than the one under it (LADDER in
+# tools/sound_audit.py). Loudness by tier: HIT_DB; the game's mix per rung is in
+# docs/design/audio.md ("The impact ladder").
 
-HIT_SHAPE = {"l": (280, 0.16), "m": (240, 0.22), "h": (210, 0.34)}
-HIT_DB = {"l": -16.0, "m": -14.5, "h": -13.0}
+HIT_SHAPE = {"l": (300, 0.11), "m": (255, 0.16), "h": (205, 0.34)}
+HIT_DB = {"l": -19.0, "m": -17.5, "h": -16.5}
+## How long an element's own layer rings after the blow, by tier: Combo hits are dry so the heavy ones have room.
+TAIL = {"l": 0.3, "m": 0.55, "h": 1.0}
+## The crack's level by tier (against the body), and the material each kind of hit bites with (dark.CRACK).
+## The crack is laid on by share (dark.bite): this much of the energy of the blow's first 20 ms is over 2.5 kHz.
+CRACK_SHARE = {"l": 0.2, "m": 0.24, "h": 0.28}
+## The crack's share on a block, a parry, a KO and a kill, and on the layers above a tier h hit.
+DEFENSE_SHARE = 0.22
+BLAST_SHARE = 0.3
+SUPER_SHARE = 0.33
+## How far a blow's peak may stand over its loudness (dB, dark.glue) by rung: the crack bites without
+## becoming a spike the bank's peak limit would pay for in loudness.
+GLUE = {"l": 12.0, "m": 12.0, "h": 12.5, "blast": 13.0, "super": 13.5, "defense": 12.5}
+MATERIAL = {"blunt": "blunt", "slash": "steel", "pierce": "steel", "fire": "blunt", "holy": "blunt",
+            "sacred": "blunt", "arcane": "blunt", "nature": "wood", "ice": "glass", "lightning": "clap", "ki": "flesh"}
+## A pierce bites tighter than a cut (seconds of crack).
+CRACK_LEN = {"pierce": 0.005}
 
 
 ## Takes (2026-11-10, the pipeline review): the impacts heard most (steel and fists on flesh, a blow on a
@@ -83,6 +116,7 @@ _take = TAKES[0]
 def _hit_core(tier, body_gain=1.0, crunch_lo=1300, crunch_hi=None, crunch_tau=0.012, crunch_len=0.05, thud_hz=500):
     f0, d = HIT_SHAPE[tier]
     f0 *= _take[0]
+    crunch_len = min(crunch_len, d * 0.6)
     x = dk.mix(dk.body(f0, f0 * 0.42, d) * body_gain * _take[3],
                (dk.crunch(crunch_len * _take[1], crunch_lo, crunch_hi, crunch_tau * _take[1]), 0, 0.9),
                (dk.thud(d * 0.7, thud_hz * _take[2]), 0, 0.8))
@@ -102,27 +136,30 @@ def hit(kind, tier, take=1):
 
 def _hit(kind, tier):
     h = TIERS.index(tier)
+    tail = TAIL[tier]
     if kind == "slash":
         x, d = _hit_core(tier, 0.8, 2000, dk.TOP + 1500, 0.035, 0.12, 700)
-        x = dk.mix(x, (dk.resonator(410 - 40 * h, d + 0.05, drop=0.97) * (0.1 + 0.05 * h), 0, 1))
+        x = dk.mix(x, (dk.resonator(410 - 40 * h, d + 0.05 * tail, drop=0.97) * (0.1 + 0.05 * h), 0, 1))
     elif kind == "pierce":
         x, d = _hit_core(tier, 0.75, 1500, 3500, 0.006, 0.04, 650)
         x = dk.mix(x, (dk.thud(d * 0.5, 900), 0.01, 0.6))
     elif kind == "fire":
         x, d = _hit_core(tier, 0.85)
-        roar = dk.bp(dk.noise(d + 0.25), 150, 1800) * dk.env_dec(d + 0.25, d * 0.7, 0.003) * 2.0
-        crackle = dk.bp(dk.noise(d + 0.25), 1500, dk.TOP) * (s._rng.random(dk.n(d + 0.25)) > 0.93) * dk.env_dec(d + 0.25, d * 0.6) * 3
+        sec = d + 0.25 * tail
+        roar = dk.bp(dk.noise(sec), 150, 1800) * dk.env_dec(sec, d * 0.7, 0.003) * 2.0
+        # Gated, then rolled off again: a gate cut into noise clicks all the way up, and the tail stays under dark.TOP.
+        crackle = s32.lp(dk.bp(dk.noise(sec), 1500, dk.TOP) * (s._rng.random(dk.n(sec)) > 0.93), dk.TOP, 4) * dk.env_dec(sec, d * 0.6) * 3
         x = dk.mix(x, roar, crackle)
     elif kind in ("holy", "sacred"):
         x, d = _hit_core(tier, 0.85)
         root = 146.8 if kind == "holy" else 130.8
-        sec = d + 0.12
+        sec = d + 0.12 * tail
         choir = (np.asarray(s32.choir(root, sec, 0.8))[:dk.n(sec)] + np.asarray(s32.choir(root * 1.06, sec, 0.5))[:dk.n(sec)]) * dk.env_dec(sec, sec * 0.5, 0.03)
         shimmer = dk.resonator(1180 if kind == "holy" else 880, sec, ratios=(1.0, 1.41, 2.13, 2.97), taus=(0.4, 0.3, 0.2, 0.1), drop=0.96)
         x = dk.mix(x, (choir * (0.3 + 0.1 * h), 0.02, 1), (shimmer * 0.08, 0.02, 1))
     elif kind == "arcane":
         x, d = _hit_core(tier, 0.85)
-        sec = d + 0.2
+        sec = d + 0.2 * tail
         tt = dk.t(sec)
         drone = sum(np.sin(2 * np.pi * f * tt + i) for i, f in enumerate((73.4, 73.4 * 1.498, 77.8)))
         drone = dk.lp(dk.sat(drone * 0.5, 2.0) * dk.env_dec(sec, sec * 0.4, 0.01), 700)
@@ -132,12 +169,12 @@ def _hit(kind, tier):
         x = dk.mix(x, (dk.resonator(190, d, ratios=(1.0, 2.3, 4.1), taus=(0.12, 0.08, 0.05), drop=0.9) * 0.3, 0, 1))
     elif kind == "ice":
         x, d = _hit_core(tier, 0.85, 1000, dk.TOP, 0.02, 0.07)
-        glass = dk.resonator(720 - 60 * h, d + 0.15, ratios=(1.0, 2.31, 3.89, 5.71), taus=(0.25, 0.18, 0.12, 0.08), drop=0.995)
+        glass = dk.resonator(720 - 60 * h, d + 0.15 * tail, ratios=(1.0, 2.31, 3.89, 5.71), taus=(0.25, 0.18, 0.12, 0.08), drop=0.995)
         x = dk.mix(x, (glass * 0.12, 0.005, 1))
     elif kind == "lightning":
         x, d = _hit_core(tier, 0.85)
-        sec = d + 0.15
-        zap = dk.bp(dk.noise(sec), 700, dk.TOP) * (s._rng.random(dk.n(sec)) > 0.85) * dk.env_dec(sec, sec * 0.35) * 2.5
+        sec = d + 0.15 * tail
+        zap = s32.lp(dk.bp(dk.noise(sec), 700, dk.TOP) * (s._rng.random(dk.n(sec)) > 0.85), dk.TOP, 4) * dk.env_dec(sec, sec * 0.35) * 2.5
         buzz = dk.lp(np.sign(np.sin(2 * np.pi * 110 * dk.t(sec))), 900) * dk.env_dec(sec, sec * 0.3) * 0.25
         x = dk.mix(x, zap, buzz)
     elif kind == "ki":
@@ -145,17 +182,164 @@ def _hit(kind, tier):
         x = dk.mix(x, (dk.lp(dk.noise(d), 600) * dk.env_dec(d, d * 0.3, 0.004) * 1.5, 0, 1))
     else:
         x, d = _hit_core(tier)
+    # The crack, laid on last so the element's own layer is counted in the blow it must bite through.
+    x = dk.bite(x, MATERIAL[kind], CRACK_SHARE[tier] * (0.85 + 0.15 * _take[1]), 0.0, CRACK_LEN.get(kind))
     if tier == "h":
         x = dk.room(x, dk.RT * 0.4, dk.WET * 0.6)
-    return dk.level(dk.punch(x), HIT_DB[tier] + (0.5 if kind in MAGIC else 0.0))
+    return dk.level(dk.glue(dk.punch(x), GLUE[tier]), HIT_DB[tier] + (0.5 if kind in MAGIC else 0.0), TAIL_FLOOR_DB)
+
+
+## Loudness of the layers above a tier h hit (rungs 3 to 5): each over the one under it.
+BLAST_DB = -15.0
+## The impact pass's sounds end where their tail falls this far under their peak (dark.level cuts at -40 by
+## itself): what is under it is lost in a fight anyway, and the bank pays for every millisecond (9.5 MB cap).
+TAIL_FLOOR_DB = -36.0
+## The crack each blast bites with (its own cracks stay; dark.bite adds what the share still asks for).
+BLAST_MATERIAL = dict(MATERIAL, ki="blunt")
+SUPER_DB = -12.0
 
 
 def hit_super():
-    """A layer on top of the impact of a Super: a huge driven body, a long
-    rumble, a dull crack and a big room."""
-    x = dk.mix(dk.body(190, 60, 0.6, dk.DRIVE + 1, tau=0.25), (dk.thud(0.3, 400), 0, 1.0),
-               (dk.rumble(0.8), 0.02, 0.9), (dk.crunch(0.06, 1000, dk.TOP, 0.015), 0, 0.7), (dk.sub(55, 36, 0.6), 0, 0.4))
-    return dk.level(dk.punch(dk.room(x, dk.RT * 0.5, dk.WET)), -13.5)
+    """Rung 4's own layer on top of the impact of a Super: the hardest crack in the game, a huge
+    driven body whose weight stays in the 120 to 600 Hz band (it ends at 95 Hz, not in the sub), a
+    rumble in the low body band, flesh and a big room."""
+    x = dk.mix(dk.crack("clap", 1.4), (dk.crack("blunt", 0.9), 0.002, 1),
+               (dk.body(260, 95, 0.55, dk.DRIVE + 2, tau=0.2), 0, 1.25), (dk.body(170, 80, 0.5, dk.DRIVE, tau=0.16), 0.006, 0.6),
+               (dk.thud(0.3, 520), 0, 1.0), (dk.bp(dk.noise(0.7), 100, 420) * dk.env_dec(0.7, 0.2, 0.004) * 1.4, 0.01, 1),
+               (dk.crunch(0.06, 1000, dk.TOP, 0.015), 0, 0.7), (dk.sub(62, 44, 0.4), 0, 0.15))
+    x = dk.bite(x, "clap", SUPER_SHARE)
+    return dk.level(dk.glue(dk.punch(dk.room(x, dk.RT * 0.5, dk.WET * 0.8), 0.8, 0.01), GLUE["super"]), SUPER_DB, TAIL_FLOOR_DB)
+
+
+# --- Blasts, aftermath and kills (the impact pass, 2026-11-11) -----------
+# What a Skill adds when it lands, over its element's tier h hit: blast_<element>
+# is the element's own detonation (rung 3), blast_boom the low blow under a Super
+# (rungs 4 and 5), aftermath_* what settles after a rung 3+ impact, quiet and
+# well under the blow, kill_* what a killing blow adds. Every blast opens on a
+# crack (dark.crack), lands its weight in the body band, never rings like a
+# bell and never rises in pitch.
+
+def _choir_stab(roots, sec, tau, gain=1.0):
+    """A low choir struck at once (a 'choir hit'): formant-weighted harmonics of each root, an 8 ms
+    attack and a fall, no slow swell (s32.choir takes 0.3 s to sing)."""
+    tt = dk.t(sec)
+    out = np.zeros(len(tt))
+    for j, f in enumerate(roots):
+        for k in range(1, 14):
+            hz = f * k
+            if hz > 3000:
+                break
+            w = np.exp(-((hz - 650) / 240.0) ** 2) + np.exp(-((hz - 1100) / 300.0) ** 2) * 0.5 + 0.9 / k ** 1.5
+            out += w * (np.sin(2 * np.pi * hz * tt + 0.3 * k + j) + np.sin(2 * np.pi * hz * 1.005 * tt + 0.7 * k)) * 0.5
+    return dk.sat(out * dk.env_dec(sec, tau, 0.008) * 0.25 * gain, 1.4)
+
+
+def _rend(sec, lo=900, hi=3200, rate=45):
+    """Something tearing: noise in lo..hi Hz, gated rough and fast (fibres, mail rings, wood)."""
+    gate = (s._rng.random(dk.n(sec)) > 0.6).astype(float)
+    gate = dk.lp(gate, rate * 6)
+    return dk.bp(dk.noise(sec), lo, hi) * gate * dk.env_dec(sec, sec * 0.35, 0.002) * 2.0
+
+
+def blast(kind):
+    """The detonation of a Skill of `kind` landing (rung 3), 0.5 to 0.8 s, on top of hit_<kind>_h."""
+    if kind == "fire":
+        # A whump of air catching, a roar that swells and dies, a few cracks of flame.
+        whump = dk.mix(dk.body(190, 80, 0.4, 5.0, tau=0.12), (dk.lp(dk.noise(0.25), 400) * dk.env_dec(0.25, 0.06, 0.004) * 2.5, 0, 1))
+        roar = dk.bp(dk.noise(0.6), 160, 1600) * _swell(0.6, 0.12) * 1.6
+        x = dk.mix(dk.crack("blunt", 0.9), (whump, 0, 1.2), (roar, 0.01, 1.0),
+                   (dk.grains(0.6, 70, 1400, dk.TOP, 0.003), 0.04, 1.2))
+    elif kind == "ice":
+        # A hard crack, the mass splitting low, then shards grinding over each other (noise, never a ring).
+        grind = dk.bp(dk.noise(0.5), 700, 2600) * dk.lp((s._rng.random(dk.n(0.5)) > 0.75).astype(float), 160) * dk.env_dec(0.5, 0.16, 0.01) * 2.2
+        x = dk.mix(dk.crack("glass", 1.0), (dk.crack("blunt", 0.6), 0.003, 1),
+                   (dk.body(230, 90, 0.35, 4.0, tau=0.1), 0, 1.0), (dk.thud(0.2, 600), 0, 0.7),
+                   (grind, 0.02, 1.0), (dk.grains(0.55, 140, 1800, 4800, 0.0025), 0.015, 0.9))
+    elif kind == "lightning":
+        # A flat, hard clap (no tone at all), the air slamming shut, a short crackle and thunder rolling low.
+        clap = dk.mix(dk.crack("clap", 1.3), (dk.crack("clap", 0.8), 0.011, 1))
+        slam = dk.bp(dk.noise(0.05), 300, 2600) * dk.env_dec(0.05, 0.01, 0.0003) * 2.0
+        thunder = dk.bp(dk.noise(0.6), 60, 320) * (0.6 + 0.4 * dk.lp(s._rng.random(dk.n(0.6)), 12)) * dk.env_dec(0.6, 0.22, 0.03) * 2.6
+        x = dk.mix(clap, (slam, 0, 1.0), (dk.body(210, 80, 0.3, 5.0, tau=0.08), 0, 0.9), (thunder, 0.04, 1.0),
+                   (dk.grains(0.3, 160, 1500, dk.TOP, 0.002), 0.01, 0.8))
+    elif kind == "arcane":
+        # A pressure pop, the air sucked back in, and a dark drone that hangs and falls away.
+        pop = dk.body(320, 70, 0.12, 6.0, tau=0.03)
+        suck = dk.swish(0.18, 1400, 250, 0.7, q=0.3) * 0.8
+        tt = dk.t(0.5)
+        drone = sum(np.sin(2 * np.pi * f * tt + i) for i, f in enumerate((55.0, 58.3, 82.4, 110.0 * 0.995)))
+        drone = dk.lp(dk.sat(drone * 0.45, 2.5), 650) * dk.env_dec(0.5, 0.17, 0.04)
+        x = dk.mix(dk.crack("blunt", 0.8), (pop, 0, 1.3), (dk.thud(0.15, 500), 0, 0.6), (suck, 0.05, 1), (drone, 0.06, 0.7))
+    elif kind in ("holy", "sacred"):
+        # A low choir struck at once (a minor second for holy, a bare fifth for sacred), a stone blow under it
+        # and a cold breath of air over it; no bell, no toll.
+        roots = (110.0, 116.5) if kind == "holy" else (73.4, 110.0)
+        air = dk.bp(dk.noise(0.4), 1800, 4200) * dk.env_dec(0.4, 0.08, 0.002) * 0.6
+        x = dk.mix(dk.crack("blunt", 0.9), (dk.body(200, 75, 0.4, 5.0, tau=0.12), 0, 1.1), (dk.thud(0.2, 450), 0, 0.6),
+                   (_choir_stab(roots, 0.6, 0.2), 0.004, 0.9), (air, 0, 1))
+    elif kind == "nature":
+        # Green wood splitting: a dry crack, the trunk's knock, splinters and a creak of fibres tearing.
+        x = dk.mix(dk.crack("wood", 1.1), (dk.crack("wood", 0.6), 0.03, 1),
+                   (dk.body(180, 80, 0.35, 4.0, tau=0.1), 0, 1.0), (dk.resonator(150, 0.14, ratios=(1.0, 2.3, 4.1), taus=(0.1, 0.06, 0.04), drop=0.85) * 0.35, 0, 1),
+                   (_rend(0.35, 700, 2600), 0.02, 0.8), (dk.grains(0.5, 90, 1200, 4200, 0.003), 0.03, 1.0))
+    elif kind == "ki":
+        # A blast of pressed air: a concussive body, a wall of low air and the rush after it.
+        x = dk.mix(dk.crack("flesh", 1.0), (dk.body(190, 80, 0.45, 5.0, tau=0.12), 0, 1.3),
+                   (dk.lp(dk.noise(0.4), 500) * dk.env_dec(0.4, 0.09, 0.003) * 2.2, 0, 1),
+                   (dk.swish(0.45, 1300, 250, 0.2, q=0.3), 0.02, 0.7))
+    elif kind == "slash":
+        # A rending blow: steel bites, mail and flesh tear, the weight lands.
+        x = dk.mix(dk.crack("steel", 1.2), (dk.crack("steel", 0.6), 0.018, 1), (dk.body(220, 85, 0.4, 5.0, tau=0.11), 0, 1.1),
+                   (_rend(0.3, 1000, 3200), 0.006, 1.0), (dk.thud(0.25, 550), 0, 0.8), (dk.rumble(0.45, 220), 0.01, 0.5))
+    elif kind == "pierce":
+        # Punched through: a tight bite, a deep thunk going in, a short tear coming out.
+        x = dk.mix(dk.crack("steel", 1.2, 0.004), (dk.body(240, 70, 0.35, 5.0, tau=0.08), 0, 1.1), (dk.thud(0.12, 900), 0.008, 0.8),
+                   (_rend(0.16, 800, 2800), 0.05, 0.8), (dk.rumble(0.4, 200), 0.01, 0.5))
+    else:
+        # blunt: a crushing blow, the ground answering, grit thrown up.
+        x = dk.mix(dk.crack("blunt", 1.2), (dk.body(200, 80, 0.5, 6.0, tau=0.14), 0, 1.3), (dk.thud(0.3, 450), 0, 1.0),
+                   (dk.rumble(0.55, 220), 0.01, 0.7), (dk.grains(0.5, 80, 600, 3200, 0.004), 0.03, 1.0))
+    x = dk.bite(x, BLAST_MATERIAL[kind], BLAST_SHARE)
+    return dk.level(dk.glue(dk.punch(dk.room(x, dk.RT * 0.35, dk.WET * 0.5), 0.7, 0.01), GLUE["blast"]), BLAST_DB, TAIL_FLOOR_DB)
+
+
+def blast_boom():
+    """The room-shaking low blow under a Super (rungs 4 and 5), body band first so a phone plays it."""
+    return dk.level(dk.punch(dk.room(dk.boom(0.75, 150, 48), dk.RT * 0.5, dk.WET * 0.6), 1.5, 0.008), -15.0, TAIL_FLOOR_DB)
+
+
+def aftermath(kind):
+    """What settles after a rung 3+ impact, quiet and well under the blow: grit and stones falling
+    (debris), fire crackling down (embers), ice bits skittering (shards)."""
+    if kind == "debris":
+        x = dk.mix(dk.grains(0.65, 110, 400, 2500, 0.005, 0.2), (dk.grains(0.65, 18, 180, 900, 0.012, 0.25) * 1.5, 0, 1),
+                   (dk.bp(dk.noise(0.5), 80, 300) * dk.env_dec(0.5, 0.17, 0.02) * 0.4, 0, 1))
+    elif kind == "embers":
+        hiss = dk.bp(dk.noise(0.7), 300, 1500) * dk.env_dec(0.7, 0.24, 0.05) * 0.35
+        x = dk.mix(dk.grains(0.7, 90, 1200, dk.TOP, 0.0025, 0.28), (hiss, 0, 1), (dk.grains(0.7, 12, 300, 1200, 0.01, 0.3), 0, 1))
+    else:
+        x = dk.mix(dk.grains(0.6, 150, 1500, 4000, 0.002, 0.16), (dk.grains(0.6, 25, 600, 2000, 0.006, 0.2), 0, 0.8))
+    x[-dk.n(0.05):] *= np.linspace(1, 0, dk.n(0.05))
+    return dk.level(x, -24.0)
+
+
+def kill(kind):
+    """What a killing blow adds: a wet crunch (flesh) or a dry break (bone)."""
+    if kind == "flesh":
+        squelch = dk.bp(dk.noise(0.2), 500, 2000) * dk.lp((s._rng.random(dk.n(0.2)) > 0.55).astype(float), 220) * dk.env_dec(0.2, 0.05, 0.004) * 2.5
+        x = dk.mix(dk.crack("flesh", 1.0), (dk.grains(0.12, 260, 1500, 4200, 0.002, 0.04), 0.004, 1.2),
+                   (dk.body(160, 70, 0.25, 4.0, tau=0.07), 0, 1.0), (dk.thud(0.2, 420), 0, 1.0), (squelch, 0.01, 1))
+    else:
+        snaps = [(dk.crack("wood", 1.0 - 0.25 * i), at, 1) for i, at in enumerate((0.0, 0.028, 0.05))]
+        x = dk.mix(*snaps, (dk.body(260, 140, 0.16, 3.0, tau=0.04), 0, 0.9), (dk.grains(0.15, 200, 1200, 3800, 0.002, 0.05), 0.01, 1.0),
+                   (_hollow_knock(0.12), 0.0, 0.6))
+    x = dk.bite(x, "flesh" if kind == "flesh" else "wood", DEFENSE_SHARE)
+    return dk.level(dk.glue(dk.punch(x, 0.6, 0.01), GLUE["defense"]), -15.0, TAIL_FLOOR_DB)
+
+
+def _hollow_knock(sec):
+    """A hollow bone knock: a short body with a damped wooden partial."""
+    return dk.mix(dk.body(330, 220, sec, 2.0, tau=sec * 0.3), (dk.thud(sec, 900), 0, 0.6))
 
 
 # --- Swings (dark, 2026-11-07) ----------------------------------------
@@ -164,7 +348,8 @@ def hit_super():
 # ring for edges, leather for fists and feet, and a dark element layer for
 # magic swings. Quieter than the hits (SWING_DB) and never a blip.
 
-SWING_DB = {"l": -16.0, "m": -15.0, "h": -14.0}
+## 1.5 dB under the 2026-11-07 levels since the impact pass (2026-11-11): the hit must be the peak of the pair.
+SWING_DB = {"l": -17.5, "m": -16.5, "h": -15.5}
 
 
 def _element_layer(kind, d):
@@ -195,7 +380,7 @@ def swing(kind, tier):
     if kind == "slash":
         x = dk.mix(dk.swish(d, 3200 * p, 600, 0.45), (dk.resonator(820 * p, d, drop=0.96) * 0.04, 0, 1))
     elif kind == "blunt":
-        x = dk.mix(dk.swish(d, 1500 * p, 250, 0.55), (dk.body(110 * p, 60, d, 1.5, tau=d * 0.5) * 0.3, 0, 1))
+        x = dk.mix(dk.swish(d, 1600 * p, 260, 0.55), (dk.body(110 * p, 60, d, 1.5, tau=d * 0.5) * 0.2, 0, 1))
     elif kind == "pierce":
         x = dk.swish(d * 0.8, 3000 * p, 900, 0.35)
     elif kind == "fist":
@@ -207,7 +392,7 @@ def swing(kind, tier):
         x = dk.mix(dk.swish(d * 0.6, 2800, 800, 0.8), (crack, d * 0.55, 1.4))
     else:
         x = dk.mix(dk.swish(d, 2400 * p, 450, 0.45), (_element_layer(kind, d), 0, 0.8))
-    return dk.level(x, SWING_DB[tier])
+    return dk.level(x, SWING_DB[tier], TAIL_FLOOR_DB)
 
 
 # --- Dark element layers (2026-11-07) -----------------------------------
@@ -273,7 +458,7 @@ def cast(kind):
                (dk.body(150, 90, 0.12, 1.5, tau=0.04) * 0.3, 0, 1))
     if kind in MAGIC:
         x = dk.room(x, dk.RT * 0.4, dk.WET * 0.6)
-    return dk.level(x, -14.0)
+    return dk.level(x, -14.0, TAIL_FLOOR_DB)
 
 
 def shot(shape):
@@ -311,7 +496,7 @@ def shot(shape):
         x = dk.mix(element("arcane", 0.32) * 0.7, (dk.swish(0.32, 1800, 400, 0.4) * 0.6, 0, 1))
     else:
         raise KeyError(shape)
-    return dk.level(x, -13.0)
+    return dk.level(x, -13.0, TAIL_FLOOR_DB)
 
 
 # The magic school a spell strike is built on (the others are blows, not spells).
@@ -360,7 +545,7 @@ def ground(shape):
         x = dk.mix(element("arcane", 0.5) * (0.6 + 0.4 * np.sin(2 * np.pi * 12 * dk.t(0.5))), (dk.rumble(0.5) * 0.5, 0, 1))
     else:
         raise KeyError(shape)
-    return dk.level(x, -14.0)
+    return dk.level(x, -14.0, TAIL_FLOOR_DB)
 
 
 AREA_DB = {"thorns": -16.0, "frost": -14.0}
@@ -411,7 +596,7 @@ def area(shape):
         x = dk.swish(d, 1400, 400, 0.5, q=0.3) * (0.7 + 0.3 * np.sin(2 * np.pi * 5 * dk.t(d)))
     else:
         raise KeyError(shape)
-    return dk.level(dk.room(x, dk.RT * 0.5, dk.WET * 0.7), AREA_DB.get(shape, -13.0))
+    return dk.level(dk.room(x, dk.RT * 0.5, dk.WET * 0.7), AREA_DB.get(shape, -13.0), TAIL_FLOOR_DB)
 
 
 def lightning_crack(d):
@@ -485,14 +670,21 @@ def windup(length):
 
 
 def power_up(big):
-    """A Super (bigger: a 3-bar one) called: a dark choir and drone swelling
-    out of the ground, then a driven blow."""
-    d = 0.6 if big else 0.42
-    x = dk.mix(_choir((73.4, 110.0, 155.6) if big else (73.4, 110.0), d) * 0.45, (element("arcane", d) * 0.4, 0, 1),
-               (dk.swish(d, 300, 1200, 0.9, q=0.2) * 0.6, 0, 1), *_impact(0.9, d * 0.8))
+    """The Super beat (the impact pass, 2026-11-11): a Super called is air pulled in (a rising band of
+    breath, no pitch, and a low pressure swelling under it), then a hard cut into near silence, so the
+    blow that follows is the event; the contrast is the impact. The big Super (2 or 3 bars) draws a
+    longer, deeper breath with a catch in it. No choir, no drone, no blow of its own (the hit is the blow)."""
     if big:
-        x = dk.mix(x, (dk.rumble(0.9) * 0.6, d * 0.8, 1))
-    return dk.level(dk.room(x, dk.RT * 0.6, dk.WET), -13.0)
+        catch = dk.inhale(0.16, 300, 900, 0.8) * dk.env_dec(0.16, 0.2, 0.01)
+        x = dk.mix((catch * 0.6, 0.0, 1), (dk.inhale(0.62, 220, 1500, 1.6), 0.15, 1.0))
+        # A heartbeat of dread under the breath: two dull knocks, felt more than heard.
+        x = dk.mix(x, (dk.body(110, 70, 0.14, 2.0, tau=0.04), 0.2, 0.35), (dk.body(110, 70, 0.14, 2.0, tau=0.04), 0.5, 0.45))
+        db = -15.5
+    else:
+        x = dk.inhale(0.48, 260, 1600, 1.3)
+        db = -17.0
+    # Near silence after the cut: what is left of the room is a faint breath under -40 dB.
+    return dk.level(x, db)
 
 
 # --- Defense -----------------------------------------------------------
@@ -516,7 +708,8 @@ def parry_ok(look):
         clang = dk.mix(clang * 0.6, whomp, (dk.resonator(196, 0.4, ratios=(1.0, 1.5, 2.2), taus=(0.4, 0.3, 0.2), drop=0.95) * 0.3, 0, 1))
     elif look == "holy":
         clang = dk.mix(clang * 0.8, (np.asarray(s32.choir(146.8, 0.25, 0.6))[:dk.n(0.4)] * 0.35, 0.02, 1))
-    return dk.level(dk.punch(dk.room(clang, dk.RT * 0.35, dk.WET)), -15.0)
+    clang = dk.bite(clang, "steel", DEFENSE_SHARE)
+    return dk.level(dk.glue(dk.punch(dk.room(clang, dk.RT * 0.35, dk.WET)), GLUE["defense"]), -15.0)
 
 
 def parry_perfect():
@@ -526,7 +719,8 @@ def parry_perfect():
                (dk.resonator(587.3 * 0.94, 0.5, taus=(0.14, 0.1, 0.08, 0.05, 0.03), drop=0.97) * 0.3, 0, 1),
                (dk.body(200, 80, 0.6, dk.DRIVE + 1, tau=0.25), 0, 1.0), (dk.crunch(0.04, 2000, dk.TOP + 2000, 0.008), 0, 0.8),
                (dk.rumble(0.8, 140), 0.02, 0.8))
-    return dk.level(dk.punch(dk.room(x, dk.RT * 0.7, dk.WET * 1.3)), -12.0)
+    x = dk.bite(x, "steel", DEFENSE_SHARE + 0.06)
+    return dk.level(dk.glue(dk.punch(dk.room(x, dk.RT * 0.7, dk.WET * 1.3)), GLUE["defense"]), -12.0)
 
 
 ## The tuned ring of a Perfect parry (2026-11-11): a blade singing one true note. The game plays it with
@@ -568,7 +762,8 @@ def block_ok(holy=False, take=1):
                (dk.thud(0.12, 800 * v[2]), 0, 0.9), (dk.resonator(260 * v[0], 0.3, drop=0.99) * 0.15, 0, 1))
     if holy:
         x = dk.mix(x, (np.asarray(s32.choir(130.8, 0.2, 0.6))[:dk.n(0.35)] * 0.4, 0.02, 1))
-    return dk.level(dk.punch(x), -14.0 if holy else -14.5)
+    x = dk.bite(x, "blunt", DEFENSE_SHARE * (0.85 + 0.15 * v[1]))
+    return dk.level(dk.glue(dk.punch(x), GLUE["defense"]), -14.0 if holy else -14.5)
 
 
 def dodge():
@@ -657,9 +852,11 @@ def thorns_hit():
 def ko():
     """A fighter going down: a driven body, flesh, a rumble, a crunch and
     the body landing after."""
-    x = dk.mix(dk.body(190, 70, 0.8, tau=0.3), (dk.thud(0.4, 400), 0, 1.0), (dk.rumble(0.9), 0.05, 0.9),
+    x = dk.mix(dk.body(190, 70, 0.8, tau=0.3),
+               (dk.thud(0.4, 400), 0, 1.0), (dk.rumble(0.9), 0.05, 0.9),
                (dk.crunch(0.06, 1000, 3500, 0.015), 0, 0.6), (dk.thud(0.25, 350), 0.32, 0.7), (dk.sub(55, 36, 0.7), 0, 0.4))
-    return dk.level(dk.punch(dk.room(x, dk.RT * 0.8, dk.WET)), -12.5)
+    x = dk.bite(x, "flesh", DEFENSE_SHARE)
+    return dk.level(dk.glue(dk.punch(dk.room(x, dk.RT * 0.8, dk.WET)), GLUE["defense"]), -12.5)
 
 
 # --- UI ----------------------------------------------------------------
@@ -896,6 +1093,13 @@ def recipes():
     r["hit_super"] = hit_super
     r["super_start"] = lambda: power_up(False)
     r["ultimate_start"] = lambda: power_up(True)
+    for kind in BLAST_KINDS:
+        r["blast_%s" % kind] = lambda k=kind: blast(k)
+    r["blast_boom"] = blast_boom
+    for kind in AFTERMATHS:
+        r["aftermath_%s" % kind] = lambda k=kind: aftermath(k)
+    for kind in KILLS:
+        r["kill_%s" % kind] = lambda k=kind: kill(k)
     for shape in PROJECTILE_SHAPES:
         r["shot_%s" % shape] = lambda sh=shape: shot(sh)
     for shape in STRIKE_SHAPES:

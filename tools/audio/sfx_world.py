@@ -472,8 +472,17 @@ def ambient(kind):
     return dk.level(x, db)
 
 
+def boss_warn():
+    """The Deep's sand clock running out (dungeon.gd plays it once; it had no recipe): two low war-drum
+    blows, the second heavier, and the ground answering. Short and dry so the bank can afford it."""
+    hits = [(dk.mix(dk.body(f, f * 0.55, 0.26, dk.DRIVE, tau=0.08) * g, (dk.crunch(0.03, 600, 2200, 0.006) * 0.4, 0, 1)), t0, 1)
+            for f, g, t0 in ((100, 0.8, 0.0), (90, 1.0, 0.22))]
+    return dk.level(dk.mix(*hits, (dk.rumble(0.25) * 0.4, 0.22, 1)), -13.0, -36.0)
+
+
 def recipes():
     r = {}
+    r["boss_warn"] = boss_warn
     for rarity in STING_RARITIES:
         r["sting_%s" % rarity] = lambda q=rarity: sting(q)
     for name, fn in (("quest_done", quest_done), ("skill_learned", skill_learned), ("weapon_equip", weapon_equip),
