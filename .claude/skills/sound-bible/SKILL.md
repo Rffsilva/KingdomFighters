@@ -74,6 +74,8 @@ One family tune holds the score together; do not write a new melody for a land, 
 
 - **A bed is never louder than the tune** (Ricardo, 2026-11-11: "the organ is overpowering the rest of the instruments ... making the songs sound muffled"). Held voices (drone, choir chords, organ, tremolo) are turned down in one place, `music_lib.BED`; a new held voice gets a line there. Dark is not muffled: the master keeps a presence lift over 1.6 kHz (`PRESENCE_LIFT`), and a lead is not low passed under about 3.4 kHz. When a mix is judged, measure each voice alone (rms and the 150 to 600 Hz band): the lead must be on top.
 
+- **No cow bells, anywhere** (Ricardo, twice: 2026-11-10 and 2026-11-11, "Last four songs have the cow bells again ... Substitute the cowbells for handpan sounds"). A struck voice whose partials are out of tune (`synth32.anvil`, `bell`, a xylophone bar) reads as a cow bell, in a lead and in a drum part alike. A pitched hit in the music is `synth32.handpan` (the drum bars' `a`, tuned to the track's key). And **the music wants drums** ("not enough drums and percussion elements"): every track carries hand percussion (`music_lib.percuss`); do not write a track with bare bars.
+
 ## Rules for space
 1. **No reverb at run time.** Space in the music is baked (a track's `rt60`, `wet`, and its land's `HALLS` damping). Space for effects is `SoundSpace`: echoes (the same sample again, at least 30 ms later and 9 dB under) and a baked tail at least 14 dB under the sound (`test_space` holds both).
 2. **Only what would excite a room carries**: blows, falls, cries, steel, strikes, wind-ups. Menus, pickups, swings, ambience and `hit_taken` stay dry. A new loud family needs a `carry` row or it is dry.
