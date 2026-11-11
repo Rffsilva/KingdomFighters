@@ -617,6 +617,19 @@ func _wearable(k: int, item) -> bool:
 ## two-hander. Returns how many slots changed.
 func equip_best(only_slots: Array = []) -> int:
 	var changed := 0
+	var plan := best_plan(only_slots)
+	for k in plan:
+		if k == 1 and _two_handed_main():
+			continue
+		if equip(k, plan[k]):
+			changed += 1
+	return changed
+
+
+## {slot: the piece Equip best would put there}: only the slots a better
+## wearable piece waits for.
+func best_plan(only_slots: Array = []) -> Dictionary:
+	var out := {}
 	for k in EQUIPMENT_SLOTS.size():
 		if k == 1 and _two_handed_main():
 			continue
@@ -631,9 +644,32 @@ func equip_best(only_slots: Array = []) -> int:
 				continue
 			if best == null or GearBest.score(item) > GearBest.score(best):
 				best = item
-		if best != null and GearBest.is_better(best, current) and equip(k, best):
-			changed += 1
-	return changed
+		if best != null and GearBest.is_better(best, current):
+			out[k] = best
+	return out
+
+
+## Points the closed menu at a character of the roster, as `open` would.
+func _aim(character_roster: CharacterRoster, at: int) -> bool:
+	roster = character_roster
+	slot = at
+	sheet = roster.slots[at]
+	if sheet == null or not sheet.owns_gear():
+		return false
+	account = AccountStore.load_saved(account_path)
+	return true
+
+
+## How many slots of the character hold worse gear than a piece it could wear
+## from the Armory (the loadout check and the "better piece" tip ask).
+func better_waiting(character_roster: CharacterRoster, at: int) -> int:
+	return best_plan().size() if _aim(character_roster, at) else 0
+
+
+## Equip best without opening the menu (the loadout check's fix). Returns how
+## many slots changed.
+func equip_best_for(character_roster: CharacterRoster, at: int) -> int:
+	return equip_best() if _aim(character_roster, at) else 0
 
 
 ## A run's loot was paid: wears the best piece in each bare slot the loot has a
