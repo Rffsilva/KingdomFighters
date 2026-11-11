@@ -1,46 +1,59 @@
 # Overview
 
-## Concept
-Kingdom Fighters is an **action RPG** with a **roguelike** layer. The player names their **family of fighters**, like the Belmonts in Castlevania. Each family member starts as a blank **shell** at level 1 and is built up to their **peak** at max level, with their own stats and specials.
+Rewritten 2026-11-11 to the game as it is built (gameplay review). The first version (2026-10-11) promised drafted roguelike builds, a mentoring family, no interaction button, no loot in a mission and loss on death; [What changed](#what-changed-since-the-first-overview) says where each went. Where this page and a system's own doc differ, the system's doc wins.
 
-Combat is **Souls-like** with the **frame data of a fighting game**, seen from a **2D isometric** view like Diablo. From their **castle**, players go on missions (dungeons, battles) alone or with friends.
+## Concept
+Kingdom Fighters is an **action RPG** with a **roguelike** layer. The player names a **family of fighters**, like the Belmonts in Castlevania: up to 5 characters on one account, sharing one Armory, one wallet and one Kingdom. Each starts as a blank **shell** at level 1 and grows to their **peak** at level 30.
+
+Combat is **Souls-like** with the **frame data of a fighting game**, seen from a **2D isometric** view like Diablo with a steeper camera. From the castle's **courtyard** a character goes out alone or with up to 3 friends: down into a dungeon, out into the lands, or into a Survivor run.
 
 ## Design Pillars
-- **Frame-precise combat**: Souls-like stakes and pacing, with the frame-level dexterity of a fighting game. Combat must stay **crisp**: no loot, pickups or interaction buttons during a mission.
-- **Blank-slate characters**: every fighter starts as a shell and grows to their peak, shaped by their stat choices and the Skills they draft.
-- **Roguelike builds**: Specials, Supers and Ultimates are offered at random, weighted by stats, so every family member turns out different.
-- **A family, not a single hero**: the player builds a family of fighters who can mentor each other.
+- **Frame-precise combat.** Everything but movement is an Action with startup, active and recovery frames. Stakes and pacing are a Souls game's, the dexterity a fighting game's: parries with a Perfect window, cancels, poise, a Super gauge. The same rules hold player against monster and player against player. See [combat.md](combat.md), [combat-rework.md](combat-rework.md).
+- **A shell you shape.** A character is an archetype's starting kit plus what the player does with it: 6 stat points a level, freely respent at the Trainer, and gear and Skills equipped by stat requirements. Nothing is locked to a class; the ten archetypes are starting points. See [soft-classes/](soft-classes/README.md), [progression.md](progression.md).
+- **Skills are earned by playing, not drawn.** Every Skill past the starting kit is learned by a themed quest that asks for the way of fighting the Skill belongs to; bosses and races give trophy Skills. See [skill-rework.md](skill-rework.md), [skill-quests.md](skill-quests.md).
+- **Zero configuration, optional depth.** A new player can go from level 1 to 30 pressing Go and never opening a menu to configure anything. Every system past that (Weapon Master, Super modifiers, Combat options, the Blacksmith, the Gambler) is depth for whoever wants it. See [first-hour.md](first-hour.md), [guidance.md](guidance.md).
+- **Bosses are the peaks.** Every boss has a mechanic no other boss has, a model and a theme of its own, and a unique piece only it drops. A boss is never stunned and never moved. See [bosses.md](bosses.md), [boss-uniques.md](boss-uniques.md).
+- **Solo or with friends, always.** Nothing needs other players and everything accepts them: a Kingdom shared by its members, parties of 4 on rollback netcode. See [online.md](online.md), [server.md](server.md).
 
 ## Setting
-- A **single kingdom**, medieval with fantasy elements such as magic.
-- The **story** comes later. At first, the game is mission-based.
+- A **single kingdom**, medieval with fantasy. Beyond its walls lie six lands, one per race, in the order a character meets them: goblins, skeletons, orcs, trolls, demons and dragonkin, each ruled by a **god**.
+- There is no written story yet. The world tells its own through its lands, bosses and one family tune every land bends its own way ([audio.md](audio.md)).
 
 ## Game Loop
-1. **Castle**: customize the character, review loot, equip and prepare.
-2. **Mission**: a dungeon, or a battle somewhere in the kingdom.
-   - **No loot during a mission**, to keep combat crisp. There are **no items on the floor**, with one exception: **gold coins** that mini-bosses drop (walk over them to take them, shared by the party, see [dungeons.md](dungeons.md)).
-   - Loot is in **chests at the end of the dungeon: one per player**, each in that **player's color** (or other indicator). A player **breaks their own chest by dealing damage to it**. Breaking it is how that player says **"I'm out"**: they leave, and the others can keep fighting. It should feel epic.
-3. **Return** to the castle with the loot.
+1. **Courtyard.** The character walks the castle's courtyard: the Armory (the account's gear and the Skill book), the Trainer (levels and stats), the Weapon Master, the Celestial Blacksmith, the Kingdom Bank, the Gambler, the Helper (quests and tutorials), and the gates. A guide arrow points at the tracked quest's stop.
+2. **Go out**, by one of the gates:
+   - **Dungeon**: six themed dungeons of three floors, five levels each, ending on an Elite, a Race Fighter and a boss ([dungeons.md](dungeons.md)).
+   - **Open World**: the same six races' lands, each with camps, four field bosses and a god's five phase fight ([open-world.md](open-world.md)).
+   - **Survive**: a 20 minute run against hordes through six acts, building a run-only kit from cards. This is the roguelike layer ([survivors.md](survivors.md)).
+   - **Duel Pit, Versus and Online Versus**: player against player.
+3. **Fight.** Potions and gold coins lie on the floor and are taken by walking over them; gear never drops mid fight. The run's loot is paid when you leave: through a dungeon's exit gate, as a land's chests open, or when a Survivor run ends.
+4. **Return.** The courtyard shows the loot summary and one lesson from the run. XP becomes levels at the Trainer, gear goes to the Armory, jewels to the Blacksmith, gold to the Gambler or insurance.
 
-## Missions and Dungeons
-- Dungeons come in **multiple levels** (tiers). Each level has its own **pool of enemies** and **pool of bosses**. The map generator and the Crypt's 4 levels are in [dungeons.md](dungeons.md).
-- **No interaction button.** The world reacts to movement and attacks instead: e.g. **floor triggers** open doors, and **levers are attacked** to move them.
+One dungeon and its land played once cover that dungeon's five levels ([experience.md](experience.md#the-curve)). The gear's tier follows the monsters' level in every mode ([loot-drops.md](loot-drops.md#one-loot-level-2026-11-11)).
+
+## What a character chases
+- **To level 30**: the main quest chain (62 quests) walks every system in order; levels give stats, quests give Skills, chests give gear in four tiers.
+- **At level 30**: Rare pieces with the right attributes, upgrade levels to +12, the 18 dungeon bosses' and the gods' uniques, Super modifiers, weapon mastery, the gods' titles.
+- **After that**: open. What keeps a player going past a finished character (a harder ladder, the family's other characters, friends) is not decided; the options are in [decisions.md](../decisions.md) and [todo.md](../todo.md).
 
 ## Death and Difficulty
-3 difficulty modes, which differ in what happens on death:
-
-| Mode | On death |
-|---|---|
-| **Easy** | Nothing. The player only loses the time |
-| **Medium** | **All items** (equipped gear included) are left in the dungeon. They come back if the player **wins the next run** of it. Dying on that next run loses them for good, Dark Souls style |
-| **Hardcore** | The character dies (permadeath) |
-
-- In an online group, **each player can be on a different mode**.
-- **Medium and Hardcore give bigger rewards**: more loot, more XP, and possibly other bonuses.
+- **Only Easy exists.** A fall costs the run's unopened loot and the time, nothing else: in a dungeon the run is lost, in a land the character wakes at the outpost, in a party a fallen player is a tombstone teammates can break to bring them back.
+- **Medium and Hardcore are not built.** The first design had Medium leave all carried items in the dungeon until the next run of it is won, and Hardcore kill the character, each player on their own mode with bigger rewards (the chest's data still holds their bonuses, [loot-drops.md](loot-drops.md#difficulty)). Whether they are the right answer for the endgame is an open question.
 
 ## Multiplayer
-- The whole game can be played **solo or with friends**, like Diablo. **Each player keeps their own castle.**
-- **Local co-op**: several members of the family go on a mission together. **At least 2 players, ideally 4** (4 on one screen may be hard).
-- **Online co-op**: **up to 4 players**.
-- Players might see each other in a multiplayer lobby (to be decided).
-- **PvP is planned for later.** Combat rules must work the same whether a player fights a monster or another player. For most stats and rules, a player is treated as a **Normal-rank enemy**.
+- **A Kingdom** is a courtyard shared by up to 8 members on the game's server, with one shared Bank. Each account keeps its own characters and Armory.
+- **Online co-op of up to 4** in dungeons, the lands and Survivor runs, on rollback netcode, with joining a run under way.
+- **PvP**: the Duel Pit and Versus on one machine, Online Versus and the Kingdom's dueling ground. Combat is symmetric: a player counts as a Normal-rank enemy, and no rule in the sim is for players only.
+- **Local co-op is not built** (only local Versus and the Duel Pit share a screen).
+
+## What changed since the first overview
+| The first overview said | The game now |
+|---|---|
+| Skills are drafted at random at each level-up, weighted by stats | Levels give stats only; Skills are earned by themed quests (2026-11-03). The roguelike draft lives in Survivor runs' cards |
+| Family members mentor each other | Not built. The family shares the Armory, the wallet and the Kingdom; mentoring is parked in [skills.md](skills.md) |
+| No interaction button; the world reacts to movement and attacks | A is **Interact** (2026-11-03): stops, levers, waypoints, chests |
+| No items on the floor in a mission | Potions and gold coins drop (2026-10-25); gear is still paid only on leaving |
+| A chest per player at the dungeon's end, broken to say "I'm out" | An exit gate, and a loot summary in the courtyard (2026-11-01) |
+| Three difficulty modes | Only Easy |
+| Each player keeps their own castle | Members share a Kingdom's courtyard |
+| Local co-op of 2 to 4 | Not built; co-op is online |
