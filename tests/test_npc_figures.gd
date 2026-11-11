@@ -76,6 +76,12 @@ func _init() -> void:
 	for job in figures._jobs:
 		for slot in figures._jobs[job]:
 			_check(load(figures._jobs[job][slot]) is ArmorData, "job %s: %s does not load" % [job, slot])
+	# A crowd's figures differ (art review 2026-11-10): by variant a build of its own, some bare headed; a child has a big head.
+	_check(figures.has(&"goblin/stir~1"), "a variant of a figure is still that figure")
+	_check(figures.fighter(&"goblin/stir~1").stats.helm == null, "variant 1 goes bare headed")
+	_check(figures.fighter(&"goblin/stir~2").stats.helm != null, "variant 2 keeps its job's helm")
+	_check(figures.height(&"goblin~4") > figures.height(&"goblin~1"), "variants differ in height")
+	_check(figures._painter(&"goblin_kid").head_grow > 1.0, "a child's head is big for its body")
 	# Life (2026-11-08): it looks about on its own rhythm and glances only when the character is near.
 	var far := figures.live(&"gatekeeper", Vector2.ZERO, Vector2(NpcMotion.GLANCE_RANGE + 300.0, 0), true, false, 0)
 	_check(far.toward == NpcMotion.idle_facing(&"gatekeeper", 0), "a far character is not looked at")

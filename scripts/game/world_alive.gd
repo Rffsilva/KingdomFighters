@@ -443,7 +443,7 @@ func _draw_goblin(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) 
 	var who: StringName = map.region.civilian_figure
 	if t.get("kid", false):
 		who = StringName(String(who) + "_kid")
-	p.figures.draw_as(canvas, who, s - Vector2(0, bob * 0.5), 0 if f > 0.0 else 4, frame + int(t.seed) if run else 0, frame, &"" if t.get("kid", false) else t.job)
+	p.figures.draw_as(canvas, who, s - Vector2(0, bob * 0.5), 0 if f > 0.0 else 4, frame + int(t.seed) if run else 0, frame, &"" if t.get("kid", false) else t.job, int(t.seed))
 	match t.job:
 		&"stir":
 			var a := frame * 0.15

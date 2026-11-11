@@ -44,3 +44,7 @@ Everything a stop touches, as the Timeline Manager did (2026-11-07):
 - A contact sheet of the whole cast: `xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/npc_sheet.gd -- out=npcs.png [ids=a,b] [facing=2|all] [act=0.5]` (`facing=all` shows one NPC's five drawn facings).
 - Shoot it: `tools/courtyard_shots.gd at=x,y`, `tools/dungeon_shots.gd hall`, or the Scrapmoor scenes of [look-book](../look-book/SKILL.md). Look at it facing the camera and turned toward the character.
 - Run [add-anything](../add-anything/SKILL.md) for a new NPC (quest guide stop, Glossary, tour card if it is a stop).
+
+## Crowds and children
+
+A crowd that shares one figure passes a variant to `NpcFigures.draw_as(..., job, variant)` (the thing's seed): `NpcFigures.VARIANTS` gives each a size and width of its own and some go bare headed. A child's entry (`<id>_kid`) has `head` (percent, about 128) and a slight `width` so it reads as a child and not a small adult.

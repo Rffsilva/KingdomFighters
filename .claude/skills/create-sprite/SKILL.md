@@ -44,3 +44,10 @@ Floors, walls, caps, chests **and the props** are modeled ([the world](../../../
 - **Art stays separate from gameplay**: nothing in `scripts/sim/` reads art; a sprite never changes hitboxes (the body in the sim stays `body_radius` 24, size comes from races).
 - 8 directions, no free rotation. Anything that must point somewhere is drawn per facing, or rotated by code to one of 8.
 - Everything is reproducible from the model: no hand-edited PNGs. Fix the model and regenerate.
+
+## Capes, hands and icons (art review 2026-11-10)
+
+- A cape is dyed by its color key, so its detail is shape only: `armor.cape` gives folds, a rolled hem and a collar roll. Keep a player's cape off the floor (`bottom` 7 or more).
+- One accessory per set that floats or glows (a wheel, a halo or wings, not all three).
+- A glove icon is the forearm and fist as a pair (`gen_item_icons.glove_icon`), not the whole sleeve.
+- A full `gen_lowpoly_art.py` run takes about 20 minutes; run it in the background, then `godot --headless --path . --import`.
