@@ -176,6 +176,10 @@ var beam_serial := -1
 var crack_milli := 0
 ## The ramp (UnitData.ramp_damage_percent): the steps of Health the boss has lost, as last told to the view.
 var boss_ramp := 0
+## Plague (UnitData.plague_seconds): the frames to the next spread. Frenzy: where the last pool was left.
+var plague_ticks := 0
+var frenzy_at := Vector2i.ZERO
+var frenzy_on := false
 ## Raised once already by a boss's Raise the Fallen (ActionData.raise_fallen): it stays down the next time.
 var raised := false
 ## Skyfall (Aurelion's unique): ticks left of the dive a Dodge armed, and of the rest after a dive.

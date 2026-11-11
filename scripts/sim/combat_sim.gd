@@ -71,6 +71,8 @@ const WALL_GRID_MIN_WALLS := 24
 ## Ice walls a boss raised mid-fight (UnitData.wall_seconds): groups of 5 ints, x, y, width, height (px, the wall's
 ## top left corner) and the frames it has left. They stop every body like the config's walls and are part of the state.
 var ice_walls := PackedInt32Array()
+## Rubble a rockfall left (ProjectileData.rubble_px): the same five ints a block, and it stops bodies the same way.
+var rubble := PackedInt32Array()
 var _wall_grid := {}
 var _wall_grid_margin := -1
 var _wall_grid_source: Array[Rect2i] = []
@@ -149,6 +151,7 @@ func note_slot_holder(f: FighterState) -> void:
 func step(inputs: Array[SimInput]) -> void:
 	events.clear()
 	_age_ice_walls()
+	_age_rubble()
 	# Every fighter decides from the same state before anyone acts, so the
 	# order of the fighters doesn't matter.
 	var resolved: Array[SimInput] = []
@@ -2206,6 +2209,10 @@ func _burst_bombs(results: Array[Dictionary]) -> void:
 		var shooter := fighters[p.owner]
 		events.append({"type": "burst", "owner": p.owner, "pos": p.pos, "radius": data.burst_radius,
 			"action": p.action.id})
+		if data.rubble_px > 0:
+			var at := p.pos / UNITS_PER_PX
+			add_rubble(Rect2i(at.x - data.rubble_px / 2, at.y - data.rubble_px / 2, data.rubble_px, data.rubble_px),
+				data.rubble_seconds * TICKS_PER_SECOND, data.rubble_max)
 		for j in fighters.size():
 			var t := fighters[j]
 			if (j == p.owner or t.lies_dead() or t.stats.replica
@@ -2763,6 +2770,8 @@ func _apply_self_effects() -> void:
 			apply_buff(f, f.action.self_buff)
 		if f.action.raise_fallen > 0:
 			BossRules.raise_fallen(self, i, f)
+		if f.action.shatter_walls:
+			shatter_ice_walls(i, f.action.shatter_damage, f.action.shatter_radius)
 		if f.action.summon_count > 0:
 			events.append({"type": "summon", "fighter": i, "unit": f.action.summon_unit,
 				"count": f.action.summon_count, "action": f.action.id})
@@ -3700,6 +3709,10 @@ func _clamp_to_arena(f: FighterState) -> void:
 		var r := f.stats.radius()
 		for k in range(0, ice_walls.size(), 5):
 			_push_out_of_wall(f, Rect2i(ice_walls[k], ice_walls[k + 1], ice_walls[k + 2], ice_walls[k + 3]), r)
+	if not rubble.is_empty():
+		var rr := f.stats.radius()
+		for k in range(0, rubble.size(), 5):
+			_push_out_of_wall(f, Rect2i(rubble[k], rubble[k + 1], rubble[k + 2], rubble[k + 3]), rr)
 
 
 ## Raises a slab of ice (px) that stands for `ticks` frames: nobody is pushed by it, but it stops bodies from then on.
@@ -3710,6 +3723,53 @@ func add_ice_wall(rect: Rect2i, ticks: int) -> void:
 
 func ice_wall_count() -> int:
 	return ice_walls.size() / 5
+
+
+## A heap of rubble (px) that stands for `ticks` frames; past `most` heaps the oldest crumbles.
+func add_rubble(rect: Rect2i, ticks: int, most: int) -> void:
+	while most > 0 and rubble.size() / 5 >= most:
+		events.append({"type": "rubble_gone", "rect": Rect2i(rubble[0], rubble[1], rubble[2], rubble[3])})
+		for _n in 5:
+			rubble.remove_at(0)
+	rubble.append_array(PackedInt32Array([rect.position.x, rect.position.y, rect.size.x, rect.size.y, ticks]))
+	events.append({"type": "rubble", "rect": rect})
+
+
+func rubble_count() -> int:
+	return rubble.size() / 5
+
+
+func _age_rubble() -> void:
+	var k := 0
+	while k < rubble.size():
+		rubble[k + 4] -= 1
+		if rubble[k + 4] <= 0:
+			events.append({"type": "rubble_gone", "rect": Rect2i(rubble[k], rubble[k + 1], rubble[k + 2], rubble[k + 3])})
+			for _n in 5:
+				rubble.remove_at(k)
+		else:
+			k += 5
+
+
+## Every slab of ice bursts at once (ActionData.shatter_walls): each fighter hostile to `index` within `radius` px of
+## a slab's middle takes `damage`, once per slab. Returns how many slabs burst.
+func shatter_ice_walls(index: int, damage: int, radius: int) -> int:
+	var f := fighters[index]
+	var n := ice_walls.size() / 5
+	for k in range(0, ice_walls.size(), 5):
+		var mid := Vector2i(ice_walls[k] + ice_walls[k + 2] / 2, ice_walls[k + 1] + ice_walls[k + 3] / 2) * UNITS_PER_PX
+		events.append({"type": "ice_shatter", "pos": mid, "radius": radius,
+			"rect": Rect2i(ice_walls[k], ice_walls[k + 1], ice_walls[k + 2], ice_walls[k + 3])})
+		for j in fighters.size():
+			var t := fighters[j]
+			if j == index or t.status == FighterState.Status.KO or not hostile(f, t):
+				continue
+			var d := t.pos - mid
+			var reach := (radius + t.stats.radius()) * UNITS_PER_PX
+			if d.x * d.x + d.y * d.y <= reach * reach:
+				hazard_hit(j, damage)
+	ice_walls = PackedInt32Array()
+	return n
 
 
 ## One frame older; a slab that runs out shatters (an event for the view).
@@ -3937,6 +3997,8 @@ func snapshot() -> String:
 		parts.append(p.snapshot())
 	if not ice_walls.is_empty():
 		parts.append("I" + ",".join(Array(ice_walls).map(func(v): return str(v))))
+	if not rubble.is_empty():
+		parts.append("R" + ",".join(Array(rubble).map(func(v): return str(v))))
 	if gold > 0 or not pickups.is_empty():
 		parts.append("G%d" % gold)
 		for p in pickups:
@@ -3957,7 +4019,8 @@ func save_state() -> Dictionary:
 	for p in pickups:
 		pickup_states.append(StateUtil.read(p))
 	return {"tick": tick, "rng_state": rng_state, "next_action_serial": next_action_serial,
-		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold, "ice_walls": ice_walls.duplicate()}
+		"fighters": fighter_states, "projectiles": projectile_states, "pickups": pickup_states, "gold": gold, "ice_walls": ice_walls.duplicate(),
+		"rubble": rubble.duplicate()}
 
 
 ## Goes back to a state from save_state() of this sim (same fighters, plus
@@ -3982,4 +4045,5 @@ func load_state(state: Dictionary) -> void:
 		pickups.append(p)
 	gold = state.gold
 	ice_walls = state.get("ice_walls", PackedInt32Array()).duplicate()
+	rubble = state.get("rubble", PackedInt32Array()).duplicate()
 	events.clear()

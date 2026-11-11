@@ -168,10 +168,12 @@ def mountain_troll():
         summon_unit="grunt", summon_count=4, self_buff=rage, **TELEGRAPH)
     # Rockfall (docs/design/boss-uniques.md): boulders drop from the ceiling, one on each fighter and more at random.
     fall_shot = projectile(d + "rockfall_projectile.tres", speed=0, lifetime=66, radius=20, spawn_distance=0,
-                           burst_radius=90, rain_count=6, rain_radius=420)
+                           burst_radius=90, rain_count=6, rain_radius=420,
+                           rubble_px=56, rubble_seconds=25, rubble_max=6)
     rockfall = action(
         d + "rockfall.tres", "rockfall", "Rockfall",
-        "Roars at the ceiling: boulders fall, one on each of you and more across the room. The rings show where.",
+        "Roars at the ceiling: boulders fall, one on each of you and more across the room. The rings show where, "
+        "and the rubble stays: use it as cover.",
         startup=70, active=4, recovery=60, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
         is_special=True, mana_cost=0, projectile=fall_shot, **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=70, light_weight=25, medium_weight=30, heavy_weight=25,
@@ -578,16 +580,34 @@ def bog_troll():
                       area_radius=135, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
                       hit_status=STATUS("poisoned"), invulnerable_from=28, invulnerable_frames=80,
                       move_distance=380, move_start=36, move_frames=60, pass_through=True, **TELEGRAPH)
+    # Rot Frenzy (boss-uniques.md, 33%): no more trolls from the swamp. He is a walking poison cloud: faster, and every
+    # few steps he leaves a pool of bog behind him. Plague: his poison jumps between fighters who stand together.
+    frenzy_buff = buff(d + "rot_frenzy_walk_buff.tres", "rot_frenzy_walk", "Rot Frenzy", duration=36000,
+                       move_speed_percent=118, action_speed_percent=120)
+    frenzy = action(d + "rot_frenzy_walk.tres", "rot_frenzy_walk", "Rot Frenzy",
+                    "The swamp fever takes him: he is faster, and wherever he walks he leaves a pool of poison. "
+                    "Keep to the dry stone.",
+                    startup=62, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0, self_buff=frenzy_buff,
+                    **TELEGRAPH)
+    step_shot = projectile(d + "rot_step_projectile.tres", speed=0, lifetime=600, radius=60, spawn_distance=0,
+                           max_hits=40, hit_interval=30)
+    step_pool = action(d + "rot_step.tres", "rot_step", "Rot Pool", "A pool of poison where Murkgut walked.",
+                       startup=1, active=1, recovery=1, damage=10, hitstun=8, blockstun=6, poise="light", hitstop=4,
+                       is_special=True, mana_cost=0, projectile=step_shot, hit_status=STATUS("poisoned"))
+    look("rot_frenzy_walk", "roar", "nature")
+    look("rot_step", "roar", "nature", projectile_shape="boulder")
     look("submerge", "slam", "nature", area_shape="quake")
     profile = ai(d + "ai.tres", spacing=72, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=80, attack_cooldown_max=140)
-    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, frenzy)]
     finish("troll_bog", "Murkgut the Bog Troll",
            "A troll grown fat on the swamp, mossy and dripping, who fights with a rotten log and spits bog muck. "
            "Everything he touches is poisoned.",
            d, {"helm": ("murkgut_crown", "Reed Crown", 0, 7, 9), "gloves": ("murkgut_gauntlets", "Mossy Fists", 1, 4, 5),
                "chest": ("murkgut_slab", "Peat Breastplate", 2, 14, 22), "pants": ("murkgut_greaves", "Mud Greaves", 3, 7, 11)},
-           w, [spit, mire, call, flood, submerge], profile, phases, 1000, 70, 180)
+           w, [spit, mire, call, flood, submerge], profile, phases, 1000, 70, 180,
+           extra=dict(plague_status=STATUS("poisoned"), plague_radius_px=110, plague_seconds=2,
+                      frenzy_phase=2, frenzy_step_px=90, frenzy_pool=step_pool))
     look("murkgut_light", "maul_shove", "blunt")
     look("murkgut_medium", "maul_sweep", "blunt")
     look("murkgut_heavy", "maul_smash", "nature")
@@ -616,6 +636,16 @@ def frost_troll():
                              "Bellows into the cold: troll grunts climb out of the ice.",
                              "Whiteout", "The blizzard answers him: more trolls, and a faster Frostgrim.",
                              "whiteout", "ice", 3, 4)
+    # Whiteout (boss-uniques.md, 33%): no more trolls from the ice. Every wall in the room bursts into shrapnel at
+    # once, then the blizzard closes in (the view shrinks) and he fights faster.
+    white_buff = buff(d + "whiteout_storm_buff.tres", "whiteout_storm", "Whiteout", duration=36000,
+                      move_speed_percent=118, action_speed_percent=125)
+    whiteout = action(d + "whiteout_shatter.tres", "whiteout_shatter", "Whiteout",
+                      "Roars, and every wall of ice in the room bursts into shrapnel: stand clear of them. Then the "
+                      "blizzard closes in.",
+                      startup=80, active=6, recovery=44, no_hitbox=True, is_special=True, mana_cost=0,
+                      self_buff=white_buff, shatter_walls=True, shatter_damage=60, shatter_radius=150, **TELEGRAPH)
+    look("whiteout_shatter", "roar", "ice")
     # Ice Spikes: spikes erupt under each fighter and across the room, chilling whoever they touch.
     spike_shot = projectile(d + "ice_spikes_projectile.tres", speed=0, lifetime=54, radius=20, spawn_distance=0,
                             burst_radius=70, rain_count=6, rain_radius=420)
@@ -625,13 +655,13 @@ def frost_troll():
                     is_special=True, mana_cost=0, projectile=spike_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=72, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=80, attack_cooldown_max=140)
-    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, whiteout)]
     finish("troll_frost", "Frostgrim the Ice Troll",
            "A troll of the high caves, blue as a glacier, with a maul of ice. Every step frosts the floor, and the "
            "cold slows whoever he hits.",
            d, {"helm": ("frostgrim_crown", "Rime Crown", 0, 8, 10), "gloves": ("frostgrim_gauntlets", "Ice Fists", 1, 5, 6),
                "chest": ("frostgrim_slab", "Glacier Breastplate", 2, 16, 24), "pants": ("frostgrim_greaves", "Rime Greaves", 3, 8, 12)},
-           w, [shard, frost, call, spikes], profile, phases, 1050, 66, 185, extra=dict(chill_freezes=True, wall_seconds=14, wall_life_seconds=12, wall_length_px=280, wall_thick_px=36, wall_max=3))
+           w, [shard, frost, call, spikes], profile, phases, 1050, 66, 185, extra=dict(chill_freezes=True, wall_seconds=14, wall_life_seconds=12, wall_length_px=280, wall_thick_px=36, wall_max=3, blizzard_phase=2))
     look("frostgrim_light", "maul_shove", "blunt")
     look("frostgrim_medium", "maul_sweep", "ice")
     look("frostgrim_heavy", "maul_smash", "ice")

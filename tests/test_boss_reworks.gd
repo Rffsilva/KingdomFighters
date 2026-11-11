@@ -21,6 +21,9 @@ func _init() -> void:
 	_test_thrown_axe()
 	_test_raise_the_fallen()
 	_test_siege_gate()
+	_test_rubble()
+	_test_plague_and_frenzy()
+	_test_whiteout()
 	_test_data()
 	if _failures.is_empty():
 		print("test_boss_reworks: all passed")
@@ -213,6 +216,96 @@ func _test_siege_gate() -> void:
 			guarded = true
 			_check(not boss.guards_from(0), "the slab guards his front only")
 	_check(guarded, "the slab guards him while he charges")
+
+
+func _test_rubble() -> void:
+	var sim := _sim(&"troll_mountain", &"troll", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	var rockfall: ActionData = load("res://data/bosses/mogrash/rockfall.tres")
+	_check(rockfall.projectile.rubble_px > 0, "Rockfall leaves rubble")
+	boss.boss_queue.append(rockfall)
+	for k in 300:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+	_check(sim.rubble_count() >= 3 and sim.rubble_count() <= rockfall.projectile.rubble_max,
+		"heaps stand where the boulders fell (%d)" % sim.rubble_count())
+	var rect := Rect2i(sim.rubble[0], sim.rubble[1], sim.rubble[2], sim.rubble[3])
+	var p := sim.fighters[0]
+	p.pos = rect.get_center() * U
+	_step(sim, 2)
+	_check(not rect.has_point(p.pos / U), "a heap stops a body")
+	var saved := sim.save_state()
+	var count := sim.rubble_count()
+	sim.rubble = PackedInt32Array()
+	sim.load_state(saved)
+	_check(sim.rubble_count() == count, "the rubble is part of the saved state")
+	for k in 8:
+		sim.add_rubble(Rect2i(900 + k * 60, 900, 40, 40), 600, 6)
+	_check(sim.rubble_count() == 6, "past six heaps the oldest crumbles")
+	sim.rubble = PackedInt32Array()
+	sim.add_rubble(Rect2i(0, 0, 10, 10), 3, 6)
+	_step(sim, 5)
+	_check(sim.rubble_count() == 0, "a heap crumbles when its time runs out")
+
+
+func _test_plague_and_frenzy() -> void:
+	var unit := _unit(&"troll_bog")
+	_check(unit.plague_status != null and unit.plague_radius_px > 0, "Murkgut's poison is a plague")
+	var sim := _sim(&"troll_bog", &"troll", [Vector2i(-700, 0), Vector2i(-760, 0), Vector2i(-700, 900)])
+	var boss := sim.fighters[3]
+	sim.apply_status(sim.fighters[0], unit.plague_status)
+	for k in unit.plague_seconds * 60 + 2:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+	_check(sim.fighters[1].status_effect == unit.plague_status, "the poison jumps to a fighter who stands close")
+	_check(sim.fighters[2].status_effect != unit.plague_status, "but not to one far away")
+	_check(boss.status_effect != unit.plague_status, "and never to Murkgut himself")
+	# Rot Frenzy: from his last phase he leaves pools where he walks.
+	_check(unit.frenzy_phase == 2 and unit.frenzy_pool != null and unit.phases[1].action.summon_count == 0,
+		"his last phase is the Rot Frenzy, with no more trolls from the swamp")
+	var before := sim.projectiles.size()
+	boss.boss_phase = 2
+	var pools := 0
+	for k in 240:
+		boss.ai_cooldown = 100000
+		boss.pos += Vector2i(-3, 0) * U
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "frenzy_pool":
+				pools += 1
+	_check(pools >= 5 and sim.projectiles.size() > before, "he leaves a pool every few steps (%d)" % pools)
+	var a := _sim(&"troll_bog", &"troll", [Vector2i(-300, 0)])
+	var b := _sim(&"troll_bog", &"troll", [Vector2i(-300, 0)])
+	a.fighters[1].boss_phase = 2
+	b.fighters[1].boss_phase = 2
+	_step(a, 600)
+	_step(b, 600)
+	_check(a.snapshot() == b.snapshot(), "the frenzy is deterministic")
+
+
+func _test_whiteout() -> void:
+	var unit := _unit(&"troll_frost")
+	var white: ActionData = unit.phases[1].action
+	_check(white.shatter_walls and white.summon_count == 0 and unit.blizzard_phase == 2, "Frostgrim's last phase is the Whiteout")
+	var sim := _sim(&"troll_frost", &"troll", [Vector2i(-300, 0), Vector2i(-900, 900)])
+	var boss := sim.fighters[2]
+	sim.add_ice_wall(Rect2i(-340, -100, 36, 200), 6000)
+	sim.add_ice_wall(Rect2i(600, 600, 200, 36), 6000)
+	var hurt: Array[int] = []
+	boss.boss_queue.append(white)
+	var burst := 0
+	for k in 200:
+		boss.ai_cooldown = 100000
+		boss.wall_ticks = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "ice_shatter":
+				burst += 1
+			if e.type == "hazard":
+				hurt.append(e.target)
+	_check(burst == 2 and sim.ice_wall_count() == 0, "every wall bursts at once (%d)" % burst)
+	_check(hurt.has(0), "whoever stands by a wall is hit by the shrapnel")
+	_check(not hurt.has(1) and not hurt.has(2), "and whoever stands clear is not, nor Frostgrim")
 
 
 func _test_heat_gauge() -> void:

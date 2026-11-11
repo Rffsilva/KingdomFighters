@@ -11,3 +11,6 @@ spawn_distance = 0
 burst_radius = 90
 rain_count = 6
 rain_radius = 420
+rubble_px = 56
+rubble_seconds = 25
+rubble_max = 6

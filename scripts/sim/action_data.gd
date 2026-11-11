@@ -320,6 +320,11 @@ static func weapon_class_name(c: WeaponClass) -> String:
 ## never one raised before) get up as ghosts with `raise_health_percent` of their Health. Grasha.
 @export var raise_fallen := 0
 @export var raise_health_percent := 50
+## Whiteout: on its first active frame every slab of ice in the room bursts (CombatSim.shatter_ice_walls): whoever
+## stands within `shatter_radius` px of a slab takes `shatter_damage`. Frostgrim.
+@export var shatter_walls := false
+@export var shatter_damage := 0
+@export var shatter_radius := 0
 
 @export_group("Bouncing beam")
 ## A boss move whose first line (the hit box) is followed by a beam that bounces: it bends toward the next living

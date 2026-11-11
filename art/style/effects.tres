@@ -5,6 +5,9 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"rot_frenzy_walk": &"nature",
+&"rot_step": &"nature",
+&"whiteout_shatter": &"ice",
 &"hurl_the_axe": &"slash",
 &"raise_the_fallen": &"arcane",
 &"ghost_walk": &"arcane",
@@ -747,6 +750,7 @@ elements = {
 &"toll_skill": &"blunt"
 }
 projectile_shapes = {
+&"rot_step": &"boulder",
 &"hurl_the_axe": &"axe",
 &"lava_tiles": &"flames",
 &"spore_puff": &"boulder",

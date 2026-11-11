@@ -41,6 +41,7 @@ wall_life_seconds = 12
 wall_length_px = 280
 wall_thick_px = 36
 wall_max = 3
+blizzard_phase = 2
 helm = ExtResource("2_r")
 gloves = ExtResource("3_r")
 chest = ExtResource("4_r")
