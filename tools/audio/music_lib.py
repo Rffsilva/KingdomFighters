@@ -2867,16 +2867,29 @@ def _woven(tracks):
 
 
 ## Hand percussion under every track (2026-11-11, Ricardo: "there is not enough drums and percussion
-## elements"): a frame drum and a seed shaker in every bar, in the bar's own count, half as loud in the
-## bars where the track's own drums rest so its quiet sections stay quiet, and with a turn of the frame
-## drum into every fourth bar. PERC_GAIN is their level against a track's own drum hits.
+## elements"): a frame drum and a seed shaker in every bar, half as loud in the bars where the track's
+## own drums rest so its quiet sections stay quiet. PERC_GAIN is their level against a track's own hits.
+## They play **only on the track's own pulse** (Ricardo, the same day: "some drums feel a bit off
+## beat"; the first pattern was one syncopated figure laid over 74 different grooves, and it read a bar
+## of 12 as a 6/8 where some are waltzes): the frame drum on the beats, the first one strongest, and the
+## shaker straight between them. A bar of 12 is counted the way the track's own notes fall (beat_steps()).
 PERC_GAIN = 0.55
-PERC = {16: ({0: 1.0, 6: 0.55, 10: 0.8, 14: 0.45}, {2: 0.6, 4: 0.9, 6: 0.5, 8: 0.6, 10: 0.5, 12: 0.9, 14: 0.6}, {11: 0.5, 13: 0.7, 15: 0.9}),
-        12: ({0: 1.0, 6: 0.8, 10: 0.45}, {2: 0.6, 3: 0.9, 5: 0.5, 8: 0.6, 9: 0.9, 11: 0.5}, {9: 0.6, 11: 0.9})}
+PERC_BEAT, PERC_FIRST, PERC_SHAKER = 0.6, 1.0, 0.7
+
+
+def beat_steps(track):
+    """The steps a beat is long: 4 in a bar of 16; in a bar of 12, 4 (a waltz, three beats) or 6 (a
+    6/8, two), by where the track's own notes and drums start more often."""
+    if track.steps != 12:
+        return 4
+    starts = [e[0] % 12 for ch in track.channels for e in ch.events] + [e[0] % 12 for e in track.drums]
+    waltz = sum(1 for s_ in starts if s_ in (4, 8))
+    compound = sum(1 for s_ in starts if s_ in (3, 6, 9))
+    return 4 if waltz > compound else 6
 
 
 def percuss(track):
-    frame, shaker, turn = PERC.get(track.steps, PERC[16])
+    beat = beat_steps(track)
     busy = {st // track.steps for st, _, _, _ in track.drums}
     # With no drum of its own a track has no drum level: give it one.
     if not track.drums:
@@ -2884,13 +2897,9 @@ def percuss(track):
     out = []
     for bar in range(track.bars):
         level = PERC_GAIN * (1.0 if bar in busy else 0.5)
-        for step, vel in frame.items():
-            out.append((bar * track.steps + step, 1, "f", vel * level))
-        for step, vel in shaker.items():
-            out.append((bar * track.steps + step, 1, "j", vel * level))
-        if bar % 4 == 3:
-            for step, vel in turn.items():
-                out.append((bar * track.steps + step, 1, "f", vel * level))
+        for step in range(0, track.steps, beat):
+            out.append((bar * track.steps + step, 1, "f", (PERC_FIRST if step == 0 else PERC_BEAT) * level))
+            out.append((bar * track.steps + step + beat // 2, 1, "j", PERC_SHAKER * level))
     track.drums = list(track.drums) + out
     return track
 
