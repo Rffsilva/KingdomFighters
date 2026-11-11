@@ -1,0 +1,551 @@
+class_name BattleRunner
+extends RefCounted
+## Plays a siege in a CombatSim (docs/design/battles.md, Battles step 1: defend the castle): the gate of the
+## Kingdom's castle at the far end of three lanes, the Kingdom's army in front of it (the players' battalions, led by a
+## player or held by the garrison), and a race coming down the lanes in waves that end on a warlord with a war band.
+## Soldiers are ordinary fighters run by the soldier AI with a goal (FighterState.ai_goal): a lane spot to hold,
+## the enemy's end of the lane to push to, the leader to fall back to. The leader's order travels in the tick's
+## input (SimInput.order). The gate is a fighter that only enemies can hurt: its Health is kept full each tick and what
+## it lost is taken off the gate's strength. Call `step(inputs)` once a tick before CombatSim.step with the same inputs.
+## Integer math only, its own seeded random numbers, like the other runners.
+##
+## Fighter slots: the players' first (as given), then the gate, then the Kingdom's soldiers, then the attackers.
+
+const PLAYER_TEAM := 1
+const MONSTER_TEAM := 2
+const UNITS_DIR := "res://data/units/%s.tres"
+const RACES_DIR := "res://data/races/%s.tres"
+const HUMAN: RaceData = preload("res://data/races/human.tres")
+## The six races an attacker is drawn from.
+const RACES: Array[StringName] = [&"goblin", &"skeleton", &"orc", &"troll", &"demon", &"dragonkin"]
+
+var config: BattleConfig
+var sim: CombatSim
+var threat := 1
+var race_id: StringName = &"goblin"
+var race: RaceData
+## The level of the Kingdom's soldiers (the players' average) and of the attackers.
+var level := 1
+var enemy_level := 1
+## The players' fighters (leaders), the lane each leads and the order each last gave.
+var players: Array[int] = []
+var player_lane: Array[int] = []
+var orders: Array[int] = []
+## Ticks each leader has lain as a tombstone.
+var down_ticks: Array[int] = []
+## The gate's fighter slot, its strength at the start and what is left (thousandths).
+var gate := -1
+var gate_max := 0
+var gate_milli := 0
+## Kingdom soldier slot -> {kind, lane, n} (n: its place in the battalion). Attacker slot -> {rank, level, lane}.
+var allies := {}
+var recipes := {}
+var tick := 0
+var kills := 0
+var won := false
+var lost := false
+## Why it was lost: "gate", "fallen" (a leader's tombstone not raised in time).
+var lost_reason := ""
+var final_push := false
+## The attackers' slot of the warlord, -1 until it comes.
+var warlord := -1
+## What happened this tick, for the scene: {type: order | wave | warlord | ally_down | kill | gate_hit | final_push |
+## rescue | won | lost, ...}.
+var events: Array[Dictionary] = []
+var _queue: Array[Dictionary] = []
+var _next := 0
+var _rng := 1
+var _counted := {}
+var _ko_at := {}
+var _rescuers: Array[int] = []
+var _stats_cache := {}
+var _spawned := 0
+
+
+## `player_slots`: the leaders' fighters in the sim, already added (they are put in their lanes). `army`: the
+## Kingdom's soldiers by kind ({"grunt": 4, ...}). `race_choice`: the attackers' race, drawn from the seed when empty.
+func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, siege_threat: int, army: Dictionary,
+		player_slots: Array[int], race_choice: StringName = &"") -> void:
+	config = battle_config
+	sim = game_sim
+	threat = clampi(siege_threat, 1, config.max_threat)
+	_rng = (seed_value & CombatSim.RNG_MASK) | 1
+	race_id = race_choice if race_choice != &"" else RACES[_roll(RACES.size())]
+	race = load(RACES_DIR % race_id)
+	players = player_slots.duplicate()
+	var total := 0
+	for k in players.size():
+		var f := sim.fighters[players[k]]
+		f.stats.team = PLAYER_TEAM
+		f.stats.tombstone = true
+		total += f.stats.level
+		player_lane.append(_lane_order()[k % config.lanes])
+		orders.append(config.default_order)
+		down_ticks.append(0)
+	level = total / maxi(players.size(), 1)
+	enemy_level = config.enemy_level(level, threat)
+	_make_gate()
+	_place_army(army)
+	_make_queue()
+
+
+# --- Geometry (pixels; the sim holds hundredths) ---
+
+## The lanes in the order leaders take them: the leader's lane first, then the others from the left.
+func _lane_order() -> Array[int]:
+	var out: Array[int] = [config.leader_lane]
+	for l in config.lanes:
+		if l != config.leader_lane:
+			out.append(l)
+	return out
+
+
+func lane_x(lane: int) -> int:
+	return (2 * lane - (config.lanes - 1)) * config.lane_spacing_px / 2
+
+
+func gate_pos_px() -> Vector2i:
+	return Vector2i(0, config.gate_y_px)
+
+
+## Where the `n`th soldier of a battalion stands in `lane` on the hold line (pixels).
+func hold_spot_px(lane: int, n: int) -> Vector2i:
+	var col := n % 4
+	var row := n / 4
+	return Vector2i(lane_x(lane) + (2 * col - 3) * config.rank_spacing_px / 2,
+			config.gate_y_px + config.hold_line_px + row * config.rank_spacing_px)
+
+
+func push_spot_px(lane: int, n: int) -> Vector2i:
+	var hold := hold_spot_px(lane, n)
+	return Vector2i(hold.x, config.spawn_y_px - config.push_stop_px + (n / 4) * config.rank_spacing_px)
+
+
+## Where an attacker of `lane` walks to: in front of the gate, spread by lane.
+func gate_front_px(lane: int) -> Vector2i:
+	return Vector2i((2 * lane - (config.lanes - 1)) * config.gate_goal_spread_px / 2, config.gate_y_px + config.gate_front_px)
+
+
+## The sim configuration of a siege: the base one with the field's walls and tombstones.
+static func sim_config(base: SimConfig, battle: BattleConfig) -> SimConfig:
+	var c: SimConfig = base.duplicate()
+	c.arena_half_width = battle.field_half_x_px
+	c.arena_half_height = battle.field_half_y_px
+	return c
+
+
+## The army dealt into battalions (arrays of kinds) for `lane_count` lanes, the leader's first: as many battalions as
+## the army fills, every kind dealt round the battalions in turn so each gets its Elite and its share of the rest.
+static func battalions(army: Dictionary, battle: BattleConfig) -> Array:
+	var total := 0
+	for kind in BattleConfig.KINDS:
+		total += maxi(int(army.get(str(kind), 0)), 0)
+	var count := mini((total + battle.battalion_size - 1) / maxi(battle.battalion_size, 1), battle.max_battalions)
+	var out := []
+	for b in count:
+		out.append([] as Array[StringName])
+	var at := 0
+	for kind in BattleConfig.KINDS:
+		for k in maxi(int(army.get(str(kind), 0)), 0):
+			if count == 0:
+				return out
+			var tries := 0
+			while out[at % count].size() >= battle.battalion_size and tries < count:
+				at += 1
+				tries += 1
+			if tries >= count:
+				return out
+			out[at % count].append(kind)
+			at += 1
+	return out
+
+
+# --- Making the field ---
+
+func _make_gate() -> void:
+	var stats: FighterStats = DungeonRunner.BASE.duplicate()
+	stats.display_name = "Gate"
+	stats.max_health = 1000000
+	stats.ai = null
+	stats.ai_attack_interval = 0
+	stats.team = PLAYER_TEAM
+	stats.refill_on_ko = false
+	stats.helm = null
+	stats.gloves = null
+	stats.chest = null
+	stats.pants = null
+	stats.level = 1
+	gate = sim.add_fighter(stats, gate_pos_px(), 4)
+	gate_max = config.gate_strength(enemy_level, threat)
+	gate_milli = gate_max * 1000
+
+
+func _place_army(army: Dictionary) -> void:
+	var order := _lane_order()
+	var deals := battalions(army, config)
+	for b in deals.size():
+		var lane: int = order[b]
+		var kinds: Array = deals[b]
+		for n in kinds.size():
+			var kind: StringName = kinds[n]
+			var spot := hold_spot_px(lane, n)
+			var slot := sim.add_fighter(ally_stats(kind, n), spot, 0)
+			sim.fighters[slot].facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
+			allies[slot] = {"kind": kind, "lane": lane, "n": n}
+			_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
+	for k in players.size():
+		var spot := hold_spot_px(player_lane[k], 0) - Vector2i(0, config.rank_spacing_px * 2)
+		var f := sim.fighters[players[k]]
+		f.pos = spot * CombatSim.UNITS_PER_PX
+		f.facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
+
+
+## The stats of one of the Kingdom's soldiers: its unit type (Grunt, Champion, Elite) and weapon, at the leaders' level.
+func ally_stats(kind: StringName, variant := 0) -> FighterStats:
+	var key := "ally|%s" % kind
+	if not _stats_cache.has(key):
+		var unit: UnitData = load(UNITS_DIR % BattleConfig.unit_of(kind)).duplicate()
+		unit.health_percent = unit.health_percent * config.ally_health_percent / 100
+		unit.damage_percent = unit.damage_percent * config.ally_damage_percent / 100
+		unit.potion_drop_percent = 0
+		var stats := DungeonRunner.BASE.with_race(HUMAN, unit).equipped_as_soldier(variant)
+		stats.weapon = config.weapon_of(kind)
+		stats.off_hand = null
+		stats.display_name = "%s" % unit.display_name
+		stats.level = clampi(level, 1, RaceFighters.stat_rules().max_level)
+		stats.deep_levels = maxi(level - RaceFighters.stat_rules().max_level, 0)
+		stats.team = PLAYER_TEAM
+		stats.refill_on_ko = false
+		_stats_cache[key] = stats
+	return _stats_cache[key]
+
+
+## The stats of an attacker of `rank` (grunt, archer, champion, elite) or the warlord.
+func enemy_stats(rank: StringName, variant: int) -> FighterStats:
+	var key := "enemy|%s|%d" % [rank, variant if rank == &"warlord" else variant % 2]
+	if not _stats_cache.has(key):
+		var stats: FighterStats
+		if rank == &"warlord":
+			var fighter := RaceFighters.pick(race_id, _rng)
+			stats = DungeonRunner.named_fighter_stats(fighter.id, race, enemy_level)
+		else:
+			stats = DungeonRunner.soldier_stats(race, BattleConfig.unit_of(rank), enemy_level, variant, true, rank == &"archer")
+		var unit: UnitData = stats.unit.duplicate()
+		unit.health_percent = unit.health_percent * config.enemy_health_percent / 100
+		unit.damage_percent = unit.damage_percent * config.enemy_damage_percent / 100
+		unit.potion_drop_percent = 0
+		stats.unit = unit
+		stats.drop_coins = 0
+		stats.coin_value = 0
+		stats.drop_potions = 0
+		stats.party_scale = players.size()
+		_stats_cache[key] = stats
+	return _stats_cache[key]
+
+
+func _make_queue() -> void:
+	var waves := config.waves_of(threat)
+	var last_base := 0
+	for w in waves:
+		var base := config.wave_first_tick + w * config.wave_interval_ticks
+		last_base = base
+		var mix := config.wave_mix(threat, w)
+		var idx := 0
+		for rank in [&"grunt", &"archer", &"champion", &"elite"]:
+			for k in int(mix.get(rank, 0)):
+				_queue.append({"tick": base + idx * config.wave_trickle_ticks, "rank": rank, "lane": (idx + w) % config.lanes,
+						"dx": _roll(config.spawn_spread_px + 1) - config.spawn_spread_px / 2, "wave": w})
+				idx += 1
+	var at := last_base + config.warlord_delay_ticks
+	var lane := config.lanes / 2
+	_queue.append({"tick": at, "rank": &"warlord", "lane": lane, "dx": 0, "wave": waves})
+	var band: Array[StringName] = []
+	for k in _list_at(config.warband_elites):
+		band.append(&"elite")
+	for k in _list_at(config.warband_champions):
+		band.append(&"champion")
+	for k in band.size():
+		_queue.append({"tick": at, "rank": band[k], "lane": lane, "dx": (k - band.size() / 2) * config.rank_spacing_px,
+				"wave": waves, "band": true})
+	_queue.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.tick < b.tick)
+
+
+func _list_at(list: Array[int]) -> int:
+	return list[clampi(threat - 1, 0, list.size() - 1)] if not list.is_empty() else 0
+
+
+# --- Each tick ---
+
+func step(inputs: Array[SimInput]) -> void:
+	events.clear()
+	if won or lost:
+		return
+	_take_orders(inputs)
+	_keep_gate()
+	_count_falls()
+	_spawn_due()
+	_assign_goals()
+	_check_end()
+	tick += 1
+
+
+func _take_orders(inputs: Array[SimInput]) -> void:
+	for k in players.size():
+		var slot := players[k]
+		if slot < inputs.size() and inputs[slot] != null and inputs[slot].order != BattleConfig.ORDER_NONE:
+			var o := clampi(inputs[slot].order, BattleConfig.ORDER_PUSH, BattleConfig.ORDER_FALL_BACK)
+			if o != orders[k]:
+				orders[k] = o
+				events.append({"type": "order", "player": k, "order": o})
+
+
+## What the gate lost since last tick comes off its strength; it is then made whole and stands where it stood.
+func _keep_gate() -> void:
+	var g := sim.fighters[gate]
+	var full := g.max_health() * 1000
+	var taken := maxi(full - g.health_milli, 0)
+	if taken > 0:
+		gate_milli -= taken
+		events.append({"type": "gate_hit", "damage": taken / 1000})
+	if final_push:
+		gate_milli -= gate_max * config.final_push_permille_per_second / CombatSim.TICKS_PER_SECOND
+	g.health_milli = full
+	g.barrier_milli = g.max_barrier() * 1000
+	g.status = FighterState.Status.FREE
+	g.clear_action()
+	g.hitstop_ticks = 0
+	g.stagger_milli = 0
+	g.poise_milli = 0
+	g.status_effect = null
+	g.status_ticks = 0
+	g.pos = gate_pos_px() * CombatSim.UNITS_PER_PX
+	gate_milli = maxi(gate_milli, 0)
+
+
+func _count_falls() -> void:
+	for slot in allies:
+		var f := sim.fighters[slot]
+		if f.status == FighterState.Status.KO and not _counted.has(slot):
+			_counted[slot] = true
+			events.append({"type": "ally_down", "fighter": slot, "kind": allies[slot].kind})
+	for slot in recipes:
+		var f := sim.fighters[slot]
+		if f.status != FighterState.Status.KO or f.is_bones():
+			continue
+		if not _ko_at.has(slot):
+			_ko_at[slot] = tick
+		if _counted.has(slot):
+			continue
+		_counted[slot] = true
+		kills += 1
+		events.append({"type": "kill", "fighter": slot, "rank": recipes[slot].rank})
+
+
+func _alive(slot: int) -> bool:
+	var f := sim.fighters[slot]
+	return f.status != FighterState.Status.KO or f.is_bones()
+
+
+## Attackers alive (a pile of bones that will get up counts).
+func enemies_alive() -> int:
+	var n := 0
+	for slot in recipes:
+		if _alive(slot):
+			n += 1
+	return n
+
+
+func _spawn_due() -> void:
+	var flush := final_push
+	while _next < _queue.size() and (_queue[_next].tick <= tick or flush):
+		var e: Dictionary = _queue[_next]
+		_next += 1
+		var slot := _spawn_enemy(e)
+		if e.rank == &"warlord":
+			warlord = slot
+			events.append({"type": "warlord", "fighter": slot, "name": sim.fighters[slot].stats.display_name})
+		elif int(e.get("wave", 0)) != _wave_seen and not e.get("band", false):
+			events.append({"type": "wave", "wave": e.wave})
+		_wave_seen = e.wave if not e.get("band", false) else _wave_seen
+var _wave_seen := -1
+
+
+func _spawn_enemy(e: Dictionary) -> int:
+	var rank: StringName = e.rank
+	_spawned += 1
+	var stats := enemy_stats(rank, _spawned)
+	var at := Vector2i(lane_x(e.lane) + int(e.dx), config.spawn_y_px + (_spawned % 3) * 40)
+	var facing := Facing.from_offset(0, config.gate_y_px - at.y)
+	var slot := -1
+	for i in _ko_at:
+		if tick - int(_ko_at[i]) >= config.corpse_ticks and _counted.has(i) and recipes.has(i) and i != warlord:
+			slot = i
+			break
+	if slot >= 0:
+		_ko_at.erase(slot)
+		_counted.erase(slot)
+		sim.replace_fighter(slot, stats, at, facing)
+	else:
+		slot = sim.add_fighter(stats, at, facing)
+	recipes[slot] = {"rank": rank, "level": enemy_level, "lane": e.lane}
+	_set_goal(sim.fighters[slot], gate_front_px(e.lane), -1)
+	return slot
+
+
+func _set_goal(f: FighterState, spot_px: Vector2i, leash_px: int) -> void:
+	f.ai_goal_on = true
+	f.ai_goal = spot_px * CombatSim.UNITS_PER_PX
+	f.ai_goal_leash = leash_px
+	f.ai_goal_radius = config.goal_radius_px
+	f.ai_rescue = -1
+
+
+## Each Kingdom soldier's goal this tick from its battalion's order; the fallen leaders' tombstones get their rescuers.
+func _assign_goals() -> void:
+	_pick_rescuers()
+	for slot in allies:
+		var f := sim.fighters[slot]
+		if f.status == FighterState.Status.KO:
+			continue
+		var info: Dictionary = allies[slot]
+		var order := BattleConfig.ORDER_HOLD
+		var leader := -1
+		for k in players.size():
+			if player_lane[k] == info.lane:
+				order = orders[k]
+				leader = players[k]
+		if leader >= 0 and sim.fighters[leader].status == FighterState.Status.KO:
+			order = BattleConfig.ORDER_HOLD
+		match order:
+			BattleConfig.ORDER_PUSH:
+				_set_goal(f, push_spot_px(info.lane, info.n), -1)
+			BattleConfig.ORDER_FALL_BACK:
+				var around := Vector2i((info.n % 4 * 2 - 3) * config.rank_spacing_px / 2, (info.n / 4 + 1) * config.rank_spacing_px)
+				_set_goal(f, sim.fighters[leader].pos / CombatSim.UNITS_PER_PX + around, config.fall_back_leash_px)
+			_:
+				_set_goal(f, hold_spot_px(info.lane, info.n), config.hold_leash_px)
+		if slot in _rescuers:
+			f.ai_rescue = _rescue_target
+		if order == BattleConfig.ORDER_FALL_BACK:
+			f.ai_goal_radius = config.goal_radius_px / 2
+var _rescue_target := -1
+
+
+## While a leader lies as a tombstone, the nearest standing melee soldiers of the army are sent to break it.
+func _pick_rescuers() -> void:
+	_rescuers.clear()
+	_rescue_target = -1
+	for k in players.size():
+		var t := sim.fighters[players[k]]
+		if not t.is_tombstone():
+			continue
+		_rescue_target = players[k]
+		var scored: Array[Vector2i] = []
+		for slot in allies:
+			var f := sim.fighters[slot]
+			if f.status == FighterState.Status.KO or allies[slot].kind == &"archer":
+				continue
+			var d := f.pos - t.pos
+			scored.append(Vector2i(CombatSim.isqrt(d.x * d.x + d.y * d.y), slot))
+		scored.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x < b.x or (a.x == b.x and a.y < b.y))
+		for k2 in mini(config.rescuers, scored.size()):
+			_rescuers.append(scored[k2].y)
+		events.append({"type": "rescue", "player": k, "soldiers": _rescuers.size()})
+		return
+
+
+func _check_end() -> void:
+	if gate_milli <= 0:
+		lost = true
+		lost_reason = "gate"
+		events.append({"type": "lost", "reason": lost_reason})
+		return
+	var standing := 0
+	for k in players.size():
+		var f := sim.fighters[players[k]]
+		if f.is_tombstone():
+			down_ticks[k] += 1
+		elif f.status == FighterState.Status.KO:
+			down_ticks[k] = config.tombstone_ticks
+		else:
+			down_ticks[k] = 0
+			standing += 1
+	if standing == 0 and not players.is_empty():
+		var longest := 0
+		for t in down_ticks:
+			longest = maxi(longest, t)
+		if longest >= config.tombstone_ticks:
+			lost = true
+			lost_reason = "fallen"
+			events.append({"type": "lost", "reason": lost_reason})
+			return
+	if tick >= config.clock_ticks and not final_push:
+		final_push = true
+		events.append({"type": "final_push"})
+	if _next >= _queue.size() and enemies_alive() == 0:
+		won = true
+		events.append({"type": "won"})
+
+
+# --- The result ---
+
+## What a siege came to, for KingdomState.apply_battle and the screen: {won, reason, threat, race, level, ticks, kills,
+## lost: {kind: n}, survivors: {kind: n}, gate_left, gate_damage, gate_max}. The soldiers still down count as lost.
+func result() -> Dictionary:
+	var gone := {}
+	var kept := {}
+	for slot in allies:
+		var kind := str(allies[slot].kind)
+		if sim.fighters[slot].status == FighterState.Status.KO:
+			gone[kind] = int(gone.get(kind, 0)) + 1
+		else:
+			kept[kind] = int(kept.get(kind, 0)) + 1
+	var left := gate_milli / 1000
+	return {"won": won, "reason": lost_reason, "threat": threat, "race": race_id, "level": enemy_level, "ticks": tick,
+		"kills": kills, "lost": gone, "survivors": kept, "gate_left": left, "gate_damage": gate_max - left, "gate_max": gate_max}
+
+
+func is_over() -> bool:
+	return won or lost
+
+
+# --- Saving (rollback) ---
+
+func save() -> Dictionary:
+	return {"tick": tick, "kills": kills, "won": won, "lost": lost, "reason": lost_reason, "final_push": final_push,
+		"warlord": warlord, "gate_milli": gate_milli, "orders": orders.duplicate(), "down": down_ticks.duplicate(),
+		"allies": allies.duplicate(true), "recipes": recipes.duplicate(true), "next": _next, "rng": _rng,
+		"counted": _counted.duplicate(), "ko_at": _ko_at.duplicate(), "spawned": _spawned, "wave_seen": _wave_seen}
+
+
+func load(state: Dictionary) -> void:
+	tick = state.tick
+	kills = state.kills
+	won = state.won
+	lost = state.lost
+	lost_reason = state.reason
+	final_push = state.final_push
+	warlord = state.warlord
+	gate_milli = state.gate_milli
+	orders.assign(state.orders)
+	down_ticks.assign(state.down)
+	allies = state.allies.duplicate(true)
+	recipes = state.recipes.duplicate(true)
+	_next = state.next
+	_rng = state.rng
+	_counted = state.counted.duplicate()
+	_ko_at = state.ko_at.duplicate()
+	_spawned = state.spawned
+	_wave_seen = state.wave_seen
+	events.clear()
+
+
+## A number that is the same everywhere when the runner's state is.
+func checksum() -> int:
+	return ("%d|%d|%d|%d|%s|%s|%d|%d|%s|%d|%d" % [tick, kills, gate_milli, _next, orders, down_ticks, _rng, warlord,
+		final_push, recipes.size(), int(won) * 2 + int(lost)]).hash()
+
+
+func _roll(n: int) -> int:
+	_rng = (_rng * 1103515245 + 12345) & CombatSim.RNG_MASK
+	return (_rng >> 8) % maxi(n, 1)
