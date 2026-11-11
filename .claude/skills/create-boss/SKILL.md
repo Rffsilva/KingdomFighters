@@ -48,4 +48,6 @@ A god of a second race (`MorwenFight`) extends `GodFight` and fills the four hoo
 
 Every boss and god has an entry in `data/boss_builds.json` (width, height, hunch in px, and a `stance` named in the same file's `stances`: brute, caster, regal, prowl, guard, looming), read by `CharacterPainter.boss_build` and `boss_stance`: wide, squat, tall or thin, so bosses differ in outline and not only in hat and color. `tests/test_boss_models.gd` fails for a boss without one or without a stance, or when two bosses of a race share a width and height. View only: hitboxes do not change.
 
-A god's or boss's extra parts must fit the part canvases: a body piece reaches about 38 model units to each side and a legs piece about 23 (`H.BODY`, `H.LEGS` with the 1.5 bulk); check a rendered PNG's bounding box does not touch the canvas edge.
+A stance also carries a `hold` (the keys of `SpriteRig.rest_holds`): how the boss carries its weapon while it waits.
+
+A god's piece that reaches past its part's canvas (wings, horns, a hoard) gets a grown canvas in `armor.WIDE` (piece folder to extra width and height in px; the game needs no change, parts are drawn by their bottom center). After rendering, check the PNG's bounding box does not touch the canvas edge and grow it if it does. Keep `WIDE` to gods: a bigger canvas is a bigger file. Other bosses must fit the plain canvases: a body piece reaches about 38 model units to each side and a legs piece about 23.

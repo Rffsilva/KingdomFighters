@@ -352,7 +352,7 @@ def zul_robe():
     # A throne of horns (art review 2026-11-10): great black horns rise from his back and curl in over the crown,
     # so his outline is nobody else's.
     for side in (-1, 1):
-        for k, (out, up, r) in enumerate(((22.0, 24.0, 3.6), (29.0, 15.0, 3.2), (31.0, 4.0, 2.8))):
+        for k, (out, up, r) in enumerate(((30.0, 44.0, 4.6), (43.0, 30.0, 4.0), (50.0, 12.0, 3.4))):
             base = (side * (5.0 + k * 3.0), -9.0, SHOULDER_Z - 6.0 - k * 6.0)
             mid = (side * (out + 3.0), -11.0, SHOULDER_Z + up * 0.45 - k * 3.0)
             tip = (side * (out - 5.0), -8.0, SHOULDER_Z + up)

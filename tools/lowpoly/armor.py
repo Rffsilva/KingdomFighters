@@ -1560,24 +1560,37 @@ def dye_keys(folder):
 
 # --- Jobs ---
 
+# Pieces that reach past their part's canvas (a god's wings, horns and hoard): piece folder -> (extra width,
+# extra height) in px, grown about the part's anchor (gen_lowpoly_art._canvas). Keep it to gods: a bigger
+# canvas is a bigger file.
+WIDE = {
+    "aurelion_scales": (84, 30),
+    "zul_robe": (64, 30),
+    "skrabba_skirt": (40, 0),
+    "morwen_gown": (64, 54),
+    "gorthak_harness": (64, 60),
+    "ulgrim_cliff": (80, 60),
+}
+
+
 def _job_head(folder, fn_name, d):
     import gen_lowpoly_art as G
     # Over the bald head: the hair (whichever style) is drawn under the helm,
     # and left out under the ones in HIDE_HAIR.
     s = G.standing()
-    layers = G.render_part("head", _fn(fn_name)(), d, s)
+    layers = G.render_part("head", _fn(fn_name)(), d, s, grow=WIDE.get(folder))
     keys = dye_keys(folder)
     if keys:
-        layers["_dye"] = G.render_dye("head", _fn(fn_name)(), d, keys, s)
+        layers["_dye"] = G.render_dye("head", _fn(fn_name)(), d, keys, s, grow=WIDE.get(folder))
     G.save(layers, "armor", folder, "head_%s.png" % d)
 
 
 def _job_body(folder, fn_name, d):
     import gen_lowpoly_art as G
-    layers = G.render_part("body", _fn(fn_name)(), d)
+    layers = G.render_part("body", _fn(fn_name)(), d, grow=WIDE.get(folder))
     keys = dye_keys(folder)
     if keys:
-        layers["_dye"] = G.render_dye("body", _fn(fn_name)(), d, keys)
+        layers["_dye"] = G.render_dye("body", _fn(fn_name)(), d, keys, grow=WIDE.get(folder))
     G.save(layers, "armor", folder, "body_%s.png" % d)
 
 
@@ -1585,10 +1598,10 @@ def _job_legs(folder, fn_name, d, frame):
     import gen_lowpoly_art as G
     s = G.standing()
     s["legs"] = H.base_legs(frame)
-    layers = G.render_part("legs", _fn(fn_name)(frame), d, s)
+    layers = G.render_part("legs", _fn(fn_name)(frame), d, s, grow=WIDE.get(folder))
     keys = dye_keys(folder)
     if keys:
-        layers["_dye"] = G.render_dye("legs", _fn(fn_name)(frame), d, keys, s)
+        layers["_dye"] = G.render_dye("legs", _fn(fn_name)(frame), d, keys, s, grow=WIDE.get(folder))
     G.save(layers, "armor", folder, "legs_%s_%d.png" % (d, frame))
 
 

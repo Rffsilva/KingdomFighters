@@ -209,8 +209,8 @@ q(S, "tutorials", "tutorial_beginner", "Learn to fight",
 q(S, "tutorials", "tutorial_intermediate", "Links and cancels",
   "Finish the Intermediate tutorial: links, dash attacks, cancels, the shield block and your first Specials.",
   "The Helper.", "tutorial", "1", 1, 100)
-q(S, "tutorials", "tutorial_advanced", "Supers and the Ultimate",
-  "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.", "The Helper.",
+q(S, "tutorials", "tutorial_advanced", "Supers, poise and statuses",
+  "Finish the Advanced tutorial: Supers, the Super reversal, poise, the Barrier and status effects.", "The Helper.",
   "tutorial", "2", 1, 100)
 
 # --- Attributes (side questline, all alone) ---

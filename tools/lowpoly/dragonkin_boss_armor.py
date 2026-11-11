@@ -430,14 +430,22 @@ def aurelion_scales():
     # feathers fanning from it, so he reads as winged from every side.
     for side in (-1, 1):
         root = (side * 5.0, -10.5, SHOULDER_Z - 4.0)
-        wrist = (side * 17.0, -12.0, SHOULDER_Z + 15.0)
-        m += tube([root, (side * 12.0, -12.0, SHOULDER_Z + 10.0), wrist], [2.6, 2.2, 1.4], 5, SUN_GOLD)
-        for k in range(7):
-            t = k / 6.0
-            b = (root[0] + (wrist[0] - root[0]) * (0.35 + 0.65 * t), -11.6, root[2] + (wrist[2] - root[2]) * (0.35 + 0.65 * t))
-            tip = (b[0] + side * (4.0 + 13.0 * t), -12.6, b[2] - 24.0 + 20.0 * t)
-            m += cone(b, tip, 2.6, 4, SUN_WHITE if k % 2 == 0 else SUN_FEATHER)
-        m += glowing(sphere(wrist, (1.6, 1.6, 1.6), 5, 3, SUN_CORE))
+        elbow = (side * 26.0, -12.0, SHOULDER_Z + 30.0)
+        wrist = (side * 44.0, -12.5, SHOULDER_Z + 22.0)
+        m += tube([root, elbow, wrist], [3.0, 2.4, 1.4], 5, SUN_GOLD)
+        arm = [root, elbow, wrist]
+        for k in range(12):
+            t = k / 11.0
+            seg = 0 if t < 0.5 else 1
+            u = t * 2.0 - seg
+            b = tuple(arm[seg][i] + (arm[seg + 1][i] - arm[seg][i]) * u for i in range(3))
+            tip = (b[0] + side * (3.0 + 17.0 * t), -13.0 - t, b[2] - 46.0 + 22.0 * t)
+            m += cone(b, tip, 3.0, 4, (SUN_WHITE, SUN_FEATHER, SUN_GOLD)[k % 3])
+        for k in range(6):  # short covert feathers over the arm
+            u = k / 5.0
+            b = tuple(elbow[i] + (wrist[i] - elbow[i]) * u for i in range(3))
+            m += cone((b[0], b[1] - 0.8, b[2] + 1.0), (b[0] + side * 4.0, b[1] - 1.2, b[2] - 14.0), 2.0, 4, SUN_GOLD)
+        m += glowing(sphere(wrist, (2.0, 2.0, 2.0), 5, 3, SUN_CORE))
     return m
 
 
