@@ -17,6 +17,11 @@ var renown := 0
 var ledger: Array = []
 ## The highest level each member has taken its reward for, by member key.
 var claimed: Dictionary = {}
+## The Kingdom's army (docs/design/battles.md): soldiers owned by kind ("grunt", "archer", "champion", "elite"). Hired
+## with the treasury, lost in sieges, the survivors stay.
+var army: Dictionary = {}
+## The highest siege threat that is open (1 to BattleConfig.max_threat): winning a threat opens the next.
+var siege_open := 1
 
 
 ## The Kingdom's level (from 1) for its Renown.
@@ -93,8 +98,78 @@ func claim(member: String, kind: int, config: KingdomConfig) -> bool:
 	return true
 
 
+# --- The army (docs/design/battles.md) ---
+
+## Soldiers of `kind` the army holds.
+func army_count(kind: StringName) -> int:
+	return int(army.get(str(kind), 0))
+
+
+func army_total() -> int:
+	var n := 0
+	for kind in army:
+		n += int(army[kind])
+	return n
+
+
+## Why `count` soldiers of `kind` cannot be hired now, "" when they can: unknown (not a kind or count), full (past the
+## army's battalions), archers (past one in five), elite (past one a battalion), gold (the treasury holds less).
+func hire_problem(kind: StringName, count: int, battles: BattleConfig) -> String:
+	if kind not in BattleConfig.KINDS or count <= 0:
+		return "unknown"
+	var after := army_total() + count
+	if after > battles.army_cap():
+		return "full"
+	if kind in [&"archer", &"elite"] and army_count(kind) + count > battles.allowed_of(kind, after):
+		return "archers" if kind == &"archer" else "elite"
+	if battles.price_of(kind) * count > treasury:
+		return "gold"
+	return ""
+
+
+## `who` hires `count` soldiers of `kind` with the treasury, with a ledger line. Returns "" or the problem.
+func hire(who: String, kind: StringName, count: int, at: int, config: KingdomConfig, battles: BattleConfig) -> String:
+	var problem := hire_problem(kind, count, battles)
+	if problem != "":
+		return problem
+	spend(who, battles.price_of(kind) * count, "Hired %d %s" % [count, kind], at, config)
+	army[str(kind)] = army_count(kind) + count
+	return ""
+
+
+## What a battle's result does to the Kingdom: the dead leave the army, a win pays spoils into the treasury and
+## Renown and opens the next threat, a loss costs a repair bill (what the treasury holds, at most). `result` is
+## {won, threat, lost: {kind: count}}; the pay is the config's, never the result's. Returns {spoils, renown, repair,
+## levels, lost}.
+func apply_battle(result: Dictionary, who: String, at: int, config: KingdomConfig, battles: BattleConfig) -> Dictionary:
+	var threat := clampi(int(result.get("threat", 1)), 1, battles.max_threat)
+	var out := {"spoils": 0, "renown": 0, "repair": 0, "levels": 0, "lost": {}}
+	var lost: Variant = result.get("lost", {})
+	if lost is Dictionary:
+		for kind in lost:
+			var gone := clampi(int(lost[kind]), 0, army_count(StringName(str(kind))))
+			if gone > 0 and str(kind) in army:
+				army[str(kind)] = army_count(StringName(str(kind))) - gone
+				out.lost[str(kind)] = gone
+	if bool(result.get("won", false)):
+		out.spoils = battles.spoils_of(threat)
+		earn("Siege spoils", out.spoils, at, config)
+		out.renown = battles.renown_of(threat)
+		out.levels = add_renown(out.renown, config)
+		siege_open = clampi(maxi(siege_open, threat + 1), 1, battles.max_threat)
+	else:
+		out.repair = mini(battles.repair_of(threat), treasury)
+		spend(who, out.repair, "Repairs", at, config)
+	return out
+
+
 func to_dict() -> Dictionary:
-	return {"treasury": treasury, "renown": renown, "ledger": ledger.duplicate(true), "claimed": claimed.duplicate()}
+	var out := {"treasury": treasury, "renown": renown, "ledger": ledger.duplicate(true), "claimed": claimed.duplicate()}
+	if not army.is_empty():
+		out["army"] = army.duplicate()
+	if siege_open > 1:
+		out["siege_open"] = siege_open
+	return out
 
 
 static func from_dict(d: Variant) -> KingdomState:
@@ -113,4 +188,11 @@ static func from_dict(d: Variant) -> KingdomState:
 	if took is Dictionary:
 		for member in took:
 			s.claimed[str(member)] = maxi(int(took[member]), 1)
+	# Saves from before the army have neither key: no soldiers, the first threat.
+	var soldiers: Variant = d.get("army", {})
+	if soldiers is Dictionary:
+		for kind in soldiers:
+			if str(kind) in BattleConfig.KINDS and int(soldiers[kind]) > 0:
+				s.army[str(kind)] = int(soldiers[kind])
+	s.siege_open = maxi(int(d.get("siege_open", 1)), 1)
 	return s
