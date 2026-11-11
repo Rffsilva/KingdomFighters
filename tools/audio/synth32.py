@@ -380,8 +380,38 @@ def _rim():
     return (sine(const(1750, d)) * 0.5 + hp(white(n, 91), 3000) * 0.5) * dec(d, 0.012, 0.0003)
 
 
+def handpan(f, dur, v):
+    """A handpan's note (2026-11-11, Ricardo: "substitute the cowbells for handpan sounds"): the
+    fundamental, its octave and the fifth over that, in tune (a handpan's dome is hammered to
+    exactly these), a soft finger thump and no clang. Unlike the anvil it replaces (partials at
+    2.31, 4.1 and 6.7 times the note: a cow bell) nothing in it is out of tune."""
+    d = max(dur, 0.5) + 0.9
+    out = 0.0
+    for ratio, g, tau in ((1.0, 1.0, 0.75), (2.0, 0.55, 0.55), (3.0, 0.32, 0.38), (4.0, 0.10, 0.22)):
+        out = out + sine(const(f * ratio, d), 0.3 * ratio) * g * dec(d, tau, 0.004)
+    n = n_samples(d)
+    thump = lp(white(n, 23), 900) * dec(d, 0.012, 0.001) * 0.35 + sine(const(f * 0.5, d)) * dec(d, 0.05, 0.002) * 0.25
+    return lp(out + thump, 4200) * v * 0.55
+
+
 def _hammer():
-    return anvil(note("A4"), 0.5, 1.0)
+    """The drum bars' 'a': once an anvil, now a handpan's D (music_lib.render tunes it to the track's key)."""
+    return handpan(note("D4"), 0.5, 1.0)
+
+
+def _frame():
+    """A frame drum: a low, dry skin with a short slap, between the taiko and the toms."""
+    d = 0.45
+    n = n_samples(d)
+    fr = np.concatenate([s.glide(150, 96, 0.05, 0.6), np.full(n - n_samples(0.05), 96.0)])[:n]
+    return sine(fr) * dec(d, 0.13, 0.001) + bandpass_noise(n, 57, 700, 2600) * dec(d, 0.018, 0.0005) * 0.5
+
+
+def _shaker():
+    """A dry seed shaker: a short breath of noise with a soft start."""
+    d = 0.12
+    n = n_samples(d)
+    return bandpass_noise(n, 63, 3000, 7500) * dec(d, 0.028, 0.006) * 0.6
 
 
 def drum_sample(kind):
@@ -390,7 +420,7 @@ def drum_sample(kind):
             "k": lambda: _kick(False), "K": lambda: _kick(True), "s": _snare, "x": _clap,
             "h": lambda: _hat(False), "o": lambda: _hat(True), "t": lambda: _tom(150),
             "T": lambda: _tom(88), "u": lambda: _tom(220), "c": _crash, "r": _ride,
-            "d": _taiko, "m": _rim, "a": _hammer,
+            "d": _taiko, "m": _rim, "a": _hammer, "f": _frame, "j": _shaker,
         }[kind]()
     return _DRUM_CACHE[kind]
 
