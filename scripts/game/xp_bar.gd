@@ -95,9 +95,9 @@ func _draw() -> void:
 		var label := str(_kingdom)
 		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
 		var right := size.x - MARGIN
-		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, STYLE.grace_pale)
+		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, STYLE.grace)
 		if icon:
-			draw_texture_rect(icon, Rect2(right - tw - 24.0, y - 20.0, 20.0, 20.0), false)
+			draw_texture_rect(icon, Rect2(right - tw - 24.0, y - 20.0, 20.0, 20.0), false, STYLE.grace)
 	if _gain_ticks > 0:
 		var fade := clampf(float(_gain_ticks) / FADE_TICKS, 0.0, 1.0)
 		var tint := STYLE.grace_pale
