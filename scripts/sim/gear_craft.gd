@@ -14,7 +14,7 @@ const RARE := 2
 enum Result { OK, NO_JEWEL, MAXED, NO_ROOM, BAD_INDEX }
 
 const CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
-const TABLE: GemTable = preload("res://data/gems/gem_table.tres")
+const TABLE: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 
 var chest: AccountChest
 
@@ -34,7 +34,7 @@ static func free_kinds(piece) -> Array[int]:
 	for code in piece.gems:
 		held[TABLE.kind_of(TABLE.canonical(code))] = true
 	var out: Array[int] = []
-	for k in TABLE.kinds_of_face(GearGems.face_of(base_of(piece))):
+	for k in TABLE.kinds_of_face(GearAttributes.face_of(base_of(piece))):
 		if not held.has(k):
 			out.append(k)
 	return out

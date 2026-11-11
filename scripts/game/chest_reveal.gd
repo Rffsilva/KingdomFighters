@@ -13,7 +13,7 @@ signal broken
 signal closed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const GEMS: GemTable = preload("res://data/gems/gem_table.tres")
+const ATTRIBUTES: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const RULES: StatRules = preload("res://data/sim_config.tres").stat_rules
 const PANEL_SIZE := Vector2(980, 400)

@@ -2,20 +2,20 @@ extends SceneTree
 ## Headless tests for the gem rework (docs/design/equipment-and-loot.md, Gems
 ## and Crafting), whose effects are attributes now (2026-11-05): their effects
 ## and the chest's lean. Run with:
-##   godot --headless --path . --script res://tests/test_gem_rework.gd
+##   godot --headless --path . --script res://tests/test_attribute_rework.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
-const TABLE: GemTable = preload("res://data/gems/gem_table.tres")
+const TABLE: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const WAND: WeaponData = preload("res://data/weapons/wand/wand.tres")
 const SHIELD: WeaponData = preload("res://data/weapons/round_shield/round_shield.tres")
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const CHESTPLATE: ArmorData = preload("res://data/armor/leather/chest.tres")
 const HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
-const E := GemData.Effect
+const E := AttributeData.Effect
 
 var _failures: Array[String] = []
 
@@ -32,7 +32,7 @@ func _init() -> void:
 	_test_chest_lean()
 	_test_drawn_sizes()
 	if _failures.is_empty():
-		print("test_gem_rework: all passed")
+		print("test_attribute_rework: all passed")
 		quit(0)
 	else:
 		for f in _failures:
@@ -96,7 +96,7 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 func _test_table() -> void:
 	_check(TABLE.slots_by_rarity == [0, 1, 2, 1], "Normal 0, Uncommon 1, Rare 2, Unique 1 attributes")
 	for g in TABLE.gems:
-		if g.face == GemData.Face.ARMOR:
+		if g.face == AttributeData.Face.ARMOR:
 			_check(g.description.begins_with("Add") or g.description.begins_with("Reduce")
 				or g.description.begins_with("Increase"), "%s: armor gems Add, Reduce or Increase" % g.id)
 
@@ -216,7 +216,7 @@ func _test_hit_gems() -> void:
 		_idle(s, 120)
 	_check(siphon.fighters[0].health_milli > siphon_plain.fighters[0].health_milli, "Lifesteal heals from a Special that hits")
 	_check(old_siphon.fighters[0].health_milli == siphon.fighters[0].health_milli, "an old Siphon Soul heals like a Lifesteal")
-	_check(not GearGems.TABLE.kinds_of_face(GemData.Face.WEAPON).has(_kind(&"siphon_soul")), "Siphon Soul is no longer rolled or listed")
+	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.WEAPON).has(_kind(&"siphon_soul")), "Siphon Soul is no longer rolled or listed")
 	# Soul Tap: a Skill that hits adds Mana.
 	var tap := _sim(_gemmed(WAND, [[&"soul_tap", 2]]))
 	var tap_plain := _sim(WAND)
@@ -269,13 +269,13 @@ func _test_body_gems() -> void:
 	var b := base.fighters[0]
 	_check(f.max_stamina() >= b.max_stamina() + 40, "Stamina Reservoir adds max Stamina")
 	_check(f.max_mana() >= b.max_mana() + 40, "Mana Font adds max Mana")
-	_check(GearGems.TABLE.canonical(GearGems.TABLE.code(_kind(&"ward"), 2)) == GearGems.TABLE.code(_kind(&"bulwark"), 2),
+	_check(GearAttributes.TABLE.canonical(GearAttributes.TABLE.code(_kind(&"ward"), 2)) == GearAttributes.TABLE.code(_kind(&"bulwark"), 2),
 		"an old Ward gem is a Bulwark of the same size")
-	_check(GearGems.TABLE.gem_of(GearGems.TABLE.code(_kind(&"quickmend"), 0)).id == &"bulwark", "an old Quickmend is a Bulwark")
-	_check(not GearGems.TABLE.kinds_of_face(GemData.Face.ARMOR).has(_kind(&"ward")), "Ward is no longer rolled or listed")
+	_check(GearAttributes.TABLE.attribute_of(GearAttributes.TABLE.code(_kind(&"quickmend"), 0)).id == &"bulwark", "an old Quickmend is a Bulwark")
+	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.ARMOR).has(_kind(&"ward")), "Ward is no longer rolled or listed")
 	_check(worn.poise_max_of(f) == base.poise_max_of(b), "an old Stoic gem leaves the poise bar alone")
-	_check(f.stats.armor_gem(GemData.Effect.ADD_MAX_POISE) == 0, "no worn gem adds to the poise bar")
-	_check(not GearGems.TABLE.kinds_of_face(GemData.Face.ARMOR).has(_kind(&"stoic")), "Stoic is no longer rolled or listed")
+	_check(f.stats.armor_attribute(AttributeData.Effect.ADD_MAX_POISE) == 0, "no worn gem adds to the poise bar")
+	_check(not GearAttributes.TABLE.kinds_of_face(AttributeData.Face.ARMOR).has(_kind(&"stoic")), "Stoic is no longer rolled or listed")
 	f.health_milli = 10000
 	b.health_milli = 10000
 	_idle(worn, 60)
@@ -310,7 +310,7 @@ func _skill_gems_dropped(stats: FighterStats) -> int:
 		var loot := ChestRoller.roll(config, pool, 4, 0, &"barbarian", seed_value + 1, 0, false, stats)
 		for piece in loot.gear:
 			for code in piece.gems:
-				if TABLE.gem_of(code).scope == GemData.Scope.SKILLS:
+				if TABLE.attribute_of(code).scope == AttributeData.Scope.SKILLS:
 					total += 1
 	return total
 
@@ -337,12 +337,12 @@ func _test_drawn_sizes() -> void:
 	var reach_plain := _sim(HAMMER)
 	_press(reach, true)
 	_press(reach_plain, true)
-	_check(reach.reach_gem_of(reach.fighters[0]) > 0 and reach_plain.reach_gem_of(reach_plain.fighters[0]) == 0,
+	_check(reach.reach_attribute_of(reach.fighters[0]) > 0 and reach_plain.reach_attribute_of(reach_plain.fighters[0]) == 0,
 		"Reach adds to the drawn swing")
 
 
 func _kind(id: StringName) -> int:
-	for k in GearGems.TABLE.gems.size():
-		if GearGems.TABLE.gems[k].id == id:
+	for k in GearAttributes.TABLE.gems.size():
+		if GearAttributes.TABLE.gems[k].id == id:
 			return k
 	return -1

@@ -66,17 +66,17 @@ static func from_entry(entry, loader: Callable) -> Resource:
 		if base == null:
 			return null
 		var rarity := clampi(int(entry.get("rarity", 0)), 0, 3)
-		return make(base, rarity, valid_gems(base, rarity, entry.get("gems", [])), clampi(int(entry.get("level", 0)), 0, GearLevels.TABLE.max_level))
+		return make(base, rarity, valid_attributes(base, rarity, entry.get("gems", [])), clampi(int(entry.get("level", 0)), 0, GearLevels.TABLE.max_level))
 	return loader.call(str(entry))
 
 
 ## The codes in `saved` that fit a piece of `base`'s face, as many as its
 ## `rarity` has slots.
-static func valid_gems(base: Resource, rarity: int, saved: Array) -> Array[int]:
+static func valid_attributes(base: Resource, rarity: int, saved: Array) -> Array[int]:
 	var out: Array[int] = []
 	for code in saved:
 		var c := int(code)
-		if c >= 0 and c < GearGems.TABLE.code_count() and out.size() < GearGems.TABLE.slots(rarity) \
-				and GearGems.TABLE.gem_of(c).face == GearGems.face_of(base):
-			out.append(GearGems.TABLE.canonical(c))
+		if c >= 0 and c < GearAttributes.TABLE.code_count() and out.size() < GearAttributes.TABLE.slots(rarity) \
+				and GearAttributes.TABLE.attribute_of(c).face == GearAttributes.face_of(base):
+			out.append(GearAttributes.TABLE.canonical(c))
 	return out

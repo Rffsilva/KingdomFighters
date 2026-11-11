@@ -777,6 +777,11 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if not own.is_empty() and f.status != FighterState.Status.KO:
 		squash *= Vector2(own.get("width", 1.0), own.get("height", 1.0))
 
+	# A Race Fighter's own frame and a mini-boss's bigger one (data/boss_builds.json).
+	var frame := side_build(f.stats)
+	if not frame.is_empty() and f.status != FighterState.Status.KO:
+		squash *= Vector2(frame.get("width", 1.0), frame.get("height", 1.0))
+
 	# Body moves: a lean of their own, a crouch through SF and AF, a hop.
 	var crouch := 0.0
 	var lift := 0.0
@@ -1410,6 +1415,8 @@ const BOSS_BUILDS_PATH := "res://data/boss_builds.json"
 static var _boss_builds := {}
 static var _boss_stances := {}
 static var _boss_builds_read := false
+static var _fighter_builds := {}
+static var _mini_boss_build := {}
 
 
 static func boss_build(unit: UnitData) -> Dictionary:
@@ -1422,7 +1429,26 @@ static func boss_build(unit: UnitData) -> Dictionary:
 		if parsed is Dictionary:
 			_boss_builds = parsed.get("builds", {})
 			_boss_stances = parsed.get("stances", {})
+			_fighter_builds = parsed.get("fighters", {})
+			_mini_boss_build = parsed.get("mini_boss", {})
 	return _boss_builds.get(String(unit.id), {})
+
+
+## Whether these are the stats of a dungeon's mini-boss: a soldier that carries a side room's gold.
+static func is_mini_boss(stats: FighterStats) -> bool:
+	return (stats.unit != null and stats.unit.category == UnitData.Category.SOLDIER and stats.drop_coins > 0
+		and stats.race_fighter == &"")
+
+
+## The build of a fighter that is no boss but not one of the crowd either: a Race Fighter's own frame (by its id) or
+## a mini-boss's. Empty for everyone else.
+static func side_build(stats: FighterStats) -> Dictionary:
+	boss_build(stats.unit)
+	if stats.race_fighter != &"":
+		return _fighter_builds.get(String(stats.race_fighter), {})
+	if is_mini_boss(stats):
+		return _mini_boss_build
+	return {}
 
 
 ## How a boss stands while it waits: its build's stance (arm offsets, breath and sway multipliers).

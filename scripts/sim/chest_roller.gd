@@ -84,12 +84,12 @@ static func _roll_unique(loot: ChestLoot, config: ChestConfig, boss_id: StringNa
 ## How likely an attribute kind is among the kinds of its face: 100, or the lean
 ## for a weapon attribute that works on how `stats` fights (Skills with a Magic
 ## or Holy main hand, attacks otherwise).
-static func _attribute_weight(config: ChestConfig, gem: GemData, face: int, stats: FighterStats) -> int:
-	if stats == null or face != GemData.Face.WEAPON or stats.main_hand() == null:
+static func _attribute_weight(config: ChestConfig, gem: AttributeData, face: int, stats: FighterStats) -> int:
+	if stats == null or face != AttributeData.Face.WEAPON or stats.main_hand() == null:
 		return 100
 	var types := stats.main_hand().types()
 	var caster := types.has(ActionData.WeaponClass.MAGIC) or types.has(ActionData.WeaponClass.HOLY)
-	var fits := gem.scope == (GemData.Scope.SKILLS if caster else GemData.Scope.ATTACKS)
+	var fits := gem.scope == (AttributeData.Scope.SKILLS if caster else AttributeData.Scope.ATTACKS)
 	return config.attribute_lean_percent if fits else 100
 
 
@@ -99,10 +99,10 @@ static func _attribute_weight(config: ChestConfig, gem: GemData, face: int, stat
 static func _roll_attributes(rng: DungeonRng, config: ChestConfig, item: Resource, rarity: int,
 		stats: FighterStats) -> Array[int]:
 	var out: Array[int] = []
-	var table: GemTable = config.attribute_table
+	var table: AttributeTable = config.attribute_table
 	if table == null:
 		return out
-	var face := GemData.Face.WEAPON if item is WeaponData else GemData.Face.ARMOR
+	var face := AttributeData.Face.WEAPON if item is WeaponData else AttributeData.Face.ARMOR
 	var kinds := table.kinds_of_face(face)
 	var sizes := ChestConfig.as_weights(config.attribute_weights)
 	for n in table.slots(rarity):

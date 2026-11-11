@@ -106,7 +106,7 @@ func scaled_hundredths(value: int, s: FighterStats, rules: StatRules = null) -> 
 	# piece gives, scaling included; then the upgrade level, on top of everything.
 	# Without a gem the value is cut to whole numbers at each step as it always
 	# was; with one it keeps its fractions.
-	var gem := GearGems.sum(self, GemData.Effect.INCREASE_DEFENSES)
+	var gem := GearAttributes.sum(self, AttributeData.Effect.INCREASE_DEFENSES)
 	if gem == 0:
 		return value * growth / 10000 * level / 100 * 100
 	return value * growth * (100 + gem) * level / 1000000

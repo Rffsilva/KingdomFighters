@@ -44,6 +44,17 @@ A god of a second race (`MorwenFight`) extends `GodFight` and fills the four hoo
 - No Godot in a fresh cloud box: `curl` the 4.7.1 zip from GitHub releases (as `.github/workflows/deploy-server.yml` does) into `~/godotbin` and link it to `/usr/local/bin/godot`, then `godot --headless --path . --import`.
 
 
+## The mechanics kit of the late dungeons (boss reworks, 2026-11-11)
+Before writing a new rule, see whether a boss can switch one of these on from its `UnitData` (all in `BossRules`, state in `FighterState`, tests in `tests/test_boss_reworks.gd`):
+- `ramp_*` (damage and ring radius grow with Health lost), `plague_*` (a status jumps between enemies who stand together), `frenzy_*` (a pool wherever the boss walks from a phase on), `unbound_*` (a second, bigger vent for the heat gauge), `blink_*` (vanishes when an enemy comes close, leaves a cloud and doubles; `BossRules.blink_spot` never goes through a wall), `ring_*` (a ring of fire that closes round where the boss stood), `floor_*` (the whole floor hurts but for safe islands; `floor_look` embers or frost), `veil_phase` / `blizzard_phase` (view only: the screen closes in).
+- On a move: `ActionData.raise_fallen` (own corpses get up once), `shatter_walls`, `fly_from_px` / `fly_to_px` (view: lifted through an invulnerable move), `min_boss_phase` / `max_boss_phase`; on a projectile: `returns` (boomerang), `rubble_px` (leaves a heap that stops bodies), `rain_lane_px` / `rain_lane_turn` (a rain in a straight lane).
+- A `summon` event may carry `"at"` (px): the hosts (dungeon, Survivor run, Training Room) stand the soldiers there instead of at the room's edge. The view must not read `caller.action` for it (the boss may be free).
+- `gen_goblin_bosses.py` `unit()` takes resource refs by name through `more_refs` (`unbound_vent`, `blink_cloud`, `ring_status`, `floor_status`): add a new ref field there or it is written as a string.
+- `tests/test_late_bosses.gd` asks every special and phase move for a startup of 40 or more and a recovery of 26 or more, and that the AI uses every special within the run: a move limited with `max_boss_phase` may never come up before its phase ends, so prefer adding a late move to taking an early one away.
+- Shots of one move or phase: `tools/art_shots.gd -- bossmove race=<r> unit=<u> level=N health=<pct> phase=N move=<res path> ticks=N gap=<px>` (it stands called soldiers too); `lineup ... mini=1` shows mini-bosses.
+- A rain with a burst (`rain_count` and `burst_radius`, speed 0) is drawn by `ArenaView._draw_rain_drop` (a filling ring, fire or rock falling onto it), not as a bomb.
+- Removing a move: delete its `.tres`, its `look()` line, and its lines in `art/human/rig.tres`, `art/style/effects.tres` and `tools/gen_boss_motions.py` `MAP` (the generators only add).
+
 ## Its build (2026-11-10)
 
 Every boss and god has an entry in `data/boss_builds.json` (width, height, hunch in px, and a `stance` named in the same file's `stances`: brute, caster, regal, prowl, guard, looming), read by `CharacterPainter.boss_build` and `boss_stance`: wide, squat, tall or thin, so bosses differ in outline and not only in hat and color. `tests/test_boss_models.gd` fails for a boss without one or without a stance, or when two bosses of a race share a width and height. View only: hitboxes do not change.
@@ -51,3 +62,5 @@ Every boss and god has an entry in `data/boss_builds.json` (width, height, hunch
 A stance also carries a `hold` (the keys of `SpriteRig.rest_holds`): how the boss carries its weapon while it waits.
 
 A god's piece that reaches past its part's canvas (wings, horns, a hoard) gets a grown canvas in `armor.WIDE` (piece folder to extra width and height in px; the game needs no change, parts are drawn by their bottom center). After rendering, check the PNG's bounding box does not touch the canvas edge and grow it if it does. Keep `WIDE` to gods: a bigger canvas is a bigger file. Other bosses must fit the plain canvases: a body piece reaches about 38 model units to each side and a legs piece about 23.
+
+Race Fighters and mini-bosses are not bosses but not the crowd either: each Race Fighter has a frame under `fighters` in the same file and a mini-boss (a soldier with `drop_coins`) takes `mini_boss` and a gold crown (`CharacterPainter.side_build`, `ArenaView._draw_mini_boss_mark`); a new Race Fighter needs its entry (`tests/test_boss_models.gd`).

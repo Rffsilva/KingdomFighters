@@ -170,14 +170,13 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Attributes (gems retired into gear attributes 2026-11-05, Gemsmith removed 2026-11-07; design: [design/equipment-and-loot.md](design/equipment-and-loot.md))
 - [ ] **Crafting on top of attributes** (added 2026-11-05, attributes thread; Ricardo: "I will add some crafting. But it's on top of this system"): the Gemsmith NPC was removed 2026-11-07, so crafting needs its own station. The Jewels of Upgrade (add an attribute, raise rarity) and Shuffle (reroll one) already cover that at the Celestial Blacksmith (built 2026-11-05); what is left is only whatever the Gemsmith should do beyond them.
   **Status:** blocked · **Size:** L · **Waiting for:** Ricardo's crafting design
-- [ ] **Rename the `gem` code and data names** (added 2026-11-05, attributes thread): `GemTable`, `GemData`, `GearGems`, `gems` (the field on pieces and in saves), `data/gems/`, `tools/gen_gems.py`, the `gem_*` sound names and the icons in `art/icons/gems/` kept their names so saves and the server vault stay valid. A rename needs a save migration (`GearInstance` "gems" key, `AccountStore`, `CharacterSheet`, vault).
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] **Refund for old gems** (added 2026-11-05, attributes thread): a saved account's gem pouch is dropped and pieces with more attributes than their rarity allows lose the extras, with no refund. Gold or jewels in return would be a one-time migration in `AccountStore.from_dict`.
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** should old gem pouches turn into gold or jewels? Recommended: no, the game is in alpha and few accounts hold many.
 - [ ] **Re-check attribute drop odds** (added 2026-11-05, attributes thread): the rarity weights ([80, 18, 2] at level 1, [35, 42, 23] at level 4) now decide how many attributes a chest gives; before, every chest gave 2 gems whatever the gear. Needs play time.
   **Status:** on request · **Size:** S · **Waiting for:** a balance pass asked for by Ricardo
-- [ ] **The attribute values**: every value is a first baseline (the gold prices went with the Gemsmith) in `data/gems/gem_table.tres` (`tools/gen_gems.py`). Needs play time, then a tweak pass. (added 2026-10-25)
+- [ ] **The attribute values**: every value is a first baseline (the gold prices went with the Gemsmith) in `data/attributes/attribute_table.tres` (`tools/gen_attributes.py`). Needs play time, then a tweak pass. (added 2026-10-25)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 
 ## Boss uniques and the boss rework (decided 2026-11-05, design: [design/boss-uniques.md](design/boss-uniques.md))
@@ -298,5 +297,3 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 - [ ] **Exit gate follow-up: a closed game**: (added 2026-11-01, exit gate thread; design: [design/loot-drops.md](design/loot-drops.md#the-exit-gate-and-the-loot-summary-decided-and-built-2026-11-01-proposed)) a Survivor run closed from the OS before leaving loses the summary (the loot is already in the Armory); the gate model, the Online Survivors party's summary and the gate sound and opening animation were built 2026-11-01, not yet seen in the running game (see "Look at the Survivor changes and the exit gate in the running game"). **Status:** ask · **Size:** S · **Waiting for:** Ricardo: is the lost summary worth fixing? Ask: save pending summaries to disk so they show on the next start? Recommended: no, the loot is already kept.
 
 ## Boss models (2026-11-07, Ricardo "all bosses should be unique")
-- [ ] Mini-bosses (a dungeon's Champion or Elite ranked up) and Race Fighters still share their race's body and soldier armor; give them a look-alike pass if Ricardo wants (ready, on request).
-- [ ] Skrabba holds no weapon art (`hoard_mother_hands` is drawn by the view).

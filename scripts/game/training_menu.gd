@@ -22,7 +22,7 @@ const LEVEL_VALUES := [1, 5, 10, 15, 20, 25, 30]
 ## The side of the icons in the Character tab's choices, in px.
 const ICON_SIDE := 32
 ## The width of the Character tab's gems label, in pixels.
-const GEMS_WIDTH := 520
+const ATTRIBUTES_WIDTH := 520
 ## The Presets tab's tile grid.
 const PRESET_COLUMNS := 4
 const PRESET_TILE := 54
@@ -434,9 +434,9 @@ static func preset_summary(p: FighterStats, with_learned := true) -> String:
 		_percent(_set_power(p, rules))])
 	lines.append("    Specials: %s" % _names(p.specials_of()))
 	lines.append("    Super: %s" % _names(p.supers_of()))
-	var gems := GearGems.worn_summary(p)
+	var gems := GearAttributes.worn_summary(p)
 	if not gems.is_empty():
-		lines.append("Gems: %s" % "   ".join(gems))
+		lines.append("Attributes: %s" % "   ".join(gems))
 	var spare := PackedStringArray()
 	var equipped: Array = []
 	equipped.append_array(p.specials_of() + p.supers_of())
@@ -466,8 +466,8 @@ static func power_text(p: FighterStats) -> String:
 
 
 ## The gems on the worn gear, by where they work ("None" without any).
-static func gems_text(p: FighterStats) -> String:
-	var lines := GearGems.worn_summary(p)
+static func attributes_text(p: FighterStats) -> String:
+	var lines := GearAttributes.worn_summary(p)
 	return "\n".join(lines) if not lines.is_empty() else "None"
 
 
@@ -476,7 +476,7 @@ func _refresh_power() -> void:
 		var p: FighterStats = TrainingRoom.PLAYER.duplicate()
 		room.apply_loadout(p)
 		_power.text = power_text(p)
-		_gems.text = gems_text(p)
+		_gems.text = attributes_text(p)
 		for entry in _damage_choices:
 			for k in entry.options.size():
 				if entry.options[k] != null:
@@ -532,10 +532,10 @@ func _build_character_tab() -> Control:
 	grid.add_child(_label("Power"))
 	_power = _label("")
 	grid.add_child(_power)
-	grid.add_child(_label("Gems"))
+	grid.add_child(_label("Attributes"))
 	_gems = _label("")
 	_gems.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_gems.custom_minimum_size = Vector2(GEMS_WIDTH, 0)
+	_gems.custom_minimum_size = Vector2(ATTRIBUTES_WIDTH, 0)
 	grid.add_child(_gems)
 	_refresh_power()
 

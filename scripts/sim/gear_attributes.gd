@@ -1,12 +1,12 @@
-class_name GearGems
+class_name GearAttributes
 extends RefCounted
 ## The attributes on a piece of gear and what they add up to (called gems until
 ## 2026-11-05; the names stayed). A piece is a WeaponData or ArmorData carrying
 ## `rarity` (the attribute count: 0, 1 or 2), `gems` (the attribute codes, see
-## GemTable) and `gear_level`. Shared data pieces have none; a piece that does
+## AttributeTable) and `gear_level`. Shared data pieces have none; a piece that does
 ## is its own copy (GearInstance).
 
-const TABLE: GemTable = preload("res://data/gems/gem_table.tres")
+const TABLE: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 
 
 ## The total of `effect` over the gems in `item`, a two-handed weapon's gems
@@ -29,7 +29,7 @@ static func slots_of(item) -> int:
 
 ## The gem face a piece takes.
 static func face_of(item) -> int:
-	return GemData.Face.WEAPON if item is WeaponData else GemData.Face.ARMOR
+	return AttributeData.Face.WEAPON if item is WeaponData else AttributeData.Face.ARMOR
 
 
 ## A piece's tier, whether it is a data piece or a chest's LootItem.
@@ -51,12 +51,12 @@ static func summary(items: Array) -> PackedStringArray:
 			if not seen.has(effect):
 				seen[effect] = true
 				totals[effect] = totals.get(effect, 0) + sum(item, effect)
-				kinds[effect] = TABLE.gem_of(code)
+				kinds[effect] = TABLE.attribute_of(code)
 	var effects: Array = totals.keys()
 	effects.sort()
 	var out := PackedStringArray()
 	for effect in effects:
-		var gem: GemData = kinds[effect]
+		var gem: AttributeData = kinds[effect]
 		out.append(gem.short_total(totals[effect]))
 	return out
 

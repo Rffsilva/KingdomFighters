@@ -1,9 +1,9 @@
-class_name GemData
+class_name AttributeData
 extends Resource
 ## One kind of gem (docs/design/equipment-and-loot.md, Gems and Crafting). A
 ## gem fits any open slot of its face: weapon gems go in weapons, armor gems
 ## in armor. Its effect has one value per size (small, medium, large). Every
-## number is data (data/gems/gem_table.tres, written by tools/gen_gems.py).
+## number is data (data/attributes/attribute_table.tres, written by tools/gen_attributes.py).
 ## Wording: Add and Reduce are flat amounts, Increase and Decrease percentages.
 
 enum Face { WEAPON, ARMOR }
