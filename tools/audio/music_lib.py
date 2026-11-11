@@ -25,7 +25,7 @@ bosses. The stings, camp tunes and lullaby (audio/theme/) and the keys the
 Perfect parry is tuned to (score(), read from the table below) are rendered
 by gen_audio.py --theme.
 
-  title          D aeolian, 60 bpm. The Kingdom's theme on a low horn, cellos, dark choir, drone, taiko (Dread).
+  title          D aeolian, 60 bpm. The family's call (never its answer) on low strings, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
   battle         E phrygian_dom, 132 bpm. Low string ostinato, taiko, low horn, choir (Dread).
   training       A aeolian, 92 bpm. Pizzicato walk, rim clicks, cellos, low horn (Dread).
@@ -481,6 +481,21 @@ def _lay(events, make, n, tail, step_s):
     return _loop_fold(buf, n, tail)
 
 
+## The beds (2026-11-11, Ricardo: "the organ is overpowering the rest of the
+## instruments ... making the songs sound muffled"). The held voices (the
+## drone, the dark choir's chords, the organ, the tremolo) are stacks of
+## low passed sines that never stop: measured per voice they were the loudest
+## thing in nearly every track, over the lead, and they sit in the lead's own
+## band (150 to 600 Hz). Every channel that plays one of them is turned down by
+## its share here, in one place, so a track cannot bury its tune under its
+## bed; a channel's own gain still sets it against the other beds.
+BED = {"drone": 0.50, "dark_choir": 0.60, "organ": 0.55, "low_trem": 0.80, "pad": 0.70}
+
+
+def bed_gain(ch):
+    return ch.gain * BED.get(getattr(ch.inst, "__name__", ""), 1.0)
+
+
 def render(track):
     """The track as a seamlessly looping stereo float array, shape (n, 2)."""
     step_s = 60.0 / track.bpm / 4.0
@@ -491,21 +506,22 @@ def render(track):
     send = np.zeros(n)
     for ch in track.channels:
         mono = _lay(ch.events, ch.inst, n, tail, step_s)
+        gain = bed_gain(ch)
         if ch.chorus:
             st = s32.chorus(mono)
             gl, gr = s32.pan_gains(ch.pan)
-            left += st[0] * ch.gain * gl * 1.4
-            right += st[1] * ch.gain * gr * 1.4
+            left += st[0] * gain * gl * 1.4
+            right += st[1] * gain * gr * 1.4
         else:
             gl, gr = s32.pan_gains(ch.pan)
-            left += mono * ch.gain * gl * 1.414
-            right += mono * ch.gain * gr * 1.414
+            left += mono * gain * gl * 1.414
+            right += mono * gain * gr * 1.414
         if ch.echo:
-            e = s32.ping_pong(mono, ch.echo[0], ch.echo[1]) * ch.gain
+            e = s32.ping_pong(mono, ch.echo[0], ch.echo[1]) * gain
             left += e[0]
             right += e[1]
             send += (e[0] + e[1]) * 0.3 * ch.send
-        send += mono * ch.gain * ch.send
+        send += mono * gain * ch.send
     if track.drums:
         by_kind = {}
         for start, length, kind, vel in track.drums:
@@ -538,6 +554,11 @@ def render(track):
 ## low shelf) and how much of everything over HIGH_HZ is added (air). The
 ## sums of many bass voices and a reverb run dark and heavy without it.
 LOW_HZ, LOW_CUT = 170, 0.55
+## Presence (2026-11-11, with BED): the tracks had next to nothing over 2 kHz,
+## which read as muffled. A lift of what is over PRESENCE_HZ gives the bow, the
+## pluck and the drum skin back their edge; it is not the old air lift (4.2 kHz
+## and up, which made the tracks bright).
+PRESENCE_HZ, PRESENCE_LIFT = 1600, 1.0
 # The air lift is off since the Dread direction (2026-11-07): it brightened
 # every track. Tracks may still ask for it with Track(air=...).
 HIGH_HZ, HIGH_LIFT = 4200, 0.0
@@ -579,7 +600,7 @@ def master_eq(out, low_cut=None):
     for c in range(2):
         x = out[:, c]
         ext = np.concatenate([x[-pad:], x, x[:pad]])
-        y = ext - (LOW_CUT if low_cut is None else low_cut) * s32.lp(ext, LOW_HZ, 2) + HIGH_LIFT * s32.hp(ext, HIGH_HZ)
+        y = ext - (LOW_CUT if low_cut is None else low_cut) * s32.lp(ext, LOW_HZ, 2) + HIGH_LIFT * s32.hp(ext, HIGH_HZ) + PRESENCE_LIFT * s32.hp(ext, PRESENCE_HZ)
         shaped[:, c] = y[pad:-pad]
     return shaped
 
@@ -693,16 +714,16 @@ def arrange(plan, sections):
 
 def title_track():
     """The Kingdom's theme in the dark (2026-11-07, "Dread"): D aeolian, 60
-    bpm, 36 bars (2:24). A low horn sings the theme over a drone and a dark
-    choir; the cellos take the answer; the taiko come in for the full
+    bpm, 36 bars (2:24). The low strings sing the family's call over a drone
+    and a dark choir; the cellos take it up without answering it; the taiko come in for the full
     statement; it sinks back to the drone so the loop comes round."""
     T, M = "D3", "aeolian"
-    theme = ["1:6 5,:2 1:4 b3:4", "b6:8 5:4 4:4", "b3:4 4:4 5:4 b3:4", "2:12 -:4",
-             "1:6 5,:2 1:4 b3:4", "b6:8 b7:4 1':4", "b7:4 b6:4 5:4 4:4", "5:12 -:4"]
-    answer = ["1':8 b7:4 b6:4", "5:8 4:4 b3:4", "4:4 b3:4 2:4 b3:4", "1:16",
-              "b3:8 4:4 5:4", "b6:6 5:2 4:8", "b3:4 2:4 1:4 5,:4", "1:16"]
-    tc = ["Dm", "Bb", "Gm", "A", "Dm", "Bb", "C", "A"]
-    ac = ["Bb", "Am", "Gm", "Dm", "F", "Bb", "A", "Dm"]
+    # Since 2026-11-11 the title sings the family's call (FAMILY_CALL) and never its answer: the
+    # question is asked here and answered only at home, in the courtyard.
+    theme = FAMILY_CALL + ["5:6 4:2 3:4 2:4", "1:12 -:4"] + FAMILY_CALL + ["5:4 6:4 5:4 4:4", "5:12 -:4"]
+    answer = ["1':8 b7:4 b6:4", "5:8 4:4 b3:4", "4:4 b3:4 2:4 b3:4", "1:16"] + FAMILY_CALL + ["4:4 3:4 2:4 5,:4", "1:16"]
+    tc = ["Dm", "Gm", "Dm", "Dm", "Dm", "Gm", "Bb", "A"]
+    ac = ["Bb", "Am", "Gm", "Dm", "Dm", "Gm", "A", "Dm"]
     dk = "d...............", "d.......d...T...", "d.......d.d.T.T."
     sections = {
         "A": dict(chords=tc, parts={"horn": dmel(theme, T, M, 0.9), "choir": pad(tc, 3, 0.4)}),
