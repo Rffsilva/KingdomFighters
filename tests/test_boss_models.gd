@@ -42,9 +42,33 @@ func _init() -> void:
 		if u.weapon != null:
 			var w := String(u.weapon.id)
 			_claim(seen, "weapon:" + w, id)
+			# Skrabba fights with her hands, which the scene draws as units of their own (skrabba_hand): she holds nothing.
 			if not ["hoard_mother_hands"].has(w):
 				_check(DirAccess.dir_exists_absolute("res://art/weapons/%s" % w), "%s: no art for weapon %s" % [id, w])
 	_check(count >= 45, "found the bosses (%d)" % count)
+	# Race Fighters and mini-bosses are not the crowd either (2026-11-11): a frame of its own for each Fighter, no
+	# two of a race alike, and a bigger one for a soldier that guards a side room's gold.
+	var frames := {}
+	var fighters := 0
+	for race in ["goblin", "skeleton", "orc", "troll", "demon", "dragonkin"]:
+		for f in RaceFighters.of_race(StringName(race)):
+			fighters += 1
+			var stats := FighterStats.new()
+			stats.race_fighter = f.id
+			var frame: Dictionary = CharacterPainter.side_build(stats)
+			_check(not frame.is_empty(), "%s has no frame in data/boss_builds.json" % f.id)
+			if not frame.is_empty():
+				var fw: float = frame.get("width", 1.0)
+				var fh: float = frame.get("height", 1.0)
+				_check(fw >= 0.85 and fw <= 1.2 and fh >= 0.9 and fh <= 1.12, "%s: frame out of range" % f.id)
+				_claim(frames, "frame:%s:%.2f:%.2f" % [race, fw, fh], String(f.id))
+	_check(fighters == 24, "found the Race Fighters (%d)" % fighters)
+	var guard := FighterStats.new()
+	guard.unit = load("res://data/units/champion.tres")
+	_check(CharacterPainter.side_build(guard).is_empty() and not CharacterPainter.is_mini_boss(guard), "a Champion of the crowd keeps its rank's frame")
+	guard.drop_coins = 10
+	var big: Dictionary = CharacterPainter.side_build(guard)
+	_check(CharacterPainter.is_mini_boss(guard) and big.get("width", 1.0) > 1.0 and big.get("height", 1.0) > 1.0, "a mini-boss stands bigger")
 	if _failures.is_empty():
 		print("test_boss_models: all passed (%d bosses)" % count)
 		quit(0)

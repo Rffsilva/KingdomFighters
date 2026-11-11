@@ -2,13 +2,13 @@ extends SceneTree
 ## Headless tests for the gems (docs/design/equipment-and-loot.md, Gems and
 ## Crafting): the table, gear copies with gems, every gem's effect in the sim,
 ##  the chest's gem drops. Run with:
-##   godot --headless --path . --script res://tests/test_gems.gd
+##   godot --headless --path . --script res://tests/test_attributes.gd
 
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PoiseLegacy := preload("res://tests/poise_legacy.gd")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 const DUMMY: FighterStats = preload("res://data/fighters/dummy.tres")
-const TABLE: GemTable = preload("res://data/gems/gem_table.tres")
+const TABLE: AttributeTable = preload("res://data/attributes/attribute_table.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
@@ -18,7 +18,7 @@ const BOW: WeaponData = preload("res://data/weapons/hunting_bow/hunting_bow.tres
 const FIREBALL: ActionData = preload("res://data/specials/fireball.tres")
 const HELM: ArmorData = preload("res://data/armor/leather/helm.tres")
 const CHESTPLATE: ArmorData = preload("res://data/armor/leather/chest.tres")
-const E := GemData.Effect
+const E := AttributeData.Effect
 const TEST_ROSTER := "user://test_gems_roster.json"
 const TEST_ACCOUNT := "user://test_gems_account.json"
 
@@ -46,7 +46,7 @@ func _init() -> void:
 
 func _finish() -> void:
 	if _failures.is_empty():
-		print("test_gems: all passed")
+		print("test_attributes: all passed")
 		quit(0)
 	else:
 		for f in _failures:
@@ -115,21 +115,21 @@ func _idle(sim: CombatSim, ticks: int) -> Array[Dictionary]:
 
 func _test_table() -> void:
 	_check(TABLE.gems.size() == 47, "47 gem kinds")
-	_check(TABLE.kinds_of_face(GemData.Face.WEAPON).size() == 28 and TABLE.kinds_of_face(GemData.Face.ARMOR).size() == 15,
+	_check(TABLE.kinds_of_face(AttributeData.Face.WEAPON).size() == 28 and TABLE.kinds_of_face(AttributeData.Face.ARMOR).size() == 15,
 		"28 weapon and 16 armor gems (Ward, Quickmend and Stoic retired into Bulwark, Siphon Soul into Lifesteal)")
 	var seen := {}
 	for g in TABLE.gems:
 		_check(not seen.has(g.effect), "%s has its own effect" % g.id)
 		seen[g.effect] = true
 		_check(g.values[0] < g.values[1] and g.values[1] < g.values[2], "%s grows with size" % g.id)
-		_check((g.face == GemData.Face.ARMOR) == (g.scope == GemData.Scope.BODY), "%s: armor gems are BODY scope" % g.id)
+		_check((g.face == AttributeData.Face.ARMOR) == (g.scope == AttributeData.Scope.BODY), "%s: armor gems are BODY scope" % g.id)
 	_check(TABLE.slots(0) == 0 and TABLE.slots(1) == 1 and TABLE.slots(2) == 2, "attributes by rarity 0 / 1 / 2")
 	_check(TABLE.code(3, 2) == 11 and TABLE.kind_of(11) == 3 and TABLE.size_of(11) == 2, "gem codes")
 	_check(TABLE.text_of(_code(&"wellspring", 1)).contains("1.0"), "regeneration shows in whole units a second")
 	# Weapon gems work on attacks or Skills, never both.
 	for g in TABLE.gems:
-		if g.face == GemData.Face.WEAPON:
-			_check(g.scope != GemData.Scope.BODY, "%s works on attacks or Skills" % g.id)
+		if g.face == AttributeData.Face.WEAPON:
+			_check(g.scope != AttributeData.Scope.BODY, "%s works on attacks or Skills" % g.id)
 
 
 func _test_gear_copies() -> void:
@@ -138,7 +138,7 @@ func _test_gear_copies() -> void:
 	_check(piece != HAMMER and piece.source_path == HAMMER.resource_path, "a piece with gems is its own copy")
 	_check(HAMMER.gems.is_empty() and HAMMER.rarity == 0, "the shared data keeps no gems")
 	_check(GearInstance.base_of(piece) == HAMMER, "a copy knows its data")
-	_check(GearGems.slots_of(piece) == 2, "a Rare has 2 attributes")
+	_check(GearAttributes.slots_of(piece) == 2, "a Rare has 2 attributes")
 	var entry = GearInstance.to_entry(piece)
 	var back: WeaponData = GearInstance.from_entry(entry, CharacterSheet._load)
 	_check(back.gems == piece.gems and back.rarity == 2 and back.source_path == piece.source_path, "a copy saves and loads")
@@ -152,11 +152,11 @@ func _test_gear_copies() -> void:
 
 func _test_two_handed_gems() -> void:
 	var maul: WeaponData = _gemmed(MAUL, [[&"swiftness", 2], [&"poise", 2]])
-	_check(GearGems.sum(maul, E.INCREASE_ATTACK_SPEED) == 14, "a two-handed weapon's gems are x1.2 (12 -> 14)")
-	_check(GearGems.sum(maul, E.ADD_POISE) == 5, "x1.2 rounds to the nearest (4 -> 5)")
+	_check(GearAttributes.sum(maul, E.INCREASE_ATTACK_SPEED) == 14, "a two-handed weapon's gems are x1.2 (12 -> 14)")
+	_check(GearAttributes.sum(maul, E.ADD_POISE) == 5, "x1.2 rounds to the nearest (4 -> 5)")
 	var hammer: WeaponData = _gemmed(HAMMER, [[&"swiftness", 2], [&"swiftness", 1]])
-	_check(GearGems.sum(hammer, E.INCREASE_ATTACK_SPEED) == 18, "a one-handed weapon's gems add up (12 + 6)")
-	_check(GearGems.sum(hammer, E.ADD_POISE) == 0, "other effects are zero")
+	_check(GearAttributes.sum(hammer, E.INCREASE_ATTACK_SPEED) == 18, "a one-handed weapon's gems add up (12 + 6)")
+	_check(GearAttributes.sum(hammer, E.ADD_POISE) == 0, "other effects are zero")
 
 
 func _test_attack_gem_costs_and_speed() -> void:
@@ -187,7 +187,7 @@ func _test_skill_gems() -> void:
 	var plain := _sim(HAMMER, SHIELD)
 	var sim := _sim(hammer, shield)
 	var f := sim.fighters[0]
-	_check(f.stats.set_gem(E.DECREASE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
+	_check(f.stats.worn_attribute(E.DECREASE_MANA_COST) == 15, "Focus adds up over both hands (10 + 5)")
 	var base := plain.mana_cost_milli(plain.fighters[0], FIREBALL)
 	_check(sim.mana_cost_milli(f, FIREBALL) == base * 85 / 100, "Focus cuts a Special's Mana cost by 15%")
 	var super_skill: ActionData = PLAYER.supers[0]
@@ -223,7 +223,7 @@ func _test_bulwark() -> void:
 	wearer.chest = raw
 	var plain_total := [wearer.total_defense(), wearer.max_barrier(), wearer.glancing_percent(), wearer.armor_health_percent()]
 	for size in 3:
-		var pct: int = TABLE.gem_of(_code(&"bulwark", size)).values[size]
+		var pct: int = TABLE.attribute_of(_code(&"bulwark", size)).values[size]
 		var gemmed: ArmorData = _gemmed(raw, [[&"bulwark", size]])
 		var w: FighterStats = wearer.duplicate()
 		w.chest = gemmed
@@ -363,8 +363,8 @@ func _test_chest_gems() -> void:
 				_check(not seen.has(TABLE.kind_of(code)), "a piece never rolls one kind twice")
 				seen[TABLE.kind_of(code)] = true
 				kinds[TABLE.kind_of(code)] = true
-				faces[TABLE.gem_of(code).face] = true
-				_check(TABLE.gem_of(code).face == GearGems.face_of(piece.item), "a piece rolls the attributes of its face")
+				faces[TABLE.attribute_of(code).face] = true
+				_check(TABLE.attribute_of(code).face == GearAttributes.face_of(piece.item), "a piece rolls the attributes of its face")
 	_check(rarities.size() == 3, "Normal, Uncommon and Rare all drop")
 	_check(kinds.size() >= 30, "most kinds drop (%d of 47)" % kinds.size())
 	_check(faces.size() == 2, "weapon and armor attributes both drop")
@@ -420,21 +420,21 @@ const TrainingMenuScript := preload("res://scripts/game/training_menu.gd")
 func _test_gem_summary() -> void:
 	var lifesteal := -1
 	for k in TABLE.code_count():
-		if TABLE.effect_of(k) == GemData.Effect.LIFESTEAL and TABLE.size_of(k) == 0:
+		if TABLE.effect_of(k) == AttributeData.Effect.LIFESTEAL and TABLE.size_of(k) == 0:
 			lifesteal = k
 	var weapon: WeaponData = load("res://data/weapons/club/club.tres")
 	var two: Array[int] = [lifesteal, lifesteal]
 	var single: Array[int] = [lifesteal]
 	var a := GearInstance.make(weapon, 2, two, 0)
 	var b := GearInstance.make(weapon, 2, single, 0)
-	var one := GearGems.summary([a])
-	var both := GearGems.summary([a, b])
+	var one := GearAttributes.summary([a])
+	var both := GearAttributes.summary([a, b])
 	_check(one.size() == 1 and both.size() == 1, "gems of one effect make one line")
 	_check(one[0] != both[0], "and the line shows the total (%s, then %s)" % [one[0], both[0]])
-	_check(GearGems.summary([weapon]).is_empty() and GearGems.summary([null]).is_empty(), "a piece without gems adds no line")
+	_check(GearAttributes.summary([weapon]).is_empty() and GearAttributes.summary([null]).is_empty(), "a piece without gems adds no line")
 	var p: FighterStats = load("res://data/fighters/player.tres").duplicate()
-	_check(GearGems.worn_summary(p).is_empty(), "a fighter without gems shows none")
+	_check(GearAttributes.worn_summary(p).is_empty(), "a fighter without gems shows none")
 	p.weapon = a
-	var lines := GearGems.worn_summary(p)
+	var lines := GearAttributes.worn_summary(p)
 	_check(lines.size() == 1 and lines[0].begins_with("Weapons: "), "a weapon's gems show under Weapons: %s" % ", ".join(lines))
-	_check(TrainingMenuScript.gems_text(p) != "None" and TrainingMenuScript.gems_text(load("res://data/fighters/player.tres")) == "None", "the Character tab's Gems line")
+	_check(TrainingMenuScript.attributes_text(p) != "None" and TrainingMenuScript.attributes_text(load("res://data/fighters/player.tres")) == "None", "the Character tab's Gems line")

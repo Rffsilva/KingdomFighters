@@ -78,6 +78,6 @@ static func _pieces_from_array(list: Array, into: Array[LootItem]) -> void:
 			continue
 		var rarity := clampi(int(e.get("rarity", 0)), 0, 3)
 		var loot := LootItem.new(GearInstance.base_of(item), rarity, StringName(str(e.get("archetype", ""))))
-		loot.gems = GearInstance.valid_gems(item, rarity, e.get("gems", []))
+		loot.gems = GearInstance.valid_attributes(item, rarity, e.get("gems", []))
 		loot.gear_level = clampi(int(e.get("level", 0)), 0, GearLevels.TABLE.max_level)
 		into.append(loot)

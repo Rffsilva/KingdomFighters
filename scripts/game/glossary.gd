@@ -372,7 +372,7 @@ static func _lands() -> String:
 
 ## Attributes: how many a piece has and the weapon and armor attributes, with their values.
 static func _attributes(h: Color) -> String:
-	var t: GemTable = GearGems.TABLE
+	var t: AttributeTable = GearAttributes.TABLE
 	var text := _section("Attributes and upgrade levels", h, "Gear gives its own values (damage, defense, Barrier, Health...), and its attributes and the levels the Celestial Blacksmith adds make it stronger.") + """Armor gives defense, Barrier, Delayed damage or Health by its type, and weapons their damage; [b]attributes[/b] are what makes two pieces of one tier differ. Gear comes in three rarities: [b]Normal[/b] has %d attributes, [b]Uncommon[/b] %d and [b]Rare[/b] %d. A piece rolls its attributes when it drops and keeps them.
 [b]Weapon attributes[/b] Decrease the costs you pay a lot of (a percentage) or change what your hits do, and work on either your attacks (the weapon they are on) or your Skills; they are worth %d%% on a two-handed weapon. [b]Armor attributes[/b] mostly Add something you have little of (Health, Stamina, Mana, Barrier, Thorns) and work whichever piece they are on; [b]Bulwark[/b] Increases everything the piece gives (its Armor, Barrier, Delayed damage and Health). [b]Thorns[/b] hurt whoever hits you in melee, and [b]Barbs[/b] make your own hits deal a share of your Thorns. Each comes small, medium or large.
 [table=4][cell][b]Attribute[/b]   [/cell][cell][b]Works on[/b]   [/cell][cell][b]Effect[/b]   [/cell][cell][b]Small, medium, large[/b][/cell]""" % [
@@ -380,9 +380,9 @@ static func _attributes(h: Color) -> String:
 	for g in t.gems:
 		if g.retired_into != &"":
 			continue
-		var scope := "Attacks" if g.scope == GemData.Scope.ATTACKS else ("Skills" if g.scope == GemData.Scope.SKILLS else "Armor")
+		var scope := "Attacks" if g.scope == AttributeData.Scope.ATTACKS else ("Skills" if g.scope == AttributeData.Scope.SKILLS else "Armor")
 		var values := PackedStringArray()
-		for k in GemTable.SIZES:
+		for k in AttributeTable.SIZES:
 			values.append(g.value_text(k))
 		text += "[cell]%s   [/cell][cell]%s   [/cell][cell]%s   [/cell][cell]%s[/cell]" % [g.display_name, scope,
 			g.description.replace("{v}", "X"), " / ".join(values)]

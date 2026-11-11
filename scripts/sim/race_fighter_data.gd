@@ -46,10 +46,10 @@ extends Resource
 ## (Strength, Intelligence, Dexterity, Spirit, Speed, Carry Weight, Health); they
 ## add up to 100. A shorter list (the files from before the Health stat) counts 0 for the rest.
 @export var stat_weights: Array[int] = [0, 0, 0, 0, 0, 0, 0]
-## The gems in its weapon and in each piece of armor, by GemData id, filled
+## The gems in its weapon and in each piece of armor, by AttributeData id, filled
 ## into the slots its rarity has, in order, round again.
-@export var weapon_gems: Array[StringName] = []
-@export var armor_gems: Array[StringName] = []
+@export var weapon_attributes: Array[StringName] = []
+@export var armor_attributes: Array[StringName] = []
 
 @export_group("Skills")
 ## The Skills it learns, in the order it learns them (RaceFighterRules.*_levels

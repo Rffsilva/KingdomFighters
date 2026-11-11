@@ -123,7 +123,7 @@ Ricardo: "A fighter unit is an AI fighter from that race. You can create 4 of th
 **Progression** (`RaceFighterRules`, `data/race_fighters/rules.tres`; the monster level the dungeon or the Arena round sets, so a Fighter is as strong as the party it meets, and the same four Fighters are met again and again, each time more evolved). A Fighter at level L has:
 - **Stat points** 6 × L, as a player.
 - **Gear tier** 1 to 4 from level 1 / 5 / 10 / 15 (where a player's points reach each tier's requirement: 30 points at level 5, 60 at 10, 90 at 15), its weapon family and off hand (or two hands) and the whole armor set of the tier.
-- **Rarity** Normal, Uncommon from level 8, Rare from level 16 (1, 2, 3 gem slots), each slot a gem of the Fighter's picks (`weapon_gems` in the weapon, `armor_gems` in every armor piece), **small, medium from level 10, large from level 20**.
+- **Rarity** Normal, Uncommon from level 8, Rare from level 16 (1, 2, 3 gem slots), each slot a gem of the Fighter's picks (`weapon_attributes` in the weapon, `armor_attributes` in every armor piece), **small, medium from level 10, large from level 20**.
 - **Upgrade level** +0 until level 5, then up to **+12 at level 30**.
 - **Skills**: it learns the Specials in its list at levels 1, 1, 8, 14, 20, 26, the Supers at 1, 12, 24 and the Ultimates at 1, 20, and fights with the **newest** 2 Specials, Super and Ultimate (its early Skills are weaker, the late ones are the capstones).
 - **Skill upgrades**: tier I from level 10, tier II from 18, the Mutation from 26, down its own path (`upgrade_path`, "a1m", "b2n"...), on every equipped Skill, baked into a copy of the Skill like a player's (`SkillUpgrades.bake_kit`), so Resonance counts too.

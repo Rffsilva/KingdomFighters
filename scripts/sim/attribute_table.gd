@@ -1,7 +1,7 @@
-class_name GemTable
+class_name AttributeTable
 extends Resource
-## Every attribute kind a piece of gear can roll (data/gems/gem_table.tres,
-## written by tools/gen_gems.py). The file and class keep their old name, from
+## Every attribute kind a piece of gear can roll (data/attributes/attribute_table.tres,
+## written by tools/gen_attributes.py). The file and class keep their old name, from
 ## the gems they began as (2026-11-05: gems are gone, the same effects are now
 ## attributes rolled on the piece). An attribute is an int code,
 ## `kind index * 3 + size` (a small, medium or large roll).
@@ -9,7 +9,7 @@ extends Resource
 const SIZES := 3
 const SIZE_NAMES := ["Small", "Medium", "Large"]
 
-@export var gems: Array[GemData] = []
+@export var gems: Array[AttributeData] = []
 ## A gem in a two-handed weapon is worth this percent (one-handed: 100).
 @export var two_handed_percent := 120
 ## Attributes by rarity: Normal 0, Uncommon 1, Rare 2. A drop rolls them (see
@@ -30,7 +30,7 @@ func size_of(code_: int) -> int:
 	return code_ % SIZES
 
 
-func gem_of(code_: int) -> GemData:
+func attribute_of(code_: int) -> AttributeData:
 	return gems[canonical(code_) / SIZES] if code_ >= 0 and kind_of(code_) < gems.size() else null
 
 
@@ -55,21 +55,21 @@ func code_count() -> int:
 
 
 func effect_of(code_: int) -> int:
-	return gem_of(code_).effect
+	return attribute_of(code_).effect
 
 
 func value_of(code_: int) -> int:
-	return gem_of(code_).values[size_of(code_)]
+	return attribute_of(code_).values[size_of(code_)]
 
 
 ## "Small Lifesteal".
 func name_of(code_: int) -> String:
-	return "%s %s" % [SIZE_NAMES[size_of(code_)], gem_of(code_).display_name]
+	return "%s %s" % [SIZE_NAMES[size_of(code_)], attribute_of(code_).display_name]
 
 
 ## "Small Lifesteal: Heal 2% of ..." for menus.
 func text_of(code_: int) -> String:
-	return "%s: %s" % [name_of(code_), gem_of(code_).describe(size_of(code_))]
+	return "%s: %s" % [name_of(code_), attribute_of(code_).describe(size_of(code_))]
 
 
 func slots(rarity: int) -> int:

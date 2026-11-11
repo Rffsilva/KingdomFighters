@@ -16,7 +16,7 @@ extends Resource
 ## The levels from which its gear is Uncommon and Rare (1 and 2 attributes).
 @export var rarity_levels: Array[int] = [8, 16]
 ## Attributes: the levels from which they are medium and large.
-@export var gem_size_levels: Array[int] = [10, 20]
+@export var attribute_size_levels: Array[int] = [10, 20]
 ## The upgrade level (+1 to +12) starts after this monster level and reaches
 ## `gear_level_max` at the top level.
 @export var gear_level_from := 5

@@ -385,7 +385,7 @@ static func _pieces(sheet: CharacterSheet, chest: AccountChest) -> Array[Diction
 		if not _is_worn(sheet, item):
 			out.append(_describe(item))
 	for p in chest.pieces + chest.kingdom:
-		out.append({"tier": p.tier(), "level": p.gear_level, "gems": p.gems.size(), "slots": GearGems.TABLE.slots(p.rarity)})
+		out.append({"tier": p.tier(), "level": p.gear_level, "gems": p.gems.size(), "slots": GearAttributes.TABLE.slots(p.rarity)})
 	return out
 
 
@@ -412,4 +412,4 @@ static func _worn_min(sheet: CharacterSheet, field: String) -> int:
 static func _describe(item) -> Dictionary:
 	if item == null:
 		return {"tier": 0, "level": 0, "gems": 0, "slots": 0}
-	return {"tier": item.tier, "level": item.gear_level, "gems": item.gems.size(), "slots": GearGems.TABLE.slots(int(item.rarity))}
+	return {"tier": item.tier, "level": item.gear_level, "gems": item.gems.size(), "slots": GearAttributes.TABLE.slots(int(item.rarity))}
