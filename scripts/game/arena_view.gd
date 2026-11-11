@@ -1376,6 +1376,12 @@ const SCENE_DRAWN := [&"dragon_egg", &"frost_crystal", &"forge_anvil", &"skrabba
 
 ## A scene's own test for fighters it draws itself (the Cinder Spine's eggs, rods and a boss up in the sky).
 var scene_hides := Callable()
+## Battles sample (2026-11-11, view only): a scene's own team ring color (Callable(i, f) -> Color), body
+## tint (Callable(i, f, tint) -> Color) and marks drawn under and over a fighter (Callable(canvas, i, f, feet)).
+var ring_color_of := Callable()
+var tint_of := Callable()
+var under_fighter := Callable()
+var over_fighter := Callable()
 ## A god's bar: the unit that is a god and a Callable returning its phase (Vector2i: the phase, how many), set by the Open World scene.
 var god_unit: StringName = &""
 ## Which god's bar to dress: picks the frame's color and the ends' shape (`GOD_BAR_THEMES`).
@@ -1419,8 +1425,13 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	draw_circle(Vector2.ZERO, ring, Color(STYLE.ink, 0.22 * fade))
 	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.ink, 4.5)
-	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)], 2.5)
+	var team_color: Color = STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)]
+	if ring_color_of.is_valid():
+		team_color = ring_color_of.call(i, f)
+	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, team_color, 2.5)
 	draw_set_transform(Vector2.ZERO)
+	if under_fighter.is_valid():
+		under_fighter.call(self, i, f, feet)
 
 	var p := f.phase()
 	_draw_timing(i, f, feet)
@@ -1514,8 +1525,12 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	var slab_front := Facing.VECTORS[f.facing].y >= 0
 	if slab and not slab_front:
 		_draw_gate_slab(f)
+	if tint_of.is_valid():
+		tint = tint_of.call(i, f, tint)
 	if not _drawn_by_scene(f):
 		_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f) + _fly_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+	if over_fighter.is_valid():
+		over_fighter.call(self, i, f, feet)
 	if slab and slab_front:
 		_draw_gate_slab(f)
 	if f.status != FighterState.Status.KO:

@@ -390,6 +390,49 @@
 		"act": "light",
 		"width": 92
 	},
+	"war_marshal": {
+		"look": {
+			"sex": 0,
+			"face": 5,
+			"hair": 9,
+			"hair_color": 9,
+			"facial_hair": 6,
+			"skin": 3,
+			"markings": 1
+		},
+		"armor": {
+			"helm": "res://data/npc_gear/npc_campaign_hat.tres",
+			"chest": "res://data/npc_gear/npc_campaign_coat.tres",
+			"gloves": "res://data/npc_gear/npc_campaign_gauntlets.tres",
+			"pants": "res://data/npc_gear/npc_campaign_boots.tres"
+		},
+		"weapon": "res://data/npc_gear/tools/campaign_baton.tres",
+		"size": 112,
+		"act": "light",
+		"width": 120,
+		"lean": 40
+	},
+	"war_marshal_b": {
+		"look": {
+			"sex": 0,
+			"face": 5,
+			"hair": 9,
+			"hair_color": 10,
+			"facial_hair": 6,
+			"skin": 3,
+			"markings": 1
+		},
+		"armor": {
+			"chest": "res://data/npc_gear/npc_campaign_coat.tres",
+			"gloves": "res://data/npc_gear/npc_campaign_gauntlets.tres",
+			"pants": "res://data/npc_gear/npc_campaign_boots.tres"
+		},
+		"weapon": "res://data/npc_gear/tools/campaign_baton.tres",
+		"size": 112,
+		"act": "light",
+		"width": 120,
+		"lean": 40
+	},
 	"_jobs": {
 		"stir": {
 			"helm": "res://data/npc_gear/npc_cook_toque.tres",
