@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DeepConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/deep_config.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+open_level = 30
+open_theme = &"dragons_roost"
+open_floor = 3
+last_depth = 10
+base_level = 30
+floor_number = 0
+max_enemy_level = 50
+elite_from_depth = 6
+champion_every = 3
+fighter_every = 5
+clock_ticks = 43200
+clock_warn_ticks = 7200
+jewel_roll_depths = Array[int]([5, 10])
+extra_jewel_rolls = 1
+unique_every = 5
+unique_chance_percent = 200
+first_clear_jewel = 2
+first_clear_jewels = 1

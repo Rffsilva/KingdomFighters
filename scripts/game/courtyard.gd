@@ -501,7 +501,8 @@ func _menu_up() -> bool:
 ## The adventurers standing in the staging area, this one first: {name,
 ## level}. Online mode adds the other players in the hall.
 func staging_party() -> Array[Dictionary]:
-	var out: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype}]
+	var out: Array[Dictionary] = [{"name": character.name, "level": character.level, "archetype": character.archetype,
+		"deep": DeepRules.open_depth(character)}]
 	return out
 
 
