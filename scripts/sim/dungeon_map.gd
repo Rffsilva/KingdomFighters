@@ -29,6 +29,8 @@ extends Resource
 ## take): 0 means one per player of the party. An online descent has four seats.
 @export var seats := 0
 @export var monster_level := 1
+## The Deep's Depth this map is for (1 and up), 0 for a normal dungeon.
+@export var depth := 0
 ## Which try of the seed made the layout (a layout that fails is redrawn).
 @export var attempt := 0
 @export var tile_size := 64

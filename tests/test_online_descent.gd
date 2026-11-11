@@ -131,6 +131,7 @@ func _init() -> void:
 	var tests: Array[Callable] = [
 		test_the_host_takes_everyone_in_the_hall,
 		test_refusals,
+		test_the_deep_online,
 		test_a_latecomer_is_told_who_is_down,
 		test_a_dedicated_host_starts_descents,
 		test_a_lone_guest_on_the_server_is_not_lost,
@@ -273,6 +274,48 @@ func test_the_host_takes_everyone_in_the_hall() -> void:
 	players[3].link.request_descent(0, 1, 1, 0, false)
 	_tick(net, players, 6, standing)
 	_check(players[3].refusals.size() == 1 and players[3].refusals[0].contains("hall"), "standing outside is refused: %s" % [players[3].refusals])
+
+
+## The Deep (docs/design/the-deep.md): a party goes down at a Depth every member has open, the host draws the theme
+## from the seed and plays the theme's boss floor.
+func test_the_deep_online() -> void:
+	var deep: DeepConfig = preload("res://data/dungeons/deep_config.tres")
+	var net := Net.new()
+	var players: Array = []
+	var open := [3, 5, 2]
+	for k in 3:
+		var p := _player(net, "D%d" % k)
+		p.sheet.level = 30
+		p.sheet.dungeon_floors["dragons_roost"] = 3
+		p.sheet.deep_open = open[k]
+		if k == 0:
+			_host(p)
+		else:
+			_join(p)
+		players.append(p)
+	var standing := {}
+	for k in players.size():
+		standing[players[k]] = _hall_spot(k)
+	_tick(net, players, 6, standing)
+	players[0].link.request_descent(0, 4, 33, 0, false)
+	_tick(net, players, 6, standing)
+	_check(players[0].starts.is_empty() and players[0].refusals.size() == 1 and players[0].refusals[0].contains("Depth 3"),
+		"a party can't go down a Depth a member has not opened: %s" % [players[0].refusals])
+	players[0].link.request_descent(0, 4, 41, 0, false)
+	_tick(net, players, 6, standing)
+	_check(players[0].starts.is_empty() and players[0].refusals.size() == 2, "a Depth past the last built one is refused")
+	players[1].link.request_descent(0, 4, 32, 0, false)
+	_tick(net, players, 6, standing)
+	_check(players[0].starts.size() == 1, "the party goes down the lowest open Depth")
+	var setup: Dictionary = players[0].starts[0]
+	var drawn := deep.theme_index(setup.seed, DungeonRun.THEMES.size())
+	_check(setup.theme == drawn and setup.monster_level == 32
+		and setup.level == DungeonRun.THEMES[drawn].level_of_floor(DungeonRun.THEMES[drawn].floor_count()),
+		"the host draws the theme from the seed and plays its boss floor at the Depth's level")
+	for p in players:
+		_check(p.starts.size() == 1 and p.starts[0].theme == setup.theme and p.starts[0].level == setup.level, "%s hears the same Deep run" % p.name)
+	var run := DungeonRun.new(DungeonRun.THEMES[setup.theme], setup.level, setup.seed, [] as Array[Dictionary], setup.monster_level)
+	_check(run.depth == 2 and run.make_map().depth == 2, "the party's run is Depth 2")
 
 
 func test_refusals() -> void:

@@ -77,6 +77,8 @@ func _ready() -> void:
 	gate.get_parent().add_child(desk)
 	link.descent_started.connect(_on_descent_started)
 	link.descent_refused.connect(_say)
+	# The host draws the theme of a Deep run from its seed, so the card cannot show it before Go.
+	gate.deep_theme_known = false
 	gate.join.connect(_on_join)
 	gate.resume.connect(_on_resume)
 	gate.close_live.connect(_on_close_live)
@@ -222,7 +224,7 @@ func staging_party() -> Array[Dictionary]:
 		var f := world.fighter_of(id)
 		if f and not link.is_delving(id) and LAYOUT.in_hall(f.pos / CombatSim.UNITS_PER_PX):
 			out.append({"name": link.remotes[id].sheet.name, "level": link.remotes[id].sheet.level,
-				"archetype": link.remotes[id].sheet.archetype})
+				"archetype": link.remotes[id].sheet.archetype, "deep": DeepRules.open_depth(link.remotes[id].sheet)})
 	return out
 
 

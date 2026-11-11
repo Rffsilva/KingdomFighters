@@ -18,6 +18,9 @@ const MAX_PARTY := DungeonGenerator.MAX_PLAYERS
 const OPEN_MODES: Array[int] = [ChestConfig.Difficulty.EASY]
 const MODE_NAMES := ["Easy", "Medium", "Hardcore"]
 
+## The Deep's numbers (docs/design/the-deep.md).
+const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
+
 ## The run the dungeon scene plays next, set by whoever starts it.
 static var current: DungeonRun
 
@@ -30,6 +33,10 @@ var level := 1
 ## changed it).
 var monster_level := 1
 var seed_value := 1
+## The Deep's Depth (1 and up), 0 for a normal dungeon. A Deep run plays a theme's boss floor at monster level
+## `DEEP.base_level` + depth; no normal run has a monster level past the top level, so the Depth is read from it
+## (an Online setup carries the monsters' level and nothing more).
+var depth := 0
 ## A ChestConfig.Difficulty, one of OPEN_MODES: it multiplies the XP and sets the chest's rolls.
 var mode := ChestConfig.Difficulty.EASY
 ## Who goes: {name, level}, the first being this player.
@@ -51,6 +58,20 @@ func _init(dungeon: DungeonTheme, dungeon_level: int, dungeon_seed: int, members
 	seed_value = dungeon_seed
 	party = members
 	monster_level = monsters_level if monsters_level > 0 else party_level()
+	depth = DEEP.depth_of(monster_level)
+
+
+## A run of the Deep at Depth `at_depth`: the theme is drawn from the seed, the floor is its boss floor, the
+## monsters stand at `DEEP.monster_level`.
+static func deep(at_depth: int, dungeon_seed: int, members: Array[Dictionary]) -> DungeonRun:
+	var chosen := THEMES[DEEP.theme_index(dungeon_seed, THEMES.size())]
+	var floor_no := DEEP.floor_number if DEEP.floor_number > 0 else chosen.floor_count()
+	return DungeonRun.new(chosen, chosen.level_of_floor(floor_no), dungeon_seed, members, DEEP.monster_level(at_depth))
+
+
+## Whether this run is the Deep's.
+func is_deep() -> bool:
+	return depth > 0
 
 
 ## A new seed for every descent (1 to 999999, easy to read out).
@@ -112,15 +133,15 @@ func floor_number() -> int:
 
 ## Writes the clear of this run's floor on `sheet`. Returns whether it opened something new.
 func record_clear(sheet: CharacterSheet) -> bool:
-	return floor_number() > 0 and sheet.record_clear(theme.id, floor_number())
+	return depth == 0 and floor_number() > 0 and sheet.record_clear(theme.id, floor_number())
 
 
 ## The dungeon's map for this run.
 func make_map() -> DungeonMap:
 	return DungeonGenerator.generate(theme, level, seed_value, made_for if made_for > 0 else party.size(),
-		monster_level, seats)
+		monster_level, seats, depth)
 
 
-## The highest level a monster (or a player) can have.
-static func max_level() -> int:
-	return StatRules.new().max_level
+## The highest level a monster (or a player) can have; a Deep run's monsters go on to the last Depth's.
+static func max_level(deep := false) -> int:
+	return DEEP.monster_level(DEEP.last_depth) if deep else StatRules.new().max_level

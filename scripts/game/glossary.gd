@@ -495,7 +495,7 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 	var ranks := PackedStringArray()
 	for rank in [&"grunt", &"champion", &"elite", &"fighter", &"boss"]:
 		ranks.append("%s %d" % [String(rank).capitalize(), x.rank_xp_per_level[rank]])
-	return _section("Dungeons, experience and chests", h, "Dungeons are where you earn experience and loot, and the Armory and the Kingdom Bank keep what you win.") + """The courtyard's Dungeon door leads to the gate hall, where the [b]Gatekeeper[/b] picks a dungeon, its [b]level[/b] (the layout and which monsters appear) and the [b]monster level[/b] (how strong they are; the party's average unless you change it). In Online mode everyone standing in the hall goes down together (four at most): you all play the same dungeon, each with your own chest and experience.
+	var text := _section("Dungeons, experience and chests", h, "Dungeons are where you earn experience and loot, and the Armory and the Kingdom Bank keep what you win.") + """The courtyard's Dungeon door leads to the gate hall, where the [b]Gatekeeper[/b] picks a dungeon, its [b]level[/b] (the layout and which monsters appear) and the [b]monster level[/b] (how strong they are; the party's average unless you change it). In Online mode everyone standing in the hall goes down together (four at most): you all play the same dungeon, each with your own chest and experience.
 [b]Experience[/b]: every kill gives XP, the monster's rank times its level (%s per level; a mini-boss is worth %d%%), shared evenly by the whole party. It changes by %d%% for each level the monster is above you (or below), never under %d%% or over %d%%. You keep the XP of kills even if you fall. Going from level L to L + 1 takes %d x L XP (the first two levels take less), up to level %d.
 [b]Level up[/b]: when XP raises your level, visit the [b]Trainer[/b] at his rack in your castle's training yard (by the pen's gate): [b]Level stats[/b] spends the %d stat points of each level (levels give stats only: Skills come with your archetype's starting kit and, later, from Skill quests).
 [b]Reset points[/b]: the Trainer also takes back every stat point you have spent so you can spend them all again however you like. It is free for now, and the Skills you have learned are never taken back (one whose stats you no longer meet stays locked until you meet them).
@@ -510,6 +510,18 @@ static func _dungeons(r: StatRules, h: Color) -> String:
 		x.difference_max_percent, x.xp_to_next_per_level, r.max_level,
 		r.stat_points_per_level, x.chest_xp_per_level,
 		CHEST_CONFIG.kingdom_capacity]
+	return text + _deep(h)
+
+
+## The Deep (docs/design/the-deep.md), numbers read from DeepConfig.
+static func _deep(h: Color) -> String:
+	var d := DeepRules.CONFIG
+	return _part("The Deep", h) + """At level %d, with the Dragon's Roost cleared, the Gatekeeper opens the [b]Deep[/b], a climb of [b]Depths[/b]. A Depth is one boss floor of a dungeon drawn at random from the six, with monsters at level %d plus the Depth (Depth 1 is level %d), and a [b]sand clock[/b] on the HUD: %d minutes. Clear it before the sand runs out and the next Depth opens; clear it late and the chest still pays, but nothing opens. A fall ends the run and the Depth stays open.
+From Depth %d every pack holds an [b]Elite[/b], and one Grunt in %d is a Champion. Every %dth Depth ends on the boss and a [b]Race Fighter[/b] together.
+[b]Pay[/b]: the chest of a boss floor at the monsters' level (gold is %d x that level), %d more jewel roll at Depth %s, the boss's unique at double the chance on every %dth Depth, and a [b]Jewel of Chaos[/b] the first time you clear each Depth. Your best Depth shows on your banner. Go enters the highest Depth you have open; a lower one is picked under Advanced. A party plays the lowest Depth open to all its members. The Deep goes down to Depth %d for now.""" % [
+		d.open_level, d.base_level, d.base_level + 1, d.clock_ticks / (CombatSim.TICKS_PER_SECOND * 60), d.elite_from_depth,
+		d.champion_every, d.fighter_every, CHEST_CONFIG.gold_per_level, d.extra_jewel_rolls,
+		" and ".join(d.jewel_roll_depths.map(func(v): return str(v))), d.unique_every, d.last_depth]
 
 
 static func _gear_levels(h: Color) -> String:

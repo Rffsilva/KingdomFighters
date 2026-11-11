@@ -30,11 +30,13 @@ const SPAWN_GAP := 2
 const MAX_PLAYERS := 4
 ## A room holding this many soldiers or more has one archer among its Grunts.
 const ARCHER_PACK_SIZE := 3
+## The Deep's numbers (Elite packs, the Race Fighter of a fifth Depth, the enemy level cap).
+const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
 
 
 ## The dungeon for these inputs, or null if the theme can't make one.
 static func generate(theme: DungeonTheme, level_number: int, seed_value: int, party_size := 1,
-		monster_level := 1, seats := 0) -> DungeonMap:
+		monster_level := 1, seats := 0, depth := 0) -> DungeonMap:
 	var lvl := theme.level_data(level_number)
 	if lvl == null:
 		push_error("theme %s has no level %d" % [theme.id, level_number])
@@ -48,7 +50,10 @@ static func generate(theme: DungeonTheme, level_number: int, seed_value: int, pa
 		map.party_size = party_size
 		map.seats = clampi(seats, 0, MAX_PLAYERS)
 		map.monster_level = monster_level
+		map.depth = depth
 		_populate(map, theme, lvl, layout, DungeonRng.new(seed_value * 64 + attempt + 1000003))
+		if depth > 0:
+			_deepen(map, theme)
 		_assign_archers(map)
 		return map
 	push_error("no dungeon for theme %s level %d seed %d" % [theme.id, level_number, seed_value])
@@ -324,15 +329,16 @@ static func _unit(theme: DungeonTheme, rank: StringName) -> StringName:
 	return StringName("%s_%s" % [theme.race, rank])
 
 
-static func _enemy_level(theme: DungeonTheme, map: DungeonMap, rank: StringName) -> int:
-	return clampi(map.monster_level + int(theme.rank_level_offset.get(rank, 0)), 1, theme.max_enemy_level)
+static func _enemy_level(map: DungeonMap, theme: DungeonTheme, rank: StringName) -> int:
+	var cap := DEEP.max_enemy_level if map.depth > 0 else theme.max_enemy_level
+	return clampi(map.monster_level + int(theme.rank_level_offset.get(rank, 0)), 1, cap)
 
 
 static func _spawn(map: DungeonMap, theme: DungeonTheme, room: int, tile: Vector2i, rank: StringName,
 		trigger: StringName, unit := &"") -> void:
 	var spawn := {
 		"room": room, "tile": tile, "unit": unit if unit != &"" else _unit(theme, rank), "rank": rank,
-		"level": _enemy_level(theme, map, rank), "trigger": trigger,
+		"level": _enemy_level(map, theme, rank), "trigger": trigger,
 	}
 	if rank == &"fighter":
 		# One of the race's four named Fighters, picked from the seed (a stream of its own, so the
@@ -430,6 +436,66 @@ static func _populate(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, l
 					_spawn(map, theme, i, t, rng.pick_weighted(lvl.rank_weights), &"idle")
 			&"chest":
 				_populate_chest_room(map, theme, lvl, layout, i, taken, rng)
+
+
+## The Deep's rules on a populated map (docs/design/the-deep.md): from `elite_from_depth` every pack has an Elite and
+## one Grunt in `champion_every` of it is a Champion; every `fighter_every`th Depth the boss room also holds a Race
+## Fighter. Streams of their own, so the layout and the rest of the spawns are what they were.
+static func _deepen(map: DungeonMap, theme: DungeonTheme) -> void:
+	if DEEP.elite_packs(map.depth):
+		var packs := {}
+		for k in map.spawns.size():
+			var s: Dictionary = map.spawns[k]
+			if s.rank in [&"grunt", &"champion", &"elite"]:
+				if not packs.has(s.room):
+					packs[s.room] = []
+				packs[s.room].append(k)
+		var rooms: Array = packs.keys()
+		rooms.sort()
+		for room in rooms:
+			_elite_pack(map, theme, room, packs[room])
+	if DEEP.fighter_depth(map.depth) and map.boss_room >= 0:
+		var taken: Array[Vector2i] = []
+		for s in map.spawns:
+			if s.room == map.boss_room:
+				taken.append(s.tile)
+		for f in map.features:
+			if f.room == map.boss_room:
+				taken.append(f.tile)
+		var rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 6000023)
+		for t in _scatter(map, map.boss_room, 1, taken, rng):
+			_spawn(map, theme, map.boss_room, t, &"fighter", &"enter")
+
+
+## One pack of a Deep run: an Elite when it has none (a Grunt, else a Champion, chosen from the seed), then one
+## Grunt in `champion_every` a Champion.
+static func _elite_pack(map: DungeonMap, theme: DungeonTheme, room: int, pack: Array) -> void:
+	var has_elite := false
+	for k in pack:
+		if map.spawns[k].rank == &"elite":
+			has_elite = true
+	if not has_elite:
+		var rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 5000011 + room)
+		var pool: Array = pack.filter(func(k): return map.spawns[k].rank == &"grunt" and not map.spawns[k].has("drop"))
+		if pool.is_empty():
+			pool = pack.filter(func(k): return not map.spawns[k].has("drop"))
+		if pool.is_empty():
+			pool = pack
+		_rerank(map, theme, rng.pick(pool), &"elite")
+	var grunts := 0
+	for k in pack:
+		if map.spawns[k].rank == &"grunt":
+			grunts += 1
+			if DEEP.champion_every > 0 and grunts % DEEP.champion_every == 0:
+				_rerank(map, theme, k, &"champion")
+
+
+## Spawn `index` becomes a soldier of `rank`: its unit and level follow.
+static func _rerank(map: DungeonMap, theme: DungeonTheme, index: int, rank: StringName) -> void:
+	var s: Dictionary = map.spawns[index]
+	s["rank"] = rank
+	s["unit"] = _unit(theme, rank)
+	s["level"] = _enemy_level(map, theme, rank)
 
 
 ## The end guard (on a boss level, the boss) in the middle, its escorts around, and the chests along the

@@ -36,6 +36,7 @@ func _ready() -> void:
 	_row(box, "Jewels each", [5, 50], func(v): _account_do(func(a, _c): DevTools.grant_jewels(a, v)))
 	_row(box, "Gear tier", [1, 2, 3, 4], func(v): _account_do(func(a, c): _say("%d pieces" % DevTools.grant_gear(a, c.archetype, v)) if c else null))
 	_row(box, "Open dungeon", [1, 2, 3, 4, 5, 6], func(v): _character_do(func(c): DevTools.open_dungeon(c, v - 1)))
+	_row(box, "Open the Deep", [1, 2, 3, 5, 6, 10], func(v): _character_do(func(c): DevTools.open_deep(c, v, RULES)))
 	var fight := HBoxContainer.new()
 	box.add_child(fight)
 	fight.add_child(_button("God: off", func(): god = not god; _god_button(fight.get_child(0))))
