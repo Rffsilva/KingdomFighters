@@ -9,6 +9,10 @@
 			"name": "The first descent"
 		},
 		{
+			"id": "road_out",
+			"name": "The road out"
+		},
+		{
 			"id": "forge",
 			"name": "Attributes and the forge"
 		},
@@ -58,7 +62,7 @@
 		},
 		{
 			"id": "open_world",
-			"name": "The Open World (side questline)"
+			"name": "The Open World (side quests)"
 		}
 	],
 	"quests": [
@@ -66,7 +70,7 @@
 			"id": "meet_helper",
 			"chapter": "welcome",
 			"title": "Meet the Helper",
-			"text": "The Helper, west of where you arrive and just below the keep wall, teaches the fighting, walks you through the Kingdom and hands out your quests. Go and say hello.",
+			"text": "The Helper, west of where you arrive and just below the keep wall, teaches the fighting, walks you through the Kingdom and hands out side quests. Go and say hello.",
 			"hint": "The Helper, west of where you arrive, below the keep wall.",
 			"goal": "flag",
 			"key": "met_helper",
@@ -227,6 +231,57 @@
 			"gold": 250,
 			"jewels": [
 				3,
+				0,
+				0
+			],
+			"side": false
+		},
+		{
+			"id": "world_1",
+			"chapter": "road_out",
+			"title": "The road out",
+			"text": "Take the big gate in the south wall: an outing into the goblins' lands, the Scrapmoor, with no timer. Interact at the outpost's waypoint brings you home.",
+			"hint": "The big gate in the south wall.",
+			"goal": "flag",
+			"key": "world_outings",
+			"target": 1,
+			"gold": 50,
+			"jewels": [
+				1,
+				0,
+				0
+			],
+			"side": false
+		},
+		{
+			"id": "world_2",
+			"chapter": "road_out",
+			"title": "Camp chests",
+			"text": "Wake a camp, win, and open its chest with Interact. Open three chests over your outings.",
+			"hint": "The south gate.",
+			"goal": "flag",
+			"key": "world_chests",
+			"target": 3,
+			"gold": 100,
+			"jewels": [
+				1,
+				0,
+				0
+			],
+			"side": false
+		},
+		{
+			"id": "world_5",
+			"chapter": "road_out",
+			"title": "Light a brazier",
+			"text": "Beat a field boss in its yard. Its brazier burns at the outpost.",
+			"hint": "The south gate.",
+			"goal": "world_bosses",
+			"key": "",
+			"target": 1,
+			"gold": 150,
+			"jewels": [
+				1,
 				0,
 				0
 			],
@@ -586,6 +641,40 @@
 				0,
 				0,
 				0
+			],
+			"side": false
+		},
+		{
+			"id": "world_6",
+			"chapter": "graveyard",
+			"title": "Boss hunter",
+			"text": "Beat four field bosses, in any lands. Four braziers in one land open the gate to its god.",
+			"hint": "The south gate. The gate lets you pick the land.",
+			"goal": "world_bosses",
+			"key": "",
+			"target": 4,
+			"gold": 300,
+			"jewels": [
+				0,
+				1,
+				0
+			],
+			"side": false
+		},
+		{
+			"id": "world_7",
+			"chapter": "graveyard",
+			"title": "Break a god",
+			"text": "Light a land's four braziers, open its gate and beat its god. You take its title.",
+			"hint": "The south gate.",
+			"goal": "world_gods",
+			"key": "",
+			"target": 1,
+			"gold": 400,
+			"jewels": [
+				0,
+				0,
+				1
 			],
 			"side": false
 		},
@@ -1219,40 +1308,6 @@
 			"side": true
 		},
 		{
-			"id": "world_1",
-			"chapter": "open_world",
-			"title": "The road out: first outing",
-			"text": "Take the south gate and press Go: an outing into the lands, no timer. Interact at the outpost's waypoint brings you home.",
-			"hint": "The big gate in the south wall.",
-			"goal": "flag",
-			"key": "world_outings",
-			"target": 1,
-			"gold": 50,
-			"jewels": [
-				1,
-				0,
-				0
-			],
-			"side": true
-		},
-		{
-			"id": "world_2",
-			"chapter": "open_world",
-			"title": "Camp chests",
-			"text": "Wake a camp, win, and open its chest with Interact. Open three chests over your outings.",
-			"hint": "The south gate.",
-			"goal": "flag",
-			"key": "world_chests",
-			"target": 3,
-			"gold": 100,
-			"jewels": [
-				1,
-				0,
-				0
-			],
-			"side": true
-		},
-		{
 			"id": "world_3",
 			"chapter": "open_world",
 			"title": "Camp breaker",
@@ -1283,57 +1338,6 @@
 				0,
 				1,
 				0
-			],
-			"side": true
-		},
-		{
-			"id": "world_5",
-			"chapter": "open_world",
-			"title": "Light a brazier",
-			"text": "Beat a field boss in its yard. Its brazier burns at the outpost.",
-			"hint": "The south gate.",
-			"goal": "world_bosses",
-			"key": "",
-			"target": 1,
-			"gold": 150,
-			"jewels": [
-				1,
-				0,
-				0
-			],
-			"side": true
-		},
-		{
-			"id": "world_6",
-			"chapter": "open_world",
-			"title": "Boss hunter",
-			"text": "Beat four field bosses, in any lands.",
-			"hint": "The south gate.",
-			"goal": "world_bosses",
-			"key": "",
-			"target": 4,
-			"gold": 300,
-			"jewels": [
-				0,
-				1,
-				0
-			],
-			"side": true
-		},
-		{
-			"id": "world_7",
-			"chapter": "open_world",
-			"title": "Break a god",
-			"text": "Light a land's four braziers, open its gate and beat its god. You take its title.",
-			"hint": "The south gate.",
-			"goal": "world_gods",
-			"key": "",
-			"target": 1,
-			"gold": 400,
-			"jewels": [
-				0,
-				0,
-				1
 			],
 			"side": true
 		},

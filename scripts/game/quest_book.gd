@@ -153,19 +153,22 @@ static func current(sheet: CharacterSheet) -> Quest:
 	return null
 
 
-## Whether the character took the quest at the Helper. The first quest (meeting
-## him) needs no taking, and a finished quest was taken.
+## Whether the character has the quest. A main quest is taken by itself the
+## moment the one before it finishes (2026-11-11: nothing to configure from
+## level 1 to 30), so the chain's next quest is always taken and the ones after
+## it are not yet. A side quest is taken at the Helper. A finished quest was taken.
 static func is_accepted(sheet: CharacterSheet, quest: Quest) -> bool:
-	return quest.id in sheet.quests_accepted or is_done(sheet, quest) or quest == main_chain()[0]
+	if is_done(sheet, quest):
+		return true
+	if not quest.side:
+		return quest == current(sheet)
+	return quest.id in sheet.quests_accepted
 
 
-## What the Helper offers: the next main quest when not taken yet, and every
-## side quest not taken.
+## What the Helper offers: every side quest not taken (the main chain needs no
+## taking).
 static func offered(sheet: CharacterSheet) -> Array[Quest]:
 	var out: Array[Quest] = []
-	var now := current(sheet)
-	if now != null and not is_accepted(sheet, now):
-		out.append(now)
 	for q in side_quests():
 		if not is_accepted(sheet, q):
 			out.append(q)
@@ -194,11 +197,9 @@ static func active(sheet: CharacterSheet) -> Quest:
 	return list[0] if not list.is_empty() else null
 
 
-## Takes an offered quest and tracks it. Returns whether it was offered.
+## Takes an offered side quest and tracks it. Returns whether it was offered.
 static func accept(sheet: CharacterSheet, quest: Quest) -> bool:
-	if quest == null or is_accepted(sheet, quest):
-		return false
-	if not quest.side and quest != current(sheet):
+	if quest == null or not quest.side or is_accepted(sheet, quest):
 		return false
 	sheet.quests_accepted.append(quest.id)
 	sheet.quest_active = quest.id
@@ -308,8 +309,8 @@ static func tracker_lines(sheet: CharacterSheet, ctx: Context) -> PackedStringAr
 		if not taken(sheet).is_empty():
 			return PackedStringArray(["No quest tracked", "Pick one in the quest log (Esc menu) or at the Helper."])
 		var next := current(sheet)
-		return PackedStringArray(["All quests done" if next == null else "No quest taken",
-			"" if next == null else "Ask the Helper for the next quest."])
+		return PackedStringArray(["All quests done" if next == null else "No quest tracked",
+			"" if next == null else "Pick one in the quest log (Esc menu) or at the Helper."])
 	var p := chain_progress(sheet)
 	var title := ("Quest %d / %d: %s" % [p.x + 1, p.y, q.title]) if not q.side else "Side quest: " + q.title
 	var progress := progress_text(sheet, q, ctx)
@@ -317,7 +318,7 @@ static func tracker_lines(sheet: CharacterSheet, ctx: Context) -> PackedStringAr
 
 
 ## Finishes every taken quest whose goal is met: the main chain in order (it
-## stops at the first one not taken or not met) and each side quest on its own. The rewards go to
+## stops at the first one not met) and each taken side quest on its own. The rewards go to
 ## the account chest (`ctx.chest`). Returns the quests finished now.
 static func refresh(sheet: CharacterSheet, ctx: Context) -> Array[Quest]:
 	var done: Array[Quest] = []

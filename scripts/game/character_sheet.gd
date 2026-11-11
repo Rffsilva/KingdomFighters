@@ -31,7 +31,7 @@ var dungeon_floors := {}
 ## The Kingdom quests (docs/design/quests.md): the ids of the finished ones, and
 ## the best value of each event counter ("arena_round", "visit_armory", ...).
 var quests_done: Array[String] = []
-## Quests taken at the Helper, and the one the top bar tracks ("" = the first taken).
+## Side quests taken at the Helper (main quests take themselves), and the one the top bar tracks ("" = the first taken).
 var quests_accepted: Array[String] = []
 var quest_active := ""
 var quest_flags := {}

@@ -106,50 +106,51 @@ func _test_data() -> void:
 			_check(q.target <= DungeonRun.THEMES[0].floor_count(), "%s asks for a floor that exists" % q.id)
 
 
-## The chain is strict: a later quest waits for an earlier one and for being
-## taken at the Helper; side quests do not wait for the chain.
+## The chain is strict and takes itself: a later quest waits for the earlier
+## ones, the next one is always taken with nothing to press (2026-11-11), and
+## side quests, taken at the Helper, do not wait for the chain.
 func _test_ordered_chain() -> void:
 	var s := _sheet()
 	var ctx := QuestBook.Context.new()
 	ctx.tutorial = {0: Vector2i(3, 3), 1: Vector2i(0, 4), 2: Vector2i(0, 4)}
-	ctx.tour = Vector2i(5, 5)
+	ctx.tour = Vector2i(0, 5)
 	_check(QuestBook.current(s).id == "meet_helper", "a new character starts at meeting the Helper")
 	_check(QuestBook.active(s).id == "meet_helper", "which needs no taking and is tracked")
-	_check(QuestBook.refresh(s, ctx).is_empty(), "the tour done first does not skip the Helper")
+	s.note_quest("visit_armory")
+	_check(QuestBook.refresh(s, ctx).is_empty(), "the Armory visited first does not skip the Helper")
 	s.note_quest("met_helper")
 	var done := QuestBook.refresh(s, ctx)
 	_check(done.size() == 1 and done[0].id == "meet_helper", "talking to the Helper finishes the first quest")
-	_check(QuestBook.active(s) == null, "the next quest is not tracked until taken")
+	_check(QuestBook.active(s) != null and QuestBook.active(s).id == "tour", "the next main quest is taken and tracked by itself")
+	_check(QuestBook.is_accepted(s, _quest("tour")) and not QuestBook.is_accepted(s, _quest("visit_pen")),
+			"the chain's next quest is taken, the ones after it not yet")
 	var offered := QuestBook.offered(s)
-	_check(offered[0].id == "tour" and offered.size() == 1 + QuestBook.side_quests().size(),
-			"the Helper offers the next main quest and the side quests")
-	_check(not QuestBook.accept(s, _quest("visit_armory")), "a later main quest cannot be taken early")
-	_check(QuestBook.refresh(s, ctx).is_empty(), "a quest not taken does not finish")
-	_check(QuestBook.accept(s, _quest("tour")) and QuestBook.active(s).id == "tour", "taking a quest tracks it")
-	_check(not QuestBook.accept(s, _quest("tour")), "a quest is taken once")
+	_check(offered.size() == QuestBook.side_quests().size() and offered.all(func(q): return q.side),
+			"the Helper offers only side quests")
+	_check(not QuestBook.accept(s, _quest("tour")) and not QuestBook.accept(s, _quest("visit_armory")),
+			"a main quest is never taken by hand")
+	_check(QuestBook.taken(s).size() == 1, "one main quest at a time is taken")
+	ctx.tour = Vector2i(5, 5)
 	done = QuestBook.refresh(s, ctx)
-	_check(done.size() == 1 and done[0].id == "tour", "work done before taking counts when taken")
-	_check(QuestBook.current(s).id == "visit_armory", "the next quest is current")
+	_check(done.size() == 2 and done[0].id == "tour" and done[1].id == "visit_armory",
+			"work done before a quest came up counts the moment it does")
+	_check(QuestBook.current(s).id == "visit_pen", "the next quest is current")
 	# Each tutorial level is its own optional quest, tracked on its own.
 	QuestBook.accept(s, _quest("tutorial_beginner"))
 	QuestBook.accept(s, _quest("tutorial_intermediate"))
 	done = QuestBook.refresh(s, ctx)
 	_check(done.size() == 1 and done[0].id == "tutorial_beginner", "the Beginner level finishes only its own quest")
-	QuestBook.accept(s, _quest("visit_armory"))
 	# A far quest that is already met still waits for the ones before it.
 	s.level = 30
 	done = QuestBook.refresh(s, ctx)
-	_check(done.is_empty() and QuestBook.current(s).id == "visit_armory", "level 30 does not skip the Armory")
-	s.note_quest("visit_armory")
+	_check(done.is_empty() and QuestBook.current(s).id == "visit_pen", "level 30 does not skip the pen")
 	s.note_quest("visit_pen")
 	done = QuestBook.refresh(s, ctx)
-	_check(done.size() == 1 and done[0].id == "visit_armory", "the chain stops at the first quest not taken")
-	_check(QuestBook.accept(s, _quest("visit_pen")), "the next one is offered")
-	_check(QuestBook.refresh(s, ctx).size() == 1, "and finishes at once when already done")
+	_check(done.size() == 1 and done[0].id == "visit_pen", "the chain stops at the first quest not met")
 	_check(QuestBook.current(s).id not in ["visit_armory", "visit_pen"], "the chain moves on")
 	var p := QuestBook.chain_progress(s)
 	_check(p.x == 4 and p.y == QuestBook.main_chain().size(), "chain progress counts finished main quests")
-	# A side quest needs taking too, then finishes on its own, ahead of the chain.
+	# A side quest needs taking, then finishes on its own, ahead of the chain.
 	s.note_quest("upgrade_failed")
 	_check(QuestBook.refresh(s, ctx).is_empty(), "a side quest not taken does not finish")
 	QuestBook.accept(s, _quest("upgrade_failed"))
@@ -157,7 +158,6 @@ func _test_ordered_chain() -> void:
 	_check(done.size() == 1 and done[0].id == "upgrade_failed", "a side quest does not wait for the chain")
 	_check(QuestBook.refresh(s, ctx).is_empty(), "a finished quest does not finish twice")
 	# Picking the tracked quest.
-	QuestBook.accept(s, QuestBook.current(s))
 	var crypt := QuestBook.current(s)
 	QuestBook.accept(s, _quest("upgrades_3"))
 	_check(QuestBook.active(s).id == "upgrades_3", "the last quest taken is tracked")
@@ -188,8 +188,17 @@ func _test_questline_counters() -> void:
 func _test_world_questline() -> void:
 	var s := _sheet()
 	var ctx := QuestBook.Context.new()
-	for id in ["world_1", "world_2", "world_3", "world_4", "world_5", "world_6", "world_7", "world_8"]:
+	# The Open World is in the main chain (2026-11-11); its extras stay side quests.
+	for id in ["world_1", "world_2", "world_5", "world_6", "world_7"]:
+		_check(not _quest(id).side, "%s is a main quest" % id)
+	for id in ["world_3", "world_4", "world_8"]:
 		_check(_quest(id).side, "%s is an optional side quest" % id)
+	var order: Array[String] = []
+	for q in QuestBook.main_chain():
+		order.append(q.id)
+	_check(order.find("world_1") > order.find("first_loot"), "the first outing comes once the gate is open (first loot)")
+	_check(order.find("world_7") > order.find("world_6") and order.find("world_6") > order.find("world_5"),
+			"a brazier, then four, then a god")
 	_check(not QuestBook.met(s, _quest("world_1"), ctx), "no outing yet")
 	s.bump_quest("world_outings")
 	_check(QuestBook.met(s, _quest("world_1"), ctx), "an outing counts")
@@ -375,9 +384,12 @@ func _test_scene() -> void:
 	var take: Button = yard.helper._first
 	_check(take.text.begins_with("Take: "), "the Helper offers a quest: %s" % take.text)
 	take.pressed.emit()
-	_check("crypt_1" in yard.character.quests_accepted, "pressing it takes the quest")
+	_check(QuestBook.find(yard.character.quests_accepted[-1]).side and QuestBook.active(yard.character).side,
+			"pressing it takes a side quest")
 	yard.helper.close()
-	_check(yard._quest_title.contains("Into the Crypt"), "the tracker follows: %s" % yard._quest_title)
+	_check(yard._quest_title.begins_with("Side quest: "), "the tracker follows: %s" % yard._quest_title)
+	QuestBook.track(yard.character, QuestBook.current(yard.character))
+	_check(QuestBook.active(yard.character).id == "crypt_1", "the main quest is there to track without taking it")
 	# The log lists every quest and shows the current one.
 	yard.menu.open()
 	_check(yard.menu._quests_button.visible, "the menu has a Quests button")

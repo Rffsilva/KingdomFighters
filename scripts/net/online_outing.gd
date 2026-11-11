@@ -17,6 +17,8 @@ const SAVE_EVERY := 3
 static var current: OnlineOuting
 ## Set when the party walked through the Hoard Gate: the next press at the Open World gate goes to Skrabba's arena.
 static var want_arena := false
+## The zone whose god that press goes to (the land the party just left).
+static var arena_zone: WorldRegion
 
 var link: WorldLink
 ## The players who went out together, in seat order.

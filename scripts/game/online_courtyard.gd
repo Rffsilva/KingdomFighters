@@ -166,17 +166,27 @@ func use_spot(id: StringName) -> void:
 		if not LAYOUT.open_world_open:
 			_say(OPEN_WORLD_SHUT)
 			return
-		var zone := WorldRun.zone_for(character.level)
-		var region := WorldRun.index_of(zone.arena if OnlineOuting.want_arena else zone)
-		OnlineOuting.want_arena = false
 		var under_way := link.joinable_world_runs()
 		if not under_way.is_empty():
 			# A party is out on the moor with a seat free: the gate takes this player to them.
+			OnlineOuting.want_arena = false
 			_say("The gate opens, and the road leads to your friends...")
 			link.request_join(under_way[0])
 			return
-		_say("The gate opens...")
-		link.request_world(region, clampi(character.level, WorldRun.ALL[region].levels.x, WorldRun.ALL[region].levels.y))
+		if OnlineOuting.want_arena:
+			# The party came back from a land whose gate of the braziers stands open: this press goes to its god.
+			var from := OnlineOuting.arena_zone if OnlineOuting.arena_zone != null else WorldRun.zone_for(character.level)
+			OnlineOuting.want_arena = false
+			OnlineOuting.arena_zone = null
+			_request_world(from.arena if from.arena != null else from)
+			return
+		if WorldRun.open_zones(character).size() > 1:
+			# The room goes on while the picker is open.
+			touch.release_all()
+			touch.visible = false
+			world_gate.open(character)
+			return
+		_request_world(WorldRun.zone_for(character.level))
 		return
 	var shop := _shop_of(id)
 	if shop:
@@ -361,6 +371,18 @@ func _on_chest_closed() -> void:
 func _on_timeline_closed() -> void:
 	super._on_timeline_closed()
 	link.update_sheet(character)
+
+
+## The party standing at the gate goes out to `region` (a zone or a god's arena).
+func _request_world(region: WorldRegion) -> void:
+	_say("The gate opens...")
+	link.request_world(WorldRun.index_of(region), clampi(character.level, region.levels.x, region.levels.y))
+
+
+## The land picked at the gate: the party goes there, and the controls come back.
+func _on_land_picked(zone: WorldRegion) -> void:
+	_on_world_gate_closed()
+	_request_world(zone)
 
 
 func _on_blacksmith_closed() -> void:

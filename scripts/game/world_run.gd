@@ -56,6 +56,44 @@ static func zone_for(level: int) -> WorldRegion:
 	return pick
 
 
+## The zones in the order of their levels (the gate's land picker shows them so).
+static func zones_by_level() -> Array[WorldRegion]:
+	var out: Array[WorldRegion] = REGIONS.duplicate()
+	out.sort_custom(func(a: WorldRegion, b: WorldRegion): return a.levels.x < b.levels.x)
+	return out
+
+
+## Whether a character of `level` may walk out to `zone`: from the first level of its band, so the monsters
+## (their level is the character's, clamped into the band) are never above the character.
+static func is_open(zone: WorldRegion, level: int) -> bool:
+	return zone != null and zone.god == null and zone.levels.x <= level
+
+
+## The zones open to `sheet`, in the order of their levels. Never empty: the first land is always open.
+static func open_zones(sheet: CharacterSheet) -> Array[WorldRegion]:
+	var level := sheet.level if sheet != null else 1
+	var out: Array[WorldRegion] = []
+	for zone in zones_by_level():
+		if is_open(zone, level) or out.is_empty():
+			out.append(zone)
+	return out
+
+
+## The zone with `id`, null when there is none.
+static func zone_by_id(id: StringName) -> WorldRegion:
+	for zone in REGIONS:
+		if zone.id == id:
+			return zone
+	return null
+
+
+## Whether the character has beaten the god of `zone`.
+static func god_beaten(sheet: CharacterSheet, zone: WorldRegion) -> bool:
+	if sheet == null or zone == null or zone.arena == null or zone.arena.god == null:
+		return false
+	return int(sheet.quest_flags.get(boss_flag(zone.arena.god.id), 0)) > 0
+
+
 ## The place of `world_region` in ALL: the region number the Online setup carries.
 static func index_of(world_region: WorldRegion) -> int:
 	return ALL.find(world_region)
@@ -80,10 +118,12 @@ static func gods_beaten(sheet: CharacterSheet) -> int:
 	return n
 
 
-## The outing "Go" starts for `sheet`.
-static func go(sheet: CharacterSheet) -> WorldRun:
+## The outing "Go" starts for `sheet`: into `zone` when the gate's picker (WorldGate) named one that is open to
+## the character, else into the zone that suits its level.
+static func go(sheet: CharacterSheet, zone: WorldRegion = null) -> WorldRun:
 	var level := sheet.level if sheet != null else 1
-	return WorldRun.new(zone_for(level), DungeonRun.random_seed(), level)
+	var to := zone if is_open(zone, level) else zone_for(level)
+	return WorldRun.new(to, DungeonRun.random_seed(), level)
 
 
 ## The sheet flag that says boss `id` of the region was beaten (set once, kept on the character).

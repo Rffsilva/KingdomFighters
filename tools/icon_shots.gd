@@ -1,6 +1,6 @@
 extends SceneTree
 ## Screenshots of menus that show item icons. Needs a display:
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|form|sheet|skills|loot|smith_upgrade|kingdom_bank|status|menu|archetype|slots|gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --script res://tools/icon_shots.gd -- <chest|chest_armor|chest_skills|chest_book|chest_diff|form|sheet|skills|loot|smith_upgrade|kingdom_bank|status|menu|archetype|slots|gate|world_gate|glossary|dropdown|training|hud|drops|pickers|card> out.png [archetype=barbarian] [stats=30] [level=<upgrade level>, smith_upgrade]
 ## training: the Training Room's menu on the Character tab (tab=Presets for the presets);
 ## chest: the courtyard's gear chest on the Equipment tab with a character
 ## that owns a mix of gear (every tier of its archetype, a few with gems);
@@ -102,6 +102,21 @@ func _initialize() -> void:
 		var online := KingdomsScreen.new("")
 		get_root().add_child(online)
 		_screen = online
+		return
+	if _mode == "world_gate":
+		# The Open World gate's land picker (level=<character level>, default 17).
+		var picker := WorldGate.new()
+		get_root().add_child(picker)
+		var walker := CharacterSheet.new()
+		walker.name = "Brann"
+		walker.start_as(ARCHETYPES.archetypes[0])
+		walker.level = int(_args.get("level", "17"))
+		var lands := WorldRun.zones_by_level()
+		for id in lands[0].boss_camps:
+			walker.note_quest(WorldRun.boss_flag(id))
+		walker.note_quest(WorldRun.boss_flag(lands[0].arena.god.id))
+		walker.note_quest(WorldRun.boss_flag(lands[1].boss_camps[0]))
+		picker.open(walker)
 		return
 	if _mode == "gate":
 		var gate: Control = load("res://scripts/game/dungeon_gate.gd").new()

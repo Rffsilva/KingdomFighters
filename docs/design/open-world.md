@@ -47,6 +47,9 @@ A region is `WorldRegion` data next to `DungeonTheme` (`data/world/regions/<them
 - **Waypoints** (each outpost and region gate) are remembered per character (one small new field on the sheet: waypoints seen). Leaving at an outpost returns you to the courtyard; coming back puts you at the last outpost you used.
 - An **expedition** has no timer. It ends when you leave by a waypoint or the castle road, or everyone falls.
 
+### 3.4 The land picker (built 2026-11-11, Ricardo's pick from the gameplay review)
+Go used to pick the land by level alone, so a land below the character (its braziers, god, unique, trophy Skill and title) could never be visited again. Now the gate asks which land once a second one is open (`WorldGate`, `WorldRun.open_zones` / `is_open` / `go(sheet, zone)`): a tile per land in the order of their levels, with its dungeon's emblem, its levels, its braziers lit and a star when its god has fallen. A land opens at the first level of its band, so monsters (the character's level clamped into the band) are never above the character; a land above it is shown locked with the level it opens at. The land that suits the character is focused (or the last one picked), so Interact then A still does what Go did, and a character with one land open never sees the window. Online the party at the gate goes to the land the presser picks; the press after leaving through a gate of braziers goes to that land's god (`OnlineOuting.arena_zone`). No numbers changed. `tests/test_land_picker.gd`, shot `tools/icon_shots.gd -- world_gate`.
+
 ## 4. What you do there (all optional)
 
 - **Fight camps.** The core loop: see a banner (rank icons show what sleeps there), wake it, win, open the chest.
