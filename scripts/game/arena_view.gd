@@ -176,6 +176,12 @@ const BLINK_PUFF := 90.0
 ## A raised ghost falling into the Ghost Wail.
 const SACRIFICE_PUFF := 80.0
 const SACRIFICE_COLORS := [Color(0.45, 0.3, 0.75), Color(0.8, 0.7, 1.0)]
+## The molt (Skarn): the bar of scales under his Health, the puff of scales a crack throws and how his body glows.
+const MOLT_SCALE := Vector2(34.0, 12.0)
+const MOLT_GAP := 6.0
+const MOLT_PUFF := 110.0
+const MOLT_COLORS := [Color(0.62, 0.1, 0.06), Color(1.0, 0.62, 0.2)]
+const MOLT_TINT_STEP := 0.07
 const BLINK_COLORS := [Color(0.55, 0.42, 0.7), Color(0.95, 0.6, 0.95)]
 const RING_COLORS := [Color(0.9, 0.2, 0.08), Color(1.0, 0.62, 0.2)]
 const RING_FLAMES := 36
@@ -754,6 +760,8 @@ func on_step(events: Array[Dictionary]) -> void:
 		elif e.type == "blink":
 			_bursts.append({"pos": e.from, "radius": BLINK_PUFF, "age": 0, "colors": BLINK_COLORS})
 			_bursts.append({"pos": e.to, "radius": BLINK_PUFF * 0.6, "age": 0, "colors": BLINK_COLORS})
+		elif e.type == "molt":
+			_bursts.append({"pos": sim.fighters[e.target].pos, "radius": MOLT_PUFF, "age": 0, "colors": MOLT_COLORS})
 		elif e.type == "sacrifice":
 			# A raised ghost falls into the Wail: a puff where it stood, a smaller one on the shaman.
 			_bursts.append({"pos": e.pos, "radius": SACRIFICE_PUFF, "age": 0, "colors": SACRIFICE_COLORS})
@@ -1485,6 +1493,9 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	# A boss on a ramp (Throk's Bloodrage) turns redder with every step; a corpse a boss raised walks as a ghost.
 	if f.boss_ramp > 0 and f.status != FighterState.Status.KO:
 		tint = tint.lerp(RAMP_COLOR, minf(RAMP_TINT_MAX, RAMP_TINT_STEP * f.boss_ramp))
+	# A molting boss glows hotter with every crack of its scales.
+	if f.molt_cracks > 0 and f.status != FighterState.Status.KO:
+		tint = tint.lerp(MOLT_COLORS[1], MOLT_TINT_STEP * f.molt_cracks * (0.8 + 0.2 * sin(sim.tick * 0.15)))
 	if f.raised and f.status != FighterState.Status.KO:
 		tint = tint.lerp(GHOST_COLOR, GHOST_TINT)
 		tint.a *= GHOST_ALPHA + 0.1 * sin(sim.tick * 0.08 + i)
@@ -1861,6 +1872,11 @@ static func timing_projectile_points(f: FighterState) -> Dictionary:
 		return {"burst": _along(f.pos, dir, distance)}
 	var length := CombatSim.spawn_distance_of(f.stats, data) + data.speed * data.lifetime / CombatSim.TICKS_PER_SECOND - f.stats.radius()
 	var start := _along(f.pos, dir, f.stats.radius())
+	# A wall of them (ProjectileData.rain_lane_wall): the lane is as wide as the whole wall.
+	if data.rain_lane_wall and data.rain_lane_px > 0:
+		var across: Vector2i = Facing.VECTORS[posmod(f.facing + data.rain_lane_turn, Facing.VECTORS.size())]
+		return {"start": start, "tip": _along(start, dir, length),
+			"offset": _along(Vector2i.ZERO, across, data.rain_count * data.rain_lane_px / 2)}
 	return {"start": start, "tip": _along(start, dir, length),
 		"offset": _along(Vector2i.ZERO, Vector2i(-dir.y, dir.x), data.radius)}
 
@@ -2314,6 +2330,36 @@ func _draw_boss_bars() -> void:
 			_text(pos + Vector2(BOSS_BAR.x - 150, BOSS_BAR.y + 18), "Ward %d" % f.barrier(), 14,
 				STYLE.barrier.lightened(0.5))
 		_text(pos + Vector2(6, 15), "%d / %d" % [f.health(), f.max_health()], 14)
+		if unit.molt_hits > 0 and unit.molt_max > 0:
+			var scales := unit.molt_max * (MOLT_SCALE.x + MOLT_GAP) - MOLT_GAP
+			_draw_molt_bar(f, Vector2(640.0 - scales / 2.0, pos.y + BOSS_BAR.y + 8.0))
+
+
+## The molt bar: one scale for each crack the boss can take. A cracked scale glows and is split; the next one
+## fills as hits land on the boss.
+func _draw_molt_bar(f: FighterState, pos: Vector2) -> void:
+	var unit := f.stats.unit
+	for k in unit.molt_max:
+		var rect := Rect2(pos + Vector2(k * (MOLT_SCALE.x + MOLT_GAP), 0.0), MOLT_SCALE)
+		var mid := rect.position + rect.size * 0.5
+		var shape := PackedVector2Array([Vector2(rect.position.x, mid.y), Vector2(mid.x, rect.position.y),
+				Vector2(rect.end.x, mid.y), Vector2(mid.x, rect.end.y)])
+		draw_colored_polygon(shape, Color(STYLE.ink, 0.85))
+		if k < f.molt_cracks:
+			draw_colored_polygon(shape, MOLT_COLORS[1].lerp(Color.WHITE, 0.15 + 0.15 * sin(sim.tick * 0.15 + k)))
+			draw_line(Vector2(mid.x - 5.0, rect.position.y), Vector2(mid.x + 1.0, mid.y), STYLE.ink, 2.0)
+			draw_line(Vector2(mid.x + 1.0, mid.y), Vector2(mid.x - 3.0, rect.end.y), STYLE.ink, 2.0)
+		elif k == f.molt_cracks and f.molt_count > 0:
+			var share := float(f.molt_count) / unit.molt_hits
+			var half := rect.size * 0.5 * share
+			draw_colored_polygon(PackedVector2Array([Vector2(mid.x - half.x, mid.y), Vector2(mid.x, mid.y - half.y),
+					Vector2(mid.x + half.x, mid.y), Vector2(mid.x, mid.y + half.y)]), MOLT_COLORS[0])
+		shape.append(shape[0])
+		draw_polyline(shape, Color(STYLE.bone, 0.8), 1.5)
+	var end := pos.x + unit.molt_max * (MOLT_SCALE.x + MOLT_GAP) + 4.0
+	var faster := BossRules.molt_percent(f)
+	_text(Vector2(end, pos.y + 11.0), "Scales" if faster <= 0 else "Scales cracked: %d%% faster" % faster, 13,
+		Color(STYLE.bone, 0.9))
 
 
 ## Each god's bar: frame color, pip color and the shape at both ends (horn, thorn, fang, block, flame, spike).

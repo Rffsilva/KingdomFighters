@@ -161,11 +161,18 @@ def mountain_troll():
         summon_unit="grunt", summon_count=3, self_buff=stone_skin, **TELEGRAPH)
     rage = buff(d + "cave_fury_buff.tres", "cave_fury", "Cave Fury", duration=3600, move_speed_percent=120,
                 action_speed_percent=125)
+    # Avalanche (docs/design/boss-uniques.md): at 33% a wall of boulders rolls across the room from where he stands,
+    # with two openings to run through; where the boulders stop they stay as rubble. He calls no more trolls.
+    wall_shot = projectile(d + "avalanche_projectile.tres", speed=190, lifetime=220, radius=30, spawn_distance=90,
+                           pierce=True, max_hits=8, rolls=True, rain_count=14, rain_lane_px=62, rain_lane_turn=2,
+                           rain_lane_wall=True, rain_gaps=2, rain_gap_width=2,
+                           rubble_px=56, rubble_seconds=25, rubble_max=10)
     avalanche = action(
-        d + "cave_in.tres", "cave_in", "Cave-In",
-        "Roars the ceiling down on his own horde's heads: more trolls rise from the rubble, and he fights faster.",
-        startup=70, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="grunt", summon_count=4, self_buff=rage, **TELEGRAPH)
+        d + "avalanche.tres", "mogrash_avalanche", "Avalanche",
+        "Tears the cave wall down: a wall of boulders rolls across the room. Run for one of its two openings; the "
+        "boulders stay where they stop, as rubble. He fights faster from now on.",
+        startup=84, active=4, recovery=60, damage=70, hitstun=40, blockstun=18, poise="heavy", hitstop=14,
+        is_special=True, mana_cost=0, projectile=wall_shot, self_buff=rage, min_boss_phase=2, **TELEGRAPH)
     # Rockfall (docs/design/boss-uniques.md): boulders drop from the ceiling, one on each fighter and more at random.
     fall_shot = projectile(d + "rockfall_projectile.tres", speed=0, lifetime=66, radius=20, spawn_distance=0,
                            burst_radius=90, rain_count=6, rain_radius=420,
@@ -191,7 +198,7 @@ def mountain_troll():
          2, health_percent=1100, damage_percent=100, speed_percent=65, size_percent=185, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=maul, specials=[boulder, pound, deep, rockfall], ai=profile, phases=phases)
+         gear=gear, weapon=maul, specials=[boulder, pound, deep, rockfall, avalanche], ai=profile, phases=phases)
     look("mogrash_light", "maul_shove", "blunt")
     look("mogrash_medium", "maul_sweep", "blunt")
     look("mogrash_heavy", "maul_smash", "blunt")
@@ -199,7 +206,7 @@ def mountain_troll():
     look("rockfall", "roar", "blunt", projectile_shape="boulder")
     look("ground_pound", "slam", "blunt", area_shape="quake")
     look("call_of_the_deep", "roar", "blunt")
-    look("cave_in", "roar", "blunt")
+    look("mogrash_avalanche", "slam", "blunt", projectile_shape="boulder")
 
 
 # --- Azrakul, the Demon Forgelord ------------------------------------------------------------
@@ -907,7 +914,9 @@ def ember_drake():
            w, [breath, buffet, call, embers], profile, phases, 850, 74, 170,
            extra=dict(frenzy_phase=1, frenzy_step_px=110, frenzy_pool=trail,
                       floor_phase=3, floor_islands=3, floor_island_px=110, floor_spread_px=260, floor_warn_seconds=4,
-                      floor_damage=24, floor_status=STATUS("burning"), floor_look="embers"))
+                      floor_damage=24, floor_status=STATUS("burning"), floor_look="embers",
+                      # The molt: every 10 hits he takes crack his scales, five times; 6% faster a crack.
+                      molt_hits=10, molt_max=5, molt_speed_percent=6))
     look("skarn_light", "axe_cleave", "slash")
     look("skarn_medium", "axe_cleave", "slash")
     look("skarn_heavy", "hammer_crush", "fire")
@@ -979,7 +988,9 @@ def frost_wyrm():
                "chest": ("nyssara_scales", "Frost Scale Mail", 2, 17, 20), "pants": ("nyssara_greaves", "White Greaves", 3, 9, 10)},
            w, [breath, shards, call, crystals, beam, stand], profile, phases, 850, 72, 170,
            extra=dict(floor_phase=4, floor_islands=3, floor_island_px=120, floor_spread_px=280, floor_warn_seconds=4,
-                      floor_damage=14, floor_status=STATUS("slowed"), floor_look="frost"))
+                      floor_damage=14, floor_status=STATUS("slowed"), floor_look="frost",
+                      # The beam never stops: in Absolute Zero she fires it again every 7 s, between her moves.
+                      beam_phase=4, beam_seconds=7, beam_move=beam))
     look("nyssara_light", "halberd_thrust", "ice")
     look("nyssara_medium", "halberd_sweep", "ice")
     look("nyssara_heavy", "hammer_crush", "ice")

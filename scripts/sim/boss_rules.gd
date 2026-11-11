@@ -32,6 +32,7 @@ static func step(sim: CombatSim, index: int) -> void:
 	_blink(sim, index, f, unit)
 	_ring(sim, index, f, unit)
 	_floor(sim, index, f, unit)
+	_endless_beam(sim, index, f, unit)
 
 
 ## Phases start once the Health falls to their percent; every one crossed
@@ -278,6 +279,38 @@ static func _ramp(sim: CombatSim, index: int, f: FighterState, _unit: UnitData) 
 	if steps > f.boss_ramp:
 		f.boss_ramp = steps
 		sim.events.append({"type": "boss_ramp", "target": index, "steps": steps})
+
+
+## The beam that never stops: in its last phase the boss fires its beam again every few seconds, between its moves.
+static func _endless_beam(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.beam_phase <= 0 or unit.beam_move == null or f.boss_phase < unit.beam_phase:
+		return
+	if f.beam_ticks > 0:
+		f.beam_ticks -= 1
+		return
+	if f.status != FighterState.Status.FREE or not f.boss_queue.is_empty():
+		return
+	f.beam_ticks = unit.beam_seconds * CombatSim.TICKS_PER_SECOND
+	f.boss_queue.append(unit.beam_move)
+	sim.events.append({"type": "endless_beam", "target": index})
+
+
+## The molt: a hit the boss takes counts toward the next crack of its scales; a crack tells the view.
+static func molt_hit(sim: CombatSim, index: int, f: FighterState) -> void:
+	var unit := f.stats.unit
+	if unit == null or unit.molt_hits <= 0 or f.molt_cracks >= unit.molt_max:
+		return
+	f.molt_count += 1
+	if f.molt_count < unit.molt_hits:
+		return
+	f.molt_count = 0
+	f.molt_cracks += 1
+	sim.events.append({"type": "molt", "target": index, "cracks": f.molt_cracks, "last": f.molt_cracks >= unit.molt_max})
+
+
+## The percent the molt adds to the boss's speed (0 without one).
+static func molt_percent(f: FighterState) -> int:
+	return f.molt_cracks * f.stats.unit.molt_speed_percent if f.stats.unit != null else 0
 
 
 ## Plague: the boss's poison jumps between its enemies when they stand together.
