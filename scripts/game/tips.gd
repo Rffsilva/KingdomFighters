@@ -23,6 +23,7 @@ const TEXTS := {
 	&"world_patrol": "A patrol has spotted you and hunts you. Break it and the way is clear.",
 	&"world_rewind": "Every brazier burns. To fight a boss again, ask the Timeline Manager by the Open World gate to rewind its yard.",
 	&"better_piece": "The Armory holds a better piece than one you wear: the green arrow marks it. Open the Armory and press Equip best.",
+	&"deep_open": "The Deep is open. Beat the Dragon's Roost and the Gatekeeper offers a climb: one boss floor at a time against a sand clock.",
 	&"skill_book": "A Skill quest taught you a Skill. The Skill book (the lectern) shows every quest and what comes next.",
 }
 

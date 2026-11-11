@@ -31,6 +31,13 @@ var renown_owed := 0
 ## The farthest floor this character has cleared in each dungeon: theme id -> floor (the boss
 ## floor opens the next dungeon, see DungeonRun.floor_open).
 var dungeon_floors := {}
+## The Deep (docs/design/the-deep.md): the highest Depth open to this character (0 until the Deep has been
+## entered once; DeepRules.open_depth counts it as 1 from the day it opens) and the best Depth cleared, in time or late.
+var deep_open := 0
+var deep_best := 0
+## True for a character that came as text (`from_code`): its floors are not sent, so its `deep_open` already counts
+## whether the Deep is open to it (0 when it is not).
+var deep_remote := false
 ## The Kingdom quests (docs/design/quests.md): the ids of the finished ones, and
 ## the best value of each event counter ("arena_round", "visit_armory", ...).
 var quests_done: Array[String] = []
@@ -487,6 +494,21 @@ func record_clear(theme_id: StringName, floor_number: int) -> bool:
 	return true
 
 
+## Writes down that Depth `depth` of the Deep was cleared, `in_time` or late (DeepRules.record). Returns
+## {first: whether it is a new best Depth, opened: whether it opened the next Depth}.
+func record_deep(depth: int, in_time: bool, last_depth: int) -> Dictionary:
+	var first := depth > deep_best
+	if first:
+		deep_best = depth
+	var opened := false
+	if in_time and depth >= deep_open and depth < last_depth:
+		deep_open = depth + 1
+		opened = true
+	elif deep_open < 1:
+		deep_open = 1
+	return {"first": first, "opened": opened}
+
+
 ## Writes down that quest event `key` reached `value` (the best value is kept).
 ## Returns whether it was new.
 func note_quest(key: String, value := 1) -> bool:
@@ -529,6 +551,8 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"xp": xp,
 		"renown_owed": renown_owed,
 		"dungeon_floors": dungeon_floors.duplicate(),
+		"deep_open": deep_open,
+		"deep_best": deep_best,
 		"quests_done": quests_done.duplicate(),
 		"quest_flags": quest_flags.duplicate(),
 		"quests_accepted": quests_accepted.duplicate(),
@@ -571,6 +595,8 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	c.appearance = Appearance.from_dict(look if look is Dictionary else {}, RIG.skin_tones.size())
 	c.level = int(d.get("level", 1))
 	c.xp = maxi(int(d.get("xp", 0)), 0)
+	c.deep_open = maxi(int(d.get("deep_open", 0)), 0)
+	c.deep_best = maxi(int(d.get("deep_best", 0)), 0)
 	var floors = d.get("dungeon_floors", {})
 	if floors is Dictionary:
 		for key in floors:
@@ -685,6 +711,8 @@ func to_code() -> String:
 	d.erase("xp")
 	d.erase("renown_owed")
 	d.erase("dungeon_floors")
+	# The Deep's open Depth, as the Gatekeeper's party rule and the banner need it (the floors it comes from stay home).
+	d["deep_open"] = DeepRules.open_depth(self)
 	d.erase("quests_done")
 	d.erase("quest_flags")
 	d.erase("quests_accepted")
@@ -704,6 +732,7 @@ static func from_code(code: String, rules: StatRules) -> CharacterSheet:
 		return null
 	var d: Dictionary = json.data
 	var c := from_dict(d)
+	c.deep_remote = true
 	c.name = c.name.left(24)
 	c.level = clampi(c.level, 1, rules.max_level)
 	var budget := points_at(c.level, rules)

@@ -117,3 +117,7 @@ The castle's four doors, west to east: **Online** (the Herald), **Arena** (the A
 ## Co-op scaling of monsters (built 2026-10-30, numbers Proposed)
 
 A monster made for a party has **+30% Health and +25% poise bar for each player past the first** (up to 8 players), on top of the extra monsters (`FighterStats.party_scale`; dungeon monsters use the party the dungeon was made for, Arena soldiers the party seated when they spawn). Players and duels are never scaled, so PvP is unchanged. Knobs: `StatRules.coop_health_percent_per_player`, `coop_max_players`, `SimConfig.coop_poise_percent_per_player`. Test: `tests/test_coop_scaling.gd`.
+
+## The Deep (built 2026-11-11, numbers Proposed)
+
+A level 30 endgame of ten Depths, each a boss floor on a 12 minute sand clock. See [the-deep.md](the-deep.md).

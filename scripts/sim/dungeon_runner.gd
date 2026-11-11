@@ -22,6 +22,7 @@ const BOSS_STAND_IN := &"elite"
 const MAX_REINFORCEMENTS := 8
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const LOOT: LootConfig = preload("res://data/loot_config.tres")
+const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
 
 var map: DungeonMap
 var theme: DungeonTheme
@@ -65,6 +66,11 @@ var _eggs := {}
 const EGG_HATCH_TICKS := 600
 ## Player fighter -> the tick spikes last hurt it.
 var _spiked_at := {}
+## The Deep's sand clock (docs/design/the-deep.md): ticks played so far while the run is on, the tick the floor was
+## cleared at (0 until it is), and the clock's length (0 for a normal dungeon: no clock).
+var ticks := 0
+var clear_ticks := 0
+var clock_limit := 0
 
 
 func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim, player_fighters: Array[int]) -> void:
@@ -72,6 +78,7 @@ func _init(dungeon: DungeonMap, dungeon_theme: DungeonTheme, game_sim: CombatSim
 	theme = dungeon_theme
 	sim = game_sim
 	players = player_fighters
+	clock_limit = DEEP.clock_ticks if map.depth > 0 else 0
 	for r in map.rooms:
 		rooms.append({"entered": false, "cleared": false, "monsters": [] as Array[int]})
 	for i in map.spawns.size():
@@ -102,7 +109,7 @@ func save() -> Dictionary:
 		"kill_xp": kill_xp.duplicate(), "kills": kills,
 		"spawn_of": _spawn_of.duplicate(), "counted": _counted.duplicate(),
 		"reinforcements": _reinforcements.duplicate(), "made": _made.duplicate(), "called": _called, "eggs": _eggs.duplicate(),
-		"spiked_at": _spiked_at.duplicate(), "seated": seated.duplicate()}
+		"spiked_at": _spiked_at.duplicate(), "seated": seated.duplicate(), "ticks": ticks, "clear_ticks": clear_ticks}
 
 
 func load(state: Dictionary) -> void:
@@ -123,6 +130,8 @@ func load(state: Dictionary) -> void:
 	_called = state.called
 	_eggs = state.get("eggs", {}).duplicate()
 	_spiked_at = state.spiked_at.duplicate()
+	ticks = int(state.get("ticks", 0))
+	clear_ticks = int(state.get("clear_ticks", 0))
 	events.clear()
 
 
@@ -131,7 +140,7 @@ func checksum() -> int:
 	var parts: Array[String] = []
 	for r in rooms:
 		parts.append("%s%s%s" % [r.entered, r.cleared, r.monsters])
-	return ("%s|%s|%s|%d|%d|%s|%s" % [parts, finished, failed, kills, _called, kill_xp, _eggs]).hash() ^ ("%s" % [seated]).hash()
+	return ("%s|%s|%s|%d|%d|%s|%s" % [parts, finished, failed, kills, _called, kill_xp, _eggs]).hash() ^ ("%s" % [seated]).hash() ^ (ticks * 31 + clear_ticks)
 
 
 ## The monsters of spawn `index` come into the room, asleep until it is entered.
@@ -174,6 +183,7 @@ static func named_fighter_stats(fighter_id: StringName, race: RaceData, level: i
 	stats.drop_coins = LOOT.fighter_coins
 	stats.coin_value = LOOT.fighter_coin_value_per_level * level
 	stats.drop_potions = LOOT.fighter_potions
+	stats.deep_levels = maxi(level - RaceFighters.stat_rules().max_level, 0)
 	return stats
 
 
@@ -183,6 +193,7 @@ static func soldier_stats(race: RaceData, unit_id: StringName, level: int, varia
 	var unit: UnitData = load(UNITS_DIR % unit_id)
 	var stats := BASE.with_race(race, unit).equipped_as_soldier(variant, dungeon_only, archer)
 	stats.level = level
+	stats.deep_levels = maxi(level - RaceFighters.stat_rules().max_level, 0)
 	stats.team = MONSTER_TEAM
 	stats.refill_on_ko = false
 	return stats
@@ -249,8 +260,44 @@ func step() -> void:
 			if _living_monsters(i) == 0:
 				state.cleared = true
 	finished = rooms[map.chest_room].cleared
+	_run_clock()
 	_count_kills()
 	_hurt_by_spikes()
+
+
+## The sand clock of a Deep run counts the ticks until the floor is cleared or every player is down; the tick of the
+## clear is kept, so a late clear is told from one in time.
+func _run_clock() -> void:
+	if clock_limit <= 0 or clear_ticks > 0 or failed:
+		return
+	ticks += 1
+	if finished:
+		clear_ticks = ticks
+
+
+## Whether this is a Deep run (it has a clock).
+func has_clock() -> bool:
+	return clock_limit > 0
+
+
+## Ticks left on the sand clock (0 once it ran out, and for a run without a clock).
+func clock_left() -> int:
+	return maxi(clock_limit - (clear_ticks if clear_ticks > 0 else ticks), 0) if clock_limit > 0 else 0
+
+
+## Whether the floor was cleared before the sand ran out (false until it is cleared, and without a clock).
+func cleared_in_time() -> bool:
+	return clock_limit > 0 and clear_ticks > 0 and clear_ticks <= clock_limit
+
+
+## Whether the sand has run out (the floor may still be cleared, late).
+func clock_out() -> bool:
+	return clock_limit > 0 and (clear_ticks if clear_ticks > 0 else ticks) > clock_limit
+
+
+## The highest level an enemy of this run can have.
+func enemy_cap() -> int:
+	return DEEP.max_enemy_level if map.depth > 0 else theme.max_enemy_level
 
 
 ## Whether a spawn is a mini-boss for XP (three times its rank's): the guard of a side room that
@@ -351,7 +398,7 @@ func _call_reinforcements() -> void:
 				break
 			var spot: Vector2i = spots[(_called * 3 + k * 3) % spots.size()]
 			var recipe := {"rank": unit_id, "unit": unit_id, "tile": spot,
-				"level": clampi(level, 1, theme.max_enemy_level), "party": map.party_size}
+				"level": clampi(level, 1, enemy_cap()), "party": map.party_size}
 			var stats := monster_stats(theme, recipe)
 			var toward := boss.pos / CombatSim.UNITS_PER_PX - map.tile_to_px(spot)
 			# A soldier called to a spot (a blink's double) stands there, a little apart from the next.

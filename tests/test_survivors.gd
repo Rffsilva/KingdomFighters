@@ -37,6 +37,56 @@ func _sim(run_config: SurvivorConfig, stats: FighterStats, seed_value := 5) -> C
 	return sim
 
 
+## Every kind of run-level card has a picture of its own (CardIcons): each
+## Empower axis, boon and stat its own glyph, upgrades and Evolve the Skill's
+## icon with a mark, never the bare Skill glyph or another kind's picture.
+func _card_icons() -> void:
+	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"wizard", 10), RUN_CONFIG, 3)
+	var drawn := cards._candidates(0, 50)
+	var skill: ActionData = null
+	for c in drawn:
+		if c.has("skill"):
+			skill = c.skill
+			break
+	_check(skill != null, "the sample run offers a Skill card")
+	var samples: Array[Dictionary] = []
+	for e in SurvivorCards.EMPOWER:
+		samples.append({"kind": "empower", "axis": e.axis, "skill": skill})
+	samples.append({"kind": "upgrade", "skill": skill})
+	samples.append({"kind": "evolve", "skill": skill})
+	for k in SurvivorCards.TRAINED:
+		samples.append({"kind": "stat", "stat": k})
+	for b in SurvivorCards.BOONS:
+		samples.append({"kind": "boon", "boon": b.id})
+	samples.append({"kind": "magnet"})
+	samples.append({"kind": "heal"})
+	var kinds := {}
+	var ids := {}
+	var textures := {}
+	for c in samples:
+		kinds[c.kind] = true
+		var id := CardIcons.glyph_of(c)
+		var what := "%s %s" % [c.kind, c.get("axis", c.get("boon", c.get("stat", "")))]
+		_check(id != "", "the %s card has an icon of its own" % what)
+		_check(not ids.has(id), "the %s card's icon %s is no other card's" % [what, id])
+		ids[id] = true
+		var tex := CardIcons.texture(c)
+		_check(tex != null, "the %s card draws an icon" % what)
+		if tex != null:
+			_check(not textures.has(tex), "the %s card's picture is no other card's" % what)
+			textures[tex] = true
+		if c.has("skill"):
+			_check(tex != SkillIcons.texture(skill) and tex != SkillIcons.colored(CardIcons.STYLE, skill),
+				"the %s card is not just the Skill's own glyph" % what)
+		if id.begins_with("axis_") or id.begins_with("boon_") or id.begins_with("mark_") or id in ["magnet", "stat_health"]:
+			_check(CardIcons.has_glyph(id), "art/icons/cards/%s.png is rendered and tinted" % id)
+	for kind in SurvivorCards.WEIGHTS:
+		_check(kinds.has(kind), "the icon test covers the %s cards" % kind)
+	# Every card the run really offers draws a picture.
+	for c in drawn:
+		_check(CardIcons.texture(c) != null, "the drawn card %s has an icon" % c.title)
+
+
 ## The Efficient card makes a Super spend less of the gauge.
 func _super_cost_card() -> void:
 	var base: ActionData = load("res://data/supers/absolute_zero.tres")
@@ -62,6 +112,7 @@ func _run() -> void:
 	_director()
 	_chest_depth()
 	_cards()
+	_card_icons()
 	_super_cost_card()
 	_scene()
 	if _failures.is_empty():

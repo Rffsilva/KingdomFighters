@@ -21,6 +21,7 @@ disk like play would change them.
 | Gold, Jewels each | Into the account chest. |
 | Gear tier | Every tier N weapon and armor piece of the character's archetype goes to the Armory as a Rare piece (3 gem slots). |
 | Open dungeon 1 to 6 | Clears the dungeons before it and its floors 1 and 2, so its floor 3 is open at the Gatekeeper. |
+| Open the Deep 1 to 10 | Level 30, every dungeon cleared, and Depth N open: the Gatekeeper offers the Deep and Go enters that Depth (2026-11-11). |
 | God, Heal | Keeps Health and Stamina full / fills them once. |
 | Kill all | Defeats every fighter not on your team (a boss with a Ward may take a second press). |
 

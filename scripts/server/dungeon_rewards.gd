@@ -39,7 +39,7 @@ static func grant(vault: Dictionary, slot: int, xp: int, gold: int) -> int:
 ## dungeon (`level`, `mode`, `seed_value`, whether the boss room was cleared)
 ## and puts the gear in the Armory (sold when it is full). Returns {loot: ChestLoot, result: the
 ## chest's receive() answer}, or {} when the slot is empty.
-static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, gear_level: int, mode: int, seed_value: int, boss_cleared: bool, fighters := 0, boss_id: StringName = &"", boss_kills: Array = [], survivors := false) -> Dictionary:
+static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, gear_level: int, mode: int, seed_value: int, boss_cleared: bool, fighters := 0, boss_id: StringName = &"", boss_kills: Array = [], survivors := false, deep_depth := 0, deep_first := false) -> Dictionary:
 	var sheet := _sheet(vault, slot)
 	if sheet == null:
 		return {}
@@ -50,7 +50,7 @@ static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, gea
 	for b in boss_kills:
 		misses_by[str(b)] = int(account.unique_misses.get(StringName(str(b)), 0))
 	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, gear_level, mode, sheet.archetype, seed_value, party_slot, boss_cleared, sheet.fighter_stats(), fighters,
-		boss_id, misses, boss_kills, misses_by, survivors)
+		boss_id, misses, boss_kills, misses_by, survivors, deep_depth, deep_first)
 	var result := account.receive(loot, CHEST_CONFIG)
 	_put_chest(vault, account)
 	return {"loot": loot, "result": result, "misses": misses, "misses_by": misses_by}
@@ -65,6 +65,18 @@ static func record_clear(vault: Dictionary, slot: int, theme_id: StringName, lev
 	for theme in DungeonRun.THEMES:
 		if theme.id == theme_id and sheet.record_clear(theme_id, theme.floor_of_level(level)):
 			_put_sheet(vault, slot, sheet)
+
+
+## Writes down a clear of the Deep's Depth `depth` for the character in `slot` (in time or late) and says what the chest
+## pays: {depth, first}. A Depth the vault's character has not opened pays as a plain boss floor (`depth` 0): what a
+## client says about its Depths is never trusted over the vault.
+static func deep_clear(vault: Dictionary, slot: int, depth: int, in_time: bool) -> Dictionary:
+	var sheet := _sheet(vault, slot)
+	if sheet == null or depth <= 0 or depth > DeepRules.open_depth(sheet):
+		return {"depth": 0, "first": false}
+	var done := DeepRules.record(sheet, depth, in_time)
+	_put_sheet(vault, slot, sheet)
+	return {"depth": depth, "first": done.first}
 
 
 ## The named race Fighters guarding the chests of dungeon level `level` of

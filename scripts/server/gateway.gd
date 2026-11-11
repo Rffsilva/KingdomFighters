@@ -357,7 +357,7 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 			if room.referee_of.has(id):
 				# "CHEST|boss|xp|boss id": the player's game says whether the boss room is cleared, the chest's XP and which boss it was.
 				room.referee_of[id].chest(id, parts.size() > 1 and parts[1] == "1", int(parts[2]) if parts.size() > 2 else 0,
-					StringName(parts[3]) if parts.size() > 3 else &"")
+					StringName(parts[3]) if parts.size() > 3 else &"", parts.size() > 4 and parts[4] == "1")
 			else:
 				room.link.tell(id, "CHEST|{}")
 		"CKPT":
@@ -383,7 +383,7 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 		"REPORT":
 			# "REPORT|kill xp|gold|cleared|boss room cleared": what the player's game made so far.
 			if room.referee_of.has(id) and parts.size() > 3:
-				room.referee_of[id].report(id, int(parts[1]), int(parts[2]), parts[3] == "1", parts.size() > 4 and parts[4] == "1")
+				room.referee_of[id].report(id, int(parts[1]), int(parts[2]), parts[3] == "1", parts.size() > 4 and parts[4] == "1", parts.size() > 5 and parts[5] == "1")
 
 
 ## A descent started in the room: the server's referee follows it, with the

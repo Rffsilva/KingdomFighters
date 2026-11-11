@@ -3,6 +3,8 @@ extends SceneTree
 ## a sample character plays on its own, and frames are saved at a few
 ## moments, plus one of the run level cards.
 ##   godot --path . --script res://tools/survivor_shots.gd -- archetype=wizard level=10 out=/tmp/surv
+## With sheet=1 it shoots only a contact sheet of every kind of run-level card
+## with its icon (CardIcons) as cards.png, each icon again at 32 px below.
 
 const Survivors := preload("res://scripts/game/survivors.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -19,6 +21,7 @@ var _shots := {240: "start", 1500: "fight", 3600: "minute"}
 func _init() -> void:
 	var archetype := "wizard"
 	var level := 10
+	var sheet := false
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=")
 		if kv.size() == 2:
@@ -26,7 +29,11 @@ func _init() -> void:
 				"archetype": archetype = kv[1]
 				"level": level = int(kv[1])
 				"out": _out = kv[1]
+				"sheet": sheet = kv[1] == "1"
 	DirAccess.make_dir_recursive_absolute(_out)
+	if sheet:
+		_card_sheet(SurvivorCards.sample_character(StringName(archetype), level))
+		return
 	var path := "user://survivor_shots_roster.json"
 	var roster := CharacterRoster.new(path)
 	roster.slots[0] = SurvivorCards.sample_character(StringName(archetype), level)
@@ -61,3 +68,68 @@ func _save(name_: String) -> void:
 	var img := root.get_texture().get_image()
 	img.save_png("%s/%s.png" % [_out, name_])
 	print("saved ", name_)
+
+
+## Every kind of card once (each Empower axis, stat and boon), as the run
+## draws its icon, in a grid; the same icons at 32 px in a strip below.
+func _card_sheet(character: CharacterSheet) -> void:
+	var cards := SurvivorCards.new(character, load("res://data/survivors/survivor_config.tres"), 1)
+	var drawn := cards._candidates(0, 50)
+	var hand: Array[Dictionary] = []
+	var seen := {}
+	var skill: ActionData = null
+	for c in drawn:
+		if c.has("skill") and c.kind == "empower" and str(c.slot) not in [SurvivorCards.COMBO, SurvivorCards.UNIQUE]:
+			skill = c.skill
+			break
+	for e in SurvivorCards.EMPOWER:
+		hand.append({"kind": "empower", "axis": e.axis, "skill": skill, "title": "%s: %s" % [skill.display_name, e.name]})
+	for c in drawn:
+		if c.kind == "empower" and str(c.get("slot", "")) == SurvivorCards.COMBO and not seen.has("combo"):
+			seen["combo"] = true
+			hand.append(c)
+	hand.append({"kind": "upgrade", "skill": skill, "title": "%s: upgrade" % skill.display_name})
+	hand.append({"kind": "evolve", "skill": skill, "title": "Evolve %s" % skill.display_name})
+	for k in SurvivorCards.TRAINED:
+		hand.append({"kind": "stat", "stat": k, "title": "+4 %s" % CharacterSheet.STAT_NAMES[k]})
+	for b in SurvivorCards.BOONS:
+		hand.append({"kind": "boon", "boon": b.id, "title": b.name})
+	hand.append({"kind": "magnet", "title": "Magnet"})
+	hand.append({"kind": "heal", "title": "Second Breath"})
+	var back := ColorRect.new()
+	back.color = Color(0.09, 0.08, 0.11)
+	back.size = Vector2(1280, 720)
+	root.add_child(back)
+	var grid := GridContainer.new()
+	grid.columns = 8
+	grid.position = Vector2(12, 8)
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	root.add_child(grid)
+	var strip := HBoxContainer.new()
+	strip.position = Vector2(12, 670)
+	strip.add_theme_constant_override("separation", 14)
+	root.add_child(strip)
+	for card in hand:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(150, 160)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b.text = str(card.title)
+		b.add_theme_font_size_override("font_size", 13)
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.expand_icon = false
+		b.icon = CardIcons.texture(card)
+		grid.add_child(b)
+		var small := TextureRect.new()
+		small.texture = b.icon
+		small.custom_minimum_size = Vector2(32, 32)
+		small.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		small.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		strip.add_child(small)
+	_shots = {}
+	physics_frame.connect(func():
+		_frames += 1
+		if _frames == 20:
+			_save("cards")
+			quit())

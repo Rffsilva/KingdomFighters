@@ -172,12 +172,15 @@ func eff(points: int) -> int:
 
 ## Levels past level 1 that count, up to max_level.
 func levels_past_first(s: FighterStats) -> int:
-	return clampi(s.level, 1, max_level) - 1
+	return clampi(s.level, 1, max_level) - 1 + maxi(s.deep_levels, 0)
 
 
 ## A soldier's or a boss's damage for its level, in percent (100 at level 1;
 ## 100 for anyone else: their stats scale them).
 func soldier_level_damage_percent(s: FighterStats) -> int:
+	# A Deep Fighter (built like a player) grows only by the levels past the top.
+	if s.unit != null and s.unit.category == UnitData.Category.FIGHTER and s.deep_levels > 0:
+		return 100 + soldier_damage_per_level_percent * s.deep_levels
 	if s.unit == null or (s.unit.category != UnitData.Category.SOLDIER and s.unit.category != UnitData.Category.BOSS):
 		return 100
 	return 100 + soldier_damage_per_level_percent * levels_past_first(s)

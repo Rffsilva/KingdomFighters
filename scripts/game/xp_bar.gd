@@ -13,10 +13,14 @@ const MARGIN := 16.0
 const FONT_SIZE := 13
 const GAIN_TICKS := 150
 const FADE_TICKS := 40
+const DEEP_OFFSET := 16.0
+const ArenaViewScript := preload("res://scripts/game/arena_view.gd")
 
 var _level := -1
 ## The Kingdom's level for the chip at the right end (0 hides it).
 var _kingdom := 0
+## The best Depth of the Deep this character cleared, drawn as an hourglass and a number beside the Kingdom chip (0 hides it).
+var _deep := 0
 var _xp := 0
 var _need := 0
 var _waiting := 0
@@ -50,6 +54,14 @@ func show_kingdom(level: int) -> void:
 	if level == _kingdom:
 		return
 	_kingdom = level
+	queue_redraw()
+
+
+## The character's best Depth of the Deep (docs/design/the-deep.md), an hourglass and a number on the banner.
+func show_deep(depth: int) -> void:
+	if depth == _deep:
+		return
+	_deep = depth
 	queue_redraw()
 
 
@@ -98,9 +110,29 @@ func _draw() -> void:
 		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, STYLE.grace)
 		if icon:
 			draw_texture_rect(icon, Rect2(right - tw - 24.0, y - 20.0, 20.0, 20.0), false, STYLE.grace)
+	if _deep > 0:
+		var label := str(_deep)
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		var right := size.x - MARGIN - DEEP_OFFSET - (_kingdom_width(font) if _kingdom > 0 else 0.0)
+		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, STYLE.grace)
+		_draw_hourglass(Vector2(right - tw - 12.0, y - 11.0), 16.0)
 	if _gain_ticks > 0:
 		var fade := clampf(float(_gain_ticks) / FADE_TICKS, 0.0, 1.0)
 		var tint := STYLE.grace_pale
 		tint.a = fade
 		draw_string(font, Vector2(MARGIN, y - 8.0 + FONT_SIZE), "+%d XP" % _gain,
 				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE + 2, tint)
+
+
+## The room the Kingdom chip takes at the right end (its icon and number).
+func _kingdom_width(font: Font) -> float:
+	return font.get_string_size(str(_kingdom), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 24.0
+
+
+## The HUD's hourglass glyph (the Delayed damage one) `size` px across, centred on `at`.
+func _draw_hourglass(at: Vector2, size_px: float) -> void:
+	for shape in ArenaViewScript.glyph_shapes(&"delayed"):
+		var pts := PackedVector2Array()
+		for p in shape:
+			pts.append(at + p * size_px * 0.5)
+		draw_colored_polygon(pts, STYLE.grace)
