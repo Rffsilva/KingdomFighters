@@ -388,6 +388,7 @@ A generator **owns** its outputs; fix the source and rerun, never hand-edit the 
 | `skill_quest_rates.gd` | `docs/content/skill-quest-rates.md` (measured counter rates: Survivor runs, and with `mode=dungeon` its Dungeon floors section, solo floors played by a walker bot) | `gen_skill_quests.gd` `RATES`, Survivor runs, dungeon generation and monsters, `AutoCombat`, the kits |
 | `gen_weapon_moves.py` | `data/weapon_moves/` | `FAMILIES`, each family's heavy and Unique |
 | `gen_weapon_move_motions.py` | the `move_<id>` motions in `art/human/rig.tres` | `gen_weapon_moves.py` `FAMILIES`, the borrowed heavy and Unique motions, `OWN_MOTIONS` |
+| `hitstop_ladder.json` (read by `hitstop_ladder.py` / `.gd`, applied by `apply_hitstop_ladder.py`) | `hitstop` on weapon Combo, ender and Unique moves, Specials, Supers (incl. forms, trophies); read by `gen_skill_pools.py`, `gen_transformations.gd`, `gen_trophy_skills.gd` | the rung table (6 / 10 / 12 / 16 / 20), a new Skill stage or weapon move: rerun `apply_hitstop_ladder.py --check` (design: combat.md Hitstop) |
 | `gen_lowpoly_art.py`, `gen_item_icons.py`, `gen_terrain_art.py`, `gen_familiar_art.py` | `art/…` | models in `tools/lowpoly/` |
 | `gen_audio.py` | `audio/` and `sound-list.md` | `tools/audio/` |
 | `sound_audit.py` | numbers and listening files (nothing committed) | `audio/`, `tools/audio/` |

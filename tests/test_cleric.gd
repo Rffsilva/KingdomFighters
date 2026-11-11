@@ -358,7 +358,7 @@ func test_benediction_heals_and_repels() -> void:
 	var x := dummy.pos.x
 	# The heal lands with the hit on the first AF frame, then the hit's freeze:
 	# it applies once (CombatSim._apply_self_effects).
-	var events := _use(sim, BENEDICTION, BENEDICTION.startup + 20)
+	var events := _use(sim, BENEDICTION, BENEDICTION.startup + 20 + BENEDICTION.hitstop)
 	_check(player.health() == 100 + BENEDICTION.heal, "heals %d (got %d)" % [BENEDICTION.heal, player.health() - 100])
 	_check(_hits(events, [BENEDICTION.id]).size() == 1, "hits all around")
 	_check(dummy.pos.x - x >= (BENEDICTION.push_distance - 2) * CombatSim.UNITS_PER_PX, "and pushes away")

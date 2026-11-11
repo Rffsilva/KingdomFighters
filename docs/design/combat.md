@@ -79,7 +79,7 @@ This covers attacks, parries, blocks, dodges, Specials, Supers, Ultimates and we
 When an attack makes contact (hit or parry), the fighters freeze for a few frames, like in Street Fighter. It gives hits impact and makes cancels easy to input.
 - **The attacker always freezes**, so cancels are always easy to input.
 - **The defender freezes only if the attack's poise makes it flinch.** Players always do. A Champion, Elite or Boss ignores the freeze from attacks below its rank, so several players can't freeze-lock a tough enemy in co-op.
-- Each attack has its own hitstop. Fists: light 8, medium 10, heavy 12 (variables).
+- **The hit freeze ladder** (2026-11-11, impact pass, Proposed): the freeze climbs with the size of the blow, in frames: a Combo's first and second hit 6, the third hit (heavy, enders) and the weapon's Unique 10, a Special 12, a Super of 1 bar 16, a Super of 2 or 3 bars 20. A hit that is not the last of a multi-hit Skill keeps at most 4, and an action with no freeze (casts, buffs, heals) stays at 0. The numbers are `tools/hitstop_ladder.json`, read by the generators and `tools/apply_hitstop_ladder.py` (`ActionData.hitstop`, variables). Bosses' own kits, counters, parries and blocks are not on the ladder.
 - During the freeze, action timers, hitstun/blockstun and buffer countdowns pause. The fighter who got hit shakes.
 - **Button presses during the freeze are kept**, and a cancel (gatling or dodge) comes out on the first frame after it. Because the defender's hitstun is frozen too, a cancel pressed anywhere in the freeze gives the same combo.
 
