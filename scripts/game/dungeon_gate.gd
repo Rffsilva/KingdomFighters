@@ -39,6 +39,10 @@ var level := 2
 ## The character whose unlocks the menu shows (a dungeon opens when the one before it has its
 ## boss cleared, a floor when the floor before it is); null: everything is open.
 var sheet: CharacterSheet
+## How many slots a better piece from the Armory would fill (the courtyard
+## counts it before the menu opens), and what wears them (returns how many).
+var better_gear := 0
+var wear_better: Callable
 var monster_level := 1
 var mode := ChestConfig.Difficulty.EASY
 var level_changed := false
@@ -343,9 +347,14 @@ func set_advanced(on: bool) -> void:
 	_refresh(false)
 
 
-## The starter loadout check's fix: the empty Skill slots get a learned Skill.
+## The starter loadout check's fix: the empty Skill slots get a learned Skill
+## and the better gear waiting in the Armory is put on.
 func fix_loadout() -> void:
-	if LoadoutCheck.fix(sheet) > 0:
+	var fixed := LoadoutCheck.fix(sheet)
+	if better_gear > 0 and wear_better.is_valid():
+		fixed += int(wear_better.call())
+		better_gear = 0
+	if fixed > 0:
 		loadout_fixed.emit()
 	_refresh(false)
 
@@ -621,11 +630,11 @@ func _refresh(focus := true) -> void:
 	for node in _advanced_nodes:
 		node.visible = advanced
 	_advanced_button.button_pressed = advanced
-	var problem := sheet != null and LoadoutCheck.has_problem(sheet)
+	var problem := sheet != null and LoadoutCheck.has_problem(sheet, better_gear)
 	_loadout.visible = sheet != null
 	if sheet != null:
-		_loadout.text = "Your loadout:  " + LoadoutCheck.summary(sheet)
-	_fix_button.visible = problem and LoadoutCheck.fixable(sheet)
+		_loadout.text = "Your loadout:  " + LoadoutCheck.summary(sheet, better_gear)
+	_fix_button.visible = problem and LoadoutCheck.fixable(sheet, better_gear)
 	_start.disabled = not can_start or not party_fits()
 	if focus:
 		_start.grab_focus()

@@ -459,7 +459,7 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
 	return (_hit_damage_base_milli(f, a, melee) * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100)
 
 
 ## A transformation's damage percent on its own moves, else 100.
@@ -2774,6 +2774,8 @@ func _apply_self_effects() -> void:
 			apply_buff(f, f.action.self_buff)
 		if f.action.raise_fallen > 0:
 			BossRules.raise_fallen(self, i, f)
+		if f.action.sacrifice_raised_percent > 0:
+			BossRules.sacrifice(self, i, f)
 		if f.action.shatter_walls:
 			shatter_ice_walls(i, f.action.shatter_damage, f.action.shatter_radius)
 		if f.action.summon_count > 0:
@@ -2923,6 +2925,8 @@ func _rain(p: ProjectileState, f: FighterState) -> void:
 			drop.pos = mid + lane * ((2 * k - data.rain_count + 1) * data.rain_lane_px * UNITS_PER_PX / 2) / Facing.SCALE
 		elif k < foes.size():
 			drop.pos = foes[k].pos
+			if data.rain_follow_ticks > 0:
+				drop.follows = fighters.find(foes[k])
 		else:
 			var r := maxi(1, data.rain_radius)
 			drop.pos = f.pos + Vector2i(roll_range(-r, r), roll_range(-r, r)) * UNITS_PER_PX
@@ -3095,6 +3099,9 @@ func _move_projectiles() -> void:
 		if p.action.projectile.motion != ProjectileData.Motion.STRAIGHT:
 			_move_orbiter(p)
 			continue
+		if p.follows >= 0:
+			_follow_mark(p)
+			continue
 		if p.action.projectile.returns:
 			_turn_boomerang(p)
 		# One with nobody left to hit rests where it is (see _expire_projectiles).
@@ -3106,6 +3113,19 @@ func _move_projectiles() -> void:
 		p.pos += projectile_heading(p) * _units_per_tick(pixels) / Facing.SCALE
 		if p.cooldown > 0:
 			p.cooldown -= 1
+
+
+## A mark that follows (ProjectileData.rain_follow_ticks): it stays on its fighter until its last frames, then holds
+## where it is. A fighter that fell leaves it where they lie.
+func _follow_mark(p: ProjectileState) -> void:
+	if p.ticks_left <= p.action.projectile.rain_follow_ticks or p.follows >= fighters.size():
+		p.follows = -1
+		return
+	var t := fighters[p.follows]
+	if t.status == FighterState.Status.KO or t.lies_dead():
+		p.follows = -1
+		return
+	p.pos = t.pos
 
 
 ## A boomerang (ProjectileData.returns): from half its lifetime it heads for its owner, free to hit again whoever it

@@ -234,6 +234,10 @@ func _test_courtyard() -> void:
 			continue
 		var stop: TourStop = yard.TOUR.stops[yard.tour_index]
 		_check(yard.closed_reason(stop.spot) == "", "the tour never lands on a closed stop (%s)" % stop.id)
+	_check(yard.tour_closed_note().contains("CLOSED"), "the tour's last card tells a new character about the closed stops")
+	yard.character.level = 30
+	_check(StopReveal.closed_ids(yard.character).is_empty() == (yard.tour_closed_note() == ""), "and says nothing once all are open")
+	yard.character.level = 1
 	# The Level up chip.
 	_check(not yard.level_up_waiting(), "no chip with nothing waiting")
 	yard.character.level = 3
@@ -245,6 +249,24 @@ func _test_courtyard() -> void:
 	yard._physics_process(1.0 / 60.0)
 	_check(yard.spot.get("id", &"") == &"trainer", "the button puts the character at the Trainer")
 	_check(not yard.level_up_waiting(), "the chip steps aside at the Trainer")
+	# The Survive door: the loadout card opens when the game can fix something
+	# (here a helm waiting in the Armory for a bare head), and never without.
+	yard.character.picked_level = yard.character.level
+	var helm: ArmorData = yard.character.armor[ArmorData.Slot.HELM]
+	if helm != null:
+		yard.character.armor[ArmorData.Slot.HELM] = null
+		yard.character.owned.erase(helm)
+		var account := AccountStore.load_saved(TEST_ACCOUNT)
+		account.pieces.append(LootItem.from_instance(helm, yard.character.archetype))
+		AccountStore.save(account, TEST_ACCOUNT)
+		_check(yard._better_gear() == 1, "a helm in the Armory for a bare head is counted (%d)" % yard._better_gear())
+		yard.use_spot(&"arena")
+		_check(yard._card_kind == &"loadout" and yard.tour_card.is_open(), "the Survive door opens the loadout card")
+		_check(yard._wear_better() == 1 and yard.character.armor[ArmorData.Slot.HELM] != null, "its fix wears the helm")
+		_check(yard._better_gear() == 0 and not LoadoutCheck.fixable(yard.character, 0), "then nothing is left to fix")
+		yard.tour_card.close()
+		yard._card_kind = &"stop"
+		yard._resume_after_card()
 	# The Combat options card, asked once.
 	Courtyard.ask_in_headless = true
 	var saved := SavePaths.folder

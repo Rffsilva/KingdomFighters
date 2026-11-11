@@ -324,6 +324,10 @@ static func weapon_class_name(c: WeaponClass) -> String:
 ## never one raised before) get up as ghosts with `raise_health_percent` of their Health. Grasha.
 @export var raise_fallen := 0
 @export var raise_health_percent := 50
+## Sacrifice: on its first active frame the user's own raised dead (FighterState.raised, alive) fall for good, and
+## each one Increases this move's damage by this percent, up to `sacrifice_max` of them. Grasha's Ghost Wail.
+@export var sacrifice_raised_percent := 0
+@export var sacrifice_max := 4
 ## Whiteout: on its first active frame every slab of ice in the room bursts (CombatSim.shatter_ice_walls): whoever
 ## stands within `shatter_radius` px of a slab takes `shatter_damage`. Frostgrim.
 @export var shatter_walls := false

@@ -51,6 +51,23 @@ func _init() -> void:
 	chest.jewels[UP] = 1
 	_check(craft.upgrade(mine, 5) == GearCraft.Result.OK and mine.rarity == 1 and HAMMER.rarity == 0 and HAMMER.gems.is_empty(),
 		"an owned copy changes, the shared data does not")
+	# A boss unique: Shuffle rerolls its attribute, Upgrade never raises it.
+	var uniques: UniqueTable = Uniques.TABLE
+	_check(not uniques.uniques.is_empty(), "there are uniques to test")
+	for u in uniques.uniques:
+		var unique_piece := LootItem.new(u.piece, 3, u.archetype)
+		var rolled: Array[int] = ChestRoller._roll_attributes(DungeonRng.new(11), preload("res://data/loot/chest_config.tres"), u.piece, 3, null)
+		unique_piece.gems = rolled.duplicate()
+		chest.jewels[UP] = 1
+		chest.jewels[SHUF] = 1
+		_check(craft.can_upgrade(unique_piece) == GearCraft.Result.MAXED, "%s: a unique can't be raised by the Jewel of Upgrade" % u.id)
+		if rolled.is_empty():
+			_failures.append("%s rolls no attribute to shuffle" % u.id)
+			continue
+		_check(craft.shuffle(unique_piece, 0, 3) == GearCraft.Result.OK, "%s: Shuffle rerolls a unique's attribute" % u.id)
+		_check(TABLE.kind_of(unique_piece.gems[0]) != TABLE.kind_of(rolled[0]) and unique_piece.gems.size() == rolled.size(),
+			"%s: into another kind, the count unchanged" % u.id)
+		_check(unique_piece.rarity == 3 and unique_piece.item == u.piece, "%s: it stays the unique it was" % u.id)
 	# The jewels drop and save.
 	var found := false
 	for seed_value in 600:

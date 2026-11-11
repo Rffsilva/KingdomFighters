@@ -3,11 +3,14 @@ extends RefCounted
 ## The starter loadout check (first-hour streamlining): before a run, one line
 ## each on Weapon, Armor, Skills and Level, and a fix for what the game can
 ## put right by itself (an empty Skill slot, when a learned Skill of that kind
-## waits unused). Weapon and armor can only be put right in the Armory, and
-## levels at the Trainer. Reads the character only; nothing is saved here.
+## waits unused; better gear waiting in the Armory, when the caller counted it
+## with GearChest.better_waiting and wears it with equip_best_for). A bare main
+## hand can only be put right in the Armory, and levels at the Trainer. Reads
+## the character only; nothing is saved here.
 
-## The check's lines: {label, ok, text, fixable}.
-static func report(sheet: CharacterSheet) -> Array[Dictionary]:
+## The check's lines: {label, ok, text, fixable}. `better_gear` is how many
+## slots a better piece from the Armory would fill (0 when nobody counted).
+static func report(sheet: CharacterSheet, better_gear := 0) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if sheet == null:
 		return out
@@ -18,6 +21,9 @@ static func report(sheet: CharacterSheet) -> Array[Dictionary]:
 		if piece != null:
 			worn += 1
 	out.append(_line("Armor", worn > 0, "none worn: open the Armory", false))
+	if better_gear > 0:
+		out.append(_line("Gear", false,
+			"%d better piece%s in the Armory" % [better_gear, " waits" if better_gear == 1 else "s wait"], true))
 	var empty := empty_slots(sheet)
 	out.append(_line("Skills", empty.is_empty(),
 		"%d slot%s empty with a Skill to put in" % [empty.size(), "" if empty.size() == 1 else "s"], true))
@@ -31,22 +37,22 @@ static func _line(label: String, ok: bool, problem: String, fixable: bool) -> Di
 
 
 ## Whether anything is wrong.
-static func has_problem(sheet: CharacterSheet) -> bool:
-	for line in report(sheet):
+static func has_problem(sheet: CharacterSheet, better_gear := 0) -> bool:
+	for line in report(sheet, better_gear):
 		if not line.ok:
 			return true
 	return false
 
 
 ## Whether something can be fixed by `fix`.
-static func fixable(sheet: CharacterSheet) -> bool:
-	return not empty_slots(sheet).is_empty()
+static func fixable(sheet: CharacterSheet, better_gear := 0) -> bool:
+	return better_gear > 0 or not empty_slots(sheet).is_empty()
 
 
 ## "Weapon: ok   Armor: ok   Skills: ok   Level: ok", or what is wrong.
-static func summary(sheet: CharacterSheet) -> String:
+static func summary(sheet: CharacterSheet, better_gear := 0) -> String:
 	var parts: Array[String] = []
-	for line in report(sheet):
+	for line in report(sheet, better_gear):
 		parts.append("%s: %s" % [line.label, line.text])
 	return "   ".join(parts)
 

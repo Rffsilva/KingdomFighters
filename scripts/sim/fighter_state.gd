@@ -192,6 +192,9 @@ var floor_center := Vector2i.ZERO
 var floor_ticks := 0
 ## Raised once already by a boss's Raise the Fallen (ActionData.raise_fallen): it stays down the next time.
 var raised := false
+## How much harder (percent, 100 = unchanged) the move playing hits for the raised dead it ate
+## (ActionData.sacrifice_raised_percent); set on the move's first active frame.
+var sacrifice_percent := 100
 ## Skyfall (Aurelion's unique): ticks left of the dive a Dodge armed, and of the rest after a dive.
 var dive_ticks := 0
 var dive_rest_ticks := 0

@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"executioners_verdict"
 display_name = "Executioner's Verdict"
-description = "Names one of you: three seconds later an axe falls where you stood, in a wide ring. Move."
+description = "Names one of you: the mark follows you for two seconds, then stops, and a second later an axe falls on it in a wide ring. Run late."
 kind = 0
 startup = 60
 active = 4
