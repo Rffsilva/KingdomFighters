@@ -18,7 +18,7 @@ fiddle, the trolls' stone voice, the demons' ash reed, the dragonkin's long
 zither), and the land's hall has its own air (HALLS).
 
 Since 2026-11-11 one tune runs through the game (FAMILY_CALL, FAMILY_ANSWER,
-the title's own): the lands play only its call, bent on their instrument
+the cradle song Ricardo picked): the lands play only its call, bent on their instrument
 (BEND, weave()); the whole tune is the courtyard's, the lullaby's and a
 fallen god's; a god's theme (GOD_THEME) lies in four pieces under its field
 bosses. The stings, camp tunes and lullaby (audio/theme/) and the keys the
@@ -598,8 +598,10 @@ def _rep(pattern, times):
 # =======================================================================
 
 ## The family's theme (see "One family theme" below): the call and its answer, in scale degrees.
-FAMILY_CALL = ["1:6 5,:2 1:4 3:4", "6:8 5:4 4:4"]
-FAMILY_ANSWER = ["3:4 4:4 5:4 3:4", "2:4 1:12"]
+## Ricardo's pick (2026-11-11, "Number 2 is my favorite. I like it"): the cradle song, rocking in three and
+## three and two. The first three candidates (the title's own tune among them) were rejected.
+FAMILY_CALL = ["1:3 3:3 5:2 6:3 5:3 3:2", "4:3 3:3 2:2 3:8"]
+FAMILY_ANSWER = ["1:3 3:3 5:2 1':3 7:3 5:2", "6:3 5:3 4:2 1:8"]
 
 
 def courtyard_track():
@@ -615,7 +617,7 @@ def courtyard_track():
     T, M = "E3", "phrygian"
     chords = (["Em", "F", "Em", "Em", "Dm", "F", "Em", "Em"]
               + ["Am", "F", "Em", "F", "Dm", "C", "F", "Em"]
-              + ["Em", "Em", "F", "Em", "Am", "Am", "F", "Em"]
+              + ["Em", "Am", "Em", "Em", "Am", "Am", "F", "Em"]
               + ["Em", "F", "Em", "Em", "Dm", "F", "Em", "Em"]
               + ["Am", "F", "Em", "F", "Em", "F", "Em", "Em"])
     q = ["1:8 -:8", "b2:6 1:2 -:8", "b3:4 b2:4 1:8", "-:16",
@@ -2689,31 +2691,27 @@ def _signed(tracks):
 
 # --- One family theme, the gods' themes in pieces, the stings (2026-11-11) -----
 # Ricardo: "How could I make this fire. Like super memorable." Six ideas, all
-# hung on one tune. The family's theme is the tune the title screen has sung
-# since the Dread rewrite (the most heard melody in the game): a CALL of seven
-# notes that ends hanging on the fourth, and an ANSWER that walks home to the
+# hung on one tune. The family's theme is the cradle song Ricardo picked on
+# 2026-11-11 (the second of the second batch; the title's own tune and two
+# others were rejected first): a CALL that rocks up the chord in three and
+# three and two and comes to rest on the third, and an ANSWER that climbs to
+# the octave and walks home to the
 # tonic. It is written in plain scale degrees, so every land's own mode bends
 # it (the goblins' and orcs' phrygian flattens nothing here but colors the
 # answer's second; the demons' phrygian dominant makes the third major; the
 # dragonkin's dorian raises the sixth), every land plays it in its own rhythm
 # (BEND) on its own instrument, and **no land ever plays the answer**: the
-# whole tune is heard only at home (title, courtyard, the Helper's lullaby)
+# whole tune is heard only at home (the courtyard, the Helper's lullaby; not yet the title)
 # and when a god falls (fall_god_<land>: the land's voice asks, the Kingdom's
 # strings answer).
-## The three tunes Ricardo is asked to pick from by ear (sound_audit.py family); the first is the one built.
-CANDIDATES = {
-    "1 the title's own tune": (FAMILY_CALL, FAMILY_ANSWER),
-    "2 the oath": (["1:4 5:6 4:2 3:4", "2:8 5,:8"], ["1:4 5:4 6:4 5:4", "3:4 2:4 1:8"]),
-    "3 the cradle": (["5:4 3:4 5:4 6:4", "5:6 3:2 2:8"], ["3:4 1:4 3:4 4:4", "3:4 2:4 1:8"]),
-}
 ## How each land bends the call (its rhythm and reach; the notes are the call's).
 BEND = {
-    "goblin": ["1:3 5,:1 1:4 3:3 -:1 3:4", "6:6 5:2 4:2 -:2 4:4"],          # limping, snatched
-    "skeleton": ["1:12 5,:4", "1:8 3:8", "6:16", "5:8 4:8"],                # half speed, every note left to ring
-    "orc": ["1:4 1:2 5,:2 1:4 3:4", "6:6 6:2 5:4 4:4"],                     # a war call: struck twice
-    "troll": ["1:10 5,:6", "1:8 3:8", "6:12 5:4", "4:16"],                  # half speed, leaning on the long notes
-    "demon": ["1:4 2:1 1:1 5,:2 1:4 3:2 4:1 3:1", "6:6 7:1 6:1 5:4 4:4"],   # turned round each note
-    "dragonkin": ["1:6 5,:2 1':4 3':4", "6':8 5':4 4':4"],                  # it leaps the octave and stays up
+    "goblin": ["1:2 -:1 3:3 5:2 6:2 -:1 5:3 3:2", "4:3 3:2 -:1 2:2 3:6 -:2"],   # limping, snatched
+    "skeleton": ["1:6 3:6 5:4", "6:6 5:6 3:4", "4:6 3:6 2:4", "3:16"],           # half speed, every note left to ring
+    "orc": ["1:2 1:1 3:3 5:2 6:3 5:3 3:2", "4:3 3:3 2:2 3:2 3:6"],               # a war call: struck twice
+    "troll": ["1:8 3:4 5:4", "6:8 5:4 3:4", "4:6 3:6 2:4", "3:16"],              # half speed, leaning on the long notes
+    "demon": ["1:2 2:1 3:3 5:2 6:2 7:1 5:3 3:2", "4:2 5:1 3:3 2:2 3:8"],         # turned round each note
+    "dragonkin": ["1:3 3:3 5:2 6':3 5':3 3':2", "4':3 3':3 2':2 3':8"],          # it leaps the octave and stays up
 }
 ## The octave each land's voice sings it in.
 LAND_OCTAVE = {"goblin": 3, "skeleton": 4, "orc": 3, "troll": 2, "demon": 3, "dragonkin": 3}
