@@ -170,6 +170,7 @@ def unit(id, title, desc, category, **kw):
     vent = kw.pop("heat_vent", None)
     plague = kw.pop("plague_status", None)
     pool = kw.pop("frenzy_pool", None)
+    more_refs = {k: kw.pop(k) for k in ("unbound_vent", "blink_cloud", "ring_status") if k in kw}
     for k, v in kw.items():
         r.set(k, v)
     if ward:
@@ -189,6 +190,8 @@ def unit(id, title, desc, category, **kw):
         r.ref("plague_status", plague)
     if pool:
         r.ref("frenzy_pool", pool)
+    for k, v in more_refs.items():
+        r.ref(k, v)
     r.refs("specials", "res://scripts/sim/action_data.gd", specials)
     if ai_path:
         r.ref("ai", ai_path)

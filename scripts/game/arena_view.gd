@@ -157,6 +157,18 @@ const GHOST_TINT := 0.85
 const GHOST_ALPHA := 0.5
 const GATE_BUFF := &"siege_gate"
 const RUBBLE_RISE := 20.0
+## A blink's puff of ash, the closing ring's fire, the dark of the Veil of Ash and the fire light of an Unbound boss.
+const BLINK_PUFF := 90.0
+const BLINK_COLORS := [Color(0.55, 0.42, 0.7), Color(0.95, 0.6, 0.95)]
+const RING_COLORS := [Color(0.9, 0.2, 0.08), Color(1.0, 0.62, 0.2)]
+const RING_FLAMES := 36
+const RING_GLOW := 70.0
+const VEIL_COLOR := Color(0.05, 0.03, 0.08)
+const VEIL_ALPHA := 0.86
+const VEIL_CLEAR := 250.0
+const UNBOUND_LIGHT := Color(1.0, 0.42, 0.12)
+const UNBOUND_ALPHA := 0.14
+var _ash_veil: GradientTexture2D
 const BLIZZARD_CLEAR := 230.0
 var _blizzard_veil: GradientTexture2D
 const BLIZZARD_ALPHA := 0.9
@@ -722,7 +734,10 @@ func on_step(events: Array[Dictionary]) -> void:
 			_beams.append({"points": e.points, "age": 0})
 		if e.type == "burst":
 			_bursts.append({"pos": e.pos, "radius": float(e.radius), "age": 0, "colors": _effect_colors(e.action)})
-		elif e.type == "summon":
+		elif e.type == "blink":
+			_bursts.append({"pos": e.from, "radius": BLINK_PUFF, "age": 0, "colors": BLINK_COLORS})
+			_bursts.append({"pos": e.to, "radius": BLINK_PUFF * 0.6, "age": 0, "colors": BLINK_COLORS})
+		elif e.type == "summon" and not e.has("at"):
 			var caller: FighterState = sim.fighters[e.fighter]
 			_popups.append(_popup(caller.action.display_name.to_upper(), caller.pos, STYLE.grace))
 			# A boss calling soldiers is a dungeon's hard wave.
@@ -1042,6 +1057,7 @@ func _draw() -> void:
 	_draw_bolts()
 	_draw_popups()
 	_draw_blizzard()
+	_draw_veils()
 	var lit := _hud_apart() and _hud_twin != null
 	if show_hud and not lit:
 		_draw_boss_bars()
@@ -1840,6 +1856,18 @@ func _draw_boss_rework_floor() -> void:
 			_floor_wash(radius, Color(1.0, 0.35 + 0.3 * share, 0.1, 0.12 + 0.3 * share))
 			_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(1.0, 0.5, 0.15, 0.3 + 0.6 * share), 2.0 + 3.0 * share)
 			draw_set_transform(Vector2.ZERO)
+		var ring := BossRules.ring_radius_px(f)
+		if ring > 0:
+			# The closing ring: a wall of flames on its edge, and the floor outside it glows.
+			var mid := to_screen(f.ring_center)
+			draw_set_transform(mid, 0.0, Vector2(1.0, Y_SCALE))
+			_arc(Vector2.ZERO, ring + RING_GLOW * 0.5, 0.0, TAU, 48, Color(RING_COLORS[0], 0.2 + 0.05 * sin(sim.tick * 0.12)), RING_GLOW)
+			_arc(Vector2.ZERO, float(ring), 0.0, TAU, 48, Color(STYLE.ink, 0.7), 7.0)
+			_arc(Vector2.ZERO, float(ring), 0.0, TAU, 48, Color(RING_COLORS[1], 0.9), 3.5)
+			draw_set_transform(Vector2.ZERO)
+			for k in RING_FLAMES:
+				var a := TAU * k / RING_FLAMES + sim.tick * 0.004
+				_draw_flame(_ground(mid, Vector2(cos(a), sin(a)) * ring), 20.0 + 6.0 * sin(k * 1.7), RING_COLORS, 0.85, k)
 		if f.raised:
 			var wisp := to_screen(f.pos)
 			draw_set_transform(wisp, 0.0, Vector2(1.0, Y_SCALE))
@@ -1926,6 +1954,45 @@ func _draw_blizzard() -> void:
 		var d := BLIZZARD_CLEAR * (0.5 + 1.1 * fposmod(k * 0.37 + sim.tick * 0.006, 1.0))
 		var s := at + Vector2(cos(a), sin(a) * 0.7) * d
 		draw_line(s, s + Vector2(-34.0, 12.0), Color(BLIZZARD_COLOR, 0.5), 2.0)
+
+
+## The Veil of Ash (UnitData.veil_phase): the room goes dark but for a pool round the fighter the HUD follows. An
+## Unbound boss (UnitData.unbound_phase) lights the whole room with its fire instead.
+func _draw_veils() -> void:
+	var dark := false
+	var lit := false
+	for f in sim.fighters:
+		var unit := f.stats.unit
+		if unit == null or f.status == FighterState.Status.KO or f.dormant:
+			continue
+		if unit.veil_phase > 0 and f.boss_phase >= unit.veil_phase:
+			dark = true
+		if BossRules.unbound(f):
+			lit = true
+	if lit:
+		draw_rect(Rect2(Vector2.ZERO, view_size()), Color(UNBOUND_LIGHT, UNBOUND_ALPHA * (0.8 + 0.2 * sin(sim.tick * 0.09))))
+	if not dark or hud_fighter < 0 or hud_fighter >= sim.fighters.size():
+		return
+	var at := to_screen(sim.fighters[hud_fighter].pos) - Vector2(0.0, 40.0)
+	var far := view_size().length() * 1.2
+	if _ash_veil == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, VEIL_CLEAR / far, minf(0.95, VEIL_CLEAR * 2.0 / far), 1.0])
+		g.colors = PackedColorArray([Color(VEIL_COLOR, 0.0), Color(VEIL_COLOR, 0.0), Color(VEIL_COLOR, VEIL_ALPHA), Color(VEIL_COLOR, VEIL_ALPHA)])
+		_ash_veil = GradientTexture2D.new()
+		_ash_veil.gradient = g
+		_ash_veil.fill = GradientTexture2D.FILL_RADIAL
+		_ash_veil.fill_from = Vector2(0.5, 0.5)
+		_ash_veil.fill_to = Vector2(1.0, 0.5)
+		_ash_veil.width = 256
+		_ash_veil.height = 256
+	draw_texture_rect(_ash_veil, Rect2(at - Vector2(far, far), Vector2(far, far) * 2.0), false)
+	for k in 30:
+		var a := k * 2.399
+		var d := VEIL_CLEAR * (0.4 + 1.2 * fposmod(k * 0.37, 1.0))
+		var fall := fposmod(sim.tick * 0.6 + k * 53.0, 220.0)
+		var s := at + Vector2(cos(a) * d, sin(a) * d * 0.7 - 110.0 + fall)
+		draw_circle(s, 2.0, Color(0.75, 0.7, 0.8, 0.45))
 
 
 ## In a dungeon, Skarn's eggs and Nyssara's crystals (the world's painter draws its own): an egg is a speckled oval that

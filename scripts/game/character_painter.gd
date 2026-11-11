@@ -297,7 +297,7 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var neck := feet - Vector2(0, rig.neck_height * squash.y) + head_shift
 	var head_dir: String = DIRECTIONS[posed.head_facing][0]
 	var head_mirror := -1.0 if DIRECTIONS[posed.head_facing][1] else 1.0
-	_draw_head(canvas, head_dir, s.helm, look, head_folder, hip + (neck - hip).rotated(tilt),
+	_draw_head(canvas, head_dir, null if BossRules.unbound(f) else s.helm, look, head_folder, hip + (neck - hip).rotated(tilt),
 		head_mirror, head_squash, tint, tilt, posed.get("hair_shift", Vector2.ZERO))
 
 	if not kick.is_empty() and not kick.behind:

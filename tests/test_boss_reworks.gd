@@ -24,6 +24,9 @@ func _init() -> void:
 	_test_rubble()
 	_test_plague_and_frenzy()
 	_test_whiteout()
+	_test_unbound()
+	_test_blink()
+	_test_closing_ring()
 	_test_data()
 	if _failures.is_empty():
 		print("test_boss_reworks: all passed")
@@ -331,6 +334,150 @@ func _test_heat_gauge() -> void:
 			break
 	_check(vented and boss.boss_heat == 0, "at full heat he vents and the gauge empties")
 	_check(unit.heat_vent.area_radius > 190 - 1 and unit.heat_vent.next_action != null, "the vent is a huge ring with lava after")
+
+
+func _test_unbound() -> void:
+	var unit := _unit(&"demon_forgelord")
+	_check(unit.unbound_phase == 2 and unit.phases[1].health_percent == 30 and unit.phases[1].action.summon_count == 0,
+		"Azrakul is Unbound at 30%, and calls nobody for it")
+	_check(unit.unbound_vent.area_radius > unit.heat_vent.area_radius, "the Unbound vent is a bigger ring")
+	_check(unit.unbound_vent.next_action.projectile.lifetime > unit.heat_vent.next_action.projectile.lifetime * 3,
+		"and its lava stays far longer")
+	var sim := _sim(&"demon_forgelord", &"demon", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	_check(BossRules.heat_per_hit(boss) == unit.heat_per_hit and not BossRules.unbound(boss), "bound, a hit adds the plain heat")
+	boss.boss_phase = 2
+	_check(BossRules.unbound(boss) and BossRules.heat_per_hit(boss) == unit.heat_per_hit * 2, "Unbound, twice as much")
+	boss.boss_heat = unit.heat_max
+	var vent := &""
+	var pools := 0
+	for k in 400:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		if boss.status == FighterState.Status.ACTION and boss.action == unit.unbound_vent:
+			vent = boss.action.id
+		pools = maxi(pools, sim.projectiles.size())
+	_check(vent == &"unbound_vent", "a full gauge fires the Unbound Vent")
+	_check(pools >= 5, "and lava floods the floor (%d pools)" % pools)
+	_check(boss.boss_heat == 0, "the vent's own hits add no heat (%d)" % boss.boss_heat)
+
+
+func _test_blink() -> void:
+	var unit := _unit(&"demon_ashwitch")
+	_check(unit.blink_range_px > 0 and unit.blink_double == &"ash_double" and unit.veil_phase == 3, "Vexara blinks, leaves doubles, and veils the room last")
+	var sim := _sim(&"demon_ashwitch", &"demon", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	boss.boss_phase = 1
+	boss.boss_queue.clear()
+	boss.ai_cooldown = 100000
+	var early := false
+	for k in 30:
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "blink":
+				early = true
+	_check(not early, "nobody near: she stays")
+	var p := sim.fighters[0]
+	p.pos = boss.pos + Vector2i(-100, 0) * U
+	var from := boss.pos
+	var to := boss.pos
+	var blinked := false
+	var doubles := 0
+	var at := Vector2i.ZERO
+	for k in 10:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "blink":
+				blinked = true
+				to = e.to
+			if e.type == "summon" and e.unit == &"ash_double":
+				doubles = e.count
+				at = e.at
+	var gone: int = int((to - from).length()) / U
+	_check(blinked and absi(gone - unit.blink_distance_px) <= 2, "a player comes close: she is gone, %d px away" % gone)
+	_check(to.x > from.x, "away from the player")
+	_check(doubles == 1 and at == from / U, "one double stands where she was")
+	var cloud := false
+	for pr in sim.projectiles:
+		if pr.action == unit.blink_cloud and pr.pos == from:
+			cloud = true
+	_check(cloud, "in a cloud of burning ash")
+	p.pos = boss.pos + Vector2i(-100, 0) * U
+	var again := false
+	for k in 60:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "blink":
+				again = true
+	_check(not again, "she cannot blink again at once")
+	boss.blink_ticks = 0
+	boss.boss_phase = 2
+	p.pos = boss.pos + Vector2i(-100, 0) * U
+	doubles = 0
+	for k in 10:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "summon" and e.unit == &"ash_double":
+				doubles = e.count
+	_check(doubles == 2, "from 66%% she leaves two (%d)" % doubles)
+	# A wall behind her: she goes another way, never through it.
+	var config: SimConfig = CONFIG.duplicate()
+	config.arena_half_width = 2000
+	config.arena_half_height = 2000
+	config.loot = null
+	config.walls = [Rect2i(400, -600, 60, 1200)]
+	var walled := CombatSim.new(config, 5)
+	var pl: FighterStats = PLAYER.duplicate()
+	pl.team = 1
+	walled.add_fighter(pl, Vector2i(200, 0), 0)
+	walled.add_fighter(_boss_stats(&"demon_ashwitch", &"demon"), Vector2i(300, 0), 4)
+	var w := walled.fighters[1]
+	w.boss_phase = 1
+	w.boss_queue.clear()
+	for k in 10:
+		w.ai_cooldown = 100000
+		_step(walled, 1)
+	_check(w.pos != Vector2i(300, 0) * U and w.pos.x < 400 * U, "a wall behind her: she blinks to the side, not through it")
+
+
+func _test_closing_ring() -> void:
+	var unit := _unit(&"demon_pitwarden")
+	_check(unit.ring_phase == 1 and unit.ring_end_px < unit.ring_start_px, "Malphas closes the pit at 66%")
+	var twin: ActionData = load("res://data/bosses/malphas/twin_chains.tres")
+	var lash: ActionData = load("res://data/bosses/malphas/chain_lash.tres")
+	var sim := _sim(&"demon_pitwarden", &"demon", [Vector2i(200, 0), Vector2i(300 - unit.ring_start_px - 100, 0)])
+	var boss := sim.fighters[2]
+	_check(sim.can_start(boss, lash) and not sim.can_start(boss, twin), "one chain before the last phase")
+	_check(BossRules.ring_radius_px(boss) < 0, "no ring before its phase")
+	boss.boss_phase = 1
+	var burnt: Array[int] = []
+	for k in 130:
+		boss.ai_cooldown = 100000
+		boss.boss_queue.clear()
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "ring_burn":
+				burnt.append(e.target)
+	_check(boss.ring_on and boss.ring_center == Vector2i(300, 0) * U, "the ring closes round where he stood")
+	_check(burnt.count(1) == 2 and not burnt.has(0) and not burnt.has(2), "whoever is outside burns every second, the rest do not")
+	var early := BossRules.ring_radius_px(boss)
+	boss.ring_ticks = unit.ring_seconds * 60 + 500
+	_check(early < unit.ring_start_px and early > unit.ring_end_px and BossRules.ring_radius_px(boss) == unit.ring_end_px,
+		"it shrinks to its smallest and stops")
+	boss.boss_phase = 2
+	_check(sim.can_start(boss, twin), "two chains in the last phase")
+	var all: ActionData = load("res://data/bosses/malphas/verdict_for_all.tres")
+	_check(sim.can_start(boss, all) and all.projectile.rain_count >= 4, "and a verdict on everyone")
+	var a := _sim(&"demon_pitwarden", &"demon", [Vector2i(-600, 0)])
+	var b := _sim(&"demon_pitwarden", &"demon", [Vector2i(-600, 0)])
+	a.fighters[1].boss_phase = 1
+	b.fighters[1].boss_phase = 1
+	_step(a, 200)
+	_step(b, 200)
+	_check(a.snapshot() == b.snapshot(), "the ring is deterministic")
 
 
 func _test_submerge() -> void:

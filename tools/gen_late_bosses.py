@@ -231,13 +231,17 @@ def forgelord():
         "Stamps the floor: imps climb out of the cracks, and their claws burn.",
         startup=76, active=6, recovery=48, no_hitbox=True, is_special=True, mana_cost=0,
         summon_unit="grunt", summon_count=3, **TELEGRAPH)
-    overheat_buff = buff(d + "overheat_buff.tres", "overheated", "Overheated", duration=3600,
-                         move_speed_percent=120, action_speed_percent=125)
-    overheat = action(
-        d + "overheat.tres", "overheat", "Overheat",
-        "Opens the vents of his armor: the forge roars, two more imps climb out, and he fights faster.",
+    # Unbound (docs/design/boss-uniques.md): at 30% he tears off his helm. Every blow heats his armor twice as fast,
+    # and a full gauge fires the Unbound Vent: a bigger ring and a flood of lava that stays far longer.
+    unbound_buff = buff(d + "unbound_buff.tres", "unbound", "Unbound", duration=36000,
+                        move_speed_percent=120, action_speed_percent=125)
+    unbound = action(
+        d + "unbound.tres", "unbound", "Unbound",
+        "Tears off his helm: the forge lights the whole room, every blow heats his armor twice as fast, and each vent "
+        "is bigger and floods more of the floor.",
         startup=60, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="grunt", summon_count=2, self_buff=overheat_buff, **TELEGRAPH)
+        self_buff=unbound_buff, **TELEGRAPH)
+    look("unbound", "roar", "fire")
     # Forge Anvils (docs/design/boss-uniques.md): burning ground opens on each fighter and across the room and stays.
     anvil_shot = projectile(d + "forge_anvil_projectile.tres", speed=0, lifetime=420, radius=70, spawn_distance=0,
                             max_hits=20, hit_interval=30, rain_count=3, rain_radius=350)
@@ -258,6 +262,19 @@ def forgelord():
                   startup=72, active=8, recovery=14, damage=76, hitstun=44, blockstun=18, poise="super", hitstop=18,
                   area_radius=190, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
                   hit_status=STATUS("burning"), next_action=lava, **TELEGRAPH)
+    flood_shot = projectile(d + "lava_flood_projectile.tres", speed=0, lifetime=1500, radius=80, spawn_distance=0,
+                            max_hits=50, hit_interval=30, rain_count=5, rain_radius=420)
+    flood = action(d + "lava_flood.tres", "lava_flood", "Lava Flood",
+                   "The floor gives way: lava floods up under each of you and across the room, and stays a long time.",
+                   startup=30, active=4, recovery=60, damage=16, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                   is_special=True, mana_cost=0, projectile=flood_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+    big_vent = action(d + "unbound_vent.tres", "unbound_vent", "Unbound Vent",
+                      "Nothing holds the heat in any more: a ring of fire far wider than before, and the floor floods with lava.",
+                      startup=78, active=8, recovery=14, damage=88, hitstun=44, blockstun=18, poise="super", hitstop=18,
+                      area_radius=260, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
+                      hit_status=STATUS("burning"), next_action=flood, **TELEGRAPH)
+    look("unbound_vent", "slam", "fire", area_shape="flames")
+    look("lava_flood", "roar", "fire", projectile_shape="flames")
     look("molten_vent", "slam", "fire", area_shape="flames")
     look("lava_tiles", "roar", "fire", projectile_shape="flames")
     profile = ai(d + "ai.tres", spacing=64, light_weight=25, medium_weight=30, heavy_weight=20,
@@ -268,7 +285,7 @@ def forgelord():
         "chest": armor("forgelord_plate", "Molten Plate", 2, 16, 20),
         "pants": armor("forgelord_greaves", "Slag Greaves", 3, 9, 10),
     }
-    phases = [phase(d + "phase_1.tres", 66, imps), phase(d + "phase_2.tres", 30, overheat)]
+    phases = [phase(d + "phase_1.tres", 66, imps), phase(d + "phase_2.tres", 30, unbound)]
     unit("demon_forgelord", "Azrakul the Forgelord",
          "The demon who keeps the forge: black plate cracked with molten fire, and a hammer that glows. Every blow "
          "is slow and heavy, and his fire sticks. His imps burn too.",
@@ -276,7 +293,7 @@ def forgelord():
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
          gear=gear, weapon=hammer, specials=[slam, wave, imps, anvils], ai=profile, phases=phases,
-         heat_max=100, heat_per_hit=20, heat_vent=vent)
+         heat_max=100, heat_per_hit=20, heat_vent=vent, unbound_phase=2, unbound_heat_percent=200, unbound_vent=big_vent)
     look("forgelord_light", "maul_shove", "blunt")
     look("forgelord_medium", "maul_sweep", "blunt")
     look("forgelord_heavy", "maul_smash", "fire")
@@ -714,6 +731,15 @@ def ash_witch():
                      startup=70, active=6, recovery=46, no_hitbox=True, is_special=True, mana_cost=0,
                      summon_unit="ash_double", summon_count=3, **TELEGRAPH)
     look("ash_doubles", "roar", "fire")
+    # The blink (docs/design/boss-uniques.md): come close and she is gone, 380 px away; a double and a cloud of
+    # burning ash stand where she was. From 66% she leaves two doubles; at 33% the Veil of Ash darkens the room.
+    cloud_shot = projectile(d + "ash_cloud_projectile.tres", speed=0, lifetime=240, radius=70, spawn_distance=0,
+                            max_hits=8, hit_interval=30)
+    cloud = action(d + "ash_cloud.tres", "ash_cloud", "Ash Cloud",
+                   "Where she vanished the ash still hangs, and burns whoever stands in it.",
+                   startup=1, active=1, recovery=1, damage=12, hitstun=10, blockstun=6, poise="light", hitstop=6,
+                   is_special=True, mana_cost=0, projectile=cloud_shot, hit_status=STATUS("burning"))
+    look("ash_cloud", "roar", "fire", projectile_shape="flames")
     profile = ai(d + "ai.tres", spacing=120, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
     phases = [phase(d + "phase_0.tres", 100, doubles), phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 33, last)]
@@ -722,7 +748,9 @@ def ash_witch():
            "ash-fire, and her imps burn.",
            d, {"helm": ("vexara_helm", "Ashen Crown", 0, 8, 7), "gloves": ("vexara_gauntlets", "Cinder Gloves", 1, 5, 4),
                "chest": ("vexara_plate", "Ashen Robes", 2, 14, 16), "pants": ("vexara_greaves", "Ash Greaves", 3, 8, 8)},
-           w, [ash, ring, call, ashfall, doubles], profile, phases, 700, 78, 150)
+           w, [ash, ring, call, ashfall, doubles], profile, phases, 700, 78, 150,
+           extra=dict(blink_range_px=130, blink_seconds=7, blink_distance_px=380, blink_cloud=cloud,
+                      blink_double="ash_double", blink_doubles=1, blink_late_phase=2, veil_phase=3))
     look("vexara_light", "halberd_thrust", "slash")
     look("vexara_medium", "halberd_sweep", "slash")
     look("vexara_heavy", "hammer_crush", "fire")
@@ -756,7 +784,27 @@ def pit_warden():
     verdict = action(d + "executioners_verdict.tres", "executioners_verdict", "Executioner's Verdict",
                      "Names one of you: three seconds later an axe falls where you stood, in a wide ring. Move.",
                      startup=60, active=4, recovery=60, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
-                     is_special=True, mana_cost=0, projectile=verdict_shot, **TELEGRAPH)
+                     is_special=True, mana_cost=0, projectile=verdict_shot, max_boss_phase=1, **TELEGRAPH)
+    # The last phase (docs/design/boss-uniques.md): two chains, one after the other, and a verdict on everyone.
+    lash_again = action(d + "twin_chains_second.tres", "twin_chains_second", "Second Chain",
+                        "The second chain follows the first down the same long line.",
+                        startup=30, active=14, recovery=58, damage=64, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                        reach=250, half_width=52, push_distance=-170, push_frames=8, is_special=True, mana_cost=0,
+                        hit_status=STATUS("burning"), min_boss_phase=2, **TELEGRAPH)
+    twin = action(d + "twin_chains.tres", "twin_chains", "Twin Chains",
+                  "Cracks one burning chain down a long line, then the other: dodge the first and the second is already coming.",
+                  startup=56, active=14, recovery=26, damage=64, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
+                  reach=250, half_width=52, push_distance=-170, push_frames=8, is_special=True, mana_cost=0,
+                  hit_status=STATUS("burning"), next_action=lash_again, min_boss_phase=2, **TELEGRAPH)
+    all_shot = projectile(d + "verdict_all_projectile.tres", speed=0, lifetime=180, radius=30, spawn_distance=0,
+                          burst_radius=150, rain_count=4, rain_radius=300)
+    verdict_all = action(d + "verdict_for_all.tres", "verdict_for_all", "Verdict for All",
+                         "Names every one of you: three seconds later an axe falls where each stood, in a wide ring. Move, and not into each other.",
+                         startup=60, active=4, recovery=60, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
+                         is_special=True, mana_cost=0, projectile=all_shot, min_boss_phase=2, **TELEGRAPH)
+    look("twin_chains", "spear_lunge", "fire")
+    look("twin_chains_second", "spear_lunge", "fire")
+    look("verdict_for_all", "roar", "fire", projectile_shape="flames")
     profile = ai(d + "ai.tres", spacing=64, light_weight=25, medium_weight=30, heavy_weight=20,
                  special_weight=30, attack_cooldown_min=70, attack_cooldown_max=130)
     phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_2.tres", 30, last)]
@@ -765,7 +813,9 @@ def pit_warden():
            "far, and what it touches burns.",
            d, {"helm": ("malphas_helm", "Warden's Visor", 0, 9, 8), "gloves": ("malphas_gauntlets", "Chained Gauntlets", 1, 6, 5),
                "chest": ("malphas_plate", "Crimson Plate", 2, 16, 20), "pants": ("malphas_greaves", "Warden's Greaves", 3, 9, 10)},
-           w, [lash, slam, call, verdict], profile, phases, 900, 72, 170)
+           w, [lash, slam, call, verdict, twin, verdict_all], profile, phases, 900, 72, 170,
+           extra=dict(ring_phase=1, ring_start_px=520, ring_end_px=250, ring_seconds=45, ring_damage=30,
+                      ring_status=STATUS("burning")))
     look("malphas_light", "axe_cleave", "slash")
     look("malphas_medium", "axe_cleave", "slash")
     look("malphas_heavy", "hammer_crush", "slash")

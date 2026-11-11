@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_script")
-id = &"overheated"
-display_name = "Overheated"
-duration = 3600
+id = &"unbound"
+display_name = "Unbound"
+duration = 36000
 move_speed_percent = 120
 action_speed_percent = 125

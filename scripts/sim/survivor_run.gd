@@ -286,6 +286,8 @@ func _call_summons() -> void:
 			if called >= config.max_summons:
 				break
 			var at := _around(boss.pos / CombatSim.UNITS_PER_PX, 180, 60)
+			if e.has("at"):
+				at = e.at + Vector2i(k * 48, 0)
 			var slot := _spawn(StringName(e.unit), &"", at)
 			recipes[slot]["summoned_by"] = e.fighter
 			called += 1

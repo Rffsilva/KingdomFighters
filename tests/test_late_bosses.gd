@@ -139,7 +139,8 @@ func _test_the_ai_uses_every_move() -> void:
 				if e.type == "summon":
 					for k in e.count:
 						sim.add_fighter(DungeonRunner.soldier_stats(boss.stats.race, e.unit, 5), Vector2i(500, -200 + 200 * k), 4)
-			if t % 8 == 0 and boss.status != FighterState.Status.KO:
+			# The first phase's own moves get their time before the Health starts to fall.
+			if t % 8 == 0 and t >= 2400 and boss.status != FighterState.Status.KO:
 				boss.health_milli = maxi(1000, boss.health_milli - boss.max_health() * 3)
 		for a in unit.specials:
 			_check(used.has(a.id), "%s uses %s" % [id, a.id])

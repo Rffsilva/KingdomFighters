@@ -180,6 +180,12 @@ var boss_ramp := 0
 var plague_ticks := 0
 var frenzy_at := Vector2i.ZERO
 var frenzy_on := false
+## Blink (UnitData.blink_seconds): the frames before the boss may blink again. The closing ring (UnitData.ring_phase):
+## whether it burns, where its centre is and how long it has closed.
+var blink_ticks := 0
+var ring_on := false
+var ring_center := Vector2i.ZERO
+var ring_ticks := 0
 ## Raised once already by a boss's Raise the Fallen (ActionData.raise_fallen): it stays down the next time.
 var raised := false
 ## Skyfall (Aurelion's unique): ticks left of the dive a Dodge armed, and of the rest after a dive.
