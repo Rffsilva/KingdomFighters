@@ -556,6 +556,25 @@ def gorthak_harness():
     m += cape(BANNER, top=SHOULDER_Z, bottom=8.0, spread=1.1, rows=6, cols=8, back=1.1, seed=5)
     m += cape(BANNER_DARK, top=SHOULDER_Z - 4.0, bottom=14.0, spread=0.8, rows=5, cols=6, back=0.9, seed=3).move(0, -1.2, 0)
     m += glowing(sphere((0, -13.4, 40.0), (3.0, 0.7, 3.4), 5, 3, FURNACE))
+    # War standards (art review 2026-11-11, on the gods' wide canvas): two tall poles rise from his back, a red
+    # banner and a beast skull on each, and a rack of spears between them.
+    for side in (-1, 1):
+        foot = (side * 9.0, -11.0, SHOULDER_Z - 8.0)
+        top = (side * 34.0, -13.0, SHOULDER_Z + 46.0)
+        m += tube([foot, top], [1.6, 1.3], 5, SOOT)
+        m += sphere((top[0], top[1], top[2] + 3.0), (4.6, 4.0, 4.4), 6, 3, FANG)
+        m += bone_horn((top[0] + side * 3.0, top[1], top[2] + 4.0), (top[0] + side * 11.0, top[1], top[2] + 10.0), 1.8, FANG, bend=(side * 1.5, 0.0, -2.0))
+        m += bone_horn((top[0] - side * 3.0, top[1], top[2] + 4.0), (top[0] - side * 9.0, top[1], top[2] + 10.0), 1.8, FANG, bend=(-side * 1.5, 0.0, -2.0))
+        # The banner hangs out from the pole, torn at its foot.
+        for k in range(4):
+            z0 = top[2] - 3.0 - k * 7.0
+            x0 = foot[0] + (top[0] - foot[0]) * ((z0 - foot[2]) / (top[2] - foot[2]))
+            m += box((x0 + side * 7.5, -13.6, z0 - 3.0), (14.0 - k * 1.6, 0.9, 6.6), BANNER if k % 2 == 0 else BANNER_DARK)
+        m += glowing(sphere((foot[0] + (top[0] - foot[0]) * 0.72 + side * 7.5, -14.3, top[2] - 13.0), (2.4, 0.5, 2.4), 5, 3, FURNACE))
+    for k in range(5):
+        x = -12.0 + k * 6.0
+        m += tube([(x, -12.0, SHOULDER_Z - 4.0), (x * 1.5, -13.0, SHOULDER_Z + 26.0 + (k % 2) * 6.0)], [0.8, 0.7], 4, WAR_IRON_MID)
+        m += cone((x * 1.5, -13.0, SHOULDER_Z + 26.0 + (k % 2) * 6.0), (x * 1.56, -13.0, SHOULDER_Z + 33.0 + (k % 2) * 6.0), 1.6, 4, RED_IRON_LIGHT)
     return m
 
 

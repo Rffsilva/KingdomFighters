@@ -1695,7 +1695,26 @@ func _hold_for(f: FighterState) -> Dictionary:
 		return rig.rest_holds.get(&"lowered", {})
 	if _guarding(f):
 		return _guard_hold(weapon)
-	return _rest_hold(weapon) if _carrying(f) else {}
+	if not _carrying(f):
+		return {}
+	# A boss carries its weapon its own way while it waits (its stance's hold, data/boss_builds.json).
+	var own := _boss_hold(f.stats.unit)
+	return own if not own.is_empty() and f.status == FighterState.Status.FREE else _rest_hold(weapon)
+
+
+## A boss's own rest hold from its stance, in the shape of a `SpriteRig.rest_holds` entry; {} without one.
+static var _boss_holds := {}
+static func _boss_hold(unit: UnitData) -> Dictionary:
+	var named := String(boss_build(unit).get("stance", ""))
+	if named == "":
+		return {}
+	if not _boss_holds.has(named):
+		var raw: Dictionary = boss_stance(unit).get("hold", {})
+		var hold := {}
+		for key in raw:
+			hold[key] = _vec3(raw[key]) if raw[key] is Array else raw[key]
+		_boss_holds[named] = hold
+	return _boss_holds[named]
 
 
 ## True when the weapon is carried as a plain shaft (not a shield, a book, a
