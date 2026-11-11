@@ -41,3 +41,8 @@ A god of a second race (`MorwenFight`) extends `GodFight` and fills the four hoo
 - A phase at **100%** runs a move at the start of the fight: a test that fires another move must set `boss.boss_phase` past the phases first. Test fighters need `refill_on_ko = false`, and a big `max_health` regenerates faster than a small hazard hits, so count `hazard` / `hit` events instead of Health.
 - `action()` in `gen_goblin_bosses.py` writes a plain string unless the key is converted (`summon_unit`, `beam_unit` are); a new StringName field must be added there. `unit()` takes refs through `pop` (`heat_vent`, `banner_buff`).
 - No Godot in a fresh cloud box: `curl` the 4.7.1 zip from GitHub releases (as `.github/workflows/deploy-server.yml` does) into `~/godotbin` and link it to `/usr/local/bin/godot`, then `godot --headless --path . --import`.
+
+
+## Its build (2026-11-10)
+
+Every boss and god has an entry in `data/boss_builds.json` (width, height, hunch in px), read by `CharacterPainter.boss_build`: wide, squat, tall or thin, so bosses differ in outline and not only in hat and color. `tests/test_boss_models.gd` fails for a boss without one, or when two bosses of a race share a width and height. View only: hitboxes do not change.

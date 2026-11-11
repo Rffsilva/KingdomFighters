@@ -764,6 +764,11 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if unit != null and unit.category == UnitData.Category.SOLDIER and unit.rank > 0:
 		squash.x *= rig.rank_width[mini(unit.rank, rig.rank_width.size() - 1)]
 
+	# A boss's own build (data/boss_builds.json): wide, squat, tall or thin.
+	var own := boss_build(unit)
+	if not own.is_empty() and f.status != FighterState.Status.KO:
+		squash *= Vector2(own.get("width", 1.0), own.get("height", 1.0))
+
 	# Body moves: a lean of their own, a crouch through SF and AF, a hop.
 	var crouch := 0.0
 	var lift := 0.0
@@ -798,6 +803,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if boss and f.status == FighterState.Status.FREE and walk_ticks == 0:
 		# Weight shifting from foot to foot while it waits.
 		lean_px += Vector2(sin(float(tick) * rig.breathe_speed * rig.boss_breathe_speed_mult * 0.5) * rig.boss_sway, 0.0)
+	if not own.is_empty() and f.status != FighterState.Status.KO:
+		lean_px += along * float(own.get("hunch", 0.0))
 	var side_px := Vector2.ZERO
 	if race_look and f.status != FighterState.Status.KO:
 		# The race's posture, and a skitter across the stride while it walks.
@@ -1388,6 +1395,24 @@ func look_tints(look: Appearance) -> Dictionary:
 			tone = look.custom_color(layer[2])
 		out[layer[0]] = Color(tone.r / rig.skin_key, tone.g / rig.skin_key, tone.b / rig.skin_key, 1.0)
 	return out
+
+
+## The builds of the bosses (data/boss_builds.json), by unit id: width, height, hunch.
+const BOSS_BUILDS_PATH := "res://data/boss_builds.json"
+static var _boss_builds := {}
+static var _boss_builds_read := false
+
+
+static func boss_build(unit: UnitData) -> Dictionary:
+	if unit == null:
+		return {}
+	if not _boss_builds_read:
+		_boss_builds_read = true
+		var text := FileAccess.get_file_as_string(BOSS_BUILDS_PATH)
+		var parsed = JSON.parse_string(text) if text != "" else null
+		if parsed is Dictionary:
+			_boss_builds = parsed.get("builds", {})
+	return _boss_builds.get(String(unit.id), {})
 
 
 ## A unit with a body of its own (a boss: art/human/<unit id>/, tools/lowpoly/troll_boss_bodies.py) draws that
