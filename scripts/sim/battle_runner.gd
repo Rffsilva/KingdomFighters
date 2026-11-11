@@ -134,23 +134,25 @@ static func sim_config(base: SimConfig, battle: BattleConfig) -> SimConfig:
 	return c
 
 
-## The army dealt into battalions (arrays of kinds) for `lane_count` lanes, the leader's first: as many battalions as
-## the army fills, every kind dealt round the battalions in turn so each gets its Elite and its share of the rest.
+## The army dealt into battalions (arrays of kinds), the leader's first: the leader's battalion is filled to
+## `battalion_size` before the next one gets a soldier, then the garrison's lanes in turn; inside that every kind is
+## dealt round the battalions in turn so each gets its Elite and its share of the rest.
 static func battalions(army: Dictionary, battle: BattleConfig) -> Array:
 	var total := 0
 	for kind in BattleConfig.KINDS:
 		total += maxi(int(army.get(str(kind), 0)), 0)
+	total = mini(total, battle.army_cap())
 	var count := mini((total + battle.battalion_size - 1) / maxi(battle.battalion_size, 1), battle.max_battalions)
 	var out := []
+	var room: Array[int] = []
 	for b in count:
 		out.append([] as Array[StringName])
+		room.append(mini(battle.battalion_size, total - b * battle.battalion_size))
 	var at := 0
 	for kind in BattleConfig.KINDS:
 		for k in maxi(int(army.get(str(kind), 0)), 0):
-			if count == 0:
-				return out
 			var tries := 0
-			while out[at % count].size() >= battle.battalion_size and tries < count:
+			while tries < count and out[at % count].size() >= room[at % count]:
 				at += 1
 				tries += 1
 			if tries >= count:
