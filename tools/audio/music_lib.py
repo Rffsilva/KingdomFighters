@@ -246,7 +246,7 @@ def bass_line(chords, rhythm, octave=2):
 def drum_bars(bars):
     """Drum bars: 16 characters each, k kick, K hard kick, s snare, g ghost
     snare, x clap, h hat, e quiet hat, o open hat, t / T / u toms, c crash,
-    C crash and kick together, r ride, d taiko, m rim, a anvil, '.' nothing."""
+    C crash and kick together, r ride, d taiko, m rim, a handpan (an anvil until 2026-11-11), f frame drum, j shaker, '.' nothing."""
     out = []
     for b, text in enumerate(bars):
         assert len(text) == STEPS, text
@@ -459,8 +459,13 @@ class Track:
 
 DRUM_LOW_HZ = 90
 DRUM_PAN = {"k": 0.0, "K": 0.0, "s": 0.02, "x": 0.05, "h": 0.35, "o": 0.4, "t": -0.35, "T": -0.1,
-            "u": 0.35, "c": -0.25, "r": 0.3, "d": 0.0, "m": -0.2, "a": 0.1}
-DRUM_SEND = {"s": 2.4, "x": 2.4, "t": 2.0, "T": 2.0, "u": 2.0, "c": 0.6, "d": 1.6, "a": 1.4, "m": 1.4}
+            "u": 0.35, "c": -0.25, "r": 0.3, "d": 0.0, "m": -0.2, "a": 0.1, "f": -0.15, "j": 0.3}
+## Every track's drums against its own drum_gain (2026-11-11, Ricardo: "there is not enough drums and
+## percussion elements"): one lift for all of them.
+DRUM_LIFT = 1.35
+## The handpan rings where the anvil clanked: its level against a track's drum_gain.
+HANDPAN_GAIN = 0.5
+DRUM_SEND = {"f": 1.2, "j": 0.6, "s": 2.4, "x": 2.4, "t": 2.0, "T": 2.0, "u": 2.0, "c": 0.6, "d": 1.6, "a": 1.4, "m": 1.4}
 
 
 def _loop_fold(buf, n, tail):
@@ -527,13 +532,24 @@ def render(track):
         for start, length, kind, vel in track.drums:
             by_kind.setdefault(kind, []).append((start, length, 1.0, vel))
         for kind, events in by_kind.items():
+            if kind == "a":
+                # The handpan (once an anvil) is in the track's key: its tonic on the beat, the fifth off it.
+                tonic = note(KEYS.get(track.name.replace(STEM_SUFFIX, ""), ("D", ""))[0] + "3")
+                tonic *= 2.0 if tonic < 150 else 1.0
+                tuned = [(st, ln, tonic * (1.0 if st % 4 == 0 else 1.5), v) for st, ln, _, v in events]
+                mono = _lay(tuned, lambda f, d, v: s32.handpan(f, 0.5, v), n, tail, step_s) * track.drum_gain * HANDPAN_GAIN
+                gl, gr = s32.pan_gains(DRUM_PAN["a"])
+                left += mono * gl * 1.414
+                right += mono * gr * 1.414
+                send += mono * track.drum_send * DRUM_SEND["a"]
+                continue
             sample = s32.drum_sample(kind)
             if track.drum_low < 1.0:
                 # A blend with the hit high-passed twice (causal, so the hit
                 # still starts from silence: no step at its first sample).
                 high = s32.hp(s32.hp(sample, DRUM_LOW_HZ), DRUM_LOW_HZ)
                 sample = track.drum_low * sample + (1.0 - track.drum_low) * high
-            mono = _lay(events, lambda f, d, v, smp=sample: smp * v, n, tail, step_s) * track.drum_gain
+            mono = _lay(events, lambda f, d, v, smp=sample: smp * v, n, tail, step_s) * track.drum_gain * DRUM_LIFT
             gl, gr = s32.pan_gains(DRUM_PAN.get(kind, 0.0))
             left += mono * gl * 1.414
             right += mono * gr * 1.414
@@ -2493,7 +2509,7 @@ SKY_CHORDS = ["Am", "G", "Am", "Em"]
 def _sky_channels(p, chords):
     """Aurelion's parts: the god channels and the one bright color, a golden bell."""
     ch = _god_channels(p, chords, "Am")
-    ch.append(Channel(p.get("bell", []), s32.bell, 0.22, 0.2, 0.60))
+    ch.append(Channel(p.get("bell", []), s32.handpan, 0.30, 0.2, 0.60))
     ch.append(Channel(p.get("organ", []), s32.organ, 0.28, -0.1, 0.55))
     ch.append(Channel(p.get("ostinato", []), s32.pizz, 0.40, -0.2, 0.25))
     return ch
@@ -2850,7 +2866,51 @@ def _woven(tracks):
     return {name: weave(t) for name, t in tracks.items()}
 
 
-TRACKS = _fights(_woven(_signed(_build())))
+## Hand percussion under every track (2026-11-11, Ricardo: "there is not enough drums and percussion
+## elements"): a frame drum and a seed shaker in every bar, half as loud in the bars where the track's
+## own drums rest so its quiet sections stay quiet. PERC_GAIN is their level against a track's own hits.
+## They play **only on the track's own pulse** (Ricardo, the same day: "some drums feel a bit off
+## beat"; the first pattern was one syncopated figure laid over 74 different grooves, and it read a bar
+## of 12 as a 6/8 where some are waltzes): the frame drum on the beats, the first one strongest, and the
+## shaker straight between them. A bar of 12 is counted the way the track's own notes fall (beat_steps()).
+PERC_GAIN = 0.55
+PERC_BEAT, PERC_FIRST, PERC_SHAKER = 0.6, 1.0, 0.7
+
+
+def beat_steps(track):
+    """The steps a beat is long: 4 in a bar of 16; in a bar of 12, 4 (a waltz, three beats) or 6 (a
+    6/8, two), by where the track's own notes and drums start more often."""
+    if track.steps != 12:
+        return 4
+    starts = [e[0] % 12 for ch in track.channels for e in ch.events] + [e[0] % 12 for e in track.drums]
+    waltz = sum(1 for s_ in starts if s_ in (4, 8))
+    compound = sum(1 for s_ in starts if s_ in (3, 6, 9))
+    return 4 if waltz > compound else 6
+
+
+def percuss(track):
+    beat = beat_steps(track)
+    busy = {st // track.steps for st, _, _, _ in track.drums}
+    # With no drum of its own a track has no drum level: give it one.
+    if not track.drums:
+        track.drum_gain = track.drum_gain or 0.4
+    out = []
+    for bar in range(track.bars):
+        level = PERC_GAIN * (1.0 if bar in busy else 0.5)
+        for step in range(0, track.steps, beat):
+            out.append((bar * track.steps + step, 1, "f", (PERC_FIRST if step == 0 else PERC_BEAT) * level))
+            out.append((bar * track.steps + step + beat // 2, 1, "j", PERC_SHAKER * level))
+    track.drums = list(track.drums) + out
+    return track
+
+
+def _percussed(tracks):
+    for t in tracks.values():
+        percuss(t)
+    return tracks
+
+
+TRACKS = _percussed(_fights(_woven(_signed(_build()))))
 
 
 ## Adaptive music (2026-11-10, pipeline review): an area's track plays calm, and its **fight stem**

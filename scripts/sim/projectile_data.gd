@@ -78,4 +78,15 @@ func hits_everyone() -> bool:
 ## along the user's facing turned `rain_lane_turn` eighths of a turn (0 px: no lane). Vyrathax's lanes of fire.
 @export var rain_lane_px := 0
 @export var rain_lane_turn := 0
+## A wall: the lane stands where the projectile spawns (in front of the user) instead of on a fighter, with
+## `rain_gaps` openings of `rain_gap_width` missing drops each, placed by the sim's dice. Mogrash's Avalanche.
+@export var rain_lane_wall := false
+@export var rain_gaps := 0
+@export var rain_gap_width := 1
+## It rolls along the floor: a room's wall stops it, and where it ends it leaves its rubble (rubble_px) without
+## bursting.
+@export var rolls := false
 @export var rain_radius := 0
+## A mark that follows: a drop that falls on a fighter stays on it until this many frames before it lands, then
+## holds still (0: it lies where it fell from the start). Malphas's Executioner's Verdict.
+@export var rain_follow_ticks := 0

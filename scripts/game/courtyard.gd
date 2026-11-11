@@ -118,6 +118,9 @@ var world_gate: WorldGate
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels wait (mouse and touch).
 var trainer_button: Button
+## A loot summary showed a piece better than the worn one: the tip is told
+## once the summary closes.
+var _better_tip_due := false
 ## The Combat options card, asked once after the first run (CombatAskCard).
 var ask_card: CombatAskCard
 ## Tests turn this on to see the card on a headless run.
@@ -539,10 +542,12 @@ func use_spot(id: StringName) -> void:
 			var why := arena_blocked()
 			if why != "":
 				_say(why)
+			elif not _loadout_checked and LoadoutCheck.fixable(character, _better_gear()):
+				# Only when the game can put something right by itself: the card
+				# was built with the first hour but nothing opened it until 2026-11-11.
+				_show_loadout_card()
 			else:
-				get_tree().paused = false
-				arrive_at = &"arena"
-				get_tree().change_scene_to_file(SURVIVORS)
+				_enter_survive()
 		&"duel_pit":
 			var why := arena_blocked()
 			if why != "":
@@ -669,11 +674,27 @@ func _show_loadout_card() -> void:
 	_card_kind = &"loadout"
 	_pause_for_card()
 	var lines: Array[String] = []
-	for line in LoadoutCheck.report(character):
+	var better := _better_gear()
+	for line in LoadoutCheck.report(character, better):
 		lines.append("%s: %s" % [line.label, line.text])
-	var can_fix := LoadoutCheck.fixable(character)
+	var can_fix := LoadoutCheck.fixable(character, better)
 	tour_card.open("Before you go", "Check your loadout", "\n".join(lines),
 		"Fix it and go" if can_fix else "Go anyway", "Go anyway" if can_fix else "Stay and fix it")
+
+
+## How many slots a better piece from the Armory would fill (GearBest's rule).
+func _better_gear() -> int:
+	if character == null:
+		return 0
+	return chest.better_waiting(roster, CharactersScreen.courtyard_slot)
+
+
+## Wears the better gear from the Armory (the loadout check's fix). Returns
+## how many slots changed.
+func _wear_better() -> int:
+	if character == null:
+		return 0
+	return chest.equip_best_for(roster, CharactersScreen.courtyard_slot)
 
 
 ## Why the stop `id` shows a closed sign now ("" when it is open): the stops
@@ -765,7 +786,7 @@ func tour_card_text(stop: TourStop) -> String:
 ## finished and the next one is asked for, the last card ends the tour.
 func _on_tour_card() -> void:
 	if _card_kind == &"loadout":
-		if LoadoutCheck.fix(character) > 0:
+		if LoadoutCheck.fix(character) + _wear_better() > 0:
 			roster.save()
 		_loadout_checked = true
 		_resume_after_card()
@@ -786,7 +807,7 @@ func _on_tour_card() -> void:
 		tour_active = false
 		_card_kind = &"finish"
 		_pause_for_card()
-		tour_card.open("Kingdom tour  ·  done", KingdomTour.FINISH_TITLE, KingdomTour.FINISH, KingdomTour.FINISH_GO)
+		tour_card.open("Kingdom tour  ·  done", KingdomTour.FINISH_TITLE, KingdomTour.FINISH + tour_closed_note(), KingdomTour.FINISH_GO)
 		return
 	_resume_after_card()
 	_say(TOUR.stops[tour_index].instruction)
@@ -797,7 +818,7 @@ func _on_tour_skipped() -> void:
 	if _card_kind == &"loadout":
 		_resume_after_card()
 		# "Go anyway" starts the run; "Stay and fix it" (nothing to fix by itself) stays.
-		if LoadoutCheck.fixable(character):
+		if LoadoutCheck.fixable(character, _better_gear()):
 			_loadout_checked = true
 			_enter_survive()
 		return
@@ -812,6 +833,14 @@ func _resume_after_card() -> void:
 	bindings.poll()
 	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## A line for the tour's last card about the stops it walked past: the ones
+## that still show a CLOSED board to this character ("" when all are open).
+func tour_closed_note() -> String:
+	if StopReveal.closed_ids(character).is_empty():
+		return ""
+	return "\n\nSome places still show a CLOSED board. They open by themselves as you play: walk up to one and it tells you what it waits for."
 
 
 ## The spot (or the pen) the tour sends the player to now.
@@ -848,6 +877,8 @@ func _open_gate() -> void:
 	touch.visible = false
 	var reason := descent_blocked()
 	gate.sheet = character
+	gate.better_gear = _better_gear()
+	gate.wear_better = _wear_better
 	gate.open(staging_party(), reason == "", reason, joinable_runs())
 
 
@@ -986,6 +1017,8 @@ func _show_next_loot() -> void:
 		var sting: StringName = ChestReveal.sting_for(entry.loot)
 		get_tree().create_timer(0.35, true).timeout.connect(func(): SoundPlayer.sfx(sting))
 	loot_summary.show_loot(entry.loot, entry.result, entry.xp, entry.levels, entry.note, entry.get("lesson", ""), character)
+	if _better_gear() > 0:
+		_better_tip_due = true
 
 
 func _on_loot_summary_closed() -> void:
@@ -996,6 +1029,12 @@ func _on_loot_summary_closed() -> void:
 	bindings.poll()
 	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
+	if _better_tip_due:
+		_better_tip_due = false
+		var tip := Tips.take(&"better_piece")
+		if tip != "":
+			_say(tip)
+			message_ticks = MESSAGE_TICKS * 2
 	_ask_combat_options(true)
 
 

@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"mogrash_avalanche": &"blunt",
 &"take_flight": &"fire",
 &"dragonstorm_rising": &"fire",
 &"fire_cross": &"fire",
@@ -257,7 +258,6 @@ elements = {
 &"boulder_throw": &"blunt",
 &"ground_pound": &"blunt",
 &"call_of_the_deep": &"blunt",
-&"cave_in": &"blunt",
 &"forgelord_light": &"blunt",
 &"forgelord_medium": &"blunt",
 &"forgelord_heavy": &"fire",
@@ -759,6 +759,7 @@ elements = {
 &"toll_skill": &"blunt"
 }
 projectile_shapes = {
+&"mogrash_avalanche": &"boulder",
 &"take_flight": &"flames",
 &"dragonstorm_rising": &"flames",
 &"fire_cross": &"flames",

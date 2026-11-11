@@ -118,6 +118,13 @@ Measured per voice, the held voices (the drone, the dark choir's chords, the org
 
 After: the courtyard has 22% of its energy under 150 Hz (39% before) and 1.0% over 2 kHz (0.12%); the crypt 38% (58%) and 1.0% (0.19%). If a track is still muffled, lower `BED`; if the music turns thin or bright, raise `BED` or lower `PRESENCE_LIFT`, then `python3 tools/gen_audio.py --music` and `--theme`. Listening file: project files `sound-review/mix/before-then-after.mp3`.
 
+## Handpan and hand percussion (2026-11-11, Ricardo: "Last four songs have the cow bells again. Also there is not enough drums and percussion elements. Substitute the cowbells for handpan sounds"; numbers Proposed until he has listened)
+
+- **The cow bell was the anvil.** The drum bars' `a` hit (Skrabba's coins, the Ember Forge's anvils, and every other track that used it) was `synth32.anvil`: partials at 2.31, 4.1 and 6.7 times its note, out of tune, the same fault as the bone xylophone. It is now a **handpan** (`synth32.handpan`: the note, its octave and the fifth above that, in tune, a soft finger thump, no clang), **tuned to the track's key** when the track is mixed (the tonic on the beat, the fifth off it; `music_lib.render`, level `HANDPAN_GAIN`). Aurelion's golden bell is a handpan too. Nothing in the music plays `anvil` or `bell` any more.
+- **More drums.** Every track's drums are lifted in one place (`DRUM_LIFT`), and every track has a **frame drum and a seed shaker** in every bar (`percuss()`, `PERC`, `PERC_GAIN`; drum kinds `f` and `j`), half as loud where the track's own drums rest. They play **only on the track's own pulse** (Ricardo, the same day: "some drums feel a bit off beat"): the frame drum on the beats, the first strongest, the shaker straight between them, no syncopation and no fills; a bar of 12 is counted as a waltz or a 6/8 by where the track's own notes fall (`beat_steps()`). The fight stems are unchanged in what they play.
+
+Too much percussion: lower `PERC_GAIN` or `DRUM_LIFT`. Handpan too loud or too long: `HANDPAN_GAIN`, or the decay times in `synth32.handpan`. Listening file: project files `sound-review/mix/handpan-and-drums.mp3`.
+
 ## Each land's own sound (built 2026-11-10, the pipeline review; Ricardo: "hit them all")
 
 **A signature instrument per land.** The review found 53 of the 74 tracks led by the same `marcato` strings. Now the marcato and the cello are the **Kingdom's** voice (title, courtyard, battle, training, Survive, the shared boss track), and each land has an instrument no other land plays, in its area track, its dungeon's track and the themes of all its bosses and its god (68 tracks):

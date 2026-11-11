@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ProjectileData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/projectile_data.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+speed = 190
+lifetime = 220
+radius = 30
+spawn_distance = 90
+pierce = true
+max_hits = 8
+rolls = true
+rain_count = 14
+rain_lane_px = 62
+rain_lane_turn = 2
+rain_lane_wall = true
+rain_gaps = 2
+rain_gap_width = 2
+rubble_px = 56
+rubble_seconds = 25
+rubble_max = 10

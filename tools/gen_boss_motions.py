@@ -99,6 +99,7 @@ MAP = {
     "bog_spit": "boss_hurl", "mire_pound": "boss_pound", "swamp_call": "boss_call", "bog_flood": "boss_stomp",
     "ice_boulder": "boss_hurl", "frost_pound": "boss_pound", "glacier_call": "boss_call", "ice_spikes": "boss_stomp",
     "boulder_throw": "boss_hurl", "ground_pound": "boss_pound", "call_of_the_deep": "boss_call", "rockfall": "boss_stomp",
+    "mogrash_avalanche": "boss_pound",
     # The four yard bosses and the goddess had no weapon motions at all
     "fenwick_light": "boss_jab", "fenwick_medium": "boss_sweep", "fenwick_heavy": "boss_smash",
     "gutrot_light": "boss_jab", "gutrot_medium": "boss_sweep", "gutrot_heavy": "boss_smash",

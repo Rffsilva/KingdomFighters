@@ -7,12 +7,12 @@
 [ext_resource type="Resource" path="res://data/armor/bosses/nyssara_greaves.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/bosses/nyssara/nyssara_glaive.tres" id="6_r"]
 [ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="7_r"]
-[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="8_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_breath.tres" id="9_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/ice_shards.tres" id="10_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/winter_roar.tres" id="11_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_crystals.tres" id="12_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_beam.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_beam.tres" id="8_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_breath.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/ice_shards.tres" id="11_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/winter_roar.tres" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_crystals.tres" id="13_r"]
 [ext_resource type="Resource" path="res://data/bosses/nyssara/raise_crystals.tres" id="14_r"]
 [ext_resource type="Resource" path="res://data/bosses/nyssara/ai.tres" id="15_r"]
 [ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="16_r"]
@@ -47,12 +47,15 @@ floor_spread_px = 280
 floor_warn_seconds = 4
 floor_damage = 14
 floor_look = "frost"
+beam_phase = 4
+beam_seconds = 7
 helm = ExtResource("2_r")
 gloves = ExtResource("3_r")
 chest = ExtResource("4_r")
 pants = ExtResource("5_r")
 weapon = ExtResource("6_r")
 floor_status = ExtResource("7_r")
-specials = Array[ExtResource("8_r")]([ExtResource("9_r"), ExtResource("10_r"), ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r"), ExtResource("14_r")])
+beam_move = ExtResource("8_r")
+specials = Array[ExtResource("9_r")]([ExtResource("10_r"), ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r"), ExtResource("8_r"), ExtResource("14_r")])
 ai = ExtResource("15_r")
 phases = Array[ExtResource("16_r")]([ExtResource("17_r"), ExtResource("18_r"), ExtResource("19_r"), ExtResource("20_r")])

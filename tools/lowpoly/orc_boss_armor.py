@@ -51,6 +51,7 @@ RED_IRON_LIGHT = "#b04a38"
 FURNACE = "#ff5a1e"
 FURNACE_LIGHT = "#ffc060"
 FANG = "#efe4c8"
+MAW_RED = "#d81a2a"
 
 
 def belt(z0, z1, pad, color):
@@ -523,10 +524,8 @@ def gorthak_harness():
     cz, cy, rad = SHOULDER_Z + 40.0, -14.0, 37.0
     disc = [(rad * math.cos(2 * math.pi * k / 20), rad * math.sin(2 * math.pi * k / 20)) for k in range(20)]
     rim = [((rad + 3.4) * math.cos(2 * math.pi * k / 20), (rad + 3.4) * math.sin(2 * math.pi * k / 20)) for k in range(20)]
-    m += glowing(slab(rim, 1.0, FURNACE, axis="y", center=(0, cy - 0.8, cz)))
+    m += glowing(slab(rim, 1.0, MAW_RED, axis="y", center=(0, cy - 0.8, cz)))
     m += slab(disc, 1.6, SOOT, axis="y", center=(0, cy, cz))
-    m += glowing(slab([(-rad * 0.86, 0), (0, 3.6), (rad * 0.86, 0), (0, -3.6)], 0.8, FURNACE, axis="y", center=(0, cy + 1.2, cz)))
-    m += glowing(slab([(-rad * 0.5, 0), (0, 1.5), (rad * 0.5, 0), (0, -1.5)], 0.6, FURNACE_LIGHT, axis="y", center=(0, cy + 1.7, cz)))
     for k in range(7):
         x = -25.5 + k * 8.5
         reach = math.sqrt(max(rad * rad - x * x, 1.0)) * 0.86

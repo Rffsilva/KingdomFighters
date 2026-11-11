@@ -459,7 +459,7 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
 	return (_hit_damage_base_milli(f, a, melee) * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100 * BossRules.sacrifice_percent(f, a) / 100)
 
 
 ## A transformation's damage percent on its own moves, else 100.
@@ -1144,6 +1144,9 @@ func _resolve_hits() -> void:
 				"damage_milli": p.damage_milli, "serial": p.action_serial, "projectile": p})
 			if pierce and type != "parry":
 				volley = true
+				# A rolling boulder runs over a fighter once and rolls on.
+				if p.action.projectile.rolls:
+					p.ignored.append(j)
 				continue
 			p.hits_left -= 1
 			if p.hits_left <= 0 or type == "parry":
@@ -1378,6 +1381,8 @@ func _resolve_hits() -> void:
 			_push(t, r.facing, a)
 			t.stun_ticks = a.hitstun + attack_attribute(f, a, AttributeData.Effect.ADD_HITSTUN)
 		events.append(e)
+		if hostile(f, t) and t.health_milli > 0:
+			BossRules.molt_hit(self, r.target, t)
 		if a.mark_percent > 0 and t.health_milli > 0:
 			mark(t, a.mark_percent, a.mark_frames)
 			events.append({"type": "mark", "attacker": r.attacker, "target": r.target})
@@ -2774,6 +2779,8 @@ func _apply_self_effects() -> void:
 			apply_buff(f, f.action.self_buff)
 		if f.action.raise_fallen > 0:
 			BossRules.raise_fallen(self, i, f)
+		if f.action.sacrifice_raised_percent > 0:
+			BossRules.sacrifice(self, i, f)
 		if f.action.shatter_walls:
 			shatter_ice_walls(i, f.action.shatter_damage, f.action.shatter_radius)
 		if f.action.summon_count > 0:
@@ -2856,6 +2863,8 @@ func move_speed_of(f: FighterState) -> int:
 		speed = speed * f.status_effect.move_speed_percent / 100
 	if f.whiteout_ticks > 0:
 		speed = speed * 85 / 100
+	if f.molt_cracks > 0:
+		speed = speed * (100 + BossRules.molt_percent(f)) / 100
 	return speed * f.buff.move_speed_percent / 100 if f.buff else speed
 
 
@@ -2913,16 +2922,35 @@ func _rain(p: ProjectileState, f: FighterState) -> void:
 	for t in fighters:
 		if t != f and not t.lies_dead() and t.status != FighterState.Status.KO and hostile(f, t) and not t.stats.replica:
 			foes.append(t)
+	var origin := p.pos
+	var blank := StateUtil.read(p)
+	# A wall's openings: one in each equal stretch of the lane, where the dice put it.
+	var open: Array[int] = []
+	if data.rain_lane_wall and data.rain_gaps > 0:
+		var stretch := data.rain_count / data.rain_gaps
+		for g in data.rain_gaps:
+			var first := g * stretch + roll_range(0, maxi(0, stretch - data.rain_gap_width))
+			for w in data.rain_gap_width:
+				open.append(first + w)
 	for k in data.rain_count:
+		if open.has(k):
+			continue
 		var drop: ProjectileState = p if k == 0 else ProjectileState.new()
 		if k > 0:
-			StateUtil.write(drop, StateUtil.read(p))
+			StateUtil.write(drop, blank)
 		if data.rain_lane_px > 0:
 			var lane: Vector2i = Facing.VECTORS[posmod(f.facing + data.rain_lane_turn, Facing.VECTORS.size())]
 			var mid: Vector2i = foes[0].pos if not foes.is_empty() else f.pos
+			if data.rain_lane_wall:
+				mid = origin
 			drop.pos = mid + lane * ((2 * k - data.rain_count + 1) * data.rain_lane_px * UNITS_PER_PX / 2) / Facing.SCALE
+			# No boulder starts behind a room's wall.
+			if data.rain_lane_wall and not _line_clear(f.pos, drop.pos):
+				continue
 		elif k < foes.size():
 			drop.pos = foes[k].pos
+			if data.rain_follow_ticks > 0:
+				drop.follows = fighters.find(foes[k])
 		else:
 			var r := maxi(1, data.rain_radius)
 			drop.pos = f.pos + Vector2i(roll_range(-r, r), roll_range(-r, r)) * UNITS_PER_PX
@@ -3095,6 +3123,9 @@ func _move_projectiles() -> void:
 		if p.action.projectile.motion != ProjectileData.Motion.STRAIGHT:
 			_move_orbiter(p)
 			continue
+		if p.follows >= 0:
+			_follow_mark(p)
+			continue
 		if p.action.projectile.returns:
 			_turn_boomerang(p)
 		# One with nobody left to hit rests where it is (see _expire_projectiles).
@@ -3103,9 +3134,28 @@ func _move_projectiles() -> void:
 		var pixels := p.action.projectile.hit_back_speed if p.batted else p.action.projectile.speed * p.speed_percent / 100
 		if _in_whiteout(p):
 			pixels = pixels * (100 - _whiteout_value(p, 1)) / 100
-		p.pos += projectile_heading(p) * _units_per_tick(pixels) / Facing.SCALE
+		var step := projectile_heading(p) * _units_per_tick(pixels) / Facing.SCALE
+		# A rolling boulder stops at a room's wall (and leaves its rubble there, see _expire_projectiles).
+		if p.action.projectile.rolls and not _line_clear(p.pos,
+				p.pos + step + projectile_heading(p) * (p.action.projectile.radius * UNITS_PER_PX) / Facing.SCALE):
+			p.ticks_left = mini(p.ticks_left, 1)
+			continue
+		p.pos += step
 		if p.cooldown > 0:
 			p.cooldown -= 1
+
+
+## A mark that follows (ProjectileData.rain_follow_ticks): it stays on its fighter until its last frames, then holds
+## where it is. A fighter that fell leaves it where they lie.
+func _follow_mark(p: ProjectileState) -> void:
+	if p.ticks_left <= p.action.projectile.rain_follow_ticks or p.follows >= fighters.size():
+		p.follows = -1
+		return
+	var t := fighters[p.follows]
+	if t.status == FighterState.Status.KO or t.lies_dead():
+		p.follows = -1
+		return
+	p.pos = t.pos
 
 
 ## A boomerang (ProjectileData.returns): from half its lifetime it heads for its owner, free to hit again whoever it
@@ -3199,6 +3249,11 @@ func _expire_projectiles() -> void:
 				and (_projectile_has_targets(p) or _projectile_age(p) < PROJECTILE_LINGER_TICKS
 					or p.action.projectile.heal_pulse > 0)):
 			kept.append(p)
+		elif p.action.projectile.rolls and p.action.projectile.rubble_px > 0 and absi(p.pos.x) <= hw and absi(p.pos.y) <= hh:
+			var data := p.action.projectile
+			var at := p.pos / UNITS_PER_PX
+			add_rubble(Rect2i(at.x - data.rubble_px / 2, at.y - data.rubble_px / 2, data.rubble_px, data.rubble_px),
+				data.rubble_seconds * TICKS_PER_SECOND, data.rubble_max)
 	projectiles = kept
 
 
@@ -3543,6 +3598,7 @@ func _speed_up(f: FighterState) -> void:
 	var faster := rules.action_speed_bonus(f.stats) + (f.stats.speed_percent() - 100) * 10
 	if f.stats.unit:
 		faster += (f.stats.unit.attack_speed_percent - 100) * 10
+		faster += BossRules.molt_percent(f) * 10
 	# Increase attack speed gems (tenths of a percent), on a weapon's attacks.
 	faster += attack_attribute(f, a, AttributeData.Effect.INCREASE_ATTACK_SPEED) * 10
 	# Quickcast gems play a Special's startup and recovery faster.

@@ -184,10 +184,14 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 			_add(out, &"area_roar", target.pos, 1.0, 0.55)
 		"ring_start":
 			_add(out, &"strike_flames", target.pos, 1.0, 0.6)
+		"molt":
+			_add(out, &"area_roar", target.pos, 0.7, 1.35)
 		"boss_ramp":
 			_add(out, &"area_roar", target.pos, 0.6, 1.2)
 		"raise_fallen":
 			_add(out, &"bones_rise", target.pos, 0.9, 0.7)
+		"sacrifice":
+			_add(out, &"bones_rise", target.pos, 0.8, 1.5)
 		"hazard":
 			_add(out, &"strike_thorns", target.pos, 0.9)
 		"tombstone":

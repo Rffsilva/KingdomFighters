@@ -27,6 +27,11 @@ func _init() -> void:
 	_test_unbound()
 	_test_blink()
 	_test_closing_ring()
+	_test_ghost_wail_sacrifice()
+	_test_verdict_follows()
+	_test_molt()
+	_test_avalanche()
+	_test_endless_beam()
 	_test_burning_floor()
 	_test_flight()
 	_test_data()
@@ -736,3 +741,215 @@ func _test_data() -> void:
 	_check(stands, "Nyssara raises frost crystals")
 	_check(_unit(&"frost_crystal") != null and _unit(&"frost_crystal").category == UnitData.Category.SOLDIER, "a crystal is a helper unit")
 	_check(_unit(&"orc_warchief").hunts, "Throk hunts")
+
+
+## Ghost Wail eats Grasha's raised dead: they fall for good and the Wail hits harder for each.
+func _test_ghost_wail_sacrifice() -> void:
+	var wail: ActionData = load("res://data/bosses/bonecaller/ghost_wail.tres")
+	_check(wail.sacrifice_raised_percent > 0, "the Ghost Wail sacrifices")
+	var sim := _sim(&"orc_bonecaller", &"orc", [Vector2i(-900, 0)])
+	var boss := sim.fighters[1]
+	var plain := sim.hit_damage_milli(boss, wail, true)
+	var ghosts: Array[int] = []
+	for k in 2:
+		var g := sim.add_fighter(DungeonRunner.soldier_stats(load("res://data/races/orc.tres"), &"grunt", 12), Vector2i(700, 300 + 100 * k), 0)
+		sim.fighters[g].stats.team = boss.stats.team
+		sim.fighters[g].raised = true
+		ghosts.append(g)
+	var bystander := sim.add_fighter(DungeonRunner.soldier_stats(load("res://data/races/orc.tres"), &"grunt", 12), Vector2i(700, -300), 0)
+	sim.fighters[bystander].stats.team = boss.stats.team
+	boss.boss_queue.append(wail)
+	var eaten := 0
+	var fed := 0
+	for k in 200:
+		boss.ai_cooldown = 100000
+		for i in sim.fighters.size():
+			if i > 1:
+				sim.fighters[i].ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "sacrifice":
+				eaten += 1
+		if boss.action == wail and boss.status == FighterState.Status.ACTION:
+			fed = maxi(fed, sim.hit_damage_milli(boss, wail, true))
+	_check(eaten == 2, "both ghosts fall into the Wail (%d)" % eaten)
+	for g in ghosts:
+		_check(sim.fighters[g].lies_dead() or sim.fighters[g].status == FighterState.Status.KO, "a sacrificed ghost is dead")
+	_check(sim.fighters[bystander].status != FighterState.Status.KO and not sim.fighters[bystander].lies_dead(), "a soldier never raised is spared")
+	_check(fed == plain * (100 + 2 * wail.sacrifice_raised_percent) / 100, "the Wail hits harder for each (%d of %d)" % [fed, plain])
+	# The next Wail, with no ghost left, is plain again.
+	_step(sim, 200)
+	boss.boss_queue.append(wail)
+	var again := 0
+	for k in 400:
+		boss.ai_cooldown = 100000 if boss.status == FighterState.Status.ACTION else 0
+		_step(sim, 1)
+		if boss.action == wail and boss.status == FighterState.Status.ACTION and boss.action_tick > wail.startup:
+			again = sim.hit_damage_milli(boss, wail, true)
+	_check(again == plain, "with no ghost to eat it is plain again (%d of %d)" % [again, plain])
+
+
+## The Executioner's Verdict follows its player until its last second, then holds still.
+func _test_verdict_follows() -> void:
+	var verdict: ActionData = load("res://data/bosses/malphas/executioners_verdict.tres")
+	var hold := verdict.projectile.rain_follow_ticks
+	_check(hold > 0 and hold < verdict.projectile.lifetime, "the verdict's mark follows, then stops")
+	var sim := _sim(&"demon_pitwarden", &"demon", [Vector2i(-600, 0)])
+	var boss := sim.fighters[1]
+	var player := sim.fighters[0]
+	boss.boss_queue.append(verdict)
+	var followed := false
+	var held := Vector2i.ZERO
+	var held_at := -1
+	for k in 400:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		if sim.projectiles.is_empty():
+			if followed:
+				break
+			continue
+		var mark := sim.projectiles[0]
+		# The player keeps running.
+		player.pos += Vector2i(4, 2) * U
+		if mark.ticks_left > hold + 1:
+			if mark.follows == 0:
+				followed = true
+		elif mark.ticks_left < hold - 1:
+			if held_at < 0:
+				held = mark.pos
+				held_at = k
+			_check(mark.pos == held, "in its last second the mark holds still")
+	_check(followed, "the mark stays on its player while it follows")
+	_check(held_at >= 0 and held != player.pos, "and the player can run out from under it")
+
+
+## Skarn's molt: every few hits he takes crack his scales, he is faster with every crack, and it stops at the last.
+func _test_molt() -> void:
+	var unit := _unit(&"dragonkin_ember")
+	_check(unit.molt_hits > 0 and unit.molt_max > 0 and unit.molt_speed_percent > 0, "Skarn molts")
+	var sim := _sim(&"dragonkin_ember", &"dragonkin", [Vector2i(230, 0)])
+	var boss := sim.fighters[1]
+	var player := sim.fighters[0]
+	var walk := sim.move_speed_of(boss)
+	boss.ai_cooldown = 100000
+	# A real hit of the player's counts toward the next crack.
+	var landed := false
+	for k in 200:
+		boss.ai_cooldown = 100000
+		if player.status == FighterState.Status.FREE:
+			player.buffered = sim.weapon_of(player).light_attack
+		_step(sim, 1)
+		if boss.molt_count > 0:
+			landed = true
+			break
+	_check(landed, "a hit he takes counts toward a crack")
+	_check(sim.move_speed_of(boss) == walk, "and he is no faster before the first crack")
+	sim.events.clear()
+	boss.molt_count = 0
+	for k in unit.molt_hits:
+		BossRules.molt_hit(sim, 1, boss)
+	_check(boss.molt_cracks == 1 and boss.molt_count == 0, "%d hits crack his scales once" % unit.molt_hits)
+	var told := false
+	for e in sim.events:
+		if e.type == "molt" and e.cracks == 1 and not e.last:
+			told = true
+	_check(told, "and the view is told")
+	_check(sim.move_speed_of(boss) == walk * (100 + unit.molt_speed_percent) / 100, "he walks faster for it")
+	_check(BossRules.molt_percent(boss) == unit.molt_speed_percent, "and his moves are as much faster")
+	for k in unit.molt_hits * (unit.molt_max + 2):
+		BossRules.molt_hit(sim, 1, boss)
+	_check(boss.molt_cracks == unit.molt_max, "the molt stops at its last crack")
+	_check(BossRules.molt_percent(player) == 0, "a player has no molt")
+
+
+## Mogrash's Avalanche: a wall of boulders with two openings rolls away from him, hits whoever it rolls over, stops
+## at a room's wall and stays as rubble.
+func _test_avalanche() -> void:
+	var unit := _unit(&"troll_mountain")
+	var move: ActionData = load("res://data/bosses/mogrash/avalanche.tres")
+	var shot := move.projectile
+	_check(unit.phases[1].action == move and unit.specials.has(move), "the Avalanche is Mogrash's 33% and his from then on")
+	_check(move.summon_unit == &"" or move.summon_count == 0, "and it calls no trolls")
+	var sim := _sim(&"troll_mountain", &"troll", [Vector2i(-200, 0)])
+	var boss := sim.fighters[1]
+	var player := sim.fighters[0]
+	boss.boss_phase = 2
+	boss.boss_queue.append(move)
+	var most := 0
+	var hit := false
+	var before := player.health_milli
+	var rolled := 0
+	for k in 600:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		if sim.projectiles.size() > most:
+			most = sim.projectiles.size()
+			var ys := {}
+			for p in sim.projectiles:
+				ys[p.pos.y] = true
+				_check(p.pos.x < boss.pos.x, "the wall stands in front of him")
+			_check(ys.size() == most, "side by side across the room")
+		elif most > 0 and not sim.projectiles.is_empty():
+			rolled = maxi(rolled, boss.pos.x - sim.projectiles[0].pos.x)
+		if player.health_milli < before:
+			hit = true
+		if most > 0 and sim.projectiles.is_empty():
+			break
+	_check(most == shot.rain_count - shot.rain_gaps * shot.rain_gap_width, "the wall has its openings (%d boulders)" % most)
+	_check(rolled > 300 * U, "the boulders roll across the room")
+	_check(hit, "a boulder that rolls over a player hits them")
+	_check(before - player.health_milli <= 2 * move.damage * 1500, "and each boulder only once (%d)" % ((before - player.health_milli) / 1000))
+	_check(sim.rubble_count() > 0 and sim.rubble_count() <= shot.rubble_max, "and they stay as rubble where they stop (%d)" % sim.rubble_count())
+	# A room's wall stops them.
+	var walled := _sim(&"troll_mountain", &"troll", [Vector2i(-900, 900)])
+	walled.config.walls = [Rect2i(-40, -1500, 40, 3000)] as Array[Rect2i]
+	var boss2 := walled.fighters[1]
+	boss2.boss_phase = 2
+	boss2.boss_queue.append(move)
+	var past := false
+	for k in 600:
+		boss2.ai_cooldown = 100000
+		_step(walled, 1)
+		for p in walled.projectiles:
+			if p.pos.x < -40 * U:
+				past = true
+	_check(not past, "a wall of the room stops the boulders")
+	var by_wall := false
+	for k in range(0, walled.rubble.size(), 5):
+		if walled.rubble[k] < 80 and walled.rubble[k] >= 0:
+			by_wall = true
+	_check(by_wall, "and their rubble lies against it")
+
+
+## Nyssara's beam never stops in Absolute Zero: she fires it again every few seconds, and never before that phase.
+func _test_endless_beam() -> void:
+	var unit := _unit(&"dragonkin_frost")
+	_check(unit.beam_phase > 0 and unit.beam_seconds > 0 and unit.beam_move != null and unit.beam_move.beam_bounces > 0,
+		"Nyssara's beam has a last phase")
+	var sim := _sim(&"dragonkin_frost", &"dragonkin", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	boss.boss_phase = unit.beam_phase - 1
+	var early := 0
+	for k in 600:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "endless_beam":
+				early += 1
+	_check(early == 0, "before her last phase the beam is only hers to choose")
+	boss.boss_phase = unit.beam_phase
+	var beams := 0
+	var first := -1
+	var second := -1
+	for k in 1500:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "beam":
+				beams += 1
+				if first < 0:
+					first = k
+				elif second < 0:
+					second = k
+	_check(beams >= 2, "in Absolute Zero she fires beam after beam (%d)" % beams)
+	_check(second - first >= unit.beam_seconds * 60, "never sooner than every %d s" % unit.beam_seconds)
