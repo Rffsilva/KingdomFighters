@@ -567,7 +567,7 @@ func _use() -> void:
 	elif runner.near(me, map.crypt_gate, 160):
 		_enter_crypt()
 	elif runner.near(me, map.region_gate, 160):
-		_say("The road north is shut for now. The castle's south gate sends you to the land that suits your level.")
+		_say("The road north is shut for now. The castle's south gate lets you pick your land.")
 
 
 ## The first Crypt floor the character may enter (0 when it has none open).
@@ -675,6 +675,7 @@ func _enter_god() -> void:
 	if online != null:
 		# The party walks out together and stands at the gate again: the next press goes to Skrabba's arena.
 		OnlineOuting.want_arena = true
+		OnlineOuting.arena_zone = map.region
 		_say("Go back to the Open World gate together and use it again: the %s waits." % map.region.gate_name)
 		finish("left")
 		return

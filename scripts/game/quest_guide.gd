@@ -76,8 +76,8 @@ static func spot_of(quest: QuestBook.Quest) -> StringName:
 	return GOAL_SPOTS.get(quest.goal, &"")
 
 
-## The stop to walk to now: the tracked quest's, the Helper while no quest is
-## taken (he hands them out), and nothing once every quest is done.
+## The stop to walk to now: the tracked quest's, and nothing while no quest is
+## tracked or once every quest is done.
 static func spot_for(sheet: CharacterSheet) -> StringName:
 	if sheet == null:
 		return &""
@@ -87,7 +87,7 @@ static func spot_for(sheet: CharacterSheet) -> StringName:
 	var q := QuestBook.active(sheet)
 	if q != null:
 		return spot_of(q)
-	return &"helper" if QuestBook.current(sheet) != null else &""
+	return &""
 
 
 ## "Next: the Armory" for the stop, "" for none.

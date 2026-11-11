@@ -4,8 +4,8 @@ extends CanvasLayer
 ## level at a time: Beginner, Intermediate and Advanced, each a button with
 ## what it covers and how many of its lessons are done. Picking one opens the
 ## Tutorial on that level alone; its last card comes back to the courtyard.
-## A second tab, Quests, is where quests are taken: the Helper offers the next
-## main quest and the side quests, and the ones taken can be picked to track.
+## A second tab, Quests, is where side quests are taken (the main chain takes
+## itself, 2026-11-11), and the quests in hand can be picked to track.
 ## Gamepad: D-pad or left stick, A to pick, Start closes (B does nothing on the top level). Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
@@ -224,8 +224,8 @@ func _show_page(quests: bool) -> void:
 	_first.grab_focus()
 
 
-## The Quests tab: what the Helper offers (press to take it), then the quests
-## taken (press to track one).
+## The Quests tab: the side quests the Helper offers (press to take one), then
+## the quests in hand, the main one first (press to track one).
 func _fill_quests() -> void:
 	var offered := QuestBook.offered(sheet)
 	var taken := QuestBook.taken(sheet)

@@ -113,6 +113,7 @@ var _emitters := AmbienceEmitters.new(11)
 ## The Skill book's new-entry count last heard, so a Skill learned plays its sound once.
 var _book_new_heard := 0
 var timeline: TimelineManager
+var world_gate: WorldGate
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels wait (mouse and touch).
 var trainer_button: Button
@@ -227,6 +228,10 @@ func _ready() -> void:
 	timeline.closed.connect(_on_timeline_closed)
 	timeline.changed.connect(func(): roster.save())
 	layer.add_child(timeline)
+	world_gate = WorldGate.new()
+	world_gate.closed.connect(_on_world_gate_closed)
+	world_gate.picked.connect(_on_land_picked)
+	layer.add_child(world_gate)
 	helper = Helper.new()
 	helper.closed.connect(_on_helper_closed)
 	helper.tour = tour_offered()
@@ -472,7 +477,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open())
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (world_gate != null and world_gate.is_open())
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -604,13 +609,38 @@ func use_spot(id: StringName) -> void:
 
 ## The Open World gate: one press goes out ("Go": the region that suits the
 ## character, a new map) and Interact at the outpost's waypoint comes back here.
+## Once a second land is open to the character the gate asks which (WorldGate),
+## with the suited land focused, so a second press still goes there.
 func _use_open_world() -> void:
 	if not LAYOUT.open_world_open:
 		_say(OPEN_WORLD_SHUT)
 		return
+	if WorldRun.open_zones(character).size() > 1:
+		get_tree().paused = true
+		touch.release_all()
+		touch.visible = false
+		world_gate.open(character)
+		return
+	_go_out(null)
+
+
+## Walks out to `zone` (null: the land that suits the character).
+func _go_out(zone: WorldRegion) -> void:
 	get_tree().paused = false
-	WorldRun.current = WorldRun.go(character)
+	WorldRun.current = WorldRun.go(character, zone)
 	get_tree().change_scene_to_file(WorldRun.SCENE)
+
+
+func _on_land_picked(zone: WorldRegion) -> void:
+	_go_out(zone)
+
+
+## Back from the land picker without going out.
+func _on_world_gate_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 ## The Survive door's run starts (after the loadout card, if it showed).

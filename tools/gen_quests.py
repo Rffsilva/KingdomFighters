@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes data/quests.json: the Kingdom quest chain (docs/design/quests.md).
 
-Main quests are an ordered chain; side quests never block it. Every quest is
+Main quests are an ordered chain, each taken by itself when the one before it finishes (2026-11-11);
+side quests are taken at the Helper and never block it. Every quest is
 playable alone and offline: there are no quests that need other players. A goal is (kind, key, target):
 see scripts/game/quest_book.gd for what each kind measures. Rewards are modest
 (Proposed): gold and jewels [Power, Chance, Chaos] into the account chest.
@@ -12,6 +13,7 @@ import os
 CHAPTERS = [
     ("welcome", "Welcome"),
     ("first_descent", "The first descent"),
+    ("road_out", "The road out"),
     ("forge", "Attributes and the forge"),
     ("skills", "Skills and the Bank"),
     ("arena", "Survive"),
@@ -24,7 +26,7 @@ CHAPTERS = [
     ("tutorials", "Fight tutorials (optional)"),
     ("gem_craft", "Attributes (side questline)"),
     ("gear_evolve", "Evolve your gear (side questline)"),
-    ("open_world", "The Open World (side questline)"),
+    ("open_world", "The Open World (side quests)"),
 ]
 
 M = []  # main chain
@@ -39,7 +41,7 @@ def q(into, chapter, id_, title, text, hint, goal, key, target, gold, jewels=(0,
 
 # --- Welcome ---
 q(M, "welcome", "meet_helper", "Meet the Helper",
-  "The Helper, west of where you arrive and just below the keep wall, teaches the fighting, walks you through the Kingdom and hands out your quests. Go and say hello.",
+  "The Helper, west of where you arrive and just below the keep wall, teaches the fighting, walks you through the Kingdom and hands out side quests. Go and say hello.",
   "The Helper, west of where you arrive, below the keep wall.", "flag", "met_helper", 1, 25)
 q(M, "welcome", "tour", "Walk the Kingdom",
   "Take the Kingdom tour: the Helper walks you past every place in the castle.",
@@ -68,6 +70,18 @@ q(M, "first_descent", "crypt_2", "The Crypt, floor 2",
 q(M, "first_descent", "crypt_3", "The goblin boss",
   "Clear floor 3 of the Crypt and beat its boss. Bosses are slow and hit hard: read their telegraphs.",
   "The Gatekeeper.", "floors", "crypt", 3, 250, (3, 0, 0))
+
+# --- The road out (the Open World joins the main chain, 2026-11-11; the ids and rewards stay from the side
+# questline, so a character that finished them keeps them done). Counted by world.gd and WorldRun. ---
+q(M, "road_out", "world_1", "The road out",
+  "Take the big gate in the south wall: an outing into the goblins' lands, the Scrapmoor, with no timer. Interact at the outpost's waypoint brings you home.",
+  "The big gate in the south wall.", "flag", "world_outings", 1, 50, (1, 0, 0))
+q(M, "road_out", "world_2", "Camp chests",
+  "Wake a camp, win, and open its chest with Interact. Open three chests over your outings.",
+  "The south gate.", "flag", "world_chests", 3, 100, (1, 0, 0))
+q(M, "road_out", "world_5", "Light a brazier",
+  "Beat a field boss in its yard. Its brazier burns at the outpost.",
+  "The south gate.", "world_bosses", "", 1, 150, (1, 0, 0))
 
 # --- Gems and the forge ---
 q(M, "forge", "first_attribute", "A piece with an attribute",
@@ -132,6 +146,12 @@ q(M, "graveyard", "graveyard_3", "The Bone King, the Lich or the Grave Knight",
 q(M, "graveyard", "level_10", "Level 10", "Reach level 10.", "", "level", "", 10, 200)
 q(M, "graveyard", "geared_all", "Attributes on five pieces",
   "Have attributes on at least 5 pieces of gear.", "Uncommon and Rare gear has them.", "geared", "", 5, 300)
+q(M, "graveyard", "world_6", "Boss hunter",
+  "Beat four field bosses, in any lands. Four braziers in one land open the gate to its god.",
+  "The south gate. The gate lets you pick the land.", "world_bosses", "", 4, 300, (0, 1, 0))
+q(M, "graveyard", "world_7", "Break a god",
+  "Light a land's four braziers, open its gate and beat its god. You take its title.",
+  "The south gate.", "world_gods", "", 1, 400, (0, 0, 1))
 
 # --- The Warcamp ---
 q(M, "warcamp", "warcamp_1", "Into the Warcamp",
@@ -239,28 +259,13 @@ q(S, "gear_evolve", "evolve_plus_10", "Evolve VII: a piece at +10",
   "Raise one piece to +10. From +10 a failure can destroy it.", "Jewels of Chaos come from chests.",
   "gear_level", "", 10, 1000, (0, 0, 1))
 
-# --- The Open World (side questline, all alone; counted by world.gd and WorldRun) ---
-q(S, "open_world", "world_1", "The road out: first outing",
-  "Take the south gate and press Go: an outing into the lands, no timer. Interact at the outpost's waypoint brings you home.",
-  "The big gate in the south wall.", "flag", "world_outings", 1, 50, (1, 0, 0))
-q(S, "open_world", "world_2", "Camp chests",
-  "Wake a camp, win, and open its chest with Interact. Open three chests over your outings.",
-  "The south gate.", "flag", "world_chests", 3, 100, (1, 0, 0))
+# --- The Open World (side quests, all alone; counted by world.gd and WorldRun) ---
 q(S, "open_world", "world_3", "Camp breaker",
   "Clear three camps in one outing.",
   "The south gate.", "flag", "world_camps_cleared", 3, 100)
 q(S, "open_world", "world_4", "Take a bounty",
   "Finish a job from the bounty board at the outpost.",
   "The south gate, then the board.", "flag", "world_bounties", 1, 100, (0, 1, 0))
-q(S, "open_world", "world_5", "Light a brazier",
-  "Beat a field boss in its yard. Its brazier burns at the outpost.",
-  "The south gate.", "world_bosses", "", 1, 150, (1, 0, 0))
-q(S, "open_world", "world_6", "Boss hunter",
-  "Beat four field bosses, in any lands.",
-  "The south gate.", "world_bosses", "", 4, 300, (0, 1, 0))
-q(S, "open_world", "world_7", "Break a god",
-  "Light a land's four braziers, open its gate and beat its god. You take its title.",
-  "The south gate.", "world_gods", "", 1, 400, (0, 0, 1))
 q(S, "open_world", "world_8", "Every land's god",
   "Beat the god of every land: goblins, skeletons, orcs, trolls, demons and dragonkin.",
   "The south gate. The Timeline Manager rewinds a yard if you want to do it again.", "world_gods", "", 6, 1000, (0, 0, 3))

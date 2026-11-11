@@ -7,7 +7,7 @@ Settings > Display has **Hints (guide arrow, tips, button legend)** (on by defau
 
 ## The guide arrow (`QuestGuide`, `Courtyard.guide_spot`)
 - The courtyard points at the stop the **tracked quest** wants (a bobbing marker over the stop, or an arrow at the screen edge when it is off screen: the Kingdom tour's own arrow, now `Courtyard._draw_pointer`), with a **"Next: the Gemsmith"** line under the quest note.
-- `QuestGuide.spot_of(quest)` maps a quest's goal (and flag key) to a stop of `CourtyardLayout.spots` or the pen. With no quest taken it points at the Helper; with every quest done at nothing; **levels waiting** (the Trainer's four level buttons) point at the Trainer first ("you have levels to spend").
+- `QuestGuide.spot_of(quest)` maps a quest's goal (and flag key) to a stop of `CourtyardLayout.spots` or the pen. A main quest is always in hand (2026-11-11), so it points at the Helper only for his own quests; with nothing tracked or every quest done at nothing; **levels waiting** (the Trainer's four level buttons) point at the Trainer first ("you have levels to spend").
 - No arrow in the pen, during the tour, or once the player stands at the stop. `tests/test_guidance.gd` fails when a quest has no stop: **a new quest goal or flag key needs a line in `QuestGuide.GOAL_SPOTS` / `FLAG_SPOTS`**.
 
 ## One line tips (`Tips`, `TipTracker`)

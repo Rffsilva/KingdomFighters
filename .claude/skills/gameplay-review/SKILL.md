@@ -24,7 +24,7 @@ Then follow each currency from where it is earned to where it is spent, in the c
 - **Gear and jewels**: every caller of `ChestRoller.roll` and what it passes as `level` and `difficulty` (they differed per mode in the first review), `ChestConfig` rows, `WorldLoot`, `UniqueTable`, `JewelTable` (work out how many boss runs the +12 quests take).
 - **Gold**: grep `gold -=` and `gold +=`; list every source and every sink.
 - **Quests and guidance**: `data/quests.json` (print the chain: which modes it never sends you to, retired words), `QuestBook.refresh` / `accept`, `QuestGuide`, `StopReveal`.
-- **Reach**: for every place and boss, how a level 1, a level 15 and a level 30 character gets there (`WorldRun.go` / `zone_for`, `DungeonGate`, floor gating). Something built that a player cannot reach is a dead end, not done.
+- **Reach**: for every place and boss, how a level 1, a level 15 and a level 30 character gets there (`WorldRun.go` / `zone_for`, the gate's land picker `WorldGate` / `WorldRun.open_zones`, `DungeonGate`, floor gating). Something built that a player cannot reach is a dead end, not done.
 
 ## 3. Judge
 Five questions, each answered with evidence (a file, a number, a pacing line):

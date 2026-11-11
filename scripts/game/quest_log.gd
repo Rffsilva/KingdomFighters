@@ -237,7 +237,7 @@ func _fill() -> void:
 			_focus = b
 	if list.is_empty():
 		var none := Label.new()
-		none.text = "Nothing here yet." if _tab != 0 else "No quest taken. Ask the Helper, or see Available."
+		none.text = "Nothing here yet." if _tab != 0 else "No quest here. The Helper has side quests; see Available."
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_list.add_child(none)
 		_detail.text = ""
@@ -373,7 +373,7 @@ func _show(q: QuestBook.Quest) -> void:
 		_track.text = "Done"
 		_track.disabled = true
 	elif not taken:
-		_track.text = "Not taken: ask the Helper"
+		_track.text = "Side quest: take it at the Helper" if q.side else "Comes after the quests before it"
 		_track.disabled = true
 	elif q == QuestBook.active(sheet):
 		_track.text = "Tracked (press the quest again to stop)"
