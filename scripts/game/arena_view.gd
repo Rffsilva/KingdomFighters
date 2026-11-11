@@ -158,6 +158,17 @@ const GHOST_ALPHA := 0.5
 const GATE_BUFF := &"siege_gate"
 const RUBBLE_RISE := 20.0
 ## A blink's puff of ash, the closing ring's fire, the dark of the Veil of Ash and the fire light of an Unbound boss.
+## The burning floor: its glow, the grid its flames stand on, its two looks; a flying boss's fade.
+const FLOOR_GLOW := 0.2
+const FLOOR_STEP := 96.0
+const FLOOR_CELLS := Vector2i(8, 6)
+const FLOOR_EMBERS := [Color(0.9, 0.22, 0.08), Color(1.0, 0.62, 0.2)]
+const FLOOR_FROST := [Color(0.62, 0.82, 1.0), Color(0.92, 0.97, 1.0)]
+const FLY_FADE := 0.55
+const FLY_FADE_HEIGHT := 150.0
+## A rain's drop: how full its warning ring gets, and how high what falls starts.
+const RAIN_FILL := 0.3
+const RAIN_HEIGHT := 420.0
 const BLINK_PUFF := 90.0
 const BLINK_COLORS := [Color(0.55, 0.42, 0.7), Color(0.95, 0.6, 0.95)]
 const RING_COLORS := [Color(0.9, 0.2, 0.08), Color(1.0, 0.62, 0.2)]
@@ -1031,6 +1042,9 @@ func _draw() -> void:
 	for i in sim.fighters.size():
 		order.append([sim.fighters[i].pos.y, i])
 	var standing := props if not props.is_empty() or live_floor.is_valid() or floor_drawer.is_valid() else _arena_pillars()
+	var warm := _floor_braziers()
+	if not warm.is_empty():
+		standing = standing + warm
 	for k in standing.size():
 		order.append([standing[k].y, -1 - k])
 	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] > b[1]))
@@ -1452,13 +1466,15 @@ func _draw_fighter(i: int, f: FighterState) -> void:
 	if f.raised and f.status != FighterState.Status.KO:
 		tint = tint.lerp(GHOST_COLOR, GHOST_TINT)
 		tint.a *= GHOST_ALPHA + 0.1 * sin(sim.tick * 0.08 + i)
+	# A boss in flight fades into the dark above as it climbs.
+	tint.a *= 1.0 - FLY_FADE * minf(1.0, _fly_of(f) / FLY_FADE_HEIGHT)
 	tint.a *= fade
 	var slab := f.buff != null and f.buff.id == GATE_BUFF and f.status != FighterState.Status.KO
 	var slab_front := Facing.VECTORS[f.facing].y >= 0
 	if slab and not slab_front:
 		_draw_gate_slab(f)
 	if not _drawn_by_scene(f):
-		_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+		_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f) + _fly_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 	if slab and slab_front:
 		_draw_gate_slab(f)
 	if f.status != FighterState.Status.KO:
@@ -1611,6 +1627,76 @@ func _hover_of(f: FighterState) -> float:
 	if f.stats.unit == null or f.stats.unit.hover_px <= 0 or f.status == FighterState.Status.KO:
 		return 0.0
 	return f.stats.unit.hover_px + 4.0 * sin(sim.tick * 0.07)
+
+
+## How far off the floor a flying move (ActionData.fly_from_px / fly_to_px) holds its user now: it climbs or sinks
+## over the move's startup, eased, and stays there to the move's end.
+func _fly_of(f: FighterState) -> float:
+	if f.status != FighterState.Status.ACTION or f.action == null or (f.action.fly_from_px <= 0 and f.action.fly_to_px <= 0):
+		return 0.0
+	var t := clampf(float(f.action_tick) / maxf(1.0, f.action.startup), 0.0, 1.0)
+	t = t * t * (3.0 - 2.0 * t)
+	return lerpf(f.action.fly_from_px, f.action.fly_to_px, t)
+
+
+## The braziers of a frozen floor (UnitData.floor_look frost), to be drawn in depth order with the fighters.
+func _floor_braziers() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for f in sim.fighters:
+		if not f.floor_on or f.status == FighterState.Status.KO or f.stats.unit == null or f.stats.unit.floor_look != &"frost":
+			continue
+		for spot in BossRules.floor_spots(f):
+			var at: Vector2i = spot
+			out.append({"y": at.y, "draw": func(canvas): _draw_pillar(canvas, at, true)})
+	return out
+
+
+## The burning floor (UnitData.floor_phase): the whole floor glows (faintly through its warning, fully once it
+## hurts) with flames or frost all over it, but for its islands: slabs of bare stone, or the warm ground round a
+## brazier.
+func _draw_burning_floor(f: FighterState) -> void:
+	var unit := f.stats.unit
+	var frost := unit.floor_look == &"frost"
+	var colors: Array = FLOOR_FROST if frost else FLOOR_EMBERS
+	var warn := float(unit.floor_warn_seconds * CombatSim.TICKS_PER_SECOND)
+	var on := BossRules.floor_burns(f)
+	var share := 1.0 if on else clampf(f.floor_ticks / maxf(1.0, warn), 0.0, 1.0) * (0.45 + 0.2 * sin(sim.tick * 0.3))
+	var spots := BossRules.floor_spots(f)
+	var u := CombatSim.UNITS_PER_PX
+	var safe := float(unit.floor_island_px)
+	draw_rect(Rect2(Vector2.ZERO, view_size()), Color(colors[0], FLOOR_GLOW * share))
+	# Flames (or rime) on a grid over the floor, each a little off its cell, none on an island.
+	for gx in range(-FLOOR_CELLS.x, FLOOR_CELLS.x + 1):
+		for gy in range(-FLOOR_CELLS.y, FLOOR_CELLS.y + 1):
+			var seed := gx * 31 + gy * 17
+			var cell := f.floor_center + Vector2i(int((gx + _hash(seed, 3) * 0.7) * FLOOR_STEP), int((gy + _hash(seed, 5) * 0.7) * FLOOR_STEP)) * u
+			var clear := true
+			for spot in spots:
+				if Vector2(cell - spot).length() < (safe + 26.0) * u:
+					clear = false
+			if not clear:
+				continue
+			var at := to_screen(cell)
+			if frost:
+				# A crystal of rime: three pale strokes through one point.
+				var size := 9.0 + 7.0 * _hash(seed, 9)
+				for k in 3:
+					var a := PI * k / 3.0 + seed
+					var arm := Vector2(cos(a), sin(a) * Y_SCALE) * size
+					draw_line(at - arm, at + arm, Color(colors[1], 0.8 * share), 2.0)
+			else:
+				_draw_flame(at, (16.0 + 10.0 * _hash(seed, 9)) * (0.5 + 0.5 * share), colors, 0.8 * share, seed)
+	for spot in spots:
+		var mid := to_screen(spot)
+		draw_set_transform(mid, 0.0, Vector2(1.0, Y_SCALE))
+		if frost:
+			_floor_wash(safe, Color(STYLE.grace, 0.3 + 0.05 * sin(sim.tick * 0.11)))
+		else:
+			_facet(Vector2.ZERO, safe, Color(STYLE.stone_light.darkened(0.15), 0.96))
+			_facet(Vector2.ZERO, safe - 14.0, Color(STYLE.stone_light, 0.96))
+		_arc(Vector2.ZERO, safe, 0.0, TAU, 32, Color(STYLE.ink, 0.8), 5.0)
+		_arc(Vector2.ZERO, safe, 0.0, TAU, 32, Color(STYLE.grace if frost else STYLE.bone, 0.9), 2.5)
+		draw_set_transform(Vector2.ZERO)
 
 
 ## A guarding move (ActionData.guard_cut_percent) holds a bright arc on the
@@ -1786,6 +1872,35 @@ func _draw_bomb(p: ProjectileState, age: int) -> void:
 	_facet(spark, (6.0 + 3.0 * progress) * flicker, Color(colors[0], 0.5))
 
 
+## One drop of a rain (ProjectileData.rain_count with a burst): no bomb lies there. The ring it will burst in fills
+## on the floor as its time runs out; fire and rock fall from above onto it, ice and bone crack up through it.
+func _draw_rain_drop(p: ProjectileState, age: int) -> void:
+	var data := p.action.projectile
+	var progress := clampf(float(age) / maxi(data.lifetime - 1, 1), 0.0, 1.0)
+	var ground := to_screen(p.pos)
+	var colors: Array = _effect_colors(p.action.id)
+	var radius := float(data.burst_radius)
+	draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
+	_floor_wash(radius * progress, Color(colors[0], RAIN_FILL))
+	_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color(STYLE.ink, 0.5), 4.0)
+	_arc(Vector2.ZERO, radius, 0.0, TAU, 32, Color(colors[1], 0.5 + 0.4 * progress), 2.0)
+	draw_set_transform(Vector2.ZERO)
+	var element := LOOKS.element(p.action.id)
+	if element == &"ice" or element == &"bone" or element == &"nature":
+		# It comes up through the floor: cracks spread from the middle.
+		for k in 5:
+			var a := TAU * k / 5.0 + p.pos.x * 0.01
+			draw_line(ground, _ground(ground, Vector2(cos(a), sin(a)) * radius * 0.5 * progress), Color(colors[1], 0.8), 2.0)
+		return
+	var height := RAIN_HEIGHT * (1.0 - progress) * (1.0 - progress)
+	var c := ground - Vector2(0, height + 10.0)
+	if element == &"fire":
+		_draw_flame(c + Vector2(0, 12), 26.0, colors, 0.95, age)
+		draw_line(c - Vector2(0, 30), c - Vector2(0, 30 + 60.0 * (1.0 - progress)), Color(colors[1], 0.5), 3.0)
+	else:
+		_draw_rock(c, 16.0, age * 0.2, [STYLE.stone_light, STYLE.stone_light.darkened(0.3)], 1.0, int(p.pos.x))
+
+
 ## The burst of a bomb: a flash and a ring of fire spreading to its radius.
 func _draw_bursts() -> void:
 	for bu in _bursts:
@@ -1856,6 +1971,8 @@ func _draw_boss_rework_floor() -> void:
 			_floor_wash(radius, Color(1.0, 0.35 + 0.3 * share, 0.1, 0.12 + 0.3 * share))
 			_arc(Vector2.ZERO, radius, 0.0, TAU, 28, Color(1.0, 0.5, 0.15, 0.3 + 0.6 * share), 2.0 + 3.0 * share)
 			draw_set_transform(Vector2.ZERO)
+		if f.floor_on:
+			_draw_burning_floor(f)
 		var ring := BossRules.ring_radius_px(f)
 		if ring > 0:
 			# The closing ring: a wall of flames on its edge, and the floor outside it glows.
@@ -3251,6 +3368,9 @@ func _draw_projectiles() -> void:
 		var shape := LOOKS.projectile_shape(p.action.id, data.speed)
 		var colors: Array = _effect_colors(p.action.id)
 		var age := data.lifetime - p.ticks_left
+		if data.burst_radius > 0 and data.rain_count > 0 and data.speed == 0:
+			_draw_rain_drop(p, age)
+			continue
 		if data.burst_radius > 0:
 			_draw_bomb(p, age)
 			continue

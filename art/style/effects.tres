@@ -5,6 +5,11 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"take_flight": &"fire",
+&"dragonstorm_rising": &"fire",
+&"fire_cross": &"fire",
+&"wyrmfall": &"fire",
+&"ember_trail": &"fire",
 &"unbound": &"fire",
 &"unbound_vent": &"fire",
 &"lava_flood": &"fire",
@@ -259,15 +264,12 @@ elements = {
 &"molten_slam": &"fire",
 &"fire_wave": &"fire",
 &"summon_imps": &"fire",
-&"overheat": &"fire",
 &"wyrm_light": &"pierce",
 &"wyrm_medium": &"slash",
 &"wyrm_heavy": &"slash",
 &"fire_breath": &"fire",
 &"tail_sweep": &"slash",
 &"wing_gust": &"nature",
-&"dragon_roar": &"fire",
-&"elder_wrath": &"fire",
 &"fireball": &"fire", &"super_fireball": &"fire", &"thunder_god": &"lightning", &"lightning_dash": &"lightning",
 &"staff_heavy": &"arcane", &"staff_unique": &"arcane", &"arcane_orb": &"arcane", &"arcane_nova": &"arcane", &"holy_pillar": &"holy",
 &"sacred_mace_heavy": &"holy", &"censer_flail_unique": &"holy", &"heal": &"holy", &"cyclone_slash": &"slash", &"whirlwind": &"slash",
@@ -757,6 +759,10 @@ elements = {
 &"toll_skill": &"blunt"
 }
 projectile_shapes = {
+&"take_flight": &"flames",
+&"dragonstorm_rising": &"flames",
+&"fire_cross": &"flames",
+&"ember_trail": &"flames",
 &"lava_flood": &"flames",
 &"ash_cloud": &"flames",
 &"verdict_for_all": &"flames",
@@ -1076,6 +1082,7 @@ projectile_shapes = {
 &"slag_lob_skill": &"fireball"
 }
 area_shapes = {
+&"wyrmfall": &"flames",
 &"unbound_vent": &"flames",
 &"molten_vent": &"flames",
 &"submerge": &"quake",

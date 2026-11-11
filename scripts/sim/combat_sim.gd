@@ -2917,7 +2917,11 @@ func _rain(p: ProjectileState, f: FighterState) -> void:
 		var drop: ProjectileState = p if k == 0 else ProjectileState.new()
 		if k > 0:
 			StateUtil.write(drop, StateUtil.read(p))
-		if k < foes.size():
+		if data.rain_lane_px > 0:
+			var lane: Vector2i = Facing.VECTORS[posmod(f.facing + data.rain_lane_turn, Facing.VECTORS.size())]
+			var mid: Vector2i = foes[0].pos if not foes.is_empty() else f.pos
+			drop.pos = mid + lane * ((2 * k - data.rain_count + 1) * data.rain_lane_px * UNITS_PER_PX / 2) / Facing.SCALE
+		elif k < foes.size():
 			drop.pos = foes[k].pos
 		else:
 			var r := maxi(1, data.rain_radius)

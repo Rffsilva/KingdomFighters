@@ -74,4 +74,8 @@ func hits_everyone() -> bool:
 ## and the rest at random spots within `rain_radius` px of the user (0: just one, in front). Mogrash's Rockfall,
 ## Murkgut's bog pools, Frostgrim's ice spikes.
 @export var rain_count := 0
+## A rain in a lane: the drops fall in one straight line `rain_lane_px` apart, centred on the first hostile fighter,
+## along the user's facing turned `rain_lane_turn` eighths of a turn (0 px: no lane). Vyrathax's lanes of fire.
+@export var rain_lane_px := 0
+@export var rain_lane_turn := 0
 @export var rain_radius := 0

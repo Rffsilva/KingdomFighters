@@ -6,19 +6,20 @@
 [ext_resource type="Resource" path="res://data/armor/bosses/nyssara_scales.tres" id="4_r"]
 [ext_resource type="Resource" path="res://data/armor/bosses/nyssara_greaves.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/bosses/nyssara/nyssara_glaive.tres" id="6_r"]
-[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_breath.tres" id="8_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/ice_shards.tres" id="9_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/winter_roar.tres" id="10_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_crystals.tres" id="11_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_beam.tres" id="12_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/raise_crystals.tres" id="13_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/ai.tres" id="14_r"]
-[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="15_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_0.tres" id="16_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_1.tres" id="17_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_3.tres" id="18_r"]
-[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_2.tres" id="19_r"]
+[ext_resource type="Resource" path="res://data/statuses/slowed.tres" id="7_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="8_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_breath.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/ice_shards.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/winter_roar.tres" id="11_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_crystals.tres" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/frost_beam.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/raise_crystals.tres" id="14_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/ai.tres" id="15_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="16_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_0.tres" id="17_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_1.tres" id="18_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_3.tres" id="19_r"]
+[ext_resource type="Resource" path="res://data/bosses/nyssara/phase_2.tres" id="20_r"]
 
 [resource]
 script = ExtResource("1_script")
@@ -39,11 +40,19 @@ can_dodge = false
 uses_skills = true
 has_mana = false
 has_super_gauge = false
+floor_phase = 4
+floor_islands = 3
+floor_island_px = 120
+floor_spread_px = 280
+floor_warn_seconds = 4
+floor_damage = 14
+floor_look = "frost"
 helm = ExtResource("2_r")
 gloves = ExtResource("3_r")
 chest = ExtResource("4_r")
 pants = ExtResource("5_r")
 weapon = ExtResource("6_r")
-specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r"), ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r")])
-ai = ExtResource("14_r")
-phases = Array[ExtResource("15_r")]([ExtResource("16_r"), ExtResource("17_r"), ExtResource("18_r"), ExtResource("19_r")])
+floor_status = ExtResource("7_r")
+specials = Array[ExtResource("8_r")]([ExtResource("9_r"), ExtResource("10_r"), ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r"), ExtResource("14_r")])
+ai = ExtResource("15_r")
+phases = Array[ExtResource("16_r")]([ExtResource("17_r"), ExtResource("18_r"), ExtResource("19_r"), ExtResource("20_r")])

@@ -175,6 +175,20 @@ func uses_all_attacks() -> bool:
 @export var ring_damage := 30
 @export var ring_status: BuffData
 
+## The burning floor: from boss phase `floor_phase` on (0: never) the whole floor hurts but for `floor_islands` safe
+## spots of `floor_island_px` radius, set evenly `floor_spread_px` from where the boss stood. After
+## `floor_warn_seconds` of warning, every second an enemy off the islands takes `floor_damage` and `floor_status`.
+## `floor_look` tells the view what the floor and the islands are (&"embers": stone islands; &"frost": braziers).
+## Skarn's Inferno, Nyssara's Absolute Zero.
+@export var floor_phase := 0
+@export var floor_islands := 3
+@export var floor_island_px := 110
+@export var floor_spread_px := 260
+@export var floor_warn_seconds := 4
+@export var floor_damage := 20
+@export var floor_status: BuffData
+@export var floor_look: StringName = &"embers"
+
 ## The ramp: for every `ramp_step_percent` of its Health the boss has lost, its hits deal `ramp_damage_percent`
 ## more and its ring moves (ActionData.area_radius) reach `ramp_area_percent` further. Throk's Bloodrage.
 @export var ramp_step_percent := 10

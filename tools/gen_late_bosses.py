@@ -301,7 +301,6 @@ def forgelord():
     look("fire_wave", "throw", "fire", projectile_shape="flames")
     look("forge_anvils", "roar", "fire", projectile_shape="flames")
     look("summon_imps", "roar", "fire")
-    look("overheat", "roar", "fire")
 
 
 # --- Vyrathax, the Elder Wyrm ------------------------------------------------------------------
@@ -334,20 +333,45 @@ def wyrm():
         "Beats his wings: a cold gust rolls down the line and slows whoever it hits.",
         startup=50, active=4, recovery=48, damage=40, hitstun=30, blockstun=14, poise="medium", hitstop=12,
         is_special=True, mana_cost=0, projectile=gust_shot, hit_status=STATUS("slowed"), **TELEGRAPH)
-    fire_buff = buff(d + "dragonfire_buff.tres", "dragonfire", "Dragonfire", duration=900, move_speed_percent=110,
-                     action_speed_percent=115)
-    roar = action(
-        d + "dragon_roar.tres", "dragon_roar", "Dragon's Roar",
-        "Throws back his head and roars: dragonkin grunts drop from the ceiling and the dragonfire burns hotter.",
-        startup=80, active=6, recovery=50, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="grunt", summon_count=3, self_buff=fire_buff, **TELEGRAPH)
-    wrath_buff = buff(d + "elder_wrath_buff.tres", "elder_wrath", "Elder Wrath", duration=3600,
+    # Flight (docs/design/boss-uniques.md): at each phase he takes off, untargetable, and rains fire in a lane down the
+    # room and then one across it, then comes down on whoever he picked. At 33% the flight is the Dragonstorm: he comes
+    # down faster for the rest of the fight and the edge of the arena catches fire and closes in (UnitData.ring_*).
+    lane_shot = projectile(d + "fire_lane_projectile.tres", speed=0, lifetime=70, radius=20, spawn_distance=0,
+                           burst_radius=90, rain_count=9, rain_lane_px=120, rain_lane_turn=0)
+    cross_shot = projectile(d + "fire_cross_projectile.tres", speed=0, lifetime=70, radius=20, spawn_distance=0,
+                            burst_radius=90, rain_count=9, rain_lane_px=120, rain_lane_turn=2)
+    fall = action(
+        d + "wyrmfall.tres", "wyrmfall", "Wyrmfall",
+        "Folds his wings and drops on one of you: a wide ring where he lands. Watch his shadow.",
+        startup=60, active=8, recovery=56, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
+        area_radius=170, push_distance=80, push_frames=10, is_special=True, mana_cost=0,
+        invulnerable_from=0, invulnerable_frames=60, move_distance=420, move_start=14, move_frames=44,
+        fly_from_px=150, fly_to_px=0, hit_status=STATUS("staggered"), **TELEGRAPH)
+    cross = action(
+        d + "fire_cross.tres", "fire_cross", "Crossing Fire",
+        "Wheels overhead and burns a second lane across the first.",
+        startup=40, active=4, recovery=30, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        invulnerable_from=0, invulnerable_frames=74, is_special=True, mana_cost=0, projectile=cross_shot,
+        fly_from_px=150, fly_to_px=150, hit_status=STATUS("burning"), next_action=fall, **TELEGRAPH)
+    flight = action(
+        d + "take_flight.tres", "take_flight", "Take Flight",
+        "Beats his wings and is gone into the dark above (nothing can reach him): fire falls in a lane down the room, "
+        "then one across it, and then he comes down.",
+        startup=50, active=4, recovery=30, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        invulnerable_from=0, invulnerable_frames=84, is_special=True, mana_cost=0, projectile=lane_shot,
+        fly_from_px=0, fly_to_px=150, hit_status=STATUS("burning"), next_action=cross, **TELEGRAPH)
+    wrath_buff = buff(d + "elder_wrath_buff.tres", "elder_wrath", "Elder Wrath", duration=36000,
                       move_speed_percent=120, action_speed_percent=130)
-    wrath = action(
-        d + "elder_wrath.tres", "elder_wrath", "Elder Wrath",
-        "The Elder Wyrm wakes fully: more dragonkin rise to his side and he fights faster for the rest of the fight.",
-        startup=64, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="grunt", summon_count=4, self_buff=wrath_buff, **TELEGRAPH)
+    rising = action(
+        d + "dragonstorm_rising.tres", "dragonstorm_rising", "Dragonstorm",
+        "Takes off again and the edge of the roost catches fire: the ring closes while he circles, fire falls in "
+        "lanes, and he comes down faster than before.",
+        startup=50, active=4, recovery=30, damage=60, hitstun=36, blockstun=16, poise="heavy", hitstop=14,
+        invulnerable_from=0, invulnerable_frames=84, is_special=True, mana_cost=0, projectile=lane_shot,
+        fly_from_px=0, fly_to_px=150, hit_status=STATUS("burning"), self_buff=wrath_buff, next_action=cross, **TELEGRAPH)
+    for flown in ("take_flight", "dragonstorm_rising", "fire_cross"):
+        look(flown, "roar", "fire", projectile_shape="flames")
+    look("wyrmfall", "slam", "fire", area_shape="flames")
     # Dragonstorm (docs/design/boss-uniques.md): fire rains in lanes on each fighter and across the room.
     storm_shot = projectile(d + "dragonstorm_projectile.tres", speed=0, lifetime=66, radius=20, spawn_distance=0,
                             burst_radius=100, rain_count=7, rain_radius=480)
@@ -363,14 +387,15 @@ def wyrm():
         "chest": armor("wyrm_scales", "Wyrm Scale Mail", 2, 18, 20),
         "pants": armor("wyrm_greaves", "Scaled Greaves", 3, 10, 10),
     }
-    phases = [phase(d + "phase_1.tres", 66, roar), phase(d + "phase_2.tres", 33, wrath)]
+    phases = [phase(d + "phase_1.tres", 66, flight), phase(d + "phase_2.tres", 33, rising)]
     unit("dragonkin_wyrm", "Vyrathax the Elder Wyrm",
          "The oldest of the dragonkin: golden crown, teal scales no blade has scratched, and a glaive of dragonbone. "
          "He breathes a cone of fire, sweeps his tail and calls his kin. Every blow is slow and heavy.",
          2, health_percent=900, damage_percent=100, speed_percent=70, size_percent=175, rank=3,
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
-         gear=gear, weapon=glaive, specials=[breath, tail, gust, roar, storm], ai=profile, phases=phases)
+         gear=gear, weapon=glaive, specials=[breath, tail, gust, storm], ai=profile, phases=phases,
+         ring_phase=2, ring_start_px=560, ring_end_px=280, ring_seconds=50, ring_damage=30, ring_status=STATUS("burning"))
     look("wyrm_light", "halberd_thrust", "pierce")
     look("wyrm_medium", "halberd_sweep", "slash")
     look("wyrm_heavy", "hammer_crush", "slash")
@@ -378,8 +403,6 @@ def wyrm():
     look("tail_sweep", "slam", "slash", area_shape="sweep")
     look("dragonstorm", "roar", "fire", projectile_shape="flames")
     look("wing_gust", "throw", "nature", projectile_shape="tornado")
-    look("dragon_roar", "roar", "fire")
-    look("elder_wrath", "roar", "fire")
 
 
 # --- The other two bosses of each dungeon ---------------------------------------------------------
@@ -858,15 +881,32 @@ def ember_drake():
                     startup=80, active=6, recovery=50, no_hitbox=True, is_special=True, mana_cost=0,
                     summon_unit="dragon_egg", summon_count=3, **TELEGRAPH)
     look("clutch", "roar", "fire")
+    # Hit and run (docs/design/boss-uniques.md): from 66% he leaves embers wherever he has walked, so the room slowly
+    # catches fire. At 25% the Inferno: the whole floor burns but for three islands of stone (UnitData.floor_*).
+    trail_shot = projectile(d + "ember_trail_projectile.tres", speed=0, lifetime=420, radius=46, spawn_distance=0,
+                            max_hits=14, hit_interval=30)
+    trail = action(d + "ember_trail.tres", "ember_trail", "Ember Trail",
+                   "Embers fall from his scales where he walks, and the floor keeps burning there.",
+                   startup=1, active=1, recovery=1, damage=10, hitstun=8, blockstun=4, poise="light", hitstop=4,
+                   is_special=True, mana_cost=0, projectile=trail_shot, hit_status=STATUS("burning"))
+    look("ember_trail", "roar", "fire", projectile_shape="flames")
+    inferno = action(d + "inferno.tres", "inferno", "Inferno",
+                     "The fire inside him bursts out: in a few seconds the whole floor burns but for three islands of "
+                     "stone. Get on one, and fight him from there.",
+                     startup=62, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
+                     self_buff=d + "inferno_buff.tres", **TELEGRAPH)
     profile = ai(d + "ai.tres", spacing=80, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
-    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_3.tres", 50, clutch), phase(d + "phase_2.tres", 33, last)]
+    phases = [phase(d + "phase_1.tres", 66, call), phase(d + "phase_3.tres", 50, clutch), phase(d + "phase_2.tres", 25, inferno)]
     finish("dragonkin_ember", "Skarn the Ember Drake",
            "A young drake with red scales and the hottest fire in the roost. His breath burns in a long cone and "
            "his wings knock you flat.",
            d, {"helm": ("skarn_crown", "Ember Crown", 0, 9, 8), "gloves": ("skarn_gauntlets", "Red Gauntlets", 1, 5, 5),
                "chest": ("skarn_scales", "Ember Scale Mail", 2, 17, 20), "pants": ("skarn_greaves", "Red Greaves", 3, 9, 10)},
-           w, [breath, buffet, call, embers], profile, phases, 850, 74, 170)
+           w, [breath, buffet, call, embers], profile, phases, 850, 74, 170,
+           extra=dict(frenzy_phase=1, frenzy_step_px=110, frenzy_pool=trail,
+                      floor_phase=3, floor_islands=3, floor_island_px=110, floor_spread_px=260, floor_warn_seconds=4,
+                      floor_damage=24, floor_status=STATUS("burning"), floor_look="embers"))
     look("skarn_light", "axe_cleave", "slash")
     look("skarn_medium", "axe_cleave", "slash")
     look("skarn_heavy", "hammer_crush", "fire")
@@ -918,18 +958,27 @@ def frost_wyrm():
                   reach=520, half_width=34, is_special=True, mana_cost=0, hit_status=STATUS("slowed"),
                   beam_bounces=4, beam_unit="frost_crystal", beam_width_px=44, beam_damage=52, **TELEGRAPH)
     look("raise_crystals", "roar", "ice")
+    # Absolute Zero (docs/design/boss-uniques.md): at 33% the cold takes the whole room. Only round the three warm
+    # braziers can anyone stand; everywhere else chills and hurts every second (UnitData.floor_*).
+    zero = action(d + "deep_winter.tres", "deep_winter", "Absolute Zero",
+                  "The roost freezes over: in a few seconds the cold takes the whole room. Only by the three braziers "
+                  "is it warm enough to stand.",
+                  startup=62, active=6, recovery=40, no_hitbox=True, is_special=True, mana_cost=0,
+                  self_buff=d + "deep_winter_buff.tres", **TELEGRAPH)
     look("raise_more_crystals", "roar", "ice")
     look("frost_beam", "spear_lunge", "ice")
     profile = ai(d + "ai.tres", spacing=84, light_weight=25, medium_weight=25, heavy_weight=20,
                  special_weight=35, attack_cooldown_min=70, attack_cooldown_max=130)
     phases = [phase(d + "phase_0.tres", 100, stand), phase(d + "phase_1.tres", 66, call), phase(d + "phase_3.tres", 50, stand2),
-              phase(d + "phase_2.tres", 33, last)]
+              phase(d + "phase_2.tres", 33, zero)]
     finish("dragonkin_frost", "Nyssara the Frost Wyrm",
            "A white-scaled wyrm of the high roost, with a glaive of ice. Her breath freezes, her wings throw "
            "shards, and the cold slows everything she touches.",
            d, {"helm": ("nyssara_crown", "Rime Crown", 0, 9, 8), "gloves": ("nyssara_gauntlets", "Frost Gauntlets", 1, 5, 5),
                "chest": ("nyssara_scales", "Frost Scale Mail", 2, 17, 20), "pants": ("nyssara_greaves", "White Greaves", 3, 9, 10)},
-           w, [breath, shards, call, crystals, beam, stand], profile, phases, 850, 72, 170)
+           w, [breath, shards, call, crystals, beam, stand], profile, phases, 850, 72, 170,
+           extra=dict(floor_phase=4, floor_islands=3, floor_island_px=120, floor_spread_px=280, floor_warn_seconds=4,
+                      floor_damage=14, floor_status=STATUS("slowed"), floor_look="frost"))
     look("nyssara_light", "halberd_thrust", "ice")
     look("nyssara_medium", "halberd_sweep", "ice")
     look("nyssara_heavy", "hammer_crush", "ice")

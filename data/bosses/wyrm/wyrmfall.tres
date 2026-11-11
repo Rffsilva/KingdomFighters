@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/statuses/staggered.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"wyrmfall"
+display_name = "Wyrmfall"
+description = "Folds his wings and drops on one of you: a wide ring where he lands. Watch his shadow."
+kind = 0
+startup = 60
+active = 8
+recovery = 56
+damage = 84
+hitstun = 44
+blockstun = 18
+poise = 3
+hitstop = 18
+area_radius = 170
+push_distance = 80
+push_frames = 10
+is_special = true
+mana_cost = 0
+invulnerable_from = 0
+invulnerable_frames = 60
+move_distance = 420
+move_start = 14
+move_frames = 44
+fly_from_px = 150
+fly_to_px = 0
+telegraphed = true
+hit_status = ExtResource("2_r")

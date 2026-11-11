@@ -6,6 +6,6 @@
 script = ExtResource("1_script")
 id = &"elder_wrath"
 display_name = "Elder Wrath"
-duration = 3600
+duration = 36000
 move_speed_percent = 120
 action_speed_percent = 130

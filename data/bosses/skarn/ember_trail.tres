@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/skarn/ember_trail_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ember_trail"
+display_name = "Ember Trail"
+description = "Embers fall from his scales where he walks, and the floor keeps burning there."
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+damage = 10
+hitstun = 8
+blockstun = 4
+poise = 0
+hitstop = 4
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")
