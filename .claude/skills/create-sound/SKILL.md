@@ -40,6 +40,13 @@ A track whose name starts with one of `music_lib.LAND_TRACKS` belongs to that la
 
 **A new signature voice** (a new land): a function in `synth32.py` beside the six, dark (under about 2.6 kHz), with a character the others lack (how the note starts, how it is held, what noise is in it); a plucked voice must pluck again while a long note is held; no struck voice with out-of-tune partials (it reads as cow bells: Ricardo, 2026-11-10). Add it to `SIGNATURE_GAIN` at 1.0, run `python3 tools/audio/signature_check.py` and write in the gain it prints (a little under for a plucked voice); add the land to `SIGNATURE`, `HALLS` and `LAND_TRACKS`; `signature_check.py --demo out.mp3` is the listening file. Rerender every track of the land (four jobs side by side: `python3 tools/gen_audio.py --music a b c &`).
 
+## The tune, a sting, a camp tune (2026-11-11)
+1. Read "The tune" in [sound-bible](../sound-bible/SKILL.md) and "One tune through the whole game" in [audio.md](../../../docs/design/audio.md).
+2. **A boss that falls** plays `SoundPlayer.fall(SoundScore.sting(land, is_god, braziers_lit))` from its scene, before the scene asks for the next music (which then waits for the sting). No file to add for a dungeon or Survive boss: the land's `fall_<land>` is used.
+3. **A new land**: rows in `BEND`, `LAND_OCTAVE`, `LAND_AREA`, `GOD_THEME`, `FIELD_BOSSES`, `CAMP_BPM` and `WEAVE_BARS` (bars where the area track sits on its tonic and the lead rests), then `python3 tools/gen_audio.py --music <its tracks>` and `--theme`; a camp purpose for its musician in `WorldAlive`.
+4. **A new one-shot or looped tune that is not music**: build it like `_sting` / the camp tunes (returned by `stings()` / `tunes()`), so `--theme` renders it into `audio/theme/` and `theme_check.py` knows it. One-shots play through `SoundPlayer.fall`, loops by distance through `SoundPlayer.tune(name, volume)`.
+5. `python3 tools/audio/theme_check.py` (exit 0), `tests/test_sound.gd`, and a listening file with `--demo`.
+
 ## The space of a place (2026-11-10)
 `data/audio/spaces.json`: a new ambience bed goes in `beds`, a new open world region in `regions` (`test_space` fails without it; a god's arena is the `hall` by itself), a new family of loud sounds in `carry` (and `ring` when it is steel). A new space is a row in `spaces` (`taps` and a `tail` or null), then `python3 tools/gen_audio.py --space` and commit `audio/space/` with its `.import` files (run `godot --headless --path . --import`). A scene whose place is not its bed's calls `SoundPlayer.space(...)` after `SoundPlayer.ambience(...)` (the bed sets the space, so the order matters). Listen: `python3 tools/sound_audit.py space out.mp3 --names hit_blunt_h,parry_ok`.
 

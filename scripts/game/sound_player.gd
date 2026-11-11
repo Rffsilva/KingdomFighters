@@ -153,6 +153,20 @@ const ECHO_REPEAT_MSEC := 140
 const ECHO_QUEUE := 12
 const TAIL_MSEC := 160
 const SPACE_TRIM_DB := 0.0
+## A boss's fall (2026-11-11): the music is cut over FALL_CUT seconds and a sting plays (SoundScore.sting:
+## its file opens on a bar of silence and one toll); the music asked for meanwhile waits and comes back
+## over FALL_RETURN seconds, FALL_OVERLAP_MSEC before the sting's hall has died away.
+const FALL_CUT := 0.08
+const FALL_RETURN := 3.5
+const FALL_OVERLAP_MSEC := 1200
+## The Perfect parry's tuned ring: the sounds `parry_ring_<streak>` are not in the bank, `play` turns
+## them into the bank's tone at the pitch SoundScore.tone gives for the music playing.
+const RING_PREFIX := "parry_ring_"
+## A tune somebody plays in the world (a camp's musician, the Helper's hum): it stops over TUNE_CUT
+## seconds when its player stops (or the scene stops asking for it for TUNE_WATCH_MSEC).
+const TUNE_CUT := 0.1
+const TUNE_WATCH_MSEC := 400
+const TUNE_TRIM_DB := 0.0
 ## Most semitones a run of coin pickups climbs.
 const COIN_STREAK_MAX := 12
 ## The same sound isn't started twice within this many milliseconds.
@@ -197,6 +211,15 @@ var _bed: AudioStreamPlayer
 var _bed_fading: AudioStreamPlayer
 var _wanted_bed := &""
 var _bed_tween: Tween
+## The sting of a boss's fall, when it gives way to the music again (msec, 0: none) and the track waiting.
+var _sting: AudioStreamPlayer
+var _fall_until := 0
+var _after_fall := &""
+## The tune played in the world now (&"" none), its player and when a scene last asked for it.
+var current_tune := &""
+var _tune: AudioStreamPlayer
+var _tune_seen := 0
+var _tune_tween: Tween
 var _echo_players: Array[AudioStreamPlayer] = []
 var _tail_players: Array[AudioStreamPlayer] = []
 ## Echoes waiting: each {at (msec), stream, volume, pitch}.
@@ -227,6 +250,10 @@ func _ready() -> void:
 	_fading = _music_player()
 	_stem = _music_player()
 	_stem_fading = _music_player()
+	_sting = _music_player()
+	_tune = AudioStreamPlayer.new()
+	_tune.bus = SFX_BUS
+	add_child(_tune)
 	_bed = _bed_player()
 	_bed_fading = _bed_player()
 	_load_settings()
@@ -299,7 +326,12 @@ static func next_fight_mix(mix: float, on: bool, delta: float) -> float:
 
 
 func _process(delta: float) -> void:
-	_play_echoes(Time.get_ticks_msec())
+	var now := Time.get_ticks_msec()
+	_play_echoes(now)
+	if _fall_until > 0 and now >= _fall_until:
+		_end_fall()
+	if current_tune != &"" and tune_dropped(now, _tune_seen):
+		play_tune(&"", 0.0)
 	var dipped := next_dip(dip_db, Time.get_ticks_msec() < _dip_until, delta)
 	if dipped != dip_db:
 		dip_db = dipped
@@ -310,6 +342,12 @@ func _process(delta: float) -> void:
 	var on := Time.get_ticks_msec() - _fight_seen < int(FIGHT_HOLD * 1000.0)
 	fight_mix = next_fight_mix(fight_mix, on, delta)
 	_stem.volume_db = linear_to_db(maxf(fight_mix, 0.001))
+
+
+## The track playing now (&"" none, or no sound node).
+static func playing() -> StringName:
+	var p := instance()
+	return p.current_music if p else &""
 
 
 static func music(track: StringName) -> void:
@@ -367,6 +405,10 @@ static func pick_take(count: int, last: int, roll: int) -> int:
 
 
 func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
+	# The Perfect parry's ring is played in the key of the music playing.
+	var cue := tuned(sound, pitch, current_music)
+	sound = cue.sound
+	pitch = cue.pitch
 	if bank == null or not bank.has(sound) or volume <= 0.01:
 		return
 	var now := Time.get_ticks_msec()
@@ -470,6 +512,10 @@ func play_music(track: StringName, fade := 0.5) -> void:
 		current_space = &""
 		if current_ambience != &"":
 			stop_ambience()
+	if falling():
+		# A boss just fell: the sting plays alone, this track comes in after it.
+		_after_fall = track
+		return
 	if track == current_music and (_music.playing or not unlocked):
 		return
 	if not unlocked:
@@ -517,6 +563,100 @@ func play_music(track: StringName, fade := 0.5) -> void:
 	_tween.chain().tween_callback(func():
 		_fading.stop()
 		_stem_fading.stop())
+
+
+## A boss fell: the music stops at once, `sting` (a file in audio/theme/: silence, one toll, a tune)
+## plays alone, and the track that was playing, or the one asked for while it plays, comes back after it.
+static func fall(sting: StringName) -> void:
+	var p := instance()
+	if p:
+		p.play_fall(sting)
+
+
+## Whether a boss's sting has the stage (music asked for now waits for it).
+func falling() -> bool:
+	return _fall_until > 0
+
+
+func play_fall(sting: StringName) -> void:
+	if _music == null or not unlocked or not SoundScore.has(sting):
+		return
+	var stream := load(SoundScore.THEME_DIR + String(sting) + ".ogg") as AudioStreamOggVorbis
+	if stream == null:
+		return
+	stream.loop = false
+	var back := fall_back(_after_fall, current_music, falling())
+	stop_music(FALL_CUT)
+	_after_fall = back
+	_sting.stream = stream
+	_sting.volume_db = 0.0
+	_sting.play()
+	_fall_until = Time.get_ticks_msec() + maxi(int(stream.get_length() * 1000.0) - FALL_OVERLAP_MSEC, 1)
+
+
+## The track that comes back after a sting: the one asked for while a sting already had the stage
+## (`waiting`), else the one that was playing when the boss fell.
+static func fall_back(waiting: StringName, was_playing: StringName, already_falling: bool) -> StringName:
+	return waiting if already_falling else was_playing
+
+
+## Whether a tune last asked for at `seen` (msec) has been dropped by its scene.
+static func tune_dropped(now: int, seen: int) -> bool:
+	return now - seen > TUNE_WATCH_MSEC
+
+
+## The bank sound and pitch a cue plays as: a Perfect parry's ring (RING_PREFIX and the streak) becomes
+## the bank's tone at the note of `track`'s key; anything else is itself.
+static func tuned(sound: StringName, pitch: float, track: StringName) -> Dictionary:
+	if not String(sound).begins_with(RING_PREFIX):
+		return {"sound": sound, "pitch": pitch}
+	var ring := SoundScore.tone(track, String(sound).trim_prefix(RING_PREFIX).to_int())
+	return {"sound": ring.sound, "pitch": pitch * float(ring.pitch)}
+
+
+func _end_fall() -> void:
+	_fall_until = 0
+	var track := _after_fall
+	_after_fall = &""
+	if track != &"":
+		play_music(track, FALL_RETURN)
+
+
+## A tune somebody plays in the world (a file in audio/theme/, looping), heard at `volume` (0..1, by
+## how far its player is). A scene calls it every step while the tune should sound; &"" or 0 stops it,
+## and so does not asking any more.
+static func tune(name: StringName, volume: float) -> void:
+	var p := instance()
+	if p:
+		p.play_tune(name, volume)
+
+
+func play_tune(name: StringName, volume: float) -> void:
+	if _tune == null:
+		return
+	if name == &"" or volume <= 0.01 or not unlocked:
+		if current_tune != &"":
+			current_tune = &""
+			if _tune_tween:
+				_tune_tween.kill()
+			_tune_tween = create_tween()
+			_tune_tween.tween_property(_tune, "volume_db", -60.0, TUNE_CUT)
+			_tune_tween.tween_callback(_tune.stop)
+		return
+	_tune_seen = Time.get_ticks_msec()
+	if name != current_tune:
+		if not SoundScore.has(name):
+			return
+		var stream := load(SoundScore.THEME_DIR + String(name) + ".ogg") as AudioStreamOggVorbis
+		if stream == null:
+			return
+		stream.loop = true
+		if _tune_tween:
+			_tune_tween.kill()
+		current_tune = name
+		_tune.stream = stream
+		_tune.play()
+	_tune.volume_db = linear_to_db(volume) + TUNE_TRIM_DB
 
 
 ## An ambience bed under the music; asking for the one already playing does nothing.
@@ -576,6 +716,7 @@ func stop_music(fade := 0.5) -> void:
 		return
 	current_music = &""
 	_wanted_music = &""
+	_after_fall = &""
 	if _tween:
 		_tween.kill()
 	_tween = create_tween().set_parallel(true)

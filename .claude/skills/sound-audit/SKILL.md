@@ -31,6 +31,7 @@ Baseline 2026-11-07: 64 of 211 sounds flagged (NOBODY 52, SQUEAK 17, HIGH 12, SO
 ## Lands and spaces (2026-11-10)
 ```
 python3 tools/sound_audit.py lands                 # each track's land, signature voice, its notes; exit 1 on NOSIGN or BORROWED
+python3 tools/audio/theme_check.py                 # the tune's stings, camp tunes, lullaby and score.json exist; --demo DIR writes listening files
 python3 tools/audio/signature_check.py             # each signature voice's level and tone against the marcato
 python3 tools/audio/signature_check.py --demo out.mp3    # each instrument alone, to listen to
 python3 tools/sound_audit.py space out.mp3 --names hit_blunt_h,parry_ok   # a sound dry, then in every space as the game mixes it

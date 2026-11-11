@@ -528,6 +528,23 @@ def parry_perfect():
     return dk.level(dk.punch(dk.room(x, dk.RT * 0.7, dk.WET * 1.3)), -12.0)
 
 
+## The tuned ring of a Perfect parry (2026-11-11): a blade singing one true note. The game plays it with
+## the Perfect parry, bent to a note of the scale of the music playing, a step higher with each Perfect
+## parry of a streak (SoundPlayer.tuned). Two takes an octave apart, so no note is bent more than a
+## tritone from its take. PARRY_TONE_MIDI is the low take's note (SoundPlayer.TONE_MIDI must match).
+PARRY_TONE_MIDI = 57
+
+
+def parry_tone(octave=0):
+    """True harmonics (no inharmonic partials: it has to sit in a key), the octave strongest so a phone
+    plays the note, a short steel tick in front, no pitch drop."""
+    f = 440.0 * 2 ** ((PARRY_TONE_MIDI - 69) / 12.0) * 2 ** octave
+    ring = dk.resonator(f, 0.85, ratios=(1.0, 2.0, 3.0, 4.0, 6.0), taus=(0.42, 0.34, 0.2, 0.12, 0.06), drop=1.0)
+    twin = dk.resonator(f * 1.003, 0.85, ratios=(2.0, 4.0), taus=(0.3, 0.1), drop=1.0)
+    x = dk.mix(ring * 0.6, (twin * 0.35, 0, 1), (dk.crunch(0.012, 2500, dk.TOP + 1500, 0.004), 0, 0.25))
+    return dk.level(dk.room(x, dk.RT * 0.5, dk.WET), -15.0)
+
+
 def deflect():
     """A parried shot sent back: a hard glancing clang that drops away."""
     x = dk.mix(dk.resonator(520, 0.35, drop=0.9) * 0.5, (dk.crunch(0.03, 1800, dk.TOP + 1000, 0.006), 0, 0.8),
@@ -894,6 +911,8 @@ def recipes():
     r["dodge"] = dodge
     r["evade"] = evade
     r["parry_perfect"] = parry_perfect
+    r["parry_tone"] = parry_tone
+    r["parry_tone_hi"] = lambda: parry_tone(1)
     r["deflect"] = deflect
     r["swap"] = swap
     for kind in STATUSES:

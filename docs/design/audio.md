@@ -85,6 +85,29 @@ A dungeon plays the track named after its theme id (`dungeon.gd` `_theme_track`,
 
 `tools/audio/synth.py` has `MODERN` on: band-limited (polyBLEP) pulses and saws, a smooth triangle, interpolated noise and no bit crushing. `tools/audio/sfx32.py` finishes every sound (`polish`): a **room tail** on the big ones (jingles, Skills that fall from the sky or burst around the user, chest, gems, KO), a **low layer** under heavy blows and Supers, a trimmed silent end and a soft ceiling. The six **jingles** are played by brass, strings, horn, timpani, nylon guitar, bells and a choir. Sound names and categories did not change, so `SoundMap` and the Skill and weapon data need nothing. The per-group levels are still the `SoundDirector`'s volumes (see "Levels and event sounds" above); `test_combat_levels` reads the bank's 16-bit samples.
 
+## One tune through the whole game (built 2026-11-11, Ricardo: "Hit all 6. I love the ideas"; the tune and every number are Claude's, Proposed until he has listened)
+
+Six things that make the sound one you remember. Listening files: project files `sound-review/theme/` (written by `python3 tools/audio/theme_check.py --demo DIR`; without `--demo` it checks every file below exists and exits 1 when one is missing).
+
+**1. The family's tune.** One tune in two halves, written in scale degrees so every mode bends it: the **call** (`music_lib.FAMILY_CALL`) and the **answer** (`FAMILY_ANSWER`). It is the tune the title screen already sang. The lands play **only the call**, on their signature instrument, in their own rhythm and mode (`BEND`: the goblins limp it, the skeletons and trolls play it at half speed, the orcs strike its first note twice, the demons turn round each note, the dragonkin leap the octave), woven over the bars where their area track rests on its tonic (`WEAVE_BARS`, `weave()`, at `WEAVE_GAIN`). The **whole** tune is heard in only three places: at home (the courtyard's cellos, bars 17 to 20), in the Helper's hum, and when a god falls. `CANDIDATES` holds three tunes for Ricardo's ear (file 1); swapping is the two constants and a rerender.
+
+**2. A god's theme in four pieces.** Each god has a four bar theme (`GOD_THEME`). Each of the land's four field bosses carries one bar of it under its own theme, in the low choir, about every `PIECE_EVERY` bars (`FIELD_BOSSES` gives the order, the brazier order). When a field boss falls, its sting plays the theme as far as it is won: one bar after the first brazier, all four after the last. Woven parts are `Channel.extra`: the fight layer and the fight stems do not read them, so no stem was re-rendered.
+
+**3. A camp musician.** One civilian in a camp of each land (the cook camp, ossuary, stew pit, warband or hatchery) plays the call on the land's instrument (`audio/theme/camp_<land>.ogg`, a mono loop). It is heard from `WorldAlive.MUSIC_PX` away, louder as you come near, and **stops dead** when the musician sees you and runs (`WorldAlive.music_heard`, `SoundPlayer.tune`). View only.
+
+**4. The Perfect parry sings in key.** Under the clang, a Perfect parry rings a tone (`parry_tone` in the bank) tuned to the key of the track that is playing, and each parry of a streak climbs one step of that track's scale, up to an octave (`SoundScore.tone`, `TONE_STEPS`; the keys are `data/audio/score.json`, written from `music_lib.py`'s key table by `gen_audio.py --theme`). `SoundDirector` sends `parry_ring_<streak>`; `SoundPlayer.tuned` turns it into the tone and its pitch. With no music it rings on the tone's own note.
+
+**5. Silence on the killing blow.** When a boss falls the music is cut in `SoundPlayer.FALL_CUT` seconds, there is a second of nothing, **one toll**, and then the sting: `fall_<land>` (the call on the land's instrument) for a dungeon or Survive boss, `omen_<land>_<1..4>` for a field boss (the god's theme so far), `fall_god_<land>` for a god (the land asks, the Kingdom's strings answer: the whole tune). The area's music comes back afterwards over `FALL_RETURN` seconds; a track asked for while the sting plays waits for it (`SoundPlayer.fall`, `_after_fall`). The old win jingle no longer plays there. Hooks: `world.gd` `_boss_beaten`, `dungeon.gd` on a cleared boss floor, `survivors.gd` on `boss_down`.
+
+**6. A human voice.** The Helper hums the whole tune, heard within `Courtyard.LULLABY_PX` of them (`audio/theme/lullaby.ogg`). **It is a synthesized hum (`synth32.hum`) standing in for a real voice**: record someone humming the tune of file 6 (any key, about 20 seconds, a quiet room), save it over that file as a mono .ogg and it is in the game; nothing else changes.
+
+| What | Where | How to render |
+|---|---|---|
+| The tune, bends, god themes, stings, camp tunes, lullaby | `tools/audio/music_lib.py` ("One family theme" and after) | `python3 tools/gen_audio.py --theme [names]` writes `audio/theme/*.ogg` (43 files, 3.9 MB; stings at -16 LUFS, tunes at -20) and `data/audio/score.json` |
+| The woven tracks | the 7 area tracks, the courtyard and the 24 field boss themes | `python3 tools/gen_audio.py --music <track>` |
+| The parry tone | `sfx_lib.parry_tone` | `python3 tools/gen_audio.py --sfx` |
+| The game side | `SoundScore`, `SoundPlayer.fall` / `tune` / `tuned`, `SoundDirector`, `WorldAlive` | `tests/test_sound.gd` (`test_score`, `test_fall_and_tunes`) |
+
 ## Each land's own sound (built 2026-11-10, the pipeline review; Ricardo: "hit them all")
 
 **A signature instrument per land.** The review found 53 of the 74 tracks led by the same `marcato` strings. Now the marcato and the cello are the **Kingdom's** voice (title, courtyard, battle, training, Survive, the shared boss track), and each land has an instrument no other land plays, in its area track, its dungeon's track and the themes of all its bosses and its god (68 tracks):

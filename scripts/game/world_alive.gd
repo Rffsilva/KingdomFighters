@@ -18,6 +18,13 @@ const BACK_PX := 750
 const BACK_TICKS := 150
 const BARKS: Array[String] = ["Yoink!", "Shinies!", "Oi! Oi!", "Get 'em!", "Not the stew!", "Intruder!", "Mine!"]
 const CROWS_MAX := 8
+## A camp's musician (2026-11-11): one of the folk of a cook's, ossuary's, stew pit's, warband's or
+## hatchery's camp sits practising the land's tune on the land's own instrument (the family's call as
+## that land bends it: SoundScore.camp_tune). It is heard from MUSIC_PX away, louder the nearer, and
+## stops dead when the musician sees you and runs (FLEE_PX); it starts again once they dare come back.
+const MUSICIAN: StringName = &"play"
+const MUSIC_PX := 1400.0
+const MUSIC_GAIN := 1.8
 
 var map: WorldMap
 var reduced := false
@@ -139,7 +146,7 @@ func _make_civilians() -> void:
 		match camp.purpose:
 			&"cook":
 				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"stir", "hide": tent})
-				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": &"sit", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": MUSICIAN, "hide": tent})
 			&"gambling":
 				for k in 3:
 					_add(&"goblin", Vector2(center) + Vector2(-50 + k * 50.0, 50), {"job": &"dice", "hide": tent})
@@ -153,7 +160,7 @@ func _make_civilians() -> void:
 				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
 			# The skeletons' camps (the Barrowfields): bones sorted, vigils kept, gallows built, graves dug.
 			&"ossuary":
-				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"sit", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": MUSICIAN, "hide": tent})
 				_add(&"goblin", Vector2(center) + Vector2(-90, 30), {"job": &"dig", "hide": tent})
 			&"vigil", &"reliquary":
 				for k in 2:
@@ -166,7 +173,7 @@ func _make_civilians() -> void:
 			# The trolls' camps (the Deepmoss): a stew stirred, a toll counted, stone cut, moss tended, bones gnawed.
 			&"stew_pit":
 				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"stir", "hide": tent})
-				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": &"sit", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": MUSICIAN, "hide": tent})
 			&"toll_bridge":
 				for k in 2:
 					_add(&"goblin", Vector2(center) + Vector2(-40 + k * 80.0, 50), {"job": &"dice", "hide": tent})
@@ -181,7 +188,7 @@ func _make_civilians() -> void:
 			# The orcs' camps (the Bloodfields): fires tended, bets laid in the pit, iron beaten, drums kept, wolves watched.
 			&"warband":
 				_add(&"goblin", Vector2(center) + Vector2(60, 20), {"job": &"stir", "hide": tent})
-				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": &"sit", "hide": tent})
+				_add(&"goblin", Vector2(center) + Vector2(-100, -20), {"job": MUSICIAN, "hide": tent})
 			&"blood_pit":
 				for k in 2:
 					_add(&"goblin", Vector2(center) + Vector2(-40 + k * 80.0, 50), {"job": &"dice", "hide": tent})
@@ -193,7 +200,9 @@ func _make_civilians() -> void:
 			&"wolf_pen":
 				_add(&"goblin", Vector2(center) + Vector2(100, 40), {"job": &"sit", "hide": tent})
 			# The dragonkin's camps (the Cinder Spine): a clutch tended, scales hammered, a hoard counted, a sun prayed to, a cave kept.
-			&"hatchery", &"frost_cave":
+			&"hatchery":
+				_add(&"goblin", Vector2(center) + Vector2(-50, 30), {"job": MUSICIAN, "hide": tent})
+			&"frost_cave":
 				_add(&"goblin", Vector2(center) + Vector2(-50, 30), {"job": &"sit", "hide": tent})
 			&"scale_forge":
 				_add(&"goblin", Vector2(center) + Vector2(-40, 20), {"job": &"hammer", "hide": tent})
@@ -216,6 +225,15 @@ func _tent_of(camp_id: int) -> Vector2:
 		if d.camp == camp_id and d.kind == &"tent":
 			return Vector2(d.pos)
 	return Vector2(map.camps[camp_id].center)
+
+
+## How loud the nearest musician still playing is heard at the player (0 none, 1 full): SoundPlayer.tune.
+func music_heard() -> float:
+	var best := 0.0
+	for t in things:
+		if t.kind == &"goblin" and t.get("job", &"") == MUSICIAN and t.state == &"idle":
+			best = maxf(best, SoundScore.heard(t.pos.distance_to(player), MUSIC_PX))
+	return minf(best * MUSIC_GAIN, 1.0)
 
 
 # --- Each frame ---
@@ -456,9 +474,41 @@ func _draw_goblin(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) 
 			# A candle held low; the flame gutters.
 			canvas.draw_line(s + Vector2(10, -14), s + Vector2(10, -22), p.c(&"bone"), 3.0)
 			canvas.draw_circle(s + Vector2(10 + sin(frame * 0.2 + t.seed) * 1.0, -26), 2.5, p.c(&"fire"))
+		MUSICIAN:
+			_draw_musician(canvas, p, t, s)
 		&"fuse":
 			if (frame / 3) % 3 == 0:
 				canvas.draw_circle(s + Vector2(12, -8), 2.5, p.c(&"fire"))
+
+
+## A musician at work (only while it sits and plays): the land's instrument in its hands and the notes
+## it sends up, so the eye finds where the tune comes from. The trolls sing, so theirs is only notes;
+## the skeletons rub glasses on a board; the others bow or pluck a box with a neck.
+func _draw_musician(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) -> void:
+	if t.state != &"idle":
+		return
+	var who: StringName = map.region.civilian_figure
+	var sway := sin(frame * 0.09 + t.seed)
+	if who == &"skeleton":
+		p._box(canvas, s + Vector2(18, 0), 26.0, 12.0, 10.0, p.c(&"wood"), p.c(&"hide"))
+		for k in 3:
+			p._ellipse(canvas, s + Vector2(9 + k * 9.0, -12), 3.5, 2.0, p.c(&"bone"))
+		canvas.draw_line(s + Vector2(6, -22), s + Vector2(18 + sway * 8.0, -13), p.c(&"bone"), 2.0)
+	elif who != &"troll":
+		# The box on the knee, its neck up past the shoulder, the bow (or the plucking hand) across it.
+		p._ellipse(canvas, s + Vector2(12, -14), 7.0, 9.0, p.c(&"wood"))
+		canvas.draw_line(s + Vector2(12, -20), s + Vector2(20, -42), p.c(&"wood"), 3.0)
+		canvas.draw_line(s + Vector2(-2 + sway * 6.0, -20), s + Vector2(24 + sway * 6.0, -12), p.c(&"bone"), 2.0)
+	# Notes drifting up and fading: one every NOTE_EVERY frames, three in the air.
+	for k in 3:
+		var age := fposmod(frame + t.seed * 7.0 + k * NOTE_EVERY, NOTE_EVERY * 3.0) / (NOTE_EVERY * 3.0)
+		var at := s + Vector2(18.0 + sin(age * 6.0 + k) * 8.0, -52.0 - age * 46.0)
+		var ink := Color(p.c(&"bone"), (1.0 - age) * 0.85)
+		canvas.draw_circle(at, 3.0, ink)
+		canvas.draw_line(at + Vector2(2.5, 0), at + Vector2(2.5, -9), ink, 1.5)
+
+
+const NOTE_EVERY := 40.0
 
 
 ## The camp idles over sleeping soldiers, speech bubbles, fireflies, rain and the dusk; drawn over everything.

@@ -40,6 +40,15 @@ Volume (same day): players got a jump scare from the music on the first menu pre
 | Which track plays where | `SoundPlayer.TRACKS`, `SoundPlayer.music(...)` calls (`courtyard.gd`, `dungeon.gd`, `world.gd`, `survivors.gd`, ...), `WorldRegion.music` and `boss_music`, `RaceGod.phase_music`, `SoundPlayer.boss_track` (`boss_<unit id>`) | scenes |
 | Player volumes: sliders, defaults, trims, fade in, browser unlock | `scripts/game/sound_player.gd`, Settings' Audio tab | everything heard |
 
+### The tune (2026-11-11, Proposed until Ricardo listens)
+One family tune holds the score together; do not write a new melody for a land, a sting or a jingle before asking whether the tune should be there instead.
+- `music_lib.FAMILY_CALL` / `FAMILY_ANSWER` (scale degrees): the lands play **only the call**, bent by `BEND` on their signature; the whole tune belongs to the courtyard, the Helper's hum and a fallen god. Keep that rule: the answer is the reward.
+- A god's theme is `GOD_THEME` (four bars), one bar under each field boss (`FIELD_BOSSES`), assembled by the `omen_<land>_<n>` stings.
+- A boss's death is **silence, one toll, a sting** (`SoundPlayer.fall`), never a cheerful jingle.
+- Anything tonal that plays over music (the Perfect parry's ring) is tuned to the track through `SoundScore` and `data/audio/score.json`; keep the key table in `music_lib.py`'s docstring true.
+- Woven parts are `Channel.extra` so `fight()` and the fight stems ignore them.
+- Render with `python3 tools/gen_audio.py --theme`, check with `python3 tools/audio/theme_check.py` (`--demo DIR` for listening files).
+
 ## Rules for every sound effect
 1. **Weight lives in the body band, 120 to 600 Hz.** A sine or triangle drop under 100 Hz (the old `thump`) is lost on laptop and phone speakers: it may add to the body, never replace it. Heavier means more body, lower, longer, with saturation (soft clipping) for grit. Measure: `body` in `sound_audit.py` (impacts at least 0.25; the heavy tier more than the light one).
 2. **Transients are crunch, not hiss.** The front of a hit is a short (under 5 ms attack) band-limited noise crack around 1.5 to 5 kHz, layered over the body. A 9 to 14 kHz noise sweep alone reads as a toy.

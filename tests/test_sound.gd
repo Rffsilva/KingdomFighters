@@ -49,6 +49,8 @@ func _init() -> void:
 		test_tombstone_sounds,
 		test_back_and_start_play,
 		test_space,
+		test_score,
+		test_fall_and_tunes,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -790,3 +792,90 @@ func _bank_has_prefix(prefix: String) -> bool:
 		if String(name).begins_with(prefix):
 			return true
 	return false
+
+
+## The score's facts (SoundScore, 2026-11-11): every track has a land and a key, the Perfect parry's
+## ring is a note of that key climbing with the streak, and every land has its stings and its camp tune.
+func test_score() -> void:
+	var d := SoundScore.data()
+	_check(d.has("tracks"), "the score is read")
+	for track: StringName in SoundPlayer.TRACKS:
+		var entry: Dictionary = d.tracks.get(String(track), {})
+		_check(entry.has("tonic") and entry.get("scale", []).size() == 7, "%s has a key in the score (gen_audio.py --theme)" % track)
+	_check(SoundScore.land_of(&"scrapmoor") == &"goblin" and SoundScore.land_of(&"crypt") == &"goblin", "the goblins' tracks are the goblins'")
+	_check(SoundScore.land_of(&"courtyard") == &"" and SoundScore.land_of(&"nothing") == &"", "the Kingdom's tracks belong to no land")
+	_check(SoundScore.lands().size() == 6, "six lands have a voice")
+	# The ring: the first Perfect parry rings the tonic, each one after a scale step higher, up to the octave.
+	var aeolian: Array[int] = [0, 2, 3, 5, 7, 8, 10]
+	var first := SoundScore.tone_semitones(9, aeolian, 1)
+	_check(first == 0, "in A the first ring is the take's own note")
+	var last := first
+	for streak in range(2, SoundScore.TONE_STEPS + 1):
+		var semis := SoundScore.tone_semitones(9, aeolian, streak)
+		_check(semis > last, "ring %d is higher than ring %d" % [streak, streak - 1])
+		_check(posmod(semis, 12) in aeolian, "ring %d is a note of the scale" % streak)
+		last = semis
+	_check(last == 12 and SoundScore.tone_semitones(9, aeolian, 10) == 12, "the streak climbs to the octave and rings there")
+	for tonic in 12:
+		_check(absi(SoundScore.tone_semitones(tonic, aeolian, 1)) <= SoundScore.TONE_BEND, "the tonic %d is at most a tritone from the take" % tonic)
+	for track: StringName in SoundPlayer.TRACKS:
+		for streak in [1, 4, 8, 10]:
+			var ring := SoundScore.tone(track, streak)
+			_check(_bank.has(ring.sound), "the ring %s is in the bank" % ring.sound)
+			_check(ring.pitch > 0.69 and ring.pitch < 1.42, "%s: ring %d is bent no more than a tritone (%.2f)" % [track, streak, ring.pitch])
+	_check(SoundScore.tone(&"", 1).pitch > 0.69, "with no music the ring falls back on a key")
+	# The director rings it with the Perfect parry.
+	_check(not _bank.has(StringName(SoundPlayer.RING_PREFIX + "1")), "the ring's cue is not a bank sound (SoundPlayer.play tunes it)")
+	# Every land's files.
+	for land in SoundScore.lands():
+		_check(SoundScore.has(SoundScore.sting(land)), "%s has a boss's fall" % land)
+		_check(SoundScore.has(SoundScore.sting(land, true)), "%s has its god's fall" % land)
+		for lit in range(1, SoundScore.OMENS + 1):
+			_check(SoundScore.has(SoundScore.sting(land, false, lit)), "%s has the omen of brazier %d" % [land, lit])
+		_check(SoundScore.sting(land, false, 9) == SoundScore.sting(land, false, SoundScore.OMENS), "more braziers than four play the whole omen")
+		_check(SoundScore.has(SoundScore.camp_tune(land)), "%s has a camp tune" % land)
+	_check(SoundScore.has(SoundScore.LULLABY), "the Helper's lullaby exists")
+	_check(SoundScore.sting(&"") == &"" and not SoundScore.has(&""), "no land, no sting")
+	# Every region's music belongs to a land, so its bosses' falls find their sting.
+	var dir := DirAccess.open("res://data/world/regions")
+	for file in dir.get_files():
+		if file.ends_with(".tres"):
+			var region := load("res://data/world/regions/" + file) as WorldRegion
+			_check(SoundScore.land_of(region.music) != &"", "the region %s plays a land's music (%s)" % [region.id, region.music])
+			if region.civilians and region.god == null:
+				var alive := WorldAlive.new(WorldGenerator.generate(region, 21, 1, 3))
+				var players := 0
+				for t in alive.things:
+					if t.get("job", &"") == WorldAlive.MUSICIAN:
+						players += 1
+				_check(players > 0, "a camp of %s has a musician" % region.id)
+	_check(is_equal_approx(SoundScore.heard(0.0, 100.0), 1.0) and SoundScore.heard(100.0, 100.0) == 0.0 and SoundScore.heard(300.0, 100.0) == 0.0, "a tune fades with distance")
+	_check(SoundScore.heard(20.0, 100.0) > SoundScore.heard(60.0, 100.0), "nearer is louder")
+
+
+## A boss's fall holds the music back until its sting is over, a tune stops when nobody asks for it,
+## and a Perfect parry rings in the key of the music.
+func test_fall_and_tunes() -> void:
+	_check(SoundPlayer.fall_back(&"", &"crypt", false) == &"crypt", "after a sting the track that was playing comes back")
+	_check(SoundPlayer.fall_back(&"courtyard", &"", true) == &"courtyard", "a second fall keeps the track already waiting")
+	_check(not SoundPlayer.tune_dropped(1000, 1000 - SoundPlayer.TUNE_WATCH_MSEC), "a tune asked for a moment ago plays on")
+	_check(SoundPlayer.tune_dropped(1000, 999 - SoundPlayer.TUNE_WATCH_MSEC), "a tune nobody asks for any more stops")
+	# The ring: the director's cue is tuned by the player, anything else passes through.
+	var plain := SoundPlayer.tuned(&"hit_blunt_h", 1.1, &"crypt")
+	_check(plain.sound == &"hit_blunt_h" and is_equal_approx(plain.pitch, 1.1), "an ordinary sound is itself")
+	var one := SoundPlayer.tuned(StringName(SoundPlayer.RING_PREFIX + "1"), 1.0, &"crypt")
+	var five := SoundPlayer.tuned(StringName(SoundPlayer.RING_PREFIX + "5"), 1.0, &"crypt")
+	_check(_bank.has(one.sound) and _bank.has(five.sound), "a ring is a tone of the bank")
+	_check(five.sound != one.sound or five.pitch > one.pitch, "the fifth ring of a streak is higher than the first")
+	var other := SoundPlayer.tuned(StringName(SoundPlayer.RING_PREFIX + "1"), 1.0, &"graveyard")
+	_check(not is_equal_approx(other.pitch, one.pitch) or other.sound != one.sound, "another track's key, another note")
+	# The director rings it with every Perfect parry, by the parrier's streak.
+	var sim := CombatSim.new(CONFIG, 1)
+	sim.add_fighter(PLAYER, Vector2i(-100, 0), 0)
+	sim.add_fighter(DUMMY, Vector2i(100, 0), 4)
+	sim.fighters[1].perfect_streak = 3
+	sim.step([SimInput.new()] as Array[SimInput])
+	var cues := SoundDirector.new().cues(sim, [{"type": "parry", "perfect": true, "target": 1, "attacker": 0, "defense": 0}] as Array[Dictionary])
+	var names: Array = cues.map(func(c): return c.sound)
+	_check(&"parry_perfect" in names, "a Perfect parry clangs")
+	_check(StringName(SoundPlayer.RING_PREFIX + "3") in names, "and rings the third note of its streak (%s)" % [names])

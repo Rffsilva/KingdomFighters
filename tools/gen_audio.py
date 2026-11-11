@@ -197,12 +197,48 @@ def render_music(only=None):
         print("  %-10s %5.1f s  %4d KB" % (name, len(samples) / music_lib.MUSIC_SR, os.path.getsize(ogg_path) // 1024))
 
 
+THEME_DIR = os.path.join(ROOT, "audio", "theme")
+SCORE_PATH = os.path.join(ROOT, "data", "audio", "score.json")
+## A sting sits a little under the tracks (it plays alone, after a bar of silence); a tune somebody
+## plays in the world (a camp musician, the Helper's lullaby) is leveled lower still and mono.
+STING_LUFS = -16.0
+TUNE_LUFS = -20.0
+
+
+def render_theme(only=None):
+    """The stings of a boss's fall and the tunes played in the world (audio/theme/*.ogg), and the
+    score's facts for the game (data/audio/score.json): music_lib.stings, tunes, score."""
+    import json
+    import music_lib
+    synth.SR = music_lib.MUSIC_SR
+    os.makedirs(THEME_DIR, exist_ok=True)
+    with open(SCORE_PATH, "w") as f:
+        json.dump(music_lib.score(), f, indent=1, sort_keys=True)
+        f.write("\n")
+    stings, tunes = music_lib.stings(), music_lib.tunes()
+    for name, track in list(stings.items()) + list(tunes.items()):
+        if only and name not in only:
+            continue
+        tune = name in tunes
+        samples = music_lib.render(track) if tune else music_lib.render_once(track)
+        wav_path = os.path.join(THEME_DIR, name + ".wav")
+        ogg_path = os.path.join(THEME_DIR, name + ".ogg")
+        samples = match_loudness(samples, wav_path, music_lib.MUSIC_SR, TUNE_LUFS if tune else STING_LUFS)
+        write_wav(wav_path, samples, music_lib.MUSIC_SR)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_path, "-ac", "1" if tune else "2",
+                        "-c:a", "libvorbis", "-q:a", str(OGG_QUALITY), ogg_path], check=True)
+        os.remove(wav_path)
+        print("  %-20s %5.1f s  %4d KB" % (name, len(samples) / music_lib.MUSIC_SR, os.path.getsize(ogg_path) // 1024))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sfx", action="store_true")
     ap.add_argument("--music", nargs="*", default=None, metavar="TRACK")
     ap.add_argument("--ambience", nargs="*", default=None, metavar="BED")
     ap.add_argument("--space", action="store_true", help="the room tails of data/audio/spaces.json")
+    ap.add_argument("--theme", nargs="*", default=None, metavar="NAME",
+                    help="the stings and tunes of audio/theme/ and data/audio/score.json")
     ap.add_argument("--preview", metavar="DIR")
     ap.add_argument("--list", action="store_true")
     args = ap.parse_args()
@@ -215,7 +251,10 @@ def main():
     if args.space:
         print("space:")
         render_space()
-    everything = not args.sfx and args.music is None and args.ambience is None and not args.space
+    if args.theme is not None:
+        print("theme:")
+        render_theme(args.theme or None)
+    everything = not args.sfx and args.music is None and args.ambience is None and not args.space and args.theme is None
     if args.sfx or everything or args.preview:
         synth.SR = SFX_SR
         sounds = sfx_lib.build_all()
@@ -231,6 +270,8 @@ def main():
             render_ambience()
             print("space:")
             render_space()
+            print("theme:")
+            render_theme()
         print("music:")
         render_music(args.music or None)
 

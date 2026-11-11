@@ -18,6 +18,8 @@ const BARRIER_VOLUME := 1.3
 const ARMOR_VOLUME := 1.1
 const THORNS_VOLUME := 1.2
 const STAGGER_VOLUME := 1.3
+## The Perfect parry's tuned ring, over its clang.
+const RING_VOLUME := 0.9
 const DOT_VOLUME := 1.0
 ## A telegraphed move (a boss's slow, heavy blow) with at least this much
 ## startup gets a wind-up cue as it starts, so the danger is heard before it
@@ -137,6 +139,8 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		"parry":
 			if e.get("perfect", false):
 				_add(out, &"parry_perfect", target.pos)
+				# Its ring, in the music's key, a step higher with each Perfect parry of the streak (SoundScore.tone).
+				_add(out, StringName(SoundPlayer.RING_PREFIX + str(maxi(target.perfect_streak, 1))), target.pos, RING_VOLUME)
 			else:
 				_add(out, map.defense_sound(e.defense, true), target.pos)
 		"deflect":

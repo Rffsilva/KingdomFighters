@@ -240,7 +240,12 @@ func _read_events() -> void:
 			"fighter":
 				_banner("%s wants a duel" % e.name, STYLE.barrier.lightened(0.2))
 			"boss_down":
-				SoundPlayer.sfx(&"jingle_round_win")
+				# The silence, the toll and the family's call on the act's own instrument (SoundScore.sting).
+				var sting := SoundScore.sting(SoundScore.land_of(SoundPlayer.playing()))
+				if SoundScore.has(sting):
+					SoundPlayer.fall(sting)
+				else:
+					SoundPlayer.sfx(&"jingle_round_win")
 			"level_up":
 				SoundPlayer.sfx(&"jingle_levelup")
 			"won":

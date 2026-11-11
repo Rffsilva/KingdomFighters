@@ -68,7 +68,7 @@ Only the touchpoints beyond "Always". Each kind's `create-*` skill, where there 
 
 **Loot, drop or currency**: `data/loot_config.tres`, `data/loot/` tables, its pickup on the floor and its icon (loot glyphs), the account chest and the overflow sale, XP rules if it rewards, the Online room.
 
-**Sound or music** ([create-sound](../create-sound/SKILL.md)): a recipe in `tools/audio/` and `python3 tools/gen_audio.py`, `sound_map.tres` only for overrides, the Settings Sound test, the sound list (`docs/content/sound-list.md`), commit `audio/`.
+**Sound or music** ([create-sound](../create-sound/SKILL.md)): a recipe in `tools/audio/` and `python3 tools/gen_audio.py`, `sound_map.tres` only for overrides, the Settings Sound test, the sound list (`docs/content/sound-list.md`), commit `audio/`. A boss, land or anything tonal over music: the tune's rules (stings, `SoundScore`, `gen_audio.py --theme`, `tools/audio/theme_check.py`).
 
 **Tutorial lesson**: `data/tutorial/lessons/` and `course.tres`, a demo for **Show me**, the card names the player's own buttons, `tests/test_tutorial.gd`.
 

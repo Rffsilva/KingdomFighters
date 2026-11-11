@@ -249,6 +249,8 @@ func _physics_process(_delta: float) -> void:
 	alive.lit = view.scene_light.on()
 	view.scene_light.ambient = alive.ambient()
 	_emitters.play(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
+	# A camp's musician practising the land's tune: heard from afar, gone the moment they see you.
+	SoundPlayer.tune(SoundScore.camp_tune(SoundScore.land_of(map.region.music)), alive.music_heard())
 	_discover()
 	if _fall_ticks > 0:
 		_fall_ticks -= 1
@@ -328,7 +330,8 @@ func _read_events(list: Array = runner.events) -> void:
 				_say("%s wakes" % _camp_name(map.camps[e.camp]))
 				_boss_music(map.camps[e.camp])
 			"camp_cleared", "camp_reset":
-				if e.type == "camp_cleared":
+				if e.type == "camp_cleared" and not map.camps[e.camp].has("boss"):
+					# (A boss's camp has its own ending: the silence, the toll and the sting of `_boss_beaten`.)
 					SoundPlayer.sfx(&"jingle_round_win")
 				if map.camps[e.camp].has("boss") and not map.arena:
 					SoundPlayer.music(run.region.music)
@@ -363,7 +366,6 @@ func _read_events(list: Array = runner.events) -> void:
 			"fire_relit":
 				_say("Mazka relights a fire!")
 			"god_beaten":
-				SoundPlayer.sfx(&"jingle_round_win")
 				_say(map.region.god.down_line + (" You are now %s." % map.region.god.title if map.region.god.title != "" else ""))
 			"phase_rest":
 				_say("Phase %d. Catch your breath: everyone is healed." % e.phase)
@@ -426,6 +428,10 @@ func _camp_name(camp: Dictionary) -> String:
 
 ## A field boss fell: remember it on the character at once (a fall later does not undo it) and light its brazier.
 func _boss_beaten(id: StringName) -> void:
+	# The killing blow: the music is cut, one toll, then the sting (SoundScore.sting). A god's fall is the
+	# family's tune whole; a field boss's is the god's theme as far as the braziers now burning have won it.
+	var land := SoundScore.land_of(map.region.music)
+	SoundPlayer.fall(SoundScore.sting(land, map.arena, 0 if map.arena else runner.braziers_lit()))
 	SoundPlayer.music(map.region.music)
 	character.note_quest(WorldRun.boss_flag(id))
 	if map.arena:
@@ -434,7 +440,6 @@ func _boss_beaten(id: StringName) -> void:
 		return
 	character.note_quest("world_bosses", runner.braziers_lit())
 	roster.save()
-	SoundPlayer.sfx(&"jingle_round_win")
 	if runner.hoard_gate_open():
 		SoundPlayer.sfx(&"gate_open")
 		_say("%s falls. The fourth brazier burns: the %s stands open." % [_boss_name(id), map.region.gate_name])

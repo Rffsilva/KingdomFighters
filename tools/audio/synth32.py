@@ -737,6 +737,27 @@ def wyrm_zither(f, dur, v):
     return lp(out, 2800) * v * SIGNATURE_GAIN["wyrm_zither"]
 
 
+def hum(f, dur, v):
+    """A person humming with the mouth closed (the Helper's lullaby): a soft
+    chest tone, a nasal murmur, breath between notes, a pitch that wanders a
+    little the way an untrained voice does. A stand-in until a real voice is
+    recorded (audio/theme/lullaby.ogg may be replaced by a recording)."""
+    d = dur + 0.35
+    n = n_samples(d)
+    t = np.arange(n) / s.SR
+    wander = 1.0 + 0.004 * np.sin(TWO_PI * 0.7 * t + f) + 0.003 * np.sin(TWO_PI * 1.9 * t + 2.0 * f)
+    fr = vib(_scoop(f, d, -1.2, 0.14), d, 5.2, 0.16, 0.5) * wander
+    out = 0.0
+    for k in range(1, 10):
+        hz = f * k
+        if hz > s.SR * 0.42:
+            break
+        w = np.exp(-((hz - 260) / 150.0) ** 2) + 0.18 * np.exp(-((hz - 1050) / 200.0) ** 2) + 0.35 / (k ** 2.2)
+        out = out + w * sine(fr * k, 0.13 * k)
+    breath = bandpass_noise(n, 97 + int(f), 700, 2600) * (0.02 + 0.07 * dec(d, 0.12, 0.004))
+    return lp(out + breath, 1700) * env(d, 0.12, 0.2, 0.85, 0.3) * v * 0.9
+
+
 ## Each signature voice's level against the marcato (measured over C3 to C5 by
 ## tools/audio/signature_check.py; rerun it after changing a voice).
 ## The plucked one sits a little under the match: its plucks peak over their average.
