@@ -96,6 +96,9 @@ var levels_gained := 0
 var chest_loot: ChestLoot
 var chest_result := {}
 var _summary_queued := false
+## The Deep: what this clear wrote on the character (DeepRules.record), and whether the sand running out was told.
+var deep_result := {}
+var _sand_said := false
 ## The solo chest's loot, rolled and paid into the Armory the moment the dungeon is cleared (so
 ## closing the game can't lose it); the exit gate then only hands over the summary.
 var _paid_loot: ChestLoot
@@ -219,7 +222,10 @@ func build() -> void:
 	view.center_on(sim.fighters[me].pos)
 	touch.sim = sim
 	view.clear_popups()
-	_say("%s, floor %d. Reach the exit gate." % [run.theme.name, maxi(run.floor_number(), 1)])
+	if run.is_deep():
+		_say("The Deep, Depth %d: %s. %s on the sand." % [run.depth, run.theme.name, DeepRules.clock_text(DeepRules.CONFIG.clock_ticks)])
+	else:
+		_say("%s, floor %d. Reach the exit gate." % [run.theme.name, maxi(run.floor_number(), 1)])
 
 
 func _exit_tree() -> void:
@@ -286,6 +292,10 @@ func _tick() -> void:
 	view.center_on(sim.fighters[_followed()].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
+	if run.is_deep() and not _sand_said and runner.clock_out() and outcome == "":
+		_sand_said = true
+		SoundPlayer.sfx(&"boss_warn")
+		_say("The sand has run out. Clear the floor late: the chest still pays.")
 	if outcome == "":
 		if runner.finished:
 			_finish("cleared")
@@ -381,6 +391,9 @@ func _finish(result: String) -> void:
 		banked = sim.gold
 		if not server_pays and run.record_clear(character):
 			roster.save()
+		if run.is_deep() and not server_pays:
+			deep_result = DeepRules.record(character, run.depth, runner.cleared_in_time())
+			roster.save()
 		if banked > 0 and not server_pays:
 			account.gold += banked
 			AccountStore.save(account, account_path)
@@ -390,8 +403,12 @@ func _finish(result: String) -> void:
 			SoundPlayer.fall(SoundScore.sting(SoundScore.land_of(_theme_track())))
 		SoundPlayer.music(_theme_track())
 		SoundPlayer.sfx(&"gate_open")
-		view.banner = "Dungeon cleared"
-		_say("Cleared! The exit gate stands at the far end of the room.")
+		if run.is_deep():
+			view.banner = "Depth %d cleared%s" % [run.depth, "" if runner.cleared_in_time() else " late"]
+			_say("Cleared %s! The exit gate stands at the far end of the room." % ("in time" if runner.cleared_in_time() else "late"))
+		else:
+			view.banner = "Dungeon cleared"
+			_say("Cleared! The exit gate stands at the far end of the room.")
 	else:
 		view.banner = "You fell"
 	_bank_xp()
@@ -426,11 +443,16 @@ func _unique_misses(boss: StringName) -> int:
 func _pay_chest_early() -> void:
 	if server_pays or _paid_loot != null:
 		return
-	_paid_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
-		run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats(),
-			run.theme.fighters_guarding(run.level), runner.boss_unit_id(), _unique_misses(runner.boss_unit_id()))
+	_paid_loot = _roll_chest(runner.boss_room_cleared(), _unique_misses(runner.boss_unit_id()))
 	_paid_result = account.receive(_paid_loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
+
+
+## This player's chest, rolled from the run (the Deep adds its Depth's extras and the first clear's jewel).
+func _roll_chest(boss_cleared: bool, misses: int, first_clear := false) -> ChestLoot:
+	return ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
+		run.seed_value, me, boss_cleared, character.fighter_stats(), run.theme.fighters_guarding(run.level),
+		runner.boss_unit_id(), misses, [], {}, false, run.depth, first_clear or bool(deep_result.get("first", false)))
 
 
 ## Leaving a cleared dungeon: the run's loot goes to the Armory (the pieces that don't fit are
@@ -451,14 +473,12 @@ func _pay_gate() -> bool:
 		chest_loot = _paid_loot
 		chest_result = _paid_result
 	else:
-		chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
-			run.seed_value, me, runner.boss_room_cleared(), character.fighter_stats(),
-			run.theme.fighters_guarding(run.level), runner.boss_unit_id(), _unique_misses(runner.boss_unit_id()))
+		chest_loot = _roll_chest(runner.boss_room_cleared(), _unique_misses(runner.boss_unit_id()))
 		chest_result = account.receive(chest_loot, CHEST_CONFIG)
 		AccountStore.save(account, account_path)
 	roster.save()
 	var levels := _bank_xp()
-	RunLoot.push(run.theme.name, chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note(), _lesson())
+	RunLoot.push(_source_name(), chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note(), _lesson())
 	return true
 
 
@@ -476,9 +496,7 @@ func _on_server_said(text: String) -> void:
 	if not runner.open_chest(me, true):
 		runner.chest_opened[me] = true
 		runner.chest_xp[me] = int(answer.xp)
-	chest_loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.level, run.monster_level, runner.mode, character.archetype,
-		run.seed_value, me, bool(answer.boss), character.fighter_stats(),
-		run.theme.fighters_guarding(run.level), runner.boss_unit_id(), int(answer.get("misses", 0)))
+	chest_loot = _roll_chest(bool(answer.boss), int(answer.get("misses", 0)), bool(answer.get("deep_first", false)))
 	var sold: Array[LootItem] = []
 	for k in answer.sold:
 		if int(k) < chest_loot.gear.size():
@@ -488,8 +506,13 @@ func _on_server_said(text: String) -> void:
 	levels_gained += int(answer.levels)
 	if int(answer.levels) > 0:
 		SoundPlayer.sfx(&"jingle_levelup")
-	RunLoot.push(run.theme.name, chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note(), _lesson())
+	RunLoot.push(_source_name(), chest_loot, chest_result, runner.xp_of(me), levels_gained, _summary_note(), _lesson())
 	_go_up()
+
+
+## The name the loot summary shows for this run.
+func _source_name() -> String:
+	return "The Deep, Depth %d" % run.depth if run.is_deep() else run.theme.name
 
 
 ## The one lesson of the run for the summary (RunCoach), "" with Hints off.
@@ -506,6 +529,15 @@ func _summary_note() -> String:
 
 func _run_note() -> String:
 	var floor_text := "%s, floor %d" % [run.theme.name, maxi(run.floor_number(), 1)]
+	if run.is_deep():
+		floor_text = "The Deep, Depth %d (%s)" % [run.depth, run.theme.name]
+		if outcome == "cleared":
+			var note := "%s cleared %s." % [floor_text, "in time" if runner.cleared_in_time() else "late"]
+			if deep_result.get("opened", false):
+				note += " Depth %d is open." % (run.depth + 1)
+			elif not runner.cleared_in_time():
+				note += " Late: nothing new opens."
+			return note + " You left through the exit gate."
 	match outcome:
 		"cleared":
 			return "%s cleared. You left through the exit gate." % floor_text
@@ -574,7 +606,7 @@ func _go_up() -> bool:
 		_bank_xp()
 		if not _summary_queued and outcome != "cleared":
 			_summary_queued = true
-			RunLoot.push_none(run.theme.name, 0, xp_banked, levels_gained, _summary_note(), _lesson())
+			RunLoot.push_none(_source_name(), 0, xp_banked, levels_gained, _summary_note(), _lesson())
 	if run != null and run.online != null:
 		_go_up_online()
 		return true
@@ -676,8 +708,12 @@ func _draw_overlay() -> void:
 		return
 	_quest.draw(_overlay, _font, STYLE, Vector2(340, 36))
 	minimap.draw(_overlay, Vector2(1010, 84), _player_tile(), STYLE, _mates(), me if run.online else -1)
-	_overlay.draw_string(_font, Vector2(1010, 40), "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
+	var title := "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)]
+	if run.is_deep():
+		title = "The Deep   Depth %d" % run.depth
+	_overlay.draw_string(_font, Vector2(1010, 40), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
+	if run.is_deep():
+		_draw_sand()
 	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))
 	if run.online:
@@ -708,6 +744,34 @@ func _draw_overlay() -> void:
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+## The Deep's sand clock: an hourglass whose top empties into its bottom, the time left and a bar, under the title.
+## It turns red in the last minutes, and stays at 0:00 once the sand has run out (a late clear still pays).
+func _draw_sand() -> void:
+	var config := DeepRules.CONFIG
+	var left := runner.clock_left()
+	var out := runner.clock_out()
+	var share := clampf(float(left) / float(maxi(config.clock_ticks, 1)), 0.0, 1.0)
+	var warn := left <= config.clock_warn_ticks
+	var color := STYLE.health if (warn or out) else STYLE.grace
+	var at := Vector2(1010, 70)
+	_overlay.draw_polyline(PackedVector2Array([at, at + Vector2(18, 0), at + Vector2(10, 11), at + Vector2(18, 22),
+		at + Vector2(0, 22), at + Vector2(8, 11), at]), Color(STYLE.bone, 0.9), 2.0)
+	if share > 0.0:
+		var top := 1.0 + 9.5 * (1.0 - share)
+		var half := 8.0 * (1.0 - top / 11.0)
+		_overlay.draw_colored_polygon(PackedVector2Array([at + Vector2(9 - half, top), at + Vector2(9 + half, top),
+			at + Vector2(9, 10.5)]), color)
+	if share < 1.0:
+		var pile := 9.0 * (1.0 - share)
+		_overlay.draw_colored_polygon(PackedVector2Array([at + Vector2(9, 21 - pile), at + Vector2(9 + pile * 0.9, 21),
+			at + Vector2(9 - pile * 0.9, 21)]), color)
+	_overlay.draw_string(_font, at + Vector2(28, 18), DeepRules.clock_text(left), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, color)
+	var bar := Rect2(at + Vector2(80, 6), Vector2(120, 10))
+	_overlay.draw_rect(bar, Color(STYLE.ink, 0.85))
+	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), color)
+	_overlay.draw_rect(bar, Color(STYLE.grace_dark, 0.9), false, 1.0)
 
 
 func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:

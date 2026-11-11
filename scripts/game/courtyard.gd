@@ -435,6 +435,10 @@ static func spot_at(p: Vector2i) -> Dictionary:
 	return {}
 
 
+## Whether the Deep's one line tip may still be told on this visit.
+var _deep_tip_due := true
+
+
 func _physics_process(_delta: float) -> void:
 	if sim == null:
 		return
@@ -443,6 +447,13 @@ func _physics_process(_delta: float) -> void:
 	if _kingdom_tick <= 0:
 		_kingdom_tick = 120
 		xp_bar.show_kingdom(kingdom_level())
+	xp_bar.show_deep(character.deep_best)
+	if _deep_tip_due and DeepRules.unlocked(character):
+		_deep_tip_due = false
+		var deep_tip := Tips.take(&"deep_open")
+		if deep_tip != "":
+			_say(deep_tip)
+			message_ticks = MESSAGE_TICKS * 2
 	_kingdom_tick -= 1
 	var was_in_pen := in_pen
 	in_pen = LAYOUT.in_pen(feet())

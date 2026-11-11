@@ -75,6 +75,17 @@ static func open_dungeon(sheet: CharacterSheet, index: int) -> void:
 		sheet.record_clear(theme.id, theme.floor_count() - 1)
 
 
+## Opens the Deep to `sheet` at Depth `depth` (1 to the last built one): level 30, every dungeon cleared, the open
+## Depth set, so the Gatekeeper offers it. Returns the Depth opened.
+static func open_deep(sheet: CharacterSheet, depth: int, rules: StatRules) -> int:
+	set_level(sheet, rules.max_level, rules)
+	for theme in DungeonRun.THEMES:
+		sheet.record_clear(theme.id, theme.floor_count())
+	var config: DeepConfig = DeepRules.CONFIG
+	sheet.deep_open = clampi(depth, 1, config.last_depth)
+	return sheet.deep_open
+
+
 ## Fills fighter `index` with Health and Stamina.
 static func refill(sim: CombatSim, index: int) -> void:
 	var f := sim.fighters[index]

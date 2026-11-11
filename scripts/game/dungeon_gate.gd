@@ -23,6 +23,8 @@ const PANEL_SIZE := Vector2(1100, 660)
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 const RANK_NAMES := {&"grunt": "Grunts", &"champion": "Champions", &"elite": "Elites", &"fighter": "Fighters",
 	&"boss": "Bosses"}
+const ArenaViewScript := preload("res://scripts/game/arena_view.gd")
+const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
 const ICON_SIZE := 32
 const RANK_ICON := 44
 ## The height of the Dungeon and Floor lists: about three rows, the rest scrolls.
@@ -68,6 +70,18 @@ var _start: Button
 var _theme_pick: Dictionary
 var _floor_pick: Dictionary
 var _mode_buttons: Array[Button] = []
+## The Deep (docs/design/the-deep.md): the Depth picked, the seed its run will use (so the card can show the theme
+## it draws) and the card's pieces. The Deep is the entry after the six dungeons (`theme_index` past the last one).
+var depth_picked := 1
+var deep_seed := 0
+## Whether the theme a Deep run draws is known here (alone: the gate draws the seed; Online: the host does).
+var deep_theme_known := true
+var _floor_heading: Label
+var _depth_heading: Label
+var _depth_pick: Dictionary
+var _monster_heading: Label
+var _monster_row: HBoxContainer
+var _deep_row: HBoxContainer
 var _daily_button: Button
 ## Quick play (first-hour streamlining): the Difficulty, Today's seed and Monster
 ## level controls stay folded under Advanced until the player opens them.
@@ -138,29 +152,33 @@ func _ready() -> void:
 	_theme_box = VBoxContainer.new()
 	_theme_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_child(_theme_box)
-	left.add_child(_heading("Floor"))
+	_floor_heading = _heading("Floor")
+	left.add_child(_floor_heading)
 	_level_box = VBoxContainer.new()
 	_level_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_child(_level_box)
+	_depth_heading = _heading("Depth")
+	left.add_child(_depth_heading)
+	var depth_box := VBoxContainer.new()
+	depth_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_child(depth_box)
 	var difficulty_heading := _heading("Difficulty")
 	left.add_child(difficulty_heading)
 	_advanced_nodes.append(difficulty_heading)
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
-	for m in DungeonRun.MODE_NAMES.size():
-		var open: bool = m in DungeonRun.OPEN_MODES
-		var b := _choice(modes, DungeonRun.MODE_NAMES[m] if open else "%s (soon)" % DungeonRun.MODE_NAMES[m],
-			func(): pick_mode(m))
-		b.disabled = not open
-		_mode_buttons.append(b)
+	# Only the modes that exist are shown (Medium and Hardcore are designed, not built: no names for them).
+	for m in DungeonRun.OPEN_MODES:
+		_mode_buttons.append(_choice(modes, DungeonRun.MODE_NAMES[m], func(): pick_mode(m)))
 	_daily_button = _choice(modes, "Today's seed", func(): pick_daily(not daily))
-	var monster_heading := _heading("Monster level")
-	left.add_child(monster_heading)
-	_advanced_nodes.append(monster_heading)
+	_monster_heading = _heading("Monster level")
+	left.add_child(_monster_heading)
+	_advanced_nodes.append(_monster_heading)
 	var stepper := HBoxContainer.new()
 	stepper.add_theme_constant_override("separation", 6)
 	left.add_child(stepper)
+	_monster_row = stepper
 	_advanced_nodes.append(modes)
 	_advanced_nodes.append(stepper)
 	var less := Button.new()
@@ -188,6 +206,9 @@ func _ready() -> void:
 	right.add_theme_constant_override("separation", 6)
 	row.add_child(right)
 	right.add_child(_heading("What waits below"))
+	_deep_row = HBoxContainer.new()
+	_deep_row.add_theme_constant_override("separation", 18)
+	right.add_child(_deep_row)
 	_ranks = HBoxContainer.new()
 	_ranks.add_theme_constant_override("separation", 14)
 	right.add_child(_ranks)
@@ -237,6 +258,10 @@ func _ready() -> void:
 	_theme_pick.icon.expand_icon = true
 	_theme_pick.icon.add_theme_constant_override("icon_max_width", ICON_SIZE)
 	_floor_pick = _selector(_level_box, func(step): pick_floor(floor_number() + step))
+	_depth_pick = _selector(depth_box, func(step): pick_depth(depth_picked + step))
+	# Last in the list: the Depth picker folds with the rest of Advanced (and shows only in the Deep).
+	_advanced_nodes.append(_depth_heading)
+	_advanced_nodes.append(depth_box)
 
 
 func _heading(text: String) -> Label:
@@ -302,7 +327,14 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 		monster_level = DungeonRun.average_level(members)
 	can_start = can_go
 	why_not = reason
-	if DungeonRun.dungeon_open(sheet, theme_index):
+	if in_deep():
+		if deep_open_depth() <= 0:
+			theme_index = 0
+			level = theme_picked().level_of_floor(1)
+		else:
+			depth_picked = deep_open_depth()
+			deep_seed = DungeonRun.random_seed()
+	elif DungeonRun.dungeon_open(sheet, theme_index):
 		level = theme_picked().level_of_floor(DungeonRun.highest_open_floor(sheet, theme_index))
 	if not _restored:
 		_restored = true
@@ -320,6 +352,12 @@ func _restore_last() -> void:
 		if cfg.load(_memory_path()) == OK:
 			last_theme = int(cfg.get_value("gate", "theme", -1))
 			last_level = int(cfg.get_value("gate", "level", 0))
+	if last_theme == deep_index() and deep_open_depth() > 0:
+		# The Deep: Go enters the highest Depth open (a lower one is picked under Advanced).
+		theme_index = last_theme
+		depth_picked = deep_open_depth()
+		deep_seed = DungeonRun.random_seed()
+		return
 	if last_theme < 0 or last_theme >= DungeonRun.THEMES.size() or not DungeonRun.dungeon_open(sheet, last_theme):
 		return
 	# Only the dungeon is restored: the floor is always the highest this character has open.
@@ -369,11 +407,50 @@ func close() -> void:
 ## Moves to the next (+1) or previous (-1) dungeon that is open.
 func step_theme(step: int) -> void:
 	var t := theme_index + step
-	if t >= 0 and t < DungeonRun.THEMES.size():
+	if t >= 0 and t <= deep_index():
 		pick_theme(t)
 
 
+## The index of the Deep among the Gatekeeper's entries: the one after the six dungeons.
+static func deep_index() -> int:
+	return DungeonRun.THEMES.size()
+
+
+## Whether the Deep is the entry picked.
+func in_deep() -> bool:
+	return theme_index >= deep_index()
+
+
+## The highest Depth open to this party's own character (all of them with no sheet), or 0 while the Deep is
+## closed; a party plays the lowest of its members' open Depths (the members' `deep` keys).
+func deep_open_depth() -> int:
+	var own: int = DeepRules.open_depth(sheet) if sheet != null else DEEP.last_depth
+	for m in party:
+		own = mini(own, int(m.get("deep", own)))
+	return own
+
+
+## Picks Depth `number`; one that is not open yet is refused.
+func pick_depth(number: int) -> void:
+	if in_deep() and number >= 1 and number <= deep_open_depth():
+		depth_picked = number
+		_refresh(false)
+
+
+## The theme the Deep's run draws from its seed.
+func deep_theme() -> DungeonTheme:
+	return DungeonRun.THEMES[DEEP.theme_index(deep_seed, DungeonRun.THEMES.size())]
+
+
 func pick_theme(index: int) -> void:
+	if index == deep_index():
+		if deep_open_depth() <= 0:
+			return
+		theme_index = index
+		depth_picked = deep_open_depth()
+		deep_seed = DungeonRun.random_seed()
+		_refresh(false)
+		return
 	if not DungeonRun.dungeon_open(sheet, index):
 		return
 	theme_index = index
@@ -448,7 +525,7 @@ func pick_resume(save: int) -> void:
 
 
 func theme_picked() -> DungeonTheme:
-	return DungeonRun.THEMES[theme_index]
+	return deep_theme() if in_deep() else DungeonRun.THEMES[theme_index]
 
 
 ## Whether the party fits a dungeon (4 at most).
@@ -457,6 +534,9 @@ func party_fits() -> bool:
 
 
 func _on_start() -> void:
+	if in_deep():
+		_start_deep()
+		return
 	if not can_start or not party_fits() or not DungeonRun.floor_open(sheet, theme_index, floor_number()):
 		return
 	var members: Array[Dictionary] = []
@@ -464,6 +544,20 @@ func _on_start() -> void:
 		members.append(m)
 	remember(theme_index, level)
 	var run := DungeonRun.new(theme_picked(), level, DungeonRun.todays_seed() if daily else DungeonRun.random_seed(), members, monster_level)
+	run.mode = mode
+	visible = false
+	descend.emit(run)
+
+
+## Go in the Deep: Depth `depth_picked`, the theme the seed drew.
+func _start_deep() -> void:
+	if not can_start or not party_fits() or depth_picked < 1 or depth_picked > deep_open_depth():
+		return
+	var members: Array[Dictionary] = []
+	for m in party:
+		members.append(m)
+	remember(theme_index, depth_picked)
+	var run := DungeonRun.deep(depth_picked, deep_seed, members)
 	run.mode = mode
 	visible = false
 	descend.emit(run)
@@ -521,10 +615,8 @@ static func boss_names(theme: DungeonTheme) -> Array[String]:
 ## The monsters of a level (its rooms' ranks, the end, the mini-bosses) as
 ## an icon each with its name under it.
 func _fill_ranks(lvl: DungeonLevel) -> void:
-	for child in _ranks.get_children():
-		_ranks.remove_child(child)
-		child.queue_free()
 	if lvl == null:
+		_fill_cells([], _ranks)
 		return
 	var shown: Array[StringName] = []
 	for rank in lvl.rank_weights:
@@ -535,35 +627,120 @@ func _fill_ranks(lvl: DungeonLevel) -> void:
 		shown.append(lvl.end_rank)
 	if lvl.mini_bosses > 0 and lvl.mini_boss_rank not in shown:
 		shown.append(lvl.mini_boss_rank)
+	var cells: Array = []
 	for rank in shown:
+		cells.append({"texture": ItemIcons.rank_texture(rank), "text": String(rank).capitalize()})
+	_fill_cells(cells, _ranks)
+
+
+## `row` becomes one cell per entry {texture or glyph (an ArenaView glyph name), text, tint?}: an icon with its name
+## or number under it.
+func _fill_cells(cells: Array, row: HBoxContainer) -> void:
+	for child in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	for entry in cells:
 		var cell := VBoxContainer.new()
 		cell.add_theme_constant_override("separation", 2)
-		_ranks.add_child(cell)
-		var icon := ItemIcon.new()
-		icon.custom_minimum_size = Vector2(RANK_ICON, RANK_ICON)
-		icon.set_texture(ItemIcons.rank_texture(rank))
-		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		cell.add_child(icon)
+		row.add_child(cell)
+		if entry.has("glyph"):
+			var g := GlyphBox.new()
+			g.kind = entry.glyph
+			g.color = entry.get("tint", STYLE.bone)
+			g.custom_minimum_size = Vector2(RANK_ICON, RANK_ICON)
+			g.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			cell.add_child(g)
+		else:
+			var icon := ItemIcon.new()
+			icon.custom_minimum_size = Vector2(RANK_ICON, RANK_ICON)
+			icon.set_texture(entry.texture)
+			icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			cell.add_child(icon)
 		var label := Label.new()
-		label.text = String(rank).capitalize()
+		label.text = entry.text
 		label.add_theme_font_size_override("font_size", 12)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		cell.add_child(label)
 
 
+## A HUD glyph (ArenaView.glyph_shapes) as a control: the hourglass of the Deep's card.
+class GlyphBox extends Control:
+	var kind: StringName = &"delayed"
+	var color := Color.WHITE
+
+	func _draw() -> void:
+		var half := minf(size.x, size.y) * 0.5
+		for shape in ArenaViewScript.glyph_shapes(kind):
+			var pts := PackedVector2Array()
+			for p in shape:
+				pts.append(size * 0.5 + p * half * 0.8)
+			draw_colored_polygon(pts, color)
+			var rim := pts.duplicate()
+			rim.append(pts[0])
+			draw_polyline(rim, Color(0.1, 0.08, 0.09), 2.0)
+
+
+## What the Deep's card says in words: one short line, the rest is icons.
+func deep_text() -> String:
+	if depth_picked >= DEEP.last_depth:
+		return "Clear it before the sand runs out. The Deep goes deeper soon."
+	return "Clear it before the sand runs out and Depth %d opens. A late clear still pays." % (depth_picked + 1)
+
+
+## The Deep's card as icons with numbers: the sand, the monsters' level, the theme, the first clear's jewel; then the
+## ranks of the floor's packs, the boss and the Race Fighter.
+func _fill_deep_card(dungeon: DungeonTheme) -> void:
+	var cells: Array = [
+		{"glyph": &"delayed", "text": DeepRules.clock_text(DEEP.clock_ticks), "tint": STYLE.grace},
+		{"texture": ItemIcons.rank_texture(&"elite"), "text": "Lv %d" % DEEP.monster_level(depth_picked)},
+		{"texture": ItemIcons.dungeon_texture(dungeon.id if deep_theme_known else DEEP.open_theme),
+			"text": _race_name(dungeon) if deep_theme_known else "Drawn"},
+	]
+	if sheet != null and not DeepRules.cleared_before(sheet, depth_picked):
+		cells.append({"texture": ItemIcons.jewel_texture(DEEP.first_clear_jewel), "text": "x%d first clear" % DEEP.first_clear_jewels})
+	var extra := DEEP.jewel_rolls(depth_picked)
+	if extra > 0:
+		cells.append({"texture": ItemIcons.jewel_texture(0), "text": "+%d jewel" % extra})
+	_fill_cells(cells, _deep_row)
+	var lvl := dungeon.level_data(dungeon.level_of_floor(DEEP.floor_number if DEEP.floor_number > 0 else dungeon.floor_count()))
+	var ranks: Array = []
+	if lvl != null:
+		for rank in lvl.rank_weights:
+			ranks.append(rank)
+	if DEEP.elite_packs(depth_picked):
+		ranks = [&"grunt", &"champion", &"elite"]
+	var pack: Array = []
+	for rank in ranks:
+		pack.append({"texture": ItemIcons.rank_texture(rank), "text": String(rank).capitalize()})
+	pack.append({"texture": ItemIcons.rank_texture(&"boss"), "text": "Boss" + (", unique x%d" % (DEEP.unique_percent(depth_picked) / 100) if DEEP.unique_percent(depth_picked) > 100 else "")})
+	if DEEP.fighter_depth(depth_picked):
+		pack.append({"texture": ItemIcons.rank_texture(&"fighter"), "text": "Fighter"})
+	_fill_cells(pack, _ranks)
+
+
 func _refresh(focus := true) -> void:
 	var dungeon := theme_picked()
 	_title.text = "The Gatekeeper"
-	if not DungeonRun.floor_open(sheet, theme_index, floor_number()):
+	if in_deep() and deep_open_depth() <= 0:
 		theme_index = 0
 		level = DungeonRun.THEMES[0].level_of_floor(1)
 		dungeon = theme_picked()
-	_theme_pick.icon.icon = ItemIcons.dungeon_texture(dungeon.id)
-	_theme_pick.icon.text = "%s   (%s)   Lv %d-%d" % [dungeon.name, _race_name(dungeon),
-		dungeon.recommended_levels.x, dungeon.recommended_levels.y]
+	elif not in_deep() and not DungeonRun.floor_open(sheet, theme_index, floor_number()):
+		theme_index = 0
+		level = DungeonRun.THEMES[0].level_of_floor(1)
+		dungeon = theme_picked()
+	if in_deep():
+		depth_picked = clampi(depth_picked, 1, maxi(deep_open_depth(), 1))
+		_theme_pick.icon.icon = ItemIcons.dungeon_texture(dungeon.id if deep_theme_known else DEEP.open_theme)
+		_theme_pick.icon.text = "The Deep   Depth %d" % depth_picked
+	else:
+		_theme_pick.icon.icon = ItemIcons.dungeon_texture(dungeon.id)
+		_theme_pick.icon.text = "%s   (%s)   Lv %d-%d" % [dungeon.name, _race_name(dungeon),
+			dungeon.recommended_levels.x, dungeon.recommended_levels.y]
 	_theme_pick.prev.disabled = theme_index <= 0
-	_theme_pick.next.disabled = theme_index + 1 >= DungeonRun.THEMES.size() \
-		or not DungeonRun.dungeon_open(sheet, theme_index + 1)
+	_theme_pick.next.disabled = theme_index >= deep_index() \
+		or (theme_index + 1 == deep_index() and deep_open_depth() <= 0) \
+		or (theme_index + 1 < deep_index() and not DungeonRun.dungeon_open(sheet, theme_index + 1))
 	_daily_button.button_pressed = daily
 	_daily_button.text = "Today's seed: %d" % DungeonRun.todays_seed() if daily else "Today's seed"
 	for m in _mode_buttons.size():
@@ -573,9 +750,17 @@ func _refresh(focus := true) -> void:
 	_floor_pick.prev.disabled = floor_number() <= 1
 	_floor_pick.next.disabled = floor_number() >= 3 \
 		or not DungeonRun.floor_open(sheet, theme_index, floor_number() + 1)
-	var said := dungeon.gatekeeper_line(level)
-	_detail.text = describe(dungeon, level)
-	_fill_ranks(dungeon.level_data(level))
+	_depth_pick.icon.text = "Depth %d / %d" % [depth_picked, maxi(deep_open_depth(), 1)]
+	_depth_pick.prev.disabled = depth_picked <= 1
+	_depth_pick.next.disabled = depth_picked >= deep_open_depth()
+	_deep_row.visible = in_deep()
+	if in_deep():
+		_detail.text = deep_text()
+		_fill_deep_card(dungeon)
+	else:
+		_detail.text = describe(dungeon, level)
+		_fill_ranks(dungeon.level_data(level))
+		_fill_cells([], _deep_row)
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]
 	for child in _party_box.get_children():
@@ -629,6 +814,13 @@ func _refresh(focus := true) -> void:
 			row.add_child(c)
 	for node in _advanced_nodes:
 		node.visible = advanced
+	# The Deep has no floors to pick and its monsters' level follows the Depth; its Depth is picked under Advanced.
+	_floor_heading.visible = not in_deep()
+	_level_box.visible = not in_deep()
+	_depth_heading.visible = advanced and in_deep()
+	_depth_pick.prev.get_parent().get_parent().visible = advanced and in_deep()
+	_monster_heading.visible = advanced and not in_deep()
+	_monster_row.visible = advanced and not in_deep()
 	_advanced_button.button_pressed = advanced
 	var problem := sheet != null and LoadoutCheck.has_problem(sheet, better_gear)
 	_loadout.visible = sheet != null
