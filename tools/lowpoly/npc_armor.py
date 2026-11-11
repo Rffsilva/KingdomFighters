@@ -22,6 +22,9 @@ before the name does. Until now the NPCs wore borrowed player and soldier sets.
   herald_*     the Herald: a tall feathered cap, a quartered tabard, long white gloves, hose in two colors
   peddler_*    the Quartermaster: a knotted headscarf, a patched apron, a backpack with a bedroll and pots, pouches
   teller_*     the Bank teller: a green eyeshade, a waistcoat with gold buttons, red sleeve garters, a bow tie
+  gambler_*    the Gambler: a plum top hat with a playing card and a gold coin in its band, a plum waistcoat over a
+               green shirt with a string of big dice across it and a fat coin purse, ringed fingerless gloves,
+               harlequin hose in plum and gold
 
 armor.py merges SETS and HIDE_HAIR from here. The data (`data/npc_gear/`) is written by tools/gen_npc_gear.py.
 """
@@ -672,6 +675,71 @@ def teller_trousers(frame):
     return _legs(frame, SOOT, SOOT_LIGHT, SOOT, SOOT_LIGHT, SOOT, (8.6, 11.8, 5.8), shin_extra=stripe)
 
 
+# ------------------------------------------------------------------ the Gambler
+def _die(c, size, color=BONE_N, pip=SOOT):
+    """A die at c: a cube with a pip on the faces that show."""
+    m = box(c, (size, size, size), color)
+    m += box((c[0], c[1] + size * 0.52, c[2]), (size * 0.26, 0.3, size * 0.26), pip)
+    m += box((c[0], c[1], c[2] + size * 0.52), (size * 0.26, size * 0.26, 0.3), pip)
+    return m
+
+
+def gambler_tophat():
+    m = Mesh()
+    m += _hat_brim(3.4, 3.4, PLUM_DARK, 1.0)
+    rx, ry = H.skull_radius(hz(4.0), 0.4)
+    m += column([(hz(4.0), rx, ry, 0, -0.4), (hz(11.5), rx * 1.08, ry * 1.08, 0, -0.4), (hz(12.2), rx * 1.0, ry * 1.0, 0, -0.4)], 12, PLUM)
+    m += head_band(4.2, 6.0, 1.0, GOLD_N)
+    # A playing card tucked in the band and a gold coin beside it.
+    m += box(at_skull(35, 8.0, 1.6), (0.8, 3.6, 5.2), WHITE_N)
+    m += box(at_skull(35, 8.4, 2.0), (0.5, 1.2, 1.4), RED_N)
+    m += sphere(at_skull(-30, 5.4, 1.6), (1.5, 0.7, 1.5), 6, 2, GOLD_N)
+    return m
+
+
+def gambler_waistcoat():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.4, SHOULDER_Z - 1.6, 1.4, GREEN_N)
+    m += torso_band(HIP_Z + 1.8, 46.0, 2.2, PLUM)
+    m += tube([front(46.0, 3.0, -7.0), front(34.0, 3.4, 0.0), front(46.0, 3.0, 7.0)], [0.5] * 3, 3, GOLD_N)
+    for k in range(3):
+        m += sphere(front(31.0 + k * 3.6, 3.4, 0.0), (0.9, 0.6, 0.9), 4, 2, GOLD_N)
+    # A string of big dice from one shoulder to the other hip.
+    for k, (z, x) in enumerate(((47.0, 7.0), (43.0, 3.6), (39.0, 0.2), (35.0, -3.4))):
+        m += _die(front(z, 4.4, x), 2.6, BONE_N if k % 2 == 0 else RED_N, SOOT if k % 2 == 0 else WHITE_N)
+    m += _belt(LEATHER_NDARK, GOLD_N, HIP_Z + 3.0, 2.0)
+    # A fat coin purse on the hip, a coin peeking out.
+    m += sphere((-10.5, 3.0, HIP_Z - 2.0), (3.4, 3.0, 3.8), 6, 4, LEATHER_NLIGHT)
+    m += tube([(-10.5, 3.0, HIP_Z + 1.2), (-10.5, 3.0, HIP_Z + 2.6)], [1.6, 2.2], 5, LEATHER_N)
+    m += sphere((-10.5, 3.4, HIP_Z + 3.2), (1.3, 0.6, 1.3), 6, 2, GOLD_N)
+    m += skirt(HIP_Z + 3.0, HIP_Z - 3.0, (9.8, 6.9), (10.8, 8.0), PLUM_DARK, n=9, points=1, seed=23)
+    return m
+
+
+def gambler_gloves():
+    m = _sleeves(GREEN_N, GREEN_NDARK, None, None, 0.8)
+    m += cuff(-12.5, 5.3, PLUM, 2.6, 0.4)
+    m += cuff(-9.4, 5.4, GOLD_N, 0.9, 0.3)
+    for x in (-2.0, 1.2):
+        m += sphere((x, 4.4, FIST_Z + 0.8), (1.0, 1.0, 1.0), 4, 2, GOLD_N)
+    return m
+
+
+def gambler_hose(frame):
+    def diamonds(s):
+        mesh = Mesh()
+        for k, z in enumerate((KNEE_Z - 3.0, KNEE_Z - 8.0)):
+            mesh += box((s * HIP_X, 4.6, z), (2.6, 0.6, 2.6), GOLD_N if (k + (s > 0)) % 2 == 0 else PLUM)
+        return mesh
+    def per_leg(side):
+        a, b = (PLUM, GOLD_NDARK) if side < 0 else (GOLD_NDARK, PLUM)
+        thigh = thigh_tube(side, 7.0, 5.6, a)
+        shin = shin_tube(side, 5.4, 4.4, b) + diamonds(side)
+        foot = boot_mesh(SOOT, (8.6, 12.2, 5.6), toe=GOLD_NDARK)
+        return thigh, shin, foot
+    return legs_piece(frame, per_leg, H.pelvis(PLUM_DARK, 1.3))
+
+
 # ------------------------------------------------------------------ the camps' folk by job (helm and chest only)
 def cook_toque():
     m = Mesh()
@@ -761,6 +829,8 @@ SETS = {
     "acolyte": {"helm": ("npc_acolyte_hood", acolyte_hood), "chest": ("npc_acolyte_robe", acolyte_robe)},
     "teller": {"helm": ("npc_teller_visor", teller_visor), "chest": ("npc_teller_waistcoat", teller_waistcoat),
                "gloves": ("npc_teller_sleeves", teller_sleeves), "pants": ("npc_teller_trousers", teller_trousers)},
+    "gambler": {"helm": ("npc_gambler_tophat", gambler_tophat), "chest": ("npc_gambler_waistcoat", gambler_waistcoat),
+                "gloves": ("npc_gambler_gloves", gambler_gloves), "pants": ("npc_gambler_hose", gambler_hose)},
 }
 
 # Helms that cover the hair (the others sit on top of it).

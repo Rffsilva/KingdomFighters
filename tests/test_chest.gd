@@ -18,6 +18,7 @@ func _init() -> void:
 	_test_baseline_numbers()
 	_test_roll_counts_by_difficulty()
 	_test_gold_lump()
+	_test_gambler()
 	_test_monsters_set_the_tier_and_depth_the_rarity()
 	_test_rolls_are_deterministic()
 	_test_slot_and_seed_change_the_roll()
@@ -181,6 +182,33 @@ func _test_monsters_set_the_tier_and_depth_the_rarity() -> void:
 				total[k] += 1
 				rare[k] += 1 if g.rarity == 2 else 0
 	_check(absi(rare[0] * 100 / total[0] - rare[1] * 100 / total[1]) <= 4, "the monsters' level leaves the rarity alone")
+
+
+## The Gambler (2026-11-11): gold for a piece of your own archetype in the slot you pick.
+func _test_gambler() -> void:
+	_check(CONFIG.gamble_price(1) == 100 and CONFIG.gamble_price(30) == 3000, "a gamble costs 100 gold a level")
+	var G := ChestRoller.Gamble
+	for seed_value in 120:
+		for slot in [G.MAIN_HAND, G.OFF_HAND, G.HELM, G.GLOVES, G.CHEST, G.PANTS]:
+			var low := ChestRoller.gamble(CONFIG, POOL, &"barbarian", slot, 3, seed_value)
+			var high := ChestRoller.gamble(CONFIG, POOL, &"barbarian", slot, 28, seed_value)
+			_check(low != null and high != null, "every slot pays a piece (slot %d)" % slot)
+			if low == null or high == null:
+				continue
+			_check(low.archetype == &"barbarian" and low.tier() <= 2 and high.tier() >= 3, "your archetype's, in your level's tiers")
+			if slot <= G.OFF_HAND:
+				_check(low.item is WeaponData and low.item.is_off_hand() == (slot == G.OFF_HAND), "a main hand or an off hand as asked")
+			else:
+				_check(low.item is ArmorData and low.item.slot == slot - G.HELM, "the armor slot asked for")
+	var a := ChestRoller.gamble(CONFIG, POOL, &"wizard", G.HELM, 12, 5)
+	var b := ChestRoller.gamble(CONFIG, POOL, &"wizard", G.HELM, 12, 5)
+	_check(a.item == b.item and a.rarity == b.rarity and a.gems == b.gems, "the same seed pays the same piece")
+	_check(ChestRoller.gamble(CONFIG, POOL, &"nobody", G.HELM, 12, 5) == null, "an unknown archetype gets nothing")
+	for entry in POOL.entries:
+		for slot in 6:
+			_check(ChestRoller.gamble(CONFIG, POOL, entry.archetype, slot, 15, 2) != null, "%s gets a piece in slot %d" % [entry.archetype, slot])
+	var hybrid := ChestRoller.gamble(CONFIG, POOL, &"crusader", G.OFF_HAND, 15, 2)
+	_check(hybrid != null and hybrid.item.is_off_hand(), "a hybrid's off hand comes from the other archetypes'")
 
 
 func _tier_share(level: int, tier: int) -> int:

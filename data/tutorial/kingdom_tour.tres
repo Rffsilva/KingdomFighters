@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="KingdomTour" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="KingdomTour" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/kingdom_tour.gd" id="1_tour"]
 [ext_resource type="Script" path="res://scripts/game/tour_stop.gd" id="2_stop"]
@@ -91,6 +91,14 @@ title = "The Timeline Manager"
 intro = "Every outing into the Open World is a new map, but a field boss you beat stays beaten: its yard stays quiet, its chest stays open and its brazier keeps burning. The Timeline Manager turns that back. His hourglass rewinds one boss's yard, so the boss stands again with a full chest; his great clock rewinds a whole region, every boss and the gate of the braziers with it. It is free, and you never have to. Press {use} to look."
 instruction = "Walk to the counter with the tall clock, on the grass west of the Open World gate."
 
+[sub_resource type="Resource" id="stop_16"]
+script = ExtResource("2_stop")
+id = &"gambler"
+spot = &"gambler"
+title = "The Gambler"
+intro = "Gold buys luck here. Pick a slot, main hand, off hand, helm, gloves, chest or pants, pay, and the Gambler hands you one piece of your own kind for your level; it goes to your Armory. What piece, and how rare, is up to her dice. She opens at level 5, and you never have to. Press {use} to look."
+instruction = "Walk to the dice table on the grass east of the Open World gate."
+
 [sub_resource type="Resource" id="stop_7"]
 script = ExtResource("2_stop")
 id = &"herald"
@@ -125,4 +133,4 @@ instruction = "Walk through the Dungeon gate in the keep's wall (right, green li
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_15"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_15"), SubResource("stop_16"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])

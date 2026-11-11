@@ -82,8 +82,34 @@ Each player's own mode (see [overview.md](overview.md#death-and-difficulty)): **
 ## Gold
 - **On the floor**: a mini-boss's coin burst (see [dungeons.md](dungeons.md)); the chest's lump also flies out as coins when it breaks, for feel. Soldiers drop no gold.
 - **One pool, full share**: the party's floor gold is one pool, and every player receives the whole pool when they break their chest.
-- **Account-wide wallet.** Gold pays for Prime, Enchant and Salvage now; crafting and upgrading gear later (a deep system, not designed).
+- **Account-wide wallet.** Gold pays the Gambler, Chaos insurance at the Celestial Blacksmith and the Quartermaster's refills (see [What gold buys](#what-gold-buys-built-2026-11-11-numbers-proposed)).
 - Sounds: `gold_drop` and `gold_pickup` exist.
+
+## What gold buys (built 2026-11-11, numbers Proposed)
+Ricardo's pick from the gameplay review (option A). Before it, gold paid only the Quartermaster's refills and a level 30 account sat on gold it could not spend. Both sinks are opt-in: nothing here is needed to reach level 30.
+
+### The Gambler
+A courtyard NPC at a dice table by the road south (`CourtyardLayout.gambler`, stop `gambler`, opens at level 5 with the rest, `StopReveal`). The character picks a **slot** (main hand, off hand, helm, gloves, chest, pants), pays, and she picks the piece (`gambler.gd`, `ChestRoller.gamble`):
+
+- **Price**: 100 gold x the character's level (`ChestConfig.gamble_gold_per_level`): 500 at level 5, 3000 at level 30. A chest's gold lump at depth 4 is 100 x the monsters' level, so a gamble costs about one full chest's gold.
+- **The piece**: of the character's own archetype (a hybrid's off hand comes from any archetype, it has none of its own), its **tier** from the character's level the way a chest's follows its monsters (`tier_weights`), its **rarity** rolled at depth 2 (`gamble_depth`, a land's camp chest), with attributes by rarity as any drop.
+- **Never a unique**: uniques and Legendaries come only from bosses.
+- It goes to the Armory (a full Armory sells it, as a chest's overflow). The page shows what was won and where it went; the rarity's loot sting plays.
+
+| Level | Price | Tier odds (1 / 2 / 3 / 4) |
+|---|---|---|
+| 5 | 500 | 75 / 25 / 0 / 0 |
+| 10 | 1000 | 30 / 55 / 15 / 0 |
+| 15 | 1500 | 5 / 40 / 45 / 10 |
+| 20 | 2000 | 0 / 20 / 50 / 30 |
+| 25 | 2500 | 0 / 5 / 45 / 50 |
+| 30 | 3000 | 0 / 0 / 35 / 65 |
+
+### Chaos insurance
+At the Celestial Blacksmith, on the steps to +10, +11 and +12 (the Jewel of Chaos steps, where a failure destroys the piece), a checkbox **Insure for N gold** makes a failure keep the piece at its level. The jewels are spent either way and the gold is paid on every insured try, win or lose (`GearUpgrade.insurance_cost`, `upgrade(.., insured)`, results `SAVED` and `NO_GOLD`).
+
+- **Price**: 1250 gold x the piece's tier x 1, 2, 3 for the step to +10, +11, +12 (`JewelTable.insurance_gold_per_tier`, `insurance_step_percent`). A tier 4 piece pays 5000, 10,000 and 15,000; a soldier's or boss's piece with no tier counts as tier 1.
+- Off by default, and reset when another piece is picked. The uninsured gamble is unchanged.
 
 ## Storage
 New items go to the **account-wide chest** (shared by the 5 characters), which holds **60 pieces** (decided 2026-10-25). The **Kingdom Bank** is a relatively big chest in the courtyard where players throw most of what they don't want, shared by the account's characters (decided 2026-10-25; **200 pieces**, built, see [below](#built-the-kingdom-chest)). Friends can't take from it in the Online courtyard yet (it lives in the player's own account).

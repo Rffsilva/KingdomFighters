@@ -51,6 +51,7 @@ const NAMES := {
 	&"helper": "the Helper",
 	&"weapon_master": "the Weapon Master",
 	&"timeline": "the Timeline Manager",
+	&"gambler": "the Gambler",
 	&"open_world": "the Open World gate",
 	&"armory": "the Armory",
 	&"kingdom_bank": "the Kingdom Bank",

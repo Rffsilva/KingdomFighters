@@ -95,6 +95,19 @@ const JEWELS := 5
 ## Most Fighters that add rolls to one chest (the Arena counts the ones beaten).
 @export var fighter_rolls_max := 4
 
+@export_group("Gambler")
+## The courtyard's Gambler (2026-11-11, Proposed): gold for one piece of the character's own archetype in a chosen
+## slot. The price is this times the character's level; the piece's tier follows the character's level as it
+## follows the monsters' in a chest, and its rarity rolls at this depth. Never a unique (those are the bosses').
+@export var gamble_gold_per_level := 100
+@export var gamble_depth := 2
+
+
+## What one gamble costs a character of `level`.
+func gamble_price(level: int) -> int:
+	return gamble_gold_per_level * maxi(level, 1)
+
+
 @export_group("Armory")
 ## Pieces the Armory holds (2026-10-25: the account's one normal chest, shared
 ## by its characters, where the end chests' gear lands and anything in it can

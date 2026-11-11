@@ -113,6 +113,7 @@ var _emitters := AmbienceEmitters.new(11)
 ## The Skill book's new-entry count last heard, so a Skill learned plays its sound once.
 var _book_new_heard := 0
 var timeline: TimelineManager
+var gambler: Gambler
 var world_gate: WorldGate
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels wait (mouse and touch).
@@ -228,6 +229,10 @@ func _ready() -> void:
 	timeline.closed.connect(_on_timeline_closed)
 	timeline.changed.connect(func(): roster.save())
 	layer.add_child(timeline)
+	gambler = Gambler.new()
+	gambler.account_path = account_path
+	gambler.closed.connect(_on_gambler_closed)
+	layer.add_child(gambler)
 	world_gate = WorldGate.new()
 	world_gate.closed.connect(_on_world_gate_closed)
 	world_gate.picked.connect(_on_land_picked)
@@ -364,6 +369,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_weapon_master
 		&"timeline":
 			return LAYOUT.spawn_timeline
+		&"gambler":
+			return LAYOUT.spawn_gambler
 		&"book":
 			return LAYOUT.spawn_book
 		&"open_world":
@@ -477,7 +484,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (world_gate != null and world_gate.is_open())
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (gambler != null and gambler.is_open()) or (world_gate != null and world_gate.is_open())
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -596,6 +603,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			timeline.open(character)
+		&"gambler":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			gambler.open(character)
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -882,6 +894,16 @@ func _on_timeline_closed() -> void:
 	get_tree().paused = false
 	bindings.poll()
 	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## Back from the Gambler: the gold and the Armory are saved by her page; the quest counter by the roster.
+func _on_gambler_closed() -> void:
+	roster.save()
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	check_quests()
 	_use_cooldown = USE_COOLDOWN_TICKS
 
 
@@ -1344,6 +1366,8 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Weapon Master"
 		&"timeline":
 			return "Speak to the Timeline Manager"
+		&"gambler":
+			return "Try your luck with the Gambler"
 		&"open_world":
 			return "The Open World gate: coming soon" if not LAYOUT.open_world_open else "Take the road out"
 		&"duel0", &"duel1", &"pit0", &"pit1":

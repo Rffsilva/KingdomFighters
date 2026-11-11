@@ -1,7 +1,6 @@
 # Decisions, Open Questions and Later
 
 ## Open Questions
-- **What is gold for?** (2026-11-11, gameplay review) Three options: a gambler and Chaos insurance (recommended), Kingdom building, or gold costs on the forge. See the review and [todo.md](todo.md).
 - **What is the long-term hook after level 30?** (2026-11-11, gameplay review) [overview.md](design/overview.md)'s pillars (drafted builds, a mentoring family, loss on death) are no longer in the game.
 - **Soft class system**: each file in [design/soft-classes/](design/soft-classes/README.md) ends with its open questions, including a list of questions for every weapon in [weapons.md](design/soft-classes/weapons.md).
 - **Weapon types**: should arrows and magic bolts start a gatling on hit (today only melee contact does)? Should a weapon have a stat requirement to wield? (The other stat effects are in the sim since 2026-10-14.)
@@ -27,6 +26,7 @@
 
 ## Decisions Log
 
+- **2026-11-11 (Ricardo picked "All of them, in this order"; gold was option A of the gameplay review, every number is Claude's, Proposed): what gold buys.** A **Gambler** in the courtyard sells one piece of the character's archetype in a chosen slot for 100 gold x its level (tier by level, rarity as a camp chest, never a unique), and the Celestial Blacksmith sells **Chaos insurance** (1250 gold x tier x 1, 2, 3 on the steps to +10, +11, +12: a failure keeps the piece). Both optional. Kingdom building (B) and gold costs on the forge (C) were not taken. See [loot-drops.md](design/loot-drops.md#what-gold-buys-built-2026-11-11-numbers-proposed).
 - **2026-11-11 (Ricardo picked "All of them, in this order" on the gameplay review's second card; every number is Claude's, Proposed): XP pacing and one loot level.** A level costs **900 x L** XP (300 before), the first two 50% and 75% of that, so each dungeon and its land played once cover the dungeon's five levels (6, 11, 16, 21, 25, 30 by `tools/pacing_sim.gd`; 10, 20, 29, 30 before): [experience.md](design/experience.md#the-curve). **The gear's tier follows the monsters' level in every mode** (six bands of five levels) and the chest's depth sets rarity, jewels and the gold's share; the gold lump is 100 x the monsters' level x the depth's share everywhere, which raises a late dungeon's gold and lowers the Crypt's: [loot-drops.md](design/loot-drops.md#one-loot-level-2026-11-11). The vault check's XP allowances were tripled with the curve (the check is off).
 
 - **2026-11-11 (Ricardo picked "Land picker and quest changes" on the gameplay review's card): the Open World gate lets you pick your land, main quests take themselves, and the Open World is in the main chain.** Built the same day: [open-world.md](design/open-world.md) section 3.4 (`WorldGate`), [quests.md](design/quests.md). This replaces the 2026-10-30 rule that every quest is taken on the Helper's tab (side quests still are). Which world quests moved into the chain and where is Claude's choice (first outing, camp chests and a brazier after the first descent; four bosses and a god at the end of the Graveyard chapter). No numbers changed; the review's other recommendations still wait.

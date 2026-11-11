@@ -145,6 +145,12 @@ func use_spot(id: StringName) -> void:
 		touch.visible = false
 		timeline.open(character)
 		return
+	if id == &"gambler":
+		# The room goes on while the page is open.
+		touch.release_all()
+		touch.visible = false
+		gambler.open(character)
+		return
 	if id == &"weapon_master":
 		# The room goes on while the page is open.
 		touch.release_all()
@@ -370,6 +376,11 @@ func _on_chest_closed() -> void:
 
 func _on_timeline_closed() -> void:
 	super._on_timeline_closed()
+	link.update_sheet(character)
+
+
+func _on_gambler_closed() -> void:
+	super._on_gambler_closed()
 	link.update_sheet(character)
 
 

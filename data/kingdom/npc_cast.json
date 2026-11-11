@@ -369,6 +369,27 @@
 		"act": "",
 		"width": 88
 	},
+	"gambler": {
+		"look": {
+			"sex": 1,
+			"face": 4,
+			"hair": 6,
+			"hair_color": 1,
+			"jewelry": 3,
+			"skin": 2,
+			"eye_color": 3
+		},
+		"armor": {
+			"helm": "res://data/npc_gear/npc_gambler_tophat.tres",
+			"chest": "res://data/npc_gear/npc_gambler_waistcoat.tres",
+			"gloves": "res://data/npc_gear/npc_gambler_gloves.tres",
+			"pants": "res://data/npc_gear/npc_gambler_hose.tres"
+		},
+		"weapon": "res://data/npc_gear/tools/gambler_cup.tres",
+		"size": 104,
+		"act": "light",
+		"width": 92
+	},
 	"_jobs": {
 		"stir": {
 			"helm": "res://data/npc_gear/npc_cook_toque.tres",

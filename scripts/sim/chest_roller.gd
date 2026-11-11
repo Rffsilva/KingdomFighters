@@ -142,6 +142,49 @@ static func _roll_piece(rng: DungeonRng, config: ChestConfig, pool: GearPool, ti
 	return piece
 
 
+## The slots the Gambler sells (docs/design/loot-drops.md, the Gambler).
+enum Gamble { MAIN_HAND, OFF_HAND, HELM, GLOVES, CHEST, PANTS }
+
+
+## The Gambler's piece: one of `archetype`'s own in `slot` (a Gamble value), its tier by `level` (the character's)
+## as a chest's follows its monsters, its rarity at the Gambler's depth, leaning to what `stats` can use. Null when
+## the archetype has nothing for the slot. `seed_value` decides it all.
+static func gamble(config: ChestConfig, pool: GearPool, archetype: StringName, slot: int, level: int, seed_value: int,
+		stats: FighterStats = null) -> LootItem:
+	var entry := pool.entry_of(archetype)
+	if entry == null:
+		return null
+	var rng := DungeonRng.new(seed_value * 61 + slot * 7919 + 29)
+	var list: Array = []
+	if slot <= Gamble.OFF_HAND:
+		for w in entry.weapons:
+			if w.is_off_hand() == (slot == Gamble.OFF_HAND):
+				list.append(w)
+	else:
+		list = entry.candidates(false, slot - Gamble.HELM)
+	# A hybrid has no off hand of its own: it carries its parents', so any archetype's can come (the usable lean
+	# picks the ones its stats can hold).
+	var owner_of := {}
+	if list.is_empty() and slot == Gamble.OFF_HAND:
+		for other in pool.entries:
+			for w in other.weapons:
+				if w.is_off_hand():
+					list.append(w)
+					owner_of[w] = other.archetype
+	var tiers := ChestConfig.as_weights(config.tier_row(level))
+	var item := _pick_from(rng, config, list, tiers, stats)
+	if item == null and not list.is_empty():
+		# No piece of a tier this level rolls: the lowest tier the slot has.
+		list.sort_custom(func(a, b): return a.tier < b.tier)
+		item = list[0]
+	if item == null:
+		return null
+	var rarity: int = rng.pick_weighted(ChestConfig.as_weights(config.rarity_row(config.gamble_depth, 0)))
+	var piece := LootItem.new(item, rarity, owner_of.get(item, archetype))
+	piece.gems = _roll_attributes(rng, config, item, rarity, stats)
+	return piece
+
+
 ## The stat points `stats` is short of what `item` requires, added up (0 when
 ## it needs nothing or `stats` is null).
 static func missing_points(item: Resource, stats: FighterStats) -> int:
@@ -158,7 +201,11 @@ static func missing_points(item: Resource, stats: FighterStats) -> int:
 ## Null when the entry has none, or none of a tier the level can drop.
 static func _pick_usable(rng: DungeonRng, config: ChestConfig, entry: GearPoolEntry, weapon: bool, slot: int,
 		tiers: Dictionary, stats: FighterStats) -> Resource:
-	var list := entry.candidates(weapon, slot)
+	return _pick_from(rng, config, entry.candidates(weapon, slot), tiers, stats)
+
+
+## One of `list` by its tier's weight in `tiers` times how usable it is for `stats` (null when none can drop).
+static func _pick_from(rng: DungeonRng, config: ChestConfig, list: Array, tiers: Dictionary, stats: FighterStats) -> Resource:
 	var weights := {}
 	for i in list.size():
 		var item: Resource = list[i]
