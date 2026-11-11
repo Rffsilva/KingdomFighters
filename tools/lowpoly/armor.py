@@ -1644,8 +1644,9 @@ def dye_keys(folder):
 # canvas is a bigger file.
 WIDE = {
     "aurelion_scales": (84, 30),
-    "zul_robe": (76, 110),
-    "skrabba_gown": (60, 140),
+    "zul_robe": (76, 84),
+    "skrabba_skirt": (40, 0),
+    "skrabba_gown": (90, 80),
     "morwen_gown": (64, 54),
     "gorthak_harness": (64, 96),
     "ulgrim_cliff": (80, 96),
