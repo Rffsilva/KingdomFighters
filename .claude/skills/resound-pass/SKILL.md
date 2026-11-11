@@ -20,7 +20,7 @@ The lever first (the building block, `flavor` branch, recipe, `polish`, voice, t
 
 ## 3. Regenerate and check
 - `python3 tools/gen_audio.py --sfx` or `--music <track>`; commit `audio/` and `docs/content/sound-list.md`.
-- `python3 tools/sound_audit.py sfx --json after.json`, then `diff before.json after.json`: the family's flags go away, body up, centroid and pitch down, chip share down (`recipes`). Music: `music` and `music_stats.py` (loudness at the target, seams under 0.1).
+- `python3 tools/sound_audit.py sfx --json after.json`, then `diff before.json after.json`: the family's flags go away, body up, centroid and pitch down, chip share down (`recipes`). Music: `music`, `mix` (every track after a shared lever changed: beds, voices, percussion, master) and `music_stats.py` (loudness at the target, seams under 0.1).
 - Tests: `tests/test_sound.gd` (every element, shape and race has its sounds; `test_combat_levels` keeps a swing under a hit and the feedback within 6 dB), plus anything the pass touched (Settings, `test_menu_nav` for a new slider). Then `tools/run_tests.sh` before merging.
 
 ## 4. Show and ship

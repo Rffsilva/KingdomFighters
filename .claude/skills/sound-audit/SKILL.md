@@ -38,6 +38,19 @@ python3 tools/sound_audit.py space out.mp3 --names hit_blunt_h,parry_ok   # a so
 ```
 NOSIGN: an area track without its land's instrument. BORROWED: a track playing another land's. KINGDOMLEAD (a note, not an error): a land's track still has a marcato part.
 
+## The mix of a track (2026-11-11)
+```
+python3 tools/sound_audit.py mix                       # every track, about 10 minutes (4 jobs); exit 1 on any flag
+python3 tools/sound_audit.py mix crypt boss_gruk       # only these
+```
+First it lists every struck or plucked voice the music plays (one that reaches its peak within 25 ms) and whether its partials are whole multiples of the note. Then, per track, the loudest bed and the loudest other part (each voice laid alone, after `music_lib.BED`), their ratio, and the rendered file's share of energy over 2 kHz. Flags, each one a rule of Ricardo's in the sound bible (music rules 8 to 12):
+- **COWBELL**: the track plays `bell` or `anvil`, or a struck voice with a partial out of tune. Fix the voice (in tune partials) or use `handpan`.
+- **BEDLOUD**: a held bed is louder than the loudest part that is not a bed. Fix at `music_lib.BED` (all tracks) or the bed channel's gain (one track); never by making the lead brighter.
+- **MUFFLED**: under 0.3% of the file's energy is over 2 kHz. Look for a low passed lead or a bed in the 150 to 600 Hz band; the master's `PRESENCE_LIFT` is the last resort.
+- **NOPERC**: the track is not in `TRACKS` through `_percussed` (a stem or a sting built by hand). **OFFBEAT**: a frame drum hit off `beat_steps`.
+- **BRASS**: a brass voice plays.
+Render the tracks first (MUFFLED reads the .ogg). Run all tracks after changing `BED`, a voice in `synth32.py`, `percuss` or the master; 2026-11-11: 74 of 74 clean.
+
 ## Small speakers
 ```
 python3 tools/sound_audit.py speaker [--all]    # exit 1 when an impact or a track loses over 9 dB

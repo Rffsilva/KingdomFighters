@@ -1818,14 +1818,15 @@ def gorthak_5_track():
     return Track("gorthak_5", 64, len(chords), ch, drum_bars(drums), 0.65, rt60=4.0, wet=0.5, drum_send=0.3, drum_low=0.2)
 
 
-def _god_channels(p, chords, root):
-    """The parts every god movement may use (missing parts are silent)."""
+def _god_channels(p, chords, root, choir=0.44, high=0.26, drone=0.22):
+    """The parts every god movement may use (missing parts are silent). A movement whose dark choir
+    stood over its tune (sound_audit mix, BEDLOUD, 2026-11-11) passes its own `choir`, `high`, `drone`."""
     return [
         Channel(p.get("horn", []), s32.marcato, 0.48, 0.05, 0.40),
         Channel(p.get("cello", []), s32.cello, 0.42, -0.25, 0.35),
-        Channel(p.get("choir", []), s32.dark_choir, 0.44, 0.0, 0.55, chorus=True),
-        Channel(p.get("high", []), s32.choir, 0.26, 0.15, 0.65, chorus=True),
-        Channel(hold_roots([root] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.12),
+        Channel(p.get("choir", []), s32.dark_choir, choir, 0.0, 0.55, chorus=True),
+        Channel(p.get("high", []), s32.choir, high, 0.15, 0.65, chorus=True),
+        Channel(hold_roots([root] * len(chords), 2, 16, 1.0), s32.drone, drone, 0.0, 0.12),
     ]
 
 
@@ -1957,8 +1958,8 @@ ULG_CH = ["Dm", "Bb", "Gm", "Dm", "Am", "Bb", "Gm", "Dm"]
 ULG = ["1:8 b3:4 2:4", "b3:6 4:2 5:8", "b6:8 5:4 4:4", "b3:4 2:4 1:8"] * 2
 
 
-def _ulg_channels(p, chords, bells=()):
-    ch = _god_channels(p, chords, "Dm")
+def _ulg_channels(p, chords, bells=(), choir=0.44):
+    ch = _god_channels(p, chords, "Dm", choir=choir)
     ch.append(Channel(list(bells), s32.toll, 0.46, 0.0, 0.60))
     ch.append(Channel(p.get("grind", []), s32.riser, 0.26, 0.0, 0.5))
     ch.append(Channel(p.get("quake", []), s32.low_trem, 0.28, 0.2, 0.30))
@@ -1981,7 +1982,7 @@ def ulgrim_1_track():
         "b": dict(chords=ULG_CH, drums=heart, parts={"choir": dmel(ULG, T, M), "cello": dmel(ULG, "D2", M, 0.8), "horn": octaves(dmel(ULG, T, M), 0.5), "high": pad(ULG_CH, 4, 0.25)}),
     }
     chords, p, drums = arrange("in a b".split(), sections)
-    return Track("ulgrim_1", 50, len(chords), _ulg_channels(p, chords, _bells(chords, 4)), drum_bars(drums), 0.6, rt60=4.4, wet=0.5, drum_send=0.3, drum_low=0.2)
+    return Track("ulgrim_1", 50, len(chords), _ulg_channels(p, chords, _bells(chords, 4), choir=0.31), drum_bars(drums), 0.6, rt60=4.4, wet=0.5, drum_send=0.3, drum_low=0.2)
 
 
 def ulgrim_2_track():
@@ -1996,7 +1997,7 @@ def ulgrim_2_track():
     }
     chords, p, drums = arrange("in a b".split(), sections)
     p["grind"] = [(b * STEPS, STEPS, midi_freq(26 + b * 0.5) , 0.5) for b in range(len(chords))]
-    return Track("ulgrim_2", 60, len(chords), _ulg_channels(p, chords, _bells(chords, 2)), drum_bars(drums), 0.65, rt60=4.0, wet=0.48, drum_send=0.28, drum_low=0.2)
+    return Track("ulgrim_2", 60, len(chords), _ulg_channels(p, chords, _bells(chords, 2), choir=0.31), drum_bars(drums), 0.65, rt60=4.0, wet=0.48, drum_send=0.28, drum_low=0.2)
 
 
 def ulgrim_3_track():
@@ -2168,7 +2169,7 @@ def _dungeon_bosses():
     ch = ["C#dim", "D", "Bm", "C#dim", "A", "D", "G", "C#dim"]
     t["boss_skeleton_lich"] = theme("boss_skeleton_lich", 62, "C#3", "locrian",
         ["1:8 2:8", "3:12 2:4", "4:8 5:8", "3:16", "6:8 5:8", "4:4 3:4 2:8", "3:4 2:4 1:4 7,:4", "1:16"],
-        ch, (s32.dark_choir, 0.48), {"a": ["................", "........m......."]},
+        ch, (s32.dark_choir, 0.32), {"a": ["................", "........m......."]},
         [color(beat_arps(["C#dim", "D", "Bm", "G"] * 8, 4, 0.4), s32.music_box, 0.22, 0.35, 0.6, ("in", "a", "b"), echo=(0.48, 0.3)),
          color(pulse(ch, [0], 3, 16, 0.35), s32.bowed_metal, 0.22, -0.35, 0.75, ("in", "a", "b"))],
         plan=("in", "a", "b"), rt60=4.0, wet=0.52)
@@ -2264,7 +2265,7 @@ def _dungeon_bosses():
     ch = ["Am", "F", "Dm", "E", "Am", "C", "Dm", "Am"]
     t["boss_dragonkin_frost"] = theme("boss_dragonkin_frost", 60, "A2", "aeolian",
         ["1:8 b3:8", "5:12 4:4", "b3:8 2:8", "7,:16", "1:4 2:4 b3:8", "4:8 5:8", "b6:4 5:4 4:4 2:4", "1:16"],
-        ch, (s32.dark_choir, 0.50), {"a": ["................", "d..............."]},
+        ch, (s32.dark_choir, 0.36), {"a": ["................", "d..............."]},
         [color(pad(ch, 4, 0.3), s32.choir, 0.24, 0.2, 0.7, ("in", "a", "b"), chorus=True),
          color(beat_arps(["Am", "F", "Dm", "E"] * 8, 4, 0.32), s32.music_box, 0.18, -0.35, 0.65, ("a", "b"), echo=(0.5, 0.3)),
          color(pulse(ch, [8], 3, 16, 0.3), s32.bowed_metal, 0.20, 0.35, 0.75, ("in", "a", "b"))],
@@ -2442,9 +2443,9 @@ def boss_emberquill_track():
     }
     chords, p, drums = arrange("in a sour a sour b".split(), sections)
     return Track("boss_emberquill", 58, len(chords), [
-        Channel(p["choir"], s32.dark_choir, 0.42, -0.1, 0.55, chorus=True),
+        Channel(p["choir"], s32.dark_choir, 0.21, -0.1, 0.55, chorus=True),
         Channel(p["high"], s32.choir, 0.26, 0.15, 0.65, chorus=True),
-        Channel(p["horn"], s32.cello, 0.40, -0.2, 0.40),
+        Channel(p["horn"], s32.cello, 0.46, -0.2, 0.40),
         Channel(p["ember"], s32.pluck_dark, 0.34, 0.25, 0.40),
         Channel(breath[:len(chords) * 2], s32.low_trem, 0.30, 0.0, 0.30),
         Channel(hold_roots(["Cm"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
@@ -2496,7 +2497,7 @@ def boss_vael_track():
         Channel(p["glass"], s32.music_box, 0.30, 0.3, 0.75),
         Channel(p["choir"], s32.dark_choir, 0.36, -0.1, 0.60, chorus=True),
         Channel(p["high"], s32.choir, 0.22, 0.15, 0.70, chorus=True),
-        Channel(p["cello"], s32.cello, 0.36, -0.25, 0.40),
+        Channel(p["cello"], s32.cello, 0.43, -0.25, 0.40),
         Channel(hold_roots(["F#m"] * len(chords), 1, 16, 1.0), s32.drone, 0.26, 0.0, 0.10),
         Channel(hold_roots(["F#m"] * len(chords), 2, 32, 0.8), s32.low_trem, 0.22, 0.0, 0.30),
     ], drum_bars(drums), 0.4, rt60=4.4, wet=0.55, drum_send=0.30, drum_low=0.2)
@@ -2506,9 +2507,9 @@ SKY = ["1:6 5:2 4:4 b3:4", "2:8 1:4 b7,:4", "1:6 b7,:2 5,:4 1:4", "5,:16"]
 SKY_CHORDS = ["Am", "G", "Am", "Em"]
 
 
-def _sky_channels(p, chords):
+def _sky_channels(p, chords, **gains):
     """Aurelion's parts: the god channels and the one bright color, a golden bell."""
-    ch = _god_channels(p, chords, "Am")
+    ch = _god_channels(p, chords, "Am", **gains)
     ch.append(Channel(p.get("bell", []), s32.handpan, 0.30, 0.2, 0.60))
     ch.append(Channel(p.get("organ", []), s32.organ, 0.28, -0.1, 0.55))
     ch.append(Channel(p.get("ostinato", []), s32.pizz, 0.40, -0.2, 0.25))
@@ -2606,7 +2607,7 @@ def boss_aurelion_track():
         "b": dict(chords=SKY_CHORDS * 2, drums=["d.......d.......", "d...............", "d.......d.......", "........d......."], parts={"choir": pad(SKY_CHORDS * 2, 3, 0.4), "bell": _sky_bells(SKY_CHORDS * 2, 0.5), "organ": pad(SKY_CHORDS * 2, 2, 0.3)}),
     }
     chords, p, drums = arrange("a b a b".split(), sections)
-    return Track("boss_aurelion", 52, len(chords), _sky_channels(p, chords), drum_bars(drums), 0.5, rt60=4.4, wet=0.55, drum_send=0.3, drum_low=0.2)
+    return Track("boss_aurelion", 52, len(chords), _sky_channels(p, chords, choir=0.27, high=0.32, drone=0.20), drum_bars(drums), 0.5, rt60=4.4, wet=0.55, drum_send=0.3, drum_low=0.2)
 
 
 ## Each boss's and god's ostinato style (drive by default).

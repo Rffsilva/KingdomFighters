@@ -26,6 +26,7 @@ python3 tools/sound_audit.py audition /mnt/project-files/sound-review/frames/<na
 ffmpeg -loglevel error -y -t 60 -i audio/music/<track>.ogg /mnt/project-files/sound-review/frames/<name>-<track>.mp3
 python3 tools/sound_audit.py sfx --json /mnt/project-files/sound-review/frames/<name>.json
 python3 tools/sound_audit.py music
+python3 tools/sound_audit.py mix <the tracks of the frame>
 ```
 Each file plays the current sound (A) then the candidate (B) for every sound in the slice.
 
