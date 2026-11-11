@@ -54,7 +54,7 @@ Skills of one category sound alike but not the same: a Skill's sound is moved up
 
 | Track | Plays in | Style |
 |---|---|---|
-| `title` | Main menu, Kingdom's slots, Versus select, the Online lobbies | D aeolian, 60 bpm: the Kingdom's theme on a low horn, cellos answer, the taiko for the full statement |
+| `title` | Main menu, Kingdom's slots, Versus select, the Online lobbies | D aeolian, 60 bpm: the family's call (never its answer) on low strings, the cellos take it up, the taiko for the full statement |
 | `courtyard` | The castle courtyard, solo and online | E phrygian, 60 bpm, 2:40: low horn on the flat second, cellos, a dark choir, a toll, distant taiko |
 | `battle` | Versus, Online Versus, the Duel Pit | E phrygian dominant, 132 bpm: a low string ostinato, driving taiko, the horn, the choir on the climb |
 | `training` | The Training Room and the Tutorial | A aeolian, 92 bpm: a pizzicato walk, rim clicks, cellos, then the horn |
@@ -89,7 +89,7 @@ A dungeon plays the track named after its theme id (`dungeon.gd` `_theme_track`,
 
 Six things that make the sound one you remember. Listening files: project files `sound-review/theme/` (written by `python3 tools/audio/theme_check.py --demo DIR`; without `--demo` it checks every file below exists and exits 1 when one is missing).
 
-**1. The family's tune.** One tune in two halves, written in scale degrees so every mode bends it: the **call** (`music_lib.FAMILY_CALL`) and the **answer** (`FAMILY_ANSWER`). It is **the cradle song Ricardo picked on 2026-11-11** ("Number 2 is my favorite. I like it"): it rocks up the chord in three and three and two and comes to rest; the answer climbs to the octave and walks home. The lands play **only the call**, on their signature instrument, in their own rhythm and mode (`BEND`: the goblins limp it, the skeletons and trolls play it at half speed, the orcs strike its first note twice, the demons turn round each note, the dragonkin leap the octave), woven over the bars where their area track rests on its tonic (`WEAVE_BARS`, `weave()`, at `WEAVE_GAIN`). The **whole** tune is heard in only three places: at home (the courtyard's cellos, bars 17 to 20), in the Helper's hum, and when a god falls. The title's own tune and two others were rejected first ("I don't like any of them"); the title track still plays its old theme (docs/todo.md). Changing the tune is the two constants, the lands' `BEND` rhythms, the courtyard's chords under it and a rerender (`--music` for the courtyard and the area tracks, `--theme`).
+**1. The family's tune.** One tune in two halves, written in scale degrees so every mode bends it: the **call** (`music_lib.FAMILY_CALL`) and the **answer** (`FAMILY_ANSWER`). It is **the cradle song Ricardo picked on 2026-11-11** ("Number 2 is my favorite. I like it"): it rocks up the chord in three and three and two and comes to rest; the answer climbs to the octave and walks home. The lands play **only the call**, on their signature instrument, in their own rhythm and mode (`BEND`: the goblins limp it, the skeletons and trolls play it at half speed, the orcs strike its first note twice, the demons turn round each note, the dragonkin leap the octave), woven over the bars where their area track rests on its tonic (`WEAVE_BARS`, `weave()`, at `WEAVE_GAIN`). The **whole** tune is heard in only three places: at home (the courtyard's cellos, bars 17 to 20), in the Helper's hum, and when a god falls. The title's own tune and two others were rejected first ("I don't like any of them"); since 2026-11-11 the **title track sings the call** and never the answer, so the question is asked on the menu and answered at home. Changing the tune is the two constants, the lands' `BEND` rhythms, the courtyard's chords under it and a rerender (`--music` for the courtyard and the area tracks, `--theme`).
 
 **2. A god's theme in four pieces.** Each god has a four bar theme (`GOD_THEME`). Each of the land's four field bosses carries one bar of it under its own theme, in the low choir, about every `PIECE_EVERY` bars (`FIELD_BOSSES` gives the order, the brazier order). When a field boss falls, its sting plays the theme as far as it is won: one bar after the first brazier, all four after the last. Woven parts are `Channel.extra`: the fight layer and the fight stems do not read them, so no stem was re-rendered.
 
@@ -107,6 +107,16 @@ Six things that make the sound one you remember. Listening files: project files 
 | The woven tracks | the 7 area tracks, the courtyard and the 24 field boss themes | `python3 tools/gen_audio.py --music <track>` |
 | The parry tone | `sfx_lib.parry_tone` | `python3 tools/gen_audio.py --sfx` |
 | The game side | `SoundScore`, `SoundPlayer.fall` / `tune` / `tuned`, `SoundDirector`, `WorldAlive` | `tests/test_sound.gd` (`test_score`, `test_fall_and_tunes`) |
+
+## The mix: beds under the tune (2026-11-11, Ricardo: "the organ is overpowering the rest of the instruments in most of the songs making the songs sound muffled"; the numbers are Claude's, Proposed until he has listened)
+
+Measured per voice, the held voices (the drone, the dark choir's chords, the organ, the tremolo strings: stacks of low passed sines that never stop, which is why they read as an organ) were the loudest thing in nearly every track, over the lead, in the lead's own band (150 to 600 Hz), and the tracks had next to nothing over 2 kHz (0.1% to 0.8% of their energy). Three levers, all shared, so every track and fight stem got them in one rerender:
+
+- **`music_lib.BED`**: every channel that plays a bed voice is turned down by that voice's share when the track is mixed (`drone` 0.50, `dark_choir` 0.60, `organ` 0.55, `low_trem` 0.80), and its echo with it. A channel's own gain still balances it against the others. A new held voice gets a line in `BED`.
+- **`PRESENCE_HZ`, `PRESENCE_LIFT`** (1600 Hz, 1.0): the master lifts what is over 1.6 kHz, giving the bow, the pluck and the drum skin their edge. This is not the old air lift (4.2 kHz and up), which stays off.
+- **The Kingdom's leads open up**: `marcato` and `cello` are low passed at 3.4 kHz (2.4 and 2.6 before).
+
+After: the courtyard has 22% of its energy under 150 Hz (39% before) and 1.0% over 2 kHz (0.12%); the crypt 38% (58%) and 1.0% (0.19%). If a track is still muffled, lower `BED`; if the music turns thin or bright, raise `BED` or lower `PRESENCE_LIFT`, then `python3 tools/gen_audio.py --music` and `--theme`. Listening file: project files `sound-review/mix/before-then-after.mp3`.
 
 ## Each land's own sound (built 2026-11-10, the pipeline review; Ricardo: "hit them all")
 

@@ -483,7 +483,7 @@ def soft_limit(x, drive=1.4):
 def cello(f, dur, v):
     d = dur + 0.4
     x = stack(vib(const(f, d), d, 4.6, 0.1, 0.35), (-7, 0, 7))
-    return lp(x, 2600) * env(d, 0.18, 0.2, 0.85, 0.4) * v
+    return lp(x, 3400) * env(d, 0.18, 0.2, 0.85, 0.4) * v
 
 
 def low_horn(f, dur, v):
@@ -499,8 +499,8 @@ def marcato(f, dur, v):
     d = dur + 0.2
     x = stack(vib(const(f, d), d, 5.0, 0.06, 0.45), (-9, -3, 4, 10))
     x = np.tanh(x * 1.8) * 0.7
-    x = bright(x, 700, 2200, d, 0.08)
-    return lp(x, 2400) * env(d, 0.025, 0.15, 0.75, 0.2) * v * 1.25
+    x = bright(x, 700, 3000, d, 0.08)
+    return lp(x, 3400) * env(d, 0.025, 0.15, 0.75, 0.2) * v * 1.25
 
 
 def war_bass(f, dur, v):
