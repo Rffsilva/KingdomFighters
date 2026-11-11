@@ -253,6 +253,12 @@ func step() -> void:
 	_hurt_by_spikes()
 
 
+## Whether a spawn is a mini-boss for XP (three times its rank's): the guard of a side room that
+## carries a gold drop. The floor's boss drops gold too but is paid as a Boss, once.
+static func is_mini_boss(spawn: Dictionary) -> bool:
+	return spawn.has("drop") and spawn.get("rank", &"") != &"boss"
+
+
 ## Every monster that fell since the last tick gives its XP, shared by the
 ## party (XpRules).
 func _count_kills() -> void:
@@ -262,7 +268,7 @@ func _count_kills() -> void:
 		_counted[fighter] = true
 		kills += 1
 		var s: Dictionary = _spawn_of[fighter]
-		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level, s.has("drop"), s.get("fighter", &"") != &"")
+		var pool := XpRules.kill_pool(XP_CONFIG, s.rank, s.level, is_mini_boss(s), s.get("fighter", &"") != &"")
 		var here := seated.count(true)
 		for i in players.size():
 			if seated[i]:

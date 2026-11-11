@@ -1068,8 +1068,8 @@
 		{
 			"id": "tutorial_advanced",
 			"chapter": "tutorials",
-			"title": "Supers and the Ultimate",
-			"text": "Finish the Advanced tutorial: Supers, the Ultimate, poise and status effects.",
+			"title": "Supers, poise and statuses",
+			"text": "Finish the Advanced tutorial: Supers, the Super reversal, poise, the Barrier and status effects.",
 			"hint": "The Helper.",
 			"goal": "tutorial",
 			"key": "2",

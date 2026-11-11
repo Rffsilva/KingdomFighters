@@ -274,7 +274,7 @@ func _test_xp() -> void:
 	var spawn: Dictionary = runner._spawn_of[guard]
 	var config := preload("res://data/xp_config.tres")
 	var level: int = sim.fighters[0].stats.level
-	var want := XpRules.kill_xp(config, XpRules.kill_pool(config, spawn.rank, spawn.level, spawn.has("drop")), spawn.level, level, 1, 0)
+	var want := XpRules.kill_xp(config, XpRules.kill_pool(config, spawn.rank, spawn.level, DungeonRunner.is_mini_boss(spawn)), spawn.level, level, 1, 0)
 	sim.hazard_hit(guard, 1000000)
 	runner.step()
 	_check(runner.kills == 1 and runner.kill_xp[0] == want and want > 0,
@@ -298,6 +298,9 @@ func _test_xp() -> void:
 				var pool := XpRules.kill_pool(config, s.rank, s.level, true)
 				_check(runner.kill_xp[0] - before == XpRules.kill_xp(config, pool, s.level, level, 1, 0),
 					"a mini-boss is worth three times its rank")
+	# The floor's boss drops gold like a mini-boss but is paid as a Boss, once (experience.md).
+	_check(not DungeonRunner.is_mini_boss({"rank": &"boss", "drop": {}}) and DungeonRunner.is_mini_boss({"rank": &"elite", "drop": {}})
+		and not DungeonRunner.is_mini_boss({"rank": &"elite"}), "a boss with a gold drop is not a mini-boss for XP")
 	# A skeleton's bones are not a kill until broken.
 	var party_xp := XpRules.kill_xp(config, 100, 10, 10, 4, 0)
 	_check(party_xp == 25, "a party of 4 shares a pool of 100: 25 each")
