@@ -360,6 +360,17 @@ def ulgrim_cliff():
         m += cone((x, 0.4, SHOULDER_Z + 12.0), (x, 0.4, SHOULDER_Z + 21.0), 3.2, 5, SNOW)
     m += column([(SHOULDER_Z + 1.5, 11.2, 8.2, 0, 0), (SHOULDER_Z + 3.8, 8.8, 6.6, 0, 0)], 10, STRATA_B)
     m += cape(SNOW_SHADE, top=SHOULDER_Z + 2, bottom=26.0, spread=0.9, rows=4, cols=6, back=1.0, seed=13)
+    # The mountain on his back (art review 2026-11-11, on the gods' wide canvas): a range of stone peaks stands
+    # behind his shoulders, snow on the tall ones and a vein of ore down the middle.
+    for k, (x, h, r, col) in enumerate(((0.0, 50.0, 13.0, STRATA_A), (-17.0, 38.0, 11.0, STRATA_B), (17.0, 40.0, 11.0, STRATA_C),
+                                        (-33.0, 24.0, 9.0, STRATA_C), (33.0, 26.0, 9.0, STRATA_A), (-45.0, 12.0, 7.0, STRATA_B),
+                                        (45.0, 13.0, 7.0, STRATA_B))):
+        base = (x, -12.0, SHOULDER_Z - 12.0)
+        tip = (x * 1.04, -13.0, SHOULDER_Z + h)
+        m += cone(base, tip, r, 5, col, phase=0.3 * k).jitter(0.8, 11 + k)
+        if h > 30.0:
+            m += cone((x * 1.02, -13.0, SHOULDER_Z + h - 12.0), tip, r * 0.36, 5, SNOW)
+    m += glowing(tube([(0, -9.6, SHOULDER_Z + 30.0), (-2.5, -8.8, SHOULDER_Z + 18.0), (1.5, -8.2, SHOULDER_Z + 6.0)], [0.7, 0.8, 0.7], 4, ORE))
     return m
 
 

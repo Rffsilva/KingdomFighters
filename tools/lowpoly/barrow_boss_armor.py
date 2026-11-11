@@ -383,6 +383,23 @@ def morwen_gown():
                        HOLLOW_LIGHT_DARK, axis="y", center=(0, -12.6, 40.0)))
     m += box((0, -13.0, 42.0), (0.7, 0.5, 4.0), GOWN)
     m += box((1.4, -13.0, 40.0), (3.0, 0.5, 0.7), GOWN)
+    # The Hollow clock (art review 2026-11-11, on the gods' wide canvas): a great broken ring of bone stands behind
+    # her, twelve ticks round it and two cold hands, so her outline is a clock face before it is a queen.
+    cz, cy, rad = SHOULDER_Z + 14.0, -13.0, 40.0
+    for k in range(24):
+        if k in (4, 5, 17):  # the ring is broken
+            continue
+        a0, a1 = math.radians(k * 15), math.radians(k * 15 + 15)
+        m += tube([(rad * math.sin(a0), cy, cz + rad * math.cos(a0)), (rad * math.sin(a1), cy, cz + rad * math.cos(a1))],
+                  [1.9, 1.9], 4, OSSEOUS if k % 2 else OSSEOUS_SHADE)
+    for k in range(12):
+        a = math.radians(k * 30)
+        ln = 7.0 if k % 3 == 0 else 4.0
+        m += cone((rad * math.sin(a), cy, cz + rad * math.cos(a)), ((rad + ln) * math.sin(a), cy, cz + (rad + ln) * math.cos(a)), 1.8, 4, GOWN_LIGHT)
+    for a_deg, ln in ((-38, 34.0), (64, 22.0)):
+        a = math.radians(a_deg)
+        m += glowing(tube([(0, cy - 0.6, cz), (ln * math.sin(a), cy - 0.6, cz + ln * math.cos(a))], [1.5, 0.3], 4, HOLLOW_LIGHT))
+    m += glowing(sphere((0, cy - 0.6, cz), (2.4, 1.0, 2.4), 6, 3, HOLLOW_LIGHT_DARK))
     return m
 
 

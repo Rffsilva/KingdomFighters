@@ -64,20 +64,30 @@ def _full(part, mesh, holds):
     return full
 
 
-def render_part(part, mesh, d, holds=None, force=False, outline=True):
+def _canvas(part, grow):
+    """The canvas of `part` and where its anchor lies on it; `grow` (extra width, extra height) widens it about
+    the same anchor, for a piece that reaches past the part's canvas (a god's wings: armor.WIDE). The game draws
+    a part by its bottom center, so a grown canvas needs nothing from it."""
+    w, h, drop = SIZE[part]
+    if grow:
+        w, h = w + grow[0], h + grow[1]
+    return (w, h), (w / 2, h - drop)
+
+
+def render_part(part, mesh, d, holds=None, force=False, outline=True, grow=None):
     """Renders `mesh` as the `part` canvas facing `d`, hidden where the
     other base parts (standing, or `holds`) are in front of it. Returns
     {suffix: image}: skin goes on a layer of its own (mesh.render_split)."""
-    w, h, drop = SIZE[part]
-    return render_split(_full(part, mesh, holds), (w, h), (w / 2, h - drop), H.TINTS, YAW[d], force=force,
+    size, anchor = _canvas(part, grow)
+    return render_split(_full(part, mesh, holds), size, anchor, H.TINTS, YAW[d], force=force,
                         **({} if outline else {"outline": 0}))
 
 
-def render_dye(part, mesh, d, keys, holds=None):
+def render_dye(part, mesh, d, keys, holds=None, grow=None):
     """The dyeable parts of an armor piece (armor.DYES), to draw tinted over
     it: <file>_dye.png."""
-    w, h, drop = SIZE[part]
-    return render_overlay(_full(part, mesh, holds), (w, h), (w / 2, h - drop), keys, YAW[d])
+    size, anchor = _canvas(part, grow)
+    return render_overlay(_full(part, mesh, holds), size, anchor, keys, YAW[d])
 
 
 def render_arm_dye(mesh, keys):

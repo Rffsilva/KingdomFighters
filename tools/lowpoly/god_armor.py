@@ -125,13 +125,13 @@ def skrabba_skirt(frame):
     # The hoard she sits on (art review 2026-11-10): a heap of gold round her feet, pots and a chest corner in it.
     for k in range(22):
         a = math.radians(k * 360.0 / 22 + (k % 3) * 5.0)
-        rad = 16.0 + (k * 7 % 5) * 0.9
-        hips += sphere((rad * math.sin(a), 0.3 + rad * 0.82 * math.cos(a), 2.0 + (k * 5 % 4) * 1.5), (2.8, 2.8, 2.2), 5, 3,
+        rad = 17.0 + (k * 7 % 5) * 3.2
+        hips += sphere((rad * math.sin(a), 0.3 + rad * 0.82 * math.cos(a), 2.0 + (k * 5 % 4) * 1.5), (3.6, 3.4, 2.6), 5, 3,
                        (GOLD, GOLD_DARK, GOLD_LIGHT)[k % 3])
     for a_deg, col in ((35, POT), (200, POT_LIGHT), (290, POT)):
         a = math.radians(a_deg)
-        hips += sphere((19.0 * math.sin(a), 0.3 + 18.0 * math.cos(a), 5.0), (3.2, 3.2, 4.2), 6, 3, col)
-        hips += sphere((19.0 * math.sin(a), 0.3 + 18.0 * math.cos(a), 9.0), (2.4, 2.4, 1.0), 6, 2, GOLD_LIGHT)
+        hips += sphere((28.0 * math.sin(a), 0.3 + 22.0 * math.cos(a), 5.0), (4.0, 4.0, 5.0), 6, 3, col)
+        hips += sphere((28.0 * math.sin(a), 0.3 + 22.0 * math.cos(a), 10.0), (2.4, 2.4, 1.0), 6, 2, GOLD_LIGHT)
     return legs_piece(frame, per_leg, hips)
 
 
