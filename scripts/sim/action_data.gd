@@ -162,6 +162,10 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## (the dungeon's runner) brings them in. 0 = none.
 @export var summon_unit: StringName
 @export var summon_count := 0
+## Flight (view only): the user is drawn this many px off the floor at the move's start and at the end of its
+## active frames, rising or sinking between the two. A boss that takes off, stays up, and lands.
+@export var fly_from_px := 0
+@export var fly_to_px := 0
 ## Usable only from this boss phase (FighterState.boss_phase: the phases the
 ## boss has started) on, and only up to that phase (-1: no limit). A boss
 ## loses a move or gains a new one as its fight goes on.

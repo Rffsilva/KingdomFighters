@@ -170,7 +170,7 @@ def unit(id, title, desc, category, **kw):
     vent = kw.pop("heat_vent", None)
     plague = kw.pop("plague_status", None)
     pool = kw.pop("frenzy_pool", None)
-    more_refs = {k: kw.pop(k) for k in ("unbound_vent", "blink_cloud", "ring_status") if k in kw}
+    more_refs = {k: kw.pop(k) for k in ("unbound_vent", "blink_cloud", "ring_status", "floor_status") if k in kw}
     for k, v in kw.items():
         r.set(k, v)
     if ward:

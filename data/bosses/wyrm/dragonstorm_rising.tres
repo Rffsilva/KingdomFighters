@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/wyrm/fire_lane_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/bosses/wyrm/elder_wrath_buff.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/bosses/wyrm/fire_cross.tres" id="5_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"dragonstorm_rising"
+display_name = "Dragonstorm"
+description = "Takes off again and the edge of the roost catches fire: the ring closes while he circles, fire falls in lanes, and he comes down faster than before."
+kind = 0
+startup = 50
+active = 4
+recovery = 30
+damage = 60
+hitstun = 36
+blockstun = 16
+poise = 2
+hitstop = 14
+invulnerable_from = 0
+invulnerable_frames = 84
+is_special = true
+mana_cost = 0
+fly_from_px = 0
+fly_to_px = 150
+telegraphed = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")
+self_buff = ExtResource("4_r")
+next_action = ExtResource("5_r")

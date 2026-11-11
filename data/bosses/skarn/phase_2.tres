@@ -5,5 +5,5 @@
 
 [resource]
 script = ExtResource("1_script")
-health_percent = 33
+health_percent = 25
 action = ExtResource("2_r")

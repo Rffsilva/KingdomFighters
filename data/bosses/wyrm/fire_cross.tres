@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/wyrm/fire_cross_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/bosses/wyrm/wyrmfall.tres" id="4_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"fire_cross"
+display_name = "Crossing Fire"
+description = "Wheels overhead and burns a second lane across the first."
+kind = 0
+startup = 40
+active = 4
+recovery = 30
+damage = 60
+hitstun = 36
+blockstun = 16
+poise = 2
+hitstop = 14
+invulnerable_from = 0
+invulnerable_frames = 74
+is_special = true
+mana_cost = 0
+fly_from_px = 150
+fly_to_px = 150
+telegraphed = true
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")
+next_action = ExtResource("4_r")

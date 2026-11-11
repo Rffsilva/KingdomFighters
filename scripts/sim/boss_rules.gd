@@ -31,6 +31,7 @@ static func step(sim: CombatSim, index: int) -> void:
 	_frenzy(sim, index, f, unit)
 	_blink(sim, index, f, unit)
 	_ring(sim, index, f, unit)
+	_floor(sim, index, f, unit)
 
 
 ## Phases start once the Health falls to their percent; every one crossed
@@ -427,6 +428,60 @@ static func _ring(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -
 		if unit.ring_status != null and t.health_milli > 0:
 			sim.apply_status(t, unit.ring_status)
 		sim.events.append({"type": "ring_burn", "target": j})
+
+
+## The safe spots of the burning floor (sim units); none while it is not lit.
+static func floor_spots(f: FighterState) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var unit := f.stats.unit
+	if unit == null or not f.floor_on:
+		return out
+	var n := maxi(1, unit.floor_islands)
+	var reach := unit.floor_spread_px * CombatSim.UNITS_PER_PX
+	for k in n:
+		var step := posmod(k * CombatSim.ORBIT_STEPS / n + CombatSim.ORBIT_STEPS / 4 * 3, CombatSim.ORBIT_STEPS)
+		var cos_v: int = CombatSim.ORBIT_COS[step]
+		var sin_v: int = CombatSim.ORBIT_COS[posmod(step - CombatSim.ORBIT_STEPS / 4, CombatSim.ORBIT_STEPS)]
+		out.append(f.floor_center + Vector2i(reach * cos_v / 1000, reach * sin_v / 1000))
+	return out
+
+
+## True once the burning floor's warning is over and it hurts.
+static func floor_burns(f: FighterState) -> bool:
+	return f.floor_on and f.floor_ticks >= f.stats.unit.floor_warn_seconds * CombatSim.TICKS_PER_SECOND
+
+
+## The burning floor: lit where the boss stands when its phase comes; after the warning, whoever is off the islands
+## is hurt every second.
+static func _floor(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.floor_phase <= 0 or f.boss_phase < unit.floor_phase:
+		return
+	if not f.floor_on:
+		f.floor_on = true
+		f.floor_center = f.pos
+		f.floor_ticks = 0
+		sim.events.append({"type": "floor_start", "target": index, "pos": f.pos})
+	f.floor_ticks += 1
+	if not floor_burns(f) or f.floor_ticks % CombatSim.TICKS_PER_SECOND != 0:
+		return
+	var spots := floor_spots(f)
+	var safe := unit.floor_island_px * CombatSim.UNITS_PER_PX
+	for j in sim.fighters.size():
+		var t := sim.fighters[j]
+		if j == index or t.status == FighterState.Status.KO or t.dormant or not CombatSim.hostile(f, t):
+			continue
+		var on_island := false
+		for spot in spots:
+			var d := t.pos - spot
+			if d.x * d.x + d.y * d.y <= safe * safe:
+				on_island = true
+				break
+		if on_island:
+			continue
+		sim.hazard_hit(j, unit.floor_damage)
+		if unit.floor_status != null and t.health_milli > 0:
+			sim.apply_status(t, unit.floor_status)
+		sim.events.append({"type": "floor_burn", "target": j})
 
 
 ## Raise the Fallen (ActionData.raise_fallen): the nearest of the user's own dead get up as ghosts, once each.

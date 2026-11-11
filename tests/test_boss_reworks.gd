@@ -27,6 +27,8 @@ func _init() -> void:
 	_test_unbound()
 	_test_blink()
 	_test_closing_ring()
+	_test_burning_floor()
+	_test_flight()
 	_test_data()
 	if _failures.is_empty():
 		print("test_boss_reworks: all passed")
@@ -478,6 +480,106 @@ func _test_closing_ring() -> void:
 	_step(a, 200)
 	_step(b, 200)
 	_check(a.snapshot() == b.snapshot(), "the ring is deterministic")
+
+
+func _test_burning_floor() -> void:
+	var skarn := _unit(&"dragonkin_ember")
+	_check(skarn.floor_phase == skarn.phases.size() and skarn.phases[-1].health_percent == 25 and skarn.phases[-1].action.summon_count == 0,
+		"Skarn's Inferno comes at 25%, and calls nobody")
+	_check(skarn.frenzy_phase == 1 and skarn.frenzy_pool != null, "from 66% he leaves embers where he walks")
+	var nyssara := _unit(&"dragonkin_frost")
+	_check(nyssara.floor_phase == nyssara.phases.size() and nyssara.floor_look == &"frost" and nyssara.phases[-1].action.summon_count == 0,
+		"Nyssara's last phase is Absolute Zero")
+	var sim := _sim(&"dragonkin_ember", &"dragonkin", [Vector2i(-600, 0), Vector2i(300, 0)])
+	var boss := sim.fighters[2]
+	_check(BossRules.floor_spots(boss).is_empty(), "no islands before the floor is lit")
+	boss.boss_phase = skarn.floor_phase
+	boss.boss_queue.clear()
+	boss.ai_cooldown = 100000
+	_step(sim, 1)
+	var spots := BossRules.floor_spots(boss)
+	_check(spots.size() == 3, "three islands (%d)" % spots.size())
+	var apart := true
+	for k in spots.size():
+		var d: int = int(Vector2(spots[k] - boss.floor_center).length()) / U
+		if absi(d - skarn.floor_spread_px) > 3:
+			apart = false
+		for j in k:
+			if Vector2(spots[k] - spots[j]).length() < skarn.floor_island_px * 2 * U:
+				apart = false
+	_check(apart, "set evenly round where he stood, clear of each other")
+	sim.fighters[1].pos = spots[0]
+	var burnt: Array[int] = []
+	var warned := true
+	for k in (skarn.floor_warn_seconds + 2) * 60 + 5:
+		boss.ai_cooldown = 100000
+		boss.boss_queue.clear()
+		sim.fighters[1].pos = spots[0]
+		sim.fighters[0].pos = Vector2i(-600, 0) * U
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "floor_burn":
+				burnt.append(e.target)
+				if boss.floor_ticks < skarn.floor_warn_seconds * 60:
+					warned = false
+	_check(warned and burnt.count(0) >= 2, "after the warning the floor burns whoever is off the islands, every second (%d)" % burnt.count(0))
+	_check(not burnt.has(1) and not burnt.has(2), "and neither who stands on one nor Skarn")
+	var a := _sim(&"dragonkin_frost", &"dragonkin", [Vector2i(-600, 0)])
+	var b := _sim(&"dragonkin_frost", &"dragonkin", [Vector2i(-600, 0)])
+	a.fighters[1].boss_phase = nyssara.floor_phase
+	b.fighters[1].boss_phase = nyssara.floor_phase
+	_step(a, 400)
+	_step(b, 400)
+	_check(a.fighters[1].floor_on and a.snapshot() == b.snapshot(), "the floor is deterministic")
+	var slowed := false
+	for k in 200:
+		_step(a, 1)
+		if a.fighters[0].status_effect == nyssara.floor_status:
+			slowed = true
+	_check(slowed, "Absolute Zero chills whoever is away from the braziers")
+
+
+func _test_flight() -> void:
+	var unit := _unit(&"dragonkin_wyrm")
+	var flight: ActionData = unit.phases[0].action
+	var storm: ActionData = unit.phases[1].action
+	_check(flight.summon_count == 0 and storm.summon_count == 0, "Vyrathax calls nobody: he flies")
+	_check(flight.next_action != null and flight.next_action.next_action != null and flight.next_action.next_action.area_radius > 0,
+		"a flight is a lane of fire, a second across it, and a landing")
+	_check(unit.ring_phase == 2 and storm.self_buff != null, "the second flight is the Dragonstorm: the ring closes")
+	var lane := flight.projectile
+	var cross := flight.next_action.projectile
+	_check(lane.rain_lane_px > 0 and cross.rain_lane_turn == 2, "the lanes cross")
+	var sim := _sim(&"dragonkin_wyrm", &"dragonkin", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	boss.boss_queue.append(flight)
+	var up := 0
+	var hit_in_air := false
+	var drops: Array[Vector2i] = []
+	var seen := {}
+	var landed := false
+	var start := boss.pos
+	for k in 500:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		if boss.status == FighterState.Status.ACTION and boss.action == flight.next_action:
+			up += 1
+			if not boss.is_invulnerable():
+				hit_in_air = true
+		for pr in sim.projectiles:
+			if pr.action == flight and not seen.has(pr):
+				seen[pr] = true
+				drops.append(pr.pos)
+		if boss.status == FighterState.Status.ACTION and boss.action == flight.next_action.next_action and boss.action_tick >= boss.action.startup:
+			landed = true
+	_check(up > 0 and not hit_in_air, "nothing can reach him while he is up")
+	_check(drops.size() == lane.rain_count, "the lane is %d drops (%d)" % [lane.rain_count, drops.size()])
+	var straight := true
+	for d in drops:
+		if d.y != drops[0].y:
+			straight = false
+	_check(straight and drops.size() > 1 and absi(drops[1].x - drops[0].x) == lane.rain_lane_px * U, "in one straight line, evenly apart")
+	_check(landed and boss.pos != start, "then he comes down somewhere else")
 
 
 func _test_submerge() -> void:

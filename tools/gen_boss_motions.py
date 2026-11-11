@@ -67,7 +67,14 @@ MAP = {
     # Skarn, Nyssara, the Elder Wyrm
     "ember_breath": "boss_breath", "drake_roar": "boss_roar", "ember_floor": "boss_stomp",
     "frost_breath": "boss_breath", "ice_shards": "boss_hurl", "winter_roar": "boss_roar", "frost_crystals": "boss_stomp", "frost_beam": "boss_breath", "raise_crystals": "boss_call", "raise_more_crystals": "boss_call", "clutch": "boss_call", "submerge": "boss_pound", "molten_vent": "boss_pound", "lava_tiles": "boss_stomp",
-    "fire_breath": "boss_breath", "tail_sweep": "boss_spin", "wing_gust": "boss_ring", "dragon_roar": "boss_roar", "dragonstorm": "boss_call",
+    "fire_breath": "boss_breath", "tail_sweep": "boss_spin", "wing_gust": "boss_ring", "dragonstorm": "boss_call",
+    # The boss reworks of 2026-11-11 (Warcamp, Troll Caverns, Ember Forge, Dragon's Roost)
+    "hurl_the_axe": "boss_hurl", "raise_the_fallen": "boss_call", "ghost_walk": "boss_wail", "siege_gate": "boss_brace",
+    "gate_charge": "boss_charge", "rot_frenzy_walk": "boss_roar", "whiteout_shatter": "boss_smash",
+    "unbound": "boss_roar", "unbound_vent": "boss_pound", "lava_flood": "boss_stomp",
+    "twin_chains": "whip_overhead", "twin_chains_second": "whip_overhead", "verdict_for_all": "boss_stomp",
+    "take_flight": "boss_roar", "dragonstorm_rising": "boss_roar", "fire_cross": "boss_call", "wyrmfall": "boss_pound",
+    "inferno": "boss_roar", "deep_winter": "boss_roar",
     # The Cinder Spine: Skaldrake, Emberquill, Ossuun, Vael, Aurelion
     "skaldrake_light": "boss_jab", "skaldrake_medium": "boss_sweep", "skaldrake_heavy": "boss_leap", "gale_cry": "boss_roar",
     "emberquill_light": "boss_jab", "emberquill_medium": "boss_sweep", "emberquill_heavy": "boss_smash", "ember_spit": "boss_hurl",
