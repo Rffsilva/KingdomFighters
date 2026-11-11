@@ -8,7 +8,7 @@
 script = ExtResource("1_script")
 id = &"forge_anvils"
 display_name = "Forge Anvils"
-description = "Hurls anvils from the forge: each lands burning and keeps burning the ground around it."
+description = "Hurls anvils from the forge: the ground burns where they land, and two of them stay and spit fireballs until you break them."
 kind = 0
 startup = 70
 active = 4
@@ -20,6 +20,8 @@ poise = 0
 hitstop = 6
 is_special = true
 mana_cost = 0
+summon_unit = &"forge_anvil"
+summon_count = 2
 telegraphed = true
 projectile = ExtResource("2_r")
 hit_status = ExtResource("3_r")

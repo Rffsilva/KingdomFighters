@@ -6,22 +6,23 @@
 [resource]
 script = ExtResource("1_script")
 id = &"fire_breath"
-display_name = "Fire Breath"
-description = "Draws a deep breath, then burns a long cone in front of him. Slow to start, and whoever it hits burns."
+display_name = "Dragonfire Sweep"
+description = "Draws a deep breath, then burns a long cone in front of him and sweeps it slowly across the room, toward the side you stand on. Run against the sweep, or get behind him. Whoever it hits burns."
 kind = 0
 startup = 66
-active = 20
+active = 54
 recovery = 60
 damage = 70
 hitstun = 40
 blockstun = 18
 poise = 3
 hitstop = 14
-reach = 240
+reach = 260
 half_width = 70
 push_distance = 40
 push_frames = 8
 is_special = true
 mana_cost = 0
+sweep_turns = 2
 telegraphed = true
 hit_status = ExtResource("2_r")

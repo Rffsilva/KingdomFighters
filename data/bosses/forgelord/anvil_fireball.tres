@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/forgelord/anvil_fireball_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"anvil_fireball"
+display_name = "Anvil Fireball"
+description = "A fireball spat by a forge anvil."
+kind = 0
+startup = 46
+active = 3
+recovery = 70
+damage = 22
+hitstun = 18
+blockstun = 8
+poise = 0
+hitstop = 8
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

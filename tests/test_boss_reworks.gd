@@ -32,6 +32,11 @@ func _init() -> void:
 	_test_molt()
 	_test_avalanche()
 	_test_endless_beam()
+	_test_sweeping_breath()
+	_test_dry_stone()
+	_test_whisper()
+	_test_forge_anvils()
+	_test_throk_fists()
 	_test_burning_floor()
 	_test_flight()
 	_test_data()
@@ -953,3 +958,230 @@ func _test_endless_beam() -> void:
 					second = k
 	_check(beams >= 2, "in Absolute Zero she fires beam after beam (%d)" % beams)
 	_check(second - first >= unit.beam_seconds * 60, "never sooner than every %d s" % unit.beam_seconds)
+
+
+## Vyrathax's Dragonfire sweeps: it starts where he faces and turns toward the side his enemy stands on, an eighth
+## at a time, so a fighter beside the first cone is caught by a later one, and one on the far side never is.
+func _test_sweeping_breath() -> void:
+	var move: ActionData = load("res://data/bosses/wyrm/fire_breath.tres")
+	_check(move.sweep_turns == 2 and move.active >= 3 * 12, "the breath sweeps, slowly")
+	for side in [1, -1]:
+		# The boss stands at (300, 0) facing west; the player stands off the first cone, to one side of it.
+		var sim := _sim(&"dragonkin_wyrm", &"dragonkin", [Vector2i(100, 0)])
+		var boss := sim.fighters[1]
+		var player := sim.fighters[0]
+		boss.facing = 4
+		boss.boss_queue.append(move)
+		var before := player.health_milli
+		var hit_at := -1
+		var turns: Array[int] = []
+		for k in 260:
+			boss.ai_cooldown = 100000
+			# While he draws breath the player steps out of the line, to one side.
+			if k == 30:
+				player.pos = Vector2i(160, -200 * side) * U
+			_step(sim, 1)
+			for e in sim.events:
+				if e.type == "sweep_turn":
+					turns.append(e.facing)
+			if hit_at < 0 and player.health_milli < before:
+				hit_at = turns.size()
+		var way := posmod(4 + side, 8)
+		_check(turns.size() == 2 and turns[0] == way and turns[1] == posmod(way + side, 8),
+			"it turns twice toward the player's side (%s)" % str(turns))
+		_check(hit_at >= 1, "and catches a fighter who stood beside the first cone (after %d turns)" % hit_at)
+	# A fighter on the other side of the sweep is never touched.
+	var safe := _sim(&"dragonkin_wyrm", &"dragonkin", [Vector2i(100, -60), Vector2i(160, 200)])
+	var boss2 := safe.fighters[2]
+	boss2.facing = 4
+	boss2.boss_queue.append(move)
+	var far := safe.fighters[1]
+	var far_before := far.health_milli
+	for k in 260:
+		boss2.ai_cooldown = 100000
+		_step(safe, 1)
+	_check(far.health_milli == far_before, "whoever stands against the sweep is safe")
+
+
+## Murkgut's Rot Frenzy has dry stone: three slabs his pools never lie on and cannot reach, on a floor that does not
+## hurt by itself.
+func _test_dry_stone() -> void:
+	var unit := _unit(&"troll_bog")
+	_check(unit.floor_dry and unit.floor_phase == unit.frenzy_phase and unit.floor_damage == 0, "the Rot Frenzy has dry stone")
+	var sim := _sim(&"troll_bog", &"troll", [Vector2i(-900, -900)])
+	var boss := sim.fighters[1]
+	var player := sim.fighters[0]
+	boss.boss_phase = unit.frenzy_phase
+	boss.ai_cooldown = 100000
+	_step(sim, 2)
+	var spots := BossRules.floor_spots(boss)
+	_check(spots.size() == unit.floor_islands, "three slabs stand round where the fever took him")
+	# He walks straight over a slab: pools before and after it, none on it.
+	var slab: Vector2i = spots[0]
+	boss.pos = slab - Vector2i(400, 0) * U
+	boss.frenzy_at = boss.pos
+	var pools_on := 0
+	var pools := 0
+	for k in 200:
+		boss.ai_cooldown = 100000
+		boss.pos += Vector2i(4, 0) * U
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "frenzy_pool":
+				pools += 1
+				if BossRules.on_dry(boss, e.pos, unit.frenzy_pool.projectile.radius):
+					pools_on += 1
+	_check(pools >= 3 and pools_on == 0, "his pools lie on the floor (%d), never on the stone" % pools)
+	# A fighter on the stone is not touched by a pool that laps at its edge; one beside it is.
+	var edge := slab - Vector2i(unit.floor_island_px + 20, 0) * U
+	var p := ProjectileState.new()
+	p.owner = 1
+	p.action = unit.frenzy_pool
+	p.action_serial = -1
+	p.poise = 1
+	p.damage_milli = 10000
+	p.ticks_left = 600
+	p.hits_left = 40
+	p.pos = edge
+	sim.projectiles.append(p)
+	boss.pos = slab + Vector2i(900, 900) * U
+	boss.frenzy_at = boss.pos
+	player.pos = slab - Vector2i(unit.floor_island_px - 10, 0) * U
+	for k in 90:
+		boss.ai_cooldown = 100000
+		boss.frenzy_at = boss.pos
+		_step(sim, 1)
+	_check(player.status_effect == null, "a fighter on the stone is out of the pool's reach")
+	player.pos = edge
+	for k in 90:
+		boss.ai_cooldown = 100000
+		boss.frenzy_at = boss.pos
+		_step(sim, 1)
+	_check(player.status_effect != null, "off the stone the pool poisons")
+
+
+## Vexara's doubles whisper in the Veil of Ash: while she winds a telegraphed move up they name it; not before the
+## veil, not once the move is out, and only her living doubles speak.
+func _test_whisper() -> void:
+	var unit := _unit(&"demon_ashwitch")
+	var sim := _sim(&"demon_ashwitch", &"demon", [Vector2i(-300, 0)])
+	var boss := sim.fighters[1]
+	var double_stats := _boss_stats(unit.blink_double, &"demon")
+	double_stats.team = boss.stats.team
+	sim.add_fighter(double_stats, Vector2i(0, 300), 0)
+	var double := sim.fighters[2]
+	var move: ActionData = null
+	for a in unit.specials:
+		if a.telegraphed and a.min_boss_phase <= unit.veil_phase:
+			move = a
+			break
+	_check(move != null, "Vexara has a telegraphed move")
+	boss.boss_phase = unit.veil_phase - 1
+	boss.boss_queue.append(move)
+	boss.ai_cooldown = 100000
+	_step(sim, 5)
+	_check(boss.action == move and BossRules.whisper_of(boss) == "", "before the veil her doubles keep quiet")
+	boss.boss_phase = unit.veil_phase
+	_check(BossRules.whisper_of(boss) == move.display_name, "in the veil they name the move she winds up")
+	_check(BossRules.whisperers(sim, boss) == [double], "her living doubles whisper, nobody else")
+	var out := false
+	for k in move.startup * 3:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		if boss.action == move and boss.action_tick >= move.startup:
+			out = BossRules.whisper_of(boss) == ""
+			break
+	_check(out, "once the move is out they fall silent")
+	double.health_milli = 0
+	double.status = FighterState.Status.KO
+	_check(BossRules.whisperers(sim, boss).is_empty(), "a fallen double says nothing")
+
+
+## Azrakul's Forge Anvils stay: the move calls two anvils, and an anvil stands still and spits fireballs at the
+## nearest fighter until it is broken.
+func _test_forge_anvils() -> void:
+	var unit := _unit(&"demon_forgelord")
+	var move: ActionData = load("res://data/bosses/forgelord/forge_anvils.tres")
+	_check(unit.specials.has(move) and move.summon_unit == &"forge_anvil" and move.summon_count == 2, "Forge Anvils leaves two anvils")
+	var sim := _sim(&"demon_forgelord", &"demon", [Vector2i(-200, 0)])
+	var boss := sim.fighters[1]
+	boss.boss_queue.append(move)
+	var called := 0
+	for k in 200:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "summon" and e.unit == &"forge_anvil":
+				called += e.count
+	_check(called == 2, "the move calls them (%d)" % called)
+	# Armored imps: with an anvil standing his imps come as Champions; without one, as grunts.
+	var imps: ActionData = load("res://data/bosses/forgelord/summon_imps.tres")
+	for with_anvil in [false, true]:
+		var forge := _sim(&"demon_forgelord", &"demon", [Vector2i(-200, 0)])
+		var lord := forge.fighters[1]
+		if with_anvil:
+			var anvil_stats := _boss_stats(&"forge_anvil", &"demon")
+			anvil_stats.team = lord.stats.team
+			forge.add_fighter(anvil_stats, Vector2i(300, 300), 0)
+		lord.boss_queue.append(imps)
+		var kind := &""
+		for k in 200:
+			lord.ai_cooldown = 100000
+			_step(forge, 1)
+			for e in forge.events:
+				if e.type == "summon" and e.action == imps.id:
+					kind = e.unit
+		_check(kind == (&"champion" if with_anvil else &"grunt"),
+			"his imps come %s (%s)" % ["tempered while an anvil stands" if with_anvil else "bare with no anvil", kind])
+	# An anvil on its own: it never walks, and it fires.
+	var alone := _sim(&"forge_anvil", &"demon", [Vector2i(0, 0)])
+	var anvil := alone.fighters[1]
+	var stood := anvil.pos
+	var shots := 0
+	var seen := {}
+	for k in 900:
+		_step(alone, 1)
+		for p in alone.projectiles:
+			if p.owner == 1 and not seen.has(p):
+				seen[p] = true
+				shots += 1
+	_check(shots >= 2, "an anvil spits fireballs (%d in 15 s)" % shots)
+	_check((anvil.pos - stood).length() < 30 * U, "and stands where it was hammered down")
+	_check(_unit(&"forge_anvil").health_percent < 100, "a few hits break it")
+	# Grasha's totems had the same fault (a unit that stands still acted at 1% speed): they fire now.
+	var totem_sim := _sim(&"spirit_totem", &"orc", [Vector2i(0, 0)])
+	var bolts := {}
+	for k in 900:
+		_step(totem_sim, 1)
+		for p in totem_sim.projectiles:
+			if p.owner == 1:
+				bolts[p] = true
+	_check(bolts.size() >= 3, "a Spirit Totem spits its slow bolts (%d in 15 s)" % bolts.size())
+
+
+## Throk fights on with his fists while his thrown axe is in the air, and with the axe again once it is back.
+func _test_throk_fists() -> void:
+	var unit := _unit(&"orc_warchief")
+	_check(unit.unarmed_weapon != null and unit.unarmed_weapon != unit.weapon, "Throk has fists")
+	var sim := _sim(&"orc_warchief", &"orc", [Vector2i(-500, 0)])
+	var boss := sim.fighters[1]
+	boss.boss_phase = 3
+	_check(not sim.weapon_away(boss) and sim.weapon_of(boss).light_attack == unit.weapon.light_attack, "with the axe in hand he swings the axe")
+	boss.boss_queue.append(load("res://data/bosses/warchief/hurl_the_axe.tres"))
+	var fists_seen := false
+	var back := false
+	for k in 400:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		if sim.weapon_away(boss):
+			fists_seen = true
+			_check(sim.weapon_of(boss).light_attack == unit.unarmed_weapon.light_attack
+				and sim.weapon_of(boss).heavy_attack == unit.unarmed_weapon.heavy_attack, "while it flies his attacks are his fists'")
+		elif fists_seen:
+			back = true
+			break
+	_check(fists_seen, "the thrown axe leaves his hand")
+	_check(back and sim.weapon_of(boss).light_attack == unit.weapon.light_attack, "and once it is back he swings the axe again")
+	var fist: ActionData = unit.unarmed_weapon.light_attack
+	_check(fist.startup < unit.weapon.light_attack.startup and fist.reach < unit.weapon.light_attack.reach
+		and fist.damage_percent < unit.weapon.light_attack.damage_percent, "a fist is quicker, shorter and lighter than the axe")

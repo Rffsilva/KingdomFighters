@@ -162,6 +162,10 @@ enum WeaponClass { NONE, MELEE, MAGIC, HOLY, RANGED }
 ## (the dungeon's runner) brings them in. 0 = none.
 @export var summon_unit: StringName
 @export var summon_count := 0
+## Tempered: while a living fighter of unit `summon_temper_at` stands on the user's side, the soldiers called are of
+## `summon_tempered_unit` instead. Azrakul's imps come armored while a forge anvil stands.
+@export var summon_temper_at: StringName = &""
+@export var summon_tempered_unit: StringName = &""
 ## Flight (view only): the user is drawn this many px off the floor at the move's start and at the end of its
 ## active frames, rising or sinking between the two. A boss that takes off, stays up, and lands.
 @export var fly_from_px := 0
@@ -333,6 +337,9 @@ static func weapon_class_name(c: WeaponClass) -> String:
 @export var shatter_walls := false
 @export var shatter_damage := 0
 @export var shatter_radius := 0
+## A sweeping attack: over its active frames the user turns `sweep_turns` eighths of a turn, one after another,
+## toward the side its nearest enemy stands on, and the hitbox turns with it. Vyrathax's Dragonfire Sweep.
+@export var sweep_turns := 0
 
 @export_group("Bouncing beam")
 ## A boss move whose first line (the hit box) is followed by a beam that bounces: it bends toward the next living

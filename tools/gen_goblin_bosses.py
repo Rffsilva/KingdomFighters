@@ -92,7 +92,7 @@ def action(path, id, title, desc="", **kw):
     for k, v in kw.items():
         if k == "poise":
             v = POISE[v]
-        if k in ("summon_unit", "beam_unit"):
+        if k in ("summon_unit", "beam_unit", "summon_temper_at", "summon_tempered_unit"):
             v = name(v)
         r.set(k, v)
     for k, v in refs.items():
@@ -170,7 +170,7 @@ def unit(id, title, desc, category, **kw):
     vent = kw.pop("heat_vent", None)
     plague = kw.pop("plague_status", None)
     pool = kw.pop("frenzy_pool", None)
-    more_refs = {k: kw.pop(k) for k in ("unbound_vent", "blink_cloud", "ring_status", "floor_status", "beam_move") if k in kw}
+    more_refs = {k: kw.pop(k) for k in ("unbound_vent", "blink_cloud", "ring_status", "floor_status", "beam_move", "unarmed_weapon") if k in kw}
     for k, v in kw.items():
         r.set(k, v)
     if ward:

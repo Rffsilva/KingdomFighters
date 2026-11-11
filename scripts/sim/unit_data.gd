@@ -22,6 +22,9 @@ enum Category { SOLDIER, FIGHTER, BOSS, CIVILIAN }
 ## the startup and recovery frames play again, so every swing is slower and
 ## easier to read).
 @export var attack_speed_percent := 100
+## A unit that stands in one place (speed_percent 1) but acts at a normal pace: its speed slows its walk only, not
+## its moves. Grasha's Spirit Totems, Azrakul's forge anvils.
+@export var stands_still := false
 ## Body size, and with it the reach of attacks.
 @export var size_percent := 100
 
@@ -188,6 +191,10 @@ func uses_all_attacks() -> bool:
 @export var floor_damage := 20
 @export var floor_status: BuffData
 @export var floor_look: StringName = &"embers"
+## Dry stone: the floor itself never hurts; the islands are the only ground the boss's own lying pools (its frenzy
+## pools and any projectile of its that does not move) cannot poison: none is left on one, and a fighter standing on
+## one is not hit by them. `floor_look` &"bog". Murkgut's Rot Frenzy.
+@export var floor_dry := false
 
 ## The ramp: for every `ramp_step_percent` of its Health the boss has lost, its hits deal `ramp_damage_percent`
 ## more and its ring moves (ActionData.area_radius) reach `ramp_area_percent` further. Throk's Bloodrage.
@@ -200,6 +207,10 @@ func uses_all_attacks() -> bool:
 @export var beam_phase := 0
 @export var beam_seconds := 0
 @export var beam_move: ActionData
+
+## Bare hands: while a weapon the unit threw to come back (ProjectileData.returns) is in the air, its weapon attacks
+## are this weapon's instead of its own. Throk's fists while his axe flies.
+@export var unarmed_weapon: WeaponData
 
 ## The molt: every `molt_hits` hits the boss takes crack its scales once (`molt_max` cracks at most), and each crack
 ## makes its moves and its walk `molt_speed_percent` faster. Skarn.

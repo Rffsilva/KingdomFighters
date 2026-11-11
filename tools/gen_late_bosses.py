@@ -95,6 +95,17 @@ def warchief():
         "Throws the greataxe the length of the room. It turns in the air and comes back to his hand: mind your back.",
         startup=56, active=4, recovery=64, damage=58, hitstun=38, blockstun=16, poise="heavy", hitstop=14,
         is_special=True, mana_cost=0, projectile=axe_flight, min_boss_phase=3, **TELEGRAPH)
+    # Bare hands (boss-uniques.md): while the axe is in the air he fights on with his fists: shorter, quicker, lighter.
+    fists = weapon(
+        d + "warchief_fists.tres", "warchief_fists", "Throk's Fists",
+        melee(d + "fist_light.tres", "warchief_fist_light", "Backhand", 22, 4, 26, 70, 52, 34, 24, "medium"),
+        melee(d + "fist_medium.tres", "warchief_fist_medium", "Hook", 30, 5, 32, 95, 50, 70, 30, "medium", push=40),
+        melee(d + "fist_heavy.tres", "warchief_fist_heavy", "Hammer Fist", 42, 6, 42, 150, 56, 44, 40, "heavy",
+              push=50, move_distance=30, move_start=0, move_frames=18, stop_in_range=True),
+        damage=30, weight=0, requirement=0, melee=True, two_handed=False, soldier_unit="orc_warchief")
+    look("warchief_fist_light", "boss_jab", "blunt")
+    look("warchief_fist_medium", "boss_sweep", "blunt")
+    look("warchief_fist_heavy", "boss_smash", "blunt")
     profile = ai(d + "ai.tres", spacing=64, light_weight=30, medium_weight=30, heavy_weight=20,
                  special_weight=25, attack_cooldown_min=70, attack_cooldown_max=130)
     gear = {
@@ -111,7 +122,7 @@ def warchief():
          potion_drop_percent=100, allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False,
          gear=gear, weapon=axe, specials=[whirl, leap, cry, hurl], ai=profile, phases=phases, hunts=True, hunt_seconds=12,
-         ramp_step_percent=10, ramp_damage_percent=4, ramp_area_percent=3)
+         ramp_step_percent=10, ramp_damage_percent=4, ramp_area_percent=3, unarmed_weapon=fists)
     look("warchief_light", "halberd_thrust", "slash")
     look("warchief_medium", "axe_cleave", "slash")
     look("warchief_heavy", "hammer_crush", "slash")
@@ -235,9 +246,11 @@ def forgelord():
         is_special=True, mana_cost=0, projectile=wave_shot, hit_status=STATUS("burning"), **TELEGRAPH)
     imps = action(
         d + "summon_imps.tres", "summon_imps", "Summon Imps",
-        "Stamps the floor: imps climb out of the cracks, and their claws burn.",
+        "Stamps the floor: imps climb out of the cracks, and their claws burn. While one of his anvils stands they "
+        "come tempered, in armor: break the anvils first.",
         startup=76, active=6, recovery=48, no_hitbox=True, is_special=True, mana_cost=0,
-        summon_unit="grunt", summon_count=3, **TELEGRAPH)
+        summon_unit="grunt", summon_count=3, summon_temper_at="forge_anvil", summon_tempered_unit="champion",
+        **TELEGRAPH)
     # Unbound (docs/design/boss-uniques.md): at 30% he tears off his helm. Every blow heats his armor twice as fast,
     # and a full gauge fires the Unbound Vent: a bigger ring and a flood of lava that stays far longer.
     unbound_buff = buff(d + "unbound_buff.tres", "unbound", "Unbound", duration=36000,
@@ -252,10 +265,29 @@ def forgelord():
     # Forge Anvils (docs/design/boss-uniques.md): burning ground opens on each fighter and across the room and stays.
     anvil_shot = projectile(d + "forge_anvil_projectile.tres", speed=0, lifetime=420, radius=70, spawn_distance=0,
                             max_hits=20, hit_interval=30, rain_count=3, rain_radius=350)
+    # The anvils stay (docs/design/boss-uniques.md): two stand where he hammers them and spit a fireball at the
+    # nearest fighter every few seconds until they are broken.
+    spit_shot = projectile(d + "anvil_fireball_projectile.tres", speed=210, lifetime=110, radius=16, spawn_distance=30)
+    spit = action(d + "anvil_fireball.tres", "anvil_fireball", "Anvil Fireball", "A fireball spat by a forge anvil.",
+                  startup=46, active=3, recovery=70, damage=22, hitstun=18, blockstun=8, poise="light", hitstop=8,
+                  is_special=True, mana_cost=0, projectile=spit_shot, hit_status=STATUS("burning"))
+    look("anvil_fireball", "roar", "fire", projectile_shape="fireball")
+    anvil_ai = ai(d + "anvil_ai.tres", aggro_range=900, spacing=450, spacing_tolerance=450, light_weight=0,
+                  medium_weight=0, heavy_weight=0, special_weight=50, attack_cooldown_min=150, attack_cooldown_max=220)
+    unit("forge_anvil", "Forge Anvil",
+         "An anvil from Azrakul's forge, still white-hot. It spits a fireball at whoever is nearest every few "
+         "seconds. Break it.",
+         0, health_percent=70, damage_percent=100, speed_percent=1, size_percent=110, rank=0,
+         potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
+         uses_skills=True, has_mana=False, has_super_gauge=False,
+         gear={s: f"res://data/armor/soldier/grunt_{s}.tres" for s in ("gloves", "chest", "pants")},
+         weapon=hammer, specials=[spit], ai=anvil_ai, stands_still=True)
     anvils = action(d + "forge_anvils.tres", "forge_anvils", "Forge Anvils",
-                    "Hurls anvils from the forge: each lands burning and keeps burning the ground around it.",
+                    "Hurls anvils from the forge: the ground burns where they land, and two of them stay and spit "
+                    "fireballs until you break them.",
                     startup=70, active=4, recovery=60, damage=14, hitstun=10, blockstun=6, poise="light", hitstop=6,
-                    is_special=True, mana_cost=0, projectile=anvil_shot, hit_status=STATUS("burning"), **TELEGRAPH)
+                    is_special=True, mana_cost=0, projectile=anvil_shot, hit_status=STATUS("burning"),
+                    summon_unit="forge_anvil", summon_count=2, **TELEGRAPH)
     # Heat gauge (docs/design/boss-uniques.md): every hit he lands adds heat; at full he vents a big Molten Vent ring and
     # lava patches open on each fighter and across the room.
     lava_shot = projectile(d + "lava_tiles_projectile.tres", speed=0, lifetime=420, radius=70, spawn_distance=0,
@@ -322,12 +354,15 @@ def wyrm():
         melee(d + "heavy.tres", "wyrm_heavy", "Dragon's Rend", 58, 8, 54, 225, 100, 52, 44, "heavy",
               push=56, move_distance=36, move_start=0, move_frames=20, stop_in_range=True),
         damage=30, weight=12, requirement=0, melee=True, two_handed=True, soldier_unit="dragonkin_wyrm")
+    # Dragonfire that sweeps (docs/design/boss-uniques.md): the breath starts where he faces and turns a quarter of
+    # the room, an eighth at a time, toward the side you stand on. Run the other way, or get behind him.
     breath = action(
-        d + "fire_breath.tres", "fire_breath", "Fire Breath",
-        "Draws a deep breath, then burns a long cone in front of him. Slow to start, and whoever it hits burns.",
-        startup=66, active=20, recovery=60, damage=70, hitstun=40, blockstun=18, poise="super", hitstop=14,
-        reach=240, half_width=70, push_distance=40, push_frames=8, is_special=True, mana_cost=0,
-        hit_status=STATUS("burning"), **TELEGRAPH)
+        d + "fire_breath.tres", "fire_breath", "Dragonfire Sweep",
+        "Draws a deep breath, then burns a long cone in front of him and sweeps it slowly across the room, toward "
+        "the side you stand on. Run against the sweep, or get behind him. Whoever it hits burns.",
+        startup=66, active=54, recovery=60, damage=70, hitstun=40, blockstun=18, poise="super", hitstop=14,
+        reach=260, half_width=70, push_distance=40, push_frames=8, is_special=True, mana_cost=0,
+        sweep_turns=2, hit_status=STATUS("burning"), **TELEGRAPH)
     tail = action(
         d + "tail_sweep.tres", "tail_sweep", "Tail Sweep",
         "Spins and sweeps his tail round in a wide ring: jump back or be knocked flat.",
@@ -498,7 +533,7 @@ def bonecaller():
          0, health_percent=80, damage_percent=100, speed_percent=1, size_percent=120, rank=0,
          potion_drop_percent=0, allow_medium=False, allow_heavy=False, can_block=False, can_dodge=False,
          uses_skills=True, has_mana=False, has_super_gauge=False, gear=totem_gear,
-         weapon=w, specials=[totem_bolt], ai=totem_ai)
+         weapon=w, specials=[totem_bolt], ai=totem_ai, stands_still=True)
     totems = action(d + "raise_totems.tres", "raise_totems", "Raise Totems",
                     "Drives bone pillars into the ground. While they stand they shield him: break them first.",
                     startup=70, active=6, recovery=46, no_hitbox=True, is_special=True, mana_cost=0,
@@ -655,7 +690,10 @@ def bog_troll():
                "chest": ("murkgut_slab", "Peat Breastplate", 2, 14, 22), "pants": ("murkgut_greaves", "Mud Greaves", 3, 7, 11)},
            w, [spit, mire, call, flood, submerge], profile, phases, 1000, 70, 180,
            extra=dict(plague_status=STATUS("poisoned"), plague_radius_px=110, plague_seconds=2,
-                      frenzy_phase=2, frenzy_step_px=90, frenzy_pool=step_pool))
+                      frenzy_phase=2, frenzy_step_px=90, frenzy_pool=step_pool,
+                      # Dry stone: three slabs round where the fever took him; his pools never reach them.
+                      floor_phase=2, floor_islands=3, floor_island_px=95, floor_spread_px=240, floor_warn_seconds=0,
+                      floor_damage=0, floor_dry=True, floor_look="bog"))
     look("murkgut_light", "maul_shove", "blunt")
     look("murkgut_medium", "maul_sweep", "blunt")
     look("murkgut_heavy", "maul_smash", "nature")
