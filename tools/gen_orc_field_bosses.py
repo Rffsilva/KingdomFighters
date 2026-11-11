@@ -230,8 +230,8 @@ def gorthak():
                  heavy_weight=18, special_weight=24, attack_cooldown_min=100, attack_cooldown_max=170)
     health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT * UPTIME_PERCENT // 100
     unit("orc_gorthak", "Gor'Thak, the Red Maw",
-         "The war god of the orcs: a mountain of red iron with a mouth for a gate. Armies march from his maw, and he can "
-         "only be hurt when you break their formation. Five phases; the war never stops.",
+         "The war god of the orcs: a horned beast whose chest is a mouth, in iron his worshippers forged for him. "
+         "Armies march at his call, and he can only be hurt when you break their formation. Five phases; the war never stops.",
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=340,
          gear=gear("gorthak"), weapon=maul, specials=[spit, roar], ai=profile, **BOSS)
     for uid, title, desc, hp, size, set_id, helm in (
