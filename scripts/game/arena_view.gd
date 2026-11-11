@@ -824,6 +824,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				var hit_rung := ImpactWeight.rung_of_event(sim, e, int(_last_rung.get(e.attacker, 0)))
 				_impacts.append({"pos": target.pos, "type": LOOKS.element(e.get("action", &"")),
 					"facing": attacker.facing, "age": 0, "big": e.damage >= 18, "rung": hit_rung})
+				# The one hit sells it by the rung (CharacterPainter.note_hit, rig.victim_*).
+				_painter_of(target).note_hit(target, hit_rung)
 				if e.attacker == hud_fighter:
 					_punch(hit_rung)
 				if _glow:

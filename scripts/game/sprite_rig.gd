@@ -203,6 +203,70 @@ extends Resource
 @export var hit_weight_max := 1.8
 ## The attacker bites into a hit that lands: through its hit freeze the lean grows by this and the stretch holds.
 @export var impact_lean := 1.4
+## The impact ladder in motion (impact pass 2026-11-11, specs/impact-pass.md, view only): how much an
+## attack commits the body by its size. Each table has one entry per rung of `ImpactWeight.rung`
+## (1 Combo hit, 2 Combo ender and Unique, 3 Special, 4 Super, 5 big Super); a boss's own moves and
+## anything that is not an attack keep the plain numbers (as rung 2). Rung 2 is the look from before the
+## pass; rung 1 stays quick and near the guard; rungs 4 and 5 are whole-body.
+## - `rung_twist`: times the torso's coil in SF and its unwind (twist_swing).
+## - `rung_dip`: times the wind-up dip (attack_dip).
+## - `rung_lean`: times the lean back in SF and forward in AF (lean_startup, lean_active).
+## - `rung_step`: times the step into the blow (attack_step).
+## - `rung_head_lead`: px the head leads the body along the facing through the wind-up and the strike.
+## - `rung_overshoot`: how far the follow-through carries the swinging arm past its last strike pose
+##   (a share of the swing's own travel), early in RF.
+## - `rung_hold`: the share of RF that holds the end pose (and the planted legs, the step and the twist)
+##   before the return to guard.
+## - `rung_freeze_push`: px the attacker drives on into the target through its hit freeze (the strike pose
+##   is held at full extension meanwhile: no spring relaxes or overshoots).
+## - `rung_off_throw`: how far the free off arm (empty or a shield; not a two-handed grip, a book or a
+##   second weapon) reaches out in SF (`off_reach_pose`) and is thrown back for balance in AF
+##   (`off_throw_pose`), unless the motion sets its own "off".
+@export var rung_twist: Array[float] = [0.75, 1.0, 1.1, 1.4, 1.65]
+@export var rung_dip: Array[float] = [0.6, 1.0, 1.4, 2.2, 3.0]
+@export var rung_lean: Array[float] = [0.8, 1.0, 1.15, 1.45, 1.75]
+@export var rung_step: Array[float] = [0.9, 1.0, 1.1, 1.3, 1.45]
+@export var rung_head_lead: Array[float] = [0.0, 0.5, 1.0, 2.5, 4.0]
+@export var rung_overshoot: Array[float] = [0.0, 0.12, 0.18, 0.3, 0.4]
+@export var rung_hold: Array[float] = [0.0, 0.08, 0.12, 0.22, 0.32]
+@export var rung_freeze_push: Array[float] = [0.5, 1.0, 1.5, 2.5, 3.0]
+@export var rung_off_throw: Array[float] = [0.0, 0.0, 0.35, 0.8, 1.0]
+@export var off_reach_pose := Vector3(0.85, 0.25, 0.1)
+@export var off_throw_pose := Vector3(-0.55, 0.65, -0.05)
+## The Super's gather (the Super beat): through a Super's SF the fighter crouches and coils with the
+## arms drawn in toward `gather_pose` (by `gather_arms` at most) and the body set low (`gather_squash`), peaking at `gather_part` of SF, then
+## rises slowly into the motion's own wind-up for the release, lifting `gather_rise` px onto the toes as
+## SF ends. `gather_crouch` is times attack_dip. One entry per rung as above (rungs 1 to 3 do not gather).
+@export var gather_crouch: Array[float] = [0.0, 0.0, 0.0, 2.5, 3.8]
+@export var gather_part: Array[float] = [0.5, 0.5, 0.5, 0.5, 0.6]
+@export var gather_rise: Array[float] = [0.0, 0.0, 0.0, 1.5, 3.0]
+@export var gather_arms := 0.75
+@export var gather_pose := Vector3(0.4, -0.2, -0.55)
+## How much the body squashes (wider, shorter) at the deepest of the gather.
+@export var gather_squash := 0.06
+## The victim sells the blow by the rung of what hit it (ArenaView tells the painter, `note_hit`; with
+## no word the plain numbers, as rung 2): times the knock's jolt (`victim_knock`) and its reach
+## (`victim_knock_max`, on hit_knock_max), the hit lean (`victim_lean`), the head snap (`victim_head`),
+## the freeze squash (`victim_squash`), the knock spring's damping for a longer settle (`victim_settle`,
+## never past 0.9) and a fold: px the body and head drop through the hitstun (`victim_fold`).
+## A boss is never moved: it only takes `boss_knock` of the jolt, never more than a rung 2 one.
+## The jolt is the only reaction of a fighter a blow does not stagger (see unflinched_knock).
+@export var victim_knock: Array[float] = [0.55, 1.0, 1.5, 1.9, 2.3]
+@export var victim_knock_max: Array[float] = [0.7, 1.0, 1.15, 1.3, 1.4]
+@export var victim_lean: Array[float] = [0.6, 1.0, 1.35, 1.6, 1.8]
+@export var victim_head: Array[float] = [0.6, 1.0, 1.5, 1.7, 1.9]
+@export var victim_squash: Array[float] = [0.5, 1.0, 1.3, 1.6, 1.9]
+@export var victim_settle: Array[float] = [0.95, 1.0, 1.0, 1.08, 1.12]
+@export var victim_fold: Array[float] = [0.0, 0.0, 1.0, 4.0, 7.0]
+@export var boss_knock := 0.35
+## A blow that lands without staggering (the target's poise holds, hyperarmor) jolts the upper body by
+## this share of a staggering one of its rung.
+@export var unflinched_knock := 1.0
+## The farthest the head is drawn from where the body puts it (px): a snap, a lead or a trail never takes
+## it off the neck (before 2026-11-11 a heavy hit's head snap could float the head a head's width away).
+@export var head_reach_max := 6.0
+## The farthest the torso is drawn off the hips by the lean and a knock together (px); the tilt carries the rest.
+@export var body_reach_max := 15.0
 ## A fighter leans into a walk (px along the facing); stopping, the spring rocks it back.
 @export var walk_lean := 3.0
 ## Hair trails the head: it lags this share of the head's speed on screen, at most `hair_trail_max` px.
@@ -397,7 +461,7 @@ extends Resource
 const BODY_LENGTHS: Array[StringName] = [&"art_scale", &"hip_height", &"neck_height", &"shoulder_height",
 	&"shoulder_half_width", &"arm_length", &"legs_drop", &"body_drop", &"head_drop", &"head_top_height",
 	&"hair_drop", &"walk_bob", &"lean_startup", &"lean_active", &"lean_hit", &"lean_block", &"breathe_amount",
-	&"hit_knock", &"hit_knock_max", &"walk_lean", &"hair_trail_max",
+	&"hit_knock", &"hit_knock_max", &"head_reach_max", &"body_reach_max", &"walk_lean", &"hair_trail_max",
 	&"kick_length", &"kick_width", &"bow_arrow_length", &"bow_arrow_fly", &"two_hand_grip", &"chain_floor", &"ko_lean"]
 
 
