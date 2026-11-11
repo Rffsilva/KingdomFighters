@@ -367,7 +367,7 @@ func _piece_grid(parent: Control, list: Array, text: Callable, press: Callable) 
 	for piece in list:
 		var t := _tile(grid, ItemTile.of(piece, 0, "", PIECE_TILE), text.call(piece), func(): press.call(piece))
 		t.set_meta("key", "piece:%d" % piece.get_instance_id())
-		var reqs: Array = StatMarks.requirements_of(piece.item)
+		var reqs: Array = StatMarks.requirements_of(piece.item if piece is LootItem else piece)
 		if not reqs.is_empty():
 			var stats: FighterStats = sheet.fighter_stats() if sheet.owns_gear() else null
 			t.focus_entered.connect(func(): StatMarks.fill(_focus_reqs, reqs, stats, 16))
