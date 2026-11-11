@@ -349,16 +349,30 @@ def zul_robe():
                               0.8, 3, LAVA))
     m += cape(GLASS, top=SHOULDER_Z - 1.0, bottom=2.0, spread=1.3, rows=8, cols=9, back=1.4, seed=29)
     m += glowing(cape(LAVA_DARK, top=SHOULDER_Z - 8.0, bottom=8.0, spread=0.6, rows=5, cols=5, back=1.0, seed=5).move(0, -1.4, 0))
-    # A throne of horns (art review 2026-11-10): great black horns rise from his back and curl in over the crown,
-    # so his outline is nobody else's.
+    # The five clauses (art review 2026-11-11, second pass after Ricardo's "ok, not as fire"): two great horns
+    # rise from his back, and between them his contract hangs in the air, five burning tablets of black glass in
+    # an arc over his head, the fifth and largest at the top. His fight is five clauses; now his outline is too.
     for side in (-1, 1):
-        for k, (out, up, r) in enumerate(((30.0, 44.0, 4.6), (43.0, 30.0, 4.0), (50.0, 12.0, 3.4))):
-            base = (side * (5.0 + k * 3.0), -9.0, SHOULDER_Z - 6.0 - k * 6.0)
-            mid = (side * (out + 3.0), -11.0, SHOULDER_Z + up * 0.45 - k * 3.0)
-            tip = (side * (out - 5.0), -8.0, SHOULDER_Z + up)
-            m += tube([base, mid, tip], [r, r * 0.75, 0.3], 5, GLASS_LIGHT if k % 2 == 0 else GLASS_MID)
-            m += glowing(tube([mid, tip], [0.9, 0.5], 3, LAVA).move(0, 1.6, 0))
-            m += glowing(sphere(tip, (1.4, 1.4, 1.4), 4, 2, LAVA_LIGHT))
+        base = (side * 6.0, -9.0, SHOULDER_Z - 8.0)
+        mid = (side * 40.0, -11.0, SHOULDER_Z + 10.0)
+        tip = (side * 50.0, -9.0, SHOULDER_Z + 40.0)
+        m += tube([base, mid, tip], [5.0, 3.8, 0.3], 5, GLASS_LIGHT)
+        m += glowing(tube([mid, tip], [0.9, 0.5], 3, LAVA).move(0, 1.6, 0))
+    cz = SHOULDER_Z + 10.0
+    pts = []
+    for k in range(5):
+        a = math.radians(-64.0 + k * 32.0)
+        rad = 50.0 + (7.0 if k == 2 else 0.0)
+        big = 1.45 if k == 2 else 1.0
+        cx, cy, zz = rad * math.sin(a), -12.0, cz + rad * math.cos(a)
+        pts.append((cx, cy - 0.6, zz))
+        w, h = 7.0 * big, 11.2 * big
+        m += slab([(-w, 0), (0, h), (w, 0), (0, -h)], 1.6, GLASS_MID, axis="y", center=(cx, cy, zz))
+        m += glowing(slab([(-w * 0.62, 0), (0, h * 0.66), (w * 0.62, 0), (0, -h * 0.66)], 0.8, LAVA if k != 2 else LAVA_LIGHT, axis="y",
+                          center=(cx, cy + 1.3, zz)))
+        m += glowing(slab([(-w * 0.2, 0), (0, h * 0.3), (w * 0.2, 0), (0, -h * 0.3)], 0.6, LAVA_LIGHT if k != 2 else "#fff2c8", axis="y",
+                          center=(cx, cy + 1.9, zz)))
+    m += glowing(tube(pts, [0.7] * 5, 3, LAVA_DARK))
     return m
 
 

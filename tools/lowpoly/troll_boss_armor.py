@@ -57,6 +57,11 @@ SNOW = "#f2f5f7"
 SNOW_SHADE = "#c3ccd4"
 ORE = "#ffb24a"
 ORE_DARK = "#c47a1e"
+SLATE = "#5d6877"
+SLATE_DARK = "#3c4450"
+SLATE_LIGHT = "#8b97a6"
+GEODE = "#5fe6bc"
+GEODE_LIGHT = "#d2fff0"
 
 
 def _crown_teeth(m, n, base_r, length, color, color2, z=8.0, lean=0.0, seed=0):
@@ -360,17 +365,32 @@ def ulgrim_cliff():
         m += cone((x, 0.4, SHOULDER_Z + 12.0), (x, 0.4, SHOULDER_Z + 21.0), 3.2, 5, SNOW)
     m += column([(SHOULDER_Z + 1.5, 11.2, 8.2, 0, 0), (SHOULDER_Z + 3.8, 8.8, 6.6, 0, 0)], 10, STRATA_B)
     m += cape(SNOW_SHADE, top=SHOULDER_Z + 2, bottom=26.0, spread=0.9, rows=4, cols=6, back=1.0, seed=13)
-    # The mountain on his back (art review 2026-11-11, on the gods' wide canvas): a range of stone peaks stands
-    # behind his shoulders, snow on the tall ones and a vein of ore down the middle.
-    for k, (x, h, r, col) in enumerate(((0.0, 50.0, 13.0, STRATA_A), (-17.0, 38.0, 11.0, STRATA_B), (17.0, 40.0, 11.0, STRATA_C),
-                                        (-33.0, 24.0, 9.0, STRATA_C), (33.0, 26.0, 9.0, STRATA_A), (-45.0, 12.0, 7.0, STRATA_B),
-                                        (45.0, 13.0, 7.0, STRATA_B))):
-        base = (x, -12.0, SHOULDER_Z - 12.0)
-        tip = (x * 1.04, -13.0, SHOULDER_Z + h)
-        m += cone(base, tip, r, 5, col, phase=0.3 * k).jitter(0.8, 11 + k)
-        if h > 30.0:
-            m += cone((x * 1.02, -13.0, SHOULDER_Z + h - 12.0), tip, r * 0.36, 5, SNOW)
-    m += glowing(tube([(0, -9.6, SHOULDER_Z + 30.0), (-2.5, -8.8, SHOULDER_Z + 18.0), (1.5, -8.2, SHOULDER_Z + 6.0)], [0.7, 0.8, 0.7], 4, ORE))
+    # The split mountain (art review 2026-11-11, Ricardo: the range of peaks was "too literal"): two great arcs of
+    # standing stones rise from his back and lean in over his head like a geode cracked open, crystal growing on
+    # their inner faces. The right arc is broken and its last stones float, and a crystal heart hangs between them.
+    def arc(side, t):
+        return (side * (13.0 + 31.0 * math.sin(math.pi * 0.9 * t)), -12.0, SHOULDER_Z - 12.0 + 86.0 * t)
+    for side, stones, gaps in ((-1, 9, ()), (1, 9, (5, 7))):
+        for k in range(stones):
+            if k in gaps:
+                continue
+            t = k / (stones - 1.0)
+            x, y, z = arc(side, t)
+            w = 17.5 - 10.0 * t
+            lift = 3.0 if (side == 1 and k > 5) else 0.0
+            col = (SLATE, SLATE_DARK, SLATE_LIGHT)[k % 3]
+            m += box((x, y, z + lift), (w, w * 0.62, 11.6 - 2.4 * t), col, top_scale=(0.82, 0.9)).jitter(0.7, 17 + k + 5 * side)
+            if k % 3 == 2 or k == stones - 1:
+                m += box((x, y, z + lift + 5.8 - 1.2 * t), (w * 0.8, w * 0.5, 1.4), SNOW)
+            if 0 < k < stones - 1:
+                tip = (x - side * (w * 0.5 + 5.0 + 2.0 * (k % 2)), y + 1.0, z + lift + 1.0)
+                m += glowing(cone((x - side * w * 0.4, y + 1.0, z + lift - 1.0), tip, 2.4, 4, GEODE if k % 2 else GEODE_LIGHT))
+    heart = (2.0, -12.0, SHOULDER_Z + 60.0)
+    m += glowing(cone(heart, (heart[0], heart[1], heart[2] + 12.0), 5.6, 4, GEODE_LIGHT))
+    m += glowing(cone(heart, (heart[0], heart[1], heart[2] - 12.0), 5.6, 4, GEODE))
+    for dx, dz, r in ((-11.0, 5.0, 1.8), (11.5, -4.0, 2.2), (8.0, 13.0, 1.4), (-8.5, -10.0, 1.6)):
+        m += box((heart[0] + dx, -12.0, heart[2] + dz), (r * 2, r * 1.6, r * 2), SLATE_LIGHT).jitter(0.4, int(dx * 3))
+    m += glowing(tube([(0, -9.6, SHOULDER_Z + 22.0), (-2.5, -8.8, SHOULDER_Z + 12.0), (1.5, -8.2, SHOULDER_Z + 2.0)], [0.7, 0.8, 0.7], 4, GEODE))
     return m
 
 

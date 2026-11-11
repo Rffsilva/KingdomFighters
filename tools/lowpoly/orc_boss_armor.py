@@ -556,25 +556,36 @@ def gorthak_harness():
     m += cape(BANNER, top=SHOULDER_Z, bottom=8.0, spread=1.1, rows=6, cols=8, back=1.1, seed=5)
     m += cape(BANNER_DARK, top=SHOULDER_Z - 4.0, bottom=14.0, spread=0.8, rows=5, cols=6, back=0.9, seed=3).move(0, -1.2, 0)
     m += glowing(sphere((0, -13.4, 40.0), (3.0, 0.7, 3.4), 5, 3, FURNACE))
-    # War standards (art review 2026-11-11, on the gods' wide canvas): two tall poles rise from his back, a red
-    # banner and a beast skull on each, and a rack of spears between them.
+    # The Red Maw's standard (art review 2026-11-11, second pass after Ricardo's "ok, not as fire"): one great war
+    # standard towers behind him, a horned beast skull on its head and a torn black banner with the white Maw on it,
+    # and a brazier burns on a pole at each side. One big shape instead of a rack of small ones.
+    foot = (0.0, -12.0, SHOULDER_Z - 10.0)
+    top = (0.0, -13.0, SHOULDER_Z + 88.0)
+    m += tube([foot, top], [2.2, 1.8], 5, SOOT)
+    m += tube([(-29.0, -13.0, top[2] - 5.0), (29.0, -13.0, top[2] - 5.0)], [1.5, 1.5], 5, SOOT)
+    m += sphere((0, -12.6, top[2] + 3.0), (8.6, 6.6, 7.6), 7, 4, FANG)
     for side in (-1, 1):
-        foot = (side * 9.0, -11.0, SHOULDER_Z - 8.0)
-        top = (side * 34.0, -13.0, SHOULDER_Z + 46.0)
-        m += tube([foot, top], [1.6, 1.3], 5, SOOT)
-        m += sphere((top[0], top[1], top[2] + 3.0), (4.6, 4.0, 4.4), 6, 3, FANG)
-        m += bone_horn((top[0] + side * 3.0, top[1], top[2] + 4.0), (top[0] + side * 11.0, top[1], top[2] + 10.0), 1.8, FANG, bend=(side * 1.5, 0.0, -2.0))
-        m += bone_horn((top[0] - side * 3.0, top[1], top[2] + 4.0), (top[0] - side * 9.0, top[1], top[2] + 10.0), 1.8, FANG, bend=(-side * 1.5, 0.0, -2.0))
-        # The banner hangs out from the pole, torn at its foot.
-        for k in range(4):
-            z0 = top[2] - 3.0 - k * 7.0
-            x0 = foot[0] + (top[0] - foot[0]) * ((z0 - foot[2]) / (top[2] - foot[2]))
-            m += box((x0 + side * 7.5, -13.6, z0 - 3.0), (14.0 - k * 1.6, 0.9, 6.6), BANNER if k % 2 == 0 else BANNER_DARK)
-        m += glowing(sphere((foot[0] + (top[0] - foot[0]) * 0.72 + side * 7.5, -14.3, top[2] - 13.0), (2.4, 0.5, 2.4), 5, 3, FURNACE))
+        m += sphere((side * 2.8, -8.0, top[2] + 4.0), (1.8, 1.0, 2.0), 5, 3, SOOT)
+        m += bone_horn((side * 5.0, -13.0, top[2] + 5.0), (side * 31.0, -13.0, top[2] + 17.0), 3.6, FANG, bend=(side * 6.0, 0.0, -8.0))
+    for k in range(5):  # the banner, in torn strips that shorten to the sides
+        x = -22.0 + k * 11.0
+        ln = (34.0, 46.0, 56.0, 44.0, 30.0)[k]
+        m += box((x, -13.8, top[2] - 6.0 - ln / 2.0), (10.6, 1.0, ln), SOOT if k % 2 == 0 else PATCH)
+        m += box((x, -13.5, top[2] - 6.0 - ln + 1.2), (10.6, 1.2, 2.4), BANNER)
+    for k in range(7):  # the Maw: a row of white fangs down from the bar, and a row up
+        x = -18.0 + k * 6.0
+        m += cone((x, -12.9, top[2] - 9.0), (x, -12.9, top[2] - 21.0 - 3.0 * (k % 2)), 2.8, 4, FANG, squash=0.4)
     for k in range(5):
         x = -12.0 + k * 6.0
-        m += tube([(x, -12.0, SHOULDER_Z - 4.0), (x * 1.5, -13.0, SHOULDER_Z + 26.0 + (k % 2) * 6.0)], [0.8, 0.7], 4, WAR_IRON_MID)
-        m += cone((x * 1.5, -13.0, SHOULDER_Z + 26.0 + (k % 2) * 6.0), (x * 1.56, -13.0, SHOULDER_Z + 33.0 + (k % 2) * 6.0), 1.6, 4, RED_IRON_LIGHT)
+        m += cone((x, -12.9, top[2] - 40.0), (x, -12.9, top[2] - 30.0), 2.6, 4, FANG, squash=0.4)
+    m += glowing(sphere((0, -12.9, top[2] - 27.5), (7.0, 0.6, 2.6), 6, 3, FURNACE))
+    for side in (-1, 1):
+        bfoot = (side * 12.0, -11.0, SHOULDER_Z - 8.0)
+        btop = (side * 41.0, -12.0, SHOULDER_Z + 40.0)
+        m += tube([bfoot, btop], [1.5, 1.2], 5, WAR_IRON_MID)
+        m += box((btop[0], btop[1], btop[2] + 2.0), (10.0, 7.0, 4.6), RED_IRON_DARK, top_scale=(1.3, 1.3))
+        m += glowing(cone((btop[0], btop[1], btop[2] + 3.0), (btop[0] + side * 1.5, btop[1], btop[2] + 19.0), 4.6, 5, FURNACE))
+        m += glowing(cone((btop[0], btop[1] + 0.6, btop[2] + 3.0), (btop[0], btop[1] + 0.6, btop[2] + 11.0), 2.6, 4, FURNACE_LIGHT))
     return m
 
 
