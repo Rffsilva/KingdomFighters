@@ -41,6 +41,8 @@ var angle := 0
 var deflected := false
 ## A bomb that was batted back: it flies toward its old owner (ProjectileData.hit_back_speed).
 var batted := false
+## The fighter (index) a falling mark stays on until its last frames (ProjectileData.rain_follow_ticks); -1: none.
+var follows := -1
 
 
 func snapshot() -> String:

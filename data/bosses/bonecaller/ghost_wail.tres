@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"ghost_wail"
 display_name = "Ghost Wail"
-description = "Shrieks with the dead in his throat: a ring around him that staggers whoever it hits."
+description = "Shrieks with the dead in his throat: a ring around him that staggers whoever it hits. The dead he raised fall into it, and each one makes it hit harder."
 kind = 0
 startup = 60
 active = 8
@@ -22,5 +22,7 @@ push_distance = 60
 push_frames = 10
 is_special = true
 mana_cost = 0
+sacrifice_raised_percent = 25
+sacrifice_max = 4
 telegraphed = true
 hit_status = ExtResource("2_r")

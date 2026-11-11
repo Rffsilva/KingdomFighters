@@ -27,6 +27,8 @@ func _init() -> void:
 	_test_unbound()
 	_test_blink()
 	_test_closing_ring()
+	_test_ghost_wail_sacrifice()
+	_test_verdict_follows()
 	_test_burning_floor()
 	_test_flight()
 	_test_data()
@@ -736,3 +738,83 @@ func _test_data() -> void:
 	_check(stands, "Nyssara raises frost crystals")
 	_check(_unit(&"frost_crystal") != null and _unit(&"frost_crystal").category == UnitData.Category.SOLDIER, "a crystal is a helper unit")
 	_check(_unit(&"orc_warchief").hunts, "Throk hunts")
+
+
+## Ghost Wail eats Grasha's raised dead: they fall for good and the Wail hits harder for each.
+func _test_ghost_wail_sacrifice() -> void:
+	var wail: ActionData = load("res://data/bosses/bonecaller/ghost_wail.tres")
+	_check(wail.sacrifice_raised_percent > 0, "the Ghost Wail sacrifices")
+	var sim := _sim(&"orc_bonecaller", &"orc", [Vector2i(-900, 0)])
+	var boss := sim.fighters[1]
+	var plain := sim.hit_damage_milli(boss, wail, true)
+	var ghosts: Array[int] = []
+	for k in 2:
+		var g := sim.add_fighter(DungeonRunner.soldier_stats(load("res://data/races/orc.tres"), &"grunt", 12), Vector2i(700, 300 + 100 * k), 0)
+		sim.fighters[g].stats.team = boss.stats.team
+		sim.fighters[g].raised = true
+		ghosts.append(g)
+	var bystander := sim.add_fighter(DungeonRunner.soldier_stats(load("res://data/races/orc.tres"), &"grunt", 12), Vector2i(700, -300), 0)
+	sim.fighters[bystander].stats.team = boss.stats.team
+	boss.boss_queue.append(wail)
+	var eaten := 0
+	var fed := 0
+	for k in 200:
+		boss.ai_cooldown = 100000
+		for i in sim.fighters.size():
+			if i > 1:
+				sim.fighters[i].ai_cooldown = 100000
+		_step(sim, 1)
+		for e in sim.events:
+			if e.type == "sacrifice":
+				eaten += 1
+		if boss.action == wail and boss.status == FighterState.Status.ACTION:
+			fed = maxi(fed, sim.hit_damage_milli(boss, wail, true))
+	_check(eaten == 2, "both ghosts fall into the Wail (%d)" % eaten)
+	for g in ghosts:
+		_check(sim.fighters[g].lies_dead() or sim.fighters[g].status == FighterState.Status.KO, "a sacrificed ghost is dead")
+	_check(sim.fighters[bystander].status != FighterState.Status.KO and not sim.fighters[bystander].lies_dead(), "a soldier never raised is spared")
+	_check(fed == plain * (100 + 2 * wail.sacrifice_raised_percent) / 100, "the Wail hits harder for each (%d of %d)" % [fed, plain])
+	# The next Wail, with no ghost left, is plain again.
+	_step(sim, 200)
+	boss.boss_queue.append(wail)
+	var again := 0
+	for k in 400:
+		boss.ai_cooldown = 100000 if boss.status == FighterState.Status.ACTION else 0
+		_step(sim, 1)
+		if boss.action == wail and boss.status == FighterState.Status.ACTION and boss.action_tick > wail.startup:
+			again = sim.hit_damage_milli(boss, wail, true)
+	_check(again == plain, "with no ghost to eat it is plain again (%d of %d)" % [again, plain])
+
+
+## The Executioner's Verdict follows its player until its last second, then holds still.
+func _test_verdict_follows() -> void:
+	var verdict: ActionData = load("res://data/bosses/malphas/executioners_verdict.tres")
+	var hold := verdict.projectile.rain_follow_ticks
+	_check(hold > 0 and hold < verdict.projectile.lifetime, "the verdict's mark follows, then stops")
+	var sim := _sim(&"demon_pitwarden", &"demon", [Vector2i(-600, 0)])
+	var boss := sim.fighters[1]
+	var player := sim.fighters[0]
+	boss.boss_queue.append(verdict)
+	var followed := false
+	var held := Vector2i.ZERO
+	var held_at := -1
+	for k in 400:
+		boss.ai_cooldown = 100000
+		_step(sim, 1)
+		if sim.projectiles.is_empty():
+			if followed:
+				break
+			continue
+		var mark := sim.projectiles[0]
+		# The player keeps running.
+		player.pos += Vector2i(4, 2) * U
+		if mark.ticks_left > hold + 1:
+			if mark.follows == 0:
+				followed = true
+		elif mark.ticks_left < hold - 1:
+			if held_at < 0:
+				held = mark.pos
+				held_at = k
+			_check(mark.pos == held, "in its last second the mark holds still")
+	_check(followed, "the mark stays on its player while it follows")
+	_check(held_at >= 0 and held != player.pos, "and the player can run out from under it")

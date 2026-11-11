@@ -96,6 +96,8 @@ Build cost: new sim rules (totems, corpses, walls that break, crack bar, lava an
 
 One unique per boss. A unique is a **piece of gear with a fixed effect** that no attribute gives, one normal random attribute (rolled when it drops, rerollable with the planned Jewel of Shuffle), and its own name and look (boss-themed, the boss's armor or weapon recolored for the first ones). Rarity name: **Unique** (a new color, orange). A Unique has 1 attribute, takes upgrade levels +1 to +12 (they Increase the piece's values and the effect's numbers by 5% a level, never cooldowns), and the Jewel of Upgrade does not work on it (no rarity above Unique).
 
+**Built 2026-11-11 (polish):** Grasha's Ghost Wail sacrifices his raised dead (each one that falls into it makes it hit 25% harder, up to 4: `ActionData.sacrifice_raised_percent`, `BossRules.sacrifice`), the Executioner's Verdict and the Verdict for All follow their players for two seconds and hold still for the last one (`ProjectileData.rain_follow_ticks`, `ProjectileState.follows`), and Throk's hand is empty while his axe is in the air (`CharacterPainter.weapon_away`). Numbers Proposed.
+
 Tier follows the dungeon (built 2026-11-06: `tools/gen_boss_uniques.py` sets each piece's requirement from its dungeon, not from the piece it was copied from): Crypt 1, Graveyard 2, Warcamp and Troll Caverns 3, Ember Forge and Dragon's Roost 4 (requirements 6 / 30 / 60 / 90 in the archetype's stat, half each for a hybrid). All durations and chances below are Proposed.
 
 | # | Boss | Unique | Slot | Effect | Built for |

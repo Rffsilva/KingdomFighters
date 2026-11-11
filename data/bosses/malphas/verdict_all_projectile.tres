@@ -11,3 +11,4 @@ spawn_distance = 0
 burst_radius = 150
 rain_count = 4
 rain_radius = 300
+rain_follow_ticks = 60

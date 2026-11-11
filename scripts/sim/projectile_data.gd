@@ -79,3 +79,6 @@ func hits_everyone() -> bool:
 @export var rain_lane_px := 0
 @export var rain_lane_turn := 0
 @export var rain_radius := 0
+## A mark that follows: a drop that falls on a fighter stays on it until this many frames before it lands, then
+## holds still (0: it lies where it fell from the start). Malphas's Executioner's Verdict.
+@export var rain_follow_ticks := 0

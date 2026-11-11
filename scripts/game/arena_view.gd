@@ -173,6 +173,9 @@ const FLY_FADE_HEIGHT := 150.0
 const RAIN_FILL := 0.3
 const RAIN_HEIGHT := 420.0
 const BLINK_PUFF := 90.0
+## A raised ghost falling into the Ghost Wail.
+const SACRIFICE_PUFF := 80.0
+const SACRIFICE_COLORS := [Color(0.45, 0.3, 0.75), Color(0.8, 0.7, 1.0)]
 const BLINK_COLORS := [Color(0.55, 0.42, 0.7), Color(0.95, 0.6, 0.95)]
 const RING_COLORS := [Color(0.9, 0.2, 0.08), Color(1.0, 0.62, 0.2)]
 const RING_FLAMES := 36
@@ -751,6 +754,10 @@ func on_step(events: Array[Dictionary]) -> void:
 		elif e.type == "blink":
 			_bursts.append({"pos": e.from, "radius": BLINK_PUFF, "age": 0, "colors": BLINK_COLORS})
 			_bursts.append({"pos": e.to, "radius": BLINK_PUFF * 0.6, "age": 0, "colors": BLINK_COLORS})
+		elif e.type == "sacrifice":
+			# A raised ghost falls into the Wail: a puff where it stood, a smaller one on the shaman.
+			_bursts.append({"pos": e.pos, "radius": SACRIFICE_PUFF, "age": 0, "colors": SACRIFICE_COLORS})
+			_bursts.append({"pos": e.to, "radius": SACRIFICE_PUFF * 0.5, "age": 0, "colors": SACRIFICE_COLORS})
 		elif e.type == "summon" and not e.has("at"):
 			var caller: FighterState = sim.fighters[e.fighter]
 			_popups.append(_popup(caller.action.display_name.to_upper(), caller.pos, STYLE.grace))
@@ -1368,6 +1375,16 @@ const FIGHTER_SHADOW_HEIGHT := 0.55
 
 
 func _draw_fighter(i: int, f: FighterState) -> void:
+	# A weapon thrown to come back (Throk's axe) is out of the hand while it flies.
+	for p in sim.projectiles:
+		if p.owner == i and p.action.projectile.returns:
+			CharacterPainter.weapon_away = true
+			break
+	_draw_fighter_body(i, f)
+	CharacterPainter.weapon_away = false
+
+
+func _draw_fighter_body(i: int, f: FighterState) -> void:
 	var fade := corpse_opacity(i, f)
 	if fade <= 0.0:
 		return

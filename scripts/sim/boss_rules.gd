@@ -484,6 +484,28 @@ static func _floor(sim: CombatSim, index: int, f: FighterState, unit: UnitData) 
 		sim.events.append({"type": "floor_burn", "target": j})
 
 
+## Sacrifice (ActionData.sacrifice_raised_percent): the user's raised dead fall for good and feed the move.
+static func sacrifice(sim: CombatSim, index: int, f: FighterState) -> void:
+	var a := f.action
+	var eaten := 0
+	for j in sim.fighters.size():
+		var c := sim.fighters[j]
+		if j == index or not c.raised or c.status == FighterState.Status.KO or c.lies_dead() or c.stats.team != f.stats.team:
+			continue
+		if eaten >= a.sacrifice_max:
+			break
+		c.health_milli = 0
+		sim._check_ko(c, j)
+		eaten += 1
+		sim.events.append({"type": "sacrifice", "target": j, "boss": index, "pos": c.pos, "to": f.pos})
+	f.sacrifice_percent = 100 + eaten * a.sacrifice_raised_percent
+
+
+## The damage percent of `a` for what `f` sacrificed to it (100 for any other move).
+static func sacrifice_percent(f: FighterState, a: ActionData) -> int:
+	return f.sacrifice_percent if a != null and a.sacrifice_raised_percent > 0 and f.action == a else 100
+
+
 ## Raise the Fallen (ActionData.raise_fallen): the nearest of the user's own dead get up as ghosts, once each.
 static func raise_fallen(sim: CombatSim, index: int, f: FighterState) -> void:
 	var a := f.action

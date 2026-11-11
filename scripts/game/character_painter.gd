@@ -1412,6 +1412,9 @@ func look_tints(look: Appearance) -> Dictionary:
 
 ## The builds of the bosses (data/boss_builds.json), by unit id: width, height, hunch.
 const BOSS_BUILDS_PATH := "res://data/boss_builds.json"
+## The fighter being drawn threw its weapon to come back and it has not yet (a ProjectileData.returns in the air):
+## the view sets it before each fighter, the hand is drawn empty.
+static var weapon_away := false
 static var _boss_builds := {}
 static var _boss_stances := {}
 static var _boss_builds_read := false
@@ -1752,6 +1755,8 @@ func _holdable(weapon: WeaponData) -> bool:
 ## True while the main weapon has left the hand: thrown by the move playing,
 ## from AF to its end, when the weapon's own attack is the throw.
 func _thrown(f: FighterState) -> bool:
+	if weapon_away:
+		return true
 	var main := f.main_hand()
 	return main != null and _motion_of(f).get("releases", false) and f.phase() != FighterState.Phase.STARTUP \
 		and main.has_move(f.action)

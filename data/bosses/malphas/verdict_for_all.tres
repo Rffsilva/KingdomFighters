@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"verdict_for_all"
 display_name = "Verdict for All"
-description = "Names every one of you: three seconds later an axe falls where each stood, in a wide ring. Move, and not into each other."
+description = "Names every one of you: each mark follows its player for two seconds, then stops, and a second later an axe falls on it. Do not end up side by side."
 kind = 0
 startup = 60
 active = 4

@@ -465,10 +465,11 @@ def bonecaller():
                     startup=52, active=4, recovery=52, damage=58, hitstun=34, blockstun=16, poise="heavy", hitstop=14,
                     is_special=True, mana_cost=0, projectile=bolt, **TELEGRAPH)
     wail = action(d + "ghost_wail.tres", "ghost_wail", "Ghost Wail",
-                  "Shrieks with the dead in his throat: a ring around him that staggers whoever it hits.",
+                  "Shrieks with the dead in his throat: a ring around him that staggers whoever it hits. The dead he "
+                  "raised fall into it, and each one makes it hit harder.",
                   startup=60, active=8, recovery=54, damage=60, hitstun=40, blockstun=16, poise="super", hitstop=16,
                   area_radius=122, push_distance=60, push_frames=10, is_special=True, mana_cost=0,
-                  hit_status=STATUS("staggered"), **TELEGRAPH)
+                  hit_status=STATUS("staggered"), sacrifice_raised_percent=25, sacrifice_max=4, **TELEGRAPH)
     call, last = summon_pair(d, "call_the_fallen", "Call the Fallen",
                              "Chants over a pile of bones: orc grunts rise from the dirt and fight harder.",
                              "Bloodmoon Rite", "Paints his face in blood: more of the horde and a faster Grasha.",
@@ -803,9 +804,9 @@ def pit_warden():
                              "unchain_the_pit", "fire", 3, 3)
     # Executioner's Verdict: an axe falls from above on a player after three seconds, in a wide ring.
     verdict_shot = projectile(d + "verdict_projectile.tres", speed=0, lifetime=180, radius=30, spawn_distance=0,
-                              burst_radius=150, rain_count=1, rain_radius=1)
+                              burst_radius=150, rain_count=1, rain_radius=1, rain_follow_ticks=60)
     verdict = action(d + "executioners_verdict.tres", "executioners_verdict", "Executioner's Verdict",
-                     "Names one of you: three seconds later an axe falls where you stood, in a wide ring. Move.",
+                     "Names one of you: the mark follows you for two seconds, then stops, and a second later an axe falls on it in a wide ring. Run late.",
                      startup=60, active=4, recovery=60, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
                      is_special=True, mana_cost=0, projectile=verdict_shot, max_boss_phase=1, **TELEGRAPH)
     # The last phase (docs/design/boss-uniques.md): two chains, one after the other, and a verdict on everyone.
@@ -820,9 +821,9 @@ def pit_warden():
                   reach=250, half_width=52, push_distance=-170, push_frames=8, is_special=True, mana_cost=0,
                   hit_status=STATUS("burning"), next_action=lash_again, min_boss_phase=2, **TELEGRAPH)
     all_shot = projectile(d + "verdict_all_projectile.tres", speed=0, lifetime=180, radius=30, spawn_distance=0,
-                          burst_radius=150, rain_count=4, rain_radius=300)
+                          burst_radius=150, rain_count=4, rain_radius=300, rain_follow_ticks=60)
     verdict_all = action(d + "verdict_for_all.tres", "verdict_for_all", "Verdict for All",
-                         "Names every one of you: three seconds later an axe falls where each stood, in a wide ring. Move, and not into each other.",
+                         "Names every one of you: each mark follows its player for two seconds, then stops, and a second later an axe falls on it. Do not end up side by side.",
                          startup=60, active=4, recovery=60, damage=84, hitstun=44, blockstun=18, poise="super", hitstop=18,
                          is_special=True, mana_cost=0, projectile=all_shot, min_boss_phase=2, **TELEGRAPH)
     look("twin_chains", "spear_lunge", "fire")
