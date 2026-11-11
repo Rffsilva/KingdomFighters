@@ -16,6 +16,9 @@ var pieces: Array[LootItem] = []
 var kingdom: Array[LootItem] = []
 var jewels: Array[int] = [0, 0, 0, 0, 0]
 var gold := 0
+## The Kingdom's own things when it is kept on this device (a player alone has a Kingdom of one): its treasury
+## and Renown. An Online Kingdom's are on the game server (ServerState.realm).
+var realm := KingdomState.new()
 ## Boss kills without their unique, per boss (unit id): the chance grows with each
 ## (UniqueTable.miss_percent) until it drops.
 var unique_misses: Dictionary = {}

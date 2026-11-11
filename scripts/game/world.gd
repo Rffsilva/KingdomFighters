@@ -434,6 +434,7 @@ func _boss_beaten(id: StringName) -> void:
 	SoundPlayer.fall(SoundScore.sting(land, map.arena, 0 if map.arena else runner.braziers_lit()))
 	SoundPlayer.music(map.region.music)
 	character.note_quest(WorldRun.boss_flag(id))
+	character.earn_renown(CharacterSheet.KINGDOM.god_renown if map.arena else CharacterSheet.KINGDOM.field_boss_renown)
 	if map.arena:
 		# The god: its flag (and so its title, RaceGod.title) is kept; the message comes with `god_beaten`.
 		roster.save()

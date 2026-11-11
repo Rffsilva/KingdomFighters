@@ -39,6 +39,8 @@ static func to_dict(chest: AccountChest) -> Dictionary:
 		"jewels": chest.jewels.duplicate(), "gold": chest.gold}
 	if not chest.unique_misses.is_empty():
 		out["unique_misses"] = chest.unique_misses.duplicate()
+	if chest.realm.renown > 0 or chest.realm.treasury > 0 or not chest.realm.ledger.is_empty():
+		out["realm"] = chest.realm.to_dict()
 	if chest.saved_at > 0:
 		out["saved_at"] = chest.saved_at
 	return out
@@ -66,6 +68,7 @@ static func from_dict(d: Dictionary, chest: AccountChest) -> void:
 	if misses is Dictionary:
 		for boss in misses:
 			chest.unique_misses[StringName(str(boss))] = maxi(int(misses[boss]), 0)
+	chest.realm = KingdomState.from_dict(d.get("realm", {}))
 	chest.saved_at = maxi(int(d.get("saved_at", 0)), 0)
 
 

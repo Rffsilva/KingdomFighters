@@ -346,6 +346,14 @@ func _process(_delta: float) -> bool:
 				var lo := LootItem.new(pool[k % pool.size()], k % 3, &"barbarian")
 				lo.gear_level = k % 5 * 2
 				acc.kingdom.append(lo)
+		if _mode == "kingdom_bank" and int(_args.get("tab", "0")) == 1:
+			# The Treasury page: Renown toward level 6, a reward waiting, gold given by three members.
+			var kc: KingdomConfig = load("res://data/kingdom/kingdom_config.tres")
+			acc.realm.renown = kc.renown_per_level * 15 + 20000
+			acc.realm.claimed[KingdomDues.LOCAL_MEMBER] = 3
+			for line in [["Ivo", 1000], ["Brann", 100], ["Mira", 10000], ["Ivo", 100], ["Brann", 1000]]:
+				acc.realm.give(line[0], line[1], 1762800000 + acc.realm.ledger.size() * 3600, kc)
+			acc.realm.earn("tribute", 250, 1762830000, kc)
 		var tab: int = {"smith_upgrade": 0,
 			"kingdom_bank": int(_args.get("tab", "0"))}[_mode]
 		_smith.show_tab(tab)

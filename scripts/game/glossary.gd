@@ -7,6 +7,7 @@ extends RefCounted
 const FISTS_LIGHT: ActionData = preload("res://data/weapons/fists/light.tres")
 const FISTS_HEAVY: ActionData = preload("res://data/weapons/fists/heavy.tres")
 const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
+const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -481,8 +482,12 @@ static func _kingdom(h: Color) -> String:
 [b]Where things are[/b]: the [b]Armory[/b] holds your gear and picks your weapons and Skills; the [b]Trainer[/b] spends your levels; the [b]Celestial Blacksmith[/b] makes gear stronger (his top levels can destroy a piece, unless you pay gold to insure the try) and the [b]Kingdom Bank[/b] stores pieces; the [b]Wardrobe[/b] switches characters; the [b]Timeline Manager[/b] by the Open World gate brings beaten field bosses back; the [b]Gambler[/b] across from him sells a piece of gear for gold, in the slot you pick (from level 5); the [b]training pen[/b] tests your build on a dummy; the [b]Herald[/b] takes you online. The castle is laid out in quarters: the keep's steps under its four gates, the well square in the middle, the training yard to the east, the crafting quarter round the forge to the south-west, and the big [b]Open World gate[/b] in the south wall, open from level 3 or your first loot: one press, then Go.
 [b]Weapon Master[/b]: in the training yard, south of the pen's gate. Each weapon family has 3 Combo enders (the chain's third hit) and 3 Uniques, equally strong with different purposes. You never need to touch them: the weapon plays with its own moves. Hits with a family earn its weapon mastery (in dungeons, Survivor runs and the Duel Pit), which unlocks the extra moves; he equips the ones you pick for your main hand, and Recommended takes the newest. Picks are free and change any time.
 [b]Quests[/b]: the Quests button in the menu (Esc) opens a chain of %d quests that walks you through the whole Kingdom, from the tutorial to a level 30 character in maxed out gear, and the top of the screen names the one to do now. Finished quests pay a little gold and a few jewels. Side quests for friends (Online, co-op, the Duel Pit) never hold the chain up. Progress is saved with each character.
+[b]Kingdom level, Renown and the Treasury[/b]: everything that grows besides a character belongs to the Kingdom (alone, a Kingdom of one). Experience earned at the highest level is not lost: it becomes [b]Renown[/b] (%d%% of it), and a field boss gives %d Renown and a god %d. A character hands its Renown in when it walks into the courtyard. Leaving Kingdom level L takes %d x L Renown, up to level %d, and each level pays every member a jewel (a pick of %d kinds) at the [b]Kingdom Bank[/b]'s Treasury page, which a member who joins later can still take. The page also holds the [b]Treasury[/b]: members give gold (%s), it never goes back to a purse, it is kept for soldiers and buildings to come, and its ledger shows the last %d lines. Nothing here is needed to reach level 30.
 [b]Party colors[/b]: in an Online party every player has a color (Blue, Green, Violet or Ice). It rings your spot at the gate, your teammates' names and their minimap dots, and a ring under your feet and a line in the corner show yours.
-[b]The tour[/b]: the Helper (west of where you arrive) walks you through all of this in the Kingdom tour, and teaches the fighting in its three levels. You can take them again any time.""" % QuestBook.main_chain().size() + "\n"
+[b]The tour[/b]: the Helper (west of where you arrive) walks you through all of this in the Kingdom tour, and teaches the fighting in its three levels. You can take them again any time.""" % [QuestBook.main_chain().size(), KINGDOM_CONFIG.xp_renown_percent, KINGDOM_CONFIG.field_boss_renown, KINGDOM_CONFIG.god_renown,
+		KINGDOM_CONFIG.renown_per_level, KINGDOM_CONFIG.max_level, KINGDOM_CONFIG.reward_choices,
+		", ".join(KINGDOM_CONFIG.gift_sizes.map(func(g): return str(g))) + " gold",
+		KINGDOM_CONFIG.ledger_lines] + "\n"
 
 
 static func _dungeons(r: StatRules, h: Color) -> String:

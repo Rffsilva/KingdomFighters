@@ -27,8 +27,169 @@ var _loaded := false
 var _busy := false
 
 
+const KINGDOM: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+## The Treasury tab: the Kingdom's level and Renown, its gold and ledger (docs/design/kingdom.md).
+const TREASURY_TAB := 1
+## The server's copy of the Kingdom's own things and this member's key in it, once loaded.
+var shared_realm := KingdomState.new()
+var shared_member := ""
+## Seconds since 1970 for the ledger (tests set their own).
+var clock: Callable = func() -> int: return int(Time.get_unix_time_from_system())
+
+
 func tab_names() -> Array:
-	return ["Armory"]
+	return ["Bank", "Treasury"]
+
+
+## The Kingdom's own things as this menu holds them: the server's in an Online Kingdom, else the device's.
+func realm() -> KingdomState:
+	return shared_realm if remote_kingdom != "" else account.realm
+
+
+## This player's key in the Kingdom's reward list.
+func member() -> String:
+	return shared_member if remote_kingdom != "" else KingdomDues.LOCAL_MEMBER
+
+
+func _take_realm(a: Dictionary) -> void:
+	shared_realm = KingdomState.from_dict(a.get("realm", {}))
+	shared_member = str(a.get("member", ""))
+
+
+## Gives `amount` gold from the purse to the treasury. False when it was refused before it was asked.
+func give(amount: int) -> bool:
+	if amount <= 0 or account.gold < amount:
+		return _refused("You don't have that much gold.")
+	if remote_kingdom != "":
+		if _busy or not _loaded:
+			return _refused("Wait a moment: the Kingdom Bank is answering.")
+		_busy = true
+		_ask({"op": "realm_give", "amount": amount}, func(a: Dictionary):
+			_busy = false
+			if not a.get("ok", false):
+				_refused("You don't have that much gold." if a.get("error", "") == "no_gold" else _error_text(a))
+				return
+			_take_realm(a)
+			account.gold -= amount
+			_after_remote("%d gold went to the Kingdom's treasury." % amount))
+		return true
+	account.gold -= amount
+	account.realm.give(sheet.name, amount, clock.call(), KINGDOM)
+	SoundPlayer.sfx(&"gold_pickup")
+	return _moved("%d gold went to the Kingdom's treasury." % amount, [])
+
+
+## Takes jewel `kind` for the Kingdom level whose reward waits. False when it was refused before it was asked.
+func claim(kind: int) -> bool:
+	var lvl := realm().reward_waiting(member(), KINGDOM)
+	if lvl == 0 or kind not in KINGDOM.reward_options(lvl):
+		return _refused("No reward waits for you.")
+	if remote_kingdom != "":
+		if _busy or not _loaded:
+			return _refused("Wait a moment: the Kingdom Bank is answering.")
+		_busy = true
+		_ask({"op": "realm_claim", "kind": kind}, func(a: Dictionary):
+			_busy = false
+			if not a.get("ok", false):
+				_refused("No reward waits for you." if a.get("error", "") == "no_reward" else _error_text(a))
+				return
+			_take_realm(a)
+			account.jewels[kind] += 1
+			_after_remote("A %s for Kingdom level %d." % [JEWEL_NAMES[kind], lvl]))
+		return true
+	account.realm.claim(member(), kind, KINGDOM)
+	account.jewels[kind] += 1
+	SoundPlayer.sfx(&"sting_rare")
+	return _moved("A %s for Kingdom level %d." % [JEWEL_NAMES[kind], lvl], [])
+
+
+## After the server changed the vault (gold out, a jewel in): the device catches up and the page is redrawn.
+func _after_remote(text: String) -> void:
+	var sync := VaultSync.service()
+	if sync:
+		sync.refresh()
+	SoundPlayer.sfx(&"gold_pickup")
+	_moved(text, [])
+
+
+## The Treasury tab: the Kingdom's level, Renown, the reward that waits and the gifts on the left, the ledger on
+## the right. Returns the button to focus.
+func _fill_treasury() -> Button:
+	var state := realm()
+	var lvl := state.level(KINGDOM)
+	var first: Button = null
+	var title := Label.new()
+	title.text = "Kingdom level %d" % lvl
+	title.add_theme_font_size_override("font_size", 26)
+	title.add_theme_color_override("font_color", STYLE.grace)
+	_list.add_child(title)
+	var need := KINGDOM.renown_to_next(lvl)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(0, 22)
+	bar.max_value = maxi(need, 1)
+	bar.value = state.progress(KINGDOM) if need > 0 else 1
+	bar.show_percentage = false
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var back := StyleBoxFlat.new()
+	back.bg_color = STYLE.ink
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = STYLE.grace
+	bar.add_theme_stylebox_override("background", back)
+	bar.add_theme_stylebox_override("fill", fill)
+	_list.add_child(bar)
+	_small(_list, ("Renown: %d of %d to level %d." % [state.progress(KINGDOM), need, lvl + 1]) if need > 0
+		else "Renown: the Kingdom stands at its highest level.")
+	_small(_list, "Every member's deeds add Renown: experience earned at the highest level, field bosses and gods. Each Kingdom level pays every member a jewel.")
+	var waiting := state.reward_waiting(member(), KINGDOM)
+	if waiting > 0 and (_loaded or remote_kingdom == ""):
+		_small(_list, "Your reward for Kingdom level %d. Pick one:" % waiting)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_list.add_child(row)
+		for kind in KINGDOM.reward_options(waiting):
+			var t := _tile(row, ItemTile.of_jewel(kind, 1, "", JEWEL_TILE), "Take a %s\n%s" % [JEWEL_NAMES[kind], _jewel_use(kind)],
+				func(): claim(kind))
+			t.set_meta("key", "reward:%d" % kind)
+			if first == null:
+				first = t
+	var purse := HBoxContainer.new()
+	purse.add_theme_constant_override("separation", 6)
+	_list.add_child(purse)
+	var coin := TextureRect.new()
+	coin.texture = ItemIcons.gold_texture()
+	coin.custom_minimum_size = Vector2(30, 30)
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	purse.add_child(coin)
+	var held := Label.new()
+	held.text = "Treasury: %d gold" % state.treasury
+	held.add_theme_font_size_override("font_size", 22)
+	purse.add_child(held)
+	_small(_list, "The treasury pays for the Kingdom's soldiers, repairs and buildings. Gold given stays with the Kingdom. You carry %d gold. Give:" % account.gold)
+	var gifts := HBoxContainer.new()
+	gifts.add_theme_constant_override("separation", 8)
+	_list.add_child(gifts)
+	for amount in KINGDOM.gift_sizes:
+		var b := _button(gifts, "%d gold" % amount, func(): give(amount))
+		b.custom_minimum_size = Vector2(130, 44)
+		b.disabled = account.gold < amount
+		b.set_meta("key", "gift:%d" % amount)
+		if first == null and not b.disabled:
+			first = b
+	_small(_detail, "The ledger, newest first:" if not state.ledger.is_empty() else "The ledger is empty: nobody has given to the treasury yet.")
+	for k in range(state.ledger.size() - 1, -1, -1):
+		_small(_detail, ledger_line(state.ledger[k]))
+	return first
+
+
+## One ledger entry as a line.
+static func ledger_line(e: Dictionary) -> String:
+	match str(e.get("kind", "")):
+		KingdomState.GIFT:
+			return "%s gave %d gold." % [e.get("who", "Someone"), int(e.get("amount", 0))]
+		KingdomState.SPEND:
+			return "%s spent %d gold on %s." % [e.get("who", "Someone"), int(e.get("amount", 0)), e.get("what", "the Kingdom")]
+	return "%d gold came in from %s." % [int(e.get("amount", 0)), e.get("what", "the Kingdom's holdings")]
 
 
 func open(character_roster: CharacterRoster, at: int) -> void:
@@ -45,6 +206,11 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 				message = _error_text(a)
 			if visible:
 				_refresh(false))
+		_ask({"op": "realm_get"}, func(a: Dictionary):
+			if a.get("ok", false):
+				_take_realm(a)
+				if visible and tab == TREASURY_TAB:
+					_refresh(false))
 
 
 ## The pieces of the Kingdom Bank as this menu holds them.
@@ -92,10 +258,14 @@ func _title_text() -> String:
 
 
 func _hint() -> String:
+	if tab == TREASURY_TAB:
+		return "The Treasury is the Kingdom's own gold and Renown, shared by every member."
 	return "The Kingdom Bank is the Kingdom's storage, for what you don't want. Press a piece to move it across."
 
 
 func _fill_tab() -> Button:
+	if tab == TREASURY_TAB:
+		return _fill_treasury()
 	_small(_list, ("Kingdom Bank, shared with your Kingdom: %d of %d pieces." if remote_kingdom != "" else
 		"Kingdom Bank: %d of %d pieces.") % [bank_pieces().size(), CHEST_CONFIG.kingdom_capacity]
 		+ (" Press a piece to move it to the Armory:" if _loaded else " Loading..."))

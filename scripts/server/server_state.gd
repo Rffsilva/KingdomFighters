@@ -18,6 +18,7 @@ signal membership_ended(kingdom: String, account_id: int)
 signal account_disabled(account_id: int)
 
 const BANK_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
+const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 
 var rules: ServerRules
 var accounts: AccountBook
@@ -31,6 +32,8 @@ var mailer: Mailer = Mailer.new()
 var _vaults := {}
 ## Kingdom banks read so far, by Kingdom code.
 var _banks := {}
+## Kingdoms' own things (KingdomState: treasury, ledger, Renown) read so far, by Kingdom code.
+var _realms := {}
 ## Wrong passwords so far, by email: {count, until}.
 var _failures := {}
 ## Wrong passwords so far, by network address: {count, until}.
@@ -104,6 +107,60 @@ func bank(code: String) -> Dictionary:
 	return _banks[code]
 
 
+## A Kingdom's own things besides its bank (docs/design/kingdom.md): the treasury with its ledger and Renown,
+## read once and kept. Every member adds to them; the server is the only one who changes them.
+func realm(code: String) -> KingdomState:
+	if not _realms.has(code):
+		_realms[code] = KingdomState.from_dict(store.read("realm_%s" % code))
+	return _realms[code]
+
+
+func _save_realm(code: String) -> void:
+	store.write("realm_%s" % code, realm(code).to_dict())
+
+
+func _realm_view(code: String, account_id: int) -> Dictionary:
+	return {"ok": true, "realm": realm(code).to_dict(), "member": str(account_id)}
+
+
+## A member's request on the Kingdom's own things: "realm_get" reads them; "realm_give" moves `amount` gold from
+## the member's purse (the vault's chest) to the treasury; "realm_renown" hands in the Renown a character earned;
+## "realm_claim" takes jewel `kind` for the Kingdom level whose reward waits for this member. Answers the Kingdom's
+## things, or an error: forbidden (not a member), invalid, no_gold, no_reward.
+func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -> Dictionary:
+	var id := int(account.id)
+	if kingdoms.role_of(code, id) == "":
+		return fail("forbidden")
+	var state := realm(code)
+	match name:
+		"realm_give":
+			var amount := int(op.get("amount", 0))
+			if amount <= 0:
+				return fail("invalid")
+			if int(_vault(id).chest.get("gold", 0)) < amount:
+				return fail("no_gold")
+			grant(id, func(vault: Dictionary): vault.chest["gold"] = int(vault.chest.get("gold", 0)) - amount)
+			state.give(str(account.name), amount, int(kingdoms.clock.call()), KINGDOM_CONFIG)
+		"realm_renown":
+			var amount := int(op.get("amount", 0))
+			if amount <= 0:
+				return fail("invalid")
+			state.add_renown(amount, KINGDOM_CONFIG)
+		"realm_claim":
+			var kind := int(op.get("kind", -1))
+			if not state.claim(str(id), kind, KINGDOM_CONFIG):
+				return fail("no_reward")
+			grant(id, func(vault: Dictionary):
+				var jewels: Array = vault.chest.get("jewels", [])
+				while jewels.size() <= kind:
+					jewels.append(0)
+				jewels[kind] = int(jewels[kind]) + 1
+				vault.chest["jewels"] = jewels)
+	if name != "realm_get":
+		_save_realm(code)
+	return _realm_view(code, id)
+
+
 ## A member puts a piece of their Armory (the vault's chest) in the bank
 ## (`putting`), or takes one out into their Armory. `piece` is what the client
 ## believes is there; it moves only if an equal piece is, so a client that is
@@ -163,6 +220,9 @@ func _return_bank(code: String, owner_id: int) -> void:
 			vault.chest["pieces"] = armory)
 		held.clear()
 	store.write("bank_%s" % code, bank(code))
+	# The Kingdom's treasury and Renown end with it.
+	_realms.erase(code)
+	store.write("realm_%s" % code, {})
 	_banks.erase(code)
 
 
@@ -483,6 +543,8 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
+		"realm_get", "realm_give", "realm_renown", "realm_claim":
+			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():
 				return fail("no_mail")

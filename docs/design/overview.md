@@ -20,7 +20,7 @@ Combat is **Souls-like** with the **frame data of a fighting game**, seen from a
 - There is no written story yet. The world tells its own through its lands, bosses and one family tune every land bends its own way ([audio.md](audio.md)).
 
 ## Game Loop
-1. **Courtyard.** The character walks the castle's courtyard: the Armory (the account's gear and the Skill book), the Trainer (levels and stats), the Weapon Master, the Celestial Blacksmith, the Kingdom Bank, the Gambler, the Helper (quests and tutorials), and the gates. A guide arrow points at the tracked quest's stop.
+1. **Courtyard.** The character walks the castle's courtyard: the Armory (the account's gear and the Skill book), the Trainer (levels and stats), the Weapon Master, the Celestial Blacksmith, the Kingdom Bank (storage, and the Treasury: the Kingdom's gold, Renown, level and jewel rewards, [kingdom.md](kingdom.md)), the Gambler, the Helper (quests and tutorials), and the gates. A guide arrow points at the tracked quest's stop.
 2. **Go out**, by one of the gates:
    - **Dungeon**: six themed dungeons of three floors, five levels each, ending on an Elite, a Race Fighter and a boss ([dungeons.md](dungeons.md)).
    - **Open World**: the same six races' lands, each with camps, four field bosses and a god's five phase fight ([open-world.md](open-world.md)).

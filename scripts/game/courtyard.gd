@@ -86,6 +86,9 @@ const RETURN_SPOT_AT: Array[StringName] = [&"", &"trainer", &"wardrobe", &"helpe
 
 var sim: CombatSim
 var xp_bar: XpBar
+## The Online Kingdom's level as the server last answered (0 until it has).
+var _remote_level := 0
+var _kingdom_tick := 0
 var view: ArenaView
 var bindings := InputBindings.new()
 var touch: TouchControls
@@ -297,6 +300,7 @@ func _ready() -> void:
 	var at := arrive_at
 	arrive_at = &""
 	_loot_queue = RunLoot.take()
+	_pay_kingdom_dues()
 	_wear_bare_slots()
 	start(at)
 	check_quests()
@@ -436,6 +440,10 @@ func _physics_process(_delta: float) -> void:
 		return
 	var state := bindings.poll()
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG)
+	if _kingdom_tick <= 0:
+		_kingdom_tick = 120
+		xp_bar.show_kingdom(kingdom_level())
+	_kingdom_tick -= 1
 	var was_in_pen := in_pen
 	in_pen = LAYOUT.in_pen(feet())
 	if in_pen and not was_in_pen:
@@ -975,6 +983,50 @@ func _on_kingdom_bank_closed() -> void:
 func _open_bank() -> void:
 	kingdom_bank.remote_kingdom = _bank_kingdom()
 	kingdom_bank.open(roster, CharactersScreen.courtyard_slot)
+
+
+## On arrival: the Renown the character earned out in the world goes to its Kingdom (docs/design/kingdom.md), on the
+## device or, in an Online Kingdom, to the server. One line says so.
+func _pay_kingdom_dues() -> void:
+	if character == null:
+		return
+	var code := _bank_kingdom()
+	if code != "" and character.renown_owed <= 0:
+		var look := VaultSync.service()
+		if look:
+			look.request({"op": "realm_get", "kingdom": code}, func(a: Dictionary):
+				if a.get("ok", false):
+					_remote_level = KingdomState.from_dict(a.get("realm", {})).level(KingdomDues.CONFIG)
+					_kingdom_tick = 0)
+		return
+	if code == "" and character.renown_owed <= 0:
+		return
+	if code == "":
+		var account := AccountStore.load_saved(account_path)
+		var paid := KingdomDues.pay_local(character, account)
+		AccountStore.save(account, account_path)
+		roster.save()
+		var line := KingdomDues.line(paid)
+		if line != "":
+			_say(line)
+			message_ticks = MESSAGE_TICKS * 2
+		return
+	var sync := VaultSync.service()
+	if sync == null:
+		return
+	KingdomDues.pay_remote(character, code, sync.request, func(paid: Dictionary):
+		_remote_level = int(paid.get("level", 0))
+		_kingdom_tick = 0
+		roster.save()
+		var line := KingdomDues.line(paid)
+		if line != "":
+			_say(line)
+			message_ticks = MESSAGE_TICKS * 2)
+
+
+## The Kingdom's level for the chip beside the XP bar: the device's, or the one the server last told us.
+func kingdom_level() -> int:
+	return _remote_level if _bank_kingdom() != "" and _remote_level > 0 else AccountStore.load_saved(account_path).realm.level(KingdomDues.CONFIG)
 
 
 ## The Kingdom whose bank the server keeps, or "" for the castle's own.

@@ -25,6 +25,9 @@ var appearance := Appearance.new()
 var level := 1
 ## Experience held toward the next level (docs/design/experience.md).
 var xp := 0
+## Renown this character earned for its Kingdom and has not handed in yet (XP past the highest level, field
+## bosses, gods): the courtyard pays it into the Kingdom on arrival (KingdomState.add_renown).
+var renown_owed := 0
 ## The farthest floor this character has cleared in each dungeon: theme id -> floor (the boss
 ## floor opens the next dungeon, see DungeonRun.floor_open).
 var dungeon_floors := {}
@@ -110,6 +113,7 @@ const ULTIMATE_SLOT := 3
 const DATA_PREFIX := "res://data/"
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
+const KINGDOM: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 ## The skin colors a character can pick are the rig's skin_tones.
 const RIG: SpriteRig = preload("res://art/human/rig.tres")
 
@@ -503,10 +507,16 @@ func bump_quest(key: String) -> void:
 func gain_xp(amount: int, rules: StatRules, config: XpConfig) -> int:
 	var before := level
 	picked_level = picked()
+	renown_owed += XpRules.spill(config, level, xp, amount, rules.max_level) * KINGDOM.xp_renown_percent / 100
 	var result := XpRules.add_xp(config, level, xp, amount, rules.max_level)
 	level = result[0]
 	xp = result[1]
 	return level - before
+
+
+## Renown earned for the Kingdom by a deed (a field boss, a god), kept until the courtyard hands it in.
+func earn_renown(amount: int) -> void:
+	renown_owed += maxi(amount, 0)
 
 
 ## `inline_worn`: gear with gems is written whole instead of pointing into
@@ -517,6 +527,7 @@ func to_dict(inline_worn := false) -> Dictionary:
 		"appearance": appearance.to_dict(),
 		"level": level,
 		"xp": xp,
+		"renown_owed": renown_owed,
 		"dungeon_floors": dungeon_floors.duplicate(),
 		"quests_done": quests_done.duplicate(),
 		"quest_flags": quest_flags.duplicate(),
@@ -574,6 +585,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 	# A character from before the Helper handed out quests has met him.
 	if not c.quests_done.is_empty() and "meet_helper" not in c.quests_done:
 		c.quests_done.append("meet_helper")
+	c.renown_owed = maxi(int(d.get("renown_owed", 0)), 0)
 	var flags = d.get("quest_flags", {})
 	if flags is Dictionary:
 		for key in flags:
@@ -671,6 +683,7 @@ static func from_dict(d: Dictionary) -> CharacterSheet:
 func to_code() -> String:
 	var d := to_dict(true)
 	d.erase("xp")
+	d.erase("renown_owed")
 	d.erase("dungeon_floors")
 	d.erase("quests_done")
 	d.erase("quest_flags")

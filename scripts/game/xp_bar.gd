@@ -15,6 +15,8 @@ const GAIN_TICKS := 150
 const FADE_TICKS := 40
 
 var _level := -1
+## The Kingdom's level for the chip at the right end (0 hides it).
+var _kingdom := 0
 var _xp := 0
 var _need := 0
 var _waiting := 0
@@ -40,6 +42,14 @@ func show_values(level: int, xp: int, need: int, waiting: int) -> void:
 	_xp = xp
 	_need = need
 	_waiting = waiting
+	queue_redraw()
+
+
+## The Kingdom's level, drawn as an icon and a number at the bar's right end.
+func show_kingdom(level: int) -> void:
+	if level == _kingdom:
+		return
+	_kingdom = level
 	queue_redraw()
 
 
@@ -80,6 +90,14 @@ func _draw() -> void:
 		text += "   Level up! Visit the Trainer"
 	draw_string(font, Vector2(MARGIN, y - 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
 			STYLE.grace_pale)
+	if _kingdom > 0:
+		var icon := ItemIcons.menu_texture(&"kingdom")
+		var label := str(_kingdom)
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		var right := size.x - MARGIN
+		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, STYLE.grace)
+		if icon:
+			draw_texture_rect(icon, Rect2(right - tw - 24.0, y - 20.0, 20.0, 20.0), false, STYLE.grace)
 	if _gain_ticks > 0:
 		var fade := clampf(float(_gain_ticks) / FADE_TICKS, 0.0, 1.0)
 		var tint := STYLE.grace_pale
