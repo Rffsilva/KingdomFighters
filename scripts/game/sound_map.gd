@@ -86,7 +86,7 @@ func start_sound(a: ActionData) -> StringName:
 func start_extra(a: ActionData) -> StringName:
 	if a.kind != ActionData.Kind.ATTACK or a.super_cost <= 0:
 		return &""
-	return &"ultimate_start" if a.poise == ActionData.Poise.ULTIMATE else &"super_start"
+	return &"ultimate_start" if ImpactWeight.rung(a) >= ImpactWeight.RUNG_BIG_SUPER else &"super_start"
 
 
 ## The sound of a hit, by the action that hit and its poise.
@@ -96,9 +96,19 @@ func hit_sound(action_id: StringName, poise: int) -> StringName:
 	return StringName("hit_%s_%s" % [LOOKS.element(action_id), TIERS[clampi(poise, 0, 4)]])
 
 
-## What a Super's hit adds on top of its impact.
-func hit_extra(gauge: bool, poise: int) -> StringName:
-	return &"hit_super" if gauge and poise >= ActionData.Poise.SUPER else &""
+## The sound of a hit on the impact ladder: rung 1 is the hit of the move's own weight (l or m), every
+## rung above it the heavy hit (an override still wins).
+func hit_sound_for_rung(action_id: StringName, poise: int, rung: int) -> StringName:
+	if hit_overrides.has(action_id):
+		return hit_overrides[action_id]
+	if rung <= ImpactWeight.RUNG_COMBO:
+		return hit_sound(action_id, poise)
+	return StringName("hit_%s_h" % LOOKS.element(action_id))
+
+
+## The element a hit of this action has (the blast of a Skill that lands is `blast_<element>`).
+func element_of(action_id: StringName) -> StringName:
+	return LOOKS.element(action_id)
 
 
 ## The sound of a parry or block that worked, by the defender's action id.

@@ -10,10 +10,9 @@ extends RefCounted
 const COIN_STREAK_TICKS := 20
 const MAP: SoundMap = preload("res://data/audio/sound_map.tres")
 ## Levels measured on the sound bank (see docs/design/audio.md, "Levels"): a weapon swing is
-## about 3 dB louder than a hit at the same volume, so swings are trimmed and hits lifted,
+## about 3 dB louder than a hit at the same volume, so swings are trimmed and hits lifted (HIT_MIX below),
 ## and the quiet defense feedback is brought up to a swing's level.
 const SWING_VOLUME := 0.7
-const HIT_VOLUME := 1.15
 const BARRIER_VOLUME := 1.3
 const ARMOR_VOLUME := 1.1
 const THORNS_VOLUME := 1.2
@@ -41,6 +40,52 @@ const HIT_TAKEN_MIN_PERCENT := 2
 const HIT_TAKEN_FULL_PERCENT := 25
 const HIT_TAKEN_VOLUME := 1.1
 
+## --- The impact ladder (the impact pass, 2026-11-11; docs/design/audio.md "The impact ladder") ---
+## What lands is layered by the rung of the attack (ImpactWeight.rung_of_event, 1 Combo hit .. 5 big Super).
+## One table per layer, index 0 is rung 1. The multipliers are the volumes of tools/audio/impact_ladder.py's
+## reference mix (each layer's gain after the script solved the blow of every rung onto -18 / -15 / -12 / -10 /
+## -8 dB): they are played as they stand, so a rung 1 hit (x1.13) is the old HIT_VOLUME and each rung above it is
+## a clear step louder. 0 is no such layer at that rung.
+const HIT_MIX := [1.13, 0.97, 0.77, 0.57, 0.70]
+## `blast_<element>`: what a Skill adds as it lands (rung 3 and up), 8 ms behind the hit.
+const BLAST_MIX := [0.0, 0.0, 0.70, 0.52, 0.63]
+const BLAST_DELAY_MS := 8
+## `hit_super`: the hardest crack in the game, a Super's own (rung 4 and 5), 16 ms behind the hit.
+const SUPER_MIX := [0.0, 0.0, 0.0, 0.57, 0.70]
+const SUPER_DELAY_MS := 16
+## `blast_boom`: the low blow under a Super, together with the hit.
+const BOOM_MIX := [0.0, 0.0, 0.0, 0.52, 0.84]
+const BOOM_DELAY_MS := 0
+## `aftermath_<kind>`: what settles after a Special (rung 3) or a big Super (rung 5).
+const AFTERMATH_MIX := [0.0, 0.0, 0.70, 0.0, 0.70]
+const AFTERMATH_DELAY_MS := [0, 0, 60, 0, 80]
+## The victim's pain cry under a Super (rung 4; the big one's silence is part of its weight).
+const CRY_MIX := [0.0, 0.0, 0.0, 0.40, 0.0]
+const CRY_DELAY_MS := 30
+## `kill_flesh` / `kill_bone` when the blow kills (rung 2 and up), a hair behind the hit.
+const KILL_MIX := [0.0, 0.56, 0.56, 0.56, 0.56]
+const KILL_DELAY_MS := 10
+## The designer measured rung 5's sum at +1.5 dBFS at these multipliers: every rung 5 layer comes down this much.
+const BIG_SUPER_TRIM_DB := -1.0
+## The aftermath that settles after an element's blast (the others are debris).
+const AFTERMATH_OF := {&"fire": &"embers", &"lightning": &"embers", &"ice": &"shards"}
+const AFTERMATH_DEFAULT := &"debris"
+const SKELETON := &"skeleton"
+## The music steps back this long under a rung 5 blow (SoundPlayer.dip).
+const BIG_SUPER_DIP_SECONDS := 0.35
+## Rationing. A multi-hit Skill plays its blast layers (blast, boom, hit_super, cry, aftermath) once per action
+## and attacker; and in a crowd (Survivor mode) at most this many blasts and this many aftermaths a tick, hits on
+## the fighters you play first (SoundDirector.local_fighters), then first come.
+const MAX_BLASTS_PER_TICK := 2
+const MAX_AFTERMATHS_PER_TICK := 1
+## A Super's start (an inhale ending in a hard cut, `super_start` 479 ms, `ultimate_start` 770 ms; tests check
+## these against the bank) must end this many ticks before the first active frame. A longer startup delays the
+## sound, a shorter one starts it from an offset; under SUPER_START_MIN_MS of inhale left it is left out.
+const START_MS := {&"super_start": 479, &"ultimate_start": 770}
+const START_CUT_LEAD_TICKS := 2
+const SUPER_START_MIN_MS := 120
+const MS_PER_TICK := 1000.0 / 60.0
+
 var map: SoundMap = MAP
 ## Fighters (indexes) the person at this screen plays: a hit on one of them also thuds in the chest.
 var local_fighters: Array[int] = [0]
@@ -54,6 +99,14 @@ var _started := {}
 var _swung := {}
 var _coin_tick := -1000
 var _coin_streak := 0
+## Fighter index -> the rung of the attack it started last (a projectile outlives its action).
+var _rung_of := {}
+## Fighter index -> [serial, action id] of the last blow whose blast layers played.
+var _blasted := {}
+## Targets killed in the step being read, and what has been rationed in it.
+var _killed := {}
+var _blasts := 0
+var _aftermaths := 0
 
 
 ## The sounds of the step the sim just took: dictionaries with `sound`,
@@ -65,14 +118,36 @@ func cues(sim: CombatSim, events: Array[Dictionary]) -> Array[Dictionary]:
 		_tick = -1
 		_started.clear()
 		_swung.clear()
+		_rung_of.clear()
+		_blasted.clear()
 	if sim.tick <= _tick:
 		return out
 	_tick = sim.tick
+	_blasts = 0
+	_aftermaths = 0
+	_killed.clear()
+	for e in events:
+		if e.type == "ko":
+			_killed[e.target] = true
 	for i in sim.fighters.size():
 		_action_cues(out, i, sim.fighters[i])
-	for e in events:
+	for e in _listener_first(events):
 		_event_cues(out, sim, e)
 	return out
+
+
+## The events with the hits of the fighters you play first, so a crowd's rationing keeps what you are in.
+func _listener_first(events: Array[Dictionary]) -> Array[Dictionary]:
+	if events.size() < 2:
+		return events
+	var near: Array[Dictionary] = []
+	var rest: Array[Dictionary] = []
+	for e in events:
+		if e.type == "hit" and (int(e.attacker) in local_fighters or int(e.target) in local_fighters):
+			near.append(e)
+		else:
+			rest.append(e)
+	return near + rest if not near.is_empty() and not rest.is_empty() else events
 
 
 ## An attack, Skill or move makes its sound as it comes out (its first
@@ -84,9 +159,10 @@ func _action_cues(out: Array[Dictionary], i: int, f: FighterState) -> void:
 	var a := f.action
 	if _started.get(i, 0) < f.action_serial:
 		_started[i] = f.action_serial
+		_rung_of[i] = ImpactWeight.rung(a)
 		if a.kind != ActionData.Kind.ATTACK:
 			_add(out, map.start_sound(a), f.pos, 0.6 if a.kind != ActionData.Kind.DODGE else 0.9)
-		_add(out, map.start_extra(a), f.pos)
+		_super_start(out, map.start_extra(a), f.pos, a)
 		_add(out, windup_sound(a), f.pos, WINDUP_VOLUME)
 	if a.kind == ActionData.Kind.ATTACK and f.action_tick >= a.startup and _swung.get(i, 0) < f.action_serial:
 		_swung[i] = f.action_serial
@@ -135,14 +211,12 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 	var target: FighterState = sim.fighters[e.target]
 	match e.type:
 		"hit":
-			_add(out, map.hit_sound(e.action, e.poise), target.pos, HIT_VOLUME, 1.0, true)
+			_hit_cues(out, sim, e, target)
 			_hit_taken(out, sim, e, target)
-			_add(out, map.hit_extra(e.gauge, e.poise), target.pos)
 			if e.get("barrier", 0) > 0:
 				_add(out, &"barrier_break" if target.barrier() <= 0 else &"barrier_hit", target.pos, BARRIER_VOLUME)
 			elif e.get("damage", 0) > 0 and target.stats.total_defense(sim.rules) > 0:
 				_add(out, &"armor_clang", target.pos, ARMOR_VOLUME)
-			_add(out, map.pain_sound(_race_of(target), e.poise), target.pos, 0.9, _voice_pitch(target), true)
 		"thorns":
 			_add(out, &"thorns_hit", sim.fighters[e.attacker].pos, THORNS_VOLUME)
 		"block":
@@ -231,13 +305,94 @@ static func windup_sound(a: ActionData) -> StringName:
 	return &"windup_s"
 
 
-func _add(out: Array[Dictionary], sound: StringName, pos: Vector2i, volume := 1.0, pitch := 1.0, vary := false) -> void:
+## The volume of a layer at a rung (rung 5 comes down BIG_SUPER_TRIM_DB).
+static func mix(table: Array, rung: int) -> float:
+	var r := ImpactWeight.clamp_rung(rung)
+	var v := float(table[r - 1])
+	return v * db_to_linear(BIG_SUPER_TRIM_DB) if r == ImpactWeight.RUNG_BIG_SUPER else v
+
+
+## The aftermath that settles after a blow of this element.
+static func aftermath_of(element: StringName) -> StringName:
+	return StringName("aftermath_%s" % AFTERMATH_OF.get(element, AFTERMATH_DEFAULT))
+
+
+## How a Super's start sound is played so its cut lands START_CUT_LEAD_TICKS before the first active frame:
+## {delay_ms, from_ms}, or {} when the startup leaves too little of the inhale.
+static func start_timing(sound: StringName, startup: int) -> Dictionary:
+	var length := int(START_MS.get(sound, 0))
+	var room := int(round((startup - START_CUT_LEAD_TICKS) * MS_PER_TICK))
+	if room >= length:
+		return {"delay_ms": room - length, "from_ms": 0}
+	if room >= SUPER_START_MIN_MS:
+		return {"delay_ms": 0, "from_ms": length - room}
+	return {}
+
+
+func _super_start(out: Array[Dictionary], sound: StringName, pos: Vector2i, a: ActionData) -> void:
 	if sound == &"":
 		return
+	var timing := start_timing(sound, a.startup)
+	if timing.is_empty():
+		return
+	_add(out, sound, pos, 1.0, 1.0, false, timing.delay_ms, timing.from_ms)
+
+
+## What a hit sounds like, by its rung: the hit, and for a Skill the blast of its element, a Super's crack and
+## boom and the victim's cry, an aftermath, and the kill when the blow kills (see the tables above).
+func _hit_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary, target: FighterState) -> void:
+	var attacker := int(e.attacker)
+	var rung := ImpactWeight.rung_of_event(sim, e, int(_rung_of.get(attacker, 0)))
+	var main := _add(out, map.hit_sound_for_rung(e.action, e.poise, rung), target.pos, mix(HIT_MIX, rung), 1.0, true)
+	if rung >= ImpactWeight.RUNG_BIG_SUPER and not main.is_empty():
+		main["dip"] = BIG_SUPER_DIP_SECONDS
+	if rung >= ImpactWeight.RUNG_SPECIAL and _blast_allowed(sim, attacker, e.action):
+		var element := map.element_of(e.action)
+		_add(out, StringName("blast_%s" % element), target.pos, mix(BLAST_MIX, rung), 1.0, false, BLAST_DELAY_MS)
+		_add(out, &"hit_super", target.pos, mix(SUPER_MIX, rung), 1.0, false, SUPER_DELAY_MS)
+		_add(out, &"blast_boom", target.pos, mix(BOOM_MIX, rung), 1.0, false, BOOM_DELAY_MS)
+		_add(out, map.pain_sound(_race_of(target), ActionData.Poise.SUPER), target.pos, mix(CRY_MIX, rung),
+			_voice_pitch(target), false, CRY_DELAY_MS)
+		if _aftermaths < MAX_AFTERMATHS_PER_TICK and mix(AFTERMATH_MIX, rung) > 0.0:
+			_aftermaths += 1
+			_add(out, aftermath_of(element), target.pos, mix(AFTERMATH_MIX, rung), 1.0, false,
+				int(AFTERMATH_DELAY_MS[rung - 1]))
+	if rung >= ImpactWeight.RUNG_ENDER and _killed.has(e.target):
+		_killed.erase(e.target)
+		var kill := &"kill_bone" if _race_of(target) == SKELETON else &"kill_flesh"
+		_add(out, kill, target.pos, mix(KILL_MIX, rung), 1.0, false, KILL_DELAY_MS)
+
+
+## Whether this blow plays its blast layers: once per action of an attacker (a Skill that hits ten times blasts
+## once), and no more than MAX_BLASTS_PER_TICK in a tick.
+func _blast_allowed(sim: CombatSim, attacker: int, action_id: StringName) -> bool:
+	if _blasts >= MAX_BLASTS_PER_TICK:
+		return false
+	var serial := 0
+	if attacker >= 0 and attacker < sim.fighters.size():
+		serial = sim.fighters[attacker].action_serial
+	var key := [serial, action_id]
+	if _blasted.get(attacker, []) == key:
+		return false
+	_blasted[attacker] = key
+	_blasts += 1
+	return true
+
+
+func _add(out: Array[Dictionary], sound: StringName, pos: Vector2i, volume := 1.0, pitch := 1.0, vary := false,
+		delay_ms := 0, from_ms := 0) -> Dictionary:
+	if sound == &"" or volume <= 0.0:
+		return {}
 	if vary and spread:
 		pitch *= 1.0 + _rng.randf_range(-PITCH_SPREAD_PERCENT, PITCH_SPREAD_PERCENT) / 100.0
 		volume *= 1.0 + _rng.randf_range(-VOLUME_SPREAD_PERCENT, VOLUME_SPREAD_PERCENT) / 100.0
-	out.append({"sound": sound, "pos": pos, "volume": volume, "pitch": pitch})
+	var cue := {"sound": sound, "pos": pos, "volume": volume, "pitch": pitch}
+	if delay_ms > 0:
+		cue["delay_ms"] = delay_ms
+	if from_ms > 0:
+		cue["from_ms"] = from_ms
+	out.append(cue)
+	return cue
 
 
 ## A thud in the chest for a hit on a fighter this screen plays, louder the bigger the share of Health it took.
