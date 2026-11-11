@@ -62,6 +62,10 @@ var _banner_ticks := 0
 var _layer: CanvasLayer
 var _cards_root: Control
 var _cards_row: HBoxContainer
+## A card not in focus: darker, never see-through (the horde must not show
+## behind its text).
+const CARD_DIM := Color(0.68, 0.68, 0.68, 1.0)
+
 var _cards_title: Label
 var _hand: Array[Dictionary] = []
 var _nav := CardNav.new()
@@ -341,7 +345,7 @@ func _highlight() -> void:
 			continue
 		var on: bool = k == _nav.index
 		# Dimmed, never see-through: the horde must not show behind the text.
-		child.modulate = Color.WHITE if on else Color(0.68, 0.68, 0.68, 1.0)
+		child.modulate = Color.WHITE if on else CARD_DIM
 		for name in ["normal", "hover", "pressed", "disabled"]:
 			if on:
 				var box := StyleBoxFlat.new()
