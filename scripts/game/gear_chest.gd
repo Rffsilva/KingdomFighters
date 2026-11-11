@@ -729,17 +729,18 @@ func _damage_text(k: int, w: WeaponData) -> String:
 	return "\n" + WeaponReadout.text(w, sheet.fighter_stats(), rules)
 
 
+## The requirement is not in the text: the detail's chip row shows it.
 static func _weapon_text(w: WeaponData) -> String:
 	if w == null:
 		return "Empty"
-	return "%s%s\n%s%s%s" % [w.display_name, gem_suffix(w), Screen._tier_text(w.tier, w.requirement_text()), w.types_text(),
+	return "%s%s\n%s%s%s" % [w.display_name, gem_suffix(w), Screen._tier_text(w.tier, ""), w.types_text(),
 		", two-handed: takes both hands" if w.two_handed else ", off hand: gives the block" if w.is_off_hand() else ""]
 
 
 static func _armor_text(piece: ArmorData) -> String:
 	if piece == null:
 		return "None"
-	return Screen._armor_text(piece) + gem_suffix(piece)
+	return Screen._armor_text(piece, false) + gem_suffix(piece)
 
 
 ## " [Rare: Small Lifesteal | Medium Poise]" for a piece with attributes.
