@@ -137,6 +137,8 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Ask:** Should resetting stat points cost gold? Recommended: keep it free while the game is in testing, and add a small price later if respeccing feels too cheap.
 
 ## Dungeons and missions (see [design/dungeons.md](design/dungeons.md))
+- [ ] **The Deep, steps 2 and 3** (2026-11-11): step 1 (the climb: ten Depths, sand clock, pay, Gatekeeper card, banner, Online) is built. Left: curses, a roaming Race Fighter, Depths past 10, a Kingdom board and a weekly seed; Race Fighter chest rolls at Depths 5 and 10, a theme preview on the Online gate card, a phone-size look at the Deep card, and a hand check of a pad run at Depth 1 and 6 and a party of 2 Online. (design: [design/the-deep.md](design/the-deep.md))
+  **Status:** on request · **Size:** L · **Waiting for:** Ricardo's pick of the next step
 - [ ] **Duel Pit: PvP extras**: the Duel Pit's player vs player is local (a second gamepad); not built: a second player on the keyboard, a pick of the second player's own saved character, and a PvP duel in Online mode's Duel Pit door (Online has the dueling ground). (added 2026-10-27, wave Arena thread; design: [design/arena.md](design/arena.md#the-duel-pit))
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Difficulty modes in a dungeon**: the Gatekeeper's menu now has a Difficulty row (built 2026-10-25, `DungeonRun.mode`, `OPEN_MODES`) with only Easy open; Medium (x150%, loses items on death) and Hardcore (x200%, permadeath) are shown closed ("soon"). Designed in [design/experience.md](design/experience.md) and [design/loot-drops.md](design/loot-drops.md). The user: Easy only for now. (added 2026-10-25, playing a dungeon thread)
