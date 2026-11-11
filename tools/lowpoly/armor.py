@@ -1648,8 +1648,8 @@ WIDE = {
     "skrabba_skirt": (40, 0),
     "skrabba_gown": (90, 80),
     "morwen_gown": (64, 54),
-    "gorthak_harness": (76, 112),
-    "ulgrim_cliff": (88, 92),
+    "gorthak_harness": (64, 96),
+    "ulgrim_cliff": (80, 96),
 }
 
 
