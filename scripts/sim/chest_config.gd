@@ -1,11 +1,15 @@
 class_name ChestConfig
 extends Resource
 ## What the end chest holds (docs/design/loot-drops.md, decided 2026-10-25):
-## how many gear and jewel rolls, the tier, rarity, and jewel odds by
-## dungeon level, what Medium and Hardcore add, the boss room bonus and the
-## Armory. Baselines, expected to be tuned: every number is here.
-## The odds are weights per row (rows are dungeon levels 1 to 4, the last row
-## serves any deeper level), so each row can add up to anything.
+## how many gear and jewel rolls, the tier, rarity, and jewel odds, what
+## Medium and Hardcore add, the boss room bonus and the Armory. Baselines,
+## expected to be tuned: every number is here.
+## One loot level for every mode (2026-11-11): the gear's tier follows the
+## MONSTERS' level, in bands (rows of `tier_weights`), and the chest's DEPTH
+## (1 to 4: a dungeon's level, a land's camp, boss or god, how far a Survivor
+## run went) moves the rarity, the jewels and the gold's share. The odds are
+## weights per row, so each row can add up to anything; the last row serves
+## anything past it.
 
 enum Difficulty { EASY, MEDIUM, HARDCORE }
 
@@ -27,8 +31,11 @@ const JEWELS := 5
 @export var own_archetype_percent := 60
 ## At least this many pieces of a chest are the player's own archetype's.
 @export var guaranteed_own_pieces := 1
-## Tier 1 to 4 weights, TIERS per dungeon level.
-@export var tier_weights: Array[int] = [75, 25, 0, 0, 35, 45, 20, 0, 10, 30, 45, 15, 0, 15, 50, 35]
+## Tier 1 to 4 weights, TIERS per band of monster levels (`tier_band_levels`
+## levels a band: 1 to 5, 6 to 10, ... 26 to 30).
+@export var tier_weights: Array[int] = [75, 25, 0, 0, 30, 55, 15, 0, 5, 40, 45, 10, 0, 20, 50, 30, 0, 5, 45, 50,
+		0, 0, 35, 65]
+@export var tier_band_levels := 5
 ## Normal, Uncommon and Rare weights, RARITIES per dungeon level (independent
 ## of the tier).
 @export var rarity_weights: Array[int] = [80, 18, 2, 65, 28, 7, 50, 36, 14, 35, 42, 23]
@@ -54,9 +61,10 @@ const JEWELS := 5
 @export var attribute_weights: Array[int] = [70, 25, 5]
 
 @export_group("Gold")
-## The gold lump: this much times the dungeon level, times the difficulty's
-## percent.
+## The gold lump: this much times the monsters' level, times the depth's share
+## (percent, depth 1 to 4), times the difficulty's percent.
 @export var gold_per_level := 100
+@export var depth_gold_percent: Array[int] = [25, 50, 75, 100]
 
 @export_group("Difficulty")
 ## By Difficulty (Easy, Medium, Hardcore).
@@ -127,8 +135,19 @@ static func as_weights(row_values: Array[int]) -> Dictionary:
 	return out
 
 
-func tier_row(level: int) -> Array[int]:
-	return row(tier_weights, TIERS, level)
+## The tier weights for monsters of `monster_level`.
+func tier_row(monster_level: int) -> Array[int]:
+	return row(tier_weights, TIERS, band_of(monster_level))
+
+
+## The band (1 and up) `monster_level` is in.
+func band_of(monster_level: int) -> int:
+	return (maxi(monster_level, 1) - 1) / maxi(tier_band_levels, 1) + 1
+
+
+## The deepest depth the tables have a row for (4).
+func max_depth() -> int:
+	return rarity_weights.size() / RARITIES
 
 
 ## `level`'s rarity weights with `difficulty`'s shift to Rare applied.
@@ -154,8 +173,10 @@ func jewel_row(level: int) -> Array[int]:
 	return row(jewel_weights, JEWELS, level)
 
 
-func gold_for(level: int, difficulty: int) -> int:
-	return gold_per_level * level * gold_percent[difficulty] / 100
+## The gold lump of a chest at `depth` among monsters of `monster_level`.
+func gold_for(monster_level: int, depth: int, difficulty: int) -> int:
+	var share: int = depth_gold_percent[clampi(depth - 1, 0, depth_gold_percent.size() - 1)]
+	return gold_per_level * maxi(monster_level, 1) * share * gold_percent[difficulty] / 10000
 
 
 ## What a piece that doesn't fit the Armory sells for.

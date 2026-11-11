@@ -13,7 +13,7 @@ A named race Fighter drops 3 coins (3 gold a level each) and 2 potions on the fl
 - **Floor drops are gold and potions only**, picked up by walking over them.
 - Every drop is decided from the dungeon seed, the player slot or the enemy's id, with `DungeonRng` (integer math), so every machine agrees.
 - **Each player's chest rolls alone** (decided 2026-10-25), from the dungeon seed and the player's slot: party size and teammates change nothing, and two players can find the same piece (the Kingdom Bank is where they share).
-- **Only the dungeon level moves the odds** (decided 2026-10-25): the character's level doesn't, since requirements gate use. A level 5 character can find a tier 3 piece in a level 3 dungeon and keep it for later.
+- **One loot level for every mode** (2026-11-11, Ricardo's pick from the gameplay review, numbers Proposed; it replaces "only the dungeon level moves the odds", 2026-10-25): **the gear's tier follows the monsters' level**, and the chest's **depth** (1 to 4) sets the rarity, the jewels and the gold's share. The same in dungeons, the lands and Survivor mode; the character's level still moves nothing. See [the table](#one-loot-level-2026-11-11).
 
 ## The exit gate and the loot summary (decided and built 2026-11-01, Proposed)
 Ricardo: remove the chest at the end of a dungeon, add a giant gate; leaving through it (or finishing) lands you in the courtyard with a menu of all the loot you got, and this is the normal way to get loot in every mode. Built assumptions:
@@ -23,29 +23,56 @@ Ricardo: remove the chest at the end of a dungeon, add a giant gate; leaving thr
 - The Armory warning ("a piece that does not fit is sold") still shows at the dungeon gate when it is nearly full.
 - **Online:** the server's `CHEST|` payout is the payout; the client queues the summary when the answer arrives, then goes up to the Online courtyard, which shows it. Unopened loot of a won dungeon still waits at the Gatekeeper.
 
+## One loot level (2026-11-11)
+Before, `ChestRoller` took one level. Dungeons passed the floor's dungeon level (2 to 4), so the Crypt's boss floor dropped mostly tier 3 and 4 that nobody there can wear for ten levels and the Dragon's Roost's first floor never dropped tier 4; the lands and Survivor runs passed the monsters' level (1 to 30), so from level 4 they always rolled the best row. Now a roll takes two:
+
+- **The monsters' level sets the tier**, in bands of 5 levels (`ChestConfig.tier_weights`, `tier_band_levels`), the bands the dungeons and lands are made for. A tier needs 6 / 30 / 60 / 90 in its stat, which a character reaches at about level 1, 7, 15 and 22.
+
+| Monsters | Tier 1 | Tier 2 | Tier 3 | Tier 4 |
+|---|---|---|---|---|
+| 1 to 5 | 75% | 25% | 0% | 0% |
+| 6 to 10 | 30% | 55% | 15% | 0% |
+| 11 to 15 | 5% | 40% | 45% | 10% |
+| 16 to 20 | 0% | 20% | 50% | 30% |
+| 21 to 25 | 0% | 5% | 45% | 50% |
+| 26 to 30 | 0% | 0% | 35% | 65% |
+
+- **The depth sets the rarity and the jewels** (the rows of the old table, unchanged) **and the gold's share**: a dungeon floor's level (2, 3, 4), a land's camp 2, field boss 3 and god 4 (`WorldRegion.chest_depth`, `boss_chest_depth`, `god_chest_depth`), a Survivor chest 1 plus each act boss that fell, 4 at most (`SurvivorConfig.chest_depth`).
+- **The gold lump** is **100 x the monsters' level x the depth's share** (25%, 50%, 75%, 100%: `ChestConfig.depth_gold_percent`), times the difficulty. It was 100 x the dungeon level (200 to 400 whatever the monsters), while a land's god paid 100 x the monsters' level; now a dungeon's boss floor, a god and a won Survivor run pay the same lump at the same level. A land's camp and field boss keep their share of the full lump (25% and 50%), so their gold is unchanged.
+
+| A chest's gold, Easy | Before | After |
+|---|---|---|
+| Crypt floors 1, 2, 3 (monsters 1 to 5) | 200, 300, 400 | 50 to 250, 75 to 375, 100 to 500 |
+| Warcamp floors (11 to 15) | 200, 300, 400 | 550 to 750, 825 to 1,125, 1,100 to 1,500 |
+| Dragon's Roost floors (26 to 30) | 200, 300, 400 | 1,300 to 1,500, 1,950 to 2,250, 2,600 to 3,000 |
+| A land's camp, field boss, god at level 30 | 750, 1,500, 3,000 | the same |
+| Survivor chest at level 30 (rolls as Medium) | 4,500 | 2,250 after one boss, 4,500 from three |
+
+What changed for the lands and Survivor runs besides: a camp's chest rolls rarity and jewels at depth 2 and a field boss's at depth 3 (both rolled the deepest row before), and a Survivor run that ends after one boss rolls at depth 2. Online, the server rolls the same way (`DungeonRewards.chest(.., level, gear_level, ..)`, `gear_level` in the keepers' setups). `tools/pacing_sim.gd` prints the table for every place.
+
 ## The end chest (the rolls, now the run's loot)
-Each player's chest rolls on the tables below, by the dungeon level (Easy counts):
+Each player's chest rolls on the tables below, by its depth (a dungeon's level; Easy counts):
 
 | Roll | Count | What it can be |
 |---|---|---|
 | Gear | 3, at every level | Weapon 40%, armor piece 60% (helm, gloves, chest and pants 15% each). 60% from the player's own archetype (its weapon families and armor sets, each family evenly), 40% from any archetype. **At least 1 of the 3 pieces is always the player's own archetype** (without that rule about 5% of chests would hold nothing usable) |
 | Jewel | 2 | Levels 1 and 2: Power 75%, Chance 25%. Level 3: Power 65%, Chance 25%, Chaos 10%. Level 4: Power 55%, Chance 25%, Chaos 20% |
 | Gem | 2 (+1 from the boss room, since 2026-10-27) | Small 70%, medium 25%, large 5%, then a kind: a weapon gem 50% (one of 29, leaning toward how the player fights), else an armor gem (one of 18) |
-| Gold | 1 lump | 100 gold x dungeon level, spilling out as coins when the chest breaks |
+| Gold | 1 lump | 100 gold x the monsters' level x the depth's share ([one loot level](#one-loot-level-2026-11-11)) |
 | Boss room bonus | level 4 | If the level's boss was killed (always, on level 4: the boss guards the chests): +2 gear rolls (at least Uncommon) and +1 jewel roll in every chest |
 
-Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity, **independent of the tier** (a tier 1 Rare is a good find: 3 gem slots on gear you can wear now). Rarity only sets gem slots (Normal 1, Uncommon 2, Rare 3 since 2026-10-27); legendary is left for later. Items drop with **empty** gem slots (decided 2026-10-25 with the gems: they are set at the Gemsmith). The table is set per dungeon level in data, so Medium, Hardcore, the boss room and every theme use the same one.
+Each gear roll picks a tier (numbered 1 to 4 since 2026-10-25: tier 1 needs an archetype's 6 starting points), then a rarity, **independent of the tier** (a tier 1 Rare is a good find: 3 gem slots on gear you can wear now). Rarity only sets gem slots (Normal 1, Uncommon 2, Rare 3 since 2026-10-27); legendary is left for later. Items drop with **empty** gem slots (decided 2026-10-25 with the gems: they are set at the Gemsmith). The tier's odds are in [one loot level](#one-loot-level-2026-11-11) since 2026-11-11 (they were columns of this table, by dungeon level); the rarity is set per depth:
 
-| Dungeon level | Tier 1 | Tier 2 | Tier 3 | Tier 4 | Normal | Uncommon | Rare |
-|---|---|---|---|---|---|---|---|
-| 1 | 75% | 25% | 0% | 0% | 80% | 18% | 2% |
-| 2 | 35% | 45% | 20% | 0% | 65% | 28% | 7% |
-| 3 | 10% | 30% | 45% | 15% | 50% | 36% | 14% |
-| 4 | 0% | 15% | 50% | 35% | 35% | 42% | 23% |
+| Depth | Normal | Uncommon | Rare |
+|---|---|---|---|
+| 1 | 80% | 18% | 2% |
+| 2 | 65% | 28% | 7% |
+| 3 | 50% | 36% | 14% |
+| 4 | 35% | 42% | 23% |
 
 **Gear you can use is likelier** (2026-10-27, Ricardo: "closer to skills drops"; **Proposed numbers**, `ChestConfig` group Usable gear). Like the Skill raffle ([SkillOffers](skills.md)), a chest leans toward what the character can wear now or soon. A gear roll picks the piece itself with a weight of its tier's weight in the table above times a percent: **300%** when the character's stats meet everything the piece requires, **150%** when they are short by at most **15** stat points added up (one more tier step is 30, so a tier 2 piece is "soon" at about Str 15), **100%** when further off. The tier table still decides what the dungeon level can drop; a piece of a tier at 0% never drops, usable or not. Archetype still comes first (60% own, one always own); a piece of another archetype's that happens to need the character's stat gets the same bonus. The character's stats, not its level, are what is read, so the roll stays a function of the seed, the slot and the sheet (the server and the client roll the same chest). 100/100/100 turns it off. `ChestRoller.roll(..., stats)`, `tests/test_chest.gd`.
 
-What the odds mean on Easy: at level 4 (3 gear rolls) a player finds at least one tier 4 piece in 73% of chests (88% with the boss room's 2 extra rolls) and at least one Rare in 54%; at level 1 the best case is a tier 2 piece, in 58% of chests.
+What the odds mean on Easy: at depth 4 (3 gear rolls) a player finds at least one Rare in 54% of chests; among monsters of level 26 to 30 at least one tier 4 piece in 96%, and among monsters of level 1 to 5 the best case is a tier 2 piece, in 58%.
 
 **Jewel pace.** With 2 jewel rolls a chest gives 1.5 Power jewels a run at levels 1 and 2, so +1 to +5 on one item costs about 3 runs of Power alone; +6 to +9 needs 4 Chance jewels at 0.5 a run, plus the failures; at level 3 a Chaos jewel takes about 5 runs (0.2 a run), at level 4 about 2.5 (0.4 a run, 0.6 with the boss room), and a +12 try needs at least 3 of them. Medium and Hardcore's extra jewel rolls help. Tune after playtests.
 

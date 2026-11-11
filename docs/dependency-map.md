@@ -141,7 +141,7 @@ Specials, Supers, Ultimates (all "Skills"), and a weapon's Combo and Unique atta
 
 ## 4. Stats, levels and XP
 
-**Pacing check:** a change to XP (`data/xp_config.tres`, rank counts in a `DungeonLevel`, a land's packs, the Survivor chest) is measured with `tools/pacing_sim.gd` (the `gameplay-review` skill); update the pace stated in `docs/design/experience.md`.
+**The loot's two levels (2026-11-11):** `ChestRoller.roll(config, pool, level, monster_level, ..)` takes the chest's depth and the monsters' level; a new mode or chest must pass both, and the server's keepers carry the second as `gear_level` in the setup they hand `DungeonReferee.grant_chest`. **Pacing check:** a change to XP (`data/xp_config.tres`, rank counts in a `DungeonLevel`, a land's packs, the Survivor chest) is measured with `tools/pacing_sim.gd` (the `gameplay-review` skill); update the pace stated in `docs/design/experience.md`.
 
 **Files:** `scripts/sim/stat_rules.gd`, `stat_scaling.gd`, `xp_rules.gd`, `xp_config.gd`; `data/xp_config.tres`; `scripts/game/character_sheet.gd`, `character_stats.gd`, `skill_offers.gd`.
 

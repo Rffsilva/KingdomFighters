@@ -54,7 +54,7 @@ func _init() -> void:
 	# The jewels drop and save.
 	var found := false
 	for seed_value in 600:
-		var loot := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"), 4,
+		var loot := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"), 4, 30,
 			ChestConfig.Difficulty.EASY, &"barbarian", seed_value, 0, true)
 		found = found or loot.jewels[UP] > 0 or loot.jewels[SHUF] > 0
 	_check(found, "the new jewels drop from the deeper chests")

@@ -2,20 +2,22 @@ class_name ChestRoller
 extends RefCounted
 ## Rolls a player's end chest (docs/design/loot-drops.md). Each chest rolls
 ## alone, from the dungeon seed and the player's slot, with DungeonRng (integer
-## math), so every machine agrees and teammates change nothing. Only the dungeon
-## level moves the odds, never the character's level. The piece itself leans
+## math), so every machine agrees and teammates change nothing. The monsters'
+## level sets the gear's tier and the chest's depth (`level`, 1 to 4) the rarity,
+## the jewels and the gold's share, the same in every mode; never the
+## character's level. The piece itself leans
 ## toward what the character can use now or soon (`stats`, like SkillOffers
 ## does for Skills): its tier weight times ChestConfig.usable_percent.
 
 
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
-static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: int, archetype: StringName,
+static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level: int, difficulty: int, archetype: StringName,
 		dungeon_seed: int, slot: int, boss_room_cleared := false, stats: FighterStats = null,
 		fighters_beaten := 0, boss_id: StringName = &"", unique_misses := 0, boss_kills: Array = [], misses_by: Dictionary = {},
 		survivors_uniques := false) -> ChestLoot:
 	var rng := DungeonRng.new(dungeon_seed * 31 + slot * 7919 + 101)
 	var loot := ChestLoot.new()
-	var tiers := ChestConfig.as_weights(config.tier_row(level))
+	var tiers := ChestConfig.as_weights(config.tier_row(monster_level))
 	var rarities := ChestConfig.as_weights(config.rarity_row(level, difficulty))
 	var base_rolls: int = config.gear_rolls + config.extra_gear_rolls[difficulty]
 	var own := 0
@@ -43,7 +45,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, difficulty: in
 	var jewels := ChestConfig.as_weights(config.jewel_row(level))
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
-	loot.gold = config.gold_for(level, difficulty)
+	loot.gold = config.gold_for(monster_level, level, difficulty)
 	if boss_room_cleared and boss_id != &"":
 		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats)
 	# A Survivors run: each act boss that fell rolls its own unique, at a lower chance.

@@ -92,16 +92,21 @@ func reward(from: int, xp: int, gold: int, chests: int, god: bool, units: Array 
 	var count := clampi(chests, 0, 64)
 	for k in count:
 		var boss: bool = god and k == count - 1
-		var setup := {"level": clampi(_setup.monster_level, 1, 30),
-				"monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + k * 31}
+		# A camp's chest, a field boss's and the god's roll at their region's loot depths; the gear's tier follows
+		# the outing's monsters (ChestConfig).
+		var unit := str(units[k]) if k < units.size() else "-"
+		var field_boss: bool = not boss and unit != "-" and unit != ""
+		var region_of := int(_setup.level)
+		var region: WorldRegion = WorldRun.ALL[region_of] if region_of >= 0 and region_of < WorldRun.ALL.size() else WorldRun.ALL[0]
+		var setup := {"level": region.god_chest_depth if boss else (region.boss_chest_depth if field_boss else region.chest_depth),
+				"gear_level": clampi(_setup.monster_level, 1, 30), "monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + k * 31}
 		if boss:
 			# The god's own unique, when it has one (the setup's `level` is the region's number).
 			var region_no := int(_setup.level)
 			if region_no >= 0 and region_no < WorldRun.ALL.size() and WorldRun.ALL[region_no].god != null:
 				setup["boss_id"] = WorldRun.ALL[region_no].god.unit
 		# A field boss's chest rolls that boss's unique, at the same chance as a solo outing's.
-		var unit := str(units[k]) if k < units.size() else "-"
-		if not boss and unit != "-" and unit != "":
+		if field_boss:
 			setup["boss_kills"] = [unit]
 			setup["survivors"] = false
 		var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, setup, boss, 0)

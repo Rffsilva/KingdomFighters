@@ -1,5 +1,7 @@
 class_name WorldLoot
 extends RefCounted
+## `level` is the monsters' level everywhere here: it sets the gear's tier and the gold; the region's chest depths
+## set the rarity and jewel odds (ChestConfig).
 ## What a camp's chest holds in the Open World (docs/design/goblin-lands.md, section 6): a share of a dungeon chest,
 ## so a camp is worth a short fight, not a floor. Gear from the same roller (a Fighter's camp two pieces), a
 ## jewel rolled from the dungeon's weights with Upgrade and Shuffle at double weight, and a share of the gold.
@@ -8,18 +10,19 @@ extends RefCounted
 
 static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
 		seed_value: int, camp: int, fighter_camp: bool, stats: FighterStats = null, boss_camp := false, boss_id: StringName = &"", unique_misses := 0) -> ChestLoot:
-	var rolled := ChestRoller.roll(config, pool, level, 0, archetype, seed_value, camp, false, stats)
+	var depth := region.boss_chest_depth if boss_camp else region.chest_depth
+	var rolled := ChestRoller.roll(config, pool, depth, level, 0, archetype, seed_value, camp, false, stats)
 	var loot := ChestLoot.new()
 	var pieces := region.boss_chest_gear if boss_camp else (region.fighter_chest_gear if fighter_camp else region.chest_gear)
 	for i in mini(pieces, rolled.gear.size()):
 		loot.gear.append(rolled.gear[i])
-	var weights := ChestConfig.as_weights(config.jewel_row(level))
+	var weights := ChestConfig.as_weights(config.jewel_row(depth))
 	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
 		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100
 	var rng := DungeonRng.new(seed_value * 53 + camp * 7919 + 11)
 	for i in (region.boss_chest_jewels if boss_camp else region.chest_jewels):
 		loot.jewels[rng.pick_weighted(weights)] += 1
-	loot.gold = rolled.gold * (region.boss_gold_percent if boss_camp else region.chest_gold_percent) / 100
+	loot.gold = config.gold_for(level, config.max_depth(), 0) * (region.boss_gold_percent if boss_camp else region.chest_gold_percent) / 100
 	# A field boss that has a unique rolls it (the Armory counts the kills without it, like a dungeon boss's).
 	if boss_camp and boss_id != &"":
 		ChestRoller._roll_unique(loot, config, boss_id, unique_misses, seed_value, camp, stats)
@@ -32,8 +35,8 @@ static func camp_chest(region: WorldRegion, config: ChestConfig, pool: GearPool,
 static func god_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, level: int, archetype: StringName,
 		seed_value: int, stats: FighterStats = null, unique_misses := 0) -> ChestLoot:
 	var boss_id: StringName = region.god.unit if region.god != null else &""
-	var loot := ChestRoller.roll(config, pool, level, 0, archetype, seed_value, 0, true, stats, 0, boss_id, unique_misses)
-	var weights := ChestConfig.as_weights(config.jewel_row(level))
+	var loot := ChestRoller.roll(config, pool, region.god_chest_depth, level, 0, archetype, seed_value, 0, true, stats, 0, boss_id, unique_misses)
+	var weights := ChestConfig.as_weights(config.jewel_row(region.god_chest_depth))
 	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
 		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100
 	var rng := DungeonRng.new(seed_value * 53 + 4099)
@@ -45,7 +48,7 @@ static func god_chest(region: WorldRegion, config: ChestConfig, pool: GearPool, 
 ## A bounty's reward: its gold and one jewel (Upgrade and Shuffle at double weight).
 static func bounty(region: WorldRegion, config: ChestConfig, level: int, gold: int, seed_value: int, index: int) -> ChestLoot:
 	var loot := ChestLoot.new()
-	var weights := ChestConfig.as_weights(config.jewel_row(level))
+	var weights := ChestConfig.as_weights(config.jewel_row(region.chest_depth))
 	for kind in [ChestLoot.Jewel.UPGRADE, ChestLoot.Jewel.SHUFFLE]:
 		weights[kind] = int(weights.get(kind, 0)) * region.jewel_boost_percent / 100
 	var rng := DungeonRng.new(seed_value * 71 + index * 977 + 3)

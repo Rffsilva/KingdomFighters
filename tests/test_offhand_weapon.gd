@@ -189,7 +189,7 @@ func test_chest_rolls_give_one_handed_weapons_for_the_off_hand() -> void:
 	var chest := load("res://scripts/game/gear_chest.gd")
 	var dual := 0
 	for s in 300:
-		var loot := ChestRoller.roll(config, pool, 4, ChestConfig.Difficulty.EASY, &"assassin", s, 0)
+		var loot := ChestRoller.roll(config, pool, 4, 30, ChestConfig.Difficulty.EASY, &"assassin", s, 0)
 		for piece in loot.gear:
 			var w := piece.item as WeaponData
 			if w and w.can_off_hand():

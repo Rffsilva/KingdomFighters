@@ -549,7 +549,7 @@ func finish(result: String) -> void:
 	var loot: ChestLoot = null
 	var result_of := {}
 	if run.tick >= RUN_CONFIG.chest_after_ticks or result == "won":
-		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.top_level, 1, character.archetype, _seed, 0,
+		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, 1, character.archetype, _seed, 0,
 			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true)
 		result_of = account.receive(loot, CHEST_CONFIG)
 		chest_xp = XpRules.chest_xp(XP_CONFIG, run.top_level, run.top_level, character.level, 1) * RUN_CONFIG.xp_percent / 100

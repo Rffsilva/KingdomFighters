@@ -7,6 +7,7 @@ extends SceneTree
 ## Used by the `gameplay-review` skill. Solo, Easy.
 
 const XP: XpConfig = preload("res://data/xp_config.tres")
+const CHESTS: ChestConfig = preload("res://data/loot/chest_config.tres")
 const SURVIVORS: SurvivorConfig = preload("res://data/survivors/survivor_config.tres")
 const THEMES: Array[String] = ["crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost"]
 const MAX_LEVEL := 30
@@ -23,6 +24,7 @@ func _init() -> void:
 	_floor_table(seeds)
 	_lands(seeds)
 	_survivors()
+	_loot()
 	quit(0)
 
 
@@ -155,3 +157,35 @@ func _survivors() -> void:
 		var chest: int = XpRules.chest_xp(XP, level, level, level, 1) * SURVIVORS.xp_percent / 100
 		row += "level %d: %d%%   " % [level, chest * 100 / _need(level)]
 	print(row)
+
+
+## What a chest holds by where it was won: the gear's tier follows the monsters' level in every mode, the depth
+## (a dungeon's floor, a land's camp, boss or god, how far a Survivor run went) sets the rarity and the gold's share.
+func _loot() -> void:
+	print("")
+	print("== A chest's gear tiers (percent, tier 1 to 4) and gold on Easy, monsters at the band's first and last level ==")
+	print("place                     monsters   tiers            gold")
+	for i in THEMES.size():
+		var theme := _theme(THEMES[i])
+		for f in range(1, theme.floor_count() + 1):
+			_loot_row("%s floor %d" % [THEMES[i], f], i * 5 + 1, i * 5 + 5, theme.level_of_floor(f), 100)
+	for region in WorldRun.zones_by_level():
+		_loot_row("%s camp" % region.id, region.levels.x, region.levels.y, CHESTS.max_depth(), region.chest_gold_percent)
+		_loot_row("%s field boss" % region.id, region.levels.x, region.levels.y, CHESTS.max_depth(), region.boss_gold_percent)
+	for bosses in [1, 3]:
+		for level in [5, 30]:
+			var depth := SURVIVORS.chest_depth(bosses)
+			print("%-25s %8d   %-15s  %d" % ["Survive, %d bosses" % bosses, level, _tiers(level), CHESTS.gold_for(level, depth, 1)])
+
+
+func _tiers(level: int) -> String:
+	var row := CHESTS.tier_row(level)
+	var sum := 0
+	for w in row:
+		sum += w
+	return "/".join(row.map(func(w): return str(w * 100 / maxi(sum, 1))))
+
+
+func _loot_row(place: String, low: int, high: int, depth: int, share: int) -> void:
+	print("%-25s %3d to %2d   %-15s  %d to %d" % [place, low, high, _tiers(low),
+		CHESTS.gold_for(low, depth, 0) * share / 100, CHESTS.gold_for(high, depth, 0) * share / 100])

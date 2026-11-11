@@ -18,6 +18,7 @@ func _init() -> void:
 	_test_baseline_numbers()
 	_test_roll_counts_by_difficulty()
 	_test_gold_lump()
+	_test_monsters_set_the_tier_and_depth_the_rarity()
 	_test_rolls_are_deterministic()
 	_test_slot_and_seed_change_the_roll()
 	_test_tier_follows_the_dungeon_level()
@@ -50,8 +51,12 @@ func _check(ok: bool, what: String) -> void:
 		_failures.append(what)
 
 
+## The monsters' level each depth is rolled with here: a band whose tier odds are close to what the depth once had.
+const MONSTERS: Array[int] = [1, 8, 13, 30]
+
+
 func _roll(level: int, difficulty := EASY, seed_value := 1, slot := 0, boss := false, archetype := &"barbarian") -> ChestLoot:
-	return ChestRoller.roll(CONFIG, POOL, level, difficulty, archetype, seed_value, slot, boss)
+	return ChestRoller.roll(CONFIG, POOL, level, MONSTERS[clampi(level, 1, 4) - 1], difficulty, archetype, seed_value, slot, boss)
 
 
 func _same(a: Array, b: Array) -> bool:
@@ -80,8 +85,11 @@ func _two_archetype_pool() -> GearPool:
 func _test_baseline_numbers() -> void:
 	_check(CONFIG.gear_rolls == 3 and CONFIG.jewel_rolls == 2 , "3 gear, 2 jewel")
 	_check(_same(CONFIG.tier_row(1), [75, 25, 0, 0]), "level 1 tier odds")
-	_check(_same(CONFIG.tier_row(4), [0, 15, 50, 35]), "level 4 tier odds")
-	_check(_same(CONFIG.tier_row(9), CONFIG.tier_row(4)), "a deeper level uses the last row")
+	_check(_same(CONFIG.tier_row(5), [75, 25, 0, 0]), "monsters of level 1 to 5 share a band")
+	_check(_same(CONFIG.tier_row(6), [30, 55, 15, 0]), "level 6 opens the second band")
+	_check(_same(CONFIG.tier_row(30), [0, 0, 35, 65]), "level 26 to 30 tier odds")
+	_check(_same(CONFIG.tier_row(45), CONFIG.tier_row(30)), "monsters past the table use the last row")
+	_check(CONFIG.tier_weights.size() == ChestConfig.TIERS * 6 and CONFIG.max_depth() == 4, "six bands of tiers, four depths")
 	var unlimited: ChestConfig = load("res://data/loot/chest_config.tres")
 	_check(unlimited.armory_capacity == 0, "the Armory has no limit")
 	var endless := AccountChest.new()
@@ -108,10 +116,13 @@ func _test_roll_counts_by_difficulty() -> void:
 
 
 func _test_gold_lump() -> void:
-	_check(_roll(1).gold == 100, "level 1 lump is 100")
-	_check(_roll(3).gold == 300, "level 3 lump is 300")
-	_check(_roll(2, MEDIUM).gold == 300, "Medium gold x1.5")
-	_check(_roll(4, HARDCORE).gold == 800, "Hardcore gold x2")
+	# 100 a monster level, times the depth's share (25, 50, 75, 100 percent), times the difficulty.
+	_check(CONFIG.gold_for(30, 4, EASY) == 3000 and CONFIG.gold_for(30, 2, EASY) == 1500, "the depth sets the lump's share")
+	_check(CONFIG.gold_for(10, 4, EASY) == 1000 and CONFIG.gold_for(1, 4, EASY) == 100, "the monsters' level sets its size")
+	_check(_roll(1).gold == 25, "depth 1 among level 1 monsters: 25")
+	_check(_roll(3).gold == 975, "depth 3 among level 13 monsters: 975")
+	_check(_roll(2, MEDIUM).gold == 600, "Medium gold x1.5")
+	_check(_roll(4, HARDCORE).gold == 6000, "Hardcore gold x2")
 
 
 func _test_rolls_are_deterministic() -> void:
@@ -154,6 +165,24 @@ func _test_tier_follows_the_dungeon_level() -> void:
 			_check(g.tier() >= 2, "level 4 never drops tier 1")
 
 
+## One loot level for every mode (2026-11-11): the monsters' level alone sets the tier, the depth alone the rarity.
+func _test_monsters_set_the_tier_and_depth_the_rarity() -> void:
+	for seed_value in 200:
+		for depth in [1, 4]:
+			for g in ChestRoller.roll(CONFIG, POOL, depth, 3, EASY, &"barbarian", seed_value, 0).gear:
+				_check(g.tier() <= 2, "level 3 monsters never drop tier 3 or 4, at any depth (depth %d)" % depth)
+			for g in ChestRoller.roll(CONFIG, POOL, depth, 28, EASY, &"barbarian", seed_value, 0).gear:
+				_check(g.tier() >= 3, "level 28 monsters drop only tier 3 and 4, at any depth (depth %d)" % depth)
+	var rare := [0, 0]
+	var total := [0, 0]
+	for seed_value in SAMPLES:
+		for k in 2:
+			for g in ChestRoller.roll(CONFIG, POOL, 4, [3, 28][k], EASY, &"barbarian", seed_value, 0).gear:
+				total[k] += 1
+				rare[k] += 1 if g.rarity == 2 else 0
+	_check(absi(rare[0] * 100 / total[0] - rare[1] * 100 / total[1]) <= 4, "the monsters' level leaves the rarity alone")
+
+
 func _tier_share(level: int, tier: int) -> int:
 	var hits := 0
 	var total := 0
@@ -165,7 +194,7 @@ func _tier_share(level: int, tier: int) -> int:
 
 
 func _test_tier_odds_match_the_table() -> void:
-	for pair in [[1, 1, 75], [2, 2, 45], [3, 3, 45], [4, 4, 35]]:
+	for pair in [[1, 1, 75], [2, 2, 55], [3, 3, 45], [4, 4, 65]]:
 		var share := _tier_share(pair[0], pair[1])
 		_check(absi(share - pair[2]) <= 4, "level %d tier %d near %d%% (got %d)" % [pair[0], pair[1], pair[2], share])
 
@@ -215,7 +244,7 @@ func _test_own_archetype_piece_is_guaranteed() -> void:
 	var own_shares := 0
 	var total := 0
 	for seed_value in SAMPLES:
-		var loot := ChestRoller.roll(CONFIG, pool, 2, EASY, &"wizard", seed_value, 0)
+		var loot := ChestRoller.roll(CONFIG, pool, 2, 8, EASY, &"wizard", seed_value, 0)
 		var own := 0
 		for g in loot.gear:
 			total += 1
@@ -246,7 +275,7 @@ func _usable_shares(stats: FighterStats, config: ChestConfig) -> Dictionary:
 	var now := 0
 	var total := 0
 	for seed_value in SAMPLES:
-		var loot := ChestRoller.roll(config, POOL, 3, EASY, &"barbarian", seed_value, 0, false, stats)
+		var loot := ChestRoller.roll(config, POOL, 3, 13, EASY, &"barbarian", seed_value, 0, false, stats)
 		for piece in loot.gear:
 			total += 1
 			if ChestRoller.missing_points(piece.item, stats) == 0:
@@ -272,10 +301,10 @@ func _test_usable_gear_is_likelier() -> void:
 
 
 func _test_usable_bias_is_deterministic_and_optional() -> void:
-	var a := ChestRoller.roll(CONFIG, POOL, 3, EASY, &"barbarian", 9, 1, false, _fresh(30))
-	var b := ChestRoller.roll(CONFIG, POOL, 3, EASY, &"barbarian", 9, 1, false, _fresh(30))
+	var a := ChestRoller.roll(CONFIG, POOL, 3, 13, EASY, &"barbarian", 9, 1, false, _fresh(30))
+	var b := ChestRoller.roll(CONFIG, POOL, 3, 13, EASY, &"barbarian", 9, 1, false, _fresh(30))
 	_check(_same(a.gear.map(func(g): return g.item.id), b.gear.map(func(g): return g.item.id)), "same seed and stats, same chest")
-	var c := ChestRoller.roll(CONFIG, POOL, 3, EASY, &"barbarian", 9, 1)
+	var c := ChestRoller.roll(CONFIG, POOL, 3, 13, EASY, &"barbarian", 9, 1)
 	_check(c.gear.size() == a.gear.size(), "no stats still rolls the same number of pieces")
 
 
@@ -315,13 +344,13 @@ func _test_missing_tier_falls_back_to_the_nearest() -> void:
 	var pool := GearPool.new()
 	pool.entries.append(e)
 	for seed_value in 100:
-		for g in ChestRoller.roll(CONFIG, pool, 4, EASY, &"barbarian", seed_value, 0).gear:
+		for g in ChestRoller.roll(CONFIG, pool, 4, 30, EASY, &"barbarian", seed_value, 0).gear:
 			_check(g.tier() == 2, "a level 4 chest with only tiers 1 and 2 gives the nearest, tier 2")
 
 
 func _test_empty_pool_drops_no_gear() -> void:
-	var loot := ChestRoller.roll(CONFIG, GearPool.new(), 3, EASY, &"barbarian", 1, 0)
-	_check(loot.gear.is_empty() and _sum(loot.jewels) == 2 and loot.gold == 300, "no pool, no gear; the rest still drops")
+	var loot := ChestRoller.roll(CONFIG, GearPool.new(), 3, 13, EASY, &"barbarian", 1, 0)
+	_check(loot.gear.is_empty() and _sum(loot.jewels) == 2 and loot.gold == 975, "no pool, no gear; the rest still drops")
 
 
 func _test_account_chest_stores_and_stacks() -> void:
@@ -330,9 +359,9 @@ func _test_account_chest_stores_and_stacks() -> void:
 	var result := chest.receive(loot, CONFIG)
 	_check(chest.pieces.size() == 3 and result["stored"].size() == 3 and result["sold"].is_empty(), "3 pieces stored")
 	_check(_same(chest.jewels, loot.jewels), "jewels go in the pouch")
-	_check(chest.gold == 300 and result["gold"] == 300, "the lump is the wallet's")
+	_check(chest.gold == 975 and result["gold"] == 975, "the lump is the wallet's")
 	chest.receive(loot, CONFIG)
-	_check(chest.jewels[0] == loot.jewels[0] * 2 and chest.gold == 600, "jewels and gold stack")
+	_check(chest.jewels[0] == loot.jewels[0] * 2 and chest.gold == 1950, "jewels and gold stack")
 
 
 func _test_overflow_becomes_gold() -> void:

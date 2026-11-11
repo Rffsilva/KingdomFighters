@@ -372,7 +372,7 @@ func _pay_locally(result: String, xp: int, gold: int, chest: bool, chest_xp: int
 	var loot: ChestLoot = null
 	var result_of := {}
 	if chest:
-		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.top_level, 1, character.archetype, online.seed_value, me,
+		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, 1, character.archetype, online.seed_value, me,
 			result == "won", character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills, account.unique_misses, true)
 		result_of = account.receive(loot, CHEST_CONFIG)
 	account.gold += gold
@@ -397,7 +397,7 @@ func _on_server_said(text: String) -> void:
 	var answer: Variant = JSON.parse_string(text.substr(6))
 	if not answer is Dictionary or answer.is_empty():
 		return
-	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, run.top_level, 1, character.archetype,
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, RUN_CONFIG.chest_depth(run.boss_kills.size()), run.top_level, 1, character.archetype,
 			online.seed_value + SurvivorGame.WON_ROUNDS * (1 if bool(answer.boss) else 0), me,
 			bool(answer.boss), character.fighter_stats(), run.bosses_killed, &"", 0, run.boss_kills,
 			answer.get("misses_by", {}), true)
