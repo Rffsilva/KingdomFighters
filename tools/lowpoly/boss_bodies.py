@@ -2,7 +2,7 @@
 the troll bosses of the Deepmoss got theirs in troll_boss_bodies.py). Each one is its race's body and arm with the marks of
 that boss on them, in the same sizes and places so every armor piece and weapon still fits; the files go in
 art/human/<unit id>/ (body_<dir>, arm, legs_<dir>_<frame>) and the painter draws a unit's folder when it exists.
-Legs are the race's. Read together with the boss's armor: the armor covers most of the torso, so what shows is the
+Legs are the race's (Gor'Thak's are his own). Read together with the boss's armor: the armor covers most of the torso, so what shows is the
 silhouette (a hump, a tail, a rack of spikes, a vat) and the arms.
 
   goblins     bomb_king (a vat of bombs, a fuse), fenwick (springs and a wrench), gutrot (a gold chain, rolls of fat),
@@ -10,7 +10,8 @@ silhouette (a hump, a tail, a rack of spikes, a vat) and the arms.
               warlord (nails driven in), skrabba (midden heap with coins and a porcelain shoulder)
   orcs        warchief (bull neck, tattered banner scars), bonecaller (a rack of skulls), brakka (one eye, a banner
               spike on the back), gorrek and twin (split in two colors, mirrored), hakka (chain scars, fangs),
-              siegebreaker (an iron jaw frame and ram bolts), urzha (drum straps and feathers), gorthak (a furnace mouth)
+              siegebreaker (an iron jaw frame and ram bolts), urzha (drum straps and feathers),
+              gorthak (not an orc: a black maned beast on hooves, the Red Maw down its chest; legs of its own)
   demons      ashwitch (ash and violet fire, antlers of smoke), axel (a half-forged plate welded on), brimstone (a
               floating gown of lava), cinderwick (a thin frame with a quill and ledger), forgelord (cracked black plate),
               magistrate (a grey judge's collar and wig of fire), pitwarden (chains riveted in), zulvahar (black glass)
@@ -22,6 +23,7 @@ silhouette (a hump, a tail, a rack of spikes, a vat) and the arms.
 import math
 
 import armor  # noqa: F401  (loads the armor modules in their order)
+import orc_boss_armor as OBA
 import human as H
 import race_bodies as R
 import skeleton as S
@@ -443,23 +445,18 @@ def _urzha_arm():
 
 
 def _gorthak_body():
-    m = R.orc_body()
-    m += box((0, 9.0, 40.0), (10.0, 2.4, 12.0), IRON_DARK)
-    m += glowing(box((0, 10.4, 40.0), (7.0, 0.8, 8.0), "#ff5a1e"))
-    for dx in (-3.0, 0.0, 3.0):
-        m += cone((dx, 10.8, 44.5), (dx, 11.4, 41.0), 0.9, 3, FANG)
-        m += cone((dx, 10.8, 35.5), (dx, 11.4, 39.0), 0.9, 3, FANG)
-    for side in (-1, 1):
-        m += glowing(tube([(side * 12.0, 1.0, 52.0), (side * 11.0, 3.0, 44.0), (side * 9.0, 4.0, 36.0)], [0.7] * 3, 3, "#ff5a1e"))
-        m += _spikes(Mesh(), [(side * 14.0, 0.0, 53.0), (side * 11.0, 0.0, 55.0)], 7.0, 2.0, IRON, out=(side * 0.4, 0, 1.0))
-    return m
+    """Gor'Thak is not an orc: a black beast's trunk with the Red Maw down its chest (shapes in orc_boss_armor.py,
+    where his armor is fitted to them)."""
+    return OBA.gorthak_body()
 
 
 def _gorthak_arm():
-    m = R.orc_arm()
-    m += glowing(tube([(4.8, 1.0, -3.0), (5.2, 1.4, -10.0), (4.8, 1.0, -16.0)], [0.6] * 3, 3, "#ff5a1e"))
-    m += box((0, 0.4, -6.0), (7.4, 6.0, 4.0), IRON_DARK)
-    return m
+    return OBA.gorthak_arm()
+
+
+def _gorthak_legs(frame):
+    """A bull's hind legs on cloven hooves shod in orc iron, in place of the orc's legs."""
+    return OBA.gorthak_legs(frame)
 
 
 # =====================================================================
@@ -968,7 +965,7 @@ VARIANTS = {
     "orc_hakka": (_hakka_body, _hakka_arm, R.orc_legs),
     "orc_siegebreaker": (_siegebreaker_body, _siegebreaker_arm, R.orc_legs),
     "orc_urzha": (_urzha_body, _urzha_arm, R.orc_legs),
-    "orc_gorthak": (_gorthak_body, _gorthak_arm, R.orc_legs),
+    "orc_gorthak": (_gorthak_body, _gorthak_arm, _gorthak_legs),
     "demon_ashwitch": (_ashwitch_body, _ashwitch_arm, R.demon_legs),
     "demon_axel": (_axel_body, _axel_arm, R.demon_legs),
     "demon_brimstone": (_brimstone_body, _brimstone_arm, R.demon_legs),

@@ -57,6 +57,13 @@ Before writing a new rule, see whether a boss can switch one of these on from it
 - A rain with a burst (`rain_count` and `burst_radius`, speed 0) is drawn by `ArenaView._draw_rain_drop` (a filling ring, fire or rock falling onto it), not as a bomb.
 - Removing a move: delete its `.tres`, its `look()` line, and its lines in `art/human/rig.tres`, `art/style/effects.tres` and `tools/gen_boss_motions.py` `MAP` (the generators only add).
 
+## A god as a whole body of its own (Gor'Thak, the Horned Maw, 2026-11-11)
+
+- A god can be a whole body of its own: body, arm and legs in `boss_bodies.py` plus the four pieces (helm, harness, gauntlets, greaves) in `orc_boss_armor.py`. The helm must cover the race head (about 17 x 15.6 x 17.6) and the `_skin` layers are dropped. Give the god's race pieces forged in copy of it (cruder, bolted on) so the race reads as imitating the god.
+- Offer whole-body entity sketches, not back items (Ricardo: "why are we focusing so much on the back items").
+- Motion shots: `art_shots.gd -- bosses ... press=hit1..hit3 ticks=<n>` and `walk=<ticks>`.
+- Rig limits: shoulder and hip heights are fixed, the head canvas ends 8 px under the neck, and `test_boss_models` caps height at 1.2.
+
 ## Its build (2026-11-10)
 
 Every boss and god has an entry in `data/boss_builds.json` (width, height, hunch in px, and a `stance` named in the same file's `stances`: brute, caster, regal, prowl, guard, looming), read by `CharacterPainter.boss_build` and `boss_stance`: wide, squat, tall or thin, so bosses differ in outline and not only in hat and color. `tests/test_boss_models.gd` fails for a boss without one or without a stance, or when two bosses of a race share a width and height. View only: hitboxes do not change.

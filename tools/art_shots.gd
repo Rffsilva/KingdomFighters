@@ -40,7 +40,8 @@ extends SceneTree
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes). races=human,goblin,skeleton
 ##     picks the races; bare=1 leaves the soldier gear off; facing=0..7.
-##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (step=<px>, facing=0..7).
+##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (step=<px>, facing=0..7;
+##     press=hit3 ticks=<n> for a pose of a move, walk=<ticks> for a walk frame).
 ##   fighters: the named race Fighters in a row, level=<n> (default 30), facing=0..7,
 ##     races=goblin,skeleton,... (default all).
 
@@ -206,6 +207,17 @@ func _weapon_action(id: String) -> ActionData:
 			return load(path)
 	push_error("no weapon move " + id)
 	return null
+
+## Idles, then walks the fighter toward `facing` for `ticks` ticks (a walk frame of a contact sheet).
+func _walk(sim: CombatSim, facing: int, ticks: int) -> void:
+	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin)
+	for t in WARMUP + ticks:
+		var input := SimInput.new()
+		if t >= WARMUP:
+			input.move_dir = facing
+		var inputs: Array[SimInput] = [input]
+		sim.step(inputs)
+		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
 
 
 func _sheet() -> void:
@@ -594,7 +606,8 @@ func _fighters() -> void:
 
 
 ## A contact sheet of the bosses named in ids=<unit id>,<unit id>... in their own gear and bodies: cols=<n> a row
-## (default 8), cell=<w>,<h> (default 190,250), facing=0..7 (default 2, facing the camera), zoom=<f>, bare=1 (no armor: the bodies alone). The race is
+## (default 8), cell=<w>,<h> (default 190,250), facing=0..7 (default 2, facing the camera), zoom=<f>, bare=1 (no armor: the bodies alone),
+## press=<button> ticks=<n> (a move: hit1..hit3 enter the weapon's chain directly), walk=<ticks> (walking toward `facing`). The race is
 ## the unit id's first word.
 func _bosses() -> void:
 	var cell: PackedStringArray = args.get("cell", "190,250").split(",")
@@ -618,7 +631,10 @@ func _bosses() -> void:
 				o.set(slot, piece)
 		var sim := CombatSim.new(CONFIG, 1)
 		sim.add_fighter(o, Vector2i(0, 0), int(args.get("facing", "2")))
-		_press(sim, "", -1)
+		if args.has("walk"):
+			_walk(sim, int(args.get("facing", "2")), int(args["walk"]))
+		else:
+			_press(sim, args.get("press", ""), int(args.get("ticks", "-1")))
 		_cells.append({"sim": sim, "col": i % cols, "row": i / cols, "label": u.display_name})
 	_show(mini(cols, ids.size()), (ids.size() + cols - 1) / cols)
 
