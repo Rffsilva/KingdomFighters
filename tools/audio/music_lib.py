@@ -17,6 +17,14 @@ goblins' wheel fiddle, the skeletons' grave glass, the orcs' horse-head
 fiddle, the trolls' stone voice, the demons' ash reed, the dragonkin's long
 zither), and the land's hall has its own air (HALLS).
 
+Since 2026-11-11 one tune runs through the game (FAMILY_CALL, FAMILY_ANSWER,
+the title's own): the lands play only its call, bent on their instrument
+(BEND, weave()); the whole tune is the courtyard's, the lullaby's and a
+fallen god's; a god's theme (GOD_THEME) lies in four pieces under its field
+bosses. The stings, camp tunes and lullaby (audio/theme/) and the keys the
+Perfect parry is tuned to (score(), read from the table below) are rendered
+by gen_audio.py --theme.
+
   title          D aeolian, 60 bpm. The Kingdom's theme on a low horn, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
   battle         E phrygian_dom, 132 bpm. Low string ostinato, taiko, low horn, choir (Dread).
@@ -413,7 +421,9 @@ class Channel:
     """One part. `pan` -1..1, `send` how much goes to the reverb, `chorus`
     widens it, `echo` is (delay seconds, feedback) for a ping-pong delay."""
 
-    def __init__(self, events, inst, gain=1.0, pan=0.0, send=0.2, chorus=False, echo=None):
+    def __init__(self, events, inst, gain=1.0, pan=0.0, send=0.2, chorus=False, echo=None, extra=False):
+        ## A part laid over a finished track (weave): the fight layer and the stems do not read it.
+        self.extra = extra
         self.events = events
         self.inst = inst
         self.gain = gain
@@ -587,6 +597,11 @@ def _rep(pattern, times):
 # horn, cellos, a dark choir, a drone, a tolling bell, distant taiko.
 # =======================================================================
 
+## The family's theme (see "One family theme" below): the call and its answer, in scale degrees.
+FAMILY_CALL = ["1:6 5,:2 1:4 3:4", "6:8 5:4 4:4"]
+FAMILY_ANSWER = ["3:4 4:4 5:4 3:4", "2:4 1:12"]
+
+
 def courtyard_track():
     """The castle in a dangerous world (2026-11-07, "Dread"): E phrygian, 60
     bpm, 40 bars (2:40). A held drone and a dark "oh" choir; a low horn
@@ -594,13 +609,13 @@ def courtyard_track():
     distant taiko come and go. A home that is not safe.
       A  1-8   choir, drone, the horn's question
       B  9-16  the horn's answer, low tremolo strings, taiko far off
-      C 17-24  cellos alone over a tolling bell (the quiet middle)
+      C 17-24  cellos alone over a tolling bell (the quiet middle): the family's tune, whole
       A' 25-32 horn and cellos together, the drums closer
       D 33-40  thinning back to the drone, so the loop comes round softly"""
     T, M = "E3", "phrygian"
     chords = (["Em", "F", "Em", "Em", "Dm", "F", "Em", "Em"]
               + ["Am", "F", "Em", "F", "Dm", "C", "F", "Em"]
-              + ["Em", "Em", "F", "F", "Am", "Am", "F", "Em"]
+              + ["Em", "Em", "F", "Em", "Am", "Am", "F", "Em"]
               + ["Em", "F", "Em", "Em", "Dm", "F", "Em", "Em"]
               + ["Am", "F", "Em", "F", "Em", "F", "Em", "Em"])
     q = ["1:8 -:8", "b2:6 1:2 -:8", "b3:4 b2:4 1:8", "-:16",
@@ -610,7 +625,10 @@ def courtyard_track():
     cello_mid = ["1,:8 b2,:8", "b3,:12 b2,:4", "b2,:8 1,:8", "1,:16",
                  "4,:8 b3,:4 b2,:4", "4,:8 5,:8", "b2,:8 b3,:4 b2,:4", "1,:16"]
     horn = dmel(q + a, T, M) + at_bar(dmel(q, T, M, 0.9), 24) + at_bar(dmel(a[:4] + ["b2:16", "1:16", "-:16", "-:16"], T, M, 0.8), 32)
-    cellos = (at_bar(dmel(cello_mid, "E3", M), 16) + at_bar(scale_events(dmel(a, "E2", M), 0.8), 24))
+    # Home is where the family's tune is heard whole (2026-11-11): the cellos' quiet middle opens on the
+    # call and its answer (FAMILY_CALL, FAMILY_ANSWER, below), then sinks into their old line.
+    cellos = (at_bar(dmel(FAMILY_CALL + FAMILY_ANSWER, "E3", M) + at_bar(dmel(cello_mid[4:], "E3", M), 4), 16)
+              + at_bar(scale_events(dmel(a, "E2", M), 0.8), 24))
     choir = only(pad(chords, 3, 0.45), 0, 16) + only(pad(chords, 3, 0.4), 24, 40)
     trem = only(pad(chords, 2, 0.5), 8, 16) + only(pad(chords, 2, 0.45), 24, 32)
     tolls = [e for e in hold_roots(chords, 2, 16, 0.7) if 16 <= e[0] // STEPS < 24 and (e[0] // STEPS) % 2 == 0]
@@ -2247,7 +2265,7 @@ def _bar_roots(track):
     S = track.steps
     notes = []
     for ch in track.channels:
-        if getattr(ch.inst, "__name__", "") in _NOT_ROOTS:
+        if getattr(ch.inst, "__name__", "") in _NOT_ROOTS or ch.extra:
             continue
         notes += [e for e in ch.events if isinstance(e[2], (int, float)) and e[2] > 20]
     roots, last = [], None
@@ -2274,6 +2292,8 @@ def _bar_energy(track):
     S = track.steps
     count = [0] * track.bars
     for ch in track.channels:
+        if ch.extra:
+            continue
         for e in ch.events:
             b = int(e[0]) // S
             if 0 <= b < track.bars:
@@ -2667,7 +2687,151 @@ def _signed(tracks):
     return {name: sign(t) for name, t in tracks.items()}
 
 
-TRACKS = _fights(_signed(_build()))
+# --- One family theme, the gods' themes in pieces, the stings (2026-11-11) -----
+# Ricardo: "How could I make this fire. Like super memorable." Six ideas, all
+# hung on one tune. The family's theme is the tune the title screen has sung
+# since the Dread rewrite (the most heard melody in the game): a CALL of seven
+# notes that ends hanging on the fourth, and an ANSWER that walks home to the
+# tonic. It is written in plain scale degrees, so every land's own mode bends
+# it (the goblins' and orcs' phrygian flattens nothing here but colors the
+# answer's second; the demons' phrygian dominant makes the third major; the
+# dragonkin's dorian raises the sixth), every land plays it in its own rhythm
+# (BEND) on its own instrument, and **no land ever plays the answer**: the
+# whole tune is heard only at home (title, courtyard, the Helper's lullaby)
+# and when a god falls (fall_god_<land>: the land's voice asks, the Kingdom's
+# strings answer).
+## The three tunes Ricardo is asked to pick from by ear (sound_audit.py family); the first is the one built.
+CANDIDATES = {
+    "1 the title's own tune": (FAMILY_CALL, FAMILY_ANSWER),
+    "2 the oath": (["1:4 5:6 4:2 3:4", "2:8 5,:8"], ["1:4 5:4 6:4 5:4", "3:4 2:4 1:8"]),
+    "3 the cradle": (["5:4 3:4 5:4 6:4", "5:6 3:2 2:8"], ["3:4 1:4 3:4 4:4", "3:4 2:4 1:8"]),
+}
+## How each land bends the call (its rhythm and reach; the notes are the call's).
+BEND = {
+    "goblin": ["1:3 5,:1 1:4 3:3 -:1 3:4", "6:6 5:2 4:2 -:2 4:4"],          # limping, snatched
+    "skeleton": ["1:12 5,:4", "1:8 3:8", "6:16", "5:8 4:8"],                # half speed, every note left to ring
+    "orc": ["1:4 1:2 5,:2 1:4 3:4", "6:6 6:2 5:4 4:4"],                     # a war call: struck twice
+    "troll": ["1:10 5,:6", "1:8 3:8", "6:12 5:4", "4:16"],                  # half speed, leaning on the long notes
+    "demon": ["1:4 2:1 1:1 5,:2 1:4 3:2 4:1 3:1", "6:6 7:1 6:1 5:4 4:4"],   # turned round each note
+    "dragonkin": ["1:6 5,:2 1':4 3':4", "6':8 5':4 4':4"],                  # it leaps the octave and stays up
+}
+## The octave each land's voice sings it in.
+LAND_OCTAVE = {"goblin": 3, "skeleton": 4, "orc": 3, "troll": 2, "demon": 3, "dragonkin": 3}
+## A land's area track (its key is the land's key for the stings and the camp tune).
+LAND_AREA = {"goblin": "scrapmoor", "skeleton": "graveyard", "orc": "warcamp", "troll": "troll_caverns",
+             "demon": "ember_forge", "dragonkin": "dragons_roost"}
+## Each god's theme in four pieces (its mode, four bars): the first phrase of its own music. A land's
+## four field bosses each carry one piece under their own theme, in the order of the outpost's braziers
+## (FIELD_BOSSES); a boss's fall plays the pieces won so far (omen_<land>_<k>), so the fourth brazier
+## plays the god's whole theme before the gate opens.
+GOD_THEME = {
+    "goblin": ("phrygian", ["1:4 b2:4 1:4 5,:4", "b6,:8 5,:8", "1:3 b2:1 b3:4 4:4 b3:4", "b2:8 1:8"]),
+    "skeleton": ("aeolian", ["1:8 b3:4 2:4", "1:4 b7,:4 1:8", "b3:6 4:2 5:8", "4:8 b3:8"]),
+    "orc": ("phrygian", ["1:6 1:2 b2:4 1:4", "b3:8 b2:4 1:4", "b7,:6 1:2 b2:4 b3:4", "1:16"]),
+    "troll": ("aeolian", ["1:8 b3:4 2:4", "b3:6 4:2 5:8", "b6:8 5:4 4:4", "b3:4 2:4 1:8"]),
+    "demon": ("phrygian", ["1:8 b2:8", "1:4 b7,:4 b6,:8", "b6,:4 b7,:4 1:4 b3:4", "b2:12 1:4"]),
+    "dragonkin": ("dorian", ["1:6 5:2 4:4 b3:4", "2:8 1:4 b7,:4", "1:6 b7,:2 5,:4 1:4", "5,:16"]),
+}
+FIELD_BOSSES = {
+    "goblin": ("boss_snaggle", "boss_fenwick", "boss_gutrot", "boss_mazka"),
+    "skeleton": ("boss_choir", "boss_knell", "boss_marrow", "boss_cartographer"),
+    "orc": ("boss_brakka", "boss_urzha", "boss_gorrek", "boss_hakka"),
+    "troll": ("boss_mossback", "boss_boulderchin", "boss_greasetooth", "boss_stalagmaw"),
+    "demon": ("ember_cinderwick", "ember_brimstone", "ember_magistrate", "ember_axel"),
+    "dragonkin": ("boss_skaldrake", "boss_emberquill", "boss_ossuun", "boss_vael"),
+}
+
+
+def _keys():
+    """Every track's key, read from the table at the top of this file: name -> (tonic letter, mode)."""
+    import re
+    out = {}
+    for line in __doc__.splitlines():
+        m = re.match(r"^\s{2}(\w+)\s+([A-G][b#]?) (\w+)[,.]", line)
+        if m and m.group(3) in MODES:
+            out[m.group(1)] = (m.group(2), m.group(3))
+    return out
+
+
+KEYS = _keys()
+
+
+def _scaled(events, steps):
+    """Events written in bars of 16 steps, for a track whose bar has `steps` (a waltz, a 6/8)."""
+    if steps == STEPS:
+        return events
+    k = steps / float(STEPS)
+    return [(e[0] * k, e[1] * k, e[2], e[3]) for e in events]
+
+
+def family_call(land, tonic=None, mode=None, vel=0.9):
+    """The call as `land` bends it, in that land's key unless another is given."""
+    key = KEYS[LAND_AREA[land]]
+    return dmel(BEND[land], "%s%d" % (tonic or key[0], LAND_OCTAVE[land]), mode or key[1], vel)
+
+
+def _tonic_bars(track, length, quiet=None):
+    """Bars where a phrase of `length` bars can start: the bass stands on the track's tonic there, and
+    (with `quiet`) the bars are at most that busy (_bar_energy)."""
+    tonic = midi_freq(_midi(KEYS[track.name][0] + "2"))
+    roots, energy = _bar_roots(track), _bar_energy(track)
+    out = []
+    for b in range(track.bars - length + 1):
+        on_tonic = abs(np.log2(roots[b] / tonic) % 1.0) < 0.02 or abs(np.log2(roots[b] / tonic) % 1.0) > 0.98
+        if on_tonic and (quiet is None or max(energy[b:b + length]) <= quiet):
+            out.append(b)
+    return out
+
+
+## Where the call sounds in each area track (bars it starts on; found with _tonic_bars, then picked by
+## hand so it falls in the track's breaths and never under its own melody).
+WEAVE_BARS = {
+    "scrapmoor": [26, 30, 50], "crypt": [26, 30, 42], "graveyard": [4, 24], "warcamp": [4, 34, 38, 58],
+    "troll_caverns": [0, 20], "ember_forge": [4, 38, 66], "dragons_roost": [28, 62, 66],
+}
+## The call's level in a land's track, and a god's piece's under its boss.
+WEAVE_GAIN, PIECE_GAIN = 0.46, 0.30
+## A god's piece comes round about this often in a field boss's theme (bars).
+PIECE_EVERY = 8
+
+
+def weave(track):
+    """The family's call into a land's area track; a god's piece into each of its field bosses' themes."""
+    land = land_of(track.name)
+    if not land or track.name not in KEYS:
+        return track
+    tonic, mode = KEYS[track.name]
+    if track.name in WEAVE_BARS:
+        call = _scaled(dmel(BEND[land], "%s%d" % (tonic, LAND_OCTAVE[land]), mode, 0.9), track.steps)
+        events = []
+        for bar in WEAVE_BARS[track.name]:
+            events += _shift(call, bar * track.steps)
+        track.channels.append(Channel(events, SIGNATURE[land], WEAVE_GAIN, 0.1, 0.5, extra=True))
+    if track.name in FIELD_BOSSES[land]:
+        k = FIELD_BOSSES[land].index(track.name)
+        god_mode, bars = GOD_THEME[land]
+        piece = _scaled(dmel([bars[k]], tonic + "3", god_mode, 0.9), track.steps)
+        # About every eighth bar, on the nearest bar whose bass stands on the tonic (a theme that never
+        # does, the Hollow Choir's wandering keys, hears it once, at its start).
+        starts = _tonic_bars(track, 1)
+        picked = []
+        for target in range(starts[0] if starts else 0, track.bars, PIECE_EVERY):
+            near = [b for b in starts if target <= b < target + PIECE_EVERY // 2]
+            if near:
+                picked.append(near[0])
+        picked = picked or [0]
+        events = []
+        for bar in picked:
+            events += _shift(piece, bar * track.steps)
+        track.channels.append(Channel(events, s32.dark_choir, PIECE_GAIN, -0.15, 0.6, chorus=True, extra=True))
+    return track
+
+
+def _woven(tracks):
+    return {name: weave(t) for name, t in tracks.items()}
+
+
+TRACKS = _fights(_woven(_signed(_build())))
 
 
 ## Adaptive music (2026-11-10, pipeline review): an area's track plays calm, and its **fight stem**
@@ -2695,3 +2859,141 @@ def fight_stem(name):
 
 def stems():
     return {name + STEM_SUFFIX: fight_stem(name) for name in STEM_AREAS}
+
+
+# --- The stings and the tunes people play (2026-11-11) -----------------------
+# One-shots, not loops (audio/theme/*.ogg, gen_audio.py --theme). A boss's fall is
+# silence, one toll, then a tune (SoundPlayer.fall): the bar of silence and the
+# toll are baked into the file, so the game only has to cut the music and play it.
+#   fall_<land>       a dungeon or Survive boss: the land's voice plays the call, unanswered
+#   omen_<land>_<k>   a field boss, k braziers lit: the god's theme as far as it is won
+#   fall_god_<land>   a god: the land's voice asks, the Kingdom's strings answer (the whole tune)
+# And two loops played in the world, not in the score (SoundPlayer.tune):
+#   camp_<land>       a camp musician practising the call on the land's instrument
+#   lullaby           the Helper humming the whole tune
+STING_BPM = 80
+## Empty bars after a sting's last note, so its hall dies away before the file ends.
+STING_TAIL_BARS = 2
+
+
+def _land_key(land):
+    return KEYS[LAND_AREA[land]]
+
+
+def _sting(name, land, bars, channels, drums=None):
+    tonic, _ = _land_key(land)
+    toll = [(5, 27, midi_freq(_midi(tonic + "2")), 0.9)]
+    channels = [Channel(toll, s32.toll, 0.34, 0.0, 0.8)] + channels
+    return Track(name, STING_BPM, bars + STING_TAIL_BARS, channels, drum_bars(drums) if drums else None, 0.55,
+                 rt60=2.8, wet=0.42, drum_send=0.2, drum_low=0.2, damp=HALLS[land])
+
+
+def _under(land, bars, start=1):
+    """A bare fifth held by the dark choir under a sting's tune."""
+    tonic, mode = _land_key(land)
+    return at_bar(dmel(["1:16"] * bars, tonic + "2", mode, 0.5) + dmel(["5:16"] * bars, tonic + "2", mode, 0.4), start)
+
+
+def fall_sting(land):
+    call = family_call(land)
+    n = len(BEND[land])
+    return _sting("fall_" + land, land, 1 + n, [
+        Channel(at_bar(call, 1), SIGNATURE[land], 0.50, 0.05, 0.5),
+        Channel(_under(land, n), s32.dark_choir, 0.30, 0.0, 0.6, chorus=True),
+    ])
+
+
+def omen_sting(land, k):
+    tonic, _ = _land_key(land)
+    mode, bars = GOD_THEME[land]
+    tune = dmel(bars[:k], "%s%d" % (tonic, LAND_OCTAVE[land]), mode, 0.9)
+    channels = [
+        Channel(at_bar(tune, 1), SIGNATURE[land], 0.50, 0.05, 0.5),
+        Channel(_under(land, k), s32.dark_choir, 0.28, 0.0, 0.6, chorus=True),
+    ]
+    drums = None
+    if k == len(bars):
+        # The whole theme: the god is named. A low octave under it and one drum to a bar.
+        channels.append(Channel(at_bar(dmel(bars, tonic + "2", mode, 0.8), 1), s32.cello, 0.36, -0.2, 0.4))
+        drums = ["................"] + ["d..............."] * k + ["d.......d......."]
+    return _sting("omen_%s_%d" % (land, k), land, 1 + k, channels, drums)
+
+
+def god_fall_sting(land):
+    tonic, mode = _land_key(land)
+    call = family_call(land)
+    n = len(BEND[land])
+    answer = FAMILY_ANSWER + ["1:16"]
+    kingdom = at_bar(dmel(answer, tonic + "3", mode), 1 + n)
+    low = at_bar(dmel(answer, tonic + "2", mode, 0.85), 1 + n)
+    drums = ["................"] * (1 + n) + ["d...............", "d.......d...T...", "d..............."]
+    return _sting("fall_god_" + land, land, 1 + n + 3, [
+        Channel(at_bar(call, 1), SIGNATURE[land], 0.50, 0.1, 0.5),
+        Channel(kingdom, s32.marcato, 0.46, 0.05, 0.45),
+        Channel(low, s32.cello, 0.44, -0.25, 0.35),
+        Channel(_under(land, n + 3), s32.dark_choir, 0.34, 0.0, 0.6, chorus=True),
+        Channel([((1 + n + 2) * STEPS, 16, midi_freq(_midi(tonic + "2")), 0.8)], s32.toll, 0.30, 0.2, 0.8),
+    ], drums)
+
+
+def stings():
+    out = {}
+    for land in SIGNATURE:
+        out["fall_" + land] = fall_sting(land)
+        out["fall_god_" + land] = god_fall_sting(land)
+        for k in range(1, len(GOD_THEME[land][1]) + 1):
+            out["omen_%s_%d" % (land, k)] = omen_sting(land, k)
+    return out
+
+
+## The camp musician's loop: the call, a breath, the call again with a stumble at its end, a longer breath.
+CAMP_BPM = {"goblin": 96, "skeleton": 72, "orc": 92, "troll": 60, "demon": 80, "dragonkin": 84}
+
+
+def camp_tune(land):
+    tonic, mode = _land_key(land)
+    key = "%s%d" % (tonic, LAND_OCTAVE[land])
+    n = len(BEND[land])
+    second = dmel(BEND[land][:-1], key, mode, 0.8) + at_bar(dmel(["6:8 5:8" if n == 2 else "5:16"], key, mode, 0.7), n - 1)
+    events = dmel(BEND[land], key, mode, 0.9) + at_bar(second, n + 1)
+    return Track("camp_" + land, CAMP_BPM[land], 2 * n + 3, [Channel(events, SIGNATURE[land], 0.6, 0.0, 0.3)],
+                 rt60=1.2, wet=0.18, damp=HALLS[land])
+
+
+## The Helper's lullaby: the whole tune hummed, in the courtyard's key so it sits in its music.
+LULLABY_KEY = ("E3", "phrygian")
+LULLABY_BPM = 54
+
+
+def lullaby():
+    key, mode = LULLABY_KEY
+    events = dmel(FAMILY_CALL + FAMILY_ANSWER, key, mode, 0.85)
+    return Track("lullaby", LULLABY_BPM, 7, [Channel(events, s32.hum, 0.7, 0.0, 0.25)], rt60=1.0, wet=0.12)
+
+
+def tunes():
+    out = {"camp_" + land: camp_tune(land) for land in SIGNATURE}
+    out["lullaby"] = lullaby()
+    return out
+
+
+def render_once(track):
+    """A sting: rendered like a track (its empty last bars keep the loop fold silent), then cut where it has died away."""
+    out = render(track)
+    level = np.max(np.abs(out), axis=1)
+    loud = np.nonzero(level > 10 ** (-52 / 20.0) * np.max(level))[0]
+    end = min(len(out), int(loud[-1]) + int(0.25 * s.SR)) if len(loud) else len(out)
+    fade = int(0.2 * s.SR)
+    out = out[:end].copy()
+    out[-fade:] *= np.linspace(1.0, 0.0, fade)[:, None]
+    return out
+
+
+def score():
+    """What the game needs to know of the score (data/audio/score.json): each track's land and key (tonic
+    as a pitch class 0..11 from C, and its scale's semitones), for the tuned Perfect parry and the stings."""
+    tracks = {}
+    for name in TRACKS:
+        tonic, mode = KEYS[name]
+        tracks[name] = {"land": land_of(name), "tonic": _midi(tonic + "4") % 12, "scale": MODES[mode]}
+    return {"tracks": tracks, "lands": {land: LAND_AREA[land] for land in SIGNATURE}}

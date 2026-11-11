@@ -79,6 +79,9 @@ static var arrive_at := &""
 static var return_from := Vector2i.ZERO
 ## The names in `arrive_at` that the saved spot overrides (the NPC screens);
 ## a door or a gate keeps its own arrival.
+## The Helper's hum (SoundScore.LULLABY): how far it carries (pixels) and how loud it is beside the Helper.
+const LULLABY_PX := 460.0
+const LULLABY_GAIN := 0.8
 const RETURN_SPOT_AT: Array[StringName] = [&"", &"trainer", &"wardrobe", &"helper"]
 
 var sim: CombatSim
@@ -428,6 +431,8 @@ func _physics_process(_delta: float) -> void:
 	if _quest_ticks >= QUEST_CHECK_TICKS:
 		check_quests()
 	_emitters.play(Vector2(feet()), sim.tick)
+	# The Helper hums the family's tune, whole (the one place a voice sings it): heard only close by.
+	SoundPlayer.tune(SoundScore.LULLABY, LULLABY_GAIN * SoundScore.heard(Vector2(feet()).distance_to(Vector2(LAYOUT.helper.get_center())), LULLABY_PX))
 	view.show_hud = in_pen
 	trainer_button.visible = level_up_waiting() and not _menu_up() and not tour_active
 	var yard := LAYOUT.yard_at(feet())

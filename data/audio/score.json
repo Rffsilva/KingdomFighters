@@ -1,0 +1,974 @@
+{
+ "lands": {
+  "demon": "ember_forge",
+  "dragonkin": "dragons_roost",
+  "goblin": "scrapmoor",
+  "orc": "warcamp",
+  "skeleton": "graveyard",
+  "troll": "troll_caverns"
+ },
+ "tracks": {
+  "arena": {
+   "land": "",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "battle": {
+   "land": "",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "boss": {
+   "land": "",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "tonic": 0
+  },
+  "boss_aurelion": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_aurelion_1": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_aurelion_2": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_aurelion_3": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_aurelion_4": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_aurelion_5": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_boulderchin": {
+   "land": "troll",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "boss_brakka": {
+   "land": "orc",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "boss_cartographer": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    8,
+    10
+   ],
+   "tonic": 11
+  },
+  "boss_choir": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "boss_demon_ashwitch": {
+   "land": "demon",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "tonic": 0
+  },
+  "boss_demon_forgelord": {
+   "land": "demon",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "boss_demon_pitwarden": {
+   "land": "demon",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    8,
+    10
+   ],
+   "tonic": 7
+  },
+  "boss_dragonkin_ember": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "boss_dragonkin_frost": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_dragonkin_wyrm": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "tonic": 11
+  },
+  "boss_emberquill": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 0
+  },
+  "boss_fenwick": {
+   "land": "goblin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "tonic": 2
+  },
+  "boss_goblin_bomb_king": {
+   "land": "goblin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "tonic": 7
+  },
+  "boss_goblin_hexmaster": {
+   "land": "goblin",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 11
+  },
+  "boss_goblin_warlord": {
+   "land": "goblin",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 0
+  },
+  "boss_gorrek": {
+   "land": "orc",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_greasetooth": {
+   "land": "troll",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_gutrot": {
+   "land": "goblin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 5
+  },
+  "boss_hakka": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 11
+  },
+  "boss_knell": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 7
+  },
+  "boss_marrow": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "tonic": 9
+  },
+  "boss_mazka": {
+   "land": "goblin",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "boss_morwen": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 6
+  },
+  "boss_mossback": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_orc_bonecaller": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 6
+  },
+  "boss_orc_siegebreaker": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "boss_orc_warchief": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 9
+  },
+  "boss_ossuun": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "boss_skaldrake": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 7
+  },
+  "boss_skeleton_bone_king": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "boss_skeleton_grave_knight": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "boss_skeleton_lich": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    6,
+    8,
+    10
+   ],
+   "tonic": 1
+  },
+  "boss_skrabba": {
+   "land": "goblin",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "boss_snaggle": {
+   "land": "goblin",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 7
+  },
+  "boss_stalagmaw": {
+   "land": "troll",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "boss_troll_bog": {
+   "land": "troll",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 10
+  },
+  "boss_troll_frost": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 6
+  },
+  "boss_troll_mountain": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 0
+  },
+  "boss_urzha": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "boss_vael": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 6
+  },
+  "courtyard": {
+   "land": "",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "crypt": {
+   "land": "goblin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 1
+  },
+  "dragons_roost": {
+   "land": "dragonkin",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    11
+   ],
+   "tonic": 11
+  },
+  "ember_axel": {
+   "land": "demon",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "ember_brimstone": {
+   "land": "demon",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 1
+  },
+  "ember_cinderwick": {
+   "land": "demon",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "ember_forge": {
+   "land": "demon",
+   "scale": [
+    0,
+    1,
+    4,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 6
+  },
+  "ember_magistrate": {
+   "land": "demon",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 7
+  },
+  "ember_zulvahar": {
+   "land": "demon",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 10
+  },
+  "gorthak_1": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "gorthak_2": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "gorthak_3": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "gorthak_4": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "gorthak_5": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 4
+  },
+  "graveyard": {
+   "land": "skeleton",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 6
+  },
+  "scrapmoor": {
+   "land": "goblin",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "title": {
+   "land": "",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "training": {
+   "land": "",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 9
+  },
+  "troll_caverns": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 0
+  },
+  "ulgrim_1": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "ulgrim_2": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "ulgrim_3": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "ulgrim_4": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "ulgrim_5": {
+   "land": "troll",
+   "scale": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 2
+  },
+  "warcamp": {
+   "land": "orc",
+   "scale": [
+    0,
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "tonic": 9
+  }
+ }
+}

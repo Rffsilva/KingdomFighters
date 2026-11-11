@@ -385,6 +385,9 @@ func _finish(result: String) -> void:
 			account.gold += banked
 			AccountStore.save(account, account_path)
 		_pay_chest_early()
+		if runner.boss_unit_id() != &"":
+			# The boss fell: silence, one toll, the family's call on this land's own instrument.
+			SoundPlayer.fall(SoundScore.sting(SoundScore.land_of(_theme_track())))
 		SoundPlayer.music(_theme_track())
 		SoundPlayer.sfx(&"gate_open")
 		view.banner = "Dungeon cleared"
