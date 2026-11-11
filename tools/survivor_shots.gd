@@ -7,6 +7,9 @@ extends SceneTree
 const Survivors := preload("res://scripts/game/survivors.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 
+## The frame the run level cards are raised on (the first pick, with the horde behind).
+const CARDS_AT := 1500
+
 var _scene: Node
 var _frames := 0
 var _out := "user://survivor_shots"
@@ -43,10 +46,11 @@ func _tick() -> void:
 			_scene._fighting, _scene._cards_root.visible, _scene._pause_root.visible, _scene._reveal.visible, _scene.outcome])
 	if _shots.has(_frames):
 		_save(_shots[_frames])
-	if _frames == 3700:
-		# The cards of a run level.
+	if _frames == CARDS_AT:
+		# The cards of a run level, as the sim raises them (the level and the wait).
+		_scene.run.run_level += 1
 		_scene.run.levels_waiting += 1
-	if _frames == 3720:
+	if _frames == CARDS_AT + 20:
 		_save("cards")
 		quit()
 

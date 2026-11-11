@@ -339,6 +339,10 @@ func _scene() -> void:
 	scene.run.run_level = 1
 	scene._show_cards()
 	_check(scene._cards_root.visible and scene._hand.size() == RUN_CONFIG.cards, "a run level shows the cards")
+	_check(scene._cards_title.text == "Run level 1", "the first pick is titled Run level 1, not 0 (%s)" % scene._cards_title.text)
+	var dimmed: Array = scene._cards_row.get_children().filter(func(c): return c is Button and c.modulate != Color.WHITE)
+	_check(dimmed.size() == scene._hand.size() - 1 and dimmed.all(func(c): return c.modulate.a == 1.0),
+		"the cards out of focus are dimmed but opaque")
 	scene.pick_card(0)
 	_check(not scene._cards_root.visible and scene.run.levels_waiting == 0, "picking a card goes on")
 	# Continue: a run kept mid way comes back the same.
