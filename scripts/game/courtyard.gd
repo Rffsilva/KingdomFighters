@@ -35,6 +35,7 @@ const DUNGEON := "res://scenes/dungeon.tscn"
 ## The Survive door (the Arena door until 2026-11-01): a Survivor mode run
 ## (docs/design/survivors.md).
 const SURVIVORS := "res://scenes/survivors.tscn"
+const BATTLE_SCENE := "res://scenes/battle.tscn"
 const DUEL_PIT := "res://scenes/duel_pit.tscn"
 const ONLINE_SCENE := "res://scenes/online.tscn"
 ## The courtyard's walking speed Increase (2026-10-29: +25% on a fight speed of 260 px/s = 325; was +50% on 173). A courtyard
@@ -117,6 +118,7 @@ var _emitters := AmbienceEmitters.new(11)
 var _book_new_heard := 0
 var timeline: TimelineManager
 var gambler: Gambler
+var marshal: Marshal
 var world_gate: WorldGate
 var tour_card: TourCard
 ## "Take me to the Trainer", shown while levels wait (mouse and touch).
@@ -239,6 +241,12 @@ func _ready() -> void:
 	gambler.account_path = account_path
 	gambler.closed.connect(_on_gambler_closed)
 	layer.add_child(gambler)
+	marshal = Marshal.new()
+	marshal.account_path = account_path
+	marshal.closed.connect(_on_marshal_closed)
+	marshal.defend.connect(_on_marshal_defend)
+	marshal.changed.connect(_on_marshal_changed)
+	layer.add_child(marshal)
 	world_gate = WorldGate.new()
 	world_gate.closed.connect(_on_world_gate_closed)
 	world_gate.picked.connect(_on_land_picked)
@@ -378,6 +386,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_timeline
 		&"gambler":
 			return LAYOUT.spawn_gambler
+		&"marshal":
+			return LAYOUT.spawn_marshal
 		&"book":
 			return LAYOUT.spawn_book
 		&"open_world":
@@ -506,7 +516,7 @@ func step_world(mine: SimInput) -> void:
 
 ## Whether a menu or shop is open over the courtyard.
 func _menu_up() -> bool:
-	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (gambler != null and gambler.is_open()) or (world_gate != null and world_gate.is_open())
+	return (loot_summary != null and loot_summary.visible) or tour_card.is_open() or ask_card.is_open() or chest.visible or blacksmith.visible or kingdom_bank.visible or gate.visible or herald_menu.visible or quest_log.is_open() or (desk != null and desk.visible) or menu.is_open() or (weapon_master != null and weapon_master.is_open()) or (timeline != null and timeline.is_open()) or (gambler != null and gambler.is_open()) or (marshal != null and marshal.is_open()) or (world_gate != null and world_gate.is_open())
 
 
 ## The adventurers standing in the staging area, this one first: {name,
@@ -633,6 +643,11 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			gambler.open(character)
+		&"marshal":
+			get_tree().paused = true
+			touch.release_all()
+			touch.visible = false
+			_open_marshal()
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -946,6 +961,37 @@ func _on_timeline_closed() -> void:
 	bindings.poll()
 	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## The Marshal's page (Battles step 1): the army, hiring and the sieges. In an Online Kingdom the army and the treasury
+## are the server's.
+func _open_marshal() -> void:
+	marshal.remote_kingdom = _bank_kingdom()
+	marshal.open(character)
+
+
+## Back from the Marshal without a siege.
+func _on_marshal_closed() -> void:
+	get_tree().paused = false
+	bindings.poll()
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
+
+
+## The army or the treasury changed: the account was saved by the page.
+func _on_marshal_changed() -> void:
+	pass
+
+
+## Defend: the siege starts at the threat the page picked, with the character you play.
+func _on_marshal_defend(threat: int) -> void:
+	get_tree().paused = false
+	BattleSetup.reset()
+	BattleSetup.threat = threat
+	BattleSetup.kingdom = marshal.remote_kingdom
+	BattleSetup.army = marshal.realm().army.duplicate() if marshal.remote_kingdom != "" else {}
+	arrive_at = &"marshal"
+	get_tree().change_scene_to_file(BATTLE_SCENE)
 
 
 ## Back from the Gambler: the gold and the Armory are saved by her page; the quest counter by the roster.
@@ -1471,6 +1517,8 @@ func _spot_text(id: StringName) -> String:
 			return "Speak to the Timeline Manager"
 		&"gambler":
 			return "Try your luck with the Gambler"
+		&"marshal":
+			return "Speak to the Marshal"
 		&"open_world":
 			return "The Open World gate: coming soon" if not LAYOUT.open_world_open else "Take the road out"
 		&"duel0", &"duel1", &"pit0", &"pit1":

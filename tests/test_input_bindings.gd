@@ -243,7 +243,9 @@ func test_touch_has_every_action() -> void:
 	for entry in InputBindings.ACTIONS:
 		if entry[0].begins_with("move_") or entry[0] == "step_frame":
 			continue
-		_check(actions.has(entry[0]), "touch button for %s" % entry[0])
+		# The battle orders' touch side is three buttons (order_push, order_hold, order_fall_back), no wheel.
+		var covered: bool = actions.has(entry[0]) or actions.any(func(a): return str(a).begins_with(entry[0] + "_"))
+		_check(covered, "touch button for %s" % entry[0])
 
 
 ## The buttons don't overlap, stay on screen and are big enough for a thumb.

@@ -19,6 +19,8 @@ const RULES := {
 	&"open_world": {"quest": "first_loot", "level": 3, "hint": "Bring your first loot home from a dungeon, or reach level 3."},
 	&"timeline": {"quest": "first_loot", "level": 3, "hint": "Bring your first loot home from a dungeon, or reach level 3."},
 	&"gambler": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
+	# The Marshal (Battles step 1) opens at his own level, not with everything at level 5 (`late`).
+	&"marshal": {"quest": "", "level": Marshal.OPEN_LEVEL, "late": true, "gated": true, "hint": "Reach level 10."},
 	&"online": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	&"duel_pit": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 }
@@ -28,9 +30,9 @@ const RULES := {
 static func is_open(id: StringName, sheet: CharacterSheet) -> bool:
 	if not RULES.has(id) or sheet == null:
 		return true
-	if sheet.level >= OPEN_ALL_LEVEL:
-		return true
 	var rule: Dictionary = RULES[id]
+	if sheet.level >= OPEN_ALL_LEVEL and not rule.get("late", false):
+		return true
 	if sheet.level >= int(rule.level):
 		return true
 	return rule.quest != "" and rule.quest in sheet.quests_done
@@ -47,6 +49,9 @@ static func hint(id: StringName, sheet: CharacterSheet) -> String:
 static func closed_ids(sheet: CharacterSheet) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in RULES:
+		# A stop still behind its dev gate is not on the map at all, so it has no closed sign.
+		if RULES[id].get("gated", false) and not Marshal.available():
+			continue
 		if not is_open(id, sheet):
 			out.append(id)
 	return out

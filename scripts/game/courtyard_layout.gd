@@ -138,6 +138,11 @@ extends Resource
 ## gate's apron, across from the Timeline Manager: gold for a piece of gear in a chosen slot (gambler.gd). Solid.
 @export var gambler := Rect2i(186, 524, 96, 36)
 
+## The Marshal (Battles step 1, 2026-11-11), at his map table in the training yard between the Trainer and the Weapon
+## Master: the Kingdom's army, hiring and the sieges (marshal.gd). Not solid, like the Weapon Master. Hidden from
+## players until the mode's art lands (Marshal.available()).
+@export var marshal := Rect2i(235, 20, 80, 24)
+
 ## The Wardrobe (2026-10-28), against the keep's wall between the Duel Pit's
 ## and the Dungeon's gates: opens the Characters screen to pick, edit or
 ## create a character (wardrobe in characters_screen.gd). Not solid, like the
@@ -254,6 +259,7 @@ const DRESSING_FOOTPRINTS := {
 @export var spawn_open_world := Vector2i(-60, 740)
 @export var spawn_timeline := Vector2i(-372, 626)
 @export var spawn_gambler := Vector2i(234, 590)
+@export var spawn_marshal := Vector2i(275, 66)
 
 
 ## The x of the middle of each yard's door, west to east, with the id of the
@@ -304,6 +310,8 @@ func spots() -> Array[Dictionary]:
 		{"id": &"timeline", "name": "Timeline Manager", "area": timeline.grow(reach / 2)},
 		{"id": &"gambler", "name": "Gambler", "area": gambler.grow(reach / 2)},
 	]
+	if Marshal.available():
+		out.append({"id": &"marshal", "name": "Marshal", "area": marshal.grow(reach / 2)})
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
 		var r := duel_mark_radius

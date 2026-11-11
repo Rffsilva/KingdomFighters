@@ -33,6 +33,7 @@ func _ready() -> void:
 	_row(box, "Level", [1, 5, 10, 15, 20, 25, 30], func(v): _character_do(func(c): DevTools.set_level(c, v, RULES)))
 	_row(box, "XP", [1000, 10000, 100000], func(v): _character_do(func(c): DevTools.add_xp(c, v, RULES, XP)))
 	_row(box, "Gold", [1000, 100000], func(v): _account_do(func(a, _c): DevTools.grant_gold(a, v)))
+	_row(box, "Treasury", [1000, 10000, 100000], func(v): _account_do(func(a, _c): DevTools.grant_treasury(a, v, int(Time.get_unix_time_from_system()))))
 	_row(box, "Jewels each", [5, 50], func(v): _account_do(func(a, _c): DevTools.grant_jewels(a, v)))
 	_row(box, "Gear tier", [1, 2, 3, 4], func(v): _account_do(func(a, c): _say("%d pieces" % DevTools.grant_gear(a, c.archetype, v)) if c else null))
 	_row(box, "Open dungeon", [1, 2, 3, 4, 5, 6], func(v): _character_do(func(c): DevTools.open_dungeon(c, v - 1)))

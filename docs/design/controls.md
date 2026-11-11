@@ -60,6 +60,10 @@ A saved Ultimate key is ignored since the Ultimate went (2026-11-03); the other 
 ## Scrolling Windows
 - Every window that scrolls (Info's two tabs, Settings, the training menu's Presets and Character tabs) scrolls with a **finger drag** on touch screens and with the **right stick** on a gamepad (the mouse wheel on desktop). A drag that starts on a button scrolls instead of pressing it.
 
+## Battle orders (built 2026-11-11, Battles step 1)
+
+Only in a siege. The input action `order` ("Battle orders", listed and rebindable in Settings > Controls): gamepad right stick click, keyboard R, touch three buttons (Push, Hold, Fall back). Hold it and push the move direction: up Push, left or right Hold, down Fall back to me, let go to give it; a tap with no direction passes to the next order. The keys 1, 2 and 3 give an order at once. The D-pad is the move binding, which is why the click of the right stick was chosen. `OrderWheel`, [battles.md](battles.md).
+
 ## Menu Navigation (built 2026-10-25)
 Every menu is a **grid** the D-pad, the left stick and the arrow keys (or W A S D) walk the same way (`scripts/game/menu_nav.gd`, the `MenuNavigation` autoload; `tools/menu_audit.gd` prints each screen's grid and draws row and column numbers on screenshots):
 - Items on the same line are a **row**, ordered left to right. **Left / right** step along the row and **wrap** around its ends. **Up / down** go to the row above or below and **wrap** from the first row to the last.
