@@ -129,6 +129,13 @@ func _fill_treasury() -> Button:
 	bar.max_value = maxi(need, 1)
 	bar.value = state.progress(KINGDOM) if need > 0 else 1
 	bar.show_percentage = false
+	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var back := StyleBoxFlat.new()
+	back.bg_color = STYLE.ink
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = STYLE.grace
+	bar.add_theme_stylebox_override("background", back)
+	bar.add_theme_stylebox_override("fill", fill)
 	_list.add_child(bar)
 	_small(_list, ("Renown: %d of %d to level %d." % [state.progress(KINGDOM), need, lvl + 1]) if need > 0
 		else "Renown: the Kingdom stands at its highest level.")

@@ -36,6 +36,11 @@ func _initialize() -> void:
 		var kv := a.split("=", true, 1)
 		if kv[0] == "scale":
 			_scale = float(kv[1])
+		elif kv[0] == "kingdom":
+			# Seeds the device's Kingdom with this much Renown, for the level chip.
+			var chest := AccountStore.load_saved(AccountStore.SAVE_PATH)
+			chest.realm.renown = int(kv[1])
+			AccountStore.save(chest, AccountStore.SAVE_PATH)
 		elif kv[0] == "size":
 			var wh := kv[1].split("x")
 			_size = Vector2i(int(wh[0]), int(wh[1]))
