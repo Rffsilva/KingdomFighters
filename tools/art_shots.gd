@@ -24,7 +24,8 @@ extends SceneTree
 ##     make the opponent a soldier of that race, in its gear; variant=<n> for
 ##     the nth weapon of its unit type).
 ##   bossmove: a boss in the arena doing one of its moves: race=orc unit=orc_warchief move=<res path of the
-##     action> phase=<n> (its boss phase) health=<percent> ticks=<n> gap=<px>; corpse=1 adds a dead grunt of its side.
+##     action> phase=<n> (its boss phase) health=<percent> ticks=<n> gap=<px>; corpse=1 adds a dead grunt of its side; molt=<cracks>
+##     molthits=<n> set Skarn's molt.
 ##   drops: a mini-boss dummy dies (10 coins and 2 potions), `ticks` ticks (default 60)
 ##     later; `preset` is the player.
 ##   tiers: a preset in each of its gear tiers 1 to 4 (a row each; only=<preset>,
@@ -494,6 +495,8 @@ func _bossmove() -> void:
 	var f := sim.fighters[b]
 	f.health_milli = f.max_health() * 10 * int(args.get("health", "100"))
 	f.boss_phase = int(args.get("phase", "0"))
+	f.molt_cracks = int(args.get("molt", "0"))
+	f.molt_count = int(args.get("molthits", "0"))
 	if args.has("corpse"):
 		var grunt := DungeonRunner.soldier_stats(race, &"grunt", 12)
 		grunt.team = boss.team

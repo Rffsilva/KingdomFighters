@@ -194,3 +194,15 @@ func uses_all_attacks() -> bool:
 @export var ramp_step_percent := 10
 @export var ramp_damage_percent := 0
 @export var ramp_area_percent := 0
+
+## The beam that never stops: from boss phase `beam_phase` on (0: never) the boss fires `beam_move` again every
+## `beam_seconds`, as soon as it is free. Nyssara's Absolute Zero.
+@export var beam_phase := 0
+@export var beam_seconds := 0
+@export var beam_move: ActionData
+
+## The molt: every `molt_hits` hits the boss takes crack its scales once (`molt_max` cracks at most), and each crack
+## makes its moves and its walk `molt_speed_percent` faster. Skarn.
+@export var molt_hits := 0
+@export var molt_max := 0
+@export var molt_speed_percent := 0
