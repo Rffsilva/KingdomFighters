@@ -134,6 +134,10 @@ extends Resource
 ## hands run backward. Solid, art only.
 @export var timeline_clock := Rect2i(-416, 528, 26, 18)
 
+## The Gambler's dice table (2026-11-11; she stands behind it, to the north), on the grass east of the Open World
+## gate's apron, across from the Timeline Manager: gold for a piece of gear in a chosen slot (gambler.gd). Solid.
+@export var gambler := Rect2i(186, 524, 96, 36)
+
 ## The Wardrobe (2026-10-28), against the keep's wall between the Duel Pit's
 ## and the Dungeon's gates: opens the Characters screen to pick, edit or
 ## create a character (wardrobe in characters_screen.gd). Not solid, like the
@@ -249,6 +253,7 @@ const DRESSING_FOOTPRINTS := {
 @export var spawn_book := Vector2i(-100, -165)
 @export var spawn_open_world := Vector2i(-60, 740)
 @export var spawn_timeline := Vector2i(-372, 626)
+@export var spawn_gambler := Vector2i(234, 590)
 
 
 ## The x of the middle of each yard's door, west to east, with the id of the
@@ -297,6 +302,7 @@ func spots() -> Array[Dictionary]:
 		{"id": &"book", "name": "Skill book", "area": book.grow(reach / 2)},
 		{"id": &"open_world", "name": "Open World gate", "area": open_world_spot},
 		{"id": &"timeline", "name": "Timeline Manager", "area": timeline.grow(reach / 2)},
+		{"id": &"gambler", "name": "Gambler", "area": gambler.grow(reach / 2)},
 	]
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
@@ -452,7 +458,7 @@ func open_world_walls() -> Array[Rect2i]:
 
 ## Everything solid, for SimConfig.walls.
 func walls() -> Array[Rect2i]:
-	var out: Array[Rect2i] = [stands, armory, blacksmith, timeline, timeline_clock, kingdom_bank, trainer, well, forge,
+	var out: Array[Rect2i] = [stands, armory, blacksmith, timeline, timeline_clock, gambler, kingdom_bank, trainer, well, forge,
 		east_wall(), south_wall(), hall_north(), keep_west(), keep_east(), gatekeeper, herald, arena_master, pit_marshal]
 	out.append_array(open_world_walls())
 	out.append_array(bastions)

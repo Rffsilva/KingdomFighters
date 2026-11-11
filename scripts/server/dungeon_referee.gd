@@ -556,7 +556,8 @@ func _pay_chest(span: Dictionary, xp: int, boss: bool, to: int) -> void:
 
 ## Pays the end chest in seat `seat` into the vault of `who` ({account, slot}):
 ## the chest's XP (`xp`, -1: what it is worth to the character in the account)
-## and its loot. `setup`: {level, monster_level, mode, seed}. Returns {xp,
+## and its loot. `setup`: {level, monster_level, mode, seed}, and `gear_level` when the
+## monsters whose level sets the gear's tier are not `monster_level`'s (a land, a Survivor run). Returns {xp,
 ## levels, opened}. The account need not be online.
 static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, setup: Dictionary, boss: bool,
 		xp := -1) -> Dictionary:
@@ -569,7 +570,7 @@ static func grant_chest(server_state: ServerState, who: Dictionary, seat: int, s
 		var levels := DungeonRewards.grant(v, slot, got[1], 0)
 		if setup.has("theme"):
 			DungeonRewards.record_clear(v, slot, setup.theme, setup.level)
-		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, slot, seat, setup.level, setup.mode,
+		got[0] = {"levels": levels, "opened": DungeonRewards.chest(v, slot, seat, setup.level, int(setup.get("gear_level", setup.monster_level)), setup.mode,
 				setup.seed, boss, DungeonRewards.fighters_guarding(setup.get("theme", &""), setup.level),
 				StringName(setup.get("boss_id", &"")), setup.get("boss_kills", []), bool(setup.get("survivors", false)))})
 	return {"xp": got[1], "levels": got[0].get("levels", 0), "opened": got[0].get("opened", {})}

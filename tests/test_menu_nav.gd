@@ -235,7 +235,7 @@ func _test_screens() -> void:
 	smith.open(roster, 0)
 	for i in 6:
 		var loot := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"),
-			1, ChestConfig.Difficulty.EASY, smith.sheet.archetype, i + 1, 0)
+			1, 1, ChestConfig.Difficulty.EASY, smith.sheet.archetype, i + 1, 0)
 		smith.account.receive(loot, preload("res://data/loot/chest_config.tres"))
 	for tab in [Blacksmith.Tab.GEAR]:
 		smith.show_tab(tab)

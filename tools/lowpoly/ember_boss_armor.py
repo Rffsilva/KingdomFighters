@@ -349,30 +349,26 @@ def zul_robe():
                               0.8, 3, LAVA))
     m += cape(GLASS, top=SHOULDER_Z - 1.0, bottom=2.0, spread=1.3, rows=8, cols=9, back=1.4, seed=29)
     m += glowing(cape(LAVA_DARK, top=SHOULDER_Z - 8.0, bottom=8.0, spread=0.6, rows=5, cols=5, back=1.0, seed=5).move(0, -1.4, 0))
-    # The five clauses (art review 2026-11-11, second pass after Ricardo's "ok, not as fire"): two great horns
-    # rise from his back, and between them his contract hangs in the air, five burning tablets of black glass in
-    # an arc over his head, the fifth and largest at the top. His fight is five clauses; now his outline is too.
-    for side in (-1, 1):
-        base = (side * 6.0, -9.0, SHOULDER_Z - 8.0)
-        mid = (side * 40.0, -11.0, SHOULDER_Z + 10.0)
-        tip = (side * 50.0, -9.0, SHOULDER_Z + 40.0)
-        m += tube([base, mid, tip], [5.0, 3.8, 0.3], 5, GLASS_LIGHT)
-        m += glowing(tube([mid, tip], [0.9, 0.5], 3, LAVA).move(0, 1.6, 0))
-    cz = SHOULDER_Z + 10.0
-    pts = []
+    # The eye of the law (Ricardo's pick from the sketch sheet, 2026-11-11): an eye of black glass stands upright
+    # behind his head, rimmed in fire, its iris a burning ring, five glass lashes over it for the five clauses.
+    # Upright and ringed so it never reads as Gor'Thak's round toothed sun.
+    cy, cz, w, h = -14.0, SHOULDER_Z + 50.0, 23.0, 42.0
+
+    def lens(k):
+        return [(w * k * math.cos(math.radians(a)) * (1.0 - 0.45 * abs(math.sin(math.radians(a))) ** 3),
+                 h * k * math.sin(math.radians(a))) for a in range(0, 360, 15)]
+    m += glowing(slab(lens(1.12), 1.0, LAVA, axis="y", center=(0, cy - 0.8, cz)))
+    m += slab(lens(1.0), 1.8, BLK, axis="y", center=(0, cy, cz))
+    ring = [(11.0 * math.cos(math.radians(a)), 11.0 * math.sin(math.radians(a))) for a in range(0, 360, 30)]
+    m += glowing(slab(ring, 0.8, LAVA, axis="y", center=(0, cy + 1.3, cz)))
+    m += slab([(x * 0.66, z * 0.66) for x, z in ring], 0.8, BLK, axis="y", center=(0, cy + 1.7, cz))
+    m += glowing(slab([(-1.6, 0), (0, 6.0), (1.6, 0), (0, -6.0)], 0.6, "#fff2c8", axis="y", center=(0, cy + 2.2, cz)))
     for k in range(5):
-        a = math.radians(-64.0 + k * 32.0)
-        rad = 50.0 + (7.0 if k == 2 else 0.0)
-        big = 1.45 if k == 2 else 1.0
-        cx, cy, zz = rad * math.sin(a), -12.0, cz + rad * math.cos(a)
-        pts.append((cx, cy - 0.6, zz))
-        w, h = 7.0 * big, 11.2 * big
-        m += slab([(-w, 0), (0, h), (w, 0), (0, -h)], 1.6, GLASS_MID, axis="y", center=(cx, cy, zz))
-        m += glowing(slab([(-w * 0.62, 0), (0, h * 0.66), (w * 0.62, 0), (0, -h * 0.66)], 0.8, LAVA if k != 2 else LAVA_LIGHT, axis="y",
-                          center=(cx, cy + 1.3, zz)))
-        m += glowing(slab([(-w * 0.2, 0), (0, h * 0.3), (w * 0.2, 0), (0, -h * 0.3)], 0.6, LAVA_LIGHT if k != 2 else "#fff2c8", axis="y",
-                          center=(cx, cy + 1.9, zz)))
-    m += glowing(tube(pts, [0.7] * 5, 3, LAVA_DARK))
+        a = math.radians(-56.0 + k * 28.0)
+        base = (w * 0.8 * math.sin(a), cy, cz + h * 0.9 * math.cos(a))
+        ln = 22.0 if k == 2 else 16.0
+        tip = (base[0] + ln * math.sin(a), cy, base[2] + ln * math.cos(a))
+        m += cone(base, tip, 3.4, 4, GLASS_LIGHT, squash=0.4)
     return m
 
 

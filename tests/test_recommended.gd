@@ -76,7 +76,7 @@ func _test_spread() -> void:
 func _test_trainer() -> void:
 	var roster := CharacterRoster.new(TEST_ROSTER)
 	var c := _fighter(&"ranger")
-	c.gain_xp(1800, StatRules.new(), XP_CONFIG)
+	c.gain_xp(450 + 1350 + 2700, StatRules.new(), XP_CONFIG)
 	roster.slots[0] = c
 	roster.save()
 	var back := CharacterSheet.from_dict(c.to_dict())
@@ -103,7 +103,7 @@ func _test_trainer() -> void:
 	var saved: CharacterSheet = screen.roster.slots[0]
 	_check(saved.stat_points_owed(StatRules.new()) == 0, "and confirming saves them")
 	# Auto-spend at the Trainer.
-	saved.gain_xp(1800, StatRules.new(), XP_CONFIG)
+	saved.gain_xp(450 + 1350 + 2700, StatRules.new(), XP_CONFIG)
 	saved.auto_spend = true
 	var before := saved.spent_points()
 	var gained := saved.stat_points_owed(StatRules.new())

@@ -101,3 +101,10 @@ extends Resource
 @export var xp_percent := 15
 ## A run that lasted this long (frames) rolls a chest when it ends.
 @export var chest_after_ticks := 18000
+## The chest's loot depth (ChestConfig, 1 to 4: rarity, jewels and the gold's share) is this plus one for each act
+## boss that fell, 4 at most; its gear's tier follows the run's top monster level.
+@export var chest_depth_base := 1
+
+
+func chest_depth(bosses_killed: int) -> int:
+	return clampi(chest_depth_base + bosses_killed, 1, 4)

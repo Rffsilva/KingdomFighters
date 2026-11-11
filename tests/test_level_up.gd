@@ -31,7 +31,7 @@ func _test_sheet() -> void:
 	_check(c.levels_to_pick() == 0 and c.picked() == 1, "a new character has nothing to pick")
 	c.level = 8
 	_check(c.levels_to_pick() == 0, "a level set directly is all picked (as before)")
-	var gained := c.gain_xp(300 * 8 + 10, _rules(), XP_CONFIG)
+	var gained := c.gain_xp(XpRules.xp_to_next(XP_CONFIG, 8, 30) + 10, _rules(), XP_CONFIG)
 	_check(gained == 1 and c.level == 9 and c.xp == 10, "XP raises the level")
 	_check(c.levels_to_pick() == 1 and c.picked() == 8, "the new level waits to be picked")
 	var back := CharacterSheet.from_dict(c.to_dict())
@@ -61,7 +61,7 @@ func _test_screen() -> void:
 	c.name = "Bo"
 	c.start_as(Screen.ARCHETYPES.find(&"barbarian"))
 	c.start_fixed_kit(Screen.ARCHETYPES.find(&"barbarian"))
-	_check(c.gain_xp(1800, _rules(), XP_CONFIG) == 3 and c.level == 4, "1,800 XP is 3 levels")
+	_check(c.gain_xp(450 + 1350 + 2700, _rules(), XP_CONFIG) == 3 and c.level == 4, "4,500 XP is 3 levels")
 	roster.slots[0] = c
 	roster.save()
 	Screen.trainer_slot = 0
@@ -120,7 +120,7 @@ func _test_screen() -> void:
 	_check(saved.level == 4 and saved.levels_to_pick() == 0 and saved.picked() == 4, "the stat points are all spent, the level stays")
 	_check(saved.spent_points() == CharacterSheet.points_at(4, screen.rules), "every stat point is spent")
 	_check(screen._page == Screen.Page.TRAINER and went.is_empty(), "back at the Trainer, not yet in the courtyard")
-	saved.gain_xp(1200, _rules(), XP_CONFIG)
+	saved.gain_xp(XpRules.xp_to_next(XP_CONFIG, 4, 30), _rules(), XP_CONFIG)
 	screen.roster.save()
 	_check(saved.level == 5 and saved.stat_points_owed(_rules()) == 6, "a new level brings 6 stat points")
 	# Reset points: every stat point is taken back and respent, the Skills stay.

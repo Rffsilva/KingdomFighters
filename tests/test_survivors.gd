@@ -51,8 +51,16 @@ func _super_cost_card() -> void:
 	_check(sim.super_cost_milli(cheap) < sim.super_cost_milli(base), "the cheaper Super costs less gauge")
 
 
+## One loot level (2026-11-11): the chest's depth is how far the run went, the tier the monsters' level.
+func _chest_depth() -> void:
+	_check(RUN_CONFIG.chest_depth(0) == 1 and RUN_CONFIG.chest_depth(1) == 2 and RUN_CONFIG.chest_depth(2) == 3,
+		"each act boss that fell deepens the chest by one")
+	_check(RUN_CONFIG.chest_depth(3) == 4 and RUN_CONFIG.chest_depth(6) == 4, "four at most")
+
+
 func _run() -> void:
 	_director()
+	_chest_depth()
 	_cards()
 	_super_cost_card()
 	_scene()

@@ -21,6 +21,7 @@ const DEFS := {
 	&"helper": [180, 270, 180, 60, 13],
 	&"weapon_master": [175, 320, 230, 70, 47],
 	&"timeline": [190, 300, 200, 80, 37],
+	&"gambler": [155, 260, 170, 60, 61],
 	&"gatekeeper": [200, 340, 240, 80, 101],
 	&"arena": [160, 300, 200, 70, 53],
 	&"duel_pit": [140, 280, 190, 60, 89],
@@ -127,6 +128,7 @@ const LOOKS := {
 	&"blacksmith": [170, 2, 3, 2, 2, 1],
 	&"weapon_master": [200, 2, 0, 2, 1, 2, 4],
 	&"timeline": [210, 2, 3, 2, 1, 2],
+	&"gambler": [140, 2, 1, 2, 3, 2, 2],
 	&"gatekeeper": [110, 2, 1, 2, 3, 2, 0, 2, 4],
 	&"arena": [140, 2, 3, 2, 1, 7],
 	&"duel_pit": [160, 2, 1, 2, 3, 0, 4],
@@ -151,7 +153,7 @@ const PACE := {
 }
 
 ## id: how many times its act repeats inside the act window (the smith's hammer falls three times).
-const REPEAT := {&"blacksmith": 3, &"trainer": 2}
+const REPEAT := {&"blacksmith": 3, &"trainer": 2, &"gambler": 2}
 
 
 ## Whether `id` glances at the character `dist` courtyard pixels away on this tick.

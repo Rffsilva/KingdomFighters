@@ -47,11 +47,15 @@ static func chest_xp(config: XpConfig, monster_level: int, dungeon_level: int, p
 			* difference_percent(config, monster_level, player_level) * mode_percent(config, mode) / 10000
 
 
-## XP to go from this level to the next (0 at the highest level).
+## XP to go from this level to the next (0 at the highest level): the level times the XP per level, the first
+## levels a share of it.
 static func xp_to_next(config: XpConfig, level: int, max_level: int) -> int:
 	if level >= max_level:
 		return 0
-	return config.xp_to_next_per_level * maxi(level, 1)
+	var need := config.xp_to_next_per_level * maxi(level, 1)
+	if level >= 1 and level <= config.early_need_percent.size():
+		need = need * config.early_need_percent[level - 1] / 100
+	return need
 
 
 ## The monster level to suggest: the party's average level, rounded to the

@@ -121,6 +121,19 @@ func _test_chaos_steps() -> void:
 	_check(forge.upgrade(piece, [], 50) == R.DESTROYED and piece.gems.is_empty(), "a failed Chaos destroys it")
 	var top: WeaponData = _leveled(HAMMER, 12)
 	_check(forge.can_upgrade(top) == R.MAXED, "+12 is the top")
+	# Insurance (2026-11-11): gold keeps the piece when a Chaos try fails.
+	var tier: int = HAMMER.tier
+	_check(JEWELS.insurance_gold(9, tier) == 1250 * tier and JEWELS.insurance_gold(11, tier) == 3750 * tier, "insurance: 1250 gold a tier, times 1, 2 and 3 for +10, +11 and +12")
+	_check(JEWELS.insurance_gold(5, tier) == 0 and JEWELS.insurance_gold(12, tier) == 0, "a step that can't destroy the piece has no insurance")
+	var rich := _chest(0, 0, 3)
+	var safe := GearUpgrade.new(JEWELS, rich)
+	var kept: WeaponData = GearInstance.make(HAMMER, 2, [1, 2], 9)
+	_check(safe.insurance_cost(kept) == 1250 * tier, "the piece's tier sets the price")
+	_check(safe.can_upgrade(kept, [], true) == R.NO_GOLD and safe.can_upgrade(kept) == R.OK, "no gold, no insurance; the bare try is still open")
+	rich.gold = 1250 * tier * 2 + 7
+	_check(safe.upgrade(kept, [], 99, true) == R.SAVED and kept.gear_level == 9 and kept.gems == [1, 2], "an insured failure keeps the piece, its level and its attributes")
+	_check(rich.gold == 1250 * tier + 7 and rich.jewels[2] == 2, "the gold and the jewel are spent")
+	_check(safe.upgrade(kept, [], 0, true) == R.UPGRADED and kept.gear_level == 10 and rich.gold == 7, "an insured success still pays the insurance")
 	# Extras before +10 are ignored, not spent.
 	var mid: WeaponData = _leveled(HAMMER, 6)
 	chest.jewels = [3, 1, 0, 0, 0]
@@ -254,6 +267,16 @@ func _test_blacksmith() -> void:
 			button = child
 	_check(button != null and button.position.y + button.size.y <= scroll.size.y,
 		"the Upgrade button of the +10 try is inside the detail panel without scrolling")
+	# Insured: the same failure keeps the piece and takes the gold.
+	smith.account.jewels[2] += 1
+	smith.set_insured(true)
+	_check(not smith.insured, "no gold, no insurance")
+	smith.account.gold = 100000
+	smith.set_insured(true)
+	var premium: int = smith.forge.insurance_cost(mine)
+	_check(smith.insured and premium > 0, "the insurance is switched on for the try")
+	_check(smith.upgrade(mine, 99) == R.SAVED and mine in c.owned and c.weapons[0] == mine, "an insured failed Chaos try keeps the piece worn")
+	_check(smith.account.gold == 100000 - premium and not smith.insured, "it takes the gold and switches itself off")
 	_check(smith.upgrade(mine, 99) == R.DESTROYED, "a failed Chaos try")
 	_check(mine not in c.owned and c.weapons[0] == null and smith.account.jewels == [3, 0, 3, 0, 0],
 		"destroys the piece, takes it off and spends the jewels")

@@ -23,8 +23,6 @@ RAG_DARK = "#5e3a52"
 RAG_LIGHT = "#b07a96"
 POT = "#5a5660"
 POT_LIGHT = "#85808f"
-STEEL_HOARD = "#a9b4c2"
-STEEL_HOARD_LIGHT = "#dfe6ee"
 
 
 def skrabba_crown():
@@ -86,31 +84,25 @@ def skrabba_gown():
     # A ragged cape of rags down the back.
     for x in (-10.0, -3.0, 4.0, 11.0):
         m += strip(x, -13.5, 56.0, 28.0 - 3.0 * (abs(x) < 5), 6.0, RAG_LIGHT if x > 0 else RAG_DARK, points=2, thick=0.8, seed=int(x))
-    # The hoard at her back (art review 2026-11-11, Ricardo: "ok, not as fire"): everything she ever took fans out
-    # behind her like a tail, stolen swords and sceptres with a crown hung on the tallest, so her outline is a
-    # sunburst of loot before it is a goblin.
-    hub = (0.0, -15.0, 40.0)
-    for k in range(9):
-        a = math.radians(-76.0 + k * 19.0)
-        ln = (44.0, 60.0, 52.0, 70.0, 80.0, 64.0, 54.0, 62.0, 42.0)[k]
-        ux, uz = math.sin(a), math.cos(a)
-        foot = (hub[0] + ux * 8.0, hub[1] - 0.3 * (k % 2), hub[2] + uz * 8.0)
-        guard = (hub[0] + ux * 19.0, foot[1], hub[2] + uz * 19.0)
-        tip = (hub[0] + ux * ln, foot[1], hub[2] + uz * ln)
-        m += tube([foot, guard], [1.3, 1.3], 4, GOLD_DARK)
-        m += box(guard, (2.4 + 5.0 * abs(uz), 1.6, 2.4 + 5.0 * abs(ux)), GOLD)
-        if k % 4 == 1:  # a sceptre: a gold rod with a red stone
-            m += tube([guard, tip], [1.4, 1.4], 4, GOLD)
-            m += sphere(tip, (4.2, 2.4, 4.2), 6, 3, "#c4402e", glow=True)
-        else:
-            m += tube([guard, tip], [3.6, 0.3], 4, STEEL_HOARD if k % 2 == 0 else STEEL_HOARD_LIGHT, squash=0.35)
-    top = (hub[0] + math.sin(math.radians(0.0)) * 62.0, hub[1] + 1.0, hub[2] + 64.0)
-    m += column([(top[2] - 2.6, 7.0, 3.4, 0, hub[1] + 1.0), (top[2] + 2.6, 7.8, 3.8, 0, hub[1] + 1.0)], 8, GOLD_LIGHT)
-    for k in range(5):
-        x = -6.4 + k * 3.2
-        m += cone((x, hub[1] + 1.0, top[2] + 2.6), (x * 1.15, hub[1] + 1.0, top[2] + 8.5), 1.6, 4, GOLD)
-    m += sphere(hub, (10.0, 2.0, 10.0), 9, 3, GOLD_DARK)
-    m += sphere((hub[0], hub[1] - 0.2, hub[2]), (6.0, 2.6, 6.0), 8, 3, GOLD)
+    # The hand that takes (Ricardo's pick from the sketch sheet, 2026-11-11): a giant gold hand rises behind her,
+    # porcelain nails on its fingers and a red eye open in its palm. She keeps her own face and gown.
+    cy, cz = -15.0, 78.0
+    palm = [(-24, -22), (-26, 8), (-18, 22), (18, 22), (26, 8), (24, -22), (10, -32), (-10, -32)]
+    m += slab(palm, 3.0, GOLD_DARK, axis="y", center=(0, cy, cz))
+    m += slab([(x * 0.86, z * 0.86) for x, z in palm], 1.0, GOLD, axis="y", center=(0, cy + 2.0, cz))
+    for x, ln, lean in ((-21.0, 40.0, -12.0), (-7.5, 54.0, -4.0), (7.5, 58.0, 4.0), (21.0, 46.0, 12.0)):
+        base = (x, cy, cz + 20.0)
+        mid = (x + lean * 0.5, cy, cz + 20.0 + ln * 0.55)
+        tip = (x + lean * 0.7, cy + 9.0, cz + 20.0 + ln)
+        m += tube([base, mid, tip], [5.2, 4.6, 2.2], 5, GOLD)
+        m += sphere(mid, (5.0, 5.0, 2.6), 5, 3, GOLD_LIGHT)
+        m += cone(tip, (tip[0], tip[1] + 5.0, tip[2] + 6.0), 2.6, 4, PORCELAIN)
+    tb, tm, tt = (-25.0, cy, cz - 6.0), (-43.0, cy, cz + 8.0), (-48.0, cy + 8.0, cz + 28.0)
+    m += tube([tb, tm, tt], [5.8, 5.0, 2.4], 5, GOLD)
+    m += cone(tt, (tt[0], tt[1] + 5.0, tt[2] + 6.0), 2.6, 4, PORCELAIN)
+    eye = (0, cy + 3.0, cz + 10.0)
+    m += slab([(-12, 0), (0, 7.0), (12, 0), (0, -7.0)], 1.0, PORCELAIN, axis="y", center=eye)
+    m += sphere((0, cy + 4.0, eye[2]), (4.6, 1.2, 4.6), 8, 3, "#c4402e", glow=True)
     return m
 
 

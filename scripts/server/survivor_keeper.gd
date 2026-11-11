@@ -12,6 +12,7 @@ extends RefCounted
 
 const MAX_KEPT_TEXT := 3000000
 const MIN_SAVE_FRAMES := 300
+const SURVIVORS: SurvivorConfig = preload("res://data/survivors/survivor_config.tres")
 
 var state: ServerState
 var saves: DungeonSaves
@@ -146,8 +147,8 @@ func reward(from: int, kill_xp: int, chest_xp: int, chest_level: int, rounds: in
 	if fresh > 0 or gold > 0:
 		state.grant(account, func(v): DungeonRewards.grant(v, slot, fresh, gold))
 	var boss: bool = rounds >= SurvivorGame.WON_ROUNDS
-	var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, {"level": chest_level,
-			"monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds, "boss_kills": boss_kills, "survivors": true}, boss, maxi(chest_xp, 0))
+	var got := DungeonReferee.grant_chest(state, {"account": account, "slot": slot}, seat, {"level": SURVIVORS.chest_depth(boss_kills.size()),
+			"gear_level": chest_level, "monster_level": 1, "mode": int(_setup.mode), "seed": int(_setup.seed) + rounds, "boss_kills": boss_kills, "survivors": true}, boss, maxi(chest_xp, 0))
 	var opened: Dictionary = got.opened
 	var sold := []
 	if not opened.is_empty():

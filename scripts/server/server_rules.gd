@@ -62,9 +62,9 @@ extends Resource
 ## Off since 2026-11-01 (Ricardo: trust the client for everything): a save is
 ## kept as the device sends it, only cleaned. True brings the check back.
 @export var vault_check := false
-@export var allow_xp_start := 200000
-@export var allow_xp_cap := 30000
-@export var allow_xp_per_minute := 200
+@export var allow_xp_start := 600000
+@export var allow_xp_cap := 90000
+@export var allow_xp_per_minute := 600
 @export var allow_gold_start := 100000
 @export var allow_gold_cap := 20000
 @export var allow_gold_per_minute := 100

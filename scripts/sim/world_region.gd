@@ -40,6 +40,11 @@ extends Resource
 ## Camp chest: gold share of a dungeon chest (percent), gear pieces, jewels,
 ## and how much heavier Upgrade and Shuffle weigh (percent of their weight).
 @export var chest_gold_percent := 25
+## The loot depth (ChestConfig, 1 to 4) of a camp's chest, a field boss's and the god's: it sets their rarity and
+## jewel odds, as a dungeon's level does. The gear's tier follows the monsters' level.
+@export var chest_depth := 2
+@export var boss_chest_depth := 3
+@export var god_chest_depth := 4
 @export var chest_gear := 1
 @export var chest_jewels := 1
 @export var fighter_chest_gear := 2

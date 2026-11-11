@@ -39,7 +39,7 @@ static func grant(vault: Dictionary, slot: int, xp: int, gold: int) -> int:
 ## dungeon (`level`, `mode`, `seed_value`, whether the boss room was cleared)
 ## and puts the gear in the Armory (sold when it is full). Returns {loot: ChestLoot, result: the
 ## chest's receive() answer}, or {} when the slot is empty.
-static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mode: int, seed_value: int, boss_cleared: bool, fighters := 0, boss_id: StringName = &"", boss_kills: Array = [], survivors := false) -> Dictionary:
+static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, gear_level: int, mode: int, seed_value: int, boss_cleared: bool, fighters := 0, boss_id: StringName = &"", boss_kills: Array = [], survivors := false) -> Dictionary:
 	var sheet := _sheet(vault, slot)
 	if sheet == null:
 		return {}
@@ -49,7 +49,7 @@ static func chest(vault: Dictionary, slot: int, party_slot: int, level: int, mod
 	var misses_by := {}
 	for b in boss_kills:
 		misses_by[str(b)] = int(account.unique_misses.get(StringName(str(b)), 0))
-	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, mode, sheet.archetype, seed_value, party_slot, boss_cleared, sheet.fighter_stats(), fighters,
+	var loot := ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, level, gear_level, mode, sheet.archetype, seed_value, party_slot, boss_cleared, sheet.fighter_stats(), fighters,
 		boss_id, misses, boss_kills, misses_by, survivors)
 	var result := account.receive(loot, CHEST_CONFIG)
 	_put_chest(vault, account)
