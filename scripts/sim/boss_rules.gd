@@ -29,6 +29,8 @@ static func step(sim: CombatSim, index: int) -> void:
 	_ramp(sim, index, f, unit)
 	_plague(sim, index, f, unit)
 	_frenzy(sim, index, f, unit)
+	_blink(sim, index, f, unit)
+	_ring(sim, index, f, unit)
 
 
 ## Phases start once the Health falls to their percent; every one crossed
@@ -123,8 +125,29 @@ static func _heat(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -
 	if f.status != FighterState.Status.FREE or not f.boss_queue.is_empty():
 		return
 	f.boss_heat = 0
-	f.boss_queue.append(unit.heat_vent)
-	sim.events.append({"type": "heat_vent", "target": index})
+	var loose := unbound(f)
+	f.boss_queue.append(unit.unbound_vent if loose and unit.unbound_vent != null else unit.heat_vent)
+	sim.events.append({"type": "heat_vent", "target": index, "unbound": loose})
+
+
+## True for the moves of a vent (the vent and what it chains into): they add no heat.
+static func is_vent(unit: UnitData, a: ActionData) -> bool:
+	for v in [unit.heat_vent, unit.unbound_vent]:
+		if v != null and (a == v or a == v.next_action):
+			return true
+	return false
+
+
+## True once the boss is Unbound (UnitData.unbound_phase).
+static func unbound(f: FighterState) -> bool:
+	var unit := f.stats.unit
+	return unit != null and unit.unbound_phase > 0 and f.boss_phase >= unit.unbound_phase
+
+
+## The heat one landed hit adds: more once Unbound.
+static func heat_per_hit(f: FighterState) -> int:
+	var unit := f.stats.unit
+	return unit.heat_per_hit * (unit.unbound_heat_percent if unbound(f) else 100) / 100
 
 
 ## Ice walls: a slab rises between the boss and its nearest enemy now and then, up to `wall_max` at once.
@@ -308,6 +331,102 @@ static func _frenzy(sim: CombatSim, index: int, f: FighterState, unit: UnitData)
 	sim.projectiles.append(p)
 	sim.events.append({"type": "frenzy_pool", "target": index, "pos": p.pos})
 	f.frenzy_at = f.pos
+
+
+## Blink: with an enemy close and nothing else to do, the boss is gone: a cloud and its doubles stand where it was.
+static func _blink(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.blink_range_px <= 0:
+		return
+	if f.blink_ticks > 0:
+		f.blink_ticks -= 1
+		return
+	if f.status != FighterState.Status.FREE or not f.boss_queue.is_empty():
+		return
+	var foe := sim.nearest_opponent(index)
+	if foe < 0:
+		return
+	var away := f.pos - sim.fighters[foe].pos
+	var reach := unit.blink_range_px * CombatSim.UNITS_PER_PX
+	if away.x * away.x + away.y * away.y > reach * reach:
+		return
+	var to := blink_spot(sim, f, Facing.from_offset(away.x, away.y) if away != Vector2i.ZERO else f.facing, unit.blink_distance_px)
+	if to == f.pos:
+		return
+	var from := f.pos
+	f.blink_ticks = unit.blink_seconds * CombatSim.TICKS_PER_SECOND
+	f.pos = to
+	f.facing = Facing.from_offset(from.x - to.x, from.y - to.y)
+	f.ai_intent = null
+	if unit.blink_cloud != null and unit.blink_cloud.projectile != null:
+		var a := unit.blink_cloud
+		var p := ProjectileState.new()
+		p.owner = index
+		p.action = a
+		p.action_serial = -1
+		p.facing = f.facing
+		p.poise = 1
+		p.damage_milli = sim.hit_damage_milli(f, a, false)
+		p.ticks_left = a.projectile.lifetime
+		p.hits_left = a.projectile.max_hits
+		p.pos = from
+		sim.projectiles.append(p)
+	sim.events.append({"type": "blink", "target": index, "from": from, "to": to})
+	if unit.blink_double != &"":
+		var n := unit.blink_doubles + (1 if unit.blink_late_phase > 0 and f.boss_phase >= unit.blink_late_phase else 0)
+		sim.events.append({"type": "summon", "fighter": index, "unit": unit.blink_double, "count": n,
+			"action": &"blink", "at": from / CombatSim.UNITS_PER_PX})
+
+
+## Where a blink of `distance_px` lands: straight along `facing` if the way is clear and the spot is open floor, else
+## the nearest heading either side of it that is, else a shorter hop; the fighter's own spot when nothing is.
+static func blink_spot(sim: CombatSim, f: FighterState, facing: int, distance_px: int) -> Vector2i:
+	var r := f.stats.radius()
+	var hw := (sim.config.arena_half_width - r) * CombatSim.UNITS_PER_PX
+	var hh := (sim.config.arena_half_height - r) * CombatSim.UNITS_PER_PX
+	for shorter in [100, 60]:
+		for turn in [0, 1, -1, 2, -2, 3, -3]:
+			var dir: Vector2i = Facing.VECTORS[posmod(facing + turn, Facing.VECTORS.size())]
+			var reach: int = distance_px * shorter / 100 * CombatSim.UNITS_PER_PX
+			var to: Vector2i = f.pos + dir * reach / Facing.SCALE
+			if absi(to.x) > hw or absi(to.y) > hh or not sim.line_clear(f.pos, to):
+				continue
+			return to
+	return f.pos
+
+
+## The closing ring's radius in px now; -1 while it does not burn.
+static func ring_radius_px(f: FighterState) -> int:
+	var unit := f.stats.unit
+	if unit == null or not f.ring_on:
+		return -1
+	var total := maxi(1, unit.ring_seconds * CombatSim.TICKS_PER_SECOND)
+	return unit.ring_start_px - (unit.ring_start_px - unit.ring_end_px) * mini(f.ring_ticks, total) / total
+
+
+## The closing ring: it starts where the boss stands when its phase comes, and burns whoever stays outside.
+static func _ring(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.ring_phase <= 0 or f.boss_phase < unit.ring_phase:
+		return
+	if not f.ring_on:
+		f.ring_on = true
+		f.ring_center = f.pos
+		f.ring_ticks = 0
+		sim.events.append({"type": "ring_start", "target": index, "pos": f.pos})
+	f.ring_ticks += 1
+	if f.ring_ticks % CombatSim.TICKS_PER_SECOND != 0:
+		return
+	var reach := ring_radius_px(f) * CombatSim.UNITS_PER_PX
+	for j in sim.fighters.size():
+		var t := sim.fighters[j]
+		if j == index or t.status == FighterState.Status.KO or t.dormant or not CombatSim.hostile(f, t):
+			continue
+		var d := t.pos - f.ring_center
+		if d.x * d.x + d.y * d.y <= reach * reach:
+			continue
+		sim.hazard_hit(j, unit.ring_damage)
+		if unit.ring_status != null and t.health_milli > 0:
+			sim.apply_status(t, unit.ring_status)
+		sim.events.append({"type": "ring_burn", "target": j})
 
 
 ## Raise the Fallen (ActionData.raise_fallen): the nearest of the user's own dead get up as ghosts, once each.

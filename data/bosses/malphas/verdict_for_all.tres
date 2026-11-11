@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/malphas/verdict_all_projectile.tres" id="2_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"verdict_for_all"
+display_name = "Verdict for All"
+description = "Names every one of you: three seconds later an axe falls where each stood, in a wide ring. Move, and not into each other."
+kind = 0
+startup = 60
+active = 4
+recovery = 60
+damage = 84
+hitstun = 44
+blockstun = 18
+poise = 3
+hitstop = 18
+is_special = true
+mana_cost = 0
+min_boss_phase = 2
+telegraphed = true
+projectile = ExtResource("2_r")

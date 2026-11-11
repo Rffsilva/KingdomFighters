@@ -112,7 +112,12 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 		# A party heal's wave, or a healing zone's pulse.
 		_add(out, &"area_holy_light", e.pos, 0.55, 1.15)
 		return
+	if e.type == "blink":
+		_add(out, &"strike_flames", e.from, 0.8, 1.3)
+		return
 	if e.type == "summon":
+		if e.has("at"):
+			return
 		_add(out, &"area_roar", sim.fighters[e.fighter].pos, 0.9, 0.75)
 		return
 	match e.type:
@@ -175,6 +180,8 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 			_add(out, &"stagger", target.pos, STAGGER_VOLUME)
 		"boss_phase":
 			_add(out, &"area_roar", target.pos, 1.0, 0.7)
+		"ring_start":
+			_add(out, &"strike_flames", target.pos, 1.0, 0.6)
 		"boss_ramp":
 			_add(out, &"area_roar", target.pos, 0.6, 1.2)
 		"raise_fallen":

@@ -986,6 +986,10 @@ func _line_clear(from: Vector2i, to: Vector2i) -> bool:
 	return true
 
 
+func line_clear(from: Vector2i, to: Vector2i) -> bool:
+	return _line_clear(from, to)
+
+
 ## Picks the heading of `f`'s assisted movement: straight at the target. The
 ## distance stays the move's own.
 func _pick_motion_aim(f: FighterState) -> void:
@@ -1398,8 +1402,8 @@ func _resolve_hits() -> void:
 				if chance > 0 and roll_percent() < chance:
 					apply_status(t, STATUS_GEMS[k][1])
 		if f.stats.unit != null and f.stats.unit.heat_max > 0 and hostile(f, t) \
-				and a != f.stats.unit.heat_vent and (f.stats.unit.heat_vent == null or a != f.stats.unit.heat_vent.next_action):
-			f.boss_heat = mini(f.stats.unit.heat_max, f.boss_heat + f.stats.unit.heat_per_hit)
+				and not BossRules.is_vent(f.stats.unit, a):
+			f.boss_heat = mini(f.stats.unit.heat_max, f.boss_heat + BossRules.heat_per_hit(f))
 		if f.stats.unit != null and f.stats.unit.chill_freezes and hostile(f, t) and t.health_milli > 0:
 			_chill_stack(t, chill_before, chill_ticks_before)
 		if f.unique_mask & Uniques.bit(Uniques.FREEZE) and hostile(f, t) and t.health_milli > 0:

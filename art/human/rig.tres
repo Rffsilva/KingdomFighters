@@ -34,6 +34,13 @@ walk_frame_ticks = 5
 two_hand_grip = 15.0
 shadow_scale = 1.05
 attack_motions = {
+&"unbound": "roar",
+&"unbound_vent": "slam",
+&"lava_flood": "roar",
+&"ash_cloud": "roar",
+&"twin_chains": "spear_lunge",
+&"twin_chains_second": "spear_lunge",
+&"verdict_for_all": "roar",
 &"rot_frenzy_walk": "roar",
 &"rot_step": "roar",
 &"whiteout_shatter": "roar",

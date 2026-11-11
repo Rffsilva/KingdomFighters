@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/vexara/ash_cloud_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/burning.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ash_cloud"
+display_name = "Ash Cloud"
+description = "Where she vanished the ash still hangs, and burns whoever stands in it."
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+damage = 12
+hitstun = 10
+blockstun = 6
+poise = 0
+hitstop = 6
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

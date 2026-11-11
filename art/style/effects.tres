@@ -5,6 +5,13 @@
 [resource]
 script = ExtResource("1_looks")
 elements = {
+&"unbound": &"fire",
+&"unbound_vent": &"fire",
+&"lava_flood": &"fire",
+&"ash_cloud": &"fire",
+&"twin_chains": &"fire",
+&"twin_chains_second": &"fire",
+&"verdict_for_all": &"fire",
 &"rot_frenzy_walk": &"nature",
 &"rot_step": &"nature",
 &"whiteout_shatter": &"ice",
@@ -750,6 +757,9 @@ elements = {
 &"toll_skill": &"blunt"
 }
 projectile_shapes = {
+&"lava_flood": &"flames",
+&"ash_cloud": &"flames",
+&"verdict_for_all": &"flames",
 &"rot_step": &"boulder",
 &"hurl_the_axe": &"axe",
 &"lava_tiles": &"flames",
@@ -1066,6 +1076,7 @@ projectile_shapes = {
 &"slag_lob_skill": &"fireball"
 }
 area_shapes = {
+&"unbound_vent": &"flames",
 &"molten_vent": &"flames",
 &"submerge": &"quake",
 &"root_slam": &"quake",

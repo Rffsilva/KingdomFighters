@@ -511,6 +511,15 @@ func _bossmove() -> void:
 			inputs.append(SimInput.new())
 		sim.step(inputs)
 		view.on_step(sim.events)
+		# The soldiers a boss calls stand round it (or where the call says).
+		for e in sim.events.duplicate():
+			if e.type != "summon":
+				continue
+			for k in e.count:
+				var called := DungeonRunner.soldier_stats(race, e.unit, maxi(1, boss.level - 3), k)
+				called.team = boss.team
+				var at: Vector2i = e.at + Vector2i(k * 48, 0) if e.has("at") else f.pos / CombatSim.UNITS_PER_PX + Vector2i(-120 + 80 * k, 130)
+				sim.add_fighter(called, at, 4)
 
 
 func _lineup() -> void:

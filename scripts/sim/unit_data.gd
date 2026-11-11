@@ -145,6 +145,36 @@ func uses_all_attacks() -> bool:
 ## Blizzard: from boss phase `blizzard_phase` on (0: never) the view closes in round the players. View only.
 @export var blizzard_phase := 0
 
+## Unbound: from boss phase `unbound_phase` on (0: never) the boss's hits add `unbound_heat_percent` of their heat and
+## a full gauge fires `unbound_vent` instead of `heat_vent`. Azrakul.
+@export var unbound_phase := 0
+@export var unbound_heat_percent := 200
+@export var unbound_vent: ActionData
+
+## Blink: every `blink_seconds` at the soonest, when an enemy stands within `blink_range_px` and the boss is free, it
+## vanishes to a spot `blink_distance_px` away (never through a wall), leaves the projectile of `blink_cloud` where
+## it stood and calls `blink_doubles` soldiers of `blink_double` to that spot (one more from boss phase
+## `blink_late_phase` on, 0: never). 0 range: no blink. Vexara.
+@export var blink_range_px := 0
+@export var blink_seconds := 7
+@export var blink_distance_px := 380
+@export var blink_cloud: ActionData
+@export var blink_double: StringName = &""
+@export var blink_doubles := 1
+@export var blink_late_phase := 0
+## Veil: from boss phase `veil_phase` on (0: never) the view goes dark round the players. View only.
+@export var veil_phase := 0
+
+## The closing ring: from boss phase `ring_phase` on (0: never) a ring of fire centred where the boss stood closes
+## from `ring_start_px` to `ring_end_px` over `ring_seconds`; every second an enemy outside it takes `ring_damage`
+## and `ring_status`. Malphas's The Pit Closes.
+@export var ring_phase := 0
+@export var ring_start_px := 520
+@export var ring_end_px := 240
+@export var ring_seconds := 40
+@export var ring_damage := 30
+@export var ring_status: BuffData
+
 ## The ramp: for every `ramp_step_percent` of its Health the boss has lost, its hits deal `ramp_damage_percent`
 ## more and its ring moves (ActionData.area_radius) reach `ramp_area_percent` further. Throk's Bloodrage.
 @export var ramp_step_percent := 10

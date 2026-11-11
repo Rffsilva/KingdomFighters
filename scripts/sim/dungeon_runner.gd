@@ -354,7 +354,12 @@ func _call_reinforcements() -> void:
 				"level": clampi(level, 1, theme.max_enemy_level), "party": map.party_size}
 			var stats := monster_stats(theme, recipe)
 			var toward := boss.pos / CombatSim.UNITS_PER_PX - map.tile_to_px(spot)
-			var fighter := sim.add_fighter(stats, map.tile_to_px(spot), Facing.from_offset(toward.x, toward.y))
+			# A soldier called to a spot (a blink's double) stands there, a little apart from the next.
+			var at: Vector2i = map.tile_to_px(spot)
+			if e.has("at"):
+				at = e.at + Vector2i(k * 48 - 24 * (e.count - 1), 0)
+				toward = boss.pos / CombatSim.UNITS_PER_PX - at
+			var fighter := sim.add_fighter(stats, at, Facing.from_offset(toward.x, toward.y))
 			rooms[room].monsters.append(fighter)
 			_reinforcements.append(fighter)
 			_made[fighter] = recipe

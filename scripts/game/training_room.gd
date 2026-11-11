@@ -193,6 +193,8 @@ func _call_reinforcements() -> void:
 			stats.team = BOSS_TEAM
 			stats.refill_on_ko = true
 			var at: Vector2i = boss.pos / CombatSim.UNITS_PER_PX + spots[(k + sim.tick) % spots.size()]
+			if e.has("at"):
+				at = e.at + Vector2i(k * 48, 0)
 			sim.add_fighter(stats, at, 0)
 
 
