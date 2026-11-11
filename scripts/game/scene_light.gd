@@ -208,10 +208,10 @@ func _draw_lights() -> void:
 		var t := float(bu.age) / ArenaView.BURST_LIFE
 		_pool(v.to_screen(bu.pos), bu.radius * BURST_REACH, bu.colors[0], BURST_POWER * (1.0 - t))
 	for im in v._impacts:
-		var t := float(im.age) / ArenaView.IMPACT_LIFE
+		var t := ArenaView.impact_t(im)
 		var colors: Array = ArenaView.STYLE.type_colors(im.type)
 		var share := PHYSICAL_SHARE * 2.0 if im.type in PHYSICAL else 1.0
-		_pool(v.to_screen(im.pos), IMPACT_REACH * (IMPACT_BIG if im.big else 1.0), colors[1].lerp(Color.WHITE, 0.4),
+		_pool(v.to_screen(im.pos), IMPACT_REACH * sqrt(ArenaView.impact_size(im)), colors[1].lerp(Color.WHITE, 0.4),
 			IMPACT_POWER * share * (1.0 - t) * (1.0 - t))
 	for pp in v._perfect_parries:
 		var t := float(pp.age) / ArenaView.PERFECT_PARRY_LIFE

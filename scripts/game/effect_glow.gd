@@ -18,6 +18,9 @@ const PROJECTILE_POOL_REACH := 5.0
 const PHYSICAL_SHARE := 0.25
 const IMPACT_FLASH := 0.9
 const IMPACT_REACH := 46.0
+## How strong an impact's air glow is (of IMPACT_FLASH), and the ticks its white heart lasts.
+const IMPACT_AIR := 0.45
+const IMPACT_WHITE_TICKS := 2
 const BURST_POOL := 0.6
 const SPARK_GLOW := 0.35
 const AREA_POOL := 0.4
@@ -116,14 +119,17 @@ func _draw() -> void:
 		_blob(ground, bu.radius * 1.4, bu.colors[0], BURST_POOL * (1.0 - t), true)
 		_blob(ground - Vector2(0, 20), bu.radius * 0.7, bu.colors[1], BURST_POOL * (1.0 - t) * (1.0 - t))
 	for im in v._impacts:
-		var t := float(im.age) / ArenaView.IMPACT_LIFE
+		var t := ArenaView.impact_t(im)
 		var colors: Array = ArenaView.STYLE.type_colors(im.type)
 		var ground: Vector2 = v.to_screen(im.pos)
 		var center := ground - Vector2(0, v._painter.head_top() * 0.5)
-		var size := 1.35 if im.big else 1.0
+		var size := sqrt(ArenaView.impact_size(im))
 		var fade := (1.0 - t) * (1.0 - t)
-		_blob(center, IMPACT_REACH * size * (0.6 + 0.6 * t), colors[1], IMPACT_FLASH * fade)
-		_blob(center, IMPACT_REACH * 0.35 * size, Color.WHITE, IMPACT_FLASH * fade)
+		# The impact pass (2026-11-11): the burst is an inked shape, so its air glow is the element's
+		# darker glow and the white heart lasts only IMPACT_WHITE_TICKS; a bright blob would wash it out.
+		_blob(center, IMPACT_REACH * size * (0.6 + 0.6 * t), colors[0], IMPACT_FLASH * IMPACT_AIR * fade)
+		if im.age < IMPACT_WHITE_TICKS:
+			_blob(center, IMPACT_REACH * 0.35 * size, Color.WHITE, IMPACT_FLASH * fade)
 		_blob(ground, IMPACT_REACH * 1.4 * size, colors[0], IMPACT_FLASH * 0.4 * fade, true)
 	for sp in v._sparks:
 		var t := float(sp.age) / ArenaView.SPARK_LIFE
