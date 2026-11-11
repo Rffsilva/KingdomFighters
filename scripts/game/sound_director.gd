@@ -169,6 +169,10 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 			_add(out, &"stagger", target.pos, STAGGER_VOLUME)
 		"boss_phase":
 			_add(out, &"area_roar", target.pos, 1.0, 0.7)
+		"boss_ramp":
+			_add(out, &"area_roar", target.pos, 0.6, 1.2)
+		"raise_fallen":
+			_add(out, &"bones_rise", target.pos, 0.9, 0.7)
 		"hazard":
 			_add(out, &"strike_thorns", target.pos, 0.9)
 		"tombstone":

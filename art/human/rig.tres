@@ -34,6 +34,12 @@ walk_frame_ticks = 5
 two_hand_grip = 15.0
 shadow_scale = 1.05
 attack_motions = {
+&"hurl_the_axe": "throw",
+&"raise_the_fallen": "roar",
+&"ghost_walk": "roar",
+&"raise_totems_again": "roar",
+&"gate_charge": "dash",
+&"siege_gate": "roar",
 &"cinder_ring": "boss_ring",
 &"call_the_cinders": "boss_call",
 &"ashfall": "boss_stomp",

@@ -174,6 +174,10 @@ var boss_heat := 0
 var wall_ticks := 0
 var beam_serial := -1
 var crack_milli := 0
+## The ramp (UnitData.ramp_damage_percent): the steps of Health the boss has lost, as last told to the view.
+var boss_ramp := 0
+## Raised once already by a boss's Raise the Fallen (ActionData.raise_fallen): it stays down the next time.
+var raised := false
 ## Skyfall (Aurelion's unique): ticks left of the dive a Dodge armed, and of the rest after a dive.
 var dive_ticks := 0
 var dive_rest_ticks := 0

@@ -456,7 +456,7 @@ func scaling_bonus(f: FighterState, a: ActionData) -> int:
 func hit_damage_milli(f: FighterState, a: ActionData, melee: bool) -> int:
 	var skill := 100 if f.stats.unit != null and f.stats.unit.category == UnitData.Category.BOSS else rules.skill_damage_percent(a)
 	return (_hit_damage_base_milli(f, a, melee) * skill / 100 * f.stats.damage_percent() / 100
-		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100)
+		* rules.soldier_level_damage_percent(f.stats) / 100 * _rage_percent(f) / 100 * _form_percent(f, a) / 100 * _bloodrage_damage_percent(f) / 100 * BossRules.ramp_percent(f, true) / 100)
 
 
 ## A transformation's damage percent on its own moves, else 100.
@@ -2761,6 +2761,8 @@ func _apply_self_effects() -> void:
 			continue
 		if f.action.self_buff:
 			apply_buff(f, f.action.self_buff)
+		if f.action.raise_fallen > 0:
+			BossRules.raise_fallen(self, i, f)
 		if f.action.summon_count > 0:
 			events.append({"type": "summon", "fighter": i, "unit": f.action.summon_unit,
 				"count": f.action.summon_count, "action": f.action.id})
@@ -3076,8 +3078,10 @@ func _move_projectiles() -> void:
 		if p.action.projectile.motion != ProjectileData.Motion.STRAIGHT:
 			_move_orbiter(p)
 			continue
+		if p.action.projectile.returns:
+			_turn_boomerang(p)
 		# One with nobody left to hit rests where it is (see _expire_projectiles).
-		if not _projectile_has_targets(p):
+		elif not _projectile_has_targets(p):
 			continue
 		var pixels := p.action.projectile.hit_back_speed if p.batted else p.action.projectile.speed * p.speed_percent / 100
 		if _in_whiteout(p):
@@ -3085,6 +3089,28 @@ func _move_projectiles() -> void:
 		p.pos += projectile_heading(p) * _units_per_tick(pixels) / Facing.SCALE
 		if p.cooldown > 0:
 			p.cooldown -= 1
+
+
+## A boomerang (ProjectileData.returns): from half its lifetime it heads for its owner, free to hit again whoever it
+## passed on the way out, and ends in the owner's hand.
+func _turn_boomerang(p: ProjectileState) -> void:
+	var data := p.action.projectile
+	var half := data.lifetime / 2
+	if p.ticks_left > half:
+		return
+	var owner := fighters[p.owner]
+	if p.ticks_left == half:
+		p.struck.clear()
+		p.ignored.clear()
+		p.evaded_by.clear()
+		p.hits_left = data.max_hits
+		events.append({"type": "boomerang_turn", "fighter": p.owner, "pos": p.pos})
+	p.dir = unit_toward(p.pos, owner.pos)
+	p.facing = Facing.from_offset(p.dir.x, p.dir.y)
+	var d := owner.pos - p.pos
+	var reach := (data.radius + owner.stats.radius()) * UNITS_PER_PX
+	if d.x * d.x + d.y * d.y <= reach * reach or owner.lies_dead():
+		p.ticks_left = 0
 
 
 ## An ORBIT projectile turns around its owner; a SEEK one (a familiar on the
@@ -3302,7 +3328,8 @@ func hitbox_contains_point(f: FighterState, at: Vector2i, radius_px: int) -> boo
 ## The radius in pixels of the area action `f` is performing, with its Wide Cast gems.
 func area_radius_of(f: FighterState) -> int:
 	return f.stats.scaled(f.action.area_radius) \
-		* (100 + skill_gem(f, f.action, GemData.Effect.INCREASE_SKILL_AREA)) / 100 * f.stats.run_area_percent / 100
+		* (100 + skill_gem(f, f.action, GemData.Effect.INCREASE_SKILL_AREA)) / 100 * f.stats.run_area_percent / 100 \
+		* BossRules.ramp_percent(f, false) / 100
 
 
 ## The pixels a Reach gem adds to the melee action `f` is performing.

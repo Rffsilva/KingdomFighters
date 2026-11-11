@@ -23,6 +23,8 @@ extends SceneTree
 ##     for the AI, gap=<px> between them; race=goblin unit=grunt|champion|elite
 ##     make the opponent a soldier of that race, in its gear; variant=<n> for
 ##     the nth weapon of its unit type).
+##   bossmove: a boss in the arena doing one of its moves: race=orc unit=orc_warchief move=<res path of the
+##     action> phase=<n> (its boss phase) health=<percent> ticks=<n> gap=<px>; corpse=1 adds a dead grunt of its side.
 ##   drops: a mini-boss dummy dies (10 coins and 2 potions), `ticks` ticks (default 60)
 ##     later; `preset` is the player.
 ##   tiers: a preset in each of its gear tiers 1 to 4 (a row each; only=<preset>,
@@ -95,6 +97,8 @@ func _initialize() -> void:
 			_bosses()
 		"drops":
 			_drops()
+		"bossmove":
+			_bossmove()
 		"tiers":
 			_tiers()
 		"levels":
@@ -475,6 +479,37 @@ func _drops() -> void:
 	sim._check_ko(sim.fighters[1], 1)
 	for t in int(args.get("ticks", "60")):
 		sim.step([SimInput.new()] as Array[SimInput])
+		view.on_step(sim.events)
+
+
+func _bossmove() -> void:
+	_vp.size = Vector2i(1280, 720)
+	var sim := CombatSim.new(CONFIG, 1)
+	var player := _player(args.get("preset", "barbarian"))
+	player.max_health = 100000
+	sim.add_fighter(player, Vector2i(-int(args.get("gap", "260")), 0), 0)
+	var race := _race(args.get("race", "orc"))
+	var boss := DungeonRunner.soldier_stats(race, StringName(args.get("unit", "orc_warchief")), int(args.get("level", "15")))
+	var b := sim.add_fighter(boss, Vector2i(160, 0), 4)
+	var f := sim.fighters[b]
+	f.health_milli = f.max_health() * 10 * int(args.get("health", "100"))
+	f.boss_phase = int(args.get("phase", "0"))
+	if args.has("corpse"):
+		var grunt := DungeonRunner.soldier_stats(race, &"grunt", 12)
+		grunt.team = boss.team
+		var g := sim.add_fighter(grunt, Vector2i(20, 110), 4)
+		sim.hazard_hit(g, 99999999)
+	var view := ArenaView.new()
+	view.sim = sim
+	_vp.add_child(view)
+	if args.has("move"):
+		f.boss_queue.append(load(args["move"]))
+	for t in int(args.get("ticks", "60")):
+		f.ai_cooldown = 100000
+		var inputs: Array[SimInput] = []
+		for i in sim.fighters.size():
+			inputs.append(SimInput.new())
+		sim.step(inputs)
 		view.on_step(sim.events)
 
 

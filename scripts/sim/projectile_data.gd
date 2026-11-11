@@ -34,6 +34,9 @@ enum Motion { STRAIGHT, ORBIT, SEEK }
 @export var hit_back_speed := 300
 @export var hit_back_fuse := 30
 ## Pixels per second, along the shooter's facing.
+## A boomerang: half way through its lifetime it turns and flies back to whoever threw it, and may hit again
+## everyone it passed. It is gone when it is back in hand. Throk's thrown axe.
+@export var returns := false
 @export var speed := 330
 ## Frames before it fades out.
 @export var lifetime := 100

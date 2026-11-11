@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/ghost_walk_buff.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/bosses/bonecaller/raise_totems_again.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"ghost_walk"
+display_name = "Ghost Walk"
+description = "Steps out of his body: a fast ghost for a few seconds, and every corpse in the room rises."
+kind = 0
+startup = 58
+active = 6
+recovery = 30
+no_hitbox = true
+is_special = true
+mana_cost = 0
+raise_fallen = 6
+raise_health_percent = 40
+telegraphed = true
+self_buff = ExtResource("2_r")
+next_action = ExtResource("3_r")
