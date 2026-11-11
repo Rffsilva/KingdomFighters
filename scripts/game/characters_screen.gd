@@ -891,7 +891,7 @@ static func _weapon_text(w: WeaponData) -> String:
 	return "%s  (%s%s)" % [w.display_name, w.types_text(), ", two-handed" if w.two_handed else ""]
 
 
-static func _armor_text(piece: ArmorData) -> String:
+static func _armor_text(piece: ArmorData, with_needs := true) -> String:
 	if piece == null:
 		return "None"
 	var gives := PackedStringArray()
@@ -906,7 +906,7 @@ static func _armor_text(piece: ArmorData) -> String:
 	if piece.health_percent:
 		gives.append("health %d%%" % piece.health_percent)
 	gives.append("weight %d" % piece.weight)
-	return "%s\n%s%s" % [piece.display_name, _tier_text(piece.tier, piece.requirement_text()), ", ".join(gives)]
+	return "%s\n%s%s" % [piece.display_name, _tier_text(piece.tier, piece.requirement_text() if with_needs else ""), ", ".join(gives)]
 
 
 ## "Tier 2, needs Str 30: " for a tiered item (requirement_text), "" for others.
