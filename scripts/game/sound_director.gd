@@ -102,6 +102,12 @@ func _event_cues(out: Array[Dictionary], sim: CombatSim, e: Dictionary) -> void:
 	if e.type == "burst":
 		_add(out, &"strike_flames", e.pos, 1.0, 0.8)
 		return
+	if e.type == "ice_shatter":
+		_add(out, &"barrier_break", e.pos, 1.0, 0.7)
+		return
+	if e.type == "frenzy_pool":
+		_add(out, &"strike_thorns", e.pos, 0.5, 0.7)
+		return
 	if e.type == "heal_wave":
 		# A party heal's wave, or a healing zone's pulse.
 		_add(out, &"area_holy_light", e.pos, 0.55, 1.15)

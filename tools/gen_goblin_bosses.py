@@ -168,6 +168,8 @@ def unit(id, title, desc, category, **kw):
     rise = kw.pop("rise_action", None)
     banner = kw.pop("banner_buff", None)
     vent = kw.pop("heat_vent", None)
+    plague = kw.pop("plague_status", None)
+    pool = kw.pop("frenzy_pool", None)
     for k, v in kw.items():
         r.set(k, v)
     if ward:
@@ -183,6 +185,10 @@ def unit(id, title, desc, category, **kw):
         r.ref("banner_buff", banner)
     if vent:
         r.ref("heat_vent", vent)
+    if plague:
+        r.ref("plague_status", plague)
+    if pool:
+        r.ref("frenzy_pool", pool)
     r.refs("specials", "res://scripts/sim/action_data.gd", specials)
     if ai_path:
         r.ref("ai", ai_path)

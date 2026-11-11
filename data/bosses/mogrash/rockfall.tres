@@ -7,7 +7,7 @@
 script = ExtResource("1_script")
 id = &"rockfall"
 display_name = "Rockfall"
-description = "Roars at the ceiling: boulders fall, one on each of you and more across the room. The rings show where."
+description = "Roars at the ceiling: boulders fall, one on each of you and more across the room. The rings show where, and the rubble stays: use it as cover."
 kind = 0
 startup = 70
 active = 4

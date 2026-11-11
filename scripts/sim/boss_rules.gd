@@ -27,6 +27,8 @@ static func step(sim: CombatSim, index: int) -> void:
 	_ice_walls(sim, index, f, unit)
 	_beam(sim, index, f)
 	_ramp(sim, index, f, unit)
+	_plague(sim, index, f, unit)
+	_frenzy(sim, index, f, unit)
 
 
 ## Phases start once the Health falls to their percent; every one crossed
@@ -252,6 +254,60 @@ static func _ramp(sim: CombatSim, index: int, f: FighterState, _unit: UnitData) 
 	if steps > f.boss_ramp:
 		f.boss_ramp = steps
 		sim.events.append({"type": "boss_ramp", "target": index, "steps": steps})
+
+
+## Plague: the boss's poison jumps between its enemies when they stand together.
+static func _plague(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.plague_status == null or unit.plague_radius_px <= 0:
+		return
+	f.plague_ticks -= 1
+	if f.plague_ticks > 0:
+		return
+	f.plague_ticks = unit.plague_seconds * CombatSim.TICKS_PER_SECOND
+	var reach := unit.plague_radius_px * CombatSim.UNITS_PER_PX
+	var carriers: Array[int] = []
+	for j in sim.fighters.size():
+		var c := sim.fighters[j]
+		if j != index and c.status != FighterState.Status.KO and CombatSim.hostile(f, c) and c.status_effect == unit.plague_status:
+			carriers.append(j)
+	for j in carriers:
+		var c := sim.fighters[j]
+		for k in sim.fighters.size():
+			var t := sim.fighters[k]
+			if k == j or k == index or t.status == FighterState.Status.KO or not CombatSim.hostile(f, t) or t.status_effect == unit.plague_status:
+				continue
+			var d := t.pos - c.pos
+			if d.x * d.x + d.y * d.y <= reach * reach:
+				sim.apply_status(t, unit.plague_status)
+				sim.events.append({"type": "plague", "target": k, "from": j})
+
+
+## Frenzy: in its last phase the boss leaves a pool wherever it has walked.
+static func _frenzy(sim: CombatSim, index: int, f: FighterState, unit: UnitData) -> void:
+	if unit.frenzy_phase <= 0 or unit.frenzy_pool == null or f.boss_phase < unit.frenzy_phase:
+		return
+	if not f.frenzy_on:
+		f.frenzy_on = true
+		f.frenzy_at = f.pos
+		return
+	var d := f.pos - f.frenzy_at
+	var step := unit.frenzy_step_px * CombatSim.UNITS_PER_PX
+	if d.x * d.x + d.y * d.y < step * step:
+		return
+	var a := unit.frenzy_pool
+	var p := ProjectileState.new()
+	p.owner = index
+	p.action = a
+	p.action_serial = -1
+	p.facing = f.facing
+	p.poise = 1
+	p.damage_milli = sim.hit_damage_milli(f, a, false)
+	p.ticks_left = a.projectile.lifetime
+	p.hits_left = a.projectile.max_hits
+	p.pos = f.frenzy_at
+	sim.projectiles.append(p)
+	sim.events.append({"type": "frenzy_pool", "target": index, "pos": p.pos})
+	f.frenzy_at = f.pos
 
 
 ## Raise the Fallen (ActionData.raise_fallen): the nearest of the user's own dead get up as ghosts, once each.

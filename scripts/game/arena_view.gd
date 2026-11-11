@@ -156,6 +156,11 @@ const GHOST_COLOR := Color(0.72, 0.6, 1.0)
 const GHOST_TINT := 0.85
 const GHOST_ALPHA := 0.5
 const GATE_BUFF := &"siege_gate"
+const RUBBLE_RISE := 20.0
+const BLIZZARD_CLEAR := 230.0
+var _blizzard_veil: GradientTexture2D
+const BLIZZARD_ALPHA := 0.9
+const BLIZZARD_COLOR := Color(0.9, 0.95, 1.0)
 const GATE_SLAB := Vector2(44.0, 84.0)
 const GATE_THICK := 9.0
 const GATE_SKEW := 0.7
@@ -1036,6 +1041,7 @@ func _draw() -> void:
 	_draw_shards()
 	_draw_bolts()
 	_draw_popups()
+	_draw_blizzard()
 	var lit := _hud_apart() and _hud_twin != null
 	if show_hud and not lit:
 		_draw_boss_bars()
@@ -1858,6 +1864,68 @@ func _draw_boss_rework_floor() -> void:
 		_inked(PackedVector2Array([c0, b0, b0 + rise, c0 + rise]), Color(ice[1].darkened(0.2), 0.9 * fade), 2.0)
 		_inked(PackedVector2Array([a0 + rise, b0 + rise, c0 + rise, d0 + rise]), Color(ice[0], 0.85 * fade), 2.0)
 		k += 5
+	_draw_rubble()
+
+
+## The heaps a rockfall left (CombatSim.rubble): squat blocks of broken stone, crumbling as their time runs out.
+func _draw_rubble() -> void:
+	var k := 0
+	while k < sim.rubble.size():
+		var r := Vector2i(sim.rubble[k], sim.rubble[k + 1]) * CombatSim.UNITS_PER_PX
+		var e := Vector2i(sim.rubble[k] + sim.rubble[k + 2], sim.rubble[k + 1] + sim.rubble[k + 3]) * CombatSim.UNITS_PER_PX
+		var fade := clampf(sim.rubble[k + 4] / 40.0, 0.0, 1.0)
+		var a0 := to_screen(r)
+		var b0 := to_screen(Vector2i(e.x, r.y))
+		var c0 := to_screen(e)
+		var d0 := to_screen(Vector2i(r.x, e.y))
+		var rise := Vector2(0.0, -RUBBLE_RISE)
+		var stone := STYLE.stone_light.lightened(0.3)
+		_inked(PackedVector2Array([d0, c0, c0 + rise, d0 + rise]), Color(stone, fade), 2.0)
+		_inked(PackedVector2Array([c0, b0, b0 + rise, c0 + rise]), Color(stone.darkened(0.3), fade), 2.0)
+		_inked(PackedVector2Array([a0 + rise, b0 + rise, c0 + rise, d0 + rise]), Color(stone.lightened(0.12), fade), 2.0)
+		# Broken boulders heaped on it and fallen at its foot, the same every frame.
+		var mid := (a0 + c0) * 0.5
+		for n in 5:
+			var off := Vector2(((k * 7 + n * 13) % 23) - 11.0, ((k * 5 + n * 11) % 9) - 4.0)
+			var size := 15.0 - n * 2.0
+			var at := mid + rise + Vector2(off.x * 1.5, off.y - size * 0.6)
+			_inked(PackedVector2Array([at + Vector2(-size, 0.0), at + Vector2(-size * 0.4, -size), at + Vector2(size * 0.6, -size * 0.8),
+				at + Vector2(size, 0.1 * size), at + Vector2(0.2 * size, size * 0.6)]), Color(stone.lightened(0.1 * (n % 3)), fade), 2.0)
+		for n in 3:
+			_facet(d0.lerp(c0, 0.15 + 0.35 * n) + Vector2(0.0, 7.0), 5.0 + n, Color(stone.darkened(0.3), fade))
+		k += 5
+
+
+## Whiteout (UnitData.blizzard_phase): while a boss of the blizzard stands in its last phase, snow closes in round
+## the fighter the HUD follows; only what is near can be seen.
+func _draw_blizzard() -> void:
+	var on := false
+	for f in sim.fighters:
+		var unit := f.stats.unit
+		if unit != null and unit.blizzard_phase > 0 and f.boss_phase >= unit.blizzard_phase and f.status != FighterState.Status.KO and not f.dormant:
+			on = true
+	if not on or hud_fighter < 0 or hud_fighter >= sim.fighters.size():
+		return
+	var at := to_screen(sim.fighters[hud_fighter].pos) - Vector2(0.0, 40.0)
+	var far := view_size().length() * 1.2
+	if _blizzard_veil == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, BLIZZARD_CLEAR / far, minf(0.95, BLIZZARD_CLEAR * 2.2 / far), 1.0])
+		g.colors = PackedColorArray([Color(BLIZZARD_COLOR, 0.0), Color(BLIZZARD_COLOR, 0.0), Color(BLIZZARD_COLOR, BLIZZARD_ALPHA),
+			Color(BLIZZARD_COLOR, BLIZZARD_ALPHA)])
+		_blizzard_veil = GradientTexture2D.new()
+		_blizzard_veil.gradient = g
+		_blizzard_veil.fill = GradientTexture2D.FILL_RADIAL
+		_blizzard_veil.fill_from = Vector2(0.5, 0.5)
+		_blizzard_veil.fill_to = Vector2(1.0, 0.5)
+		_blizzard_veil.width = 256
+		_blizzard_veil.height = 256
+	draw_texture_rect(_blizzard_veil, Rect2(at - Vector2(far, far), Vector2(far, far) * 2.0), false)
+	for k in 40:
+		var a := k * 2.399 + sim.tick * 0.004
+		var d := BLIZZARD_CLEAR * (0.5 + 1.1 * fposmod(k * 0.37 + sim.tick * 0.006, 1.0))
+		var s := at + Vector2(cos(a), sin(a) * 0.7) * d
+		draw_line(s, s + Vector2(-34.0, 12.0), Color(BLIZZARD_COLOR, 0.5), 2.0)
 
 
 ## In a dungeon, Skarn's eggs and Nyssara's crystals (the world's painter draws its own): an egg is a speckled oval that

@@ -6,16 +6,18 @@
 [ext_resource type="Resource" path="res://data/armor/bosses/murkgut_slab.tres" id="4_r"]
 [ext_resource type="Resource" path="res://data/armor/bosses/murkgut_greaves.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/bosses/murkgut/murkgut_log.tres" id="6_r"]
-[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="7_r"]
-[ext_resource type="Resource" path="res://data/bosses/murkgut/bog_spit.tres" id="8_r"]
-[ext_resource type="Resource" path="res://data/bosses/murkgut/mire_pound.tres" id="9_r"]
-[ext_resource type="Resource" path="res://data/bosses/murkgut/swamp_call.tres" id="10_r"]
-[ext_resource type="Resource" path="res://data/bosses/murkgut/bog_flood.tres" id="11_r"]
-[ext_resource type="Resource" path="res://data/bosses/murkgut/submerge.tres" id="12_r"]
-[ext_resource type="Resource" path="res://data/bosses/murkgut/ai.tres" id="13_r"]
-[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="14_r"]
-[ext_resource type="Resource" path="res://data/bosses/murkgut/phase_1.tres" id="15_r"]
-[ext_resource type="Resource" path="res://data/bosses/murkgut/phase_2.tres" id="16_r"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="7_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/rot_step.tres" id="8_r"]
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="9_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/bog_spit.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/mire_pound.tres" id="11_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/swamp_call.tres" id="12_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/bog_flood.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/submerge.tres" id="14_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/ai.tres" id="15_r"]
+[ext_resource type="Script" path="res://scripts/sim/boss_phase.gd" id="16_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/phase_1.tres" id="17_r"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/phase_2.tres" id="18_r"]
 
 [resource]
 script = ExtResource("1_script")
@@ -36,11 +38,17 @@ can_dodge = false
 uses_skills = true
 has_mana = false
 has_super_gauge = false
+plague_radius_px = 110
+plague_seconds = 2
+frenzy_phase = 2
+frenzy_step_px = 90
 helm = ExtResource("2_r")
 gloves = ExtResource("3_r")
 chest = ExtResource("4_r")
 pants = ExtResource("5_r")
 weapon = ExtResource("6_r")
-specials = Array[ExtResource("7_r")]([ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r"), ExtResource("11_r"), ExtResource("12_r")])
-ai = ExtResource("13_r")
-phases = Array[ExtResource("14_r")]([ExtResource("15_r"), ExtResource("16_r")])
+plague_status = ExtResource("7_r")
+frenzy_pool = ExtResource("8_r")
+specials = Array[ExtResource("9_r")]([ExtResource("10_r"), ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r"), ExtResource("14_r")])
+ai = ExtResource("15_r")
+phases = Array[ExtResource("16_r")]([ExtResource("17_r"), ExtResource("18_r")])

@@ -34,6 +34,9 @@ walk_frame_ticks = 5
 two_hand_grip = 15.0
 shadow_scale = 1.05
 attack_motions = {
+&"rot_frenzy_walk": "roar",
+&"rot_step": "roar",
+&"whiteout_shatter": "roar",
 &"hurl_the_axe": "throw",
 &"raise_the_fallen": "roar",
 &"ghost_walk": "roar",

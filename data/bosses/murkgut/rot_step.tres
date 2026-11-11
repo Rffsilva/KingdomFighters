@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ActionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/action_data.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/bosses/murkgut/rot_step_projectile.tres" id="2_r"]
+[ext_resource type="Resource" path="res://data/statuses/poisoned.tres" id="3_r"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"rot_step"
+display_name = "Rot Pool"
+description = "A pool of poison where Murkgut walked."
+kind = 0
+startup = 1
+active = 1
+recovery = 1
+damage = 10
+hitstun = 8
+blockstun = 6
+poise = 0
+hitstop = 4
+is_special = true
+mana_cost = 0
+projectile = ExtResource("2_r")
+hit_status = ExtResource("3_r")

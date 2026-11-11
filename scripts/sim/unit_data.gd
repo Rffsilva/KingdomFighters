@@ -132,6 +132,19 @@ func uses_all_attacks() -> bool:
 @export var wall_thick_px := 36
 @export var wall_max := 3
 
+## Plague: every `plague_seconds`, a fighter hostile to the boss that carries `plague_status` passes it to its own
+## side within `plague_radius_px` (0: no plague). Murkgut.
+@export var plague_status: BuffData
+@export var plague_radius_px := 0
+@export var plague_seconds := 2
+## Frenzy: from boss phase `frenzy_phase` on (0: never), every `frenzy_step_px` the boss walks leaves the projectile
+## of `frenzy_pool` where it stood. Murkgut's Rot Frenzy.
+@export var frenzy_phase := 0
+@export var frenzy_step_px := 90
+@export var frenzy_pool: ActionData
+## Blizzard: from boss phase `blizzard_phase` on (0: never) the view closes in round the players. View only.
+@export var blizzard_phase := 0
+
 ## The ramp: for every `ramp_step_percent` of its Health the boss has lost, its hits deal `ramp_damage_percent`
 ## more and its ring moves (ActionData.area_radius) reach `ramp_area_percent` further. Throk's Bloodrage.
 @export var ramp_step_percent := 10
