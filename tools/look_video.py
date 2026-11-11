@@ -35,6 +35,7 @@ CLIPS = {
     "fx_ground": ("tools/play/look/fx_ground.txt", "720:405:280:120", "Ground effects: earthquake, fire carpet, sea of flames, embers"),
     "monsters": ("tools/play/look/monsters.txt", "720:405:280:120", "A Champion of each race walks up and attacks: race motion and rank marks"),
     "hammer_closeup": ("tools/play/look/hammer_closeup.txt", "720:405:200:110", "Close-up: Combo, Unique, walk, dodge, hit, block"),
+    "impact_ladder": ("tools/play/look/impact_ladder.txt", "560:315:360:160", "Impact ladder: hammer and staff Combo, Unique, both Specials and the Super"),
 }
 
 

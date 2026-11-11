@@ -37,21 +37,26 @@ const SHAKE_TICKS := [0, 6, 8, 11, 16]
 ## Impact burst: scale of the star and chips, scale of the floor ring's reach, number of chips.
 const BURST_SCALE := [1.0, 1.35, 1.7, 2.3, 3.0]
 const RING_SCALE := [1.0, 1.2, 1.6, 2.2, 3.0]
-const CHIP_COUNT := [7, 9, 12, 18, 26]
+## Chips are one polygon each (ImpactFx._chip), so rung 1 stays cheaper than an impact before the ladder.
+const CHIP_COUNT := [5, 7, 10, 14, 20]
+## Ticks a burst lasts: rung 1 is a flick, a big Super's burst plays out.
+const LIFE_TICKS := [12, 16, 24, 32, 42]
 ## The white core flash at the hit: opacity at the first frame and ticks it lasts.
 const FLASH_STRENGTH := [0.0, 0.0, 0.6, 0.85, 1.0]
 const FLASH_TICKS := [0, 0, 1, 2, 2]
 ## Camera punch-in when the followed fighter attacks: percent of the zoom, and ticks it springs back over.
 const PUNCH_PERCENT := [0.0, 0.0, 0.0, 4.0, 6.0]
 const PUNCH_TICKS := 10
-## The ground scar a blow leaves (seconds it lingers), for the effects pass to draw.
-const SCAR_SECONDS := [0.0, 0.0, 0.5, 1.5, 3.0]
-## The weapon trail's width in pixels (0: none), for the effects pass to draw.
-const TRAIL_WIDTH := [0.0, 2.0, 3.0, 5.0, 8.0]
+## The ground scar a blow leaves (seconds it lingers, 0: none; ImpactFx draws it).
+const SCAR_SECONDS := [0.0, 0.0, 2.0, 3.5, 5.0]
+## The swing arc behind a weapon's tip (ImpactFx): its width in pixels and the ticks a sample of it lives.
+const TRAIL_WIDTH := [9.0, 11.0, 14.0, 17.0, 21.0]
+const TRAIL_TICKS := [5, 7, 9, 12, 15]
 ## The Super beat: how much the world darkens when the followed fighter starts a Super (0.45 leaves 55%),
 ## and the ticks it lasts. Only the followed fighter's own Super dims.
-const DIM_STRENGTH := [0.0, 0.0, 0.0, 0.3, 0.45]
-const DIM_TICKS := [0, 0, 0, 8, 12]
+const DIM_STRENGTH := [0.0, 0.0, 0.0, 0.4, 0.5]
+## A big Super holds its beat longer.
+const DIM_TICKS := [0, 0, 0, 10, 14]
 
 
 static func clamp_rung(rung: int) -> int:
@@ -138,6 +143,14 @@ static func scar_seconds(r: int) -> float:
 
 static func trail_width(r: int) -> float:
 	return float(_at(TRAIL_WIDTH, r))
+
+
+static func trail_ticks(r: int) -> int:
+	return int(_at(TRAIL_TICKS, r))
+
+
+static func life_ticks(r: int) -> int:
+	return int(_at(LIFE_TICKS, r))
 
 
 static func dim_strength(r: int, reduced := false) -> float:

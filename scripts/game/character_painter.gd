@@ -590,6 +590,7 @@ func _chain_stretch(f: FighterState, spec: Dictionary) -> float:
 func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2, tick: int) -> void:
 	var st: Dictionary = _anim_state[f.get_instance_id()]
 	var trail: Array = st.get("trail", [])
+	st.trail_feet = feet
 	if st.get("trail_tick", -1) != tick:
 		st.trail_tick = tick
 		# Sampled from the wind-up on, so the first AF frame sweeps the whole swing.
@@ -617,6 +618,17 @@ func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2
 		var colors := PackedColorArray([color, color, color])
 		canvas.draw_primitive(PackedVector2Array([feet + a[0], feet + a[1], feet + b[1]]), colors, PackedVector2Array())
 		canvas.draw_primitive(PackedVector2Array([feet + a[0], feet + b[1], feet + b[0]]), colors, PackedVector2Array())
+
+
+## Read only, for the view's swing arcs (impact pass 2026-11-11): the swing smear's samples, oldest
+## first, as [grip, tip] in canvas pixels where the fighter was last drawn; empty when none.
+func swing_samples(f: FighterState) -> Array:
+	var st: Dictionary = _anim_state.get(f.get_instance_id(), {})
+	var feet: Vector2 = st.get("trail_feet", Vector2.ZERO)
+	var out := []
+	for sample in st.get("trail", []):
+		out.append([feet + sample[0], feet + sample[1]])
+	return out
 
 
 ## Grip and tip of what the arm swings, relative to the feet.
