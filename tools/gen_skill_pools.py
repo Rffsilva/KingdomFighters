@@ -23,6 +23,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import hitstop_ladder  # noqa: E402
 import skill_chart  # noqa: E402
 
 POOLS = os.path.join(ROOT, "tools/skill_pools")
@@ -237,7 +238,13 @@ def stage(arche, cat, s, sid, folder, first, looks, motions):
     hs = s.get("hs", 0)
     f += [("hitstun", hs), ("blockstun", s.get("bs", hs // 3))]
     poise = {"special": s.get("poise", 0), "super": 3, "ultimate": 4}[cat]
-    f += [("poise", poise), ("hitstop", s.get("stop", 0 if s.get("no_hitbox") else 10))]
+    # The hit freeze ladder (tools/hitstop_ladder.json): the Skill's rung by its cost, a short
+    # freeze on a stage with a follow-up, `stop` is the freeze before the ladder.
+    rung = hitstop_ladder.rung_of_cost(cat == "special", 1 if cat == "super" else 2)
+    stop = hitstop_ladder.freeze(s.get("stop", 0 if s.get("no_hitbox") else 10), rung,
+                                 has_next=bool(s.get("next")),
+                                 rehit_melee=bool(s.get("rehit")) and "proj" not in s)
+    f += [("poise", poise), ("hitstop", stop)]
     for key, field in [("reach", "reach"), ("hw", "half_width"), ("area", "area_radius"), ("rehit", "rehit_interval"),
                        ("auto_face", "auto_face_range"), ("heal", "heal"),
                        ("heal_r", "heal_radius")]:

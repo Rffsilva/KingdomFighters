@@ -38,16 +38,16 @@ These come from the design docs. Breaking one is a design change: ask the user, 
 | **Light** SF / AF / RF | 4 / 3 / 6 | 7 / 3 / 12 | 8 / 3 / 13 | SF 3–8, AF 2–4, RF 6–14 |
 | Stamina, damage | 12, 8 | 14, 7 | 14, 7 | 10–15, 6–10 |
 | Hitstun / blockstun | 10 / 5 | 16 / 6 | 18 / 6 | 10–18 / 4–8 |
-| Hitstop, reach, push | 8, 35, 8 | 8, 40, 8 | 8, 58, 8 | 8, 30–60, 6–10 |
+| Hitstop, reach, push | 6, 35, 8 | 6, 40, 8 | 6, 58, 8 | 6, 30–60, 6–10 |
 | Proximity lock | 45 | 50 | 55 | 40–60 |
 | **Medium** SF / AF / RF | 8 / 6 / 9 | 12 / 5 / 16 | 13 / 4 / 17 | SF 7–14, AF 4–7, RF 9–18 |
 | Stamina, damage | 16, 12 | 18, 12 | 18, 11 | 14–20, 10–15 |
 | Hitstun / blockstun | 15 / 5 | 26 / 8 | 26 / 8 | 15–28 / 5–10 |
-| Hitstop, reach, push | 10, 50, 12 | 10, 55, 14 | 10, 75, 14 | 10, 45–75, 10–16 |
+| Hitstop, reach, push | 6, 50, 12 | 6, 55, 14 | 6, 75, 14 | 6, 45–75, 10–16 |
 | **Heavy** SF / AF / RF | 12 / 6 / 20 | 22 / 6 / 28 | 23 / 6 / 30 | SF 12–26, AF 5–8, RF 18–32 |
 | Stamina, damage | 22, 18 | 24, 20 | 26, 20 | 20–28, 16–26 |
 | Hitstun / blockstun | 32 / 16 | 30 / 14 | 30 / 14 | 28–36 / 12–18 |
-| Hitstop, reach, push | 12, 65, −10 | 12, 70, 30 | 12, 90, 24 | 12–14, 60–95, −15 to 40 |
+| Hitstop, reach, push | 10, 65, −10 | 10, 70, 30 | 10, 90, 24 | 10, 60–95, −15 to 40 |
 | **Parry** SF / AF / RF | 2 / 10 / 4 | 2 / 10 / 6 | 3 / 9 / 7 | SF 2–3, AF 8–12, RF 4–8 |
 | Stamina | 10 | 10 | 10 | 8–12 |
 

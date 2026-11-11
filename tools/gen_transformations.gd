@@ -9,6 +9,7 @@ extends SceneTree
 ## art/style/effects.tres's buff_types (by hand, art stays out of here). Run with:
 ##   godot --headless --path . --script res://tools/gen_transformations.gd
 
+const Ladder := preload("res://tools/hitstop_ladder.gd")
 const OUT := "res://data/supers/forms/"
 const CATALOG := "res://data/training_catalog.tres"
 const POOLS := "res://data/skill_pools.json"
@@ -69,6 +70,8 @@ func _init() -> void:
 		var unique: ActionData = special.duplicate()
 		unique.id = StringName(id + "_unique")
 		unique.mana_cost = 0
+		# The form's Unique sits on the Unique rung of the hit freeze ladder.
+		unique.hitstop = Ladder.freeze(unique, Ladder.ENDER_UNIQUE)
 		unique.stamina_cost = UNIQUE_STAMINA
 		for key in ["strength", "intelligence", "dexterity", "spirit", "speed"]:
 			unique.set("requires_" + key, 0)
@@ -100,7 +103,7 @@ func _init() -> void:
 		cast.hitstun = 40
 		cast.blockstun = 16
 		cast.poise = 4
-		cast.hitstop = 20
+		cast.hitstop = Ladder.rung_frames(Ladder.BIG_SUPER)
 		cast.area_radius = 130
 		cast.push_distance = 30
 		cast.push_frames = 8

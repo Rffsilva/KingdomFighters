@@ -1,0 +1,5 @@
+{
+	"_about": "The hit freeze ladder (ActionData.hitstop), impact pass 2026-11-11, Proposed. Frames of freeze by rung: 1 a Combo chain's first and second hit, 2 the chain's third hit and a weapon's Unique, 3 a Special, 4 a Super of 1 bar, 5 a Super of 2 or 3 bars. A stage of a multi-hit Skill that is not the last keeps at most `short` frames. Read by tools/hitstop_ladder.py and tools/hitstop_ladder.gd; applied to data by tools/apply_hitstop_ladder.py.",
+	"rungs": {"1": 6, "2": 10, "3": 12, "4": 16, "5": 20},
+	"short": 4
+}
