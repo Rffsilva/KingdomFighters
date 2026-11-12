@@ -28,3 +28,6 @@ A "?" in the title row of the Armory (Gems on Equipment, Skills on Skills), the 
 
 ## Where it lives
 `scripts/game/quest_guide.gd`, `tips.gd`, `tip_tracker.gd`, `plain_text.gd`, `help_popup.gd`, `run_coach.gd`; edits in `courtyard.gd`, `arena_view.gd`, `menu_header.gd`, `glossary.gd`, `display_settings.gd`, `view_settings.gd`, `run_loot.gd`, `chest_reveal.gd`, `dungeon.gd`, `survivors.gd`, `survivors_party.gd`, `gear_chest.gd`, `characters_screen.gd`, `character_page.gd`. Test: `tests/test_guidance.gd`.
+
+## On-screen check (2026-11-12)
+`tools/guidance_shots.gd` shoots each element (modes courtyard, arena, help, loot, versus_end, conflicts; see its header). A tip longer than the plate was cut off at its edge: it now wraps to at most 3 rows and the plate grows upward (`TipTracker.wrap_rows`); the legend is three short rows so it stays left of the Skill bar. Hand-check left: Ricardo's look in play.

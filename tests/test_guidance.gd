@@ -25,6 +25,7 @@ func _init() -> void:
 	_test_tracker()
 	_test_plain_text()
 	_test_help_topics()
+	_test_tip_wrap()
 	_test_coach()
 	_test_run_loot()
 	_test_courtyard.call_deferred()
@@ -200,6 +201,17 @@ func _test_help_topics() -> void:
 		_check(Glossary.TOPICS.has(id), "the %s part exists for the menus' ? buttons" % id)
 	for page in Screen.HELP_TOPICS:
 		_check(Glossary.TOPICS.has(Screen.HELP_TOPICS[page]), "the Characters screen's page %s opens a real part" % page)
+
+
+## A long tip wraps onto at most 3 rows that each fit the plate, and nothing is lost.
+func _test_tip_wrap() -> void:
+	var font := ThemeDB.fallback_font
+	for id in Tips.TEXTS:
+		var rows := TipTracker.wrap_rows(font, Tips.TEXTS[id], 17, 900.0)
+		_check(rows.size() >= 1 and rows.size() <= 3, "tip %s fits 3 rows" % id)
+		_check(" ".join(rows) == Tips.TEXTS[id], "tip %s loses no word when wrapped" % id)
+		for r in rows:
+			_check(font.get_string_size(r, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x <= 900.0, "a row of tip %s fits the plate" % id)
 
 
 func _test_coach() -> void:
