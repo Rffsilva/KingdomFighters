@@ -135,19 +135,24 @@ func _build_menu() -> void:
 	title.text = "The Duel Pit"
 	column.add_child(title)
 	var words := Label.new()
-	words.text = ("Duel a friend: first to %d round wins, no experience and no loot. The second player needs their "
-		+ "own gamepad or the keyboard's arrows (M, comma, slash, semicolon, apostrophe, bracket and shift fight). To fight the AI, play Versus from the main menu. Esc or Start cancels a duel.") % ROUNDS_TO_WIN
+	words.text = ("First to %d round wins, no experience, no loot. Player 2 plays on a second gamepad or the keyboard's "
+		+ "arrows (M, comma, slash, semicolon, apostrophe, bracket and shift fight). Esc or Start cancels a duel.") % ROUNDS_TO_WIN
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(words)
 	_rival_label = _stepper(column, "Player 2", func(step): pick_rival(rival_index + step))
 	_level_label = _stepper(column, "Level", func(step): pick_level(rival_level + step))
+	var options := HBoxContainer.new()
+	options.add_theme_constant_override("separation", 8)
+	column.add_child(options)
 	var party := Button.new()
 	party.text = "Your level"
+	party.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	party.pressed.connect(func(): pick_level(character.level))
-	column.add_child(party)
+	options.add_child(party)
 	_controls_button = Button.new()
+	_controls_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_controls_button.pressed.connect(func(): set_p2_keyboard(not p2_keyboard))
-	column.add_child(_controls_button)
+	options.add_child(_controls_button)
 	_fight = Button.new()
 	_fight.text = "Fight"
 	_fight.custom_minimum_size = Vector2(0, 48)
@@ -202,7 +207,7 @@ func show_menu() -> void:
 
 func _refresh() -> void:
 	_rival_label.text = rival_name()
-	_controls_button.text = "Player 2 plays on: %s" % ("the keyboard's arrows" if p2_keyboard else "a gamepad")
+	_controls_button.text = "Player 2: %s" % ("keyboard arrows" if p2_keyboard else "gamepad")
 	_fight.text = "Fight" if _controllers().size() == 2 else "Fight  (the second player needs a gamepad)"
 	_level_label.text = ("Level %d" % rival_level) if rival_index < CATALOG.presets.size() else ("Its own level, %d" % rival_fighter().level)
 	if _controllers().size() == 2:
