@@ -14,3 +14,6 @@ extends Resource
 @export_multiline var intro := ""
 ## Where to go, in the corner while walking.
 @export_multiline var instruction := ""
+## One short line for the Online courtyard's side panel (`TourHint`), which
+## shows no card.
+@export var hint := ""

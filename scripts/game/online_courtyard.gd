@@ -52,6 +52,7 @@ func _ready() -> void:
 	offline_text = "Go offline (same character)"
 	pause_in_menu = false
 	pen_options = null
+	tour_hint_mode = true
 	super._ready()
 	if sim == null:
 		return
