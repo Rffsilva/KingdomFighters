@@ -1,0 +1,158 @@
+class_name NewMoonStage
+extends SkillStage
+## Nightfall Execution: a crescent moon rises behind the caster, who fades into shadow and crosses the floor
+## as a ribbon of night; the moon becomes a giant crescent cut through the prey, which splits and fades; a dark
+## crescent stays on the floor.
+## Moved unchanged from SuperStages (stage every Skill, 2026-11-12); look and numbers from the skill look pass V6.
+
+const LOOK := &"new_moon"
+## Ticks the after stays once the Skill is over (decals and settling pieces).
+const AFTER_TICKS := 140
+## The moon behind the caster: radius, how high over the head, how far behind.
+const MOON_RADIUS := 72.0
+const MOON_LIFT := 70.0
+const MOON_BACK := 34.0
+## How much of the body still shows while it has vanished; ticks it takes to come back after the cut.
+const VANISH_ALPHA := 0.22
+const REAPPEAR_TICKS := 8
+## The ribbon of night along the dash: its width at the caster's end.
+const RIBBON_WIDTH := 40.0
+## The execution cut: radius, ticks it snaps in, holds, and splits apart over; how far the halves drift.
+const CUT_RADIUS := 128.0
+const CUT_SNAP := 3
+const CUT_HOLD := 8
+const CUT_SPLIT := 24
+const CUT_DRIFT := 18.0
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
+	_moon_floor(run, f, feet, al)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	_moon_after(run, al)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	_moon_air(run, al)
+
+
+## The caster vanishes into the night through the dash and comes back after the cut.
+func body_alpha(run: Dictionary, _f: FighterState) -> float:
+	var a: ActionData = run.action
+	var at := int(run.at)
+	if int(run.hit_tick) >= 0:
+		var back := clampf(float(v.sim.tick - int(run.hit_tick)) / REAPPEAR_TICKS, 0.0, 1.0)
+		return lerpf(VANISH_ALPHA, 1.0, back)
+	if at < a.startup:
+		return lerpf(1.0, VANISH_ALPHA, clampf(float(at + 1) / a.startup, 0.0, 1.0))
+	if at < a.startup + a.active:
+		return VANISH_ALPHA
+	return lerpf(VANISH_ALPHA, 1.0, clampf(float(at - a.startup - a.active) / REAPPEAR_TICKS, 0.0, 1.0))
+
+
+func ghost(_f: FighterState, colors: Array) -> Dictionary:
+	return {"color": Color(ArenaView.STYLE.ink.lerp(colors[0], 0.45), 0.6 * yield_share()),
+		"every": 2, "most": 7, "life": 18}
+
+
+# --- Drawing ---
+
+func _moon_floor(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
+	var a: ActionData = run.action
+	var at := int(run.at)
+	var colors: Array = run.colors
+	var night := ArenaView.STYLE.void_color
+	var along := v._screen_dir(int(run.facing))
+	# The moon rises behind the caster through the startup and sets into the cut.
+	var rise := ease_out(float(at + 1) / a.startup)
+	var set := 0.0
+	if int(run.hit_tick) >= 0:
+		set = clampf(float(v.sim.tick - int(run.hit_tick)) / 4.0, 0.0, 1.0)
+	var moon_al := al * rise * (1.0 - set)
+	if moon_al > 0.01:
+		var c := feet + Vector2(-along.x * MOON_BACK, -(v._head_top(f) + MOON_LIFT) + (1.0 - rise) * 40.0)
+		var r := MOON_RADIUS * (0.7 + 0.3 * rise) * (1.0 - 0.5 * set)
+		v._facet(c, r * 1.3, Color(colors[0], 0.22 * moon_al))
+		v._facet(c, r * 1.05, Color(colors[0], 0.18 * moon_al))
+		var lune := lune(c, r, Vector2(-1.0 if along.x >= 0.0 else 1.0, 0.25).normalized(), 0.36)
+		v._inked(lune, Color(colors[1], moon_al), 3.5)
+		v.draw_polyline(lune(c, r * 0.86, Vector2(-1.0 if along.x >= 0.0 else 1.0, 0.25).normalized(), 0.12),
+			Color(colors[0], 0.8 * moon_al), 2.0)
+	# Shadow lifting off the feet as the caster vanishes.
+	if at < a.startup + 4:
+		for n in 8:
+			var up := fmod(v.sim.tick / 18.0 + v._hash(n, 91), 1.0)
+			var at_pt := feet + Vector2((v._hash(n, 93) - 0.5) * 60.0, -v._head_top(f) * 0.9 * up)
+			v._facet(at_pt, 9.0 * (1.0 - up) + 2.0, Color(night, 0.7 * al * (1.0 - up)))
+	# The ribbon of night along the dash, stars glinting in it.
+	var k := at - a.move_start
+	if k >= 0:
+		var origin := v.to_screen(run.origin)
+		var span := feet - origin
+		if span.length() > 8.0:
+			var dir := span.normalized()
+			var side := dir.orthogonal()
+			var fade := 1.0 if int(run.hit_tick) < 0 else 1.0 - clampf(float(v.sim.tick - int(run.hit_tick)) / 20.0, 0.0, 1.0)
+			var band := PackedVector2Array([origin + side * 4.0, feet + side * RIBBON_WIDTH * 0.5,
+				feet + dir * 10.0, feet - side * RIBBON_WIDTH * 0.5, origin - side * 4.0])
+			v._inked(band, Color(night, 0.8 * al * fade), 3.0)
+			v.draw_line(origin, feet, Color(colors[0], 0.6 * al * fade), 3.0)
+			for n in 7:
+				var u := v._hash(n, int(run.seed))
+				var glint := origin + span * u + side * (v._hash(n, 95) - 0.5) * RIBBON_WIDTH * 0.6 * u
+				var tw := 0.5 + 0.5 * sin(v.sim.tick * 0.4 + n)
+				star(glint, 4.0 + 2.0 * tw, 4, Color(colors[1], al * fade * tw), Color(colors[1], al * fade), 0.0, 1.5)
+
+
+func _moon_air(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var hit := int(run.hit_tick)
+	var a: ActionData = run.action
+	var since := -1
+	if hit >= 0:
+		since = v.sim.tick - hit
+	elif int(run.ended) < 0 and a != null and int(run.at) >= a.startup + a.active:
+		# A whiff still cuts the night where the dash ended, smaller.
+		since = int(run.at) - a.startup - a.active
+	elif int(run.ended) >= 0:
+		since = v.sim.tick - int(run.ended) + CUT_SNAP + CUT_HOLD
+	if since < 0 or since >= CUT_SNAP + CUT_HOLD + CUT_SPLIT:
+		return
+	var at_pos: Vector2i = run.hit_pos if hit >= 0 else run.pos
+	var chest := v.to_screen(at_pos) - Vector2(0, ArenaView.RIG.hip_height + 10.0)
+	var along := v._screen_dir(int(run.facing))
+	# The cut sweeps down across the facing, bulging forward.
+	var dir := along.rotated(-0.5 if along.x >= 0.0 else 0.5)
+	var r := CUT_RADIUS * (1.0 if hit >= 0 else 0.7)
+	var snap := ease_out(float(since + 1) / CUT_SNAP)
+	var split := clampf(float(since - CUT_SNAP - CUT_HOLD) / CUT_SPLIT, 0.0, 1.0)
+	var cut_al := al * (1.0 - split)
+	var perp := dir.orthogonal()
+	# Dark splash on the floor where the prey stood.
+	if since < CUT_SNAP + CUT_HOLD:
+		v._draw_ring(v.to_screen(at_pos), r * 0.9 * snap, [ArenaView.STYLE.void_color, colors[0]], al, 4.0)
+	# Two copies of the cut drift apart as it splits: the night side darker, the moon side bright.
+	for half in [-1.0, 1.0]:
+		var c: Vector2 = chest + perp * float(half) * CUT_DRIFT * ease_out(split) + dir * CUT_DRIFT * 0.3 * split
+		var lune := lune(c, r * snap, dir, 0.24)
+		var fill: Color = ArenaView.STYLE.ink.lerp(colors[0], 0.55) if half < 0.0 else colors[0]
+		v._inked(lune, Color(fill, 0.9 * cut_al), 4.0)
+	v.draw_polyline(lune(chest, r * snap * 0.97, dir, 0.05), Color(colors[1], cut_al), 3.0)
+	if since == 0:
+		v.note_light(v, v.to_screen(at_pos), r * 2.0, colors[0])
+
+
+func _moon_after(run: Dictionary, al: float) -> void:
+	var at_pos: Vector2i = run.hit_pos if int(run.hit_tick) >= 0 else run.pos
+	var feet := v.to_screen(at_pos)
+	var along := v._screen_dir(int(run.facing))
+	var lune := lune(feet, CUT_RADIUS * 0.75, along, 0.3, ArenaView.Y_SCALE)
+	v.draw_colored_polygon(lune, Color(ArenaView.STYLE.void_color, 0.55 * al))
+	var rim := lune.duplicate()
+	rim.append(lune[0])
+	v.draw_polyline(rim, Color(run.colors[0], 0.6 * al), 2.0)
