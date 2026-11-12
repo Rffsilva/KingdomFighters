@@ -36,4 +36,4 @@ Survivors stays a run type (cards, soul shards, exit gate, loot). It no longer h
 
 ## Not built (see docs/todo.md)
 
-The Kingdom tour names the Trainer's Combat options and the setting follows the signed-in account through the server vault (built 2026-11-12). Not built: a Tutorial lesson.
+The Kingdom tour names the Trainer's Combat options and the setting follows the signed-in account through the server vault (built 2026-11-12). The Tutorial has a step for it (Basics, last step, 2026-11-12).

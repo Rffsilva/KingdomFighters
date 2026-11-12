@@ -84,12 +84,12 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 - [ ] **Step 5 follow-ups** (added 2026-11-03, thread "Redesign how Skills are earned"; names and deed hints built 2026-11-04, thread "Name race and boss Skills"): a form's own model (today a ring, rays and the body tinted in its colors; needs low poly art for 10 forms, `tools/lowpoly/`); new art cues (a boss Skill's own effect look, today it copies its source's); harder trophy conditions (beat it at Hard: its 3-bar Super; waits for Hard mode to open); a hand check of the strength of the forms and the boss moves. **Status:** blocked (Hard) / on request (models) · **Size:** M · **Waiting for:** Hard mode, Ricardo's pick of forms to model.
 
 ## Combat options (built 2026-11-01, design: [design/combat-options.md](design/combat-options.md))
-- [ ] **Combat options follow-ups** (added 2026-11-01; the tour line and the vault sync were built 2026-11-12): left are a Tutorial lesson on the Combat options (the lessons play with the mask forced to Manual, `AutoSettings.forced`; a lesson would need its own design: what a lesson teaches when the game fires for you) and tuning the heal threshold (70% Health) and the 460 px range, Proposed.
-  **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking for the lesson
+- [ ] **Combat options follow-ups** (added 2026-11-01; the tour line, the vault sync and the Tutorial lesson (the last Basics step, `LessonStep.auto_flags`) were built 2026-11-12): left is tuning the heal threshold (70% Health) and the 460 px range, Proposed, by play.
+  **Status:** on request · **Size:** S · **Waiting for:** Ricardo's hands on the numbers
 
 ## First hour (built 2026-11-02, design: [design/first-hour.md](design/first-hour.md))
-- [ ] **First hour follow-ups** (added 2026-11-02, thread "Build first-hour streamlining"; built 2026-11-11: the loadout check counts better gear in the Armory and its fix wears it, the Survive door opens the loadout card (nothing opened it before), the tour's last card mentions the closed stops; the guide arrow is the pad's way to the Trainer): left are a Tutorial lesson on the Combat options card's text and a check of the quick start in the Online lobby on a real server.
-  **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking for the lesson; a play check Online
+- [ ] **First hour follow-ups** (added 2026-11-02; built 2026-11-11: the loadout check counts better gear in the Armory and its fix wears it, the Survive door opens the loadout card, the tour's last card mentions the closed stops; the lesson on the Combat options card's text was built 2026-11-12): left is a check of the quick start in the Online lobby on a real server.
+  **Status:** ready · **Size:** S · **Waiting for:** a play check Online (Ricardo and friends)
 - [ ] **First hour tuning** (added 2026-11-02): the levels and quests that open each closed stop (`StopReveal.RULES`), the level 5 cut for everything, and the card's trigger are Proposed; check them with a first-time player.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking (and a first-time play test)
 

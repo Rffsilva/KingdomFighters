@@ -29,6 +29,7 @@ func _run() -> void:
 		test_every_step_has_a_working_demo,
 		test_idle_player_completes_nothing,
 		test_light_attacks_dont_count_for_a_heavy_goal,
+		test_the_combat_options_step_fires_by_itself,
 		test_a_light_combo_on_a_champion_is_not_a_combo,
 		test_demo_tracks_parse,
 		test_a_whiffed_attack_is_not_a_dash_cancel,
@@ -117,6 +118,30 @@ func test_light_attacks_dont_count_for_a_heavy_goal() -> void:
 	var track := TutorialRunner.parse_track(PackedStringArray(["10 light", "60 light", "110 light"]))
 	for t in 200:
 		_check(not runner.step(track.get(runner.sim.tick, SimInput.new())), "a light completed the heavy step")
+
+
+## The Combat options step is played with the game firing the Combo, and every
+## other step by hand even when the input asks for automation.
+func test_the_combat_options_step_fires_by_itself() -> void:
+	var l := _lesson("02_attacks.tres")
+	if l == null:
+		return
+	var last := l.steps.size() - 1
+	_check(l.steps[last].auto_flags == AutoFlags.COMBO, "the last Basics step teaches the Combo option")
+	var by_hand := TutorialRunner.new(l, last - 1)
+	var input := SimInput.new()
+	input.auto_flags = AutoFlags.ALL
+	by_hand.step(input)
+	_check(input.auto_flags == 0, "an ordinary step is played by hand")
+	var auto := TutorialRunner.new(l, last)
+	var done := false
+	for t in 300:
+		var idle := SimInput.new()
+		idle.auto_flags = 0
+		if auto.step(idle):
+			done = true
+			break
+	_check(done, "idle, the game fires the Combo and completes the step")
 
 
 func test_a_light_combo_on_a_champion_is_not_a_combo() -> void:
