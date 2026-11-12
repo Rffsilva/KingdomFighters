@@ -9,6 +9,7 @@ const FISTS_HEAVY: ActionData = preload("res://data/weapons/fists/heavy.tres")
 const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
+const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -39,7 +40,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
 	parts.append(_attributes(heading) + "\n" + _gear_levels(heading))
-	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading))
+	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading) + "\n" + _castle(heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
@@ -69,6 +70,7 @@ const TOPICS := {
 	&"dungeons": "Dungeons",
 	&"open_world": "The Open World",
 	&"battles": "Battles",
+	&"castle": "The castle",
 	&"races": "Races",
 }
 
@@ -95,6 +97,7 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 		&"dungeons": return _dungeons(r, heading)
 		&"open_world": return _open_world(heading)
 		&"battles": return _battles(heading)
+		&"castle": return _castle(heading)
 		&"races": return _races(heading)
 	return ""
 
@@ -563,6 +566,21 @@ static func _kingdom(h: Color) -> String:
 		KINGDOM_CONFIG.renown_per_level, KINGDOM_CONFIG.max_level, KINGDOM_CONFIG.reward_choices,
 		", ".join(KINGDOM_CONFIG.gift_sizes.map(func(g): return str(g))) + " gold",
 		KINGDOM_CONFIG.ledger_lines] + "\n"
+
+
+## The castle (docs/design/castle.md), numbers read from CastleConfig.
+static func _castle(h: Color) -> String:
+	var c := CASTLE_CONFIG
+	var top := CastleConfig.MAX_LEVEL
+	return _section("The castle", h, "Through the keep's door is the throne room, where the Kingdom grows its goods and its buildings.") + """[b]The throne room[/b]: the door on the keep's steps opens at level %d, with the Marshal. Inside, the Steward watches three stations. The [b]throne[/b] shows the Kingdom's name, level, Renown, treasury and ledger, the reward to claim and who may do what. The [b]castle table[/b] is a model of the castle, a piece for each building that grows as it is built; pick one to see what it does and to build or upgrade it. The [b]roll of fighters[/b] is where you swear your fighters in. Nothing here is needed to reach level 30.
+[b]Goods[/b]: [b]Food[/b], [b]Timber[/b] and [b]Stone[/b], beside gold. They belong to the Kingdom, never to a character. The Farm, the Lumber camp and the Quarry make them by the hour (%d to %d an hour for a Farm's food, from level 1 to %d), also while you are away, up to what the Storehouse holds (%d of each at level 1, %d at level %d). Being away is never punished: the stores only stop growing when they are full. Every chest from a dungeon, a land, a Survivor run, the Deep or a siege also carries a cart of goods home by the monsters' level, so playing always beats waiting; what does not fit the Storehouse is lost.
+[b]Buildings[/b]: eight, each up to level %d, built at once by paying timber, stone and gold from the Kingdom's stores. The [b]Keep[/b] caps every other building, and the Kingdom's level caps the Keep. The [b]Farm[/b], [b]Lumber camp[/b] and [b]Quarry[/b] make the goods. The [b]Storehouse[/b] sets how much of each the Kingdom can hold. The [b]Barracks[/b] make soldiers fight %d level higher for every %d building levels and cost %d%% less gold for each. The [b]Walls and gate[/b] make the gate hold %d%% more for each level in a siege. The [b]Watchtower[/b] puts archers on the wall: %d at level %d. Buildings make no gold.
+[b]Hiring[/b]: a soldier costs food as well as gold (Grunt %d, Archer %d, Champion %d, Elite %d food), spent once when he is hired. There is no upkeep and nobody deserts.
+[b]Who may do what[/b]: every member gives gold and hires soldiers, and only admins build. In a Kingdom of one you are the admin.
+[b]Sworn fighters[/b]: on the roll, each member swears in up to %d of their characters of level %d or more. In a siege the Kingdom's sworn fighters lead the two side lanes, played by the AI with their gear and Skills as they were when sworn in; swear one again to renew it. A sworn fighter is not locked: you can still play it.""" % [
+		ThroneRoomLayout.OPEN_LEVEL, c.production_at(&"food", 1), c.production_at(&"food", top), top, c.storage_at(1), c.storage_at(top), top,
+		top, 1, c.barracks_levels_per_soldier_level, c.barracks_gold_percent_per_level, c.gate_percent_per_level, c.archers_at(top), top,
+		c.food_of(&"grunt"), c.food_of(&"archer"), c.food_of(&"champion"), c.food_of(&"elite"), c.sworn_limit, c.sworn_min_level] + "\n"
 
 
 static func _battles(h: Color) -> String:
