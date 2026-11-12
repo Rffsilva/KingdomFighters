@@ -108,7 +108,7 @@ func _fit_screen() -> void:
 static func dress(f: FighterStats, p: FighterStats) -> void:
 	f.display_name = p.display_name
 	f.appearance = p.appearance
-	f.weapon = p.weapon
+	f.weapon = WeaponPicks.baked(p.weapon, p.ender_pick, p.unique_pick)
 	f.off_hand = p.off_hand
 	f.helm = p.helm
 	f.gloves = p.gloves

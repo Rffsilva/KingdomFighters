@@ -223,7 +223,7 @@ func apply_loadout(player: FighterStats) -> void:
 ## Takes a preset's weapons, armor, stats and Skills as the loadout (applied
 ## at the next reset).
 func load_preset(p: FighterStats) -> void:
-	loadout_weapon = p.weapon
+	loadout_weapon = WeaponPicks.baked(p.weapon, p.ender_pick, p.unique_pick)
 	loadout_off_hand = p.off_hand
 	loadout_armor = [p.helm, p.gloves, p.chest, p.pants]
 	loadout_specials = _padded(p.specials, 3)
