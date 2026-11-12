@@ -90,6 +90,7 @@ func _ready() -> void:
 	view.show_hitboxes = false
 	# A finished duel counts for player 1's Skill quests and Super modifiers.
 	view.super_tally.enabled = true
+	view.coach.enabled = true
 	add_child(view)
 	_overlay.draw.connect(_draw_overlay)
 	view.add_child(_overlay)
@@ -301,6 +302,9 @@ func start_duel() -> void:
 	wins = [0, 0]
 	round_number = 1
 	outcome = ""
+	# The duel's lesson (RunCoach) follows player 1, the fighter the HUD follows.
+	view.coach.reset()
+	view.coach.enabled = true
 	_menu.visible = false
 	_start_round()
 
@@ -412,12 +416,30 @@ func _input(event: InputEvent) -> void:
 		leave()
 
 
+## `text` broken into lines of at most `width` characters.
+static func _wrap(text: String, width: int) -> Array[String]:
+	var out: Array[String] = []
+	var line := ""
+	for word in text.split(" ", false):
+		if line != "" and line.length() + 1 + word.length() > width:
+			out.append(line)
+			line = word
+		else:
+			line = word if line == "" else line + " " + word
+	if line != "":
+		out.append(line)
+	return out
+
+
 func _draw_overlay() -> void:
 	var lines: Array[String] = []
 	if _fighting:
 		lines.append("Cancel the duel: Esc / %s / Menu" % Gamepads.button_name(JOY_BUTTON_START))
 	elif outcome != "":
 		lines.append("Player 1 wins the duel" if outcome == "won" else "Player 2 wins the duel")
+		var lesson := view.coach.lesson() if ViewSettings.hints_enabled() else ""
+		if lesson != "":
+			lines.append_array(_wrap("Lesson for player 1: " + lesson, 70))
 		if _end_ticks > LEAVE_DELAY:
 			lines.append("Press %s to leave the Duel Pit" % bindings.use_names())
 	var y := 60.0 if _fighting else 400.0
@@ -427,4 +449,4 @@ func _draw_overlay() -> void:
 		_overlay.draw_rect(rect, Color(STYLE.ink, 0.85))
 		_overlay.draw_rect(rect, STYLE.grace_dark, false, 2.0)
 		_overlay.draw_string(_font, rect.position + Vector2(14, 23), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
-		y += 44.0
+		y += 38.0

@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"choirmasters_mantle"
 unique_id = &"choirmasters_mantle"
 rarity = 3
-art_id = &"archmage_helm"
 display_name = "Choirmaster's Mantle"
 slot = 0
 armor_type = 2

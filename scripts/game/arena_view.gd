@@ -5065,9 +5065,11 @@ func _button_names(action: String) -> String:
 func _draw_legend() -> void:
 	if not tips.legend or bindings == null:
 		return
+	# Three short rows keep to the left of the Skill bar in the middle.
 	var rows := [
-		[["Combo", "normal"], ["Unique", "unique"], ["Defend", "defense"], ["Dodge", "dodge"], ["Interact", "interact"]],
-		[["Special 1", "special_1"], ["Special 2", "special_2"], ["Super", "super"]],
+		[["Combo", "normal"], ["Unique", "unique"], ["Defend", "defense"]],
+		[["Dodge", "dodge"], ["Interact", "interact"], ["Super", "super"]],
+		[["Special 1", "special_1"], ["Special 2", "special_2"]],
 	]
 	for r in rows.size():
 		var parts: Array[String] = []

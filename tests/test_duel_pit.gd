@@ -66,6 +66,9 @@ func _run() -> void:
 	_check(arena.sim.fighters[1].stats.level == 10 and arena.sim.fighters[0].stats.level == 5, "the second player's level is set")
 	_check(arena.sim.fighters[1].stats.ai == null and arena._p1.controller == 3 and arena._p2.controller == 4,
 		"two gamepads: no AI, each side its own pad")
+	_check(arena.view.coach.enabled and arena.view.coach.ticks == 0, "the duel keeps a lesson for player 1")
+	var wrapped: Array[String] = Arena._wrap("one two three four five six", 12)
+	_check(wrapped == ["one two", "three four", "five six"], "a lesson wraps into short lines: %s" % [wrapped])
 	arena.pads_provider = func() -> Array: return [4]
 	var pads: Array = arena._controllers()
 	_check(pads == [InputBindings.KEYBOARD_CONTROLLER, 4], "one gamepad: player 1 on the keyboard, player 2 on the pad")
