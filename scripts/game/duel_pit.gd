@@ -2,7 +2,8 @@ extends Node2D
 ## The Duel Pit (Kingdom mode): the place for a player vs player duel, always
 ## open from the courtyard. Your character fights a friend on a second
 ## controller (the second player picks one of the archetype presets and its
-## level, the character's by default), best of 3 in the arena (the Versus
+## level, or one of the saved characters as it is, the character's own level by default; the second player
+## plays on a second gamepad or on the same keyboard's arrows), best of 3 in the arena (the Versus
 ## rules). A duel gives no experience and no loot. AI opponents are not here:
 ## the Versus mode plays any empty side by the AI. Esc, Start or the touch Menu
 ## button cancels a duel in progress (back to the menu, no result); Esc on the
@@ -38,6 +39,10 @@ var touch: TouchControls
 ## The second player's fighter: an index into CATALOG.presets, and its level.
 var rival_index := 0
 var rival_level := 1
+## The saved characters the second player can be (presets come first in the list).
+var rival_characters: Array[CharacterSheet] = []
+## The second player uses the keyboard's arrows (SECOND_KEYBOARD) instead of a second gamepad.
+var p2_keyboard := false
 ## The gamepads that are connected: a test swaps in its own list.
 var pads_provider := func() -> Array: return Input.get_connected_joypads()
 var wins: Array[int] = [0, 0]
@@ -55,6 +60,7 @@ var _menu: Control
 var _rival_label: Label
 var _level_label: Label
 var _fight: Button
+var _controls_button: Button
 ## What the menu says after Fight was pressed with no second gamepad.
 var _notice: Label
 var _overlay := Node2D.new()
@@ -75,6 +81,9 @@ func _ready() -> void:
 		open_scene.call(COURTYARD)
 		return
 	rival_level = character.level
+	for c in roster.slots:
+		if c:
+			rival_characters.append(c)
 	view = ArenaView.new()
 	view.light_scene(ArenaView.ARENA_AMBIENT)
 	view.bindings = bindings
@@ -127,7 +136,7 @@ func _build_menu() -> void:
 	column.add_child(title)
 	var words := Label.new()
 	words.text = ("Duel a friend: first to %d round wins, no experience and no loot. The second player needs their "
-		+ "own gamepad. To fight the AI, play Versus from the main menu. Esc or Start cancels a duel.") % ROUNDS_TO_WIN
+		+ "own gamepad or the keyboard's arrows (M, comma, slash, semicolon, apostrophe, bracket and shift fight). To fight the AI, play Versus from the main menu. Esc or Start cancels a duel.") % ROUNDS_TO_WIN
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(words)
 	_rival_label = _stepper(column, "Player 2", func(step): pick_rival(rival_index + step))
@@ -136,6 +145,9 @@ func _build_menu() -> void:
 	party.text = "Your level"
 	party.pressed.connect(func(): pick_level(character.level))
 	column.add_child(party)
+	_controls_button = Button.new()
+	_controls_button.pressed.connect(func(): set_p2_keyboard(not p2_keyboard))
+	column.add_child(_controls_button)
 	_fight = Button.new()
 	_fight.text = "Fight"
 	_fight.custom_minimum_size = Vector2(0, 48)
@@ -189,9 +201,10 @@ func show_menu() -> void:
 
 
 func _refresh() -> void:
-	_rival_label.text = CATALOG.presets[rival_index].display_name
+	_rival_label.text = rival_name()
+	_controls_button.text = "Player 2 plays on: %s" % ("the keyboard's arrows" if p2_keyboard else "a gamepad")
 	_fight.text = "Fight" if _controllers().size() == 2 else "Fight  (the second player needs a gamepad)"
-	_level_label.text = "Level %d" % rival_level
+	_level_label.text = ("Level %d" % rival_level) if rival_index < CATALOG.presets.size() else ("Its own level, %d" % rival_fighter().level)
 	if _controllers().size() == 2:
 		_notice.text = ""
 
@@ -200,6 +213,8 @@ func _refresh() -> void:
 ## for player 1 when only one is connected. Empty when there is no second player's pad.
 func _controllers() -> Array:
 	var pads: Array = pads_provider.call()
+	if p2_keyboard:
+		return [pads[0] if pads.size() >= 1 else InputBindings.KEYBOARD_CONTROLLER, InputBindings.SECOND_KEYBOARD_CONTROLLER]
 	if pads.size() >= 2:
 		return [pads[0], pads[1]]
 	if pads.size() == 1:
@@ -208,8 +223,27 @@ func _controllers() -> Array:
 
 
 func pick_rival(index: int) -> void:
-	rival_index = posmod(index, CATALOG.presets.size())
+	rival_index = posmod(index, CATALOG.presets.size() + rival_characters.size())
 	_refresh()
+
+
+func set_p2_keyboard(on: bool) -> void:
+	p2_keyboard = on
+	_refresh()
+
+
+## Who the second player is: a preset's name, or a saved character's.
+func rival_name() -> String:
+	if rival_index < CATALOG.presets.size():
+		return CATALOG.presets[rival_index].display_name
+	return "%s  (saved character)" % rival_characters[rival_index - CATALOG.presets.size()].name
+
+
+## The fighter the second player plays before the level is applied.
+func rival_fighter() -> FighterStats:
+	if rival_index < CATALOG.presets.size():
+		return CATALOG.presets[rival_index]
+	return rival_characters[rival_index - CATALOG.presets.size()].to_preset(CATALOG.presets, BASE)
 
 
 func pick_level(level: int) -> void:
@@ -227,6 +261,12 @@ func _max_level() -> int:
 ## The second player's fighter: the preset's gear and Skills, its stats in
 ## proportion to the level (the preset is a level-max build), no AI.
 func rival_stats() -> FighterStats:
+	if rival_index >= CATALOG.presets.size():
+		# A saved character plays as it is: its level, stats, gear and Skills.
+		var own := rival_fighter()
+		own.ai = null
+		own.refill_on_ko = false
+		return own
 	var preset: FighterStats = CATALOG.presets[rival_index]
 	var f: FighterStats = BASE.duplicate()
 	Versus.dress(f, preset)
@@ -242,14 +282,17 @@ func start_duel() -> void:
 	var controllers := _controllers()
 	if controllers.size() < 2:
 		_refresh()
-		_notice.text = "No gamepad found. Connect a gamepad (press a button on it) for the second player, then press Fight. To fight the AI, play Versus from the main menu."
+		_notice.text = "No second controller found. Connect a gamepad (press a button on it) for the second player, or play them on the keyboard's arrows, then press Fight. To fight the AI, play Versus from the main menu."
 		return
 	_p1 = InputBindings.new()
 	_p1.controller = controllers[0]
 	_p1.load_saved()
 	_p2 = InputBindings.new()
-	_p2.controller = controllers[1]
-	_p2.load_saved()
+	if controllers[1] == InputBindings.SECOND_KEYBOARD_CONTROLLER:
+		_p2.use_second_keyboard()
+	else:
+		_p2.controller = controllers[1]
+		_p2.load_saved()
 	wins = [0, 0]
 	round_number = 1
 	outcome = ""
@@ -267,7 +310,7 @@ func _start_round() -> void:
 	sim.add_fighter(rival_stats(), START_POS[1], START_FACING[1])
 	view.sim = sim
 	view.versus_names = ["%s  (P1)" % player.display_name,
-		"%s  (P2)" % CATALOG.presets[rival_index].display_name]
+		"%s  (P2)" % rival_name().get_slice("  (", 0)]
 	view.round_wins = wins
 	view.rounds_to_win = ROUNDS_TO_WIN
 	view.round_number = round_number

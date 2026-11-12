@@ -183,6 +183,11 @@ func reset() -> void:
 ## A boss dummy's call for soldiers (a `summon` event): they come in on its
 ## side, around it, of the dummy's race and its level less the boss's bonus.
 func _call_reinforcements() -> void:
+	reinforce(sim)
+
+
+## Every `summon` event of `sim` this tick: the soldiers come in on the summoner's side.
+static func reinforce(sim: CombatSim) -> void:
 	for e in sim.events:
 		if e.type != "summon":
 			continue

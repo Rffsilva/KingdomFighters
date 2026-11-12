@@ -26,6 +26,11 @@ func _run() -> void:
 	c.start_as(Screen.ARCHETYPES.find(&"barbarian"))
 	c.level = 5
 	roster.slots[0] = c
+	var friend := CharacterSheet.new()
+	friend.name = "Bo"
+	friend.start_as(Screen.ARCHETYPES.find(&"wizard"))
+	friend.level = 12
+	roster.slots[1] = friend
 	roster.save()
 	Arena.roster_path = TEST_SAVE
 	Screen.courtyard_slot = 0
@@ -39,7 +44,12 @@ func _run() -> void:
 	arena.pick_level(0)
 	_check(arena.rival_level == 1, "...and at 1")
 	arena.pick_rival(-1)
-	_check(arena.rival_index == arena.CATALOG.presets.size() - 1, "the rivals wrap around")
+	_check(arena.rival_index == arena.CATALOG.presets.size() + 1, "the rivals wrap around, the saved characters last")
+	_check(arena.rival_name().begins_with("Bo"), "...a saved character shows its name")
+	var bo: FighterStats = arena.rival_stats()
+	_check(bo.level == 12 and bo.ai == null and bo.display_name == "Bo", "a saved character plays as it is, at its own level")
+	arena.pick_rival(arena.CATALOG.presets.size() - 1)
+	_check(arena.rival_name() == arena.CATALOG.presets[arena.CATALOG.presets.size() - 1].display_name, "the presets stay first")
 	arena.pick_rival(0)
 	arena.pick_level(10)
 	var rival: FighterStats = arena.rival_stats()
@@ -85,6 +95,28 @@ func _run() -> void:
 		for k in arena.END_DELAY + 5:
 			arena._physics_process(1.0 / 60.0)
 	_check(arena.outcome == "lost", "player 2 can take the duel")
+	# A second player on the keyboard's arrows: no second gamepad needed.
+	arena.show_menu()
+	arena.pads_provider = func() -> Array: return []
+	arena.set_p2_keyboard(true)
+	_check(arena._controllers() == [InputBindings.KEYBOARD_CONTROLLER, InputBindings.SECOND_KEYBOARD_CONTROLLER], "the keyboard holds both players")
+	arena.pick_rival(arena.CATALOG.presets.size())
+	arena.start_duel()
+	_check(arena._fighting and arena._p2.controller == InputBindings.KEYBOARD_CONTROLLER
+			and arena._p2.binding(InputBindings.Device.KEYBOARD, "move_up") == ["k:%d" % KEY_UP]
+			and arena._p1.binding(InputBindings.Device.KEYBOARD, "move_up") != arena._p2.binding(InputBindings.Device.KEYBOARD, "move_up"),
+			"player 2 reads the arrows, player 1 keeps their own keys")
+	_check(arena.sim.fighters[1].stats.level == 5 or arena.sim.fighters[1].stats.level == 12, "a saved character is player 2")
+	arena.pads_provider = func() -> Array: return [7]
+	_check(arena._controllers() == [7, InputBindings.SECOND_KEYBOARD_CONTROLLER], "with a gamepad, player 1 takes it and player 2 the arrows")
+	var keys := {}
+	for action in InputBindings.SECOND_KEYBOARD:
+		for code in InputBindings.SECOND_KEYBOARD[action]:
+			_check(not keys.has(code), "the second keyboard binds %s once" % code)
+			keys[code] = true
+			for first in InputBindings.DEFAULTS[InputBindings.Device.KEYBOARD].values():
+				_check(code not in first or action == "step_frame", "%s is not also a first player key" % code)
+	arena.set_p2_keyboard(false)
 	arena.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	Arena.roster_path = CharacterRoster.SAVE_PATH
