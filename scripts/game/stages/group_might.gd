@@ -10,6 +10,7 @@ const STAGES := {
 	&"might_spin": preload("res://scripts/game/stages/might_spin_stage.gd"),
 	&"might_imperial": preload("res://scripts/game/stages/might_imperial_stage.gd"),
 	&"might_charge": preload("res://scripts/game/stages/might_charge_stage.gd"),
+	&"might_march": preload("res://scripts/game/stages/might_march_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -41,6 +42,12 @@ const SKILLS := {
 	&"stampede": &"might_charge",
 	&"feral_rampage": &"might_charge",
 	&"feral_rampage_leap": &"might_charge",
+	&"march_of_the_righteous": &"might_march",
+	&"march_of_the_righteous_end": &"might_march",
+	&"holy_crusade": &"might_march",
+	&"earthquake_rampage": &"might_march",
+	&"wrath_of_the_mountain": &"might_march",
+	&"wrath_of_the_mountain_eruption": &"might_march",
 }
 
 ## The chain's first Skill id -> its variant ({"v": name}), read by might_parts.gd: what sets two Supers of
@@ -63,4 +70,8 @@ const VARIANTS := {
 	&"raging_bull": {"v": &"bull"},
 	&"stampede": {"v": &"herd"},
 	&"feral_rampage": {"v": &"feral"},
+	&"march_of_the_righteous": {"v": &"banners"},
+	&"holy_crusade": {"v": &"crusade"},
+	&"earthquake_rampage": {"v": &"stomps"},
+	&"wrath_of_the_mountain": {"v": &"canyon"},
 }
