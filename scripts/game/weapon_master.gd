@@ -44,6 +44,7 @@ func is_open() -> bool:
 func open(character: CharacterSheet) -> void:
 	sheet = character
 	_panel.visible = true
+	SoundPlayer.window_opened()
 	_header.show_character(sheet)
 	_fill()
 	if _first:
@@ -54,6 +55,7 @@ func close() -> void:
 	if not _panel.visible:
 		return
 	_panel.visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

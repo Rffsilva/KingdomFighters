@@ -56,3 +56,6 @@ Sources reachable from the cloud session were thin (Microsoft's gamepad and remo
 6. Screenshot it (`tools/icon_shots.gd`, see `docs/commands.md`) and look.
 7. Run `tests/test_menu_nav.gd`, `test_menu_hints.gd`, `test_text_prompt.gd`, `test_main_menu_return.gd`, then every other test.
 8. Done the add-anything pass and `todo-on-close`.
+
+## Sounds (2026-11-12)
+A shop or NPC window calls `SoundPlayer.window_opened()` right after it shows and `SoundPlayer.window_closed()` right before it emits `closed`, or it is listed in `QUIET` in `tests/test_menu_sounds.gd` with the reason (a popup, a confirm, a picker). Buttons, sliders and tabs get their sounds from `SoundPlayer` by themselves: do not add `ui_select` or `ui_move` calls. A refusal plays `SoundPlayer.sfx(&"ui_error")`.

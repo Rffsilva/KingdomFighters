@@ -197,7 +197,6 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	_busy = false
 	shared = []
 	super(character_roster, at)
-	SoundPlayer.sfx(&"chest_open")
 	if remote_kingdom != "":
 		_ask({"op": "bank_get"}, func(a: Dictionary):
 			if a.get("ok", false):

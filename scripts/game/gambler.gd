@@ -59,6 +59,7 @@ func open(character: CharacterSheet) -> void:
 	won_slot = -1
 	message = ""
 	_panel.visible = true
+	SoundPlayer.window_opened()
 	_fill(0)
 
 
@@ -66,6 +67,7 @@ func close() -> void:
 	if not is_open():
 		return
 	_panel.visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 
