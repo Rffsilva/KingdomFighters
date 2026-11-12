@@ -387,3 +387,23 @@ func floor_poly(feet: Vector2, flat: PackedVector2Array, fill: Color, width := 3
 	for p in flat:
 		pts.append(ground(feet, p))
 	inked(pts, fill, width)
+
+
+## A billowing cloud of `puffs` round lumps across `w` x `h` centred on `c`, with one merged ink outline (all
+## the inks first, then all the fills) and a lit top on each lump.
+func cloud(c: Vector2, w: float, h: float, puffs: int, fill: Color, al: float, seed: int) -> void:
+	if al <= 0.01 or w < 2.0:
+		return
+	var spots := []
+	for k in puffs:
+		var u := (k + 0.5) / puffs
+		var x := (u - 0.5) * w * 0.8
+		var arch := sin(PI * u)
+		var r := h * (0.32 + 0.2 * arch) * (0.85 + 0.3 * noise(seed, k))
+		spots.append([c + Vector2(x, -arch * h * 0.25 + (noise(k, seed) - 0.5) * h * 0.15), r])
+	for s in spots:
+		v.draw_circle(s[0], s[1] + INK, Color(style().ink, 0.85 * al))
+	for s in spots:
+		v.draw_circle(s[0], s[1], Color(fill, al))
+	for s in spots:
+		v.draw_circle(s[0] - Vector2(s[1] * 0.2, s[1] * 0.3), s[1] * 0.5, Color(fill.lightened(0.3), al))
