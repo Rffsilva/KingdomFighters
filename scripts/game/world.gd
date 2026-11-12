@@ -35,13 +35,14 @@ const FIGHTER_PX := 100.0
 const MESSAGE_TICKS := 150
 ## Ticks of lying down before the party stands up at the outpost.
 ## Shorter names than a boss unit's, for the messages.
-const BOARD_TICKS := 420
 const FALL_TICKS := WorldGame.FALL_TICKS
 ## Ticks after a use before the next counts, and after the scene opens.
 const USE_COOLDOWN := 20
 ## The minimap: top right, its size on screen, and how close counts as seen (pixels).
 const MAP_AT := Vector2(1078, 70)
 const MAP_SIZE := 170.0
+## How far the Use prompt rises per unit of the phone's HUD scale (the Skill bar's height and gap).
+const PROMPT_LIFT := 100.0
 const SEEN_PX := 1700
 static var roster_path := ""
 static var account_path := ""
@@ -90,7 +91,8 @@ var message_ticks := 0
 ## "" while out, "left" once the outing is banked.
 var outcome := ""
 ## How long the bounty board's list stays up.
-var _board_ticks := 0
+## The Quartermaster's and the bounty board's window (WorldDesk).
+var desk: WorldDesk
 ## What the chests opened this outing hold (paid into the Armory as they open), for the summary.
 var loot_total := ChestLoot.new()
 var result_total := {"stored": [], "sold": [], "gold": 0}
@@ -161,6 +163,11 @@ func _ready() -> void:
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(func(): finish("left"))
 	add_child(menu)
+	desk = WorldDesk.new()
+	desk.restock_pressed.connect(_quartermaster)
+	desk.claim_pressed.connect(_claim_bounties)
+	desk.closed.connect(_on_menu_closed)
+	add_child(desk)
 	var layer := CanvasLayer.new()
 	layer.layer = 20
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
@@ -230,11 +237,17 @@ func _physics_process(_delta: float) -> void:
 	if sim == null or outcome != "":
 		return
 	var state := bindings.poll()
+	# Walking away from the Quartermaster or the board closes its window (an Online party plays on and can be pushed off).
+	if desk.is_open():
+		var spot := map.quartermaster if desk.kind == WorldDesk.Kind.QUARTERMASTER else map.board
+		if not runner.near(me, spot, 160):
+			desk.close()
 	if online != null:
 		if not _online_tick(state):
 			return
 	else:
-		if menu.is_open():
+		if menu.is_open() or desk.is_open():
+			_overlay.queue_redraw()
 			return
 		runner.step()
 		sim.step([bindings.sim_input(state)] as Array[SimInput])
@@ -249,7 +262,7 @@ func _physics_process(_delta: float) -> void:
 	if _cooldown > 0:
 		_cooldown -= 1
 	_prompt = _find_prompt()
-	if state.interact.pressed and _cooldown == 0 and _fall_ticks == 0:
+	if state.interact.pressed and _cooldown == 0 and _fall_ticks == 0 and not desk.is_open():
 		_use()
 	alive.update(Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX), sim.tick)
 	alive.lit = view.scene_light.on()
@@ -267,10 +280,6 @@ func _physics_process(_delta: float) -> void:
 	view.center_on(camera_focus(), CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
-	if _board_ticks > 0:
-		_board_ticks -= 1
-		if not runner.near(me, map.board, 160):
-			_board_ticks = 0
 	_overlay.queue_redraw()
 
 
@@ -482,7 +491,7 @@ func _online_tick(state: Dictionary) -> bool:
 			return false
 		return true
 	# The party goes on behind a menu: the character just stands.
-	var typed := 0 if menu.is_open() else NetInput.pack(bindings.sim_input(state))
+	var typed := 0 if menu.is_open() or desk.is_open() else NetInput.pack(bindings.sim_input(state))
 	if _restock_ask:
 		typed |= 1 << NetInput.RESTOCK_BIT
 		_restock_ask = false
@@ -561,7 +570,7 @@ func _use() -> void:
 	elif runner.near(me, map.waypoint):
 		finish("left")
 	elif not map.arena and runner.near(me, map.quartermaster, 100):
-		_quartermaster()
+		_open_quartermaster()
 	elif not map.arena and runner.near(me, map.board, 100):
 		_board()
 	elif runner.near(me, map.hoard_gate, 170):
@@ -624,21 +633,30 @@ func _enter_crypt() -> void:
 	open_scene.call(DUNGEON)
 
 
-## The Quartermaster fills Health, Mana and Stamina for gold (the outing's coins first, then the account's).
+## The Quartermaster's window: what a restock fills and its price, Restock and Close.
+func _open_quartermaster(note := "") -> void:
+	touch.release_all()
+	touch.visible = false
+	desk.open_quartermaster(runner.restock_cost(), runner.needs_restock(me), note)
+
+
+## The Quartermaster fills Health, Mana and Stamina for gold (the outing's coins first, then the account's): the
+## window's Restock.
 func _quartermaster() -> void:
 	if not runner.needs_restock(me):
-		_say("Quartermaster: \"You look fine. Come back when you're hurt.\"")
+		_quartermaster_says("You look fine. Come back when you're hurt.")
 		return
 	var cost := runner.restock_cost()
 	if online != null:
 		# A party pays from its one pool of coins, in the sim, so every game restocks at the same tick.
 		if sim.gold < cost:
-			_say("Quartermaster: \"%d gold, from the party's coins. Not a coin less.\"" % cost)
+			_quartermaster_says("%d gold, from the party's coins. Not a coin less." % cost)
 			return
 		_restock_ask = true
+		desk.close()
 		return
 	if sim.gold + account.gold < cost:
-		_say("Quartermaster: \"%d gold. Not a coin less.\"" % cost)
+		_quartermaster_says("%d gold. Not a coin less." % cost)
 		return
 	var from_floor := mini(sim.gold, cost)
 	sim.gold -= from_floor
@@ -646,7 +664,16 @@ func _quartermaster() -> void:
 	AccountStore.save(account, account_path)
 	runner.restock(me)
 	SoundPlayer.sfx(&"potion_pickup")
-	_say("Quartermaster: \"Patched up. %d gold.\"" % cost)
+	_quartermaster_says("Patched up. %d gold." % cost)
+
+
+## The Quartermaster's line, in his window when it is open (with the restock's state again), else as a message.
+func _quartermaster_says(line: String) -> void:
+	var text := "Quartermaster: \"%s\"" % line
+	if desk.is_open():
+		_open_quartermaster(text)
+	else:
+		_say(text)
 
 
 func _ready_bounty() -> int:
@@ -656,8 +683,41 @@ func _ready_bounty() -> int:
 	return -1
 
 
-## The board: claims every done bounty (gold and a jewel, paid into the Armory at once), else shows the jobs.
-func _board() -> void:
+## The board: its window, a picture row per job (WorldDesk); Claim pays the done ones.
+func _board(note := "") -> void:
+	touch.release_all()
+	touch.visible = false
+	SoundPlayer.sfx(&"bounty_take")
+	desk.open_board(map.region.board_name, board_jobs(), note)
+
+
+## The board's jobs for its window: [{text, gold, jewel, state, mark}].
+func board_jobs() -> Array:
+	var jobs := []
+	for i in runner.bounties.size():
+		var b: Dictionary = runner.bounties[i]
+		var loot := WorldLoot.bounty(map.region, CHEST_CONFIG, runner.map.monster_level, int(b.gold), run.seed_value, i)
+		var jewel := 0
+		for k in loot.jewels.size():
+			if loot.jewels[k] > 0:
+				jewel = k
+		var state := "paid" if runner.bounties_claimed[i] else ("done" if WorldBounties.done(runner, b) else "")
+		jobs.append({"text": b.text, "gold": int(b.gold), "jewel": jewel, "state": state, "mark": bounty_mark(b)})
+	return jobs
+
+
+## A job's picture: a field boss's face, else its kind's mark (WorldDesk.KIND_MARKS).
+func bounty_mark(b: Dictionary) -> Texture2D:
+	if b.kind == &"field_boss":
+		var path := "res://art/icons/bosses/%s%s.png" % [map.region.unit_prefix, b.boss]
+		if ResourceLoader.exists(path):
+			return load(path)
+		return ItemIcons.rank_texture(&"boss")
+	return ItemIcons.menu_texture(WorldDesk.KIND_MARKS.get(b.kind, &"rank_grunt"))
+
+
+## The board's Claim: every done bounty pays gold and a jewel into the Armory at once.
+func _claim_bounties() -> void:
 	var claimed := 0
 	for i in runner.bounties.size():
 		if not runner.bounty_ready(i):
@@ -672,14 +732,13 @@ func _board() -> void:
 		result_total.gold += int(result.gold)
 		character.bump_quest("world_bounties")
 		claimed += 1
-	if claimed > 0:
-		AccountStore.save(account, account_path)
-		roster.save()
-		SoundPlayer.sfx(&"bounty_paid")
-		_say("Bounty paid: %d job%s done. Gold and a jewel for each." % [claimed, "" if claimed == 1 else "s"])
-	else:
-		SoundPlayer.sfx(&"bounty_take")
-	_board_ticks = BOARD_TICKS
+	if claimed == 0:
+		return
+	AccountStore.save(account, account_path)
+	roster.save()
+	SoundPlayer.sfx(&"bounty_paid")
+	desk.open_board(map.region.board_name, board_jobs(),
+		"Bounty paid: %d job%s done. Gold and a jewel for each." % [claimed, "" if claimed == 1 else "s"])
 
 
 ## Through the Hoard Gate: the outing is banked and the arena of the goblins' god opens.
@@ -873,37 +932,26 @@ func _draw_overlay() -> void:
 	if sim == null:
 		return
 	_draw_minimap()
-	_overlay.draw_string(_font, Vector2(1078, 36), map.region.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, STYLE.grace)
-	_overlay.draw_string(_font, Vector2(1078, 56), "Monsters level %d   Camps %d/%d" % [map.monster_level, runner.cleared_count(), map.camps.size()],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(STYLE.bone, 0.8))
+	# At touch size on a phone, moved left so the lines stay on screen.
+	var name_size := UiTheme.hud_text(20)
+	var line := "Monsters level %d   Camps %d/%d" % [map.monster_level, runner.cleared_count(), map.camps.size()]
+	var line_size := UiTheme.hud_text(13)
+	var name_x := minf(1078.0, 1272.0 - _font.get_string_size(map.region.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x)
+	var line_x := minf(1078.0, 1272.0 - _font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, line_size).x)
+	_overlay.draw_string(_font, Vector2(name_x, 36), map.region.name, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size, STYLE.grace)
+	_overlay.draw_string(_font, Vector2(line_x, 56 + line_size - 13), line, HORIZONTAL_ALIGNMENT_LEFT, -1, line_size, Color(STYLE.bone, 0.8))
 	# Under the HUD's bars and its gold coin (it sat on the Health bar): the HUD already counts the gold.
-	_overlay.draw_string(_font, Vector2(MAP_AT.x, MAP_AT.y + MAP_SIZE + 20.0), "Kills %d" % runner.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(STYLE.bone, 0.8))
+	_overlay.draw_string(_font, Vector2(MAP_AT.x, MAP_AT.y + MAP_SIZE + 20.0), "Kills %d" % runner.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(13), Color(STYLE.bone, 0.8))
 	touch.interact_name = ""
-	if _prompt != "":
-		_bubble(Vector2(640, 626), "%s: %s" % [bindings.use_names(), _prompt], STYLE.grace)
+	if _prompt != "" and not desk.is_open():
+		# Over the Skill bar, which grows on a phone (UiTheme.hud_scale).
+		_bubble(Vector2(640, 626.0 - (UiTheme.hud_scale() - 1.0) * PROMPT_LIFT), "%s: %s" % [bindings.use_names(), _prompt], STYLE.grace)
 		touch.interact_name = "Use"
 	if _fall_ticks > 0:
 		_bubble(Vector2(640, 330), "You fell...", STYLE.health.lightened(0.2))
-	if _board_ticks > 0:
-		_draw_board()
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
-
-
-## The bounty board's list: the jobs, what they pay and whether they are done.
-func _draw_board() -> void:
-	var rows := runner.bounties.size()
-	var box := Rect2(Vector2(390, 110), Vector2(500, 56 + rows * 34))
-	_overlay.draw_rect(box, Color(STYLE.ink, 0.88))
-	_overlay.draw_rect(box, STYLE.grace, false, 2.0)
-	_overlay.draw_string(_font, box.position + Vector2(20, 30), map.region.board_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, STYLE.grace)
-	for i in rows:
-		var b: Dictionary = runner.bounties[i]
-		var tag := "paid" if runner.bounties_claimed[i] else ("DONE" if WorldBounties.done(runner, b) else "")
-		var col: Color = STYLE.bone if tag == "" else (Color(STYLE.bone, 0.5) if tag == "paid" else STYLE.grace)
-		_overlay.draw_string(_font, box.position + Vector2(20, 66 + i * 34), "%s   %d gold and a jewel   %s" % [b.text, b.gold, tag],
-			HORIZONTAL_ALIGNMENT_LEFT, 460, 16, col)
 
 
 func _bubble(center: Vector2, text: String, color: Color, alpha := 1.0) -> void:

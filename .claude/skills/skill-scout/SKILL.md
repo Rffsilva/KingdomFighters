@@ -29,9 +29,9 @@ No when it was a one-off fix, a balance pass (use `balance-pass`), or fully cove
 - New skill: create `.claude/skills/<name>/SKILL.md` (front matter `name`, one-sentence `description` that says what it does **and when to use it**; body short: steps, files, commands, gotchas, link to the design doc). Add a line for it to `GROUPS` in `tools/gen_skills_page.py`, point `add-anything` or the related skills at it when it is a step of theirs, and mention it in the PR.
 - Stale skill: edit it in the same PR. Small and exact beats long.
 - Neither: say "skill-scout: no new skill, none stale" in the PR body.
-Any skill file change triggers `todo-on-close` step 6 (regenerate and republish the skills page). Use the `propose_skills` tool only if your session has no repo to commit to.
+Any skill file change triggers `todo-on-close` step 6 (regenerate the skills page file; the artifact is republished at the next release). Use the `propose_skills` tool only if your session has no repo to commit to.
 
 ## Rules
-- Skills hold procedure, not decisions or status: decisions go to `docs/decisions.md`, status to CLAUDE.md (`docs-sync`).
+- Skills hold procedure, not decisions or status: decisions go to `docs/decisions.md`, status to `docs/status.md` (`docs-sync`).
 - Do not make a skill for a system that is still being designed; note the candidate in `docs/todo.md` instead.
 - Generalize (Ricardo's feedback rule): when one skill needed a fix, check its siblings for the same flaw.

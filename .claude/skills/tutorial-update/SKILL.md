@@ -10,7 +10,7 @@ The player learns the game from five places, and each drifts when a system chang
 ## 1. Find what changed
 - `git fetch origin main live`, then `git log --oneline origin/live..origin/main` and the merged PR titles. If `live` does not exist yet, use the last release in `docs/decisions.md`.
 - For each PR, mark it **player-facing** if it added, removed or renamed: a button or key default, a stop or NPC in the courtyard, a mode, a gear rule (rarity, attributes, carry weight, uniques, jewels), a Skill rule, a stat, a currency or reward, a boss rule, a setting. Pure fixes, art and balance numbers need nothing (numbers in the Glossary are read from data).
-- Read CLAUDE.md's Project Status lines dated since the last release: they list what was built and which older lines they override.
+- Read `docs/status.md` (grep the system, never read it whole) lines dated since the last release: they list what was built and which older lines they override.
 
 ## 2. Check each place against the list
 1. **Combat lessons**: do the cards name only real buttons (`{action}` placeholders, never a typed key)? Any retired thing (Ultimate, weapon swap, Soulslike preset, light/medium/heavy, gems) or a missing new mechanic that a fight needs (a new defense, a new Skill kind)? `tests/test_tutorial.gd` plays every demo, so a balance change that breaks a lesson fails there.

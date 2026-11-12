@@ -127,6 +127,34 @@ func _test_picture_view() -> void:
 			if b.kind == &"entry":
 				_check(not GlossaryView.entry_icon(b.title).is_empty(), "the %s entry %s has an icon" % [id, b.title])
 	_check(Glossary.blocks(&"open_world", CONFIG, Color.WHITE).any(func(b): return b.kind == &"lands"), "the Open World shows its lands")
+	# The Buffs and Attributes tables are picture rows: every effect and every attribute has a picture
+	# and its values as chips (to-do sweep, 2026-11-12).
+	_check(Glossary.blocks(&"buffs", CONFIG, Color.WHITE).any(func(b): return b.kind == &"buff_rows"), "Buffs shows its table as rows")
+	_check(Glossary.blocks(&"attributes", CONFIG, Color.WHITE).any(func(b): return b.kind == &"attribute_rows"), "Attributes shows its table as rows")
+	var buffs: Control = GlossaryView._buff_rows(GlossaryView.TEXT_SIZE)
+	_check(buffs.get_child_count() == BuffTiers.Effect.size(), "a row per buff effect")
+	for row in buffs.get_children():
+		_check(row.get_meta(&"pic").texture != null, "buff %s has a picture" % row.get_meta(&"name").text)
+		_check(row.get_meta(&"words").get_children().filter(func(c): return c.is_in_group(&"glossary_chip")).size() == 3,
+			"buff %s shows its three tiers" % row.get_meta(&"name").text)
+	buffs.free()
+	var attrs: Control = GlossaryView._attribute_rows(GlossaryView.TEXT_SIZE)
+	var shown := 0
+	for row in attrs.get_children():
+		if row.has_meta(&"attribute"):
+			shown += 1
+			_check(row.get_meta(&"pic").texture != null, "attribute %s has a picture" % row.get_meta(&"attribute"))
+	var live := GearAttributes.TABLE.gems.filter(func(g): return g.retired_into == &"").size()
+	_check(shown == live, "a row per attribute (%d of %d)" % [shown, live])
+	attrs.free()
+	# Each land's band ends on its god's portrait (to-do sweep, 2026-11-12).
+	var strip: Control = GlossaryView._lands(GlossaryView.TEXT_SIZE)
+	var gods := strip.find_children("God", "TextureRect", true, false)
+	var with_god := WorldRun.REGIONS.filter(func(r): return r.arena != null and r.arena.god != null).size()
+	_check(gods.size() == with_god, "every land's god has a portrait in the lands strip (%d of %d)" % [gods.size(), with_god])
+	for g in gods:
+		_check(g.texture != null, "%s has a portrait" % g.tooltip_text)
+	strip.free()
 
 
 func _numbers(text: String, digits: RegEx) -> Array:

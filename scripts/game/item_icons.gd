@@ -81,6 +81,12 @@ static func dungeon_texture(theme: StringName) -> Texture2D:
 	return _load(MENU_DIR + "dungeon_%s.png" % theme)
 
 
+## A boss's portrait (head and shoulders, art/icons/bosses/<unit id>.png from tools/gen_boss_portraits.gd):
+## every field boss, god and dungeon boss has one.
+static func boss_texture(unit_id: StringName) -> Texture2D:
+	return _load("res://art/icons/bosses/%s.png" % unit_id)
+
+
 static func rank_texture(rank: StringName) -> Texture2D:
 	return _load(MENU_DIR + "rank_%s.png" % rank)
 

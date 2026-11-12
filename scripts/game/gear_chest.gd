@@ -54,6 +54,9 @@ const SKILL_TILE := 68
 ## The Character panel's width, and the choice tiles in a row with and without it.
 const STATS_WIDTH := 340
 const STATS_COLUMNS := 5
+## The Super forge: its modifier switches in a row, and their least width.
+const FORGE_COLUMNS := 3
+const FORGE_BUTTON := 150
 const SLOTS_WIDTH := 372
 const StarChart := preload("res://scripts/game/star_chart.gd")
 ## The small names under the slot tiles.
@@ -229,6 +232,7 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	if account.tuck_spares(sheet) > 0:
 		_save()
 	visible = true
+	SoundPlayer.window_opened()
 	_title.text = "Armory"
 	_header.show_character(sheet, account.gold)
 	# Counts reached since the last run teach their Skills now.
@@ -266,6 +270,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 
@@ -292,6 +297,8 @@ func _refresh(focus_slots: bool) -> void:
 	if _shown_page.is_empty() or _shown_page[0] != tab:
 		keep.slots = 0
 	_shown_page = [tab, picked]
+	# The forge may have folded the Character panel away on a phone; every other page follows the toggle.
+	_stats_scroll.visible = _stats_toggle.button_pressed
 	for body in [_slots, _list]:
 		for child in body.get_children():
 			body.remove_child(child)
@@ -992,10 +999,15 @@ func _skill_list(p: FighterStats) -> Button:
 func _forge(sup: ActionData) -> Button:
 	var carried := sheet.mod_picks(sup)
 	var bars := SuperMods.cost(sup, carried)
-	_caption(_list, "%s's modifiers: %d of %d carried, costs %d bar%s" % [sup.display_name, carried.size(),
-		SuperMods.max_picks(sup), bars, "" if bars == 1 else "s"])
+	_caption(_list, "Modifiers %d of %d, %d bar%s" % [carried.size(), SuperMods.max_picks(sup), bars,
+		"" if bars == 1 else "s"])
+	# On a phone the modifiers take the Character panel's room (to-do sweep 2026-11-12: they scrolled in a
+	# small box), so all six show in two rows of three.
+	if UiTheme.small_screen():
+		_stats_scroll.visible = false
 	var grid := GridContainer.new()
-	grid.columns = 2
+	grid.columns = FORGE_COLUMNS
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_list.add_child(grid)
 	var first: Button = null
 	for m in SuperMods.of(sup):
@@ -1003,10 +1015,14 @@ func _forge(sup: ActionData) -> Button:
 		var open := SuperMods.unlocked(sup, m, sheet.quest_flags)
 		var on := id in carried
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(220, 0)
+		b.custom_minimum_size = Vector2(FORGE_BUTTON, 0)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.clip_text = true
 		if not open:
+			# Dimmed with its count, the name stays readable (the detail says how to unlock it).
 			var have: Array = SuperMods.progress(sup, m, sheet.quest_flags)
-			b.text = "Locked: %s  %d/%d" % [m.name, mini(have[0], have[1]), have[1]]
+			b.text = "%s  %d/%d" % [m.name, mini(have[0], have[1]), have[1]]
+			b.modulate = Color(1, 1, 1, 0.6)
 		else:
 			# A switch, lit gold while carried (the tabs' look), not "[x]" text.
 			b.text = str(m.name)

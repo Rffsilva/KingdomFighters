@@ -44,12 +44,6 @@ static func text(config: SimConfig, heading: Color) -> String:
 	return "\n\n".join(parts)
 
 
-## The Stats part alone, for the level-up screen's Help (BBCode).
-static func stats_help(config: SimConfig, heading: Color) -> String:
-	var r: StatRules = config.stat_rules if config.stat_rules else StatRules.new()
-	return _stats(config, r, heading)
-
-
 ## The Skills part alone (kinds, types, purposes, upgrades), for the level-up
 ## screen's Help (BBCode).
 static func skills_help(config: SimConfig, heading: Color) -> String:
@@ -109,7 +103,8 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 ## (`topic`), cut where it already breaks, never reworded. Each block is {kind, title, text}:
 ## &"heading" (a section or sub heading, `title`), &"summary" (the one-line summary, `text`),
 ## &"entry" (a term in bold and what it means: `title`, `text`), &"para" (`text`), &"table"
-## (a table, `text` is its BBCode) and, in the Open World under its summary, &"lands" (the lands strip, from
+## (a table, `text` is its BBCode; the Buffs and Attributes parts' tables are &"buff_rows" and
+## &"attribute_rows", drawn as picture rows from the data) and, in the Open World under its summary, &"lands" (the lands strip, from
 ## `WorldRun.REGIONS`). Bulleted and indented lines join the block above them.
 static func blocks(id: StringName, config: SimConfig, heading: Color) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -129,7 +124,9 @@ static func blocks(id: StringName, config: SimConfig, heading: Color) -> Array[D
 			out.append({"kind": &"summary", "title": "", "text": line.trim_prefix("[i]").trim_suffix("[/i]")})
 			continue
 		if line.begins_with("[table"):
-			out.append({"kind": &"table", "title": "", "text": line})
+			# The Buffs and Attributes tables are drawn as picture rows from the data (to-do sweep, 2026-11-12).
+			var rows: StringName = {&"buffs": &"buff_rows", &"attributes": &"attribute_rows"}.get(id, &"table")
+			out.append({"kind": rows, "title": "", "text": line})
 			open = false
 			continue
 		if line.begins_with("    ") and not out.is_empty() and out[-1].kind in [&"entry", &"para"]:
@@ -410,17 +407,20 @@ static func _poise(c: SimConfig, h: Color) -> String:
 		c.familiars_per_player, c.root_immunity_frames, c.status_rank_cut_percent])
 
 
+## How each buff effect's tier value reads, in BuffTiers.Effect order.
+const BUFF_FORMATS := ["+%d poise", "%d%% cheaper", "+%d%%", "+%d%%", "+%d damage", "%d%% of the bar", "%d%% of the bar"]
+
+
 ## Buffs: the 7 effects, each with its icon and its 3 tiers' values.
 static func _buffs(h: Color) -> String:
 	var t := BuffIcons.TIERS
 	var text := _part("Buffs", h) + """Some Skills give a [b]buff[/b]: a boost that lasts a few seconds. Every buff is made of up to 7 effects, each at tier 1, 2 or 3. While a buff lasts, each of its effects shows as an icon next to your Health and Mana, with 1 to 3 arrows up for its tier. An effect that works against you (a few buffs trade speed for poise) shows red arrows down instead. You hold one buff at a time: a new one replaces the old one.
 [table=4][cell][b]Effect[/b]   [/cell][cell][b]Tier 1[/b] %s   [/cell][cell][b]Tier 2[/b] %s   [/cell][cell][b]Tier 3[/b] %s[/cell]""" % [
 		BuffIcons.arrows_bbcode(STYLE, 1), BuffIcons.arrows_bbcode(STYLE, 2), BuffIcons.arrows_bbcode(STYLE, 3)]
-	var formats := ["+%d poise", "%d%% cheaper", "+%d%%", "+%d%%", "+%d damage", "%d%% of the bar", "%d%% of the bar"]
 	for effect in BuffTiers.Effect.values():
 		text += "[cell]%s %s   [/cell]" % [BuffIcons.bbcode(STYLE, effect), BuffIcons.NAMES[effect]]
 		for v in t.steps(effect):
-			text += "[cell]%s   [/cell]" % (formats[effect] % v)
+			text += "[cell]%s   [/cell]" % (BUFF_FORMATS[effect] % v)
 	text += "[/table]\n\n"
 	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Cheaper costs[/b] cut your Stamina and Mana costs. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]refills[/b] fill part of your Stamina or Mana bar once, when the buff starts."""
 	return text

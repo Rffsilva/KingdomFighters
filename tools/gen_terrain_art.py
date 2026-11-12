@@ -5,6 +5,7 @@ chest (chest_closed, chest_open). The game tints the grey stone textures with
 each theme's colors.
 
     python3 tools/gen_terrain_art.py
+    python3 tools/gen_terrain_art.py shrines   # only the gods' shrines (lowpoly/god_shrines.py)
 """
 import os
 import sys
@@ -16,6 +17,7 @@ import numpy as np  # noqa: E402
 
 import mesh  # noqa: E402
 import props  # noqa: E402
+import god_shrines  # noqa: E402
 import terrain  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "art", "terrain")
@@ -124,7 +126,17 @@ def props_out():
         mesh.render(build(), size, anchor, flat=True).save(os.path.join(OUT, name + ".png"))
 
 
+def shrines_out():
+    """The gods' shrines (lowpoly/god_shrines.py): `python3 tools/gen_terrain_art.py shrines` renders only them."""
+    for name, (build, size, anchor) in god_shrines.SHRINES.items():
+        mesh.render(build(), size, anchor).save(os.path.join(OUT, name + ".png"))
+
+
 def main():
+    if sys.argv[1:] == ["shrines"]:
+        shrines_out()
+        print("wrote", OUT)
+        return
     if sys.argv[1:] == ["ground"]:
         ground_out()
         print("wrote", OUT)
@@ -143,6 +155,7 @@ def main():
         mesh.render(terrain.chest(op), (64, 64), (32, 44)).save(os.path.join(OUT, name + ".png"))
     ground_out()
     props_out()
+    shrines_out()
     print("wrote", OUT)
 
 

@@ -653,6 +653,11 @@ func _draw_shards(canvas: CanvasItem) -> void:
 			c + Vector2(0, size * 0.3), c + Vector2(-size * 0.35, 0)]), core)
 
 
+## Where the player's bars and Super gauge end at the top left, in view pixels
+## before the phone's HUD scale (ArenaView._draw_hud).
+const PHONE_BARS_END := 480.0
+
+
 ## The run's HUD: the clock and act at the top, the run level's bar under
 ## it, kills and gold; the end summary once it's over.
 func _draw_overlay() -> void:
@@ -662,19 +667,33 @@ func _draw_overlay() -> void:
 	var seconds := run.tick / CombatSim.TICKS_PER_SECOND
 	var clock := "%02d:%02d" % [seconds / 60, seconds % 60]
 	var act_name := run.themes[run.act].name
-	_centered(clock, Vector2(screen.x / 2.0, 30), 30, STYLE.grace)
-	_centered("Act %d  %s" % [run.act + 1, act_name], Vector2(screen.x / 2.0, 54), 15, Color(STYLE.bone, 0.85))
+	# On a phone the clock and the counts grow to touch size, each about its edge;
+	# the clock's group then sits between the player's bars and the counts.
+	var k := UiTheme.hud_scale()
+	var right := "Kills %d   Gold %d" % [run.kills, sim.gold]
+	var width := _font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	var mid := screen.x / 2.0
+	var half := 150.0
+	if k > 1.0:
+		var from := PHONE_BARS_END * k
+		var to := screen.x - (width + 24.0) * k
+		mid = (from + to) / 2.0
+		half = clampf((to - from) / k / 2.0 - 10.0, 60.0, 150.0)
+	_overlay.draw_set_transform(Vector2(mid, 0) * (1.0 - k), 0.0, Vector2(k, k))
+	_centered(clock, Vector2(mid, 30), 30, STYLE.grace)
+	_centered("Act %d  %s" % [run.act + 1, act_name], Vector2(mid, 54), 15, Color(STYLE.bone, 0.85))
 	# The run level's bar, under the clock.
-	var bar := Rect2(Vector2(screen.x / 2.0 - 150, 64), Vector2(300, 10))
+	var bar := Rect2(Vector2(mid - half, 64), Vector2(half * 2.0, 10))
 	_overlay.draw_rect(bar.grow(2), Color(STYLE.ink, 0.85))
 	var share := float(run.shards) / maxf(run.shards_for(run.run_level + 1), 1.0)
 	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), STYLE.mana.lightened(0.25))
 	_overlay.draw_rect(bar.grow(2), STYLE.grace_dark, false, 2.0)
-	_centered("Run level %d" % run.run_level, Vector2(screen.x / 2.0, 94), 14, STYLE.grace)
-	var right := "Kills %d   Gold %d" % [run.kills, sim.gold]
-	var width := _font.get_string_size(right, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x
+	_centered("Run level %d" % run.run_level, Vector2(mid, 94), 14, STYLE.grace)
+	_overlay.draw_set_transform(Vector2(screen.x, 0) * (1.0 - k), 0.0, Vector2(k, k))
 	_overlay.draw_string(_font, Vector2(screen.x - width - 24, 30), right, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.bone)
+	_overlay.draw_set_transform(screen / 2.0 * (1.0 - k), 0.0, Vector2(k, k))
 	if outcome == "":
+		_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		return
 	var lines: Array[String] = [
 		{"won": "You survived", "fell": "You fell", "left": "You left the field"}[outcome],
@@ -690,6 +709,7 @@ func _draw_overlay() -> void:
 	for text in lines:
 		_panel_line(text, y, 18)
 		y += 44.0
+	_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _centered(text: String, at: Vector2, size: int, color: Color) -> void:

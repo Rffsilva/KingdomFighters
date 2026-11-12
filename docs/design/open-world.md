@@ -168,7 +168,7 @@ Each stage is a playable PR. (2026-11-07: the orcs' region, field bosses and god
 7. **Field bosses and gods**: braziers, portal and god arena machinery (`WorldRegion.bosses`, `RaceGod`, phase checkpoints, `world_bosses` on the sheet, tests), then the goblins' 4 bosses and Grubb, then one race per PR.
 8. Balance pass (on request); 8 players if the numbers allow.
 
-Art: terrain, trees, rocks and tents exist in the dressing; new are a camp banner, tower, shrine and waypoint (`tools/lowpoly/props.py`) and the Open World gate's open look.
+Camps also hold a god's shrine (two a map, from the region's `decor`, built 2026-11-12, [races.md](races.md#a-mark-of-each-god-on-its-races-soldiers-built-2026-11-12-ricardo)), and the Ember Marches' civilians are demons. Art: terrain, trees, rocks and tents exist in the dressing; new are a camp banner, tower, shrine and waypoint (`tools/lowpoly/props.py`) and the Open World gate's open look.
 
 ## 10. Decisions for Ricardo
 

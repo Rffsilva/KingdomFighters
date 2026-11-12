@@ -1,8 +1,9 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH] [hour=0..1] [spot=x,y]
-## `place` is outpost, near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), or x,y (map pixels).
+## `place` is outpost, board, quartermaster (their windows open), near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), shrine0 / shrine1 (a god's shrine in a camp), wayside0 (the outpost's shrine) / wayside1 / wayside2 (by the roads), or x,y (map pixels).
 
+const WorldPainter := preload("res://scripts/game/world_painter.gd")
 const WorldScene := preload("res://scripts/game/world.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
 const SAVE := "user://world_shots_roster.json"
@@ -70,8 +71,22 @@ func _spot() -> Vector2i:
 		"gate": return m.region_gate + Vector2i(0, 160)
 		"hoard": return m.hoard_gate + Vector2i(0, 160)
 		"brazier": return m.braziers[1] + Vector2i(0, 200)
+		"board": return m.board + Vector2i(0, 40)
+		"quartermaster": return m.quartermaster + Vector2i(0, 40)
 	if _place.begins_with("god"):
 		return _god_spot
+	if _place.begins_with("shrine"):
+		# The n-th god's shrine of the map's set dressing (specs/god-echoes.md step 2), from a little south of it.
+		var n := int(_place.trim_prefix("shrine"))
+		for d in m.decor:
+			if String(d.kind).begins_with("shrine_"):
+				if n == 0:
+					return d.pos + Vector2i(70, 150)
+				n -= 1
+	if _place.begins_with("wayside"):
+		# The n-th wayside shrine (0 is the outpost's), from a little south of it.
+		var w := WorldPainter.wayside_shrines(m)
+		return w[mini(int(_place.trim_prefix("wayside")), w.size() - 1)].pos + Vector2i(70, 150)
 	if _place.begins_with("near"):
 		return m.camps[int(_place.trim_prefix("near"))].center + Vector2i(0, 170)
 	if _place.begins_with("camp"):
@@ -86,11 +101,20 @@ func _process(_delta: float) -> bool:
 		# god1 .. god5: that phase of Skrabba's fight, its rest skipped.
 		var fight: GodFight = _scene.runner.god_fight()
 		fight._begin(int(_place.trim_prefix("god")), 1)
-	if _frames == 3:
+	if _frames == 3 or (_frames > 3 and (_place.begins_with("shrine") or _place.begins_with("wayside"))):
+		# A shrine shot waits for the opening toast to pass and holds the player at its spot meanwhile (the outing
+		# puts a player back at the outpost).
 		if _hour >= 0.0:
 			_scene.alive.dusk_base = _hour
 		_scene.sim.fighters[0].pos = _spot() * CombatSim.UNITS_PER_PX
+		if (_place.begins_with("shrine") or _place.begins_with("wayside")):
+			_scene.sim.fighters[0].health_milli = _scene.sim.fighters[0].max_health() * 1000
 		_scene.view.center_on(_scene.sim.fighters[0].pos)
+	if _frames == 3 + _ticks - 2 and _place in ["board", "quartermaster"]:
+		# The board's or the Quartermaster's window, opened as Interact opens it.
+		if _place == "quartermaster":
+			_scene.sim.fighters[0].health_milli = _scene.sim.fighters[0].max_health() * 500
+		_scene._use()
 	if _frames == 3 + _ticks:
 		get_root().get_texture().get_image().save_png(_out)
 		quit()

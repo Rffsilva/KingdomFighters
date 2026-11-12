@@ -277,12 +277,16 @@ def m_stop_arena():
 
 
 def m_stop_open_world():
-    """The Open World gate: two peaks and a gold road winding to them."""
-    far = poly([(-4, -6), (9, 16), (22, -6)], STONE, 3.6, 0.15) + poly([(5, 9), (9, 16), (13, 9), (9, 11)], BONE, 4.2, 0.1)
-    near = poly([(-22, -8), (-7, 18), (8, -8)], STONE, 4.4, 0.15).move(0, -1.0, 0) \
-        + poly([(-11, 11), (-7, 18), (-3, 11), (-7, 13)], BONE, 5.0, 0.1)
-    road = poly([(-10, -20), (10, -20), (1.6, -7), (-1.6, -7)], GOLD, 5.6, 0.15)
-    return far + near + road
+    """The Open World gate (redrawn in the to-do sweep, 2026-11-12: the old two peaks read as a
+    triangle): a stone arch standing open, green land and a sun beyond it, the gold road running out."""
+    arch = [(-21, -20), (-21, 4)] + [polar(0, 4, 21, 180 - 15 * k) for k in range(1, 12)] + [(21, 4), (21, -20)]
+    inner = [(-14, -20), (-14, 4)] + [polar(0, 4, 14, 180 - 15 * k) for k in range(1, 12)] + [(14, 4), (14, -20)]
+    m = poly(arch, STONE, 4.0, 0.15) + poly(inner, "#3a5a7a", 4.6, 0.1)
+    sun = disc(4.5, GOLD, at=(5, 10), n=10).move(0, 2.0, 0)
+    land = poly([(-14, -20), (-14, -2), (-6, 2), (4, -1), (14, 3), (14, -20)], "#4f7a3a", 5.4, 0.12)
+    road = poly([(-8, -20), (8, -20), (2, -1), (-1, -1)], GOLD, 6.2, 0.12)
+    keystone = poly([(-3, 22), (3, 22), (2.4, 26), (-2.4, 26)], GOLD, 5.0, 0.15)
+    return m + sun + land + road + keystone
 
 
 # --- The Timeline Manager (polish round 7, 2026-11-12) ---
@@ -507,6 +511,96 @@ def m_join_party():
     """Join a party on the field: two helms side by side and a gold plus."""
     m = _helm(STONE).scale(0.62).move(-9, 0, -3) + _helm(IRON).scale(0.62).move(6, 2, -5)
     return m + rod((13, 18), (13, 6), 3.4, GOLD, 9.0) + rod((7, 12), (19, 12), 3.4, GOLD, 9.0)
+
+
+# --- The lands (to-do sweep, 2026-11-12): each land's own emblem for the Timeline
+# Manager's bands and the Glossary's lands, a landscape with the land's sign, never
+# its dungeon's door. Keyed land_<region id>. ---
+
+MUD = "#7a5a3a"
+RAG = "#b8b04a"
+MOSS = "#5f8a3a"
+CAP_RED = "#a8442e"
+LAVA = "#ff6a2a"
+ASH = "#4a4048"
+BLOOD = "#8e1f1f"
+MOON = "#d8dce8"
+
+
+def _gear(r, at, color, teeth=8):
+    """A cog: a ring with square teeth."""
+    m = ring_(r, 3.0, color, at=at, n=12)
+    for k in range(teeth):
+        a = 360.0 * k / teeth
+        m += poly([polar(at[0], at[1], r + 0.8, a - 9), polar(at[0], at[1], r + 4, a - 7),
+                   polar(at[0], at[1], r + 4, a + 7), polar(at[0], at[1], r + 0.8, a + 9)], color, THICK_GEAR, 0.1)
+    return m
+
+
+THICK_GEAR = 6.0
+
+
+def m_land_scrapmoor():
+    """The Scrapmoor (goblins): a mud heap, a crooked pole with a rag banner, a scrap cog in front."""
+    heap = poly([(-23, -18), (-15, -6), (-6, -2), (6, -4), (16, -10), (23, -18)], MUD, 4.0, 0.2)
+    pole = rod((-5, -4), (-9, 22), 2.2, WOOD_BROWN, 5.0)
+    rag = poly([(-8, 21), (8, 18), (4, 14), (9, 9), (-7, 11)], RAG, 5.4, 0.2)
+    return heap + pole + rag + _gear(5.5, (9, -9), STONE).move(0, 4.0, 0)
+
+
+def m_land_barrowfields():
+    """The Barrowfields (skeletons): two grassed barrow mounds, a standing stone, a pale moon."""
+    big = [(-23, -18)] + [polar(-8, -18, 15, 180 - 15 * k) for k in range(1, 12)] + [(7, -18)]
+    small = [(2, -18)] + [polar(13, -18, 11, 180 - 15 * k) for k in range(1, 12)] + [(24, -18)]
+    stone = poly([(-2, -12), (3, -12), (4, 10), (0, 14), (-3, 9)], STONE, 6.0, 0.15)
+    moon = disc(6.5, MOON, at=(14, 15), n=12)
+    return poly(big, MOSS, 4.0, 0.2) + poly(small, MOSS, 4.6, 0.2) + stone + moon
+
+
+def m_land_warcamp():
+    """The Bloodfields (orcs): crossed spears over a red field."""
+    field = poly([(-23, -18), (-23, -9), (-10, -6), (0, -9), (12, -5), (23, -9), (23, -18)], BLOOD, 4.0, 0.2)
+    spears = Mesh()
+    for a, b in (((-16, -12), (14, 20)), ((16, -12), (-14, 20))):
+        spears += rod(a, b, 2.2, WOOD_BROWN, 5.0)
+        d = (b[0] - a[0], b[1] - a[1])
+        n = math.hypot(*d)
+        tip = (b[0] + d[0] / n * 7, b[1] + d[1] / n * 7)
+        spears += spike(b, tip, 6.0, BONE, 5.6)
+    return field + spears
+
+
+def m_land_deepmoss():
+    """The Deepmoss (trolls): a great mushroom over a mossy boulder, glowing spores."""
+    rock = poly([(-22, -18), (-18, -8), (-8, -3), (6, -5), (18, -9), (22, -18)], STONE, 4.0, 0.2)
+    moss = poly([(-18, -8), (-8, -3), (6, -5), (18, -9), (12, -11), (-12, -10)], MOSS, 4.8, 0.15)
+    stem = poly([(-3, -6), (3, -6), (2.4, 9), (-2.4, 9)], BONE, 5.6, 0.15)
+    cap = [(-18, 8)] + [polar(0, 8, 18, 180 - 15 * k) for k in range(1, 12)] + [(18, 8)]
+    m = rock + moss + stem + poly(cap, CAP_RED, 6.0, 0.2)
+    for x, z in ((-9, 13), (2, 19), (10, 12)):
+        m += disc(2.0, BONE, at=(x, z), n=6).move(0, 4.0, 0)
+    for x, z in ((-20, 18), (20, 21), (14, -1)):
+        m += disc(1.6, CRYSTAL_GREEN, at=(x, z), n=6, glow=True)
+    return m
+
+
+def m_land_ember_marches():
+    """The Ember Marches (demons): a volcano with a lava flow and fire at its mouth."""
+    cone = poly([(-23, -18), (-7, 10), (7, 10), (23, -18)], ASH, 4.0, 0.2)
+    flow = poly([(-3, 10), (3, 10), (6, -2), (2, -10), (5, -18), (-3, -18), (-1, -9), (-4, 0)], LAVA, 5.0, 0.15)
+    fire = poly([(0, 23), (-7, 11), (-3, 14), (-5, 8), (0, 12), (5, 8), (3, 14), (7, 11)], FLAME, 5.6, 0.2)
+    return cone + flow + fire
+
+
+def m_land_cinderspine():
+    """The Cinder Spine (dragonkin): a ridge of bone spines like a sleeping dragon's back, smoke rising."""
+    ridge = poly([(-24, -18), (-20, -8), (-8, -2), (6, -3), (18, -9), (24, -18)], ASH, 4.0, 0.2)
+    m = ridge
+    for x, base, h in ((-15, -6, 12), (-5, -3, 18), (6, -3, 22), (16, -7, 13)):
+        m += spike((x, base), (x + 3, base + h), 6.5, BONE, 5.0)
+    for x, z, r in ((10, 21, 2.6), (13, 17, 2.0)):
+        m += disc(r, STONE, at=(x, z), n=8)
+    return m + poly([(-24, -18), (24, -18), (20, -14), (-20, -14)], SCALE_GREEN, 5.4, 0.15)
 
 
 def m_quit():

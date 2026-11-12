@@ -268,7 +268,7 @@ func test_impact_takes() -> void:
 			var sound := StringName("hit_%s_%s" % [kind, tier])
 			_check(_bank.takes(sound) >= 2, "%s has takes (%d)" % [sound, _bank.takes(sound)])
 	_check(_bank.takes(&"block_ok") >= 2, "block_ok has takes")
-	_check(_bank.takes(&"ui_move") == 1 and _bank.takes(&"no_such_sound") == 1, "a sound without takes has one")
+	_check(_bank.takes(&"ui_select") == 1 and _bank.takes(&"no_such_sound") == 1, "a sound without takes has one")
 	_check(SoundBank.take_name(&"hit_blunt_l", 1) == &"hit_blunt_l" and SoundBank.take_name(&"hit_blunt_l", 2) == &"hit_blunt_l_2", "take names")
 	for n in _bank.names():
 		var takes: int = _bank.takes(n)

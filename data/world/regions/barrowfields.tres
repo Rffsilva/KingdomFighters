@@ -54,8 +54,8 @@ packs = {
 &"charnel": {&"grunt": 6, &"champion": 1}
 }
 decor = {
-&"ossuary": [[&"bone_heap", Vector2i(0, 0)], [&"gravestone", Vector2i(-150, -70)], [&"candles", Vector2i(140, -90)], [&"gravestone", Vector2i(150, 70)]],
-&"vigil": [[&"candles", Vector2i(0, 0)], [&"coffin", Vector2i(-150, -80)], [&"gravestone", Vector2i(140, -100)], [&"candles", Vector2i(-80, 80)]],
+&"ossuary": [[&"bone_heap", Vector2i(0, 0)], [&"gravestone", Vector2i(-150, -70)], [&"candles", Vector2i(140, -90)], [&"gravestone", Vector2i(150, 70)], [&"shrine_skeleton", Vector2i(-140, 50)]],
+&"vigil": [[&"candles", Vector2i(0, 0)], [&"coffin", Vector2i(-150, -80)], [&"gravestone", Vector2i(140, -100)], [&"candles", Vector2i(-80, 80)], [&"shrine_skeleton", Vector2i(140, 40)]],
 &"gallows": [[&"gibbet", Vector2i(0, 0)], [&"gravestone", Vector2i(-160, -90)], [&"candles", Vector2i(150, -80)], [&"bone_heap", Vector2i(90, 90)]],
 &"reliquary": [[&"crypt_door", Vector2i(0, -40)], [&"urn", Vector2i(-140, 40)], [&"urn", Vector2i(140, 40)], [&"candles", Vector2i(0, 90)]],
 &"charnel": [[&"bone_heap", Vector2i(0, 0)], [&"coffin", Vector2i(-150, -80)], [&"bone_heap", Vector2i(130, 60)], [&"candles", Vector2i(-60, 90)]]

@@ -57,9 +57,11 @@ static func portrait_path(region: WorldRegion, id: StringName) -> String:
 	return "res://art/icons/bosses/%s%s.png" % [region.unit_prefix, id]
 
 
-## The emblem of `region`: its race's realm, the emblem its dungeon wears at the Gatekeeper.
+## The emblem of `region`: the land's own (a landscape with its sign, art/icons/menu/land_<id>.png,
+## to-do sweep 2026-11-12), or, for a land drawn before it had one, its dungeon's emblem.
 static func emblem_path(region: WorldRegion) -> String:
-	return "res://art/icons/menu/dungeon_%s.png" % region.theme
+	var own := "res://art/icons/menu/land_%s.png" % region.id
+	return own if ResourceLoader.exists(own) else "res://art/icons/menu/dungeon_%s.png" % region.theme
 
 
 ## The land's colour: its ground, lifted so it reads on the ink.
@@ -88,6 +90,7 @@ func open(character: CharacterSheet) -> void:
 	_rewound.clear()
 	_keep = {}
 	_panel.visible = true
+	SoundPlayer.window_opened()
 	_header.show_character(sheet)
 	_fill()
 	if _first:
@@ -98,6 +101,7 @@ func close() -> void:
 	if not is_open():
 		return
 	_panel.visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

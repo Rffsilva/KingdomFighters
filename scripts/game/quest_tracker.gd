@@ -27,7 +27,10 @@ func update(sheet: CharacterSheet, account: AccountChest, force := false) -> voi
 func draw(canvas: CanvasItem, font: Font, style: ArtStyle, at: Vector2, width := 640.0) -> void:
 	if title == "":
 		return
-	canvas.draw_string(font, at, title, HORIZONTAL_ALIGNMENT_LEFT, width, 17, style.grace_pale)
+	# On a phone the note starts past the HUD's grown bars and is drawn at touch size.
+	at.x = maxf(at.x, UiTheme.hud_bars_end() + 12.0)
+	var big := UiTheme.hud_text(17)
+	canvas.draw_string(font, at, title, HORIZONTAL_ALIGNMENT_LEFT, width, big, style.grace_pale)
 	if lines != "":
-		canvas.draw_string(font, at + Vector2(0, 22), lines, HORIZONTAL_ALIGNMENT_LEFT, width, 14,
+		canvas.draw_string(font, at + Vector2(0, big + 5), lines, HORIZONTAL_ALIGNMENT_LEFT, width, UiTheme.hud_text(14),
 			Color(style.bone, 0.8))

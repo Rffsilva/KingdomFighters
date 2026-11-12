@@ -1,7 +1,9 @@
 extends SceneTree
-## Renders a portrait of every Open World field boss (head and shoulders, in its own body,
-## armor and weapon, the way the game draws it) to art/icons/bosses/<unit id>.png, for the
-## Timeline Manager's tiles (polish round 7, 2026-11-12). Needs a display:
+## Renders a portrait of every Open World field boss, every god and every dungeon boss (head
+## and shoulders, in its own body, armor and weapon, the way the game draws it) to
+## art/icons/bosses/<unit id>.png, for the Timeline Manager's tiles (polish round 7,
+## 2026-11-12) and wherever a menu names a boss (the Gatekeeper, the Glossary's lands; gods
+## and dungeon bosses added in the to-do sweep, 2026-11-12). Needs a display:
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
 ##     --script res://tools/gen_boss_portraits.gd -- [ids=<unit id>,...] [facing=1] [size=128]
 ## The figure is drawn twice: without its weapons to find the body (head top, width), then
@@ -39,8 +41,31 @@ static func field_boss_units() -> Array[String]:
 	return out
 
 
+## The unit ids of the gods, in the lands' order.
+static func god_units() -> Array[String]:
+	var out: Array[String] = []
+	for region in WorldRun.ALL:
+		if region.god != null:
+			out.append(String(region.god.unit))
+	return out
+
+
+## The unit ids of every dungeon's bosses, in the dungeons' order.
+static func dungeon_boss_units() -> Array[String]:
+	var out: Array[String] = []
+	for theme in DungeonRun.THEMES:
+		for id in theme.bosses:
+			out.append(String(id))
+	return out
+
+
+## Every boss with a portrait.
+static func all_units() -> Array[String]:
+	return field_boss_units() + god_units() + dungeon_boss_units()
+
+
 func _run() -> void:
-	var ids: Array = Array(args.ids.split(",")) if args.has("ids") else field_boss_units()
+	var ids: Array = Array(args.ids.split(",")) if args.has("ids") else all_units()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://art/icons/bosses"))
 	for id in ids:
 		var bare := await _render(id, false)

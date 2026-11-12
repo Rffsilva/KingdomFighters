@@ -1,5 +1,5 @@
 {
-	"_about": "The courtyard NPCs as low-poly figures (depth pass 2026-11-07): drawn by NpcFigures with the fighters' painter, so they have volume, 5 facings and turn toward the character. look: Appearance fields. armor: data/npc_gear paths (each NPC has outfits of its own, tools/lowpoly/npc_armor.py, written by tools/gen_npc_gear.py) (helm, chest, gloves, pants; leave one out to show the face or hair). weapon / off_hand: WeaponData paths. size: percent of a fighter. act: the weapon move played in the NPC's act window (NpcMotion.DEFS), light, medium, heavy or unique, or empty. race: a RaceData path (the figure takes the race's body and head). Scrapmoor folk are here too: the Kingdom's folk at every land's outpost (folk_farrier, folk_healer, folk_farmer),  the Quartermaster and the goblin civilians (goblin, goblin_kid). _jobs: the camps' folk wear work gear over their race's body by job (`draw_as(..., job)`): a cook's toque and apron, a smith's apron, a gambler's eyeshade, a digger's lamp, an acolyte's robe. weapon: an NPC's own tool (tools/lowpoly/npc_tools.py, data/npc_gear/tools/), a copy of a weapon whose moves and hold it shares. head: percent the head is drawn at over the body's size (the children's: a big head on a slight body). Crowds differ by variant (NpcFigures.VARIANTS: size, width, bare headed).",
+	"_about": "The courtyard NPCs as low-poly figures (depth pass 2026-11-07): drawn by NpcFigures with the fighters' painter, so they have volume, 5 facings and turn toward the character. look: Appearance fields. armor: data/npc_gear paths (each NPC has outfits of its own, tools/lowpoly/npc_armor.py, written by tools/gen_npc_gear.py) (helm, chest, gloves, pants; leave one out to show the face or hair). weapon / off_hand: WeaponData paths. size: percent of a fighter. act: the weapon move played in the NPC's act window (NpcMotion.DEFS), light, medium, heavy or unique, or empty. race: a RaceData path (the figure takes the race's body and head). Scrapmoor folk are here too: the Kingdom's folk at every land's outpost (folk_farrier, folk_healer, folk_farmer), the Quartermaster and the goblin civilians (goblin, goblin_kid). _jobs: the camps' folk wear work gear over their race's body by job (`draw_as(..., job)`): a cook's toque and apron, a smith's apron, a gambler's eyeshade, a digger's lamp, an acolyte's robe. weapon: an NPC's own tool (tools/lowpoly/npc_tools.py, data/npc_gear/tools/), a copy of a weapon whose moves and hold it shares. head: percent the head is drawn at over the body's size (the children's: a big head on a slight body). Crowds differ by variant (NpcFigures.VARIANTS: size, width, bare headed, devout). echo: an art/armor folder of a small token of the race's god the devout variants wear at the belt (tools/lowpoly/god_tokens.py, specs/god-echoes.md step 2).",
 	"helper": {
 		"look": {
 			"sex": 0,
@@ -237,7 +237,8 @@
 		},
 		"weapon": "",
 		"size": 82,
-		"act": ""
+		"act": "",
+		"echo": "echo_goblin_paint"
 	},
 	"goblin_kid": {
 		"race": "res://data/races/goblin.tres",
@@ -261,7 +262,8 @@
 		},
 		"weapon": "",
 		"size": 92,
-		"act": ""
+		"act": "",
+		"echo": "echo_skeleton_paint"
 	},
 	"skeleton_kid": {
 		"race": "res://data/races/skeleton.tres",
@@ -285,7 +287,8 @@
 		},
 		"weapon": "",
 		"size": 150,
-		"act": ""
+		"act": "",
+		"echo": "echo_troll_paint"
 	},
 	"troll_kid": {
 		"race": "res://data/races/troll.tres",
@@ -309,7 +312,8 @@
 		},
 		"weapon": "",
 		"size": 100,
-		"act": ""
+		"act": "",
+		"echo": "echo_orc_paint"
 	},
 	"orc_kid": {
 		"race": "res://data/races/orc.tres",
@@ -333,7 +337,8 @@
 		},
 		"weapon": "",
 		"size": 120,
-		"act": ""
+		"act": "",
+		"echo": "echo_dragonkin_paint"
 	},
 	"dragonkin_kid": {
 		"race": "res://data/races/dragonkin.tres",
@@ -344,6 +349,31 @@
 		},
 		"weapon": "",
 		"size": 92,
+		"act": "",
+		"width": 90,
+		"head": 128
+	},
+	"demon": {
+		"race": "res://data/races/demon.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/demon_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/demon_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 100,
+		"act": "",
+		"echo": "echo_demon_paint"
+	},
+	"demon_kid": {
+		"race": "res://data/races/demon.tres",
+		"look": {},
+		"armor": {
+			"chest": "res://data/armor/soldier/races/demon_grunt_chest.tres",
+			"pants": "res://data/armor/soldier/races/demon_grunt_pants.tres"
+		},
+		"weapon": "",
+		"size": 68,
 		"act": "",
 		"width": 90,
 		"head": 128

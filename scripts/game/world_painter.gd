@@ -508,6 +508,9 @@ func props() -> Array[Dictionary]:
 	for d in map.decor:
 		var pos: Vector2i = d.pos
 		out.append({"y": (pos.y + 20) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_decor(canvas, d)})
+	for d in wayside():
+		var pos: Vector2i = d.pos
+		out.append({"y": (pos.y + 20) * CombatSim.UNITS_PER_PX, "draw": func(canvas): _draw_decor(canvas, d)})
 	for k in map.camps.size():
 		var camp: Dictionary = map.camps[k]
 		var chest: Vector2i = camp.chest
@@ -700,6 +703,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 				if i < 13:
 					var q := s + Vector2(cos(TAU * (i + 1) / 14.0) * 120.0, sin(TAU * (i + 1) / 14.0) * 120.0 * ArenaView.Y_SCALE)
 					canvas.draw_line(p + Vector2(0, -18), q + Vector2(0, -18), c(&"wood"), 3.0)
+		&"shrine_goblin", &"shrine_skeleton", &"shrine_orc", &"shrine_troll", &"shrine_demon", &"shrine_dragonkin":
+			_draw_shrine(canvas, kind, s)
 		&"egg_clutch", &"scale_pile", &"rune_stone", &"ice_spire":
 			DragonkinPainter.decor(self, canvas, kind, s, seed_v)
 		&"brimstone_vent", &"contract_pillar", &"soul_cauldron":
@@ -757,17 +762,140 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 			BarrowPainter.decor(self, canvas, kind, s, seed_v)
 
 
+## A god's shrine (specs/god-echoes.md step 2): the land's race's low-poly shrine (tools/lowpoly/god_shrines.py) with its
+## shadow along the one light; the skeletons' candles and the demons' eye give a small light, as the camps' fires do.
+## Set dressing like the rest: a region's `decor` puts it in a camp, it blocks nothing.
+func _draw_shrine(canvas: CanvasItem, kind: StringName, s: Vector2) -> void:
+	var key := "prop_" + String(kind)
+	var tall: float = TerrainArt.PROP_ANCHORS[key].y * SHRINE_SCALE
+	_shadow(canvas, s, SHRINE_SHADOW * SHRINE_SCALE, tall)
+	TerrainArt.draw_prop(canvas, key, s, Color.WHITE, Vector2.ONE * SHRINE_SCALE, false)
+	if kind in SHRINE_LIGHTS:
+		_glow(canvas, s + SHRINE_LIGHTS[kind] * SHRINE_SCALE, SHRINE_GLOW_RADIUS, SHRINE_GLOW, SHRINE_TINTS.get(kind, c(&"fire")))
+
+
+## How big a shrine is drawn (a little taller than a fighter, never a god's size), its shadow's half width and its
+## small lights: where the light sits over the foot, how far it reaches and
+## how strong it is.
+const SHRINE_SCALE := 1.45
+const SHRINE_SHADOW := 22.0
+const SHRINE_LIGHTS := {&"shrine_goblin": Vector2(0, -34), &"shrine_skeleton": Vector2(0, -12), &"shrine_orc": Vector2(0, -22),
+	&"shrine_troll": Vector2(0, -30), &"shrine_demon": Vector2(0, -30), &"shrine_dragonkin": Vector2(0, -38)}
+## A light's own colour where it is not the camps' fire: the goblin hand's gold, the orc skull's low ember, the troll
+## crystal's cyan, the dragonkin disc's sun gold.
+const SHRINE_TINTS := {&"shrine_goblin": Color(1.0, 0.82, 0.3), &"shrine_orc": Color(0.9, 0.22, 0.1),
+	&"shrine_troll": Color(0.35, 0.9, 1.0), &"shrine_dragonkin": Color(1.0, 0.86, 0.45)}
+## Wayside shrines (specs/god-echoes.md step 3): one at the outpost, beside the square's south west and inside its carts,
+## and up to this many by the roads, each this far off the road's line (the trodden strip wanders 40 px).
+const WAYSIDE_ROADS := 2
+const WAYSIDE_OUTPOST := Vector2i(-200, 110)
+const WAYSIDE_OFFSET := 125
+const WAYSIDE_ROAD_CLEAR := 95.0
+const WAYSIDE_YARD_CLEAR := 170
+const WAYSIDE_PLACE_CLEAR := 220
+
+
+## The wayside shrines of a map, made from its seed with a generator of their own (view only: the sim's stream and the
+## map's decor are untouched), each a decor piece like a camp's: the outpost's and one or two by the roads between
+## camps, never in water or mud, a camp or a boss's yard, on an obstacle or on a road itself.
+static func wayside_shrines(map: WorldMap) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var kind := &""
+	for purpose in map.region.decor:
+		for piece in map.region.decor[purpose]:
+			if String(piece[0]).begins_with("shrine_"):
+				kind = piece[0]
+				break
+		if kind != &"":
+			break
+	if kind == &"" or map.arena:
+		return out
+	out.append({"kind": kind, "pos": map.outpost + WAYSIDE_OUTPOST, "seed": 21, "camp": -1})
+	var rng := DungeonRng.new(map.seed_value * 6151 + 97)
+	var roads: Array[Vector2i] = []
+	for camp in map.camps:
+		roads.append(camp.center)
+	var want := WAYSIDE_ROADS
+	var tries := 0
+	while want > 0 and tries < 60 and not roads.is_empty():
+		tries += 1
+		var to: Vector2i = roads[rng.range_int(0, roads.size() - 1)]
+		var line := Vector2(to - map.waypoint)
+		if line.length() < 700.0:
+			continue
+		var t := float(rng.range_int(300, 700)) / 1000.0
+		var side := 1.0 if rng.chance(50) else -1.0
+		var p := Vector2(map.waypoint) + line * t + line.normalized().orthogonal() * side * WAYSIDE_OFFSET
+		var q := Vector2i(p)
+		if _wayside_ok(map, q, out):
+			out.append({"kind": kind, "pos": q, "seed": 22 + out.size(), "camp": -1})
+			want -= 1
+	return out
+
+
+static func _wayside_ok(map: WorldMap, p: Vector2i, taken: Array[Dictionary]) -> bool:
+	if not map.bounds().grow(-300).has_point(p):
+		return false
+	if map.ground_at(p) in [&"water", &"mud"]:
+		return false
+	for o in map.obstacles:
+		if o.rect.grow(120).has_point(p):
+			return false
+	for camp in map.camps:
+		if Vector2(camp.center - p).length() < float(camp.radius + WAYSIDE_YARD_CLEAR):
+			return false
+	for q in map.places():
+		if absi(q.x - p.x) < WAYSIDE_PLACE_CLEAR and absi(q.y - p.y) < WAYSIDE_PLACE_CLEAR:
+			return false
+	for d in taken:
+		if Vector2(d.pos - p).length() < 600.0:
+			return false
+	for to in road_ends(map):
+		if road_distance(map, to, p) < WAYSIDE_ROAD_CLEAR:
+			return false
+	return Vector2(p - map.outpost).length() > float(map.outpost_radius) + 60.0
+
+
+## Where each trodden road ends (the camps and landmarks `_draw_paths` draws to) and how far a point is from its line.
+static func road_ends(map: WorldMap) -> Array[Vector2i]:
+	var out: Array[Vector2i] = [map.mast, map.crypt_gate, map.region_gate]
+	for camp in map.camps:
+		out.append(camp.center)
+	return out
+
+
+static func road_distance(map: WorldMap, to: Vector2i, p: Vector2i) -> float:
+	var a := Vector2(map.waypoint)
+	var ab := Vector2(to) - a
+	var t := clampf((Vector2(p) - a).dot(ab) / maxf(ab.length_squared(), 1.0), 0.0, 1.0)
+	return Vector2(p).distance_to(a + ab * t)
+
+
+var _wayside_cache: Array[Dictionary] = []
+var _wayside_made := false
+
+
+func wayside() -> Array[Dictionary]:
+	if not _wayside_made:
+		_wayside_made = true
+		_wayside_cache = wayside_shrines(map)
+	return _wayside_cache
+const SHRINE_GLOW_RADIUS := 34.0
+const SHRINE_GLOW := 0.1
+
+
 ## A flag on a pole's tip flapping in the wind.
 func _flag(canvas: CanvasItem, tip: Vector2, seed_v: int, col: Color) -> void:
 	var f := sin(tick_now * 0.12 + seed_v) * 5.0
 	_poly(canvas, [tip, tip + Vector2(26, 4 + f), tip + Vector2(20, 12), tip + Vector2(28, 18 - f), tip + Vector2(0, 16)], col)
 
 
-func _glow(canvas: CanvasItem, s: Vector2, radius: float, strength: float) -> void:
-	view.note_light(canvas, s + Vector2(0, 12), radius * (0.6 + strength), c(&"fire"))
+func _glow(canvas: CanvasItem, s: Vector2, radius: float, strength: float, tint := Color(0, 0, 0, 0)) -> void:
+	var col := c(&"fire") if tint.a == 0.0 else tint
+	view.note_light(canvas, s + Vector2(0, 12), radius * (0.6 + strength), col)
 	var flicker := 0.85 + 0.15 * sin(tick_now * 0.3 + s.x)
 	for i in 3:
-		canvas.draw_circle(s, radius * (1.0 - i * 0.28), Color(c(&"fire"), strength * flicker * 0.4))
+		canvas.draw_circle(s, radius * (1.0 - i * 0.28), Color(col, strength * flicker * 0.4))
 
 
 func _fire(canvas: CanvasItem, s: Vector2, seed_v: int, size := 1.0) -> void:
