@@ -49,6 +49,7 @@ const FACET_LIGHT := Vector2(-0.6, -0.8)
 const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
+const STUNNED: BuffData = preload("res://data/statuses/stunned.tres")
 ## Frames an impact burst stays on screen.
 ## The longest an impact lasts (a big Super's); each impact lasts its rung's ImpactWeight.LIFE_TICKS ("life").
 const IMPACT_LIFE := 42
@@ -912,7 +913,7 @@ func on_step(events: Array[Dictionary]) -> void:
 				_sparks.append({"pos": target.pos, "facing": target.facing, "age": 0, "color": STYLE.staggered.lightened(0.5)})
 			"status":
 				# A target that fell the same frame has lost its status already.
-				var status_name := target.status_effect.display_name if target.status_effect else String(e.status).capitalize()
+				var status_name := target.status_effect.display_name if target.status_effect and target.status_effect.id == e.status else String(e.status).capitalize()
 				_popups.append(_popup(status_name.to_upper(), target.pos, _status_colors_by_id(e.status)[1]))
 			"heal":
 				_popups.append(_popup("+%d" % e.amount, target.pos, STYLE.type_colors(&"holy")[1]))
@@ -1778,6 +1779,8 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	_supers.draw_over(i, f, feet)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		_draw_status(f, feet)
+	if sim.is_stunned(f):
+		_draw_stun_stars(f, feet)
 	if f.buff:
 		_draw_aura_front(f, feet)
 		if f.buff.is_form():
@@ -3255,6 +3258,15 @@ func _draw_status(f: FighterState, feet: Vector2) -> void:
 		draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 		_arc(Vector2.ZERO, r * 1.2, 0.0, TAU, 24, Color(colors[0], 0.9), 3.0)
 		draw_set_transform(Vector2.ZERO)
+
+
+## Stunned: three stars circling above the head.
+func _draw_stun_stars(f: FighterState, feet: Vector2) -> void:
+	var colors := _status_colors(STUNNED)
+	var top := feet + Vector2(0, -_head_top(f) - 8)
+	for k in 3:
+		var a := sim.tick * 0.12 + k * TAU / 3.0
+		_facet(top + Vector2(cos(a) * 16.0, sin(a) * 6.0), 3.5, colors[1])
 
 
 func _buff_color(b: BuffData) -> Color:
@@ -5120,15 +5132,20 @@ func _controls_text() -> String:
 ## A status effect (Burning, Slowed, ...) on `f`: its icon in its colors and
 ## its name with the seconds left, at `at` (the icon's top left).
 func _draw_status_chip(at: Vector2, f: FighterState) -> void:
-	if f.status_effect == null or f.status == FighterState.Status.KO:
+	if f.status == FighterState.Status.KO:
 		return
-	var colors := _status_colors(f.status_effect)
+	# A stun shows over any other status: it is the one holding the fighter.
+	var shown: BuffData = STUNNED if sim.is_stunned(f) else f.status_effect
+	var shown_ticks := f.stun_ticks if shown == STUNNED else f.status_ticks
+	if shown == null:
+		return
+	var colors := _status_colors(shown)
 	var box := Rect2(at, Vector2(HUD_ICON, HUD_ICON))
 	draw_rect(box.grow(2), Color(STYLE.ink, 0.8))
-	var art := SkillIcons.status_colored(STYLE, f.status_effect.id)
+	var art := SkillIcons.status_colored(STYLE, shown.id)
 	if art:
 		draw_texture_rect(art, box, false)
-	_text(at + Vector2(HUD_ICON + 8, 19), "%s  %.1f s" % [f.status_effect.display_name.to_upper(), f.status_ticks / 60.0],
+	_text(at + Vector2(HUD_ICON + 8, 19), "%s  %.1f s" % [shown.display_name.to_upper(), shown_ticks / 60.0],
 		16, Color(colors[1]).lightened(0.3))
 
 

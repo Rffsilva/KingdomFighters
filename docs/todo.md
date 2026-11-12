@@ -177,9 +177,6 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Races and enemies (see [design/races.md](design/races.md))
 - [ ] **Skeleton and Graveyard numbers**: the Graveyard reuses the Crypt's level rules and room weights (fewer rest rooms) untouched; and the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
-- [ ] **Stun**, the last crowd control status (see the status effects in [design/combat.md](design/combat.md)). (added 2026-10-25)
-  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
-  **Ask:** how long does a stun last, can it be broken by damage, and which Skills apply it? Recommended: a hard stop for a short fixed time (1 second at most), the poise bar breaking applies it, no Skill gives it at first.
 
 ## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
 - [ ] **Menus: pictures over text, what is left** (added 2026-11-12, polish round 7; review: project files `polish/round-7/menu-review.md`; built in the to-do sweep 2026-11-12: Online Versus tiles, land emblems, god and dungeon boss portraits at the Gatekeeper and in the Glossary, the Buffs and Attributes tables as picture rows, the stat help and the "?" through the picture view, more Glossary room and bigger quest reward chips on a phone, an open-gate Open World emblem, the fit audit on every quest log tab, a ringed archetype badge on Versus tiles, `versus_shots.gd` quits on a script error). Left: two moves with the same job share a similar diagram at the Weapon Master (`MoveDiagram`: draw what tells them apart, such as hit count, startup or hyperarmor); Ricardo's eyes on the new land emblems and the gods' portraits (Gor'Thak's and Morwen's crops are tight around their wide parts).

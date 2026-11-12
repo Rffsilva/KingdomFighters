@@ -66,6 +66,13 @@ extends Resource
 ## Once a root wears off, the fighter can't be rooted again for this many
 ## frames (so roots can't chain forever in PvP).
 @export var root_immunity_frames := 90
+## Stunned (Proposed 2026-11-12): a poise break that empties the bar from a
+## standing flinch holds the fighter for the hit's own hitstun, at least
+## stun_frames and at most stun_max_frames; after it the fighter can't be
+## stunned again for stun_immunity_frames (the break flinches as before).
+@export var stun_frames := 45
+@export var stun_max_frames := 60
+@export var stun_immunity_frames := 120
 ## Gems: how long the Momentum speed lasts after a hit and the Riposte damage
 ## after a parry, and the Health percent under which Executioner works.
 @export var momentum_ticks := 120
