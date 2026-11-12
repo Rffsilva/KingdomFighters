@@ -17,6 +17,7 @@ times, keeping the middle copy.
   dragons_roost    a high howl and a deep thermal
   scrapmoor        reeds in the wind
   scrapmoor_rain   rain on mud and a far grumble
+  siege            the field before the gate at dusk: wind, torches, the enemy host murmuring, far war drums
 
 Each is brought to BED_RMS_DB; the game puts them under the music with the
 Ambience bus (SoundPlayer.AMBIENCE_TRIM_DB).
@@ -31,7 +32,7 @@ SR = 32000
 LOOP = 24.0
 N = int(SR * LOOP)
 BED_RMS_DB = -30.0
-BEDS = ["courtyard", "crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "scrapmoor", "scrapmoor_rain"]
+BEDS = ["courtyard", "crypt", "graveyard", "warcamp", "troll_caverns", "ember_forge", "dragons_roost", "scrapmoor", "scrapmoor_rain", "siege"]
 
 
 def _t():
@@ -143,6 +144,24 @@ def bed(name):
             return (_bp(_noise(r), 1800, 7000) * 0.2 + _bp(_noise(r), 400, 1200) * (0.5 + 0.5 * (r.random(N) > 0.85)).astype(float) * 0.06
                     + _crackle(r, 300, 1500, 5000, 3.0, 0.08))
         x = _pair(rng, rain) + _pair(rng, lambda r: _lp(_noise(r), 120) * _gust(r, 0.9, (1, 2)) * 0.3)
+    elif name == "siege":
+        # The field before the castle's gate under siege (Battles, 2026-11-11): a low wind, the wall's
+        # torches crackling, the enemy host as a murmur that swells and settles (a crowd of throats is
+        # noise through an "oh"), and far war drums, two by two, every three seconds.
+        def field(r):
+            wind = _bp(_noise(r), 110, 650) * _gust(r, 0.6) * 0.7
+            host = (_bp(_noise(r), 380, 560) * 0.8 + _bp(_noise(r), 700, 950) * 0.35) * (0.35 + 0.65 * _gust(r, 0.9, (2, 3, 4)) ** 2) * 0.45
+            return wind + host + _crackle(r, 30, 800, 3200, 5.0, 0.35)
+        boom = np.zeros(N)
+        k = int(SR * 0.9)
+        tt = np.arange(k) / SR
+        hit = np.tanh(3 * np.sin(2 * np.pi * 92 * tt * np.exp(-tt * 1.2))) * np.exp(-tt * 6)
+        for i in range(8):
+            for j, g in ((0, 1.0), (1, 0.7)):
+                at = int((i * 3.0 + 0.5 + 0.38 * j) * SR)
+                boom[at:at + k] += hit[:N - at] * g * (0.8 if i % 2 else 1.0)
+        boom = _bp(boom, 60, 400)
+        x = _pair(rng, field) + (boom * 0.16)[:, None] + _drone([55.0, 82.5], 0.08)[:, None]
     else:
         raise KeyError(name)
     x = x - x.mean(axis=0)

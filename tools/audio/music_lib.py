@@ -27,6 +27,7 @@ by gen_audio.py --theme.
 
   title          D aeolian, 60 bpm. The family's call (never its answer) on low strings, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
+  siege          D aeolian, 100 bpm. Defend the castle: the family's call bent into a march on low strings, cellos, war drums, a march snare (Dread, 2026-11-11).
   battle         E phrygian_dom, 132 bpm. Low string ostinato, taiko, low horn, choir (Dread).
   training       A aeolian, 92 bpm. Pizzicato walk, rim clicks, cellos, low horn (Dread).
   arena          D phrygian, 140 bpm. Survive: tremolo strings, taiko and kicks, horn, choir (Dread).
@@ -824,6 +825,76 @@ def battle_track():
         Channel(p["choir"], s32.dark_choir, 0.38, 0.0, 0.50, chorus=True),
         Channel(hold_roots(chords, 2, 16, 0.6), s32.cello, 0.22, 0.0, 0.15),
         Channel(tolls, s32.toll, 0.22, 0.25, 0.75),
+    ], drum_bars(drums), 0.6, rt60=2.2, wet=0.35, drum_send=0.2, drum_low=0.2)
+
+
+
+# =======================================================================
+# siege: D aeolian, 100 bpm. Battles, step 1 (2026-11-11): the Kingdom
+# defends its own gate. The family's call, bent toward a march.
+# =======================================================================
+
+## The family's call (FAMILY_CALL) bent into a march: the same notes, the rocking 3 + 3 + 2 made a dotted
+## step (3 + 1 + 4), and its last note cut to leave a breath for the drums. Like a land, the siege plays only
+## the call: the answer is home's (the courtyard's), and the siege's win sting borrows only its last bar.
+MARCH_CALL = ["1:3 3:1 5:4 6:3 5:1 3:4", "4:3 3:1 2:4 3:6 -:2"]
+
+
+def siege_track():
+    """Defend the castle (Battles, step 1, 2026-11-11, "Dread"): D aeolian, 100
+    bpm, 64 bars (2:34). The Kingdom's own voice, the marcato strings and the
+    cellos, never a land's instrument. War drums and a march snare keep a
+    soldier's step; the low strings sing the family's call as a march; the
+    cellos take it up under a second strain in the relative major's chords;
+    a breath of choir, drone and handpan in the middle, before the whole
+    host plays the call again. Its fight stem (siege_fight, the fight layer
+    in "stomp") comes in while the blows land, so a lull between waves is
+    still a march and a wave is a battle.
+      in   1-4   war drums far off, a pizzicato pulse on D
+      A    5-12  the call on the marcato, march snare
+      A   13-20  the call again, the cellos under it
+      B   21-28  the second strain on the marcato, the call on the cellos below
+      C   29-36  the breath: choir, drone, handpan, the cellos alone with the call at half speed
+      F   37-44  the whole host: the call in octaves, choir and tremolo, the heaviest drums
+      B   45-52  the second strain again, fuller
+      F   53-60  the call once more
+      out 61-64  back to the far drums, so the loop comes round"""
+    T, M = "D3", "aeolian"
+    call = MARCH_CALL + ["5:3 4:1 3:4 2:3 1:1 7,:4", "1:12 -:4"] + MARCH_CALL + ["5:3 6:1 5:4 4:3 3:1 2:4", "1:16"]
+    ac = ["Dm", "Gm", "C", "Dm", "Dm", "Gm", "Am", "Dm"]
+    strain = ["3:4 4:4 5:8", "6:3 5:1 4:4 3:8", "4:4 3:4 2:4 1:4", "2:8 7,:4 5,:4",
+              "3:4 4:4 5:8", "1':3 7:1 6:4 5:8", "4:4 3:4 2:6 3:2", "1:16"]
+    bc = ["F", "Bb", "Gm", "C", "F", "Bb", "Gm", "Dm"]
+    slow = ["1:6 3:2 5:8", "6:6 5:2 3:8", "4:6 3:2 2:8", "3:16"]
+    cc = ["Dm", "Bb", "Gm", "Dm", "Dm", "Bb", "Gm", "Dm"]
+    far = ["d.......d.......", "d.......d...g.g."]
+    step = ["d...s.gsd...s.gs", "d...s.gsd.d.s.ss"]
+    host = ["d..sd..sd..sT.T.", "d..sd..sd.ddTTTT"]
+    breath = ["a.......d.......", "a...a...a......."]
+    full = ["K..sd.gsK..sd.gs", "K..sd.gsK..sd.gs", "K..sd.gsK..sd.gs", "K..sd.gsK.ddTTuu"]
+    sections = {
+        "in": dict(chords=["Dm"] * 4, drums=far, parts={"pizz": pulse(["Dm"] * 4, [0, 8], 2, 2, 0.6)}),
+        "A": dict(chords=ac, drums=step, parts={"horn": dmel(call, T, M, 0.9), "pizz": pulse(ac, [0, 6, 8, 14], 2, 2, 0.6)}),
+        "A2": dict(chords=ac, drums=step, parts={"horn": dmel(call, T, M), "cello": dmel(call, "D2", M, 0.7),
+                                                 "pizz": pulse(ac, [0, 6, 8, 14], 2, 2, 0.6), "trem": pad(ac, 2, 0.35)}),
+        "B": dict(chords=bc, drums=host, parts={"horn": dmel(strain, T, M, 0.9), "cello": dmel(call, "D2", M, 0.8),
+                                                "choir": pad(bc, 3, 0.35), "pizz": pulse(bc, [0, 4, 8, 12], 2, 2, 0.55)}),
+        "C": dict(chords=cc, drums=breath, parts={"cello": dmel(slow + slow, "D2", M, 0.9), "choir": pad(cc, 3, 0.4)}),
+        "F": dict(chords=ac, drums=full, parts={"horn": dmel(call, T, M), "cello": dmel(call, "D2", M, 0.85),
+                                                "choir": pad(ac, 3, 0.42), "trem": pad(ac, 2, 0.45),
+                                                "pizz": pulse(ac, [0, 6, 8, 14], 2, 2, 0.65)}),
+        "out": dict(chords=["Dm"] * 4, drums=far, parts={"pizz": pulse(["Dm"] * 4, [0, 8], 2, 2, 0.5)}),
+    }
+    chords, p, drums = arrange("in A A2 B C F B F out".split(), sections)
+    tolls = [e for e in hold_roots(chords, 2, 16, 0.6) if (e[0] // STEPS) in (28, 32)]
+    return Track("siege", 100, len(chords), [
+        Channel(p["horn"], s32.marcato, 0.50, 0.05, 0.35),
+        Channel(p["cello"], s32.cello, 0.44, -0.25, 0.30),
+        Channel(p["pizz"], s32.pizz, 0.36, 0.25, 0.20),
+        Channel(p["choir"], s32.dark_choir, 0.36, 0.0, 0.50, chorus=True),
+        Channel(p["trem"], s32.low_trem, 0.20, -0.2, 0.35),
+        Channel(hold_roots(["Dm"] * len(chords), 2, 16, 1.0), s32.drone, 0.22, 0.0, 0.10),
+        Channel(tolls, s32.toll, 0.20, 0.25, 0.70),
     ], drum_bars(drums), 0.6, rt60=2.2, wet=0.35, drum_send=0.2, drum_low=0.2)
 
 
@@ -2641,7 +2712,7 @@ def _fights(tracks):
 def _build():
     s.SR = MUSIC_SR
     return {
-        "title": title_track(), "courtyard": courtyard_track(), "battle": battle_track(),
+        "title": title_track(), "courtyard": courtyard_track(), "battle": battle_track(), "siege": siege_track(),
         "training": training_track(), "arena": arena_track(), "boss": boss_track(),
         "crypt": crypt_track(), "graveyard": graveyard_track(), "warcamp": warcamp_track(),
         "scrapmoor": scrapmoor_track(), "troll_caverns": troll_track(), "ember_forge": ember_track(), "dragons_roost": dragons_track(),
@@ -2918,8 +2989,8 @@ TRACKS = _percussed(_fights(_woven(_signed(_build()))))
 ## (`<track>_fight.ogg`: only the fight layer above, the ostinato bass, the spiccato, the war drums and
 ## the risers, written against that track's own bars) plays under it in step, silent until a fight
 ## breaks out (SoundPlayer.fighting). The stem is exactly as long as its track, so both loop together.
-STEM_AREAS = ("crypt", "graveyard", "warcamp", "scrapmoor", "troll_caverns", "ember_forge", "dragons_roost")
-STEM_STYLE = {"warcamp": "stomp", "troll_caverns": "stomp", "scrapmoor": "gallop", "dragons_roost": "pound"}
+STEM_AREAS = ("crypt", "graveyard", "warcamp", "scrapmoor", "troll_caverns", "ember_forge", "dragons_roost", "siege")
+STEM_STYLE = {"warcamp": "stomp", "troll_caverns": "stomp", "scrapmoor": "gallop", "dragons_roost": "pound", "siege": "stomp"}
 STEM_SUFFIX = "_fight"
 ## A stem's loudness under its track (LUFS; the tracks sit at gen_audio's TARGET_LUFS).
 STEM_LUFS = -17.5

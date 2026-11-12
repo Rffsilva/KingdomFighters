@@ -950,6 +950,8 @@ def recipes():
         r["jingle_%s" % kind] = lambda k=kind: sfx32.jingle(k)
     import sfx_world
     r.update(sfx_world.recipes())
+    import sfx_siege
+    r.update(sfx_siege.recipes())
     return r
 
 
