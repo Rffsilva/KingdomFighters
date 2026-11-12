@@ -390,6 +390,8 @@ var _impacts: Array[Dictionary] = []
 var _fx := ImpactFx.new(self)
 ## Skill staging (skill look pass 2026-11-12): strike shapes, cast marks, aftermath decals, the sky moment.
 var _stage := SkillStaging.new(self)
+## The skill look pass (2026-11-12): archetype colors, shapes sized by rung, the redrawn heads.
+var _shapes := SkillShapes.new(self)
 ## Swing arcs drawn this frame (ImpactFx.MAX_TRAILS).
 var _arcs_drawn := 0
 ## The fighter drawn lit in a Super beat (-1: none): it skips the pale invulnerability tint so its rim light shows.
@@ -791,7 +793,8 @@ func on_step(events: Array[Dictionary]) -> void:
 			_sky_strike_serials[i] = f.action_serial
 			var spot := f.pos + Facing.VECTORS[f.facing] * CombatSim.spawn_distance_of(f.stats, proj) * CombatSim.UNITS_PER_PX / Facing.SCALE
 			_sky_strikes.append({"pos": spot, "radius": float(proj.radius), "age": 0,
-				"colors": _effect_colors(f.action.id), "shape": LOOKS.projectile_shape(f.action.id, 0)})
+				"colors": SkillShapes.colors_of(f.action, f.stats), "shape": LOOKS.projectile_shape(f.action.id, 0),
+				"rung": SkillShapes.size_rung(f.action, f.stats)})
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var w: Dictionary = _walking.get(i, {"pos": f.pos, "ticks": 0})
@@ -855,7 +858,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				var look_rung := _fx.look_rung(sim, e, attacker, hit_rung)
 				_impacts.append({"pos": target.pos, "type": hit_type, "facing": attacker.facing, "age": 0,
 					"big": e.damage >= 18, "rung": look_rung, "life": ImpactWeight.life_ticks(look_rung),
-					"seed": (sim.tick + int(e.target) * 31) % 997})
+					"seed": (sim.tick + int(e.target) * 31) % 997,
+					"colors": _hit_colors(attacker, hit_type, hit_rung)})
 				_fx.cap_impacts(_impacts)
 				_fx.add_scar(target.pos, hit_type, look_rung, attacker.facing)
 				# The one hit sells it by the rung (CharacterPainter.note_hit, rig.victim_*).
@@ -1240,6 +1244,7 @@ func _draw() -> void:
 	_draw_ground_zones()
 	_draw_boss_rework_floor()
 	_fx.draw_scars()
+	_shapes.draw_marks()
 	_arcs_drawn = 0
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
@@ -1590,6 +1595,15 @@ const FIGHTER_SHADOW_HEIGHT := 0.55
 ## Whether the ring under a fighter follows its side of the fight instead of its place in the list (a battle: every
 ## soldier on the player's side is gold, every enemy red; other modes keep the ring by index).
 var team_rings := false
+## A scene's own marks on a fighter, Callable(canvas, i, f, feet, behind): called before the body is drawn (behind
+## true) and after it (false). The sieges' Kingdom pennants (BattlePainter.draw_fighter_mark). View only.
+var fighter_marks := Callable()
+
+
+## Whether `f` stands against the HUD's fighter where the rings show sides (team_rings).
+func _hostile_side(f: FighterState) -> bool:
+	return team_rings and sim != null and hud_fighter >= 0 and hud_fighter < sim.fighters.size() \
+		and CombatSim.hostile(sim.fighters[hud_fighter], f)
 
 
 ## The color of the ring under fighter `i`.
@@ -1725,16 +1739,20 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	var slab_front := Facing.VECTORS[f.facing].y >= 0
 	if slab and not slab_front:
 		_draw_gate_slab(f)
+	if fighter_marks.is_valid():
+		fighter_marks.call(self, i, f, feet, true)
 	if not _drawn_by_scene(f):
 		var drawn_feet := feet - Vector2(0, _hover_of(f) + _fly_of(f))
 		_painter_of(f).draw(self, f, drawn_feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
 		# The swing arc behind the weapon's tip (ImpactFx), at most MAX_TRAILS a frame.
 		if f.status != FighterState.Status.KO and _arcs_drawn < ImpactFx.MAX_TRAILS:
 			_fx.note_swing(i, f, _painter_of(f), drawn_feet, sim.tick, swing_rung(i),
-				_effect_colors(f.action.id) if f.action else STYLE.type_colors(&"blunt"))
+				SkillShapes.colors_of(f.action, f.stats) if f.action else STYLE.type_colors(&"blunt"))
 			if _fx.trails.has(i):
 				_arcs_drawn += 1
 				_fx.draw_swing(i, drawn_feet, sim.tick)
+	if fighter_marks.is_valid():
+		fighter_marks.call(self, i, f, feet, false)
 	# A Super being gathered: facets pulled in to the chest.
 	_fx.draw_gather(i, f, feet, feet - Vector2(0, _head_top(f) * 0.5))
 	if slab and slab_front:
@@ -2551,14 +2569,16 @@ func _draw_boss_mark(f: FighterState, feet: Vector2) -> void:
 func _draw_rank_mark(f: FighterState, feet: Vector2) -> void:
 	var elite: bool = f.stats.unit.rank >= 2
 	var r := float(f.stats.radius()) * RANK_MARK_REACH
-	# Bone for a Champion, gold for an Elite: never red, so it never reads as the enemy ring.
-	var color := STYLE.grace if elite else STYLE.bone
+	# Bone for a Champion, gold for an Elite: never red, so it never reads as the enemy ring. Where rings show the
+	# sides (team_rings, the sieges) gold is ours: an enemy Elite's mark is the enemy's red, never gold.
+	var hostile := _hostile_side(f)
+	var color := (STYLE.team_colors[1] if hostile else STYLE.grace) if elite else STYLE.bone
 	var pulse := 0.85 + 0.15 * sin(sim.tick * 0.08)
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.6), RANK_MARK_WIDTH + 3.0)
 	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA * pulse), RANK_MARK_WIDTH)
 	if elite:
-		_floor_wash(r, Color(STYLE.grace_dark, 0.18 * pulse))
+		_floor_wash(r, Color(STYLE.ink if hostile else STYLE.grace_dark, 0.18 * pulse))
 		_arc(Vector2.ZERO, r * 0.86, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA * 0.6), 1.5)
 		for k in RANK_MARK_TEETH:
 			var a := PI * 0.5 + TAU * k / RANK_MARK_TEETH
@@ -2824,7 +2844,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 		return
 	var a := f.action
 	var shape := LOOKS.area_shape(a.id)
-	var colors: Array = _effect_colors(a.id)
+	var colors: Array = SkillShapes.colors_of(a, f.stats)
 	var full := float(sim.area_radius_of(f))
 	if f.phase() == FighterState.Phase.STARTUP:
 		_draw_area_charge(shape, f, feet, full, colors)
@@ -2837,6 +2857,10 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	var t := clampf(float(since + 1) / a.active, 0.0, 1.0)
 	var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / fade
 	var radius := full * (0.3 + 0.7 * t)
+	# Larger by rung (skill look pass): a faint band past the true reach, which keeps its inked ring.
+	var size_rung := SkillShapes.size_rung(a, f.stats)
+	_shapes.draw_overdraw(feet, radius, ImpactWeight.area_outer(radius, size_rung, ViewSettings.reduced_effects_on()),
+		colors, alpha)
 	if shape in [&"sweep", &"gale"]:
 		# Kicks reach little past the body: draw them at least this wide so they
 		# show around the fighter (review 2026-11-06: Leg Sweep and Hurricane Kick
@@ -2863,6 +2887,8 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 					mid.append(_ground(feet, dir * (length * u + 6.0) + dir.orthogonal() * (_hash(k, n + 50) - 0.5) * FISSURE_JAG * u))
 					widths.append(QUAKE_FISSURE_WIDTH * 0.8 * (1.0 - u * 0.8))
 				_draw_floor_crack(mid, widths, k * 17 + 3, colors, alpha)
+			# Second beat: the cracks stay a moment after the strike fades (SkillShapes.draw_marks).
+			_shapes.note_quake(f, full, colors, since, a.active + fade)
 			# The dust shockwave: two soft rings rolling out past the edge.
 			var roll := clampf(float(since + 1) / float(a.active + 10), 0.0, 1.0)
 			for ring in 2:
@@ -2912,6 +2938,8 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 			_draw_ring(feet, radius, colors, alpha * 0.8, 2.5)
 			_facet(feet - Vector2(0, _head_top(f) * 0.5), 30.0 * (1.0 - t * 0.6),
 				Color(STYLE.flash, alpha * 0.45))
+			# Second beat: an inner ring chasing the outer one.
+			_shapes.draw_nova_echo(feet, full, since, a.active, colors, alpha)
 		&"vortex":
 			# A dark heart with arms spiraling in, pulling motes toward it.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
@@ -2991,7 +3019,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 			_draw_motes(feet, radius, colors, alpha, tick)
 			_draw_ring(feet, radius, colors, alpha, 4.0)
 		&"rune_ring":
-			_draw_rune(feet, radius, colors, alpha, tick)
+			_shapes.draw_rune(feet, radius, colors, alpha, tick, SkillShapes.archetype_of(f.stats))
 		&"sky_bolts":
 			# Bolts of the spell striking all over the area, a few at a time.
 			for k in 4:
@@ -3547,6 +3575,16 @@ func _effect_colors(action_id: StringName) -> Array:
 	return STYLE.type_colors(LOOKS.element(action_id))
 
 
+## [glow, core] of a hit's burst: a physical Skill of rung 2 and up in its attacker's archetype accent
+## (skill look pass), else its element's.
+func _hit_colors(attacker: FighterState, hit_type: StringName, hit_rung: int) -> Array:
+	if hit_type in SkillShapes.PHYSICAL and hit_rung >= ImpactWeight.RUNG_ENDER:
+		var accent: Array = STYLE.archetype_accents.get(SkillShapes.archetype_of(attacker.stats), [])
+		if accent.size() == 2:
+			return accent
+	return STYLE.type_colors(hit_type)
+
+
 func _lightning() -> Array:
 	return STYLE.type_colors(&"lightning")
 
@@ -3721,7 +3759,10 @@ func _draw_projectiles() -> void:
 		var ground := to_screen(p.pos)
 		var r := float(data.radius)
 		var shape := LOOKS.projectile_shape(p.action.id, data.speed)
-		var colors: Array = _effect_colors(p.action.id)
+		var owner: FighterState = sim.fighters[p.owner] if p.owner >= 0 and p.owner < sim.fighters.size() else null
+		var owner_stats: FighterStats = owner.stats if owner else null
+		var colors: Array = SkillShapes.colors_of(p.action, owner_stats)
+		var size_rung := SkillShapes.size_rung(p.action, owner_stats)
 		var age := data.lifetime - p.ticks_left
 		if data.burst_radius > 0 and data.rain_count > 0 and data.speed == 0:
 			_draw_rain_drop(p, age)
@@ -3733,7 +3774,18 @@ func _draw_projectiles() -> void:
 			_draw_familiar(p, ground, age)
 			continue
 		if data.speed == 0:
-			_draw_strike(shape, ground, r, colors, age, data.lifetime)
+			var fading := clampf(float(data.lifetime - age) / 8.0, 0.0, 1.0)
+			_shapes.draw_overdraw(ground, r, ImpactWeight.area_outer(r, size_rung, ViewSettings.reduced_effects_on()),
+				colors, fading)
+			if shape == &"rune":
+				_shapes.draw_rune(ground, r * (0.6 + 0.6 * clampf((age + 1) / 6.0, 0.0, 1.0)), colors, fading, age,
+					SkillShapes.archetype_of(owner_stats))
+			elif shape == &"pillar":
+				# A caster's own pillar is drawn by its sky strike, which outlives the hit.
+				if not _sky_strikes.any(func(st): return st.pos == p.pos and st.shape == &"pillar"):
+					_shapes.draw_pillar(ground, r, colors, age, data.lifetime, size_rung)
+			else:
+				_draw_strike(shape, ground, r, colors, age, data.lifetime)
 			continue
 		var along := _screen_dir(p.facing) if p.dir == Vector2i.ZERO else _screen_vector(p.dir)
 		if data.motion == ProjectileData.Motion.ORBIT:
@@ -3743,6 +3795,8 @@ func _draw_projectiles() -> void:
 			_draw_ground_projectile(shape, ground, along, r, colors, age, traveled)
 			continue
 		r *= FLYING_SCALE
+		# Larger by rung (skill look pass): the head, never a boss's or a soldier's.
+		r = ImpactWeight.head_radius(r, size_rung)
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
 		_floor_wash(r, Color(STYLE.ink, 0.45))
 		draw_set_transform(Vector2.ZERO)
@@ -3754,7 +3808,14 @@ func _draw_projectiles() -> void:
 			# melts into a brown floor.
 			_facet(c, r * 1.7, Color(STYLE.flash, STEEL_GLINT_ALPHA * 0.4))
 			_arc(c, r * 1.7, 0.0, TAU, 0, Color(STYLE.ink, 0.5), 2.0)
-		_draw_flying(shape, c, along, r, colors, age, data.max_hits > 1)
+		if shape == &"beam" and owner:
+			# A true beam from the caster's hand to its head.
+			var hand := to_screen(owner.pos) - Vector2(0, RIG.shoulder_height) + along * float(owner.stats.radius())
+			_shapes.draw_beam(hand, c, r, colors, age, size_rung)
+		elif shape == &"orb":
+			_shapes.draw_orb(c, along, r, colors, age)
+		else:
+			_draw_flying(shape, c, along, r, colors, age, data.max_hits > 1)
 
 
 ## Every flying projectile leaves a trail (art revamp 2026-11-06): a tapered streak
@@ -4694,7 +4755,8 @@ func _draw_sky_strikes() -> void:
 		draw_set_transform(Vector2.ZERO)
 		match st.shape:
 			&"pillar":
-				_draw_column(ground, r, colors, alpha)
+				# Falls from above and lands on its ground ring (skill look pass), on the strike's own clock.
+				_shapes.draw_pillar(ground, r, colors, st.age, SKY_STRIKE_LIFE, int(st.get("rung", 1)))
 			&"lightning":
 				_draw_bolt(ground - Vector2(0, 420), ground, Color(colors[1], alpha), 5.0, st.age)
 				_draw_bolt(ground - Vector2(-20, 420), ground, Color(colors[0], 0.7 * alpha), 3.0, st.age + 5)

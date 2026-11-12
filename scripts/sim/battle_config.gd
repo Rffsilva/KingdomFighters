@@ -28,11 +28,15 @@ const ORDER_FALL_BACK := 3
 @export var elites_per_battalion := 1
 ## What a full army holds, for the spoils' ceiling: elites, champions, archers, grunts (KINDS order).
 @export var full_army_mix: Array[int] = [3, 6, 7, 20]
-## The weapons of the Kingdom's soldiers by kind (the soldier gear of the unit types; the view dresses them).
+## The weapons of the Kingdom's soldiers by kind: the Kingdom's own (tools/gen_kingdom_soldiers.py), each the twin
+## of a soldier weapon in its moves and numbers.
 @export var weapon_elite: WeaponData
 @export var weapon_champion: WeaponData
 @export var weapon_archer: WeaponData
 @export var weapon_grunt: WeaponData
+## The Kingdom's soldier armor (tools/gen_kingdom_soldiers.py): a helm, gloves, chest and pants for each unit type,
+## its `soldier_unit` naming the type, as much defense and weight as the shared soldier pieces it replaces.
+@export var soldier_armor: Array[ArmorData] = []
 
 @export_group("Field")
 ## Lanes between the enemy's camp and the gate, and the one the player leads (the middle).
@@ -142,6 +146,15 @@ func weapon_of(kind: StringName) -> WeaponData:
 		&"champion": return weapon_champion
 		&"elite": return weapon_elite
 	return null
+
+
+## The Kingdom's armor for unit type `unit_id` (the pieces whose soldier_unit is it).
+func armor_for(unit_id: StringName) -> Array[ArmorData]:
+	var out: Array[ArmorData] = []
+	for a in soldier_armor:
+		if a.soldier_unit == unit_id:
+			out.append(a)
+	return out
 
 
 ## The unit type (data/units/) a kind is built on.

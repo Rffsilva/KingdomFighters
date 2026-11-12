@@ -20,6 +20,7 @@ import human as H  # noqa: E402
 import goblin  # noqa: E402
 import race_heads  # noqa: E402
 import race_bodies  # noqa: E402
+import armor  # noqa: E402
 import troll_boss_bodies  # noqa: E402,F401  (adds the troll bosses to race_bodies.BODIES)
 import boss_bodies  # noqa: E402,F401  (adds every other boss's body to race_bodies.BODIES)
 import skeleton  # noqa: E402
@@ -67,11 +68,14 @@ def _full(part, mesh, holds):
 def _canvas(part, grow):
     """The canvas of `part` and where its anchor lies on it; `grow` (extra width, extra height) widens it about
     the same anchor, for a piece that reaches past the part's canvas (a god's wings: armor.WIDE). The game draws
-    a part by its bottom center, so a grown canvas needs nothing from it."""
+    a part by its bottom center, so a grown canvas needs nothing from it; a third number grows it below the anchor
+    too, which the game adds to the part's drop (a unit's ground_drop in data/boss_builds.json)."""
     w, h, drop = SIZE[part]
+    below = 0
     if grow:
         w, h = w + grow[0], h + grow[1]
-    return (w, h), (w / 2, h - drop)
+        below = grow[2] if len(grow) > 2 else 0
+    return (w, h + below), (w / 2, h - drop)
 
 
 def render_part(part, mesh, d, holds=None, force=False, outline=True, grow=None):
@@ -270,8 +274,9 @@ def job_race_arm(race):
 def job_race_legs(race, d, frame):
     s = standing()
     s["legs"] = None
-    save(render_part("legs", race_bodies.BODIES[race][2](frame), d, s, force=True), "human", race,
-         "legs_%s_%d.png" % (d, frame))
+    below = armor.ground_drop(race)
+    save(render_part("legs", race_bodies.BODIES[race][2](frame), d, s, force=True, grow=(0, 0, below) if below else None),
+         "human", race, "legs_%s_%d.png" % (d, frame))
 
 
 def race_jobs(races):

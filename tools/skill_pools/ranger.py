@@ -25,7 +25,7 @@ SKILLS = [
          proj=dict(speed=480, lifetime=40, radius=12, spawn=28), motion="throw", look="pierce", shape="chain"),
     dict(id="hunters_shadow_step", name="Shadow Step", cat="special", type="neutral", req=dict(prec=12), mana=20, stam=10,
          desc="Vanishes and reappears a few steps ahead, untouchable the whole way.",
-         f=(2, 10, 12), no_hitbox=True, move=(180, 2, 10), through=True, inv=(0, 16), motion="dash", look="pierce"),
+         f=(2, 10, 12), no_hitbox=True, move=(180, 2, 10), through=True, inv=(0, 16), motion="dash", look="arcane"),
     # --- Specials, tier II (Dex 24 to 30) ---
     dict(id="mark_for_death", name="Mark for Death", cat="special", type="ranged", req=dict(prec=24),
          desc="A slow, careful shot that pins the target (Rooted) and Marks it deep: the whole party hits it much harder.",
@@ -78,7 +78,7 @@ SKILLS = [
          desc="A feint that leaves the enemy swinging at nothing: untouchable for a moment, then faster and cheaper for a while.",
          f=(2, 14, 10), no_hitbox=True, move=(-60, 2, 10), inv=(0, 18),
          self_buff=dict(id="ghost_feint", name="Ghost Feint", duration=360, speed=115, cost=80),
-         motion="dash", look="pierce"),
+         motion="dash", look="arcane"),
     # --- Specials, tier IV (Dex 72 to 84) ---
     dict(id="dead_aim", name="Dead Aim", cat="special", type="ranged", req=dict(prec=78),
          desc="Aims for one breath and fires a piercing shot across the arena that Marks everything it goes through.",

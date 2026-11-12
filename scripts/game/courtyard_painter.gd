@@ -659,8 +659,13 @@ func props() -> Array[Dictionary]:
 	out.append({"y": (layout.gambler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gambler})
 	out.append({"y": layout.gambler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gambler_table})
 	out.append({"y": layout.book.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_book})
-	# The Marshal at his map table (Battles step 1; hidden until the mode's art lands, Marshal.available()).
+	# The Marshal at his map table, his banner and his war horn on its stand (Battles step 1; hidden while the mode
+	# is, Marshal.available()).
 	if Marshal.available():
+		var pole := Vector2(layout.marshal.position) + MARSHAL_POLE
+		var horn := Vector2(layout.marshal.end.x, layout.marshal.position.y) + MARSHAL_HORN
+		out.append({"y": int(pole.y) * CombatSim.UNITS_PER_PX, "draw": func(c): _draw_dressing(c, &"banner_pole", pole)})
+		out.append({"y": int(horn.y) * CombatSim.UNITS_PER_PX, "draw": func(c): _draw_horn_stand(c, horn)})
 		out.append({"y": (layout.marshal.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_marshal})
 		out.append({"y": layout.marshal.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_marshal_table})
 	out.append({"y": (layout.trainer.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_trainer})
@@ -1667,32 +1672,79 @@ static func _pips(face: int) -> Array[Vector2]:
 	return out
 
 
-## The Marshal (placeholder look until the sieges' art, task B4): a veteran in the Pit Marshal's outfit behind his map
-## table.
+## The Marshal (Battles, 2026-11-12): an old campaigner, bare headed and grey, in a crimson war coat, behind his map
+## table (his figure is the cast's `marshal`).
 func _draw_marshal(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.marshal)
 	_npc_begin(canvas, &"marshal", Vector2(r.get_center().x, r.position.y - 4), BLACKSMITH_SCALE)
 
 
-## His map table: a plank table with a map of three lanes and the gate pinned to it, and a lit rim while the character
-## stands at it.
+## The Marshal's stop: where his banner pole and his horn stand sit from his table (courtyard pixels), the table's
+## height and the map's inset (screen pixels), the candle's light.
+const MARSHAL_POLE := Vector2(-26, -18)
+const MARSHAL_HORN := Vector2(24, -8)
+const MARSHAL_TABLE_HEIGHT := 28.0
+const MARSHAL_MAP_INSET := Vector2(5, 4)
+const MARSHAL_CANDLE_LIGHT := 70.0
+
+
+## His map table: a trestle table with the field's map on it (the wall along the top, three lanes, the camp at the
+## bottom), the Kingdom's gold tokens and the enemy's red ones on the lanes, a candle and a dagger pinning a corner;
+## a lit rim while the character stands at it.
 func _draw_marshal_table(canvas: CanvasItem) -> void:
 	var r := Rect2(layout.marshal)
-	_block(canvas, r, 28.0, style.wood, style.wood_dark, 0.0, true)
-	var fl := at(Vector2(r.position.x, r.end.y))
-	var fr := at(r.end)
-	var bl := at(r.position)
-	var br := at(Vector2(r.end.x, r.position.y))
-	var up := Vector2(0, 28.0)
-	_poly(canvas, PackedVector2Array([fl - up + Vector2(4, -2), bl - up + Vector2(4, 2), br - up + Vector2(-4, 2), fr - up + Vector2(-4, -2)]),
-		style.hay.darkened(0.25), 1.0)
-	var mid := (fl + fr + bl + br) / 4.0 - up
+	var h := MARSHAL_TABLE_HEIGHT
+	for x in [r.position.x + 6.0, r.end.x - 8.0]:
+		var leg := at(Vector2(x, r.end.y - 2.0))
+		_beam(canvas, leg, leg + Vector2(0, -h), style.wood_dark, 5.0, "prop_wood_face")
+	_block(canvas, r, h, style.wood_light, style.wood, 0.0, true)
+	var a := at(r.position) + Vector2(0, -h) + MARSHAL_MAP_INSET
+	var b := at(r.end) + Vector2(0, -h) - MARSHAL_MAP_INSET
+	var map := Rect2(a, b - a)
+	_poly(canvas, PackedVector2Array([map.position, Vector2(map.end.x, map.position.y + 2), map.end, Vector2(map.position.x + 2, map.end.y)]),
+		style.bone.darkened(0.08), 1.5)
+	canvas.draw_line(map.position + Vector2(4, 3), Vector2(map.end.x - 4, map.position.y + 3), style.keep_stone, 2.5)
 	for k in 3:
-		canvas.draw_line(mid + Vector2(-18 + k * 18, 3), mid + Vector2(-18 + k * 18, -3), style.dirt_dark, 2.0)
-	canvas.draw_rect(Rect2(mid + Vector2(-8, -5), Vector2(16, 3)), style.stone_light)
-	canvas.draw_circle(mid + Vector2(14, 1), 2.0, style.banner)
+		var x0 := map.position.x + map.size.x * (0.25 + 0.25 * k)
+		canvas.draw_line(Vector2(map.get_center().x + (k - 1) * 4, map.position.y + 4), Vector2(x0, map.end.y - 3), Color(style.dirt_dark, 0.8), 1.5)
+		canvas.draw_circle(Vector2(lerpf(map.get_center().x, x0, 0.4), map.position.y + map.size.y * 0.4), 2.2, style.grace)
+		canvas.draw_circle(Vector2(x0, map.end.y - 4), 2.2, style.health)
+	var cd := Vector2(map.end.x + 2, map.position.y + 2)
+	TerrainArt.draw_prop(canvas, "prop_candle", cd, Color.WHITE, Vector2.ONE * 0.7, false)
+	view.note_light(canvas, cd + Vector2(0, 30), MARSHAL_CANDLE_LIGHT, style.grace)
+	canvas.draw_line(map.position + Vector2(-2, map.size.y - 1), map.position + Vector2(12, map.size.y - 8), style.iron, 2.5)
 	if highlight == &"marshal":
-		canvas.draw_polyline(PackedVector2Array([fl, fl - up, bl - up, br - up, fr - up, fr]), style.grace, 2.5)
+		var fl := at(Vector2(r.position.x, r.end.y))
+		var fr := at(r.end)
+		var up := Vector2(0, h)
+		canvas.draw_polyline(PackedVector2Array([fl, fl - up, at(r.position) - up, at(Vector2(r.end.x, r.position.y)) - up, fr - up, fr]),
+			style.grace, 2.5)
+
+
+## The Marshal's great war horn on a stand: the horn that calls the siege, bone with brass bands.
+func _draw_horn_stand(canvas: CanvasItem, foot: Vector2) -> void:
+	var s := at(foot)
+	if not _on_screen(canvas, s):
+		return
+	Depth.cast(canvas, style, s, 14.0, 50.0, 0.7)
+	for side in [-1.0, 1.0]:
+		_beam(canvas, s + Vector2(side * 12, 0), s + Vector2(side * 4, -44), style.wood_dark, 4.0, "prop_wood_face")
+	_beam(canvas, s + Vector2(-14, -40), s + Vector2(14, -40), style.wood, 4.0)
+	var pts := PackedVector2Array()
+	var widths: Array[float] = []
+	for k in 9:
+		var t := k / 8.0
+		pts.append(s + Vector2(-26 + t * 52, -48 - sin(t * PI) * 18 + t * 6))
+		widths.append(2.0 + t * t * 11.0)
+	for k in 8:
+		var n := (pts[k + 1] - pts[k]).normalized().orthogonal()
+		canvas.draw_colored_polygon(PackedVector2Array([pts[k] + n * widths[k], pts[k + 1] + n * widths[k + 1],
+			pts[k + 1] - n * widths[k + 1], pts[k] - n * widths[k]]), style.bone.darkened(0.05 + 0.08 * (k % 2)))
+	canvas.draw_polyline(pts, Color(style.ink, 0.3), 1.0)
+	for k in [3, 6]:
+		var n := (pts[k + 1] - pts[k]).normalized().orthogonal()
+		canvas.draw_line(pts[k] + n * (widths[k] + 1), pts[k] - n * (widths[k] + 1), style.grace_dark, 3.0)
+	canvas.draw_circle(pts[8], widths[8] * 0.7, style.ink)
 
 
 ## The Trainer: a broad figure in a red tunic with a headband and a scar,

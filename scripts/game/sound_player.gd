@@ -256,9 +256,7 @@ func _ready() -> void:
 	_stem = _music_player()
 	_stem_fading = _music_player()
 	_sting = _music_player()
-	_tune = AudioStreamPlayer.new()
-	_tune.bus = SFX_BUS
-	add_child(_tune)
+	_tune = _tune_player()
 	_bed = _bed_player()
 	_bed_fading = _bed_player()
 	_load_settings()
@@ -827,9 +825,21 @@ func _make_bus(bus: StringName) -> void:
 	AudioServer.set_bus_send(idx, &"Master")
 
 
+## Long audio plays as a stream: on the web the default is sample playback,
+## which decodes the whole file into memory (a 55 MB buffer for the title
+## track) and phones kill the tab. Sound effects stay samples.
 func _music_player() -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.bus = MUSIC_BUS
+	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+	add_child(p)
+	return p
+
+
+func _tune_player() -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = SFX_BUS
+	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(p)
 	return p
 
@@ -837,6 +847,7 @@ func _music_player() -> AudioStreamPlayer:
 func _bed_player() -> AudioStreamPlayer:
 	var p := AudioStreamPlayer.new()
 	p.bus = AMBIENCE_BUS
+	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(p)
 	return p
 

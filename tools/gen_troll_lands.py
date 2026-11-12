@@ -193,7 +193,7 @@ def ulgrim():
                  special_weight=28, attack_cooldown_min=100, attack_cooldown_max=170)
     health = TARGET_SECONDS_SOLO * ASSUMED_DPS * 100 // HEALTH_PER_100_PERCENT
     unit("troll_ulgrim", "Ulgrim, the Mountain",
-         "The troll god: the mountain the trolls are born from. The room is his body: slabs heave, walls close, the "
+         "The troll god: the old thing under the mountain that the trolls worship, a vast, sleepy toad beneath a mushroom cap, hung with their charms and cairns. The room is his body: slabs heave, walls close, the "
          "floor tilts and sinks. Five phases; nothing he does is a hurry.",
          2, health_percent=health, damage_percent=100, speed_percent=30, size_percent=360, rank=3, potion_drop_percent=100,
          allow_medium=True, allow_heavy=True, can_block=False, can_dodge=False, uses_skills=True, has_mana=False,

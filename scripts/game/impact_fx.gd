@@ -177,7 +177,7 @@ func step(sim: CombatSim) -> void:
 			continue
 		if g.is_empty() or g.serial != f.action_serial:
 			g = {"serial": f.action_serial, "rung": ImpactWeight.rung(f.action), "released": false,
-				"colors": v._effect_colors(f.action.id)}
+				"colors": SkillShapes.colors_of(f.action, f.stats)}
 			gathers[i] = g
 		if not g.released and f.phase() != FighterState.Phase.STARTUP:
 			g.released = true
@@ -259,7 +259,7 @@ func draw_impact(im: Dictionary, ground: Vector2, center: Vector2) -> void:
 	var alpha := 1.0 - t
 	var size := ImpactWeight.burst_scale(rung) * float(im.get("scale", 1.0))
 	var reach := ImpactWeight.ring_scale(rung) * float(im.get("scale", 1.0))
-	var colors: Array = ArenaView.STYLE.type_colors(im.type)
+	var colors: Array = im.get("colors", ArenaView.STYLE.type_colors(im.type))
 	var dir := Vector2(Facing.VECTORS[im.facing]) / Facing.SCALE
 	var along := Vector2(dir.x, dir.y * ArenaView.Y_SCALE).normalized()
 	var ease_out := 1.0 - (1.0 - t) * (1.0 - t)

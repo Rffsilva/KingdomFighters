@@ -854,6 +854,58 @@ def bone_bow():
     return m
 
 
+# The Kingdom's soldiers (Battles, 2026-11-12): bright steel, crimson grips and gold fittings, each the twin of a
+# soldier weapon in its moves and numbers (tools/gen_kingdom_soldiers.py), so the castle's men carry their own.
+def kingdom_levy_sword():
+    """A Levy's short arming sword: a plain straight blade, a crimson-wrapped grip, an iron cross and a gold pommel."""
+    m = shaft(1, -12, 2.0, WOOD_DARK, r1=2.2)
+    m += bands([-3, -7], 2.5, CRIMSON, 2)
+    m += sphere((0, 0, 2.2), (2.6, 2.4, 2.4), 6, 3, GOLD)
+    m += box((0, 0, -12.5), (13, 3.4, 2.4), IRON)
+    m += blade([(-3.2, -13), (-3.0, -42), (0, -50), (3.4, -42), (3.2, -13)], 2.8, STEEL, inset=0.3)
+    m += blade([(-0.6, -14), (-0.5, -42), (0.6, -42), (0.6, -14)], 2.9, STEEL_MID, inset=0.1)
+    return m
+
+
+def kingdom_sergeant_blade():
+    """A Sergeant's longsword: a broad steel blade with a fuller, a gold crossguard with flared ends, a crimson grip."""
+    m = shaft(1, -15, 2.2, WOOD_DARK, r1=2.4)
+    m += bands([-4, -8, -12], 2.8, CRIMSON, 2)
+    m += sphere((0, 0, 2.5), (3.4, 3.0, 3.2), 6, 3, GOLD)
+    m += box((0, 0, -15.5), (17, 3.8, 2.6), GOLD)
+    for sx in (-1, 1):
+        m += box((sx * 9.0, 0, -14.6), (2.6, 3.6, 4.0), GOLD_DARK)
+    m += blade([(-4, -17), (-3.6, -56), (0, -66), (4.2, -56), (4, -17)], 3.2, STEEL, inset=0.35)
+    m += blade([(-0.8, -19), (-0.7, -54), (0.8, -54), (0.9, -19)], 3.3, STEEL_MID, inset=0.1)
+    return m
+
+
+def kingdom_halberd():
+    """A Knight's halberd: a long ash haft with crimson bands, a broad steel axe, a back hook and a spike on top."""
+    L = 104
+    m = shaft(1, -L + 34, 2.6, WOOD, r1=3.0)
+    m += bands([-6, -12, -48], 3.4, CRIMSON, 3)
+    m += box((0, 0, -L + 32), (8, 6, 5), GOLD)
+    m += blade([(2, -L + 30), (12, -L + 34), (22, -L + 22), (21, -L + 6), (12, -L + 12), (2, -L + 16)], 3.6, STEEL,
+               inset=0.4)
+    m += blade([(20.6, -L + 21), (22.6, -L + 20), (21.8, -L + 7), (19.8, -L + 8)], 3.7, STEEL_MID, inset=0.15)
+    m += blade([(-2.5, -L + 14), (-12, -L + 22), (-2.5, -L + 28)], 3.0, STEEL_DARK, inset=0.3)
+    m += cone((0, 0, -L + 36), (0, 0, -L - 6), 3.4, 5, STEEL)
+    m += sphere((0, 0, -L + 35), (3.6, 3.6, 3.0), 5, 3, GOLD)
+    return m
+
+
+def kingdom_longbow():
+    """A Kingdom archer's longbow: yew limbs with gold tips, a crimson-wrapped grip."""
+    m = _bow(76, 17, WOOD_LIGHT).jitter(0.4, 5)
+    for z in (38, -38):
+        m += sphere((-3.0, 0, z), (2.2, 2.2, 2.2), 5, 3, GOLD)
+    for z in (22, -22):
+        m += shaft(z + 1.2, z - 1.2, 2.9, CRIMSON, 5).move(-3.2, 0, 0)
+    m += box((7.2, 0, 0), (2.8, 4.8, 8.0), CRIMSON)
+    return m
+
+
 def orc_hornbow():
     """An orc bow of two curved horns lashed to a grip, tips spiked, bound
     with hide and red war paint."""
@@ -942,6 +994,10 @@ WEAPONS = {
     "grave_blade": (grave_blade, (32, 72), False),
     "bone_halberd": (bone_halberd, (50, 108), False),
     "bone_bow": (bone_bow, (36, 84), True),
+    "kingdom_levy_sword": (kingdom_levy_sword, (30, 56), False),
+    "kingdom_sergeant_blade": (kingdom_sergeant_blade, (32, 72), False),
+    "kingdom_halberd": (kingdom_halberd, (50, 108), False),
+    "kingdom_longbow": (kingdom_longbow, (36, 84), True),
     "orc_hornbow": (orc_hornbow, (38, 88), True),
     "troll_stakebow": (troll_stakebow, (46, 112), True),
     "demon_hellbow": (demon_hellbow, (36, 80), True),

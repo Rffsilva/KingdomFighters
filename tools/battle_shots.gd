@@ -1,18 +1,33 @@
 extends SceneTree
-## Screenshots of the siege's screens (Battles step 1, B6). Needs a display (not --headless):
-##   godot --path . --script res://tools/battle_shots.gd -- <marshal|siege|summary> out.png
-## `marshal` is the Marshal's page over the courtyard's dark; `siege` plays a siege for a while and shoots the field
-## with its HUD; `summary` wins a siege and shoots the courtyard with the loot summary on it.
+## Screenshots of the siege's screens (Battles step 1, B6 and the final art B4). Needs a display (not --headless):
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/battle_shots.gd -- <mode> out.png [race=orc] [ticks=N] [gate=40] [at=x,y]
+## Modes:
+##   marshal   the Marshal's page over the courtyard's dark
+##   stop      the Marshal at his stop in the courtyard (his map table, banner and horn), the character at it
+##   field     the field at the start, the camera on the character
+##   siege     a siege played for `ticks` frames (150, six siege ticks each), the field with its HUD
+##   mid       mid siege: `ticks` frames (500) played, the gate's strength set to `gate` percent (view only, for the shot),
+##             the camera on the gate with the allies before it [at=x,y]
+##   pointer   mid siege with the camera out on the field (`at`, default 0,0): the gate is off screen, the pointer shows
+##   wheel     the order wheel open over the character, Push lit
+##   summary   wins a siege and shoots the courtyard with the loot summary on it
 
 const Battle := preload("res://scripts/game/battle.gd")
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
+const ArenaView := preload("res://scripts/game/arena_view.gd")
 const ROSTER := "user://battle_shots_roster.json"
 const ACCOUNT := "user://battle_shots_account.json"
 const SIEGE_TICKS := 900
+## Siege ticks played for each frame drawn while getting to the shot (`ticks` counts frames).
+const TICKS_PER_FRAME := 6
+## Where the character stands for the `stop` shot, beside the Marshal's table (courtyard pixels).
+const STOP_SIDE := Vector2i(350, 2)
 
 var _mode := "marshal"
 var _out := "battle.png"
+var _args := {}
+var _ticks := SIEGE_TICKS
 var _scene: Node
 var _frames := 0
 
@@ -21,6 +36,10 @@ func _initialize() -> void:
 	var user := OS.get_cmdline_user_args()
 	_mode = user[0] if user.size() > 0 else _mode
 	_out = user[1] if user.size() > 1 else _out
+	for a in user.slice(2):
+		var kv: PackedStringArray = a.split("=", true, 1)
+		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
+	_ticks = int(_args.get("ticks", str({"mid": 500, "pointer": 400, "field": 3, "wheel": 60}.get(_mode, SIEGE_TICKS / TICKS_PER_FRAME))))
 	DisplayServer.window_set_size(Vector2i(1280, 720))
 	get_root().size = Vector2i(1280, 720)
 	Marshal.force_on = true
@@ -44,7 +63,7 @@ func _initialize() -> void:
 	Courtyard.roster_path = ROSTER
 	BattleSetup.reset()
 	BattleSetup.seed_value = 7
-	BattleSetup.race = &"goblin"
+	BattleSetup.race = StringName(_args.get("race", "orc"))
 	if _mode == "marshal":
 		var back := ColorRect.new()
 		back.color = Color(0.08, 0.07, 0.06)
@@ -55,7 +74,11 @@ func _initialize() -> void:
 		get_root().add_child(page)
 		page.open(hero)
 		_scene = page
-	elif _mode == "siege":
+	elif _mode == "stop":
+		Courtyard.arrive_at = &"marshal"
+		_scene = load("res://scenes/courtyard.tscn").instantiate()
+		get_root().add_child(_scene)
+	elif _mode in ["siege", "field", "mid", "pointer", "wheel"]:
 		BattleSetup.threat = 2
 		_scene = load("res://scenes/battle.tscn").instantiate()
 		get_root().add_child(_scene)
@@ -67,11 +90,25 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
-	if _mode == "siege":
-		if _frames < SIEGE_TICKS:
-			_scene._physics_process(0.0)
+	if _mode in ["siege", "field", "mid", "pointer", "wheel"]:
+		if _frames < _ticks:
+			# Several ticks a frame, so a long siege is quick to shoot.
+			for k in TICKS_PER_FRAME:
+				_scene._physics_process(0.0)
+				# The character stays up for the picture (nobody plays it here): the dev panel's refill.
+				if _scene.sim != null and _scene.outcome == "":
+					DevTools.refill(_scene.sim, 0)
 			return false
-		if _frames == SIEGE_TICKS + 5:
+		if _frames == _ticks:
+			_frame_shot()
+		if _frames == _ticks + 5:
+			_save()
+		return false
+	if _mode == "stop":
+		if _frames == 30:
+			# The character steps to the table's side so the Marshal and his map are in view (still within reach).
+			_scene.sim.fighters[0].pos = STOP_SIDE * CombatSim.UNITS_PER_PX
+		if _frames == 90:
 			_save()
 		return false
 	if _mode == "summary":
@@ -88,6 +125,28 @@ func _process(_delta: float) -> bool:
 	if _frames == 20:
 		_save()
 	return false
+
+
+## Sets up the moment the shot shows (view only: the gate's strength for the picture, the camera, the wheel).
+func _frame_shot() -> void:
+	var run: BattleRunner = _scene.run
+	var view: ArenaView = _scene.view
+	match _mode:
+		"mid":
+			run.gate_milli = run.gate_max * 10 * int(_args.get("gate", "40"))
+			var at: PackedStringArray = _args.get("at", "0,%d" % (run.config.gate_y_px + 150)).split(",")
+			view.center_on(Vector2i(int(at[0]), int(at[1])) * CombatSim.UNITS_PER_PX)
+		"pointer":
+			run.gate_milli = run.gate_max * 10 * int(_args.get("gate", "62"))
+			var at: PackedStringArray = _args.get("at", "0,0").split(",")
+			view.center_on(Vector2i(int(at[0]), int(at[1])) * CombatSim.UNITS_PER_PX)
+		"wheel":
+			_scene.wheel.open = true
+			_scene.wheel.highlight = BattleConfig.ORDER_PUSH
+	# Hold the moment: the scene's own ticks would move the camera back and close the wheel before the picture.
+	_scene.process_mode = Node.PROCESS_MODE_DISABLED
+	_scene._overlay.queue_redraw()
+	view.queue_redraw()
 
 
 func _save() -> void:

@@ -291,6 +291,23 @@ func _case(which: String) -> void:
 			m._show_info()
 			await _check("info", m)
 			m.queue_free()
+		"glossary_all":
+			# The Info screen's Glossary on every part (on a phone each tile opened, then the tiles again).
+			var m: Control = load("res://scenes/main_menu.tscn").instantiate()
+			_add(m)
+			m._show_info()
+			m._info_tabs.current_tab = 1
+			var g: GlossaryView = m._glossary
+			for id in load("res://scripts/game/glossary.gd").TOPICS.keys():
+				if UiTheme.small_screen():
+					g._open_tile(id)
+				else:
+					g.show_part(id)
+				await _scan("glossary_" + String(id), m)
+				if UiTheme.small_screen():
+					g._close_tile()
+			await _scan("glossary_list", m)
+			m.queue_free()
 		"characters":
 			var Screen = load("res://scripts/game/characters_screen.gd")
 			var screen: Control = Screen.new()
@@ -388,7 +405,7 @@ func run() -> void:
 			names.append(a)
 	if names.is_empty():
 		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu",
-			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "courtyard_pages", "armory_super"]
+			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super"]
 	for n in names:
 		await _case(n)
 	print("off screen: ", _bad)

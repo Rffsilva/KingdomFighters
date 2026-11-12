@@ -45,6 +45,11 @@ func _init() -> void:
 	var advantage := light.hitstun - (light.active - 1 + light.recovery)
 	_check(text.contains("first Combo hit is %s on hit" % Glossary._signed(advantage)), "first hit advantage")
 
+	_test_picture_view()
+	_test_view_input.call_deferred()
+
+
+func _finish() -> void:
 	if _failures.is_empty():
 		print("test_glossary: all passed")
 		quit(0)
@@ -52,6 +57,84 @@ func _init() -> void:
 		for f in _failures:
 			print("FAILED: ", f)
 		quit(1)
+
+
+## The view on a pad: focusing a part in the list shows it, right reads it (the page takes the focus and
+## down scrolls it), B goes back to the same part in the list.
+func _test_view_input() -> void:
+	var v := GlossaryView.new()
+	v.custom_minimum_size = Vector2(1200, 600)
+	root.add_child(v)
+	for k in 3:
+		await process_frame
+	_check(v.current == &"basics", "the Glossary opens on its first part")
+	(v.buttons[&"races"] as Control).grab_focus()
+	await process_frame
+	_check(v.current == &"races", "focusing a part shows it")
+	_press("ui_right")
+	await process_frame
+	_check(root.gui_get_focus_owner() == v.reader, "right reads the part")
+	for k in 4:
+		_press("ui_down")
+	await process_frame
+	_check(v.reader.scroll_vertical > 0, "down scrolls the part being read")
+	_press("ui_cancel")
+	await process_frame
+	_check(root.gui_get_focus_owner() == v.buttons[&"races"], "B goes back to the part in the list")
+	v.queue_free()
+	_finish()
+
+
+func _press(action: String) -> void:
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = true
+	root.push_input(e)
+	var up := InputEventAction.new()
+	up.action = action
+	up.pressed = false
+	root.push_input(up)
+
+
+## The Glossary in pictures (polish round 7): every part has an icon and a place in the list, and its
+## entries carry the same words and numbers as the part's text (they are cut from it, never rewritten).
+func _test_picture_view() -> void:
+	var listed: Array = []
+	for g in GlossaryView.GROUPS:
+		listed.append_array(g[1])
+	for id in Glossary.TOPICS:
+		_check(GlossaryView.part_icon(id) != null, "Glossary part %s has an icon" % id)
+		_check(listed.count(id) == 1, "Glossary part %s is in the list once" % id)
+	_check(listed.size() == Glossary.TOPICS.size(), "the list holds only Glossary parts")
+	var tags := RegEx.create_from_string("\\[[^\\]]*\\]")
+	var digits := RegEx.create_from_string("\\d+")
+	for id in Glossary.TOPICS:
+		var blocks := Glossary.blocks(id, CONFIG, Color.WHITE)
+		_check(not blocks.is_empty(), "part %s has blocks" % id)
+		var joined := ""
+		for b in blocks:
+			joined += " %s %s" % [b.title, b.text]
+		var want := _numbers(tags.sub(Glossary.topic(id, CONFIG, Color.WHITE), " ", true), digits)
+		var got := _numbers(tags.sub(joined, " ", true), digits)
+		_check(want == got, "part %s shows every number of its text (%d of %d)" % [id, got.size(), want.size()])
+		for term in ["Strength", "Jewel of Chaos", "Goblin", "Grunt", "Status effects"]:
+			for b in blocks:
+				if b.kind == &"entry" and b.title == term:
+					_check(not GlossaryView.entry_icon(term).is_empty(), "the entry %s has an icon" % term)
+	# Every race, unit type, Fighter and unique the Races and Attributes parts list carries its picture.
+	for id in [&"races", &"attributes", &"stats", &"gear_levels"]:
+		for b in Glossary.blocks(id, CONFIG, Color.WHITE):
+			if b.kind == &"entry":
+				_check(not GlossaryView.entry_icon(b.title).is_empty(), "the %s entry %s has an icon" % [id, b.title])
+	_check(Glossary.blocks(&"open_world", CONFIG, Color.WHITE).any(func(b): return b.kind == &"lands"), "the Open World shows its lands")
+
+
+func _numbers(text: String, digits: RegEx) -> Array:
+	var out: Array = []
+	for m in digits.search_all(text):
+		out.append(m.get_string())
+	out.sort()
+	return out
 
 
 func _check(ok: bool, what: String) -> void:

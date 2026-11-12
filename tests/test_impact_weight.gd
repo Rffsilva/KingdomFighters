@@ -71,6 +71,41 @@ func _init() -> void:
 		"rung 5 has a flash, a dim and a punch")
 	_check(ImpactWeight.burst_scale(5) > 2.0 and ImpactWeight.chip_count(5) > ImpactWeight.chip_count(1), "sizes kept")
 
+	# Skill shapes by rung (skill look pass 2026-11-12): heads, pillars, overdraw and beams climb, a Super
+	# never draws its head smaller than the floor, Reduced effects keeps sizes and drops the overdraw.
+	for table in [ImpactWeight.HEAD_SCALE, ImpactWeight.HEAD_MIN_RADIUS, ImpactWeight.PILLAR_SCALE,
+			ImpactWeight.OVERDRAW, ImpactWeight.AREA_MIN_RADIUS, ImpactWeight.BEAM_EDGE, ImpactWeight.BEAM_FLARE]:
+		_check(table.size() == 5, "a shape table has five rungs")
+		for i in range(1, table.size()):
+			_check(table[i] >= table[i - 1], "the shape table never drops: %s" % [table])
+	_check(ImpactWeight.head_scale(1) == 1.0 and ImpactWeight.overdraw(1) == 0.0, "a Combo hit draws at hitbox size")
+	_check(ImpactWeight.head_radius(10.0, 4) >= ImpactWeight.HEAD_MIN_RADIUS[3], "a Super's head has a floor")
+	_check(ImpactWeight.head_radius(10.0, 5) > ImpactWeight.head_radius(10.0, 3), "a big Super's head is bigger than a Special's")
+	for r in range(1, 6):
+		_check(ImpactWeight.overdraw(r, true) == 0.0 and ImpactWeight.area_outer(60.0, r, true) == 60.0,
+			"Reduced effects drops the overdraw at rung %d" % r)
+		_check(ImpactWeight.head_radius(10.0, r) == maxf(10.0 * ImpactWeight.head_scale(r), ImpactWeight.head_min_radius(r)),
+			"the head size has no Reduced effects switch at rung %d" % r)
+	_check(ImpactWeight.area_outer(60.0, 5) > 60.0, "a big Super's area overdraws")
+	# Archetype accents: physical Skills of rung 2 and up, the user's archetype from its main hand.
+	var hammer_user := PLAYER.duplicate()
+	hammer_user.weapon = load("res://data/weapons/war_hammer/stonehead_hammer.tres")
+	_check(SkillShapes.archetype_of(hammer_user) == &"barbarian", "a Strength weapon is the Barbarian's")
+	var reaper_user := PLAYER.duplicate()
+	reaper_user.weapon = load("res://data/weapons/windreaper/lotus_blade.tres")
+	_check(SkillShapes.archetype_of(reaper_user) == &"monk", "a Dexterity and Spirit weapon is the Monk's")
+	var physical_super: ActionData = load("res://data/supers/hunts_end.tres")
+	_check(SkillShapes.colors_of(physical_super, reaper_user) == ArenaView.STYLE.archetype_accents[&"monk"],
+		"a physical Super takes its user's accent")
+	_check(SkillShapes.colors_of(light, reaper_user) == ArenaView.STYLE.type_colors(ArenaView.LOOKS.element(light.id)),
+		"a Combo hit keeps its element's colors")
+	for arche in ArenaView.STYLE.archetype_accents:
+		_check(ArenaView.STYLE.archetype_accents[arche][0] != ArenaView.STYLE.type_colors(&"slash")[0], "%s's accent is not white" % arche)
+	_check(SkillShapes.size_rung(physical_super, reaper_user) == 5, "a player's big Super is sized by its rung")
+	var boss := PLAYER.duplicate()
+	boss.unit = load("res://data/units/boss.tres") if ResourceLoader.exists("res://data/units/boss.tres") else UnitData.new()
+	_check(SkillShapes.size_rung(physical_super, boss) == 1, "a monster's or boss's move keeps its exact size")
+
 	# The view: shake by the attacker's rung, the Super beat.
 	var cfg := "user://test_impact.cfg"
 	ViewSettings.set_reduced_effects(false, cfg)

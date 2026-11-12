@@ -86,6 +86,23 @@ extends Resource
 	&"ki": [Color("3ec9a7"), Color("e6fff8")],
 }
 
+## [glow, core] a physical (blunt, slash, pierce) Skill of rung 2 and up takes from its user's archetype
+## instead of near white (skill look pass 2026-11-12), from the archetypes' materials and colors in
+## docs/design/art-style.md: Barbarian ochre and bone, Wizard violet, Ranger the red sash, Cleric gold,
+## Gladiator bronze, Crusader flame, Druid moss, Assassin night blue, Scholar rose ink, Monk saffron.
+@export var archetype_accents := {
+	&"barbarian": [Color("b8742c"), Color("f4dcae")],
+	&"wizard": [Color("8a5cf0"), Color("e6dcff")],
+	&"ranger": [Color("d8433c"), Color("ffe6dc")],
+	&"cleric": [Color("e8b83e"), Color("fff4d0")],
+	&"gladiator": [Color("c98a3a"), Color("ffe2b0")],
+	&"crusader": [Color("f05a22"), Color("ffe2a8")],
+	&"druid": [Color("6aa83a"), Color("dcf2a6")],
+	&"assassin": [Color("4c5ed8"), Color("dce4ff")],
+	&"scholar": [Color("d8648e"), Color("ffe2ec")],
+	&"monk": [Color("f09a1a"), Color("fff0c4")],
+}
+
 ## Auras of buffs that aren't an element, [glow, core]: Rage (Enraged).
 @export var buff_colors := {
 	&"rage": [Color("b8323a"), Color("f6a48a")],
