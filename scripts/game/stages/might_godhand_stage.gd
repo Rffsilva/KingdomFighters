@@ -1,0 +1,134 @@
+extends "res://scripts/game/stages/might_parts.gd"
+## Godhand Strike: a war cry stops time (rings of the shout roll off the caster's head, the floor round it
+## goes still and pale, frozen dust hangs in the air), a god's gold fist descends out of the sky over the spot
+## in front (its shadow grows as it nears) and lands: a crater, gold rays fanning ahead and a wedge of force
+## throwing everything in front away. A fist-shaped crater and the scorched rays stay.
+
+const LOOK := &"might_godhand"
+const AFTER_TICKS := 150
+## The fist: size, how high it falls from, how far ahead it lands (flat px).
+const FIST := 170.0
+const FIST_FROM := 340.0
+const FIST_AHEAD := 96.0
+## The war cry: rings off the head and their spacing.
+const CRY_RINGS := 3
+const CRY_GAP := 22.0
+## Frozen dust motes hanging round the caster.
+const MOTES := 14
+## The rays: how many, spread (radians), length (share of the reach).
+const RAYS := 7
+const RAY_FAN := 1.0
+const RAY_LEN := 2.2
+## The wedge of force: ticks it flies, how far.
+const WEDGE_TICKS := 16
+const WEDGE_LEN := 300.0
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func _land(run: Dictionary) -> Vector2:
+	return ground(to_screen(run.origin), flat_dir(run) * FIST_AHEAD)
+
+
+func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	var a: ActionData = run.action
+	var at := int(run.at)
+	var gold := [style().grace, style().grace_pale]
+	var land := _land(run)
+	var reach := maxf(float(run.reach), 100.0)
+	if at < a.startup:
+		var u := startup_share(run)
+		# Time stops: a still pale field round the caster, motes frozen in the air.
+		wash(feet, reach * 1.6, Color(style().bone, 0.18 * al * u))
+		ring(feet, reach * 1.5, [style().stone_light, style().bone], al * u * 0.6, 2.0)
+		for k in count(MOTES):
+			var p := ground(feet, Vector2.from_angle(TAU * noise(k, int(run.seed))) * reach * (0.3 + 1.1 * noise(k, 2)))
+			p -= Vector2(0, 20.0 + 70.0 * noise(k, 3))
+			facet(p, 3.0, Color(style().bone, 0.8 * al * u))
+		ring(land, FIST * 0.45 * (1.6 - 0.6 * u), gold, al * u, 4.0)
+		return
+	var since := since_active(run)
+	var hit := clampf(float(since) / 16.0, 0.0, 1.0)
+	wash(land, reach * 1.2, Color(gold[0], 0.3 * al * (1.0 - hit)))
+	_rays(run, land, al, 1.0)
+	_wedge(run, land, al)
+	ring(land, FIST * (0.5 + 1.4 * ease_out(hit)), gold, al * (1.0 - hit), 8.0)
+	dust(land, FIST * 1.2, hit, al, int(run.seed), 12)
+	_crater(land, al)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	var a: ActionData = run.action
+	var at := int(run.at)
+	var land := _land(run)
+	if ended(run):
+		return
+	var sz := size_of(run)
+	if at < a.startup:
+		# The war cry rolling off the caster's head.
+		var me := caster(run)
+		if me != null:
+			var head := to_screen(me.pos) - Vector2(0, head_top(me))
+			for k in CRY_RINGS:
+				var r := fmod(float(at) * 3.0 + k * CRY_GAP, CRY_GAP * CRY_RINGS) + 12.0
+				arc(head, r, -PI * 0.85, -PI * 0.15, Color(style().bone, al * (1.0 - r / (CRY_GAP * CRY_RINGS + 12.0))), 4.0)
+	var h: float
+	var fade := 1.0
+	if at < a.startup:
+		h = FIST_FROM * (1.0 - ease_in(startup_share(run)))
+	else:
+		h = 0.0
+		fade = clampf(1.0 - float(since_active(run) - 10) / 12.0, 0.0, 1.0)
+	var near := 1.0 - h / FIST_FROM
+	shadow(land, FIST * 0.42 * (0.3 + 0.7 * near), al * (0.3 + 0.7 * near))
+	if h > 2.0:
+		speed_lines(land - Vector2(0, h + FIST * 0.6), Vector2.DOWN, 6, 80.0, FIST * 0.9, al, [style().grace, style().grace_pale], 7)
+	fist_front(land - Vector2(0, h + FIST * 0.3 * sz), FIST * sz, style().grace, al * fade)
+	if at == a.startup:
+		light(land, FIST * 3.0, style().grace)
+
+
+## Gold rays fanning ahead from the impact, on the floor.
+func _rays(run: Dictionary, land: Vector2, al: float, grow: float) -> void:
+	var dir := flat_dir(run)
+	var reach := maxf(float(run.reach), 100.0)
+	for k in RAYS:
+		var d := dir.rotated((float(k) / (RAYS - 1) - 0.5) * RAY_FAN * 2.0)
+		var o := d.orthogonal()
+		var len := reach * RAY_LEN * grow * (0.7 + 0.3 * noise(k, 5))
+		floor_poly(land, PackedVector2Array([o * 8.0, d * len, -o * 8.0]), Color(style().grace, 0.75 * al), INK_FINE)
+
+
+## The wedge of force: a gold chevron racing ahead along the floor.
+func _wedge(run: Dictionary, land: Vector2, al: float) -> void:
+	var since := since_active(run)
+	var u := clampf(float(since) / WEDGE_TICKS, 0.0, 1.0)
+	if u >= 1.0:
+		return
+	var dir := flat_dir(run)
+	var o := dir.orthogonal()
+	var at := dir * WEDGE_LEN * ease_out(u)
+	var w := 90.0 * (1.0 + u)
+	floor_poly(land, PackedVector2Array([at - dir * 40.0 + o * w, at + dir * 20.0, at - dir * 40.0 - o * w, at - dir * 10.0]),
+		Color(style().grace_pale, al * (1.0 - u)), INK)
+
+
+## The god's knuckles pressed into the floor.
+func _crater(c: Vector2, al: float) -> void:
+	var flat := PackedVector2Array()
+	for k in 14:
+		var ang := TAU * k / 14.0
+		flat.append(Vector2(cos(ang) * FIST * 0.55, sin(ang) * FIST * 0.38))
+	floor_poly(c, flat, Color(style().void_color, 0.75 * al), INK)
+	for k in 4:
+		var x := -FIST * 0.33 + FIST * 0.22 * k
+		floor_poly(c, PackedVector2Array([Vector2(x - FIST * 0.08, -FIST * 0.16), Vector2(x + FIST * 0.08, -FIST * 0.16),
+			Vector2(x + FIST * 0.08, FIST * 0.12), Vector2(x - FIST * 0.08, FIST * 0.12)]), Color(style().grace_dark, 0.8 * al), INK_FINE)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	var land := _land(run)
+	_rays(run, land, al * 0.6, 1.0)
+	_crater(land, al)

@@ -1,0 +1,244 @@
+extends HuntStage
+## Blades and beasts circling the caster for seconds (Infinite Blades, Blade Tornado, Reaping Season, Nine
+## Tails), drawn through the orbit's live projectiles for as long as they last. Infinite Blades: knives burst
+## up out of the caster into three wheels turning against each other, their tracks cut on the floor. Blade
+## Tornado: a funnel of knives spirals up over the caster, wind turning on the floor. Reaping Season: ki
+## crescents swing round like scythes through a ring of standing sheaves that lie cut where they pass. Nine
+## Tails: nine wisps of foxfire gather and the fox runs round with nine tails fanned and lashing, a ring of
+## foxfire under it.
+## Spaces: the wheel tracks, wind and foxfire rings on the floor; the sheaves standing with feet; the funnel
+## rising over the caster from its floor ring; the knives, crescents and tails at the orbit's height with
+## their shadows below.
+
+const LOOK := &"hunt_orbit"
+## Long enough for the longest orbit (six seconds) and its fade.
+const AFTER_TICKS := 380
+## Knives: their length; the wheels' radii (share of the orbit), knives in each extra wheel.
+const KNIFE_LENGTH := 34.0
+const WHEELS := [0.55, 1.0, 1.45]
+const WHEEL_KNIVES := 10
+## The tornado: tiers, how high the top tier rises, how wide it opens at the top.
+const TIERS := 5
+const FUNNEL_HEIGHT := 150.0
+const FUNNEL_OPEN := 1.6
+const TIER_KNIVES := 6
+## Reaping: the crescent's radius; sheaves in the ring (share of the orbit's radius), their height.
+const SCYTHE := 30.0
+const SHEAVES := 12
+const SHEAF_RING := 1.3
+const SHEAF_HEIGHT := 34.0
+## The fox: tails, their length and fan.
+const TAILS := 9
+const TAIL_LENGTH := 64.0
+const TAIL_FAN := 2.0
+## The gather in the startup: pieces flying in.
+const GATHER := 9
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func draw_cap() -> int:
+	return 700
+
+
+func _lift() -> Vector2:
+	return Vector2(0, ArenaView.RIG.shoulder_height)
+
+
+func _caster_feet(run: Dictionary) -> Vector2:
+	var i := int(run.caster)
+	if i >= 0 and i < v.sim.fighters.size():
+		return to_screen(v.sim.fighters[i].pos)
+	return to_screen(run.pos)
+
+
+func _orbit_r(run: Dictionary) -> float:
+	var data: ProjectileData = (run.action as ActionData).projectile
+	return float(data.orbit_radius) if data != null and data.orbit_radius > 0 else 90.0
+
+
+## 0..1 how strongly the orbit shows: up while its projectiles live, fading a little after the last.
+func _live_share(run: Dictionary, live: Array) -> float:
+	if not live.is_empty():
+		run.last_live = v.sim.tick
+		return 1.0
+	if run.has("last_live"):
+		return 1.0 - clampf(float(v.sim.tick - int(run.last_live)) / 20.0, 0.0, 1.0)
+	return 0.0
+
+
+func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+	_floor(run, al)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	_floor(run, al)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	var live := shots(run)
+	var share := _live_share(run, live)
+	var colors: Array = run.colors
+	var c := _caster_feet(run)
+	var r := _orbit_r(run)
+	var t := run_tick(run)
+	var a: ActionData = run.action
+	# The gather: pieces fly in to the caster through the startup.
+	if not ended(run) and int(run.at) < a.startup:
+		var u := ease_in(float(int(run.at) + 1) / a.startup)
+		for n in count(GATHER):
+			var d := Vector2.from_angle(TAU * n / GATHER + 0.3)
+			var at := ground(c, d * r * 1.8 * (1.0 - u)) - _lift() * u
+			match kind(run):
+				&"fox":
+					_wisp(at, 10.0, colors, al, t + n)
+				&"reap":
+					v._inked(lune(at, 12.0, d, 0.3), Color(colors[0], al), 2.0)
+				_:
+					knife(at, -d, KNIFE_LENGTH * 0.8, colors, al, true)
+	if share <= 0.0:
+		return
+	var sal := al * share
+	match kind(run):
+		&"rings":
+			_rings(run, c, r, live, colors, sal, t)
+		&"tornado":
+			_tornado(run, c, r, live, colors, sal, t)
+		&"reap":
+			for p in live:
+				var ps := p as ProjectileState
+				var h := to_screen(ps.pos) - _lift()
+				var tangent := (h - (c - _lift())).orthogonal().normalized()
+				shadow(h + _lift(), 10.0, sal, 0.5)
+				var blade := lune(h, SCYTHE * scale_of(run), (h - (c - _lift())).normalized(), 0.3)
+				v._inked(blade, Color(colors[0], sal), 3.0)
+				streak(h - tangent * 6.0, -tangent, 50.0, 10.0, Color(colors[1], 0.4 * sal))
+		&"fox":
+			for p in live:
+				var ps := p as ProjectileState
+				var h := to_screen(ps.pos) - _lift()
+				var run_dir := (h - (c - _lift())).orthogonal().normalized()
+				_tails(h, run_dir, colors, sal, t)
+
+
+func _rings(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, al: float, t: int) -> void:
+	var lift := _lift()
+	# The true knives (the projectiles) and two more wheels of phantom knives turning the other way.
+	for p in live:
+		var h := to_screen((p as ProjectileState).pos) - lift
+		var tangent := (h - (c - lift)).orthogonal().normalized()
+		knife(h + tangent * KNIFE_LENGTH * 0.5, tangent, KNIFE_LENGTH * scale_of(run), colors, al, true)
+	for w in [0, 2]:
+		var rr := r * float(WHEELS[w])
+		var turn := t * 0.05 * (1.0 if w == 0 else -0.7)
+		var height := lift * (1.4 if w == 0 else 0.7)
+		for n in count(WHEEL_KNIVES):
+			var ang := TAU * n / WHEEL_KNIVES + turn
+			var at := ground(c, Vector2.from_angle(ang) * rr) - height
+			var tangent := ground(Vector2.ZERO, Vector2.from_angle(ang + PI * 0.5 * (1.0 if w == 0 else -1.0))).normalized()
+			knife(at, tangent, KNIFE_LENGTH * 0.8, colors, al * 0.85, false)
+
+
+func _tornado(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, al: float, t: int) -> void:
+	# Tiers of knives spiralling up, each wider, the whole leaning a little as it turns.
+	for k in TIERS:
+		var u := float(k) / (TIERS - 1)
+		var rr := r * (0.5 + (FUNNEL_OPEN - 0.5) * u)
+		var hc := c - Vector2(0, FUNNEL_HEIGHT * u + ArenaView.RIG.shoulder_height * 0.5) + Vector2(sin(t * 0.07) * 10.0 * u, 0)
+		var turn := t * (0.12 + 0.04 * k)
+		v.draw_set_transform(hc, 0.0, Vector2(1.0, 0.3))
+		v.draw_arc(Vector2.ZERO, rr, turn, turn + 4.0, 24, Color(colors[1], 0.55 * al), 3.0)
+		v.draw_set_transform(Vector2.ZERO)
+		for n in count(TIER_KNIVES):
+			var ang := TAU * n / TIER_KNIVES + turn
+			var at := hc + Vector2(cos(ang) * rr, sin(ang) * rr * 0.3)
+			var tangent := Vector2(-sin(ang), cos(ang) * 0.3).normalized()
+			knife(at, tangent, KNIFE_LENGTH * (0.7 + 0.3 * u), colors, al * (0.6 + 0.4 * (sin(ang) * 0.5 + 0.5)), false)
+	for p in live:
+		var h := to_screen((p as ProjectileState).pos) - _lift()
+		var tangent := (h - (c - _lift())).orthogonal().normalized()
+		knife(h + tangent * KNIFE_LENGTH * 0.5, tangent, KNIFE_LENGTH * scale_of(run), colors, al, true)
+
+
+func _floor(run: Dictionary, al: float) -> void:
+	var live := shots(run)
+	var share := _live_share(run, live)
+	var colors: Array = run.colors
+	var c := _caster_feet(run)
+	var r := _orbit_r(run)
+	var t := run_tick(run)
+	var a: ActionData = run.action
+	var p := ease_out(float(int(run.at) + 1) / a.startup) if not ended(run) else 1.0
+	var sal := al * maxf(share, 0.0 if ended(run) else p)
+	if sal <= 0.01:
+		return
+	match kind(run):
+		&"rings":
+			for w in WHEELS.size():
+				var rr := r * float(WHEELS[w])
+				var turn := t * 0.05 * (1.0 if w % 2 == 0 else -0.7)
+				for n in 6:
+					var from := turn + TAU * n / 6.0
+					floor_arc(c, rr * p, from, from + 0.6, Color(colors[0], 0.8 * sal), 2.5, 3.0)
+		&"tornado":
+			wash(c, r * 1.2, Color(colors[0], 0.14 * sal))
+			for n in 3:
+				var turn := t * 0.15 + TAU * n / 3.0
+				floor_arc(c, r * (0.5 + 0.3 * n) * p, turn, turn + 2.2, Color(colors[1], 0.7 * sal), 3.0)
+		&"reap":
+			floor_arc(c, r, 0.0, TAU, Color(colors[0], 0.6 * sal), 2.0)
+			_sheaves(run, c, r, live, colors, sal)
+		&"fox":
+			wash(c, r * 1.1, Color(colors[0], 0.16 * sal))
+			floor_arc(c, r, 0.0, TAU, Color(colors[0], 0.8 * sal), 3.0)
+			for n in 9:
+				var at := ground(c, Vector2.from_angle(TAU * n / 9.0 + t * 0.02) * r)
+				_wisp(at - Vector2(0, 6), 7.0, colors, sal, t + n * 5)
+
+
+## Sheaves standing in a ring; one lies cut once a crescent has swept past it.
+func _sheaves(run: Dictionary, c: Vector2, r: float, live: Array, colors: Array, al: float) -> void:
+	var cut_until: float = run.get("cut", 0.0)
+	var since := run_tick(run) - (run.action as ActionData).startup
+	if since > 0 and not live.is_empty():
+		cut_until = minf(float(SHEAVES), float(since) / 10.0)
+		run.cut = cut_until
+	var straw: Color = style().grace_pale
+	for n in count(SHEAVES):
+		var ang := TAU * n / SHEAVES
+		var foot := ground(c, Vector2.from_angle(ang) * r * SHEAF_RING)
+		if float(n) < cut_until:
+			band_line(foot, foot + Vector2(SHEAF_HEIGHT * 0.8, -4.0), Color(straw, 0.8 * al), 4.0, 3.0, 0.6)
+			v.draw_line(foot + Vector2(-3, 0), foot + Vector2(3, 0), Color(colors[0], al), 3.0)
+			continue
+		shadow(foot, 7.0, al)
+		for s in [-1.0, 0.0, 1.0]:
+			var top := foot + Vector2(float(s) * 7.0 + sin(v.sim.tick * 0.08 + n) * 3.0, -SHEAF_HEIGHT)
+			band_line(foot, top, Color(straw, al), 2.5, 2.5, 0.7)
+			v._inked(_disc(top, 3.5, 6, 1.6), Color(style().grace, al), 1.5)
+		v.draw_line(foot + Vector2(-5, -SHEAF_HEIGHT * 0.4), foot + Vector2(5, -SHEAF_HEIGHT * 0.4), Color(colors[0], al), 3.0)
+
+
+## A wisp of foxfire: a small inked flame.
+func _wisp(at: Vector2, s: float, colors: Array, al: float, seed: int) -> void:
+	var sway := sin(seed * 0.4) * s * 0.3
+	v._inked(PackedVector2Array([at + Vector2(-s * 0.5, 0), at + Vector2(sway, -s * 1.6), at + Vector2(s * 0.5, 0),
+		at + Vector2(0, s * 0.45)]), Color(colors[0], al), 1.5)
+	v._facet(at + Vector2(0, -s * 0.2), s * 0.25, Color(colors[1], al))
+
+
+## Nine tails fanned behind the running fox, each a lashing tapered flame.
+func _tails(h: Vector2, run_dir: Vector2, colors: Array, al: float, t: int) -> void:
+	var back := -run_dir
+	for n in TAILS:
+		var spread := (float(n) / (TAILS - 1) - 0.5) * TAIL_FAN
+		var lash := sin(t * 0.25 + n * 0.8) * 0.25
+		var d := back.rotated(spread + lash)
+		var mid := h + d * TAIL_LENGTH * 0.5 + d.orthogonal() * sin(t * 0.2 + n) * 8.0
+		var tip := h + d.rotated(lash) * TAIL_LENGTH - Vector2(0, 14.0 * absf(spread))
+		var side := d.orthogonal()
+		var pts := PackedVector2Array([h + side * 6.0, mid + side * 9.0, tip, mid - side * 9.0, h - side * 6.0])
+		v._inked(pts, Color(colors[0], al), 2.0)
+		v.draw_line(mid, tip, Color(colors[1], al), 2.5)

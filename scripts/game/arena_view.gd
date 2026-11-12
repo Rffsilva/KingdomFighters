@@ -794,7 +794,7 @@ func on_step(events: Array[Dictionary]) -> void:
 		var f := sim.fighters[i]
 		var proj := f.action.projectile if f.status == FighterState.Status.ACTION else null
 		if (proj and proj.speed == 0 and proj.burst_radius == 0 and f.action_tick > f.action.startup
-				and _sky_strike_serials.get(i, -1) != f.action_serial):
+				and _sky_strike_serials.get(i, -1) != f.action_serial and not _supers.hides_projectile(f.action)):
 			_sky_strike_serials[i] = f.action_serial
 			var spot := f.pos + Facing.VECTORS[f.facing] * CombatSim.spawn_distance_of(f.stats, proj) * CombatSim.UNITS_PER_PX / Facing.SCALE
 			_sky_strikes.append({"pos": spot, "radius": float(proj.radius), "age": 0,
@@ -832,7 +832,7 @@ func on_step(events: Array[Dictionary]) -> void:
 				"colors": STYLE.type_colors(&"holy")})
 		if e.type == "beam":
 			_beams.append({"points": e.points, "age": 0})
-		if e.type == "burst":
+		if e.type == "burst" and not _supers.hides_id(e.get("action", &"")):
 			_bursts.append({"pos": e.pos, "radius": float(e.radius), "age": 0, "colors": _effect_colors(e.action)})
 		elif e.type == "blink":
 			_bursts.append({"pos": e.from, "radius": BLINK_PUFF, "age": 0, "colors": BLINK_COLORS})
@@ -861,10 +861,14 @@ func on_step(events: Array[Dictionary]) -> void:
 				var hit_type := LOOKS.element(e.get("action", &""))
 				# A multi-hit move's full burst and scar play on its first hit on a target only.
 				var look_rung := _fx.look_rung(sim, e, attacker, hit_rung)
+				# A staged Skill's stage owns the peak: its hits burst smaller, in the Skill's own colours.
+				var staged := SuperStages.owns_id(e.get("action", &""))
+				var colors := _hit_colors(attacker, hit_type, hit_rung)
+				if staged and attacker.action != null and attacker.action.id == e.get("action", &""):
+					colors = SkillShapes.colors_of(attacker.action, attacker.stats)
 				_impacts.append({"pos": target.pos, "type": hit_type, "facing": attacker.facing, "age": 0,
 					"big": e.damage >= 18, "rung": look_rung, "life": ImpactWeight.life_ticks(look_rung),
-					"seed": (sim.tick + int(e.target) * 31) % 997,
-					"colors": _hit_colors(attacker, hit_type, hit_rung)})
+					"seed": (sim.tick + int(e.target) * 31) % 997, "colors": colors, "staged": staged})
 				_fx.cap_impacts(_impacts)
 				_fx.add_scar(target.pos, hit_type, look_rung, attacker.facing)
 				# The one hit sells it by the rung (CharacterPainter.note_hit, rig.victim_*).
@@ -1251,6 +1255,7 @@ func _draw() -> void:
 	_fx.draw_scars()
 	_shapes.draw_marks()
 	_supers.draw_after_floor()
+	_supers.draw_floor()
 	_arcs_drawn = 0
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
@@ -1260,14 +1265,23 @@ func _draw() -> void:
 	var warm := _floor_braziers()
 	if not warm.is_empty():
 		standing = standing + warm
+	# Skill stages' standing parts sort with the fighters by their foot (SkillStage.stand).
+	var stage_stands := _supers.collect_standing()
+	if not stage_stands.is_empty():
+		standing = standing + stage_stands
 	for k in standing.size():
 		order.append([standing[k].y, -1 - k])
 	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] > b[1]))
-	# The Super beat dims everything but the caster, who is drawn after the dim.
+	# The Super beat dims everything but the caster, who is drawn after the dim (with its stage's standing
+	# parts, in depth order round it).
 	var dim := super_beat_dim()
 	var caster := _beat_fighter if dim > 0.0 and _beat_fighter < sim.fighters.size() else -1
+	var caster_stands := []
 	for entry in order:
 		if entry[1] >= 0 and entry[1] == caster:
+			continue
+		if entry[1] < 0 and caster >= 0 and int(standing[-1 - entry[1]].get("owner", -1)) == caster:
+			caster_stands.append(standing[-1 - entry[1]])
 			continue
 		if entry[1] >= 0:
 			if scroll_vertical and _far_off_screen(sim.fighters[entry[1]]):
@@ -1286,9 +1300,15 @@ func _draw() -> void:
 			# The caster stands lit in its Super's element over the dimmed world.
 			var cf := sim.fighters[caster]
 			var beat_colors: Array = SkillShapes.colors_of(cf.action, cf.stats) if cf.action else STYLE.type_colors(&"blunt")
+			for st in caster_stands:
+				if st.y < cf.pos.y:
+					st.draw.call(self)
 			_beat_caster = caster
 			_fx.with_beat_rim(_painter_of(cf), beat_colors, func(): _draw_fighter(caster, cf))
 			_beat_caster = -1
+			for st in caster_stands:
+				if st.y >= cf.pos.y:
+					st.draw.call(self)
 	_draw_pickups()
 	_draw_projectiles()
 	_draw_bursts()
@@ -3534,7 +3554,8 @@ static func impact_t(im: Dictionary) -> float:
 
 
 static func impact_size(im: Dictionary) -> float:
-	return ImpactWeight.burst_scale(impact_rung(im)) * float(im.get("scale", 1.0))
+	var staged := ImpactFx.STAGED_BURST_SCALE if im.get("staged", false) else 1.0
+	return ImpactWeight.burst_scale(impact_rung(im)) * float(im.get("scale", 1.0)) * staged
 
 
 ## The Perfect parry's own animation: a white flash, two shockwave rings on the
@@ -3610,8 +3631,8 @@ func _lightning() -> Array:
 ## A streak trailing a fighter dashing through others, in the dash's colors:
 ## jagged for lightning, speed lines for anything else.
 func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
-	if f.status != FighterState.Status.ACTION or not f.action.pass_through:
-		return
+	if f.status != FighterState.Status.ACTION or not f.action.pass_through or SuperStages.owns(f.action):
+		return  # A staged Skill draws its own dash (SuperStages).
 	if not SkillStaging.off and SkillStaging.strike_shape(f.action, LOOKS) == SkillStaging.RUSH and LOOKS.element(f.action.id) != &"lightning":
 		return  # SkillStaging draws a rush's streak, sized by its rung.
 	var k := f.action_tick - f.action.move_start
@@ -3773,6 +3794,8 @@ func _draw_orbit_tail(p: ProjectileState, ground: Vector2, colors: Array) -> Vec
 
 func _draw_projectiles() -> void:
 	for p in sim.projectiles:
+		if _supers.hides_projectile(p.action):
+			continue  # Its Skill stage draws it (SkillStage.keep_projectiles); the sim's projectile is unchanged.
 		var data := p.action.projectile
 		var ground := to_screen(p.pos)
 		var r := float(data.radius)
@@ -4124,8 +4147,8 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 	if f.status != FighterState.Status.ACTION:
 		return
 	var shape := LOOKS.melee_shape(f.action.id)
-	if shape == &"":
-		return
+	if shape == &"" or SuperStages.owns(f.action):
+		return  # A staged Skill draws its own strike (SuperStages).
 	var a := f.action
 	var since := f.action_tick - a.startup
 	var fade := 6

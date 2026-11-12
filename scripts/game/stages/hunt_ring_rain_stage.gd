@@ -1,0 +1,177 @@
+extends HuntStage
+## Rain in a ring round the caster after a leap (Hunter's Moon, Death From Above, Needle Rain): a ring closes
+## on the floor at the area's true reach while the variant's emblem rises over the caster (a great red moon, a
+## wheel of spinning axes, a green cloud of needles); each hit drops a wave of missiles round the ring, each
+## with its shadow tightening below; they stay where they land (arrows standing in a ring, axes bitten into
+## the floor, poison puddles).
+## Spaces: the ring, shadows and puddles on the floor; the moon, the wheel and the falling missiles in the air
+## over the caster and the ring; the shafts and axes standing in the floor.
+
+const LOOK := &"hunt_ring_rain"
+const AFTER_TICKS := 110
+## The emblem's height over the caster and size.
+const EMBLEM_HEIGHT := 150.0
+const MOON_RADIUS := 58.0
+const WHEEL_RADIUS := 72.0
+const CLOUD_RADIUS := 60.0
+## A thrown axe's size.
+const AXE_SIZE := 32.0
+## Missiles a hit (by the variant), ticks one falls, the height it falls from.
+const PER_HIT := 6
+const FALL_TICKS := 8
+const FALL_HEIGHT := 200.0
+## Most missiles left lying after.
+const LEFT_MAX := 36
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func draw_cap() -> int:
+	return 600
+
+
+func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+	_floor(run, al)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	_floor(run, al)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	var c := to_screen(run.origin)
+	var colors: Array = run.colors
+	var a: ActionData = (run.action as ActionData) if not ended(run) else null
+	var t := run_tick(run)
+	var head := _head(run)
+	var p := ease_out(float(t + 1) / maxf(head.startup, 1.0))
+	var end_fade := 1.0 - clampf(float(since_end(run)) / 20.0, 0.0, 1.0) if ended(run) else 1.0
+	var sky := c - Vector2(0, EMBLEM_HEIGHT * scale_of(run) * (0.6 + 0.4 * p))
+	var ea := al * p * end_fade
+	match kind(run):
+		&"moon":
+			var mr := MOON_RADIUS * scale_of(run)
+			v._facet(sky, mr * 1.5, Color(colors[0], 0.25 * ea))
+			v._inked(_disc(sky, mr, 28), Color(style().health, ea), 3.0)
+			v.draw_colored_polygon(lune(sky, mr * 0.98, Vector2(-0.8, -0.4).normalized(), 0.3), Color(style().ink, 0.45 * ea))
+			for n in 3:
+				v._facet(sky + Vector2(mr * (0.2 + 0.25 * n) - mr * 0.3, mr * (0.15 * n - 0.2)), mr * 0.1, Color(style().ink, 0.3 * ea))
+		&"axes":
+			var wr := WHEEL_RADIUS * scale_of(run)
+			for n in 6:
+				var ang := TAU * n / 6.0 + t * 0.25
+				axe(sky + Vector2(cos(ang) * wr, sin(ang) * wr * 0.4), AXE_SIZE, ang * 3.0, colors, ea)
+		&"needles":
+			var cr := CLOUD_RADIUS * scale_of(run)
+			for n in count(10):
+				var o := Vector2((noise(n, 3) - 0.5) * 2.0 * cr, (noise(n, 5) - 0.5) * cr * 0.6)
+				v._facet(sky + o, cr * (0.35 + 0.2 * noise(n, 7)), Color(colors[0].darkened(0.3), 0.55 * ea))
+			for n in count(12):
+				var o := Vector2((noise(n, 9) - 0.5) * 2.0 * cr, (noise(n, 11) - 0.5) * cr * 0.6)
+				needle(sky + o + Vector2(0, 12), Vector2(0, 1), 18.0, colors, ea)
+	if a == null:
+		return
+	# The waves fall.
+	var since := t - head.startup
+	var length := 40.0 * scale_of(run)
+	for k in _total(run):
+		var land := _land(run, k)
+		var s := since - (land - FALL_TICKS)
+		if s < 0 or s >= FALL_TICKS + 4:
+			continue
+		var at := _spot(run, c, k)
+		if s >= FALL_TICKS:
+			ring(at, 12.0 + 5.0 * (s - FALL_TICKS), colors, al * (1.0 - float(s - FALL_TICKS) / 4.0), 2.5)
+			continue
+		var u := float(s + 1) / FALL_TICKS
+		var drop := at - Vector2(0, FALL_HEIGHT * (1.0 - u * u))
+		var slant := (at - sky).normalized() if kind(run) != &"needles" else Vector2(0, 1)
+		shadow(at, 8.0, al, u)
+		match kind(run):
+			&"axes":
+				axe(drop, AXE_SIZE * scale_of(run), t * 0.9 + k, colors, al)
+			&"needles":
+				needle(drop, slant, length * 0.6, colors, al)
+			_:
+				streak(drop - slant * length, slant, 50.0, 5.0, Color(colors[0], 0.5 * al))
+				arrow(drop, slant, length, colors, al)
+
+
+func _head(run: Dictionary) -> ActionData:
+	return run.action if part(run) == 0 or ended(run) else run.action
+
+
+func _reach(run: Dictionary) -> float:
+	return maxf(float(run.reach), 60.0)
+
+
+func _total(run: Dictionary) -> int:
+	return int(run.hits) * int(variant(run).get("per_hit", PER_HIT))
+
+
+## The tick (from the active start) missile k lands: one wave a hit, spread a little.
+func _land(run: Dictionary, k: int) -> int:
+	var per := int(variant(run).get("per_hit", PER_HIT))
+	var a: ActionData = run.action
+	var every := maxi(a.rehit_interval, 2)
+	return (k / per) * every + int(noise(k, int(run.seed)) * every * 0.8)
+
+
+## Where missile k lands: arrows fill the ring from its rim in, axes a ring at the rim turning each wave,
+## needles anywhere inside.
+func _spot(run: Dictionary, c: Vector2, k: int) -> Vector2:
+	var r := _reach(run)
+	var per := int(variant(run).get("per_hit", PER_HIT))
+	var wave := k / per
+	match kind(run):
+		&"axes":
+			return ground(c, Vector2.from_angle(TAU * (k % per) / per + wave * 0.5) * r * 0.85)
+		&"needles":
+			return scatter(c, r, run, k, 0.25)
+		_:
+			var waves := maxi(int(run.hits), 1)
+			var dist := r * (0.95 - 0.6 * float(wave) / waves)
+			return ground(c, Vector2.from_angle(TAU * (k % per + 0.5 * (wave % 2)) / per) * dist)
+
+
+func _floor(run: Dictionary, al: float) -> void:
+	var c := to_screen(run.origin)
+	var colors: Array = run.colors
+	var r := _reach(run)
+	var a: ActionData = run.action
+	var t := run_tick(run)
+	var p := ease_out(float(t + 1) / maxf(a.startup, 1.0)) if part(run) == 0 and not ended(run) else 1.0
+	var since := t - a.startup if not ended(run) else 999
+	if not ended(run):
+		var tint: Color = style().health if kind(run) == &"moon" else colors[0]
+		wash(c, r, Color(tint, 0.18 * al))
+		floor_arc(c, r * (1.3 - 0.3 * p), 0.0, TAU, Color(colors[0], al), 3.0)
+		floor_arc(c, r * 0.5, 0.0, TAU, Color(colors[1], 0.5 * al * p), 2.0)
+	# What landed stays.
+	var n := mini(_total(run), count(LEFT_MAX))
+	for k in n:
+		if since < _land(run, k):
+			continue
+		var at := _spot(run, c, k)
+		match kind(run):
+			&"axes":
+				_bitten_axe(at, k, colors, al)
+			&"needles":
+				v.draw_colored_polygon(floor_disc(at, 9.0 + 5.0 * noise(k, 13), 10), Color(colors[0].darkened(0.2), 0.6 * al))
+				stuck(at, (noise(k, 17) - 0.5) * 0.6, 16.0, colors, al, &"needle")
+			_:
+				stuck(at, (at - c).x * 0.003, 24.0, colors, al)
+
+
+## An axe bitten into the floor: the head buried, the haft standing up and leaning.
+func _bitten_axe(at: Vector2, k: int, colors: Array, al: float) -> void:
+	var lean := (noise(k, 19) - 0.5) * 0.9
+	var up := Vector2(0, -1).rotated(lean)
+	shadow(at, 8.0, al)
+	band_line(at, at + up * 30.0, Color(style().wood_light, al), 4.0, 3.0, 0.85)
+	var side := up.orthogonal()
+	v._inked(PackedVector2Array([at - side * 9.0, at + side * 9.0, at + up * 6.0 + side * 4.0, at + up * 6.0 - side * 4.0]),
+		Color(style().arrowhead, al), 2.0)
+	v.draw_line(at - side * 9.0, at + side * 9.0, Color(colors[0], al), 2.0)
