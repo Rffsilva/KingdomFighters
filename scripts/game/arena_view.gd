@@ -2624,6 +2624,7 @@ func _draw_mini_boss_mark(f: FighterState, feet: Vector2) -> void:
 ## name, Health, the ward Barrier its acolytes feed it, and a notch where its
 ## next phases start.
 func _draw_boss_bars() -> void:
+	_hud_corner(Vector2(640, 0))
 	var row := 0
 	for f in sim.fighters:
 		if not BossRules.is_boss(f) or f.dormant or f.status == FighterState.Status.KO:
@@ -2654,6 +2655,7 @@ func _draw_boss_bars() -> void:
 		if unit.molt_hits > 0 and unit.molt_max > 0:
 			var scales := unit.molt_max * (MOLT_SCALE.x + MOLT_GAP) - MOLT_GAP
 			_draw_molt_bar(f, Vector2(640.0 - scales / 2.0, pos.y + BOSS_BAR.y + 8.0))
+	_hud_plain()
 
 
 ## The molt bar: one scale for each crack the boss can take. A cracked scale glows and is split; the next one
@@ -4942,8 +4944,25 @@ func _update_hud_fade() -> void:
 	_hud_twin.queue_redraw()
 
 
+## How much the HUD's corner groups grow (UiTheme.hud_scale: 1 on a desktop).
+static func hud_scale() -> float:
+	return UiTheme.hud_scale()
+
+
+## Draws what follows grown by hud_scale() about `anchor` (a corner or an
+## edge's middle of the 1280 x 720 view), so it stays in its corner.
+func _hud_corner(anchor: Vector2) -> void:
+	var s := hud_scale()
+	draw_set_transform(anchor * (1.0 - s), 0.0, Vector2(s, s))
+
+
+func _hud_plain() -> void:
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 func _draw_hud() -> void:
 	var player := sim.fighters[hud_fighter]
+	_hud_corner(Vector2.ZERO)
 	_draw_bar(Vector2(20, 20), "Health", player.health(), player.max_health(), STYLE.health, player.stagger())
 	_draw_barrier(Vector2(20, 20), player)
 	_draw_poise(Vector2(20, 20), player)
@@ -4963,15 +4982,19 @@ func _draw_hud() -> void:
 			draw_texture_rect(coin, Rect2(Vector2(18, 197), Vector2(HUD_ICON, HUD_ICON)), false)
 		_text(Vector2(50, 214), "%d" % sim.gold, 18, STYLE.grace)
 	_draw_status_chip(Vector2(270, 98), player)
+	_hud_corner(Vector2(640, 720))
 	var bar_slots := SkillSlots.slots(sim, player).size()
 	_draw_skill_bar(player, 640.0 - (bar_slots * SLOT_SIZE.x + (bar_slots - 1) * SLOT_GAP) / 2.0)
+	_hud_corner(Vector2.ZERO)
 	if player.buffered and not plain_hud:
 		_text(Vector2(20, 166), "Buffered: %s  (%d)" % [player.buffered.display_name, player.buffer_ticks],
 			16, Color(STYLE.bone, 0.7))
 	if player.status == FighterState.Status.ACTION and player.chain_length > 1:
 		_text(Vector2(20, 142), "Chain x%d" % player.chain_length, 18, STYLE.grace_pale)
 
+	_hud_plain()
 	if sim.fighters.size() > 1 and show_opponent:
+		_hud_corner(Vector2(1280, 0))
 		var dummy := sim.fighters[1]
 		_draw_bar(Vector2(940, 20), dummy.stats.title(), dummy.health(), dummy.max_health(), STYLE.health, dummy.stagger())
 		_draw_barrier(Vector2(940, 20), dummy, dummy.stats.title())
@@ -5008,6 +5031,7 @@ func _draw_hud() -> void:
 			elif interval > 0:
 				_text(Vector2(940, y + 22), "Next attack in %d frames" % (interval - 1 - sim.tick % interval), 16)
 			_text(Vector2(940, y + 44), "Rank: %s" % rank_name.capitalize(), 16)
+		_hud_plain()
 
 	if plain_hud:
 		return
@@ -5024,13 +5048,16 @@ func _draw_versus_hud() -> void:
 	for side in mini(versus_names.size(), sim.fighters.size()):
 		var f := sim.fighters[side]
 		var x := 20.0 if side == 0 else 1020.0
+		_hud_corner(Vector2.ZERO if side == 0 else Vector2(1280, 0))
 		_title(Vector2(x, 24), versus_names[side], 20, STYLE.grace)
 		_draw_bar(Vector2(x, 36), "Health", f.health(), f.max_health(), STYLE.health, f.stagger())
 		_draw_poise(Vector2(x, 36), f)
 		_draw_bar(Vector2(x, 62), "Stamina", f.stamina(), f.max_stamina(), STYLE.stamina)
 		_draw_bar(Vector2(x, 88), "Mana", f.mana(), f.max_mana(), STYLE.mana)
 		_draw_super_gauge(Vector2(x, 114), f)
+		_hud_corner(Vector2(0, 720) if side == 0 else Vector2(1280, 720))
 		_draw_skill_bar(f, 20.0 if side == 0 else 1260.0 - SKILL_BAR_WIDTH, "side%d" % side)
+		_hud_corner(Vector2.ZERO if side == 0 else Vector2(1280, 0))
 		if f.buff:
 			BuffIcons.draw_row(self, STYLE, f.buff, Vector2(270 if side == 0 else 1010, 38), side == 1)
 			_text(Vector2(x, 156), "%s  %.1f s" % [f.buff.display_name.to_upper(), f.buff_ticks / 60.0],
@@ -5038,6 +5065,7 @@ func _draw_versus_hud() -> void:
 		_draw_status_chip(Vector2(x, 168), f)
 		# Round wins: one pip per win needed, filled once won, growing out
 		# from the middle.
+		_hud_corner(Vector2(640, 0))
 		if side < round_wins.size():
 			for k in rounds_to_win:
 				var center := Vector2(610 - k * 20 if side == 0 else 670 + k * 20, 56)
@@ -5049,7 +5077,9 @@ func _draw_versus_hud() -> void:
 	if round_number > 0:
 		var text := "Round %d" % round_number
 		var width := _title_font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		_hud_corner(Vector2(640, 0))
 		_title(Vector2(640 - width / 2, 34), text, 22, STYLE.grace)
+	_hud_plain()
 
 
 ## Keyboard / gamepad names of an action's binding, e.g. "J / RB".

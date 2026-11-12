@@ -30,6 +30,7 @@ func _run() -> void:
 	_god()
 	_crypt()
 	_gate()
+	_desk()
 	if _failures.is_empty():
 		print("test_world_scene: all passed")
 		quit(0)
@@ -37,6 +38,46 @@ func _run() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
+
+
+## The Quartermaster and the bounty board are windows with a Close (to-do sweep 2026-11-12): Interact opens them,
+## every job has a picture, the character stands while one is open, walking away or Close leaves it.
+func _desk() -> void:
+	var roster := CharacterRoster.new(TEST_SAVE)
+	var hero := SurvivorCards.sample_character(&"barbarian", 3)
+	roster.slots[0] = hero
+	roster.save()
+	WorldScene.roster_path = TEST_SAVE
+	WorldScene.account_path = TEST_ACCOUNT
+	Screen.courtyard_slot = 0
+	WorldRun.current = WorldRun.go(hero)
+	var scene: Node = load("res://scenes/world.tscn").instantiate()
+	scene.open_scene = func(_path): pass
+	root.add_child(scene)
+	_check(scene.sim != null, "the outing for the desk starts")
+	if scene.sim == null:
+		scene.queue_free()
+		return
+	scene.sim.fighters[0].pos = scene.map.board * CombatSim.UNITS_PER_PX
+	scene._use()
+	_check(scene.desk.is_open() and scene.desk.kind == WorldDesk.Kind.BOARD, "Interact at the board opens its window")
+	_check(scene.desk.marks.size() == scene.runner.bounties.size() and scene.desk.marks.size() > 0, "a row per job")
+	for m in scene.desk.marks:
+		_check(m.texture != null, "every job has a picture")
+	_check(scene.desk._close.visible and scene.desk._close.text.begins_with("Close"), "the board has a Close")
+	var tick: int = scene.sim.tick
+	scene._physics_process(0.0)
+	_check(scene.sim.tick == tick, "the character stands while the board is open")
+	scene.desk._close.pressed.emit()
+	_check(not scene.desk.is_open(), "Close leaves the board")
+	scene.sim.fighters[0].pos = scene.map.quartermaster * CombatSim.UNITS_PER_PX
+	scene._use()
+	_check(scene.desk.is_open() and scene.desk.kind == WorldDesk.Kind.QUARTERMASTER, "the Quartermaster opens his window")
+	_check(scene.desk._action.disabled, "unhurt: nothing to restock")
+	scene.sim.fighters[0].pos = scene.map.spawn * CombatSim.UNITS_PER_PX + Vector2i(4000, 4000) * CombatSim.UNITS_PER_PX
+	scene._physics_process(0.0)
+	_check(not scene.desk.is_open(), "walking away closes it")
+	scene.queue_free()
 
 
 func _scene() -> void:

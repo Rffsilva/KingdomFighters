@@ -5,6 +5,8 @@ extends SceneTree
 ##   godot --path . --script res://tools/survivor_shots.gd -- archetype=wizard level=10 out=/tmp/surv
 ## With sheet=1 it shoots only a contact sheet of every kind of run-level card
 ## with its icon (CardIcons) as cards.png, each icon again at 32 px below.
+## With touch=1 a finger taps the top of the screen first, so the touch
+## controls and touch hints show as they do on a phone.
 
 const Survivors := preload("res://scripts/game/survivors.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -16,12 +18,14 @@ var _scene: Node
 var _frames := 0
 var _out := "user://survivor_shots"
 var _shots := {240: "start", 1500: "fight", 3600: "minute"}
+var _touch := false
 
 
 func _init() -> void:
 	var archetype := "wizard"
 	var level := 10
 	var sheet := false
+	var touch := false
 	for a in OS.get_cmdline_user_args():
 		var kv := a.split("=")
 		if kv.size() == 2:
@@ -30,6 +34,8 @@ func _init() -> void:
 				"level": level = int(kv[1])
 				"out": _out = kv[1]
 				"sheet": sheet = kv[1] == "1"
+				"touch": touch = kv[1] == "1"
+	_touch = touch
 	DirAccess.make_dir_recursive_absolute(_out)
 	if sheet:
 		_card_sheet(SurvivorCards.sample_character(StringName(archetype), level))
@@ -48,6 +54,8 @@ func _init() -> void:
 
 func _tick() -> void:
 	_frames += 1
+	if _touch and _frames in [30, 31]:
+		ShotTouch.tap(self, _frames == 30)
 	if _frames % 300 == 0:
 		print("frame %d tick %d fighting %s cards %s pause %s reveal %s outcome %s" % [_frames, _scene.run.tick,
 			_scene._fighting, _scene._cards_root.visible, _scene._pause_root.visible, _scene._reveal.visible, _scene.outcome])
