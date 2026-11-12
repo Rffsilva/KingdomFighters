@@ -166,6 +166,21 @@ Every race has one Grunt archer, built from the Scrap Bow's moves (`tools/gen_ra
 
 ![A goblin Grunt with a cleaver and with a bow, a Champion and an Elite, from five sides](../screenshots/races/soldier_gear.png)
 
+## A mark of each god on its race's soldiers (built 2026-11-12, Ricardo)
+
+Ricardo, 2026-11-12: "Please add the element of all the gods a bit into each race. we will have more gods in the future but let's start with these." Each race worships its god and copies it. Every soldier rank of every race wears one small mark of its god, modelled into its existing armor pieces (view only: no new pieces, data, saves or sim change; `echo_extra` in `tools/lowpoly/race_soldier_armor.py`, art by `gen_lowpoly_art.py`, icons by `gen_item_icons.py`). Strength rises with the rank: a Grunt has it painted, a Champion a made piece in its armor's own tones, an Elite the clearest one in the god's color.
+
+| Race (god) | Where | Grunt | Champion | Elite |
+|---|---|---|---|---|
+| Goblins (Skrabba's gold hand) | belt | whitewash hand print | riveted scrap-iron hand | gold hand |
+| Skeletons (Morwen's Hollow clock) | helm | dial painted on the brow | bone arc of the ring beside the head | broken arc in two pieces, ice-blue hour ticks |
+| Orcs (Gor'Thak, the Horned Maw) | helm and belt | painted maw on the belt | short iron horns | bone horns, blood-red maw belt plate |
+| Trolls (Ulgrim, the capped Cave Toad) | helm and back | pale painted spots | small brown cap with bone spots | indigo cap, cyan crystal on the back |
+| Demons (Zul'Vahar's upright eye) | brow and chest | painted on the brow | bone-lidded eye on the brow | the eye on the chest |
+| Dragonkin (Aurelion's sun) | back of the cap or back | painted on the cap's back | iron and bone sun on the back | gold sun on the back |
+
+**The rule for future gods:** when a god is added or redesigned, its race's soldiers get its echo in the same pass: one motif taken from the god's one bold shape, made in the race's crude materials (paint, bone, scrap), three strengths by rank. Rank and race read first, the echo is the second look. Marks go on the helm, belt or back because the guard pose's arms cover the chest; both gloves share art, so there is no single-glove mark; never make a soldier look like a boss (no back item as big as a god's, no glow or gold on Grunts). Not built: echoes for camp civilians, shrines of the god in its land's camps and Race Fighters (docs/todo.md). Sheet: project files `art-revamp/review-characters-2026-11-10/god_echoes_final.png`.
+
 ## In the game
 
 ![The player (Barbarian), then a Human Grunt, Champion and Elite, then a Goblin Grunt, Champion and Elite](../screenshots/races/lineup.png)

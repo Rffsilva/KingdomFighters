@@ -27,6 +27,9 @@ enum Device { KEYBOARD, GAMEPAD }
 ## touch), or one gamepad by its device id (0 and up).
 const ANY_CONTROLLER := -2
 const KEYBOARD_CONTROLLER := -1
+## A second player on the same keyboard (the Duel Pit): not a device of its own, it reads the keyboard with
+## SECOND_KEYBOARD's keys (use_second_keyboard). Never saved or rebound.
+const SECOND_KEYBOARD_CONTROLLER := -3
 ## An input event's device for "every gamepad" (InputMap's ALL_DEVICES).
 const ALL_GAMEPADS := -1
 
@@ -69,6 +72,18 @@ const DEFAULTS := {
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,
+}
+
+## The second player's keys on a shared keyboard: the arrows move, the right hand fights.
+const SECOND_KEYBOARD := {
+	"move_up": ["k:%d" % KEY_UP], "move_down": ["k:%d" % KEY_DOWN],
+	"move_left": ["k:%d" % KEY_LEFT], "move_right": ["k:%d" % KEY_RIGHT],
+	"normal": ["k:%d" % KEY_M], "unique": ["k:%d" % KEY_COMMA],
+	"defense": ["k:%d" % KEY_SLASH], "dodge": ["k:%d" % KEY_SHIFT],
+	"special_1": ["k:%d" % KEY_SEMICOLON], "special_2": ["k:%d" % KEY_APOSTROPHE],
+	"super": ["k:%d" % KEY_BRACKETLEFT],
+	"interact": ["k:%d" % KEY_BACKSLASH],
+	"order": [], "reset": [], "step_frame": [],
 }
 
 ## The keyboard keys these actions had by default before (until 2026-10-28:
@@ -167,6 +182,12 @@ func reset_to_defaults(device := -1) -> void:
 	if device != Device.KEYBOARD:
 		custom_gamepad = _copy(ARCADE)
 		set_gamepad_preset(gamepad_preset)
+
+
+## Reads the keyboard as the second player on a shared keyboard (SECOND_KEYBOARD's keys; no touch).
+func use_second_keyboard() -> void:
+	controller = KEYBOARD_CONTROLLER
+	bindings[Device.KEYBOARD] = _copy(SECOND_KEYBOARD)
 
 
 static func _copy(layout: Dictionary) -> Dictionary:

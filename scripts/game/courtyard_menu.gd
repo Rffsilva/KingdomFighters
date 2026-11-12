@@ -241,7 +241,7 @@ func _show_info(show: bool) -> void:
 ## Rows "name  [<] value [>]" for the dummy and the character's limit tests.
 func _build_pen(box: Control) -> void:
 	var words := Label.new()
-	words.text = "Limit test the character in the pen: the dummy's behavior, race, unit type and level, endless Stamina and Mana, the Super gauge and the hitboxes. A change starts the pen again."
+	words.text = "Limit test the character in the pen: the dummy's behavior, race, unit type (bosses too), weapon, drops and level, frame by frame stepping, endless Stamina and Mana, the Super gauge and the hitboxes. A change starts the pen again."
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(words)
 	_pen_row(box, "Dummy", func(step): pen.behavior = PenOptions.cycle(pen.behavior, step, PenOptions.BEHAVIOR_NAMES.size()),
@@ -250,6 +250,10 @@ func _build_pen(box: Control) -> void:
 		func(): return pen.race_name())
 	_pen_row(box, "Unit type", func(step): pen.unit = PenOptions.cycle(pen.unit, step, PenOptions.UNIT_COUNT),
 		func(): return pen.unit_name())
+	_pen_row(box, "Weapon", func(step): pen.weapon = PenOptions.cycle(pen.weapon, step, PenOptions.TrainingRoom.SOLDIER_WEAPONS.size() + 1),
+		func(): return pen.weapon_name())
+	_pen_row(box, "Drops", func(step): pen.drops = PenOptions.cycle(pen.drops, step, PenOptions.DROP_NAMES.size()),
+		func(): return PenOptions.DROP_NAMES[pen.drops])
 	_pen_row(box, "Level", func(step): pen.level = clampi(pen.level + step, 1, StatRules.new().max_level),
 		func(): return "Level %d" % pen.level)
 	_pen_row(box, "Stamina", func(_step): pen.infinite_stamina = not pen.infinite_stamina,
@@ -258,6 +262,8 @@ func _build_pen(box: Control) -> void:
 		func(): return "Infinite" if pen.infinite_mana else "Normal")
 	_pen_row(box, "Super gauge", func(step): pen.super_mode = PenOptions.cycle(pen.super_mode, step, PenOptions.SUPER_MODE_NAMES.size()),
 		func(): return PenOptions.SUPER_MODE_NAMES[pen.super_mode])
+	_pen_row(box, "Frame by frame", func(_step): pen.frame_by_frame = not pen.frame_by_frame,
+		func(): return "On (Step one frame)" if pen.frame_by_frame else "Off")
 	_pen_row(box, "Hitboxes", func(_step): pen.show_hitboxes = not pen.show_hitboxes,
 		func(): return "Shown" if pen.show_hitboxes else "Hidden")
 	_button(box, "Reset the pen", func(): pen_changed.emit())

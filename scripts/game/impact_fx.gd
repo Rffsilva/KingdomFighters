@@ -177,7 +177,7 @@ func step(sim: CombatSim) -> void:
 			continue
 		if g.is_empty() or g.serial != f.action_serial:
 			g = {"serial": f.action_serial, "rung": ImpactWeight.rung(f.action), "released": false,
-				"colors": v._effect_colors(f.action.id)}
+				"colors": SkillShapes.colors_of(f.action, f.stats)}
 			gathers[i] = g
 		if not g.released and f.phase() != FighterState.Phase.STARTUP:
 			g.released = true
@@ -227,6 +227,28 @@ func add_scar(pos: Vector2i, type: StringName, rung: int, facing: int) -> void:
 		scars.pop_front()
 
 
+## A Skill's aftermath (SkillStaging, skill look pass 2026-11-12): when its active frames end, a decal where
+## it struck that lingers by rung (ImpactWeight.AFTERMATH_SECONDS). It shares the scars' list and cap; a scar
+## laid close by moments before is kept longer instead of doubled. None with Reduced effects.
+func add_aftermath(pos: Vector2i, type: StringName, rung: int, facing: int, tick: int) -> void:
+	var seconds := ImpactWeight.aftermath_seconds(rung, _reduced())
+	if seconds <= 0.0:
+		return
+	var life := int(seconds * 60.0)
+	var near := float(SkillStaging.AFTERMATH_MERGE_PX * CombatSim.UNITS_PER_PX)
+	for s in scars:
+		if int(s.age) <= SkillStaging.AFTERMATH_MERGE_TICKS and Vector2(s.pos - pos).length() <= near:
+			s.life = maxi(int(s.life), int(s.age) + life)
+			s.rung = maxi(int(s.rung), rung)
+			if type == &"poison":
+				s.type = type
+			return
+	scars.append({"pos": pos, "type": type, "rung": rung, "age": 0, "life": life,
+		"seed": (pos.x / 7 + pos.y / 13 + rung + tick) % 997, "facing": facing})
+	if scars.size() > MAX_SCARS:
+		scars.pop_front()
+
+
 # --- The burst of one impact ---
 
 ## Draws one impact, `im` from ArenaView._impacts, at `ground` (its floor point) and `center` (chest).
@@ -237,7 +259,7 @@ func draw_impact(im: Dictionary, ground: Vector2, center: Vector2) -> void:
 	var alpha := 1.0 - t
 	var size := ImpactWeight.burst_scale(rung) * float(im.get("scale", 1.0))
 	var reach := ImpactWeight.ring_scale(rung) * float(im.get("scale", 1.0))
-	var colors: Array = ArenaView.STYLE.type_colors(im.type)
+	var colors: Array = im.get("colors", ArenaView.STYLE.type_colors(im.type))
 	var dir := Vector2(Facing.VECTORS[im.facing]) / Facing.SCALE
 	var along := Vector2(dir.x, dir.y * ArenaView.Y_SCALE).normalized()
 	var ease_out := 1.0 - (1.0 - t) * (1.0 - t)
@@ -586,16 +608,55 @@ func draw_scars() -> void:
 		var colors: Array = ArenaView.STYLE.type_colors(s.type)
 		var seed: int = s.seed
 		match s.type:
-			&"fire", &"lightning":
-				# A scorch: a dark wash, its rim glowing for a moment then cold.
+			&"fire":
+				# A scorched glyph: a dark wash, its rim glowing for a moment then cold, a burnt sign in it.
 				v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 				v._floor_wash(r, Color(ArenaView.STYLE.ink, 0.55 * alpha))
 				var heat := clampf(1.0 - t * 4.0, 0.0, 1.0)
 				if heat > 0.0:
 					v._arc(Vector2.ZERO, r * 0.8, 0.0, TAU, 24, Color(colors[0], 0.6 * heat * alpha), 2.0)
+				var burnt: Color = ArenaView.STYLE.ink.lerp(colors[0], 0.25 + 0.5 * heat)
+				for k in 3:
+					var a := TAU * k / 3.0 + seed
+					v.draw_line(Vector2.from_angle(a) * r * 0.55, Vector2.from_angle(a + TAU / 3.0) * r * 0.55,
+						Color(burnt, 0.7 * alpha), 2.5)
 				v.draw_set_transform(Vector2.ZERO)
-				if s.type == &"lightning":
-					_scar_cracks(ground, r * 1.1, seed, colors, alpha * 0.8, 3)
+			&"lightning":
+				# A burnt line: a jagged black streak burned along the blow, glowing at first.
+				var along := Vector2(Facing.VECTORS[int(s.get("facing", 0))]) / Facing.SCALE
+				var heat := clampf(1.0 - t * 4.0, 0.0, 1.0)
+				var mid := PackedVector2Array()
+				var widths := PackedFloat32Array()
+				for n in 7:
+					var u := float(n) / 6.0 - 0.5
+					var jag := along.orthogonal() * (v._hash(n + seed, 141) - 0.5) * r * 0.5
+					mid.append(v._ground(ground, along * r * 2.4 * u + jag))
+					widths.append(3.2 * (1.0 - absf(u)) + 0.6)
+				v._draw_floor_crack(mid, widths, seed, colors, alpha)
+				if heat > 0.0:
+					v.draw_polyline(mid, Color(colors[1], heat * alpha), 2.0)
+			&"poison":
+				# A wet stain: a dark green pool with glossy rims, drying (shrinking) as it fades.
+				var dry := 1.0 - 0.3 * t
+				var wet: Array = ArenaView.STYLE.type_colors(&"nature")
+				v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+				v._floor_wash(r * dry, Color(wet[0].darkened(0.5), 0.65 * alpha))
+				for k in 3:
+					var c := Vector2.from_angle(TAU * k / 3.0 + seed) * r * 0.6 * dry
+					v.draw_circle(c, r * 0.3 * dry, Color(wet[0].darkened(0.55), 0.45 * alpha))
+					v._arc(c, r * 0.3 * dry, PI * 1.1, PI * 1.6, 6, Color(wet[1], 0.6 * alpha), 2.0)
+				v._arc(Vector2.ZERO, r * 0.9 * dry, PI * 1.05, PI * 1.7, 10, Color(wet[1], 0.7 * alpha), 2.0)
+				v.draw_set_transform(Vector2.ZERO)
+			&"blunt":
+				# A crater: a dark bowl, its far lip lit and its near lip in shadow, cracks out from it.
+				v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+				v._floor_wash(r * 0.85, Color(ArenaView.STYLE.ink, 0.6 * alpha))
+				v.draw_circle(Vector2.ZERO, r * 0.45, Color(ArenaView.STYLE.ink, 0.35 * alpha))
+				v._arc(Vector2.ZERO, r * 0.8, PI * 1.05, PI * 1.95, 10,
+					Color(ArenaView.STYLE.stone_light.lightened(0.25), 0.8 * alpha), 3.0)
+				v._arc(Vector2.ZERO, r * 0.8, PI * 0.05, PI * 0.95, 10, Color(ArenaView.STYLE.ink, 0.7 * alpha), 3.0)
+				v.draw_set_transform(Vector2.ZERO)
+				_scar_cracks(ground, r * 1.4, seed, colors, alpha, SCAR_CRACKS)
 			&"ice":
 				# A frost patch: a pale wash and crystals standing in it.
 				v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
@@ -607,9 +668,11 @@ func draw_scars() -> void:
 					var base: Vector2 = v._ground(ground, Vector2(cos(ang), sin(ang)) * r * 0.6 * v._hash(k, 113))
 					v._draw_spike(base, 2.5, 7.0 + 5.0 * v._hash(k, 115), 0.0, Color(colors[0], 0.8 * alpha), Color(colors[1], alpha))
 			&"holy", &"sacred", &"arcane":
-				# A burned sigil: a faint ring and its mark, glowing at first.
+				# A burned sigil: a faint ring and its mark, glowing at first; holy's stays a pale sigil.
 				var glow := clampf(1.0 - t * 3.0, 0.0, 1.0)
 				var c: Color = ArenaView.STYLE.ink.lerp(colors[0], 0.3 + 0.5 * glow)
+				if s.type != &"arcane":
+					c = ArenaView.STYLE.grace_pale.lerp(colors[1], 0.3 * glow)
 				v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
 				v._floor_wash(r * 0.9, Color(ArenaView.STYLE.ink, 0.3 * alpha))
 				v._arc(Vector2.ZERO, r * 0.75, 0.0, TAU, 24, Color(c, 0.7 * alpha), 2.0)

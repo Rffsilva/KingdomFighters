@@ -44,7 +44,8 @@ extends SceneTree
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes). races=human,goblin,skeleton
 ##     picks the races; bare=1 leaves the soldier gear off; facing=0..7.
-##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (step=<px>, facing=0..7;
+##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (or race:unit, e.g. orc:elite, for a
+##     soldier of that race and rank in its soldier armor; step=<px>, facing=0..7;
 ##     press=hit3 ticks=<n> for a pose of a move, walk=<ticks> for a walk frame).
 ##   fighters: the named race Fighters in a row, level=<n> (default 30), facing=0..7,
 ##     races=goblin,skeleton,... (default all).
@@ -627,7 +628,8 @@ func _fighters() -> void:
 ## A contact sheet of the bosses named in ids=<unit id>,<unit id>... in their own gear and bodies: cols=<n> a row
 ## (default 8), cell=<w>,<h> (default 190,250), facing=0..7 (default 2, facing the camera), zoom=<f>, bare=1 (no armor: the bodies alone),
 ## press=<button> ticks=<n> (a move: hit1..hit3 enter the weapon's chain directly), walk=<ticks> (walking toward `facing`). The race is
-## the unit id's first word.
+## the unit id's first word. An id written race:unit (goblin:elite, orc:grunt) is a soldier of that race and rank in its race's
+## soldier armor instead (the gods' echoes: ids=goblin:grunt,goblin:champion,goblin:elite facing=6 shows their backs).
 func _bosses() -> void:
 	var cell: PackedStringArray = args.get("cell", "190,250").split(",")
 	_cell_size = Vector2(float(cell[0]), float(cell[1]))
@@ -636,8 +638,10 @@ func _bosses() -> void:
 	var ids: Array = args.get("ids", "").split(",")
 	var cols := int(args.get("cols", "8"))
 	for i in ids.size():
-		var u := _unit(ids[i])
-		var race_id: String = String(ids[i]).split("_")[0]
+		# race:unit (goblin:elite): a soldier of that race and rank in its race's soldier gear.
+		var parts := String(ids[i]).split(":")
+		var u := _unit(parts[-1])
+		var race_id: String = parts[0] if parts.size() > 1 else String(ids[i]).split("_")[0]
 		var o: FighterStats = DUMMY.with_race(_race(race_id), u).equipped_as_soldier()
 		o.ai_attack_interval = 0
 		if args.has("bare"):

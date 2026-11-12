@@ -64,6 +64,10 @@ const SUPER_SLOTS := 1
 ## Main hand. With both hands empty the fighter uses the default weapon
 ## (Fists). A one-handed weapon alone gives all 4 of its moves.
 @export var weapon: WeaponData
+## The picked Combo ender and Unique of the weapon's family (0 is the family's own), for presets and Race
+## Fighters; read by WeaponPicks.baked where the stats become a fighter, never by the sim.
+@export var ender_pick := 0
+@export var unique_pick := 0
 ## Off hand: a one-handed weapon or a shield. It gives the medium attack and
 ## the defense when the main hand also holds a weapon. Ignored next to a
 ## two-handed weapon.

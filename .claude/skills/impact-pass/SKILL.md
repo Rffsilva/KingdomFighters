@@ -17,7 +17,9 @@ Ricardo, 2026-11-11: Skills and attacks are "not as impactful as I want". The pa
 | View: shake, burst, ring, chips, flash, camera punch, scar, trail width, Super dim | `ImpactWeight` tables (`scripts/game/impact_weight.gd`) |
 | Effects: tiered bursts per element, ground scars, weapon trails, the Super's gather and release | `ImpactFx` (`scripts/game/impact_fx.gd`) |
 | Motion: coil, dip, lean, step, head lead, overshoot, hold, freeze push, off arm, gather, the victim's knock | rig keys `rung_*`, `gather_*`, `victim_*` in `scripts/game/sprite_rig.gd` |
-| Sound files | `tools/audio/`: `dark.crack` / `dark.bite`, `HIT_DB`, `CRACK_SHARE`, the blasts, aftermath, kill, `super_start` |
+| Sound files | Since 2026-11-12 the combat sounds are CC0 recordings: `tools/audio/sfx_sampled.py` (hits, blasts, `blast_boom`, aftermath, kill, `hit_super`, `super_start`; `finish` lays the recorded crack by share and sets each id's frozen loudness from `sampled_targets.json`; `FLIPPED` keeps rung 4 and 5 layers in phase), the direction in `sampled.DIRECTION` / `PROFILES`. The synthesized `dark.crack` / `dark.bite`, `HIT_DB`, `CRACK_SHARE` in `sfx_lib.py` no longer make these ids. Levels between rungs: change the director's `*_MIX`, never a frozen target. |
+| Skill staging (cast marks, auras, strike shapes, aftermath decals, sky moment) | `SkillStaging` with sizes from `ImpactWeight` `CAST_*`, `STRIKE_*`, `SKY_*`; archetype and colours only from `SkillShapes.archetype_of` / `colors_of` (requirements first, else the caster) |
+| The five restaged big Supers (Time Warp, Starfall, Eye of the Storm, Hunt's End, Nightfall Execution) | `SuperStages` (`scripts/game/super_stages.gd`), named looks in `EffectLooks.super_stages`; the one exception to "nothing per Skill", kept to these five (2026-11-12, skill look pass V6). A Super with a named look skips the shared cast mark, strike shape, area shape and aftermath |
 | Sound mix | `SoundDirector` `HIT_MIX`, `BLAST_MIX`, `SUPER_MIX`, `BOOM_MIX`, `AFTERMATH_MIX`, `CRY_MIX`, `KILL_MIX` |
 
 ## Rules
@@ -30,7 +32,8 @@ Ricardo, 2026-11-11: Skills and attacks are "not as impactful as I want". The pa
 ## How to check
 - Look video: `python3 tools/look_video.py` clip `impact_ladder` (`tools/play/look/impact_ladder.txt`), before and after; `art_shots.gd -- moves` strips (8 facings).
 - Sound: `python3 tools/sound_audit.py check` (DULL, LADDER) and `ladder`; listening file `python3 tools/audio/impact_ladder.py out.mp3`.
-- Tests: `tests/test_impact_weight.gd`, `test_impact_motion.gd`, `test_impact_sound.gd`; `tools/balance_sim.gd` when the freeze changes.
+- Tests: `tests/test_impact_weight.gd`, `test_impact_motion.gd`, `test_impact_sound.gd`, `test_skill_staging.gd`, `test_super_stages.gd`; `tools/balance_sim.gd` when the freeze changes.
+- Skill strips: a steps file per Skill (`preset ... super=<id>`, `tap I 3`, `waituntil 0 STARTUP 0`, shots at fixed offsets) played by `tools/play_script.gd` under xvfb at 1280x720, before (main) and after side by side; the V6 strips are in project files `impact-review/skills-v3/`. Look at every strip before calling it done.
 
 ## Gotchas found in the pass
 - Rung 1 got weaker when the old glow was removed: keep a floor for it.

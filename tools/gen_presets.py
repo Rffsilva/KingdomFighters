@@ -267,6 +267,10 @@ def pick_equipped(learned, purposes, primary, count):
     return out + [learned[k] for k in order if learned[k] not in out][:count - len(out)]
 
 
+# The Combo ender and Unique each family's preset plays (index 0 is the family's own; weapon-customization.md).
+PICKS = {'bloodsand_axe': (1, 1), 'censer_flail': (2, 0), 'codex_of_ages': (1, 0), 'colosseum_halberd': (2, 0), 'dawnbreaker': (2, 2), 'dawnfist_wraps': (0, 1), 'elderthorn_spear': (2, 0), 'galewing_recurve': (2, 2), 'gloamfrost_spellblade': (1, 2), 'greatmaul': (2, 1), 'kestrel_knives': (2, 0), 'last_rite_sceptre': (2, 0), 'litany_scroll': (2, 2), 'penitent_lash': (2, 0), 'rimeblood_kris': (1, 0), 'staff': (2, 1), 'thornroot_cudgel': (2, 0), 'wand': (2, 2), 'war_hammer': (1, 1), 'windreaper': (2, 1)}
+
+
 def preset_path(arch, fam, off=None):
     return "data/presets/%s_%s%s.tres" % (arch, fam, "_dual" if off in DUAL_OFF else "")
 
@@ -288,6 +292,10 @@ def write_preset(arch, fam, title, tier, main_w, off_w, armor, need, learned, sp
         if need[k]:
             body.append("%s = %d" % (k, need[k]))
     body.append("weapon = " + ext(main_w["path"]))
+    picks = PICKS.get(fam, (0, 0))
+    if picks != (0, 0):
+        body.append("ender_pick = %d" % picks[0])
+        body.append("unique_pick = %d" % picks[1])
     if off_w:
         body.append("off_hand = " + ext(off_w["path"]))
     for s in SLOTS:

@@ -49,6 +49,11 @@ const DEFENSE_SHAPES := [&"plain", &"flash", &"bubble", &"holy"]
 @export var buff_types := {}
 ## Look of each status effect, by status id: an element or a buff color.
 @export var status_types := {}
+## The few Supers restaged in full (skill look pass 2026-11-12, requirement 7), by action id, follow-ups
+## included: their named look (SuperStages.LOOKS), which draws their whole before, peak and after in
+## place of the generic area or strike shape. Only these Supers have a look of their own; every other
+## Skill is sized by its rung.
+@export var super_stages := {}
 
 
 func element(action_id: StringName) -> StringName:
@@ -75,6 +80,11 @@ func defense_shape(action_id: StringName) -> StringName:
 
 func buff_type(buff_id: StringName) -> StringName:
 	return buff_types.get(buff_id, elements.get(buff_id, &"rage"))
+
+
+## The named look of a restaged Super (or one of its follow-ups), or &"" for none.
+func super_stage(action_id: StringName) -> StringName:
+	return super_stages.get(action_id, &"")
 
 
 func status_type(status_id: StringName) -> StringName:

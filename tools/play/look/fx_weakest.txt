@@ -1,0 +1,153 @@
+# Look book clip: the weakest Skills of the 2026-11-12 survey (specs/skill-look-pass.md), in its order,
+# each cast once at the dummy from where it actually hits (Q the first Special, I the Super).
+static res://scripts/game/view_settings.gd hints false
+wait 5
+view show_hitboxes false
+preset res://data/presets/druid_elderthorn_spear.tres special=feral_pounce
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 22
+wait 20
+tap Q
+wait 110
+preset res://data/presets/wizard_staff.tres special=arcane_nova
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 26
+wait 20
+tap Q
+wait 110
+preset res://data/presets/monk_dawnfist_wraps.tres special=thunderclap_palm
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 26
+wait 20
+tap Q
+wait 110
+preset res://data/presets/gladiator_colosseum_halberd.tres special=reaping_hook
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 12
+wait 20
+tap Q
+wait 110
+preset res://data/presets/ranger_kestrel_knives.tres special=skirmish_throw
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 8
+wait 20
+tap Q
+wait 110
+preset res://data/presets/scholar_litany_scroll.tres super=time_warp
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 16
+wait 20
+tap I
+wait 200
+preset res://data/presets/ranger_kestrel_knives.tres super=hunts_end
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 22
+wait 20
+tap I
+wait 200
+preset res://data/presets/assassin_gloamfrost_spellblade.tres special=wraith_thrust
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 22
+wait 20
+tap Q
+wait 110
+preset res://data/presets/wizard_staff.tres super=starfall
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 12
+wait 20
+tap I
+wait 200
+preset res://data/presets/druid_elderthorn_spear.tres super=primal_hunt
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 22
+wait 20
+tap I
+wait 200
+preset res://data/presets/assassin_gloamfrost_spellblade.tres super=nightfall_execution
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 22
+wait 20
+tap I
+wait 200
+preset res://data/presets/monk_windreaper.tres super=eye_of_the_storm
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 14
+wait 20
+tap I
+wait 200
+preset res://data/presets/ranger_galewing_recurve.tres super=arrow_eclipse
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 4
+wait 20
+tap I
+wait 200
+preset res://data/presets/gladiator_colosseum_halberd.tres super=pollice_verso
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+wait 20
+tap I
+wait 200
+preset res://data/presets/barbarian_war_hammer.tres special=boulder_toss
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+wait 20
+tap Q
+wait 110

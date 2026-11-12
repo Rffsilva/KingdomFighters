@@ -137,13 +137,12 @@ func _test_wheel() -> void:
 const TouchControlsRef := preload("res://scripts/game/touch_controls.gd")
 
 
-# --- The Marshal stays hidden ---
+# --- The Marshal is open to players ---
 
 func _test_hidden_without_the_dev_flag() -> void:
-	_check(not Marshal.ENABLED_FOR_ALL and not Marshal.available(), "the mode is off for players without the dev flag")
-	_check(not LAYOUT.spots().any(func(s): return s.id == &"marshal"), "so the Marshal's stop is not there")
+	_check(Marshal.ENABLED_FOR_ALL and Marshal.available(), "the mode is open to players without the dev flag")
+	_check(LAYOUT.spots().any(func(s): return s.id == &"marshal"), "so the Marshal is a courtyard stop")
 	Marshal.force_on = true
-	_check(Marshal.available() and LAYOUT.spots().any(func(s): return s.id == &"marshal"), "with the flag he is a courtyard stop")
 	var spot: Dictionary = Courtyard.spot_at(LAYOUT.spawn_marshal)
 	_check(spot.get("id", &"") == &"marshal" and Courtyard.start_point(&"marshal") == LAYOUT.spawn_marshal, "you stand at his table when you come back from a siege")
 	Marshal.force_on = false
@@ -153,6 +152,8 @@ func _test_hidden_without_the_dev_flag() -> void:
 	_check(not StopReveal.is_open(&"marshal", low), "he is closed below level 10, even above level 5")
 	low.level = 10
 	_check(StopReveal.is_open(&"marshal", low), "and open at level 10")
+	low.level = 5
+	_check(StopReveal.closed_ids(low).has(&"marshal") and StopReveal.hint(&"marshal", low) != "", "below it his board is CLOSED with a hint")
 	_check(NpcMotion.DEFS.has(&"marshal") and NpcMotion.LOOKS.has(&"marshal"), "he has an idle of his own")
 
 
