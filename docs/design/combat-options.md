@@ -36,4 +36,4 @@ Survivors stays a run type (cards, soul shards, exit gate, loot). It no longer h
 
 ## Not built (see docs/todo.md)
 
-A Kingdom tour mention of the Trainer's Combat options (the Combat Master stop is gone); syncing the setting to the server vault (it is per account on the device, not yet per signed-in account on other devices); a Tutorial lesson.
+The Kingdom tour names the Trainer's Combat options and the setting follows the signed-in account through the server vault (built 2026-11-12). Not built: a Tutorial lesson.
