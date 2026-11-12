@@ -248,7 +248,7 @@ static func _quarters_floor(p, canvas: CanvasItem, f: UlgrimFight, u: UlgrimGod)
 
 static func air_god(p, canvas: CanvasItem, f: UlgrimFight) -> void:
 	var u: UlgrimGod = f._u()
-	_mountain(p, canvas, f)
+	_cavern(p, canvas, f)
 	# Risen slabs stand over the floor.
 	for i in f.slabs.size():
 		var s: Dictionary = f.slabs[i]
@@ -278,33 +278,52 @@ static func _fist(p, canvas: CanvasItem, s: Vector2, lift: float, scale := 1.0) 
 	p._poly(canvas, [top + Vector2(-26, -60) * scale, top + Vector2(26, -60) * scale, top + Vector2(18, -150) * scale, top + Vector2(-18, -150) * scale], p.c(&"rocks").darkened(0.18))
 
 
-## The mountain behind him (art pass 2026-11-07: gods are bigger than the room): shoulders and a carved brow on the far
-## wall, mossy, with eyes that burn in the colour of the phase and white when his Heart is open.
-static func _mountain(p, canvas: CanvasItem, f: UlgrimFight) -> void:
-	var s: Vector2 = p.at(Vector2(f.center) + Vector2(0, -900))
+## The cavern behind him (2026-11-12: Ulgrim is the capped Cave Toad, no longer a mountain with a face): in the dark
+## beyond the arena, great mushroom caps on thick stalks, indigo with pale spots like his own, and tall cyan crystal
+## columns whose faint glow takes the colour of the phase (white when his Heart is open). Plain bold shapes, darker and
+## quieter than he is so he stays the one to look at.
+static func _cavern(p, canvas: CanvasItem, f: UlgrimFight) -> void:
+	var s: Vector2 = p.at(Vector2(f.center) + Vector2(0, -620))
 	if not p._vis(s, 900.0):
 		return
 	var breath = 1.0 + 0.015 * sin(p.tick_now * 0.03)
-	var rock: Color = p.c(&"rocks").darkened(0.15)
-	p._poly(canvas, [s + Vector2(-620, 90), s + Vector2(-470, -120), s + Vector2(-260, -250), s + Vector2(0, -330) * breath,
-		s + Vector2(260, -250), s + Vector2(470, -120), s + Vector2(620, 90)], rock)
-	for k in 7:
-		var x = -520.0 + k * 170.0
-		p._poly(canvas, [s + Vector2(x, 90), s + Vector2(x + 60, -110 - 40.0 * p._unit(k, 3)), s + Vector2(x + 130, 90)], rock.lightened(0.07 * (k % 3)), false)
-	# Moss on the shoulders.
-	for k in 9:
-		var mx = -500.0 + k * 125.0
-		p._ellipse(canvas, s + Vector2(mx, -60.0 - 70.0 * p._unit(k, 9)), 52.0, 18.0, Color(p.c(&"moss"), 0.85), false)
-	# The brow and the eyes.
-	p._poly(canvas, [s + Vector2(-210, -150), s + Vector2(210, -150), s + Vector2(170, -90), s + Vector2(-170, -90)], rock.darkened(0.25))
+	var dark: Color = p.c(&"rocks").darkened(0.55)
+	# A far wall of the cave in the dark.
+	p._poly(canvas, [s + Vector2(-700, 120), s + Vector2(-640, -170), s + Vector2(-300, -240), s + Vector2(0, -210),
+		s + Vector2(300, -250), s + Vector2(650, -160), s + Vector2(700, 120)], dark)
+	var stalk := Color(0.2, 0.2, 0.26)
+	var cap := Color(0.2, 0.15, 0.34)
+	var spot := Color(0.62, 0.6, 0.78)
+	# Mushrooms: x, stalk height, cap width.
+	var caps := [[-560.0, 200.0, 170.0], [-250.0, 150.0, 120.0], [330.0, 175.0, 140.0], [590.0, 130.0, 105.0]]
+	for k in caps.size():
+		var m: Array = caps[k]
+		var base: Vector2 = s + Vector2(m[0], 90.0)
+		var top: Vector2 = base + Vector2(0, -float(m[1]) * breath)
+		var w: float = m[2]
+		p._poly(canvas, [base + Vector2(-w * 0.16, 0), top + Vector2(-w * 0.11, 0), top + Vector2(w * 0.11, 0), base + Vector2(w * 0.16, 0)], stalk)
+		p._ellipse(canvas, top + Vector2(0, 8), w * 0.62, w * 0.2, cap.darkened(0.3), false)
+		p._ellipse(canvas, top, w, w * 0.42, cap)
+		for q in 4:
+			p._ellipse(canvas, top + Vector2((p._unit(k, q) - 0.5) * w * 1.1, -w * 0.12 - p._unit(q, k + 5) * w * 0.14),
+				w * 0.09, w * 0.05, spot, false)
+	# Crystal columns, their glow the phase's colour.
 	var col: Color = [p.c(&"flame_orange"), p.c(&"flame_red"), p.c(&"flame_green"), p.c(&"flame_blue"), p.c(&"bone")][clampi(f.phase_no - 1, 0, 4)]
 	var power = 1.0 if f.rest == 0 else 0.35
 	if f.phase_no == 5 and f.open:
 		col = Color(1, 1, 0.9)
-	for side in [-1, 1]:
-		var e: Vector2 = s + Vector2(side * 100.0, -120.0)
+	var cyan := Color(0.2, 0.55, 0.62)
+	var columns := [[-420.0, 300.0, 44.0], [-110.0, 240.0, 36.0], [140.0, 330.0, 48.0], [450.0, 250.0, 38.0]]
+	for k in columns.size():
+		var c: Array = columns[k]
+		var base: Vector2 = s + Vector2(c[0], 100.0)
+		var h: float = c[1]
+		var w: float = c[2]
 		for i in 3:
-			canvas.draw_circle(e, 46.0 - i * 13.0, Color(col, (0.14 + 0.18 * i) * power))
+			canvas.draw_circle(base + Vector2(0, -h * 0.55), h * (0.5 - i * 0.12), Color(col, (0.025 + 0.02 * i) * power))
+		p._poly(canvas, [base + Vector2(-w, 0), base + Vector2(-w * 0.8, -h * 0.82), base + Vector2(0, -h), base + Vector2(w * 0.8, -h * 0.82), base + Vector2(w, 0)], cyan.darkened(0.35))
+		p._poly(canvas, [base + Vector2(0, 0), base + Vector2(0, -h), base + Vector2(w * 0.8, -h * 0.82), base + Vector2(w, 0)], cyan.darkened(0.15), false)
+		p._poly(canvas, [base + Vector2(-w * 0.55, -h * 0.2), base + Vector2(-w * 0.45, -h * 0.7), base + Vector2(-w * 0.2, -h * 0.75), base + Vector2(-w * 0.25, -h * 0.2)], cyan.lightened(0.15), false)
 	# His Heart, open in phase 5: a glow in the chest.
 	if f.phase_no == 5 and f.open:
 		var heart: Vector2 = p.at(Vector2(f.center) + Vector2(0, 40))
