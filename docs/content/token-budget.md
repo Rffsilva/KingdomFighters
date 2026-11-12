@@ -28,6 +28,7 @@ Expected: about half on orchestrated work, mostly from fewer children and cheape
 | 8 | **Shorter threads.** Past about 150 tool calls, write a `thread-handoff` and continue in a fresh thread; start a new thread per topic instead of adding to an old one | Late turns of long threads are the dearest | A handoff note | Habit |
 | 9 | **Trim project memory.** The index is loaded by every thread; released versions, merged PR numbers and finished passes can go | 2k to 3k per session | None | Nothing, ready |
 | 10 | **Batch your feedback.** One message with five notes costs one turn; five messages cost five turns of full context | Small but steady | None | Habit |
+| 11 | **Republish the skills page at release only.** Today any thread that edits a skill must read the live page back (85 KB, about 22k tokens, measured in this thread) before it may publish. Keep regenerating `docs/content/skills-list.html` in the PR, and let `deploy-new-development` republish the artifact | About 22k tokens per thread that touches a skill | The page lags until the next release | Nothing, ready |
 
 ## How to ask for less
 - Say the size: "small fix, no children" or "do it alone" keeps a thread on one session.
