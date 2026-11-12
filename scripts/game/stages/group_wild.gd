@@ -14,6 +14,9 @@ const STAGES := {
 	&"wild_aura": preload("res://scripts/game/stages/wild_aura_stage.gd"),
 	&"wild_rush": preload("res://scripts/game/stages/wild_rush_stage.gd"),
 	&"wild_thunder": preload("res://scripts/game/stages/wild_thunder_stage.gd"),
+	&"wild_grove": preload("res://scripts/game/stages/wild_grove_stage.gd"),
+	&"wild_thorn": preload("res://scripts/game/stages/wild_thorn_stage.gd"),
+	&"wild_beast": preload("res://scripts/game/stages/wild_beast_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -37,6 +40,13 @@ const SKILLS := {
 	&"nirvana_rush": &"wild_rush", &"reapers_tempest": &"wild_rush", &"harvest_of_souls": &"wild_rush",
 	&"grave_charge_skill": &"wild_rush", &"meteor_drop_kick": &"wild_rush",
 	&"thunder_god": &"wild_thunder", &"thunder_mantra": &"wild_thunder",
+	&"world_tree": &"wild_grove", &"world_tree_roots": &"wild_grove",
+	&"gaias_wrath": &"wild_grove", &"gaias_wrath_roots": &"wild_grove",
+	&"rebirth_of_the_grove": &"wild_grove", &"wrath_of_the_wild": &"wild_grove",
+	&"heartwood_impaler": &"wild_thorn", &"heartwood_impaler_thornburst": &"wild_thorn",
+	&"strangling_briars": &"wild_thorn",
+	&"bear_form": &"wild_beast", &"grizzly_rampage": &"wild_beast", &"grizzly_rampage_maul": &"wild_beast",
+	&"primal_hunt": &"wild_beast", &"spirit_stampede": &"wild_beast", &"primal_ascension": &"wild_beast",
 }
 
 ## The head of a chain -> its variant, read by the wild stages (wild_parts.gd `variant`): `mode` picks the
@@ -72,4 +82,15 @@ const VARIANTS := {
 	&"meteor_drop_kick": {"mode": &"meteor"},
 	&"thunder_god": {"mode": &"god"},
 	&"thunder_mantra": {"mode": &"mantra"},
+	&"world_tree": {"mode": &"tree"},
+	&"gaias_wrath": {"mode": &"spikes"},
+	&"rebirth_of_the_grove": {"mode": &"bloom"},
+	&"wrath_of_the_wild": {"mode": &"maelstrom"},
+	&"heartwood_impaler": {"mode": &"lance"},
+	&"strangling_briars": {"mode": &"thicket"},
+	&"bear_form": {"mode": &"bear"},
+	&"grizzly_rampage": {"mode": &"grizzly"},
+	&"primal_hunt": {"mode": &"wolf"},
+	&"spirit_stampede": {"mode": &"herd"},
+	&"primal_ascension": {"mode": &"antlers"},
 }
