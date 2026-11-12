@@ -4,7 +4,10 @@ extends CanvasLayer
 ## tabs (Active: the quests taken, Available: what the Helper offers and the
 ## next few of the chain, Done, All) on the left, and on the right the focused
 ## quest with what to do, where, a progress bar, its reward and a Track button.
-## Pressing a quest tracks it. Gamepad: D-pad or stick, B or Start closes.
+## Pressing a quest tracks it. Each quest is a row of pictures (QuestRow,
+## polish round 7): the stop it sends you to, its progress, its reward as
+## chips and its state, under its chapter's name; the side shows the focused
+## one large. Gamepad: D-pad or stick, B or Start closes.
 ## Keyboard: arrows, Esc. Touch: tap, drag to scroll.
 
 signal closed
@@ -28,6 +31,11 @@ var _tab := 0
 var _list: VBoxContainer
 var _scroll: ScrollContainer
 var _detail: Label
+var _detail_icon: ItemIcon
+var _detail_title: Label
+var _detail_chapter: Label
+var _reward_holder: HBoxContainer
+var _bar_count: Label
 var _req_row: HBoxContainer
 var _bar: ProgressBar
 var _track: Button
@@ -131,19 +139,64 @@ func _build() -> void:
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	side.add_theme_constant_override("separation", 8)
 	split.add_child(side)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	side.add_child(head)
+	_detail_icon = ItemIcon.new()
+	_detail_icon.custom_minimum_size = Vector2(72, 72)
+	head.add_child(_detail_icon)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	names.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(names)
+	_detail_title = Label.new()
+	_detail_title.theme_type_variation = &"TitleLabel"
+	_detail_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_title.add_theme_font_size_override("font_size", 21)
+	names.add_child(_detail_title)
+	_detail_chapter = Label.new()
+	_detail_chapter.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_chapter.add_theme_font_size_override("font_size", 15)
+	_detail_chapter.add_theme_color_override("font_color", STYLE.grace)
+	names.add_child(_detail_chapter)
+	_reward_holder = HBoxContainer.new()
+	side.add_child(_reward_holder)
+	var bar_line := HBoxContainer.new()
+	bar_line.add_theme_constant_override("separation", 10)
+	side.add_child(bar_line)
+	_bar = ProgressBar.new()
+	_bar.custom_minimum_size = Vector2(0, 18)
+	_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_bar.show_percentage = false
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = STYLE.grace
+	var trough := StyleBoxFlat.new()
+	trough.bg_color = STYLE.ink
+	trough.border_color = STYLE.grace_dark
+	trough.set_border_width_all(1)
+	_bar.add_theme_stylebox_override("fill", fill)
+	_bar.add_theme_stylebox_override("background", trough)
+	bar_line.add_child(_bar)
+	_bar_count = Label.new()
+	_bar_count.add_theme_font_size_override("font_size", 16)
+	_bar_count.add_theme_color_override("font_color", STYLE.grace_pale)
+	bar_line.add_child(_bar_count)
+	_bar.visibility_changed.connect(func(): _bar_count.visible = _bar.visible)
+	# The words scroll (a phone's bigger text would grow the window past the view).
+	var words := ScrollContainer.new()
+	words.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	words.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	side.add_child(words)
 	_detail = Label.new()
-	_detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.add_theme_font_size_override("font_size", 16)
-	side.add_child(_detail)
+	words.add_child(_detail)
 	_req_row = HBoxContainer.new()
 	_req_row.add_theme_constant_override("separation", 12)
 	_req_row.visible = false
 	side.add_child(_req_row)
-	_bar = ProgressBar.new()
-	_bar.custom_minimum_size = Vector2(0, 18)
-	_bar.show_percentage = false
-	side.add_child(_bar)
 	_track = Button.new()
 	_track.custom_minimum_size = Vector2(0, 44)
 	_track.pressed.connect(func(): _pick(_shown))
@@ -217,20 +270,17 @@ func _fill() -> void:
 	var list := _tab_quests(_tab)
 	var last_chapter := ""
 	for q in list:
-		if _tab >= 2 and q.chapter != last_chapter:
+		if q.chapter != last_chapter:
 			last_chapter = q.chapter
 			var head := Label.new()
 			head.text = QuestBook.chapter_name(q.chapter)
 			head.add_theme_color_override("font_color", STYLE.grace)
-			head.add_theme_font_size_override("font_size", 18)
+			head.add_theme_font_size_override("font_size", 16)
 			_list.add_child(head)
-		var b := Button.new()
-		var mark := "✓" if QuestBook.is_done(sheet, q) else ("▶" if q == now else ("·" if QuestBook.is_accepted(sheet, q) else "○"))
-		b.text = "%s  %s%s" % [mark, q.title, "  (side)" if q.side else ""]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 36)
+		var b := QuestRow.of(q, sheet, ctx)
 		b.focus_entered.connect(_show.bind(q))
 		b.pressed.connect(_pick.bind(q))
+		b.mouse_entered.connect(b.grab_focus)
 		_list.add_child(b)
 		_quests_by_button[b] = q
 		if _focus == null or q == now:
@@ -240,10 +290,7 @@ func _fill() -> void:
 		none.text = "Nothing here yet." if _tab != 0 else "No quest here. The Helper has side quests; see Available."
 		none.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_list.add_child(none)
-		_detail.text = ""
-		_bar.visible = false
-		_track.visible = false
-		_req_row.visible = false
+		_clear_detail()
 		_shown = null
 	if _focus != null:
 		_grab_later(_focus)
@@ -272,12 +319,14 @@ func _fill_skills() -> void:
 	var rows := _skill_rows()
 	for r in rows:
 		var t: Dictionary = r.theme
-		var b := Button.new()
+		var g := SkillQuests.goal(sheet, t, r.step)
 		var progress := SkillQuests.progress_text(sheet, t, r.step)
-		b.text = "%s  %s   %s" % ["◆", t.name, progress if progress != "" else str(r.step.get("text", ""))]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(0, 36)
+		var have := g if g.y > 1 and not SkillQuests.deed_hidden(sheet, t, r.step) else Vector2i.ZERO
+		var b := QuestRow.new(null, QuestRow.State.TAKEN, have, progress, false, QuestIcons.spot_texture(&"book"),
+				t.name, _skill_reward(r.step))
+		b.tooltip_text = "%s   %s" % [t.name, progress if progress != "" else str(r.step.get("text", ""))]
 		b.focus_entered.connect(_show_skill.bind(r))
+		b.mouse_entered.connect(b.grab_focus)
 		_list.add_child(b)
 		if _focus == null:
 			_focus = b
@@ -285,10 +334,7 @@ func _fill_skills() -> void:
 		var none := Label.new()
 		none.text = "Every Skill quest is done."
 		_list.add_child(none)
-		_detail.text = ""
-		_bar.visible = false
-		_track.visible = false
-		_req_row.visible = false
+		_clear_detail()
 		_grab_later(_tab_buttons[0])
 		return
 	_grab_later(_focus)
@@ -300,7 +346,11 @@ func _show_skill(r: Dictionary) -> void:
 	var t: Dictionary = r.theme
 	var a := SkillQuests.skill_of(r.step)
 	var known := SkillQuests.met(sheet, r.step)
-	var lines: Array[String] = ["%s (%s theme)" % [t.name, str(t.family).to_lower()], "",
+	_detail_icon.set_emblem(QuestIcons.spot_texture(&"book"))
+	_detail_title.text = t.name
+	_detail_chapter.text = "%s theme" % str(t.family).capitalize()
+	_fill_rewards(_skill_reward(r.step, 32))
+	var lines: Array[String] = [
 		"Next Skill: " + (a.display_name if a and known else "a Skill to come"),
 		SkillQuests.quest_text_for(sheet, t, r.step) + ".",
 		"", "Skill quests run on their own in dungeons and Survivor runs: no need to take them.",
@@ -314,6 +364,7 @@ func _show_skill(r: Dictionary) -> void:
 	_bar.visible = g.y > 0 and not SkillQuests.deed_hidden(sheet, t, r.step)
 	_bar.max_value = maxi(1, g.y)
 	_bar.value = g.x
+	_bar_count.text = SkillQuests.progress_text(sheet, t, r.step)
 	_track.visible = true
 	_track.text = "Runs on its own"
 	_track.disabled = true
@@ -350,22 +401,25 @@ func _pick(q: QuestBook.Quest) -> void:
 
 func _show(q: QuestBook.Quest) -> void:
 	_shown = q
-	var lines: Array[String] = [q.title + ("   (side quest)" if q.side else ""), QuestBook.chapter_name(q.chapter), "", q.text]
+	var done := QuestBook.is_done(sheet, q)
+	var taken := QuestBook.is_accepted(sheet, q)
+	var st := QuestRow.state_of(sheet, q)
+	_detail_icon.set_emblem(QuestIcons.texture(q))
+	_detail_icon.set_flags(st == QuestRow.State.LATER, false, done)
+	_detail_title.text = q.title
+	_detail_chapter.text = QuestBook.chapter_name(q.chapter) + ("   (side quest)" if q.side else "")
+	_fill_rewards(QuestIcons.reward_row(q, 32, 18))
+	var lines: Array[String] = [q.text]
 	if q.hint != "":
 		lines.append("")
 		lines.append("Where: " + q.hint)
-	var reward := q.reward_text()
-	if reward != "":
-		lines.append("Reward: " + reward)
-	var done := QuestBook.is_done(sheet, q)
-	var taken := QuestBook.is_accepted(sheet, q)
-	_bar.visible = taken and not done
+	var count := QuestIcons.progress_text(sheet, q, ctx)
+	_bar.visible = taken and not done and count != ""
 	if _bar.visible:
-		_bar.max_value = q.target
-		_bar.value = mini(QuestBook.value(sheet, q, ctx), q.target)
-		var p := QuestBook.progress_text(sheet, q, ctx)
-		lines.append("")
-		lines.append("Progress: " + (p if p != "" else "not yet"))
+		var p := QuestIcons.progress(sheet, q, ctx)
+		_bar.max_value = p.y
+		_bar.value = p.x
+		_bar_count.text = count
 	_detail.text = "\n".join(lines)
 	_req_row.visible = false
 	_track.visible = true
@@ -381,3 +435,35 @@ func _show(q: QuestBook.Quest) -> void:
 	else:
 		_track.text = "Track this quest"
 		_track.disabled = false
+
+
+## Puts `row` (reward chips) on the side, in place of the last ones.
+func _fill_rewards(row: Control) -> void:
+	for child in _reward_holder.get_children():
+		_reward_holder.remove_child(child)
+		child.queue_free()
+	_reward_holder.add_child(row)
+
+
+## A Skill quest's reward: the Skill's icon once its name is known.
+func _skill_reward(step: Dictionary, side := 26) -> HBoxContainer:
+	var box := HBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var a := SkillQuests.skill_of(step)
+	if a != null and SkillQuests.met(sheet, step):
+		var icon := ItemIcon.new()
+		icon.custom_minimum_size = Vector2(side, side)
+		icon.set_skill(a)
+		box.add_child(icon)
+	return box
+
+
+func _clear_detail() -> void:
+	_detail.text = ""
+	_detail_title.text = ""
+	_detail_chapter.text = ""
+	_detail_icon.set_emblem(null)
+	_fill_rewards(HBoxContainer.new())
+	_bar.visible = false
+	_track.visible = false
+	_req_row.visible = false

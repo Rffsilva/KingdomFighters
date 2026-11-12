@@ -172,6 +172,7 @@ func use_spot(id: StringName) -> void:
 		touch.visible = false
 		character.note_quest("met_helper")
 		helper.sheet = character
+		helper.ctx = QuestBook.Context.live(AccountStore.load_saved(account_path))
 		helper.lesson_picked = _on_lesson
 		helper.open()
 		return
