@@ -407,7 +407,7 @@ static func start_point(at := &"") -> Vector2i:
 ## `pen` sets the dummy and the limit-test options (the menu's Training pen),
 ## `from` (pixels) puts the character there instead.
 static func make_sim(c: CharacterSheet, at := &"", pen: PenOptions = null, from := Vector2i.ZERO) -> CombatSim:
-	var sim := CombatSim.new(arena_config(), randi())
+	var sim := CombatSim.new(pen.config_for(arena_config()) if pen else arena_config(), randi())
 	var player := c.to_preset(CATALOG.presets, BASE)
 	sim.add_fighter(player, from if from != Vector2i.ZERO else start_point(at), 2)
 	var dummy: FighterStats
@@ -499,8 +499,13 @@ func _physics_process(_delta: float) -> void:
 			return
 	if tour_active and not _menu_up():
 		_tour_check()
-	step_world(filter_input(bindings.sim_input(state), in_pen))
-	view.on_step(sim.events)
+	# The pen can be stepped a frame at a time (the Training pen page); nothing else stops.
+	var held: bool = in_pen and pen_options != null and pen_options.frame_by_frame and not state.step_frame.pressed
+	if not held:
+		step_world(filter_input(bindings.sim_input(state), in_pen))
+		if pen_options != null and pen_options.is_boss():
+			PenOptions.TrainingRoom.reinforce(sim)
+		view.on_step(sim.events)
 	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
@@ -1274,6 +1279,7 @@ func _on_menu_closed() -> void:
 ## stays where it stands, with full Health).
 func _on_pen_changed() -> void:
 	view.show_hitboxes = pen_options.show_hitboxes
+	view.frame_by_frame = pen_options.frame_by_frame
 	sim = make_sim(character, &"", pen_options, feet())
 	view.sim = sim
 	touch.sim = sim

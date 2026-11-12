@@ -517,6 +517,20 @@ func _test_scene() -> void:
 	pen.super_mode = PenOptions.SuperMode.EMPTY
 	yard._on_pen_changed()
 	_check(yard.sim.fighters[0].super_milli == 0, "an empty Super gauge starts empty")
+	# The dummy's weapon, drops and a boss dummy (with its team), and the pen stepped a frame at a time.
+	pen.unit = 4
+	pen.weapon = 1
+	pen.drops = PenOptions.TrainingRoom.DropMode.MINI_BOSS
+	pen.frame_by_frame = true
+	yard._on_pen_changed()
+	var boss: FighterState = yard.sim.fighters[1]
+	_check(pen.is_boss() and boss.stats.team == PenOptions.TrainingRoom.BOSS_TEAM, "a boss dummy stands on the bosses' team")
+	_check(boss.stats.weapon == PenOptions.TrainingRoom.SOLDIER_WEAPONS[0] and boss.stats.drop_coins == PenOptions.TrainingRoom.MINI_BOSS_COINS,
+		"the dummy carries the picked weapon and mini-boss drops")
+	_check(yard.sim.config.loot != null and yard.view.frame_by_frame, "drops on keep the loot rules, frame by frame shows in the view")
+	pen.drops = PenOptions.TrainingRoom.DropMode.OFF
+	yard._on_pen_changed()
+	_check(yard.sim.config.loot == null, "drops off leave nothing on the floor")
 	yard.pen_options = PenOptions.new()
 	yard.menu.pen = yard.pen_options
 	yard._on_pen_changed()
