@@ -122,6 +122,7 @@ func close() -> void:
 		return
 	_root.visible = false
 	kind = Kind.NONE
+	SoundPlayer.window_closed()
 	closed.emit()
 
 
@@ -142,6 +143,8 @@ func _ensure() -> void:
 
 
 func _show() -> void:
+	if not _root.visible:
+		SoundPlayer.window_opened()
 	_root.visible = true
 	(_action if _action.visible and not _action.disabled else _close).grab_focus()
 
