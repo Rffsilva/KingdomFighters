@@ -291,7 +291,8 @@ func _selector(parent: Control, on_step: Callable) -> Dictionary:
 	shown.flat = true
 	shown.custom_minimum_size = Vector2(0, 44)
 	shown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	shown.clip_text = true
+	# A long name ("Crypt (Goblins)   Lv 1-5") wraps to a second line instead of being cut to "L" on a phone.
+	shown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(shown)
 	var next := Button.new()
 	next.text = ">"

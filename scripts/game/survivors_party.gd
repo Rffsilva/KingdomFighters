@@ -83,6 +83,7 @@ func _ready() -> void:
 	add_child(touch)
 	# The party plays on behind the menu: an online run never pauses.
 	menu = CourtyardMenu.new(bindings, "Leave the run", false)
+	menu.over_skill_bar = true
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(_walk_out)
 	add_child(menu)

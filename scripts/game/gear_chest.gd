@@ -385,6 +385,9 @@ func _caption(parent: Control, text: String) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_color_override("font_color", STYLE.grace)
+	# A long caption (a Super's modifiers line) wraps instead of running under the scroll bar.
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parent.add_child(label)
 	return label
 
