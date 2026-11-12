@@ -1,0 +1,344 @@
+extends SkillStage
+## The faith group's shared parts (Cleric and Crusader stages, 2026-11-12): what every faith stage reads
+## (its caster's index, its live projectiles, where a ground cast lands, its variant) and the motifs they
+## draw (columns of light, wings, halos, crosses, suns, flames, chains, clouds). Every faith stage extends
+## this file; nothing else does. View only, deterministic from sim ticks, colours from the run or ArtStyle.
+
+## A column of light: its share of width at the top (it flares down), its floor oval, the core stripe's share.
+const COLUMN_TOP_SHARE := 0.55
+const COLUMN_CORE_SHARE := 0.32
+## Feathers in a wing, and how long the longest is as a share of the span.
+const WING_FEATHERS := 7
+const WING_FEATHER_SHARE := 0.5
+## Ticks a remembered spot (a pillar that struck) stays in `marks`.
+const MARK_KEEP := 600
+
+
+## Every variant table is keyed by the chain's first Skill id; a stage reads its own with `variant`.
+func variant(run: Dictionary, table: Dictionary) -> Dictionary:
+	var head: StringName = run.chain[0] if not (run.chain as Array).is_empty() else &""
+	return table.get(head, table.get(&"", {}))
+
+
+## Adds the keys every faith stage reads: the caster's index (`me`), the head action, the ground cast's
+## first guess (`spot`), and the remembered strikes (`marks`).
+func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
+	run.me = i
+	run.head = f.action
+	run.marks = {}
+	run.spot = _guess_spot(sim, f, f.action)
+	begin(run, sim, i, f)
+
+
+## A stage's own start (after the shared keys are in).
+func begin(_run: Dictionary, _sim: CombatSim, _i: int, _f: FighterState) -> void:
+	pass
+
+
+## Where a projectile of `a` (a ground cast or not) would appear now: its ground cast target, else the spot
+## its spawn distance ahead.
+func _guess_spot(sim: CombatSim, f: FighterState, a: ActionData) -> Vector2i:
+	if a == null or a.projectile == null:
+		return f.pos
+	var data := a.projectile
+	if sim.is_ground_cast(a):
+		var t := sim.ground_cast_target(f, data.spawn_distance)
+		if t != null:
+			return t.pos
+	return f.pos + Facing.VECTORS[f.facing] * data.spawn_distance * CombatSim.UNITS_PER_PX / Facing.SCALE
+
+
+## The run's live projectiles (its caster's, of an action of its chain).
+func projs(run: Dictionary) -> Array:
+	var out := []
+	var me := int(run.get("me", -1))
+	for p in v.sim.projectiles:
+		if p.owner == me and p.action != null and p.action.id in run.chain:
+			out.append(p)
+	return out
+
+
+## Keeps `run.spot` on the spot its ground cast lands on: the live projectile once it is out, the target
+## while it gathers. Returns the screen point.
+func track_spot(run: Dictionary, f: FighterState) -> Vector2:
+	var live := projs(run)
+	if not live.is_empty():
+		run.spot = (live[0] as ProjectileState).pos
+	elif f != null and not ended(run) and f.action != null and f.action.projectile != null \
+			and int(run.at) < f.action.startup:
+		run.spot = _guess_spot(v.sim, f, f.action)
+	return to_screen(run.spot)
+
+
+## Remembers each projectile of the run as it appears (`marks`: key -> {pos, born, id}) so a stage can keep
+## drawing a strike after its projectile is gone. Returns the marks.
+func note_marks(run: Dictionary) -> Dictionary:
+	var marks: Dictionary = run.marks
+	for p in projs(run):
+		var ps: ProjectileState = p
+		var born := tick() - (ps.action.projectile.lifetime - ps.ticks_left)
+		var key := "%s:%d:%d" % [ps.action.id, born, ps.angle]
+		if not marks.has(key):
+			marks[key] = {"pos": ps.pos, "born": born, "id": ps.action.id}
+	return marks
+
+
+## The action of the run's chain with this id (the head when not found).
+func part_action(run: Dictionary, id: StringName) -> ActionData:
+	var a: ActionData = run.head
+	while a != null:
+		if a.id == id:
+			return a
+		a = a.next_action
+	return run.head
+
+
+## The head action's startup (the peak of the run, in run ticks).
+func peak_tick(run: Dictionary) -> int:
+	return (run.head as ActionData).startup
+
+
+## 0..1 through the head's startup, 1 after (works through the after too).
+func gather(run: Dictionary) -> float:
+	return clampf(float(run_tick(run) + 1) / maxf(peak_tick(run), 1.0), 0.0, 1.0)
+
+
+## Ticks since the peak (negative before it).
+func since_peak(run: Dictionary) -> int:
+	return run_tick(run) - peak_tick(run)
+
+
+## Ticks the run's lasting projectile lives (0 without one).
+func zone_life(run: Dictionary) -> int:
+	var a: ActionData = run.head
+	return a.projectile.lifetime if a != null and a.projectile != null else 0
+
+
+## 1 while a lasting zone is on, fading over `fade` ticks once its time is up (a stage's own after).
+func zone_alpha(run: Dictionary, fade: int) -> float:
+	var left := peak_tick(run) + zone_life(run) - run_tick(run)
+	return clampf(float(left + fade) / maxf(fade, 1.0), 0.0, 1.0)
+
+
+## The caster's feet now (screen), or where it stood last.
+func feet_of(run: Dictionary) -> Vector2:
+	var me := int(run.get("me", -1))
+	if not ended(run) and me >= 0 and me < v.sim.fighters.size():
+		return to_screen(v.sim.fighters[me].pos)
+	return to_screen(run.pos)
+
+
+# --- Motifs ---
+
+## A column of light standing on `base`, `height` tall and `width` wide at the floor, opening at the top;
+## `u` 0..1 grows it down from the sky. An inked body in the glow, a core stripe, a floor oval.
+func column(base: Vector2, height: float, width: float, colors: Array, al: float, u := 1.0) -> void:
+	if al <= 0.01 or u <= 0.0:
+		return
+	var top := base - Vector2(0, height)
+	var bottom := top.lerp(base, clampf(u, 0.0, 1.0))
+	var tw := width * (1.0 + COLUMN_TOP_SHARE)
+	var body := PackedVector2Array([top + Vector2(-tw * 0.5, 0), top + Vector2(tw * 0.5, 0),
+		bottom + Vector2(width * 0.5, 0), bottom + Vector2(-width * 0.5, 0)])
+	inked(body, Color(colors[0], 0.55 * al), 3.0)
+	var cw := width * COLUMN_CORE_SHARE
+	v.draw_colored_polygon(PackedVector2Array([top + Vector2(-cw * 0.7, 0), top + Vector2(cw * 0.7, 0),
+		bottom + Vector2(cw * 0.5, 0), bottom + Vector2(-cw * 0.5, 0)]), Color(colors[1], 0.85 * al))
+	if u >= 1.0:
+		floor_oval(base, width * 0.75, colors, al)
+
+
+## An inked oval on the floor at `c` (a column's foot, a landing).
+func floor_oval(c: Vector2, r: float, colors: Array, al: float) -> void:
+	v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	v._facet(Vector2.ZERO, r, Color(colors[0], 0.45 * al))
+	v._facet(Vector2.ZERO, r * 0.55, Color(colors[1], 0.7 * al))
+	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(ArenaView.STYLE.ink, 0.6 * al), 3.0)
+	v.draw_set_transform(Vector2.ZERO)
+
+
+## A wing from `root` spreading to the side `side` (+1 right, -1 left), `span` px; `open` 0..1 unfurls it;
+## `lift` turns it up (radians). Feathers as inked blades in the glow with core tips.
+func wing(root: Vector2, side: float, span: float, open: float, lift: float, colors: Array, al: float,
+		feathers := WING_FEATHERS) -> void:
+	if al <= 0.01 or open <= 0.0:
+		return
+	var spread := lerpf(0.15, 1.0, clampf(open, 0.0, 1.0))
+	for k in feathers:
+		var u := float(k) / maxf(feathers - 1, 1)
+		# From up and out (the leading edge) to down and in, fanning with `open`.
+		var ang := (-1.1 + 1.5 * u) * spread - lift
+		var dir := Vector2(cos(ang) * side, sin(ang))
+		var length := span * (1.0 - 0.45 * u) * (0.6 + 0.4 * spread)
+		var tip := root + dir * length
+		var w := span * 0.09 * (1.0 - 0.3 * u)
+		var o := dir.orthogonal() * w
+		var blade := PackedVector2Array([root + o * 0.6, tip.lerp(root, 0.25) + o, tip, tip.lerp(root, 0.25) - o, root - o * 0.6])
+		inked(blade, Color(colors[0].lerp(colors[1], 0.35 * u), 0.9 * al), 2.0)
+		v.draw_line(root, tip.lerp(root, 0.15), Color(colors[1], 0.8 * al), 1.5)
+
+
+## A halo: a tilted ring `r` wide at `c` (inked band, glow, core).
+func halo(c: Vector2, r: float, colors: Array, al: float, squash := 0.35, width := 4.0) -> void:
+	if al <= 0.01:
+		return
+	v.draw_set_transform(c, 0.0, Vector2(1.0, squash))
+	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(ArenaView.STYLE.ink, 0.75 * al), width + 4.0)
+	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(colors[0], al), width)
+	v._arc(Vector2.ZERO, r, 0.0, TAU, 24, Color(colors[1], al), maxf(1.0, width * 0.35))
+	v.draw_set_transform(Vector2.ZERO)
+
+
+## An upright latin cross centred at `c`, `size` tall, arms `arm` share of it; `turn` radians.
+func cross(c: Vector2, size: float, colors: Array, al: float, turn := 0.0, squash := 1.0, arm := 0.62) -> void:
+	if al <= 0.01:
+		return
+	var w := size * 0.13
+	var bar := size * 0.3  # The crossbar's height above the centre.
+	var half := size * arm * 0.5
+	var raw := [Vector2(-w, -size * 0.5), Vector2(w, -size * 0.5), Vector2(w, -bar - w), Vector2(half, -bar - w),
+		Vector2(half, -bar + w), Vector2(w, -bar + w), Vector2(w, size * 0.5), Vector2(-w, size * 0.5),
+		Vector2(-w, -bar + w), Vector2(-half, -bar + w), Vector2(-half, -bar - w), Vector2(-w, -bar - w)]
+	var pts := PackedVector2Array()
+	for p in raw:
+		var q: Vector2 = (p as Vector2).rotated(turn)
+		pts.append(c + Vector2(q.x, q.y * squash))
+	inked(pts, Color(colors[0], al), 3.0)
+	var core := Color(colors[1], al)
+	var a := c + Vector2(Vector2(0, -size * 0.42).rotated(turn).x, Vector2(0, -size * 0.42).rotated(turn).y * squash)
+	var b := c + Vector2(Vector2(0, size * 0.42).rotated(turn).x, Vector2(0, size * 0.42).rotated(turn).y * squash)
+	v.draw_line(a, b, core, maxf(1.5, w * 0.6))
+
+
+## A sun: a disc of radius `r` with `rays` inked triangular rays out to `r * reach`, turned by `turn`.
+func sun(c: Vector2, r: float, rays: int, reach: float, colors: Array, al: float, turn := 0.0) -> void:
+	if al <= 0.01 or r <= 0.5:
+		return
+	for k in rays:
+		var ang := turn + TAU * k / rays
+		var d := Vector2.from_angle(ang)
+		var o := d.orthogonal() * r * 0.22
+		var long := reach if k % 2 == 0 else lerpf(1.0, reach, 0.6)
+		inked(PackedVector2Array([c + d * r * 0.9 + o, c + d * r * long, c + d * r * 0.9 - o]), Color(colors[0], al), 2.0)
+	v._facet(c, r, Color(colors[0], al))
+	v._arc(c, r, 0.0, TAU, 24, Color(ArenaView.STYLE.ink, 0.7 * al), 3.0)
+	v._facet(c, r * 0.62, Color(colors[1], al))
+
+
+## A tongue of fire at `base` (the view's own flame), `h` tall.
+func flame(base: Vector2, h: float, colors: Array, al: float, seed: int) -> void:
+	if al > 0.01 and h > 1.0:
+		v._draw_flame(base, h, colors, al, seed)
+
+
+## A chain of `links` inked oval links from a to b.
+func chain(a: Vector2, b: Vector2, colors: Array, al: float, links: int, size := 9.0) -> void:
+	if al <= 0.01 or links <= 0:
+		return
+	var along := (b - a)
+	var ang := along.angle()
+	for k in links:
+		var c := a.lerp(b, (k + 0.5) / links)
+		var turned := k % 2 == 1
+		v.draw_set_transform(c, ang, Vector2(1.0, 0.35 if turned else 0.6))
+		v._arc(Vector2.ZERO, size, 0.0, TAU, 12, Color(ArenaView.STYLE.ink, 0.8 * al), 5.0)
+		v._arc(Vector2.ZERO, size, 0.0, TAU, 12, Color(colors[0] if not turned else colors[1], al), 2.5)
+		v.draw_set_transform(Vector2.ZERO)
+
+
+## A ring of cloud puffs `r` wide at `c` in the sky (an opening heaven); `open` 0..1 parts it.
+func cloud_ring(c: Vector2, r: float, open: float, colors: Array, al: float, puffs := 12) -> void:
+	if al <= 0.01:
+		return
+	var ink := ArenaView.STYLE.ink
+	var dark := ArenaView.STYLE.stone_light.lerp(colors[0], 0.25)
+	for k in puffs:
+		var ang := TAU * k / puffs
+		var p := c + Vector2(cos(ang), sin(ang) * 0.32) * r * (0.6 + 0.4 * open)
+		var pr := r * 0.2 * (0.8 + 0.4 * noise(k, 61))
+		v._facet(p, pr + 3.0, Color(ink, 0.7 * al))
+		v._facet(p, pr, Color(dark, 0.95 * al))
+		v._facet(p + Vector2(0, -pr * 0.3), pr * 0.55, Color(colors[0].lerp(colors[1], 0.5), 0.7 * al))
+
+
+## A floor polygon: `pts` are flat offsets from `c`, squashed by the camera.
+func floor_poly(c: Vector2, pts: PackedVector2Array, fill: Color, width := 3.0) -> void:
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(ground(c, p))
+	inked(out, fill, width)
+
+
+## Light motes rising over a floor disc (decorative: counted).
+func motes(c: Vector2, r: float, n: int, rise: float, colors: Array, al: float, seed: int) -> void:
+	for k in count(n):
+		var life := fmod(tick() * 0.02 + noise(k, seed), 1.0)
+		var ang := TAU * noise(k, seed + 7)
+		var p := ground(c, Vector2.from_angle(ang) * r * sqrt(noise(k, seed + 9))) - Vector2(0, life * rise)
+		v._facet(p, 3.0, Color(colors[1], al * (1.0 - life)))
+
+
+## A floor ring (inked) at `c` with radius `r` and band `width`.
+func floor_ring(c: Vector2, r: float, colors: Array, al: float, width := 4.0) -> void:
+	floor_arc(c, r, 0.0, TAU, Color(colors[0], al), width)
+	floor_arc(c, r, 0.0, TAU, Color(colors[1], 0.7 * al), maxf(1.0, width * 0.35), 0.0)
+
+
+## A squashed contact shadow (or light pool) on the floor at `foot`, `r` wide.
+func shadow(foot: Vector2, r: float, al: float, tint := Color(0, 0, 0, 0)) -> void:
+	if al <= 0.01 or r <= 0.5:
+		return
+	v.draw_set_transform(foot, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	v._facet(Vector2.ZERO, r, Color(ArenaView.STYLE.ink, 0.45 * al))
+	if tint.a > 0.0:
+		v._arc(Vector2.ZERO, r, 0.0, TAU, 16, Color(tint, tint.a * al), 2.0)
+	v.draw_set_transform(Vector2.ZERO)
+
+
+# --- Layers (perspective, 2026-11-12): every faith stage draws in three spaces ---
+# floor_layer: marks squashed on the floor, under every fighter.
+# stand_layer: upright things with a foot on the floor; `front` true for those whose foot is nearer the camera
+#   than the caster's (`is_front`), drawn over its body; the rest under it.
+# sky_layer: things in the air (each with a shadow or light pool under it, drawn by the floor layer).
+# The hooks below route them while the Skill runs and through its after (after its end the floor and the back
+# standing pieces go under every fighter, the front ones over; with Reduced effects the after floor is not
+# called, so they go in the air pass instead and only the shapes stay).
+
+func floor_layer(_run: Dictionary, _al: float) -> void:
+	pass
+
+
+func stand_layer(_run: Dictionary, _al: float, _front: bool) -> void:
+	pass
+
+
+func sky_layer(_run: Dictionary, _al: float) -> void:
+	pass
+
+
+## Whether a standing piece with its foot at `foot` (screen) is in front of the caster.
+func is_front(run: Dictionary, foot: Vector2) -> bool:
+	return foot.y >= feet_of(run).y
+
+
+func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+	floor_layer(run, al)
+	stand_layer(run, al, false)
+
+
+func draw_over(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+	stand_layer(run, al, true)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	floor_layer(run, al)
+	stand_layer(run, al, false)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	if ended(run):
+		if reduced():
+			floor_layer(run, al)
+			stand_layer(run, al, false)
+		stand_layer(run, al, true)
+	sky_layer(run, al)
