@@ -49,7 +49,7 @@ func _ready() -> void:
 	_page.custom_minimum_size = Vector2(680, 440)
 	column.add_child(_page)
 	_back = Button.new()
-	_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+	_back.text = UiTheme.back_text()
 	_back.pressed.connect(close)
 	column.add_child(_back)
 	_root.visible = false

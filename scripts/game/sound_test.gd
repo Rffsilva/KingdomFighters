@@ -12,10 +12,15 @@ var _list: ItemList
 var _entries: Array[Dictionary] = []
 var _back: Button
 var _hint: Label
+## Off when the screen that holds the gallery already shows its hints footer.
+var own_hints := true
 
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Seen on its own (a tool, a test) the gallery still wears the game's theme.
+	if theme == null:
+		theme = UiTheme.build(STYLE)
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -43,15 +48,43 @@ func _ready() -> void:
 	_list = ItemList.new()
 	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_list.add_theme_font_size_override("font_size", 16)
+	_style_list(_list)
 	_list.item_selected.connect(_on_selected)
 	_list.item_activated.connect(_on_activated)
 	column.add_child(_list)
 	_back = Button.new()
 	_back.custom_minimum_size = Vector2(0, 44)
-	_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+	_back.text = UiTheme.back_text()
 	_back.pressed.connect(_close)
 	column.add_child(_back)
 	_fill()
+	if own_hints:
+		MenuHints.attach(self, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
+
+
+## The list in the game's own colors: dark panel, gold selection, no engine grey.
+func _style_list(list: ItemList) -> void:
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = STYLE.void_color.lightened(0.04)
+	panel.border_color = STYLE.grace.darkened(0.45)
+	panel.set_border_width_all(2)
+	panel.set_content_margin_all(6)
+	var picked := StyleBoxFlat.new()
+	picked.bg_color = STYLE.grace.darkened(0.6)
+	picked.border_color = STYLE.grace
+	picked.set_border_width_all(2)
+	list.add_theme_stylebox_override("panel", panel)
+	var ring := StyleBoxFlat.new()
+	ring.draw_center = false
+	ring.border_color = STYLE.grace
+	ring.set_border_width_all(2)
+	list.add_theme_stylebox_override("focus", ring)
+	list.add_theme_stylebox_override("selected", picked)
+	list.add_theme_stylebox_override("selected_focus", picked)
+	list.add_theme_color_override("font_color", STYLE.bone.darkened(0.2))
+	list.add_theme_color_override("font_selected_color", STYLE.grace_pale)
+	list.add_theme_color_override("font_hovered_color", STYLE.grace_pale)
+	list.add_theme_color_override("guide_color", STYLE.void_color.lightened(0.15))
 
 
 func open() -> void:

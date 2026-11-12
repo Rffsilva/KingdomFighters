@@ -114,6 +114,24 @@ static func keyed(word: String, hint: String) -> String:
 	return word if small_screen() else "%s  (%s)" % [word, hint]
 
 
+## The one way out of a menu (round 7, rule in the controller-menus skill).
+## "Back" inside a flow of pages (main menu pages, creator steps, account
+## pages): the pad button B and Esc. "Close" on a window opened over the game
+## (NPC windows, the Armory): Esc and the Menu button, or the `hint` of the
+## button that really leaves it. A pause menu keeps "Resume". On a phone the
+## brackets go, there is no Esc.
+const LEAVE_BACK := "Back"
+const LEAVE_CLOSE := "Close"
+
+
+static func back_text(hint := "") -> String:
+	return keyed(LEAVE_BACK, hint if hint != "" else "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+
+
+static func close_text(hint := "") -> String:
+	return keyed(LEAVE_CLOSE, hint if hint != "" else "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
+
+
 ## Extra button padding on a small screen, so a button is about TOUCH_TARGET
 ## real pixels tall (capped, the menus have to fit). 0 on a desktop.
 static func touch_pad_boost() -> int:

@@ -181,7 +181,7 @@ func _build_panel() -> void:
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(heading)
 	var close := Button.new()
-	close.text = UiTheme.keyed("Close", "Tab / B")
+	close.text = UiTheme.close_text("Tab / B")
 	close.pressed.connect(close_stats)
 	top.add_child(close)
 	var scroll := ScrollContainer.new()

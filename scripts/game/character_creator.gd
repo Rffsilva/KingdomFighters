@@ -437,7 +437,7 @@ func _show_step(s: int, animate: bool) -> void:
 	for k in _tabs.size():
 		_tabs[k].text = "%d  %s" % [k + 1, STEP_NAMES[steps[k]]]
 		_tabs[k].set_pressed_no_signal(k == i)
-	_back_button.text = UiTheme.keyed("Cancel" if i == 0 else "Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+	_back_button.text = UiTheme.keyed("Cancel", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)) if i == 0 else UiTheme.back_text()
 	var last := i == steps.size() - 1
 	_next_button.text = ("Save" if _editing else "Create") if last else "Next"
 	match step:

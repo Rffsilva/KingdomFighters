@@ -14,7 +14,7 @@ signal resume(save: int)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
-const PANEL_SIZE := Vector2(760, 560)
+const PANEL_SIZE := Vector2(760, 0)
 
 var sheet: CharacterSheet
 var _header: MenuHeader
@@ -75,7 +75,7 @@ func _ready() -> void:
 	_start.pressed.connect(_on_start)
 	buttons.add_child(_start)
 	var back := Button.new()
-	back.text = UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
+	back.text = UiTheme.close_text()
 	back.custom_minimum_size = Vector2(260, 48)
 	back.pressed.connect(close)
 	buttons.add_child(back)

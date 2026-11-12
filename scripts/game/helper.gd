@@ -173,7 +173,7 @@ func _build() -> void:
 	_levels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_levels)
 	var leave := Button.new()
-	leave.text = "Close"
+	leave.text = UiTheme.close_text()
 	leave.custom_minimum_size = Vector2(0, 44)
 	leave.add_theme_font_size_override("font_size", 19)
 	leave.pressed.connect(close)

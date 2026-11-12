@@ -303,14 +303,14 @@ func _build_menu() -> void:
 	_menu_info_page = CharacterPage.new()
 	_menu_info_page.custom_minimum_size = Vector2(640, 380)
 	_menu_info.add_child(_menu_info_page)
-	_menu_button(_menu_info, "Back", func(): _show_menu_page(null))
+	_menu_button(_menu_info, UiTheme.back_text(), func(): _show_menu_page(null))
 	_menu_settings = VBoxContainer.new()
 	_menu_settings.add_theme_constant_override("separation", 12)
 	column.add_child(_menu_settings)
 	_settings = SettingsPage.new(_saved_bindings)
 	_settings.custom_minimum_size = Vector2(700, 460)
 	_menu_settings.add_child(_settings)
-	_menu_button(_menu_settings, "Back", func(): _show_menu_page(null))
+	_menu_button(_menu_settings, UiTheme.back_text(), func(): _show_menu_page(null))
 	_show_menu_page(null)
 	_menu.visible = false
 

@@ -54,6 +54,7 @@ func _ready() -> void:
 	_content = VBoxContainer.new()
 	_content.add_theme_constant_override("separation", 14)
 	center.add_child(_content)
+	MenuHints.attach(root, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
 	Input.joy_connection_changed.connect(func(_pad, _connected): _update_controllers())
 	_update_controllers()
 
@@ -231,7 +232,7 @@ func _build_sides() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
-	buttons.add_child(_button("Back", func(): cancelled.emit()))
+	buttons.add_child(_button(UiTheme.back_text(), func(): cancelled.emit()))
 	buttons.add_child(_button("Continue", show_characters))
 	_content.add_child(buttons)
 
@@ -248,7 +249,7 @@ func _build_characters() -> void:
 		[Gamepads.button_name(JOY_BUTTON_A), Gamepads.button_name(JOY_BUTTON_B)], 15))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_child(_button("Back", func():
+	buttons.add_child(_button(UiTheme.back_text(), func():
 		if setup.back(setup.main_controller):
 			show_sides()
 		else:

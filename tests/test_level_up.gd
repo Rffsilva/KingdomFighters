@@ -77,11 +77,11 @@ func _test_screen() -> void:
 	_check("Level stats: 18 points   (6 per level)" in texts, "Level stats shows 18 points and the rate (%s)" % str(texts))
 	_check(not texts.any(func(t): return t.begins_with("Level specials") or t.begins_with("Level supers") or t == "Skill trees"),
 		"levels give stats only: no Skill picks or trees at the Trainer")
-	_check("Reset points" in texts and texts.any(func(t): return t.begins_with("Leave")), "Reset points and Leave are there")
+	_check("Reset points" in texts and texts.any(func(t): return t.begins_with("Close")), "Reset points and Close are there")
 	var disabled: Array = screen._body.find_children("*", "Button", true, false).filter(func(b: Button): return b.disabled).map(func(b: Button): return b.text)
 	_check(disabled.size() == 0, "the buttons with nothing owed are disabled (%s)" % str(disabled))
 	var leave: Button = screen._footer.find_children("*", "Button", true, false)[0]
-	_check(leave.text.begins_with("Leave"), "Leave sits in the footer, outside the scrolling page")
+	_check(leave.text.begins_with("Close"), "Close sits in the footer, outside the scrolling page")
 	screen._start_stats(0)
 	_check(screen._page == Screen.Page.STATS and screen._draft.level == 4, "Level stats opens the stat page at the earned level")
 	_check(screen._points_left() == 18, "all 18 earned points are to spend")

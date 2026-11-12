@@ -43,6 +43,13 @@ def m_kingdom():
     return wall + tower + top + door
 
 
+def m_continue():
+    """Pick up where you left off: a play arrow in a ring (Play is the castle)."""
+    m = ring_(17, 3.2, BONE, n=16)
+    m += poly([(-6, -10), (11, 0), (-6, 10)], GOLD, 4.4, 0.25)
+    return m
+
+
 def m_online():
     m = disc(17, "#5c6f8c", n=16) + ring_(17, 3.4, BONE, n=14)
     m += ring_(16.5, 2.4, GOLD, n=12).scale(0.45, 1.0, 1.0).move(0, 3, 0)
