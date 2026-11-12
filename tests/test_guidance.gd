@@ -197,7 +197,17 @@ func _test_help_topics() -> void:
 	_check(Tips.TEXTS.has(&"siege_orders") and Tips.TEXTS[&"siege_orders"].contains("Order"), "a tip tells how to give orders")
 	var tour := load("res://data/tutorial/kingdom_tour.tres") as KingdomTour
 	_check(tour.stops.any(func(st): return st.id == &"marshal" and st.spot == &"marshal"), "the Kingdom tour has a card at the Marshal")
-	for id in [&"attributes", &"skills", &"gear_levels", &"kingdom", &"dungeons", &"battles"]:
+	var castle := Glossary.topic(&"castle", CONFIG, Color.WHITE)
+	var castle_cfg := load("res://data/kingdom/castle_config.tres") as CastleConfig
+	_check(castle.contains("throne") and castle.contains("Sworn fighters") and castle.contains("%d of each at level 1" % castle_cfg.storage_at(1)), "the Castle part names the stations and reads its numbers from CastleConfig")
+	_check(castle.contains("Elite %d food" % castle_cfg.food_of(&"elite")), "...and the hiring food")
+	_check(Tips.TEXTS.has(&"throne_door") and Tips.TEXTS[&"throne_door"].contains("throne room"), "a tip tells the throne room's door is open")
+	_check(tour.stops.any(func(st): return st.id == &"throne" and st.spot == &"throne"), "the Kingdom tour has a card at the throne room")
+	for page in [&"castle_table", &"roll_menu", &"throne_menu"]:
+		var menu = load("res://scripts/game/%s.gd" % page).new()
+		_check(menu.help_topic_name() == &"castle" and Glossary.TOPICS.has(&"castle"), "%s's ? opens the Castle part" % page)
+		menu.free()
+	for id in [&"attributes", &"skills", &"gear_levels", &"kingdom", &"dungeons", &"battles", &"castle"]:
 		_check(Glossary.TOPICS.has(id), "the %s part exists for the menus' ? buttons" % id)
 	for page in Screen.HELP_TOPICS:
 		_check(Glossary.TOPICS.has(Screen.HELP_TOPICS[page]), "the Characters screen's page %s opens a real part" % page)

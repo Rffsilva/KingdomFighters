@@ -107,6 +107,14 @@ title = "The Marshal"
 intro = "The Marshal keeps the Kingdom's army and the map of the field outside your gate. He hires soldiers with the Kingdom's treasury gold, and sends you to defend the castle against a siege: you lead three lanes of soldiers and give orders, Push, Hold or Fall back, while the gate must hold. A win pays spoils and opens a harder siege; a loss costs the fallen and a repair bill. He opens at level 10, and nothing here is needed to reach level 30. Press {use} to talk to him."
 instruction = "Walk to the map table on the training yard, east of the well square."
 
+[sub_resource type="Resource" id="stop_18"]
+script = ExtResource("2_stop")
+id = &"throne"
+spot = &"throne"
+title = "The throne room"
+intro = "Through the keep's door is the throne room, open from level 10. Three stations: the throne shows the Kingdom's level, Renown, treasury and ledger; the castle table is a model of the castle where timber, stone and gold build the Farm, the Lumber camp, the Quarry, the Storehouse, the Barracks, the walls and the Watchtower; the roll of fighters is where you swear in the fighters who lead the side lanes in a siege. Goods grow while you are away and chests bring more home. Press {use} at a station to open it."
+instruction = "Walk up the keep's steps to the throne room's door."
+
 [sub_resource type="Resource" id="stop_7"]
 script = ExtResource("2_stop")
 id = &"herald"
@@ -141,4 +149,4 @@ instruction = "Walk through the Dungeon gate in the keep's wall (right, green li
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_15"), SubResource("stop_16"), SubResource("stop_17"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_15"), SubResource("stop_16"), SubResource("stop_17"), SubResource("stop_18"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
