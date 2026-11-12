@@ -105,7 +105,10 @@ const REAP_EXTRA := 14
 # --- Quarry (Hunt's End) ---
 ## The prey is locked within this many px; the reticle's size, how much wider it starts, ticks to lock.
 const QUARRY_LOCK_PX := 360
-const RETICLE := 44.0
+const RETICLE := 60.0
+## The killing ground round the prey through the volley and the finisher: radius and chevrons.
+const GROUND_RING := 110.0
+const GROUND_CHEVRONS := 10
 const RETICLE_WIDE := 1.3
 const LOCK_TICKS := 9
 ## Knives in the ring (two a rehit at most), how far they fly in from and stick at, their length.
@@ -121,16 +124,16 @@ const THROW_TICKS := 16
 
 # --- New moon (Nightfall Execution) ---
 ## The moon behind the caster: radius, how high over the head, how far behind.
-const MOON_RADIUS := 60.0
+const MOON_RADIUS := 72.0
 const MOON_LIFT := 70.0
 const MOON_BACK := 34.0
 ## How much of the body still shows while it has vanished; ticks it takes to come back after the cut.
 const VANISH_ALPHA := 0.22
 const REAPPEAR_TICKS := 8
 ## The ribbon of night along the dash: its width at the caster's end.
-const RIBBON_WIDTH := 30.0
+const RIBBON_WIDTH := 40.0
 ## The execution cut: radius, ticks it snaps in, holds, and splits apart over; how far the halves drift.
-const CUT_RADIUS := 104.0
+const CUT_RADIUS := 128.0
 const CUT_SNAP := 3
 const CUT_HOLD := 8
 const CUT_SPLIT := 24
@@ -889,6 +892,20 @@ func _quarry_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var at := int(run.at)
 	var colors: Array = run.colors
 	if _part(run) != &"dash":
+		# The killing ground: a ring round the prey, chevrons pointing in, closing while the knives land.
+		var prey := _prey_feet(run)
+		var close := clampf(float(_run_tick(run)) / 50.0, 0.0, 1.0)
+		var r := GROUND_RING * (1.2 - 0.3 * close)
+		_wash(prey, r, Color(colors[0], 0.16 * al))
+		v._draw_ring(prey, r, colors, al, 4.0)
+		for k in GROUND_CHEVRONS:
+			var ang := TAU * k / GROUND_CHEVRONS - v.sim.tick * 0.03
+			var dir := Vector2.from_angle(ang)
+			var o := dir.orthogonal()
+			var tip: Vector2 = v._ground(prey, dir * r * 0.8)
+			var chev := PackedVector2Array([v._ground(prey, dir * r * 1.0 + o * 12.0), tip, v._ground(prey, dir * r * 1.0 - o * 12.0)])
+			v.draw_polyline(chev, Color(ArenaView.STYLE.ink, 0.7 * al), 7.0)
+			v.draw_polyline(chev, Color(colors[0], al), 3.5)
 		return
 	# The hunter flies as an arrow: a shaft from where it set off, fletching at the start.
 	var origin := v.to_screen(run.origin)
