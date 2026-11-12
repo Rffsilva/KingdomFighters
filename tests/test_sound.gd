@@ -36,6 +36,7 @@ func _init() -> void:
 		test_buses_come_from_the_layout,
 		test_music_starts_without_a_press_off_the_web,
 		test_volumes_start_quiet,
+		test_long_audio_streams,
 		test_scenes_play_only_bank_sounds,
 		test_races_have_voices,
 		test_director_plays_a_fight_once,
@@ -349,6 +350,24 @@ func test_music_tracks_exist() -> void:
 ## On desktop the title music starts by itself; only a browser waits for a press.
 func test_music_starts_without_a_press_off_the_web() -> void:
 	_check(SoundPlayer._needs_no_unlock() == not OS.has_feature("web"), "only the web build locks sound")
+
+
+## Long audio must be stream playback: on the web the default is sample playback,
+## which decodes the whole file into memory and phones kill the tab. Sound
+## effects stay samples (instant, no latency).
+func test_long_audio_streams() -> void:
+	# Built the way _ready builds them (the tree is busy while the test runs).
+	var player := SoundPlayer.new()
+	var long_audio := {
+		"music": player._music_player(), "bed": player._bed_player(), "tune": player._tune_player(),
+	}
+	for key in long_audio:
+		var p: AudioStreamPlayer = long_audio[key]
+		_check(p != null and p.playback_type == AudioServer.PLAYBACK_TYPE_STREAM, "%s plays as a stream" % key)
+	var sfx := AudioStreamPlayer.new()
+	_check(sfx.playback_type != AudioServer.PLAYBACK_TYPE_STREAM, "a sound effect player is not a stream")
+	sfx.free()
+	player.free()
 
 
 ## Ricardo, 2026-11-07: the menu music gave players a jump scare, and even 5%
