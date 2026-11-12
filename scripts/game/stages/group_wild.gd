@@ -11,6 +11,9 @@ const STAGES := {
 	&"wild_roar": preload("res://scripts/game/stages/wild_roar_stage.gd"),
 	&"wild_ascent": preload("res://scripts/game/stages/wild_ascent_stage.gd"),
 	&"wild_grab": preload("res://scripts/game/stages/wild_grab_stage.gd"),
+	&"wild_aura": preload("res://scripts/game/stages/wild_aura_stage.gd"),
+	&"wild_rush": preload("res://scripts/game/stages/wild_rush_stage.gd"),
+	&"wild_thunder": preload("res://scripts/game/stages/wild_thunder_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -29,6 +32,11 @@ const SKILLS := {
 	&"spinning_bird_kick": &"wild_ascent",
 	&"raging_demon": &"wild_grab", &"raging_demon_flurry": &"wild_grab", &"raging_demon_finisher": &"wild_grab",
 	&"giant_swing": &"wild_grab", &"giant_swing_spin": &"wild_grab", &"one_inch_finale": &"wild_grab",
+	&"iron_body": &"wild_aura", &"inner_awakening": &"wild_aura", &"thousand_palms": &"wild_aura",
+	&"samsara": &"wild_aura",
+	&"nirvana_rush": &"wild_rush", &"reapers_tempest": &"wild_rush", &"harvest_of_souls": &"wild_rush",
+	&"grave_charge_skill": &"wild_rush", &"meteor_drop_kick": &"wild_rush",
+	&"thunder_god": &"wild_thunder", &"thunder_mantra": &"wild_thunder",
 }
 
 ## The head of a chain -> its variant, read by the wild stages (wild_parts.gd `variant`): `mode` picks the
@@ -53,4 +61,15 @@ const VARIANTS := {
 	&"raging_demon": {"mode": &"demon"},
 	&"giant_swing": {"mode": &"swing"},
 	&"one_inch_finale": {"mode": &"finale"},
+	&"iron_body": {"mode": &"bell"},
+	&"inner_awakening": {"mode": &"eye"},
+	&"thousand_palms": {"mode": &"arms"},
+	&"samsara": {"mode": &"wheel"},
+	&"nirvana_rush": {"mode": &"lotus"},
+	&"reapers_tempest": {"mode": &"reaper"},
+	&"harvest_of_souls": {"mode": &"souls"},
+	&"grave_charge_skill": {"mode": &"knight"},
+	&"meteor_drop_kick": {"mode": &"meteor"},
+	&"thunder_god": {"mode": &"god"},
+	&"thunder_mantra": {"mode": &"mantra"},
 }
