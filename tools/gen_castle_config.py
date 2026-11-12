@@ -17,13 +17,14 @@ NAMES = {"keep": "Keep", "farm": "Farm", "lumber_camp": "Lumber camp", "quarry":
          "barracks": "Barracks", "walls": "Walls and gate", "watchtower": "Watchtower"}
 
 # --- Knobs (Proposed) ---
-COST_GROWTH = 1.6            # a level costs this much times the level before
+COST_GROWTH = 1.85            # a level costs this much times the level before
+GOLD_GROWTH = 1.6            # gold grows slower than timber and stone: the treasury also pays the army
 BASE_TIMBER, BASE_STONE = 60, 40   # level 1 of a producer
 # building -> (price multiplier in percent, gold at level 1); the Keep is the dearest
 PRICE = {"keep": (200, 500), "farm": (100, 0), "lumber_camp": (100, 0), "quarry": (100, 0), "storehouse": (80, 0),
          "barracks": (120, 300), "walls": (120, 300), "watchtower": (100, 300)}
-PRODUCTION_L1 = 20           # an hour at level 1
-PRODUCTION_GROWTH = 1.25     # about 25% a level
+PRODUCTION_L1 = 10           # an hour at level 1
+PRODUCTION_GROWTH = 1.32     # about 25% a level
 PRODUCES = {"food": "farm", "timber": "lumber_camp", "stone": "quarry"}
 STORAGE_HOURS = 24           # a storehouse level holds about this many hours of the same level's production...
 STORAGE_FLOOR = 600          # ...never less than this (level 0: a new Kingdom must afford its first buildings)
@@ -34,16 +35,16 @@ BARRACKS_LEVELS_PER_SOLDIER_LEVEL = 2
 BARRACKS_GOLD_PERCENT_PER_LEVEL = 3
 WATCHTOWER_ARCHERS = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6]
 FOOD_TO_HIRE = {"grunt": 5, "archer": 8, "champion": 20, "elite": 60}
-STARTING_GOODS = {"food": 100, "timber": 150, "stone": 100}
-CART_PER_LEVEL = {"food": 3, "timber": 4, "stone": 3}   # per monster level at depth 100%
+STARTING_GOODS = {"food": 100, "timber": 400, "stone": 300}
+CART_PER_LEVEL = {"food": 6, "timber": 8, "stone": 6}   # per monster level at depth 100%
 CART_DEPTH_PERCENT = [0, 50, 100, 160, 250]                # chest depth 1 (a Survivor run) to 4 (a god)
 CART_CAP = {"food": 2000, "timber": 2000, "stone": 2000}   # one report, a server clamps to it
 SWORN_LIMIT = 2
 SWORN_MIN_LEVEL = 10
 
 
-def cost_curve(base):
-    return [int(round(base * COST_GROWTH ** i)) for i in range(LEVELS)]
+def cost_curve(base, growth=None):
+    return [int(round(base * (growth or COST_GROWTH) ** i)) for i in range(LEVELS)]
 
 
 def build():
@@ -52,7 +53,7 @@ def build():
         pct, gold = PRICE[b]
         costs[b] = {"timber": [v * pct // 100 for v in cost_curve(BASE_TIMBER)],
                     "stone": [v * pct // 100 for v in cost_curve(BASE_STONE)],
-                    "gold": cost_curve(gold) if gold else [0] * LEVELS}
+                    "gold": cost_curve(gold, GOLD_GROWTH) if gold else [0] * LEVELS}
     prod = [0] + [int(round(PRODUCTION_L1 * PRODUCTION_GROWTH ** i)) for i in range(LEVELS)]
     storage = [STORAGE_FLOOR]
     for lvl in range(1, LEVELS + 1):
