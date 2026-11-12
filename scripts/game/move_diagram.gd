@@ -346,7 +346,10 @@ func _dashes(from: Vector2, to: Vector2, color: Color, width: float) -> void:
 ## A small ink pill with a padlock word at the bottom ("Rank 2").
 func _chip(box: Rect2, s: float) -> void:
 	var font := get_theme_default_font()
+	# On a phone no larger than the tile allows, but as near touch size as fits.
 	var px := int(maxf(13.0, s * 0.18))
+	if UiTheme.small_screen():
+		px = int(minf(maxf(px, UiTheme.touch_min_text() * 0.8), s * 0.22))
 	var lock := px * 0.8
 	var w := font.get_string_size(chip, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x + s * 0.14 + lock
 	var h := px + s * 0.05

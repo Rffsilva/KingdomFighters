@@ -10,20 +10,45 @@ here still works.
 
   python3 tools/gen_move_poses.py war_hammer greatmaul   (families; none = all)
 
-Needs a display: runs tools/art_shots.gd under xvfb-run, one move a call.
+Needs a display: runs tools/art_shots.gd under xvfb-run, one move a call, in the
+family's archetype preset (its armor), then lifts the figure's light and cuts
+the file to a palette (Pillow).
 Then `godot --headless --path . --import` and commit art/icons/moves/.
 """
 import os
 import re
 import subprocess
 import sys
-import tempfile
+
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "art", "icons", "moves")
 # The cell art_shots draws at zoom 1, cropped to the fighter and its hit area.
 ZOOM = "1.0"
 CROP = "60,15,190,200"
+# The figure is lifted so it reads on the dark menu panel (gamma under 1
+# lightens the shadows more than the lights), then the file is cut to a
+# palette to keep the 120 poses near 2 MB.
+LIFT_GAMMA = 0.62
+LIFT_GAIN = 1.12
+COLORS = 96
+
+
+def archetype_of(family):
+    """The archetype whose ready-made preset carries the family (its armor dresses the pose)."""
+    for f in sorted(os.listdir(os.path.join(ROOT, "data", "presets"))):
+        if f.endswith("_" + family + ".tres"):
+            return f.split("_", 1)[0]
+    return "barbarian"
+
+
+def lift(path):
+    img = Image.open(path).convert("RGBA")
+    r, g, b, a = img.split()
+    table = [min(255, int(255 * ((v / 255.0) ** LIFT_GAMMA) * LIFT_GAIN)) for v in range(256)]
+    img = Image.merge("RGBA", (r.point(table), g.point(table), b.point(table), a))
+    img.quantize(COLORS, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
 
 
 def moves_of(family):
@@ -46,13 +71,15 @@ def moves_of(family):
 
 def render(family, weapon):
     os.makedirs(OUT, exist_ok=True)
+    preset = archetype_of(family)
     for action_id, button, at in moves_of(family):
         dest = os.path.join(OUT, action_id + ".png")
         cmd = ["xvfb-run", "-a", "godot", "--path", ROOT, "--rendering-driver", "opengl3",
-               "--script", "res://tools/art_shots.gd", "--", "moves", "weapon=" + weapon,
+               "--script", "res://tools/art_shots.gd", "--", "moves", "preset=" + preset, "weapon=" + weapon,
                "moves=" + button, "frames=1", "ticks=%d" % at, "hitboxes=1", "clear=1",
                "facing=0", "cellw=280", "zoom=" + ZOOM, "crop=" + CROP, "out=" + dest]
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=300)
+        lift(dest)
         print("wrote", os.path.relpath(dest, ROOT))
 
 

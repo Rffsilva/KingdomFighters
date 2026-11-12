@@ -3,8 +3,8 @@ extends SceneTree
 ## round 7, 2026-11-12): every move of every family has a job, a picture and a
 ## plain sentence; the window shows six tiles, the equipped ones checked, the
 ## locked ones focusable with their rank; picking a locked move changes nothing,
-## picking an open one equips it and keeps the focus on it; a family with
-## rendered poses finds them, one without falls back to its diagram.
+## picking an open one equips it and keeps the focus on it; every family's
+## moves have a rendered pose and a diagram.
 ## Run with: godot --headless --path . --script res://tests/test_weapon_master_window.gd
 
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
@@ -71,6 +71,9 @@ func test_every_move_has_a_job_and_a_sentence() -> void:
 			_check(n == 3, "%s has three of %s" % [ms.family, kind])
 			for i in n:
 				var job := MoveDiagram.job_of(ms, kind, i)
+				var purposes: PackedStringArray = ms.ender_purposes if kind == &"ender" else ms.unique_purposes
+				var lead := StringName(purposes[i].get_slice(":", 0).strip_edges()) if ":" in purposes[i] else &""
+				_check(lead in MoveDiagram.JOBS, "%s %s %d's purpose opens on its job word (tools/gen_weapon_moves.py)" % [ms.family, kind, i])
 				_check(job in MoveDiagram.JOBS, "%s %s %d has a known job (%s)" % [ms.family, kind, i, job])
 				_check(MoveDiagram.sentence_of(ms, kind, i).length() > 5, "%s %s %d has a sentence" % [ms.family, kind, i])
 
@@ -142,12 +145,14 @@ func test_pick_equips_and_keeps_focus() -> void:
 	await process_frame
 
 
+## Every move of every family has its rendered pose (python3 tools/gen_move_poses.py <family>)
+## and its diagram; without the pose the window would fall back to the diagram alone.
 func test_poses_found_or_fallback() -> void:
 	_count += 1
-	for family in ["war_hammer", "greatmaul"]:
-		var ms := WeaponMastery.set_by_family(StringName(family))
+	for ms in _sets():
 		for a in ms.enders + ms.uniques:
-			_check(WeaponMaster.pose_texture(a) != null, "%s has a rendered pose" % a.id)
+			_check(WeaponMaster.pose_texture(a) != null, "%s (%s) has a rendered pose: run tools/gen_move_poses.py %s" % [a.id, ms.family, ms.family])
+			_check(MoveDiagram.extent_of(a)[1] > MoveDiagram.BODY, "%s has a diagram" % a.id)
 	_check(WeaponMaster.pose_texture(null) == null, "no move, no pose")
 
 

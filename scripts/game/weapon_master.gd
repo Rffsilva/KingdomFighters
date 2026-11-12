@@ -121,6 +121,7 @@ const POSE_DIR := "res://art/icons/moves/"
 
 ## The focused move, shown in the detail column.
 var _detail_preview: TextureRect
+var _detail_stage: ColorRect
 var _detail_diagram: MoveDiagram
 var _detail_slot: Label
 var _detail_name: Label
@@ -179,7 +180,8 @@ func _fill() -> void:
 		WeaponMastery.pick(sheet, ms, &"unique", r[1])
 		SoundPlayer.sfx(&"ui_select")
 		_changed())
-	_body.add_child(rec)
+	# Under the tiles, beside the detail: the window keeps a row less (a phone sees it bigger).
+	grid.add_child(rec)
 	var start: Control = _first
 	if _keep_focus.size() == 2:
 		for t in tiles:
@@ -326,11 +328,16 @@ func _detail_column() -> Control:
 	var pics := Control.new()
 	pics.custom_minimum_size = PREVIEW_SIZE
 	col.add_child(pics)
+	# A lit stone behind the pose, so the figure reads on the dark panel.
+	_detail_stage = ColorRect.new()
+	_detail_stage.color = Color(STYLE.icon_shelf, 0.85)
+	_detail_stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pics.add_child(_detail_stage)
 	_detail_preview = TextureRect.new()
 	_detail_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_detail_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_detail_preview.size = PREVIEW_SIZE
-	_detail_preview.position = Vector2((DETAIL_WIDTH - PREVIEW_SIZE.x) / 2.0 - PREVIEW_SIZE.x * 0.5 - 4, 0)
+	_detail_preview.position = Vector2(maxf(0.0, (DETAIL_WIDTH - PREVIEW_SIZE.x * 2.0 - 6) / 2.0), 0)
 	pics.add_child(_detail_preview)
 	_detail_diagram = MoveDiagram.new()
 	_detail_diagram.size = PREVIEW_SIZE
@@ -378,10 +385,13 @@ func _show_detail(ms: WeaponMoveSet, kind: StringName, i: int) -> void:
 	var pose := pose_texture(a)
 	_detail_preview.texture = pose
 	_detail_preview.visible = pose != null
+	_detail_stage.visible = pose != null
+	_detail_stage.position = _detail_preview.position + Vector2(6, PREVIEW_SIZE.y * 0.08)
+	_detail_stage.size = Vector2(PREVIEW_SIZE.x - 12, PREVIEW_SIZE.y * 0.9)
 	# With a pose the diagram sits beside it; alone it fills the space.
 	if pose:
-		_detail_diagram.size = PREVIEW_SIZE * 0.8
-		_detail_diagram.position = Vector2(_detail_preview.position.x + PREVIEW_SIZE.x + 8, PREVIEW_SIZE.y * 0.1)
+		_detail_diagram.size = Vector2(PREVIEW_SIZE.x, PREVIEW_SIZE.y)
+		_detail_diagram.position = Vector2(_detail_preview.position.x + PREVIEW_SIZE.x + 6, 0)
 	else:
 		_detail_diagram.size = PREVIEW_SIZE
 		_detail_diagram.position = Vector2((DETAIL_WIDTH - PREVIEW_SIZE.x) / 2.0, 0)

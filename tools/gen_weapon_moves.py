@@ -151,6 +151,25 @@ from gen_uniques import UNIQUES as _OLD_UNIQUES  # noqa: E402
 # What each family's own Unique is for (tools/gen_uniques.py).
 DEFAULT_UNIQUE_PURPOSE = {f: u[1] for f, u in _OLD_UNIQUES.items()}
 
+# The job word that leads each family's own Unique's purpose, like the
+# templates' ("crowd: ..."): the Weapon Master draws and names the job from it
+# (MoveDiagram.job_of; 2026-11-12, polish round 7).
+DEFAULT_UNIQUE_JOB = {
+    "bloodsand_axe": "crowd", "censer_flail": "crowd", "codex_of_ages": "crowd",
+    "colosseum_halberd": "reach", "dawnbreaker": "reach", "dawnfist_wraps": "single target",
+    "elderthorn_spear": "mobility", "galewing_recurve": "reach", "gloamfrost_spellblade": "reach",
+    "greatmaul": "control", "kestrel_knives": "reach", "last_rite_sceptre": "crowd",
+    "litany_scroll": "damage over time", "penitent_lash": "damage over time", "rimeblood_kris": "control",
+    "staff": "crowd", "thornroot_cudgel": "control", "wand": "reach", "war_hammer": "crowd",
+    "windreaper": "crowd",
+}
+
+
+def default_unique_purpose(family):
+    text = DEFAULT_UNIQUE_PURPOSE.get(family, "the weapon's own Unique")
+    job = DEFAULT_UNIQUE_JOB.get(family, "balanced")
+    return "%s: %s" % (job, text)
+
 _cone = re.search(r"normal_cone_percent = (\d+)", (ROOT / "data" / "sim_config.tres").read_text())
 # The Combo's cone (SimConfig.normal_cone_percent).
 COMBO_CONE = int(_cone.group(1)) if _cone else 40
@@ -276,7 +295,7 @@ def family_moves(family):
         ender_paths.append(path)
         ender_purposes.append(purpose)
         hooks.append((move_id, heavy_id, used, False, False))
-    unique_paths, unique_purposes = [unique], [DEFAULT_UNIQUE_PURPOSE.get(family, "the weapon's own Unique")]
+    unique_paths, unique_purposes = [unique], [default_unique_purpose(family)]
     for template, name, extra in uniques:
         purpose, over = UNIQUE_TEMPLATES[template]
         over = dict(over)

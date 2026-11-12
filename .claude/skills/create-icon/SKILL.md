@@ -37,6 +37,12 @@ Rules for every icon: **made from data or the model so new content gets one auto
 6. **Tests**: `tests/test_item_icons.gd` (every weapon and armor piece), `tests/test_skill_icons.gd` (every Skill), the Glossary test if the Glossary shows it inline. A missing icon must fail a test, never silently show a blank tile.
 7. **Words and sound**: tooltip and name on focus, a Glossary line for a new status or mark, and the sound of whatever the icon opens ([add-anything](../add-anything/SKILL.md) steps 5 and 7).
 
+## Move diagrams and poses (the Weapon Master, 2026-11-12)
+The Weapon Master shows a family's 3 enders and 3 Uniques as pictures, two kinds:
+- **The diagram on each tile** is drawn live from the move's data by `MoveDiagram` (`scripts/game/move_diagram.gd`): the hit box, cone or circle (`reach`, `half_width`, `cone_percent`, `area_radius`), shot dots (`projectile` speed x lifetime), a dashed carry arrow (`move_distance`), a pull or shove arrow (`push_distance`), a star sized by damage, the status icon (`hit_status`) and the job emblem and rim color. No art to make: a new move's diagram comes from its numbers. Its **job** is the lead word of its purpose line in `tools/gen_weapon_moves.py` (`balanced`, `single target`, `reach`, `mobility`, `crowd`, `control`, `damage over time`, `space`: `MoveDiagram.JOBS`), so every purpose line starts with one of those words and a colon (`DEFAULT_UNIQUE_JOB` sets the first Unique's).
+- **The pose in the detail column** is a PNG per move, `art/icons/moves/<action id>.png`, a frame of the fighter mid-move rendered by `python3 tools/gen_move_poses.py <family>` (all families with no argument; it runs `art_shots.gd` `moves` mode, crops and lifts the brightness). A new weapon family runs it, then `godot --headless --path . --import`, and commits the PNGs and `.import` files.
+- Check: `tests/test_weapon_master_window.gd` fails when a family's move has no pose or no diagram job; shots with `tools/weapon_master_shots.gd` (`weapon=<weapon folder id> picks=e,u focus=kind:index`, desktop 1280x720 and phone 844x390).
+
 ## Pitfalls
 - A glyph with its own colors can't be recolored by the damage-type shader: keep Skill and status glyphs **grey**; only gems, jewels, potions, coins and menu emblems carry color.
 - Don't give two things the same look when the player must tell them apart (the Skill marks fixed this once already).
