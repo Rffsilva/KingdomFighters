@@ -81,6 +81,20 @@ static func build(style: ArtStyle, pad := BUTTON_PAD) -> Theme:
 	t.set_color("font_hovered_color", "TabContainer", style.bone)
 	t.set_color("font_unselected_color", "TabContainer", Color(style.bone, 0.6))
 
+	# A scroll bar must be seen (round 7, 2026-11-12): a wide gold grabber on a dark
+	# track, so a text box that holds more than it shows says so, on touch too.
+	var track := _box(Color(style.void_color, 0.6), Color.TRANSPARENT, 0, 0)
+	track.content_margin_left = 7
+	track.content_margin_right = 7
+	track.content_margin_top = 7
+	track.content_margin_bottom = 7
+	for bar in ["VScrollBar", "HScrollBar"]:
+		t.set_stylebox("scroll", bar, track)
+		t.set_stylebox("scroll_focus", bar, track)
+		t.set_stylebox("grabber", bar, _box(style.grace_dark, style.grace_dark, 0, 7))
+		t.set_stylebox("grabber_highlight", bar, _box(style.grace, style.grace, 0, 7))
+		t.set_stylebox("grabber_pressed", bar, _box(style.grace_pale, style.grace_pale, 0, 7))
+
 	t.set_stylebox("panel", "PopupMenu", _box(style.ink, style.grace_dark, 2, 6))
 	t.set_color("font_color", "PopupMenu", style.bone)
 	t.set_color("font_hover_color", "PopupMenu", style.grace_pale)

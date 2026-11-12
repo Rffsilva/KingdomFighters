@@ -14,6 +14,8 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const XP: XpConfig = preload("res://data/xp_config.tres")
+## A character name of this many letters is shown whole.
+const NAME_LETTERS := 12
 const STATS_SIZE := Vector2(520, 560)
 
 var title: Label
@@ -56,6 +58,7 @@ func _init() -> void:
 	title.add_theme_font_size_override("font_size", UiTheme.TITLE_SIZE)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.custom_minimum_size.x = 120 if UiTheme.small_screen() else 240
 	add_child(title)
 	_strip = HBoxContainer.new()
@@ -70,6 +73,9 @@ func _init() -> void:
 	# A long name is cut short (a name can be 24 characters) so the strip keeps its width
 	# and the menu's Close button stays on screen; the level always shows.
 	_name = _label(who_row, STYLE.grace_pale, 16)
+	# Up to NAME_LETTERS letters the name is never cut (round 7): the strip gives up its
+	# Health line and its gold before the name or the title is cut (`_fit`). A longer name
+	# is trimmed so the strip keeps its width.
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name.clip_text = true
 	_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -99,6 +105,56 @@ func _init() -> void:
 	add_child(_help_button)
 
 
+var _fit_key := ""
+var _gold_wanted := false
+
+
+## The title and the character's name are never cut: when the row is too narrow the
+## strip drops what it can spare, in this order: the Health / Stamina / Mana line, the
+## gold, then the XP bar shrinks. Runs when the text or the width changes.
+func _process(_delta: float) -> void:
+	if not is_visible_in_tree():
+		return
+	var key := "%s|%s|%s|%s|%d|%s" % [title.text, _name.text, _vitals.text, _gold.text, int(size.x), compact]
+	if key != _fit_key:
+		_fit_key = key
+		_fit()
+
+
+func _name_cap() -> float:
+	return _name.get_theme_font("font").get_string_size("W".repeat(NAME_LETTERS), HORIZONTAL_ALIGNMENT_LEFT, -1,
+		_name.get_theme_font_size("font_size")).x * 0.8
+
+
+func _text_w(l: Label) -> float:
+	return l.get_theme_font("font").get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		l.get_theme_font_size("font_size")).x + 6.0
+
+
+func _fit() -> void:
+	if compact or not _strip.visible:
+		return
+	var sep := 12.0
+	var title_w := title.get_theme_font("font").get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		UiTheme.TITLE_SIZE).x + 8.0
+	var buttons := 0.0
+	for b in [_stats_button, _help_button]:
+		if b.visible:
+			buttons += sep + b.get_combined_minimum_size().x
+	var who_w := _name.custom_minimum_size.x + 8.0 + _text_w(_level)
+	var vitals_w := _text_w(_vitals) + sep
+	var gold_w := _text_w(_gold) + sep
+	var avail := size.x - sep - buttons - title_w - who_w
+	var phone := UiTheme.small_screen()
+	var show_gold := _gold_wanted and gold_w <= avail
+	if show_gold:
+		avail -= gold_w
+	var show_vitals := not phone and vitals_w <= avail
+	_vitals.visible = show_vitals
+	_gold.visible = show_gold
+	_xp.custom_minimum_size.x = 80.0
+
+
 func _label(parent: Control, color: Color, size: int) -> Label:
 	var l := Label.new()
 	l.add_theme_color_override("font_color", color)
@@ -125,6 +181,7 @@ func show_character(sheet: CharacterSheet, gold := -1, rules: StatRules = null) 
 	var p := sheet.to_preset(CATALOG.presets, BASE)
 	_name.text = sheet.name
 	_name.tooltip_text = sheet.name
+	_name.custom_minimum_size.x = minf(_text_w(_name), _name_cap())
 	_level.text = "Lv %d" % sheet.level
 	var need := XpRules.xp_to_next(XP, sheet.level, _rules.max_level)
 	_xp.max_value = maxi(need, 1)
@@ -134,7 +191,9 @@ func show_character(sheet: CharacterSheet, gold := -1, rules: StatRules = null) 
 	if p.has_mana():
 		parts.append("Mana %d" % _rules.max_mana(p))
 	_vitals.text = "   ".join(parts)
-	_gold.visible = gold >= 0
+	_fit_key = ""
+	_gold_wanted = gold >= 0
+	_gold.visible = _gold_wanted
 	_gold.text = "%d gold" % gold
 	if _panel and _panel.visible:
 		_fill_stats()
