@@ -67,6 +67,12 @@ static func attach(parent: Node, list: Array) -> MenuHints:
 
 
 var items: Array = []
+## A scene with a Skill bar at the bottom (the dungeon, the open world) hides the footer:
+## it would be drawn over the bar (round 7).
+var suppressed := false:
+	set(v):
+		suppressed = v
+		_refresh()
 var _pad := false
 var _touch := false
 
@@ -100,4 +106,4 @@ func _input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	text = text_for(items, _pad, _touch)
-	visible = text != ""
+	visible = text != "" and not suppressed

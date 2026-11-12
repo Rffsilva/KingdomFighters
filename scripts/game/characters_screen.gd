@@ -539,8 +539,10 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 			owed += n
 		_text("Level %d. Spend your %d stat point%s (%d left)." % [_draft.level, owed, "" if owed == 1 else "s", left])
 	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 12)
+	# On a phone two stats share a row, so all six show above the buttons (round 7).
+	var phone := UiTheme.small_screen()
+	grid.columns = 8 if phone else 4
+	grid.add_theme_constant_override("h_separation", 8 if phone else 12)
 	grid.add_theme_constant_override("v_separation", 6)
 	_body.add_child(grid)
 	var focus: Button = null
@@ -548,16 +550,16 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 		grid.add_child(StatMarks.named(k, CharacterSheet.STAT_NAMES[k]))
 		var value := Label.new()
 		value.text = str(_draft.stats[k]) + ("  (+%d)" % _added[k] if _added[k] > 0 else "")
-		value.custom_minimum_size = Vector2(110, 0)
+		value.custom_minimum_size = Vector2(78 if phone else 110, 0)
 		if _added[k] > 0:
 			value.add_theme_color_override("font_color", STYLE.grace)
 		grid.add_child(value)
 		var stat := k
 		var minus := _button(grid, "-", func(): _change(stat, -1, false))
-		minus.custom_minimum_size = Vector2(64, 44)
+		minus.custom_minimum_size = Vector2(56 if phone else 64, 44)
 		minus.disabled = _added[k] <= 0
 		var plus := _button(grid, "+", func(): _change(stat, 1, true))
-		plus.custom_minimum_size = Vector2(64, 44)
+		plus.custom_minimum_size = Vector2(56 if phone else 64, 44)
 		plus.disabled = left <= 0
 		if k == focus_row:
 			focus = plus if focus_plus else minus
@@ -571,15 +573,27 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 	var before := _draft.to_preset(CATALOG.presets, BASE)
 	_draft.stats = now
 	_show_side_numbers(before, after, "Character: %s" % ("change from the start" if _added.any(func(n): return n > 0) else "numbers"))
-	var confirm := _button(_footer, "Confirm points", _finish_respend if _respend else _finish_stats)
+	# On a phone the five buttons go two to a row so the stat rows keep the height (round 7).
+	var buttons: Control = _footer
+	if UiTheme.small_screen():
+		var two := GridContainer.new()
+		two.columns = 2
+		two.add_theme_constant_override("h_separation", 8)
+		two.add_theme_constant_override("v_separation", 8)
+		_footer.add_child(two)
+		buttons = two
+	var confirm := _button(buttons, "Confirm points", _finish_respend if _respend else _finish_stats)
 	confirm.disabled = left > 0
-	var recommend := _button(_footer, "Recommended: spend the %d left like a %s" % [left, _archetype_name()], _recommend)
+	var recommend := _button(buttons, "Recommended: spend the %d left like a %s" % [left, _archetype_name()], _recommend)
 	recommend.disabled = left <= 0
 	recommend.tooltip_text = "Spends the points left by the %s build (you can still change them with + and -)." % _archetype_name()
 	if not _respend:
-		_auto_toggle(_footer)
-	_button(_footer, "Help: what each stat does", _show_help.bind(Page.STATS))
-	_button(_footer, UiTheme.keyed("Stop here", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _stop_level)
+		_auto_toggle(buttons)
+	_button(buttons, "Help: what each stat does", _show_help.bind(Page.STATS))
+	_button(buttons, UiTheme.keyed("Stop here", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _stop_level)
+	if buttons != _footer:
+		for b in buttons.get_children():
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if focus == null or focus.disabled:
 		focus = confirm if not confirm.disabled else null
 	if focus == null:

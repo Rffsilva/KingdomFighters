@@ -28,6 +28,10 @@ var offline_text := ""
 var info_provider := Callable()
 ## The Training pen page's settings; null hides the page's button.
 var pen: PenOptions
+## Set before the first open by a scene whose Skill bar sits at the bottom (dungeon, open world, a run):
+## the hint footer would be drawn over it, so it stays hidden.
+var over_skill_bar := false
+var _hints: MenuHints
 ## Whether the Quests button shows (the courtyards; the dungeon's menu has none).
 var quests_enabled := false
 
@@ -134,7 +138,8 @@ func _build() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
-	MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
+	_hints = MenuHints.attach(_panel, [MenuHints.MOVE, MenuHints.SELECT, MenuHints.BACK])
+	_hints.suppressed = over_skill_bar
 	_header = MenuHeader.new()
 	_header.overlay_parent = _panel
 	_header.title.text = "Menu"

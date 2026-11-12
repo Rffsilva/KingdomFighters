@@ -20,6 +20,11 @@ func _init() -> void:
 	_check(hints.visible and hints.text != "", "set shows the line")
 	hints.set_items([])
 	_check(not hints.visible, "no items hides it")
+	hints.set_items(items)
+	hints.suppressed = true
+	_check(not hints.visible, "a scene with a Skill bar hides the footer")
+	hints.set_items(items)
+	_check(not hints.visible, "and keeps it hidden")
 	hints.free()
 	if _failures.is_empty():
 		print("test_menu_hints: all passed")

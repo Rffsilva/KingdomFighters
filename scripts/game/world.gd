@@ -156,6 +156,7 @@ func _ready() -> void:
 	add_child(touch)
 	# An online party plays on behind the menu: it never pauses.
 	menu = CourtyardMenu.new(bindings, "Back to the courtyard", online == null)
+	menu.over_skill_bar = true
 	menu.sheet = character
 	menu.closed.connect(_on_menu_closed)
 	menu.leave_pressed.connect(func(): finish("left"))
@@ -879,7 +880,7 @@ func _draw_overlay() -> void:
 	_overlay.draw_string(_font, Vector2(MAP_AT.x, MAP_AT.y + MAP_SIZE + 20.0), "Kills %d" % runner.kills, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(STYLE.bone, 0.8))
 	touch.interact_name = ""
 	if _prompt != "":
-		_bubble(Vector2(640, 640), "%s: %s" % [bindings.use_names(), _prompt], STYLE.grace)
+		_bubble(Vector2(640, 626), "%s: %s" % [bindings.use_names(), _prompt], STYLE.grace)
 		touch.interact_name = "Use"
 	if _fall_ticks > 0:
 		_bubble(Vector2(640, 330), "You fell...", STYLE.health.lightened(0.2))

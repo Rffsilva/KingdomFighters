@@ -90,6 +90,27 @@ func _scan(label: String, node: Node) -> void:
 	print("checked ", label)
 
 
+## The stat rows are the point of the level and reset pages: at least four of their
+## "+" buttons must sit inside the scroll box's visible part (a phone squeezed them to one).
+func _stat_rows(screen: Node) -> void:
+	var seen := 0
+	for c in screen.find_children("*", "Button", true, false):
+		if c.text != "+" or not c.is_visible_in_tree():
+			continue
+		var p: Node = c.get_parent()
+		while p and not p is ScrollContainer:
+			p = p.get_parent()
+		if p == null:
+			continue
+		var box: Rect2 = p.get_global_transform() * Rect2(Vector2.ZERO, p.size)
+		var r: Rect2 = c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
+		if box.encloses(r):
+			seen += 1
+	if seen < 4:
+		_bad += 1
+		print("FEWROWS stat page shows %d stat rows" % seen)
+
+
 func _find_button(node: Node, starts: String) -> BaseButton:
 	for c in node.find_children("*", "BaseButton", true, false):
 		if c.is_visible_in_tree() and str(c.get("text")).begins_with(starts):
@@ -295,6 +316,12 @@ func _case(which: String) -> void:
 					await _check("trainer_" + label.replace(" ", "_"), screen)
 					screen._show_trainer(0)
 					await process_frame
+			# The level and reset pages (a character with levels to spend): the stat rows must show.
+			screen.roster.slots[0].level = 12
+			for page in ["_start_stats", "_start_respend"]:
+				screen.call(page, 0)
+				await _check("trainer" + page, screen)
+				_stat_rows(screen)
 			screen._show_creator(2)
 			await _check("creator", screen)
 			screen.queue_free()
