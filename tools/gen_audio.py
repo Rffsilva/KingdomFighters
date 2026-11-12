@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Renders the game's audio: music, UI, world and jingles from code; every combat sound (hits, blasts,
+"""Renders the game's audio: music, cues and ambience from code; menu sounds, system sounds and jingles from CC0 recordings (tools/audio/sfx_menu.py); every combat sound (hits, blasts,
 swings, blocks, parries, Skill shapes, windups, Super starts) from the CC0 recordings in
 tools/audio/samples/ through tools/audio/sfx_sampled.py (since 2026-11-12).
 

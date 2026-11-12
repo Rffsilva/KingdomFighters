@@ -100,33 +100,33 @@ func _draw() -> void:
 		text += "   Highest level"
 	if _waiting > 0:
 		text += "   Level up! Visit the Trainer"
-	draw_string(font, Vector2(MARGIN, y - 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE,
+	draw_string(font, Vector2(MARGIN, y - 4.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE),
 			STYLE.grace_pale)
 	if _kingdom > 0:
 		var icon := ItemIcons.menu_texture(&"kingdom")
 		var label := str(_kingdom)
-		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE)).x
 		var right := size.x - MARGIN
-		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, STYLE.grace)
+		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE), STYLE.grace)
 		if icon:
 			draw_texture_rect(icon, Rect2(right - tw - 24.0, y - 20.0, 20.0, 20.0), false, STYLE.grace)
 	if _deep > 0:
 		var label := str(_deep)
-		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x
+		var tw := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE)).x
 		var right := size.x - MARGIN - DEEP_OFFSET - (_kingdom_width(font) if _kingdom > 0 else 0.0)
-		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, STYLE.grace)
+		draw_string(font, Vector2(right - tw, y - 4.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE), STYLE.grace)
 		_draw_hourglass(Vector2(right - tw - 12.0, y - 11.0), 16.0)
 	if _gain_ticks > 0:
 		var fade := clampf(float(_gain_ticks) / FADE_TICKS, 0.0, 1.0)
 		var tint := STYLE.grace_pale
 		tint.a = fade
 		draw_string(font, Vector2(MARGIN, y - 8.0 + FONT_SIZE), "+%d XP" % _gain,
-				HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE + 2, tint)
+				HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE) + 2, tint)
 
 
 ## The room the Kingdom chip takes at the right end (its icon and number).
 func _kingdom_width(font: Font) -> float:
-	return font.get_string_size(str(_kingdom), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x + 24.0
+	return font.get_string_size(str(_kingdom), HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.hud_text(FONT_SIZE)).x + 24.0
 
 
 ## The HUD's hourglass glyph (the Delayed damage one) `size` px across, centred on `at`.

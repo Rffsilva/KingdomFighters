@@ -9,6 +9,7 @@ const FISTS_HEAVY: ActionData = preload("res://data/weapons/fists/heavy.tres")
 const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
+const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -39,15 +40,9 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
 	parts.append(_attributes(heading) + "\n" + _gear_levels(heading))
-	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading))
+	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading) + "\n" + _castle(heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
-
-
-## The Stats part alone, for the level-up screen's Help (BBCode).
-static func stats_help(config: SimConfig, heading: Color) -> String:
-	var r: StatRules = config.stat_rules if config.stat_rules else StatRules.new()
-	return _stats(config, r, heading)
 
 
 ## The Skills part alone (kinds, types, purposes, upgrades), for the level-up
@@ -75,6 +70,7 @@ const TOPICS := {
 	&"dungeons": "Dungeons",
 	&"open_world": "The Open World",
 	&"battles": "Battles",
+	&"castle": "The castle",
 	&"races": "Races",
 }
 
@@ -101,6 +97,7 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 		&"dungeons": return _dungeons(r, heading)
 		&"open_world": return _open_world(heading)
 		&"battles": return _battles(heading)
+		&"castle": return _castle(heading)
 		&"races": return _races(heading)
 	return ""
 
@@ -109,7 +106,8 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 ## (`topic`), cut where it already breaks, never reworded. Each block is {kind, title, text}:
 ## &"heading" (a section or sub heading, `title`), &"summary" (the one-line summary, `text`),
 ## &"entry" (a term in bold and what it means: `title`, `text`), &"para" (`text`), &"table"
-## (a table, `text` is its BBCode) and, in the Open World under its summary, &"lands" (the lands strip, from
+## (a table, `text` is its BBCode; the Buffs and Attributes parts' tables are &"buff_rows" and
+## &"attribute_rows", drawn as picture rows from the data) and, in the Open World under its summary, &"lands" (the lands strip, from
 ## `WorldRun.REGIONS`). Bulleted and indented lines join the block above them.
 static func blocks(id: StringName, config: SimConfig, heading: Color) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -129,7 +127,9 @@ static func blocks(id: StringName, config: SimConfig, heading: Color) -> Array[D
 			out.append({"kind": &"summary", "title": "", "text": line.trim_prefix("[i]").trim_suffix("[/i]")})
 			continue
 		if line.begins_with("[table"):
-			out.append({"kind": &"table", "title": "", "text": line})
+			# The Buffs and Attributes tables are drawn as picture rows from the data (to-do sweep, 2026-11-12).
+			var rows: StringName = {&"buffs": &"buff_rows", &"attributes": &"attribute_rows"}.get(id, &"table")
+			out.append({"kind": rows, "title": "", "text": line})
 			open = false
 			continue
 		if line.begins_with("    ") and not out.is_empty() and out[-1].kind in [&"entry", &"para"]:
@@ -410,17 +410,20 @@ static func _poise(c: SimConfig, h: Color) -> String:
 		c.familiars_per_player, c.root_immunity_frames, c.status_rank_cut_percent])
 
 
+## How each buff effect's tier value reads, in BuffTiers.Effect order.
+const BUFF_FORMATS := ["+%d poise", "%d%% cheaper", "+%d%%", "+%d%%", "+%d damage", "%d%% of the bar", "%d%% of the bar"]
+
+
 ## Buffs: the 7 effects, each with its icon and its 3 tiers' values.
 static func _buffs(h: Color) -> String:
 	var t := BuffIcons.TIERS
 	var text := _part("Buffs", h) + """Some Skills give a [b]buff[/b]: a boost that lasts a few seconds. Every buff is made of up to 7 effects, each at tier 1, 2 or 3. While a buff lasts, each of its effects shows as an icon next to your Health and Mana, with 1 to 3 arrows up for its tier. An effect that works against you (a few buffs trade speed for poise) shows red arrows down instead. You hold one buff at a time: a new one replaces the old one.
 [table=4][cell][b]Effect[/b]   [/cell][cell][b]Tier 1[/b] %s   [/cell][cell][b]Tier 2[/b] %s   [/cell][cell][b]Tier 3[/b] %s[/cell]""" % [
 		BuffIcons.arrows_bbcode(STYLE, 1), BuffIcons.arrows_bbcode(STYLE, 2), BuffIcons.arrows_bbcode(STYLE, 3)]
-	var formats := ["+%d poise", "%d%% cheaper", "+%d%%", "+%d%%", "+%d damage", "%d%% of the bar", "%d%% of the bar"]
 	for effect in BuffTiers.Effect.values():
 		text += "[cell]%s %s   [/cell]" % [BuffIcons.bbcode(STYLE, effect), BuffIcons.NAMES[effect]]
 		for v in t.steps(effect):
-			text += "[cell]%s   [/cell]" % (formats[effect] % v)
+			text += "[cell]%s   [/cell]" % (BUFF_FORMATS[effect] % v)
 	text += "[/table]\n\n"
 	text += """[b]Poise[/b] makes your poise bar bigger (a few points per tier) so it takes more hits to make you flinch. [b]Cheaper costs[/b] cut your Stamina and Mana costs. [b]Movement speed[/b] makes you walk faster. [b]Attack speed[/b] plays the startup and recovery of your attacks and Specials faster (not Supers or defense). [b]Bonus damage on hit[/b] adds a small lightning strike to every hit of a weapon attack or Special. The [b]refills[/b] fill part of your Stamina or Mana bar once, when the buff starts."""
 	return text
@@ -563,6 +566,21 @@ static func _kingdom(h: Color) -> String:
 		KINGDOM_CONFIG.renown_per_level, KINGDOM_CONFIG.max_level, KINGDOM_CONFIG.reward_choices,
 		", ".join(KINGDOM_CONFIG.gift_sizes.map(func(g): return str(g))) + " gold",
 		KINGDOM_CONFIG.ledger_lines] + "\n"
+
+
+## The castle (docs/design/castle.md), numbers read from CastleConfig.
+static func _castle(h: Color) -> String:
+	var c := CASTLE_CONFIG
+	var top := CastleConfig.MAX_LEVEL
+	return _section("The castle", h, "Through the keep's door is the throne room, where the Kingdom grows its goods and its buildings.") + """[b]The throne room[/b]: the door on the keep's steps opens at level %d, with the Marshal. Inside, the Steward watches three stations. The [b]throne[/b] shows the Kingdom's name, level, Renown, treasury and ledger, the reward to claim and who may do what. The [b]castle table[/b] is a model of the castle, a piece for each building that grows as it is built; pick one to see what it does and to build or upgrade it. The [b]roll of fighters[/b] is where you swear your fighters in. Nothing here is needed to reach level 30.
+[b]Goods[/b]: [b]Food[/b], [b]Timber[/b] and [b]Stone[/b], beside gold. They belong to the Kingdom, never to a character. The Farm, the Lumber camp and the Quarry make them by the hour (%d to %d an hour for a Farm's food, from level 1 to %d), also while you are away, up to what the Storehouse holds (%d of each at level 1, %d at level %d). Being away is never punished: the stores only stop growing when they are full. Every chest from a dungeon, a land, a Survivor run, the Deep or a siege also carries a cart of goods home by the monsters' level, so playing always beats waiting; what does not fit the Storehouse is lost.
+[b]Buildings[/b]: eight, each up to level %d, built at once by paying timber, stone and gold from the Kingdom's stores. The [b]Keep[/b] caps every other building, and the Kingdom's level caps the Keep. The [b]Farm[/b], [b]Lumber camp[/b] and [b]Quarry[/b] make the goods. The [b]Storehouse[/b] sets how much of each the Kingdom can hold. The [b]Barracks[/b] make soldiers fight %d level higher for every %d building levels and cost %d%% less gold for each. The [b]Walls and gate[/b] make the gate hold %d%% more for each level in a siege. The [b]Watchtower[/b] puts archers on the wall: %d at level %d. Buildings make no gold.
+[b]Hiring[/b]: a soldier costs food as well as gold (Grunt %d, Archer %d, Champion %d, Elite %d food), spent once when he is hired. There is no upkeep and nobody deserts.
+[b]Who may do what[/b]: every member gives gold and hires soldiers, and only admins build. In a Kingdom of one you are the admin.
+[b]Sworn fighters[/b]: on the roll, each member swears in up to %d of their characters of level %d or more. In a siege the Kingdom's sworn fighters lead the two side lanes, played by the AI with their gear and Skills as they were when sworn in; swear one again to renew it. A sworn fighter is not locked: you can still play it.""" % [
+		ThroneRoomLayout.OPEN_LEVEL, c.production_at(&"food", 1), c.production_at(&"food", top), top, c.storage_at(1), c.storage_at(top), top,
+		top, 1, c.barracks_levels_per_soldier_level, c.barracks_gold_percent_per_level, c.gate_percent_per_level, c.archers_at(top), top,
+		c.food_of(&"grunt"), c.food_of(&"archer"), c.food_of(&"champion"), c.food_of(&"elite"), c.sworn_limit, c.sworn_min_level] + "\n"
 
 
 static func _battles(h: Color) -> String:

@@ -117,3 +117,45 @@ The pack *150 Combat Sound Effects* gathers sounds from other CC0 sources; its L
 source of each file by the postfix of its name (`_s02` Kenney, Impact Sounds; `_s03` Kenney, RPG Audio;
 `_s04` Kenney, Sci-fi Sounds; `_s06` lentikula, Basic Spell Impacts; `_s07` lentikula, Druid Spell Impacts;
 `_s01` CoMiGo, Bleeps and Bloops), every one CC0 1.0.
+
+<!-- menu sounds: written by tools/audio/sfx_menu.py --cut -->
+## Menu sounds (2026-11-12)
+
+The `u_` clips, cut by `tools/audio/sfx_menu.py --cut` for the menu sounds (direction A, "Keep of
+stone and iron"). Every pack's page names **CC0** and no other licence (checked 2026-11-12; Kenney's
+Impact Sounds is from kenney.nl and carries a License.txt naming CC0). The two drum loops are renders
+of sampled drum instruments; single hits are cut where nothing rings under them.
+
+| Clip | Source file | Pack | Page | Author | Licence |
+|---|---|---|---|---|---|
+| `u_a_swish.wav` | `swishes/swish-5.wav` | Swishes Sound Pack | https://opengameart.org/content/swishes-sound-pack | artisticdude | CC0 |
+| `u_c_coins.wav` | `OGG/handleCoins2.ogg` | 50 RPG sound effects | https://opengameart.org/content/50-rpg-sound-effects | Kenney | CC0 |
+| `u_c_spill.wav` | `OGG/handleCoins.ogg` | 50 RPG sound effects | https://opengameart.org/content/50-rpg-sound-effects | Kenney | CC0 |
+| `u_d_hand0.wav` | `select.wav` (from 0.000 s) | Prehistoric Drum Loop | https://opengameart.org/content/prehistoric-drum-loop | hornpipe2 | CC0 |
+| `u_d_hand1.wav` | `select.wav` (from 0.586 s) | Prehistoric Drum Loop | https://opengameart.org/content/prehistoric-drum-loop | hornpipe2 | CC0 |
+| `u_d_taiko0.wav` | `Cinematic percussion loop 2.wav` (from 0.000 s) | Cinematic percussion loop | https://opengameart.org/content/cinematic-percussion-loop | Marwan Antonios | CC0 |
+| `u_d_taiko1.wav` | `Cinematic percussion loop 2.wav` (from 4.672 s) | Cinematic percussion loop | https://opengameart.org/content/cinematic-percussion-loop | Marwan Antonios | CC0 |
+| `u_d_taiko2.wav` | `Cinematic percussion loop 2.wav` (from 11.236 s) | Cinematic percussion loop | https://opengameart.org/content/cinematic-percussion-loop | Marwan Antonios | CC0 |
+| `u_g_boulder.wav` | `move_boulder_0.ogg` | Moving Boulder | https://opengameart.org/content/moving-boulder | themightyglider | CC0 |
+| `u_i_bolt.wav` | `lock_open_01.ogg` | 100 CC0 metal and wood SFX | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 |
+| `u_i_close.wav` | `metal_close_01.ogg` | 100 CC0 metal and wood SFX | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 |
+| `u_i_hit.wav` | `metal_hit_01.ogg` | 100 CC0 metal and wood SFX | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 |
+| `u_i_lock.wav` | `lock_02.ogg` | 80 CC0 RPG SFX | https://opengameart.org/content/80-cc0-rpg-sfx | rubberduck | CC0 |
+| `u_k_glass.wav` | `glass_02.ogg` | 100 CC0 SFX | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 |
+| `u_k_knock.wav` | `Audio/impactWood_medium_002.ogg` | Impact Sounds (1.0) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 |
+| `u_k_pot.wav` | `pot_01.ogg` | 100 CC0 SFX | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 |
+| `u_k_tap0.wav` | `Audio/impactWood_light_000.ogg` | Impact Sounds (1.0) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 |
+| `u_k_tap1.wav` | `Audio/impactWood_light_001.ogg` | Impact Sounds (1.0) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 |
+| `u_k_tap2.wav` | `Audio/impactWood_light_002.ogg` | Impact Sounds (1.0) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 |
+| `u_k_tap3.wav` | `Audio/impactWood_light_004.ogg` | Impact Sounds (1.0) | https://kenney.nl/assets/impact-sounds | Kenney | CC0 |
+| `u_p_close.wav` | `OGG/bookClose.ogg` | 50 RPG sound effects | https://opengameart.org/content/50-rpg-sound-effects | Kenney | CC0 |
+| `u_p_flip.wav` | `OGG/bookFlip1.ogg` | 50 RPG sound effects | https://opengameart.org/content/50-rpg-sound-effects | Kenney | CC0 |
+| `u_p_open.wav` | `OGG/bookOpen.ogg` | 50 RPG sound effects | https://opengameart.org/content/50-rpg-sound-effects | Kenney | CC0 |
+| `u_p_paper.wav` | `paper_02.ogg` | 100 CC0 SFX | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 |
+| `u_s_hit.wav` | `bfh1_hit_07.ogg` | 75 CC0 breaking / falling / hit sfx | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | rubberduck | CC0 |
+| `u_s_slam.wav` | `slam_04.ogg` | 100 CC0 SFX | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 |
+| `u_s_stone.wav` | `item_stone_01.ogg` | 80 CC0 RPG SFX | https://opengameart.org/content/80-cc0-rpg-sfx | rubberduck | CC0 |
+| `u_w_boxopen.wav` | `wooded_box_open.ogg` | 100 CC0 SFX | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 |
+| `u_w_close.wav` | `wood_close_02.ogg` | 100 CC0 metal and wood SFX | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 |
+| `u_w_door.wav` | `door_close_04.ogg` | 100 CC0 SFX | https://opengameart.org/content/100-cc0-sfx | rubberduck | CC0 |
+| `u_w_hammer.wav` | `wood_hammer_02.ogg` | 100 CC0 metal and wood SFX | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | rubberduck | CC0 |

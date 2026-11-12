@@ -10,6 +10,7 @@ spot = &"armory"
 title = "The Armory"
 intro = "This is the Armory, your gear chest. Loot from every dungeon lands here, and all your characters share it. Its Equipment tab changes the weapon and off hand in your hands and the armor you wear. Its Skills tab picks your 2 Specials and your Super, the moves on your Skill buttons. A padlock on a piece means you do not meet its stat requirements yet; armor too heavy for your Carry Weight cannot be put on at all (a weight chip shows it). Press {use} to look inside."
 instruction = "Walk down to the well square: the Armory is the timber pavilion with the weapon rack on its west side."
+hint = "Your gear, Skills and loadout."
 
 [sub_resource type="Resource" id="stop_13"]
 script = ExtResource("2_stop")
@@ -18,14 +19,16 @@ spot = &"book"
 title = "The Skill book"
 intro = "New Skills are not handed out at level-ups: you learn them by doing. Each page of the big book is a theme, such as Melee hits, Magic hits or bare hands, and shows the next Skill, a quest line (land so many hits, use your Super so many times) and a bar for your progress. Just play: every dungeon floor and Survivor run counts, and a finished quest teaches the Skill by itself. Open the book to equip what you have learned. You never have to; your starting Skills carry you through."
 instruction = "Walk back up to the keep's steps: the Skill book is the big book on a lectern beside the Helper."
+hint = "New Skills show up here as quests teach them."
 
 [sub_resource type="Resource" id="stop_1"]
 script = ExtResource("2_stop")
 id = &"trainer"
 spot = &"trainer"
 title = "The Trainer"
-intro = "Fights give XP. When you have enough, you gain a level here, one at a time up to level 30. Each level gives 6 stat points to spend: levels give stats, and new Skills come from Skill quests. The Trainer can also take your points back and let you spend them again, for free. Press {use} to speak to him."
+intro = "Fights give XP. When you have enough, you gain a level here, one at a time up to level 30. Each level gives 6 stat points to spend: levels give stats, and new Skills come from Skill quests. He also takes your points back for free, and sets which attacks the game fires for you (Combat options). Press {use} to speak to him."
 instruction = "Walk to the Trainer's rack, in the training yard beside the pen's gate (east of the well)."
+hint = "Spend level points on your 7 stats."
 
 [sub_resource type="Resource" id="stop_3"]
 script = ExtResource("2_stop")
@@ -34,6 +37,7 @@ spot = &"blacksmith"
 title = "The Celestial Blacksmith"
 intro = "The Blacksmith Upgrades a piece with jewels from +1 up to +12, and each level Increases everything the piece gives by 5%. It gets risky: from +6 a failure can drop the level, and from +10 a failure destroys the piece, so do not risk what you cannot lose. His Attributes tab spends two more jewels: Upgrade adds an attribute and raises a piece's rarity by one, Shuffle rerolls one attribute you pick. Press {use} to look."
 instruction = "Walk to the Celestial Blacksmith's counter, on the other side of the forge (west)."
+hint = "Upgrade gear from +1 to +12."
 
 [sub_resource type="Resource" id="stop_4"]
 script = ExtResource("2_stop")
@@ -42,6 +46,7 @@ spot = &"kingdom_bank"
 title = "The Kingdom Bank"
 intro = "The Bank is a strongroom for gear you do not want to lose or sell by mistake. Move pieces between it and the Armory. Online, every member of a Kingdom shares one bank, so friends can pass gear to each other. Press {use} to open it."
 instruction = "Walk to the Kingdom Bank, the stone strongroom by the road south of the well square."
+hint = "Store gold and Jewels for the Kingdom."
 
 [sub_resource type="Resource" id="stop_5"]
 script = ExtResource("2_stop")
@@ -50,6 +55,7 @@ spot = &"pen"
 title = "The training pen"
 intro = "Out here you only walk. Inside the fenced pen your whole fight kit works: the Combo, the Unique, block or parry, the dash and your Skills, against a dummy that stands still. Come here to try a new weapon or Skill before you take it down a dungeon. The Esc menu's Training pen page sets the dummy's race and level, and gives endless Stamina and Mana."
 instruction = "Walk through the gate in the pen's fence, in the training yard east of the well."
+hint = "Try your kit on a dummy."
 
 [sub_resource type="Resource" id="stop_6"]
 script = ExtResource("2_stop")
@@ -58,6 +64,7 @@ spot = &"wardrobe"
 title = "The Wardrobe"
 intro = "Your family has 5 character slots, and the Wardrobe is where you pick which one you play, make a new fighter or change a look or name. A new fighter picks an archetype (a starting style) and starting weapons. Only the look and the name can change later: your levels, stats and Skills are earned."
 instruction = "Walk to the Wardrobe, the tall cabinet with the mirror against the keep's wall, right of the Duel Pit gate."
+hint = "Change your look and name."
 
 [sub_resource type="Resource" id="stop_11"]
 script = ExtResource("2_stop")
@@ -66,6 +73,7 @@ spot = &"helper"
 title = "The Helper and your Quests"
 intro = "The Helper teaches the fighting in three levels, Beginner, Intermediate and Advanced, and gives out Quests: a chain that walks you through the whole Kingdom to level 30 and the best gear, plus side quests that never block it. The chain's next quest is always yours with nothing to take; side quests are taken on his Quests tab (switch tabs with LB and RB, or Q and E), where you also pick which one the top bar tracks. Finish them for gold and jewels. Press {use} by the Helper to talk to him."
 instruction = "Walk back to the Helper, in the green hooded robe on the keep's steps, west of where you arrive."
+hint = "The Helper keeps your Quests and lessons."
 
 [sub_resource type="Resource" id="stop_12"]
 script = ExtResource("2_stop")
@@ -74,6 +82,7 @@ spot = &"weapon_master"
 title = "The Weapon Master"
 intro = "Every weapon family has 3 Combo enders (the third hit of your chain) and 3 Uniques, equally strong with different purposes. You start with the weapon's own moves and need to change nothing. The more you fight with a family, the more of its moves the Weapon Master unlocks (weapon mastery), and he equips the ones you pick for the weapon in your main hand. Recommended picks the newest. Picks are free and change any time. Press {use} to look."
 instruction = "Walk to the Weapon Master's stand, in the training yard south of the pen's gate."
+hint = "Pick new Combo enders and Uniques."
 
 [sub_resource type="Resource" id="stop_14"]
 script = ExtResource("2_stop")
@@ -82,6 +91,7 @@ spot = &"open_world"
 title = "The Open World gate"
 intro = "This big gate in the castle's south wall opens onto the Open World, once you reach level 3 or bring home your first loot. Press {use} and then Go: you walk out into the goblin lands, levels 1 to 5, with no timer. Banners mark camps of sleeping soldiers; step close to wake one, win, and open its chest with Interact. Patrols walk between camps and hunt you if they spot you. At the outpost the Quartermaster refills Health, Mana and Stamina for gold, the board pays for jobs, and four beaten field bosses open the Hoard Gate to Skrabba. If you fall you wake at the outpost and lose the chests you did not open. A party of up to 4 can go out together online."
 instruction = "Follow the road south from the well square to the big gate in the castle's south wall."
+hint = "The road out to camps, bosses and loot."
 
 [sub_resource type="Resource" id="stop_15"]
 script = ExtResource("2_stop")
@@ -90,6 +100,7 @@ spot = &"timeline"
 title = "The Timeline Manager"
 intro = "Every outing into the Open World is a new map, but a field boss you beat stays beaten: its yard stays quiet, its chest stays open and its brazier keeps burning. The Timeline Manager turns that back. His hourglass rewinds one boss's yard, so the boss stands again with a full chest; his great clock rewinds a whole region, every boss and the gate of the braziers with it. It is free, and you never have to. Press {use} to look."
 instruction = "Walk to the counter with the tall clock, on the grass west of the Open World gate."
+hint = "Reset a beaten boss to fight it again."
 
 [sub_resource type="Resource" id="stop_16"]
 script = ExtResource("2_stop")
@@ -98,6 +109,7 @@ spot = &"gambler"
 title = "The Gambler"
 intro = "Gold buys luck here. Pick a slot, main hand, off hand, helm, gloves, chest or pants, pay, and the Gambler hands you one piece of your own kind for your level; it goes to your Armory. What piece, and how rare, is up to her dice. She opens at level 5, and you never have to. Press {use} to look."
 instruction = "Walk to the dice table on the grass east of the Open World gate."
+hint = "Dice for gold, from level 5."
 
 [sub_resource type="Resource" id="stop_17"]
 script = ExtResource("2_stop")
@@ -106,6 +118,15 @@ spot = &"marshal"
 title = "The Marshal"
 intro = "The Marshal keeps the Kingdom's army and the map of the field outside your gate. He hires soldiers with the Kingdom's treasury gold, and sends you to defend the castle against a siege: you lead three lanes of soldiers and give orders, Push, Hold or Fall back, while the gate must hold. A win pays spoils and opens a harder siege; a loss costs the fallen and a repair bill. He opens at level 10, and nothing here is needed to reach level 30. Press {use} to talk to him."
 instruction = "Walk to the map table on the training yard, east of the well square."
+hint = "Your army: Battles at the castle gates."
+
+[sub_resource type="Resource" id="stop_18"]
+script = ExtResource("2_stop")
+id = &"throne"
+spot = &"throne"
+title = "The throne room"
+intro = "Through the keep's door is the throne room, open from level 10. Three stations: the throne shows the Kingdom's level, Renown, treasury and ledger; the castle table is a model of the castle where timber, stone and gold build the Farm, the Lumber camp, the Quarry, the Storehouse, the Barracks, the walls and the Watchtower; the roll of fighters is where you swear in the fighters who lead the side lanes in a siege. Goods grow while you are away and chests bring more home. Press {use} at a station to open it."
+instruction = "Walk up the keep's steps to the throne room's door."
 
 [sub_resource type="Resource" id="stop_7"]
 script = ExtResource("2_stop")
@@ -114,6 +135,7 @@ spot = &"online"
 title = "The Herald"
 intro = "The Herald takes your character online, to a server's castle where friends share the courtyard, and back to your own castle. Online, walk to the Gatekeeper together: up to 4 of you can go down a dungeon, or out into the Open World, as a party, each with your own chest and XP. In a party every player has a color: it rings your chest and your teammates' names and minimap dots, and the corner of the screen tells you yours. Press {use} to talk to him."
 instruction = "Walk through the Online gate in the keep's wall (far left) to the Herald."
+hint = "Online rooms and parties."
 
 [sub_resource type="Resource" id="stop_8"]
 script = ExtResource("2_stop")
@@ -122,6 +144,7 @@ spot = &"arena"
 title = "Survive"
 intro = "The Warden sends you into Survivor mode: 20 minutes on open ground against endless monsters of every race, a boss at the end of each act. You only move, dash, parry and fire your Super: your attacks and Specials fight by themselves. Kills drop soul shards, and each run level lets you pick a card: a new Special, an upgrade, a stat. Last 5 minutes for a chest. Press {use} by the Warden when you are ready."
 instruction = "Walk through the Survive gate in the keep's wall (red banners, on the left) and up to the Warden's lectern."
+hint = "Survive mode: fight waves, earn rewards."
 
 [sub_resource type="Resource" id="stop_10"]
 script = ExtResource("2_stop")
@@ -130,6 +153,7 @@ spot = &"duel_pit"
 title = "The Duel Pit"
 intro = "The Duel Pit is for player against player: you and a friend on a second gamepad, no computer opponents, no rewards, just a duel to settle who is better. It is always open. The Pit Marshal starts the match, and Esc cancels it. (Fights against the computer are in Versus, on the main menu.) Press {use} by the Pit Marshal to step in."
 instruction = "Walk through the Duel Pit gate in the keep's wall (next to Survive) to the Pit Marshal."
+hint = "Duel a friend, no rewards."
 
 [sub_resource type="Resource" id="stop_9"]
 script = ExtResource("2_stop")
@@ -138,7 +162,8 @@ spot = &"gatekeeper"
 title = "The Dungeon"
 intro = "A dungeon is a maze of rooms full of sleeping monsters of one race, ending at a chest. The Gatekeeper picks the dungeon, its floor (3 floors, ending with an Elite, a Fighter and the boss) and the monsters' level; a recommended level is shown, and a higher monster level pays more. Kills give XP, and at the end you break your own chest with {use}: its gear and jewels land in your Armory. Only bosses drop Legendary and unique pieces. Beat a floor to open the next, and a dungeon's boss to open the next dungeon."
 instruction = "Walk through the Dungeon gate in the keep's wall (right, green lights) to the Gatekeeper's lectern in the gate hall."
+hint = "Three floors, then a chest. Go with friends."
 
 [resource]
 script = ExtResource("1_tour")
-stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_15"), SubResource("stop_16"), SubResource("stop_17"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])
+stops = Array[ExtResource("2_stop")]([SubResource("stop_0"), SubResource("stop_3"), SubResource("stop_4"), SubResource("stop_14"), SubResource("stop_15"), SubResource("stop_16"), SubResource("stop_17"), SubResource("stop_18"), SubResource("stop_12"), SubResource("stop_5"), SubResource("stop_1"), SubResource("stop_13"), SubResource("stop_6"), SubResource("stop_11"), SubResource("stop_7"), SubResource("stop_8"), SubResource("stop_10"), SubResource("stop_9")])

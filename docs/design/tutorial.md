@@ -30,14 +30,22 @@ The coordinator's polish list asked for "a short fourth Kingdom level in the cou
 - While walking, the top of the screen says where to go and a marker bobs over the place (an arrow at the screen's edge when it is off screen). The stop in the gate hall points at the Dungeon door first.
 - On reaching a stop a **card** (`TourCard`, pauses the game like the lesson cards, Continue with Enter or A) says what it is for; Continue saves the stop and asks for the next one. The shops are not forced open: the card invites the player to press Use.
 - Progress is saved in the tutorial's file (`user://tutorial.cfg`, section `kingdom_tour`); the tour starts at the first stop not finished. Talking to the Helper again ends a tour under way.
-- Also in the Online courtyard (2026-10-30; the card pauses nothing there). Tests: `tests/test_courtyard.gd` (`_test_tour`).
+- Also in the Online courtyard (2026-10-30 with cards that paused nothing; replaced 2026-11-12 by the side panel, see below). Tests: `tests/test_courtyard.gd` (`_test_tour`).
+
+### The tour in the Online courtyard (built 2026-11-12, Ricardo: yes, a non-blocking hint panel; wording Proposed)
+The live room can't pause, so a friend who only joins an Online room gets the tour as a small panel at the top left (`TourHint`, `Courtyard.tour_hint_mode`, set by `OnlineCourtyard`), under the name and clear of the quest band, the minimap, the HUD bar and the touch controls:
+- It shows the current stop's emblem (`QuestIcons.spot_texture`, the Kingdom emblem where a stop has none), its title, one short line (`TourStop.hint`, 60 characters at most) and which way to walk (an arrow dial and "Walk south-west"; the world marker and edge arrow of the offline tour are drawn too). No card, no pause, no welcome card.
+- It moves to the next stop when the player stands at the stop (the stop is saved done), skipping the stops closed to the character (`StopReveal`). After the last it says "Where to start" for 7 seconds and goes.
+- **Skip**: one button in the panel (touch and mouse), Tab on the keyboard, View (Share) on the pad. It never takes focus and never reads movement. What was reached stays done.
+- **Offered once**: the first time a device opens the room's courtyard (`KingdomTour.should_offer`, the same flag and file as the offline tour, so finishing or offering either counts) the panel starts by itself. The Helper's Kingdom button in the room restarts it at the first stop not done.
+- Tests: `test_online_world` (`_test_tour_hint`). Shots: `tools/tour_hint_shots.gd` (over the offline courtyard).
 
 ### Full Kingdom tour (built 2026-10-28, wording Proposed)
 Ricardo's friends had "no idea what to do": what a dungeon is, what to progress, what the items do. The tour grew from 8 to **10 stops** (11 since the Duel Pit, 2026-10-30) and gained a welcome and a closing card (`KingdomTour`, `data/tutorial/kingdom_tour.tres`, `TourCard`):
 - **The first run offers it by itself.** The first time a device opens the Kingdom courtyard (`KingdomTour.should_offer`: nothing finished and never offered; never headless), the **welcome card** shows the loop (fight, XP and loot, wear gear and spend levels, go deeper) with **Show me around** and **Not now**. Not now says where the Helper is. The offer is made once (`user://tutorial.cfg`, key `offered`).
 - **Replay**: the Helper's Kingdom button (it resumes at the first unfinished stop, and opens on the welcome card when nothing is finished). The Info tab's pitch and the Glossary's new **Your Kingdom: what to do** section say where it is.
 - **Stops, in walking order** (the Duel Pit joined after the Arena and the Helper's Quests after the Wardrobe on 2026-10-30, 12 in all): Armory (gear, the 2 Specials, Super and Ultimate, locks), Trainer (levels, 6 points, learn or upgrade, reset), Gemsmith (gem slots, the risk of setting), Blacksmith (+1 to +12, failures from +6, destruction from +10, Merge), Kingdom Bank, training pen, Wardrobe (5 slots, only look and name change), Herald (online, parties, colors), Arena (rounds, walk out for the chest), Dungeon (what it is, floors, monster level, the end chest, opening the next floor and dungeon). The **closing card** lists four first steps.
-- **Online**: the Online courtyard has no tour (the live room can't pause); the Herald stop teaches it, and the Dungeon and Herald cards cover parties.
+- **Online**: the Online courtyard walks the tour as a side panel (below); the Herald stop teaches the room, and the Dungeon and Herald cards cover parties.
 - **Player colors** (a fix from the same feedback: "you don't know what your color is, so you don't know what your chest is"): in an Online dungeon party the player's own seat color is a ring under their feet and a line in the corner ("You are Blue: your chest has a blue ring"); names are Blue, Green, Violet and Ice (`DungeonMinimap.mate_color_name`).
 - Tests: `test_courtyard` (`_test_tour`), `test_dungeon_run`, `test_glossary`.
 
@@ -115,3 +123,9 @@ The War Hammer fighter is the Barbarian preset (level 30) without its shield. Th
 
 ## Open World pass (2026-11-07, wording Proposed)
 Ricardo asked for the tutorial and guide to reflect the new world. The Kingdom tour's Open World gate stop no longer says "coming soon": it teaches Go from level 3 or the first loot, camps, Interact on chests, patrols, the Quartermaster, the board, the Hoard Gate and the fall rule; the welcome and closing cards name the Open World; the Blacksmith stop names the Attributes tab (Merge is gone); the Armory stop says over-weight armor cannot be put on; the Wardrobe has 5 slots; the Dungeon stop drops gems and says only bosses drop Legendary and unique pieces; the Herald stop names Open World parties. The Glossary's Kingdom and Open World parts, Carry Weight and Uniques lines say the same, and a first patrol sighting tells a one line tip (`world_patrol`). The combat lessons needed no change (they name buttons from the player's own bindings).
+
+## Combat options step (2026-11-12, wording Proposed)
+The last step of the Basics lesson "Combo and Unique attacks" teaches the Combat options: the player stands near the dummy, presses nothing, and the game fires the Combo three times (`LessonStep.auto_flags`, `TutorialRunner.step`; every other step is still played by hand whatever the account's setting says). It points to the Trainer and Settings. The Kingdom tour's Trainer card names the Combat options too.
+
+## Tutorial-update check (2026-11-12)
+Tour stops match the courtyard's stops (17); the Trainer card now names the Combat options; the Basics lesson has the Combat options step; the final test's closing card carries RunCoach's lesson; no retired words in the tour. Not seen on a real pad or touch (hand-check on the to-do list).

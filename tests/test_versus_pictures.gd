@@ -23,6 +23,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	await _versus()
+	await _online()
 	await _emblems()
 	print("test_versus_pictures: %s (%d failures)" % ["passed" if failures == 0 else "FAILED", failures])
 	quit(1 if failures else 0)
@@ -62,10 +63,12 @@ func _versus() -> void:
 	for t in tiles:
 		check(t.icon_view.art().texture != null, "tile %s has an icon" % t.tooltip_text)
 		check(t.focus_mode == Control.FOCUS_NONE, "a tile never takes Godot's focus (each controller steers its side)")
-		var badge: ItemIcon = t.get_node_or_null("Badge")
+		var badge: ArchetypeBadge = t.get_node_or_null("Badge")
 		if badge:
 			badges += 1
-			check(badge.art().texture != null, "%s's archetype badge has a picture" % t.tooltip_text)
+			check(ItemIcons.archetype_texture(badge.archetype) != null, "%s's archetype badge has a picture" % t.tooltip_text)
+			check(not ArchetypeBadge.stats_of(badge.archetype).is_empty(), "%s's badge is ringed in its stat colour" % t.tooltip_text)
+			check(badge.size.x >= t.size.x * 0.55, "%s's badge is big enough to read" % t.tooltip_text)
 	check(badges == archetypes.size() * 2, "each saved character carries its archetype's badge")
 	# Each side's header shows its controller as an emblem chip.
 	var chips: Array[StringName] = []
@@ -121,6 +124,41 @@ func _versus() -> void:
 			cells_with_emblem += 1
 	check(cells_with_emblem >= 1, "the side select shows each controller's emblem on its cell")
 	select.queue_free()
+	await process_frame
+
+
+## Online Versus's pick page (to-do sweep, 2026-11-12): the same tiles, a main hand
+## icon per pick, a saved character's archetype badge, the chosen one checked; what
+## is sent is unchanged.
+func _online() -> void:
+	var online: Node = load("res://scenes/online_versus.tscn").instantiate()
+	root.add_child(online)
+	await process_frame
+	online.is_host = true
+	online.screen = online.Screen.HOSTING
+	online._on_connected()
+	await process_frame
+	check(online._pick_buttons.size() == online._pick_count(), "a tile per Online pick")
+	for t in online._pick_buttons:
+		check(t is ItemTile, "Online pick %s is a tile" % t.tooltip_text)
+		if t is ItemTile:
+			check(t.icon_view.art().texture != null, "Online pick %s has an icon" % t.tooltip_text)
+	online._pick(2)
+	check(online.picks[online._me()] == 2 and online._wire_pick(online._me()) == 2, "a tile picks its preset as before")
+	check(online._pick_buttons[2].icon_view.equipped and not online._pick_buttons[0].icon_view.equipped,
+		"only the chosen tile carries the check")
+	check(online._pick_name.text.contains(CATALOG.presets[2].display_name), "the chosen fighter is named above the grid")
+	# A saved character's tile carries its archetype's badge.
+	var c := CharacterSheet.new()
+	c.name = "Saved monk"
+	c.start_as(load("res://data/archetypes/monk.tres"))
+	online._my_characters.append(c)
+	online._my_fighters.append(c.to_preset(CATALOG.presets))
+	var tile: ItemTile = online._pick_tile(online._pick_count() - 1)
+	var badge: ArchetypeBadge = tile.get_node_or_null("Badge")
+	check(badge != null and ItemIcons.archetype_texture(badge.archetype) != null, "an Online character tile has its archetype badge")
+	tile.free()
+	online.queue_free()
 	await process_frame
 
 

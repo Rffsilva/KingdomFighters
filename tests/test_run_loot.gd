@@ -32,6 +32,13 @@ func _test_queue() -> void:
 	_check(got.size() == 2 and got[0].source == "Arena" and got[1].source == "Crypt", "take hands the entries oldest first")
 	_check(got[0].loot.gear.is_empty() and got[0].result.gold == 40 and got[0].xp == 120, "a run with no loot still tells its gold and XP")
 	_check(RunLoot.pending.is_empty(), "...and empties the queue")
+	var with_cart := ChestLoot.new()
+	with_cart.cart = {"food": 12, "stone": 7}
+	RunLoot.push("Crypt", with_cart, {"stored": [], "sold": [], "gold": 0}, 0, 0)
+	var carried := RunLoot.take()
+	_check(int(KingdomDues.cart_of(carried).get("food", 0)) == 12 and int(KingdomDues.cart_of(carried).get("stone", 0)) == 7, "a chest's cart reaches the dues")
+	var rolled := ChestRoller.roll(preload("res://data/loot/chest_config.tres"), preload("res://data/loot/gear_pool.tres"), 2, 12, 1, &"barbarian", 5, 0)
+	_check(int(rolled.cart.get("timber", 0)) > 0, "a rolled chest carries goods by monster level")
 
 
 ## The exit gate's portcullis rises from shut to open, easing out, and its low-poly parts exist.

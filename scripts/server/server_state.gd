@@ -20,6 +20,7 @@ signal account_disabled(account_id: int)
 const BANK_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
+const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 
 var rules: ServerRules
 var accounts: AccountBook
@@ -127,7 +128,8 @@ func _save_realm(code: String) -> void:
 
 
 func _realm_view(code: String, account_id: int) -> Dictionary:
-	return {"ok": true, "realm": realm(code).to_dict(), "member": str(account_id)}
+	return {"ok": true, "realm": realm(code).to_dict(), "member": str(account_id), "admin": kingdoms.is_admin(code, account_id),
+		"name": str(kingdoms.kingdoms.get(code, {}).get("name", ""))}
 
 
 ## A member's request on the Kingdom's own things: "realm_get" reads them; "realm_give" moves `amount` gold from
@@ -135,6 +137,10 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## "realm_claim" takes jewel `kind` for the Kingdom level whose reward waits for this member. Answers the Kingdom's
 ## things, or an error: forbidden (not a member), invalid, no_gold, no_reward. The army (docs/design/battles.md):
 ## "realm_hire" hires `count` soldiers of `kind` with the treasury (errors unknown, full, archers, elite, gold),
+## The castle (docs/design/castle.md): "realm_build" raises `building` one level (admins only: not_admin; cannot_build
+## when the Keep, goods or gold fall short), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
+## (errors level, limit, already, invalid), "realm_cart" brings a chest's goods home ({food, timber, stone}, clamped;
+## answers "stored"); "realm_get" settles the goods up to the server's clock first.
 ## "realm_siege" says the member begins a siege at `threat` (locked above the open one), "realm_battle" reports it
 ## ended: `won` and the soldiers `lost` by kind; the pay is the config's, for the threat the siege began at, a win
 ## not sooner than BattleConfig.min_real_seconds (too_fast), and only after a "realm_siege" (no_siege). The answer
@@ -170,9 +176,35 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 				vault.chest["jewels"] = jewels)
 		"realm_hire":
 			var problem := state.hire(str(account.name), StringName(str(op.get("kind", ""))), int(op.get("count", 0)),
-					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG)
+					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG)
 			if problem != "":
 				return fail(problem)
+		"realm_build":
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			var why := state.build(str(account.name), StringName(str(op.get("building", ""))), int(kingdoms.clock.call()),
+					KINGDOM_CONFIG, CASTLE_CONFIG)
+			if why != "":
+				return fail("cannot_build")
+		"realm_swear":
+			var sheet := CharacterSheet.from_code(str(op.get("code", "")), AccountVault.rules())
+			if sheet == null:
+				return fail("invalid")
+			var oath := state.swear(str(id), str(op.code), sheet.level, CASTLE_CONFIG)
+			if oath != "":
+				return fail(oath)
+		"realm_unswear":
+			if not state.unswear(str(id), str(op.get("code", ""))):
+				return fail("invalid")
+		"realm_cart":
+			var cart: Variant = op.get("cart", {})
+			if not cart is Dictionary or cart.is_empty():
+				return fail("invalid")
+			var stored := state.add_goods(str(account.name), CASTLE_CONFIG.clamp_cart(cart), int(kingdoms.clock.call()), CASTLE_CONFIG)
+			_save_realm(code)
+			var carted := _realm_view(code, id)
+			carted["stored"] = stored
+			return carted
 		"realm_siege":
 			var threat := int(op.get("threat", 0))
 			if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
@@ -193,8 +225,9 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			var view := _realm_view(code, id)
 			view["paid"] = paid
 			return view
-	if name != "realm_get":
-		_save_realm(code)
+	if name == "realm_get":
+		state.settle(int(kingdoms.clock.call()), CASTLE_CONFIG)
+	_save_realm(code)
 	return _realm_view(code, id)
 
 
@@ -299,6 +332,28 @@ func delete_account(target_id: int, delete_owned := false, bank_heir := 0) -> Di
 func _save() -> void:
 	store.write("accounts", accounts.to_dict())
 	store.write("kingdoms", kingdoms.to_dict())
+
+
+## A tutorial note from a signed-in player, kept with the account's name and
+## the time. Plain text only, bounded; an account keeps `feedback_per_account`
+## notes at a time and the inbox `feedback_max` (the oldest go first).
+func send_feedback(account: Dictionary, op: Dictionary) -> Dictionary:
+	var text := str(op.get("text", "")).strip_edges().left(rules.feedback_text_max)
+	if text == "":
+		return fail("empty")
+	var held: Array = store.read("feedback").get("notes", [])
+	var mine := 0
+	for n in held:
+		if int(n.get("account", 0)) == int(account.id):
+			mine += 1
+	if mine >= rules.feedback_per_account:
+		return fail("too_many")
+	held.append({"account": int(account.id), "name": str(account.name), "at": int(kingdoms.clock.call()),
+			"where": str(op.get("where", "")).strip_edges().left(rules.feedback_where_max), "text": text})
+	while held.size() > rules.feedback_max:
+		held.pop_front()
+	store.write("feedback", {"notes": held})
+	return {"ok": true}
 
 
 static func fail(error: String) -> Dictionary:
@@ -548,7 +603,8 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "token": token}
 		"vault_get":
 			var held := _vault(id)
-			return {"ok": true, "rev": held.rev, "roster": held.roster, "chest": held.chest}
+			return {"ok": true, "rev": held.rev, "roster": held.roster, "chest": held.chest,
+					"settings": held.get("settings", {})}
 		"vault_put":
 			var current := _vault(id)
 			var roster_in: Variant = op.get("roster", current.roster)
@@ -556,11 +612,13 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			if not roster_in is Dictionary or not chest_in is Dictionary:
 				return fail("invalid_vault")
 			if int(op.get("rev", -1)) != int(current.rev):
-				return {"ok": false, "error": "stale", "rev": current.rev, "roster": current.roster, "chest": current.chest}
+				return {"ok": false, "error": "stale", "rev": current.rev, "roster": current.roster, "chest": current.chest,
+						"settings": current.get("settings", {})}
 			if not AccountVault.fits(roster_in, chest_in):
 				return fail("too_big")
 			# The copy before this one stays too, for a client that wiped it.
-			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest})
+			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest,
+					"settings": current.get("settings", {})})
 			if rules.vault_check:
 				var allow := AccountVault.refilled(current.get("allow", {}), rules, kingdoms.clock.call())
 				current.roster = AccountVault.limit_roster(current.roster, AccountVault.clean_roster(roster_in), allow)
@@ -570,6 +628,8 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 				# The device is trusted: what it saved is kept, only cleaned.
 				current.roster = AccountVault.clean_roster(roster_in)
 				current.chest = AccountVault.clean_chest(chest_in)
+			if op.has("settings"):
+				current["settings"] = AccountVault.clean_settings(op.settings)
 			AccountVault.tuck_spares(current)
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)
@@ -580,7 +640,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle":
+		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():
@@ -588,6 +648,12 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			if _send_confirmation(account):
 				_save()
 			return {"ok": true}
+		"send_feedback":
+			return send_feedback(account, op)
+		"feedback_list":
+			if not account.owner:
+				return fail("forbidden")
+			return {"ok": true, "notes": store.read("feedback").get("notes", [])}
 		"logout":
 			accounts.close_session(str(op.token))
 			_save()

@@ -22,6 +22,13 @@ var claimed: Dictionary = {}
 var army: Dictionary = {}
 ## The highest siege threat that is open (1 to BattleConfig.max_threat): winning a threat opens the next.
 var siege_open := 1
+## The castle (docs/design/castle.md): goods by id ("food", "timber", "stone"), building levels by id (missing is 0),
+## the unix second production was last settled (0 = never) and the fighters each member swore in (member key to
+## character codes).
+var goods: Dictionary = {}
+var buildings: Dictionary = {}
+var produced_at := 0
+var sworn: Dictionary = {}
 
 
 ## The Kingdom's level (from 1) for its Renown.
@@ -114,7 +121,7 @@ func army_total() -> int:
 
 ## Why `count` soldiers of `kind` cannot be hired now, "" when they can: unknown (not a kind or count), full (past the
 ## army's battalions), archers (past one in five), elite (past one a battalion), gold (the treasury holds less).
-func hire_problem(kind: StringName, count: int, battles: BattleConfig) -> String:
+func hire_problem(kind: StringName, count: int, battles: BattleConfig, castle: CastleConfig = null) -> String:
 	if kind not in BattleConfig.KINDS or count <= 0:
 		return "unknown"
 	var after := army_total() + count
@@ -122,19 +129,156 @@ func hire_problem(kind: StringName, count: int, battles: BattleConfig) -> String
 		return "full"
 	if kind in [&"archer", &"elite"] and army_count(kind) + count > battles.allowed_of(kind, after):
 		return "archers" if kind == &"archer" else "elite"
-	if battles.price_of(kind) * count > treasury:
+	if hire_price(kind, battles, castle) * count > treasury:
 		return "gold"
+	if castle != null and castle.food_of(kind) * count > goods_of(&"food"):
+		return "food"
 	return ""
+
+
+## The gold one soldier of `kind` costs: the config's price, less the Barracks' share when a castle is passed.
+func hire_price(kind: StringName, battles: BattleConfig, castle: CastleConfig = null) -> int:
+	var base := battles.price_of(kind)
+	return base if castle == null else base * CastleEffects.hire_gold_percent(self, castle) / 100
 
 
 ## `who` hires `count` soldiers of `kind` with the treasury, with a ledger line. Returns "" or the problem.
-func hire(who: String, kind: StringName, count: int, at: int, config: KingdomConfig, battles: BattleConfig) -> String:
-	var problem := hire_problem(kind, count, battles)
+func hire(who: String, kind: StringName, count: int, at: int, config: KingdomConfig, battles: BattleConfig, castle: CastleConfig = null) -> String:
+	if castle != null:
+		settle(at, castle)
+	var problem := hire_problem(kind, count, battles, castle)
 	if problem != "":
 		return problem
-	spend(who, battles.price_of(kind) * count, "Hired %d %s" % [count, kind], at, config)
+	if castle != null:
+		goods["food"] = goods_of(&"food") - castle.food_of(kind) * count
+	spend(who, hire_price(kind, battles, castle) * count, "Hired %d %s" % [count, kind], at, config)
 	army[str(kind)] = army_count(kind) + count
 	return ""
+
+
+# --- The castle (docs/design/castle.md) ---
+
+func goods_of(good: StringName) -> int:
+	return int(goods.get(str(good), 0))
+
+
+func building_level(id: StringName) -> int:
+	return int(buildings.get(str(id), 0))
+
+
+## What each good can hold with this Kingdom's Storehouse.
+func storage_of(_good: StringName, castle: CastleConfig) -> int:
+	return castle.storage_at(building_level(&"storehouse"))
+
+
+## Units of `good` made an hour.
+func production_of(good: StringName, castle: CastleConfig) -> int:
+	var maker := CastleConfig.producer_of(good)
+	return 0 if maker == &"" else castle.production_at(good, building_level(maker))
+
+
+## Brings the goods up to `at`: the first settle grants the starting goods, later ones add whole hours of production
+## since `produced_at`, never past the storage and never taking stock away. Only the whole seconds used are consumed.
+func settle(at: int, castle: CastleConfig) -> void:
+	if produced_at <= 0:
+		produced_at = maxi(at, 1)
+		for good in CastleConfig.GOODS:
+			var start := int(castle.starting_goods.get(str(good), 0))
+			goods[str(good)] = maxi(goods_of(good), mini(start, storage_of(good, castle)))
+		return
+	var hours := (at - produced_at) / 3600
+	if hours <= 0:
+		return
+	produced_at += hours * 3600
+	for good in CastleConfig.GOODS:
+		var have := goods_of(good)
+		goods[str(good)] = maxi(have, mini(have + production_of(good, castle) * hours, storage_of(good, castle)))
+
+
+## Why building `id` one level up cannot happen now, "" when it can (the goods and gold as they stand).
+func build_problem(id: StringName, castle: CastleConfig, config: KingdomConfig) -> String:
+	if not castle.has_building(id):
+		return "There is no such building."
+	var next := building_level(id) + 1
+	if next > CastleConfig.MAX_LEVEL:
+		return "It is at its highest level."
+	if id == CastleConfig.KEEP:
+		var need := castle.keep_needs(next)
+		if level(config) < need:
+			return "The Kingdom must reach level %d first." % need
+	elif next > building_level(CastleConfig.KEEP):
+		return "The Keep must reach level %d first." % next
+	for good in [&"timber", &"stone"]:
+		var short: int = castle.cost_of(id, next, good) - goods_of(good)
+		if short > 0:
+			return "Short of %d %s." % [short, good]
+	var gold_short: int = castle.cost_of(id, next, &"gold") - treasury
+	if gold_short > 0:
+		return "Short of %d gold." % gold_short
+	return ""
+
+
+## `who` raises building `id` one level, paying timber, stone and treasury gold. Settles first. Returns "" or the problem.
+func build(who: String, id: StringName, at: int, config: KingdomConfig, castle: CastleConfig) -> String:
+	settle(at, castle)
+	var problem := build_problem(id, castle, config)
+	if problem != "":
+		return problem
+	var next := building_level(id) + 1
+	for good in [&"timber", &"stone"]:
+		goods[str(good)] = goods_of(good) - castle.cost_of(id, next, good)
+	var gold := castle.cost_of(id, next, &"gold")
+	if gold > 0:
+		spend(who, gold, "Built %s %d" % [castle.name_of(id), next], at, config)
+	else:
+		_note(who, SPEND, 0, "Built %s %d" % [castle.name_of(id), next], at, config)
+	buildings[str(id)] = next
+	return ""
+
+
+## A cart of goods comes home: settles, stores what fits and returns what was stored ({good: amount}).
+func add_goods(_who: String, amounts: Dictionary, at: int, castle: CastleConfig) -> Dictionary:
+	settle(at, castle)
+	var stored := {}
+	for good in CastleConfig.GOODS:
+		var want := maxi(int(amounts.get(str(good), 0)), 0)
+		var room := maxi(storage_of(good, castle) - goods_of(good), 0)
+		var put := mini(want, room)
+		if put > 0:
+			goods[str(good)] = goods_of(good) + put
+			stored[str(good)] = put
+	return stored
+
+
+func sworn_of(member: String) -> Array:
+	var codes: Variant = sworn.get(member, [])
+	return (codes as Array).duplicate() if codes is Array else []
+
+
+## `member` swears in a character (its code) at `level`. Returns "" or why not: level, limit, already.
+func swear(member: String, code: String, level: int, castle: CastleConfig) -> String:
+	if level < castle.sworn_min_level:
+		return "level"
+	var mine := sworn_of(member)
+	if code in mine:
+		return "already"
+	if mine.size() >= castle.sworn_limit:
+		return "limit"
+	mine.append(code)
+	sworn[member] = mine
+	return ""
+
+
+func unswear(member: String, code: String) -> bool:
+	var mine := sworn_of(member)
+	if code not in mine:
+		return false
+	mine.erase(code)
+	if mine.is_empty():
+		sworn.erase(member)
+	else:
+		sworn[member] = mine
+	return true
 
 
 ## What a battle's result does to the Kingdom: the dead leave the army, a win pays spoils into the treasury and
@@ -169,6 +313,14 @@ func to_dict() -> Dictionary:
 		out["army"] = army.duplicate()
 	if siege_open > 1:
 		out["siege_open"] = siege_open
+	if produced_at > 0:
+		out["produced_at"] = produced_at
+	if not goods.is_empty():
+		out["goods"] = goods.duplicate()
+	if not buildings.is_empty():
+		out["buildings"] = buildings.duplicate()
+	if not sworn.is_empty():
+		out["sworn"] = sworn.duplicate(true)
 	return out
 
 
@@ -195,4 +347,25 @@ static func from_dict(d: Variant) -> KingdomState:
 			if str(kind) in BattleConfig.KINDS and int(soldiers[kind]) > 0:
 				s.army[str(kind)] = int(soldiers[kind])
 	s.siege_open = maxi(int(d.get("siege_open", 1)), 1)
+	# Saves from before the castle have none of these: no goods yet (the first settle grants the start), no buildings.
+	s.produced_at = maxi(int(d.get("produced_at", 0)), 0)
+	var stock: Variant = d.get("goods", {})
+	if stock is Dictionary:
+		for good in CastleConfig.GOODS:
+			if stock.has(str(good)):
+				s.goods[str(good)] = maxi(int(stock[str(good)]), 0)
+	var built: Variant = d.get("buildings", {})
+	if built is Dictionary:
+		for id in CastleConfig.BUILDINGS:
+			if int(built.get(str(id), 0)) > 0:
+				s.buildings[str(id)] = clampi(int(built[str(id)]), 0, CastleConfig.MAX_LEVEL)
+	var oaths: Variant = d.get("sworn", {})
+	if oaths is Dictionary:
+		for member in oaths:
+			if oaths[member] is Array:
+				var codes: Array = []
+				for c in oaths[member]:
+					codes.append(str(c))
+				if not codes.is_empty():
+					s.sworn[str(member)] = codes
 	return s

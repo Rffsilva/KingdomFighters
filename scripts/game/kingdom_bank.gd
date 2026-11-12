@@ -41,6 +41,11 @@ func tab_names() -> Array:
 	return ["Bank", "Treasury"]
 
 
+## The throne room's menus are built on this one and have no bank of their own.
+func uses_bank() -> bool:
+	return true
+
+
 ## The Kingdom's own things as this menu holds them: the server's in an Online Kingdom, else the device's.
 func realm() -> KingdomState:
 	return shared_realm if remote_kingdom != "" else account.realm
@@ -197,19 +202,19 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	_busy = false
 	shared = []
 	super(character_roster, at)
-	SoundPlayer.sfx(&"chest_open")
 	if remote_kingdom != "":
-		_ask({"op": "bank_get"}, func(a: Dictionary):
-			if a.get("ok", false):
-				_take_bank(a)
-			else:
-				message = _error_text(a)
-			if visible:
-				_refresh(false))
+		if uses_bank():
+			_ask({"op": "bank_get"}, func(a: Dictionary):
+				if a.get("ok", false):
+					_take_bank(a)
+				else:
+					message = _error_text(a)
+				if visible:
+					_refresh(false))
 		_ask({"op": "realm_get"}, func(a: Dictionary):
 			if a.get("ok", false):
 				_take_realm(a)
-				if visible and tab == TREASURY_TAB:
+				if visible and (tab == TREASURY_TAB or not uses_bank()):
 					_refresh(false))
 
 
@@ -259,7 +264,7 @@ func _title_text() -> String:
 
 func _hint() -> String:
 	if tab == TREASURY_TAB:
-		return "The Treasury is the Kingdom's own gold and Renown, shared by every member."
+		return "The Treasury is the Kingdom's own gold and Renown, shared by every member. The throne room, behind the door on the keep's steps, keeps it too."
 	return "The Kingdom Bank is the Kingdom's storage, for what you don't want. Press a piece to move it across."
 
 

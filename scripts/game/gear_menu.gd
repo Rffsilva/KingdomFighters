@@ -159,6 +159,7 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	pending = ""
 	message = ""
 	visible = true
+	SoundPlayer.window_opened()
 	show_tab(0)
 
 
@@ -176,6 +177,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 
@@ -254,10 +256,10 @@ func _focused_key() -> String:
 	return String(owner.get_meta("key", "")) if owner and is_ancestor_of(owner) else ""
 
 
-func _tile_with_key(key: String) -> ItemTile:
+func _tile_with_key(key: String) -> Control:
 	for body in [_list, _detail]:
-		for t in _tiles_in(body):
-			if t.get_meta("key", "") == key:
+		for t in body.find_children("*", "Control", true, false):
+			if t.get_meta("key", "") == key and t.focus_mode != Control.FOCUS_NONE:
 				return t
 	return null
 

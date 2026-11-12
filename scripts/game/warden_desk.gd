@@ -101,6 +101,7 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 	can_start = can_go
 	why_not = reason
 	visible = true
+	SoundPlayer.window_opened()
 	_refresh()
 	_start.grab_focus()
 
@@ -109,6 +110,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

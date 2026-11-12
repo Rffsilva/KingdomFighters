@@ -528,6 +528,7 @@ func test_wall_grid_clamps_like_the_plain_loop() -> void:
 		f.pos = Vector2i(clampi(f.pos.x, -(config.arena_half_width - r) * CombatSim.UNITS_PER_PX, (config.arena_half_width - r) * CombatSim.UNITS_PER_PX),
 				clampi(f.pos.y, -(config.arena_half_height - r) * CombatSim.UNITS_PER_PX, (config.arena_half_height - r) * CombatSim.UNITS_PER_PX))
 		sim._clamp_to_walls(f, r, 0)
+		sim._settle_in_corner(f, r)
 		if f.pos != got:
 			same = false
 	_check(same, "the grid and the plain loop give the same position")

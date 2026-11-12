@@ -151,6 +151,90 @@ func _init() -> void:
 	_scenes.call_deferred()
 
 
+## Puts the character on the stop `id` and runs a tick.
+func _stand_at(yard, spot_id: StringName) -> void:
+	yard.sim.fighters[0].pos = yard.spot_area(spot_id).get_center() * CombatSim.UNITS_PER_PX
+	yard._physics_process(1.0 / 60.0)
+
+
+## The Kingdom tour in the room: a side panel, nothing pauses, it moves on as the player
+## reaches each stop, skips closed stops, can be skipped, and shares its done flag with
+## the offline tour.
+func _test_tour_hint(yard, _net, _guest) -> void:
+	var tour: KingdomTour = yard.TOUR
+	var saved_path := KingdomTour.save_path
+	KingdomTour.save_path = "user://test_online_tour.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	_check(yard.tour_hint_mode, "the Online courtyard walks the tour with the panel")
+	for s in tour.stops:
+		_check(s.hint != "" and s.hint.length() <= 60, "tour stop %s has one short line" % s.id)
+	var level: int = yard.character.level
+	yard.character.level = 1
+	KingdomTour.offer_in_headless = true
+	_check(KingdomTour.should_offer(), "a new device is offered the tour in the room")
+	yard._offer_tour()
+	_check(yard.tour_hint_on and yard.tour_hint.is_open() and not KingdomTour.should_offer(), "the offer shows the panel, once")
+	KingdomTour.offer_in_headless = false
+	yard.skip_hint_tour()
+	yard.start_tour()
+	_check(yard.tour_hint_on and yard.tour_hint.is_open() and not paused and not yard.tour_card.is_open() and not yard.tour_active,
+		"the tour starts as a panel: no card, no pause")
+	_check(yard.tour_index == 0 and yard.tour_hint._title.text == tour.stops[0].title, "the panel names the first stop")
+	yard._physics_process(1.0 / 60.0)
+	_check(yard.tour_hint._way.text.begins_with("Walk "), "the panel says which way to walk")
+	_stand_at(yard, &"armory")
+	_check(KingdomTour.read_done().has(&"armory") and yard.tour_index > 0 and not paused,
+		"reaching the stop finishes it and moves to the next")
+	_check(yard.tour_hint._title.text == tour.stops[yard.tour_index].title, "the panel shows the next stop")
+	# Closed for a new character: those stops between are passed.
+	var passed := 0
+	for k in range(1, yard.tour_index):
+		passed += int(yard.closed_reason(tour.stops[k].spot) != "")
+	_check(passed == yard.tour_index - 1 and yard.closed_reason(tour.stops[yard.tour_index].spot) == "",
+		"closed stops are skipped")
+	# Skip.
+	yard.tour_hint.skipped.emit()
+	_check(not yard.tour_hint_on and not yard.tour_hint.is_open() and not paused, "Skip closes the panel")
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_TAB
+	key.pressed = true
+	yard.tour_hint.show_stop(1, 2, null, "A", "b")
+	var got := []
+	yard.tour_hint.skipped.connect(func(): got.append(1))
+	yard.tour_hint._input(key)
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_BACK
+	pad.pressed = true
+	yard.tour_hint._input(pad)
+	_check(got.size() == 2, "Tab and the pad's View button skip too")
+	yard.tour_hint.hide_panel()
+	_check(KingdomTour.read_done().has(&"armory"), "a skipped tour keeps what was done")
+	# The Helper restarts it at the first stop not finished.
+	yard.start_tour()
+	_check(yard.tour_hint_on and not KingdomTour.read_done().has(tour.stops[yard.tour_index].id) and yard.closed_reason(tour.stops[yard.tour_index].spot) == "",
+		"the Helper restarts the tour at a stop not done yet")
+	# Finishing: every stop reached ends on a closing line, and the offline tour sees the flag.
+	yard.character.level = 30
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	yard.start_tour()
+	var open_stops := 0
+	for st in tour.stops:
+		open_stops += int(yard.closed_reason(st.spot) == "")
+	var guard := 0
+	while yard.tour_hint_on and guard < 40:
+		guard += 1
+		var stop: TourStop = tour.stops[yard.tour_index]
+		_stand_at(yard, stop.spot)
+	_check(not yard.tour_hint_on and yard.tour_hint.is_done() and KingdomTour.read_done().size() == open_stops,
+		"reaching the last stop ends the tour on a closing line")
+	_check(tour.progress(KingdomTour.read_done()).x == open_stops,
+		"the offline tour counts the stops done in the room")
+	yard.tour_hint.hide_panel()
+	yard.character.level = level
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(KingdomTour.save_path))
+	KingdomTour.save_path = saved_path
+
+
 func _scenes() -> void:
 	_current = "scenes"
 	var roster := CharacterRoster.new(TEST_SAVE)
@@ -207,6 +291,7 @@ func _scenes() -> void:
 	yard.use_spot(&"helper")
 	_check(yard.helper.is_open() and not paused, "the Helper opens without pausing the room")
 	yard.helper.close()
+	_test_tour_hint(yard, net, guest)
 	yard.open_scene = func(_path: String): pass
 	_check(guest.link.remotes[0].sheet.name == "Una", "and the host's character was sent on")
 	yard._back()

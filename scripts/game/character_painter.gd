@@ -345,8 +345,9 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var own := race_look.folder if race_look and race_look.own_body else ""
 	own = _unit_body_folder(f, own)
 	_body_folder = own
-	# A god that sits wide on the ground reaches further below its feet (data/boss_builds.json "ground_drop").
-	var ground := float(boss_build(f.stats.unit).get("ground_drop", 0.0))
+	# A god that sits wide on the ground reaches further below its feet (data/boss_builds.json "ground_drop"), a
+	# length of the body like the rig's own drops, so it grows with the unit's size.
+	var ground := float(boss_build(f.stats.unit).get("ground_drop", 0.0)) * s.size_percent() / 100.0
 	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop + ground, own)
 	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
 	if not kick.is_empty() and kick.behind:
@@ -360,6 +361,10 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var body_mirror := -1.0 if DIRECTIONS[posed.body_facing][1] else 1.0
 	_draw_part(canvas, "body_" + body_dir, s.chest, hip, body_mirror, squash, tint, rig.body_drop,
 		own if own != "" else folder, tilt)
+	var token := _echo_of(s)
+	if token != "":
+		_draw_layers(canvas, "%s/%s/body_%s" % [rig.armor_folder, token, body_dir],
+			_part_transform(hip, body_mirror, squash, tilt), rig.body_drop, tint)
 	var head_squash := squash * head_grow
 	var head_folder := folder
 	if race_look:
@@ -369,7 +374,7 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var neck := feet - Vector2(0, rig.neck_height * squash.y) + head_shift
 	var head_dir: String = DIRECTIONS[posed.head_facing][0]
 	var head_mirror := -1.0 if DIRECTIONS[posed.head_facing][1] else 1.0
-	_draw_head(canvas, head_dir, null if BossRules.unbound(f) else s.helm, look, head_folder, hip + (neck - hip).rotated(tilt),
+	_draw_head(canvas, head_dir, null if BossRules.unbound(f) else helm_of(f), look, head_folder, hip + (neck - hip).rotated(tilt),
 		head_mirror, head_squash, tint, tilt, posed.get("hair_shift", Vector2.ZERO))
 
 	if not kick.is_empty() and not kick.behind:
@@ -1622,6 +1627,24 @@ static func is_mini_boss(stats: FighterStats) -> bool:
 		and stats.race_fighter == &"")
 
 
+## The gods' echoes beyond the soldiers (specs/god-echoes.md step 2): a Race Fighter wears player gear, so it carries
+## a small charm of its race's god at the belt, drawn over its chest piece (art/armor/<folder>/body_<dir>,
+## tools/lowpoly/god_tokens.py). View only: read from the stats, never stored.
+const ECHO_CHARMS := {&"goblin": "echo_goblin_charm", &"skeleton": "echo_skeleton_charm", &"orc": "echo_orc_charm",
+	&"troll": "echo_troll_charm", &"demon": "echo_demon_charm", &"dragonkin": "echo_dragonkin_charm"}
+## A token every figure this painter draws wears (a camp civilian's daub: NpcFigures), or empty.
+var echo := ""
+
+
+## The token folder drawn over `stats`' chest: the painter's own, a Race Fighter's charm, or none.
+func _echo_of(stats: FighterStats) -> String:
+	if echo != "":
+		return echo
+	if stats.race_fighter != &"" and stats.race != null:
+		return ECHO_CHARMS.get(stats.race.id, "")
+	return ""
+
+
 ## The build of a fighter that is no boss but not one of the crowd either: a Race Fighter's own frame (by its id) or
 ## a mini-boss's. Empty for everyone else.
 static func side_build(stats: FighterStats) -> Dictionary:
@@ -1676,6 +1699,29 @@ func _race_tints(race_look: RaceLook, fighter: RaceFighterData = null) -> void:
 			_tints[pair[0]] = Color(c.r / rig.skin_key, c.g / rig.skin_key, c.b / rig.skin_key, 1.0)
 
 
+## The helm a fighter is drawn with: in a transformation (BuffData.form_moves) the form's own crown
+## (data/form_gear/<form>_crown.tres, tools/lowpoly/form_armor.py, 2026-11-12), else what it wears. View only.
+const FORM_CROWNS := "res://data/form_gear/%s_crown.tres"
+static var _form_crowns := {}
+
+
+static func form_crown(buff: BuffData) -> ArmorData:
+	if buff == null or not buff.is_form():
+		return null
+	if not _form_crowns.has(buff.id):
+		var path := FORM_CROWNS % buff.id
+		_form_crowns[buff.id] = load(path) if ResourceLoader.exists(path) else null
+	return _form_crowns[buff.id]
+
+
+func helm_of(f: FighterState) -> ArmorData:
+	if f.buff and f.status != FighterState.Status.KO:
+		var crown := form_crown(f.buff)
+		if crown:
+			return crown
+	return f.stats.helm
+
+
 ## The look a named race Fighter is drawn with: its race's head and hair
 ## pieces (RaceFighterData.face / hair) and its armor dye.
 func _fighter_look(fighter: RaceFighterData) -> Appearance:
@@ -1684,6 +1730,8 @@ func _fighter_look(fighter: RaceFighterData) -> Appearance:
 		a.face = fighter.face
 		a.hair = fighter.hair
 		a.armor_dye = fighter.armor_dye
+		if fighter.armor_dye_color.a > 0.0:
+			a.set_custom("armor_dye", fighter.armor_dye_color, rig.skin_tones.size())
 		_fighter_looks[fighter.id] = a
 	return _fighter_looks[fighter.id]
 

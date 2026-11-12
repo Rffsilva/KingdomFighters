@@ -10,6 +10,9 @@ extends RefCounted
 
 const DEVICE := "device"
 const ACCOUNT := "account"
+## The pick that keeps the pieces of both chests (Proposed, 2026-11-12).
+const COMBINE := "combine"
+const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 
 
 ## One character as a string that is the same for the same character, whatever
@@ -93,8 +96,64 @@ static func apply(plan: Dictionary, choices := {}) -> Dictionary:
 		from_device = from_device or (not from.is_empty() and is_same(from, row.device))
 	var chest: Dictionary = plan.chest
 	var chest_from := _side(chest, choices.get("chest", chest.newer))
+	if chest.kind == "conflict" and choices.get("chest", "") == COMBINE:
+		chest_from = combine_chests(chest.device, chest.account).chest
 	return {"roster": {"slots": slots}, "chest": chest_from if chest.kind != "empty" else AccountStore.to_dict(AccountChest.new()),
-			"roster_from_device": from_device, "chest_from_device": not chest_from.is_empty() and is_same(chest_from, chest.device)}
+			"roster_from_device": from_device, "chest_from_device": not chest_from.is_empty() and (is_same(chest_from, chest.device) or choices.get("chest", "") == COMBINE)}
+
+
+## Both chests in one, piece by piece (the third pick on the chest's row). A
+## piece is the same piece when its file, rarity, archetype, attributes and
+## Upgrade level match, and both chests holding it count it once: a piece
+## copied on both sides from before they parted is never doubled, one of
+## which there are two stays two. The account's chest comes first; the
+## device's other pieces follow into the same place (Armory or Kingdom Bank)
+## while there is room, and what does not fit stays on the device. Jewels and
+## gold take the larger of the two, and a boss's unique misses the smaller. The
+## Kingdom's own things (Renown, the treasury) are the account's.
+## Returns {"chest": the merged document, "left_out": pieces that did not fit}.
+static func combine_chests(device: Dictionary, account: Dictionary) -> Dictionary:
+	var out := account.duplicate(true)
+	var held := {}
+	for key in ["pieces", "kingdom"]:
+		for e in account.get(key, []):
+			var f := JSON.stringify(e)
+			held[f] = int(held.get(f, 0)) + 1
+	var seen := {}
+	var left_out := 0
+	for key in ["pieces", "kingdom"]:
+		var room: int = (CHEST_CONFIG.kingdom_capacity if key == "kingdom"
+				else (CHEST_CONFIG.armory_capacity if CHEST_CONFIG.armory_capacity > 0 else 1 << 30))
+		var target: Array = out.get(key, [])
+		for e in device.get(key, []):
+			var f := JSON.stringify(e)
+			seen[f] = int(seen.get(f, 0)) + 1
+			if seen[f] <= int(held.get(f, 0)):
+				continue
+			if target.size() >= room:
+				left_out += 1
+				continue
+			target.append(e.duplicate(true))
+		out[key] = target
+	var jewels: Array = []
+	var a_jewels: Array = account.get("jewels", [])
+	var d_jewels: Array = device.get("jewels", [])
+	for i in maxi(a_jewels.size(), d_jewels.size()):
+		jewels.append(maxi(int(a_jewels[i]) if i < a_jewels.size() else 0, int(d_jewels[i]) if i < d_jewels.size() else 0))
+	out["jewels"] = jewels
+	out["gold"] = maxi(int(account.get("gold", 0)), int(device.get("gold", 0)))
+	var misses := {}
+	var a_misses: Dictionary = account.get("unique_misses", {})
+	var d_misses: Dictionary = device.get("unique_misses", {})
+	for boss in a_misses:
+		if d_misses.has(boss):
+			misses[boss] = mini(int(a_misses[boss]), int(d_misses[boss]))
+	if not misses.is_empty():
+		out["unique_misses"] = misses
+	else:
+		out.erase("unique_misses")
+	out["saved_at"] = int(Time.get_unix_time_from_system())
+	return {"chest": out, "left_out": left_out}
 
 
 ## The side of a row to take: the only one that has it, or the pick.

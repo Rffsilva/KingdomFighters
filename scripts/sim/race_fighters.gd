@@ -124,7 +124,7 @@ static func _wear(f: RaceFighterData, s: FighterStats) -> void:
 	var main := _weapon(entry, f.main_family, tier)
 	var off := _weapon(entry, f.off_family, tier) if f.off_family != &"" else null
 	if main:
-		s.weapon = GearInstance.make(main, rarity, _gems(f.weapon_attributes, rarity, size), gear_level)
+		s.weapon = WeaponPicks.baked(GearInstance.make(main, rarity, _gems(f.weapon_attributes, rarity, size), gear_level), f.ender_pick, f.unique_pick)
 	if main and main.two_handed:
 		off = null
 	s.off_hand = GearInstance.make(off, 0, [], gear_level) if off else null

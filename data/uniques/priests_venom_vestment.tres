@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"priests_venom_vestment"
 unique_id = &"priests_venom_vestment"
 rarity = 3
-art_id = &"runescribe_robe"
 display_name = "Wyrm-Priest's Venom Vestment"
 slot = 2
 armor_type = 9

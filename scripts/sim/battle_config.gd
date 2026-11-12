@@ -55,6 +55,14 @@ const ORDER_FALL_BACK := 3
 ## Hold: the line is this far in front of the gate, a soldier keeps within this of its spot.
 @export var hold_line_px := 420
 @export var hold_leash_px := 240
+## The castle's Watchtower (docs/design/castle.md): wall archers stand this far behind the gate line, spread across this
+## width, hold within this leash, and never more than the maximum.
+@export var wall_archer_spread_px := 260
+@export var wall_archer_back_px := 70
+@export var wall_archer_leash_px := 30
+@export var max_wall_archers := 6
+## A sworn fighter leading a side lane stands this many ranks behind the hold line's first rank.
+@export var sworn_lane_back_ranks := 2
 ## Push: the goal is this far in front of the enemy camp, no leash.
 @export var push_stop_px := 500
 ## Fall back to me: soldiers stay within this of their leader.

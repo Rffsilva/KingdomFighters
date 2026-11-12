@@ -1161,17 +1161,26 @@ def recipes():
     import sfx_sampled
     for name, fn in sfx_sampled.recipes().items():
         r[name] = _Sampled(name, fn)
+    # Every menu sound is made from CC0 recordings too since 2026-11-12 (Ricardo: "Menu sounds are
+    # horrible", direction A "Keep of stone and iron"): tools/audio/sfx_menu.py replaces the ui, gear, gold,
+    # loot sting, quest and jingle recipes above for its ids, and adds ui_open, ui_close, ui_slider and the
+    # ui_move takes.
+    import sfx_menu
+    for name, fn in sfx_menu.recipes().items():
+        r[name] = _Sampled(name, fn, sfx_menu.render)
     return r
 
 
 class _Sampled:
-    """A recipe from sfx_sampled: rendered and finished there (room, crack, length, loudness), so it skips
-    sfx32.polish, which was made for the synthesized sounds."""
+    """A recipe made from recordings (sfx_sampled, or sfx_menu with its own `render`): rendered and finished
+    there (room, length, loudness), so it skips sfx32.polish, which was made for the synthesized sounds."""
 
-    def __init__(self, name, fn):
-        self.name, self.fn = name, fn
+    def __init__(self, name, fn, render=None):
+        self.name, self.fn, self.render = name, fn, render
 
     def __call__(self):
+        if self.render:
+            return self.render(self.name, self.fn)
         import sfx_sampled
         return sfx_sampled.render(self.name, self.fn)
 

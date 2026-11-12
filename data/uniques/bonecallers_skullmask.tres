@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"bonecallers_skullmask"
 unique_id = &"bonecallers_skullmask"
 rarity = 3
-art_id = &"runescribe_cowl"
 display_name = "Bonecaller's Skullmask"
 slot = 0
 armor_type = 9

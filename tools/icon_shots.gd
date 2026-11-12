@@ -139,6 +139,9 @@ func _initialize() -> void:
 		var hero := CharacterSheet.new()
 		hero.name = "Brann"
 		hero.start_as(ARCHETYPES.archetypes[0])
+		if _args.has("floors"):
+			# floors=<n>: the Crypt's first n floors cleared, so the Gatekeeper preselects the next (3: the boss room).
+			hero.dungeon_floors["crypt"] = int(_args.floors)
 		gate.sheet = hero
 		get_root().add_child(gate)
 		_screen = gate

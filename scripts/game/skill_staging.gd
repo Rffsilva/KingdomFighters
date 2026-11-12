@@ -48,6 +48,21 @@ const SLAM_HEAD := 26.0
 const LANCE_LENGTH := 1.6
 const LANCE_ROOT := 0.9
 const LANCE_GROW := 3
+## Reach effects (a weapon move whose box is longer than its weapon): the width of the lance and the hook's
+## line (px), ticks the effect shows before the first active frame (it is full by then), ticks it lingers
+## after the last (a hook drags back over them), the hook's waves and its claw's size as a share of the
+## reach, and how far a hook has dragged back by the end of its linger (share of its length).
+const REACH_WIDTH := 12.0
+const REACH_LEAD := 3
+const REACH_LINGER := 8
+const HOOK_WAVES := 1.5
+const HOOK_WAVE_SIZE := 0.05
+const HOOK_CLAW := 0.12
+const HOOK_DRAG := 0.55
+## The wave: its crescent's radius as a share of the reach, how far it opens (radians), its thickness.
+const WAVE_SIZE := 0.3
+const WAVE_OPEN := 1.3
+const WAVE_THICK := 0.35
 ## The rush streak behind a rushing fighter: lines and their length per rung scale.
 const RUSH_LINES := 5
 const RUSH_STREAK := 70.0
@@ -595,6 +610,124 @@ func draw_strike(f: FighterState, feet: Vector2) -> void:
 			_draw_lance(f, feet, front * scale * LANCE_LENGTH, width, a, colors, alpha, since)
 		SLAM:
 			_draw_slam(f, feet, front, scale, width, colors, alpha, since)
+
+
+## --- Reach effects: a weapon move's box drawn to its far end ---
+
+## The reach effect of a weapon move (&"" for none): its shape in EffectLooks.reach_shapes.
+static func reach_shape(a: ActionData, looks: EffectLooks) -> StringName:
+	return looks.reach_shape(a.id) if a != null else &""
+
+
+## How far from the fighter's center (px) the effect reaches: the hit box's far end, from its data.
+static func reach_length(a: ActionData, stats: FighterStats) -> float:
+	return float(stats.radius() + stats.scaled(a.reach))
+
+
+## The effect's far end on the floor (px from the fighter's center, sim axes) at a facing.
+static func reach_end(a: ActionData, stats: FighterStats, facing: int) -> Vector2:
+	return Vector2(Facing.VECTORS[facing]).normalized() * reach_length(a, stats)
+
+
+## The ticks of the action the effect is drawn in: from REACH_LEAD before the first active frame to the end
+## of the linger. Returns [first, last) as action ticks.
+static func reach_window(a: ActionData) -> Vector2i:
+	return Vector2i(a.startup - REACH_LEAD, a.startup + a.active + REACH_LINGER)
+
+
+## Whether the effect covers the hit box at a facing: it is drawn through every active frame and its far end
+## is within `slack` px of the box's far end, along the box's line.
+static func reach_covers(a: ActionData, stats: FighterStats, looks: EffectLooks, facing: int, box_end: Vector2, slack := 4.0) -> bool:
+	if reach_shape(a, looks) == &"":
+		return false
+	var w := reach_window(a)
+	if w.x > a.startup or w.y < a.startup + a.active:
+		return false
+	return reach_end(a, stats, facing).distance_to(box_end) <= slack
+
+
+## Draws a weapon move's reach effect through its active frames, in its element's colours.
+func draw_reach(f: FighterState, feet: Vector2) -> void:
+	if off:
+		return
+	if f.status != FighterState.Status.ACTION or f.action == null or BossRules.is_boss(f):
+		return
+	var a := f.action
+	var shape := reach_shape(a, ArenaView.LOOKS)
+	if shape == &"":
+		return
+	var since := f.action_tick - a.startup
+	var w := reach_window(a)
+	if f.action_tick < w.x or f.action_tick >= w.y:
+		return
+	var colors: Array = ArenaView.STYLE.type_colors(ArenaView.LOOKS.element(a.id))
+	var alpha := (1.0 if since < a.active else 1.0 - float(since - a.active) / maxf(REACH_LINGER, 1.0)) * yield_share
+	var length := reach_length(a, f.stats) - float(f.stats.radius())
+	match shape:
+		&"lance":
+			_draw_lance(f, feet, length, REACH_WIDTH, a, colors, alpha, since + LANCE_GROW)
+		&"wave":
+			_draw_wave(f, feet, length, since, a, colors, alpha)
+		&"hook":
+			_draw_hook(f, feet, length, since, a, colors, alpha)
+
+
+## A mana wave off the weapon's tip: a streak running out along the box and a crescent on the floor whose
+## leading edge is the box's far end, its horns trailing back toward the fighter.
+func _draw_wave(f: FighterState, feet: Vector2, length: float, since: int, a: ActionData, colors: Array, alpha: float) -> void:
+	var along: Vector2 = v._screen_dir(f.facing)
+	var dir: Vector2i = Facing.VECTORS[f.facing]
+	var side: Vector2 = v._screen_vector(Vector2i(-dir.y, dir.x))
+	var radius := length * WAVE_SIZE
+	var out := clampf(float(since + REACH_LEAD + 1) / (REACH_LEAD + 1), 0.0, 1.0)
+	var far := feet + along * (float(f.stats.radius()) + length * out)
+	var center := far - along * radius
+	var outer := PackedVector2Array()
+	var inner := PackedVector2Array()
+	for k in 17:
+		var ang := lerpf(-WAVE_OPEN, WAVE_OPEN, float(k) / 16.0)
+		var d := along * cos(ang) + side * sin(ang)
+		outer.append(center + d * radius)
+		inner.append(center + d * radius * (1.0 - WAVE_THICK) - along * radius * 0.1 * (1.0 - absf(sin(ang))))
+	var poly := outer.duplicate()
+	for k in range(inner.size() - 1, -1, -1):
+		poly.append(inner[k])
+	v.draw_colored_polygon(poly, Color(colors[0], 0.55 * alpha))
+	v.draw_polyline(outer, Color(ArenaView.STYLE.ink, 0.7 * alpha), REACH_WIDTH * 0.5)
+	v.draw_polyline(outer, Color(colors[0], 0.95 * alpha), REACH_WIDTH * 0.3)
+	v.draw_polyline(outer, Color(colors[1], alpha), 2.5)
+	var root := feet - Vector2(0, v._painter_of(f).rig.shoulder_height - 4.0) + along * float(f.stats.radius())
+	v.draw_line(root, center + along * radius * 0.2 - Vector2(0, 14.0), Color(colors[1], 0.6 * alpha), 2.5)
+	if since >= 0 and since < a.active:
+		v._draw_star(far - Vector2(0, 8.0), REACH_WIDTH * 1.1, 5, colors, alpha, v.sim.tick)
+
+
+## A pulling hook: a wavy tendril out from the body to the box's end with a claw curling at its tip, that
+## drags back toward the body through the linger.
+func _draw_hook(f: FighterState, feet: Vector2, length: float, since: int, a: ActionData, colors: Array, alpha: float) -> void:
+	var along: Vector2 = v._screen_dir(f.facing)
+	var side := along.orthogonal()
+	var root := feet - Vector2(0, v._painter_of(f).rig.shoulder_height - 4.0) + along * float(f.stats.radius())
+	var out := clampf(float(since + REACH_LEAD + 1) / (REACH_LEAD + 1), 0.0, 1.0)
+	var drag := clampf(float(since - a.active) / maxf(REACH_LINGER, 1.0), 0.0, 1.0) * HOOK_DRAG if since >= a.active else 0.0
+	var reach := length * out * (1.0 - drag)
+	var pts := PackedVector2Array()
+	for k in 17:
+		var u := float(k) / 16.0
+		var sway := sin(u * TAU * HOOK_WAVES + float(since) * 0.5) * length * HOOK_WAVE_SIZE * sin(u * PI)
+		pts.append(root + along * reach * u + side * sway)
+	var tip := pts[pts.size() - 1]
+	# The claw: the line curls over to one side at the tip and back along itself.
+	var claw := length * HOOK_CLAW
+	for k in range(1, 7):
+		var ang := float(k) / 6.0 * PI
+		pts.append(tip + along * sin(ang) * claw * 0.6 - side * (1.0 - cos(ang)) * claw * 0.5)
+	var ink := ArenaView.STYLE.ink
+	v.draw_polyline(pts, Color(ink, 0.7 * alpha), REACH_WIDTH * 0.8)
+	v.draw_polyline(pts, Color(colors[0], 0.95 * alpha), REACH_WIDTH * 0.5)
+	v.draw_polyline(pts, Color(colors[1], alpha), maxf(2.0, REACH_WIDTH * 0.18))
+	if since >= 0 and since < a.active:
+		v._draw_star(tip, REACH_WIDTH * 1.2, 5, colors, alpha, v.sim.tick)
 
 
 ## A ghost weapon arc: a big inked crescent in the Skill's colours sweeping across the front at the reach,

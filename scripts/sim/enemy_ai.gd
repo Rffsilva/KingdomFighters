@@ -293,6 +293,14 @@ static func _wait_for_slot(i: int, f: FighterState, input: SimInput, gap: int, t
 static func reach_of(a: ActionData, body_radius := 0, size_percent := 100, tip_px := 0) -> int:
 	if a.projectile:
 		var shot := a.projectile
+		if shot.ai_cast_range > 0:
+			return shot.ai_cast_range
+		# A ring of orbiters only strikes what comes into the ring; a seeker circles its owner until an
+		# opponent is within its seek range, then hunts it. Neither flies straight for speed x lifetime.
+		if shot.motion == ProjectileData.Motion.ORBIT:
+			return shot.orbit_radius + shot.radius
+		if shot.motion == ProjectileData.Motion.SEEK:
+			return shot.orbit_radius + shot.seek_range + shot.radius
 		var tip := tip_px if shot.spawn_distance <= CombatSim.GROUND_CAST_MIN_DISTANCE else 0
 		return shot.spawn_distance + tip + shot.radius + shot.speed * shot.lifetime / CombatSim.TICKS_PER_SECOND
 	if a.reach > 0:

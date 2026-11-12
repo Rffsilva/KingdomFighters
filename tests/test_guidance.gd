@@ -25,6 +25,7 @@ func _init() -> void:
 	_test_tracker()
 	_test_plain_text()
 	_test_help_topics()
+	_test_tip_wrap()
 	_test_coach()
 	_test_run_loot()
 	_test_courtyard.call_deferred()
@@ -196,10 +197,41 @@ func _test_help_topics() -> void:
 	_check(Tips.TEXTS.has(&"siege_orders") and Tips.TEXTS[&"siege_orders"].contains("Order"), "a tip tells how to give orders")
 	var tour := load("res://data/tutorial/kingdom_tour.tres") as KingdomTour
 	_check(tour.stops.any(func(st): return st.id == &"marshal" and st.spot == &"marshal"), "the Kingdom tour has a card at the Marshal")
-	for id in [&"attributes", &"skills", &"gear_levels", &"kingdom", &"dungeons", &"battles"]:
+	var castle := Glossary.topic(&"castle", CONFIG, Color.WHITE)
+	var castle_cfg := load("res://data/kingdom/castle_config.tres") as CastleConfig
+	_check(castle.contains("throne") and castle.contains("Sworn fighters") and castle.contains("%d of each at level 1" % castle_cfg.storage_at(1)), "the Castle part names the stations and reads its numbers from CastleConfig")
+	_check(castle.contains("Elite %d food" % castle_cfg.food_of(&"elite")), "...and the hiring food")
+	_check(Tips.TEXTS.has(&"throne_door") and Tips.TEXTS[&"throne_door"].contains("throne room"), "a tip tells the throne room's door is open")
+	_check(tour.stops.any(func(st): return st.id == &"throne" and st.spot == &"throne"), "the Kingdom tour has a card at the throne room")
+	for page in [&"castle_table", &"roll_menu", &"throne_menu"]:
+		var menu = load("res://scripts/game/%s.gd" % page).new()
+		_check(menu.help_topic_name() == &"castle" and Glossary.TOPICS.has(&"castle"), "%s's ? opens the Castle part" % page)
+		menu.free()
+	for id in [&"attributes", &"skills", &"gear_levels", &"kingdom", &"dungeons", &"battles", &"castle"]:
 		_check(Glossary.TOPICS.has(id), "the %s part exists for the menus' ? buttons" % id)
 	for page in Screen.HELP_TOPICS:
 		_check(Glossary.TOPICS.has(Screen.HELP_TOPICS[page]), "the Characters screen's page %s opens a real part" % page)
+	# The "?" wears its part's picture, and its hover tip is a picture row (to-do sweep, 2026-11-12).
+	var header := MenuHeader.new()
+	root.add_child(header)
+	for id in Glossary.TOPICS:
+		header.help_topic = id
+		_check(header._help_button.icon != null, "the ? for %s shows the part's picture" % id)
+	var tip: Control = header._help_button._make_custom_tooltip("What this means: Buffs")
+	_check(tip != null and tip.find_children("*", "TextureRect", true, false).size() == 1, "the ?'s tip is its picture and its words")
+	tip.free()
+	header.queue_free()
+
+
+## A long tip wraps onto at most 3 rows that each fit the plate, and nothing is lost.
+func _test_tip_wrap() -> void:
+	var font := ThemeDB.fallback_font
+	for id in Tips.TEXTS:
+		var rows := TipTracker.wrap_rows(font, Tips.TEXTS[id], 17, 900.0)
+		_check(rows.size() >= 1 and rows.size() <= 3, "tip %s fits 3 rows" % id)
+		_check(" ".join(rows) == Tips.TEXTS[id], "tip %s loses no word when wrapped" % id)
+		for r in rows:
+			_check(font.get_string_size(r, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x <= 900.0, "a row of tip %s fits the plate" % id)
 
 
 func _test_coach() -> void:
@@ -260,6 +292,29 @@ func _test_run_loot() -> void:
 	_check(got[0].lesson == "Block more." and got[1].lesson == "", "a run's lesson rides with its summary")
 
 
+## Versus ends its match on the lesson for a person playing the first side.
+func _test_versus_lesson() -> void:
+	ViewSettings.set_hints(true, VIEW_FILE)
+	var versus = load("res://scenes/versus.tscn").instantiate()
+	root.add_child(versus)
+	await process_frame
+	versus._start_fight()
+	_check(versus.view.coach.enabled, "a Versus match keeps a lesson")
+	versus.view.coach.ticks = RunCoach.MIN_TICKS
+	versus.view.coach.hits_taken = 1
+	versus.wins = [2, 0] as Array[int]
+	versus.setup.controllers = [0] as Array[int]
+	versus.setup.side_of = {0: 0}
+	versus._open_menu()
+	var human: bool = versus.setup.controller_on(0) != VersusSetup.NOBODY
+	_check(versus._menu_lesson.visible == human, "the lesson shows when a person plays side 1")
+	if human:
+		_check(versus._menu_lesson.text.begins_with("Lesson for P1: A clean run"), "and is the coach's line")
+	get_root().get_tree().paused = false
+	versus.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(VIEW_FILE))
+
+
 func _test_courtyard() -> void:
 	var roster := CharacterRoster.new(TEST_SAVE)
 	var c := CharacterSheet.new()
@@ -295,6 +350,7 @@ func _test_courtyard() -> void:
 	Courtyard.account_path = AccountStore.SAVE_PATH
 	for f in [TEST_SAVE, TEST_ACCOUNT, TIPS_FILE, VIEW_FILE]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	await _test_versus_lesson()
 	if _failures.is_empty():
 		print("test_guidance: all passed")
 		quit(0)

@@ -33,4 +33,4 @@ Don't paste the whole list; link `docs/todo.md`.
 - Tell Ricardo which threads started, in a line each, with links.
 
 ## 5. When he answers a question
-Record the decision (the thread you start does it, per the project docs rule: the relevant design doc plus a dated line in `docs/decisions.md`), turn the entry to `ready` with the answer in its text, and, if he wants it now, start it as in step 4. If he says "later" or "no", leave the entry (or delete it if he says drop it) and don't ask again in the same conversation.
+Record the decision (the thread you start does it, per the project docs rule: the relevant design doc plus a dated line in `docs/decisions/<year>-<month>.md`), turn the entry to `ready` with the answer in its text, and, if he wants it now, start it as in step 4. If he says "later" or "no", leave the entry (or delete it if he says drop it) and don't ask again in the same conversation.

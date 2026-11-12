@@ -40,6 +40,11 @@ func _init() -> void:
 	_check(SkillStaging.sky_worthy(load("res://data/supers/arrow_eclipse.tres")), "Arrow Eclipse gets the sky moment")
 	_check(not SkillStaging.sky_worthy(load("res://data/supers/aegis_of_flame.tres")), "a 1 bar Super does not")
 
+	# Reach effects: every one is a known shape.
+	for id in LOOKS.reach_shapes:
+		_check(LOOKS.reach_shapes[id] in EffectLooks.REACH_SHAPES, "%s has a known reach shape" % id)
+	_check(LOOKS.reach_shapes.size() == 7, "seven moves have a reach effect")
+
 	# Archetypes from requirements.
 	var a := ActionData.new()
 	a.requires_intelligence = 30

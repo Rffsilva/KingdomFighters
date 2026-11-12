@@ -30,6 +30,10 @@ const DEFS := {
 	&"kingdom_bank": [0, 90, 0, 90, 0],
 	&"armory": [165, 310, 210, 80, 19],
 	&"banker": [175, 330, 100, 60, 7],
+	# The Kingdom's folk at every land's outpost (WorldAlive.FOLK).
+	&"folk_farrier": [170, 300, 180, 90, 23],
+	&"folk_healer": [190, 420, 260, 80, 59],
+	&"folk_farmer": [160, 360, 240, 80, 97],
 }
 
 
@@ -131,6 +135,8 @@ const LOOKS := {
 	&"timeline": [210, 2, 3, 2, 1, 2],
 	&"gambler": [140, 2, 1, 2, 3, 2, 2],
 	&"marshal": [170, 2, 1, 2, 0, 2, 3, 2, 4],
+	## The Steward reads his ledger toward the castle table and looks up now and then.
+	&"steward": [230, 1, 2, 1, 0, 1],
 	&"gatekeeper": [110, 2, 1, 2, 3, 2, 0, 2, 4],
 	&"arena": [140, 2, 3, 2, 1, 7],
 	&"duel_pit": [160, 2, 1, 2, 3, 0, 4],
@@ -139,6 +145,9 @@ const LOOKS := {
 	&"kingdom_bank": [220, 2, 1, 2],
 	&"banker": [220, 2, 1, 2],
 	&"quartermaster": [180, 2, 3, 2, 1],
+	&"folk_farrier": [160, 0, 0, 1, 2, 0],
+	&"folk_healer": [200, 4, 3, 4, 2],
+	&"folk_farmer": [150, 2, 1, 0, 2, 3],
 }
 const DEFAULT_LOOK := [160, 2, 1, 2, 3]
 
@@ -156,7 +165,7 @@ const PACE := {
 
 ## id: how many times its act repeats inside the act window (the smith's hammer falls three times).
 ## The Marshal taps the map twice with his baton.
-const REPEAT := {&"blacksmith": 3, &"trainer": 2, &"gambler": 2, &"marshal": 2}
+const REPEAT := {&"blacksmith": 3, &"folk_farrier": 3, &"trainer": 2, &"gambler": 2, &"marshal": 2}
 
 
 ## Whether `id` glances at the character `dist` courtyard pixels away on this tick.

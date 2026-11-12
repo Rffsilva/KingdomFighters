@@ -20,7 +20,7 @@ const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 const GROUPS := [
 	["Fighting", [&"basics", &"resources", &"skills", &"buffs", &"frame_data", &"defending", &"poise"]],
 	["Your build", [&"stats", &"power", &"damage", &"defenses", &"attributes", &"gear_levels"]],
-	["The world", [&"kingdom", &"dungeons", &"open_world", &"battles", &"races"]],
+	["The world", [&"kingdom", &"dungeons", &"open_world", &"battles", &"castle", &"races"]],
 ]
 
 ## Each part's icon: an icon the game already draws (no new art), and the tint it takes on the ink.
@@ -42,6 +42,7 @@ const PART_ICONS := {
 	&"dungeons": ["res://art/icons/menu/dungeon_crypt.png", &""],
 	&"open_world": ["res://art/icons/menu/brazier_lit.png", &""],
 	&"battles": ["res://art/icons/menu/siege_gate.png", &""],
+	&"castle": ["res://art/icons/castle/keep.png", &""],
 	&"races": ["res://art/icons/menu/rank_champion.png", &""],
 }
 
@@ -153,6 +154,8 @@ const ROW_HEIGHT := 40.0
 const PART_ICON := 30.0
 const ENTRY_ICON := 40.0
 const ENTRY_GAP := 12.0
+## The picture rows' icon as a share of an entry's.
+const ROW_ICON_SHARE := 0.8
 ## Body text on a desktop; a phone takes `UiTheme.touch_min_text` when that is bigger.
 const TEXT_SIZE := 17
 const TITLE_SIZE := 18
@@ -162,6 +165,7 @@ const PHONE_TEXT_LIFT := 4
 const INLINE_ICON_LIFT := 3
 const HEADING_SIZE := 21
 const LAND_EMBLEM := 52.0
+const GOD_FACE_SHARE := 1.25
 const LAND_FACE := 52.0
 const TILE := Vector2(210, 104)
 const TILE_ICON := 56.0
@@ -518,7 +522,7 @@ static func entry_icon(title: String) -> Dictionary:
 
 
 ## Icons of the terms read from the data: each race (its land's emblem), unit type (its rank), Fighter
-## (its archetype's weapon), dungeon boss (the boss rank) and unique (its piece).
+## (its archetype's weapon), dungeon boss (its portrait, the boss rank when it has none) and unique (its piece).
 static func _data_icons() -> Dictionary:
 	if not _data_cache.is_empty():
 		return _data_cache
@@ -543,7 +547,8 @@ static func _data_icons() -> Dictionary:
 					out["%s, %s" % [f.display_name, f.epithet]] = tex
 	for id in Glossary.BOSS_ORDER:
 		var unit: UnitData = load(Glossary.UNITS_DIR + "%s.tres" % id)
-		out[unit.display_name] = ItemIcons.rank_texture(&"boss")
+		var face := ItemIcons.boss_texture(id)
+		out[unit.display_name] = face if face != null else ItemIcons.rank_texture(&"boss")
 	for u in Uniques.TABLE.uniques:
 		if u.piece != null and ItemIcons.texture(u.piece) != null:
 			out[u.display_name] = ItemIcons.texture(u.piece)
@@ -582,7 +587,186 @@ static func page(id: StringName, size := TEXT_SIZE, skip_heading := false) -> VB
 				col.add_child(_indented(_rich(b.text, size)))
 			&"lands":
 				col.add_child(_lands(size))
+			&"buff_rows":
+				col.add_child(_buff_rows(size))
+			&"attribute_rows":
+				col.add_child(_attribute_rows(size))
 	return col
+
+
+## The Buffs table as rows (to-do sweep, 2026-11-12): each effect's icon in its colour and name,
+## then a chip per tier with its arrows and value (BuffTiers, read from the data).
+static func _buff_rows(size: int) -> Control:
+	var col := VBoxContainer.new()
+	col.name = "BuffRows"
+	col.add_theme_constant_override("separation", 4)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for effect in BuffTiers.Effect.values():
+		var row := _picture_row(BuffIcons.ICONS[effect], BuffIcons.color(STYLE, effect), BuffIcons.NAMES[effect], "", size)
+		row.set_meta(&"buff", effect)
+		var tier := 1
+		for v in BuffIcons.TIERS.steps(effect):
+			var chip := _chip(Glossary.BUFF_FORMATS[effect] % v, tier, size, BuffIcons.ARROW, STYLE.buff_up)
+			chip.add_to_group(&"glossary_chip")
+			row.get_meta(&"words").add_child(chip)
+			tier += 1
+		col.add_child(row)
+	return col
+
+
+## The icon of each attribute by its effect (AttributeData.Effect's name): a picture the game already
+## draws for the same idea (a buff, a status, a Skill shape, a card axis), and a tint ("" keeps its colours).
+const ATTRIBUTE_ICONS := {
+	"LIFESTEAL": ["res://art/icons/skills/heal.png", &"health"], "ADD_POISE": ["res://art/ui/buffs/poise.svg", &""],
+	"INCREASE_ATTACK_SPEED": ["res://art/ui/buffs/action_speed.svg", &""], "ADD_HITSTUN": ["res://art/icons/cards/axis_hitstun.png", &""],
+	"DECREASE_STAMINA_COST": ["res://art/ui/buffs/stamina.svg", &""], "ADD_SUPER_GAIN": ["res://art/icons/cards/mark_up.png", &""],
+	"INCREASE_PROJECTILE_SPEED": ["res://art/icons/skills/missile.png", &"grace"], "DECREASE_MANA_COST": ["res://art/ui/buffs/mana.svg", &""],
+	"DECREASE_SUPER_COST": ["res://art/ui/buffs/cost.svg", &""], "INCREASE_STATUS_DURATION": ["res://art/icons/cards/axis_duration.png", &""],
+	"INCREASE_DEFENSES": ["res://art/icons/armor/warlord_plate.png", &""], "ADD_HEALTH": ["res://art/icons/cards/stat_health.png", &""],
+	"ADD_MANA_REGEN": ["res://art/ui/buffs/mana.svg", &""], "ADD_STAMINA_REGEN": ["res://art/ui/buffs/stamina.svg", &""],
+	"ADD_SUPER_CAPACITY": ["res://art/icons/cards/mark_evolve.png", &""], "ADD_BUFF_SECONDS": ["res://art/icons/skills/clock.png", &"grace"],
+	"ADD_MOVE_SPEED": ["res://art/ui/buffs/move_speed.svg", &""], "BARBS": ["res://art/icons/skills/thorns.png", &"grace"],
+	"CHANCE_BLEEDING": ["status:bleeding", &""], "CHANCE_POISONED": ["status:poisoned", &""],
+	"CHANCE_BURNING": ["status:burning", &""], "CHANCE_SLOWED": ["status:slowed", &""],
+	"INCREASE_FINISHER_DAMAGE": ["res://art/icons/skills/crash.png", &"grace"], "INCREASE_MOMENTUM_SPEED": ["res://art/icons/skills/charge.png", &"grace"],
+	"INCREASE_POISE_DAMAGE": ["res://art/icons/cards/axis_poise.png", &""], "ADD_REACH": ["res://art/icons/cards/axis_range.png", &""],
+	"INCREASE_RIPOSTE_DAMAGE": ["res://art/icons/skills/palm.png", &"parry"], "DECREASE_BLOCK_STAMINA": ["res://art/icons/slots/off_hand.png", &""],
+	"CHANCE_FREE_CAST": ["res://art/icons/skills/spark.png", &"grace"], "DECREASE_SPECIAL_STARTUP": ["res://art/icons/cards/axis_cast.png", &""],
+	"SKILL_LIFESTEAL": ["res://art/icons/skills/heal_wave.png", &"health"], "ADD_MANA_ON_SKILL_HIT": ["res://art/icons/skills/orb.png", &"mana"],
+	"ADD_SUPER_ON_SKILL_HIT": ["res://art/icons/skills/ki.png", &"grace"], "INCREASE_SKILL_AREA": ["res://art/icons/cards/axis_area.png", &""],
+	"INCREASE_SKILL_HEALING": ["res://art/icons/cards/axis_heal.png", &""], "ADD_BARRIER_ON_CAST": ["res://art/icons/skills/rune_ring.png", &"grace"],
+	"ADD_THORNS": ["res://art/icons/skills/thorns.png", &"grace"], "REDUCE_DASH_STAMINA": ["res://art/icons/skills/dash.png", &"grace"],
+	"ADD_MAX_STAMINA": ["res://art/ui/buffs/stamina.svg", &""], "ADD_MAX_MANA": ["res://art/ui/buffs/mana.svg", &""],
+	"ADD_HEALTH_REGEN": ["res://art/icons/skills/bloom.png", &"health"], "ADD_BARRIER": ["res://art/icons/skills/glyph.png", &"grace"],
+	"ADD_BARRIER_REFILL": ["res://art/icons/skills/sigil.png", &"grace"], "ADD_SUPER_WHEN_HIT": ["res://art/icons/skills/shockwave.png", &"grace"],
+	"REDUCE_STATUS_TIME": ["res://art/icons/cards/boon_recovery.png", &""], "ADD_MAX_POISE": ["res://art/icons/cards/axis_poise.png", &""],
+	"ADD_POTION_HEALING": ["res://art/icons/loot/potion_health.png", &""],
+}
+## The attributes' groups: what they work on, its picture and its name.
+const ATTRIBUTE_SCOPES := [
+	[AttributeData.Scope.ATTACKS, "res://art/icons/slots/main_hand.png", "On a weapon, for its attacks"],
+	[AttributeData.Scope.SKILLS, "res://art/icons/skills/fireball.png", "On a weapon, for your Skills"],
+	[AttributeData.Scope.BODY, "res://art/icons/slots/chest.png", "On armor"],
+]
+
+
+## The picture of attribute `a` and its tint.
+static func attribute_icon(a: AttributeData) -> Dictionary:
+	var spec: Array = ATTRIBUTE_ICONS.get(AttributeData.Effect.keys()[a.effect], [])
+	if spec.is_empty():
+		return {}
+	var tex := _texture(spec[0])
+	var tint := tint_of(spec[1])
+	var buff := BuffIcons.KEYS.find(StringName(String(spec[0]).get_file().get_basename()))
+	if String(spec[0]).begins_with("res://art/ui/buffs/") and buff >= 0:
+		tint = BuffIcons.color(STYLE, buff)
+	return {"tex": tex, "tint": tint} if tex != null else {}
+
+
+## The Attributes table as rows (to-do sweep, 2026-11-12): grouped by what they work on, each with its
+## picture, name, what it does, and a chip per size (one, two, three pips) with its value.
+static func _attribute_rows(size: int) -> Control:
+	var col := VBoxContainer.new()
+	col.name = "AttributeRows"
+	col.add_theme_constant_override("separation", 4)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var t: AttributeTable = GearAttributes.TABLE
+	for group in ATTRIBUTE_SCOPES:
+		var head := _picture_row(_texture(group[1]), STYLE.grace if String(group[1]).contains("/skills/") else Color.WHITE, group[2], "", size + 1)
+		head.get_meta(&"name").add_theme_color_override("font_color", STYLE.grace)
+		col.add_child(head)
+		for g in t.gems:
+			if g.retired_into != &"" or g.scope != group[0]:
+				continue
+			var look := attribute_icon(g)
+			var row := _picture_row(look.get("tex"), look.get("tint", Color.WHITE), g.display_name,
+				g.description.replace("{v}", "X"), size)
+			row.set_meta(&"attribute", g.id)
+			var unit := "%" if g.description.contains("{v}%") else ""
+			for k in AttributeTable.SIZES:
+				var chip := _chip(g.value_text(k) + unit, k + 1, size, null, STYLE.grace)
+				chip.add_to_group(&"glossary_chip")
+				row.get_meta(&"words").add_child(chip)
+			col.add_child(row)
+	return col
+
+
+## A row of the picture tables: the icon, the name in gold, the words under it; the name's line is
+## the meta "words" (the caller adds its chips there), its name label "name", its picture "pic".
+static func _picture_row(tex: Texture2D, tint: Color, title: String, text: String, size: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", int(ENTRY_GAP))
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var pic := TextureRect.new()
+	pic.texture = tex
+	pic.modulate = tint
+	pic.custom_minimum_size = Vector2(ENTRY_ICON, ENTRY_ICON) * ROW_ICON_SHARE
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pic.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(pic)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 2)
+	row.add_child(words)
+	# The name, then (added by the caller) its value chips on the same line, wrapping on a narrow page.
+	var line := HFlowContainer.new()
+	line.add_theme_constant_override("h_separation", 10)
+	line.add_theme_constant_override("v_separation", 2)
+	words.add_child(line)
+	var name := Label.new()
+	name.text = title
+	name.add_theme_font_size_override("font_size", size)
+	name.add_theme_color_override("font_color", STYLE.grace_pale)
+	line.add_child(name)
+	if text != "":
+		var what := Label.new()
+		what.text = text
+		what.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		what.add_theme_font_size_override("font_size", size - 2)
+		what.add_theme_color_override("font_color", STYLE.bone)
+		words.add_child(what)
+	row.set_meta(&"words", line)
+	row.set_meta(&"name", name)
+	row.set_meta(&"pic", pic)
+	return row
+
+
+## A value chip: `marks` small marks before it (a buff's arrows, or diamonds for an attribute's size).
+static func _chip(text: String, marks: int, size: int, mark: Texture2D, tint: Color) -> PanelContainer:
+	var chip := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(STYLE.ink, 0.6)
+	sb.border_color = Color(tint, 0.6)
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 8
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 1
+	chip.add_theme_stylebox_override("panel", sb)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	chip.add_child(row)
+	var pips := Control.new()
+	var pip := float(size) * 0.55
+	pips.custom_minimum_size = Vector2(marks * (pip + 1), size)
+	pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pips.draw.connect(func():
+		for k in marks:
+			var c := Vector2(k * (pip + 1) + pip * 0.5, pips.size.y * 0.5)
+			if mark != null:
+				pips.draw_texture_rect(mark, Rect2(c - Vector2(pip, pip) * 0.5, Vector2(pip, pip)), false, tint)
+			else:
+				var r := pip * 0.42
+				pips.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r, 0), c + Vector2(0, r), c + Vector2(-r, 0)]), tint))
+	row.add_child(pips)
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", size - 1)
+	label.add_theme_color_override("font_color", STYLE.bone)
+	row.add_child(label)
+	return chip
 
 
 static func _rich(bbcode: String, size: int) -> RichTextLabel:
@@ -711,4 +895,19 @@ static func _lands(size: int) -> Control:
 			face.tooltip_text = WorldRun.boss_name(region, id)
 			face.mouse_filter = Control.MOUSE_FILTER_PASS
 			row.add_child(face)
+		# The god last, a little larger, on a gold disc (to-do sweep, 2026-11-12).
+		if region.arena != null and region.arena.god != null:
+			var god_face := TextureRect.new()
+			god_face.name = "God"
+			god_face.texture = ItemIcons.boss_texture(region.arena.god.unit)
+			god_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			god_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			god_face.custom_minimum_size = Vector2(LAND_FACE, LAND_FACE) * GOD_FACE_SHARE
+			god_face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			god_face.tooltip_text = region.arena.god.display_name
+			god_face.mouse_filter = Control.MOUSE_FILTER_PASS
+			god_face.draw.connect(func():
+				var r := minf(god_face.size.x, god_face.size.y) * 0.5
+				god_face.draw_arc(god_face.size * 0.5, r - 1.0, 0, TAU, 32, STYLE.grace, 2.0))
+			row.add_child(god_face)
 	return col

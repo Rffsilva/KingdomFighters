@@ -6,6 +6,8 @@ extends VBoxContainer
 
 var shake_check: CheckButton
 var fullscreen_check: CheckButton
+## Windowed size, desktop only (DesktopShell.RESOLUTIONS).
+var resolution_pick: OptionButton
 var gauges_check: CheckButton
 var hints_check: CheckButton
 var hints_reset: Button
@@ -28,6 +30,8 @@ func _ready() -> void:
 	fullscreen_check.button_pressed = is_fullscreen()
 	fullscreen_check.toggled.connect(set_fullscreen)
 	add_child(fullscreen_check)
+	if DesktopShell.has_window_options():
+		_add_resolution_pick()
 	gauges_check = CheckButton.new()
 	gauges_check.text = "Show every gauge (Barrier, poise, Delayed damage)"
 	gauges_check.tooltip_text = "Off: the Health bar's extras show only while they hold something. On: their empty slots stay on screen."
@@ -89,6 +93,30 @@ func _ready() -> void:
 	add_child(timing_help)
 
 
+## The windowed size picker: one row of sizes the screen can hold, the saved one chosen
+## (the window's own size when nothing is saved).
+func _add_resolution_pick() -> void:
+	var label := Label.new()
+	label.text = "Window size"
+	add_child(label)
+	resolution_pick = OptionButton.new()
+	resolution_pick.custom_minimum_size = Vector2(240, 40)
+	var sizes := DesktopShell.resolutions(DisplayServer.screen_get_size())
+	var current := ViewSettings.window_size if ViewSettings.window_size != Vector2i.ZERO else Vector2i(get_window().size)
+	var chosen := 0
+	for i in sizes.size():
+		resolution_pick.add_item("%d x %d" % [sizes[i].x, sizes[i].y])
+		resolution_pick.set_item_metadata(i, sizes[i])
+		if sizes[i] == current:
+			chosen = i
+	resolution_pick.select(chosen)
+	resolution_pick.item_selected.connect(func(i: int):
+		var size: Vector2i = resolution_pick.get_item_metadata(i)
+		ViewSettings.set_window_size(size)
+		DesktopShell.apply_size(size))
+	add_child(resolution_pick)
+
+
 ## Whether the window (or, on the web, the browser page) is full screen.
 static func is_fullscreen() -> bool:
 	var mode := DisplayServer.window_get_mode()
@@ -101,6 +129,11 @@ static func is_fullscreen() -> bool:
 ## aspect through the project's stretch mode.
 static func set_fullscreen(on: bool) -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_WINDOWED)
+	if DesktopShell.has_window_options():
+		# A desktop window remembers its mode (user://view.cfg) and comes back to its size.
+		ViewSettings.set_window_fullscreen(on)
+		if not on and ViewSettings.window_size != Vector2i.ZERO:
+			DesktopShell.apply_size(ViewSettings.window_size)
 	# Phones are played sideways (OrientationGuard): a browser only lets a page lock
 	# the screen's turn while it is full screen, so ask now. Ignored where unsupported.
 	if on and OS.has_feature("web"):

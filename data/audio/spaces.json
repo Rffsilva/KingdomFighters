@@ -7,9 +7,9 @@
     "armor_clang": 0.7, "barrier_break": 0.9, "stagger": 0.8, "strike_": 1.0, "area_": 1.0, "ground_": 1.0,
     "bones_": 0.7, "tombstone_": 0.8, "windup_": 0.6, "cue_": 0.8, "super_start": 0.0, "ultimate_start": 0.0, "blast_": 1.0, "kill_": 0.8, "aftermath_": 0.0, "shot_": 0.5, "gate_": 0.8,
     "siege_gate_": 0.9, "siege_horn": 0.7, "siege_order_": 0.5, "siege_wave": 0.6, "siege_final_push": 0.7,
-    "chest_open": 0.6
+    "chest_open": 0.6, "castle_build_": 0.7, "castle_goods": 0.5, "castle_door": 0.9
   },
-  "ring": ["block_", "parry_", "deflect", "armor_clang", "barrier_break", "gate_"],
+  "ring": ["block_", "parry_", "deflect", "armor_clang", "barrier_break", "gate_", "castle_build_iron"],
   "spaces": {
     "yard": {"about": "walls round an open yard: one slap off the wall, a short wash",
       "taps": [[85, -15]], "tail": {"seconds": 0.7, "band": [200, 1400], "pre_ms": 25, "low_db": -24, "ring_db": -24}},
@@ -30,7 +30,9 @@
     "field": {"about": "open ground: dry, a far slap",
       "taps": [[300, -22]], "tail": null},
     "hall": {"about": "a god's arena: a vast hall, three returns and a long tail",
-      "taps": [[75, -12], [170, -16], [390, -21]], "tail": {"seconds": 2.6, "band": [120, 1500], "pre_ms": 30, "low_db": -15, "ring_db": -16}}
+      "taps": [[75, -12], [170, -16], [390, -21]], "tail": {"seconds": 2.6, "band": [120, 1500], "pre_ms": 30, "low_db": -15, "ring_db": -16}},
+    "keep": {"about": "the keep's great hall, the throne room: dressed stone close round you, two returns off the long walls and a long, dark stone tail",
+      "taps": [[64, -12], [150, -16], [310, -22]], "tail": {"seconds": 2.3, "band": [110, 1000], "pre_ms": 26, "low_db": -16, "ring_db": -19}}
   },
   "beds": {
     "courtyard": "yard", "crypt": "crypt", "graveyard": "graveyard", "warcamp": "yard", "troll_caverns": "cave",

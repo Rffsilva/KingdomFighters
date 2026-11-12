@@ -5,6 +5,7 @@ extends SceneTree
 ## dungeon's second floor. Run with:
 ##   godot --headless --path . --script res://tests/test_race_fighters.gd
 
+const WorldPainter := preload("res://scripts/game/world_painter.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -22,9 +23,11 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_roster()
 	_test_looks()
+	_test_god_echoes()
 	_test_gear_ladder()
 	_test_skill_ladder()
 	_test_every_fighter_every_level()
+	_test_picked_moves()
 	_test_floor_two_ends_with_a_fighter()
 	_test_a_fight()
 	_test_rewards()
@@ -204,13 +207,68 @@ func _test_looks() -> void:
 			for dir in ["S", "SE", "E", "NE", "N"]:
 				_check(ResourceLoader.exists("res://art/human/%s/head_%d_%s_ink.png" % [race, f.face, dir]),
 					"%s: head_%d_%s outline art exists" % [f.id, f.face, dir])
-			var key := [f.skin_color, f.hair_color, f.armor_dye]
+			var key := [f.skin_color, f.hair_color, f.armor_dye, f.armor_dye_color]
 			_check(not seen.has(key), "%s: its colors and dye differ from the race's other Fighters" % f.id)
 			seen[key] = true
 			_check(f.intro != "", "%s: has a line for its name card" % f.id)
 			var card := RaceFighters.name_card(f.id)
 			_check(card.begins_with(f.display_name) and card.contains(f.intro), "%s: its name card has its name and line" % f.id)
 	_check(RaceFighters.name_card(&"nobody") == "", "an unknown Fighter has no name card")
+	# A dye color of its own (the creator's Custom color, 2026-11-12) is drawn as the look's custom armor dye.
+	var painter := CharacterPainter.new(preload("res://art/human/rig.tres"))
+	var mizzle := RaceFighters.find(&"mizzle_sparkfinger")
+	_check(mizzle.armor_dye_color.a > 0.0, "Mizzle wears a dye color of its own")
+	var look: Appearance = painter._fighter_look(mizzle)
+	_check(look.is_custom("armor_dye", painter.rig.skin_tones.size()), "a Fighter's own dye color is the look's custom dye")
+	var tint := painter.dye_tint(look)
+	var want := mizzle.armor_dye_color
+	_check(tint.a > 0.0 and absf(tint.r / tint.b - want.r / want.b) < 0.1, "the custom dye is what the armor is tinted with")
+
+
+## The gods' echoes beyond the soldiers (specs/god-echoes.md step 2, view only): every race has its civilians' token
+## and its Race Fighters' charm art, every land has a shrine in its decor with its art, a Race Fighter wears a charm
+## and a player does not.
+func _test_god_echoes() -> void:
+	var painter := CharacterPainter.new(preload("res://art/human/rig.tres"))
+	for race in RACES:
+		for kind in ["paint", "charm"]:
+			_check(ResourceLoader.exists("res://art/armor/echo_%s_%s/body_S.png" % [race, kind]),
+				"%s: echo_%s_%s art exists" % [race, race, kind])
+		_check(CharacterPainter.ECHO_CHARMS.get(race, "") == "echo_%s_charm" % race, "%s: has a charm folder" % race)
+		_check(ResourceLoader.exists("res://art/terrain/prop_shrine_%s.png" % race), "%s: shrine art exists" % race)
+		for f in RaceFighters.of_race(race):
+			_check(painter._echo_of(_build(f, 10)) == "echo_%s_charm" % race, "%s: a Race Fighter wears its god's charm" % f.id)
+	_check(painter._echo_of(PLAYER) == "", "a player wears no echo")
+	_check(painter._echo_of(BRIGAND) == "", "a plain soldier has no Fighter charm")
+	for region in WorldRun.ALL:
+		if region.decor.is_empty():
+			continue  # a god's arena has no camps
+		var shrines := 0
+		for purpose in region.decor:
+			for piece in region.decor[purpose]:
+				if String(piece[0]).begins_with("shrine_"):
+					shrines += 1
+					_check(ResourceLoader.exists("res://art/terrain/prop_%s.png" % piece[0]), "%s: %s art exists" % [region.id, piece[0]])
+		_check(shrines >= 1, "%s: has a shrine in its camp decor" % region.id)
+		# Wayside shrines (step 3): one at the outpost and at least one by the roads, clear of camps, yards, water and roads.
+		for seed_v in [1, 7, 23, 101]:
+			var map := WorldGenerator.generate(region, seed_v)
+			var way := WorldPainter.wayside_shrines(map)
+			_check(way.size() >= 2, "%s seed %d: an outpost shrine and a wayside one (%d)" % [region.id, seed_v, way.size()])
+			_check(WorldPainter.wayside_shrines(map) == way, "%s seed %d: wayside shrines are the same twice" % [region.id, seed_v])
+			for k in way.size():
+				var p: Vector2i = way[k].pos
+				for camp in map.camps:
+					_check(Vector2(camp.center - p).length() > float(camp.radius), "%s seed %d: shrine %d is not in a camp or yard" % [region.id, seed_v, k])
+				_check(not (map.ground_at(p) in [&"water", &"mud"]) or k == 0, "%s seed %d: shrine %d is not in water or mud" % [region.id, seed_v, k])
+				for o in map.obstacles:
+					_check(not o.rect.has_point(p), "%s seed %d: shrine %d is not in an obstacle" % [region.id, seed_v, k])
+				if k > 0:
+					for to in WorldPainter.road_ends(map):
+						_check(WorldPainter.road_distance(map, to, p) >= WorldPainter.WAYSIDE_ROAD_CLEAR, "%s seed %d: shrine %d is off the road" % [region.id, seed_v, k])
+				else:
+					for q in [map.waypoint, map.board, map.quartermaster] + map.braziers:
+						_check(Vector2(q - p).length() > 90.0, "%s seed %d: the outpost shrine keeps off %s" % [region.id, seed_v, q])
 
 
 ## A named Fighter fights: it wears out a player's Health and takes damage, with no crash.
@@ -261,6 +319,41 @@ func _test_rewards() -> void:
 	_check(capped.gear.size() == base.gear.size() + chest.fighter_gear_rolls * chest.fighter_rolls_max, "the extra rolls are capped")
 	var again := ChestRoller.roll(chest, pool, 3, 13, 0, &"barbarian", 77, 0, false, null, 1)
 	_check(str(again.jewels) == str(more.jewels) and again.gear.size() == more.gear.size(), "the rolls are the same on every machine")
+
+
+## Each Fighter and each preset plays a picked ender and Unique of its family, the same on every build.
+func _test_picked_moves() -> void:
+	var differs := 0
+	for race in RACES:
+		for f in RaceFighters.of_race(race):
+			_check(f.ender_pick + f.unique_pick > 0, "%s has a pick" % f.id)
+			var a := _build(f, 20)
+			var b := _build(f, 20)
+			var ms := WeaponPicks.set_by_family(f.main_family)
+			_check(ms != null, "%s: the weapon has a move set" % f.id)
+			if ms == null:
+				continue
+			_check(a.weapon.heavy_attack == ms.ender(f.ender_pick) and a.weapon.unique == ms.unique(f.unique_pick),
+					"%s plays ender %d and Unique %d" % [f.id, f.ender_pick, f.unique_pick])
+			_check(a.weapon.heavy_attack == b.weapon.heavy_attack and a.weapon.unique == b.weapon.unique, "%s: same moves every build" % f.id)
+			if a.weapon.unique != ms.unique(0) or a.weapon.heavy_attack != ms.ender(0):
+				differs += 1
+	_check(differs >= 20, "most Fighters play something other than the defaults (%d)" % differs)
+	var dir := DirAccess.get_files_at("res://data/presets")
+	var presets := 0
+	for file in dir:
+		if not file.ends_with(".tres"):
+			continue
+		var p: FighterStats = load("res://data/presets/" + file)
+		presets += 1
+		_check(p.ender_pick + p.unique_pick > 0, "%s has a pick" % file)
+		var dressed := FighterStats.new()
+		(load("res://scripts/game/versus.gd") as GDScript).dress(dressed, p)
+		var pms := WeaponPicks.set_for(p.weapon)
+		_check(pms != null and dressed.weapon.heavy_attack == pms.ender(p.ender_pick) and dressed.weapon.unique == pms.unique(p.unique_pick),
+				"%s: Versus dresses the picked moves" % file)
+		_check(p.weapon.unique == pms.unique(0), "%s: the preset's own weapon stays the family's" % file)
+	_check(presets >= 20, "the presets were checked (%d)" % presets)
 
 
 func _total(a: Array) -> int:

@@ -5,13 +5,13 @@ number is a Proposed baseline, tweakable here (then rerun this).
 
   python3 tools/gen_boss_uniques.py
 
-A unique's piece is a copy of a base piece of the archetype it is built for (same values and looks, its
-own name, id and the `unique_id`); the effect is the sim's (scripts/sim/uniques.gd). To add a boss's
+A unique's piece is a copy of a base piece of the archetype it is built for (same values, its own name, id
+and the `unique_id`); its art is its own, found by its id (art/armor/<id>/, art/weapons/<id>/, art/icons/), from
+the models in tools/lowpoly/unique_armor.py and unique_weapons.py; the effect is the sim's (scripts/sim/uniques.gd). To add a boss's
 unique, add a row to UNIQUES (build for the archetype with the fewest, see the ledger in the doc).
 """
 import os
 import re
-import shutil
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F, T = False, True
@@ -184,14 +184,9 @@ def piece(uid, name, base_file, kind, requirement):
     text = re.sub(r'^rarity = \d+\n', '', text, flags=re.M)
     text = re.sub(r'^requirement = \d+', f'requirement = {requirement}', text, count=1, flags=re.M)
     extra = f'unique_id = &"{uid}"\nrarity = 3\n'
-    if kind == "armor":
-        extra += f'art_id = &"{base_id}"\n'
     text = text.replace(f'id = &"{uid}"\n', f'id = &"{uid}"\n{extra}', 1)
+    del base_id
     write(f"data/uniques/{uid}.tres", text)
-    if kind == "weapon":
-        src = os.path.join(ROOT, f"art/icons/weapons/{base_id}.png")
-        if os.path.exists(src):
-            shutil.copy(src, os.path.join(ROOT, f"art/icons/weapons/{uid}.png"))
 
 
 def statics():

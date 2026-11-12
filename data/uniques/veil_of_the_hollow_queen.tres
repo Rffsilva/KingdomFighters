@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"veil_of_the_hollow_queen"
 unique_id = &"veil_of_the_hollow_queen"
 rarity = 3
-art_id = &"frostfang_chest"
 display_name = "Veil of the Hollow Queen"
 slot = 2
 armor_type = 8

@@ -57,6 +57,32 @@ func _initialize() -> void:
 	plan = VaultMerge.plan(_roster(["Device"]), _roster(["Account"]), _chest(0), _chest(0))
 	_check(plan.slots[0].newer == "account", "with no times the account's copy is the default")
 
+	# Combine: every distinct piece of both, once, and the larger gold and jewels.
+	var sword := {"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "gems": [], "level": 0}
+	var axe := {"path": "res://data/weapons/club/club.tres", "rarity": 1, "archetype": "druid", "gems": [3], "level": 2}
+	var dev_chest := _chest(10, 100)
+	dev_chest.pieces = [sword, axe, sword.duplicate()]
+	dev_chest.jewels = [4, 0, 1, 0, 0]
+	var acc_chest := _chest(30, 50)
+	acc_chest.pieces = [sword.duplicate()]
+	acc_chest.jewels = [1, 2, 0, 0, 0]
+	var both := VaultMerge.combine_chests(dev_chest, acc_chest)
+	_check(both.chest.pieces.size() == 3 and both.left_out == 0, "the account's piece is kept once, the device's others join: %d" % both.chest.pieces.size())
+	_check(both.chest.gold == 30 and both.chest.jewels == [4, 2, 1, 0, 0], "gold and jewels take the larger")
+	var again_both := VaultMerge.combine_chests(both.chest, both.chest)
+	_check(again_both.chest.pieces.size() == 3, "combining a chest with itself doubles nothing")
+	var full := _chest(0)
+	full.kingdom = []
+	for i in VaultMerge.CHEST_CONFIG.kingdom_capacity:
+		full.kingdom.append({"path": "res://data/weapons/hammer/war_hammer.tres", "rarity": 0, "archetype": "barbarian", "gems": [], "level": i})
+	var extra := _chest(0)
+	extra.kingdom = [axe]
+	var crowded := VaultMerge.combine_chests(extra, full)
+	_check(crowded.chest.kingdom.size() == VaultMerge.CHEST_CONFIG.kingdom_capacity and crowded.left_out == 1, "what does not fit stays on the device")
+	plan = VaultMerge.plan(_roster([]), _roster([]), dev_chest, acc_chest)
+	merged = VaultMerge.apply(plan, {"chest": "combine"})
+	_check(merged.chest.pieces.size() == 3 and merged.chest_from_device, "the Both pick builds the merged chest")
+
 	# A chest only one side has comes along.
 	plan = VaultMerge.plan(_roster([]), _roster([]), _chest(40), _chest(0))
 	_check(plan.chest.kind == "device_only" and VaultMerge.apply(plan).chest.gold == 40, "a chest only the device has comes along")

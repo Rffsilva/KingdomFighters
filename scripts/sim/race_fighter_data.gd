@@ -33,6 +33,9 @@ extends Resource
 @export var mark_color := Color(0, 0, 0, 0)
 ## The armor dye (Appearance.ARMOR_DYE_NAMES; 0 keeps the armor's colors).
 @export_range(0, 10) var armor_dye := 0
+## A dye color of its own (the creator's Custom color, 2026-11-12): used in place of `armor_dye` when its alpha is
+## above 0.
+@export var armor_dye_color := Color(0, 0, 0, 0)
 ## The line it says when it wakes: shown on its name card.
 @export var intro := ""
 
@@ -42,6 +45,10 @@ extends Resource
 ## off hand: two hands on one weapon, or nothing.
 @export var main_family: StringName
 @export var off_family: StringName
+## The Combo ender and the Unique it plays out of its family's move set (0 is the family's own;
+## docs/design/weapon-customization.md). Fixed here so a Fighter always fights the same way.
+@export_range(0, 2) var ender_pick := 0
+@export_range(0, 2) var unique_pick := 0
 ## Where its stat points go, in percent in CharacterSheet.STAT_KEYS order
 ## (Strength, Intelligence, Dexterity, Spirit, Speed, Carry Weight, Health); they
 ## add up to 100. A shorter list (the files from before the Health stat) counts 0 for the rest.

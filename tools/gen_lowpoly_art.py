@@ -352,6 +352,7 @@ def _run(job):
 
 
 def main(groups):
+    groups = list(groups)
     jobs = []
     if not groups or "base" in groups:
         jobs += base_jobs()
@@ -369,6 +370,15 @@ def main(groups):
     races += [r for r in list(troll_boss_bodies.VARIANTS) + list(boss_bodies.VARIANTS)
               if not groups or r in groups or "bossbodies" in groups]
     jobs += race_jobs(races)
+    # uniques (every boss unique's own piece and weapon), uniques_<family> (one dungeon's or land's) and
+    # uniques_weapons (lowpoly/unique_armor.py, unique_weapons.py).
+    import weapons  # noqa: F401 (loads unique_weapons in its place)
+    import unique_armor
+    import unique_weapons
+    for g in list(groups):
+        groups += unique_armor.groups(g)
+        if g in ("uniques", "uniques_weapons"):
+            groups += list(unique_weapons.WEAPONS)
     try:
         import armor
         sets = [g for g in groups if g in armor.SETS] if groups else list(armor.SETS)

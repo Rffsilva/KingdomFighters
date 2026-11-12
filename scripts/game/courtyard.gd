@@ -141,6 +141,11 @@ var _quest_ticks := 0
 ## The Kingdom tour under way (the Helper's fourth level): the stop being walked to.
 var tour_active := false
 var tour_index := 0
+## The tour as a side panel that pauses nothing (`TourHint`): where the room can't
+## pause (the Online courtyard) the tour is walked with it instead of cards.
+var tour_hint_mode := false
+var tour_hint_on := false
+var tour_hint: TourHint
 var _tour_done := false
 ## What the tour card open now is: a &"stop", the &"welcome" or the &"finish" card.
 var _card_kind := &"stop"
@@ -264,6 +269,9 @@ func _ready() -> void:
 	tour_card.continued.connect(_on_tour_card)
 	tour_card.skipped.connect(_on_tour_skipped)
 	layer.add_child(tour_card)
+	tour_hint = TourHint.new()
+	tour_hint.skipped.connect(skip_hint_tour)
+	add_child(tour_hint)
 	trainer_button = Button.new()
 	trainer_button.text = "Level up!  Take me to the Trainer"
 	trainer_button.focus_mode = Control.FOCUS_NONE
@@ -309,6 +317,7 @@ func _ready() -> void:
 	arrive_at = &""
 	_loot_queue = RunLoot.take()
 	_pay_kingdom_dues()
+	_pay_goods_cart()
 	_wear_bare_slots()
 	start(at)
 	check_quests()
@@ -388,6 +397,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_gambler
 		&"marshal":
 			return LAYOUT.spawn_marshal
+		&"throne":
+			return LAYOUT.spawn_throne
 		&"book":
 			return LAYOUT.spawn_book
 		&"open_world":
@@ -407,7 +418,7 @@ static func start_point(at := &"") -> Vector2i:
 ## `pen` sets the dummy and the limit-test options (the menu's Training pen),
 ## `from` (pixels) puts the character there instead.
 static func make_sim(c: CharacterSheet, at := &"", pen: PenOptions = null, from := Vector2i.ZERO) -> CombatSim:
-	var sim := CombatSim.new(arena_config(), randi())
+	var sim := CombatSim.new(pen.config_for(arena_config()) if pen else arena_config(), randi())
 	var player := c.to_preset(CATALOG.presets, BASE)
 	sim.add_fighter(player, from if from != Vector2i.ZERO else start_point(at), 2)
 	var dummy: FighterStats
@@ -499,8 +510,15 @@ func _physics_process(_delta: float) -> void:
 			return
 	if tour_active and not _menu_up():
 		_tour_check()
-	step_world(filter_input(bindings.sim_input(state), in_pen))
-	view.on_step(sim.events)
+	if tour_hint_mode:
+		_tour_hint_tick()
+	# The pen can be stepped a frame at a time (the Training pen page); nothing else stops.
+	var held: bool = in_pen and pen_options != null and pen_options.frame_by_frame and not state.step_frame.pressed
+	if not held:
+		step_world(filter_input(bindings.sim_input(state), in_pen))
+		if pen_options != null and pen_options.is_boss():
+			PenOptions.TrainingRoom.reinforce(sim)
+		view.on_step(sim.events)
 	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
 	if message_ticks > 0:
 		message_ticks -= 1
@@ -648,6 +666,8 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			_open_marshal()
+		&"throne":
+			_enter_throne_room()
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -750,6 +770,10 @@ func tour_offered() -> KingdomTour:
 ## Starts the tour at the first stop not finished, and closes the Helper. A
 ## tour with nothing finished yet opens on the welcome card.
 func start_tour() -> void:
+	if tour_hint_mode:
+		helper.close()
+		start_hint_tour()
+		return
 	tour_index = TOUR.first_unfinished(KingdomTour.read_done())
 	_skip_closed_stops()
 	if tour_index >= TOUR.stops.size():
@@ -771,6 +795,9 @@ func _offer_tour() -> void:
 	if tour_card.is_open() or _menu_up():
 		return
 	KingdomTour.mark_offered()
+	if tour_hint_mode:
+		start_hint_tour()
+		return
 	_show_welcome()
 
 
@@ -778,6 +805,61 @@ func _offer_tour() -> void:
 func _skip_closed_stops() -> void:
 	while tour_index < TOUR.stops.size() and closed_reason(TOUR.stops[tour_index].spot) != "":
 		tour_index += 1
+
+
+## The panel tour (`tour_hint_mode`): starts at the first stop not finished and
+## walks on as the player reaches each stop; nothing pauses and no card opens.
+func start_hint_tour() -> void:
+	tour_index = TOUR.first_unfinished(KingdomTour.read_done())
+	_skip_closed_stops()
+	if tour_index >= TOUR.stops.size():
+		tour_index = 0
+		_skip_closed_stops()
+	if tour_index >= TOUR.stops.size():
+		return
+	tour_active = false
+	tour_hint_on = true
+	_show_hint_stop()
+
+
+## Skip: the panel goes. What was reached stays finished.
+func skip_hint_tour() -> void:
+	if not tour_hint_on:
+		return
+	tour_hint_on = false
+	tour_hint.hide_panel()
+	_say("Tour skipped. The Helper takes you round again whenever you like.")
+	message_ticks = MESSAGE_TICKS * 2
+
+
+func _show_hint_stop() -> void:
+	var stop: TourStop = TOUR.stops[tour_index]
+	var emblem := QuestIcons.spot_texture(stop.spot)
+	if emblem == null:
+		emblem = ItemIcons.menu_texture(&"kingdom")
+	tour_hint.show_stop(tour_index + 1, TOUR.stops.size(), emblem, stop.title, stop.hint if stop.hint != "" else stop.instruction)
+
+
+## One tick of the panel tour: reaching the stop finishes it and asks for the next.
+func _tour_hint_tick() -> void:
+	tour_hint.tick()
+	if not tour_hint_on:
+		return
+	if (in_pen and TOUR.stops[tour_index].spot != &"pen") or _menu_up():
+		tour_hint.visible = false
+		return
+	tour_hint.visible = true
+	var stop: TourStop = TOUR.stops[tour_index]
+	if tour_reached(stop):
+		KingdomTour.mark_done(stop.id)
+		tour_index += 1
+		_skip_closed_stops()
+		if tour_index >= TOUR.stops.size():
+			tour_hint_on = false
+			tour_hint.show_done(KingdomTour.FINISH_TITLE, "Open your Quests (Esc) for what to do next.")
+			return
+		_show_hint_stop()
+	tour_hint.point(Vector2(feet()), Vector2(tour_target().get_center()))
 
 
 func _show_welcome() -> void:
@@ -899,7 +981,7 @@ func spot_area(id: StringName) -> Rect2i:
 ## else the tracked quest's stop (`QuestGuide`); "" with Hints off, in the pen,
 ## during the tour (it has its own arrow), and once the player stands there.
 func guide_spot() -> StringName:
-	if tour_active or in_pen or character == null or not ViewSettings.hints_enabled():
+	if tour_active or tour_hint_on or in_pen or character == null or not ViewSettings.hints_enabled():
 		return &""
 	var target := &"trainer" if character.has_pending() else QuestGuide.spot_for(character)
 	if target == &"" or spot.get("id", &"") == target:
@@ -971,6 +1053,20 @@ func _open_marshal() -> void:
 	marshal.open(character)
 
 
+## The throne room behind the door on the keep's steps (The castle, step 1). In an Online Kingdom its stations use the
+## server's Kingdom (ThroneRoom.remote_kingdom is read from the Bank's code).
+func _enter_throne_room() -> void:
+	if StopReveal.hint(&"throne", character) != "":
+		return
+	# Loaded here, not named: the room's menus lead back to this script.
+	var room = load("res://scripts/game/throne_room.gd")
+	room.roster_path = roster_path
+	room.account_path = account_path
+	room.kingdom = _bank_kingdom()
+	arrive_at = &"throne"
+	get_tree().change_scene_to_file("res://scenes/throne_room.tscn")
+
+
 ## Back from the Marshal without a siege.
 func _on_marshal_closed() -> void:
 	get_tree().paused = false
@@ -991,6 +1087,7 @@ func _on_marshal_defend(threat: int) -> void:
 	BattleSetup.threat = threat
 	BattleSetup.kingdom = marshal.remote_kingdom
 	BattleSetup.army = marshal.realm().army.duplicate() if marshal.remote_kingdom != "" else {}
+	BattleSetup.castle_state = marshal.realm() if marshal.remote_kingdom != "" else null
 	arrive_at = &"marshal"
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
@@ -1081,6 +1178,24 @@ func _pay_kingdom_dues() -> void:
 		if line != "":
 			_say(line)
 			message_ticks = MESSAGE_TICKS * 2)
+
+
+## On arrival: the goods the runs' chests carried (RunLoot's entries) go to the Kingdom's stores, on the device or, in
+## an Online Kingdom, to the server (`realm_cart`). What does not fit the Storehouse is lost, never held back.
+func _pay_goods_cart() -> void:
+	var cart := KingdomDues.cart_of(_loot_queue)
+	if cart.is_empty():
+		return
+	SoundPlayer.sfx(&"castle_goods")
+	var code := _bank_kingdom()
+	if code == "":
+		var account := AccountStore.load_saved(account_path)
+		KingdomDues.pay_cart_local(account, cart, int(Time.get_unix_time_from_system()))
+		AccountStore.save(account, account_path)
+		return
+	var sync := VaultSync.service()
+	if sync != null:
+		KingdomDues.pay_cart_remote(cart, code, sync.request, func(_stored): pass)
 
 
 ## The Kingdom's level for the chip beside the XP bar: the device's, or the one the server last told us.
@@ -1207,6 +1322,11 @@ func check_quests() -> void:
 		if book_tip != "":
 			_say(book_tip)
 			message_ticks = MESSAGE_TICKS * 2
+	if ThroneRoomLayout.available() and StopReveal.is_open(&"throne", character):
+		var door_tip := Tips.take(&"throne_door")
+		if door_tip != "":
+			_say(door_tip)
+			message_ticks = MESSAGE_TICKS * 2
 	if character.has_pending():
 		var tip := Tips.take(&"level_waiting")
 		if tip != "":
@@ -1274,6 +1394,7 @@ func _on_menu_closed() -> void:
 ## stays where it stands, with full Health).
 func _on_pen_changed() -> void:
 	view.show_hitboxes = pen_options.show_hitboxes
+	view.frame_by_frame = pen_options.frame_by_frame
 	sim = make_sim(character, &"", pen_options, feet())
 	view.sim = sim
 	touch.sim = sim
@@ -1377,6 +1498,8 @@ func _draw_overlay() -> void:
 		if _quest_lines != "":
 			_overlay.draw_string(_font, Vector2(340, 58), _quest_lines, HORIZONTAL_ALIGNMENT_LEFT, 640, 14,
 				Color(STYLE.bone, 0.8))
+	if tour_hint_on and not in_pen:
+		_draw_pointer(tour_target())
 	if tour_active and not in_pen:
 		_draw_tour()
 	else:
@@ -1520,6 +1643,8 @@ func _spot_text(id: StringName) -> String:
 			return "Try your luck with the Gambler"
 		&"marshal":
 			return "Speak to the Marshal"
+		&"throne":
+			return "Enter the throne room"
 		&"open_world":
 			return "The Open World gate: coming soon" if not LAYOUT.open_world_open else "Take the road out"
 		&"duel0", &"duel1", &"pit0", &"pit1":

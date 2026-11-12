@@ -25,6 +25,7 @@ const TEXTS := {
 	&"better_piece": "The Armory holds a better piece than one you wear: the green arrow marks it. Open the Armory and press Equip best.",
 	&"deep_open": "The Deep is open. Beat the Dragon's Roost and the Gatekeeper offers a climb: one boss floor at a time against a sand clock.",
 	&"siege_orders": "A siege has begun. Hold the Order button and push a direction to command your soldiers: up Push, sideways Hold, down Fall back to me. The keys 1, 2 and 3 do it at once.",
+	&"throne_door": "The throne room's door on the keep's steps is open. Walk in to see your Kingdom: the throne, the castle table where goods become buildings, and the roll where you swear your fighters in.",
 	&"skill_book": "A Skill quest taught you a Skill. The Skill book (the lectern) shows every quest and what comes next.",
 }
 

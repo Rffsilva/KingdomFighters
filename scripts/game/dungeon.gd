@@ -237,6 +237,20 @@ func _exit_tree() -> void:
 
 
 ## What the Super did this run, for its modifiers' quests (SuperTally).
+## A Special or bigger that lands, or an area that bursts, knocks the wall torches near it (view only).
+func _knock_torches(events: Array[Dictionary]) -> void:
+	if painter.dressing == null:
+		return
+	for e in events:
+		match e.get("type", ""):
+			"hit":
+				var target: FighterState = sim.fighters[e.target]
+				painter.dressing.gust(Vector2(target.pos / CombatSim.UNITS_PER_PX),
+					ImpactWeight.rung_of_event(sim, e), sim.tick)
+			"burst":
+				painter.dressing.gust(Vector2(e.pos / CombatSim.UNITS_PER_PX), ImpactWeight.RUNG_SPECIAL, sim.tick)
+
+
 func _save_super_tally() -> void:
 	if character != null and is_instance_valid(view) and roster != null and view.super_tally.save_into(character):
 		roster.save()
@@ -288,6 +302,7 @@ func _tick() -> void:
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		_note_mastery(sim.events)
+		_knock_torches(sim.events)
 	minimap.explore(_player_tile())
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
 			maxi(runner.xp_of(me) - xp_banked, 0))
@@ -332,6 +347,7 @@ func _online_tick(state: Dictionary) -> bool:
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		_note_mastery(sim.events)
+		_knock_torches(sim.events)
 		if sim.tick % REPORT_TICKS == 0:
 			_report_to_server()
 		if runner.finished:
@@ -710,16 +726,15 @@ func _draw_overlay() -> void:
 	if run.online and not run.online.ready:
 		_bubble(Vector2(640, 380), "Joining the party...", STYLE.bone)
 		return
-	_quest.draw(_overlay, _font, STYLE, Vector2(340, 36))
+	_quest.draw(_overlay, _font, STYLE, Vector2(340, 36), 1000.0 - maxf(340.0, UiTheme.hud_bars_end() + 12.0))
 	minimap.draw(_overlay, Vector2(1010, 84 + (SAND_ROOM if run.is_deep() else 0)), _player_tile(), STYLE, _mates(), me if run.online else -1)
 	var title := "%s   Floor %d" % [run.theme.name, maxi(run.floor_number(), 1)]
 	if run.is_deep():
 		title = "The Deep   Depth %d" % run.depth
-	_overlay.draw_string(_font, Vector2(1010, 40), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, STYLE.grace)
+	_right_line(title, 40, 18, STYLE.grace)
 	if run.is_deep():
 		_draw_sand()
-	_overlay.draw_string(_font, Vector2(1010, 62), "Monsters level %d   seed %d" % [run.monster_level, run.seed_value],
-		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(STYLE.bone, 0.75))
+	_right_line("Monsters level %d   seed %d" % [run.monster_level, run.seed_value], 62, 14, Color(STYLE.bone, 0.75))
 	if run.online:
 		_draw_party_names()
 		_draw_own_color()
@@ -748,6 +763,14 @@ func _draw_overlay() -> void:
 	if message_ticks > 0:
 		var alpha := clampf(message_ticks / 30.0, 0.0, 1.0)
 		_bubble(Vector2(640, 250), message, Color(STYLE.grace, alpha), alpha)
+
+
+## A line of the top right note at x 1010, at touch size on a phone (and moved
+## left so it stays on screen).
+func _right_line(text: String, y: float, size: int, color: Color) -> void:
+	size = UiTheme.hud_text(size)
+	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	_overlay.draw_string(_font, Vector2(minf(1010.0, 1272.0 - width), y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, color)
 
 
 ## The Deep's sand clock: an hourglass whose top empties into its bottom, the time left and a bar, under the title.

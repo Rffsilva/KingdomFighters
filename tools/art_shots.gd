@@ -11,7 +11,7 @@ extends SceneTree
 ##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id> super=<id>
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
-##     moves also takes hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
+##     moves also takes skill:<id> (a Special or Super entered directly) and hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
 ##     needs a connecting hit), and defense, dodge (block or parry, dash); act:<action id> enters any
 ##     weapon move directly (a Weapon Master move set's ender or Unique; pair it with weapon=<family weapon>).
 ##     clear=1: a see-through back, no checker and no labels (the Weapon Master's move poses,
@@ -41,12 +41,17 @@ extends SceneTree
 ##   hair: every hair style of one sex (rows) in the 5 facings; sex=0|1, only=<preset>
 ##     for that preset's gear (default: bare), hairs=0,1,.. to pick styles, face=<n>, helm=none
 ##     to take the preset's helm off.
+##   forms: each archetype's preset in its transformation (its form buff on, the form's crown, 2026-11-12) in
+##     the 5 drawn facings, a row per form; off=1 draws them without the buff (the before), only=<form id>,...
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes). races=human,goblin,skeleton
 ##     picks the races; bare=1 leaves the soldier gear off; facing=0..7.
 ##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (or race:unit, e.g. orc:elite, for a
 ##     soldier of that race and rank in its soldier armor; step=<px>, facing=0..7;
 ##     press=hit3 ticks=<n> for a pose of a move, walk=<ticks> for a walk frame).
+##   uniques: the boss uniques (data/loot/uniques.tres), a row each: the item icon, then the archetype's preset
+##     wearing or holding the piece in the S, E and N facings. family=goblin,skeleton (the boss unit id's race,
+##     default all), ids=<unique id>,... picks some; bare=1 takes the preset's other armor off.
 ##   fighters: the named race Fighters in a row, level=<n> (default 30), facing=0..7,
 ##     races=goblin,skeleton,... (default all).
 
@@ -89,6 +94,8 @@ func _initialize() -> void:
 	match mode:
 		"sheet":
 			_sheet()
+		"forms":
+			_forms()
 		"moves":
 			_moves()
 		"poses":
@@ -113,6 +120,8 @@ func _initialize() -> void:
 			_levels()
 		"hair":
 			_hair()
+		"uniques":
+			_uniques()
 	_capture.call_deferred()
 
 
@@ -194,6 +203,14 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 		# act:<action id>: any weapon move (a Weapon Master move set's ender or Unique), entered directly.
 		sim._enter_action(sim.fighters[0], _weapon_action(button.substr(4)))
 		button = ""
+	elif button.begins_with("skill:"):
+		# skill:<id>: a Special or Super (data/specials or data/supers), entered directly, to see its body motion.
+		var id := button.substr(6)
+		var path := "res://data/specials/%s.tres" % id
+		if not ResourceLoader.exists(path):
+			path = "res://data/supers/%s.tres" % id
+		sim._enter_action(sim.fighters[0], load(path))
+		button = ""
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and button != "":
@@ -251,6 +268,27 @@ func _sheet() -> void:
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
 	_show(SHEET_FACINGS.size(), names.size())
+
+
+const FORM_ARCHETYPES := {"jotun_wrath": "barbarian", "archon": "wizard", "wild_hunt": "ranger",
+	"avatar_of_light": "cleric", "umbral_ascension": "assassin", "sun_champion": "crusader", "primal_ascension": "druid",
+	"champion_of_the_sands": "gladiator", "thousand_palms": "monk", "living_grimoire": "scholar"}
+
+
+func _forms() -> void:
+	_cell_size = Vector2(120, 150)
+	var forms: Array = FORM_ARCHETYPES.keys()
+	if args.has("only"):
+		forms = args.only.split(",")
+	for row in forms.size():
+		for col in SHEET_FACINGS.size():
+			var sim := _new_sim(_player(FORM_ARCHETYPES[forms[row]]), SHEET_FACINGS[col])
+			_press(sim, "", -1)
+			if not args.has("off"):
+				sim.fighters[0].buff = load("res://data/supers/forms/%s_buff.tres" % forms[row])
+				sim.fighters[0].buff_ticks = 600
+			_cells.append({"sim": sim, "col": col, "row": row, "label": forms[row] if col == 0 else ""})
+	_show(SHEET_FACINGS.size(), forms.size())
 
 
 func _hair() -> void:
@@ -448,6 +486,14 @@ func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
 	var clear: bool = args.get("clear", "0") == "1"
 	if (c.col + c.row) % 2 == 0 and not clear:
 		node.draw_rect(Rect2(Vector2.ZERO, _cell_size), STYLE.stone_light)
+	if c.has("icon"):
+		if c.icon:
+			var side := minf(_cell_size.x, _cell_size.y) - 24.0
+			node.draw_texture_rect(c.icon, Rect2((_cell_size.x - side) * 0.5, 18, side, side), false)
+		else:
+			node.draw_string(ThemeDB.fallback_font, Vector2(20, 70), "NO ICON", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.RED)
+		node.draw_string(ThemeDB.fallback_font, Vector2(4, 12), c.label, HORIZONTAL_ALIGNMENT_LEFT, _cell_size.x - 8, 9, STYLE.bone)
+		return
 	var sim: CombatSim = c.sim
 	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin)
 	var f: FighterState = sim.fighters[mini(int(args.get("who", "0")), sim.fighters.size() - 1)]
@@ -501,6 +547,11 @@ func _arena() -> void:
 	_vp.add_child(view)
 	var press: String = args.get("press", "")
 	var ticks := int(args.get("ticks", "0"))
+	# act=<weapon move id>: that move (a move set's ender or Unique) entered directly, drawn by the arena view
+	# with its effects (ticks=<n> steps into it; ticks = startup is the first active frame).
+	if args.has("act"):
+		sim.step([SimInput.new()] as Array[SimInput])
+		sim._enter_action(sim.fighters[0], _weapon_action(args.act))
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and press != "":
@@ -660,6 +711,43 @@ func _bosses() -> void:
 			_press(sim, args.get("press", ""), int(args.get("ticks", "-1")))
 		_cells.append({"sim": sim, "col": i % cols, "row": i / cols, "label": u.display_name})
 	_show(mini(cols, ids.size()), (ids.size() + cols - 1) / cols)
+
+
+func _uniques() -> void:
+	_cell_size = Vector2(120, 150)
+	_zoom = float(args.get("zoom", "1.6"))
+	var table: UniqueTable = load("res://data/loot/uniques.tres")
+	var families: PackedStringArray = args.get("family", "").split(",", false)
+	var ids: PackedStringArray = args.get("ids", "").split(",", false)
+	var facings := [2, 0, 6]
+	var row := 0
+	for u in table.uniques:
+		if not families.is_empty() and not String(u.boss).split("_")[0] in families:
+			continue
+		if not ids.is_empty() and not String(u.id) in ids:
+			continue
+		_cells.append({"icon": ItemIcons.texture(u.piece), "col": 0, "row": row, "label": u.display_name})
+		for col in facings.size():
+			var s := _player(String(u.archetype))
+			if args.has("bare"):
+				for slot in ["helm", "gloves", "chest", "pants"]:
+					s.set(slot, null)
+			if u.piece is WeaponData:
+				if u.piece.off_hand_kind != WeaponData.OffHand.NONE:
+					s.off_hand = u.piece
+					if s.weapon and s.weapon.two_handed:
+						s.weapon = null
+				else:
+					s.weapon = u.piece
+					if u.piece.two_handed:
+						s.off_hand = null
+			else:
+				s.set(["helm", "gloves", "chest", "pants"][u.piece.slot], u.piece)
+			var sim := _new_sim(s, facings[col])
+			_press(sim, "", -1)
+			_cells.append({"sim": sim, "col": col + 1, "row": row, "label": ""})
+		row += 1
+	_show(facings.size() + 1, row)
 
 
 func _capture() -> void:

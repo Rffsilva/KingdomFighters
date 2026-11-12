@@ -142,6 +142,9 @@ extends Resource
 ## Master: the Kingdom's army, hiring and the sieges (marshal.gd). Not solid, like the Weapon Master. Hidden from
 ## players until the mode's art lands (Marshal.available()).
 @export var marshal := Rect2i(235, -30, 80, 24)
+## The throne room's door (The castle step 1), on the keep's steps between the Helper and the Wardrobe: walk up and use
+## it to go in (throne_room.gd). Open from level 10 (StopReveal).
+@export var throne_door := Rect2i(-20, -405, 60, 30)
 
 ## The Wardrobe (2026-10-28), against the keep's wall between the Duel Pit's
 ## and the Dungeon's gates: opens the Characters screen to pick, edit or
@@ -260,6 +263,7 @@ const DRESSING_FOOTPRINTS := {
 @export var spawn_timeline := Vector2i(-372, 626)
 @export var spawn_gambler := Vector2i(234, 590)
 @export var spawn_marshal := Vector2i(275, 16)
+@export var spawn_throne := Vector2i(10, -362)
 
 
 ## The x of the middle of each yard's door, west to east, with the id of the
@@ -312,6 +316,8 @@ func spots() -> Array[Dictionary]:
 	]
 	if Marshal.available():
 		out.append({"id": &"marshal", "name": "Marshal", "area": marshal.grow(reach / 2)})
+	if ThroneRoomLayout.available():
+		out.append({"id": &"throne", "name": "Throne room", "area": throne_door.grow(reach / 2)})
 	out.append({"id": &"stands", "name": "Spectator stands", "area": stands_spot()})
 	for k in duel_marks.size():
 		var r := duel_mark_radius

@@ -33,10 +33,10 @@ packs = {
 &"frost_cave": {&"grunt": 5, &"champion": 1, &"elite": 1}
 }
 decor = {
-&"hatchery": [[&"egg_clutch", Vector2i(0, 0)], [&"tent", Vector2i(-160, -100)], [&"fire", Vector2i(100, 70)], [&"scale_pile", Vector2i(150, -90)]],
+&"hatchery": [[&"egg_clutch", Vector2i(0, 0)], [&"tent", Vector2i(-160, -100)], [&"fire", Vector2i(100, 70)], [&"scale_pile", Vector2i(150, -90)], [&"shrine_dragonkin", Vector2i(-140, 60)]],
 &"scale_forge": [[&"anvil", Vector2i(0, 0)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-90, 50)], [&"scale_pile", Vector2i(-150, -90)]],
 &"hoard_cairn": [[&"scale_pile", Vector2i(0, 0)], [&"banner", Vector2i(-150, -90)], [&"tent", Vector2i(150, -100)], [&"fire", Vector2i(70, 80)]],
-&"sun_shrine": [[&"rune_stone", Vector2i(0, 0)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(-90, 60)], [&"tent", Vector2i(-160, -110)]],
+&"sun_shrine": [[&"rune_stone", Vector2i(0, 0)], [&"banner", Vector2i(150, -90)], [&"fire", Vector2i(-90, 60)], [&"tent", Vector2i(-160, -110)], [&"shrine_dragonkin", Vector2i(140, 50)]],
 &"frost_cave": [[&"ice_spire", Vector2i(0, 0)], [&"ice_spire", Vector2i(-140, -70)], [&"tent", Vector2i(150, -110)], [&"fire", Vector2i(-60, 80)]]
 }
 purpose_names = {

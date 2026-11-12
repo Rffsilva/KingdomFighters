@@ -62,12 +62,19 @@ var _ko_at := {}
 var _rescuers: Array[int] = []
 var _stats_cache := {}
 var _spawned := 0
+## The castle's part (docs/design/castle.md): the level soldiers fight at, the sworn fighters that lead the side lanes
+## (slot -> lane) and the wall archers (slot -> spot). Neither counts in the army, so neither is ever "lost".
+var soldier_level := 1
+var sworn := {}
+var wall := {}
 
 
 ## `player_slots`: the leaders' fighters in the sim, already added (they are put in their lanes). `army`: the
 ## Kingdom's soldiers by kind ({"grunt": 4, ...}). `race_choice`: the attackers' race, drawn from the seed when empty.
+## `castle` (optional): {gate_percent, level_bonus, wall_archers, sworn: Array[FighterStats]} read from the Kingdom's
+## buildings by the scene through CastleEffects, so this class knows no building.
 func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, siege_threat: int, army: Dictionary,
-		player_slots: Array[int], race_choice: StringName = &"") -> void:
+		player_slots: Array[int], race_choice: StringName = &"", castle: Dictionary = {}) -> void:
 	config = battle_config
 	sim = game_sim
 	threat = clampi(siege_threat, 1, config.max_threat)
@@ -86,8 +93,11 @@ func _init(battle_config: BattleConfig, game_sim: CombatSim, seed_value: int, si
 		down_ticks.append(0)
 	level = total / maxi(players.size(), 1)
 	enemy_level = config.enemy_level(level, threat)
-	_make_gate()
+	soldier_level = level + int(castle.get("level_bonus", 0))
+	_make_gate(int(castle.get("gate_percent", 100)))
 	_place_army(army)
+	_place_wall_archers(mini(int(castle.get("wall_archers", 0)), config.max_wall_archers))
+	_place_sworn(castle.get("sworn", []))
 	_make_queue()
 
 
@@ -166,7 +176,7 @@ static func battalions(army: Dictionary, battle: BattleConfig) -> Array:
 
 # --- Making the field ---
 
-func _make_gate() -> void:
+func _make_gate(percent := 100) -> void:
 	var stats: FighterStats = DungeonRunner.BASE.duplicate()
 	stats.display_name = "Gate"
 	stats.max_health = 1000000
@@ -180,7 +190,7 @@ func _make_gate() -> void:
 	stats.pants = null
 	stats.level = 1
 	gate = sim.add_fighter(stats, gate_pos_px(), 4)
-	gate_max = config.gate_strength(enemy_level, threat)
+	gate_max = config.gate_strength(enemy_level, threat) * maxi(percent, 1) / 100
 	gate_milli = gate_max * 1000
 
 
@@ -204,6 +214,34 @@ func _place_army(army: Dictionary) -> void:
 		f.facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
 
 
+## The Watchtower's archers: stationary allied archers behind the gate, not part of the army.
+func _place_wall_archers(count: int) -> void:
+	for i in count:
+		var x := 0 if count == 1 else (2 * i - (count - 1)) * config.wall_archer_spread_px / (2 * (count - 1))
+		var spot := Vector2i(x, config.gate_y_px + config.wall_archer_back_px)
+		var slot := sim.add_fighter(ally_stats(&"archer", i), spot, 0)
+		sim.fighters[slot].facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
+		wall[slot] = spot
+		_set_goal(sim.fighters[slot], spot, config.wall_archer_leash_px)
+
+
+## The Kingdom's sworn fighters (built stats, AI profile set by the scene) lead the lanes no player leads.
+func _place_sworn(list: Array) -> void:
+	var lanes: Array[int] = []
+	for l in _lane_order():
+		if l not in player_lane:
+			lanes.append(l)
+	for k in mini(list.size(), lanes.size()):
+		var stats: FighterStats = list[k]
+		stats.team = PLAYER_TEAM
+		stats.refill_on_ko = false
+		var spot := hold_spot_px(lanes[k], 0) - Vector2i(0, config.rank_spacing_px * config.sworn_lane_back_ranks)
+		var slot := sim.add_fighter(stats, spot, 0)
+		sim.fighters[slot].facing = Facing.from_offset(0, config.spawn_y_px - spot.y)
+		sworn[slot] = lanes[k]
+		_set_goal(sim.fighters[slot], spot, config.hold_leash_px)
+
+
 ## The stats of one of the Kingdom's soldiers: its unit type (Grunt, Champion, Elite) and weapon, at the leaders' level.
 func ally_stats(kind: StringName, variant := 0) -> FighterStats:
 	var key := "ally|%s" % kind
@@ -219,8 +257,8 @@ func ally_stats(kind: StringName, variant := 0) -> FighterStats:
 		stats.weapon = config.weapon_of(kind)
 		stats.off_hand = null
 		stats.display_name = "%s" % unit.display_name
-		stats.level = clampi(level, 1, RaceFighters.stat_rules().max_level)
-		stats.deep_levels = maxi(level - RaceFighters.stat_rules().max_level, 0)
+		stats.level = clampi(soldier_level, 1, RaceFighters.stat_rules().max_level)
+		stats.deep_levels = maxi(soldier_level - RaceFighters.stat_rules().max_level, 0)
 		stats.team = PLAYER_TEAM
 		stats.refill_on_ko = false
 		_stats_cache[key] = stats
@@ -521,7 +559,7 @@ func is_over() -> bool:
 func save() -> Dictionary:
 	return {"tick": tick, "kills": kills, "won": won, "lost": lost, "reason": lost_reason, "final_push": final_push,
 		"warlord": warlord, "gate_milli": gate_milli, "orders": orders.duplicate(), "down": down_ticks.duplicate(),
-		"allies": allies.duplicate(true), "recipes": recipes.duplicate(true), "next": _next, "rng": _rng,
+		"allies": allies.duplicate(true), "sworn": sworn.duplicate(), "wall": wall.duplicate(), "recipes": recipes.duplicate(true), "next": _next, "rng": _rng,
 		"counted": _counted.duplicate(), "ko_at": _ko_at.duplicate(), "spawned": _spawned, "wave_seen": _wave_seen}
 
 
@@ -537,6 +575,8 @@ func load(state: Dictionary) -> void:
 	orders.assign(state.orders)
 	down_ticks.assign(state.down)
 	allies = state.allies.duplicate(true)
+	sworn = state.get("sworn", {}).duplicate()
+	wall = state.get("wall", {}).duplicate()
 	recipes = state.recipes.duplicate(true)
 	_next = state.next
 	_rng = state.rng

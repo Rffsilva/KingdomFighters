@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="CastleConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/castle_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+buildings = {
+"keep": {"name": "Keep", "timber": [120, 222, 410, 760, 1406, 2600, 4810, 8900, 16464, 30460], "stone": [80, 148, 274, 506, 938, 1734, 3208, 5934, 10976, 20306], "gold": [500, 800, 1280, 2048, 3277, 5243, 8389, 13422, 21475, 34360]},
+"farm": {"name": "Farm", "timber": [60, 111, 205, 380, 703, 1300, 2405, 4450, 8232, 15230], "stone": [40, 74, 137, 253, 469, 867, 1604, 2967, 5488, 10153], "gold": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+"lumber_camp": {"name": "Lumber camp", "timber": [60, 111, 205, 380, 703, 1300, 2405, 4450, 8232, 15230], "stone": [40, 74, 137, 253, 469, 867, 1604, 2967, 5488, 10153], "gold": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+"quarry": {"name": "Quarry", "timber": [60, 111, 205, 380, 703, 1300, 2405, 4450, 8232, 15230], "stone": [40, 74, 137, 253, 469, 867, 1604, 2967, 5488, 10153], "gold": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+"storehouse": {"name": "Storehouse", "timber": [48, 88, 164, 304, 562, 1040, 1924, 3560, 6585, 12184], "stone": [32, 59, 109, 202, 375, 693, 1283, 2373, 4390, 8122], "gold": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]},
+"barracks": {"name": "Barracks", "timber": [72, 133, 246, 456, 843, 1560, 2886, 5340, 9878, 18276], "stone": [48, 88, 164, 303, 562, 1040, 1924, 3560, 6585, 12183], "gold": [300, 480, 768, 1229, 1966, 3146, 5033, 8053, 12885, 20616]},
+"walls": {"name": "Walls and gate", "timber": [72, 133, 246, 456, 843, 1560, 2886, 5340, 9878, 18276], "stone": [48, 88, 164, 303, 562, 1040, 1924, 3560, 6585, 12183], "gold": [300, 480, 768, 1229, 1966, 3146, 5033, 8053, 12885, 20616]},
+"watchtower": {"name": "Watchtower", "timber": [60, 111, 205, 380, 703, 1300, 2405, 4450, 8232, 15230], "stone": [40, 74, 137, 253, 469, 867, 1604, 2967, 5488, 10153], "gold": [300, 480, 768, 1229, 1966, 3146, 5033, 8053, 12885, 20616]}
+}
+keep_kingdom_level = [1, 1, 2, 3, 5, 7, 9, 12, 15, 18, 22]
+production = {"food": [0, 10, 13, 17, 23, 30, 40, 53, 70, 92, 122], "timber": [0, 10, 13, 17, 23, 30, 40, 53, 70, 92, 122], "stone": [0, 10, 13, 17, 23, 30, 40, 53, 70, 92, 122]}
+storage = [600, 700, 800, 1000, 1800, 3300, 6100, 11200, 20600, 38100, 38200]
+starting_goods = {"food": 100, "timber": 400, "stone": 300}
+gate_percent_per_level = 8
+barracks_levels_per_soldier_level = 2
+barracks_gold_percent_per_level = 3
+watchtower_archers = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6]
+food_to_hire = {"grunt": 5, "archer": 8, "champion": 20, "elite": 60}
+cart_per_level = {"food": 6, "timber": 8, "stone": 6}
+cart_depth_percent = [0, 50, 100, 160, 250]
+cart_cap = {"food": 2000, "timber": 2000, "stone": 2000}
+sworn_limit = 2
+sworn_min_level = 10

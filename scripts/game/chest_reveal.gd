@@ -151,6 +151,7 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 			_note(t, "%s x%d" % [JEWEL_NAMES[k], loot.jewels[k]])
 			grid.add_child(t)
 	_column.add_child(_focus)
+	_goods_row(loot.cart)
 	var gold := "%d gold" % result.gold
 	if not result.sold.is_empty():
 		gold += " (%d from %d sold piece%s)" % [result.gold - loot.gold, result.sold.size(),
@@ -169,6 +170,32 @@ func show_loot(loot: ChestLoot, result: Dictionary, xp: int, levels: int, note :
 	# up reaches the tiles, whose names show on the focus line.
 	done.grab_focus()
 	done.focus_entered.connect(func(): _focus.text = "")
+
+
+## The cart of goods the run brings home to the Kingdom, as icons with numbers (nothing when it carries none).
+func _goods_row(cart: Dictionary) -> void:
+	if cart.is_empty():
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	for good in CastleConfig.GOODS:
+		var n := int(cart.get(str(good), 0))
+		if n <= 0:
+			continue
+		var icon := TextureRect.new()
+		icon.texture = GoodIcons.texture(good)
+		icon.custom_minimum_size = Vector2(24, 24)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var label := Label.new()
+		label.text = "+%d" % n
+		label.add_theme_color_override("font_color", STYLE.grace_pale)
+		var pair := HBoxContainer.new()
+		pair.add_theme_constant_override("separation", 4)
+		pair.add_child(icon)
+		pair.add_child(label)
+		row.add_child(pair)
+	_column.add_child(row)
 
 
 func _note(tile: ItemTile, text: String) -> void:
