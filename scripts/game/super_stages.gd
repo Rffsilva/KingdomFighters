@@ -37,7 +37,7 @@ const LOOKS := [HOURGLASS, CONSTELLATION, TEMPEST, QUARRY, NEW_MOON]
 const HEADS := {HOURGLASS: &"time_warp", CONSTELLATION: &"starfall", TEMPEST: &"eye_of_the_storm",
 	QUARRY: &"hunts_end", NEW_MOON: &"nightfall_execution"}
 ## Ticks each look's after stays once its Super is over (decals and settling pieces).
-const AFTER_TICKS := {HOURGLASS: 110, CONSTELLATION: 150, TEMPEST: 120, QUARRY: 120, NEW_MOON: 140}
+const AFTER_TICKS := {HOURGLASS: 80, CONSTELLATION: 150, TEMPEST: 120, QUARRY: 120, NEW_MOON: 140}
 ## A whole fade in this many ticks at the end of an after.
 const AFTER_FADE := 40
 
@@ -46,28 +46,28 @@ const AFTER_FADE := 40
 const CLOCK_SCALE := 1.45
 const CLOCK_REWIND_TURNS := 2.5
 ## The hourglass over the head: its height, and how far over the head it floats.
-const HOURGLASS_HEIGHT := 50.0
-const HOURGLASS_LIFT := 40.0
+const HOURGLASS_HEIGHT := 66.0
+const HOURGLASS_LIFT := 48.0
 ## The face shatters into this many wedges, flying over SHATTER_TICKS out to SHARD_REACH times the face,
 ## leaping SHARD_LIFT px.
 const SHARDS := 12
 const SHATTER_TICKS := 16
-const SHARD_REACH := 1.5
+const SHARD_REACH := 1.25
 const SHARD_LIFT := 70.0
-const SHARD_SIZE := 0.3
+const SHARD_SIZE := 0.26
 ## The ring of ticks that runs forward round the caster through its recovery (the speed-up).
 const TICK_RING := 0.62
 
 # --- Constellation (Starfall) ---
 ## Stars that fall (besides the great one), how high the constellation hangs and how far left it leans.
 const STARS := 9
-const SKY_HEIGHT := 330.0
-const SKY_LEAN := -140.0
+const SKY_HEIGHT := 215.0
+const SKY_LEAN := -100.0
 ## Ticks a star falls, ticks its landing rings out, its size, its tail's length; the great star's.
 const STAR_FALL := 10
 const STAR_LAND := 14
-const STAR_RADIUS := 15.0
-const STAR_TAIL := 95.0
+const STAR_RADIUS := 19.0
+const STAR_TAIL := 120.0
 const GREAT_STAR_RADIUS := 32.0
 const GREAT_STAR_TAIL := 170.0
 ## A landing's star burst (px) and the ring it throws.
@@ -76,16 +76,18 @@ const LAND_RING := 58.0
 
 # --- Tempest (Eye of the Storm) ---
 ## The cloud: its height over the feet, radius in times the reach, how many puffs.
-const CLOUD_HEIGHT := 250.0
+const CLOUD_HEIGHT := 215.0
 const CLOUD_SCALE := 1.05
-const CLOUD_PUFFS := 11
+const CLOUD_PUFFS := 16
+## How flat a billow of the cloud is.
+const CLOUD_SQUASH := 0.55
 ## The wall of wind: levels, the rise between them, how much wider each one is, segments a level and
 ## their length (radians), its spin a tick.
-const WALL_LEVELS := 4
-const WALL_STEP := 40.0
+const WALL_LEVELS := 3
+const WALL_STEP := 46.0
 const WALL_FLARE := 0.12
-const WALL_SEGMENTS := 3
-const WALL_SEGMENT := 1.5
+const WALL_SEGMENTS := 2
+const WALL_SEGMENT := 2.1
 const WALL_SPIN := 0.33
 ## The gust spirals of the startup: arms, how far out they start (times the reach), how far they turn.
 const GUST_ARMS := 4
@@ -108,9 +110,9 @@ const RETICLE_WIDE := 1.3
 const LOCK_TICKS := 9
 ## Knives in the ring (two a rehit at most), how far they fly in from and stick at, their length.
 const KNIVES_MAX := 12
-const KNIFE_FROM := 120.0
-const KNIFE_STUCK := 26.0
-const KNIFE_LENGTH := 28.0
+const KNIFE_FROM := 160.0
+const KNIFE_STUCK := 58.0
+const KNIFE_LENGTH := 44.0
 const KNIFE_FLY := 4
 ## The great thrown blade: times a knife, how far past the prey it flies, ticks it flies.
 const GREAT_BLADE := 3.0
@@ -467,15 +469,20 @@ func _shards(feet: Vector2, face: float, colors: Array, u: float, al: float) -> 
 		var dir := Vector2.from_angle(mid)
 		var dist := face * (0.55 + (SHARD_REACH - 0.55) * e) * (0.9 + 0.2 * v._hash(k, 41))
 		var at: Vector2 = v._ground(feet, dir * dist) - Vector2(0, SHARD_LIFT * sin(PI * u) * (0.6 + 0.4 * v._hash(k, 43)))
-		var size := face * SHARD_SIZE
-		var spin := mid + u * 5.0 * (1.0 if k % 2 == 0 else -1.0)
-		var pts := PackedVector2Array()
-		for n in 3:
-			var ang := spin + TAU * n / 3.0 + (0.4 if n == 0 else 0.0)
-			pts.append(at + Vector2(cos(ang), sin(ang) * (ArenaView.Y_SCALE if u >= 1.0 else 1.0)) * size * (1.0 if n == 0 else 0.6))
-		var fill: Color = colors[0] if k % 2 == 0 else ArenaView.STYLE.grace
-		v._inked(pts, Color(fill, 0.9 * al), 2.5)
-		v.draw_line(pts[0], pts[1], Color(colors[1], al), 1.5)
+		# A piece of the face's rim: a brass outer edge, the dial's colour behind it, a broken inner edge.
+		var size := face * SHARD_SIZE * (0.8 + 0.4 * v._hash(k, 45))
+		var spin := mid + PI * 0.5 + u * 5.0 * (1.0 if k % 2 == 0 else -1.0)
+		var squash := ArenaView.Y_SCALE if u >= 1.0 else 1.0
+		var along := Vector2(cos(spin), sin(spin) * squash)
+		var inward := Vector2(cos(spin + PI * 0.5), sin(spin + PI * 0.5) * squash)
+		var outer_a := at - along * size * 0.5
+		var outer_b := at + along * size * 0.5
+		var pts := PackedVector2Array([outer_a, outer_b, at + along * size * 0.3 + inward * size * 0.42,
+			at + inward * size * (0.2 + 0.25 * v._hash(k, 47)), at - along * size * 0.32 + inward * size * 0.45])
+		v._inked(pts, Color(ArenaView.STYLE.ink.lerp(colors[0], 0.6), 0.92 * al), 2.5)
+		v.draw_line(outer_a, outer_b, Color(ArenaView.STYLE.grace, al), maxf(3.0, size * 0.16))
+		v.draw_line(outer_a.lerp(outer_b, 0.4), outer_a.lerp(outer_b, 0.4) + inward * size * 0.25,
+			Color(colors[1], al), 2.0)
 
 
 func _hourglass_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
@@ -538,7 +545,7 @@ func _hourglass(c: Vector2, h: float, colors: Array, al: float, p: float, turn: 
 func _hourglass_after(run: Dictionary, al: float) -> void:
 	var feet := v.to_screen(run.origin)
 	var face := float(run.reach) * CLOCK_SCALE
-	_shards(feet, face, run.colors, 1.0, al * 0.8)
+	_shards(feet, face, run.colors, 1.0, al * 0.55)
 
 
 # --- Constellation (Starfall) ---
@@ -733,9 +740,9 @@ func _tempest_floor(run: Dictionary, feet: Vector2, al: float, front: bool) -> v
 		for s in WALL_SEGMENTS:
 			var from := spin + TAU * s / WALL_SEGMENTS
 			for part in _halves(from, from + WALL_SEGMENT, front):
-				v._arc(Vector2.ZERO, r, part[0], part[1], 16, Color(ArenaView.STYLE.ink, 0.6 * al), 11.0)
-				v._arc(Vector2.ZERO, r, part[0], part[1], 16, Color(colors[0], 0.8 * al), 6.5)
-				v._arc(Vector2.ZERO, r, part[0] + (part[1] - part[0]) * 0.4, part[1], 10, Color(colors[1], al), 2.0)
+				v._arc(Vector2.ZERO, r, part[0], part[1], 16, Color(ArenaView.STYLE.ink, 0.65 * al), 15.0)
+				v._arc(Vector2.ZERO, r, part[0], part[1], 16, Color(colors[0], 0.85 * al), 10.0)
+				v._arc(Vector2.ZERO, r, part[0] + (part[1] - part[0]) * 0.4, part[1], 10, Color(colors[1], al), 3.0)
 		v.draw_set_transform(Vector2.ZERO)
 	# Debris whirled up the wall.
 	if front:
@@ -793,10 +800,13 @@ func _tempest_air(run: Dictionary, al: float) -> void:
 	for k in CLOUD_PUFFS:
 		var ang := TAU * k / CLOUD_PUFFS + v.sim.tick * 0.01
 		var at_pt := center + Vector2(cos(ang) * cr, sin(ang) * cr * 0.32)
-		var r := (24.0 + 14.0 * v._hash(k, int(run.seed))) * (0.5 + 0.5 * grow)
-		v._facet(at_pt, r + 3.0, Color(ArenaView.STYLE.ink, 0.85 * cloud_al))
-		v._facet(at_pt, r, Color(ArenaView.STYLE.stone_dark.lerp(colors[0], 0.25), cloud_al))
-		v._facet(at_pt - Vector2(0, r * 0.35), r * 0.45, Color(colors[1], 0.25 * cloud_al))
+		var r := (22.0 + 12.0 * v._hash(k, int(run.seed))) * (0.5 + 0.5 * grow)
+		# A flat billow, not a rock: squashed, dark, its underside lit by the storm's own light.
+		v.draw_set_transform(at_pt, 0.0, Vector2(1.25, CLOUD_SQUASH))
+		v._facet(Vector2.ZERO, r + 3.0, Color(ArenaView.STYLE.ink, 0.8 * cloud_al))
+		v._facet(Vector2.ZERO, r, Color(ArenaView.STYLE.void_color.lerp(colors[0], 0.22), 0.95 * cloud_al))
+		v._arc(Vector2.ZERO, r * 0.8, 0.3, PI - 0.3, 10, Color(colors[0], 0.8 * cloud_al), 3.0)
+		v.draw_set_transform(Vector2.ZERO)
 	if ended:
 		return
 	if _reaping(run):
@@ -827,9 +837,9 @@ func _tempest_air(run: Dictionary, al: float) -> void:
 			var foot: Vector2 = v._ground(feet, Vector2.from_angle(ang) * reach)
 			var top := center + Vector2(cos(ang) * cr * 0.7, sin(ang) * cr * 0.22)
 			var fade := 1.0 - float(age) / BOLT_TICKS
-			v._draw_bolt(top, foot, Color(ArenaView.STYLE.ink, 0.7 * al * fade), 9.0, n * 5 + b)
-			v._draw_bolt(top, foot, Color(colors[0], al * fade), 5.0, n * 5 + b)
-			v._draw_bolt(top, foot, Color(colors[1], al * fade), 2.0, n * 5 + b)
+			v._draw_bolt(top, foot, Color(ArenaView.STYLE.ink, 0.8 * al * fade), 13.0, n * 5 + b)
+			v._draw_bolt(top, foot, Color(colors[0], al * fade), 8.0, n * 5 + b)
+			v._draw_bolt(top, foot, Color(colors[1], al * fade), 3.0, n * 5 + b)
 			_star(foot - Vector2(0, 6), 18.0 * fade, 6, Color(colors[0], al * fade), Color(colors[1], al * fade), ang, 2.5)
 			if age == 0:
 				v.note_light(v, foot, 120.0, colors[0])
@@ -1021,7 +1031,8 @@ func _moon_floor(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> 
 	if moon_al > 0.01:
 		var c := feet + Vector2(-along.x * MOON_BACK, -(v._head_top(f) + MOON_LIFT) + (1.0 - rise) * 40.0)
 		var r := MOON_RADIUS * (0.7 + 0.3 * rise) * (1.0 - 0.5 * set)
-		v._facet(c, r * 1.5, Color(night, 0.6 * moon_al))
+		v._facet(c, r * 1.3, Color(colors[0], 0.22 * moon_al))
+		v._facet(c, r * 1.05, Color(colors[0], 0.18 * moon_al))
 		var lune := _lune(c, r, Vector2(-1.0 if along.x >= 0.0 else 1.0, 0.25).normalized(), 0.36)
 		v._inked(lune, Color(colors[1], moon_al), 3.5)
 		v.draw_polyline(_lune(c, r * 0.86, Vector2(-1.0 if along.x >= 0.0 else 1.0, 0.25).normalized(), 0.12),

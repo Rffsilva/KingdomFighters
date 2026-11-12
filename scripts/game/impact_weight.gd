@@ -202,7 +202,7 @@ const AFTERMATH_SECONDS := [0.0, 0.0, 3.0, 6.0, 9.0]
 ## The sky moment of a big area or rain Super: the element wash's opacity over the dimmed world and the
 ## percent the camera pulls out (both 0 with Reduced effects). Only rung 5.
 const SKY_WASH := [0.0, 0.0, 0.0, 0.0, 0.32]
-const SKY_PULL_PERCENT := [0.0, 0.0, 0.0, 0.0, 7.0]
+const SKY_PULL_PERCENT := [0.0, 0.0, 0.0, 0.0, 10.0]
 
 
 static func strike_scale(r: int) -> float:

@@ -45,7 +45,7 @@ const SLAM_LEAD := 8
 const SLAM_DROP := 90.0
 const SLAM_HEAD := 26.0
 ## The lance: its length past the reach, the root's width as a share of the hitbox's width, ticks it shoots out.
-const LANCE_LENGTH := 1.3
+const LANCE_LENGTH := 1.6
 const LANCE_ROOT := 0.9
 const LANCE_GROW := 3
 ## The rush streak behind a rushing fighter: lines and their length per rung scale.
@@ -54,6 +54,12 @@ const RUSH_STREAK := 70.0
 ## Afterimage alpha of a rush (the colour is the Skill's glow).
 const RUSH_GHOST_ALPHA := 0.62
 
+## The Cleric's aura: its halo's radius at rung 3 and its column of light's opacity; the Scholar's runes
+## written in the air: each rune's half size and the ring they turn on (V6 join pass: both read too faint).
+const CLERIC_HALO := 21.0
+const CLERIC_COLUMN_ALPHA := 0.3
+const SCHOLAR_RUNE := 8.0
+const SCHOLAR_RUNE_RING := 42.0
 ## Cast mark: ticks it fades out into the active frames, and how much of its size it starts at.
 const CAST_FADE := 6
 const CAST_START := 0.55
@@ -463,10 +469,11 @@ func draw_cast_aura(f: FighterState, feet: Vector2) -> void:
 		&"cleric":
 			# A halo over the head and a soft column of light.
 			var top := feet - Vector2(0, head + 10.0)
-			v.draw_line(feet, top - Vector2(0, 40.0 * scale), Color(colors[1], 0.18 * al), 34.0 * scale)
+			v.draw_line(feet, top - Vector2(0, 40.0 * scale), Color(colors[1], CLERIC_COLUMN_ALPHA * al), 38.0 * scale)
 			v.draw_set_transform(top, 0.0, Vector2(1.0, 0.35))
-			v._arc(Vector2.ZERO, 16.0 * scale, 0.0, TAU, 20, Color(ArenaView.STYLE.ink, 0.5 * al), 6.0)
-			v._arc(Vector2.ZERO, 16.0 * scale, 0.0, TAU, 20, Color(ArenaView.STYLE.grace_pale, al), 3.0)
+			v._arc(Vector2.ZERO, CLERIC_HALO * scale, 0.0, TAU, 20, Color(ArenaView.STYLE.ink, 0.6 * al), 8.0)
+			v._arc(Vector2.ZERO, CLERIC_HALO * scale, 0.0, TAU, 20, Color(ArenaView.STYLE.grace, al), 5.0)
+			v._arc(Vector2.ZERO, CLERIC_HALO * scale, 0.0, TAU, 20, Color(ArenaView.STYLE.grace_pale, al), 2.0)
 			v.draw_set_transform(Vector2.ZERO)
 		&"gladiator":
 			# A crescent smear swept across the chest.
@@ -497,12 +504,12 @@ func draw_cast_aura(f: FighterState, feet: Vector2) -> void:
 			# Runes written in the air: short strokes in a ring at chest height, turning.
 			for n in 5:
 				var ang := tick * 0.04 + TAU * n / 5.0
-				var at := chest + Vector2(cos(ang) * 34.0 * scale, sin(ang) * 12.0 - 8.0)
-				var w := 5.0
+				var at := chest + Vector2(cos(ang) * SCHOLAR_RUNE_RING * scale, sin(ang) * 14.0 - 8.0)
+				var w := SCHOLAR_RUNE
 				var glyph := PackedVector2Array([at + Vector2(-w, -w), at + Vector2(w, -w * 0.2), at + Vector2(-w * 0.4, w * 0.4),
 					at + Vector2(w * 0.6, w)])
-				v.draw_polyline(glyph, Color(ArenaView.STYLE.ink, 0.6 * al), 4.0)
-				v.draw_polyline(glyph, Color(colors[1], al), 2.0)
+				v.draw_polyline(glyph, Color(ArenaView.STYLE.ink, 0.7 * al), 6.0)
+				v.draw_polyline(glyph, Color(colors[1], al), 3.0)
 		&"monk":
 			# Lightning crackling round the body.
 			var bolt: Array = ArenaView.STYLE.type_colors(&"lightning")
