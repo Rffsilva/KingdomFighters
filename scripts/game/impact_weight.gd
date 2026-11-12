@@ -58,6 +58,25 @@ const DIM_STRENGTH := [0.0, 0.0, 0.0, 0.4, 0.5]
 ## A big Super holds its beat longer.
 const DIM_TICKS := [0, 0, 0, 10, 14]
 
+# --- Skill shapes by rung (skill look pass 2026-11-12, view only: hitboxes do not change). ---
+
+## How much larger a flying projectile's head is drawn than its hitbox (on top of ArenaView.FLYING_SCALE).
+const HEAD_SCALE := [1.0, 1.1, 1.3, 1.6, 1.9]
+## The smallest radius in pixels a projectile's head is drawn at (0: none): a Special reads against a 95 px
+## fighter, a Super is bigger than the fighter's chest.
+const HEAD_MIN_RADIUS := [0.0, 0.0, 16.0, 26.0, 34.0]
+## How much taller and wider a pillar of light is drawn (it falls from this many times its base height).
+const PILLAR_SCALE := [1.0, 1.1, 1.25, 1.55, 1.9]
+## A soft outer band drawn past an area's or a strike's true hit radius, as a share of that radius. The band
+## is faint and has no inked edge: the inked ring stays the real reach. Dropped with Reduced effects.
+const OVERDRAW := [0.0, 0.0, 0.12, 0.25, 0.4]
+## The smallest radius an area or a strike of a Super is drawn at (0: its true radius); the hitbox ring is
+## still drawn at the true radius, the rest is overdraw.
+const AREA_MIN_RADIUS := [0.0, 0.0, 0.0, 70.0, 100.0]
+## A beam's soft edge, in times its hitbox radius, and how big its flares at the hand and the hit point are.
+const BEAM_EDGE := [1.4, 1.6, 2.0, 2.6, 3.2]
+const BEAM_FLARE := [1.0, 1.1, 1.3, 1.7, 2.2]
+
 
 static func clamp_rung(rung: int) -> int:
 	return clampi(rung, MIN_RUNG, MAX_RUNG)
@@ -159,3 +178,45 @@ static func dim_strength(r: int, reduced := false) -> float:
 
 static func dim_ticks(r: int) -> int:
 	return int(_at(DIM_TICKS, r))
+
+
+## Times its hitbox a projectile's head is drawn (sizes stay with Reduced effects).
+static func head_scale(r: int) -> float:
+	return float(_at(HEAD_SCALE, r))
+
+
+static func head_min_radius(r: int) -> float:
+	return float(_at(HEAD_MIN_RADIUS, r))
+
+
+## The drawn radius of a projectile's head whose hitbox (already times FLYING_SCALE) is `radius`.
+static func head_radius(radius: float, r: int) -> float:
+	return maxf(radius * head_scale(r), head_min_radius(r))
+
+
+static func pillar_scale(r: int) -> float:
+	return float(_at(PILLAR_SCALE, r))
+
+
+## The soft band past an area's true radius, as a share of it (0 with Reduced effects).
+static func overdraw(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(OVERDRAW, r))
+
+
+static func area_min_radius(r: int) -> float:
+	return float(_at(AREA_MIN_RADIUS, r))
+
+
+## How far out the soft band of an area of true radius `radius` reaches (the true radius when there is none).
+static func area_outer(radius: float, r: int, reduced := false) -> float:
+	if reduced:
+		return radius
+	return maxf(radius * (1.0 + overdraw(r)), minf(area_min_radius(r), radius * 2.5))
+
+
+static func beam_edge(r: int) -> float:
+	return float(_at(BEAM_EDGE, r))
+
+
+static func beam_flare(r: int) -> float:
+	return float(_at(BEAM_FLARE, r))
