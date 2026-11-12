@@ -11,22 +11,22 @@ extends HuntStage
 const LOOK := &"hunt_flurry"
 const AFTER_TICKS := 120
 ## Thousand Knives: knives in the stream, a knife's length, the heap's most, the great knife's size.
-const STREAM := 6
-const KNIFE_LENGTH := 32.0
+const STREAM := 9
+const KNIFE_LENGTH := 44.0
 const HEAP_MAX := 14
 const GREAT_KNIFE := 96.0
 const THROW_TICKS := 12
 const THROW_PAST := 220.0
 ## Frost Flurry: crystal facets (one a hit), the crystal's height and width; shards when it breaks.
 const FACETS := 6
-const CRYSTAL_HEIGHT := 92.0
-const CRYSTAL_WIDTH := 58.0
+const CRYSTAL_HEIGHT := 130.0
+const CRYSTAL_WIDTH := 84.0
 const SHARDS := 9
 const SHATTER_TICKS := 14
 ## Frozen Waltz: the ribbon's radius and sweep; the rose's radius and petals.
-const RIBBON := 64.0
+const RIBBON := 84.0
 const RIBBON_SWEEP := 3.6
-const ROSE := 52.0
+const ROSE := 72.0
 const PETALS := 7
 
 
@@ -86,7 +86,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var target := chest(prey)
 				for n in count(STREAM):
 					var u := fposmod(float(v.sim.tick) / 5.0 + float(n) / STREAM, 1.0)
-					var off := Vector2(0, (noise(n, 5) - 0.5) * 18.0)
+					var off := Vector2(0, (noise(n, 5) - 0.5) * 44.0)
 					var at := hand.lerp(target, u) + off * (1.0 - u)
 					knife(at, (target - hand).normalized(), KNIFE_LENGTH, colors, al, true)
 			if fin >= 0:
@@ -123,8 +123,8 @@ func _crystal(run: Dictionary, al: float) -> void:
 		var h := CRYSTAL_HEIGHT * (0.6 + 0.4 * noise(k, 9)) * (1.0 if k % 2 == 0 else 0.8)
 		var foot := prey + Vector2((float(k) / (FACETS - 1) - 0.5) * CRYSTAL_WIDTH, 0)
 		var tip := foot + Vector2.from_angle(ang) * h
-		var side := Vector2.from_angle(ang).orthogonal() * 11.0
-		v._inked(PackedVector2Array([foot - side, tip, foot + side]), Color(colors[0], 0.45 * al), 2.5)
+		var side := Vector2.from_angle(ang).orthogonal() * 18.0
+		v._inked(PackedVector2Array([foot - side, tip, foot + side]), Color(colors[0], 0.6 * al), 3.0)
 		v.draw_line(foot, tip, Color(colors[1], 0.8 * al), 2.0)
 
 
@@ -145,7 +145,7 @@ func _waltz_air(run: Dictionary, colors: Array, al: float) -> void:
 	for n in 15:
 		var ang := turn + RIBBON_SWEEP * u * float(n) / 14.0
 		pts.append(ground(me, Vector2.from_angle(ang) * r) - _lift() * (0.6 + 0.4 * float(n) / 14.0))
-	band_polyline(pts, Color(colors[0], al), 7.0, 3.0, 0.8)
+	band_polyline(pts, Color(colors[0], al), 11.0, 3.0, 0.8)
 	band_polyline(pts, Color(colors[1], al), 2.0, 0.0, 0.0)
 	star(pts[pts.size() - 1], 9.0, 6, Color(colors[1], al), Color(colors[1], al), at * 0.2, 1.5)
 

@@ -11,19 +11,19 @@ const LOOK := &"hunt_dash"
 const AFTER_TICKS := 200
 ## Strafing Run: ticks between flung pairs, how far out they fly, a knife's length.
 const FLING_EVERY := 3
-const FLING_OUT := 70.0
+const FLING_OUT := 100.0
 const FLING_TICKS := 6
-const FLING_LENGTH := 30.0
+const FLING_LENGTH := 42.0
 ## Blade Dancer: knives in the whirl, its radius, its turn a tick; how far the path winds; steps.
 const WHIRL_KNIVES := 6
-const WHIRL_RADIUS := 52.0
+const WHIRL_RADIUS := 70.0
 const WHIRL_TURN := 0.4
 const STEP_EVERY := 4
 const CIRCLES_EVERY := 8
 ## Shadow Dance: a pool's radius, the leap's height; the shadow self's height.
-const POOL := 34.0
+const POOL := 46.0
 const LEAP_HEIGHT := 70.0
-const SHADE_HEIGHT := 64.0
+const SHADE_HEIGHT := 84.0
 const SHADE_RISE := 14
 ## The dash's streak behind the hunter.
 const STREAK_WIDTH := 26.0
@@ -150,8 +150,8 @@ func _floor(run: Dictionary, al: float) -> void:
 				var from := to_screen(path[n])
 				for s in [-1.0, 1.0]:
 					var foot := from + (side * float(s) + d * 0.3).normalized() * FLING_OUT
-					stuck(foot, float(s) * 0.5, 22.0, colors, al, &"needle")
-					v._inked(_disc(foot - Vector2(0, 22).rotated(float(s) * 0.5), 3.5, 6), Color(colors[0], al), 1.5)
+					stuck(foot, float(s) * 0.5, 32.0, colors, al, &"needle")
+					v._inked(_disc(foot - Vector2(0, 32).rotated(float(s) * 0.5), 5.0, 6), Color(colors[0], al), 1.5)
 		&"dance":
 			for n in range(0, path.size(), STEP_EVERY):
 				var foot := to_screen(path[n]) + side * (8.0 if (n / STEP_EVERY) % 2 == 0 else -8.0)

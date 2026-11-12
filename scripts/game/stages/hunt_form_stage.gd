@@ -14,17 +14,17 @@ const AFTER_TICKS := 100
 const ANTLER_SPAN := 70.0
 const HEAD_LIFT := 84.0
 const CROWN_BLADES := 7
-const CROWN_RADIUS := 26.0
+const CROWN_RADIUS := 34.0
 ## The pack: wolves running the ring, their size, the ring (share of the reach), their pace (radians a tick).
 const WOLVES := 5
-const WOLF_SIZE := 30.0
+const WOLF_SIZE := 46.0
 const PACK_RING := 0.75
 const PACK_PACE := 0.09
 const PRINTS := 18
 ## The lotus: petals, radius (share of the reach), standing petals' height; how much of the hunter shows.
 const PETALS := 8
-const LOTUS_SHARE := 0.7
-const PETAL_HEIGHT := 50.0
+const LOTUS_SHARE := 0.9
+const PETAL_HEIGHT := 84.0
 const SUNK := 0.35
 
 
@@ -207,8 +207,8 @@ func _petals(run: Dictionary, c: Vector2, r: float, feet: Vector2, colors: Array
 		var lean := d.x * 0.35
 		var tip := foot + Vector2(lean * h, -h)
 		shadow(foot, 10.0, al)
-		v._inked(PackedVector2Array([foot + Vector2(-9, 0), foot + Vector2(-8, -h * 0.5), tip, foot + Vector2(8, -h * 0.5),
-			foot + Vector2(9, 0)]), Color(style().void_color.lerp(colors[0], 0.35), al), 2.5)
+		v._inked(PackedVector2Array([foot + Vector2(-14, 0), foot + Vector2(-13, -h * 0.5), tip, foot + Vector2(13, -h * 0.5),
+			foot + Vector2(14, 0)]), Color(style().void_color.lerp(colors[0], 0.35), al), 2.5)
 		v.draw_line(foot, tip, Color(colors[1], al), 2.0)
 
 
@@ -220,7 +220,7 @@ func _crown(c: Vector2, colors: Array, al: float, t: int) -> void:
 	for n in CROWN_BLADES:
 		var ang := TAU * n / CROWN_BLADES + t * 0.03
 		var base := c + Vector2(cos(ang) * CROWN_RADIUS, sin(ang) * CROWN_RADIUS * ArenaView.Y_SCALE)
-		var h := 26.0 if n % 2 == 0 else 18.0
+		var h := 36.0 if n % 2 == 0 else 26.0
 		var pts := PackedVector2Array([base + Vector2(-4, 0), base + Vector2(-5, -h * 0.35), base + Vector2(-2, -h * 0.65),
 			base + Vector2(0, -h), base + Vector2(3, -h * 0.6), base + Vector2(1, -h * 0.35), base + Vector2(4, 0)])
 		v._inked(pts, Color(style().bone, al * (0.6 + 0.4 * (sin(ang) * 0.5 + 0.5))), 1.5)

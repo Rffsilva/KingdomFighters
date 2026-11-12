@@ -13,8 +13,8 @@ extends HuntStage
 const LOOK := &"hunt_blink"
 const AFTER_TICKS := 120
 ## Cuts: half their length through the prey, their width.
-const CUT_HALF := 95.0
-const CUT_WIDTH := 7.0
+const CUT_HALF := 130.0
+const CUT_WIDTH := 10.0
 ## Ticks a cut stays bright before it dims to a scar.
 const CUT_BRIGHT := 8
 ## The Final Hunt: cuts in the star, the reticle's size.
@@ -26,18 +26,18 @@ const STAR_EVERY := 4
 const STAB_EVERY := 10
 const RETICLE := 44.0
 ## Vanishing Assault: the triangle's radius round the prey; a smoke puff's size and puffs.
-const TRIANGLE := 80.0
-const SMOKE := 26.0
+const TRIANGLE := 100.0
+const SMOKE := 36.0
 const SMOKE_PUFFS := 6
 ## Hidden Blade Barrage: thrusts drawn at once, how far out they start, their length.
 const THRUSTS := 12
 const THRUST_FROM := 120.0
 const THRUST_LENGTH := 48.0
 ## Final Contract: the scroll's width and height over the head; the seal's radius.
-const SCROLL_W := 86.0
-const SCROLL_H := 56.0
+const SCROLL_W := 110.0
+const SCROLL_H := 70.0
 const SCROLL_LIFT := 120.0
-const SEAL := 18.0
+const SEAL := 24.0
 ## How much of the hunter shows while it blinks.
 const BLINK_ALPHA := 0.25
 
@@ -137,7 +137,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		band_line(ln[0], ln[1], Color(colors[0], al * end_fade * (0.5 + 0.5 * fresh)), w, 3.0, 0.8)
 		if fresh > 0.0:
 			band_line(ln[0], ln[1], Color(colors[1], al * fresh), w * 0.4, 0.0, 0.0)
-			knife(ln[1], ((ln[1] as Vector2) - ln[0]).normalized(), 30.0, colors, al * fresh, true)
+			knife(ln[1], ((ln[1] as Vector2) - ln[0]).normalized(), 44.0, colors, al * fresh, true)
 	match kind(run):
 		&"star":
 			if part(run) == 1 or (ended(run) and since_end(run) < 20):
