@@ -1,11 +1,32 @@
 extends RefCounted
 ## The wild group of Skill stages (stage every Skill, 2026-11-12): the stages of the Druid and Monk Skills, the
 ## Neutral body Skills and the trophy Skills (race, boss and deed) and transformations without an archetype.
-## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md.
+## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md
+## and PLAN_wild.md (each Skill's picture). The wild stages share wild_parts.gd.
 
 ## Look name -> stage file, e.g. &"spires": preload("res://scripts/game/stages/spires_stage.gd").
-const STAGES := {}
+const STAGES := {
+	&"wild_flurry": preload("res://scripts/game/stages/wild_flurry_stage.gd"),
+}
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
 ## across every group and EffectLooks.super_stages (tests/test_super_stages.gd fails on a duplicate).
-const SKILLS := {}
+const SKILLS := {
+	&"barrage": &"wild_flurry", &"barrage_finisher": &"wild_flurry",
+	&"hundred_hands": &"wild_flurry", &"hundred_hands_finisher": &"wild_flurry",
+	&"hundred_hand_prayer": &"wild_flurry", &"hundred_hand_prayer_seal": &"wild_flurry",
+	&"hundred_hand_slap": &"wild_flurry", &"hundred_hand_slap_finisher": &"wild_flurry",
+	&"pressure_points": &"wild_flurry", &"pressure_points_finisher": &"wild_flurry",
+	&"lightning_legs": &"wild_flurry", &"lightning_legs_finisher": &"wild_flurry",
+}
+
+## The head of a chain -> its variant, read by the wild stages (wild_parts.gd `variant`): `mode` picks the
+## picture's silhouette within a stage, so two Skills of one archetype on one stage never look the same.
+const VARIANTS := {
+	&"barrage": {"mode": &"fists"},
+	&"hundred_hands": {"mode": &"palms"},
+	&"hundred_hand_prayer": {"mode": &"halo"},
+	&"hundred_hand_slap": {"mode": &"slaps"},
+	&"pressure_points": {"mode": &"points"},
+	&"lightning_legs": {"mode": &"legs"},
+}
