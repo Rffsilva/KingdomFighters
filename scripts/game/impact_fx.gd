@@ -122,6 +122,18 @@ const RELEASE_REACH := 150.0
 const BEAT_RIM_ALPHA := 0.95
 const BEAT_RIM_SPREAD := 2.4
 
+# --- A staged Skill's hits (stage every Skill, 2026-11-12, requirement 4) ---
+## The stage owns the peak (SuperStages): on a staged Skill's hits the shared burst and speed lines draw at
+## STAGED_BURST_SCALE of their size and the floor rings at STAGED_RING_SCALE of their reach, in the Skill's own
+## colours (ArenaView marks the impact `staged`), and the white core, its flash star, the white speed lines and
+## the glow's white heart (EffectGlow) take the Skill's glow colour at STAGED_CORE_ALPHA; its light and glow
+## shrink with it (ArenaView.impact_size). A staged Super's release ring and facets draw at
+## STAGED_RELEASE_ALPHA.
+const STAGED_BURST_SCALE := 0.6
+const STAGED_RING_SCALE := 0.7
+const STAGED_CORE_ALPHA := 0.45
+const STAGED_RELEASE_ALPHA := 0.5
+
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 
 var v: ArenaView
@@ -177,11 +189,12 @@ func step(sim: CombatSim) -> void:
 			continue
 		if g.is_empty() or g.serial != f.action_serial:
 			g = {"serial": f.action_serial, "rung": ImpactWeight.rung(f.action), "released": false,
-				"colors": SkillShapes.colors_of(f.action, f.stats)}
+				"colors": SkillShapes.colors_of(f.action, f.stats), "staged": SuperStages.owns(f.action)}
 			gathers[i] = g
 		if not g.released and f.phase() != FighterState.Phase.STARTUP:
 			g.released = true
-			releases.append({"pos": f.pos, "rung": g.rung, "colors": g.colors, "age": 0, "who": i})
+			releases.append({"pos": f.pos, "rung": g.rung, "colors": g.colors, "age": 0, "who": i,
+				"staged": g.get("staged", false)})
 			if releases.size() > MAX_RELEASES:
 				releases.pop_front()
 
@@ -257,9 +270,12 @@ func draw_impact(im: Dictionary, ground: Vector2, center: Vector2) -> void:
 	var life := float(im.get("life", ImpactWeight.life_ticks(rung)))
 	var t := clampf(float(im.age) / life, 0.0, 1.0)
 	var alpha := 1.0 - t
-	var size := ImpactWeight.burst_scale(rung) * float(im.get("scale", 1.0))
-	var reach := ImpactWeight.ring_scale(rung) * float(im.get("scale", 1.0))
+	var staged: bool = im.get("staged", false)
+	var size := ImpactWeight.burst_scale(rung) * float(im.get("scale", 1.0)) * (STAGED_BURST_SCALE if staged else 1.0)
+	var reach := ImpactWeight.ring_scale(rung) * float(im.get("scale", 1.0)) * (STAGED_RING_SCALE if staged else 1.0)
 	var colors: Array = im.get("colors", ArenaView.STYLE.type_colors(im.type))
+	# The white of the core: the Skill's own core, quieter, on a staged Skill's hits.
+	var core: Color = Color(colors[0], STAGED_CORE_ALPHA) if staged else ArenaView.STYLE.flash
 	var dir := Vector2(Facing.VECTORS[im.facing]) / Facing.SCALE
 	var along := Vector2(dir.x, dir.y * ArenaView.Y_SCALE).normalized()
 	var ease_out := 1.0 - (1.0 - t) * (1.0 - t)
@@ -269,12 +285,12 @@ func draw_impact(im: Dictionary, ground: Vector2, center: Vector2) -> void:
 		_shockwave(ground, reach, t, colors, 0.0)
 		if rung >= ImpactWeight.RUNG_BIG_SUPER and t > SECOND_RING_AT:
 			_shockwave(ground, reach * 1.25, (t - SECOND_RING_AT) / (1.0 - SECOND_RING_AT), colors, 0.0)
-		_speed_lines(center, size, t, colors)
+		_speed_lines(center, size, t, colors, core)
 		_debris(ground, size, t, colors, seed)
 	elif rung >= ImpactWeight.RUNG_ENDER:
 		v._draw_ring(ground, ArenaView.IMPACT_RING_REACH * reach * ease_out, colors, 0.75 * alpha, 2.5)
 	if rung >= ImpactWeight.RUNG_ENDER:
-		_burst(center, BURST_RADIUS * size, BURST_POINTS[rung - 1], t, colors, seed)
+		_burst(center, BURST_RADIUS * size, BURST_POINTS[rung - 1], t, colors, seed, core)
 	if rung >= ImpactWeight.RUNG_SPECIAL:
 		_dust(ground, size, t, seed)
 		_detonate(im.type, ground, center, along, size, t, colors, seed, im.age)
@@ -301,8 +317,8 @@ func draw_impact(im: Dictionary, ground: Vector2, center: Vector2) -> void:
 	var flash := ImpactWeight.flash_strength(rung, _reduced())
 	if flash > 0.0 and im.age < flash_ticks:
 		var k := 1.0 - float(im.age) / flash_ticks
-		_star4(center, ArenaView.FLASH_RADIUS * size * 1.1, 0.3, along.angle() + 0.785, Color(ArenaView.STYLE.flash, flash * k), 2.0)
-		v._facet(center, ArenaView.FLASH_RADIUS * size * 0.4, Color(ArenaView.STYLE.flash, flash * k))
+		_star4(center, ArenaView.FLASH_RADIUS * size * 1.1, 0.3, along.angle() + 0.785, Color(core, core.a * flash * k), 2.0)
+		v._facet(center, ArenaView.FLASH_RADIUS * size * 0.4, Color(core, core.a * flash * k))
 
 
 ## Today's small shapes, kept for rungs 1 and 2: a hammer's star, a blade's arc, a point's lines.
@@ -340,7 +356,8 @@ func _small_shape(type: StringName, ground: Vector2, center: Vector2, along: Vec
 
 ## Rung 2 and up: the blow's silhouette, a jagged inked burst of uneven points in the element's
 ## glow with its core inside. It pops out in two or three frames, holds, then its points draw in.
-func _burst(c: Vector2, r: float, points: int, t: float, colors: Array, seed: int) -> void:
+func _burst(c: Vector2, r: float, points: int, t: float, colors: Array, seed: int,
+		core: Color) -> void:
 	var pop := minf(t / BURST_POP, 1.0)
 	var close := clampf((t - BURST_HOLD) / (1.0 - BURST_HOLD), 0.0, 1.0)
 	var radius := r * (0.55 + 0.45 * pop) * (1.0 - 0.75 * close)
@@ -358,7 +375,7 @@ func _burst(c: Vector2, r: float, points: int, t: float, colors: Array, seed: in
 		inner.append(c + Vector2(cos(a), sin(a) * 0.85) * radius * d * (0.45 if tip else 0.6))
 	v._inked(outer, Color(colors[0], alpha), 3.0)
 	v.draw_colored_polygon(inner, Color(colors[1], alpha))
-	v._facet(c, radius * 0.22, Color(ArenaView.STYLE.flash, alpha))
+	v._facet(c, radius * 0.22, Color(core, core.a * alpha))
 
 
 ## Four inked points: a hit spark or the white core's star.
@@ -434,7 +451,7 @@ func _shockwave(ground: Vector2, reach: float, t: float, colors: Array, _lag: fl
 
 
 ## Rung 4 and up: radial speed lines bursting out from the chest in the first part of the burst.
-func _speed_lines(center: Vector2, size: float, t: float, colors: Array) -> void:
+func _speed_lines(center: Vector2, size: float, t: float, colors: Array, core: Color) -> void:
 	var u := t / 0.45
 	if u >= 1.0:
 		return
@@ -447,7 +464,7 @@ func _speed_lines(center: Vector2, size: float, t: float, colors: Array) -> void
 		# A wedge: a point toward the blow, wide at its outer end, inked.
 		var side := dir.orthogonal().normalized() * SPEED_LINE_WIDTH * sqrt(size) * fade
 		v._inked(PackedVector2Array([center + dir * near, center + dir * far + side, center + dir * far - side]),
-			Color(colors[1] if k % 2 == 0 else ArenaView.STYLE.flash, fade), 1.5)
+			Color(colors[1], fade) if k % 2 == 0 else Color(core, core.a * fade), 1.5)
 
 
 ## Rung 4 and up: rocks thrown up from the floor, arcing out and falling back, each with its shadow.
@@ -922,7 +939,7 @@ func draw_gather(i: int, f: FighterState, feet: Vector2, chest: Vector2) -> void
 func draw_releases() -> void:
 	for rl in releases:
 		var t := float(rl.age) / RELEASE_LIFE
-		var alpha := 1.0 - t
+		var alpha := (1.0 - t) * (STAGED_RELEASE_ALPHA if rl.get("staged", false) else 1.0)
 		var big: bool = rl.rung >= ImpactWeight.RUNG_BIG_SUPER
 		var colors: Array = rl.colors
 		var ground: Vector2 = v.to_screen(rl.pos)

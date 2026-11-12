@@ -860,10 +860,14 @@ func on_step(events: Array[Dictionary]) -> void:
 				var hit_type := LOOKS.element(e.get("action", &""))
 				# A multi-hit move's full burst and scar play on its first hit on a target only.
 				var look_rung := _fx.look_rung(sim, e, attacker, hit_rung)
+				# A staged Skill's stage owns the peak: its hits burst smaller, in the Skill's own colours.
+				var staged := SuperStages.owns_id(e.get("action", &""))
+				var colors := _hit_colors(attacker, hit_type, hit_rung)
+				if staged and attacker.action != null and attacker.action.id == e.get("action", &""):
+					colors = SkillShapes.colors_of(attacker.action, attacker.stats)
 				_impacts.append({"pos": target.pos, "type": hit_type, "facing": attacker.facing, "age": 0,
 					"big": e.damage >= 18, "rung": look_rung, "life": ImpactWeight.life_ticks(look_rung),
-					"seed": (sim.tick + int(e.target) * 31) % 997,
-					"colors": _hit_colors(attacker, hit_type, hit_rung)})
+					"seed": (sim.tick + int(e.target) * 31) % 997, "colors": colors, "staged": staged})
 				_fx.cap_impacts(_impacts)
 				_fx.add_scar(target.pos, hit_type, look_rung, attacker.facing)
 				# The one hit sells it by the rung (CharacterPainter.note_hit, rig.victim_*).
@@ -3530,7 +3534,8 @@ static func impact_t(im: Dictionary) -> float:
 
 
 static func impact_size(im: Dictionary) -> float:
-	return ImpactWeight.burst_scale(impact_rung(im)) * float(im.get("scale", 1.0))
+	var staged := ImpactFx.STAGED_BURST_SCALE if im.get("staged", false) else 1.0
+	return ImpactWeight.burst_scale(impact_rung(im)) * float(im.get("scale", 1.0)) * staged
 
 
 ## The Perfect parry's own animation: a white flash, two shockwave rings on the
