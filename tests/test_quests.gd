@@ -382,7 +382,7 @@ func _test_scene() -> void:
 	yard.helper._show_page(true)
 	_check(yard.helper._quests_tab.disabled and not yard.helper._lessons_tab.disabled, "the Quests tab is open")
 	var take: Button = yard.helper._first
-	_check(take.text.begins_with("Take: "), "the Helper offers a quest: %s" % take.text)
+	_check(take.tooltip_text.begins_with("Take: "), "the Helper offers a quest: %s" % take.tooltip_text)
 	take.pressed.emit()
 	_check(QuestBook.find(yard.character.quests_accepted[-1]).side and QuestBook.active(yard.character).side,
 			"pressing it takes a side quest")

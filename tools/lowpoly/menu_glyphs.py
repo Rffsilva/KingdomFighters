@@ -213,4 +213,76 @@ def m_dungeon_dragons_roost():
     return head + horn + crest + eye
 
 
+# --- Courtyard stops a quest sends you to (polish round 7: the quest rows) ---
+# The Helper, the pen, the Herald, the Duel Pit and the Skill book reuse the
+# main menu's tutorial, training, online, versus and info emblems.
+
+def m_stop_armory():
+    """The Armory: a cuirass with a gold collar."""
+    plate = poly([(-17, 13), (-9, 17), (-5, 12), (5, 12), (9, 17), (17, 13), (13, 2),
+                  (12, -12), (6, -18), (-6, -18), (-12, -12), (-13, 2)], STONE, 4.4, 0.18)
+    collar = poly([(-6, 13), (6, 13), (4, 8), (-4, 8)], GOLD, 5.0, 0.2)
+    keel = rod((0, 7), (0, -15), 2.2, BONE, 5.2)
+    belt = poly([(-12, -8), (12, -8), (11, -11), (-11, -11)], GOLD, 5.0, 0.15)
+    return plate + collar + keel + belt
+
+
+def m_stop_kingdom_bank():
+    """The Kingdom Bank: a tied money sack with a gold coin in front."""
+    sack = poly([(-6, 10), (6, 10), (15, 0), (17, -10), (11, -17), (-11, -17), (-17, -10), (-15, 0)], WOOD_BROWN, 4.4, 0.2)
+    neck = poly([(-5, 10), (5, 10), (8, 17), (2, 14), (0, 19), (-2, 14), (-8, 17)], WOOD_BROWN, 4.4, 0.15)
+    tie = rod((-7, 10), (7, 10), 2.4, GOLD, 5.2)
+    coin = disc(8.5, GOLD, at=(7, -9), n=12).move(0, 0, 0) + ring_(8.5, 1.8, DEEP, at=(7, -9), n=12)
+    return sack + neck + tie + coin.move(0, 6.0, 0)
+
+
+def m_stop_blacksmith():
+    """The Celestial Blacksmith: a gold hammer under a star."""
+    handle = rod((-15, -17), (4, 3), 3.0, WOOD_BROWN, 4.0)
+    head = poly([(-4, 12), (12, -3), (19, 4), (3, 19)], GOLD, 5.0, 0.2)
+    face = poly([(12, -3), (15, -6), (22, 1), (19, 4)], DEEP, 5.0, 0.15)
+    return handle + head + face + star(4, 8, 2.6, BONE, at=(-12, 13), glow=True, thick=4.0)
+
+
+def m_stop_trainer():
+    """The Trainer: three chevrons climbing (a level up)."""
+    m = Mesh()
+    for k, z in enumerate((-15, -4, 7)):
+        col = GOLD if k == 2 else (BONE if k == 1 else STONE)
+        m += poly([(-17, z), (0, z + 11), (17, z), (17, z - 6), (0, z + 5), (-17, z - 6)], col, 4.4, 0.2)
+    return m
+
+
+def m_stop_gatekeeper():
+    """The Gatekeeper: a portcullis under a stone arch."""
+    arch = [(-19, -18), (-19, 4)] + [polar(0, 4, 19, 180 - 15 * k) for k in range(1, 12)] + [(19, 4), (19, -18)]
+    inner = [(-13, -18), (-13, 4)] + [polar(0, 4, 13, 180 - 15 * k) for k in range(1, 12)] + [(13, 4), (13, -18)]
+    m = poly(arch, STONE, 4.0, 0.15) + poly(inner, DARK, 5.0, 0.1)
+    for x in (-8, 0, 8):
+        top = 4 + (13 * 13 - x * x) ** 0.5 - 1.5
+        m += poly([(x - 1.8, top), (x + 1.8, top), (x + 1.8, -12), (x, -17), (x - 1.8, -12)], IRON, 6.4, 0.1)
+    for z in (6, -3):
+        m += rod((-12.5, z), (12.5, z), 2.0, IRON, 6.6)
+    return m
+
+
+def m_stop_arena():
+    """The Survive door: an hourglass (how long you lasted)."""
+    frame = poly([(-15, 20), (15, 20), (15, 15), (-15, 15)], DEEP, 5.0, 0.15) \
+        + poly([(-15, -15), (15, -15), (15, -20), (-15, -20)], DEEP, 5.0, 0.15)
+    glass = poly([(-11, 15), (11, 15), (2.4, 0), (11, -15), (-11, -15), (-2.4, 0)], BONE, 3.6, 0.15)
+    sand_top = poly([(-6, 8), (6, 8), (1.4, 1), (-1.4, 1)], GOLD, 4.6, 0.1)
+    sand_low = poly([(-10, -15), (10, -15), (0, -6)], GOLD, 4.6, 0.1)
+    return frame + glass + sand_top + sand_low + rod((0, 1), (0, -8), 1.0, GOLD, 4.8)
+
+
+def m_stop_open_world():
+    """The Open World gate: two peaks and a gold road winding to them."""
+    far = poly([(-4, -6), (9, 16), (22, -6)], STONE, 3.6, 0.15) + poly([(5, 9), (9, 16), (13, 9), (9, 11)], BONE, 4.2, 0.1)
+    near = poly([(-22, -8), (-7, 18), (8, -8)], STONE, 4.4, 0.15).move(0, -1.0, 0) \
+        + poly([(-11, 11), (-7, 18), (-3, 11), (-7, 13)], BONE, 5.0, 0.1)
+    road = poly([(-10, -20), (10, -20), (1.6, -7), (-1.6, -7)], GOLD, 5.6, 0.15)
+    return far + near + road
+
+
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}
