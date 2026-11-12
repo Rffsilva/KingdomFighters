@@ -3,8 +3,9 @@ extends RefCounted
 ## The skill look pass (2026-11-12, spec: project files specs/skill-look-pass.md), view only: the sim,
 ## hitboxes, damage and frame data never change.
 ##   - Physical colour: a blunt, slash or pierce Skill of rung 2 and up takes its user's archetype accent
-##     (ArtStyle.archetype_accents) instead of near white. The archetype is read from the main hand's
-##     stat scaling, so soldiers and Race Fighters get one too; no scaling (bare fists) keeps the element.
+##     (ArtStyle.archetype_accents) instead of near white. The archetype is `archetype_of`: the Skill's
+##     requirements, else the caster's main hand scaling, else its stats. SkillStaging and SuperStages take
+##     their colours from `colors_of` too, so one source rules every Skill effect.
 ##   - Shape scale by rung (ImpactWeight HEAD_*, PILLAR_SCALE, OVERDRAW, AREA_MIN_RADIUS, BEAM_*): a
 ##     bosses' and soldiers' moves and every telegraphed move keep their exact sizes.
 ##   - The plainest heads redrawn: a true beam, a falling pillar on a ground ring, rune glyphs per
@@ -16,7 +17,10 @@ extends RefCounted
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 
 const PHYSICAL := [&"blunt", &"slash", &"pierce"]
-## Main hand scaling stats (sorted names joined by "+") to the archetype they belong to.
+## A Skill is a hybrid's when its second stat requirement is at least this share of its first.
+const HYBRID_SHARE := 0.4
+const PURE := {&"strength": &"barbarian", &"intelligence": &"wizard", &"dexterity": &"ranger", &"spirit": &"cleric"}
+## Two stats (sorted names joined by "+") to the archetype they belong to.
 const ARCHETYPE_BY_STATS := {
 	"strength": &"barbarian", "intelligence": &"wizard", "dexterity": &"ranger", "spirit": &"cleric",
 	"dexterity+strength": &"gladiator", "spirit+strength": &"crusader", "intelligence+strength": &"druid",
@@ -61,25 +65,44 @@ func _init(view: ArenaView) -> void:
 
 # --- Colour ---
 
-## The archetype a fighter's main hand belongs to (its scaling stats), or &"" for none.
-static func archetype_of(stats: FighterStats) -> StringName:
+## The archetype of a Skill, one rule for every effect (shapes, colours, runes, cast marks, the restaged
+## Supers): the Skill's own stat requirements first (its strongest stat, a hybrid when the second is at
+## least HYBRID_SHARE of the first), else its caster's main hand scaling (so soldiers and Race Fighters
+## get one), else the caster's stat points. &"" when none of them says (bare fists, no stats).
+static func archetype_of(action: ActionData, stats: FighterStats = null) -> StringName:
+	if action != null:
+		var found := _from_weights({&"strength": action.requires_strength, &"intelligence": action.requires_intelligence,
+			&"dexterity": action.requires_dexterity, &"spirit": action.requires_spirit})
+		if found != &"":
+			return found
 	if stats == null:
 		return &""
 	var w := stats.main_hand()
-	if w == null or w.scaling == null:
+	if w != null and w.scaling != null:
+		var s := w.scaling
+		var found := _from_weights({&"strength": s.strength, &"intelligence": s.intelligence,
+			&"dexterity": s.dexterity + s.speed, &"spirit": s.spirit}, true)
+		if found != &"":
+			return found
+	return _from_weights({&"strength": stats.strength, &"intelligence": stats.intelligence,
+		&"dexterity": stats.dexterity, &"spirit": stats.spirit})
+
+
+## The archetype of a set of stat weights: the strongest alone, or the two strongest as a hybrid when the
+## second reaches HYBRID_SHARE of the first (`any_second`: whenever it is above 0, as a weapon's scaling).
+static func _from_weights(req: Dictionary, any_second := false) -> StringName:
+	var keys: Array = req.keys()
+	keys.sort_custom(func(x, y): return float(req[x]) > float(req[y]) \
+		or (float(req[x]) == float(req[y]) and String(x) < String(y)))
+	var top := float(req[keys[0]])
+	if top <= 0.0:
 		return &""
-	var s := w.scaling
-	var weights := [["strength", s.strength], ["intelligence", s.intelligence], ["dexterity", s.dexterity + s.speed],
-		["spirit", s.spirit]]
-	weights.sort_custom(func(a, b): return a[1] > b[1])
-	var names := PackedStringArray()
-	for pair in weights:
-		if pair[1] > 0 and names.size() < 2:
-			names.append(pair[0])
-	if names.is_empty():
-		return &""
-	names.sort()
-	return ARCHETYPE_BY_STATS.get("+".join(names), &"")
+	var second := float(req[keys[1]])
+	if second > 0.0 and (any_second or second >= HYBRID_SHARE * top):
+		var pair := [String(keys[0]), String(keys[1])]
+		pair.sort()
+		return ARCHETYPE_BY_STATS.get("+".join(pair), PURE[keys[0]])
+	return PURE[keys[0]]
 
 
 ## [glow, core] of an action used by `stats`: a physical Skill of rung 2 and up takes the user's
@@ -90,7 +113,7 @@ static func colors_of(action: ActionData, stats: FighterStats) -> Array:
 		return style.type_colors(&"blunt")
 	var element := ArenaView.LOOKS.element(action.id)
 	if element in PHYSICAL and ImpactWeight.rung(action) >= ImpactWeight.RUNG_ENDER:
-		var accent: Array = style.archetype_accents.get(archetype_of(stats), [])
+		var accent: Array = style.archetype_accents.get(archetype_of(action, stats), [])
 		if accent.size() == 2:
 			return accent
 	return style.type_colors(element)

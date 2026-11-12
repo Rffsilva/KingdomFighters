@@ -1362,3 +1362,8 @@ status_types = {
 defense_shapes = {
 &"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"
 }
+super_stages = {
+&"time_warp": &"hourglass", &"starfall": &"constellation", &"eye_of_the_storm": &"tempest",
+&"eye_of_the_storm_reap": &"tempest", &"hunts_end": &"quarry", &"hunts_end_volley": &"quarry",
+&"hunts_end_finisher": &"quarry", &"nightfall_execution": &"new_moon"
+}

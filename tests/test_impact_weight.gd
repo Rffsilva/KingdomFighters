@@ -90,13 +90,17 @@ func _init() -> void:
 	# Archetype accents: physical Skills of rung 2 and up, the user's archetype from its main hand.
 	var hammer_user := PLAYER.duplicate()
 	hammer_user.weapon = load("res://data/weapons/war_hammer/stonehead_hammer.tres")
-	_check(SkillShapes.archetype_of(hammer_user) == &"barbarian", "a Strength weapon is the Barbarian's")
+	_check(SkillShapes.archetype_of(null, hammer_user) == &"barbarian", "a Strength weapon is the Barbarian's")
 	var reaper_user := PLAYER.duplicate()
 	reaper_user.weapon = load("res://data/weapons/windreaper/lotus_blade.tres")
-	_check(SkillShapes.archetype_of(reaper_user) == &"monk", "a Dexterity and Spirit weapon is the Monk's")
+	_check(SkillShapes.archetype_of(null, reaper_user) == &"monk", "a Dexterity and Spirit weapon is the Monk's")
 	var physical_super: ActionData = load("res://data/supers/hunts_end.tres")
-	_check(SkillShapes.colors_of(physical_super, reaper_user) == ArenaView.STYLE.archetype_accents[&"monk"],
-		"a physical Super takes its user's accent")
+	_check(SkillShapes.colors_of(physical_super, reaper_user) == ArenaView.STYLE.archetype_accents[&"ranger"],
+		"a physical Super takes its own archetype's accent (its requirements) before its user's")
+	var bare_super: ActionData = physical_super.duplicate()
+	bare_super.requires_dexterity = 0
+	_check(SkillShapes.colors_of(bare_super, reaper_user) == ArenaView.STYLE.archetype_accents[&"monk"],
+		"one with no requirements takes its user's accent")
 	_check(SkillShapes.colors_of(light, reaper_user) == ArenaView.STYLE.type_colors(ArenaView.LOOKS.element(light.id)),
 		"a Combo hit keeps its element's colors")
 	for arche in ArenaView.STYLE.archetype_accents:

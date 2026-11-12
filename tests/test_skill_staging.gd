@@ -43,14 +43,14 @@ func _init() -> void:
 	# Archetypes from requirements.
 	var a := ActionData.new()
 	a.requires_intelligence = 30
-	_check(SkillStaging.archetype_of(a) == &"wizard", "Intelligence is the Wizard's")
+	_check(SkillShapes.archetype_of(a) == &"wizard", "Intelligence is the Wizard's")
 	a.requires_spirit = 20
-	_check(SkillStaging.archetype_of(a) == &"scholar", "Intelligence and Spirit is the Scholar's")
+	_check(SkillShapes.archetype_of(a) == &"scholar", "Intelligence and Spirit is the Scholar's")
 	a = ActionData.new()
 	a.requires_strength = 30
 	a.requires_dexterity = 30
-	_check(SkillStaging.archetype_of(a) == &"gladiator", "Strength and Dexterity is the Gladiator's")
-	_check(SkillStaging.archetype_of(ActionData.new()) == &"", "no requirements, no stats: none")
+	_check(SkillShapes.archetype_of(a) == &"gladiator", "Strength and Dexterity is the Gladiator's")
+	_check(SkillShapes.archetype_of(ActionData.new()) == &"", "no requirements, no stats: none")
 
 	# The tables climb by rung; rungs 1 and 2 stage nothing.
 	for table in [ImpactWeight.STRIKE_SCALE, ImpactWeight.STRIKE_WIDTH, ImpactWeight.STRIKE_LINGER,

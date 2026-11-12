@@ -68,14 +68,12 @@ const SKY_HOLD_MAX := 90
 const AFTERMATH_MERGE_PX := 50
 const AFTERMATH_MERGE_TICKS := 40
 
-## The archetype of a set of stat requirements: the two strongest stats (a hybrid when the second is
-## at least HYBRID_SHARE of the first).
-const HYBRID_SHARE := 0.4
-const PURE := {&"strength": &"barbarian", &"intelligence": &"wizard", &"dexterity": &"ranger", &"spirit": &"cleric"}
-const HYBRIDS := {
-	&"dexterity+strength": &"gladiator", &"spirit+strength": &"crusader", &"intelligence+strength": &"druid",
-	&"dexterity+intelligence": &"assassin", &"intelligence+spirit": &"scholar", &"dexterity+spirit": &"monk",
-}
+## A Skill's archetype and colours come from SkillShapes (`archetype_of`, `colors_of`): one rule for both files.
+## Area looks that are themselves a mark on the floor: the cast mark hands over to them at the first
+## active frame instead of fading on top of them.
+const FLOOR_MARK_AREAS := [&"rune_ring", &"clock", &"holy_light", &"frost", &"bloom"]
+## Area looks whose cracks already linger on the floor (SkillShapes.note_quake): no aftermath decal on top.
+const OWN_AFTERMATH_AREAS := [&"quake"]
 
 ## Off (a look-book switch for before and after shots): nothing staged, every Skill as before the pass.
 static var off := false
@@ -149,30 +147,6 @@ static func sky_worthy(a: ActionData) -> bool:
 	return a.projectile != null and (a.projectile.rain_count > 0 or a.projectile.speed == 0)
 
 
-## The archetype a Skill belongs to, from its stat requirements (else from its user's stats): its
-## signature is what the cast mark draws. &"" when neither says.
-static func archetype_of(a: ActionData, stats: FighterStats = null) -> StringName:
-	var req := {&"strength": a.requires_strength, &"intelligence": a.requires_intelligence,
-		&"dexterity": a.requires_dexterity, &"spirit": a.requires_spirit}
-	var total := 0
-	for k in req:
-		total += int(req[k])
-	if total <= 0 and stats != null:
-		req = {&"strength": stats.strength, &"intelligence": stats.intelligence,
-			&"dexterity": stats.dexterity, &"spirit": stats.spirit}
-	var keys: Array = req.keys()
-	keys.sort_custom(func(x, y): return int(req[x]) > int(req[y]) or (int(req[x]) == int(req[y]) and String(x) < String(y)))
-	var top := int(req[keys[0]])
-	if top <= 0:
-		return &""
-	var second := int(req[keys[1]])
-	if second > 0 and float(second) >= HYBRID_SHARE * top:
-		var pair := [String(keys[0]), String(keys[1])]
-		pair.sort()
-		return HYBRIDS.get(StringName("+".join(pair)), PURE[keys[0]])
-	return PURE[keys[0]]
-
-
 ## The afterimages a rushing Skill leaves this tick ({} for none), for CharacterPainter.rush_ghost.
 func rush_ghost(f: FighterState) -> Dictionary:
 	if off:
@@ -180,6 +154,8 @@ func rush_ghost(f: FighterState) -> Dictionary:
 	if f.status != FighterState.Status.ACTION or f.action == null:
 		return {}
 	var a := f.action
+	if SuperStages.owns(a):
+		return v._supers.ghost(f)
 	if strike_shape(a, ArenaView.LOOKS) != RUSH:
 		return {}
 	var k := f.action_tick - a.move_start
@@ -188,7 +164,7 @@ func rush_ghost(f: FighterState) -> Dictionary:
 	var r := ImpactWeight.rung(a)
 	if ImpactWeight.rush_ghosts(r) <= 0:
 		return {}
-	var colors: Array = v._effect_colors(a.id)
+	var colors: Array = SkillShapes.colors_of(a, f.stats)
 	return {"color": Color(colors[0], RUSH_GHOST_ALPHA * yield_share), "every": ImpactWeight.rush_ghost_every(r),
 		"most": ImpactWeight.rush_ghosts(r), "life": ImpactWeight.rush_ghost_life(r)}
 
@@ -220,6 +196,10 @@ func _lay_aftermath(sim: CombatSim, f: FighterState) -> void:
 		return
 	if a.projectile != null and a.area_radius <= 0:
 		return  # A projectile's aftermath is its hits' scars.
+	if a.area_radius > 0 and ArenaView.LOOKS.area_shape(a.id) in OWN_AFTERMATH_AREAS:
+		return  # Its own cracks linger (SkillShapes.draw_marks): one decal, not two.
+	if SuperStages.owns(a):
+		return  # A restaged Super lays its own after (SuperStages).
 	var at := f.pos
 	if a.area_radius <= 0:
 		var reach := float(f.stats.radius() + f.stats.scaled(a.reach)) * 0.8
@@ -243,7 +223,7 @@ func _step_sky(sim: CombatSim, events: Array[Dictionary]) -> void:
 			if f.action != null and sky_worthy(f.action) and (sky.is_empty() or sky.serial != f.action_serial) \
 					and not reduced:
 				sky = {"fighter": i, "serial": f.action_serial, "rung": ImpactWeight.rung(f.action),
-					"colors": v._effect_colors(f.action.id), "age": 0, "out": -1}
+					"colors": SkillShapes.colors_of(f.action, f.stats), "age": 0, "out": -1}
 	if sky.is_empty():
 		return
 	sky.age += 1
@@ -532,13 +512,18 @@ func draw_cast_aura(f: FighterState, feet: Vector2) -> void:
 				v._draw_bolt(from, from + Vector2.from_angle(ang) * 26.0 * scale, Color(bolt[1], al), 2.0, tick + n)
 
 
+## Whether a cast mark is drawn under this fighter now (the area's own charge then keeps only its reach ring).
+func casting(f: FighterState) -> bool:
+	return not off and not _cast(f).is_empty()
+
+
 ## What the cast mark draws now ({} for none): its archetype, colours, radius, opacity and progress 0 to 1.
 func _cast(f: FighterState) -> Dictionary:
 	if f.status != FighterState.Status.ACTION or f.action == null or BossRules.is_boss(f):
 		return {}
 	var a := f.action
-	if a.kind != ActionData.Kind.ATTACK:
-		return {}
+	if a.kind != ActionData.Kind.ATTACK or SuperStages.owns(a):
+		return {}  # A restaged Super draws its own before (SuperStages).
 	var r := ImpactWeight.rung(a)
 	var radius := ImpactWeight.cast_radius(r)
 	if radius <= 0.0 or a.startup <= 1:
@@ -547,13 +532,15 @@ func _cast(f: FighterState) -> Dictionary:
 	var alpha := ImpactWeight.cast_alpha(r) * yield_share
 	var p := clampf(float(t) / float(a.startup), 0.0, 1.0)
 	if t >= a.startup:
+		if a.area_radius > 0 and ArenaView.LOOKS.area_shape(a.id) in FLOOR_MARK_AREAS:
+			return {}  # Its area is itself a mark on the floor: the cast mark hands over, no double circle.
 		var out := t - a.startup
 		if out >= CAST_FADE:
 			return {}
 		alpha *= 1.0 - float(out) / CAST_FADE
 	else:
 		alpha *= clampf(p * 3.0, 0.0, 1.0)
-	return {"archetype": archetype_of(a, f.stats), "colors": v._effect_colors(a.id),
+	return {"archetype": SkillShapes.archetype_of(a, f.stats), "colors": SkillShapes.colors_of(a, f.stats),
 		"radius": radius * (CAST_START + (1.0 - CAST_START) * p), "alpha": alpha, "p": p}
 
 
@@ -565,12 +552,12 @@ func draw_strike(f: FighterState, feet: Vector2) -> void:
 		return
 	var a := f.action
 	var shape := strike_shape(a, ArenaView.LOOKS)
-	if shape == &"":
+	if shape == &"" or SuperStages.owns(a):
 		return
 	var r := ImpactWeight.rung(a)
 	if ImpactWeight.strike_scale(r) <= 0.0:
 		return
-	var colors: Array = v._effect_colors(a.id)
+	var colors: Array = SkillShapes.colors_of(a, f.stats)
 	if shape == RUSH:
 		_draw_rush_streak(f, feet, r, colors)
 		if a.no_hitbox or a.reach <= 0:
