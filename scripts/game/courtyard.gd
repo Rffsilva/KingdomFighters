@@ -389,6 +389,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_gambler
 		&"marshal":
 			return LAYOUT.spawn_marshal
+		&"throne":
+			return LAYOUT.spawn_throne
 		&"book":
 			return LAYOUT.spawn_book
 		&"open_world":
@@ -654,6 +656,8 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			_open_marshal()
+		&"throne":
+			_enter_throne_room()
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -975,6 +979,20 @@ func _on_timeline_closed() -> void:
 func _open_marshal() -> void:
 	marshal.remote_kingdom = _bank_kingdom()
 	marshal.open(character)
+
+
+## The throne room behind the door on the keep's steps (The castle, step 1). In an Online Kingdom its stations use the
+## server's Kingdom (ThroneRoom.remote_kingdom is read from the Bank's code).
+func _enter_throne_room() -> void:
+	if StopReveal.hint(&"throne", character) != "":
+		return
+	# Loaded here, not named: the room's menus lead back to this script.
+	var room = load("res://scripts/game/throne_room.gd")
+	room.roster_path = roster_path
+	room.account_path = account_path
+	room.kingdom = _bank_kingdom()
+	arrive_at = &"throne"
+	get_tree().change_scene_to_file("res://scenes/throne_room.tscn")
 
 
 ## Back from the Marshal without a siege.
@@ -1545,6 +1563,8 @@ func _spot_text(id: StringName) -> String:
 			return "Try your luck with the Gambler"
 		&"marshal":
 			return "Speak to the Marshal"
+		&"throne":
+			return "Enter the throne room"
 		&"open_world":
 			return "The Open World gate: coming soon" if not LAYOUT.open_world_open else "Take the road out"
 		&"duel0", &"duel1", &"pit0", &"pit1":

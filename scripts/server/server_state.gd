@@ -128,7 +128,8 @@ func _save_realm(code: String) -> void:
 
 
 func _realm_view(code: String, account_id: int) -> Dictionary:
-	return {"ok": true, "realm": realm(code).to_dict(), "member": str(account_id)}
+	return {"ok": true, "realm": realm(code).to_dict(), "member": str(account_id), "admin": kingdoms.is_admin(code, account_id),
+		"name": str(kingdoms.kingdoms.get(code, {}).get("name", ""))}
 
 
 ## A member's request on the Kingdom's own things: "realm_get" reads them; "realm_give" moves `amount` gold from

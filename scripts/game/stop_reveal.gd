@@ -21,6 +21,8 @@ const RULES := {
 	&"gambler": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	# The Marshal (Battles step 1) opens at his own level, not with everything at level 5 (`late`).
 	&"marshal": {"quest": "", "level": Marshal.OPEN_LEVEL, "late": true, "gated": true, "hint": "Reach level 10."},
+	# The throne room (The castle, step 1) opens with the Marshal.
+	&"throne": {"quest": "", "level": ThroneRoomLayout.OPEN_LEVEL, "late": true, "gated": true, "hint": "Reach level 10."},
 	&"online": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 	&"duel_pit": {"quest": "", "level": OPEN_ALL_LEVEL, "hint": "Reach level 5."},
 }
@@ -50,7 +52,7 @@ static func closed_ids(sheet: CharacterSheet) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in RULES:
 		# A stop still behind its dev gate is not on the map at all, so it has no closed sign.
-		if RULES[id].get("gated", false) and not Marshal.available():
+		if RULES[id].get("gated", false) and not (ThroneRoomLayout.available() if id == &"throne" else Marshal.available()):
 			continue
 		if not is_open(id, sheet):
 			out.append(id)
