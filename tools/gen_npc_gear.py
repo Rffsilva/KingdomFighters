@@ -33,6 +33,7 @@ TOOLS = {
     "quartermaster": ("peddler_lantern", "Peddler's Lantern", "wand/archmage_wand"),
     "war_marshal": ("campaign_baton", "Campaign Baton", "wand/archmage_wand"),
     "gambler": ("gambler_cup", "Dice Cup", "wand/archmage_wand"),
+    "steward": ("steward_ledger", "Steward's Ledger", "wand/archmage_wand"),
 }
 
 
