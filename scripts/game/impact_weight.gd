@@ -39,8 +39,8 @@ const BURST_SCALE := [1.0, 1.35, 1.7, 2.3, 3.0]
 const RING_SCALE := [1.0, 1.2, 1.6, 2.2, 3.0]
 ## Chips are one polygon each (ImpactFx._chip), so rung 1 stays cheaper than an impact before the ladder.
 const CHIP_COUNT := [5, 7, 10, 14, 20]
-## Ticks a burst lasts: rung 1 is a flick, a big Super's burst plays out.
-const LIFE_TICKS := [12, 16, 24, 32, 42]
+## Ticks a burst lasts: rung 1 keeps the 16 ticks every hit had before the ladder, a big Super's burst plays out.
+const LIFE_TICKS := [16, 20, 26, 32, 42]
 ## The white core flash at the hit: opacity at the first frame and ticks it lasts.
 const FLASH_STRENGTH := [0.0, 0.0, 0.6, 0.85, 1.0]
 const FLASH_TICKS := [0, 0, 1, 2, 2]
@@ -50,7 +50,7 @@ const PUNCH_TICKS := 10
 ## The ground scar a blow leaves (seconds it lingers, 0: none; ImpactFx draws it).
 const SCAR_SECONDS := [0.0, 0.0, 2.0, 3.5, 5.0]
 ## The swing arc behind a weapon's tip (ImpactFx): its width in pixels and the ticks a sample of it lives.
-const TRAIL_WIDTH := [9.0, 11.0, 14.0, 17.0, 21.0]
+const TRAIL_WIDTH := [5.0, 8.0, 12.0, 15.0, 19.0]
 const TRAIL_TICKS := [5, 7, 9, 12, 15]
 ## The Super beat: how much the world darkens when the followed fighter starts a Super (0.45 leaves 55%),
 ## and the ticks it lasts. Only the followed fighter's own Super dims.
