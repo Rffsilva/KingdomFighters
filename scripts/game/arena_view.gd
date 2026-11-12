@@ -789,7 +789,8 @@ func on_step(events: Array[Dictionary]) -> void:
 			_sky_strike_serials[i] = f.action_serial
 			var spot := f.pos + Facing.VECTORS[f.facing] * CombatSim.spawn_distance_of(f.stats, proj) * CombatSim.UNITS_PER_PX / Facing.SCALE
 			_sky_strikes.append({"pos": spot, "radius": float(proj.radius), "age": 0,
-				"colors": _effect_colors(f.action.id), "shape": LOOKS.projectile_shape(f.action.id, 0)})
+				"colors": SkillShapes.colors_of(f.action, f.stats), "shape": LOOKS.projectile_shape(f.action.id, 0),
+				"rung": SkillShapes.size_rung(f.action, f.stats)})
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var w: Dictionary = _walking.get(i, {"pos": f.pos, "ticks": 0})
@@ -3760,7 +3761,9 @@ func _draw_projectiles() -> void:
 				_shapes.draw_rune(ground, r * (0.6 + 0.6 * clampf((age + 1) / 6.0, 0.0, 1.0)), colors, fading, age,
 					SkillShapes.archetype_of(owner_stats))
 			elif shape == &"pillar":
-				_shapes.draw_pillar(ground, r, colors, age, data.lifetime, size_rung)
+				# A caster's own pillar is drawn by its sky strike, which outlives the hit.
+				if not _sky_strikes.any(func(st): return st.pos == p.pos and st.shape == &"pillar"):
+					_shapes.draw_pillar(ground, r, colors, age, data.lifetime, size_rung)
 			else:
 				_draw_strike(shape, ground, r, colors, age, data.lifetime)
 			continue
@@ -4732,7 +4735,8 @@ func _draw_sky_strikes() -> void:
 		draw_set_transform(Vector2.ZERO)
 		match st.shape:
 			&"pillar":
-				_draw_column(ground, r, colors, alpha)
+				# Falls from above and lands on its ground ring (skill look pass), on the strike's own clock.
+				_shapes.draw_pillar(ground, r, colors, st.age, SKY_STRIKE_LIFE, int(st.get("rung", 1)))
 			&"lightning":
 				_draw_bolt(ground - Vector2(0, 420), ground, Color(colors[1], alpha), 5.0, st.age)
 				_draw_bolt(ground - Vector2(-20, 420), ground, Color(colors[0], 0.7 * alpha), 3.0, st.age + 5)
