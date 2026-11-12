@@ -137,6 +137,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Console target and W4 Games quote**: pick the first console and ask W4 Games (Godot's console middleware) for a price, the dev kit and certification steps; not verified in the research (the sites were not reachable). (added 2026-10-30, engine research thread)
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** which console first, if any, and is Steam on desktop the first release target? Recommend: Steam first with Godot's desktop export, consoles after the web build is measured.
+- **Steam release, steps after S1** (2026-11-12, spec in project files `specs/steam-release.md`): S2 GodotSteam and `SteamService`, S3 `release-steam.yml` and `tools/steam/make_vdf.py`, S4 the deploy skill step; blocked on the Steamworks app and App ID from Ricardo. Also: notarization for the Mac build (an Apple Developer account), the Windows exe's version resources (`application/modify_resources` is off in CI: it needs rcedit under wine). **Status:** blocked.
 
 ## Progression and the Trainer (see [design/progression.md](design/progression.md#the-trainer-built-2026-10-25))
 - [ ] **A gold price for Reset points**: reset is free for now (_Proposed_); a cost in gold (e.g. per level picked) can be added, with the number in data (a `StatRules` or `data/loot_config.tres` knob) and the gold taken from the account chest like the Blacksmith's prices. (added 2026-10-25, Trainer thread; design: [progression.md](design/progression.md#the-trainer-built-2026-10-25))
