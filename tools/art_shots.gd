@@ -14,6 +14,8 @@ extends SceneTree
 ##     moves also takes hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
 ##     needs a connecting hit), and defense, dodge (block or parry, dash); act:<action id> enters any
 ##     weapon move directly (a Weapon Master move set's ender or Unique; pair it with weapon=<family weapon>).
+##     clear=1: a see-through back, no checker and no labels (the Weapon Master's move poses,
+##     tools/gen_move_poses.py); zoom=<x> sets the scale (default 1.6), cellw=<px> the cell's width.
 ##   poses: the non-attack poses (a column each: idle, walk, parry, dodge, block hit, hit, KO) of
 ##     each weapon (a row each): weapons=<id>,<id>,... (default: one per preset), or only=<preset>,...;
 ##     facing=0..7, set=2 for the second weapon set.
@@ -313,8 +315,9 @@ func _in_tier(s: FighterStats, tier: int) -> FighterStats:
 
 
 func _moves() -> void:
-	_cell_size = Vector2(170, 215)
+	_cell_size = Vector2(float(args.get("cellw", "170")), 215)
 	_feet_margin = 48.0
+	_zoom = float(args.get("zoom", str(_zoom)))
 	var preset: String = args.get("preset", "barbarian")
 	var moves: Array = args.get("moves", "light,medium,heavy").split(",")
 	var frames := int(args.get("frames", "6"))
@@ -414,7 +417,10 @@ func _show(cols: int, rows: int) -> void:
 	var size := Vector2i(Vector2(cols, rows) * _cell_size * _zoom)
 	_vp.size = size
 	var back := Node2D.new()
-	back.draw.connect(func(): back.draw_rect(Rect2(Vector2.ZERO, Vector2(size)), STYLE.stone))
+	if args.get("clear", "0") == "1":
+		_vp.transparent_bg = true
+	else:
+		back.draw.connect(func(): back.draw_rect(Rect2(Vector2.ZERO, Vector2(size)), STYLE.stone))
 	_vp.add_child(back)
 	var painter := _painter
 	for c in _cells:
@@ -426,7 +432,8 @@ func _show(cols: int, rows: int) -> void:
 
 
 func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
-	if (c.col + c.row) % 2 == 0:
+	var clear: bool = args.get("clear", "0") == "1"
+	if (c.col + c.row) % 2 == 0 and not clear:
 		node.draw_rect(Rect2(Vector2.ZERO, _cell_size), STYLE.stone_light)
 	var sim: CombatSim = c.sim
 	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin)
@@ -438,7 +445,7 @@ func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
 	node.draw_set_transform(Vector2.ZERO)
 	if args.get("hitboxes", "0") == "1":
 		_draw_hitbox(node, sim, f, feet)
-	if c.label != "":
+	if c.label != "" and not clear:
 		node.draw_string(ThemeDB.fallback_font, Vector2(4, 12), c.label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, STYLE.bone)
 
 

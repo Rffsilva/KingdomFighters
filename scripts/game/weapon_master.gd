@@ -8,6 +8,12 @@ extends CanvasLayer
 ## earned by fighting with it. Nothing here is needed to play: with nothing
 ## picked the weapon plays as it always did. **Recommended** equips the newest
 ## unlocked moves. Picks are free and change at any time.
+## Drawn with pictures (polish round 7, 2026-11-12): each move is a tile with
+## its job drawn from its data (MoveDiagram) and a caption, the equipped ones
+## checked, locked ones dimmed with the rank they need; the mastery is a bar
+## with a pip per rank (MasteryBar); the focused move shows its pose
+## (art/icons/moves/, tools/gen_move_poses.py; a family without poses shows the
+## diagram alone), name, job, one sentence and, small, its numbers.
 ## Gamepad: D-pad or left stick, A to pick, Start closes. Keyboard: arrows or
 ## WASD, Enter, Esc. Touch: tap.
 
@@ -16,7 +22,6 @@ signal closed
 signal changed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
-const ROW_WIDTH := 220
 
 var sheet: CharacterSheet
 var _panel: Control
@@ -103,6 +108,33 @@ func _build() -> void:
 	column.add_child(leave)
 
 
+const TILE := 104
+const ROW_LABEL := 112
+const DETAIL_WIDTH := 300
+const PREVIEW_SIZE := Vector2(126, 132)
+## The detail column keeps one height whatever is focused, so the window
+## never jumps (and ViewFit never rescales it) as the focus moves.
+const DETAIL_HEIGHT := 300
+## A rendered pose of each move with its hit area, by action id
+## (tools/gen_move_poses.py); a move without one shows its diagram large.
+const POSE_DIR := "res://art/icons/moves/"
+
+## The focused move, shown in the detail column.
+var _detail_preview: TextureRect
+var _detail_diagram: MoveDiagram
+var _detail_slot: Label
+var _detail_name: Label
+var _detail_job: Label
+var _detail_text: Label
+var _detail_numbers: Label
+var _detail_lock: Label
+## Every move tile, for the tests: {kind, index, tile, open, equipped}.
+var tiles: Array[Dictionary] = []
+var mastery_bar: MasteryBar
+## The tile focused before a pick rebuilt the window: [kind, index].
+var _keep_focus := []
+
+
 func _line(text: String, size := 16, color := Color(0, 0, 0, 0)) -> Label:
 	var l := Label.new()
 	l.text = text
@@ -119,27 +151,24 @@ func _fill() -> void:
 		_body.remove_child(child)
 		child.queue_free()
 	_first = null
+	tiles.clear()
+	mastery_bar = null
 	var w := WeaponMastery.main_hand(sheet)
 	var ms := WeaponMastery.set_for(w)
 	if ms == null:
 		_line("Bring me a weapon. Fists, shields and the other off hands have no moves to change: put a weapon in your main hand at the Armory, and I will teach you its ways.")
 		return
-	_line("Every weapon has three last hits for its Combo and three Uniques. Each does a different job, none is stronger. Fight with your %s to earn the others; you never have to change anything." % ms.display_name)
-	var rank := WeaponMastery.rank(sheet, ms)
-	var next := WeaponMastery.next_rank_points(sheet, ms)
-	var pts := WeaponMastery.points(sheet, ms)
-	var mastery := "%s mastery: rank %d of %d" % [ms.display_name, rank, WeaponMastery.RANKS.size()]
-	if next > 0:
-		mastery += "   (%d / %d points: a Combo hit is %d, a Unique hit %d)" % [pts, next,
-			WeaponMastery.COMBO_POINTS, WeaponMastery.UNIQUE_POINTS]
-	else:
-		mastery += "   (mastered)"
-	_line(mastery, 16, STYLE.grace)
+	_body.add_child(_mastery_row(w, ms))
 	var picked := WeaponMastery.picks(sheet, ms)
-	_line("Combo ender: the third hit of the chain (X)", 18)
-	_row(ms, &"ender", ms.enders.size(), picked[0])
-	_line("Unique (Y)", 18)
-	_row(ms, &"unique", ms.uniques.size(), picked[1])
+	var split := HBoxContainer.new()
+	split.add_theme_constant_override("separation", 16)
+	_body.add_child(split)
+	var grid := VBoxContainer.new()
+	grid.add_theme_constant_override("separation", 6)
+	split.add_child(grid)
+	grid.add_child(_row(ms, &"ender", picked[0]))
+	grid.add_child(_row(ms, &"unique", picked[1]))
+	split.add_child(_detail_column())
 	var rec := Button.new()
 	rec.text = "Recommended"
 	rec.tooltip_text = "Equips the newest moves you have unlocked."
@@ -148,45 +177,234 @@ func _fill() -> void:
 		var r := WeaponMastery.recommended(sheet, ms)
 		WeaponMastery.pick(sheet, ms, &"ender", r[0])
 		WeaponMastery.pick(sheet, ms, &"unique", r[1])
+		SoundPlayer.sfx(&"ui_select")
 		_changed())
 	_body.add_child(rec)
+	var start: Control = _first
+	if _keep_focus.size() == 2:
+		for t in tiles:
+			if t.kind == _keep_focus[0] and t.index == _keep_focus[1]:
+				start = t.tile
+		_keep_focus = []
+	_first = start
+	if _first:
+		_show_detail(ms, _first.get_meta("kind"), _first.get_meta("index"))
+	# After TouchText has raised the phone's text sizes (deferred too).
+	_settle_detail.call_deferred(ms)
 
 
-func _row(ms: WeaponMoveSet, kind: StringName, count: int, picked: int) -> void:
+## The weapon's icon, its name and the mastery bar with a pip per rank.
+func _mastery_row(w: WeaponData, ms: WeaponMoveSet) -> Control:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var icon := ItemIcon.new()
+	icon.custom_minimum_size = Vector2(52, 52)
+	icon.set_item(w)
+	row.add_child(icon)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_theme_constant_override("separation", 2)
+	row.add_child(col)
+	var top := HBoxContainer.new()
+	col.add_child(top)
+	var name := Label.new()
+	name.text = "%s mastery" % ms.display_name
+	name.add_theme_font_size_override("font_size", 18)
+	name.add_theme_color_override("font_color", STYLE.grace)
+	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(name)
+	var rank := WeaponMastery.rank(sheet, ms)
+	var pts := WeaponMastery.points(sheet, ms)
+	var next := WeaponMastery.next_rank_points(sheet, ms)
+	var count := Label.new()
+	count.text = ("%d / %d" % [pts, next]) if next > 0 else "Mastered"
+	count.add_theme_font_size_override("font_size", 15)
+	count.add_theme_color_override("font_color", STYLE.bone)
+	top.add_child(count)
+	mastery_bar = MasteryBar.new()
+	mastery_bar.setup(pts, WeaponMastery.RANKS, rank)
+	mastery_bar.custom_minimum_size = Vector2(0, 26)
+	mastery_bar.tooltip_text = "Rank %d of %d. Land hits with the %s to earn points: a Combo hit is %d, a Unique hit %d." % [
+		rank, WeaponMastery.RANKS.size(), ms.display_name, WeaponMastery.COMBO_POINTS, WeaponMastery.UNIQUE_POINTS]
+	col.add_child(mastery_bar)
+	return row
+
+
+## A row of the three moves of `kind`, after its button's name.
+func _row(ms: WeaponMoveSet, kind: StringName, picked: int) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	_body.add_child(row)
+	var label := VBoxContainer.new()
+	label.custom_minimum_size = Vector2(ROW_LABEL, 0)
+	label.alignment = BoxContainer.ALIGNMENT_CENTER
+	var word := Label.new()
+	word.text = "Combo ender" if kind == &"ender" else "Unique"
+	word.add_theme_font_size_override("font_size", 17)
+	word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_child(word)
+	var key := Label.new()
+	key.text = ("third hit, %s" if kind == &"ender" else "%s") % Gamepads.button_name(JOY_BUTTON_X if kind == &"ender" else JOY_BUTTON_Y)
+	key.add_theme_font_size_override("font_size", 14)
+	key.add_theme_color_override("font_color", STYLE.lock_color)
+	label.add_child(key)
+	row.add_child(label)
+	var count := ms.enders.size() if kind == &"ender" else ms.uniques.size()
 	for i in count:
 		var a: ActionData = ms.ender(i) if kind == &"ender" else ms.unique(i)
 		if a == null:
 			continue
-		var purposes: PackedStringArray = ms.ender_purposes if kind == &"ender" else ms.unique_purposes
-		var purpose := purposes[i] if i < purposes.size() else ""
-		var b := Button.new()
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(ROW_WIDTH, 112)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 15)
-		var open := WeaponMastery.unlocked(sheet, ms, kind, i)
-		var head := a.display_name + ("   ✓ Equipped" if i == picked else "")
-		var numbers := "%d / %d / %d  %d%%" % [a.startup, a.active, a.recovery, a.damage_percent]
-		if kind == &"unique":
-			numbers += "  %d Stamina" % a.stamina_cost
-		if open:
-			b.text = "%s\n%s\n%s" % [head, _cap(purpose), numbers]
-			var index := i
-			b.pressed.connect(func():
-				WeaponMastery.pick(sheet, ms, kind, index)
-				_changed())
-		else:
-			b.text = "%s\n%s\nUnlocks at mastery rank %d" % [a.display_name, _cap(purpose),
-				WeaponMastery.rank_needed(kind, i)]
-			b.disabled = true
-		row.add_child(b)
-		# The focus starts on the equipped ender.
-		if open and kind == &"ender" and (i == picked or _first == null):
-			_first = b
+		row.add_child(_tile(ms, kind, i, a, i == picked))
+	return row
+
+
+func _tile(ms: WeaponMoveSet, kind: StringName, i: int, a: ActionData, equipped: bool) -> Control:
+	var open := WeaponMastery.unlocked(sheet, ms, kind, i)
+	var job := MoveDiagram.job_of(ms, kind, i)
+	var cell := VBoxContainer.new()
+	cell.add_theme_constant_override("separation", 2)
+	var t := ItemTile.new(TILE)
+	t.set_meta("kind", kind)
+	t.set_meta("index", i)
+	t.tooltip_text = a.display_name
+	var diagram := MoveDiagram.new()
+	diagram.set_anchors_preset(Control.PRESET_FULL_RECT)
+	diagram.dim = not open
+	if not open:
+		diagram.chip = "Rank %d" % WeaponMastery.rank_needed(kind, i)
+	diagram.show_move(a, job)
+	# Over the tile's back, under its padlock and check.
+	t.icon_view.add_child(diagram)
+	t.icon_view.move_child(diagram, 1)
+	t.icon_view.rim_override = MoveDiagram.job_color(job).darkened(0.35) if open else Color(STYLE.stone_light, 0.9)
+	t.icon_view.set_flags(false, false, equipped)
+	t.pressed.connect(func():
+		if not WeaponMastery.unlocked(sheet, ms, kind, i):
+			SoundPlayer.sfx(&"ui_error")
+			return
+		WeaponMastery.pick(sheet, ms, kind, i)
+		SoundPlayer.sfx(&"ui_select")
+		_keep_focus = [kind, i]
+		_changed())
+	t.focus_entered.connect(_show_detail.bind(ms, kind, i))
+	cell.add_child(t)
+	var cap := Label.new()
+	cap.text = String(job).capitalize() if open else "Locked"
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.custom_minimum_size = Vector2(TILE, 0)
+	cap.add_theme_font_size_override("font_size", 14)
+	cap.add_theme_color_override("font_color", MoveDiagram.job_color(job) if open else STYLE.lock_color)
+	cell.add_child(cap)
+	tiles.append({"kind": kind, "index": i, "tile": t, "open": open, "equipped": equipped})
+	# The focus starts on the equipped ender.
+	if kind == &"ender" and (equipped or _first == null):
+		_first = t
+	return cell
+
+
+## Makes the detail column as tall as its tallest move, so moving the focus
+## never resizes the window (and ViewFit never rescales it).
+func _settle_detail(ms: WeaponMoveSet) -> void:
+	if _detail_name == null or not is_instance_valid(_detail_name) or tiles.is_empty():
+		return
+	var col: Control = _detail_name.get_parent()
+	var tallest := 0.0
+	for t in tiles:
+		_show_detail(ms, t.kind, t.index)
+		tallest = maxf(tallest, col.get_combined_minimum_size().y)
+	col.custom_minimum_size.y = maxf(DETAIL_HEIGHT, tallest)
+	var focused := get_viewport().gui_get_focus_owner() if get_viewport() else null
+	var shown: Control = focused if focused != null and focused.has_meta("kind") else _first
+	if shown:
+		_show_detail(ms, shown.get_meta("kind"), shown.get_meta("index"))
+
+
+## The focused move: a bigger picture, its name, job, sentence, then the numbers.
+func _detail_column() -> Control:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(DETAIL_WIDTH, DETAIL_HEIGHT)
+	col.add_theme_constant_override("separation", 2)
+	var pics := Control.new()
+	pics.custom_minimum_size = PREVIEW_SIZE
+	col.add_child(pics)
+	_detail_preview = TextureRect.new()
+	_detail_preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_detail_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_detail_preview.size = PREVIEW_SIZE
+	_detail_preview.position = Vector2((DETAIL_WIDTH - PREVIEW_SIZE.x) / 2.0 - PREVIEW_SIZE.x * 0.5 - 4, 0)
+	pics.add_child(_detail_preview)
+	_detail_diagram = MoveDiagram.new()
+	_detail_diagram.size = PREVIEW_SIZE
+	pics.add_child(_detail_diagram)
+	_detail_slot = Label.new()
+	_detail_slot.add_theme_font_size_override("font_size", 14)
+	_detail_slot.add_theme_color_override("font_color", STYLE.lock_color)
+	col.add_child(_detail_slot)
+	_detail_name = Label.new()
+	_detail_name.theme_type_variation = &"TitleLabel"
+	_detail_name.add_theme_font_size_override("font_size", 22)
+	col.add_child(_detail_name)
+	_detail_job = Label.new()
+	_detail_job.add_theme_font_size_override("font_size", 16)
+	col.add_child(_detail_job)
+	_detail_text = Label.new()
+	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_text.add_theme_font_size_override("font_size", 17)
+	_detail_text.custom_minimum_size = Vector2(DETAIL_WIDTH, 0)
+	col.add_child(_detail_text)
+	_detail_lock = Label.new()
+	_detail_lock.add_theme_font_size_override("font_size", 15)
+	_detail_lock.add_theme_color_override("font_color", STYLE.lock_color)
+	_detail_lock.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_lock.custom_minimum_size = Vector2(DETAIL_WIDTH, 0)
+	col.add_child(_detail_lock)
+	_detail_numbers = Label.new()
+	_detail_numbers.add_theme_font_size_override("font_size", 14)
+	_detail_numbers.add_theme_color_override("font_color", STYLE.lock_color)
+	_detail_numbers.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_detail_numbers.custom_minimum_size = Vector2(DETAIL_WIDTH, 0)
+	col.add_child(_detail_numbers)
+	return col
+
+
+func _show_detail(ms: WeaponMoveSet, kind: StringName, i: int) -> void:
+	if _detail_name == null or not is_instance_valid(_detail_name):
+		return
+	var a: ActionData = ms.ender(i) if kind == &"ender" else ms.unique(i)
+	if a == null:
+		return
+	var job := MoveDiagram.job_of(ms, kind, i)
+	var open := WeaponMastery.unlocked(sheet, ms, kind, i)
+	var equipped := WeaponMastery.picks(sheet, ms)[0 if kind == &"ender" else 1] == i
+	var pose := pose_texture(a)
+	_detail_preview.texture = pose
+	_detail_preview.visible = pose != null
+	# With a pose the diagram sits beside it; alone it fills the space.
+	if pose:
+		_detail_diagram.size = PREVIEW_SIZE * 0.8
+		_detail_diagram.position = Vector2(_detail_preview.position.x + PREVIEW_SIZE.x + 8, PREVIEW_SIZE.y * 0.1)
+	else:
+		_detail_diagram.size = PREVIEW_SIZE
+		_detail_diagram.position = Vector2((DETAIL_WIDTH - PREVIEW_SIZE.x) / 2.0, 0)
+	_detail_diagram.dim = not open
+	_detail_diagram.show_move(a, job)
+	_detail_slot.text = ("Combo ender" if kind == &"ender" else "Unique") + ("   Equipped" if equipped else "")
+	_detail_slot.add_theme_color_override("font_color", STYLE.grace if equipped else STYLE.lock_color)
+	_detail_name.text = a.display_name
+	_detail_job.text = String(job).capitalize()
+	_detail_job.add_theme_color_override("font_color", MoveDiagram.job_color(job))
+	_detail_text.text = MoveDiagram.sentence_of(ms, kind, i)
+	_detail_lock.text = "" if open else "Unlocks at mastery rank %d." % WeaponMastery.rank_needed(kind, i)
+	_detail_lock.visible = not open
+	_detail_numbers.text = "Frames %d/%d/%d   Damage %d%%   Stamina %d" % [a.startup, a.active, a.recovery,
+		a.damage_percent, a.stamina_cost]
+
+
+## The rendered pose of move `a` with its hit area, or null.
+static func pose_texture(a: ActionData) -> Texture2D:
+	if a == null:
+		return null
+	var path := POSE_DIR + "%s.png" % a.id
+	return load(path) if ResourceLoader.exists(path) else null
 
 
 static func _cap(s: String) -> String:
@@ -194,6 +412,10 @@ static func _cap(s: String) -> String:
 
 
 func _changed() -> void:
+	if _keep_focus.is_empty() and get_viewport() and get_viewport().gui_get_focus_owner() is ItemTile:
+		var f: Control = get_viewport().gui_get_focus_owner()
+		if f.has_meta("kind"):
+			_keep_focus = [f.get_meta("kind"), f.get_meta("index")]
 	changed.emit()
 	_fill()
 	if _first:
