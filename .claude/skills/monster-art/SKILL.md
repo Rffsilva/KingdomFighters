@@ -38,7 +38,7 @@ goblin hunched and skittering, quick breath; skeleton stiff, shivers now and the
 - Are ranks readable without their size (rank mark, helm, plate)?
 - Does a soldier telegraph a blow (lean back and dip in SF)?
 - Are the biggest races and their weapons still on screen in a room?
-Known open (2026-11-07): troll weapons are huge in rooms (race size 140%, a design number); models of ranks are still the same body at different size (a body pass would go through `race_bodies.py`); the skeleton Grunt shows no bones; rank bodies are wider, not a different model.
+Known open (2026-11-12): troll weapons are huge in rooms (race size 140%, a design number); models of ranks are still the same body at different size (a body pass would go through `race_bodies.py`, but a body set costs MBs and art/ is near its 160 MB budget). The skeleton Grunt shows its bones since 2026-11-12: a piece in `race_soldier_armor.BONE_SHOWING` replaces the shared rag base for that race and rank, so its own body shows through. Per race clips: `look_video.py record <dir> --only monsters_<race>` (Grunt, Champion, Elite).
 
 Boss bodies (2026-11-07): every boss draws `art/human/<unit id>/` instead of its race's body (`tools/lowpoly/boss_bodies.py`, `troll_boss_bodies.py`; see create-boss). The painter used to look the folder up by the bare unit id, so the troll bosses' bodies never showed; it is now `res://art/human/<unit id>` and a skeleton's folder counts when it has `arm_skin.png` (skeleton art has no `arm.png`).
 

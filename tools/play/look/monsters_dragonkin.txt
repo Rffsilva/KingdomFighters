@@ -1,0 +1,32 @@
+# Look book clip: the dragonkin Grunt, Champion and Elite on Full AI walk up and attack the player, one after the other.
+# Shows the race's motion (RaceLook), its rank bodies and rank marks (to-do sweep 2026-11-12, "Monster art").
+static res://scripts/game/view_settings.gd hints false
+wait 5
+view show_hitboxes false
+set dummy_race 6
+set dummy_unit 1
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60
+set dummy_race 6
+set dummy_unit 2
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60
+set dummy_race 6
+set dummy_unit 3
+set dummy_type 2
+call reset
+wait 50
+hold A 40
+wait 60
+hold D 30
+wait 60
