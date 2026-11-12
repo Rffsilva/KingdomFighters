@@ -118,3 +118,6 @@ Ricardo asked for the tutorial and guide to reflect the new world. The Kingdom t
 
 ## Combat options step (2026-11-12, wording Proposed)
 The last step of the Basics lesson "Combo and Unique attacks" teaches the Combat options: the player stands near the dummy, presses nothing, and the game fires the Combo three times (`LessonStep.auto_flags`, `TutorialRunner.step`; every other step is still played by hand whatever the account's setting says). It points to the Trainer and Settings. The Kingdom tour's Trainer card names the Combat options too.
+
+## Tutorial-update check (2026-11-12)
+Tour stops match the courtyard's stops (17); the Trainer card now names the Combat options; the Basics lesson has the Combat options step; the final test's closing card carries RunCoach's lesson; no retired words in the tour. Not seen on a real pad or touch (hand-check on the to-do list).
