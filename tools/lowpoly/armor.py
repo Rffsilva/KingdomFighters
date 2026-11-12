@@ -1639,9 +1639,20 @@ def dye_keys(folder):
 
 # --- Jobs ---
 
+def ground_drop(unit):
+    """How far below the feet a god's legs canvases reach past the rig's legs_drop, in px (data/boss_builds.json
+    "ground_drop", read by CharacterPainter too): for a god that sits wide on the ground (Ulgrim's toad), whose
+    hands and haunches lie nearer the camera than a standing figure's feet."""
+    import json
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[2] / "data" / "boss_builds.json"
+    return float(json.loads(path.read_text()).get("builds", {}).get(unit, {}).get("ground_drop", 0.0))
+
+
 # Pieces that reach past their part's canvas (a god's wings, horns and hoard): piece folder -> (extra width,
-# extra height) in px, grown about the part's anchor (gen_lowpoly_art._canvas). Keep it to gods: a bigger
-# canvas is a bigger file.
+# extra height[, extra depth below]) in px, grown about the part's anchor (gen_lowpoly_art._canvas); the depth below
+# must match the unit's ground_drop, which the game adds to the part's drop. Keep it to gods: a bigger canvas is a
+# bigger file.
 WIDE = {
     "aurelion_scales": (84, 30),
     "zul_robe": (60, 120),
@@ -1650,7 +1661,9 @@ WIDE = {
     "morwen_gown": (64, 54),
     "gorthak_harness": (8, 26),
     "gorthak_helm": (8, 26),
-    "ulgrim_cliff": (80, 96),
+    "ulgrim_peak": (70, 90),
+    "ulgrim_cliff": (70, 110),
+    "ulgrim_foothills": (80, 30, ground_drop("troll_ulgrim")),
 }
 
 
