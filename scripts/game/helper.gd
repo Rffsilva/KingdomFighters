@@ -5,7 +5,10 @@ extends CanvasLayer
 ## what it covers and how many of its lessons are done. Picking one opens the
 ## Tutorial on that level alone; its last card comes back to the courtyard.
 ## A second tab, Quests, is where side quests are taken (the main chain takes
-## itself, 2026-11-11), and the quests in hand can be picked to track.
+## itself, 2026-11-11), and the quests in hand can be picked to track. Each
+## quest is a row of pictures (QuestRow, polish round 7): the stop it sends you
+## to, its progress, its reward as chips and its state; the focused one's
+## description shows under the list.
 ## Gamepad: D-pad or left stick, A to pick, Start closes (B does nothing on the top level). Keyboard:
 ## arrows or WASD, Enter, Esc. Touch: tap.
 
@@ -20,6 +23,8 @@ const Tutorial := preload("res://scripts/game/tutorial.gd")
 const TUTORIAL := "res://scenes/tutorial.tscn"
 ## Height of the scrolling list of levels or quests, in pixels.
 const LIST_HEIGHT := 330
+## The window's width on the Quests tab (rows carry their reward chips).
+const QUESTS_WIDTH := 780
 
 var _panel: Control
 var _levels: VBoxContainer
@@ -29,7 +34,13 @@ var _quests_tab: Button
 var _quests_page := false
 ## The character whose quests the Quests tab handles (null: no Quests tab).
 var sheet: CharacterSheet
+## What the quests read besides the sheet (the account's chest; null: an empty one).
+var ctx: QuestBook.Context
 var _header: MenuHeader
+var _box: PanelContainer
+var _intro: Label
+## The focused quest's description, under the list on the Quests tab.
+var _focus_line: Label
 ## The Kingdom tour, offered as the last button.
 var tour: KingdomTour
 
@@ -131,6 +142,7 @@ func _build() -> void:
 	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(620, 0)
 	center.add_child(box)
+	_box = box
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 20)
@@ -147,6 +159,7 @@ func _build() -> void:
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.add_theme_font_size_override("font_size", 17)
 	column.add_child(line)
+	_intro = line
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	column.add_child(tabs)
@@ -172,6 +185,14 @@ func _build() -> void:
 	_levels.add_theme_constant_override("separation", 8)
 	_levels.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_levels)
+	_focus_line = Label.new()
+	_focus_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_focus_line.custom_minimum_size = Vector2(0, 48)
+	_focus_line.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_focus_line.add_theme_font_size_override("font_size", 16)
+	_focus_line.add_theme_color_override("font_color", STYLE.grace_pale)
+	_focus_line.visible = false
+	column.add_child(_focus_line)
 	var leave := Button.new()
 	leave.text = UiTheme.close_text()
 	leave.custom_minimum_size = Vector2(0, 44)
@@ -189,6 +210,9 @@ func _fill() -> void:
 	_quests_tab.visible = sheet != null
 	_lessons_tab.disabled = not _quests_page
 	_quests_tab.disabled = _quests_page
+	_intro.visible = not _quests_page
+	_focus_line.visible = _quests_page
+	_box.custom_minimum_size.x = QUESTS_WIDTH if _quests_page else 620
 	if _quests_page:
 		_fill_quests()
 		return
@@ -225,20 +249,29 @@ func _show_page(quests: bool) -> void:
 
 
 ## The Quests tab: the side quests the Helper offers (press to take one), then
-## the quests in hand, the main one first (press to track one).
+## the quests in hand, the main one first (press to track one), each under its
+## chapter's name.
 func _fill_quests() -> void:
 	var offered := QuestBook.offered(sheet)
 	var taken := QuestBook.taken(sheet)
-	var tracked := QuestBook.active(sheet)
+	var with_ctx := ctx if ctx != null else QuestBook.Context.live(null)
+	_focus_line.text = ""
+	if not offered.is_empty():
+		_section("To take")
+	var chapter := ""
 	for q in offered:
-		_quest_button("Take: %s%s" % [q.title, "   (side quest)" if q.side else ""], q, func():
+		chapter = _chapter(q, chapter)
+		_quest_row(q, with_ctx, func():
 			if QuestBook.accept(sheet, q):
 				quests_changed.emit()
 				_fill()
 				_first.grab_focus())
+	if not taken.is_empty():
+		_section("In hand")
+	chapter = ""
 	for q in taken:
-		var mark := "▶  Tracked (press to stop): " if q == tracked else "Track: "
-		_quest_button(mark + q.title + ("   (side quest)" if q.side else ""), q, func():
+		chapter = _chapter(q, chapter)
+		_quest_row(q, with_ctx, func():
 			if q == QuestBook.active(sheet):
 				QuestBook.untrack(sheet)
 				quests_changed.emit()
@@ -255,15 +288,46 @@ func _fill_quests() -> void:
 		_first = _lessons_tab
 
 
-func _quest_button(head: String, q: QuestBook.Quest, on_press: Callable) -> void:
-	var b := Button.new()
-	var reward := q.reward_text()
-	b.text = "%s\n%s%s" % [head, q.text, "   Reward: " + reward if reward != "" else ""]
-	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.custom_minimum_size = Vector2(560, 74)
-	b.add_theme_font_size_override("font_size", 16)
+## A section's name ("To take", "In hand") over its rows.
+func _section(text: String) -> void:
+	var head := Label.new()
+	head.text = text
+	head.theme_type_variation = &"TitleLabel"
+	head.add_theme_font_size_override("font_size", 20)
+	_levels.add_child(head)
+
+
+## A chapter's name over the first of its rows; returns the chapter now shown.
+func _chapter(q: QuestBook.Quest, shown: String) -> String:
+	if q.chapter == shown:
+		return shown
+	var head := Label.new()
+	head.text = QuestBook.chapter_name(q.chapter)
+	head.add_theme_font_size_override("font_size", 15)
+	head.add_theme_color_override("font_color", STYLE.grace)
+	_levels.add_child(head)
+	return q.chapter
+
+
+func _quest_row(q: QuestBook.Quest, with_ctx: QuestBook.Context, on_press: Callable) -> void:
+	var b := QuestRow.of(q, sheet, with_ctx)
 	b.pressed.connect(on_press)
+	b.focus_entered.connect(_describe.bind(q))
+	b.mouse_entered.connect(b.grab_focus)
 	_levels.add_child(b)
 	if _first == null:
 		_first = b
+		_describe(q)
+
+
+## The focused quest's words: what to do, and what pressing does.
+func _describe(q: QuestBook.Quest) -> void:
+	var act := ""
+	match QuestRow.state_of(sheet, q):
+		QuestRow.State.AVAILABLE:
+			act = "Take it"
+		QuestRow.State.TRACKED:
+			act = "Tracked: press to stop"
+		_:
+			act = "Press to track it"
+	_focus_line.text = "%s   (%s)" % [q.text, act]
