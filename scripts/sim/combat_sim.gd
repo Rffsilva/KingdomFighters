@@ -1402,8 +1402,9 @@ func _resolve_hits() -> void:
 				t.stunned = false
 			t.status = FighterState.Status.HITSTUN
 			_push(t, r.facing, a)
-			if not t.stunned:
-				t.stun_ticks = a.hitstun + attack_attribute(f, a, AttributeData.Effect.ADD_HITSTUN)
+			# A stunned fighter's later hits never shorten the stun, but they can still carry it on (a combo).
+			var hitstun := a.hitstun + attack_attribute(f, a, AttributeData.Effect.ADD_HITSTUN)
+			t.stun_ticks = maxi(t.stun_ticks, hitstun) if t.stunned else hitstun
 			if breaks:
 				_stun(t, r.target)
 		events.append(e)
