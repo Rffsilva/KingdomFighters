@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"mossback_bark_greaves"
 unique_id = &"mossback_bark_greaves"
 rarity = 3
-art_id = &"worldroot_pants"
 display_name = "Mossback Bark Greaves"
 slot = 3
 armor_type = 7

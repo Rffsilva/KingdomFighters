@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"brimstone_veil"
 unique_id = &"brimstone_veil"
 rarity = 3
-art_id = &"hierophant_chest"
 display_name = "Lady Brimstone's Veil"
 slot = 2
 armor_type = 4

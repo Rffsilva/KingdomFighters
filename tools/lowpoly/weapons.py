@@ -1157,3 +1157,10 @@ WEAPONS.update(goblin_boss_weapons.WEAPONS)
 import npc_tools  # noqa: E402
 
 WEAPONS.update(npc_tools.WEAPONS)
+
+# The boss uniques' own weapons (unique_weapons.py).
+import unique_weapons  # noqa: E402
+
+WEAPONS.update(unique_weapons.WEAPONS)
+SHIELDS += unique_weapons.SHIELDS
+BOOKS += unique_weapons.BOOKS

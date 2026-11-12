@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"gloves_of_the_grasping_dead"
 unique_id = &"gloves_of_the_grasping_dead"
 rarity = 3
-art_id = &"inkbound_gloves"
 display_name = "Gloves of the Grasping Dead"
 slot = 1
 armor_type = 9

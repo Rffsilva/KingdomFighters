@@ -47,6 +47,9 @@ extends SceneTree
 ##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (or race:unit, e.g. orc:elite, for a
 ##     soldier of that race and rank in its soldier armor; step=<px>, facing=0..7;
 ##     press=hit3 ticks=<n> for a pose of a move, walk=<ticks> for a walk frame).
+##   uniques: the boss uniques (data/loot/uniques.tres), a row each: the item icon, then the archetype's preset
+##     wearing or holding the piece in the S, E and N facings. family=goblin,skeleton (the boss unit id's race,
+##     default all), ids=<unique id>,... picks some; bare=1 takes the preset's other armor off.
 ##   fighters: the named race Fighters in a row, level=<n> (default 30), facing=0..7,
 ##     races=goblin,skeleton,... (default all).
 
@@ -113,6 +116,8 @@ func _initialize() -> void:
 			_levels()
 		"hair":
 			_hair()
+		"uniques":
+			_uniques()
 	_capture.call_deferred()
 
 
@@ -448,6 +453,14 @@ func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
 	var clear: bool = args.get("clear", "0") == "1"
 	if (c.col + c.row) % 2 == 0 and not clear:
 		node.draw_rect(Rect2(Vector2.ZERO, _cell_size), STYLE.stone_light)
+	if c.has("icon"):
+		if c.icon:
+			var side := minf(_cell_size.x, _cell_size.y) - 24.0
+			node.draw_texture_rect(c.icon, Rect2((_cell_size.x - side) * 0.5, 18, side, side), false)
+		else:
+			node.draw_string(ThemeDB.fallback_font, Vector2(20, 70), "NO ICON", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.RED)
+		node.draw_string(ThemeDB.fallback_font, Vector2(4, 12), c.label, HORIZONTAL_ALIGNMENT_LEFT, _cell_size.x - 8, 9, STYLE.bone)
+		return
 	var sim: CombatSim = c.sim
 	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin)
 	var f: FighterState = sim.fighters[mini(int(args.get("who", "0")), sim.fighters.size() - 1)]
@@ -660,6 +673,43 @@ func _bosses() -> void:
 			_press(sim, args.get("press", ""), int(args.get("ticks", "-1")))
 		_cells.append({"sim": sim, "col": i % cols, "row": i / cols, "label": u.display_name})
 	_show(mini(cols, ids.size()), (ids.size() + cols - 1) / cols)
+
+
+func _uniques() -> void:
+	_cell_size = Vector2(120, 150)
+	_zoom = float(args.get("zoom", "1.6"))
+	var table: UniqueTable = load("res://data/loot/uniques.tres")
+	var families: PackedStringArray = args.get("family", "").split(",", false)
+	var ids: PackedStringArray = args.get("ids", "").split(",", false)
+	var facings := [2, 0, 6]
+	var row := 0
+	for u in table.uniques:
+		if not families.is_empty() and not String(u.boss).split("_")[0] in families:
+			continue
+		if not ids.is_empty() and not String(u.id) in ids:
+			continue
+		_cells.append({"icon": ItemIcons.texture(u.piece), "col": 0, "row": row, "label": u.display_name})
+		for col in facings.size():
+			var s := _player(String(u.archetype))
+			if args.has("bare"):
+				for slot in ["helm", "gloves", "chest", "pants"]:
+					s.set(slot, null)
+			if u.piece is WeaponData:
+				if u.piece.off_hand_kind != WeaponData.OffHand.NONE:
+					s.off_hand = u.piece
+					if s.weapon and s.weapon.two_handed:
+						s.weapon = null
+				else:
+					s.weapon = u.piece
+					if u.piece.two_handed:
+						s.off_hand = null
+			else:
+				s.set(["helm", "gloves", "chest", "pants"][u.piece.slot], u.piece)
+			var sim := _new_sim(s, facings[col])
+			_press(sim, "", -1)
+			_cells.append({"sim": sim, "col": col + 1, "row": row, "label": ""})
+		row += 1
+	_show(facings.size() + 1, row)
 
 
 func _capture() -> void:

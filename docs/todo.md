@@ -201,8 +201,6 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 
 ## Boss uniques and the boss rework (decided 2026-11-05, design: [design/boss-uniques.md](design/boss-uniques.md))
-- [ ] **Own art for the uniques** (today a unique looks like the piece it was copied from, same icon and sprite): low poly models in `tools/lowpoly/`, icons. **Status:** on request · **Size:** M.
-
 ## Races and enemies (see [design/races.md](design/races.md))
 - [ ] **Skeleton and Graveyard numbers**: the Graveyard reuses the Crypt's level rules and room weights (fewer rest rooms) untouched; and the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking

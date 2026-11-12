@@ -211,6 +211,15 @@ def pieces():
 
 def jobs(groups):
     every = not groups
+    # uniques / uniques_<family> / uniques_weapons: the boss uniques' own pieces and weapons (unique_armor.py).
+    import weapons  # noqa: F401 (loads unique_weapons in its place)
+    import unique_armor
+    import unique_weapons
+    groups = list(groups)
+    for g in list(groups):
+        groups += [u for s in unique_armor.groups(g) for u, _ in armor.SETS[s].values()]
+        if g in ("uniques", "uniques_weapons"):
+            groups += list(unique_weapons.WEAPONS)
     ids = [g for g in groups if g not in ("archetypes", "weapons", "armor", "slots", "skills", "loot", "status", "menu", "cards")]
     out = []
     for name in list(W.WEAPONS) + list(W.GLOVES):
