@@ -11,6 +11,9 @@ const STAGES := {
 	&"might_imperial": preload("res://scripts/game/stages/might_imperial_stage.gd"),
 	&"might_charge": preload("res://scripts/game/stages/might_charge_stage.gd"),
 	&"might_march": preload("res://scripts/game/stages/might_march_stage.gd"),
+	&"might_crater": preload("res://scripts/game/stages/might_crater_stage.gd"),
+	&"might_fissure": preload("res://scripts/game/stages/might_fissure_stage.gd"),
+	&"might_rockfall": preload("res://scripts/game/stages/might_rockfall_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -48,6 +51,15 @@ const SKILLS := {
 	&"earthquake_rampage": &"might_march",
 	&"wrath_of_the_mountain": &"might_march",
 	&"wrath_of_the_mountain_eruption": &"might_march",
+	&"titans_wrath": &"might_crater",
+	&"arena_quake": &"might_crater",
+	&"mountain_sunderer": &"might_crater",
+	&"mountain_sunderer_aftershock": &"might_crater",
+	&"mountain_breaker": &"might_crater",
+	&"earthsplitter": &"might_fissure",
+	&"tectonic_slam": &"might_fissure",
+	&"earthshaper": &"might_fissure",
+	&"avalanche": &"might_rockfall",
 }
 
 ## The chain's first Skill id -> its variant ({"v": name}), read by might_parts.gd: what sets two Supers of
@@ -74,4 +86,12 @@ const VARIANTS := {
 	&"holy_crusade": {"v": &"crusade"},
 	&"earthquake_rampage": {"v": &"stomps"},
 	&"wrath_of_the_mountain": {"v": &"canyon"},
+	&"titans_wrath": {"v": &"fists"},
+	&"arena_quake": {"v": &"ripples"},
+	&"mountain_sunderer": {"v": &"pit"},
+	&"mountain_breaker": {"v": &"peak"},
+	&"earthsplitter": {"v": &"split"},
+	&"tectonic_slam": {"v": &"tectonic"},
+	&"earthshaper": {"v": &"spikes"},
+	&"avalanche": {"v": &"avalanche"},
 }

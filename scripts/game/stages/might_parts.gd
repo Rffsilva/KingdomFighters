@@ -118,6 +118,8 @@ func shot(run: Dictionary) -> Dictionary:
 			run.shot_from = found.pos
 			run.shot_tick = v.sim.tick
 		run.shot_last = found.pos
+	elif run.has("shot_from") and not run.has("shot_end"):
+		run.shot_end = v.sim.tick
 	if not run.has("shot_from"):
 		return {"seen": false, "alive": false, "pos": to_screen(run.pos), "from": to_screen(run.pos), "age": 0}
 	return {"seen": true, "alive": found != null, "pos": to_screen(run.shot_last), "from": to_screen(run.shot_from),
@@ -407,3 +409,29 @@ func cloud(c: Vector2, w: float, h: float, puffs: int, fill: Color, al: float, s
 		v.draw_circle(s[0], s[1], Color(fill, al))
 	for s in spots:
 		v.draw_circle(s[0] - Vector2(s[1] * 0.2, s[1] * 0.3), s[1] * 0.5, Color(fill.lightened(0.3), al))
+
+
+## A clenched fist seen from the front at `c` (`size` px across), its forearm rising up out of the frame: four
+## curled fingers in a row, the thumb folded across them, in `fill`.
+func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var w := size * 0.5
+	inked(PackedVector2Array([c + Vector2(-w * 0.62, -size * 0.1), c + Vector2(w * 0.62, -size * 0.1),
+		c + Vector2(w * 0.5, -size * 1.4), c + Vector2(-w * 0.5, -size * 1.4)]), Color(fill.darkened(0.2), al), INK)
+	inked(PackedVector2Array([c + Vector2(-w * 0.66, -size * 0.36), c + Vector2(w * 0.66, -size * 0.36),
+		c + Vector2(w * 0.64, -size * 0.52), c + Vector2(-w * 0.64, -size * 0.52)]), Color(st.grace_dark, al), INK_FINE)
+	inked(PackedVector2Array([c + Vector2(-w, -size * 0.25), c + Vector2(w, -size * 0.25), c + Vector2(w * 0.95, size * 0.32),
+		c + Vector2(-w * 0.95, size * 0.32)]), Color(fill, al), INK_HEAVY)
+	for k in 4:
+		var x0 := -w + w * 0.5 * k
+		var finger := PackedVector2Array()
+		for n in 9:
+			var q := PI * n / 8.0
+			finger.append(c + Vector2(x0 + w * 0.25 - cos(q) * w * 0.24, size * 0.3 + sin(q) * size * 0.1))
+		finger.append(c + Vector2(x0 + w * 0.48, -size * 0.05))
+		finger.append(c + Vector2(x0 + w * 0.02, -size * 0.05))
+		inked(finger, Color(fill.lightened(0.08), al), INK)
+	inked(PackedVector2Array([c + Vector2(-w * 0.95, -size * 0.12), c + Vector2(w * 0.2, -size * 0.05), c + Vector2(w * 0.25, size * 0.08),
+		c + Vector2(-w * 0.9, size * 0.06)]), Color(fill.darkened(0.08), al), INK)
