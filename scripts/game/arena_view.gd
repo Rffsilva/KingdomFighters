@@ -388,6 +388,8 @@ var _sky_strikes: Array[Dictionary] = []
 var _impacts: Array[Dictionary] = []
 ## The impact ladder's look (impact pass 2026-11-11): bursts by rung, scars, swing arcs, Super gathers.
 var _fx := ImpactFx.new(self)
+## Skill staging (skill look pass 2026-11-12): strike shapes, cast marks, aftermath decals, the sky moment.
+var _stage := SkillStaging.new(self)
 ## Swing arcs drawn this frame (ImpactFx.MAX_TRAILS).
 var _arcs_drawn := 0
 ## The fighter drawn lit in a Super beat (-1: none): it skips the pale invulnerability tint so its rim light shows.
@@ -540,7 +542,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if hud_only:
 		return
-	var k := _punch_factor()
+	var k := _punch_factor() * _sky_pull()
 	position = _shake_offset() + screen_rect(self).size * 0.5 * (1.0 - k)
 	scale = Vector2(zoom, zoom) * k
 	for node in _overlays:
@@ -698,6 +700,7 @@ func clear_popups() -> void:
 	_sky_strikes.clear()
 	_impacts.clear()
 	_fx.clear()
+	_stage.clear()
 	_perfect_parries.clear()
 	_sparks.clear()
 	_shards.clear()
@@ -750,6 +753,7 @@ func on_step(events: Array[Dictionary]) -> void:
 		im.age += 1
 	_impacts = _impacts.filter(func(im): return im.age < impact_life(im))
 	_fx.step(sim)
+	_stage.step(sim, events)
 	for pp in _perfect_parries:
 		pp.age += 1
 	_perfect_parries = _perfect_parries.filter(func(pp): return pp.age < PERFECT_PARRY_LIFE)
@@ -1108,6 +1112,13 @@ func _punch_factor() -> float:
 	return 1.0 + _punch_percent / 100.0 * (1.0 - t) * (1.0 - t)
 
 
+## How much a big Super's sky moment pulls the camera out (1.0: none), on the same terms as the punch.
+func _sky_pull() -> float:
+	if not _hud_apart() or _hud_twin == null:
+		return 1.0
+	return _stage.pull_factor()
+
+
 ## The rung of the swing a fighter is in right now (1 to 5), 0 when it swings nothing. For the effects.
 func swing_rung(fighter: int) -> int:
 	return int(_swing_rung.get(fighter, 0))
@@ -1258,6 +1269,8 @@ func _draw() -> void:
 	if dim > 0.0:
 		draw_rect(Rect2(Vector2(-BEAT_DIM_MARGIN, -BEAT_DIM_MARGIN), view_size() + Vector2(BEAT_DIM_MARGIN, BEAT_DIM_MARGIN) * 2.0),
 			Color(BEAT_DIM_COLOR, dim))
+	_stage.draw_sky_wash(Rect2(Vector2(-BEAT_DIM_MARGIN, -BEAT_DIM_MARGIN), view_size() + Vector2(BEAT_DIM_MARGIN, BEAT_DIM_MARGIN) * 2.0))
+	if dim > 0.0:
 		if caster >= 0:
 			# The caster stands lit in its Super's element over the dimmed world.
 			var cf := sim.fighters[caster]
@@ -1589,8 +1602,10 @@ func ring_color(i: int, f: FighterState) -> Color:
 func _draw_fighter(i: int, f: FighterState) -> void:
 	# A weapon thrown to come back (Throk's axe) is out of the hand while it flies.
 	CharacterPainter.weapon_away = sim.weapon_away(f)
+	CharacterPainter.rush_ghost = _stage.rush_ghost(f)
 	_draw_fighter_body(i, f)
 	CharacterPainter.weapon_away = false
+	CharacterPainter.rush_ghost = {}
 
 
 func _draw_fighter_body(i: int, f: FighterState) -> void:
@@ -1653,6 +1668,7 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		draw_set_transform(Vector2.ZERO)
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
+	_stage.draw_cast_floor(f, feet)
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
 		# A heal: a soft glow of its element gathering in SF, bright in AF.
 		var glow := 0.15 if p == FighterState.Phase.STARTUP else 0.4
@@ -1729,6 +1745,8 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		_draw_rise_timer(f, feet)
 		return
 	_draw_melee_strike(f, feet)
+	_stage.draw_strike(f, feet)
+	_stage.draw_cast_aura(f, feet)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		_draw_status(f, feet)
 	if f.buff:
@@ -3538,6 +3556,8 @@ func _lightning() -> Array:
 func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 	if f.status != FighterState.Status.ACTION or not f.action.pass_through:
 		return
+	if not SkillStaging.off and SkillStaging.strike_shape(f.action, LOOKS) == SkillStaging.RUSH and LOOKS.element(f.action.id) != &"lightning":
+		return  # SkillStaging draws a rush's streak, sized by its rung.
 	var k := f.action_tick - f.action.move_start
 	if k < 0 or k >= f.action.move_frames:
 		return
