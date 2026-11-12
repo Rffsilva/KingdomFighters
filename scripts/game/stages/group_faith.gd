@@ -9,6 +9,8 @@ const STAGES := {
 	&"faith_sanctum": preload("res://scripts/game/stages/faith_sanctum_stage.gd"),
 	&"faith_blaze": preload("res://scripts/game/stages/faith_blaze_stage.gd"),
 	&"faith_descend": preload("res://scripts/game/stages/faith_descend_stage.gd"),
+	&"faith_heavens": preload("res://scripts/game/stages/faith_heavens_stage.gd"),
+	&"faith_wings": preload("res://scripts/game/stages/faith_wings_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -33,4 +35,9 @@ const SKILLS := {
 	&"pyre": &"faith_blaze",
 	&"hammer_of_dawn": &"faith_descend",
 	&"buddhas_palm": &"faith_descend",
+	&"heavens_gate": &"faith_heavens",
+	&"heavens_thunder": &"faith_heavens",
+	&"rain_of_light": &"faith_heavens",
+	&"angelic_descent": &"faith_wings",
+	&"seraphs_descent": &"faith_wings",
 }

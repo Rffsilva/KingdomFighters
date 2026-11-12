@@ -11,9 +11,9 @@ const LOOK := &"faith_blaze"
 const AFTER_TICKS := 520
 const FADE_TICKS := 36
 ## Ring: flames on the rim, their height and width; how much they leap on a hit.
-const RING_FLAMES := 12
-const RING_FLAME_H := 58.0
-const RING_FLAME_W := 30.0
+const RING_FLAMES := 10
+const RING_FLAME_H := 48.0
+const RING_FLAME_W := 36.0
 const LEAP := 0.35
 const LEAP_TICKS := 8
 ## Inferno: the column's radius, height and its flames; the field's flames.
