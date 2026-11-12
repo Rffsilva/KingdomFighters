@@ -342,3 +342,34 @@ func draw_air(run: Dictionary, al: float) -> void:
 			stand_layer(run, al, false)
 		stand_layer(run, al, true)
 	sky_layer(run, al)
+
+
+## A big inked tongue of fire standing on `base`, `h` tall and `w` wide, flickering with the tick (the view's
+## own flame stops at ArenaView.FLAME_MAX; a stage's great fires use this): glow body, core, a dark ink edge.
+func tongue(base: Vector2, h: float, w: float, colors: Array, al: float, seed: int) -> void:
+	if al <= 0.01 or h <= 1.0:
+		return
+	var tt := tick() + seed * 7
+	var height := h * (1.0 + 0.12 * sin(tt * 0.4 + seed * 1.7))
+	var sway := sin(tt * 0.25 + seed) * w * 0.35
+	for layer in 2:
+		var k := 1.0 if layer == 0 else 0.55
+		var hw := w * 0.5 * k
+		var hh := height * (0.6 + 0.4 * k)
+		var pts := PackedVector2Array()
+		for n in 5:
+			var a := PI * n / 4.0
+			pts.append(base + Vector2(cos(a) * hw, sin(a) * hw * 0.3))
+		# A teardrop: a round belly low down, the sides drawing in to a swaying tip, licking as they go.
+		for n in range(1, 8):
+			var u := n / 7.0
+			pts.append(base + Vector2(-hw * pow(1.0 - u, 0.7) * (1.0 + 0.5 * sin(PI * u * 0.9)) + sway * u * u
+				- sin(tt * 0.5 + u * 5.0 + seed) * hw * 0.15 * u, -hh * u))
+		for n in range(6, 0, -1):
+			var u := n / 7.0
+			pts.append(base + Vector2(hw * pow(1.0 - u, 0.7) * (1.0 + 0.5 * sin(PI * u * 0.9)) + sway * u * u
+				+ sin(tt * 0.5 + u * 4.0 + seed) * hw * 0.2 * u, -hh * u))
+		if layer == 0:
+			inked(pts, Color(colors[0], 0.9 * al), 2.5)
+		else:
+			v.draw_colored_polygon(pts, Color(colors[1], 0.9 * al))
