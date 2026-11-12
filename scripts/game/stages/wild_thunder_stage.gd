@@ -13,7 +13,7 @@ const RING_R := 70.0
 const RING_HEIGHT := 92.0
 const DRUM := 17.0
 ## Bolts a drum throws down on the strike, ticks one lives.
-const BOLT_TICKS := 6
+const BOLT_TICKS := 10
 ## The mantra: glyphs on the ring, its radius (px), the cloud's height and puffs, the bolt's width.
 const GLYPHS := 10
 const MANTRA_R := 80.0
@@ -79,8 +79,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 func draw_air(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.pos)
 	if mode(run) == &"god":
-		if int(run.ended) >= 0:
-			_drums(run, feet, al)
+		pass
 	else:
 		_storm(run, al)
 
@@ -143,6 +142,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var g := grand(run)
 	if mode(run) == &"god":
 		var feet := to_screen(run.pos)
+		# The drum ring hangs on behind the caster as the god's halo (under every fighter).
+		_drums(run, feet, al)
 		for k in DRUMS:
 			var spot := ground(feet, Vector2.from_angle(TAU * k / DRUMS + 0.2) * float(run.reach) * 0.9)
 			v.draw_colored_polygon(ellipse_pts(spot, 14.0 * g, 10), Color(style().ink, 0.4 * al))

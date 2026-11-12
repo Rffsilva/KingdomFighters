@@ -20,7 +20,7 @@ const PETALS := 8
 const PETAL := 0.42
 ## The arms: how many, their length (px), the fan's half angle, the shoulder height they rise from.
 const ARMS := 12
-const ARM := 92.0
+const ARM := 124.0
 const ARM_FAN := 1.45
 ## The wheel: radius (px), spokes, how high its hub stands.
 const WHEEL_R := 74.0
@@ -242,8 +242,8 @@ func _arms(run: Dictionary, feet: Vector2, al: float) -> void:
 		var wave := sin(tick() * 0.3 + k) * 0.06
 		var dir := Vector2.from_angle(ang + wave)
 		var hand := root + dir * length
-		band_line(root + dir * 14.0, hand - dir * 10.0, Color(colors[0], al), 9.0 * g, 3.0, 0.85)
-		palm(hand, 26.0 * g * open, dir, colors[0], al)
+		band_line(root + dir * 14.0, hand - dir * 12.0, Color(colors[0], al), 5.0 * g, 3.0, 0.85)
+		palm(hand, 32.0 * g * open, dir, colors[1] if k % 2 == 0 else colors[0], al)
 		if since_active(run) >= 0 and k % 2 == 0:
 			v._draw_flame(hand - Vector2(0, 8.0), 20.0 * g, colors, al, int(run.seed) + k)
 

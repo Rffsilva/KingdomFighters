@@ -26,7 +26,7 @@ const CHEVRONS := 6
 const LANCE := 120.0
 const HOOVES := 10
 ## The meteor: its rock's size (px), how high it starts, the crater's size, the trail's length.
-const ROCK := 34.0
+const ROCK := 44.0
 const METEOR_HEIGHT := 260.0
 const CRATER := 90.0
 const TRAIL := 160.0
@@ -61,7 +61,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		&"knight":
 			_lane(run, al)
 		&"meteor":
-			_meteor_floor(run, al)
+			_meteor_floor(run, feet, al)
 		&"souls":
 			shadow(feet, SCYTHE * 0.3 * grand(run), al * 0.5)
 		&"reaper":
@@ -251,18 +251,20 @@ func _lance(run: Dictionary, feet: Vector2, al: float) -> void:
 
 # --- The meteor (Meteor Drop Kick) ---
 
-func _meteor_floor(run: Dictionary, al: float) -> void:
+func _meteor_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
-	var land := _end(run)
+	var land := _end(run) if int(run.at) < (run.action as ActionData).move_start + (run.action as ActionData).move_frames else feet
 	var a: ActionData = run.action
 	var fall := clampf(float(int(run.at) + 1) / (a.move_start + a.move_frames), 0.0, 1.0)
 	# The landing spot: a ring closing in and the falling rock's shadow growing on it.
 	floor_ring(land, CRATER * g * (1.4 - 0.4 * fall), Color(colors[0], al * (0.5 + 0.5 * fall)), 3.0)
-	shadow(land, ROCK * g * fall, al)
+	shadow(feet, ROCK * g * fall, al)
 	var since := int(run.at) - a.move_start - a.move_frames
 	if since >= 0:
 		var u := clampf(float(since) / 16.0, 0.0, 1.0)
+		land = run.get("crash", feet)
+		run.crash = land
 		floor_ring(land, CRATER * 1.6 * g * ease_out(u), Color(colors[0], al * (1.0 - u)), 5.0)
 		cracks(land, CRATER * g, 7, int(run.seed), colors[0], al, ease_out(u * 2.0))
 		for k in count(7):
@@ -279,12 +281,12 @@ func _meteor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var a: ActionData = run.action
 	var g := grand(run)
-	var land := _end(run)
+	var land := feet
 	var fall := clampf(float(int(run.at) + 1) / (a.move_start + a.move_frames), 0.0, 1.0)
 	if fall >= 1.0:
 		return
 	# A burning rock falls from high behind the caster down onto the landing point.
-	var sky := land + Vector2(-screen_dir(int(run.facing)).x * 120.0, -METEOR_HEIGHT) * g
+	var sky := land + Vector2(-screen_dir(int(run.facing)).x * 120.0, -METEOR_HEIGHT) * g * (1.0 - fall)
 	var head := sky.lerp(chest(land), fall * fall)
 	var along := (chest(land) - sky).normalized()
 	var side := along.orthogonal()
@@ -295,7 +297,8 @@ func _meteor(run: Dictionary, feet: Vector2, al: float) -> void:
 	var rock := PackedVector2Array()
 	for n in 7:
 		rock.append(head + Vector2.from_angle(TAU * n / 7.0 + tick() * 0.2) * ROCK * g * (0.75 + 0.25 * noise(n, int(run.seed))))
-	v._inked(rock, Color(style().stone_light.lerp(colors[0], 0.4), al), 3.0)
+	v._inked(rock, Color(colors[0], al), 3.0)
+	v._facet(head, ROCK * g * 0.45, Color(colors[1], al))
 	foot_shape(head - along * 6.0, ROCK * 1.4 * g, along, colors[0], al)
 
 
@@ -317,6 +320,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 				v._arc(Vector2.ZERO, 7.0, along.angle() - 2.0, along.angle() + 2.0, 8, Color(style().ink, 0.6 * al), 3.0)
 				upright()
 		&"meteor":
+			end = run.get("crash", end)
 			v.draw_colored_polygon(ellipse_pts(end, CRATER * 0.7 * g), Color(style().ink, 0.35 * al))
 			floor_ring(end, CRATER * 0.7 * g, Color(colors[0].darkened(0.4), 0.6 * al), 3.0)
 		_:
