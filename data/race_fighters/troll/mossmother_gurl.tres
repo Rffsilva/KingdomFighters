@@ -41,4 +41,5 @@ hair_color = Color(0.353, 0.416, 0.188, 1)
 clothes_color = Color(0.227, 0.353, 0.227, 1)
 mark_color = Color(0.541, 0.227, 0.541, 1)
 armor_dye = 3
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "Come closer, dearie. The moss has been hungry."

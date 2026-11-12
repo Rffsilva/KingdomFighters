@@ -41,4 +41,5 @@ hair_color = Color(0.722, 0.188, 0.165, 1)
 clothes_color = Color(0.290, 0.290, 0.227, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 2
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "Look up. That is the last thing you will see coming."

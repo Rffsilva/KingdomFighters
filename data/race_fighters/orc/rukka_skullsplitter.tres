@@ -41,4 +41,5 @@ hair_color = Color(0.165, 0.102, 0.078, 1)
 clothes_color = Color(0.353, 0.227, 0.133, 1)
 mark_color = Color(0.659, 0.165, 0.141, 1)
 armor_dye = 1
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "The drum beats. Your blood answers!"

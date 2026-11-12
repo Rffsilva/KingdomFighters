@@ -41,4 +41,5 @@ hair_color = Color(0.118, 0.039, 0.078, 1)
 clothes_color = Color(0.125, 0.078, 0.094, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 4
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "You do not know who sent me. Neither do I, anymore."

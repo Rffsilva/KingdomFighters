@@ -164,8 +164,9 @@ const AURA_MOTES := 7
 ## Light rays of a transformation.
 const FORM_RAYS := 8
 ## How much a transformed fighter's body takes on the form's colors (and how
-## far that pulses).
-const FORM_TINT := 0.3
+## far that pulses). Lowered from 0.3 when each form got a crown of its own (2026-11-12): the crown
+## carries the look, the body keeps its gear's colors.
+const FORM_TINT := 0.15
 ## Boss reworks: how red a ramp's step turns the boss, the ghost look of a raised corpse, the slab Dukar carries.
 const RAMP_COLOR := Color(0.95, 0.16, 0.12)
 const RAMP_TINT_STEP := 0.05
@@ -225,7 +226,7 @@ const GATE_SLAB := Vector2(44.0, 84.0)
 const GATE_THICK := 9.0
 const GATE_SKEW := 0.7
 const GATE_REACH := 58.0
-const FORM_TINT_PULSE := 0.1
+const FORM_TINT_PULSE := 0.06
 ## Frames a lightning bolt on a hit stays on screen.
 const BOLT_LIFE := 12
 ## Familiar art (tools/gen_familiar_art.py): the model's center in a sheet

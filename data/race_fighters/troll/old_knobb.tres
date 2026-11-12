@@ -41,4 +41,5 @@ hair_color = Color(0.847, 0.831, 0.784, 1)
 clothes_color = Color(0.290, 0.290, 0.353, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 2
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "Three riddles to cross my bridge. First: what walks in, and does not walk out?"

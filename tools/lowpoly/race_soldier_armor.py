@@ -599,6 +599,49 @@ def elite_open_helm():
     return m
 
 
+# --- The skeleton Grunt shows its bones (to-do sweep 2026-11-12, "Monster art") -------------
+# The Grunt of the dead wears only what was left on it in the grave: a torn shroud over one shoulder, a rope belt
+# and a rag at the hips, a strip of rag round a wrist and an ankle. The ribs, arms and shins of the skeleton's own
+# body show through, so a skeleton Grunt reads as bones at a glance; the Champion and Elite keep their plate.
+SKEL_RAG = "#4a5654"
+SKEL_RAG_DARK = "#2e3836"
+SKEL_ROPE = "#a8a690"
+
+
+def skeleton_grunt_shroud():
+    A = _a()
+    m = Mesh()
+    # A strip of shroud from the left shoulder across the chest to the right hip, leaving the ribs bare.
+    m += tube([(-SHOULDER_X, 0.0, SHOULDER_Z + 1.0), A.front(44, 1.8, -4.0), A.front(34, 1.8, 4.0), A.front(HIP_Z + 4.0, 1.6, 9.0)],
+              [2.6, 2.4, 2.4, 2.2], 4, SKEL_RAG)
+    m += tube([(-SHOULDER_X, 0.0, SHOULDER_Z + 1.0), (-4.0, -5.4, 42.0), (6.0, -5.0, HIP_Z + 4.0)], [2.6, 2.4, 2.2], 4, SKEL_RAG)
+    m += A.pauldron(-1, SKEL_RAG_DARK, 0.6, SKEL_RAG, layers=1)
+    m += A.torso_band(HIP_Z + 2.5, HIP_Z + 4.6, 1.2, SKEL_ROPE)
+    m += A.skirt(HIP_Z + 3.0, HIP_Z - 4.5, (9.6, 6.8), (10.4, 7.6), SKEL_RAG_DARK, n=9, points=1, seed=12)
+    return m
+
+
+def skeleton_grunt_strips():
+    A = _a()
+    m = A.cuff(-12.0, 4.6, SKEL_RAG, 2.4, 0.4)
+    m += A.cuff(-15.0, 4.4, SKEL_RAG_DARK, 1.4, 0.3)
+    return m
+
+
+def skeleton_grunt_rags(frame):
+    A = _a()
+
+    def per_leg(side):
+        shin = H.shin_tube(side, 4.4, 4.2, SKEL_RAG_DARK, z0=H.ANKLE_Z + 7.0, z1=H.ANKLE_Z + 3.0) if side < 0 else None
+        return None, shin, None
+    hips = A.skirt(HIP_Z + 1.0, HIP_Z - 8.0, (9.0, 6.4), (10.0, 7.2), SKEL_RAG, n=8, points=1, seed=13)
+    return H.legs_piece(frame, per_leg, hips)
+
+
+BONE_SHOWING = {("skeleton", "grunt", "chest"): skeleton_grunt_shroud, ("skeleton", "grunt", "gloves"): skeleton_grunt_strips,
+                ("skeleton", "grunt", "pants"): skeleton_grunt_rags}
+
+
 # --- Building the pieces -------------------------------------------------------
 
 def make(race, rank, slot):
@@ -611,6 +654,8 @@ def make(race, rank, slot):
     def draw(*args):
         A = _a()
         base = elite_open_helm if base_name == "elite_warhelm" else getattr(A, base_name)
+        if (race, rank, slot) in BONE_SHOWING:
+            base = BONE_SHOWING[(race, rank, slot)]
         swaps = dict(palette)
         if rank == "elite" and slot == "chest" and race in NO_CAPE:
             swaps["cape"] = lambda *_a, **_k: Mesh()

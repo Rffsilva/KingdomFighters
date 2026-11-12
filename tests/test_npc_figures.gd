@@ -22,6 +22,10 @@ func _init() -> void:
 		_check(figures.has(id), "%s has no figure in npc_cast.json" % id)
 	for id in [&"quartermaster", &"goblin", &"goblin_kid"]:
 		_check(figures.has(id), "%s has no figure" % id)
+	# The Kingdom's folk at every outpost (to-do sweep 2026-11-12): a figure, a motion row and a look list each.
+	for f in WorldAlive.FOLK:
+		_check(figures.has(f[0]), "outpost folk %s has no figure" % f[0])
+		_check(NpcMotion.has(f[0]) and NpcMotion.LOOKS.has(f[0]), "outpost folk %s has no motion or looks" % f[0])
 	var cast: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NpcFigures.CAST_PATH))
 	var chests := {}
 	for key in cast:

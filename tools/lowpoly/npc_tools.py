@@ -16,6 +16,9 @@ tools/gen_npc_gear.py). weapons.py merges WEAPONS from here.
   peddler_lantern   the Quartermaster: a hooked pole with a lantern and a cup
   steward_ledger    the Steward: a thick ledger bound in dark leather with iron corners and a strap, held by its spine
   gambler_cup       the Gambler: a leather dice cup with brass bands, two dice jumping out of it
+  farmer_pitchfork  an outpost's farmer: a three-tined pitchfork with a wisp of straw
+  healer_censer     an outpost's healer: a little brass censer of smoking herbs on a chain
+  farrier_hammer    an outpost's farrier: a short shoeing hammer
 """
 from goblin_boss_weapons import *  # noqa: F401,F403 (the shapes and the colors)
 from goblin_boss_weapons import glowing
@@ -29,6 +32,7 @@ FLAME_T = "#ffb04a"
 GLASS_T = "#9fe0e8"
 BONE_T = "#e6dcc0"
 PALE_WOOD = "#c9a56a"
+GREEN_T = "#4e8a3e"
 
 
 def smith_hammer():
@@ -196,6 +200,37 @@ def steward_ledger():
         for z in (-9.6, -30.4):
             m += box((x, 2.0, z), (1.8, 1.2, 1.8), STEEL_DARK)
     m += box((0, 2.3, -20), (1.6, 0.8, 22.8), LEATHER)
+
+
+def farmer_pitchfork():
+    L = 104
+    m = shaft(1, -L + 16, 2.2, WOOD_LIGHT, r1=2.4)
+    m += bands([-6, -10], 2.8, STRAP, 1.6)
+    m += box((0, 0, -L + 16), (16.0, 3.0, 3.0), IRON)
+    for x in (-7.0, 0.0, 7.0):
+        m += tube([(x, 0, -L + 16), (x, 0, -L - 4)], [1.1, 0.5], 4, STEEL)
+    m += tube([(0, 2.4, -L + 30), (5, 3.0, -L + 26), (9, 3.4, -L + 30)], [0.6, 2.4, 0.4], 3, PALE_WOOD)
+    return m
+
+
+def healer_censer():
+    m = shaft(1, -14, 1.4, WOOD_DARK, r1=1.6)
+    m += tube([(0, 0, -14), (0, 0, -30)], [0.5, 0.5], 3, BRASS_TD)
+    c = (0, 0, -36)
+    m += sphere(c, (5.6, 5.6, 4.4), 8, 4, BRASS_T)
+    m += column([(c[2] + 1.0, 5.8, 5.8, 0, 0), (c[2] + 2.4, 5.0, 5.0, 0, 0)], 8, BRASS_TD)
+    m += glowing(sphere((c[0], c[1] + 1.0, c[2] + 2.0), (2.6, 1.6, 1.4), 5, 3, FLAME_T))
+    m += tube([(0, 0, c[2] - 4.0), (2.0, 0, c[2] - 10.0), (-1.0, 0, c[2] - 15.0)], [1.0, 0.8, 0.3], 3, GREEN_T)
+    return m
+
+
+def farrier_hammer():
+    L = 46
+    m = shaft(1, -L + 8, 2.0, WOOD, r1=2.4)
+    m += bands([-4, -8], 2.8, STRAP, 1.6)
+    m += box((0, 0, -L + 6), (18.0, 7.0, 8.0), IRON)
+    m += box((-9, 0, -L + 6), (3.0, 7.4, 9.0), STEEL_DARK)
+    m += cone((9.0, 0, -L + 6), (15.0, 0, -L + 6), 3.0, 4, STEEL_MID)
     return m
 
 
@@ -214,4 +249,9 @@ WEAPONS = {
     "peddler_lantern": (peddler_lantern, (30, 74), False),
     "gambler_cup": (gambler_cup, (26, 50), False),
     "steward_ledger": (steward_ledger, (30, 50), False),
+
+
+    "farmer_pitchfork": (farmer_pitchfork, (30, 116), False),
+    "healer_censer": (healer_censer, (26, 58), False),
+    "farrier_hammer": (farrier_hammer, (28, 56), False),
 }

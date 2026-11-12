@@ -25,6 +25,10 @@ before the name does. Until now the NPCs wore borrowed player and soldier sets.
   gambler_*    the Gambler: a plum top hat with a playing card and a gold coin in its band, a plum waistcoat over a
                green shirt with a string of big dice across it and a fat coin purse, ringed fingerless gloves,
                harlequin hose in plum and gold
+  farmer_*     an outpost's farmer: a wide straw hat, a canvas smock with braces, a rope belt and a water skin, patched
+               leather breeches
+  healer_*     an outpost's healer: a white coif, a sage robe under a white apron, bandage rolls, herbs and a satchel
+  farrier_*    an outpost's farrier: a leather cap, a split leather apron over a linen shirt, a horseshoe at the belt
 
   steward_*    the Steward (the castle, 2026-11-12): a lean man in a long slate coat buttoned high to a standing
                collar, a plain iron chain of office, a long chatelaine of iron keys at the right hip, an inkhorn and
@@ -893,6 +897,113 @@ def steward_shoes(frame):
     return _legs(frame, SLATE_DARK, "#5c5a60", LEATHER_NDARK, LEATHER_NDARK, SLATE_DARK, (8.0, 11.0, 5.4))
 
 
+# ------------------------------------------------------------------ the Kingdom's folk at the outposts (2026-11-12)
+# The people who came out with the Quartermaster to hold each land's outpost (to-do sweep, "Civilians"): a farrier
+# (they wear the courtyard folk's legs, art budget 2026-11-12) who shoes the carts' horses and mends gear, a healer who tends the wounded on a cot, a farmer who feeds the camp.
+STRAW = "#d8b45a"
+STRAW_DARK = "#a6843a"
+SAGE = "#6e8a68"
+SAGE_DARK = "#4a6046"
+
+
+def farmer_hat():
+    m = Mesh()
+    m += helm_shell(1.4, hz(1.4), STRAW_DARK, top_extra=1.0)
+    m += _hat_brim(1.6, 6.4, STRAW, 1.0, 0.0)
+    m += head_band(2.6, 4.8, 1.4, RED_NDARK)
+    return m
+
+
+def farmer_smock():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.4, SHOULDER_Z - 1.4, 1.6, CANVAS)
+    m += skirt(HIP_Z + 3.0, HIP_Z - 7.0, (9.9, 7.0), (11.6, 8.6), CANVAS, n=9, points=1, seed=51)
+    # An open collar, a rope belt with a water skin, and a patch on the chest.
+    m += box(front(SHOULDER_Z - 3.0, 2.0), (5.0, 0.8, 6.0), LINEN_DARK)
+    m += box(front(38.0, 2.6, 4.0), (5.0, 0.8, 5.0), CANVAS_DARK)
+    m += torso_band(HIP_Z + 2.0, HIP_Z + 4.4, 2.4, STRAW_DARK)
+    m += sphere((-10.0, 5.0, HIP_Z - 2.0), (3.0, 2.4, 4.4), 6, 4, LEATHER_N)
+    m += tube([(-10.0, 5.0, HIP_Z + 2.0), (-9.0, 4.0, HIP_Z + 4.0)], [0.8, 0.8], 3, LEATHER_NDARK)
+    # Braces over the shoulders.
+    for sx in (-5.0, 5.0):
+        m += tube([front(HIP_Z + 4.0, 2.6, sx), front(SHOULDER_Z - 1.0, 1.8, sx), (sx, -5.0, SHOULDER_Z - 1.0)], [0.8] * 3, 3, LEATHER_NDARK)
+    return m
+
+
+def farmer_sleeves():
+    m = _sleeves(CANVAS, LEATHER_NLIGHT, None, LEATHER_NLIGHT, 0.9, bare_upper=False)
+    m += cuff(-8.0, 5.8, CANVAS_DARK, 2.4, 0.8)
+    return m
+
+
+
+def healer_coif():
+    m = Mesh()
+    m += helm_shell(1.6, hz(-0.4), WHITE_N, top_extra=1.0)
+    m += head_band(1.6, 4.0, 1.8, SAGE_DARK)
+    # The coif's tail falls on the back of the neck.
+    m += tube([at_skull(180, 2.0, 1.6), (0.0, -9.0, hz(-4.0)), (0.0, -10.0, hz(-9.0))], [2.4, 2.0, 1.0], 4, WHITE_NDARK)
+    return m
+
+
+def healer_robe():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.4, SHOULDER_Z - 1.4, 1.8, SAGE)
+    m += skirt(HIP_Z + 3.0, 8.0, (9.8, 6.9), (12.4, 9.4), SAGE, n=11, points=1, seed=52)
+    # A white apron over the robe and a stole of linen bands.
+    m += torso_band(HIP_Z + 1.6, 44.0, 2.4, WHITE_N)
+    m += skirt(HIP_Z + 3.2, 14.0, (10.2, 7.2), (11.4, 8.4), WHITE_N, n=9, points=0, seed=53)
+    m += _belt(LEATHER_NDARK, BRASS_N, HIP_Z + 3.4, 2.8)
+    # Rolls of bandage and a bundle of herbs at the belt, a satchel on the hip with a green leaf on its flap.
+    for k in range(3):
+        m += column([(HIP_Z - 1.0, 1.8, 1.8, -6.0 + k * 3.6, 8.4), (HIP_Z + 2.0, 1.8, 1.8, -6.0 + k * 3.6, 8.4)], 6, LINEN)
+    m += tube([(7.0, 8.0, HIP_Z + 1.0), (8.0, 8.6, HIP_Z - 6.0)], [0.6, 1.8], 4, GREEN_N)
+    m += box((12.0, 2.0, HIP_Z - 1.0), (3.6, 9.0, 9.0), LEATHER_N)
+    m += box((12.0, 2.2, HIP_Z + 3.0), (4.0, 9.4, 2.6), LEATHER_NDARK)
+    m += box((14.0, 2.4, HIP_Z + 0.5), (0.6, 3.0, 3.0), GREEN_N)
+    m += tube([(-8.0, -4.0, SHOULDER_Z - 1.0), (0.0, 4.0, 40.0), (12.0, 3.0, HIP_Z + 4.0)], [1.0] * 3, 3, LEATHER_NDARK)
+    # A small hood folded down on the back.
+    m += sphere((0.0, -7.6, SHOULDER_Z - 2.0), (8.0, 3.6, 4.0), 8, 4, SAGE_DARK)
+    return m
+
+
+def healer_gloves():
+    return _sleeves(SAGE, WHITE_N, SAGE_DARK, WHITE_NDARK, 0.8)
+
+
+
+def farrier_cap():
+    m = Mesh()
+    m += helm_shell(1.4, hz(1.0), LEATHER_NDARK, top_extra=0.6)
+    m += head_band(1.6, 4.0, 1.8, LEATHER_N)
+    m += box(at_skull(0, 4.4, 1.0), (6.0, 2.4, 0.8), LEATHER_NDARK)
+    return m
+
+
+def farrier_vest():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.4, SHOULDER_Z - 1.4, 1.2, LINEN_DARK)
+    # A short leather apron split for the knees, a horseshoe hung at the belt, nails in a pouch.
+    m += torso_band(HIP_Z + 1.5, 44.0, 2.2, LEATHER_NLIGHT)
+    m += box(front(45.0, 2.6), (12.0, 1.6, 2.4), LEATHER_N)
+    for sx in (-6.0, 6.0):
+        m += tube([front(45.0, 2.6, sx), front(SHOULDER_Z + 1.0, 1.0, sx * 1.2), (sx * 1.6, -1.0, SHOULDER_Z + 1.0)], [0.9] * 3, 3, LEATHER_N)
+    for sx, seed in ((-5.0, 56), (5.0, 57)):
+        m += tatter(sx, 8.4, HIP_Z + 2.0, 8.0, 12.0, LEATHER_NLIGHT, seed=seed, thick=1.0)
+    m += _belt(LEATHER_NDARK, IRON_N, HIP_Z + 3.4, 2.6)
+    shoe = [(9.0 + 3.0 * math.cos(math.radians(a)), 8.6, HIP_Z - 2.0 + 3.4 * math.sin(math.radians(a))) for a in range(-200, 30, 30)]
+    m += tube(shoe, [0.9] * len(shoe), 3, IRON_N)
+    m += sphere((-9.0, 7.0, HIP_Z - 0.5), (2.6, 2.0, 3.0), 6, 4, LEATHER_NDARK)
+    return m
+
+
+def farrier_gloves():
+    m = _sleeves(LINEN_DARK, LEATHER_NDARK, None, LEATHER_NDARK, 1.2, bare_upper=True)
+    m += column([(-8.0, 5.6, 5.4), (-14.0, 6.6, 6.4)], 7, LEATHER_N)
+    return m
+
+
+
 SETS = {
     "guide": {"helm": ("npc_guide_hat", guide_hat), "chest": ("npc_guide_coat", guide_coat),
               "gloves": ("npc_guide_gloves", guide_gloves), "pants": ("npc_guide_boots", guide_boots)},
@@ -927,8 +1038,15 @@ SETS = {
                 "pants": ("npc_steward_shoes", steward_shoes)},
     "gambler": {"helm": ("npc_gambler_tophat", gambler_tophat), "chest": ("npc_gambler_waistcoat", gambler_waistcoat),
                 "gloves": ("npc_gambler_gloves", gambler_gloves), "pants": ("npc_gambler_hose", gambler_hose)},
+    "farmer": {"helm": ("npc_farmer_hat", farmer_hat), "chest": ("npc_farmer_smock", farmer_smock),
+               "gloves": ("npc_farmer_sleeves", farmer_sleeves)},
+    "healer": {"helm": ("npc_healer_coif", healer_coif), "chest": ("npc_healer_robe", healer_robe),
+               "gloves": ("npc_healer_gloves", healer_gloves)},
+    "farrier": {"helm": ("npc_farrier_cap", farrier_cap), "chest": ("npc_farrier_vest", farrier_vest),
+                "gloves": ("npc_farrier_gloves", farrier_gloves)},
 }
 
 # Helms that cover the hair (the others sit on top of it).
 HIDE_HAIR = ["npc_smith_bandana", "npc_keeper_cap", "npc_timekeeper_hood", "npc_warden_helm", "npc_herald_cap",
-             "npc_peddler_scarf", "npc_marshal_tricorn", "npc_acolyte_hood", "npc_digger_cap", "npc_cook_toque"]
+             "npc_peddler_scarf", "npc_marshal_tricorn", "npc_acolyte_hood", "npc_digger_cap", "npc_cook_toque",
+             "npc_healer_coif", "npc_farrier_cap"]

@@ -41,4 +41,5 @@ hair_color = Color(0.173, 0.137, 0.149, 1)
 clothes_color = Color(0.353, 0.227, 0.133, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 1
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "Stand behind my scales or fall before them."

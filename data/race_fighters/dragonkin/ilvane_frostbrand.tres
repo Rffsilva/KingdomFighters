@@ -41,4 +41,5 @@ hair_color = Color(0.624, 0.847, 0.933, 1)
 clothes_color = Color(0.753, 0.847, 0.910, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 2
+armor_dye_color = Color(0.561, 0.816, 0.910, 1)
 intro = "Winter has teeth. Come see them."
