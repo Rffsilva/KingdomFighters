@@ -420,6 +420,27 @@
 		"act": "light",
 		"width": 92
 	},
+	"steward": {
+		"look": {
+			"sex": 0,
+			"face": 7,
+			"hair": 1,
+			"hair_color": 0,
+			"facial_hair": 4,
+			"skin": 1,
+			"markings": 0
+		},
+		"armor": {
+			"chest": "res://data/npc_gear/npc_steward_coat.tres",
+			"gloves": "res://data/npc_gear/npc_steward_gloves.tres",
+			"pants": "res://data/npc_gear/npc_steward_shoes.tres"
+		},
+		"weapon": "res://data/npc_gear/tools/steward_ledger.tres",
+		"size": 106,
+		"act": "",
+		"width": 82,
+		"lean": 28
+	},
 	"marshal": {
 		"look": {
 			"sex": 0,

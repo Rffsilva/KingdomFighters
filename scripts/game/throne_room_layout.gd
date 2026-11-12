@@ -1,0 +1,59 @@
+class_name ThroneRoomLayout
+extends Resource
+## The throne room's floor plan (The castle, step 1): one hall, the door at the south end, the dais and throne at the
+## far end, the castle table in the middle, the roll of fighters on a lectern by the east wall, the Steward beside the
+## throne. All in pixels, the sim's ground. data/kingdom/throne_room.tres.
+
+const OPEN_LEVEL := 10
+const ENABLED_FOR_ALL := true
+## Tests turn the room on without anything else.
+static var force_on := false
+## Walking is faster here than in a fight, like the courtyard (percent).
+@export var walk_speed_increase_percent := 25
+
+
+## Whether the room is shown to players (the one place that says so).
+static func available() -> bool:
+	return ENABLED_FOR_ALL or force_on or DevTools.enabled()
+
+
+## The room, centred on 0.
+@export var bounds := Rect2i(-420, -330, 840, 640)
+@export var spawn := Vector2i(0, 230)
+## The door back to the courtyard.
+@export var door := Rect2i(-50, 270, 100, 30)
+## The dais with the throne, and where the Steward stands.
+@export var throne := Rect2i(-80, -280, 160, 60)
+@export var steward := Rect2i(110, -280, 50, 22)
+@export var table := Rect2i(-100, -60, 200, 100)
+@export var roll := Rect2i(300, -40, 70, 40)
+## How far from a station the character may stand to use it.
+@export var reach := 70
+## Solid pieces the character walks round (the table and the lectern's stand).
+@export var solid: Array[Rect2i] = [Rect2i(-100, -60, 200, 100), Rect2i(300, -40, 70, 40)]
+@export var dais_rise := 14
+
+
+func half_width() -> int:
+	return maxi(-bounds.position.x, bounds.end.x)
+
+
+func half_height() -> int:
+	return maxi(-bounds.position.y, bounds.end.y)
+
+
+## The stations: {id, name, area}. The door is one: Use leaves.
+func spots() -> Array[Dictionary]:
+	return [
+		{"id": &"throne", "name": "Throne", "area": throne.grow(reach / 2)},
+		{"id": &"table", "name": "Castle table", "area": table.grow(reach)},
+		{"id": &"roll", "name": "Roll of fighters", "area": roll.grow(reach)},
+		{"id": &"door", "name": "Door", "area": door.grow(reach / 2)},
+	]
+
+
+func spot_at(p: Vector2i) -> Dictionary:
+	for s in spots():
+		if (s.area as Rect2i).has_point(p):
+			return s
+	return {}

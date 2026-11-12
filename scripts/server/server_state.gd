@@ -20,6 +20,7 @@ signal account_disabled(account_id: int)
 const BANK_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
+const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 
 var rules: ServerRules
 var accounts: AccountBook
@@ -127,7 +128,8 @@ func _save_realm(code: String) -> void:
 
 
 func _realm_view(code: String, account_id: int) -> Dictionary:
-	return {"ok": true, "realm": realm(code).to_dict(), "member": str(account_id)}
+	return {"ok": true, "realm": realm(code).to_dict(), "member": str(account_id), "admin": kingdoms.is_admin(code, account_id),
+		"name": str(kingdoms.kingdoms.get(code, {}).get("name", ""))}
 
 
 ## A member's request on the Kingdom's own things: "realm_get" reads them; "realm_give" moves `amount` gold from
@@ -135,6 +137,10 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## "realm_claim" takes jewel `kind` for the Kingdom level whose reward waits for this member. Answers the Kingdom's
 ## things, or an error: forbidden (not a member), invalid, no_gold, no_reward. The army (docs/design/battles.md):
 ## "realm_hire" hires `count` soldiers of `kind` with the treasury (errors unknown, full, archers, elite, gold),
+## The castle (docs/design/castle.md): "realm_build" raises `building` one level (admins only: not_admin; cannot_build
+## when the Keep, goods or gold fall short), "realm_swear" / "realm_unswear" put a character `code` on the member's roll
+## (errors level, limit, already, invalid), "realm_cart" brings a chest's goods home ({food, timber, stone}, clamped;
+## answers "stored"); "realm_get" settles the goods up to the server's clock first.
 ## "realm_siege" says the member begins a siege at `threat` (locked above the open one), "realm_battle" reports it
 ## ended: `won` and the soldiers `lost` by kind; the pay is the config's, for the threat the siege began at, a win
 ## not sooner than BattleConfig.min_real_seconds (too_fast), and only after a "realm_siege" (no_siege). The answer
@@ -170,9 +176,35 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 				vault.chest["jewels"] = jewels)
 		"realm_hire":
 			var problem := state.hire(str(account.name), StringName(str(op.get("kind", ""))), int(op.get("count", 0)),
-					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG)
+					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG, CASTLE_CONFIG)
 			if problem != "":
 				return fail(problem)
+		"realm_build":
+			if not kingdoms.is_admin(code, id):
+				return fail("not_admin")
+			var why := state.build(str(account.name), StringName(str(op.get("building", ""))), int(kingdoms.clock.call()),
+					KINGDOM_CONFIG, CASTLE_CONFIG)
+			if why != "":
+				return fail("cannot_build")
+		"realm_swear":
+			var sheet := CharacterSheet.from_code(str(op.get("code", "")), AccountVault.rules())
+			if sheet == null:
+				return fail("invalid")
+			var oath := state.swear(str(id), str(op.code), sheet.level, CASTLE_CONFIG)
+			if oath != "":
+				return fail(oath)
+		"realm_unswear":
+			if not state.unswear(str(id), str(op.get("code", ""))):
+				return fail("invalid")
+		"realm_cart":
+			var cart: Variant = op.get("cart", {})
+			if not cart is Dictionary or cart.is_empty():
+				return fail("invalid")
+			var stored := state.add_goods(str(account.name), CASTLE_CONFIG.clamp_cart(cart), int(kingdoms.clock.call()), CASTLE_CONFIG)
+			_save_realm(code)
+			var carted := _realm_view(code, id)
+			carted["stored"] = stored
+			return carted
 		"realm_siege":
 			var threat := int(op.get("threat", 0))
 			if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
@@ -193,8 +225,9 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			var view := _realm_view(code, id)
 			view["paid"] = paid
 			return view
-	if name != "realm_get":
-		_save_realm(code)
+	if name == "realm_get":
+		state.settle(int(kingdoms.clock.call()), CASTLE_CONFIG)
+	_save_realm(code)
 	return _realm_view(code, id)
 
 
@@ -607,7 +640,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle":
+		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle", "realm_build", "realm_swear", "realm_unswear", "realm_cart":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

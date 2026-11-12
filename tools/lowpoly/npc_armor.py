@@ -30,6 +30,10 @@ before the name does. Until now the NPCs wore borrowed player and soldier sets.
   healer_*     an outpost's healer: a white coif, a sage robe under a white apron, bandage rolls, herbs and a satchel
   farrier_*    an outpost's farrier: a leather cap, a split leather apron over a linen shirt, a horseshoe at the belt
 
+  steward_*    the Steward (the castle, 2026-11-12): a lean man in a long slate coat buttoned high to a standing
+               collar, a plain iron chain of office, a long chatelaine of iron keys at the right hip, an inkhorn and
+               a quill case at the left, a cord belt; grey breeches and soft shoes. He carries the ledger.
+
 armor.py merges SETS and HIDE_HAIR from here. The data (`data/npc_gear/`) is written by tools/gen_npc_gear.py.
 """
 import math
@@ -849,6 +853,50 @@ def campaign_boots(frame):
     return _legs(frame, IRON_NDARK, LEATHER_N, LEATHER_NDARK, SOOT, IRON_NDARK, (9.2, 12.4, 7.6), bulk=0.6)
 
 
+# ------------------------------------------------------------------ the Steward (the castle, 2026-11-12)
+# Lean and sober: a long slate coat buttoned high, an iron chain of office, a chatelaine of iron keys swinging at the
+# right hip and an inkhorn at the left. No gold: the throne room's gold is the family's, not his.
+SLATE = "#3e4656"
+SLATE_DARK = "#272d3a"
+SLATE_LIGHT = "#5a6476"
+
+
+def steward_coat():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.0, SHOULDER_Z - 1.0, 1.4, SLATE)
+    m += skirt(HIP_Z + 3.0, 7.0, (9.4, 6.6), (11.2, 8.4), SLATE_DARK, n=10, points=0, seed=51)
+    # A standing collar and a row of small iron buttons up the front.
+    m += torso_band(SHOULDER_Z - 1.6, SHOULDER_Z + 2.4, 2.0, SLATE_DARK)
+    for k in range(7):
+        m += sphere(front(HIP_Z + 6.0 + k * 3.2, 2.2), (0.7, 0.5, 0.7), 4, 2, IRON_N)
+    # The chain of office: plain iron links over the shoulders, a small square seal on the chest.
+    pts = [front(SHOULDER_Z - 1.0, 2.6, -9.0), front(43.0, 3.0, -4.5), front(40.5, 3.2, 0.0),
+           front(43.0, 3.0, 4.5), front(SHOULDER_Z - 1.0, 2.6, 9.0)]
+    m += tube(pts, [0.8] * 5, 4, IRON_N)
+    m += box(front(39.0, 3.6), (3.2, 1.0, 3.2), IRON_NDARK)
+    m += _belt(LEATHER_NDARK, IRON_N, HIP_Z + 3.4, 2.2)
+    # The chatelaine: a long chain from the belt to the knee, a heavy ring and five keys.
+    top = (-10.0, 4.2, HIP_Z + 2.0)
+    ring_c = (-11.0, 5.0, HIP_Z - 10.0)
+    m += tube([top, (-10.6, 4.8, HIP_Z - 4.0), (ring_c[0], ring_c[1], ring_c[2] + 3.4)], [0.5] * 3, 3, IRON_N)
+    m += tube([(ring_c[0] + 3.4 * math.cos(math.radians(a)), ring_c[1], ring_c[2] + 3.4 * math.sin(math.radians(a)))
+               for a in range(0, 361, 45)], [0.7] * 9, 3, IRON_NDARK)
+    for k, dx in enumerate((-3.0, -1.5, 0.0, 1.5, 3.0)):
+        m += _key(ring_c[0] + dx, ring_c[1] + 0.5, ring_c[2] - 2.4, IRON_N if k % 2 else IRON_NDARK, 1.1)
+    # An inkhorn and a quill case at the left hip.
+    m += cone((10.0, 4.6, HIP_Z + 1.0), (12.0, 5.0, HIP_Z - 6.0), 1.8, 6, BONE_NDARK)
+    m += tube([(13.0, 3.8, HIP_Z + 2.0), (13.6, 4.2, HIP_Z - 7.0)], [1.0, 1.0], 5, LEATHER_N)
+    return m
+
+
+def steward_gloves():
+    return _sleeves(SLATE, SLATE_DARK, SLATE_LIGHT, LINEN_DARK, 0.75)
+
+
+def steward_shoes(frame):
+    return _legs(frame, SLATE_DARK, "#5c5a60", LEATHER_NDARK, LEATHER_NDARK, SLATE_DARK, (8.0, 11.0, 5.4))
+
+
 # ------------------------------------------------------------------ the Kingdom's folk at the outposts (2026-11-12)
 # The people who came out with the Quartermaster to hold each land's outpost (to-do sweep, "Civilians"): a farrier
 # (they wear the courtyard folk's legs, art budget 2026-11-12) who shoes the carts' horses and mends gear, a healer who tends the wounded on a cot, a farmer who feeds the camp.
@@ -986,6 +1034,8 @@ SETS = {
                "gloves": ("npc_teller_sleeves", teller_sleeves), "pants": ("npc_teller_trousers", teller_trousers)},
     "campaign": {"chest": ("npc_campaign_coat", campaign_coat),
                  "gloves": ("npc_campaign_gauntlets", campaign_gauntlets), "pants": ("npc_campaign_boots", campaign_boots)},
+    "steward": {"chest": ("npc_steward_coat", steward_coat), "gloves": ("npc_steward_gloves", steward_gloves),
+                "pants": ("npc_steward_shoes", steward_shoes)},
     "gambler": {"helm": ("npc_gambler_tophat", gambler_tophat), "chest": ("npc_gambler_waistcoat", gambler_waistcoat),
                 "gloves": ("npc_gambler_gloves", gambler_gloves), "pants": ("npc_gambler_hose", gambler_hose)},
     "farmer": {"helm": ("npc_farmer_hat", farmer_hat), "chest": ("npc_farmer_smock", farmer_smock),

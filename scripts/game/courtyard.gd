@@ -309,6 +309,7 @@ func _ready() -> void:
 	arrive_at = &""
 	_loot_queue = RunLoot.take()
 	_pay_kingdom_dues()
+	_pay_goods_cart()
 	_wear_bare_slots()
 	start(at)
 	check_quests()
@@ -388,6 +389,8 @@ static func start_point(at := &"") -> Vector2i:
 			return LAYOUT.spawn_gambler
 		&"marshal":
 			return LAYOUT.spawn_marshal
+		&"throne":
+			return LAYOUT.spawn_throne
 		&"book":
 			return LAYOUT.spawn_book
 		&"open_world":
@@ -653,6 +656,8 @@ func use_spot(id: StringName) -> void:
 			touch.release_all()
 			touch.visible = false
 			_open_marshal()
+		&"throne":
+			_enter_throne_room()
 		&"helper":
 			tour_active = false
 			get_tree().paused = true
@@ -976,6 +981,20 @@ func _open_marshal() -> void:
 	marshal.open(character)
 
 
+## The throne room behind the door on the keep's steps (The castle, step 1). In an Online Kingdom its stations use the
+## server's Kingdom (ThroneRoom.remote_kingdom is read from the Bank's code).
+func _enter_throne_room() -> void:
+	if StopReveal.hint(&"throne", character) != "":
+		return
+	# Loaded here, not named: the room's menus lead back to this script.
+	var room = load("res://scripts/game/throne_room.gd")
+	room.roster_path = roster_path
+	room.account_path = account_path
+	room.kingdom = _bank_kingdom()
+	arrive_at = &"throne"
+	get_tree().change_scene_to_file("res://scenes/throne_room.tscn")
+
+
 ## Back from the Marshal without a siege.
 func _on_marshal_closed() -> void:
 	get_tree().paused = false
@@ -996,6 +1015,7 @@ func _on_marshal_defend(threat: int) -> void:
 	BattleSetup.threat = threat
 	BattleSetup.kingdom = marshal.remote_kingdom
 	BattleSetup.army = marshal.realm().army.duplicate() if marshal.remote_kingdom != "" else {}
+	BattleSetup.castle_state = marshal.realm() if marshal.remote_kingdom != "" else null
 	arrive_at = &"marshal"
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
@@ -1086,6 +1106,23 @@ func _pay_kingdom_dues() -> void:
 		if line != "":
 			_say(line)
 			message_ticks = MESSAGE_TICKS * 2)
+
+
+## On arrival: the goods the runs' chests carried (RunLoot's entries) go to the Kingdom's stores, on the device or, in
+## an Online Kingdom, to the server (`realm_cart`). What does not fit the Storehouse is lost, never held back.
+func _pay_goods_cart() -> void:
+	var cart := KingdomDues.cart_of(_loot_queue)
+	if cart.is_empty():
+		return
+	var code := _bank_kingdom()
+	if code == "":
+		var account := AccountStore.load_saved(account_path)
+		KingdomDues.pay_cart_local(account, cart, int(Time.get_unix_time_from_system()))
+		AccountStore.save(account, account_path)
+		return
+	var sync := VaultSync.service()
+	if sync != null:
+		KingdomDues.pay_cart_remote(cart, code, sync.request, func(_stored): pass)
 
 
 ## The Kingdom's level for the chip beside the XP bar: the device's, or the one the server last told us.
@@ -1526,6 +1563,8 @@ func _spot_text(id: StringName) -> String:
 			return "Try your luck with the Gambler"
 		&"marshal":
 			return "Speak to the Marshal"
+		&"throne":
+			return "Enter the throne room"
 		&"open_world":
 			return "The Open World gate: coming soon" if not LAYOUT.open_world_open else "Take the road out"
 		&"duel0", &"duel1", &"pit0", &"pit1":

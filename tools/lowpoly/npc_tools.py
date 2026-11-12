@@ -14,6 +14,7 @@ tools/gen_npc_gear.py). weapons.py merges WEAPONS from here.
   marshal_rapier    the Pit Marshal: a slim rapier with a gold basket hilt
   herald_horn       the Herald: a long brass horn with a banner
   peddler_lantern   the Quartermaster: a hooked pole with a lantern and a cup
+  steward_ledger    the Steward: a thick ledger bound in dark leather with iron corners and a strap, held by its spine
   gambler_cup       the Gambler: a leather dice cup with brass bands, two dice jumping out of it
   farmer_pitchfork  an outpost's farmer: a three-tined pitchfork with a wisp of straw
   healer_censer     an outpost's healer: a little brass censer of smoking herbs on a chain
@@ -189,6 +190,18 @@ def campaign_baton():
     return m
 
 
+def steward_ledger():
+    # Held like a wand by its spine: the book hangs from the hand, its cover to the camera.
+    m = shaft(1, -6, 1.6, LEATHER, r1=1.8)
+    m += box((0, 0, -20), (14.0, 3.6, 22.0), "#3a2420")
+    m += box((0, 0.4, -20), (13.0, 3.4, 20.6), BONE_T)
+    m += box((0, 1.9, -20), (14.4, 0.6, 22.4), "#3a2420")
+    for x in (-6.4, 6.4):
+        for z in (-9.6, -30.4):
+            m += box((x, 2.0, z), (1.8, 1.2, 1.8), STEEL_DARK)
+    m += box((0, 2.3, -20), (1.6, 0.8, 22.8), LEATHER)
+
+
 def farmer_pitchfork():
     L = 104
     m = shaft(1, -L + 16, 2.2, WOOD_LIGHT, r1=2.4)
@@ -235,6 +248,9 @@ WEAPONS = {
     "herald_horn": (herald_horn, (50, 62), False),
     "peddler_lantern": (peddler_lantern, (30, 74), False),
     "gambler_cup": (gambler_cup, (26, 50), False),
+    "steward_ledger": (steward_ledger, (30, 50), False),
+
+
     "farmer_pitchfork": (farmer_pitchfork, (30, 116), False),
     "healer_censer": (healer_censer, (26, 58), False),
     "farrier_hammer": (farrier_hammer, (28, 56), False),

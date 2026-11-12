@@ -30,6 +30,7 @@ func _initialize() -> void:
 	_test_allies_fight_enemies_only()
 	_test_orders()
 	_test_gate()
+	_test_castle()
 	_test_fallen_leader()
 	_test_losses_and_survivors()
 	_test_rollback()
@@ -73,7 +74,7 @@ func _army(grunts: int, archers := 0, champions := 0, elites := 0) -> Dictionary
 	return {"grunt": grunts, "archer": archers, "champion": champions, "elite": elites}
 
 
-func _make(config: BattleConfig, army: Dictionary, threat := 1, race := &"goblin", seed_value := 5, leaders := 1, level := 6) -> Dictionary:
+func _make(config: BattleConfig, army: Dictionary, threat := 1, race := &"goblin", seed_value := 5, leaders := 1, level := 6, castle := {}) -> Dictionary:
 	var run_config: SurvivorConfig = load("res://data/survivors/survivor_config.tres")
 	var sim_cfg := BattleRunner.sim_config(load("res://data/sim_config.tres"), config)
 	sim_cfg.free_attack_stamina = true
@@ -82,7 +83,7 @@ func _make(config: BattleConfig, army: Dictionary, threat := 1, race := &"goblin
 	for k in leaders:
 		var cards := SurvivorCards.new(SurvivorCards.sample_character(&"barbarian", level), run_config, seed_value + k)
 		slots.append(sim.add_fighter(cards.stats(), Vector2i.ZERO, 0))
-	var run := BattleRunner.new(config, sim, seed_value, threat, army, slots, race)
+	var run := BattleRunner.new(config, sim, seed_value, threat, army, slots, race, castle)
 	var inputs: Array[SimInput] = []
 	for k in leaders:
 		var i := SimInput.new()
@@ -547,3 +548,36 @@ func _test_bot_siege() -> void:
 			warlord_tick = e.tick
 	_check(warlord_tick > last_wave, "the warlord is scheduled after every wave")
 	_check(run.result().won and run.result().gate_left > 0, "the result is a win with the gate standing")
+
+
+# --- The castle in a siege (C8) ---
+
+func _sworn_stats(level: int, seed_value: int) -> FighterStats:
+	var cards := SurvivorCards.new(SurvivorCards.sample_character(&"cleric", level), load("res://data/survivors/survivor_config.tres"), seed_value)
+	var stats := cards.stats()
+	stats.ai = preload("res://data/ai/versus.tres")
+	return stats
+
+
+func _test_castle() -> void:
+	var plain := _make(B, _army(4))
+	var gate_plain: int = plain.run.gate_max
+	var built := _make(B, _army(4), 1, &"goblin", 5, 1, 6, {"gate_percent": 140, "level_bonus": 2, "wall_archers": 9,
+		"sworn": [_sworn_stats(12, 1), _sworn_stats(15, 2), _sworn_stats(20, 3)]})
+	var run: BattleRunner = built.run
+	_check(run.gate_max == gate_plain * 140 / 100, "Walls and gate raise the gate's strength")
+	var ally_slot: int = run.allies.keys()[0]
+	_check(built.sim.fighters[ally_slot].stats.level == plain.sim.fighters[plain.run.allies.keys()[0]].stats.level + 2, "the Barracks raise the soldiers' level")
+	_check(run.enemy_level == plain.run.enemy_level, "...and not the attackers'")
+	_check(run.wall.size() == B.max_wall_archers, "wall archers are capped")
+	_check(run.sworn.size() == 2 and run.sworn.values().has(0) and not run.sworn.values().has(run.player_lane[0]), "two sworn fighters lead the side lanes")
+	for slot in run.wall:
+		_check(not run.allies.has(slot) and built.sim.fighters[slot].stats.team == BattleRunner.PLAYER_TEAM, "a wall archer is an ally outside the army")
+	for slot in run.sworn:
+		_check(built.sim.fighters[slot].stats.ai != null, "a sworn fighter is run by the AI")
+	_tick(built, 600)
+	_check(not run.result().lost.has("archer") or int(run.result().lost.archer) <= 0, "wall archers and sworn fighters are never counted as lost soldiers")
+	var again := _make(B, _army(4), 1, &"goblin", 5, 1, 6, {"gate_percent": 140, "level_bonus": 2, "wall_archers": 9,
+		"sworn": [_sworn_stats(12, 1), _sworn_stats(15, 2), _sworn_stats(20, 3)]})
+	_tick(again, 600)
+	_check(run.checksum() == again.run.checksum() and _health_sum(built.sim, range(built.sim.fighters.size())) == _health_sum(again.sim, range(again.sim.fighters.size())), "a siege with a castle is deterministic")

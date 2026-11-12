@@ -135,6 +135,8 @@ const LOOKS := {
 	&"timeline": [210, 2, 3, 2, 1, 2],
 	&"gambler": [140, 2, 1, 2, 3, 2, 2],
 	&"marshal": [170, 2, 1, 2, 0, 2, 3, 2, 4],
+	## The Steward reads his ledger toward the castle table and looks up now and then.
+	&"steward": [230, 1, 2, 1, 0, 1],
 	&"gatekeeper": [110, 2, 1, 2, 3, 2, 0, 2, 4],
 	&"arena": [140, 2, 3, 2, 1, 7],
 	&"duel_pit": [160, 2, 1, 2, 3, 0, 4],
