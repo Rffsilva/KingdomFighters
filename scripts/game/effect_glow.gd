@@ -23,6 +23,11 @@ const IMPACT_REACH := 46.0
 const IMPACT_AIR := 0.45
 const IMPACT_WHITE_TICKS := 10
 const IMPACT_WHITE_BIG := 0.45
+## The white heart holds at full for its first ticks, and its reach (of IMPACT_REACH): a Combo hit or an
+## ender has no inked core of its own, so its heart is the bigger one.
+const IMPACT_WHITE_HOLD := 3
+const IMPACT_WHITE_REACH := 0.35
+const IMPACT_WHITE_SMALL := 0.6
 const BURST_POOL := 0.6
 const SPARK_GLOW := 0.35
 const AREA_POOL := 0.4
@@ -131,9 +136,11 @@ func _draw() -> void:
 		# darker glow and the white heart lasts only IMPACT_WHITE_TICKS; a bright blob would wash it out.
 		_blob(center, IMPACT_REACH * size * (0.6 + 0.6 * t), colors[0], IMPACT_FLASH * IMPACT_AIR * fade)
 		if im.age < IMPACT_WHITE_TICKS:
-			var heart := 1.0 - float(im.age) / IMPACT_WHITE_TICKS
-			var share := 1.0 if ArenaView.impact_rung(im) <= ImpactWeight.RUNG_ENDER else IMPACT_WHITE_BIG
-			_blob(center, IMPACT_REACH * 0.35 * size, Color.WHITE, IMPACT_FLASH * share * heart)
+			var heart := clampf(1.0 - float(im.age - IMPACT_WHITE_HOLD) / (IMPACT_WHITE_TICKS - IMPACT_WHITE_HOLD), 0.0, 1.0)
+			var small: bool = ArenaView.impact_rung(im) <= ImpactWeight.RUNG_ENDER
+			var share := 1.0 if small else IMPACT_WHITE_BIG
+			var reach := IMPACT_WHITE_SMALL if small else IMPACT_WHITE_REACH
+			_blob(center, IMPACT_REACH * reach * size, Color.WHITE, IMPACT_FLASH * share * heart)
 		_blob(ground, IMPACT_REACH * 1.4 * size, colors[0], IMPACT_FLASH * 0.4 * fade, true)
 	for sp in v._sparks:
 		var t := float(sp.age) / ArenaView.SPARK_LIFE
