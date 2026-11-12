@@ -13,9 +13,9 @@ const RING := 70.0
 const RING_WIDE := 0.6
 ## Words thrown: the most at once, their size, flight ticks, their orbit's radius and height.
 const WORDS := 8
-const WORD := 18.0
+const WORD := 28.0
 const WORD_FLY := 5
-const ORBIT := 46.0
+const ORBIT := 58.0
 const ORBIT_HEIGHT := 40.0
 ## Amen: the cross's arm length on the floor and standing, the standing cross's life.
 const CROSS := 90.0
@@ -54,7 +54,7 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 		wash(c, r, Color(colors[0], 0.16 * al))
 		floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 4.0)
 		for k in 10:
-			floor_glyph(ground(c, Vector2.from_angle(TAU * k / 10.0 - tick() * 0.04) * r * 0.82), 13.0, k, colors[1], al)
+			floor_glyph(ground(c, Vector2.from_angle(TAU * k / 10.0 - tick() * 0.04) * r * 0.82), 20.0, k, colors[1], al)
 	else:
 		_floor_cross(run, c, al, clampf(float(int(run.at) + 1) / 4.0, 0.0, 1.0))
 
