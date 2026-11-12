@@ -17,6 +17,10 @@ const STAGES := {
 	&"wild_grove": preload("res://scripts/game/stages/wild_grove_stage.gd"),
 	&"wild_thorn": preload("res://scripts/game/stages/wild_thorn_stage.gd"),
 	&"wild_beast": preload("res://scripts/game/stages/wild_beast_stage.gd"),
+	&"wild_slam": preload("res://scripts/game/stages/wild_slam_stage.gd"),
+	&"wild_ring": preload("res://scripts/game/stages/wild_ring_stage.gd"),
+	&"wild_breath": preload("res://scripts/game/stages/wild_breath_stage.gd"),
+	&"wild_lane": preload("res://scripts/game/stages/wild_lane_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -47,6 +51,13 @@ const SKILLS := {
 	&"strangling_briars": &"wild_thorn",
 	&"bear_form": &"wild_beast", &"grizzly_rampage": &"wild_beast", &"grizzly_rampage_maul": &"wild_beast",
 	&"primal_hunt": &"wild_beast", &"spirit_stampede": &"wild_beast", &"primal_ascension": &"wild_beast",
+	&"mire_pound_skill": &"wild_slam", &"hellfire_slam_skill": &"wild_slam", &"breaching_slam_skill": &"wild_slam",
+	&"frost_pound_skill": &"wild_slam", &"ground_pound_skill": &"wild_slam", &"grave_slam_skill": &"wild_slam",
+	&"molten_slam_skill": &"wild_slam", &"chain_blast_skill": &"wild_slam",
+	&"cinder_ring_skill": &"wild_ring", &"whirling_axes_skill": &"wild_ring", &"tail_sweep_skill": &"wild_ring",
+	&"curse_circle_skill": &"wild_ring", &"grave_circle_skill": &"wild_ring",
+	&"fire_breath_skill": &"wild_breath", &"frost_breath_skill": &"wild_breath",
+	&"dread_rend_skill": &"wild_lane", &"bomb_line_skill": &"wild_lane",
 }
 
 ## The head of a chain -> its variant, read by the wild stages (wild_parts.gd `variant`): `mode` picks the
@@ -93,4 +104,21 @@ const VARIANTS := {
 	&"primal_hunt": {"mode": &"wolf"},
 	&"spirit_stampede": {"mode": &"herd"},
 	&"primal_ascension": {"mode": &"antlers"},
+	&"mire_pound_skill": {"mode": &"mud", "weapon": &"fists"},
+	&"hellfire_slam_skill": {"mode": &"hellfire", "weapon": &"axe"},
+	&"breaching_slam_skill": {"mode": &"gate", "weapon": &"hammer"},
+	&"frost_pound_skill": {"mode": &"frost", "weapon": &"fists"},
+	&"ground_pound_skill": {"mode": &"stone", "weapon": &"fists"},
+	&"grave_slam_skill": {"mode": &"bone", "weapon": &"halberd"},
+	&"molten_slam_skill": {"mode": &"magma", "weapon": &"hammer"},
+	&"chain_blast_skill": {"mode": &"keg", "weapon": &"keg"},
+	&"cinder_ring_skill": {"mode": &"cinders"},
+	&"whirling_axes_skill": {"mode": &"axes"},
+	&"tail_sweep_skill": {"mode": &"tail"},
+	&"curse_circle_skill": {"mode": &"hex"},
+	&"grave_circle_skill": {"mode": &"hands"},
+	&"fire_breath_skill": {"mode": &"fire"},
+	&"frost_breath_skill": {"mode": &"frost"},
+	&"dread_rend_skill": {"mode": &"blade"},
+	&"bomb_line_skill": {"mode": &"bombs"},
 }
