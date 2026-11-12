@@ -245,8 +245,13 @@ def main():
               "source of each file by the postfix of its name (`_s02` Kenney, Impact Sounds; `_s03` Kenney, RPG Audio;",
               "`_s04` Kenney, Sci-fi Sounds; `_s06` lentikula, Basic Spell Impacts; `_s07` lentikula, Druid Spell Impacts;",
               "`_s01` CoMiGo, Bleeps and Bloops), every one CC0 1.0."]
-    with open(os.path.join(OUT, "SOURCES.md"), "w") as f:
-        f.write("\n".join(lines) + "\n")
+    # The menu sounds' clips (tools/audio/sfx_menu.py --cut) keep their own section at the end.
+    src = os.path.join(OUT, "SOURCES.md")
+    mark = "<!-- menu sounds: written by tools/audio/sfx_menu.py --cut -->"
+    menu = open(src).read() if os.path.exists(src) else ""
+    menu = "\n" + menu[menu.index(mark):] if mark in menu else ""
+    with open(src, "w") as f:
+        f.write("\n".join(lines) + "\n" + menu)
     print("%d clips, %.0f KB" % (len(CLIPS), total / 1024.0))
 
 

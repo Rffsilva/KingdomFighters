@@ -204,15 +204,22 @@ func _on_feedback(text: String) -> void:
 	if text.strip_edges() == "":
 		return
 	var l := tutorial.lesson()
-	var line := "[%s] %s, lesson %d \"%s\", step %d: %s" % [Time.get_datetime_string_from_system(),
-			TutorialCourse.LEVEL_NAMES[l.level], Tutorial.COURSE.indices_of(l.level).find(tutorial.lesson_index) + 1,
-			l.title, tutorial.step_index + 1, text.strip_edges()]
+	var where := "%s, lesson %d \"%s\", step %d" % [TutorialCourse.LEVEL_NAMES[l.level],
+			Tutorial.COURSE.indices_of(l.level).find(tutorial.lesson_index) + 1, l.title, tutorial.step_index + 1]
+	var line := "[%s] %s: %s" % [Time.get_datetime_string_from_system(), where, text.strip_edges()]
 	var file := FileAccess.open(FEEDBACK_FILE, FileAccess.READ_WRITE if FileAccess.file_exists(FEEDBACK_FILE) else FileAccess.WRITE)
 	if file:
 		file.seek_end()
 		file.store_line(line)
 	DisplayServer.clipboard_set(line)
 	_feedback.text = "Saved and copied. Thank you!"
+	# Signed in, the note also reaches the makers' inbox on the server.
+	var vault := VaultSync.service()
+	if vault != null and vault.signed_in:
+		vault.request({"op": "send_feedback", "text": text.strip_edges(),
+				"where": where}, func(a: Dictionary):
+			if a.get("ok", false) and is_instance_valid(_feedback):
+				_feedback.text = "Sent to the makers. Thank you!")
 
 
 func _button(parent: Container, text: String, on_press: Callable) -> Button:

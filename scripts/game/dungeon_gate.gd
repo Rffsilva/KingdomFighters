@@ -342,6 +342,7 @@ func open(members: Array[Dictionary], can_go := true, reason := "", joinable_run
 		_restored = true
 		_restore_last()
 	visible = true
+	SoundPlayer.window_opened()
 	_header.show_character(sheet)
 	_refresh()
 	_start.grab_focus()
@@ -403,6 +404,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

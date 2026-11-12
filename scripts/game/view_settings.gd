@@ -24,6 +24,11 @@ const TOUCH_OPACITY_MIN := 0.25
 static var touch_opacity := 1.0
 static var touch_haptics := true
 static var touch_left_handed := false
+## Desktop window (2026-11-12, Steam release): full screen or windowed, and the windowed size.
+## Unset (size 0) means "leave the window as the engine opened it". Desktop only: the web
+## page's full screen needs a user gesture, so it is never remembered there.
+static var window_fullscreen := false
+static var window_size := Vector2i.ZERO
 static var _loaded := false
 
 ## Melee attack timing overlay: the move's hitbox fills during startup, is solid
@@ -54,6 +59,8 @@ static func load_settings(path := PATH) -> void:
 		touch_opacity = clampf(float(cfg.get_value("view", "touch_opacity", 1.0)), TOUCH_OPACITY_MIN, 1.0)
 		touch_haptics = bool(cfg.get_value("view", "touch_haptics", true))
 		touch_left_handed = bool(cfg.get_value("view", "touch_left_handed", false))
+		window_fullscreen = bool(cfg.get_value("view", "window_fullscreen", false))
+		window_size = Vector2i(int(cfg.get_value("view", "window_width", 0)), int(cfg.get_value("view", "window_height", 0)))
 		if cfg.has_section_key("view", "timing_kinds"):
 			timing_overlay = int(cfg.get_value("view", "timing_kinds", 0)) & TIMING_ALL
 		elif cfg.has_section_key("view", "timing_overlay"):
@@ -65,6 +72,27 @@ static func load_settings(path := PATH) -> void:
 		if not cfg.has_section_key("view", "timing_v2") and cfg.has_section_key("view", "timing_kinds"):
 			# A save from when the default was Off: boss timing joins it once.
 			timing_overlay |= int(Timing.BOSSES)
+
+
+## Remembers whether the desktop window is full screen.
+static func set_window_fullscreen(on: bool, path := PATH) -> void:
+	_loaded = true
+	window_fullscreen = on
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	cfg.set_value("view", "window_fullscreen", on)
+	cfg.save(path)
+
+
+## Remembers the desktop window's windowed size.
+static func set_window_size(size: Vector2i, path := PATH) -> void:
+	_loaded = true
+	window_size = size
+	var cfg := ConfigFile.new()
+	cfg.load(path)
+	cfg.set_value("view", "window_width", size.x)
+	cfg.set_value("view", "window_height", size.y)
+	cfg.save(path)
 
 
 static func timing_mode() -> int:

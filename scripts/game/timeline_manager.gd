@@ -90,6 +90,7 @@ func open(character: CharacterSheet) -> void:
 	_rewound.clear()
 	_keep = {}
 	_panel.visible = true
+	SoundPlayer.window_opened()
 	_header.show_character(sheet)
 	_fill()
 	if _first:
@@ -100,6 +101,7 @@ func close() -> void:
 	if not is_open():
 		return
 	_panel.visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

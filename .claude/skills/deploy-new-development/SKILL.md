@@ -45,12 +45,18 @@ How the tag is used: `release-web.yml` checks for `local-tests/<sha>` on the pus
 - Success: tell Ricardo the server is updated, with the number of commits and a few lines of what is in it, and that anyone online was disconnected once and signs back in by themselves when they reopen the Online page.
 - Failure: say which step failed and fix it if it is in the code; a failed deploy leaves the old server running.
 
+## 4b. Steam beta build (only once the App ID is set)
+- If `python3 tools/steam/make_vdf.py --print-app-id` prints a number above 0 (Ricardo wrote the App ID and depots into `data/steam/steam_config.tres`), dispatch `release-steam.yml` for the sha `live` now points at: `actions_run_trigger` with inputs `sha`, `branch=beta`, `dry_run=false`. Never any other branch: the public branch is Ricardo's click in Steamworks. Check the run like the others and tell Ricardo the beta build is up. With the App ID at 0, say "Steam not set up yet" in one line and go on. See the `steam-release` skill.
+
 ## 5. Review the dependency map
 After `live` has moved (and the deploy is running or done), keep [docs/dependency-map.md](../../../docs/dependency-map.md) true. It lists, for every system, what else must change when it changes. Do this in a small docs PR to `main` (merge it yourself; it is not part of the release and does not move `live` again):
 - Read the commit list from step 1 (`git log --oneline <old live>..<new live>`) and the merged PR titles. For each PR that **added or removed** a system, folder of data, generator, test, save field, setting, screen, NPC or Online message, or that **created a new link** between two systems (a thing that now reads another thing), add or fix the lines in the map: its section, the quick-lookup table, the generator table (section 18) and the change-type checklists.
 - Spot-check three entries at random against the repo (the file still exists, the test still exists, the generator still writes that output) and fix any that drifted.
 - Update the "Last reviewed against" line at the top of the map with the release commit (`live` short hash) and the date.
 - If nothing in the release touched the map, still update that line and say "no map changes" in the PR. Do not skip the step.
+
+## 5b. Republish the skills list page
+If `git diff --stat origin/live..origin/main -- .claude/skills` shows any change, republish https://claude.ai/artifact/NYpJB31iYHtriiyNtQkWVU: `Artifact` `action: "read"` on the URL (a publish without it is refused; do not read the saved file further), then publish `docs/content/skills-list.html` with that `url`. Threads no longer do this themselves (token budget, 2026-11-12).
 
 ## 6. Tell Ricardo
 One short message (say if the dependency map needed changes): what went live (counts and plain-words highlights), the run's link, and anything he must do (for example "the Online pages changed, refresh the game page"). Nothing else to record unless the release exposed a problem, in which case add it to `docs/todo.md` as the `todo-on-close` skill says.

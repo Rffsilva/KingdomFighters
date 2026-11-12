@@ -603,4 +603,11 @@ def m_land_cinderspine():
     return m + poly([(-24, -18), (24, -18), (20, -14), (-20, -14)], SCALE_GREEN, 5.4, 0.15)
 
 
+def m_quit():
+    """Leave the game (desktop builds, 2026-11-12): a doorway and an arrow going out."""
+    frame = poly([(-17, -17), (-3, -17), (-3, -12), (-12, -12), (-12, 12), (-3, 12), (-3, 17), (-17, 17)], GOLD, 4.2, 0.25)
+    arrow = poly([(-2, 4), (6, 4), (6, 11), (18, 0), (6, -11), (6, -4), (-2, -4)], BONE, 4.2, 0.25)
+    return frame + arrow
+
+
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}

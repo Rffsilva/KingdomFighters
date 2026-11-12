@@ -232,6 +232,7 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	if account.tuck_spares(sheet) > 0:
 		_save()
 	visible = true
+	SoundPlayer.window_opened()
 	_title.text = "Armory"
 	_header.show_character(sheet, account.gold)
 	# Counts reached since the last run teach their Skills now.
@@ -269,6 +270,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

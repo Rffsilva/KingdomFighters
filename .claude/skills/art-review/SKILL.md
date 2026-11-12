@@ -9,7 +9,7 @@ A review looks at the whole game at once, so the same flaw found in three places
 
 ## 1. Read
 - [art-bible](../art-bible/SKILL.md), all of it: "never changes", the levers, the current look per family with its **still open** items, and the checklist (rules 7 and 8 are Ricardo's).
-- The art revamp entry in [docs/todo.md](../../../docs/todo.md) (section Art) and the newest art lines of [docs/decisions.md](../../../docs/decisions.md). Earlier passes and their pictures are in `/mnt/project-files/art-revamp/`.
+- The art revamp entry in [docs/todo.md](../../../docs/todo.md) (section Art) and the newest art lines of the decisions log (`grep -i` in `docs/decisions/*.md`). Earlier passes and their pictures are in `/mnt/project-files/art-revamp/`.
 
 ## 2. Shoot everything
 ```

@@ -22,9 +22,11 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_roster()
 	_test_looks()
+	_test_god_echoes()
 	_test_gear_ladder()
 	_test_skill_ladder()
 	_test_every_fighter_every_level()
+	_test_picked_moves()
 	_test_floor_two_ends_with_a_fighter()
 	_test_a_fight()
 	_test_rewards()
@@ -213,6 +215,33 @@ func _test_looks() -> void:
 	_check(RaceFighters.name_card(&"nobody") == "", "an unknown Fighter has no name card")
 
 
+## The gods' echoes beyond the soldiers (specs/god-echoes.md step 2, view only): every race has its civilians' token
+## and its Race Fighters' charm art, every land has a shrine in its decor with its art, a Race Fighter wears a charm
+## and a player does not.
+func _test_god_echoes() -> void:
+	var painter := CharacterPainter.new(preload("res://art/human/rig.tres"))
+	for race in RACES:
+		for kind in ["paint", "charm"]:
+			_check(ResourceLoader.exists("res://art/armor/echo_%s_%s/body_S.png" % [race, kind]),
+				"%s: echo_%s_%s art exists" % [race, race, kind])
+		_check(CharacterPainter.ECHO_CHARMS.get(race, "") == "echo_%s_charm" % race, "%s: has a charm folder" % race)
+		_check(ResourceLoader.exists("res://art/terrain/prop_shrine_%s.png" % race), "%s: shrine art exists" % race)
+		for f in RaceFighters.of_race(race):
+			_check(painter._echo_of(_build(f, 10)) == "echo_%s_charm" % race, "%s: a Race Fighter wears its god's charm" % f.id)
+	_check(painter._echo_of(PLAYER) == "", "a player wears no echo")
+	_check(painter._echo_of(BRIGAND) == "", "a plain soldier has no Fighter charm")
+	for region in WorldRun.ALL:
+		if region.decor.is_empty():
+			continue  # a god's arena has no camps
+		var shrines := 0
+		for purpose in region.decor:
+			for piece in region.decor[purpose]:
+				if String(piece[0]).begins_with("shrine_"):
+					shrines += 1
+					_check(ResourceLoader.exists("res://art/terrain/prop_%s.png" % piece[0]), "%s: %s art exists" % [region.id, piece[0]])
+		_check(shrines >= 1, "%s: has a shrine in its camp decor" % region.id)
+
+
 ## A named Fighter fights: it wears out a player's Health and takes damage, with no crash.
 func _test_a_fight() -> void:
 	var f := RaceFighters.find(&"vex_silkblade")
@@ -261,6 +290,41 @@ func _test_rewards() -> void:
 	_check(capped.gear.size() == base.gear.size() + chest.fighter_gear_rolls * chest.fighter_rolls_max, "the extra rolls are capped")
 	var again := ChestRoller.roll(chest, pool, 3, 13, 0, &"barbarian", 77, 0, false, null, 1)
 	_check(str(again.jewels) == str(more.jewels) and again.gear.size() == more.gear.size(), "the rolls are the same on every machine")
+
+
+## Each Fighter and each preset plays a picked ender and Unique of its family, the same on every build.
+func _test_picked_moves() -> void:
+	var differs := 0
+	for race in RACES:
+		for f in RaceFighters.of_race(race):
+			_check(f.ender_pick + f.unique_pick > 0, "%s has a pick" % f.id)
+			var a := _build(f, 20)
+			var b := _build(f, 20)
+			var ms := WeaponPicks.set_by_family(f.main_family)
+			_check(ms != null, "%s: the weapon has a move set" % f.id)
+			if ms == null:
+				continue
+			_check(a.weapon.heavy_attack == ms.ender(f.ender_pick) and a.weapon.unique == ms.unique(f.unique_pick),
+					"%s plays ender %d and Unique %d" % [f.id, f.ender_pick, f.unique_pick])
+			_check(a.weapon.heavy_attack == b.weapon.heavy_attack and a.weapon.unique == b.weapon.unique, "%s: same moves every build" % f.id)
+			if a.weapon.unique != ms.unique(0) or a.weapon.heavy_attack != ms.ender(0):
+				differs += 1
+	_check(differs >= 20, "most Fighters play something other than the defaults (%d)" % differs)
+	var dir := DirAccess.get_files_at("res://data/presets")
+	var presets := 0
+	for file in dir:
+		if not file.ends_with(".tres"):
+			continue
+		var p: FighterStats = load("res://data/presets/" + file)
+		presets += 1
+		_check(p.ender_pick + p.unique_pick > 0, "%s has a pick" % file)
+		var dressed := FighterStats.new()
+		(load("res://scripts/game/versus.gd") as GDScript).dress(dressed, p)
+		var pms := WeaponPicks.set_for(p.weapon)
+		_check(pms != null and dressed.weapon.heavy_attack == pms.ender(p.ender_pick) and dressed.weapon.unique == pms.unique(p.unique_pick),
+				"%s: Versus dresses the picked moves" % file)
+		_check(p.weapon.unique == pms.unique(0), "%s: the preset's own weapon stays the family's" % file)
+	_check(presets >= 20, "the presets were checked (%d)" % presets)
 
 
 func _total(a: Array) -> int:

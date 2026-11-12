@@ -360,6 +360,10 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var body_mirror := -1.0 if DIRECTIONS[posed.body_facing][1] else 1.0
 	_draw_part(canvas, "body_" + body_dir, s.chest, hip, body_mirror, squash, tint, rig.body_drop,
 		own if own != "" else folder, tilt)
+	var token := _echo_of(s)
+	if token != "":
+		_draw_layers(canvas, "%s/%s/body_%s" % [rig.armor_folder, token, body_dir],
+			_part_transform(hip, body_mirror, squash, tilt), rig.body_drop, tint)
 	var head_squash := squash * head_grow
 	var head_folder := folder
 	if race_look:
@@ -1620,6 +1624,24 @@ static func boss_build(unit: UnitData) -> Dictionary:
 static func is_mini_boss(stats: FighterStats) -> bool:
 	return (stats.unit != null and stats.unit.category == UnitData.Category.SOLDIER and stats.drop_coins > 0
 		and stats.race_fighter == &"")
+
+
+## The gods' echoes beyond the soldiers (specs/god-echoes.md step 2): a Race Fighter wears player gear, so it carries
+## a small charm of its race's god at the belt, drawn over its chest piece (art/armor/<folder>/body_<dir>,
+## tools/lowpoly/god_tokens.py). View only: read from the stats, never stored.
+const ECHO_CHARMS := {&"goblin": "echo_goblin_charm", &"skeleton": "echo_skeleton_charm", &"orc": "echo_orc_charm",
+	&"troll": "echo_troll_charm", &"demon": "echo_demon_charm", &"dragonkin": "echo_dragonkin_charm"}
+## A token every figure this painter draws wears (a camp civilian's daub: NpcFigures), or empty.
+var echo := ""
+
+
+## The token folder drawn over `stats`' chest: the painter's own, a Race Fighter's charm, or none.
+func _echo_of(stats: FighterStats) -> String:
+	if echo != "":
+		return echo
+	if stats.race_fighter != &"" and stats.race != null:
+		return ECHO_CHARMS.get(stats.race.id, "")
+	return ""
 
 
 ## The build of a fighter that is no boss but not one of the crowd either: a Race Fighter's own frame (by its id) or

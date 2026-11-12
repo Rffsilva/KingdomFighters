@@ -177,6 +177,18 @@ const DELAYED_QUEUE := 48
 ## A button doesn't blip for a focus in the frames right after it appeared
 ## (a menu opening on its first button).
 const NEW_NODE_FRAMES := 4
+## Menu sounds stay calm (2026-11-12, Proposed): a `ui_move` never follows another within this many
+## milliseconds, so a held direction or a menu that rebuilds never rattles.
+const MOVE_GAP_MSEC := 70
+## A slider's tick has its own, shorter gap.
+const SLIDER_GAP_MSEC := 50
+## No `ui_move` in the frame of a press (`ui_select`, `ui_back`, `ui_open`, `ui_close`, `ui_tab`) or this
+## many frames after it: the press wins, the focus a rebuilt menu grabs is not a step.
+const PRESS_QUIET_FRAMES := 6
+## The sounds that are a press.
+const PRESS_SOUNDS: Array[StringName] = [&"ui_select", &"ui_back", &"ui_open", &"ui_close", &"ui_tab"]
+## A `ui_back` is dropped when a window closed this many frames before it (one sound for one press).
+const CLOSE_QUIET_FRAMES := 1
 
 var bank: SoundBank
 var master_volume := DEFAULT_MASTER
@@ -197,6 +209,12 @@ var _next_player := 0
 var _last_start := {}
 ## Sound -> the take played last (pick_take never repeats it).
 var _last_take := {}
+## Rate limits of the menu sounds (`ui_allowed`).
+var _window_frame := -1000
+var _last_move_msec := -100000
+var _last_slider_msec := -100000
+var _press_frame := -100000
+var _close_frame := -100000
 var _music: AudioStreamPlayer
 var _fading: AudioStreamPlayer
 var _wanted_music := &""
@@ -285,6 +303,59 @@ static func sfx(sound: StringName, volume := 1.0, pitch := 1.0, delay_ms := 0, f
 	var p := instance()
 	if p:
 		p.play(sound, volume, pitch, delay_ms, from_ms)
+
+
+## A shop or NPC window opened (the Armory, the Blacksmith, the Gatekeeper, the Helper, ...): its sound.
+## Called by the window's `open`; small popups, confirm dialogs and pickers do not call it.
+static func window_opened() -> void:
+	var p := instance()
+	if p:
+		p.mark_window(Engine.get_process_frames())
+	sfx(&"ui_open")
+
+
+## A window closed: `ui_close`, and the `ui_back` of the same press is dropped (one sound a press).
+static func window_closed() -> void:
+	var p := instance()
+	if p:
+		p.mark_closed(Engine.get_process_frames())
+	sfx(&"ui_close")
+
+
+func mark_closed(frame: int) -> void:
+	_close_frame = frame
+	_window_frame = frame
+
+
+## A window opened or closed in this frame: the button that did it stays silent (`_select`).
+func mark_window(frame: int) -> void:
+	_window_frame = frame
+
+
+## A button's press, played at the end of its frame so that a button that opens or closes a window
+## makes the window's sound alone (one sound a press).
+func _select(frame: int) -> void:
+	if frame != _window_frame:
+		play(&"ui_select")
+
+
+## Whether a menu sound may start now (`now` in ms, `frame` the process frame), and it notes it when it does:
+## `ui_move` at most every `MOVE_GAP_MSEC` and never in or just after a press's frames, `ui_slider` at most
+## every `SLIDER_GAP_MSEC`, `ui_back` not in the frame a window closed. Any other sound is always allowed.
+func ui_allowed(sound: StringName, now: int, frame: int) -> bool:
+	if sound == &"ui_move":
+		if now - _last_move_msec < MOVE_GAP_MSEC or frame - _press_frame <= PRESS_QUIET_FRAMES:
+			return false
+		_last_move_msec = now
+	elif sound == &"ui_slider":
+		if now - _last_slider_msec < SLIDER_GAP_MSEC:
+			return false
+		_last_slider_msec = now
+	elif sound in PRESS_SOUNDS:
+		if sound == &"ui_back" and frame - _close_frame <= CLOSE_QUIET_FRAMES:
+			return false
+		_press_frame = frame
+	return true
 
 
 ## The coin sound of picking gold up. In a run of coins taken one after the
@@ -415,6 +486,8 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0, delay_ms := 0, from_ms
 		if _delayed.size() < DELAYED_QUEUE:
 			_delayed.append({"at": Time.get_ticks_msec() + delay_ms, "sound": sound, "volume": volume, "pitch": pitch,
 				"from_ms": from_ms})
+		return
+	if not ui_allowed(sound, Time.get_ticks_msec(), Engine.get_process_frames()):
 		return
 	# The Perfect parry's ring is played in the key of the music playing.
 	var cue := tuned(sound, pitch, current_music)
@@ -890,11 +963,14 @@ func _save_settings() -> void:
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
 		var born := Engine.get_process_frames()
-		node.pressed.connect(func(): sfx(&"ui_select"))
+		node.pressed.connect(func(): _select.call_deferred(Engine.get_process_frames()))
 		node.focus_entered.connect(func():
 			if Engine.get_process_frames() - born > NEW_NODE_FRAMES:
 				sfx(&"ui_move"))
 	elif node is Slider:
-		node.value_changed.connect(func(_v): sfx(&"ui_move", 0.7))
+		var born := Engine.get_process_frames()
+		node.value_changed.connect(func(_v):
+			if Engine.get_process_frames() - born > NEW_NODE_FRAMES:
+				sfx(&"ui_slider"))
 	elif node is TabBar:
 		node.tab_changed.connect(func(_i): sfx(&"ui_tab", 1.5))

@@ -159,6 +159,7 @@ func open(character_roster: CharacterRoster, at: int) -> void:
 	pending = ""
 	message = ""
 	visible = true
+	SoundPlayer.window_opened()
 	show_tab(0)
 
 
@@ -176,6 +177,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

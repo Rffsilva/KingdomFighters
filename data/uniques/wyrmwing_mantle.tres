@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"wyrmwing_mantle"
 unique_id = &"wyrmwing_mantle"
 rarity = 3
-art_id = &"stormfeather_chest"
 display_name = "Wyrmwing Mantle"
 slot = 2
 armor_type = 3

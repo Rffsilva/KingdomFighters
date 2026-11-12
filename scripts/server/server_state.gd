@@ -301,6 +301,28 @@ func _save() -> void:
 	store.write("kingdoms", kingdoms.to_dict())
 
 
+## A tutorial note from a signed-in player, kept with the account's name and
+## the time. Plain text only, bounded; an account keeps `feedback_per_account`
+## notes at a time and the inbox `feedback_max` (the oldest go first).
+func send_feedback(account: Dictionary, op: Dictionary) -> Dictionary:
+	var text := str(op.get("text", "")).strip_edges().left(rules.feedback_text_max)
+	if text == "":
+		return fail("empty")
+	var held: Array = store.read("feedback").get("notes", [])
+	var mine := 0
+	for n in held:
+		if int(n.get("account", 0)) == int(account.id):
+			mine += 1
+	if mine >= rules.feedback_per_account:
+		return fail("too_many")
+	held.append({"account": int(account.id), "name": str(account.name), "at": int(kingdoms.clock.call()),
+			"where": str(op.get("where", "")).strip_edges().left(rules.feedback_where_max), "text": text})
+	while held.size() > rules.feedback_max:
+		held.pop_front()
+	store.write("feedback", {"notes": held})
+	return {"ok": true}
+
+
 static func fail(error: String) -> Dictionary:
 	return {"ok": false, "error": error}
 
@@ -548,7 +570,8 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "token": token}
 		"vault_get":
 			var held := _vault(id)
-			return {"ok": true, "rev": held.rev, "roster": held.roster, "chest": held.chest}
+			return {"ok": true, "rev": held.rev, "roster": held.roster, "chest": held.chest,
+					"settings": held.get("settings", {})}
 		"vault_put":
 			var current := _vault(id)
 			var roster_in: Variant = op.get("roster", current.roster)
@@ -556,11 +579,13 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			if not roster_in is Dictionary or not chest_in is Dictionary:
 				return fail("invalid_vault")
 			if int(op.get("rev", -1)) != int(current.rev):
-				return {"ok": false, "error": "stale", "rev": current.rev, "roster": current.roster, "chest": current.chest}
+				return {"ok": false, "error": "stale", "rev": current.rev, "roster": current.roster, "chest": current.chest,
+						"settings": current.get("settings", {})}
 			if not AccountVault.fits(roster_in, chest_in):
 				return fail("too_big")
 			# The copy before this one stays too, for a client that wiped it.
-			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest})
+			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest,
+					"settings": current.get("settings", {})})
 			if rules.vault_check:
 				var allow := AccountVault.refilled(current.get("allow", {}), rules, kingdoms.clock.call())
 				current.roster = AccountVault.limit_roster(current.roster, AccountVault.clean_roster(roster_in), allow)
@@ -570,6 +595,8 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 				# The device is trusted: what it saved is kept, only cleaned.
 				current.roster = AccountVault.clean_roster(roster_in)
 				current.chest = AccountVault.clean_chest(chest_in)
+			if op.has("settings"):
+				current["settings"] = AccountVault.clean_settings(op.settings)
 			AccountVault.tuck_spares(current)
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)
@@ -588,6 +615,12 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			if _send_confirmation(account):
 				_save()
 			return {"ok": true}
+		"send_feedback":
+			return send_feedback(account, op)
+		"feedback_list":
+			if not account.owner:
+				return fail("forbidden")
+			return {"ok": true, "notes": store.read("feedback").get("notes", [])}
 		"logout":
 			accounts.close_session(str(op.token))
 			_save()

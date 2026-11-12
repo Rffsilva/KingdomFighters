@@ -48,6 +48,7 @@ var round_number := 1
 
 var _menu: CanvasLayer
 var _menu_title: Label
+var _menu_lesson: Label
 var _resume: Button
 var _rematch: Button
 var _menu_main: VBoxContainer
@@ -108,7 +109,7 @@ func _fit_screen() -> void:
 static func dress(f: FighterStats, p: FighterStats) -> void:
 	f.display_name = p.display_name
 	f.appearance = p.appearance
-	f.weapon = p.weapon
+	f.weapon = WeaponPicks.baked(p.weapon, p.ender_pick, p.unique_pick)
 	f.off_hand = p.off_hand
 	f.helm = p.helm
 	f.gloves = p.gloves
@@ -126,6 +127,9 @@ static func dress(f: FighterStats, p: FighterStats) -> void:
 
 ## Starts a match with the sides and fighters picked.
 func _start_fight() -> void:
+	# The match's lesson (RunCoach) follows the first side, when a person plays it.
+	view.coach.reset()
+	view.coach.enabled = true
 	wins = [0, 0]
 	round_number = 1
 	_start_round([0, 0])
@@ -284,6 +288,13 @@ func _build_menu() -> void:
 	_menu_title.add_theme_font_size_override("font_size", 32)
 	_menu_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_menu_title)
+	_menu_lesson = Label.new()
+	_menu_lesson.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_menu_lesson.custom_minimum_size = Vector2(520, 0)
+	_menu_lesson.add_theme_font_size_override("font_size", 16)
+	_menu_lesson.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_menu_lesson.visible = false
+	column.add_child(_menu_lesson)
 	_menu_main = VBoxContainer.new()
 	_menu_main.add_theme_constant_override("separation", 12)
 	column.add_child(_menu_main)
@@ -361,6 +372,12 @@ func _fill_character_page() -> void:
 func _open_menu() -> void:
 	var over := match_winner() != -1
 	_menu_title.text = view.banner if over else "Paused"
+	_menu_lesson.text = ""
+	if over and ViewSettings.hints_enabled() and setup.controller_on(0) != VersusSetup.NOBODY:
+		var lesson := view.coach.lesson()
+		if lesson != "":
+			_menu_lesson.text = "Lesson for P1: " + lesson
+	_menu_lesson.visible = _menu_lesson.text != ""
 	_show_menu_page(null)
 	_resume.visible = not over
 	_menu.visible = true

@@ -72,6 +72,7 @@ func open(online: bool) -> void:
 	_note.text = ("You are in a server's castle. Stay, or go back to your own castle with the same character." if online
 		else "You are in your own castle. Stay, or go online with the same character.")
 	visible = true
+	SoundPlayer.window_opened()
 	(_offline if online else _online).grab_focus()
 
 
@@ -79,6 +80,7 @@ func close() -> void:
 	if not visible:
 		return
 	visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

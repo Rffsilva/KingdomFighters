@@ -1616,10 +1616,21 @@ import npc_armor  # noqa: E402
 SETS.update(npc_armor.SETS)
 HIDE_HAIR += npc_armor.HIDE_HAIR
 
+# The boss uniques' own pieces (unique_armor.py).
+import unique_armor  # noqa: E402
+
+SETS.update(unique_armor.SETS)
+HIDE_HAIR += unique_armor.HIDE_HAIR
+
 # The races' soldier armor (race_soldier_armor.py).
 import race_soldier_armor  # noqa: E402
 
 SETS.update(race_soldier_armor.SETS)
+
+# The gods' tokens on Race Fighters and camp civilians (god_tokens.py, specs/god-echoes.md step 2).
+import god_tokens  # noqa: E402
+
+SETS.update(god_tokens.SETS)
 DYES.update(late_boss_armor.DYES)
 
 
@@ -1710,9 +1721,11 @@ def _job_arm(folder, fn_name):
 
 
 def _fn(name):
+    if name.startswith("unique__"):
+        return getattr(unique_armor, name)
     if name in globals():
         return globals()[name]
-    for module in (tier_armor, boss_armor, late_boss_armor, more_boss_armor, race_soldier_armor, god_armor, ember_boss_armor, barrow_boss_armor, orc_boss_armor, troll_boss_armor, dragonkin_boss_armor, goblin_boss_armor, npc_armor):
+    for module in (tier_armor, boss_armor, late_boss_armor, more_boss_armor, race_soldier_armor, god_armor, ember_boss_armor, barrow_boss_armor, orc_boss_armor, troll_boss_armor, dragonkin_boss_armor, goblin_boss_armor, npc_armor, god_tokens, unique_armor):
         if hasattr(module, name):
             return getattr(module, name)
     return getattr(grave_boss_armor, name)

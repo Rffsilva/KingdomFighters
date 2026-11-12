@@ -58,6 +58,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	_panel.visible = true
+	SoundPlayer.window_opened()
 	_header.show_character(sheet)
 	_quests_page = false
 	_fill()
@@ -68,6 +69,7 @@ func close() -> void:
 	if not _panel.visible:
 		return
 	_panel.visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 
