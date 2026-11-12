@@ -67,6 +67,10 @@ var _info_tabs: TabContainer
 var _info_hint: Label
 var _info_back: Button
 var _info_gallery: Button
+## The Info screen's Glossary tab (GlossaryView).
+var _glossary: GlossaryView
+## The Info window: wide enough for the Glossary's list of parts beside the part.
+const INFO_SIZE := Vector2(1200, 660)
 ## Where the sound gallery was opened from, to return there when it closes.
 var _gallery_from_info := false
 var _settings_page: SettingsPage
@@ -164,10 +168,10 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("ui_cancel"):
 			_show_main()
 			get_viewport().set_input_as_handled()
-		elif _is_tab_switch(event, JOY_BUTTON_LEFT_SHOULDER, [KEY_LEFT, KEY_A]):
+		elif _is_tab_switch(event, JOY_BUTTON_LEFT_SHOULDER, _tab_keys(KEY_Q, [KEY_LEFT, KEY_A])):
 			_switch_info_tab(-1)
 			get_viewport().set_input_as_handled()
-		elif _is_tab_switch(event, JOY_BUTTON_RIGHT_SHOULDER, [KEY_RIGHT, KEY_D]):
+		elif _is_tab_switch(event, JOY_BUTTON_RIGHT_SHOULDER, _tab_keys(KEY_E, [KEY_RIGHT, KEY_D])):
 			_switch_info_tab(1)
 			get_viewport().set_input_as_handled()
 	if _battle.visible and event.is_action_pressed("ui_cancel"):
@@ -301,7 +305,7 @@ func _build_info() -> Control:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var box := PanelContainer.new()
 	ViewFit.attach(box)
-	box.custom_minimum_size = Vector2(820, 640)
+	box.custom_minimum_size = INFO_SIZE
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -311,14 +315,22 @@ func _build_info() -> Control:
 	column.add_theme_constant_override("separation", 12)
 	margin.add_child(column)
 
+	# The title and the tab hint share a row, and Sound gallery and Back share one, so the
+	# Glossary has the height (round 7).
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 18)
+	column.add_child(top)
 	var title := Label.new()
 	title.text = "Info"
 	title.theme_type_variation = &"TitleLabel"
 	title.add_theme_font_size_override("font_size", 26)
-	column.add_child(title)
+	top.add_child(title)
 	_info_hint = Label.new()
 	_info_hint.add_theme_font_size_override("font_size", 14)
-	column.add_child(_info_hint)
+	_info_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_info_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_info_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(_info_hint)
 	_info_tabs = TabContainer.new()
 	_info_tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	# Tabs switch with LB / RB or the arrow keys, so focus stays on Back.
@@ -338,19 +350,26 @@ func _build_info() -> Control:
 	about.add_child(pitch)
 	about.add_child(_text_page(ABOUT_TEXT))
 
-	var glossary := _text_page(Glossary.text(CONFIG, STYLE.grace))
-	glossary.name = "Glossary"
-	_info_tabs.add_child(glossary)
+	# The Glossary in pictures (polish round 7): parts with icons on the left, the part on the right.
+	_glossary = GlossaryView.new()
+	_glossary.name = "Glossary"
+	_info_tabs.add_child(_glossary)
+	_info_tabs.tab_changed.connect(_on_info_tab)
 
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 12)
+	column.add_child(foot)
 	_info_gallery = Button.new()
 	_info_gallery.custom_minimum_size = Vector2(0, 44)
+	_info_gallery.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_info_gallery.text = "Sound gallery"
 	_info_gallery.pressed.connect(_show_sound_gallery)
-	column.add_child(_info_gallery)
+	foot.add_child(_info_gallery)
 	_info_back = Button.new()
 	_info_back.custom_minimum_size = Vector2(0, 44)
+	_info_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_info_back.pressed.connect(_show_main)
-	column.add_child(_info_back)
+	foot.add_child(_info_back)
 	return center
 
 
@@ -389,14 +408,44 @@ func _switch_info_tab(step: int) -> void:
 	_info_tabs.current_tab = posmod(_info_tabs.current_tab + step, _info_tabs.get_tab_count())
 
 
+## The keys that switch Info's tabs: Q or E always, and the arrows (and A / D) unless the
+## Glossary has the focus (there they walk its list and its page).
+func _tab_keys(always: Key, arrows: Array) -> Array:
+	if _glossary != null and _glossary.has_focus_inside():
+		return [always]
+	return [always] + arrows
+
+
+## A tab came up: the Glossary takes the focus on its list, the first tab gives it to Back.
+func _on_info_tab(tab: int) -> void:
+	if not _info.visible:
+		return
+	if _info_tabs.get_tab_control(tab) == _glossary:
+		_glossary.focus_first()
+	else:
+		_info_back.grab_focus()
+	_update_info_hints()
+
+
+func _update_info_hints() -> void:
+	var on_glossary := _info_tabs.get_current_tab_control() == _glossary
+	var tabs := MenuHints.Item.new("Switch tab", "%s / %s" % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
+		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)], "Q / E") if on_glossary else MenuHints.tabs()
+	_hints.set_items([tabs, MenuHints.MOVE, MenuHints.SELECT, MenuHints.SCROLL, MenuHints.BACK] if on_glossary
+		else [tabs, MenuHints.SELECT, MenuHints.BACK])
+
+
 func _show_info() -> void:
 	_main.visible = false
 	_info.visible = true
-	_info_hint.text = "Switch tabs: %s / %s or the arrow keys." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
+	_info_hint.text = "Switch tabs: %s / %s or Q / E." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
 	_info_back.text = UiTheme.back_text()
-	_info_back.grab_focus()
-	_hints.set_items([MenuHints.tabs(), MenuHints.SELECT, MenuHints.BACK])
+	if _info_tabs.get_current_tab_control() == _glossary:
+		_glossary.focus_first()
+	else:
+		_info_back.grab_focus()
+	_update_info_hints()
 
 
 func _show_main() -> void:
