@@ -100,7 +100,7 @@ func draw(canvas: CanvasItem, font: Font, style: ArtStyle) -> void:
 	var alpha := clampf(ticks / 30.0, 0.0, 1.0)
 	var lines := wrap_rows(font, text, size, width)
 	var height := 34.0 + lines.size() * 22.0
-	var rect := Rect2(Vector2(640 - width / 2.0 - 14, 616 - height), Vector2(width + 28, height))
+	var rect := Rect2(Vector2(640 - width / 2.0 - 14, (584.0 if legend else 616.0) - height), Vector2(width + 28, height))
 	canvas.draw_rect(rect, Color(style.ink, 0.88 * alpha))
 	canvas.draw_rect(rect, Color(style.grace_dark, alpha), false, 2.0)
 	canvas.draw_string(font, rect.position + Vector2(14, 22), "Tip", HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
