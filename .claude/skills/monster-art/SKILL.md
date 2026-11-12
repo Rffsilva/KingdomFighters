@@ -46,3 +46,7 @@ Boss bodies (2026-11-07): every boss draws `art/human/<unit id>/` instead of its
 ## Ranked soldiers keep their race (art review 2026-11-10)
 
 A soldier's helm never closes over the face: the race's head is how the player knows what it fights. The Elite's helm is `elite_open_helm` in `tools/lowpoly/race_soldier_armor.py`; races in `NO_CAPE` wear no cape so Elites differ in outline, not only in cape color. After changing soldier armor run `python3 tools/gen_lowpoly_art.py <race>_elite ...`, then `godot --headless --path . --import` before shooting (the game reads the imported textures).
+
+## The god's mark on a soldier (2026-11-12)
+
+Every race's soldiers wear one small mark of their god, painted on Grunts, made on Champions, clearest on Elites (`echo_extra` in `race_soldier_armor.py`, table in [races.md](../../../docs/design/races.md#a-mark-of-each-god-on-its-races-soldiers-built-2026-11-12-ricardo)). Keep it on the helm, belt or back, never on the chest or one glove, and never let it hide the rank or race read. A new god brings its race's mark ([create-boss](../create-boss/SKILL.md)).
