@@ -109,7 +109,8 @@ func _test_archetypes_menu_and_small_skills() -> void:
 	var assassin: ArchetypeData = load("res://data/archetypes/assassin.tres")
 	_check(ItemIcons.archetype_texture(assassin) == load("res://art/icons/archetypes/assassin.png"), "the Assassin is shown by a crystal knife")
 	for key in [&"battle", &"kingdom", &"online", &"settings", &"info", &"tutorial", &"training", &"versus",
-			&"online_versus", &"back", &"continue"]:
+			&"online_versus", &"back", &"continue", &"ctl_keyboard", &"ctl_gamepad", &"ai", &"auto_manual",
+			&"auto_survivor", &"auto_fully", &"take_field", &"join_party"]:
 		_check(ItemIcons.menu_texture(key) != null, "the %s menu emblem exists" % key)
 	_check(ItemIcons.menu_texture(&"continue") != ItemIcons.menu_texture(&"kingdom"), "Continue and Play have different emblems")
 	var style: ArtStyle = load("res://art/style/kingdom.tres")

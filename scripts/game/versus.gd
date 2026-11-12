@@ -69,7 +69,15 @@ func _ready() -> void:
 	saved.load_saved()
 	_saved_bindings = saved
 	presets.assign(CATALOG.presets)
-	presets.append_array(CharacterRoster.playable(CATALOG.presets, PLAYER))
+	# The saved characters, as CharacterRoster.playable makes them, with their
+	# archetypes for the picker's badges.
+	var archetypes: Array[StringName] = []
+	var roster := CharacterRoster.new()
+	roster.load_saved()
+	for c in roster.slots:
+		if c:
+			presets.append(c.to_preset(CATALOG.presets, PLAYER))
+			archetypes.append(c.archetype)
 	setup = VersusSetup.new(main_controller, presets.size(), saved.gamepad_preset)
 	view = ArenaView.new()
 	view.light_scene(ArenaView.ARENA_AMBIENT)
@@ -84,6 +92,7 @@ func _ready() -> void:
 	select = VersusSelect.new()
 	select.setup = setup
 	select.presets = presets
+	select.character_archetypes = archetypes
 	select.finished.connect(_start_fight)
 	SoundPlayer.music(&"title")
 	select.cancelled.connect(_to_main_menu)
