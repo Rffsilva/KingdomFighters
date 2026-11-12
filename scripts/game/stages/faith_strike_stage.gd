@@ -1,0 +1,227 @@
+extends "res://scripts/game/stages/faith_parts.gd"
+## Blows dealt in person (Flagellant's Fury, Zealot's Fury, Divine Verdict, Crusade), their follow-ups too.
+## - whip: every rehit a fresh lash curls out in front at chest height and fades; the Final Lash cracks out long
+##   with a snap at its tip and leaves a burning welt on the floor.
+## - zealot: every rehit a blow lands as an inked star of the archetype's flame somewhere in front; the finisher
+##   lands one great star with flames leaping on the floor under it.
+## - verdict: as the caster lunges a great sword hangs point down in the air over the spot ahead, its shadow
+##   under it; the burst drives it into the floor and a ring runs out to the reach; the sword stays a moment.
+## - crusade: a banner with a cross streams on a pole over the charging caster and a trail of fire runs along
+##   its path; where it smites, a cross of light stands up for a moment.
+## Perspective: welts, shadows, rings and the fire trail on the floor; the stuck sword, the cross, the banner
+## and the flames stand on their foot and sort with the caster; lashes and stars ride at chest height in front
+## (over the caster when they are nearer the camera than it, under it when further).
+
+const LOOK := &"faith_strike"
+const AFTER_TICKS := 90
+## Chest height of blows, the cone they land in (half angle) and the reach past the data's.
+const CHEST := 34.0
+const CONE := 0.7
+## Whip: lash life and length (share of reach), the final lash's extra length.
+const LASH_TICKS := 6
+const LASH_SHARE := 1.4
+const FINAL_EXTRA := 1.9
+## Zealot: star life and size; the finisher's star.
+const STAR_TICKS := 6
+const STAR_SIZE := 32.0
+const FINAL_STAR := 52.0
+## Verdict: the sword's length and how high it hangs, ticks it holds after.
+const SWORD := 120.0
+const SWORD_HANG := 150.0
+const SWORD_HOLD := 50
+## Crusade: banner size and pole height; fires on the trail; the smite cross.
+const POLE := 96.0
+const BANNER_W := 46.0
+const BANNER_H := 34.0
+const TRAIL_FIRES := 8
+const SMITE_CROSS := 96.0
+const SMITE_TICKS := 24
+
+## Per Super: form (whip, zealot, verdict, crusade).
+const VARIANTS := {
+	&"flagellants_fury": {"form": &"whip"},
+	&"zealots_fury": {"form": &"zealot"},
+	&"divine_verdict": {"form": &"verdict"},
+	&"crusade": {"form": &"crusade"},
+}
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func _form(run: Dictionary) -> StringName:
+	return variant(run, VARIANTS).get("form", &"whip")
+
+
+func _dir(run: Dictionary) -> Vector2:
+	return Vector2(Facing.VECTORS[int(run.facing)]) / Facing.SCALE
+
+
+func _is_finisher(run: Dictionary) -> bool:
+	return (run.action as ActionData) != (run.head as ActionData)
+
+
+## Reach of the run's current action in px (its data, at least a body's width).
+func _reach(run: Dictionary) -> float:
+	var a: ActionData = run.action
+	return maxf(float(a.reach), 40.0) + 30.0
+
+
+func ghost(_f: FighterState, colors: Array) -> Dictionary:
+	return {"color": Color(colors[0], 0.5 * yield_share()), "every": 2, "most": 5, "life": 12}
+
+
+func floor_layer(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var feet := feet_of(run)
+	var d := _dir(run)
+	match _form(run):
+		&"whip":
+			if _is_finisher(run) or ended(run):
+				var at := int(run.at) if not ended(run) else 99
+				var a: ActionData = run.action
+				if ended(run) or at >= a.startup:
+					var tip := ground(to_screen(run.pos), d * _reach(run) * FINAL_EXTRA)
+					var base := ground(to_screen(run.pos), d * 30.0)
+					band_line(base, tip, Color(ArenaView.STYLE.ink.lerp(colors[0], 0.5), 0.7 * al), 6.0)
+		&"verdict":
+			var spot := ground(to_screen(run.origin), d * (float((run.head as ActionData).move_distance) + 60.0))
+			if not _is_finisher(run) and not ended(run):
+				shadow(spot, 26.0 * gather(run), al)
+			else:
+				var t := run_tick(run) - int(run.part_start) if not ended(run) else 99
+				var u := clampf(float(t) / 16.0, 0.0, 1.0)
+				if not ended(run):
+					floor_ring(feet, float(run.reach) * ease_out(u), colors, al * (1.0 - u), 6.0)
+				shadow(spot, 12.0, al)
+				# Cracks from where the sword went in.
+				for k in 5:
+					var cd := Vector2.from_angle(TAU * k / 5.0 + 0.4)
+					band_line(spot, ground(spot, cd * 40.0), Color(colors[0], al), 2.0)
+		&"crusade":
+			var from := to_screen(run.origin)
+			var to := feet
+			if from.distance_to(to) > 10.0:
+				band_line(from, to, Color(colors[0], 0.5 * al), 10.0, 2.0)
+
+
+func stand_layer(run: Dictionary, al: float, front: bool) -> void:
+	var colors: Array = run.colors
+	var feet := feet_of(run)
+	var d := _dir(run)
+	var a: ActionData = run.action
+	var at := int(run.at)
+	match _form(run):
+		&"whip", &"zealot":
+			if ended(run):
+				return
+			var tip_side := ground(feet, d * 40.0)
+			if is_front(run, tip_side) != front:
+				return
+			var whip := _form(run) == &"whip"
+			if not _is_finisher(run):
+				var every := maxi(a.rehit_interval, 2)
+				var since := at - a.startup
+				if since < 0:
+					return
+				for k in range(maxi(0, since / every - 2), since / every + 1):
+					var t := since - k * every
+					var life := LASH_TICKS if whip else STAR_TICKS
+					if t < 0 or t >= life:
+						continue
+					var u := float(t) / life
+					var ang := (noise(k, int(run.seed)) * 2.0 - 1.0) * CONE
+					var dd := d.rotated(ang)
+					if whip:
+						_lash(feet - Vector2(0, CHEST), dd, _reach(run) * LASH_SHARE * ease_out(u * 2.0), k, colors, al * (1.0 - u))
+					else:
+						var spot := ground(feet, dd * _reach(run) * (0.6 + 0.6 * noise(k, 5))) - Vector2(0, CHEST)
+						star(spot, STAR_SIZE * (1.0 + 0.4 * u), 6, Color(colors[0], al * (1.0 - u)), Color(colors[1], al * (1.0 - u)), k)
+			else:
+				var t := at - a.startup
+				if t < 0:
+					return
+				var u := clampf(float(t) / 12.0, 0.0, 1.0)
+				if whip:
+					_lash(feet - Vector2(0, CHEST), d, _reach(run) * FINAL_EXTRA * ease_out(u * 2.0), 7, colors, al * (1.0 - 0.5 * u))
+					if u > 0.3:
+						var tip := ground(feet, d * _reach(run) * FINAL_EXTRA) - Vector2(0, CHEST)
+						star(tip, 18.0 * (1.0 - u * 0.5), 4, Color(colors[0], al * (1.0 - u)), Color(colors[1], al), u)
+				else:
+					var spot := ground(feet, d * _reach(run)) - Vector2(0, CHEST)
+					star(spot, FINAL_STAR * (0.6 + 0.4 * ease_out(u)), 8, Color(colors[0], al * (1.0 - u)), Color(colors[1], al * (1.0 - u)), u)
+					for k in 5:
+						var foot := ground(feet, d * _reach(run) + d.orthogonal() * (k - 2) * 16.0)
+						tongue(foot, 46.0 * (1.0 - u), 22.0, colors, al * (1.0 - u), k)
+		&"verdict":
+			if not (_is_finisher(run) or ended(run)):
+				return
+			var spot := ground(to_screen(run.origin), d * (float((run.head as ActionData).move_distance) + 60.0))
+			if is_front(run, spot) != front:
+				return
+			var t := run_tick(run) - int(run.part_start) if not ended(run) else SWORD_HOLD
+			var hold := clampf(1.0 - float(t - SWORD_HOLD) / 30.0, 0.0, 1.0) if not ended(run) else clampf(1.0 - float(tick() - int(run.ended)) / 40.0, 0.0, 1.0)
+			_sword(spot + Vector2(0, 10), colors, al * hold)
+		&"crusade":
+			if ended(run):
+				return
+			if not front:
+				var from := to_screen(run.origin)
+				for k in TRAIL_FIRES:
+					var u := (k + 0.5) / TRAIL_FIRES
+					var foot := from.lerp(feet, u)
+					if foot.distance_to(feet) < 20.0:
+						continue
+					tongue(foot, 30.0 * (0.6 + 0.6 * noise(k, 3)), 20.0, colors, al, k)
+				_banner(run, feet, colors, al)
+			if int(run.hit_tick) >= 0:
+				var hit := to_screen(run.hit_pos)
+				var t := tick() - int(run.hit_tick)
+				if t < SMITE_TICKS and is_front(run, hit) == front:
+					var u := float(t) / SMITE_TICKS
+					column(hit, SMITE_CROSS * 1.6, 30.0, colors, al * (1.0 - u))
+					cross(hit - Vector2(0, SMITE_CROSS * 0.8), SMITE_CROSS * (0.8 + 0.2 * u), colors, al * (1.0 - u))
+
+
+## A lash: a curling whip line out along `dir` from `hand`, `length` long (curls one way or the other by k).
+func _lash(hand: Vector2, dir: Vector2, length: float, k: int, colors: Array, al: float) -> void:
+	if al <= 0.01 or length < 4.0:
+		return
+	var flat := Vector2(dir.x, dir.y * ArenaView.Y_SCALE).normalized()
+	var side := flat.orthogonal() * (1.0 if k % 2 == 0 else -1.0)
+	var pts := PackedVector2Array()
+	for n in 10:
+		var t := n / 9.0
+		pts.append(hand + flat * length * t + side * sin(t * PI * 1.5) * length * 0.18)
+	band_polyline(pts, Color(colors[0], al), 7.0)
+	v.draw_polyline(pts, Color(colors[1], al), 2.5)
+
+
+## A great sword of light stuck point down in the floor at `foot`.
+func _sword(foot: Vector2, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	var top := foot - Vector2(0, SWORD)
+	inked(PackedVector2Array([foot, foot + Vector2(-9, -SWORD * 0.15), top + Vector2(-9, SWORD * 0.3), top + Vector2(9, SWORD * 0.3),
+		foot + Vector2(9, -SWORD * 0.15)]), Color(colors[0], al), 3.0)
+	v.draw_line(foot - Vector2(0, 8), top + Vector2(0, SWORD * 0.3), Color(colors[1], al), 3.0)
+	band_line(top + Vector2(-30, SWORD * 0.3), top + Vector2(30, SWORD * 0.3), Color(colors[0], al), 9.0)
+	band_line(top + Vector2(0, SWORD * 0.3), top, Color(ArenaView.STYLE.wood_light, al), 8.0)
+	v._facet(top, 8.0, Color(colors[1], al))
+
+
+## The crusade's banner: a pole held over the caster, a cloth with a cross streaming behind.
+func _banner(run: Dictionary, feet: Vector2, colors: Array, al: float) -> void:
+	var d := _dir(run)
+	var flat := Vector2(d.x, d.y * ArenaView.Y_SCALE).normalized()
+	var base := feet - Vector2(0, 20) - flat * 10.0
+	var top := base - Vector2(0, POLE)
+	band_line(base, top, Color(ArenaView.STYLE.wood_light, al), 5.0)
+	var back := -flat
+	var wave := sin(tick() * 0.5) * 6.0
+	var cloth := PackedVector2Array([top, top + back * BANNER_W + Vector2(0, wave), top + back * BANNER_W * 0.85 + Vector2(0, BANNER_H * 0.5 + wave),
+		top + back * BANNER_W + Vector2(0, BANNER_H + wave), top + Vector2(0, BANNER_H)])
+	inked(cloth, Color(colors[0], al), 3.0)
+	cross(top + back * BANNER_W * 0.45 + Vector2(0, BANNER_H * 0.5 + wave * 0.5), BANNER_H * 0.75, [colors[1], colors[1]], al)
+	v._facet(top - Vector2(0, 4), 5.0, Color(ArenaView.STYLE.grace, al))
