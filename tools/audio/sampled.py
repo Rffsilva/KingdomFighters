@@ -14,6 +14,10 @@ come from rng(name), seeded by its name.
   damp        forces a sound to fall 30 dB within a time after its peak (nothing rings)
   room        a short baked room: an exponentially decaying, low passed noise tail, convolved
   blow_level  the blow (its first BLOW_MS from the onset) at a loudness in dB RMS, peaks bent under 0.95
+  DIRECTION / PROFILES / profile()   the one switch between the two directions (see below)
+
+Since the rollout (2026-11-12) every combat sound in the bank is made from these blocks by
+tools/audio/sfx_sampled.py; sampled_frames.py is the frame that chose between A and B.
 """
 import os
 import wave
@@ -26,6 +30,32 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SAMPLES = os.path.join(HERE, "samples")
 BLOW_MS = 250.0
 _cache = {}
+
+## The direction of every combat sound (the rollout, 2026-11-12): ONE switch. Ricardo is choosing by ear
+## between the frame's two directions; change this letter and rerender (python3 tools/gen_audio.py --sfx).
+##   A "Raw steel and bone": the recordings layered tight and dry, little processing.
+##   B "Heavy cinema": the same layers plus a copy pitched about an octave down under the blow, real low
+##     booms under heavies, Skills and Supers, more saturation, a slightly bigger baked room on rungs 3 to 5.
+DIRECTION = "B"
+## What differs between the two (tools/audio/sfx_sampled.py reads it through profile()):
+##   drive     saturation of the body layers (dB into tanh)
+##   under     the octave copy under a blow: tier -> (semitones, gain dB); None leaves it out
+##   boom      gain (dB) added to every real low boom layer under heavies, Skills and Supers; None leaves them out
+##   room      the baked room on rungs 3 to 5 (Skills, Supers, KO): (rt seconds, wet dB); None is dry
+##   shelf     a low shelf on every blow from rung 2 up: (Hz, dB)
+##   length    how much longer than the id's frozen length a sound may run (the room needs a little)
+##   crack     the share of a blow's first 20 ms over 2.5 kHz the recorded crack is laid on to (sound_audit DULL)
+PROFILES = {
+    "A": dict(name="Raw steel and bone", drive=3.0, under=None, boom=None, room=None, shelf=(150.0, 0.0),
+              length=1.0, crack=0.22),
+    "B": dict(name="Heavy cinema", drive=8.0,
+              under={"l": (-5, -12.0), "m": (-7, -8.0), "h": (-12, -6.0), "skill": (-12, -4.0)},
+              boom=0.0, room=(0.45, -15.0), shelf=(150.0, 1.5), length=1.12, crack=0.20),
+}
+
+
+def profile():
+    return PROFILES[DIRECTION]
 
 
 def rng(name):
@@ -214,10 +244,15 @@ def blow_level(x, db, ceiling=0.95):
     """The blow at `db` (RMS of its first BLOW_MS from the onset), peaks bent under `ceiling` and the
     loudness held."""
     x = np.asarray(x, float) - np.mean(x)
-    for _ in range(4):
+    for _ in range(12):
         x = x * gain(db - blow_db(x))
         pk = np.abs(x).max()
         if pk <= ceiling:
-            break
-        x = np.tanh(x / pk * 1.4) / np.tanh(1.4) * ceiling
-    return x
+            return x
+        # Only what is over the knee is bent (a soft limiter), so the loudness moves little each pass.
+        knee = ceiling * 0.7
+        over = np.abs(x) > knee
+        y = x.copy()
+        y[over] = np.sign(x[over]) * (knee + (ceiling - knee) * np.tanh((np.abs(x[over]) - knee) / (ceiling - knee)))
+        x = y
+    return x * min(1.0, ceiling / (np.abs(x).max() or 1.0))

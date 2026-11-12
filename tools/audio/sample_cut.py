@@ -45,6 +45,32 @@ WM2 = "wood-and-metal-sound-effects-volume-2"
 CC2 = "100-cc0-sfx-2"
 MAGIC = "magic-spell-sfx"
 EXPL = "explosion-0"
+## The rollout's raw material (2026-11-12): air, elements, bone, falls, breath.
+AIR = "air-whoosh"
+COMBAT150 = "150-combat-sound-effects"
+FIRE_CATCH = "catching-fire"
+ICE_SHATTER = "ice-breakingshattering"
+ICE_SPELLS = "ice-spells"
+ZAP = "electricity-game-sound-pack"
+BUZZ = "electric-buzz"
+CHANT = "creepy-incoherent-chanting"
+CREATURE = "80-cc0-creature-sfx"
+DARK = "3-dark-magic-spells"
+DRAIN = "energy-drain"
+WATER = "40-cc0-water-splash-slime-sfx"
+ROCK = "breaking-rock"
+CAVE = "cave-in"
+BONE_DEEP = "deep-bone-crackbreak-sfx"
+BONE_WET = "fleshy-bone-breaksnap-sfx"
+CRUNCH = "5-break-crunch-impacts"
+TOWEL_FLOOR = "12-wet-towel-hittingfallingpunching-floor-sounds"
+TOWEL_BODY = "40-wet-towel-clubpoundhitattack-sounds"
+EXPL4 = "explosions-4"
+EXPL8 = "explosion-8"
+MW100 = "100-cc0-metal-and-wood-sfx"
+METAL_IMP = "metal-impact-sounds"
+BONES2 = "bones-2"
+THWACK = "thwack-sounds"
 
 ## role prefix: p punch (fist and body), k knock (wood, the body band), c crack (bone and splinter),
 ## b blade (a cut), f flesh (wet), m metal (a clash), s shield (a block), w swing (air), x boom,
@@ -103,6 +129,61 @@ CLIPS = {
     "d_jump02": (FANTASY, "sfx/boots-leather-jump-02.wav", "peak", 0.5),
     "r_rock02": (BFH, "bfh1_rock_falling_02.ogg", None, 0.5),
     "r_stones01": (RPG80, "stones_01.ogg", None, 0.68),
+    # The rollout (2026-11-12). a air (a swing's breath), i ice, l lightning, h holy (a choir), q arcane
+    # (a dark warp), n nature and poison (wet), v voice (a breath), t thud (a body falling).
+    "a_whoosh": (AIR, "whoosh2_0.wav", 0.66, 1.1),
+    "a_air02": (CC2, "sfx100v2_air_02.ogg", None, 1.0),
+    "a_air03": (CC2, "sfx100v2_air_03.ogg", None, 0.28),
+    "a_slice": (COMBAT150, "01_combat_melee/knife_slice2_48kHz_16bit_0.56s_d1b73212_s03.wav", None, 0.5),
+    "a_cloth": (RPG50, "OGG/cloth1.ogg", None, 0.5),
+    "a_feather": (FANTASY, "sfx/arrow-feathers-03.wav", None, 0.25),
+    "e_fire03": (RPG80, "spell_fire_03.ogg", None, 1.1),
+    "e_fire04": (RPG80, "spell_fire_04.ogg", None, 1.2),
+    "e_flame": (FIRE_CATCH, "flame_0.ogg", None, 0.45),
+    "e_whump": (COMBAT150, "04_magic_spells/Fire Spell Impact 3_s06.wav", None, 1.2),
+    "i_shat1": (ICE_SHATTER, "IceShatters/LedasLuzta.ogg", None, 0.6),
+    "i_shat4": (ICE_SHATTER, "IceShatters/LedasLuzta4.ogg", None, 0.9),
+    "i_ice": (ICE_SPELLS, "ice.wav", None, 1.0),
+    "i_snap": (ICE_SPELLS, "coldsnap.wav", None, 0.8),
+    "i_glass": (COMBAT150, "03_explosions_destruction/BreakGlass_01_s01.wav", None, 0.36),
+    "l_thunder": (CC2, "sfx100v2_thunder_01.ogg", 0.66, 1.6),
+    "l_zap": (ZAP, "groundhit.wav", None, 0.28),
+    "l_buzz": (BUZZ, "buzz_0.ogg", None, 0.8),
+    "l_strike": (COMBAT150, "04_magic_spells/Lightning Spell Impact 5_s06.wav", None, 1.2),
+    "h_chant17": (CHANT, "chant17.wav", "peak", 1.4),
+    "h_chant22": (CHANT, "ethereal_chant_Subclip 22_22.wav", "peak", 1.4),
+    "h_ooh": (CREATURE, "ooh.ogg", None, 0.4),
+    "q_fout": (DARK, "dark_magic/fout-02.flac", None, 1.2),
+    "q_drain": (DRAIN, "qubodup-PowerDrain/ogg/qubodup-PowerDrain.ogg", None, 1.2),
+    "q_grav": (COMBAT150, "03_explosions_destruction/GravityBomb_01_s01.wav", None, 0.77),
+    "n_splash": (WATER, "splash_03.ogg", None, 0.77),
+    "n_slime": (WATER, "slime_09.ogg", None, 0.6),
+    "n_plant": (COMBAT150, "04_magic_spells/Plant Spell Impact 3_s07.wav", None, 1.2),
+    "n_wcrack": (MW100, "wood_cracking_02.ogg", None, 0.25),
+    "r_break": (ROCK, "rock_break_0.ogg", None, 0.45),
+    "r_cavein": (CAVE, "cave_in_-_starninjas_0.ogg", None, 1.0),
+    "r_earth": (COMBAT150, "04_magic_spells/Earth Spell Impact 4_s07.wav", None, 1.2),
+    "r_rockbrk": (BFH, "bfh1_rock_breaking_01.ogg", None, 1.0),
+    "c_deep6": (BONE_DEEP, "Deep Break 6.wav", "peak", 0.5),
+    "c_deep1": (BONE_DEEP, "Deep Break 1.wav", "peak", 0.6),
+    "c_wet4": (BONE_WET, "Wet Break 4.wav", None, 0.6),
+    "c_wet2": (BONE_WET, "Wet Break 2.wav", None, 0.6),
+    "c_crunch4": (CRUNCH, "impcrunch/impactcrunch04.mp3.flac", "peak", 0.5),
+    "c_bones": (BONES2, "bones-2.ogg", None, 1.1),
+    "t_floor10": (TOWEL_FLOOR, "wet_towel_on_floor/wet_towel_on_floor-10.flac", None, 0.6),
+    "t_floor05": (TOWEL_FLOOR, "wet_towel_on_floor/wet_towel_on_floor-05.flac", None, 0.4),
+    "t_floor02": (TOWEL_FLOOR, "wet_towel_on_floor/wet_towel_on_floor-02.flac", None, 0.5),
+    "p_towel05": (TOWEL_BODY, "wet_towel_on_body/wet_towel_on_body-05.flac", None, 0.4),
+    "p_towel26": (TOWEL_BODY, "wet_towel_on_body/wet_towel_on_body-26.flac", None, 0.5),
+    "p_towel27": (TOWEL_BODY, "wet_towel_on_body/wet_towel_on_body-27.flac", None, 0.5),
+    "p_kmed": (COMBAT150, "01_combat_melee/impact_punch_medium_002_48kHz_16bit_0.42s_212c5895_s02.wav", None, 0.42),
+    "v_breath": (CREATURE, "breath.ogg", None, 0.6),
+    "x_crunch": (COMBAT150, "03_explosions_destruction/explosion_crunch_002_48kHz_16bit_1.26s_e0852ce0_s04.wav", None, 1.0),
+    "x_expl4": (EXPL4, "explosions4.ogg", None, 0.56),
+    "x_expl8": (EXPL8, "explosion_1.wav", None, 0.74),
+    "m_slam": (MW100, "metal_slam_01.ogg", None, 0.5),
+    "m_thud": (METAL_IMP, "thud3.wav", None, 0.42),
+    "k_thwack": (THWACK, "PCM/thwack-02.wav", None, 0.21),
 }
 
 
@@ -160,6 +241,10 @@ def main():
         who = m["author"] if m["author"] == m["submitter"] else "%s (%s)" % (m["author"], m["submitter"])
         lines.append("| `%s.wav` | `%s` | %s | https://opengameart.org/content/%s | %s | CC0 |" % (
             name, rel, m["title"], slug, who))
+    lines += ["", "The pack *150 Combat Sound Effects* gathers sounds from other CC0 sources; its LICENSES.txt names the",
+              "source of each file by the postfix of its name (`_s02` Kenney, Impact Sounds; `_s03` Kenney, RPG Audio;",
+              "`_s04` Kenney, Sci-fi Sounds; `_s06` lentikula, Basic Spell Impacts; `_s07` lentikula, Druid Spell Impacts;",
+              "`_s01` CoMiGo, Bleeps and Bloops), every one CC0 1.0."]
     with open(os.path.join(OUT, "SOURCES.md"), "w") as f:
         f.write("\n".join(lines) + "\n")
     print("%d clips, %.0f KB" % (len(CLIPS), total / 1024.0))

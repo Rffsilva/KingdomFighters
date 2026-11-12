@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Renders the game's 32/64-bit style audio from code, no samples involved.
+"""Renders the game's audio: music, UI, world and jingles from code; every combat sound (hits, blasts,
+swings, blocks, parries, Skill shapes, windups, Super starts) from the CC0 recordings in
+tools/audio/samples/ through tools/audio/sfx_sampled.py (since 2026-11-12).
 
   python3 tools/gen_audio.py              sound effects -> audio/sfx.bank, music -> audio/music/*.ogg
   python3 tools/gen_audio.py --sfx        only the sound effects
