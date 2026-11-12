@@ -47,7 +47,7 @@ Supers keep their own rules (super poise, invulnerable through startup); a 2- or
 
 A player who wants a Super every fight picks a 1-bar one; a player who saves the whole gauge picks a 3-bar transformation.
 
-**Transformations are a new mechanic.** Today a buff (`BuffData`) can change numbers (poise, speed, costs, bonus damage) but not your moves. A transformation is a buff that also **swaps moves while it lasts** (Proposed: the Combo, the Unique, or both, become the form's own actions), with its own look, and ends on a timer (Proposed 10-15 seconds). It stays deterministic: the swapped actions are data like any other. Each archetype gets at least one, from its themes' last quests.
+**Transformations are a new mechanic.** Today a buff (`BuffData`) can change numbers (poise, speed, costs, bonus damage) but not your moves. A transformation is a buff that also **swaps moves while it lasts** (Proposed: the Combo, the Unique, or both, become the form's own actions), with its own look, and ends on a timer (Proposed 10-15 seconds). It stays deterministic: the swapped actions are data like any other. Each archetype gets at least one, from its themes' last quests. **Look (built 2026-11-12, to-do sweep, view only):** each form wears a low-poly crown, halo or ring of its own over the head while it lasts (`tools/lowpoly/form_armor.py`, `data/form_gear/<form>_crown.tres`, drawn by `CharacterPainter.helm_of`), and the body tint is half what it was (`ArenaView.FORM_TINT`).
 
 ## 3. Starting Skills
 

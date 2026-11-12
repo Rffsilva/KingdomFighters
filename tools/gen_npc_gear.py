@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes the Kingdom NPCs' outfits (data/npc_gear/<id>.tres, ArmorData) for the models of
 tools/lowpoly/npc_armor.py. They are view-only clothes for `NpcFigures` (data/kingdom/npc_cast.json), outside
-data/armor so no catalog, loot table or icon check ever sees them.
+data/armor so no catalog, loot table or icon check ever sees them. Also the transformations' crowns
+(tools/lowpoly/form_armor.py) into data/form_gear/.
 
   python3 tools/gen_npc_gear.py
 """
@@ -14,6 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "low
 from gen_goblin_bosses import ROOT, Res, name  # noqa: E402
 import armor  # noqa: E402,F401 (loads the sets in the right order)
 import npc_armor  # noqa: E402
+import form_armor  # noqa: E402
 
 SLOTS = {"helm": 0, "gloves": 1, "chest": 2, "pants": 3}
 
@@ -70,6 +72,16 @@ def main():
             r.write()
             n += 1
     print("wrote", n, "pieces")
+    # The transformations' crowns (form_armor.py): data/form_gear/<form>_crown.tres, drawn by CharacterPainter in place of
+    # the helm while the form's buff is on.
+    os.makedirs(os.path.join(ROOT, "data/form_gear"), exist_ok=True)
+    for form in form_armor.FORMS:
+        folder = f"form_{form}_crown"
+        r = Res("ArmorData", "res://scripts/sim/armor_data.gd", f"res://data/form_gear/{form}_crown.tres")
+        r.set("id", name(folder)).set("display_name", form.replace("_", " ").title() + " Crown")
+        r.set("slot", 0).set("rarity", 0).set("soldier_gear", True).set("defense", 0).set("weight", 0)
+        r.write()
+    print("wrote", len(form_armor.FORMS), "form crowns")
 
 
 if __name__ == "__main__":
