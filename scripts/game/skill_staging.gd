@@ -315,7 +315,8 @@ func draw_cast_floor(f: FighterState, feet: Vector2) -> void:
 			v._floor_wash(r * 0.8, Color(ink, 0.6 * al))
 			var dust := r * (0.6 + 0.5 * cp)
 			v._arc(Vector2.ZERO, dust, 0.0, TAU, 24, Color(ink, 0.55 * al), 9.0)
-			v._arc(Vector2.ZERO, dust, 0.0, TAU, 24, Color(ArenaView.STYLE.bone, 0.75 * al), 4.0)
+			v._arc(Vector2.ZERO, dust, 0.0, TAU, 24, Color(colors[0], 0.9 * al), 5.0)
+			v._arc(Vector2.ZERO, dust, 0.0, TAU, 24, Color(ArenaView.STYLE.bone, 0.6 * al), 2.0)
 			v.draw_set_transform(Vector2.ZERO)
 			v._fx._scar_cracks(feet, r * (0.6 + 0.7 * cp), seed, colors, al, 7)
 			for n in 6:
