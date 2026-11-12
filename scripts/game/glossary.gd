@@ -8,6 +8,7 @@ const FISTS_LIGHT: ActionData = preload("res://data/weapons/fists/light.tres")
 const FISTS_HEAVY: ActionData = preload("res://data/weapons/fists/heavy.tres")
 const FISTS_PARRY: ActionData = preload("res://data/weapons/fists/parry.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
 const DODGE: ActionData = preload("res://data/actions/dodge.tres")
 const WAR_HAMMER: WeaponData = preload("res://data/weapons/war_hammer/war_hammer.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
@@ -38,7 +39,7 @@ static func text(config: SimConfig, heading: Color) -> String:
 	parts.append(_frame_data(config, heading))
 	parts.append(_defending(config, r, heading) + "\n" + _poise(config, heading))
 	parts.append(_attributes(heading) + "\n" + _gear_levels(heading))
-	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading))
+	parts.append(_kingdom(heading) + "\n" + _dungeons(r, heading) + "\n" + _open_world(heading) + "\n" + _battles(heading))
 	parts.append(_races(heading))
 	return "\n\n".join(parts)
 
@@ -73,6 +74,7 @@ const TOPICS := {
 	&"kingdom": "The Kingdom",
 	&"dungeons": "Dungeons",
 	&"open_world": "The Open World",
+	&"battles": "Battles",
 	&"races": "Races",
 }
 
@@ -98,6 +100,7 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 		&"kingdom": return _kingdom(heading)
 		&"dungeons": return _dungeons(r, heading)
 		&"open_world": return _open_world(heading)
+		&"battles": return _battles(heading)
 		&"races": return _races(heading)
 	return ""
 
@@ -560,6 +563,26 @@ static func _kingdom(h: Color) -> String:
 		KINGDOM_CONFIG.renown_per_level, KINGDOM_CONFIG.max_level, KINGDOM_CONFIG.reward_choices,
 		", ".join(KINGDOM_CONFIG.gift_sizes.map(func(g): return str(g))) + " gold",
 		KINGDOM_CONFIG.ledger_lines] + "\n"
+
+
+static func _battles(h: Color) -> String:
+	var b := BATTLE_CONFIG
+	var top := b.max_threat
+	var spoils: PackedStringArray = []
+	var repairs: PackedStringArray = []
+	for t in range(1, top + 1):
+		spoils.append(str(b.spoils_of(t)))
+		repairs.append(str(b.repair_of(t)))
+	return _section("Battles", h, "The Kingdom hires soldiers, and you lead them in the field to keep the castle gate standing.") + """[b]The army[/b]: the Kingdom's soldiers belong to the Kingdom, not to a character. Alone, a Kingdom of one. The [b]Marshal[/b], at his map table on the training yard (from level %d), hires them with the Kingdom's [b]treasury[/b] gold only, never a purse: Grunt %d gold, Archer %d, Champion %d, Elite %d. The army holds at most %d soldiers (%d battalions of %d); Archers at most one in %d, and one Elite for each battalion. Dead soldiers are gone and must be hired again; the survivors stay.
+[b]A siege[/b]: the Marshal's Defend button sends you to the field outside your gate. A race lays siege, in waves (%d to %d of them, by threat) that end on a [b]warlord[/b], a named Fighter of that race with a war band. You and your soldiers fight on three lanes in front of the gate. Your soldiers stand in battalions on the lanes and answer your orders; you fight with your own fighter.
+[b]Orders[/b]: [b]Push[/b] sends the soldiers up their lane to meet the enemy, [b]Hold[/b] keeps them on their line before the gate, and [b]Fall back to me[/b] brings them to you. Hold the Order button (R on the keyboard, a click of the right stick on a gamepad) and push the move direction: up for Push, left or right for Hold, down for Fall back; let go to give it. A tap with no direction passes to the next order. The keys 1, 2 and 3 give one at once, and touch has three buttons of its own. Your soldiers hold until you say otherwise.
+[b]The gate[/b]: the castle gate has a strength bar at the top of the screen, and an arrow on the screen's edge points to it when it is out of view. Only the enemy can hurt it. If it falls, or the clock of %d minutes runs out and the final push breaks it, the siege is lost. If you fall, your soldiers run to raise you; if nobody does in %d seconds, the siege is lost.
+[b]Threat[/b]: threat 1 to %d. The attackers are your level plus the threat, and a higher threat brings more waves, Champions and Elites, and a stronger gate to hold. A win opens the next threat, and you can fight any threat you have opened.
+[b]A win pays[/b]: spoils of a full army's cost paid into the treasury (%s gold for threats 1 to %d), Renown for the Kingdom (%s) and a chest for you, with XP. [b]A loss costs[/b]: the soldiers that died, and a repair bill taken from the treasury (%s gold for threats 1 to %d, never more than the treasury holds). Giving up counts as a loss. Nothing here is needed to reach level 30.""" % [
+		Marshal.OPEN_LEVEL, b.price_grunt, b.price_archer, b.price_champion, b.price_elite, b.army_cap(), b.max_battalions,
+		b.battalion_size, b.archer_one_in, b.waves_of(1), b.waves_of(top), b.clock_ticks / CombatSim.TICKS_PER_SECOND / 60,
+		b.tombstone_ticks / CombatSim.TICKS_PER_SECOND, top, ", ".join(spoils), top,
+		", ".join(b.renown_per_win.map(func(n): return str(n))), ", ".join(repairs), top] + "\n"
 
 
 static func _dungeons(r: StatRules, h: Color) -> String:

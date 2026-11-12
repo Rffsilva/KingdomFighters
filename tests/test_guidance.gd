@@ -189,7 +189,14 @@ func _test_help_topics() -> void:
 	for id in Glossary.TOPICS:
 		_check(Glossary.topic(id, CONFIG, Color.WHITE).length() > 40, "Glossary part %s has text" % id)
 	_check(Glossary.topic(&"nonsense", CONFIG, Color.WHITE) == "", "an unknown part is empty")
-	for id in [&"attributes", &"skills", &"gear_levels", &"kingdom", &"dungeons"]:
+	var battles := Glossary.topic(&"battles", CONFIG, Color.WHITE)
+	var cfg := load("res://data/battles/battle_config.tres") as BattleConfig
+	_check(Glossary.TOPICS.has(&"battles") and battles.contains("Marshal") and battles.contains("Fall back"), "the Battles part exists and names the Marshal and the orders")
+	_check(battles.contains("Elite %d" % cfg.price_elite) and battles.contains(str(cfg.army_cap())) and battles.contains(str(cfg.spoils_of(1))), "its prices, army cap and spoils are read from BattleConfig")
+	_check(Tips.TEXTS.has(&"siege_orders") and Tips.TEXTS[&"siege_orders"].contains("Order"), "a tip tells how to give orders")
+	var tour := load("res://data/tutorial/kingdom_tour.tres") as KingdomTour
+	_check(tour.stops.any(func(st): return st.id == &"marshal" and st.spot == &"marshal"), "the Kingdom tour has a card at the Marshal")
+	for id in [&"attributes", &"skills", &"gear_levels", &"kingdom", &"dungeons", &"battles"]:
 		_check(Glossary.TOPICS.has(id), "the %s part exists for the menus' ? buttons" % id)
 	for page in Screen.HELP_TOPICS:
 		_check(Glossary.TOPICS.has(Screen.HELP_TOPICS[page]), "the Characters screen's page %s opens a real part" % page)

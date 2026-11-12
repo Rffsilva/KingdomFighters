@@ -430,6 +430,16 @@ Rungs: 1 Combo hit, 2 ender and Unique, 3 Special, 4 Super, 5 big Super. Skill [
 - **A new kind of move** (new weapon family, a Skill shape, a boss move): it needs data that puts it on a rung; a multi-hit melee Skill keeps its per-hit freeze; a trail needs the weapon's tip anchor (create-animation); a Super needs its start sound to end before the first active frame.
 - **Sound levels** (`HIT_DB`, `CRACK_SHARE`, `*_MIX`): `sound_audit.py check` (DULL, LADDER), `test_impact_sound`, the listening file `tools/audio/impact_ladder.py`.
 
+## 22. Battles (2026-11-12)
+The Marshal, the Kingdom's army and the siege. Design [design/battles.md](design/battles.md).
+- **A number changes** (`BattleConfig`, `data/battles/battle_config.tres`: prices, caps, waves, gate, clock, spoils, repair): the Glossary part Battles and the Marshal's page read it (never hard-code); rerun `tools/battle_sim.gd`, `test_battles`, `test_battle_scene`, the docs' numbers.
+- **The army or the treasury** (`KingdomState.army`, `hire`, `apply_battle`, `AccountChest.realm`): the server ops `realm_hire`, `realm_siege`, `realm_battle` (`ServerState`), the vault and save formats (old saves load with no soldiers), `test_kingdom`, `test_battles`.
+- **The Marshal's page** (`marshal.gd`): `StopReveal` (`late`, level 10), `CourtyardLayout.marshal` and spawn, `QuestGuide` names, `NpcMotion`, `cast marshal`, the Kingdom tour card, the "?" to the Glossary, controller-menus rules, `test_battle_scene`, `test_courtyard`.
+- **The siege** (`BattleRunner`, `battle.gd`, `BattleSetup`, `OrderWheel`, `TouchControls.battle_orders`): `SimInput.order` (and `NetInput` when Online lanes come), the order glyphs `order_*`, the tip `siege_orders`, `RunLoot` summary, `tools/battle_shots.gd`.
+- **The look** (`BattlePainter`, `ArenaView.team_rings` / `fighter_marks`, soldier gear from `tools/gen_kingdom_soldiers.py`): icons in `menu_glyphs.py` (`siege_gate`, `soldier_*`), `test_battle_art`.
+- **The sound**: `tools/audio/sfx_siege.py`, the `siege` track and bed in `music_lib.py`, `sound_audit.py`.
+- **Teaching**: Glossary part `battles` (`GlossaryView.GROUPS`, `PART_ICONS`), `Tips` `siege_orders`, `data/tutorial/kingdom_tour.tres`, `test_guidance`.
+
 ## Cross-cutting: change-type checklists
 
 Short forms. Tick them in the PR description.
