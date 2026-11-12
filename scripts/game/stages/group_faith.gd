@@ -6,6 +6,7 @@ extends RefCounted
 ## Look name -> stage file.
 const STAGES := {
 	&"faith_pillar": preload("res://scripts/game/stages/faith_pillar_stage.gd"),
+	&"faith_sanctum": preload("res://scripts/game/stages/faith_sanctum_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -20,4 +21,9 @@ const SKILLS := {
 	&"triune_pillars": &"faith_pillar",
 	&"triune_pillars_second": &"faith_pillar",
 	&"triune_pillars_third": &"faith_pillar",
+	&"sanctuary": &"faith_sanctum",
+	&"hallowed_circle": &"faith_sanctum",
+	&"sanctum_circle": &"faith_sanctum",
+	&"temple_of_dawn": &"faith_sanctum",
+	&"rapture": &"faith_sanctum",
 }

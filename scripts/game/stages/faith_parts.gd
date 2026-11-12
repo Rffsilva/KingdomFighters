@@ -241,8 +241,8 @@ func chain(a: Vector2, b: Vector2, colors: Array, al: float, links: int, size :=
 		var c := a.lerp(b, (k + 0.5) / links)
 		var turned := k % 2 == 1
 		v.draw_set_transform(c, ang, Vector2(1.0, 0.35 if turned else 0.6))
-		v._arc(Vector2.ZERO, size, 0.0, TAU, 12, Color(ArenaView.STYLE.ink, 0.8 * al), 5.0)
-		v._arc(Vector2.ZERO, size, 0.0, TAU, 12, Color(colors[0] if not turned else colors[1], al), 2.5)
+		v._arc(Vector2.ZERO, size, 0.0, TAU, 12, Color(ArenaView.STYLE.ink, 0.85 * al), size * 0.6)
+		v._arc(Vector2.ZERO, size, 0.0, TAU, 12, Color(colors[0] if not turned else colors[1], al), size * 0.3)
 		v.draw_set_transform(Vector2.ZERO)
 
 
