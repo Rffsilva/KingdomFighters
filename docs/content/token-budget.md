@@ -22,6 +22,7 @@ All eleven suggestions below are now in the repository or are standing rules:
 - The decisions log is `docs/decisions/<year>-<month>.md`, appended with `cat >>` without a read.
 - `sound-bible`, `art-bible`, `create-animation` and `create-boss` are a core (7 to 15 KB) plus reference files read by section.
 - The close steps can go to one Haiku subagent (`todo-on-close`), screenshots are 3 at most (`ui-shots`, `look-book`), tests log to a file (`pre-merge-check`), the skills page artifact is republished only at a release (`deploy-new-development`), and project memory was trimmed.
+- **No Opus children (Ricardo, later the same day: "Lets try the no opus helpers from fable threads")**: usage was still too high, and he wants threads to keep running in parallel, so Fable's children are Sonnet or Haiku only; Fable settles an undecided look itself with one sample.
 Rows 8 and 10 are habits for threads and for Ricardo.
 
 ## The suggestions as written, biggest saving first
