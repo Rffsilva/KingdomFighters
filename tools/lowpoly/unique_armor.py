@@ -134,9 +134,9 @@ BOOM_BRASS = "#d3a23a"
 def helm_of_bombardment():
     """Boom's helm: the ranger's hood as scorched leather with a brass band, crowned by a black bomb with its fuse
     alight."""
-    m = retone(_base("poacher_helm")(), BOOM, glow="#8f6a26")
+    m = retone(_base("poacher_helm")(), BOOM)
     m += head_band(1.6, 3.0, 2.8, BOOM_BRASS)
-    m += bomb((0, -1.0, SKULL_TOP + 4.0), 6.6, fuse=True, lit=True)
+    m += bomb((0, -1.0, SKULL_TOP + 5.5), 8.0, fuse=True, lit=True)
     return m
 
 
@@ -201,8 +201,9 @@ def bonecallers_skullmask():
     return m
 
 
-DUKAR = ["#0b0a0c", "#1c3a68", "#2c323c", "#5a6270"]
+DUKAR = ["#15161c", "#1c3a68", "#3a4250", "#6a7484"]
 RAM_IRON = "#c4ccda"
+RAM_HORN = "#d3a23a"
 TIMBER = "#6a4a2c"
 
 
@@ -211,11 +212,11 @@ def siegebreaker_greaves(frame):
     head of bright iron, horns curled back."""
     def per_leg(side):
         k = knee(side, out=5.2)
-        ram = box(k, (7.6, 5.4, 7.6), RAM_IRON, top_scale=(0.8, 0.8))
-        ram += box((k[0], k[1] + 2.6, k[2] - 0.8), (5.2, 1.6, 5.0), "#8a94a6")
+        ram = box(k, (6.4, 5.4, 7.6), RAM_IRON, top_scale=(0.7, 0.8))
+        ram += box((k[0], k[1] + 2.8, k[2] - 1.2), (4.0, 1.6, 4.6), "#5a6270")
         for s in (-1, 1):
-            b = (k[0] + s * 3.2, k[1] - 0.4, k[2] + 2.8)
-            ram += bone_horn(b, (b[0] + s * 3.0, b[1] - 1.6, b[2] - 5.4), 1.7, RAM_IRON, bend=(s * 2.6, 0.6, 1.6), n=4)
+            b = (k[0] + s * 2.6, k[1] + 0.6, k[2] + 3.0)
+            ram += bone_horn(b, (b[0] + s * 1.6, b[1] + 2.2, b[2] - 4.6), 1.6, RAM_HORN, bend=(s * 2.2, 1.0, 1.6), n=4)
         return None, ram, None
     return pants_of(frame, "templar_greaves", DUKAR, per_leg)
 
@@ -569,19 +570,19 @@ def choirmasters_mantle():
     return m
 
 
-KNELL = ["#1d1c24", "#2e241b", "#4a3a2c", "#6e5740"]
-BELL = "#b9923c"
+KNELL = ["#1d1c24", "#34343e", "#565866", "#8a8c98"]
+BELL = "#d4a640"
 
 
 def knells_tolling_gauntlets():
     """Knell's gauntlets: the crusader's gauntlets in dark bronze-banded leather, a big bronze bell hung on the
     outside of the wrist."""
     m = retone(_base("templar_gauntlets")(), KNELL)
-    b = (-7.6, 0.0, -9.0)
-    m += tube([(-5.0, 0.0, -8.4), b], [0.6, 0.6], 3, "#7e6224")
-    m += column([(b[2] - 0.2, 1.0, 1.0, b[0], b[1]), (b[2] - 2.4, 2.4, 2.4, b[0], b[1]), (b[2] - 5.6, 3.0, 3.0, b[0], b[1]),
-                 (b[2] - 6.8, 4.0, 4.0, b[0], b[1])], 8, BELL)
-    m += sphere((b[0], b[1], b[2] - 7.4), (1.1,) * 3, 4, 2, "#7e6224")
+    b = (-8.6, 0.0, -8.0)
+    m += tube([(-5.0, 0.0, -7.6), b], [0.7, 0.7], 3, "#7e6224")
+    m += column([(b[2] - 0.2, 1.4, 1.4, b[0], b[1]), (b[2] - 2.6, 3.2, 3.2, b[0], b[1]), (b[2] - 6.4, 4.0, 4.0, b[0], b[1]),
+                 (b[2] - 7.8, 5.2, 5.2, b[0], b[1])], 8, BELL)
+    m += sphere((b[0], b[1], b[2] - 8.4), (1.3,) * 3, 4, 2, "#7e6224")
     return m
 
 
@@ -765,7 +766,7 @@ def greasetooth_slick_apron(frame):
     return pants_of(frame, "frostfang_pants", GREASETOOTH, hips=hips)
 
 
-STALAGMAW = ["#5a5446", "#9a937f", "#cfc8b4", "#ece6d4"]
+STALAGMAW = ["#16141a", "#2a2722", "#3e3a32", "#5a5446"]
 DRIP = "#8fd8ff"
 
 
@@ -776,11 +777,11 @@ def stalagmaw_cave_in_greaves(frame):
     hips = Mesh()
     for k in range(11):
         a = -150 + k * 30
-        p = reach(base0, HIP_Z + 2.0, a, out=0.8)
-        ln = 6.0 + 4.0 * ((k * 5) % 3) / 2.0
-        hips += cone(p, (p[0] * 1.04, p[1] * 1.04, p[2] - ln), 2.0, 4, "#7a7262" if k % 2 else "#5a5446")
+        p = reach(base0, HIP_Z + 2.0, a, out=1.6)
+        ln = 8.0 + 5.0 * ((k * 5) % 3) / 2.0
+        hips += cone(p, (p[0] * 1.06, p[1] * 1.06, p[2] - ln), 2.6, 4, "#cfc8b4" if k % 2 else "#ece6d4")
     p = reach(base0, HIP_Z + 2.0, 0, out=1.2)
-    hips += lit_(sphere((p[0] + 1.0, p[1] + 1.0, p[2] - 11.0), (1.0, 1.0, 1.4), 4, 2, DRIP))
+    hips += lit_(sphere((p[0] + 1.0, p[1] + 1.6, p[2] - 15.0), (1.3, 1.3, 1.8), 4, 2, DRIP))
     return pants_of(frame, "runescribe_breeches", STALAGMAW, hips=hips)
 
 
@@ -792,8 +793,8 @@ def cairn_gauntlets():
     """Ulgrim's gauntlets: the monk's wraps in cave-toad olive, a cairn of three flat stones stacked on the outside of
     the forearm, a crystal on the top one."""
     m = retone(_base("ascended_gloves")(), ULGRIM, glow=ULGRIM_CRYSTAL)
-    for k, (z, s) in enumerate(((-16.0, 4.4), (-12.6, 3.8), (-9.6, 3.0))):
-        m += box((-6.2 - k * 0.3, 0.0, z), (s * 1.0, s * 2.0, 3.0), "#7a7a76" if k % 2 else "#a8a8a0",
+    for k, (z, s) in enumerate(((-16.4, 5.6), (-12.4, 4.8), (-8.8, 3.8))):
+        m += box((-6.6 - k * 0.3, 0.0, z), (s * 1.0, s * 2.0, 3.6), "#8a8a84" if k % 2 else "#c8c8be",
                  top_scale=(0.85, 0.85)).jitter(0.4, 11 + k)
     m += lit_(cone((-6.6, 0.0, -8.4), (-8.0, 0.0, -4.6), 1.6, 4, ULGRIM_CRYSTAL))
     return m
@@ -821,7 +822,15 @@ FAMILIES = {
                  "greasetooth_slick_apron": "pants", "stalagmaw_cave_in_greaves": "pants", "cairn_gauntlets": "gloves"},
 }
 
-SETS = {"unique_" + uid: {slot: (uid, globals()[uid])} for fam in FAMILIES.values() for uid, slot in fam.items()}
+def _named(uid):
+    """The builder under the name armor._fn finds it by: `unique__<id>`, so a boss set's builder of the same name
+    (Dukar's own siegebreaker_greaves) never stands in for the unique."""
+    fn = globals()[uid]
+    globals()["unique__" + uid] = fn
+    return type(fn)(fn.__code__, fn.__globals__, "unique__" + uid, fn.__defaults__, fn.__closure__)
+
+
+SETS = {"unique_" + uid: {slot: (uid, _named(uid))} for fam in FAMILIES.values() for uid, slot in fam.items()}
 
 
 def groups(name):

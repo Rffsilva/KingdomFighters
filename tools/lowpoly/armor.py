@@ -1716,6 +1716,8 @@ def _job_arm(folder, fn_name):
 
 
 def _fn(name):
+    if name.startswith("unique__"):
+        return getattr(unique_armor, name)
     if name in globals():
         return globals()[name]
     for module in (tier_armor, boss_armor, late_boss_armor, more_boss_armor, race_soldier_armor, god_armor, ember_boss_armor, barrow_boss_armor, orc_boss_armor, troll_boss_armor, dragonkin_boss_armor, goblin_boss_armor, npc_armor, unique_armor):
