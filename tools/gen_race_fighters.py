@@ -30,6 +30,19 @@ STATS = {
 
 # id, race, archetype, name, epithet, bio, main, off, weapon gems, armor gems, upgrade path,
 # specials (6, in the order learned), supers (3), ultimates (2)
+# The Combo ender and Unique each Fighter plays out of its family's move set (index 0 is the family's own;
+# docs/design/weapon-customization.md). Fixed here, never rolled, so a Fighter always fights the same way.
+PICKS = {
+    "karzul_oathbreaker": (2, 1), "mammon_ledgerhorn": (1, 2), "vex_silkblade": (1, 2),
+    "zelthara_cindermind": (2, 0), "drakkon_scalewarden": (1, 0), "ilvane_frostbrand": (2, 2),
+    "sunjael_dawnscale": (2, 0), "syrah_windtalon": (2, 2), "brindle_longshot": (1, 0),
+    "grubnok_pitbrawler": (1, 1), "mizzle_sparkfinger": (2, 1), "nix_knifewhisper": (1, 2),
+    "dagmar_redsand": (1, 1), "gorlag_barkspeaker": (2, 1), "rukka_skullsplitter": (2, 1),
+    "taz_ironfist": (1, 2), "archivist_ossian": (2, 1), "sir_vael_hollowheart": (2, 0),
+    "sister_mourn": (1, 2), "wen_dusthand": (1, 0), "boulderhand_tuk": (1, 2),
+    "brom_ridgehunter": (2, 0), "mossmother_gurl": (1, 2), "old_knobb": (1, 0),
+}
+
 FIGHTERS = [
     # --- Goblins, the Crypt (levels 1-5) ---
     ("nix_knifewhisper", "goblin", "assassin", "Nix Knifewhisper", "the Ratcatcher",
@@ -306,6 +319,7 @@ def write_fighter(f):
               'archetype = &"%s"' % arch, 'display_name = "%s"' % name.replace('"', '\\"'),
               'epithet = "%s"' % epithet, 'bio = "%s"' % bio.replace('"', '\\"'),
               'main_family = &"%s"' % main, 'off_family = &"%s"' % off,
+              "ender_pick = %d" % PICKS[fid][0], "unique_pick = %d" % PICKS[fid][1],
               "stat_weights = Array[int](%s)" % STATS[arch],
               "weapon_attributes = Array[StringName]([%s])" % ", ".join('&"%s"' % g for g in wgems),
               "armor_attributes = Array[StringName]([%s])" % ", ".join('&"%s"' % g for g in agems),
