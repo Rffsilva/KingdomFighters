@@ -388,6 +388,12 @@ var _sky_strikes: Array[Dictionary] = []
 var _impacts: Array[Dictionary] = []
 ## The impact ladder's look (impact pass 2026-11-11): bursts by rung, scars, swing arcs, Super gathers.
 var _fx := ImpactFx.new(self)
+## Skill staging (skill look pass 2026-11-12): strike shapes, cast marks, aftermath decals, the sky moment.
+var _stage := SkillStaging.new(self)
+## The skill look pass (2026-11-12): archetype colors, shapes sized by rung, the redrawn heads.
+var _shapes := SkillShapes.new(self)
+## The five restaged Supers (skill look pass 2026-11-12, requirement 7): their named looks' before, peak and after.
+var _supers := SuperStages.new(self)
 ## Swing arcs drawn this frame (ImpactFx.MAX_TRAILS).
 var _arcs_drawn := 0
 ## The fighter drawn lit in a Super beat (-1: none): it skips the pale invulnerability tint so its rim light shows.
@@ -540,7 +546,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if hud_only:
 		return
-	var k := _punch_factor()
+	var k := _punch_factor() * _sky_pull()
 	position = _shake_offset() + screen_rect(self).size * 0.5 * (1.0 - k)
 	scale = Vector2(zoom, zoom) * k
 	for node in _overlays:
@@ -698,6 +704,8 @@ func clear_popups() -> void:
 	_sky_strikes.clear()
 	_impacts.clear()
 	_fx.clear()
+	_stage.clear()
+	_supers.clear()
 	_perfect_parries.clear()
 	_sparks.clear()
 	_shards.clear()
@@ -750,6 +758,8 @@ func on_step(events: Array[Dictionary]) -> void:
 		im.age += 1
 	_impacts = _impacts.filter(func(im): return im.age < impact_life(im))
 	_fx.step(sim)
+	_stage.step(sim, events)
+	_supers.step(sim, events)
 	for pp in _perfect_parries:
 		pp.age += 1
 	_perfect_parries = _perfect_parries.filter(func(pp): return pp.age < PERFECT_PARRY_LIFE)
@@ -787,7 +797,8 @@ func on_step(events: Array[Dictionary]) -> void:
 			_sky_strike_serials[i] = f.action_serial
 			var spot := f.pos + Facing.VECTORS[f.facing] * CombatSim.spawn_distance_of(f.stats, proj) * CombatSim.UNITS_PER_PX / Facing.SCALE
 			_sky_strikes.append({"pos": spot, "radius": float(proj.radius), "age": 0,
-				"colors": _effect_colors(f.action.id), "shape": LOOKS.projectile_shape(f.action.id, 0)})
+				"colors": SkillShapes.colors_of(f.action, f.stats), "shape": LOOKS.projectile_shape(f.action.id, 0),
+				"rung": SkillShapes.size_rung(f.action, f.stats)})
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
 		var w: Dictionary = _walking.get(i, {"pos": f.pos, "ticks": 0})
@@ -851,7 +862,8 @@ func on_step(events: Array[Dictionary]) -> void:
 				var look_rung := _fx.look_rung(sim, e, attacker, hit_rung)
 				_impacts.append({"pos": target.pos, "type": hit_type, "facing": attacker.facing, "age": 0,
 					"big": e.damage >= 18, "rung": look_rung, "life": ImpactWeight.life_ticks(look_rung),
-					"seed": (sim.tick + int(e.target) * 31) % 997})
+					"seed": (sim.tick + int(e.target) * 31) % 997,
+					"colors": _hit_colors(attacker, hit_type, hit_rung)})
 				_fx.cap_impacts(_impacts)
 				_fx.add_scar(target.pos, hit_type, look_rung, attacker.facing)
 				# The one hit sells it by the rung (CharacterPainter.note_hit, rig.victim_*).
@@ -1108,6 +1120,13 @@ func _punch_factor() -> float:
 	return 1.0 + _punch_percent / 100.0 * (1.0 - t) * (1.0 - t)
 
 
+## How much a big Super's sky moment pulls the camera out (1.0: none), on the same terms as the punch.
+func _sky_pull() -> float:
+	if not _hud_apart() or _hud_twin == null:
+		return 1.0
+	return _stage.pull_factor()
+
+
 ## The rung of the swing a fighter is in right now (1 to 5), 0 when it swings nothing. For the effects.
 func swing_rung(fighter: int) -> int:
 	return int(_swing_rung.get(fighter, 0))
@@ -1229,6 +1248,8 @@ func _draw() -> void:
 	_draw_ground_zones()
 	_draw_boss_rework_floor()
 	_fx.draw_scars()
+	_shapes.draw_marks()
+	_supers.draw_after_floor()
 	_arcs_drawn = 0
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
@@ -1258,10 +1279,12 @@ func _draw() -> void:
 	if dim > 0.0:
 		draw_rect(Rect2(Vector2(-BEAT_DIM_MARGIN, -BEAT_DIM_MARGIN), view_size() + Vector2(BEAT_DIM_MARGIN, BEAT_DIM_MARGIN) * 2.0),
 			Color(BEAT_DIM_COLOR, dim))
+	_stage.draw_sky_wash(Rect2(Vector2(-BEAT_DIM_MARGIN, -BEAT_DIM_MARGIN), view_size() + Vector2(BEAT_DIM_MARGIN, BEAT_DIM_MARGIN) * 2.0))
+	if dim > 0.0:
 		if caster >= 0:
 			# The caster stands lit in its Super's element over the dimmed world.
 			var cf := sim.fighters[caster]
-			var beat_colors: Array = _effect_colors(cf.action.id) if cf.action else STYLE.type_colors(&"blunt")
+			var beat_colors: Array = SkillShapes.colors_of(cf.action, cf.stats) if cf.action else STYLE.type_colors(&"blunt")
 			_beat_caster = caster
 			_fx.with_beat_rim(_painter_of(cf), beat_colors, func(): _draw_fighter(caster, cf))
 			_beat_caster = -1
@@ -1274,6 +1297,7 @@ func _draw() -> void:
 	_draw_race_motes()
 	_draw_impacts()
 	_fx.draw_releases()
+	_supers.draw_air()
 	_draw_perfect_parries()
 	_draw_sparks()
 	_draw_shards()
@@ -1598,8 +1622,10 @@ func ring_color(i: int, f: FighterState) -> Color:
 func _draw_fighter(i: int, f: FighterState) -> void:
 	# A weapon thrown to come back (Throk's axe) is out of the hand while it flies.
 	CharacterPainter.weapon_away = sim.weapon_away(f)
+	CharacterPainter.rush_ghost = _stage.rush_ghost(f)
 	_draw_fighter_body(i, f)
 	CharacterPainter.weapon_away = false
+	CharacterPainter.rush_ghost = {}
 
 
 func _draw_fighter_body(i: int, f: FighterState) -> void:
@@ -1662,6 +1688,8 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		draw_set_transform(Vector2.ZERO)
 	_draw_dash_streak(f, feet)
 	_draw_area_strike(f, feet)
+	_stage.draw_cast_floor(f, feet)
+	_supers.draw_under(i, f, feet)
 	if f.status == FighterState.Status.ACTION and f.action.heal > 0 and p != FighterState.Phase.RECOVERY:
 		# A heal: a soft glow of its element gathering in SF, bright in AF.
 		var glow := 0.15 if p == FighterState.Phase.STARTUP else 0.4
@@ -1714,6 +1742,8 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	# A boss in flight fades into the dark above as it climbs.
 	tint.a *= 1.0 - FLY_FADE * minf(1.0, _fly_of(f) / FLY_FADE_HEIGHT)
 	tint.a *= fade
+	# Nightfall Execution's caster vanishes into the night (SuperStages, view only).
+	tint.a *= _supers.body_alpha(i, f)
 	var slab := f.buff != null and f.buff.id == GATE_BUFF and f.status != FighterState.Status.KO
 	var slab_front := Facing.VECTORS[f.facing].y >= 0
 	if slab and not slab_front:
@@ -1726,7 +1756,7 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		# The swing arc behind the weapon's tip (ImpactFx), at most MAX_TRAILS a frame.
 		if f.status != FighterState.Status.KO and _arcs_drawn < ImpactFx.MAX_TRAILS:
 			_fx.note_swing(i, f, _painter_of(f), drawn_feet, sim.tick, swing_rung(i),
-				_effect_colors(f.action.id) if f.action else STYLE.type_colors(&"blunt"))
+				SkillShapes.colors_of(f.action, f.stats) if f.action else STYLE.type_colors(&"blunt"))
 			if _fx.trails.has(i):
 				_arcs_drawn += 1
 				_fx.draw_swing(i, drawn_feet, sim.tick)
@@ -1742,6 +1772,9 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		_draw_rise_timer(f, feet)
 		return
 	_draw_melee_strike(f, feet)
+	_stage.draw_strike(f, feet)
+	_stage.draw_cast_aura(f, feet)
+	_supers.draw_over(i, f, feet)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		_draw_status(f, feet)
 	if f.buff:
@@ -2819,9 +2852,11 @@ func _draw_holy_ward(arc: PackedVector2Array, feet: Vector2, facing: Vector2) ->
 func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	if f.status != FighterState.Status.ACTION or f.action.area_radius <= 0:
 		return
+	if SuperStages.owns(f.action):
+		return  # A restaged Super draws its whole look, its true reach ring included (SuperStages).
 	var a := f.action
 	var shape := LOOKS.area_shape(a.id)
-	var colors: Array = _effect_colors(a.id)
+	var colors: Array = SkillShapes.colors_of(a, f.stats)
 	var full := float(sim.area_radius_of(f))
 	if f.phase() == FighterState.Phase.STARTUP:
 		_draw_area_charge(shape, f, feet, full, colors)
@@ -2834,6 +2869,10 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 	var t := clampf(float(since + 1) / a.active, 0.0, 1.0)
 	var alpha := 1.0 if since < a.active else 1.0 - float(since - a.active) / fade
 	var radius := full * (0.3 + 0.7 * t)
+	# Larger by rung (skill look pass): a faint band past the true reach, which keeps its inked ring.
+	var size_rung := SkillShapes.size_rung(a, f.stats)
+	_shapes.draw_overdraw(feet, radius, ImpactWeight.area_outer(radius, size_rung, ViewSettings.reduced_effects_on()),
+		colors, alpha)
 	if shape in [&"sweep", &"gale"]:
 		# Kicks reach little past the body: draw them at least this wide so they
 		# show around the fighter (review 2026-11-06: Leg Sweep and Hurricane Kick
@@ -2860,6 +2899,8 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 					mid.append(_ground(feet, dir * (length * u + 6.0) + dir.orthogonal() * (_hash(k, n + 50) - 0.5) * FISSURE_JAG * u))
 					widths.append(QUAKE_FISSURE_WIDTH * 0.8 * (1.0 - u * 0.8))
 				_draw_floor_crack(mid, widths, k * 17 + 3, colors, alpha)
+			# Second beat: the cracks stay a moment after the strike fades (SkillShapes.draw_marks).
+			_shapes.note_quake(f, full, colors, since, a.active + fade)
 			# The dust shockwave: two soft rings rolling out past the edge.
 			var roll := clampf(float(since + 1) / float(a.active + 10), 0.0, 1.0)
 			for ring in 2:
@@ -2909,6 +2950,8 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 			_draw_ring(feet, radius, colors, alpha * 0.8, 2.5)
 			_facet(feet - Vector2(0, _head_top(f) * 0.5), 30.0 * (1.0 - t * 0.6),
 				Color(STYLE.flash, alpha * 0.45))
+			# Second beat: an inner ring chasing the outer one.
+			_shapes.draw_nova_echo(feet, full, since, a.active, colors, alpha)
 		&"vortex":
 			# A dark heart with arms spiraling in, pulling motes toward it.
 			draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
@@ -2988,7 +3031,7 @@ func _draw_area_strike(f: FighterState, feet: Vector2) -> void:
 			_draw_motes(feet, radius, colors, alpha, tick)
 			_draw_ring(feet, radius, colors, alpha, 4.0)
 		&"rune_ring":
-			_draw_rune(feet, radius, colors, alpha, tick)
+			_shapes.draw_rune(feet, radius, colors, alpha, tick, SkillShapes.archetype_of(a, f.stats))
 		&"sky_bolts":
 			# Bolts of the spell striking all over the area, a few at a time.
 			for k in 4:
@@ -3128,7 +3171,9 @@ func _draw_area_charge(shape: StringName, f: FighterState, feet: Vector2, full: 
 			# The reach, and a second ring filling in from the center as it charges.
 			var grow := clampf(float(f.action_tick + 1) / maxi(f.action.startup, 1), 0.0, 1.0)
 			_draw_ring(feet, full, colors, 0.3 + 0.25 * grow, 2.5)
-			_draw_ring(feet, full * grow, colors, 0.2 + 0.2 * grow, 1.5)
+			if not _stage.casting(f):
+				# The filling ring; with a cast mark under the caster it would be a second circle on it.
+				_draw_ring(feet, full * grow, colors, 0.2 + 0.2 * grow, 1.5)
 
 
 ## A ring on the ground around `center`, in ink with the glow color on top, and
@@ -3544,6 +3589,16 @@ func _effect_colors(action_id: StringName) -> Array:
 	return STYLE.type_colors(LOOKS.element(action_id))
 
 
+## [glow, core] of a hit's burst: a physical Skill of rung 2 and up in its attacker's archetype accent
+## (skill look pass), else its element's.
+func _hit_colors(attacker: FighterState, hit_type: StringName, hit_rung: int) -> Array:
+	if hit_type in SkillShapes.PHYSICAL and hit_rung >= ImpactWeight.RUNG_ENDER:
+		var accent: Array = STYLE.archetype_accents.get(SkillShapes.archetype_of(attacker.action, attacker.stats), [])
+		if accent.size() == 2:
+			return accent
+	return STYLE.type_colors(hit_type)
+
+
 func _lightning() -> Array:
 	return STYLE.type_colors(&"lightning")
 
@@ -3553,10 +3608,12 @@ func _lightning() -> Array:
 func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 	if f.status != FighterState.Status.ACTION or not f.action.pass_through:
 		return
+	if not SkillStaging.off and SkillStaging.strike_shape(f.action, LOOKS) == SkillStaging.RUSH and LOOKS.element(f.action.id) != &"lightning":
+		return  # SkillStaging draws a rush's streak, sized by its rung.
 	var k := f.action_tick - f.action.move_start
 	if k < 0 or k >= f.action.move_frames:
 		return
-	var colors: Array = _effect_colors(f.action.id)
+	var colors: Array = SkillShapes.colors_of(f.action, f.stats)
 	var along := _screen_dir(f.facing)
 	var back := -along * 60.0
 	var side := along.orthogonal() * 6.0
@@ -3716,7 +3773,10 @@ func _draw_projectiles() -> void:
 		var ground := to_screen(p.pos)
 		var r := float(data.radius)
 		var shape := LOOKS.projectile_shape(p.action.id, data.speed)
-		var colors: Array = _effect_colors(p.action.id)
+		var owner: FighterState = sim.fighters[p.owner] if p.owner >= 0 and p.owner < sim.fighters.size() else null
+		var owner_stats: FighterStats = owner.stats if owner else null
+		var colors: Array = SkillShapes.colors_of(p.action, owner_stats)
+		var size_rung := SkillShapes.size_rung(p.action, owner_stats)
 		var age := data.lifetime - p.ticks_left
 		if data.burst_radius > 0 and data.rain_count > 0 and data.speed == 0:
 			_draw_rain_drop(p, age)
@@ -3728,7 +3788,18 @@ func _draw_projectiles() -> void:
 			_draw_familiar(p, ground, age)
 			continue
 		if data.speed == 0:
-			_draw_strike(shape, ground, r, colors, age, data.lifetime)
+			var fading := clampf(float(data.lifetime - age) / 8.0, 0.0, 1.0)
+			_shapes.draw_overdraw(ground, r, ImpactWeight.area_outer(r, size_rung, ViewSettings.reduced_effects_on()),
+				colors, fading)
+			if shape == &"rune":
+				_shapes.draw_rune(ground, r * (0.6 + 0.6 * clampf((age + 1) / 6.0, 0.0, 1.0)), colors, fading, age,
+					SkillShapes.archetype_of(p.action, owner_stats))
+			elif shape == &"pillar":
+				# A caster's own pillar is drawn by its sky strike, which outlives the hit.
+				if not _sky_strikes.any(func(st): return st.pos == p.pos and st.shape == &"pillar"):
+					_shapes.draw_pillar(ground, r, colors, age, data.lifetime, size_rung)
+			else:
+				_draw_strike(shape, ground, r, colors, age, data.lifetime)
 			continue
 		var along := _screen_dir(p.facing) if p.dir == Vector2i.ZERO else _screen_vector(p.dir)
 		if data.motion == ProjectileData.Motion.ORBIT:
@@ -3738,6 +3809,8 @@ func _draw_projectiles() -> void:
 			_draw_ground_projectile(shape, ground, along, r, colors, age, traveled)
 			continue
 		r *= FLYING_SCALE
+		# Larger by rung (skill look pass): the head, never a boss's or a soldier's.
+		r = ImpactWeight.head_radius(r, size_rung)
 		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
 		_floor_wash(r, Color(STYLE.ink, 0.45))
 		draw_set_transform(Vector2.ZERO)
@@ -3749,7 +3822,14 @@ func _draw_projectiles() -> void:
 			# melts into a brown floor.
 			_facet(c, r * 1.7, Color(STYLE.flash, STEEL_GLINT_ALPHA * 0.4))
 			_arc(c, r * 1.7, 0.0, TAU, 0, Color(STYLE.ink, 0.5), 2.0)
-		_draw_flying(shape, c, along, r, colors, age, data.max_hits > 1)
+		if shape == &"beam" and owner:
+			# A true beam from the caster's hand to its head.
+			var hand := to_screen(owner.pos) - Vector2(0, RIG.shoulder_height) + along * float(owner.stats.radius())
+			_shapes.draw_beam(hand, c, r, colors, age, size_rung)
+		elif shape == &"orb":
+			_shapes.draw_orb(c, along, r, colors, age)
+		else:
+			_draw_flying(shape, c, along, r, colors, age, data.max_hits > 1)
 
 
 ## Every flying projectile leaves a trail (art revamp 2026-11-06): a tapered streak
@@ -4689,7 +4769,8 @@ func _draw_sky_strikes() -> void:
 		draw_set_transform(Vector2.ZERO)
 		match st.shape:
 			&"pillar":
-				_draw_column(ground, r, colors, alpha)
+				# Falls from above and lands on its ground ring (skill look pass), on the strike's own clock.
+				_shapes.draw_pillar(ground, r, colors, st.age, SKY_STRIKE_LIFE, int(st.get("rung", 1)))
 			&"lightning":
 				_draw_bolt(ground - Vector2(0, 420), ground, Color(colors[1], alpha), 5.0, st.age)
 				_draw_bolt(ground - Vector2(-20, 420), ground, Color(colors[0], 0.7 * alpha), 3.0, st.age + 5)

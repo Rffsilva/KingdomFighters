@@ -4,7 +4,7 @@ bright and how major every music track is. The sound direction
 (.claude/skills/sound-bible) is dark and dangerous: low, heavy, hard hitting
 effects and minor, low-registered music; these numbers find what isn't.
 
-  python3 tools/sound_audit.py sfx [--json out.json] [--all]
+  python3 tools/sound_audit.py sfx [--json out.json] [--all] [--bank other.bank]   (also check, ladder, families)
   python3 tools/sound_audit.py music [--json out.json]
   python3 tools/sound_audit.py families            every family of sounds, averaged
   python3 tools/sound_audit.py recipes             how much of each recipe is chip voices
@@ -50,6 +50,8 @@ Flags (thresholds at the top; guides, not targets to game):
           degrees (major 3rd, 6th, 7th) than dark ones (minor 2nd, 3rd, 6th, tritone)
   SHRILL  a track whose lead sits above LEAD_MIDI_MAX
   BRIGHTLEAD a track led by a bright, playful voice (BRIGHT_VOICES)
+  NOAIR   a swing whose centroid is under SWING_CENTROID_MIN: a low woomp, not a rush of air (the sampled
+          rollout, 2026-11-12; swings are no longer judged as impacts)
   DULL    a hit, block, parry, blast, KO or kill with less than DULL_MIN of the energy of its first
           DULL_MS over DULL_HZ: all thud, no crack (the impact pass, 2026-11-11; `early` in --json)
   LADDER  (`ladder`, and `check`) a kind of hit whose rungs (LADDER_RUNGS: hit l, m, h, its blast,
@@ -135,12 +137,14 @@ DULL_MIN = 0.15
 LADDER_RUNGS = ("hit_{kind}_l", "hit_{kind}_m", "hit_{kind}_h", "blast_{kind}", "hit_super")
 LADDER_LABELS = ("l", "m", "h", "blast", "super")
 LADDER_BLOW_MS = 250.0
+## A swing is a rush of air (the sampled rollout, 2026-11-12): its centroid is at least this (NOAIR).
+SWING_CENTROID_MIN = 900.0
 ## Sounds allowed to rise (rewards and menus may lift; dread is still wanted).
 RISE_OK_PREFIXES = ("ui_", "jingle_", "gold_", "potion_", "gem_upgrade", "heal", "buff_", "chest_open")
 
 
-def read_bank(path=BANK):
-    with open(path, "rb") as f:
+def read_bank(path=None):
+    with open(path or BANK, "rb") as f:
         data = f.read()
     assert data[:4] == b"KFSB", "not a sound bank"
     version, rate, count = struct.unpack("<HIH", data[4:12])
@@ -282,7 +286,10 @@ def print_ladder(rows):
 
 
 def is_impact(name):
-    return name.startswith(IMPACT_PREFIXES) or (name.startswith("swing_") and name.endswith("_h"))
+    # Swings are air since the sampled rollout (2026-11-12, Ricardo disliked the dull low "woomps"): a heavy
+    # swing is no longer judged as an impact (HIGH, NOBODY) but by NOAIR below. The rule that it sits under
+    # its hit is test_sound.gd's test_combat_levels.
+    return name.startswith(IMPACT_PREFIXES)
 
 
 def is_dull_checked(name):
@@ -300,6 +307,8 @@ def sfx_flags(r):
             flags.append("SOFT")
     if is_dull_checked(r["name"]) and r.get("early", 1.0) < DULL_MIN:
         flags.append("DULL")
+    if r["name"].startswith("swing_") and r["centroid"] < SWING_CENTROID_MIN:
+        flags.append("NOAIR")
     if r["pitch"] > SQUEAK_HZ:
         flags.append("SQUEAK")
     if r["contour"] > RISE_SEMITONES and not r["name"].startswith(RISE_OK_PREFIXES):
@@ -784,10 +793,15 @@ def main():
     ap.add_argument("files", nargs="*")
     ap.add_argument("--json")
     ap.add_argument("--all", action="store_true", help="list unflagged sounds too")
-    ap.add_argument("--bank", action="append", help="audition: a bank to play from (twice to compare A then B)")
+    ap.add_argument("--bank", action="append", help="audition: a bank to play from (twice to compare A then B); "
+                    "sfx, families, check, ladder: the bank to measure")
     ap.add_argument("--jobs", type=int, default=4, help="mix: how many tracks are measured at once")
     ap.add_argument("--names", help="audition: comma separated sound names, a trailing * for a prefix")
     args = ap.parse_args()
+    if args.bank and args.what in ("sfx", "families", "check", "ladder"):
+        # Measure another bank (a sound frame's candidate) instead of audio/sfx.bank.
+        global BANK
+        BANK = args.bank[0]
     if args.what == "audition":
         audition(args.files[0], args.names.split(","), args.bank or [BANK])
         return

@@ -58,6 +58,25 @@ const DIM_STRENGTH := [0.0, 0.0, 0.0, 0.4, 0.5]
 ## A big Super holds its beat longer.
 const DIM_TICKS := [0, 0, 0, 10, 14]
 
+# --- Skill shapes by rung (skill look pass 2026-11-12, view only: hitboxes do not change). ---
+
+## How much larger a flying projectile's head is drawn than its hitbox (on top of ArenaView.FLYING_SCALE).
+const HEAD_SCALE := [1.0, 1.1, 1.3, 1.6, 1.9]
+## The smallest radius in pixels a projectile's head is drawn at (0: none): a Special reads against a 95 px
+## fighter, a Super is bigger than the fighter's chest.
+const HEAD_MIN_RADIUS := [0.0, 0.0, 16.0, 26.0, 34.0]
+## How much taller and wider a pillar of light is drawn (it falls from this many times its base height).
+const PILLAR_SCALE := [1.0, 1.1, 1.25, 1.55, 1.9]
+## A soft outer band drawn past an area's or a strike's true hit radius, as a share of that radius. The band
+## is faint and has no inked edge: the inked ring stays the real reach. Dropped with Reduced effects.
+const OVERDRAW := [0.0, 0.0, 0.12, 0.25, 0.4]
+## The smallest radius an area or a strike of a Super is drawn at (0: its true radius); the hitbox ring is
+## still drawn at the true radius, the rest is overdraw.
+const AREA_MIN_RADIUS := [0.0, 0.0, 0.0, 70.0, 100.0]
+## A beam's soft edge, in times its hitbox radius, and how big its flares at the hand and the hit point are.
+const BEAM_EDGE := [1.4, 1.6, 2.0, 2.6, 3.2]
+const BEAM_FLARE := [1.0, 1.1, 1.3, 1.7, 2.2]
+
 
 static func clamp_rung(rung: int) -> int:
 	return clampi(rung, MIN_RUNG, MAX_RUNG)
@@ -159,3 +178,115 @@ static func dim_strength(r: int, reduced := false) -> float:
 
 static func dim_ticks(r: int) -> int:
 	return int(_at(DIM_TICKS, r))
+
+
+# --- Skill staging (skill look pass 2026-11-12, SkillStaging): strike shapes, cast marks, aftermath, sky. ---
+# Index 0 is rung 1, as above. Rungs 1 and 2 (Combo hits, enders) draw no staging: their weapon trail is enough.
+
+## A shapeless weapon Skill's strike shape (ghost arc, phantom slam, thrust lance) drawn at the hitbox's reach
+## times this, so a Super's arc owns far more of the screen than a Special's. The hitbox is unchanged.
+const STRIKE_SCALE := [0.0, 0.0, 1.35, 2.0, 2.7]
+## The strike shape's ink and colour band width (px).
+const STRIKE_WIDTH := [0.0, 0.0, 12.0, 17.0, 23.0]
+## Ticks the strike shape lingers after its active frames.
+const STRIKE_LINGER := [0, 0, 8, 12, 16]
+## A rush's afterimages: copies of the fighter left along the path (one every few ticks) and how long each lives.
+const RUSH_GHOSTS := [0, 0, 4, 6, 9]
+const RUSH_GHOST_EVERY := [0, 0, 3, 2, 2]
+const RUSH_GHOST_LIFE := [0, 0, 14, 18, 24]
+## The cast mark on the floor and the aura on the caster through a Skill's startup: radius (px) and opacity.
+const CAST_RADIUS := [0.0, 0.0, 70.0, 96.0, 124.0]
+const CAST_ALPHA := [0.0, 0.0, 0.9, 0.95, 1.0]
+## Seconds an aftermath decal lingers where a Skill's strike ended (0: none). Off with Reduced effects.
+const AFTERMATH_SECONDS := [0.0, 0.0, 3.0, 6.0, 9.0]
+## The sky moment of a big area or rain Super: the element wash's opacity over the dimmed world and the
+## percent the camera pulls out (both 0 with Reduced effects). Only rung 5.
+const SKY_WASH := [0.0, 0.0, 0.0, 0.0, 0.32]
+const SKY_PULL_PERCENT := [0.0, 0.0, 0.0, 0.0, 10.0]
+
+
+static func strike_scale(r: int) -> float:
+	return float(_at(STRIKE_SCALE, r))
+
+
+static func strike_width(r: int) -> float:
+	return float(_at(STRIKE_WIDTH, r))
+
+
+static func strike_linger(r: int) -> int:
+	return int(_at(STRIKE_LINGER, r))
+
+
+static func rush_ghosts(r: int) -> int:
+	return int(_at(RUSH_GHOSTS, r))
+
+
+static func rush_ghost_every(r: int) -> int:
+	return int(_at(RUSH_GHOST_EVERY, r))
+
+
+static func rush_ghost_life(r: int) -> int:
+	return int(_at(RUSH_GHOST_LIFE, r))
+
+
+static func cast_radius(r: int) -> float:
+	return float(_at(CAST_RADIUS, r))
+
+
+static func cast_alpha(r: int) -> float:
+	return float(_at(CAST_ALPHA, r))
+
+
+## Seconds an aftermath decal lingers (0 with Reduced effects: decals are dropped).
+static func aftermath_seconds(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(AFTERMATH_SECONDS, r))
+
+
+static func sky_wash(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(SKY_WASH, r))
+
+
+static func sky_pull_percent(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(SKY_PULL_PERCENT, r))
+
+
+## Times its hitbox a projectile's head is drawn (sizes stay with Reduced effects).
+static func head_scale(r: int) -> float:
+	return float(_at(HEAD_SCALE, r))
+
+
+static func head_min_radius(r: int) -> float:
+	return float(_at(HEAD_MIN_RADIUS, r))
+
+
+## The drawn radius of a projectile's head whose hitbox (already times FLYING_SCALE) is `radius`.
+static func head_radius(radius: float, r: int) -> float:
+	return maxf(radius * head_scale(r), head_min_radius(r))
+
+
+static func pillar_scale(r: int) -> float:
+	return float(_at(PILLAR_SCALE, r))
+
+
+## The soft band past an area's true radius, as a share of it (0 with Reduced effects).
+static func overdraw(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(OVERDRAW, r))
+
+
+static func area_min_radius(r: int) -> float:
+	return float(_at(AREA_MIN_RADIUS, r))
+
+
+## How far out the soft band of an area of true radius `radius` reaches (the true radius when there is none).
+static func area_outer(radius: float, r: int, reduced := false) -> float:
+	if reduced:
+		return radius
+	return maxf(radius * (1.0 + overdraw(r)), minf(area_min_radius(r), radius * 2.5))
+
+
+static func beam_edge(r: int) -> float:
+	return float(_at(BEAM_EDGE, r))
+
+
+static func beam_flare(r: int) -> float:
+	return float(_at(BEAM_FLARE, r))

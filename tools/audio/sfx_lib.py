@@ -1156,13 +1156,32 @@ def recipes():
     r.update(sfx_world.recipes())
     import sfx_siege
     r.update(sfx_siege.recipes())
+    # Every combat sound is made from CC0 recordings since 2026-11-12 (Ricardo rejected two synthesized
+    # rounds): tools/audio/sfx_sampled.py replaces the recipes above for its ids, same ids and takes.
+    import sfx_sampled
+    for name, fn in sfx_sampled.recipes().items():
+        r[name] = _Sampled(name, fn)
     return r
+
+
+class _Sampled:
+    """A recipe from sfx_sampled: rendered and finished there (room, crack, length, loudness), so it skips
+    sfx32.polish, which was made for the synthesized sounds."""
+
+    def __init__(self, name, fn):
+        self.name, self.fn = name, fn
+
+    def __call__(self):
+        import sfx_sampled
+        return sfx_sampled.render(self.name, self.fn)
 
 
 def build(name, fn):
     """Render one sound, with its noise seeded by its name so every run gives
     the same bytes."""
     s._rng = np.random.default_rng(zlib.crc32(name.encode()))
+    if isinstance(fn, _Sampled):
+        return s.to_int16(fn())
     return s.to_int16(sfx32.polish(name, fn()))
 
 

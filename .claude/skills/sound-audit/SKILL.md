@@ -24,7 +24,8 @@ Flags (thresholds at the top of the script):
 - **SOFT**: a hit, block, parry, strike or KO slower than 12 ms to its peak.
 - **SQUEAK**: a tonal sound pitched over 700 Hz.
 - **CHEERY**: a sound whose pitch rises more than 3 semitones (menus and rewards excepted).
-- **DULL** (2026-11-11, the impact pass): a hit, block, parry, blast, KO or kill with under 15% (`DULL_MIN`) of the energy of its first 20 ms over 2.5 kHz: all thud, no crack. Column `early` in `--json`. Before the pass the hits measured 1 to 12%, after it 18 to 36%. Fix with `dark.bite` and the shares in `sfx_lib.py`, never by brightening the tail.
+- **DULL** (2026-11-11, the impact pass): a hit, block, parry, blast, KO or kill with under 15% (`DULL_MIN`) of the energy of its first 20 ms over 2.5 kHz: all thud, no crack. Column `early` in `--json`. Before the pass the hits measured 1 to 12%, after it 18 to 36%. Fix with `dark.bite` and the shares in `sfx_lib.py`, never by brightening the tail; for the recorded combat sounds (2026-11-12) with `sfx_sampled.crack` and the profile's `crack` share.
+- **NOAIR** (2026-11-12): a swing whose centroid is under `SWING_CENTROID_MIN` (900 Hz): a woomp with no air. Swings are no longer judged as impacts (HIGH, NOBODY): a recorded swing is air by nature, its weight comes from the hit. Fix in `sfx_sampled.air` / `SWING_AIR`.
 - **LADDER** (`python3 tools/sound_audit.py ladder`, also failed by `check`): a kind of hit whose rungs `hit_<kind>_l < _m < _h < blast_<kind> < hit_super` are not each louder in the blow (RMS of its first 250 ms) and heavier in the body band (its whole energy in 120 to 600 Hz). The layered ladder as the game plays it: `python3 tools/audio/impact_ladder.py out.mp3`.
 
 `recipes` counts calls to chip voices (`pulse`, `blip`, `arp_up`, `bitcrush`, `_melody`) against the others in each function of `tools/audio/sfx_lib.py`. The direction's target is 0 in anything physical.

@@ -239,12 +239,13 @@ func draw(canvas: CanvasItem, f: FighterState, feet: Vector2,
 		# Afterimages of a dodge, oldest first, each where the body was.
 		var base := _ko_xf
 		for g in _anim_state.get(f.get_instance_id(), {}).get("ghosts", []):
-			var age := float(tick - int(g.tick)) / float(maxi(rig.dodge_ghost_life, 1))
+			var age := float(tick - int(g.tick)) / float(maxi(int(g.get("life", rig.dodge_ghost_life)), 1))
 			if age <= 0.0 or age >= 1.0:
 				continue
 			var d := Vector2(g.pos - f.pos) / float(CombatSim.UNITS_PER_PX)
 			_ko_xf = Transform2D(0.0, Vector2(d.x, d.y * y_scale)) * base
-			var ghost := Color(rig.dodge_ghost_color, rig.dodge_ghost_color.a * (1.0 - age))
+			var shade: Color = g.get("color", rig.dodge_ghost_color)
+			var ghost := Color(shade, shade.a * (1.0 - age))
 			_draw_figure(canvas, f, posed, look, race_look, ghost, ghost.a)
 		_ko_xf = base
 	if fall == 0.0 and rig.rim_color.a > 0.0 and tint.a >= 1.0 and not ViewSettings.reduced_effects_on():
@@ -1007,10 +1008,14 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			st.head = head_lean
 		# A dodge leaves afterimages where the body was (rig.dodge_ghosts).
 		var ghosts: Array = st.get("ghosts", [])
-		ghosts = ghosts.filter(func(g): return tick - int(g.tick) < rig.dodge_ghost_life)
+		ghosts = ghosts.filter(func(g): return tick - int(g.tick) < int(g.get("life", rig.dodge_ghost_life)))
 		if p != -1 and p != FighterState.Phase.RECOVERY and f.action.kind == ActionData.Kind.DODGE \
 				and f.action_tick % maxi(rig.dodge_ghost_every, 1) == 0 and ghosts.size() < rig.dodge_ghosts * 2:
 			ghosts.append({"pos": f.pos, "tick": tick})
+		# A rushing Skill leaves a chain of them in its colours (SkillStaging.rush_ghost, set by the view).
+		elif not rush_ghost.is_empty() and f.action_tick % maxi(int(rush_ghost.every), 1) == 0 \
+				and ghosts.size() < int(rush_ghost.most):
+			ghosts.append({"pos": f.pos, "tick": tick, "life": int(rush_ghost.life), "color": rush_ghost.color})
 		st.ghosts = ghosts
 	crouch = float(st.dip)
 	head_lean = st.head
@@ -1586,6 +1591,9 @@ const BOSS_BUILDS_PATH := "res://data/boss_builds.json"
 ## The fighter being drawn threw its weapon to come back and it has not yet (a ProjectileData.returns in the air):
 ## the view sets it before each fighter, the hand is drawn empty.
 static var weapon_away := false
+## A rush Skill's afterimages for the fighter being drawn ({} for none): {color, every, most, life}.
+## Set by the view around each draw, like weapon_away (SkillStaging.rush_ghost).
+static var rush_ghost := {}
 static var _boss_builds := {}
 static var _boss_stances := {}
 static var _boss_builds_read := false
