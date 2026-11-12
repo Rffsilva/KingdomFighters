@@ -33,6 +33,9 @@ TOOLS = {
     "quartermaster": ("peddler_lantern", "Peddler's Lantern", "wand/archmage_wand"),
     "war_marshal": ("campaign_baton", "Campaign Baton", "wand/archmage_wand"),
     "gambler": ("gambler_cup", "Dice Cup", "wand/archmage_wand"),
+    "folk_farmer": ("farmer_pitchfork", "Pitchfork", "spear/spear"),
+    "folk_healer": ("healer_censer", "Herb Censer", "wand/archmage_wand"),
+    "folk_farrier": ("farrier_hammer", "Shoeing Hammer", "war_hammer/war_hammer"),
 }
 
 

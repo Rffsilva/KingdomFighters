@@ -2,7 +2,7 @@
 
 Races add variety to enemies, missions and dungeons (decided 2026-10-24, from the user's Races definition document). The **humans** are who the player is: the first race, **100% on every stat**, jacks of all trades and the frame of reference for every other race. For now races are **enemy only**: the player is a human. They can be unlocked later.
 
-Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins** and the **Skeletons**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Soldiers have their own weapons and armor since 2026-10-25 (see Soldier gear). Race Fighters were built 2026-10-28 (see Race Fighters below). Not built yet: Civilians, more races (the next themes' races), soldier weapons for the humans.
+Built so far (2026-10-24): the race data, the star chart and its budget tracker, the multipliers in the sim, the **Goblins** and the **Skeletons**, the soldier unit types (**Grunt, Champion, Elite**) and a race and unit picker for the Training Room's dummy. Soldiers have their own weapons and armor since 2026-10-25 (see Soldier gear). Race Fighters were built 2026-10-28 (see Race Fighters below). Civilians and the humans' soldier weapons are built since (see line on Civilians below).
 
 ## The race star chart
 
@@ -97,7 +97,7 @@ How a unit is held back: `UnitData` flags (`allow_medium`, `allow_heavy`, `can_b
 
 **Fighters** are the same as players: they have stats, Skills and the archetypes of their race, are named and show their resources. The unit is `data/units/fighter.tres` (everything on at 100%); the **named Fighters** of each race are built, see Race Fighters below.
 
-**Civilians** (blacksmiths, farmers, medics) come later. **Bosses** are a class of their own with their own sizes, abilities and definition; each is built on its own. The Crypt's three goblin bosses are built (2026-10-25), see [bosses.md](bosses.md); the goblin god, a huge goblin with floor-wide area attacks and rocks to hide behind, is an idea for later.
+**Civilians**: each land's own race works its camps (`WorldRegion.civilian_figure`, work gear by job, 2026-11-07 to 11-08), and **the Kingdom's folk** keep every land's outpost with the Quartermaster (built 2026-11-12, view only): a farrier at his anvil, a healer at a cot and a farmer at a hay bale, in outfits of their own (`tools/lowpoly/npc_armor.py` `farrier`, `healer`, `farmer`, legs borrowed from the courtyard NPCs to save art budget; tools `farrier_hammer`, `healer_censer`, `farmer_pitchfork`; `WorldAlive.FOLK`, cast ids `folk_*`); they never flee and glance at the player. The humans' soldier weapons (levy sword, sergeant blade, halberd, longbow) came with Battles (#953). **Bosses** are a class of their own with their own sizes, abilities and definition; each is built on its own. The Crypt's three goblin bosses are built (2026-10-25), see [bosses.md](bosses.md); the goblin god, a huge goblin with floor-wide area attacks and rocks to hide behind, is an idea for later.
 
 ### Race Fighters (decided and built 2026-10-28, numbers Proposed)
 

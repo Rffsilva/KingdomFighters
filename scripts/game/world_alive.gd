@@ -111,6 +111,7 @@ func _make_things() -> void:
 		_make_critters()
 	if map.region.civilians:
 		_make_civilians()
+	_make_folk()
 
 
 func _make_critters() -> void:
@@ -218,6 +219,23 @@ func _make_civilians() -> void:
 	_add(&"goblin", o + Vector2(-230, 140), {"job": &"hoop", "hide": o + Vector2(-300, 60), "kid": true, "lag": 40})
 	_add(&"goblin", o + Vector2(260, 100), {"job": &"wash", "hide": o + Vector2(320, 40)})
 	_add(&"goblin", o + Vector2(200, -200), {"job": &"drum", "hide": o + Vector2(260, -240)})
+
+
+## The Kingdom's folk who keep every land's outpost with the Quartermaster (to-do sweep 2026-11-12, "Civilians"):
+## a farrier at his anvil, a healer at a cot and a farmer at a hay bale. Humans on the player's side: they never
+## flee, they glance at the player now and then (`NpcMotion`) and play their tool's move in their act window.
+## Spots are offsets from the outpost's center, inside its ring of carts (`FOLK`).
+const FOLK := [
+	[&"folk_farrier", Vector2(-200, 110), &"anvil"],
+	[&"folk_healer", Vector2(-20, 165), &"cot"],
+	[&"folk_farmer", Vector2(250, 160), &"hay"],
+]
+
+
+func _make_folk() -> void:
+	var o := Vector2(map.outpost)
+	for f in FOLK:
+		_add(&"folk", o + f[1], {"who": f[0], "prop": f[2]})
 
 
 func _tent_of(camp_id: int) -> Vector2:
@@ -427,6 +445,44 @@ func _draw_slot(canvas: CanvasItem, p: RefCounted, slot: int) -> void:
 			canvas.draw_line(s + Vector2(-f * 20.0, -16), s + Vector2(-f * 26.0, -20), Color(0.8, 0.5, 0.5), 2.0)
 		&"goblin":
 			_draw_goblin(canvas, p, t, s)
+		&"folk":
+			_draw_folk(canvas, p, t, s)
+
+
+## One of the outpost's folk (`FOLK`) and the thing it works at: the prop stands on the side away from the camera's
+## right, the figure looks about, glances at the player and works its act (`NpcMotion` rows of the same id).
+func _draw_folk(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) -> void:
+	var who: StringName = t.who
+	var me: Vector2 = p.at(player)
+	var toward := NpcMotion.idle_facing(who, frame)
+	if NpcMotion.glancing(who, frame, s.distance_to(me)):
+		toward = NpcMotion.facing_index(s, me)
+	var act := NpcMotion.act_repeating(who, frame)
+	var behind: bool = t.prop == &"hay"
+	if behind:
+		_draw_folk_prop(canvas, p, t.prop, s)
+	p._shadow(canvas, s, 16.0)
+	p.figures.draw(canvas, who, s, toward, act, frame)
+	if not behind:
+		_draw_folk_prop(canvas, p, t.prop, s)
+
+
+func _draw_folk_prop(canvas: CanvasItem, p: RefCounted, prop: StringName, s: Vector2) -> void:
+	match prop:
+		&"anvil":
+			var a := s + Vector2(30, 10)
+			p._shadow(canvas, a, 18.0)
+			p._box(canvas, a, 16.0, 10.0, 12.0, p.c(&"wood_dark"), p.c(&"wood"))
+			p._box(canvas, a + Vector2(0, -12), 26.0, 10.0, 8.0, p.c(&"iron"), p.c(&"iron").lightened(0.25))
+		&"cot":
+			var a := s + Vector2(-44, 14)
+			p._shadow(canvas, a, 30.0)
+			p._box(canvas, a, 54.0, 20.0, 10.0, p.c(&"wood_dark"), p.c(&"bone"))
+			p._ellipse(canvas, a + Vector2(-18, -14), 7.0, 5.0, p.c(&"bone").lightened(0.2))
+		&"hay":
+			var a := s + Vector2(36, -6)
+			p._shadow(canvas, a, 26.0)
+			p._box(canvas, a, 34.0, 20.0, 18.0, p.c(&"gold").darkened(0.35), p.c(&"gold").darkened(0.15))
 
 
 func _draw_goblin(canvas: CanvasItem, p: RefCounted, t: Dictionary, s: Vector2) -> void:

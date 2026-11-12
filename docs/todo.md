@@ -204,8 +204,6 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Races and enemies (see [design/races.md](design/races.md))
 - [ ] **Skeleton and Graveyard numbers**: the Graveyard reuses the Crypt's level rules and room weights (fewer rest rooms) untouched; and the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
-- [ ] **Civilians** (blacksmiths, farmers, medics) and **soldier weapons for the humans**. (added 2026-10-25)
-  **Status:** on request · **Size:** M · **Waiting for:** Ricardo asking (the extra themes were dropped 2026-10-28)
 - [ ] **Stun**, the last crowd control status (see the status effects in [design/combat.md](design/combat.md)). (added 2026-10-25)
   **Status:** ask · **Size:** M · **Waiting for:** the user's answer
   **Ask:** how long does a stun last, can it be broken by damage, and which Skills apply it? Recommended: a hard stop for a short fixed time (1 second at most), the poise bar breaking applies it, no Skill gives it at first.

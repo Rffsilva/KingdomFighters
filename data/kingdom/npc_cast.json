@@ -1,5 +1,5 @@
 {
-	"_about": "The courtyard NPCs as low-poly figures (depth pass 2026-11-07): drawn by NpcFigures with the fighters' painter, so they have volume, 5 facings and turn toward the character. look: Appearance fields. armor: data/npc_gear paths (each NPC has outfits of its own, tools/lowpoly/npc_armor.py, written by tools/gen_npc_gear.py) (helm, chest, gloves, pants; leave one out to show the face or hair). weapon / off_hand: WeaponData paths. size: percent of a fighter. act: the weapon move played in the NPC's act window (NpcMotion.DEFS), light, medium, heavy or unique, or empty. race: a RaceData path (the figure takes the race's body and head). Scrapmoor folk are here too: the Quartermaster and the goblin civilians (goblin, goblin_kid). _jobs: the camps' folk wear work gear over their race's body by job (`draw_as(..., job)`): a cook's toque and apron, a smith's apron, a gambler's eyeshade, a digger's lamp, an acolyte's robe. weapon: an NPC's own tool (tools/lowpoly/npc_tools.py, data/npc_gear/tools/), a copy of a weapon whose moves and hold it shares. head: percent the head is drawn at over the body's size (the children's: a big head on a slight body). Crowds differ by variant (NpcFigures.VARIANTS: size, width, bare headed).",
+	"_about": "The courtyard NPCs as low-poly figures (depth pass 2026-11-07): drawn by NpcFigures with the fighters' painter, so they have volume, 5 facings and turn toward the character. look: Appearance fields. armor: data/npc_gear paths (each NPC has outfits of its own, tools/lowpoly/npc_armor.py, written by tools/gen_npc_gear.py) (helm, chest, gloves, pants; leave one out to show the face or hair). weapon / off_hand: WeaponData paths. size: percent of a fighter. act: the weapon move played in the NPC's act window (NpcMotion.DEFS), light, medium, heavy or unique, or empty. race: a RaceData path (the figure takes the race's body and head). Scrapmoor folk are here too: the Kingdom's folk at every land's outpost (folk_farrier, folk_healer, folk_farmer),  the Quartermaster and the goblin civilians (goblin, goblin_kid). _jobs: the camps' folk wear work gear over their race's body by job (`draw_as(..., job)`): a cook's toque and apron, a smith's apron, a gambler's eyeshade, a digger's lamp, an acolyte's robe. weapon: an NPC's own tool (tools/lowpoly/npc_tools.py, data/npc_gear/tools/), a copy of a weapon whose moves and hold it shares. head: percent the head is drawn at over the body's size (the children's: a big head on a slight body). Crowds differ by variant (NpcFigures.VARIANTS: size, width, bare headed).",
 	"helper": {
 		"look": {
 			"sex": 0,
@@ -410,6 +410,67 @@
 		"act": "light",
 		"width": 120,
 		"lean": 40
+	},
+	"folk_farrier": {
+		"look": {
+			"sex": 0,
+			"face": 2,
+			"hair": 7,
+			"hair_color": 0,
+			"facial_hair": 6,
+			"skin": 3
+		},
+		"armor": {
+			"helm": "res://data/npc_gear/npc_farrier_cap.tres",
+			"chest": "res://data/npc_gear/npc_farrier_vest.tres",
+			"gloves": "res://data/npc_gear/npc_farrier_gloves.tres",
+			"pants": "res://data/npc_gear/npc_smith_trousers.tres"
+		},
+		"weapon": "res://data/npc_gear/tools/farrier_hammer.tres",
+		"size": 100,
+		"act": "light",
+		"width": 118
+	},
+	"folk_healer": {
+		"look": {
+			"sex": 1,
+			"face": 6,
+			"hair": 2,
+			"hair_color": 4,
+			"skin": 2,
+			"jewelry": 0
+		},
+		"armor": {
+			"helm": "res://data/npc_gear/npc_healer_coif.tres",
+			"chest": "res://data/npc_gear/npc_healer_robe.tres",
+			"gloves": "res://data/npc_gear/npc_healer_gloves.tres",
+			"pants": "res://data/npc_gear/npc_timekeeper_hem.tres"
+		},
+		"weapon": "res://data/npc_gear/tools/healer_censer.tres",
+		"size": 96,
+		"act": "light",
+		"width": 100,
+		"lean": 30
+	},
+	"folk_farmer": {
+		"look": {
+			"sex": 0,
+			"face": 8,
+			"hair": 1,
+			"hair_color": 3,
+			"facial_hair": 2,
+			"skin": 4
+		},
+		"armor": {
+			"helm": "res://data/npc_gear/npc_farmer_hat.tres",
+			"chest": "res://data/npc_gear/npc_farmer_smock.tres",
+			"gloves": "res://data/npc_gear/npc_farmer_sleeves.tres",
+			"pants": "res://data/npc_gear/npc_keeper_hose.tres"
+		},
+		"weapon": "res://data/npc_gear/tools/farmer_pitchfork.tres",
+		"size": 102,
+		"act": "light",
+		"width": 104
 	},
 	"_jobs": {
 		"stir": {
