@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"axels_reforged_greaves"
 unique_id = &"axels_reforged_greaves"
 rarity = 3
-art_id = &"imperator_pants"
 display_name = "Axel's Reforged Greaves"
 slot = 3
 armor_type = 5

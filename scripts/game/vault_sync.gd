@@ -40,7 +40,7 @@ var token := ""
 
 var _client: AccountClient
 var _server_url := ""
-var _synced := {"rev": 0, "roster": "", "chest": ""}
+var _synced := {"rev": 0, "roster": "", "chest": "", "settings": ""}
 var _ready_to_send := false
 var _busy := false
 var _wait := 0.0
@@ -111,7 +111,7 @@ func _process(delta: float) -> void:
 	_poll += CHECK_SECONDS
 	if not _ready_to_send:
 		_pull()
-	elif _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest:
+	elif _changed():
 		_send()
 	elif _poll >= POLL_SECONDS:
 		_pull()
@@ -155,8 +155,7 @@ func _on_pull(a: Dictionary) -> void:
 	if not _merge_device_saves(rev):
 		return
 	_ready_to_send = true
-	var changed: bool = _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest
-	if changed:
+	if _changed():
 		_send(rev)
 	else:
 		_set_status("Your characters are kept on your account.")
@@ -190,7 +189,7 @@ func resolve(choices: Dictionary) -> void:
 	pending = {}
 	_close_dialog()
 	_ready_to_send = true
-	if _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest:
+	if _changed():
 		_send()
 	else:
 		_set_status("Your characters are kept on your account.")
@@ -239,13 +238,18 @@ func _send(base := -1) -> void:
 	var chest_text := _read(SavePaths.account())
 	var op := {"op": "vault_put", "token": token, "rev": rev,
 			"roster": _parse(roster_text), "chest": _parse(chest_text)}
+	var settings := AutoSettings.export()
+	var settings_hash := _settings_hash()
+	if not settings.is_empty():
+		op["settings"] = settings
 	_client.request(op, func(a: Dictionary):
 		_busy = false
 		if not signed_in:
 			return
 		if a.get("ok", false):
 			_synced = {"rev": int(a.rev), "roster": roster_text.md5_text() if roster_text != "" else "",
-					"chest": chest_text.md5_text() if chest_text != "" else ""}
+					"chest": chest_text.md5_text() if chest_text != "" else "",
+					"settings": settings_hash}
 			_save_synced()
 			_set_status("Your characters are kept on your account.")
 		elif a.get("error", "") == "stale":
@@ -253,6 +257,18 @@ func _send(base := -1) -> void:
 			_set_status("Another device saved first. Your characters are now the newer copy.")
 		else:
 			_failed(a))
+
+
+## Whether a file differs from what the server last agreed on.
+func _changed() -> bool:
+	return _hash(SavePaths.characters()) != _synced.roster or _hash(SavePaths.account()) != _synced.chest \
+			or _settings_hash() != _synced.settings
+
+
+## The Combat options (`combat.cfg`) travel in the vault as a small dictionary.
+func _settings_hash() -> String:
+	var d := AutoSettings.export()
+	return JSON.stringify(d).md5_text() if not d.is_empty() else ""
 
 
 func _failed(a: Dictionary) -> void:
@@ -276,7 +292,11 @@ func _take(a: Dictionary) -> void:
 	var chest_text := JSON.stringify(a.chest, "\t")
 	_write(SavePaths.characters(), roster_text)
 	_write(SavePaths.account(), chest_text)
-	_synced = {"rev": int(a.rev), "roster": roster_text.md5_text(), "chest": chest_text.md5_text()}
+	# A server that never saved settings leaves this device's as they are.
+	if a.get("settings") is Dictionary and not a.settings.is_empty():
+		AutoSettings.import_settings(a.settings)
+	_synced = {"rev": int(a.rev), "roster": roster_text.md5_text(), "chest": chest_text.md5_text(),
+			"settings": _settings_hash()}
 	_save_synced()
 
 
@@ -308,7 +328,8 @@ static func _parse(text: String) -> Dictionary:
 
 func _load_synced() -> Dictionary:
 	var saved := _parse(_read(SavePaths.folder + "/" + SYNC_FILE))
-	return {"rev": int(saved.get("rev", 0)), "roster": str(saved.get("roster", "")), "chest": str(saved.get("chest", ""))}
+	return {"rev": int(saved.get("rev", 0)), "roster": str(saved.get("roster", "")), "chest": str(saved.get("chest", "")),
+			"settings": str(saved.get("settings", ""))}
 
 
 func _save_synced() -> void:

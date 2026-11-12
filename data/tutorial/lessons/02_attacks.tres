@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LessonData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="LessonData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/lesson_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/game/lesson_step.gd" id="2"]
@@ -31,6 +31,16 @@ roles = Array[StringName]([&"heavy"])
 min_combo = 2
 demo = Array[String](["10 light", "16 light", "26 light"])
 
+[sub_resource type="Resource" id="step_4"]
+script = ExtResource("2")
+intro = "You do not have to press every attack. Combat options let the game fire the kinds you choose, in every mode. Here it fires your Combo for you. Set it any time with the Trainer, or in Settings."
+instruction = "Stand near the dummy and do not press anything. The game hits it 3 times."
+goal = 1
+count = 3
+roles = Array[StringName]([&"light"])
+auto_flags = 1
+demo = Array[String](["120"])
+
 [resource]
 script = ExtResource("1")
 title = "Combo and Unique attacks"
@@ -40,4 +50,4 @@ player = ExtResource("3")
 player_pos = Vector2i(-60, 0)
 opponent = ExtResource("4")
 opponent_pos = Vector2i(0, 0)
-steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
+steps = Array[ExtResource("2")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3"), SubResource("step_4")])

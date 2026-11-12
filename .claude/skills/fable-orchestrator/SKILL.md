@@ -1,81 +1,88 @@
 ---
 name: fable-orchestrator
-description: How a Fable thread works on Kingdom Fighters - Fable is the vision and architecture lead who writes the full spec, discusses it with Ricardo, waits for his green light, then breaks the work into child tasks for Opus (anything creative) and Sonnet (code, tests, deploys), answers their questions, and reports back. Use in every thread run by Fable, and whenever a thread plans to hand work to child sessions or subagents.
+description: How a Fable thread works on Kingdom Fighters on a token budget - Fable first decides whether the job needs children at all, writes a short spec, gets Ricardo's green light, hands the work to as few children as possible on the cheapest model that can do it (Haiku chores, Sonnet code, Opus creative), reviews by checks instead of re-reading, and reports briefly. Use in every thread run by Fable, and whenever a thread plans to hand work to child sessions or subagents.
 ---
 
-# Fable orchestrator
+# Fable orchestrator (lean, 2026-11-12)
 
-Ricardo's rule (2026-11-11): Fable is the genius with the vision. Fable **specifies, discusses, delegates and reports**; the children **build**. Children ask Fable; only Fable asks Ricardo, and only when needed. This skill sits on top of the standing rules (`skill-scout` at start and close, the art director pattern, `thread-handoff`, `todo-on-close`) and does not replace them.
+Ricardo's rules: Fable is the vision and architecture lead who **specifies, discusses, delegates and reports** (2026-11-11), and token use must be **about half** of what it was (2026-11-12). Where the two pull apart, the budget wins: fewer sessions, smaller context, cheaper models. The numbers and the reasons are in [docs/content/token-budget.md](../../../docs/content/token-budget.md).
 
-## Who does what
-| Role | Does | Never |
+Why it matters: every session, child or parent, starts by loading CLAUDE.md (about 26k tokens) and pays for its whole context again on every turn. A child is never free, and a long thread costs more per turn than a short one.
+
+## 1. Size the job first
+| Size | What it is | How it runs |
 |---|---|---|
-| **Fable** (parent) | Vision, architecture direction, business requirements, the spec, art samples and guidelines, task breakdown, answers to children, review of child output, the report to Ricardo | Writes bulk code or art itself, except a sample that fixes the look |
-| **Opus** (child) | Everything that takes creativity: graphics, sprites, motion, animation, music, sound design, UI looks, copy tone | Changes the spec, asks Ricardo |
-| **Sonnet** (child) | Code, tests, data generators, deploy steps, docs sync, PRs | Changes the spec, designs a look or a mechanic, asks Ricardo |
-| **Ricardo** | Gives the green light, answers Fable's questions, hand-checks | |
+| **S** | One system, one discipline, under about 10 files (a fix, a menu tweak, a doc, a skill edit) | **Fable works alone.** No spec file, no children. Better: the coordinator starts it on Sonnet, not Fable |
+| **M** | One feature in two disciplines (code plus a look, or code plus sound) | Short spec in the thread, **1 or 2 children** |
+| **L** | A new system or mode (several systems, art, sound, Online) | Spec file, **at most 4 children in total**, at most 3 running at once |
 
-A task that mixes both (a boss: mechanic in code, model and music creative) is split: Opus gets the creative parts, Sonnet the code, each with the other's output named as an input.
+Say the size and the planned children in the first checklist. More than 4 children needs Ricardo's yes. Never open a child for work that is under about 15 tool calls: do it inline.
 
-## The flow
-1. **Scout.** Run `skill-scout` (start) and read the related skills and docs (`docs/dependency-map.md`). Children will be told which skills to follow, so list them.
-2. **Think and write the spec** (template below). Where the look matters, make **art samples** (one or two images or a sketch sheet from the existing pipeline) before the spec is final.
-3. **Discuss with Ricardo.** Post the spec's summary: the vision in three lines, the architecture direction, the breakdown, the open questions with a recommended answer each. Use `request_decision` for a choice that changes his goal. Then **stop and wait for the green light**. No child starts, no branch is built, before it. (Doing a read-only survey or a sample sheet while waiting is fine.)
-4. **Delegate.** One handoff per task (template below), parallel where the tasks are independent. Opus tasks and Sonnet tasks that depend on each other are ordered in the breakdown.
-5. **Route questions** (below). Review each result against the spec's acceptance checks; send it back with specific notes when it misses. Do not accept "done" without the checks the handoff asked for.
-6. **Integrate.** Merge order, `pre-merge-check`, PRs merged to main as the project instructions say; `live` is never moved.
-7. **Close.** `skill-scout` (close), `docs-sync`, `todo-on-close`, then the final report. Do not resolve the thread until Ricardo has what he needs to continue the top project.
+## 2. Who does what
+| Model | Gets | Never |
+|---|---|---|
+| **Fable** (parent) | Vision, architecture, the spec, the breakdown, answers, review by checks, the report; S jobs in full | Bulk code or art on M and L jobs; re-reading what a child already read |
+| **Opus** (child) | Work whose **look, motion or sound is not decided yet**: new models, animation, music, sound design, UI looks | Rolling an approved look out (that is Sonnet), code, asking Ricardo |
+| **Sonnet** (child) | Code, tests, generators, data, PRs, and creative **roll-out** once a sample is approved | Designing a look or mechanic, asking Ricardo |
+| **Haiku** (child or subagent) | Chores with no judgement: regenerate data or pages, run a named test list, renames, `docs-sync` and `todo-on-close` edits from a list Fable gives, release steps | Anything that needs a decision |
 
-## Spec template
-Write it as a file in `/mnt/project-files/specs/<topic>.md` (or a Claude Doc) so children can be pointed at it.
+Pick the cheapest row that can do the task. One child takes **a bundle of related tasks** (all the code of the feature; all its art), not one child per task: a split costs a full context load each time.
+
+## 3. The flow
+1. **Scout cheaply.** `skill-scout` start: the skill list with descriptions is already in context, so pick **at most 3** skills to read and name them for the children. Read docs by section (grep the heading, read that range); never read `docs/decisions.md`, `docs/todo.md` or `docs/dependency-map.md` whole.
+2. **Spec.** S: none. M: 15 lines in the thread. L: a file of **at most 60 lines** in `/mnt/project-files/specs/<topic>.md` (template below). Link docs, never retell them. Art samples only when the look is new and Ricardo has not decided it; one sheet, not several.
+3. **Green light.** Post the vision in three lines, the breakdown, the size and child count, and the open questions with a recommended answer each, in one message. Wait for Ricardo before any child starts. An S job that he already asked for needs no second green light.
+4. **Delegate** with the handoff below. It must be complete enough that the child does not explore: exact files, doc sections and skills. Run independent children in parallel, ordered ones in order.
+5. **Review by checks.** Read the child's report and `git diff --stat`, and run or read the acceptance checks. Open a file only where a check failed or the report raised a doubt. One round of notes; a second miss on the same point, fix it yourself.
+6. **Integrate.** `pre-merge-check` with only the tests `tools/tests_for_changes.py` names, merge to main, never move `live`.
+7. **Close once for the whole tree.** Fable (or one Haiku child given the list) runs `skill-scout` close, `docs-sync` and `todo-on-close` a single time. Children do not run them; they report one line each ("skill gotcha: ..." or "none").
+
+## 4. Context rules (parent and children)
+- **Output to a file, read the tail.** Test runs, generators and sims go to a log; read the last 20 lines or grep for `FAIL`. Never paste a full log or diff into a message.
+- **Images are expensive.** Only for work that changes what is on screen; **one contact sheet** per task at no more than 1280 px wide, and look at **3 images at most**. Use `art-audit` numbers before eyes. No before and after pairs unless Ricardo asked for them.
+- **Tests.** The targeted list only. The slow tests and the full suite belong to the release (`deploy-new-development`), not to each PR.
+- **No polling.** End the turn and let the child's report or a PR event wake you.
+- **No repeats.** Do not re-read a file you edited, restate the spec in messages, or quote Ricardo back to him.
+- **One batch of questions** to Ricardo per thread where possible, each with a recommendation; keep working on the rest.
+
+## Spec template (L jobs, 60 lines at most)
 ```
-# <Title>
-Status: Draft | Approved by Ricardo <date>
-## Vision            what it is and why, in player words, 3 to 5 lines
-## Business requirements   what must be true when done (player-visible outcomes, numbers marked Proposed, what is out of scope)
-## Architecture direction  systems and files touched, the data-driven shape, sim vs view split, Online/save impact, what must not change (use the dependency map)
-## Creative guidelines     (art, motion, sound) the rules from art-bible / sound-bible that apply, the samples, what "good" and "wrong" look like
-## Breakdown          table: task id | owner (Opus/Sonnet) | depends on | output | acceptance check
-## Risks and open questions   each with Fable's recommended answer
-## Hand-checks for Ricardo    the smallest list only his eyes or a pad/phone can check
+# <Title>   Status: Draft | Approved by Ricardo <date>   Size: L, <n> children
+## Vision                 3 lines, player words
+## Must be true when done player-visible outcomes, Proposed numbers, out of scope
+## Architecture           systems and files, sim vs view, Online and save impact, what must not change
+## Creative guidelines    only the rules that apply, the one sample
+## Breakdown              bundle id | model | depends on | output | acceptance check
+## Open questions         each with Fable's answer
+## Hand-checks for Ricardo
 ```
 
-## Handoff template (one per child)
+## Handoff template (one per child, 25 lines at most)
 ```
-Task <id>: <one line>
-Role: Opus | Sonnet. You build this part only; the spec is Fable's.
-Spec: <path or link>, read it first. Your section: <names>.
-Goal: <the outcome in player words>.
-Inputs: <files, samples, outputs of earlier tasks>.
-Follow these skills: <create-*, add-anything, art-bible, ...>.
-Deliverables: <exact files / PR>, branch name, merge as the project instructs, never move `live`.
-Acceptance checks: <commands to run, screenshots to take, tests to pass>. Say "not run" with the reason for anything you could not run.
-Boundaries: do not change the spec's numbers or look; do not ask Ricardo.
-Questions: if anything is unclear or the spec is wrong, stop that point and ask Fable (message to the parent) with: the question, what you found, your suggested answer. Keep working on whatever the question does not block.
-Report back: what changed, checks run, anything you changed outside your section, hand-checks left.
+Bundle <id>: <one line>. Model: Haiku | Sonnet | Opus.
+Goal: <outcome in player words>.
+Read only: <spec path and section>; <file:lines or doc heading>; skills <at most 3>.
+Do not read: docs/decisions.md, docs/todo.md, the dependency map (the parts you need are above).
+Deliverables: <files / PR>, branch <name>, merge as the project instructs, never move `live`.
+Acceptance checks: <commands, logged to a file>; <one contact sheet if the look changed>.
+Skip: skill-scout, docs-sync, todo-on-close, the skills page (the parent does them once).
+Questions: ask the parent, with what you found and your suggested answer; keep working on the rest. Never ask Ricardo.
+Report (120 words at most): what changed, checks run or "not run" with the reason, anything outside your bundle, hand-checks left, one line of skill gotchas. No diffs, no logs.
 ```
-Model choice follows the table above; do not send creative work to Sonnet to save time.
 
-## Question routing
-- **Child to Fable always.** A child never writes to Ricardo, even when stuck.
-- **Fable answers alone** when the spec, the design docs, `docs/decisions.md` or memory settle it; fix the spec if the question shows a gap, and tell the other children if it changes their work.
-- **Fable asks Ricardo only** when the answer changes his goal, a look or mechanic he has not decided, an irreversible step, or something no doc settles. Batch questions, give a recommendation with each, and keep working on the rest meanwhile.
-- Ricardo's answers go into `docs/decisions.md` (`docs-sync`) and the spec.
+## Questions
+Child to Fable always. Fable answers alone when the spec, a design doc or memory settles it, and asks Ricardo only for a goal, an undecided look or mechanic, or an irreversible step. His answers go to `docs/decisions.md` at the close.
 
-## Final report to Ricardo (the last reply, under 120 words, then the long form in the PR)
+## Final report to Ricardo (80 words at most, long form in the PR)
 ```
-Result: <one line and the link(s)>
-What shipped: <3 lines, player words>   Tasks: <n done of n, by Opus / Sonnet>
-Checks: <run / not run, with reasons>
-Changed from the spec: <none, or what and why>
-Hand-checks left: <one-line list>
-To do list: <added / ticked / now ready>
-Next in the top project: <what the parent thread can pick up, and the one question if a choice is his>
+Result: <one line and the link>
+What shipped: <2 lines, player words>
+Checks: <run / not run and why>   Changed from the spec: <none, or what>
+Hand-checks left: <list>   Next: <one thing, or the one question>
 ```
-Then hand control back: the parent thread (the top project) continues from this report.
 
 ## Rules
-- Generalize feedback (Ricardo's rule): a correction in one task applies to every child task and spec section it fits.
-- Art director pattern: for reviews, report ranked findings and wait for the green light before fixing.
-- Keep specs small enough to read in a few minutes; link the docs instead of retelling them.
+- Generalize feedback: a correction in one bundle applies to every bundle it fits.
+- Art director pattern for reviews: report ranked findings, wait for the green light.
+- If a thread is past about 150 tool calls and still has work left, write a `thread-handoff` and continue in a fresh thread: a long context is paid again on every turn.
 - Skills hold procedure; decisions go to `docs/decisions.md`, status to CLAUDE.md.

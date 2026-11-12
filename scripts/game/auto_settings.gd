@@ -62,6 +62,30 @@ static func mark_asked() -> void:
 	cfg.save(_path())
 
 
+## The saved setting as a plain dictionary for the account's vault ({} when
+## nothing was ever saved), and the other way round: the vault's copy replaces
+## the file (VaultSync).
+static func export() -> Dictionary:
+	var cfg := ConfigFile.new()
+	if cfg.load(_path()) != OK:
+		return {}
+	return {"auto_flags": int(cfg.get_value("combat", "auto_flags", 0)) & AutoFlags.ALL,
+			"asked": bool(cfg.get_value("combat", "asked", false))}
+
+
+static func import_settings(d: Dictionary) -> void:
+	if d.is_empty():
+		return
+	var cfg := ConfigFile.new()
+	cfg.load(_path())
+	if d.has("auto_flags"):
+		cfg.set_value("combat", "auto_flags", int(d.auto_flags) & AutoFlags.ALL)
+	if d.has("asked"):
+		cfg.set_value("combat", "asked", bool(d.asked) or bool(cfg.get_value("combat", "asked", false)))
+	cfg.save(_path())
+	_loaded_from = "?"
+
+
 static func set_kind(kind: int, on: bool) -> void:
 	set_flags((flags() | kind) if on else (flags() & ~kind))
 

@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"ash_contract_gloves"
 unique_id = &"ash_contract_gloves"
 rarity = 3
-art_id = &"ascended_gloves"
 display_name = "Gloves of the Ash Contract"
 slot = 1
 armor_type = 10

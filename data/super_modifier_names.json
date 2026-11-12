@@ -273,7 +273,7 @@
 			"text": "Who it hits is stunned 10 frames longer."
 		},
 		"swift": {
-			"name": "Collapse",
+			"name": "Quick Collapse",
 			"text": "Starts and recovers faster."
 		},
 		"brutal": {
@@ -283,6 +283,4655 @@
 		"lasting": {
 			"name": "Long Night",
 			"text": "The black hole stays open 40% longer."
+		}
+	},
+	"res://data/supers/super_fireball.tres": {
+		"aftershock": {
+			"name": "Fireball Backblast"
+		},
+		"mend": {
+			"name": "Warming Flame"
+		},
+		"seek": {
+			"name": "Hunting Comet"
+		},
+		"wave": {
+			"name": "Second Sun"
+		},
+		"wide": {
+			"name": "Swollen Blaze"
+		},
+		"status": {
+			"name": "White-hot Core"
+		}
+	},
+	"res://data/supers/barrage.tres": {
+		"mark": {
+			"name": "Counted Blows"
+		},
+		"mend": {
+			"name": "Breath Between Strikes"
+		},
+		"wide": {
+			"name": "Shoulders Into It"
+		},
+		"status": {
+			"name": "Shocking Knuckles"
+		},
+		"far": {
+			"name": "Long Reach"
+		},
+		"stun": {
+			"name": "Ringing Jaw"
+		}
+	},
+	"res://data/supers/whirlwind.tres": {
+		"aftershock": {
+			"name": "Whirlwind's Wake"
+		},
+		"mark": {
+			"name": "Spun Quarry"
+		},
+		"wide": {
+			"name": "Broad Cyclone"
+		},
+		"linger": {
+			"name": "Dizzy Wounds"
+		},
+		"far": {
+			"name": "Spin Onward"
+		},
+		"pull": {
+			"name": "Inward Gust"
+		}
+	},
+	"res://data/supers/earthsplitter.tres": {
+		"aftershock": {
+			"name": "Splitting Echo"
+		},
+		"seek": {
+			"name": "Crack Finds Prey"
+		},
+		"wave": {
+			"name": "Second Quake"
+		},
+		"wide": {
+			"name": "Broad Fissure"
+		},
+		"linger": {
+			"name": "Open Ground"
+		},
+		"far": {
+			"name": "Deep Fault Line"
+		}
+	},
+	"res://data/supers/bone_crusher.tres": {
+		"aftershock": {
+			"name": "Marrow Shock"
+		},
+		"wide": {
+			"name": "Wide Backswing"
+		},
+		"status": {
+			"name": "Rattled Bones"
+		},
+		"far": {
+			"name": "Full Follow-through"
+		},
+		"stun": {
+			"name": "Cracked Ribs"
+		},
+		"swift": {
+			"name": "Light Grip"
+		}
+	},
+	"res://data/supers/mountain_breaker.tres": {
+		"aftershock": {
+			"name": "Summit Collapse"
+		},
+		"wide": {
+			"name": "Scree Slam"
+		},
+		"linger": {
+			"name": "Long Bleed Out"
+		},
+		"far": {
+			"name": "Charge Uphill"
+		},
+		"pull": {
+			"name": "Rockslide Drag"
+		},
+		"stun": {
+			"name": "Shaken Footing"
+		}
+	},
+	"res://data/supers/meteor.tres": {
+		"seek": {
+			"name": "Hunting Star"
+		},
+		"wide": {
+			"name": "Heavier Stone"
+		},
+		"linger": {
+			"name": "Smoking Pit"
+		},
+		"far": {
+			"name": "Far Heavens"
+		},
+		"pull": {
+			"name": "Gravity's Grip"
+		},
+		"stun": {
+			"name": "Crater Daze"
+		}
+	},
+	"res://data/supers/arcane_storm.tres": {
+		"wide": {
+			"name": "Spreading Storm"
+		},
+		"linger": {
+			"name": "Long Squall"
+		},
+		"stun": {
+			"name": "Numbing Chill"
+		},
+		"swift": {
+			"name": "Quick Conjuring"
+		},
+		"guard": {
+			"name": "Eye Ward"
+		},
+		"knock": {
+			"name": "Hurling Gusts"
+		}
+	},
+	"res://data/supers/berserker_rush.tres": {
+		"aftershock": {
+			"name": "Rampage Shockwave"
+		},
+		"mark": {
+			"name": "Blood Scent"
+		},
+		"wide": {
+			"name": "Trampled Line"
+		},
+		"linger": {
+			"name": "Open Wounds"
+		},
+		"far": {
+			"name": "Endless Charge"
+		},
+		"pull": {
+			"name": "Dragged Along"
+		}
+	},
+	"res://data/supers/prismatic_ray.tres": {
+		"familiar": {
+			"name": "Prism Wisp"
+		},
+		"seek": {
+			"name": "Bending Light"
+		},
+		"wave": {
+			"name": "Double Beam"
+		},
+		"wide": {
+			"name": "Broad Spectrum"
+		},
+		"linger": {
+			"name": "Lasting Rainbow"
+		},
+		"far": {
+			"name": "Far Refraction"
+		}
+	},
+	"res://data/supers/mirror_step.tres": {
+		"mark": {
+			"name": "Mirror's Mark"
+		},
+		"wide": {
+			"name": "Broken Glass"
+		},
+		"linger": {
+			"name": "Shard Rain"
+		},
+		"far": {
+			"name": "Deep Step"
+		},
+		"pull": {
+			"name": "Reflection Pulls"
+		},
+		"stun": {
+			"name": "Dazzling Splinters"
+		}
+	},
+	"res://data/supers/time_slip.tres": {
+		"swift": {
+			"name": "Stolen Second"
+		},
+		"guard": {
+			"name": "Frozen Instant"
+		},
+		"enduring": {
+			"name": "Borrowed Hours"
+		},
+		"empowered": {
+			"name": "Thinner Moment"
+		},
+		"restoring": {
+			"name": "Clock Refunded"
+		},
+		"unshaken": {
+			"name": "Anchored Self"
+		}
+	},
+	"res://data/supers/zealots_fury.tres": {
+		"aftershock": {
+			"name": "Fury's Thunder"
+		},
+		"mend": {
+			"name": "Zeal Restores"
+		},
+		"wide": {
+			"name": "Fury Unbound"
+		},
+		"status": {
+			"name": "Kindled Wrath"
+		},
+		"far": {
+			"name": "Far Smite"
+		},
+		"stun": {
+			"name": "Dazed Heretic"
+		}
+	},
+	"res://data/supers/cleansing_fire.tres": {
+		"mend": {
+			"name": "Purifying Heat"
+		},
+		"aftershock": {
+			"name": "Cleansing Burst"
+		},
+		"seek": {
+			"name": "Fire Seeks Sin"
+		},
+		"wave": {
+			"name": "Second Rite"
+		},
+		"wide": {
+			"name": "Broad Purge"
+		},
+		"linger": {
+			"name": "Long Pyre"
+		}
+	},
+	"res://data/supers/divine_verdict.tres": {
+		"aftershock": {
+			"name": "Gavel Shock"
+		},
+		"mend": {
+			"name": "Merciful Verdict"
+		},
+		"wide": {
+			"name": "Sentence for All"
+		},
+		"status": {
+			"name": "Chained by Law"
+		},
+		"far": {
+			"name": "Justice Reaches"
+		},
+		"stun": {
+			"name": "Stunned Sinner"
+		}
+	},
+	"res://data/supers/axe_storm.tres": {
+		"aftershock": {
+			"name": "Axefall Shock"
+		},
+		"mark": {
+			"name": "Marked for Felling"
+		},
+		"seek": {
+			"name": "Homing Hatchets"
+		},
+		"wave": {
+			"name": "Second Storm"
+		},
+		"wide": {
+			"name": "Wider Swarm"
+		},
+		"linger": {
+			"name": "Deep Notches"
+		}
+	},
+	"res://data/supers/arena_impaler.tres": {
+		"aftershock": {
+			"name": "Spike Tremor"
+		},
+		"mark": {
+			"name": "Impaled Quarry"
+		},
+		"wide": {
+			"name": "Broad Skewer"
+		},
+		"status": {
+			"name": "Gored Flesh"
+		},
+		"far": {
+			"name": "Long Spear Arm"
+		},
+		"stun": {
+			"name": "Hung on High"
+		}
+	},
+	"res://data/supers/hundred_hands.tres": {
+		"mark": {
+			"name": "Marked Prey"
+		},
+		"mend": {
+			"name": "Prayerful Hands"
+		},
+		"wide": {
+			"name": "Thousand Arms"
+		},
+		"status": {
+			"name": "Static Palms"
+		},
+		"far": {
+			"name": "Reaching Strike"
+		},
+		"stun": {
+			"name": "Ninety-ninth Blow"
+		}
+	},
+	"res://data/supers/sunfall_palm.tres": {
+		"mend": {
+			"name": "Sunlit Mending"
+		},
+		"mark": {
+			"name": "Branded by Day"
+		},
+		"seek": {
+			"name": "Sunbeam Seeks"
+		},
+		"wave": {
+			"name": "Second Sunrise"
+		},
+		"wide": {
+			"name": "Broad Daylight"
+		},
+		"linger": {
+			"name": "Long Noon"
+		}
+	},
+	"res://data/supers/reapers_tempest.tres": {
+		"mark": {
+			"name": "Reaped Souls"
+		},
+		"mend": {
+			"name": "Harvest Mending"
+		},
+		"wide": {
+			"name": "Wide Swath"
+		},
+		"linger": {
+			"name": "Lingering Embers"
+		},
+		"far": {
+			"name": "Field to Field"
+		},
+		"pull": {
+			"name": "Gathering Sheaves"
+		}
+	},
+	"res://data/supers/ninth_heaven_gale.tres": {
+		"mend": {
+			"name": "Heaven's Breath"
+		},
+		"mark": {
+			"name": "Storm-marked Foe"
+		},
+		"seek": {
+			"name": "Hunting Gale"
+		},
+		"wave": {
+			"name": "Second Tornado"
+		},
+		"wide": {
+			"name": "Funnel Cloud"
+		},
+		"linger": {
+			"name": "Endless Wind"
+		}
+	},
+	"res://data/supers/skyward_dragon.tres": {
+		"mark": {
+			"name": "Dragon's Claim"
+		},
+		"mend": {
+			"name": "Ember Heart"
+		},
+		"wide": {
+			"name": "Rising Coils"
+		},
+		"linger": {
+			"name": "Burning Scales"
+		},
+		"far": {
+			"name": "Higher Ascent"
+		},
+		"pull": {
+			"name": "Undertow of Wings"
+		}
+	},
+	"res://data/supers/thunder_mantra.tres": {
+		"mend": {
+			"name": "Rumbling Prayer"
+		},
+		"mark": {
+			"name": "Chosen by Storm"
+		},
+		"seek": {
+			"name": "Bolt Finds Prey"
+		},
+		"wide": {
+			"name": "Forked Strike"
+		},
+		"linger": {
+			"name": "Long Rumble"
+		},
+		"far": {
+			"name": "Distant Thunderhead"
+		}
+	},
+	"res://data/supers/thousand_knives.tres": {
+		"mark": {
+			"name": "Steel-marked Foe"
+		},
+		"wide": {
+			"name": "Wider Spray"
+		},
+		"status": {
+			"name": "Bleeding Edges"
+		},
+		"far": {
+			"name": "Farther Throw"
+		},
+		"stun": {
+			"name": "Pinned in Place"
+		},
+		"swift": {
+			"name": "Light Fingers"
+		}
+	},
+	"res://data/supers/strafing_run.tres": {
+		"mark": {
+			"name": "Strafed Prey"
+		},
+		"wide": {
+			"name": "Knives Abroad"
+		},
+		"linger": {
+			"name": "Long Bleed"
+		},
+		"far": {
+			"name": "Longer Sprint"
+		},
+		"pull": {
+			"name": "Hooked Line"
+		},
+		"stun": {
+			"name": "Stunning Pass"
+		}
+	},
+	"res://data/supers/bolt_storm.tres": {
+		"mark": {
+			"name": "Quarry Tagged"
+		},
+		"seek": {
+			"name": "Guided Quarrels"
+		},
+		"wave": {
+			"name": "Second Magazine"
+		},
+		"wide": {
+			"name": "Scattered Bolts"
+		},
+		"linger": {
+			"name": "Bodkin Wounds"
+		},
+		"far": {
+			"name": "Distant Target"
+		}
+	},
+	"res://data/supers/twin_fangs.tres": {
+		"mark": {
+			"name": "Fanged Mark"
+		},
+		"seek": {
+			"name": "Fangs Find Prey"
+		},
+		"wave": {
+			"name": "Third Bite"
+		},
+		"wide": {
+			"name": "Spread Shots"
+		},
+		"status": {
+			"name": "Barbed Heads"
+		},
+		"linger": {
+			"name": "Lingering Venom"
+		}
+	},
+	"res://data/supers/gale_arrow.tres": {
+		"mark": {
+			"name": "Windblown Mark"
+		},
+		"seek": {
+			"name": "Breeze-borne Shaft"
+		},
+		"wave": {
+			"name": "Twin Gale"
+		},
+		"wide": {
+			"name": "Gusting Spread"
+		},
+		"linger": {
+			"name": "Long Gust"
+		},
+		"far": {
+			"name": "Tailwind Flight"
+		}
+	},
+	"res://data/supers/flagellants_fury.tres": {
+		"mend": {
+			"name": "Penance Heals"
+		},
+		"wide": {
+			"name": "Wide Lash"
+		},
+		"status": {
+			"name": "Bound by Scourge"
+		},
+		"far": {
+			"name": "Long Whip"
+		},
+		"stun": {
+			"name": "Senseless Strokes"
+		},
+		"swift": {
+			"name": "Quick Contrition"
+		}
+	},
+	"res://data/supers/ray_of_absolution.tres": {
+		"mend": {
+			"name": "Absolving Light"
+		},
+		"seek": {
+			"name": "Seeking Beam"
+		},
+		"wave": {
+			"name": "Second Pardon"
+		},
+		"wide": {
+			"name": "Broad Grace"
+		},
+		"linger": {
+			"name": "Long Forgiveness"
+		},
+		"far": {
+			"name": "Ray Across Sky"
+		}
+	},
+	"res://data/supers/sanctuary_of_light.tres": {
+		"mend": {
+			"name": "Sanctuary's Gift"
+		},
+		"wide": {
+			"name": "Wider Refuge"
+		},
+		"linger": {
+			"name": "Lasting Haven"
+		},
+		"pull": {
+			"name": "Shelter Draws In"
+		},
+		"stun": {
+			"name": "Blinded Sinners"
+		},
+		"swift": {
+			"name": "Quick Dawn"
+		}
+	},
+	"res://data/supers/triune_pillars.tres": {
+		"mend": {
+			"name": "Pillar Prayer"
+		},
+		"seek": {
+			"name": "Seeking Columns"
+		},
+		"wide": {
+			"name": "Thicker Trinity"
+		},
+		"status": {
+			"name": "Light Binds"
+		},
+		"linger": {
+			"name": "Lingering Radiance"
+		},
+		"far": {
+			"name": "Farthest Spire"
+		}
+	},
+	"res://data/supers/hymn_of_the_faithful.tres": {
+		"mend": {
+			"name": "Healing Chorus"
+		},
+		"swift": {
+			"name": "Quick Verse"
+		},
+		"guard": {
+			"name": "Hymn's Shelter"
+		},
+		"enduring": {
+			"name": "Long Refrain"
+		},
+		"empowered": {
+			"name": "Louder Choir"
+		},
+		"restoring": {
+			"name": "Refreshing Psalm"
+		}
+	},
+	"res://data/supers/seraphs_descent.tres": {
+		"mend": {
+			"name": "Seraph's Grace"
+		},
+		"wide": {
+			"name": "Spread Wings"
+		},
+		"linger": {
+			"name": "Burning Feathers"
+		},
+		"far": {
+			"name": "Long Dive"
+		},
+		"pull": {
+			"name": "Wingbeat Pull"
+		},
+		"stun": {
+			"name": "Thunderous Landing"
+		}
+	},
+	"res://data/supers/thousand_verses.tres": {
+		"familiar": {
+			"name": "Verse Familiar"
+		},
+		"mend": {
+			"name": "Mending Words"
+		},
+		"seek": {
+			"name": "Seeking Lines"
+		},
+		"wave": {
+			"name": "Second Reading"
+		},
+		"wide": {
+			"name": "Wider Page"
+		},
+		"linger": {
+			"name": "Long Recitation"
+		}
+	},
+	"res://data/supers/binding_litany.tres": {
+		"mend": {
+			"name": "Litany of Healing"
+		},
+		"wide": {
+			"name": "Chant for All"
+		},
+		"status": {
+			"name": "Shackling Amen"
+		},
+		"far": {
+			"name": "Far Prayer"
+		},
+		"stun": {
+			"name": "Ringing Responses"
+		},
+		"swift": {
+			"name": "Quick Psalter"
+		}
+	},
+	"res://data/supers/sigil_of_judgment.tres": {
+		"mend": {
+			"name": "Sigil Mends"
+		},
+		"seek": {
+			"name": "Seeking Glyph"
+		},
+		"follow": {
+			"name": "Underfoot Rune"
+		},
+		"wide": {
+			"name": "Great Seal"
+		},
+		"linger": {
+			"name": "Deep Inscription"
+		},
+		"far": {
+			"name": "Distant Mark"
+		}
+	},
+	"res://data/supers/scripture.tres": {
+		"mend": {
+			"name": "Scripture Heals"
+		},
+		"wide": {
+			"name": "Margins Widen"
+		},
+		"linger": {
+			"name": "Long Chapter"
+		},
+		"pull": {
+			"name": "Words Draw In"
+		},
+		"stun": {
+			"name": "Overwhelming Text"
+		},
+		"swift": {
+			"name": "Quick Reading"
+		}
+	},
+	"res://data/supers/bear_form.tres": {
+		"aftershock": {
+			"name": "Bear's Footfall"
+		},
+		"wide": {
+			"name": "Bellowing Beast"
+		},
+		"linger": {
+			"name": "Long Growl"
+		},
+		"pull": {
+			"name": "Crushing Hug"
+		},
+		"stun": {
+			"name": "Deafening Roar"
+		},
+		"swift": {
+			"name": "Quick Change"
+		}
+	},
+	"res://data/supers/strangling_briars.tres": {
+		"aftershock": {
+			"name": "Briar Burst"
+		},
+		"seek": {
+			"name": "Thorns Find Prey"
+		},
+		"follow": {
+			"name": "Creeping Bramble"
+		},
+		"wide": {
+			"name": "Thicker Thicket"
+		},
+		"linger": {
+			"name": "Long Strangle"
+		},
+		"far": {
+			"name": "Vines at Range"
+		}
+	},
+	"res://data/supers/spirit_stampede.tres": {
+		"familiar": {
+			"name": "Spirit Beast"
+		},
+		"aftershock": {
+			"name": "Stampede Tremor"
+		},
+		"seek": {
+			"name": "Hooves Seek Prey"
+		},
+		"wave": {
+			"name": "Second Herd"
+		},
+		"wide": {
+			"name": "Wider Drove"
+		},
+		"linger": {
+			"name": "Long Trampling"
+		}
+	},
+	"res://data/supers/heartwood_impaler.tres": {
+		"aftershock": {
+			"name": "Heartwood Shock"
+		},
+		"wide": {
+			"name": "Thorns Abroad"
+		},
+		"status": {
+			"name": "Splinter Wounds"
+		},
+		"far": {
+			"name": "Long Lunge"
+		},
+		"stun": {
+			"name": "Sap-stunned Foe"
+		},
+		"swift": {
+			"name": "Swift Thrust"
+		}
+	},
+	"res://data/supers/frost_flurry.tres": {
+		"mark": {
+			"name": "Frost-marked Foe"
+		},
+		"wide": {
+			"name": "Flurry of Snow"
+		},
+		"status": {
+			"name": "Frozen Stabs"
+		},
+		"far": {
+			"name": "Long Icicle"
+		},
+		"stun": {
+			"name": "Shattered Nerves"
+		},
+		"swift": {
+			"name": "Quick Chill"
+		}
+	},
+	"res://data/supers/frozen_waltz.tres": {
+		"mark": {
+			"name": "Waltz Partner"
+		},
+		"wide": {
+			"name": "Grand Ballroom"
+		},
+		"status": {
+			"name": "Icy Footwork"
+		},
+		"far": {
+			"name": "Long Glide"
+		},
+		"stun": {
+			"name": "Final Bow"
+		},
+		"swift": {
+			"name": "Quick Tempo"
+		}
+	},
+	"res://data/supers/winter_moon.tres": {
+		"familiar": {
+			"name": "Moon Familiar"
+		},
+		"mark": {
+			"name": "Moonlit Mark"
+		},
+		"seek": {
+			"name": "Seeking Frost"
+		},
+		"wave": {
+			"name": "Second Crescent"
+		},
+		"wide": {
+			"name": "Wide Arc"
+		},
+		"linger": {
+			"name": "Long Winter"
+		}
+	},
+	"res://data/supers/hundred_hand_slap.tres": {
+		"wide": {
+			"name": "Slaps Everywhere"
+		},
+		"status": {
+			"name": "Stinging Cheeks"
+		},
+		"far": {
+			"name": "Reaching Fingers"
+		},
+		"stun": {
+			"name": "Dizzy Head"
+		},
+		"swift": {
+			"name": "Quick Hands"
+		},
+		"guard": {
+			"name": "Untouched Palms"
+		}
+	},
+	"res://data/supers/lions_roar.tres": {
+		"seek": {
+			"name": "Roar Finds Prey"
+		},
+		"wave": {
+			"name": "Second Bellow"
+		},
+		"wide": {
+			"name": "Pride's Voice"
+		},
+		"linger": {
+			"name": "Long Echo"
+		},
+		"far": {
+			"name": "Sound Carries"
+		},
+		"pull": {
+			"name": "Throat Draws In"
+		}
+	},
+	"res://data/supers/spinning_bird_kick.tres": {
+		"wide": {
+			"name": "Wider Wingspan"
+		},
+		"linger": {
+			"name": "Long Whirl"
+		},
+		"far": {
+			"name": "Far Flight"
+		},
+		"pull": {
+			"name": "Heels Draw In"
+		},
+		"stun": {
+			"name": "Dizzying Kicks"
+		},
+		"swift": {
+			"name": "Quick Flip"
+		}
+	},
+	"res://data/supers/spirit_cannon.tres": {
+		"seek": {
+			"name": "Cannon Seeks"
+		},
+		"wave": {
+			"name": "Second Shot"
+		},
+		"wide": {
+			"name": "Thick Beam"
+		},
+		"linger": {
+			"name": "Long Blast"
+		},
+		"far": {
+			"name": "Far Horizon"
+		},
+		"pull": {
+			"name": "Ki Undertow"
+		}
+	},
+	"res://data/supers/giant_swing.tres": {
+		"wide": {
+			"name": "Bigger Circle"
+		},
+		"status": {
+			"name": "Woozy Victim"
+		},
+		"far": {
+			"name": "Far Throw"
+		},
+		"stun": {
+			"name": "Head Spin"
+		},
+		"swift": {
+			"name": "Quick Grab"
+		},
+		"guard": {
+			"name": "Swing Guard"
+		}
+	},
+	"res://data/supers/lightning_legs.tres": {
+		"wide": {
+			"name": "Kicks Everywhere"
+		},
+		"status": {
+			"name": "Rattling Shins"
+		},
+		"far": {
+			"name": "Long Legs"
+		},
+		"stun": {
+			"name": "Shocked Nerves"
+		},
+		"swift": {
+			"name": "Lightning Feet"
+		},
+		"guard": {
+			"name": "Blurred Guard"
+		}
+	},
+	"res://data/supers/iron_body.tres": {
+		"wide": {
+			"name": "Iron Shout"
+		},
+		"linger": {
+			"name": "Steel Will"
+		},
+		"pull": {
+			"name": "Lodestone Pull"
+		},
+		"stun": {
+			"name": "Hammered Senses"
+		},
+		"swift": {
+			"name": "Quick Temper"
+		},
+		"guard": {
+			"name": "Forged Skin"
+		}
+	},
+	"res://data/supers/pressure_points.tres": {
+		"wide": {
+			"name": "Many Points"
+		},
+		"status": {
+			"name": "Nerve Strike"
+		},
+		"far": {
+			"name": "Reaching Jab"
+		},
+		"stun": {
+			"name": "Numbed Limbs"
+		},
+		"swift": {
+			"name": "Quick Fingers"
+		},
+		"guard": {
+			"name": "Still Mind"
+		}
+	},
+	"res://data/supers/meteor_drop_kick.tres": {
+		"wide": {
+			"name": "Broad Impact"
+		},
+		"linger": {
+			"name": "Lingering Crater"
+		},
+		"far": {
+			"name": "Farther Leap"
+		},
+		"pull": {
+			"name": "Sucking Downdraft"
+		},
+		"stun": {
+			"name": "Landing Daze"
+		},
+		"swift": {
+			"name": "Quick Drop"
+		}
+	},
+	"res://data/supers/seraphs_wrath.tres": {
+		"mend": {
+			"name": "Wrathful Mercy"
+		},
+		"seek": {
+			"name": "Pillars Find Prey"
+		},
+		"follow": {
+			"name": "Following Fire"
+		},
+		"wide": {
+			"name": "Six Wide Columns"
+		},
+		"linger": {
+			"name": "Long Smiting"
+		},
+		"far": {
+			"name": "Far Judgment"
+		}
+	},
+	"res://data/supers/chain_of_heaven.tres": {
+		"mark": {
+			"name": "Heaven's Mark"
+		},
+		"seek": {
+			"name": "Seeking Links"
+		},
+		"wave": {
+			"name": "Second Lash"
+		},
+		"wide": {
+			"name": "Wider Sash"
+		},
+		"linger": {
+			"name": "Long Binding"
+		},
+		"far": {
+			"name": "Far Chain"
+		}
+	},
+	"res://data/supers/blade_tornado.tres": {
+		"mark": {
+			"name": "Whirling Mark"
+		},
+		"wide": {
+			"name": "Wider Cyclone"
+		},
+		"linger": {
+			"name": "Long Spinning"
+		},
+		"far": {
+			"name": "Knives Fly Out"
+		},
+		"pull": {
+			"name": "Steel Draws In"
+		},
+		"stun": {
+			"name": "Shredding Daze"
+		}
+	},
+	"res://data/supers/raven_storm.tres": {
+		"wide": {
+			"name": "Wider Flock"
+		},
+		"linger": {
+			"name": "Long Flight"
+		},
+		"far": {
+			"name": "Ravens Range Far"
+		},
+		"pull": {
+			"name": "Murder Gathers"
+		},
+		"stun": {
+			"name": "Black Wings Shock"
+		},
+		"swift": {
+			"name": "Quick Cawing"
+		}
+	},
+	"res://data/supers/hidden_blade_barrage.tres": {
+		"mark": {
+			"name": "Hidden Mark"
+		},
+		"wide": {
+			"name": "Steel from Nowhere"
+		},
+		"status": {
+			"name": "Concealed Cuts"
+		},
+		"far": {
+			"name": "Long Blink"
+		},
+		"stun": {
+			"name": "Barrage Daze"
+		},
+		"swift": {
+			"name": "Quick Draw"
+		}
+	},
+	"res://data/supers/moonless_night.tres": {
+		"seek": {
+			"name": "Night Hunts"
+		},
+		"follow": {
+			"name": "Darkness Follows"
+		},
+		"wide": {
+			"name": "No Moon Anywhere"
+		},
+		"linger": {
+			"name": "Dusk Without End"
+		},
+		"far": {
+			"name": "Dark Falls Far"
+		},
+		"stun": {
+			"name": "Blind Panic"
+		}
+	},
+	"res://data/supers/hydra_venom.tres": {
+		"wide": {
+			"name": "Wide Coils"
+		},
+		"linger": {
+			"name": "Long Venom"
+		},
+		"far": {
+			"name": "Far Serpents"
+		},
+		"pull": {
+			"name": "Fangs Draw In"
+		},
+		"stun": {
+			"name": "Paralysing Bite"
+		},
+		"swift": {
+			"name": "Quick Strike"
+		}
+	},
+	"res://data/supers/hunting_wires.tres": {
+		"mark": {
+			"name": "Wire Mark"
+		},
+		"seek": {
+			"name": "Seeking Thread"
+		},
+		"wave": {
+			"name": "Second Snare"
+		},
+		"wide": {
+			"name": "Spider's Web"
+		},
+		"linger": {
+			"name": "Taut Lines"
+		},
+		"far": {
+			"name": "Far Garrote"
+		}
+	},
+	"res://data/supers/shadow_dance.tres": {
+		"mark": {
+			"name": "Dancer's Mark"
+		},
+		"wide": {
+			"name": "Wider Floor"
+		},
+		"status": {
+			"name": "Shadow Cuts"
+		},
+		"far": {
+			"name": "Long Waltz"
+		},
+		"pull": {
+			"name": "Dark Pull"
+		},
+		"stun": {
+			"name": "Dizzy Steps"
+		}
+	},
+	"res://data/supers/frozen_hour.tres": {
+		"seek": {
+			"name": "Hour Seeks"
+		},
+		"follow": {
+			"name": "Winter Follows"
+		},
+		"wide": {
+			"name": "Black Ice Field"
+		},
+		"linger": {
+			"name": "Longer Stillness"
+		},
+		"far": {
+			"name": "Far Frost"
+		},
+		"stun": {
+			"name": "Frozen Daze"
+		}
+	},
+	"res://data/supers/final_contract.tres": {
+		"mark": {
+			"name": "Contract Mark"
+		},
+		"wide": {
+			"name": "Wide Signature"
+		},
+		"linger": {
+			"name": "Long Terms"
+		},
+		"far": {
+			"name": "Far Blink"
+		},
+		"pull": {
+			"name": "Binding Clause"
+		},
+		"stun": {
+			"name": "Sealed Fate"
+		}
+	},
+	"res://data/supers/nine_tails.tres": {
+		"mark": {
+			"name": "Fox Mark"
+		},
+		"wide": {
+			"name": "Wider Tails"
+		},
+		"status": {
+			"name": "Foxfire Burns"
+		},
+		"linger": {
+			"name": "Long Vigil"
+		},
+		"far": {
+			"name": "Far Lashing"
+		},
+		"pull": {
+			"name": "Vixen's Pull"
+		}
+	},
+	"res://data/supers/raging_bull.tres": {
+		"aftershock": {
+			"name": "Hoofbeat Tremor"
+		},
+		"wide": {
+			"name": "Broad Brow"
+		},
+		"status": {
+			"name": "Trampled Senses"
+		},
+		"far": {
+			"name": "Longer Stampede"
+		},
+		"pull": {
+			"name": "Hooked on Horns"
+		},
+		"stun": {
+			"name": "Gored Breathless"
+		}
+	},
+	"res://data/supers/titan_swing.tres": {
+		"aftershock": {
+			"name": "Giant's Echo"
+		},
+		"wide": {
+			"name": "Wider Arc"
+		},
+		"status": {
+			"name": "Bruised Skull"
+		},
+		"far": {
+			"name": "Hurled Afar"
+		},
+		"stun": {
+			"name": "Seeing Stars"
+		},
+		"swift": {
+			"name": "Firmer Grip"
+		}
+	},
+	"res://data/supers/tectonic_slam.tres": {
+		"aftershock": {
+			"name": "Plate Shift"
+		},
+		"seek": {
+			"name": "Cracks Find Prey"
+		},
+		"wave": {
+			"name": "Second Tremor"
+		},
+		"wide": {
+			"name": "Fanning Rifts"
+		},
+		"linger": {
+			"name": "Settling Dust"
+		},
+		"far": {
+			"name": "Running Faults"
+		}
+	},
+	"res://data/supers/bloodstorm.tres": {
+		"aftershock": {
+			"name": "Red Squall"
+		},
+		"wide": {
+			"name": "Wider Frenzy"
+		},
+		"linger": {
+			"name": "Long Haemorrhage"
+		},
+		"stun": {
+			"name": "Reeling Victims"
+		},
+		"swift": {
+			"name": "Faster Fury"
+		},
+		"guard": {
+			"name": "Blood Veil"
+		}
+	},
+	"res://data/supers/mountain_sunderer.tres": {
+		"aftershock": {
+			"name": "Peak Aftershock"
+		},
+		"wide": {
+			"name": "Crater Rim"
+		},
+		"status": {
+			"name": "Rattled Teeth"
+		},
+		"far": {
+			"name": "Leap Across"
+		},
+		"pull": {
+			"name": "Landslide Pull"
+		},
+		"stun": {
+			"name": "Stunned Climbers"
+		}
+	},
+	"res://data/supers/final_atomic_drop.tres": {
+		"aftershock": {
+			"name": "Fallout Blast"
+		},
+		"wide": {
+			"name": "Wider Mushroom"
+		},
+		"status": {
+			"name": "Jarring Landing"
+		},
+		"far": {
+			"name": "Higher Carry"
+		},
+		"stun": {
+			"name": "Starry Eyes"
+		},
+		"swift": {
+			"name": "Quick Hoist"
+		}
+	},
+	"res://data/supers/earthquake_rampage.tres": {
+		"aftershock": {
+			"name": "Last Stomp"
+		},
+		"wide": {
+			"name": "Wider Tremors"
+		},
+		"linger": {
+			"name": "Long Rumbling"
+		},
+		"far": {
+			"name": "Marching Quake"
+		},
+		"pull": {
+			"name": "Sinking Ground"
+		},
+		"stun": {
+			"name": "Shaken Legs"
+		}
+	},
+	"res://data/supers/headsman.tres": {
+		"aftershock": {
+			"name": "Block Splits"
+		},
+		"wide": {
+			"name": "Broad Blade"
+		},
+		"linger": {
+			"name": "Deep Wound"
+		},
+		"far": {
+			"name": "Long Handle"
+		},
+		"pull": {
+			"name": "Neck Hook"
+		},
+		"stun": {
+			"name": "Stunned Condemned"
+		}
+	},
+	"res://data/supers/ragnarok_cleave.tres": {
+		"aftershock": {
+			"name": "End of Days"
+		},
+		"seek": {
+			"name": "Doom Seeks"
+		},
+		"wave": {
+			"name": "Second Ragnarok"
+		},
+		"wide": {
+			"name": "Sundered Arena"
+		},
+		"linger": {
+			"name": "Lingering Ruin"
+		},
+		"far": {
+			"name": "Edge of World"
+		}
+	},
+	"res://data/supers/hallowed_circle.tres": {
+		"mend": {
+			"name": "Circle Mends"
+		},
+		"seek": {
+			"name": "Halo Seeks"
+		},
+		"follow": {
+			"name": "Ring Walks Along"
+		},
+		"wide": {
+			"name": "Broader Hallow"
+		},
+		"linger": {
+			"name": "Long Consecration"
+		},
+		"far": {
+			"name": "Far Radiance"
+		}
+	},
+	"res://data/supers/hammer_of_dawn.tres": {
+		"mend": {
+			"name": "Dawn Mends"
+		},
+		"seek": {
+			"name": "Hammer Seeks"
+		},
+		"wide": {
+			"name": "Broad Crater"
+		},
+		"linger": {
+			"name": "Long Morning"
+		},
+		"far": {
+			"name": "Far Sky"
+		},
+		"pull": {
+			"name": "Gravity of Light"
+		}
+	},
+	"res://data/supers/angelic_descent.tres": {
+		"mend": {
+			"name": "Angel's Kiss"
+		},
+		"wide": {
+			"name": "Wider Pillar"
+		},
+		"status": {
+			"name": "Rooting Light"
+		},
+		"far": {
+			"name": "Longer Flight"
+		},
+		"pull": {
+			"name": "Heavenly Draw"
+		},
+		"stun": {
+			"name": "Dazed Below"
+		}
+	},
+	"res://data/supers/choir_of_halos.tres": {
+		"mend": {
+			"name": "Choir Heals"
+		},
+		"wide": {
+			"name": "Wider Rings"
+		},
+		"linger": {
+			"name": "Long Hymnal"
+		},
+		"far": {
+			"name": "Halos Fly Out"
+		},
+		"pull": {
+			"name": "Inward Chant"
+		},
+		"stun": {
+			"name": "Halo Daze"
+		}
+	},
+	"res://data/supers/rain_of_light.tres": {
+		"mend": {
+			"name": "Mending Rain"
+		},
+		"seek": {
+			"name": "Seeking Spears"
+		},
+		"follow": {
+			"name": "Cloud Follows"
+		},
+		"wide": {
+			"name": "Wider Downpour"
+		},
+		"linger": {
+			"name": "Long Shower"
+		},
+		"far": {
+			"name": "Distant Heavens"
+		}
+	},
+	"res://data/supers/second_life.tres": {
+		"mend": {
+			"name": "Deeper Healing"
+		},
+		"swift": {
+			"name": "Swift Revival"
+		},
+		"guard": {
+			"name": "Untouched Rebirth"
+		},
+		"enduring": {
+			"name": "Long Grace"
+		},
+		"empowered": {
+			"name": "Greater Blessing"
+		},
+		"restoring": {
+			"name": "Full Breath"
+		}
+	},
+	"res://data/supers/exorcism.tres": {
+		"mend": {
+			"name": "Exorcist's Mending"
+		},
+		"wide": {
+			"name": "Wider Nova"
+		},
+		"linger": {
+			"name": "Long Banishment"
+		},
+		"pull": {
+			"name": "Spirits Drawn"
+		},
+		"stun": {
+			"name": "Blinding Rite"
+		},
+		"swift": {
+			"name": "Quick Expulsion"
+		}
+	},
+	"res://data/supers/heavens_gate.tres": {
+		"mend": {
+			"name": "Light Mends"
+		},
+		"seek": {
+			"name": "Doorway Seeks"
+		},
+		"follow": {
+			"name": "Gate Follows"
+		},
+		"wide": {
+			"name": "Wider Threshold"
+		},
+		"linger": {
+			"name": "Long Opening"
+		},
+		"far": {
+			"name": "Far Portal"
+		}
+	},
+	"res://data/supers/judgment_day.tres": {
+		"mend": {
+			"name": "Day Mends"
+		},
+		"seek": {
+			"name": "Seeking Hammers"
+		},
+		"wide": {
+			"name": "Wider Pillars"
+		},
+		"linger": {
+			"name": "Long Reckoning"
+		},
+		"far": {
+			"name": "Far Judging"
+		},
+		"stun": {
+			"name": "Final Toll"
+		}
+	},
+	"res://data/supers/holy_crusade.tres": {
+		"aftershock": {
+			"name": "Footfall Blast"
+		},
+		"wide": {
+			"name": "Wider Line"
+		},
+		"linger": {
+			"name": "Long March"
+		},
+		"far": {
+			"name": "Farther Advance"
+		},
+		"pull": {
+			"name": "Ranks Drawn In"
+		},
+		"stun": {
+			"name": "Crushed Morale"
+		}
+	},
+	"res://data/supers/sacred_flames.tres": {
+		"mend": {
+			"name": "Sacred Mending"
+		},
+		"seek": {
+			"name": "Flames Seek"
+		},
+		"follow": {
+			"name": "Blaze Follows"
+		},
+		"wide": {
+			"name": "Wider Pyre Ring"
+		},
+		"linger": {
+			"name": "Long Kindling"
+		},
+		"far": {
+			"name": "Distant Embers"
+		}
+	},
+	"res://data/supers/meteor_flail.tres": {
+		"aftershock": {
+			"name": "Impact Blast"
+		},
+		"wide": {
+			"name": "Wider Orbit"
+		},
+		"status": {
+			"name": "Burning Chain"
+		},
+		"pull": {
+			"name": "Gravity Pull"
+		},
+		"stun": {
+			"name": "Smashed Senses"
+		},
+		"swift": {
+			"name": "Quick Wind-up"
+		}
+	},
+	"res://data/supers/hellfire_slam.tres": {
+		"aftershock": {
+			"name": "Brimstone Echo"
+		},
+		"wide": {
+			"name": "Wider Inferno"
+		},
+		"status": {
+			"name": "Searing Wave"
+		},
+		"far": {
+			"name": "Long Rolling Fire"
+		},
+		"pull": {
+			"name": "Flames Draw In"
+		},
+		"stun": {
+			"name": "Scalded Senses"
+		}
+	},
+	"res://data/supers/rapture.tres": {
+		"mend": {
+			"name": "Rapture Heals"
+		},
+		"seek": {
+			"name": "Seeking Chains"
+		},
+		"follow": {
+			"name": "Rising Follows"
+		},
+		"wide": {
+			"name": "Wider Lifting"
+		},
+		"linger": {
+			"name": "Long Suspension"
+		},
+		"far": {
+			"name": "Far Ascent"
+		}
+	},
+	"res://data/supers/templar_storm.tres": {
+		"aftershock": {
+			"name": "Templar's Echo"
+		},
+		"wide": {
+			"name": "Wider Blows"
+		},
+		"status": {
+			"name": "Jarring Mace"
+		},
+		"far": {
+			"name": "Far Send-off"
+		},
+		"stun": {
+			"name": "Battered Senses"
+		},
+		"swift": {
+			"name": "Quick Flail"
+		}
+	},
+	"res://data/supers/dawn_of_the_crusade.tres": {
+		"aftershock": {
+			"name": "Sunrise Shockwave"
+		},
+		"mend": {
+			"name": "Warm Glow"
+		},
+		"seek": {
+			"name": "Seeking Daylight"
+		},
+		"wave": {
+			"name": "Second Dawn"
+		},
+		"wide": {
+			"name": "Wider Horizon"
+		},
+		"linger": {
+			"name": "Long Morning Fire"
+		}
+	},
+	"res://data/supers/stampede.tres": {
+		"aftershock": {
+			"name": "Thundering Ground"
+		},
+		"wide": {
+			"name": "Wider Herd"
+		},
+		"linger": {
+			"name": "Long Hoofbeats"
+		},
+		"far": {
+			"name": "Far Gallop"
+		},
+		"pull": {
+			"name": "Swept Along"
+		},
+		"stun": {
+			"name": "Trampled Senseless"
+		}
+	},
+	"res://data/supers/call_of_the_pack.tres": {
+		"wide": {
+			"name": "Wider Hunting Ground"
+		},
+		"linger": {
+			"name": "Long Howl"
+		},
+		"far": {
+			"name": "Far Prowl"
+		},
+		"pull": {
+			"name": "Pack Drags Down"
+		},
+		"stun": {
+			"name": "Mauled Senseless"
+		},
+		"swift": {
+			"name": "Quick Summons"
+		}
+	},
+	"res://data/supers/earthshaper.tres": {
+		"aftershock": {
+			"name": "Bedrock Shockwave"
+		},
+		"seek": {
+			"name": "Spikes Find Prey"
+		},
+		"wave": {
+			"name": "Second Eruption"
+		},
+		"wide": {
+			"name": "Wider Spires"
+		},
+		"linger": {
+			"name": "Lingering Stone"
+		},
+		"far": {
+			"name": "Far Outcrop"
+		}
+	},
+	"res://data/supers/tempest_of_thorns.tres": {
+		"wide": {
+			"name": "Wider Whips"
+		},
+		"linger": {
+			"name": "Long Briar Season"
+		},
+		"far": {
+			"name": "Far-flung Lashes"
+		},
+		"pull": {
+			"name": "Vines Drag In"
+		},
+		"stun": {
+			"name": "Stinging Daze"
+		},
+		"swift": {
+			"name": "Quick Growth"
+		}
+	},
+	"res://data/supers/hurricane.tres": {
+		"seek": {
+			"name": "Storm Seeks Prey"
+		},
+		"follow": {
+			"name": "Eye Follows You"
+		},
+		"wide": {
+			"name": "Wider Gale Wall"
+		},
+		"linger": {
+			"name": "Long Squalls"
+		},
+		"far": {
+			"name": "Distant Landfall"
+		},
+		"stun": {
+			"name": "Wind-battered Foes"
+		}
+	},
+	"res://data/supers/avalanche_spear.tres": {
+		"aftershock": {
+			"name": "Spearpoint Quake"
+		},
+		"wide": {
+			"name": "Broad Charge"
+		},
+		"status": {
+			"name": "Skewered Through"
+		},
+		"far": {
+			"name": "Long Lowered Lance"
+		},
+		"pull": {
+			"name": "Hooked Haft"
+		},
+		"stun": {
+			"name": "Pinned Breathless"
+		}
+	},
+	"res://data/supers/moon_and_claw.tres": {
+		"wide": {
+			"name": "Wider Moonlight"
+		},
+		"linger": {
+			"name": "Long Night Hunt"
+		},
+		"far": {
+			"name": "Far Prowling"
+		},
+		"pull": {
+			"name": "Claws Drag Down"
+		},
+		"stun": {
+			"name": "Raked Senseless"
+		},
+		"swift": {
+			"name": "Quick Pounce"
+		}
+	},
+	"res://data/supers/gaias_wrath.tres": {
+		"aftershock": {
+			"name": "Earth Answers Again"
+		},
+		"wide": {
+			"name": "Wider Forest"
+		},
+		"status": {
+			"name": "Venom Spikes"
+		},
+		"pull": {
+			"name": "Roots Pull"
+		},
+		"stun": {
+			"name": "Stunned by Stone"
+		},
+		"swift": {
+			"name": "Quick Sprouting"
+		}
+	},
+	"res://data/supers/spinning_titan.tres": {
+		"aftershock": {
+			"name": "Titan's Footfall"
+		},
+		"wide": {
+			"name": "Broader Spin"
+		},
+		"linger": {
+			"name": "Long Shredding"
+		},
+		"far": {
+			"name": "Far Advance"
+		},
+		"pull": {
+			"name": "Whirl Pulls"
+		},
+		"stun": {
+			"name": "Spinning Daze"
+		}
+	},
+	"res://data/supers/rain_of_spears.tres": {
+		"mark": {
+			"name": "Javelin Mark"
+		},
+		"seek": {
+			"name": "Spears Find Prey"
+		},
+		"follow": {
+			"name": "Rain Follows"
+		},
+		"wide": {
+			"name": "Wider Volley"
+		},
+		"linger": {
+			"name": "Long Downpour"
+		},
+		"far": {
+			"name": "Far Barrage"
+		}
+	},
+	"res://data/supers/lion_tamer.tres": {
+		"mark": {
+			"name": "Tamed Prey"
+		},
+		"seek": {
+			"name": "Whip Finds Throat"
+		},
+		"wave": {
+			"name": "Second Crack"
+		},
+		"wide": {
+			"name": "Wider Lash"
+		},
+		"linger": {
+			"name": "Long Hold"
+		},
+		"far": {
+			"name": "Ringmaster's Reach"
+		}
+	},
+	"res://data/supers/arena_quake.tres": {
+		"aftershock": {
+			"name": "Sand Shockwave"
+		},
+		"wide": {
+			"name": "Wider Tremor"
+		},
+		"linger": {
+			"name": "Long Shaking"
+		},
+		"pull": {
+			"name": "Dune Pulls"
+		},
+		"stun": {
+			"name": "Rattled Gladiators"
+		},
+		"swift": {
+			"name": "Quick Plant"
+		}
+	},
+	"res://data/supers/hundred_cuts.tres": {
+		"aftershock": {
+			"name": "Last-cut Shockwave"
+		},
+		"mark": {
+			"name": "Scored Mark"
+		},
+		"wide": {
+			"name": "Broader Flurry"
+		},
+		"linger": {
+			"name": "Long Bleeding"
+		},
+		"far": {
+			"name": "Farther Hurl"
+		},
+		"stun": {
+			"name": "Nicked Nerves"
+		}
+	},
+	"res://data/supers/net_and_trident.tres": {
+		"mark": {
+			"name": "Netted Quarry"
+		},
+		"seek": {
+			"name": "Seeking Trident"
+		},
+		"wave": {
+			"name": "Second Cast"
+		},
+		"wide": {
+			"name": "Broad Mesh"
+		},
+		"linger": {
+			"name": "Long Snare"
+		},
+		"far": {
+			"name": "Far Javelin"
+		}
+	},
+	"res://data/supers/glory_charge.tres": {
+		"aftershock": {
+			"name": "Glory Shockwave"
+		},
+		"wide": {
+			"name": "Broad Shoulders"
+		},
+		"status": {
+			"name": "Jarring Wall"
+		},
+		"far": {
+			"name": "Far Charge"
+		},
+		"pull": {
+			"name": "Carried Along"
+		},
+		"stun": {
+			"name": "Brick Daze"
+		}
+	},
+	"res://data/supers/death_from_above.tres": {
+		"mark": {
+			"name": "Sky-marked Foes"
+		},
+		"wide": {
+			"name": "Wider Ring"
+		},
+		"status": {
+			"name": "Rending Axes"
+		},
+		"pull": {
+			"name": "Downward Pull"
+		},
+		"stun": {
+			"name": "Cracked Helms"
+		},
+		"swift": {
+			"name": "Quick Leap"
+		}
+	},
+	"res://data/supers/colosseum_finale.tres": {
+		"aftershock": {
+			"name": "Crowd's Thunder"
+		},
+		"mark": {
+			"name": "Champion's Mark"
+		},
+		"wide": {
+			"name": "Grand Spin"
+		},
+		"status": {
+			"name": "Rending Cleave"
+		},
+		"pull": {
+			"name": "Arena Draws In"
+		},
+		"stun": {
+			"name": "Showstopper Blow"
+		}
+	},
+	"res://data/supers/moon_reaver.tres": {
+		"mark": {
+			"name": "Reaver's Mark"
+		},
+		"seek": {
+			"name": "Seeking Crescent"
+		},
+		"wave": {
+			"name": "Second Moon"
+		},
+		"wide": {
+			"name": "Broader Blade"
+		},
+		"status": {
+			"name": "Jarring Ki"
+		},
+		"linger": {
+			"name": "Long Eclipse"
+		}
+	},
+	"res://data/supers/temple_of_dawn.tres": {
+		"mend": {
+			"name": "Morning Mends"
+		},
+		"seek": {
+			"name": "Sunbeams Seek"
+		},
+		"follow": {
+			"name": "Sanctum Follows"
+		},
+		"wide": {
+			"name": "Wider Nave"
+		},
+		"linger": {
+			"name": "Long Matins"
+		},
+		"far": {
+			"name": "Far Altar"
+		}
+	},
+	"res://data/supers/reaping_season.tres": {
+		"mark": {
+			"name": "Reaping Mark"
+		},
+		"wide": {
+			"name": "Wider Harvest"
+		},
+		"status": {
+			"name": "Jarring Ki Blade"
+		},
+		"linger": {
+			"name": "Long Season"
+		},
+		"far": {
+			"name": "Far Reap"
+		},
+		"pull": {
+			"name": "Scythe Pulls"
+		}
+	},
+	"res://data/supers/nirvana_wheel.tres": {
+		"mend": {
+			"name": "Rebirth Mends"
+		},
+		"wide": {
+			"name": "Wider Samsara"
+		},
+		"linger": {
+			"name": "Long Cycle"
+		},
+		"pull": {
+			"name": "Karmic Pull"
+		},
+		"stun": {
+			"name": "Wheel Daze"
+		},
+		"swift": {
+			"name": "Quick Spoke"
+		}
+	},
+	"res://data/supers/harvest_of_souls.tres": {
+		"mark": {
+			"name": "Harvest Mark"
+		},
+		"mend": {
+			"name": "Soul Mending"
+		},
+		"wide": {
+			"name": "Wider Reaping"
+		},
+		"status": {
+			"name": "Reaper's Touch"
+		},
+		"far": {
+			"name": "Far Vault"
+		},
+		"pull": {
+			"name": "Chaff Drawn In"
+		}
+	},
+	"res://data/supers/final_judgment.tres": {
+		"mark": {
+			"name": "Judgment Mark"
+		},
+		"wide": {
+			"name": "Wider Doom"
+		},
+		"status": {
+			"name": "Jarring Verdict"
+		},
+		"far": {
+			"name": "Far Split"
+		},
+		"pull": {
+			"name": "Arc Pulls"
+		},
+		"stun": {
+			"name": "Judged Senseless"
+		}
+	},
+	"res://data/supers/hundred_hand_prayer.tres": {
+		"mark": {
+			"name": "Blessed Target"
+		},
+		"mend": {
+			"name": "Prayer Mends"
+		},
+		"wide": {
+			"name": "Wider Devotion"
+		},
+		"status": {
+			"name": "Binding Light"
+		},
+		"far": {
+			"name": "Far Palms"
+		},
+		"stun": {
+			"name": "Hushed Daze"
+		}
+	},
+	"res://data/supers/storm_of_arrows.tres": {
+		"mark": {
+			"name": "Fletched Mark"
+		},
+		"seek": {
+			"name": "Shafts Seek"
+		},
+		"follow": {
+			"name": "Squall Follows"
+		},
+		"wide": {
+			"name": "Wider Cloudburst"
+		},
+		"linger": {
+			"name": "Long Sky"
+		},
+		"far": {
+			"name": "Far Arc"
+		}
+	},
+	"res://data/supers/hunters_verdict.tres": {
+		"mark": {
+			"name": "Quarry Sentenced"
+		},
+		"seek": {
+			"name": "Sights True"
+		},
+		"wave": {
+			"name": "Second Round"
+		},
+		"wide": {
+			"name": "Spread Shot"
+		},
+		"status": {
+			"name": "Piercing Verdict"
+		},
+		"linger": {
+			"name": "Long Punishment"
+		}
+	},
+	"res://data/supers/blade_dancer.tres": {
+		"mark": {
+			"name": "Dancer's Brand"
+		},
+		"wide": {
+			"name": "Wider Dance"
+		},
+		"linger": {
+			"name": "Long Ballet"
+		},
+		"far": {
+			"name": "Far Reel"
+		},
+		"pull": {
+			"name": "Twirl Pulls"
+		},
+		"stun": {
+			"name": "Dizzy Partners"
+		}
+	},
+	"res://data/supers/wolf_pack_volley.tres": {
+		"mark": {
+			"name": "Alpha's Mark"
+		},
+		"wide": {
+			"name": "Wider Hunt"
+		},
+		"status": {
+			"name": "Piercing Fangs"
+		},
+		"linger": {
+			"name": "Long Chase"
+		},
+		"far": {
+			"name": "Far Run"
+		},
+		"pull": {
+			"name": "Pack Pulls"
+		}
+	},
+	"res://data/supers/ballista_shot.tres": {
+		"mark": {
+			"name": "Siege Mark"
+		},
+		"seek": {
+			"name": "Bolt Seeks"
+		},
+		"wave": {
+			"name": "Second Winch"
+		},
+		"wide": {
+			"name": "Wider Shaft"
+		},
+		"linger": {
+			"name": "Long Pinning"
+		},
+		"far": {
+			"name": "Far Rampart"
+		}
+	},
+	"res://data/supers/vanishing_assault.tres": {
+		"mark": {
+			"name": "Vanishing Mark"
+		},
+		"wide": {
+			"name": "Wider Assault"
+		},
+		"status": {
+			"name": "Rending Thrusts"
+		},
+		"far": {
+			"name": "Longer Step"
+		},
+		"stun": {
+			"name": "Ambush Daze"
+		},
+		"swift": {
+			"name": "Quick Reappear"
+		}
+	},
+	"res://data/supers/needle_rain.tres": {
+		"mark": {
+			"name": "Pricked Quarry"
+		},
+		"wide": {
+			"name": "Wider Scatter"
+		},
+		"linger": {
+			"name": "Lasting Sting"
+		},
+		"pull": {
+			"name": "Downward Drag"
+		},
+		"stun": {
+			"name": "Numbing Tips"
+		},
+		"swift": {
+			"name": "Quick Toss"
+		}
+	},
+	"res://data/supers/rain_of_hooks.tres": {
+		"mark": {
+			"name": "Hooked Quarry"
+		},
+		"wide": {
+			"name": "Wider Throw"
+		},
+		"linger": {
+			"name": "Long Chains"
+		},
+		"stun": {
+			"name": "Snagged Senseless"
+		},
+		"swift": {
+			"name": "Quick Cast"
+		},
+		"guard": {
+			"name": "Chain Guard"
+		}
+	},
+	"res://data/supers/perfect_kill.tres": {
+		"mark": {
+			"name": "Heart Marked"
+		},
+		"seek": {
+			"name": "Arrow Finds Prey"
+		},
+		"wave": {
+			"name": "Follow-up Shot"
+		},
+		"wide": {
+			"name": "Wider Wound"
+		},
+		"linger": {
+			"name": "Slow Death"
+		},
+		"far": {
+			"name": "Across the Arena"
+		}
+	},
+	"res://data/supers/owl_parliament_court.tres": {
+		"wide": {
+			"name": "Full Bench"
+		},
+		"linger": {
+			"name": "Late Session"
+		},
+		"far": {
+			"name": "Long Wingspan"
+		},
+		"pull": {
+			"name": "Talons Drag In"
+		},
+		"stun": {
+			"name": "Hooting Daze"
+		},
+		"swift": {
+			"name": "Swift Gavel"
+		}
+	},
+	"res://data/supers/hymn_of_dawn.tres": {
+		"mend": {
+			"name": "Daybreak Mending"
+		},
+		"wide": {
+			"name": "Sunrise Spreads"
+		},
+		"linger": {
+			"name": "Lingering Matins"
+		},
+		"pull": {
+			"name": "Morning Calls"
+		},
+		"stun": {
+			"name": "Blinding Dawn"
+		},
+		"swift": {
+			"name": "Quick Cantor"
+		}
+	},
+	"res://data/supers/bullet_hell.tres": {
+		"seek": {
+			"name": "Homing Glyphs"
+		},
+		"follow": {
+			"name": "Barrage Follows"
+		},
+		"wide": {
+			"name": "Fuller Card"
+		},
+		"status": {
+			"name": "Weighing Runes"
+		},
+		"linger": {
+			"name": "Lasting Declaration"
+		},
+		"far": {
+			"name": "Far Pattern"
+		}
+	},
+	"res://data/supers/sanctum_circle.tres": {
+		"mend": {
+			"name": "Scripted Mending"
+		},
+		"seek": {
+			"name": "Seeking Script"
+		},
+		"follow": {
+			"name": "Circle Walks Along"
+		},
+		"wide": {
+			"name": "Wider Ward"
+		},
+		"linger": {
+			"name": "Long Litany"
+		},
+		"far": {
+			"name": "Distant Sanctum"
+		}
+	},
+	"res://data/supers/wisp_choir.tres": {
+		"wide": {
+			"name": "Broad Chorus"
+		},
+		"linger": {
+			"name": "Long Singing"
+		},
+		"far": {
+			"name": "Far Descant"
+		},
+		"pull": {
+			"name": "Wisps Draw Near"
+		},
+		"stun": {
+			"name": "Lulling Song"
+		},
+		"swift": {
+			"name": "Quick Overture"
+		}
+	},
+	"res://data/supers/last_rites.tres": {
+		"mend": {
+			"name": "Final Mercy"
+		},
+		"seek": {
+			"name": "Column Seeks"
+		},
+		"follow": {
+			"name": "Shroud Follows"
+		},
+		"wide": {
+			"name": "Wider Grave"
+		},
+		"linger": {
+			"name": "Long Burial"
+		},
+		"far": {
+			"name": "Distant Requiem"
+		}
+	},
+	"res://data/supers/living_library.tres": {
+		"mend": {
+			"name": "Mending Margins"
+		},
+		"wide": {
+			"name": "Wider Stacks"
+		},
+		"status": {
+			"name": "Heavy Tomes"
+		},
+		"linger": {
+			"name": "Lasting Chapter"
+		},
+		"far": {
+			"name": "Far Shelves"
+		},
+		"pull": {
+			"name": "Pages Draw In"
+		}
+	},
+	"res://data/supers/stop_the_clock.tres": {
+		"seek": {
+			"name": "Pendulum Seeks"
+		},
+		"follow": {
+			"name": "Stillness Follows"
+		},
+		"wide": {
+			"name": "Wider Dial"
+		},
+		"linger": {
+			"name": "Long Pause"
+		},
+		"far": {
+			"name": "Far Hand"
+		},
+		"stun": {
+			"name": "Stopped Heart"
+		}
+	},
+	"res://data/supers/apocrypha.tres": {
+		"mend": {
+			"name": "Forbidden Mercy"
+		},
+		"seek": {
+			"name": "Seeking Glyphs"
+		},
+		"follow": {
+			"name": "Gospel Follows"
+		},
+		"wide": {
+			"name": "Broader Wings"
+		},
+		"linger": {
+			"name": "Lasting Heresy"
+		},
+		"far": {
+			"name": "Far Revelation"
+		}
+	},
+	"res://data/supers/owl_parliament.tres": {
+		"wide": {
+			"name": "Wider Roost"
+		},
+		"status": {
+			"name": "Weighing Stare"
+		},
+		"linger": {
+			"name": "Long Watch"
+		},
+		"far": {
+			"name": "Far Hunting"
+		},
+		"pull": {
+			"name": "Swooping Pull"
+		},
+		"stun": {
+			"name": "Feathered Daze"
+		}
+	},
+	"res://data/supers/blizzard.tres": {
+		"seek": {
+			"name": "Snow Seeks"
+		},
+		"follow": {
+			"name": "Whiteout Follows"
+		},
+		"wide": {
+			"name": "Wider Squall"
+		},
+		"linger": {
+			"name": "Long Winter Night"
+		},
+		"far": {
+			"name": "Far Snowfall"
+		},
+		"pull": {
+			"name": "Drifts Pull"
+		}
+	},
+	"res://data/supers/storm_halo.tres": {
+		"wide": {
+			"name": "Broader Halo"
+		},
+		"linger": {
+			"name": "Long Charge"
+		},
+		"far": {
+			"name": "Far Orbit"
+		},
+		"pull": {
+			"name": "Static Pull"
+		},
+		"stun": {
+			"name": "Thunderstruck Foes"
+		},
+		"swift": {
+			"name": "Quick Spark-up"
+		}
+	},
+	"res://data/supers/frost_wyrm.tres": {
+		"wide": {
+			"name": "Wider Coils"
+		},
+		"linger": {
+			"name": "Long Hunt"
+		},
+		"far": {
+			"name": "Far Slither"
+		},
+		"pull": {
+			"name": "Serpent Pulls"
+		},
+		"stun": {
+			"name": "Frozen Jaws"
+		},
+		"swift": {
+			"name": "Quick Rime"
+		}
+	},
+	"res://data/supers/hyperbeam.tres": {
+		"familiar": {
+			"name": "Beam Familiar"
+		},
+		"seek": {
+			"name": "Seeking Ray"
+		},
+		"wave": {
+			"name": "Second Charge"
+		},
+		"wide": {
+			"name": "Wider Than Houses"
+		},
+		"status": {
+			"name": "Weighing Light"
+		},
+		"linger": {
+			"name": "Long Discharge"
+		}
+	},
+	"res://data/supers/arcane_tempest.tres": {
+		"wide": {
+			"name": "Broader Eye"
+		},
+		"status": {
+			"name": "Leaden Blades"
+		},
+		"stun": {
+			"name": "Spinning Senses"
+		},
+		"swift": {
+			"name": "Quick Whirl"
+		},
+		"guard": {
+			"name": "Calm Centre"
+		},
+		"brutal": {
+			"name": "Sharper Edges"
+		}
+	},
+	"res://data/supers/summoning_circle.tres": {
+		"wide": {
+			"name": "Wider Sigil"
+		},
+		"linger": {
+			"name": "Long Pact"
+		},
+		"far": {
+			"name": "Far Wings"
+		},
+		"pull": {
+			"name": "Phoenix Pulls"
+		},
+		"stun": {
+			"name": "Crow's Shriek"
+		},
+		"swift": {
+			"name": "Quick Calling"
+		}
+	},
+	"res://data/supers/unbreakable.tres": {
+		"aftershock": {
+			"name": "Anvil Quake"
+		},
+		"swift": {
+			"name": "Quick Roar"
+		},
+		"guard": {
+			"name": "Steel Guard"
+		},
+		"enduring": {
+			"name": "Longer Forging"
+		},
+		"empowered": {
+			"name": "Harder Temper"
+		},
+		"restoring": {
+			"name": "Fresh Lungs"
+		}
+	},
+	"res://data/supers/unbroken_vow.tres": {
+		"aftershock": {
+			"name": "Oath Shockwave"
+		},
+		"mend": {
+			"name": "Vow Mends"
+		},
+		"swift": {
+			"name": "Quick Swearing"
+		},
+		"guard": {
+			"name": "Sworn Guard"
+		},
+		"enduring": {
+			"name": "Lifelong Promise"
+		},
+		"empowered": {
+			"name": "Sacred Word"
+		}
+	},
+	"res://data/supers/grizzly_rampage.tres": {
+		"aftershock": {
+			"name": "Bear's Stomp"
+		},
+		"wide": {
+			"name": "Wider Mauling"
+		},
+		"status": {
+			"name": "Rabid Claws"
+		},
+		"far": {
+			"name": "Charge Abreast"
+		},
+		"stun": {
+			"name": "Stunning Swipe"
+		},
+		"swift": {
+			"name": "Quick Fury"
+		}
+	},
+	"res://data/supers/rage_grab.tres": {
+		"aftershock": {
+			"name": "Rage Shockwave"
+		},
+		"wide": {
+			"name": "Wider Grab"
+		},
+		"linger": {
+			"name": "Long Bleed Wound"
+		},
+		"far": {
+			"name": "Far Lunge"
+		},
+		"stun": {
+			"name": "Shaken Captive"
+		},
+		"swift": {
+			"name": "Quick Seize"
+		}
+	},
+	"res://data/supers/thunder_god.tres": {
+		"mark": {
+			"name": "Storm Mark"
+		},
+		"mend": {
+			"name": "Thunder Mends"
+		},
+		"wide": {
+			"name": "Wider Blast"
+		},
+		"linger": {
+			"name": "Lasting Godhood"
+		},
+		"pull": {
+			"name": "Lightning Pull"
+		},
+		"stun": {
+			"name": "Thunderclap Daze"
+		}
+	},
+	"res://data/supers/titans_wrath.tres": {
+		"aftershock": {
+			"name": "Titan's Quake"
+		},
+		"wide": {
+			"name": "Wider Slam"
+		},
+		"linger": {
+			"name": "Long Bleeding Wounds"
+		},
+		"stun": {
+			"name": "Quaking Senses"
+		},
+		"swift": {
+			"name": "Quick Fist"
+		},
+		"enduring": {
+			"name": "Colossus Endures"
+		}
+	},
+	"res://data/supers/archmage.tres": {
+		"wide": {
+			"name": "Wider Eruption"
+		},
+		"linger": {
+			"name": "Lasting Root"
+		},
+		"pull": {
+			"name": "Arcane Undertow"
+		},
+		"stun": {
+			"name": "Mind Shock"
+		},
+		"swift": {
+			"name": "Quick Casting"
+		},
+		"knock": {
+			"name": "Blown Away"
+		}
+	},
+	"res://data/supers/starfall.tres": {
+		"wide": {
+			"name": "Wider Sky"
+		},
+		"linger": {
+			"name": "Long Meteor Shower"
+		},
+		"stun": {
+			"name": "Starstruck Foes"
+		},
+		"swift": {
+			"name": "Quick Wish"
+		},
+		"knock": {
+			"name": "Comet Shove"
+		},
+		"brutal": {
+			"name": "Heavier Heavens"
+		}
+	},
+	"res://data/supers/crusade.tres": {
+		"aftershock": {
+			"name": "Holy Shockwave"
+		},
+		"mend": {
+			"name": "Crusader Mends"
+		},
+		"wide": {
+			"name": "Broad Smite"
+		},
+		"linger": {
+			"name": "Long Burning"
+		},
+		"far": {
+			"name": "Charge Afar"
+		},
+		"stun": {
+			"name": "Stunned Infidel"
+		}
+	},
+	"res://data/supers/pyre.tres": {
+		"aftershock": {
+			"name": "Pyre Shockwave"
+		},
+		"mend": {
+			"name": "Blaze Mends"
+		},
+		"wide": {
+			"name": "Wider Flames"
+		},
+		"linger": {
+			"name": "Long Embers"
+		},
+		"stun": {
+			"name": "Stunning Heat"
+		},
+		"swift": {
+			"name": "Quick Kindling"
+		}
+	},
+	"res://data/supers/sunfall.tres": {
+		"mend": {
+			"name": "Sunfire Mends"
+		},
+		"aftershock": {
+			"name": "Solar Shockwave"
+		},
+		"seek": {
+			"name": "Seeking Noon"
+		},
+		"follow": {
+			"name": "Column Follows"
+		},
+		"wide": {
+			"name": "Wider Sunspot"
+		},
+		"linger": {
+			"name": "Long Sunset"
+		}
+	},
+	"res://data/supers/execution.tres": {
+		"aftershock": {
+			"name": "Death-blow Shockwave"
+		},
+		"mark": {
+			"name": "Condemned Mark"
+		},
+		"wide": {
+			"name": "Wider Swing"
+		},
+		"status": {
+			"name": "Rending Stroke"
+		},
+		"far": {
+			"name": "Far Rush"
+		},
+		"stun": {
+			"name": "Stunned Victim"
+		}
+	},
+	"res://data/supers/pollice_verso.tres": {
+		"mark": {
+			"name": "Crowd's Favorite"
+		},
+		"aftershock": {
+			"name": "Thumb-down Shockwave"
+		},
+		"seek": {
+			"name": "Seeking Throw"
+		},
+		"wave": {
+			"name": "Second Verdict"
+		},
+		"wide": {
+			"name": "Wider Show"
+		},
+		"linger": {
+			"name": "Long Stagger"
+		}
+	},
+	"res://data/supers/eye_of_the_storm.tres": {
+		"mark": {
+			"name": "Storm's Mark"
+		},
+		"mend": {
+			"name": "Calm Within"
+		},
+		"wide": {
+			"name": "Wider Whirlwind"
+		},
+		"status": {
+			"name": "Cruel Gale"
+		},
+		"stun": {
+			"name": "Stunned in Eye"
+		},
+		"swift": {
+			"name": "Quick Gust"
+		}
+	},
+	"res://data/supers/nirvana_rush.tres": {
+		"mark": {
+			"name": "Rush Mark"
+		},
+		"mend": {
+			"name": "Enlightened Healing"
+		},
+		"wide": {
+			"name": "Wider Flurry"
+		},
+		"linger": {
+			"name": "Long Burning Palms"
+		},
+		"far": {
+			"name": "Far Dash"
+		},
+		"stun": {
+			"name": "Stunned Mind"
+		}
+	},
+	"res://data/supers/hunts_end.tres": {
+		"mark": {
+			"name": "Prey Mark"
+		},
+		"wide": {
+			"name": "Wider Belt"
+		},
+		"status": {
+			"name": "Piercing Throw"
+		},
+		"far": {
+			"name": "Farther Dash"
+		},
+		"stun": {
+			"name": "Stunned Quarry"
+		},
+		"swift": {
+			"name": "Nimble Fingers"
+		}
+	},
+	"res://data/supers/deadeye.tres": {
+		"mark": {
+			"name": "Bullseye Mark"
+		},
+		"seek": {
+			"name": "Guided Shaft"
+		},
+		"wave": {
+			"name": "Second Release"
+		},
+		"wide": {
+			"name": "Bigger Burst"
+		},
+		"linger": {
+			"name": "Deep Bleed"
+		},
+		"far": {
+			"name": "Far Sight"
+		}
+	},
+	"res://data/supers/arrow_eclipse.tres": {
+		"mark": {
+			"name": "Darkened Mark"
+		},
+		"seek": {
+			"name": "Seeking Volley"
+		},
+		"follow": {
+			"name": "Shadow Follows"
+		},
+		"wide": {
+			"name": "Wider Blackout"
+		},
+		"linger": {
+			"name": "Long Darkness"
+		},
+		"far": {
+			"name": "Far Umbra"
+		}
+	},
+	"res://data/supers/divine_intervention.tres": {
+		"mend": {
+			"name": "Grace Restores"
+		},
+		"wide": {
+			"name": "Heaven's Reach"
+		},
+		"linger": {
+			"name": "Lasting Favor"
+		},
+		"pull": {
+			"name": "Drawn to Glory"
+		},
+		"stun": {
+			"name": "Awestruck Foes"
+		},
+		"swift": {
+			"name": "Swift Miracle"
+		}
+	},
+	"res://data/supers/heavens_verdict.tres": {
+		"mend": {
+			"name": "Fervent Mending"
+		},
+		"seek": {
+			"name": "Fire Finds Guilty"
+		},
+		"follow": {
+			"name": "Judgment Follows"
+		},
+		"wide": {
+			"name": "Broader Sentence"
+		},
+		"linger": {
+			"name": "Smouldering Guilt"
+		},
+		"far": {
+			"name": "Verdict from Afar"
+		}
+	},
+	"res://data/supers/requiem_of_light.tres": {
+		"mend": {
+			"name": "Soothing Requiem"
+		},
+		"wide": {
+			"name": "Fuller Chorus"
+		},
+		"linger": {
+			"name": "Long Lament"
+		},
+		"stun": {
+			"name": "Mournful Daze"
+		},
+		"swift": {
+			"name": "Quick Elegy"
+		},
+		"brutal": {
+			"name": "Crushing Dirge"
+		}
+	},
+	"res://data/supers/forbidden_chapter.tres": {
+		"mend": {
+			"name": "Enlightened Mending"
+		},
+		"seek": {
+			"name": "Seal Seeks Prey"
+		},
+		"follow": {
+			"name": "Open Book Follows"
+		},
+		"wide": {
+			"name": "Torn Wider"
+		},
+		"linger": {
+			"name": "Unending Paragraph"
+		},
+		"far": {
+			"name": "Distant Script"
+		}
+	},
+	"res://data/supers/time_warp.tres": {
+		"mend": {
+			"name": "Wounds Unwind"
+		},
+		"wide": {
+			"name": "Wider Ripple"
+		},
+		"linger": {
+			"name": "Stretched Moment"
+		},
+		"pull": {
+			"name": "Pulled Backward"
+		},
+		"stun": {
+			"name": "Lost Seconds"
+		},
+		"swift": {
+			"name": "Quick Rewind"
+		}
+	},
+	"res://data/supers/wrath_of_the_wild.tres": {
+		"aftershock": {
+			"name": "Wild Shockwave"
+		},
+		"wide": {
+			"name": "Wider Wilderness"
+		},
+		"linger": {
+			"name": "Long Blight"
+		},
+		"stun": {
+			"name": "Choking Spores"
+		},
+		"swift": {
+			"name": "Quick Overgrowth"
+		},
+		"enduring": {
+			"name": "Untamed Season"
+		}
+	},
+	"res://data/supers/primal_hunt.tres": {
+		"aftershock": {
+			"name": "Pounce Shockwave"
+		},
+		"wide": {
+			"name": "Wider Claws"
+		},
+		"linger": {
+			"name": "Lasting Poison"
+		},
+		"far": {
+			"name": "Longer Bound"
+		},
+		"stun": {
+			"name": "Pinned by Paws"
+		},
+		"swift": {
+			"name": "Quick Ambush"
+		}
+	},
+	"res://data/supers/rebirth_of_the_grove.tres": {
+		"aftershock": {
+			"name": "Grove Shockwave"
+		},
+		"wide": {
+			"name": "Wider Glade"
+		},
+		"linger": {
+			"name": "Long Bloom"
+		},
+		"pull": {
+			"name": "Roots Draw In"
+		},
+		"stun": {
+			"name": "Pollen Daze"
+		},
+		"swift": {
+			"name": "Quick Blossom"
+		}
+	},
+	"res://data/supers/nightfall_execution.tres": {
+		"mark": {
+			"name": "Nightfall Mark"
+		},
+		"wide": {
+			"name": "Wider Shadowstep"
+		},
+		"linger": {
+			"name": "Lingering Toxin"
+		},
+		"far": {
+			"name": "Far Vanishing"
+		},
+		"stun": {
+			"name": "Stunned Witness"
+		},
+		"swift": {
+			"name": "Quick Dusk"
+		}
+	},
+	"res://data/supers/raging_demon.tres": {
+		"wide": {
+			"name": "Wider Fury"
+		},
+		"status": {
+			"name": "Jarring Fists"
+		},
+		"far": {
+			"name": "Longer Glide"
+		},
+		"stun": {
+			"name": "Soul Shaken"
+		},
+		"swift": {
+			"name": "Quick Seizure"
+		},
+		"brutal": {
+			"name": "Hell's Weight"
+		}
+	},
+	"res://data/supers/inner_awakening.tres": {
+		"wide": {
+			"name": "Wider Release"
+		},
+		"linger": {
+			"name": "Lasting Awakening"
+		},
+		"pull": {
+			"name": "Inner Pull"
+		},
+		"stun": {
+			"name": "Shaken Spirit"
+		},
+		"swift": {
+			"name": "Quick Breath"
+		},
+		"knock": {
+			"name": "Outward Blast"
+		}
+	},
+	"res://data/supers/one_inch_finale.tres": {
+		"wide": {
+			"name": "Wider Fist"
+		},
+		"linger": {
+			"name": "Long Afterpain"
+		},
+		"far": {
+			"name": "Farther Launch"
+		},
+		"pull": {
+			"name": "Close Quarters"
+		},
+		"stun": {
+			"name": "Breathless Target"
+		},
+		"swift": {
+			"name": "Quick Inch"
+		}
+	},
+	"res://data/supers/cyclone_ascension.tres": {
+		"wide": {
+			"name": "Broader Whirl"
+		},
+		"status": {
+			"name": "Jarring Heels"
+		},
+		"far": {
+			"name": "Higher Updraft"
+		},
+		"stun": {
+			"name": "Dizzy Spiral"
+		},
+		"swift": {
+			"name": "Quick Takeoff"
+		},
+		"brutal": {
+			"name": "Heavier Kicks"
+		}
+	},
+	"res://data/supers/heaven_splitting_roar.tres": {
+		"wide": {
+			"name": "Sky-wide Roar"
+		},
+		"linger": {
+			"name": "Lingering Thunder"
+		},
+		"pull": {
+			"name": "Inhaled Breath"
+		},
+		"stun": {
+			"name": "Split Eardrums"
+		},
+		"swift": {
+			"name": "Quick Bellow"
+		},
+		"knock": {
+			"name": "Heavens Hurl"
+		}
+	},
+	"res://data/supers/phoenix_dive.tres": {
+		"wide": {
+			"name": "Wider Wingfall"
+		},
+		"status": {
+			"name": "Jarring Plunge"
+		},
+		"far": {
+			"name": "Longer Dive"
+		},
+		"pull": {
+			"name": "Ash Updraft"
+		},
+		"stun": {
+			"name": "Smoking Senses"
+		},
+		"swift": {
+			"name": "Quick Rise"
+		}
+	},
+	"res://data/supers/thousand_shadows.tres": {
+		"mark": {
+			"name": "Shadow-marked Foes"
+		},
+		"wide": {
+			"name": "Wider Throng"
+		},
+		"linger": {
+			"name": "Lingering Doubles"
+		},
+		"stun": {
+			"name": "Bewildered Victims"
+		},
+		"swift": {
+			"name": "Quick Return"
+		},
+		"brutal": {
+			"name": "Thousand Edges"
+		}
+	},
+	"res://data/supers/spirit_menagerie_night.tres": {
+		"wide": {
+			"name": "Wider Parade"
+		},
+		"linger": {
+			"name": "Long Midnight"
+		},
+		"far": {
+			"name": "Far Marching"
+		},
+		"pull": {
+			"name": "Beasts Gather"
+		},
+		"stun": {
+			"name": "Frightful Masks"
+		},
+		"swift": {
+			"name": "Quick Lanterns"
+		}
+	},
+	"res://data/supers/eclipse.tres": {
+		"mark": {
+			"name": "Sunless Mark"
+		},
+		"seek": {
+			"name": "Shadow Hunts"
+		},
+		"follow": {
+			"name": "Umbra Follows"
+		},
+		"wide": {
+			"name": "Total Eclipse"
+		},
+		"linger": {
+			"name": "Long Totality"
+		},
+		"far": {
+			"name": "Far Corona"
+		}
+	},
+	"res://data/supers/hundred_ton_hold.tres": {
+		"aftershock": {
+			"name": "Body-slam Quake"
+		},
+		"wide": {
+			"name": "Wider Swing Arc"
+		},
+		"status": {
+			"name": "Jarring Knee"
+		},
+		"far": {
+			"name": "Into the Crowd"
+		},
+		"stun": {
+			"name": "Winded Opponent"
+		},
+		"swift": {
+			"name": "Quick Clinch"
+		}
+	},
+	"res://data/supers/wrath_of_the_mountain.tres": {
+		"aftershock": {
+			"name": "Canyon Quake"
+		},
+		"wide": {
+			"name": "Broad Ravine"
+		},
+		"status": {
+			"name": "Jarring Rocks"
+		},
+		"far": {
+			"name": "Whole Range"
+		},
+		"pull": {
+			"name": "Rockfall Pull"
+		},
+		"stun": {
+			"name": "Buried Senses"
+		}
+	},
+	"res://data/supers/godhand_strike.tres": {
+		"aftershock": {
+			"name": "Divine Tremor"
+		},
+		"wide": {
+			"name": "Open Hand"
+		},
+		"linger": {
+			"name": "Lasting Imprint"
+		},
+		"far": {
+			"name": "Off the Screen"
+		},
+		"pull": {
+			"name": "Suction of Heaven"
+		},
+		"stun": {
+			"name": "Frozen War Cry"
+		}
+	},
+	"res://data/supers/sanctuary.tres": {
+		"mend": {
+			"name": "Sheltering Grace"
+		},
+		"seek": {
+			"name": "Seeking Glare"
+		},
+		"follow": {
+			"name": "Refuge Follows"
+		},
+		"wide": {
+			"name": "Vaster Dome"
+		},
+		"linger": {
+			"name": "Enduring Shelter"
+		},
+		"far": {
+			"name": "Far Sanctum"
+		}
+	},
+	"res://data/supers/host_of_angels.tres": {
+		"mend": {
+			"name": "Angelic Healing"
+		},
+		"wide": {
+			"name": "Greater Host"
+		},
+		"linger": {
+			"name": "Unending Wheel"
+		},
+		"far": {
+			"name": "Far Patrol"
+		},
+		"pull": {
+			"name": "Wings Gather"
+		},
+		"stun": {
+			"name": "Dazzled Sinners"
+		}
+	},
+	"res://data/supers/divine_resurrection.tres": {
+		"mend": {
+			"name": "Brimming Health"
+		},
+		"wide": {
+			"name": "Wider Answer"
+		},
+		"linger": {
+			"name": "Lingering Halo"
+		},
+		"pull": {
+			"name": "Called Upward"
+		},
+		"stun": {
+			"name": "Struck Dumb"
+		},
+		"swift": {
+			"name": "Prompt Miracle"
+		}
+	},
+	"res://data/supers/march_of_the_righteous.tres": {
+		"aftershock": {
+			"name": "Marching Tremor"
+		},
+		"wide": {
+			"name": "Broad Front"
+		},
+		"status": {
+			"name": "Searing Boots"
+		},
+		"far": {
+			"name": "Longer March"
+		},
+		"pull": {
+			"name": "Swept Before Us"
+		},
+		"stun": {
+			"name": "Trampled Faithless"
+		}
+	},
+	"res://data/supers/holy_inferno.tres": {
+		"mend": {
+			"name": "Holy Warmth"
+		},
+		"seek": {
+			"name": "Flames Hunt"
+		},
+		"follow": {
+			"name": "Inferno Follows"
+		},
+		"wide": {
+			"name": "Swallowing Fire"
+		},
+		"linger": {
+			"name": "Endless Burning"
+		},
+		"far": {
+			"name": "Far Heat"
+		}
+	},
+	"res://data/supers/last_crusade.tres": {
+		"aftershock": {
+			"name": "Cross Shockwave"
+		},
+		"mend": {
+			"name": "Final Healing"
+		},
+		"wide": {
+			"name": "Broader Erasure"
+		},
+		"linger": {
+			"name": "Lingering Ashes"
+		},
+		"pull": {
+			"name": "Steel Draws Near"
+		},
+		"stun": {
+			"name": "Stunned Unworthy"
+		}
+	},
+	"res://data/supers/feral_rampage.tres": {
+		"aftershock": {
+			"name": "Crushing Leap"
+		},
+		"wide": {
+			"name": "Wider Rampage"
+		},
+		"linger": {
+			"name": "Festering Claws"
+		},
+		"far": {
+			"name": "Farther Hunt"
+		},
+		"pull": {
+			"name": "Clawed Closer"
+		},
+		"stun": {
+			"name": "Cowering Prey"
+		}
+	},
+	"res://data/supers/spirit_menagerie.tres": {
+		"wide": {
+			"name": "Bigger Grove"
+		},
+		"linger": {
+			"name": "Long Companionship"
+		},
+		"far": {
+			"name": "Far Roaming"
+		},
+		"pull": {
+			"name": "Bear Drags"
+		},
+		"stun": {
+			"name": "Howling Daze"
+		},
+		"swift": {
+			"name": "Quick Opening"
+		}
+	},
+	"res://data/supers/world_tree.tres": {
+		"aftershock": {
+			"name": "Trunk Shockwave"
+		},
+		"wide": {
+			"name": "Wider Canopy"
+		},
+		"linger": {
+			"name": "Ancient Hold"
+		},
+		"pull": {
+			"name": "Root Grasp"
+		},
+		"stun": {
+			"name": "Crushed Senses"
+		},
+		"swift": {
+			"name": "Quick Sapling"
+		}
+	},
+	"res://data/supers/titan_of_the_arena.tres": {
+		"aftershock": {
+			"name": "Sand Titan's Quake"
+		},
+		"wide": {
+			"name": "Wider Spins"
+		},
+		"linger": {
+			"name": "Long Rampage"
+		},
+		"far": {
+			"name": "Across the Sands"
+		},
+		"pull": {
+			"name": "Drawn by Gyre"
+		},
+		"stun": {
+			"name": "Crowd Hushed"
+		}
+	},
+	"res://data/supers/hunt_of_the_beasts.tres": {
+		"mark": {
+			"name": "Beast Mark"
+		},
+		"seek": {
+			"name": "Javelins Seek"
+		},
+		"follow": {
+			"name": "Nets Follow"
+		},
+		"wide": {
+			"name": "Wider Snares"
+		},
+		"linger": {
+			"name": "Long Captivity"
+		},
+		"far": {
+			"name": "Far Hunting Grounds"
+		}
+	},
+	"res://data/supers/ave_imperator.tres": {
+		"aftershock": {
+			"name": "Emperor's Tremor"
+		},
+		"mark": {
+			"name": "Salute Mark"
+		},
+		"seek": {
+			"name": "Seeking Javelin"
+		},
+		"wave": {
+			"name": "Second Encore"
+		},
+		"wide": {
+			"name": "Grand Spectacle"
+		},
+		"status": {
+			"name": "Bloody Beheading"
+		}
+	},
+	"res://data/supers/black_moon.tres": {
+		"mark": {
+			"name": "Moonlit Brand"
+		},
+		"wide": {
+			"name": "Wider Blackness"
+		},
+		"status": {
+			"name": "Jarring Moonfall"
+		},
+		"pull": {
+			"name": "Lunar Pull"
+		},
+		"stun": {
+			"name": "Night Daze"
+		},
+		"swift": {
+			"name": "Quick Moonrise"
+		}
+	},
+	"res://data/supers/buddhas_palm.tres": {
+		"mend": {
+			"name": "Compassionate Light"
+		},
+		"seek": {
+			"name": "Seeking Hand"
+		},
+		"wide": {
+			"name": "Wider Palm"
+		},
+		"linger": {
+			"name": "Long Imprint"
+		},
+		"far": {
+			"name": "Far Mercy"
+		},
+		"pull": {
+			"name": "Gathering Fingers"
+		}
+	},
+	"res://data/supers/samsara.tres": {
+		"mark": {
+			"name": "Karma Mark"
+		},
+		"mend": {
+			"name": "Reborn Health"
+		},
+		"wide": {
+			"name": "Wider Cycle"
+		},
+		"linger": {
+			"name": "Endless Return"
+		},
+		"far": {
+			"name": "Far Crescents"
+		},
+		"pull": {
+			"name": "Flames Gather"
+		}
+	},
+	"res://data/supers/hunters_moon.tres": {
+		"mark": {
+			"name": "Blood Moon Mark"
+		},
+		"wide": {
+			"name": "Wider Rainfall"
+		},
+		"status": {
+			"name": "Piercing Shafts"
+		},
+		"pull": {
+			"name": "Downward Tug"
+		},
+		"stun": {
+			"name": "Crimson Daze"
+		},
+		"swift": {
+			"name": "Quick Leap Up"
+		}
+	},
+	"res://data/supers/infinite_blades.tres": {
+		"mark": {
+			"name": "Endless Mark"
+		},
+		"wide": {
+			"name": "Wider Whirl"
+		},
+		"linger": {
+			"name": "Unending Cuts"
+		},
+		"far": {
+			"name": "Far Spinning"
+		},
+		"pull": {
+			"name": "Blades Gather"
+		},
+		"stun": {
+			"name": "Bewildering Steel"
+		}
+	},
+	"res://data/supers/final_hunt.tres": {
+		"mark": {
+			"name": "Party's Prey"
+		},
+		"wide": {
+			"name": "Wider Blinks"
+		},
+		"linger": {
+			"name": "Long Last Breath"
+		},
+		"far": {
+			"name": "Distant Strike"
+		},
+		"stun": {
+			"name": "Stunned Beast"
+		},
+		"swift": {
+			"name": "Quick Ninth Cut"
+		}
+	},
+	"res://data/supers/infinite_library.tres": {
+		"wide": {
+			"name": "Endless Shelves"
+		},
+		"linger": {
+			"name": "Long Reading Room"
+		},
+		"far": {
+			"name": "Far Starlight"
+		},
+		"pull": {
+			"name": "Owls Gather"
+		},
+		"stun": {
+			"name": "Silenced Foes"
+		},
+		"swift": {
+			"name": "Quick Catalogue"
+		}
+	},
+	"res://data/supers/revelation.tres": {
+		"mend": {
+			"name": "Deep Mending"
+		},
+		"seek": {
+			"name": "Light Seeks Sinners"
+		},
+		"follow": {
+			"name": "Heaven Follows"
+		},
+		"wide": {
+			"name": "Whole Area"
+		},
+		"linger": {
+			"name": "Lasting Apocalypse"
+		},
+		"far": {
+			"name": "Far Prophecy"
+		}
+	},
+	"res://data/supers/omniscience.tres": {
+		"mend": {
+			"name": "Knowing Mends"
+		},
+		"wide": {
+			"name": "Total Knowledge"
+		},
+		"linger": {
+			"name": "Long Insight"
+		},
+		"far": {
+			"name": "Far Foresight"
+		},
+		"pull": {
+			"name": "Words Gather"
+		},
+		"stun": {
+			"name": "Overwhelmed Minds"
+		}
+	},
+	"res://data/supers/sea_of_flames.tres": {
+		"seek": {
+			"name": "Seeking Waves"
+		},
+		"follow": {
+			"name": "Flood Follows"
+		},
+		"wide": {
+			"name": "Wider Sea"
+		},
+		"linger": {
+			"name": "Long Burning Tide"
+		},
+		"far": {
+			"name": "Far Shore"
+		},
+		"pull": {
+			"name": "Undertow of Fire"
+		}
+	},
+	"res://data/supers/star_familiars.tres": {
+		"wide": {
+			"name": "Wider Constellation"
+		},
+		"status": {
+			"name": "Heavy Starlight"
+		},
+		"linger": {
+			"name": "Long Orbit"
+		},
+		"far": {
+			"name": "Far Stars"
+		},
+		"pull": {
+			"name": "Celestial Pull"
+		},
+		"stun": {
+			"name": "Dizzy Comets"
+		}
+	},
+	"res://data/supers/apocalypse_dragon.tres": {
+		"wide": {
+			"name": "Wider Wings"
+		},
+		"linger": {
+			"name": "Long Apocalypse"
+		},
+		"far": {
+			"name": "Far Wingbeat"
+		},
+		"pull": {
+			"name": "Dragon Draws Close"
+		},
+		"stun": {
+			"name": "Terrified Prey"
+		},
+		"swift": {
+			"name": "Quick Hatching"
+		}
+	},
+	"res://data/supers/forms/jotun_wrath.tres": {
+		"aftershock": {
+			"name": "Frost Giant's Step"
+		},
+		"wide": {
+			"name": "Giant Reach"
+		},
+		"status": {
+			"name": "Jarring Maul"
+		},
+		"pull": {
+			"name": "Glacier Pull"
+		},
+		"stun": {
+			"name": "Ice-numbed Foes"
+		},
+		"swift": {
+			"name": "Swift Awakening"
+		}
+	},
+	"res://data/supers/forms/archon.tres": {
+		"wide": {
+			"name": "Archon's Radiance"
+		},
+		"status": {
+			"name": "Weighing Presence"
+		},
+		"pull": {
+			"name": "Arcane Gravity"
+		},
+		"stun": {
+			"name": "Awed Foes"
+		},
+		"swift": {
+			"name": "Quick Ascension"
+		},
+		"knock": {
+			"name": "Repelling Light"
+		}
+	},
+	"res://data/supers/forms/wild_hunt.tres": {
+		"mark": {
+			"name": "Hunt's Quarry"
+		},
+		"wide": {
+			"name": "Wider Chase"
+		},
+		"status": {
+			"name": "Rending Chakrams"
+		},
+		"pull": {
+			"name": "Hounds Pull"
+		},
+		"stun": {
+			"name": "Horn Daze"
+		},
+		"swift": {
+			"name": "Quick Hunt Call"
+		}
+	},
+	"res://data/supers/forms/avatar_of_light.tres": {
+		"mend": {
+			"name": "Avatar's Mercy"
+		},
+		"wide": {
+			"name": "Wider Radiance"
+		},
+		"status": {
+			"name": "Binding Glory"
+		},
+		"pull": {
+			"name": "Light Draws In"
+		},
+		"stun": {
+			"name": "Blinded Faithless"
+		},
+		"swift": {
+			"name": "Quick Incarnation"
+		}
+	},
+	"res://data/supers/forms/umbral_ascension.tres": {
+		"mark": {
+			"name": "Umbral Mark"
+		},
+		"wide": {
+			"name": "Wider Gloom"
+		},
+		"status": {
+			"name": "Rending Kris"
+		},
+		"pull": {
+			"name": "Shadow Draws In"
+		},
+		"stun": {
+			"name": "Lotus Daze"
+		},
+		"swift": {
+			"name": "Quick Melting"
+		}
+	},
+	"res://data/supers/forms/sun_champion.tres": {
+		"aftershock": {
+			"name": "Sun Hammer Quake"
+		},
+		"mend": {
+			"name": "Crowned Healing"
+		},
+		"wide": {
+			"name": "Wider Corona"
+		},
+		"status": {
+			"name": "Jarring Censer"
+		},
+		"pull": {
+			"name": "Solar Pull"
+		},
+		"stun": {
+			"name": "Sunstruck Foes"
+		}
+	},
+	"res://data/supers/forms/primal_ascension.tres": {
+		"aftershock": {
+			"name": "Heartwood Quake"
+		},
+		"wide": {
+			"name": "Wider Wilds"
+		},
+		"status": {
+			"name": "Venomous Sap"
+		},
+		"pull": {
+			"name": "Primal Pull"
+		},
+		"stun": {
+			"name": "Feral Daze"
+		},
+		"swift": {
+			"name": "Quick Waking"
+		}
+	},
+	"res://data/supers/forms/champion_of_the_sands.tres": {
+		"aftershock": {
+			"name": "Maelstrom Quake"
+		},
+		"mark": {
+			"name": "Named by Crowd"
+		},
+		"wide": {
+			"name": "Wider Sandstorm"
+		},
+		"status": {
+			"name": "Rending Bloodsand"
+		},
+		"pull": {
+			"name": "Whirlpool Pull"
+		},
+		"stun": {
+			"name": "Dust-blind Foes"
+		}
+	},
+	"res://data/supers/forms/thousand_palms.tres": {
+		"mark": {
+			"name": "Sunrise Mark"
+		},
+		"mend": {
+			"name": "Living Prayer"
+		},
+		"wide": {
+			"name": "Many-armed Reach"
+		},
+		"status": {
+			"name": "Searing Fists"
+		},
+		"pull": {
+			"name": "Wheel Draws In"
+		},
+		"stun": {
+			"name": "Dazzled Unbelievers"
+		}
+	},
+	"res://data/supers/forms/living_grimoire.tres": {
+		"mend": {
+			"name": "Healing Ink"
+		},
+		"wide": {
+			"name": "Wider Pages"
+		},
+		"status": {
+			"name": "Binding Spine"
+		},
+		"pull": {
+			"name": "Cathedral Pull"
+		},
+		"stun": {
+			"name": "Stunned Readers"
+		},
+		"swift": {
+			"name": "Quick Turning Page"
+		}
+	},
+	"res://data/supers/trophies/chain_blast_skill.tres": {
+		"wide": {
+			"name": "Bigger Keg"
+		},
+		"linger": {
+			"name": "Lasting Flames"
+		},
+		"pull": {
+			"name": "Powder Draw"
+		},
+		"stun": {
+			"name": "Deafened Foes"
+		},
+		"swift": {
+			"name": "Short Fuse"
+		},
+		"guard": {
+			"name": "Blast Shield"
+		}
+	},
+	"res://data/supers/trophies/curse_circle_skill.tres": {
+		"wide": {
+			"name": "Wider Hex"
+		},
+		"linger": {
+			"name": "Lingering Curse"
+		},
+		"pull": {
+			"name": "Cursed Draw"
+		},
+		"stun": {
+			"name": "Withering Daze"
+		},
+		"swift": {
+			"name": "Quick Malediction"
+		},
+		"guard": {
+			"name": "Warded Caster"
+		}
+	},
+	"res://data/supers/trophies/grave_circle_skill.tres": {
+		"wide": {
+			"name": "Wider Graveyard"
+		},
+		"linger": {
+			"name": "Long Grip"
+		},
+		"stun": {
+			"name": "Cold Fingers"
+		},
+		"swift": {
+			"name": "Quick Burial"
+		},
+		"guard": {
+			"name": "Bone Shield"
+		},
+		"brutal": {
+			"name": "Crushing Hands"
+		},
+		"seek": {
+			"name": "Hands Find Prey"
+		},
+		"follow": {
+			"name": "Graveyard Follows"
+		},
+		"far": {
+			"name": "Distant Graves"
+		}
+	},
+	"res://data/supers/trophies/grave_slam_skill.tres": {
+		"wide": {
+			"name": "Wider Ossuary"
+		},
+		"linger": {
+			"name": "Long Bonefield"
+		},
+		"pull": {
+			"name": "Tomb Pull"
+		},
+		"stun": {
+			"name": "Rattling Skulls"
+		},
+		"swift": {
+			"name": "Quick Interment"
+		},
+		"guard": {
+			"name": "Coffin Guard"
+		}
+	},
+	"res://data/supers/trophies/breaching_slam_skill.tres": {
+		"wide": {
+			"name": "Wider Breach"
+		},
+		"linger": {
+			"name": "Long Rubble"
+		},
+		"pull": {
+			"name": "Siege Pull"
+		},
+		"stun": {
+			"name": "Rammed Senseless"
+		},
+		"swift": {
+			"name": "Quick Battering"
+		},
+		"guard": {
+			"name": "Gatehouse Guard"
+		}
+	},
+	"res://data/supers/trophies/whirling_axes_skill.tres": {
+		"wide": {
+			"name": "Greataxe Reach"
+		},
+		"linger": {
+			"name": "Long Whirling"
+		},
+		"pull": {
+			"name": "Axe Undertow"
+		},
+		"stun": {
+			"name": "Staggered Ring"
+		},
+		"swift": {
+			"name": "Quick Spin-up"
+		},
+		"guard": {
+			"name": "Spinning Guard"
+		}
+	},
+	"res://data/supers/trophies/frost_pound_skill.tres": {
+		"wide": {
+			"name": "Wider Glacier"
+		},
+		"linger": {
+			"name": "Long Permafrost"
+		},
+		"pull": {
+			"name": "Drifting Pull"
+		},
+		"stun": {
+			"name": "Numbing Frost"
+		},
+		"swift": {
+			"name": "Quick Freeze"
+		},
+		"guard": {
+			"name": "Ice Shell"
+		}
+	},
+	"res://data/supers/trophies/ground_pound_skill.tres": {
+		"wide": {
+			"name": "Wider Heave"
+		},
+		"linger": {
+			"name": "Lasting Upheaval"
+		},
+		"pull": {
+			"name": "Earth Pulls"
+		},
+		"stun": {
+			"name": "Stone Daze"
+		},
+		"swift": {
+			"name": "Quick Fists"
+		},
+		"guard": {
+			"name": "Boulder Guard"
+		}
+	},
+	"res://data/supers/trophies/cinder_ring_skill.tres": {
+		"wide": {
+			"name": "Wider Cinders"
+		},
+		"linger": {
+			"name": "Long Smoulder"
+		},
+		"pull": {
+			"name": "Ash Vortex"
+		},
+		"stun": {
+			"name": "Choking Smoke"
+		},
+		"swift": {
+			"name": "Quick Scythe"
+		},
+		"guard": {
+			"name": "Ember Cloak"
+		}
+	},
+	"res://data/supers/trophies/molten_slam_skill.tres": {
+		"wide": {
+			"name": "Wider Magma"
+		},
+		"linger": {
+			"name": "Long Lava"
+		},
+		"pull": {
+			"name": "Molten Pull"
+		},
+		"stun": {
+			"name": "Scalded Daze"
+		},
+		"swift": {
+			"name": "Quick Forge"
+		},
+		"guard": {
+			"name": "Slag Armor"
+		}
+	},
+	"res://data/supers/trophies/tail_sweep_skill.tres": {
+		"wide": {
+			"name": "Longer Tail"
+		},
+		"linger": {
+			"name": "Lasting Sweep"
+		},
+		"pull": {
+			"name": "Scaled Hook"
+		},
+		"stun": {
+			"name": "Flattened Foes"
+		},
+		"swift": {
+			"name": "Quick Lash"
+		},
+		"guard": {
+			"name": "Wyrmhide Guard"
+		}
+	},
+	"res://data/supers/trophies/fire_breath_skill.tres": {
+		"wide": {
+			"name": "Wider Cone"
+		},
+		"linger": {
+			"name": "Long Burn"
+		},
+		"far": {
+			"name": "Far Flame"
+		},
+		"pull": {
+			"name": "Inhaled Foes"
+		},
+		"stun": {
+			"name": "Smoke Daze"
+		},
+		"swift": {
+			"name": "Quick Kindle"
+		}
+	},
+	"res://data/supers/trophies/bomb_line_skill.tres": {
+		"seek": {
+			"name": "Rolling Bombs"
+		},
+		"wide": {
+			"name": "Bigger Charges"
+		},
+		"linger": {
+			"name": "Lingering Smoke"
+		},
+		"far": {
+			"name": "Longer Line"
+		},
+		"stun": {
+			"name": "Deafening Bang"
+		},
+		"swift": {
+			"name": "Quick Fuses"
+		}
+	},
+	"res://data/supers/trophies/dread_rend_skill.tres": {
+		"wide": {
+			"name": "Wider Thrust"
+		},
+		"status": {
+			"name": "Rending Steel"
+		},
+		"far": {
+			"name": "Farther Lunge"
+		},
+		"pull": {
+			"name": "Impaled Drag"
+		},
+		"stun": {
+			"name": "Dread Daze"
+		},
+		"swift": {
+			"name": "Quick Grip"
+		}
+	},
+	"res://data/supers/trophies/ghost_wail_skill.tres": {
+		"wide": {
+			"name": "Wider Shriek"
+		},
+		"linger": {
+			"name": "Long Keening"
+		},
+		"pull": {
+			"name": "Haunting Pull"
+		},
+		"stun": {
+			"name": "Spirit Shock"
+		},
+		"swift": {
+			"name": "Quick Scream"
+		},
+		"knock": {
+			"name": "Ghostly Gale"
+		}
+	},
+	"res://data/supers/trophies/mire_pound_skill.tres": {
+		"wide": {
+			"name": "Wider Mire"
+		},
+		"linger": {
+			"name": "Long Rot"
+		},
+		"pull": {
+			"name": "Sucking Mud"
+		},
+		"stun": {
+			"name": "Bog Daze"
+		},
+		"swift": {
+			"name": "Quick Splash"
+		},
+		"knock": {
+			"name": "Muck Blast"
+		}
+	},
+	"res://data/supers/trophies/hellfire_slam_skill.tres": {
+		"wide": {
+			"name": "Wider Pit"
+		},
+		"linger": {
+			"name": "Long Hellfire"
+		},
+		"pull": {
+			"name": "Infernal Pull"
+		},
+		"stun": {
+			"name": "Brimstone Daze"
+		},
+		"swift": {
+			"name": "Quick Axe"
+		},
+		"knock": {
+			"name": "Demon Blast"
+		}
+	},
+	"res://data/supers/trophies/frost_breath_skill.tres": {
+		"wide": {
+			"name": "Wider Frost Cone"
+		},
+		"linger": {
+			"name": "Long Chill"
+		},
+		"far": {
+			"name": "Far Winter"
+		},
+		"pull": {
+			"name": "Drawn Cold"
+		},
+		"stun": {
+			"name": "Frozen Lungs"
+		},
+		"swift": {
+			"name": "Quick Gasp"
+		}
+	},
+	"res://data/supers/trophies/grave_charge_skill.tres": {
+		"wide": {
+			"name": "Wider Lane"
+		},
+		"status": {
+			"name": "Jarring Shield"
+		},
+		"far": {
+			"name": "Longer Run"
+		},
+		"pull": {
+			"name": "Trampled Under"
+		},
+		"stun": {
+			"name": "Knocked Dizzy"
+		},
+		"swift": {
+			"name": "Quick Spur"
 		}
 	}
 }

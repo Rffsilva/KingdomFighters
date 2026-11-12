@@ -91,6 +91,12 @@ func _conflict_row(box: Control, label: String, key: Variant, row: Dictionary, d
 			newer == "device", func(): _choices[key] = "device")
 	_pick(line, group, "Your account", "%s\n%s%s" % [account_text, account_when, " (newer)" if newer == "account" else ""],
 			newer == "account", func(): _choices[key] = "account")
+	if key is String and key == "chest":
+		var both := VaultMerge.combine_chests(row.device, row.account)
+		_pick(line, group, "Both", "Every piece from both, the most gold and jewels.\n%s%s" % [
+				VaultMerge.describe_chest(both.chest),
+				", %d stay on this device" % both.left_out if both.left_out > 0 else ""],
+				false, func(): _choices[key] = VaultMerge.COMBINE)
 	return device_button
 
 
@@ -99,10 +105,11 @@ func _pick(into: Control, group: ButtonGroup, title: String, text: String, press
 	var mark := func(on: bool): b.text = ("[x] Keep: " if on else "[ ] ") + title + "\n" + text
 	mark.call(pressed)
 	b.toggle_mode = true
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.button_group = group
 	b.button_pressed = pressed
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(0, 92)
+	b.custom_minimum_size = Vector2(0, 110)
 	b.toggled.connect(func(on: bool):
 		mark.call(on)
 		if on:

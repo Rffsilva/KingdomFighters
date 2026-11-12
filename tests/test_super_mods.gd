@@ -16,6 +16,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	_test_data()
+	_test_names()
 	_test_bake()
 	_test_kinds()
 	_test_sheet()
@@ -33,6 +34,24 @@ func _init() -> void:
 func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_failures.append(what)
+
+
+## Every Super's every modifier has a hand-written name of its own
+## (data/super_modifier_names.json), the generated data carries it, and no
+## name is used twice in the game.
+func _test_names() -> void:
+	var hand: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/super_modifier_names.json"))
+	var seen := {}
+	for a in CATALOG.supers:
+		var own: Dictionary = hand.get(a.resource_path, {})
+		_check(not own.is_empty(), "%s has hand-written modifier names" % a.id)
+		for m in SuperMods.of(a):
+			var entry: Dictionary = own.get(m.id, {})
+			_check(entry.has("name") and str(entry.get("name", "")) != "", "%s's %s modifier has a hand name" % [a.id, m.id])
+			_check(m.name == entry.get("name", ""), "%s's %s: super_modifiers.json carries the hand name (rerun the generator)" % [a.id, m.id])
+			var key := str(m.name).to_lower()
+			_check(not seen.has(key), "the modifier name '%s' (%s) is also used by %s" % [m.name, a.id, seen.get(key, "")])
+			seen[key] = "%s's %s" % [a.id, m.id]
 
 
 func _test_data() -> void:

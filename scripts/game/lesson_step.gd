@@ -74,6 +74,11 @@ enum Goal {
 ## STAMINA_BELOW: percent of max Stamina. MANA_AT_LEAST: Mana points.
 @export var amount := 0
 
+@export_group("Combat options")
+## The attack kinds the game fires for the player in this step (`AutoFlags`);
+## -1: none, the lesson is played by hand whatever the account's setting says.
+@export var auto_flags := -1
+
 @export_group("Start")
 ## Each step starts the lesson over. Stamina and Mana at the step's start,
 ## in percent of the max; -1 for the lesson's.

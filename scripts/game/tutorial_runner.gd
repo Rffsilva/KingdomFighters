@@ -93,6 +93,9 @@ func is_done() -> bool:
 ## Advances one tick with the player's input. Returns true when this tick
 ## completed the current step.
 func step(player_input: SimInput) -> bool:
+	# Played by hand whatever the Combat options say, unless the step teaches them.
+	var current := step_data()
+	player_input.auto_flags = (current.auto_flags & AutoFlags.ALL) if current and current.auto_flags >= 0 else 0
 	var inputs: Array[SimInput] = [player_input, opponent_input()]
 	var p := sim.fighters[0]
 	_prev_status = p.status

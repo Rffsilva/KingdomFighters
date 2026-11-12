@@ -509,4 +509,11 @@ def m_join_party():
     return m + rod((13, 18), (13, 6), 3.4, GOLD, 9.0) + rod((7, 12), (19, 12), 3.4, GOLD, 9.0)
 
 
+def m_quit():
+    """Leave the game (desktop builds, 2026-11-12): a doorway and an arrow going out."""
+    frame = poly([(-17, -17), (-3, -17), (-3, -12), (-12, -12), (-12, 12), (-3, 12), (-3, 17), (-17, 17)], GOLD, 4.2, 0.25)
+    arrow = poly([(-2, 4), (6, 4), (6, 11), (18, 0), (6, -11), (6, -4), (-2, -4)], BONE, 4.2, 0.25)
+    return frame + arrow
+
+
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}

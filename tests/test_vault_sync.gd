@@ -92,6 +92,21 @@ func _run() -> void:
 	_check(other.slots[0] != null and other.slots[0].name == "Una", "the character is there")
 	_check(AccountStore.load_saved().gold == 123, "and the chest")
 
+	# The Combat options (combat.cfg) travel with the account.
+	AutoSettings.set_flags(AutoFlags.SURVIVOR)
+	_check(await _until(func(): return int(_ask({"op": "vault_get", "token": ann.token}).get("settings", {}).get("auto_flags", -1)) == AutoFlags.SURVIVOR), "the Combat options are sent")
+	sync.end()
+	_clean("user://vault_%d" % id)
+	AutoSettings.forced = -1
+	sync.begin(url, ann.token, id)
+	_check(await _until(func(): return FileAccess.file_exists(SavePaths.characters())), "a new device pulls again")
+	_check(AutoSettings.flags() == AutoFlags.SURVIVOR, "and takes the account's Combat options")
+	# A hostile value is cleaned on the way in.
+	var held_now := _ask({"op": "vault_get", "token": ann.token})
+	var dirty := _ask({"op": "vault_put", "token": ann.token, "rev": held_now.rev, "roster": held_now.roster,
+			"chest": held_now.chest, "settings": {"auto_flags": 9999, "evil": "x", "asked": 5}})
+	_check(dirty.ok and _ask({"op": "vault_get", "token": ann.token}).settings == {"auto_flags": AutoFlags.ALL}, "settings are cleaned on the server")
+
 	# Behind: another device saved first.
 	var rev_now := int(_ask({"op": "vault_get", "token": ann.token}).rev)
 	var newer := _ask({"op": "vault_get", "token": ann.token})

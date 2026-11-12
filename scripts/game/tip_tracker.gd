@@ -90,17 +90,38 @@ func show(line: String) -> void:
 	ticks = SHOW_TICKS
 
 
-## The tip on a dark plate at the bottom middle of `canvas`'s 1280 x 720 screen.
+## The tip on a dark plate at the bottom middle of `canvas`'s 1280 x 720 screen. A
+## long tip wraps onto more lines (up to 3) and the plate grows upward.
 func draw(canvas: CanvasItem, font: Font, style: ArtStyle) -> void:
 	if text == "":
 		return
 	var size := 17
 	var width := 900.0
 	var alpha := clampf(ticks / 30.0, 0.0, 1.0)
-	var rect := Rect2(Vector2(640 - width / 2.0 - 14, 560), Vector2(width + 28, 56))
+	var lines := wrap_rows(font, text, size, width)
+	var height := 34.0 + lines.size() * 22.0
+	var rect := Rect2(Vector2(640 - width / 2.0 - 14, (584.0 if legend else 616.0) - height), Vector2(width + 28, height))
 	canvas.draw_rect(rect, Color(style.ink, 0.88 * alpha))
 	canvas.draw_rect(rect, Color(style.grace_dark, alpha), false, 2.0)
 	canvas.draw_string(font, rect.position + Vector2(14, 22), "Tip", HORIZONTAL_ALIGNMENT_LEFT, -1, 14,
 		Color(style.grace, alpha))
-	canvas.draw_string(font, rect.position + Vector2(14, 44), text, HORIZONTAL_ALIGNMENT_LEFT, width, size,
-		Color(style.bone, alpha))
+	for k in lines.size():
+		canvas.draw_string(font, rect.position + Vector2(14, 44 + k * 22.0), lines[k], HORIZONTAL_ALIGNMENT_LEFT, -1, size,
+			Color(style.bone, alpha))
+
+
+## `line` broken at spaces into rows no wider than `width` pixels; the last row
+## keeps whatever is left (at most 3 rows).
+static func wrap_rows(font: Font, line: String, size: int, width: float, max_rows := 3) -> Array[String]:
+	var rows: Array[String] = []
+	var row := ""
+	for word in line.split(" ", false):
+		var next := word if row == "" else row + " " + word
+		if row != "" and font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width and rows.size() < max_rows - 1:
+			rows.append(row)
+			row = word
+		else:
+			row = next
+	if row != "":
+		rows.append(row)
+	return rows

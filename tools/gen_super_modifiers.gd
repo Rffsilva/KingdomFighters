@@ -11,7 +11,8 @@ extends SceneTree
 const CATALOG := "res://data/training_catalog.tres"
 const OUT := "res://data/super_modifiers.json"
 ## Hand-written names and sentences (Super file -> modifier id -> {name, text}):
-## they replace the generator's shared ones.
+## they replace the generator's shared ones. Every Super has its own names; a
+## name without a "text" keeps the shared sentence (which already names the Super).
 const NAMES := "res://data/super_modifier_names.json"
 const COUNT := 6
 ## The quests of the locked modifiers (section 11's pace: about 10, 20 and
@@ -52,7 +53,7 @@ func _init() -> void:
 		for m in list:
 			if own.has(m.id):
 				m.name = own[m.id].name
-				m.text = own[m.id].text
+				m.text = own[m.id].get("text", m.text)
 				renamed += 1
 		out[a.resource_path] = list
 	var f := FileAccess.open(OUT, FileAccess.WRITE)
