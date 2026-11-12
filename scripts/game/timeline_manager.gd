@@ -14,7 +14,7 @@ signal changed
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 ## The widths of a region's name, a yard tile and the great clock's button.
 const REGION_WIDTH := 150
-const YARD_WIDTH := 140
+const YARD_WIDTH := 150
 const CLOCK_WIDTH := 120
 
 var sheet: CharacterSheet
@@ -86,7 +86,7 @@ func _build() -> void:
 	_panel.add_child(center)
 	var box := PanelContainer.new()
 	ViewFit.attach(box)
-	box.custom_minimum_size = Vector2(1000, 0)
+	box.custom_minimum_size = Vector2(1000, 620)
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -99,9 +99,17 @@ func _build() -> void:
 	_header.overlay_parent = _panel
 	_header.title.text = "Timeline Manager"
 	column.add_child(_header)
+	# The rows scroll (finger, wheel, stick) instead of the whole panel shrinking
+	# until its words are unreadable on a phone (round 7, 2026-11-12).
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(scroll)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 8)
-	column.add_child(_body)
+	_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_body)
 	var leave := Button.new()
 	leave.text = "Close"
 	leave.custom_minimum_size = Vector2(0, 44)
@@ -110,7 +118,7 @@ func _build() -> void:
 	column.add_child(leave)
 
 
-func _line(text: String, size := 16, color := Color(0, 0, 0, 0)) -> Label:
+func _line(text: String, size := 18, color := Color(0, 0, 0, 0)) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -130,7 +138,7 @@ func _fill() -> void:
 	for region in WorldRun.REGIONS:
 		_region(region)
 	if message != "":
-		_line(message, 16, STYLE.grace)
+		_line(message, 18, STYLE.grace)
 
 
 ## One region on one row: its name and lit braziers, a tile per boss yard (the hourglass), and the great clock.
@@ -162,9 +170,9 @@ func _region(region: WorldRegion) -> void:
 		var id: StringName = y.id
 		var b := Button.new()
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(YARD_WIDTH, 84)
+		b.custom_minimum_size = Vector2(YARD_WIDTH, 100)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 14)
+		b.add_theme_font_size_override("font_size", 18)
 		var name := WorldRun.boss_name(region, id)
 		if y.beaten:
 			b.text = "%s\n● Fallen: rewind" % name
@@ -182,9 +190,9 @@ func _region(region: WorldRegion) -> void:
 		if y.beaten and _first == null:
 			_first = b
 	var clock := Button.new()
-	clock.custom_minimum_size = Vector2(CLOCK_WIDTH, 84)
+	clock.custom_minimum_size = Vector2(CLOCK_WIDTH, 100)
 	clock.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	clock.add_theme_font_size_override("font_size", 14)
+	clock.add_theme_font_size_override("font_size", 18)
 	if pending == region.id:
 		clock.text = "Strike again: all stand again"
 		clock.add_theme_color_override("font_color", STYLE.health)
@@ -222,4 +230,4 @@ func _changed() -> void:
 	if _first:
 		_first.grab_focus()
 	else:
-		_body.get_parent().get_child(_body.get_index() + 1).grab_focus()
+		_body.get_parent().get_parent().get_child(_body.get_parent().get_index() + 1).grab_focus()
