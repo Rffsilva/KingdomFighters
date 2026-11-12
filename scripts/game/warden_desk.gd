@@ -71,8 +71,9 @@ func _ready() -> void:
 	column.add_child(buttons)
 	_start = Button.new()
 	_start.text = "Take the yard onto the field"
-	_start.custom_minimum_size = Vector2(240, 48)
+	_start.custom_minimum_size = Vector2(340, 48)
 	_start.pressed.connect(_on_start)
+	MenuEmblem.add(_start, &"take_field")
 	buttons.add_child(_start)
 	var back := Button.new()
 	back.text = UiTheme.close_text()
@@ -178,6 +179,8 @@ func _refresh(focus := true) -> void:
 		var b := Button.new()
 		b.text = entry.text
 		b.custom_minimum_size = Vector2(0, 44)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		MenuEmblem.add(b, &"continue" if entry.has("resume") else &"join_party")
 		if entry.has("resume"):
 			b.pressed.connect(func(): pick_resume(entry.resume))
 		else:

@@ -51,7 +51,9 @@ func _ready() -> void:
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_note)
 	_online = _button(column, "Online: join or host a server", func(): _pick(true))
+	MenuEmblem.add(_online, &"online", false)
 	_offline = _button(column, "Offline: your own castle", func(): _pick(false))
+	MenuEmblem.add(_offline, &"kingdom", false)
 	_button(column, UiTheme.close_text(), close)
 
 
