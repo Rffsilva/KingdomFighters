@@ -285,4 +285,61 @@ def m_stop_open_world():
     return far + near + road
 
 
+# --- The Timeline Manager (polish round 7, 2026-11-12) ---
+
+GLASS = "#9fc4d8"
+SAND = "#e0b25a"
+
+
+def m_hourglass():
+    """Turn one yard back: an hourglass, wooden caps and posts, sand running down."""
+    caps = poly([(-15, 18), (15, 18), (15, 23), (-15, 23)], WOOD_BROWN, 5.0, 0.2) \
+        + poly([(-15, -23), (15, -23), (15, -18), (-15, -18)], WOOD_BROWN, 5.0, 0.2)
+    # The glass and the sand side by side (no overlap): the top bulb's air, its sand, the
+    # falling thread, the bottom bulb's air and the heap.
+    top_air = poly([(-11, 18), (11, 18), (7.1, 10), (-7.1, 10)], GLASS, 4.0, 0.2)
+    top_sand = poly([(-7.1, 10), (7.1, 10), (2, 0), (-2, 0)], SAND, 4.0, 0.15)
+    low_air = poly([(-2, 0), (2, 0), (7, -10), (-7, -10)], GLASS, 4.0, 0.2)
+    heap = poly([(-7, -10), (7, -10), (11, -18), (-11, -18)], SAND, 4.0, 0.15)
+    fall = rod((0, 0), (0, -10), 1.4, SAND, 5.0)
+    glass = top_air + top_sand + low_air + heap + fall
+    posts = rod((-14, -18), (-14, 18), 2.2, DEEP, 5.6) + rod((14, -18), (14, 18), 2.2, DEEP, 5.6)
+    return glass + caps + posts
+
+
+def m_great_clock():
+    """Turn a whole land back: a great clock face, gold rim, bone face, hands at twelve and four."""
+    m = disc(19, GOLD, n=20) + disc(15.5, BONE, n=20).move(0, 1.5, 0)
+    for k in range(12):
+        a = 90 - 30 * k
+        r0, r1 = (10.5, 14.5) if k % 3 == 0 else (12.5, 14.5)
+        m += rod(polar(0, 0, r0, a), polar(0, 0, r1, a), 2.2 if k % 3 == 0 else 1.4, DARK, 6.0)
+    m += rod((0, 0), (0, 11), 2.6, DARK, 7.0) + rod((0, 0), polar(0, 0, 8, -30), 2.8, DARK, 7.0)
+    m += disc(2.4, GOLD, n=6).move(0, 8, 0)
+    # A bell-like crown on top makes it a great clock, not a coin.
+    m += poly([(-6, 18), (6, 18), (4, 24), (-4, 24)], GOLD, 5.0, 0.2)
+    return m
+
+
+def _bowl(color):
+    bowl = poly([(-15, 4), (15, 4), (10, -6), (-10, -6)], color, 5.0, 0.2)
+    rim = rod((-16, 4), (16, 4), 2.4, color, 5.6)
+    legs = rod((-8, -6), (-13, -21), 2.6, DARK, 5.0) + rod((8, -6), (13, -21), 2.6, DARK, 5.0) \
+        + rod((0, -6), (0, -21), 2.6, DARK, 5.0)
+    return bowl + rim + legs
+
+
+def m_brazier_lit():
+    """A beaten boss: its brazier at the outpost burns."""
+    flame = poly([(0, 27), (-10, 13), (-5, 15), (-12, 3), (0, 8), (12, 3), (5, 15), (10, 13)], FLAME, 6.0, 0.2)
+    core = poly([(0, 18), (-4, 8), (0, 5), (4, 8)], SAND, 7.0, 0.1).move(0, 3, 0)
+    return _bowl(IRON) + flame + core
+
+
+def m_brazier_cold():
+    """A standing boss: its brazier is cold ash."""
+    ash = poly([(-11, 4), (-6, 8), (0, 6), (6, 9), (11, 4)], STONE, 6.0, 0.15)
+    return _bowl(IRON) + ash
+
+
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}

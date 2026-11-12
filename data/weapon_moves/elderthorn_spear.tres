@@ -15,4 +15,4 @@ display_name = "Elderthorn Spear"
 enders = Array[Resource]([ExtResource("2_move"), ExtResource("3_move"), ExtResource("4_move")])
 uniques = Array[Resource]([ExtResource("5_move"), ExtResource("6_move"), ExtResource("7_move")])
 ender_purposes = PackedStringArray("balanced: the weapon's own last hit", "single target: a slower, harder last hit", "mobility: the last hit carries you forward")
-unique_purposes = PackedStringArray("a lunge across the floor that opens a wound", "crowd: a burst all around you", "reach: a fast throw or shot")
+unique_purposes = PackedStringArray("mobility: a lunge across the floor that opens a wound", "crowd: a burst all around you", "reach: a fast throw or shot")

@@ -74,6 +74,7 @@ The user describes a weapon in plain words, e.g. "a bow with higher scaling with
   - Start from the closest built weapon the class skill names and follow the rules below. Propose the frame data in a table next to it (workflow step 3) and wait for the OK.
   - Add the new action ids to `attack_motions` in `art/human/rig.tres` (copy the closest motions into new ones in `motions` so the family moves its own way), to `elements` in `art/style/effects.tres`, and to `projectile_shapes` (`arrow` for an arrow or bolt) or `area_shapes` there if a move fires a projectile or hits an area ([art-style.md](../design/art-style.md#skill-effects)).
   - Add the family's move table to the Weapons section of [equipment-and-loot.md](../design/equipment-and-loot.md), and a column to the weapon table in [balance.md](balance.md).
+  - **Weapon Master pictures** (2026-11-12): start each purpose line of its enders and Uniques in `tools/gen_weapon_moves.py` with its job word (`reach:`, `crowd:` ..., `MoveDiagram.JOBS`), then render its poses with `python3 tools/gen_move_poses.py <family>`, reimport and commit `art/icons/moves/`; `tests/test_weapon_master_window.gd` fails until it has them (the `create-icon` skill's "Move diagrams and poses").
 
 ### Move set rules
 - **Always 4 moves**: light, medium and heavy attacks plus a defense. Weapons **parry** (`kind` 1); shields **block** (`kind` 3, `is_shield = true`, with `block_stamina_drain_per_second`, `block_arc`, `guard_cancel_frames` and a `guard_counter`; see the Round Shield).

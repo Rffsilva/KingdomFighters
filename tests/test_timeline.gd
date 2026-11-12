@@ -64,21 +64,25 @@ func _process(_delta: float) -> bool:
 	page.changed.connect(func(): saves[0] += 1)
 	page.open(sheet)
 	check(page.is_open(), "the page opens")
-	var yard := _button(page, WorldRun.boss_name(region, a))
-	check(yard != null and not yard.disabled, "a fallen boss's yard can be pressed")
-	var standing := _button(page, WorldRun.boss_name(region, region.boss_camps[2]))
-	check(standing != null and standing.disabled, "a standing boss's yard can't")
+	var yard := _tile(page, region, a)
+	check(yard != null and yard.available and yard.state == TimelineTile.State.FALLEN, "a fallen boss's yard can be pressed")
+	var standing := _tile(page, region, region.boss_camps[2])
+	check(standing != null and not standing.available, "a standing boss's yard can't")
+	check(standing != null and standing.focus_mode == Control.FOCUS_ALL, "a standing boss's tile still takes focus (its name shows)")
+	standing.pressed.emit()
+	check(saves[0] == 0 and WorldRun.beaten_of(sheet, region).size() == 2, "pressing a standing boss changes nothing")
 	yard.pressed.emit()
 	check(not WorldRun.beaten_of(sheet, region).has(a) and saves[0] == 1, "the hourglass rewinds the yard and saves")
-	var clock := _button(page, "Rewind all")
-	check(clock != null and not clock.disabled, "the great clock is there")
+	check(_tile(page, region, a).state == TimelineTile.State.REWOUND, "the rewound yard shows the hourglass")
+	var clock := _tile(page, region, &"")
+	check(clock != null and clock.available and not clock.pending, "the great clock is there")
 	clock.pressed.emit()
 	check(WorldRun.beaten_of(sheet, region).has(b), "the first strike only asks")
-	clock = _button(page, "Strike again")
-	check(clock != null, "the second strike is offered")
+	clock = _tile(page, region, &"")
+	check(clock != null and clock.pending, "the second strike is offered")
 	clock.pressed.emit()
 	check(WorldRun.beaten_of(sheet, region).is_empty() and saves[0] == 2, "the second strike rewinds the region")
-	check(_button(page, "Rewind all").disabled, "nothing left to rewind")
+	check(not _tile(page, region, &"").available, "nothing left to rewind")
 	page.close()
 	check(not page.is_open(), "the page closes")
 
@@ -91,6 +95,24 @@ func _process(_delta: float) -> bool:
 	check(NpcMotion.has(&"timeline"), "he has idle timing")
 	check(QuestGuide.NAMES.has(&"timeline"), "the guide can name him")
 
+	# Pictures, not words (polish round 7): every field boss has a portrait, every land an emblem,
+	# and the page draws them.
+	for r in WorldRun.REGIONS:
+		check(ResourceLoader.exists(TimelineManager.emblem_path(r)), "%s has an emblem" % r.name)
+		for id in r.boss_camps:
+			check(ResourceLoader.exists(TimelineManager.portrait_path(r, id)),
+				"%s has a portrait (%s)" % [WorldRun.boss_name(r, id), TimelineManager.portrait_path(r, id)])
+	page.open(sheet)
+	var shown := 0
+	for t in page.tiles:
+		if t.kind == &"boss":
+			shown += 1
+			check(t.tile.portrait != null, "the tile of %s shows its face" % t.id)
+	check(shown == WorldRun.REGIONS.size() * 4, "a tile per field boss of every land")
+	for k in ["hourglass", "great_clock", "brazier_lit", "brazier_cold"]:
+		check(ResourceLoader.exists("res://art/icons/menu/%s.png" % k), "the %s glyph is there" % k)
+	page.close()
+
 	print("test_timeline: ", "all passed" if failures == 0 else "%d failed" % failures)
 	quit(1 if failures > 0 else 0)
 	return false
@@ -102,8 +124,9 @@ func _ids(list: Array) -> Array[StringName]:
 	return out
 
 
-func _button(page: Node, starts: String) -> Button:
-	for n in page.find_children("*", "Button", true, false):
-		if (n as Button).text.begins_with(starts):
-			return n
+## The page's tile of boss `id` of `region` (the great clock for an empty id).
+func _tile(page: TimelineManager, region: WorldRegion, id: StringName) -> TimelineTile:
+	for t in page.tiles:
+		if t.region == region.id and t.id == id and t.kind == (&"clock" if id == &"" else &"boss"):
+			return t.tile
 	return null
