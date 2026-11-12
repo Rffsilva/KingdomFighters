@@ -21,6 +21,10 @@ const BEAM_FADE := 14
 const ORB := 18.0
 const ORB_SPACING := 26.0
 const CHARGE_LINES := 6
+## Chevrons racing down Hyper Beam's rails.
+const CHEVRONS := 7
+## The scorched track the shot leaves on the floor (fades through the after).
+const TRACK_ALPHA := 0.4
 ## Prism: its height and the bands it fans into.
 const PRISM := 48.0
 const BANDS := [&"fire", &"holy", &"nature", &"ice", &"arcane"]
@@ -74,6 +78,19 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	var w := _width(run) * 0.5
 	var side := _dir(run).orthogonal() * w * ArenaView.Y_SCALE
 	v.draw_colored_polygon(PackedVector2Array([feet + side, tip + side, tip - side, feet - side]), Color(run.colors[0], 0.16 * al))
+
+
+## The track left on the floor down the line: a scorched band that fades.
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	var feet := to_screen(run.pos)
+	var dir := _dir(run)
+	var reach := BEAM_REACH * (0.8 if _kind(run) == &"hyper" else 0.45)
+	var w := _width(run) * 0.5
+	var side := dir.orthogonal() * w * ArenaView.Y_SCALE
+	var to := feet + Vector2(dir.x, dir.y) * reach
+	v.draw_colored_polygon(PackedVector2Array([feet + side * 0.5, to + side, to - side, feet - side * 0.5]),
+		Color(style().ink, TRACK_ALPHA * al))
+	band_line(feet, to, Color(run.colors[0], 0.5 * al), 2.0, 1.0, 0.3)
 
 
 func _width(run: Dictionary) -> float:
@@ -135,7 +152,18 @@ func _hyper(run: Dictionary, al: float) -> void:
 	var head: Array = _head(run)
 	var to: Vector2 = head[0] if head[0] != null else chest + dir * BEAM_REACH
 	var f := _fade(run, head[1])
-	_band(chest + dir * 20.0, to, _width(run) * (0.6 + 0.4 * f), colors, al * f)
+	# The shot itself already fills the width: the stage draws its edges as inked rails and chevrons racing
+	# down it, so the picture stays ink and colour, never a white sheet.
+	var from := chest + dir * 20.0
+	var rail := dir.orthogonal() * _width(run) * 0.5 * (0.7 + 0.3 * f)
+	for s: float in [-1.0, 1.0]:
+		band_line(from + rail * s * 0.4, to + rail * s, Color(colors[0], al * f), 5.0, 4.0, 0.9)
+	var span := to - from
+	for k in count(CHEVRONS):
+		var u := fmod(float(k) / CHEVRONS + tick() * 0.06, 1.0)
+		var p := from + span * u
+		var w := rail * (0.4 + 0.6 * u) * 0.6
+		band_polyline(PackedVector2Array([p - dir * 18.0 + w, p, p - dir * 18.0 - w]), Color(colors[1], al * f), 3.0)
 	for side: float in [-1.0, 1.0]:
 		v.draw_circle(chest + dir.orthogonal() * side * ORB_SPACING + dir * 10.0, ORB * f, Color(colors[1], al * f))
 

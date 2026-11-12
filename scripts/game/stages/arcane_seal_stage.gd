@@ -14,8 +14,8 @@ const AFTER_TICKS := 120
 ## The field's radius with no zone.
 const FIELD := 80.0
 ## Chains: the book's height over the seal and size, chains, eruption flames and their height.
-const BOOK_HEIGHT := 110.0
-const BOOK_PAGE := 34.0
+const BOOK_HEIGHT := 145.0
+const BOOK_PAGE := 46.0
 const CHAINS := 3
 const LINK := 9.0
 const FLAMES := 9

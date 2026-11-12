@@ -12,13 +12,13 @@ const AFTER_TICKS := 130
 ## The rock: its radius, its tail, how high it starts and how far back along the slant, ticks it falls.
 const ROCK := 26.0
 const TAIL := 150.0
-const FALL_HEIGHT := 320.0
-const FALL_BACK := 160.0
+const FALL_HEIGHT := 250.0
+const FALL_BACK := 55.0
 const FALL_TICKS := 16
 ## Grand: the rock and crater times the plain one, the chunks after it, the sky crack's width.
 const GRAND_SCALE := 2.1
 const CHUNKS := 3
-const CRACK_WIDTH := 150.0
+const CRACK_WIDTH := 110.0
 const RIM_STONES := 9
 ## The landing: shock ring ticks and size (times the zone), shards.
 const SHOCK_TICKS := 18

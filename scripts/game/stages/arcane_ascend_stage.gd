@@ -16,12 +16,12 @@ const BURST_TICKS := 16
 const BURST_REACH := 1.25
 const BURST_DEFAULT := 110.0
 ## Archon: wing span and height, feathers on a wing, the crown's runes, its height over the head.
-const WING_SPAN := 120.0
+const WING_SPAN := 175.0
 const WING_HEIGHT := 90.0
-const FEATHERS := 5
+const FEATHERS := 6
 const CROWN_RUNES := 7
 const CROWN_RADIUS := 30.0
-const CROWN_LIFT := 22.0
+const CROWN_LIFT := 42.0
 ## Grimoire: the book's page width, its foot behind the caster, the pages flying round.
 const GRIMOIRE_PAGE := 62.0
 const GRIMOIRE_BACK := 26.0
@@ -148,7 +148,7 @@ func _wings(c: Vector2, g: float, colors: Array, al: float) -> void:
 			var tip := c + Vector2(cos(ang) * side, sin(ang)) * wing_len
 			var root := c + Vector2(side * 8.0, -WING_HEIGHT * 0.1 * u)
 			var mid := root.lerp(tip, 0.5) + Vector2(0, 12.0)
-			inked(PackedVector2Array([root, mid + Vector2(-side * 6.0, -12.0), tip, mid + Vector2(side * 4.0, 8.0)]),
+			inked(PackedVector2Array([root, mid + Vector2(-side * 10.0, -20.0), tip, mid + Vector2(side * 6.0, 14.0)]),
 				Color(colors[0].lerp(colors[1], 0.3 * u), al), 2.5)
 			v.draw_line(root, tip, Color(colors[1], al), 1.5)
 

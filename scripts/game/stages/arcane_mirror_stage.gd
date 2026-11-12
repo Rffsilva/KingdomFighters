@@ -7,9 +7,10 @@ extends ArcaneStage
 const LOOK := &"arcane_mirror"
 const AFTER_TICKS := 110
 ## The pane: its height and width, its frame, ticks it takes to rise.
-const PANE_HEIGHT := 120.0
+const PANE_HEIGHT := 150.0
 const PANE_WIDTH := 64.0
 const FRAME := 6.0
+const PANE_RISE := 4.0
 ## The shatter: pieces, how far they fly, ticks.
 const PIECES := 10
 const SHATTER_REACH := 120.0
@@ -91,7 +92,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 ## The mirror standing on the floor at `foot`: frame, glass, a glint running down; it rises through the startup.
 func _pane(run: Dictionary, foot: Vector2, al: float) -> void:
-	var g := ease_out(startup_share(run))
+	var g := ease_out(clampf(float(run_tick(run) + 1) / PANE_RISE, 0.0, 1.0))
 	var colors: Array = run.colors
 	var h := PANE_HEIGHT * g
 	var w := PANE_WIDTH * (0.6 + 0.4 * g)
