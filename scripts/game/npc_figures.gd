@@ -43,13 +43,15 @@ func _init() -> void:
 
 
 ## How a crowd's figures differ from one another (art review 2026-11-10: every civilian of a race was one
-## figure): by variant, a size and a width in percent of the entry's, and whether it goes bare headed.
+## figure): by variant, a size and a width in percent of the entry's, whether it goes bare headed, and whether it
+## wears its god's token (`devout`: the entry's `echo`, a daub at the belt, specs/god-echoes.md step 2; about half
+## of a crowd, so some of them read as devout).
 const VARIANTS := [
-	{"size": 100, "width": 100, "bare": false},
-	{"size": 94, "width": 110, "bare": true},
-	{"size": 105, "width": 94, "bare": false},
-	{"size": 98, "width": 118, "bare": false},
-	{"size": 108, "width": 104, "bare": true},
+	{"size": 100, "width": 100, "bare": false, "devout": true},
+	{"size": 94, "width": 110, "bare": true, "devout": false},
+	{"size": 105, "width": 94, "bare": false, "devout": false},
+	{"size": 98, "width": 118, "bare": false, "devout": true},
+	{"size": 108, "width": 104, "bare": true, "devout": true},
 ]
 
 
@@ -69,6 +71,11 @@ func _entry(key: StringName) -> Dictionary:
 		d.width = int(d.get("width", 100)) * int(v.width) / 100
 		if v.bare:
 			d.armor.erase("helm")
+		if not v.get("devout", false):
+			d.erase("echo")
+	else:
+		d = d.duplicate(true)
+		d.erase("echo")
 	return d
 
 
@@ -113,7 +120,8 @@ func _painter(id: StringName) -> CharacterPainter:
 	var width: int = int(d.get("width", 100))
 	var lean: int = int(d.get("lean", 0))
 	var head: int = int(d.get("head", 100))
-	var key := "%d/%d/%d/%d" % [size, width, lean, head]
+	var echo: String = d.get("echo", "")
+	var key := "%d/%d/%d/%d/%s" % [size, width, lean, head, echo]
 	if not _painters.has(key):
 		var painter := CharacterPainter.new(RIG.scaled(size))
 		# The NPC's own build: broad or lean, and a stoop (cast `width` percent, `lean` percent of its height).
@@ -121,6 +129,8 @@ func _painter(id: StringName) -> CharacterPainter:
 		painter.lean = lean / 1000.0
 		# A child's head is big for its body (cast `head` percent).
 		painter.head_grow = head / 100.0
+		# A devout one of a crowd wears its god's token (the cast entry's `echo`, an art/armor folder).
+		painter.echo = echo
 		_painters[key] = painter
 	return _painters[key]
 

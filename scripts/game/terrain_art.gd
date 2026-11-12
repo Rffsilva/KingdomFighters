@@ -46,6 +46,9 @@ const PROP_ANCHORS := {
 	# The orcs' siege arm in four poses, and the war drum standing and stove in (OrcYards).
 	"prop_catapult_0": Vector2(60.0, 112.0), "prop_catapult_1": Vector2(60.0, 112.0), "prop_catapult_2": Vector2(60.0, 112.0),
 	"prop_catapult_3": Vector2(60.0, 112.0), "prop_war_drum": Vector2(39.0, 54.0), "prop_war_drum_broken": Vector2(45.0, 54.0),
+	# The gods' shrines, one a land (tools/lowpoly/god_shrines.py SHRINES, specs/god-echoes.md step 2).
+	"prop_shrine_goblin": Vector2(28.0, 76.0), "prop_shrine_skeleton": Vector2(29.0, 56.0), "prop_shrine_orc": Vector2(28.0, 76.0),
+	"prop_shrine_troll": Vector2(28.0, 50.0), "prop_shrine_demon": Vector2(28.0, 76.0), "prop_shrine_dragonkin": Vector2(31.0, 80.0),
 }
 ## The packed earth tiles (earth_0..1), drawn like the paving stones.
 const EARTHS := 2

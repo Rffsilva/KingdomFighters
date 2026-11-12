@@ -12,6 +12,10 @@ theme = &"troll_caverns"
 levels = Vector2i(16, 20)
 half_px = 3000
 cells = 5
+decor = {
+&"stew_pit": [[&"cauldron", Vector2i(0, 0)], [&"cauldron", Vector2i(-130, 50)], [&"rack", Vector2i(140, -70)], [&"fire", Vector2i(0, 80)], [&"shrine_troll", Vector2i(150, 50)]],
+&"quarry": [[&"anvil", Vector2i(0, 0)], [&"bomb_crate", Vector2i(130, 50)], [&"rack", Vector2i(-150, -60)], [&"fire", Vector2i(-80, 80)], [&"shrine_troll", Vector2i(-170, 30)]]
+}
 camp_purposes = Array[StringName]([&"stew_pit", &"toll_bridge", &"quarry", &"moss_farm", &"bone_den"])
 fighter_camp = &"bone_den"
 music = &"troll_caverns"
