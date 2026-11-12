@@ -176,8 +176,8 @@ const RUSH_GHOSTS := [0, 0, 4, 6, 9]
 const RUSH_GHOST_EVERY := [0, 0, 3, 2, 2]
 const RUSH_GHOST_LIFE := [0, 0, 14, 18, 24]
 ## The cast mark on the floor and the aura on the caster through a Skill's startup: radius (px) and opacity.
-const CAST_RADIUS := [0.0, 0.0, 44.0, 64.0, 86.0]
-const CAST_ALPHA := [0.0, 0.0, 0.75, 0.85, 0.95]
+const CAST_RADIUS := [0.0, 0.0, 70.0, 96.0, 124.0]
+const CAST_ALPHA := [0.0, 0.0, 0.9, 0.95, 1.0]
 ## Seconds an aftermath decal lingers where a Skill's strike ended (0: none). Off with Reduced effects.
 const AFTERMATH_SECONDS := [0.0, 0.0, 3.0, 6.0, 9.0]
 ## The sky moment of a big area or rain Super: the element wash's opacity over the dimmed world and the

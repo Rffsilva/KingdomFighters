@@ -3556,7 +3556,7 @@ func _lightning() -> Array:
 func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
 	if f.status != FighterState.Status.ACTION or not f.action.pass_through:
 		return
-	if SkillStaging.strike_shape(f.action, LOOKS) == SkillStaging.RUSH and LOOKS.element(f.action.id) != &"lightning":
+	if not SkillStaging.off and SkillStaging.strike_shape(f.action, LOOKS) == SkillStaging.RUSH and LOOKS.element(f.action.id) != &"lightning":
 		return  # SkillStaging draws a rush's streak, sized by its rung.
 	var k := f.action_tick - f.action.move_start
 	if k < 0 or k >= f.action.move_frames:

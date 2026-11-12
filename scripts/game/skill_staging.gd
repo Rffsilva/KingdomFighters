@@ -43,7 +43,7 @@ const ARC_STEPS := 18
 ## rung 3 (grown by the rung's scale) and the head's size.
 const SLAM_LEAD := 8
 const SLAM_DROP := 90.0
-const SLAM_HEAD := 18.0
+const SLAM_HEAD := 26.0
 ## The lance: its length past the reach, the root's width as a share of the hitbox's width, ticks it shoots out.
 const LANCE_LENGTH := 1.3
 const LANCE_ROOT := 0.9
@@ -52,7 +52,7 @@ const LANCE_GROW := 3
 const RUSH_LINES := 5
 const RUSH_STREAK := 70.0
 ## Afterimage alpha of a rush (the colour is the Skill's glow).
-const RUSH_GHOST_ALPHA := 0.42
+const RUSH_GHOST_ALPHA := 0.62
 
 ## Cast mark: ticks it fades out into the active frames, and how much of its size it starts at.
 const CAST_FADE := 6
@@ -76,6 +76,9 @@ const HYBRIDS := {
 	&"dexterity+strength": &"gladiator", &"spirit+strength": &"crusader", &"intelligence+strength": &"druid",
 	&"dexterity+intelligence": &"assassin", &"intelligence+spirit": &"scholar", &"dexterity+spirit": &"monk",
 }
+
+## Off (a look-book switch for before and after shots): nothing staged, every Skill as before the pass.
+static var off := false
 
 var v: ArenaView
 ## Per fighter: the serial whose aftermath was laid.
@@ -169,6 +172,8 @@ static func archetype_of(a: ActionData, stats: FighterStats = null) -> StringNam
 
 ## The afterimages a rushing Skill leaves this tick ({} for none), for CharacterPainter.rush_ghost.
 func rush_ghost(f: FighterState) -> Dictionary:
+	if off:
+		return {}
 	if f.status != FighterState.Status.ACTION or f.action == null:
 		return {}
 	var a := f.action
@@ -190,6 +195,8 @@ func rush_ghost(f: FighterState) -> Dictionary:
 ## Lays aftermath decals as Skills' active frames end, follows the sky moment and checks for a boss's
 ## telegraph (players' staging yields to it).
 func step(sim: CombatSim, events: Array[Dictionary]) -> void:
+	if off:
+		return
 	yield_share = 1.0
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
@@ -265,6 +272,8 @@ func sky_envelope() -> float:
 
 ## How much the sky moment scales the world (1.0: none; under 1: pulled out).
 func pull_factor() -> float:
+	if off:
+		return 1.0
 	if sky.is_empty():
 		return 1.0
 	var pct := ImpactWeight.sky_pull_percent(int(sky.rung), ViewSettings.reduced_effects_on())
@@ -275,6 +284,8 @@ func pull_factor() -> float:
 
 ## The element wash of the sky moment over the dimmed world (drawn after the dim, before the caster).
 func draw_sky_wash(rect: Rect2) -> void:
+	if off:
+		return
 	if sky.is_empty():
 		return
 	var a := ImpactWeight.sky_wash(int(sky.rung), ViewSettings.reduced_effects_on()) * sky_envelope()
@@ -296,6 +307,8 @@ func draw_sky_wash(rect: Rect2) -> void:
 
 ## Under the fighter: the cast mark on the floor through the startup of a Skill (rung 3 and up).
 func draw_cast_floor(f: FighterState, feet: Vector2) -> void:
+	if off:
+		return
 	var c := _cast(f)
 	if c.is_empty():
 		return
@@ -310,10 +323,16 @@ func draw_cast_floor(f: FighterState, feet: Vector2) -> void:
 		&"barbarian":
 			# Floor cracks splitting out from the feet, a dust ring rolling out.
 			v.draw_set_transform(feet, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v._floor_wash(r * 0.7, Color(ink, 0.45 * al))
-			v._arc(Vector2.ZERO, r * (0.7 + 0.3 * cp), 0.0, TAU, 24, Color(ArenaView.STYLE.bone, 0.35 * al), 6.0)
+			v._floor_wash(r * 0.8, Color(ink, 0.6 * al))
+			var dust := r * (0.6 + 0.5 * cp)
+			v._arc(Vector2.ZERO, dust, 0.0, TAU, 24, Color(ink, 0.55 * al), 9.0)
+			v._arc(Vector2.ZERO, dust, 0.0, TAU, 24, Color(ArenaView.STYLE.bone, 0.75 * al), 4.0)
 			v.draw_set_transform(Vector2.ZERO)
-			v._fx._scar_cracks(feet, r * (0.5 + 0.6 * cp), seed, colors, al, 6)
+			v._fx._scar_cracks(feet, r * (0.6 + 0.7 * cp), seed, colors, al, 7)
+			for n in 6:
+				var ang := TAU * (n + v._hash(n + seed, 31)) / 6.0
+				var at: Vector2 = v._ground(feet, Vector2.from_angle(ang) * dust)
+				v._facet(at - Vector2(0, 4.0 * cp), 4.0 + 3.0 * v._hash(n, seed), Color(ArenaView.STYLE.bone, 0.7 * al))
 		&"wizard":
 			# A glyph circle: a double ring, a six-point star and ticks, turning slowly.
 			v.draw_set_transform(feet, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
@@ -432,6 +451,8 @@ func draw_cast_floor(f: FighterState, feet: Vector2) -> void:
 
 ## Over the fighter: the caster's aura through the startup, in its archetype's signature.
 func draw_cast_aura(f: FighterState, feet: Vector2) -> void:
+	if off:
+		return
 	var c := _cast(f)
 	if c.is_empty():
 		return
@@ -535,6 +556,8 @@ func _cast(f: FighterState) -> Dictionary:
 
 ## The strike shape of a shapeless weapon Skill, in front of its user through AF and the linger.
 func draw_strike(f: FighterState, feet: Vector2) -> void:
+	if off:
+		return
 	if f.status != FighterState.Status.ACTION or f.action == null:
 		return
 	var a := f.action
@@ -670,11 +693,18 @@ func _draw_slam(f: FighterState, feet: Vector2, front: float, scale: float, widt
 func _slam_head(c: Vector2, size: float, colors: Array, alpha: float) -> void:
 	var w := size
 	var h := size * 0.7
-	var block := PackedVector2Array([c + Vector2(-w, -h), c + Vector2(w, -h), c + Vector2(w * 1.1, h),
-		c + Vector2(-w * 1.1, h)])
-	v._inked(block, Color(colors[0], 0.55 * alpha), 3.0)
-	v.draw_line(c + Vector2(-w * 1.05, h * 0.6), c + Vector2(w * 1.05, h * 0.6), Color(colors[1], alpha), 3.0)
-	v.draw_line(c - Vector2(0, h), c - Vector2(0, h + size * 1.2), Color(colors[0], 0.5 * alpha), size * 0.3)
+	var ink := ArenaView.STYLE.ink
+	# The haft first (behind), then a heavy faceted head: dark ink body, a coloured face, a bright striking rim.
+	var haft_top := c - Vector2(0, h + size * 1.5)
+	v.draw_line(c - Vector2(0, h), haft_top, Color(ink, 0.8 * alpha), size * 0.36)
+	v.draw_line(c - Vector2(0, h), haft_top, Color(colors[0], 0.7 * alpha), size * 0.2)
+	var block := PackedVector2Array([c + Vector2(-w * 0.85, -h), c + Vector2(w * 0.85, -h), c + Vector2(w * 1.1, -h * 0.3),
+		c + Vector2(w * 1.1, h), c + Vector2(-w * 1.1, h), c + Vector2(-w * 1.1, -h * 0.3)])
+	v._inked(block, Color(ink.lerp(colors[0], 0.35), 0.85 * alpha), 4.0)
+	var face := PackedVector2Array([c + Vector2(-w * 0.95, -h * 0.15), c + Vector2(w * 0.95, -h * 0.15),
+		c + Vector2(w * 0.95, h * 0.75), c + Vector2(-w * 0.95, h * 0.75)])
+	v.draw_colored_polygon(face, Color(colors[0], 0.8 * alpha))
+	v.draw_line(c + Vector2(-w * 1.1, h), c + Vector2(w * 1.1, h), Color(colors[1], alpha), 4.0)
 
 
 ## The rush: speed lines streaming back from the body along the path, by rung.
