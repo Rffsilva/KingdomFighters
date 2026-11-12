@@ -19,10 +19,15 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "lowpoly"))
 from gen_goblin_bosses import Res, name  # noqa: E402
 import race_soldier_armor as R  # noqa: E402
 
+# The Kingdom's soldiers have no race file: tools/gen_kingdom_soldiers.py writes theirs.
+SKIP = ("kingdom",)
+
 
 def write_pieces():
     paths = {}
     for pid, (title, slot, defense, weight, race, rank) in R.PIECES.items():
+        if race in SKIP:
+            continue
         path = f"res://data/armor/soldier/races/{pid}.tres"
         r = Res("ArmorData", "res://scripts/sim/armor_data.gd", path)
         r.set("id", name(pid)).set("display_name", title).set("slot", slot).set("rarity", 0)

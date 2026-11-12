@@ -16,6 +16,8 @@ const MONSTER_TEAM := 2
 const UNITS_DIR := "res://data/units/%s.tres"
 const RACES_DIR := "res://data/races/%s.tres"
 const HUMAN: RaceData = preload("res://data/races/human.tres")
+## ArmorData.slot -> the FighterStats field it fills.
+const ARMOR_SLOTS: Array[String] = ["helm", "gloves", "chest", "pants"]
 ## The six races an attacker is drawn from.
 const RACES: Array[StringName] = [&"goblin", &"skeleton", &"orc", &"troll", &"demon", &"dragonkin"]
 
@@ -211,6 +213,9 @@ func ally_stats(kind: StringName, variant := 0) -> FighterStats:
 		unit.damage_percent = unit.damage_percent * config.ally_damage_percent / 100
 		unit.potion_drop_percent = 0
 		var stats := DungeonRunner.BASE.with_race(HUMAN, unit).equipped_as_soldier(variant)
+		# The Kingdom's own armor in place of the unit type's shared pieces (the same defense and weight).
+		for piece in config.armor_for(unit.id):
+			stats.set(ARMOR_SLOTS[piece.slot], piece)
 		stats.weapon = config.weapon_of(kind)
 		stats.off_hand = null
 		stats.display_name = "%s" % unit.display_name

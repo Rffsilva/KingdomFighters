@@ -31,6 +31,7 @@ TOOLS = {
     "duel_pit": ("marshal_rapier", "Marshal's Rapier", "rusted_sword/rusted_sword"),
     "online": ("herald_horn", "Herald's Horn", "wand/archmage_wand"),
     "quartermaster": ("peddler_lantern", "Peddler's Lantern", "wand/archmage_wand"),
+    "war_marshal": ("campaign_baton", "Campaign Baton", "wand/archmage_wand"),
     "gambler": ("gambler_cup", "Dice Cup", "wand/archmage_wand"),
 }
 

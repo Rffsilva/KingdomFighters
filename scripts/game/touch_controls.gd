@@ -82,6 +82,9 @@ var interact_name := "":
 				_release_action("interact")
 			queue_redraw()
 
+## The siege orders' icons (art/icons/menu/), by order, and their size as a share of the button's radius.
+const ORDER_ICONS := [&"", &"order_push", &"order_hold", &"order_fall_back"]
+const ORDER_ICON_SHARE := 1.1
 ## In a battle (set by its scene) the three order buttons show, the one in force lit (BattleConfig.ORDER_*, 0 none).
 ## They are the touch side of the `order` action: a tap gives the order, no wheel.
 var battle_orders := false:
@@ -346,6 +349,14 @@ func _draw() -> void:
 		draw_circle(center, r, _fill_pressed if down else _fill)
 		draw_arc(center, r, 0.0, TAU, 32, outline, maxf(2.0, r * 0.05))
 		var named := button_name(button.action)
+		if button.has("order"):
+			# A siege order: its icon over its name.
+			var icon := ItemIcons.menu_texture(ORDER_ICONS[int(button.order)])
+			if icon != null:
+				var side := r * ORDER_ICON_SHARE
+				draw_texture_rect(icon, Rect2(center + Vector2(-side / 2.0, -side * 0.62), Vector2(side, side)), false)
+			_draw_name(center + Vector2(0, r * 0.5), named[0], r, _name)
+			continue
 		var pad_size := int(r * (0.42 if button.pad.length() <= 2 else 0.3))
 		if named[0] == "":
 			_centered(center + Vector2(0, pad_size * 0.35), button.pad, pad_size, r, _dim)

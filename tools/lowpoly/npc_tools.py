@@ -175,7 +175,18 @@ def gambler_cup():
     return m
 
 
+def campaign_baton():
+    # The war Marshal's baton: a short dark wood rod with gold caps and a red cord, held like a wand.
+    m = shaft(1, -34, 1.8, WOOD_DARK, r1=2.0)
+    m += column([(-2, 2.6, 2.6, 0, 0), (2, 2.6, 2.6, 0, 0)], 7, BRASS_T)
+    m += column([(-32, 2.6, 2.6, 0, 0), (-37, 2.2, 2.2, 0, 0)], 7, BRASS_T)
+    m += sphere((0, 0, -38.5), 2.2, 5, 3, BRASS_T)
+    m += tube([(0, 2.0, 0), (3, 3.0, -6), (2, 3.0, -12)], [0.6] * 3, 3, RED_T)
+    return m
+
+
 WEAPONS = {
+    "campaign_baton": (campaign_baton, (24, 50), False),
     "smith_hammer": (smith_hammer, (36, 80), False),
     "guide_lantern": (guide_lantern, (34, 110), False),
     "trainer_sword": (trainer_sword, (26, 76), False),

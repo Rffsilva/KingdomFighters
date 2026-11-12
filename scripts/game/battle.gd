@@ -7,7 +7,7 @@ extends Node2D
 ## the gate when it is off screen, short event lines) and, at the end, settles the Kingdom (KingdomState.apply_battle,
 ## or the server's realm_battle), pays the character's XP and chest and leaves the loot summary for the courtyard.
 ## Solo in step 1; an Online Kingdom only keeps the army and the result on its server (`BattleSetup.kingdom`).
-## The field's art is BattlePainter (a placeholder until the final art).
+## The field's art is BattlePainter (the dusk field, the gate's damage, the Kingdom soldiers' pennants).
 
 const BattlePainterRef := preload("res://scripts/game/battle_painter.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
@@ -45,9 +45,25 @@ const FEED_LINES := 4
 ## Ticks after the end before Interact leaves, and how long the settled siege waits for the server.
 const LEAVE_DELAY := 60
 const SERVER_WAIT_TICKS := 600
-## The edge pointer: how far in from the screen's edge it sits, and when the gate counts as on screen.
-const POINTER_MARGIN := 46.0
+## The edge pointer: how far in from the screen's edge it sits (sides, top under the gate bar, bottom over the Skill
+## bar), when the gate counts as on screen, its badge's radius, its arrow's length and half width.
+const POINTER_MARGIN := Vector2(70.0, 70.0)
+const POINTER_TOP := 140.0
+const POINTER_BOTTOM := 110.0
 const GATE_SEEN_MARGIN := 30.0
+const POINTER_BADGE := 25.0
+const POINTER_ARROW := 34.0
+const POINTER_ARROW_HALF := 16.0
+## The gate's strength bar at the top of the screen: width, height, the notches (every tenth), the glyph's size,
+## and the share under which it turns red.
+const GATE_BAR_WIDTH := 400.0
+const GATE_BAR_HEIGHT := 18.0
+const GATE_BAR_TOP := 24.0
+const GATE_BAR_NOTCHES := 10
+const GATE_GLYPH := 44.0
+const GATE_LOW := 0.35
+## The order icons (art/icons/menu/), by OrderWheel order.
+const ORDER_ICONS := [&"", &"order_push", &"order_hold", &"order_fall_back"]
 ## Where the order wheel's wedges sit from the character, in window pixels.
 const WHEEL_REACH := 62.0
 const WHEEL_UP := 96.0
@@ -181,6 +197,8 @@ func start_siege() -> void:
 	view.live_floor = painter.draw_floor
 	view.props = painter.props()
 	view.scene_hides = func(f: FighterState) -> bool: return run != null and f == sim.fighters[run.gate]
+	view.fighter_marks = painter.draw_fighter_mark
+	view.top_margin = BattlePainterRef.CAMERA_HEADROOM
 	view.light_scene(painter.ambient())
 	view.center_on(sim.fighters[0].pos)
 	touch.sim = sim
@@ -548,24 +566,32 @@ func _draw_overlay() -> void:
 		_draw_end(screen)
 
 
+## The gate's strength across the top: a notched bar in gold (red when low), the gate's glyph at its left and its
+## percent under it.
 func _draw_gate_bar(screen: Vector2) -> void:
-	var ratio := clampf(float(run.gate_milli) / maxf(float(run.gate_max) * 1000.0, 1.0), 0.0, 1.0)
-	var bar := Rect2(Vector2(screen.x / 2.0 - 150.0, 24.0), Vector2(300.0, 16.0))
-	var glyph := ItemIcons.menu_texture(&"dungeon_crypt")
+	var ratio := painter.gate_ratio()
+	var bar := Rect2(Vector2(screen.x / 2.0 - GATE_BAR_WIDTH / 2.0, GATE_BAR_TOP), Vector2(GATE_BAR_WIDTH, GATE_BAR_HEIGHT))
+	_overlay.draw_rect(bar.grow(4.0), STYLE.ink)
+	_overlay.draw_rect(bar.grow(2.0), STYLE.grace_dark)
+	_overlay.draw_rect(bar, STYLE.stone_dark)
+	var fill := STYLE.grace if ratio > GATE_LOW else STYLE.health
+	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), fill)
+	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y * 0.28)), Color(STYLE.grace_pale, 0.5))
+	for k in range(1, GATE_BAR_NOTCHES):
+		var x := bar.position.x + bar.size.x * k / GATE_BAR_NOTCHES
+		_overlay.draw_line(Vector2(x, bar.position.y), Vector2(x, bar.end.y), Color(STYLE.ink, 0.5), 1.5)
+	var glyph := ItemIcons.menu_texture(&"siege_gate")
 	if glyph != null:
-		_overlay.draw_texture_rect(glyph, Rect2(bar.position + Vector2(-50.0, -12.0), Vector2(40.0, 40.0)), false)
-	_overlay.draw_rect(bar.grow(2.0), Color(STYLE.ink, 0.85))
-	var color := STYLE.grace if ratio > 0.5 else (STYLE.grace_dark if ratio > 0.25 else STYLE.health.lightened(0.2))
-	_overlay.draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), color)
-	_overlay.draw_rect(bar.grow(2.0), STYLE.grace_dark, false, 2.0)
-	_text("%d%%" % ceili(ratio * 100.0), bar.position + Vector2(bar.size.x + 10.0, 14.0), 17, STYLE.bone)
+		_overlay.draw_texture_rect(glyph, Rect2(Vector2(bar.position.x - GATE_GLYPH - 6.0, bar.get_center().y - GATE_GLYPH / 2.0),
+			Vector2(GATE_GLYPH, GATE_GLYPH)), false)
+	_centered("THE GATE  %d%%" % ceili(ratio * 100.0), Vector2(screen.x / 2.0, bar.end.y + 22.0), 16, STYLE.bone)
 
 
 func _draw_clock(screen: Vector2) -> void:
 	var left := maxi(battle.clock_ticks - run.tick, 0) / CombatSim.TICKS_PER_SECOND
 	var wave_text := "Warlord" if run.warlord >= 0 else ("Wave %d / %d" % [maxi(_wave, 0) + 1, battle.waves_of(threat)] if _wave >= 0 else "Waves: %d" % battle.waves_of(threat))
 	var text := "%s    %02d:%02d    Enemies %d" % [wave_text, left / 60, left % 60, run.enemies_alive()]
-	_centered(text, Vector2(screen.x / 2.0, 66.0), 16, STYLE.bone)
+	_centered(text, Vector2(screen.x / 2.0, GATE_BAR_TOP + GATE_BAR_HEIGHT + 46.0), 16, STYLE.bone)
 
 
 ## The order in force at the top right: a glyph (two chevrons forward, a bar, two chevrons back) in a ring.
@@ -573,28 +599,20 @@ func _draw_order_badge(screen: Vector2) -> void:
 	var at := Vector2(screen.x - 54.0, 56.0)
 	_overlay.draw_circle(at, 28.0, Color(STYLE.ink, 0.8))
 	_overlay.draw_arc(at, 28.0, 0.0, TAU, 32, STYLE.grace_dark, 2.0)
-	_order_glyph(at, run.orders[0], 14.0, STYLE.grace)
+	_order_glyph(at, run.orders[0], 40.0)
 
 
-## An order as a plain glyph: Push two chevrons ahead, Hold a block, Fall back two chevrons behind.
-func _order_glyph(at: Vector2, order: int, size: float, color: Color) -> void:
-	match order:
-		BattleConfig.ORDER_PUSH:
-			for k in 2:
-				var x := at.x + (k - 0.5) * size * 0.9
-				_overlay.draw_polyline(PackedVector2Array([Vector2(x - size * 0.35, at.y - size * 0.7), Vector2(x + size * 0.35, at.y),
-					Vector2(x - size * 0.35, at.y + size * 0.7)]), color, 3.0)
-		BattleConfig.ORDER_FALL_BACK:
-			for k in 2:
-				var x := at.x + (k - 0.5) * size * 0.9
-				_overlay.draw_polyline(PackedVector2Array([Vector2(x + size * 0.35, at.y - size * 0.7), Vector2(x - size * 0.35, at.y),
-					Vector2(x + size * 0.35, at.y + size * 0.7)]), color, 3.0)
-		_:
-			_overlay.draw_rect(Rect2(at - Vector2(size * 0.8, size * 0.55), Vector2(size * 1.6, size * 1.1)), color, false, 3.0)
-			_overlay.draw_line(at + Vector2(-size * 0.8, 0.0), at + Vector2(size * 0.8, 0.0), color, 3.0)
+## An order's icon (art/icons/menu/order_*.png), `size` across, dimmed when `lit` is false.
+func _order_glyph(at: Vector2, order: int, size: float, lit := true) -> void:
+	var tex := ItemIcons.menu_texture(ORDER_ICONS[clampi(order, 0, ORDER_ICONS.size() - 1)]) if order > 0 else null
+	if tex == null:
+		return
+	_overlay.draw_texture_rect(tex, Rect2(at - Vector2(size, size) / 2.0, Vector2(size, size)), false,
+		Color.WHITE if lit else Color(1, 1, 1, 0.6))
 
 
-## A gold arrow on the screen's edge toward the gate while the gate is off screen.
+## While the gate is off screen, a gold arrow on the screen's edge points at it, behind a badge with the gate's glyph
+## in a ring that shows its strength.
 func _draw_gate_pointer(screen: Vector2) -> void:
 	var gate_at := view.window_pos(run.gate_pos_px() * CombatSim.UNITS_PER_PX)
 	var seen := Rect2(Vector2.ZERO, screen).grow(-GATE_SEEN_MARGIN)
@@ -602,17 +620,26 @@ func _draw_gate_pointer(screen: Vector2) -> void:
 		return
 	var middle := screen / 2.0
 	var dir := (gate_at - middle).normalized()
-	var limit := Rect2(Vector2.ZERO, screen).grow(-POINTER_MARGIN)
-	var tx := (limit.size.x / 2.0) / maxf(absf(dir.x), 0.001)
-	var ty := (limit.size.y / 2.0) / maxf(absf(dir.y), 0.001)
-	var at := middle + dir * minf(tx, ty)
-	var side := Vector2(-dir.y, dir.x)
-	var tip := at + dir * 22.0
-	_overlay.draw_colored_polygon(PackedVector2Array([tip, at + side * 14.0 - dir * 6.0, at - side * 14.0 - dir * 6.0]), Color(STYLE.ink, 0.9))
-	_overlay.draw_colored_polygon(PackedVector2Array([tip - dir * 3.0, at + side * 10.0 - dir * 6.0, at - side * 10.0 - dir * 6.0]), STYLE.grace)
-	var glyph := ItemIcons.menu_texture(&"dungeon_crypt")
+	var limit := Rect2(Vector2(POINTER_MARGIN.x, POINTER_TOP), screen - Vector2(POINTER_MARGIN.x * 2.0, POINTER_TOP + POINTER_BOTTOM))
+	var t := INF
+	for k in 2:
+		if absf(dir[k]) > 0.001:
+			var edge: float = limit.end[k] if dir[k] > 0.0 else limit.position[k]
+			t = minf(t, (edge - middle[k]) / dir[k])
+	var at := middle + dir * t
+	var tip := at + dir * POINTER_ARROW
+	var side := dir.orthogonal() * POINTER_ARROW_HALF
+	_overlay.draw_colored_polygon(PackedVector2Array([tip, at + side, at - side]), STYLE.grace)
+	_overlay.draw_polyline(PackedVector2Array([tip, at + side, at - side, tip]), STYLE.ink, 2.0)
+	var badge := at - dir * 8.0
+	var ratio := painter.gate_ratio()
+	_overlay.draw_circle(badge, POINTER_BADGE + 3.0, STYLE.ink)
+	_overlay.draw_circle(badge, POINTER_BADGE, STYLE.stone_dark)
+	_overlay.draw_arc(badge, POINTER_BADGE, -PI / 2.0, -PI / 2.0 + TAU * ratio, 32, STYLE.grace if ratio > GATE_LOW else STYLE.health, 4.0)
+	var glyph := ItemIcons.menu_texture(&"siege_gate")
 	if glyph != null:
-		_overlay.draw_texture_rect(glyph, Rect2(at - dir * 30.0 - Vector2(14.0, 14.0), Vector2(28.0, 28.0)), false)
+		var g := POINTER_BADGE * 1.3
+		_overlay.draw_texture_rect(glyph, Rect2(badge - Vector2(g, g) / 2.0, Vector2(g, g)), false)
 
 
 ## The wheel round the character while the Order button is held: up Push, the sides Hold, down Fall back.
@@ -626,13 +653,13 @@ func _draw_wheel() -> void:
 		var current: bool = wedge[0] == run.orders[0]
 		_overlay.draw_circle(at, 26.0, Color(STYLE.grace_dark if lit else STYLE.ink, 0.9))
 		_overlay.draw_arc(at, 26.0, 0.0, TAU, 28, STYLE.grace if (lit or current) else STYLE.bone.darkened(0.3), 3.0 if lit else 2.0)
-		_order_glyph(at, wedge[0], 12.0, STYLE.ink if lit else STYLE.bone)
+		_order_glyph(at, wedge[0], 36.0, lit or current)
 
 
 func _draw_end(screen: Vector2) -> void:
 	var seconds := run.tick / CombatSim.TICKS_PER_SECOND
 	var lines: Array[String] = [
-		{"won": "The gate held", "fell": "The gate fell", "left": "You gave up the siege"}[outcome],
+		{"won": "The gate held", "fell": "The gate fell" if _saved_result.reason == "gate" else "You fell", "left": "You gave up the siege"}[outcome],
 		"Time %02d:%02d   Kills %d   Gate %d / %d" % [seconds / 60, seconds % 60, run.kills, _saved_result.gate_left, _saved_result.gate_max],
 		"Experience +%d%s" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else ""],
 	]
