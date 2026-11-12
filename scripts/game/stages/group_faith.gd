@@ -11,6 +11,9 @@ const STAGES := {
 	&"faith_descend": preload("res://scripts/game/stages/faith_descend_stage.gd"),
 	&"faith_heavens": preload("res://scripts/game/stages/faith_heavens_stage.gd"),
 	&"faith_wings": preload("res://scripts/game/stages/faith_wings_stage.gd"),
+	&"faith_wheel": preload("res://scripts/game/stages/faith_wheel_stage.gd"),
+	&"faith_nova": preload("res://scripts/game/stages/faith_nova_stage.gd"),
+	&"faith_divine": preload("res://scripts/game/stages/faith_divine_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -40,4 +43,15 @@ const SKILLS := {
 	&"rain_of_light": &"faith_heavens",
 	&"angelic_descent": &"faith_wings",
 	&"seraphs_descent": &"faith_wings",
+	&"host_of_angels": &"faith_wheel",
+	&"choir_of_halos": &"faith_wheel",
+	&"nirvana_wheel": &"faith_wheel",
+	&"exorcism": &"faith_nova",
+	&"hymn_of_dawn": &"faith_nova",
+	&"sanctuary_of_light": &"faith_nova",
+	&"last_crusade": &"faith_nova",
+	&"divine_intervention": &"faith_divine",
+	&"divine_resurrection": &"faith_divine",
+	&"requiem_of_light": &"faith_divine",
+	&"revelation": &"faith_divine",
 }
