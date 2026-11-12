@@ -313,7 +313,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var pf := prey_feet(run)
 	var g := grand(run)
 	var m := mode(run)
-	cracks(pf, SHOCK * 0.6 * g, 5, int(run.seed), Color(style().ink, 0.7), al * 0.8)
+	cracks(pf, SHOCK * 0.45 * g, 5, int(run.seed), (colors[0] as Color).darkened(0.5), al * 0.6)
 	if m == &"palms" or m == &"slaps" or m == &"halo":
 		# Palm prints pressed into the floor round the prey.
 		for k in 4:

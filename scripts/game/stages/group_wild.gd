@@ -7,6 +7,8 @@ extends RefCounted
 ## Look name -> stage file, e.g. &"spires": preload("res://scripts/game/stages/spires_stage.gd").
 const STAGES := {
 	&"wild_flurry": preload("res://scripts/game/stages/wild_flurry_stage.gd"),
+	&"wild_beam": preload("res://scripts/game/stages/wild_beam_stage.gd"),
+	&"wild_roar": preload("res://scripts/game/stages/wild_roar_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -18,6 +20,8 @@ const SKILLS := {
 	&"hundred_hand_slap": &"wild_flurry", &"hundred_hand_slap_finisher": &"wild_flurry",
 	&"pressure_points": &"wild_flurry", &"pressure_points_finisher": &"wild_flurry",
 	&"lightning_legs": &"wild_flurry", &"lightning_legs_finisher": &"wild_flurry",
+	&"spirit_cannon": &"wild_beam", &"sunfall_palm": &"wild_beam", &"ninth_heaven_gale": &"wild_beam",
+	&"lions_roar": &"wild_roar", &"heaven_splitting_roar": &"wild_roar", &"ghost_wail_skill": &"wild_roar",
 }
 
 ## The head of a chain -> its variant, read by the wild stages (wild_parts.gd `variant`): `mode` picks the
@@ -29,4 +33,10 @@ const VARIANTS := {
 	&"hundred_hand_slap": {"mode": &"slaps"},
 	&"pressure_points": {"mode": &"points"},
 	&"lightning_legs": {"mode": &"legs"},
+	&"spirit_cannon": {"mode": &"cannon"},
+	&"sunfall_palm": {"mode": &"sun"},
+	&"ninth_heaven_gale": {"mode": &"gale"},
+	&"lions_roar": {"mode": &"lion"},
+	&"heaven_splitting_roar": {"mode": &"heaven"},
+	&"ghost_wail_skill": {"mode": &"banshee"},
 }
