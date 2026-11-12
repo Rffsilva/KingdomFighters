@@ -3627,8 +3627,8 @@ func _lightning() -> Array:
 ## A streak trailing a fighter dashing through others, in the dash's colors:
 ## jagged for lightning, speed lines for anything else.
 func _draw_dash_streak(f: FighterState, feet: Vector2) -> void:
-	if f.status != FighterState.Status.ACTION or not f.action.pass_through:
-		return
+	if f.status != FighterState.Status.ACTION or not f.action.pass_through or SuperStages.owns(f.action):
+		return  # A staged Skill draws its own dash (SuperStages).
 	if not SkillStaging.off and SkillStaging.strike_shape(f.action, LOOKS) == SkillStaging.RUSH and LOOKS.element(f.action.id) != &"lightning":
 		return  # SkillStaging draws a rush's streak, sized by its rung.
 	var k := f.action_tick - f.action.move_start
@@ -4143,8 +4143,8 @@ func _draw_melee_strike(f: FighterState, feet: Vector2) -> void:
 	if f.status != FighterState.Status.ACTION:
 		return
 	var shape := LOOKS.melee_shape(f.action.id)
-	if shape == &"":
-		return
+	if shape == &"" or SuperStages.owns(f.action):
+		return  # A staged Skill draws its own strike (SuperStages).
 	var a := f.action
 	var since := f.action_tick - a.startup
 	var fade := 6

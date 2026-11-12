@@ -19,7 +19,7 @@ const CLOUD_SQUASH := 0.55
 ## is a dark ring this wide at the cloud's radius, this dark.
 const CLOUD_RING_SQUASH := 0.55
 const CLOUD_SHADOW_WIDTH := 26.0
-const CLOUD_SHADOW_ALPHA := 0.28
+const CLOUD_SHADOW_ALPHA := 0.4
 ## The reap's blades fly this high over their floor point (their shadow lies under them).
 const REAP_LIFT := 26.0
 ## A bolt's strike on the floor: a squashed star this big.

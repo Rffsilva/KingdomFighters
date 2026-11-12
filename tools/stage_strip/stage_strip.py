@@ -14,7 +14,8 @@ usage:
   --off        add a row with SkillStaging.off (the generic look before any staging)
   --reduced    shoot with Settings > Display > Reduced effects on
   --preset     a preset in data/presets/ (default: the Skill's archetype's, from
-               data/skill_stages_inventory.json, else the wizard's staff)
+               data/skill_stages_inventory.json, else the wizard's staff; one holding the weapon type the Skill
+               needs, ActionData.required_class, when the archetype's does not)
   --walk       ticks the player walks right toward the dummy first (default: 12 for a Super, 20 a Special)
   --shots      ticks after the key the 8 shots are taken (default by kind)
   --keep       where the raw shots go (default: a temp folder)
@@ -43,6 +44,17 @@ PRESETS = {
     "cleric": "cleric_last_rite_sceptre", "crusader": "crusader_dawnbreaker", "druid": "druid_elderthorn_spear",
     "monk": "monk_windreaper", "neutral": "barbarian_war_hammer", "trophy": "barbarian_war_hammer",
 }
+# The weapon types each archetype preset's hands hold (ActionData.WeaponClass: 1 Melee, 2 Magic, 3 Holy,
+# 4 Ranged), and a preset for each type when the archetype's cannot cast a typed Skill.
+PRESET_TYPES = {
+    "barbarian_war_hammer": {1}, "gladiator_colosseum_halberd": {1, 4}, "wizard_staff": {2},
+    "scholar_litany_scroll": {2, 3}, "ranger_kestrel_knives": {4}, "assassin_gloamfrost_spellblade": {2, 4},
+    "cleric_last_rite_sceptre": {3}, "crusader_dawnbreaker": {1, 3}, "druid_elderthorn_spear": {1, 2},
+    "monk_windreaper": {3, 4},
+}
+TYPE_PRESETS = {1: "barbarian_war_hammer", 2: "wizard_staff", 3: "cleric_last_rite_sceptre", 4: "ranger_kestrel_knives"}
+# Frames the cast key is held: a 3 frame tap was lost about a third of the time (a busy first frame).
+CAST_HOLD = 8
 # The strips the skill look pass shot (preset, walk, shots), so they come out the same as before.
 KNOWN = {
     "time_warp": ("scholar_litany_scroll", 16, [2, 7, 11, 14, 18, 24, 40, 75]),
@@ -76,6 +88,27 @@ def archetype_of(skill):
     return "wizard"
 
 
+def required_class(slot, rel):
+    """The Skill's weapon type requirement (ActionData.required_class; 0 Neutral)."""
+    path = os.path.join(ROOT, "data", "supers" if slot == "super" else "specials", rel + ".tres")
+    try:
+        for line in open(path):
+            if line.startswith("required_class = "):
+                return int(line.split("=")[1])
+    except (OSError, ValueError):
+        pass
+    return 0
+
+
+def preset_for(slot, rel, archetype):
+    """The archetype's preset, or one whose hands hold the type the Skill needs."""
+    preset = PRESETS.get(archetype, "wizard_staff")
+    need = required_class(slot, rel)
+    if need and need not in PRESET_TYPES.get(preset, set()):
+        preset = TYPE_PRESETS.get(need, preset)
+    return preset
+
+
 def steps(rel, slot, preset, walk, shots, off, reduced):
     name = os.path.basename(rel)
     out = ["static res://scripts/game/view_settings.gd hints false"]
@@ -88,7 +121,7 @@ def steps(rel, slot, preset, walk, shots, off, reduced):
             "set infinite_stamina true", "set super_mode 2", "call reset", "wait 20"]
     if walk:
         out.append("hold D %d" % walk)
-    out += ["wait 20", "tap %s 3" % ("I" if slot == "super" else "Q"), "waituntil 0 STARTUP 0"]
+    out += ["wait 20", "tap %s %d" % ("I" if slot == "super" else "Q", CAST_HOLD), "waituntil 0 STARTUP 0"]
     last = 0
     for k, at in enumerate(shots):
         out.append("wait %d" % (at - last))
@@ -129,7 +162,7 @@ def main():
     slot, rel = find_skill(args.skill)
     name = os.path.basename(rel)
     known = KNOWN.get(name)
-    preset = args.preset or (known[0] if known else PRESETS.get(archetype_of(name), "wizard_staff"))
+    preset = args.preset or (known[0] if known else preset_for(slot, rel, archetype_of(name)))
     walk = args.walk if args.walk is not None else (known[1] if known else (12 if slot == "super" else 20))
     shots = [int(s) for s in args.shots.split(",")] if args.shots else \
         (known[2] if known else (SUPER_SHOTS if slot == "super" else SPECIAL_SHOTS))
