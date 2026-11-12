@@ -9,6 +9,8 @@ extends ArcaneStage
 
 const LOOK := &"arcane_summon"
 const AFTER_TICKS := 80
+## The gate's back and front standing halves sort this many px behind and in front of its centre.
+const GATE_SORT := 2.0
 ## The gate: its centre this far ahead of the caster, its radius by rung.
 const GATE_AHEAD := 90.0
 const GATE_RADIUS := {4: 70.0, 5: 92.0}
@@ -66,13 +68,18 @@ func _open(run: Dictionary) -> float:
 	return ease_out(startup_share(run))
 
 
-func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+func draw_floor(run: Dictionary, al: float) -> void:
 	_floor(run, al)
-	_standing(run, feet, al, true)
 
 
-func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
-	_standing(run, feet, al, false)
+## The gate's standing pieces (back and front halves) and the beasts sort with every fighter.
+func standing(run: Dictionary, al: float) -> void:
+	if int(run.ended) < 0:
+		var c := _gate(run)
+		var feet := to_screen(run.pos)
+		stand(c - Vector2(0, GATE_SORT), func(): _standing(run, feet, al, true))
+		stand(c + Vector2(0, GATE_SORT), func(): _standing(run, feet, al, false))
+	_beasts(run, al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -81,7 +88,6 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 func draw_air(run: Dictionary, al: float) -> void:
 	_moon(run, al)
-	_beasts(run, al)
 
 
 # --- The gate on the floor ---
@@ -261,10 +267,10 @@ func _beasts(run: Dictionary, al: float) -> void:
 	for k in n:
 		var kind := StringName(kinds[k])
 		var foot := _beast_foot(run, k, n)
-		var stand := foot - Vector2(0, (RISE_HEIGHT + size) * rise)
+		var perch := foot - Vector2(0, (RISE_HEIGHT + size) * rise)
 		if since_loose < 0:
 			# Rising out of the gate, standing over it (its shadow is on the floor, in _floor).
-			beast(kind, stand, size * (0.4 + 0.6 * rise), dir_x, colors, al * rise)
+			stand(foot, func(): beast(kind, perch, size * (0.4 + 0.6 * rise), dir_x, colors, al * rise))
 			continue
 		var u := clampf(float(since_loose) / LEAP_TICKS, 0.0, 1.0)
 		if u >= 1.0:
@@ -274,9 +280,11 @@ func _beasts(run: Dictionary, al: float) -> void:
 			to = to_screen(targets[k % targets.size()].pos)
 		var ground_pt := foot.lerp(to, ease_out(u))
 		var height := (RISE_HEIGHT + size) * (1.0 - u) + LEAP_ARC * sin(PI * u)
-		shadow(ground_pt, size * 0.7 * (1.0 - 0.4 * u), al)
 		var face := 1.0 if to.x >= foot.x else -1.0
-		beast(kind, ground_pt - Vector2(0, height), size * (1.0 - 0.45 * u), face, colors, al * (1.0 - u * u), -0.3 * face * sin(PI * u))
+		stand(ground_pt, func():
+			shadow(ground_pt, size * 0.7 * (1.0 - 0.4 * u), al)
+			beast(kind, ground_pt - Vector2(0, height), size * (1.0 - 0.45 * u), face, colors, al * (1.0 - u * u),
+				-0.3 * face * sin(PI * u)))
 		if since_loose == 0 and k == 0:
 			light(c, _radius(run) * 2.0, colors[0])
 

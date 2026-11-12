@@ -141,7 +141,12 @@ func _spears(run: Dictionary) -> Array:
 	return out
 
 
-func stand_layer(run: Dictionary, al: float, front: bool) -> void:
+func stands_itself() -> bool:
+	return true
+
+
+## The doors and the spears stand on their feet and sort with every fighter (SkillStage.stand).
+func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 	var form := _form(run)
 	var colors: Array = run.colors
 	var open := _open(run)
@@ -150,25 +155,26 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 	if form == &"gate":
 		var c := _spot(run)
 		var foot := ground(c, Vector2(0, -_r(run) * 0.55))
-		if is_front(run, foot) == front:
-			_doors(foot, _r(run) * DOOR_WIDTH, DOOR_HEIGHT * minf(1.0, open * 1.5), open, colors, al)
+		stand(foot, func(): _doors(foot, _r(run) * DOOR_WIDTH, DOOR_HEIGHT * minf(1.0, open * 1.5), open, colors, al))
 	elif form == &"spears":
 		for s in _spears(run):
 			var foot: Vector2 = s.foot
-			if is_front(run, foot) != front:
-				continue
 			var u := clampf(float(int(s.age) + 1) / SPEAR_FALL, 0.0, 1.0)
-			var slant := SPEAR_SLANT.normalized()
-			var tip := foot + SPEAR_SLANT * (1.0 - u)
-			var butt := tip + slant * SPEAR_LENGTH
-			# Into the floor a little once it lands.
-			if u >= 1.0:
-				tip = foot - slant * 6.0
-				butt = tip + slant * SPEAR_LENGTH
-			band_line(tip, butt, Color(colors[0], al * open), 7.0)
-			v.draw_line(tip, butt, Color(colors[1], al * open), 1.5)
-			inked(PackedVector2Array([tip, tip + slant * 24.0 + slant.orthogonal() * 10.0, tip + slant * 24.0 - slant.orthogonal() * 10.0]),
-				Color(colors[1], al * open), 2.0)
+			stand(foot, func(): _spear(foot, u, colors, al * open))
+
+
+func _spear(foot: Vector2, u: float, colors: Array, al: float) -> void:
+	var slant := SPEAR_SLANT.normalized()
+	var tip := foot + SPEAR_SLANT * (1.0 - u)
+	var butt := tip + slant * SPEAR_LENGTH
+	# Into the floor a little once it lands.
+	if u >= 1.0:
+		tip = foot - slant * 6.0
+		butt = tip + slant * SPEAR_LENGTH
+	band_line(tip, butt, Color(colors[0], al), 7.0)
+	v.draw_line(tip, butt, Color(colors[1], al), 1.5)
+	inked(PackedVector2Array([tip, tip + slant * 24.0 + slant.orthogonal() * 10.0, tip + slant * 24.0 - slant.orthogonal() * 10.0]),
+		Color(colors[1], al), 2.0)
 
 
 ## Two door leaves under an arch, standing on `foot`, swinging open with `open` (each leaf narrows as it turns).

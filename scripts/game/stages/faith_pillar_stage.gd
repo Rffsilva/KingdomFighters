@@ -13,6 +13,8 @@ const HEIGHT_BY_RUNG := {3: 160.0, 4: 210.0, 5: 250.0}
 ## How high the scales hang over the sigil (share of the column height).
 const SCALES_SHARE := 0.66
 const WIDTH_SHARE := 1.1
+## A column sorts this many px in front of its foot (over the foe it falls on), a grave cross as far behind.
+const COLUMN_SORT := 1.0
 ## Ticks a column takes to drive down, and to fade once its projectile is gone; its pulse on each hit.
 const DROP_TICKS := 5
 const FADE_TICKS := 24
@@ -224,22 +226,25 @@ func _triune_links(run: Dictionary, colors: Array, al: float) -> void:
 
 # --- Standing: columns and the grave cross ---
 
-func stand_layer(run: Dictionary, al: float, front: bool) -> void:
+func stands_itself() -> bool:
+	return true
+
+
+## Each column and grave cross stands on its foot and sorts with every fighter (SkillStage.stand).
+func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 	var form := _form(run)
 	var colors: Array = run.colors
 	var h := _height(run)
 	for s in _strikes(run):
 		var foot: Vector2 = s.foot
-		if is_front(run, foot) != front:
-			continue
 		var age := int(s.age)
 		var live := _strike_alpha(s)
-		if form == &"rites":
+		if form == &"rites" and age >= 0:
 			# The grave cross rises out of the floor at the first touch of light and stays through the after.
 			var rise := ease_out(float(age + 1) / DROP_TICKS * 0.5)
-			if age >= 0:
+			stand(foot - Vector2(0, COLUMN_SORT), func():
 				shadow(foot, 22.0, al)
-				cross(foot - Vector2(0, CROSS_HEIGHT * 0.5 * rise), CROSS_HEIGHT * rise, colors, al * maxf(live, 0.6))
+				cross(foot - Vector2(0, CROSS_HEIGHT * 0.5 * rise), CROSS_HEIGHT * rise, colors, al * maxf(live, 0.6)))
 		if age < 0 or live <= 0.0:
 			continue
 		var r: float = float(s.r)
@@ -254,9 +259,10 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 		var pulse := 1.0 + PULSE * maxf(0.0, 1.0 - float(age % every) / 4.0)
 		var drop := clampf(float(age + 1) / DROP_TICKS, 0.0, 1.0)
 		var tall := h * (0.8 if form == &"ring6" else 1.0)
-		column(foot, tall, width * pulse, colors, al * live, drop)
 		if age == 0:
 			light(foot, width * 3.0, colors[0])
+		# A column of light at a foe's spot stands just in front of it (it is lit from within).
+		stand(foot + Vector2(0, COLUMN_SORT), func(): column(foot, tall, width * pulse, colors, al * live, drop))
 
 
 # --- Air: the scales and the sun over their sigil ---

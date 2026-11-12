@@ -25,6 +25,8 @@ const CRATER_RAYS := 10
 ## Palm: its size (share of the projectile's radius).
 const PALM_SHARE := 0.95
 
+## The falling piece sorts this many px in front of its spot (over the foe it lands on).
+const DESCEND_SORT := 1.0
 ## Per Super: form (hammer, palm).
 const VARIANTS := {
 	&"hammer_of_dawn": {"form": &"hammer"},
@@ -96,7 +98,15 @@ func _crater(c: Vector2, r: float, colors: Array, al: float) -> void:
 	floor_arc(c, r * 0.55, 0.0, TAU, Color(colors[1], al), 3.0)
 
 
-func sky_layer(run: Dictionary, al: float) -> void:
+## The hammer's head and the palm come down onto the foe's spot: they sort with every fighter at that spot
+## (in front of the foe, behind anyone nearer the camera), their shadow on the floor (floor_layer).
+func standing(run: Dictionary, al: float) -> void:
+	if since_peak(run) > REST_TICKS:
+		return
+	stand(_spot(run) + Vector2(0, DESCEND_SORT), func(): _descend(run, al))
+
+
+func _descend(run: Dictionary, al: float) -> void:
 	var age := since_peak(run)
 	if age > REST_TICKS:
 		return

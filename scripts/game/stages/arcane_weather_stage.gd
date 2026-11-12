@@ -25,6 +25,8 @@ const FUNNEL_HEIGHT := 230.0
 const FUNNEL_FOOT := 0.25
 const FUNNEL_TOP := 1.05
 const FUNNEL_SPIN := 0.2
+## The funnel's back and front halves sort this many px behind and in front of its foot.
+const FUNNEL_SORT := 2.0
 const DEBRIS := 8
 ## Moonless Night: the moon's height and radius, blade slashes (how many alive, their life, size).
 const MOON_HEIGHT := 210.0
@@ -66,9 +68,21 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"snow":
 			_blizzard(run, al)
 		&"funnel":
-			_funnel(run, al)
+			pass  # It stands on the field: standing.
 		&"dark":
 			_night(run, al)
+
+
+## Hurricane's funnel stands on the field round the prey: its back half sorts behind the fighter at its foot,
+## its front half in front (SkillStage.stand), with a contact shadow at its foot.
+func standing(run: Dictionary, al: float) -> void:
+	if _kind(run) != &"funnel":
+		return
+	var c := zone_screen(run)
+	stand(c - Vector2(0, FUNNEL_SORT), func():
+		contact_shadow(c, _r(run) * FUNNEL_FOOT * _grow(run) * 1.4, al)
+		_funnel(run, al, false))
+	stand(c + Vector2(0, FUNNEL_SORT), func(): _funnel(run, al, true))
 
 
 func _floor(run: Dictionary, al: float) -> void:
@@ -135,7 +149,7 @@ func _blizzard(run: Dictionary, al: float) -> void:
 
 # --- Hurricane ---
 
-func _funnel(run: Dictionary, al: float) -> void:
+func _funnel(run: Dictionary, al: float, front: bool) -> void:
 	var c := zone_screen(run)
 	var r := _r(run)
 	var g := _grow(run)
@@ -148,14 +162,18 @@ func _funnel(run: Dictionary, al: float) -> void:
 		# Each band is a squashed ring at its height: an open arc, see-through, so the prey shows inside.
 		var centre := c + Vector2(sin(tick() * 0.05 + u * 2.0) * 10.0 * u, y)
 		v.draw_set_transform(centre, 0.0, Vector2(1.0, ArenaView.Y_SCALE * 0.5))
-		v._arc(Vector2.ZERO, rad, a0, a0 + PI * 1.4, 24, Color(style().ink, 0.55 * al), 7.0)
-		v._arc(Vector2.ZERO, rad, a0, a0 + PI * 1.4, 24, Color(colors[0], 0.9 * al), 4.0)
-		v._arc(Vector2.ZERO, rad, a0, a0 + PI * 0.5, 12, Color(colors[1], al), 1.5)
+		for part in halves(a0, a0 + PI * 1.4, front):
+			v._arc(Vector2.ZERO, rad, part[0], part[1], 16, Color(style().ink, 0.55 * al), 7.0)
+			v._arc(Vector2.ZERO, rad, part[0], part[1], 16, Color(colors[0], 0.9 * al), 4.0)
+		for part in halves(a0, a0 + PI * 0.5, front):
+			v._arc(Vector2.ZERO, rad, part[0], part[1], 8, Color(colors[1], al), 1.5)
 		v.draw_set_transform(Vector2.ZERO)
 	# Debris riding the funnel: chips of stone climbing and turning.
 	for k in count(DEBRIS):
 		var life := fmod(float(tick()) / 60.0 + float(k) / DEBRIS, 1.0)
 		var ang := tick() * FUNNEL_SPIN * 1.2 + TAU * k / DEBRIS
+		if (sin(ang) >= 0.0) != front:
+			continue
 		var rad := r * lerpf(FUNNEL_FOOT, FUNNEL_TOP, life) * g
 		var p := c + Vector2(cos(ang) * rad, sin(ang) * rad * ArenaView.Y_SCALE * 0.5 - FUNNEL_HEIGHT * life * g)
 		var s := 6.0 + 4.0 * noise(k, 103)

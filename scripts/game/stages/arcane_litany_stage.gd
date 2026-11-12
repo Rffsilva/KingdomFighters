@@ -21,6 +21,8 @@ const ORBIT_HEIGHT := 40.0
 const CROSS := 90.0
 const STANDING_CROSS := 120.0
 const CROSS_TICKS := 22
+## The standing cross sorts this many px behind its foot, so the target stands in front of it.
+const CROSS_BEHIND := 2.0
 
 
 func after_ticks() -> int:
@@ -45,7 +47,8 @@ func _amen(run: Dictionary) -> bool:
 	return String((run.action as ActionData).id).ends_with("_amen")
 
 
-func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+## The ring, its words and the floor cross lie at the target, under every fighter.
+func draw_floor(run: Dictionary, al: float) -> void:
 	var c := _prey(run)
 	var colors: Array = run.colors
 	var close := clampf(float(run_tick(run)) / 20.0, 0.0, 1.0)
@@ -63,7 +66,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	_floor_cross(run, to_screen(run.target_pos if int(run.hit_tick) < 0 else run.hit_pos), al, 1.0)
 
 
-func draw_air(run: Dictionary, al: float) -> void:
+## The orbiting words and Amen's cross of light stand round the target and sort with every fighter.
+func standing(run: Dictionary, al: float) -> void:
 	var c := _prey(run)
 	var colors: Array = run.colors
 	if int(run.ended) >= 0:
@@ -81,7 +85,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var ang := tick() * 0.12 + TAU * k / WORDS
 			var spot := mid + Vector2(cos(ang) * ORBIT, sin(ang) * ORBIT * 0.35)
 			var p := hand.lerp(spot, ease_out(fly))
-			glyph(p, WORD * (1.3 - 0.3 * fly), k + 11, colors[1] if sin(ang) >= 0.0 else colors[0], al)
+			var foot := to_screen(run.pos).lerp(c + Vector2(0, sin(ang) * ORBIT * 0.35), ease_out(fly))
+			var size := WORD * (1.3 - 0.3 * fly)
+			var col: Color = colors[1] if sin(ang) >= 0.0 else colors[0]
+			stand(foot, func(): glyph(p, size, k + 11, col, al))
 		return
 	# Amen: a cross of light stands over the target for a moment, its foot on the floor cross.
 	var u := clampf(float(int(run.at)) / CROSS_TICKS, 0.0, 1.0)
@@ -89,12 +96,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var fade := 1.0 - u
 	if fade <= 0.0:
 		return
-	light_pool(c, 50.0, colors[0], al * fade)
-	band_line(c, c - Vector2(0, h), Color(colors[0], al * fade), 16.0, 5.0, 0.9)
-	band_line(c - Vector2(h * 0.3, h * 0.68), c - Vector2(-h * 0.3, h * 0.68), Color(colors[0], al * fade), 14.0, 5.0, 0.9)
-	v.draw_line(c, c - Vector2(0, h), Color(colors[1], al * fade), 5.0)
 	if int(run.at) == 0:
 		light(c, 200.0, colors[0])
+	stand(c - Vector2(0, CROSS_BEHIND), func():
+		light_pool(c, 50.0, colors[0], al * fade)
+		band_line(c, c - Vector2(0, h), Color(colors[0], al * fade), 16.0, 5.0, 0.9)
+		band_line(c - Vector2(h * 0.3, h * 0.68), c - Vector2(-h * 0.3, h * 0.68), Color(colors[0], al * fade), 14.0, 5.0, 0.9)
+		v.draw_line(c, c - Vector2(0, h), Color(colors[1], al * fade), 5.0))
 
 
 ## The cross of text on the floor under the target (squashed), `u` how far it is stamped.

@@ -321,26 +321,43 @@ func is_front(run: Dictionary, foot: Vector2) -> bool:
 	return foot.y >= feet_of(run).y
 
 
+## A stage that sorts its standing pieces against every fighter itself returns true: its stand_layer is then
+## called once a frame from `standing` (front true) and draws each piece through `stand(foot, drawer)`, never
+## from the under, over, after floor or air hooks.
+func stands_itself() -> bool:
+	return false
+
+
+func standing(run: Dictionary, al: float) -> void:
+	if stands_itself():
+		stand_layer(run, al, true)
+
+
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
 	floor_layer(run, al)
-	stand_layer(run, al, false)
+	if not stands_itself():
+		stand_layer(run, al, false)
 
 
 func draw_over(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
-	stand_layer(run, al, true)
+	if not stands_itself():
+		stand_layer(run, al, true)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
 	floor_layer(run, al)
-	stand_layer(run, al, false)
+	if not stands_itself():
+		stand_layer(run, al, false)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
 	if ended(run):
 		if reduced():
 			floor_layer(run, al)
-			stand_layer(run, al, false)
-		stand_layer(run, al, true)
+			if not stands_itself():
+				stand_layer(run, al, false)
+		if not stands_itself():
+			stand_layer(run, al, true)
 	sky_layer(run, al)
 
 
