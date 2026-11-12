@@ -336,6 +336,9 @@ static func _enemy_level(map: DungeonMap, theme: DungeonTheme, rank: StringName)
 
 static func _spawn(map: DungeonMap, theme: DungeonTheme, room: int, tile: Vector2i, rank: StringName,
 		trigger: StringName, unit := &"") -> void:
+	# The first floor at a low monster level holds Grunts, not Champions (a Deep floor keeps its own mix).
+	if rank == &"champion" and unit == &"" and map.depth == 0 and theme.champions_held_back(map.level, map.monster_level):
+		rank = &"grunt"
 	var spawn := {
 		"room": room, "tile": tile, "unit": unit if unit != &"" else _unit(theme, rank), "rank": rank,
 		"level": _enemy_level(map, theme, rank), "trigger": trigger,

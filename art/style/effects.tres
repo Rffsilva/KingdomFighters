@@ -1362,7 +1362,7 @@ buff_types = {
 }
 status_types = {
 &"slowed": &"ice", &"rooted": &"nature", &"burning": &"fire", &"poisoned": &"nature",
-&"bleeding": &"rage", &"staggered": &"blunt"
+&"bleeding": &"rage", &"staggered": &"blunt", &"stunned": &"blunt"
 }
 defense_shapes = {
 &"catalyst_guard": &"bubble", &"sunward_seal_guard": &"holy"

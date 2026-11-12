@@ -1207,11 +1207,14 @@ func _resolve_hits() -> void:
 			poise_damage = poise_damage * config.familiar_poise_percent / 100
 		# A boss is never staggered or interrupted by a hit, whatever its poise.
 		var flinches: bool = not BossRules.is_boss(t) and not _standing(t) and (t.status == FighterState.Status.HITSTUN or t.poise_milli + poise_damage >= poise_max_of(t) * 1000)
+		# A full bar that breaks on a fighter not already flinched stuns it.
+		var breaks: bool = flinches and t.status != FighterState.Status.HITSTUN
 		# Hyperarmor (the Barbarian's unique): the action goes on through the hit,
 		# its user never flinches and takes less damage.
 		var hyper := hyperarmor_of(t)
 		if hyper > 0:
 			flinches = false
+			breaks = false
 		# Contact (hit or block) applies the action's buff to the attacker.
 		if a.contact_buff:
 			apply_buff(f, a.contact_buff)
@@ -1395,9 +1398,15 @@ func _resolve_hits() -> void:
 		if flinches:
 			t.clear_action()
 			t.buffered = null
+			if t.status != FighterState.Status.HITSTUN:
+				t.stunned = false
 			t.status = FighterState.Status.HITSTUN
 			_push(t, r.facing, a)
-			t.stun_ticks = a.hitstun + attack_attribute(f, a, AttributeData.Effect.ADD_HITSTUN)
+			# A stunned fighter's later hits never shorten the stun, but they can still carry it on (a combo).
+			var hitstun := a.hitstun + attack_attribute(f, a, AttributeData.Effect.ADD_HITSTUN)
+			t.stun_ticks = maxi(t.stun_ticks, hitstun) if t.stunned else hitstun
+			if breaks:
+				_stun(t, r.target)
 		events.append(e)
 		if hostile(f, t) and t.health_milli > 0:
 			BossRules.molt_hit(self, r.target, t)
@@ -2566,11 +2575,30 @@ func apply_status(t: FighterState, s: BuffData, longer_percent := 0) -> void:
 	events.append({"type": "status", "target": fighters.find(t), "status": s.id})
 
 
+## The poise bar broke on `t`: it is Stunned, a hard stop in hitstun for the
+## hit's own hitstun (at least stun_frames, at most stun_max_frames), unless
+## it is a boss or is still immune (stun_frames 0 switches stuns off) from its last stun (the flinch stays as
+## it was). Further hits keep the flinch but do not shorten the stun.
+func _stun(t: FighterState, index: int) -> void:
+	if config.stun_frames <= 0 or t.stun_immunity_ticks > 0 or BossRules.is_boss(t):
+		return
+	t.stunned = true
+	t.stun_ticks = mini(config.stun_max_frames, maxi(config.stun_frames, t.stun_ticks))
+	events.append({"type": "status", "target": index, "status": &"stunned"})
+
+
+## Whether `f` is held by a stun right now.
+func is_stunned(f: FighterState) -> bool:
+	return f.stunned and f.status == FighterState.Status.HITSTUN
+
+
 ## One frame of `f`'s status effect: damage over time, and when it wears off,
 ## the immunity after a root.
 func _advance_status(f: FighterState, index: int) -> void:
 	if f.root_immunity_ticks > 0:
 		f.root_immunity_ticks -= 1
+	if f.stun_immunity_ticks > 0:
+		f.stun_immunity_ticks -= 1
 	if f.status_ticks <= 0:
 		return
 	var s := f.status_effect
@@ -3467,7 +3495,7 @@ func _advance_poise(f: FighterState) -> void:
 ## _advance_timers would change nothing.
 func _is_resting(f: FighterState) -> bool:
 	if (not f.dormant or f.status != FighterState.Status.FREE or f.hitstop_ticks != 0
-			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0
+			or f.parry_immunity_ticks != 0 or f.buff_ticks != 0 or f.root_immunity_ticks != 0 or f.stun_immunity_ticks != 0
 			or f.status_ticks > 0 or f.stagger_milli > 0 or f.buffer_ticks != 0
 			or f.barrier_delay_ticks != 0 or f.momentum_ticks != 0 or f.riposte_ticks != 0 or f.mark_ticks != 0 or f.hex_ticks != 0 or f.riposte_bonus_ticks != 0 or f.perfect_streak_ticks != 0 or f.parried_immune_ticks != 0 or f.poise_milli != 0 or f.poise_delay_ticks != 0 or f.stats.infinite_super):
 		return false
@@ -3567,6 +3595,9 @@ func _advance_timers(f: FighterState, index: int) -> void:
 					f.guard_cancel_ticks -= 1
 				if f.stun_ticks <= 0:
 					var resume := f.block_resume
+					if f.stunned:
+						f.stunned = false
+						f.stun_immunity_ticks = config.stun_immunity_frames
 					f.status = FighterState.Status.FREE
 					f.guard_cancel_ticks = 0
 					f.combo_hits = 0
