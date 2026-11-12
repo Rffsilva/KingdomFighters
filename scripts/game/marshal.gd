@@ -7,7 +7,7 @@ extends CanvasLayer
 ## picks the threat of the siege (1 to the highest won) and sends the character to defend the gate (`defend`).
 ## An empty army warns once and still lets the player go. Solo uses the device's Kingdom (AccountChest.realm); in an
 ## Online Kingdom hiring goes through the server (`realm_hire`), the fight itself is solo in step 1.
-## The whole mode is hidden until its final art lands: `available()` is false for players unless the dev flag is on.
+## The mode is open to players (`ENABLED_FOR_ALL`); `available()` is the one place that says so.
 ## Gamepad: D-pad or left stick, A to press, Start closes. Keyboard: arrows or WASD, Enter, Esc. Touch: tap.
 
 signal closed
@@ -19,8 +19,8 @@ signal changed
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const BATTLE: BattleConfig = preload("res://data/battles/battle_config.tres")
 const KINGDOM: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
-## Flip to true when the final art lands (docs/todo.md): until then only the dev flag shows the Marshal.
-const ENABLED_FOR_ALL := false
+## Open to players since 2026-11-12; false would show the Marshal only with the dev flag.
+const ENABLED_FOR_ALL := true
 ## The level the Marshal opens at (StopReveal reads it).
 const OPEN_LEVEL := 10
 const TILE := 92
@@ -236,6 +236,7 @@ func _build() -> void:
 	_header = MenuHeader.new()
 	_header.overlay_parent = _panel
 	_header.title.text = "Marshal"
+	_header.help_topic = &"battles"
 	column.add_child(_header)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)

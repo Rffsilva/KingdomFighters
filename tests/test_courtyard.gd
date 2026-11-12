@@ -83,7 +83,7 @@ func _test_walls() -> void:
 func _test_layout() -> void:
 	var r := PLAYER.body_radius
 	var walls := LAYOUT.walls()
-	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.spawn_book, LAYOUT.spawn_open_world, LAYOUT.spawn_timeline, LAYOUT.spawn_gambler, LAYOUT.dummy_spot]:
+	for p in [LAYOUT.spawn, LAYOUT.spawn_armory, LAYOUT.spawn_blacksmith, LAYOUT.spawn_kingdom_bank, LAYOUT.spawn_trainer, LAYOUT.spawn_helper, LAYOUT.spawn_wardrobe, LAYOUT.spawn_weapon_master, LAYOUT.spawn_book, LAYOUT.spawn_open_world, LAYOUT.spawn_timeline, LAYOUT.spawn_gambler, LAYOUT.spawn_marshal, LAYOUT.dummy_spot]:
 		for w in walls:
 			_check(not w.grow(r).has_point(p), "%s is clear of the walls" % p)
 	_check(LAYOUT.in_pen(LAYOUT.dummy_spot), "the dummy stands in the pen")
@@ -96,8 +96,8 @@ func _test_layout() -> void:
 		ids.append(s.id)
 		var area: Rect2i = s.area
 		_check(Courtyard.spot_at(area.get_center()).id == s.id, "%s is found where it stands" % s.name)
-	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
-		"the four yards' handlers, the Armory, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the Wardrobe, the Weapon Master, the Skill book, the Open World gate, the Timeline Manager, the stands and the duel marks can be used")
+	_check(ids == [&"online", &"arena", &"duel_pit", &"gatekeeper", &"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper", &"wardrobe", &"weapon_master", &"book", &"open_world", &"timeline", &"gambler", &"marshal", &"stands", &"duel0", &"duel1", &"pit0", &"pit1"],
+		"the four yards' handlers, the Armory, the Celestial Blacksmith, the Kingdom Bank, the Trainer, the Helper, the Wardrobe, the Weapon Master, the Skill book, the Open World gate, the Timeline Manager, the Marshal, the stands and the duel marks can be used")
 	# No two stops' areas overlap (each walk-up prompt is one stop's).
 	var spots := LAYOUT.spots()
 	for a in spots.size():

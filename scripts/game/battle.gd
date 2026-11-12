@@ -212,6 +212,10 @@ func start_siege() -> void:
 	SoundPlayer.space(SoundSpace.open())
 	SoundPlayer.sfx(&"siege_horn")
 	_banner("Defend the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
+	# The first siege of a device tells how to give orders, once.
+	var order_tip := Tips.take(&"siege_orders")
+	if order_tip != "":
+		view.tips.show(order_tip)
 	if kingdom_code != "":
 		_ask({"op": "realm_siege", "threat": threat}, func(a: Dictionary):
 			if not a.get("ok", false):
