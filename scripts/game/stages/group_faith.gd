@@ -14,6 +14,10 @@ const STAGES := {
 	&"faith_wheel": preload("res://scripts/game/stages/faith_wheel_stage.gd"),
 	&"faith_nova": preload("res://scripts/game/stages/faith_nova_stage.gd"),
 	&"faith_divine": preload("res://scripts/game/stages/faith_divine_stage.gd"),
+	&"faith_ray": preload("res://scripts/game/stages/faith_ray_stage.gd"),
+	&"faith_strike": preload("res://scripts/game/stages/faith_strike_stage.gd"),
+	&"faith_blessing": preload("res://scripts/game/stages/faith_blessing_stage.gd"),
+	&"faith_ascension": preload("res://scripts/game/stages/faith_ascension_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -54,4 +58,21 @@ const SKILLS := {
 	&"divine_resurrection": &"faith_divine",
 	&"requiem_of_light": &"faith_divine",
 	&"revelation": &"faith_divine",
+	&"ray_of_absolution": &"faith_ray",
+	&"super_fireball": &"faith_ray",
+	&"cleansing_fire": &"faith_ray",
+	&"dawn_of_the_crusade": &"faith_ray",
+	&"flagellants_fury": &"faith_strike",
+	&"flagellants_fury_finisher": &"faith_strike",
+	&"zealots_fury": &"faith_strike",
+	&"zealots_fury_finisher": &"faith_strike",
+	&"divine_verdict": &"faith_strike",
+	&"divine_verdict_burst": &"faith_strike",
+	&"crusade": &"faith_strike",
+	&"hymn_of_the_faithful": &"faith_blessing",
+	&"second_life": &"faith_blessing",
+	&"unbroken_vow": &"faith_blessing",
+	&"aegis_of_flame": &"faith_blessing",
+	&"avatar_of_light": &"faith_ascension",
+	&"sun_champion": &"faith_ascension",
 }
