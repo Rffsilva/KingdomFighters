@@ -227,11 +227,11 @@ func _menu_column(title_size: int) -> VBoxContainer:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 18)
+	column.add_theme_constant_override("separation", 8 if UiTheme.small_screen() else 18)
 	center.add_child(column)
 	var title := Label.new()
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", title_size)
+	title.add_theme_font_size_override("font_size", mini(title_size, 48) if UiTheme.small_screen() else title_size)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	column.add_child(Control.new())
@@ -247,7 +247,7 @@ func _open_mode(scene: String) -> void:
 func _menu_button(column: VBoxContainer, text: String, on_press: Callable, icon := &"") -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(360, 56)
+	b.custom_minimum_size = Vector2(360, 44 if UiTheme.small_screen() else 56)
 	b.add_theme_font_size_override("font_size", 22)
 	if icon != &"":
 		# The emblem sits in the same chip frame as the game's other icons.

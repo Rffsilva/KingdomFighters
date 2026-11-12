@@ -24,13 +24,27 @@ func _init(with_bindings: InputBindings, sound_test := false) -> void:
 	audio.name = "Audio"
 	add_child(audio)
 	display = DisplaySettings.new()
-	display.name = "Display"
-	add_child(display)
+	display.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(_scrolled("Display", display))
 	controls = ControlsPage.new(with_bindings)
 	controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(controls)
 	combat = CombatOptionsPage.new()
-	add_child(combat)
+	combat.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	add_child(_scrolled("Combat options", combat))
+
+
+## A tab whose rows may be taller than the window scrolls (finger, wheel, stick)
+## instead of growing the panel, so every tab keeps the same text size and the
+## Back button stays on screen (round 7, 2026-11-12).
+func _scrolled(tab_name: String, content: Control) -> ScrollContainer:
+	var sc := ScrollContainer.new()
+	sc.name = tab_name
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.add_child(content)
+	return sc
 
 
 func _ready() -> void:

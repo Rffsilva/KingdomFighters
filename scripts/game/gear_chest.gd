@@ -167,14 +167,17 @@ func _ready() -> void:
 	var detail_scroll := ScrollContainer.new()
 	detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	detail_scroll.custom_minimum_size = Vector2(0, DETAIL_HEIGHT)
-	right.add_child(detail_scroll)
+	# The star chart sits beside the scrolling words, never inside them: it is never cut
+	# at the panel's edge (round 7).
 	var detail_row := HBoxContainer.new()
 	detail_row.add_theme_constant_override("separation", 12)
 	detail_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail_scroll.add_child(detail_row)
+	detail_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_child(detail_row)
+	detail_row.add_child(detail_scroll)
 	var words := VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	detail_row.add_child(words)
+	detail_scroll.add_child(words)
 	_detail_name = Label.new()
 	_detail_name.theme_type_variation = &"TitleLabel"
 	_detail_name.add_theme_font_size_override("font_size", 22)
@@ -187,7 +190,8 @@ func _ready() -> void:
 	_req_row.add_theme_constant_override("separation", 12)
 	words.add_child(_req_row)
 	_chart = StarChart.new()
-	_chart.custom_minimum_size = Vector2(170, 120)
+	_chart.custom_minimum_size = Vector2(190, 150)
+	_chart.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_chart.visible = false
 	detail_row.add_child(_chart)
 	_info = Label.new()
