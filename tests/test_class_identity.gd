@@ -28,6 +28,7 @@ func _init() -> void:
 		test_a_healing_zone_pulses_and_strikes_nobody,
 		test_only_their_stat_carries_the_uniques,
 		test_hybrid_pools_lean_both_ways,
+		test_the_ai_casts_orbit_and_seek_skills_from_their_ring,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -455,3 +456,41 @@ func test_hybrid_pools_lean_both_ways() -> void:
 			_check(counts[side] * 100 >= total * 30, "%s: %d of %d Skills need only %s" % [arch, counts[side], total,
 				parents[arch][0 if side == "a" else 1]])
 		_check(counts["both"] > 0 and counts["both"] * 100 <= total * 35, "%s: %d balanced Skills of %d" % [arch, counts["both"], total])
+
+
+## The enemy AI casts an orbiting or seeking Skill when the opponent is near its ring or seek range, not
+## from speed x lifetime away (a straight shot's reach); a data override wins.
+func test_the_ai_casts_orbit_and_seek_skills_from_their_ring() -> void:
+	var seek := ProjectileData.new()
+	seek.motion = ProjectileData.Motion.SEEK
+	seek.speed = 360
+	seek.lifetime = 480
+	seek.radius = 14
+	seek.orbit_radius = 60
+	seek.seek_range = 420
+	var orbit := ProjectileData.new()
+	orbit.motion = ProjectileData.Motion.ORBIT
+	orbit.speed = 360
+	orbit.lifetime = 480
+	orbit.radius = 14
+	orbit.orbit_radius = 60
+	var straight := ProjectileData.new()
+	straight.speed = 360
+	straight.lifetime = 480
+	var a := ActionData.new()
+	a.projectile = seek
+	_check(EnemyAi.reach_of(a) == 60 + 420 + 14, "a seeker is cast from its ring plus its seek range")
+	a.projectile = orbit
+	_check(EnemyAi.reach_of(a) == 60 + 14, "an orbiter is cast when the opponent is in its ring")
+	a.projectile = straight
+	_check(EnemyAi.reach_of(a) > 2000, "a straight shot still reaches speed x lifetime")
+	seek.ai_cast_range = 300
+	a.projectile = seek
+	_check(EnemyAi.reach_of(a) == 300, "ai_cast_range overrides it")
+	var worst := 0
+	for path in ["res://data/supers/raven_storm_projectile.tres", "res://data/supers/wisp_choir_projectile.tres",
+			"res://data/supers/spirit_menagerie_projectile.tres"]:
+		var shot: ProjectileData = load(path)
+		a.projectile = shot
+		worst = maxi(worst, EnemyAi.reach_of(a))
+	_check(worst < 1000, "familiar Supers are cast from under 1000 px (%d)" % worst)
