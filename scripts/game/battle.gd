@@ -659,7 +659,7 @@ func _draw_wheel() -> void:
 func _draw_end(screen: Vector2) -> void:
 	var seconds := run.tick / CombatSim.TICKS_PER_SECOND
 	var lines: Array[String] = [
-		{"won": "The gate held", "fell": "The gate fell", "left": "You gave up the siege"}[outcome],
+		{"won": "The gate held", "fell": "The gate fell" if _saved_result.reason == "gate" else "You fell", "left": "You gave up the siege"}[outcome],
 		"Time %02d:%02d   Kills %d   Gate %d / %d" % [seconds / 60, seconds % 60, run.kills, _saved_result.gate_left, _saved_result.gate_max],
 		"Experience +%d%s" % [xp_banked, "   Level up! Visit the Trainer" if levels_gained > 0 else ""],
 	]
