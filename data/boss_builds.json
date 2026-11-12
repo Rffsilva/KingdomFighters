@@ -1,5 +1,5 @@
 {
- "_about": "A boss's build (art review 2026-11-10: every boss was one body in one stance): width and height stretch its body, hunch leans it forward (px), stance names how it stands while it waits (stances below). View only; read by CharacterPainter.",
+ "_about": "A boss's build (art review 2026-11-10: every boss was one body in one stance): width and height stretch its body, hunch leans it forward (px), stance names how it stands while it waits (stances below), fused_head keeps the head in step with the body (a head that is one mass with it), ground_drop is how far (px) its pants art reaches below its feet. View only; read by CharacterPainter.",
  "stances": {
   "_about": "left and right are added to that arm's rest pose (x forward, y out, z up), breath and sway multiply the boss's idle breathing and weight shift, hold is how it carries its weapon while it waits (the keys of SpriteRig.rest_holds: pose, aim, free_off, sway); a shield, book or chain keeps its own hold.",
   "brute": {
@@ -190,6 +190,34 @@
      0.3,
      -0.75
     ],
+    "sway": 0.05
+   }
+  },
+  "squat": {
+   "left": [
+    -0.25,
+    -0.1,
+    0.0
+   ],
+   "right": [
+    0.1,
+    0.5,
+    0.0
+   ],
+   "breath": 0.6,
+   "sway": 0.2,
+   "hold": {
+    "pose": [
+     0.1,
+     1.0,
+     -0.5
+    ],
+    "aim": [
+     -0.35,
+     0.55,
+     -0.8
+    ],
+    "free_off": true,
     "sway": 0.05
    }
   }
@@ -388,10 +416,12 @@
    "stance": "guard"
   },
   "troll_ulgrim": {
-   "width": 1.35,
-   "height": 0.98,
-   "hunch": 2,
-   "stance": "idol"
+   "width": 1.25,
+   "height": 1.2,
+   "hunch": 0,
+   "stance": "squat",
+   "fused_head": true,
+   "ground_drop": 20
   },
   "demon_forgelord": {
    "width": 1.3,
