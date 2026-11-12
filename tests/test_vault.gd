@@ -36,7 +36,7 @@ func _initialize() -> void:
 	var roster := {"slots": [una.to_dict(), {"name": ""}, "garbage"]}
 	var chest := {"gold": 250, "gems": [0, 2], "jewels": [1, 2, 3],
 			"pieces": [{"path": "res://nothing.tres"}, {"path": "res://scripts/sim/combat_sim.gd"}]}
-	var stale := _ask(s, {"op": "vault_put", "token": ann.token, "rev": 4, "roster": roster, "chest": chest})
+	var stale := _ask(s, {"op": "vault_put", "token": ann.token, "rev": 2, "roster": roster, "chest": chest})
 	_check(stale.error == "stale" and stale.rev == 0 and stale.roster.slots == [null, null, null, null, null], "a device that is behind is told the server's copy")
 	var put := _ask(s, {"op": "vault_put", "token": ann.token, "rev": 0, "roster": roster, "chest": chest})
 	_check(put.ok and put.rev == 1, "a put at the right revision is kept")
@@ -67,6 +67,16 @@ func _initialize() -> void:
 	var login := _ask(again, {"op": "login", "email": "ann@x.com", "password": "longpassword"})
 	var back := _ask(again, {"op": "vault_get", "token": login.token})
 	_check(back.rev == 2 and back.chest.gold == 250, "the vault survives a restart")
+
+	# Settings (the Combat options) ride along, cleaned, and a put without them keeps them.
+	_check(_ask(again, {"op": "vault_get", "token": login.token}).settings == {}, "a new vault holds no settings")
+	var with_settings := _ask(again, {"op": "vault_put", "token": login.token, "rev": 2, "roster": {"slots": []},
+			"settings": {"auto_flags": 7, "asked": true, "junk": 1}})
+	_check(with_settings.ok and _ask(again, {"op": "vault_get", "token": login.token}).settings == {"auto_flags": 7, "asked": true}, "settings are kept, unknown keys dropped")
+	_check(_ask(again, {"op": "vault_put", "token": login.token, "rev": 3, "roster": {"slots": []}}).ok and _ask(again, {"op": "vault_get", "token": login.token}).settings.auto_flags == 7, "a put without settings keeps them")
+	_check(_ask(again, {"op": "vault_get", "token": bob.token}).settings == {}, "and they are the account's own")
+
+
 
 	_test_allowance(rules)
 	_test_trusted(rules)

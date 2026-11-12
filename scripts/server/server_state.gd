@@ -548,7 +548,8 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "token": token}
 		"vault_get":
 			var held := _vault(id)
-			return {"ok": true, "rev": held.rev, "roster": held.roster, "chest": held.chest}
+			return {"ok": true, "rev": held.rev, "roster": held.roster, "chest": held.chest,
+					"settings": held.get("settings", {})}
 		"vault_put":
 			var current := _vault(id)
 			var roster_in: Variant = op.get("roster", current.roster)
@@ -556,11 +557,13 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			if not roster_in is Dictionary or not chest_in is Dictionary:
 				return fail("invalid_vault")
 			if int(op.get("rev", -1)) != int(current.rev):
-				return {"ok": false, "error": "stale", "rev": current.rev, "roster": current.roster, "chest": current.chest}
+				return {"ok": false, "error": "stale", "rev": current.rev, "roster": current.roster, "chest": current.chest,
+						"settings": current.get("settings", {})}
 			if not AccountVault.fits(roster_in, chest_in):
 				return fail("too_big")
 			# The copy before this one stays too, for a client that wiped it.
-			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest})
+			store.write("vault_%d_before" % id, {"rev": current.rev, "roster": current.roster, "chest": current.chest,
+					"settings": current.get("settings", {})})
 			if rules.vault_check:
 				var allow := AccountVault.refilled(current.get("allow", {}), rules, kingdoms.clock.call())
 				current.roster = AccountVault.limit_roster(current.roster, AccountVault.clean_roster(roster_in), allow)
@@ -570,6 +573,8 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 				# The device is trusted: what it saved is kept, only cleaned.
 				current.roster = AccountVault.clean_roster(roster_in)
 				current.chest = AccountVault.clean_chest(chest_in)
+			if op.has("settings"):
+				current["settings"] = AccountVault.clean_settings(op.settings)
 			AccountVault.tuck_spares(current)
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)
