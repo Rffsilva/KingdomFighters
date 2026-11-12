@@ -108,7 +108,6 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** on request · **Size:** M · **Waiting for:** Ricardo's numbers (they change how weapons are picked)
 
 ## Class identity and the Skill chart (decided 2026-10-31, design: [design/class-identity.md](design/class-identity.md))
-- [ ] **Familiar and orbit tuning for the AI** (added 2026-10-31): the enemy AI and Race Fighters cast the new Skills with the old distance logic; seek and orbit Skills could be cast from further away. **Status:** on request · **Size:** S · **Waiting for:** play feedback
 - [ ] **Balance pass after the pool redo** (added 2026-10-31). **Status:** on request · **Size:** M · **Waiting for:** Ricardo asking
 
 ## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
