@@ -1,7 +1,7 @@
 extends RefCounted
 ## The arcane group of Skill stages (stage every Skill, 2026-11-12): the stages of the Wizard and Scholar Skills.
 ## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md.
-## The plan (every Super, the picture its name promises, its look): stages/PLAN_arcane.md. Shared parts:
+## The plan (every Super, the picture its name promises, its look): docs/content/skill-stages.md. Shared parts:
 ## stages/arcane_parts.gd (ArcaneStage).
 
 ## Look name -> stage file.

@@ -1,7 +1,7 @@
 extends RefCounted
 ## The hunt group of Skill stages (stage every Skill, 2026-11-12): the stages of the Ranger and Assassin Skills.
 ## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md.
-## Every stage here extends HuntStage (hunt_parts.gd), which reads VARIANTS. The plan: PLAN_hunt.md.
+## Every stage here extends HuntStage (hunt_parts.gd), which reads VARIANTS. The plan: docs/content/skill-stages.md.
 
 ## Look name -> stage file, e.g. &"spires": preload("res://scripts/game/stages/spires_stage.gd").
 const STAGES := {

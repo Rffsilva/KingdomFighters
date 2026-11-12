@@ -15,7 +15,7 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
 
 ## The lead flips this to false once every Super has a stage: then a Super without one fails the test.
-const ALLOW_UNSTAGED := true
+const ALLOW_UNSTAGED := false
 
 const FIVE := {&"time_warp": SuperStages.HOURGLASS, &"starfall": SuperStages.CONSTELLATION,
 	&"eye_of_the_storm": SuperStages.TEMPEST, &"hunts_end": SuperStages.QUARRY,

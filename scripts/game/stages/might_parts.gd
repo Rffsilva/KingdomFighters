@@ -1,5 +1,5 @@
 extends SkillStage
-## The might group's shared stage parts (stage every Skill, 2026-11-12; plan in stages/PLAN_might.md): every
+## The might group's shared stage parts (stage every Skill, 2026-11-12; plan in docs/content/skill-stages.md): every
 ## might stage extends this file instead of SkillStage. It reads a Super's variant (VARIANTS in
 ## group_might.gd, keyed by the first Skill of its chain), tracks the run's thrown projectile, and draws the
 ## group's motifs: rocks, spires, slabs, cracks, dust, fists, blades, axe heads, horns, laurels, chevrons and

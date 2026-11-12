@@ -2,7 +2,7 @@ extends RefCounted
 ## The wild group of Skill stages (stage every Skill, 2026-11-12): the stages of the Druid and Monk Skills, the
 ## Neutral body Skills and the trophy Skills (race, boss and deed) and transformations without an archetype.
 ## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md
-## and PLAN_wild.md (each Skill's picture). The wild stages share wild_parts.gd.
+## and docs/content/skill-stages.md (each Skill's picture). The wild stages share wild_parts.gd.
 
 ## Look name -> stage file, e.g. &"spires": preload("res://scripts/game/stages/spires_stage.gd").
 const STAGES := {

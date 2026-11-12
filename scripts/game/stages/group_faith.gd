@@ -1,7 +1,7 @@
 extends RefCounted
 ## The faith group of Skill stages (stage every Skill, 2026-11-12): the stages of the Cleric and Crusader Skills.
 ## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md
-## and the group's plan, stages/PLAN_faith.md. Every faith stage extends stages/faith_parts.gd.
+## and the group's plan, docs/content/skill-stages.md. Every faith stage extends stages/faith_parts.gd.
 
 ## Look name -> stage file.
 const STAGES := {

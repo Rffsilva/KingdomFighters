@@ -1,6 +1,6 @@
 class_name ArcaneStage
 extends SkillStage
-## The arcane group's shared stage parts (stage every Skill, 2026-11-12; plan in stages/PLAN_arcane.md): every
+## The arcane group's shared stage parts (stage every Skill, 2026-11-12; plan in docs/content/skill-stages.md): every
 ## Wizard and Scholar stage extends this. It adds to the run who cast it (`caster`), its variant (`variant`,
 ## from VARIANTS in group_arcane.gd) and where a zone Skill will sit (`zone`, a sim position), and draws the
 ## group's motifs: beast emblems, books, runes, clock dials, floor polygons. View only, like every stage.

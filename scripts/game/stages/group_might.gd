@@ -1,7 +1,7 @@
 extends RefCounted
 ## The might group of Skill stages (stage every Skill, 2026-11-12): the stages of the Barbarian and Gladiator Skills.
 ## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md
-## and the plan, stages/PLAN_might.md. Every might stage extends might_parts.gd.
+## and the plan, docs/content/skill-stages.md. Every might stage extends might_parts.gd.
 
 ## Look name -> stage file, e.g. &"spires": preload("res://scripts/game/stages/spires_stage.gd").
 const STAGES := {
