@@ -9,7 +9,7 @@ The game today, in short:
 - **Kit**: Combo (X), Unique (Y), 2 Specials (LB / RB, Mana), 1 Super (RT, 1 to 3 bars), Dodge (B), Defend and parry (LT), Interact (A); main hand and off hand; a poise bar. No Ultimates, no gems or sockets (gear rolls attributes by rarity), no wave Arena, no Gemsmith.
 - **Characters**: 10 archetypes, level 1 to 30, 7 stats, levels give stats only, fixed starting kits, Skills earned by Skill quests (Skill book), weapon moves at the Weapon Master, gear in 4 tiers with upgrade levels +1 to +12 at the Celestial Blacksmith.
 - **Modes**: the Kingdom courtyard (NPC stops, quests, guidance), six dungeons of 3 floors to level 30, the Deep (10 Depths), six Open World lands with field bosses and a god each, Survivor mode, Battles (sieges with the Kingdom's army), Duel Pit, Versus, Training Room, Tutorial; Online Kingdoms on the hosted server with co-op on rollback netcode.
-- **Kingdom**: Renown, Kingdom level, treasury, bank. All progression besides a character's is the Kingdom's.
+- **Kingdom**: Renown, Kingdom level, treasury, bank, the castle (throne room, goods, buildings, sworn fighters). All progression besides a character's is the Kingdom's.
 - **Standing rules**: a player can go from level 1 to 30 with zero configuration, every new system is opt-in depth; a boss is never stunned or moved and has a signature mechanic and a model of its own; Legendaries and uniques drop only from bosses; pictures over text in menus; everything view-side (art, sound, light, impact) never touches the sim.
 - Only write code for what the user has asked for.
 
@@ -42,6 +42,7 @@ The full design lives in `docs/`. Read the relevant file before working on a sys
 | [docs/design/parry-and-dual-wield.md](docs/design/parry-and-dual-wield.md) | **Parry rewards and dual wield** (built 2026-10-30): Perfect parry, Stamina, stun, riposte, Mana and SG, deflect, streak and aura, cancel immunity; one-handed weapons in the off hand |
 | [docs/design/the-deep.md](docs/design/the-deep.md) | **The Deep** (built 2026-11-11, numbers Proposed): ten Depths of boss floors at level 30 + Depth, the sand clock, pay, Online |
 | [docs/design/battles.md](docs/design/battles.md) | **Battles, step 1** (built 2026-11-12, numbers Proposed): the Marshal, the Kingdom's army, sieges on three lanes, orders, spoils and losses; solo |
+| [docs/design/castle.md](docs/design/castle.md) | **The castle, step 1** (built 2026-11-12, numbers Proposed): the throne room and its three stations, Food / Timber / Stone, eight buildings, sworn fighters; what is not built |
 | [docs/design/kingdom.md](docs/design/kingdom.md) | **Kingdom foundation** (built 2026-11-11, numbers Proposed): Renown, the Kingdom's level and jewel rewards, the treasury and its ledger, the Treasury page; device and Online server |
 | [docs/design/guidance.md](docs/design/guidance.md) | **Guidance** (built 2026-11-02, numbers Proposed): guide arrow, one line tips, button legend, plain sentence on cards, "?" help, the run's lesson, the Hints switch |
 | [docs/design/controls.md](docs/design/controls.md) | Button layout, two-button input rule |
@@ -80,7 +81,7 @@ The skills in `.claude/skills/` are listed with their descriptions in every sess
 - **`skill-scout` at the start and close of every thread** (Ricardo, 2026-11-07): at the start pick at most 3 related skills and follow them; at the close create or fix skills the work made stale.
 - **New content** uses its `create-*` skill plus **`add-anything`** (the checklist: icon, sound, look, text, Glossary, Online and saves, tests, docs). They share [docs/content/workflow.md](docs/content/workflow.md): propose numbers first when they design new frame data, then build, open a PR and merge it.
 - **Art** starts from `art-bible`, **sound** from `sound-bible`, **menus** from `create-ui` and `controller-menus`, **hits** from `impact-pass`. Reviews (`art-review`, `sound-review`, `gameplay-review`) report ranked findings and wait for the green light.
-- **Token budget** (Ricardo, 2026-11-12, [docs/content/token-budget.md](docs/content/token-budget.md)): small jobs start on Sonnet with no children, Fable only leads large jobs (`fable-orchestrator`: at most 4 children, Haiku for chores, Sonnet for code, Opus for looks not decided yet); read big docs by grep and section, never whole; one contact sheet per task; targeted tests; output to a log, read the tail.
+- **Token budget** (Ricardo, 2026-11-12, [docs/content/token-budget.md](docs/content/token-budget.md)): small jobs start on Sonnet with no children, Fable only leads large jobs (`fable-orchestrator`: at most 4 children, Haiku for chores, Sonnet for everything else, no Opus children since 2026-11-12); read big docs by grep and section, never whole; one contact sheet per task; targeted tests; output to a log, read the tail.
 - **The skills list page** (https://claude.ai/artifact/NYpJB31iYHtriiyNtQkWVU): a thread that edits a skill runs `python3 tools/gen_skills_page.py` and commits `docs/content/skills-list.html`; the artifact is republished at a release (`deploy-new-development`), not by each thread.
 
 ## Core Rules (always apply)

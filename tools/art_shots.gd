@@ -547,6 +547,11 @@ func _arena() -> void:
 	_vp.add_child(view)
 	var press: String = args.get("press", "")
 	var ticks := int(args.get("ticks", "0"))
+	# act=<weapon move id>: that move (a move set's ender or Unique) entered directly, drawn by the arena view
+	# with its effects (ticks=<n> steps into it; ticks = startup is the first active frame).
+	if args.has("act"):
+		sim.step([SimInput.new()] as Array[SimInput])
+		sim._enter_action(sim.fighters[0], _weapon_action(args.act))
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and press != "":

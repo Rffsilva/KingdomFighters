@@ -22,6 +22,7 @@ const MUSIC_DIR := "res://audio/music/"
 const TRACKS := {
 	&"title": "Title: the main menu, Kingdom and Versus select",
 	&"courtyard": "Courtyard: the castle, solo and online",
+	&"hall": "Hall: the throne room, slower and barer than the courtyard's tune",
 	&"battle": "Battle: Versus, Online Versus and the Duel Pit",
 	&"training": "Training: the Training Room and the Tutorial",
 	&"arena": "Survive: the Survive field",
