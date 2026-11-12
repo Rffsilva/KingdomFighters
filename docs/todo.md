@@ -116,7 +116,6 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Training pen extras** (added 2026-10-27): frame by frame stepping, the dummy's weapon and drops, boss dummies and a pen in the Online courtyard (it has its own dummy per screen); the Training Room has these. **Status:** on request
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
-- [ ] **Merge two chests piece by piece**: the conflict page picks a whole chest (device or account); combining the pieces, gems and gold of both is not built. (added 2026-10-25, accounts thread; design: [design/server.md](design/server.md))
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] **Going live**: the server is deployed and the game uses it by default (2026-10-25); left for Ricardo: open the bootstrap access link in the Fly logs to make the owner account (and save the recovery key), then make access links for friends; optionally a Brevo account for the mailed reset code (`fly secrets set BREVO_API_KEY=... MAIL_FROM=...`). (added 2026-10-25)
   **Status:** blocked · **Size:** S · **Waiting for:** the user's Fly setup (and Brevo, for mail)
