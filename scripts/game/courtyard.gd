@@ -1114,6 +1114,7 @@ func _pay_goods_cart() -> void:
 	var cart := KingdomDues.cart_of(_loot_queue)
 	if cart.is_empty():
 		return
+	SoundPlayer.sfx(&"castle_goods")
 	var code := _bank_kingdom()
 	if code == "":
 		var account := AccountStore.load_saved(account_path)
@@ -1248,6 +1249,11 @@ func check_quests() -> void:
 		var book_tip := Tips.take(&"skill_book")
 		if book_tip != "":
 			_say(book_tip)
+			message_ticks = MESSAGE_TICKS * 2
+	if ThroneRoomLayout.available() and StopReveal.is_open(&"throne", character):
+		var door_tip := Tips.take(&"throne_door")
+		if door_tip != "":
+			_say(door_tip)
 			message_ticks = MESSAGE_TICKS * 2
 	if character.has_pending():
 		var tip := Tips.take(&"level_waiting")
