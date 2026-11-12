@@ -301,6 +301,28 @@ func _save() -> void:
 	store.write("kingdoms", kingdoms.to_dict())
 
 
+## A tutorial note from a signed-in player, kept with the account's name and
+## the time. Plain text only, bounded; an account keeps `feedback_per_account`
+## notes at a time and the inbox `feedback_max` (the oldest go first).
+func send_feedback(account: Dictionary, op: Dictionary) -> Dictionary:
+	var text := str(op.get("text", "")).strip_edges().left(rules.feedback_text_max)
+	if text == "":
+		return fail("empty")
+	var held: Array = store.read("feedback").get("notes", [])
+	var mine := 0
+	for n in held:
+		if int(n.get("account", 0)) == int(account.id):
+			mine += 1
+	if mine >= rules.feedback_per_account:
+		return fail("too_many")
+	held.append({"account": int(account.id), "name": str(account.name), "at": int(kingdoms.clock.call()),
+			"where": str(op.get("where", "")).strip_edges().left(rules.feedback_where_max), "text": text})
+	while held.size() > rules.feedback_max:
+		held.pop_front()
+	store.write("feedback", {"notes": held})
+	return {"ok": true}
+
+
 static func fail(error: String) -> Dictionary:
 	return {"ok": false, "error": error}
 
@@ -593,6 +615,12 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			if _send_confirmation(account):
 				_save()
 			return {"ok": true}
+		"send_feedback":
+			return send_feedback(account, op)
+		"feedback_list":
+			if not account.owner:
+				return fail("forbidden")
+			return {"ok": true, "notes": store.read("feedback").get("notes", [])}
 		"logout":
 			accounts.close_session(str(op.token))
 			_save()

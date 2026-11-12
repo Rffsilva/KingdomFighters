@@ -78,6 +78,21 @@ func _initialize() -> void:
 
 
 
+	# The Tutorial's feedback inbox: any signed-in player writes, only the owner reads.
+	var note := _ask(again, {"op": "send_feedback", "token": bob.token, "text": "  the dodge is too fast  ", "where": "Beginner, lesson 2, step 1"})
+	_check(note.ok, "a signed-in player sends a note")
+	_check(_ask(again, {"op": "send_feedback", "token": "nope", "text": "x"}).error == "bad_token", "a note needs a sign-in")
+	_check(_ask(again, {"op": "send_feedback", "token": bob.token, "text": "   "}).error == "empty", "an empty note is refused")
+	_check(_ask(again, {"op": "feedback_list", "token": bob.token}).error == "forbidden", "only the owner reads the inbox")
+	var inbox := _ask(again, {"op": "feedback_list", "token": login.token})
+	_check(inbox.ok and inbox.notes.size() == 1 and inbox.notes[0].text == "the dodge is too fast" and inbox.notes[0].name == "Bob" and inbox.notes[0].where == "Beginner, lesson 2, step 1", "the owner reads it with the sender")
+	_ask(again, {"op": "send_feedback", "token": bob.token, "text": "x".repeat(2000)})
+	_check(_ask(again, {"op": "feedback_list", "token": login.token}).notes[1].text.length() == rules.feedback_text_max, "a long note is cut")
+	var last := {}
+	for i in rules.feedback_per_account:
+		last = _ask(again, {"op": "send_feedback", "token": bob.token, "text": "n%d" % i})
+	_check(last.get("error", "") == "too_many", "one account keeps only so many notes")
+
 	_test_allowance(rules)
 	_test_trusted(rules)
 
