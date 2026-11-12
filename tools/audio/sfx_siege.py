@@ -27,8 +27,8 @@ import dark as dk
 import sfx_lib as lib
 import synth32 as s32
 
-## The gate's takes: (pitch, crack length, wood, gain), like sfx_lib.TAKES.
-GATE_TAKES = [(1.0, 1.0, 1.0, 1.0), (0.9, 1.3, 0.85, 1.05), (1.1, 0.8, 1.2, 0.95)]
+## The gate's takes: (pitch, crack length, wood, unused), like sfx_lib.TAKES.
+GATE_TAKES = [(1.0, 1.0, 1.0, 1.0), (0.9, 1.3, 0.85, 1.0), (1.1, 0.8, 1.2, 1.0)]
 
 
 def _horn(f, sec, scoop=0.6, fall=-1.0, rasp=0.22, top=1500, drive=2.2, attack=0.09, low=0.8):
@@ -96,7 +96,8 @@ def gate_hit(take=1):
     dust = dk.bp(dk.noise(0.3), 1400, 2800) * dk.env_dec(0.3, 0.07, 0.01) * 0.12
     x = dk.mix(dk.body(170 * p, 90 * p, 0.45, 5.0, tau=0.1), (dk.crunch(0.05 * c, 700, 2600, 0.012 * c) * 0.9, 0, 1),
                (dk.thud(0.22, 520) * 1.0, 0, 1), (dk.sub(70 * p, 45 * p, 0.3) * 0.25, 0, 1), (wood, 0, 1), (bands, 0.008, 1), (dust, 0.03, 1))
-    return dk.level(dk.punch(x), -12.0 + 20 * np.log10(g))
+    # Every take at one loudness (test_impact_takes): the takes differ in pitch, crack and wood, not level.
+    return dk.level(dk.punch(x), -14.0)
 
 
 def gate_weak():

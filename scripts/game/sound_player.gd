@@ -25,6 +25,7 @@ const TRACKS := {
 	&"battle": "Battle: Versus, Online Versus and the Duel Pit",
 	&"training": "Training: the Training Room and the Tutorial",
 	&"arena": "Survive: the Survive field",
+	&"siege": "Siege: defend the castle's gate (the Marshal's battles)",
 	&"boss": "Boss: a dungeon's boss room",
 	&"crypt": "Crypt: a run in the Crypt",
 	&"graveyard": "Graveyard: a run in the Graveyard",
@@ -112,7 +113,7 @@ const DIP_OUT := 0.7
 const AMBIENCE_DIR := "res://audio/ambience/"
 ## The ambience beds (files in audio/ambience/, 24 second loops): one per place.
 const BEDS: Array[StringName] = [&"courtyard", &"crypt", &"graveyard", &"warcamp", &"troll_caverns", &"ember_forge",
-	&"dragons_roost", &"scrapmoor", &"scrapmoor_rain"]
+	&"dragons_roost", &"scrapmoor", &"scrapmoor_rain", &"siege"]
 ## Tracks of the places with no ambience bed: leaving a place for one of them fades the bed out.
 const NO_AMBIENCE_TRACKS: Array[StringName] = [&"title", &"battle", &"training"]
 const MUSIC_BUS := &"Music"

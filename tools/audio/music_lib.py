@@ -27,7 +27,7 @@ by gen_audio.py --theme.
 
   title          D aeolian, 60 bpm. The family's call (never its answer) on low strings, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
-  siege          D aeolian, 100 bpm. Defend the castle: the family's call bent into a march on low strings, cellos, war drums, a march snare (Dread, 2026-11-11).
+  siege          D aeolian, 100 bpm. Defend the castle: the family's call bent into a march on low strings, cellos, war drums and low toms marching (Dread, 2026-11-11).
   battle         E phrygian_dom, 132 bpm. Low string ostinato, taiko, low horn, choir (Dread).
   training       A aeolian, 92 bpm. Pizzicato walk, rim clicks, cellos, low horn (Dread).
   arena          D phrygian, 140 bpm. Survive: tremolo strings, taiko and kicks, horn, choir (Dread).
@@ -843,15 +843,16 @@ MARCH_CALL = ["1:3 3:1 5:4 6:3 5:1 3:4", "4:3 3:1 2:4 3:6 -:2"]
 def siege_track():
     """Defend the castle (Battles, step 1, 2026-11-11, "Dread"): D aeolian, 100
     bpm, 64 bars (2:34). The Kingdom's own voice, the marcato strings and the
-    cellos, never a land's instrument. War drums and a march snare keep a
-    soldier's step; the low strings sing the family's call as a march; the
+    cellos, never a land's instrument. War drums and low toms keep a
+    soldier's step (a snare only in the fills: a
+    march snare made the track bright); the low strings sing the family's call as a march; the
     cellos take it up under a second strain in the relative major's chords;
     a breath of choir, drone and handpan in the middle, before the whole
     host plays the call again. Its fight stem (siege_fight, the fight layer
     in "stomp") comes in while the blows land, so a lull between waves is
     still a march and a wave is a battle.
       in   1-4   war drums far off, a pizzicato pulse on D
-      A    5-12  the call on the marcato, march snare
+      A    5-12  the call on the marcato, the toms marching
       A   13-20  the call again, the cellos under it
       B   21-28  the second strain on the marcato, the call on the cellos below
       C   29-36  the breath: choir, drone, handpan, the cellos alone with the call at half speed
@@ -868,10 +869,10 @@ def siege_track():
     slow = ["1:6 3:2 5:8", "6:6 5:2 3:8", "4:6 3:2 2:8", "3:16"]
     cc = ["Dm", "Bb", "Gm", "Dm", "Dm", "Bb", "Gm", "Dm"]
     far = ["d.......d.......", "d.......d...g.g."]
-    step = ["d...s.gsd...s.gs", "d...s.gsd.d.s.ss"]
-    host = ["d..sd..sd..sT.T.", "d..sd..sd.ddTTTT"]
+    step = ["d...t.t.d...T.t.", "d...t.t.d.d.T.tt"]
+    host = ["d..td..td..tT.T.", "d..td..td.ddTTTT"]
     breath = ["a.......d.......", "a...a...a......."]
-    full = ["K..sd.gsK..sd.gs", "K..sd.gsK..sd.gs", "K..sd.gsK..sd.gs", "K..sd.gsK.ddTTuu"]
+    full = ["K..td.ttK..td.tt", "K..td.ttK..td.tt", "K..td.ttK..td.tt", "K..td.gsK.ddTTuu"]
     sections = {
         "in": dict(chords=["Dm"] * 4, drums=far, parts={"pizz": pulse(["Dm"] * 4, [0, 8], 2, 2, 0.6)}),
         "A": dict(chords=ac, drums=step, parts={"horn": dmel(call, T, M, 0.9), "pizz": pulse(ac, [0, 6, 8, 14], 2, 2, 0.6)}),
