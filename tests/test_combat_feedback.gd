@@ -49,7 +49,8 @@ func _init() -> void:
 	_check(view._sparks.is_empty(), "the sparks die out")
 	var big := int(sim.fighters[1].max_health() * 0.5)
 	var hp_before := sim.fighters[1].health_milli
-	view.on_step([_hit(big, 0)] as Array[Dictionary])
+	# A heavy blow the followed fighter takes shakes by its Health share (its own blows shake by rung, 2026-11-11).
+	view.on_step([_taken(big)] as Array[Dictionary])
 	sim.tick = 1
 	_check(view._shake_offset() != Vector2.ZERO, "a heavy blow on the followed fighter shakes the screen")
 	_check(sim.fighters[1].health_milli == hp_before, "and the view never changes the sim")
@@ -95,7 +96,7 @@ func _init() -> void:
 	var cfg := "user://test_view.cfg"
 	ViewSettings.set_screen_shake(false, cfg)
 	view.clear_popups()
-	view.on_step([_hit(big, 0)] as Array[Dictionary])
+	view.on_step([_taken(big)] as Array[Dictionary])
 	sim.tick = 1
 	_check(view._shake_offset() == Vector2.ZERO, "with the shake off, a heavy blow doesn't shake")
 	ViewSettings.screen_shake = false
@@ -252,6 +253,12 @@ func _view(sim: CombatSim):
 func _hit(damage: int, barrier: int) -> Dictionary:
 	return {"type": "hit", "attacker": 0, "target": 1, "action": &"fists_light", "poise": 0,
 		"gauge": false, "damage": damage, "lightning": false, "barrier": barrier}
+
+
+## A hit the followed fighter (0) takes.
+func _taken(damage: int) -> Dictionary:
+	return {"type": "hit", "attacker": 1, "target": 0, "action": &"fists_light", "poise": 0,
+		"gauge": false, "damage": damage, "lightning": false, "barrier": 0}
 
 
 func _sounds(sim: CombatSim, event: Dictionary) -> Array:

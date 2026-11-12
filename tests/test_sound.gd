@@ -116,7 +116,7 @@ func test_combat_levels() -> void:
 			hit += _rms_db(n)
 			hits += 1
 	swing = swing / swings + 20.0 * log(SoundDirector.SWING_VOLUME) / log(10.0)
-	hit = hit / hits + 20.0 * log(SoundDirector.HIT_VOLUME) / log(10.0)
+	hit = hit / hits + 20.0 * log(SoundDirector.HIT_MIX[0]) / log(10.0)
 	_check(swing < hit, "a swing (%.1f dB) is quieter than a hit (%.1f dB)" % [swing, hit])
 	var feedback := {&"barrier_hit": SoundDirector.BARRIER_VOLUME, &"armor_clang": SoundDirector.ARMOR_VOLUME,
 		&"thorns_hit": SoundDirector.THORNS_VOLUME, &"stagger": SoundDirector.STAGGER_VOLUME,
@@ -227,8 +227,8 @@ func test_categories_pick_fitting_sounds() -> void:
 	_check(MAP.hit_sound(&"fireball", ActionData.Poise.LIGHT) == &"hit_fire_l", "fire hit")
 	_check(MAP.hit_sound(&"hunting_bow_heavy", ActionData.Poise.HEAVY) == &"hit_pierce_h", "pierce hit")
 	_check(MAP.hit_sound(&"fireball", ActionData.Poise.ULTIMATE) == &"hit_fire_h", "an Ultimate hits heavy")
-	_check(MAP.hit_extra(true, ActionData.Poise.SUPER) == &"hit_super", "a Super's hit has a layer")
-	_check(MAP.hit_extra(false, ActionData.Poise.HEAVY) == &"", "a heavy attack's hit has none")
+	_check(MAP.hit_sound_for_rung(&"fireball", ActionData.Poise.LIGHT, 3) == &"hit_fire_h", "a Special hits heavy")
+	_check(MAP.hit_sound_for_rung(&"fireball", ActionData.Poise.LIGHT, 1) == &"hit_fire_l", "a Combo hit keeps its weight")
 	# Supers and Ultimates flash as they start; Specials and attacks don't.
 	var ultimate := load("res://data/supers/rage_grab.tres") as ActionData
 	if ultimate:

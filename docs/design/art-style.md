@@ -155,6 +155,9 @@ How the 4 defenses ([defenses.md](soft-classes/defenses.md)) show on the HUD and
 - **Hitstop and shake** already sell hits; add ink splash bursts (Proposed) colored by element.
 - **Idle breathing** and blinking eyes (Proposed) to make the fighters feel alive.
 
+## The impact ladder (2026-11-11, impact pass, Proposed)
+Ricardo: attacks are "not as impactful as I want". Every blow has a rung from 1 (Combo hit) to 5 (big Super) and picture and motion climb it together (spec: project files `specs/impact-pass.md`; skill [impact-pass](../../.claude/skills/impact-pass/SKILL.md)). **Look**: burst size, chip count, ring reach, flash, life and ground scar grow by rung (rung 5 about 3x rung 1, a one-frame white core and a scar that lingers 5 s); a bright weapon trail follows the tip through AF in the element's color, wider and longer-lived by rung (books and bows excluded); the Super beat dims the caster's own screen to about 55% with a ring pulled inward, then a white frame, a 4 to 6% camera punch and the heavy shake. Numbers in `ImpactWeight`, drawing in `ImpactFx`. **Motion**: a bigger coil, dip, lean and step per rung, the strike pose held through the hit freeze, a follow-through, a free off arm thrown out on rungs 3 to 5, a Super that gathers (crouch, arms in) before it releases, and the victim's knock, lean, squash and fold scaled by rung (`SpriteRig` `rung_*`, `gather_*`, `victim_*`). View only; Reduced effects keeps the sizes and drops flashes, shake, dim and punch.
+
 ## Races
 
 A race is drawn on the human body with its own colors and head (`RaceLook`, `art/style/races.tres`): the goblins are green with brown leather, yellow eyes, tusks and long pointed ears. See [races.md](races.md#the-goblin-look).

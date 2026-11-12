@@ -78,3 +78,5 @@ Only the touchpoints beyond "Always". Each kind's `create-*` skill, where there 
 
 ## Keeping this checklist true
 If you add a system that other new things must hook into, or a test that fails for missing content, add a line here and to the matching kind, in the same PR.
+
+- Attack, Skill, Super, boss move or hit effect: its rung and the impact ladder's levers, see [impact-pass](../impact-pass/SKILL.md).

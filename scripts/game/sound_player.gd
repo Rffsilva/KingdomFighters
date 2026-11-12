@@ -172,6 +172,8 @@ const TUNE_TRIM_DB := 0.0
 const COIN_STREAK_MAX := 12
 ## The same sound isn't started twice within this many milliseconds.
 const REPEAT_MSEC := 30
+## At most this many delayed sounds wait at once (a crowd's layers).
+const DELAYED_QUEUE := 48
 ## A button doesn't blip for a focus in the frames right after it appeared
 ## (a menu opening on its first button).
 const NEW_NODE_FRAMES := 4
@@ -226,6 +228,8 @@ var _tail_players: Array[AudioStreamPlayer] = []
 ## Echoes waiting: each {at (msec), stream, volume, pitch}.
 var _echoes: Array[Dictionary] = []
 var _last_echo := {}
+## Sounds waiting for their delay (each {at (msec), sound, volume, pitch, from_ms}).
+var _delayed: Array[Dictionary] = []
 var _last_tail := -1000
 var _last_tail_volume := 0.0
 var _tails := {}
@@ -277,10 +281,12 @@ static func instance() -> SoundPlayer:
 	return tree.root.get_node_or_null("GameSound") as SoundPlayer if tree else null
 
 
-static func sfx(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
+## `delay_ms` starts it that much later (shorter than a tick: the layers of a blow are staggered), `from_ms`
+## starts it that far into the sound (a Super's inhale that must end where the blow begins).
+static func sfx(sound: StringName, volume := 1.0, pitch := 1.0, delay_ms := 0, from_ms := 0) -> void:
 	var p := instance()
 	if p:
-		p.play(sound, volume, pitch)
+		p.play(sound, volume, pitch, delay_ms, from_ms)
 
 
 ## The coin sound of picking gold up. In a run of coins taken one after the
@@ -328,6 +334,7 @@ static func next_fight_mix(mix: float, on: bool, delta: float) -> float:
 
 func _process(delta: float) -> void:
 	var now := Time.get_ticks_msec()
+	_play_delayed(now)
 	_play_echoes(now)
 	if _fall_until > 0 and now >= _fall_until:
 		_end_fall()
@@ -405,7 +412,12 @@ static func pick_take(count: int, last: int, roll: int) -> int:
 	return take if take < last else take + 1
 
 
-func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
+func play(sound: StringName, volume := 1.0, pitch := 1.0, delay_ms := 0, from_ms := 0) -> void:
+	if delay_ms > 0:
+		if _delayed.size() < DELAYED_QUEUE:
+			_delayed.append({"at": Time.get_ticks_msec() + delay_ms, "sound": sound, "volume": volume, "pitch": pitch,
+				"from_ms": from_ms})
+		return
 	# The Perfect parry's ring is played in the key of the music playing.
 	var cue := tuned(sound, pitch, current_music)
 	sound = cue.sound
@@ -426,7 +438,7 @@ func play(sound: StringName, volume := 1.0, pitch := 1.0) -> void:
 	p.stream = bank.stream(SoundBank.take_name(sound, take))
 	p.volume_db = linear_to_db(volume)
 	p.pitch_scale = pitch
-	p.play()
+	p.play(from_ms / 1000.0)
 	_excite(sound, p.stream, volume, pitch, now)
 
 
@@ -470,6 +482,20 @@ func _excite(sound: StringName, stream: AudioStream, volume: float, pitch: float
 			_last_tail = now
 			_last_tail_volume = plan.tail_volume
 			_start(_tail_players, tail, plan.tail_volume * trim, 1.0)
+
+
+func _play_delayed(now: int) -> void:
+	if _delayed.is_empty():
+		return
+	var due := due_echoes(_delayed, now)
+	var ready: Array[Dictionary] = []
+	for i in due:
+		ready.append(_delayed[i])
+	due.reverse()
+	for i in due:
+		_delayed.remove_at(i)
+	for d in ready:
+		play(d.sound, d.volume, d.pitch, 0, d.from_ms)
 
 
 func _play_echoes(now: int) -> void:

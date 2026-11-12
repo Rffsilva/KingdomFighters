@@ -55,3 +55,5 @@ Then wait for the user's OK as the category skill says (new frame data always wa
 
 ## Charting existing Skills
 To chart or review Skills that are already built (no new content): run `python3 tools/skill_chart.py` (add `--json <file>` for every raw value), and report per archetype and category the budgets and which axes are over- or under-covered. Changing a Skill's numbers to rebalance it is a design change: propose it first.
+
+- A Skill's weight on screen, in motion and in the ears comes from its rung, never from a number of its own: see [impact-pass](../impact-pass/SKILL.md).

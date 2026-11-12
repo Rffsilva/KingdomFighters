@@ -14,6 +14,8 @@ extends SceneTree
 ##     moves also takes hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
 ##     needs a connecting hit), and defense, dodge (block or parry, dash); act:<action id> enters any
 ##     weapon move directly (a Weapon Master move set's ender or Unique; pair it with weapon=<family weapon>).
+##     opponent=dummy|brigand puts a target gap=<units> (60) each side of the middle (the hit freeze plays); who=1 draws that target
+##     instead (how it takes the blow, sized by the hit's rung).
 ##   poses: the non-attack poses (a column each: idle, walk, parry, dodge, block hit, hit, KO) of
 ##     each weapon (a row each): weapons=<id>,<id>,... (default: one per preset), or only=<preset>,...;
 ##     facing=0..7, set=2 for the second weapon set.
@@ -178,7 +180,7 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 	for t in WARMUP:
 		var idle: Array[SimInput] = [SimInput.new()]
 		sim.step(idle)
-		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
+		_simulate_all(sim, feet)
 	if button.begins_with("hit"):
 		# hit1, hit2, hit3: the Combo's hits (a chain needs a hit to connect, so enter them directly).
 		var w := sim.weapon_of(sim.fighters[0])
@@ -195,7 +197,17 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 			input.set(_button_field(button), true)
 		var inputs: Array[SimInput] = [input]
 		sim.step(inputs)
-		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
+		_simulate_all(sim, feet)
+
+
+## Eases every fighter's pose one tick (the one drawn is `who`), telling the painter the rung of each
+## hit as the arena view does (CharacterPainter.note_hit).
+func _simulate_all(sim: CombatSim, feet: Vector2) -> void:
+	for e in sim.events:
+		if e.get("type", "") == "hit" and e.has("target") and _painter.has_method("note_hit"):
+			_painter.note_hit(sim.fighters[e.target], ImpactWeight.rung_of_event(sim, e))
+	for f in sim.fighters:
+		_painter.simulate(f, feet, Y_SCALE, 0, sim.tick)
 
 
 
@@ -322,7 +334,7 @@ func _moves() -> void:
 		frames = args.ticks.split(",").size()
 	var facing := int(args.get("facing", "1"))
 	for row in moves.size():
-		var probe := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
+		var probe := _new_sim(_player(preset), facing, int(args.get("gap", "60")), args.get("opponent", ""))
 		_press(probe, moves[row], 0)
 		var a := probe.fighters[0].action
 		var length := (a.startup + a.active + a.recovery) if a else 20
@@ -330,7 +342,7 @@ func _moves() -> void:
 			var at := int(round(float(col) * (length - 1) / maxf(frames - 1, 1)))
 			if args.has("ticks"):
 				at = int(args.ticks.split(",")[col])
-			var sim := _new_sim(_player(preset), facing, 60, args.get("opponent", ""))
+			var sim := _new_sim(_player(preset), facing, int(args.get("gap", "60")), args.get("opponent", ""))
 			_press(sim, moves[row], at)
 			_cells.append({"sim": sim, "col": col, "row": row,
 				"label": "%s %d" % [moves[row], at] if a else moves[row]})
@@ -430,7 +442,7 @@ func _draw_cell(node: Node2D, c: Dictionary, painter: CharacterPainter) -> void:
 		node.draw_rect(Rect2(Vector2.ZERO, _cell_size), STYLE.stone_light)
 	var sim: CombatSim = c.sim
 	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin)
-	var f: FighterState = sim.fighters[0]
+	var f: FighterState = sim.fighters[mini(int(args.get("who", "0")), sim.fighters.size() - 1)]
 	node.draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	node.draw_circle(Vector2.ZERO, f.stats.body_radius * RIG.shadow_scale, Color(STYLE.ink, 0.5))
 	node.draw_set_transform(Vector2.ZERO)
