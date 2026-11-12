@@ -24,7 +24,7 @@ script = ExtResource("2_stop")
 id = &"trainer"
 spot = &"trainer"
 title = "The Trainer"
-intro = "Fights give XP. When you have enough, you gain a level here, one at a time up to level 30. Each level gives 6 stat points to spend: levels give stats, and new Skills come from Skill quests. The Trainer can also take your points back and let you spend them again, for free. Press {use} to speak to him."
+intro = "Fights give XP. When you have enough, you gain a level here, one at a time up to level 30. Each level gives 6 stat points to spend: levels give stats, and new Skills come from Skill quests. He also takes your points back for free, and sets which attacks the game fires for you (Combat options). Press {use} to speak to him."
 instruction = "Walk to the Trainer's rack, in the training yard beside the pen's gate (east of the well)."
 
 [sub_resource type="Resource" id="stop_3"]

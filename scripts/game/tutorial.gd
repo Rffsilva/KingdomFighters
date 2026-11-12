@@ -140,6 +140,9 @@ func start_lesson(index: int) -> void:
 	lesson_index = clampi(index, 0, COURSE.lessons.size() - 1)
 	if level_only >= 0:
 		lesson_index = clampi(lesson_index, COURSE.first_of(level_only), COURSE.last_of(level_only))
+	# The final test is a real fight: its level-end card ends on RunCoach's lesson.
+	view.coach.reset()
+	view.coach.enabled = lesson().steps.back().goal == LessonStep.Goal.KO
 	start_step(0)
 
 
@@ -210,10 +213,9 @@ func _physics_process(_delta: float) -> void:
 			if state.reset.pressed and has_demo():
 				play_demo()
 				return
-			# The lessons are played by hand whatever the Combat options say.
-			var lesson_input := bindings.sim_input(state)
-			lesson_input.auto_flags = 0
-			var done := runner.step(lesson_input)
+			# The runner plays by hand whatever the Combat options say, apart from
+			# a step that teaches them (`LessonStep.auto_flags`).
+			var done := runner.step(bindings.sim_input(state))
 			view.on_step(runner.sim.events)
 			_step_ticks += 1
 			if done:
@@ -588,6 +590,9 @@ func _fill_level_end(l: LessonData) -> void:
 	_card_icons.visible = false
 	_card_text.text = "%s\n[color=#%s]%s[/color]" % [TutorialCourse.LEVEL_BLURBS[l.level],
 			STYLE.grace_pale.to_html(false), TutorialCourse.LEVEL_NEXT[l.level]]
+	var coach_line := view.coach.lesson() if ViewSettings.hints_enabled() else ""
+	if coach_line != "" and l.steps.back().goal == LessonStep.Goal.KO:
+		_card_text.text += "\n\nLesson: " + coach_line
 	_card_show_me.visible = true
 	_card_show_me.text = "Replay level  (%s)" % button_text("reset") if device != Device.TOUCH else "Replay level"
 	var go := "Back to the courtyard" if level_only >= 0 else ("Main menu" if last else "Continue")
