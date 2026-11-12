@@ -1250,6 +1250,11 @@ func check_quests() -> void:
 		if book_tip != "":
 			_say(book_tip)
 			message_ticks = MESSAGE_TICKS * 2
+	if ThroneRoomLayout.available() and StopReveal.is_open(&"throne", character):
+		var door_tip := Tips.take(&"throne_door")
+		if door_tip != "":
+			_say(door_tip)
+			message_ticks = MESSAGE_TICKS * 2
 	if character.has_pending():
 		var tip := Tips.take(&"level_waiting")
 		if tip != "":

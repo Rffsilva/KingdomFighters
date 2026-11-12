@@ -346,6 +346,16 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 
 - [ ] **Exit gate follow-up: a closed game**: (added 2026-11-01, exit gate thread; design: [design/loot-drops.md](design/loot-drops.md#the-exit-gate-and-the-loot-summary-decided-and-built-2026-11-01-proposed)) a Survivor run closed from the OS before leaving loses the summary (the loot is already in the Armory); the gate model, the Online Survivors party's summary and the gate sound and opening animation were built 2026-11-01, not yet seen in the running game (see "Look at the Survivor changes and the exit gate in the running game"). **Status:** ask · **Size:** S · **Waiting for:** Ricardo: is the lost summary worth fixing? Ask: save pending summaries to disk so they show on the next start? Recommended: no, the loot is already kept.
 
+## Castle (spec: project files `specs/castle-step-1.md`, design: [design/castle.md](design/castle.md))
+
+- [x] **The castle, step 1** (built 2026-11-12, numbers Proposed): the throne room, goods, eight buildings, sworn fighters, art, sound, teaching and docs. See [design/castle.md](design/castle.md).
+- [ ] **Castle: Online presence in the throne room** (2026-11-12): members of an Online Kingdom should see each other walk in the hall. Needs a place key on `WorldLink`'s state so courtyard and hall players do not see each other, `ServerCourtyard` to run a hall sim, and the link kept across the scene change from the Online courtyard; more than 150 lines of net code and a `test_server_courtyard` style test. **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Castle: the siege's wall, gate and towers by level** (2026-11-12): draw the wall, gate and watchtower archers by their building levels in `BattlePainter` (the table's pieces in `art/castle/` are the models). **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Castle: the look pick** (2026-11-12): Ricardo picks the light (`window` or `dusk`) and the banner (`long` or `pair`) in `ThroneRoomPainter`. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's look
+- [ ] **Castle: more buildings, trading, attacking castles, roles, build queues** (2026-11-12): a forge, chapel, market and tavern, trading between Kingdoms, attacking other castles, a world map, roles beyond admin and member, build queues. **Status:** blocked · **Size:** L · **Waiting for:** Ricardo's go
+- [ ] **Castle: sworn fighters' gear refresh** (2026-11-12): a sworn fighter keeps the gear it was sworn in with until it is sworn in again; an automatic refresh when its player changes gear. **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Castle: Ricardo's hand-checks** (2026-11-12): walk the room on pad and phone, one build, one siege with a sworn fighter. **Status:** ask · **Size:** S · **Waiting for:** Ricardo's hands
+
 ## Battles (spec: project files `specs/battles-step-1.md`, design: [design/battles.md](design/battles.md), https://claude.ai/artifact/4SLRLJeiXgtgx4kpE8Hbjv)
 
 - [x] **Battles, step 1: defend the castle** (built 2026-11-12, numbers Proposed): rules, sim, scene, order wheel, Marshal, the field's art, sound and music, Glossary part, tip, tour card and docs; open to players (`Marshal.ENABLED_FOR_ALL`). See [design/battles.md](design/battles.md).

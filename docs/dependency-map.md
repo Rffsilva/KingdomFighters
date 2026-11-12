@@ -444,6 +444,15 @@ The Marshal, the Kingdom's army and the siege. Design [design/battles.md](design
 - **The sound**: `tools/audio/sfx_siege.py`, the `siege` track and bed in `music_lib.py`, `sound_audit.py`.
 - **Teaching**: Glossary part `battles` (`GlossaryView.GROUPS`, `PART_ICONS`), `Tips` `siege_orders`, `data/tutorial/kingdom_tour.tres`, `test_guidance`.
 
+## 23. The castle (2026-11-12)
+The throne room, goods, buildings and sworn fighters. Design [design/castle.md](design/castle.md).
+- **A number changes** (`CastleConfig`, `data/kingdom/castle_config.tres`, `tools/gen_castle_config.py`): the Glossary part `castle` and the table's detail read it (never hard-code); `test_castle`, `test_battles`, `test_run_loot`.
+- **Goods, buildings or the roll** (`KingdomState`, `AccountChest.realm`): the server ops `realm_build`, `realm_swear`, `realm_unswear`, `realm_cart` (`ServerState`), the vault and save formats, `test_kingdom_server`, `test_castle`.
+- **The room** (`throne_room.gd`, `ThroneRoomLayout`): `StopReveal` (`throne`, level 10), `CourtyardLayout` spawn, the stations' menus on `castle_menu.gd`, controller-menus rules, the Kingdom tour card, `test_throne_room`, `test_menu_nav`. Online presence is not built.
+- **The look** (`ThroneRoomPainter`, `CastleArt`, `BuildingPiece`): models in `tools/lowpoly/throne_room.py` and `castle_table.py`, rendered by `python3 tools/gen_terrain_art.py castle` (room and table) and `python3 tools/gen_item_icons.py castle` (icons); `CastleArt` copies the canvas, anchor, scale and spots of the generator (`test_throne_room` checks the canvas); the web art budget (`tools/art_audit.py sprites`).
+- **The sound**: `sfx_world.py` (`castle_*`), the `hall` track (`music_lib.py`), the `keep` space (`data/audio/spaces.json`), `data/audio/score.json` (`python3 tools/gen_audio.py --theme`), `SoundPlayer.TRACKS`, `test_sound`.
+- **Teaching**: Glossary part `castle` (`GlossaryView.GROUPS`, `PART_ICONS`), `Tips` `throne_door`, `data/tutorial/kingdom_tour.tres`, `test_guidance`, `test_glossary`.
+
 ## Cross-cutting: change-type checklists
 
 Short forms. Tick them in the PR description.
