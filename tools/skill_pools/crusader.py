@@ -108,7 +108,7 @@ SKILLS = [
     dict(id="holy_crusade", name="Holy Crusade", cat="super", type="melee", req=dict(str=24),
          desc="A march across the arena, each step a blow that crushes the line.",
          f=(10, 36, 26), dmg=60, hs=30, reach=50, hw=40, rehit=8, move=(280, 8, 36), push=(40, 8),
-         status="staggered", motion="mace_strike", look="blunt", shape="crash"),
+         status="staggered", motion="mace_strike", look="holy", shape="crash"),
     dict(id="sacred_flames", name="Sacred Flames", cat="super", type="holy", req=dict(spirit=30),
          desc="A wide circle of sacred fire around you for five seconds that heals you and burns every enemy in it.",
          f=(12, 2, 26), dmg=8, hs=20, push=(10, 4), status="burning", heal=20,
