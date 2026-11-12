@@ -8,7 +8,7 @@ extends RefCounted
 ## every scattered piece is placed by `v._hash` of its index and a seed fixed at its birth.
 ##
 ## The ladder, as it reads on screen:
-##   1 Combo hit     a small inked spark and a few chips, gone in a fifth of a second
+##   1 Combo hit     the star and floor ring every hit had before the ladder, and a few chips
 ##   2 Ender, Unique  + a streak shot along the blow and a ring over the floor
 ##   3 Special        + the element's own detonation, dust, a scar on the floor
 ##   4 Super          + a big inked shockwave, radial speed lines, debris arcing out and falling
@@ -25,11 +25,21 @@ const MAX_TRAILS := 24
 const TRAIL_SAMPLES := 10
 ## Super gather rings and releases alive at once.
 const MAX_RELEASES := 6
+## Hits of one move on one target: the later ones draw at most this rung (a multi-hit move bursts in
+## full once). Without the move's serial (a projectile still flying after its caster moved on), hits
+## of the same move this close together count as the same cast.
+const REPEAT_RUNG := 2
+const REPEAT_WINDOW := 60
+const MAX_FIRST_HITS := 64
 
 # --- The burst ---
-## Rung 1's spark: radius of its four points (before the rung's burst scale) and how thin they are.
-const SPARK_RADIUS := 11.0
-const SPARK_WAIST := 0.28
+## Rungs 1 and 2: the star a hit has always had (radius at the hit and how much it grows over its
+## life, before the rung's burst scale), and the floor ring under it. The ladder lifts the top, never
+## the bottom: a Combo hit keeps the presence it had before the impact pass.
+const STAR_RADIUS := 10.0
+const STAR_GROW := 14.0
+const STAR_POINTS := 6
+const SMALL_RING_ALPHA := 0.55
 ## How far the chips fly (px before the burst scale) and how fast they fall.
 const CHIP_FLY := 34.0
 const CHIP_FALL := 46.0
@@ -74,17 +84,28 @@ const CHUNKS := 6
 const SCAR_RADIUS := 26.0
 const SCAR_FADE := 0.4
 const SCAR_CRACKS := 5
+## A scar's lit lip, so it reads on a dark floor (the Crypt's): broken arcs of pale stone over an ink
+## edge, how much of the element's color they take, and the embers glowing round it early in its life.
+const SCAR_LIP_ARCS := 5
+const SCAR_LIP_TINT := 0.35
+const SCAR_LIP_ALPHA := 0.9
+const SCAR_LIP_WIDTH := 2.0
+const SCAR_EMBERS := 6
+const SCAR_EMBER_LIFE := 0.5
 
 # --- Swing arcs ---
 ## Sub-steps between two samples (rung 1 and 2, then higher rungs): the arc turns around the grip.
 const TRAIL_STEPS_SMALL := 4
 const TRAIL_STEPS := 6
-## Where the arc's inner edge sits between grip (0) and tip (1).
-const TRAIL_DEPTH := 0.45
-## How bright the arc's body is at the tip's edge (it fades to nothing at its inner edge).
-const TRAIL_BODY_ALPHA := 0.7
+## The arc's samples are cut finer the more the weapon turned between two ticks (radians a sub-step).
+const TRAIL_TURN_STEP := 0.12
+const TRAIL_MAX_STEPS := 16
+## From rung 3: a narrow glowing band inside the arc, this share of the way from the tip to the grip,
+## and how bright it is at the tip's edge. Rungs 1 and 2 draw the inked line alone (never a filled fan).
+const TRAIL_DEPTH := 0.22
+const TRAIL_BODY_ALPHA := 0.45
 ## How much wider the arc's ink band is than its color band.
-const TRAIL_INK := 5.0
+const TRAIL_INK := 3.0
 ## The arc turns around a point this share of the head's height above the feet (the shoulder).
 const TRAIL_PIVOT := 0.6
 
@@ -110,6 +131,8 @@ var trails := {}
 ## Per fighter: {"serial", "rung", "colors", "released"}: a Super being gathered.
 var gathers := {}
 var releases: Array[Dictionary] = []
+## "attacker:target": {"id", "serial", "tick"} of the last hit, to tell a multi-hit move's later hits.
+var first_hits := {}
 
 
 func _init(view: ArenaView) -> void:
@@ -121,6 +144,7 @@ func clear() -> void:
 	trails.clear()
 	gathers.clear()
 	releases.clear()
+	first_hits.clear()
 
 
 func _reduced() -> bool:
@@ -160,6 +184,25 @@ func step(sim: CombatSim) -> void:
 			releases.append({"pos": f.pos, "rung": g.rung, "colors": g.colors, "age": 0, "who": i})
 			if releases.size() > MAX_RELEASES:
 				releases.pop_front()
+
+
+## The rung a hit is drawn at: its own on the move's first hit on that target, at most REPEAT_RUNG on
+## the move's later hits (multi-hit Skills and Supers burst, scar and release in full once).
+func look_rung(sim: CombatSim, e: Dictionary, attacker: FighterState, rung: int) -> int:
+	var key := "%d:%d" % [int(e.attacker), int(e.target)]
+	var id: StringName = e.get("action", &"")
+	var serial := attacker.action_serial if attacker.action != null and attacker.action.id == id else -1
+	var last: Dictionary = first_hits.get(key, {})
+	var repeat := false
+	if not last.is_empty() and last.id == id:
+		if serial >= 0 and int(last.serial) >= 0:
+			repeat = int(last.serial) == serial
+		else:
+			repeat = sim.tick - int(last.tick) <= REPEAT_WINDOW
+	if first_hits.size() >= MAX_FIRST_HITS and not first_hits.has(key):
+		first_hits.clear()
+	first_hits[key] = {"id": id, "serial": serial if serial >= 0 else int(last.get("serial", -1)), "tick": sim.tick}
+	return mini(rung, REPEAT_RUNG) if repeat else rung
 
 
 ## Keeps the impact list under its cap: drops the oldest small impact first.
@@ -223,6 +266,12 @@ func draw_impact(im: Dictionary, ground: Vector2, center: Vector2) -> void:
 		var at := center + Vector2.from_angle(spread) * speed * ease_out + Vector2(0, CHIP_FALL * t * t)
 		_chip(at, (2.5 + 2.0 * v._hash(k, 17)) * (1.0 - 0.5 * t) * sqrt(size), spread + t * 6.0,
 			Color(colors[k % 2], alpha))
+	if rung < ImpactWeight.RUNG_ENDER:
+		# The floor ring every hit had before the ladder (rung 2 draws its own, wider).
+		v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		v._arc(Vector2.ZERO, ArenaView.IMPACT_RING_REACH * size * ease_out, 0.0, TAU, 28,
+			Color(colors[1], SMALL_RING_ALPHA * alpha), 3.0 * alpha + 1.0)
+		v.draw_set_transform(Vector2.ZERO)
 	if rung < ImpactWeight.RUNG_SPECIAL:
 		_small_shape(im.type, ground, center, along, size, t, alpha, colors, im.age)
 	# The white core, at the very first frames (ImpactWeight's flash; none with Reduced effects).
@@ -256,11 +305,15 @@ func _small_shape(type: StringName, ground: Vector2, center: Vector2, along: Vec
 				var base: Vector2 = v._ground(ground, Vector2(cos(ang), sin(ang)) * (8.0 + 16.0 * t))
 				v._draw_spike(base, 3.0, (14.0 + 10.0 * v._hash(k, 2)) * (1.0 - 0.4 * t), (v._hash(k, 3) - 0.5) * 10.0,
 					Color(ArenaView.STYLE.stone_dark.lerp(green[0], 0.6), alpha), Color(green[1], alpha))
+		&"blunt":
+			# The star a hit has always had, growing as it fades, and the crater ring under it.
+			v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+			v._arc(Vector2.ZERO, (14.0 + 40.0 * t) * size, 0.0, TAU, 32, Color(colors[0], 0.6 * alpha), 4.0)
+			v.draw_set_transform(Vector2.ZERO)
+			v._draw_star(center, (STAR_RADIUS + STAR_GROW * t) * size, STAR_POINTS, colors, alpha, age)
 		_:
-			# The spark: four inked points, the long pair along the blow, snapping out and shrinking.
-			var grow := minf(t * 4.0, 1.0) * (1.0 - 0.6 * t)
-			_star4(center, SPARK_RADIUS * size * (0.6 + 0.6 * grow), SPARK_WAIST, along.angle() + age * 0.04,
-				Color(colors[1], alpha), 2.0)
+			v._facet(center, (8.0 + 20.0 * t) * size, Color(colors[0], 0.3 * alpha))
+			v._draw_star(center, (STAR_RADIUS - 2.0 + (STAR_GROW + 2.0) * t) * size, 8, colors, alpha, age)
 
 
 ## Rung 2 and up: the blow's silhouette, a jagged inked burst of uneven points in the element's
@@ -574,6 +627,29 @@ func draw_scars() -> void:
 				v._floor_wash(r * 0.6, Color(ArenaView.STYLE.ink, 0.35 * alpha))
 				v.draw_set_transform(Vector2.ZERO)
 				_scar_cracks(ground, r * 1.3, seed, colors, alpha, SCAR_CRACKS)
+		_scar_lip(ground, r, t, alpha, colors, seed)
+
+
+## The scar's lit lip and embers: broken pale arcs on an ink edge round it, and embers in the element's
+## glow that die out over the first part of its life (fewer with Reduced effects).
+func _scar_lip(ground: Vector2, r: float, t: float, alpha: float, colors: Array, seed: int) -> void:
+	var lip: Color = ArenaView.STYLE.stone_light.lerp(colors[1], SCAR_LIP_TINT)
+	v.draw_set_transform(ground, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+	for k in SCAR_LIP_ARCS:
+		var a0 := TAU * (k + 0.3 * v._hash(k + seed, 161)) / SCAR_LIP_ARCS
+		var a1 := a0 + TAU / SCAR_LIP_ARCS * (0.45 + 0.3 * v._hash(k + seed, 163))
+		var rr := r * (0.92 + 0.16 * v._hash(k + seed, 165))
+		v._arc(Vector2.ZERO, rr + 1.0, a0, a1, 8, Color(ArenaView.STYLE.ink, 0.6 * alpha), 3.5)
+		v._arc(Vector2.ZERO, rr, a0, a1, 8, Color(lip, SCAR_LIP_ALPHA * alpha), SCAR_LIP_WIDTH)
+	v.draw_set_transform(Vector2.ZERO)
+	var heat := 1.0 - t / SCAR_EMBER_LIFE
+	if heat <= 0.0:
+		return
+	for k in _count(SCAR_EMBERS):
+		var ang := TAU * (k + v._hash(k + seed, 167)) / SCAR_EMBERS
+		var at: Vector2 = v._ground(ground, Vector2(cos(ang), sin(ang)) * r * (0.5 + 0.5 * v._hash(k + seed, 169)))
+		at.y -= 6.0 * (1.0 - heat) * v._hash(k + seed, 171)
+		_chip(at, 1.5 + 1.5 * heat, ang + t * 4.0, Color(colors[1].lightened(0.25), heat * alpha))
 
 
 func _scar_cracks(ground: Vector2, r: float, seed: int, colors: Array, alpha: float, count: int) -> void:
@@ -648,7 +724,7 @@ func draw_swing(i: int, feet: Vector2, tick: int) -> void:
 	var rung: int = tr.rung
 	var life := float(ImpactWeight.trail_ticks(rung))
 	var width := ImpactWeight.trail_width(rung)
-	var steps := TRAIL_STEPS if rung >= ImpactWeight.RUNG_SPECIAL else TRAIL_STEPS_SMALL
+	var min_steps := TRAIL_STEPS if rung >= ImpactWeight.RUNG_SPECIAL else TRAIL_STEPS_SMALL
 	# The samples, turned around the shoulder between ticks so the arc curves the way the weapon went.
 	var pivot := Vector2(0.0, -v._painter.head_top() * TRAIL_PIVOT)
 	var tips := PackedVector2Array()
@@ -657,12 +733,15 @@ func draw_swing(i: int, feet: Vector2, tick: int) -> void:
 	var pts: Array = tr.pts
 	for k in range(pts.size()):
 		var p: Vector2 = pts[k][1]
-		var q: Vector2 = (pts[k][0] as Vector2).lerp(p, TRAIL_DEPTH)
+		var q: Vector2 = p.lerp(pts[k][0], TRAIL_DEPTH)
 		var fade := clampf(1.0 - float(tick - int(pts[k][2])) / life, 0.0, 1.0)
 		if k > 0:
 			var p0: Vector2 = pts[k - 1][1]
-			var q0: Vector2 = (pts[k - 1][0] as Vector2).lerp(p0, TRAIL_DEPTH)
+			var q0: Vector2 = p0.lerp(pts[k - 1][0], TRAIL_DEPTH)
 			var f0 := clampf(1.0 - float(tick - int(pts[k - 1][2])) / life, 0.0, 1.0)
+			# A big turn between two ticks (an overhead swing) is cut finer, so the arc stays round.
+			var turn := absf(angle_difference((p0 - pivot).angle(), (p - pivot).angle()))
+			var steps := clampi(ceili(turn / TRAIL_TURN_STEP), min_steps, TRAIL_MAX_STEPS)
 			for n in range(1, steps):
 				var u := float(n) / steps
 				tips.append(feet + _orbit(p0, p, pivot, u))
@@ -679,8 +758,9 @@ func draw_swing(i: int, feet: Vector2, tick: int) -> void:
 	var points := PackedVector2Array()
 	var cols := PackedColorArray()
 	var idx := PackedInt32Array()
-	# Layer 1: the crescent body, the element's glow fading to nothing at its old end.
-	_strip(points, cols, idx, tips, inner, fades, Color(colors[1], TRAIL_BODY_ALPHA), Color(colors[0], 0.0), 0.0)
+	# Layer 1, from rung 3: a narrow glow inside the arc along the tip, fading to nothing inward.
+	if rung >= ImpactWeight.RUNG_SPECIAL:
+		_strip(points, cols, idx, tips, inner, fades, Color(colors[1], TRAIL_BODY_ALPHA), Color(colors[0], 0.0), 0.0)
 	# Layer 2, 3, 4: along the tip, an ink band, the core color, a pale hot line, tapered by age.
 	var outs := []
 	for layer in [[width + TRAIL_INK, ink, 0.9], [width, colors[1], 1.0], [maxf(width * 0.35, 1.0), ArenaView.STYLE.flash, 1.0]]:

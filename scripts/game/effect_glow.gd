@@ -18,9 +18,11 @@ const PROJECTILE_POOL_REACH := 5.0
 const PHYSICAL_SHARE := 0.25
 const IMPACT_FLASH := 0.9
 const IMPACT_REACH := 46.0
-## How strong an impact's air glow is (of IMPACT_FLASH), and the ticks its white heart lasts.
+## How strong an impact's air glow is (of IMPACT_FLASH), the ticks its white heart fades over, and how
+## bright that heart is from rung 3 up (where the inked burst and its own white core carry the hit).
 const IMPACT_AIR := 0.45
-const IMPACT_WHITE_TICKS := 2
+const IMPACT_WHITE_TICKS := 10
+const IMPACT_WHITE_BIG := 0.45
 const BURST_POOL := 0.6
 const SPARK_GLOW := 0.35
 const AREA_POOL := 0.4
@@ -129,7 +131,9 @@ func _draw() -> void:
 		# darker glow and the white heart lasts only IMPACT_WHITE_TICKS; a bright blob would wash it out.
 		_blob(center, IMPACT_REACH * size * (0.6 + 0.6 * t), colors[0], IMPACT_FLASH * IMPACT_AIR * fade)
 		if im.age < IMPACT_WHITE_TICKS:
-			_blob(center, IMPACT_REACH * 0.35 * size, Color.WHITE, IMPACT_FLASH * fade)
+			var heart := 1.0 - float(im.age) / IMPACT_WHITE_TICKS
+			var share := 1.0 if ArenaView.impact_rung(im) <= ImpactWeight.RUNG_ENDER else IMPACT_WHITE_BIG
+			_blob(center, IMPACT_REACH * 0.35 * size, Color.WHITE, IMPACT_FLASH * share * heart)
 		_blob(ground, IMPACT_REACH * 1.4 * size, colors[0], IMPACT_FLASH * 0.4 * fade, true)
 	for sp in v._sparks:
 		var t := float(sp.age) / ArenaView.SPARK_LIFE

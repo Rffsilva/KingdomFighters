@@ -53,7 +53,7 @@ const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## The longest an impact lasts (a big Super's); each impact lasts its rung's ImpactWeight.LIFE_TICKS ("life").
 const IMPACT_LIFE := 42
 ## How much of the painter's swing smear stays under an ImpactFx arc (it only fills between grip and tip).
-const SMEAR_UNDER_ARC := 0.25
+const SMEAR_UNDER_ARC := 0.0
 ## A flame's greatest height (px) and how many points each side of it has.
 const FLAME_MAX := 30.0
 ## The quake: fissures, how wide they open at the feet (px), the ticks they take to
@@ -390,6 +390,8 @@ var _impacts: Array[Dictionary] = []
 var _fx := ImpactFx.new(self)
 ## Swing arcs drawn this frame (ImpactFx.MAX_TRAILS).
 var _arcs_drawn := 0
+## The fighter drawn lit in a Super beat (-1: none): it skips the pale invulnerability tint so its rim light shows.
+var _beat_caster := -1
 ## Perfect parry bursts: {pos, from, age}.
 var _perfect_parries: Array[Dictionary] = []
 ## Bombs that burst: {pos, radius, age, colors}.
@@ -845,11 +847,13 @@ func on_step(events: Array[Dictionary]) -> void:
 				var attacker: FighterState = sim.fighters[e.attacker]
 				var hit_rung := ImpactWeight.rung_of_event(sim, e, int(_last_rung.get(e.attacker, 0)))
 				var hit_type := LOOKS.element(e.get("action", &""))
+				# A multi-hit move's full burst and scar play on its first hit on a target only.
+				var look_rung := _fx.look_rung(sim, e, attacker, hit_rung)
 				_impacts.append({"pos": target.pos, "type": hit_type, "facing": attacker.facing, "age": 0,
-					"big": e.damage >= 18, "rung": hit_rung, "life": ImpactWeight.life_ticks(hit_rung),
+					"big": e.damage >= 18, "rung": look_rung, "life": ImpactWeight.life_ticks(look_rung),
 					"seed": (sim.tick + int(e.target) * 31) % 997})
 				_fx.cap_impacts(_impacts)
-				_fx.add_scar(target.pos, hit_type, hit_rung, attacker.facing)
+				_fx.add_scar(target.pos, hit_type, look_rung, attacker.facing)
 				# The one hit sells it by the rung (CharacterPainter.note_hit, rig.victim_*).
 				_painter_of(target).note_hit(target, hit_rung)
 				if e.attacker == hud_fighter:
@@ -1258,7 +1262,9 @@ func _draw() -> void:
 			# The caster stands lit in its Super's element over the dimmed world.
 			var cf := sim.fighters[caster]
 			var beat_colors: Array = _effect_colors(cf.action.id) if cf.action else STYLE.type_colors(&"blunt")
+			_beat_caster = caster
 			_fx.with_beat_rim(_painter_of(cf), beat_colors, func(): _draw_fighter(caster, cf))
+			_beat_caster = -1
 	_draw_pickups()
 	_draw_projectiles()
 	_draw_bursts()
@@ -1663,7 +1669,7 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		tint = Color.WHITE.darkened(0.15)
 	elif f.status == FighterState.Status.KO:
 		tint = STYLE.ko
-	elif f.is_invulnerable():
+	elif f.is_invulnerable() and i != _beat_caster:
 		tint = STYLE.tint_invulnerable
 	elif f.status == FighterState.Status.HITSTUN:
 		tint = STYLE.tint_hitstun if f.hitstop_ticks > 0 else STYLE.tint_hitstun_after
