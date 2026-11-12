@@ -16,7 +16,7 @@ const AVATAR_SHOULDERS := 90.0
 const AVATAR_WINGS := 120.0
 ## Sun: its radius and how high its centre is; the crown's size.
 const SUN_RADIUS := 62.0
-const SUN_OVER := 90.0
+const SUN_OVER := 125.0
 const CROWN := 26.0
 ## Ticks the ring runs out and the form stays up after the peak before sinking.
 const RING_TICKS := 18

@@ -23,7 +23,7 @@ const LASH_SHARE := 1.4
 const FINAL_EXTRA := 1.9
 ## Zealot: star life and size; the finisher's star.
 const STAR_TICKS := 6
-const STAR_SIZE := 22.0
+const STAR_SIZE := 32.0
 const FINAL_STAR := 52.0
 ## Verdict: the sword's length and how high it hangs, ticks it holds after.
 const SWORD := 120.0
@@ -194,8 +194,8 @@ func _lash(hand: Vector2, dir: Vector2, length: float, k: int, colors: Array, al
 	for n in 10:
 		var t := n / 9.0
 		pts.append(hand + flat * length * t + side * sin(t * PI * 1.5) * length * 0.18)
-	band_polyline(pts, Color(colors[0], al), 5.0)
-	v.draw_polyline(pts, Color(colors[1], al), 1.5)
+	band_polyline(pts, Color(colors[0], al), 7.0)
+	v.draw_polyline(pts, Color(colors[1], al), 2.5)
 
 
 ## A great sword of light stuck point down in the floor at `foot`.

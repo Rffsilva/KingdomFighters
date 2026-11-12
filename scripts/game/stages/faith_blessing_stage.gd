@@ -18,10 +18,10 @@ const AFTER_TICKS := 120
 const NOTES := 9
 const NOTE_RISE := 110.0
 const NOTE_TICKS := 40
-const HALO_SIZE := 22.0
+const HALO_SIZE := 30.0
 const HALO_OVER := 92.0
 ## Ankh: its size, rise and the beats.
-const ANKH_SIZE := 54.0
+const ANKH_SIZE := 80.0
 const ANKH_RISE := 70.0
 const BEATS := 2
 const BEAT_TICKS := 14
@@ -29,6 +29,8 @@ const BEAT_TICKS := 14
 const SWORD := 84.0
 const VOW_RING := 56.0
 const VOW_LINKS := 16
+## How far ahead of the caster the sword is planted.
+const VOW_AHEAD := 44.0
 ## Aegis: crest size and height, circling flames.
 const CREST := 64.0
 const CREST_OVER := 70.0
@@ -111,7 +113,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 			if not front:
 				tongue(c - Vector2(0, 2), 40.0 * g * stay, 30.0, colors, al * stay, 3)
 		&"vow":
-			var foot := ground(c, Vector2(0, 30))
+			var foot := ground(c, Vector2(Facing.VECTORS[int(run.facing)]) / Facing.SCALE * VOW_AHEAD)
 			if is_front(run, foot) == front:
 				var drive := ease_out(g)
 				var top := foot - Vector2(0, SWORD * (0.4 + 0.6 * drive) + (1.0 - drive) * 60.0)

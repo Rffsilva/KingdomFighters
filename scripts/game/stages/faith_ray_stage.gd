@@ -114,7 +114,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			var pts := PackedVector2Array([Vector2.ZERO])
 			for n in 7:
 				pts.append(d.rotated(-FAN_HALF + 2.0 * FAN_HALF * n / 6.0) * reach)
-			floor_poly(from, pts, Color(colors[0], 0.35 * al * fade), 2.0)
+			floor_poly(from, pts, Color(colors[0], 0.18 * al * fade), 2.0)
 			for n in 5:
 				var dd := d.rotated(-FAN_HALF + 2.0 * FAN_HALF * n / 4.0)
 				band_line(ground(from, dd * 20.0), ground(from, dd * reach), Color(colors[1], 0.7 * al * fade), 2.0, 2.0)
