@@ -18,6 +18,7 @@ var _failures: Array[String] = []
 
 func _init() -> void:
 	_test_rng()
+	_test_champions_held_back()
 	for theme in THEMES:
 		THEME = theme
 		_test_levels()
@@ -52,6 +53,30 @@ func _maps(level: int, count := SEEDS) -> Array[DungeonMap]:
 
 
 ## The random numbers don't depend on the engine's generator: fixed values.
+## The first floor at monster level 1 holds Grunts only (no Champion anywhere in it); from monster
+## level 3 on floor 1, or on floor 2, Champions come back. Deep floors are left alone.
+func _test_champions_held_back() -> void:
+	var crypt: DungeonTheme = THEMES[0]
+	var f1 := crypt.level_of_floor(1)
+	var f2 := crypt.level_of_floor(2)
+	_check(crypt.champions_held_back(f1, 1) and crypt.champions_held_back(f1, 2), "floor 1 holds Champions back at monster level 1 and 2")
+	_check(not crypt.champions_held_back(f1, 3), "floor 1 has Champions from monster level 3")
+	_check(not crypt.champions_held_back(f2, 1), "floor 2 has Champions at any monster level")
+	var low := 0
+	var high := 0
+	var floor2 := 0
+	for seed_value in SEEDS:
+		for sp in DungeonGenerator.generate(crypt, f1, seed_value, 1, 1).spawns:
+			low += 1 if sp.rank == &"champion" else 0
+		for sp in DungeonGenerator.generate(crypt, f1, seed_value, 1, 3).spawns:
+			high += 1 if sp.rank == &"champion" else 0
+		for sp in DungeonGenerator.generate(crypt, f2, seed_value, 1, 1).spawns:
+			floor2 += 1 if sp.rank == &"champion" else 0
+	_check(low == 0, "no Champion on floor 1 at monster level 1 (%d)" % low)
+	_check(high > 0, "Champions on floor 1 at monster level 3 (%d)" % high)
+	_check(floor2 > 0, "Champions on floor 2 at monster level 1 (%d)" % floor2)
+
+
 func _test_rng() -> void:
 	var r := DungeonRng.new(1)
 	var got := [r.next_int(), r.next_int(), r.next_int()]
@@ -313,7 +338,8 @@ func _test_gold() -> void:
 			for d in drops:
 				var from_boss: bool = d.rank == &"boss"
 				_check(from_boss if d.room == m.boss_room else (m.rooms[d.room].kind == &"mini_boss"
-					and d.rank == THEME.level_data(level).mini_boss_rank),
+					and d.rank == (&"grunt" if THEME.champions_held_back(level, m.monster_level) and THEME.level_data(level).mini_boss_rank == &"champion"
+						else THEME.level_data(level).mini_boss_rank)),
 					"the gold comes from the mini-boss or the boss itself")
 				var coins: Vector2i = THEME.boss_coins if from_boss else THEME.mini_boss_coins
 				_check(d.drop.kind == &"gold" and d.drop.coins >= coins.x and d.drop.coins <= coins.y,

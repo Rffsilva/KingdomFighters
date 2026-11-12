@@ -14,6 +14,11 @@ extends Resource
 ## Clearing a floor opens the next; the last floor ends with the boss. Floor 1 ends with an
 ## Elite, floor 2 with a Fighter (level 1 of the theme, ending in a Champion, is no floor).
 @export var floor_levels: Array[int] = [2, 3, 4]
+## Champions (Proposed 2026-11-12, Ricardo: QA had 2 to 3 Champions kill a level 1 Barbarian
+## twice): on a floor before `champion_from_floor`, at a monster level under
+## `champion_min_monster_level`, the Champions of a room are Grunts instead (the Deep is left alone).
+@export var champion_from_floor := 2
+@export var champion_min_monster_level := 3
 ## The character levels this dungeon should be cleared within (min, max), shown by the Gatekeeper.
 @export var recommended_levels := Vector2i(1, 10)
 ## What the Gatekeeper says about each level (shown on his menu), level 1 first.
@@ -117,6 +122,12 @@ func floor_count() -> int:
 ## The `DungeonLevel` number floor `number` (1 to floor_count) plays, or 0.
 func level_of_floor(number: int) -> int:
 	return floor_levels[number - 1] if number >= 1 and number <= floor_levels.size() else 0
+
+
+## Whether a Champion on level `number` at `monster_level` is a Grunt instead.
+func champions_held_back(number: int, monster_level: int) -> bool:
+	var floor_number := floor_of_level(number)
+	return floor_number >= 1 and floor_number < champion_from_floor and monster_level < champion_min_monster_level
 
 
 ## The floor that plays level `number`, or 0 when no floor does.
