@@ -524,7 +524,10 @@ func _test_gate_menu() -> void:
 	_check(closed.size() == 1 and not gate.visible, "Step back closes it")
 	for n in 4:
 		_check(DungeonGate.describe(THEME, n + 1) != "", "level %d is described" % (n + 1))
-	_check(DungeonGate.describe(THEME, 4).contains("BOSS") and DungeonGate.describe(THEME, 4).contains(DungeonGate.boss_names(THEME)[0]), "level 4 names its boss")
+	# The bosses' faces and names are the portraits above the words (test_item_icons); the words say there is one.
+	_check(DungeonGate.describe(THEME, 4).contains("Boss: one of the %d" % THEME.bosses.size()), "level 4 says a boss waits")
+	_check(DungeonGate.boss_short_name(THEME.bosses[0]) != "" and DungeonGate.boss_names(THEME)[0].contains(DungeonGate.boss_short_name(THEME.bosses[0])),
+		"a boss's portrait is named by its short name")
 	_check(not DungeonGate.describe(THEME, 3).contains("BOSS"), "level 3 has no boss")
 	gate.queue_free()
 	_test_scene()

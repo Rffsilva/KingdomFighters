@@ -137,6 +137,32 @@ func _test_gatekeeper_ranks_and_the_odds_gauge() -> void:
 				_check(ItemIcons.rank_texture(rank) != null, "%s level %d: the %s rank has an icon" % [theme.id, lvl.level, rank])
 	for rank in [&"grunt", &"champion", &"elite", &"fighter", &"boss"]:
 		_check(ItemIcons.rank_texture(rank) != null, "the %s rank has an icon" % rank)
+	# Every dungeon boss and god has a portrait (to-do sweep, 2026-11-12), and a boss room at the
+	# Gatekeeper shows the face of each boss it may hold.
+	for theme in DungeonRun.THEMES:
+		for id in theme.bosses:
+			_check(ItemIcons.boss_texture(id) != null, "dungeon boss %s has a portrait" % id)
+	for region in WorldRun.ALL:
+		if region.god != null:
+			_check(ItemIcons.boss_texture(region.god.unit) != null, "god %s has a portrait" % region.god.unit)
+	var gate: Control = load("res://scripts/game/dungeon_gate.gd").new()
+	gate._ranks = HBoxContainer.new()
+	var crypt: DungeonTheme = DungeonRun.THEMES[0]
+	var boss_level: DungeonLevel = null
+	for lvl in crypt.levels:
+		if lvl.boss_room:
+			boss_level = lvl
+	_check(boss_level != null, "the Crypt has a boss room level")
+	if boss_level:
+		gate._fill_ranks(boss_level, crypt)
+		var faces := 0
+		for icon in gate._ranks.find_children("*", "ItemIcon", true, false):
+			if icon.has_meta(&"boss"):
+				faces += 1
+				_check(icon.art().texture != null, "the Gatekeeper shows %s's face" % icon.get_meta(&"boss"))
+		_check(faces == crypt.bosses.size(), "a boss room shows each of its bosses (%d)" % faces)
+	gate._ranks.free()
+	gate.free()
 	var gauge := OddsGauge.new()
 	gauge.set_odds(130, OddsGauge.Fail.DESTROYED, 0)
 	_check(gauge.percent == 100, "the gauge keeps its percent at most 100")

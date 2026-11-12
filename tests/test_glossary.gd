@@ -127,6 +127,14 @@ func _test_picture_view() -> void:
 			if b.kind == &"entry":
 				_check(not GlossaryView.entry_icon(b.title).is_empty(), "the %s entry %s has an icon" % [id, b.title])
 	_check(Glossary.blocks(&"open_world", CONFIG, Color.WHITE).any(func(b): return b.kind == &"lands"), "the Open World shows its lands")
+	# Each land's band ends on its god's portrait (to-do sweep, 2026-11-12).
+	var strip: Control = GlossaryView._lands(GlossaryView.TEXT_SIZE)
+	var gods := strip.find_children("God", "TextureRect", true, false)
+	var with_god := WorldRun.REGIONS.filter(func(r): return r.arena != null and r.arena.god != null).size()
+	_check(gods.size() == with_god, "every land's god has a portrait in the lands strip (%d of %d)" % [gods.size(), with_god])
+	for g in gods:
+		_check(g.texture != null, "%s has a portrait" % g.tooltip_text)
+	strip.free()
 
 
 func _numbers(text: String, digits: RegEx) -> Array:

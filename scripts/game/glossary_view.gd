@@ -162,6 +162,7 @@ const PHONE_TEXT_LIFT := 4
 const INLINE_ICON_LIFT := 3
 const HEADING_SIZE := 21
 const LAND_EMBLEM := 52.0
+const GOD_FACE_SHARE := 1.25
 const LAND_FACE := 52.0
 const TILE := Vector2(210, 104)
 const TILE_ICON := 56.0
@@ -518,7 +519,7 @@ static func entry_icon(title: String) -> Dictionary:
 
 
 ## Icons of the terms read from the data: each race (its land's emblem), unit type (its rank), Fighter
-## (its archetype's weapon), dungeon boss (the boss rank) and unique (its piece).
+## (its archetype's weapon), dungeon boss (its portrait, the boss rank when it has none) and unique (its piece).
 static func _data_icons() -> Dictionary:
 	if not _data_cache.is_empty():
 		return _data_cache
@@ -543,7 +544,8 @@ static func _data_icons() -> Dictionary:
 					out["%s, %s" % [f.display_name, f.epithet]] = tex
 	for id in Glossary.BOSS_ORDER:
 		var unit: UnitData = load(Glossary.UNITS_DIR + "%s.tres" % id)
-		out[unit.display_name] = ItemIcons.rank_texture(&"boss")
+		var face := ItemIcons.boss_texture(id)
+		out[unit.display_name] = face if face != null else ItemIcons.rank_texture(&"boss")
 	for u in Uniques.TABLE.uniques:
 		if u.piece != null and ItemIcons.texture(u.piece) != null:
 			out[u.display_name] = ItemIcons.texture(u.piece)
@@ -711,4 +713,19 @@ static func _lands(size: int) -> Control:
 			face.tooltip_text = WorldRun.boss_name(region, id)
 			face.mouse_filter = Control.MOUSE_FILTER_PASS
 			row.add_child(face)
+		# The god last, a little larger, on a gold disc (to-do sweep, 2026-11-12).
+		if region.arena != null and region.arena.god != null:
+			var god_face := TextureRect.new()
+			god_face.name = "God"
+			god_face.texture = ItemIcons.boss_texture(region.arena.god.unit)
+			god_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			god_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			god_face.custom_minimum_size = Vector2(LAND_FACE, LAND_FACE) * GOD_FACE_SHARE
+			god_face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			god_face.tooltip_text = region.arena.god.display_name
+			god_face.mouse_filter = Control.MOUSE_FILTER_PASS
+			god_face.draw.connect(func():
+				var r := minf(god_face.size.x, god_face.size.y) * 0.5
+				god_face.draw_arc(god_face.size * 0.5, r - 1.0, 0, TAU, 32, STYLE.grace, 2.0))
+			row.add_child(god_face)
 	return col
