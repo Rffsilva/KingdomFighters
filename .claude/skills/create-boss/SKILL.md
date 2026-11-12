@@ -69,6 +69,8 @@ Before writing a new rule, see whether a boss can switch one of these on from it
 
 ## A god's echo on its race's soldiers (2026-11-12, Ricardo)
 
+A new god also brings, in the same pass, its civilians' token (`tools/lowpoly/god_tokens.py`, the race's `echo` in `data/kingdom/npc_cast.json`), its shrine (`tools/lowpoly/god_shrines.py`, `python3 tools/gen_terrain_art.py shrines`, listed in the region's `decor`) and its Race Fighters' charm (`CharacterPainter.ECHO_CHARMS`); `tests/test_race_fighters.gd` fails when one is missing.
+
 When a god is added or redesigned, its race's soldiers get its echo in the same pass, or the god is not done. One motif taken from the god's one bold shape, made in the race's crude materials, in three strengths by rank: a Grunt has it painted, a Champion a made piece in its armor's own tones (no god color), an Elite the clearest one in the god's color. Model it into the existing soldier pieces (`echo_extra` in `tools/lowpoly/race_soldier_armor.py`; no new pieces or data, view only). Rank and race read first, the echo is the second look. Put it on the helm, belt or back, because the guard pose's arms cover the chest; both gloves share art, so no single-glove marks; never make a soldier look like a boss (no back item as big as a god's, no glow or gold on Grunts). Re-render the race (`gen_lowpoly_art.py <race>_grunt ...`), redo the icons, shoot `art_shots.gd -- bosses ids=<race>:<unit>` and compare to the god. The table of the six built echoes is in [races.md](../../../docs/design/races.md#a-mark-of-each-god-on-its-races-soldiers-built-2026-11-12-ricardo).
 
 ## Its build (2026-11-10)
