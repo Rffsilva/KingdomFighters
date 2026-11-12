@@ -41,4 +41,5 @@ hair_color = Color(0.165, 0.133, 0.125, 1)
 clothes_color = Color(0.180, 0.165, 0.188, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 4
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "Quiet now. The rats have already told me you were coming."

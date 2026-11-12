@@ -214,7 +214,7 @@ LOOKS = {
                              intro="Quiet now. The rats have already told me you were coming."),
     "brindle_longshot": dict(skin="#7a9a4a", eye="#8fd05a", hair="#3a4a2a", cloth="#4a5a30", dye=3,
                              intro="I counted your steps from the door. Eleven more and I stop counting."),
-    "mizzle_sparkfinger": dict(skin="#8fae3f", eye="#ff9a2a", hair="#e0661e", cloth="#6a3a22", dye=7,
+    "mizzle_sparkfinger": dict(dye_color="#d8661e", skin="#8fae3f", eye="#ff9a2a", hair="#e0661e", cloth="#6a3a22", dye=7,
                                intro="Don't mind the smoke! Mind the fuse. The fuse is lit."),
     "grubnok_pitbrawler": dict(skin="#3f6a2e", hair="#161212", cloth="#5a2a22", dye=1,
                                intro="Ten teeth left and every one of them is for you!"),
@@ -248,7 +248,7 @@ LOOKS = {
                           intro="You do not know who sent me. Neither do I, anymore."),
     "karzul_oathbreaker": dict(skin="#5a2220", eye="#ff4a2a", hair="#120808", cloth="#2a2024", dye=9,
                                intro="I broke my oath for power. It was a bad bargain. Let me collect on yours."),
-    "mammon_ledgerhorn": dict(skin="#b8541e", eye="#ffe060", hair="#2a1a0e", cloth="#4a3a1a", dye=7,
+    "mammon_ledgerhorn": dict(dye_color="#c9a040", skin="#b8541e", eye="#ffe060", hair="#2a1a0e", cloth="#4a3a1a", dye=7,
                               intro="A debt is a debt. Yours, I am afraid, is due."),
     "syrah_windtalon": dict(skin="#3f8a8a", eye="#f0d040", hair="#b8302a", cloth="#4a4a3a", dye=2,
                             intro="Look up. That is the last thing you will see coming."),
@@ -256,7 +256,7 @@ LOOKS = {
                                 intro="Stand behind my scales or fall before them."),
     "sunjael_dawnscale": dict(skin="#d9a93a", eye="#fff0a0", hair="#fff0a0", cloth="#e8dcc0", dye=7,
                               intro="The sun forgives. I am only its priest."),
-    "ilvane_frostbrand": dict(skin="#8ac0e0", eye="#e8f8ff", hair="#9fd8ee", cloth="#c0d8e8", dye=2,
+    "ilvane_frostbrand": dict(dye_color="#8fd0e8", skin="#8ac0e0", eye="#e8f8ff", hair="#9fd8ee", cloth="#c0d8e8", dye=2,
                               intro="Winter has teeth. Come see them."),
 }
 
@@ -333,6 +333,7 @@ def write_fighter(f):
               "skin_color = %s" % color(look.get("skin")), "eye_color = %s" % color(look.get("eye")),
               "hair_color = %s" % color(look.get("hair")), "clothes_color = %s" % color(look.get("cloth")),
               "mark_color = %s" % color(look.get("mark")), "armor_dye = %d" % look.get("dye", 0),
+              "armor_dye_color = %s" % color(look.get("dye_color")),
               'intro = "%s"' % look["intro"].replace('"', '\\"')]
     path = os.path.join(OUT, race, fid + ".tres")
     os.makedirs(os.path.dirname(path), exist_ok=True)

@@ -101,6 +101,8 @@ How a unit is held back: `UnitData` flags (`allow_medium`, `allow_heavy`, `can_b
 
 ### Race Fighters (decided and built 2026-10-28, numbers Proposed)
 
+A Fighter may wear a dye color of its own (`armor_dye_color`, the creator's Custom color, 2026-11-12) in place of a named dye: Mizzle's fuse orange, Mammon's ledger gold, Ilvane's frost blue (`LOOKS[...]['dye_color']` in `tools/gen_race_fighters.py`).
+
 Ricardo: "A fighter unit is an AI fighter from that race. You can create 4 of them per race with the archetypes and skills you see more fit for that race. Also, since monsters levels change you should do a level and item progression for them. This way each time the player's see the fighters they are also evolving as the player does. Give them names and a bit of character as well."
 
 **What a Fighter is.** A named AI fighter of a race (unit type Fighter, 100% of its race) built **like a player**: an archetype (its stat, its weapon family, its Skill pool, its armor), the stat points a player of its level has (6 a level, split by `stat_weights`; heavy armor is held to what its Carry Weight can carry), real gear with gems and an Upgrade level, 2 Specials, a Super and an Ultimate with their Skill upgrades baked in. It has a **name**, an **epithet** and a **bio** (a few lines of character; they are also in the Glossary). It uses the Brigand's AI and the normal sim rules: nothing special in the sim, so Versus-style symmetry and rollback are unchanged. `FighterStats.race_fighter` is its id and `title()` shows its name.

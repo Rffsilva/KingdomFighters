@@ -260,7 +260,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Ask:** is hair lying over a cape or pauldron from behind acceptable, or should cape-wearing sets hide the lower hair? Recommended: acceptable, it reads as hair resting on the cloth.
 
 ## Character looks (see [design/progression.md](design/progression.md))
-- [ ] **Custom colors for race Fighters and weapon art** (added 2026-10-31): custom colors cover the creator's color rows only. Status: `on request`. Size: small. Waiting for: nothing.
+- [ ] **Custom colors for weapon art** (added 2026-10-31; race Fighters done 2026-11-12: `RaceFighterData.armor_dye_color`, a free dye color drawn as the look's custom armor dye, used by Mizzle, Mammon and Ilvane): weapons have no dye layer, so a custom color for weapon art needs a `_dye` layer per weapon sprite (`gen_lowpoly_art.py`, about 0.1 MB a weapon over 200 weapons, past the 160 MB art budget today) and a creator row. **Status:** ask · **Size:** M · **Waiting for:** Ricardo: whether weapon colors are wanted, and the art budget.
 
 ## Impact ladder (built 2026-11-11, skill [impact-pass](../.claude/skills/impact-pass/SKILL.md), spec: project files `specs/impact-pass.md`)
 - [ ] **Impact pass: Ricardo's ears and hands** (2026-11-11): listen to `impact-review/ladder.mp3` and `hits-before-after.mp3` on a phone and on headphones (crack brightness `CRACK_SHARE`, the inhale before a Super, the struck choir of the holy and sacred blasts), then play a Combo, a Special and a Super of two presets in the Training Room and a Super into a boss.

@@ -41,4 +41,5 @@ hair_color = Color(0, 0, 0, 0)
 clothes_color = Color(0.227, 0.243, 0.290, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 5
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "I swore an oath once. I would tell you what it was, but you would only die."

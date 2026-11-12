@@ -33,6 +33,9 @@ extends Resource
 @export var mark_color := Color(0, 0, 0, 0)
 ## The armor dye (Appearance.ARMOR_DYE_NAMES; 0 keeps the armor's colors).
 @export_range(0, 10) var armor_dye := 0
+## A dye color of its own (the creator's Custom color, 2026-11-12): used in place of `armor_dye` when its alpha is
+## above 0.
+@export var armor_dye_color := Color(0, 0, 0, 0)
 ## The line it says when it wakes: shown on its name card.
 @export var intro := ""
 

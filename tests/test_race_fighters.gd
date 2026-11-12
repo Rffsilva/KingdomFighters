@@ -205,13 +205,22 @@ func _test_looks() -> void:
 			for dir in ["S", "SE", "E", "NE", "N"]:
 				_check(ResourceLoader.exists("res://art/human/%s/head_%d_%s_ink.png" % [race, f.face, dir]),
 					"%s: head_%d_%s outline art exists" % [f.id, f.face, dir])
-			var key := [f.skin_color, f.hair_color, f.armor_dye]
+			var key := [f.skin_color, f.hair_color, f.armor_dye, f.armor_dye_color]
 			_check(not seen.has(key), "%s: its colors and dye differ from the race's other Fighters" % f.id)
 			seen[key] = true
 			_check(f.intro != "", "%s: has a line for its name card" % f.id)
 			var card := RaceFighters.name_card(f.id)
 			_check(card.begins_with(f.display_name) and card.contains(f.intro), "%s: its name card has its name and line" % f.id)
 	_check(RaceFighters.name_card(&"nobody") == "", "an unknown Fighter has no name card")
+	# A dye color of its own (the creator's Custom color, 2026-11-12) is drawn as the look's custom armor dye.
+	var painter := CharacterPainter.new(preload("res://art/human/rig.tres"))
+	var mizzle := RaceFighters.find(&"mizzle_sparkfinger")
+	_check(mizzle.armor_dye_color.a > 0.0, "Mizzle wears a dye color of its own")
+	var look: Appearance = painter._fighter_look(mizzle)
+	_check(look.is_custom("armor_dye", painter.rig.skin_tones.size()), "a Fighter's own dye color is the look's custom dye")
+	var tint := painter.dye_tint(look)
+	var want := mizzle.armor_dye_color
+	_check(tint.a > 0.0 and absf(tint.r / tint.b - want.r / want.b) < 0.1, "the custom dye is what the armor is tinted with")
 
 
 ## A named Fighter fights: it wears out a player's Health and takes damage, with no crash.

@@ -41,4 +41,5 @@ hair_color = Color(0.165, 0.165, 0.141, 1)
 clothes_color = Color(0.290, 0.227, 0.165, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 0
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "Every shadow in the mine is mine. You are standing in the only bright spot."

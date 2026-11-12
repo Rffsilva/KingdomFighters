@@ -41,4 +41,5 @@ hair_color = Color(0.227, 0.290, 0.165, 1)
 clothes_color = Color(0.290, 0.353, 0.188, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 3
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "I counted your steps from the door. Eleven more and I stop counting."

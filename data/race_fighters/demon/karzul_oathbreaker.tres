@@ -41,4 +41,5 @@ hair_color = Color(0.071, 0.031, 0.031, 1)
 clothes_color = Color(0.165, 0.125, 0.141, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 9
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "I broke my oath for power. It was a bad bargain. Let me collect on yours."

@@ -41,4 +41,5 @@ hair_color = Color(0, 0, 0, 0)
 clothes_color = Color(0.541, 0.478, 0.345, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 0
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "..."

@@ -41,4 +41,5 @@ hair_color = Color(0, 0, 0, 0)
 clothes_color = Color(0.290, 0.227, 0.157, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 9
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "Silence in the archive. I will note your visit in the margin."

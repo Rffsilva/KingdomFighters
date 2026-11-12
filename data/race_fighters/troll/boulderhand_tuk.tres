@@ -41,4 +41,5 @@ hair_color = Color(0.290, 0.353, 0.188, 1)
 clothes_color = Color(0.353, 0.290, 0.220, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 4
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "Tuk throw rock. Rock hit you. Tuk happy."
