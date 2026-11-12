@@ -43,7 +43,7 @@ Before writing a new rule, see whether a boss can switch one of these on from it
 
 - A god can be a whole body of its own: body, arm and legs in `boss_bodies.py` plus the four pieces (helm, harness, gauntlets, greaves) in `orc_boss_armor.py`. The helm must cover the race head (about 17 x 15.6 x 17.6) and the `_skin` layers are dropped. Give the god's race pieces forged in copy of it (cruder, bolted on) so the race reads as imitating the god.
 - Offer whole-body entity sketches, not back items (Ricardo: "why are we focusing so much on the back items").
-- A body much wider or lower than the race's (Ulgrim, a sitting toad, 2026-11-12): `armor.WIDE` takes a third value and the build's `ground_drop` lets the pants canvas reach below the feet (`gen_lowpoly_art.py`, `CharacterPainter`).
+- A body much wider or lower than the race's (Ulgrim, a sitting toad, 2026-11-12): `armor.WIDE` takes a third value and the build's `ground_drop` lets the pants canvas reach below the feet (a body length: the painter grows it with the unit's size, so check the god at fight size in `world_shots.gd god1`, not only on the boss sheet) (`gen_lowpoly_art.py`, `CharacterPainter`).
 - `fused_head: true` in the build keeps the head with the body when a face spans helm and chest, so no seam doubles in motion. Stance `squat` holds the weapon low to the side.
 - Process that worked for Ulgrim: five whole-body sketches, Ricardo picks or mixes, a sample sheet with one open choice in two rows, then build.
 - Motion shots: `art_shots.gd -- bosses ... press=hit1..hit3 ticks=<n>` and `walk=<ticks>`.

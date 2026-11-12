@@ -523,6 +523,8 @@ func props() -> Array[Dictionary]:
 			out.append({"y": 1 << 29, "draw": func(canvas): _draw_yard_air(canvas, k)})
 	if not map.patrols.is_empty():
 		out.append({"y": 1 << 29, "draw": func(canvas): _draw_patrols(canvas)})
+	if map.region.god is UlgrimGod:
+		out.append_array(TrollView.god_props(self, map.region.god))
 	var marks := [[&"mast", map.mast], [&"spring", map.spring], [&"crypt", map.crypt_gate], [&"gate", map.region_gate],
 		[&"hoard", map.hoard_gate]]
 	if map.arena:
