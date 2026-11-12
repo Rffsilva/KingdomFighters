@@ -325,6 +325,10 @@ func _case(which: String) -> void:
 			var m: Node = _add(load("res://scripts/game/quest_log.gd").new())
 			m.open(_sheet(), QuestBook.Context.new())
 			await _check(which, m)
+			# Every tab, not only the one it opens on.
+			for i in m._tab_buttons.size():
+				m._set_tab(i)
+				await _check("%s_tab%d" % [which, i], m)
 			m.queue_free()
 		"main":
 			var m: Control = load("res://scenes/main_menu.tscn").instantiate()

@@ -277,12 +277,16 @@ def m_stop_arena():
 
 
 def m_stop_open_world():
-    """The Open World gate: two peaks and a gold road winding to them."""
-    far = poly([(-4, -6), (9, 16), (22, -6)], STONE, 3.6, 0.15) + poly([(5, 9), (9, 16), (13, 9), (9, 11)], BONE, 4.2, 0.1)
-    near = poly([(-22, -8), (-7, 18), (8, -8)], STONE, 4.4, 0.15).move(0, -1.0, 0) \
-        + poly([(-11, 11), (-7, 18), (-3, 11), (-7, 13)], BONE, 5.0, 0.1)
-    road = poly([(-10, -20), (10, -20), (1.6, -7), (-1.6, -7)], GOLD, 5.6, 0.15)
-    return far + near + road
+    """The Open World gate (redrawn in the to-do sweep, 2026-11-12: the old two peaks read as a
+    triangle): a stone arch standing open, green land and a sun beyond it, the gold road running out."""
+    arch = [(-21, -20), (-21, 4)] + [polar(0, 4, 21, 180 - 15 * k) for k in range(1, 12)] + [(21, 4), (21, -20)]
+    inner = [(-14, -20), (-14, 4)] + [polar(0, 4, 14, 180 - 15 * k) for k in range(1, 12)] + [(14, 4), (14, -20)]
+    m = poly(arch, STONE, 4.0, 0.15) + poly(inner, "#3a5a7a", 4.6, 0.1)
+    sun = disc(4.5, GOLD, at=(5, 10), n=10).move(0, 2.0, 0)
+    land = poly([(-14, -20), (-14, -2), (-6, 2), (4, -1), (14, 3), (14, -20)], "#4f7a3a", 5.4, 0.12)
+    road = poly([(-8, -20), (8, -20), (2, -1), (-1, -1)], GOLD, 6.2, 0.12)
+    keystone = poly([(-3, 22), (3, 22), (2.4, 26), (-2.4, 26)], GOLD, 5.0, 0.15)
+    return m + sun + land + road + keystone
 
 
 # --- The Timeline Manager (polish round 7, 2026-11-12) ---
