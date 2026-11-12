@@ -51,7 +51,7 @@ func _ready() -> void:
 	_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_page)
 	_back = Button.new()
-	_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+	_back.text = UiTheme.back_text()
 	_back.pressed.connect(close)
 	column.add_child(_back)
 	_root.visible = false

@@ -97,6 +97,7 @@ func _ready() -> void:
 	_settings = _build_settings()
 	add_child(_settings)
 	_sound_test = SoundTest.new()
+	_sound_test.own_hints = false
 	_sound_test.visible = false
 	_sound_test.closed.connect(_on_sound_test_closed)
 	add_child(_sound_test)
@@ -187,7 +188,7 @@ func _build_main() -> Control:
 			_open_battle = false
 			CharactersScreen.courtyard_slot = SurvivorSave.slot_of_saved()
 			SurvivorSave.resume_next = true
-			get_tree().change_scene_to_file(SURVIVORS), &"kingdom")
+			get_tree().change_scene_to_file(SURVIVORS), &"continue")
 	var play := _menu_button(column, "Play", func():
 		_open_battle = false
 		SoundPlayer.sfx(&"ui_start")
@@ -217,7 +218,7 @@ func _build_battle() -> Control:
 	_menu_button(column, "Versus", func():
 		Versus.main_controller = _last_controller
 		_open_mode(VERSUS), &"versus")
-	_menu_button(column, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _show_main, &"back")
+	_menu_button(column, UiTheme.back_text(), _show_main, &"back")
 	return column.get_parent()
 
 
@@ -393,7 +394,7 @@ func _show_info() -> void:
 	_info.visible = true
 	_info_hint.text = "Switch tabs: %s / %s or the arrow keys." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
-	_info_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+	_info_back.text = UiTheme.back_text()
 	_info_back.grab_focus()
 	_hints.set_items([MenuHints.tabs(), MenuHints.SELECT, MenuHints.BACK])
 
@@ -452,4 +453,4 @@ func _on_sound_test_closed() -> void:
 
 
 func _update_back() -> void:
-	_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+	_back.text = UiTheme.back_text()

@@ -99,6 +99,8 @@ var _name_edit: LineEdit
 var _creator: CharacterCreator
 var _box: PanelContainer
 var _side: PanelContainer
+## The page's scroll area, sized to its content on the pages that fit it.
+var _scroll: ScrollContainer
 var _side_body: VBoxContainer
 var _side_title: Label
 ## The page the Help page returns to (the level-up step it was opened from).
@@ -149,6 +151,7 @@ func _ready() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(scroll)
+	_scroll = scroll
 	_footer = VBoxContainer.new()
 	_footer.add_theme_constant_override("separation", 8)
 	column.add_child(_footer)
@@ -256,7 +259,7 @@ func _show_slots(focus_slot := -1) -> void:
 			first = main
 		if i == focus_slot:
 			focus = main
-	var back := _button(_footer, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)),
+	var back := _button(_footer, UiTheme.back_text(),
 		_leave_slots)
 	(focus if focus else first if first else back).grab_focus()
 
@@ -301,6 +304,7 @@ func _show_name(slot: int) -> void:
 	var next := _button(_body, "Save name", _rename)
 	_button(_body, UiTheme.keyed("Cancel", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), func(): _show_slots(slot))
 	next.grab_focus()
+	_fit_page()
 
 
 ## Saves the renamed character (an empty name keeps the old one).
@@ -401,6 +405,7 @@ func _show_delete(slot: int) -> void:
 		_show_slots(slot))
 	_body.add_child(gone)
 	cancel.grab_focus()
+	_fit_page()
 
 
 ## Level stats: a working copy of the character with every earned and unspent
@@ -447,10 +452,10 @@ func _show_trainer(slot: int) -> void:
 	reset.tooltip_text = "Take back all %d stat points and spend them again (free; Skills stay)" % CharacterSheet.points_at(c.picked(), rules)
 	_auto_toggle(_body)
 	_button(_body, "Combat options", _show_combat_options)
-	_button(_footer, UiTheme.keyed("Leave", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _leave_trainer)
+	_button(_footer, UiTheme.close_text("Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _leave_trainer)
 	(first if first else reset).grab_focus()
 	_draft = CharacterSheet.from_dict(c.to_dict())
-	_show_side(_draft.fighter_stats(BASE))
+	_fit_page()
 
 
 ## The Combat options at the Trainer (2026-11-02, the Combat Master's menu moved
@@ -463,7 +468,7 @@ func _show_combat_options() -> void:
 	var page := CombatOptionsPage.new()
 	combat_page = page
 	_body.add_child(page)
-	_button(_footer, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _show_trainer.bind(_slot))
+	_button(_footer, UiTheme.back_text(), _show_trainer.bind(_slot))
 	page.preset_buttons[AutoFlags.MANUAL].grab_focus()
 	_header.show_character(c)
 
@@ -602,7 +607,7 @@ func _show_help(_from: Page) -> void:
 	label.custom_minimum_size = Vector2(780, 0)
 	label.text = text
 	_body.add_child(label)
-	var back := _button(_body, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _help_back)
+	var back := _button(_body, UiTheme.back_text(), _help_back)
 	back.grab_focus()
 
 
@@ -957,6 +962,8 @@ func _start_page(page: Page, title: String) -> void:
 	_header.show_character(shown)
 	_side.visible = false
 	_size_box(BOX_SIZE)
+	if _scroll:
+		_scroll.custom_minimum_size.y = 0
 	for holder in [_body, _footer]:
 		for child in holder.get_children():
 			holder.remove_child(child)
@@ -968,6 +975,22 @@ func _start_page(page: Page, title: String) -> void:
 func _size_box(wanted: Vector2) -> void:
 	var window := get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
 	_box.custom_minimum_size = Vector2(wanted.x, minf(wanted.y, maxf(window.y - 24.0, 320.0)))
+
+
+## Sizes the page's window to what it holds (round 7: Trainer, Rename and Delete
+## were a few buttons in a tall empty panel): the box drops its fixed height and
+## the scroll area asks for its content's height, capped to the window.
+func _fit_page() -> void:
+	_box.custom_minimum_size.y = 0
+	_fit_scroll.call_deferred()
+
+
+func _fit_scroll() -> void:
+	if _scroll == null or not is_inside_tree():
+		return
+	var window := get_viewport_rect().size
+	var room := maxf(window.y - 24.0 - _header.get_combined_minimum_size().y - _footer.get_combined_minimum_size().y - 80.0, 120.0)
+	_scroll.custom_minimum_size.y = minf(_body.get_combined_minimum_size().y, room)
 
 
 func _text(s: String) -> Label:

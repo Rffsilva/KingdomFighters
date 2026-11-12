@@ -154,7 +154,7 @@ func _build_ui() -> void:
 	TextPrompt.attach(_code_edit, "Room code")
 	start.add_child(_code_edit)
 	_join_button = _button(start, "Join with code", _join)
-	_button(start, "Back", _leave)
+	_button(start, UiTheme.back_text(), _leave)
 
 	_panels[Screen.HOSTING] = _panel("Your room")
 	var hosting: VBoxContainer = _panels[Screen.HOSTING].get_meta("column")
@@ -200,7 +200,7 @@ func _build_ui() -> void:
 			_cycle_controls())
 	_ready_button = _button(pick, "Ready", _toggle_ready)
 	_opponent_label = _label(pick, "")
-	_button(pick, "Leave", _leave)
+	_button(pick, UiTheme.back_text(), _leave)
 
 	_panels[Screen.ENDED] = _panel("Match over")
 	var ended: VBoxContainer = _panels[Screen.ENDED].get_meta("column")

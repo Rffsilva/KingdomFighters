@@ -144,7 +144,7 @@ func _ready() -> void:
 	_stats_toggle.button_pressed = true
 	_stats_toggle.custom_minimum_size = Vector2(100 if UiTheme.small_screen() else 130, 44)
 	_button(header, "Kingdom Bank", func(): kingdom_requested.emit()).custom_minimum_size = Vector2(120 if UiTheme.small_screen() else 150, 44)
-	_button(header, UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START)), close).custom_minimum_size = \
+	_button(header, UiTheme.close_text(), close).custom_minimum_size = \
 		Vector2(100 if UiTheme.small_screen() else 190, 44)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)

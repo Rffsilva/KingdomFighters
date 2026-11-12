@@ -72,7 +72,7 @@ func open(id: StringName) -> void:
 	body.text = Glossary.topic(id, CONFIG, STYLE.grace)
 	scroll.add_child(body)
 	_close = Button.new()
-	_close.text = UiTheme.keyed("Close", "Esc / B")
+	_close.text = UiTheme.close_text("Esc / B")
 	_close.custom_minimum_size = Vector2(0, 44)
 	_close.pressed.connect(close)
 	column.add_child(_close)

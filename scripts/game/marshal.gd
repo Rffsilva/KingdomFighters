@@ -378,7 +378,7 @@ func _fill(focus: StringName) -> void:
 	_defend.pressed.connect(start_siege)
 	_body.add_child(_defend)
 	var leave := Button.new()
-	leave.text = "Close"
+	leave.text = UiTheme.close_text()
 	leave.custom_minimum_size = Vector2(0, 44)
 	leave.add_theme_font_size_override("font_size", 19)
 	leave.pressed.connect(close)
