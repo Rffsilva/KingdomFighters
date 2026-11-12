@@ -15,7 +15,7 @@ const WHEEL_RADIUS := 100.0
 const RIM_SHARE := 1.15
 const SPOKE_WIDTH := 3.0
 ## A motif's half size by rung and how high it rides over the floor.
-const MOTIF_SIZE := {3: 13.0, 4: 18.0, 5: 24.0}
+const MOTIF_SIZE := {3: 16.0, 4: 24.0, 5: 32.0}
 const MOTIF_LIFT := 34.0
 ## A vine's thorns, the stave's lines, how far apart they are.
 const THORNS := 4
@@ -71,11 +71,17 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 	_motifs(run, feet, al, false)
 
 
+## The great eye's light pool on the floor under it, through the after (the eye is in draw_air).
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	if StringName(vk(run, "motif", &"star")) == &"eye":
+		light_pool(to_screen(run.origin), EYE_WIDTH * 1.6, run.colors[0], al * clampf(1.0 - float(since_end(run)) / 60.0, 0.0, 1.0))
+
+
 func draw_air(run: Dictionary, al: float) -> void:
 	var motif: StringName = vk(run, "motif", &"star")
 	var feet := to_screen(run.pos)
-	if int(run.ended) >= 0:
-		# The after: the motifs ride on the live orbiters over everything.
+	if _loosed(run):
+		# Once loosed the motifs ride the live orbiters, over everything (the orbs are in the air too).
 		_motifs(run, feet, al, true, true)
 		_motifs(run, feet, al, false, true)
 	match motif:
@@ -98,6 +104,8 @@ func _wheel(run: Dictionary, feet: Vector2, al: float) -> void:
 	var n := _count(run)
 	var turn := tick() * 0.02
 	wash(feet, r, Color(colors[0], 0.14 * al))
+	if motif == &"eye":
+		light_pool(to_screen(run.origin), EYE_WIDTH * 1.6, colors[0], al * grow)
 	floor_arc(feet, r * grow, 0.0, TAU, Color(colors[0], al), 4.0)
 	match motif:
 		&"note":
@@ -139,7 +147,14 @@ func _spots(run: Dictionary, feet: Vector2) -> Array:
 	return out
 
 
+## Whether the orbiters are out (the motifs then ride them in draw_air).
+func _loosed(run: Dictionary) -> bool:
+	return int(run.ended) >= 0 or int(run.at) >= (run.action as ActionData).startup or String((run.action as ActionData).id).ends_with("_word") or String((run.action as ActionData).id).ends_with("_owl")
+
+
 func _motifs(run: Dictionary, feet: Vector2, al: float, back: bool, after := false) -> void:
+	if not after and _loosed(run):
+		return
 	var colors: Array = run.colors
 	var motif: StringName = vk(run, "motif", &"star")
 	var size := _size(run)
@@ -253,7 +268,6 @@ func _eye(run: Dictionary, al: float) -> void:
 		return
 	var c := feet - Vector2(0, EYE_HEIGHT)
 	var colors: Array = run.colors
-	light_pool(feet, EYE_WIDTH * 1.6, colors[0], al * open)
 	var lid := PackedVector2Array()
 	for k in 25:
 		var u := float(k) / 24.0

@@ -54,6 +54,11 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 	var colors: Array = run.colors
 	var r := _r(run)
 	if at < land:
+		# The rock's shadow on the target, growing as it falls (the rock is in draw_air).
+		var fall := mini(FALL_TICKS + (8 if _grand(run) else 0), land)
+		var fu := clampf(float(at - (land - fall) + 1) / fall, 0.0, 1.0)
+		if fu > 0.0:
+			shadow(c, ROCK * _scale(run) * (0.4 + 0.9 * fu * fu), al)
 		# The rune target tightening on the spot.
 		var u := startup_share(run)
 		var rr := r * (1.6 - 0.6 * u)
@@ -94,7 +99,6 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var u := float(since + 1) / fall
 		var head := top.lerp(c, u * u)
 		var along := (c - top).normalized()
-		shadow(c, ROCK * s * (0.4 + 0.9 * u), al)
 		if _grand(run):
 			for k in CHUNKS:
 				var lag := float(k + 1) * 0.12

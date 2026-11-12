@@ -86,6 +86,15 @@ func _floor(run: Dictionary, al: float) -> void:
 	var r := _r(run)
 	var colors: Array = run.colors
 	var g := 1.0 if int(run.ended) >= 0 else ease_out(startup_share(run))
+	var since := _since(run)
+	# Shadows and light of what hangs over the field (drawn in draw_air): on the floor, under the fighters.
+	match _kind(run):
+		&"chains":
+			shadow(c, BOOK_PAGE * 1.2 * g, al * (1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 40.0, 0.0, 1.0)))
+		&"sword":
+			shadow(c, 14.0 + 30.0 * (ease_in(startup_share(run)) if since < 0 else 1.0), al)
+		&"wings":
+			light_pool(c, _r(run) * 0.9, colors[0], al * (1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 50.0, 0.0, 1.0)))
 	match _kind(run):
 		&"chains":
 			var burnt := _since(run) >= 0
@@ -123,7 +132,6 @@ func _chained_book(run: Dictionary, al: float) -> void:
 	var sky := c - Vector2(0, BOOK_HEIGHT * g + sin(tick() * 0.1) * 4.0)
 	var open := 0.0 if since < 0 else clampf(float(since) / 6.0, 0.0, 1.0)
 	var fade := 1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 40.0, 0.0, 1.0)
-	shadow(c, BOOK_PAGE * 1.2 * g, al * fade)
 	book(sky, BOOK_PAGE * g, open, colors, al * fade, 4)
 	if since < 0:
 		# Chains wrap the shut book, glowing as the startup ends.
@@ -172,7 +180,6 @@ func _sword(run: Dictionary, al: float) -> void:
 	var since := _since(run)
 	var fall := ease_in(startup_share(run)) if since < 0 else 1.0
 	var tip := c - Vector2(0, SWORD_FROM * (1.0 - fall)) + Vector2(0, SWORD_SINK * (1.0 if since >= 0 else 0.0))
-	shadow(c, 14.0 + 30.0 * fall, al)
 	var up := Vector2(0, -1)
 	var hilt := tip + up * SWORD
 	var w := 15.0
@@ -206,7 +213,6 @@ func _wings(run: Dictionary, al: float) -> void:
 		beat = sin(PI * float(since) / BEAT_TICKS)
 	var fade := 1.0 if int(run.ended) < 0 else clampf(1.0 - float(since_end(run)) / 50.0, 0.0, 1.0)
 	var root := c - Vector2(0, 50.0)
-	light_pool(c, _r(run) * 0.9, colors[0], al * fade)
 	for side: float in [-1.0, 1.0]:
 		for row in WING_ROWS:
 			var u := float(row) / (WING_ROWS - 1)

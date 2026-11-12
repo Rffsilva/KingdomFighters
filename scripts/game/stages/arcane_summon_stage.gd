@@ -14,10 +14,10 @@ const GATE_AHEAD := 90.0
 const GATE_RADIUS := {4: 70.0, 5: 92.0}
 ## A beast emblem's half size by rung, how high it stands over the gate at the end of the startup, how far
 ## apart beasts stand, ticks of the leap, its arc's height and how far it flies with no familiar to go to.
-const BEAST_SIZE := {4: 34.0, 5: 46.0}
+const BEAST_SIZE := {4: 46.0, 5: 60.0}
 const RISE_HEIGHT := 70.0
 const BEAST_SPREAD := 0.95
-const LEAP_TICKS := 18
+const LEAP_TICKS := 24
 const LEAP_ARC := 80.0
 const LEAP_DEFAULT := 220.0
 ## Standing pieces of the gate: trees, lanterns, shelves (heights in px); the moon over the gate.
@@ -89,6 +89,13 @@ func _floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var gate: StringName = vk(run, "gate", &"circle")
 	wash(c, r * 1.15, Color(colors[0], 0.2 * al))
+	if int(run.ended) < 0 and int(run.at) < (run.action as ActionData).startup:
+		var kinds: Array = vk(run, "beasts", [&"wolf"])
+		var size: float = float(BEAST_SIZE.get(int(run.rung), 34.0)) * float(vk(run, "size", 1.0))
+		for k in kinds.size():
+			shadow(_beast_foot(run, k, kinds.size()), size * 0.7 * ease_out(startup_share(run)), al)
+	if &"moon" in vk(run, "extra", []):
+		light_pool(c, _radius(run) * 1.3, Color(style().bone), al)
 	match gate:
 		&"circle":
 			v._draw_rune(c, r, colors, al, tick())
@@ -225,7 +232,6 @@ func _moon(run: Dictionary, al: float) -> void:
 	var c := _gate(run)
 	var o := _open(run)
 	var spot := c - Vector2(0, MOON_HEIGHT)
-	light_pool(c, _radius(run) * 1.3, Color(style().bone), al * o)
 	var r := MOON_RADIUS * (0.6 + 0.4 * o)
 	facet(spot, r * 1.6, Color(style().bone, 0.18 * al))
 	v.draw_circle(spot, r + 3.0, Color(style().ink, 0.8 * al))
@@ -249,12 +255,10 @@ func _beasts(run: Dictionary, al: float) -> void:
 	var n := kinds.size()
 	for k in n:
 		var kind := StringName(kinds[k])
-		var spread := (float(k) - (n - 1) * 0.5) * BEAST_SPREAD * _radius(run) * 2.0 / maxf(n, 1)
-		var foot := ground(c, Vector2(spread, (k % 2) * 14.0))
+		var foot := _beast_foot(run, k, n)
 		var stand := foot - Vector2(0, (RISE_HEIGHT + size) * rise)
 		if since_loose < 0:
-			# Rising out of the gate, standing on it with a shadow.
-			shadow(foot, size * 0.7 * rise, al)
+			# Rising out of the gate, standing over it (its shadow is on the floor, in _floor).
 			beast(kind, stand, size * (0.4 + 0.6 * rise), dir_x, colors, al * rise)
 			continue
 		var u := clampf(float(since_loose) / LEAP_TICKS, 0.0, 1.0)
@@ -270,3 +274,9 @@ func _beasts(run: Dictionary, al: float) -> void:
 		beast(kind, ground_pt - Vector2(0, height), size * (1.0 - 0.45 * u), face, colors, al * (1.0 - u * u), -0.3 * face * sin(PI * u))
 		if since_loose == 0 and k == 0:
 			light(c, _radius(run) * 2.0, colors[0])
+
+
+## Where beast k of n stands on the gate (screen, floor).
+func _beast_foot(run: Dictionary, k: int, n: int) -> Vector2:
+	var spread := (float(k) - (n - 1) * 0.5) * BEAST_SPREAD * _radius(run) * 2.0 / maxf(n, 1)
+	return ground(_gate(run), Vector2(spread, (k % 2) * 14.0))

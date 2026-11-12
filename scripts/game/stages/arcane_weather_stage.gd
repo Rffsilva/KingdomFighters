@@ -77,6 +77,8 @@ func _floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	match _kind(run):
 		&"snow":
+			# The cloud's shadow on the field (the cloud hangs over it in draw_air).
+			shadow(c, r * 0.9, al * 0.6)
 			wash(c, r, Color(colors[1], 0.18 * al))
 			floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 3.0)
 			# Drifts: pale banks lying on the floor, more as the snow keeps falling.
@@ -97,6 +99,8 @@ func _floor(run: Dictionary, al: float) -> void:
 			v.draw_circle(Vector2.ZERO, r, Color(style().void_color, 0.7 * al))
 			v.draw_set_transform(Vector2.ZERO)
 			floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 3.0)
+			# The moon's pale pool on the dark floor under it.
+			light_pool(c, r * 0.6, colors[0], al)
 
 
 # --- Blizzard ---
@@ -107,7 +111,6 @@ func _blizzard(run: Dictionary, al: float) -> void:
 	var g := _grow(run)
 	var colors: Array = run.colors
 	var sky := c - Vector2(0, CLOUD_HEIGHT)
-	shadow(c, r * 0.9 * g, al * 0.6)
 	# Snow driving down from the cloud to the floor at a slant, each flake landing on its own spot.
 	if g > 0.5:
 		for k in count(FLAKES):
@@ -168,7 +171,6 @@ func _night(run: Dictionary, al: float) -> void:
 	var g := _grow(run)
 	var colors: Array = run.colors
 	var sky := c - Vector2(0, MOON_HEIGHT)
-	light_pool(c, r * 0.6 * g, colors[0], al)
 	var mr := MOON_RADIUS * g
 	facet(sky, mr * 1.9, Color(colors[0], 0.25 * al))
 	for k in 12:

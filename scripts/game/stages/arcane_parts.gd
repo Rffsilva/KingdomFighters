@@ -10,7 +10,7 @@ const GROUP_PATH := "res://scripts/game/stages/group_arcane.gd"
 ## A zone Skill's spot before its zone exists: its prey within its spawn distance, else this share of it ahead.
 const ZONE_AHEAD_SHARE := 1.0
 ## Beast emblems: how dark their fill is toward the ink, their outline, the rim of the core inside.
-const BEAST_DARK := 0.45
+const BEAST_DARK := 0.28
 const BEAST_INK := 3.5
 const BEAST_EYE := 0.09
 ## A rune glyph's stroke width as a share of its size.
@@ -168,7 +168,7 @@ func beast(kind: StringName, c: Vector2, size: float, dir_x: float, colors: Arra
 	inked(pts, Color(ink.lerp(colors[0], BEAST_DARK), 0.95 * al), BEAST_INK)
 	var rim := pts.duplicate()
 	rim.append(pts[0])
-	v.draw_polyline(rim, Color(colors[0], al), 2.0)
+	v.draw_polyline(rim, Color(colors[0], al), 3.0)
 	for e: Vector2 in EYES.get(kind, []):
 		facet(c + Vector2(e.x * dir_x, e.y).rotated(turn) * size, maxf(2.5, size * BEAST_EYE), Color(colors[1], al))
 
@@ -242,7 +242,7 @@ func dial(c: Vector2, r: float, hour: float, minute: float, colors: Array, al: f
 		var d := Vector2.from_angle(TAU * k / 12.0 - PI * 0.5)
 		var long := 0.74 if k % 3 == 0 else 0.8
 		band_line(ground(c, d * r * long), ground(c, d * r * 0.94), Color(colors[1], al), 4.0 if k % 3 == 0 else 2.0)
-	for hand in [[hour, 0.5, 9.0], [minute, 0.78, 5.0]]:
+	for hand in [[hour, 0.55, 13.0], [minute, 0.82, 8.0]]:
 		var d := Vector2.from_angle(float(hand[0]) - PI * 0.5)
 		band_line(c, ground(c, d * r * float(hand[1])), Color(colors[0], al), float(hand[2]), 4.0, 0.8)
 	facet(c, r * 0.07, Color(colors[1], al))
