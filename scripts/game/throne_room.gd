@@ -119,7 +119,8 @@ func _ready() -> void:
 	painter = ThroneRoomPainter.new(LAYOUT, STYLE, view)
 	view.floor_drawer = painter.draw_ground
 	view.props = painter.props()
-	view.light_scene(Color(0.85, 0.8, 0.9))
+	view.light_scene(painter.ambient(), painter.light_sources)
+	_read_levels()
 	touch.visible = touch.wants_visible()
 
 
@@ -129,6 +130,18 @@ func _make_menu(menu, layer: CanvasLayer):
 	menu.closed.connect(_on_menu_closed)
 	layer.add_child(menu)
 	return menu
+
+
+## The castle table's model shows the Kingdom's real buildings: the device's own, or the server's for an Online Kingdom.
+func _read_levels() -> void:
+	if remote_kingdom == "":
+		painter.levels = AccountStore.load_saved(account_path).realm.buildings.duplicate()
+	else:
+		var sync := VaultSync.service()
+		if sync != null:
+			sync.request({"op": "realm_get", "kingdom": remote_kingdom}, func(a: Dictionary):
+				if a.get("ok", false) and painter != null:
+					painter.levels = KingdomState.from_dict(a.get("realm", {})).buildings.duplicate())
 
 
 func _menu_up() -> bool:
@@ -145,6 +158,8 @@ func _physics_process(_delta: float) -> void:
 	var state := bindings.poll()
 	spot = {} if _menu_up() else LAYOUT.spot_at(feet())
 	painter.highlight = spot.get("id", &"")
+	painter.watch_at = Vector2(feet())
+	painter.watching = true
 	touch.interact_name = "" if spot.is_empty() else "Use"
 	var use: bool = state.interact.pressed
 	if not use:
@@ -189,6 +204,7 @@ func use_spot(id: StringName) -> void:
 
 
 func _on_menu_closed() -> void:
+	_read_levels()
 	get_tree().paused = false
 	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
