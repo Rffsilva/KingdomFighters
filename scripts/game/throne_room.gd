@@ -78,7 +78,10 @@ static func make_sim(c: CharacterSheet) -> CombatSim:
 
 
 func _ready() -> void:
-	SoundPlayer.music(&"courtyard")
+	SoundPlayer.music(&"hall")
+	SoundPlayer.ambience(&"")
+	SoundPlayer.space(&"keep")
+	SoundPlayer.sfx(&"castle_door")
 	Engine.physics_ticks_per_second = CombatSim.TICKS_PER_SECOND
 	TouchControls.fit_screen(get_tree().root)
 	get_tree().root.size_changed.connect(func(): TouchControls.fit_screen(get_tree().root))
@@ -215,6 +218,7 @@ func _on_menu_closed() -> void:
 func leave() -> void:
 	if _menu_up():
 		return
+	SoundPlayer.space(&"")
 	load("res://scripts/game/courtyard.gd").arrive_at = &"throne"
 	open_scene.call(COURTYARD)
 
