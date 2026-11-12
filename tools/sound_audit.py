@@ -4,7 +4,7 @@ bright and how major every music track is. The sound direction
 (.claude/skills/sound-bible) is dark and dangerous: low, heavy, hard hitting
 effects and minor, low-registered music; these numbers find what isn't.
 
-  python3 tools/sound_audit.py sfx [--json out.json] [--all]
+  python3 tools/sound_audit.py sfx [--json out.json] [--all] [--bank other.bank]   (also check, ladder, families)
   python3 tools/sound_audit.py music [--json out.json]
   python3 tools/sound_audit.py families            every family of sounds, averaged
   python3 tools/sound_audit.py recipes             how much of each recipe is chip voices
@@ -139,8 +139,8 @@ LADDER_BLOW_MS = 250.0
 RISE_OK_PREFIXES = ("ui_", "jingle_", "gold_", "potion_", "gem_upgrade", "heal", "buff_", "chest_open")
 
 
-def read_bank(path=BANK):
-    with open(path, "rb") as f:
+def read_bank(path=None):
+    with open(path or BANK, "rb") as f:
         data = f.read()
     assert data[:4] == b"KFSB", "not a sound bank"
     version, rate, count = struct.unpack("<HIH", data[4:12])
@@ -784,10 +784,15 @@ def main():
     ap.add_argument("files", nargs="*")
     ap.add_argument("--json")
     ap.add_argument("--all", action="store_true", help="list unflagged sounds too")
-    ap.add_argument("--bank", action="append", help="audition: a bank to play from (twice to compare A then B)")
+    ap.add_argument("--bank", action="append", help="audition: a bank to play from (twice to compare A then B); "
+                    "sfx, families, check, ladder: the bank to measure")
     ap.add_argument("--jobs", type=int, default=4, help="mix: how many tracks are measured at once")
     ap.add_argument("--names", help="audition: comma separated sound names, a trailing * for a prefix")
     args = ap.parse_args()
+    if args.bank and args.what in ("sfx", "families", "check", "ladder"):
+        # Measure another bank (a sound frame's candidate) instead of audio/sfx.bank.
+        global BANK
+        BANK = args.bank[0]
     if args.what == "audition":
         audition(args.files[0], args.names.split(","), args.bank or [BANK])
         return
