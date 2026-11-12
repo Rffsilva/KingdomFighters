@@ -1,6 +1,8 @@
 # Faith group stages: the plan (Cleric and Crusader Supers)
 
-46 Supers (34 Cleric, 12 Crusader) on 14 stage classes. Every stage extends `faith_parts.gd` (the group's shared
+46 Supers (34 Cleric, 12 Crusader) on 13 stage classes: faith_pillar, faith_sanctum, faith_blaze, faith_descend,
+faith_heavens, faith_wings, faith_wheel, faith_nova, faith_divine, faith_ray, faith_strike, faith_blessing,
+faith_ascension (one file each, `<look>_stage.gd`). Every stage extends `faith_parts.gd` (the group's shared
 helpers: the run's caster index, its live projectiles, the spot a ground cast lands on, columns, wings, halos,
 crosses, suns, flames, chains). Each class keeps a `VARIANTS := {id: {...}}` table: the variant changes the
 silhouette (emblem, count, arrangement or motion), never only the colour. Follow-ups carry their parent's look.
@@ -23,9 +25,9 @@ silhouette (emblem, count, arrangement or motion), never only the colour. Follow
 | Triune Pillars (`triune_pillars` + 2 follow-ups) | three pillars, a trinity | `faith_pillar` (triune: three columns in a row joined by a triangle) |
 | Hammer of Dawn (`hammer_of_dawn`) | a giant hammer of light falls | `faith_descend` (hammer: a maul head swings down, crater and rays) |
 | Palm of Heaven (`buddhas_palm`) | a colossal palm comes down | `faith_descend` (palm: an open hand presses down, a palm print left) |
-| Heaven's Gate (`heavens_gate`) | a gate of light opens on the foe | `faith_gate` (ground: arched doors open, a spiral drags in) |
-| Heaven's Thunder (`heavens_thunder`) | heaven's gate in the sky, thunder | `faith_gate` (sky: a gate in a cloud ring, bolts rain down) |
-| Rain of Light (`rain_of_light`) | spears of light rain down | `faith_spears` (spears fall and stand in the ground) |
+| Heaven's Gate (`heavens_gate`) | a gate of light opens on the foe | `faith_heavens` (gate: arched doors open, a spiral drags in) |
+| Heaven's Thunder (`heavens_thunder`) | heaven's gate in the sky, thunder | `faith_heavens` (thunder: a gate in a cloud ring, bolts rain down) |
+| Rain of Light (`rain_of_light`) | spears of light rain down | `faith_heavens` (spears: fall and stand in the ground) |
 | Angelic Descent (`angelic_descent`) | rise on wings, come down in light | `faith_wings` (angel: two great wings, a landing column) |
 | Seraph's Descent (`seraphs_descent`) | a seraph crashes down in fire | `faith_wings` (seraph: six fiery wings, a burning cross scorch) |
 | Host of Angels (`host_of_angels`) | twelve angels wheel round you | `faith_wheel` (host: winged angels with halos on each orbiter) |
@@ -35,10 +37,10 @@ silhouette (emblem, count, arrangement or motion), never only the colour. Follow
 | Hymn of Dawn (`hymn_of_dawn`) | the dawn rises round you | `faith_nova` (dawn: a half sun rises behind you, rays fan) |
 | Sanctuary (`sanctuary_of_light`) | a ward pushes foes back | `faith_nova` (ward: a ring of shield stones bursts out and holds) |
 | The Last Crusade (`last_crusade`) | a cross of holy fire splits the earth | `faith_nova` (cross: a burning cross cracks out to the reach) |
-| Divine Intervention (`divine_intervention`) | a hand of god reaches down | `faith_heaven` (hand: clouds part, a giant hand reaches, light bursts) |
-| Divine Resurrection (`divine_resurrection`) | heaven raises you, ankh | `faith_heaven` (ankh: a wide column, a rising ankh and wings) |
-| Requiem of Light (`requiem_of_light`) | a tolling bell, the requiem | `faith_heaven` (bell: a great bell tolls, sound rings fall each hit) |
-| Revelation (`revelation`) | the last book opens in the sky | `faith_heaven` (book: an open book, pages and light shafts falling) |
+| Divine Intervention (`divine_intervention`) | a hand of god reaches down | `faith_divine` (hand: clouds part, a giant hand reaches, light bursts) |
+| Divine Resurrection (`divine_resurrection`) | heaven raises you, ankh | `faith_divine` (ankh: a wide column, a rising ankh and wings) |
+| Requiem of Light (`requiem_of_light`) | a tolling bell, the requiem | `faith_divine` (bell: a great bell tolls, sound rings fall each hit) |
+| Revelation (`revelation`) | the last book opens in the sky | `faith_divine` (book: an open book, pages and light shafts falling) |
 | Ray of Absolution (`ray_of_absolution`) | a holy ray binds the sinner | `faith_ray` (ray: a straight beam, chains bind its end) |
 | Super Fireball (`super_fireball`) | a huge fireball | `faith_ray` (fireball: a great fire orb with a comet tail) |
 | Cleansing Fire (`cleansing_fire`) | a wall of fire rolls forward | `faith_ray` (wave: a rolling wall of flame tongues) |
