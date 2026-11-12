@@ -118,6 +118,9 @@ static func hit_form(a: ActionData, looks: EffectLooks) -> StringName:
 		return LANCE
 	if element in SLAM_ELEMENTS:
 		return SLAM
+	# A long straight rush lands as a thrust whatever element its name earned it (Wraith Thrust is arcane).
+	if absi(a.move_distance) >= LANCE_MIN_REACH:
+		return LANCE
 	return ARC
 
 
