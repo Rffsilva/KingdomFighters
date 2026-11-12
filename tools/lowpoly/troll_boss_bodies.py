@@ -7,7 +7,8 @@ unit's folder when it exists.
   troll_boulderchin  slabs of grey rock grown over the shoulders, chest and forearms, a stone fist
   troll_greasetooth  a vast tallow-slick belly with drips, a greasy apron of fat
   troll_stalagmaw    pale limestone spikes down the ribs and spine, a blue crystal at the shoulder
-  troll_ulgrim       strata bands over the torso, snow on the shoulders, ore flecks
+  troll_ulgrim       not a troll: the capped Cave Toad (a core under the chest piece's mass, a toad foreleg, legs of
+                     its own)
 """
 import armor  # noqa: F401  (loads the armor modules in their order)
 import human as H
@@ -100,25 +101,19 @@ def _stalagmaw_arm():
 
 
 def _ulgrim_body():
-    m = R.troll_body()
-    for k, c in enumerate((A.STRATA_A, A.STRATA_B, A.STRATA_C, A.STRATA_B)):
-        m += sphere((0, 8.6 + k * 0.2, 31.0 + k * 5.0), (11.0 - k * 0.6, 1.3, 1.9), 6, 3, c)
-    for side in (-1, 1):
-        m += sphere((side * 14.4, 0.0, 52.0), (7.8, 7.2, 5.6), 6, 4, A.STRATA_B)
-        m += sphere((side * 14.4, 0.0, 56.4), (6.4, 6.0, 2.6), 6, 4, A.SNOW)
-    m += sphere((0, -8.0, 50.0), (11.0, 5.6, 7.0), 6, 4, A.STRATA_A)
-    m += sphere((0, -8.0, 57.0), (7.0, 4.2, 2.6), 6, 4, A.SNOW)
-    for p in ((-5, 10.6, 44), (6, 10.4, 40), (1, 10.8, 49)):
-        m += sphere(p, 1.0, 4, 3, A.COPPER_LIGHT)
-    return m
+    """Ulgrim is not a troll: a plain core under his chest piece, which carries the capped Cave Toad's whole mass
+    (shapes in troll_boss_armor.py, where his armor is fitted to them)."""
+    return A.ulgrim_body()
 
 
 def _ulgrim_arm():
-    m = R.troll_arm()
-    m += sphere((0, 0.6, -6.0), (5.6, 5.2, 1.2), 6, 3, A.STRATA_B)
-    m += sphere((0, 0.6, -10.0), (5.2, 4.8, 1.2), 6, 3, A.STRATA_C)
-    m += sphere((0, 0.4, 1.4), (6.4, 6.0, 2.0), 6, 4, A.SNOW)
-    return m
+    """A thick toad foreleg with a broad knobbed hand."""
+    return A.ulgrim_arm()
+
+
+def _ulgrim_legs(frame):
+    """His own short hind legs, in place of the troll's."""
+    return A.ulgrim_legs(frame)
 
 
 VARIANTS = {
@@ -131,3 +126,4 @@ VARIANTS = {
 
 for _id, (_b, _a) in VARIANTS.items():
     R.BODIES[_id] = (_b, _a, R.troll_legs)
+R.BODIES["troll_ulgrim"] = (_ulgrim_body, _ulgrim_arm, _ulgrim_legs)

@@ -5,7 +5,7 @@ weapons (grip at the top, modeled along -z). weapons.py merges WEAPONS from here
   boulderchin_sling   Boulderchin: a boulder in a net of rope on a short haft (he throws what he carries)
   greasetooth_ladle   Old Greasetooth: an iron ladle as big as a bathtub, green grease in the bowl
   stalagmaw_pick      Stalagmaw: a haft ending in a long pale stalagmite spike
-  ulgrim_cairn        Ulgrim: a pine trunk stacked with boulders, glowing crystals in the gaps
+  ulgrim_cairn        Ulgrim: a pine trunk stacked with boulders, cyan cave crystals in the gaps
 """
 from late_boss_weapons import *  # noqa: F401,F403 (the shapes and the colors)
 
@@ -17,6 +17,8 @@ GREASE_DARK = "#5e7a22"
 LIME = "#d8d2bc"
 LIME_DARK = "#a39d86"
 ROPE = "#8a7048"
+CAVE_GLOW = "#57f0cc"       # Ulgrim's crystal: the cyan of the cave crystal on his back
+CAVE_GLOW_DEEP = "#2f9a8c"
 
 
 def mossback_club():
@@ -75,8 +77,8 @@ def ulgrim_cairn():
         z = -L + 24 - i * 0 + (0, 14, 28, 40)[i] - 24
         m += box((x, 0, z), (w, w * 0.8, h), (SLAB, SLAB_DARK, SLAB_LIGHT, SLAB)[i]).jitter(1.2, 3 + i)
     for side in (-1, 1):
-        m += glowing(cone((side * 14.0, 3.0, -L + 22), (side * 20.0, 3.0, -L + 44), 3.4, 5, CRYSTAL))
-    m += glowing(cone((0, 8.0, -L + 30), (0, 10.0, -L + 52), 3.0, 5, CRYSTAL_DARK))
+        m += glowing(cone((side * 14.0, 3.0, -L + 22), (side * 20.0, 3.0, -L + 44), 3.4, 5, CAVE_GLOW))
+    m += glowing(cone((0, 8.0, -L + 30), (0, 10.0, -L + 52), 3.0, 5, CAVE_GLOW_DEEP))
     return m
 
 

@@ -344,7 +344,9 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var own := race_look.folder if race_look and race_look.own_body else ""
 	own = _unit_body_folder(f, own)
 	_body_folder = own
-	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop, own)
+	# A god that sits wide on the ground reaches further below its feet (data/boss_builds.json "ground_drop").
+	var ground := float(boss_build(f.stats.unit).get("ground_drop", 0.0))
+	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop + ground, own)
 	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
 	if not kick.is_empty() and kick.behind:
 		_draw_kick_leg(canvas, kick, tint)
@@ -428,6 +430,11 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 	# Body and head move together; the head leans a bit further.
 	var body_shift: Vector2 = anim.body
 	var head_shift: Vector2 = anim.head
+	# A boss whose head is one mass with its body (data/boss_builds.json "fused_head": Ulgrim's toad, split across
+	# the helm and the chest piece) never trails or turns its head apart from the body, or the join would show.
+	var fused := bool(boss_build(f.stats.unit).get("fused_head", false))
+	if fused:
+		head_shift = body_shift
 
 	# A two-handed weapon is held at the butt by the hand nearer the camera,
 	# so both hands stay in view: facing left, the hands swap roles.
@@ -488,7 +495,8 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 		"head_shift": head_shift, "arms": arms, "order": order, "tilt": tilt, "hip": hip,
 		"body_facing": posmod(facing + roundi(anim.twist / step_45), 8),
 		# The head keeps to the plain twist of the move: a big blow's deeper coil turns the body, not the eyes.
-		"head_facing": posmod(facing + roundi(anim.twist * rig.head_twist_follow / _by_rung(rig.rung_twist, _rung_now(f)) / step_45), 8),
+		"head_facing": posmod(facing + roundi(anim.twist / step_45), 8) if fused else
+			posmod(facing + roundi(anim.twist * rig.head_twist_follow / _by_rung(rig.rung_twist, _rung_now(f)) / step_45), 8),
 		"lunge": anim.lunge, "fall": anim.fall, "hair_shift": anim.hair}
 
 
