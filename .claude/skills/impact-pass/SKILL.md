@@ -17,7 +17,7 @@ Ricardo, 2026-11-11: Skills and attacks are "not as impactful as I want". The pa
 | View: shake, burst, ring, chips, flash, camera punch, scar, trail width, Super dim | `ImpactWeight` tables (`scripts/game/impact_weight.gd`) |
 | Effects: tiered bursts per element, ground scars, weapon trails, the Super's gather and release | `ImpactFx` (`scripts/game/impact_fx.gd`) |
 | Motion: coil, dip, lean, step, head lead, overshoot, hold, freeze push, off arm, gather, the victim's knock | rig keys `rung_*`, `gather_*`, `victim_*` in `scripts/game/sprite_rig.gd` |
-| Sound files | `tools/audio/`: `dark.crack` / `dark.bite`, `HIT_DB`, `CRACK_SHARE`, the blasts, aftermath, kill, `super_start` |
+| Sound files | Since 2026-11-12 the combat sounds are CC0 recordings: `tools/audio/sfx_sampled.py` (hits, blasts, `blast_boom`, aftermath, kill, `hit_super`, `super_start`; `finish` lays the recorded crack by share and sets each id's frozen loudness from `sampled_targets.json`; `FLIPPED` keeps rung 4 and 5 layers in phase), the direction in `sampled.DIRECTION` / `PROFILES`. The synthesized `dark.crack` / `dark.bite`, `HIT_DB`, `CRACK_SHARE` in `sfx_lib.py` no longer make these ids. Levels between rungs: change the director's `*_MIX`, never a frozen target. |
 | Sound mix | `SoundDirector` `HIT_MIX`, `BLAST_MIX`, `SUPER_MIX`, `BOOM_MIX`, `AFTERMATH_MIX`, `CRY_MIX`, `KILL_MIX` |
 
 ## Rules
