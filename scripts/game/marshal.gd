@@ -18,6 +18,7 @@ signal changed
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const BATTLE: BattleConfig = preload("res://data/battles/battle_config.tres")
+const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 const KINGDOM: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 ## Open to players since 2026-11-12; false would show the Marshal only with the dev flag.
 const ENABLED_FOR_ALL := true
@@ -112,7 +113,9 @@ func _take_realm(a: Dictionary) -> void:
 
 ## Why one soldier of `kind` can't be hired now, "" when it can (KingdomState.hire_problem).
 func problem_of(kind: StringName) -> String:
-	return realm().hire_problem(kind, 1, BATTLE)
+	if remote_kingdom == "" and account != null:
+		account.realm.settle(int(clock.call()), CASTLE)
+	return realm().hire_problem(kind, 1, BATTLE, CASTLE)
 
 
 ## Hires one soldier of `kind` with the treasury. Returns "" when it was done (or asked of the server), else the
@@ -135,7 +138,7 @@ func hire(kind: StringName) -> String:
 			_busy = false
 			if not a.get("ok", false):
 				var why := str(a.get("error", ""))
-				message = _problem_text(why, kind) if why in ["gold", "full", "archers", "elite", "unknown"] else "The Kingdom can't be reached. Try again."
+				message = _problem_text(why, kind) if why in ["gold", "full", "archers", "elite", "food", "unknown"] else "The Kingdom can't be reached. Try again."
 			else:
 				_take_realm(a)
 				message = "One more %s joins the army." % str(kind)
@@ -144,7 +147,7 @@ func hire(kind: StringName) -> String:
 			if is_open():
 				_fill(kind))
 		return ""
-	var done := account.realm.hire(sheet.name, kind, 1, int(clock.call()), KINGDOM, BATTLE)
+	var done := account.realm.hire(sheet.name, kind, 1, int(clock.call()), KINGDOM, BATTLE, CASTLE)
 	if done != "":
 		message = _problem_text(done, kind)
 		_fill(kind)
@@ -178,10 +181,11 @@ func pick_threat(t: int) -> void:
 
 func _problem_text(problem: String, kind: StringName) -> String:
 	match problem:
-		"gold": return "The treasury holds %d gold; a %s costs %d." % [realm().treasury, kind, BATTLE.price_of(kind)]
+		"gold": return "The treasury holds %d gold; a %s costs %d." % [realm().treasury, kind, realm().hire_price(kind, BATTLE, CASTLE)]
 		"full": return "The army is full: %d soldiers." % BATTLE.army_cap()
 		"archers": return "Archers are at most one in %d of the army." % BATTLE.archer_one_in
 		"elite": return "One Elite to a battalion."
+		"food": return "The stores hold %d food; a %s needs %d." % [realm().goods_of(&"food"), kind, CASTLE.food_of(kind)]
 	return "That can't be hired."
 
 
@@ -286,7 +290,9 @@ func _chip(parent: Control, kind: StringName, problem: String) -> void:
 	var red := STYLE.health.lightened(0.15)
 	match problem:
 		"gold":
-			_mark(parent, ItemIcons.gold_texture(), "%d / %d" % [state.treasury, BATTLE.price_of(kind)], 15, red)
+			_mark(parent, ItemIcons.gold_texture(), "%d / %d" % [state.treasury, realm().hire_price(kind, BATTLE, CASTLE)], 15, red)
+		"food":
+			_mark(parent, GoodIcons.texture(&"food"), "%d / %d" % [state.goods_of(&"food"), CASTLE.food_of(kind)], 15, red)
 		"full":
 			_mark(parent, ItemIcons.menu_texture(&"kingdom"), "%d / %d" % [state.army_total(), BATTLE.army_cap()], 15, red)
 		"archers", "elite":
@@ -323,14 +329,14 @@ func _fill(focus: StringName) -> void:
 		tile.icon_view.set_texture(kind_texture(kind))
 		tile.icon_view.set_count(state.army_count(kind))
 		tile.name = str(kind)
-		tile.tooltip_text = "%s: %d gold" % [str(kind).capitalize(), BATTLE.price_of(kind)]
+		tile.tooltip_text = "%s: %d gold" % [str(kind).capitalize(), realm().hire_price(kind, BATTLE, CASTLE)]
 		tile.modulate = Color(1, 1, 1, 0.55) if problem != "" else Color.WHITE
 		tile.pressed.connect(hire.bind(kind))
-		tile.focus_entered.connect(func(): _focus_line.text = "Hire a %s for %d gold" % [str(kind).capitalize(), BATTLE.price_of(kind)])
+		tile.focus_entered.connect(func(): _focus_line.text = "Hire a %s for %d gold" % [str(kind).capitalize(), realm().hire_price(kind, BATTLE, CASTLE)])
 		cell.add_child(tile)
 		_tiles.append(tile)
 		if problem == "":
-			_mark(cell, ItemIcons.gold_texture(), str(BATTLE.price_of(kind)), 15)
+			_mark(cell, ItemIcons.gold_texture(), str(realm().hire_price(kind, BATTLE, CASTLE)), 15)
 		else:
 			_chip(cell, kind, problem)
 		if focus == kind:

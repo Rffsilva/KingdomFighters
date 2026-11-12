@@ -35,6 +35,9 @@ BARRACKS_GOLD_PERCENT_PER_LEVEL = 3
 WATCHTOWER_ARCHERS = [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 6]
 FOOD_TO_HIRE = {"grunt": 5, "archer": 8, "champion": 20, "elite": 60}
 STARTING_GOODS = {"food": 100, "timber": 150, "stone": 100}
+CART_PER_LEVEL = {"food": 3, "timber": 4, "stone": 3}   # per monster level at depth 100%
+CART_DEPTH_PERCENT = [0, 50, 100, 160, 250]                # chest depth 1 (a Survivor run) to 4 (a god)
+CART_CAP = {"food": 2000, "timber": 2000, "stone": 2000}   # one report, a server clamps to it
 SWORN_LIMIT = 2
 SWORN_MIN_LEVEL = 10
 
@@ -83,6 +86,9 @@ def main():
     L.append("barracks_gold_percent_per_level = %d" % BARRACKS_GOLD_PERCENT_PER_LEVEL)
     L.append("watchtower_archers = " + arr(WATCHTOWER_ARCHERS))
     L.append("food_to_hire = {" + ", ".join('"%s": %d' % (k, v) for k, v in FOOD_TO_HIRE.items()) + "}")
+    L.append("cart_per_level = {" + ", ".join('"%s": %d' % (k, v) for k, v in CART_PER_LEVEL.items()) + "}")
+    L.append("cart_depth_percent = " + arr(CART_DEPTH_PERCENT))
+    L.append("cart_cap = {" + ", ".join('"%s": %d' % (k, v) for k, v in CART_CAP.items()) + "}")
     L.append("sworn_limit = %d" % SWORN_LIMIT)
     L.append("sworn_min_level = %d" % SWORN_MIN_LEVEL)
     with open(OUT, "w") as f:

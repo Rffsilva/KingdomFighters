@@ -31,6 +31,11 @@ const MAX_LEVEL := 10
 @export var watchtower_archers: Array = []
 ## Food a soldier of each kind costs to hire.
 @export var food_to_hire: Dictionary = {}
+## Goods carts (a chest brings one home): per good, units per monster level at depth 100%, the percent of that by the
+## chest's depth (index 1 to 4, index 0 unused), and the most one report may add (a server clamps a client's claim).
+@export var cart_per_level: Dictionary = {}
+@export var cart_depth_percent: Array = []
+@export var cart_cap: Dictionary = {}
 ## Sworn fighters per member and the level a character needs to be sworn.
 @export var sworn_limit := 2
 @export var sworn_min_level := 10
@@ -83,3 +88,24 @@ func archers_at(level: int) -> int:
 
 func food_of(kind: StringName) -> int:
 	return int(food_to_hire.get(str(kind), 0))
+
+
+## The cart a chest of `depth` (1 to 4) at monster level `monster_level` brings home: {good: amount}.
+func cart_for(monster_level: int, depth: int) -> Dictionary:
+	var pct := int(cart_depth_percent[clampi(depth, 0, cart_depth_percent.size() - 1)]) if not cart_depth_percent.is_empty() else 100
+	var out := {}
+	for good in GOODS:
+		var n: int = int(cart_per_level.get(str(good), 0)) * maxi(monster_level, 1) * pct / 100
+		if n > 0:
+			out[str(good)] = n
+	return out
+
+
+## `cart` with every good clamped to the cap (what a report may add).
+func clamp_cart(cart: Dictionary) -> Dictionary:
+	var out := {}
+	for good in GOODS:
+		var n := clampi(int(cart.get(str(good), 0)), 0, int(cart_cap.get(str(good), 0)))
+		if n > 0:
+			out[str(good)] = n
+	return out

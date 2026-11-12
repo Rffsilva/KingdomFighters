@@ -8,7 +8,11 @@ const C: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 const B: BattleConfig = preload("res://data/battles/battle_config.tres")
 const HOUR := 3600
 
+const BASE_RULES: ServerRules = preload("res://data/server_rules.tres")
+const DIR := "user://test_castle_server"
+
 var _failures: Array[String] = []
+var _state: ServerState
 
 
 func _check(ok: bool, what: String) -> void:
@@ -25,6 +29,8 @@ func _initialize() -> void:
 	_test_hire()
 	_test_effects()
 	_test_save()
+	_test_cart_rules()
+	_test_server()
 	if _failures.is_empty():
 		print("test_castle: all passed")
 		quit(0)
@@ -231,3 +237,81 @@ func _test_save() -> void:
 	_check(KingdomState.new().to_dict().keys().size() == 4, "a fresh Kingdom saves no castle keys")
 	var junk := KingdomState.from_dict({"buildings": {"keep": 99, "moat": 3}, "goods": {"food": -4}})
 	_check(junk.building_level(&"keep") == 10 and not junk.buildings.has("moat") and junk.goods_of(&"food") == 0, "junk is clamped")
+
+
+# --- C2: carts, the dues and the server ---
+
+func _test_cart_rules() -> void:
+	var small := C.cart_for(5, 1)
+	var big := C.cart_for(5, 4)
+	_check(int(big.get("timber", 0)) > int(small.get("timber", 0)) and int(small.get("food", 0)) > 0, "a deeper chest carries more")
+	_check(int(C.cart_for(20, 2).get("stone", 0)) > int(C.cart_for(5, 2).get("stone", 0)), "higher monsters carry more")
+	_check(int(C.clamp_cart({"food": 99999, "bogus": 5}).get("food", 0)) == int(C.cart_cap["food"]) and not C.clamp_cart({"bogus": 5}).has("bogus"), "a claim is clamped")
+	var loot := ChestLoot.new()
+	loot.cart = {"food": 10}
+	var entries: Array[Dictionary] = [{"loot": loot}, {"loot": loot}]
+	_check(int(KingdomDues.cart_of(entries).get("food", 0)) == 20, "the dues add the waiting carts")
+	var acc := AccountChest.new()
+	var stored := KingdomDues.pay_cart_local(acc, {"food": 20}, 1000)
+	_check(int(stored.get("food", 0)) == 20 and acc.realm.goods_of(&"food") == int(C.starting_goods["food"]) + 20, "a cart is paid to the device's Kingdom")
+	var b := KingdomState.new()
+	_check(b.hire_price(&"grunt", B, C) == B.price_of(&"grunt") and b.hire_price(&"grunt", B) == B.price_of(&"grunt"), "no Barracks, no discount")
+	b.buildings["barracks"] = 10
+	_check(b.hire_price(&"grunt", B, C) == B.price_of(&"grunt") * 70 / 100, "the Barracks cut the price")
+
+
+func _ask(op: Dictionary) -> Dictionary:
+	var got := [{}]
+	_state.handle(op, func(a: Dictionary): got[0] = a)
+	return got[0]
+
+
+func _test_server() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
+	for old in DirAccess.get_files_at(DIR):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DIR + "/" + old))
+	var rules: ServerRules = BASE_RULES.duplicate()
+	rules.password_rounds = 20
+	_state = ServerState.new(SaveStore.new(DIR), rules)
+	var now := [100000]
+	_state.kingdoms.clock = func() -> int: return now[0]
+	var ann := _ask({"op": "register", "email": "a@x.com", "name": "Ann", "password": "longpassword", "invite": _state.ensure_bootstrap()})
+	var bob := _ask({"op": "register", "email": "b@x.com", "name": "Bob", "password": "longpassword",
+		"invite": _ask({"op": "make_access", "token": ann.token}).token})
+	var code: String = _ask({"op": "create_kingdom", "token": ann.token, "name": "Ember"}).code
+	_ask({"op": "join", "token": bob.token, "invite": _ask({"op": "make_invite", "token": ann.token, "kingdom": code}).token})
+	var first := KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm)
+	_check(first.goods_of(&"food") == int(C.starting_goods["food"]) and first.produced_at == 100000, "realm_get settles the starting goods")
+	_check(_ask({"op": "realm_build", "token": bob.token, "kingdom": code, "building": "keep"}).get("error") == "not_admin", "a member may not build")
+	_check(_ask({"op": "realm_build", "token": ann.token, "kingdom": code, "building": "keep"}).get("error") == "cannot_build", "the Keep needs gold the treasury lacks")
+	var held := _ask({"op": "vault_get", "token": ann.token})
+	var chest: Dictionary = held.chest
+	chest["gold"] = 5000
+	_ask({"op": "vault_put", "token": ann.token, "rev": held.rev, "roster": held.roster, "chest": chest})
+	_ask({"op": "realm_give", "token": ann.token, "kingdom": code, "amount": 3000})
+	_check(_ask({"op": "realm_build", "token": ann.token, "kingdom": code, "building": "farm"}).get("error") == "cannot_build", "the Keep comes first")
+	var keep := _ask({"op": "realm_build", "token": ann.token, "kingdom": code, "building": "keep"})
+	_check(keep.get("ok", false) and KingdomState.from_dict(keep.realm).building_level(&"keep") == 1, "an admin builds the Keep")
+	_ask({"op": "realm_cart", "token": ann.token, "kingdom": code, "cart": {"timber": 300, "stone": 200}})
+	var farm := _ask({"op": "realm_build", "token": ann.token, "kingdom": code, "building": "farm"})
+	_check(farm.get("ok", false) and KingdomState.from_dict(farm.realm).building_level(&"farm") == 1, "...then the farm")
+	now[0] += 3 * 3600
+	var later := KingdomState.from_dict(_ask({"op": "realm_get", "token": bob.token, "kingdom": code}).realm)
+	_check(later.goods_of(&"food") > KingdomState.from_dict(farm.realm).goods_of(&"food"), "the server's clock grows the food while away")
+	var cart := _ask({"op": "realm_cart", "token": bob.token, "kingdom": code, "cart": {"timber": 999999, "bogus": 4}})
+	_check(cart.get("ok", false) and int(cart.stored.get("timber", 0)) > 0 and int(cart.stored.timber) <= int(C.cart_cap["timber"]) and not cart.stored.has("bogus"), "a cart is clamped and stored")
+	_check(_ask({"op": "realm_cart", "token": bob.token, "kingdom": code, "cart": {}}).get("error") == "invalid", "an empty cart is invalid")
+	var sheet := CharacterSheet.new()
+	sheet.name = "Hero"
+	sheet.level = 12
+	var oath := sheet.to_code()
+	_check(_ask({"op": "realm_swear", "token": bob.token, "kingdom": code, "code": oath}).get("ok", false), "a member swears a fighter")
+	_check(_ask({"op": "realm_swear", "token": bob.token, "kingdom": code, "code": oath}).get("error") == "already", "...once")
+	_check(KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).sworn_of(str(bob.account.id)).size() == 1, "the roll is kept by member")
+	_check(_ask({"op": "realm_unswear", "token": bob.token, "kingdom": code, "code": oath}).get("ok", false), "...and unsworn")
+	var young := CharacterSheet.new()
+	young.level = 3
+	_check(_ask({"op": "realm_swear", "token": bob.token, "kingdom": code, "code": young.to_code()}).get("error") == "level", "below level 10 is refused")
+	var before := KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).goods_of(&"food")
+	var fed := _ask({"op": "realm_hire", "token": ann.token, "kingdom": code, "kind": "grunt", "count": 1})
+	_check(fed.get("ok", false) and KingdomState.from_dict(fed.realm).goods_of(&"food") == before - C.food_of(&"grunt"), "hiring spends food")

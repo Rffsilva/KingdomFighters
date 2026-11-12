@@ -11,6 +11,7 @@ extends RefCounted
 
 
 const DEEP: DeepConfig = preload("res://data/dungeons/deep_config.tres")
+const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 
 
 ## `archetype` is the player's archetype id; `slot` the player's slot (0 to 3).
@@ -54,6 +55,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	if deep_first_clear and deep_depth > 0:
 		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
 	loot.gold = config.gold_for(monster_level, level, difficulty)
+	loot.cart = CASTLE.cart_for(monster_level, level)
 	if boss_room_cleared and boss_id != &"":
 		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats, false, DEEP.unique_percent(deep_depth))
 	# A Survivors run: each act boss that fell rolls its own unique, at a lower chance.

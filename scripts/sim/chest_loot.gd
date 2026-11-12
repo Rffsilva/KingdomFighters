@@ -18,3 +18,5 @@ var unique_dropped := false
 var unique_rolls: Dictionary = {}
 ## The gold lump.
 var gold := 0
+## The cart of goods this chest carries home to the Kingdom ({good: amount}, CastleConfig.cart_for).
+var cart: Dictionary = {}

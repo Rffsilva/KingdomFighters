@@ -5,6 +5,7 @@ extends RefCounted
 ## arrival. In a Kingdom on the game server the server keeps the Renown (`realm_renown`); otherwise the device does.
 
 const CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 ## The member key of the player on their own device.
 const LOCAL_MEMBER := "me"
 
@@ -45,3 +46,31 @@ static func line(paid: Dictionary) -> String:
 	if int(paid.get("levels", 0)) > 0:
 		return "Your Kingdom reached level %d. A reward waits for every member at the Kingdom Bank." % int(paid.level)
 	return "+%d Renown for your Kingdom." % int(paid.renown)
+
+
+## The goods the waiting loot entries (RunLoot.take) carry home, added up: {good: amount}.
+static func cart_of(entries: Array) -> Dictionary:
+	var total := {}
+	for e in entries:
+		var loot: Variant = e.get("loot")
+		if loot is ChestLoot:
+			for good in loot.cart:
+				total[good] = int(total.get(good, 0)) + int(loot.cart[good])
+	return CASTLE.clamp_cart(total)
+
+
+## Pays a cart into the device's Kingdom. Returns what was stored ({good: amount}; the Storehouse's room is the limit).
+## The caller saves the account.
+static func pay_cart_local(account: AccountChest, cart: Dictionary, at: int) -> Dictionary:
+	if cart.is_empty():
+		return {}
+	return account.realm.add_goods(LOCAL_MEMBER, cart, at, CASTLE)
+
+
+## Pays a cart into Kingdom `code` on the game server (`realm_cart`); `done` gets what was stored.
+static func pay_cart_remote(cart: Dictionary, code: String, request: Callable, done: Callable) -> void:
+	if cart.is_empty() or code == "" or not request.is_valid():
+		return
+	request.call({"op": "realm_cart", "kingdom": code, "cart": cart}, func(a: Dictionary):
+		if a.get("ok", false):
+			done.call(a.get("stored", {})))

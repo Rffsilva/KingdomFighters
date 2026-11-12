@@ -129,11 +129,17 @@ func hire_problem(kind: StringName, count: int, battles: BattleConfig, castle: C
 		return "full"
 	if kind in [&"archer", &"elite"] and army_count(kind) + count > battles.allowed_of(kind, after):
 		return "archers" if kind == &"archer" else "elite"
-	if battles.price_of(kind) * count > treasury:
+	if hire_price(kind, battles, castle) * count > treasury:
 		return "gold"
 	if castle != null and castle.food_of(kind) * count > goods_of(&"food"):
 		return "food"
 	return ""
+
+
+## The gold one soldier of `kind` costs: the config's price, less the Barracks' share when a castle is passed.
+func hire_price(kind: StringName, battles: BattleConfig, castle: CastleConfig = null) -> int:
+	var base := battles.price_of(kind)
+	return base if castle == null else base * CastleEffects.hire_gold_percent(self, castle) / 100
 
 
 ## `who` hires `count` soldiers of `kind` with the treasury, with a ledger line. Returns "" or the problem.
@@ -145,7 +151,7 @@ func hire(who: String, kind: StringName, count: int, at: int, config: KingdomCon
 		return problem
 	if castle != null:
 		goods["food"] = goods_of(&"food") - castle.food_of(kind) * count
-	spend(who, battles.price_of(kind) * count, "Hired %d %s" % [count, kind], at, config)
+	spend(who, hire_price(kind, battles, castle) * count, "Hired %d %s" % [count, kind], at, config)
 	army[str(kind)] = army_count(kind) + count
 	return ""
 
