@@ -9,6 +9,8 @@ const STAGES := {
 	&"wild_flurry": preload("res://scripts/game/stages/wild_flurry_stage.gd"),
 	&"wild_beam": preload("res://scripts/game/stages/wild_beam_stage.gd"),
 	&"wild_roar": preload("res://scripts/game/stages/wild_roar_stage.gd"),
+	&"wild_ascent": preload("res://scripts/game/stages/wild_ascent_stage.gd"),
+	&"wild_grab": preload("res://scripts/game/stages/wild_grab_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -22,6 +24,11 @@ const SKILLS := {
 	&"lightning_legs": &"wild_flurry", &"lightning_legs_finisher": &"wild_flurry",
 	&"spirit_cannon": &"wild_beam", &"sunfall_palm": &"wild_beam", &"ninth_heaven_gale": &"wild_beam",
 	&"lions_roar": &"wild_roar", &"heaven_splitting_roar": &"wild_roar", &"ghost_wail_skill": &"wild_roar",
+	&"skyward_dragon": &"wild_ascent", &"phoenix_dive": &"wild_ascent", &"phoenix_dive_crash": &"wild_ascent",
+	&"cyclone_ascension": &"wild_ascent", &"cyclone_ascension_finisher": &"wild_ascent",
+	&"spinning_bird_kick": &"wild_ascent",
+	&"raging_demon": &"wild_grab", &"raging_demon_flurry": &"wild_grab", &"raging_demon_finisher": &"wild_grab",
+	&"giant_swing": &"wild_grab", &"giant_swing_spin": &"wild_grab", &"one_inch_finale": &"wild_grab",
 }
 
 ## The head of a chain -> its variant, read by the wild stages (wild_parts.gd `variant`): `mode` picks the
@@ -39,4 +46,11 @@ const VARIANTS := {
 	&"lions_roar": {"mode": &"lion"},
 	&"heaven_splitting_roar": {"mode": &"heaven"},
 	&"ghost_wail_skill": {"mode": &"banshee"},
+	&"skyward_dragon": {"mode": &"dragon"},
+	&"phoenix_dive": {"mode": &"phoenix"},
+	&"cyclone_ascension": {"mode": &"cyclone"},
+	&"spinning_bird_kick": {"mode": &"bird"},
+	&"raging_demon": {"mode": &"demon"},
+	&"giant_swing": {"mode": &"swing"},
+	&"one_inch_finale": {"mode": &"finale"},
 }
