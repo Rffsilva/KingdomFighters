@@ -213,4 +213,91 @@ def m_dungeon_dragons_roost():
     return head + horn + crest + eye
 
 
+# --- The sieges (Battles, 2026-11-12): the gate, the Kingdom's soldier kinds and the three orders ---
+
+STEEL = "#c4cad4"
+CRIMSON = "#a8242f"
+
+
+def _diamond(x, z, r, color=GOLD):
+    return poly([(x, z + r), (x + r * 0.8, z), (x, z - r), (x - r * 0.8, z)], color, 6.4, 0.15)
+
+
+def m_siege_gate():
+    """The castle's gate: a gatehouse between two towers, its portcullis down, a gold diamond over the arch."""
+    m = Mesh()
+    for x in (-19, 11):
+        m += poly([(x, -18), (x + 8, -18), (x + 8, 14), (x, 14)], STONE, 4.0, 0.15)
+        for k in range(2):
+            m += poly([(x + k * 4.4, 14), (x + k * 4.4 + 3.4, 14), (x + k * 4.4 + 3.4, 19), (x + k * 4.4, 19)], STONE, 4.0, 0.15)
+    m += poly([(-11, -18), (11, -18), (11, 8), (-11, 8)], BONE, 4.4, 0.15)
+    arch = [(-7, -18), (-7, -4)] + [polar(0, -4, 7, 180 - 18 * k) for k in range(1, 10)] + [(7, -4), (7, -18)]
+    m += poly(arch, DARK, 5.4, 0.1)
+    for x in (-4.6, -1.6, 1.6, 4.6):
+        m += rod((x, -18), (x, 1.5), 1.2, IRON, 6.2)
+    for z in (-13, -7):
+        m += rod((-6.6, z), (6.6, z), 1.2, IRON, 6.2)
+    return m + _diamond(0, 9, 3.2)
+
+
+def _kingdom_helm(color, plume=False, crest=False):
+    m = _helm(color) + rod((-14, 3), (14, 3), 2.0, GOLD, 6.4)
+    if plume:
+        m += poly([(0, 17), (-4, 25), (8, 25), (13, 15), (4, 12)], CRIMSON, 4.0, 0.2)
+    if crest:
+        m += poly([(-2.4, 17), (2.4, 17), (3.4, 27), (-3.4, 27)], GOLD, 4.0, 0.2)
+    return m
+
+
+def m_soldier_grunt():
+    """A Levy: an iron cap with the Kingdom's gold band and a short sword at its side."""
+    sword = poly([(17, -18), (20, -18), (20, 10), (18.5, 14), (17, 10)], STEEL, 3.0, 0.2)
+    return _kingdom_helm(IRON).move(-3, 0, 0) + sword + rod((14, -10), (23, -10), 1.6, GOLD, 4.0)
+
+
+def m_soldier_archer():
+    """An archer: the Levy's cap behind a drawn longbow."""
+    bow = band(19, 22, -70, 70, WOOD_BROWN, n=10, thick=4.0, at=(-6, 0))
+    string = rod((-6 + 19 * math.cos(math.radians(70)), 19 * math.sin(math.radians(70))),
+                 (-6 + 19 * math.cos(math.radians(70)), -19 * math.sin(math.radians(70))), 0.8, BONE, 4.6)
+    arrow = rod((-4, 0), (22, 0), 1.2, BONE, 4.8) + poly([(22, 3), (27, 0), (22, -3)], STEEL, 4.8, 0.1)
+    return _kingdom_helm(IRON).scale(0.8, 1.0, 0.8).move(-6, -2, 0) + bow + string + arrow
+
+
+def m_soldier_champion():
+    """A Sergeant: a steel helm with a crimson plume and a broad sword."""
+    sword = poly([(17, -19), (21, -19), (21, 12), (19, 17), (17, 12)], STEEL, 3.0, 0.2)
+    return _kingdom_helm(STEEL, plume=True).move(-3, 0, 0) + sword + rod((13, -11), (25, -11), 2.0, GOLD, 4.0)
+
+
+def m_soldier_elite():
+    """A Knight: a bright helm with a gold crest and plume, a halberd at its side."""
+    haft = rod((20, -22), (20, 24), 1.6, WOOD_BROWN, 4.0)
+    axe = poly([(20, 22), (27, 20), (28, 10), (20, 12)], STEEL, 4.4, 0.15)
+    return _kingdom_helm(BONE, plume=True, crest=True).move(-4, 0, 0) + haft + axe
+
+
+def _chevron(x, z, w, h, color, left=False):
+    s = -1 if left else 1
+    return poly([(x - s * w, z + h), (x, z + h), (x + s * w, z), (x, z - h), (x - s * w, z - h), (x, z)], color, 5.0, 0.15)
+
+
+def m_order_push():
+    """Push: two gold chevrons forward."""
+    return _chevron(-6, 0, 8, 14, GOLD) + _chevron(8, 0, 8, 14, BONE)
+
+
+def m_order_hold():
+    """Hold: the Kingdom's shield, its gold diamond, planted."""
+    shield = poly([(-15, 16), (15, 16), (15, 0), (0, -19), (-15, 0)], CRIMSON, 4.5, 0.2)
+    return shield + rod((-15, 16), (15, 16), 2.4, GOLD, 5.4) + _diamond(0, 2, 6.0)
+
+
+def m_order_fall_back():
+    """Fall back to me: two chevrons back toward a gold rallying pennant."""
+    pole = rod((-17, -18), (-17, 20), 1.8, BONE, 5.4)
+    flag = poly([(-16, 20), (-3, 17), (-7, 13), (-3, 9), (-16, 9)], CRIMSON, 4.4, 0.2)
+    return pole + flag + _chevron(2, -4, 7, 12, GOLD, left=True) + _chevron(15, -4, 7, 12, BONE, left=True)
+
+
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}

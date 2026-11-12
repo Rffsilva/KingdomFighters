@@ -393,22 +393,23 @@
 	"marshal": {
 		"look": {
 			"sex": 0,
-			"face": 2,
-			"hair": 3,
-			"hair_color": 6,
-			"facial_hair": 4,
-			"skin": 3
+			"face": 5,
+			"hair": 9,
+			"hair_color": 10,
+			"facial_hair": 6,
+			"skin": 3,
+			"markings": 1
 		},
 		"armor": {
-			"helm": "res://data/npc_gear/npc_pitboss_circlet.tres",
-			"chest": "res://data/npc_gear/npc_pitboss_pelt.tres",
-			"gloves": "res://data/npc_gear/npc_pitboss_bracers.tres",
-			"pants": "res://data/npc_gear/npc_pitboss_kilt.tres"
+			"chest": "res://data/npc_gear/npc_campaign_coat.tres",
+			"gloves": "res://data/npc_gear/npc_campaign_gauntlets.tres",
+			"pants": "res://data/npc_gear/npc_campaign_boots.tres"
 		},
-		"weapon": "res://data/npc_gear/tools/pitboss_cleaver.tres",
-		"size": 108,
+		"weapon": "res://data/npc_gear/tools/campaign_baton.tres",
+		"size": 112,
 		"act": "light",
-		"width": 110
+		"width": 120,
+		"lean": 40
 	},
 	"_jobs": {
 		"stir": {
