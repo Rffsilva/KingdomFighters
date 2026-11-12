@@ -345,8 +345,9 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var own := race_look.folder if race_look and race_look.own_body else ""
 	own = _unit_body_folder(f, own)
 	_body_folder = own
-	# A god that sits wide on the ground reaches further below its feet (data/boss_builds.json "ground_drop").
-	var ground := float(boss_build(f.stats.unit).get("ground_drop", 0.0))
+	# A god that sits wide on the ground reaches further below its feet (data/boss_builds.json "ground_drop"), a
+	# length of the body like the rig's own drops, so it grows with the unit's size.
+	var ground := float(boss_build(f.stats.unit).get("ground_drop", 0.0)) * s.size_percent() / 100.0
 	_draw_part(canvas, "legs_%s_%d" % [dir, frame], s.pants, feet, mirror, squash, tint, rig.legs_drop + ground, own)
 	var kick := _kick_leg(f, facing, feet + body_shift, y_scale)
 	if not kick.is_empty() and kick.behind:
