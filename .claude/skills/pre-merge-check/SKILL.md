@@ -18,7 +18,7 @@ Merges to `main` run **no tests** (saves Actions minutes), so a red test stays u
 - After adding a `class_name` script run `godot --headless --path . --import` first.
 
 ## 3. Run them
-- `tools/run_test.sh tests/test_x.gd` for each. It fails on a non-zero exit, a `SCRIPT ERROR` or `Parse Error` (Godot exits 0 after one), and stops a broken test 10 seconds after the first error.
+- `tools/run_test.sh tests/test_x.gd > /tmp/test_x.log 2>&1; tail -5 /tmp/test_x.log` for each: log to a file and read the tail, never the whole output. The full suite belongs to the release, not to a PR. It fails on a non-zero exit, a `SCRIPT ERROR` or `Parse Error` (Godot exits 0 after one), and stops a broken test 10 seconds after the first error.
 - Where: the Mac or Windows device (Godot is there; see `mac-testing`), or the cloud container if `godot` exists. If nothing can run Godot, **say so**: "not run, no Godot", never "tested".
 - The slow tests (`test_animation_hitbox`, `test_late_bosses`, descent, combo chain, online_world, combat_sim, courtyard, online_survivors) take minutes: run them only when the change touches what they cover.
 - Red: fix it, or if it is a stale test (a retired mechanic), update the test and say why in the PR. Never skip or delete a test to get green.

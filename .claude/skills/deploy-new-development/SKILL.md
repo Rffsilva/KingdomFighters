@@ -52,5 +52,8 @@ After `live` has moved (and the deploy is running or done), keep [docs/dependenc
 - Update the "Last reviewed against" line at the top of the map with the release commit (`live` short hash) and the date.
 - If nothing in the release touched the map, still update that line and say "no map changes" in the PR. Do not skip the step.
 
+## 5b. Republish the skills list page
+If `git diff --stat origin/live..origin/main -- .claude/skills` shows any change, republish https://claude.ai/artifact/NYpJB31iYHtriiyNtQkWVU: `Artifact` `action: "read"` on the URL (a publish without it is refused; do not read the saved file further), then publish `docs/content/skills-list.html` with that `url`. Threads no longer do this themselves (token budget, 2026-11-12).
+
 ## 6. Tell Ricardo
 One short message (say if the dependency map needed changes): what went live (counts and plain-words highlights), the run's link, and anything he must do (for example "the Online pages changed, refresh the game page"). Nothing else to record unless the release exposed a problem, in which case add it to `docs/todo.md` as the `todo-on-close` skill says.

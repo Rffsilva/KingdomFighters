@@ -1,16 +1,16 @@
 ---
 name: docs-sync
-description: One pass that keeps Kingdom Fighters docs and wording consistent after a decision or build: decisions log, design doc, CLAUDE.md status, dependency map, and a terminology lint of the diff's player-facing strings and docs. Use when Ricardo decides something, when a system is built or changed, and before todo-on-close.
+description: One pass that keeps Kingdom Fighters docs and wording consistent after a decision or build: decisions log, design doc, docs/status.md, dependency map, and a terminology lint of the diff's player-facing strings and docs. Use when Ricardo decides something, when a system is built or changed, and before todo-on-close.
 ---
 
 # Docs sync
 
-CLAUDE.md, `docs/decisions.md`, the design doc, the dependency map and the to-do list all change after a decision, and CLAUDE.md now carries old lines fixed by "this wins" notes. Run this once per thread, in the thread's last PR. Run `skill-scout` before it. It sits before `todo-on-close` (which does the to-do list, skills page and map link steps).
+`docs/status.md`, the decisions log (`docs/decisions/<month>.md`), the design doc, the dependency map and the to-do list all change after a decision. These files are large: grep and edit by section, never read them whole ([token budget](../../../docs/content/token-budget.md)). Run this once per thread, in the thread's last PR. Run `skill-scout` before it. It sits before `todo-on-close` (which does the to-do list, skills page and map link steps).
 
 ## 1. Write the decision down
 - The system's design doc under `docs/design/` (what is decided, what is built, `Proposed` for numbers Ricardo has not confirmed).
-- A dated entry in `docs/decisions.md` (Decisions Log), newest where the file says.
-- CLAUDE.md: update the **Project Status** line for the system (one bullet, built date, doc link, test name) and the Core Rules / Commands if they changed. When a new line contradicts an older one, say "this wins" in the new line and **fix the old line if it is short** instead of stacking notes.
+- A dated entry appended to this month's decisions log **without reading it**: `cat >> docs/decisions/$(date +%Y-%m).md <<'EOF'` (one line, `- **<date> (<who>): <title>.** ...`, links relative to `docs/decisions/`). To look a decision up, grep `docs/decisions/*.md`.
+- `docs/status.md`: update the system's entry (grep for it, edit that one bullet: built date, doc link, test name; never read the file whole). When a new entry contradicts an older one, fix the old one if it is short, else say "this wins". CLAUDE.md changes only when the short summary, the Core Rules or the conventions change, and stays under 30 KB.
 - [docs/dependency-map.md](../../../docs/dependency-map.md): the system's section, the quick lookup and the generator table if a link or tool changed.
 
 ## 2. Terminology lint

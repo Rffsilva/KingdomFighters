@@ -9,7 +9,7 @@ A review hears the whole game at once, so a flaw found in thirty sounds is fixed
 
 ## 1. Read
 - [sound-bible](../sound-bible/SKILL.md), all of it: the direction, the levers, the rules, the current sound and its known problems.
-- [docs/design/audio.md](../../../docs/design/audio.md), the audio lines of [docs/todo.md](../../../docs/todo.md) and the newest sound entries of [docs/decisions.md](../../../docs/decisions.md). Earlier reviews and listening files are in `/mnt/project-files/sound-review/`.
+- [docs/design/audio.md](../../../docs/design/audio.md), the audio lines of [docs/todo.md](../../../docs/todo.md) and the newest sound entries of the decisions log (`grep -i` in `docs/decisions/*.md`). Earlier reviews and listening files are in `/mnt/project-files/sound-review/`.
 
 ## 2. Measure everything
 ```
