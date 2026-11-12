@@ -1,0 +1,205 @@
+extends "res://scripts/game/stages/wild_parts.gd"
+## The trophy rings (Ashen Whirl, Axe Storm, Wyrm's Sweep, Hexing Ring, Grasping Dead). Cinders: a scythe sweeps
+## the ring at the reach while cinders spiral out. Axes: two greataxes orbit at the reach, their back halves
+## behind the caster. Tail: a spiked, scaled tail sweeps the whole circle along the floor. Hex: runes of curse
+## stand up round the ring and burst outward. Hands: skeletal hands claw up out of the floor round the ring and
+## hold; the ring of graves stays.
+
+const LOOK := &"wild_ring"
+const AFTER_TICKS := 120
+## Cinders spiralling out, the scythe's size (px).
+const CINDERS := 16
+const SCYTHE := 70.0
+## Axes orbiting, their size (px), height over the floor.
+const AXES := 2
+const AXE := 46.0
+const AXE_HEIGHT := 34.0
+## The tail: its segments and their spikes.
+const TAIL_SEGMENTS := 14
+const TAIL_W := 26.0
+## Runes standing round the hex ring, their size; hands round the graves' ring, their size.
+const RUNES := 10
+const RUNE := 30.0
+const HANDS := 10
+const HAND := 46.0
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func _reach(run: Dictionary) -> float:
+	if mode(run) == &"hands":
+		for p in run_projectiles(run):
+			return float(p.action.projectile.radius) if p.action.projectile != null else 120.0
+		return 120.0
+	return maxf(float(run.reach), 90.0)
+
+
+func _since(run: Dictionary) -> int:
+	var a: ActionData = run.action
+	return since_active(run) if int(run.ended) < 0 else a.active + a.recovery + since_end(run)
+
+
+## 0 to 1 through the active frames (and a little after).
+func _sweep(run: Dictionary) -> float:
+	var a: ActionData = run.action
+	return clampf(float(_since(run) + 1) / (a.active + 6), 0.0, 1.0)
+
+
+func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	var colors: Array = run.colors
+	var reach := _reach(run)
+	var since := _since(run)
+	var m := mode(run)
+	var gather := ease_out(startup_share(run)) if since < 0 else 1.0
+	wash(feet, reach, Color(colors[0], 0.16 * al * gather))
+	floor_ring(feet, reach * (1.3 - 0.3 * gather), Color(colors[0], al * gather * (0.6 if since < 0 else 1.0)), 3.0)
+	if since == 0:
+		light(feet, reach * 2.0, colors[0])
+	match m:
+		&"cinders":
+			if since >= 0:
+				_cinders(run, feet, al)
+		&"tail":
+			if since >= 0:
+				_tail(run, feet, al)
+		&"hex":
+			for k in RUNES:
+				rune(ground(feet, Vector2.from_angle(TAU * k / RUNES) * reach * 0.8), RUNE * 0.6, int(run.seed) + k, colors[1], al * gather, true)
+			_runes(run, feet, al, false)
+		&"hands":
+			_hands(run, feet, al, false)
+		&"axes":
+			_axes(run, feet, al, false)
+
+
+func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
+	match mode(run):
+		&"axes":
+			_axes(run, feet, al, true)
+		&"hex":
+			_runes(run, feet, al, true)
+		&"hands":
+			_hands(run, feet, al, true)
+		&"cinders":
+			if _since(run) >= 0:
+				_scythe(run, feet, al)
+
+
+func _cinders(run: Dictionary, feet: Vector2, al: float) -> void:
+	var colors: Array = run.colors
+	var reach := _reach(run)
+	var u := _sweep(run)
+	for k in count(CINDERS):
+		var ang := TAU * k / CINDERS + u * 3.0
+		var c := ground(feet, Vector2.from_angle(ang) * reach * (0.4 + 0.8 * u)) - Vector2(0, 20.0 * sin(u * PI + k))
+		v._facet(c, 5.0, Color(colors[k % 2], al * (1.0 - u * 0.7)))
+	for k in count(8):
+		v._draw_flame(ground(feet, Vector2.from_angle(TAU * k / 8.0 + u) * reach * 0.95), 24.0 * grand(run), colors, al * (1.0 - u * 0.5), k + tick() / 3)
+
+
+func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:
+	var colors: Array = run.colors
+	var g := grand(run)
+	var u := _sweep(run)
+	if u >= 1.0:
+		return
+	var ang := u * TAU * 1.2
+	var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+	var tip := feet - Vector2(0, 30.0) + dir * _reach(run) * 0.85
+	band_line(chest(feet), tip, Color(style().wood_dark, al), 5.0)
+	v._inked(lune(tip, SCYTHE * g * 0.5, dir.orthogonal(), 0.3), Color(colors[0], al), 3.0)
+	floor_arc(feet, _reach(run) * 0.85, ang - 1.2, ang, Color(colors[0], 0.8 * al), 6.0)
+
+
+func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
+	var colors: Array = run.colors
+	var g := grand(run)
+	var since := _since(run)
+	if since < -4 or (since > 0 and _sweep(run) >= 1.0):
+		return
+	var r := _reach(run) * 0.8
+	var spin := tick() * 0.5
+	for k in AXES:
+		var ang := spin + TAU * k / AXES
+		if (sin(ang) >= 0.0) != front:
+			continue
+		var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+		var c := feet + dir * r - Vector2(0, AXE_HEIGHT * g)
+		band_line(chest(feet), c, Color(style().wood, al), 5.0)
+		var tangent := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
+		v._inked(lune(c, AXE * g * 0.6, tangent, 0.42), Color(colors[0], al), 3.0)
+		v._inked(lune(c, AXE * g * 0.6, -tangent, 0.42), Color(colors[0], al), 3.0)
+		var smear := PackedVector2Array()
+		for n in 6:
+			var back := ang - 0.15 * n
+			smear.append(feet + Vector2(cos(back), sin(back) * ArenaView.Y_SCALE) * r - Vector2(0, AXE_HEIGHT * g))
+		band_polyline(smear, Color(colors[1], 0.5 * al), 4.0, 2.0, 0.4)
+
+
+func _tail(run: Dictionary, feet: Vector2, al: float) -> void:
+	var colors: Array = run.colors
+	var g := grand(run)
+	var u := _sweep(run)
+	if u >= 1.0:
+		return
+	var head := u * TAU * 1.1
+	var reach := _reach(run)
+	for n in TAIL_SEGMENTS:
+		var s := float(n) / TAIL_SEGMENTS
+		var ang := head - 1.6 * s
+		var r := reach * (0.2 + 0.75 * (1.0 - s * 0.2))
+		var c := ground(feet, Vector2.from_angle(ang) * r * (0.3 + 0.7 * (1.0 - s)) + Vector2.from_angle(ang) * reach * 0.2)
+		var w := TAIL_W * g * (1.0 - 0.7 * (1.0 - s))
+		v._facet(c, w * 0.5 + 3.0, Color(style().ink, 0.8 * al))
+		v._facet(c, w * 0.5, Color(colors[0], al))
+		if n % 2 == 0:
+			spike(c - Vector2(0, w * 0.3), w * 0.9, w * 0.5, colors[1], al)
+
+
+func _runes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
+	var colors: Array = run.colors
+	var since := _since(run)
+	if since < 0:
+		return
+	var u := ease_out(clampf(float(since) / 14.0, 0.0, 1.0))
+	var fade := al * (1.0 - clampf(float(since - 14) / 14.0, 0.0, 1.0))
+	for k in RUNES:
+		var ang := TAU * k / RUNES
+		var foot := ground(feet, Vector2.from_angle(ang) * _reach(run) * (0.8 + 0.5 * u))
+		if in_front(foot, feet) != front:
+			continue
+		shadow(foot, 10.0, fade)
+		rune(foot - Vector2(0, RUNE * 0.9), RUNE * grand(run), int(run.seed) + k, colors[0], fade, false)
+
+
+func _hands(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
+	var g := grand(run)
+	var since := _since(run)
+	if since < 0:
+		return
+	var origin := to_screen(run.origin)
+	var up := ease_out(clampf(float(since + 1) / 8.0, 0.0, 1.0))
+	for k in HANDS:
+		var ang := TAU * (k + 0.5 * noise(k, int(run.seed))) / HANDS
+		var foot := ground(origin, Vector2.from_angle(ang) * _reach(run) * (0.6 + 0.35 * noise(k, 3)))
+		if in_front(foot, feet) != front:
+			continue
+		var curl := 0.3 + 0.5 * (0.5 + 0.5 * sin(tick() * 0.2 + k))
+		v.draw_colored_polygon(ellipse_pts(foot, 10.0 * g, 8), Color(style().ink, 0.6 * al))
+		bone_hand(foot, HAND * g * up, curl, al, 1.0 if k % 2 == 0 else -1.0)
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var feet := to_screen(run.origin)
+	var reach := _reach(run)
+	if mode(run) == &"hands":
+		# The grasping dead stay while the zone holds.
+		if not run_projectiles(run).is_empty():
+			_hands(run, feet + Vector2(0, -10000), al, true)
+		floor_ring(feet, reach * 0.9, Color(style().ink, 0.5 * al), 6.0)
+		return
+	floor_ring(feet, reach * 0.85, Color((colors[0] as Color).darkened(0.5), 0.6 * al), 4.0)
+	cracks(feet, reach * 0.6, 6, int(run.seed), (colors[0] as Color).darkened(0.5), al * 0.5)
