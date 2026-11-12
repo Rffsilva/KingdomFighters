@@ -27,7 +27,7 @@ const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
 ## character's tile, as a share of the tile.
 const TILE := 50
 const TILE_GAP := 5
-const BADGE_SHARE := 0.52
+const BADGE_SHARE := 0.6
 ## The width of a side's panel, and the card's loadout icons.
 const SIDE_WIDTH := 590
 const CARD_ICON := 34
@@ -487,14 +487,15 @@ func _tile(side: int, i: int) -> ItemTile:
 	if i >= n:
 		var archetype := ARCHETYPES.find(character_archetypes[i - n])
 		if archetype:
-			var badge := ItemIcon.new()
+			# A disc ringed in the archetype's stat colours, its weapon inside (reads at a glance, 2026-11-12).
+			var badge := ArchetypeBadge.new()
 			badge.name = "Badge"
 			var b := roundf(_tile_side() * BADGE_SHARE)
 			badge.custom_minimum_size = Vector2(b, b)
 			tile.add_child(badge)
-			badge.position = Vector2(_tile_side() - b + 3, _tile_side() - b + 3)
+			badge.position = Vector2(_tile_side() - b + 4, _tile_side() - b + 4)
 			badge.size = Vector2(b, b)
-			badge.set_archetype(archetype)
+			badge.archetype = archetype
 	var picked: bool = setup.pick[side] == i
 	if setup.locked[side]:
 		tile.icon_view.equipped = picked

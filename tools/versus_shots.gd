@@ -10,6 +10,7 @@ extends SceneTree
 ## herald, herald_online, warden (with a party to join and a kept run), combat_ask.
 
 const KB := InputBindings.KEYBOARD_CONTROLLER
+const WATCHDOG_SECONDS := 60
 
 var args := {}
 
@@ -23,7 +24,21 @@ func _initialize() -> void:
 		else:
 			args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	args["mode"] = mode
+	# A script that fails to parse stops _run mid way: quit instead of waiting for the caller's timeout.
+	create_timer(WATCHDOG_SECONDS).timeout.connect(func():
+		push_error("versus_shots: gave up after %d s (a script error?)" % WATCHDOG_SECONDS)
+		quit(2))
 	_run.call_deferred()
+
+
+## A new node of the script at `path`, or null (and the tool quits with 1) when it does not parse.
+func _new(path: String) -> Node:
+	var script: Script = load(path)
+	if script == null or not script.can_instantiate():
+		push_error("versus_shots: %s does not parse" % path)
+		quit(1)
+		return null
+	return script.new()
 
 
 func _characters(presets: Array[FighterStats], n: int, archetypes: Array[StringName]) -> Array[FighterStats]:
@@ -58,7 +73,9 @@ func _run() -> void:
 			var saved := _characters(presets, int(args.get("chars", "2")), archetypes)
 			presets.append_array(saved)
 			var setup := VersusSetup.new(KB, presets.size())
-			var select: CanvasLayer = load("res://scripts/game/versus_select.gd").new()
+			var select: CanvasLayer = _new("res://scripts/game/versus_select.gd")
+			if select == null:
+				return
 			select.setup = setup
 			select.presets = presets
 			if "character_archetypes" in select:
@@ -81,12 +98,16 @@ func _run() -> void:
 			else:
 				select.show_sides()
 		"herald", "herald_online":
-			var m: Node = load("res://scripts/game/herald_menu.gd").new()
+			var m: Node = _new("res://scripts/game/herald_menu.gd")
+			if m == null:
+				return
 			_over().add_child(m)
 			m.sheet = _sheet()
 			m.open(mode == "herald_online")
 		"warden":
-			var m: Node = load("res://scripts/game/warden_desk.gd").new()
+			var m: Node = _new("res://scripts/game/warden_desk.gd")
+			if m == null:
+				return
 			_over().add_child(m)
 			m.sheet = _sheet()
 			var members: Array[Dictionary] = [{"name": "Brann", "level": 12, "archetype": &"barbarian"},
@@ -94,7 +115,9 @@ func _run() -> void:
 			m.open(members, true, "", [{"run": 3, "text": "Join Odo's party on the field (act 2, 2 of 4)"},
 				{"resume": 9, "text": "Continue the kept run (act 3, 11:40 left)"}])
 		"combat_ask":
-			var m: Node = load("res://scripts/game/combat_ask_card.gd").new()
+			var m: Node = _new("res://scripts/game/combat_ask_card.gd")
+			if m == null:
+				return
 			root.add_child(m)
 			m.open()
 		_:

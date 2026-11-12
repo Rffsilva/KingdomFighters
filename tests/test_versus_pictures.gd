@@ -62,10 +62,12 @@ func _versus() -> void:
 	for t in tiles:
 		check(t.icon_view.art().texture != null, "tile %s has an icon" % t.tooltip_text)
 		check(t.focus_mode == Control.FOCUS_NONE, "a tile never takes Godot's focus (each controller steers its side)")
-		var badge: ItemIcon = t.get_node_or_null("Badge")
+		var badge: ArchetypeBadge = t.get_node_or_null("Badge")
 		if badge:
 			badges += 1
-			check(badge.art().texture != null, "%s's archetype badge has a picture" % t.tooltip_text)
+			check(ItemIcons.archetype_texture(badge.archetype) != null, "%s's archetype badge has a picture" % t.tooltip_text)
+			check(not ArchetypeBadge.stats_of(badge.archetype).is_empty(), "%s's badge is ringed in its stat colour" % t.tooltip_text)
+			check(badge.size.x >= t.size.x * 0.55, "%s's badge is big enough to read" % t.tooltip_text)
 	check(badges == archetypes.size() * 2, "each saved character carries its archetype's badge")
 	# Each side's header shows its controller as an emblem chip.
 	var chips: Array[StringName] = []
