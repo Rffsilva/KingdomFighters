@@ -32,19 +32,20 @@ Read the top of `docs/todo.md` first: the entry format and the four statuses (`r
 ## 4. Re-check the whole list
 This is the part that makes the list useful, so do it even when your thread added nothing:
 - For every `blocked` entry, ask whether what it waits for is now built (by your thread, or by anything merged since: `git log origin/main`, the design docs' "built" notes, the code). If yes, change it to `ready` (or `ask`, if a decision is still missing) and set **Waiting for** to match. If it is waiting on something that changed its name, fix the name.
-- For every `ask` entry, check whether the answer is in [decisions.md](../../../docs/decisions.md) or in your thread (Ricardo may have answered it). If so, turn it into `ready` and record the decision as the docs rule says.
+- For every `ask` entry, check whether the answer is in the decisions log (grep `docs/decisions/*.md`) or in your thread (Ricardo may have answered it). If so, turn it into `ready` and record the decision as the docs rule says.
 - For every `ready` entry, check that nothing this thread changed made it harder, bigger or already done.
 - Keep entries sorted as they were: by system, in the order things should be built.
 
 ## 5. Ship it and say what is ready
 - Commit the list with the thread's work (or a docs-only commit), open the PR and merge it as the project instructions say.
 - In the thread's last reply add **one line** for Ricardo: what you added to the to-do list, and what is **newly ready** because of this thread ("To do list: 3 added, 1 ticked; now ready: Gem art"). If nothing became ready, say nothing about it.
-- If this thread changed a design doc's summary, also update CLAUDE.md as it says.
+- If this thread built or changed a system, its entry in `docs/status.md` is updated by `docs-sync`.
+- **Cheap close** ([token budget](../../../docs/content/token-budget.md)): a thread with a large context writes a list of at most 10 lines (decisions, status entry, to-do entries added or ticked, skills touched) and hands this skill, `docs-sync` and the `skill-scout` close to **one Haiku subagent**; grep `docs/todo.md` by heading, never read it whole.
 
 ## 6. Keep the skills list page current
 Ricardo keeps a page that lists every custom skill in `.claude/skills/` (name, what it does, when it is used): the Artifact https://claude.ai/artifact/NYpJB31iYHtriiyNtQkWVU, generated from the SKILL.md files by `tools/gen_skills_page.py` into `docs/content/skills-list.html`. If this thread **created, renamed, deleted or edited** any `.claude/skills/*/SKILL.md` (a changed name or description matters most, but run it for any edit):
 - Run `python3 tools/gen_skills_page.py` and commit the regenerated `docs/content/skills-list.html` with the PR. A new skill that is not a weapon family needs a line in `GROUPS` in the script first (the script puts it under "Other" and says so if you forget).
-- After the PR is merged, republish the same Artifact: `Artifact` with `action: "read"` on the URL above (a publish to an artifact you haven't read is refused), then publish `docs/content/skills-list.html` with that `url` (no `icon`, same file). Never create a second artifact for it.
+- Do **not** republish the Artifact from the thread: reading the live page back costs about 22k tokens. `deploy-new-development` republishes it once per release.
 - Skip this step if no skill file changed.
 
 ## 7. Keep the dependency map current

@@ -5,6 +5,8 @@ description: Shoots the same fixed scenes of Kingdom Fighters (every area and du
 
 # Look book
 
+**Token budget (2026-11-12):** shoot the whole book only in a review or restyle Ricardo asked for. For one change, shoot only the scenes it touches, read the `art-audit` numbers first, and look at one contact sheet scaled to 1280 px wide, 3 images at most.
+
 An art change is judged by eye, and eyes need the same pictures every time. The look book is a fixed list of scenes (`SCENES` in `tools/look_book.py`), shot with the game's own shot scripts (`tools/*_shots.gd`), so a sheet from today and one from next week line up scene for scene. Read [art-bible](../art-bible/SKILL.md) for what the pictures should look like.
 
 ## 1. Shoot

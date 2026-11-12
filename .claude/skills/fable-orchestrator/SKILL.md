@@ -7,7 +7,7 @@ description: How a Fable thread works on Kingdom Fighters on a token budget - Fa
 
 Ricardo's rules: Fable is the vision and architecture lead who **specifies, discusses, delegates and reports** (2026-11-11), and token use must be **about half** of what it was (2026-11-12). Where the two pull apart, the budget wins: fewer sessions, smaller context, cheaper models. The numbers and the reasons are in [docs/content/token-budget.md](../../../docs/content/token-budget.md).
 
-Why it matters: every session, child or parent, starts by loading CLAUDE.md (about 26k tokens) and pays for its whole context again on every turn. A child is never free, and a long thread costs more per turn than a short one.
+Why it matters: every session, child or parent, starts by loading CLAUDE.md (5k tokens since the 2026-11-12 slimming, 26k before; keep it under 30 KB) and pays for its whole context again on every turn. A child is never free, and a long thread costs more per turn than a short one.
 
 ## 1. Size the job first
 | Size | What it is | How it runs |
@@ -29,7 +29,7 @@ Say the size and the planned children in the first checklist. More than 4 childr
 Pick the cheapest row that can do the task. One child takes **a bundle of related tasks** (all the code of the feature; all its art), not one child per task: a split costs a full context load each time.
 
 ## 3. The flow
-1. **Scout cheaply.** `skill-scout` start: the skill list with descriptions is already in context, so pick **at most 3** skills to read and name them for the children. Read docs by section (grep the heading, read that range); never read `docs/decisions.md`, `docs/todo.md` or `docs/dependency-map.md` whole.
+1. **Scout cheaply.** `skill-scout` start: the skill list with descriptions is already in context, so pick **at most 3** skills to read and name them for the children. Read docs by section (grep the heading, read that range); never read `docs/status.md`, a `docs/decisions/` month file, `docs/todo.md` or `docs/dependency-map.md` whole.
 2. **Spec.** S: none. M: 15 lines in the thread. L: a file of **at most 60 lines** in `/mnt/project-files/specs/<topic>.md` (template below). Link docs, never retell them. Art samples only when the look is new and Ricardo has not decided it; one sheet, not several.
 3. **Green light.** Post the vision in three lines, the breakdown, the size and child count, and the open questions with a recommended answer each, in one message. Wait for Ricardo before any child starts. An S job that he already asked for needs no second green light.
 4. **Delegate** with the handoff below. It must be complete enough that the child does not explore: exact files, doc sections and skills. Run independent children in parallel, ordered ones in order.
@@ -62,7 +62,7 @@ Pick the cheapest row that can do the task. One child takes **a bundle of relate
 Bundle <id>: <one line>. Model: Haiku | Sonnet | Opus.
 Goal: <outcome in player words>.
 Read only: <spec path and section>; <file:lines or doc heading>; skills <at most 3>.
-Do not read: docs/decisions.md, docs/todo.md, the dependency map (the parts you need are above).
+Do not read: docs/status.md, docs/decisions/, docs/todo.md, the dependency map (the parts you need are above).
 Deliverables: <files / PR>, branch <name>, merge as the project instructs, never move `live`.
 Acceptance checks: <commands, logged to a file>; <one contact sheet if the look changed>.
 Skip: skill-scout, docs-sync, todo-on-close, the skills page (the parent does them once).
@@ -71,7 +71,7 @@ Report (120 words at most): what changed, checks run or "not run" with the reaso
 ```
 
 ## Questions
-Child to Fable always. Fable answers alone when the spec, a design doc or memory settles it, and asks Ricardo only for a goal, an undecided look or mechanic, or an irreversible step. His answers go to `docs/decisions.md` at the close.
+Child to Fable always. Fable answers alone when the spec, a design doc or memory settles it, and asks Ricardo only for a goal, an undecided look or mechanic, or an irreversible step. His answers go to the decisions log at the close.
 
 ## Final report to Ricardo (80 words at most, long form in the PR)
 ```
@@ -85,4 +85,4 @@ Hand-checks left: <list>   Next: <one thing, or the one question>
 - Generalize feedback: a correction in one bundle applies to every bundle it fits.
 - Art director pattern for reviews: report ranked findings, wait for the green light.
 - If a thread is past about 150 tool calls and still has work left, write a `thread-handoff` and continue in a fresh thread: a long context is paid again on every turn.
-- Skills hold procedure; decisions go to `docs/decisions.md`, status to CLAUDE.md.
+- Skills hold procedure; decisions go to `docs/decisions/<month>.md`, status to `docs/status.md`.
