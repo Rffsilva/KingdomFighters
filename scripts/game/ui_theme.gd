@@ -146,6 +146,40 @@ static func close_text(hint := "") -> String:
 	return keyed(LEAVE_CLOSE, hint if hint != "" else "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 
 
+## The fight HUD on a phone (to-do sweep 2026-11-12: its bars' text was 7 real
+## pixels at 844x390): each corner's group of the HUD (ArenaView) grows about its
+## own corner until the bars' text (HUD_BAR_TEXT) reaches touch_min_text(), at
+## most HUD_TOUCH_MOST. HUD_BARS_END is where the bars end on the right at 1x.
+const HUD_TOUCH_MOST := 1.4
+const HUD_BAR_TEXT := 14
+const HUD_BARS_END := 260.0
+
+
+## 1 on a desktop, about 1.36 on a 844 x 390 phone.
+static func hud_scale() -> float:
+	return hud_scale_at(screen_scale())
+
+
+## hud_scale for a window scaled by `scale` (tests).
+static func hud_scale_at(scale: float) -> float:
+	var least := touch_min_text_at(scale)
+	if least <= 0:
+		return 1.0
+	return clampf(float(least) / HUD_BAR_TEXT, 1.0, HUD_TOUCH_MOST)
+
+
+## A HUD text size, at least touch size on a phone (scene overlays: the
+## dungeon's and the land's title lines, the quest note).
+static func hud_text(size: int) -> int:
+	return maxi(size, touch_min_text())
+
+
+## Where the HUD's bars end on the right, in view pixels: a note drawn beside
+## them starts past this.
+static func hud_bars_end() -> float:
+	return HUD_BARS_END * hud_scale()
+
+
 ## Extra button padding on a small screen, so a button is about TOUCH_TARGET
 ## real pixels tall (capped, the menus have to fit). 0 on a desktop.
 static func touch_pad_boost() -> int:
@@ -163,7 +197,11 @@ static func touch_text_boost() -> int:
 ## The smallest menu text on a small screen, in view pixels (TouchText raises
 ## anything smaller). 0 on a desktop.
 static func touch_min_text() -> int:
-	var scale := screen_scale()
+	return touch_min_text_at(screen_scale())
+
+
+## touch_min_text for a window scaled by `scale` (tests).
+static func touch_min_text_at(scale: float) -> int:
 	if scale >= SMALL_SCREEN_SCALE:
 		return 0
 	return mini(int(ceil(TOUCH_TEXT_REAL / scale)), TOUCH_TEXT_MOST)

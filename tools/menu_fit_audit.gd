@@ -2,7 +2,8 @@ extends SceneTree
 ## Opens the menus that cover the courtyard and prints every button that reaches
 ## past the 1280 x 720 view (OFFSCREEN: a phone can't press it, so a Close or Back
 ## button there cannot leave the menu) and every panel that outgrows the view.
-## Run on a phone's window so the boosted sizes count:
+## Also prints SPILL for a label or button outside the panel that holds it. Run it
+## at 1280x720, 1024x576, 960x540 and on a phone's window so the boosted sizes count:
 ##   xvfb-run -a -s "-screen 0 844x390x24" godot --path . --rendering-driver opengl3 \
 ##     --resolution 844x390 --script res://tools/menu_fit_audit.gd -- [name ...] [shots=<dir>]
 ## Exits 1 when anything is off screen.
@@ -80,6 +81,28 @@ func _scan(label: String, node: Node) -> void:
 		if not scrolled and not view.encloses(r):
 			_bad += 1
 			print("OFFSCREEN [%s] %s '%s' at %d,%d %dx%d" % [label, c.get_class(), str(c.get("text")), r.position.x, r.position.y, r.size.x, r.size.y])
+	# Text that spills out of its window (small browser windows, 2026-11-12):
+	# a label or button outside the panel that holds it, not in a scroll box.
+	for c in node.find_children("*", "Control", true, false):
+		if not (c is Label or c is BaseButton) or not c.is_visible_in_tree() or c.size.x <= 0:
+			continue
+		var holder: Control = null
+		var inside_scroll := false
+		var q: Node = c.get_parent()
+		while q:
+			if q is ScrollContainer:
+				inside_scroll = true
+				break
+			if q is PanelContainer and holder == null:
+				holder = q
+			q = q.get_parent()
+		if inside_scroll or holder == null or not holder.is_visible_in_tree():
+			continue
+		var hr: Rect2 = (holder.get_global_transform() * Rect2(Vector2.ZERO, holder.size)).grow(2.0)
+		var cr: Rect2 = c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
+		if not hr.encloses(cr):
+			_bad += 1
+			print("SPILL [%s] %s '%s' at %d,%d %dx%d outside its panel %d,%d %dx%d" % [label, c.get_class(), str(c.get("text")).left(30), cr.position.x, cr.position.y, cr.size.x, cr.size.y, hr.position.x, hr.position.y, hr.size.x, hr.size.y])
 	for c in node.find_children("*", "PanelContainer", true, false):
 		var pr: Rect2 = c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
 		if c.is_visible_in_tree() and c.size.x > 0 and (pr.size.x > 1281.0 or pr.size.y > 721.0):
@@ -302,6 +325,10 @@ func _case(which: String) -> void:
 			var m: Node = _add(load("res://scripts/game/quest_log.gd").new())
 			m.open(_sheet(), QuestBook.Context.new())
 			await _check(which, m)
+			# Every tab, not only the one it opens on.
+			for i in m._tab_buttons.size():
+				m._set_tab(i)
+				await _check("%s_tab%d" % [which, i], m)
 			m.queue_free()
 		"main":
 			var m: Control = load("res://scenes/main_menu.tscn").instantiate()

@@ -608,19 +608,22 @@ func _show_stats(focus_row := 0, focus_plus := true) -> void:
 
 ## The Help page of a level-up step (2026-10-28): `from` is the page it was
 ## opened from, STATS or OFFER (with the offer's `kind`); Back returns there.
-## The text is the Glossary's, read from the game's numbers.
+## The text is the Glossary's Stats part in its picture view (GlossaryView.page), read from the game's numbers.
 func _show_help(_from: Page) -> void:
 	_start_page(Page.HELP, "Help: stats")
 	_help_back = _show_stats
-	var text := "[b]Spending your points[/b]: put the level's stat points where your build needs them with + and -. The Character panel on the right shows every number of your character and, in gold or red, what the points you have added this level change. Nothing is kept until you confirm.\n\n" + \
-		Glossary.stats_help(CONFIG, STYLE.grace)
 	var label := RichTextLabel.new()
 	label.bbcode_enabled = true
 	label.fit_content = true
 	label.scroll_active = false
 	label.custom_minimum_size = Vector2(780, 0)
-	label.text = text
+	label.text = "[b]Spending your points[/b]: put the level's stat points where your build needs them with + and -. The Character panel on the right shows every number of your character and, in gold or red, what the points you have added this level change. Nothing is kept until you confirm."
 	_body.add_child(label)
+	# The Stats part as the Glossary draws it (a stat icon by each term, to-do sweep 2026-11-12).
+	var page := GlossaryView.page(&"stats", GlossaryView.text_size())
+	page.name = "StatsHelp"
+	page.custom_minimum_size = Vector2(780, 0)
+	_body.add_child(page)
 	var back := _button(_body, UiTheme.back_text(), _help_back)
 	back.grab_focus()
 

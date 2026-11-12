@@ -114,9 +114,20 @@ static func reward_row(q: QuestBook.Quest, size := 26, font_size := 16) -> HBoxC
 	return box
 
 
-## The reward chips' icon side in a row: bigger on a phone.
+## The reward chips' icon side and number size in a row: bigger on a phone (to-do sweep, 2026-11-12: 34 px
+## read as about 18 px on a phone's screen). Proposed.
+const CHIP := 26
+const CHIP_PHONE := 46
+const CHIP_FONT := 16
+const CHIP_FONT_PHONE := 24
+
+
 static func chip_size() -> int:
-	return 34 if UiTheme.small_screen() else 26
+	return CHIP_PHONE if UiTheme.small_screen() else CHIP
+
+
+static func chip_font() -> int:
+	return CHIP_FONT_PHONE if UiTheme.small_screen() else CHIP_FONT
 
 
 ## (have, need) toward `q`'s goal, have capped at need.

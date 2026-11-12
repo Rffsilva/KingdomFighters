@@ -99,6 +99,7 @@ func _process(_delta: float) -> bool:
 	# and the page draws them.
 	for r in WorldRun.REGIONS:
 		check(ResourceLoader.exists(TimelineManager.emblem_path(r)), "%s has an emblem" % r.name)
+		check(TimelineManager.emblem_path(r).contains("/land_"), "%s has an emblem of its own, not its dungeon's" % r.name)
 		for id in r.boss_camps:
 			check(ResourceLoader.exists(TimelineManager.portrait_path(r, id)),
 				"%s has a portrait (%s)" % [WorldRun.boss_name(r, id), TimelineManager.portrait_path(r, id)])

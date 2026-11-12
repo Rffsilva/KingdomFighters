@@ -65,6 +65,15 @@ var _hints: MenuHints
 var _info: Control
 var _info_tabs: TabContainer
 var _info_hint: Label
+## The Info window's title row, margin and column: on a phone the title row hides and the margins
+## and gaps shrink, so the Glossary keeps more of the height for its words (to-do sweep, 2026-11-12).
+var _info_top: Control
+var _info_margin: MarginContainer
+var _info_column: VBoxContainer
+const INFO_MARGIN := 18
+const INFO_MARGIN_PHONE := 6
+const INFO_GAP := 12
+const INFO_GAP_PHONE := 4
 var _info_back: Button
 var _info_gallery: Button
 ## The Info screen's Glossary tab (GlossaryView).
@@ -328,6 +337,9 @@ func _build_info() -> Control:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 18)
 	column.add_child(top)
+	_info_top = top
+	_info_margin = margin
+	_info_column = column
 	var title := Label.new()
 	title.text = "Info"
 	title.theme_type_variation = &"TitleLabel"
@@ -449,11 +461,22 @@ func _show_info() -> void:
 	_info_hint.text = "Switch tabs: %s / %s or Q / E." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
 	_info_back.text = UiTheme.back_text()
+	_fit_info()
 	if _info_tabs.get_current_tab_control() == _glossary:
 		_glossary.focus_first()
 	else:
 		_info_back.grab_focus()
 	_update_info_hints()
+
+
+## On a phone the Info window drops its title row (the tabs say where you are, and LB / RB mean
+## nothing to a finger) and tightens its margins and gaps.
+func _fit_info() -> void:
+	var phone := UiTheme.small_screen()
+	_info_top.visible = not phone
+	for side in ["left", "right", "top", "bottom"]:
+		_info_margin.add_theme_constant_override("margin_" + side, INFO_MARGIN_PHONE if phone else INFO_MARGIN)
+	_info_column.add_theme_constant_override("separation", INFO_GAP_PHONE if phone else INFO_GAP)
 
 
 func _show_main() -> void:

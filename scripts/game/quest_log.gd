@@ -410,7 +410,8 @@ func _show(q: QuestBook.Quest) -> void:
 	_detail_icon.set_flags(st == QuestRow.State.LATER, false, done)
 	_detail_title.text = q.title
 	_detail_chapter.text = QuestBook.chapter_name(q.chapter) + ("   (side quest)" if q.side else "")
-	_fill_rewards(QuestIcons.reward_row(q, 32, 18))
+	# The focused quest's rewards: a little bigger than a row's.
+	_fill_rewards(QuestIcons.reward_row(q, QuestIcons.chip_size() + 6, QuestIcons.chip_font() + 2))
 	var lines: Array[String] = [q.text]
 	if q.hint != "":
 		lines.append("")

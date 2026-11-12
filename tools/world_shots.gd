@@ -1,7 +1,7 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH] [hour=0..1] [spot=x,y]
-## `place` is outpost, near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), shrine0 / shrine1 (a god's shrine in a camp), wayside0 (the outpost's shrine) / wayside1 / wayside2 (by the roads), or x,y (map pixels).
+## `place` is outpost, board, quartermaster (their windows open), near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), shrine0 / shrine1 (a god's shrine in a camp), wayside0 (the outpost's shrine) / wayside1 / wayside2 (by the roads), or x,y (map pixels).
 
 const WorldPainter := preload("res://scripts/game/world_painter.gd")
 const WorldScene := preload("res://scripts/game/world.gd")
@@ -71,6 +71,8 @@ func _spot() -> Vector2i:
 		"gate": return m.region_gate + Vector2i(0, 160)
 		"hoard": return m.hoard_gate + Vector2i(0, 160)
 		"brazier": return m.braziers[1] + Vector2i(0, 200)
+		"board": return m.board + Vector2i(0, 40)
+		"quartermaster": return m.quartermaster + Vector2i(0, 40)
 	if _place.begins_with("god"):
 		return _god_spot
 	if _place.begins_with("shrine"):
@@ -108,6 +110,11 @@ func _process(_delta: float) -> bool:
 		if (_place.begins_with("shrine") or _place.begins_with("wayside")):
 			_scene.sim.fighters[0].health_milli = _scene.sim.fighters[0].max_health() * 1000
 		_scene.view.center_on(_scene.sim.fighters[0].pos)
+	if _frames == 3 + _ticks - 2 and _place in ["board", "quartermaster"]:
+		# The board's or the Quartermaster's window, opened as Interact opens it.
+		if _place == "quartermaster":
+			_scene.sim.fighters[0].health_milli = _scene.sim.fighters[0].max_health() * 500
+		_scene._use()
 	if _frames == 3 + _ticks:
 		get_root().get_texture().get_image().save_png(_out)
 		quit()

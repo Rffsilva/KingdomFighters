@@ -99,7 +99,7 @@ func _init(q: QuestBook.Quest = null, row_state := State.TAKEN, have := Vector2i
 		count_label.add_theme_color_override("font_color", STYLE.bone)
 		count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		strip.add_child(count_label)
-	reward_box = rewards if rewards != null else (QuestIcons.reward_row(q, QuestIcons.chip_size()) if q else HBoxContainer.new())
+	reward_box = rewards if rewards != null else (QuestIcons.reward_row(q, QuestIcons.chip_size(), QuestIcons.chip_font()) if q else HBoxContainer.new())
 	reward_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if state == State.DONE:
 		reward_box.modulate = Color(1, 1, 1, 0.45)

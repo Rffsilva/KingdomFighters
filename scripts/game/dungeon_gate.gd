@@ -592,7 +592,7 @@ static func describe(theme: DungeonTheme, number: int) -> String:
 		return ""
 	var lines: Array[String] = []
 	if lvl.boss_room:
-		lines.append("BOSS: %s" % " / ".join(boss_names(theme)))
+		lines.append("Boss: one of the %d above" % theme.bosses.size())
 	else:
 		var note := ""
 		if lvl.end_rank == &"fighter":
@@ -616,9 +616,20 @@ static func boss_names(theme: DungeonTheme) -> Array[String]:
 	return names
 
 
+## A boss's short name for its portrait: "Gruk Crown-of-Nails" is Gruk, "The Grave Knight" stays whole.
+static func boss_short_name(unit_id: StringName) -> String:
+	var path := "res://data/units/%s.tres" % unit_id
+	var unit: UnitData = load(path) if ResourceLoader.exists(path) else null
+	var full := unit.display_name if unit != null and unit.display_name != "" else String(unit_id).capitalize()
+	if full.begins_with("The "):
+		return full.trim_prefix("The ")
+	return full.get_slice(" ", 0)
+
+
 ## The monsters of a level (its rooms' ranks, the end, the mini-bosses) as
-## an icon each with its name under it.
-func _fill_ranks(lvl: DungeonLevel) -> void:
+## an icon each with its name under it; a boss room shows the portrait of each
+## boss it may hold (to-do sweep, 2026-11-12).
+func _fill_ranks(lvl: DungeonLevel, theme: DungeonTheme = null) -> void:
 	if lvl == null:
 		_fill_cells([], _ranks)
 		return
@@ -633,7 +644,11 @@ func _fill_ranks(lvl: DungeonLevel) -> void:
 		shown.append(lvl.mini_boss_rank)
 	var cells: Array = []
 	for rank in shown:
-		cells.append({"texture": ItemIcons.rank_texture(rank), "text": String(rank).capitalize()})
+		if rank == &"boss" and theme != null and not theme.bosses.is_empty():
+			for id in theme.bosses:
+				cells.append({"texture": ItemIcons.boss_texture(id), "text": boss_short_name(id), "boss": id})
+		else:
+			cells.append({"texture": ItemIcons.rank_texture(rank), "text": String(rank).capitalize()})
 	_fill_cells(cells, _ranks)
 
 
@@ -659,6 +674,8 @@ func _fill_cells(cells: Array, row: HBoxContainer) -> void:
 			icon.custom_minimum_size = Vector2(RANK_ICON, RANK_ICON)
 			icon.set_texture(entry.texture)
 			icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			if entry.has("boss"):
+				icon.set_meta(&"boss", entry.boss)
 			cell.add_child(icon)
 		var label := Label.new()
 		label.text = entry.text
@@ -763,7 +780,7 @@ func _refresh(focus := true) -> void:
 		_fill_deep_card(dungeon)
 	else:
 		_detail.text = describe(dungeon, level)
-		_fill_ranks(dungeon.level_data(level))
+		_fill_ranks(dungeon.level_data(level), dungeon)
 		_fill_cells([], _deep_row)
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]
