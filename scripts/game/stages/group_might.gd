@@ -14,6 +14,8 @@ const STAGES := {
 	&"might_crater": preload("res://scripts/game/stages/might_crater_stage.gd"),
 	&"might_fissure": preload("res://scripts/game/stages/might_fissure_stage.gd"),
 	&"might_rockfall": preload("res://scripts/game/stages/might_rockfall_stage.gd"),
+	&"might_godhand": preload("res://scripts/game/stages/might_godhand_stage.gd"),
+	&"might_mantle": preload("res://scripts/game/stages/might_mantle_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -60,6 +62,10 @@ const SKILLS := {
 	&"tectonic_slam": &"might_fissure",
 	&"earthshaper": &"might_fissure",
 	&"avalanche": &"might_rockfall",
+	&"godhand_strike": &"might_godhand",
+	&"jotun_wrath": &"might_mantle",
+	&"unbreakable": &"might_mantle",
+	&"champion_of_the_sands": &"might_mantle",
 }
 
 ## The chain's first Skill id -> its variant ({"v": name}), read by might_parts.gd: what sets two Supers of
@@ -94,4 +100,8 @@ const VARIANTS := {
 	&"tectonic_slam": {"v": &"tectonic"},
 	&"earthshaper": {"v": &"spikes"},
 	&"avalanche": {"v": &"avalanche"},
+	&"godhand_strike": {"v": &"godhand"},
+	&"jotun_wrath": {"v": &"jotun"},
+	&"unbreakable": {"v": &"iron"},
+	&"champion_of_the_sands": {"v": &"sands"},
 }

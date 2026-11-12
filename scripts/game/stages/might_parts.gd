@@ -435,3 +435,34 @@ func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
 		inked(finger, Color(fill.lightened(0.08), al), INK)
 	inked(PackedVector2Array([c + Vector2(-w * 0.95, -size * 0.12), c + Vector2(w * 0.2, -size * 0.05), c + Vector2(w * 0.25, size * 0.08),
 		c + Vector2(-w * 0.9, size * 0.06)]), Color(fill.darkened(0.08), al), INK)
+
+
+## A skull facing the camera: cranium, jaw, eye sockets lit red, horns if `horned`.
+func skull(c: Vector2, size: float, al: float, horned := false) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	if horned:
+		horns(c - Vector2(0, size * 0.12), size * 1.1, st.bone.darkened(0.15), al)
+	var cran := PackedVector2Array()
+	for k in 12:
+		var ang := PI + PI * k / 11.0
+		cran.append(c + Vector2(cos(ang) * size * 0.32, sin(ang) * size * 0.34))
+	cran.append(c + Vector2(size * 0.3, size * 0.1))
+	cran.append(c + Vector2(size * 0.18, size * 0.2))
+	cran.append(c + Vector2(-size * 0.18, size * 0.2))
+	cran.append(c + Vector2(-size * 0.3, size * 0.1))
+	inked(cran, Color(st.bone, al), INK_HEAVY)
+	var jaw := PackedVector2Array([c + Vector2(-size * 0.18, size * 0.2), c + Vector2(size * 0.18, size * 0.2),
+		c + Vector2(size * 0.14, size * 0.38), c + Vector2(-size * 0.14, size * 0.38)])
+	inked(jaw, Color(st.bone.darkened(0.1), al), INK)
+	for k in 3:
+		var x := -size * 0.09 + size * 0.09 * k
+		v.draw_line(c + Vector2(x, size * 0.2), c + Vector2(x, size * 0.32), Color(st.ink, al), INK_FINE)
+	for sgn in [-1.0, 1.0]:
+		var eye := c + Vector2(sgn * size * 0.13, -size * 0.02)
+		inked(PackedVector2Array([eye + Vector2(-size * 0.09, -size * 0.06), eye + Vector2(size * 0.09, -size * 0.04),
+			eye + Vector2(size * 0.05, size * 0.08), eye + Vector2(-size * 0.07, size * 0.07)]), Color(st.ink, al), INK_FINE)
+		facet(eye, size * 0.035, Color(st.health.lightened(0.2), al))
+	inked(PackedVector2Array([c + Vector2(0, size * 0.06), c + Vector2(size * 0.04, size * 0.14), c + Vector2(-size * 0.04, size * 0.14)]),
+		Color(st.ink, al), INK_FINE)

@@ -125,39 +125,9 @@ func _lead(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var size := EMBLEM * size_of(run) * (0.5 + 0.5 * grow)
 	shadow(foot, size * 0.35, al * out)
 	if run.v == &"berserk":
-		_skull(c, size, al * out)
+		skull(c, size, al * out, true)
 	else:
 		_bull(c, size, ahead(run), al * out, run.colors)
-
-
-## A horned skull facing the camera: cranium, jaw, eye sockets lit red, horns.
-func _skull(c: Vector2, size: float, al: float) -> void:
-	if al <= 0.01:
-		return
-	var st := style()
-	horns(c - Vector2(0, size * 0.12), size * 1.1, st.bone.darkened(0.15), al)
-	var cran := PackedVector2Array()
-	for k in 12:
-		var ang := PI + PI * k / 11.0
-		cran.append(c + Vector2(cos(ang) * size * 0.32, sin(ang) * size * 0.34))
-	cran.append(c + Vector2(size * 0.3, size * 0.1))
-	cran.append(c + Vector2(size * 0.18, size * 0.2))
-	cran.append(c + Vector2(-size * 0.18, size * 0.2))
-	cran.append(c + Vector2(-size * 0.3, size * 0.1))
-	inked(cran, Color(st.bone, al), INK_HEAVY)
-	var jaw := PackedVector2Array([c + Vector2(-size * 0.18, size * 0.2), c + Vector2(size * 0.18, size * 0.2),
-		c + Vector2(size * 0.14, size * 0.38), c + Vector2(-size * 0.14, size * 0.38)])
-	inked(jaw, Color(st.bone.darkened(0.1), al), INK)
-	for k in 3:
-		var x := -size * 0.09 + size * 0.09 * k
-		v.draw_line(c + Vector2(x, size * 0.2), c + Vector2(x, size * 0.32), Color(st.ink, al), INK_FINE)
-	for sgn in [-1.0, 1.0]:
-		var eye := c + Vector2(sgn * size * 0.13, -size * 0.02)
-		inked(PackedVector2Array([eye + Vector2(-size * 0.09, -size * 0.06), eye + Vector2(size * 0.09, -size * 0.04),
-			eye + Vector2(size * 0.05, size * 0.08), eye + Vector2(-size * 0.07, size * 0.07)]), Color(st.ink, al), INK_FINE)
-		facet(eye, size * 0.035, Color(st.health.lightened(0.2), al))
-	inked(PackedVector2Array([c + Vector2(0, size * 0.06), c + Vector2(size * 0.04, size * 0.14), c + Vector2(-size * 0.04, size * 0.14)]),
-		Color(st.ink, al), INK_FINE)
 
 
 ## A bull's head charging at the camera: a broad dark face narrowing to the muzzle, long horns sweeping out
