@@ -99,7 +99,7 @@ func zone_spot(sim: CombatSim, f: FighterState) -> Vector2i:
 	var data := a.projectile
 	var dir := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
 	var ahead := f.pos + Vector2i(dir * float(data.spawn_distance) * ZONE_AHEAD_SHARE * CombatSim.UNITS_PER_PX)
-	if CombatSim.is_ground_cast(a):
+	if sim.is_ground_cast(a):
 		var t := sim.ground_cast_target(f, data.spawn_distance)
 		if t != null:
 			return t.pos
@@ -208,7 +208,7 @@ func book(c: Vector2, w: float, open: float, colors: Array, al: float, lines := 
 	var cover := Color(style().ink.lerp(colors[0], 0.55), al)
 	inked(cover_l, cover, 3.0)
 	inked(cover_r, cover, 3.0)
-	for side in [-1.0, 1.0]:
+	for side: float in [-1.0, 1.0]:
 		var page := PackedVector2Array([c + Vector2(0, -h * 0.5), c + Vector2(0, h * 0.5),
 			c + Vector2(side * spread, h * 0.5 - lift), c + Vector2(side * spread, -h * 0.5 - lift)])
 		inked(page, Color(style().bone, al), 2.0)
@@ -236,7 +236,7 @@ func page(c: Vector2, size: float, turn: float, colors: Array, al: float) -> voi
 func dial(c: Vector2, r: float, hour: float, minute: float, colors: Array, al: float, rim_w := 4.0) -> void:
 	if al <= 0.01:
 		return
-	floor_arc(c, r, 0.0, TAU, colors[0], rim_w)
+	floor_arc(c, r, 0.0, TAU, Color(colors[0], al), rim_w)
 	floor_arc(c, r * 0.86, 0.0, TAU, Color(colors[1], 0.7 * al), 1.5, 2.0)
 	for k in 12:
 		var d := Vector2.from_angle(TAU * k / 12.0 - PI * 0.5)

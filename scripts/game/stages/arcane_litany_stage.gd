@@ -1,0 +1,109 @@
+extends ArcaneStage
+## Binding Litany, then Amen: a ring of the chant's words is inked on the floor round the target and closes
+## on it; each blow of the flurry throws a word from the caster's hand that turns round the target at chest
+## height (behind it and in front of it), holding it; Amen stamps a great cross of text onto the floor under
+## the target and raises a cross of light over it for a moment; the inked cross stays on the floor.
+## Variant keys: none.
+
+const LOOK := &"arcane_litany"
+const AFTER_TICKS := 110
+## The target is found within this many px; the floor ring round it (radius, how much wider it starts).
+const PREY_PX := 220.0
+const RING := 70.0
+const RING_WIDE := 0.6
+## Words thrown: the most at once, their size, flight ticks, their orbit's radius and height.
+const WORDS := 8
+const WORD := 18.0
+const WORD_FLY := 5
+const ORBIT := 46.0
+const ORBIT_HEIGHT := 40.0
+## Amen: the cross's arm length on the floor and standing, the standing cross's life.
+const CROSS := 90.0
+const STANDING_CROSS := 120.0
+const CROSS_TICKS := 22
+
+
+func after_ticks() -> int:
+	return AFTER_TICKS
+
+
+func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
+	super.start(run, sim, i, f)
+	run.target = prey(sim, i, f, PREY_PX)
+	var dir := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
+	run.target_pos = sim.fighters[run.target].pos if run.target >= 0 else f.pos + Vector2i(dir * 80.0 * CombatSim.UNITS_PER_PX)
+
+
+func _prey(run: Dictionary) -> Vector2:
+	var t := int(run.target)
+	if t >= 0 and t < v.sim.fighters.size() and int(run.ended) < 0:
+		return to_screen(v.sim.fighters[t].pos)
+	return to_screen(run.target_pos)
+
+
+func _amen(run: Dictionary) -> bool:
+	return String((run.action as ActionData).id).ends_with("_amen")
+
+
+func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+	var c := _prey(run)
+	var colors: Array = run.colors
+	var close := clampf(float(run_tick(run)) / 20.0, 0.0, 1.0)
+	var r := RING * (1.0 + RING_WIDE * (1.0 - close))
+	if not _amen(run):
+		wash(c, r, Color(colors[0], 0.16 * al))
+		floor_arc(c, r, 0.0, TAU, Color(colors[0], al), 4.0)
+		for k in 10:
+			floor_glyph(ground(c, Vector2.from_angle(TAU * k / 10.0 - tick() * 0.04) * r * 0.82), 13.0, k, colors[1], al)
+	else:
+		_floor_cross(run, c, al, clampf(float(int(run.at) + 1) / 4.0, 0.0, 1.0))
+
+
+func draw_after_floor(run: Dictionary, al: float) -> void:
+	_floor_cross(run, to_screen(run.target_pos if int(run.hit_tick) < 0 else run.hit_pos), al, 1.0)
+
+
+func draw_air(run: Dictionary, al: float) -> void:
+	var c := _prey(run)
+	var colors: Array = run.colors
+	if int(run.ended) >= 0:
+		return
+	var a: ActionData = run.action
+	if not _amen(run):
+		var every := maxi(a.rehit_interval, 2)
+		var since := int(run.at) - a.startup
+		var thrown := clampi(since / every + 1, 0, WORDS) if since >= 0 else 0
+		var hand := to_screen(run.pos) - Vector2(0, 40.0)
+		var mid := c - Vector2(0, ORBIT_HEIGHT)
+		for k in thrown:
+			var arrive := k * every
+			var fly := clampf(float(since - arrive + 1) / WORD_FLY, 0.0, 1.0)
+			var ang := tick() * 0.12 + TAU * k / WORDS
+			var spot := mid + Vector2(cos(ang) * ORBIT, sin(ang) * ORBIT * 0.35)
+			var p := hand.lerp(spot, ease_out(fly))
+			glyph(p, WORD * (1.3 - 0.3 * fly), k + 11, colors[1] if sin(ang) >= 0.0 else colors[0], al)
+		return
+	# Amen: a cross of light stands over the target for a moment, its foot on the floor cross.
+	var u := clampf(float(int(run.at)) / CROSS_TICKS, 0.0, 1.0)
+	var h := STANDING_CROSS * ease_out(clampf(float(int(run.at) + 1) / 4.0, 0.0, 1.0))
+	var fade := 1.0 - u
+	if fade <= 0.0:
+		return
+	light_pool(c, 50.0, colors[0], al * fade)
+	band_line(c, c - Vector2(0, h), Color(colors[0], al * fade), 16.0, 5.0, 0.9)
+	band_line(c - Vector2(h * 0.3, h * 0.68), c - Vector2(-h * 0.3, h * 0.68), Color(colors[0], al * fade), 14.0, 5.0, 0.9)
+	v.draw_line(c, c - Vector2(0, h), Color(colors[1], al * fade), 5.0)
+	if int(run.at) == 0:
+		light(c, 200.0, colors[0])
+
+
+## The cross of text on the floor under the target (squashed), `u` how far it is stamped.
+func _floor_cross(run: Dictionary, c: Vector2, al: float, u: float) -> void:
+	var colors: Array = run.colors
+	var arm := CROSS * u
+	for d: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		var reach := arm * (1.4 if d.y > 0.0 else 1.0)
+		band_line(c, ground(c, d * reach), Color(colors[0], al), 12.0, 4.0, 0.8)
+		var n := int(reach / 22.0)
+		for k in n:
+			floor_glyph(ground(c, d * (16.0 + 22.0 * k)), 12.0, k + int(d.x * 3.0 + d.y * 5.0) + 20, colors[1], al)
