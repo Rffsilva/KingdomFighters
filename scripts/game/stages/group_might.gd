@@ -9,6 +9,7 @@ const STAGES := {
 	&"might_grapple": preload("res://scripts/game/stages/might_grapple_stage.gd"),
 	&"might_spin": preload("res://scripts/game/stages/might_spin_stage.gd"),
 	&"might_imperial": preload("res://scripts/game/stages/might_imperial_stage.gd"),
+	&"might_charge": preload("res://scripts/game/stages/might_charge_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -34,6 +35,12 @@ const SKILLS := {
 	&"pollice_verso": &"might_imperial",
 	&"colosseum_finale": &"might_imperial",
 	&"colosseum_finale_cleave": &"might_imperial",
+	&"berserker_rush": &"might_charge",
+	&"glory_charge": &"might_charge",
+	&"raging_bull": &"might_charge",
+	&"stampede": &"might_charge",
+	&"feral_rampage": &"might_charge",
+	&"feral_rampage_leap": &"might_charge",
 }
 
 ## The chain's first Skill id -> its variant ({"v": name}), read by might_parts.gd: what sets two Supers of
@@ -51,4 +58,9 @@ const VARIANTS := {
 	&"ave_imperator": {"v": &"eagle"},
 	&"pollice_verso": {"v": &"thumb"},
 	&"colosseum_finale": {"v": &"arches"},
+	&"berserker_rush": {"v": &"berserk"},
+	&"glory_charge": {"v": &"glory"},
+	&"raging_bull": {"v": &"bull"},
+	&"stampede": {"v": &"herd"},
+	&"feral_rampage": {"v": &"feral"},
 }
