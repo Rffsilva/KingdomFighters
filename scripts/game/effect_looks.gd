@@ -24,6 +24,10 @@ const AREA_SHAPES := [&"shockwave", &"quake", &"spin", &"nova", &"vortex", &"fro
 ## rune flaring, a burst of glowing verses) and a kris's frosted lunge (a
 ## wavy ribbon of frost along the thrust).
 const MELEE_SHAPES := [&"fist", &"palm", &"kick", &"knee", &"crash", &"sigil", &"verse", &"frost_stab"]
+## Shapes a weapon move can draw out to the far end of its hit box when the weapon is shorter than the box
+## (a Weapon Master move whose drawn weapon cannot reach it): a hook (a pulling tendril that drags back), a
+## wave (a ghost arc of mana across the box's end) and a lance (a thrust lance), see SkillStaging.draw_reach.
+const REACH_SHAPES := [&"hook", &"wave", &"lance"]
 ## Shapes a parry or a block can be drawn as: plain (the ring, or the arc on
 ## the ground), the improved parry's yellow flash, the magic parry's purple
 ## bubble, the holy block's golden ward.
@@ -40,6 +44,8 @@ const DEFENSE_SHAPES := [&"plain", &"flash", &"bubble", &"holy"]
 ## Shape of each melee hit's flash, by action id (see MELEE_SHAPES). Actions
 ## not listed show none (their swing smear is enough).
 @export var melee_shapes := {}
+## Shape of each weapon move's reach effect, by action id (see REACH_SHAPES). Actions not listed draw none.
+@export var reach_shapes := {}
 ## Shape of each parry and block, by action id (see DEFENSE_SHAPES). Actions
 ## not listed are plain.
 @export var defense_shapes := {}
@@ -72,6 +78,11 @@ func area_shape(action_id: StringName) -> StringName:
 ## Shape of a melee hit's flash, or &"" for none.
 func melee_shape(action_id: StringName) -> StringName:
 	return melee_shapes.get(action_id, &"")
+
+
+## Shape of a weapon move's reach effect, or &"" for none.
+func reach_shape(action_id: StringName) -> StringName:
+	return reach_shapes.get(action_id, &"")
 
 
 func defense_shape(action_id: StringName) -> StringName:
