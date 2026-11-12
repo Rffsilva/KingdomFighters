@@ -17,7 +17,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
 ## The width of a page's column, and what the panel leaves free of the screen's height.
 const PAGE_WIDTH := 560
-const SCREEN_MARGIN := 170
+const SCREEN_MARGIN := 110
 
 enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS, PASSWORD, DELETE }
 
