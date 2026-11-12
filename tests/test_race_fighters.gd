@@ -5,6 +5,7 @@ extends SceneTree
 ## dungeon's second floor. Run with:
 ##   godot --headless --path . --script res://tests/test_race_fighters.gd
 
+const WorldPainter := preload("res://scripts/game/world_painter.gd")
 const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BRIGAND: FighterStats = preload("res://data/fighters/brigand.tres")
 const PLAYER: FighterStats = preload("res://data/fighters/player.tres")
@@ -240,6 +241,25 @@ func _test_god_echoes() -> void:
 					shrines += 1
 					_check(ResourceLoader.exists("res://art/terrain/prop_%s.png" % piece[0]), "%s: %s art exists" % [region.id, piece[0]])
 		_check(shrines >= 1, "%s: has a shrine in its camp decor" % region.id)
+		# Wayside shrines (step 3): one at the outpost and at least one by the roads, clear of camps, yards, water and roads.
+		for seed_v in [1, 7, 23, 101]:
+			var map := WorldGenerator.generate(region, seed_v)
+			var way := WorldPainter.wayside_shrines(map)
+			_check(way.size() >= 2, "%s seed %d: an outpost shrine and a wayside one (%d)" % [region.id, seed_v, way.size()])
+			_check(WorldPainter.wayside_shrines(map) == way, "%s seed %d: wayside shrines are the same twice" % [region.id, seed_v])
+			for k in way.size():
+				var p: Vector2i = way[k].pos
+				for camp in map.camps:
+					_check(Vector2(camp.center - p).length() > float(camp.radius), "%s seed %d: shrine %d is not in a camp or yard" % [region.id, seed_v, k])
+				_check(not (map.ground_at(p) in [&"water", &"mud"]) or k == 0, "%s seed %d: shrine %d is not in water or mud" % [region.id, seed_v, k])
+				for o in map.obstacles:
+					_check(not o.rect.has_point(p), "%s seed %d: shrine %d is not in an obstacle" % [region.id, seed_v, k])
+				if k > 0:
+					for to in WorldPainter.road_ends(map):
+						_check(WorldPainter.road_distance(map, to, p) >= WorldPainter.WAYSIDE_ROAD_CLEAR, "%s seed %d: shrine %d is off the road" % [region.id, seed_v, k])
+				else:
+					for q in [map.waypoint, map.board, map.quartermaster] + map.braziers:
+						_check(Vector2(q - p).length() > 90.0, "%s seed %d: the outpost shrine keeps off %s" % [region.id, seed_v, q])
 
 
 ## A named Fighter fights: it wears out a player's Health and takes damage, with no crash.
