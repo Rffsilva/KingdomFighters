@@ -19,6 +19,7 @@ signal account_disabled(account_id: int)
 
 const BANK_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const KINGDOM_CONFIG: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
+const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tres")
 
 var rules: ServerRules
 var accounts: AccountBook
@@ -115,6 +116,12 @@ func realm(code: String) -> KingdomState:
 	return _realms[code]
 
 
+## The sieges begun and not yet reported, by "kingdom|member": {threat, at}. A result is paid only for a siege the
+## server saw begin, at the threat it began at, and not sooner than BattleConfig.min_real_seconds after (kept in
+## memory: a restart voids them, the member begins again).
+var _sieges := {}
+
+
 func _save_realm(code: String) -> void:
 	store.write("realm_%s" % code, realm(code).to_dict())
 
@@ -126,7 +133,12 @@ func _realm_view(code: String, account_id: int) -> Dictionary:
 ## A member's request on the Kingdom's own things: "realm_get" reads them; "realm_give" moves `amount` gold from
 ## the member's purse (the vault's chest) to the treasury; "realm_renown" hands in the Renown a character earned;
 ## "realm_claim" takes jewel `kind` for the Kingdom level whose reward waits for this member. Answers the Kingdom's
-## things, or an error: forbidden (not a member), invalid, no_gold, no_reward.
+## things, or an error: forbidden (not a member), invalid, no_gold, no_reward. The army (docs/design/battles.md):
+## "realm_hire" hires `count` soldiers of `kind` with the treasury (errors unknown, full, archers, elite, gold),
+## "realm_siege" says the member begins a siege at `threat` (locked above the open one), "realm_battle" reports it
+## ended: `won` and the soldiers `lost` by kind; the pay is the config's, for the threat the siege began at, a win
+## not sooner than BattleConfig.min_real_seconds (too_fast), and only after a "realm_siege" (no_siege). The answer
+## carries "paid": {spoils, renown, repair, levels, lost}.
 func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -> Dictionary:
 	var id := int(account.id)
 	if kingdoms.role_of(code, id) == "":
@@ -156,6 +168,31 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 					jewels.append(0)
 				jewels[kind] = int(jewels[kind]) + 1
 				vault.chest["jewels"] = jewels)
+		"realm_hire":
+			var problem := state.hire(str(account.name), StringName(str(op.get("kind", ""))), int(op.get("count", 0)),
+					int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG)
+			if problem != "":
+				return fail(problem)
+		"realm_siege":
+			var threat := int(op.get("threat", 0))
+			if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
+				return fail("locked")
+			_sieges["%s|%d" % [code, id]] = {"threat": threat, "at": int(kingdoms.clock.call())}
+		"realm_battle":
+			var key := "%s|%d" % [code, id]
+			if not _sieges.has(key):
+				return fail("no_siege")
+			var begun: Dictionary = _sieges[key]
+			var won := bool(op.get("won", false))
+			if won and int(kingdoms.clock.call()) - int(begun.at) < BATTLE_CONFIG.min_real_seconds:
+				return fail("too_fast")
+			_sieges.erase(key)
+			var paid := state.apply_battle({"won": won, "threat": begun.threat, "lost": op.get("lost", {})},
+					str(account.name), int(kingdoms.clock.call()), KINGDOM_CONFIG, BATTLE_CONFIG)
+			_save_realm(code)
+			var view := _realm_view(code, id)
+			view["paid"] = paid
+			return view
 	if name != "realm_get":
 		_save_realm(code)
 	return _realm_view(code, id)
@@ -543,7 +580,7 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			return {"ok": true, "pieces": bank(code).pieces}
 		"bank_put", "bank_take":
 			return bank_move(code, id, name == "bank_put", op.get("piece"))
-		"realm_get", "realm_give", "realm_renown", "realm_claim":
+		"realm_get", "realm_give", "realm_renown", "realm_claim", "realm_hire", "realm_siege", "realm_battle":
 			return realm_op(name, code, account, op)
 		"send_confirmation":
 			if not mailer.enabled():

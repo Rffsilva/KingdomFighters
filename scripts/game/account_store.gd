@@ -39,7 +39,8 @@ static func to_dict(chest: AccountChest) -> Dictionary:
 		"jewels": chest.jewels.duplicate(), "gold": chest.gold}
 	if not chest.unique_misses.is_empty():
 		out["unique_misses"] = chest.unique_misses.duplicate()
-	if chest.realm.renown > 0 or chest.realm.treasury > 0 or not chest.realm.ledger.is_empty():
+	if chest.realm.renown > 0 or chest.realm.treasury > 0 or not chest.realm.ledger.is_empty() \
+			or not chest.realm.army.is_empty() or chest.realm.siege_open > 1:
 		out["realm"] = chest.realm.to_dict()
 	if chest.saved_at > 0:
 		out["saved_at"] = chest.saved_at

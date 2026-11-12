@@ -296,7 +296,7 @@ func _tick() -> void:
 		message_ticks -= 1
 	if run.is_deep() and not _sand_said and runner.clock_out() and outcome == "":
 		_sand_said = true
-		SoundPlayer.sfx(&"boss_warn")
+		SoundPlayer.sfx(&"cue_snuff")
 		_say("The sand has run out. Clear the floor late: the chest still pays.")
 	if outcome == "":
 		if runner.finished:

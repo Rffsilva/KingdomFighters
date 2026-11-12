@@ -12,7 +12,8 @@ extends SceneTree
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
 ##     moves also takes hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
-##     needs a connecting hit), and defense, dodge (block or parry, dash).
+##     needs a connecting hit), and defense, dodge (block or parry, dash); act:<action id> enters any
+##     weapon move directly (a Weapon Master move set's ender or Unique; pair it with weapon=<family weapon>).
 ##     opponent=dummy|brigand puts a target gap=<units> (60) each side of the middle (the hit freeze plays); who=1 draws that target
 ##     instead (how it takes the blow, sized by the hit's rung).
 ##   poses: the non-attack poses (a column each: idle, walk, parry, dodge, block hit, hit, KO) of
@@ -41,7 +42,8 @@ extends SceneTree
 ##   lineup: the player, then a Grunt, Champion and Elite of each race, standing
 ##     in a row in their soldier gear (to compare sizes). races=human,goblin,skeleton
 ##     picks the races; bare=1 leaves the soldier gear off; facing=0..7.
-##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (step=<px>, facing=0..7).
+##   bosses: the bosses of ids=<unit id>,... in a row in their gear and bodies (step=<px>, facing=0..7;
+##     press=hit3 ticks=<n> for a pose of a move, walk=<ticks> for a walk frame).
 ##   fighters: the named race Fighters in a row, level=<n> (default 30), facing=0..7,
 ##     races=goblin,skeleton,... (default all).
 
@@ -185,6 +187,10 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 		var chain: Array[ActionData] = [w.light_attack, w.medium_attack, w.heavy_attack]
 		sim._enter_action(sim.fighters[0], chain[clampi(int(button.substr(3)), 1, 3) - 1])
 		button = ""
+	elif button.begins_with("act:"):
+		# act:<action id>: any weapon move (a Weapon Master move set's ender or Unique), entered directly.
+		sim._enter_action(sim.fighters[0], _weapon_action(button.substr(4)))
+		button = ""
 	for t in ticks + 1:
 		var input := SimInput.new()
 		if t == 0 and button != "":
@@ -202,6 +208,28 @@ func _simulate_all(sim: CombatSim, feet: Vector2) -> void:
 			_painter.note_hit(sim.fighters[e.target], ImpactWeight.rung_of_event(sim, e))
 	for f in sim.fighters:
 		_painter.simulate(f, feet, Y_SCALE, 0, sim.tick)
+
+
+
+## The weapon move (data/weapons/<weapon>/<id>.tres) with this action id.
+func _weapon_action(id: String) -> ActionData:
+	for d in DirAccess.open("res://data/weapons").get_directories():
+		var path := "res://data/weapons/%s/%s.tres" % [d, id]
+		if ResourceLoader.exists(path):
+			return load(path)
+	push_error("no weapon move " + id)
+	return null
+
+## Idles, then walks the fighter toward `facing` for `ticks` ticks (a walk frame of a contact sheet).
+func _walk(sim: CombatSim, facing: int, ticks: int) -> void:
+	var feet := Vector2(_cell_size.x * 0.5, _cell_size.y - _feet_margin)
+	for t in WARMUP + ticks:
+		var input := SimInput.new()
+		if t >= WARMUP:
+			input.move_dir = facing
+		var inputs: Array[SimInput] = [input]
+		sim.step(inputs)
+		_painter.simulate(sim.fighters[0], feet, Y_SCALE, 0, sim.tick)
 
 
 func _sheet() -> void:
@@ -590,7 +618,8 @@ func _fighters() -> void:
 
 
 ## A contact sheet of the bosses named in ids=<unit id>,<unit id>... in their own gear and bodies: cols=<n> a row
-## (default 8), cell=<w>,<h> (default 190,250), facing=0..7 (default 2, facing the camera), zoom=<f>, bare=1 (no armor: the bodies alone). The race is
+## (default 8), cell=<w>,<h> (default 190,250), facing=0..7 (default 2, facing the camera), zoom=<f>, bare=1 (no armor: the bodies alone),
+## press=<button> ticks=<n> (a move: hit1..hit3 enter the weapon's chain directly), walk=<ticks> (walking toward `facing`). The race is
 ## the unit id's first word.
 func _bosses() -> void:
 	var cell: PackedStringArray = args.get("cell", "190,250").split(",")
@@ -614,7 +643,10 @@ func _bosses() -> void:
 				o.set(slot, piece)
 		var sim := CombatSim.new(CONFIG, 1)
 		sim.add_fighter(o, Vector2i(0, 0), int(args.get("facing", "2")))
-		_press(sim, "", -1)
+		if args.has("walk"):
+			_walk(sim, int(args.get("facing", "2")), int(args["walk"]))
+		else:
+			_press(sim, args.get("press", ""), int(args.get("ticks", "-1")))
 		_cells.append({"sim": sim, "col": i % cols, "row": i / cols, "label": u.display_name})
 	_show(mini(cols, ids.size()), (ids.size() + cols - 1) / cols)
 

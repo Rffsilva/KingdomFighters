@@ -278,7 +278,7 @@ func _mark_hand(hand: Array) -> void:
 			run.run_level - run.waiting[me] + 1, bindings.use_names(), seconds]
 	for k in _buttons.size():
 		var on: bool = k == _nav.index
-		_buttons[k].modulate = Color.WHITE if on else Color(1, 1, 1, 0.6)
+		_buttons[k].modulate = Color.WHITE if on else CARD_DIM
 		for name in ["normal", "hover", "pressed"]:
 			if on:
 				var box := StyleBoxFlat.new()

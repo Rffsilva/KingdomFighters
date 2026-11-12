@@ -10,8 +10,10 @@ formations. Each reads at a glance from its silhouette, not only its color.
               the middle in both, a red cord from the helm to the belt
   hakka_*     Bloodrage Hakka, the berserker: a horned half-helm with ember eyes, a scarred chest crossed by hooked
               chains, iron spikes driven into the shoulders, red war paint, a belt of fangs
-  gorthak_*   Gor'Thak, the Red Maw: a crown that is an iron jaw, a breastplate with a mouth for a gate and a furnace
-              behind its teeth, fists cracked with fire, an iron skirt
+  gorthak_*   Gor'Thak, the Red Maw, the Horned Maw: not an orc but the beast they worship and copy. The helm is his
+              jawless bull skull and wide bone horns in a black mane, the harness the orc-forged iron on him (a split
+              breastplate swung open round the red Maw in his chest, crude horned pauldrons, a back plate, a banner);
+              his body, arm and hooved legs (boss_bodies.py) are built from the shapes here
   shieldbearer_, pikeman_, standard_, wolfrider_   the helms of the formations he sends
 
 armor.py merges SETS and HIDE_HAIR from here (the helms that cover the hair go in the rig's hair_hidden_by too).
@@ -48,10 +50,7 @@ EMBER_LIGHT = "#ffd080"
 RED_IRON = "#7a2a22"
 RED_IRON_DARK = "#451812"
 RED_IRON_LIGHT = "#b04a38"
-FURNACE = "#ff5a1e"
-FURNACE_LIGHT = "#ffc060"
 FANG = "#efe4c8"
-MAW_RED = "#d81a2a"
 
 
 def belt(z0, z1, pad, color):
@@ -487,92 +486,409 @@ def hakka_greaves(frame):
 # Gor'Thak, the Red Maw
 # =====================================================================
 
-# Gor'Thak, the Red Maw (third pass, 2026-11-11, Ricardo: "busy", and the gods should go "outside of the box ...
-# extra terrestrial authorities or entities"): the skulls, chains, standards and braziers are gone. The Red Maw is
-# not his name but the thing behind him: a black sun with a red rim that opens like a mouth, white teeth above and
-# below a slit of fire. He is only its herald. One shape, three colors.
-def gorthak_helm():
-    """A plain iron brow with a row of teeth over the eyes and two short horns."""
+# Gor'Thak, the Red Maw: the Horned Maw (2026-11-11, Ricardo: "a mix of A and B. Also make pieces of the entity
+# orkish. Like the armor. So that it feels like the orcs are imitating this deity", heavy armor). He is not an orc but
+# the thing the orcs worship and copy: a black maned war beast on hooves, a jawless bull skull for a head under wide bone
+# horns, and for a chest one vertical red mouth of fangs, the Red Maw. Over it hangs red iron his worshippers forged and
+# bolted on with smaller hands (rivets, straps, plates that do not quite meet): their horned helms and jaw plates are
+# copies of his horns and his maw. Three colors (soot black, bone, blood red) plus the brick red of their iron.
+# His body, arm and legs (boss_bodies.py, art/human/orc_gorthak/) are built from the shapes here, so the armor fits them.
+# Body pieces are drawn 1.5x wider and deeper than modeled (gen_lowpoly_art.BULK); the helm is not.
+
+GT_SOOT = "#1e1b20"
+GT_HIDE = "#2c262c"
+GT_HIDE_MID = "#3e353c"
+GT_RED = "#d81a2a"
+GT_RED_DARK = "#6a1018"
+GT_THROAT = "#2a0a0e"
+GT_GLOW = "#ff3a2a"
+GT_GLOW_HOT = "#ff9a6a"
+GT_BONE = "#ece0c4"
+GT_BONE_SHADE = "#c4b494"
+GT_RIVET = "#c8b89a"
+GT_STRAP = "#2a1c18"
+GT_HOOF = "#151317"
+
+# The beast's trunk: (z, half width, half depth, x, y) from the hips to the neck, a deep chest and a hump.
+GT_SECS = [(HIP_Z - 3, 10.6, 8.0, 0, 0.4), (32, 11.6, 9.0, 0, 0.8), (39, 15.6, 11.2, 0, 1.0), (46, 19.0, 12.6, 0, 0.6),
+           (52, 20.0, 13.0, 0, -0.8), (58, 16.4, 12.4, 0, -3.0), (63, 10.0, 9.6, 0, -4.4), (66, 5.0, 5.0, 0, -4.8)]
+MAW_Z0, MAW_Z1 = 26.5, 58.0
+
+
+def _gt_sec(z):
+    for a, b in zip(GT_SECS, GT_SECS[1:]):
+        if a[0] <= z <= b[0]:
+            t = (z - a[0]) / (b[0] - a[0])
+            return tuple(a[i] + (b[i] - a[i]) * t for i in range(1, 5))
+    return GT_SECS[-1][1:]
+
+
+def gt_front(z, pad=0.0, x=0.0):
+    """A point on the front of the beast's trunk at height z, x across."""
+    rx, ry, cx, cy = _gt_sec(z)
+    u = max(-0.98, min(0.98, x / rx))
+    return (x, cy + ry * math.sqrt(1 - u * u) + pad, z)
+
+
+def gt_back(z, pad=0.0, x=0.0):
+    """A point on the back of the trunk at height z, x across."""
+    rx, ry, cx, cy = _gt_sec(z)
+    u = max(-0.98, min(0.98, x / rx))
+    return (x, cy - ry * math.sqrt(1 - u * u) - pad, z)
+
+
+def _maw_w(z):
+    """Half the mouth's width at height z: a long almond, widest a little above the middle."""
+    t = (z - MAW_Z0) / (MAW_Z1 - MAW_Z0)
+    if t <= 0 or t >= 1:
+        return 0.0
+    return 8.2 * math.sin(math.pi * t) ** 0.75
+
+
+def gt_rivets(pts, r=0.8):
     m = Mesh()
-    m += head_band(3.6, 8.8, 2.4, RED_IRON)
-    m += head_band(3.4, 4.8, 2.9, RED_IRON_DARK)
-    for k in range(7):
-        a = -60 + k * 20
-        p = at_skull(a, 5.0, 2.8)
-        m += cone((p[0], p[1], p[2]), (p[0], p[1] + 0.6, p[2] - 5.6), 1.7, 4, FANG)
+    for p in pts:
+        m += sphere(p, (r, r, r), 4, 2, GT_RIVET)
+    return m
+
+
+def _gt_plate(c, size, color, yaw=0.0, top=(1.0, 1.0), roll=0.0):
+    """A rough plate turned by yaw (degrees about z) and roll (about y) at c."""
+    m = box((0, 0, 0), size, color, top_scale=top)
+    if roll:
+        m = m.rot("y", roll)
+    return m.rot("z", yaw).move(*c)
+
+
+def gt_maw():
+    """The Red Maw: a swollen red mound down the chest, split by a black-red mouth that burns inside, thick lips that
+    stand well out of the body and fangs that lean out toward whoever stands before it, so it reads from the
+    three-quarter front as well as straight on."""
+    m = Mesh()
+    secs = []
+    for z in (MAW_Z0 - 2, 31, 36, 41, 46, 51, 55, MAW_Z1 + 1):
+        w = max(_maw_w(z), 2.0)
+        _, y, _ = gt_front(z)
+        secs.append((z, w + 4.2, 6.0 + w * 0.7, 0, y - 0.6))
+    m += column(secs, 12, GT_RED_DARK)
+    # Inside: a black throat and a burning core, wide enough to show past the near lip.
+    z = MAW_Z0 + 1.0
+    while z < MAW_Z1 - 1.0:
+        w = _maw_w(z + 1.0)
+        if w > 0.6:
+            _, y, _ = gt_front(z + 1.0)
+            y += 5.2 + w * 0.7
+            m += box((0, y + 0.2, z + 1.0), (w * 2.0, 1.6, 2.6), GT_THROAT)
+            m += glowing(box((0, y + 0.7, z + 1.0), (w * 1.1, 1.4, 2.6), GT_GLOW))
+            if w > 3.0:
+                m += glowing(box((0, y + 1.0, z + 1.0), (w * 0.4, 1.2, 2.6), GT_GLOW_HOT))
+        z += 2.0
+    # The lips: blood red, thick, standing out of the mound.
     for side in (-1, 1):
-        b = at_skull(side * 82, 8.0, 2.0)
-        m += bone_horn(b, (b[0] + side * 9.0, b[1] - 1.0, b[2] + 9.0), 3.6, RED_IRON_LIGHT, bend=(side * 3.0, 0.0, -2.0))
+        pts, rad = [], []
+        for z in (MAW_Z0, 30, 34, 38, 42, 46, 50, 54, 56.5, MAW_Z1):
+            w = _maw_w(z)
+            _, y, _ = gt_front(z)
+            pts.append((side * (w + 1.4), y + 5.6 + w * 0.66, z))
+            rad.append(1.2 + w * 0.32)
+        m += tube(pts, rad, 6, GT_RED)
+    # The burning inner edge of each lip, so the slit glows from the side as well as straight on.
+    for side in (-1, 1):
+        pts = []
+        for z in (MAW_Z0 + 3, 34, 40, 46, 52, MAW_Z1 - 3):
+            w = _maw_w(z)
+            _, y, _ = gt_front(z)
+            pts.append((side * max(w - 0.2, 0.6), y + 5.4 + w * 0.66, z))
+        m += glowing(tube(pts, [0.9] * len(pts), 4, GT_GLOW))
+    # Tusks at the corners of the mouth, curving out to the sides: they break the outline from three-quarter.
+    for z, up in ((MAW_Z0 + 2.5, -1), (MAW_Z1 - 2.5, 1)):
+        _, y, _ = gt_front(z)
+        for side in (-1, 1):
+            m += bone_horn((side * 2.4, y + 6.2, z), (side * 9.0, y + 9.6, z + up * 4.6), 1.9, GT_BONE,
+                           bend=(side * 1.0, 1.6, 0.0))
+    # The fangs: from each lip, long in the middle, crossing the slit and leaning out toward the viewer.
+    for k, z in enumerate((31.0, 35.4, 39.8, 44.2, 48.6, 53.0)):
+        w = _maw_w(z)
+        _, y, _ = gt_front(z)
+        y += 6.4 + w * 0.66
+        ln = 0.55 + 0.45 * math.sin(math.pi * (z - MAW_Z0) / (MAW_Z1 - MAW_Z0))
+        for side in (-1, 1):
+            zz = z + (1.0 if side > 0 else -0.6) + (k % 2) * 0.6
+            base = (side * (w + 0.8), y, zz)
+            tip = (side * (w - w * 1.05 * ln - 0.6), y + 6.0 * ln + 1.4, zz - 2.4 * ln)
+            m += cone(base, tip, 2.0 + 1.2 * ln, 4, GT_BONE, squash=0.7)
+    return m
+
+
+def gorthak_body():
+    """The beast's trunk: black hide, a soot hump where the mane grows, heavy slabs of chest beside the Maw."""
+    m = column(GT_SECS, 12, GT_HIDE)
+    m += sphere((0, -6.0, 56.0), (14.0, 9.0, 8.0), 8, 4, GT_SOOT)
+    for side in (-1, 1):
+        m += sphere((side * 11.6, 7.4, 47.0), (8.0, 5.0, 6.4), 7, 4, GT_HIDE_MID)
+    m += gt_maw()
+    return m
+
+
+def gorthak_arm():
+    """A black foreleg of an arm: a shaggy shoulder, a thick forearm and a fist with bone claws (the shoulder starts low so the
+    arm canvas's top never cuts it; the pauldron covers the joint)."""
+    m = tube([(0, 0, -2.0), (0, 0, -10.5)], [7.6, 6.4], 7, GT_HIDE)
+    m += sphere((0, -0.6, -4.4), (8.0, 7.2, 3.0), 7, 4, GT_SOOT)
+    m += tube([(0, 0, -10.0), (0, 0.3, -17.5)], [6.4, 5.6], 7, GT_HIDE)
+    m += fist(GT_HIDE_MID, grow=1.4)
+    for dx in (-2.8, 0.0, 2.8):
+        m += cone((dx, 4.8, FIST_Z + 1.6), (dx, 7.6, FIST_Z - 1.6), 1.2, 4, GT_BONE)
+    return m
+
+
+def gorthak_legs(frame):
+    """Hind legs of a bull: heavy black thighs, thin shins with fetlock fur, and cloven hooves shod with a band of
+    red iron by the orcs, so the hooves show against the ground."""
+    def per_leg(side):
+        x = side * HIP_X
+        thigh = thigh_tube(side, 9.0, 7.0, GT_HIDE)
+        thigh += sphere((x, -1.6, HIP_Z - 4.0), (8.0, 7.6, 6.6), 6, 3, GT_SOOT)
+        shin = shin_tube(side, 6.4, 4.6, GT_HIDE)
+        shin += tube([(x, 0.4, ANKLE_Z + 5.4), (x, 0.8, ANKLE_Z + 0.8)], [5.4, 6.4], 6, GT_SOOT)
+        foot = Mesh()
+        for dx in (-2.1, 2.1):
+            foot += column([(-3.6, 3.0, 5.0, dx, 1.4), (0.2, 2.9, 4.6, dx, 1.4), (2.4, 2.2, 3.4, dx, 0.8)], 6, GT_HOOF)
+        # The shoe: a riveted band of iron round both toes, bone at the tips.
+        foot += column([(-3.4, 6.0, 6.4, 0, 1.2), (-1.6, 6.0, 6.4, 0, 1.2)], 8, RED_IRON_LIGHT)
+        foot += gt_rivets([(dx, 7.6, -2.5) for dx in (-2.8, 2.8)], 0.7)
+        for dx in (-2.1, 2.1):
+            foot += cone((dx, 5.4, -3.0), (dx, 7.8, -3.6), 1.4, 4, GT_BONE)
+        return thigh, shin, foot
+    hips = column([(HIP_Z - 5, 11.0, 8.0, 0, 0), (HIP_Z + 3, 11.0, 8.4, 0, 0)], 10, GT_HIDE)
+    return legs_piece(frame, per_leg, hips)
+
+
+# --- The helm: the skull and the mane (head units, not bulked; it covers the orc head, about +-15.4 wide, z 56 to 85,
+# from every side) ---
+
+def _gt_skull():
+    """A long jawless bull skull, its face hanging down in front of the mane like a cow skull on a post: a poll
+    between the horns, orbits standing out to the sides under a heavy brow, a long face narrowing to a blunt nose, no
+    jaw (the chest is his mouth). Held in the head canvas: nothing lower than z - y / 2 = 48."""
+    m = Mesh()
+    m += column([(58.8, 3.4, 3.0, 0, 17.6), (61.0, 4.6, 3.6, 0, 18.2), (66.0, 5.8, 4.2, 0, 18.2), (71.0, 7.4, 5.0, 0, 17.2),
+                 (76.0, 10.4, 6.2, 0, 15.2), (81.0, 12.0, 7.0, 0, 12.8), (86.0, 10.0, 6.4, 0, 10.4)], 8, GT_BONE)
+    m += box((0, 10.6, 87.0), (22.0, 9.0, 4.6), GT_BONE, top_scale=(0.8, 0.7))
+    for side in (-1, 1):
+        m += box((0, 0, 0), (12.0, 5.4, 3.6), GT_BONE, top_scale=(0.9, 0.6)).rot("y", side * 16.0).move(side * 6.4, 18.8, 80.0)
+    m += box((0, 20.6, 77.4), (16.0, 2.0, 1.6), GT_BONE_SHADE)
+    for side in (-1, 1):
+        # Orbits standing out to the sides, deep and slanted, red coals in them.
+        orb = Mesh()
+        orb += box((0, 0, 0), (6.8, 4.0, 5.2), GT_BONE, top_scale=(0.9, 1.0))
+        orb += box((0, 1.6, 0), (5.4, 1.6, 3.8), GT_SOOT)
+        orb += glowing(box((0, 2.3, 0.2), (4.4, 0.8, 2.6), GT_GLOW))
+        orb += glowing(box((0, 2.6, 0.3), (2.0, 0.6, 1.4), GT_GLOW_HOT))
+        m += orb.rot("y", side * -18.0).rot("z", side * -30.0).move(side * 8.8, 16.6, 75.6)
+        # Cheek ridges down the face, and the upper teeth where the jaw is gone.
+        m += box((side * 5.8, 18.6, 68.0), (2.0, 3.0, 8.0), GT_BONE_SHADE, top_scale=(1.0, 0.8))
+        for k, z in enumerate((64.0, 61.0)):
+            m += cone((side * (4.4 - k * 0.6), 19.4, z), (side * (4.2 - k * 0.6), 20.0, z - 3.0), 0.9, 3, GT_BONE)
+        m += box((side * 1.8, 21.0, 59.8), (1.6, 1.4, 2.4), GT_SOOT)
+    m += box((0, 21.4, 67.0), (2.0, 1.6, 12.0), GT_BONE_SHADE)
+    # The horns: out wide from the poll, then up and forward, the real ones the orcs copy.
+    for side in (-1, 1):
+        b = (side * 10.0, 10.6, 86.0)
+        p1 = (side * 26.0, 8.6, 87.0)
+        p2 = (side * 37.0, 9.6, 97.0)
+        tip = (side * 39.0, 15.6, 115.0)
+        m += tube([b, p1, p2, tip], [5.6, 4.6, 3.0, 0.5], 7, GT_BONE)
+        # The orcs' iron: a crude collar hammered round each horn's root, riveted, a short spike of their own on it.
+        m += tube([(side * 14.0, 10.4, 86.2), (side * 18.4, 10.0, 86.4)], [6.4, 6.0], 7, RED_IRON)
+        m += tube([(side * 18.4, 10.0, 86.4), (side * 19.6, 9.9, 86.5)], [6.6, 6.4], 7, RED_IRON_DARK)
+        m += gt_rivets([(side * 16.2, 16.2, 86.6), (side * 16.2, 10.2, 92.4), (side * 16.2, 4.4, 86.4)])
+        m += cone((side * 16.2, 9.2, 80.2), (side * 17.4, 8.0, 76.0), 1.6, 4, RED_IRON_LIGHT)
+    return m
+
+
+def _gt_mane_head():
+    """The mane where a head would be: a black mass behind the skull that covers the orc head, a ruff of locks
+    beside the skull and a ridge of raked spikes down the back of the head (the back view's read)."""
+    m = Mesh()
+    m += sphere((0, -1.6, 71.0), (18.0, 16.4, 17.6), 10, 6, GT_SOOT)
+    m += sphere((0, -7.0, 80.0), (15.0, 12.0, 11.0), 8, 4, GT_HIDE)
+    for side in (-1, 1):
+        m += cone((side * 14.0, 3.0, 76.0), (side * 20.0, 4.0, 62.0), 6.0, 5, GT_SOOT, squash=0.55)
+        m += cone((side * 17.0, -4.0, 74.0), (side * 23.0, -4.0, 62.0), 5.6, 5, GT_HIDE, squash=0.55)
+    # The ridge: big spikes in a row over the crown and down the nape, raked back, the middle ones longest.
+    for k, (x, y, z, ln) in enumerate(((0.0, -6.0, 86.0, 15.0), (-7.0, -9.0, 82.0, 12.0), (7.0, -9.0, 82.0, 12.0),
+                                       (0.0, -13.0, 76.0, 14.0), (-11.0, -12.0, 72.0, 10.0), (11.0, -12.0, 72.0, 10.0),
+                                       (0.0, -15.0, 66.0, 12.0))):
+        tip = (x * 1.4, y - ln * 0.85, z + ln * 0.5)
+        m += cone((x, y, z), tip, 4.4 - k * 0.2, 4, GT_SOOT if k % 2 == 0 else GT_HIDE_MID)
+    # Locks bristling out to the sides behind the horns, so the head has a spiked outline from behind too.
+    for side in (-1, 1):
+        for k, (y, z, ln) in enumerate(((-8.0, 80.0, 11.0), (-11.0, 70.0, 10.0))):
+            base = (side * 13.0, y, z)
+            m += cone(base, (side * (13.0 + ln), y - ln * 0.5, z + 3.0 - k * 4.0), 3.6, 4,
+                      GT_HIDE_MID if k == 0 else GT_SOOT)
+    return m
+
+
+def gorthak_helm():
+    """The bull skull under its wide bone horns, set low and forward out of a black mane; the orcs' iron only collars
+    the horns' roots."""
+    return _gt_mane_head() + _gt_skull().move(0, 0, 1.6)
+
+
+# --- The harness: the mane over the hump, the orc-forged gate round the Maw, pauldrons, back plate, banner ---
+
+def _gt_mane_back():
+    """The mane over the hump: a black mass behind the skull above the shoulder line, falling down the back as a
+    ridge of spikes (the same god from behind)."""
+    m = Mesh()
+    m += sphere((0, -7.0, 63.0), (17.0, 11.0, 12.0), 10, 5, GT_SOOT)
+    m += sphere((0, -6.0, 68.0), (16.0, 10.0, 11.0), 10, 5, GT_SOOT)
+    # A shaggy mantle down the back to the middle of the trunk, its hem a row of locks.
+    m += sphere((0, -11.0, 53.0), (17.0, 6.0, 13.0), 10, 5, GT_SOOT)
+    for k, x in enumerate((-14.0, -7.0, 0.0, 7.0, 14.0)):
+        _, y, _ = gt_back(44.0, 0.0, x)
+        m += cone((x, y + 1.0, 47.0), (x * 1.2, y - 6.0, 37.0 - (4.0 if k == 2 else 0.0)), 4.2, 4,
+                  GT_HIDE_MID if k % 2 else GT_SOOT, squash=0.6)
+    for k, (x, z, ln) in enumerate(((0.0, 67.0, 15.0), (-8.0, 65.0, 13.0), (8.0, 65.0, 13.0), (-15.0, 61.0, 11.0),
+                                    (15.0, 61.0, 11.0), (0.0, 59.0, 14.0), (-8.0, 55.0, 10.0), (8.0, 55.0, 10.0),
+                                    (0.0, 50.0, 10.0))):
+        _, y, _ = gt_back(min(z, 62.0), 0.0, x * 0.8)
+        y = min(y, -11.0)
+        tip = (x * 1.45, y - ln * 0.85, z + ln * 0.45)
+        m += cone((x, y + 2.0, z), tip, 4.0 - k * 0.15, 4, GT_SOOT if k % 3 == 0 else GT_HIDE_MID)
+    return m
+
+
+def _gt_gate():
+    """The breastplate split down the middle and swung open on the mouth like a gate: two pairs of red iron doors
+    beside the lips, set wide so they never cover the Maw, bolted to the hide by smaller hands; a bar over the top
+    whose halves do not meet; a strap from each door over the shoulder; a war belt."""
+    m = Mesh()
+    for side in (-1, 1):
+        for (z, h, xo, w, color) in ((46.0, 13.0, 15.6, 5.0, RED_IRON), (33.5, 8.0, 13.6, 4.4, RED_IRON_DARK)):
+            x, y, _ = gt_front(z, 0.0, side * xo)
+            yaw = side * -44.0
+            m += _gt_plate((x, y + 0.6, z), (w, 1.8, h), color, yaw)
+            m += _gt_plate((x - side * 2.0, y + 1.4, z), (1.0, 1.4, h - 1.0), RED_IRON_LIGHT, yaw)
+            m += gt_rivets([(x - side * 0.6, y + 2.0, z + h / 2 - 1.8), (x - side * 0.6, y + 2.0, z - h / 2 + 1.8)])
+        x, y, _ = gt_front(58.0, 0.0, side * 6.4)
+        m += _gt_plate((x, y + 1.6, 58.8), (6.6, 1.6, 2.2), RED_IRON_DARK, side * -12.0, roll=side * 6.0)
+        m += gt_rivets([(x + side * 1.6, y + 2.6, 59.0)])
+        x, y, _ = gt_front(51.0, 0.0, side * 16.0)
+        m += tube([(x, y + 0.4, 50.0), (side * 16.6, 3.0, 59.0), (side * 14.6, -9.0, 59.0)], [1.0] * 3, 4, GT_STRAP)
+    m += column([(HIP_Z - 0.5, 11.4, 9.0, 0, 0.4), (HIP_Z + 2.0, 11.8, 9.3, 0, 0.5)], 12, RED_IRON_DARK)
+    m += gt_rivets([(11.6 * math.sin(math.radians(a)), 0.45 + 9.4 * math.cos(math.radians(a)), HIP_Z + 0.8)
+                    for a in (-130, -70, -30, 30, 70, 130, 180)], 0.7)
+    return m
+
+
+def _gt_pauldron(side):
+    """An orc-made pauldron, too small and bolted on: two plates of different iron that do not line up, rivets round
+    the rim, a row of iron fangs on the front edge (their copy of the Maw) and a big bone horn curving up and out
+    (their copy of his horns), strapped under the arm."""
+    m = Mesh()
+    c = (side * 19.0, -0.6, 54.8)
+    m += sphere(c, (8.2, 9.8, 6.6), 8, 3, RED_IRON)
+    m += sphere((c[0] + side * 0.6, c[1] - 0.6, c[2] - 2.4), (9.2, 10.8, 2.8), 8, 2, RED_IRON_DARK)
+    # The second lame, set crooked and a little too wide.
+    lame = sphere((0, 0, 0), (8.2, 9.6, 3.0), 8, 2, RED_IRON_LIGHT).rot("y", side * 12.0)
+    m += lame.move(c[0] + side * 3.4, c[1] + 0.8, c[2] - 6.2)
+    m += gt_rivets([(c[0] + side * 8.2 * math.cos(a), c[1] + 9.6 * math.sin(a), c[2] - 1.6) for a in (-1.2, -0.4, 0.4, 1.2)])
+    m += gt_rivets([(c[0] + side * 11.6, c[1] + 7.4 * math.sin(a), c[2] - 6.2) for a in (-0.9, 0.0, 0.9)])
+    # The fangs along the front rim, pointing down like the Maw's.
+    for k in range(4):
+        x = c[0] + side * (2.0 + k * 2.4)
+        m += cone((x, c[1] + 9.4 - k * 0.6, c[2] - 2.8), (x + side * 0.4, c[1] + 10.6 - k * 0.6, c[2] - 7.8), 1.3, 4, GT_BONE)
+    # The horn: a bone horn set in an iron socket, up and out like his own, half his size.
+    hb = (c[0] + side * 3.4, c[1] + 0.6, c[2] + 5.4)
+    m += tube([hb, (hb[0] + side * 0.4, hb[1], hb[2] + 2.0)], [3.4, 3.2], 6, RED_IRON_DARK)
+    m += bone_horn((hb[0], hb[1], hb[2] + 1.0), (hb[0] + side * 12.0, hb[1] + 3.0, hb[2] + 15.0), 3.0, GT_BONE,
+                   bend=(side * 3.4, 0, -3.0))
+    # The strap that holds it, round under the arm.
+    m += tube([(c[0] - side * 3.0, 7.0, 51.0), (c[0] - side * 4.0, 9.0, 44.0), (c[0] - side * 3.0, -7.0, 44.0),
+               (c[0] - side * 2.4, -9.0, 51.0)], [0.9] * 4, 4, GT_STRAP)
+    return m
+
+
+def _gt_back_plate():
+    """The back's iron, under the mane's mantle: a plate over the small of the back with his mark and a smaller one
+    nailed crooked over it, straps crossing from the mantle's hem to the belt, and a flap of the war banner."""
+    m = Mesh()
+    _, y, _ = gt_back(33.0)
+    m += _gt_plate((0, y - 0.8, 33.0), (17.0, 2.0, 9.0), RED_IRON, top=(1.2, 1.0))
+    m += _gt_plate((3.0, y - 2.0, 34.6), (8.0, 1.4, 5.0), RED_IRON_LIGHT, roll=8.0)
+    m += gt_rivets([(x, y - 2.0, z) for x, z in ((-7.0, 37.0), (7.0, 37.0), (-7.0, 29.6), (7.0, 29.6))])
+    m += gt_rivets([(x, y - 3.0, z) for x, z in ((0.2, 36.6), (6.2, 33.0))])
+    # The orcs' mark of him hammered into it: the bone almond with its black slit.
+    m += slab([(0.0, 3.0), (1.8, 0.0), (0.0, -3.0), (-1.8, 0.0)], 0.6, GT_BONE, axis="y", center=(-3.8, y - 2.2, 32.6))
+    for side in (-1, 1):
+        pts = []
+        for z in (45.0, 40.0, 35.0, 30.0, HIP_Z + 1.0):
+            t = (45.0 - z) / (45.0 - HIP_Z - 1.0)
+            x = side * (15.0 - 24.0 * t)
+            _, yb, _ = gt_back(z, 0.0, x)
+            pts.append((x, yb - (2.8 if 29 < z < 38 else 1.0), z))
+        m += tube(pts, [1.1] * len(pts), 4, GT_STRAP)
+    _, y, _ = gt_back(HIP_Z)
+    cloth = [(-5.0, 0.0), (5.0, 0.0), (5.4, -11.0), (2.0, -14.0), (0.0, -11.6), (-2.0, -14.0), (-5.4, -11.0)]
+    m += slab(cloth, 1.2, BANNER_DARK, axis="y", center=(0, y - 1.4, HIP_Z - 0.5))
+    return m
+
+
+def _gt_banner():
+    """A war banner for a loincloth: red cloth with the maw sewn on it in bone, as the orcs draw him."""
+    m = Mesh()
+    y = gt_front(HIP_Z, 1.2)[1]
+    cloth = [(-4.6, 0.0), (4.6, 0.0), (5.0, -12.0), (1.8, -15.0), (0.0, -12.6), (-1.8, -15.0), (-5.0, -12.0)]
+    m += slab(cloth, 1.2, BANNER, axis="y", center=(0, y + 0.4, HIP_Z - 0.5))
+    mark = [(0.0, 3.6), (2.2, 0.0), (0.0, -3.6), (-2.2, 0.0)]
+    m += slab(mark, 0.6, GT_BONE, axis="y", center=(0, y + 1.2, HIP_Z - 7.5))
+    m += slab([(0.0, 2.6), (0.6, 0.0), (0.0, -2.6), (-0.6, 0.0)], 0.4, GT_SOOT, axis="y", center=(0, y + 1.6, HIP_Z - 7.5))
     return m
 
 
 def gorthak_harness():
-    """Red iron, plain: a breastplate, the furnace mouth on the belly, round pauldrons and a dark cape, and the
-    black sun of the Maw standing behind him."""
-    m = torso(RED_IRON, pad=2.0)
-    m += box(front(48.0, 1.6), (22.0, 3.2, 12.0), RED_IRON_LIGHT, top_scale=(0.9, 0.6))
-    mouth = front(31.0, 3.0)
-    m += box((0, mouth[1] + 0.2, 31.0), (14.0, 1.4, 14.0), SOOT, top_scale=(0.7, 1.0))
-    m += glowing(box((0, mouth[1] + 0.8, 30.0), (10.0, 0.8, 10.0), FURNACE, top_scale=(0.6, 1.0)))
-    m += glowing(box((0, mouth[1] + 1.1, 29.0), (5.6, 0.6, 5.6), FURNACE_LIGHT, top_scale=(0.5, 1.0)))
-    m += torso_band(HIP_Z + 0.4, HIP_Z + 3.4, 3.2, SOOT)
+    """The mane over his hump, the orcs' split breastplate swung open round the Maw like a gate, their crude horned
+    pauldrons, a back plate and straps, and a war banner for a loincloth (a wide canvas: armor.WIDE)."""
+    m = _gt_mane_back() + _gt_gate() + _gt_back_plate() + _gt_banner()
     for side in (-1, 1):
-        m += pauldron(side, RED_IRON, 1.9, RED_IRON_LIGHT, layers=2)
-    m += column([(SHOULDER_Z + 1.5, 13.0, 9.0, 0, 0), (SHOULDER_Z + 4.2, 10.0, 7.0, 0, 0)], 10, RED_IRON_DARK)
-    m += cape(SOOT, top=SHOULDER_Z, bottom=8.0, spread=1.1, rows=6, cols=8, back=1.1, seed=5)
-    # The Maw: a black sun behind his head.
-    cz, cy, rad = SHOULDER_Z + 40.0, -14.0, 37.0
-    disc = [(rad * math.cos(2 * math.pi * k / 20), rad * math.sin(2 * math.pi * k / 20)) for k in range(20)]
-    rim = [((rad + 3.4) * math.cos(2 * math.pi * k / 20), (rad + 3.4) * math.sin(2 * math.pi * k / 20)) for k in range(20)]
-    m += glowing(slab(rim, 1.0, MAW_RED, axis="y", center=(0, cy - 0.8, cz)))
-    m += slab(disc, 1.6, SOOT, axis="y", center=(0, cy, cz))
-    for k in range(7):
-        x = -25.5 + k * 8.5
-        reach = math.sqrt(max(rad * rad - x * x, 1.0)) * 0.86
-        big = 3.9 - 0.25 * abs(k - 3)
-        m += cone((x, cy + 1.4, cz + reach), (x, cy + 1.4, cz + 4.0), big, 4, FANG, squash=0.35)
-        m += cone((x, cy + 1.4, cz - reach), (x, cy + 1.4, cz - 4.0), big, 4, FANG, squash=0.35)
+        m += _gt_pauldron(side)
     return m
 
 
 def gorthak_gauntlets():
-    """Huge fists of red iron, cracks of fire in the knuckles, a spiked elbow."""
-    m = arm_sleeve(RED_IRON, (7.0, 6.2))
-    m += cuff(-4.6, 7.0, RED_IRON_DARK, 1.8, 0.5)
-    m += sphere((0, 2.0, -10.0), (5.8, 4.4, 4.2), 6, 3, RED_IRON_LIGHT)
-    m += cone((0, 5.4, -10.0), (0, 12.6, -9.2), 2.4, 5, FANG)
-    m += forearm(RED_IRON, (6.6, 5.9), z=(-10.0, -17.4))
-    for z in (-12.6, -15.0):
-        m += cuff(z, 6.3, RED_IRON_DARK, 1.2, 0.5)
-    m += glowing(box((0, 6.0, -14.0), (1.2, 0.6, 6.0), FURNACE))
-    m += fist(RED_IRON, 1.9)
-    m += box((0, 5.0, FIST_Z + 0.6), (9.4, 2.4, 3.4), RED_IRON_DARK)
-    for x in (-3.5, -1.2, 1.2, 3.5):
-        m += cone((x, 5.8, FIST_Z + 0.6), (x, 9.4, FIST_Z + 1.2), 1.3, 4, FANG)
-        m += glowing(box((x, 5.9, FIST_Z - 0.6), (0.6, 0.4, 1.8), FURNACE_LIGHT))
+    """Orc iron on his forelegs: hoops hammered round the upper arm, a forearm guard too small for him, strapped on,
+    and a riveted knuckle bar."""
+    m = Mesh()
+    for z in (-1.6, -5.0, -8.4):
+        m += tube([(0, 0, z), (0, 0, z - 1.8)], [8.2 + z * 0.12, 8.0 + z * 0.12], 7, RED_IRON if z != -5.0 else RED_IRON_DARK)
+    m += gt_rivets([(5.6, 4.6, -2.4), (-5.6, 4.6, -9.2)], 0.7)
+    m += cone((5.0, -1.0, -12.0), (8.4, -1.6, -9.0), 1.5, 4, RED_IRON_LIGHT)
+    m += tube([(0, 0.2, -10.4), (0, 0.3, -16.8)], [7.0, 6.4], 7, RED_IRON)
+    m += column([(-11.2, 7.4, 7.4), (-10.0, 7.8, 7.8)], 7, RED_IRON_DARK)
+    m += tube([(0, 0.2, -14.4), (0, 0.2, -15.4)], [6.8, 6.8], 7, GT_STRAP)
+    m += box((0, 5.0, FIST_Z + 1.6), (8.0, 2.6, 3.0), RED_IRON_LIGHT, top_scale=(0.9, 0.8))
+    m += gt_rivets([(x, 6.4, FIST_Z + 1.6) for x in (-2.6, 0.0, 2.6)])
     return m
 
 
 def gorthak_greaves(frame):
+    """Orc iron on his hind legs: a riveted plate on each thigh, a shin plate bolted through a strap, a knee boss with
+    a bone spike."""
     def per_leg(side):
         x = side * HIP_X
-        thigh = thigh_tube(side, 7.8, 6.6, RED_IRON) + thigh_tube(side, 8.2, 7.0, RED_IRON_DARK, z0=HIP_Z - 3, z1=HIP_Z - 9)
-        knee = sphere((x, 3.8, KNEE_Z + 0.5), (5.8, 3.8, 4.8), 6, 3, RED_IRON_LIGHT)
-        knee += cone((x, 6.6, KNEE_Z + 0.5), (x, 13.0, KNEE_Z + 1.4), 2.2, 5, FANG)
-        shin = shin_tube(side, 6.6, 5.4, RED_IRON) + knee
-        shin += box((x, 4.4, KNEE_Z - 5.0), (7.4, 2.4, 8.4), RED_IRON_DARK, top_scale=(0.8, 1.0))
-        shin += glowing(box((x, 5.4, KNEE_Z - 6.0), (0.9, 0.5, 5.0), FURNACE))
-        foot = boot_mesh(RED_IRON_DARK, (10.6, 14.0, 7.4), toe=RED_IRON_LIGHT)
-        foot += cone((0, 8.6, -1.0), (0, 13.6, -0.4), 1.9, 4, FANG)
-        return thigh, shin, foot
-    hips = H.pelvis(RED_IRON_DARK, 1.9)
-    # An iron skirt of overlapping plates round the hips, a glow in the seam.
-    for k in range(9):
-        a = math.radians(-160 + k * 40)
-        hips += box((13.0 * math.sin(a), 0.3 + 11.0 * math.cos(a), HIP_Z - 3.0), (6.4, 1.6, 12.0),
-                    RED_IRON if k % 2 else RED_IRON_LIGHT).rot("z", -(-160 + k * 40), about=(13.0 * math.sin(a), 0.3 + 11.0 * math.cos(a), HIP_Z + 2.0))
-    hips += glowing(column([(HIP_Z + 1.4, 14.2, 11.8, 0, 0.3), (HIP_Z + 2.2, 14.4, 12.0, 0, 0.3)], 12, FURNACE))
-    return legs_piece(frame, per_leg, hips)
+        shin = Mesh()
+        shin += box((x, 5.0, KNEE_Z - 3.6), (6.4, 2.4, 9.6), RED_IRON, top_scale=(1.1, 1.0))
+        shin += box((x, 6.4, KNEE_Z - 3.6), (1.6, 1.0, 8.6), RED_IRON_LIGHT)
+        shin += sphere((x, 4.4, KNEE_Z + 1.0), (4.0, 3.0, 3.0), 6, 3, RED_IRON_DARK)
+        shin += cone((x, 6.6, KNEE_Z + 1.6), (x, 10.6, KNEE_Z + 3.0), 1.4, 4, GT_BONE)
+        shin += tube([(x, 0, KNEE_Z - 6.4), (x, 0, KNEE_Z - 7.6)], [5.6, 5.4], 6, GT_STRAP)
+        thigh = box((x + side * 2.0, 4.4, HIP_Z - 6.0), (8.0, 2.2, 8.0), RED_IRON, top_scale=(1.0, 0.8))
+        thigh += gt_rivets([(x + side * 2.0 + dx, 5.8, HIP_Z - 3.4) for dx in (-2.6, 2.6)])
+        return thigh, shin, None
+    return legs_piece(frame, per_leg, None)
 
 
 # =====================================================================

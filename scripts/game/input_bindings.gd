@@ -49,6 +49,7 @@ const ACTIONS := [
 	["special_1", "Special 1"], ["special_2", "Special 2"],
 	["super", "Super"],
 	["interact", "Interact"],
+	["order", "Battle orders"],
 	["reset", "Reset positions"], ["step_frame", "Step one frame"],
 ]
 
@@ -64,6 +65,7 @@ const DEFAULTS := {
 		"special_1": ["k:%d" % KEY_Q], "special_2": ["k:%d" % KEY_E],
 		"super": ["k:%d" % KEY_I],
 		"interact": ["k:%d" % KEY_P],
+		"order": ["k:%d" % KEY_R],
 		"reset": ["k:%d" % KEY_BACKSPACE], "step_frame": ["k:%d" % KEY_PERIOD],
 	},
 	Device.GAMEPAD: ARCADE,
@@ -100,6 +102,7 @@ const ARCADE := {
 	"defense": ["a:%d:+" % JOY_AXIS_TRIGGER_LEFT],
 	"special_1": ["b:%d" % JOY_BUTTON_LEFT_SHOULDER], "special_2": ["b:%d" % JOY_BUTTON_RIGHT_SHOULDER],
 	"super": ["a:%d:+" % JOY_AXIS_TRIGGER_RIGHT],
+	"order": ["b:%d" % JOY_BUTTON_RIGHT_STICK],
 	"reset": ["b:%d" % JOY_BUTTON_BACK], "step_frame": [],
 }
 

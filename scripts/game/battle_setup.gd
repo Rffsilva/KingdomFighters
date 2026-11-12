@@ -1,0 +1,25 @@
+class_name BattleSetup
+extends RefCounted
+## What the Marshal hands the siege scene (battle.gd), and what a test may set instead: the threat, the attackers' race
+## ("" draws it), the seed (-1 draws it), the code of the Online Kingdom whose server keeps the army ("" for the
+## device's own) with where its requests go, the army to fight with (empty: the device's own) and a siege config of
+## its own. A plain holder so the courtyard and the scene do not load each other.
+
+static var threat := 1
+static var race: StringName = &""
+static var seed_value := -1
+static var kingdom := ""
+static var request := Callable()
+static var army := {}
+static var config: BattleConfig = null
+
+
+## Back to what a normal visit hands over.
+static func reset() -> void:
+	threat = 1
+	race = &""
+	seed_value = -1
+	kingdom = ""
+	request = Callable()
+	army = {}
+	config = null

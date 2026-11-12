@@ -153,6 +153,12 @@ func use_spot(id: StringName) -> void:
 		touch.visible = false
 		gambler.open(character)
 		return
+	if id == &"marshal":
+		# The room goes on while the page is open; the army and the treasury are the Kingdom server's.
+		touch.release_all()
+		touch.visible = false
+		_open_marshal()
+		return
 	if id == &"weapon_master":
 		# The room goes on while the page is open.
 		touch.release_all()
@@ -384,6 +390,14 @@ func _on_timeline_closed() -> void:
 func _on_gambler_closed() -> void:
 	super._on_gambler_closed()
 	link.update_sheet(character)
+
+
+## The siege is fought alone in step 1 (docs/design/battles.md): hiring works in the room, going out waits for the
+## character's own castle.
+func _on_marshal_defend(_threat: int) -> void:
+	_say("A siege is fought from your own castle in this step: leave the room to defend it.")
+	touch.visible = touch.wants_visible()
+	_use_cooldown = USE_COOLDOWN_TICKS
 
 
 ## The party standing at the gate goes out to `region` (a zone or a god's arena).

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BattleConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/sim/battle_config.gd" id="1_script"]
+[ext_resource type="Resource" path="res://data/weapons/bone_halberd/bone_halberd.tres" id="2_elite"]
+[ext_resource type="Resource" path="res://data/weapons/grave_blade/grave_blade.tres" id="3_champion"]
+[ext_resource type="Resource" path="res://data/weapons/bone_bow/bone_bow.tres" id="4_archer"]
+[ext_resource type="Resource" path="res://data/weapons/rusted_sword/rusted_sword.tres" id="5_grunt"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_elite = ExtResource("2_elite")
+weapon_champion = ExtResource("3_champion")
+weapon_archer = ExtResource("4_archer")
+weapon_grunt = ExtResource("5_grunt")

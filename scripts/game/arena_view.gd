@@ -8,6 +8,19 @@ const Y_SCALE := 0.8
 const ARENA_CENTER := Vector2(640, 390)
 const GRID_STEP := 80
 const POPUP_LIFE := 45
+## Combat popups (PERFECT, PARRY, BLOCK, damage...) never cover a Health bar:
+## one that would is moved aside, toward the middle of the screen, past the
+## bar and this margin.
+const POPUP_TEXT_SIZE := 20
+const POPUP_BAR_MARGIN := 10.0
+## The bar's name line above it (Versus) or the buff row's height.
+const POPUP_BAR_HEAD := 18.0
+## The Health bar over a fighter's head, with its name line and frame, as the
+## box a popup keeps out of: half its width, and how far above and below the
+## top of the head it reaches.
+const HEAD_BAR_HALF_WIDTH := 40.0
+const HEAD_BAR_UP := 34.0
+const HEAD_BAR_DOWN := 4.0
 ## Frames the combo counter stays on screen after the combo ends.
 ## How high, in pixels, a new pickup is tossed.
 const PICKUP_TOSS_HEIGHT := 46.0
@@ -1555,6 +1568,18 @@ func _drawn_by_scene(f: FighterState) -> bool:
 const FIGHTER_SHADOW_HEIGHT := 0.55
 
 
+## Whether the ring under a fighter follows its side of the fight instead of its place in the list (a battle: every
+## soldier on the player's side is gold, every enemy red; other modes keep the ring by index).
+var team_rings := false
+
+
+## The color of the ring under fighter `i`.
+func ring_color(i: int, f: FighterState) -> Color:
+	if team_rings and sim != null and hud_fighter >= 0 and hud_fighter < sim.fighters.size():
+		return STYLE.team_colors[1 if CombatSim.hostile(sim.fighters[hud_fighter], f) else 0]
+	return STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)]
+
+
 func _draw_fighter(i: int, f: FighterState) -> void:
 	# A weapon thrown to come back (Throk's axe) is out of the hand while it flies.
 	CharacterPainter.weapon_away = sim.weapon_away(f)
@@ -1581,7 +1606,7 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	draw_circle(Vector2.ZERO, ring, Color(STYLE.ink, 0.22 * fade))
 	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.ink, 4.5)
-	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, STYLE.team_colors[mini(i, STYLE.team_colors.size() - 1)], 2.5)
+	draw_arc(Vector2.ZERO, ring, 0.0, TAU, 40, ring_color(i, f), 2.5)
 	draw_set_transform(Vector2.ZERO)
 
 	var p := f.phase()
@@ -4665,10 +4690,63 @@ func _draw_bolts() -> void:
 
 func _draw_popups() -> void:
 	for p in _popups:
-		var pos := to_screen(p.pos) - Vector2(16, 60 + p.age)
+		var pos := _popup_clear_of_bars(to_screen(p.pos) - Vector2(16, 60 + p.age), p.text)
 		var c: Color = p.color
 		c.a = 1.0 - float(p.age) / POPUP_LIFE
-		_title(pos, p.text, 20, c)
+		_title(pos, p.text, POPUP_TEXT_SIZE, c)
+
+
+## The screen rectangles of the Health bars the HUD draws now.
+func health_bar_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if not show_hud:
+		return rects
+	if not versus_names.is_empty():
+		for side in mini(versus_names.size(), sim.fighters.size()):
+			var x := 20.0 if side == 0 else 1020.0
+			rects.append(Rect2(Vector2(x, 36.0 - POPUP_BAR_HEAD), BAR_SIZE + Vector2(0, POPUP_BAR_HEAD)))
+		return rects
+	rects.append(Rect2(Vector2(20, 20), BAR_SIZE))
+	if sim.fighters.size() > 1 and show_opponent:
+		rects.append(Rect2(Vector2(940, 20), BAR_SIZE))
+	return rects
+
+
+## Where a popup is drawn so it stays off every Health bar: when its text box
+## meets one it slides sideways to the bar's inner edge (the side facing the
+## middle of the screen) plus a margin.
+func _popup_clear_of_bars(pos: Vector2, text: String) -> Vector2:
+	var font: Font = _title_font if _title_font else ThemeDB.fallback_font
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, POPUP_TEXT_SIZE).x
+	var box := Rect2(pos - Vector2(0, POPUP_TEXT_SIZE), Vector2(width, POPUP_TEXT_SIZE + 4))
+	for bar in health_bar_rects():
+		var keep := bar.grow(POPUP_BAR_MARGIN)
+		if not keep.intersects(box):
+			continue
+		var middle := view_size().x / 2.0
+		if bar.get_center().x < middle:
+			pos.x = keep.end.x
+		else:
+			pos.x = keep.position.x - width
+		box.position.x = pos.x
+	# The Health bar over a head: the popup rises above it.
+	for bar in _head_bar_rects():
+		if bar.grow(POPUP_BAR_MARGIN * 0.5).intersects(box):
+			pos.y = bar.position.y - POPUP_BAR_MARGIN * 0.5 - 4.0
+			box.position.y = pos.y - POPUP_TEXT_SIZE
+	return pos
+
+
+## The boxes of the Health bars drawn over fighters' heads.
+func _head_bar_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for f in sim.fighters:
+		if f.dormant or (show_hud and BossRules.is_boss(f)) or _far_off_screen(f):
+			continue
+		var top := to_screen(f.pos) - Vector2(0, _head_top(f) + _hover_of(f))
+		rects.append(Rect2(top + Vector2(-HEAD_BAR_HALF_WIDTH, -HEAD_BAR_UP),
+			Vector2(HEAD_BAR_HALF_WIDTH * 2.0, HEAD_BAR_UP - HEAD_BAR_DOWN)))
+	return rects
 
 
 ## The halo over a played fighter's head: Health always, Stamina and Mana only

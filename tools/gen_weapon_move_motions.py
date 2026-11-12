@@ -135,6 +135,117 @@ OWN_MOTIONS = {
         "windup": [-0.6, 0.35, 0.9],
         "strike": [[1.0, 0.0, 0.0], [1.0, -0.05, -0.15]],
     },
+    # Polish round 6 (2026-11-11): the moves tools/animation_audit.gd flagged
+    # (movesets=1), each given a motion that travels along its hit box in AF.
+    # "twist" sets the torso's coil (SF) and its unwind past the facing (AF):
+    # a throw or thrust that needs the shoulder behind it turns more, a
+    # straight lunge stays square.
+    #
+    # Hooks reach out ALONG the line (the box is a forward line, not a side
+    # swing), catch past the target and drag back toward the fighter.
+    # Flail: cocked high and wide, flung straight ahead, then yanked back low.
+    "censer_flail_unique_hook": {
+        "flags": {"wrist": 0.4, "lean": -4.0, "stride": True, "crouch": 2.0, "twist": 0.3},
+        "windup": [-0.5, 0.5, 0.8],
+        "strike": [[1.0, 0.0, 0.05], [1.0, 0.0, -0.1], [0.4, 0.15, -0.5]],
+    },
+    # Axe: a bearded axe hooks over the target's guard: raised over the
+    # shoulder, the shoulder thrown in so the beard reaches the far end of
+    # the line, then dragged down and back to the hip.
+    "bloodsand_axe_unique_hook": {
+        "flags": {"wrist": 0.6, "lean": -4.0, "twist": 1.5},
+        "windup": [-0.3, 0.6, 0.9],
+        "strike": [[1.0, 0.0, -0.1], [0.9, 0.0, -0.25], [0.3, 0.1, -0.6]],
+    },
+    # Pole (staff, scythe): the shaft is run out level along the line in both
+    # hands, the head dips to catch, then hauls back to the hip.
+    "staff_unique_hook": {
+        "flags": {"both": True, "wrist": 0.6, "lean": -4.0, "twist": 1.0},
+        "windup": [-0.6, 0.5, 0.6],
+        "strike": [[1.0, 0.0, 0.0], [1.0, 0.0, -0.1], [0.3, 0.2, -0.4]],
+    },
+    "windreaper_unique_hook": {
+        "flags": {"both": True, "wrist": 0.6, "lean": -4.0, "twist": 1.0},
+        "windup": [-0.6, 0.5, 0.6],
+        "strike": [[1.0, 0.0, 0.0], [1.0, 0.0, -0.1], [0.3, 0.2, -0.4]],
+    },
+    # Book: the codex is thrust out at arm's length, open face first, and
+    # drawn back to the chest (the pull is the book's, not a swing).
+    "codex_of_ages_unique_hook": {
+        "flags": {"both": True, "lean": -4.0, "twist": 0.0},
+        "windup": [-0.2, 0.3, 0.6],
+        "strike": [[1.0, 0.0, 0.1], [1.0, 0.0, 0.0], [0.4, 0.1, -0.3]],
+    },
+    # Breakers come down over the head onto the box.
+    # Flail: overhead, the head falls on the near half of the line (it used
+    # to be flung past it).
+    "censer_flail_ender_breaker": {
+        "flags": {"wrist": 0.4, "lean": 8.0, "crouch": 1.5, "twist": 0.0},
+        "windup": [-0.95, 0.2, 1.0],
+        "strike": [[1.0, 0.0, -0.2], [1.0, 0.0, -0.3]],
+    },
+    # Lash: overhead, cracked down level in front (a shorter throw, so the
+    # lash ends in the box and not past it).
+    "penitent_lash_ender_breaker": {
+        "flags": {"wrist": 1.0, "lean": 8.0, "crouch": 1.5, "twist": 0.2},
+        "windup": [-1.0, 0.2, 1.0],
+        "strike": [[0.6, 0.0, 0.1], [0.65, 0.0, -0.55]],
+    },
+    "penitent_lash_ender_smite": {
+        "flags": {"wrist": 1.3, "lean": 5.0, "twist": 0.2},
+        "windup": [-0.9, 0.2, 1.0],
+        "strike": [[0.6, 0.0, 0.1], [0.65, 0.0, -0.55]],
+    },
+    # Book: raised overhead in both hands and slammed forward and down.
+    "codex_of_ages_ender_breaker": {
+        "flags": {"both": True, "lean": 8.0, "crouch": 1.5, "twist": -1.0},
+        "windup": [0.1, 0.1, 1.0],
+        "strike": [[1.0, 0.0, 0.1], [1.0, 0.0, -0.15]],
+    },
+    # Staff and wand: the head over the head, brought down level along the line.
+    "staff_ender_breaker": {
+        "flags": {"both": True, "wrist": 0.4, "lean": 8.0, "crouch": 1.5, "twist": 1.0},
+        "windup": [-0.4, 0.15, 1.0],
+        "strike": [[1.0, 0.0, 0.05], [1.0, 0.0, -0.15]],
+    },
+    "wand_ender_breaker": {
+        "flags": {"off": [0.5, 0.4, 0.3], "wrist": 0.4, "lean": 8.0, "crouch": 1.5, "twist": 1.0},
+        "windup": [-0.4, 0.15, 1.0],
+        "strike": [[1.0, 0.0, 0.05], [1.0, 0.0, -0.15]],
+    },
+    # Impales thrust straight along the line.
+    # War hammer: the top spike, drawn back at the hip and driven in level.
+    "war_hammer_unique_impale": {
+        "flags": {"wrist": 0.6, "stride": True, "crouch": 3.0, "lean": 6.0, "twist": 0.3},
+        "windup": [-0.7, 0.35, 0.25],
+        "strike": [[1.0, 0.0, 0.05], [1.0, 0.0, -0.1]],
+    },
+    # Scroll: rolled tight and driven low and straight, the shoulder behind it.
+    "litany_scroll_unique_impale": {
+        "flags": {"both": True, "stride": True, "crouch": 3.0, "lean": 6.0, "twist": 1.0},
+        "windup": [-0.6, 0.15, 0.1],
+        "strike": [[1.0, 0.0, -0.15]],
+    },
+    # Wraps: a straight punch from the hip, the shoulder turned into it.
+    "dawnfist_wraps_unique_impale": {
+        "flags": {"off": [0.2, 0.3, 0.1], "stride": True, "crouch": 3.0, "lean": 8.0, "twist": 1.0},
+        "windup": [-0.8, 0.3, 0.0],
+        "strike": [[1.0, 0.05, 0.05], [1.0, 0.0, 0.0]],
+    },
+    # Greatmaul cleave: from high over the right shoulder, the head enters the
+    # box at its front and sweeps through it to the left, low.
+    "greatmaul_unique_cleave": {
+        "flags": {"both": True, "wrist": 0.2},
+        "windup": [-0.5, 0.9, 0.8],
+        "strike": [[1.0, 0.3, -0.2], [1.0, 0.0, -0.35], [0.5, -0.9, -0.4]],
+    },
+    # Spellblade lunge: square to the line, the point driven down into the
+    # target so the long blade ends inside the box, not past it.
+    "gloamfrost_spellblade_unique_lunge": {
+        "flags": {"wrist": 0.2, "stride": True, "crouch": 3.5, "lean": 10.0, "twist": 0.0},
+        "windup": [-0.9, 0.3, 0.4],
+        "strike": [[0.9, 0.0, -0.4]],
+    },
 }
 
 

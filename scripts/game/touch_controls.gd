@@ -15,6 +15,8 @@ extends Node2D
 ## touch screens, or after the first touch.
 
 signal menu_pressed
+## A battle's order button was tapped (BattleConfig.ORDER_*).
+signal order_picked(order: int)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 ## The view the game and the controls are laid out in.
@@ -33,6 +35,9 @@ const BUTTONS := [
 	{"action": "special_2", "pad": "RB", "at": [Vector2(1180, 370), 42.0]},
 	{"action": "defense", "pad": "LT", "at": [Vector2(1180, 280), 42.0]},
 	{"action": "super", "pad": "RT", "at": [Vector2(980, 280), 42.0]},
+	{"action": "order_push", "pad": "1", "order": 1, "at": [Vector2(860, 470), 38.0]},
+	{"action": "order_hold", "pad": "2", "order": 2, "at": [Vector2(860, 560), 38.0]},
+	{"action": "order_fall_back", "pad": "3", "order": 3, "at": [Vector2(860, 650), 38.0]},
 	{"action": "reset", "pad": "View", "at": [Vector2(1130, 196), 26.0]},
 	{"action": "menu", "pad": "Menu", "at": [Vector2(1200, 196), 26.0]},
 ]
@@ -41,6 +46,7 @@ const GAUGE_MOVES := ["super"]
 const NAMES := {
 	"normal": "Combo", "unique": "Unique",
 	"dodge": "Dodge", "reset": "Reset", "menu": "Menu",
+	"order_push": "Push", "order_hold": "Hold", "order_fall_back": "Fall back",
 }
 
 ## The stick: radius, knob, resting place, and touches starting left of this
@@ -75,6 +81,15 @@ var interact_name := "":
 			if value == "":
 				_release_action("interact")
 			queue_redraw()
+
+## In a battle (set by its scene) the three order buttons show, the one in force lit (BattleConfig.ORDER_*, 0 none).
+## They are the touch side of the `order` action: a tap gives the order, no wheel.
+var battle_orders := false:
+	set(value):
+		if value != battle_orders:
+			battle_orders = value
+			queue_redraw()
+var order_active := 0
 
 # Ink buttons with a parchment rim; gold when pressed and for the Super button.
 var _fill := Color(STYLE.ink, 0.35)
@@ -213,6 +228,8 @@ func button_at(pos: Vector2) -> int:
 
 ## Whether button `b` is on screen (Interact only while something is in reach).
 func shown(b: int) -> bool:
+	if BUTTONS[b].has("order"):
+		return battle_orders
 	return BUTTONS[b].action != "interact" or interact_name != ""
 
 
@@ -244,6 +261,10 @@ func _touch_down(index: int, pos: Vector2) -> void:
 		if button.action == "menu":
 			menu_pressed.emit()
 			return
+		if button.has("order"):
+			order_picked.emit(int(button.order))
+			_held[index] = b
+			return
 		_held[index] = b
 		bindings.touch_held[button.action] = true
 		return
@@ -256,7 +277,8 @@ func _touch_down(index: int, pos: Vector2) -> void:
 
 func _touch_up(index: int) -> void:
 	if _held.has(index):
-		bindings.touch_held[BUTTONS[_held[index]].action] = false
+		if not BUTTONS[_held[index]].has("order"):
+			bindings.touch_held[BUTTONS[_held[index]].action] = false
 		_held.erase(index)
 	elif index == _stick_touch:
 		_stick_touch = -1
@@ -320,7 +342,7 @@ func _draw() -> void:
 		var center := _centers[b]
 		var r := _radii[b]
 		var outline := _gauge_outline if GAUGE_MOVES.has(button.action) else _outline
-		var down: bool = pressed.has(b) or demo_actions.has(button.action)
+		var down: bool = pressed.has(b) or demo_actions.has(button.action) or (button.has("order") and int(button.order) == order_active)
 		draw_circle(center, r, _fill_pressed if down else _fill)
 		draw_arc(center, r, 0.0, TAU, 32, outline, maxf(2.0, r * 0.05))
 		var named := button_name(button.action)
