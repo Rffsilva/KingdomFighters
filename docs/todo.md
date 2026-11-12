@@ -74,6 +74,16 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 - [ ] **Play test the level 11 to 30 dungeons Online and balance them** (added 2026-10-27): the new races, passives and bosses are Proposed numbers and untested in co-op.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
+## Claude token budget (2026-11-12, suggestions: [content/token-budget.md](content/token-budget.md))
+- [ ] **Slim CLAUDE.md**: move Project Status (79 KB of 105 KB) to `docs/status.md` and keep CLAUDE.md near 15 KB; update the skills that say "status to CLAUDE.md". (added 2026-11-12, token thread)
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** May every thread start without the status history and grep it when needed? Recommended: yes, it is the largest saving.
+- [ ] **Fable only for large jobs**: the coordinator starts small jobs on Sonnet and medium ones on Opus or Sonnet. (added 2026-11-12, token thread)
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** Change the rule of 2026-11-11 (every non-routine thread on Fable)? Recommended: yes.
+- [ ] **Split the decisions log by month and the four biggest skills into a core plus references** (`sound-bible`, `art-bible`, `create-animation`, `create-boss`); close steps as one Haiku job; trim project memory. (added 2026-11-12, token thread)
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+
 ## Weapon customization (built 2026-11-03, design: [design/weapon-customization.md](design/weapon-customization.md))
 - [ ] **Balance run for the enders and Uniques** (`tools/weapon_sim.gd` with each pick; the test only keeps damage per frame within 55-160% of the default). **Status:** ask · **Size:** S · **Waiting for:** the user asking (balance runs only on request)
 - [ ] **Race Fighters and presets with picked enders and Uniques** (they play the defaults today). **Status:** on request · **Size:** S · **Waiting for:** the user asking
