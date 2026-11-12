@@ -22,7 +22,7 @@ import math
 
 import human as H
 from human import FIST_Z, HIP_X, HIP_Z, KNEE_Z, SHOULDER_X, SHOULDER_Z
-from mesh import Mesh, box, cone, sphere, tube
+from mesh import Mesh, box, column, cone, sphere, tube
 
 RANKS = ("grunt", "champion", "elite")
 SLOTS = ("helm", "chest", "gloves", "pants")
@@ -333,6 +333,245 @@ def pants_extra(race, rank):
     return m
 
 
+# --- The gods' echoes (specs/god-echoes.md, Ricardo 2026-11-12) ------------------------------------------
+# Each race copies its god's one bold shape, made in the race's own materials, one mark per soldier: a Grunt
+# wears it small and painted on its helm or belt (never on the chest: the arms cover it in the guard), a
+# Champion as a made piece in its armor's own tones (bone, iron), an Elite as the clearest piece in its god's
+# color. The race and the rank read first, the god second, and nobody looks like a boss.
+SKRABBA_GOLD = "#e0ac34"
+SKRABBA_GOLD_DARK = "#7a5618"
+MORWEN_ICE = "#a8e0f0"
+GORTHAK_BLOOD = "#7a1414"
+GORTHAK_BLOOD_DARK = "#3a0a0a"
+ULGRIM_INDIGO = "#3a3866"
+ULGRIM_INDIGO_DARK = "#26244a"
+ULGRIM_CYAN = "#5ad8d0"
+ULGRIM_CYAN_LIGHT = "#a6f4ee"
+ZUL_BLACK = "#140e10"
+ZUL_ORANGE = "#ff7a22"
+SUN_WHITE = "#f6f0dc"
+# A Grunt's paint: a dull whitewash and soot, never gold and never glowing.
+PAINT = "#d2c8a8"
+PAINT_DARK = "#241c1a"
+CAP_BROWN = "#3e2418"
+CAP_BROWN_DARK = "#24140e"
+
+
+def _disc(cx, cz, y, r, thick, color, n=10, glow=False):
+    from mesh import slab
+    pts = [(cx + r * math.cos(k * 2 * math.pi / n), cz + r * math.sin(k * 2 * math.pi / n)) for k in range(n)]
+    return slab(pts, thick, color, axis="y", glow=glow, center=(0, y, 0))
+
+
+def _arc(cx, cz, y, r, a0, a1, rad, color, steps=8):
+    pts = [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / steps)), y,
+            cz + r * math.sin(math.radians(a0 + (a1 - a0) * k / steps))) for k in range(steps + 1)]
+    return tube(pts, [rad] * (steps + 1), 4, color)
+
+
+def _hand(color, s=1.0, thick=0.7):
+    """Skrabba's hand as a print: flat across y facing the camera, the palm at the origin, the fingers spread
+    up and the thumb out to the side (pointing down it read as a fringe)."""
+    m = box((0, 0, 0), (7.0 * s, thick, 6.0 * s), color, top_scale=(1.0, 1.0))
+    for k, (dx, ang) in enumerate(((-2.7, -24), (-0.9, -8), (0.9, 8), (2.7, 24))):
+        ln = (6.4 if k in (1, 2) else 5.2) * s
+        base = 2.6 * s
+        m += box((dx * s, 0, base + ln / 2), (1.7 * s, thick, ln), color).rot("y", ang, about=(dx * s, 0, base))
+    m += box((3.4 * s, 0, -1.4 * s + 2.5 * s), (1.9 * s, thick, 5.0 * s), color).rot("y", 55, about=(3.4 * s, 0, -1.4 * s))
+    return m
+
+
+def _bold_hand(color, dark, s, at):
+    """A hand with a darker rim behind it, so it reads as one bold shape at game size."""
+    x, y, z = at
+    return (_hand(dark, s * 1.14, 0.5).move(x, y - 0.5, z - 0.4 * s) + _hand(color, s, 0.7).move(x, y, z))
+
+
+def _clock_piece(cx, cz, y, r, spans, ticks, ring, tick, rad, tilt, lean):
+    """A broken piece of Morwen's clock ring standing behind the head: arcs with radial hour ticks, turned
+    `tilt` degrees across the picture and leaning `lean` back, so it reads as a clock, not a halo."""
+    m = Mesh()
+    for a0, a1 in spans:
+        m += _arc(cx, cz, y, r, a0, a1, rad, ring, steps=max(3, int((a1 - a0) / 12)))
+    for ang in ticks:
+        a = math.radians(ang)
+        p0 = (cx + r * math.cos(a), y + 0.4, cz + r * math.sin(a))
+        p1 = (cx + (r - 3.8) * math.cos(a), y + 0.4, cz + (r - 3.8) * math.sin(a))
+        m += tube([p0, p1], [rad * 1.0, rad * 0.8], 4, tick)
+    return m.rot("y", tilt, about=(cx, y, cz)).rot("x", lean, about=(cx, y, cz))
+
+
+def _painted(mesh, angle, dz, out, lean=20.0):
+    """A flat painted mark (built facing +y around the origin) laid on the skull at `angle` and height hz(dz)."""
+    A = _a()
+    p = A.on_skull(angle, A.hz(dz), out)
+    m = mesh.rot("x", lean)
+    if angle == 180:
+        m = m.rot("z", 180)
+    return m.move(*p)
+
+
+def _lens(w, h, z0=0.0):
+    pts = []
+    for k in range(14):
+        t = k * 2 * math.pi / 14
+        pts.append((w * math.sin(t) * abs(math.sin(t)) ** 0.4, z0 + h * math.cos(t)))
+    return pts
+
+
+def _upright_eye(s, lid, iris, slit, slit_glow, lash, y=0.0, z0=0.0):
+    """Zul'Vahar's upright eye: a lens with a slit pupil, lash spikes fanning up. Facing +y."""
+    from mesh import slab
+    m = slab(_lens(3.4 * s, 5.4 * s, z0), 0.6, lid, axis="y", center=(0, y, 0))
+    m += slab(_lens(2.4 * s, 4.2 * s, z0), 0.6, iris, axis="y", center=(0, y + 0.3, 0))
+    m += box((0, y + 0.7, z0), (0.9 * s, 0.4, 4.0 * s), slit, glow=slit_glow)
+    if lash:
+        for ang in (-60, -30, 0, 30, 60):
+            a = math.radians(ang)
+            sx, sz = 3.4 * s * math.sin(a), z0 + 5.0 * s * math.cos(a)
+            m += cone((sx, y, sz), (sx + 2.6 * s * math.sin(a), y + 0.2, sz + 2.4 * s * math.cos(a)), 0.7 * s + 0.1, 3,
+                      lash)
+    return m
+
+
+def _sun(s, rim, face, ray, at):
+    x, y, cz = at
+    m = _disc(x, cz, y, 5.2 * s, 0.8, rim, n=12)
+    m += _disc(x, cz, y - 0.5, 3.4 * s, 0.6, face, n=10)
+    for k in range(8):
+        a = k * math.pi / 4 + math.pi / 8
+        p0 = (x + 5.0 * s * math.cos(a), y, cz + 5.0 * s * math.sin(a))
+        p1 = (x + 8.0 * s * math.cos(a), y, cz + 8.0 * s * math.sin(a))
+        m += cone(p0, p1, 1.0 * s + 0.1, 3, ray)
+    return m
+
+
+def _maw(s, mouth, lip, fang, at):
+    """Gor'Thak's fanged maw: a dark mouth in a rim, fangs down from the top and up from the bottom."""
+    from mesh import slab
+    x, y, cz = at
+    pts = [(x + 4.0 * s * math.cos(t), cz + 2.4 * s * math.sin(t)) for t in [k * 2 * math.pi / 10 for k in range(10)]]
+    m = slab(pts, 0.6, mouth, axis="y", center=(0, y, 0))
+    m += slab([(x + (u - x) * 1.15, cz + (v - cz) * 1.25) for u, v in pts], 0.4, lip, axis="y", center=(0, y - 0.3, 0))
+    for dx in (-2.4, -0.8, 0.8, 2.4):
+        m += cone((x + dx * s, y + 0.4, cz + 2.0 * s), (x + dx * s, y + 0.5, cz - 0.2 * s), 0.7 * s, 3, fang)
+        m += cone((x + (dx + 0.8) * s, y + 0.4, cz - 2.0 * s), (x + (dx + 0.8) * s, y + 0.5, cz - 0.2 * s), 0.6 * s, 3,
+                  fang)
+    return m
+
+
+def _bull_horns(s, color, tip):
+    A = _a()
+    m = Mesh()
+    for side in (-1, 1):
+        base = A.on_skull(side * 85, A.hz(3.5), 1.6)
+        path = [base, (base[0] + side * 5.0 * s, base[1], base[2] + 0.8 * s),
+                (base[0] + side * 8.6 * s, base[1] + 0.6 * s, base[2] + 4.4 * s),
+                (base[0] + side * 9.2 * s, base[1] + 1.2 * s, base[2] + 9.0 * s)]
+        m += tube(path, [2.4 * s, 1.9 * s, 1.3 * s, 0.0], 5, color)
+        if tip:
+            m += cone((base[0] + side * 9.0 * s, base[1] + 0.9 * s, base[2] + 6.6 * s),
+                      (base[0] + side * 9.2 * s, base[1] + 1.2 * s, base[2] + 9.2 * s), 0.9 * s, 4, tip)
+    return m
+
+
+def _mushroom_cap(s, cap, stalk, spot, lift=3.0, spot_size=1.0):
+    A = _a()
+    top = A.SKULL_TOP + lift * s
+    m = sphere((0, -0.6, top + 1.4 * s), (9.0 * s, 7.6 * s, 3.0 * s), 8, 3, cap)
+    m += column([(top - 0.6 * s, 7.6 * s, 6.4 * s), (top + 0.2 * s, 9.2 * s, 7.8 * s)], 8, stalk)
+    # The spots sit on the cap's surface (they were sunk inside it before).
+    for ang, dz in ((30, 3.9), (150, 3.8), (270, 4.0)):
+        a = math.radians(ang)
+        m += sphere((5.4 * s * math.sin(a), -0.6 + 4.6 * s * math.cos(a), top + dz * s), (1.3 * s * spot_size, 1.1 * s * spot_size, 0.6 * s), 4, 2,
+                    spot)
+    return m
+
+
+def echo_extra(race, rank, slot):
+    """The god's mark this race and rank wear on this piece, or None."""
+    A = _a()
+    m = Mesh()
+    if race == "goblin" and slot == "chest":
+        # Skrabba's giant gold hand slapped on the belt, the palm on the tabard or the hem, the fingers up.
+        if rank == "elite":
+            m += _bold_hand(SKRABBA_GOLD, SKRABBA_GOLD_DARK, 1.1, (0, A.front(HIP_Z + 2.4, 5.2)[1], HIP_Z - 2.6))
+        elif rank == "champion":
+            # Cut from scrap iron and riveted over the buckle.
+            iron = PALETTES[race][rank]["SCRAP"]
+            m += _bold_hand(IRON_LIGHT, iron, 0.85, (0, A.front(HIP_Z + 2.2, 4.0)[1], HIP_Z - 1.6))
+        else:
+            m += _hand(PAINT, 0.72, 0.4).move(0, A.front(HIP_Z + 3.8, 2.8)[1], HIP_Z - 0.4)
+    elif race == "skeleton":
+        if slot == "helm" and rank == "elite":
+            # A broken piece of Morwen's clock ring standing behind the head off to one side, a bracket beside the
+            # helm (centred on the head it read as a halo), its hour ticks in her ice blue.
+            m += _clock_piece(-9.0, A.hz(2.0), -11.0, 20.0, [(96, 160), (176, 212)], (110, 140, 190),
+                              BONE, MORWEN_ICE, 1.5, 0, 10)
+        elif slot == "helm" and rank == "champion":
+            m += _clock_piece(-8.0, A.hz(1.0), -10.0, 16.5, [(104, 186)], (125, 155), BONE, BONE_DARK, 1.35, 0, 10)
+        elif slot == "helm" and rank == "grunt":
+            # A clock face daubed on the cap's brow: a pale dial, two soot hands.
+            dial = _disc(0, 0, 0, 2.8, 0.4, PAINT, n=10)
+            dial += box((0, 0.3, 1.0), (0.7, 0.3, 2.2), PAINT_DARK)
+            dial += box((0.9, 0.3, 0.0), (1.9, 0.3, 0.7), PAINT_DARK)
+            m += _painted(dial, 0, 5.6, 1.9)
+    elif race == "orc":
+        if slot == "helm" and rank == "elite":
+            m += _bull_horns(1.0, BONE, HORN)
+        elif slot == "helm" and rank == "champion":
+            m += _bull_horns(0.72, PALETTES[race][rank]["SCRAP"], None)
+        elif slot == "chest" and rank == "elite":
+            # A fanged maw forged as the belt plate over the skull buckle.
+            m += _maw(1.0, GORTHAK_BLOOD_DARK, GORTHAK_BLOOD, BONE, (0, A.front(HIP_Z + 2.4, 4.9)[1], 28.4))
+        elif slot == "chest" and rank == "grunt":
+            # A maw daubed on the belt knot: a soot mouth and whitewash fangs.
+            m += _maw(0.85, PAINT_DARK, PAINT, PAINT, (0, A.front(HIP_Z + 3.8, 3.0)[1], HIP_Z + 3.8))
+    elif race == "troll":
+        if slot == "helm" and rank == "elite":
+            m += _mushroom_cap(1.0, ULGRIM_INDIGO, ULGRIM_INDIGO_DARK, ULGRIM_CYAN)
+        elif slot == "helm" and rank == "champion":
+            m += _mushroom_cap(0.86, CAP_BROWN, CAP_BROWN_DARK, BONE, lift=3.0, spot_size=1.9)
+        elif slot == "helm" and rank == "grunt":
+            # Mushroom spots daubed on the cap's crown.
+            for ang, d in ((0, 3.6), (120, 4.0), (240, 3.4), (60, 0.0)):
+                a = math.radians(ang)
+                m += sphere((d * math.sin(a), -0.4 + d * math.cos(a), A.SKULL_TOP + 2.6 - 0.12 * d * d),
+                            (2.6, 2.3, 0.9), 5, 2, PAINT)
+        elif slot == "chest" and rank == "elite":
+            # A crystal grown from the back, up past the shoulders.
+            b = A.back(48, 1.0, 2.5)
+            m += cone(b, (b[0] + 2.4, b[1] - 3.4, b[2] + 16.0), 3.6, 4, ULGRIM_CYAN)
+            m += cone((b[0] + 3.6, b[1] - 0.4, b[2] + 1.0), (b[0] + 6.4, b[1] - 2.2, b[2] + 10.0), 1.8, 4,
+                      ULGRIM_CYAN_LIGHT)
+            b2 = A.back(45, 1.0, -3.5)
+            m += cone(b2, (b2[0] - 3.0, b2[1] - 2.4, b2[2] + 8.0), 2.2, 4, "#3aa8a8")
+    elif race == "demon":
+        if slot == "chest" and rank == "elite":
+            z0 = 46.0
+            m += _upright_eye(1.0, ZUL_ORANGE, ZUL_BLACK, ZUL_ORANGE, True, ZUL_BLACK, A.front(z0, 2.8)[1], z0)
+        elif slot == "helm" and rank == "champion":
+            # The eye forged on the brow in iron, a bone lid.
+            m += _painted(_upright_eye(0.52, BONE, HORN, BONE_DARK, False, HORN), 0, 5.6, 2.4)
+        elif slot == "helm" and rank == "grunt":
+            from mesh import slab
+            eye = slab(_lens(1.6, 2.6), 0.4, PAINT, axis="y") + box((0, 0.3, 0), (0.6, 0.3, 2.2), PAINT_DARK)
+            m += _painted(eye, 0, 5.4, 1.9)
+    elif race == "dragonkin":
+        if slot == "chest" and rank == "elite":
+            # A small sun disc on the upper back: gold rim, white face, short rays.
+            m += _sun(1.0, GOLD, SUN_WHITE, GOLD, (0, A.back(48, 1.6)[1], 56.0))
+        elif slot == "chest" and rank == "champion":
+            m += _sun(0.72, IRON_LIGHT, BONE, IRON_LIGHT, (0, A.back(48, 1.6)[1], 54.5))
+        elif slot == "helm" and rank == "grunt":
+            sun = _disc(0, 0, 0, 2.2, 0.4, PAINT, n=10)
+            for k in range(8):
+                a = k * math.pi / 4
+                sun += box((3.4 * math.cos(a), 0, 3.4 * math.sin(a)), (0.9, 0.4, 0.9), PAINT)
+            m += _painted(sun, 180, 5.0, 1.8)
+    return m if m.tris.size else None
+
+
 EXTRAS = {"helm": helm_extra, "chest": chest_extra, "gloves": gloves_extra, "pants": pants_extra}
 
 
@@ -384,7 +623,9 @@ def make(race, rank, slot):
             for k, v in saved.items():
                 setattr(A, k, v)
         add = extra(race, rank)
-        return mesh + add if add is not None else mesh
+        mesh = mesh + add if add is not None else mesh
+        echo = echo_extra(race, rank, slot)
+        return mesh + echo if echo is not None else mesh
     draw.__name__ = piece
     globals()[piece] = draw
     return draw

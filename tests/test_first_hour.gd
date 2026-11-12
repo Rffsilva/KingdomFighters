@@ -64,7 +64,8 @@ func _test_stop_reveal() -> void:
 	_check(StopReveal.is_open(&"blacksmith", quest), "the first attribute opens the Celestial Blacksmith")
 	_check(StopReveal.is_open(&"kingdom_bank", _sheet(3)), "level 3 opens the Kingdom Bank")
 	_check(not StopReveal.is_open(&"blacksmith", _sheet(3)), "level 3 keeps the Celestial Blacksmith closed")
-	_check(StopReveal.closed_ids(_sheet(StopReveal.OPEN_ALL_LEVEL)).is_empty(), "an older save (level 5 or more) sees everything")
+	_check(StopReveal.closed_ids(_sheet(StopReveal.OPEN_ALL_LEVEL)) == [&"marshal"], "an older save (level 5 or more) sees everything but the Marshal, who opens at his own level")
+	_check(StopReveal.closed_ids(_sheet(Marshal.OPEN_LEVEL)).is_empty(), "and from the Marshal's level nothing is closed")
 	_check(StopReveal.closed_ids(null).is_empty(), "no character, nothing closed")
 
 

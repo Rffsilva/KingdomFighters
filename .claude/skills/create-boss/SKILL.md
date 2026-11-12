@@ -67,6 +67,10 @@ Before writing a new rule, see whether a boss can switch one of these on from it
 - Motion shots: `art_shots.gd -- bosses ... press=hit1..hit3 ticks=<n>` and `walk=<ticks>`.
 - Rig limits: shoulder and hip heights are fixed, the head canvas ends 8 px under the neck, and `test_boss_models` caps height at 1.2.
 
+## A god's echo on its race's soldiers (2026-11-12, Ricardo)
+
+When a god is added or redesigned, its race's soldiers get its echo in the same pass, or the god is not done. One motif taken from the god's one bold shape, made in the race's crude materials, in three strengths by rank: a Grunt has it painted, a Champion a made piece in its armor's own tones (no god color), an Elite the clearest one in the god's color. Model it into the existing soldier pieces (`echo_extra` in `tools/lowpoly/race_soldier_armor.py`; no new pieces or data, view only). Rank and race read first, the echo is the second look. Put it on the helm, belt or back, because the guard pose's arms cover the chest; both gloves share art, so no single-glove marks; never make a soldier look like a boss (no back item as big as a god's, no glow or gold on Grunts). Re-render the race (`gen_lowpoly_art.py <race>_grunt ...`), redo the icons, shoot `art_shots.gd -- bosses ids=<race>:<unit>` and compare to the god. The table of the six built echoes is in [races.md](../../../docs/design/races.md#a-mark-of-each-god-on-its-races-soldiers-built-2026-11-12-ricardo).
+
 ## Its build (2026-11-10)
 
 Every boss and god has an entry in `data/boss_builds.json` (width, height, hunch in px, and a `stance` named in the same file's `stances`: brute, caster, regal, prowl, guard, looming), read by `CharacterPainter.boss_build` and `boss_stance`: wide, squat, tall or thin, so bosses differ in outline and not only in hat and color. `tests/test_boss_models.gd` fails for a boss without one or without a stance, or when two bosses of a race share a width and height. View only: hitboxes do not change.
