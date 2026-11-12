@@ -5,6 +5,9 @@ extends "res://scripts/game/kingdom_bank.gd"
 ## KingdomState's; this only asks and draws. Gamepad: D-pad or stick, A, Start closes. Keyboard: arrows, Enter, Esc.
 
 const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
+## The sound a raised building makes: castle_build_<family> by what it is made of.
+const BUILD_FAMILY := {"keep": "stone", "walls": "stone", "watchtower": "stone", "quarry": "stone", "storehouse": "wood",
+	"farm": "wood", "lumber_camp": "wood", "barracks": "iron"}
 ## Whether this member is an admin of the server's Kingdom, and the Kingdom's name, as the server last said.
 var shared_admin := false
 var shared_name := ""
@@ -69,15 +72,19 @@ func build(id: StringName) -> bool:
 				_refused("Only the Kingdom's admins build." if a.get("error", "") == "not_admin" else "That can't be built now.")
 				return
 			_take_realm(a)
-			SoundPlayer.sfx(&"gold_pickup")
+			SoundPlayer.sfx(build_sound(id))
 			message = "%s is now level %d." % [CASTLE.name_of(id), realm().building_level(id)]
 			if visible:
 				_refresh(true))
 		return true
 	account.realm.build(sheet.name, id, int(clock.call()), KINGDOM, CASTLE)
-	SoundPlayer.sfx(&"gold_pickup")
+	SoundPlayer.sfx(build_sound(id))
 	_save_and_show("%s is now level %d." % [CASTLE.name_of(id), account.realm.building_level(id)], true)
 	return true
+
+
+static func build_sound(id: StringName) -> StringName:
+	return StringName("castle_build_" + str(BUILD_FAMILY.get(str(id), "stone")))
 
 
 ## The name inside a saved character code ("" when it is not one).
@@ -116,7 +123,7 @@ func swear(c: CharacterSheet) -> bool:
 				_refused("That fighter can't be sworn in.")
 				return
 			_take_realm(a)
-			SoundPlayer.sfx(&"sting_rare")
+			SoundPlayer.sfx(&"castle_oath")
 			message = "%s is sworn in." % c.name
 			if visible:
 				_refresh(true))
@@ -126,7 +133,7 @@ func swear(c: CharacterSheet) -> bool:
 	var why := account.realm.swear(member(), code, c.level, CASTLE)
 	if why != "":
 		return _refused("That fighter can't be sworn in.")
-	SoundPlayer.sfx(&"sting_rare")
+	SoundPlayer.sfx(&"castle_oath")
 	_save_and_show("%s is sworn in." % c.name, true)
 	return true
 

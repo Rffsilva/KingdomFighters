@@ -1114,6 +1114,7 @@ func _pay_goods_cart() -> void:
 	var cart := KingdomDues.cart_of(_loot_queue)
 	if cart.is_empty():
 		return
+	SoundPlayer.sfx(&"castle_goods")
 	var code := _bank_kingdom()
 	if code == "":
 		var account := AccountStore.load_saved(account_path)
