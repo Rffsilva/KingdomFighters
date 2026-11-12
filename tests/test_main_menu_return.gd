@@ -35,6 +35,8 @@ func _run() -> void:
 		await process_frame
 	MainMenu._open_battle = false
 	# Online Versus is a button of the Online lobby (2026-11-02).
+	# The PeerJS rooms are the browser's: a desktop build hides the button (DesktopShell).
+	DesktopShell.forced_web = 1
 	var lobby: Node = load("res://scenes/online.tscn").instantiate()
 	lobby.server_url = "none"
 	root.add_child(lobby)
@@ -42,6 +44,7 @@ func _run() -> void:
 	var lobby_buttons: Array = lobby.find_children("*", "Button", true, false).map(func(b: Button): return b.text)
 	_check("Online Versus" in lobby_buttons or lobby_buttons.any(func(t): return t.begins_with("Online Versus")), "the lobby has an Online Versus button: %s" % str(lobby_buttons))
 	lobby.queue_free()
+	DesktopShell.forced_web = -1
 	if _failures.is_empty():
 		print("test_main_menu_return: all passed")
 	else:

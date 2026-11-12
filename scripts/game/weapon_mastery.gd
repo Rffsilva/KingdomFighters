@@ -149,12 +149,7 @@ static func bake(s: FighterStats, sheet: CharacterSheet) -> void:
 	var p := picks(sheet, ms)
 	if p[0] == 0 and p[1] == 0:
 		return
-	var w: WeaponData = s.weapon.duplicate()
-	if p[0] > 0:
-		w.heavy_attack = ms.ender(p[0])
-	if p[1] > 0:
-		w.unique = ms.unique(p[1])
-	s.weapon = w
+	s.weapon = WeaponPicks.baked(s.weapon, p[0], p[1])
 
 
 ## The ids of the hits that earn mastery with weapon `w`: its light and

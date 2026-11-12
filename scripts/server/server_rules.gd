@@ -24,6 +24,15 @@ extends Resource
 @export var max_open_invites := 20
 @export var invites_per_day := 20
 
+@export_group("Feedback")
+## The Tutorial's Send feedback notes the server keeps (the oldest go first),
+## the longest note and where-line in characters, and notes one account may
+## keep at a time (Proposed, 2026-11-12).
+@export var feedback_max := 200
+@export var feedback_text_max := 400
+@export var feedback_where_max := 120
+@export var feedback_per_account := 30
+
 @export_group("Sessions")
 ## A sign-in stays valid this many days from its last use.
 @export var session_days := 90

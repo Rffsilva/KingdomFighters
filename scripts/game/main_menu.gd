@@ -76,6 +76,8 @@ var _gallery_from_info := false
 var _settings_page: SettingsPage
 var _sound_test: SoundTest
 var _first_button: Button
+## The title's Quit entry (desktop builds only, null on the web).
+var _quit_button: Button
 var _back: Button
 ## The controller of the last press: whoever picks Versus becomes its main
 ## controller.
@@ -84,6 +86,7 @@ var _last_controller := InputBindings.KEYBOARD_CONTROLLER
 
 func _ready() -> void:
 	SoundPlayer.music(&"title")
+	DesktopShell.apply_saved()
 	_fit_screen()
 	get_tree().root.size_changed.connect(_fit_screen)
 	InputBindings.add_gamepad_ui_buttons()
@@ -207,9 +210,14 @@ func _build_main() -> Control:
 	_menu_button(column, "Battle", _show_battle, &"battle")
 	_menu_button(column, "Settings", _show_settings, &"settings")
 	_menu_button(column, "Info", _show_info, &"info")
+	# Quit is for the desktop builds: a browser tab has nothing to quit.
+	if DesktopShell.has_quit():
+		_quit_button = _menu_button(column, "Quit", func(): DesktopShell.quit(get_tree()), &"quit")
 	# The footer: which release this is. It goes under the buttons: the page is a
 	# CenterContainer, which centers anything added to it whatever its anchors.
-	BuildInfo.add_label(column)
+	var release := BuildInfo.add_label(column)
+	if DesktopShell.is_desktop():
+		release.text = "%s  |  %s" % [DesktopShell.version_line(), release.text]
 	return column.get_parent() as Control
 
 

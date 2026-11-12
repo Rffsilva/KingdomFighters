@@ -68,6 +68,8 @@ const WALL_CELL_PX := 128
 const WALL_CELL_UNITS := WALL_CELL_PX * UNITS_PER_PX
 ## Below this many walls the plain loop is as fast.
 const WALL_GRID_MIN_WALLS := 24
+## Passes over the walls after a push, for a body in an inner corner.
+const CORNER_PASSES := 4
 ## Ice walls a boss raised mid-fight (UnitData.wall_seconds): groups of 5 ints, x, y, width, height (px, the wall's
 ## top left corner) and the frames it has left. They stop every body like the config's walls and are part of the state.
 var ice_walls := PackedInt32Array()
@@ -3908,6 +3910,7 @@ func _clamp_static(f: FighterState) -> void:
 	var walls := config.walls
 	if walls.size() < WALL_GRID_MIN_WALLS:
 		_clamp_to_walls(f, r, 0)
+		_settle_in_corner(f, r)
 		return
 	if r > _wall_grid_margin or not is_same(_wall_grid_source, walls):
 		_build_wall_grid(r)
@@ -3924,7 +3927,18 @@ func _clamp_static(f: FighterState) -> void:
 			continue
 		_push_out_of_wall(f, wall, r)
 		_clamp_to_walls(f, r, index + 1)
+		_settle_in_corner(f, r)
 		return
+
+
+## A push out of one wall can land the body in a wall that came earlier in the list (an inner corner of a
+## corridor): go round again, a few times, until it stands clear. Without it the body snagged on corners.
+func _settle_in_corner(f: FighterState, r: int) -> void:
+	for _pass in CORNER_PASSES:
+		var before := f.pos
+		_clamp_to_walls(f, r, 0)
+		if f.pos == before:
+			return
 
 
 ## `f` ran into a wall in the middle of a charge (ActionData.wall_crash_frames): it is stunned by its own mistake.
