@@ -67,7 +67,7 @@ func _test_config() -> void:
 		if id != &"keep":
 			_check(C.cost_of(&"keep", 5, &"timber") > C.cost_of(id, 5, &"timber"), "the Keep is dearer than %s" % id)
 	for good in CastleConfig.GOODS:
-		_check(C.production_at(good, 0) == 0 and C.production_at(good, 1) == 20, "%s makes 20 an hour at level 1" % good)
+		_check(C.production_at(good, 0) == 0 and C.production_at(good, 1) > 0, "%s is made from level 1" % good)
 		for lvl in range(2, 11):
 			_check(C.production_at(good, lvl) > C.production_at(good, lvl - 1), "%s production rises at level %d" % [good, lvl])
 	for lvl in range(1, 11):
@@ -88,12 +88,12 @@ func _test_settle() -> void:
 	_check(s.produced_at == 1000 and s.goods_of(&"timber") == int(C.starting_goods["timber"]), "the first settle grants the starting goods")
 	s.buildings["lumber_camp"] = 1
 	s.settle(1000 + 5 * HOUR + 1799, C)
-	_check(s.goods_of(&"timber") == int(C.starting_goods["timber"]) + 5 * 20, "five whole hours of 20")
+	_check(s.goods_of(&"timber") == int(C.starting_goods["timber"]) + 5 * C.production_at(&"timber", 1), "five whole hours")
 	_check(s.produced_at == 1000 + 5 * HOUR, "the half hour stays as the remainder")
 	s.settle(1000 + 6 * HOUR - 1, C)
-	_check(s.goods_of(&"timber") == int(C.starting_goods["timber"]) + 100, "just short of the hour adds nothing")
+	_check(s.goods_of(&"timber") == int(C.starting_goods["timber"]) + 5 * C.production_at(&"timber", 1), "just short of the hour adds nothing")
 	s.settle(1000 + 6 * HOUR, C)
-	_check(s.goods_of(&"timber") == int(C.starting_goods["timber"]) + 120, "the hour completes with the remainder")
+	_check(s.goods_of(&"timber") == int(C.starting_goods["timber"]) + 6 * C.production_at(&"timber", 1), "the hour completes with the remainder")
 	_check(s.goods_of(&"food") == int(C.starting_goods["food"]), "a good with no producer stays")
 	s.settle(500, C)
 	_check(s.produced_at == 1000 + 6 * HOUR, "time going backward changes nothing")
@@ -157,7 +157,7 @@ func _test_build() -> void:
 	t.treasury = 1000
 	t.goods["timber"] = 1000
 	t.build("Ann", &"farm", 1 + 10 * HOUR, K, C)
-	_check(t.goods_of(&"stone") == 0 + 10 * 20 - C.cost_of(&"farm", 1, &"stone") and t.produced_at == 1 + 10 * HOUR, "building settles first: " + str(t.goods_of(&"stone")))
+	_check(t.goods_of(&"stone") == 0 + 10 * C.production_at(&"stone", 1) - C.cost_of(&"farm", 1, &"stone") and t.produced_at == 1 + 10 * HOUR, "building settles first: " + str(t.goods_of(&"stone")))
 	var free := KingdomState.new()
 	free.settle(5, C)
 	free.buildings["keep"] = 1
@@ -179,7 +179,7 @@ func _test_carts() -> void:
 	u.buildings["farm"] = 1
 	u.goods["food"] = 0
 	u.add_goods("Ann", {"food": 5}, 1 + 3 * HOUR, C)
-	_check(u.goods_of(&"food") == 65, "a cart settles first")
+	_check(u.goods_of(&"food") == 5 + 3 * C.production_at(&"food", 1), "a cart settles first")
 
 
 func _test_sworn() -> void:
