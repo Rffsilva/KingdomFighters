@@ -10,7 +10,7 @@ const AFTER_TICKS := 120
 ## Ragnarok: the raised crescent's radius and how high over the feet; the rolling wave's size; the rift's width.
 const CRESCENT := 120.0
 const CRESCENT_LIFT := 150.0
-const WAVE := 110.0
+const WAVE := 64.0
 const RIFT_W := 14.0
 ## Axe Storm: axes in the whirl, its radius and height, turns a tick; the axes' size; slash marks along the way.
 const AXES := 5
@@ -45,8 +45,8 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 		# The crescent raised overhead, growing through the wind-up.
 		var c := feet - Vector2(0, CRESCENT_LIFT * (0.6 + 0.4 * u))
 		var r := CRESCENT * size_of(run) * (0.5 + 0.5 * u)
-		inked(lune(c, r, Vector2.UP, r * 0.35), Color(run.colors[0], al * u), INK_HEAVY)
-		inked(lune(c, r * 0.8, Vector2.UP, r * 0.12), Color(run.colors[1], 0.8 * al * u), 0.0)
+		inked(lune(c, r, Vector2.UP, 0.35), Color(run.colors[0], al * u), INK_HEAVY)
+		inked(lune(c, r * 0.8, Vector2.UP, 0.12), Color(run.colors[1], 0.8 * al * u), 0.0)
 	else:
 		# The axes fanned out behind the caster's shoulders.
 		var back := -ahead(run)
@@ -107,8 +107,8 @@ func _wave(run: Dictionary, s: Dictionary, al: float) -> void:
 	shadow(foot, r * 0.5, al)
 	var c := foot - Vector2(0, r * 0.55)
 	var d := ahead(run)
-	inked(lune(c, r, d, r * 0.3), Color(run.colors[0], 0.9 * al), INK_HEAVY)
-	inked(lune(c + d * r * 0.1, r * 0.75, d, r * 0.1), Color(run.colors[1], 0.8 * al), 0.0)
+	inked(lune(c, r, d, 0.3), Color(run.colors[0], 0.9 * al), INK_HEAVY)
+	inked(lune(c + d * r * 0.1, r * 0.75, d, 0.1), Color(run.colors[1], 0.8 * al), 0.0)
 	speed_lines(c, -d, 4, 70.0, r * 0.8, al * 0.7, run.colors, int(run.seed))
 
 
