@@ -5,7 +5,8 @@
   "carry": {
     "hit_taken": 0.0, "hit_": 1.0, "ko": 1.0, "death_": 0.9, "pain_": 0.5, "block_": 0.8, "parry_": 0.9, "deflect": 0.8,
     "armor_clang": 0.7, "barrier_break": 0.9, "stagger": 0.8, "strike_": 1.0, "area_": 1.0, "ground_": 1.0,
-    "bones_": 0.7, "tombstone_": 0.8, "windup_": 0.6, "cue_": 0.8, "super_start": 1.0, "shot_": 0.5, "gate_": 0.8,
+    "bones_": 0.7, "tombstone_": 0.8, "windup_": 0.6, "cue_": 0.8, "super_start": 0.0, "ultimate_start": 0.0, "blast_": 1.0, "kill_": 0.8, "aftermath_": 0.0, "shot_": 0.5, "gate_": 0.8,
+    "siege_gate_": 0.9, "siege_horn": 0.7, "siege_order_": 0.5, "siege_wave": 0.6, "siege_final_push": 0.7,
     "chest_open": 0.6
   },
   "ring": ["block_", "parry_", "deflect", "armor_clang", "barrier_break", "gate_"],
@@ -33,7 +34,8 @@
   },
   "beds": {
     "courtyard": "yard", "crypt": "crypt", "graveyard": "graveyard", "warcamp": "yard", "troll_caverns": "cave",
-    "ember_forge": "forge", "dragons_roost": "peak", "scrapmoor": "moor", "scrapmoor_rain": "moor"
+    "ember_forge": "forge", "dragons_roost": "peak", "scrapmoor": "moor", "scrapmoor_rain": "moor",
+    "siege": "field"
   },
   "regions": {
     "scrapmoor": "moor", "barrowfields": "moor", "warcamp": "field", "deepmoss": "bog", "ember_marches": "field",

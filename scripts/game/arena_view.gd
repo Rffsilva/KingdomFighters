@@ -50,7 +50,10 @@ const BuffIcons := preload("res://scripts/game/buff_icons.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 ## Frames an impact burst stays on screen.
-const IMPACT_LIFE := 16
+## The longest an impact lasts (a big Super's); each impact lasts its rung's ImpactWeight.LIFE_TICKS ("life").
+const IMPACT_LIFE := 42
+## How much of the painter's swing smear stays under an ImpactFx arc (it only fills between grip and tip).
+const SMEAR_UNDER_ARC := 0.0
 ## A flame's greatest height (px) and how many points each side of it has.
 const FLAME_MAX := 30.0
 ## The quake: fissures, how wide they open at the feet (px), the ticks they take to
@@ -118,7 +121,6 @@ const FLAME_MOST := 30
 ## Every impact also sends a shockwave ring over the floor and chips flying out
 ## (art revamp 2026-11-06): how far the ring spreads and how many chips.
 const IMPACT_RING_REACH := 54.0
-const IMPACT_CHIPS := 7
 ## A Perfect parry's burst: ticks it lasts, and how far its rings and rays reach.
 const PERFECT_PARRY_LIFE := 28
 const PERFECT_PARRY_REACH := 90.0
@@ -384,6 +386,12 @@ var _heal_waves: Array[Dictionary] = []
 var _sky_strikes: Array[Dictionary] = []
 ## Impact bursts where hits land, shaped by element: {pos, type, facing, age}.
 var _impacts: Array[Dictionary] = []
+## The impact ladder's look (impact pass 2026-11-11): bursts by rung, scars, swing arcs, Super gathers.
+var _fx := ImpactFx.new(self)
+## Swing arcs drawn this frame (ImpactFx.MAX_TRAILS).
+var _arcs_drawn := 0
+## The fighter drawn lit in a Super beat (-1: none): it skips the pale invulnerability tint so its rim light shows.
+var _beat_caster := -1
 ## Perfect parry bursts: {pos, from, age}.
 var _perfect_parries: Array[Dictionary] = []
 ## Bombs that burst: {pos, radius, age, colors}.
@@ -405,6 +413,26 @@ var _shake_ticks := 0
 var _shake_pixels := 0.0
 ## Per fighter: the serial of the last action whose sky strike was added.
 var _sky_strike_serials := {}
+## The impact ladder (ImpactWeight, 2026-11-11), view only. Per fighter: the rung of the swing it is in now
+## (0 when it swings nothing), the rung of its last swing (a projectile outlives its action) and the serial
+## of the action those were read from.
+var _swing_rung := {}
+var _last_rung := {}
+var _swing_serial := {}
+## The camera punch: ticks left and the percent it started at (springs back over ImpactWeight.PUNCH_TICKS).
+var _punch_ticks := 0
+var _punch_percent := 0.0
+## The Super beat: ticks left, ticks in all, how hard the world dims and whose Super it is (-1: none).
+var _beat_ticks := 0
+var _beat_total := 0
+var _beat_strength := 0.0
+var _beat_fighter := -1
+## The Super beat's dim: the black it draws over the world (the caster stays lit), at full strength.
+const BEAT_DIM_COLOR := Color(0.02, 0.02, 0.05)
+## Edge of the dim past the screen, so a shake or a punch never shows its border.
+const BEAT_DIM_MARGIN := 240.0
+## Radius of the white core flash at a hit before the rung's burst scale.
+const FLASH_RADIUS := 20.0
 ## Combo counter per defender index: {"hits": int, "age": int}. age counts
 ## frames since the combo ended (0 while it's still going).
 var _combos := {}
@@ -512,11 +540,12 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if hud_only:
 		return
-	position = _shake_offset()
-	scale = Vector2(zoom, zoom)
+	var k := _punch_factor()
+	position = _shake_offset() + screen_rect(self).size * 0.5 * (1.0 - k)
+	scale = Vector2(zoom, zoom) * k
 	for node in _overlays:
 		if is_instance_valid(node):
-			node.scale = Vector2.ONE / zoom
+			node.scale = Vector2.ONE / (zoom * k)
 	_update_hud_fade()
 	_update_floor()
 	_floor_sprite.position = _floor_rect().position - camera
@@ -668,11 +697,18 @@ func clear_popups() -> void:
 	_bolts.clear()
 	_sky_strikes.clear()
 	_impacts.clear()
+	_fx.clear()
 	_perfect_parries.clear()
 	_sparks.clear()
 	_shards.clear()
 	_barrier_flash.clear()
 	_shake_ticks = 0
+	_punch_ticks = 0
+	_beat_ticks = 0
+	_beat_fighter = -1
+	_swing_rung.clear()
+	_last_rung.clear()
+	_swing_serial.clear()
 	hard_wave_ticks = 0
 	_sky_strike_serials.clear()
 	_combos.clear()
@@ -691,6 +727,7 @@ func play_late(events: Array[Dictionary]) -> void:
 
 func on_step(events: Array[Dictionary]) -> void:
 	_play_sounds(events)
+	_track_swings()
 	if show_hud and not hud_only:
 		tips.observe(sim, hud_fighter, events)
 		coach.observe(sim, hud_fighter, events)
@@ -711,7 +748,8 @@ func on_step(events: Array[Dictionary]) -> void:
 	_race_motes = _race_motes.filter(func(m): return m.age < RACE_MOTE_LIFE[m.kind])
 	for im in _impacts:
 		im.age += 1
-	_impacts = _impacts.filter(func(im): return im.age < IMPACT_LIFE)
+	_impacts = _impacts.filter(func(im): return im.age < impact_life(im))
+	_fx.step(sim)
 	for pp in _perfect_parries:
 		pp.age += 1
 	_perfect_parries = _perfect_parries.filter(func(pp): return pp.age < PERFECT_PARRY_LIFE)
@@ -736,6 +774,10 @@ func on_step(events: Array[Dictionary]) -> void:
 			_barrier_flash.erase(k)
 	_boss_strikes()
 	_shake_ticks = maxi(_shake_ticks - 1, 0)
+	_punch_ticks = maxi(_punch_ticks - 1, 0)
+	_beat_ticks = maxi(_beat_ticks - 1, 0)
+	if _beat_ticks == 0:
+		_beat_fighter = -1
 	hard_wave_ticks = maxi(hard_wave_ticks - 1, 0)
 	for i in sim.fighters.size():
 		var f := sim.fighters[i]
@@ -803,8 +845,19 @@ func on_step(events: Array[Dictionary]) -> void:
 			"hit":
 				_popups.append(_popup("-%d" % e.damage, target.pos, STYLE.bone))
 				var attacker: FighterState = sim.fighters[e.attacker]
-				_impacts.append({"pos": target.pos, "type": LOOKS.element(e.get("action", &"")),
-					"facing": attacker.facing, "age": 0, "big": e.damage >= 18})
+				var hit_rung := ImpactWeight.rung_of_event(sim, e, int(_last_rung.get(e.attacker, 0)))
+				var hit_type := LOOKS.element(e.get("action", &""))
+				# A multi-hit move's full burst and scar play on its first hit on a target only.
+				var look_rung := _fx.look_rung(sim, e, attacker, hit_rung)
+				_impacts.append({"pos": target.pos, "type": hit_type, "facing": attacker.facing, "age": 0,
+					"big": e.damage >= 18, "rung": look_rung, "life": ImpactWeight.life_ticks(look_rung),
+					"seed": (sim.tick + int(e.target) * 31) % 997})
+				_fx.cap_impacts(_impacts)
+				_fx.add_scar(target.pos, hit_type, look_rung, attacker.facing)
+				# The one hit sells it by the rung (CharacterPainter.note_hit, rig.victim_*).
+				_painter_of(target).note_hit(target, hit_rung)
+				if e.attacker == hud_fighter:
+					_punch(hit_rung)
 				if _glow:
 					_glow.hit_flash[e.target] = 0
 				if e.get("lightning", false):
@@ -868,9 +921,13 @@ func _hit_feedback(e: Dictionary, target: FighterState, attacker: FighterState) 
 			_shards.append({"pos": target.pos, "age": 0})
 	elif e.damage > 0 and target.stats.total_defense(sim.rules) > 0:
 		_sparks.append({"pos": target.pos, "facing": attacker.facing, "age": 0})
-	var share: int = 100 * int(e.damage) / maxi(target.max_health(), 1)
-	if index == hud_fighter or e.attacker == hud_fighter:
-		_shake(share)
+	# The followed fighter's own blows shake by their rung (a Super into a big boss is the strongest), the
+	# blows it takes by the share of its Health they took.
+	if e.attacker == hud_fighter:
+		var r := ImpactWeight.rung_of_event(sim, e, int(_last_rung.get(e.attacker, 0)))
+		_shake_by(ImpactWeight.shake_pixels(r, ViewSettings.reduced_effects_on()), ImpactWeight.shake_ticks(r))
+	elif index == hud_fighter:
+		_shake(100 * int(e.damage) / maxi(target.max_health(), 1))
 
 
 ## A boss's blow lands: dust and chips fly where it strikes and the ground shakes,
@@ -988,6 +1045,97 @@ func _shake(share: int) -> void:
 		_shake_ticks = SHAKE_TICKS
 
 
+## Shakes the screen `pixels` hard for `ticks` (a rung's shake), unless it would shorten a bigger one or
+## the shake is off. The offset shrinks over SHAKE_TICKS, so a longer shake is capped to it.
+func _shake_by(pixels: float, ticks: int) -> void:
+	if pixels <= 0.0 or ticks <= 0 or not ViewSettings.shake_enabled():
+		return
+	var live := _shake_pixels * float(_shake_ticks) / SHAKE_TICKS
+	if pixels * minf(float(ticks) / SHAKE_TICKS, 1.0) >= live:
+		_shake_pixels = pixels
+		_shake_ticks = clampi(ticks, 1, SHAKE_TICKS)
+
+
+## Reads each fighter's swing once a step: its rung while it swings, the rung it last swung, and the start
+## of a Super of the followed fighter (the Super beat).
+func _track_swings() -> void:
+	if sim == null:
+		return
+	for i in sim.fighters.size():
+		var f := sim.fighters[i]
+		if f.status != FighterState.Status.ACTION or f.action == null:
+			_swing_rung[i] = 0
+			continue
+		var r := ImpactWeight.rung(f.action)
+		_swing_rung[i] = r
+		if _swing_serial.get(i, -1) == f.action_serial:
+			continue
+		_swing_serial[i] = f.action_serial
+		if f.action.kind in [ActionData.Kind.DODGE, ActionData.Kind.PARRY, ActionData.Kind.BLOCK]:
+			continue
+		_last_rung[i] = r
+		if i == hud_fighter and f.action.super_cost > 0 and f.action.is_gauge_move:
+			_start_beat(i, r)
+
+
+## The Super beat begins: the world dims for the rung's ticks with the caster left lit. Nothing with
+## Reduced effects, and other fighters' Supers never dim.
+func _start_beat(caster: int, r: int) -> void:
+	var strength := ImpactWeight.dim_strength(r, ViewSettings.reduced_effects_on())
+	var ticks := ImpactWeight.dim_ticks(r)
+	if strength <= 0.0 or ticks <= 0:
+		return
+	_beat_strength = strength
+	_beat_total = ticks
+	_beat_ticks = ticks
+	_beat_fighter = caster
+
+
+## A blow of the followed fighter punches the camera in (rung 4 and 5), springing back over PUNCH_TICKS.
+func _punch(r: int) -> void:
+	var percent := ImpactWeight.punch_percent(r, ViewSettings.reduced_effects_on())
+	if percent > 0.0 and percent >= _punch_percent * float(_punch_ticks) / ImpactWeight.PUNCH_TICKS:
+		_punch_percent = percent
+		_punch_ticks = ImpactWeight.PUNCH_TICKS
+
+
+## How much the camera punch scales the world now (1.0: none). It only rides a view whose HUD is apart
+## (lit or zoomed), so the HUD never scales with it.
+func _punch_factor() -> float:
+	if _punch_ticks <= 0 or not _hud_apart() or _hud_twin == null:
+		return 1.0
+	var t := 1.0 - float(_punch_ticks) / ImpactWeight.PUNCH_TICKS
+	return 1.0 + _punch_percent / 100.0 * (1.0 - t) * (1.0 - t)
+
+
+## The rung of the swing a fighter is in right now (1 to 5), 0 when it swings nothing. For the effects.
+func swing_rung(fighter: int) -> int:
+	return int(_swing_rung.get(fighter, 0))
+
+
+## Whether a Super beat is on, whose it is (-1: none) and how far it is, 0 to 1.
+func super_beat_active() -> bool:
+	return _beat_ticks > 0
+
+
+func super_beat_fighter() -> int:
+	return _beat_fighter
+
+
+func super_beat_progress() -> float:
+	if _beat_ticks <= 0 or _beat_total <= 0:
+		return 0.0
+	return 1.0 - float(_beat_ticks) / _beat_total
+
+
+## How dark the Super beat makes the world now (0 to the beat's strength): in fast, held, out fast.
+func super_beat_dim() -> float:
+	if _beat_ticks <= 0:
+		return 0.0
+	var p := super_beat_progress()
+	return _beat_strength * clampf(minf(p * 5.0, (1.0 - p) * 3.0), 0.0, 1.0)
+
+
 ## Where the shake moves the picture this frame: shrinking with the ticks
 ## left, flipping every tick.
 func _shake_offset() -> Vector2:
@@ -1009,7 +1157,9 @@ func _play_sounds(events: Array[Dictionary]) -> void:
 		# A long wind-up (a boss's heavy blow): the music steps back until it lands.
 		if cue.sound in DIP_WINDUPS:
 			SoundPlayer.dip(SoundDirector.WINDUP_LENGTHS[cue.sound] / 60.0)
-		SoundPlayer.sfx(cue.sound, cue.volume * _hearing(cue.pos), cue.pitch)
+		if cue.has("dip"):
+			SoundPlayer.dip(cue.dip)
+		SoundPlayer.sfx(cue.sound, cue.volume * _hearing(cue.pos), cue.pitch, cue.get("delay_ms", 0), cue.get("from_ms", 0))
 
 
 ## Whether a fight is on this step, for the music (SoundPlayer.fighting): a blow landed, was blocked or
@@ -1078,6 +1228,8 @@ func _draw() -> void:
 		_draw_embers(view_size())
 	_draw_ground_zones()
 	_draw_boss_rework_floor()
+	_fx.draw_scars()
+	_arcs_drawn = 0
 	# Fighters and props, back to front: [y, fighter index or -1 - prop index].
 	var order := []
 	for i in sim.fighters.size():
@@ -1089,7 +1241,12 @@ func _draw() -> void:
 	for k in standing.size():
 		order.append([standing[k].y, -1 - k])
 	order.sort_custom(func(a, b): return a[0] < b[0] or (a[0] == b[0] and a[1] > b[1]))
+	# The Super beat dims everything but the caster, who is drawn after the dim.
+	var dim := super_beat_dim()
+	var caster := _beat_fighter if dim > 0.0 and _beat_fighter < sim.fighters.size() else -1
 	for entry in order:
+		if entry[1] >= 0 and entry[1] == caster:
+			continue
 		if entry[1] >= 0:
 			if scroll_vertical and _far_off_screen(sim.fighters[entry[1]]):
 				continue
@@ -1098,6 +1255,16 @@ func _draw() -> void:
 				_draw_halo(sim.fighters[entry[1]])
 		else:
 			standing[-1 - entry[1]].draw.call(self)
+	if dim > 0.0:
+		draw_rect(Rect2(Vector2(-BEAT_DIM_MARGIN, -BEAT_DIM_MARGIN), view_size() + Vector2(BEAT_DIM_MARGIN, BEAT_DIM_MARGIN) * 2.0),
+			Color(BEAT_DIM_COLOR, dim))
+		if caster >= 0:
+			# The caster stands lit in its Super's element over the dimmed world.
+			var cf := sim.fighters[caster]
+			var beat_colors: Array = _effect_colors(cf.action.id) if cf.action else STYLE.type_colors(&"blunt")
+			_beat_caster = caster
+			_fx.with_beat_rim(_painter_of(cf), beat_colors, func(): _draw_fighter(caster, cf))
+			_beat_caster = -1
 	_draw_pickups()
 	_draw_projectiles()
 	_draw_bursts()
@@ -1106,6 +1273,7 @@ func _draw() -> void:
 	_draw_sky_strikes()
 	_draw_race_motes()
 	_draw_impacts()
+	_fx.draw_releases()
 	_draw_perfect_parries()
 	_draw_sparks()
 	_draw_shards()
@@ -1501,7 +1669,7 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		tint = Color.WHITE.darkened(0.15)
 	elif f.status == FighterState.Status.KO:
 		tint = STYLE.ko
-	elif f.is_invulnerable():
+	elif f.is_invulnerable() and i != _beat_caster:
 		tint = STYLE.tint_invulnerable
 	elif f.status == FighterState.Status.HITSTUN:
 		tint = STYLE.tint_hitstun if f.hitstop_ticks > 0 else STYLE.tint_hitstun_after
@@ -1514,7 +1682,9 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	var walk: Dictionary = _walking.get(i, {})
 	# Swing smears take the colors of the move's element.
 	if f.status == FighterState.Status.ACTION:
-		_painter_of(f).trail_color = Color(_effect_colors(f.action.id)[1], STYLE.trail_alpha)
+		# A swing ImpactFx draws an inked arc for keeps only a whisper of the painter's own smear.
+		var smear := STYLE.trail_alpha * (SMEAR_UNDER_ARC if _fx.swung(f, _painter_of(f)) else 1.0)
+		_painter_of(f).trail_color = Color(_effect_colors(f.action.id)[1], smear)
 	if f.status_effect and f.status != FighterState.Status.KO:
 		tint = tint.lerp(_status_colors(f.status_effect)[0], 0.35)
 	# A transformation shows on the body: it takes on the form's colors, pulsing.
@@ -1540,7 +1710,17 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	if slab and not slab_front:
 		_draw_gate_slab(f)
 	if not _drawn_by_scene(f):
-		_painter_of(f).draw(self, f, feet - Vector2(0, _hover_of(f) + _fly_of(f)), Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+		var drawn_feet := feet - Vector2(0, _hover_of(f) + _fly_of(f))
+		_painter_of(f).draw(self, f, drawn_feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
+		# The swing arc behind the weapon's tip (ImpactFx), at most MAX_TRAILS a frame.
+		if f.status != FighterState.Status.KO and _arcs_drawn < ImpactFx.MAX_TRAILS:
+			_fx.note_swing(i, f, _painter_of(f), drawn_feet, sim.tick, swing_rung(i),
+				_effect_colors(f.action.id) if f.action else STYLE.type_colors(&"blunt"))
+			if _fx.trails.has(i):
+				_arcs_drawn += 1
+				_fx.draw_swing(i, drawn_feet, sim.tick)
+	# A Super being gathered: facets pulled in to the chest.
+	_fx.draw_gather(i, f, feet, feet - Vector2(0, _head_top(f) * 0.5))
 	if slab and slab_front:
 		_draw_gate_slab(f)
 	if f.status != FighterState.Status.KO:
@@ -3272,51 +3452,25 @@ func _draw_form(f: FighterState, feet: Vector2) -> void:
 func _draw_impacts() -> void:
 	for im in _impacts:
 		var ground := to_screen(im.pos)
-		var center := ground - Vector2(0, _painter.head_top() * 0.5)
-		var t := float(im.age) / IMPACT_LIFE
-		var alpha := 1.0 - t
-		var size := (1.35 if im.big else 1.0) * float(im.get("scale", 1.0))
-		var colors: Array = STYLE.type_colors(im.type)
-		var dir := Vector2(Facing.VECTORS[im.facing]) / Facing.SCALE
-		var along := Vector2(dir.x, dir.y * Y_SCALE).normalized()
-		# A shockwave over the floor and chips thrown out along the blow, then the element's own shape.
-		var ease_out := 1.0 - (1.0 - t) * (1.0 - t)
-		draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-		_arc(Vector2.ZERO, IMPACT_RING_REACH * size * ease_out, 0.0, TAU, 28, Color(colors[1], 0.55 * alpha), 3.0 * alpha + 1.0)
-		draw_set_transform(Vector2.ZERO)
-		for k in IMPACT_CHIPS:
-			var spread := along.angle() + (_hash(k, 11) - 0.5) * 2.2
-			var speed := 30.0 + 40.0 * _hash(k, 13)
-			var at := center + Vector2.from_angle(spread) * speed * ease_out + Vector2(0, 60.0 * t * t)
-			_facet(at, (2.5 + 2.0 * _hash(k, 17)) * (1.0 - 0.5 * t) * size, Color(colors[k % 2], alpha))
-		match im.type:
-			&"blunt":
-				draw_set_transform(ground, 0.0, Vector2(1.0, Y_SCALE))
-				_arc(Vector2.ZERO, (14.0 + 40.0 * t) * size, 0.0, TAU, 32, Color(colors[0], 0.6 * alpha), 4.0)
-				draw_set_transform(Vector2.ZERO)
-				_draw_star(center, (10.0 + 14.0 * t) * size, 6, colors, alpha, im.age)
-			&"slash":
-				var a := along.angle()
-				var radius := (20.0 + 8.0 * t) * size
-				_arc(center - along * 6.0, radius, a - 1.2, a + 1.2, 16, Color(STYLE.ink, 0.7 * alpha), 7.0)
-				_arc(center - along * 6.0, radius, a - 1.2, a + 1.2, 16, Color(colors[1], alpha), 3.5)
-				_arc(center - along * 6.0, radius + 4.0, a - 0.9, a + 0.9, 12, Color(colors[0], 0.5 * alpha), 2.0)
-			&"thorns":
-				var green: Array = STYLE.type_colors(&"nature")
-				for k in 8:
-					var ang := TAU * k / 8.0 + _hash(k, 5) * 0.3
-					var base := _ground(ground, Vector2(cos(ang), sin(ang)) * (8.0 + 16.0 * t))
-					_draw_spike(base, 3.0, (14.0 + 10.0 * _hash(k, 2)) * (1.0 - 0.4 * t), (_hash(k, 3) - 0.5) * 10.0,
-						Color(STYLE.stone_dark.lerp(green[0], 0.6), alpha), Color(green[1], alpha))
-			&"pierce":
-				for k in 3:
-					var side := along.orthogonal() * (k - 1) * 6.0
-					var start := center + side + along * (4.0 + 18.0 * t)
-					draw_line(start, start + along * 16.0 * size, Color(STYLE.ink, 0.6 * alpha), 4.0)
-					draw_line(start, start + along * 16.0 * size, Color(colors[1], alpha), 2.0)
-			_:
-				_facet(center, (8.0 + 20.0 * t) * size, Color(colors[0], 0.3 * alpha))
-				_draw_star(center, (8.0 + 16.0 * t) * size, 8, colors, alpha, im.age)
+		_fx.draw_impact(im, ground, ground - Vector2(0, _painter.head_top() * 0.5))
+
+
+## How many ticks an impact lasts (its rung's), and how far through it is, 0 to 1, and how big it
+## is against a plain one (its rung's burst scale). EffectGlow and SceneLight read them too.
+static func impact_life(im: Dictionary) -> int:
+	return int(im.get("life", ImpactWeight.life_ticks(impact_rung(im))))
+
+
+static func impact_rung(im: Dictionary) -> int:
+	return int(im.get("rung", ImpactWeight.RUNG_ENDER if im.get("big", false) else ImpactWeight.RUNG_COMBO))
+
+
+static func impact_t(im: Dictionary) -> float:
+	return clampf(float(im.age) / float(maxi(impact_life(im), 1)), 0.0, 1.0)
+
+
+static func impact_size(im: Dictionary) -> float:
+	return ImpactWeight.burst_scale(impact_rung(im)) * float(im.get("scale", 1.0))
 
 
 ## The Perfect parry's own animation: a white flash, two shockwave rings on the
@@ -4688,7 +4842,7 @@ func _update_hud_fade() -> void:
 	_hud_fade = move_toward(_hud_fade, HUD_FADE_ALPHA if plain_hud and _hud_covered() else 1.0, HUD_FADE_SPEED)
 	_hud_twin.modulate.a = _hud_fade
 	# The twin is a child: it undoes the world's zoom, so the HUD stays its own size.
-	_hud_twin.scale = Vector2.ONE / zoom
+	_hud_twin.scale = Vector2.ONE / (zoom * _punch_factor())
 	_hud_twin.queue_redraw()
 
 

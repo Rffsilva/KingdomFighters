@@ -57,3 +57,5 @@ Follow workflow steps 6–10:
 - Add it to the mapped Skills table in `docs/design/soft-classes/archetypes.md` (type, archetype, requirement).
 - Open the PR and merge it once checks pass (project instructions).
 - Offer to give it to the Brigand or another enemy. The AI only uses Specials it has logic for, so check `scripts/sim/enemy_ai.gd` and say what it would need.
+
+- A Special is rung 3 of the impact ladder: check its landing with [impact-pass](../impact-pass/SKILL.md).

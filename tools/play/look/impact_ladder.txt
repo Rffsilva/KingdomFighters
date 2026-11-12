@@ -1,0 +1,64 @@
+# Look book clip: the impact ladder (impact pass 2026-11-11). The Barbarian hammer and the Wizard
+# staff each throw, at a standing dummy with infinite Mana, Stamina and Super gauge: a full three hit
+# Combo (rung 1, 1, 2), the Unique (rung 2), both Specials (rung 3) and the Super (rung 4 or 5),
+# with gaps between them, then the hammer with a 1-bar Super (Earthsplitter, rung 4). Cropped around the fighters by tools/look_video.py.
+static res://scripts/game/view_settings.gd hints false
+wait 5
+view show_hitboxes false
+set super_mode 2
+set dummy_level 30
+preset res://data/presets/barbarian_war_hammer.tres
+set infinite_mana true
+set infinite_stamina true
+call reset
+wait 20
+hold D 18
+wait 30
+tap J
+wait 22
+tap J
+wait 26
+tap J
+wait 100
+tap K
+wait 90
+tap Q
+wait 110
+tap E
+wait 110
+tap I
+wait 200
+preset res://data/presets/wizard_staff.tres
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+set dummy_level 30
+call reset
+wait 20
+hold D 18
+wait 30
+tap J
+wait 22
+tap J
+wait 26
+tap J
+wait 100
+tap K
+wait 90
+tap Q
+wait 110
+tap E
+wait 110
+tap I
+wait 200
+# A 1-bar Super (rung 4) next to the presets' 2-bar ones (rung 5): the hammer with Earthsplitter.
+preset res://data/presets/barbarian_war_hammer.tres super=earthsplitter
+set infinite_mana true
+set infinite_stamina true
+set super_mode 2
+call reset
+wait 20
+hold D 18
+wait 30
+tap I
+wait 200

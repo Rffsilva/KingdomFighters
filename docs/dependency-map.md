@@ -351,6 +351,7 @@ These **mirror** the rest of the game; they are the most common thing forgotten.
 **Files:** `audio/sfx.bank` (32 kHz, about 8 MB), `audio/music/*.ogg` (13 area tracks and 50 boss and god themes, about 37 MB), `audio/ambience/*.ogg` (nine 24 s beds on the Ambience bus), `audio/space/*.ogg` (the room tails), `audio/theme/*.ogg` (stings, camp tunes, the lullaby) with `data/audio/score.json` (`SoundScore`) and `data/audio/spaces.json` (the space of each place, `SoundSpace`), `tools/audio/` (recipes), `tools/gen_audio.py`, `scripts/game/sound_*.gd`, `data/audio/sound_map.tres`.
 
 - Sound is chosen **by category from action data** (element, projectile/area shape, weight) by `SoundMap`; the view plays it (`SoundDirector`, `ArenaView.on_step`), **never the sim** (the sim only emits events).
+- **The impact ladder** (2026-11-11): `SoundDirector` layers a hit by `ImpactWeight.rung_of_event` (its mix tables `HIT_MIX`, `BLAST_MIX`, ...); an action's rung (poise, `is_special`, `super_cost`, the chain's heavy slot) therefore moves its sound, and a Super's `startup` moves where its inhale starts (`start_timing`) `[T test_impact_sound, test_sound]`.
 - A move flagged `ActionData.telegraphed` with 14+ ticks of startup plays a wind-up cue (`windup_*`, `SoundDirector.windup_sound`, 2026-11-07): changing a boss move's startup or telegraph flag changes its cue.
 - A new element / shape / race → recipes in `tools/audio/sfx_lib.py` / `sfx32.py` first, `voiced_races` in the sound map for races `[T test_sound]`.
 - A new music track / theme → `music_lib.py`, `python3 tools/gen_audio.py --music <track>`, an area track also needs its fight stem (`STEM_AREAS`, `--music <track>_fight`; rerender it when the track changes), tracks are -14.7 LUFS; the dungeon theme or screen that plays it; Settings sliders (Music default 0%, muted) and **Sound test**; `docs/content/sound-list.md` `[gen]`; commit `audio/` (the bank is rewritten as a whole).
@@ -388,6 +389,7 @@ A generator **owns** its outputs; fix the source and rerun, never hand-edit the 
 | `skill_quest_rates.gd` | `docs/content/skill-quest-rates.md` (measured counter rates: Survivor runs, and with `mode=dungeon` its Dungeon floors section, solo floors played by a walker bot) | `gen_skill_quests.gd` `RATES`, Survivor runs, dungeon generation and monsters, `AutoCombat`, the kits |
 | `gen_weapon_moves.py` | `data/weapon_moves/` | `FAMILIES`, each family's heavy and Unique |
 | `gen_weapon_move_motions.py` | the `move_<id>` motions in `art/human/rig.tres` | `gen_weapon_moves.py` `FAMILIES`, the borrowed heavy and Unique motions, `OWN_MOTIONS` |
+| `hitstop_ladder.json` (read by `hitstop_ladder.py` / `.gd`, applied by `apply_hitstop_ladder.py`) | `hitstop` on weapon Combo, ender and Unique moves, Specials, Supers (incl. forms, trophies); read by `gen_skill_pools.py`, `gen_transformations.gd`, `gen_trophy_skills.gd` | the rung table (6 / 10 / 12 / 16 / 20), a new Skill stage or weapon move: rerun `apply_hitstop_ladder.py --check` (design: combat.md Hitstop) |
 | `gen_lowpoly_art.py`, `gen_item_icons.py`, `gen_terrain_art.py`, `gen_familiar_art.py` | `art/…` | models in `tools/lowpoly/` |
 | `gen_audio.py` | `audio/` and `sound-list.md` | `tools/audio/` |
 | `sound_audit.py` | numbers and listening files (nothing committed) | `audio/`, `tools/audio/` |
@@ -418,6 +420,15 @@ If a tool's input format or output path changes, update: its callers (the table)
 - **Design doc ↔ system** index is the table in `CLAUDE.md`.
 
 ---
+
+## 21. Impact ladder (2026-11-11)
+Rungs: 1 Combo hit, 2 ender and Unique, 3 Special, 4 Super, 5 big Super. Skill [impact-pass](../.claude/skills/impact-pass/SKILL.md).
+- **A rung's size changes** (`ImpactWeight` tables): check `ImpactFx`, `ArenaView` (shake, punch, dim), the `SpriteRig` `rung_*` / `victim_*` tables (a rung stays bigger than the one under it), `SoundDirector` `*_MIX`; run `test_impact_weight`, `test_impact_motion`, `test_scene_light`, `test_combat_feedback`, the `impact_ladder` look-video clip.
+- **A rung's rule changes** (how `ImpactWeight.rung` reads an action): the freeze generators (`tools/hitstop_ladder.py`), the sound hooks (`ImpactWeight.rung_of_event`), `test_impact_weight`.
+- **The hit freeze changes** (`tools/hitstop_ladder.json`): rerun `apply_hitstop_ladder.py`, the weapon, Skill and Super generators, `test_combat_sim`, `test_rollback`, the preset tests, `balance_sim` (before and after), `docs/content/balance.md`, [combat.md](design/combat.md#hitstop-hit-freeze); sim data, so Online agrees.
+- **A new element**: its burst and trail look (`ImpactFx`, `effects.tres`), `blast_<element>` and `aftermath_*` in `tools/audio/`, `SoundMap`, `sound_audit.py ladder` (LADDER skips a kind without its blast), the bank size cap.
+- **A new kind of move** (new weapon family, a Skill shape, a boss move): it needs data that puts it on a rung; a multi-hit melee Skill keeps its per-hit freeze; a trail needs the weapon's tip anchor (create-animation); a Super needs its start sound to end before the first active frame.
+- **Sound levels** (`HIT_DB`, `CRACK_SHARE`, `*_MIX`): `sound_audit.py check` (DULL, LADDER), `test_impact_sound`, the listening file `tools/audio/impact_ladder.py`.
 
 ## Cross-cutting: change-type checklists
 

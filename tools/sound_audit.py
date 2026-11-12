@@ -9,7 +9,8 @@ effects and minor, low-registered music; these numbers find what isn't.
   python3 tools/sound_audit.py families            every family of sounds, averaged
   python3 tools/sound_audit.py recipes             how much of each recipe is chip voices
   python3 tools/sound_audit.py diff before.json after.json
-  python3 tools/sound_audit.py check               exits 1 when an impact sound is flagged
+  python3 tools/sound_audit.py check               exits 1 when an impact sound is flagged or the ladder is out of order
+  python3 tools/sound_audit.py ladder              each kind of hit's five rungs, blow and body; exits 1 on LADDER
   python3 tools/sound_audit.py speaker [--all]     what a small speaker (nothing under 180 Hz) loses of each sound and track
   python3 tools/sound_audit.py lands                which instrument leads each land's tracks; exits 1 when a land's
                                                     area track lacks its signature or another land plays it
@@ -49,6 +50,10 @@ Flags (thresholds at the top; guides, not targets to game):
           degrees (major 3rd, 6th, 7th) than dark ones (minor 2nd, 3rd, 6th, tritone)
   SHRILL  a track whose lead sits above LEAD_MIDI_MAX
   BRIGHTLEAD a track led by a bright, playful voice (BRIGHT_VOICES)
+  DULL    a hit, block, parry, blast, KO or kill with less than DULL_MIN of the energy of its first
+          DULL_MS over DULL_HZ: all thud, no crack (the impact pass, 2026-11-11; `early` in --json)
+  LADDER  (`ladder`, and `check`) a kind of hit whose rungs (LADDER_RUNGS: hit l, m, h, its blast,
+          hit_super) are not each louder in the blow and heavier in the body band than the one under it
 
 Mix flags (`mix`; Ricardo's rules of 2026-11-11, in the sound bible's rules for every music track):
   COWBELL a track that plays a banned voice (BANNED_VOICES: the anvil, the bell), or a struck or
@@ -108,10 +113,28 @@ UNDER_VOICES = ("riser", "war_bass", "spiccato", "pizz", "<lambda>")
 ## big Skills. Menu, reward and pickup sounds are judged by pitch only.
 IMPACT_PREFIXES = ("hit_", "ko", "death_", "pain_", "block_", "parry_", "deflect", "armor_clang",
                    "barrier_break", "stagger", "area_", "strike_", "ground_", "super_start",
-                   "ultimate_start", "bones_", "chest_open", "gem_destroyed")
+                   "ultimate_start", "bones_", "chest_open", "gem_destroyed", "blast_", "kill_", "siege_gate_",
+                   "siege_order_hold")
 ## Impacts that must hit at once (swings, areas and cries swell by design).
 SOFT_PREFIXES = ("hit_", "block_", "parry_", "deflect", "armor_clang", "barrier_break", "strike_", "ko",
-                 "bones_broken", "stagger")
+                 "bones_broken", "stagger", "blast_", "kill_", "siege_gate_hit")
+## The crack (the impact pass, 2026-11-11): a hit, block, parry, blast, KO or kill must carry at least
+## DULL_MIN of its first DULL_MS (from its onset) over DULL_HZ, or it is all thud and no bite (DULL).
+## Picked from the rebuilt hits: the lightest (hit_*_l, a 0.5 crack) measure about 0.2, the steel ones 0.4
+## and more; the hits before the pass measured 0.01 to 0.08.
+DULL_PREFIXES = ("hit_", "block_", "parry_", "blast_", "ko", "kill_")
+## Layers under a blow that carries the crack itself (the low boom under a Super; the chest thud the hit
+## you take adds under the hit itself), and the Perfect parry's tuned ring (a tone over the clang).
+DULL_EXEMPT = ("blast_boom", "hit_taken", "parry_tone", "parry_tone_hi")
+DULL_HZ = 2500.0
+DULL_MS = 20.0
+DULL_MIN = 0.15
+## The ladder (the impact pass, 2026-11-11): each kind of hit's rungs, each louder in its blow (the first
+## LADDER_BLOW_MS) and heavier (energy in the body band) than the one under it: rung 1's l and m, rung 2's
+## h, rung 3's blast, rung 4's hit_super.
+LADDER_RUNGS = ("hit_{kind}_l", "hit_{kind}_m", "hit_{kind}_h", "blast_{kind}", "hit_super")
+LADDER_LABELS = ("l", "m", "h", "blast", "super")
+LADDER_BLOW_MS = 250.0
 ## Sounds allowed to rise (rewards and menus may lift; dread is still wanted).
 RISE_OK_PREFIXES = ("ui_", "jingle_", "gold_", "potion_", "gem_upgrade", "heal", "buff_", "chest_open")
 
@@ -194,13 +217,76 @@ def sfx_row(name, x, rate):
     row = dict(name=name, seconds=round(n / rate, 3), rms_db=round(20 * np.log10(rms), 1),
                centroid=round(centroid), low=round(low, 3), sub=round(sub, 3),
                body=round(body, 3), high=round(high, 3), pitch=round(median_pitch),
-               contour=round(contour, 1), attack_ms=round(attack_ms, 1), crest_db=round(20 * np.log10(peak / rms), 1))
+               contour=round(contour, 1), attack_ms=round(attack_ms, 1), crest_db=round(20 * np.log10(peak / rms), 1),
+               early=round(early_high(x, rate), 3))
     row["flags"] = sfx_flags(row)
     return row
 
 
+def early_high(x, rate):
+    """The share of a sound's energy over DULL_HZ in its first DULL_MS from its onset (the first sample
+    at a tenth of its peak, less a millisecond): the crack on the front of a blow. The window's end is
+    tapered (not its start, where the crack is) so the cut does not spill energy into the highs."""
+    x = np.asarray(x, float)
+    if not len(x) or np.abs(x).max() <= 0:
+        return 0.0
+    on = int(np.argmax(np.abs(x) > 0.1 * np.abs(x).max()))
+    seg = x[max(0, on - int(0.001 * rate)):on + int(DULL_MS / 1000.0 * rate)].copy()
+    k = max(1, len(seg) * 3 // 10)
+    seg[-k:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, k))
+    size = 1 << int(np.ceil(np.log2(max(len(seg), 64) * 4)))
+    spec = np.abs(np.fft.rfft(seg, size)) ** 2
+    freqs = np.fft.rfftfreq(size, 1.0 / rate)
+    return float(spec[freqs >= DULL_HZ].sum() / (spec.sum() or 1.0))
+
+
+def blow_db(x, rate):
+    """How loud the blow is: the RMS (dB) of its first LADDER_BLOW_MS from its onset."""
+    x = np.asarray(x, float)
+    on = int(np.argmax(np.abs(x) > 0.1 * np.abs(x).max()))
+    seg = x[on:on + int(LADDER_BLOW_MS / 1000.0 * rate)]
+    return float(20 * np.log10(max(float(np.sqrt(np.mean(seg ** 2))), 1e-9)))
+
+
+def body_energy_db(x, rate):
+    """How much weight a sound carries: its whole energy in the body band (120 to 600 Hz), in dB
+    (longer and heavier both count)."""
+    x = np.asarray(x, float)
+    spec = np.abs(np.fft.rfft(x)) ** 2
+    freqs = np.fft.rfftfreq(len(x), 1.0 / rate)
+    e = spec[(freqs >= 120) & (freqs < 600)].sum() * 2.0 / len(x) / rate
+    return float(10 * np.log10(max(e, 1e-12)))
+
+
+def ladder_rows(sounds, rate):
+    """Each kind of hit's rungs in order (LADDER_RUNGS: its tiers l, m, h, its blast, the Super's
+    layer) with how loud the blow is and how much weight it carries. LADDER when a rung is not
+    over the one under it in both."""
+    rows = []
+    kinds = sorted({n.split("_")[1] for n in sounds if n.startswith("blast_") and n != "blast_boom"})
+    for kind in kinds:
+        names = [r.format(kind=kind) for r in LADDER_RUNGS]
+        if not all(n in sounds for n in names):
+            continue
+        steps = [(n, round(blow_db(sounds[n], rate), 1), round(body_energy_db(sounds[n], rate), 1)) for n in names]
+        bad = [b[0] for a, b in zip(steps, steps[1:]) if not (b[1] > a[1] and b[2] > a[2])]
+        rows.append(dict(kind=kind, steps=steps, flag=bool(bad), bad=bad))
+    return rows
+
+
+def print_ladder(rows):
+    print("%-10s %s" % ("kind", "   ".join("%-24s" % label for label in LADDER_LABELS)))
+    for r in rows:
+        print("%-10s %s  %s" % (r["kind"], "   ".join("%-24s" % ("blow %5.1f body %5.1f" % (b, e)) for _, b, e in r["steps"]),
+                                "LADDER " + ",".join(r["bad"]) if r["flag"] else ""))
+
+
 def is_impact(name):
     return name.startswith(IMPACT_PREFIXES) or (name.startswith("swing_") and name.endswith("_h"))
+
+
+def is_dull_checked(name):
+    return name.startswith(DULL_PREFIXES) and not name.startswith(DULL_EXEMPT)
 
 
 def sfx_flags(r):
@@ -212,6 +298,8 @@ def sfx_flags(r):
             flags.append("NOBODY")
         if r["attack_ms"] > IMPACT_ATTACK_MAX_MS and r["name"].startswith(SOFT_PREFIXES):
             flags.append("SOFT")
+    if is_dull_checked(r["name"]) and r.get("early", 1.0) < DULL_MIN:
+        flags.append("DULL")
     if r["pitch"] > SQUEAK_HZ:
         flags.append("SQUEAK")
     if r["contour"] > RISE_SEMITONES and not r["name"].startswith(RISE_OK_PREFIXES):
@@ -691,7 +779,8 @@ def space_audition(out_path, names):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition", "speaker", "lands", "space", "mix"])
+    ap.add_argument("what", choices=["sfx", "music", "families", "recipes", "diff", "check", "audition", "speaker", "lands", "space", "mix",
+                                     "ladder"])
     ap.add_argument("files", nargs="*")
     ap.add_argument("--json")
     ap.add_argument("--all", action="store_true", help="list unflagged sounds too")
@@ -722,6 +811,11 @@ def main():
     if args.what == "diff":
         diff(*args.files)
         return
+    if args.what == "ladder":
+        sounds, rate = read_bank()
+        rows = ladder_rows(sounds, rate)
+        print_ladder(rows)
+        sys.exit(1 if any(r["flag"] for r in rows) else 0)
     if args.what == "speaker":
         rows = speaker_rows()
         print_speaker(rows, args.all)
@@ -743,7 +837,11 @@ def main():
             bad = [r for r in rows if is_impact(r["name"]) and r["flags"]]
             for r in bad:
                 print("%s: %s" % (r["name"], " ".join(r["flags"])))
-            sys.exit(1 if bad else 0)
+            sounds, rate = read_bank()
+            ladder = [r for r in ladder_rows(sounds, rate) if r["flag"]]
+            for r in ladder:
+                print("%s: LADDER at %s" % (r["kind"], ", ".join(r["bad"])))
+            sys.exit(1 if bad or ladder else 0)
         else:
             print_sfx(rows, args.all)
     if args.json:

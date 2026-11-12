@@ -80,6 +80,9 @@ var trail_color := Color(0, 0, 0, 0)
 var _textures := {}
 ## Per fighter (instance id): {tick, poses, lean}, eased from tick to tick.
 var _anim_state := {}
+## The rung (ImpactWeight) of the biggest blow each fighter took since it was last drawn, by instance id:
+## the view tells it (note_hit) and the next drawn tick spends it on the knock.
+var _pending_hits := {}
 ## Kicking leg colors per legs art folder (see _leg_colors).
 var _leg_color_cache := {}
 ## The hand holding the butt of a two-handed weapon in the fighter being
@@ -124,6 +127,72 @@ func _init(sprite_rig: SpriteRig) -> void:
 ## round or a reset), or one entry per fighter ever drawn piles up.
 func forget_fighters() -> void:
 	_anim_state.clear()
+	_pending_hits.clear()
+
+
+## The view saw `f` hit by a blow of rung `rung_` (ImpactWeight, 1 to 5): its next knock is sized by it
+## (rig.victim_*). Render only; several blows before one draw keep the biggest.
+func note_hit(f: FighterState, rung_: int) -> void:
+	var key := f.get_instance_id()
+	_pending_hits[key] = maxi(int(_pending_hits.get(key, 0)), rung_)
+
+
+## The rung of the attack `f` is in (ImpactWeight, 1 to 5) for the body's commitment (rig.rung_*), 0 when
+## it is in none or is a boss (bosses keep their own tuned motion).
+func _rung_now(f: FighterState) -> int:
+	if f.status != FighterState.Status.ACTION or f.action == null or f.action.kind != ActionData.Kind.ATTACK:
+		return 0
+	if BossRules.is_boss(f):
+		return 0
+	return ImpactWeight.rung(f.action)
+
+
+## A rung's entry of a rig table (rig.rung_*, gather_*, victim_*); `none` for rung 0.
+static func _by_rung(table: Array, rung_: int, none := 1.0) -> float:
+	if rung_ <= 0 or table.is_empty():
+		return none
+	return float(table[clampi(rung_, 1, table.size()) - 1])
+
+
+## Whether `f`'s move is a cast that plants the caster (rig.cast_*): rung cast_from_rung or more, no
+## weapon reach, not a Melee Skill.
+func _is_cast(f: FighterState, rung_: int) -> bool:
+	if rung_ < rig.cast_from_rung or f.action == null:
+		return false
+	return f.action.reach == 0 and f.action.required_class != ActionData.WeaponClass.MELEE
+
+
+## The share of the step a long AF still holds at AF tick `since` (rig.long_active_ticks,
+## active_step_hold, active_step_rest): 1 for an ordinary AF.
+func _active_step_share(a: ActionData, since: int) -> float:
+	if a.active < rig.long_active_ticks:
+		return 1.0
+	var from := rig.attack_step_ticks + rig.active_step_hold
+	var u := clampf(float(since + 1 - from) / float(maxi(a.active - from, 1)), 0.0, 1.0)
+	u = u * u * (3.0 - 2.0 * u)
+	return lerpf(1.0, rig.active_step_rest, u)
+
+
+## How far into the return to guard an attack's RF is (0 to 1): it holds the end pose for the rung's
+## share of RF first (rig.rung_hold).
+func _return_of(f: FighterState, rung_: int) -> float:
+	var a := f.action
+	var t := float(f.action_tick - a.startup - a.active) / float(maxi(a.recovery, 1))
+	var hold := _by_rung(rig.rung_hold, rung_, 0.0)
+	return clampf((t - hold) / maxf(1.0 - hold, 0.01), 0.0, 1.0)
+
+
+## How gathered a Super's fighter is (0 to 1) through its SF: it crouches and draws in up to the rung's
+## gather_part of SF, then rises toward the release. 0 outside a Super's SF.
+func _gather_of(f: FighterState, rung_: int) -> float:
+	if _by_rung(rig.gather_crouch, rung_, 0.0) <= 0.0 or f.phase() != FighterState.Phase.STARTUP:
+		return 0.0
+	var t := float(f.action_tick + 1) / float(maxi(f.action.startup, 1))
+	var part := _by_rung(rig.gather_part, rung_, 0.5)
+	if t < part:
+		var c := t / part
+		return c * c * (3.0 - 2.0 * c)
+	return clampf(1.0 - (t - part) / maxf(1.0 - part, 0.01), 0.0, 1.0)
 
 
 ## Draws `f` with its feet at `feet`. `y_scale` is the view's vertical squash,
@@ -418,7 +487,8 @@ func _posed(f: FighterState, feet: Vector2, y_scale: float, walk_ticks: int, tic
 	return {"facing": facing, "feet": feet, "squash": squash, "body_shift": body_shift,
 		"head_shift": head_shift, "arms": arms, "order": order, "tilt": tilt, "hip": hip,
 		"body_facing": posmod(facing + roundi(anim.twist / step_45), 8),
-		"head_facing": posmod(facing + roundi(anim.twist * rig.head_twist_follow / step_45), 8),
+		# The head keeps to the plain twist of the move: a big blow's deeper coil turns the body, not the eyes.
+		"head_facing": posmod(facing + roundi(anim.twist * rig.head_twist_follow / _by_rung(rig.rung_twist, _rung_now(f)) / step_45), 8),
 		"lunge": anim.lunge, "fall": anim.fall, "hair_shift": anim.hair}
 
 
@@ -539,6 +609,7 @@ func _chain_stretch(f: FighterState, spec: Dictionary) -> float:
 func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2, tick: int) -> void:
 	var st: Dictionary = _anim_state[f.get_instance_id()]
 	var trail: Array = st.get("trail", [])
+	st.trail_feet = feet
 	if st.get("trail_tick", -1) != tick:
 		st.trail_tick = tick
 		# Sampled from the wind-up on, so the first AF frame sweeps the whole swing.
@@ -568,6 +639,17 @@ func _draw_trail(canvas: CanvasItem, f: FighterState, arms: Array, feet: Vector2
 		canvas.draw_primitive(PackedVector2Array([feet + a[0], feet + b[1], feet + b[0]]), colors, PackedVector2Array())
 
 
+## Read only, for the view's swing arcs (impact pass 2026-11-11): the swing smear's samples, oldest
+## first, as [grip, tip] in canvas pixels where the fighter was last drawn; empty when none.
+func swing_samples(f: FighterState) -> Array:
+	var st: Dictionary = _anim_state.get(f.get_instance_id(), {})
+	var feet: Vector2 = st.get("trail_feet", Vector2.ZERO)
+	var out := []
+	for sample in st.get("trail", []):
+		out.append([feet + sample[0], feet + sample[1]])
+	return out
+
+
 ## Grip and tip of what the arm swings, relative to the feet.
 func _grip_and_tip(arm: Dictionary, weapon: WeaponData, feet: Vector2) -> Array:
 	var reach: Vector2 = arm.reach
@@ -594,6 +676,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	var along := Vector2(facing.x, facing.y * 0.5)
 	var p := f.phase() if f.status == FighterState.Status.ACTION else -1
 	var active := p == FighterState.Phase.ACTIVE
+	# How big the attack is (ImpactWeight): the body commits by it (rig.rung_*).
+	var rung_ := _rung_now(f)
 
 	var targets := {LEFT: _pose(f, LEFT), RIGHT: _pose(f, RIGHT)}
 	var race_arms := RACE_LOOKS.look_of(f.stats.race)
@@ -611,6 +695,11 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if not stance.is_empty() and f.status == FighterState.Status.FREE:
 		targets[LEFT] += _vec3(stance.get("left", []))
 		targets[RIGHT] += _vec3(stance.get("right", []))
+	# A Super gathers: the arms draw in through the first part of SF and rise to the wind-up for the release.
+	var gather := _gather_of(f, rung_)
+	if gather > 0.0:
+		for side in targets:
+			targets[side] = _blend(targets[side], rig.gather_pose, gather * rig.gather_arms)
 	# A rest hold applies while free (idle and walking): its weight eases in
 	# and out with the pose, and the aim sways with the stride.
 	var hold_now := _hold_for(f)
@@ -652,6 +741,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 				lean = rig.lean_startup * (race_look.windup_scale if race_look else 1.0)
 			elif active:
 				lean = float(_motion_of(f).get("lean", rig.lean_active)) * (race_look.lean_scale if race_look else 1.0)
+	if rung_ > 0 and (p == FighterState.Phase.STARTUP or active):
+		lean *= _by_rung(rig.rung_lean, rung_)
 	if boss and f.status == FighterState.Status.ACTION:
 		# A boss rears back far in SF and throws its whole weight into AF (on top of its race's numbers).
 		lean *= rig.boss_lean_mult
@@ -678,16 +769,30 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		advanced = true
 		# A new hit: how heavy it is (its hitstun) and a jolt the way it pushed.
 		var stunned := f.stun_ticks if f.status == FighterState.Status.HITSTUN else 0
+		# The rung of the blow (the view's word, note_hit; 0 when none came: the plain numbers).
+		var blow := int(_pending_hits.get(key, 0))
+		_pending_hits.erase(key)
 		if stunned > int(st.get("stun", 0)):
 			st.weight = clampf(float(stunned) / float(maxi(rig.hit_weight_ticks, 1)), rig.hit_weight_min, rig.hit_weight_max)
-			st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) + pushed * rig.hit_knock * float(st.weight)
+			st.hit_rung = blow
+			st.stun_from = stunned
+			st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) + pushed * rig.hit_knock * float(st.weight) * _by_rung(rig.victim_knock, blow)
 			# Hit from behind, the body pitches forward instead of back.
 			st.hit_side = -1.0 if pushed.dot(along) > 0.0 else 1.0
+		elif blow > 0:
+			# A blow that does not stagger (poise, hyperarmor, a boss) still jolts the upper body a little;
+			# a boss, never moved, only gives a little and never more than a rung 2 jolt.
+			st.hit_rung = 0
+			var give := rig.boss_knock * minf(_by_rung(rig.victim_knock, blow), 1.0) if boss \
+				else rig.unflinched_knock * _by_rung(rig.victim_knock, blow)
+			st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) + pushed * rig.hit_knock * give
 		st.stun = stunned
-		st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) * rig.hit_knock_damping - (st.get("knock", Vector2.ZERO) as Vector2) * rig.hit_knock_stiffness
-		st.knock = ((st.get("knock", Vector2.ZERO) as Vector2) + (st.knock_v as Vector2)).limit_length(rig.hit_knock_max)
+		var took := int(st.get("hit_rung", 0))
+		var damping := minf(rig.hit_knock_damping * _by_rung(rig.victim_settle, took), 0.9)
+		st.knock_v = (st.get("knock_v", Vector2.ZERO) as Vector2) * damping - (st.get("knock", Vector2.ZERO) as Vector2) * rig.hit_knock_stiffness
+		st.knock = ((st.get("knock", Vector2.ZERO) as Vector2) + (st.knock_v as Vector2)).limit_length(rig.hit_knock_max * _by_rung(rig.victim_knock_max, took))
 		if f.status == FighterState.Status.HITSTUN:
-			lean *= float(st.get("weight", 1.0)) * float(st.get("hit_side", 1.0))
+			lean *= float(st.get("weight", 1.0)) * float(st.get("hit_side", 1.0)) * _by_rung(rig.victim_lean, took)
 		# Hair trails the head: it lags behind the fighter's own motion on screen.
 		var here := Vector2(f.pos) / float(CombatSim.UNITS_PER_PX)
 		var moved_px: Vector2 = here - (st.get("at", here) as Vector2)
@@ -759,13 +864,17 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 
 	var squash := Vector2.ONE
 	if f.status == FighterState.Status.HITSTUN and f.hitstop_ticks > 0:
-		squash = Vector2(1.0 + rig.hit_squash, 1.0 - rig.hit_squash)
+		var crush := rig.hit_squash * _by_rung(rig.victim_squash, int(st.get("hit_rung", 0)))
+		squash = Vector2(1.0 + crush, 1.0 - crush)
 	elif f.status == FighterState.Status.KO:
 		squash = rig.ko_squash
 	elif p != -1 and f.action.kind == ActionData.Kind.DODGE:
 		squash = rig.dodge_squash
 	elif active and (f.action_tick - f.action.startup < rig.stretch_ticks or biting):
 		squash = Vector2(1.0 - rig.attack_stretch, 1.0 + rig.attack_stretch)
+	elif gather > 0.0:
+		# Gathering: the body sets low and wide.
+		squash = Vector2(1.0 + rig.gather_squash * gather, 1.0 - rig.gather_squash * gather)
 
 	# A Champion's and an Elite's body is broader than a Grunt's (rig.rank_width), so rank reads from the silhouette.
 	var unit := f.stats.unit
@@ -793,14 +902,39 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	if p != -1 and _steps_in(f.action):
 		var a := f.action
 		var since := f.action_tick - a.startup
+		var stride := rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (race_look.step_scale if race_look else 1.0) \
+			* _by_rung(rig.rung_step, rung_)
+		var plant := rig.cast_step if _is_cast(f, rung_) else 1.0
+		stride *= plant
+		# Driving on into the target through the hit freeze (the push stays until RF takes the step back).
+		var push := 0.0
+		if biting:
+			if int(st.get("bite_serial", -1)) != f.action_serial:
+				st.bite_serial = f.action_serial
+				st.bite_total = 0
+				st.bite_done = 0.0
+			st.bite_total = maxi(int(st.bite_total), f.hitstop_ticks + 1)
+			var u := 1.0 - float(f.hitstop_ticks) / float(maxi(int(st.bite_total), 1))
+			st.bite_done = maxf(float(st.bite_done), 1.0 - (1.0 - u) * (1.0 - u))
+		if int(st.get("bite_serial", -1)) == f.action_serial:
+			push = _by_rung(rig.rung_freeze_push, rung_, 0.0) * float(st.get("bite_done", 0.0)) * plant
 		if p == FighterState.Phase.STARTUP:
 			# The wind-up: a dip that gets there early and holds until the strike.
-			crouch = maxf(crouch, rig.attack_dip * _windup_curve(float(f.action_tick + 1) / float(maxi(a.startup, 1))))
+			crouch = maxf(crouch, rig.attack_dip * _by_rung(rig.rung_dip, rung_) * _windup_curve(float(f.action_tick + 1) / float(maxi(a.startup, 1))))
 		elif active:
-			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (race_look.step_scale if race_look else 1.0) * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0)
+			# A long AF eases the step back toward the shadow after it lands (rig.long_active_ticks).
+			step = (stride * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0) + push) \
+				* _active_step_share(a, since)
 		else:
-			var back := float(f.action_tick - a.startup - a.active) / float(maxi(a.recovery, 1))
-			step = rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (race_look.step_scale if race_look else 1.0) * (1.0 - back) * (1.0 - back)
+			var back := _return_of(f, rung_)
+			step = (stride + push) * _active_step_share(a, a.active - 1) * (1.0 - back) * (1.0 - back)
+	# The Super's gather: a deep crouch, then a slow rise onto the toes for the release.
+	if p == FighterState.Phase.STARTUP and _by_rung(rig.gather_crouch, rung_, 0.0) > 0.0:
+		crouch = maxf(crouch, rig.attack_dip * _by_rung(rig.gather_crouch, rung_, 0.0) * gather)
+		var t := float(f.action_tick + 1) / float(maxi(f.action.startup, 1))
+		var part := _by_rung(rig.gather_part, rung_, 0.5)
+		var rise := clampf((t - part) / maxf(1.0 - part, 0.01), 0.0, 1.0)
+		lift += _by_rung(rig.gather_rise, rung_, 0.0) * rise * rise
 	if race_look and p == FighterState.Phase.STARTUP:
 		crouch = maxf(crouch, (race_look.windup_scale - 1.0) * RACE_WINDUP_CROUCH)
 	if p != -1 and motion.has("hop"):
@@ -811,7 +945,7 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	elif p != -1 and _steps_in(f.action):
 		var a := f.action
 		lunge = active or (p == FighterState.Phase.RECOVERY and float(f.action_tick - a.startup - a.active)
-			< float(a.recovery) * rig.lunge_recovery_part)
+			< float(a.recovery) * maxf(rig.lunge_recovery_part, _by_rung(rig.rung_hold, rung_, 0.0)))
 	var lean_px: Vector2 = along * st.lean
 	if boss and f.status == FighterState.Status.FREE and walk_ticks == 0:
 		# Weight shifting from foot to foot while it waits.
@@ -829,14 +963,33 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			if tick % RACE_RATTLE_EVERY < RACE_RATTLE_TICKS:
 				side_px.x = (1.0 if tick % 2 == 0 else -1.0) * race_look.rattle
 	lean_px += side_px
-	var head_lean := lean_px * (rig.hit_head_snap if f.status == FighterState.Status.HITSTUN else 1.5)
+	var head_lean := lean_px * (rig.hit_head_snap * _by_rung(rig.victim_head, int(st.get("hit_rung", 0)))
+		if f.status == FighterState.Status.HITSTUN else 1.5)
+	# A big blow: the head leads the body into it, through the wind-up's second half and the strike.
+	if rung_ > 0 and (active or p == FighterState.Phase.STARTUP):
+		var lead := 1.0
+		if p == FighterState.Phase.STARTUP:
+			lead = clampf(float(f.action_tick + 1) / float(maxi(f.action.startup, 1)) * 2.0 - 1.0, 0.0, 1.0)
+		head_lean += along * _by_rung(rig.rung_head_lead, rung_, 0.0) * lead
+	# A heavy blow folds the one it hits: the body and head drop, easing out through the hitstun.
+	if f.status == FighterState.Status.HITSTUN:
+		var fold := _by_rung(rig.victim_fold, int(st.get("hit_rung", 0)), 0.0)
+		if fold > 0.0:
+			var left := float(f.stun_ticks) / float(maxi(int(st.get("stun_from", 1)), 1))
+			crouch = maxf(crouch, fold * clampf(left, 0.0, 1.0))
 	# The dip rides the body's spring (the body pops up out of a wind-up and settles) and the
 	# head trails the body on a softer one. Once a tick; the view may draw a fighter twice.
 	if not st.has("head"):
 		st.head = head_lean
 		st.dip = crouch
 	elif advanced:
-		if rig.spring_stiffness > 0.0 and f.status != FighterState.Status.KO:
+		if biting:
+			# The strike pose is held at full extension through the hit freeze: no spring relaxes or overshoots.
+			st.dip = crouch
+			st.dip_v = 0.0
+			st.head = head_lean
+			st.head_v = Vector2.ZERO
+		elif rig.spring_stiffness > 0.0 and f.status != FighterState.Status.KO:
 			st.dip_v = float(st.get("dip_v", 0.0)) * rig.spring_damping + (crouch - float(st.dip)) * rig.spring_stiffness * 1.6
 			st.dip = float(st.dip) + float(st.dip_v)
 			st.head_v = (st.get("head_v", Vector2.ZERO) as Vector2) * rig.head_damping + (head_lean - (st.head as Vector2)) * rig.head_stiffness
@@ -854,10 +1007,15 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 	crouch = float(st.dip)
 	head_lean = st.head
 	var knock: Vector2 = st.get("knock", Vector2.ZERO)
+	# However hard the lean and the knock, the torso stays over the hips (rig.body_reach_max): past that
+	# the tilt around the hips carries the blow.
+	var body := (lean_px + knock).limit_length(rig.body_reach_max) - Vector2(0, bob * 0.6 - crouch)
+	var head := head_lean + knock * rig.hit_knock_head - Vector2(0, bob - crouch)
 	return {
 		"poses": st.poses,
-		"body": lean_px + knock - Vector2(0, bob * 0.6 - crouch),
-		"head": head_lean + knock * rig.hit_knock_head - Vector2(0, bob - crouch),
+		"body": body,
+		# The head snaps and leads, but stays on the neck (rig.head_reach_max).
+		"head": body + (head - body).limit_length(rig.head_reach_max),
 		"hair": st.get("hair", Vector2.ZERO) - knock * 0.25,
 		"squash": squash,
 		"wrist": st.get("wrist", wrist),
@@ -904,7 +1062,12 @@ func _twist_target(f: FighterState, facing_index: int, walk_ticks: int) -> float
 	if _grips_with_both_hands(f) and Facing.VECTORS[facing_index].x < 0:
 		lead = LEFT
 	var side := float(_swing_side(f, a) * lead)
-	var coil := side * float(motion.get("twist", rig.twist_swing * _sweep_of(motion)))
+	var r := _rung_now(f)
+	var coil := side * float(motion.get("twist", rig.twist_swing * _sweep_of(motion))) * _by_rung(rig.rung_twist, r)
+	if _is_cast(f, r):
+		# A caster keeps its chest to the target: neither the coil nor the unwind turns it a facing away.
+		var most := rig.cast_twist_max / maxf(rig.twist_release, 1.0)
+		coil = clampf(coil, -most, most)
 	var p := f.phase()
 	if p == FighterState.Phase.STARTUP:
 		# Coil through most of SF, then unwind so the body is square to the
@@ -918,7 +1081,7 @@ func _twist_target(f: FighterState, facing_index: int, walk_ticks: int) -> float
 		var u := minf(float(f.action_tick - a.startup + 1) / float(maxi(mini(a.active, rig.attack_step_ticks + 2), 1)), 1.0)
 		u = 1.0 - (1.0 - u) * (1.0 - u)
 		return -coil * rig.twist_release * u
-	var back := float(f.action_tick - a.startup - a.active) / float(maxi(a.recovery, 1))
+	var back := _return_of(f, r)
 	return -coil * rig.twist_release * (1.0 - back) * (1.0 - back)
 
 
@@ -1942,8 +2105,22 @@ func _pose(f: FighterState, side: int) -> Vector3:
 		return EXTENDED if side == punching else WIND_BACK
 	# The arm that doesn't swing keeps its guard, or takes the motion's
 	# off-hand pose (a bow held out) through the move.
+	var r := _rung_now(f)
 	if not motion.get("both", false) and side != _swing_side(f, a):
 		var off: Vector3 = motion.get("off", guard)
+		# A big blow throws the free off arm: out toward the target in SF, back for balance as it lands.
+		var throw := _by_rung(rig.rung_off_throw, r, 0.0)
+		if throw > 0.0 and not motion.has("off") and _off_arm_free(f, side):
+			var reach := _blend(guard, rig.off_reach_pose, throw)
+			var thrown := _blend(guard, rig.off_throw_pose, throw)
+			match p:
+				FighterState.Phase.STARTUP:
+					return _blend(guard, reach, wind)
+				FighterState.Phase.ACTIVE:
+					return _blend(reach, thrown, minf(float(f.action_tick - a.startup + 1) / 2.0, 1.0))
+				_:
+					var home := _return_of(f, r)
+					return _blend(thrown, guard, home * home * (3.0 - 2.0 * home))
 		match p:
 			FighterState.Phase.STARTUP:
 				return _blend(guard, off, wind)
@@ -1965,7 +2142,30 @@ func _pose(f: FighterState, side: int) -> Vector3:
 			var swept := float(f.action_tick - a.startup) / maxi(1, a.active - 1)
 			return _along(path, first + swept * (1.0 - first))
 		_:
-			return _blend((path[-1] as Vector3), guard, back)
+			# The follow-through: past the last strike pose along the swing (rig.rung_overshoot), held
+			# for the rung's share of RF (rig.rung_hold), then back to guard.
+			var last: Vector3 = path[-1]
+			var over := last
+			var carry := _by_rung(rig.rung_overshoot, r, 0.0)
+			if carry > 0.0 and not last.is_zero_approx() and not (path[0] as Vector3).is_zero_approx():
+				var pushed := last.normalized() + (last.normalized() - (path[0] as Vector3).normalized()) * carry
+				if pushed.length_squared() > 0.01:
+					over = pushed.normalized() * last.length()
+			var hold := _by_rung(rig.rung_hold, r, 0.0)
+			if hold > 0.0 and t < hold:
+				var c := t / hold
+				return _blend(last, over, 1.0 - (1.0 - c) * (1.0 - c))
+			var home := _return_of(f, r)
+			return _blend(over, guard, home * home * (3.0 - 2.0 * home))
+
+
+## Whether `f`'s off arm (`side`) is free to swing for balance: empty or a shield, not on a two-handed
+## shaft, a book or a second weapon.
+func _off_arm_free(f: FighterState, side: int) -> bool:
+	if _grips_with_both_hands(f) or _two_hand_book(f):
+		return false
+	var held := _held_in(f, side)
+	return held == null or held.is_shield
 
 
 ## A point `u` (0 to 1) of the way along a path of poses.
