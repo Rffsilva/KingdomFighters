@@ -274,6 +274,10 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Boulder toss's floor crack fails to triangulate** (2026-11-12): recording logs "Invalid polygon data, triangulation failed" from `_draw_floor_crack` under `_draw_ground_projectile`.
   **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Skill look pass V6: Ricardo's eyes on the five restaged Supers** (2026-11-12, [art-style.md](design/art-style.md#skill-effects)): Time Warp, Starfall, Eye of the Storm, Hunt's End and Nightfall Execution have looks of their own (`SuperStages`); strips and sheet in project files `impact-review/skills-v3/`. Seen only in Training Room strips against the dummy; never on a real GPU, on a phone, in a horde or with a boss telegraph on screen.
+  **Status:** on request · **Size:** S · **Waiting for:** Ricardo looking and playing
+- [ ] **Skill look pass V6 leftovers** (2026-11-12): (1) the shared white hit starburst (`ImpactFx` releases) still sits on top of the restaged Supers' hits; a rung 5 burst in the archetype's colours would let the stage own the peak; (2) Hunt's End's reticle and knife crown shrink into the bodies when the prey is adjacent; (3) Nightfall Execution's vanish shows only partly under the invulnerable shell; (4) the Barbarian's and Gladiator's Special cast marks stay faint on stone floors at rung 3; (5) Wraith Thrust's lance is short when the caster starts beside the target; (6) frame time measured only under xvfb with software GL (no difference within noise against main, about 139 ms a frame for both); measure on a real device in a Survivor horde.
+  **Status:** ready · **Size:** M · **Waiting for:** nothing (better after Ricardo's look)
 - [ ] **Web build: `play(from_position)` for the Super start** (2026-11-11): untested in a browser; hand-check that the Super's start sound begins and ends as in the desktop build.
   **Status:** on request · **Size:** S · **Waiting for:** Ricardo or a QA pass in a browser
 
