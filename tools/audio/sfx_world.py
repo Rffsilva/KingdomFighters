@@ -10,6 +10,12 @@ from the blocks in dark.py):
                         drum, flame, snuff, gavel, timber, plate), and the Barrowfields' own (BARROW:
                         the Choir's four songs and its wrong note, Knell's graves, Marrow's plume, the
                         Cartographer's ink, Morwen's five phases)
+  castle_build_<family> a building raised at the castle table (the castle, 2026-11-12): wood (pegs hammered, a
+                        beam set down), stone (a block ground into its bed, a heavy seat, a trowel), iron (bands
+                        struck dead, a chain run out, a gate dropped); each settles on a low choir's bare fifth
+  castle_goods          a cart of goods unloaded at the stores: wheels, sacks and logs dropped, a stone set down
+  castle_oath           a fighter sworn on the roll: one low sung note, like a word, and a seal pressed in wax
+  castle_door           the keep's great oak door: the latch, a low groan of the hinge, the door shutting
   amb_<thing>           one-shots of things already drawn: torch, forge, crow, frog, rat, drip, and a camp's work (stir, dice, drum, chant, fuse, pig, howl, dig) and the other lands (ember, bones, wyrm)
 
 sfx_lib.recipes() adds them. Nothing here is a chip voice; none rises in pitch.
@@ -480,6 +486,69 @@ def boss_warn():
     return dk.level(dk.mix(*hits, (dk.rumble(0.25) * 0.4, 0.22, 1)), -13.0, -36.0)
 
 
+# --- The castle (step 1, 2026-11-12): the throne room's stations -------------
+
+CASTLE_BUILDS = ["wood", "stone", "iron"]
+
+
+def _settle(sec=1.1, gain=0.35):
+    """The end of a build: a low choir's bare fifth on D, held, then let go (no third: work, not a reward)."""
+    return lib._choir((73.4, 110.0), sec, 0.5) * gain
+
+
+def castle_build(family):
+    if family == "wood":
+        pegs = [(_knock(240 - 12 * k, 0.12, 0.8), 0.0 + 0.16 * k, 1) for k in range(3)]
+        beam = dk.mix(dk.body(140, 70, 0.3, 2.2, tau=0.09), (dk.thud(0.18, 420) * 0.8, 0, 1), (dk.crack("wood", 0.5), 0, 1))
+        creak = dk.bp(dk.noise(0.35), 380, 900) * (0.5 + 0.5 * np.sin(2 * np.pi * 23 * dk.t(0.35))) * lib._swell(0.35, 0.3) * 0.25
+        x = dk.mix(*pegs, (beam, 0.55, 1), (creak, 0.75, 1), (_settle(), 0.7, 1))
+    elif family == "stone":
+        grind = dk.bp(dk.noise(0.5), 160, 1200) * lib._swell(0.5, 0.6) * 0.7
+        seat = dk.mix(dk.body(110, 52, 0.4, 2.6, tau=0.12), (dk.rumble(0.45, 200) * 0.7, 0, 1), (dk.crack("blunt", 0.55), 0, 1))
+        trowel = dk.swish(0.18, 2600, 1100, 0.3) * 0.35
+        x = dk.mix(grind, (seat, 0.45, 1), (trowel, 0.95, 1), (_settle(), 0.6, 1))
+    else:
+        # Iron is struck dead, never left to ring: the bands are hammered short and the gate's fall is a thud.
+        bands = [(dk.mix(dk.resonator(310 - 20 * k, 0.16, ratios=(1.0, 2.76, 5.4), taus=(0.12, 0.08, 0.05), drop=0.99) * 0.3,
+                         (dk.crack("steel", 0.45), 0, 1), (dk.body(200, 120, 0.06, 1.6, tau=0.02) * 0.6, 0, 1)), 0.15 * k, 1)
+                 for k in range(2)]
+        chain = dk.mix(*[(dk.crunch(0.03, 1500, dk.TOP, 0.006) * 0.4, 0.35 + 0.045 * k, 1) for k in range(7)])
+        drop = dk.mix(dk.body(120, 55, 0.35, 3.0, tau=0.1), (dk.thud(0.2, 450) * 0.9, 0, 1), (dk.crack("steel", 0.4), 0, 1))
+        x = dk.mix(*bands, (chain, 0, 1), (drop, 0.72, 1), (_settle(), 0.8, 1))
+    return dk.level(dk.room(x, dk.RT * 0.6, dk.WET * 0.6), -15.0)
+
+
+def castle_goods():
+    """A cart of goods in from a run: wheels on stone, a sack dropped, logs knocked, a stone set down."""
+    wheels = dk.rumble(0.6, 260) * lib._swell(0.6, 0.35) * 0.6
+    sack = dk.mix(dk.body(120, 70, 0.16, 1.6, tau=0.05), (dk.thud(0.12, 380) * 0.7, 0, 1), (dk.bp(dk.noise(0.12), 600, 2200) * dk.env_dec(0.12, 0.03) * 0.3, 0, 1))
+    logs = dk.mix(_knock(210, 0.1, 0.7), (_knock(180, 0.1, 0.6), 0.09, 1))
+    stone = dk.mix(dk.body(130, 60, 0.18, 2.4, tau=0.06), (dk.crack("blunt", 0.4), 0, 1))
+    x = dk.mix(wheels, (sack, 0.5, 1), (logs, 0.72, 1), (stone, 0.98, 1))
+    return dk.level(x, -16.0)
+
+
+def castle_oath():
+    """The oath: one low sung note like a spoken word (a falling 'oh'), then the seal pressed into warm wax."""
+    word = dk.mix(_sung(98.0, 92.5, 1.0, (420, 820), attack=0.06, release=0.25, rasp=0.2, breath=0.3) * 0.8,
+                  (_sung(73.4, 69.3, 1.0, (380, 760), attack=0.08, release=0.25, rasp=0.15, breath=0.2) * 0.5, 0, 1))
+    press = dk.mix(dk.body(140, 75, 0.2, 1.5, tau=0.06), (dk.thud(0.14, 360) * 0.6, 0, 1))
+    squelch = dk.lp(dk.bp(dk.noise(0.25), 300, 1600) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * dk.t(0.25))) * dk.env_dec(0.25, 0.08), 1800) * 0.4
+    crackle = dk.grains(0.3, 40, 1200, 3200, 0.003, 0.12, 0.25)
+    x = dk.mix(word, (press, 0.95, 1), (squelch, 0.97, 1), (crackle, 1.0, 1), (_settle(0.9, 0.22), 0.95, 1))
+    return dk.level(dk.room(x, dk.RT * 0.7, dk.WET * 0.7), -15.0)
+
+
+def castle_door():
+    """The keep's oak door: an iron latch lifted, the hinge groaning low and falling, the door shut on the hall."""
+    latch = dk.mix(dk.crack("steel", 0.35), (dk.body(260, 180, 0.05, 1.4, tau=0.015) * 0.5, 0, 1))
+    groan = dk.bp(dk.sat(np.sin(dk.glide_phase(120, 85, 0.7)) * (1 + 0.6 * np.sin(2 * np.pi * 17 * dk.t(0.7))), 3.0), 120, 900)
+    groan = groan * lib._swell(0.7, 0.4) * 0.3
+    shut = dk.mix(dk.body(95, 48, 0.45, 2.8, tau=0.12), (dk.thud(0.25, 400) * 0.9, 0, 1), (dk.crack("wood", 0.5), 0, 1))
+    x = dk.mix(latch, (groan, 0.12, 1), (shut, 0.85, 1))
+    return dk.level(dk.room(x, dk.RT * 0.8, dk.WET * 0.6), -15.0)
+
+
 def recipes():
     r = {}
     r["boss_warn"] = boss_warn
@@ -497,4 +566,9 @@ def recipes():
         r["cue_%s" % kind] = lambda k=kind: barrow(k)
     for kind in AMBIENT:
         r["amb_%s" % kind] = lambda k=kind: ambient(k)
+    for fam in CASTLE_BUILDS:
+        r["castle_build_%s" % fam] = lambda f=fam: castle_build(f)
+    r["castle_goods"] = castle_goods
+    r["castle_oath"] = castle_oath
+    r["castle_door"] = castle_door
     return r
