@@ -801,6 +801,50 @@ def acolyte_robe():
     return m
 
 
+# ------------------------------------------------------------------ the war Marshal (Battles, 2026-11-12)
+# An old campaigner, bare headed, grey and bearded (Ricardo's pick from the sample sheet, 2026-11-11), in a long
+# crimson war coat over mail with a wolf-fur mantle, one dented pauldron, the Kingdom's gold diamond on his chest, a
+# baldric with a curled war horn at the hip and a map case on the back, worn grey breeches and tall muddy boots.
+def campaign_coat():
+    m = Mesh()
+    m += torso_band(HIP_Z + 1.4, SHOULDER_Z - 1.6, 1.6, MAIL)
+    m += skirt(HIP_Z + 4.0, 8.0, (9.8, 6.9), (12.6, 9.6), RED_NDARK, n=12, points=1, seed=41)
+    m += torso_band(HIP_Z + 4.0, SHOULDER_Z - 3.0, 2.2, RED_N)
+    # The open front shows the mail; a gold Kingdom diamond on the chest.
+    m += box(front(40.0, 2.6), (5.0, 1.0, 18.0), MAIL)
+    d = front(43.0, 3.6)
+    m += tube([(d[0], d[1], d[2] + 3.4), (d[0] + 2.6, d[1], d[2]), (d[0], d[1], d[2] - 3.4), (d[0] - 2.6, d[1], d[2]),
+               (d[0], d[1], d[2] + 3.4)], [0.9] * 5, 3, GOLD_N)
+    m += glowing(sphere(d, (1.0, 0.4, 1.0), 4, 2, GOLD_N))
+    # A wolf-fur mantle over the shoulders.
+    m += torso_band(SHOULDER_Z - 4.0, SHOULDER_Z + 1.8, 3.8, FUR_N)
+    m += torso_band(SHOULDER_Z - 1.6, SHOULDER_Z + 2.8, 4.6, FUR_NLIGHT)
+    # One old dented pauldron on the left, the right shoulder only fur.
+    m += pauldron(-1, IRON_N, 1.4, GOLD_NDARK, layers=3)
+    # A baldric from the right shoulder to the left hip, the war horn hanging on it.
+    m += tube([front(SHOULDER_Z - 2.0, 2.0, 9.0), front(42.0, 3.0, 0.0), front(HIP_Z + 2.0, 2.4, -9.0)], [1.4] * 3, 4, LEATHER_NDARK)
+    m += tube([(-9.0, 7.0, HIP_Z + 6.0), (-15.0, 8.0, HIP_Z - 1.0), (-13.0, 9.0, HIP_Z - 9.0), (-4.0, 9.0, HIP_Z - 12.0)],
+              [1.0, 2.2, 3.4, 4.8], 6, BONE_N)
+    m += column([(HIP_Z - 14.2, 4.6, 4.6, -3.0, 9.0), (HIP_Z - 10.0, 4.6, 4.6, -3.0, 9.0)], 8, BONE_NDARK)
+    for p in ((-14.4, 8.4, HIP_Z - 1.5), (-13.6, 9.0, HIP_Z - 7.5)):
+        m += sphere(p, (3.0, 3.0, 1.2), 6, 2, BRASS_N)
+    m += _belt(LEATHER_NDARK, GOLD_N, HIP_Z + 3.4, 2.6)
+    # A map case slung across the back and a tattered crimson cape.
+    m += tube([(7.0, -8.0, 46.0), (-5.0, -8.6, 24.0)], [2.4, 2.4], 6, LEATHER_N)
+    m += cape(RED_NDARK, top=SHOULDER_Z, bottom=16.0, spread=1.0, rows=4, cols=6, back=1.2, seed=43)
+    return m
+
+
+def campaign_gauntlets():
+    m = _sleeves(RED_N, LEATHER_NDARK, IRON_N, LEATHER_NDARK, 1.1)
+    m += column([(-9.0, 5.6, 5.4), (-14.0, 7.0, 6.8)], 7, LEATHER_N)
+    return m
+
+
+def campaign_boots(frame):
+    return _legs(frame, IRON_NDARK, LEATHER_N, LEATHER_NDARK, SOOT, IRON_NDARK, (9.2, 12.4, 7.6), bulk=0.6)
+
+
 SETS = {
     "guide": {"helm": ("npc_guide_hat", guide_hat), "chest": ("npc_guide_coat", guide_coat),
               "gloves": ("npc_guide_gloves", guide_gloves), "pants": ("npc_guide_boots", guide_boots)},
@@ -829,6 +873,8 @@ SETS = {
     "acolyte": {"helm": ("npc_acolyte_hood", acolyte_hood), "chest": ("npc_acolyte_robe", acolyte_robe)},
     "teller": {"helm": ("npc_teller_visor", teller_visor), "chest": ("npc_teller_waistcoat", teller_waistcoat),
                "gloves": ("npc_teller_sleeves", teller_sleeves), "pants": ("npc_teller_trousers", teller_trousers)},
+    "campaign": {"chest": ("npc_campaign_coat", campaign_coat),
+                 "gloves": ("npc_campaign_gauntlets", campaign_gauntlets), "pants": ("npc_campaign_boots", campaign_boots)},
     "gambler": {"helm": ("npc_gambler_tophat", gambler_tophat), "chest": ("npc_gambler_waistcoat", gambler_waistcoat),
                 "gloves": ("npc_gambler_gloves", gambler_gloves), "pants": ("npc_gambler_hose", gambler_hose)},
 }

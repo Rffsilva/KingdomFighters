@@ -1,10 +1,23 @@
 [gd_resource type="Resource" script_class="BattleConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/sim/battle_config.gd" id="1_script"]
-[ext_resource type="Resource" path="res://data/weapons/bone_halberd/bone_halberd.tres" id="2_elite"]
-[ext_resource type="Resource" path="res://data/weapons/grave_blade/grave_blade.tres" id="3_champion"]
-[ext_resource type="Resource" path="res://data/weapons/bone_bow/bone_bow.tres" id="4_archer"]
-[ext_resource type="Resource" path="res://data/weapons/rusted_sword/rusted_sword.tres" id="5_grunt"]
+[ext_resource type="Resource" path="res://data/weapons/kingdom_halberd/kingdom_halberd.tres" id="2_elite"]
+[ext_resource type="Resource" path="res://data/weapons/kingdom_sergeant_blade/kingdom_sergeant_blade.tres" id="3_champion"]
+[ext_resource type="Resource" path="res://data/weapons/kingdom_longbow/kingdom_longbow.tres" id="4_archer"]
+[ext_resource type="Resource" path="res://data/weapons/kingdom_levy_sword/kingdom_levy_sword.tres" id="5_grunt"]
+[ext_resource type="Script" path="res://scripts/sim/armor_data.gd" id="20_armor_script"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_grunt_helm.tres" id="30_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_grunt_chest.tres" id="31_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_grunt_gloves.tres" id="32_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_grunt_pants.tres" id="33_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_champion_helm.tres" id="34_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_champion_chest.tres" id="35_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_champion_gloves.tres" id="36_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_champion_pants.tres" id="37_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_elite_helm.tres" id="38_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_elite_chest.tres" id="39_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_elite_gloves.tres" id="40_armor"]
+[ext_resource type="Resource" path="res://data/armor/soldier/kingdom/kingdom_elite_pants.tres" id="41_armor"]
 
 [resource]
 script = ExtResource("1_script")
@@ -12,3 +25,4 @@ weapon_elite = ExtResource("2_elite")
 weapon_champion = ExtResource("3_champion")
 weapon_archer = ExtResource("4_archer")
 weapon_grunt = ExtResource("5_grunt")
+soldier_armor = Array[ExtResource("20_armor_script")]([ExtResource("30_armor"), ExtResource("31_armor"), ExtResource("32_armor"), ExtResource("33_armor"), ExtResource("34_armor"), ExtResource("35_armor"), ExtResource("36_armor"), ExtResource("37_armor"), ExtResource("38_armor"), ExtResource("39_armor"), ExtResource("40_armor"), ExtResource("41_armor")])

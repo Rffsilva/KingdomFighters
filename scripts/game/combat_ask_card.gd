@@ -11,6 +11,9 @@ signal answered(mask: int)
 
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const GUARD_MSEC := 350
+## How much the game does for you, as a picture: the hand in a ring of three arcs,
+## none, two or all of them gold (art/icons/menu/auto_*.png).
+const EMBLEMS := {"Manual": &"auto_manual", "Survivor": &"auto_survivor", "Fully": &"auto_fully"}
 const LINES := {
 	"Manual": "You press every attack yourself.",
 	"Survivor": "The game swings your Combo, Unique and Specials at the nearest enemy; the Super stays yours.",
@@ -95,6 +98,7 @@ func _build() -> void:
 		b.custom_minimum_size = Vector2(0, 52)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		MenuEmblem.add(b, EMBLEMS[p.name])
 		var mask: int = p.mask
 		b.pressed.connect(func(): _on_pick(mask))
 		column.add_child(b)

@@ -136,6 +136,13 @@ func move_cursor(controller: int, dir: int) -> void:
 		pick[side] = wrapi(pick[side] + dir, 0, preset_count)
 
 
+## Puts a controller's cursor on preset `index` (the tile grid steps in two
+## directions, so the screen finds the next tile and sets it here).
+func set_cursor(controller: int, index: int) -> void:
+	var side := active_side(controller)
+	if side != NO_SIDE and index >= 0 and index < preset_count:
+		pick[side] = index
+
 
 ## Switches the gamepad preset of a gamepad's own side (dir -1 or 1), while
 ## its fighter isn't picked yet. The keyboard has no presets.

@@ -341,5 +341,172 @@ def m_brazier_cold():
     ash = poly([(-11, 4), (-6, 8), (0, 6), (6, 9), (11, 4)], STONE, 6.0, 0.15)
     return _bowl(IRON) + ash
 
+# --- The sieges (Battles, 2026-11-12): the gate, the Kingdom's soldier kinds and the three orders ---
+
+STEEL = "#c4cad4"
+CRIMSON = "#a8242f"
+
+
+def _diamond(x, z, r, color=GOLD):
+    return poly([(x, z + r), (x + r * 0.8, z), (x, z - r), (x - r * 0.8, z)], color, 6.4, 0.15)
+
+
+def m_siege_gate():
+    """The castle's gate: a gatehouse between two towers, its portcullis down, a gold diamond over the arch."""
+    m = Mesh()
+    for x in (-19, 11):
+        m += poly([(x, -18), (x + 8, -18), (x + 8, 14), (x, 14)], STONE, 4.0, 0.15)
+        for k in range(2):
+            m += poly([(x + k * 4.4, 14), (x + k * 4.4 + 3.4, 14), (x + k * 4.4 + 3.4, 19), (x + k * 4.4, 19)], STONE, 4.0, 0.15)
+    m += poly([(-11, -18), (11, -18), (11, 8), (-11, 8)], BONE, 4.4, 0.15)
+    arch = [(-7, -18), (-7, -4)] + [polar(0, -4, 7, 180 - 18 * k) for k in range(1, 10)] + [(7, -4), (7, -18)]
+    m += poly(arch, DARK, 5.4, 0.1)
+    for x in (-4.6, -1.6, 1.6, 4.6):
+        m += rod((x, -18), (x, 1.5), 1.2, IRON, 6.2)
+    for z in (-13, -7):
+        m += rod((-6.6, z), (6.6, z), 1.2, IRON, 6.2)
+    return m + _diamond(0, 9, 3.2)
+
+
+def _kingdom_helm(color, plume=False, crest=False):
+    m = _helm(color) + rod((-14, 3), (14, 3), 2.0, GOLD, 6.4)
+    if plume:
+        m += poly([(0, 17), (-4, 25), (8, 25), (13, 15), (4, 12)], CRIMSON, 4.0, 0.2)
+    if crest:
+        m += poly([(-2.4, 17), (2.4, 17), (3.4, 27), (-3.4, 27)], GOLD, 4.0, 0.2)
+    return m
+
+
+def m_soldier_grunt():
+    """A Levy: an iron cap with the Kingdom's gold band and a short sword at its side."""
+    sword = poly([(17, -18), (20, -18), (20, 10), (18.5, 14), (17, 10)], STEEL, 3.0, 0.2)
+    return _kingdom_helm(IRON).move(-3, 0, 0) + sword + rod((14, -10), (23, -10), 1.6, GOLD, 4.0)
+
+
+def m_soldier_archer():
+    """An archer: the Levy's cap behind a drawn longbow."""
+    bow = band(19, 22, -70, 70, WOOD_BROWN, n=10, thick=4.0, at=(-6, 0))
+    string = rod((-6 + 19 * math.cos(math.radians(70)), 19 * math.sin(math.radians(70))),
+                 (-6 + 19 * math.cos(math.radians(70)), -19 * math.sin(math.radians(70))), 0.8, BONE, 4.6)
+    arrow = rod((-4, 0), (22, 0), 1.2, BONE, 4.8) + poly([(22, 3), (27, 0), (22, -3)], STEEL, 4.8, 0.1)
+    return _kingdom_helm(IRON).scale(0.8, 1.0, 0.8).move(-6, -2, 0) + bow + string + arrow
+
+
+def m_soldier_champion():
+    """A Sergeant: a steel helm with a crimson plume and a broad sword."""
+    sword = poly([(17, -19), (21, -19), (21, 12), (19, 17), (17, 12)], STEEL, 3.0, 0.2)
+    return _kingdom_helm(STEEL, plume=True).move(-3, 0, 0) + sword + rod((13, -11), (25, -11), 2.0, GOLD, 4.0)
+
+
+def m_soldier_elite():
+    """A Knight: a bright helm with a gold crest and plume, a halberd at its side."""
+    haft = rod((20, -22), (20, 24), 1.6, WOOD_BROWN, 4.0)
+    axe = poly([(20, 22), (27, 20), (28, 10), (20, 12)], STEEL, 4.4, 0.15)
+    return _kingdom_helm(BONE, plume=True, crest=True).move(-4, 0, 0) + haft + axe
+
+
+def _chevron(x, z, w, h, color, left=False):
+    s = -1 if left else 1
+    return poly([(x - s * w, z + h), (x, z + h), (x + s * w, z), (x, z - h), (x - s * w, z - h), (x, z)], color, 5.0, 0.15)
+
+
+def m_order_push():
+    """Push: two gold chevrons forward."""
+    return _chevron(-6, 0, 8, 14, GOLD) + _chevron(8, 0, 8, 14, BONE)
+
+
+def m_order_hold():
+    """Hold: the Kingdom's shield, its gold diamond, planted."""
+    shield = poly([(-15, 16), (15, 16), (15, 0), (0, -19), (-15, 0)], CRIMSON, 4.5, 0.2)
+    return shield + rod((-15, 16), (15, 16), 2.4, GOLD, 5.4) + _diamond(0, 2, 6.0)
+
+
+def m_order_fall_back():
+    """Fall back to me: two chevrons back toward a gold rallying pennant."""
+    pole = rod((-17, -18), (-17, 20), 1.8, BONE, 5.4)
+    flag = poly([(-16, 20), (-3, 17), (-7, 13), (-3, 9), (-16, 9)], CRIMSON, 4.4, 0.2)
+    return pole + flag + _chevron(2, -4, 7, 12, GOLD, left=True) + _chevron(15, -4, 7, 12, BONE, left=True)
+
+
+# --- Versus, the Herald, the Warden and the Combat ask card (polish round 7, 2026-11-12) ---
+
+KEY = "#3a3542"
+EYE = "#8ee8ff"
+
+
+def m_ctl_keyboard():
+    """Played on the keyboard (or touch): a keyboard, rows of keys and a space bar."""
+    m = poly([(-20, -15), (20, -15), (20, 15), (-20, 15)], STONE, 4.0, 0.12)
+    for row, z in enumerate((9, 2)):
+        for k in range(4):
+            x = -12.5 + 8.4 * k + (2.4 if row else 0)
+            m += poly([(x - 3.2, z - 2.8), (x + 3.2, z - 2.8), (x + 3.2, z + 2.8), (x - 3.2, z + 2.8)], BONE, 6.0, 0.1)
+    m += poly([(-11, -11), (11, -11), (11, -5.5), (-11, -5.5)], GOLD, 6.0, 0.1)
+    return m
+
+
+def m_ctl_gamepad():
+    """Played on a gamepad: its body, the cross on the left and four buttons on the right."""
+    body = [(-22, 2), (-17, 10), (17, 10), (22, 2), (19, -11), (13, -13), (8, -6), (-8, -6), (-13, -13), (-19, -11)]
+    m = poly(body, STONE, 4.0, 0.12)
+    m += poly([(-14.5, -1), (-8.5, -1), (-8.5, 5), (-14.5, 5)], KEY, 6.0, 0.05)
+    m += rod((-17.5, 2), (-5.5, 2), 3.2, BONE, 6.4) + rod((-11.5, -4), (-11.5, 8), 3.2, BONE, 6.4)
+    for x, z, c in ((11.5, 6.5, GOLD), (11.5, -2.5, GOLD), (7, 2, BONE), (16, 2, BONE)):
+        m += disc(2.4, c, at=(x, z), n=7).move(0, 3, 0)
+    return m
+
+
+def m_ai():
+    """Played by the game: a faceless iron mask with two glowing eye slits."""
+    face = [(-14, 14), (-6, 19), (6, 19), (14, 14), (15, 0), (9, -14), (0, -19), (-9, -14), (-15, 0)]
+    m = poly(face, IRON, 4.5, 0.2)
+    m += poly([(-11, 4), (-3, 3), (-3, 6.5), (-11, 7.5)], EYE, 7.0, 0.05, glow=True)
+    m += poly([(3, 3), (11, 4), (11, 7.5), (3, 6.5)], EYE, 7.0, 0.05, glow=True)
+    m += rod((0, 16), (0, 10), 2.2, GOLD, 6.4) + rod((-6, -10), (6, -10), 1.8, DARK, 6.4)
+    return m
+
+
+def _palm():
+    """An open hand raised, palm out: the player's own hand."""
+    m = poly([(-6, -9), (6, -9), (7, 1), (-7, 1)], BONE, 6.0, 0.15)
+    for x, top in ((-5.2, 9), (-1.8, 11), (1.8, 11), (5.2, 9)):
+        m += rod((x, 0), (x, top), 3.0, BONE, 6.0)
+    return m + rod((-6, -4), (-11, 3), 3.0, BONE, 6.0)
+
+
+def _auto(lit):
+    """How much the game does for you: the hand in a ring of three arcs, `lit` of them gold."""
+    m = _palm()
+    for k in range(3):
+        a0 = 90 - 120 * k + 8
+        m += band(15, 20, a0 - 104, a0, GOLD if k < lit else IRON, n=8, thick=5.0)
+    return m
+
+
+def m_auto_manual():
+    return _auto(0)
+
+
+def m_auto_survivor():
+    return _auto(2)
+
+
+def m_auto_fully():
+    return _auto(3)
+
+
+def m_take_field():
+    """The Warden: take the yard onto the field, a gold arrow out through an open arch."""
+    arch = [(-18, -18), (-18, 2)] + [polar(0, 2, 18, 180 - 15 * k) for k in range(1, 12)] + [(18, 2), (18, -18)]
+    inner = [(-11, -18), (-11, 2)] + [polar(0, 2, 11, 180 - 15 * k) for k in range(1, 12)] + [(11, 2), (11, -18)]
+    m = poly(arch, STONE, 5.0, 0.15) + poly(inner, DARK, 6.0, 0.1)
+    return m + poly([(-4, -16), (4, -16), (4, 1), (9, 1), (0, 13), (-9, 1), (-4, 1)], GOLD, 7.4, 0.2)
+
+
+def m_join_party():
+    """Join a party on the field: two helms side by side and a gold plus."""
+    m = _helm(STONE).scale(0.62).move(-9, 0, -3) + _helm(IRON).scale(0.62).move(6, 2, -5)
+    return m + rod((13, 18), (13, 6), 3.4, GOLD, 9.0) + rod((7, 12), (19, 12), 3.4, GOLD, 9.0)
+
 
 MENU_GLYPHS = {name[2:]: fn for name, fn in globals().items() if name.startswith("m_")}

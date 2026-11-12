@@ -1,137 +1,714 @@
 class_name BattlePainter
-extends RefCounted
-## The siege's field, a PLACEHOLDER (Battles step 1 task B6; the final art is task B4's and replaces this class):
-## turf with three trampled lanes in the courtyard's own earth and stone, the castle's outer wall as a band behind the
-## gate and the gate as a plain stone gate, never a person. Colors are ArtStyle's. View only: it reads the runner and
-## never writes it.
+extends "res://scripts/game/courtyard_painter.gd"
+## The siege's field (Battles, step 1, docs/design/battles.md; final art 2026-11-12 from the sample Ricardo picked:
+## the dusk field, pennants on the Kingdom's soldiers, the gate's strength on a HUD bar with an edge pointer and its
+## damage on the gate itself). The land outside the courtyard's south wall, in the courtyard's own stone and turf,
+## at dusk under siege: the castle's outer wall with its gatehouse at the north end, three lanes of trampled mud down
+## to the attackers' camp at the south end (their land's own tents, banners and fires), turf between the lanes with
+## its clutter in clumps, groves past the field's edges. The gate shows its damage in stages as its strength falls.
+## Each of the Kingdom's soldiers carries a small pennant in the Kingdom's crimson and gold (`draw_fighter_mark`).
 ##
-## The interface a replacement keeps (BattleScene uses only these):
-##   `_init(style, view, run)`; `draw_floor(canvas)` (ArenaView.live_floor); `props()` (ArenaView.props: the gate, as
-##   {"y", "draw"} entries); `ambient()` (the scene's light); `gate_screen_pos()` (window pixels, for the edge pointer).
+## View only: it reads the runner (lanes, gate, strength) and never writes it. Colors are the ArtStyle's and the
+## attackers' land's (`WorldRegion.palette`), every number a constant here. It extends the courtyard's painter for
+## its stone, towers, banners, torches and trees. Reduced effects drops the lanes' small decals, the field's clutter
+## and the flicker, keeps everything that tells the player where to go.
+##
+## The interface battle.gd uses: `_init(style, view, run)`; `draw_floor(canvas)` (ArenaView.live_floor); `props()`
+## (ArenaView.props: the wall and gate, braziers, stakes, groves and the camp, as {"y", "draw"} entries); `ambient()`
+## (the scene's light); `gate_screen_pos()` (the gate's foot on the view's canvas, for the edge pointer);
+## `gate_ratio()` (0 to 1); `draw_fighter_mark(canvas, i, f, feet, behind)` (ArenaView.fighter_marks).
 
-const ArenaView := preload("res://scripts/game/arena_view.gd")
+const WorldAlive := preload("res://scripts/game/world_alive.gd")
+const COURTYARD_LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
 
-## Field pixels of one ground cell.
-const CELL := 64
-## The trampled lane's half width in field pixels, and the wall's depth behind the gate and its face's height.
-const LANE_HALF := 120
-const WALL_DEPTH := 220
-const WALL_FACE := 84.0
-## The gate: width and height in screen pixels, and its posts' width.
-const GATE_WIDTH := 300.0
-const GATE_HEIGHT := 170.0
-const POST_WIDTH := 56.0
-## How much the gate darkens and cracks as its strength falls.
-const DAMAGE_DARK := 0.5
+## The attackers' land by race: its palette dresses their camp.
+const CAMP_REGIONS := {
+	&"goblin": "res://data/world/regions/scrapmoor.tres",
+	&"skeleton": "res://data/world/regions/barrowfields.tres",
+	&"orc": "res://data/world/regions/warcamp.tres",
+	&"troll": "res://data/world/regions/deepmoss.tres",
+	&"demon": "res://data/world/regions/ember_marches.tres",
+	&"dragonkin": "res://data/world/regions/cinderspine.tres",
+}
+const DEFAULT_CAMP := "res://data/world/regions/warcamp.tres"
 
-var style: ArtStyle
-var view: ArenaView
+## How far past the sim's field the land is still drawn (pixels), for the groves and a zoomed-out view.
+const LAND_MARGIN := 700
+## The outer wall's outer face stands this far in front of the gate fighter's spot (pixels), its thickness (pixels)
+## and its height, and the towers along it (screen pixels).
+const WALL_FRONT := 34
+const WALL_THICK := 90.0
+const WALL_HEIGHT := 112.0
+const WALL_TOWER_STEP := 520.0
+const WALL_TOWER_WIDTH := 92.0
+const WALL_TOWER_HEIGHT := 176.0
+const WALL_SLIT_STEP := 130.0
+## The gatehouse: its half width and the passage's (pixels), the towers' and the lintel's height, the arch's rise.
+const GATE_HALF := 190.0
+const PASSAGE_HALF := 82.0
+const GATE_TOWER_WIDTH := 110.0
+const GATEHOUSE_HEIGHT := 220.0
+const GATE_LINTEL := 140.0
+const GATE_ARCH := 112.0
+## The paved forecourt before the gate: its half width and depth (pixels), a kerb above the field.
+const FORECOURT_HALF := 300.0
+const FORECOURT_DEPTH := 150.0
+const FORECOURT_STONE := 40.0
+const FORECOURT_KERB := 8.0
+## How much lighter the forecourt's flagstones are than the courtyard's, so they never read as the wall's face.
+const FORECOURT_LIFT := 0.12
+## The lanes: half width, the wobble of their edges and the share of each lane's ruts, all in pixels; a side lane
+## bends in to the gate over its last LANE_BEND pixels.
+const LANE_HALF := 100.0
+const LANE_WOBBLE := 14.0
+const LANE_SHADE := 14.0
+const LANE_SHADE_ALPHA := 0.16
+const LANE_BEND := 640.0
+## How far past the bend a lane is held straight, so the smoothing cannot swing it off its sim lane further down.
+const LANE_STRAIGHT := 220.0
+const LANE_SMOOTH := 10
+const RUTS := [-0.38, 0.32]
+const LANE_DECALS := 90
+const LANE_WEEDS := 70
+## The ground: cell size (pixels), the turf's broad swell, how many trampled patches and how dark.
+const CELL := 64.0
+const SWELL := 5.0
+const SWELL_LIGHT := 0.08
+const SWELL_DARK := 0.12
+const TURF_DIRT := 0.18
+const LANE_MUD := 0.25
+const CAMP_MUD := 0.2
+const PATCHES := 46
+const PATCH_ALPHA := 0.28
+## Clutter on the turf between the lanes, in clumps (never in a lane): how many clumps and how far from a lane.
+const CLUMPS := 60
+const CLUMP_CLEAR := 40.0
+## The attackers' camp: the palisade stands this far behind their spawn line, its posts' spacing and the openings
+## the lanes come out of (half width); tents, fires, banners, engines.
+const PALISADE_BEHIND := 90.0
+const PALISADE_STEP := 34.0
+const PALISADE_GAP := 150.0
+const TENTS := 9
+const CAMP_DEPTH := 380.0
+## The Kingdom's braziers before the gate and the stakes in clumps out on the flanks.
+const BRAZIER_SPOTS := [Vector2(-330, 130), Vector2(330, 130), Vector2(-160, 400), Vector2(160, 400)]
+const STAKE_CLUMPS := 16
+## Groves past the field's edges: how many and how deep.
+const GROVES := 14
+## Light: a torch on the wall, a brazier, a camp fire, the burning gate (pixels of reach).
+const BRAZIER_LIGHT := 120.0
+const FIRE_LIGHT := 140.0
+const GATE_FIRE_LIGHT := 160.0
+const FIRE_FLICKER := 0.3
+## The gate's damage stages by strength left (percent): cracks, then fire on the lintel, then a bent portcullis and
+## rubble at its foot; at zero the portcullis is torn away.
+const CRACKS_BELOW := 75
+const FIRE_BELOW := 50
+## How the damage reads on the gate: the cracks' size, the fire's flames and the soot behind them.
+const GATE_CRACK_SCALE := 1.7
+const GATE_FLAME := 30.0
+const GATE_SOOT_RADIUS := 120.0
+const GATE_SOOT_ALPHA := 0.45
+const BROKEN_BELOW := 35
+## The Kingdom's pennant on a soldier's back: how far behind its middle, the pole's height over the head, the flag's
+## size and its flutter (pixels, ticks).
+const PENNANT_BACK := 14.0
+const PENNANT_OVER := 26.0
+const PENNANT_SIZE := Vector2(22.0, 22.0)
+const PENNANT_FLUTTER := 3.0
+const PENNANT_FLUTTER_SPEED := 0.12
+const FIGURE_HEIGHT := 112.0
+## How far above the field's top the camera may rise (screen pixels), so the gatehouse shows whole from the forecourt.
+const CAMERA_HEADROOM := 180.0
+
 var run: BattleRunner
+var region: WorldRegion
+var _lanes: Array[PackedVector2Array] = []
+var _ribbons: Array[PackedVector2Array] = []
+var _shades: Array[PackedVector2Array] = []
+var _wall_y := 0.0
+var _palisade_y := 0.0
+var _half_x := 0.0
+var _top := 0.0
+var _bottom := 0.0
 
 
 func _init(art_style: ArtStyle, arena_view: ArenaView, battle_run: BattleRunner) -> void:
-	style = art_style
-	view = arena_view
+	super(COURTYARD_LAYOUT, art_style, arena_view)
 	run = battle_run
+	region = load(CAMP_REGIONS.get(run.race_id, DEFAULT_CAMP))
+	var cfg := run.config
+	_wall_y = float(cfg.gate_y_px + WALL_FRONT)
+	_palisade_y = float(cfg.spawn_y_px) + PALISADE_BEHIND
+	_half_x = float(cfg.field_half_x_px)
+	_top = float(-cfg.field_half_y_px)
+	_bottom = float(cfg.field_half_y_px)
+	for l in cfg.lanes:
+		var curve := _smooth(_lane_points(l), LANE_SMOOTH)
+		_lanes.append(curve)
+		_ribbons.append(_ribbon(curve, LANE_HALF, l + 3))
+		_shades.append(_ribbon(curve, LANE_HALF + LANE_SHADE, l + 3))
 
 
 func ambient() -> Color:
-	return ArenaView.ARENA_AMBIENT
+	return WorldAlive.LIGHT_DUSK
 
 
-## The gate's screen position (the view's canvas, where its feet are).
+## The gate's foot on the view's canvas (the edge pointer finds it from here).
 func gate_screen_pos() -> Vector2:
 	return view.to_screen(run.gate_pos_px() * CombatSim.UNITS_PER_PX)
 
 
-## The things that stand in the field, for ArenaView.props (only the gate).
-func props() -> Array[Dictionary]:
-	return [{"y": run.gate_pos_px().y * CombatSim.UNITS_PER_PX, "draw": draw_gate}]
+## The gate's strength left, 0 to 1.
+func gate_ratio() -> float:
+	return clampf(float(run.gate_milli) / maxf(float(run.gate_max) * 1000.0, 1.0), 0.0, 1.0)
 
 
-## Screen pixels to field pixels (the inverse of view.to_screen).
+static func n01(k: int) -> float:
+	return fposmod(sin(k * 12.9898 + 78.233) * 43758.5453, 1.0)
+
+
+func _reduced() -> bool:
+	return ViewSettings.reduced_effects_on()
+
+
+## A lane's middle line from the gate's forecourt to the camp (pixels): the middle lane straight down, a side lane
+## straight down its x and bending in to the gate's front over its last LANE_BEND pixels.
+func _lane_points(l: int) -> PackedVector2Array:
+	var cfg := run.config
+	var x := float(run.lane_x(l))
+	var front := run.gate_front_px(l)
+	var start := Vector2(front.x, _wall_y + FORECOURT_DEPTH * 0.5)
+	var end_y := _palisade_y + PALISADE_BEHIND
+	if absf(x) < 1.0:
+		return PackedVector2Array([start, Vector2(0, (start.y + end_y) * 0.5), Vector2(0, end_y)])
+	var bend_end := start.y + LANE_BEND
+	return PackedVector2Array([start, start.lerp(Vector2(x, bend_end), 0.35) + Vector2(x * 0.18, 0),
+		Vector2(x, bend_end), Vector2(x, bend_end + LANE_STRAIGHT), Vector2(x, float(cfg.spawn_y_px)), Vector2(x, end_y)])
+
+
+## How far `p` (pixels) is from the nearest lane's middle line.
+func lane_distance(p: Vector2) -> float:
+	var best := INF
+	for curve in _lanes:
+		for i in curve.size() - 1:
+			best = minf(best, Geometry2D.get_closest_point_to_segment(p, curve[i], curve[i + 1]).distance_to(p))
+	return best
+
+
+func _ground_color(base: Color, x: int, y: int) -> Color:
+	var v := sin(x / SWELL * 1.3 + y / SWELL * 0.4) * 0.5 + sin(y / SWELL * 0.9 - x / SWELL * 0.7 + 1.7) * 0.5
+	return base.lightened(v * SWELL_LIGHT) if v > 0.0 else base.darkened(-v * SWELL_DARK)
+
+
+func _tex(kind: String, count: int, x: int, y: int) -> Texture2D:
+	var h := (x * 83492791) ^ (y * 38299673)
+	h = (h ^ (h >> 13)) * 1274126177
+	return TerrainArt.texture("ground_%s_%d" % [kind, absi(h >> 16) % count])
+
+
+## A lane's ribbon (pixels): its left edge out and its right edge back, wobbling.
+func _ribbon(curve: PackedVector2Array, half: float, seed: int) -> PackedVector2Array:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in curve.size():
+		var n := _normal(curve, i)
+		left.append(curve[i] + n * (half + (n01(seed * 131 + i) - 0.5) * 2.0 * LANE_WOBBLE))
+		right.append(curve[i] - n * (half + (n01(seed * 131 + i + 57) - 0.5) * 2.0 * LANE_WOBBLE))
+	right.reverse()
+	return left + right
+
+
+static func _normal(curve: PackedVector2Array, i: int) -> Vector2:
+	return (curve[mini(i + 1, curve.size() - 1)] - curve[maxi(i - 1, 0)]).normalized().orthogonal()
+
+
+## Screen (the view's canvas) to field pixels.
 func _to_field(p: Vector2) -> Vector2:
 	var q := p + view.camera - ArenaView.ARENA_CENTER
 	return Vector2(q.x, q.y / ArenaView.Y_SCALE)
 
 
-func _screen_of(field: Vector2) -> Vector2:
-	return view.to_screen(Vector2i(field) * CombatSim.UNITS_PER_PX)
+func _visible(canvas: CanvasItem, p: Vector2, margin := 120.0) -> bool:
+	return ArenaView.screen_rect(canvas).grow(margin).has_point(p * view.zoom) or view.zoom < 0.6
 
 
-static func _hash(x: int, y: int) -> int:
-	return absi(x * 73856093 ^ y * 19349663)
+# --- The ground, drawn live every frame on the view (only what the screen shows) ---
 
-
-## The ground: void past the field, the castle's wall band, turf in cells and the lanes' packed earth, only the cells
-## the screen shows.
 func draw_floor(canvas: CanvasItem) -> void:
-	var cfg := run.config
-	var half_x := cfg.field_half_x_px
-	var half_y := cfg.field_half_y_px
-	canvas.draw_rect(Rect2(-400, -600, 2400, 2400), style.void_color)
-	var screen := ArenaView.screen_rect(view).size / view.zoom
-	var a := _to_field(Vector2(-CELL, -CELL))
-	var b := _to_field(screen + Vector2(CELL, CELL))
-	var x0 := clampi(floori(a.x / CELL), -half_x / CELL, half_x / CELL)
-	var x1 := clampi(ceili(b.x / CELL), -half_x / CELL, half_x / CELL)
-	var wall_front := cfg.gate_y_px + 24
-	var y_min := -half_y / CELL
-	var y0 := clampi(floori(a.y / CELL), y_min, half_y / CELL)
-	var y1 := clampi(ceili(b.y / CELL), y_min, half_y / CELL)
-	var lanes: Array[int] = []
-	for l in cfg.lanes:
-		lanes.append(run.lane_x(l))
+	var screen := ArenaView.screen_rect(canvas).size / view.zoom
+	var tl := _to_field(Vector2(-40, -80))
+	var br := _to_field(screen + Vector2(40, 120))
+	var x0 := maxi(floori(tl.x / CELL), floori(-(_half_x + LAND_MARGIN) / CELL))
+	var x1 := mini(ceili(br.x / CELL), ceili((_half_x + LAND_MARGIN) / CELL))
+	var y0 := maxi(floori(tl.y / CELL), floori((_top - LAND_MARGIN) / CELL))
+	var y1 := mini(ceili(br.y / CELL), ceili((_bottom + LAND_MARGIN) / CELL))
+	var turf := style.grass.lerp(style.dirt, TURF_DIRT)
+	var camp_ground := style.dirt_dark.lerp(region.color(&"mud"), CAMP_MUD)
+	var lane_tone := style.dirt.lerp(region.color(&"mud"), LANE_MUD)
 	var cell_size := Vector2(CELL, CELL * ArenaView.Y_SCALE)
-	for cy in range(y0, y1):
-		for cx in range(x0, x1):
-			var field_pos := Vector2(cx * CELL, cy * CELL)
-			var rect := Rect2(_screen_of(field_pos), cell_size)
-			var h := _hash(cx, cy)
-			if field_pos.y + CELL <= wall_front:
-				# Behind the wall: the castle's flagstones.
-				TerrainArt.draw_floor(canvas, rect, h % 11, style.stone_dark.darkened(0.2 + 0.05 * (h % 3)))
+	# Turf, the camp's beaten earth past the palisade and the castle's flagstones behind the wall.
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			var rect := Rect2(at(Vector2(x, y) * CELL), cell_size)
+			if (y + 1) * CELL <= _wall_y - WALL_THICK:
+				TerrainArt.draw_floor(canvas, rect, absi(x * 7 + y * 3) % 11, style.stone_dark.darkened(0.15 + 0.05 * (absi(x + y) % 3)))
 				continue
-			var across := 99999
-			for lx in lanes:
-				across = mini(across, absi(cx * CELL + CELL / 2 - lx))
-			var color: Color = style.grass.lightened(0.05 * float(h % 3) - 0.04)
-			if across < LANE_HALF:
-				color = style.dirt.lerp(style.dirt_dark, 0.15 * float(h % 4))
-			elif across < LANE_HALF + CELL:
-				color = style.grass.lerp(style.dirt, 0.45)
-			TerrainArt.draw_earth(canvas, rect, color, cell_size)
-	# The wall's face, over the front of the band, the full width of the field.
-	var left := _screen_of(Vector2(-half_x, wall_front))
-	var right := _screen_of(Vector2(half_x, wall_front))
-	var face := Rect2(left - Vector2(0, WALL_FACE), Vector2(right.x - left.x, WALL_FACE))
-	TerrainArt.draw_face(canvas, face, 1, style.stone)
-	Depth.shade_face(canvas, style, face)
+			var in_camp := (y + 0.5) * CELL > _palisade_y + 20.0 + sin(x * 0.7) * 30.0
+			var tex := _tex("mud", 6, x, y) if in_camp else _tex("moss", 8, x, y)
+			canvas.draw_texture_rect(tex, rect, false, TerrainArt.tint(_ground_color(camp_ground if in_camp else turf, x, y)))
+	# Darker trampled patches on the turf near the lanes.
+	for k in PATCHES:
+		var p := Vector2((n01(k * 7 + 1) - 0.5) * 2.0 * _half_x, lerpf(_wall_y + 200.0, _palisade_y, n01(k * 7 + 2)))
+		if lane_distance(p) > LANE_HALF * 2.6 or not _visible(canvas, at(p), 200.0):
+			continue
+		canvas.draw_colored_polygon(_blob(p, 70.0 + n01(k) * 80.0, k), Color(style.dirt_dark, PATCH_ALPHA))
+	for li in _lanes.size():
+		_draw_lane(canvas, li, x0, x1, y0, y1, lane_tone)
+	_draw_forecourt(canvas)
+	if not _reduced():
+		_draw_field_clutter(canvas)
 
 
-## The gate: two stone posts under a lintel with the iron grille between, cracked and darker as its strength falls.
-func draw_gate(canvas: CanvasItem) -> void:
-	var base := gate_screen_pos() + Vector2(0, 40)
-	var left := base.x - GATE_WIDTH / 2.0
-	var top := base.y - GATE_HEIGHT
-	var post := Rect2(left, top, POST_WIDTH, GATE_HEIGHT)
-	var post2 := Rect2(base.x + GATE_WIDTH / 2.0 - POST_WIDTH, top, POST_WIDTH, GATE_HEIGHT)
-	var lintel := Rect2(left, top - 34.0, GATE_WIDTH, 44.0)
-	var opening := Rect2(left + POST_WIDTH, top + 10.0, GATE_WIDTH - POST_WIDTH * 2.0, GATE_HEIGHT - 10.0)
-	Depth.cast(canvas, style, base, GATE_WIDTH * 0.5, GATE_HEIGHT * 0.5)
-	canvas.draw_rect(opening, style.void_color)
-	TerrainArt.draw_portcullis(canvas, opening, style.iron)
-	for rect in [post, post2, lintel]:
-		TerrainArt.draw_face(canvas, rect, 2, style.stone_light)
-		Depth.shade_face(canvas, style, rect)
-		canvas.draw_rect(rect, style.ink, false, 3.0)
-	var ratio := float(run.gate_milli) / maxf(float(run.gate_max) * 1000.0, 1.0)
-	var hurt := clampf(1.0 - ratio, 0.0, 1.0)
-	if hurt > 0.0:
-		canvas.draw_rect(Rect2(left, top - 34.0, GATE_WIDTH, GATE_HEIGHT + 34.0), Color(style.ink, hurt * DAMAGE_DARK))
-		var cracks := int(hurt * 8.0)
+func _screen_poly(pts: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p in pts:
+		out.append(at(p))
+	return out
+
+
+## One lane: a soft shade at its edge, trampled mud cell by cell (each cell keeps its relief tile; only the cells on
+## its edge are cut), ruts down it, scuffs and puddles on it and weeds fraying its edges.
+func _draw_lane(canvas: CanvasItem, li: int, x0: int, x1: int, y0: int, y1: int, tone: Color) -> void:
+	var shade := _screen_poly(_shades[li])
+	for k in shade.size():
+		shade[k] += Vector2(0, 3)
+	canvas.draw_colored_polygon(shade, Color(style.ink, LANE_SHADE_ALPHA))
+	var ribbon := _ribbons[li]
+	var curve := _lanes[li]
+	var inner := LANE_HALF - LANE_WOBBLE - CELL * 0.75
+	var outer := LANE_HALF + LANE_WOBBLE + CELL * 0.75
+	var cell_size := Vector2(CELL, CELL * ArenaView.Y_SCALE)
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			var mid := (Vector2(x, y) + Vector2(0.5, 0.5)) * CELL
+			var d := _curve_distance(curve, mid)
+			if d > outer:
+				continue
+			var tex := _tex("mud", 6, x + li * 11, y)
+			var color := TerrainArt.tint(_ground_color(tone, x + li * 7, y))
+			if d < inner:
+				canvas.draw_texture_rect(tex, Rect2(at(Vector2(x, y) * CELL), cell_size), false, color)
+				continue
+			var cell := PackedVector2Array([Vector2(x, y) * CELL, Vector2(x + 1, y) * CELL, Vector2(x + 1, y + 1) * CELL,
+				Vector2(x, y + 1) * CELL])
+			for part in Geometry2D.intersect_polygons(cell, ribbon):
+				var pts := PackedVector2Array()
+				var uvs := PackedVector2Array()
+				for p in part:
+					pts.append(at(p))
+					uvs.append((p - Vector2(x, y) * CELL) / CELL)
+				canvas.draw_colored_polygon(pts, color, uvs, tex)
+	if _reduced():
+		return
+	for side in RUTS:
+		var rut := PackedVector2Array()
+		for i in curve.size():
+			rut.append(at(curve[i] + _normal(curve, i) * LANE_HALF * side))
+		canvas.draw_polyline(rut, Color(style.dirt_dark.darkened(0.3), 0.35), 7.0)
+		canvas.draw_polyline(rut, Color(style.dirt.lightened(0.15), 0.12), 2.0)
+	for k in LANE_DECALS:
+		var i := int(n01(li * 977 + k) * (curve.size() - 1))
+		var p := curve[i].lerp(curve[mini(i + 1, curve.size() - 1)], n01(k * 3 + li)) \
+			+ _normal(curve, i) * (n01(k * 5 + li * 3) - 0.5) * 1.7 * LANE_HALF
+		if not _visible(canvas, at(p)):
+			continue
+		if k % 18 == 0:
+			TerrainArt.draw_prop(canvas, "prop_puddle", at(p), Color(style.water.lightened(0.3), 0.75), Vector2.ONE * (0.8 + n01(k) * 0.5))
+		else:
+			TerrainArt.draw_prop(canvas, "prop_scuff_%d" % (k % 2), at(p), Color(style.dirt_dark, 0.5), Vector2.ONE * (0.7 + n01(k + 9) * 0.8))
+	for k in LANE_WEEDS:
+		var i := int(n01(li * 313 + k * 2) * (curve.size() - 1))
+		var n := _normal(curve, i) * (1.0 if k % 2 == 0 else -1.0)
+		var p := curve[i].lerp(curve[mini(i + 1, curve.size() - 1)], n01(k * 7 + li)) + n * (LANE_HALF + 6.0 + n01(k) * 18.0)
+		if _visible(canvas, at(p)):
+			TerrainArt.draw_prop(canvas, "prop_weeds" if k % 3 else "prop_moss", at(p), style.leaf.darkened(0.15 + 0.1 * (k % 3)),
+				Vector2.ONE * (0.8 + n01(k + 3) * 0.5))
+
+
+static func _curve_distance(curve: PackedVector2Array, p: Vector2) -> float:
+	var best := INF
+	for i in curve.size() - 1:
+		best = minf(best, Geometry2D.get_closest_point_to_segment(p, curve[i], curve[i + 1]).distance_to(p))
+	return best
+
+
+## The paved forecourt before the gate: the courtyard's flagstones a kerb above the field.
+func _draw_forecourt(canvas: CanvasItem) -> void:
+	var r := Rect2(-FORECOURT_HALF, _wall_y, FORECOURT_HALF * 2.0, FORECOURT_DEPTH)
+	if not _visible(canvas, at(r.get_center()), 400.0):
+		return
+	var stones := [style.stone.lightened(FORECOURT_LIFT), style.stone_light.lightened(FORECOURT_LIFT),
+		style.stone_light.lightened(FORECOURT_LIFT + 0.06)]
+	var y := r.position.y
+	var row := 0
+	while y < r.end.y:
+		var x := r.position.x - (FORECOURT_STONE / 2.0 if row % 2 else 0.0)
+		while x < r.end.x:
+			var a := Vector2(maxf(x, r.position.x), y)
+			var b := Vector2(minf(x + FORECOURT_STONE, r.end.x), minf(y + FORECOURT_STONE, r.end.y))
+			var from := at(a)
+			TerrainArt.draw_floor(canvas, Rect2(from, at(b) - from), row * 7 + int(x / FORECOURT_STONE),
+				stones[absi(int(x / FORECOURT_STONE) + row) % 3], (b - a) / FORECOURT_STONE)
+			x += FORECOURT_STONE
+		y += FORECOURT_STONE
+		row += 1
+	var face := style.stone_light.darkened(KERB_FACE_DARK)
+	Depth.ledge(canvas, style, at(Vector2(r.position.x, r.end.y)), at(r.end), Vector2(0, 1), FORECOURT_KERB, face)
+	Depth.ledge(canvas, style, at(r.position), at(Vector2(r.position.x, r.end.y)), Vector2(-1, 0), FORECOURT_KERB, face)
+	Depth.ledge(canvas, style, at(Vector2(r.end.x, r.position.y)), at(r.end), Vector2(1, 0), FORECOURT_KERB, face)
+
+
+## Clumps on the turf between and beside the lanes (never in them): rocks, weeds, a catapult stone's crater, a
+## dropped shield and broken spears, moss.
+func _draw_field_clutter(canvas: CanvasItem) -> void:
+	for k in CLUMPS:
+		var c := Vector2((n01(k * 11 + 1) - 0.5) * 2.0 * (_half_x + 200.0), lerpf(_wall_y + 260.0, _palisade_y - 60.0, n01(k * 11 + 2)))
+		if lane_distance(c) < LANE_HALF + CLUMP_CLEAR or not _visible(canvas, at(c)):
+			continue
+		for j in 3 + k % 4:
+			var p := c + Vector2((n01(k * 31 + j) - 0.5) * 90.0, (n01(k * 37 + j) - 0.5) * 60.0)
+			if lane_distance(p) < LANE_HALF + 20.0:
+				continue
+			var s := at(p)
+			match k % 5:
+				0:
+					Depth.cast(canvas, style, s, 8.0, 10.0, 0.6)
+					TerrainArt.draw_prop(canvas, "prop_boulder_%d" % (j % 2), s, style.stone_light, Vector2.ONE * (0.35 + n01(j + k) * 0.3))
+				1:
+					TerrainArt.draw_prop(canvas, "prop_weeds", s, style.leaf.darkened(0.1), Vector2.ONE * 1.1)
+				2:
+					if j == 0:
+						canvas.draw_colored_polygon(_blob(p, 30.0, k), Color(style.ink, 0.42))
+						canvas.draw_colored_polygon(_blob(p + Vector2(4, 4), 18.0, k + 3), Color(style.void_color, 0.5))
+						TerrainArt.draw_prop(canvas, "prop_rubble", s + Vector2(26, 10), style.stone, Vector2.ONE * 0.6)
+					else:
+						TerrainArt.draw_prop(canvas, "prop_scuff_%d" % (j % 2), s, style.dirt_dark, Vector2.ONE)
+				3:
+					if j == 0:
+						TerrainArt.draw_prop(canvas, "prop_round_shield", s, style.wood_light, Vector2.ONE * 0.55)
+					else:
+						var d := Vector2(cos(n01(k + j) * TAU), sin(n01(k + j) * TAU) * 0.6) * 18.0
+						canvas.draw_line(s - d, s + d, style.ink, 4.0)
+						canvas.draw_line(s - d, s + d, style.wood, 2.0)
+				4:
+					TerrainArt.draw_prop(canvas, "prop_moss", s, style.leaf_dark, Vector2.ONE * 1.3)
+
+
+func _flame(canvas: CanvasItem, base: Vector2, h: float, color: Color, seed: int) -> void:
+	var f := 0.0 if _reduced() else sin(_tick() * FIRE_FLICKER + seed) * 2.0
+	_poly(canvas, PackedVector2Array([base + Vector2(-h * 0.4, 0), base + Vector2(-h * 0.2, -h * 0.6 - f), base + Vector2(0, -h - f),
+		base + Vector2(h * 0.25, -h * 0.5), base + Vector2(h * 0.4, 0)]), color, 1.0)
+	canvas.draw_colored_polygon(PackedVector2Array([base + Vector2(-h * 0.18, 0), base + Vector2(0, -h * 0.55 - f),
+		base + Vector2(h * 0.18, 0)]), style.grace_pale)
+
+
+# --- What stands on the field, y-sorted with the fighters ---
+
+func props() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var u := CombatSim.UNITS_PER_PX
+	out.append({"y": int(_wall_y) * u, "draw": _draw_outer_wall})
+	for spot in BRAZIER_SPOTS:
+		var p: Vector2 = Vector2(spot.x, _wall_y + spot.y)
+		out.append({"y": int(p.y) * u, "draw": func(c): _draw_brazier(c, p)})
+	# Sharpened stakes in clumps out on the flanks, tall things the fighters pass behind.
+	for k in STAKE_CLUMPS:
+		var p := Vector2((n01(k * 19 + 3) - 0.5) * 2.0 * (_half_x + 300.0), lerpf(_wall_y + 360.0, _palisade_y - 200.0, n01(k * 19 + 4)))
+		if lane_distance(p) < LANE_HALF + 90.0:
+			continue
+		out.append({"y": int(p.y) * u, "draw": func(c): _draw_stakes(c, p)})
+	# Groves past the field's edges, thicker the further out.
+	for g in GROVES:
+		var side := -1.0 if g % 2 == 0 else 1.0
+		var c0 := Vector2(side * (_half_x + 60.0 + n01(g * 3) * (LAND_MARGIN - 120.0)), lerpf(_wall_y + 200.0, _bottom, n01(g * 3 + 1)))
+		for j in 3 + g % 4:
+			var k := g * 10 + j
+			var p := c0 + Vector2((n01(k * 7) - 0.5) * 180.0, (n01(k * 7 + 1) - 0.5) * 120.0)
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_grove_tree(c, p, k)})
+	_camp_props(out)
+	return out
+
+
+func _draw_grove_tree(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 160.0):
+		return
+	if k % 3 == 0:
+		_draw_pine(canvas, s, k)
+	else:
+		_draw_tree(canvas, s, k)
+
+
+## The attackers' camp behind its palisade: posts with openings where the lanes come out, tents, banners at the
+## openings, fires, a war drum and two siege engines, in their land's colors.
+func _camp_props(out: Array[Dictionary]) -> void:
+	var u := CombatSim.UNITS_PER_PX
+	var gaps: Array[float] = []
+	for l in run.config.lanes:
+		gaps.append(float(run.lane_x(l)))
+	var x := -_half_x - LAND_MARGIN * 0.5
+	var post := 0
+	while x <= _half_x + LAND_MARGIN * 0.5:
+		var gap := false
+		for gx in gaps:
+			gap = gap or absf(x - gx) < PALISADE_GAP
+		if not gap:
+			var p := Vector2(x, _palisade_y + sin(x * 0.01) * 14.0)
+			var k := post
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_palisade_post(c, p, k)})
+		x += PALISADE_STEP
+		post += 1
+	for k in TENTS:
+		var p := Vector2((n01(k * 23 + 1) - 0.5) * 2.0 * (_half_x - 60.0), _palisade_y + 130.0 + n01(k * 23 + 2) * (CAMP_DEPTH - 130.0))
+		for gx in gaps:
+			if absf(p.x - gx) < 90.0:
+				p.x += 180.0 * (1.0 if p.x >= gx else -1.0)
+		out.append({"y": int(p.y) * u, "draw": func(c): _draw_tent(c, p, k)})
+	for gx in gaps:
+		for side in [-1.0, 1.0]:
+			var p := Vector2(gx + side * (PALISADE_GAP + 10.0), _palisade_y + 30.0)
+			out.append({"y": int(p.y) * u, "draw": func(c): _draw_war_banner(c, p)})
+		var f := Vector2(gx + 160.0, _palisade_y + 150.0)
+		out.append({"y": int(f.y) * u, "draw": func(c): _draw_campfire(c, f, int(gx))})
+	for p in [Vector2(-_half_x + 120.0, _palisade_y + 120.0), Vector2(_half_x * 0.5, _palisade_y + 220.0)]:
+		out.append({"y": int(p.y) * u, "draw": func(c): _draw_engine(c, p)})
+	var drum := Vector2(-_half_x * 0.37, _palisade_y + 110.0)
+	out.append({"y": int(drum.y) * u, "draw": func(c): _draw_drum(c, drum)})
+
+
+func _draw_brazier(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	Depth.cast(canvas, style, s, 12.0, 46.0, 0.8)
+	_poly(canvas, PackedVector2Array([s + Vector2(-4, 0), s + Vector2(4, 0), s + Vector2(3, -34), s + Vector2(-3, -34)]), style.iron)
+	_poly(canvas, PackedVector2Array([s + Vector2(-16, -46), s + Vector2(16, -46), s + Vector2(10, -32), s + Vector2(-10, -32)]), style.iron.darkened(0.2))
+	Depth.shade_post(canvas, style, s, 8.0, 34.0)
+	_flame(canvas, s + Vector2(-6, -46), 18.0, style.grace, int(p.x))
+	_flame(canvas, s + Vector2(6, -46), 22.0, style.grace, int(p.x) + 3)
+	canvas.draw_circle(s + Vector2(0, -56), 26.0, Color(style.grace, 0.12))
+	view.note_light(canvas, s + Vector2(0, 30), BRAZIER_LIGHT, style.grace)
+
+
+func _draw_stakes(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	Depth.cast(canvas, style, s, 40.0, 30.0, 0.7)
+	_beam(canvas, s + Vector2(-40, 0), s + Vector2(40, -6), style.wood_dark, 7.0)
+	for j in 4:
+		var foot := s + Vector2(-30 + j * 20, -2 - j * 1.5)
+		var lean := 18.0 if j % 2 == 0 else -18.0
+		_beam(canvas, foot + Vector2(-lean * 0.4, 8), foot + Vector2(lean, -34), style.wood, 5.0, "prop_wood_face")
+		canvas.draw_colored_polygon(PackedVector2Array([foot + Vector2(lean - 2.5, -32), foot + Vector2(lean * 1.25, -42),
+			foot + Vector2(lean + 2.5, -32)]), style.wood_light)
+
+
+func _draw_palisade_post(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	TerrainArt.draw_prop(canvas, "prop_stake_post", s, region.color(&"wood").lerp(style.wood_dark, 0.4), Vector2.ONE * (1.0 + n01(k) * 0.25))
+
+
+func _draw_tent(canvas: CanvasItem, p: Vector2, k: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	var w := 70.0 + n01(k) * 30.0
+	var h := 60.0 + n01(k + 1) * 20.0
+	Depth.cast(canvas, style, s, w * 0.6, h, 0.8)
+	var hide := region.color(&"hide").lerp(region.color(&"hide_dark"), n01(k + 2))
+	var peak := s + Vector2(0, -h)
+	_textured(canvas, PackedVector2Array([s + Vector2(-w / 2.0, 0), peak, s + Vector2(0, 4)]), "prop_cloth", hide.lightened(0.1))
+	_textured(canvas, PackedVector2Array([s + Vector2(0, 4), peak, s + Vector2(w / 2.0, 0)]), "prop_cloth", hide.darkened(0.25))
+	_poly(canvas, PackedVector2Array([s + Vector2(-9, 3), s + Vector2(0, -h * 0.55), s + Vector2(9, 3)]), style.void_color, 1.0)
+	_beam(canvas, peak + Vector2(0, 2), peak + Vector2(0, -16), style.wood_dark, 3.0)
+	_poly(canvas, PackedVector2Array([peak + Vector2(0, -16), peak + Vector2(18, -12), peak + Vector2(0, -7)]), region.color(&"pennant_a"), 1.0)
+
+
+func _draw_war_banner(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	Depth.cast(canvas, style, s, POST_SHADOW_HALF_WIDTH, 120.0, POST_SHADOW_STRENGTH)
+	_beam(canvas, s, s + Vector2(0, -128), region.color(&"wood_dark"), 5.0, "prop_wood_face")
+	canvas.draw_line(s + Vector2(-16, -124), s + Vector2(16, -124), style.iron, 3.0)
+	var cloth := PackedVector2Array([s + Vector2(-14, -124), s + Vector2(14, -124), s + Vector2(14, -62), s + Vector2(0, -74), s + Vector2(-14, -62)])
+	_textured(canvas, cloth, "prop_cloth", region.color(&"pennant_a").darkened(0.15))
+	canvas.draw_colored_polygon(PackedVector2Array([s + Vector2(-7, -112), s + Vector2(7, -112), s + Vector2(0, -88)]), region.color(&"pennant_b"))
+	for side in [-1.0, 1.0]:
+		TerrainArt.draw_prop(canvas, "prop_bones", s + Vector2(side * 12, -132), region.color(&"bone"), Vector2.ONE * 0.35)
+
+
+func _draw_campfire(canvas: CanvasItem, p: Vector2, seed: int) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	var fire := region.color(&"fire")
+	for j in 5:
+		var a := TAU * j / 5.0
+		TerrainArt.draw_prop(canvas, "prop_boulder_%d" % (j % 2), s + Vector2(cos(a) * 20, sin(a) * 12), style.stone, Vector2.ONE * 0.3)
+	_flame(canvas, s + Vector2(-6, 0), 26.0, fire, seed)
+	_flame(canvas, s + Vector2(7, 2), 20.0, region.color(&"fire_red"), seed + 5)
+	canvas.draw_circle(s + Vector2(0, -12), 34.0, Color(fire, 0.1))
+	view.note_light(canvas, s, FIRE_LIGHT, fire)
+
+
+func _draw_engine(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s, 200.0):
+		return
+	Depth.cast(canvas, style, s, 50.0, 70.0, 0.8)
+	TerrainArt.draw_prop(canvas, "prop_catapult_0", s, Color.WHITE, Vector2.ONE * 1.1, false)
+
+
+func _draw_drum(canvas: CanvasItem, p: Vector2) -> void:
+	var s := at(p)
+	if not _visible(canvas, s):
+		return
+	Depth.cast(canvas, style, s, 26.0, 40.0, 0.8)
+	TerrainArt.draw_prop(canvas, "prop_war_drum", s, Color.WHITE, Vector2.ONE, false)
+
+
+# --- The castle's outer wall and its gate ---
+
+func _draw_outer_wall(canvas: CanvasItem) -> void:
+	var view_rect := ArenaView.screen_rect(canvas).grow(200.0)
+	var foot_y := at(Vector2(0, _wall_y)).y
+	if foot_y - GATEHOUSE_HEIGHT - ROOF_HEIGHT > view_rect.end.y or foot_y + 200.0 < view_rect.position.y:
+		return
+	var top := foot_y - WALL_HEIGHT
+	var reach := _half_x + LAND_MARGIN
+	for wall in [Rect2(-reach, _wall_y - WALL_THICK, reach - GATE_HALF + 10.0, WALL_THICK),
+			Rect2(GATE_HALF - 10.0, _wall_y - WALL_THICK, reach - GATE_HALF + 10.0, WALL_THICK)]:
+		_block(canvas, wall, WALL_HEIGHT, style.keep_light, style.keep_stone, 1.5)
+		_merlons(canvas, at(wall.position).x, at(Vector2(wall.end.x, wall.position.y)).x, top, view_rect)
+		var a := at(Vector2(wall.position.x, _wall_y)).x
+		var b := at(Vector2(wall.end.x, _wall_y)).x
+		canvas.draw_rect(Rect2(a, top + 14.0, b - a, 5.0), style.keep_light.lightened(0.12))
+		var x := a + 60.0
+		while x < b - 40.0:
+			if x > view_rect.position.x and x < view_rect.end.x:
+				_poly(canvas, _rect(Rect2(x - 4.0, top + 40.0, 8.0, 36.0)), style.void_color, 1.0)
+			x += WALL_SLIT_STEP
+	# Towers along the wall, each with a torch on its face; banners and torches between.
+	var tx := -reach + 100.0
+	while tx < reach:
+		if absf(tx) > GATE_HALF + 160.0:
+			var foot := at(Vector2(tx, _wall_y + 12.0))
+			if foot.x > view_rect.position.x and foot.x < view_rect.end.x:
+				_draw_tower(canvas, foot, WALL_TOWER_WIDTH, WALL_TOWER_HEIGHT, int(tx))
+				_draw_torch(canvas, foot + Vector2(0, -WALL_HEIGHT * 0.55), int(tx))
+		var mid := tx + WALL_TOWER_STEP / 2.0
+		var bx := at(Vector2(mid, _wall_y)).x
+		if absf(mid) > GATE_HALF + 60.0 and bx > view_rect.position.x and bx < view_rect.end.x:
+			_draw_banner(canvas, Vector2(bx, top + 22.0))
+			_draw_torch(canvas, Vector2(bx - 70.0, top - 4.0), int(bx))
+			_draw_torch(canvas, Vector2(bx + 70.0, top - 4.0), int(bx) + 7)
+		tx += WALL_TOWER_STEP
+	_draw_gatehouse(canvas)
+
+
+## The gatehouse: two towers, a battlemented front block, an arch with the portcullis down, torches and banners.
+## Its damage follows the gate's strength: cracks, then fire on the lintel, then a bent portcullis with rubble at its
+## foot, at zero a torn away portcullis and a dark gap.
+func _draw_gatehouse(canvas: CanvasItem) -> void:
+	var foot := at(Vector2(0, _wall_y))
+	var strength := gate_ratio() * 100.0
+	var lx0 := at(Vector2(-PASSAGE_HALF, _wall_y)).x
+	var lx1 := at(Vector2(PASSAGE_HALF, _wall_y)).x
+	var view_rect := ArenaView.screen_rect(canvas).grow(300.0)
+	_block(canvas, Rect2(-GATE_HALF, _wall_y - WALL_THICK - 20.0, GATE_HALF * 2.0, WALL_THICK + 20.0), GATE_LINTEL + 30.0,
+		style.keep_light, style.keep_stone, 1.5)
+	var top := foot.y - GATE_LINTEL - 30.0
+	_merlons(canvas, at(Vector2(-GATE_HALF, _wall_y)).x + 6.0, at(Vector2(GATE_HALF, _wall_y)).x - 6.0, top, view_rect)
+	var half := (lx1 - lx0) / 2.0
+	var arch := PackedVector2Array([Vector2(lx0, foot.y), Vector2(lx0, foot.y - GATE_ARCH + 30.0)])
+	for k in 11:
+		var a := PI + PI * k / 10.0
+		arch.append(Vector2(foot.x + cos(a) * half, foot.y - GATE_ARCH + 30.0 + sin(a) * 34.0))
+	arch.append(Vector2(lx1, foot.y - GATE_ARCH + 30.0))
+	arch.append(Vector2(lx1, foot.y))
+	_poly(canvas, arch, style.void_color, 0.0)
+	_gate_frame(canvas, foot, half, GATE_ARCH - half, 14.0, style.keep_light)
+	var grille := Rect2(lx0 + 4, foot.y - GATE_ARCH + 4.0, lx1 - lx0 - 8, GATE_ARCH - 4.0)
+	if strength > 0.0:
+		if strength < BROKEN_BELOW:
+			# Bent and holed: the portcullis sags to one side and its lower bars are gone.
+			grille.position.y += 10.0
+			TerrainArt.draw_portcullis(canvas, grille, style.iron.darkened(0.25))
+			for k in 4:
+				var gx := grille.position.x + grille.size.x * (0.2 + k * 0.2)
+				canvas.draw_line(Vector2(gx, foot.y - 6.0 - k * 6.0), Vector2(gx + 6.0, foot.y - 34.0 - k * 4.0), style.void_color, 6.0)
+		else:
+			TerrainArt.draw_portcullis(canvas, grille, style.iron)
+	else:
+		# Fallen: only stubs of the portcullis hang under the arch.
+		var stub := Rect2(grille.position, Vector2(grille.size.x, grille.size.y * 0.3))
+		TerrainArt.draw_portcullis(canvas, stub, style.iron.darkened(0.35))
+	for side in [-1.0, 1.0]:
+		var tf := at(Vector2(side * (GATE_HALF - 30.0), _wall_y + 16.0))
+		_draw_tower(canvas, tf, GATE_TOWER_WIDTH, GATEHOUSE_HEIGHT, int(side * 31))
+		_draw_banner(canvas, tf + Vector2(0, -GATEHOUSE_HEIGHT * 0.6))
+		_draw_torch(canvas, Vector2(foot.x + side * (half + 26.0), foot.y - GATE_ARCH * 0.62), int(side * 9) + 4)
+	if strength < CRACKS_BELOW:
+		var cracks := 3 if strength >= BROKEN_BELOW else 6
 		for k in cracks:
-			var x := left + 14.0 + float((k * 53) % int(GATE_WIDTH - 28.0))
-			var y := top - 26.0 + float((k * 37) % 120)
-			canvas.draw_polyline(PackedVector2Array([Vector2(x, y), Vector2(x + 9, y + 14), Vector2(x - 4, y + 26),
-				Vector2(x + 6, y + 40)]), Color(style.ink, 0.9), 2.0)
+			TerrainArt.draw_prop(canvas, "prop_wall_crack", Vector2(foot.x + (-110 + (k % 3) * 100) + (k / 3) * 40, foot.y - 40.0 - (k % 2) * 60.0 - (k / 3) * 30.0),
+				style.ink, Vector2.ONE * GATE_CRACK_SCALE)
+	if strength < FIRE_BELOW:
+		var fire := region.color(&"fire")
+		var lintel := foot.y - GATE_ARCH - 4.0
+		# Soot over the arch, then the fire on the lintel and up on the battlements.
+		canvas.draw_set_transform(Vector2(foot.x, lintel - 20.0), 0.0, Vector2(1.0, 0.45))
+		canvas.draw_circle(Vector2.ZERO, GATE_SOOT_RADIUS, Color(style.ink, GATE_SOOT_ALPHA))
+		canvas.draw_set_transform(Vector2.ZERO)
+		for k in 5:
+			_flame(canvas, Vector2(foot.x - 92 + k * 46, lintel - (k % 2) * 10.0), GATE_FLAME + (k % 2) * 10, fire, k * 5)
+		for k in 3:
+			_flame(canvas, Vector2(foot.x - 60 + k * 60, top + 4.0), GATE_FLAME * 0.8, fire, k * 7 + 2)
+		view.note_light(canvas, Vector2(foot.x, foot.y + 40.0), GATE_FIRE_LIGHT, fire)
+	if strength < BROKEN_BELOW:
+		for k in 5:
+			TerrainArt.draw_prop(canvas, "prop_rubble", Vector2(foot.x - 120 + k * 60, foot.y + 10 + (k % 2) * 8), style.keep_stone, Vector2.ONE * 0.9)
+
+
+# --- The Kingdom's pennant on its soldiers ---
+
+## ArenaView.fighter_marks: a small pennant in the Kingdom's crimson with its gold diamond on a pole at the back of
+## each of the Kingdom's soldiers (not the leader: the character has its own ring and HUD). Drawn before the body
+## (`behind`) when the soldier faces the camera, after it when it faces away, so it always sits on the back.
+func draw_fighter_mark(canvas: CanvasItem, i: int, f: FighterState, feet: Vector2, behind: bool) -> void:
+	if not run.allies.has(i) or f.status == FighterState.Status.KO or f.is_tombstone():
+		return
+	var facing := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
+	if (facing.y > 0.0) != behind:
+		return
+	var back := -signf(facing.x) if absf(facing.x) > 0.1 else 1.0
+	var h := FIGURE_HEIGHT * f.stats.size_percent() / 100.0
+	var base := feet + Vector2(back * PENNANT_BACK, -h * 0.45)
+	var top := feet + Vector2(back * (PENNANT_BACK + 2.0), -h - PENNANT_OVER)
+	canvas.draw_line(base, top, style.ink, 4.0)
+	canvas.draw_line(base, top, style.wood_light, 2.0)
+	var wave := 0.0 if _reduced() else sin(_tick() * PENNANT_FLUTTER_SPEED + i) * PENNANT_FLUTTER
+	var w := PENNANT_SIZE.x
+	var hh := PENNANT_SIZE.y
+	var cloth := PackedVector2Array([top + Vector2(0, 2), top + Vector2(back * w, 4 + wave), top + Vector2(back * w * 0.8, hh * 0.55 + wave),
+		top + Vector2(back * w, hh + wave), top + Vector2(0, hh)])
+	canvas.draw_colored_polygon(cloth, style.banner.lightened(0.08))
+	canvas.draw_polyline(cloth + PackedVector2Array([cloth[0]]), style.ink, 1.5)
+	var d := top + Vector2(back * w * 0.42, hh * 0.55 + wave * 0.5)
+	canvas.draw_colored_polygon(PackedVector2Array([d + Vector2(0, -5), d + Vector2(4, 0), d + Vector2(0, 5), d + Vector2(-4, 0)]), style.grace)
+	canvas.draw_circle(top, 3.0, style.grace)

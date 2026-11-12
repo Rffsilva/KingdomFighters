@@ -1577,6 +1577,15 @@ const FIGHTER_SHADOW_HEIGHT := 0.55
 ## Whether the ring under a fighter follows its side of the fight instead of its place in the list (a battle: every
 ## soldier on the player's side is gold, every enemy red; other modes keep the ring by index).
 var team_rings := false
+## A scene's own marks on a fighter, Callable(canvas, i, f, feet, behind): called before the body is drawn (behind
+## true) and after it (false). The sieges' Kingdom pennants (BattlePainter.draw_fighter_mark). View only.
+var fighter_marks := Callable()
+
+
+## Whether `f` stands against the HUD's fighter where the rings show sides (team_rings).
+func _hostile_side(f: FighterState) -> bool:
+	return team_rings and sim != null and hud_fighter >= 0 and hud_fighter < sim.fighters.size() \
+		and CombatSim.hostile(sim.fighters[hud_fighter], f)
 
 
 ## The color of the ring under fighter `i`.
@@ -1709,6 +1718,8 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 	var slab_front := Facing.VECTORS[f.facing].y >= 0
 	if slab and not slab_front:
 		_draw_gate_slab(f)
+	if fighter_marks.is_valid():
+		fighter_marks.call(self, i, f, feet, true)
 	if not _drawn_by_scene(f):
 		var drawn_feet := feet - Vector2(0, _hover_of(f) + _fly_of(f))
 		_painter_of(f).draw(self, f, drawn_feet, Y_SCALE, walk.get("ticks", 0), sim.tick, tint)
@@ -1719,6 +1730,8 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 			if _fx.trails.has(i):
 				_arcs_drawn += 1
 				_fx.draw_swing(i, drawn_feet, sim.tick)
+	if fighter_marks.is_valid():
+		fighter_marks.call(self, i, f, feet, false)
 	# A Super being gathered: facets pulled in to the chest.
 	_fx.draw_gather(i, f, feet, feet - Vector2(0, _head_top(f) * 0.5))
 	if slab and slab_front:
@@ -2533,14 +2546,16 @@ func _draw_boss_mark(f: FighterState, feet: Vector2) -> void:
 func _draw_rank_mark(f: FighterState, feet: Vector2) -> void:
 	var elite: bool = f.stats.unit.rank >= 2
 	var r := float(f.stats.radius()) * RANK_MARK_REACH
-	# Bone for a Champion, gold for an Elite: never red, so it never reads as the enemy ring.
-	var color := STYLE.grace if elite else STYLE.bone
+	# Bone for a Champion, gold for an Elite: never red, so it never reads as the enemy ring. Where rings show the
+	# sides (team_rings, the sieges) gold is ours: an enemy Elite's mark is the enemy's red, never gold.
+	var hostile := _hostile_side(f)
+	var color := (STYLE.team_colors[1] if hostile else STYLE.grace) if elite else STYLE.bone
 	var pulse := 0.85 + 0.15 * sin(sim.tick * 0.08)
 	draw_set_transform(feet, 0.0, Vector2(1.0, Y_SCALE))
 	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(STYLE.ink, 0.6), RANK_MARK_WIDTH + 3.0)
 	_arc(Vector2.ZERO, r, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA * pulse), RANK_MARK_WIDTH)
 	if elite:
-		_floor_wash(r, Color(STYLE.grace_dark, 0.18 * pulse))
+		_floor_wash(r, Color(STYLE.ink if hostile else STYLE.grace_dark, 0.18 * pulse))
 		_arc(Vector2.ZERO, r * 0.86, 0.0, TAU, 0, Color(color, RANK_MARK_ALPHA * 0.6), 1.5)
 		for k in RANK_MARK_TEETH:
 			var a := PI * 0.5 + TAU * k / RANK_MARK_TEETH

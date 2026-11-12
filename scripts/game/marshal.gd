@@ -7,7 +7,7 @@ extends CanvasLayer
 ## picks the threat of the siege (1 to the highest won) and sends the character to defend the gate (`defend`).
 ## An empty army warns once and still lets the player go. Solo uses the device's Kingdom (AccountChest.realm); in an
 ## Online Kingdom hiring goes through the server (`realm_hire`), the fight itself is solo in step 1.
-## The whole mode is hidden until its final art lands: `available()` is false for players unless the dev flag is on.
+## The mode is open to players (`ENABLED_FOR_ALL`); `available()` is the one place that says so.
 ## Gamepad: D-pad or left stick, A to press, Start closes. Keyboard: arrows or WASD, Enter, Esc. Touch: tap.
 
 signal closed
@@ -19,8 +19,8 @@ signal changed
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const BATTLE: BattleConfig = preload("res://data/battles/battle_config.tres")
 const KINGDOM: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
-## Flip to true when the final art lands (docs/todo.md): until then only the dev flag shows the Marshal.
-const ENABLED_FOR_ALL := false
+## Open to players since 2026-11-12; false would show the Marshal only with the dev flag.
+const ENABLED_FOR_ALL := true
 ## The level the Marshal opens at (StopReveal reads it).
 const OPEN_LEVEL := 10
 const TILE := 92
@@ -236,6 +236,7 @@ func _build() -> void:
 	_header = MenuHeader.new()
 	_header.overlay_parent = _panel
 	_header.title.text = "Marshal"
+	_header.help_topic = &"battles"
 	column.add_child(_header)
 	_body = VBoxContainer.new()
 	_body.add_theme_constant_override("separation", 10)
@@ -273,13 +274,9 @@ func _mark(parent: Control, texture: Texture2D, text: String, size := 20, color 
 	row.add_child(l)
 
 
-## The icon of a kind of soldier: its rank's emblem (the archer shows its bow).
-func kind_texture(kind: StringName) -> Texture2D:
-	if kind == &"archer":
-		var bow := BATTLE.weapon_of(kind)
-		if bow != null and ItemIcons.has_icon(bow):
-			return ItemIcons.texture(bow)
-	return ItemIcons.rank_texture(BattleConfig.unit_of(kind))
+## The icon of a kind of the Kingdom's soldiers (art/icons/menu/soldier_<kind>.png, tools/lowpoly/menu_glyphs.py).
+static func kind_texture(kind: StringName) -> Texture2D:
+	return ItemIcons.menu_texture(StringName("soldier_%s" % kind))
 
 
 ## The refusal of `problem` as an icon and numbers (never a sentence): gold the treasury lacks, the army's count,
@@ -372,6 +369,9 @@ func _fill(focus: StringName) -> void:
 		_line(message, 16, STYLE.grace)
 	_defend = Button.new()
 	_defend.text = "Defend"
+	_defend.icon = ItemIcons.menu_texture(&"siege_gate")
+	_defend.expand_icon = false
+	_defend.add_theme_constant_override("icon_max_width", 36)
 	_defend.name = "defend"
 	_defend.custom_minimum_size = Vector2(0, 48)
 	_defend.add_theme_font_size_override("font_size", 20)
