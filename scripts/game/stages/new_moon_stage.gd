@@ -8,10 +8,14 @@ extends SkillStage
 const LOOK := &"new_moon"
 ## Ticks the after stays once the Skill is over (decals and settling pieces).
 const AFTER_TICKS := 140
-## The moon behind the caster: radius, how high over the head, how far behind.
-const MOON_RADIUS := 72.0
-const MOON_LIFT := 70.0
+## The moon in the sky behind the caster (perspective pass 2026-11-12: high and smaller, far behind the
+## fight, sorted behind every fighter within MOON_DEPTH px up the screen): radius, how high over the head,
+## how far behind; the moonlight's pool on the floor round the caster (px).
+const MOON_RADIUS := 58.0
+const MOON_LIFT := 120.0
 const MOON_BACK := 34.0
+const MOON_DEPTH := 120.0
+const MOONLIGHT_POOL := 70.0
 ## How much of the body still shows while it has vanished; ticks it takes to come back after the cut.
 const VANISH_ALPHA := 0.22
 const REAPPEAR_TICKS := 8
@@ -31,6 +35,68 @@ func after_ticks() -> int:
 
 func draw_under(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
 	_moon_floor(run, f, feet, al)
+
+
+## The moonlight on the floor round the caster, and the cut's dark splash where the prey stood.
+func draw_floor(run: Dictionary, al: float) -> void:
+	var a: ActionData = run.action
+	var rise := ease_out(float(int(run.at) + 1) / a.startup)
+	light_pool(to_screen(run.pos), MOONLIGHT_POOL, run.colors[1], al * rise * (1.0 - _moon_set(run)))
+	var since := _cut_since(run)
+	if since >= 0 and since < CUT_SNAP + CUT_HOLD:
+		var at_pos: Vector2i = run.hit_pos if int(run.hit_tick) >= 0 else run.pos
+		var r := CUT_RADIUS * (1.0 if int(run.hit_tick) >= 0 else 0.7)
+		v._draw_ring(to_screen(at_pos), r * 0.9 * ease_out(float(since + 1) / CUT_SNAP),
+			[ArenaView.STYLE.void_color, run.colors[0]], al, 4.0)
+
+
+## The moon stands in the sky far behind the caster: it sorts behind every fighter near it.
+func standing(run: Dictionary, al: float) -> void:
+	if ended(run):
+		return
+	var a: ActionData = run.action
+	var rise := ease_out(float(int(run.at) + 1) / a.startup)
+	var moon_al := al * rise * (1.0 - _moon_set(run))
+	if moon_al <= 0.01:
+		return
+	var me := int(run.get("me", -1))
+	var f: FighterState = v.sim.fighters[me] if me >= 0 and me < v.sim.fighters.size() else null
+	var feet := to_screen(run.pos)
+	var head := head_top(f) if f != null else float(ArenaView.RIG.shoulder_height)
+	var along := screen_dir(int(run.facing))
+	var colors: Array = run.colors
+	stand(feet - Vector2(0, MOON_DEPTH), func():
+		var c := feet + Vector2(-along.x * MOON_BACK, -(head + MOON_LIFT) + (1.0 - rise) * 40.0)
+		var r := MOON_RADIUS * (0.7 + 0.3 * rise) * (1.0 - 0.5 * _moon_set(run))
+		var bulge := Vector2(-1.0 if along.x >= 0.0 else 1.0, 0.25).normalized()
+		v._facet(c, r * 1.3, Color(colors[0], 0.22 * moon_al))
+		v._facet(c, r * 1.05, Color(colors[0], 0.18 * moon_al))
+		v._inked(lune(c, r, bulge, 0.36), Color(colors[1], moon_al), 3.5)
+		v.draw_polyline(lune(c, r * 0.86, bulge, 0.12), Color(colors[0], 0.8 * moon_al), 2.0))
+
+
+func start(run: Dictionary, _sim: CombatSim, i: int, _f: FighterState) -> void:
+	run.me = i
+
+
+## 0 to 1: the moon setting into the cut.
+func _moon_set(run: Dictionary) -> float:
+	if int(run.hit_tick) >= 0:
+		return clampf(float(v.sim.tick - int(run.hit_tick)) / 4.0, 0.0, 1.0)
+	return 0.0
+
+
+## Ticks into the cut (-1 before it).
+func _cut_since(run: Dictionary) -> int:
+	var hit := int(run.hit_tick)
+	var a: ActionData = run.action
+	if hit >= 0:
+		return v.sim.tick - hit
+	if int(run.ended) < 0 and a != null and int(run.at) >= a.startup + a.active:
+		return int(run.at) - a.startup - a.active
+	if int(run.ended) >= 0:
+		return v.sim.tick - int(run.ended) + CUT_SNAP + CUT_HOLD
+	return -1
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -67,22 +133,7 @@ func _moon_floor(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> 
 	var at := int(run.at)
 	var colors: Array = run.colors
 	var night := ArenaView.STYLE.void_color
-	var along := v._screen_dir(int(run.facing))
-	# The moon rises behind the caster through the startup and sets into the cut.
-	var rise := ease_out(float(at + 1) / a.startup)
-	var set := 0.0
-	if int(run.hit_tick) >= 0:
-		set = clampf(float(v.sim.tick - int(run.hit_tick)) / 4.0, 0.0, 1.0)
-	var moon_al := al * rise * (1.0 - set)
-	if moon_al > 0.01:
-		var c := feet + Vector2(-along.x * MOON_BACK, -(v._head_top(f) + MOON_LIFT) + (1.0 - rise) * 40.0)
-		var r := MOON_RADIUS * (0.7 + 0.3 * rise) * (1.0 - 0.5 * set)
-		v._facet(c, r * 1.3, Color(colors[0], 0.22 * moon_al))
-		v._facet(c, r * 1.05, Color(colors[0], 0.18 * moon_al))
-		var lune := lune(c, r, Vector2(-1.0 if along.x >= 0.0 else 1.0, 0.25).normalized(), 0.36)
-		v._inked(lune, Color(colors[1], moon_al), 3.5)
-		v.draw_polyline(lune(c, r * 0.86, Vector2(-1.0 if along.x >= 0.0 else 1.0, 0.25).normalized(), 0.12),
-			Color(colors[0], 0.8 * moon_al), 2.0)
+	# (The moon rises in the sky behind the caster: standing.)
 	# Shadow lifting off the feet as the caster vanishes.
 	if at < a.startup + 4:
 		for n in 8:
@@ -112,15 +163,8 @@ func _moon_floor(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> 
 func _moon_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var hit := int(run.hit_tick)
-	var a: ActionData = run.action
-	var since := -1
-	if hit >= 0:
-		since = v.sim.tick - hit
-	elif int(run.ended) < 0 and a != null and int(run.at) >= a.startup + a.active:
-		# A whiff still cuts the night where the dash ended, smaller.
-		since = int(run.at) - a.startup - a.active
-	elif int(run.ended) >= 0:
-		since = v.sim.tick - int(run.ended) + CUT_SNAP + CUT_HOLD
+	# A whiff still cuts the night where the dash ended, smaller.
+	var since := _cut_since(run)
 	if since < 0 or since >= CUT_SNAP + CUT_HOLD + CUT_SPLIT:
 		return
 	var at_pos: Vector2i = run.hit_pos if hit >= 0 else run.pos
@@ -133,9 +177,7 @@ func _moon_air(run: Dictionary, al: float) -> void:
 	var split := clampf(float(since - CUT_SNAP - CUT_HOLD) / CUT_SPLIT, 0.0, 1.0)
 	var cut_al := al * (1.0 - split)
 	var perp := dir.orthogonal()
-	# Dark splash on the floor where the prey stood.
-	if since < CUT_SNAP + CUT_HOLD:
-		v._draw_ring(v.to_screen(at_pos), r * 0.9 * snap, [ArenaView.STYLE.void_color, colors[0]], al, 4.0)
+	# (The dark splash on the floor where the prey stood: draw_floor.)
 	# Two copies of the cut drift apart as it splits: the night side darker, the moon side bright.
 	for half in [-1.0, 1.0]:
 		var c: Vector2 = chest + perp * float(half) * CUT_DRIFT * ease_out(split) + dir * CUT_DRIFT * 0.3 * split

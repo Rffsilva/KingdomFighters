@@ -53,6 +53,13 @@ const AFTER_TICKS_DEFAULT := 60
 ## counts, so a horde of casters does not multiply the cost.
 const DRAW_CAP := 400
 const CROWD_RUNS := 3
+## A contact shadow's flattening (on top of Y_SCALE) and darkness; a light pool's wash, its ring's size (share
+## of the pool) and the ring's opacity.
+const CONTACT_SHADOW_SQUASH := 0.45
+const CONTACT_SHADOW_ALPHA := 0.5
+const LIGHT_POOL_WASH := 0.22
+const LIGHT_POOL_RING := 0.8
+const LIGHT_POOL_RING_ALPHA := 0.55
 
 var v: ArenaView
 ## Set by the dispatcher each frame: more than CROWD_RUNS runs are alive.
@@ -98,6 +105,28 @@ func draw_after_floor(_run: Dictionary, _al: float) -> void:
 ## Over everything (after projectiles), while running and through the after: sky pieces, falling things.
 func draw_air(_run: Dictionary, _al: float) -> void:
 	pass
+
+
+## Under every fighter while the run is on (drawn with the floor, before any body): floor marks at a spot
+## away from the caster, such as a target's ring or a reticle on the ground, that must never cover a fighter
+## standing behind them.
+func draw_floor(_run: Dictionary, _al: float) -> void:
+	pass
+
+
+## Standing parts (upright things with a foot on the floor away from the caster: a funnel, a cross, a column
+## at a target's spot) sorted by depth against every fighter: call `stand(foot, drawer)` for each here. Called
+## once a frame before the fighters are drawn, while running and through the after.
+func standing(_run: Dictionary, _al: float) -> void:
+	pass
+
+
+## Whether the shared projectile look (its head, trail, area shape, sky strike and end burst) still draws over
+## the projectiles this stage's Skills spawn. The default hides it: the stage draws its own picture at each
+## projectile. A stage that draws THROUGH the live projectiles and wants the generic head as well, or draws
+## nothing where a projectile is, returns true so the player still sees where it is.
+func keep_projectiles() -> bool:
+	return false
 
 
 ## How much of the caster's body shows (1.0 whole) while the run is on.
@@ -298,6 +327,33 @@ func bolt(a: Vector2, b: Vector2, color: Color, width: float, seed: int) -> void
 ## Lights the scene (SceneLight) at `spot` for a moment: call once, on the tick something flares.
 func light(spot: Vector2, radius: float, color: Color) -> void:
 	v.note_light(v, spot, radius, color)
+
+
+# --- Drawing: the three spaces (floor, standing, air; specs/stage-group-brief.md "Perspective") ---
+
+## Queues an upright part whose foot is the screen point `foot`: `drawer` (no arguments) is called in depth
+## order with the fighters and props, so it stands behind a fighter further down the screen and in front of
+## one further up. Call it from `standing`; draw with the usual helpers inside `drawer`.
+func stand(foot: Vector2, drawer: Callable) -> void:
+	v._supers.queue_stand(foot, drawer)
+
+
+## A contact shadow: a squashed ink ellipse `r` px wide at a standing part's foot (kept with Reduced effects).
+func contact_shadow(foot: Vector2, r: float, al: float) -> void:
+	if al <= 0.01 or r <= 0.5:
+		return
+	v.draw_set_transform(foot, 0.0, Vector2(1.0, ArenaView.Y_SCALE * CONTACT_SHADOW_SQUASH))
+	v._facet(Vector2.ZERO, r, Color(ArenaView.STYLE.ink, CONTACT_SHADOW_ALPHA * al))
+	v.draw_set_transform(Vector2.ZERO)
+
+
+## A light pool on the floor under something in the air: a soft wash (none with Reduced effects) and a thin
+## squashed ring that stays, so the eye can place the thing over its floor point.
+func light_pool(foot: Vector2, r: float, color: Color, al: float) -> void:
+	if al <= 0.01 or r <= 0.5:
+		return
+	wash(foot, r, Color(color, LIGHT_POOL_WASH * al))
+	floor_arc(foot, r * LIGHT_POOL_RING, 0.0, TAU, Color(color, LIGHT_POOL_RING_ALPHA * al), 2.0, 2.0)
 
 
 # --- Drawing: shared motifs ---

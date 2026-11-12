@@ -24,6 +24,13 @@ const KNIFE_LENGTH := 44.0
 const KNIFE_FLY := 4
 ## The great thrown blade: times a knife, how far past the prey it flies, ticks it flies.
 const GREAT_BLADE := 3.0
+## Perspective pass (2026-11-12): the reticle lies on the floor round the prey's feet (a target mark, never
+## flat across a standing body); the knives hang at this height over a floor ring round the prey and sort
+## with every fighter by their floor point; each has a small shadow (px) under it.
+const KNIFE_HEIGHT := 46.0
+const KNIFE_SHADOW := 7.0
+## The great blade's shadow on the floor (px).
+const BLADE_SHADOW := 16.0
 const THROW_PAST := 230.0
 const THROW_TICKS := 16
 
@@ -42,7 +49,19 @@ func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 
 
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
-	_quarry_floor(run, feet, al)
+	_quarry_dash(run, feet, al)
+
+
+func draw_floor(run: Dictionary, al: float) -> void:
+	_quarry_floor(run, al)
+	_reticle(run, al)
+
+
+## The knives round the prey stand in the air over their floor points.
+func standing(run: Dictionary, al: float) -> void:
+	if ended(run):
+		return
+	_knives(run, al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -78,9 +97,7 @@ func _part(run: Dictionary) -> StringName:
 	return &"dash"
 
 
-func _quarry_floor(run: Dictionary, feet: Vector2, al: float) -> void:
-	var a: ActionData = run.action
-	var at := int(run.at)
+func _quarry_floor(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	if _part(run) != &"dash":
 		# The killing ground: a ring round the prey, chevrons pointing in, closing while the knives land.
@@ -97,7 +114,20 @@ func _quarry_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 			var chev := PackedVector2Array([v._ground(prey, dir * r * 1.0 + o * 12.0), tip, v._ground(prey, dir * r * 1.0 - o * 12.0)])
 			v.draw_polyline(chev, Color(ArenaView.STYLE.ink, 0.7 * al), 7.0)
 			v.draw_polyline(chev, Color(colors[0], al), 3.5)
+	if _part(run) == &"finisher":
+		# The great blade's shadow runs along the floor under it.
+		var u := clampf(float(int(run.at) + 1) / THROW_TICKS, 0.0, 1.0)
+		if u < 1.0:
+			var along := v._screen_dir(int(run.facing))
+			contact_shadow(to_screen(run.pos).lerp(_prey_feet(run) + along * THROW_PAST, ease_out(u)), BLADE_SHADOW, al)
+
+
+func _quarry_dash(run: Dictionary, feet: Vector2, al: float) -> void:
+	if _part(run) != &"dash":
 		return
+	var a: ActionData = run.action
+	var at := int(run.at)
+	var colors: Array = run.colors
 	# The hunter flies as an arrow: a shaft from where it set off, fletching at the start.
 	var origin := v.to_screen(run.origin)
 	var k := at - a.move_start
@@ -123,35 +153,10 @@ func _quarry_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var prey := _prey_feet(run)
 	var chest := prey - Vector2(0, ArenaView.RIG.hip_height + 8.0)
-	var t := run_tick(run)
 	var part := _part(run)
 	var ended := int(run.ended) >= 0
 	var a: ActionData = run.action
 	var at := int(run.at)
-	# The reticle: brackets snapping in onto the prey, turning a quarter as they lock; at the finisher they
-	# close tighter and turn again, then fade.
-	var lock := ease_out(float(t + 1) / LOCK_TICKS)
-	var size := RETICLE * (1.0 + RETICLE_WIDE * (1.0 - lock))
-	var turn := (1.0 - lock) * PI * 0.5
-	var ret_al := al
-	if part == &"finisher" or ended:
-		var fin := clampf(float(at + 1) / 10.0, 0.0, 1.0) if not ended else 1.0
-		size *= 1.0 - 0.3 * fin
-		turn += PI * 0.25 * fin
-		ret_al *= 1.0 - (clampf(float(v.sim.tick - int(run.ended)) / 12.0, 0.0, 1.0) if ended else 0.0)
-	if ret_al > 0.01:
-		v.draw_set_transform(chest, turn, Vector2.ONE)
-		for c in 4:
-			var corner := Vector2.from_angle(PI * 0.25 + PI * 0.5 * c) * size
-			var d1 := Vector2.from_angle(PI * 0.25 + PI * 0.5 * c + PI * 0.75) * size * 0.45
-			var d2 := Vector2.from_angle(PI * 0.25 + PI * 0.5 * c - PI * 0.75) * size * 0.45
-			var bracket := PackedVector2Array([corner + d1, corner, corner + d2])
-			v.draw_polyline(bracket, Color(ArenaView.STYLE.ink, 0.8 * ret_al), 9.0)
-			v.draw_polyline(bracket, Color(colors[0], ret_al), 5.0)
-			v.draw_polyline(bracket, Color(colors[1], ret_al), 1.5)
-		var pip := PackedVector2Array([Vector2(0, -6), Vector2(6, 0), Vector2(0, 6), Vector2(-6, 0)])
-		v._inked(pip, Color(colors[0], ret_al), 2.0)
-		v.draw_set_transform(Vector2.ZERO)
 	if ended:
 		return
 	# Before the dash: an aim line runs from the hunter to the prey.
@@ -162,7 +167,54 @@ func _quarry_air(run: Dictionary, al: float) -> void:
 			var u0 := fmod(n / 7.0 + v.sim.tick * 0.05, 1.0)
 			var p0 := me + span * u0
 			v.draw_line(p0, p0 + span * 0.07, Color(colors[1], 0.7 * al), 3.0)
-	# The volley: two knives fly in each rehit and stick in a ring round the prey.
+	if part == &"finisher":
+		# The great blade is thrown through the prey (the knives burst out in standing).
+		var u := clampf(float(at + 1) / THROW_TICKS, 0.0, 1.0)
+		var along := v._screen_dir(int(run.facing))
+		var me := v.to_screen(run.pos) - Vector2(0, ArenaView.RIG.shoulder_height)
+		var flight := me.lerp(chest + along * THROW_PAST, ease_out(u))
+		if u < 1.0:
+			v.draw_line(flight - along * 90.0, flight, Color(colors[0], 0.6 * al * (1.0 - u)), 14.0)
+			v.draw_line(flight - along * 60.0, flight, Color(colors[1], al * (1.0 - u)), 4.0)
+			knife(flight, along.rotated(u * 9.0), KNIFE_LENGTH * GREAT_BLADE, colors, al, true)
+
+
+## The reticle on the floor round the prey's feet: brackets snapping in, turning a quarter as they lock; at
+## the finisher they close tighter and turn again.
+func _reticle(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var feet := _prey_feet(run)
+	var lock := ease_out(float(run_tick(run) + 1) / LOCK_TICKS)
+	var size := RETICLE * (1.0 + RETICLE_WIDE * (1.0 - lock))
+	var turn := (1.0 - lock) * PI * 0.5
+	if _part(run) == &"finisher":
+		var fin := clampf(float(int(run.at) + 1) / 10.0, 0.0, 1.0)
+		size *= 1.0 - 0.3 * fin
+		turn += PI * 0.25 * fin
+	if al <= 0.01:
+		return
+	for c in 4:
+		var base := PI * 0.25 + PI * 0.5 * c + turn
+		var corner := Vector2.from_angle(base) * size
+		var d1 := Vector2.from_angle(base + PI * 0.75) * size * 0.45
+		var d2 := Vector2.from_angle(base - PI * 0.75) * size * 0.45
+		var bracket := PackedVector2Array([ground(feet, corner + d1), ground(feet, corner), ground(feet, corner + d2)])
+		v.draw_polyline(bracket, Color(ArenaView.STYLE.ink, 0.8 * al), 9.0)
+		v.draw_polyline(bracket, Color(colors[0], al), 5.0)
+		v.draw_polyline(bracket, Color(colors[1], al), 1.5)
+
+
+## The knives: two fly in each rehit of the volley and hang in a ring round the prey at KNIFE_HEIGHT over the
+## floor, each sorted by its floor point; at the finisher they burst out and fall.
+func _knives(run: Dictionary, al: float) -> void:
+	var part := _part(run)
+	if part == &"dash":
+		return
+	var a: ActionData = run.action
+	var at := int(run.at)
+	var colors: Array = run.colors
+	var prey := _prey_feet(run)
+	var aim := prey - Vector2(0, KNIFE_HEIGHT)
 	if part == &"volley":
 		var every := maxi(a.rehit_interval, 2)
 		var since := at - a.startup
@@ -172,26 +224,24 @@ func _quarry_air(run: Dictionary, al: float) -> void:
 			var fly := clampf(float(since - arrive + KNIFE_FLY) / KNIFE_FLY, 0.0, 1.0)
 			if fly <= 0.0:
 				continue
-			var ang := TAU * (k + v._hash(int(run.seed), k) * 0.6) / KNIVES_MAX
-			var dir := Vector2.from_angle(ang)
-			var dist := lerpf(KNIFE_FROM, KNIFE_STUCK, fly * fly)
-			var at_pt := chest + Vector2(dir.x, dir.y * 0.7) * dist
-			knife(at_pt, (chest - at_pt).normalized(), KNIFE_LENGTH, colors, al, fly < 1.0)
-	if part == &"finisher":
-		# The ring of knives bursts out; the great blade is thrown through the prey.
-		var u := clampf(float(at + 1) / THROW_TICKS, 0.0, 1.0)
-		for k in KNIVES_MAX:
-			var ang := TAU * (k + v._hash(int(run.seed), k) * 0.6) / KNIVES_MAX
-			var dir := Vector2.from_angle(ang)
-			var at_pt := chest + Vector2(dir.x, dir.y * 0.7) * (KNIFE_STUCK + 90.0 * ease_out(u)) + Vector2(0, 50.0 * u * u)
-			knife(at_pt, Vector2(dir.x, dir.y * 0.7).normalized().rotated(u * 4.0), KNIFE_LENGTH, colors, al * (1.0 - u), false)
-		var along := v._screen_dir(int(run.facing))
-		var me := v.to_screen(run.pos) - Vector2(0, ArenaView.RIG.shoulder_height)
-		var flight := me.lerp(chest + along * THROW_PAST, ease_out(u))
-		if u < 1.0:
-			v.draw_line(flight - along * 90.0, flight, Color(colors[0], 0.6 * al * (1.0 - u)), 14.0)
-			v.draw_line(flight - along * 60.0, flight, Color(colors[1], al * (1.0 - u)), 4.0)
-			knife(flight, along.rotated(u * 9.0), KNIFE_LENGTH * GREAT_BLADE, colors, al, true)
+			var dir := Vector2.from_angle(TAU * (k + v._hash(int(run.seed), k) * 0.6) / KNIVES_MAX)
+			var foot := ground(prey, dir * lerpf(KNIFE_FROM, KNIFE_STUCK, fly * fly))
+			stand(foot, func():
+				contact_shadow(foot, KNIFE_SHADOW, al)
+				var tip := foot - Vector2(0, KNIFE_HEIGHT)
+				knife(tip, (aim - tip).normalized(), KNIFE_LENGTH, colors, al, fly < 1.0))
+		return
+	var u := clampf(float(at + 1) / THROW_TICKS, 0.0, 1.0)
+	if u >= 1.0:
+		return
+	for k in KNIVES_MAX:
+		var dir := Vector2.from_angle(TAU * (k + v._hash(int(run.seed), k) * 0.6) / KNIVES_MAX)
+		var foot := ground(prey, dir * (KNIFE_STUCK + 90.0 * ease_out(u)))
+		var h := KNIFE_HEIGHT * (1.0 - u * u)
+		stand(foot, func():
+			contact_shadow(foot, KNIFE_SHADOW, al * (1.0 - u))
+			knife(foot - Vector2(0, h), ground(Vector2.ZERO, dir).normalized().rotated(u * 4.0), KNIFE_LENGTH, colors,
+				al * (1.0 - u), false))
 
 
 func _quarry_after(run: Dictionary, al: float) -> void:

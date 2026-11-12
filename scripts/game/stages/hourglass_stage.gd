@@ -11,9 +11,13 @@ const AFTER_TICKS := 80
 ## The clock face's radius in times the true reach, and how many turns its hands spin back in the startup.
 const CLOCK_SCALE := 1.45
 const CLOCK_REWIND_TURNS := 2.5
-## The hourglass over the head: its height, and how far over the head it floats.
-const HOURGLASS_HEIGHT := 66.0
-const HOURGLASS_LIFT := 48.0
+## The hourglass stands on the floor at the clock's twelve (behind the caster, perspective pass 2026-11-12):
+## its height, where on the face it stands (share of the face's radius, up the screen), how high it leaps
+## while it flips over the active frames, and its contact shadow's width (share of its height).
+const HOURGLASS_HEIGHT := 92.0
+const HOURGLASS_AT := 1.0
+const HOURGLASS_FLIP_LIFT := 26.0
+const HOURGLASS_SHADOW := 0.42
 ## The face shatters into this many wedges, flying over SHATTER_TICKS out to SHARD_REACH times the face,
 ## leaping SHARD_LIFT px.
 const SHARDS := 12
@@ -35,6 +39,26 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
 	_hourglass_over(run, f, feet, al)
+
+
+## The hourglass stands on the clock's far rim and sorts against every fighter by its foot.
+func standing(run: Dictionary, al: float) -> void:
+	var a: ActionData = run.action
+	var at := int(run.at)
+	if ended(run) or at >= a.startup + a.active:
+		return
+	var feet := to_screen(run.pos)
+	var p := clampf(float(at + 1) / a.startup, 0.0, 1.0)
+	var flip := clampf(float(at - a.startup + 1) / a.active, 0.0, 1.0)
+	var face := float(run.reach) * CLOCK_SCALE * (0.6 + 0.4 * ease_out(p))
+	var foot := ground(feet, Vector2(0, -face * HOURGLASS_AT))
+	var h := HOURGLASS_HEIGHT * (0.6 + 0.4 * ease_out(p * 2.0))
+	var shown := al * clampf(p * 3.0, 0.0, 1.0)
+	var lift := HOURGLASS_FLIP_LIFT * sin(PI * flip)
+	var colors: Array = run.colors
+	stand(foot, func():
+		contact_shadow(foot, h * HOURGLASS_SHADOW * (1.0 - 0.3 * lift / HOURGLASS_FLIP_LIFT), shown)
+		_hourglass(foot - Vector2(0, h * 0.5 + 4.0 + lift), h, colors, shown, p, flip * PI))
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
@@ -112,24 +136,18 @@ func _clock_face(feet: Vector2, r: float, colors: Array, al: float, turn: float,
 	v.draw_set_transform(Vector2.ZERO)
 
 
-func _hourglass_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
+func _hourglass_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var a: ActionData = run.action
 	var at := int(run.at)
-	var colors: Array = run.colors
-	var top := feet - Vector2(0, v._head_top(f) + HOURGLASS_LIFT)
 	if at < a.startup + a.active:
-		# The hourglass: its sand runs up through the startup (rewind), it flips over the active frames.
-		var p := clampf(float(at + 1) / a.startup, 0.0, 1.0)
-		var flip := clampf(float(at - a.startup + 1) / a.active, 0.0, 1.0)
-		_hourglass(top, HOURGLASS_HEIGHT * (0.6 + 0.4 * ease_out(p * 2.0)), colors, al * clampf(p * 3.0, 0.0, 1.0), p, flip * PI)
-		return
+		return  # The hourglass stands on the clock's rim (standing).
 	# Recovery: a ring of ticks running forward round the caster (the speed-up), fading.
 	var rec := clampf(float(at - a.startup - a.active) / maxf(a.recovery, 1.0), 0.0, 1.0)
 	var r := float(run.reach) * TICK_RING
 	var turn := v.sim.tick * 0.25
 	for k in 12:
 		var ang := turn + TAU * k / 12.0
-		var at_pt: Vector2 = v._ground(feet, Vector2.from_angle(ang) * r) - Vector2(0, 30)
+		var at_pt: Vector2 = v._ground(feet, Vector2.from_angle(ang) * r)
 		var d := Vector2.from_angle(ang)
 		v.draw_line(at_pt, at_pt + Vector2(d.x, d.y * ArenaView.Y_SCALE) * 10.0, Color(ArenaView.STYLE.ink, 0.6 * al * (1.0 - rec)), 5.0)
 		v.draw_line(at_pt, at_pt + Vector2(d.x, d.y * ArenaView.Y_SCALE) * 10.0, Color(ArenaView.STYLE.grace, al * (1.0 - rec)), 2.5)

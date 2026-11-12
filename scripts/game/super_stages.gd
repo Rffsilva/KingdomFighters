@@ -58,6 +58,9 @@ var v: ArenaView
 var _stages := {}
 ## Per fighter: its run (see SkillStage for the keys).
 var runs := {}
+## This frame's standing parts (collect_standing) and the run whose `standing` is being called.
+var _stands: Array[Dictionary] = []
+var _stand_owner := -1
 
 
 func _init(view: ArenaView) -> void:
@@ -281,6 +284,49 @@ func draw_after_floor() -> void:
 		if int(run.ended) < 0:
 			continue
 		stage(run.look).draw_after_floor(run, _alpha(run))
+
+
+## Under every fighter (with the floor, before any body): the floor marks of every running look away from its
+## caster (SkillStage.draw_floor).
+func draw_floor() -> void:
+	for i in runs:
+		var run: Dictionary = runs[i]
+		if int(run.ended) < 0:
+			stage(run.look).draw_floor(run, _alpha(run))
+
+
+## Collects every look's standing parts (SkillStage.standing / stand) for this frame, as entries the view sorts
+## with its fighters and props: {y (sim units, the foot's depth), draw (Callable taking the canvas), owner (the
+## caster's index)}. Cheap: one callable a standing part, nothing when no run is on.
+func collect_standing() -> Array[Dictionary]:
+	_stands = []
+	for i in runs:
+		var run: Dictionary = runs[i]
+		_stand_owner = int(i)
+		stage(run.look).standing(run, _alpha(run))
+	_stand_owner = -1
+	return _stands
+
+
+## Queues one standing part (SkillStage.stand): its foot's screen y becomes a sim depth.
+func queue_stand(foot: Vector2, drawer: Callable) -> void:
+	var y := int((foot.y + v.camera.y - ArenaView.ARENA_CENTER.y) / ArenaView.Y_SCALE * CombatSim.UNITS_PER_PX)
+	_stands.append({"y": y, "draw": func(_canvas): drawer.call(), "owner": _stand_owner})
+
+
+## Whether the shared look of a projectile (or a burst or sky strike of its action) is hidden because a stage
+## draws it (SkillStage.keep_projectiles). Drawing only: the projectile, its hitbox and its telegraph timing
+## are the sim's.
+func hides_projectile(a: ActionData) -> bool:
+	return a != null and hides_id(a.id)
+
+
+## hides_projectile by an action id (events carry ids).
+func hides_id(id: StringName) -> bool:
+	if not owns_id(id):
+		return false
+	var st := stage(look_of_id(id))
+	return st != null and not st.keep_projectiles()
 
 
 ## Over everything (after the projectiles): the sky pieces of every look, running or fading.

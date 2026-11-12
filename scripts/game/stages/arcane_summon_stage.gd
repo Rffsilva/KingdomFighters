@@ -40,6 +40,11 @@ func after_ticks() -> int:
 	return AFTER_TICKS
 
 
+## Keeps the shared projectile look (SkillStage.keep_projectiles): the familiars keep their own models: the emblems leap toward them, not over them.
+func keep_projectiles() -> bool:
+	return true
+
+
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 	super.start(run, sim, i, f)
 	var dir := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE

@@ -7,10 +7,15 @@ extends SkillStage
 const LOOK := &"constellation"
 ## Ticks the after stays once the Skill is over (decals and settling pieces).
 const AFTER_TICKS := 150
-## Stars that fall (besides the great one), how high the constellation hangs and how far left it leans.
+## Stars that fall (besides the great one) and how high the constellation hangs straight over the floor marks
+## it will hit (perspective pass 2026-11-12: the sky picture is the floor's picture lifted, each star falls
+## straight down the screen onto its mark), plus how much higher each star may sit.
 const STARS := 9
-const SKY_HEIGHT := 215.0
-const SKY_LEAN := -100.0
+const SKY_HEIGHT := 230.0
+const SKY_JITTER := 40.0
+## A falling star's shadow on its mark: its radius when the star sets off and when it lands (share of its size).
+const FALL_SHADOW_FROM := 0.3
+const FALL_SHADOW_TO := 1.1
 ## Ticks a star falls, ticks its landing rings out, its size, its tail's length; the great star's.
 const STAR_FALL := 10
 const STAR_LAND := 14
@@ -27,7 +32,7 @@ func after_ticks() -> int:
 	return AFTER_TICKS
 
 
-func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
+func draw_floor(run: Dictionary, al: float) -> void:
 	_constellation_floor(run, v.to_screen(run.origin), al)
 
 
@@ -48,9 +53,9 @@ func _star_spot(run: Dictionary, feet: Vector2, k: int) -> Array:
 	if k < STARS:
 		var ang := TAU * (k + v._hash(int(run.seed), k) * 0.8) / STARS
 		floor_pt = v._ground(feet, Vector2.from_angle(ang) * reach * (0.3 + 0.62 * v._hash(k, int(run.seed) + 3)))
-	var sky := floor_pt + Vector2(SKY_LEAN + (v._hash(k, 51) - 0.5) * 60.0, -SKY_HEIGHT - 50.0 * v._hash(k, 53))
+	var sky := floor_pt - Vector2(0, SKY_HEIGHT + SKY_JITTER * v._hash(k, 53))
 	if k == STARS:
-		sky = feet + Vector2(SKY_LEAN * 0.6, -SKY_HEIGHT - 70.0)
+		sky = feet - Vector2(0, SKY_HEIGHT + SKY_JITTER * 1.5)
 	return [floor_pt, sky]
 
 
@@ -84,6 +89,29 @@ func _constellation_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 		mark.append(mark[0])
 		v.draw_polyline(mark, Color(ArenaView.STYLE.ink, 0.6 * al * shown), 5.0)
 		v.draw_polyline(mark, Color(colors[1], al * shown * (0.5 + 0.5 * near)), 2.0)
+		v.draw_set_transform(Vector2.ZERO)
+		# The falling star's shadow grows on its mark as it nears.
+		var since := at - (land - STAR_FALL)
+		if since >= 0:
+			var u := float(since + 1) / STAR_FALL
+			var sr := (GREAT_STAR_RADIUS if k == STARS else STAR_RADIUS) * lerpf(FALL_SHADOW_FROM, FALL_SHADOW_TO, u * u)
+			contact_shadow(spot, sr, al)
+	# The landings: rings and a star burst lying on the floor.
+	for k in STARS + 1:
+		var land := _land_tick(a, k)
+		var after := at - land
+		if after < 0 or after >= STAR_LAND:
+			continue
+		var u := float(after) / STAR_LAND
+		var spot: Vector2 = _star_spot(run, feet, k)[0]
+		var great := k == STARS
+		var scale := 2.2 if great else 1.0
+		v._draw_ring(spot, LAND_RING * scale * ease_out(u), colors, al * (1.0 - u), 4.0 if great else 3.0)
+		if great:
+			v._draw_ring(spot, float(run.reach) * 1.1 * ease_out(u), colors, al * (1.0 - u), 5.0)
+		v.draw_set_transform(spot, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
+		star(Vector2.ZERO, LAND_BURST * scale * (1.0 - 0.6 * u), 8, Color(colors[0], al * (1.0 - u)),
+			Color(colors[1], al * (1.0 - u)), u * 0.6, 3.0)
 		v.draw_set_transform(Vector2.ZERO)
 
 
@@ -124,18 +152,8 @@ func _constellation_air(run: Dictionary, al: float) -> void:
 			var along: Vector2 = ((spots[0] as Vector2) - (spots[1] as Vector2)).normalized()
 			_falling_star(head, along, GREAT_STAR_RADIUS if great else STAR_RADIUS,
 				GREAT_STAR_TAIL if great else STAR_TAIL, colors, al, k)
-		var after := at - land
-		if after >= 0 and after < STAR_LAND:
-			var u := float(after) / STAR_LAND
-			var spot: Vector2 = spots[0]
-			var scale := 2.2 if great else 1.0
-			v._draw_ring(spot, LAND_RING * scale * ease_out(u), colors, al * (1.0 - u), 4.0 if great else 3.0)
-			if great:
-				v._draw_ring(spot, float(run.reach) * 1.1 * ease_out(u), colors, al * (1.0 - u), 5.0)
-			star(spot - Vector2(0, 8), LAND_BURST * scale * (1.0 - 0.6 * u), 8, Color(colors[0], al * (1.0 - u)),
-				Color(colors[1], al * (1.0 - u)), u * 0.6, 3.0)
-			if after == 0:
-				v.note_light(v, spot, LAND_RING * scale * 2.0, colors[0])
+		if at == land:
+			v.note_light(v, spots[0], LAND_RING * (2.2 if great else 1.0) * 2.0, colors[0])
 
 
 ## A falling star: a tapered tail behind it, then an inked five-point star with a bright heart.

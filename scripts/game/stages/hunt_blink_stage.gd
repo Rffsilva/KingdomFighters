@@ -46,6 +46,11 @@ func after_ticks() -> int:
 	return AFTER_TICKS
 
 
+## Keeps the shared projectile look (SkillStage.keep_projectiles): The Final Hunt's shot flies with its shared head: the stage draws the reticle, not the shot.
+func keep_projectiles() -> bool:
+	return true
+
+
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 	super(run, sim, i, f)
 	run.smoke = []
