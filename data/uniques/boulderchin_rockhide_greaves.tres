@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"boulderchin_rockhide_greaves"
 unique_id = &"boulderchin_rockhide_greaves"
 rarity = 3
-art_id = &"iron_greaves"
 display_name = "Boulderchin's Rockhide Greaves"
 slot = 3
 armor_type = 1

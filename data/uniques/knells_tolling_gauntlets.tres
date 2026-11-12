@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"knells_tolling_gauntlets"
 unique_id = &"knells_tolling_gauntlets"
 rarity = 3
-art_id = &"templar_gauntlets"
 display_name = "Knell's Tolling Gauntlets"
 slot = 1
 armor_type = 6

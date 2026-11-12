@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"cairn_gauntlets"
 unique_id = &"cairn_gauntlets"
 rarity = 3
-art_id = &"ascended_gloves"
 display_name = "Ulgrim's Cairn Gauntlets"
 slot = 1
 armor_type = 10

@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"drakeheel_greaves"
 unique_id = &"drakeheel_greaves"
 rarity = 3
-art_id = &"ascended_pants"
 display_name = "Drakeheel Greaves"
 slot = 3
 armor_type = 10

@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"marrows_plume"
 unique_id = &"marrows_plume"
 rarity = 3
-art_id = &"crested_galea"
 display_name = "Marrow's Plume"
 slot = 0
 armor_type = 5
