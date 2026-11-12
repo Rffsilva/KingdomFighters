@@ -113,10 +113,11 @@ UNDER_VOICES = ("riser", "war_bass", "spiccato", "pizz", "<lambda>")
 ## big Skills. Menu, reward and pickup sounds are judged by pitch only.
 IMPACT_PREFIXES = ("hit_", "ko", "death_", "pain_", "block_", "parry_", "deflect", "armor_clang",
                    "barrier_break", "stagger", "area_", "strike_", "ground_", "super_start",
-                   "ultimate_start", "bones_", "chest_open", "gem_destroyed", "blast_", "kill_")
+                   "ultimate_start", "bones_", "chest_open", "gem_destroyed", "blast_", "kill_", "siege_gate_",
+                   "siege_order_hold")
 ## Impacts that must hit at once (swings, areas and cries swell by design).
 SOFT_PREFIXES = ("hit_", "block_", "parry_", "deflect", "armor_clang", "barrier_break", "strike_", "ko",
-                 "bones_broken", "stagger", "blast_", "kill_")
+                 "bones_broken", "stagger", "blast_", "kill_", "siege_gate_hit")
 ## The crack (the impact pass, 2026-11-11): a hit, block, parry, blast, KO or kill must carry at least
 ## DULL_MIN of its first DULL_MS (from its onset) over DULL_HZ, or it is all thud and no bite (DULL).
 ## Picked from the rebuilt hits: the lightest (hit_*_l, a 0.5 crack) measure about 0.2, the steel ones 0.4

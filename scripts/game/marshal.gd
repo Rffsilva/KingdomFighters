@@ -139,7 +139,7 @@ func hire(kind: StringName) -> String:
 			else:
 				_take_realm(a)
 				message = "One more %s joins the army." % str(kind)
-				SoundPlayer.sfx(&"gold_pickup")
+				SoundPlayer.sfx(&"siege_hire")
 				changed.emit()
 			if is_open():
 				_fill(kind))
@@ -150,7 +150,7 @@ func hire(kind: StringName) -> String:
 		_fill(kind)
 		return done
 	AccountStore.save(account, account_path)
-	SoundPlayer.sfx(&"gold_pickup")
+	SoundPlayer.sfx(&"siege_hire")
 	message = "One more %s joins the army." % str(kind)
 	changed.emit()
 	_fill(kind)

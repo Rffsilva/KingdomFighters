@@ -254,7 +254,7 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Player effort voices on rungs 4 and 5** (2026-11-11): a grunt or shout from the caster on a Super; left out of the pass.
   **Status:** ask · **Size:** S · **Waiting for:** the user's answer
   **Ask:** want a voice on Supers? Recommended: ask after he hears the rest of the ladder.
-- [ ] **Raise the sfx bank cap to 10 MB** (2026-11-11): the bank holds 9.47 MB of its 9.5 MB cap; the next sounds need room (`test_bank_has_the_sounds`, docs/design/audio.md).
+- [ ] **Raise the sfx bank cap** (2026-11-12): with the siege's sounds and the impact pass the bank sits close under its 10.75 MB cap; the next sounds need room (`test_bank_has_the_sounds`, docs/design/audio.md).
   **Status:** ready · **Size:** S · **Waiting for:** nothing (when sounds are next added)
 - [ ] **Generator drift: `gen_trophy_skills.gd`, `gen_skill_pools.py`, `gen_weapon_moves.py`** (2026-11-11): rerunning them rewrites unrelated values and `rig.tres` / `effects.tres`; a `data-sync` pass should bring generators and data back in step.
   **Status:** ready · **Size:** M · **Waiting for:** nothing
