@@ -3,7 +3,7 @@
 Written 2026-11-12 for Ricardo: "Current Claude token consumption is quite high. Can you manage my Claude orchestrator skill so we consume around half the tokens?" The sizes below were measured in the repository; the savings are **estimates**, because a thread cannot read the account's real usage. Check them against the usage page after a few days.
 
 ## Where the tokens go
-1. **Every session pays an entry fee.** CLAUDE.md is 105 KB (about 26k tokens), 79 KB of it the Project Status history. It is loaded by every thread and every child, and it rides along on every turn after that. A Fable thread with five children pays it six times before any work starts.
+1. **Every session pays an entry fee.** CLAUDE.md was 105 KB (about 26k tokens), 79 KB of it the Project Status history (18 KB since 2026-11-12). It is loaded by every thread and every child, and it rides along on every turn after that. A Fable thread with five children pays it six times before any work starts.
 2. **Context is paid again on every turn.** A thread at 200k tokens pays for those 200k on each tool call. Long threads, pasted logs, whole-file reads and screenshots make every later turn dearer.
 3. **The model.** Fable costs the most per token, then Opus, Sonnet, Haiku. A chore done on Fable or Opus costs several times what Haiku would.
 4. **Big reads.** `docs/decisions.md` is 337 KB (about 85k tokens), `docs/todo.md` 96 KB, `docs/dependency-map.md` 90 KB. The skills that say "read the dependency map" or "update the decisions log" invite a whole-file read. `sound-bible`, `art-bible`, `create-animation` and `create-boss` are 22 to 32 KB each.
@@ -15,7 +15,16 @@ Written 2026-11-12 for Ricardo: "Current Claude token consumption is quite high.
 
 Expected: about half on orchestrated work, mostly from fewer children and cheaper models.
 
-## Suggestions, biggest saving first
+## Applied on 2026-11-12 (Ricardo: "Perfect do them all")
+All eleven suggestions below are now in the repository or are standing rules:
+- CLAUDE.md is 18 KB (was 105 KB): the status history is `docs/status.md`, the command list `docs/commands.md`; both are grepped, never read whole.
+- The coordinator starts small jobs on Sonnet; Fable leads only large jobs.
+- The decisions log is `docs/decisions/<year>-<month>.md`, appended with `cat >>` without a read.
+- `sound-bible`, `art-bible`, `create-animation` and `create-boss` are a core (7 to 15 KB) plus reference files read by section.
+- The close steps can go to one Haiku subagent (`todo-on-close`), screenshots are 3 at most (`ui-shots`, `look-book`), tests log to a file (`pre-merge-check`), the skills page artifact is republished only at a release (`deploy-new-development`), and project memory was trimmed.
+Rows 8 and 10 are habits for threads and for Ricardo.
+
+## The suggestions as written, biggest saving first
 | # | Change | Saves | Cost | Needs |
 |---|---|---|---|---|
 | 1 | **Slim CLAUDE.md to about 15 KB**: keep Commands, Code Layout, the doc table, Core Rules and Conventions; move Project Status to `docs/status.md`, read by section when a thread needs it | About 20k tokens per session and per turn of every thread and child. The largest single win | Threads no longer know every system's history by heart; they grep `docs/status.md` | Your yes (it changes how every thread starts) |

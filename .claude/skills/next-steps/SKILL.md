@@ -11,9 +11,9 @@ If the repo isn't checked out, read files from `main` with the GitHub tools (`ge
 
 ## 1. Survey (read, don't guess)
 Read these, newest first, and keep short notes of what each says:
-- **[CLAUDE.md](../../../CLAUDE.md)** Project Status: the one-paragraph-per-system list of what exists, with dates and "not built" notes.
+- **`docs/status.md` (grep the system, never read it whole): the one-paragraph-per-system list of what exists, with dates and "not built" notes.
 - **[docs/todo.md](../../../docs/todo.md)**: the designed-but-unbuilt list. Count entries by status, and for each `blocked` entry what it waits for (the entries named most often in *Waiting for* are the bottlenecks).
-- **[docs/decisions.md](../../../docs/decisions.md)**: Open Questions, "Later", and the last ~10 Decisions Log entries (what Ricardo cared about most recently, and the **Proposed** items still waiting for play time or his OK).
+- **[docs/decisions.md](../../../docs/decisions.md)**: Open Questions, "Later", and the last ~10 entries of the newest `docs/decisions/<month>.md` (`tail -10`) (what Ricardo cared about most recently, and the **Proposed** items still waiting for play time or his OK).
 - **The design docs** in `docs/design/` for the systems you are weighing, above all [overview.md](../../../docs/design/overview.md) (the game loop: castle, mission, end chest, return) and the system docs the candidates touch.
 - **Recent work**: `git log --oneline -30` on `main`, or the merged PRs via the GitHub tools; `list_threads` (done, working, blocked) so you don't suggest what is being built right now.
 - **Project memory** (`MEMORY.md` and the per-topic files): Ricardo's standing rules and past feedback (terminology, "balance only when asked", the ARPG-with-hordes direction, ...).
