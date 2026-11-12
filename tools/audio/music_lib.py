@@ -27,6 +27,7 @@ by gen_audio.py --theme.
 
   title          D aeolian, 60 bpm. The family's call (never its answer) on low strings, cellos, dark choir, drone, taiko (Dread).
   courtyard      E phrygian, 60 bpm. Low horn, cellos, a dark choir, a drone, a toll, distant taiko (Dread, 2026-11-07).
+  hall           E aeolian, 50 bpm. The throne room: the family's tune at rest, a lone cello, the Kingdom's low strings, a soft choir, a drone; no brass, no bells (the castle, 2026-11-12).
   siege          D aeolian, 100 bpm. Defend the castle: the family's call bent into a march on low strings, cellos, war drums and low toms marching (Dread, 2026-11-11).
   battle         E phrygian_dom, 132 bpm. Low string ostinato, taiko, low horn, choir (Dread).
   training       A aeolian, 92 bpm. Pizzicato walk, rim clicks, cellos, low horn (Dread).
@@ -689,6 +690,45 @@ def courtyard_track():
         Channel(hold_roots(["Em"] * 40, 2, 16, 1.0), s32.drone, 0.32, 0.0, 0.10),
         Channel(tolls, s32.toll, 0.20, 0.25, 0.75),
     ], drum_bars(drums), 0.55, rt60=3.2, wet=0.45, drum_send=0.2, drum_low=0.2)
+
+
+def hall_track():
+    """The throne room (the castle, step 1, 2026-11-12): the family's tune at rest. E aeolian, 50 bpm, 32 bars
+    (2:34), slower and barer than the courtyard: no horn, no toll, no taiko. The whole tune (call and answer) is
+    heard, because this is home's own room.
+      A  1-8   a lone cello sings the tune over a drone and a low "oh" choir, then holds
+      B  9-16  the Kingdom's low strings take the tune, the cello under them; a frame drum far off
+      C 17-24  the breath: plucked roots and the handpan on the downbeats, the cello hums only the call
+      A' 25-32 cello and low strings together, then thinning back to the drone"""
+    T, M = "E3", "aeolian"
+    tune_ch = ["Em", "Am", "Em", "Em"]
+    rest_ch = ["C", "Am", "Bm", "Em"]
+    chords = (tune_ch + rest_ch) * 4
+    tune = FAMILY_CALL + FAMILY_ANSWER
+    held = ["1:16", "b6,:16", "5,:16", "1:16"]
+    cello = (dmel(tune + held, T, M, 0.85)
+             + at_bar(dmel(["1,:16", "4,:16", "1,:16", "1,:16", "b6,:16", "4,:16", "5,:16", "1,:16"], T, M, 0.6), 8)
+             + at_bar(dmel(FAMILY_CALL + ["-:16", "-:16"] + FAMILY_CALL + ["-:16", "-:16"], "E2", M, 0.7), 16)
+             + at_bar(dmel(tune + ["1:16", "-:16", "-:16", "-:16"], T, M, 0.8), 24))
+    strings = (at_bar(dmel(tune + ["5:8 4:4 3:4", "4:8 3:8", "2:8 5,:8", "1:16"], T, M, 0.75), 8)
+               + at_bar(scale_events(dmel(tune, "E2", M), 0.6), 24))
+    choir = only(pad(chords, 3, 0.35), 0, 16) + only(pad(chords, 3, 0.3), 24, 30)
+    plucks = only(pulse(chords, [0, 8], 2, 3, 0.55), 16, 24)
+    drums = []
+    for bar in range(32):
+        if 8 <= bar < 16 or 24 <= bar < 28:
+            drums.append("d..............." if bar % 2 == 0 else "................")
+        elif 16 <= bar < 24:
+            drums.append("a.......a......." if bar % 2 == 0 else "a...............")
+        else:
+            drums.append("................")
+    return Track("hall", 50, len(chords), [
+        Channel(cello, s32.cello, 0.50, -0.15, 0.40),
+        Channel(strings, s32.marcato, 0.40, 0.15, 0.45),
+        Channel(choir, s32.dark_choir, 0.34, 0.0, 0.60, chorus=True),
+        Channel(plucks, s32.pizz, 0.30, 0.2, 0.40),
+        Channel(hold_roots(["Em"] * 32, 2, 16, 1.0), s32.drone, 0.28, 0.0, 0.12),
+    ], drum_bars(drums), 0.45, rt60=3.6, wet=0.5, drum_send=0.25, drum_low=0.2)
 
 
 # =======================================================================
@@ -2713,7 +2753,7 @@ def _fights(tracks):
 def _build():
     s.SR = MUSIC_SR
     return {
-        "title": title_track(), "courtyard": courtyard_track(), "battle": battle_track(), "siege": siege_track(),
+        "title": title_track(), "courtyard": courtyard_track(), "hall": hall_track(), "battle": battle_track(), "siege": siege_track(),
         "training": training_track(), "arena": arena_track(), "boss": boss_track(),
         "crypt": crypt_track(), "graveyard": graveyard_track(), "warcamp": warcamp_track(),
         "scrapmoor": scrapmoor_track(), "troll_caverns": troll_track(), "ember_forge": ember_track(), "dragons_roost": dragons_track(),

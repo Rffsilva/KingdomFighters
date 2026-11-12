@@ -86,7 +86,8 @@ func test_bank_has_the_sounds() -> void:
 	# with the sounds of the systems that were silent (the mastering pass, 2026-11-07).
 	# 9.5 MB with the Barrowfields' own cues (polish round 6, 2026-11-11: eighteen short dry cues, about 530 KB).
 	# 10.75 MB with the siege's sounds (Battles, 2026-11-11: horns, the gate, orders and stings, about 1.1 MB).
-	_check(bytes < 10.75 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
+	# 11.5 MB with the castle's sounds (the castle, 2026-11-12: three build stings, goods, the oath, the door, about 680 KB).
+	_check(bytes < 11.5 * 1024 * 1024, "the bank stays small (%d KB)" % (bytes / 1024))
 	for n in ["ui_move", "ui_select", "ko", "jingle_victory", "swing_fist_l", "hit_blunt_h", "gold_drop", "gold_pickup", "potion_pickup", "gem_upgrade", "gem_upgrade_fail", "gem_destroyed", "gate_open", "chest_open", "parry_perfect", "deflect"]:
 		_check(_bank.has(n), "%s exists" % n)
 
