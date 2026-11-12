@@ -16,6 +16,9 @@ const STAGES := {
 	&"might_rockfall": preload("res://scripts/game/stages/might_rockfall_stage.gd"),
 	&"might_godhand": preload("res://scripts/game/stages/might_godhand_stage.gd"),
 	&"might_mantle": preload("res://scripts/game/stages/might_mantle_stage.gd"),
+	&"might_execution": preload("res://scripts/game/stages/might_execution_stage.gd"),
+	&"might_flurry": preload("res://scripts/game/stages/might_flurry_stage.gd"),
+	&"might_meteor": preload("res://scripts/game/stages/might_meteor_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -66,6 +69,20 @@ const SKILLS := {
 	&"jotun_wrath": &"might_mantle",
 	&"unbreakable": &"might_mantle",
 	&"champion_of_the_sands": &"might_mantle",
+	&"headsman": &"might_execution",
+	&"execution": &"might_execution",
+	&"execution_blow": &"might_execution",
+	&"bone_crusher": &"might_flurry",
+	&"bone_crusher_second": &"might_flurry",
+	&"bone_crusher_finisher": &"might_flurry",
+	&"templar_storm": &"might_flurry",
+	&"templar_storm_blast": &"might_flurry",
+	&"hundred_cuts": &"might_flurry",
+	&"hundred_cuts_throw": &"might_flurry",
+	&"meteor_flail": &"might_meteor",
+	&"meteor_flail_meteor": &"might_meteor",
+	&"hellfire_slam": &"might_meteor",
+	&"hellfire_slam_wave": &"might_meteor",
 }
 
 ## The chain's first Skill id -> its variant ({"v": name}), read by might_parts.gd: what sets two Supers of
@@ -104,4 +121,11 @@ const VARIANTS := {
 	&"jotun_wrath": {"v": &"jotun"},
 	&"unbreakable": {"v": &"iron"},
 	&"champion_of_the_sands": {"v": &"sands"},
+	&"headsman": {"v": &"headsman"},
+	&"execution": {"v": &"skull"},
+	&"bone_crusher": {"v": &"bones"},
+	&"templar_storm": {"v": &"templar"},
+	&"hundred_cuts": {"v": &"cuts"},
+	&"meteor_flail": {"v": &"flail"},
+	&"hellfire_slam": {"v": &"hellfire"},
 }
