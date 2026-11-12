@@ -313,7 +313,6 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 
 ## Guidance (built 2026-11-02, see [design/guidance.md](design/guidance.md))
 - [ ] **"?" on the fight HUD's status chips**: drawn chips cannot take focus; the "?" now sits on the Characters screen (Wardrobe, Trainer pages, gear and Skills pages); the level-up offer cards are gone with the Skill raffle. (2026-11-04) **Status:** ask · **Size:** S · **Waiting for:** a design for how a pad reaches a drawn chip (maybe the pause menu)
-- [ ] **Lessons for the Duel Pit, Versus and the Tutorial's fights**: `RunCoach` runs in the dungeon and Survivor mode only. (added 2026-11-02, guidance thread) **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
 ## Quests (see [design/quests.md](design/quests.md))
 - [ ] **Quest rewards review**: the rewards (gold and jewels, about 25,700 gold, 34 / 17 / 7 jewels in all) are Proposed. (added 2026-10-28, quests thread; design: [quests](design/quests.md)) **Status:** on request · **Size:** S · **Waiting for:** the user asking (and play time)

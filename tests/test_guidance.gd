@@ -260,6 +260,29 @@ func _test_run_loot() -> void:
 	_check(got[0].lesson == "Block more." and got[1].lesson == "", "a run's lesson rides with its summary")
 
 
+## Versus ends its match on the lesson for a person playing the first side.
+func _test_versus_lesson() -> void:
+	ViewSettings.set_hints(true, VIEW_FILE)
+	var versus = load("res://scenes/versus.tscn").instantiate()
+	root.add_child(versus)
+	await process_frame
+	versus._start_fight()
+	_check(versus.view.coach.enabled, "a Versus match keeps a lesson")
+	versus.view.coach.ticks = RunCoach.MIN_TICKS
+	versus.view.coach.hits_taken = 1
+	versus.wins = [2, 0] as Array[int]
+	versus.setup.controllers = [0] as Array[int]
+	versus.setup.side_of = {0: 0}
+	versus._open_menu()
+	var human: bool = versus.setup.controller_on(0) != VersusSetup.NOBODY
+	_check(versus._menu_lesson.visible == human, "the lesson shows when a person plays side 1")
+	if human:
+		_check(versus._menu_lesson.text.begins_with("Lesson for P1: A clean run"), "and is the coach's line")
+	get_root().get_tree().paused = false
+	versus.queue_free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(VIEW_FILE))
+
+
 func _test_courtyard() -> void:
 	var roster := CharacterRoster.new(TEST_SAVE)
 	var c := CharacterSheet.new()
@@ -295,6 +318,7 @@ func _test_courtyard() -> void:
 	Courtyard.account_path = AccountStore.SAVE_PATH
 	for f in [TEST_SAVE, TEST_ACCOUNT, TIPS_FILE, VIEW_FILE]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	await _test_versus_lesson()
 	if _failures.is_empty():
 		print("test_guidance: all passed")
 		quit(0)
