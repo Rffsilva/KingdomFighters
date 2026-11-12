@@ -13,7 +13,7 @@ const ROOTS := 9
 const ROOT_W := 7.0
 ## The tree: trunk height and width (px), how far behind the caster it stands, the canopy's clumps and size,
 ## leaves falling through the after.
-const TRUNK_H := 230.0
+const TRUNK_H := 170.0
 const TRUNK_W := 46.0
 const TREE_BEHIND := 34.0
 const CANOPY := 9
