@@ -63,6 +63,7 @@ func is_open() -> bool:
 
 func open() -> void:
 	_root.visible = true
+	SoundPlayer.window_opened()
 	_page.refresh()
 	_back.grab_focus()
 
@@ -72,6 +73,7 @@ func close() -> void:
 		return
 	_page.cancel_capture()
 	_root.visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

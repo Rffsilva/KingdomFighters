@@ -82,6 +82,7 @@ func open() -> void:
 	_pen_button.visible = pen != null
 	_quests_button.visible = quests_enabled
 	_panel.visible = true
+	SoundPlayer.window_opened()
 	if pauses:
 		get_tree().paused = true
 	_show_controls(false)
@@ -96,6 +97,7 @@ func close() -> void:
 	_panel.visible = false
 	if pauses:
 		get_tree().paused = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 

@@ -80,6 +80,7 @@ func open(character: CharacterSheet) -> void:
 	_busy = false
 	_loaded = remote_kingdom == ""
 	_panel.visible = true
+	SoundPlayer.window_opened()
 	threat = clampi(realm().siege_open, 1, BATTLE.max_threat)
 	_fill(&"defend")
 	if remote_kingdom != "":
@@ -97,6 +98,7 @@ func close() -> void:
 	if not is_open():
 		return
 	_panel.visible = false
+	SoundPlayer.window_closed()
 	closed.emit()
 
 
