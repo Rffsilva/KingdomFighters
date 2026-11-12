@@ -1,6 +1,7 @@
 extends SceneTree
 ## Screenshots of the Open World. Needs a display (not --headless):
-##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH] [hour=0..1] [spot=x,y]
+##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --script res://tools/world_shots.gd -- <place> out.png [region=N] [seed=N] [ticks=N] [size=WxH] [hour=0..1] [spot=x,y] [nohud=1] [zoom=x] [level=N] [arch=name]
+## nohud=1 hides the HUD (Steam store art, tools/steam/store_art.py); level and arch set the sample character (3, barbarian).
 ## `place` is outpost, board, quartermaster (their windows open), near5 .. near8 (close to that yard's boss), camp0 .. camp8 (camps 5 to 8 are the field bosses' yards; the camp, woken or asleep as it is), mast, spring, crypt, gate, god1 .. god5 (Skrabba's phase), shrine0 / shrine1 (a god's shrine in a camp), wayside0 (the outpost's shrine) / wayside1 / wayside2 (by the roads), or x,y (map pixels).
 
 const WorldPainter := preload("res://scripts/game/world_painter.gd")
@@ -22,6 +23,10 @@ var _arena := ""
 ## Where the player stands in a god's arena (spot=x,y): 0,-230 is at the god's feet.
 var _god_spot := Vector2i(0, -40)
 var _scene: Node
+var _nohud := false
+var _zoom := 0.0
+var _level := 3
+var _arch := &"barbarian"
 var _frames := 0
 
 
@@ -40,11 +45,15 @@ func _initialize() -> void:
 			"spot":
 				var xy := kv[1].split(",")
 				_god_spot = Vector2i(int(xy[0]), int(xy[1]))
+			"nohud": _nohud = kv[1] == "1"
+			"zoom": _zoom = float(kv[1])
+			"level": _level = int(kv[1])
+			"arch": _arch = StringName(kv[1])
 			"size":
 				var wh := kv[1].split("x")
 				_size = Vector2i(int(wh[0]), int(wh[1]))
 	var roster := CharacterRoster.new(SAVE)
-	var c := SurvivorCards.sample_character(&"barbarian", 3)
+	var c := SurvivorCards.sample_character(_arch, _level)
 	roster.slots[0] = c
 	roster.save()
 	Screen.courtyard_slot = 0
@@ -110,6 +119,24 @@ func _process(_delta: float) -> bool:
 		if (_place.begins_with("shrine") or _place.begins_with("wayside")):
 			_scene.sim.fighters[0].health_milli = _scene.sim.fighters[0].max_health() * 1000
 		_scene.view.center_on(_scene.sim.fighters[0].pos)
+	if _frames >= 3 and _nohud:
+		_scene.view.show_hud = false
+		_scene.xp_bar.visible = false
+		_scene._overlay.visible = false
+		_scene.touch.visible = false
+		_scene.view.unit_bars = false
+		_scene.view.tips.enabled = false
+		_scene.view.coach.enabled = false
+		# Only the player and the biggest fighter (the god) stay in frame: its adds are sent far off.
+		var god := 0
+		for k in _scene.sim.fighters.size():
+			if _scene.sim.fighters[k].max_health() > _scene.sim.fighters[god].max_health():
+				god = k
+		for k in range(1, _scene.sim.fighters.size()):
+			if k != god:
+				_scene.sim.fighters[k].pos = Vector2i(900000000, 900000000)
+	if _frames >= 3 and _zoom > 0.0:
+		_scene.view.zoom = _zoom
 	if _frames == 3 + _ticks - 2 and _place in ["board", "quartermaster"]:
 		# The board's or the Quartermaster's window, opened as Interact opens it.
 		if _place == "quartermaster":

@@ -362,6 +362,8 @@ var live_floor: Callable
 ## The stack of thin bars over a played fighter's head: Stamina and
 ## Mana while they are spent, then the Super gauge once it holds a bar.
 var halo_bars := true
+## False draws no bar over a head (the Steam store art, tools/steam/store_art.py; view only).
+var unit_bars := true
 ## The fighter the HUD shows (a dungeon party's player).
 var hud_fighter := 0
 ## Co-op party seat names by fighter index (empty without a party): a seated
@@ -1794,6 +1796,8 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		_draw_parry(f, feet)
 	_draw_block_arc(f, feet)
 
+	if not unit_bars:
+		return
 	# One Health bar per fighter: this one over the head, except for a boss
 	# whose bar is at the top of the screen.
 	if show_hud and BossRules.is_boss(f) and not f.dormant:

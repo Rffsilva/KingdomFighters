@@ -27,3 +27,4 @@ Every tool and generator command (moved out of CLAUDE.md on 2026-11-12). Grep fo
 - After adding a new `class_name` script, re-import first: `godot --headless --path . --import`
 - Export the web build: `godot --headless --path . --export-release "Web" build/web/index.html`. Pushes to `main` build and test it; it deploys to GitHub Pages from the **`live` branch** (with the server) (see [docs/tech.md](tech.md)).
 - Steam: `python3 tools/steam/make_vdf.py --check` tests the SteamPipe script writer; the upload is the **Release Steam** workflow (`release-steam.yml`, by hand; `dry_run` first), see [docs/tech.md](tech.md#steam-release).
+- Steam store art: `python3 tools/steam/store_art.py [--out DIR] [--skip-shots]` builds the capsules, library art, logo, soundtrack art and 10 screenshots into `/mnt/project-files/steam/store/` (about 4 minutes); `--check` tests every size, the logo's transparency and that no screenshot is blank. See [docs/tech.md](tech.md#steam-release).

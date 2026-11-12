@@ -40,8 +40,8 @@ func _initialize() -> void:
 		var kv: PackedStringArray = a.split("=", true, 1)
 		_args[kv[0]] = kv[1] if kv.size() > 1 else "1"
 	_ticks = int(_args.get("ticks", str({"mid": 500, "pointer": 400, "field": 3, "wheel": 60}.get(_mode, SIEGE_TICKS / TICKS_PER_FRAME))))
-	DisplayServer.window_set_size(Vector2i(1280, 720))
-	get_root().size = Vector2i(1280, 720)
+	DisplayServer.window_set_size(Vector2i(maxi(int(OS.get_environment("KF_W")), 1280), maxi(int(OS.get_environment("KF_H")), 720)))
+	get_root().size = Vector2i(maxi(int(OS.get_environment("KF_W")), 1280), maxi(int(OS.get_environment("KF_H")), 720))
 	Marshal.force_on = true
 	AutoSettings.mark_asked()
 	KingdomTour.mark_offered()
