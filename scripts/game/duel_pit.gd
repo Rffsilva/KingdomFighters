@@ -54,6 +54,9 @@ var _layer: CanvasLayer
 var _menu: Control
 var _rival_label: Label
 var _level_label: Label
+## The rival preset's main hand, beside its name.
+var _rival_icon: TextureRect
+const RIVAL_ICON := 44
 var _fight: Button
 ## What the menu says after Fight was pressed with no second gamepad.
 var _notice: Label
@@ -126,30 +129,45 @@ func _build_menu() -> void:
 	title.text = "The Duel Pit"
 	column.add_child(title)
 	var words := Label.new()
-	words.text = ("Duel a friend: first to %d round wins, no experience and no loot. The second player needs their "
-		+ "own gamepad. To fight the AI, play Versus from the main menu. Esc or Start cancels a duel.") % ROUNDS_TO_WIN
+	# One line (to-do sweep 2026-11-12: on a phone the panel filled the window height).
+	words.text = "First to %d round wins. No experience, no loot. Player 2 needs a gamepad." % ROUNDS_TO_WIN
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(words)
 	_rival_label = _stepper(column, "Player 2", func(step): pick_rival(rival_index + step))
+	_rival_icon = TextureRect.new()
+	_rival_icon.custom_minimum_size = Vector2(RIVAL_ICON, RIVAL_ICON)
+	_rival_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_rival_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_rival_label.get_parent().add_child(_rival_icon)
+	_rival_label.get_parent().move_child(_rival_icon, 1)
 	_level_label = _stepper(column, "Level", func(step): pick_level(rival_level + step))
+	# "Your level" sits at the end of the Level row.
 	var party := Button.new()
 	party.text = "Your level"
+	party.custom_minimum_size = Vector2(0, 44)
 	party.pressed.connect(func(): pick_level(character.level))
-	column.add_child(party)
-	_fight = Button.new()
-	_fight.text = "Fight"
-	_fight.custom_minimum_size = Vector2(0, 48)
-	_fight.pressed.connect(start_duel)
-	column.add_child(_fight)
+	_level_label.get_parent().add_child(party)
 	_notice = Label.new()
 	_notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_notice.add_theme_color_override("font_color", STYLE.grace_pale)
 	column.add_child(_notice)
+	# Fight and Back side by side.
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	column.add_child(buttons)
+	_fight = Button.new()
+	_fight.text = "Fight"
+	_fight.custom_minimum_size = Vector2(0, 48)
+	_fight.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_fight.size_flags_stretch_ratio = 2.0
+	_fight.pressed.connect(start_duel)
+	buttons.add_child(_fight)
 	var back := Button.new()
-	back.text = UiTheme.keyed("Step back", "Esc / B")
-	back.custom_minimum_size = Vector2(0, 44)
+	back.text = UiTheme.back_text()
+	back.custom_minimum_size = Vector2(0, 48)
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	back.pressed.connect(leave)
-	column.add_child(back)
+	buttons.add_child(back)
 
 
 ## A row "name  [<] value [>]"; returns the value's label.
@@ -167,7 +185,8 @@ func _stepper(column: VBoxContainer, name_: String, on_step: Callable) -> Label:
 	less.pressed.connect(func(): on_step.call(-1))
 	row.add_child(less)
 	var value := Label.new()
-	value.custom_minimum_size = Vector2(380, 0)
+	value.custom_minimum_size = Vector2(240, 0)
+	value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(value)
 	var more := Button.new()
@@ -190,7 +209,8 @@ func show_menu() -> void:
 
 func _refresh() -> void:
 	_rival_label.text = CATALOG.presets[rival_index].display_name
-	_fight.text = "Fight" if _controllers().size() == 2 else "Fight  (the second player needs a gamepad)"
+	_rival_icon.texture = ItemIcons.texture(CATALOG.presets[rival_index].weapon)
+	_fight.text = "Fight" if _controllers().size() == 2 else "Fight  (needs a 2nd gamepad)"
 	_level_label.text = "Level %d" % rival_level
 	if _controllers().size() == 2:
 		_notice.text = ""

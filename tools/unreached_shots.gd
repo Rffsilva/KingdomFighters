@@ -74,7 +74,7 @@ func _process(_delta: float) -> bool:
 				f.health_milli = maxi(f.health_milli / 3, 1000)
 				_scene.view.center_on(f.pos)
 			if _frames == 10:
-				_scene._quartermaster()
+				_scene._open_quartermaster()
 		"board":
 			if _frames == 3:
 				var f: FighterState = _scene.sim.fighters[0]
