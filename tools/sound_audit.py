@@ -108,10 +108,10 @@ UNDER_VOICES = ("riser", "war_bass", "spiccato", "pizz", "<lambda>")
 ## big Skills. Menu, reward and pickup sounds are judged by pitch only.
 IMPACT_PREFIXES = ("hit_", "ko", "death_", "pain_", "block_", "parry_", "deflect", "armor_clang",
                    "barrier_break", "stagger", "area_", "strike_", "ground_", "super_start",
-                   "ultimate_start", "bones_", "chest_open", "gem_destroyed")
+                   "ultimate_start", "bones_", "chest_open", "gem_destroyed", "siege_gate_", "siege_order_hold")
 ## Impacts that must hit at once (swings, areas and cries swell by design).
 SOFT_PREFIXES = ("hit_", "block_", "parry_", "deflect", "armor_clang", "barrier_break", "strike_", "ko",
-                 "bones_broken", "stagger")
+                 "bones_broken", "stagger", "siege_gate_hit")
 ## Sounds allowed to rise (rewards and menus may lift; dread is still wanted).
 RISE_OK_PREFIXES = ("ui_", "jingle_", "gold_", "potion_", "gem_upgrade", "heal", "buff_", "chest_open")
 
