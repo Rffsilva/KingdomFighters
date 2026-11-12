@@ -87,6 +87,19 @@ static func tuck_spares(vault: Dictionary) -> void:
 
 
 ## Whether the two documents are small enough to keep.
+## The account's settings the vault carries (the Combat options, `combat.cfg`):
+## only known keys, bounded numbers and booleans, nothing else.
+static func clean_settings(d: Variant) -> Dictionary:
+	var out := {}
+	if not d is Dictionary:
+		return out
+	if d.get("auto_flags") is int or d.get("auto_flags") is float:
+		out["auto_flags"] = clampi(int(d.auto_flags), 0, AutoFlags.ALL)
+	if d.get("asked") is bool:
+		out["asked"] = d.asked
+	return out
+
+
 static func fits(roster: Dictionary, chest: Dictionary) -> bool:
 	return JSON.stringify(roster).length() + JSON.stringify(chest).length() <= MAX_BYTES
 

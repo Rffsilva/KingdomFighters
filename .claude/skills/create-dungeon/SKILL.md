@@ -38,4 +38,4 @@ Try several seeds and party sizes (1 and 4) before showing the user one. Tell th
 ## After changing the generator
 1. `godot --headless --path . --import`, then `godot --headless --path . --script res://tests/test_dungeons.gd` and every other `tests/test_*.gd`.
 2. If the generator's output changed, regenerate the samples (`--save`, party 2, level 10, seed 7, levels 1 to 4) and the screenshots; `test_samples` fails until you do.
-3. Update `docs/design/dungeons.md`, add a dated entry to `docs/decisions.md`, then commit, push, open the PR and merge it once checks pass (project instructions).
+3. Update `docs/design/dungeons.md`, append a dated line to `docs/decisions/<year>-<month>.md` (`docs-sync`), then commit, push, open the PR and merge it once checks pass (project instructions).

@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"hakkas_feast_plate"
 unique_id = &"hakkas_feast_plate"
 rarity = 3
-art_id = &"poacher_chest"
 display_name = "Hakka's Feast Plate"
 slot = 2
 armor_type = 3

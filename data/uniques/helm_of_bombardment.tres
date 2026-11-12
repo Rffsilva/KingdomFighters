@@ -7,7 +7,6 @@ script = ExtResource("1_script")
 id = &"helm_of_bombardment"
 unique_id = &"helm_of_bombardment"
 rarity = 3
-art_id = &"poacher_helm"
 display_name = "Helm of Bombardment"
 slot = 0
 armor_type = 3

@@ -13,11 +13,11 @@ Always three: desktop `1280x720`, phone landscape `844x390`, phone portrait `390
 ## 2. Run the audits (headless where possible)
 - Fit on a phone window: `xvfb-run -a -s "-screen 0 844x390x24" godot --path . --rendering-driver opengl3 --resolution 844x390 --script res://tools/menu_fit_audit.gd -- [screen names] shots=<dir>`. It exits 1 and prints `OFFSCREEN` for a button a finger cannot press (a Close or Back there traps the player). Phones are locked to landscape (2026-11-06), so 390x844 only shows the turn-your-phone card. The `shots=` folder must exist first (`mkdir -p`), or no pictures are written. On a phone `TouchText` raises every menu text to `UiTheme.touch_min_text()`; check the shots still fit.
 - Pad reach: `tools/menu_audit.gd` prints a screen's grid; `tests/test_menu_nav.gd` and `test_menu_hints.gd` check the rules. Every control reachable with the D-pad, Back leaves the screen, A is Interact / confirm.
-- Screens without play: `tools/icon_shots.gd <name> out.png` (names in CLAUDE.md Commands), `tools/npc_shots.gd`, `tools/art_shots.gd`.
+- Screens without play: `tools/icon_shots.gd <name> out.png` (names in `docs/commands.md`), `tools/npc_shots.gd`, `tools/art_shots.gd`.
 - Anything that needs play: `tools/play_script.gd` steps with `shot` (see `mac-testing`).
 
 ## 3. Look
-Open each image. Check: text clipped or overlapping, a panel taller than the view, icons without names on focus, red requirement chips, empty states, long names (a 12 letter character name, the longest Skill name), and the focus highlight visible. Fix and re-shoot.
+Images are the dearest thing a thread reads ([token budget](../../../docs/content/token-budget.md)): trust the audits' text output first, then open **at most 3 images** per task, the screens the change touched, at the size most likely to break (phone landscape). Use the other sizes only when an audit flags them. Check: Check: text clipped or overlapping, a panel taller than the view, icons without names on focus, red requirement chips, empty states, long names (a 12 letter character name, the longest Skill name), and the focus highlight visible. Fix and re-shoot.
 
 ## 4. Show
 Write the images to `/mnt/project-files/ui-shots/<topic>/` and attach them to the reply (the PR cannot hold them). The reply says: `Seen at: desktop, phone landscape, phone portrait; audits: <fit exit 0, nav test green>; not checked: <e.g. real touch, real gamepad>`. If the game could not run, say "not seen" and ask Ricardo for the hand-check, with the one thing to look at.

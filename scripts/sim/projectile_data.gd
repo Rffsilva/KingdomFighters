@@ -20,6 +20,9 @@ enum Motion { STRAIGHT, ORBIT, SEEK }
 ## with a will of its own. Its owner keeps at most SimConfig.familiars_per_player
 ## alive; a new one sends the oldest away. The view draws it as `familiar_look`.
 @export var familiar := false
+## How far from the owner the enemy AI casts this Skill, in px (0: worked out from the motion, see
+## EnemyAi.reach_of: an ORBIT Skill reaches its ring, a SEEK Skill the ring plus its seek range).
+@export var ai_cast_range := 0
 @export var familiar_look: StringName
 ## A healing zone: every `heal_interval` frames from when it lands, it heals
 ## its owner and their allies inside its radius by `heal_pulse` Health
