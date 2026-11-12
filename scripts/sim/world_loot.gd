@@ -63,3 +63,5 @@ static func add(a: ChestLoot, b: ChestLoot) -> void:
 	for i in a.jewels.size():
 		a.jewels[i] += b.jewels[i]
 	a.gold += b.gold
+	for good in b.cart:
+		a.cart[good] = int(a.cart.get(good, 0)) + int(b.cart[good])
