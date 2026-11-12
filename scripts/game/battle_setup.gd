@@ -12,6 +12,8 @@ static var kingdom := ""
 static var request := Callable()
 static var army := {}
 static var config: BattleConfig = null
+## The Kingdom's castle for this siege (an Online Kingdom's, from the server); null: the device's own.
+static var castle_state: KingdomState = null
 
 
 ## Back to what a normal visit hands over.
@@ -23,3 +25,4 @@ static func reset() -> void:
 	request = Callable()
 	army = {}
 	config = null
+	castle_state = null

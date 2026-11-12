@@ -14,6 +14,8 @@ const CONFIG: SimConfig = preload("res://data/sim_config.tres")
 const BASE: FighterStats = preload("res://data/fighters/player.tres")
 const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const BATTLE: BattleConfig = preload("res://data/battles/battle_config.tres")
+const CASTLE: CastleConfig = preload("res://data/kingdom/castle_config.tres")
+const SWORN_AI: AiProfile = preload("res://data/ai/versus.tres")
 const KINGDOM: KingdomConfig = preload("res://data/kingdom/kingdom_config.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
@@ -185,7 +187,7 @@ func start_siege() -> void:
 	player.refill_on_ko = false
 	var index := sim.add_fighter(player, Vector2i.ZERO, 2)
 	var army: Dictionary = BattleSetup.army if not BattleSetup.army.is_empty() else _army()
-	run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race)
+	run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race, _castle_effects())
 	painter = BattlePainterRef.new(STYLE, view, run)
 	view.sim = sim
 	view.hud_fighter = 0
@@ -220,6 +222,27 @@ func start_siege() -> void:
 		_ask({"op": "realm_siege", "threat": threat}, func(a: Dictionary):
 			if not a.get("ok", false):
 				_say("The Kingdom's server did not take the siege: its result may not count.", STYLE.health.lightened(0.2)))
+
+
+## What the Kingdom's buildings do for this siege (CastleEffects) and the sworn fighters of the Kingdom, other than the
+## one played, built as AI leaders for the side lanes.
+func _castle_effects() -> Dictionary:
+	var state: KingdomState = BattleSetup.castle_state if BattleSetup.castle_state != null else account.realm
+	var list: Array = []
+	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
+	var members: Array = state.sworn.keys()
+	members.sort()
+	for member in members:
+		for code in state.sworn_of(str(member)):
+			var sheet := CharacterSheet.from_code(str(code), rules)
+			if sheet == null or sheet.name == character.name:
+				continue
+			var stats := sheet.to_preset(CATALOG.presets, BASE)
+			stats.ai = SWORN_AI
+			stats.refill_on_ko = false
+			list.append(stats)
+	return {"gate_percent": CastleEffects.gate_percent(state, CASTLE), "level_bonus": CastleEffects.soldier_level_bonus(state, CASTLE),
+		"wall_archers": CastleEffects.wall_archers(state, CASTLE), "sworn": list}
 
 
 ## The Kingdom's soldiers: the device's own (`BattleSetup.army` for tests and Online); an Online Kingdom's are fetched by the Marshal
