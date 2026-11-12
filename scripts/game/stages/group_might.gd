@@ -7,6 +7,8 @@ extends RefCounted
 const STAGES := {
 	&"might_maelstrom": preload("res://scripts/game/stages/might_maelstrom_stage.gd"),
 	&"might_grapple": preload("res://scripts/game/stages/might_grapple_stage.gd"),
+	&"might_spin": preload("res://scripts/game/stages/might_spin_stage.gd"),
+	&"might_imperial": preload("res://scripts/game/stages/might_imperial_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -22,6 +24,16 @@ const SKILLS := {
 	&"final_atomic_drop_drop": &"might_grapple",
 	&"titan_swing": &"might_grapple",
 	&"titan_swing_spin": &"might_grapple",
+	&"titan_of_the_arena": &"might_spin",
+	&"titan_of_the_arena_quake": &"might_spin",
+	&"spinning_titan": &"might_spin",
+	&"whirlwind": &"might_spin",
+	&"ave_imperator": &"might_imperial",
+	&"ave_imperator_dash": &"might_imperial",
+	&"ave_imperator_dash_cleave": &"might_imperial",
+	&"pollice_verso": &"might_imperial",
+	&"colosseum_finale": &"might_imperial",
+	&"colosseum_finale_cleave": &"might_imperial",
 }
 
 ## The chain's first Skill id -> its variant ({"v": name}), read by might_parts.gd: what sets two Supers of
@@ -33,4 +45,10 @@ const VARIANTS := {
 	&"hundred_ton_hold": {"v": &"ton"},
 	&"final_atomic_drop": {"v": &"atomic"},
 	&"titan_swing": {"v": &"swing"},
+	&"titan_of_the_arena": {"v": &"titan"},
+	&"spinning_titan": {"v": &"tornado"},
+	&"whirlwind": {"v": &"whirlwind"},
+	&"ave_imperator": {"v": &"eagle"},
+	&"pollice_verso": {"v": &"thumb"},
+	&"colosseum_finale": {"v": &"arches"},
 }
