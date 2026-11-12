@@ -1774,6 +1774,7 @@ func _draw_fighter_body(i: int, f: FighterState) -> void:
 		return
 	_draw_melee_strike(f, feet)
 	_stage.draw_strike(f, feet)
+	_stage.draw_reach(f, feet)
 	_stage.draw_cast_aura(f, feet)
 	_supers.draw_over(i, f, feet)
 	if f.status_effect and f.status != FighterState.Status.KO:

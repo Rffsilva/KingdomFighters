@@ -14,15 +14,15 @@ const MAX_UNIQUE_STEP_PX_PER_TICK := 10
 ## The Weapon Master's extra moves (2nd and 3rd Combo ender, 2nd and 3rd Unique of every family) that the audit
 ## flags today (polish round 6, docs in the motion artist's list). THIS LIST MUST ONLY SHRINK: fix a move's motion,
 ## then delete its id here. A move not in the list that fails is a new regression.
-const MOVE_SET_KNOWN_FAILING := [
-	# Still short after round 6's motions (2026-11-11): the drawn weapon cannot reach the box at any pose
-	# (a book, a scroll, a fist, a wand, a staff or a scythe against a 74 to 214 px line, 3 to 63 px short at
-	# best); the box or a cast effect must fill it.
-	&"codex_of_ages_unique_hook", &"dawnfist_wraps_unique_impale", &"litany_scroll_unique_impale",
-	&"staff_ender_breaker", &"staff_unique_hook", &"wand_ender_breaker", &"windreaper_unique_hook",
-]
+const MOVE_SET_KNOWN_FAILING := []
+
+## Flags a reach effect answers for: the weapon is drawn short of, late to or off the line of a box that the
+## effect (SkillStaging.draw_reach) draws out to its far end at that facing. Not a drawing jump or a weapon past the box.
+const REACH_EXCUSES := ["SHORT", "LATE", "SIDE"]
+const LOOKS: EffectLooks = preload("res://art/style/effects.tres")
 
 var _failures: Array[String] = []
+var _moves := {}
 
 
 func _init() -> void:
@@ -49,13 +49,18 @@ func _init() -> void:
 	# The extra moves of every weapon move set, drawn with their family's weapon (all but the known failing).
 	var set_rows := Audit.move_set_rows(painter, range(8))
 	var failing_now := {}
+	var reach_moves := 0
 	for row in set_rows:
-		if not row.flags.is_empty():
+		var excused := _reach_excused(row)
+		if excused:
+			reach_moves += 1
+		if not row.flags.is_empty() and not excused:
 			failing_now[row.action] = true
-		if not StringName(row.action) in MOVE_SET_KNOWN_FAILING:
+		if not StringName(row.action) in MOVE_SET_KNOWN_FAILING and not excused:
 			_check(row.flags.is_empty(), "move set %s (%s, motion %s) facing %s: weapon %d..%d px, %d to the side, for a %d px hitbox (%d px off): %s" % [
 				row.action, row.family, row.motion, Facing.NAMES[row.facing], row.first_fwd, row.best_fwd, row.side,
 				row.length, row.miss, " ".join(row.flags)])
+	_check(reach_moves >= 7 * 8, "the seven long box moves are drawn out by a reach effect at all 8 facings (%d)" % reach_moves)
 	_check(set_rows.size() >= 50 * 8, "the audit covers the move sets (%d)" % set_rows.size())
 	for id in MOVE_SET_KNOWN_FAILING:
 		if not failing_now.has(id):
@@ -81,6 +86,36 @@ func _init() -> void:
 		for message in _failures:
 			printerr("FAIL: ", message)
 		quit(1)
+
+
+## Whether a move set row is a move whose only flags a reach effect answers for, the effect covering its box.
+func _reach_excused(row: Dictionary) -> bool:
+	var a := _move(StringName(row.action))
+	if a == null or SkillStaging.reach_shape(a, LOOKS) == &"" or row.flags.is_empty():
+		return false
+	for flag in row.flags:
+		if not flag in REACH_EXCUSES:
+			return false
+	var w: WeaponData = load("res://data/weapons/%s/%s.tres" % [row.weapon, row.weapon])
+	var stats := Audit.weapon_stats(w)
+	var sim := CombatSim.new(Audit.CONFIG, 1)
+	sim.add_fighter(stats, Vector2i.ZERO, row.facing)
+	var f: FighterState = sim.fighters[0]
+	sim._enter_action(f, a)
+	# The box's far end: the middle of its far edge, back in px along the facing.
+	var corners := sim.hitbox_corners(f)
+	var far := (Vector2(corners[1]) + Vector2(corners[2])) * 0.5 / CombatSim.UNITS_PER_PX
+	return SkillStaging.reach_covers(a, stats, LOOKS, row.facing, far)
+
+
+func _move(id: StringName) -> ActionData:
+	if _moves.is_empty():
+		var index: WeaponMoveIndex = load("res://data/weapon_moves/index.tres")
+		for ms: WeaponMoveSet in index.sets:
+			for a in ms.enders + ms.uniques:
+				if a != null:
+					_moves[a.id] = a
+	return _moves.get(id)
 
 
 func _check(ok: bool, message: String) -> void:
