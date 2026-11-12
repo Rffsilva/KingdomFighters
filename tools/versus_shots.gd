@@ -7,7 +7,8 @@ extends SceneTree
 ## For a phone, run the window at 844x390 (`--resolution 844x390`, screen 844x390x24).
 ## Modes: versus_sides, versus_chars (each side's grid; `pads` gamepads connected,
 ## `chars` saved characters after the presets, `cursor` P1's tile, `locked` P2 picked),
-## herald, herald_online, warden (with a party to join and a kept run), combat_ask.
+## herald, herald_online, warden (with a party to join and a kept run), combat_ask,
+## online_pick (Online Versus's pick page; `pick` picks a tile).
 
 const KB := InputBindings.KEYBOARD_CONTROLLER
 const WATCHDOG_SECONDS := 60
@@ -114,6 +115,21 @@ func _run() -> void:
 				{"name": "Sister Ilsa", "level": 11, "archetype": &"cleric"}]
 			m.open(members, true, "", [{"run": 3, "text": "Join Odo's party on the field (act 2, 2 of 4)"},
 				{"resume": 9, "text": "Continue the kept run (act 3, 11:40 left)"}])
+		"online_pick":
+			# Online Versus's pick page, as it opens once the friend has joined (view only).
+			var scene: PackedScene = load("res://scenes/online_versus.tscn")
+			if scene == null or not scene.can_instantiate():
+				push_error("versus_shots: online_versus.tscn does not load")
+				quit(1)
+				return
+			var online: Node = scene.instantiate()
+			root.add_child(online)
+			await process_frame
+			online.is_host = true
+			online.screen = online.Screen.HOSTING
+			online._on_connected()
+			if args.has("pick"):
+				online._pick(int(args.pick))
 		"combat_ask":
 			var m: Node = _new("res://scripts/game/combat_ask_card.gd")
 			if m == null:

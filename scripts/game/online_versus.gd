@@ -25,6 +25,15 @@ static var pending_code := ""
 
 enum Screen { START, HOSTING, JOINING, PICK, FIGHT, ENDED }
 
+## The pick page's tiles: one column per archetype, the tile's side (larger on a
+## phone) and the gap. Proposed (to-do sweep, 2026-11-12).
+const PICK_COLUMNS := 10
+const PICK_TILE := 52
+const PICK_TILE_PHONE := 60
+const PICK_GAP := 6
+const BADGE_SHARE := VersusSelect.BADGE_SHARE
+const ARCHETYPES: ArchetypeList = preload("res://data/archetypes/all.tres")
+
 var transport: NetTransport
 var screen := Screen.START
 var _hints: MenuHints
@@ -62,6 +71,8 @@ var _link_label: Label
 var _code_edit: LineEdit
 var _join_button: Button
 var _pick_buttons: Array[Button] = []
+## The name and level of the focused pick tile (the chosen one when none has focus).
+var _pick_name: Label
 var _ready_button: Button
 var _controls_button: Button
 var _opponent_label: Label
@@ -175,12 +186,18 @@ func _build_ui() -> void:
 
 	_panels[Screen.PICK] = _panel("Pick your fighter")
 	var pick: VBoxContainer = _panels[Screen.PICK].get_meta("column")
-	# Two columns, so every archetype's preset fits on screen.
+	# Tiles like the local Versus picker (polish round 7, pictures over text): a main hand
+	# icon per preset, a column per archetype, the saved characters in a row of their own
+	# after them with their archetype's badge; the focused tile's name and level above the grid.
+	_pick_name = _label(pick, "")
+	_pick_name.add_theme_font_size_override("font_size", 20)
 	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 6)
-	pick.add_child(grid)
+	grid.columns = PICK_COLUMNS
+	grid.add_theme_constant_override("h_separation", PICK_GAP)
+	grid.add_theme_constant_override("v_separation", PICK_GAP)
+	var grid_center := CenterContainer.new()
+	grid_center.add_child(grid)
+	pick.add_child(grid_center)
 	var roster := CharacterRoster.new()
 	roster.load_saved()
 	for c in roster.slots:
@@ -188,19 +205,26 @@ func _build_ui() -> void:
 			_my_characters.append(c)
 			_my_fighters.append(c.to_preset(CATALOG.presets, PLAYER))
 	for i in _pick_count():
-		var p: FighterStats = _local_fighter(i)
-		var b := Button.new()
-		b.text = "%s  (level %d)" % [p.display_name, p.level]
-		b.custom_minimum_size = Vector2(240, 44)
-		b.pressed.connect(func(): _pick(i))
-		grid.add_child(b)
-		_pick_buttons.append(b)
+		var tile := _pick_tile(i)
+		grid.add_child(tile)
+		_pick_buttons.append(tile)
 	_controls_button = _button(pick, "", func():
 		if not ready_flags[_me()]:
 			_cycle_controls())
-	_ready_button = _button(pick, "Ready", _toggle_ready)
 	_opponent_label = _label(pick, "")
-	_button(pick, UiTheme.back_text(), _leave)
+	# Ready and Back side by side, so the page fits a phone's height.
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	pick.add_child(row)
+	_ready_button = _button(pick, "Ready", _toggle_ready)
+	_ready_button.reparent(row)
+	_ready_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ready_button.size_flags_stretch_ratio = 2
+	_ready_button.custom_minimum_size.x = 0
+	var back := _button(pick, UiTheme.back_text(), _leave)
+	back.reparent(row)
+	back.custom_minimum_size.x = 0
+	back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	_panels[Screen.ENDED] = _panel("Match over")
 	var ended: VBoxContainer = _panels[Screen.ENDED].get_meta("column")
@@ -433,9 +457,16 @@ func _send_pick() -> void:
 func _refresh_pick() -> void:
 	for i in _pick_buttons.size():
 		var chosen := i == picks[_me()]
-		var p := _local_fighter(i)
-		_pick_buttons[i].text = ("> " if chosen else "") + "%s  (level %d)" % [p.display_name, p.level]
-		_pick_buttons[i].disabled = ready_flags[_me()]
+		var tile := _pick_buttons[i] as ItemTile
+		tile.icon_view.equipped = chosen
+		tile.icon_view.queue_redraw()
+		tile.disabled = ready_flags[_me()]
+		# Locked in: only the chosen fighter stays bright.
+		tile.modulate = Color(1, 1, 1, 0.4) if ready_flags[_me()] and not chosen else Color.WHITE
+		var ring: Control = tile.get_node_or_null(^"Chosen")
+		if ring:
+			ring.visible = chosen
+	_show_pick_name(picks[_me()])
 	_controls_button.text = "Gamepad controls:  < %s >" % InputBindings.preset_label(gamepad_preset)
 	_controls_button.disabled = ready_flags[_me()]
 	_ready_button.text = "Ready: waiting (tap to change)" if ready_flags[_me()] else "Ready"
@@ -444,6 +475,48 @@ func _refresh_pick() -> void:
 	_opponent_label.text = "Opponent: %s (level %d), %s%s" % [theirs.display_name, theirs.level,
 		VersusSelect.loadout_name(theirs),
 		"  (ready)" if ready_flags[other] else "  (choosing)"]
+
+
+func _pick_side() -> int:
+	return PICK_TILE_PHONE if UiTheme.small_screen() else PICK_TILE
+
+
+## Pick tile `i`: the fighter's main hand, a saved character's archetype badge, a
+## gold ring and a check when chosen, its name and level shown on focus.
+func _pick_tile(i: int) -> ItemTile:
+	var p := _local_fighter(i)
+	var side := _pick_side()
+	var tile := ItemTile.of(p.main_hand(), 0, "%s  (level %d)" % [p.display_name, p.level], side)
+	tile.name = "Pick%d" % i
+	var n := CATALOG.presets.size()
+	if i >= n:
+		var archetype := ARCHETYPES.find(_my_characters[i - n].archetype)
+		if archetype:
+			var badge := ArchetypeBadge.new()
+			badge.name = "Badge"
+			var b := roundf(side * BADGE_SHARE)
+			tile.add_child(badge)
+			badge.position = Vector2(side - b + 4, side - b + 4)
+			badge.size = Vector2(b, b)
+			badge.archetype = archetype
+	var ring := Control.new()
+	ring.name = "Chosen"
+	ring.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.visible = false
+	ring.draw.connect(func(): FocusRing.draw_on(ring, Rect2(Vector2.ZERO, ring.size)))
+	tile.add_child(ring)
+	tile.pressed.connect(func(): _pick(i))
+	tile.focus_entered.connect(func(): _show_pick_name(i))
+	tile.focus_exited.connect(func(): _show_pick_name(picks[_me()]))
+	return tile
+
+
+func _show_pick_name(i: int) -> void:
+	if _pick_name == null or i < 0 or i >= _pick_count():
+		return
+	var p := _local_fighter(i)
+	_pick_name.text = "%s%s  (level %d)" % ["Chosen: " if i == picks[_me()] else "", p.display_name, p.level]
 
 
 ## Steps through the gamepad presets (the keyboard and touch don't change).
