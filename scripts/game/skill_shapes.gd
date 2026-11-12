@@ -13,6 +13,8 @@ extends RefCounted
 ## Drawing goes through the view's own helpers (`_facet`, `_arc`, `_floor_wash`, `_draw_ring`, ...), like
 ## ImpactFx.
 
+const ArenaView := preload("res://scripts/game/arena_view.gd")
+
 const PHYSICAL := [&"blunt", &"slash", &"pierce"]
 ## Main hand scaling stats (sorted names joined by "+") to the archetype they belong to.
 const ARCHETYPE_BY_STATS := {
@@ -70,7 +72,7 @@ static func archetype_of(stats: FighterStats) -> StringName:
 	var weights := [["strength", s.strength], ["intelligence", s.intelligence], ["dexterity", s.dexterity + s.speed],
 		["spirit", s.spirit]]
 	weights.sort_custom(func(a, b): return a[1] > b[1])
-	var names: Array[String] = []
+	var names := PackedStringArray()
 	for pair in weights:
 		if pair[1] > 0 and names.size() < 2:
 			names.append(pair[0])
@@ -288,7 +290,7 @@ func draw_rune(center: Vector2, radius: float, colors: Array, alpha: float, tick
 				var o := dir.orthogonal()
 				for bar in 3:
 					var d := radius * (0.5 + bar * 0.08)
-					var broken := (k >> bar) & 1 == 1
+					var broken := ((k >> bar) & 1) == 1
 					var half := radius * 0.09
 					if broken:
 						v.draw_line(dir * d - o * half, dir * d - o * half * 0.25, line, 2.5)
