@@ -11,6 +11,13 @@ const AFTER_TICKS := 130
 ## The weapon overhead: its height over the feet at the top of the wind-up and its size (px).
 const RAISE := 110.0
 const WEAPON := 40.0
+## The weapon comes down onto the strike spot this share of the reach ahead of the caster, and its floor shadow
+## (share of its size, opacity) stays under it while it is up.
+const STRIKE_AHEAD := 0.55
+## The wind-up share after which the weapon drops (the last stretch of the startup), so it is down when the hit lands.
+const DROP_FROM := 0.75
+const WEAPON_SHADOW := 0.7
+const WEAPON_SHADOW_ALPHA := 0.35
 ## Pieces standing in the ring, their height and width (px), the ring they stand on (times the reach).
 const PIECES := 12
 const PIECE_H := 46.0
@@ -117,10 +124,15 @@ func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
 	var s := 1.0 if screen_dir(int(run.facing)).x >= 0.0 else -1.0
-	var lift := ease_out(startup_share(run)) if since < 0 else 1.0 - clampf(float(since + 1) / 4.0, 0.0, 1.0)
+	var wind := startup_share(run)
+	var lift := ease_out(wind) * (1.0 - clampf((wind - DROP_FROM) / (1.0 - DROP_FROM), 0.0, 1.0)) if since < 0 else 0.0
 	var fade := al * (1.0 - clampf(float(since - 4) / 4.0, 0.0, 1.0))
-	var c := feet - Vector2(0, 40.0 + RAISE * g * lift)
 	var size := WEAPON * g
+	# Raised over the caster, then brought down onto the spot it strikes (not hanging at the caster's chest).
+	var strike := ground(feet, screen_dir(int(run.facing)) * _reach(run) * STRIKE_AHEAD)
+	var raised := feet - Vector2(0, 40.0 + RAISE * g)
+	var c := strike.lerp(raised, lift) - Vector2(0, size * 0.5 * (1.0 - lift))
+	contact_shadow(strike.lerp(feet, lift), size * WEAPON_SHADOW, fade * WEAPON_SHADOW_ALPHA / CONTACT_SHADOW_ALPHA)
 	match StringName(variant(run).get("weapon", "fists")):
 		&"axe":
 			band_line(c + Vector2(0, size), c - Vector2(0, size * 0.6), Color(style().wood, fade), 6.0)

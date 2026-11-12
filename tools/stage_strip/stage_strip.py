@@ -138,6 +138,9 @@ def play(project, steps_file, out_dir, home):
            "--rendering-driver", "opengl3", "--resolution", "1280x720", "--script", "res://tools/play_script.gd",
            "--", steps_file, out_dir]
     res = subprocess.run(cmd, env=env, capture_output=True, text=True)
+    for line in (res.stdout + res.stderr).splitlines():
+        if "SCRIPT ERROR" in line or "Parse Error" in line:
+            sys.stderr.write("godot: %s\n" % line)
     shots = glob.glob(os.path.join(out_dir, "*.png"))
     if not shots:
         sys.stderr.write(res.stdout[-3000:] + res.stderr[-3000:])
