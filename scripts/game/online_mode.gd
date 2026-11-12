@@ -179,7 +179,7 @@ func _build_ui() -> void:
 	_create_button = _button(start, "Create a character", _open_creator)
 	if _accounts:
 		_enter_button = _button(start, "Enter the Kingdom", _enter_kingdom)
-		_button(start, "Back", func(): _show(Screen.KINGDOMS))
+		_button(start, UiTheme.back_text(), func(): _show(Screen.KINGDOMS))
 		_build_waiting(root)
 		_kingdoms = KingdomsScreen.new(server_url)
 		_kingdoms.vault = vault
@@ -208,7 +208,7 @@ func _build_ui() -> void:
 	start.add_child(_code_edit)
 	_join_button = _button(start, "Join with code", _join)
 	_button(start, "Online Versus", open_online_versus)
-	_button(start, "Back", _leave)
+	_button(start, UiTheme.back_text(), _leave)
 	_build_waiting(root)
 
 

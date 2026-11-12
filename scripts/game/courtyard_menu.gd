@@ -20,6 +20,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 var bindings: InputBindings
 ## Whether the game pauses while the menu is open.
 var pauses := true
+var _box: PanelContainer
 var leave_text := "Back to Kingdom"
 ## When set, a button above the leave button goes offline (Online mode).
 var offline_text := ""
@@ -58,6 +59,13 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	_panel.visible = false
+
+
+## The window fits its buttons on the main page (round 7) and keeps the
+## full height for the pages that hold more (Settings, Character, pen).
+func _fit() -> void:
+	if _box:
+		_box.custom_minimum_size.y = 0.0 if _main.visible else 600.0
 
 
 func is_open() -> bool:
@@ -117,6 +125,7 @@ func _build() -> void:
 	var box := PanelContainer.new()
 	ViewFit.attach(box)
 	box.custom_minimum_size = Vector2(760, 600)
+	_box = box
 	center.add_child(box)
 	var margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -160,7 +169,7 @@ func _build() -> void:
 	_controls = SettingsPage.new(bindings)
 	_controls.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_controls_box.add_child(_controls)
-	_button(_controls_box, "Back", func(): _show_controls(false))
+	_button(_controls_box, UiTheme.back_text(), func(): _show_controls(false))
 
 	_pen_box = VBoxContainer.new()
 	_pen_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -174,7 +183,7 @@ func _build() -> void:
 	column.add_child(_info_box)
 	_info_page = CharacterPage.new()
 	_info_box.add_child(_info_page)
-	_button(_info_box, "Back", func(): _show_info(false))
+	_button(_info_box, UiTheme.back_text(), func(): _show_info(false))
 
 
 func _button(parent: Control, text: String, on_press: Callable) -> Button:
@@ -193,6 +202,7 @@ func _show_controls(show: bool) -> void:
 	_info_box.visible = false
 	_controls_box.visible = show
 	_title.text = "Settings" if show else "Menu"
+	_fit()
 	if show:
 		_controls.refresh()
 		var first: Control = _controls_box.get_child(_controls_box.get_child_count() - 1)
@@ -208,6 +218,7 @@ func _show_info(show: bool) -> void:
 	_controls_box.visible = false
 	_info_box.visible = show
 	_title.text = "Character" if show else "Menu"
+	_fit()
 	if show:
 		if info_provider.is_valid():
 			var shown: Array = info_provider.call()
@@ -245,7 +256,7 @@ func _build_pen(box: Control) -> void:
 	_pen_row(box, "Hitboxes", func(_step): pen.show_hitboxes = not pen.show_hitboxes,
 		func(): return "Shown" if pen.show_hitboxes else "Hidden")
 	_button(box, "Reset the pen", func(): pen_changed.emit())
-	_button(box, "Back", func(): _show_pen(false))
+	_button(box, UiTheme.back_text(), func(): _show_pen(false))
 
 
 func _pen_row(box: Control, name_: String, on_step: Callable, text: Callable) -> void:
@@ -281,6 +292,7 @@ func _show_pen(show: bool) -> void:
 	_info_box.visible = false
 	_pen_box.visible = show
 	_title.text = "Training pen" if show else "Menu"
+	_fit()
 	if show:
 		# Refresh the values (the options persist while the courtyard stays open).
 		for row in _pen_box.get_children():

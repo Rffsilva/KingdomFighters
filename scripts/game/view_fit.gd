@@ -43,3 +43,22 @@ static func attach(panel: Control, holder: Control = null) -> void:
 	(holder if holder else panel).resized.connect(refit, CONNECT_DEFERRED)
 	panel.tree_entered.connect(refit, CONNECT_DEFERRED)
 	refit.call_deferred()
+
+
+## A window that fits what it holds (round 7: a few buttons were a tall empty
+## box). The box keeps no fixed height, and the scroll area inside asks for its
+## content's height, capped so the whole box still fits the view (then it
+## scrolls). Follows the content as it changes (a folded section, a longer list).
+static func hug(box: Control, scroll: ScrollContainer, content: Control) -> void:
+	box.custom_minimum_size.y = 0.0
+	var refit := func() -> void:
+		if not is_instance_valid(box) or not is_instance_valid(scroll) or not is_instance_valid(content):
+			return
+		var others := box.get_combined_minimum_size().y - scroll.custom_minimum_size.y
+		var room := maxf(VIEW.y - MARGIN * 2.0 - others, 120.0)
+		var want := minf(content.get_combined_minimum_size().y, room)
+		if absf(scroll.custom_minimum_size.y - want) > 0.5:
+			scroll.custom_minimum_size.y = want
+	content.minimum_size_changed.connect(refit, CONNECT_DEFERRED)
+	box.tree_entered.connect(refit, CONNECT_DEFERRED)
+	refit.call_deferred()

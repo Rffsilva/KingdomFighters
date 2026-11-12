@@ -96,7 +96,7 @@ func _run() -> void:
 	_check(await _until(func(): return alice._invite_code != ""), "an invite code is made")
 	var code: String = alice._invite_code
 	_check(code.length() == 8, "of 8 letters")
-	_press(alice, "Back")
+	_press(alice, UiTheme.back_text())
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST), "Alice goes back")
 	_check(_has_text(alice, "Access to the test"), "the owner sees the access page")
 	_press_starting(alice, "Access to the test")
@@ -105,7 +105,7 @@ func _run() -> void:
 	_check(await _until(func(): return alice._access_link != "" and alice.page == KingdomsScreen.Page.ACCESS), "an access link is made")
 	var invite: String = alice._access_link
 	_check(_state.kingdoms.invite_info(invite).get("type", "") == "access", "and it is an access invite")
-	_press(alice, "Back")
+	_press(alice, UiTheme.back_text())
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST), "back to the list")
 
 	# Bob: the access link and the Kingdom's code.

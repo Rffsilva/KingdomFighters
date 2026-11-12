@@ -137,6 +137,7 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(scroll)
 	var body := VBoxContainer.new()
+	ViewFit.hug(box, scroll, body)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 10)
 	scroll.add_child(body)
@@ -250,7 +251,7 @@ func _ready() -> void:
 	_advanced_button.pressed.connect(func(): set_advanced(not advanced))
 	buttons.add_child(_advanced_button)
 	var back := Button.new()
-	back.text = UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
+	back.text = UiTheme.close_text()
 	back.custom_minimum_size = Vector2(260, 48)
 	back.pressed.connect(close)
 	buttons.add_child(back)

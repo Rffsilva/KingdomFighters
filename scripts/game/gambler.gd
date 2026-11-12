@@ -145,7 +145,7 @@ func _build() -> void:
 	_body.add_theme_constant_override("separation", 10)
 	column.add_child(_body)
 	var leave := Button.new()
-	leave.text = "Close"
+	leave.text = UiTheme.close_text()
 	leave.custom_minimum_size = Vector2(0, 44)
 	leave.add_theme_font_size_override("font_size", 19)
 	leave.pressed.connect(close)
