@@ -659,6 +659,9 @@ func props() -> Array[Dictionary]:
 	out.append({"y": (layout.gambler.position.y + 2) * CombatSim.UNITS_PER_PX, "draw": _draw_gambler})
 	out.append({"y": layout.gambler.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_gambler_table})
 	out.append({"y": layout.book.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_book})
+	# The throne room's door on the keep's steps (The castle, step 1; a plain arch until the art pass).
+	if ThroneRoomLayout.available():
+		out.append({"y": layout.throne_door.end.y * CombatSim.UNITS_PER_PX, "draw": _draw_throne_door})
 	# The Marshal at his map table, his banner and his war horn on its stand (Battles step 1; hidden while the mode
 	# is, Marshal.available()).
 	if Marshal.available():
@@ -1670,6 +1673,19 @@ static func _pips(face: int) -> Array[Vector2]:
 		out.append(Vector2(-1, 0))
 		out.append(Vector2(1, 0))
 	return out
+
+
+## The throne room's door: a stone frame with a dark arch and the family's banner above it, lit while the character
+## stands at it. PLACEHOLDER (the castle's art pass replaces it).
+func _draw_throne_door(canvas: CanvasItem) -> void:
+	var r := Rect2(layout.throne_door)
+	_block(canvas, r, 44.0, style.keep_stone, style.keep_stone.lightened(0.1))
+	var a := at(Vector2(r.position.x + 12.0, r.end.y))
+	var b := at(Vector2(r.end.x - 12.0, r.end.y))
+	canvas.draw_rect(Rect2(a + Vector2(0, -34), Vector2(b.x - a.x, 34)), style.ink)
+	canvas.draw_rect(Rect2(at(Vector2(r.get_center().x - 6.0, r.end.y)) + Vector2(0, -60), Vector2(12, 22)), style.banner)
+	if highlight == &"throne":
+		canvas.draw_rect(Rect2(a + Vector2(-14, -48), Vector2(b.x - a.x + 28, 48)), style.grace, false, 2.5)
 
 
 ## The Marshal (Battles, 2026-11-12): an old campaigner, bare headed and grey, in a crimson war coat, behind his map
