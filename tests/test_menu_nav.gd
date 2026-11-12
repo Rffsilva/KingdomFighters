@@ -267,6 +267,22 @@ func _test_screens() -> void:
 	_check(helper.is_open(), "B does not close the Helper")
 	helper._input(start_press)
 	_check(not helper.is_open(), "Start closes the Helper")
+	# The Timeline Manager (polish round 7): a band of tiles per land, the great clock at its end.
+	var tl := TimelineManager.new()
+	root.add_child(tl)
+	var tl_hero := CharacterSheet.new()
+	tl_hero.start_as(load("res://data/archetypes/barbarian.tres"))
+	tl.open(tl_hero)
+	await process_frame
+	await process_frame
+	var tl_first: Control = tl.tiles[0].tile
+	_check(root.gui_get_focus_owner() == tl_first, "the Timeline Manager focuses the first boss")
+	_check(_step(nav, "ui_right") == tl.tiles[1].tile, "right of a boss is the next boss")
+	_step(nav, "ui_left")
+	_check(_step(nav, "ui_down") == tl.tiles[5].tile, "down from a boss is the boss below it (next land)")
+	_walks("the Timeline Manager", tl._body, tl_first)
+	tl.queue_free()
+	await process_frame
 	var log := QuestLog.new()
 	root.add_child(log)
 	log.open(CharacterSheet.new(), QuestBook.Context.new())
