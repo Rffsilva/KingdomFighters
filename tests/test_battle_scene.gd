@@ -228,6 +228,8 @@ func _test_marshal_page() -> void:
 	var ops := []
 	var state := KingdomState.new()
 	state.treasury = 500
+	state.produced_at = 1
+	state.goods = {"food": 100}
 	page.remote_kingdom = "ABC"
 	page.request = func(op: Dictionary, done: Callable) -> void:
 		ops.append(op)
@@ -235,7 +237,7 @@ func _test_marshal_page() -> void:
 			"realm_get":
 				done.call({"ok": true, "realm": state.to_dict()})
 			"realm_hire":
-				var problem := state.hire("Dice", StringName(op.kind), int(op.count), 1, K, B)
+				var problem := state.hire("Dice", StringName(op.kind), int(op.count), 1, K, B, preload("res://data/kingdom/castle_config.tres"))
 				done.call({"ok": problem == "", "error": problem, "realm": state.to_dict()})
 	page.open(sheet)
 	await process_frame

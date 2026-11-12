@@ -997,6 +997,7 @@ func _on_marshal_defend(threat: int) -> void:
 	BattleSetup.threat = threat
 	BattleSetup.kingdom = marshal.remote_kingdom
 	BattleSetup.army = marshal.realm().army.duplicate() if marshal.remote_kingdom != "" else {}
+	BattleSetup.castle_state = marshal.realm() if marshal.remote_kingdom != "" else null
 	arrive_at = &"marshal"
 	get_tree().change_scene_to_file(BATTLE_SCENE)
 
