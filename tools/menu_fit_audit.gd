@@ -23,6 +23,13 @@ func _sheet() -> CharacterSheet:
 	return c
 
 
+func _sheet_of(arch: String) -> CharacterSheet:
+	var c := CharacterSheet.new()
+	c.name = "Wolfgangmark"
+	c.start_as(load("res://data/archetypes/%s.tres" % arch))
+	return c
+
+
 func _members() -> Array[Dictionary]:
 	var a: Array[Dictionary] = []
 	a.append({"name": "Wolfgangmark", "level": 12, "archetype": "barbarian"})
@@ -115,6 +122,57 @@ func _case(which: String) -> void:
 		"weapon_master":
 			var m: Node = _add(load("res://scripts/game/weapon_master.gd").new())
 			m.open(_sheet())
+			await _check(which, m)
+			m.queue_free()
+		"weapon_master_2":
+			# A second weapon family (a bow, a staff, a two-handed hammer): other move sets, other text lengths.
+			for arch in ["ranger", "wizard", "cleric", "assassin"]:
+				var m: Node = _add(load("res://scripts/game/weapon_master.gd").new())
+				m.open(_sheet_of(arch))
+				await _check("weapon_master_" + arch, m)
+				m.queue_free()
+		"help_all":
+			# Every Glossary part the "?" buttons open.
+			for id in load("res://scripts/game/glossary.gd").TOPICS.keys():
+				var h: Node = load("res://scripts/game/help_popup.gd").new()
+				_add(h)
+				h.open(id)
+				await _check("help_" + String(id), h)
+				h.queue_free()
+		"courtyard_pages":
+			# The Esc menu's own pages: Training pen, Controls, Info.
+			var m: Node = _add(load("res://scripts/game/courtyard_menu.gd").new(InputBindings.new()))
+			m.pen = PenOptions.new()
+			m.sheet = _sheet()
+			m.open()
+			await _check("courtyard_menu_main", m)
+			m._show_pen(true)
+			await _check("courtyard_pen", m)
+			m._show_pen(false)
+			m._show_controls(true)
+			await _check("courtyard_controls", m)
+			m._show_controls(false)
+			m._show_info(true)
+			await _check("courtyard_info", m)
+			paused = false
+			m.queue_free()
+		"armory_super":
+			# The Armory's Skills tab on the Super slot: the modifiers page.
+			var roster := CharacterRoster.new("user://audit_roster.json")
+			var hero := _sheet()
+			# A Super that has modifiers, learned and equipped.
+			for sup in hero.CATALOG.supers:
+				if sup != null and sup.is_body_skill() and not SuperMods.of(sup).is_empty():
+					hero.supers.append(sup)
+					hero.set_skills[2] = sup
+					break
+			roster.slots[0] = hero
+			var m: Node = load("res://scripts/game/gear_chest.gd").new()
+			m.set("account_path", "user://audit_account.json")
+			_add(m)
+			m.open(roster, 0)
+			var tabs: Array = m.get_script().get_script_constant_map().get("Tab", {}).values()
+			m.show_tab(tabs[1], 2)
 			await _check(which, m)
 			m.queue_free()
 		"marshal":
@@ -303,7 +361,7 @@ func run() -> void:
 			names.append(a)
 	if names.is_empty():
 		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu",
-			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms"]
+			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "courtyard_pages", "armory_super"]
 	for n in names:
 		await _case(n)
 	print("off screen: ", _bad)
