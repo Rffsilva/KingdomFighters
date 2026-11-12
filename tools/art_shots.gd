@@ -11,7 +11,7 @@ extends SceneTree
 ##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id> super=<id>
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
-##     moves also takes hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
+##     moves also takes skill:<id> (a Special or Super entered directly) and hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
 ##     needs a connecting hit), and defense, dodge (block or parry, dash); act:<action id> enters any
 ##     weapon move directly (a Weapon Master move set's ender or Unique; pair it with weapon=<family weapon>).
 ##     clear=1: a see-through back, no checker and no labels (the Weapon Master's move poses,
@@ -202,6 +202,14 @@ func _press(sim: CombatSim, button: String, ticks: int) -> void:
 	elif button.begins_with("act:"):
 		# act:<action id>: any weapon move (a Weapon Master move set's ender or Unique), entered directly.
 		sim._enter_action(sim.fighters[0], _weapon_action(button.substr(4)))
+		button = ""
+	elif button.begins_with("skill:"):
+		# skill:<id>: a Special or Super (data/specials or data/supers), entered directly, to see its body motion.
+		var id := button.substr(6)
+		var path := "res://data/specials/%s.tres" % id
+		if not ResourceLoader.exists(path):
+			path = "res://data/supers/%s.tres" % id
+		sim._enter_action(sim.fighters[0], load(path))
 		button = ""
 	for t in ticks + 1:
 		var input := SimInput.new()
