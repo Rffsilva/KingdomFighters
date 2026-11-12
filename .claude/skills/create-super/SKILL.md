@@ -58,3 +58,5 @@ Follow workflow steps 6–10:
 - Add it to the mapped Skills table in `docs/design/soft-classes/archetypes.md` (type, archetype, requirement).
 - Open the PR and merge it once checks pass (project instructions).
 - Offer to give it to the Brigand. The AI picks Supers by whether they fire a projectile (ranged) or not (melee, after a heavy or as a reversal) in `scripts/sim/enemy_ai.gd`. Check that the new Super fits one of those uses.
+
+- A Super is rung 4 (1 bar) or 5 (2 or 3 bars) of the impact ladder, with a Super beat: check it with [impact-pass](../impact-pass/SKILL.md).

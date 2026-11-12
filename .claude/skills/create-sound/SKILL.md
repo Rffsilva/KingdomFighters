@@ -62,3 +62,5 @@ Every boss has its own theme from its personality (Ricardo, 2026-11-07), 60 to 9
 
 ## Before calling it done
 Run the [add-anything](../add-anything/SKILL.md) sound line, commit `audio/` and `docs/content/sound-list.md`, update audio.md's tables, and attach the listening file to the reply.
+
+- A hit, blast, aftermath, kill or Super start belongs to the impact ladder's rungs: see [impact-pass](../impact-pass/SKILL.md).

@@ -1,0 +1,41 @@
+---
+name: impact-pass
+description: Make an attack land by its size on the impact ladder (five rungs from a Combo hit to a big Super): the hit freeze, shake, flash, camera punch, bursts, scars, weapon trails, body motion and layered sound all follow the rung. Use whenever an attack, Skill, Super, boss move or hit effect is added or changed, or when something "feels weak".
+---
+
+# Impact pass
+
+Ricardo, 2026-11-11: Skills and attacks are "not as impactful as I want". The pass built one ladder and made picture, motion and sound climb it together. Spec (approved "Go, all of it"): project files `specs/impact-pass.md`. Numbers are Proposed until he plays and listens. Sound rules: [sound-bible](../sound-bible/SKILL.md); design text: [combat.md](../../../docs/design/combat.md#hitstop-hit-freeze), [audio.md](../../../docs/design/audio.md), [art-style.md](../../../docs/design/art-style.md#the-impact-ladder-2026-11-11).
+
+## The five rungs
+**1** Combo hit, **2** Combo ender and Unique (the chain's heavy slot, and any other heavy blow in no chain), **3** Special, **4** Super of 1 bar, **5** big Super (2 or 3 bars). `ImpactWeight.rung(action)` reads it from data the sim already has (`is_gauge_move`, `super_cost`, `is_special`, `gatling_slot`, the ender and unique ids, poise); `rung_of_event` reads a hit event. Soldiers and bosses use the same function. A new move needs no entry: set its data right and it lands on its rung.
+
+## Levers (change the lever, never a Skill)
+| What | Where |
+|---|---|
+| Hit freeze 6 / 10 / 12 / 16 / 20 (the only sim data) | `tools/hitstop_ladder.json` and `hitstop_ladder.py`, applied by the generators (`gen_weapon_moves.py`, `gen_skill_pools.py`, the supers' generators) and `tools/apply_hitstop_ladder.py` |
+| View: shake, burst, ring, chips, flash, camera punch, scar, trail width, Super dim | `ImpactWeight` tables (`scripts/game/impact_weight.gd`) |
+| Effects: tiered bursts per element, ground scars, weapon trails, the Super's gather and release | `ImpactFx` (`scripts/game/impact_fx.gd`) |
+| Motion: coil, dip, lean, step, head lead, overshoot, hold, freeze push, off arm, gather, the victim's knock | rig keys `rung_*`, `gather_*`, `victim_*` in `scripts/game/sprite_rig.gd` |
+| Sound files | `tools/audio/`: `dark.crack` / `dark.bite`, `HIT_DB`, `CRACK_SHARE`, the blasts, aftermath, kill, `super_start` |
+| Sound mix | `SoundDirector` `HIT_MIX`, `BLAST_MIX`, `SUPER_MIX`, `BOOM_MIX`, `AFTERMATH_MIX`, `CRY_MIX`, `KILL_MIX` |
+
+## Rules
+- The ladder lifts the top and never lowers the bottom: a rung is bigger than the one under it in picture, motion and sound (blindfold and mute tests: the five are told apart by ear alone and by eye alone).
+- Nothing per Skill: always by rung. A new element needs its `blast_<element>` and burst look or the ladder skips it.
+- View only except the hit freeze; the sim stays silent and unchanged. Online and rollback are untouched.
+- Reduced effects keeps sizes and turns flashes, shake, dim and punch off. Crowds are capped (chips, scars, trails).
+- Dark stays dark: the crack is driven noise in the first milliseconds, never a ring or a tone; tails stay rolled off. Only the caster's own screen dims for a Super.
+
+## How to check
+- Look video: `python3 tools/look_video.py` clip `impact_ladder` (`tools/play/look/impact_ladder.txt`), before and after; `art_shots.gd -- moves` strips (8 facings).
+- Sound: `python3 tools/sound_audit.py check` (DULL, LADDER) and `ladder`; listening file `python3 tools/audio/impact_ladder.py out.mp3`.
+- Tests: `tests/test_impact_weight.gd`, `test_impact_motion.gd`, `test_impact_sound.gd`; `tools/balance_sim.gd` when the freeze changes.
+
+## Gotchas found in the pass
+- Rung 1 got weaker when the old glow was removed: keep a floor for it.
+- A multi-hit Skill must not stack blasts or bursts per hit; the rung's blow lands once. The 50 melee multi-hit Skills still keep their old per-hit freeze (todo: a final-hit freeze in `ActionData`).
+- A delay under one tick needs the cue's `delay_ms`, not ticks.
+- The Super start sound must end before the first active frame.
+- Some generators (`gen_trophy_skills.gd`, `gen_skill_pools.py`, `gen_weapon_moves.py`) also rewrite unrelated values and `rig.tres` / `effects.tres`: diff before committing.
+- The sfx bank has a size cap; new families pay for themselves (shorter tails, fewer takes).

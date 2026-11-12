@@ -421,6 +421,15 @@ If a tool's input format or output path changes, update: its callers (the table)
 
 ---
 
+## 21. Impact ladder (2026-11-11)
+Rungs: 1 Combo hit, 2 ender and Unique, 3 Special, 4 Super, 5 big Super. Skill [impact-pass](../.claude/skills/impact-pass/SKILL.md).
+- **A rung's size changes** (`ImpactWeight` tables): check `ImpactFx`, `ArenaView` (shake, punch, dim), the `SpriteRig` `rung_*` / `victim_*` tables (a rung stays bigger than the one under it), `SoundDirector` `*_MIX`; run `test_impact_weight`, `test_impact_motion`, `test_scene_light`, `test_combat_feedback`, the `impact_ladder` look-video clip.
+- **A rung's rule changes** (how `ImpactWeight.rung` reads an action): the freeze generators (`tools/hitstop_ladder.py`), the sound hooks (`ImpactWeight.rung_of_event`), `test_impact_weight`.
+- **The hit freeze changes** (`tools/hitstop_ladder.json`): rerun `apply_hitstop_ladder.py`, the weapon, Skill and Super generators, `test_combat_sim`, `test_rollback`, the preset tests, `balance_sim` (before and after), `docs/content/balance.md`, [combat.md](design/combat.md#hitstop-hit-freeze); sim data, so Online agrees.
+- **A new element**: its burst and trail look (`ImpactFx`, `effects.tres`), `blast_<element>` and `aftermath_*` in `tools/audio/`, `SoundMap`, `sound_audit.py ladder` (LADDER skips a kind without its blast), the bank size cap.
+- **A new kind of move** (new weapon family, a Skill shape, a boss move): it needs data that puts it on a rung; a multi-hit melee Skill keeps its per-hit freeze; a trail needs the weapon's tip anchor (create-animation); a Super needs its start sound to end before the first active frame.
+- **Sound levels** (`HIT_DB`, `CRACK_SHARE`, `*_MIX`): `sound_audit.py check` (DULL, LADDER), `test_impact_sound`, the listening file `tools/audio/impact_ladder.py`.
+
 ## Cross-cutting: change-type checklists
 
 Short forms. Tick them in the PR description.

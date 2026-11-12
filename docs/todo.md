@@ -245,6 +245,22 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 ## Character looks (see [design/progression.md](design/progression.md))
 - [ ] **Custom colors for race Fighters and weapon art** (added 2026-10-31): custom colors cover the creator's color rows only. Status: `on request`. Size: small. Waiting for: nothing.
 
+## Impact ladder (built 2026-11-11, skill [impact-pass](../.claude/skills/impact-pass/SKILL.md), spec: project files `specs/impact-pass.md`)
+- [ ] **Impact pass: Ricardo's ears and hands** (2026-11-11): listen to `impact-review/ladder.mp3` and `hits-before-after.mp3` on a phone and on headphones (crack brightness `CRACK_SHARE`, the inhale before a Super, the struck choir of the holy and sacred blasts), then play a Combo, a Special and a Super of two presets in the Training Room and a Super into a boss.
+  **Status:** on request · **Size:** S · **Waiting for:** Ricardo listening and playing
+- [ ] **Final-hit freeze for multi-hit melee Skills** (2026-11-11): the 50 melee multi-hit Skills (`rehit_interval` above 0, no projectile) keep their old per-hit freeze because `ActionData` has one value for every hit; they need a final-hit freeze so the last hit takes the rung's. See `tools/hitstop_ladder.py`.
+  **Status:** ask · **Size:** M · **Waiting for:** the user's answer
+  **Ask:** add `ActionData.final_hitstop` (sim data, Online agrees)? Recommended: yes, after Ricardo has felt the rest of the ladder.
+- [ ] **Player effort voices on rungs 4 and 5** (2026-11-11): a grunt or shout from the caster on a Super; left out of the pass.
+  **Status:** ask · **Size:** S · **Waiting for:** the user's answer
+  **Ask:** want a voice on Supers? Recommended: ask after he hears the rest of the ladder.
+- [ ] **Raise the sfx bank cap to 10 MB** (2026-11-11): the bank holds 9.47 MB of its 9.5 MB cap; the next sounds need room (`test_bank_has_the_sounds`, docs/design/audio.md).
+  **Status:** ready · **Size:** S · **Waiting for:** nothing (when sounds are next added)
+- [ ] **Generator drift: `gen_trophy_skills.gd`, `gen_skill_pools.py`, `gen_weapon_moves.py`** (2026-11-11): rerunning them rewrites unrelated values and `rig.tres` / `effects.tres`; a `data-sync` pass should bring generators and data back in step.
+  **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **Web build: `play(from_position)` for the Super start** (2026-11-11): untested in a browser; hand-check that the Super's start sound begins and ends as in the desktop build.
+  **Status:** on request · **Size:** S · **Waiting for:** Ricardo or a QA pass in a browser
+
 ## Sound and music (review 2026-11-07: https://claude.ai/artifact/GnCDogb9M75F7hrdBvh3nX, catalog in project files `sound-review/2026-11-07/catalog.md`, rules in the `sound-bible` skill)
 Ricardo, 2026-11-07: the sound is "very cartoony and high pitched"; go "dark, danger inspired, world is dangerous"; effects are "upbeat and low bass, very low impact". "All the rest of the suggestions should be addressed." Order: volumes first, then sound frames for the direction, then one lever per PR (`resound-pass`).
 - [ ] **A real voice for the Helper's hum** (2026-11-11): `audio/theme/lullaby.ogg` is `synth32.hum`. A recording of someone humming the tune (file 6, about 20 s, mono .ogg) replaces the file; a sung line for a god's fall could follow. **Status:** blocked · **Size:** S · **Waiting for:** a recording from Ricardo
