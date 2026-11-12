@@ -70,7 +70,7 @@ func open_quartermaster(cost: int, hurt: bool, note := "") -> void:
 	_action.disabled = not hurt
 	_action.visible = true
 	_note.text = note
-	_show()
+	open()
 
 
 ## The bounty board: `jobs` are [{text, gold, jewel (ChestLoot.Jewel), state ("", "done", "paid"), mark
@@ -108,7 +108,7 @@ func open_board(board_name: String, jobs: Array, note := "") -> void:
 	_action.visible = ready > 0
 	_action.disabled = ready == 0
 	_note.text = note
-	_show()
+	open()
 
 
 ## A line under the rows (what was paid, what the Quartermaster said).
@@ -142,7 +142,8 @@ func _ensure() -> void:
 		_build()
 
 
-func _show() -> void:
+## Shows the window (the Quartermaster and the board fill it first).
+func open() -> void:
 	if not _root.visible:
 		SoundPlayer.window_opened()
 	_root.visible = true
