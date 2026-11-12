@@ -20,6 +20,8 @@ func _init() -> void:
 	_freeze_hold()
 	_gather()
 	_victim()
+	_casts()
+	_long_active()
 	if _failures.is_empty():
 		print("test_impact_motion: all passed")
 		quit(0)
@@ -177,3 +179,60 @@ func _victim() -> void:
 func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_failures.append(what)
+
+
+## Starfall (a staff's area cast, rung 5): the caster barely steps and its chest never turns a facing away.
+func _casts() -> void:
+	var painter := CharacterPainter.new(RIG)
+	var sim := _duel(_player("wizard_staff"))
+	for t in 20:
+		_step(sim, painter)
+	var f := sim.fighters[0]
+	var starfall: ActionData = load("res://data/supers/starfall.tres")
+	sim._enter_action(f, starfall)
+	_check(painter._is_cast(f, painter._rung_now(f)), "Starfall is a cast")
+	var most_step := 0.0
+	var most_twist := 0.0
+	for t in 120:
+		_step(sim, painter)
+		if f.status != FighterState.Status.ACTION:
+			break
+		var posed := painter._posed(f, FEET, 0.8, 0, sim.tick)
+		most_step = maxf(most_step, absf(_along_of(f, posed.feet)))
+		most_twist = maxf(most_twist, absf(float(painter._anim_state[f.get_instance_id()].get("twist", 0.0))))
+	_check(most_step <= RIG.attack_step * RIG.rung_step[-1] * RIG.cast_step + RIG.rung_freeze_push[-1] * RIG.cast_step + 0.5,
+		"a caster plants (stepped %.1f px)" % most_step)
+	_check(most_twist < 0.39, "a caster's chest stays toward the target (twist %.2f rad)" % most_twist)
+	var cataclysm: ActionData = load("res://data/supers/cataclysm.tres")
+	var g := _duel(_player("barbarian_greatmaul")).fighters[0]
+	g.status = FighterState.Status.ACTION
+	g.action = cataclysm
+	_check(not painter._is_cast(g, 5), "a Melee area slam is no cast")
+
+
+## Cataclysm (30 AF): the step out comes back toward the shadow through the long AF.
+func _long_active() -> void:
+	var painter := CharacterPainter.new(RIG)
+	var sim := _duel(_player("barbarian_greatmaul"), 400)
+	for t in 20:
+		_step(sim, painter)
+	var f := sim.fighters[0]
+	var cataclysm: ActionData = load("res://data/supers/cataclysm.tres")
+	sim._enter_action(f, cataclysm)
+	var peak := 0.0
+	var last := 0.0
+	for t in 120:
+		_step(sim, painter)
+		if f.status != FighterState.Status.ACTION or f.phase() == FighterState.Phase.RECOVERY:
+			break
+		if f.phase() == FighterState.Phase.ACTIVE:
+			last = _along_of(f, painter._posed(f, FEET, 0.8, 0, sim.tick).feet)
+			peak = maxf(peak, last)
+	_check(peak > 0.0, "Cataclysm steps out")
+	_check(last <= peak * (RIG.active_step_rest + 0.2), "the step comes back through a long AF (%.1f of %.1f px)" % [last, peak])
+
+
+## How far `feet` stand off FEET along `f`'s facing (the step; the gather's lift is straight up).
+func _along_of(f: FighterState, feet: Vector2) -> float:
+	var along := Vector2(Facing.VECTORS[f.facing]) / Facing.SCALE
+	return (feet - FEET).dot(Vector2(along.x, along.y * 0.5).normalized())

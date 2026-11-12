@@ -154,6 +154,25 @@ static func _by_rung(table: Array, rung_: int, none := 1.0) -> float:
 	return float(table[clampi(rung_, 1, table.size()) - 1])
 
 
+## Whether `f`'s move is a cast that plants the caster (rig.cast_*): rung cast_from_rung or more, no
+## weapon reach, not a Melee Skill.
+func _is_cast(f: FighterState, rung_: int) -> bool:
+	if rung_ < rig.cast_from_rung or f.action == null:
+		return false
+	return f.action.reach == 0 and f.action.required_class != ActionData.WeaponClass.MELEE
+
+
+## The share of the step a long AF still holds at AF tick `since` (rig.long_active_ticks,
+## active_step_hold, active_step_rest): 1 for an ordinary AF.
+func _active_step_share(a: ActionData, since: int) -> float:
+	if a.active < rig.long_active_ticks:
+		return 1.0
+	var from := rig.attack_step_ticks + rig.active_step_hold
+	var u := clampf(float(since + 1 - from) / float(maxi(a.active - from, 1)), 0.0, 1.0)
+	u = u * u * (3.0 - 2.0 * u)
+	return lerpf(1.0, rig.active_step_rest, u)
+
+
 ## How far into the return to guard an attack's RF is (0 to 1): it holds the end pose for the rung's
 ## share of RF first (rig.rung_hold).
 func _return_of(f: FighterState, rung_: int) -> float:
@@ -885,6 +904,8 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 		var since := f.action_tick - a.startup
 		var stride := rig.attack_step * (rig.boss_step_mult if boss else 1.0) * (race_look.step_scale if race_look else 1.0) \
 			* _by_rung(rig.rung_step, rung_)
+		var plant := rig.cast_step if _is_cast(f, rung_) else 1.0
+		stride *= plant
 		# Driving on into the target through the hit freeze (the push stays until RF takes the step back).
 		var push := 0.0
 		if biting:
@@ -896,15 +917,17 @@ func _animate(f: FighterState, facing_index: int, walk_ticks: int, tick: int) ->
 			var u := 1.0 - float(f.hitstop_ticks) / float(maxi(int(st.bite_total), 1))
 			st.bite_done = maxf(float(st.bite_done), 1.0 - (1.0 - u) * (1.0 - u))
 		if int(st.get("bite_serial", -1)) == f.action_serial:
-			push = _by_rung(rig.rung_freeze_push, rung_, 0.0) * float(st.get("bite_done", 0.0))
+			push = _by_rung(rig.rung_freeze_push, rung_, 0.0) * float(st.get("bite_done", 0.0)) * plant
 		if p == FighterState.Phase.STARTUP:
 			# The wind-up: a dip that gets there early and holds until the strike.
 			crouch = maxf(crouch, rig.attack_dip * _by_rung(rig.rung_dip, rung_) * _windup_curve(float(f.action_tick + 1) / float(maxi(a.startup, 1))))
 		elif active:
-			step = stride * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0) + push
+			# A long AF eases the step back toward the shadow after it lands (rig.long_active_ticks).
+			step = (stride * minf(float(since + 1) / float(maxi(rig.attack_step_ticks, 1)), 1.0) + push) \
+				* _active_step_share(a, since)
 		else:
 			var back := _return_of(f, rung_)
-			step = (stride + push) * (1.0 - back) * (1.0 - back)
+			step = (stride + push) * _active_step_share(a, a.active - 1) * (1.0 - back) * (1.0 - back)
 	# The Super's gather: a deep crouch, then a slow rise onto the toes for the release.
 	if p == FighterState.Phase.STARTUP and _by_rung(rig.gather_crouch, rung_, 0.0) > 0.0:
 		crouch = maxf(crouch, rig.attack_dip * _by_rung(rig.gather_crouch, rung_, 0.0) * gather)
@@ -1041,6 +1064,10 @@ func _twist_target(f: FighterState, facing_index: int, walk_ticks: int) -> float
 	var side := float(_swing_side(f, a) * lead)
 	var r := _rung_now(f)
 	var coil := side * float(motion.get("twist", rig.twist_swing * _sweep_of(motion))) * _by_rung(rig.rung_twist, r)
+	if _is_cast(f, r):
+		# A caster keeps its chest to the target: neither the coil nor the unwind turns it a facing away.
+		var most := rig.cast_twist_max / maxf(rig.twist_release, 1.0)
+		coil = clampf(coil, -most, most)
 	var p := f.phase()
 	if p == FighterState.Phase.STARTUP:
 		# Coil through most of SF, then unwind so the body is square to the

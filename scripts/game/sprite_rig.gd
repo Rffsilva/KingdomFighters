@@ -233,6 +233,20 @@ extends Resource
 @export var rung_off_throw: Array[float] = [0.0, 0.0, 0.35, 0.8, 1.0]
 @export var off_reach_pose := Vector3(0.85, 0.25, 0.1)
 @export var off_throw_pose := Vector3(-0.55, 0.65, -0.05)
+## Casters plant (round 2, 2026-11-12): a cast is a move of rung `cast_from_rung` or more that swings no
+## weapon at a target (reach 0: a projectile, an area or a buff) and is not a Melee Skill (a Melee slam
+## or throw with an area keeps its step). A cast takes `cast_step` of the step and of the freeze push, and
+## its torso's coil (and unwind) is capped at `cast_twist_max` radians, under the 22.5 degrees where the
+## body turns to the next facing, so the chest stays toward the target through a long cast.
+@export var cast_from_rung := 3
+@export var cast_step := 0.15
+@export var cast_twist_max := 0.3
+## A long AF (`long_active_ticks` or more, a Starfall or a Cataclysm): the step out holds for
+## `active_step_hold` ticks after it lands, then eases back to `active_step_rest` of itself by the last
+## AF frame, so the fighter comes back over its shadow instead of standing off it through the whole move.
+@export var long_active_ticks := 24
+@export var active_step_hold := 10
+@export var active_step_rest := 0.3
 ## The Super's gather (the Super beat): through a Super's SF the fighter crouches and coils with the
 ## arms drawn in toward `gather_pose` (by `gather_arms` at most) and the body set low (`gather_squash`), peaking at `gather_part` of SF, then
 ## rises slowly into the motion's own wind-up for the release, lifting `gather_rise` px onto the toes as

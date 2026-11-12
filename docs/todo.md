@@ -258,6 +258,10 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** ready · **Size:** S · **Waiting for:** nothing (when sounds are next added)
 - [ ] **Generator drift: `gen_trophy_skills.gd`, `gen_skill_pools.py`, `gen_weapon_moves.py`** (2026-11-11): rerunning them rewrites unrelated values and `rig.tres` / `effects.tres`; a `data-sync` pass should bring generators and data back in step.
   **Status:** ready · **Size:** M · **Waiting for:** nothing
+- [ ] **War hammer slam ends level when facing west** (2026-11-12): at facing 4 (W) the hammer's "slam" strike pose stops at shoulder height instead of on the ground (heavy and Mountain Breaker; older than the impact pass, strips in project files `impact-review/motion/hammer_super_facing4_slam.png`). Fix in the motion data or in how the painter mirrors facings.
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
+- [ ] **Boulder toss's floor crack fails to triangulate** (2026-11-12): recording logs "Invalid polygon data, triangulation failed" from `_draw_floor_crack` under `_draw_ground_projectile`.
+  **Status:** ready · **Size:** S · **Waiting for:** nothing
 - [ ] **Web build: `play(from_position)` for the Super start** (2026-11-11): untested in a browser; hand-check that the Super's start sound begins and ends as in the desktop build.
   **Status:** on request · **Size:** S · **Waiting for:** Ricardo or a QA pass in a browser
 
