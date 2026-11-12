@@ -768,6 +768,13 @@ def base_of(name):
     return name.rsplit("_", 1)[0] if name[-1].isdigit() and name[-2] == "_" else name
 
 
+## Sounds played turned over (polarity flipped: inaudible alone). The director lays rung 4 and 5 blows from
+## several sounds a few ms apart (tests/test_impact_sound.gd test_mix_climbs), and their low ends added up
+## out of phase: the boom against the hit and blast, and lightning's thunder against the boom. Turned over
+## they add in phase, and the climb rung 3 -> 4 -> 5 holds for every element (min 1.2 / 0.9 dB, measured on B).
+FLIPPED = ("blast_boom", "blast_lightning")
+
+
 def finish(name, x, target):
     """The finish every sampled sound gets: its room, crack, dark tail, low shelf, length and loudness."""
     length, db = target
@@ -797,7 +804,8 @@ def finish(name, x, target):
         cap = sm.n(length * p["length"])
         if len(x) > cap:
             x = sm.trim(x, cap / sm.SR, start=0.0, fade=0.2)
-    return sm.blow_level(x, db)
+    x = sm.blow_level(x, db)
+    return -x if name in FLIPPED else x
 
 
 def render(name, fn=None):
