@@ -41,4 +41,5 @@ hair_color = Color(0.290, 0.227, 0.141, 1)
 clothes_color = Color(0.227, 0.290, 0.165, 1)
 mark_color = Color(0.902, 0.863, 0.769, 1)
 armor_dye = 3
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "The three fires have spoken. They say you burn well."

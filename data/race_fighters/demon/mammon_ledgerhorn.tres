@@ -41,4 +41,5 @@ hair_color = Color(0.165, 0.102, 0.055, 1)
 clothes_color = Color(0.290, 0.227, 0.102, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 7
+armor_dye_color = Color(0.788, 0.627, 0.251, 1)
 intro = "A debt is a debt. Yours, I am afraid, is due."

@@ -13,7 +13,7 @@ extends SceneTree
 ## page (levelup: the level page after Level up; reset: Reset points).
 ## doors: the keep's doors (x=<px> y=<px> to stand elsewhere, e.g. y=-700 in a yard);
 ## versus: a Versus match (preset 1 against the AI);
-## touch=1 shows the touch controls.
+## touch=1 shows the touch controls; gust=1 (dungeon) knocks every wall torch as a Super would.
 
 const Courtyard := preload("res://scripts/game/courtyard.gd")
 const Screen := preload("res://scripts/game/characters_screen.gd")
@@ -143,6 +143,11 @@ func _process(_delta: float) -> bool:
 			_scene._break_chest()
 	if _mode == "versus" and _frames == 3:
 		_scene._start_fight()
+	# gust=1: a Super lands just west of every wall torch a few frames before the shot (the knocked flames).
+	if _mode == "dungeon" and _args.get("gust", "") == "1" and _frames == int(_args.get("frames", "45")) - 4:
+		for item in _scene.painter.dressing.wall_items:
+			if item.prop.kind == &"torch":
+				_scene.painter.dressing.gust(Vector2(item.pos) + Vector2(-70, 0), ImpactWeight.RUNG_SUPER, _scene.sim.tick)
 	if _frames == int(_args.get("frames", "45")) - 5 and _args.get("touch", "") == "1" and "touch" in _scene and _scene.touch:
 		_scene.touch._touched = true
 		_scene.touch.visible = true

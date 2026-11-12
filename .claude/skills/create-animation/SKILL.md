@@ -23,7 +23,7 @@ Ricardo's complaint (2026-10-26): how characters **hold** items and **use** them
 
 ## Steps (adding or changing an animation)
 1. **Find the closest existing motion** in `rig.tres` `motions` and copy it; only add a new motion when no existing one has the right shape. Reuse names across weapons only when the tool really moves the same way (a halberd is not a hammer).
-2. **Set the motion** in `motions` (poses in (forward, outward, up) as above) and map the action id in `attack_motions`. Skills of a weapon class use that class's motions; a Skill that mimics another tool (a thrown hatchet, a wand flick) is allowed to, but check rule 5 and the class table.
+2. **Set the motion** in `motions` (poses in (forward, outward, up) as above) and map the action id in `attack_motions`. **Variants, not one shape for all (2026-11-12, to-do sweep):** when four or more Skills of one archetype share a shape, give them its variants in turn so two Skills of one fighter never look alike: `raise` / `raise_plant` / `raise_sweep`, `pray` / `pray_kneel` (hands up, then down to the ground on a crouch) / `pray_open` (arms spread, a lean back), `cast` / `cast_push` / `cast_sweep`, `dash` / `dash_low` / `dash_lunge`, `sky` / `sky_hop`, `slam` / `slam_side`. Set it in the pool spec (`motion=` in `tools/skill_pools/<archetype>.py`) and in `attack_motions`, then shoot both Skills side by side (`moves=skill:<a>,skill:<b>`, below). Skills of a weapon class use that class's motions; a Skill that mimics another tool (a thrown hatchet, a wand flick) is allowed to, but check rule 5 and the class table.
 3. **Edit the rig data, not the painter**, unless the painter lacks a feature (a new key). A new key follows the pattern in `sprite_rig.gd`: an `@export` or a motion key, documented in its comment, read in the painter, **never hard-coded**. A new key that scales with body size goes in `BODY_LENGTHS` so races keep their proportions.
 4. **Weapon art anchor** (grip, butt, balance): changing where a weapon is gripped means changing its model in `tools/lowpoly/weapons.py` (or `tier_weapons.py`, `boss_weapons.py`) and regenerating that weapon only (`python3 tools/gen_lowpoly_art.py <weapon id>`); the canvas size and `centered` flag in `WEAPONS` are a contract with the painter.
 5. **Look at it.** See "How to check" below. Check all eight facings, not just the one you animated.
@@ -35,7 +35,7 @@ Godot is not preinstalled in cloud sessions: download it (see `.github/workflows
 ```
 xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- moves preset=<name> set=1|2 moves=light,medium,heavy,special_x facing=0..7 frames=14 out=moves.png
 xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- moves weapon=<weapon id> moves=light,medium,heavy facing=0 out=weapon.png
-xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- moves preset=<name> moves=special_x special=<id> out=skill.png
+xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- moves preset=<archetype> moves=skill:<id>,skill:<id2> facing=2 out=skill.png
 xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- sheet only=<name> out=idle.png
 xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/art_shots.gd -- poses weapons=staff,spear,greatmaul facing=0 out=poses.png
 ```

@@ -50,3 +50,7 @@ Everything a stop touches, as the Timeline Manager did (2026-11-07):
 ## Crowds and children
 
 A crowd that shares one figure passes a variant to `NpcFigures.draw_as(..., job, variant)` (the thing's seed): `NpcFigures.VARIANTS` gives each a size and width of its own and some go bare headed. A child's entry (`<id>_kid`) has `head` (percent, about 128) and a slight `width` so it reads as a child and not a small adult.
+
+## The Kingdom's folk at the outposts (2026-11-12)
+
+Every land's outpost has three humans beside the Quartermaster (`WorldAlive.FOLK`: id, offset from the outpost, the prop it works at), drawn by `WorldAlive._draw_folk` with `figures.draw`, `NpcMotion` rows of the same id (glances, looks, act). A new one is a row there, a cast entry and an outfit. **Art budget:** art/ is near its 160 MB cap; a new outfit's legs are the costly part (every walk frame), so borrow an existing NPC's pants unless the legs are the NPC's mark.

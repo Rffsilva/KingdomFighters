@@ -20,6 +20,7 @@ func _init() -> void:
 	_test_form()
 	_test_codec()
 	_test_quest()
+	_test_crowns()
 	if _failures.is_empty():
 		print("test_transformations: all passed")
 		quit(0)
@@ -159,3 +160,26 @@ func _test_quest() -> void:
 	_check(FORM not in SkillQuests.learn_earned(c), "121 Strength does not teach the form")
 	c.stats[0] = 122
 	_check(FORM in SkillQuests.learn_earned(c) and c.knows(FORM), "122 Strength teaches the form, no Super count")
+
+
+## Each form has a crown of its own (2026-11-12): art in every drawn facing, drawn in place of the helm while
+## the form's buff is on and gone with it, hiding the hair.
+func _test_crowns() -> void:
+	var rig: SpriteRig = load("res://art/human/rig.tres")
+	var painter := CharacterPainter.new(rig)
+	for path in DirAccess.get_files_at("res://data/supers/forms/"):
+		if not path.ends_with("_buff.tres"):
+			continue
+		var buff: BuffData = load("res://data/supers/forms/" + path)
+		var crown := CharacterPainter.form_crown(buff)
+		_check(crown != null, "%s has a crown" % buff.id)
+		if crown == null:
+			continue
+		for dir in ["S", "SE", "E", "NE", "N"]:
+			_check(ResourceLoader.exists("res://art/armor/%s/head_%s.png" % [crown.art_folder(), dir]), "%s crown art %s" % [buff.id, dir])
+		_check(crown.art_folder() in rig.hair_hidden_by, "%s's crown hides the hair" % buff.id)
+		var f := FighterState.new(FighterStats.new())
+		f.buff = buff
+		_check(painter.helm_of(f) == crown, "%s: the crown is drawn while the form lasts" % buff.id)
+		f.buff = null
+		_check(painter.helm_of(f) == null, "%s: the fighter's own helm comes back after the form" % buff.id)

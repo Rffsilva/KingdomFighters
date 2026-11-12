@@ -40,6 +40,12 @@ CLIPS = {
     # with today's keys (Q, E Specials, I Super). Skill look pass 2026-11-12.
     "fx_skills2": ("tools/play/look/fx_skills2.txt", "720:405:280:120", "Effects: both Specials and the Super of five presets (today's keys)"),
     "fx_ground2": ("tools/play/look/fx_ground2.txt", "720:405:280:120", "Ground effects: earthquake, Earthsplitter, sea of flames, fire carpet (today's keys)"),
+    "monsters_goblin": ("tools/play/look/monsters_goblin.txt", "720:405:280:120", "The goblin Grunt, Champion and Elite walk up and attack: race motion and ranks"),
+    "monsters_skeleton": ("tools/play/look/monsters_skeleton.txt", "720:405:280:120", "The skeleton Grunt, Champion and Elite walk up and attack: race motion and ranks"),
+    "monsters_orc": ("tools/play/look/monsters_orc.txt", "720:405:280:120", "The orc Grunt, Champion and Elite walk up and attack: race motion and ranks"),
+    "monsters_troll": ("tools/play/look/monsters_troll.txt", "720:405:280:120", "The troll Grunt, Champion and Elite walk up and attack: race motion and ranks"),
+    "monsters_demon": ("tools/play/look/monsters_demon.txt", "720:405:280:120", "The demon Grunt, Champion and Elite walk up and attack: race motion and ranks"),
+    "monsters_dragonkin": ("tools/play/look/monsters_dragonkin.txt", "720:405:280:120", "The dragonkin Grunt, Champion and Elite walk up and attack: race motion and ranks"),
     "fx_weakest": ("tools/play/look/fx_weakest.txt", "720:405:280:120", "The 15 weakest Skills of the 2026-11-12 survey, each at the dummy where it hits"),
 }
 

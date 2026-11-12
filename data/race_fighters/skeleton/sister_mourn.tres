@@ -41,4 +41,5 @@ hair_color = Color(0, 0, 0, 0)
 clothes_color = Color(0.427, 0.435, 0.471, 1)
 mark_color = Color(0, 0, 0, 0)
 armor_dye = 6
+armor_dye_color = Color(0, 0, 0, 0)
 intro = "The bells toll for you. They have been tolling for a long time."

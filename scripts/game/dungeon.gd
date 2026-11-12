@@ -237,6 +237,20 @@ func _exit_tree() -> void:
 
 
 ## What the Super did this run, for its modifiers' quests (SuperTally).
+## A Special or bigger that lands, or an area that bursts, knocks the wall torches near it (view only).
+func _knock_torches(events: Array[Dictionary]) -> void:
+	if painter.dressing == null:
+		return
+	for e in events:
+		match e.get("type", ""):
+			"hit":
+				var target: FighterState = sim.fighters[e.target]
+				painter.dressing.gust(Vector2(target.pos / CombatSim.UNITS_PER_PX),
+					ImpactWeight.rung_of_event(sim, e), sim.tick)
+			"burst":
+				painter.dressing.gust(Vector2(e.pos / CombatSim.UNITS_PER_PX), ImpactWeight.RUNG_SPECIAL, sim.tick)
+
+
 func _save_super_tally() -> void:
 	if character != null and is_instance_valid(view) and roster != null and view.super_tally.save_into(character):
 		roster.save()
@@ -288,6 +302,7 @@ func _tick() -> void:
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		_note_mastery(sim.events)
+		_knock_torches(sim.events)
 	minimap.explore(_player_tile())
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
 			maxi(runner.xp_of(me) - xp_banked, 0))
@@ -332,6 +347,7 @@ func _online_tick(state: Dictionary) -> bool:
 		view.local_fighters = [me] as Array[int]
 		view.on_step(sim.events)
 		_note_mastery(sim.events)
+		_knock_torches(sim.events)
 		if sim.tick % REPORT_TICKS == 0:
 			_report_to_server()
 		if runner.finished:

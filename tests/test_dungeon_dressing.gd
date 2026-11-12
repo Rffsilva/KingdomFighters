@@ -26,6 +26,7 @@ func _init() -> void:
 			continue
 		_test_props(theme, look)
 		_test_placement(theme, look, view)
+	_test_gust(view)
 	if _failures.is_empty():
 		print("test_dungeon_dressing: all passed")
 		quit(0)
@@ -33,6 +34,22 @@ func _init() -> void:
 		for f in _failures:
 			printerr("FAIL: " + f)
 		quit(1)
+
+
+
+## Torches knocked by Skills: a Special near a torch ducks and leans its flame away, a Combo hit does not, and it stands again.
+func _test_gust(view: ArenaView) -> void:
+	var theme: DungeonTheme = THEMES[0]
+	var map := DungeonGenerator.generate(theme, 3, 7, 2, 10)
+	var d := Dressing.new(map, LOOKS.look_of(theme.id), STYLE, view, map.wall_rects(), 22.0)
+	var torch := Vector2(500, 300)
+	d.gust(torch + Vector2(-60, 0), ImpactWeight.RUNG_COMBO, 100)
+	_check(d.gust_at(torch, 100) == Vector2.ZERO, "a Combo hit leaves the torches alone")
+	d.gust(torch + Vector2(-60, 0), ImpactWeight.RUNG_SPECIAL, 100)
+	var g := d.gust_at(torch, 102)
+	_check(g.x > 0.4 and g.y > 0.0, "a Special nearby ducks the flame and leans it away (%s)" % g)
+	_check(d.gust_at(torch + Vector2(900, 0), 102) == Vector2.ZERO, "a far torch is not knocked")
+	_check(d.gust_at(torch, 100 + Dressing.GUST_TICKS) == Vector2.ZERO, "the flame stands again")
 
 
 func _check(ok: bool, what: String) -> void:

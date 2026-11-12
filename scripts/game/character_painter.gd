@@ -373,7 +373,7 @@ func _draw_figure(canvas: CanvasItem, f: FighterState, posed: Dictionary, look: 
 	var neck := feet - Vector2(0, rig.neck_height * squash.y) + head_shift
 	var head_dir: String = DIRECTIONS[posed.head_facing][0]
 	var head_mirror := -1.0 if DIRECTIONS[posed.head_facing][1] else 1.0
-	_draw_head(canvas, head_dir, null if BossRules.unbound(f) else s.helm, look, head_folder, hip + (neck - hip).rotated(tilt),
+	_draw_head(canvas, head_dir, null if BossRules.unbound(f) else helm_of(f), look, head_folder, hip + (neck - hip).rotated(tilt),
 		head_mirror, head_squash, tint, tilt, posed.get("hair_shift", Vector2.ZERO))
 
 	if not kick.is_empty() and not kick.behind:
@@ -1698,6 +1698,29 @@ func _race_tints(race_look: RaceLook, fighter: RaceFighterData = null) -> void:
 			_tints[pair[0]] = Color(c.r / rig.skin_key, c.g / rig.skin_key, c.b / rig.skin_key, 1.0)
 
 
+## The helm a fighter is drawn with: in a transformation (BuffData.form_moves) the form's own crown
+## (data/form_gear/<form>_crown.tres, tools/lowpoly/form_armor.py, 2026-11-12), else what it wears. View only.
+const FORM_CROWNS := "res://data/form_gear/%s_crown.tres"
+static var _form_crowns := {}
+
+
+static func form_crown(buff: BuffData) -> ArmorData:
+	if buff == null or not buff.is_form():
+		return null
+	if not _form_crowns.has(buff.id):
+		var path := FORM_CROWNS % buff.id
+		_form_crowns[buff.id] = load(path) if ResourceLoader.exists(path) else null
+	return _form_crowns[buff.id]
+
+
+func helm_of(f: FighterState) -> ArmorData:
+	if f.buff and f.status != FighterState.Status.KO:
+		var crown := form_crown(f.buff)
+		if crown:
+			return crown
+	return f.stats.helm
+
+
 ## The look a named race Fighter is drawn with: its race's head and hair
 ## pieces (RaceFighterData.face / hair) and its armor dye.
 func _fighter_look(fighter: RaceFighterData) -> Appearance:
@@ -1706,6 +1729,8 @@ func _fighter_look(fighter: RaceFighterData) -> Appearance:
 		a.face = fighter.face
 		a.hair = fighter.hair
 		a.armor_dye = fighter.armor_dye
+		if fighter.armor_dye_color.a > 0.0:
+			a.set_custom("armor_dye", fighter.armor_dye_color, rig.skin_tones.size())
 		_fighter_looks[fighter.id] = a
 	return _fighter_looks[fighter.id]
 
