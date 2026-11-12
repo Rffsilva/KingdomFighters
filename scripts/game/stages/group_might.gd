@@ -19,6 +19,8 @@ const STAGES := {
 	&"might_execution": preload("res://scripts/game/stages/might_execution_stage.gd"),
 	&"might_flurry": preload("res://scripts/game/stages/might_flurry_stage.gd"),
 	&"might_meteor": preload("res://scripts/game/stages/might_meteor_stage.gd"),
+	&"might_volley": preload("res://scripts/game/stages/might_volley_stage.gd"),
+	&"might_lance": preload("res://scripts/game/stages/might_lance_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
@@ -83,6 +85,13 @@ const SKILLS := {
 	&"meteor_flail_meteor": &"might_meteor",
 	&"hellfire_slam": &"might_meteor",
 	&"hellfire_slam_wave": &"might_meteor",
+	&"ragnarok_cleave": &"might_volley",
+	&"axe_storm": &"might_volley",
+	&"avalanche_spear": &"might_lance",
+	&"avalanche_spear_quake": &"might_lance",
+	&"arena_impaler": &"might_lance",
+	&"arena_impaler_lift": &"might_lance",
+	&"arena_impaler_hurl": &"might_lance",
 }
 
 ## The chain's first Skill id -> its variant ({"v": name}), read by might_parts.gd: what sets two Supers of
@@ -128,4 +137,8 @@ const VARIANTS := {
 	&"hundred_cuts": {"v": &"cuts"},
 	&"meteor_flail": {"v": &"flail"},
 	&"hellfire_slam": {"v": &"hellfire"},
+	&"ragnarok_cleave": {"v": &"ragnarok"},
+	&"axe_storm": {"v": &"axes"},
+	&"avalanche_spear": {"v": &"avalanche"},
+	&"arena_impaler": {"v": &"impaler"},
 }
