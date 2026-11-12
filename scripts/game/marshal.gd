@@ -273,13 +273,9 @@ func _mark(parent: Control, texture: Texture2D, text: String, size := 20, color 
 	row.add_child(l)
 
 
-## The icon of a kind of soldier: its rank's emblem (the archer shows its bow).
-func kind_texture(kind: StringName) -> Texture2D:
-	if kind == &"archer":
-		var bow := BATTLE.weapon_of(kind)
-		if bow != null and ItemIcons.has_icon(bow):
-			return ItemIcons.texture(bow)
-	return ItemIcons.rank_texture(BattleConfig.unit_of(kind))
+## The icon of a kind of the Kingdom's soldiers (art/icons/menu/soldier_<kind>.png, tools/lowpoly/menu_glyphs.py).
+static func kind_texture(kind: StringName) -> Texture2D:
+	return ItemIcons.menu_texture(StringName("soldier_%s" % kind))
 
 
 ## The refusal of `problem` as an icon and numbers (never a sentence): gold the treasury lacks, the army's count,
@@ -372,6 +368,9 @@ func _fill(focus: StringName) -> void:
 		_line(message, 16, STYLE.grace)
 	_defend = Button.new()
 	_defend.text = "Defend"
+	_defend.icon = ItemIcons.menu_texture(&"siege_gate")
+	_defend.expand_icon = false
+	_defend.add_theme_constant_override("icon_max_width", 36)
 	_defend.name = "defend"
 	_defend.custom_minimum_size = Vector2(0, 48)
 	_defend.add_theme_font_size_override("font_size", 20)

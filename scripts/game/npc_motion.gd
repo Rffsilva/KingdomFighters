@@ -130,7 +130,7 @@ const LOOKS := {
 	&"weapon_master": [200, 2, 0, 2, 1, 2, 4],
 	&"timeline": [210, 2, 3, 2, 1, 2],
 	&"gambler": [140, 2, 1, 2, 3, 2, 2],
-	&"marshal": [170, 2, 1, 2, 3, 2, 4],
+	&"marshal": [170, 2, 1, 2, 0, 2, 3, 2, 4],
 	&"gatekeeper": [110, 2, 1, 2, 3, 2, 0, 2, 4],
 	&"arena": [140, 2, 3, 2, 1, 7],
 	&"duel_pit": [160, 2, 1, 2, 3, 0, 4],
@@ -155,7 +155,8 @@ const PACE := {
 }
 
 ## id: how many times its act repeats inside the act window (the smith's hammer falls three times).
-const REPEAT := {&"blacksmith": 3, &"trainer": 2, &"gambler": 2}
+## The Marshal taps the map twice with his baton.
+const REPEAT := {&"blacksmith": 3, &"trainer": 2, &"gambler": 2, &"marshal": 2}
 
 
 ## Whether `id` glances at the character `dist` courtyard pixels away on this tick.

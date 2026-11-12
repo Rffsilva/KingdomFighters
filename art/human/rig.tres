@@ -1666,7 +1666,8 @@ rest_hold_of = {
 &"orc_waraxe": "raised",
 &"bloodsand_axe": "raised",
 &"wand": "wand",
-&"catalyst": "wand"
+&"catalyst": "wand",
+&"kingdom_halberd": "lean"
 }
 grip_behind = {
 &"skaldrake_spear": 0.3,
@@ -1719,7 +1720,8 @@ grip_behind = {
 &"dawnbreaker": 0.25,
 &"gloamfrost_spellblade": 0.1,
 &"grave_knight_greatsword": 0.1,
-&"bomb_king_maul": 0.2
+&"bomb_king_maul": 0.2,
+&"kingdom_halberd": 0.3
 }
 guard_holds = {
 &"blade": {"pose": Vector3(0.7, 0.2, 0.4), "aim": Vector3(0.3, -0.5, 1)},
@@ -1737,7 +1739,7 @@ guard_hold_of = {
 bow_string_of = {
 &"stormfeather_longbow": Color(0.75, 0.91, 1, 1)
 }
-off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow", &"bone_bow", &"orc_hornbow", &"troll_stakebow", &"demon_hellbow", &"drake_recurve"])
+off_hand_held = Array[StringName]([&"hunting_bow", &"galewing_recurve", &"scrap_bow", &"bone_bow", &"orc_hornbow", &"troll_stakebow", &"demon_hellbow", &"drake_recurve", &"kingdom_longbow"])
 books = {
 &"codex_of_ages": {"anchor": Vector2(0.5, 0.85), "guard": Vector3(0.75, 0.3, 0.05), "both_hands": true, "turns": true},
 &"litany_scroll": {"anchor": Vector2(0.5, 0.19), "guard": Vector3(0.75, 0.25, 0.2)},
