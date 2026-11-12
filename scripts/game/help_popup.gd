@@ -1,7 +1,7 @@
 class_name HelpPopup
 extends CanvasLayer
 ## The Glossary at the word a "?" sits next to (2026-11-02, docs/design/guidance.md):
-## a box over the menu with one part of the Glossary (`Glossary.topic`), closed
+## a box over the menu with one part of the Glossary (`GlossaryView.page`, its entries with their icons), closed
 ## with Esc, B, Enter, A or its Close button. Built like `TextPrompt`: its own
 ## layer, so the menu grid under it is out of reach while it is open.
 
@@ -13,7 +13,8 @@ const SIZE := Vector2(820, 520)
 signal closed
 
 var topic := &""
-var body: RichTextLabel
+## The part's page (GlossaryView.page: entries with their icons).
+var body: Control
 var _close: Button
 
 
@@ -52,24 +53,27 @@ func open(id: StringName) -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
+	column.add_child(head)
+	if Glossary.TOPICS.has(id):
+		var pic := TextureRect.new()
+		pic.texture = GlossaryView.part_icon(id)
+		pic.modulate = GlossaryView.tint_of(GlossaryView.PART_ICONS[id][1])
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(36, 36)
+		head.add_child(pic)
 	var heading := Label.new()
 	heading.theme_type_variation = &"TitleLabel"
 	heading.text = "Help: %s" % Glossary.TOPICS.get(id, String(id))
-	column.add_child(heading)
+	heading.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(heading)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(scroll)
-	body = RichTextLabel.new()
-	body.bbcode_enabled = true
-	body.fit_content = true
-	body.scroll_active = false
-	body.mouse_filter = Control.MOUSE_FILTER_PASS
-	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_theme_font_size_override("normal_font_size", 16)
-	body.add_theme_font_size_override("bold_font_size", 17)
-	body.add_theme_color_override("default_color", STYLE.bone)
-	body.text = Glossary.topic(id, CONFIG, STYLE.grace)
+	body = GlossaryView.page(id, GlossaryView.text_size())
 	scroll.add_child(body)
 	_close = Button.new()
 	_close.text = UiTheme.close_text("Esc / B")

@@ -102,6 +102,78 @@ static func topic(id: StringName, config: SimConfig, heading: Color) -> String:
 	return ""
 
 
+## One part as blocks for the picture view (`GlossaryView`, polish round 7): the part's own BBCode
+## (`topic`), cut where it already breaks, never reworded. Each block is {kind, title, text}:
+## &"heading" (a section or sub heading, `title`), &"summary" (the one-line summary, `text`),
+## &"entry" (a term in bold and what it means: `title`, `text`), &"para" (`text`), &"table"
+## (a table, `text` is its BBCode) and, in the Open World under its summary, &"lands" (the lands strip, from
+## `WorldRun.REGIONS`). Bulleted and indented lines join the block above them.
+static func blocks(id: StringName, config: SimConfig, heading: Color) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var entry_re := RegEx.create_from_string("^\\[b\\]([^\\[]+)\\[/b\\](.*)$")
+	var heading_re := RegEx.create_from_string("^\\[font_size=\\d+\\]\\[color=#\\w+\\]\\[b\\](.+)\\[/b\\]\\[/color\\]\\[/font_size\\]$")
+	var open := false
+	for line in topic(id, config, heading).split("\n"):
+		if line.strip_edges() == "":
+			open = false
+			continue
+		var h := heading_re.search(line)
+		if h != null:
+			out.append({"kind": &"heading", "title": h.get_string(1), "text": ""})
+			open = false
+			continue
+		if line.begins_with("[i]") and line.ends_with("[/i]") and not out.is_empty() and out[-1].kind == &"heading":
+			out.append({"kind": &"summary", "title": "", "text": line.trim_prefix("[i]").trim_suffix("[/i]")})
+			continue
+		if line.begins_with("[table"):
+			out.append({"kind": &"table", "title": "", "text": line})
+			open = false
+			continue
+		if line.begins_with("    ") and not out.is_empty() and out[-1].kind in [&"entry", &"para"]:
+			out[-1].text += "\n" + line
+			continue
+		var e := entry_re.search(line)
+		if e != null:
+			var rest := e.get_string(2)
+			if rest.begins_with(":"):
+				out.append({"kind": &"entry", "title": e.get_string(1), "text": rest.substr(1).strip_edges()})
+				open = false
+				continue
+			if rest == "" or rest.begins_with(" (") or rest.begins_with("  "):
+				# "[b]Name[/b] (Archetype): bio" keeps its bracket; "[b]Name[/b]  chips" and a lone
+				# "[b]Goblin Fighters[/b]" take the next plain line, or stand as a heading.
+				out.append({"kind": &"entry", "title": e.get_string(1), "text": rest.strip_edges()})
+				open = not rest.begins_with(" (")
+				continue
+		if open and not out.is_empty() and out[-1].kind == &"entry":
+			out[-1].text = (out[-1].text + "\n" + line).strip_edges()
+			open = false
+			continue
+		out.append({"kind": &"para", "title": "", "text": line})
+		open = false
+	# A term defined inside another's sentence ("... [b]Whiff[/b]: ...") gets an entry of its own.
+	var inner := RegEx.create_from_string("\\. \\[b\\]([^\\[]+)\\[/b\\]: ")
+	var split: Array[Dictionary] = []
+	for b in out:
+		if b.kind == &"entry" and b.text == "":
+			b.kind = &"heading"
+		while b.kind == &"entry":
+			var m := inner.search(b.text)
+			if m == null:
+				break
+			split.append({"kind": &"entry", "title": b.title, "text": b.text.left(m.get_start() + 1)})
+			b = {"kind": &"entry", "title": m.get_string(1), "text": b.text.substr(m.get_end())}
+		split.append(b)
+	out = split
+	if id == &"open_world":
+		# The lands as pictures, first thing under the summary.
+		var at := 0
+		while at < out.size() and out[at].kind in [&"heading", &"summary"]:
+			at += 1
+		out.insert(at, {"kind": &"lands", "title": "The lands", "text": ""})
+	return out
+
+
 ## Puts each "{s:<status id>}" token's icon in the text: the status glyph
 ## tinted with its look's glow (EffectLooks.status_types).
 static func _status_icons(text: String) -> String:
