@@ -15,7 +15,7 @@ func tab_names() -> Array:
 
 
 func help_topic_name() -> StringName:
-	return &"kingdom"
+	return &"castle"
 
 
 func _title_text() -> String:

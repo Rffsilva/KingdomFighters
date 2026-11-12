@@ -6,6 +6,7 @@ each theme's colors.
 
     python3 tools/gen_terrain_art.py
     python3 tools/gen_terrain_art.py shrines   # only the gods' shrines (lowpoly/god_shrines.py)
+    python3 tools/gen_terrain_art.py castle    # only the throne room's props and the castle table's pieces (art/castle/)
 """
 import os
 import sys
@@ -18,6 +19,8 @@ import numpy as np  # noqa: E402
 import mesh  # noqa: E402
 import props  # noqa: E402
 import god_shrines  # noqa: E402
+import castle_table  # noqa: E402
+import throne_room  # noqa: E402
 import terrain  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "art", "terrain")
@@ -132,7 +135,75 @@ def shrines_out():
         mesh.render(build(), size, anchor).save(os.path.join(OUT, name + ".png"))
 
 
+CASTLE_OUT = os.path.join(HERE, "..", "art", "castle")
+# The castle table's model is drawn this much smaller than the models (the table's rect in the room is 200 px wide).
+TABLE_SCALE = 0.9
+CASTLE_PAD = 4
+
+
+def _extent(model):
+    t = model.tris.reshape(-1, 3)
+    sx, sy = t[:, 0], t[:, 1] * mesh.DEPTH - t[:, 2]
+    return sx.min(), sx.max(), sy.min(), sy.max()
+
+
+def _fit(model):
+    """(canvas size, anchor) in screen pixels for a model standing on its origin."""
+    x0, x1, y0, y1 = _extent(model)
+    ax, ay = int(np.ceil(-x0)) + CASTLE_PAD, int(np.ceil(-y0)) + CASTLE_PAD
+    return (ax + int(np.ceil(x1)) + CASTLE_PAD, ay + int(np.ceil(y1)) + CASTLE_PAD), (ax, ay)
+
+
+def _cut_y(model, cut):
+    """The triangles of `model` whose middle lies behind (y < cut) and in front of the line."""
+    mid = model.tris[:, :, 1].mean(axis=1)
+    parts = []
+    for keep in (mid < cut, mid >= cut):
+        parts.append(mesh.Mesh(model.tris[keep], model.cols[keep], model.glow[keep], model.hold[keep]))
+    return parts
+
+
+def castle_out():
+    """art/castle/: the throne room's props (throne_long, throne_pair, brazier, lectern) and the castle table: its base
+    (the hill and the table) and every building's four looks (stage 0 is the plot, 1 to 3 by level 1-3, 4-7, 8-10), all
+    on one canvas and anchor so the game stacks them in place. The wall is split into a back and a front half so the
+    keep stands between them."""
+    os.makedirs(CASTLE_OUT, exist_ok=True)
+    TR = throne_room
+    CT = castle_table
+    props_ = {
+        "throne_long": TR.dais().move(0, 36, 0) + TR.throne().move(0, 40, 20) + TR.banner_long().move(0, 4, 0),
+        "throne_pair": TR.dais().move(0, 36, 0) + TR.throne().move(0, 40, 20) + TR.banners_pair().move(0, 4, 0),
+        "brazier": TR.brazier(True),
+        "lectern": TR.lectern().scale(1.3).rot("z", 30),
+    }
+    for name, model in props_.items():
+        size, anchor = _fit(model)
+        mesh.render(model, size, anchor).save(os.path.join(CASTLE_OUT, name + ".png"))
+        print(name, size, anchor)
+    grown = CT.castle(CT.GROWN).scale(TABLE_SCALE)
+    size, anchor = _fit(grown)
+    print("table", size, anchor)
+    mesh.render(CT.hill().scale(TABLE_SCALE) + CT.table().scale(TABLE_SCALE), size, anchor).save(
+        os.path.join(CASTLE_OUT, "table_base.png"))
+    for bid in CT.IDS:
+        x, y, z = CT.SPOTS[bid]
+        for stage in range(4):
+            m = CT.piece(bid, stage).move(x, y, z).scale(TABLE_SCALE)
+            if bid == "walls":
+                back, front = _cut_y(m, 0.0)
+                for tag, part in (("back", back), ("front", front)):
+                    if len(part.tris):
+                        mesh.render(part, size, anchor).save(os.path.join(CASTLE_OUT, "piece_walls_%d_%s.png" % (stage, tag)))
+                continue
+            mesh.render(m, size, anchor).save(os.path.join(CASTLE_OUT, "piece_%s_%d.png" % (bid, stage)))
+
+
 def main():
+    if sys.argv[1:] == ["castle"]:
+        castle_out()
+        print("wrote", CASTLE_OUT)
+        return
     if sys.argv[1:] == ["shrines"]:
         shrines_out()
         print("wrote", OUT)

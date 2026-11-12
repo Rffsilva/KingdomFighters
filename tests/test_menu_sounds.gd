@@ -7,7 +7,7 @@ extends SceneTree
 ## Window scripts that must call SoundPlayer.window_opened() in open() and window_closed() in close().
 const WINDOWS := ["gear_chest", "gear_menu", "helper", "weapon_master", "timeline_manager", "dungeon_gate",
 	"gambler", "herald_menu", "warden_desk", "marshal", "world_gate", "courtyard_menu", "settings_overlay",
-	"quest_log"]
+	"quest_log", "world_desk"]
 ## Scripts with a `closed` signal that stay quiet on purpose (popups, reveals, overlays over a fight,
 ## a screen that is a flow of pages, the sound test).
 const QUIET := ["character_overlay", "chest_reveal", "help_popup", "kingdoms_screen", "sound_test"]
