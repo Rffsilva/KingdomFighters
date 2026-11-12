@@ -102,9 +102,12 @@ func _test_screen() -> void:
 	_check(screen._draft.stats[health_row] == 1 and screen._added[health_row] == 1, "a point can go into Health")
 	screen._change(health_row, -1, false)
 	screen._show_help(Screen.Page.STATS)
-	var help: RichTextLabel = screen._body.find_children("*", "RichTextLabel", true, false)[0]
-	_check(screen._page == Screen.Page.HELP and help.text.contains("Strength") and help.text.contains("Carry Weight"),
-		"Help on the stat page explains each stat")
+	var help: Control = screen._body.find_child("StatsHelp", true, false)
+	var words := "" if help == null else " ".join(help.find_children("*", "Label", true, false).map(func(l): return l.text))
+	_check(screen._page == Screen.Page.HELP and words.contains("Strength") and words.contains("Carry Weight"),
+		"Help on the stat page explains each stat, in the Glossary's picture view")
+	var pictures := 0 if help == null else help.find_children("*", "TextureRect", true, false).filter(func(t): return t.texture != null).size()
+	_check(pictures >= 5, "the stat help shows the stats' icons (%d)" % pictures)
 	screen._help_back.call()
 	_check(screen._page == Screen.Page.STATS, "Back from Help returns to the stat page")
 	# Stopping halfway saves nothing.

@@ -37,6 +37,26 @@ var _vitals: Label
 var _gold: Label
 var _stats_button: Button
 var _help_button: Button
+## The "?" button's picture of its part, in px.
+const HELP_ICON := 26
+
+
+## A "?" whose hover tip is a picture row: the part's icon and its name (not a plain text tip).
+class HelpButton extends Button:
+	func _make_custom_tooltip(for_text: String) -> Object:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var pic := TextureRect.new()
+		pic.texture = icon
+		pic.modulate = get_theme_color("icon_normal_color")
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.custom_minimum_size = Vector2(28, 28)
+		row.add_child(pic)
+		var words := Label.new()
+		words.text = for_text
+		row.add_child(words)
+		return row
 ## The Glossary part its "?" button opens (`Glossary.TOPICS`); "" hides the button.
 var help_topic := &"":
 	set(value):
@@ -44,6 +64,11 @@ var help_topic := &"":
 		if _help_button != null:
 			_help_button.visible = value != &""
 			_help_button.tooltip_text = "What this means: %s" % Glossary.TOPICS.get(value, "")
+			# The part's own picture beside the "?" (to-do sweep, 2026-11-12): the same icon its Glossary part wears.
+			_help_button.icon = GlossaryView.part_icon(value) if value != &"" else null
+			var tint := GlossaryView.tint_of(GlossaryView.PART_ICONS[value][1]) if GlossaryView.PART_ICONS.has(value) else Color.WHITE
+			for state in ["icon_normal_color", "icon_focus_color", "icon_hover_color", "icon_pressed_color"]:
+				_help_button.add_theme_color_override(state, tint)
 var _panel: PanelContainer
 var _stats: CharacterStatsPanel
 var _sheet: CharacterSheet
@@ -97,8 +122,10 @@ func _init() -> void:
 	_stats_button.custom_minimum_size = Vector2(90, 44)
 	_stats_button.pressed.connect(toggle_stats)
 	add_child(_stats_button)
-	_help_button = Button.new()
+	_help_button = HelpButton.new()
 	_help_button.text = "?"
+	_help_button.expand_icon = true
+	_help_button.add_theme_constant_override("icon_max_width", HELP_ICON)
 	_help_button.custom_minimum_size = Vector2(44, 44)
 	_help_button.visible = false
 	_help_button.pressed.connect(func(): HelpPopup.show_topic(_help_button, help_topic))

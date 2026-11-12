@@ -200,6 +200,16 @@ func _test_help_topics() -> void:
 		_check(Glossary.TOPICS.has(id), "the %s part exists for the menus' ? buttons" % id)
 	for page in Screen.HELP_TOPICS:
 		_check(Glossary.TOPICS.has(Screen.HELP_TOPICS[page]), "the Characters screen's page %s opens a real part" % page)
+	# The "?" wears its part's picture, and its hover tip is a picture row (to-do sweep, 2026-11-12).
+	var header := MenuHeader.new()
+	root.add_child(header)
+	for id in Glossary.TOPICS:
+		header.help_topic = id
+		_check(header._help_button.icon != null, "the ? for %s shows the part's picture" % id)
+	var tip: Control = header._help_button._make_custom_tooltip("What this means: Buffs")
+	_check(tip != null and tip.find_children("*", "TextureRect", true, false).size() == 1, "the ?'s tip is its picture and its words")
+	tip.free()
+	header.queue_free()
 
 
 func _test_coach() -> void:
