@@ -97,6 +97,7 @@ func _ready() -> void:
 	_settings = _build_settings()
 	add_child(_settings)
 	_sound_test = SoundTest.new()
+	_sound_test.own_hints = false
 	_sound_test.visible = false
 	_sound_test.closed.connect(_on_sound_test_closed)
 	add_child(_sound_test)
@@ -187,7 +188,7 @@ func _build_main() -> Control:
 			_open_battle = false
 			CharactersScreen.courtyard_slot = SurvivorSave.slot_of_saved()
 			SurvivorSave.resume_next = true
-			get_tree().change_scene_to_file(SURVIVORS), &"kingdom")
+			get_tree().change_scene_to_file(SURVIVORS), &"continue")
 	var play := _menu_button(column, "Play", func():
 		_open_battle = false
 		SoundPlayer.sfx(&"ui_start")
@@ -217,7 +218,7 @@ func _build_battle() -> Control:
 	_menu_button(column, "Versus", func():
 		Versus.main_controller = _last_controller
 		_open_mode(VERSUS), &"versus")
-	_menu_button(column, UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B)), _show_main, &"back")
+	_menu_button(column, UiTheme.back_text(), _show_main, &"back")
 	return column.get_parent()
 
 
@@ -226,11 +227,11 @@ func _menu_column(title_size: int) -> VBoxContainer:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 18)
+	column.add_theme_constant_override("separation", 8 if UiTheme.small_screen() else 18)
 	center.add_child(column)
 	var title := Label.new()
 	title.theme_type_variation = &"TitleLabel"
-	title.add_theme_font_size_override("font_size", title_size)
+	title.add_theme_font_size_override("font_size", mini(title_size, 48) if UiTheme.small_screen() else title_size)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	column.add_child(Control.new())
@@ -246,7 +247,7 @@ func _open_mode(scene: String) -> void:
 func _menu_button(column: VBoxContainer, text: String, on_press: Callable, icon := &"") -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(360, 56)
+	b.custom_minimum_size = Vector2(360, 44 if UiTheme.small_screen() else 56)
 	b.add_theme_font_size_override("font_size", 22)
 	if icon != &"":
 		# The emblem sits in the same chip frame as the game's other icons.
@@ -393,7 +394,7 @@ func _show_info() -> void:
 	_info.visible = true
 	_info_hint.text = "Switch tabs: %s / %s or the arrow keys." % [Gamepads.button_name(JOY_BUTTON_LEFT_SHOULDER),
 		Gamepads.button_name(JOY_BUTTON_RIGHT_SHOULDER)]
-	_info_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+	_info_back.text = UiTheme.back_text()
 	_info_back.grab_focus()
 	_hints.set_items([MenuHints.tabs(), MenuHints.SELECT, MenuHints.BACK])
 
@@ -452,4 +453,4 @@ func _on_sound_test_closed() -> void:
 
 
 func _update_back() -> void:
-	_back.text = UiTheme.keyed("Back", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+	_back.text = UiTheme.back_text()

@@ -18,18 +18,52 @@ func _init() -> void:
 
 func _sheet() -> CharacterSheet:
 	var c := CharacterSheet.new()
-	c.name = "Hero"
+	c.name = "Wolfgangmark"
 	c.start_as(load(SHEET_ARCH))
+	return c
+
+
+func _sheet_of(arch: String) -> CharacterSheet:
+	var c := CharacterSheet.new()
+	c.name = "Wolfgangmark"
+	c.start_as(load("res://data/archetypes/%s.tres" % arch))
 	return c
 
 
 func _members() -> Array[Dictionary]:
 	var a: Array[Dictionary] = []
-	a.append({"name": "Hero", "level": 12, "archetype": "barbarian"})
+	a.append({"name": "Wolfgangmark", "level": 12, "archetype": "barbarian"})
 	return a
 
 
+var _tabbed := {}
+
+
+## Checks `node`, then every tab of every TabContainer in it (nested ones too), so a
+## screen's second and third tab are measured like its first (round 7).
 func _check(label: String, node: Node) -> void:
+	await _scan(label, node)
+	await _walk_tabs(label, node)
+
+
+func _walk_tabs(label: String, node: Node) -> void:
+	var tcs: Array = node.find_children("*", "TabContainer", true, false)
+	if node is TabContainer:
+		tcs.append(node)
+	for tc in tcs:
+		if not tc.is_visible_in_tree() or _tabbed.has(tc.get_instance_id()) or tc.get_tab_count() < 2:
+			continue
+		_tabbed[tc.get_instance_id()] = true
+		var first: int = tc.current_tab
+		for i in tc.get_tab_count():
+			tc.current_tab = i
+			var sub := "%s_tab_%s" % [label, tc.get_tab_title(i).replace(" ", "_")]
+			await _scan(sub, node)
+			await _walk_tabs(sub, tc.get_child(i))
+		tc.current_tab = first
+
+
+func _scan(label: String, node: Node) -> void:
 	for k in 4:
 		await process_frame
 	var view := Rect2(Vector2.ZERO, Vector2(1280, 720)).grow(1.0)
@@ -54,6 +88,34 @@ func _check(label: String, node: Node) -> void:
 	if _shots != "":
 		get_root().get_texture().get_image().save_png("%s/%s.png" % [_shots, label])
 	print("checked ", label)
+
+
+## The stat rows are the point of the level and reset pages: at least four of their
+## "+" buttons must sit inside the scroll box's visible part (a phone squeezed them to one).
+func _stat_rows(screen: Node) -> void:
+	var seen := 0
+	for c in screen.find_children("*", "Button", true, false):
+		if c.text != "+" or not c.is_visible_in_tree():
+			continue
+		var p: Node = c.get_parent()
+		while p and not p is ScrollContainer:
+			p = p.get_parent()
+		if p == null:
+			continue
+		var box: Rect2 = p.get_global_transform() * Rect2(Vector2.ZERO, p.size)
+		var r: Rect2 = c.get_global_transform() * Rect2(Vector2.ZERO, c.size)
+		if box.encloses(r):
+			seen += 1
+	if seen < 4:
+		_bad += 1
+		print("FEWROWS stat page shows %d stat rows" % seen)
+
+
+func _find_button(node: Node, starts: String) -> BaseButton:
+	for c in node.find_children("*", "BaseButton", true, false):
+		if c.is_visible_in_tree() and str(c.get("text")).begins_with(starts):
+			return c
+	return null
 
 
 func _add(n: Node) -> Node:
@@ -83,6 +145,57 @@ func _case(which: String) -> void:
 			m.open(_sheet())
 			await _check(which, m)
 			m.queue_free()
+		"weapon_master_2":
+			# A second weapon family (a bow, a staff, a two-handed hammer): other move sets, other text lengths.
+			for arch in ["ranger", "wizard", "cleric", "assassin"]:
+				var m: Node = _add(load("res://scripts/game/weapon_master.gd").new())
+				m.open(_sheet_of(arch))
+				await _check("weapon_master_" + arch, m)
+				m.queue_free()
+		"help_all":
+			# Every Glossary part the "?" buttons open.
+			for id in load("res://scripts/game/glossary.gd").TOPICS.keys():
+				var h: Node = load("res://scripts/game/help_popup.gd").new()
+				_add(h)
+				h.open(id)
+				await _check("help_" + String(id), h)
+				h.queue_free()
+		"courtyard_pages":
+			# The Esc menu's own pages: Training pen, Controls, Info.
+			var m: Node = _add(load("res://scripts/game/courtyard_menu.gd").new(InputBindings.new()))
+			m.pen = PenOptions.new()
+			m.sheet = _sheet()
+			m.open()
+			await _check("courtyard_menu_main", m)
+			m._show_pen(true)
+			await _check("courtyard_pen", m)
+			m._show_pen(false)
+			m._show_controls(true)
+			await _check("courtyard_controls", m)
+			m._show_controls(false)
+			m._show_info(true)
+			await _check("courtyard_info", m)
+			paused = false
+			m.queue_free()
+		"armory_super":
+			# The Armory's Skills tab on the Super slot: the modifiers page.
+			var roster := CharacterRoster.new("user://audit_roster.json")
+			var hero := _sheet()
+			# A Super that has modifiers, learned and equipped.
+			for sup in hero.CATALOG.supers:
+				if sup != null and sup.is_body_skill() and not SuperMods.of(sup).is_empty():
+					hero.supers.append(sup)
+					hero.set_skills[2] = sup
+					break
+			roster.slots[0] = hero
+			var m: Node = load("res://scripts/game/gear_chest.gd").new()
+			m.set("account_path", "user://audit_account.json")
+			_add(m)
+			m.open(roster, 0)
+			var tabs: Array = m.get_script().get_script_constant_map().get("Tab", {}).values()
+			m.show_tab(tabs[1], 2)
+			await _check(which, m)
+			m.queue_free()
 		"marshal":
 			var m: Node = _add(Marshal.new())
 			m.open(_sheet())
@@ -93,6 +206,8 @@ func _case(which: String) -> void:
 			m.sheet = _sheet()
 			m.open()
 			await _check(which, m)
+			m._show_page(true)
+			await _check("helper_quests", m)
 			m.queue_free()
 		"gate":
 			var m: Node = _add(load("res://scripts/game/dungeon_gate.gd").new())
@@ -137,10 +252,13 @@ func _case(which: String) -> void:
 			await _check(which, m)
 			m.queue_free()
 		"training_menu":
-			var m: Node = _add(load("res://scripts/game/training_menu.gd").new())
-			m.open()
-			await _check(which, m)
-			m.queue_free()
+			# The menu needs its Training Room (bindings, touch, sim): open the real scene's own menu.
+			var room: Node = _add(load("res://scenes/training_room.tscn").instantiate())
+			await process_frame
+			room.menu.open()
+			await _check(which, room.menu)
+			paused = false
+			room.queue_free()
 		"tutorial_menu":
 			# The menu needs its Tutorial (its touch controls and lesson): open the
 			# real scene's own menu.
@@ -181,18 +299,78 @@ func _case(which: String) -> void:
 			# After _ready: it loads the saved roster over whatever was set before.
 			for k in 2:
 				var c := _sheet()
-				c.name = "Hero %d" % k
+				c.name = "Wolfgangmar%d" % k
 				screen.roster.slots[k] = c
 			await _check("slots", screen)
 			screen._show_name(0)
 			await _check("name", screen)
 			screen._show_delete(0)
 			await _check("delete", screen)
-			screen._show_creator(2)
-			await _check("creator", screen)
 			screen._show_trainer(0)
 			await _check("trainer", screen)
+			# The Trainer's other pages: each button that opens one, then back to the first.
+			for label in ["Level stats", "Combat options"]:
+				var b := _find_button(screen, label)
+				if b:
+					b.pressed.emit()
+					await _check("trainer_" + label.replace(" ", "_"), screen)
+					screen._show_trainer(0)
+					await process_frame
+			# The level and reset pages (a character with levels to spend): the stat rows must show.
+			screen.roster.slots[0].level = 12
+			for page in ["_start_stats", "_start_respend"]:
+				screen.call(page, 0)
+				await _check("trainer" + page, screen)
+				_stat_rows(screen)
+			screen._show_creator(2)
+			await _check("creator", screen)
 			screen.queue_free()
+		"timeline":
+			var m: Node = _add(TimelineManager.new())
+			m.open(_sheet())
+			await _check(which, m)
+			m.queue_free()
+		"world_gate":
+			var m: Node = _add(WorldGate.new())
+			m.open(_sheet())
+			await _check(which, m)
+			m.queue_free()
+		"gambler":
+			var m: Node = _add(Gambler.new())
+			m.open(_sheet())
+			await _check(which, m)
+			m.queue_free()
+		"blacksmith", "bank", "armory":
+			var roster := CharacterRoster.new("user://audit_roster.json")
+			roster.slots[0] = _sheet()
+			var m: Node
+			if which == "armory":
+				m = load("res://scripts/game/gear_chest.gd").new()
+			elif which == "bank":
+				m = load("res://scripts/game/kingdom_bank.gd").new()
+			else:
+				m = load("res://scripts/game/celestial_blacksmith.gd").new()
+			m.set("account_path", "user://audit_account.json")
+			_add(m)
+			m.open(roster, 0)
+			await _check(which, m)
+			# Every other tab of the screen (its tabs are buttons, not a TabContainer).
+			var tabs: Array = m.get_script().get_script_constant_map().get("Tab", {}).values()
+			if tabs.is_empty():
+				tabs = m.get_script().get_base_script().get_script_constant_map().get("Tab", {}).values()
+			for t in tabs:
+				if t == tabs[0]:
+					continue
+				m.show_tab(t)
+				await _check("%s_tab%d" % [which, t], m)
+			m.queue_free()
+		"kingdoms":
+			var k := KingdomsScreen.new("ws://audit.invalid")
+			_add(k)
+			for page in ["_sign_in_page", "_show_register", "_show_forgot", "_show_access", "_show_password", "_show_delete"]:
+				k.call(page)
+				await _check("kingdoms%s" % page, k)
+			k.queue_free()
 		"online":
 			load("res://scripts/game/courtyard.gd")
 			var on: Node = load("res://scenes/online.tscn").instantiate()
@@ -210,7 +388,7 @@ func run() -> void:
 			names.append(a)
 	if names.is_empty():
 		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu",
-			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online"]
+			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "courtyard_pages", "armory_super"]
 	for n in names:
 		await _case(n)
 	print("off screen: ", _bad)

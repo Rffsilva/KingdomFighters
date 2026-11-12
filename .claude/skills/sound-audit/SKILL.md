@@ -12,7 +12,8 @@ Nobody in the cloud can listen, and Ricardo listens on his own time. The audit p
 python3 tools/sound_audit.py sfx [--all] [--json out.json]   # flagged sounds (every sound with --all)
 python3 tools/sound_audit.py families                         # each family's medians, brightest first
 python3 tools/sound_audit.py recipes                          # chip share of each recipe in sfx_lib.py
-python3 tools/sound_audit.py check                            # exit 1 if an impact sound is flagged
+python3 tools/sound_audit.py check                            # exit 1 if an impact sound is flagged or the ladder is out of order
+python3 tools/sound_audit.py ladder                           # each kind of hit's five rungs, blow and body
 python3 tools/sound_audit.py diff before.json after.json
 ```
 Columns: `cent` (spectral centroid, Hz), `sub` (energy under 100 Hz), `body` (120 to 600 Hz: the punch a laptop or phone can play), `high` (over 2.5 kHz), `pitch` (median of the tonal part, 0 for noise), `rise` (semitones from the first third to the last), `atk` (ms to 90% of the peak), `crest` (peak over RMS, dB).
@@ -23,6 +24,8 @@ Flags (thresholds at the top of the script):
 - **SOFT**: a hit, block, parry, strike or KO slower than 12 ms to its peak.
 - **SQUEAK**: a tonal sound pitched over 700 Hz.
 - **CHEERY**: a sound whose pitch rises more than 3 semitones (menus and rewards excepted).
+- **DULL** (2026-11-11, the impact pass): a hit, block, parry, blast, KO or kill with under 15% (`DULL_MIN`) of the energy of its first 20 ms over 2.5 kHz: all thud, no crack. Column `early` in `--json`. Before the pass the hits measured 1 to 12%, after it 18 to 36%. Fix with `dark.bite` and the shares in `sfx_lib.py`, never by brightening the tail.
+- **LADDER** (`python3 tools/sound_audit.py ladder`, also failed by `check`): a kind of hit whose rungs `hit_<kind>_l < _m < _h < blast_<kind> < hit_super` are not each louder in the blow (RMS of its first 250 ms) and heavier in the body band (its whole energy in 120 to 600 Hz). The layered ladder as the game plays it: `python3 tools/audio/impact_ladder.py out.mp3`.
 
 `recipes` counts calls to chip voices (`pulse`, `blip`, `arp_up`, `bitcrush`, `_melody`) against the others in each function of `tools/audio/sfx_lib.py`. The direction's target is 0 in anything physical.
 

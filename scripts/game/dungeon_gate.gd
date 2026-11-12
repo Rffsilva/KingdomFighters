@@ -137,6 +137,7 @@ func _ready() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(scroll)
 	var body := VBoxContainer.new()
+	ViewFit.hug(box, scroll, body)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 10)
 	scroll.add_child(body)
@@ -250,7 +251,7 @@ func _ready() -> void:
 	_advanced_button.pressed.connect(func(): set_advanced(not advanced))
 	buttons.add_child(_advanced_button)
 	var back := Button.new()
-	back.text = UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
+	back.text = UiTheme.close_text()
 	back.custom_minimum_size = Vector2(260, 48)
 	back.pressed.connect(close)
 	buttons.add_child(back)
@@ -290,7 +291,8 @@ func _selector(parent: Control, on_step: Callable) -> Dictionary:
 	shown.flat = true
 	shown.custom_minimum_size = Vector2(0, 44)
 	shown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	shown.clip_text = true
+	# A long name ("Crypt (Goblins)   Lv 1-5") wraps to a second line instead of being cut to "L" on a phone.
+	shown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(shown)
 	var next := Button.new()
 	next.text = ">"

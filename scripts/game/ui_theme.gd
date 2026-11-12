@@ -81,6 +81,20 @@ static func build(style: ArtStyle, pad := BUTTON_PAD) -> Theme:
 	t.set_color("font_hovered_color", "TabContainer", style.bone)
 	t.set_color("font_unselected_color", "TabContainer", Color(style.bone, 0.6))
 
+	# A scroll bar must be seen (round 7, 2026-11-12): a wide gold grabber on a dark
+	# track, so a text box that holds more than it shows says so, on touch too.
+	var track := _box(Color(style.void_color, 0.6), Color.TRANSPARENT, 0, 0)
+	track.content_margin_left = 7
+	track.content_margin_right = 7
+	track.content_margin_top = 7
+	track.content_margin_bottom = 7
+	for bar in ["VScrollBar", "HScrollBar"]:
+		t.set_stylebox("scroll", bar, track)
+		t.set_stylebox("scroll_focus", bar, track)
+		t.set_stylebox("grabber", bar, _box(style.grace_dark, style.grace_dark, 0, 7))
+		t.set_stylebox("grabber_highlight", bar, _box(style.grace, style.grace, 0, 7))
+		t.set_stylebox("grabber_pressed", bar, _box(style.grace_pale, style.grace_pale, 0, 7))
+
 	t.set_stylebox("panel", "PopupMenu", _box(style.ink, style.grace_dark, 2, 6))
 	t.set_color("font_color", "PopupMenu", style.bone)
 	t.set_color("font_hover_color", "PopupMenu", style.grace_pale)
@@ -112,6 +126,24 @@ static func small_screen() -> bool:
 ## just the word, since a phone has no Esc and the hint takes width.
 static func keyed(word: String, hint: String) -> String:
 	return word if small_screen() else "%s  (%s)" % [word, hint]
+
+
+## The one way out of a menu (round 7, rule in the controller-menus skill).
+## "Back" inside a flow of pages (main menu pages, creator steps, account
+## pages): the pad button B and Esc. "Close" on a window opened over the game
+## (NPC windows, the Armory): Esc and the Menu button, or the `hint` of the
+## button that really leaves it. A pause menu keeps "Resume". On a phone the
+## brackets go, there is no Esc.
+const LEAVE_BACK := "Back"
+const LEAVE_CLOSE := "Close"
+
+
+static func back_text(hint := "") -> String:
+	return keyed(LEAVE_BACK, hint if hint != "" else "Esc / %s" % Gamepads.button_name(JOY_BUTTON_B))
+
+
+static func close_text(hint := "") -> String:
+	return keyed(LEAVE_CLOSE, hint if hint != "" else "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START))
 
 
 ## Extra button padding on a small screen, so a button is about TOUCH_TARGET

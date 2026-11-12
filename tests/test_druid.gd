@@ -359,7 +359,8 @@ func test_barkskin_shrugs_off_light_hits() -> void:
 	var strike := CUDGEL.light_attack
 	var flinched := false
 	for _i in strike.total_frames() + 5:
-		_run(sim, 1, {sim.tick: [null, _input("light", 4)]})
+		# One press: with the hit freeze ladder (6 frames on a light) a held press would chain into the medium.
+		_run(sim, 1, {sim.tick: [null, _input("light", 4)]} if _i == 0 else {})
 		flinched = flinched or player.status == FighterState.Status.HITSTUN
 	_check(_lost(player) > 0, "the light hit landed")
 	_check(not flinched, "but the Druid didn't flinch")

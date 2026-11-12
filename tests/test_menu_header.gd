@@ -23,11 +23,29 @@ func _init() -> void:
 	_check(header._name.text.begins_with("Brann"), "shows the name")
 	_check(header._vitals.text.contains("Health"), "shows Health")
 	_check(header._gold.visible and header._gold.text == "77 gold", "shows the gold")
+	hero.name = "Wolfgangmark"
+	header.show_character(hero, 77)
 	var width := header.get_combined_minimum_size().x
 	hero.name = "W".repeat(24)
 	header.show_character(hero, 77)
 	_check(header.get_combined_minimum_size().x == width, "a 24 character name does not widen the strip")
 	_check(header._level.text.begins_with("Lv"), "the level shows beside the name")
+	# Round 7: a 12 letter name and a long title are never cut by the strip, in a window as
+	# narrow as the Trainer's (the strip gives up its vitals and gold first).
+	hero.name = "Wolfgangmark"
+	header.title.text = "The Trainer: Wolfgangmark"
+	header.custom_minimum_size.x = 0
+	header.size = Vector2(840, 50)
+	header.show_character(hero, 77)
+	header.size = Vector2(840, 50)
+	await process_frame
+	await process_frame
+	var font := header.title.get_theme_font("font")
+	var need := font.get_string_size(header.title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiTheme.TITLE_SIZE).x
+	_check(header.title.size.x >= need, "the title is not cut by the plate (%d of %d)" % [header.title.size.x, need])
+	var name_need := header._name.get_theme_font("font").get_string_size(hero.name, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		header._name.get_theme_font_size("font_size")).x
+	_check(header._name.size.x >= name_need, "a 12 letter name is not cut (%d of %d)" % [header._name.size.x, name_need])
 	hero.name = "Brann"
 	header.show_character(hero)
 	_check(not header._gold.visible, "no gold hides the gold")

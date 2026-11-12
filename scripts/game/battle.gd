@@ -24,9 +24,19 @@ const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
 const CourtyardScene := preload("res://scripts/game/courtyard.gd")
-## The music and sound bed of each race's siege: the theme of the race's dungeon.
-const RACE_THEMES := {&"goblin": &"crypt", &"skeleton": &"graveyard", &"orc": &"warcamp", &"troll": &"troll_caverns",
-	&"demon": &"ember_forge", &"dragonkin": &"dragons_roost"}
+## The siege's music (the family's call as a march, with a fight stem) and its sound bed, whatever race comes.
+const SIEGE_TRACK := &"siege"
+const SIEGE_BED := &"siege"
+## The siege's sounds (tools/audio/sfx_siege.py): the order cues by OrderWheel order (1 Push, 2 Hold, 3 Fall back).
+const ORDER_SOUNDS := [&"", &"siege_order_push", &"siege_order_hold", &"siege_order_fall"]
+## Blows on the gate sound at most this often (ticks), and a fallen soldier this often: both come in crowds.
+const GATE_HIT_GAP := 18
+const ALLY_DOWN_GAP := 24
+const ALLY_DOWN_VOLUME := 0.7
+## The gate groans once when its strength falls under each of these (percent), louder the lower.
+const GATE_WARN_PERCENT: Array[int] = [25, 10]
+## How long the music steps back under the end's sting (seconds).
+const END_DUCK := 2.5
 const CAMERA_FOLLOW := 0.2
 ## Frames a banner stays up, how long the event lines stay, and how many show.
 const BANNER_TICKS := 180
@@ -76,6 +86,10 @@ var _wave := -1
 var _warlord_name := ""
 var _kill_xp := 0
 var _feed: Array[Dictionary] = []
+var _gate_hit_tick := -1000
+var _ally_down_tick := -1000
+var _gate_warned := 0
+var _ticks := 0
 var _layer: CanvasLayer
 var _pause_root: Control
 var _resume: Button
@@ -175,10 +189,10 @@ func start_siege() -> void:
 	_pause_root.visible = false
 	bindings.poll()
 	_fighting = true
-	var theme: StringName = RACE_THEMES.get(run.race_id, &"crypt")
-	SoundPlayer.music(theme if theme in SoundPlayer.TRACKS else &"arena")
-	SoundPlayer.ambience(SoundPlayer.bed_for(theme))
+	SoundPlayer.music(SIEGE_TRACK)
+	SoundPlayer.ambience(SIEGE_BED)
 	SoundPlayer.space(SoundSpace.open())
+	SoundPlayer.sfx(&"siege_horn")
 	_banner("Defend the gate: %s, level %d" % [str(run.race_id).capitalize(), run.enemy_level], STYLE.grace)
 	if kingdom_code != "":
 		_ask({"op": "realm_siege", "threat": threat}, func(a: Dictionary):
@@ -242,7 +256,9 @@ func tick_once(state: Dictionary) -> void:
 	view.on_step(sim.events)
 	if WeaponMastery.note_events(character, 0, sim.events) > 0:
 		_say(WeaponMastery.rank_line(character), STYLE.grace)
+	_ticks += 1
 	_read_events()
+	_gate_warning()
 	touch.order_active = run.orders[0]
 	touch.interact_name = ""
 	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
@@ -282,23 +298,49 @@ func _read_events() -> void:
 		match e.type:
 			"order":
 				_say(["", "Push", "Hold", "Fall back to me"][e.order], STYLE.grace)
+				if int(e.player) == 0 and int(e.order) > 0 and int(e.order) < ORDER_SOUNDS.size():
+					SoundPlayer.sfx(ORDER_SOUNDS[int(e.order)])
+			"gate_hit":
+				if _ticks - _gate_hit_tick >= GATE_HIT_GAP:
+					_gate_hit_tick = _ticks
+					SoundPlayer.sfx(&"siege_gate_hit")
 			"wave":
 				_wave = int(e.wave)
 				_banner("Wave %d of %d" % [_wave + 1, battle.waves_of(threat)], STYLE.health.lightened(0.25))
-				SoundPlayer.sfx(&"jingle_fight")
+				SoundPlayer.sfx(&"siege_wave")
 			"warlord":
 				_warlord_name = str(e.name)
 				_banner("%s, the warlord, comes" % _warlord_name, STYLE.health.lightened(0.25))
-				SoundPlayer.sfx(&"jingle_hard_wave")
+				SoundPlayer.sfx(&"siege_horn_enemy")
 			"ally_down":
 				_say("A %s of the Kingdom fell" % str(e.kind), STYLE.health.lightened(0.3))
+				if _ticks - _ally_down_tick >= ALLY_DOWN_GAP:
+					_ally_down_tick = _ticks
+					SoundPlayer.sfx(&"siege_ally_down", ALLY_DOWN_VOLUME)
 			"kill":
 				_kill_xp += kill_xp_of(e.rank, int(run.recipes[e.fighter].level))
 			"rescue":
 				_say("Your soldiers run to raise you", STYLE.grace)
 			"final_push":
 				_banner("Out of time: they push the gate down", STYLE.health.lightened(0.25))
-				SoundPlayer.sfx(&"jingle_hard_wave")
+				SoundPlayer.sfx(&"siege_final_push")
+
+
+## The music steps back under the end's sting.
+func _duck_for_sting() -> void:
+	var p := SoundPlayer.instance()
+	if p:
+		p.duck_music(END_DUCK)
+
+
+## The gate groans once as its strength falls under each of GATE_WARN_PERCENT (view only: read from the runner).
+func _gate_warning() -> void:
+	if _gate_warned >= GATE_WARN_PERCENT.size() or run.gate_max <= 0:
+		return
+	var percent := run.gate_milli / (run.gate_max * 10)
+	if run.gate_milli > 0 and percent < GATE_WARN_PERCENT[_gate_warned]:
+		_gate_warned += 1
+		SoundPlayer.sfx(&"siege_gate_weak", 0.8 + 0.2 * _gate_warned / float(GATE_WARN_PERCENT.size()))
 
 
 # --- The end ---
@@ -334,10 +376,14 @@ func finish(retreat: bool) -> void:
 	match outcome:
 		"won":
 			_banner("The gate held", STYLE.grace)
-			SoundPlayer.sfx(&"jingle_victory")
+			_duck_for_sting()
+			SoundPlayer.sfx(&"siege_won")
 		"fell":
 			_banner("The gate fell" if result.reason == "gate" else "You fell, and no one raised you", STYLE.health.lightened(0.2))
-			SoundPlayer.sfx(&"jingle_defeat")
+			_duck_for_sting()
+			if result.reason == "gate":
+				SoundPlayer.sfx(&"siege_gate_break")
+			SoundPlayer.sfx(&"siege_lost")
 		_:
 			_banner("You gave up the siege", STYLE.bone)
 	_banner_ticks = 0

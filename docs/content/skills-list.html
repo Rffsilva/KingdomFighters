@@ -69,7 +69,7 @@
 <main>
   <header>
     <h1>Kingdom Fighters Skills</h1>
-    <p class="lede">The 70 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
+    <p class="lede">The 71 custom Claude skills in the repository's <code>.claude/skills/</code> folder: what each one does and when it is used. Read from the skill files themselves.</p>
     <nav><a href="#weapon-families">Weapon families</a><a href="#skills-specials-supers-ultimates">Skills (Specials, Supers, Ultimates)</a><a href="#menus-and-controls">Menus and controls</a><a href="#art-ui-and-icons">Art, UI and icons</a><a href="#art-revamp">Art revamp</a><a href="#sound-and-music">Sound and music</a><a href="#armor-and-dungeons">Armor and dungeons</a><a href="#project-workflow">Project workflow</a><a href="#other">Other</a></nav>
   </header>
   <div class="filter">
@@ -241,7 +241,7 @@
   </ul>
 </section>
 <section id="art-ui-and-icons">
-  <h2>Art, UI and icons <span class="count">5</span></h2>
+  <h2>Art, UI and icons <span class="count">6</span></h2>
   <p class="blurb">How sprites, animation, menus and icons are made in the game&#x27;s own pipeline.</p>
   <ul class="list">
 <li class="skill" data-hay="create-sprite make sprites for kingdom fighters in the game&#x27;s own pipeline: low-poly models in tools/lowpoly/ rendered flat-shaded by the generators (fighters, armor, weapons, races, bosses, and world art such as floors, walls, chests and props), 5 drawn facings mirrored to 8 directions, deterministic, no external art tools. you add or change any sprite, model or picture drawn in the world (a new armor piece, weapon, race head, boss, floor or wall stone, chest, prop, set dressing), even if the user only says &quot;draw&quot;, &quot;model&quot; or &quot;make it look like...&quot;.">
@@ -253,6 +253,11 @@
   <div class="head"><code>create-animation</code></div>
   <p class="what">Animate Kingdom Fighters fighters so how they hold and use gear makes sense: the arm poses and motions in art/human/rig.tres, grips (one hand, two hands, off hand, shield, bow, book, chain), weapon art anchors, hold-vs-use rules per weapon class, and how to check an animation with screenshots.</p>
   <p class="when"><b>Use when</b> You add or change an attack motion, a weapon&#x27;s grip or art anchor, a Skill&#x27;s body motion, a held item, a dangling weapon, a book, or when a swing, a hold or a pose looks wrong.</p>
+</li>
+<li class="skill" data-hay="impact-pass make an attack land by its size on the impact ladder (five rungs from a combo hit to a big super): the hit freeze, shake, flash, camera punch, bursts, scars, weapon trails, body motion and layered sound all follow the rung. an attack, skill, super, boss move or hit effect is added or changed, or when something &quot;feels weak&quot;.">
+  <div class="head"><code>impact-pass</code></div>
+  <p class="what">Make an attack land by its size on the impact ladder (five rungs from a Combo hit to a big Super): the hit freeze, shake, flash, camera punch, bursts, scars, weapon trails, body motion and layered sound all follow the rung.</p>
+  <p class="when"><b>Use when</b> An attack, Skill, Super, boss move or hit effect is added or changed, or when something &quot;feels weak&quot;.</p>
 </li>
 <li class="skill" data-hay="create-ui build or restyle any kingdom fighters ui (a menu, npc window, hud element, picker, dialog, overlay, settings page or info screen) in the game&#x27;s own look and structure: uitheme and artstyle colors, ink and gold panels, cinzel titles, icon tiles with the name on focus, centered window over a dimmed screen, hint footer, reusing existing screens. you add or change something the player reads or clicks on screen, together with controller-menus for the pad rules, even if the user only says &quot;add a button&quot;, &quot;a new window&quot; or &quot;make this screen nicer&quot;.">
   <div class="head"><code>create-ui</code></div>

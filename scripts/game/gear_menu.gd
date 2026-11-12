@@ -107,7 +107,7 @@ func _ready() -> void:
 		b.custom_minimum_size = Vector2(96 if UiTheme.small_screen() else 130, 44)
 		b.visible = names.size() > 1
 		_tabs.append(b)
-	_button(header, UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START)), close).custom_minimum_size = \
+	_button(header, UiTheme.close_text(), close).custom_minimum_size = \
 		Vector2(100 if UiTheme.small_screen() else 190, 44)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)

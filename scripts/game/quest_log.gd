@@ -149,7 +149,7 @@ func _build() -> void:
 	_track.pressed.connect(func(): _pick(_shown))
 	side.add_child(_track)
 	var leave := Button.new()
-	leave.text = "Close"
+	leave.text = UiTheme.close_text()
 	leave.custom_minimum_size = Vector2(0, 44)
 	leave.pressed.connect(close)
 	column.add_child(leave)

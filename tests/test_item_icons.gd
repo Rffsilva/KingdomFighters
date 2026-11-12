@@ -109,8 +109,9 @@ func _test_archetypes_menu_and_small_skills() -> void:
 	var assassin: ArchetypeData = load("res://data/archetypes/assassin.tres")
 	_check(ItemIcons.archetype_texture(assassin) == load("res://art/icons/archetypes/assassin.png"), "the Assassin is shown by a crystal knife")
 	for key in [&"battle", &"kingdom", &"online", &"settings", &"info", &"tutorial", &"training", &"versus",
-			&"online_versus", &"back"]:
+			&"online_versus", &"back", &"continue"]:
 		_check(ItemIcons.menu_texture(key) != null, "the %s menu emblem exists" % key)
+	_check(ItemIcons.menu_texture(&"continue") != ItemIcons.menu_texture(&"kingdom"), "Continue and Play have different emblems")
 	var style: ArtStyle = load("res://art/style/kingdom.tres")
 	var fireball: ActionData = load("res://data/specials/fireball.tres")
 	var small := SkillIcons.colored(style, fireball, 32)

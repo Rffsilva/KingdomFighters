@@ -52,7 +52,7 @@ func _ready() -> void:
 	column.add_child(_note)
 	_online = _button(column, "Online: join or host a server", func(): _pick(true))
 	_offline = _button(column, "Offline: your own castle", func(): _pick(false))
-	_button(column, UiTheme.keyed("Close", "Esc / %s" % Gamepads.button_name(JOY_BUTTON_START)), close)
+	_button(column, UiTheme.close_text(), close)
 
 
 func _button(parent: Control, text: String, action: Callable) -> Button:

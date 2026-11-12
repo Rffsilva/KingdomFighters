@@ -17,7 +17,7 @@ const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 
 ## The width of a page's column, and what the panel leaves free of the screen's height.
 const PAGE_WIDTH := 560
-const SCREEN_MARGIN := 170
+const SCREEN_MARGIN := 110
 
 enum Page { BUSY, SIGN_IN, REGISTER, FORGOT, RESET, RECOVER, KEY, LIST, KINGDOM, ACCESS, PASSWORD, DELETE }
 
@@ -212,7 +212,7 @@ func _busy(text: String) -> void:
 	page = Page.BUSY
 	_clear("Online")
 	_label(text)
-	_button("Back", go_back)
+	_button(UiTheme.back_text(), go_back)
 
 
 func _login_failed(answer: Dictionary) -> void:
@@ -355,7 +355,7 @@ func _sign_in_page() -> void:
 		_email = _value("email")
 		_show_forgot())
 	_button("Online Versus (1 vs 1, no account)", func(): versus_requested.emit())
-	_button("Back", func(): closed.emit())
+	_button(UiTheme.back_text(), func(): closed.emit())
 	_focus_first()
 
 
@@ -385,14 +385,14 @@ func _show_register() -> void:
 	_clear("Create an account")
 	if _access == "":
 		_label("A new account needs an access link from the game's owner. Open the link they gave you.")
-		_button("Back", _show_sign_in)
+		_button(UiTheme.back_text(), _show_sign_in)
 		_focus_first()
 		return
 	_field("name", "Your name (others see it)", false, _name)
 	_field("email", "Email", false, _email)
 	_field("password", "Password (8 or more characters)", true)
 	_button("Create the account", _register)
-	_button("Back", _show_sign_in)
+	_button(UiTheme.back_text(), _show_sign_in)
 	_focus_first()
 
 
@@ -449,7 +449,7 @@ func _show_forgot() -> void:
 	_button("Use my recovery key", func():
 		_email = _value("email")
 		_show_recover())
-	_button("Back", _show_sign_in)
+	_button(UiTheme.back_text(), _show_sign_in)
 	_focus_first()
 
 
@@ -477,7 +477,7 @@ func _show_reset() -> void:
 	_field("secret", "Code from the mail")
 	_field("password", "New password (8 or more characters)", true)
 	_button("Set the new password", func(): _reset_with("reset", "code"))
-	_button("Back", _show_forgot)
+	_button(UiTheme.back_text(), _show_forgot)
 	_focus_first()
 
 
@@ -489,7 +489,7 @@ func _show_recover() -> void:
 	_field("secret", "Recovery key")
 	_field("password", "New password (8 or more characters)", true)
 	_button("Set the new password", func(): _reset_with("recover", "key"))
-	_button("Back", _show_forgot)
+	_button(UiTheme.back_text(), _show_forgot)
 	_focus_first()
 
 
@@ -572,7 +572,7 @@ func _list_page(kingdoms: Array) -> void:
 		handlers.insert(0, _send_confirmation)
 	_button_row(labels, handlers)
 	_button("Online Versus (1 vs 1)", func(): versus_requested.emit())
-	_button("Back", func(): closed.emit())
+	_button(UiTheme.back_text(), func(): closed.emit())
 	_focus_first()
 
 
@@ -613,7 +613,7 @@ func _show_password() -> void:
 	_field("password", "New password (8 or more characters)", true)
 	_field("again", "The new password again", true)
 	_button("Change the password", _change_password)
-	_button("Back", _show_list)
+	_button(UiTheme.back_text(), _show_list)
 	_focus_first()
 
 
@@ -648,7 +648,7 @@ func _show_delete() -> void:
 	_field("password", "Your password", true)
 	var sure := _deleting
 	_button("Press again to delete everything" if sure else "Delete my account", _delete_account)
-	_button("Back", func():
+	_button(UiTheme.back_text(), func():
 		_deleting = false
 		_show_list())
 	_focus_first()
@@ -734,7 +734,7 @@ func _access_page(links: Array, accounts: Array) -> void:
 			var doomed: bool = _removing == int(entry.id)
 			var gone := _button("Press again to remove" if doomed else "Remove", func(): _remove_account(entry), row)
 			gone.custom_minimum_size = Vector2(doomed and 220 or 100, 44)
-	_button("Back", _show_list)
+	_button(UiTheme.back_text(), _show_list)
 	_focus_first()
 
 
@@ -871,7 +871,7 @@ func _kingdom_page() -> void:
 		_column.add_child(gone)
 	else:
 		_button("Leave the Kingdom", _leave)
-	_button("Back", _show_list)
+	_button(UiTheme.back_text(), _show_list)
 	_focus_first()
 
 

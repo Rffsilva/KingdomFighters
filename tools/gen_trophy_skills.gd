@@ -13,6 +13,7 @@ extends SceneTree
 ## (see the end). Run with:
 ##   godot --headless --path . --script res://tools/gen_trophy_skills.gd
 
+const Ladder := preload("res://tools/hitstop_ladder.gd")
 const CATALOG := "res://data/training_catalog.tres"
 const OUT_SPECIALS := "res://data/specials/trophies/"
 const OUT_SUPERS := "res://data/supers/trophies/"
@@ -260,6 +261,8 @@ func _convert(source: String, is_super: bool, written: Dictionary, bars := 1) ->
 		a.super_cost = 0
 		a.is_gauge_move = false
 		a.poise = mini(a.poise, ActionData.Poise.HEAVY)
+	# The hit freeze ladder (tools/hitstop_ladder.json): the rung of its cost.
+	a.hitstop = Ladder.freeze(a, Ladder.rung_of(a))
 	var path := (OUT_SUPERS if is_super else OUT_SPECIALS) + String(a.id) + ".tres"
 	a.resource_path = ""
 	if ResourceSaver.save(a, path) != OK:
