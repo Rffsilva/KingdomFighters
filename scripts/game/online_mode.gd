@@ -186,6 +186,7 @@ func _build_ui() -> void:
 		_kingdoms.enter_requested.connect(_pick_character)
 		_kingdoms.closed.connect(_leave)
 		_kingdoms.versus_requested.connect(open_online_versus)
+		_kingdoms.versus_available = DesktopShell.has_peerjs_rooms()
 		root.add_child(_kingdoms)
 		return
 	_host_button = _button(start, "Host a server", _host)
@@ -207,7 +208,8 @@ func _build_ui() -> void:
 	TextPrompt.attach(_code_edit, "Server code")
 	start.add_child(_code_edit)
 	_join_button = _button(start, "Join with code", _join)
-	_button(start, "Online Versus", open_online_versus)
+	if DesktopShell.has_peerjs_rooms():
+		_button(start, "Online Versus", open_online_versus)
 	_button(start, UiTheme.back_text(), _leave)
 	_build_waiting(root)
 
