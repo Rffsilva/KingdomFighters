@@ -159,3 +159,73 @@ static func dim_strength(r: int, reduced := false) -> float:
 
 static func dim_ticks(r: int) -> int:
 	return int(_at(DIM_TICKS, r))
+
+
+# --- Skill staging (skill look pass 2026-11-12, SkillStaging): strike shapes, cast marks, aftermath, sky. ---
+# Index 0 is rung 1, as above. Rungs 1 and 2 (Combo hits, enders) draw no staging: their weapon trail is enough.
+
+## A shapeless weapon Skill's strike shape (ghost arc, phantom slam, thrust lance) drawn at the hitbox's reach
+## times this, so a Super's arc owns far more of the screen than a Special's. The hitbox is unchanged.
+const STRIKE_SCALE := [0.0, 0.0, 1.35, 2.0, 2.7]
+## The strike shape's ink and colour band width (px).
+const STRIKE_WIDTH := [0.0, 0.0, 12.0, 17.0, 23.0]
+## Ticks the strike shape lingers after its active frames.
+const STRIKE_LINGER := [0, 0, 8, 12, 16]
+## A rush's afterimages: copies of the fighter left along the path (one every few ticks) and how long each lives.
+const RUSH_GHOSTS := [0, 0, 4, 6, 9]
+const RUSH_GHOST_EVERY := [0, 0, 3, 2, 2]
+const RUSH_GHOST_LIFE := [0, 0, 14, 18, 24]
+## The cast mark on the floor and the aura on the caster through a Skill's startup: radius (px) and opacity.
+const CAST_RADIUS := [0.0, 0.0, 44.0, 64.0, 86.0]
+const CAST_ALPHA := [0.0, 0.0, 0.75, 0.85, 0.95]
+## Seconds an aftermath decal lingers where a Skill's strike ended (0: none). Off with Reduced effects.
+const AFTERMATH_SECONDS := [0.0, 0.0, 3.0, 6.0, 9.0]
+## The sky moment of a big area or rain Super: the element wash's opacity over the dimmed world and the
+## percent the camera pulls out (both 0 with Reduced effects). Only rung 5.
+const SKY_WASH := [0.0, 0.0, 0.0, 0.0, 0.32]
+const SKY_PULL_PERCENT := [0.0, 0.0, 0.0, 0.0, 7.0]
+
+
+static func strike_scale(r: int) -> float:
+	return float(_at(STRIKE_SCALE, r))
+
+
+static func strike_width(r: int) -> float:
+	return float(_at(STRIKE_WIDTH, r))
+
+
+static func strike_linger(r: int) -> int:
+	return int(_at(STRIKE_LINGER, r))
+
+
+static func rush_ghosts(r: int) -> int:
+	return int(_at(RUSH_GHOSTS, r))
+
+
+static func rush_ghost_every(r: int) -> int:
+	return int(_at(RUSH_GHOST_EVERY, r))
+
+
+static func rush_ghost_life(r: int) -> int:
+	return int(_at(RUSH_GHOST_LIFE, r))
+
+
+static func cast_radius(r: int) -> float:
+	return float(_at(CAST_RADIUS, r))
+
+
+static func cast_alpha(r: int) -> float:
+	return float(_at(CAST_ALPHA, r))
+
+
+## Seconds an aftermath decal lingers (0 with Reduced effects: decals are dropped).
+static func aftermath_seconds(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(AFTERMATH_SECONDS, r))
+
+
+static func sky_wash(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(SKY_WASH, r))
+
+
+static func sky_pull_percent(r: int, reduced := false) -> float:
+	return 0.0 if reduced else float(_at(SKY_PULL_PERCENT, r))
