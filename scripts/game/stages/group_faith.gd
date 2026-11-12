@@ -1,10 +1,23 @@
 extends RefCounted
 ## The faith group of Skill stages (stage every Skill, 2026-11-12): the stages of the Cleric and Crusader Skills.
-## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md.
+## Only the agent building this group edits this file; read by SuperStages, the registry. See stages/README.md
+## and the group's plan, stages/PLAN_faith.md. Every faith stage extends stages/faith_parts.gd.
 
-## Look name -> stage file, e.g. &"spires": preload("res://scripts/game/stages/spires_stage.gd").
-const STAGES := {}
+## Look name -> stage file.
+const STAGES := {
+	&"faith_pillar": preload("res://scripts/game/stages/faith_pillar_stage.gd"),
+}
 
-## Skill id (every follow-up of its chain too) -> look name, e.g. &"stone_spikes": &"spires". Ids are unique
-## across every group and EffectLooks.super_stages (tests/test_super_stages.gd fails on a duplicate).
-const SKILLS := {}
+## Skill id (every follow-up of its chain too) -> look name.
+const SKILLS := {
+	&"heavens_verdict": &"faith_pillar",
+	&"last_rites": &"faith_pillar",
+	&"sunfall": &"faith_pillar",
+	&"seraphs_wrath": &"faith_pillar",
+	&"judgment_day": &"faith_pillar",
+	&"judgment_day_second": &"faith_pillar",
+	&"judgment_day_second_last": &"faith_pillar",
+	&"triune_pillars": &"faith_pillar",
+	&"triune_pillars_second": &"faith_pillar",
+	&"triune_pillars_third": &"faith_pillar",
+}
