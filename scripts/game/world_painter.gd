@@ -700,6 +700,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 				if i < 13:
 					var q := s + Vector2(cos(TAU * (i + 1) / 14.0) * 120.0, sin(TAU * (i + 1) / 14.0) * 120.0 * ArenaView.Y_SCALE)
 					canvas.draw_line(p + Vector2(0, -18), q + Vector2(0, -18), c(&"wood"), 3.0)
+		&"shrine_goblin", &"shrine_skeleton", &"shrine_orc", &"shrine_troll", &"shrine_demon", &"shrine_dragonkin":
+			_draw_shrine(canvas, kind, s)
 		&"egg_clutch", &"scale_pile", &"rune_stone", &"ice_spire":
 			DragonkinPainter.decor(self, canvas, kind, s, seed_v)
 		&"brimstone_vent", &"contract_pillar", &"soul_cauldron":
@@ -755,6 +757,28 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 				_poly(canvas, [s + Vector2(-30, -26), s + Vector2(0, -50), s + Vector2(30, -26)], c(&"hide"))
 		_:
 			BarrowPainter.decor(self, canvas, kind, s, seed_v)
+
+
+## A god's shrine (specs/god-echoes.md step 2): the land's race's low-poly shrine (tools/lowpoly/god_shrines.py) with its
+## shadow along the one light; the skeletons' candles and the demons' eye give a small light, as the camps' fires do.
+## Set dressing like the rest: a region's `decor` puts it in a camp, it blocks nothing.
+func _draw_shrine(canvas: CanvasItem, kind: StringName, s: Vector2) -> void:
+	var key := "prop_" + String(kind)
+	var tall: float = TerrainArt.PROP_ANCHORS[key].y * SHRINE_SCALE
+	_shadow(canvas, s, SHRINE_SHADOW * SHRINE_SCALE, tall)
+	TerrainArt.draw_prop(canvas, key, s, Color.WHITE, Vector2.ONE * SHRINE_SCALE, false)
+	if kind in SHRINE_LIGHTS:
+		_glow(canvas, s + SHRINE_LIGHTS[kind] * SHRINE_SCALE, SHRINE_GLOW_RADIUS, SHRINE_GLOW)
+
+
+## How big a shrine is drawn (a little taller than a fighter, never a god's size), its shadow's half width and its
+## small lights: where the light sits over the foot, how far it reaches and
+## how strong it is.
+const SHRINE_SCALE := 1.45
+const SHRINE_SHADOW := 22.0
+const SHRINE_LIGHTS := {&"shrine_skeleton": Vector2(0, -12), &"shrine_demon": Vector2(0, -30)}
+const SHRINE_GLOW_RADIUS := 34.0
+const SHRINE_GLOW := 0.1
 
 
 ## A flag on a pole's tip flapping in the wind.

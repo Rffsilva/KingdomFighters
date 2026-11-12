@@ -22,6 +22,7 @@ var _failures: Array[String] = []
 func _init() -> void:
 	_test_roster()
 	_test_looks()
+	_test_god_echoes()
 	_test_gear_ladder()
 	_test_skill_ladder()
 	_test_every_fighter_every_level()
@@ -212,6 +213,33 @@ func _test_looks() -> void:
 			var card := RaceFighters.name_card(f.id)
 			_check(card.begins_with(f.display_name) and card.contains(f.intro), "%s: its name card has its name and line" % f.id)
 	_check(RaceFighters.name_card(&"nobody") == "", "an unknown Fighter has no name card")
+
+
+## The gods' echoes beyond the soldiers (specs/god-echoes.md step 2, view only): every race has its civilians' token
+## and its Race Fighters' charm art, every land has a shrine in its decor with its art, a Race Fighter wears a charm
+## and a player does not.
+func _test_god_echoes() -> void:
+	var painter := CharacterPainter.new(preload("res://art/human/rig.tres"))
+	for race in RACES:
+		for kind in ["paint", "charm"]:
+			_check(ResourceLoader.exists("res://art/armor/echo_%s_%s/body_S.png" % [race, kind]),
+				"%s: echo_%s_%s art exists" % [race, race, kind])
+		_check(CharacterPainter.ECHO_CHARMS.get(race, "") == "echo_%s_charm" % race, "%s: has a charm folder" % race)
+		_check(ResourceLoader.exists("res://art/terrain/prop_shrine_%s.png" % race), "%s: shrine art exists" % race)
+		for f in RaceFighters.of_race(race):
+			_check(painter._echo_of(_build(f, 10)) == "echo_%s_charm" % race, "%s: a Race Fighter wears its god's charm" % f.id)
+	_check(painter._echo_of(PLAYER) == "", "a player wears no echo")
+	_check(painter._echo_of(BRIGAND) == "", "a plain soldier has no Fighter charm")
+	for region in WorldRun.ALL:
+		if region.decor.is_empty():
+			continue  # a god's arena has no camps
+		var shrines := 0
+		for purpose in region.decor:
+			for piece in region.decor[purpose]:
+				if String(piece[0]).begins_with("shrine_"):
+					shrines += 1
+					_check(ResourceLoader.exists("res://art/terrain/prop_%s.png" % piece[0]), "%s: %s art exists" % [region.id, piece[0]])
+		_check(shrines >= 1, "%s: has a shrine in its camp decor" % region.id)
 
 
 ## A named Fighter fights: it wears out a player's Health and takes damage, with no crash.
