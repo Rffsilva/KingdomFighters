@@ -34,9 +34,8 @@ const DEFAULT_CAMP := "res://data/world/regions/warcamp.tres"
 
 ## How far past the sim's field the land is still drawn (pixels), for the groves and a zoomed-out view.
 const LAND_MARGIN := 700
-## The outer wall's outer face stands this far in front of the gate fighter's spot (pixels), its thickness (pixels)
+## The outer wall's thickness (pixels; its front face is BattleConfig.wall_front_px before the gate)
 ## and its height, and the towers along it (screen pixels).
-const WALL_FRONT := 34
 const WALL_THICK := 90.0
 const WALL_HEIGHT := 112.0 # the plot's wall; WALL_STAGE_HEIGHT[0]
 const WALL_TOWER_STEP := 520.0
@@ -161,7 +160,7 @@ func _init(art_style: ArtStyle, arena_view: ArenaView, battle_run: BattleRunner,
 	levels = building_levels
 	region = load(CAMP_REGIONS.get(run.race_id, DEFAULT_CAMP))
 	var cfg := run.config
-	_wall_y = float(cfg.gate_y_px + WALL_FRONT)
+	_wall_y = float(cfg.gate_y_px + cfg.wall_front_px)
 	_palisade_y = float(cfg.spawn_y_px) + PALISADE_BEHIND
 	_half_x = float(cfg.field_half_x_px)
 	_top = float(-cfg.field_half_y_px)

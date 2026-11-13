@@ -31,6 +31,7 @@ func _initialize() -> void:
 	_test_orders()
 	_test_gate()
 	_test_castle()
+	_test_wall_solid()
 	_test_fallen_leader()
 	_test_losses_and_survivors()
 	_test_rollback()
@@ -557,6 +558,29 @@ func _sworn_stats(level: int, seed_value: int) -> FighterStats:
 	var stats := cards.stats()
 	stats.ai = preload("res://data/ai/versus.tres")
 	return stats
+
+
+## The castle's wall is solid across the field: nobody walks behind it, the allies and wall archers stand before it,
+## and a fighter ordered north stops at its front face.
+func _test_wall_solid() -> void:
+	var m := _make(_quiet(), _army(4), 1, &"goblin", 5, 1, 6, {"wall_archers": 3})
+	var sim: CombatSim = m.sim
+	var run: BattleRunner = m.run
+	var front: int = B.gate_y_px + B.wall_front_px
+	_check(sim.config.walls.size() == 3 and sim.config.walls[0].end.y == front, "the siege's wall ends at its front face")
+	for i in sim.fighters.size():
+		if i == run.gate:
+			continue
+		_check(sim.fighters[i].pos.y / CombatSim.UNITS_PER_PX >= front, "fighter %d starts before the wall" % i)
+	for slot in run.wall:
+		_check(sim.fighters[slot].pos.y / CombatSim.UNITS_PER_PX > front, "a wall archer stands before the wall")
+	var who: int = m.slots[0]
+	sim.fighters[who].pos = Vector2i(300, front + 300) * CombatSim.UNITS_PER_PX
+	m.inputs[0].auto_flags = 0
+	m.inputs[0].move_dir = Facing.from_offset(0, -1)
+	_tick(m, 900)
+	var y: int = sim.fighters[who].pos.y / CombatSim.UNITS_PER_PX
+	_check(y >= front - 2 and y < front + 300, "a fighter walking north stops at the wall (y %d, face %d)" % [y, front])
 
 
 func _test_castle() -> void:
