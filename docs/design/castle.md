@@ -25,9 +25,7 @@ Ricardo, 2026-11-12, "Go with your answers". Spec: project files `specs/castle-s
 
 ## Not built
 - Online lanes and Online presence in the room: members do not see each other walk in the throne room yet. It needs a place key on `WorldLink`'s state (so courtyard and hall players do not see each other), the server's room (`ServerCourtyard`) to run a hall sim, and the link to survive the scene change from the Online courtyard; well over 150 lines of net code and tests.
-- The siege's wall, gate and towers drawn by their levels.
 - More buildings (forge, chapel, market, tavern), trading between Kingdoms, attacking other castles, a world map, roles beyond admin and member, build queues.
-- The sworn fighters' gear refresh (a fighter is renewed by swearing in again).
 
 ## Pace (measured 2026-11-12, Proposed)
 `tools/castle_sim.gd` plays the rules day by day (one login a day, every building raised to the Keep's level before the next Keep level; gold and the Kingdom's level taken as never short). Solo at one hour a day: Keep 5 on day 10, Keep 10 on day 101. Four members at one hour each: days 4 and 57. A Kingdom that only collects once a day: days 21 and 141. The whole castle costs about 192000 gold and Keep 10 needs Kingdom level 22, which are the longer brakes. Storage is a day of production or enough room for the next level's dearest price, whichever is more. The knobs are at the top of `tools/gen_castle_config.py`.
