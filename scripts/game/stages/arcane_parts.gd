@@ -691,7 +691,7 @@ func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Arr
 		&"page":
 			page(c, size * 2.0, t * 0.2 + seed, colors, al)
 		&"tome":
-			book(c, size * 1.3, 0.2 + 0.1 * sin(t * 0.2), colors, al, 3)
+			book(c, size * 1.7, 0.75 + 0.25 * sin(t * 0.3), colors, al, 3)
 		&"leaf":
 			page_leaf(c, size, t * 0.25 + seed, colors, al)
 		&"thorn":
