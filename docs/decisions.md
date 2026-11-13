@@ -12,6 +12,8 @@
 - **Itemization** (2026-10-25): the Proposed tier ladder numbers (weapon base and scaling, armor values and weights), the Chaos odds per extra jewel, and whether Salvage is locked from +10 too (answered 2026-10-25: it isn't, with a warning). Gear drops in the chests and gems each have their own thread.
 
 ## Later
+
+- **Difficulty modes in a dungeon** (parked 2026-11-13, Ricardo: "For now lets keep the game at a single difficulty. No medium or hardcore"): Medium (x150%, a fall leaves the worn gear in the dungeon until it is won) and Hardcore (x200%, permadeath), designed in [design/overview.md](design/overview.md#death-and-difficulty), [design/experience.md](design/experience.md) and [design/loot-drops.md](design/loot-drops.md#difficulty). `DungeonRun.mode` and the chest roller's difficulty argument stay in code, always Easy.
 - **Unique items** (later development; decided 2026-11-06: they drop only from bosses, see the boss uniques): dropped by **Champion and Elite monsters** instead of being an equipped item with its own button. Questions for when we build it: what they do (special powers, temporary buffs), how they're used without a button (on pickup, or another input), and whether they last only for the mission.
 - **Dual wielding bonus**: an advantage for dual wielding, e.g. +20% damage when a weapon is dual wielded.
 - **Potions**: designed as baselines on 2026-10-25, see [design/loot-drops.md](design/loot-drops.md#potions-first-to-build); to build.

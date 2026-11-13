@@ -37,8 +37,8 @@ One dungeon and its land played once cover that dungeon's five levels ([experien
 - **After that** (Ricardo's direction 2026-11-11, designs waiting for his look, nothing built): dungeons become the climb after 30, harder Depth by Depth, and Battles let the family lead hired soldiers in sieges. Survivor mode is the chill mode, and PvP-minded features are played against AI until there are players. Everything that grows besides a character belongs to the Kingdom: its castle, treasury, army and Renown. See [decisions.md](../decisions.md) and [todo.md](../todo.md).
 
 ## Death and Difficulty
-- **Only Easy exists.** A fall costs the run's unopened loot and the time, nothing else: in a dungeon the run is lost, in a land the character wakes at the outpost, in a party a fallen player is a tombstone teammates can break to bring them back.
-- **Medium and Hardcore are not built.** The first design had Medium leave all carried items in the dungeon until the next run of it is won, and Hardcore kill the character, each player on their own mode with bigger rewards (the chest's data still holds their bonuses, [loot-drops.md](loot-drops.md#difficulty)). Whether they are the right answer for the endgame is an open question.
+- **One difficulty** (Ricardo, 2026-11-13: "For now lets keep the game at a single difficulty. No medium or hardcore"; the Gatekeeper has no Difficulty row). A fall costs the run's unopened loot and the time, nothing else: in a dungeon the run is lost, in a land the character wakes at the outpost, in a party a fallen player is a tombstone teammates can break to bring them back.
+- **Medium and Hardcore are parked** (see [decisions.md](../decisions.md), Later). The first design had Medium leave all carried items in the dungeon until the next run of it is won, and Hardcore kill the character, each player on their own mode with bigger rewards (the chest's data still holds their bonuses, [loot-drops.md](loot-drops.md#difficulty)). Whether they are the right answer for the endgame is an open question.
 
 ## Multiplayer
 - **A Kingdom** is a courtyard shared by up to 8 members on the game's server, with one shared Bank. Each account keeps its own characters and Armory.
@@ -54,6 +54,6 @@ One dungeon and its land played once cover that dungeon's five levels ([experien
 | No interaction button; the world reacts to movement and attacks | A is **Interact** (2026-11-03): stops, levers, waypoints, chests |
 | No items on the floor in a mission | Potions and gold coins drop (2026-10-25); gear is still paid only on leaving |
 | A chest per player at the dungeon's end, broken to say "I'm out" | An exit gate, and a loot summary in the courtyard (2026-11-01) |
-| Three difficulty modes | Only Easy |
+| Three difficulty modes | One difficulty; Medium and Hardcore parked (2026-11-13) |
 | Each player keeps their own castle | Members share a Kingdom's courtyard |
 | Local co-op of 2 to 4 | Not built; co-op is online |
