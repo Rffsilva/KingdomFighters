@@ -13,6 +13,11 @@ const PICK_BITS := 2
 const AUTO_BITS := 4
 ## One more after them: the Quartermaster's restock (Open World), a press like the buttons.
 const RESTOCK_BIT := DIR_BITS + 9 + PICK_BITS + AUTO_BITS
+## Two more after the restock: a Battles leader's order for their lane (SimInput.order, 0 to 3), a press like the
+## buttons. A packed input without these bits (an older game) reads as no order.
+const ORDER_SHIFT := RESTOCK_BIT + 1
+const ORDER_BITS := 2
+const ORDER_MASK := ((1 << ORDER_BITS) - 1) << ORDER_SHIFT
 ## Bit of defense_held: the only button a prediction keeps.
 const HELD_BIT := DIR_BITS + 4
 
@@ -28,6 +33,7 @@ static func pack(input: SimInput) -> int:
 	v |= (input.auto_flags & AutoFlags.ALL) << (DIR_BITS + BUTTONS.size() + PICK_BITS)
 	if input.restock:
 		v |= 1 << RESTOCK_BIT
+	v |= clampi(input.order, 0, (1 << ORDER_BITS) - 1) << ORDER_SHIFT
 	return v
 
 
@@ -39,6 +45,7 @@ static func unpack(v: int) -> SimInput:
 	input.pick = (v >> (DIR_BITS + BUTTONS.size())) & 3
 	input.auto_flags = (v >> (DIR_BITS + BUTTONS.size() + PICK_BITS)) & AutoFlags.ALL
 	input.restock = (v >> RESTOCK_BIT) & 1 == 1
+	input.order = (v >> ORDER_SHIFT) & ((1 << ORDER_BITS) - 1)
 	return input
 
 
