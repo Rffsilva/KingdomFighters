@@ -17,6 +17,8 @@ const GHOST_GAP := 26.0
 const GHOST_HEIGHT := 90.0
 const MOON_RADIUS := 46.0
 const CHEVRONS := 3
+## How far the swept arrow trail of the back-hop reaches away from the prey.
+const LEAP_SWEEP := 170.0
 
 
 func after_ticks() -> int:
@@ -38,11 +40,14 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	if kind(run) == &"leap":
 		var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
 		var from := to_screen(run.origin)
-		cloud(from - Vector2(0, 14.0), from, 46.0, Color(style().bone, 1.0), 0.6 * al * fade, int(run.seed), 5)
+		cloud(from - Vector2(0, 18.0), from, 62.0, Color(style().bone, 1.0), 0.85 * al * fade, int(run.seed), 6)
+		var tip := from - d * LEAP_SWEEP * ease_out(minf(u * 2.0, 1.0))
+		bold_trail(from - Vector2(0, 40.0) + (tip - from), d, LEAP_SWEEP * 1.1, 38.0, colors, 0.85 * al * fade)
+		arrow(tip - Vector2(0, 40.0), -d, 90.0, colors, al * fade, 7.0, 40.0)
 		for n in CHEVRONS:
 			var at := from - d * (30.0 + 36.0 * n) * ease_out(minf(u * 2.0, 1.0))
 			var side := d.orthogonal() * 22.0
-			floor_crack(PackedVector2Array([at + side - d * 8.0, at, at - side - d * 8.0]), 8.0, 3.0, Color(colors[1], 1.0), al * fade * (1.0 - 0.2 * n), 0.8)
+			floor_crack(PackedVector2Array([at + side - d * 8.0, at, at - side - d * 8.0]), 11.0, 3.0, Color(colors[1], 1.0), al * fade * (1.0 - 0.2 * n), 0.8)
 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
