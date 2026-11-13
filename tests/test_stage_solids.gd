@@ -20,6 +20,7 @@ func _init() -> void:
 	_faces()
 	_thick()
 	_turned()
+	_lathe()
 	_draws()
 	if _failures.is_empty():
 		print("test_stage_solids: all checks passed")
@@ -173,6 +174,32 @@ func _turned() -> void:
 	_check(absf(facing_cam[1].x - facing_cam[0].x) > absf(facing_side[1].x - facing_side[0].x),
 		"a wall facing the camera spans more of the screen than one facing sideways")
 	_check(is_equal_approx(facing_cam[2].y, 160.0), "a turned plane stands on its foot, up is up")
+
+
+func _lathe() -> void:
+	# A lathe (body of revolution): rings bottom to top, the wall in tone bands (lit left of shaded right), seams only
+	# where asked, a silhouette that follows the profile (a waist stays narrower than the lip).
+	var col := Color("c0a060")
+	var prof := [Vector2(30, 0), Vector2(20, 20), Vector2(18, 40), Vector2(10, 55)]
+	var s := StageSolids.lathe_faces(Vector2(100, 200), prof, col, 1.0, Vector2.ZERO, 0.0, 0.8, true, true, [1])
+	_check(s.faces.size() >= 8, "a lathe's wall is cut into tone bands")
+	_check(s.seams.size() == 2, "a lathe has the seam asked for and its lip rim")
+	var lum := {}
+	for f in s.faces:
+		if (f[0] as PackedVector2Array).size() >= 3:
+			var c := _centroid(f[0])
+			lum[c.x] = f[1].get_luminance()
+	var keys := lum.keys()
+	keys.sort()
+	_check(lum[keys[1]] > lum[keys[keys.size() - 2]], "a lathe's left is lighter than its right")
+	var sil: PackedVector2Array = s.outlines[0]
+	var waist := 0.0
+	for p in sil:
+		if absf(p.y - 180.0) < 1.0:
+			waist = maxf(waist, absf(p.x - 100.0))
+	_check(waist > 0.0 and waist < 30.0, "the silhouette follows the profile")
+	var tipped := StageSolids.lathe_faces(Vector2(100, 200), prof, col, 1.0, Vector2(0.2, 0.0), 0.0)
+	_check(_centroid(tipped.outlines[0]).x > _centroid(s.outlines[0]).x, "a leaning lathe leans")
 
 
 func _draws() -> void:

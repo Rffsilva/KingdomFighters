@@ -129,6 +129,39 @@ const DROP_OUTER_SHARE := 0.5
 const DEPTH_SCALE_MAX := 0.12
 const DEPTH_DIM_MAX := 0.12
 const DEPTH_SPAN := 240.0
+## A lathe (a body of revolution: a bell, a vase, a bulb): the polygon sides of each ring, the tone bands across the
+## wall (edges from -1 left to 1 right: lit, base, shaded), the glint strip and its alpha, the seam lines' alpha, the
+## lip's thickness (px) and how dark the mouth under it is (toward ink), the cap's lit share.
+const LATHE_SIDES := 16
+const LATHE_BAND_EDGES := [-1.05, -0.45, 0.15, 0.86, 1.05]
+## How far the lit band moves toward bone, the shaded band toward ink and the bounce band (the shaded edge's
+## light from the floor) back toward the base: stronger than a flat solid's, a wall needs a clear turn of tone.
+const LATHE_LIT_MIX := 0.55
+const LATHE_SHADE_MIX := 0.7
+const LATHE_BOUNCE_MIX := 0.5
+const LATHE_GLINT_FROM := -0.8
+const LATHE_GLINT_TO := -0.62
+const LATHE_GLINT_ALPHA := 0.5
+const LATHE_SEAM_ALPHA := 0.5
+const LATHE_LIP_THICK := 8.0
+const LATHE_MOUTH_DARK := 0.92
+const LATHE_CAP_LIT := 0.5
+const LATHE_OPEN_MIN := 0.06
+## A tilted loop (a ring round a sphere, a halo): the far half's width and dimness against the near half's.
+const LOOP_FAR_WIDTH := 0.55
+const LOOP_FAR_DIM := 0.55
+const LOOP_SIDES := 40
+## A floor wave (a low raised ripple): the trailing shaded band's width (share) and offset, the crest's width (share),
+## the far half's width and dimness, the near half's width.
+const WAVE_TRAIL_WIDTH := 1.5
+const WAVE_TRAIL_AT := 1.1
+const WAVE_CREST_WIDTH := 0.38
+const WAVE_FAR_WIDTH := 0.55
+const WAVE_FAR_DIM := 0.55
+const WAVE_NEAR_WIDTH := 1.25
+## The trailing band's alpha, and how far the outer riser sits below the body (share of the height).
+const WAVE_TRAIL_ALPHA := 0.6
+const WAVE_RISER := 0.6
 
 var v: ArenaView
 
@@ -612,6 +645,156 @@ func inked_thick(pts: PackedVector2Array, fill: Color, width := 3.0) -> void:
 	var depth := clampf(maxf(hi.x - lo.x, hi.y - lo.y) * THICK_DEPTH_SHARE, THICK_DEPTH_MIN, THICK_DEPTH_MAX)
 	thick(pts, side_vec(depth), fill, 1.0, width)
 
+
+
+# --- Bodies of revolution, tilted loops and raised waves (the bell and black hole demos, 2026-11-13) ---
+
+## Lathe (STANDING or AIR): a body of revolution round a vertical axis standing on `foot`. `profile` lists (radius,
+## height) rings from the bottom (the lip) to the top (the crown), px. Each ring is an ellipse (the camera sees the
+## top of things), the wall between two rings is the hull of both ellipses cut into tone bands (lit left, base,
+## shaded right, a glint strip), seams show on the front arc of every ring, the top ring is a lit cap, and the
+## bottom ring's front arc is a bright rim over a dark mouth. `lean` leans the axis (x: px sideways per px of
+## height, y: px toward the camera per px of height); `open` adds to the rings' flattening (a bell whose mouth tips
+## toward the camera has a positive one: more of its mouth shows). `seam_rings` lists the ring indices that get a seam
+## line on their front arc (none by default). Draw rings from bottom to top.
+static func lathe_faces(foot: Vector2, profile: Array, base: Color, al: float, lean := Vector2.ZERO,
+		open := 0.0, squash := ArenaView.Y_SCALE, mouth := true, cap := true, seam_rings := []) -> Dictionary:
+	var col := _a(base, al)
+	var dark := col.lerp(_st().ink, LATHE_SHADE_MIX)
+	var tones := [col.lerp(_st().bone, LATHE_LIT_MIX), col, dark, dark.lerp(col, LATHE_BOUNCE_MIX)]
+	var ry_k := clampf(squash + open, LATHE_OPEN_MIN, 1.0)
+	var centers := []
+	var ells := []
+	for p in profile:
+		var c := foot + Vector2(lean.x * p.y, -p.y + lean.y * p.y)
+		centers.append(c)
+		ells.append(_ell(c, p.x, p.x * ry_k, LATHE_SIDES))
+	var faces := []
+	var seams := []
+	var all := PackedVector2Array()
+	if mouth and profile.size() > 0:
+		var m := _ell(centers[0] + Vector2(0, LATHE_LIP_THICK), profile[0].x, profile[0].x * ry_k, LATHE_SIDES)
+		faces.append([m, Color(_st().ink.lerp(col, 1.0 - LATHE_MOUTH_DARK), col.a)])
+		all.append_array(m)
+	for i in profile.size() - 1:
+		var seg := _hull(ells[i] + ells[i + 1])
+		var cx: float = (centers[i].x + centers[i + 1].x) * 0.5
+		var rx := maxf(profile[i].x, profile[i + 1].x)
+		var y0: float = minf(centers[i].y, centers[i + 1].y) - rx
+		var y1: float = maxf(centers[i].y, centers[i + 1].y) + rx
+		for b in 4:
+			var rect := Rect2(cx + rx * LATHE_BAND_EDGES[b], y0, rx * (LATHE_BAND_EDGES[b + 1] - LATHE_BAND_EDGES[b]), y1 - y0)
+			var box := PackedVector2Array([rect.position, rect.position + Vector2(rect.size.x, 0), rect.end,
+				rect.position + Vector2(0, rect.size.y)])
+			for part in Geometry2D.intersect_polygons(seg, box):
+				if part.size() >= 3:
+					faces.append([part, tones[b]])
+		var g := Rect2(cx + rx * LATHE_GLINT_FROM, y0, rx * (LATHE_GLINT_TO - LATHE_GLINT_FROM), y1 - y0)
+		var gbox := PackedVector2Array([g.position, g.position + Vector2(g.size.x, 0), g.end, g.position + Vector2(0, g.size.y)])
+		for part in Geometry2D.intersect_polygons(seg, gbox):
+			if part.size() >= 3:
+				faces.append([part, _a(_st().bone, LATHE_GLINT_ALPHA * col.a)])
+		all.append_array(seg)
+		if i in seam_rings:
+			seams.append([_ell_arc(centers[i], profile[i].x, profile[i].x * ry_k, 0.0, PI, 8),
+				Color(_st().ink, LATHE_SEAM_ALPHA * col.a)])
+	if cap and profile.size() > 1:
+		var top: int = profile.size() - 1
+		faces.append([ells[top], col.lerp(lit_tone(col), LATHE_CAP_LIT)])
+	if mouth and profile.size() > 0:
+		seams.append([_ell_arc(centers[0], profile[0].x, profile[0].x * ry_k, 0.0, PI, 10), lit_tone(lit_tone(col))])
+	# The silhouette follows the profile (a hull would bridge a bell's waist): front arc of the lip (with the mouth's
+	# thickness), the left edge up, the far arc of the top, the right edge down.
+	var sil := PackedVector2Array()
+	if profile.size() > 0:
+		sil.append_array(_ell_arc(centers[0] + Vector2(0, LATHE_LIP_THICK if mouth else 0.0), profile[0].x,
+			profile[0].x * ry_k, 0.0, PI, 10))
+		for i in profile.size():
+			sil.append(centers[i] + Vector2(-profile[i].x, 0))
+		var tp: int = profile.size() - 1
+		sil.append_array(_ell_arc(centers[tp], profile[tp].x, profile[tp].x * ry_k, PI, TAU, 8))
+		for i in range(profile.size() - 1, -1, -1):
+			sil.append(centers[i] + Vector2(profile[i].x, 0))
+	var s := _solid(faces, [sil])
+	s["seams"] = seams
+	return s
+
+
+func solid_lathe(foot: Vector2, profile: Array, base: Color, al := 1.0, lean := Vector2.ZERO, open := 0.0,
+		mouth := true, cap := true, seam_rings := []) -> void:
+	if profile.size() < 2 or base.a * al <= 0.01:
+		return
+	var s := lathe_faces(foot, profile, base, al, lean, open, ArenaView.Y_SCALE, mouth, cap, seam_rings)
+	_paint(s, base.a * al)
+	for i in s.seams.size():
+		var sm: Array = s.seams[i]
+		v.draw_polyline(sm[0], sm[1], 2.0 if i < s.seams.size() - 1 or not mouth else 3.0)
+
+
+## Loop (AIR or FLOOR): a ring that is a tilted ellipse (`rx` wide, `ry` tall, turned `rot` radians) round `c`, like a
+## planet's ring: the half behind `c` (higher on the screen) thin and dim, the half in front thick and bright with a lit
+## edge. `part` is RING_PART_BOTH, _FAR (draw it behind a body) or _NEAR (over it).
+func solid_loop(c: Vector2, rx: float, ry: float, rot: float, width: float, base: Color, al := 1.0,
+		part := RING_PART_BOTH) -> void:
+	if rx < 1.0 or base.a * al <= 0.01:
+		return
+	var col := _a(base, al)
+	var runs := [[], []]
+	var cur := -1
+	var last := Vector2.ZERO
+	for k in LOOP_SIDES + 1:
+		var t := TAU * k / LOOP_SIDES
+		var p := c + Vector2(cos(t) * rx, sin(t) * ry).rotated(rot)
+		var mid := 1 if (Vector2(cos(t + 0.5 * TAU / LOOP_SIDES) * rx, sin(t + 0.5 * TAU / LOOP_SIDES) * ry).rotated(rot)).y >= 0.0 else 0
+		if k > 0:
+			var seg: Array = runs[mid]
+			if cur != mid or seg.is_empty():
+				seg.append(PackedVector2Array([last]))
+			(seg[seg.size() - 1] as PackedVector2Array).append(p)
+			cur = mid
+		last = p
+	for pl in runs[0]:
+		if part != RING_PART_NEAR and pl.size() > 1:
+			v.draw_polyline(pl, Color(_st().ink, 0.5 * col.a), width * LOOP_FAR_WIDTH + RING_INK_EXTRA)
+			v.draw_polyline(pl, _a(shade_tone(col), LOOP_FAR_DIM), width * LOOP_FAR_WIDTH)
+	for pl in runs[1]:
+		if part != RING_PART_FAR and pl.size() > 1:
+			v.draw_polyline(pl, Color(_st().ink, 0.75 * col.a), width + RING_INK_EXTRA)
+			v.draw_polyline(pl, col, width)
+			v.draw_polyline(pl, _a(lit_tone(col), 0.8), maxf(1.0, width * RING_LIT_WIDTH))
+
+
+## Wave (FLOOR): a low raised ripple travelling out, a ring on the floor at radius `r`, `width` px of band and `height`
+## px tall: a shaded trailing band on its inner side, the body lifted by the height, a bright lit crest line on top and
+## an ink edge; the near half is thick and bright, the far half thin and dim. `part` splits it round a body.
+func floor_wave(c: Vector2, r: float, width: float, height: float, base: Color, al := 1.0,
+		part := RING_PART_BOTH) -> void:
+	if r < 2.0 or base.a * al <= 0.01:
+		return
+	var col := _a(base, al)
+	var n := int(clampf(r * RING_SIDES_PER_PX, 8.0, 28.0))
+	var k := ArenaView.Y_SCALE
+	var lift := Vector2(0, height)
+	for half in 2:
+		var near := half == 1
+		if (near and part == RING_PART_FAR) or (not near and part == RING_PART_NEAR):
+			continue
+		var from := 0.0 if near else PI
+		var to := PI if near else TAU
+		var w := width * (WAVE_NEAR_WIDTH if near else WAVE_FAR_WIDTH)
+		var dim := 1.0 if near else WAVE_FAR_DIM
+		var rt := maxf(r - width * WAVE_TRAIL_AT, 1.0)
+		var trail := _ell_arc(c, rt, rt * k, from, to, n)
+		v.draw_polyline(trail, _a(shade_tone(shade_tone(col)), WAVE_TRAIL_ALPHA * dim), w * WAVE_TRAIL_WIDTH)
+		var body := _ell_arc(c - lift * 0.5, r, r * k, from, to, n)
+		if near:
+			# The outer face of the swell, turned to the camera, in shade.
+			v.draw_polyline(_ell_arc(c + lift * WAVE_RISER, r + width * 0.15, (r + width * 0.15) * k, from, to, n),
+				_a(shade_tone(shade_tone(col)), dim), w * 0.7)
+		v.draw_polyline(body, Color(_st().ink, 0.7 * col.a * dim), w + RING_INK_EXTRA)
+		v.draw_polyline(body, _a(col, dim), w)
+		var crest := _ell_arc(c - lift, r + width * 0.1, (r + width * 0.1) * k, from, to, n)
+		v.draw_polyline(crest, _a(lit_tone(lit_tone(col)), dim), maxf(1.0, w * WAVE_CREST_WIDTH))
 
 # --- Shadows ---
 
