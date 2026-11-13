@@ -38,6 +38,8 @@ var game: BattleGame
 var session: PartySession
 ## What the Online courtyard is rebuilt from when the siege is left: {code, account, kingdom, slot}.
 var resume := {}
+## The siege marched from the throne room's map table: leaving it brings the player back there.
+var from_throne := false
 ## The ids of the players who have left the siege.
 var left: Array[int] = []
 ## The Kingdom's settling was sent (by this game), once.

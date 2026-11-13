@@ -12,8 +12,14 @@ Ricardo, 2026-11-13: "a flat map of the realm where you can attack or takeover t
 - **The money rule** (`tools/realm_sim.gd`): a plain territory earns 600 gold a day against 300 to 800 lost in an average won siege.
 - Teaching: Glossary part "The realm", tip `map_table`, the tour's throne room card. Sounds are existing ones (`gold_pickup`, the siege's), because the bank is at its cap.
 
+## Friends in an attack (built 2026-11-13, numbers Proposed)
+In an Online Kingdom, Attack on the map card marches the members standing round the throne room's map table together, up to three, into one rollback attack siege ([battles.md](battles.md), Attack sieges). The table's yard is the station grown by `ThroneRoomLayout.map_party_reach` (`map_yard()`), the same rule as the Marshal's yard, and only members whose place is the throne room count. Alone at the table is a party of one, through the same road.
+- **Wire**: the siege request `S|103|0|threat|0|0` gains a seventh field, the territory (`WorldLink.request_attack`); older hosts read no territory and a request without one stays the Marshal's, which the hall refuses. The G start is unchanged (its kit carries `mode: "attack"` and `defender`, the monster level is the land's threat).
+- **Server**: `WorldLink` refuses off the table, in the courtyard, during another siege, or when `ServerState.attack_kit` says why (`can_attack`: own, attacking, not_adjacent, limit); only then it begins the Kingdom's attack and builds the kit (the castle's plus the territory's `defender` from `RealmConfig`). `SiegeKeeper` settles once through `ServerState.settle_attack`, the realm's rule (the land, the dead leave the army, spoils; a win sooner than `min_real_seconds` counts as lost), and pays each player their own XP and chest. An attack everyone leaves without a word ends as lost. The solo ops `realm_attack` and `realm_settle_attack` are unchanged.
+- **Client**: the throne room (Online) gives the map `party_start`; the party's players go to the battle scene and come back to the throne room with the room's link (`OnlineSiege.from_throne`), whose map asks the server afresh. On the device the solo road is as before.
+- Tests: `test_realm_party_server`, `test_realm_party`.
+
 ## Not built
-- **Friends in an attack**: the attack is played by the member who starts it. The sim and the netcode carry attacks for a party (`BattleGame`, `OnlineSiege`), the start from the throne room is not wired.
 - **Step 2**: upgrading and safeguarding (Yield, Fort, Garrison), governors, the Hold meter and attrition from the races striking back, announced attacks, kinds paying goods and Renown.
 - **Step 3**: Kingdom against Kingdom on a global realm, capital bonuses, tribute, a season board.
 - The map's own sounds; a painted look for the map beyond the flat first pass.

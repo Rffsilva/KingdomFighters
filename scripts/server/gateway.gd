@@ -97,6 +97,8 @@ var arena_yard := Rect2i()
 var world_yard := Rect2i()
 ## The Marshal's staging area in pixels: where a party stands to ride out to a siege together.
 var siege_yard := Rect2i()
+## The throne room's map table in pixels (the hall's ground): where a party stands to march on a territory together.
+var map_yard := Rect2i()
 
 ## Client id -> the room it is in, or null before its first message.
 var _clients := {}
@@ -315,6 +317,7 @@ func _open_room(code := "") -> Room:
 	room.link.arena_yard = arena_yard
 	room.link.world_yard = world_yard
 	room.link.siege_yard = siege_yard
+	room.link.map_yard = map_yard
 	room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
 	if state and room.kingdom:
 		room.courtyard.vault_sheet = func(id: int) -> CharacterSheet: return _vault_character(room, id)
@@ -329,6 +332,7 @@ func _open_room(code := "") -> Room:
 		room.link.server_asked.connect(func(id: int, text: String): _room_asked(room, id, text))
 		if state:
 			room.link.siege_kit = func(_requester: int, threat: int) -> Dictionary: return state.siege_kit(room.code, threat)
+			room.link.attack_kit = func(_requester: int, territory: int) -> Dictionary: return state.attack_kit(room.code, territory)
 		room.link.descent_started.connect(func(setup: Dictionary, ids: Array): _room_descent(room, setup, ids))
 		room.link.descent_relayed.connect(func(from: int, packet: String): _room_relayed(room, from, packet))
 		room.link.descent_left.connect(func(id: int, last: int): _room_left(room, id, last))
