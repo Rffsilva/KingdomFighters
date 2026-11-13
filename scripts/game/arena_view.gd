@@ -4426,6 +4426,28 @@ func _draw_ground_projectile(shape: StringName, ground: Vector2, along: Vector2,
 			_draw_rune(ground, r * 1.3, colors, 1.0, age * 3)
 
 
+## The crack's dark wedge along `mid` as triangles (3 points each, flat): a strip of two
+## triangles per segment, never one polygon, so a sharp kink or a repeated point can't make
+## it cross itself ("Invalid polygon data, triangulation failed", 2026-11-13); a degenerate
+## triangle (no area) is left out. `tests/test_floor_crack.gd` checks it over many seeds.
+func _crack_wedge(mid: PackedVector2Array, widths: PackedFloat32Array, seed: int) -> PackedVector2Array:
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for n in mid.size():
+		var dir := (mid[mini(n + 1, mid.size() - 1)] - mid[maxi(n - 1, 0)]).normalized()
+		var w := widths[n] * (0.7 + 0.6 * _hash(seed + n, 63))
+		var off := Vector2(-dir.y, dir.x * Y_SCALE) * w
+		left.append(mid[n] + off)
+		right.append(mid[n] - off)
+	var tris := PackedVector2Array()
+	for n in mid.size() - 1:
+		for tri in [[left[n], left[n + 1], right[n + 1]], [left[n], right[n + 1], right[n]]]:
+			var area: float = (tri[1] - tri[0]).cross(tri[2] - tri[0])
+			if absf(area) > 0.01:
+				tris.append_array(PackedVector2Array(tri))
+	return tris
+
+
 ## A crack in the floor along `mid` (screen points), `widths` its half width at
 ## each point: a jagged dark wedge, a pale broken lip on its far side, a thin line
 ## of the element's color in its depth and short side cracks off every few
@@ -4435,17 +4457,14 @@ func _draw_floor_crack(mid: PackedVector2Array, widths: PackedFloat32Array, seed
 		alpha: float) -> void:
 	if mid.size() < 2 or alpha <= 0.01:
 		return
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
+	var wedge := _crack_wedge(mid, widths, seed)
+	for t in range(0, wedge.size(), 3):
+		draw_colored_polygon(PackedVector2Array([wedge[t], wedge[t + 1], wedge[t + 2]]), Color(STYLE.ink, 0.9 * alpha))
+	var lip := PackedVector2Array()
 	for n in mid.size():
 		var dir := (mid[mini(n + 1, mid.size() - 1)] - mid[maxi(n - 1, 0)]).normalized()
 		var w := widths[n] * (0.7 + 0.6 * _hash(seed + n, 63))
-		var off := Vector2(-dir.y, dir.x * Y_SCALE) * w
-		left.append(mid[n] + off)
-		right.append(mid[n] - off)
-	var lip := left.duplicate()
-	right.reverse()
-	draw_colored_polygon(left + right, Color(STYLE.ink, 0.9 * alpha))
+		lip.append(mid[n] + Vector2(-dir.y, dir.x * Y_SCALE) * w)
 	for n in lip.size():
 		lip[n] -= Vector2(0, 1.5)
 	draw_polyline(lip, Color(STYLE.stone_light, 0.45 * alpha), 1.5)
