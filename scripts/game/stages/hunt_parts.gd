@@ -509,6 +509,50 @@ func silhouette(feet: Vector2, h: float, fill: Color, rim: Color, lean := 0.0) -
 	v.draw_line(top + Vector2(-h * 0.06, h * 0.03), top + Vector2(h * 0.06, h * 0.03), rim, maxf(2.0, h * 0.05))
 
 
+## A fighter-shaped afterimage standing at `feet`, `h` tall: two legs, a torso with shoulders, an arm out toward `lean`
+## (-1..1, the way it runs), a round head, a lit rim down the lit side and a cast shadow. `fill` is its body tone
+## (fading with its alpha), `rim` the glow; `stride` (-1..1) opens the legs.
+const FIG_SHOULDER := 0.21
+const FIG_WAIST := 0.11
+const FIG_HIP_AT := 0.5
+const FIG_SHOULDER_AT := 0.76
+const FIG_HEAD_R := 0.12
+const FIG_HEAD_AT := 0.87
+const FIG_GLOW := 0.045
+func figure(feet: Vector2, h: float, fill: Color, rim: Color, lean := 0.0, stride := 0.0) -> void:
+	if fill.a <= 0.01:
+		return
+	cast(feet, h * 0.2, h, fill.a)
+	var lx := lean * h * 0.22
+	var at := func(x: float, y: float) -> Vector2:
+		return feet + Vector2(x * h + lx * y, -y * h)
+	var glow := Color(rim, rim.a * 0.45)
+	var legs := []
+	for sg in [-1.0, 1.0]:
+		var foot_x: float = float(sg) * (0.09 + 0.09 * stride * float(sg))
+		legs.append(PackedVector2Array([at.call(float(sg) * 0.0, FIG_HIP_AT), at.call(float(sg) * 0.13, FIG_HIP_AT), at.call(foot_x + 0.06, 0.0),
+			at.call(foot_x - 0.06, 0.0)]))
+	var torso := PackedVector2Array([at.call(-FIG_SHOULDER, FIG_SHOULDER_AT), at.call(-FIG_SHOULDER * 0.7, FIG_SHOULDER_AT + 0.05),
+		at.call(FIG_SHOULDER * 0.7, FIG_SHOULDER_AT + 0.05), at.call(FIG_SHOULDER, FIG_SHOULDER_AT), at.call(FIG_WAIST, FIG_HIP_AT - 0.02),
+		at.call(-FIG_WAIST, FIG_HIP_AT - 0.02)])
+	var arm := PackedVector2Array([at.call(FIG_SHOULDER, FIG_SHOULDER_AT), at.call(FIG_SHOULDER + 0.24, FIG_SHOULDER_AT - 0.08 + 0.1 * lean),
+		at.call(FIG_SHOULDER + 0.22, FIG_SHOULDER_AT - 0.17), at.call(FIG_SHOULDER - 0.03, FIG_SHOULDER_AT - 0.17)])
+	# A glow halo round the whole figure (the same shapes, fatter, in the rim colour), then the dark body.
+	for shape in [legs[0], legs[1], torso, arm]:
+		v.draw_polyline(shape + PackedVector2Array([shape[0]]), glow, h * FIG_GLOW * 2.0)
+	var hc: Vector2 = at.call(0.0, FIG_HEAD_AT)
+	solid_ball(hc, h * (FIG_HEAD_R + FIG_GLOW), glow, 1.0, false)
+	var body := fill
+	inked(legs[0], shade_tone(body), 2.0)
+	inked(legs[1], shade_tone(body), 2.0)
+	inked(arm, shade_tone(body), 2.0)
+	inked(torso, body, 2.5)
+	solid_ball(hc, h * FIG_HEAD_R, body)
+	v.draw_line(at.call(-FIG_SHOULDER, FIG_SHOULDER_AT), at.call(-FIG_WAIST, FIG_HIP_AT - 0.02), Color(rim, rim.a), maxf(2.5, h * 0.035))
+	v.draw_line(at.call(-FIG_SHOULDER, FIG_SHOULDER_AT), at.call(-FIG_SHOULDER * 0.7, FIG_SHOULDER_AT + 0.05), Color(rim, rim.a), maxf(2.5, h * 0.035))
+	v.draw_line(hc + Vector2(-h * FIG_HEAD_R * 0.95, h * 0.01), hc + Vector2(-h * FIG_HEAD_R * 0.55, -h * FIG_HEAD_R * 0.85), Color(rim, rim.a), maxf(2.5, h * 0.035))
+
+
 ## A six-armed snowflake of radius r lying on the floor (`squash`), each arm a raised crystal rod with two pairs of
 ## barbs and a shaded underside.
 func snowflake(c: Vector2, r: float, turn: float, colors: Array, al: float, squash := 1.0, width := 4.0) -> void:
