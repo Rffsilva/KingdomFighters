@@ -12,7 +12,7 @@ const AFTER_TICKS := 130
 ## The rock: its radius, its tail, how high it starts and how far back along the slant, ticks it falls.
 const ROCK := 44.0
 const TAIL := 240.0
-const FALL_HEIGHT := 250.0
+const FALL_HEIGHT := 200.0
 const FALL_BACK := 55.0
 const FALL_TICKS := 16
 ## Grand: the rock and crater times the plain one, the chunks after it, the sky crack's width.
@@ -118,10 +118,29 @@ func draw_air(run: Dictionary, al: float) -> void:
 
 ## A falling rock: a tapered burning tail behind, an inked faceted stone with a molten crack.
 func _rock(head: Vector2, along: Vector2, r: float, tail: float, colors: Array, al: float, seed: int) -> void:
-	# The burning tail: embers trailing the stone, smaller and paler the further back.
-	for k in range(TAIL_EMBERS, 0, -1):
-		var u := float(k) / TAIL_EMBERS
-		solid_ball(head - along * tail * u, r * (1.0 - 0.7 * u), Color(colors[0], 1.0).lerp(colors[1], 1.0 - u), al * (1.0 - 0.6 * u), false)
+	# The burning tail: three nested flame cones tapering back from the stone, jagged edges, then a few embers.
+	var side0 := along.orthogonal()
+	for layer in 3:
+		var k := 1.0 - 0.3 * layer
+		var col := Color(colors[0], 1.0).lerp(colors[1], 0.35 * layer).lerp(style().bone, 0.15 * layer)
+		var pts := PackedVector2Array([head + side0 * r * k])
+		for q in range(1, TAIL_EMBERS):
+			var u := float(q) / TAIL_EMBERS
+			var wob := (noise(seed + layer, q + tick() / 3) - 0.5) * r * 0.5
+			pts.append(head - along * tail * u * k + side0 * (r * k * (1.0 - u) + wob))
+		pts.append(head - along * tail * k)
+		for q in range(TAIL_EMBERS - 1, 0, -1):
+			var u := float(q) / TAIL_EMBERS
+			var wob := (noise(seed + layer + 5, q + tick() / 3) - 0.5) * r * 0.5
+			pts.append(head - along * tail * u * k - side0 * (r * k * (1.0 - u) + wob))
+		pts.append(head - side0 * r * k)
+		if layer == 0:
+			inked(pts, Color(col, 0.92 * al), 3.0)
+		else:
+			v.draw_colored_polygon(pts, Color(col, 0.95 * al))
+	for q in 4:
+		var u := 0.2 + 0.2 * q
+		solid_ball(head - along * tail * u + side0 * (noise(seed + q, 7) - 0.5) * r * 1.6, r * 0.14, Color(colors[1], 1.0), al, false)
 	solid_rock(head, r, seed + 1, style().stone_light.lerp(colors[0], 0.25), al)
 	var side := along.orthogonal()
 	v.draw_line(head - side * r * 0.4, head + along * r * 0.3, Color(colors[1], al), 3.0)
