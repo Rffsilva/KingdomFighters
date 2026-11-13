@@ -187,6 +187,11 @@ func slab(c: Vector2, size: float, ang: float, lift: float, al: float, tint: Col
 	inked(top, Color(st.stone_light.lerp(tint, ROCK_TINT * 0.6), al), INK_FINE)
 
 
+## How much a crack's body is lightened toward bone so it reads on dark stone, and how much wider it draws.
+const CRACK_LIGHTEN := 0.4
+const CRACK_WIDEN := 1.25
+
+
 ## A jagged crack across the floor from `feet` + `from_flat` along `dir_flat` (flat floor px), glowing
 ## inside in the run's colours; `branch` adds a fork. Grows with `u` (0 to 1).
 func crack(feet: Vector2, from_flat: Vector2, dir_flat: Vector2, length: float, width: float, colors: Array,
@@ -200,8 +205,9 @@ func crack(feet: Vector2, from_flat: Vector2, dir_flat: Vector2, length: float, 
 		var s := float(k) / steps * u
 		var jig := (noise(seed, k) - 0.5) * length * 0.16 * (0.0 if k == 0 else 1.0)
 		pts.append(ground(feet, from_flat + dir_flat * length * s + side * jig))
-	band_polyline(pts, Color(colors[0], al), width, 5.0, 0.85)
-	v.draw_polyline(pts, Color(colors[1], al), maxf(1.5, width * 0.35))
+	var body: Color = Color(colors[0]).lerp(style().bone, CRACK_LIGHTEN)
+	band_polyline(pts, Color(body, al), width * CRACK_WIDEN, 6.0, 0.9)
+	v.draw_polyline(pts, Color(Color(colors[1]).lerp(style().bone, CRACK_LIGHTEN), al), maxf(2.0, width * 0.45))
 	if branch and u > 0.5:
 		var at := 3 + int(noise(seed, 61) * 2.0)
 		var turn := (0.5 + 0.4 * noise(seed, 63)) * (1.0 if noise(seed, 65) > 0.5 else -1.0)
@@ -533,7 +539,7 @@ func chain_line(a: Vector2, b: Vector2, links: int, colors: Array, al: float) ->
 		v.draw_circle(p, 2.8, Color(style().stone_light.lerp(colors[0], 0.3), al))
 
 ## A Special reads small beside a Super; its pieces are drawn this much larger than the rung's size.
-const SP_BOOST := 1.6
+const SP_BOOST := 2.4
 
 
 ## The size factor of a Special's pieces (the rung's, boosted so the one bold shape reads at fight distance).

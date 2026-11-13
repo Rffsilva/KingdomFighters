@@ -29,7 +29,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var feet := to_screen(run.origin)
 		var d := flat_dir(run)
 		var dist := (Vector2(sh.pos) - feet).length() / maxf(0.3, ArenaView.Y_SCALE)
-		crack(feet, d * 20.0, d, maxf(dist, 20.0), 8.0, run.colors, al, int(run.seed), 1.0, true)
+		crack(feet, d * 20.0, d, maxf(dist, 20.0), 14.0, run.colors, al, int(run.seed), 1.0, true)
 	elif sh.alive:
 		shadow(Vector2(sh.pos), 14.0 * sp_size(run), al)
 

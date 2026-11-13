@@ -32,7 +32,7 @@ func _orbit(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 			&"halberd":
 				blade(p - tang * 20.0, tang, 54.0, 9.0, colors, al)
 			&"cyclone":
-				inked(lune(p, 34.0, tang, 0.18), Color(colors[0], 0.85 * al), 2.5)
+				inked(lune(p, 48.0, tang, 0.18), Color(colors[0], 0.85 * al), 2.5)
 			_:
 				axe(p, tang, 36.0, colors, al)
 		shadow(ground(feet, Vector2.from_angle(ang) * r), 9.0, al * 0.7)

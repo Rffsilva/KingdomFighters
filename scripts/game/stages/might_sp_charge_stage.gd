@@ -13,8 +13,8 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_sp_charge"
 const AFTER_TICKS := 40
 const FURROW := 11.0
-const LEAD := 40.0
-const LEAD_LIFT := 58.0
+const LEAD := 80.0
+const LEAD_LIFT := 84.0
 const EMBLEM := 62.0
 const CHEVRONS := 3
 const CHEVRON_GAP := 14.0

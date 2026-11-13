@@ -23,7 +23,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var r := sp_radius(run)
 	var age := act_age(run)
 	if age < 0:
-		floor_arc(feet, r * (1.0 - 0.5 * startup_share(run)), 0.0, TAU, Color(colors[0], 0.6 * al * startup_share(run)), 2.5)
+		floor_arc(feet, r * (1.0 - 0.5 * startup_share(run)), 0.0, TAU, Color(colors[0], 0.9 * al * startup_share(run)), 4.0)
 		if run.v == &"gut":
 			chevrons(feet, r * (1.0 - 0.4 * startup_share(run)), GUT_CHEVRONS, al * startup_share(run), colors, float(tick()) * 0.05, true, 11.0)
 		return
