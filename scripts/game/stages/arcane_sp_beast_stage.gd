@@ -8,7 +8,7 @@ extends ArcaneStage
 
 const LOOK := &"arcane_sp_beast"
 const AFTER_TICKS := 110
-const EMBLEM := 20.0
+const EMBLEM := 28.0
 const RISE_TICKS := 16
 const LEAP_TICKS := 14
 const AURA_R := 26.0

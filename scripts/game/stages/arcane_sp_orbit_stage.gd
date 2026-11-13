@@ -7,8 +7,10 @@ extends ArcaneStage
 
 const LOOK := &"arcane_sp_orbit"
 const AFTER_TICKS := 340
-const SIZE_DEFAULT := 9.0
-const LIFT_DEFAULT := 30.0
+const SIZE_DEFAULT := 12.0
+const LIFT_DEFAULT := 34.0
+## Variant sizes are written for a small piece; this makes them read at play distance.
+const SIZE_BOOST := 1.4
 const WHEEL_ALPHA := 0.45
 const WHEEL_WIDTH := 2.0
 const SPOKE_ALPHA := 0.3
@@ -47,7 +49,7 @@ func draw_over(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> 
 
 func _orbiters(run: Dictionary, live_p: Array, al: float, back: bool) -> void:
 	var motif := StringName(vk(run, "motif", &"orb"))
-	var size: float = float(vk(run, "size", SIZE_DEFAULT))
+	var size: float = float(vk(run, "size", SIZE_DEFAULT)) * SIZE_BOOST
 	var lift: float = float(vk(run, "lift", LIFT_DEFAULT))
 	var feet := to_screen(run.pos)
 	var t := tick() - int(run.start)

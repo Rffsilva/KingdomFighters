@@ -11,6 +11,8 @@ extends ArcaneStage
 const LOOK := &"arcane_sp_seal"
 const AFTER_TICKS := 260
 const RADIUS_DEFAULT := 60.0
+## A rune zone is drawn at least this wide so it reads beside a fighter.
+const RADIUS_MIN := 48.0
 const OUTLINE_WIDTH := 4.0
 const INNER_SHARE := 0.62
 const GLYPH_SHARE := 0.82
@@ -21,6 +23,7 @@ const CHEVRONS := 8
 const ARMS := 6
 const RULED := 4
 const WARD_TICKS := 26.0
+const FLARE_TICKS := 24.0
 const DRAW_CAP_SP := 90
 
 
@@ -47,6 +50,13 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		if w >= 0.0 and w <= 1.0:
 			_seal(run, to_screen(run.pos), float(run.reach) * (0.5 + 0.5 * ease_out(w)), al * (1.0 - w * w))
 		return
+	if live_p.is_empty() and int(run.hit_tick) >= 0:
+		# The zone was sprung (a rune goes at a touch): the seal flares once on the spot it hit.
+		var h := float(tick() - int(run.hit_tick)) / FLARE_TICKS
+		if h <= 1.0:
+			var rr := maxf(zone_radius(run, RADIUS_DEFAULT), RADIUS_MIN) * float(vk(run, "size", 1.0))
+			_seal(run, to_screen(run.hit_pos), rr * (1.0 + 0.3 * ease_out(h)), al * (1.0 - h * h))
+		return
 	if live_p.is_empty():
 		if ended(run):
 			return
@@ -62,7 +72,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		spot = to_screen(run.pos)
 	elif p.action.projectile != null and p.action.projectile.speed > 0:
 		spot = to_screen(p.pos)
-	radius *= float(vk(run, "size", 1.0))
+	radius = maxf(radius, RADIUS_MIN) * float(vk(run, "size", 1.0))
 	open = ease_out(clampf((float(tick() - int(run.start)) - (run.action as ActionData).startup) / 8.0, 0.0, 1.0))
 	open *= clampf(life_left(p) / FADE_SHARE, 0.0, 1.0)
 	_seal(run, spot, radius * (0.4 + 0.6 * open), al * open)

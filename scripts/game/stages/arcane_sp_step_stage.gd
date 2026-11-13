@@ -9,8 +9,8 @@ extends ArcaneStage
 
 const LOOK := &"arcane_sp_step"
 const AFTER_TICKS := 70
-const DOOR_W := 22.0
-const DOOR_H := 54.0
+const DOOR_W := 30.0
+const DOOR_H := 72.0
 const PIECES_DEFAULT := 7
 const PIECE_SIZE := 8.0
 const POOL_R := 26.0

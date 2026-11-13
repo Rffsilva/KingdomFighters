@@ -9,7 +9,7 @@ extends ArcaneStage
 
 const LOOK := &"arcane_sp_bolt"
 const AFTER_TICKS := 60
-const SIZE_DEFAULT := 11.0
+const SIZE_DEFAULT := 13.0
 const TRAIL_LEN := 46.0
 const TRAIL_WIDTH := 5.0
 const HEAD_LIFT := 0.9
@@ -20,7 +20,7 @@ const PRISM_FAN := 0.2
 const PRISM_BANDS := 3
 const VINE_WAVES := 3
 const VINE_AMP := 9.0
-const HIT_SIZE := 38.0
+const HIT_SIZE := 46.0
 const DRAW_CAP_SP := 60
 
 
