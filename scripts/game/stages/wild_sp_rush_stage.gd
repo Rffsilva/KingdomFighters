@@ -67,7 +67,7 @@ func _trail(run: Dictionary, a: Vector2, b: Vector2, al: float) -> void:
 				var off2 := Vector2(0, (6.0 if k % 2 == 0 else -6.0))
 				v.draw_colored_polygon(ellipse_pts(at + off2, 12.0, 8), Color(colors[0], 0.85 * al))
 				for t in 3:
-					solid_ball(at + off2 + Vector2((t - 1) * 9.0, -10.0 * ArenaView.Y_SCALE), 4.5, colors[0], 0.9 * al, false)
+					v.draw_colored_polygon(ellipse_pts(at + off2 + Vector2((t - 1) * 9.0, -10.0 * ArenaView.Y_SCALE), 4.5, 8), Color(colors[0].lightened(0.1), 0.9 * al))
 			&"ram", &"banner":
 				var r := 12.0 + 12.0 * noise(k, int(run.seed))
 				solid_rock(at + Vector2(0, (noise(k, 4) - 0.5) * 16.0), r * 0.7, k + 3, style().dirt, 0.8 * al)
@@ -89,10 +89,30 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		burst(_kind(run), to_screen(run.hit_pos), tick() - int(run.hit_tick), run.colors, 34.0, al, &"ring")
 
 
+## Modes whose front piece is a creature of the kit: kind, length in fighter heights, how it leaps (arc height px).
+const BEASTS := {&"ram": [&"ram", 1.6, 0.0], &"paws": [&"lion", 1.5, 40.0], &"leap": [&"bear", 1.6, LEAP_ARC]}
+const BEAST_AHEAD := 46.0
+
+
+func _beast(run: Dictionary, feet: Vector2, al: float) -> void:
+	var spec: Array = BEASTS[mode(run)]
+	var a: ActionData = run.action
+	var u := ease_out(startup_share(run)) if int(run.at) < a.startup else 1.0
+	var k := clampf(float(int(run.at) - a.move_start) / maxf(a.move_frames, 1.0), 0.0, 1.0) if int(run.at) >= a.move_start else 0.0
+	var lift: float = float(spec[2]) * sin(PI * k)
+	var dir := screen_dir(int(run.facing))
+	var foot := feet + dir * BEAST_AHEAD - Vector2(0, lift)
+	drop_shadow(feet + dir * BEAST_AHEAD, lift + 10.0, 44.0 * float(spec[1]), al * 0.8)
+	StageCreatures.quadruped(self, foot, side_of(run), float(spec[1]) * u, spec[0], run.colors[0], al * u, tick() * 0.2)
+
+
 func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var dir := screen_dir(int(run.facing))
 	var kind := _kind(run)
 	var started := int(run.at) >= (run.action as ActionData).startup
+	if BEASTS.has(mode(run)) and int(run.ended) < 0:
+		_beast(run, feet, al)
+		return
 	if not started:
 		gather_over(run, feet, kind, al)
 		return
