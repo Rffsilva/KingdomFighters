@@ -174,7 +174,7 @@ func floor_ring(c: Vector2, r: float, color: Color, width: float) -> void:
 ## A crack's width and depth (px) and how much of its colour glows inside the dark.
 const CRACK_WIDTH := 3.0
 const CRACK_DEPTH := 3.0
-const CRACK_GLOW := 0.55
+const CRACK_GLOW := 0.85
 
 ## Jagged cracks running out from `c` on the floor to `r`: `n` of them, seeded.
 func cracks(c: Vector2, r: float, n: int, seed: int, color: Color, al: float, grow := 1.0) -> void:

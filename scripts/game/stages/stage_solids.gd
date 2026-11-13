@@ -101,9 +101,9 @@ const THICK_BIG := 4000.0
 ## gets at most THICK_MAX_QUADS side quads. `inked_thick`: depth as a share of the piece's size, and its bounds.
 const THICK_CONVEX := 0.82
 const THICK_MAX_QUADS := 6
-const THICK_DEPTH_SHARE := 0.1
-const THICK_DEPTH_MIN := 1.5
-const THICK_DEPTH_MAX := 6.0
+const THICK_DEPTH_SHARE := 0.16
+const THICK_DEPTH_MIN := 2.0
+const THICK_DEPTH_MAX := 8.0
 ## A cast shadow: its alpha at the foot (of the style's shadow_alpha), how far it reaches per px of height, the
 ## foot's flattening, its tip's narrowing, how much softer (wider) the outer layer is and how much that grows
 ## with height (per px, capped), the outer layer's share of alpha.

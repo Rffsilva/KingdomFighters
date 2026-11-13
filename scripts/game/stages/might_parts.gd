@@ -181,7 +181,7 @@ const CRACK_LIGHTEN := 0.4
 const CRACK_WIDEN := 1.25
 ## A crack's depth (share of its width) and how much of its colour glows inside the dark.
 const CRACK_DEPTH := 0.8
-const CRACK_GLOW := 0.55
+const CRACK_GLOW := 0.85
 
 
 ## A jagged crack across the floor from `feet` + `from_flat` along `dir_flat` (flat floor px), glowing
