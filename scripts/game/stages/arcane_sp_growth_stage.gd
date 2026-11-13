@@ -11,8 +11,8 @@ const LOOK := &"arcane_sp_growth"
 const AFTER_TICKS := 300
 const RADIUS_DEFAULT := 60.0
 const RISE_TICKS := 8
-const PIECES_DEFAULT := 10
-const SPIKE_SIZE := 9.0
+const PIECES_DEFAULT := 14
+const SPIKE_SIZE := 13.0
 const LINE_PIECES := 9
 const LINE_LEN := 260.0
 const FADE_TICKS := 30
@@ -118,4 +118,4 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var ang := TAU * k / n + t * (0.07 + 0.02 * ring)
 		var rad := r * (0.35 + 0.22 * ring)
 		var at := ground(spot, Vector2.from_angle(ang) * rad) - Vector2(0, 14.0 + 16.0 * ring + 4.0 * sin(t * 0.2 + k))
-		sp_motif(&"leaf", at, 7.0, Vector2.RIGHT, run.colors, a, t, k)
+		sp_motif(&"leaf", at, 11.0, Vector2.RIGHT, run.colors, a, t, k)

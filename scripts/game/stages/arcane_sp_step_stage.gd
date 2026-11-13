@@ -11,13 +11,13 @@ const LOOK := &"arcane_sp_step"
 const AFTER_TICKS := 70
 const DOOR_W := 30.0
 const DOOR_H := 72.0
-const PIECES_DEFAULT := 7
-const PIECE_SIZE := 8.0
-const POOL_R := 26.0
+const PIECES_DEFAULT := 9
+const PIECE_SIZE := 13.0
+const POOL_R := 40.0
 const STREAK_WIDTH := 5.0
 const NOVA_TICKS := 14
 const NOVA_R := 64.0
-const GLYPH_SIZE := 12.0
+const GLYPH_SIZE := 24.0
 const BODY_MIN := 0.2
 const DRAW_CAP_SP := 70
 const DOOR_SQUASH := 2.0
@@ -75,7 +75,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		&"nova":
 			if _landing(run):
 				var u := clampf(float(at_now(run)) / NOVA_TICKS, 0.0, 1.0)
-				floor_wave(to, NOVA_R * (0.3 + 0.7 * ease_out(u)), 8.0, 7.0, Color(run.colors[0], 1.0), fade * (1.0 - 0.5 * u))
+				floor_wave(to, NOVA_R * (0.3 + 0.7 * ease_out(u)), 15.0, 10.0, Color(run.colors[0], 1.0), fade * (1.0 - 0.5 * u))
 				floor_arc(to, NOVA_R * 0.5, 0.0, TAU, Color(run.colors[1], fade * (1.0 - u)), 2.0, 2.0)
 
 

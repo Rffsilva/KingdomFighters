@@ -15,6 +15,13 @@ const CHEVRONS := 10
 const SPIKES := 8
 const PAGES := 7
 const REACH_DEFAULT := 64.0
+const RING_W := 12.0
+const RAY_W := 8.0
+const WAVE_W := 14.0
+const WAVE_H := 9.0
+const ICICLE := 18.0
+const BOOK_SIZE := 32.0
+const PAGE_SIZE := 26.0
 const DRAW_CAP_SP := 70
 
 
@@ -64,29 +71,31 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 func _floor(run: Dictionary, feet: Vector2, u: float, al: float) -> void:
 	var r := _reach(run)
 	var e := ease_out(u)
-	var fade := al * (1.0 - u * u)
+	var fade := al * (1.0 - u * u * u * u)
 	var colors: Array = run.colors
-	solid_ring(feet, r, 5.0, Color(colors[0], 1.0), fade)
+	solid_ring(feet, r, RING_W, Color(colors[0], 1.0), fade)
+	solid_ring(feet, r * 0.82, RING_W * 0.6, Color(colors[1], 1.0), fade * 0.8)
 	match _kind(run):
 		&"nova":
 			for k in RAYS:
 				var d := Vector2.from_angle(TAU * k / RAYS + 0.2)
 				var long := r * (1.0 if k % 2 == 0 else 0.62)
-				band_line(ground(feet, d * r * 0.15 * e), ground(feet, d * long * e), Color(colors[1], fade), 4.0 if k % 2 == 0 else 2.5, 2.0, 0.5)
-			floor_wave(feet, r * 0.6 * e, 8.0, 5.0, Color(colors[1], 1.0), fade)
+				band_line(ground(feet, d * r * 0.15 * e), ground(feet, d * long * e), Color(colors[1], fade), RAY_W if k % 2 == 0 else RAY_W * 0.6, 2.0, 0.5)
+			floor_wave(feet, r * 0.6 * e, WAVE_W, WAVE_H, Color(colors[1], 1.0), fade)
 		&"repulse":
-			floor_wave(feet, r * e * 0.7, 9.0, 6.0, Color(colors[1], 1.0), fade)
+			floor_wave(feet, r * e * 0.7, WAVE_W * 1.6, WAVE_H * 1.4, Color(colors[1], 1.0), fade)
 			for k in count(CHEVRONS):
 				var d2 := Vector2.from_angle(TAU * k / CHEVRONS)
 				var rr := r * (0.3 + 0.6 * e)
 				var tip := ground(feet, d2 * (rr + 10.0))
-				band_line(ground(feet, d2.rotated(0.14) * rr), tip, Color(colors[1], fade), 3.0, 2.0, 0.5)
-				band_line(ground(feet, d2.rotated(-0.14) * rr), tip, Color(colors[1], fade), 3.0, 2.0, 0.5)
+				band_line(ground(feet, d2.rotated(0.14) * rr), tip, Color(colors[1], fade), RAY_W, 2.0, 0.5)
+				band_line(ground(feet, d2.rotated(-0.14) * rr), tip, Color(colors[1], fade), RAY_W, 2.0, 0.5)
 		&"frost":
-			wash(feet, r * e, Color(style().ink, 0.3 * fade))
-			floor_arc(feet, r * 0.5 * e, 0.0, TAU, Color(colors[1], fade), 2.0, 2.0)
+			wash(feet, r * e, Color(colors[0], 0.4 * fade))
+			floor_wave(feet, r * 0.5 * e, WAVE_W, WAVE_H, Color(colors[1], 1.0), fade)
 		&"pages":
-			solid_ring(feet, r * 0.55 * e, 4.0, Color(colors[1], 1.0), 0.9 * fade)
+			solid_ring(feet, r * 0.55 * e, RING_W * 0.8, Color(colors[1], 1.0), 0.9 * fade)
+			wash(feet, r * 0.7 * e, Color(colors[0], 0.3 * fade))
 
 
 func standing(run: Dictionary, al: float) -> void:
@@ -103,7 +112,7 @@ func standing(run: Dictionary, al: float) -> void:
 
 
 func _spike(run: Dictionary, foot: Vector2, k: int, grow: float, a: float) -> void:
-	sp_motif(&"icicle", foot, 10.0 * grow * (0.8 + 0.4 * noise(k, 3)), Vector2.UP, run.colors, a, 0, k)
+	sp_motif(&"icicle", foot, ICICLE * grow * (0.8 + 0.4 * noise(k, 3)), Vector2.UP, run.colors, a, 0, k)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -116,8 +125,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 	if a.area_radius <= 0 or t < float(a.startup) * 0.0:
 		# The book opens in the startup.
 		var open := startup_share(run)
-		drop_shadow(feet, SP_CHEST, 22.0 * open, al)
-		book(chest, 18.0, open, run.colors, al * (0.4 + 0.6 * open), 3)
+		drop_shadow(feet, SP_CHEST, 40.0 * open, al)
+		book(chest, BOOK_SIZE, open, run.colors, al * (0.4 + 0.6 * open), 3)
 		return
 	var u := _u(run)
 	if u < 0.0 or u >= 1.0:
@@ -127,5 +136,5 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var d := Vector2.from_angle(TAU * k / PAGES + 0.3)
 		var land := ground(feet, d * r * 0.9)
 		var at := chest.lerp(land, ease_out(u)) - Vector2(0, sin(u * PI) * 20.0)
-		drop_shadow(ground(feet, d * r * 0.9 * ease_out(u)), feet.y - at.y + sin(u * PI) * 0.0, 14.0, al * (1.0 - u * u))
-		page(at, 14.0, u * 6.0 + k, run.colors, al * (1.0 - u * u))
+		drop_shadow(ground(feet, d * r * 0.9 * ease_out(u)), feet.y - at.y + sin(u * PI) * 0.0, PAGE_SIZE, al * (1.0 - u * u))
+		page(at, PAGE_SIZE, u * 6.0 + k, run.colors, al * (1.0 - u * u))

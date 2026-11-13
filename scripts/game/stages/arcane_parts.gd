@@ -125,10 +125,10 @@ const STONE_W := 0.9
 ## A seal circle: the plate's thickness, the wall's height, how much lower and fainter the far wall is, its segments
 ## (both halves), its alphas, the spin, the wash, the inner ring and star and polygon radii (shares), ticks.
 const SEAL_PLATE := 3.0
-const SEAL_WALL_H := 12.0
+const SEAL_WALL_H := 26.0
 const SEAL_WALL_FAR := 0.7
 const SEAL_WALL_SEGS := 24
-const SEAL_WALL_ALPHA := 0.55
+const SEAL_WALL_ALPHA := 0.8
 const SEAL_WALL_TOP := 0.05
 const SEAL_SPIN := 0.03
 const SEAL_WASH := 0.18
@@ -439,23 +439,23 @@ func seal_circle(c: Vector2, r: float, colors: Array, al: float, t: int, sides :
 	wash(c, r * 1.1, Color(colors[0], wash_alpha * al))
 	floor_plate(c, r, r * ArenaView.Y_SCALE, SEAL_PLATE, Color(style().stone_dark.lerp(colors[0], SEAL_PLATE_MIX), 0.9), al)
 	_seal_wall(top, r, PI, TAU, colors[0], al, false)
-	floor_arc(top, r, 0.0, TAU, Color(colors[0], al), 3.0)
-	floor_arc(top, r * SEAL_INNER, 0.0, TAU, Color(colors[1], 0.8 * al), 1.5, 2.0)
+	floor_arc(top, r, 0.0, TAU, Color(colors[0], al), 7.0)
+	floor_arc(top, r * SEAL_INNER, 0.0, TAU, Color(colors[1], 0.9 * al), 3.0, 2.0)
 	var turn := t * spin
 	for k in SEAL_TICKS:
 		var d := Vector2.from_angle(turn + TAU * k / SEAL_TICKS)
 		var long := SEAL_TICK_LONG if k % 2 == 0 else SEAL_TICK_SHORT
-		band_line(ground(top, d * r * SEAL_INNER), ground(top, d * r * long), Color(colors[1], al), 2.0, 1.0, 0.5)
+		band_line(ground(top, d * r * SEAL_INNER), ground(top, d * r * long), Color(colors[1], al), 4.0, 1.0, 0.5)
 	if sides >= 3:
 		var poly := floor_poly(top, ngon(Vector2.ZERO, r * SEAL_POLY, sides, -turn))
 		poly.append(poly[0])
-		band_polyline(poly, Color(colors[1], 0.9 * al), 2.0)
+		band_polyline(poly, Color(colors[1], 0.9 * al), 4.0)
 	if star_pts >= 3:
 		var pts := PackedVector2Array()
 		var skip := 2 if star_pts >= 5 else 1
 		for k in star_pts + 1:
 			pts.append(ground(top, Vector2.from_angle(-turn * 2.0 + TAU * (k * skip % star_pts) / star_pts) * r * SEAL_STAR))
-		band_polyline(pts, Color(colors[1], 0.95 * al), 2.5)
+		band_polyline(pts, Color(colors[1], 0.95 * al), 5.0)
 		v.draw_polyline(pts + PackedVector2Array(), Color(lit_tone(colors[1]), 0.5 * al), 1.0)
 	_seal_wall(top, r, 0.0, PI, colors[0], al, true)
 
