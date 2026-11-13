@@ -6,17 +6,17 @@ extends "res://scripts/game/stages/faith_parts.gd"
 ## swinging heads fly at the caster's chest on a chain, dimmer behind.
 
 const LOOK := &"faith_sp_strike"
-const AFTER_TICKS := 24
+const AFTER_TICKS := 36
 const FADE_TICKS := 14
-const PALM_SIZE := 78.0
-const PALM_AHEAD := 36.0
+const PALM_SIZE := 130.0
+const PALM_AHEAD := 50.0
 const PALM_HEIGHT := 44.0
 const SHOCK_ARCS := 2
 const SWING_SPEED := 0.45
 const SWING_HEIGHT := 34.0
 const FALLBACK_R := 60.0
 const CHAIN_LINKS := 5
-const HEAD := 19.5
+const HEAD := 30.0
 const SPIKES := 8
 const WISPS := 3
 const FIRE_RING := 8
