@@ -96,7 +96,7 @@ func _cinders(run: Dictionary, feet: Vector2, al: float) -> void:
 		var c := ground(feet, Vector2.from_angle(ang) * reach * (0.4 + 0.8 * u)) - Vector2(0, 20.0 * sin(u * PI + k))
 		v._facet(c, 5.0, Color(colors[k % 2], al * (1.0 - u * 0.7)))
 	for k in count(8):
-		v._draw_flame(ground(feet, Vector2.from_angle(TAU * k / 8.0 + u) * reach * 0.95), 24.0 * grand(run), colors, al * (1.0 - u * 0.5), k + tick() / 3)
+		flame(ground(feet, Vector2.from_angle(TAU * k / 8.0 + u) * reach * 0.95), 24.0 * grand(run), colors, al * (1.0 - u * 0.5), k + tick() / 3)
 
 
 func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:

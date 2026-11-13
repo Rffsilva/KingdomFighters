@@ -167,7 +167,7 @@ func _wings(run: Dictionary, feet: Vector2, al: float) -> void:
 			var sd := Vector2.from_angle(ang).orthogonal() * 12.0 * g
 			v._inked(PackedVector2Array([back + sd * 0.5, tip + sd * 0.3, tip + Vector2.from_angle(ang) * 14.0 * g, tip - sd * 0.3,
 				back - sd * 0.5]), Color(colors[0].lerp(colors[1], 0.3 * u), al), 2.5)
-		v._draw_flame(back + Vector2(side * 40.0 * g * spread, -30.0 * g * spread), 34.0 * g * spread, colors, al, int(run.seed) + int(side))
+		flame(back + Vector2(side * 40.0 * g * spread, -30.0 * g * spread), 34.0 * g * spread, colors, al, int(run.seed) + int(side))
 
 
 ## The tail streaming behind through the leap.
@@ -213,7 +213,7 @@ func _phoenix_floor(run: Dictionary, feet: Vector2, al: float) -> void:
 		upright()
 	for k in count(8):
 		var ang := TAU * k / 8.0 + 0.2
-		v._draw_flame(ground(feet, Vector2.from_angle(ang) * reach * u), 30.0 * g, colors, al, int(run.seed) + k)
+		flame(ground(feet, Vector2.from_angle(ang) * reach * u), 30.0 * g, colors, al, int(run.seed) + k)
 	if int(run.at) == 0:
 		light(feet, reach * 2.0, colors[0])
 

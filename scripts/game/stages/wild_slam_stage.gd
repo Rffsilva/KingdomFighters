@@ -97,7 +97,7 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 				v._facet(foot - Vector2(0, h * 0.5), w * 0.6 * up, Color(style().dirt, al))
 				v._facet(foot - Vector2(lean, h), w * 0.35 * up, Color(colors[0].darkened(0.3), al))
 			&"hellfire", &"keg":
-				v._draw_flame(foot, h * 1.2, colors, al, int(run.seed) + k + tick() / 3)
+				flame(foot, h * 1.2, colors, al, int(run.seed) + k + tick() / 3)
 				if m == &"keg" and k % 2 == 0:
 					slab(foot, w * 0.5, h * 0.8, ang * 0.3, style().wood, al)
 			&"gate":
@@ -151,7 +151,7 @@ func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
 			for k in 2:
 				var y := size * (-0.3 + 0.6 * k)
 				v.draw_line(c + Vector2(-size * 0.55, y), c + Vector2(size * 0.55, y), Color(style().iron, fade), 3.0)
-			v._draw_flame(c - Vector2(0, size * 0.6), 16.0, colors, fade, tick())
+			flame(c - Vector2(0, size * 0.6), 16.0, colors, fade, tick())
 		_:
 			fist(c + Vector2(-size * 0.4, 0), size * 0.8, Vector2.DOWN, colors[0], fade)
 			fist(c + Vector2(size * 0.4, 0), size * 0.8, Vector2.DOWN, colors[0], fade)

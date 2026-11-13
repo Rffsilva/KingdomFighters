@@ -81,7 +81,7 @@ func standing(run: Dictionary, al: float) -> void:
 				var seed := k + int(run.seed)
 				stand(fpos, func() -> void:
 					contact_shadow(fpos, 12.0, al)
-					v._draw_flame(fpos, WALL_H * (0.8 + 0.4 * noise(seed, 3)), colors, al, seed + tick() / 3))
+					flame(fpos, WALL_H * (0.8 + 0.4 * noise(seed, 3)), colors, al, seed + tick() / 3))
 
 
 func _funnel(foot: Vector2, size: float, colors: Array, al: float) -> void:

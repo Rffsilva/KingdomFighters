@@ -162,7 +162,7 @@ func _breath(run: Dictionary, feet: Vector2, al: float) -> void:
 				var flake := foot - Vector2(0, size * 1.6 + 8.0 * sin(tick() * 0.2 + k))
 				star(flake, 6.0 * g, 6, Color(colors[1], fade), Color(style().bone, fade), tick() * 0.05 + k, 1.5)
 		else:
-			v._draw_flame(foot, size * 1.3, colors, fade, int(run.seed) + k + tick() / 3)
+			flame(foot, size * 1.3, colors, fade, int(run.seed) + k + tick() / 3)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:

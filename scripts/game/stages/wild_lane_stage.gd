@@ -185,7 +185,7 @@ func _bombs_air(run: Dictionary, feet: Vector2, al: float) -> void:
 		var r := float(e.burst) * 0.6 * ease_out(u)
 		for k in count(6):
 			var foot := ground(at, Vector2.from_angle(TAU * k / 6.0 + noise(k, int(run.seed))) * r)
-			v._draw_flame(foot, 34.0 * g * (1.0 - u), colors, al * (1.0 - u), k + now / 3)
+			flame(foot, 34.0 * g * (1.0 - u), colors, al * (1.0 - u), k + now / 3)
 		v._facet(at - Vector2(0, 20.0 * g), 22.0 * g * (1.0 - u), Color(colors[1], al * (1.0 - u)))
 
 

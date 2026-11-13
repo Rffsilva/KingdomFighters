@@ -76,7 +76,7 @@ func standing(run: Dictionary, al: float) -> void:
 		var seed := k + int(run.seed)
 		stand(fpos, func() -> void:
 			contact_shadow(fpos, 10.0, al * fade)
-			v._draw_flame(fpos, 24.0 + 14.0 * u, colors, al * fade, seed + tick() / 3))
+			flame(fpos, 24.0 + 14.0 * u, colors, al * fade, seed + tick() / 3))
 
 
 func draw_air(run: Dictionary, al: float) -> void:

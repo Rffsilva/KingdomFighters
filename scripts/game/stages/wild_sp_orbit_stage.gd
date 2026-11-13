@@ -79,7 +79,7 @@ func _ring(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 				spike(pos, 38.0 * grow, 12.0, colors[0], al, cos(ang) * -8.0)
 			&"flames":
 				contact_shadow(pos, 9.0, al)
-				v._draw_flame(pos, 30.0 * grow, colors, al, k + int(run.seed) + tick() / 3)
+				flame(pos, 30.0 * grow, colors, al, k + int(run.seed) + tick() / 3)
 			&"moon":
 				shadow(pos, 12.0, al * 0.7)
 				emblem(&"blade", pos - Vector2(0, 16.0), 38.0, colors, al, Vector2(-sin(ang), cos(ang)), ang + PI * 0.5)

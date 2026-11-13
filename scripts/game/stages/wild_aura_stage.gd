@@ -60,7 +60,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 				var u := clampf(float(since) / 14.0, 0.0, 1.0)
 				for k in count(10):
 					var ang := TAU * k / 10.0
-					v._draw_flame(ground(feet, Vector2.from_angle(ang) * float(run.reach) * ease_out(u)), 34.0 * g,
+					flame(ground(feet, Vector2.from_angle(ang) * float(run.reach) * ease_out(u)), 34.0 * g,
 						colors, al * (1.0 - u * 0.6), int(run.seed) + k)
 		&"wheel":
 			shadow(feet, WHEEL_R * 0.6 * g, al)
@@ -245,7 +245,7 @@ func _arms(run: Dictionary, feet: Vector2, al: float) -> void:
 		band_line(root + dir * 14.0, hand - dir * 12.0, Color(colors[0], al), 5.0 * g, 3.0, 0.85)
 		palm(hand, 32.0 * g * open, dir, colors[1] if k % 2 == 0 else colors[0], al)
 		if since_active(run) >= 0 and k % 2 == 0:
-			v._draw_flame(hand - Vector2(0, 8.0), 20.0 * g, colors, al, int(run.seed) + k)
+			flame(hand - Vector2(0, 8.0), 20.0 * g, colors, al, int(run.seed) + k)
 
 
 # --- The wheel (Samsara) ---
