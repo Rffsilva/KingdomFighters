@@ -8,6 +8,7 @@ extends RefCounted
 const GIFT := "gift"
 const SPEND := "spend"
 const INCOME := "income"
+const REALM := "realm"
 
 ## The treasury: gold for soldiers, repairs and buildings. It never goes back to a purse.
 var treasury := 0
@@ -29,6 +30,8 @@ var goods: Dictionary = {}
 var buildings: Dictionary = {}
 var produced_at := 0
 var sworn: Dictionary = {}
+## The Kingdom's realm (docs/design/realm.md): its land, chests, attack and news. Old saves have an empty one.
+var map := RealmState.new()
 
 
 ## The Kingdom's level (from 1) for its Renown.
@@ -332,6 +335,46 @@ func apply_battle(result: Dictionary, who: String, at: int, config: KingdomConfi
 	return out
 
 
+## The Keep's level, which sets the land limit.
+func keep_level() -> int:
+	return building_level(&"keep")
+
+
+## The realm settled to `at`: chests filled, an attack left open too long ended as lost.
+func realm_settle(at: int, realm_cfg: RealmConfig) -> void:
+	map.expire_attack(at, realm_cfg)
+	map.settle(at, realm_cfg)
+
+
+## Opens every chest of the realm into the treasury, with a ledger line (kind "realm"). Returns the gold.
+func realm_collect(who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig) -> int:
+	realm_settle(at, realm_cfg)
+	var gold := map.collect(at, realm_cfg)
+	if gold > 0:
+		treasury += gold
+		_note(who, REALM, gold, "Realm gold", at, config)
+	return gold
+
+
+## "" when the Kingdom may attack `territory` (and the attack is begun), else the reason (RealmState.can_attack).
+func realm_begin_attack(territory: int, at: int, realm_cfg: RealmConfig) -> String:
+	realm_settle(at, realm_cfg)
+	return map.begin_attack(territory, keep_level(), realm_cfg, at)
+
+
+## Ends the open attack: the dead leave the army and a win pays spoils like a defence siege (apply_battle at the
+## territory's threat), then the land is taken. Returns apply_battle's pay plus "territory"; {} when no attack is open.
+func realm_settle_attack(won: bool, lost: Dictionary, who: String, at: int, realm_cfg: RealmConfig, config: KingdomConfig, battles: BattleConfig) -> Dictionary:
+	realm_settle(at, realm_cfg)
+	var t := map.attacking
+	if t < 0:
+		return {}
+	var paid := apply_battle({"won": won, "threat": realm_cfg.threat_of(t), "lost": lost}, who, at, config, battles)
+	map.end_attack(won, at, realm_cfg)
+	paid["territory"] = t
+	return paid
+
+
 func to_dict() -> Dictionary:
 	var out := {"treasury": treasury, "renown": renown, "ledger": ledger.duplicate(true), "claimed": claimed.duplicate()}
 	if not army.is_empty():
@@ -346,6 +389,8 @@ func to_dict() -> Dictionary:
 		out["buildings"] = buildings.duplicate()
 	if not sworn.is_empty():
 		out["sworn"] = sworn.duplicate(true)
+	if not map.held.is_empty() or map.attacking >= 0 or not map.news.is_empty():
+		out["map"] = map.to_dict()
 	return out
 
 
@@ -372,6 +417,10 @@ static func from_dict(d: Variant) -> KingdomState:
 			if str(kind) in BattleConfig.KINDS and int(soldiers[kind]) > 0:
 				s.army[str(kind)] = int(soldiers[kind])
 	s.siege_open = maxi(int(d.get("siege_open", 1)), 1)
+	# Saves from before the realm have no map: an empty realm.
+	var land: Variant = d.get("map", {})
+	if land is Dictionary:
+		s.map = RealmState.from_dict(land)
 	# Saves from before the castle have none of these: no goods yet (the first settle grants the start), no buildings.
 	s.produced_at = maxi(int(d.get("produced_at", 0)), 0)
 	var stock: Variant = d.get("goods", {})

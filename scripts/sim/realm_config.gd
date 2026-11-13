@@ -74,3 +74,25 @@ func chest_cap(id: int) -> int:
 
 func land_limit(keep_level: int) -> int:
 	return land_limit_base + maxi(keep_level, 0)
+
+@export_group("Attack")
+## An attack not settled within this many seconds ends as lost.
+@export var attack_timeout := 1800
+## The defenders of a territory by its threat (index = threat - 1): their level, soldiers, wall and watchtower levels.
+@export var defender_level: Array[int] = [4, 9, 15, 22, 30]
+@export var defender_soldiers: Array[int] = [8, 12, 18, 24, 32]
+@export var defender_walls: Array[int] = [0, 1, 1, 2, 3]
+@export var defender_watchtower: Array[int] = [0, 0, 1, 1, 2]
+
+
+func _by_threat(list: Array[int], id: int) -> int:
+	if list.is_empty():
+		return 0
+	return list[clampi(threat_of(id) - 1, 0, list.size() - 1)]
+
+
+## What the race defends `id` with: {race, threat, level, soldiers, leaders: [], walls, watchtower}.
+func defender_kit(id: int) -> Dictionary:
+	return {"race": race_of(id), "threat": threat_of(id), "level": _by_threat(defender_level, id),
+		"soldiers": _by_threat(defender_soldiers, id), "leaders": [], "walls": _by_threat(defender_walls, id),
+		"watchtower": _by_threat(defender_watchtower, id)}

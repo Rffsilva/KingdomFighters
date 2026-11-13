@@ -13,6 +13,8 @@ var chest_gold: Dictionary = {}
 var chest_at: Dictionary = {}
 ## The territory under attack (-1 for none): one attack at a time, and nobody else may attack it meanwhile.
 var attacking := -1
+## The second the open attack began (for the timeout).
+var attack_at := 0
 ## Newest last: {kind: "taken" | "collected", territory, gold, at}, capped by RealmConfig.news_lines.
 var news: Array = []
 
@@ -79,10 +81,11 @@ func _reaches(territory: int, cfg: RealmConfig) -> bool:
 
 
 ## Locks `territory` for an attack. Returns "" or the reason from can_attack.
-func begin_attack(territory: int, keep_level: int, cfg: RealmConfig) -> String:
+func begin_attack(territory: int, keep_level: int, cfg: RealmConfig, at := 0) -> String:
 	var why := can_attack(territory, keep_level, cfg)
 	if why == "":
 		attacking = territory
+		attack_at = at
 	return why
 
 
@@ -93,12 +96,21 @@ func end_attack(won: bool, at: int, cfg: RealmConfig) -> int:
 	if t < 0:
 		return -1
 	attacking = -1
+	attack_at = 0
 	if won and not is_held(t):
 		held.append(t)
 		chest_gold[t] = 0
 		chest_at[t] = at
 		_log("taken", t, 0, at, cfg)
 	return t
+
+
+## An attack left open for cfg.attack_timeout seconds ends as lost. True when it did.
+func expire_attack(at: int, cfg: RealmConfig) -> bool:
+	if attacking >= 0 and at - attack_at >= cfg.attack_timeout:
+		end_attack(false, at, cfg)
+		return true
+	return false
 
 
 ## Gold waiting in every chest right now (settle first).
@@ -132,7 +144,7 @@ func to_dict() -> Dictionary:
 	for t in held:
 		gold[str(t)] = int(chest_gold.get(int(t), 0))
 		secs[str(t)] = int(chest_at.get(int(t), 0))
-	return {"held": held.duplicate(), "gold": gold, "at": secs, "attacking": attacking, "news": news.duplicate(true)}
+	return {"held": held.duplicate(), "gold": gold, "at": secs, "attacking": attacking, "attack_at": attack_at, "news": news.duplicate(true)}
 
 
 static func from_dict(d: Dictionary) -> RealmState:
@@ -145,6 +157,7 @@ static func from_dict(d: Dictionary) -> RealmState:
 		s.chest_gold[t] = int(gold.get(str(t), 0))
 		s.chest_at[t] = int(secs.get(str(t), 0))
 	s.attacking = int(d.get("attacking", -1))
+	s.attack_at = int(d.get("attack_at", 0))
 	for e in d.get("news", []):
 		s.news.append({"kind": str(e.get("kind", "")), "territory": int(e.get("territory", -1)),
 			"gold": int(e.get("gold", 0)), "at": int(e.get("at", 0))})
