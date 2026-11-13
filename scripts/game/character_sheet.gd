@@ -22,6 +22,9 @@ const SKILLS_VERSION := 2
 var name := ""
 ## How the character looks, picked in the character creator.
 var appearance := Appearance.new()
+## The account's family color ("#rrggbb", "" none): view data stamped on by CharacterRoster.load_saved, sent with
+## to_code and never saved in the character itself (it is the account's, FamilyColor).
+var family_color := ""
 var level := 1
 ## Experience held toward the next level (docs/design/experience.md).
 var xp := 0
@@ -269,6 +272,7 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 	var s: FighterStats = base.duplicate() if base else FighterStats.new()
 	s.display_name = name
 	s.appearance = appearance
+	appearance.family = FamilyColor.parse(family_color)
 	s.level = level
 	for k in STAT_KEYS.size():
 		s.set(STAT_KEYS[k], stats[k] if k < stats.size() else 0)
@@ -713,6 +717,9 @@ func to_code() -> String:
 	d.erase("dungeon_floors")
 	# The Deep's open Depth, as the Gatekeeper's party rule and the banner need it (the floors it comes from stay home).
 	d["deep_open"] = DeepRules.open_depth(self)
+	var family := FamilyColor.clean(family_color)
+	if family != "" and family != FamilyColor.NONE:
+		d["family"] = family
 	d.erase("quests_done")
 	d.erase("quest_flags")
 	d.erase("quests_accepted")
@@ -732,6 +739,8 @@ static func from_code(code: String, rules: StatRules) -> CharacterSheet:
 		return null
 	var d: Dictionary = json.data
 	var c := from_dict(d)
+	c.family_color = FamilyColor.clean(d.get("family", ""))
+	c.appearance.family = FamilyColor.parse(c.family_color)
 	c.deep_remote = true
 	c.name = c.name.left(24)
 	c.level = clampi(c.level, 1, rules.max_level)

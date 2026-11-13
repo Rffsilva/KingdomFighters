@@ -74,3 +74,19 @@ static func pay_cart_remote(cart: Dictionary, code: String, request: Callable, d
 	request.call({"op": "realm_cart", "kingdom": code, "cart": cart}, func(a: Dictionary):
 		if a.get("ok", false):
 			done.call(a.get("stored", {})))
+
+
+## A sworn fighter's saved code is renewed when its player walks in with it, so a siege uses its current gear and
+## level: on the device's roll, or through `realm_swear` with `refresh` in Kingdom `code` on the game server. Does
+## nothing for a fighter that is not sworn in. `account_path` is the device's account file.
+static func refresh_oath(sheet: CharacterSheet, code: String, account_path: String) -> void:
+	if sheet == null:
+		return
+	if code == "":
+		var account := AccountStore.load_saved(account_path)
+		if account.realm.refresh_sworn(LOCAL_MEMBER, sheet.to_code()):
+			AccountStore.save(account, account_path)
+		return
+	var sync := VaultSync.service()
+	if sync != null:
+		sync.request({"op": "realm_swear", "kingdom": code, "code": sheet.to_code(), "refresh": true}, func(_a): pass)

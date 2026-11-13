@@ -89,6 +89,24 @@ func _ready() -> void:
 			_say("Level up! The Trainer in your own castle (Kingdom mode) picks your new level.")
 
 
+## The throne room: the room's link goes in with the player (it stays open, the hall is another place of the same
+## room) and comes back through OnlineMode.resume.
+func _enter_throne_room() -> void:
+	if StopReveal.hint(&"throne", character) != "" or duel:
+		return
+	var room = load("res://scripts/game/throne_room.gd")
+	room.roster_path = roster_path
+	room.account_path = account_path
+	room.kingdom = _bank_kingdom()
+	room.online = {"link": link, "back": {"code": room_code, "account": account_room, "kingdom": kingdom,
+		"slot": CharactersScreen.courtyard_slot}}
+	link.release_listeners()
+	_handing_off = true
+	arrive_at = &"throne"
+	get_tree().paused = false
+	open_scene.call("res://scenes/throne_room.tscn")
+
+
 ## The server's copy of this character moves to the same spot.
 func moved_to(at: StringName) -> void:
 	if link:
@@ -97,6 +115,7 @@ func moved_to(at: StringName) -> void:
 
 func start(at := &"") -> void:
 	super.start(at)
+	link.set_place(WorldLink.PLACE_COURTYARD)
 	if world == null:
 		world = OnlineWorld.new(link, sim, CATALOG.presets, BASE)
 		world.roster_changed.connect(func(): view.clear_popups())
@@ -757,12 +776,12 @@ func _draw_overlay() -> void:
 	if link.dueling():
 		_bubble(view.window_pos(_duel_middle()) + Vector2(0, -150), "Duel: %s vs %s" % [
 			_name_of(link.duelists[0]), _name_of(link.duelists[1])], STYLE.grace)
-	_name_tag(sim.fighters[0], character.name, STYLE.grace, own_color())
+	_name_tag(sim.fighters[0], character.name, STYLE.grace, own_color(), FamilyColor.parse(character.family_color))
 	for id in link.remotes:
 		var f := world.fighter_of(id)
 		if f:
 			_name_tag(f, link.remotes[id].sheet.name + (" (down the dungeon)" if link.is_delving(id) else ""),
-				STYLE.bone, DungeonMinimap.player_color(STYLE, id))
+				STYLE.bone, DungeonMinimap.player_color(STYLE, id), FamilyColor.parse(link.remotes[id].sheet.family_color))
 	var y := 262.0
 	_overlay.draw_string(_title_font, Vector2(1010, y), "Server %s" % room_code, HORIZONTAL_ALIGNMENT_LEFT, -1, 22,
 		STYLE.grace)
@@ -809,9 +828,12 @@ func _player_names() -> Array[String]:
 	return out
 
 
-func _name_tag(f: FighterState, text: String, color: Color, square: Color) -> void:
+func _name_tag(f: FighterState, text: String, color: Color, square: Color, family := Color(1, 1, 1, 0)) -> void:
 	var width := _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	var at := view.window_pos(f.pos) - Vector2(width / 2.0 - 9.0, NAME_HEIGHT)
+	# A thin band of the player's family color under the name.
+	if family.a > 0.0:
+		_overlay.draw_rect(Rect2(at + Vector2(-22, 5), Vector2(width + 22, 3)), family)
 	draw_color_square(at + Vector2(-22, -12), square, 13.0)
 	_overlay.draw_string(_font, at + Vector2(1, 1), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(STYLE.ink, 0.9))
 	_overlay.draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)

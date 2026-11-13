@@ -61,6 +61,8 @@ static var wardrobe_open := false
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 
 var roster := CharacterRoster.new()
+const FAMILY_SWATCH := 40
+var _family_focus := -1
 ## Set before the screen is added: the Online lobby makes a new character in
 ## this slot with exactly this screen's creator and first Skills pages, then
 ## `create_finished` fires (made or cancelled) and the lobby takes over.
@@ -207,6 +209,8 @@ func _show_slots(focus_slot := -1) -> void:
 			CharacterRoster.SLOTS, CharacterRoster.SLOTS])
 	var first: Button = null
 	var focus: Button = null
+	if roster.slots.count(null) < CharacterRoster.SLOTS:
+		_family_row()
 	for i in CharacterRoster.SLOTS:
 		var c: CharacterSheet = roster.slots[i]
 		var panel := PanelContainer.new()
@@ -228,6 +232,14 @@ func _show_slots(focus_slot := -1) -> void:
 			row.add_child(info)
 		else:
 			# The banner: picking it enters Kingdom mode with this character.
+			var family := FamilyColor.parse(c.family_color)
+			if family.a > 0.0:
+				var band := ColorRect.new()
+				band.name = "FamilyBand"
+				band.color = family
+				band.custom_minimum_size = Vector2(6, 0)
+				band.tooltip_text = "Family color"
+				row.add_child(band)
 			var archetype := ARCHETYPES.find(c.archetype)
 			if archetype:
 				var badge := ItemIcon.new()
@@ -262,6 +274,72 @@ func _show_slots(focus_slot := -1) -> void:
 	var back := _button(_footer, UiTheme.back_text(),
 		_leave_slots)
 	(focus if focus else first if first else back).grab_focus()
+
+
+## The family color row: "None", the 8 heraldic colors and a Custom color, one tap each (pad, keyboard or touch).
+## The pick is the account's (FamilyColor) and shows at once on every banner and sash.
+func _family_row() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_body.add_child(row)
+	var label := Label.new()
+	label.text = "Family color"
+	row.add_child(label)
+	var flow := HFlowContainer.new()
+	flow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	flow.add_theme_constant_override("h_separation", 4)
+	flow.add_theme_constant_override("v_separation", 4)
+	row.add_child(flow)
+	var current := FamilyColor.clean(AccountStore.load_saved().family_color)
+	var swatches: Array = []
+	var none := CharacterCreator.Swatch.new(FAMILY_SWATCH)
+	none.none = true
+	none.tooltip_text = "No family color: no sash"
+	none.chosen = current == FamilyColor.NONE
+	none.pressed.connect(func(): _pick_family(FamilyColor.NONE))
+	flow.add_child(none)
+	swatches.append(none)
+	for color in FamilyColor.palette():
+		var swatch := CharacterCreator.Swatch.new(FAMILY_SWATCH)
+		swatch.tone = color
+		swatch.tooltip_text = "Family color"
+		swatch.chosen = FamilyColor.to_hex(color) == current
+		swatch.pressed.connect(func(): _pick_family(FamilyColor.to_hex(color)))
+		flow.add_child(swatch)
+		swatches.append(swatch)
+	var custom := CharacterCreator.Swatch.new(FAMILY_SWATCH)
+	custom.custom = true
+	custom.tooltip_text = "Custom color"
+	var in_palette := current in FamilyColor.palette().map(FamilyColor.to_hex) or current == FamilyColor.NONE or current == ""
+	if not in_palette:
+		custom.tone = Color(current)
+		custom.has_tone = true
+		custom.chosen = true
+	custom.pressed.connect(func(): _pick_family_custom(custom))
+	flow.add_child(custom)
+	swatches.append(custom)
+	for sw in swatches:
+		sw.mouse_entered.connect(sw.grab_focus)
+	if _family_focus >= 0 and _family_focus < swatches.size():
+		swatches[_family_focus].grab_focus.call_deferred()
+	for k in swatches.size():
+		swatches[k].focus_entered.connect(func(): _family_focus = k)
+
+
+func _pick_family(hex: String) -> void:
+	FamilyColor.save_pick(hex)
+	roster.stamp_family()
+	_show_slots()
+
+
+func _pick_family_custom(swatch: Button) -> void:
+	var current := FamilyColor.clean(AccountStore.load_saved().family_color)
+	var start := Color(current) if current != "" and current != FamilyColor.NONE else Color("c08040")
+	ColorPrompt.ask(self, "Custom family color", start, func(color: Color, accepted: bool):
+		if accepted:
+			_pick_family(FamilyColor.to_hex(color))
+		elif is_inside_tree():
+			swatch.grab_focus.call_deferred())
 
 
 ## Back from the slots: to the main menu, or from the Wardrobe to the courtyard.
@@ -382,7 +460,14 @@ func _create(a: ArchetypeData, look: Appearance, given: String) -> void:
 	if c.name == "":
 		c.name = "Fighter %d" % (_slot + 1)
 	c.appearance = look
+	# A new account's first character gives the family a default color (stable for the name).
+	var first_of_family := roster.slots.count(null) == CharacterRoster.SLOTS
 	roster.slots[_slot] = c
+	if first_of_family:
+		var chest := AccountStore.load_saved()
+		if FamilyColor.ensure_default(chest, c.name):
+			AccountStore.save(chest)
+	roster.stamp_family()
 	roster.save()
 	# A new character starts at level 1: levels are earned in the Kingdom
 	# (the Arena and the Dungeon), not here.

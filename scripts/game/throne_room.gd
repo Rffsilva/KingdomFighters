@@ -4,8 +4,10 @@ extends Node2D
 ## A hall the character walks (the courtyard's own sim and walls, only walking works), with three stations: the throne
 ## (the Kingdom's name, level, Renown, treasury and ledger, the reward, who may do what), the castle table (the
 ## buildings) and the roll of fighters (sworn fighters for sieges). Interact uses a station or the door; Esc, Start or
-## the touch Menu button go back to the courtyard. Online members use the same stations on the server's Kingdom; seeing
-## each other in the room is NOT built yet (the room's WorldLink knows only the courtyard's ground).
+## the touch Menu button go back to the courtyard. Online members use the same stations on the server's Kingdom, and
+## see each other walk: the Online courtyard hands its open WorldLink over (`online`), the link's place is the hall
+## (WorldLink.PLACE_HALL) and OnlineWorld shows the players of the same place; leaving puts the courtyard back with the
+## same link (OnlineMode.resume).
 ## Gamepad: stick walks, A uses. Keyboard: arrows or WASD, Enter. Touch: stick and the Use button.
 
 const OPEN_LEVEL := ThroneRoomLayout.OPEN_LEVEL
@@ -15,6 +17,7 @@ const CATALOG: TrainingCatalog = preload("res://data/training_catalog.tres")
 const LAYOUT: ThroneRoomLayout = preload("res://data/kingdom/throne_room.tres")
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const COURTYARD := "res://scenes/courtyard.tscn"
+const ONLINE := "res://scenes/online.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const ThroneRoomPainter := preload("res://scripts/game/throne_room_painter.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
@@ -23,11 +26,15 @@ const CastleTable := preload("res://scripts/game/castle_table.gd")
 const RollMenu := preload("res://scripts/game/roll_menu.gd")
 const USE_COOLDOWN_TICKS := 15
 const CAMERA_FOLLOW := 0.15
+## Pixels above a fighter where another player's name stands.
+const NAME_HEIGHT := 112.0
 ## Where the character is saved (tests use their own file).
 static var roster_path := ""
 static var account_path := ""
 ## The Online Kingdom the courtyard was in ("" = the device's own), read once on entering.
 static var kingdom := ""
+## Set by the Online courtyard when it goes in: {link, back} (`back` is what OnlineMode.resume needs). Read once.
+static var online := {}
 
 var sim: CombatSim
 var view: ArenaView
@@ -42,6 +49,10 @@ var table_menu
 var roll_menu
 ## The code of the Online Kingdom whose Castle the server keeps, or "" for the device's own.
 var remote_kingdom := ""
+## The room's open link and the others in the hall, when the Online courtyard came in.
+var link: WorldLink
+var world: OnlineWorld
+var _back := {}
 var open_scene := func(path: String): get_tree().change_scene_to_file(path)
 var _overlay := Node2D.new()
 var _font: Font
@@ -61,14 +72,7 @@ static func is_open(sheet: CharacterSheet) -> bool:
 
 ## The sim's rules: the courtyard's, with the room's size and its solid pieces.
 static func room_config() -> SimConfig:
-	var config: SimConfig = CONFIG.duplicate()
-	var walls: Array[Rect2i] = []
-	walls.append_array(LAYOUT.solid)
-	config.walls = walls
-	config.arena_half_width = LAYOUT.half_width()
-	config.arena_half_height = LAYOUT.half_height()
-	config.walk_speed_increase_percent = LAYOUT.walk_speed_increase_percent
-	return config
+	return LAYOUT.room_config(CONFIG)
 
 
 static func make_sim(c: CharacterSheet) -> CombatSim:
@@ -96,6 +100,7 @@ func _ready() -> void:
 	if character == null:
 		open_scene.call_deferred(COURTYARD)
 		return
+	KingdomDues.refresh_oath(character, remote_kingdom, account_path)
 	view = ArenaView.new()
 	view.bindings = bindings
 	view.plain_hud = true
@@ -115,6 +120,8 @@ func _ready() -> void:
 	table_menu = _make_menu(CastleTable.new(), layer)
 	roll_menu = _make_menu(RollMenu.new(), layer)
 	sim = make_sim(character)
+	if not online.is_empty():
+		_join_room()
 	view.sim = sim
 	view.bounds = LAYOUT.bounds
 	view.center_on(sim.fighters[0].pos)
@@ -125,6 +132,23 @@ func _ready() -> void:
 	view.light_scene(painter.ambient(), painter.light_sources)
 	_read_levels()
 	touch.visible = touch.wants_visible()
+
+
+## The Online courtyard's link goes on here: the other players of the hall are replicas in this sim.
+func _join_room() -> void:
+	link = online.link
+	_back = online.back
+	online = {}
+	link.set_place(WorldLink.PLACE_HALL)
+	link.ended.connect(_on_link_ended)
+	world = OnlineWorld.new(link, sim, CATALOG.presets, BASE)
+	world.roster_changed.connect(func(): view.clear_popups())
+
+
+func _on_link_ended(reason: String) -> void:
+	OnlineMode.notice = reason
+	get_tree().paused = false
+	open_scene.call(ONLINE)
 
 
 func _make_menu(menu, layer: CanvasLayer):
@@ -177,8 +201,11 @@ func _physics_process(_delta: float) -> void:
 			return
 	var walk := SimInput.new()
 	walk.move_dir = bindings.sim_input(state).move_dir
-	var inputs: Array[SimInput] = [walk]
-	sim.step(inputs)
+	if world != null:
+		world.step(SimInput.new() if _menu_up() else walk)
+	else:
+		var inputs: Array[SimInput] = [walk]
+		sim.step(inputs)
 	view.on_step(sim.events)
 	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
 	_overlay.queue_redraw()
@@ -199,7 +226,8 @@ func use_spot(id: StringName) -> void:
 			return
 	if menu == null:
 		return
-	get_tree().paused = true
+	# Online the room goes on behind the menu (the link must keep ticking): the character just stands.
+	get_tree().paused = link == null
 	touch.release_all()
 	touch.visible = false
 	menu.remote_kingdom = remote_kingdom
@@ -220,7 +248,21 @@ func leave() -> void:
 		return
 	SoundPlayer.space(&"")
 	load("res://scripts/game/courtyard.gd").arrive_at = &"throne"
+	if link != null:
+		link.set_place(WorldLink.PLACE_COURTYARD)
+		link.release_listeners()
+		var back := _back.duplicate()
+		back.link = link
+		OnlineMode.resume = back
+		link = null
+		open_scene.call(ONLINE)
+		return
 	open_scene.call(COURTYARD)
+
+
+func _exit_tree() -> void:
+	if link != null:
+		link.close()
 
 
 func _input(event: InputEvent) -> void:
@@ -234,6 +276,14 @@ func _input(event: InputEvent) -> void:
 func _draw_overlay() -> void:
 	if sim == null:
 		return
+	if world != null and link != null:
+		for id in link.remotes:
+			var f := world.fighter_of(id)
+			if f != null:
+				var tag: String = link.remotes[id].sheet.name
+				var width := _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+				var at := view.window_pos(f.pos) - Vector2(width / 2.0, NAME_HEIGHT)
+				_overlay.draw_string(_font, at, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
 	_overlay.draw_string(_font, Vector2(24, 40), character.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, STYLE.grace)
 	_overlay.draw_string(_font, Vector2(24, 64), "Level %d   Throne room" % character.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
 	_overlay.draw_string(_font, Vector2(24, 676), "Walk: stick / arrows    Use: A / Enter    Leave: Esc / Start", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(STYLE.bone, 0.75))

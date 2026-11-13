@@ -269,6 +269,31 @@ func swear(member: String, code: String, level: int, castle: CastleConfig) -> St
 	return ""
 
 
+## The name inside a saved character code ("" when it is not one).
+static func code_name(code: String) -> String:
+	var json := JSON.new()
+	if json.parse(code) != OK or not json.data is Dictionary:
+		return ""
+	return str(json.data.get("name", ""))
+
+
+## `member`'s oath for the character `code` names is renewed with `code` (its current gear and level), keeping its
+## place on the roll. False when that character is not sworn in or the oath already is `code`.
+func refresh_sworn(member: String, code: String) -> bool:
+	var name := code_name(code)
+	var mine := sworn_of(member)
+	if name == "":
+		return false
+	for k in mine.size():
+		if code_name(str(mine[k])) == name:
+			if str(mine[k]) == code:
+				return false
+			mine[k] = code
+			sworn[member] = mine
+			return true
+	return false
+
+
 func unswear(member: String, code: String) -> bool:
 	var mine := sworn_of(member)
 	if code not in mine:

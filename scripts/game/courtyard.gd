@@ -1147,6 +1147,7 @@ func _pay_kingdom_dues() -> void:
 	if character == null:
 		return
 	var code := _bank_kingdom()
+	KingdomDues.refresh_oath(character, code, account_path)
 	if code != "" and character.renown_owed <= 0:
 		var look := VaultSync.service()
 		if look:
@@ -1480,6 +1481,10 @@ func _draw_overlay() -> void:
 		draw_color_square(Vector2(24, 22), own_color())
 		_overlay.draw_string(_title_font, Vector2(46, 40), character.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 26,
 			STYLE.grace)
+		var family := FamilyColor.parse(character.family_color)
+		if family.a > 0.0:
+			_overlay.draw_rect(Rect2(Vector2(24, 46), Vector2(maxf(_title_font.get_string_size(character.name,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 22.0, 60.0), 3)), family)
 		_overlay.draw_string(_font, Vector2(24, 64), "Level %d   %s" % [character.level, place],
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 16, STYLE.bone)
 		if place == YARD_PLACES[&"dungeon"]:

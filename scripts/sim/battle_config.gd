@@ -51,6 +51,11 @@ const ORDER_FALL_BACK := 3
 @export var field_half_y_px := 1500
 ## The gate stands this far from the middle toward the castle (negative y), the enemy camp as far the other way.
 @export var gate_y_px := -1250
+## The castle's outer wall's front face stands this far in front of the gate's line (pixels, drawn by BattlePainter);
+## the sim's wall fills the field from its top edge to there, so no fighter walks behind it.
+@export var wall_front_px := 34
+## The gate's gap in the sim's wall: its half width (pixels), a little over the gate body's radius so only the gate fits.
+@export var wall_gate_gap_px := 26
 @export var spawn_y_px := 1250
 ## Hold: the line is this far in front of the gate, a soldier keeps within this of its spot.
 @export var hold_line_px := 420

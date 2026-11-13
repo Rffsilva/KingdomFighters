@@ -14,6 +14,7 @@ extends RefCounted
 
 const CONFIG_OWNER := preload("res://scripts/game/courtyard.gd")
 const LAYOUT: CourtyardLayout = preload("res://data/kingdom/courtyard.tres")
+const HALL: ThroneRoomLayout = preload("res://data/kingdom/throne_room.tres")
 
 ## Ticks after a teleport in which the reports (frames from before it) are
 ## not taken.
@@ -21,9 +22,11 @@ const GRACE_TICKS := 60
 ## The spots a character may be put at, by the name the client says (every
 ## name `Courtyard.start_point` knows).
 const SPOTS: Array[StringName] = [&"armory", &"blacksmith", &"kingdom_bank", &"trainer", &"helper",
-	&"wardrobe", &"weapon_master", &"timeline", &"gambler", &"marshal", &"book", &"open_world", &"hall", &"door", &"arena", &"duel_pit"]
+	&"wardrobe", &"weapon_master", &"timeline", &"gambler", &"marshal", &"book", &"open_world", &"hall", &"throne", &"door", &"arena", &"duel_pit"]
 
 var sim: CombatSim
+## The throne room's own sim (its layout's walls) for the players whose place is the hall.
+var hall_sim: CombatSim
 var link: WorldLink
 ## Player id -> that player's fighter in `sim`.
 var _fighters := {}
@@ -33,6 +36,8 @@ var _base: FighterStats
 ## CharacterSheet), or null: what the fighter is built from instead of what the
 ## player declared (set by the gateway on a server with accounts).
 var vault_sheet := Callable()
+## Ids of the players whose fighter stands in `hall_sim`.
+var _in_hall := {}
 ## Player id -> ticks left in which their reports are not taken.
 var _grace := {}
 
@@ -42,6 +47,7 @@ func _init(world_link: WorldLink, presets: Array[FighterStats], base: FighterSta
 	_presets = presets
 	_base = base
 	sim = CombatSim.new(CONFIG_OWNER.arena_config(), 1)
+	hall_sim = CombatSim.new(HALL.room_config(CONFIG_OWNER.CONFIG), 1)
 	link.simulated = true
 	link.joined.connect(_on_joined)
 	link.left.connect(_on_left)
@@ -61,9 +67,12 @@ func _spawn(id: int, pos: Vector2i, facing: int) -> void:
 		if kept != null:
 			sheet = kept
 	var stats := OnlineWorld.replica_stats(sheet, _presets, _base)
-	var index := sim.add_fighter(stats, Vector2i.ZERO, facing)
-	sim.fighters[index].pos = pos
-	_fighters[id] = sim.fighters[index]
+	var room := _room_for(link.remotes[id].place)
+	var index := room.add_fighter(stats, Vector2i.ZERO, facing)
+	room.fighters[index].pos = pos
+	_fighters[id] = room.fighters[index]
+	if room == hall_sim:
+		_in_hall[id] = true
 
 
 func _on_joined(id: int) -> void:
@@ -71,12 +80,18 @@ func _on_joined(id: int) -> void:
 		_spawn(id, link.remotes[id].pos, link.remotes[id].facing)
 
 
+func _room_for(place: int) -> CombatSim:
+	return hall_sim if place == WorldLink.PLACE_HALL else sim
+
+
 func _on_left(id: int) -> void:
 	if _fighters.has(id):
-		var index := sim.fighters.find(_fighters[id])
+		var room := hall_sim if _in_hall.has(id) else sim
+		var index := room.fighters.find(_fighters[id])
 		if index >= 0:
-			sim.remove_fighter(index)
+			room.remove_fighter(index)
 		_fighters.erase(id)
+		_in_hall.erase(id)
 		_grace.erase(id)
 
 
@@ -85,7 +100,7 @@ func _on_left(id: int) -> void:
 func _on_teleport(id: int, name: String) -> void:
 	var f: FighterState = _fighters.get(id)
 	var at := StringName(name)
-	if f == null or not at in SPOTS:
+	if f == null or not at in SPOTS or _in_hall.has(id):
 		return
 	f.pos = CONFIG_OWNER.start_point(at) * CombatSim.UNITS_PER_PX
 	link.remotes[id].pos = f.pos
@@ -105,19 +120,38 @@ func _on_updated(id: int) -> void:
 	_spawn(id, old.pos, old.facing)
 
 
+## A player who changed place (the throne room's door) is put in the other sim, where their next report says.
+func _sync_places() -> void:
+	for id in _fighters.keys():
+		var r: WorldLink.Remote = link.remotes.get(id)
+		if r != null and (r.place == WorldLink.PLACE_HALL) != _in_hall.has(id):
+			var old: FighterState = _fighters[id]
+			_on_left(id)
+			var arrival: Vector2i = HALL.spawn if r.place == WorldLink.PLACE_HALL else CONFIG_OWNER.start_point(&"throne")
+			_spawn(id, arrival * CombatSim.UNITS_PER_PX, old.facing)
+			r.pos = _fighters[id].pos
+			_grace.erase(id)
+
+
 ## One tick: every player's next input is played, then the fighters are put
 ## where their players reported.
 func step() -> void:
 	if _fighters.is_empty():
 		return
+	_sync_places()
 	var who := {}
 	for id in _fighters:
 		who[_fighters[id]] = id
-	var inputs: Array[SimInput] = []
-	for f in sim.fighters:
-		var input := NetInput.unpack(link.pull_input(who[f]))
-		inputs.append(CONFIG_OWNER.filter_input(input, LAYOUT.in_pen(f.pos / CombatSim.UNITS_PER_PX)))
-	sim.step(inputs)
+	for room in [sim, hall_sim]:
+		if room.fighters.is_empty():
+			continue
+		var inputs: Array[SimInput] = []
+		for f in room.fighters:
+			var input := NetInput.unpack(link.pull_input(who[f]))
+			if room == sim:
+				input = CONFIG_OWNER.filter_input(input, LAYOUT.in_pen(f.pos / CombatSim.UNITS_PER_PX))
+			inputs.append(input)
+		room.step(inputs)
 	for id in _fighters:
 		_reconcile(id, _fighters[id])
 
