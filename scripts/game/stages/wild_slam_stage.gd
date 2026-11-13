@@ -94,15 +94,16 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		var lean := cos(ang) * 12.0
 		match m:
 			&"mud":
-				v._facet(foot - Vector2(0, h * 0.5), w * 0.6 * up, Color(style().dirt, al))
-				v._facet(foot - Vector2(lean, h), w * 0.35 * up, Color(colors[0].darkened(0.3), al))
+				cast(foot, w * 0.5, h, al)
+				solid_ball(foot - Vector2(0, h * 0.35), w * 0.65 * up, style().dirt, al)
+				solid_ball(foot - Vector2(lean, h * 0.85), w * 0.4 * up, colors[0].darkened(0.3), al)
 			&"hellfire", &"keg":
 				flame(foot, h * 1.2, colors, al, int(run.seed) + k + tick() / 3)
 				if m == &"keg" and k % 2 == 0:
 					slab(foot, w * 0.5, h * 0.8, ang * 0.3, style().wood, al)
 			&"gate":
 				slab(foot, w * 0.8, h * 1.1, cos(ang) * 0.4, style().wood, al)
-				v.draw_line(foot - Vector2(w * 0.4, h * 0.5), foot + Vector2(w * 0.4, -h * 0.45), Color(style().iron, al), 3.0)
+				solid_blade(foot - Vector2(w * 0.4, h * 0.5), foot + Vector2(w * 0.4, -h * 0.45), 5.0, style().iron.lightened(0.2), al)
 			&"frost":
 				crystal(foot, h * 1.3, w, colors, al, lean)
 			&"stone":
@@ -111,7 +112,7 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 				bone_spike(foot, h * 1.3, w * 0.7, al, lean * 2.0)
 			&"magma":
 				spike(foot, h * 0.8, w, style().stone, al, lean)
-				v._facet(foot - Vector2(lean * 0.5, h * 0.4), w * 0.25, Color(colors[1], al))
+				solid_ball(foot - Vector2(lean * 0.5, h * 0.4), w * 0.28, colors[1], al, false)
 			_:
 				spike(foot, h, w, colors[0], al, lean)
 
@@ -135,22 +136,20 @@ func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
 	contact_shadow(strike.lerp(feet, lift), size * WEAPON_SHADOW, fade * WEAPON_SHADOW_ALPHA / CONTACT_SHADOW_ALPHA)
 	match StringName(variant(run).get("weapon", "fists")):
 		&"axe":
-			band_line(c + Vector2(0, size), c - Vector2(0, size * 0.6), Color(style().wood, fade), 6.0)
-			v._inked(lune(c - Vector2(s * size * 0.1, size * 0.5), size * 0.6, Vector2(s, 0), 0.4), Color(colors[0], fade), 3.0)
+			solid_blade(c + Vector2(0, size), c - Vector2(0, size * 0.6), 8.0, style().wood, fade)
+			thick(lune(c - Vector2(s * size * 0.1, size * 0.5), size * 0.6, Vector2(s, 0), 0.4), side_vec(9.0), style().iron.lightened(0.25), fade, 3.0)
 		&"hammer":
-			band_line(c + Vector2(0, size), c - Vector2(0, size * 0.5), Color(style().wood, fade), 6.0)
-			v._inked(PackedVector2Array([c + Vector2(-size * 0.6, -size * 0.9), c + Vector2(size * 0.6, -size * 0.9),
-				c + Vector2(size * 0.6, -size * 0.35), c + Vector2(-size * 0.6, -size * 0.35)]), Color(style().iron.lerp(colors[0], 0.3), fade), 3.0)
+			solid_blade(c + Vector2(0, size), c - Vector2(0, size * 0.5), 8.0, style().wood, fade)
+			solid_box(c + Vector2(0, -size * 0.3), size * 1.2, size * 0.6, size * 0.6, style().iron.lerp(colors[0], 0.3), fade)
 		&"halberd":
-			band_line(c + Vector2(0, size * 1.2), c - Vector2(0, size), Color(style().bone, fade), 5.0)
-			v._inked(lune(c - Vector2(-s * size * 0.2, size * 0.7), size * 0.55, Vector2(-s, 0), 0.35), Color(style().bone, fade), 3.0)
+			solid_blade(c + Vector2(0, size * 1.2), c - Vector2(0, size), 7.0, style().bone, fade)
+			thick(lune(c - Vector2(-s * size * 0.2, size * 0.7), size * 0.55, Vector2(-s, 0), 0.35), side_vec(8.0), style().bone, fade, 3.0)
 		&"keg":
-			var pts := PackedVector2Array([c + Vector2(-size * 0.5, -size * 0.6), c + Vector2(size * 0.5, -size * 0.6),
-				c + Vector2(size * 0.6, 0), c + Vector2(size * 0.5, size * 0.6), c + Vector2(-size * 0.5, size * 0.6), c + Vector2(-size * 0.6, 0)])
-			v._inked(pts, Color(style().wood, fade), 3.0)
+			var prof := [Vector2(size * 0.5, 0.0), Vector2(size * 0.62, size * 0.5), Vector2(size * 0.62, size * 0.8), Vector2(size * 0.5, size * 1.2)]
+			solid_lathe(c + Vector2(0, size * 0.6), prof, style().wood, fade, Vector2.ZERO, 0.0, false, true)
 			for k in 2:
-				var y := size * (-0.3 + 0.6 * k)
-				v.draw_line(c + Vector2(-size * 0.55, y), c + Vector2(size * 0.55, y), Color(style().iron, fade), 3.0)
+				solid_loop(c + Vector2(0, size * (0.9 - 0.7 * k) - size * 0.3 + size * 0.0), size * 0.6, size * 0.6 * ArenaView.Y_SCALE, 0.0, 3.0,
+					style().iron.lightened(0.2), fade, RING_PART_NEAR)
 			flame(c - Vector2(0, size * 0.6), 16.0, colors, fade, tick())
 		_:
 			fist(c + Vector2(-size * 0.4, 0), size * 0.8, Vector2.DOWN, colors[0], fade)
@@ -173,6 +172,6 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 			&"bone":
 				bone_spike(at, 14.0 * g, 7.0 * g, al * 0.7, 6.0)
 			&"magma", &"hellfire", &"keg":
-				v.draw_colored_polygon(ellipse_pts(at, 10.0 * g, 8), Color(colors[1], 0.5 * al))
+				floor_pit(at, 10.0 * g, 10.0 * g * ArenaView.Y_SCALE, 3.0, colors[1], 0.8 * al)
 			_:
-				v.draw_colored_polygon(ellipse_pts(at, 9.0 * g, 8), Color(tone, 0.6 * al))
+				floor_pit(at, 9.0 * g, 9.0 * g * ArenaView.Y_SCALE, 3.0, tone, 0.8 * al)
