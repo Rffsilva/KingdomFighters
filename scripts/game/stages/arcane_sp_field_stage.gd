@@ -16,19 +16,23 @@ const ARMS := 4
 const RINGS := 3
 const SPHERE := 16.0
 const SPHERE_LIFT := 46.0
-const PUFFS := 7
-const PUFF_R := 24.0
+const PUFFS := 12
+const PUFF_R := 34.0
 const PYLONS := 6
 const PYLON_H := 44.0
-const METEORS := 3
+const METEORS := 5
 const METEOR_CYCLE := 40
 const METEOR_FALL := 22
 const METEOR_HEIGHT := 190.0
-const METEOR_SIZE := 26.0
+const METEOR_SIZE := 40.0
 ## A meteor's glow (x its size) and the tail's length (px).
 const METEOR_GLOW := 2.0
-const METEOR_TAIL := Vector2(18, 70)
+const METEOR_TAIL := Vector2(30, 120)
 const PIT_DEPTH := 10.0
+const FOG_ALPHA := 0.14
+## The well: its sunken whirlpool's share of the field, the debris pulled in.
+const WELL_PIT := 0.7
+const DEBRIS := 8
 const DRAW_CAP_SP := 90
 
 
@@ -84,6 +88,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 					pts.append(ground(spot, Vector2.from_angle(TAU * k / ARMS - t * 0.06 + u2 * 2.2) * r * s * (1.0 - 0.85 * u2)))
 				band_polyline(pts, Color(colors[1], 0.9 * a), 3.0, 2.0, 0.5)
 		&"well":
+			floor_pit(spot, r * s * WELL_PIT, r * s * WELL_PIT * ArenaView.Y_SCALE, PIT_DEPTH * 1.5 * s, style().void_color.lerp(colors[0], 0.3), a)
 			for k in RINGS:
 				var u3 := fmod(float(t) / 50.0 + float(k) / RINGS, 1.0)
 				floor_wave(spot, r * s * (1.0 - u3), 8.0, 6.0, Color(colors[0], 1.0), a * (1.0 - u3 * 0.5))
@@ -94,7 +99,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 				band_line(ground(spot, d.rotated(0.16) * rr), tip, Color(colors[1], a), 3.0, 2.0, 0.5)
 				band_line(ground(spot, d.rotated(-0.16) * rr), tip, Color(colors[1], a), 3.0, 2.0, 0.5)
 		&"mist":
-			solid_ring(spot, r * s, 4.0, Color(colors[0], 1.0), 0.9 * a)
+			solid_ring(spot, r * s, 8.0, Color(colors[0], 1.0), 0.9 * a)
 			wash(spot, r * s, Color(colors[0], 0.18 * a))
 		&"dome":
 			seal_circle(spot, r * s, colors, a, t, 0, 0)
@@ -166,8 +171,20 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var ang := TAU * k / PUFFS + t * 0.012
 				var at := ground(spot, Vector2.from_angle(ang) * r * s * (0.35 + 0.5 * noise(k, 3)))
 				var pr := PUFF_R * (0.8 + 0.4 * noise(k, 9))
-				at.y -= pr * 0.5 + 4.0 * sin(t * 0.05 + k)
-				solid_ball(at, pr, Color(colors[0].lerp(style().bone, 0.5), 1.0), 0.9 * a)
+				at.y -= 4.0 * sin(t * 0.05 + k)
+				# Low flat banks of fog: soft layers hugging the floor, so the prey stays readable.
+				var fog := Color(colors[0].lerp(style().bone, 0.55), 1.0)
+				wash(at, pr * 2.4, Color(fog, FOG_ALPHA * a))
+				wash(at - Vector2(0, pr * 0.25), pr * 1.6, Color(fog, FOG_ALPHA * 0.8 * a))
+		&"well":
+			# Stones and glass pulled in along a spiral toward the middle.
+			for k in count(DEBRIS):
+				var u4 := fmod(float(t) / 60.0 + float(k) / DEBRIS, 1.0)
+				var ang2 := TAU * k / DEBRIS + u4 * 3.0
+				var foot2 := ground(spot, Vector2.from_angle(ang2) * r * s * (1.0 - u4))
+				var h2 := 18.0 * (1.0 - u4) + 6.0
+				drop_shadow(foot2, h2, 9.0, a)
+				solid_rock(foot2 - Vector2(0, h2), 7.0 + 5.0 * noise(k, 7), k, style().stone_light.lerp(colors[0], 0.3), a * (1.0 - u4 * 0.6))
 		&"dome":
 			bolt(spot, spot - Vector2(0, PYLON_H * 2.6), Color(colors[1], a), 3.5, int(run.seed) + t / 3)
 			solid_ball(spot - Vector2(0, PYLON_H * 2.6), 7.0, Color(colors[0], 1.0), a)
