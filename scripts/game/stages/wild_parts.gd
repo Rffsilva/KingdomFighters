@@ -371,7 +371,9 @@ func fist_block(c: Vector2, size: float, fill: Color, al: float, facing := 1.0) 
 	if al <= 0.01:
 		return
 	var ink := Color(style().ink, 0.9 * al)
-	solid_blade(c - Vector2(facing * size * 1.0, -size * 0.05), c - Vector2(facing * size * 0.25, 0), size * 0.5, fill.darkened(0.25), al)
+	var arm := PackedVector2Array([c + Vector2(-facing * size * 1.1, -size * 0.28), c + Vector2(-facing * size * 0.3, -size * 0.32),
+		c + Vector2(-facing * size * 0.3, size * 0.3), c + Vector2(-facing * size * 1.1, size * 0.26)])
+	thick(arm, side_vec(size * 0.2), fill.darkened(0.25), al, 3.0)
 	var mass := PackedVector2Array()
 	for q in FIST_PROFILE:
 		mass.append(c + Vector2(q.x * facing, q.y) * size)
@@ -660,9 +662,9 @@ func strike_spot(run: Dictionary, feet: Vector2) -> Vector2:
 ## flat icon): flame, brand, ember, crownflame, sun, tongue, star, skull, wisp, hexagon, inkblot, scale, bomb, orb,
 ## ki, wolf, bear, lantern, axe, bone, rock, rubble, iceblock, shard, spray, spear, glob, cloud, crescent, bolt,
 ## palm, fist, foot, paw, leaf, lotus, eye, swirl, note, rings, net, moon, shield, blade, wing, bell, flag.
-const BELL_R := 0.6
-const BELL_H := 0.95
-const BELL_PROFILE := [Vector2(1.0, 0.0), Vector2(0.94, 0.04), Vector2(0.72, 0.1), Vector2(0.58, 0.2), Vector2(0.52, 0.32),
+const EMB_BELL_R := 0.6
+const EMB_BELL_H := 0.95
+const EMB_BELL_PROFILE := [Vector2(1.0, 0.0), Vector2(0.94, 0.04), Vector2(0.72, 0.1), Vector2(0.58, 0.2), Vector2(0.52, 0.32),
 	Vector2(0.5, 0.48), Vector2(0.5, 0.62), Vector2(0.48, 0.74), Vector2(0.44, 0.85), Vector2(0.38, 0.94), Vector2(0.32, 1.0)]
 const EMB_RAY_N := 8
 const EMB_STAR_PTS := 12
@@ -935,8 +937,8 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			solid_blade(c, c + Vector2(s * size * 0.9 * tilt, -size * 0.3), size * 0.1, core, al)
 		&"bell":
 			var prof := []
-			for q in BELL_PROFILE:
-				prof.append(Vector2(q.x * size * BELL_R, q.y * size * BELL_H))
+			for q in EMB_BELL_PROFILE:
+				prof.append(Vector2(q.x * size * EMB_BELL_R, q.y * size * EMB_BELL_H))
 			var sw := sin(tick() * 0.2) * 0.25
 			solid_ball(c + Vector2(sw * size * 0.5, size * 0.55), size * 0.1, st.iron, al)
 			solid_lathe(c + Vector2(0, size * 0.55), prof, glow.lerp(st.grace, 0.5), al, Vector2(sw, 0.2), 0.12, true, true, [2, 6])

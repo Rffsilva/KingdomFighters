@@ -26,6 +26,11 @@ const PIECE_RING := 0.75
 ## Ticks the pieces take to stand and how long they hold before sinking.
 const RISE_TICKS := 6
 const HOLD_TICKS := 30
+## Pieces in front of the caster stand this share as high, so the fighter stays in view.
+const FRONT_LOW := 0.55
+## The weapon's fist and slab sizes (times the weapon size).
+const BIG_FIST := 1.9
+const SLAB_W := 1.5
 
 
 func after_ticks() -> int:
@@ -90,13 +95,16 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 		if in_front(foot, feet) != front:
 			continue
 		var h := PIECE_H * g * up * (0.75 + 0.5 * noise(k, 13))
+		if front and m != &"frost":
+			h *= FRONT_LOW
 		var w := PIECE_W * g
 		var lean := cos(ang) * 12.0
 		match m:
 			&"mud":
-				cast(foot, w * 0.5, h, al)
-				solid_ball(foot - Vector2(0, h * 0.35), w * 0.65 * up, style().dirt, al)
-				solid_ball(foot - Vector2(lean, h * 0.85), w * 0.4 * up, colors[0].darkened(0.3), al)
+				# A splash: a low mud mound with a bright wet lip, and a drop thrown up from it.
+				v.draw_colored_polygon(ellipse_pts(foot, w * 0.75 * up), Color(style().dirt.darkened(0.15), 0.9 * al))
+				solid_ball(foot - Vector2(0, h * 0.2), w * 0.5 * up, style().dirt.lightened(0.1), al)
+				solid_ball(foot - Vector2(lean, h * 0.7), w * 0.26 * up, colors[0], al)
 			&"hellfire", &"keg":
 				flame(foot, h * 1.2, colors, al, int(run.seed) + k + tick() / 3)
 				if m == &"keg" and k % 2 == 0:
@@ -107,12 +115,17 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 			&"frost":
 				crystal(foot, h * 1.3, w, colors, al, lean)
 			&"stone":
-				slab(foot, w * 1.3, h, cos(ang) * 0.5, style().stone_light, al)
+				# Rubble: heaved chunks, low and faceted, never a wall round the caster.
+				solid_rock(foot - Vector2(0, h * 0.2), w * 0.55 * (0.6 + 0.5 * up), k + 5, style().stone_light, al)
+				if k % 2 == 0:
+					solid_rock(foot + Vector2(w * 0.5, 4.0), w * 0.28, k + 9, style().stone_light.darkened(0.1), al)
 			&"bone":
 				bone_spike(foot, h * 1.3, w * 0.7, al, lean * 2.0)
 			&"magma":
-				spike(foot, h * 0.8, w, style().stone, al, lean)
-				solid_ball(foot - Vector2(lean * 0.5, h * 0.4), w * 0.28, colors[1], al, false)
+				# A lava spout: a bright orange spike with a yellow core and a glowing pool under it.
+				wash(foot, w * 1.1, Color(colors[1], 0.35 * al * up))
+				spike(foot, h * 0.9, w * 0.9, colors[0], al, lean)
+				solid_ball(foot - Vector2(lean * 0.5, h * 0.45), w * 0.3, colors[1], al, false)
 			_:
 				spike(foot, h, w, colors[0], al, lean)
 
@@ -139,8 +152,14 @@ func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
 			solid_blade(c + Vector2(0, size), c - Vector2(0, size * 0.6), 8.0, style().wood, fade)
 			thick(lune(c - Vector2(s * size * 0.1, size * 0.5), size * 0.6, Vector2(s, 0), 0.4), side_vec(9.0), style().iron.lightened(0.25), fade, 3.0)
 		&"hammer":
-			solid_blade(c + Vector2(0, size), c - Vector2(0, size * 0.5), 8.0, style().wood, fade)
-			solid_box(c + Vector2(0, -size * 0.3), size * 1.2, size * 0.6, size * 0.6, style().iron.lerp(colors[0], 0.3), fade)
+			if mode(run) == &"magma":
+				# A molten slab: bright orange sides, a lit yellow top, a glow round it.
+				wash(c, size * 1.5, Color(colors[1], 0.35 * fade))
+				solid_box(c, size * SLAB_W, size * 0.9, size * 0.7, colors[0], fade)
+				solid_box(c + Vector2(0, -size * 0.7), size * SLAB_W * 0.7, size * 0.55, size * 0.1, colors[1], fade)
+			else:
+				solid_blade(c + Vector2(0, size), c - Vector2(0, size * 0.5), 8.0, style().wood, fade)
+				solid_box(c + Vector2(0, -size * 0.3), size * 1.2, size * 0.6, size * 0.6, style().iron.lerp(colors[0], 0.3), fade)
 		&"halberd":
 			solid_blade(c + Vector2(0, size * 1.2), c - Vector2(0, size), 7.0, style().bone, fade)
 			thick(lune(c - Vector2(-s * size * 0.2, size * 0.7), size * 0.55, Vector2(-s, 0), 0.35), side_vec(8.0), style().bone, fade, 3.0)
@@ -152,8 +171,11 @@ func _weapon(run: Dictionary, feet: Vector2, al: float) -> void:
 					style().iron.lightened(0.2), fade, RING_PART_NEAR)
 			flame(c - Vector2(0, size * 0.6), 16.0, colors, fade, tick())
 		_:
-			fist(c + Vector2(-size * 0.4, 0), size * 0.8, Vector2.DOWN, colors[0], fade)
-			fist(c + Vector2(size * 0.4, 0), size * 0.8, Vector2.DOWN, colors[0], fade)
+			# One big fist (or the material's boulder for ice) coming down on its shadow.
+			if mode(run) == &"frost":
+				solid_rock(c, size * 1.0, int(run.seed) + 3, (colors[0] as Color).lightened(0.3), fade)
+			else:
+				fist(c, size * BIG_FIST, Vector2(s, 0), colors[0], fade)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
