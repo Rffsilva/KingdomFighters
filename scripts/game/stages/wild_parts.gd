@@ -802,7 +802,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			var sq := PackedVector2Array()
 			for p in head:
 				sq.append(hc + Vector2(p.x - hc.x, (p.y - hc.y) * tilt))
-			thick(sq, side_vec(size * 0.16), st.iron.lightened(0.25), al, 2.5)
+			thick(sq, side_vec(size * 0.16), st.iron.lerp(Color.WHITE, 0.45), al, 2.5)
 			solid_blade(hc + (n * size * 0.46) * Vector2(1, tilt), hc - (n * size * 0.46) * Vector2(1, tilt), size * 0.08, glow, al)
 		&"bone":
 			# A femur: a thick tapered shaft, a ball head with a neck at one end, two condyle lobes at the other, a shaded side.
@@ -877,16 +877,23 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 				dir.angle() + turn * 0.3, tilt)
 			solid_blade(c - dir * size * 0.5, c + dir * size * 0.5 + Vector2(0, -size * 0.06), size * 0.07, core, al)
 		&"lotus":
+			# Two rings of broad petals (the outer lying open, the inner upright and paler) round a glowing seed.
+			wash(c, size * 0.9, Color(glow, 0.3 * al))
 			var petals := func(near: bool) -> void:
-				for k in 7:
-					var a := TAU * k / 7.0
-					if (sin(a) >= 0.0) != near:
-						continue
-					var d := Vector2(cos(a), sin(a) * ArenaView.Y_SCALE)
-					solid_blade(c + d * size * 0.12, c + d * size * 0.7 + Vector2(0, -size * 0.35), size * 0.28,
-						glow.lightened(0.2 + 0.05 * float(k % 2)), al)
+				for ring in 2:
+					var n := 8 if ring == 0 else 6
+					for k in n:
+						var a := TAU * (k + 0.5 * ring) / n
+						if (sin(a) >= 0.0) != near:
+							continue
+						var d := Vector2(cos(a), sin(a) * ArenaView.Y_SCALE)
+						var tone := glow.lerp(Color.WHITE, 0.3 + 0.25 * ring)
+						if ring == 0:
+							solid_blade(c + d * size * 0.1, c + d * size * 0.72 + Vector2(0, -size * 0.2), size * 0.42, tone, al)
+						else:
+							solid_blade(c + d * size * 0.08, c + d * size * 0.3 + Vector2(0, -size * 0.6), size * 0.3, tone, al)
 			petals.call(false)
-			solid_ball(c, size * 0.16, core, al, false)
+			solid_ball(c + Vector2(0, -size * 0.1), size * 0.17, core, al, false)
 			petals.call(true)
 		&"eye":
 			solid_ball(c, size * 0.5, st.bone, al)

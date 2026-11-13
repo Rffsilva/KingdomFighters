@@ -90,7 +90,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 
 ## Modes whose front piece is a creature of the kit: kind, length in fighter heights, how it leaps (arc height px).
-const BEASTS := {&"ram": [&"ram", 1.6, 0.0], &"paws": [&"lion", 1.5, 40.0], &"leap": [&"bear", 1.6, LEAP_ARC]}
+const BEASTS := {&"ram": [&"ram", 1.6, 0.0], &"paws": [&"lion", 1.5, 40.0], &"leap": [&"bear", 1.6, LEAP_ARC], &"knight": [&"bull", 1.5, 0.0]}
 const BEAST_AHEAD := 46.0
 
 

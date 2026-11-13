@@ -12,6 +12,7 @@ const AFTER_TICKS := 100
 const COIL_R := 54.0
 const COIL_H := 190.0
 const COIL_TURNS := 1.6
+const DRAGON_W := 22.0
 const COIL_W := 18.0
 const COIL_STEPS := 28
 const DRAGON_HEAD := 40.0
@@ -118,24 +119,16 @@ func _coil_pt(feet: Vector2, run: Dictionary, u: float) -> Vector2:
 
 ## The coil's segments in front (or behind) of the body, from the tail to the head.
 func _coil(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
+	if front:
+		return
 	var colors: Array = run.colors
 	var lead := _lead(run)
 	var tail := maxf(0.0, lead - 0.85)
 	var g := grand(run)
-	for n in COIL_STEPS:
-		var u0 := lerpf(tail, lead, float(n) / COIL_STEPS)
-		var u1 := lerpf(tail, lead, float(n + 1) / COIL_STEPS)
-		var ang := u0 * COIL_TURNS * TAU + float(int(run.seed))
-		if (sin(ang) >= 0.0) != front:
-			continue
-		var p0 := _coil_pt(feet, run, u0)
-		var p1 := _coil_pt(feet, run, u1)
-		var w := COIL_W * g * (0.35 + 0.65 * float(n) / COIL_STEPS)
-		solid_blade(p0, p1, w * 1.5, colors[0], al)
-		solid_ball(p0, w * 0.55, colors[0].lightened(0.05), al, false)
-		if n % 3 == 0:
-			# Scales: a pale ridge on the body every few steps.
-			solid_blade(p0 + Vector2(0, -w * 0.3), p1 + Vector2(0, -w * 0.3), w * 0.35, colors[1], al)
+	var pts := PackedVector2Array()
+	for n in COIL_STEPS + 1:
+		pts.append(_coil_pt(feet, run, lerpf(tail, lead, float(n) / COIL_STEPS)))
+	StageCreatures.serpent(self, pts, DRAGON_W * g, &"dragon", colors[0], al)
 
 
 func _dragon_head(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -147,7 +140,6 @@ func _dragon_head(run: Dictionary, feet: Vector2, al: float) -> void:
 	var head := _coil_pt(feet, run, lead) - Vector2(0, drift)
 	var s := 1.0 if screen_dir(int(run.facing)).x >= 0.0 else -1.0
 	var open := clampf(float(since_active(run) + 3) / 6.0, 0.0, 1.0)
-	beast_head(&"dragon", head, DRAGON_HEAD * g, s, open, colors[0], colors[1], al, -0.5)
 	# Horns swept back, lightning off the head while it strikes.
 	drop_shadow(Vector2(head.x, feet.y), maxf(feet.y - head.y, 1.0), DRAGON_HEAD * g * 1.6, al * 0.8)
 	if int(run.ended) < 0 and since_active(run) >= 0 and since_active(run) < a.active:
