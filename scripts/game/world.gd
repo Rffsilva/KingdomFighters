@@ -887,6 +887,10 @@ func _input(event: InputEvent) -> void:
 
 func _exit_tree() -> void:
 	get_tree().set_auto_accept_quit(true)
+	# The view's objects hold each other through their props' draw lambdas: let go, or the whole outing
+	# (map, sim, cached art) stays in memory for good (SceneRelease).
+	SceneRelease.drop(alive)
+	SceneRelease.drop(painter)
 	if online != null and not _left:
 		online.link.leave_descent()
 
