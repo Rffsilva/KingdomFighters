@@ -32,6 +32,7 @@ func _initialize() -> void:
 	_test_pay()
 	_test_curses()
 	_test_roamer()
+	_test_past_ten()
 	_test_saves()
 	_test_party()
 	_test_high_levels()
@@ -282,7 +283,7 @@ func _test_pay() -> void:
 	var d3_base := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
 	_check(_total(d3) == _total(d3_base) and d3.gear.size() == d3_base.gear.size(), "Depth 3 rolls no extra jewel and no Fighter's rolls")
 	_check(D.fighters_beaten(5) == 1 and D.fighters_beaten(10) == 1 and D.fighters_beaten(4) == 0, "only the Depths with a Race Fighter count one beaten")
-	for depth: int in [5, 10]:
+	for depth: int in D.jewel_roll_depths:
 		var ml := 30 + depth
 		var with := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, depth, false)
 		var without := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
@@ -369,17 +370,17 @@ func _test_party() -> void:
 func _test_high_levels() -> void:
 	for theme in DungeonRun.THEMES:
 		var race: RaceData = load("res://data/races/%s.tres" % theme.race)
-		for level in range(31, 44):
+		for level in range(31, 54):
 			for rank in [&"grunt", &"champion", &"elite"]:
 				var stats := DungeonRunner.soldier_stats(race, rank, level)
 				_check(stats != null and stats.level == level, "%s %s builds at level %d" % [theme.id, rank, level])
 		for id in theme.bosses:
-			for level in [33, 43]:
+			for level in [33, 43, 53]:
 				var spawn := {"rank": &"boss", "unit": id, "level": level, "tile": Vector2i(3, 3), "party": 1}
 				var stats := DungeonRunner.monster_stats(theme, spawn)
 				_check(stats != null and stats.level == level, "%s builds at level %d" % [id, level])
 		for f in RaceFighters.of_race(theme.race):
-			for level in [31, 36, 40]:
+			for level in [31, 36, 40, 50]:
 				var stats := DungeonRunner.named_fighter_stats(f.id, race, level)
 				_check(stats != null and stats.deep_levels == level - 30, "%s builds at level %d" % [f.id, level])
 	# Health grows with the level, for soldiers and for Fighters.
@@ -632,3 +633,48 @@ func _test_roamer() -> void:
 	for k in 30:
 		runner.step()
 	_check(runner.roam_at == held, "a hunting roamer is no longer walked by the runner")
+
+
+func _test_past_ten() -> void:
+	_check(D.last_depth == 20 and D.is_built(11) and D.is_built(20) and not D.is_built(21), "the climb goes on to Depth 20")
+	_check(D.monster_level(20) == 50 and D.depth_of(50) == 20 and DungeonRun.max_level(true) == 50, "Depth 20 plays at monster level 50")
+	for depth in [11, 15, 20]:
+		_check(D.elite_packs(depth) and D.curse_count(depth) == (2 if depth >= D.second_curse_from_depth else 1), "Depth %d keeps the Elite packs and stacks its curses" % depth)
+		_check(D.curses(depth, 9).size() == D.curse_count(depth), "Depth %d draws its curses" % depth)
+	_check(D.fighter_depth(15) and D.fighter_depth(20) and D.jewel_rolls(15) == D.extra_jewel_rolls and D.unique_percent(20) == D.unique_chance_percent, "Depths 15 and 20 pay as Depths 5 and 10 do")
+	_check(D.clock_ticks == 43200 and D.clock_for(11, 1) >= D.clock_ticks * 100 / 150, "the clock is still 12 minutes")
+	# A character opens Depths past 10 and the first clears past 10 pay no new jewel.
+	var c := _sheet(30, 3)
+	c.deep_open = 10
+	var got := DeepRules.record(c, 10, true)
+	_check(got.first and got.opened and c.deep_open == 11 and got.jewels.get(D.first_clear_jewel, 0) == D.first_clear_jewels, "Depth 10 still pays its first clear and opens Depth 11")
+	got = DeepRules.record(c, 11, true)
+	_check(got.first and got.opened and c.deep_open == 12 and got.jewels.is_empty(), "Depth 11 opens Depth 12 and pays no first-clear jewel")
+	c.deep_open = 20
+	got = DeepRules.record(c, 20, true)
+	_check(c.deep_best == 20 and c.deep_open == 20 and DeepRules.open_depth(c) == 20, "the best Depth is kept, and the last Depth opens nothing more")
+	var boss := &"dragonkin_wyrm"
+	var first := ChestRoller.roll(CHEST, POOL, 4, 41, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 11, true)
+	var again := ChestRoller.roll(CHEST, POOL, 4, 41, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 11, false)
+	_check(_total(first) == _total(again), "the chest past Depth 10 adds no first-clear jewel")
+	var tenth := ChestRoller.roll(CHEST, POOL, 4, 40, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 10, true)
+	var tenth_again := ChestRoller.roll(CHEST, POOL, 4, 40, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 10, false)
+	_check(_total(tenth) == _total(tenth_again) + D.first_clear_jewels, "...but Depth 10's still does")
+	var party := [_sheet(30, 3), _sheet(30, 3)]
+	party[0].deep_open = 15
+	party[1].deep_open = 12
+	_check(DeepRules.party_depth(party) == 12, "a party plays the lowest open Depth past 10 too")
+	# Depth 20 plays: its floor builds and runs.
+	for theme in DungeonRun.THEMES:
+		var map := DungeonGenerator.generate(theme, theme.level_of_floor(theme.floor_count()), 31, 1, 50, 0, 20)
+		_check(map != null and map.depth == 20, "%s: a Depth 20 floor builds" % theme.id)
+		for sp in map.spawns:
+			_check(sp.level <= D.max_enemy_level, "%s: no monster past the level cap" % theme.id)
+	var runner := _runner_for(DungeonRun.THEMES[2], DungeonRun.THEMES[2].level_of_floor(3), 5, 20)
+	for k in 60:
+		runner.step()
+		var inputs: Array[SimInput] = []
+		for n in runner.sim.fighters.size():
+			inputs.append(SimInput.new())
+		runner.sim.step(inputs)
+	_check(runner.sim.tick == 60 and runner.curses.size() == 2, "a Depth 20 floor plays with two curses")

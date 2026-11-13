@@ -53,7 +53,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
 	# A character's first clear of a Depth pays its jewel on top (not rolled).
-	if deep_first_clear and deep_depth > 0:
+	if deep_first_clear and DEEP.first_clear_pays(deep_depth):
 		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
 	loot.gold = config.gold_for(monster_level, level, difficulty)
 	if deep_depth > 0:

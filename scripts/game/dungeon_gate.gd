@@ -713,7 +713,7 @@ class GlyphBox extends Control:
 
 ## What the Deep's card says in words: one short line, the rest is icons.
 func deep_text() -> String:
-	var text := "Clear it before the sand runs out. The Deep goes deeper soon." if depth_picked >= DEEP.last_depth \
+	var text := "Clear it before the sand runs out. This is the deepest Depth for now." if depth_picked >= DEEP.last_depth \
 		else "Clear it before the sand runs out and Depth %d opens. A late clear still pays." % (depth_picked + 1)
 	if deep_theme_known:
 		for line in DeepRules.curse_lines(depth_picked, deep_seed):
@@ -735,7 +735,7 @@ func _fill_deep_card(dungeon: DungeonTheme) -> void:
 		{"texture": ItemIcons.dungeon_texture(dungeon.id if deep_theme_known else DEEP.open_theme),
 			"text": _race_name(dungeon) if deep_theme_known else "One of:"},
 	]
-	if sheet != null and not DeepRules.cleared_before(sheet, depth_picked):
+	if sheet != null and not DeepRules.cleared_before(sheet, depth_picked) and DEEP.first_clear_pays(depth_picked):
 		cells.append({"texture": ItemIcons.jewel_texture(DEEP.first_clear_jewel), "text": "x%d first clear" % DEEP.first_clear_jewels})
 	var extra := DEEP.jewel_rolls(depth_picked)
 	if extra > 0:

@@ -9,8 +9,8 @@ extends Resource
 @export var open_level := 30
 @export var open_theme: StringName = &"dragons_roost"
 @export var open_floor := 3
-## The deepest Depth step 1 builds (the Gatekeeper says "deeper soon" past it).
-@export var last_depth := 10
+## The deepest Depth built: the climb goes on past 10 with the same rules (Proposed: 20).
+@export var last_depth := 20
 
 @export_group("Depth")
 ## Depth D plays at monster level `base_level` + D.
@@ -18,7 +18,7 @@ extends Resource
 ## The floor a Deep run plays: a theme's last floor (its boss floor) when 0, else this floor number.
 @export var floor_number := 0
 ## Enemies of a Deep run may be this level (a boss stands three above the monsters).
-@export var max_enemy_level := 50
+@export var max_enemy_level := 55
 
 @export_group("Elite packs")
 ## From this Depth every pack has an Elite, and one Grunt in `champion_every` of a pack becomes a Champion.
@@ -63,7 +63,7 @@ extends Resource
 
 @export_group("Pay")
 ## The Depths whose chest rolls extra jewels, and how many.
-@export var jewel_roll_depths: Array[int] = [5, 10]
+@export var jewel_roll_depths: Array[int] = [5, 10, 15, 20]
 @export var extra_jewel_rolls := 1
 ## At a Depth with a Race Fighter (`fighter_every`) the chest also rolls this many Fighter gear and jewel rolls, as
 ## a Fighter that guards a dungeon floor's chests does (ChestConfig.fighter_*).
@@ -74,9 +74,11 @@ extends Resource
 ## A character's first clear of each Depth pays this jewel (a ChestLoot.Jewel) this many times.
 @export var first_clear_jewel := 2
 @export var first_clear_jewels := 1
+## Only the first clears of Depths up to this one pay it (the Depths past it pay no new first-clear jewel).
+@export var first_clear_to_depth := 10
 
 
-## Whether `depth` is a Depth step 1 has (1 to last_depth).
+## Whether `depth` is a Depth built (1 to last_depth).
 func is_built(depth: int) -> bool:
 	return depth >= 1 and depth <= last_depth
 
@@ -109,6 +111,11 @@ func fighters_beaten(depth: int) -> int:
 ## Whether a Race Fighter roams the floor of `depth`.
 func roams(depth: int) -> bool:
 	return roam_from_depth > 0 and depth >= roam_from_depth
+
+
+## Whether a first clear of `depth` pays the first-clear jewel.
+func first_clear_pays(depth: int) -> bool:
+	return first_clear_jewels > 0 and depth >= 1 and depth <= first_clear_to_depth
 
 
 ## Extra jewel rolls the chest of `depth` adds.

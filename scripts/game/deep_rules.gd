@@ -36,7 +36,7 @@ static func party_depth(sheets: Array) -> int:
 static func record(sheet: CharacterSheet, depth: int, in_time: bool) -> Dictionary:
 	var done := sheet.record_deep(depth, in_time, CONFIG.last_depth)
 	var jewels := {}
-	if done.first and CONFIG.first_clear_jewels > 0:
+	if done.first and CONFIG.first_clear_pays(depth):
 		jewels[CONFIG.first_clear_jewel] = CONFIG.first_clear_jewels
 	return {"first": done.first, "opened": done.opened, "jewels": jewels}
 
