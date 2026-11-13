@@ -785,7 +785,8 @@ func _open_chest(k: int) -> void:
 		# The server rolls the chest when this player walks out of the moor.
 		_server_chests += 1
 		_god_chest = _god_chest or camp.has("god")
-		_server_units.append(String(_boss_unit(camp)) if _boss_unit(camp) != &"" else "-")
+		# "+" marks a hard camp's chest: the server rolls it one depth deeper (`hard_chest_depth_bonus`).
+		_server_units.append(String(_boss_unit(camp)) if _boss_unit(camp) != &"" else ("+" if camp.get("hard", false) else "-"))
 		SoundPlayer.sfx(&"potion_pickup")
 		_say("Chest opened. Its loot is paid when you leave the moor.")
 		return

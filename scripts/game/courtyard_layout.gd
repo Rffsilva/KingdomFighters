@@ -341,9 +341,10 @@ func stands_spot() -> Rect2i:
 
 ## The mark (0 or 1) whose spot id is `id` ("duel0", "duel1", "pit0", "pit1"), or -1.
 static func duel_mark_of(id: StringName) -> int:
-	if String(id).begins_with("duel"):
+	# "duel_pit" (the Pit Marshal) is no mark: only the digit after the prefix makes one.
+	if String(id).begins_with("duel") and String(id).substr(4).is_valid_int():
 		return int(String(id).substr(4))
-	if String(id).begins_with("pit"):
+	if String(id).begins_with("pit") and String(id).substr(3).is_valid_int():
 		return int(String(id).substr(3))
 	return -1
 

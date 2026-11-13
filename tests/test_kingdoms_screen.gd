@@ -101,6 +101,26 @@ func _run() -> void:
 	_check(_has_text(alice, "Access to the test"), "the owner sees the access page")
 	_press_starting(alice, "Access to the test")
 	_check(await _until(func(): return alice.page == KingdomsScreen.Page.ACCESS), "it opens")
+	_press(alice, UiTheme.back_text())
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST), "back from access")
+	_press(alice, "Feedback inbox")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.FEEDBACK), "the owner opens the feedback inbox")
+	_check(_has_label(alice, "No notes yet"), "an empty inbox says so")
+	_state.send_feedback({"id": 99, "name": "Zed"}, {"text": "first note", "where": "Beginner, lesson 1"})
+	_state.send_feedback({"id": 99, "name": "Zed"}, {"text": "second note", "where": "Beginner, lesson 2"})
+	_press(alice, UiTheme.back_text())
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST), "back from the inbox")
+	_press(alice, "Feedback inbox")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.FEEDBACK and _has_label(alice, "second note")), "the notes are listed")
+	_check(_has_label(alice, "Zed, ") and _has_label(alice, "Beginner, lesson 1"), "with who and which lesson")
+	var texts: Array = alice._column.find_children("*", "Label", true, false).map(func(l): return l.text)
+	var i2 := texts.find("second note")
+	var i1 := texts.find("first note")
+	_check(i2 >= 0 and i1 > i2, "newest first")
+	_press(alice, UiTheme.back_text())
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.LIST), "back to the list from the inbox")
+	_press_starting(alice, "Access to the test")
+	_check(await _until(func(): return alice.page == KingdomsScreen.Page.ACCESS), "the access page opens again")
 	_press(alice, "Make an access link")
 	_check(await _until(func(): return alice._access_link != "" and alice.page == KingdomsScreen.Page.ACCESS), "an access link is made")
 	var invite: String = alice._access_link
@@ -243,6 +263,13 @@ func _buttons(s: KingdomsScreen) -> Array:
 func _has_text(s: KingdomsScreen, text: String) -> bool:
 	for b in _buttons(s):
 		if b.text.begins_with(text):
+			return true
+	return false
+
+
+func _has_label(s: KingdomsScreen, text: String) -> bool:
+	for l in s._column.find_children("*", "Label", true, false):
+		if l.text.begins_with(text):
 			return true
 	return false
 

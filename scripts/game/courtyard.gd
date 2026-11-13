@@ -1020,6 +1020,9 @@ func _open_gate() -> void:
 ## Parties down a dungeon with a seat free, for the Gatekeeper's menu: {run,
 ## text}. Only the Online courtyard has any.
 func joinable_runs() -> Array:
+	# A solo run kept on this device (a crash, a closed tab): the Gatekeeper offers Continue.
+	if character != null and DungeonSave.fits(CharactersScreen.courtyard_slot, character.name):
+		return [{"solo": true, "text": DungeonSave.line(DungeonSave.read())}]
 	return []
 
 

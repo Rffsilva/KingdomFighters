@@ -208,6 +208,12 @@ func build() -> void:
 		var players: Array[int] = [index]
 		runner = DungeonRunner.new(map, run.theme, sim, players)
 		runner.mode = run.mode
+		if not run.kept.is_empty():
+			# Continue: the run kept on this device (a crash, a closed tab) goes on from where it was saved.
+			if not DungeonSave.restore(run.kept, run, sim, runner):
+				DungeonSave.clear()
+				_say("The kept dungeon could not be read. A new one begins.")
+			run.kept = {}
 	minimap = DungeonMinimap.new(map)
 	view.sim = sim
 	view.bounds = Rect2i(map.origin_px(), map.size * map.tile_size)
@@ -303,6 +309,7 @@ func _tick() -> void:
 		view.on_step(sim.events)
 		_note_mastery(sim.events)
 		_knock_torches(sim.events)
+		_keep_solo_run()
 	minimap.explore(_player_tile())
 	xp_bar.show_sheet(character, CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new(), XP_CONFIG,
 			maxi(runner.xp_of(me) - xp_banked, 0))
@@ -398,7 +405,21 @@ func _theme_track() -> StringName:
 	return run.theme.id if run.theme.id in SoundPlayer.TRACKS else &"battle"
 
 
+## Keeps the solo run on the device for Continue (`DungeonSave`). A fall, a clear and leaving delete it: the
+## save is gone the moment the character is down, before the result shows, so it never undoes a death.
+func _keep_solo_run() -> void:
+	if run.online != null or run.return_zone != null:
+		return
+	if outcome != "" or runner.finished or runner.failed or sim.fighters[me].status == FighterState.Status.KO:
+		DungeonSave.clear()
+		return
+	if sim.tick % DungeonSave.AUTOSAVE_TICKS == 0 and sim.tick > 0:
+		DungeonSave.store(DungeonSave.pack(CharactersScreen.courtyard_slot, character.name, run, sim, runner))
+
+
 func _finish(result: String) -> void:
+	if run.online == null:
+		DungeonSave.clear()
 	outcome = result
 	outcome_ticks = 0
 	if result == "lost":
@@ -623,6 +644,9 @@ func _go_up() -> bool:
 		if not _pay_gate():
 			return false
 	elif runner != null:
+		if run.online == null:
+			# Leaving gives the run up: nothing is kept to continue.
+			DungeonSave.clear()
 		_bank_xp()
 		if not _summary_queued and outcome != "cleared":
 			_summary_queued = true
