@@ -142,6 +142,10 @@ extends Resource
 ## Master: the Kingdom's army, hiring and the sieges (marshal.gd). Not solid, like the Weapon Master. Hidden from
 ## players until the mode's art lands (Marshal.available()).
 @export var marshal := Rect2i(235, -30, 80, 24)
+## The Marshal's staging area (Online lanes): the party that stands round his map table rides out together. It holds
+## the table's use spot and a little more, so three friends can stand beside each other.
+func marshal_yard() -> Rect2i:
+	return marshal.grow(reach)
 ## The throne room's door (The castle step 1), on the keep's steps between the Helper and the Wardrobe: walk up and use
 ## it to go in (throne_room.gd). Open from level 10 (StopReveal).
 @export var throne_door := Rect2i(-20, -405, 60, 30)
