@@ -230,6 +230,11 @@ var hall := Rect2i()
 var arena_yard := Rect2i()
 ## The Open World gate's spot (pixels): the host takes whoever stands in it out onto the moor together.
 var world_yard := Rect2i()
+## The Marshal's staging area (pixels): the host takes whoever stands in it out to a siege together (BattleGame).
+var siege_yard := Rect2i()
+## Host (the game server): builds the siege's kit for the Kingdom, `(requester id, threat) -> {"ok", "kit"} or {"ok": false,
+## "error"}`: the soldiers and the castle's effects, sent with the start so every game agrees. Unset: no sieges here.
+var siege_kit := Callable()
 ## The players who are down a dungeon now, by player id.
 var delving := {}
 ## Host: the room's positions come from a sim (ServerCourtyard), which sets
@@ -262,6 +267,8 @@ var _over := false
 var _runs := {}
 var _run_of := {}
 var _next_run := 1
+## Host: the kit a refusal check just built, for the start that follows.
+var _kit := {}
 var _frames := {}
 ## Host: the kept games on offer (what `set_saved` was given).
 var _saved_list: Array[Dictionary] = []
@@ -385,6 +392,12 @@ func request_survivors() -> void:
 ## an index of WorldRun.ALL (WorldGame.REGION_*), the monsters at `monster_level`. The host seeds the outing.
 func request_world(region: int, monster_level: int) -> void:
 	request_descent(WorldGame.WORLD_KIND, region, monster_level, 0, false)
+
+
+## This player asks the Marshal to ride out with whoever stands at his map table to defend the Kingdom at `threat`
+## (an online siege, BattleGame): the starter takes the middle lane, the others the side lanes.
+func request_siege(threat: int) -> void:
+	request_descent(BattleGame.SIEGE_KIND, 0, threat, 0, false)
 
 
 ## This player asks to join run `run` (one of `runs`) in progress.
@@ -812,6 +825,9 @@ func _guest_gets(channel: String, text: String) -> void:
 					setup.join_frame = int(g[9])
 					setup.seat = int(g[10])
 					setup.provider = int(g[11])
+				if g.size() >= 13 and int(setup.theme) == BattleGame.SIEGE_KIND:
+					var kit: Variant = JSON.parse_string(Marshalls.base64_to_utf8(g[12]))
+					setup["kit"] = kit if kit is Dictionary else {}
 				_note_descent(setup, _ids_of(g[6]))
 		"A":
 			var a := text.split("|")
@@ -1071,6 +1087,11 @@ static func is_world_setup(setup: Dictionary) -> bool:
 	return int(setup.get("theme", 0)) == WorldGame.WORLD_KIND
 
 
+## Whether a run's setup is an online siege (its `theme` is BattleGame.SIEGE_KIND).
+static func is_siege_setup(setup: Dictionary) -> bool:
+	return int(setup.get("theme", 0)) == BattleGame.SIEGE_KIND
+
+
 ## Whether a run's `theme` is a Survivors party, the game of the Survive yard and
 ## its slot (a dungeon's is an index of DungeonRun.THEMES).
 static func is_party_theme(theme: int) -> bool:
@@ -1092,16 +1113,22 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 			everyone.append(id)
 		var arena := is_survivor_setup(setup)
 		var world := is_world_setup(setup)
-		var yard: Rect2i = world_yard if world else (arena_yard if arena else hall)
+		var siege := is_siege_setup(setup)
+		var yard: Rect2i = siege_yard if siege else (world_yard if world else (arena_yard if arena else hall))
 		for id in everyone:
 			if not delving.has(id) and _stands_in(id, yard):
 				ids.append(id)
-		if not arena and not world:
+		if siege and ids.has(requester):
+			# The one who pressed Defend takes the middle lane: seat 0.
+			ids.erase(requester)
+			ids.push_front(requester)
+		if not arena and not world and not siege:
 			refusal = _deep_refusal(setup, ids)
-		if ids.size() > DungeonRun.MAX_PARTY:
-			refusal = "%s takes %d adventurers at most: %d are standing in the %s." % [
-				"The Open World" if world else ("The Survive field" if arena else "A dungeon"), DungeonRun.MAX_PARTY, ids.size(),
-				"gate" if world else ("yard" if arena else "hall")]
+		var most: int = BattleGame.SEATS if siege else DungeonRun.MAX_PARTY
+		if ids.size() > most:
+			refusal = "%s takes %d at most: %d are standing at the %s." % [
+				"A siege" if siege else ("The Open World" if world else ("The Survive field" if arena else "A dungeon")), most, ids.size(),
+				"map table" if siege else ("gate" if world else ("yard" if arena else "hall"))]
 	if refusal != "":
 		if requester == 0:
 			descent_refused.emit(refusal)
@@ -1111,7 +1138,9 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 				transport.send(peer, "ctl", "F|" + refusal)
 		return
 	setup.seed = DungeonRun.todays_seed() if setup.daily and not is_survivor_setup(setup) else DungeonRun.random_seed()
-	if not is_survivor_setup(setup) and not is_world_setup(setup) and DEEP.depth_of(int(setup.monster_level)) > 0:
+	if is_siege_setup(setup):
+		setup["kit"] = _kit
+	if not is_survivor_setup(setup) and not is_world_setup(setup) and not is_siege_setup(setup) and DEEP.depth_of(int(setup.monster_level)) > 0:
 		# The Deep: the host draws the theme from the seed and plays its boss floor (everyone reads it from the setup).
 		var drawn := DEEP.theme_index(int(setup.seed), DungeonRun.THEMES.size())
 		setup.theme = drawn
@@ -1128,8 +1157,9 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 	_runs[run] = {"setup": setup, "seats": seats, "names": names, "joining": {}}
 	setup.run = run
 	setup.made_for = ids.size()
-	_to_all("G|%d|%d|%d|%d|%d|%s|%d|%d|-1|-1|-1" % [setup.seed, setup.theme, setup.level, setup.monster_level,
-		setup.mode, ",".join(PackedStringArray(ids.map(str))), run, ids.size()])
+	_to_all("G|%d|%d|%d|%d|%d|%s|%d|%d|-1|-1|-1%s" % [setup.seed, setup.theme, setup.level, setup.monster_level,
+		setup.mode, ",".join(PackedStringArray(ids.map(str))), run, ids.size(),
+		"|" + Marshalls.utf8_to_base64(JSON.stringify(setup.kit)) if is_siege_setup(setup) else ""])
 	setup.join_frame = -1
 	setup.seat = -1
 	setup.provider = -1
@@ -1147,6 +1177,22 @@ func _name_of(id: int) -> String:
 
 ## Why the descent can't start, or "".
 func _refusal(requester: int, setup: Dictionary) -> String:
+	if is_siege_setup(setup):
+		if delving.has(requester):
+			return "You are out already."
+		if not _stands_in(requester, siege_yard):
+			return "Stand at the Marshal's map table to ride out."
+		if setup.level != 0 or setup.monster_level < 1 or setup.monster_level > BattleGame.BATTLE.max_threat:
+			return "The Marshal doesn't know that siege."
+		if not siege_kit.is_valid():
+			return "The Marshal rides out only with the Kingdom's server."
+		if _runs.values().any(func(r): return is_siege_setup(r.setup)):
+			return "A siege is under way already: the Kingdom has one army."
+		var made: Dictionary = siege_kit.call(requester, int(setup.monster_level))
+		if not made.get("ok", false):
+			return "That threat is not open yet." if made.get("error", "") == "locked" else "The Marshal cannot ride out now."
+		_kit = made.kit
+		return ""
 	if is_world_setup(setup):
 		if delving.has(requester):
 			return "You are out in the world already."
@@ -1267,6 +1313,8 @@ func _join_run(id: int, run: int) -> void:
 		refusal = "That party is not down there any more."
 	elif delving.has(id):
 		refusal = "You are down a dungeon already."
+	elif is_siege_setup(info.setup):
+		refusal = "A siege cannot be joined once it has begun."
 	elif is_world_setup(info.setup) and not _stands_in(id, world_yard):
 		refusal = "Stand at the Open World gate to join."
 	elif not is_world_setup(info.setup) and not _stands_in(id, arena_yard if is_survivor_setup(info.setup) else hall):
@@ -1467,7 +1515,7 @@ func _run_text(run: int) -> String:
 		if info.seats[k] >= 0:
 			names.append(info.names[k])
 	return "Z|%d|%d|%d|%d|%d|%d|%s" % [run, setup.theme, setup.level, setup.monster_level, setup.mode,
-		0 if not info.joining.is_empty() else info.seats.count(-1), ",".join(PackedStringArray(names))]
+		0 if not info.joining.is_empty() or is_siege_setup(setup) else info.seats.count(-1), ",".join(PackedStringArray(names))]
 
 
 ## Every player: run information from the host (Z).
