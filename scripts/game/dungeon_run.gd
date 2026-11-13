@@ -49,6 +49,8 @@ var seats := 0
 ## The size of the party the dungeon was made for (how many monsters), when it
 ## isn't the party now: a player who joins a run in progress.
 var made_for := 0
+## A solo run kept on the device to continue (`DungeonSave`), restored when the scene builds.
+var kept := {}
 
 
 func _init(dungeon: DungeonTheme, dungeon_level: int, dungeon_seed: int, members: Array[Dictionary],
