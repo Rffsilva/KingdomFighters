@@ -32,6 +32,8 @@ const FOOT := 72.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8
 const STOMP_TICKS := 10
+## How deep a footprint is pressed (px).
+const PRINT_DEPTH := 6.0
 ## The canyon: spires per lip a step, their height, the trench width (flat px). The eruption's spires.
 const LIP_SPIRES := 2
 const LIP_H := 66.0
@@ -122,13 +124,12 @@ func _standards(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var age := run_tick(run) - (int(run.action.startup) + k * maxi(run.action.rehit_interval, 1)) if not ended(run) else 99
 		var rise := ease_out(clampf(float(age) / 5.0, 0.0, 1.0))
 		var top := foot - Vector2(0, POLE_H * rise)
-		shadow(foot, 12.0, al)
-		band_line(foot, top, Color(st.wood_light, al), 5.0, 3.0, 0.9)
+		cast(foot, 6.0, POLE_H * rise, al)
+		solid_pillar(foot, POLE_H * rise, 6.0, st.wood_light, al)
 		var sway := sin(tick() * 0.2 + k) * 5.0
 		var dir := -1.0 if ahead(run).x > 0.0 else 1.0
-		inked(PackedVector2Array([top + Vector2(0, 6), top + Vector2(dir * FLAG + sway, 10), top + Vector2(dir * FLAG * 0.7 + sway, 6 + FLAG * 0.45),
-			top + Vector2(dir * FLAG + sway, 6 + FLAG * 0.9), top + Vector2(0, 6 + FLAG * 0.8)]), Color(st.health, al), INK)
-		star(top + Vector2(dir * FLAG * 0.45, 6 + FLAG * 0.42), 7.0, 4, Color(st.grace, al), Color(st.grace_pale, al), 0.0, INK_FINE)
+		thick(PackedVector2Array([top + Vector2(0, 6), top + Vector2(dir * FLAG + sway, 10), top + Vector2(dir * FLAG * 0.7 + sway, 6 + FLAG * 0.45),
+			top + Vector2(dir * FLAG + sway, 6 + FLAG * 0.9), top + Vector2(0, 6 + FLAG * 0.8)]), side_vec(FLAG * 0.08), st.health, al, INK)
 		flame(top, POLE_FLAME * rise, fire, al, k * 5)
 
 
@@ -153,8 +154,8 @@ func _pillar(run: Dictionary, feet: Vector2, al: float) -> void:
 	var u := clampf(float(since + 4) / PILLAR_TICKS, 0.0, 1.0)
 	var h := sin(PI * u)
 	var w := PILLAR_W * size_of(run)
-	inked(PackedVector2Array([feet + Vector2(-w, 0), feet + Vector2(-w * 0.4, -240.0 * h), feet + Vector2(w * 0.4, -240.0 * h),
-		feet + Vector2(w, 0)]), Color(fire[0], 0.45 * al * h), INK)
+	wash(feet, w * 2.0, Color(fire[0], 0.3 * al * h))
+	solid_lathe(feet, [Vector2(w, 0), Vector2(w * 0.4, 240.0 * h)], Color(fire[0], 0.5), al * h, Vector2.ZERO, 0.0, false, true)
 	for k in PILLAR_FLAMES:
 		var y := 240.0 * h * float(k) / PILLAR_FLAMES
 		flame(feet + Vector2((noise(k, 3) - 0.5) * w, -y), 30.0 * h, fire, al, k + tick())
@@ -182,14 +183,15 @@ func _shields(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var h := SHIELD_H * size_of(run) * grow
 		var w := SHIELD_W * size_of(run) * grow
 		var b := foot - Vector2(0, bob)
-		shadow(foot, w * 0.5, al * out)
-		var outline := PackedVector2Array([b + Vector2(-w * 0.5, -h), b + Vector2(w * 0.5, -h), b + Vector2(w * 0.5, -h * 0.4),
-			b + Vector2(0, 0), b + Vector2(-w * 0.5, -h * 0.4)])
-		inked(outline, Color(st.bone.lerp(colors[0], 0.25), al * out), INK)
-		var cx := b + Vector2(0, -h * 0.55)
-		band_line(cx + Vector2(0, -h * 0.35), cx + Vector2(0, h * 0.35), Color(st.health, al * out), w * 0.16, 2.0, 0.8)
-		band_line(cx + Vector2(-w * 0.32, -h * 0.08), cx + Vector2(w * 0.32, -h * 0.08), Color(st.health, al * out), w * 0.16, 2.0, 0.8)
-		v.draw_polyline(PackedVector2Array([b + Vector2(-w * 0.42, -h * 0.94), b + Vector2(w * 0.42, -h * 0.94)]), Color(colors[1], al * out), 2.0)
+		cast(foot, w * 0.5, h, al * out)
+		var face := ahead(run)
+		var outline := turned(b, face, PackedVector2Array([Vector2(-w * 0.5, -h), Vector2(w * 0.5, -h), Vector2(w * 0.5, -h * 0.4),
+			Vector2(0, 0), Vector2(-w * 0.5, -h * 0.4)]))
+		thick(outline, side_vec(w * 0.16), st.bone.lerp(colors[0], 0.25), al * out, INK)
+		var cx := Vector2(0, -h * 0.55)
+		var up := turned(b, face, PackedVector2Array([cx + Vector2(0, -h * 0.35), cx + Vector2(0, h * 0.35), cx + Vector2(-w * 0.32, -h * 0.08), cx + Vector2(w * 0.32, -h * 0.08)]))
+		band_line(up[0], up[1], Color(st.health, al * out), w * 0.16, 2.0, 0.8)
+		band_line(up[2], up[3], Color(st.health, al * out), w * 0.16, 2.0, 0.8)
 
 
 ## A holy cross branded on the floor at every step.
@@ -220,17 +222,11 @@ func _stomps(run: Dictionary, al: float) -> void:
 		var u := clampf(float(age) / STOMP_TICKS, 0.0, 1.0)
 		var side := dir.orthogonal() * (14.0 if k % 2 == 0 else -14.0)
 		# The footprint: a sole and five toes, pressed into the floor.
-		var sole := PackedVector2Array()
-		for n in 10:
-			var ang := TAU * n / 10.0
-			sole.append(side + dir * cos(ang) * FOOT * 0.5 + dir.orthogonal() * sin(ang) * FOOT * (0.26 if cos(ang) > 0.0 else 0.2))
-		floor_poly(c, sole, Color(style().ink.lerp(colors[0], 0.3), 0.75 * al), INK)
+		var pit_col: Color = style().ink.lerp(colors[0], 0.3)
+		floor_pit(ground(c, side), FOOT * 0.5, FOOT * 0.26 * 2.0 * ArenaView.Y_SCALE, PRINT_DEPTH, pit_col, al)
 		for t in 5:
 			var toe := side + dir * FOOT * 0.62 + dir.orthogonal() * (t - 2) * FOOT * 0.12
-			var toe_pts := PackedVector2Array()
-			for n in 6:
-				toe_pts.append(toe + Vector2.from_angle(TAU * n / 6.0) * FOOT * 0.07)
-			floor_poly(c, toe_pts, Color(style().ink.lerp(colors[0], 0.3), 0.75 * al), INK_FINE)
+			floor_pit(ground(c, toe), FOOT * 0.08, FOOT * 0.08 * ArenaView.Y_SCALE, PRINT_DEPTH * 0.5, pit_col, al)
 		if u < 1.0:
 			for n in 5:
 				var d := Vector2.from_angle(TAU * (n + noise(k, n)) / 5.0)
@@ -255,12 +251,8 @@ func _canyon(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 	var from := to_screen(run.origin)
 	var to := to_screen(planted[planted.size() - 1])
 	if back and from.distance_to(to) > 4.0:
-		var a1 := ground(from, side * TRENCH * 0.5)
-		var a2 := ground(to, side * TRENCH * 0.5)
-		var b2 := ground(to, -side * TRENCH * 0.5)
-		var b1 := ground(from, -side * TRENCH * 0.5)
-		inked(PackedVector2Array([a1, a2, b2, b1]), Color(style().void_color, 0.8 * al), INK)
-		band_line(from, to, Color(colors[0], 0.6 * al), 3.0, 0.0, 0.0)
+		floor_crack(PackedVector2Array([from, to]), TRENCH * 0.8, TRENCH * 0.5, style().void_color, al, 0.0)
+		floor_crack(PackedVector2Array([from, to]), 3.0, 1.0, colors[0], al * 0.6, 0.8)
 	for k in planted.size():
 		var c := to_screen(planted[k])
 		var age := run_tick(run) - (int(run.action.startup) + k * maxi(run.action.rehit_interval, 1)) if not ended(run) else 99

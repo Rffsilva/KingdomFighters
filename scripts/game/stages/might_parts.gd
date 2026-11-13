@@ -289,6 +289,12 @@ func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
 	fist_block(c + Vector2(0, size * 0.1), size, fill, al)
 
 
+## A straight bar (a haft, a shaft, a pole) from `a` to `b`, `w` px thick: a quad with a shaded side face and two tones.
+func bar(a: Vector2, b: Vector2, w: float, fill: Color, al: float) -> void:
+	var o := (b - a).normalized().orthogonal() * w * 0.5
+	thick(PackedVector2Array([a + o, b + o, b - o, a - o]), side_vec(w * 0.5), fill, al, INK_FINE)
+
+
 ## A greatsword from `base` along `dir` (screen): `length` long, `width` wide, in `colors[0]`'s steel: a faceted blade
 ## (two facets along its ridge) with a glowing fuller, a crossguard blade and a wooden grip, each a solid.
 func blade(base: Vector2, dir: Vector2, length: float, width: float, colors: Array, al: float) -> void:

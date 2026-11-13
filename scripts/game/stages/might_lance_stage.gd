@@ -54,19 +54,17 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var st := style()
 	var feet := to_screen(run.pos)
 	if run.v == &"avalanche":
-		band_line(to_screen(run.origin), feet, Color(st.ink, 0.45 * al), 22.0, 2.0, 0.4)
+		floor_crack(PackedVector2Array([to_screen(run.origin), feet]), 22.0, 8.0, st.ink, al * 0.6, 0.0)
 		for k in count(SPIRES):
 			var d := Vector2.from_angle(TAU * (k + 0.5) / SPIRES)
-			v.draw_set_transform(ground(feet, d * 80.0), 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v.draw_circle(Vector2.ZERO, 12.0 + 6.0 * noise(k, 2), Color(st.stone_dark, 0.6 * al))
-			v.draw_set_transform(Vector2.ZERO)
+			var pr := 12.0 + 6.0 * noise(k, 2)
+			floor_pit(ground(feet, d * 80.0), pr, pr * ArenaView.Y_SCALE, 4.0, st.stone_dark, al)
 		return
 	var from := ground(feet, flat_dir(run) * 70.0)
 	for k in count(DROPS):
 		var c := from + ahead(run) * (HURL_LEN * float(k) / DROPS) + Vector2(0, 6.0 * (noise(k, 7) - 0.5))
-		v.draw_set_transform(c, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-		v.draw_circle(Vector2.ZERO, 9.0 - 0.6 * k, Color(st.health.darkened(0.3), 0.7 * al))
-		v.draw_set_transform(Vector2.ZERO)
+		var br := 9.0 - 0.6 * k
+		floor_pit(c, br, br * ArenaView.Y_SCALE, 2.0, st.health.darkened(0.3), al)
 
 
 # --- Avalanche Spear ---
@@ -99,7 +97,7 @@ func _wedge(run: Dictionary, feet: Vector2, al: float) -> void:
 	var chest := feet - Vector2(0, ArenaView.RIG.hip_height + 10.0)
 	var len := WEDGE * size_of(run)
 	var side := d.orthogonal() * WEDGE_W * 0.5 * size_of(run)
-	inked(PackedVector2Array([chest + side, chest + d * len, chest - side]), Color(run.colors[0], 0.85 * al), INK_HEAVY)
+	solid_blade(chest, chest + d * len, side.length() * 2.0, run.colors[0], al)
 	v.draw_line(chest, chest + d * len, Color(run.colors[1], al), 3.0)
 	var st := style()
 	for k in count(PILE):
@@ -172,15 +170,13 @@ func _pike(run: Dictionary, feet: Vector2, al: float) -> void:
 
 func _shaft(a: Vector2, b: Vector2, run: Dictionary, al: float) -> void:
 	var st := style()
-	band_line(a, b, Color(st.wood_light, al), SHAFT_W, 3.0, 0.9)
+	bar(a, b, SHAFT_W * 1.4, st.wood_light, al)
 	var d := (b - a).normalized()
 	var s := 22.0 * size_of(run)
-	inked(PackedVector2Array([b + d.orthogonal() * s * 0.4, b + d * s * 1.4, b - d.orthogonal() * s * 0.4]),
-		Color(st.stone_light.lerp(run.colors[0], 0.2), al), INK)
+	solid_blade(b - d * 2.0, b + d * s * 1.4, s * 0.8, st.stone_light.lerp(run.colors[0], 0.2), al)
 
 
 func _bleed(c: Vector2, run: Dictionary, al: float, n: int) -> void:
 	for k in n:
 		var t := (tick() + k * 7) % 20
-		v.draw_circle(c + Vector2((noise(k, int(run.seed)) - 0.5) * 20.0, t * 2.5), 3.5,
-			Color(style().health, al * (1.0 - t / 20.0)))
+		solid_ball(c + Vector2((noise(k, int(run.seed)) - 0.5) * 20.0, t * 2.5), 3.5, style().health, al * (1.0 - t / 20.0), false)

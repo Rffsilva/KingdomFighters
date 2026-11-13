@@ -22,12 +22,16 @@ const BLADE_R := 30.0
 const CRACKS := 7
 const CRACK_WIDTH := 5.0
 const PIT := 0.32
+## The pit's depth (share of its radius).
+const PIT_DEPTH := 0.35
 ## Chevrons pointing in; the rehit pulse's ticks.
 const CHEVRONS := 8
 const PULSE_TICKS := 6
 ## Blood drops flung a pulse and their size.
 const DROPS := 6
 const DROP_R := 5.0
+## How deep a blood pool lies (px).
+const POOL_DEPTH := 3.0
 
 
 func after_ticks() -> int:
@@ -47,19 +51,14 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	if blood:
 		var pool := reach * (0.25 + 0.45 * ease_out(g))
 		_pool(feet, pool, red, al)
-		v.draw_set_transform(feet, -tick() * SPIN, Vector2(1.0, ArenaView.Y_SCALE))
 		for k in 3:
-			v._arc(Vector2.ZERO, reach * (0.35 + 0.2 * k), TAU * k / 3.0, TAU * k / 3.0 + 2.2, 16, Color(red.darkened(0.3), 0.8 * al), 4.0)
-		v.draw_set_transform(Vector2.ZERO)
+			solid_ring(feet, reach * (0.35 + 0.2 * k), 4.0, red.darkened(0.3), al * 0.8)
 	else:
 		for k in CRACKS:
 			var dir := Vector2.from_angle(TAU * (k + noise(int(run.seed), k) * 0.5) / CRACKS)
 			crack(feet, dir * reach * 0.12, dir, reach * 0.95, CRACK_WIDTH, colors, al, int(run.seed) + k * 13, ease_out(g * 1.3))
 		var pit := reach * PIT * ease_out(g)
-		v.draw_set_transform(feet, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-		v.draw_circle(Vector2.ZERO, pit, Color(style().void_color, 0.85 * al))
-		v._arc(Vector2.ZERO, pit, 0.0, TAU, 24, Color(colors[0], al), 3.0)
-		v.draw_set_transform(Vector2.ZERO)
+		floor_pit(feet, pit, pit * ArenaView.Y_SCALE, pit * PIT_DEPTH, style().void_color.lerp(colors[0], 0.15), al)
 	if int(run.at) >= a.startup:
 		chevrons(feet, reach * 0.9, CHEVRONS, al, [red, colors[1]] if blood else colors, -tick() * SPIN * 0.5)
 		# A pulse at every rehit: a ring snapping in from the rim.
@@ -82,9 +81,8 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		for k in 9:
 			var dir := Vector2.from_angle(TAU * noise(int(run.seed), k + 20))
 			var p := ground(feet, dir * reach * (0.6 + 0.35 * noise(k, 21)))
-			v.draw_set_transform(p, 0.0, Vector2(1.0, ArenaView.Y_SCALE))
-			v.draw_circle(Vector2.ZERO, 4.0 + 6.0 * noise(k, 22), Color(style().health.darkened(0.3), 0.8 * al))
-			v.draw_set_transform(Vector2.ZERO)
+			var sr := 4.0 + 6.0 * noise(k, 22)
+			floor_pit(p, sr, sr * ArenaView.Y_SCALE, 2.0, style().health.darkened(0.3), al)
 		return
 	for k in CRACKS:
 		var dir := Vector2.from_angle(TAU * (k + noise(int(run.seed), k) * 0.5) / CRACKS)
@@ -129,12 +127,12 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var foot := ground(feet, dir * r)
 		if behind(foot, feet) != back:
 			continue
-		shadow(foot, (BLADE_R * 0.5 if blood else ROCK_R) * sz, al)
+		drop_shadow(foot, h, (BLADE_R if blood else ROCK_R * 1.6) * sz, al)
 		var air := foot - Vector2(0, h)
 		if blood:
 			var tang := Vector2(-dir.y, dir.x * ArenaView.Y_SCALE).normalized()
 			var cut := lune(air, BLADE_R * sz, tang, 0.3)
-			inked(cut, Color(style().bone.lerp(run.colors[0], 0.3), al), INK)
+			thick(cut, side_vec(BLADE_R * sz * 0.12), style().bone.lerp(run.colors[0], 0.3), al, INK)
 			v.draw_polyline(lune(air, BLADE_R * sz * 0.85, tang, 0.08), Color(style().health, al), 2.5)
 			if in_storm:
 				for d in 2:
@@ -149,10 +147,6 @@ func _pieces(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 				rock(air, rr, k + int(run.seed), al, run.colors[0])
 
 
-## A blood pool on the floor: an inked lobed ellipse.
+## A blood pool on the floor: a shallow lobed hollow.
 func _pool(feet: Vector2, r: float, red: Color, al: float) -> void:
-	var flat := PackedVector2Array()
-	for k in 14:
-		var ang := TAU * k / 14.0
-		flat.append(Vector2.from_angle(ang) * r * (0.82 + 0.25 * noise(k, 77)))
-	floor_poly(feet, flat, Color(red.darkened(0.2), 0.75 * al), 3.0)
+	floor_pit(feet, r, r * ArenaView.Y_SCALE, POOL_DEPTH, red.darkened(0.2), al * 0.85)
