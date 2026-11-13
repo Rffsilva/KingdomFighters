@@ -14,10 +14,12 @@ const AFTER_TICKS := 440
 const FADE_TICKS := 30
 ## Host: the floor wheel's spokes, how high the angels fly, their size.
 const HOST_SPOKES := 12
-const FLY_HEIGHT := 60.0
-const ANGEL_SIZE := 40.0
+const FLY_HEIGHT := 70.0
+const ANGEL_SIZE := 52.0
+## At most this many angels are drawn round the ring, however many orbiters the sim has.
+const ANGELS_MAX := 6
 ## An angel's wing span (share of its size).
-const ANGEL_WING := 1.3
+const ANGEL_WING := 1.2
 ## Halos: their size, height, and the trail's length (radians).
 const HALO_SIZE := 24.0
 const HALO_HEIGHT := 40.0
@@ -86,7 +88,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	else:
 		floor_ring(c, r * 0.8, colors, al * on * 0.7, 2.5)
 		floor_ring(c, r * 1.2, colors, al * on * 0.7, 2.5)
-	for p in projs(run):
+	for p in _shown(run):
 		var at := to_screen((p as ProjectileState).pos)
 		if form == &"halos":
 			drop_shadow(at, HALO_HEIGHT, 18.0, al * on)
@@ -101,6 +103,18 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			floor_crack(trail, 5.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), 0.8 * al * on, 0.8)
 
 
+## The orbiters worth drawing: an even share of them (at most ANGELS_MAX), the far ones first.
+func _shown(run: Dictionary) -> Array:
+	var all := projs(run)
+	all.sort_custom(func(x, y): return int(x.owner) * 100000 + int(x.angle) < int(y.owner) * 100000 + int(y.angle))
+	var out := []
+	var step := maxi(1, ceili(float(all.size()) / ANGELS_MAX))
+	for i in range(0, all.size(), step):
+		out.append(all[i])
+	out.sort_custom(func(x, y): return x.pos.y < y.pos.y)
+	return out
+
+
 func sky_layer(run: Dictionary, al: float) -> void:
 	var form := _form(run)
 	if form == &"dharma":
@@ -110,7 +124,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	if on <= 0.01:
 		return
 	var k := 0
-	for p in projs(run):
+	for p in _shown(run):
 		var at := to_screen((p as ProjectileState).pos)
 		if form == &"host":
 			_angel(at - Vector2(0, FLY_HEIGHT + 4.0 * sin(tick() * 0.2 + k)), colors, al * on, k, screen_dir(int(run.facing)))
@@ -132,7 +146,7 @@ func _angel(c: Vector2, colors: Array, al: float, k: int, dir: Vector2) -> void:
 		wing(c - Vector2(0, s * 0.4), side, s * ANGEL_WING, 1.0, beat, wing_colors, al, 3, dir)
 	var foot := c + Vector2(0, s * 0.5)
 	drop_shadow(foot + Vector2(0, FLY_HEIGHT), FLY_HEIGHT, s * 0.6, al)
-	solid_lathe(foot, [Vector2(s * 0.5, 0.0), Vector2(s * 0.4, s * 0.25), Vector2(s * 0.26, s * 0.75), Vector2(s * 0.2, s * 1.0)],
+	solid_lathe(foot, [Vector2(s * 0.34, 0.0), Vector2(s * 0.28, s * 0.25), Vector2(s * 0.2, s * 0.75), Vector2(s * 0.14, s * 1.0)],
 		robe, al, Vector2.ZERO, 0.0, true, false)
 	solid_lathe(foot + Vector2(0, -s * 0.5), [Vector2(s * 0.3, 0.0), Vector2(s * 0.28, s * 0.1)], Color(colors[0], 1.0), al, Vector2.ZERO, 0.0, true, false)
 	solid_ball(c - Vector2(0, s * 0.62), s * 0.27, Color(st.bone, 1.0).lerp(colors[1], 0.25), al)
