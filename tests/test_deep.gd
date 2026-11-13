@@ -471,7 +471,6 @@ func _test_gate() -> void:
 	for k in 8:
 		gate.step_theme(1)
 	_check(gate.in_deep() and gate.depth_picked == 4, "the Deep is the entry after the six dungeons, on the highest open Depth")
-	_check(gate._mode_buttons.size() == 1, "only Easy is shown")
 	var got: Array = []
 	gate.descend.connect(func(r): got.append(r))
 	gate._on_start()

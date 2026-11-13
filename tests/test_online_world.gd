@@ -144,6 +144,7 @@ func _init() -> void:
 		test_a_duelist_who_leaves_loses,
 		test_replicas_are_not_pushed,
 		test_a_skip_ahead_is_eased,
+		test_every_message_to_a_guest_has_a_letter_of_its_own,
 	]
 	for t in tests:
 		_current = t.get_method()
@@ -268,6 +269,13 @@ func _scenes() -> void:
 	_check(guest.link.remotes[0].next_frame > before, "the room goes on behind the chest")
 	yard.chest.close()
 	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
+	# The Training pen page is there: a change starts the pen again in this screen's sim, the other player stays.
+	_check(yard.pen_options != null and yard.menu.pen == yard.pen_options, "the Online courtyard has the Training pen page")
+	yard.pen_options.behavior = PenOptions.cycle(yard.pen_options.behavior, 1, PenOptions.BEHAVIOR_NAMES.size())
+	yard._on_pen_changed()
+	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null and yard.world.fighter_of(1) in yard.sim.fighters,
+		"a pen change keeps the other player in the new sim")
+	_check(yard.link.remotes.size() == 1, "and the dummy never enters the room (the link knows only the players)")
 	# A new character finds the shops closed (StopReveal); from level 5 they open.
 	yard.use_spot(&"blacksmith")
 	_check(not yard._shop_of(&"blacksmith").visible, "a new character finds the Celestial Blacksmith closed in the room too")
@@ -392,6 +400,48 @@ func _yard_duel(net: Net, yard, guest: Player) -> void:
 	tick.call(10, true)
 	_check(yard.duel == null, "and giving up ends it")
 	_check(yard.link != null and not yard.link._over, "the room stays open")
+	# The Pit Marshal's challenge: pick a player in the yard, they accept, and the ordinary duel starts.
+	var gid: int = guest.link.my_id
+	yard.link.pit_yard = LAYOUT.yard_rect(LAYOUT.duel_pit_door_x)
+	yard.sim.fighters[0].pos = LAYOUT.pit_marks[0] * CombatSim.UNITS_PER_PX
+	tick.call(3)
+	yard._use_cooldown = 0
+	yard.use_spot(&"duel_pit")
+	_check(yard.challenge_card.is_open() and yard.link.players_in_pit().is_empty(), "the Marshal's card opens (nobody else is in the yard yet)")
+	yard.challenge_card.close()
+	guest.fighter().pos = LAYOUT.pit_marks[1] * CombatSim.UNITS_PER_PX
+	guest.world.step(SimInput.new())
+	tick.call(10)
+	_check(yard.link.players_in_pit().size() == 1 and yard.link.players_in_pit()[0] == gid, "the other player standing in the yard is listed")
+	var got := {"challenged": -1, "answers": []}
+	guest.link.challenged.connect(func(from: int): got.challenged = from)
+	guest.link.challenge_answered.connect(func(id: int, result: int): got.answers.append([id, result]))
+	yard.use_spot(&"duel_pit")
+	_check(yard.challenge_card.is_open() and yard._menu_up(), "the card lists them and the courtyard waits")
+	yard.challenge_card._opened = 0
+	yard.challenge_card.buttons[0].pressed.emit()
+	tick.call(5)
+	_check(got.challenged == 0, "the other player is challenged")
+	guest.link.answer_challenge(0, false)
+	tick.call(5)
+	_check(yard.duel == null and not yard.link.dueling(), "a decline starts no duel")
+	guest.link.challenge(0)
+	tick.call(5)
+	_check(yard.challenge_card.is_open() and yard.challenge_card.challenger == gid, "a challenge to the host shows the card with the challenger")
+	yard.challenge_card._opened = 0
+	yard.challenge_card.buttons[0].pressed.emit()
+	tick.call(5)
+	_check(yard.duel != null and guest.duel != null, "accepting starts the dueling ground's duel")
+	yard._back()
+	tick.call(10, true)
+	# Not in the yard: no challenge.
+	guest.fighter().pos = LAYOUT.spawn * CombatSim.UNITS_PER_PX
+	tick.call(5)
+	yard.sim.fighters[0].pos = LAYOUT.pit_marks[0] * CombatSim.UNITS_PER_PX
+	tick.call(3)
+	guest.link.challenge(0)
+	tick.call(5)
+	_check(not yard.challenge_card.is_open() or yard.challenge_card.challenger < 0, "a player outside the yard cannot challenge")
 
 
 ## The online courtyard's side of watching: a seat in the stands shows the
@@ -957,3 +1007,21 @@ func test_a_skip_ahead_is_eased() -> void:
 	_check(f.pos.x == 4000, "a skip of 80 px is eased, half the way")
 	OnlineWorld.ease_onto(f, {"pos": Vector2i(200000, 0), "facing": 0, "snap": false})
 	_check(f.pos.x == 200000, "a far one still jumps")
+
+
+## Two messages with one letter: the second is never read (the Duel Pit challenge once took "c", the join
+## called off, and a party stalled on a join that never arrived).
+func test_every_message_to_a_guest_has_a_letter_of_its_own() -> void:
+	var source: String = (load("res://scripts/net/world_link.gd") as GDScript).source_code
+	var body := source.substr(source.find("func _guest_gets("))
+	body = body.substr(0, body.find("\nfunc ", 5))
+	var seen := {}
+	var twice: Array[String] = []
+	for line in body.split("\n"):
+		if line.begins_with("\t\t\"") and line.strip_edges().ends_with(":"):
+			var label := line.strip_edges()
+			if seen.has(label):
+				twice.append(label)
+			seen[label] = true
+	_check(seen.size() > 10, "the guest's message labels were found (%d)" % seen.size())
+	_check(twice.is_empty(), "no letter is used twice: %s" % [twice])
