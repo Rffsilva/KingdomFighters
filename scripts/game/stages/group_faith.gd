@@ -18,6 +18,7 @@ const STAGES := {
 	&"faith_strike": preload("res://scripts/game/stages/faith_strike_stage.gd"),
 	&"faith_blessing": preload("res://scripts/game/stages/faith_blessing_stage.gd"),
 	&"faith_ascension": preload("res://scripts/game/stages/faith_ascension_stage.gd"),
+	&"faith_sp_emblem": preload("res://scripts/game/stages/faith_sp_emblem_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -75,4 +76,16 @@ const SKILLS := {
 	&"aegis_of_flame": &"faith_blessing",
 	&"avatar_of_light": &"faith_ascension",
 	&"sun_champion": &"faith_ascension",
+	&"aegis_of_faith": &"faith_sp_emblem",
+	&"iron_saint": &"faith_sp_emblem",
+	&"benediction": &"faith_sp_emblem",
+	&"blessed_armor": &"faith_sp_emblem",
+	&"heal": &"faith_sp_emblem",
+	&"martyrs_stand": &"faith_sp_emblem",
+	&"mending_light": &"faith_sp_emblem",
+	&"miracle_of_mending": &"faith_sp_emblem",
+	&"penitent_prayer": &"faith_sp_emblem",
+	&"psalm_of_mending": &"faith_sp_emblem",
+	&"renewing_aura": &"faith_sp_emblem",
+	&"vigil_flame": &"faith_sp_emblem",
 }
