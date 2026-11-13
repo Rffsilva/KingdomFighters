@@ -151,29 +151,19 @@ func spire(base: Vector2, h: float, w: float, al: float, tint: Color, lean := 0.
 
 
 
-## A floor slab round `c`, `size` px, turned `ang`, lifted `lift` px off the floor (its side face shows).
+## How much of a slab's size its thickness is, and the least it is (px).
+const SLAB_THICK := 0.2
+const SLAB_THICK_MIN := 5.0
+## A floor slab round `c`, `size` px, turned `ang`, lifted `lift` px off the floor: a solid block (top face and the
+## front faces the camera sees), with a drop shadow on the floor when it hangs in the air.
 func slab(c: Vector2, size: float, ang: float, lift: float, al: float, tint: Color) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
-	var top := PackedVector2Array()
-	for k in 4:
-		var a := ang + TAU * k / 4.0 + PI * 0.25
-		top.append(ground(c, Vector2.from_angle(a) * size * 0.7) - Vector2(0, lift))
 	if lift > 1.0:
-		# The side face: from the lowest edge of the top down to the floor.
-		var lo := 0
-		for k in 4:
-			if top[k].y > top[lo].y:
-				lo = k
-		var a1 := top[(lo + 3) % 4]
-		var a2 := top[(lo + 1) % 4]
-		var b := top[lo]
-		var side1 := PackedVector2Array([a1, b, b + Vector2(0, lift), a1 + Vector2(0, lift)])
-		var side2 := PackedVector2Array([b, a2, a2 + Vector2(0, lift), b + Vector2(0, lift)])
-		inked(side1, shade_tone(Color(st.stone.lerp(tint, 0.2), al)), INK_FINE)
-		inked(side2, lit_tone(Color(st.stone.lerp(tint, 0.2), al)), INK_FINE)
-	inked(top, lit_tone(Color(st.stone_light.lerp(tint, ROCK_TINT * 0.6), al)), INK_FINE)
+		drop_shadow(c, lift, size * 0.7, al)
+	solid_box(c - Vector2(0, lift), size * 0.95, size * 0.95, maxf(size * SLAB_THICK, SLAB_THICK_MIN),
+		st.stone_light.lerp(tint, ROCK_TINT * 0.6), al, ang)
 
 
 ## How much a crack's body is lightened toward bone so it reads on dark stone, and how much wider it draws.
@@ -243,38 +233,61 @@ func speed_lines(c: Vector2, dir: Vector2, n: int, length: float, spread: float,
 		band_line(a, a - dir * length * (0.5 + 0.5 * noise(k, seed + 5)), Color(colors[1], 0.8 * al), 2.5, 3.0, 0.5)
 
 
-## A great fist seen from the side at `c`, `size` px, its knuckles toward `dir` (screen): a clenched block
-## with four knuckle ridges and a thumb, in `fill`.
-func fist(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void:
+## How a fist is built (share of its size): the block's width, depth and height, the knuckle balls' radius and
+## the thumb's width and length, the forearm's width and height, the finger creases' length.
+const FIST_W := 1.0
+const FIST_D := 0.7
+const FIST_H := 0.55
+const FIST_KNUCKLE := 0.13
+const FIST_THUMB := 0.26
+const FIST_THUMB_LEN := 0.8
+const FIST_ARM_W := 0.62
+const FIST_ARM_H := 1.3
+const FIST_CREASE := 0.22
+
+## A clenched fist as a solid at `c` (its middle), `size` px across: a block (its back lit on top), four knuckle
+## balls along the front edge with creases between them, and the thumb folded across them, or (`thumb_out`)
+## stuck out and hanging down in front. The block stands on the floor point under `c` plus half its height.
+func fist_block(c: Vector2, size: float, fill: Color, al: float, thumb_out := false) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
-	var f := dir.normalized()
-	var s := f.orthogonal()
-	var w := size * 0.5
-	var back := c - f * size * 0.45
-	var front := c + f * size * 0.45
-	# The fist block, rounded at the knuckles.
-	var pts := PackedVector2Array([back + s * w * 0.9, front + s * w - f * size * 0.08, front + s * w * 0.5 + f * size * 0.06,
-		front - s * w * 0.5 + f * size * 0.06, front - s * w - f * size * 0.08, back - s * w * 0.9])
-	inked_thick(pts, Color(fill, al), INK_HEAVY)
-	# Finger lines and knuckle ridges.
-	for k in 3:
-		var q := -w + w * 2.0 * (k + 1) / 4.0
-		var a := front + s * q
-		v.draw_line(a, a - f * size * 0.32, Color(st.ink, 0.8 * al), INK_FINE)
-	v.draw_line(front + s * w * 0.8 - f * size * 0.04, front - s * w * 0.8 - f * size * 0.04, Color(fill.lightened(0.35), al), INK)
-	# The thumb across the fingers.
-	var thumb := PackedVector2Array([c - s * w * 0.95 - f * size * 0.2, c - s * w * 0.95 + f * size * 0.25,
-		c - s * w * 0.55 + f * size * 0.3, c - s * w * 0.5 - f * size * 0.1])
-	inked_thick(thumb, Color(fill.darkened(0.12), al), INK_FINE)
-	# The wrist.
-	var wrist := PackedVector2Array([back + s * w * 0.7, back + s * w * 0.6 - f * size * 0.35,
-		back - s * w * 0.6 - f * size * 0.35, back - s * w * 0.7])
-	inked_thick(wrist, Color(fill.darkened(0.25), al), INK)
+	var h := size * FIST_H
+	var foot := c + Vector2(0, h * 0.5)
+	var front_y := foot.y + size * FIST_D * 0.5 * ArenaView.Y_SCALE - h
+	solid_box(foot, size * FIST_W, size * FIST_D, h, fill, al)
+	for k in 4:
+		var x := (k - 1.5) * size * FIST_W * 0.25
+		var p := Vector2(c.x + x, front_y + h * 0.35)
+		solid_ball(p, size * FIST_KNUCKLE, fill.lerp(st.bone, 0.12), al)
+		if k > 0:
+			v.draw_line(p + Vector2(-size * FIST_W * 0.125, size * FIST_KNUCKLE * 0.5),
+				p + Vector2(-size * FIST_W * 0.125, size * FIST_CREASE), Color(st.ink, 0.8 * al), INK_FINE)
+	var at := Vector2(c.x - size * FIST_W * 0.34, front_y + h * 0.3)
+	if thumb_out:
+		solid_blade(at, at + Vector2(0, size * FIST_THUMB_LEN), size * FIST_THUMB, fill.lerp(st.bone, 0.15), al)
+		solid_ball(at, size * FIST_THUMB * 0.55, fill, al)
+	else:
+		solid_blade(at + Vector2(-size * 0.1, 0), at + Vector2(size * FIST_W * 0.46, size * 0.04), size * FIST_THUMB,
+			fill.darkened(0.1), al)
 
 
-## A greatsword blade from `base` along `dir`: `length` long, `width` wide, a guard and a fuller.
+## A great fist seen from the side at `c`, `size` px, its knuckles toward `_dir` (screen): the fist solid.
+func fist(c: Vector2, size: float, _dir: Vector2, fill: Color, al: float) -> void:
+	fist_block(c, size, fill, al)
+
+
+## A clenched fist at `c` (`size` px across) with its forearm rising up out of the frame behind it: a pillar for
+## the arm, the fist solid over its foot, in `fill`.
+func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
+	if al <= 0.01:
+		return
+	solid_pillar(c + Vector2(0, size * 0.1), size * FIST_ARM_H, size * FIST_ARM_W, fill.darkened(0.2), al)
+	fist_block(c + Vector2(0, size * 0.1), size, fill, al)
+
+
+## A greatsword from `base` along `dir` (screen): `length` long, `width` wide, in `colors[0]`'s steel: a faceted blade
+## (two facets along its ridge) with a glowing fuller, a crossguard blade and a wooden grip, each a solid.
 func blade(base: Vector2, dir: Vector2, length: float, width: float, colors: Array, al: float) -> void:
 	if al <= 0.01:
 		return
@@ -282,51 +295,61 @@ func blade(base: Vector2, dir: Vector2, length: float, width: float, colors: Arr
 	var f := dir.normalized()
 	var s := f.orthogonal()
 	var tip := base + f * length
-	var pts := PackedVector2Array([base + s * width * 0.5, tip - f * width * 0.8 + s * width * 0.4, tip,
-		tip - f * width * 0.8 - s * width * 0.4, base - s * width * 0.5])
-	inked_thick(pts, Color(st.bone.lerp(colors[0], 0.35), al), INK)
-	v.draw_line(base + f * width * 0.3, tip - f * width * 1.2, Color(colors[0], al), maxf(2.0, width * 0.18))
-	band_line(base + s * width * 1.1, base - s * width * 1.1, Color(st.grace_dark, al), maxf(4.0, width * 0.3), 3.0, 0.9)
-	band_line(base, base - f * width * 1.4, Color(st.wood_light, al), maxf(4.0, width * 0.28), 3.0, 0.9)
+	solid_blade(base - f * width * 1.4, base, width * 0.28, st.wood_light, al)
+	solid_blade(base, tip, width, st.bone.lerp(colors[0], 0.35), al)
+	v.draw_line(base + f * width * 0.4, tip - f * width * 1.2, Color(colors[0], al), maxf(2.0, width * 0.14))
+	solid_blade(base + s * width * 1.1, base - s * width * 1.1, width * 0.3, st.grace_dark, al)
 
 
-## An axe: a crescent head at `c` on a haft along `haft` (screen), `size` px, the edge glowing.
-func axe(c: Vector2, haft: Vector2, size: float, colors: Array, al: float) -> void:
+## An axe head's thinnest look (share of its width) when it turns edge on, and its thickness (share of its size).
+const AXE_EDGE_MIN := 0.28
+const AXE_THICK := 0.12
+## An axe: a crescent head at `c` on a haft along `haft` (screen), `size` px, the edge glowing. The head is a
+## slab with thickness; `spin` (radians) turns it about the haft so it shows its face, then its thin edge.
+func axe(c: Vector2, haft: Vector2, size: float, colors: Array, al: float, spin := 0.0) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
 	var h := haft.normalized()
 	var edge := h.orthogonal()
-	band_line(c - h * size * 0.7, c + h * size * 0.9, Color(st.wood_light, al), maxf(3.0, size * 0.12), 3.0, 0.9)
-	var head := PackedVector2Array([c - h * size * 0.2, c + edge * size * 0.35 - h * size * 0.45,
-		c + edge * size * 0.62 - h * size * 0.15, c + edge * size * 0.66 + h * size * 0.2,
-		c + edge * size * 0.35 + h * size * 0.45, c + h * size * 0.2])
-	inked_thick(head, Color(st.bone.lerp(colors[0], 0.4), al), INK)
-	v.draw_line(c + edge * size * 0.62 - h * size * 0.15, c + edge * size * 0.66 + h * size * 0.2,
+	var turn := lerpf(AXE_EDGE_MIN, 1.0, absf(cos(spin)))
+	solid_blade(c - h * size * 0.7, c + h * size * 0.9, size * 0.14, st.wood_light, al)
+	var head := PackedVector2Array([c - h * size * 0.2, c + edge * size * 0.35 * turn - h * size * 0.45,
+		c + edge * size * 0.62 * turn - h * size * 0.15, c + edge * size * 0.66 * turn + h * size * 0.2,
+		c + edge * size * 0.35 * turn + h * size * 0.45, c + h * size * 0.2])
+	thick(head, side_vec(size * AXE_THICK), st.bone.lerp(colors[0], 0.4), al, INK)
+	v.draw_line(c + edge * size * 0.62 * turn - h * size * 0.15, c + edge * size * 0.66 * turn + h * size * 0.2,
 		Color(colors[1], al), maxf(2.0, size * 0.08))
 
 
-## A pair of curved horns round `c` (the head between them), `size` px wide, sweeping up and out.
+## A horn's build: segments, how far it reaches out and curls forward (share of its length), how much it rises, its
+## tip's width (share of the root's).
+const HORN_SEGS := 4
+const HORN_OUT := 0.7
+const HORN_CURL := 0.6
+const HORN_TIP := 0.12
+
+## One curved horn: a tapering chain of faceted blades from `root`, `length` px, reaching out along `out` (a screen
+## unit), curling toward `fwd` and rising `rise` px per px of length.
+func horn(root: Vector2, out: Vector2, fwd: Vector2, length: float, width: float, fill: Color, al: float, rise := 0.0) -> void:
+	var prev := root
+	for k in HORN_SEGS:
+		var u := float(k + 1) / HORN_SEGS
+		var p := root + out * length * HORN_OUT * u + fwd * length * HORN_CURL * u * u - Vector2(0, length * rise * u)
+		var w := width * (1.0 - (1.0 - HORN_TIP) * float(k) / HORN_SEGS)
+		solid_blade(prev, p, w, fill, al)
+		prev = p
+
+
+## A pair of curved horns round `c` (the head between them), `size` px wide, sweeping out and up, each a solid.
 func horns(c: Vector2, size: float, fill: Color, al: float) -> void:
 	if al <= 0.01:
 		return
 	for sgn in [-1.0, 1.0]:
-		var pts := PackedVector2Array()
-		var steps := 6
-		for k in steps + 1:
-			var u := float(k) / steps
-			var x: float = sgn * size * (0.18 + 0.5 * u)
-			var y: float = -size * (0.05 + 0.55 * u * u) + size * 0.12 * sin(PI * u)
-			pts.append(c + Vector2(x, y + size * 0.09 * (1.0 - u)))
-		for k in range(steps, -1, -1):
-			var u := float(k) / steps
-			var x: float = sgn * size * (0.18 + 0.5 * u) * (1.0 - 0.06 * (1.0 - u))
-			var y: float = -size * (0.05 + 0.55 * u * u) + size * 0.12 * sin(PI * u)
-			pts.append(c + Vector2(x, y - size * 0.09 * (1.0 - u)))
-		inked_thick(pts, Color(fill, al), INK)
+		horn(c + Vector2(sgn * size * 0.16, size * 0.05), Vector2(sgn, 0.0), Vector2(0, -1), size * 0.9, size * 0.2, fill, al)
 
 
-## A laurel wreath arc round `c` (radius `r`, from..to radians, screen), leaves in pairs.
+## A laurel wreath arc round `c` (radius `r`, from..to radians, screen), leaves in pairs, each leaf a faceted blade.
 func laurel(c: Vector2, r: float, from: float, to: float, leaves: int, colors: Array, al: float, squash := 1.0) -> void:
 	if al <= 0.01:
 		return
@@ -344,9 +367,7 @@ func laurel(c: Vector2, r: float, from: float, to: float, leaves: int, colors: A
 		for side in [-1.0, 1.0]:
 			var leaf_dir: Vector2 = (tang + out * side * 0.9).normalized()
 			var l := r * 0.22
-			var lp := PackedVector2Array([at, at + leaf_dir * l * 0.5 + leaf_dir.orthogonal() * l * 0.22, at + leaf_dir * l,
-				at + leaf_dir * l * 0.5 - leaf_dir.orthogonal() * l * 0.22])
-			inked(lp, Color(st.grace.lerp(colors[0], 0.25), al), INK_FINE)
+			solid_blade(at, at + leaf_dir * l, l * 0.5, st.grace.lerp(colors[0], 0.25), al)
 
 
 ## A flame tongue (the view's) at `base`, `size` px tall.
@@ -389,8 +410,8 @@ func floor_poly(feet: Vector2, flat: PackedVector2Array, fill: Color, width := 3
 	inked(pts, fill, width)
 
 
-## A billowing cloud of `puffs` round lumps across `w` x `h` centred on `c`, with one merged ink outline (all
-## the inks first, then all the fills) and a lit top on each lump.
+## A billowing cloud of `puffs` round lumps across `w` x `h` centred on `c`: each lump a solid ball (lit top left,
+## shaded below), the far ones (higher up) drawn first.
 func cloud(c: Vector2, w: float, h: float, puffs: int, fill: Color, al: float, seed: int) -> void:
 	if al <= 0.01 or w < 2.0:
 		return
@@ -401,69 +422,70 @@ func cloud(c: Vector2, w: float, h: float, puffs: int, fill: Color, al: float, s
 		var arch := sin(PI * u)
 		var r := h * (0.32 + 0.2 * arch) * (0.85 + 0.3 * noise(seed, k))
 		spots.append([c + Vector2(x, -arch * h * 0.25 + (noise(k, seed) - 0.5) * h * 0.15), r])
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return a[0].y < b[0].y)
 	for s in spots:
-		v.draw_circle(s[0], s[1] + INK, Color(style().ink, 0.85 * al))
-	for s in spots:
-		v.draw_circle(s[0], s[1], Color(fill, al))
-	for s in spots:
-		v.draw_circle(s[0] - Vector2(s[1] * 0.2, s[1] * 0.3), s[1] * 0.5, Color(fill.lightened(0.3), al))
+		solid_ball(s[0], s[1], fill, al)
 
 
-## A clenched fist seen from the front at `c` (`size` px across), its forearm rising up out of the frame: four
-## curled fingers in a row, the thumb folded across them, in `fill`.
-func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
-	if al <= 0.01:
-		return
-	var st := style()
-	var w := size * 0.5
-	inked_thick(PackedVector2Array([c + Vector2(-w * 0.62, -size * 0.1), c + Vector2(w * 0.62, -size * 0.1),
-		c + Vector2(w * 0.5, -size * 1.4), c + Vector2(-w * 0.5, -size * 1.4)]), Color(fill.darkened(0.2), al), INK)
-	inked_thick(PackedVector2Array([c + Vector2(-w * 0.66, -size * 0.36), c + Vector2(w * 0.66, -size * 0.36),
-		c + Vector2(w * 0.64, -size * 0.52), c + Vector2(-w * 0.64, -size * 0.52)]), Color(st.grace_dark, al), INK_FINE)
-	inked_thick(PackedVector2Array([c + Vector2(-w, -size * 0.25), c + Vector2(w, -size * 0.25), c + Vector2(w * 0.95, size * 0.32),
-		c + Vector2(-w * 0.95, size * 0.32)]), Color(fill, al), INK_HEAVY)
-	for k in 4:
-		var x0 := -w + w * 0.5 * k
-		var finger := PackedVector2Array()
-		for n in 9:
-			var q := PI * n / 8.0
-			finger.append(c + Vector2(x0 + w * 0.25 - cos(q) * w * 0.24, size * 0.3 + sin(q) * size * 0.1))
-		finger.append(c + Vector2(x0 + w * 0.48, -size * 0.05))
-		finger.append(c + Vector2(x0 + w * 0.02, -size * 0.05))
-		inked_thick(finger, Color(fill.lightened(0.08), al), INK)
-	inked_thick(PackedVector2Array([c + Vector2(-w * 0.95, -size * 0.12), c + Vector2(w * 0.2, -size * 0.05), c + Vector2(w * 0.25, size * 0.08),
-		c + Vector2(-w * 0.9, size * 0.06)]), Color(fill.darkened(0.08), al), INK)
 
 
-## A skull facing the camera: cranium, jaw, eye sockets lit red, horns if `horned`.
+## A skull's build (share of its size): the cranium's radius, the jaw's width, depth and height, the sockets' size.
+const SKULL_R := 0.34
+const SKULL_JAW_W := 0.9
+const SKULL_JAW_H := 0.55
+const SKULL_SOCKET := 0.27
+## A skull as a solid: a cranium ball, a jaw block under its front with teeth, two dark sockets with a red glint
+## and a nose hole on the ball's lower face, horns (curved solids) if `horned`.
 func skull(c: Vector2, size: float, al: float, horned := false) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
+	var r := size * SKULL_R
 	if horned:
-		horns(c - Vector2(0, size * 0.12), size * 1.1, st.bone.darkened(0.15), al)
-	var cran := PackedVector2Array()
-	for k in 12:
-		var ang := PI + PI * k / 11.0
-		cran.append(c + Vector2(cos(ang) * size * 0.32, sin(ang) * size * 0.34))
-	cran.append(c + Vector2(size * 0.3, size * 0.1))
-	cran.append(c + Vector2(size * 0.18, size * 0.2))
-	cran.append(c + Vector2(-size * 0.18, size * 0.2))
-	cran.append(c + Vector2(-size * 0.3, size * 0.1))
-	inked_thick(cran, Color(st.bone, al), INK_HEAVY)
-	var jaw := PackedVector2Array([c + Vector2(-size * 0.18, size * 0.2), c + Vector2(size * 0.18, size * 0.2),
-		c + Vector2(size * 0.14, size * 0.38), c + Vector2(-size * 0.14, size * 0.38)])
-	inked_thick(jaw, Color(st.bone.darkened(0.1), al), INK)
+		horns(c - Vector2(0, r * 0.1), size * 1.1, st.bone.darkened(0.15), al)
+	var jaw_foot := c + Vector2(0, r * 1.05)
+	solid_box(jaw_foot, r * SKULL_JAW_W * 2.0, r * 1.1, r * SKULL_JAW_H, st.bone.darkened(0.1), al)
+	var jaw_front := jaw_foot.y + r * 0.55 * ArenaView.Y_SCALE - r * SKULL_JAW_H
 	for k in 3:
-		var x := -size * 0.09 + size * 0.09 * k
-		v.draw_line(c + Vector2(x, size * 0.2), c + Vector2(x, size * 0.32), Color(st.ink, al), INK_FINE)
+		var x := c.x + (k - 1) * r * 0.36
+		v.draw_line(Vector2(x, jaw_front), Vector2(x, jaw_front + r * 0.4), Color(st.ink, al), INK_FINE)
+	solid_ball(c, r, st.bone, al)
 	for sgn in [-1.0, 1.0]:
-		var eye := c + Vector2(sgn * size * 0.13, -size * 0.02)
-		inked_thick(PackedVector2Array([eye + Vector2(-size * 0.09, -size * 0.06), eye + Vector2(size * 0.09, -size * 0.04),
-			eye + Vector2(size * 0.05, size * 0.08), eye + Vector2(-size * 0.07, size * 0.07)]), Color(st.ink, al), INK_FINE)
-		facet(eye, size * 0.035, Color(st.health.lightened(0.2), al))
-	inked_thick(PackedVector2Array([c + Vector2(0, size * 0.06), c + Vector2(size * 0.04, size * 0.14), c + Vector2(-size * 0.04, size * 0.14)]),
-		Color(st.ink, al), INK_FINE)
+		var eye := c + Vector2(sgn * r * 0.42, r * 0.18)
+		v.draw_colored_polygon(_ell(eye, r * SKULL_SOCKET, r * SKULL_SOCKET * 1.1, 10), Color(st.ink, al))
+		v.draw_circle(eye + Vector2(0, r * 0.03), r * 0.08, Color(st.health.lightened(0.2), al))
+	v.draw_colored_polygon(PackedVector2Array([c + Vector2(0, r * 0.4), c + Vector2(r * 0.1, r * 0.62), c + Vector2(-r * 0.1, r * 0.62)]),
+		Color(st.ink, al))
+
+
+## A bull's head as a solid at `c`, `size` px, leading toward `dir` (screen): a head ball, a snout ball in front of
+## it with two dark nostrils, two ears, eyes and two curved horns (the far one drawn first, the near one last),
+## the horns curling toward `dir`. The head hangs over `c`, so give it a drop shadow on the floor under it.
+const BULL_HEAD := 0.26
+const BULL_SNOUT := 0.55
+func bull_head(c: Vector2, size: float, dir: Vector2, fill: Color, al: float, horn_fill: Color) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var r := size * BULL_HEAD
+	var f := dir.normalized()
+	var o := f.orthogonal()
+	if o.y < 0.0 or (is_zero_approx(o.y) and o.x < 0.0):
+		o = -o
+	var snout := c + f * r * 1.05 + Vector2(0, r * 0.2)
+	for sgn in [-1.0]:
+		horn(c + o * sgn * r * 0.7 - f * r * 0.1, o * sgn + Vector2(0, -0.3), f, size * 0.62, r * 0.7, horn_fill, al, 0.18)
+	solid_ball(c, r, fill, al)
+	for sgn in [-1.0, 1.0]:
+		solid_blade(c + o * sgn * r * 0.75 - f * r * 0.3, c + o * sgn * r * 1.25 - f * r * 0.5, r * 0.5, fill.darkened(0.15), al)
+	solid_ball(snout, r * BULL_SNOUT, fill.lerp(st.bone, 0.25), al)
+	for sgn in [-1.0, 1.0]:
+		v.draw_circle(snout + (o * sgn * 0.22 + f * 0.1) * r * BULL_SNOUT + Vector2(0, r * 0.1), r * 0.1, Color(st.ink, al))
+		var eye: Vector2 = c + f * r * 0.35 + o * sgn * r * 0.42 - Vector2(0, r * 0.12)
+		v.draw_circle(eye, r * 0.12, Color(st.ink, al))
+		v.draw_circle(eye, r * 0.05, Color(st.bone, al))
+	for sgn in [1.0]:
+		horn(c + o * sgn * r * 0.7 - f * r * 0.1, o * sgn + Vector2(0, -0.3), f, size * 0.62, r * 0.7, horn_fill, al, 0.18)
 
 
 # --- Specials (a motif a few times a second: quick, one bold shape, never a show) ---
@@ -501,34 +523,35 @@ func sp_spot(run: Dictionary, ahead_px: float) -> Vector2:
 	return prey_feet(run, ahead_px)
 
 
-## A thumb pointing down (a fist with the thumb out), `size` px, for the crowd's verdict.
+## A thumb pointing down (a fist with the thumb stuck out and hanging), `size` px, for the crowd's verdict.
 func thumb_down(c: Vector2, size: float, fill: Color, al: float) -> void:
-	var s := size
-	var pts := PackedVector2Array([c + Vector2(-0.5, -0.6) * s, c + Vector2(0.5, -0.6) * s, c + Vector2(0.55, -0.1) * s,
-		c + Vector2(0.2, 0.0) * s, c + Vector2(0.2, 0.7) * s, c + Vector2(-0.1, 0.9) * s, c + Vector2(-0.3, 0.7) * s,
-		c + Vector2(-0.3, 0.0) * s, c + Vector2(-0.55, -0.1) * s])
-	inked_thick(pts, Color(fill, al), INK)
-	for k in 3:
-		v.draw_line(c + Vector2(-0.3 + 0.3 * k, -0.55) * s, c + Vector2(-0.3 + 0.3 * k, -0.15) * s, Color(style().ink, 0.7 * al), INK_FINE)
+	fist_block(c, size, fill, al, true)
 
 
-## A spiked ball (a morning star's head, a flail's) at `c`, `r` px, with `spikes` points round it.
+## A spiked ball (a morning star's head, a flail's) at `c`, `r` px, with `spikes` points round it: the spikes on its
+## far side drawn behind the ball, those on its near side over it.
 func spiked_ball(c: Vector2, r: float, spikes: int, fill: Color, al: float) -> void:
 	cast(c + Vector2(0, r * 1.2), r, r * 1.5, al * 0.6)
+	var near := []
 	for k in spikes:
 		var d := Vector2.from_angle(TAU * k / spikes + 0.3)
-		solid_blade(c + d * r * 0.8, c + d * r * 1.55, r * 0.44, Color(style().stone_light, al))
+		if d.y < 0.0:
+			solid_blade(c + d * r * 0.8, c + d * r * 1.55, r * 0.44, Color(style().stone_light, al))
+		else:
+			near.append(d)
 	solid_ball(c, r, Color(fill, al))
+	for d in near:
+		solid_blade(c + d * r * 0.8, c + d * r * 1.55, r * 0.44, Color(style().stone_light, al))
 
 
 
 
-## A chain of `links` rings from `a` to `b`.
-func chain_line(a: Vector2, b: Vector2, links: int, colors: Array, al: float) -> void:
+## A chain of `links` solid links from `a` to `b`, hanging in a sag of `sag` px between them.
+func chain_line(a: Vector2, b: Vector2, links: int, colors: Array, al: float, sag := 0.0) -> void:
 	for k in links + 1:
-		var p := a.lerp(b, float(k) / links)
-		v.draw_circle(p, 4.5, Color(style().ink, 0.85 * al))
-		v.draw_circle(p, 2.8, Color(style().stone_light.lerp(colors[0], 0.3), al))
+		var u := float(k) / links
+		var p := a.lerp(b, u) + Vector2(0, sag * 4.0 * u * (1.0 - u))
+		solid_ball(p, 3.6, style().stone_light.lerp(colors[0], 0.3), al)
 
 ## A Special reads small beside a Super; its pieces are drawn this much larger than the rung's size.
 const SP_BOOST := 2.4
