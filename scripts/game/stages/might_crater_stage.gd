@@ -13,7 +13,7 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_crater"
 const AFTER_TICKS := 140
 ## The fists: size, how high they fall from, how far out either side (share of the reach).
-const FIST := 96.0
+const FIST := 130.0
 const FIST_FROM := 280.0
 const FIST_OUT := 0.9
 ## Chevrons dragging in.
@@ -30,7 +30,7 @@ const WAVE_RISE := 9.0
 ## The pit: its share of the reach, rim rocks; the leap arc's height and dots.
 const PIT := 0.55
 ## How deep a fist dent and the crater are (px; the crater's is a share of its radius).
-const DENT_DEPTH := 8.0
+const DENT_DEPTH := 12.0
 const PIT_DEPTH := 0.3
 const RIM_ROCKS := 12
 const LEAP_H := 120.0
@@ -40,7 +40,7 @@ const SHOCK_SLABS := 12
 const SHOCK_TICKS := 16
 ## The peak: spires, height, ticks it stands before it shatters, shards.
 const PEAK_SPIRES := 7
-const PEAK_H := 210.0
+const PEAK_H := 260.0
 const PEAK_STAND := 14
 const PEAK_SHARDS := 10
 

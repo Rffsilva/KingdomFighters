@@ -9,10 +9,10 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_fissure"
 const AFTER_TICKS := 150
 ## The wind-up crater at the feet and its cracks.
-const SLAM_R := 46.0
+const SLAM_R := 70.0
 ## The fissure's width, its jag (px), how often it zigs (px), slabs along its lips.
-const SPLIT_W := 18.0
-const JAG := 22.0
+const SPLIT_W := 34.0
+const JAG := 30.0
 const ZIG := 34.0
 const LIP_EVERY := 46.0
 ## The fan's spread (radians) and plates between the cracks.
@@ -20,8 +20,8 @@ const FAN := 0.32
 const PLATE_EVERY := 56.0
 ## Spires: how often along the path, their height and width, ticks they stand before sinking.
 const SPIKE_EVERY := 44.0
-const SPIKE_H := 110.0
-const SPIKE_W := 34.0
+const SPIKE_H := 170.0
+const SPIKE_W := 50.0
 const SPIKE_STAND := 18
 ## The slam crater's depth (share of its radius) and the split's depth (share of its width).
 const PIT_DEPTH := 0.3

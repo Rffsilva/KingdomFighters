@@ -9,18 +9,18 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_meteor"
 const AFTER_TICKS := 140
 ## The flail: ball size, orbit radius (share of the reach), its height, turns a tick, fire trail length.
-const BALL := 22.0
+const BALL := 34.0
 const ORBIT := 0.75
 const ORBIT_LIFT := 34.0
 const ORBIT_SPIN := 0.5
 const TRAIL := 1.8
 ## The meteor: size, how high it falls from.
-const METEOR := 46.0
+const METEOR := 84.0
 const METEOR_FROM := 320.0
 ## Hellfire: flames in the landing ring, the wall's flames and width (flat px).
 const RING_FLAMES := 10
 const WALL_FLAMES := 7
-const WALL_W := 150.0
+const WALL_W := 210.0
 ## Scorch marks along the wave's way.
 const SCORCH_EVERY := 40.0
 ## The scorch hollow's radius and depth (px).

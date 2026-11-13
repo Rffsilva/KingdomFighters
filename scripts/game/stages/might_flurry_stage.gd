@@ -11,12 +11,12 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_flurry"
 const AFTER_TICKS := 110
 ## The bone: length, knob size, height over the prey's feet; how far the halves fly.
-const BONE := 120.0
-const KNOB := 18.0
+const BONE := 170.0
+const KNOB := 28.0
 const BONE_LIFT := 110.0
 const SNAP_FLY := 70.0
 ## The flail heads: size, chain length, ticks a strike shows.
-const FLAIL := 22.0
+const FLAIL := 36.0
 const CHAIN := 110.0
 const STRIKE_TICKS := 5
 ## Links in a flail's chain and how far it sags.
@@ -26,9 +26,9 @@ const CHAIN_SAG := 10.0
 const CROSS := 90.0
 const CROSS_TICKS := 16
 ## Cuts: the most kept, their length; the thrown axe's size.
-const CUTS_MAX := 14
-const CUT_LEN := 90.0
-const AXE_SIZE := 46.0
+const CUTS_MAX := 18
+const CUT_LEN := 150.0
+const AXE_SIZE := 70.0
 
 
 func after_ticks() -> int:

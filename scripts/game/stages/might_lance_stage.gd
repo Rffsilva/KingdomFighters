@@ -8,14 +8,14 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_lance"
 const AFTER_TICKS := 120
 ## Avalanche: the wedge's length and width, rocks shoved ahead, their size; the Quake's spires and height.
-const WEDGE := 120.0
-const WEDGE_W := 46.0
+const WEDGE := 190.0
+const WEDGE_W := 76.0
 const PILE := 5
 const PILE_ROCK := 16.0
 const SPIRES := 7
-const SPIRE_H := 70.0
+const SPIRE_H := 120.0
 ## Impaler: shaft width, how far the Lift raises the prey, the Hurl's arc height and length, blood drops.
-const SHAFT_W := 7.0
+const SHAFT_W := 14.0
 const LIFT := 90.0
 const HURL_H := 120.0
 const HURL_LEN := 260.0

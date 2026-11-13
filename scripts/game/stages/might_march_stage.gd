@@ -13,8 +13,8 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_march"
 const AFTER_TICKS := 130
 ## Standards: pole height, flag size, flames on top.
-const POLE_H := 110.0
-const FLAG := 34.0
+const POLE_H := 170.0
+const FLAG := 60.0
 const POLE_FLAME := 26.0
 ## The pillar of fire: flames stacked, its width, ticks it burns.
 const PILLAR_FLAMES := 6
@@ -28,7 +28,7 @@ const SHIELD_W := 38.0
 const SHIELD_GAP := 44.0
 ## A branded cross and a footprint (flat px).
 const CROSS := 30.0
-const FOOT := 72.0
+const FOOT := 100.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8
 const STOMP_TICKS := 10
@@ -39,7 +39,7 @@ const LIP_SPIRES := 2
 const LIP_H := 66.0
 const TRENCH := 46.0
 const ERUPT_SPIRES := 10
-const ERUPT_H := 90.0
+const ERUPT_H := 120.0
 const ERUPT_TICKS := 10
 
 
@@ -204,9 +204,16 @@ func _crosses(run: Dictionary, al: float) -> void:
 		var flare := clampf(1.0 - float(age) / 8.0, 0.0, 1.0)
 		var s := CROSS * (1.0 + 0.4 * flare)
 		var t := s * 0.28
-		floor_poly(c, PackedVector2Array([Vector2(-t, -s), Vector2(t, -s), Vector2(t, -t), Vector2(s, -t), Vector2(s, t), Vector2(t, t),
-			Vector2(t, s), Vector2(-t, s), Vector2(-t, t), Vector2(-s, t), Vector2(-s, -t), Vector2(-t, -t)]),
-			Color(colors[0].lerp(colors[1], flare), (0.6 + 0.4 * flare) * al), INK)
+		# A tall cross standing in the floor: an upright post and a crossbar, lit, with a cast shadow and a glow.
+		var gold: Color = colors[0].lerp(colors[1], flare)
+		var ca := minf(1.0, (0.8 + 0.2 * flare) * al)
+		var h := s * 2.2
+		wash(c, s * 1.4, Color(colors[1], 0.12 * ca))
+		cast(c, t, h, ca)
+		solid_pillar(c, h, t * 2.0, gold, ca)
+		var bar_y := c - Vector2(0, h * 0.7)
+		thick(PackedVector2Array([bar_y + Vector2(-s * 0.7, -t), bar_y + Vector2(s * 0.7, -t), bar_y + Vector2(s * 0.7, t), bar_y + Vector2(-s * 0.7, t)]),
+			side_vec(t), lit_tone(gold), ca, INK)
 
 
 # --- Earthquake Rampage ---

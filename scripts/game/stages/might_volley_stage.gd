@@ -8,16 +8,16 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_volley"
 const AFTER_TICKS := 120
 ## Ragnarok: the raised crescent's radius and how high over the feet; the rolling wave's size; the rift's width.
-const CRESCENT := 120.0
+const CRESCENT := 170.0
 const CRESCENT_LIFT := 150.0
 const WAVE := 64.0
 const RIFT_W := 14.0
 ## Axe Storm: axes in the whirl, its radius and height, turns a tick; the axes' size; slash marks along the way.
 const AXES := 5
-const WHIRL := 46.0
+const WHIRL := 70.0
 const WHIRL_LIFT := 50.0
 const WHIRL_SPIN := 0.35
-const AXE := 34.0
+const AXE := 60.0
 const SLASH_EVERY := 55.0
 
 

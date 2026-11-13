@@ -10,17 +10,19 @@ const LOOK := &"might_execution"
 const AFTER_TICKS := 130
 ## The axe: haft length, head size, how far it swings (radians from overhead to the floor ahead).
 const HAFT := 170.0
-const HEAD := 70.0
+const HEAD := 100.0
 const SWING := 2.3
 const FALL_TICKS := 4
 ## The block line and the cleft (flat px).
-const BLOCK := 70.0
+const BLOCK := 100.0
 ## How deep the blood pool lies (px).
 const POOL_DEPTH := 3.0
 const CLEFT := 120.0
 ## The skull: size, height over the prey's head; the X: size, ticks it cuts.
-const SKULL := 70.0
+const SKULL := 50.0
 const SKULL_LIFT := 50.0
+## The skull stands on the floor this far beside the prey, not over it.
+const SKULL_SIDE := 70.0
 const X_SIZE := 130.0
 const X_TICKS := 14
 
@@ -143,7 +145,7 @@ func _sentence(run: Dictionary, al: float) -> void:
 	var prey := prey_feet(run, 60.0)
 	var t := tick() - int(run.hit_tick) if int(run.hit_tick) >= 0 else 0
 	var appear := ease_out(clampf(float(t) / 6.0, 0.0, 1.0))
-	var c := prey - Vector2(0, ArenaView.RIG.shoulder_height + 30.0 + SKULL_LIFT)
+	var c := prey + Vector2(SKULL_SIDE, -SKULL * size_of(run) * 0.45)
 	var cut := 0.0
 	if part(run) == 1 and int(run.at) >= run.action.startup:
 		cut = clampf(float(since_active(run)) / X_TICKS, 0.0, 1.0)
@@ -151,7 +153,7 @@ func _sentence(run: Dictionary, al: float) -> void:
 		cut = 1.0
 	var fade := 1.0 - cut * cut
 	var size := SKULL * size_of(run) * appear
-	drop_shadow(prey, ArenaView.RIG.shoulder_height + 30.0 + SKULL_LIFT, size * 0.6, al * fade)
+	cast(prey + Vector2(SKULL_SIDE, 0), size * 0.25, size * 0.6, al * fade)
 	if cut <= 0.0:
 		skull(c, size, al * appear)
 	else:
