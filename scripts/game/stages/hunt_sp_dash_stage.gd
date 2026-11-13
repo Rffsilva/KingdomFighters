@@ -137,13 +137,13 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var plant := from.lerp(to, 0.5)
 				band_line(plant, apex, Color(style().wood_light, al), 4.0, 3.0, 0.85)
 	match kind_of:
-		&"strike", &"thrust":
+		&"strike", &"thrust", &"wraith":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
-				var reach := 80.0 if kind_of == &"thrust" else 44.0
+				var reach: float = {&"thrust": 80.0, &"wraith": 130.0}.get(kind_of, 44.0)
 				var from := prey - d * reach
 				streak(prey, d, reach * 1.2, 9.0, Color(colors[1], 0.7 * fade * al))
-				knife(prey, d, CUT_LENGTH * (1.6 if kind_of == &"thrust" else 1.0), colors, fade * al, false)
+				knife(prey, d, CUT_LENGTH * (1.6 if kind_of != &"strike" else 1.0), colors, fade * al, false)
 		&"cuts":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
