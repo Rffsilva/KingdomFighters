@@ -108,7 +108,7 @@ func _head(run: Dictionary, feet: Vector2, al: float) -> void:
 	var c := spot - Vector2(0, (HEAD_HEIGHT + 10.0 * (1.0 - rise)) * g)
 	# The neck: a scaled band from behind the shoulder up to the head.
 	var neck := PackedVector2Array([chest(feet) - Vector2(s * 10.0, -6.0), chest(feet) - Vector2(s * 4.0, 16.0 * g), c - Vector2(s * HEAD * g * 0.4, -6.0)])
-	band_polyline(neck, Color(colors[0].darkened(0.35), fade), 12.0 * g, 3.0, 0.8)
+	chain_blades(neck, 12.0 * g, colors[0].darkened(0.35), fade)
 	var open := 0.0 if since < 0 else clampf(0.4 + 0.6 * _roll(run), 0.0, 1.0)
 	var fill: Color = colors[0].darkened(0.25) if mode(run) == &"fire" else style().stone_light.lerp(colors[0], 0.4)
 	beast_head(&"dragon", c, HEAD * g, s, open, fill, colors[1], fade)
@@ -119,7 +119,7 @@ func _head(run: Dictionary, feet: Vector2, al: float) -> void:
 			spike(root, HEAD * g * 0.7, 7.0 * g, style().bone, fade, s * 10.0)
 	if since < 0:
 		# The chest glows as the breath gathers.
-		v._facet(chest(feet), 6.0 + 10.0 * rise * g, Color(colors[1], 0.7 * fade))
+		solid_ball(chest(feet), 6.0 + 10.0 * rise * g, colors[1], 0.8 * fade, false)
 
 
 ## The breath rolling out of the jaws: flame tongues or ice shards in the cone, each standing on its floor spot.
@@ -148,8 +148,9 @@ func _breath(run: Dictionary, feet: Vector2, al: float) -> void:
 		var u := float(n) / 5.0
 		var foot := ground(feet, d * r * u + d * 12.0)
 		stream.append(mouth.lerp(foot - Vector2(0, 14.0 * g), ease_out(u)))
-	band_polyline(stream, Color(colors[0], 0.8 * fade), 16.0 * g, 3.0, 0.5)
-	band_polyline(stream, Color(colors[1], fade), 6.0 * g, 0.0, 0.0)
+	chain_blades(stream, 16.0 * g, Color(colors[0], 0.85), fade)
+	for k in stream.size() - 1:
+		solid_blade(stream[k], stream[k + 1], 7.0 * g, colors[1], fade)
 	for e: Array in spots:
 		var foot: Vector2 = e[0]
 		var u: float = e[1]
@@ -160,7 +161,8 @@ func _breath(run: Dictionary, feet: Vector2, al: float) -> void:
 			crystal(foot, size * 1.1, size * 0.4, colors, fade, (foot.x - feet.x) * 0.05)
 			if k % 3 == 0:
 				var flake := foot - Vector2(0, size * 1.6 + 8.0 * sin(tick() * 0.2 + k))
-				star(flake, 6.0 * g, 6, Color(colors[1], fade), Color(style().bone, fade), tick() * 0.05 + k, 1.5)
+				solid_ball(flake, 4.5 * g, style().bone, fade, false)
+				drop_shadow(foot, size * 1.6, 6.0 * g, fade * 0.7)
 		else:
 			flame(foot, size * 1.3, colors, fade, int(run.seed) + k + tick() / 3)
 

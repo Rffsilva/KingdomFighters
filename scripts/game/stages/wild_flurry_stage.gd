@@ -170,11 +170,11 @@ func _limb(m: StringName, p: Vector2, size: float, dir: Vector2, colors: Array, 
 			var sw := dir.rotated((1.0 - u) * (1.4 if k % 2 == 0 else -1.4))
 			palm(p, size * 1.25, sw.orthogonal() * (1.0 if k % 2 == 0 else -1.0), colors[0], al)
 			if u > 0.4 and u < 0.8:
-				star(p + dir * size * 0.5, SMACK * (1.4 - u), 6, Color(colors[1], al), Color(colors[0], al), k * 0.7, 2.5)
+				spark(p + dir * size * 0.5, SMACK * (1.4 - u) * 1.4, 6, colors[1], colors[0], al, k * 0.7)
 		&"points":
 			# A needle of light flies into its point.
-			band_line(p - dir * size * 0.9, p, Color(colors[1], al), 3.0, 3.0, 0.8)
-			v._facet(p, 4.0, Color(colors[0], al))
+			solid_blade(p - dir * size * 0.9, p, 5.0, colors[1], al)
+			solid_ball(p, 4.5, colors[0], al, false)
 		&"legs":
 			var tangent := dir.orthogonal() * (1.0 if k % 2 == 0 else -1.0)
 			foot_shape(p, size * 1.3, tangent.lerp(dir, 0.5), colors[0], al)
@@ -194,14 +194,8 @@ func _halo(run: Dictionary, feet: Vector2, al: float, g: float) -> void:
 	var colors: Array = run.colors
 	var rise := ease_out(startup_share(run)) if part(run) == &"" else 1.0
 	var c := feet - Vector2(0, HALO_LIFT * rise)
-	var pts := PackedVector2Array()
-	for n in 24:
-		var ang := TAU * n / 24.0
-		pts.append(c + Vector2(cos(ang) * HALO_W * g, sin(ang) * HALO_H * 0.5 * g) * rise)
-	pts.append(pts[0])
-	v.draw_polyline(pts, Color(style().ink, 0.6 * al), 9.0)
-	v.draw_polyline(pts, Color(colors[0], al), 5.0)
-	v.draw_polyline(pts, Color(colors[1], al), 1.5)
+	solid_loop(c, HALO_W * g * rise, HALO_H * 0.5 * g * rise, 0.0, 7.0, colors[0], al, RING_PART_FAR)
+	solid_loop(c, HALO_W * g * rise * 0.92, HALO_H * 0.5 * g * rise * 0.92, 0.0, 2.5, colors[1], al, RING_PART_FAR)
 	var flying := {}
 	for s in _strikes(run):
 		flying[int(s[0]) % HALO_HANDS] = true
@@ -225,12 +219,7 @@ func _points(run: Dictionary, pf: Vector2, al: float, g: float) -> void:
 		return
 	# The chart: a tall frame standing round the prey, each lit point drawn out to it.
 	var mid := pf - Vector2(0, CHART_H * 0.5 * g)
-	var frame := PackedVector2Array()
-	for n in 21:
-		var ang := TAU * n / 20.0
-		frame.append(mid + Vector2(cos(ang) * CHART_W * g, sin(ang) * CHART_H * 0.5 * g))
-	v.draw_polyline(frame, Color(style().ink, 0.5 * al), 6.0)
-	v.draw_polyline(frame, Color(colors[0], 0.8 * al), 2.5)
+	solid_loop(mid, CHART_W * g, CHART_H * 0.5 * g, 0.0, 4.0, Color(colors[0], 0.85), al)
 	var prev := Vector2.ZERO
 	for k in lit:
 		var p := pf - Vector2(-POINTS[k].x, POINTS[k].y) * POINT_SCALE
@@ -238,14 +227,13 @@ func _points(run: Dictionary, pf: Vector2, al: float, g: float) -> void:
 		var out := mid + Vector2(cos(ang2) * CHART_W * g, sin(ang2) * CHART_H * 0.5 * g)
 		band_line(p, out, Color(colors[1], 0.6 * al), 1.5, 2.0, 0.5)
 		if k > 0:
-			band_line(prev, p, Color(colors[0], 0.8 * al), 2.0, 2.0, 0.6)
+			solid_blade(prev, p, 3.0, colors[0], al)
 		prev = p
 	for k in lit:
 		var p := pf - Vector2(-POINTS[k].x, POINTS[k].y) * POINT_SCALE
 		var flare := 1.6 if _finishing(run) else 1.0
-		v._facet(p, POINT_R * 1.7 * flare * g, Color(style().ink, 0.7 * al))
-		v._facet(p, POINT_R * flare * g, Color(colors[0], al))
-		v._facet(p, POINT_R * 0.45 * g, Color(colors[1], al))
+		solid_ball(p, POINT_R * 1.3 * flare * g, colors[0], al)
+		solid_ball(p, POINT_R * 0.45 * g, colors[1], al, false)
 
 
 # --- The finisher ---
@@ -288,22 +276,21 @@ func _finisher(run: Dictionary, feet: Vector2, pf: Vector2, al: float, g: float)
 			shadow(feet, size * 0.5, fade)
 			palm(top + Vector2(-size * 0.2, 0), size * 0.8, Vector2.UP.rotated(0.12), colors[0], fade)
 			palm(top + Vector2(size * 0.2, 0), size * 0.8, Vector2.UP.rotated(-0.12), colors[1], fade)
-			star(to - Vector2(0, 40), 22.0 * g * ease_out(u), 4, Color(style().mark, fade), Color(style().mark_core, fade), 0.0, 3.0)
+			spark(to - Vector2(0, 40), 34.0 * g * ease_out(u), 4, style().mark, style().mark_core, fade, 0.0)
 		&"points":
 			for n in 6:
 				var ang := TAU * n / 6.0 + u * 2.0
-				band_line(to + Vector2.from_angle(ang) * 50.0 * g, to + Vector2.from_angle(ang) * (50.0 - 30.0 * u) * g,
-					Color(colors[0], fade), 4.0)
+				solid_blade(to + Vector2.from_angle(ang) * 50.0 * g, to + Vector2.from_angle(ang) * (50.0 - 30.0 * u) * g, 7.0, colors[0], fade)
 		&"legs":
 			foot_shape(p, size * 1.2, dir, colors[0], fade)
 		&"palms", &"slaps":
 			palm(p, size * 1.1, dir, colors[0], fade)
 			if u > 0.6:
-				star(to + dir * 10.0, SMACK * 2.0 * g, 8, Color(colors[0], fade), Color(colors[1], fade), 0.0, 3.0)
+				spark(to + dir * 10.0, SMACK * 2.8 * g, 8, colors[0], colors[1], fade)
 		_:
 			fist(p, size, dir, colors[0], fade)
 			if u > 0.6:
-				star(to + dir * 10.0, SMACK * 2.0 * g, 8, Color(colors[0], fade), Color(colors[1], fade), 0.0, 3.0)
+				spark(to + dir * 10.0, SMACK * 2.8 * g, 8, colors[0], colors[1], fade)
 	if since_active(run) == 0:
 		light(to, SHOCK * g, colors[0])
 
@@ -318,8 +305,9 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 		# Palm prints pressed into the floor round the prey.
 		for k in 4:
 			var at := ground(pf, Vector2.from_angle(TAU * noise(k, int(run.seed) + 31)) * (30.0 + 30.0 * noise(k, 33)))
-			on_floor(at)
-			palm(Vector2.ZERO, LIMB * 0.9 * g, Vector2.from_angle(TAU * noise(k, 35)), Color(colors[0], 0.45), al)
-			upright()
+			floor_pit(at, LIMB * 0.32 * g, LIMB * 0.32 * g * ArenaView.Y_SCALE, 3.0, colors[0], 0.7 * al)
+			for f in 4:
+				floor_pit(at + Vector2((f - 1.5) * LIMB * 0.2 * g, -LIMB * 0.4 * g * ArenaView.Y_SCALE), LIMB * 0.09 * g,
+					LIMB * 0.09 * g * ArenaView.Y_SCALE, 2.0, colors[0], 0.7 * al)
 	elif m == &"points":
 		floor_ring(pf, 44.0 * g, Color(colors[0], 0.6 * al), 2.0)

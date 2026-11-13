@@ -220,20 +220,9 @@ func crystal(foot: Vector2, h: float, w: float, colors: Array, al: float, lean :
 	if h < 2.0 or al <= 0.01:
 		return
 	cast(foot, w * 0.5, h, al)
-	var up := Vector2(lean, -h)
-	var col := Color(colors[0], al)
-	var l0 := foot - Vector2(w * 0.4, 0)
-	var l1 := foot - Vector2(w * 0.5, 0) + up * 0.7
-	var tip := foot + up
-	var r1 := foot + Vector2(w * 0.5, 0) + up * 0.7
-	var r0 := foot + Vector2(w * 0.4, 0)
-	var mid := foot + up * 0.35
-	# Facets split along the ridge from the tip to the foot: the left lit, the right shaded.
-	v.draw_colored_polygon(PackedVector2Array([l0, l1, tip, mid]), lit_tone(col))
-	v.draw_colored_polygon(PackedVector2Array([mid, tip, r1, r0]), shade_tone(col))
-	var ring := PackedVector2Array([l0, l1, tip, r1, r0, l0])
-	v.draw_polyline(ring, Color(style().ink, 0.85 * al), 2.5)
-	v.draw_line(foot + up * 0.2, foot + up * 0.92, Color(colors[1], al), 2.0)
+	var tip := foot + Vector2(lean, -h)
+	solid_blade(foot, tip, w, colors[0], al)
+	solid_blade(foot + Vector2(w * 0.12, 0), tip + Vector2(0, h * 0.12), w * 0.4, colors[1].lightened(0.2), al)
 
 
 ## A curved bone (a rib or horn) standing at `foot`: `h` tall, `w` thick at the root, bending `bend` px.
@@ -241,18 +230,12 @@ func bone_spike(foot: Vector2, h: float, w: float, al: float, bend: float) -> vo
 	if h < 2.0 or al <= 0.01:
 		return
 	cast(foot, w * 0.5, h, al)
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	var steps := 6
-	for s in steps + 1:
-		var u := float(s) / steps
-		var c := foot + Vector2(bend * u * u, -h * u)
-		var half := w * 0.5 * (1.0 - u * 0.9)
-		left.append(c - Vector2(half, 0))
-		right.append(c + Vector2(half, 0))
-	right.reverse()
-	left.append_array(right)
-	thick(left, side_vec(w * 0.3), Color(style().bone, al), 1.0, 2.5)
+	var pts := PackedVector2Array()
+	for k in 5:
+		var u := float(k) / 4.0
+		pts.append(foot + Vector2(bend * u * u, -h * u))
+	for k in 4:
+		solid_blade(pts[k], pts[k + 1], maxf(2.5, w * (1.0 - 0.22 * k)), style().bone, al)
 
 
 ## A stone slab heaved up at `foot`: `w` wide, `h` tall, tilted `tilt` (radians) away from upright.
@@ -260,11 +243,7 @@ func slab(foot: Vector2, w: float, h: float, tilt: float, fill: Color, al: float
 	if h < 2.0 or al <= 0.01:
 		return
 	cast(foot, w * 0.5, h, al)
-	var up := Vector2(0, -h).rotated(tilt)
-	var side := Vector2(w * 0.5, 0)
-	var pts := PackedVector2Array([foot - side, foot - side + up, foot + side + up * 0.85, foot + side])
-	thick(pts, side_vec(w * 0.22), Color(fill, al), 1.0, 2.5)
-	v.draw_line(foot - side + up, foot + side + up * 0.85, Color(lit_tone(fill), al), 2.5)
+	solid_box(foot, w, w * 0.45, h, fill, al, tilt)
 
 
 ## A chain of blades along `pts` (a root, a vine, a limb, a tail as a solid), `w` px at its root, thinning if `taper`.
