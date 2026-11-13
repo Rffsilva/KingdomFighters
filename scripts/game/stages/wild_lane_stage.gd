@@ -7,11 +7,11 @@ extends "res://scripts/game/stages/wild_parts.gd"
 const LOOK := &"wild_lane"
 const AFTER_TICKS := 110
 ## The spectral blade: its length and width (px), how high it rides over the floor.
-const BLADE := 120.0
-const BLADE_W := 22.0
+const BLADE := 150.0
+const BLADE_W := 36.0
 const BLADE_HEIGHT := 30.0
 ## The bombs: the spark's size, the burst's size (times the bomb's burst radius), ticks it shows.
-const SPARK := 7.0
+const SPARK := 14.0
 const BURST_TICKS := 16
 const BURST_SHARE := 1.0
 const FUSE_HEIGHT := 6.0

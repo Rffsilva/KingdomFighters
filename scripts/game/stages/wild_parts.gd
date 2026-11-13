@@ -559,15 +559,18 @@ func bone_hand(foot: Vector2, size: float, curl: float, al: float, s := 1.0) -> 
 const RING_WIDEN := 1.6
 const RING_INK := 0.8
 ## Every emblem draws this much larger than the size its stage asks for, so a Special's motif reads at a glance.
-const SP_EMBLEM_BOOST := 1.6
+const SP_EMBLEM_BOOST := 2.4
+## Small debris kinds (leaves, spray) keep the old, smaller boost.
+const SP_DEBRIS_BOOST := 1.6
+const SP_DEBRIS_KINDS := [&"leaf", &"spray", &"glob_bit"]
 ## How far under an emblem the floor is (px), how big its drop shadow is (share of the emblem's size) and how strong.
 const EMBLEM_FLOOR := 40.0
 const EMBLEM_SHADOW_SIZE := 0.6
 const EMBLEM_SHADOW := 0.7
 ## A projectile's emblem size (px) is its radius times this, kept between the two.
-const SP_SHOT_SCALE := 1.1
-const SP_SHOT_MIN := 14.0
-const SP_SHOT_MAX := 34.0
+const SP_SHOT_SCALE := 1.3
+const SP_SHOT_MIN := 18.0
+const SP_SHOT_MAX := 28.0
 ## A projectile's body height over its floor point (px), and the most projectiles one run draws.
 const SP_SHOT_LIFT := 34.0
 const SP_SHOTS_MAX := 4
@@ -639,7 +642,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		turn := 0.0, floor_shadow := true) -> void:
 	if al <= 0.01 or size < 2.0:
 		return
-	size *= SP_EMBLEM_BOOST
+	size *= SP_DEBRIS_BOOST if kind in SP_DEBRIS_KINDS else SP_EMBLEM_BOOST
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
 	# The floor under it: an emblem hangs about a fighter's chest over the ground and drops a soft shadow there.
 	if floor_shadow:
@@ -922,6 +925,10 @@ func _orbiters(c: Vector2, r: float, br: float, col: Color, al: float, a0: float
 
 ## A burst of `kind` shards flying out of `foot` over a floor ring, age 0 to SP_IMPACT_TICKS: the Specials' hit.
 ## `part` &"ring" draws only the floor ring (call it under the fighters), &"pieces" only the flying shards (over them).
+const BURST_SPLAT := 0.8
+const BURST_SPLAT_ALPHA := 0.55
+const BURST_RIM_W := 7.0
+const BURST_RIM_H := 6.0
 func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float, al: float, part := &"ring",
 		pieces := 5) -> void:
 	if age < 0 or age > SP_IMPACT_TICKS:
@@ -930,7 +937,13 @@ func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float
 	var fade := al * (1.0 - u * u)
 	var e := ease_out(u)
 	if part == &"ring":
-		floor_ring(foot, size * (0.5 + 1.4 * e), Color(colors[0], fade), 4.0 * (1.0 - u) + 1.0)
+		# A splat disc, a raised rim wave and the ring: the hit reads as a thing on the floor, not a line.
+		var rr := size * (0.5 + 1.4 * e)
+		var st := style()
+		v._inked(ellipse_pts(foot, rr * BURST_SPLAT, 16), Color(Color(colors[0]).darkened(0.35), BURST_SPLAT_ALPHA * fade), 2.5)
+		floor_wave(foot, rr, BURST_RIM_W * (1.0 - u * 0.5), BURST_RIM_H, Color(Color(colors[0]).lightened(0.1), 1.0), fade)
+		floor_ring(foot, rr, Color(colors[0], fade), 4.0 * (1.0 - u) + 1.0)
+		wash(foot, rr * 0.9, Color(colors[1], 0.35 * fade))
 		return
 	for k in count(pieces):
 		var ang := TAU * (k + noise(k, 5) * 0.5) / pieces
@@ -960,9 +973,36 @@ func gather_over(run: Dictionary, feet: Vector2, kind: StringName, al: float, si
 		screen_dir(int(run.facing)), tick() * 0.2)
 
 
+## A tapered trail with volume behind a flying emblem: a dark underside, a lit body and a bright core line, three times
+## as long as the head, with a soft shadow on the floor below.
+const TRAIL_LEN := 3.2
+const TRAIL_WIDTH := 1.0
+const TRAIL_TAIL := 0.25
+func trail(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> void:
+	if size < 4.0 or al <= 0.01:
+		return
+	size *= SP_EMBLEM_BOOST
+	var back := -dir.normalized()
+	var side := back.orthogonal()
+	var span := size * TRAIL_LEN
+	var w := size * TRAIL_WIDTH * 0.5
+	var glow: Color = colors[0]
+	var core: Color = colors[1]
+	var tail := TRAIL_TAIL
+	var lift := Vector2(0, w * 0.25)
+	v.draw_colored_polygon(PackedVector2Array([c - side * w + lift, c + back * span - side * w * tail + lift,
+		c + back * span + side * w * tail + lift, c + side * w + lift]), Color(shade_tone(glow), 0.8 * al))
+	v.draw_colored_polygon(PackedVector2Array([c - side * w * 0.9 - lift, c + back * span * 0.92 - side * w * tail * 0.8 - lift,
+		c + back * span * 0.92 + side * w * tail * 0.8 - lift, c + side * w * 0.9 - lift]), Color(glow, 0.92 * al))
+	v.draw_colored_polygon(PackedVector2Array([c - side * w * 0.45 - lift, c + back * span * 0.7 - lift,
+		c + side * w * 0.45 - lift]), Color(lit_tone(core), 0.85 * al))
+	drop_shadow(c + Vector2(0, EMBLEM_FLOOR) + back * span * 0.5, EMBLEM_FLOOR, size * 0.5, al * 0.4)
+
+
 ## Faded echoes of a flying emblem behind it, along -dir, `n` of them `gap` px apart.
 func echoes(kind: StringName, c: Vector2, dir: Vector2, size: float, colors: Array, al: float, turn: float, n := 3,
 		gap := 14.0) -> void:
+	trail(c, dir, size, colors, al)
 	for k in range(n, 0, -1):
 		var f := 1.0 - float(k) / (n + 1)
 		emblem(kind, c - dir * gap * k, size * (0.55 + 0.3 * f), colors, al * 0.3 * f, dir, turn - 0.4 * k, false)

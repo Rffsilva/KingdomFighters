@@ -13,15 +13,15 @@ const SEEK_PX := 170.0
 const BODY_HEIGHT := 44.0
 ## The heel's drop height, the flip's radius, the column's height, the serpent's height (px).
 const HEEL_DROP := 120.0
-const FLIP_R := 52.0
+const FLIP_R := 66.0
 const COLUMN_H := 120.0
 const SERPENT_H := 150.0
 ## The cone: length, half width (px) and its flames.
-const CONE_LEN := 150.0
-const CONE_HALF := 55.0
+const CONE_LEN := 190.0
+const CONE_HALF := 70.0
 const CONE_FLAMES := 6
 ## Shape size (px).
-const SHAPE := 34.0
+const SHAPE := 40.0
 
 
 func after_ticks() -> int:
@@ -76,7 +76,19 @@ func standing(run: Dictionary, al: float) -> void:
 		var seed := k + int(run.seed)
 		stand(fpos, func() -> void:
 			contact_shadow(fpos, 10.0, al * fade)
-			flame(fpos, 24.0 + 14.0 * u, colors, al * fade, seed + tick() / 3))
+			flame(fpos, 40.0 + 22.0 * u, colors, al * fade, seed + tick() / 3))
+
+
+## The hit's flash: a layered star at the foe over a lit wash, bright in the first ticks, with a pool on the floor.
+const FLASH_R := 1.5
+const FLASH_TICKS := 10
+func _hit_flash(at: Vector2, s: int, colors: Array, al: float) -> void:
+	if s > FLASH_TICKS:
+		return
+	var u := ease_out(minf(float(s) / 3.0, 1.0))
+	var fade := 1.0 - float(s) / FLASH_TICKS
+	wash(at, SHAPE * 2.2, Color(colors[1], 0.45 * al * fade))
+	spark(at, SHAPE * FLASH_R * u, 10, colors[0], colors[1], al * fade, 0.15)
 
 
 func draw_air(run: Dictionary, al: float) -> void:
@@ -91,6 +103,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var life := 1.0 - clampf(float(s) / SP_IMPACT_TICKS, 0.0, 1.0)
 	if s > SP_IMPACT_TICKS:
 		return
+	if s >= 0 and mode(run) != &"cone":
+		_hit_flash(at, s, colors, al * life)
 	match mode(run):
 		&"heel":
 			var drop := HEEL_DROP * (1.0 - ease_in(w)) if s < 0 else 0.0
@@ -99,30 +113,30 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var from := chest(feet)
 			var k := ease_out(w) if s < 0 else 1.0
 			var knee := from.lerp(at, k)
-			solid_blade(from, knee, 14.0, colors[0], al * life)
-			solid_ball(knee, 10.0, colors[0].lightened(0.2), al * life)
+			solid_blade(from, knee, 24.0, colors[0], al * life)
+			solid_ball(knee, 17.0, colors[0].lightened(0.2), al * life)
 			if s >= 0:
 				spark(at, SHAPE * 0.9 * ease_out(minf(float(s) / 3.0, 1.0)), 8, colors[0], colors[1], al * life, 0.2)
 		&"head":
 			var k2 := ease_out(w) if s < 0 else 1.0
 			var head := chest(feet).lerp(at, k2)
-			solid_ball(head, 14.0, colors[0].lightened(0.15), al * life)
+			solid_ball(head, 24.0, colors[0].lightened(0.15), al * life)
 			if s >= 0:
-				spark(at + dir * 8.0, SHAPE * 1.1 * ease_out(minf(float(s) / 3.0, 1.0)), 10, colors[1], colors[0], al * life, 0.0)
+				spark(at + dir * 8.0, SHAPE * 1.6 * ease_out(minf(float(s) / 3.0, 1.0)), 10, colors[1], colors[0], al * life, 0.0)
 		&"tiger":
 			var k3 := ease_out(w) if s < 0 else 1.0
 			emblem(&"fist", chest(feet).lerp(at, k3), SHAPE * 1.1, colors, al * life, dir)
 			if s >= 0:
 				for n in 3:
 					var o := (n - 1) * 11.0
-					var p0 := at + Vector2(-22.0 * side, -26.0 + o)
-					var p1 := at + Vector2(24.0 * side, 22.0 + o)
-					solid_blade(p0, p0.lerp(p1, ease_out(minf(float(s) / 3.0, 1.0))), 7.0, colors[1], al * life)
+					var p0 := at + Vector2(-34.0 * side, -38.0 + o * 1.5)
+					var p1 := at + Vector2(36.0 * side, 34.0 + o * 1.5)
+					solid_blade(p0, p0.lerp(p1, ease_out(minf(float(s) / 3.0, 1.0))), 13.0, colors[1], al * life)
 		&"flip":
 			var span := w if s < 0 else 1.0
 			var c0 := chest(feet) + Vector2(-side * 10.0, 0)
 			blade_arc(c0, FLIP_R, -PI * 0.15 if side > 0 else PI * 1.15, -PI * 0.15 - PI * 0.95 * span if side > 0 else PI * 1.15 + PI * 0.95 * span,
-				10.0, colors[0], 0.9 * al * life, 0.6)
+				18.0, colors[0], 0.9 * al * life, 0.6)
 			var ang := (-PI * 0.15 - PI * 0.95 * span) if side > 0 else (PI * 1.15 + PI * 0.95 * span)
 			emblem(&"foot", c0 + Vector2.from_angle(ang) * FLIP_R, 24.0, colors, al * life, Vector2.from_angle(ang + PI * 0.5 * side))
 		&"dragon":
@@ -139,8 +153,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var u := float(n) / 12.0 * rise2
 				pts.append(feet + dir * 10.0 + Vector2(sin(u * 9.0 + tick() * 0.2) * 22.0 * u, -SERPENT_H * u))
 			cast(feet + dir * 10.0, 10.0, SERPENT_H * rise2, al * life)
-			chain_blades(pts, 12.0, colors[0], al * life, true)
-			beast_head(&"dragon", pts[pts.size() - 1] + Vector2(0, -12.0), 16.0, side, 0.5 * rise2, Color(colors[0].lightened(0.1), al * life), colors[1], al * life, -PI * 0.5 * side)
+			chain_blades(pts, 22.0, colors[0], al * life, true)
+			beast_head(&"dragon", pts[pts.size() - 1] + Vector2(0, -18.0), 28.0, side, 0.5 * rise2, Color(colors[0].lightened(0.1), al * life), colors[1], al * life, -PI * 0.5 * side)
 		&"bash":
 			var k4 := ease_out(w) if s < 0 else 1.0
 			emblem(&"shield", chest(feet).lerp(at, k4) , SHAPE * 1.5, colors, al * life, dir)
@@ -153,10 +167,10 @@ func draw_air(run: Dictionary, al: float) -> void:
 				if s < 0:
 					su = 0.0
 				var sx := side * (1.0 if n == 0 else -1.0)
-				var a0 := at + Vector2(-34.0 * sx, -34.0)
-				var a1 := at + Vector2(34.0 * sx, 30.0)
+				var a0 := at + Vector2(-52.0 * sx, -50.0)
+				var a1 := at + Vector2(52.0 * sx, 44.0)
 				if su > 0.0:
-					solid_blade(a0, a0.lerp(a1, ease_out(su)), 9.0, colors[n % 2], al * life)
+					solid_blade(a0, a0.lerp(a1, ease_out(su)), 17.0, colors[n % 2], al * life)
 			if s < 0:
 				emblem(&"blade", chest(feet) + Vector2(side * 14.0, -34.0 * w), 28.0, colors, al, dir, -PI * 0.3 * side)
 		&"chain":
@@ -165,8 +179,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var linkn := 9
 			for n in linkn:
 				var u2 := (n + 0.5) / linkn
-				var p := hand.lerp(tipc, u2) + Vector2(0, sin(u2 * PI) * -8.0)
-				solid_ball(p, 4.5, style().iron.lightened(0.2), al * life, false)
+				var p := hand.lerp(tipc, u2) + Vector2(0, sin(u2 * PI) * -14.0)
+				solid_ball(p, 8.0, style().iron.lightened(0.2), al * life, false)
 			if s >= 0:
 				emblem(&"flame", tipc, 26.0, colors, al * life)
 		&"cone":
