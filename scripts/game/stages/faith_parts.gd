@@ -438,10 +438,10 @@ func chain(a: Vector2, b: Vector2, colors: Array, al: float, links: int, size :=
 
 ## A ring of cloud puffs `r` wide at `c` in the sky (an opening heaven); `open` 0..1 parts it. Each puff is a
 ## shaded ball, the far ones first.
-func cloud_ring(c: Vector2, r: float, open: float, colors: Array, al: float, puffs := 12) -> void:
+func cloud_ring(c: Vector2, r: float, open: float, colors: Array, al: float, puffs := 12, base := Color(1, 1, 1), fill := 0) -> void:
 	if al <= 0.01:
 		return
-	var dark := Color(1, 1, 1).lerp(colors[0], CLOUD_TINT)
+	var dark := base.lerp(colors[0], CLOUD_TINT)
 	var order := []
 	for k in puffs:
 		order.append(k)
@@ -451,6 +451,10 @@ func cloud_ring(c: Vector2, r: float, open: float, colors: Array, al: float, puf
 		var p := c + Vector2(cos(ang), sin(ang) * 0.32) * r * (0.6 + 0.4 * open)
 		var pr := r * 0.2 * (0.8 + 0.4 * noise(k, 61))
 		solid_ball(p, pr, Color(dark, 0.97), al)
+	for k in fill:
+		var ang := TAU * (k + 0.5) / maxi(fill, 1) + 0.4
+		var p := c + Vector2(cos(ang), sin(ang) * 0.3) * r * 0.35
+		solid_ball(p, r * 0.28 * (0.85 + 0.3 * noise(k, 67)), Color(dark, 0.97), al)
 
 
 ## A floor polygon: `pts` are flat offsets from `c`, squashed by the camera; a raised plate (its top lifted by
