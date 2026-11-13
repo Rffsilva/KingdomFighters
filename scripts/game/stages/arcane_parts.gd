@@ -287,3 +287,150 @@ func floor_glyph(c: Vector2, size: float, seed: int, color: Color, al: float, tu
 ## in draw_under, the rest in draw_over.
 static func behind(foot: Vector2, feet: Vector2) -> bool:
 	return foot.y < feet.y
+
+
+# --- Specials (stage the Specials, 2026-11-13): quick, one bold named shape, sized from the data ---
+
+## Chest height over the feet where a Special leaves the hand; the cast flourish's floor ring and glyphs.
+const SP_CHEST := 44.0
+const SP_FLOURISH_R := 30.0
+const SP_FLOURISH_GLYPHS := 4
+const SP_FLOURISH_GLYPH := 9.0
+## Ticks a hit ring stays and how far it grows (share of the hit radius).
+const SP_HIT_TICKS := 14
+const SP_HIT_R := 34.0
+
+
+## A regular polygon of `n` corners round `c`, radius `r`, turned `turn`.
+static func ngon(c: Vector2, r: float, n: int, turn: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for k in n:
+		pts.append(c + Vector2.from_angle(turn + TAU * k / n) * r)
+	return pts
+
+
+## The chest point of the run's caster.
+func sp_chest(run: Dictionary) -> Vector2:
+	return to_screen(run.pos) - Vector2(0, SP_CHEST)
+
+
+## Screen direction a live projectile flies (the aim assist's vector when it has one).
+func sp_dir(p: ProjectileState) -> Vector2:
+	if p.dir != Vector2i.ZERO:
+		return v._screen_vector(p.dir).normalized()
+	return screen_dir(p.facing).normalized()
+
+
+## The cast flourish through the startup: a small rune ring on the floor under the caster that spins in.
+func sp_flourish(run: Dictionary, feet: Vector2, al: float) -> void:
+	var a: ActionData = run.action
+	if ended(run) or int(run.at) >= a.startup:
+		return
+	var u := startup_share(run)
+	var r := SP_FLOURISH_R * (0.4 + 0.6 * ease_out(u))
+	var col := Color(run.colors[0], al * (0.4 + 0.6 * u))
+	floor_arc(feet, r, 0.0, TAU, col, 3.0)
+	floor_arc(feet, r * 0.6, u * TAU, u * TAU + PI * 1.4, Color(run.colors[1], al * u), 2.0, 2.0)
+	for k in count(SP_FLOURISH_GLYPHS):
+		var ang := TAU * k / SP_FLOURISH_GLYPHS + u * PI
+		floor_glyph(ground(feet, Vector2.from_angle(ang) * r), SP_FLOURISH_GLYPH, int(run.seed) + k, col, al * u)
+
+
+## A ring on the floor where the Skill first hit, for a moment (the shape on the hit).
+func sp_hit_ring(run: Dictionary, al: float, size: float) -> void:
+	if int(run.hit_tick) < 0:
+		return
+	var u := float(tick() - int(run.hit_tick)) / SP_HIT_TICKS
+	if u > 1.0:
+		return
+	var at := to_screen(run.hit_pos)
+	var r := size * (0.5 + 0.5 * ease_out(u))
+	floor_arc(at, r, 0.0, TAU, Color(run.colors[0], al * (1.0 - u)), 4.0)
+	floor_arc(at, r * 0.55, 0.0, TAU, Color(run.colors[1], al * (1.0 - u)), 2.0, 2.0)
+
+
+## Share (0 to 1) of a live projectile's life that is left, 1 for none.
+static func life_left(p: ProjectileState) -> float:
+	if p.action == null or p.action.projectile == null:
+		return 1.0
+	return clampf(float(p.ticks_left) / maxf(float(p.action.projectile.lifetime), 1.0), 0.0, 1.0)
+
+
+## A small named motif at `c` (screen), `size` px, pointing along `d`, in [glow, core]; `t` animates it.
+## Kinds: orb, glyph, ink, missile, spark, card, lance, wall, funnel, mote, shard, wasp, page, tome, leaf,
+## thorn, icicle (the last two stand with their foot at `c`).
+func sp_motif(kind: StringName, c: Vector2, size: float, d: Vector2, colors: Array, al: float, t: int, seed: int) -> void:
+	if al <= 0.01:
+		return
+	var ink: Color = style().ink
+	var fill := Color(ink.lerp(colors[0], 0.7), al)
+	var side := d.orthogonal()
+	match kind:
+		&"orb":
+			facet(c, size * 1.5, Color(colors[0], 0.25 * al))
+			inked(ngon(c, size, 8, 0.0), fill, 3.0)
+			facet(c, size * 0.5, Color(colors[1], al))
+		&"glyph":
+			inked(ngon(c, size, 4, t * 0.15), fill, 3.0)
+			glyph(c, size * 1.1, seed, Color(colors[1], al), al)
+		&"ink":
+			var pts := PackedVector2Array()
+			for k in 7:
+				pts.append(c + Vector2.from_angle(TAU * k / 7.0) * size * (0.7 + 0.5 * noise(seed, k)))
+			inked(pts, Color(ink.lerp(colors[0], 0.25), al), 3.0)
+			facet(c - d * size * 1.4, size * 0.35, Color(colors[0], al))
+			facet(c - d * size * 2.1 + side * size * 0.3, size * 0.25, Color(colors[0], al))
+		&"missile":
+			inked(PackedVector2Array([c + d * size * 1.8, c + side * size * 0.5 - d * size * 0.4, c - d * size * 1.0,
+				c - side * size * 0.5 - d * size * 0.4]), fill, 3.0)
+			facet(c, size * 0.4, Color(colors[1], al))
+		&"spark":
+			bolt(c - d * size * 2.6, c + d * size * 0.4, Color(colors[1], al), 3.0, seed + t / 2)
+			facet(c, size * 0.7, Color(colors[0], al))
+		&"card":
+			var x := Vector2.from_angle(t * 0.35) * size
+			var y := Vector2.from_angle(t * 0.35 + PI * 0.5) * size * 1.3
+			inked(PackedVector2Array([c - x - y, c + x - y, c + x + y, c - x + y]), Color(style().bone, al), 2.5)
+			glyph(c, size * 0.9, seed, Color(colors[0], al), al)
+		&"lance":
+			inked(PackedVector2Array([c + d * size * 2.8, c + side * size * 0.45, c - d * size * 1.6, c - side * size * 0.45]), fill, 3.0)
+			v.draw_line(c - d * size * 1.4, c + d * size * 2.4, Color(colors[1], al), 2.0)
+		&"wall":
+			for k in 3:
+				inked(lune(c - d * size * 0.7 * k, size * 1.6, d, 0.22), Color(colors[0].lerp(ink, 0.15 * k), al * (1.0 - 0.3 * k)), 3.0)
+		&"funnel":
+			inked(PackedVector2Array([c + Vector2(-size * 0.9, -size), c + Vector2(size * 0.9, -size), c + Vector2(0, size * 1.3)]), fill, 3.0)
+			facet(c + Vector2(0, size * 1.3), size * 0.4, Color(colors[1], al))
+		&"mote":
+			inked(PackedVector2Array([c + Vector2(0, -size * 1.5), c + Vector2(size * 0.8, 0), c + Vector2(0, size * 0.7),
+				c + Vector2(-size * 0.8, 0)]), Color(colors[0], al), 3.0)
+			facet(c + Vector2(0, size * 0.1), size * 0.45, Color(colors[1], al))
+		&"shard":
+			var rot := t * 0.1 + seed
+			var pts2 := PackedVector2Array()
+			for p: Vector2 in [Vector2(0, -1.4), Vector2(0.7, 0), Vector2(0, 1.4), Vector2(-0.7, 0)]:
+				pts2.append(c + (p * size).rotated(sin(rot) * 0.5))
+			inked(pts2, Color(colors[0].lerp(style().bone, 0.4), al), 2.5)
+		&"wasp":
+			var j := Vector2(noise(seed, t / 3) - 0.5, noise(seed, t / 3 + 9) - 0.5) * size * 0.8
+			var b := c + j
+			for s in [-1.0, 1.0]:
+				inked(ngon(b + Vector2(s * size * 0.6, -size * 0.7), size * 0.5, 5, 0.0), Color(style().bone, 0.7 * al), 1.5)
+			inked(ngon(b, size * 0.7, 6, 0.0), Color(colors[1], al), 2.5)
+			v.draw_line(b + Vector2(-size * 0.3, 0), b + Vector2(size * 0.3, 0), Color(ink, al), 2.0)
+		&"page":
+			page(c, size * 2.0, t * 0.2 + seed, colors, al)
+		&"tome":
+			book(c, size * 1.3, 0.2 + 0.1 * sin(t * 0.2), colors, al, 3)
+		&"leaf":
+			var ang := t * 0.25 + seed
+			var e := Vector2.from_angle(ang) * size * 1.2
+			var n := Vector2.from_angle(ang + PI * 0.5) * size * 0.45
+			inked(PackedVector2Array([c - e, c - n, c + e, c + n]), Color(colors[0], al), 2.0)
+			v.draw_line(c - e, c + e, Color(colors[1], al), 1.5)
+		&"thorn":
+			inked(PackedVector2Array([c + Vector2(-size * 0.4, 0), c + Vector2(size * 0.1, -size * 2.2), c + Vector2(size * 0.4, 0)]), fill, 2.5)
+		&"icicle":
+			inked(PackedVector2Array([c + Vector2(-size * 0.5, 0), c + Vector2(0, -size * 2.6), c + Vector2(size * 0.5, 0)]),
+				Color(colors[0].lerp(style().bone, 0.45), al), 2.5)
+			v.draw_line(c + Vector2(-size * 0.1, -size * 0.2), c + Vector2(0, -size * 2.0), Color(style().bone, al), 1.5)
