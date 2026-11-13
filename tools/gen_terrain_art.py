@@ -5,6 +5,7 @@ chest (chest_closed, chest_open). The game tints the grey stone textures with
 each theme's colors.
 
     python3 tools/gen_terrain_art.py
+    python3 tools/gen_terrain_art.py props     # only the props (prop_*.png)
     python3 tools/gen_terrain_art.py shrines   # only the gods' shrines (lowpoly/god_shrines.py)
     python3 tools/gen_terrain_art.py castle    # only the throne room's props and the castle table's pieces (art/castle/)
 """
@@ -117,6 +118,11 @@ MODEL_PROPS = {
     "prop_catapult_3": (lambda: props.orc_catapult(1.0), (120, 150), (60, 112)),
     "prop_war_drum": (lambda: props.war_drum(), (78, 72), (39, 54)),
     "prop_war_drum_broken": (lambda: props.war_drum(True), (90, 80), (45, 54)),
+    # The Open World camps' own pieces (the painter draws the fire, the brew and the bombs over them).
+    "prop_camp_anvil": (lambda: props.camp_anvil(), (64, 50), (32, 36)),
+    "prop_camp_cauldron": (lambda: props.camp_cauldron(), (64, 62), (32, 40)),
+    "prop_camp_barrel": (lambda: props.camp_barrel(), (48, 56), (24, 38)),
+    "prop_camp_bomb_crate": (lambda: props.camp_bomb_crate(), (64, 52), (32, 34)),
 }
 
 
@@ -210,6 +216,10 @@ def main():
         return
     if sys.argv[1:] == ["ground"]:
         ground_out()
+        print("wrote", OUT)
+        return
+    if sys.argv[1:] == ["props"]:
+        props_out()
         print("wrote", OUT)
         return
     os.makedirs(OUT, exist_ok=True)

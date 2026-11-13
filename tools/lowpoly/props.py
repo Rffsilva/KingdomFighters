@@ -643,3 +643,51 @@ def war_drum(broken=False):
         m += tube([(10.0, 24.0, 3.0), (32.0, 30.0, 5.0)], [1.8, 1.4], 4, BONE)
         m += tube([(-30.0, 24.0, 3.0), (-12.0, 30.0, 5.0)], [1.4, 1.2], 4, BONE)
     return m
+
+
+# --- The camps' props (the Open World, 2026-11-13): own colors, drawn untinted by WorldPainter ---
+
+def camp_anvil():
+    """A smith's anvil on a stump: a dark iron body with a horn, a waist and a heel. The origin is the foot."""
+    m = column([(0.0, 11.0, 9.0), (3.0, 10.0, 8.5), (14.0, 9.0, 8.0), (15.0, 9.5, 8.5)], 8, "#6a4e30")
+    m += box((0, 0, 17.0), (16.0, 10.0, 4.0), "#4a4e58")
+    m += box((0, 0, 20.0), (12.0, 7.0, 5.0), IRON, top_scale=(1.6, 1.2))
+    m += box((0, 0, 25.0), (30.0, 12.0, 6.0), "#6a6e7a", top_scale=(0.94, 0.9))
+    m += cone((14.0, 0, 25.0), (30.0, 0, 24.0), 5.0, 6, "#6a6e7a")
+    m += box((-16.0, 0, 24.0), (6.0, 9.0, 4.0), IRON)
+    return m
+
+
+def camp_cauldron():
+    """An iron cauldron on three short legs, a thick rim and handles. The brew and fire are the painter's. Origin: the foot."""
+    m = Mesh()
+    for k in range(3):
+        a = 2 * math.pi * k / 3 + 0.6
+        m += tube([(14.0 * math.cos(a), 12.0 * math.sin(a) * 0.9, 9.0), (18.0 * math.cos(a), 15.0 * math.sin(a) * 0.9, 0.5)],
+                  [2.6, 2.0], 4, "#3a3c44")
+    m += column([(6.0, 10.0, 8.0), (13.0, 18.0, 15.0), (21.0, 22.0, 18.0), (28.0, 21.0, 17.5)], 10, "#4c505c")
+    m += column([(27.0, 21.5, 18.0), (30.5, 22.5, 18.8)], 10, "#6a6e7a")
+    for s in (-1, 1):
+        m += tube([(s * 21.0, 0, 26.0), (s * 27.0, 0, 22.0), (s * 24.0, 0, 18.0)], [1.6, 1.6, 1.6], 4, IRON)
+    return m
+
+
+def camp_barrel():
+    """A hooped cask (the dice den's table). Origin: the foot."""
+    m = column([(0.0, 12.0, 10.0), (9.0, 15.5, 13.0), (18.0, 16.5, 14.0), (27.0, 15.5, 13.0), (36.0, 12.0, 10.0)], 10, WOOD)
+    for z, r, ry in ((5.0, 13.8, 11.4), (31.0, 13.8, 11.4)):
+        m += column([(z - 1.4, r, ry), (z + 1.4, r, ry)], 10, "#3a3c44")
+    m += column([(36.0, 11.5, 9.5), (36.6, 11.5, 9.5)], 10, "#a97c50")
+    return m
+
+
+def camp_bomb_crate():
+    """A crate of planks with iron corners and a lid ajar. The bombs on top are the painter's. Origin: the foot."""
+    m = box((0, 0, 9.0), (46.0, 30.0, 18.0), WOOD)
+    for x in (-15.0, 0.0, 15.0):
+        m += box((x, 0, 9.0), (2.4, 30.4, 18.4), "#6a4e30")
+    for sx in (-1, 1):
+        m += box((sx * 22.0, 0, 9.0), (3.0, 31.0, 18.8), "#3a3c44")
+    m += box((0, 0, 19.0), (46.0, 30.0, 2.0), "#a97c50")
+    m += box((-6.0, -2.0, 22.0), (30.0, 22.0, 2.0), "#6a4e30")
+    return m

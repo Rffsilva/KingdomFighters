@@ -135,6 +135,7 @@ func _ready() -> void:
 	else:
 		run = WorldRun.current if WorldRun.current != null else WorldRun.go(character)
 	WorldRun.current = null
+	WorldRun.note_visit(character, run.region)
 	SoundPlayer.music(run.region.music)
 	if run.region.god != null:
 		# The god is awake from the first tick: its own track, when it has one.
@@ -370,6 +371,11 @@ func _read_events(list: Array = runner.events) -> void:
 				_say("A patrol spots you!" if patrol_tip == "" else patrol_tip)
 			"patrol_cleared":
 				_say("The patrol is broken.")
+			"ambush":
+				SoundPlayer.sfx(&"jingle_fight")
+				_say("%s ambushes you!" % WorldRun.fighter_name(e.fighter))
+			"ambush_cleared":
+				_say("The ambusher is down.")
 			"burrow_start":
 				_say("The ground trembles. Keep moving!")
 			"burrow_bell":
@@ -451,7 +457,7 @@ func _purpose_name(purpose: StringName) -> String:
 func _camp_name(camp: Dictionary) -> String:
 	if camp.has("boss"):
 		return _boss_name(camp.boss)
-	return _purpose_name(camp.purpose) + " camp"
+	return ("Hard " if camp.get("hard", false) else "") + _purpose_name(camp.purpose) + " camp"
 
 
 ## A field boss fell: remember it on the character at once (a fall later does not undo it) and light its brazier.
@@ -790,7 +796,7 @@ func _open_chest(k: int) -> void:
 	else:
 		loot = WorldLoot.camp_chest(map.region, CHEST_CONFIG, GEAR_POOL, runner.map.monster_level, character.archetype,
 			run.seed_value, k, camp.fighter, character.fighter_stats(), camp.has("boss"), _boss_unit(camp),
-			int(account.unique_misses.get(_boss_unit(camp), 0)))
+			int(account.unique_misses.get(_boss_unit(camp), 0)), runner.is_hard(k))
 	var result := account.receive(loot, CHEST_CONFIG)
 	AccountStore.save(account, account_path)
 	WorldLoot.add(loot_total, loot)
@@ -995,7 +1001,7 @@ func _draw_minimap() -> void:
 		var col := STYLE.health.lightened(0.2) if state != WorldRunner.Camp.CLEARED else STYLE.grace.darkened(0.2)
 		if runner.camps[i].chest == WorldRunner.Chest.READY:
 			col = STYLE.grace
-		_dot(map.camps[i].center, col, 4.0, k, true)
+		_dot(map.camps[i].center, col, 6.0 if runner.is_hard(i) and state != WorldRunner.Camp.CLEARED else 4.0, k, true)
 	var me_px := Vector2(sim.fighters[me].pos / CombatSim.UNITS_PER_PX)
 	_overlay.draw_circle(MAP_AT + (me_px + Vector2(map.half_px, map.half_px)) * k, 3.5, STYLE.grace_pale)
 
