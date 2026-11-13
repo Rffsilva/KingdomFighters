@@ -147,6 +147,35 @@ func flight(run: Dictionary) -> Dictionary:
 		"since": since, "from": from_g}
 
 
+## A volley the view owns (the sim's belts and fans are gone in a few ticks): `n` missiles, one every `every` ticks from the
+## hand, each flying `fly` ticks to a floor point scattered `spread` px round the prey and then standing there `life`
+## ticks. Returns [{u (0..1 travel), s (ticks since it landed, negative in the air), head (screen), dir, lift, from, land, j}].
+func volley(run: Dictionary, n: int, every: int, fly: int, spread: float, life: int, side_gap := 0.0) -> Array:
+	var key := "vb%d" % part(run)
+	if not run.has(key):
+		if ended(run) or since_active(run) < 0:
+			return []
+		var d0 := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
+		run[key] = {"born": v.sim.tick - since_active(run), "from": to_screen(run.pos) + d0 * FLIGHT_MUZZLE}
+	var rec: Dictionary = run[key]
+	var out := []
+	var prey := prey_feet(run)
+	var hand: Vector2 = rec.from
+	for j in count(n):
+		var age: int = v.sim.tick - int(rec.born) - j * every
+		if age < 0 or age > fly + life:
+			continue
+		var land := prey + ground(Vector2.ZERO, Vector2((noise(j, int(run.seed)) - 0.5) * 0.6, noise(j, int(run.seed) + 3) - 0.5) * spread * 2.0)
+		var from := hand + ground(Vector2.ZERO, sim_dir(int(run.facing)).orthogonal() * (float(j) - n * 0.5) * side_gap)
+		var u := clampf(float(age) / fly, 0.0, 1.0)
+		var g := from.lerp(land, u)
+		var lift := lerpf(ArenaView.RIG.shoulder_height, 0.0, u * u)
+		var dir := (land - from).normalized() if land.distance_to(from) > 1.0 else Vector2.RIGHT
+		out.append({"u": u, "s": age - fly, "head": g - Vector2(0, lift), "dir": dir, "lift": lift, "from": from, "land": land, "j": j,
+			"fade": clampf(1.0 - float(age - fly - life + 20) / 20.0, 0.0, 1.0)})
+	return out
+
+
 ## The tick the view's missile lands (not before the sim's hit), -1 with no hit.
 func land_tick(run: Dictionary) -> int:
 	if int(run.hit_tick) < 0:
