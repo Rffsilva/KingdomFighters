@@ -160,6 +160,8 @@ const WING_TAPER := 0.25
 const WING_LEAN := 0.35
 const WING_ROW_DARK := 0.12
 const WING_ROW_MIX := 0.5
+## How much lighter a feather is drawn than its row tone.
+const LEAF_LIGHT := 0.1
 const WING_JOINT := 0.06
 ## Halo wobble (radians, per tick).
 const HALO_WOBBLE := 0.12
@@ -167,7 +169,9 @@ const HALO_WOBBLE_PACE := 0.07
 ## Shield: turn per tick, the narrowest face (share), thickness (share of height).
 const SHIELD_TURN := 0.05
 const SHIELD_MIN_FACE := 0.45
-const SHIELD_DEPTH := 0.14
+const SHIELD_DEPTH := 0.2
+## How narrow the swaying shield gets (share of its width).
+const SHIELD_SWAY := 0.75
 ## Book: depth and thickness (shares of the width), how far the pages fan up, the sway.
 const BOOK_DEPTH := 0.7
 const BOOK_THICK := 0.07
@@ -274,7 +278,7 @@ func _leaf(at: Vector2, tip: Vector2, w: float, col: Color, al: float) -> void:
 	var o := d.orthogonal().normalized()
 	var pts := PackedVector2Array([at + o * w * 0.4, at + d * 0.5 + o * w * 0.55, tip + o * w * 0.28, tip - o * w * 0.28,
 		at + d * 0.5 - o * w * 0.55, at - o * w * 0.4])
-	thick(pts, side_vec(maxf(2.0, w * 0.12)), col, al, 1.5, true)
+	thick(pts, side_vec(maxf(1.5, w * 0.12)), col.lightened(LEAF_LIGHT), al, minf(1.5, w * 0.08), true)
 
 
 ## The point `u` (0..1) of the way along a polyline.
@@ -564,14 +568,25 @@ func shield(c: Vector2, h: float, colors: Array, al: float, ground_at := Vector2
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - c.y, h * 0.5, al)
 	var yaw := tick() * SHIELD_TURN
-	var k := maxf(absf(cos(yaw)), SHIELD_MIN_FACE)
-	var w := h * 0.36 * k
+	var k := lerpf(SHIELD_SWAY, 1.0, 0.5 + 0.5 * cos(yaw))
+	var w := h * 0.4 * k
 	var pts := PackedVector2Array([c + Vector2(-w, -h * 0.5), c + Vector2(w, -h * 0.5), c + Vector2(w, -h * 0.05),
 		c + Vector2(w * 0.55, h * 0.3), c + Vector2(0, h * 0.5), c + Vector2(-w * 0.55, h * 0.3), c + Vector2(-w, -h * 0.05)])
-	thick(pts, side_vec(maxf(h * SHIELD_DEPTH, 3.0)), Color(colors[0], 1.0), al)
-	var bar := maxf(2.0, h * 0.09)
-	v.draw_line(c + Vector2(0, -h * 0.38), c + Vector2(0, h * 0.34), Color(colors[1], al), bar)
-	v.draw_line(c + Vector2(-w * 0.6, -h * 0.12), c + Vector2(w * 0.6, -h * 0.12), Color(colors[1], al), bar)
+	var base := Color(colors[0], 1.0)
+	# A thick slab, curved (a ridge down the middle): the left half lit, the right half shaded, a bright rim.
+	thick(pts, side_vec(maxf(h * SHIELD_DEPTH, 4.0)), base, al, 2.5, false)
+	var lit := PackedVector2Array([c + Vector2(-w, -h * 0.5), c + Vector2(0, -h * 0.46), c + Vector2(0, h * 0.5),
+		c + Vector2(-w * 0.55, h * 0.3), c + Vector2(-w, -h * 0.05)])
+	var dark := PackedVector2Array([c + Vector2(0, -h * 0.46), c + Vector2(w, -h * 0.5), c + Vector2(w, -h * 0.05),
+		c + Vector2(w * 0.55, h * 0.3), c + Vector2(0, h * 0.5)])
+	v.draw_colored_polygon(lit, Color(lit_tone(base), al))
+	v.draw_colored_polygon(dark, Color(shade_tone(base), al))
+	var rim := pts + PackedVector2Array([pts[0]])
+	v.draw_polyline(rim, Color(colors[1], al), maxf(2.0, h * 0.04))
+	var bar := maxf(2.0, h * 0.08)
+	v.draw_line(c + Vector2(0, -h * 0.4), c + Vector2(0, h * 0.34), Color(colors[1], al), bar)
+	v.draw_line(c + Vector2(-w * 0.6, -h * 0.18), c + Vector2(w * 0.6, -h * 0.18), Color(colors[1], al), bar)
+	solid_ball(c + Vector2(0, -h * 0.1), h * 0.1, Color(colors[1], 1.0), al)
 
 
 ## An open book `w` wide lying tilted on its cover: a box for the cover, the pages as two lit faces that fan

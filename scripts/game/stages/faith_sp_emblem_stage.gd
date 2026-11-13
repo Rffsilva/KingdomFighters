@@ -26,6 +26,9 @@ const ARCS := 3
 const SCEPTRE_HEIGHT := 117.0
 const SCEPTRE_AHEAD := 30.0
 ## The drop shadow's width (share of the emblem), the cross's spin per tick, the plates' height over the feet.
+## How far in front of the caster the shield stands (flat px) and how far it floats over the floor.
+const SHIELD_FRONT := 44.0
+const SHIELD_FLOAT := 8.0
 const SHADOW_SIZE := 0.9
 const CROSS_TURN := 0.03
 const PLATE_HEIGHT := 38.0
@@ -92,7 +95,13 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	if form == &"sceptre":
 		_sceptre(run, c, colors, a)
 		return
-	if form in [&"shield", &"saint", &"book", &"cross", &"sun", &"prayer", &"flame"]:
+	var sdir := screen_dir(int(run.facing))
+	if form in [&"shield", &"saint"]:
+		# The shield stands in front of the caster, floating just over the floor, its shadow under it.
+		var front := c + sdir * SHIELD_FRONT
+		at = front - Vector2(0, s * 1.3 * 0.55 + SHIELD_FLOAT)
+		drop_shadow(front, front.y - at.y, s * SHADOW_SIZE, a)
+	elif form in [&"book", &"cross", &"sun", &"prayer", &"flame"]:
 		drop_shadow(c, c.y - at.y, s * SHADOW_SIZE, a)
 	else:
 		shadow(c + Vector2(0, -2), 12.0 * life, a * 0.8)

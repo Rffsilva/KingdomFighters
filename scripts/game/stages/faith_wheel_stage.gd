@@ -15,7 +15,9 @@ const FADE_TICKS := 30
 ## Host: the floor wheel's spokes, how high the angels fly, their size.
 const HOST_SPOKES := 12
 const FLY_HEIGHT := 60.0
-const ANGEL_SIZE := 30.0
+const ANGEL_SIZE := 40.0
+## An angel's wing span (share of its size).
+const ANGEL_WING := 1.3
 ## Halos: their size, height, and the trail's length (radians).
 const HALO_SIZE := 24.0
 const HALO_HEIGHT := 40.0
@@ -121,13 +123,20 @@ func sky_layer(run: Dictionary, al: float) -> void:
 ## A small angel: a robe (a lathe), a head ball, beating wings on its back and a halo over its head.
 func _angel(c: Vector2, colors: Array, al: float, k: int, dir: Vector2) -> void:
 	var s := ANGEL_SIZE
+	var st := ArenaView.STYLE
 	var beat := 0.4 * sin(tick() * 0.5 + k)
+	var robe := Color(st.bone, 1.0).lerp(colors[0], 0.12)
+	# Two small bright wings (white feathers edged in the Skill's gold), then the robe, sash, head and halo.
+	var wing_colors := [Color(st.bone, 1.0), Color(colors[0], 1.0)]
 	for side in [-1.0, 1.0]:
-		wing(c - Vector2(0, s * 0.5), side, s * 1.4, 1.0, beat, colors, al, 4, dir)
-	solid_lathe(c + Vector2(0, s * 0.4), [Vector2(s * 0.45, 0.0), Vector2(s * 0.3, s * 0.6), Vector2(s * 0.12, s * 1.2)],
-		Color(ArenaView.STYLE.bone, 1.0), al, Vector2.ZERO, 0.0, true, false)
-	solid_ball(c - Vector2(0, s * 0.95), s * 0.25, Color(colors[1], 1.0), al)
-	halo(c - Vector2(0, s * 1.35), s * 0.35, colors, al, 0.35, 2.5)
+		wing(c - Vector2(0, s * 0.4), side, s * ANGEL_WING, 1.0, beat, wing_colors, al, 3, dir)
+	var foot := c + Vector2(0, s * 0.5)
+	drop_shadow(foot + Vector2(0, FLY_HEIGHT), FLY_HEIGHT, s * 0.6, al)
+	solid_lathe(foot, [Vector2(s * 0.5, 0.0), Vector2(s * 0.4, s * 0.25), Vector2(s * 0.26, s * 0.75), Vector2(s * 0.2, s * 1.0)],
+		robe, al, Vector2.ZERO, 0.0, true, false)
+	solid_lathe(foot + Vector2(0, -s * 0.5), [Vector2(s * 0.3, 0.0), Vector2(s * 0.28, s * 0.1)], Color(colors[0], 1.0), al, Vector2.ZERO, 0.0, true, false)
+	solid_ball(c - Vector2(0, s * 0.62), s * 0.27, Color(st.bone, 1.0).lerp(colors[1], 0.25), al)
+	halo(c - Vector2(0, s * 1.05), s * 0.4, colors, al, 0.35, 4.0)
 
 
 func _dharma_floor(run: Dictionary, c: Vector2, colors: Array, al: float) -> void:
