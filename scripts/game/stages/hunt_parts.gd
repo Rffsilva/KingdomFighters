@@ -633,6 +633,7 @@ const IMPACT_SPIKES := 9
 const IMPACT_INNER := 0.46
 const IMPACT_POOL := 1.7
 const PUFF_FLAT := 0.28
+const PUFF_ROUND := 0.78
 const BLADE_GLOW := 0.8
 
 
@@ -688,12 +689,15 @@ func cloud(c: Vector2, floor_pt: Vector2, r: float, color: Color, al: float, see
 	var pts := []
 	for k in count(n):
 		var ang := TAU * k / maxi(n, 1) + seed
-		pts.append([Vector2(cos(ang) * r * 0.62, sin(ang) * r * 0.3 - r * 0.12 * noise(k, seed)), r * (0.42 + 0.18 * noise(k, seed + 1))])
+		pts.append([Vector2(cos(ang) * r * 0.55, sin(ang) * r * 0.2 - r * 0.08 * noise(k, seed)), r * (0.46 + 0.14 * noise(k, seed + 1))])
 	pts.sort_custom(func(a, b) -> bool: return a[0].y < b[0].y)
 	for p in pts:
-		solid_ball(c + p[0], p[1], Color(color, al))
-	solid_ball(c + Vector2(0, -r * 0.1), r * 0.5, Color(color, al))
-	v.draw_colored_polygon(floor_disc(c + Vector2(-r * 0.08, -r * 0.34), r * 0.5, 12), Color(lit_tone(color), 0.55 * al * PUFF_FLAT * 2.0))
+		var pc: Vector2 = c + p[0]
+		var pr: float = p[1]
+		v.draw_colored_polygon(floor_disc(pc + Vector2(0, pr * 0.35), pr * 0.95, 10), Color(style().ink, 0.18 * al))
+		v.draw_colored_polygon(_disc(pc, pr, 12, PUFF_ROUND), Color(shade_tone(color), al))
+		v.draw_colored_polygon(_disc(pc + Vector2(-pr * 0.12, -pr * 0.2), pr * 0.82, 12, PUFF_ROUND), Color(color, al))
+		v.draw_colored_polygon(_disc(pc + Vector2(-pr * 0.2, -pr * 0.42), pr * 0.5, 10, PUFF_ROUND), Color(lit_tone(color), 0.8 * al))
 
 
 ## A big caltrop-free "creature" family. A bird (falcon, raven) seen from the camera: a body wedge, a round head with a
