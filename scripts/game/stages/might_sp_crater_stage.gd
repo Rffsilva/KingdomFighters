@@ -41,15 +41,15 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var a: ActionData = run.action
 	var wind := startup_share(run) if act_age(run) < 0 else 1.0
 	if act_age(run) < 0:
-		floor_arc(spot, r * 0.5 * wind, 0.0, TAU, Color(colors[0], 0.8 * al * wind), 2.5)
+		solid_ring(spot, r * 0.5 * wind, 2.5, colors[0], 0.8 * al * wind)
 	if land <= 0.0:
 		return
 	var u := burst_u(run)
 	var fade := burst_fade(run) * al
 	var e := ease_out(u)
-	floor_arc(spot, r * (0.25 + 0.75 * e), 0.0, TAU, Color(colors[1], fade), 6.0)
+	solid_ring(spot, r * (0.25 + 0.75 * e), 6.0, colors[1], fade)
 	if run.v in [&"leap", &"titan", &"faith"]:
-		floor_arc(spot, r * (0.15 + 0.5 * e), 0.0, TAU, Color(colors[0], fade), 3.0)
+		solid_ring(spot, r * (0.15 + 0.5 * e), 3.0, colors[0], fade)
 	wash(spot, r * 0.8, Color(colors[0], 0.32 * fade))
 	var n := int(CRACKS.get(run.v, 0))
 	for k in count(n):
@@ -68,7 +68,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		&"faith":
 			for k in 2:
 				var d := Vector2.from_angle(k * PI * 0.5)
-				band_line(ground(spot, -d * r * e), ground(spot, d * r * e), Color(colors[1], 0.8 * fade), 4.0, 3.0, 0.5)
+				floor_crack(PackedVector2Array([ground(spot, -d * r * e), ground(spot, d * r * e)]), 5.0, 3.0, colors[1], fade, 0.8)
 		&"shove":
 			chevrons(spot, r * (0.4 + 0.5 * e), 3, fade, colors, atan2(flat_dir(run).y, flat_dir(run).x) + PI, false, 12.0)
 		&"maul":
@@ -76,7 +76,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 				var t := act_age(run) - k * MAUL_GAP
 				if t >= 0 and t < SP_LIFE:
 					var o := Vector2(cos(k * 2.1), sin(k * 2.1)) * r * 0.4
-					floor_arc(spot + Vector2(o.x, o.y * ArenaView.Y_SCALE), r * 0.4 * ease_out(float(t) / SP_LIFE), 0.0, TAU, Color(colors[1], fade), 3.0)
+					solid_ring(spot + Vector2(o.x, o.y * ArenaView.Y_SCALE), r * 0.4 * ease_out(float(t) / SP_LIFE), 3.0, colors[1], fade)
 	if run.v in [&"titan", &"leap", &"shove", &"crush"]:
 		dust(spot, r, u, al, int(run.seed), 6)
 	if run.v == &"titan":
@@ -92,7 +92,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var show := age < SP_LIFE
 	var s := OBJECT * sp_size(run) * 1.3
 	if age < 0:
-		shadow(spot, SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0), al * 0.9)
+		drop_shadow(spot, FALL * (1.0 - fall) * sp_size(run) + 8.0, SHADOW * (0.4 + 0.6 * fall) * sp_size(run) * (1.6 if run.v == &"titan" else 1.0) * 1.8, al * 0.9)
 	if not show or run.v in [&"slam", &"split", &"roots", &"shove", &"shatter", &"maul", &"leap", &"titan"]:
 		return
 	var c := spot - Vector2(0, FALL * (1.0 - fall) * sp_size(run) + 8.0)
@@ -100,15 +100,15 @@ func draw_air(run: Dictionary, al: float) -> void:
 	match run.v:
 		&"faith", &"crush":
 			spiked_ball(c, s * 0.28, 8, style().stone_light.lerp(colors[0], 0.3), a_al)
-			band_line(c, c - Vector2(0, 90), Color(style().wood_light, a_al), 5.0, 3.0, 0.8)
+			bar(c, c - Vector2(0, 90), 6.0, style().wood_light, a_al)
 		&"fist":
 			fist_front(c - Vector2(0, 6), s * 0.9, style().stone_light.lerp(colors[0], 0.35), a_al)
 		&"axe":
 			axe(c, Vector2(0.15, -1.0), s * 1.2, colors, a_al)
 		&"oak":
-			band_line(c + Vector2(-26, -50), c + Vector2(8, 4), Color(style().wood_light, a_al), 13.0, 4.0, 0.8)
+			bar(c + Vector2(-26, -50), c + Vector2(8, 4), 15.0, style().wood_light, a_al)
 		&"knee":
 			skull(c, s * 0.5, a_al, false)
 		&"chain":
-			chain_line(to_screen(run.pos) - Vector2(0, 40), c, 5, colors, a_al)
+			chain_line(to_screen(run.pos) - Vector2(0, 40), c, 5, colors, a_al, 10.0)
 			spiked_ball(c, s * 0.16, 6, style().stone_light.lerp(colors[0], 0.3), a_al)

@@ -289,6 +289,14 @@ func fist_front(c: Vector2, size: float, fill: Color, al: float) -> void:
 	fist_block(c + Vector2(0, size * 0.1), size, fill, al)
 
 
+## A scar scored into the floor along an arc (from..to radians, round `feet`, flat radius `r`): a crack with a lit lip.
+func floor_scar(feet: Vector2, r: float, from: float, to: float, col: Color, w: float, al: float, glow := 0.3) -> void:
+	var pts := PackedVector2Array()
+	for n in 13:
+		pts.append(ground(feet, Vector2.from_angle(lerpf(from, to, n / 12.0)) * r))
+	floor_crack(pts, w, w * 0.5, col, al, glow)
+
+
 ## A straight bar (a haft, a shaft, a pole) from `a` to `b`, `w` px thick: a quad with a shaded side face and two tones.
 func bar(a: Vector2, b: Vector2, w: float, fill: Color, al: float) -> void:
 	var o := (b - a).normalized().orthogonal() * w * 0.5
