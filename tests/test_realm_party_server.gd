@@ -160,6 +160,8 @@ func _initialize() -> void:
 			gateway.tick()
 
 		# Abandoned: both leave without a word and the attack ends as lost.
+		# The other member walked away from the table (the room knows a player by what their game reports).
+		_hall(room, "2", yard.get_center() + Vector2i(4000, 4000))
 		_hall(room, "1", yard.get_center())
 		room.transport.deliver("1", "ctl", ask % [BattleGame.SIEGE_KIND, next])
 		_check(room.referees.size() == 1 and realm.map.attacking == next, "a lone member marches alone: a party of one")

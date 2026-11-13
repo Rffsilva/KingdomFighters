@@ -74,7 +74,7 @@ class Room:
 	## (DungeonReferee, or SurvivorKeeper for a Survivors party.)
 	var referees: Array = []
 	var referee_of := {}
-	## The room's own copy of the courtyard (see ServerCourtyard).
+	## The room's own copy of the courtyard (see ServerCourtyard), or null (`Gateway.courtyard_sim` off).
 	var courtyard: ServerCourtyard
 	## Run number (the room's) -> its referee.
 	var referee_of_run := {}
@@ -85,6 +85,10 @@ class Room:
 var ws := WsServer.new()
 var rooms := {}
 var stat_rules: StatRules
+## Whether each room walks a fighter of its own per player (`ServerCourtyard`).
+## Off (`ServerRules.courtyard_sim`, 2026-11-13): the players' games say where
+## they stand since 2026-11-01, so the room only passes positions on.
+var courtyard_sim := false
 ## Accounts and Kingdoms; null for anonymous rooms.
 var state: ServerState
 ## Where a newcomer appears in the courtyard (sim units).
@@ -118,6 +122,7 @@ var _ref_active := 0
 
 func _init(rules: StatRules, spawn_point := Vector2i.ZERO, accounts: ServerState = null, hall_rect := Rect2i(), arena_rect := Rect2i(), world_rect := Rect2i()) -> void:
 	stat_rules = rules
+	courtyard_sim = accounts != null and accounts.rules.courtyard_sim
 	spawn = spawn_point
 	hall = hall_rect
 	arena_yard = arena_rect
@@ -146,7 +151,8 @@ func tick() -> void:
 		_flush_lag_log()
 	for code in rooms.keys():
 		var room: Room = rooms[code]
-		room.courtyard.step()
+		if room.courtyard:
+			room.courtyard.step()
 		room.link.tick_room()
 		var started := Time.get_ticks_usec()
 		for referee in room.referees.duplicate():
@@ -318,8 +324,9 @@ func _open_room(code := "") -> Room:
 	room.link.world_yard = world_yard
 	room.link.siege_yard = siege_yard
 	room.link.map_yard = map_yard
-	room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
-	if state and room.kingdom:
+	if courtyard_sim:
+		room.courtyard = ServerCourtyard.new(room.link, CATALOG.presets, BASE)
+	if room.courtyard and state and room.kingdom:
 		room.courtyard.vault_sheet = func(id: int) -> CharacterSheet: return _vault_character(room, id)
 	if room.kingdom:
 		if state:
@@ -361,7 +368,8 @@ func _room_asked(room: Room, id: int, text: String) -> void:
 			if parts.size() > 1:
 				room.slots[id] = int(parts[1])
 				# The courtyard fighter is the vault's character in that slot.
-				room.courtyard.refresh(id)
+				if room.courtyard:
+					room.courtyard.refresh(id)
 		"CHEST":
 			if room.referee_of.has(id):
 				# "CHEST|boss|xp|boss id": the player's game says whether the boss room is cleared, the chest's XP and which boss it was.

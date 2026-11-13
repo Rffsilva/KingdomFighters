@@ -131,8 +131,8 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** blocked · **Size:** S · **Waiting for:** a server and web release, then Ricardo and a friend
 - [ ] **The server reads fewer party packets** (2026-11-13): with direct links the server still receives every packet of a party to count frames and follow the game; send it one in a few once the leave frame no longer depends on it.
   **Status:** on request · **Size:** M · **Waiting for:** the direct links proving stable in play
-- [ ] **Lighter lobbies, a server that sleeps** (decided 2026-11-13, same design): `ServerCourtyard` passes positions along instead of stepping a fighter per player (check what leans on its positions first: the gate hall check for a descent, the duel marks), and `fly.toml` lets the machine stop when nobody is connected.
-  **Status:** ready · **Size:** M · **Waiting for:** nothing (after the direct parties)
+- [ ] **A server that sleeps when empty** (decided 2026-11-13, design: [design/server.md](design/server.md#the-servers-job-from-here-a-shared-cloud-save-decided-2026-11-13)): `fly.toml` keeps the machine up for ever (`auto_stop_machines = "off"`, `min_machines_running = 1`). Letting Fly stop it with nobody connected (`auto_stop_machines = "stop"`, `min_machines_running = 0`; the first player in waits for the boot, up to about 20 s) needs one thing confirmed in Fly's documentation first: that a machine with open WebSocket connections is never stopped. Cloud sessions can't read fly.io.
+  **Status:** ask · **Size:** S · **Waiting for:** Ricardo allowing fly.io in the session's network settings, or saying to try it at the next release and watch
 - [ ] **A solo run in progress on the account** (2026-11-13, the save audit): `dungeon_run.dat` and `survivor_run.dat` stay on the device (a crash guard, saved every 10 seconds, a large blob); keeping them on the account means sending one each save or only on leaving.
   **Status:** ask · **Size:** M · **Waiting for:** Ricardo saying whether a solo run should continue on another device
   **Status:** on request · **Size:** M · **Waiting for:** the user asking

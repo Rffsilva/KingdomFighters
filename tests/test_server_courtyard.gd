@@ -56,6 +56,7 @@ func _initialize() -> void:
 	# Starts close enough to the east wall that player 1 walks into it, as before the castle grew.
 	var spawn: Vector2i = Vector2i(LAYOUT.east_wall().position.x - 600, LAYOUT.spawn.y) * CombatSim.UNITS_PER_PX
 	var gateway := Gateway.new(rules, spawn, null, LAYOUT.hall)
+	gateway.courtyard_sim = true
 	var room := gateway._open_room()
 	var sheets := {}
 	var clients := {}
@@ -160,6 +161,20 @@ func _initialize() -> void:
 	# Leaving takes the fighter out.
 	room.transport.peer_left.emit("2")
 	_check(room.courtyard.fighter_of(2) == null and room.courtyard.sim.fighters.size() == 1, "a player who leaves is out of the server's courtyard")
+
+	# Without the server's copy (the default since 2026-11-13) the room knows what each player reports.
+	var light := Gateway.new(rules, spawn, null, LAYOUT.hall)
+	_check(not light.courtyard_sim, "a server walks no fighters by default")
+	var plain := light._open_room()
+	light._clients[1] = null
+	light._enter(1, plain)
+	plain.transport.deliver("1", "ctl", "H|" + sheets[1].to_code())
+	var said := Vector2i(123456, 654321)
+	plain.transport.deliver("1", "inp", "P|0|%d|%d|2|0:0:0" % [said.x, said.y])
+	for k in 5:
+		light.tick()
+	_check(plain.courtyard == null and plain.link.count() == 1, "the room has no courtyard of its own")
+	_check(plain.link.remotes[1].pos == said and plain.link.remotes[1].facing == 2, "and stands a player where their game says: %s" % plain.link.remotes[1].pos)
 
 	if _failures.is_empty():
 		print("test_server_courtyard: all passed")
