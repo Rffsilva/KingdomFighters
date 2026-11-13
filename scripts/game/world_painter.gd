@@ -203,9 +203,17 @@ func _draw_clutter(canvas: CanvasItem, t0: Vector2i, t1: Vector2i, kinds: Dictio
 				var foot := at(piece[0])
 				if not _vis(foot):
 					continue
-				var size: float = piece[3]
-				Depth.cast(canvas, style, foot, 9.0 * size, 14.0 * size, 0.55)
-				TerrainArt.draw_prop(canvas, piece[1], foot, piece[2], Vector2.ONE * size)
+				# The shadow, the texture and the tint of a piece never change: worked out the first time.
+				if piece.size() == 4:
+					var size0: float = piece[3]
+					var tex := TerrainArt.texture(piece[1])
+					piece.append(Depth.cast_kept(style, 9.0 * size0, 14.0 * size0, 0.55))
+					piece.append(tex)
+					piece.append(TerrainArt.PROP_ANCHORS[piece[1]] * size0)
+					piece.append(tex.get_size() / 3.0 * size0)
+					piece.append(TerrainArt.tint(piece[2]))
+				Depth.draw_kept(canvas, piece[4], foot)
+				canvas.draw_texture_rect(piece[5], Rect2(foot - piece[6], piece[7]), false, piece[8])
 
 
 ## The clutter standing in cell (x, y) of ground `kind`: [world px, prop, color, size] each;
