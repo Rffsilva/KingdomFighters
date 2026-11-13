@@ -284,6 +284,13 @@ func fighter_stats(base: FighterStats = null) -> FighterStats:
 	s.upgrades = upgrades.duplicate(true)
 	s.learned_specials = specials.duplicate()
 	s.learned_supers = supers.duplicate()
+	# Its picked weapons are in its hands, so a question about what it holds
+	# (a typed Skill's weapon, the loot's lean) never falls back to the Fists.
+	if weapons_chosen:
+		for k in WEAPON_KEYS.size():
+			s.set(WEAPON_KEYS[k], weapons[k] if k < weapons.size() else null)
+		if s.weapon and s.weapon.two_handed:
+			s.off_hand = null
 	return s
 
 
