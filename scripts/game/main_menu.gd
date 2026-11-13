@@ -43,7 +43,7 @@ Six stats and dozens of weapon families shape ten archetypes, from the Barbarian
 From your castle you equip and prepare, then head out into dungeons and battles across a medieval kingdom touched by magic. There is no loot on the floor: the rewards wait in a chest at the end, one per player. New here? Press Play, and the Kingdom tour starts by itself; the Helper, west of where you arrive, repeats it.
 
 [b]Death and difficulty[/b]
-Today only Easy is open: a death only costs time. Medium (you leave your gear behind and must win the next run to get it back) and Hardcore (the fighter is gone for good) are planned and not offered yet.
+There is one difficulty: a death only costs the run's loot and time.
 
 [b]Play together[/b]
 Go on missions alone or with friends, on one screen or online. Today you can learn the combat step by step in the Tutorial, try it in the Training Room, fight the AI or a friend in Versus, and challenge someone over the internet in Online Versus."""
