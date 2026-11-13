@@ -37,7 +37,7 @@ func _hook(c: Vector2, r: float, from: float, to: float, al: float) -> void:
 	var prev := c + Vector2.from_angle(from) * r
 	for k in HOOK_STEPS:
 		var p := c + Vector2.from_angle(lerpf(from, to, float(k + 1) / HOOK_STEPS)) * r
-		bar(prev, p, 6.0, style().bone, al)
+		bar(prev, p, 12.0, style().bone, al)
 		prev = p
 
 
@@ -84,10 +84,11 @@ func draw_air(run: Dictionary, al: float) -> void:
 			if run.v == &"reap":
 				bar(feet - Vector2(0, 40), from - Vector2(0, 30), 6.0, style().wood_light, fade)
 				var tip := from - Vector2(0, 30)
-				_hook(tip + Vector2(0, 14), 16.0, PI, TAU * 0.95, fade)
+				_hook(tip + Vector2(0, 14), 16.0 * sp_size(run) * 0.8, PI, TAU * 0.95, fade)
 			else:
 				chain_line(feet - Vector2(0, 36), from - Vector2(0, 30), CHAIN_LINKS, colors, fade)
-				_hook(from - Vector2(0, 30), 14.0, -PI * 0.2, PI * 1.3, fade)
+				sp_impact(from, sp_radius(run, 0.5), burst_u(run) if age >= 0 else 0.0, fade if age >= 0 else 0.0, colors)
+				_hook(from - Vector2(0, 30), 14.0 * sp_size(run) * 0.8, -PI * 0.2, PI * 1.3, fade)
 			if age >= 0:
 				var tail := from.lerp(feet, 0.55 * ease_out(burst_u(run)))
 				band_line(from, tail, Color(colors[1], 0.9 * fade), 4.0, 3.0, 0.5)

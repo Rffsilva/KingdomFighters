@@ -93,6 +93,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		&"paw":
 			# A great paw print pressed into the floor under the lead: a raised pad, four toe pads, claws.
 			var pg := feet + dir * LEAD
+			s *= 0.55
 			var pad_c := Color(st.bone.lerp(colors[0], 0.5), 1.0)
 			floor_plate(pg, s * 0.34, s * 0.34 * ArenaView.Y_SCALE, 6.0, pad_c, al)
 			for k in 4:
