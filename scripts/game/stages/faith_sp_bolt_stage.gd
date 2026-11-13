@@ -23,6 +23,9 @@ const BEAM_WIDTH := 24.0
 const ARCHES := 4
 const CHAIN_LINKS := 9
 const TRAIL := 4
+## The projectile's drop shadow width, the beam's arch ring radius.
+const SHADOW_SIZE := 22.0
+const ARCH_R := 13.0
 
 ## Per Special: form.
 const VARIANTS := {
@@ -54,10 +57,13 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var form := _form(run)
 	for p in projs(run):
 		var at := to_screen((p as ProjectileState).pos)
-		shadow(at, 12.0, al * 0.8)
+		if _height(form) > 0.0:
+			drop_shadow(at, _height(form), SHADOW_SIZE, al)
+		else:
+			shadow(at, 12.0, al * 0.8)
 		if form == &"beam":
 			var c := feet_of(run)
-			band_line(c, at, Color(run.colors[0], 0.25 * al), 5.0, 2.0, 0.3)
+			floor_crack(PackedVector2Array([c, at]), 6.0, FLOOR_POLY_RISE, Color(run.colors[0], 1.0), 0.4 * al, 1.0)
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
@@ -69,7 +75,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		if not ended(run) and since_peak(run) < 0:
 			var g := gather(run)
 			var hand := c + screen_dir(int(run.facing)) * 14.0 - Vector2(0, HAND_HEIGHT)
-			v._facet(hand, GLINT_RADIUS * g, Color(colors[0], 0.9 * al))
+			solid_ball(hand, GLINT_RADIUS * g, Color(colors[0], 1.0), al)
 			v._facet(hand, GLINT_RADIUS * g * 0.5, Color(colors[1], al))
 		return
 	var k := 0
@@ -84,7 +90,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 				chain(c - Vector2(0, CHEST), at, colors, al, CHAIN_LINKS, 7.0)
 				_hook(at, d, colors, al)
 			&"tether":
-				band_line(c - Vector2(0, CHEST), at, Color(colors[1], 0.5 * al), 2.0, 2.0, 0.3)
+				solid_blade(c - Vector2(0, CHEST), at, 4.0, Color(colors[1], 0.7), al)
 				_lance(at, d, LANCE * 0.8, colors, al)
 			&"lance":
 				_lance(at, d, LANCE, colors, al)
@@ -93,7 +99,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 				_shard(at, d, colors, al, k)
 			&"spark":
 				_trail(at, d, colors, al, 4.0)
-				star(at, SPARK, 4, Color(colors[0], al), Color(colors[1], al), tick() * 0.2, 2.0)
+				sun(at, SPARK * 0.4, 4, 2.4, colors, al, tick() * 0.2)
 			&"censer":
 				for n in 3:
 					wisp(at - d * (10.0 + n * 14.0), 24.0, colors, al * (1.0 - 0.25 * n), k * 3 + n)
@@ -107,56 +113,46 @@ func sky_layer(run: Dictionary, al: float) -> void:
 				_ball(at, d, FIREBALL, colors, al)
 				for n in 4:
 					var ang := tick() * 0.2 + TAU * n / 4.0
-					v._facet(at + Vector2.from_angle(ang) * FIREBALL * 1.4, 3.0, Color(colors[1], al * 0.8))
+					solid_ball(at + Vector2.from_angle(ang) * Vector2(1.0, ArenaView.Y_SCALE + 0.3) * FIREBALL * 1.4, 3.0, Color(colors[1], 1.0), al * 0.8, false)
 		k += 1
 
 
 func _beam(a: Vector2, b: Vector2, colors: Array, al: float) -> void:
-	band_line(a, b, Color(colors[0], 0.85 * al), BEAM_WIDTH, 4.0)
-	band_line(a, b, Color(colors[1], al), BEAM_WIDTH * 0.35, 0.0)
-	var d := (b - a)
-	var n := d.normalized()
-	var o := n.orthogonal()
+	solid_blade(a, b, BEAM_WIDTH, Color(colors[0], 0.9), al)
+	solid_blade(a, b, BEAM_WIDTH * 0.35, Color(colors[1], 1.0), al)
+	var n := (b - a).normalized()
 	for k in ARCHES:
 		var at := a.lerp(b, (k + 0.6) / (ARCHES + 0.4))
-		band_polyline(PackedVector2Array([at + o * 11.0, at + o * 11.0 + n * 6.0 + o * 4.0, at + n * 12.0 + o * 7.0, at - o * 7.0 + n * 12.0, at - o * 11.0 + n * 6.0 - o * 4.0, at - o * 11.0]),
-			Color(colors[1], 0.8 * al), 2.0, 1.5, 0.5)
-	v._facet(b, BEAM_WIDTH * 0.9, Color(colors[1], al))
+		solid_loop(at, ARCH_R, ARCH_R * 0.4, n.orthogonal().angle(), 2.5, Color(colors[1], 1.0), al)
+	solid_ball(b, BEAM_WIDTH * 0.8, Color(colors[1], 1.0), al)
 
 
 func _hook(at: Vector2, d: Vector2, colors: Array, al: float) -> void:
-	var o := d.orthogonal()
-	band_polyline(PackedVector2Array([at - o * 10.0, at + d * 8.0 - o * 8.0, at + d * 14.0, at + d * 8.0 + o * 8.0, at + o * 10.0]),
-		Color(colors[0], al), 5.0, 3.0)
-	v._facet(at, 5.0, Color(colors[1], al))
+	solid_loop(at + d * 6.0, 10.0, 5.0, d.orthogonal().angle(), 4.0, Color(colors[0], 1.0), al)
+	solid_ball(at, 5.0, Color(colors[1], 1.0), al)
 
 
 func _lance(at: Vector2, d: Vector2, length: float, colors: Array, al: float) -> void:
 	var o := d.orthogonal()
 	var tail := at - d * length
-	band_line(tail, at, Color(colors[1], al), 4.0, 3.0)
-	inked(PackedVector2Array([at + d * 14.0, at + o * 8.0 - d * 6.0, at - o * 8.0 - d * 6.0]), Color(colors[0], al), 2.5)
-	band_line(at - d * length * 0.45 - o * 7.0, at - d * length * 0.45 + o * 7.0, Color(colors[0], al), 3.0, 2.0)
+	solid_blade(tail, at, 6.0, Color(colors[1], 1.0), al)
+	solid_blade(at - d * 6.0, at + d * 18.0, 16.0, Color(colors[0], 1.0), al)
+	solid_blade(at - d * length * 0.45 - o * 8.0, at - d * length * 0.45 + o * 8.0, 6.0, Color(colors[0], 1.0), al)
 
 
 func _shard(at: Vector2, d: Vector2, colors: Array, al: float, k: int) -> void:
 	_trail(at, d, colors, al, 5.0)
-	var o := d.orthogonal()
 	var squeeze := 0.5 + 0.5 * absf(cos(tick() * 0.2 + k))
-	inked(PackedVector2Array([at + d * SHARD, at + o * SHARD * 0.35 * squeeze, at - d * SHARD * 0.5, at - o * SHARD * 0.35 * squeeze]),
-		Color(colors[0], al), 2.5)
-	v.draw_line(at + d * SHARD * 0.8, at - d * SHARD * 0.3, Color(colors[1], al), 2.0)
+	solid_blade(at - d * SHARD * 0.5, at + d * SHARD, SHARD * 0.7 * squeeze, Color(colors[0], 1.0), al)
 
 
 func _ball(at: Vector2, d: Vector2, r: float, colors: Array, al: float) -> void:
-	v._facet(at, r + 3.0, Color(ArenaView.STYLE.ink, 0.8 * al))
-	v._facet(at, r, Color(colors[0], al))
-	v._facet(at, r * 0.55, Color(colors[1], al))
-	var o := d.orthogonal()
-	v.draw_colored_polygon(PackedVector2Array([at + o * r * 0.7, at - d * r * 2.0, at - o * r * 0.7]), Color(colors[0], 0.6 * al))
+	solid_blade(at - d * r * 2.2, at - d * r * 0.3, r * 1.3, Color(colors[0], 0.6), al)
+	solid_ball(at, r, Color(colors[0], 1.0), al)
+	v._facet(at + light_dir() * r * 0.1, r * 0.5, Color(colors[1], al * 0.9))
 
 
 func _trail(at: Vector2, d: Vector2, colors: Array, al: float, width: float) -> void:
 	for n in TRAIL:
 		var back := at - d * (n + 1) * 9.0
-		v._facet(back, width * (1.0 - 0.2 * n), Color(colors[1], al * (0.7 - 0.15 * n)))
+		solid_ball(back, width * (1.0 - 0.2 * n), Color(colors[1], 1.0), al * (0.7 - 0.15 * n), false)
