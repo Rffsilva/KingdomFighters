@@ -52,7 +52,6 @@ func draw_air(run: Dictionary, al: float) -> void:
 		match kind_of:
 			&"chakram":
 				shadow(floor_pt, 9.0, al, 0.7)
-				v._inked(_ring_poly(head, CHAKRAM_RADIUS, 12), Color(colors[0], 0.0), 3.0)
 				arc(head, CHAKRAM_RADIUS, spin, spin + TAU * 0.85, Color(colors[0], al), 4.0)
 				arc(head, CHAKRAM_RADIUS * 0.6, spin + 1.0, spin + 4.8, Color(colors[1], al), 2.0)
 			&"hurricane":
