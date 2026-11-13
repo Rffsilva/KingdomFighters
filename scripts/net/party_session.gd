@@ -120,6 +120,7 @@ var _checks: Dictionary = {}
 var _remote_checks: Array[Dictionary] = []
 ## Presses made while the session was waiting: they are not lost.
 var _pending_presses := 0
+var _pending_order := 0
 ## Whether a new session puts each player's own character where its own game
 ## had it (with a game that has places). The tests that compare a party with a
 ## game played with no network turn it off: with it, a player's guess at the
@@ -185,14 +186,18 @@ func update(local: int) -> bool:
 	var held_mask := (1 << (NetInput.DIR_BITS + NetInput.BUTTONS.size() + NetInput.PICK_BITS)) - 1
 	var press_mask := held_mask & ~(((1 << NetInput.DIR_BITS) - 1) | (1 << NetInput.HELD_BIT))
 	_pending_presses |= local & press_mask
+	# An order (Battles) is a press too, but a value: the last one given while waiting wins.
+	if local & NetInput.ORDER_MASK != 0:
+		_pending_order = local & NetInput.ORDER_MASK
 	var advanced := false
 	if _can_advance():
-		var sampled := (local & ~press_mask) | _pending_presses
+		var sampled := (local & ~press_mask & ~NetInput.ORDER_MASK) | _pending_presses | _pending_order
 		_pending_presses = 0
+		_pending_order = 0
 		if _raise_delay > 0:
 			# The frames the longer delay skips repeat what is held.
 			for k in _raise_delay:
-				_local[frame + input_delay + k] = sampled & ~press_mask
+				_local[frame + input_delay + k] = sampled & ~press_mask & ~NetInput.ORDER_MASK
 			input_delay += _raise_delay
 			_raise_delay = 0
 			delay_raises += 1
