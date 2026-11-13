@@ -116,16 +116,17 @@ func draw_air(run: Dictionary, al: float) -> void:
 	if kind(run) == &"eye":
 		_eye(run, al)
 	# The ballista's bolt pins the prey to the floor once it hits.
-	if kind(run) == &"ballista" and int(run.hit_tick) >= 0 and not ended(run):
+	if kind(run) == &"ballista" and land_tick(run) >= 0 and v.sim.tick >= land_tick(run) and not ended(run):
 		var pin := prey_feet(run)
 		floor_pit(pin, 20.0, 20.0 * ArenaView.Y_SCALE, 4.0, Color(style().ink, 1.0), al)
-		impact(pin - Vector2(0, 26.0), pin, FLASH_R, colors, al, clampf(float(v.sim.tick - int(run.hit_tick)) / 30.0, 0.0, 1.0), 4)
+		impact(pin - Vector2(0, 26.0), pin, FLASH_R, colors, al, clampf(float(v.sim.tick - land_tick(run)) / 30.0, 0.0, 1.0), 4)
 		javelin(pin, (_dir(run) + Vector2(0, 0.9)).normalized(), BOLT_LENGTH * 0.8, colors, al)
 	# The shot and its wake.
-	for p in live:
-		var ps := p as ProjectileState
-		var head := to_screen(ps.pos) - _lift()
-		var from := to_screen(run.shot_from) - _lift()
+	var fl := flight(run)
+	for _once in ([1] if not fl.is_empty() else []):
+		run.shot_seen = true
+		var head: Vector2 = fl.head
+		var from: Vector2 = (fl.from as Vector2) - _lift()
 		var d := _dir(run)
 		drop_shadow(head + _lift(), _lift().y, 20.0, al)
 		match kind(run):

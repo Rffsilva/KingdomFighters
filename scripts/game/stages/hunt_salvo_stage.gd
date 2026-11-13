@@ -20,6 +20,12 @@ const BOLT_W := 8.0
 const FLASH_R := 56.0
 const PACK := 5
 const BOLT_LENGTH := 100.0
+## The view's belt of bolts: how many, ticks between, ticks in flight, scatter round the prey, ticks they stand.
+const BELT_BOLTS := 16
+const BELT_EVERY := 2
+const BELT_FLY := 9
+const BELT_SPREAD := 62.0
+const BELT_LIFE := 70
 const CROSSBOW := 100.0
 ## Twin Fangs: the fangs' length over the prey, ticks one takes to close.
 const FANG_LENGTH := 125.0
@@ -44,6 +50,13 @@ const RUN_BODY := 1.1
 const FAN_KNIVES := 7
 const FAN_SPREAD := 1.4
 const FAN_KNIFE := 92.0
+## Hail of Knives in flight: knives, ticks in flight, scatter, ticks they stand, sideways gap at the hand, a knife's length.
+const HAIL_KNIVES := 9
+const HAIL_FLY := 12
+const HAIL_SPREAD := 55.0
+const HAIL_LIFE := 80
+const HAIL_GAP := 12.0
+const HAIL_KNIFE := 120.0
 ## Over a fighter's head (px from its feet).
 const OVER_HEAD := 130.0
 const FANG_PROFILE := [[2.0, 0.0], [9.0, 0.3], [17.0, 0.62], [24.0, 1.0]]
@@ -117,15 +130,15 @@ func _crossbow(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 			# The drum magazine: a standing drum on the stock.
 			var drum := c - d * 4.0 - Vector2(0, 6)
 			solid_pillar(drum, 18.0, 34.0, Color(colors[0], cal))
-	for p in live:
-		var head := to_screen((p as ProjectileState).pos) - _lift()
-		var span := head.distance_to(me)
-		drop_shadow(head + _lift(), _lift().y, 16.0, al)
-		for n in mini(STREAM_BOLTS, int(span / STREAM_SPACING) + 1):
-			var tip := head - d * STREAM_SPACING * n + side * (noise(n, v.sim.tick / 3) - 0.5) * 8.0
-			bold_trail(tip, d, BOLT_LENGTH * 1.6, 18.0, colors, al * (1.0 - 0.08 * n))
-			arrow(tip, d, BOLT_LENGTH, colors, al * (1.0 - 0.08 * n), BOLT_W, _lift().y)
-		impact(head + d * 20.0, head + _lift() + d * 20.0, FLASH_R, colors, al, 0.4, int(run.seed))
+	for b in volley(run, BELT_BOLTS, BELT_EVERY, BELT_FLY, BELT_SPREAD, BELT_LIFE):
+		if int(b.s) < 0:
+			drop_shadow((b.head as Vector2) + Vector2(0, float(b.lift)), float(b.lift), 18.0, al)
+			bold_trail(b.head, b.dir, BOLT_LENGTH * 1.8, 20.0, colors, al)
+			arrow(b.head, b.dir, BOLT_LENGTH * 1.1, colors, al, BOLT_W, b.lift)
+		else:
+			if int(b.s) < 8:
+				impact((b.land as Vector2) - Vector2(0, 8.0), b.land, 26.0, colors, al, float(b.s) / 8.0, int(b.j))
+			stuck(b.land, 0.3 * (noise(int(b.j), 2) - 0.5), 66.0, colors, al * float(b.fade))
 
 
 # --- Twin Fangs ---
@@ -282,17 +295,15 @@ func _hail(run: Dictionary, live: Array, colors: Array, al: float) -> void:
 			var ang := (float(n) / (FAN_KNIVES - 1) - 0.5) * FAN_SPREAD * open
 			var kd := d.rotated(ang)
 			knife(me + kd * (24.0 + FAN_KNIFE), kd, FAN_KNIFE, colors, al, false)
-	for p in live:
-		var ps := p as ProjectileState
-		var h := to_screen(ps.pos) - _lift()
-		var travelled := h.distance_to(me)
-		drop_shadow(h + _lift(), _lift().y, 24.0, al)
-		for n in FAN_KNIVES:
-			var ang := (float(n) / (FAN_KNIVES - 1) - 0.5) * FAN_SPREAD * 0.35
-			var kd := d.rotated(ang)
-			var tip := me + kd * travelled
-			bold_trail(tip - kd * FAN_KNIFE * 0.3, kd, 130.0, 12.0, colors, 0.8 * al)
-			knife(tip, kd, FAN_KNIFE, colors, al, true)
+	for kn in volley(run, HAIL_KNIVES, 1, HAIL_FLY, HAIL_SPREAD, HAIL_LIFE, HAIL_GAP):
+		if int(kn.s) < 0:
+			drop_shadow((kn.head as Vector2) + Vector2(0, float(kn.lift)), float(kn.lift), 20.0, al)
+			bold_trail(kn.head, kn.dir, 150.0, 16.0, colors, 0.85 * al)
+			knife(kn.head, kn.dir, HAIL_KNIFE, colors, al, true)
+		else:
+			if int(kn.s) < 6:
+				impact((kn.land as Vector2) - Vector2(0, 8.0), kn.land, 22.0, colors, al, float(kn.s) / 6.0, int(kn.j))
+			stuck(kn.land, (noise(int(kn.j), 5) - 0.5) * 0.8, 72.0, colors, al * float(kn.fade), &"needle")
 
 
 # --- The floor ---

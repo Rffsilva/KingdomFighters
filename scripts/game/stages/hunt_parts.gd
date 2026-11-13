@@ -112,6 +112,81 @@ static func chest(feet: Vector2) -> Vector2:
 	return feet - Vector2(0, CHEST_LIFT)
 
 
+# --- Flights (round 3: the sim's projectile lands within a few ticks, so the view flies its own missile) ---
+
+## Ticks a view flight takes from the hand to the prey, and the ticks it hangs at the prey before it is gone.
+const FLIGHT_TICKS := 16
+const FLIGHT_HOLD := 3
+## The longest a flight's trail draws (px) and how far its head starts ahead of the caster's feet.
+const FLIGHT_TRAIL := 300.0
+const FLIGHT_MUZZLE := 24.0
+
+
+## The run's current flight: {u (0..1 travel), s (ticks since it landed, negative in the air), head (screen, the
+## missile tip), dir (screen unit), lift (px over the floor), ground (the point under the head), since (ticks in
+## the air)}, or {} before the active frames and once it is gone. The hand and the prey are kept when it is born.
+func flight(run: Dictionary) -> Dictionary:
+	var key := "fl%d" % part(run)
+	if not run.has(key):
+		if ended(run) or since_active(run) < 0:
+			return {}
+		var d := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
+		run[key] = {"born": v.sim.tick - since_active(run), "from": to_screen(run.pos) + d * FLIGHT_MUZZLE}
+	var fl: Dictionary = run[key]
+	var since := v.sim.tick - int(fl.born)
+	if since < 0 or since > FLIGHT_TICKS + FLIGHT_HOLD:
+		return {}
+	var to_g := prey_feet(run)
+	var from_g: Vector2 = fl.from
+	var u := clampf(float(since) / FLIGHT_TICKS, 0.0, 1.0)
+	var g := from_g.lerp(to_g, u)
+	var lift := lerpf(ArenaView.RIG.shoulder_height, CHEST_LIFT, u)
+	var dir := to_g - from_g
+	dir = dir.normalized() if dir.length() > 1.0 else Vector2.RIGHT
+	return {"u": u, "s": since - FLIGHT_TICKS, "head": g - Vector2(0, lift), "dir": dir, "lift": lift, "ground": g,
+		"since": since, "from": from_g}
+
+
+## A volley the view owns (the sim's belts and fans are gone in a few ticks): `n` missiles, one every `every` ticks from the
+## hand, each flying `fly` ticks to a floor point scattered `spread` px round the prey and then standing there `life`
+## ticks. Returns [{u (0..1 travel), s (ticks since it landed, negative in the air), head (screen), dir, lift, from, land, j}].
+func volley(run: Dictionary, n: int, every: int, fly: int, spread: float, life: int, side_gap := 0.0) -> Array:
+	var key := "vb%d" % part(run)
+	if not run.has(key):
+		if ended(run) or since_active(run) < 0:
+			return []
+		var d0 := ground(Vector2.ZERO, sim_dir(int(run.facing))).normalized()
+		run[key] = {"born": v.sim.tick - since_active(run), "from": to_screen(run.pos) + d0 * FLIGHT_MUZZLE}
+	var rec: Dictionary = run[key]
+	var out := []
+	var prey := prey_feet(run)
+	var hand: Vector2 = rec.from
+	for j in count(n):
+		var age: int = v.sim.tick - int(rec.born) - j * every
+		if age < 0 or age > fly + life:
+			continue
+		var land := prey + ground(Vector2.ZERO, Vector2((noise(j, int(run.seed)) - 0.5) * 0.6, noise(j, int(run.seed) + 3) - 0.5) * spread * 2.0)
+		var from := hand + ground(Vector2.ZERO, sim_dir(int(run.facing)).orthogonal() * (float(j) - n * 0.5) * side_gap)
+		var u := clampf(float(age) / fly, 0.0, 1.0)
+		var g := from.lerp(land, u)
+		var lift := lerpf(ArenaView.RIG.shoulder_height, 0.0, u * u)
+		var dir := (land - from).normalized() if land.distance_to(from) > 1.0 else Vector2.RIGHT
+		out.append({"u": u, "s": age - fly, "head": g - Vector2(0, lift), "dir": dir, "lift": lift, "from": from, "land": land, "j": j,
+			"fade": clampf(1.0 - float(age - fly - life + 20) / 20.0, 0.0, 1.0)})
+	return out
+
+
+## The tick the view's missile lands (not before the sim's hit), -1 with no hit.
+func land_tick(run: Dictionary) -> int:
+	if int(run.hit_tick) < 0:
+		return -1
+	flight(run)
+	var key := "fl%d" % part(run)
+	if run.has(key):
+		return maxi(int(run.hit_tick), int((run[key] as Dictionary).born) + FLIGHT_TICKS)
+	return int(run.hit_tick)
+
+
 # --- Motifs (Skill depth pass D2, 2026-11-13: solids, shadows and tilted planes, no flat icons) ---
 
 ## Pixels a shaft's shaded underside hangs below its body, and the lit line's rise.
@@ -461,6 +536,50 @@ func silhouette(feet: Vector2, h: float, fill: Color, rim: Color, lean := 0.0) -
 	var top := feet + Vector2(lean * h * 0.3 * CLOAK_HOOD_AT, -h * CLOAK_HOOD_AT)
 	solid_ball(top, h * CLOAK_HOOD, fill)
 	v.draw_line(top + Vector2(-h * 0.06, h * 0.03), top + Vector2(h * 0.06, h * 0.03), rim, maxf(2.0, h * 0.05))
+
+
+## A fighter-shaped afterimage standing at `feet`, `h` tall: two legs, a torso with shoulders, an arm out toward `lean`
+## (-1..1, the way it runs), a round head, a lit rim down the lit side and a cast shadow. `fill` is its body tone
+## (fading with its alpha), `rim` the glow; `stride` (-1..1) opens the legs.
+const FIG_SHOULDER := 0.21
+const FIG_WAIST := 0.11
+const FIG_HIP_AT := 0.5
+const FIG_SHOULDER_AT := 0.76
+const FIG_HEAD_R := 0.12
+const FIG_HEAD_AT := 0.87
+const FIG_GLOW := 0.045
+func figure(feet: Vector2, h: float, fill: Color, rim: Color, lean := 0.0, stride := 0.0) -> void:
+	if fill.a <= 0.01:
+		return
+	cast(feet, h * 0.2, h, fill.a)
+	var lx := lean * h * 0.22
+	var at := func(x: float, y: float) -> Vector2:
+		return feet + Vector2(x * h + lx * y, -y * h)
+	var glow := Color(rim, rim.a * 0.45)
+	var legs := []
+	for sg in [-1.0, 1.0]:
+		var foot_x: float = float(sg) * (0.09 + 0.09 * stride * float(sg))
+		legs.append(PackedVector2Array([at.call(float(sg) * 0.0, FIG_HIP_AT), at.call(float(sg) * 0.13, FIG_HIP_AT), at.call(foot_x + 0.06, 0.0),
+			at.call(foot_x - 0.06, 0.0)]))
+	var torso := PackedVector2Array([at.call(-FIG_SHOULDER, FIG_SHOULDER_AT), at.call(-FIG_SHOULDER * 0.7, FIG_SHOULDER_AT + 0.05),
+		at.call(FIG_SHOULDER * 0.7, FIG_SHOULDER_AT + 0.05), at.call(FIG_SHOULDER, FIG_SHOULDER_AT), at.call(FIG_WAIST, FIG_HIP_AT - 0.02),
+		at.call(-FIG_WAIST, FIG_HIP_AT - 0.02)])
+	var arm := PackedVector2Array([at.call(FIG_SHOULDER, FIG_SHOULDER_AT), at.call(FIG_SHOULDER + 0.24, FIG_SHOULDER_AT - 0.08 + 0.1 * lean),
+		at.call(FIG_SHOULDER + 0.22, FIG_SHOULDER_AT - 0.17), at.call(FIG_SHOULDER - 0.03, FIG_SHOULDER_AT - 0.17)])
+	# A glow halo round the whole figure (the same shapes, fatter, in the rim colour), then the dark body.
+	for shape in [legs[0], legs[1], torso, arm]:
+		v.draw_polyline(shape + PackedVector2Array([shape[0]]), glow, h * FIG_GLOW * 2.0)
+	var hc: Vector2 = at.call(0.0, FIG_HEAD_AT)
+	solid_ball(hc, h * (FIG_HEAD_R + FIG_GLOW), glow, 1.0, false)
+	var body := fill
+	inked(legs[0], shade_tone(body), 2.0)
+	inked(legs[1], shade_tone(body), 2.0)
+	inked(arm, shade_tone(body), 2.0)
+	inked(torso, body, 2.5)
+	solid_ball(hc, h * FIG_HEAD_R, body)
+	v.draw_line(at.call(-FIG_SHOULDER, FIG_SHOULDER_AT), at.call(-FIG_WAIST, FIG_HIP_AT - 0.02), Color(rim, rim.a), maxf(2.5, h * 0.035))
+	v.draw_line(at.call(-FIG_SHOULDER, FIG_SHOULDER_AT), at.call(-FIG_SHOULDER * 0.7, FIG_SHOULDER_AT + 0.05), Color(rim, rim.a), maxf(2.5, h * 0.035))
+	v.draw_line(hc + Vector2(-h * FIG_HEAD_R * 0.95, h * 0.01), hc + Vector2(-h * FIG_HEAD_R * 0.55, -h * FIG_HEAD_R * 0.85), Color(rim, rim.a), maxf(2.5, h * 0.035))
 
 
 ## A six-armed snowflake of radius r lying on the floor (`squash`), each arm a raised crystal rod with two pairs of

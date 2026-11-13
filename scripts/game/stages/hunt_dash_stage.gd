@@ -16,8 +16,10 @@ const FLASH_R := 40.0
 const FLING_TICKS := 6
 const FLING_LENGTH := 90.0
 ## Blade Dancer: knives in the whirl, its radius, its turn a tick; how far the path winds; steps.
-const WHIRL_KNIVES := 6
-const WHIRL_RADIUS := 110.0
+const WHIRL_KNIVES := 4
+const WHIRL_RADIUS := 78.0
+## The whirl turns at the hunter's waist so heads and bars stay clear.
+const WAIST_LIFT := 30.0
 const WHIRL_TURN := 0.4
 const STEP_EVERY := 4
 const CIRCLES_EVERY := 8
@@ -107,19 +109,20 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"dance":
 			if not ended(run):
 				var me := to_screen(run.pos)
+				var waist := Vector2(0, WAIST_LIFT)
 				var spin := at * WHIRL_TURN
 				for n in WHIRL_KNIVES:
 					var ang := spin + TAU * n / WHIRL_KNIVES
-					var at_pt := ground(me, Vector2.from_angle(ang) * WHIRL_RADIUS) - lift
+					var at_pt := ground(me, Vector2.from_angle(ang) * WHIRL_RADIUS) - waist
 					var tangent := ground(Vector2.ZERO, Vector2.from_angle(ang + PI * 0.5)).normalized()
-					drop_shadow(at_pt + lift, lift.y, 14.0, al)
-					knife(at_pt, tangent, FLING_LENGTH * 1.1 * orbit_scale(ang), colors, al, true)
+					drop_shadow(at_pt + waist, waist.y, 12.0, al)
+					knife(at_pt, tangent, FLING_LENGTH * 0.65 * orbit_scale(ang), colors, al, true)
 				for n in 3:
 					var a0 := spin * 0.8 + TAU * n / 3.0
-					var p0 := ground(me, Vector2.from_angle(a0) * WHIRL_RADIUS) - lift
-					var p1 := ground(me, Vector2.from_angle(a0 + 1.7) * WHIRL_RADIUS) - lift
-					cut_crescent(p0, p1, 26.0, Color(colors[n % 2], 1.0), 0.9 * al)
-				solid_loop(me - lift, WHIRL_RADIUS, WHIRL_RADIUS * ArenaView.Y_SCALE, 0.0, 8.0, Color(colors[1], 1.0), 0.6 * al)
+					var p0 := ground(me, Vector2.from_angle(a0) * WHIRL_RADIUS) - waist
+					var p1 := ground(me, Vector2.from_angle(a0 + 1.7) * WHIRL_RADIUS) - waist
+					cut_crescent(p0, p1, 18.0, Color(colors[n % 2], 1.0), 0.9 * al)
+				solid_loop(me - waist, WHIRL_RADIUS, WHIRL_RADIUS * ArenaView.Y_SCALE, 0.0, 6.0, Color(colors[1], 1.0), 0.6 * al)
 		&"pools":
 			_leaps(run, path, colors, al, at)
 
@@ -138,14 +141,17 @@ func _leaps(run: Dictionary, path: Array, colors: Array, al: float, at: int) -> 
 		var sink := clampf(float(age - SHADE_RISE * 2) / SHADE_RISE, 0.0, 1.0)
 		if sink < 1.0:
 			var h := SHADE_HEIGHT * ease_out(u) * (1.0 - sink)
-			silhouette(spots[k], h, Color(style().void_color, 0.9 * al), Color(colors[1], al), 0.3)
+			figure(spots[k], h, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.16), 0.95 * al), Color(lit_tone(Color(colors[1], 1.0)), al), 0.6, float(k % 3) - 1.0)
 		if k > 0 and age < 20:
 			var a2: Vector2 = spots[k - 1]
 			var b2: Vector2 = spots[k]
 			var pts := PackedVector2Array()
 			for n in 9:
 				pts.append(lob(a2, b2, float(n) / 8.0, LEAP_HEIGHT) - Vector2(0, 20))
-			band_polyline(pts, Color(colors[0], al * (1.0 - float(age) / 20.0)), 10.0)
+			band_polyline(pts, Color(colors[0], al * (1.0 - float(age) / 20.0)), 14.0)
+			# A bold slash across the prey's side as the shadow self lands.
+			var prey_c := chest(prey_feet(run))
+			cut_crescent(prey_c - Vector2(70.0 - 40.0 * (k % 2), 40.0), prey_c + Vector2(70.0, 30.0 * (1 + k % 2)), 26.0, Color(colors[k % 2], 1.0), al * (1.0 - float(age) / 20.0))
 
 
 func _floor(run: Dictionary, al: float) -> void:

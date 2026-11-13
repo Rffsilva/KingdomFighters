@@ -11,7 +11,11 @@ const AFTER_TICKS := 40
 const STREAK_WIDTH := 16.0
 const IMAGE_EVERY := 5
 const IMAGE_LIFE := 28
-const IMAGE_HEIGHT := 100.0
+const IMAGE_HEIGHT := 96.0
+## How much of the run's colour the dark afterimage figures take.
+const FIG_TINT := 0.16
+## Ticks a vault's streak takes to fade once the move is over.
+const ARC_FADE := 12.0
 const ARC_HEIGHT := 90.0
 const FLASH_R := 48.0
 const PATH_W := 30.0
@@ -132,26 +136,36 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var u := 1.0 - clampf(float(t - n) / (IMAGE_LIFE * (1.0 if kind_of == &"images" else 2.0)), 0.0, 1.0)
 				if u > 0.0 and n > 0:
 					var at := to_screen(path[n])
-					silhouette(at, IMAGE_HEIGHT, Color(style().void_color.lerp(Color(colors[1], 1.0), 0.3), 0.92 * u * al), Color(colors[0], u * al), 0.2)
+					figure(at, IMAGE_HEIGHT, Color(style().void_color.lerp(Color(colors[1], 1.0), FIG_TINT), 0.95 * u * al), Color(lit_tone(Color(colors[0], 1.0)), u * al), 0.5, float(n % 3) - 1.0)
 					if kind_of == &"foot" and n % (step * 2) == 0:
 						cloud(at - Vector2(0, 20.0), at, PUFF_RADIUS * 0.6, Color(style().void_color, 1.0), 0.6 * u * al, n, 4)
 		&"puffs":
-			for n in range(0, path.size(), IMAGE_EVERY):
+			for n in range(0, path.size(), IMAGE_EVERY * 2):
 				var u := 1.0 - clampf(float(t - n) / (IMAGE_LIFE * 1.4), 0.0, 1.0)
 				if u > 0.0:
-					silhouette(to_screen(path[n]), IMAGE_HEIGHT, Color(style().void_color, 0.92 * u * al), Color(colors[0], u * al), 0.25)
-			for end_pt in [run.origin, run.pos]:
-				var at := to_screen(end_pt)
-				cloud(at - Vector2(0, 30.0), at, PUFF_RADIUS * 0.9, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.2), 1.0), 0.85 * al, int(run.seed), 6)
+					figure(to_screen(path[n]), IMAGE_HEIGHT, Color(style().void_color.lerp(Color(colors[1], 1.0), FIG_TINT), 0.95 * u * al), Color(lit_tone(Color(colors[0], 1.0)), u * al), 0.5, float(n % 3) - 1.0)
+			var gone := to_screen(run.origin)
+			cloud(gone - Vector2(0, 14.0), gone + Vector2(0, 10.0), PUFF_RADIUS * 0.55, Color(style().void_color.lerp(Color(colors[0], 1.0), 0.2), 1.0), 0.5 * al * (1.0 - clampf(float(t) / (IMAGE_LIFE * 1.4), 0.0, 1.0)), int(run.seed), 5)
 		&"vault", &"falcon", &"pole", &"slam":
 			var from := to_screen(run.origin)
 			var to := to_screen(run.pos)
+			var fade_arc := 1.0 - clampf(float(since_end(run)) / ARC_FADE, 0.0, 1.0) if ended(run) else 1.0
 			var pts := PackedVector2Array()
 			for n in 11:
 				pts.append(lob(from, to, float(n) / 10.0, ARC_HEIGHT) - Vector2(0, 24))
-			band_polyline(pts, Color(colors[0], 0.9 * al), 12.0)
+			if kind_of != &"vault" and kind_of != &"slam":
+				band_polyline(pts, Color(colors[0], 0.9 * al), 12.0)
+			else:
+				# A thin lit streak (not a staple): the figure leaps along it and fades with it.
+				band_polyline(pts, Color(colors[0], 0.55 * al * fade_arc), 5.0)
+				var u_now := clampf(float(t) / maxf(float(a.startup + a.active), 1.0), 0.0, 1.0)
+				var at_f := lob(from, to, u_now, ARC_HEIGHT)
+				var lifted := lob_height(u_now, ARC_HEIGHT)
+				if fade_arc > 0.0 and u_now < 1.0 and kind_of == &"vault":
+					drop_shadow(from.lerp(to, u_now), lifted + 24.0, 30.0, al * fade_arc)
+					figure(at_f, IMAGE_HEIGHT, Color(style().void_color.lerp(Color(colors[1], 1.0), FIG_TINT), 0.95 * al * fade_arc),
+						Color(lit_tone(Color(colors[0], 1.0)), al * fade_arc), d.x, sin(u_now * 9.0))
 			var apex := lob(from, to, 0.5, ARC_HEIGHT) - Vector2(0, 24)
-			drop_shadow(from.lerp(to, 0.5), lob_height(0.5, ARC_HEIGHT) + 24.0, 34.0, al)
 			if kind_of == &"falcon":
 				StageCreatures.bird(self, apex - Vector2(0, BIRD_LIFT), from.lerp(to, 0.5), d.x if absf(d.x) > 0.1 else 1.0, BIRD_SPAN / BIRD_SPAN_PER_SIZE, &"falcon",
 					Color(colors[0], 1.0), al, float(t) * BIRD_FLAP)
@@ -160,6 +174,12 @@ func draw_air(run: Dictionary, al: float) -> void:
 				rod(plant, apex, Color(style().wood_light, al), 9.0)
 				moon_plane(apex + Vector2(0, -6), d, SCYTHE_R, 0.32, Color(style().arrowhead, al), al, ARC_HEIGHT * 0.5)
 				bold_trail(apex, -d, 160.0, 24.0, colors, 0.7 * al)
+	if kind_of == &"vault":
+		var fl := flight(run)
+		if not fl.is_empty():
+			var fd: Vector2 = fl.dir
+			bold_trail(fl.head, fd, 160.0, 24.0, colors, al)
+			arrow(fl.head, fd, 110.0, colors, al, 8.0, fl.lift)
 	match kind_of:
 		&"strike", &"thrust", &"wraith":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
@@ -183,7 +203,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
 				var feet := prey + Vector2(0, 26)
 				var back := feet - d * 30.0
-				silhouette(back, IMAGE_HEIGHT, Color(style().void_color, 0.9 * fade * al), Color(colors[0], fade * al), 0.0)
+				figure(back, IMAGE_HEIGHT, Color(style().void_color.lerp(Color(colors[1], 1.0), FIG_TINT), 0.95 * fade * al), Color(lit_tone(Color(colors[0], 1.0)), fade * al), 0.6)
 				impact(prey, prey_feet(run), FLASH_R, colors, al, 1.0 - fade, int(run.seed))
 				stuck(prey + Vector2(0, 8), 0.0, 90.0, colors, fade * al, &"needle")
 		&"slam":

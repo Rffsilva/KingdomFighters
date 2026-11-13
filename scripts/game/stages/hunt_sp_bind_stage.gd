@@ -10,10 +10,10 @@ extends HuntStage
 const LOOK := &"hunt_sp_bind"
 const AFTER_TICKS := 50
 const HOLD_TICKS := 44
-const COIL_RADIUS := 46.0
+const COIL_RADIUS := 56.0
 const NET_RADIUS := 92.0
 const NET_FALL := 110.0
-const LINK := 18.0
+const LINK := 26.0
 const JAVELIN_LENGTH := 130.0
 const TRIDENT_LENGTH := 150.0
 const FLASH_R := 44.0
@@ -34,7 +34,8 @@ func after_ticks() -> int:
 
 
 func _since_hit(run: Dictionary) -> int:
-	return v.sim.tick - int(run.hit_tick) if int(run.hit_tick) >= 0 else -1
+	var land := land_tick(run)
+	return v.sim.tick - land if land >= 0 else -1
 
 
 func _dir(run: Dictionary) -> Vector2:
@@ -76,29 +77,39 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var lift := Vector2(0, ArenaView.RIG.shoulder_height)
 	var me := to_screen(run.pos) - lift
 	var kind_of := kind(run)
-	for p in shots(run):
-		var head := to_screen((p as ProjectileState).pos) - lift
-		drop_shadow(head + lift, lift.y, 7.0, al)
+	var fl := flight(run)
+	if not fl.is_empty():
+		var head: Vector2 = fl.head
+		var fd: Vector2 = fl.dir
+		drop_shadow(head + lift, lift.y, 14.0, al)
 		match kind_of:
 			&"coil", &"hook", &"wire", &"scythe":
-				chain(me, head, LINK if kind_of != &"wire" else LINK * 0.6, colors, al, v.sim.tick * 0.05,
-					style().arrowhead if kind_of != &"wire" else Color.TRANSPARENT, lift.y)
+				chain(me, head, LINK if kind_of != &"wire" else LINK * 0.7, colors, al, v.sim.tick * 0.05,
+					style().arrowhead if kind_of != &"wire" else Color(lit_tone(Color(colors[0], 1.0)), 1.0), lift.y)
+				if kind_of == &"coil" or kind_of == &"wire":
+					solid_ball(head, LINK * 0.8, Color(colors[0], al))
 				if kind_of == &"hook":
-					trident(head, d, TRIDENT_LENGTH, colors, al, lift.y)
-					bold_trail(head - d * TRIDENT_LENGTH, -d, 150.0, 18.0, colors, 0.6 * al)
+					trident(head, fd, TRIDENT_LENGTH, colors, al, lift.y)
+					bold_trail(head - fd * TRIDENT_LENGTH, -fd, 150.0, 18.0, colors, 0.6 * al)
 				elif kind_of == &"scythe":
-					hook(head, 24.0, v.sim.tick * 0.2, colors, al)
+					hook(head, 34.0, v.sim.tick * 0.2, colors, al)
 			&"net":
 				net(head, NET_RADIUS * 0.6, 5, colors, al, 0.0, v.sim.tick * 0.2)
-				bold_trail(head, -d, 200.0, 20.0, colors, 0.6 * al)
+				bold_trail(head, -fd, 200.0, 20.0, colors, 0.6 * al)
 			&"pin":
-				javelin(head, d, JAVELIN_LENGTH, colors, al, lift.y)
+				bold_trail(head, fd, 200.0, 22.0, colors, 0.8 * al)
+				javelin(head, fd, JAVELIN_LENGTH, colors, al, lift.y)
 	var s := _since_hit(run)
 	if s < 0 or s > HOLD_TICKS:
 		return
 	var fade := 1.0 - float(s) / HOLD_TICKS
 	var feet := prey_feet(run)
 	var c := chest(feet)
+	if kind_of == &"coil" or kind_of == &"wire" or kind_of == &"scythe":
+		chain(me, c, LINK if kind_of != &"wire" else LINK * 0.7, colors, al * fade, 0.0,
+			style().arrowhead if kind_of != &"wire" else Color(lit_tone(Color(colors[0], 1.0)), 1.0), lift.y * 0.6)
+		if kind_of == &"scythe":
+			hook(c + d * 10.0, 34.0, 0.4, colors, al * fade)
 	match kind_of:
 		&"net":
 			var fall := clampf(1.0 - float(s) / 8.0, 0.0, 1.0)

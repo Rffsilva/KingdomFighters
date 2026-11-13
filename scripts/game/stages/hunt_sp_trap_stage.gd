@@ -34,15 +34,86 @@ const TOOTH_W := 12.0
 const PLATE_H := 3.0
 const CALTROP_LEAN := 0.5
 const POST_W := 9.0
+## Rain: how many arrows fall into a zone, how wide it is, the ticks between arrows, how long the zone and its stuck
+## arrows stay in the view (the sim's volley is gone in 20 ticks), the stuck arrows' length.
+const RAIN_ARROWS := 10
+const RAIN_RADIUS := 92.0
+const RAIN_STAGGER := 2
+const RAIN_LIFE := 110
+const RAIN_STUCK := 84.0
 
 
 func after_ticks() -> int:
 	return AFTER_TICKS
 
 
+## The rain zones the view keeps: {at (screen), born (tick)} for every sim volley seen, so the arrows stay after it.
+func _zones(run: Dictionary) -> Array:
+	if not run.has("zones"):
+		run["zones"] = {}
+	var zs: Dictionary = run["zones"]
+	for p in shots(run):
+		var ps := p as ProjectileState
+		var born := v.sim.tick - age_of(ps)
+		if not zs.has(born):
+			zs[born] = {"at": to_screen(ps.pos), "born": born}
+	return zs.values()
+
+
+func _rain_floor(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	for z in _zones(run):
+		var age: int = v.sim.tick - int(z.born)
+		if age > RAIN_LIFE:
+			continue
+		var fade := clampf(1.0 - float(age - RAIN_LIFE + 30) / 30.0, 0.0, 1.0)
+		var at: Vector2 = z.at
+		light_pool(at, RAIN_RADIUS * 1.3, Color(colors[0], 1.0), 0.8 * al * fade)
+		solid_ring(at, RAIN_RADIUS, RING_W * 1.4, Color(colors[1], 1.0), 0.95 * al * fade)
+		solid_ring(at, RAIN_RADIUS * 0.6, RING_W, Color(colors[0], 1.0), 0.8 * al * fade)
+
+
+func _rain_air(run: Dictionary, al: float) -> void:
+	var colors: Array = run.colors
+	var kunai: bool = variant(run).get("missile", &"arrow") == &"kunai"
+	var order := []
+	for z in _zones(run):
+		var age: int = v.sim.tick - int(z.born)
+		if age > RAIN_LIFE:
+			continue
+		var fade := clampf(1.0 - float(age - RAIN_LIFE + 30) / 30.0, 0.0, 1.0)
+		for j in count(RAIN_ARROWS):
+			var land: Vector2 = (z.at as Vector2) + ground(Vector2.ZERO, Vector2.from_angle(TAU * noise(j, int(run.seed)) + j) * RAIN_RADIUS * (0.2 + 0.8 * sqrt(noise(j, int(run.seed) + 9))))
+			order.append([land, age - j * RAIN_STAGGER, fade, j])
+	order.sort_custom(func(a, b) -> bool: return a[0].y < b[0].y)
+	for o in order:
+		var land: Vector2 = o[0]
+		var a: int = o[1]
+		var fade: float = o[2]
+		if a < 0:
+			continue
+		var u := clampf(float(a) / FALL_TICKS, 0.0, 1.0)
+		if u < 1.0:
+			var h := FALL_HEIGHT * 1.6 * (1.0 - u * u)
+			var head := land - Vector2(0, h)
+			drop_shadow(land, h, 24.0, al * u)
+			bold_trail(head, Vector2(0, -1), FALL_LENGTH * 1.2, 16.0, colors, al * 0.8)
+			if kunai:
+				knife(head + Vector2(0, FALL_LENGTH * 0.6), Vector2(0, 1), FALL_LENGTH * 0.8, colors, al, true)
+			else:
+				arrow(head + Vector2(0, FALL_LENGTH), Vector2(0, 1), FALL_LENGTH, colors, al, 8.0)
+		else:
+			if a - FALL_TICKS < LAND_TICKS:
+				impact(land - Vector2(0, 10.0), land, 30.0, colors, al, float(a - FALL_TICKS) / LAND_TICKS, int(o[3]))
+			stuck(land, 0.2 * (noise(int(o[3]), 1) - 0.5), RAIN_STUCK, colors, al * fade, &"needle" if kunai else &"arrow")
+
+
 func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var kind_of := kind(run)
+	if kind_of == &"fall":
+		_rain_floor(run, al)
+		return
 	var n := 0
 	for p in shots(run):
 		if n >= count(MAX_PIECES):
@@ -85,6 +156,9 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var kind_of := kind(run)
+	if kind_of == &"fall":
+		_rain_air(run, al)
+		return
 	var n := 0
 	var posts := []
 	for p in shots(run):

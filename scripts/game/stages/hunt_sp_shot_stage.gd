@@ -10,6 +10,8 @@ const LOOK := &"hunt_sp_shot"
 const AFTER_TICKS := 50
 const SHOT_LENGTH := 135.0
 const SHOT_W := 8.0
+## How much longer the view's arrow draws than the base length (a bold read).
+const HEAD_BOOST := 0.85
 const LOW_LIFT := 14.0
 const SIGHT_RADIUS := 56.0
 ## The flash where a shot lands, and the glyph on the floor under the prey.
@@ -84,40 +86,41 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
-	var lift := _lift(run)
 	var d := _dir(run)
-	var live := shots(run)
-	var k := 0
 	var wake := StringName(variant(run).get("wake", &"streak"))
-	for p in live:
+	var fl := flight(run)
+	if not fl.is_empty():
 		run.shot_seen = true
-		k += 1
-		run.shot_end = (p as ProjectileState).pos
-		var head := to_screen((p as ProjectileState).pos) - lift
-		drop_shadow(head + lift, lift.y, 18.0, al)
+		var head: Vector2 = fl.head
+		var fd: Vector2 = fl.dir
+		var lift_px: float = fl.lift
+		var trail_len := minf(WAKE_LENGTH, (head - (fl.from as Vector2)).length() + 50.0)
+		drop_shadow(head + Vector2(0, lift_px), lift_px, 26.0, al)
 		match wake:
 			&"twin":
 				for s in [-1.0, 1.0]:
-					var off := d.orthogonal() * TWIN_GAP * float(s)
-					bold_trail(head + off, d, WAKE_LENGTH * 0.8, WAKE_WIDTH * 0.6, colors, al)
-					arrow(head + off, d, SHOT_LENGTH * 0.85, colors, al, SHOT_W, lift.y)
+					var off := fd.orthogonal() * TWIN_GAP * float(s)
+					bold_trail(head + off, fd, trail_len * 0.8, WAKE_WIDTH * 0.7, colors, al)
+					arrow(head + off, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
 			&"bolt":
-				bold_trail(head, d, WAKE_LENGTH * 0.6, WAKE_WIDTH * 0.7, colors, al)
-				bolt(head - d * WAKE_LENGTH, head, Color(lit_tone(Color(colors[0], 1.0)), al), SHOT_W * 1.6, v.sim.tick)
-				arrow(head, d, SHOT_LENGTH, colors, al, SHOT_W, lift.y)
+				bold_trail(head, fd, trail_len * 0.8, WAKE_WIDTH * 0.8, colors, al)
+				bolt(head - fd * trail_len, head, Color(lit_tone(Color(colors[0], 1.0)), al), SHOT_W * 1.6, v.sim.tick)
+				arrow(head, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
 			&"line":
-				band_line(head - d * WAKE_LENGTH * 2.2, head, Color(colors[1], 0.85 * al), 7.0, 3.0, 0.5)
-				bold_trail(head, d, WAKE_LENGTH, WAKE_WIDTH * 0.6, colors, al)
-				arrow(head, d, SHOT_LENGTH, colors, al, SHOT_W, lift.y)
+				band_line(head - fd * trail_len, head, Color(colors[1], 0.85 * al), 7.0, 3.0, 0.5)
+				bold_trail(head, fd, trail_len, WAKE_WIDTH * 0.7, colors, al)
+				arrow(head, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
 			&"split":
-				for s in [-0.2, 0.0, 0.2]:
-					bold_trail(head, d.rotated(float(s)), WAKE_LENGTH * 0.7, WAKE_WIDTH * 0.5, colors, al)
-				arrow(head, d, SHOT_LENGTH, colors, al, SHOT_W, lift.y)
+				for sp in [-0.2, 0.0, 0.2]:
+					bold_trail(head, fd.rotated(float(sp)), trail_len * 0.7, WAKE_WIDTH * 0.6, colors, al)
+				arrow(head, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
 			_:
-				bold_trail(head, d, WAKE_LENGTH, WAKE_WIDTH, colors, al)
-				arrow(head, d, SHOT_LENGTH, colors, al, SHOT_W, lift.y)
-		# The muzzle flare where the shot left, a bright bloom on the head.
-		impact(head - d * WAKE_LENGTH * 0.9, head + lift - d * WAKE_LENGTH * 0.9, FLASH_R * 0.5, colors, al, 0.5, k)
+				bold_trail(head, fd, trail_len, WAKE_WIDTH, colors, al)
+				arrow(head, fd, SHOT_LENGTH * HEAD_BOOST, colors, al, SHOT_W, lift_px)
+		# The muzzle flare where the shot left, a bright bloom at the hand.
+		var born_at: Vector2 = fl.from
+		impact(born_at - Vector2(0, ArenaView.RIG.shoulder_height), born_at, FLASH_R * 0.5, colors, al,
+			clampf(float(fl.since) / 8.0, 0.0, 1.0), 1)
 	if StringName(variant(run).get("muzzle", &"")) == &"flip" and not ended(run):
 		var me := to_screen(run.pos)
 		var u := clampf(float(int(run.at)) / maxf(a_startup(run) + 8.0, 1.0), 0.0, 1.0)
@@ -135,7 +138,8 @@ func a_startup(run: Dictionary) -> float:
 
 
 func _since_hit(run: Dictionary) -> int:
-	return v.sim.tick - int(run.hit_tick)
+	var land := land_tick(run)
+	return v.sim.tick - land if land >= 0 else -1
 
 
 ## The mark standing over or inside the prey once the shot lands.

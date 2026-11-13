@@ -15,11 +15,17 @@ const MOON_RADIUS := 58.0
 const WHEEL_RADIUS := 100.0
 const CLOUD_RADIUS := 100.0
 ## A thrown axe's size.
-const AXE_SIZE := 62.0
+const AXE_SIZE := 78.0
 const FLASH_R := 36.0
 ## Missiles a hit (by the variant), ticks one falls, the height it falls from.
 const PER_HIT := 6
 const FALL_TICKS := 8
+## Axes fall slower, so each one reads; the red ring they land in.
+const AXE_FALL_TICKS := 14
+const AXE_RING := 46.0
+## At most this many axes fall, one every AXE_GAP ticks.
+const AXE_MAX := 8
+const AXE_GAP := 5
 const FALL_HEIGHT := 200.0
 ## Most missiles left lying after.
 const LEFT_MAX := 36
@@ -61,10 +67,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for n in 3:
 				solid_ball(sky + Vector2(mr * (0.2 + 0.25 * n) - mr * 0.3, mr * (0.15 * n - 0.2)), mr * 0.1, Color(style().ink, 0.45), ea, false)
 		&"axes":
-			var wr := WHEEL_RADIUS * scale_of(run)
-			for n in 6:
-				var ang := TAU * n / 6.0 + t * 0.25
-				axe(sky + Vector2(cos(ang) * wr, sin(ang) * wr * 0.4), AXE_SIZE, ang * 3.0, colors, ea, c.y - sky.y)
+			pass
 		&"needles":
 			var cr := CLOUD_RADIUS * scale_of(run)
 			cloud(sky, c, cr * 1.3, style().ink.lerp(colors[0], 0.22), 0.95 * ea, int(run.seed), 8)
@@ -78,17 +81,21 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var length := 96.0 * scale_of(run)
 	for k in _total(run):
 		var land := _land(run, k)
-		var s := since - (land - FALL_TICKS)
-		if s < 0 or s >= FALL_TICKS + 4:
+		var fall := AXE_FALL_TICKS if kind(run) == &"axes" else FALL_TICKS
+		var s := since - (land - fall)
+		if s < 0 or s >= fall + 4:
 			continue
 		var at := _spot(run, c, k)
-		if s >= FALL_TICKS:
-			impact(at - Vector2(0, 10.0), at, FLASH_R * (1.6 if kind(run) == &"axes" else 1.0), colors, al, float(s - FALL_TICKS) / 4.0, k)
+		if s >= fall:
+			impact(at - Vector2(0, 10.0), at, FLASH_R * (1.6 if kind(run) == &"axes" else 1.0), colors, al, float(s - fall) / 4.0, k)
 			if kind(run) == &"axes":
-				cloud(at - Vector2(0, 12.0), at, 60.0, Color(style().bone, 1.0), 0.6 * al * (1.0 - float(s - FALL_TICKS) / 4.0), k, 5)
+				cloud(at - Vector2(0, 12.0), at, 42.0, Color(style().bone, 1.0), 0.6 * al * (1.0 - float(s - fall) / 4.0), k, 5)
 			continue
-		var u := float(s + 1) / FALL_TICKS
+		var u := float(s + 1) / fall
 		var drop := at - Vector2(0, FALL_HEIGHT * (1.0 - u * u))
+		if kind(run) == &"axes":
+			solid_ring(at, AXE_RING * (1.4 - 0.5 * u), RING_W, Color(colors[0], 1.0), al * (0.4 + 0.6 * u))
+			light_pool(at, AXE_RING * 1.3, Color(colors[0], 1.0), 0.7 * al * u)
 		var slant := (at - sky).normalized() if kind(run) != &"needles" else Vector2(0, 1)
 		var high := FALL_HEIGHT * (1.0 - u * u)
 		drop_shadow(at, high, 30.0 if kind(run) == &"axes" else 16.0, al)
@@ -112,11 +119,14 @@ func _reach(run: Dictionary) -> float:
 
 
 func _total(run: Dictionary) -> int:
-	return int(run.hits) * int(variant(run).get("per_hit", PER_HIT))
+	var n := int(run.hits) * int(variant(run).get("per_hit", PER_HIT))
+	return mini(n, AXE_MAX) if kind(run) == &"axes" else n
 
 
 ## The tick (from the active start) missile k lands: one wave a hit, spread a little.
 func _land(run: Dictionary, k: int) -> int:
+	if kind(run) == &"axes":
+		return k * AXE_GAP
 	var per := int(variant(run).get("per_hit", PER_HIT))
 	var a: ActionData = run.action
 	var every := maxi(a.rehit_interval, 2)
