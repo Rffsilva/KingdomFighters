@@ -409,3 +409,417 @@ func bone_hand(foot: Vector2, size: float, curl: float, al: float, s := 1.0) -> 
 		var p2 := p1 + dir2 * size * 0.25
 		var p3 := p2 + dir2.rotated(curl * 0.9 * s) * size * 0.18
 		band_polyline(PackedVector2Array([wrist, p1, p2, p3]), bone, size * 0.07, 3.0, 0.85)
+
+
+# --- Specials (2026-11-13): small named emblems and the shared run reading of the wild_sp_* stages ---
+
+## A projectile's emblem size (px) is its radius times this, kept between the two.
+const SP_SHOT_SCALE := 1.1
+const SP_SHOT_MIN := 14.0
+const SP_SHOT_MAX := 34.0
+## A projectile's body height over its floor point (px), and the most projectiles one run draws.
+const SP_SHOT_LIFT := 34.0
+const SP_SHOTS_MAX := 4
+## Ticks a hit or landing burst stays.
+const SP_IMPACT_TICKS := 22
+## Fallback spot ahead of the caster (px) when a Skill has no live projectile.
+const SP_AHEAD_PX := 70.0
+
+
+## +1 when the run faces right, -1 left.
+func side_of(run: Dictionary) -> float:
+	return -1.0 if screen_dir(int(run.facing)).x < 0.0 else 1.0
+
+
+## The projectiles of the run that fly now, nearest the caster first: {foot (floor, screen), u (0 to 1 through its
+## life), size, dir (screen), p}. Remembers the last one seen in the run (`last_foot`, `last_tick`) for the landing.
+func shots(run: Dictionary) -> Array:
+	var out := []
+	for p in run_projectiles(run):
+		var d: ProjectileData = p.action.projectile
+		if d == null:
+			continue
+		var life := maxf(float(d.lifetime), 1.0)
+		out.append({"foot": to_screen(p.pos), "u": clampf(1.0 - float(p.ticks_left) / life, 0.0, 1.0),
+			"size": clampf(float(d.radius) * SP_SHOT_SCALE, SP_SHOT_MIN, SP_SHOT_MAX),
+			"dir": screen_dir(int(p.facing)), "p": p})
+	if out.size() > count(SP_SHOTS_MAX):
+		out.resize(count(SP_SHOTS_MAX))
+	if not out.is_empty():
+		run.last_foot = out[0].foot
+		run.last_tick = tick()
+		run.last_dir = out[0].dir
+		run.last_size = out[0].size
+	return out
+
+
+## Where and when the Skill struck: {foot, age} from its first hit, else where its projectile was last seen;
+## {} before (or once SP_IMPACT_TICKS and `linger` more have passed).
+func impact(run: Dictionary, linger := 0) -> Dictionary:
+	var age := -1
+	var foot := Vector2.ZERO
+	if int(run.hit_tick) >= 0:
+		age = tick() - int(run.hit_tick)
+		foot = to_screen(run.hit_pos)
+	elif run.has("last_tick") and tick() - int(run.last_tick) > 2:
+		age = tick() - int(run.last_tick) - 2
+		foot = run.last_foot
+	if age < 0 or age > SP_IMPACT_TICKS + linger:
+		return {}
+	return {"foot": foot, "age": age}
+
+
+## The spot a melee or area Skill strikes: its prey (kept by `lock_prey` in start) else ahead of the caster.
+func strike_spot(run: Dictionary, feet: Vector2) -> Vector2:
+	if int(run.get("target", -1)) >= 0:
+		return prey_feet(run)
+	return feet + screen_dir(int(run.facing)) * SP_AHEAD_PX
+
+
+## A small named emblem, upright, centre `c`, about `size` px across, pointing along `dir` (screen), turned
+## `turn` radians, in the run's [glow, core] colours. The Specials' vocabulary of shapes: flame, brand, ember,
+## crownflame, sun, tongue, star, skull, wisp, hexagon, inkblot, scale, bomb, orb, ki, wolf, bear, lantern, axe,
+## bone, rock, rubble, iceblock, shard, spray, spear, glob, cloud, crescent, bolt, palm, fist, foot, paw, leaf,
+## lotus, eye, swirl, note, rings, net, moon, shield, blade, wing, bell, flag.
+func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float, dir := Vector2.RIGHT,
+		turn := 0.0) -> void:
+	if al <= 0.01 or size < 2.0:
+		return
+	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
+	var ink := Color(style().ink, al)
+	var glow: Color = colors[0]
+	var core: Color = colors[1]
+	var s := 1.0 if dir.x >= 0.0 else -1.0
+	var side := dir.orthogonal()
+	var spin := Vector2.from_angle(turn)
+	match kind:
+		&"flame":
+			v._draw_flame(c + Vector2(0, size * 0.55), size * 1.1, colors, al, int(c.x * 0.1))
+		&"tongue":
+			v._draw_flame(c + Vector2(-size * 0.25, size * 0.5), size * 0.9, colors, al, int(c.x * 0.1))
+			v._draw_flame(c + Vector2(size * 0.3, size * 0.5), size * 0.7, colors, al, int(c.x * 0.1) + 5)
+		&"brand":
+			band_line(c - dir * size * 0.7 + Vector2(0, size * 0.1), c + dir * size * 0.1, Color(style().wood, al), size * 0.18)
+			v._draw_flame(c + dir * size * 0.3 + Vector2(0, size * 0.35), size * 0.8, colors, al, int(c.x * 0.1))
+		&"ember":
+			v._facet(c, size * 0.5, ink)
+			v._facet(c, size * 0.4, Color(glow, al))
+			v._facet(c, size * 0.2, Color(core, al))
+			for k in 3:
+				var ang := tick() * 0.2 + k * TAU / 3.0
+				v._facet(c + Vector2.from_angle(ang) * size * 0.75, size * 0.1, Color(core, 0.8 * al))
+		&"crownflame":
+			v._draw_flame(c + Vector2(0, size * 0.5), size, colors, al, int(c.x * 0.1))
+			var crown := PackedVector2Array()
+			for k in 7:
+				crown.append(c + Vector2(-size * 0.55 + size * 1.1 * k / 6.0, -size * (0.1 if k % 2 == 0 else 0.5)))
+			band_polyline(crown, Color(style().grace, al), 3.0)
+		&"sun":
+			for k in 8:
+				var ang := tick() * 0.05 + TAU * k / 8.0
+				band_line(c + Vector2.from_angle(ang) * size * 0.55, c + Vector2.from_angle(ang) * size * 0.95,
+					Color(core, al), 3.0, 2.0, 0.7)
+			v._facet(c, size * 0.55, ink)
+			v._facet(c, size * 0.46, Color(glow, al))
+			v._facet(c, size * 0.24, Color(core.lightened(0.2), al))
+		&"star":
+			var pts := PackedVector2Array()
+			for k in 12:
+				pts.append(c + Vector2.from_angle(turn + TAU * k / 12.0) * size * (0.7 if k % 2 == 0 else 0.3))
+			v._inked(pts, Color(glow, al), 2.5)
+			v._facet(c, size * 0.2, Color(core, al))
+		&"skull":
+			v._facet(c, size * 0.75, Color(glow, 0.35 * al))
+			v._facet(c + Vector2(0, -size * 0.05), size * 0.5, ink)
+			v._facet(c + Vector2(0, -size * 0.05), size * 0.42, Color(style().bone, al))
+			v.draw_rect(Rect2(c + Vector2(-size * 0.22, size * 0.28), Vector2(size * 0.44, size * 0.26)), Color(style().bone, al))
+			v._facet(c + Vector2(-size * 0.18, -size * 0.08), size * 0.12, ink)
+			v._facet(c + Vector2(size * 0.18, -size * 0.08), size * 0.12, ink)
+			v._facet(c + Vector2(-size * 0.18, -size * 0.08), size * 0.06, Color(core, al))
+			v._facet(c + Vector2(size * 0.18, -size * 0.08), size * 0.06, Color(core, al))
+		&"wisp":
+			v._facet(c, size * 0.55, Color(glow, 0.4 * al))
+			v._facet(c, size * 0.38, Color(core.lightened(0.3), al))
+			for k in 3:
+				var tail := c - dir * size * (0.5 + 0.4 * k) + side * sin(tick() * 0.3 + k) * size * 0.2
+				v._facet(tail, size * (0.28 - 0.07 * k), Color(glow, (0.6 - 0.15 * k) * al))
+		&"hexagon":
+			var hex := PackedVector2Array()
+			for k in 6:
+				hex.append(c + Vector2.from_angle(turn + TAU * k / 6.0) * size * 0.65)
+			v._inked(hex, Color(glow.darkened(0.3), al), 3.0)
+			var tri := PackedVector2Array()
+			for k in 3:
+				tri.append(c + Vector2.from_angle(turn + TAU * k / 3.0) * size * 0.45)
+			band_polyline(PackedVector2Array([tri[0], tri[1], tri[2], tri[0]]), Color(core, al), 2.5, 2.0)
+		&"inkblot":
+			v._facet(c, size * 0.6, ink)
+			v._facet(c, size * 0.5, Color(glow.darkened(0.55), al))
+			for k in 4:
+				var ang := turn + TAU * k / 4.0 + 0.4
+				v._facet(c + Vector2.from_angle(ang) * size * 0.62, size * 0.17, Color(glow.darkened(0.55), al))
+			v._facet(c + Vector2(-size * 0.15, -size * 0.15), size * 0.12, Color(core, 0.6 * al))
+		&"scale":
+			var dia := PackedVector2Array([c + dir * size * 0.75, c + side * size * 0.45, c - dir * size * 0.6,
+				c - side * size * 0.45])
+			v._inked(dia, Color(glow, al), 3.0)
+			band_line(c - dir * size * 0.3, c + dir * size * 0.4, Color(core, al), 2.5, 2.0)
+			band_line(c - side * size * 0.2, c + side * size * 0.2, Color(core, 0.8 * al), 2.0, 2.0)
+		&"bomb":
+			v._facet(c, size * 0.6, ink)
+			v._facet(c, size * 0.5, Color(style().iron, al))
+			v._facet(c + Vector2(-size * 0.15, -size * 0.15), size * 0.12, Color(style().iron.lightened(0.4), al))
+			var fuse := c + Vector2(size * 0.25, -size * 0.55)
+			band_line(c + Vector2(size * 0.1, -size * 0.45), fuse, Color(style().wood, al), 3.0, 2.0)
+			v._facet(fuse + Vector2(0, -3), size * 0.14 * (0.8 + 0.4 * sin(tick() * 0.8)), Color(core, al))
+		&"orb":
+			v._facet(c, size * 0.6, ink)
+			v._facet(c, size * 0.5, Color(glow, al))
+			v._facet(c, size * 0.26, Color(core, al))
+		&"ki":
+			v._facet(c, size * 0.8, Color(glow, 0.3 * al))
+			v._facet(c, size * 0.6, ink)
+			v._facet(c, size * 0.52, Color(glow, al))
+			v._facet(c, size * 0.3, Color(core.lightened(0.3), al))
+			for k in 3:
+				band_line(c - dir * size * 0.6 + side * (k - 1) * size * 0.3, c - dir * size * 1.5 + side * (k - 1) * size * 0.4,
+					Color(core, 0.6 * al), 2.0, 1.5, 0.5)
+		&"wolf":
+			beast_head(&"wolf", c, size * 0.55, s, 0.4, Color(glow.lightened(0.15), al), core, al)
+		&"bear":
+			beast_head(&"bear", c, size * 0.55, s, 0.4, Color(glow, al), core, al)
+		&"lantern":
+			band_line(c + Vector2(0, -size * 0.7), c + Vector2(0, -size * 0.4), ink, 2.5, 1.0, 1.0)
+			v._inked(PackedVector2Array([c + Vector2(-size * 0.3, -size * 0.4), c + Vector2(size * 0.3, -size * 0.4),
+				c + Vector2(size * 0.38, size * 0.35), c + Vector2(-size * 0.38, size * 0.35)]), Color(style().iron, al), 2.5)
+			v._facet(c + Vector2(0, 0), size * 0.28, Color(glow, al))
+			v._facet(c + Vector2(0, 0), size * 0.14, Color(core, al))
+		&"axe":
+			var h0 := c - spin * size * 0.7
+			var h1 := c + spin * size * 0.7
+			band_line(h0, h1, Color(style().wood, al), size * 0.14, 3.0, 0.85)
+			var n := spin.orthogonal()
+			v._inked(PackedVector2Array([h1 - spin * size * 0.1, h1 + n * size * 0.5 + spin * size * 0.12,
+				h1 + spin * size * 0.22, h1 - n * size * 0.5 + spin * size * 0.12]), Color(style().iron, al), 2.5)
+			band_line(h1 + n * size * 0.46, h1 - n * size * 0.46, Color(glow, 0.8 * al), 2.0, 1.0, 0.5)
+		&"bone":
+			var e0 := c - spin * size * 0.7
+			var e1 := c + spin * size * 0.7
+			var nn := spin.orthogonal() * size * 0.12
+			band_line(e0, e1, Color(style().bone, al), size * 0.16, 3.0, 0.85)
+			for e in [e0, e1]:
+				v._facet(e + nn, size * 0.14, Color(style().bone, al))
+				v._facet(e - nn, size * 0.14, Color(style().bone, al))
+		&"spear":
+			var t0 := c - spin * size * 0.9
+			var t1 := c + spin * size * 0.9
+			band_line(t0, t1, Color(style().bone, al), size * 0.1, 3.0, 0.85)
+			var nrm := spin.orthogonal()
+			v._inked(PackedVector2Array([t1 + spin * size * 0.35, t1 + nrm * size * 0.17, t1 - nrm * size * 0.17]),
+				Color(style().bone.lightened(0.1), al), 2.0)
+			band_line(t0, t0 - spin * size * 0.25, Color(glow, 0.8 * al), 2.0, 1.0, 0.5)
+		&"rock":
+			var rp := PackedVector2Array()
+			for k in 8:
+				rp.append(c + Vector2.from_angle(turn + TAU * k / 8.0) * size * (0.5 + 0.2 * noise(k, 17)))
+			v._inked(rp, Color(style().stone_light, al), 3.0)
+			v.draw_colored_polygon(PackedVector2Array([c, rp[0], rp[1], rp[2]]), Color(style().stone_light.lightened(0.15), al))
+			v.draw_colored_polygon(PackedVector2Array([c, rp[4], rp[5], rp[6]]), Color(style().stone.darkened(0.1), al))
+		&"rubble":
+			for k in 3:
+				var off := Vector2.from_angle(turn + TAU * k / 3.0) * size * 0.45
+				emblem(&"rock", c + off, size * 0.55, colors, al, dir, turn * 1.5 + k)
+		&"iceblock":
+			var ib := PackedVector2Array()
+			for k in 6:
+				ib.append(c + Vector2.from_angle(turn + TAU * k / 6.0) * size * (0.62 if k % 2 == 0 else 0.5))
+			v._inked(ib, Color(glow.lightened(0.3), 0.92 * al), 3.0)
+			v.draw_colored_polygon(PackedVector2Array([c, ib[0], ib[1], ib[2]]), Color(core, 0.7 * al))
+		&"shard":
+			var sp0 := c + spin * size * 0.8
+			var sp1 := c - spin * size * 0.5
+			var sn := spin.orthogonal() * size * 0.22
+			v._inked(PackedVector2Array([sp0, c + sn, sp1, c - sn]), Color(glow.lightened(0.25), al), 2.5)
+			band_line(sp0, sp1, Color(core, 0.8 * al), 1.5, 1.0, 0.4)
+		&"spray":
+			for k in 3:
+				emblem(&"shard", c + Vector2(0, (k - 1) * size * 0.5), size * 0.7, colors, al, dir, turn + (k - 1) * 0.3)
+		&"glob":
+			v._facet(c, size * 0.62, ink)
+			v._facet(c + Vector2(0, size * 0.04 * sin(tick() * 0.4)), size * 0.54, Color(glow, al))
+			v._facet(c + Vector2(-size * 0.2, -size * 0.2), size * 0.14, Color(core, 0.8 * al))
+			v._facet(c + Vector2(size * 0.1, size * 0.62), size * 0.12, Color(glow, al))
+		&"cloud":
+			for k in 4:
+				var off2 := Vector2(sin(tick() * 0.06 + k * 1.7), cos(tick() * 0.05 + k * 2.3)) * size * 0.3
+				v._facet(c + off2, size * (0.45 - 0.05 * k), Color(glow, 0.5 * al))
+			for k in 5:
+				v._facet(c + Vector2(sin(k * 2.1 + tick() * 0.1), -fposmod(tick() * 0.04 + k * 0.2, 1.0)) * size * 0.6,
+					size * 0.08, Color(core, 0.8 * al))
+		&"crescent":
+			var cr := lune(c, size * 0.9, dir, 0.32)
+			v._inked(cr, Color(glow, al), 3.0)
+			band_polyline(PackedVector2Array([cr[2], cr[5], cr[8]]), Color(core, al), 2.0, 1.5)
+		&"moon":
+			v._inked(lune(c, size * 0.8, Vector2(s, 0), 0.3), Color(core.lightened(0.2), al), 3.0)
+		&"bolt":
+			var zz := PackedVector2Array()
+			for k in 5:
+				zz.append(c + Vector2((k - 2) * size * 0.3, -size * 0.7 + k * size * 0.35 + (size * 0.25 if k % 2 == 0 else -size * 0.2)))
+			band_polyline(zz, Color(core, al), maxf(3.0, size * 0.14), 3.0, 0.8)
+		&"palm":
+			palm(c, size, dir, Color(glow.lightened(0.2), al), al)
+		&"fist":
+			fist(c, size * 0.8, dir, Color(glow.lightened(0.2), al), al)
+		&"foot":
+			foot_shape(c, size, dir, Color(glow.lightened(0.2), al), al)
+		&"paw":
+			v._facet(c + Vector2(0, size * 0.15), size * 0.38, ink)
+			v._facet(c + Vector2(0, size * 0.15), size * 0.3, Color(glow, al))
+			for k in 4:
+				var tp := c + Vector2(-0.42 + 0.28 * k, -0.2 - 0.12 * (1.0 if k in [1, 2] else 0.0)) * size
+				v._facet(tp, size * 0.15, ink)
+				v._facet(tp, size * 0.1, Color(glow, al))
+		&"leaf":
+			var lf := PackedVector2Array([c + dir * size * 0.7, c + side * size * 0.3, c - dir * size * 0.6, c - side * size * 0.3])
+			v._inked(lf, Color(glow, al), 2.5)
+			band_line(c - dir * size * 0.55, c + dir * size * 0.55, Color(core, al), 1.5, 1.0, 0.4)
+		&"lotus":
+			for k in 5:
+				var pa := -PI * 0.5 + (k - 2) * 0.5
+				var pp := PackedVector2Array([c, c + Vector2.from_angle(pa - 0.28) * size * 0.55,
+					c + Vector2.from_angle(pa) * size * 0.8, c + Vector2.from_angle(pa + 0.28) * size * 0.55])
+				v._inked(pp, Color(glow.lightened(0.25 - 0.1 * absf(k - 2)), al), 2.0)
+			v._facet(c, size * 0.14, Color(core, al))
+		&"eye":
+			var up := PackedVector2Array()
+			var dn := PackedVector2Array()
+			for k in 9:
+				var u := float(k) / 8.0
+				up.append(c + Vector2((u - 0.5) * size * 1.5, -sin(u * PI) * size * 0.36))
+				dn.append(c + Vector2((u - 0.5) * size * 1.5, sin(u * PI) * size * 0.36))
+			dn.reverse()
+			up.append_array(dn)
+			v._inked(up, Color(style().bone, al), 2.5)
+			v._facet(c, size * 0.24, Color(glow, al))
+			v._facet(c, size * 0.12, ink)
+		&"swirl":
+			for k in 3:
+				var rr := size * (0.3 + 0.2 * k)
+				arc(c, rr, turn + k * 1.6, turn + k * 1.6 + 3.6, Color(glow, (0.9 - 0.15 * k) * al), 3.0, 14)
+		&"note":
+			v._facet(c + Vector2(-size * 0.15, size * 0.35), size * 0.27, ink)
+			v._facet(c + Vector2(-size * 0.15, size * 0.35), size * 0.2, Color(core, al))
+			band_line(c + Vector2(size * 0.08, size * 0.3), c + Vector2(size * 0.08, -size * 0.6), Color(core, al), 3.0, 2.0)
+			band_line(c + Vector2(size * 0.08, -size * 0.6), c + Vector2(size * 0.45, -size * 0.35), Color(core, al), 3.0, 2.0)
+		&"rings":
+			for k in 3:
+				arc(c + dir * size * 0.3 * k, size * (0.35 + 0.2 * k), -0.9 + (0.0 if s > 0.0 else PI), 0.9 + (0.0 if s > 0.0 else PI),
+					Color(glow, (0.95 - 0.2 * k) * al), 3.0, 10)
+		&"net":
+			var rad := size * 0.7
+			var dia2 := PackedVector2Array([c + Vector2(0, -rad), c + Vector2(rad, 0), c + Vector2(0, rad), c + Vector2(-rad, 0)])
+			v._inked(dia2, Color(glow, 0.25 * al), 2.5)
+			for k in range(-1, 2):
+				band_line(c + Vector2(k * rad * 0.5, -rad * (1.0 - absf(k) * 0.5)), c + Vector2(k * rad * 0.5, rad * (1.0 - absf(k) * 0.5)),
+					Color(core, al), 1.5, 1.0, 0.5)
+				band_line(c + Vector2(-rad * (1.0 - absf(k) * 0.5), k * rad * 0.5), c + Vector2(rad * (1.0 - absf(k) * 0.5), k * rad * 0.5),
+					Color(core, al), 1.5, 1.0, 0.5)
+		&"shield":
+			var sh := PackedVector2Array([c + Vector2(-size * 0.45, -size * 0.6), c + Vector2(size * 0.45, -size * 0.6),
+				c + Vector2(size * 0.45, size * 0.1), c + Vector2(0, size * 0.7), c + Vector2(-size * 0.45, size * 0.1)])
+			v._inked(sh, Color(style().iron, al), 3.0)
+			v.draw_line(c + Vector2(0, -size * 0.55), c + Vector2(0, size * 0.6), Color(glow, al), 3.0)
+			v.draw_line(c + Vector2(-size * 0.4, -size * 0.1), c + Vector2(size * 0.4, -size * 0.1), Color(glow, al), 3.0)
+		&"blade":
+			var b0 := c - spin * size * 0.8
+			var b1 := c + spin * size * 0.8
+			var bn := spin.orthogonal() * size * 0.14
+			v._inked(PackedVector2Array([b1, c + bn, b0, c - bn]), Color(style().iron.lightened(0.3), al), 2.5)
+			band_line(b0, b0 - spin * size * 0.25, Color(style().wood, al), size * 0.14)
+			band_line(b0 - bn * 1.6, b0 + bn * 1.6, Color(glow, al), 3.0, 2.0)
+		&"wing":
+			var wp := PackedVector2Array([c, c + Vector2(s * size * 0.5, -size * 0.7), c + Vector2(s * size * 1.0, -size * 0.35),
+				c + Vector2(s * size * 0.8, 0.0), c + Vector2(s * size * 0.55, size * 0.1), c + Vector2(s * size * 0.3, size * 0.25)])
+			v._inked(wp, Color(glow, al), 2.5)
+			band_line(c, c + Vector2(s * size * 0.9, -size * 0.3), Color(core, al), 2.0, 1.5, 0.5)
+		&"bell":
+			v._inked(PackedVector2Array([c + Vector2(-size * 0.2, -size * 0.6), c + Vector2(size * 0.2, -size * 0.6),
+				c + Vector2(size * 0.55, size * 0.4), c + Vector2(-size * 0.55, size * 0.4)]), Color(style().grace, al), 3.0)
+			v._facet(c + Vector2(0, size * 0.5), size * 0.14, ink)
+		&"flag":
+			band_line(c + Vector2(0, size * 0.8), c + Vector2(0, -size * 0.8), Color(style().wood, al), 4.0, 3.0, 0.85)
+			var wave := sin(tick() * 0.2) * size * 0.08
+			v._inked(PackedVector2Array([c + Vector2(0, -size * 0.8), c + Vector2(size * 0.7, -size * 0.65 + wave),
+				c + Vector2(size * 0.55, -size * 0.35), c + Vector2(size * 0.7, -size * 0.1 - wave), c + Vector2(0, -size * 0.1)]),
+				Color(glow, al), 2.5)
+		_:
+			v._facet(c, size * 0.5, ink)
+			v._facet(c, size * 0.4, Color(glow, al))
+
+
+## A burst of `kind` shards flying out of `foot` over a floor ring, age 0 to SP_IMPACT_TICKS: the Specials' hit.
+## `part` &"ring" draws only the floor ring (call it under the fighters), &"pieces" only the flying shards (over them).
+func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float, al: float, part := &"ring",
+		pieces := 5) -> void:
+	if age < 0 or age > SP_IMPACT_TICKS:
+		return
+	var u := float(age) / SP_IMPACT_TICKS
+	var fade := al * (1.0 - u * u)
+	var e := ease_out(u)
+	if part == &"ring":
+		floor_ring(foot, size * (0.5 + 1.4 * e), Color(colors[0], fade), 4.0 * (1.0 - u) + 1.0)
+		return
+	for k in count(pieces):
+		var ang := TAU * (k + noise(k, 5) * 0.5) / pieces
+		var at := foot + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE) * size * 1.3 * e - Vector2(0, size * 0.8 * sin(PI * u))
+		emblem(kind, at, size * 0.4 * (1.0 - u * 0.5), colors, fade, Vector2.from_angle(ang), ang + u * 4.0)
+
+
+## The startup flourish of a Special: a ring closing on the floor at the feet (call under the body) and, in
+## `gather_over`, the emblem swelling at the hand (call over the body). Short: it is over with the startup.
+const SP_GATHER_RING := 52.0
+const SP_GATHER_AHEAD := 30.0
+const SP_GATHER_SIZE := 24.0
+
+
+func gather_ring(run: Dictionary, feet: Vector2, al: float) -> void:
+	if int(run.ended) >= 0 or int(run.at) >= (run.action as ActionData).startup:
+		return
+	var u := ease_out(startup_share(run))
+	floor_ring(feet, SP_GATHER_RING * (1.35 - 0.35 * u), Color(run.colors[0], 0.8 * al * u), 3.0)
+
+
+func gather_over(run: Dictionary, feet: Vector2, kind: StringName, al: float, size := SP_GATHER_SIZE) -> void:
+	if int(run.ended) >= 0 or int(run.at) >= (run.action as ActionData).startup:
+		return
+	var u := ease_out(startup_share(run))
+	emblem(kind, chest(feet) + screen_dir(int(run.facing)) * SP_GATHER_AHEAD, size * u, run.colors, al * u,
+		screen_dir(int(run.facing)), tick() * 0.2)
+
+
+## Faded echoes of a flying emblem behind it, along -dir, `n` of them `gap` px apart.
+func echoes(kind: StringName, c: Vector2, dir: Vector2, size: float, colors: Array, al: float, turn: float, n := 3,
+		gap := 14.0) -> void:
+	for k in range(n, 0, -1):
+		var f := 1.0 - float(k) / (n + 1)
+		emblem(kind, c - dir * gap * k, size * (0.55 + 0.3 * f), colors, al * 0.3 * f, dir, turn - 0.4 * k)
+
+
+## Ticks into the current action, going on past its end (the run's after): call it from a draw hook every frame
+## while the run is on so the last tick is kept.
+func tl(run: Dictionary) -> int:
+	if int(run.ended) < 0:
+		run.last_at = int(run.at)
+		return int(run.at)
+	return int(run.get("last_at", int(run.at))) + since_end(run)
+
+
+## Ticks since the strike (the start of the action's active frames), negative before it.
+func since_strike(run: Dictionary) -> int:
+	return tl(run) - (run.action as ActionData).startup
+
+
+## 0 to 1 through the startup, then 1.
+func wind_up(run: Dictionary) -> float:
+	return clampf(float(tl(run) + 1) / maxf((run.action as ActionData).startup, 1.0), 0.0, 1.0)
