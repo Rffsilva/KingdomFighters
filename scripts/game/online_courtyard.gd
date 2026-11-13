@@ -51,7 +51,6 @@ func _ready() -> void:
 	leave_text = "Leave server"
 	offline_text = "Go offline (same character)"
 	pause_in_menu = false
-	pen_options = null
 	tour_hint_mode = true
 	super._ready()
 	if sim == null:
@@ -123,6 +122,14 @@ func start(at := &"") -> void:
 	else:
 		world.set_sim(sim)
 	_on_marks_changed()
+
+
+## A Training pen setting changed: the pen starts again in a new sim of this screen only (the dummy is local, it never
+## enters the room's state), and the other players stand in it where they were.
+func _on_pen_changed() -> void:
+	super._on_pen_changed()
+	if world != null:
+		world.set_sim(sim)
 
 
 func step_world(mine: SimInput) -> void:

@@ -268,6 +268,13 @@ func _scenes() -> void:
 	_check(guest.link.remotes[0].next_frame > before, "the room goes on behind the chest")
 	yard.chest.close()
 	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null, "the other player is still there after the chest")
+	# The Training pen page is there: a change starts the pen again in this screen's sim, the other player stays.
+	_check(yard.pen_options != null and yard.menu.pen == yard.pen_options, "the Online courtyard has the Training pen page")
+	yard.pen_options.behavior = PenOptions.cycle(yard.pen_options.behavior, 1, PenOptions.BEHAVIOR_NAMES.size())
+	yard._on_pen_changed()
+	_check(yard.sim.fighters.size() == 3 and yard.world.fighter_of(1) != null and yard.world.fighter_of(1) in yard.sim.fighters,
+		"a pen change keeps the other player in the new sim")
+	_check(yard.link.remotes.size() == 1, "and the dummy never enters the room (the link knows only the players)")
 	# A new character finds the shops closed (StopReveal); from level 5 they open.
 	yard.use_spot(&"blacksmith")
 	_check(not yard._shop_of(&"blacksmith").visible, "a new character finds the Celestial Blacksmith closed in the room too")

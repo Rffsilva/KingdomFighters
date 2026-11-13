@@ -114,7 +114,6 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
 - [ ] **Balance pass after the pool redo** (added 2026-10-31). **Status:** on request · **Size:** M · **Waiting for:** Ricardo asking
 
 ## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
-- [ ] **Training pen extras, the Online pen** (added 2026-10-27; frame by frame stepping, the dummy's weapon and drops and boss dummies built in the courtyard's Training pen page 2026-11-12, `PenOptions`, `tests/test_courtyard.gd`): a pen in the Online courtyard (it has its own dummy per screen, and the page is hidden there). **Status:** on request
 
 ## Server-hosted Kingdoms (see [design/server.md](design/server.md))
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
