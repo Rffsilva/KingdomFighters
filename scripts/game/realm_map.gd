@@ -16,6 +16,11 @@ extends Control
 signal closed
 signal attack_started(territory: int, kit: Dictionary)
 
+## Online, with friends (docs/design/realm.md, Friends in an attack): the room's way to start an attack, `(territory)`. When
+## set, Attack asks the server to march the members at the map table, and the answer is the room changing to the siege,
+## or `party_refused`. Unset: the desk begins the attack and the screen emits `attack_started` (the device, and alone).
+var party_start := Callable()
+
 const STYLE: ArtStyle = preload("res://art/style/kingdom.tres")
 const CONFIG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 const Painter := preload("res://scripts/game/realm_map_painter.gd")
@@ -434,6 +439,11 @@ func attack() -> void:
 	if why != "":
 		_refuse(why)
 		return
+	if party_start.is_valid():
+		message = "The Marshal sounds his horn..."
+		party_start.call(id)
+		_update()
+		return
 	_busy = true
 	desk.begin_attack(id, func(reason: String, kit: Dictionary):
 		_busy = false
@@ -444,6 +454,14 @@ func attack() -> void:
 		message = "To arms: the siege begins."
 		close_card()
 		attack_started.emit(id, kit))
+
+
+## The server did not march the party (`text` is its sentence): the card shows it as a refusal.
+func party_refused(text: String) -> void:
+	last_refusal = text
+	message = text
+	SoundPlayer.sfx(&"ui_error")
+	_update()
 
 
 func _refuse(why: String) -> void:

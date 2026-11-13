@@ -76,6 +76,7 @@ func _start_rooms(port: int, data_dir: String, accounts: bool) -> void:
 		_log("saving accounts and Kingdoms in %s" % data_dir)
 	_gateway = Gateway.new(rules, LAYOUT.spawn * CombatSim.UNITS_PER_PX, state, LAYOUT.hall, LAYOUT.yard_rect(LAYOUT.arena_door_x), LAYOUT.open_world_spot)
 	_gateway.siege_yard = LAYOUT.marshal_yard()
+	_gateway.map_yard = preload("res://data/kingdom/throne_room.tres").map_yard()
 	_gateway.room_opened.connect(func(code: String): _log("room %s opened" % code))
 	_gateway.room_closed.connect(func(code: String): _log("room %s closed" % code))
 	var gateway_error := _gateway.listen(port)

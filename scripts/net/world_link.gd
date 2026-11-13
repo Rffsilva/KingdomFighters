@@ -249,6 +249,12 @@ var siege_yard := Rect2i()
 ## Host (the game server): builds the siege's kit for the Kingdom, `(requester id, threat) -> {"ok", "kit"} or {"ok": false,
 ## "error"}`: the soldiers and the castle's effects, sent with the start so every game agrees. Unset: no sieges here.
 var siege_kit := Callable()
+## The throne room's map table in pixels (the hall's ground, PLACE_HALL): the members standing at it march together
+## on a territory (an attack siege, docs/design/realm.md, Friends in an attack).
+var map_yard := Rect2i()
+## Host (the game server): begins the Kingdom's attack on a territory and builds its kit, `(requester id, territory) ->
+## {"ok", "kit", "threat"} or {"ok": false, "error"}` (RealmState.can_attack's reasons). Unset: no attacks here.
+var attack_kit := Callable()
 ## The players who are down a dungeon now, by player id.
 var delving := {}
 ## Host: the room's positions come from a sim (ServerCourtyard), which sets
@@ -441,6 +447,19 @@ func request_world(region: int, monster_level: int) -> void:
 ## (an online siege, BattleGame): the starter takes the middle lane, the others the side lanes.
 func request_siege(threat: int) -> void:
 	request_descent(BattleGame.SIEGE_KIND, 0, threat, 0, false)
+
+
+## This player asks the Marshal's map table to march with whoever stands at it on `territory` of the realm map (an
+## attack siege). The territory rides at the end of the siege request; older hosts read a defence and refuse it.
+func request_attack(territory: int) -> void:
+	if _over:
+		return
+	var setup := {"theme": BattleGame.SIEGE_KIND, "level": 0, "monster_level": 1, "mode": 0, "daily": false, "weekly": false,
+		"territory": territory}
+	if is_host:
+		_start_descent(0, setup)
+	elif my_id >= 0:
+		transport.send("", "ctl", "S|%d|0|1|0|0|%d" % [BattleGame.SIEGE_KIND, territory])
 
 
 ## This player asks to join run `run` (one of `runs`) in progress.
@@ -784,8 +803,11 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 	elif channel == "ctl" and text.begins_with("S|"):
 		var f := text.split("|")
 		if f.size() >= 6:
-			_start_descent(id, {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
-				"mode": int(f[4]), "daily": f[5] == "1", "weekly": f[5] == "2"})
+			var asked := {"theme": int(f[1]), "level": int(f[2]), "monster_level": int(f[3]),
+				"mode": int(f[4]), "daily": f[5] == "1", "weekly": f[5] == "2"}
+			if f.size() >= 7 and int(f[6]) >= 0:
+				asked["territory"] = int(f[6])
+			_start_descent(id, asked)
 	elif channel == "ctl" and text.begins_with("I|"):
 		_join_run(id, int(text.substr(2)))
 	elif channel == "ctl" and text == "X":
@@ -1167,13 +1189,13 @@ func _ids_of(text: String) -> Array[int]:
 
 
 ## Host: whether player `id` stands in `area` (pixels).
-func _stands_in(id: int, area: Rect2i) -> bool:
+func _stands_in(id: int, area: Rect2i, place := PLACE_COURTYARD) -> bool:
 	var at := _my_pos
 	if id != 0:
-		if not remotes.has(id) or remotes[id].place != PLACE_COURTYARD:
+		if not remotes.has(id) or remotes[id].place != place:
 			return false
 		at = remotes[id].pos
-	elif my_place != PLACE_COURTYARD:
+	elif my_place != place:
 		return false
 	return area.has_point(at / CombatSim.UNITS_PER_PX)
 
@@ -1191,6 +1213,16 @@ static func is_survivor_setup(setup: Dictionary) -> bool:
 ## Whether a run's setup is an Open World outing (its `theme` is WorldGame.WORLD_KIND).
 static func is_world_setup(setup: Dictionary) -> bool:
 	return int(setup.get("theme", 0)) == WorldGame.WORLD_KIND
+
+
+## Whether a siege's setup is an attack on a territory of the realm map (it names one).
+static func is_attack_setup(setup: Dictionary) -> bool:
+	return is_siege_setup(setup) and int(setup.get("territory", -1)) >= 0
+
+
+## Why an attack on the realm map was refused, by RealmState.can_attack's reason.
+const ATTACK_REFUSALS := {"own": "That land is yours already.", "attacking": "A fight is on already.",
+	"not_adjacent": "Too far: take land beside yours.", "limit": "Land limit reached: raise the Keep."}
 
 
 ## Whether a run's setup is an online siege (its `theme` is BattleGame.SIEGE_KIND).
@@ -1220,9 +1252,10 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 		var arena := is_survivor_setup(setup)
 		var world := is_world_setup(setup)
 		var siege := is_siege_setup(setup)
-		var yard: Rect2i = siege_yard if siege else (world_yard if world else (arena_yard if arena else hall))
+		var attack := is_attack_setup(setup)
+		var yard: Rect2i = map_yard if attack else (siege_yard if siege else (world_yard if world else (arena_yard if arena else hall)))
 		for id in everyone:
-			if not delving.has(id) and _stands_in(id, yard):
+			if not delving.has(id) and _stands_in(id, yard, PLACE_HALL if attack else PLACE_COURTYARD):
 				ids.append(id)
 		if siege and ids.has(requester):
 			# The one who pressed Defend takes the middle lane: seat 0.
@@ -1235,6 +1268,14 @@ func _start_descent(requester: int, setup: Dictionary) -> void:
 			refusal = "%s takes %d at most: %d are standing at the %s." % [
 				"A siege" if siege else ("The Open World" if world else ("The Survive field" if arena else "A dungeon")), most, ids.size(),
 				"map table" if siege else ("gate" if world else ("yard" if arena else "hall"))]
+	if refusal == "" and is_attack_setup(setup):
+		# The Kingdom's one attack is locked only now, when the party is known to be fit to march.
+		var made: Dictionary = attack_kit.call(requester, int(setup.territory))
+		if made.get("ok", false):
+			_kit = made.kit
+			setup.monster_level = int(made.threat)
+		else:
+			refusal = ATTACK_REFUSALS.get(str(made.get("error", "")), "The Marshal cannot march now.")
 	if refusal != "":
 		if requester == 0:
 			descent_refused.emit(refusal)
@@ -1286,6 +1327,18 @@ func _name_of(id: int) -> String:
 
 ## Why the descent can't start, or "".
 func _refusal(requester: int, setup: Dictionary) -> String:
+	if is_attack_setup(setup):
+		if delving.has(requester):
+			return "You are out already."
+		if not _stands_in(requester, map_yard, PLACE_HALL):
+			return "Stand at the map table to march."
+		if setup.level != 0:
+			return "The Marshal doesn't know that march."
+		if not attack_kit.is_valid():
+			return "The map table marches only with the Kingdom's server."
+		if _runs.values().any(func(r): return is_siege_setup(r.setup)):
+			return "A siege is under way already: the Kingdom has one army."
+		return ""
 	if is_siege_setup(setup):
 		if delving.has(requester):
 			return "You are out already."

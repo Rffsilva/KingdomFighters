@@ -153,6 +153,11 @@ func _join_room() -> void:
 	online = {}
 	link.set_place(WorldLink.PLACE_HALL)
 	link.ended.connect(_on_link_ended)
+	if remote_kingdom != "":
+		# Friends in an attack: the map table marches whoever stands round it, through the Kingdom's server.
+		map_menu.party_start = func(territory: int): link.request_attack(territory)
+		link.descent_refused.connect(func(text: String): map_menu.party_refused(text))
+		link.descent_started.connect(_on_descent_started)
 	world = OnlineWorld.new(link, sim, CATALOG.presets, BASE)
 	world.roster_changed.connect(func(): view.clear_popups())
 
@@ -256,6 +261,20 @@ func _on_menu_closed() -> void:
 	touch.visible = touch.wants_visible()
 	_use_cooldown = USE_COOLDOWN_TICKS
 	_use_armed = false
+
+
+## The host started a siege (the party marched from the map table): the ones in it go to the battle, the siege takes the
+## room's link over and brings it back here when it is left.
+func _on_descent_started(setup: Dictionary, ids: Array) -> void:
+	if link == null or not ids.has(link.my_id) or not WorldLink.is_attack_setup(setup):
+		return
+	var siege := OnlineSiege.new(link, setup, ids, _back)
+	siege.from_throne = true
+	OnlineSiege.current = siege
+	SoundPlayer.space(&"")
+	link = null
+	get_tree().paused = false
+	open_scene.call("res://scenes/battle.tscn")
 
 
 ## Back to the courtyard, onto the keep's steps by the door.
