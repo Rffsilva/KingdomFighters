@@ -7,8 +7,8 @@ extends ArcaneStage
 
 const LOOK := &"arcane_sp_aura"
 const AFTER_TICKS := 40
-const BOOK_W := 20.0
-const BOOK_LIFT := 78.0
+const BOOK_W := 26.0
+const BOOK_LIFT := 96.0
 const RUNES := 3
 const CRYSTALS := 6
 const RING_R := 36.0
