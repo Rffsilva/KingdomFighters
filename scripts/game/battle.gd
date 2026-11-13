@@ -141,6 +141,15 @@ var _warlord_name := ""
 var _kill_xp := 0
 var _feed: Array[Dictionary] = []
 var _gate_hit_tick := -1000
+## The battering ram (attack sieges, view only): it comes up once `ram_crew` of our soldiers stand within `ram_reach_px`
+## of the gate, swings on a beat of `ram_beat_ticks`, and each time the swing lands while the gate has lost strength
+## since the last landing `ram_struck` is emitted and `ram_strikes` counts it (the sound job's hook for `attack_ram`).
+@export var ram_beat_ticks := 54
+@export var ram_crew := 2
+@export var ram_reach_px := 200
+signal ram_struck
+var ram_strikes := 0
+var _ram_gate := -1
 var _ally_down_tick := -1000
 var _gate_warned := 0
 var _ticks := 0
@@ -411,6 +420,7 @@ func tick_once(state: Dictionary) -> void:
 
 ## The part of a tick the view keeps: the touch buttons, the camera, the banner and the lines' clocks.
 func _after_tick() -> void:
+	_ram_tick()
 	touch.order_active = run.orders[_pk]
 	touch.interact_name = ""
 	view.center_on(sim.fighters[_watched()].pos, CAMERA_FOLLOW)
@@ -608,6 +618,30 @@ func _duck_for_sting() -> void:
 	var p := SoundPlayer.instance()
 	if p:
 		p.duck_music(END_DUCK)
+
+
+## The ram's beat (view only: reads the runner and the sim, writes nothing back). Painter.ram_origin is the tick it
+## came up at; the swing lands `BattlePainter.RAM_LAND` of the way through each beat.
+func _ram_tick() -> void:
+	if not attack or run == null or painter == null or run.gate_max <= 0 or run.gate_milli <= 0 or outcome != "":
+		return
+	var now: int = sim.tick
+	if painter.ram_origin < 0:
+		var near := 0
+		for i in run.allies:
+			var f: FighterState = sim.fighters[i]
+			if f.status != FighterState.Status.KO and not f.is_tombstone() and f.pos.y / CombatSim.UNITS_PER_PX <= run.config.gate_y_px + run.config.gate_front_px + ram_reach_px:
+				near += 1
+		if near >= ram_crew:
+			painter.ram_origin = now
+			painter.ram_beat = maxi(ram_beat_ticks, 2)
+			_ram_gate = run.gate_milli
+		return
+	if (now - painter.ram_origin) % painter.ram_beat == int(painter.ram_beat * BattlePainterRef.RAM_LAND):
+		if run.gate_milli < _ram_gate:
+			ram_strikes += 1
+			ram_struck.emit()
+		_ram_gate = run.gate_milli
 
 
 ## The gate groans once as its strength falls under each of GATE_WARN_PERCENT (view only: read from the runner).
