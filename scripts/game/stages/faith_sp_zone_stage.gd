@@ -11,20 +11,20 @@ const LOOK := &"faith_sp_zone"
 const AFTER_TICKS := 30
 const FADE_TICKS := 20
 const FALLBACK_R := 60.0
-const MOTES := 16
+const MOTES := 22
 const PLATE_SHARE := 0.95
 const WAVE_BAND := 12.0
 const WAVE_RISE := 6.0
 const TILE_RISE := 9.0
-const MOTE_SIZE := 4.5
-const EMBER_SIZE := 8.0
+const MOTE_SIZE := 7.0
+const EMBER_SIZE := 13.0
 const BRAND_ARM := 0.8
-const MOTE_RISE := 100.0
+const MOTE_RISE := 130.0
 const CANDLES := 4
 const FLAME_RING := 10
 const FLAME_HEIGHT := 60.0
-const EMBERS := 9
-const CROSS_HEIGHT := 117.0
+const EMBERS := 14
+const CROSS_HEIGHT := 150.0
 const LOGS := 4
 ## A pyre log's thickness in px: pale wood with an ink rim so it reads against the stone.
 const LOG_WIDTH := 15.0
@@ -32,10 +32,13 @@ const LOG_LENGTH := 0.8
 const PYRE_FLAMES := 5
 const SEAL_POINTS := 6
 ## Seal walls' height, the candle's height, the brand cross's spin per tick.
-const WALL_HEIGHT := 12.0
+const WALL_HEIGHT := 28.0
 const CANDLE_HEIGHT := 14.0
 const CROSS_TURN := 0.03
 const RING_TURN := 0.012
+## The raised gold disc under a seal or patch: its height and the share of the reach it covers.
+const DISC_HEIGHT := 8.0
+const DISC_SHARE := 0.98
 
 ## Per Special: form.
 const VARIANTS := {
@@ -82,6 +85,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		var u := ease_out(float(int(s.age) + 1) / 6.0)
 		var turn := float(int(s.age)) * RING_TURN * TAU
 		wash(foot, r * u, Color(colors[0], 0.3 * a))
+		if form in [&"circle", &"seal", &"rings", &"patch"]:
+			var dr := r * u * DISC_SHARE
+			floor_plate(foot, dr, dr * ArenaView.Y_SCALE, DISC_HEIGHT, Color(colors[0], 1.0).darkened(0.1), a)
 		if form not in [&"patch", &"flames"]:
 			floor_oval(foot, r * u * PLATE_SHARE, colors, a)
 			floor_wave(foot, r * u, WAVE_BAND, WAVE_RISE, Color(colors[0], 1.0), a)
@@ -94,12 +100,11 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				floor_crack(PackedVector2Array([ground(foot, Vector2(-arm * 0.6, -arm * 0.3)), ground(foot, Vector2(arm * 0.6, -arm * 0.3))]), 5.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
 			&"patch":
 				var h := r * 0.95 * u
-				solid_slab(foot + Vector2(0, TILE_RISE), h * 2.0, h * 2.0, TILE_RISE, Color(colors[0], 1.0), a, 0.0)
-				var top := foot - Vector2(0, 0)
-				floor_oval(foot - Vector2(0, TILE_RISE), h * 0.7, colors, a)
-				for q in 4:
-					var d := Vector2.from_angle(PI * 0.25 + PI * 0.5 * q)
-					floor_crack(PackedVector2Array([ground(foot - Vector2(0, TILE_RISE), d * h * 0.35), ground(foot - Vector2(0, TILE_RISE), d * h * 0.9)]), 5.0, 1.0, Color(colors[1], 1.0), a, 0.9)
+				floor_ring(foot - Vector2(0, DISC_HEIGHT), h * 0.92, colors, a, 5.0)
+				floor_ring(foot - Vector2(0, DISC_HEIGHT), h * 0.6, colors, a * 0.8, 3.0)
+				for q in 8:
+					var d := Vector2.from_angle(TAU * q / 8.0 + turn)
+					floor_crack(PackedVector2Array([ground(foot - Vector2(0, DISC_HEIGHT), d * h * 0.62), ground(foot - Vector2(0, DISC_HEIGHT), d * h * 0.9)]), 6.0, 1.0, Color(colors[1], 1.0), a, 0.9)
 			&"brand":
 				floor_ring(foot, r * u, colors, a, 4.0)
 				var arm := r * BRAND_ARM * u
@@ -127,8 +132,10 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			&"pyre":
 				floor_ring(foot, r * 0.6 * u, colors, a * 0.8, 3.0)
 			&"embers":
+				light_pool(foot, r * 1.2 * u, colors[0], a * 0.6)
+				floor_ring(foot, r * 0.95 * u, colors, a, 6.0)
 				for n in count(EMBERS):
-					var at := ground(foot, Vector2.from_angle(TAU * noise(n, int(run.seed))) * r * sqrt(noise(n, 5)) * 1.2)
+					var at := ground(foot, Vector2.from_angle(TAU * (n + 0.3 * noise(n, 5)) / count(EMBERS)) * r * (0.75 + 0.3 * noise(n, int(run.seed))))
 					var blink := 0.6 + 0.4 * sin(tick() * 0.3 + n)
 					solid_rock(at, EMBER_SIZE, n, Color(colors[1], 1.0), a * blink)
 			&"flames":
@@ -153,7 +160,7 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 		var seed := int(run.seed)
 		var rise := ease_out(float(age + 1) / 6.0)
 		match form:
-			&"circle", &"rings", &"seal":
+			&"circle", &"rings", &"seal", &"patch", &"embers":
 				_motes(foot, r, a, seed, colors, form == &"seal")
 			&"patch":
 				for n in CANDLES:
@@ -187,9 +194,9 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 						tongue(p, FLAME_HEIGHT * rise * (0.8 + 0.4 * noise(n, seed)), 22.0, colors, a, n))
 			&"embers":
 				for n in 4:
-					var p := ground(foot, Vector2.from_angle(TAU * n / 4.0 + 0.7) * r * 0.55)
+					var p := ground(foot, Vector2.from_angle(TAU * n / 4.0 + 0.7) * r * 0.75)
 					stand(p, func():
-						tongue(p, 40.0 * rise, 24.0, colors, a, n))
+						tongue(p, 56.0 * rise, 28.0, colors, a, n))
 
 
 func _motes(foot: Vector2, r: float, a: float, seed: int, colors: Array, burst: bool) -> void:

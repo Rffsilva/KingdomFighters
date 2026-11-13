@@ -52,6 +52,8 @@ const CANDLE_FLAME := 30.0
 const WRATH_WING := 130.0
 const WRATH_FLAME := 74.0
 const CAP_R := 26.0
+const JUDGE_SWORD := 0.8
+const JUDGE_MIN_WIDTH := 100.0
 ## Ticks a triune pillar stands on past its projectile, so all three show together.
 const TRIUNE_LINGER := 60
 const TRIUNE_STAGGER := 5
@@ -308,7 +310,7 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 		if form == &"rites":
 			width *= 0.6
 		elif form == &"judgment":
-			width *= 1.0 + 0.2 * int(s.k)
+			width = maxf(width * (1.0 + 0.2 * int(s.k)), JUDGE_MIN_WIDTH)
 		elif form == &"triune":
 			width = TRIUNE_WIDTH
 		var every := maxi(int(s.every), 6)
@@ -346,6 +348,13 @@ func _crown(form: StringName, foot: Vector2, tall: float, width: float, r: float
 				tongue(foot + Vector2((n - 1) * 20.0, 0), WRATH_FLAME - 12.0 * absf(n - 1), 34.0, colors, a, n + k)
 			tongue(top + Vector2(0, 10.0), WRATH_FLAME * 0.8, 40.0, colors, a, k + 5)
 		&"judgment":
+			# The sword of judgment plunged tip down into the foe's spot: a long bright blade, a gold crossguard, a pommel.
+			var blade_top := foot - Vector2(0, tall * JUDGE_SWORD)
+			solid_blade(blade_top, foot, width * 0.9, Color(style().bone, 1.0), a)
+			solid_blade(blade_top, foot, width * 0.3, Color(colors[1], 1.0), a)
+			solid_box(blade_top + Vector2(0, 8.0), width * 1.5, 18.0, 14.0, Color(colors[0], 1.0), a)
+			solid_post(blade_top - Vector2(0, 6.0), 32.0, 12.0, Color(colors[0], 1.0), a)
+			solid_ball(blade_top - Vector2(0, 40.0), 12.0, Color(colors[1], 1.0), a)
 			_scales(foot - Vector2(0, tall * 0.66), 0.12 * sin(tick() * 0.1), colors, a)
 		&"triune":
 			solid_ball(top, CAP_R, Color(colors[1], 1.0), a)

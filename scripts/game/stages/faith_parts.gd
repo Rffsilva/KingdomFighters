@@ -180,7 +180,7 @@ func flight_ground(f: Dictionary, u: float) -> Vector2:
 
 ## A column's flare and body opacity (a pillar of light is see-through).
 const COLUMN_FLARE := 0.3
-const COLUMN_BODY := 0.55
+const COLUMN_BODY := 0.8
 
 ## Column: where the wall narrows (share of the width, share of the height), the core's share of the radius and its
 ## flare, its opacity.
@@ -242,12 +242,18 @@ const BELL_LOOP_RISE := 0.16
 const ANKH_TURN := 0.03
 ## The cross: beam thickness (share of its height), the crossbar's height over the foot (share), how far it sways.
 ## The heart's thickness (share of its radius).
-const HEART_DEPTH := 0.45
+const HEART_DEPTH := 0.5
 ## How much of the glow colour a heavenly cloud takes (the rest is white).
 const CLOUD_TINT := 0.35
 const CROSS_BEAM := 0.15
 const CROSS_BAR_AT := 0.58
 const CROSS_SWAY := 0.35
+const CROSS_YAW_MIN := 0.55
+const CROSS_YAW_PACE := 6.0
+const CROSS_DEPTH := 0.2
+const HEART_STEPS := 14
+const PALM_RISE := 0.2
+const LOCK_DEPTH := 0.3
 ## Floor plates' rise; seal walls: segments, opacity, top edge opacity and width.
 const FLOOR_POLY_RISE := 2.5
 const SEAL_WALL_SEGMENTS := 10
@@ -388,15 +394,25 @@ func cross(c: Vector2, size: float, colors: Array, al: float, turn := 0.0, _squa
 	if al <= 0.01 or size <= 1.0:
 		return
 	var w := size * CROSS_BEAM
-	var foot := c + Vector2(0, size * 0.5)
-	var ang := sin(turn) * CROSS_SWAY
+	var yaw := lerpf(CROSS_YAW_MIN, 1.0, 0.5 + 0.5 * cos(turn * CROSS_YAW_PACE))
 	if ground_at.is_finite():
-		drop_shadow(ground_at, ground_at.y - foot.y, size * 0.5, al)
-	var ctr := foot - Vector2(0, size * CROSS_BAR_AT + w * 0.5)
-	v._facet(ctr, size * 0.55, Color(colors[1], 0.22 * al))
-	solid_box(foot, w, w, size, Color(colors[0], 1.0), al, ang)
-	solid_box(foot - Vector2(0, size * CROSS_BAR_AT), size * arm, w, w, Color(colors[0], 1.0), al, ang)
-	v._facet(ctr, w * 0.3, Color(colors[1], 0.95 * al))
+		drop_shadow(ground_at, ground_at.y - (c.y + size * 0.5), size * 0.5, al)
+	v._facet(c, size * 0.6, Color(colors[1], 0.22 * al))
+	var top := -size * 0.5
+	var bar := top + size * (1.0 - CROSS_BAR_AT) - w * 0.5
+	var hw := w * 0.5 * yaw
+	var ah := size * arm * 0.5 * yaw
+	var pts := PackedVector2Array([Vector2(-hw, top), Vector2(hw, top), Vector2(hw, bar), Vector2(ah, bar), Vector2(ah, bar + w),
+		Vector2(hw, bar + w), Vector2(hw, -top), Vector2(-hw, -top), Vector2(-hw, bar + w), Vector2(-ah, bar + w),
+		Vector2(-ah, bar), Vector2(-hw, bar)])
+	for i in pts.size():
+		pts[i] += c
+	var base := Color(colors[0], 1.0)
+	thick(pts, side_vec(size * CROSS_DEPTH), base, al, 2.5, true)
+	# A bright bevel down the lit edge of the post and a glowing core where the bars meet.
+	v.draw_line(c + Vector2(-hw * 0.6, top + 3.0), c + Vector2(-hw * 0.6, -top - 3.0), Color(lit_tone(base), 0.9 * al), maxf(1.5, w * 0.12))
+	v.draw_line(c + Vector2(-ah + 3.0, bar + w * 0.25), c + Vector2(ah - 3.0, bar + w * 0.25), Color(lit_tone(base), 0.9 * al), maxf(1.5, w * 0.12))
+	v._facet(c + Vector2(0, bar + w * 0.5), w * 0.32, Color(colors[1], 0.95 * al))
 
 
 ## A sun: a ball of radius `r` with `rays` blade rays in a floor-parallel ring (an ellipse of rays) out to
@@ -630,16 +646,16 @@ func heart(c: Vector2, r: float, colors: Array, al: float, ground_at := Vector2.
 		return
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - c.y, r * 1.2, al)
-	var col := Color(colors[0], 1.0)
-	var under := Color(shade_tone(col), 1.0)
-	var low := Vector2(0, r * HEART_DEPTH)
-	solid_blade(c + low + Vector2(0, -r * 0.1), c + low + Vector2(0, r * 1.0), r * 1.3, under, al)
-	for side in [-1.0, 1.0]:
-		solid_ball(c + low + Vector2(side * r * 0.42, -r * 0.3), r * 0.56, under, al, false)
-	solid_blade(c + Vector2(0, -r * 0.1), c + Vector2(0, r * 1.0), r * 1.3, col, al)
-	for side in [-1.0, 1.0]:
-		solid_ball(c + Vector2(side * r * 0.42, -r * 0.3), r * 0.56, col, al)
-	v._facet(c + Vector2(-r * 0.05, -r * 0.05), r * 0.26, Color(colors[1], 0.85 * al))
+	var pts := PackedVector2Array()
+	for n in HEART_STEPS * 2:
+		var t := TAU * n / (HEART_STEPS * 2)
+		# The classic heart curve, scaled to `r`, point down.
+		var x := 16.0 * pow(sin(t), 3.0)
+		var y := -(13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t))
+		pts.append(c + Vector2(x, y) * r / 17.0)
+	var base := Color(colors[0], 1.0)
+	thick(pts, side_vec(r * HEART_DEPTH), base, al, 2.5, true)
+	v._facet(c + Vector2(-r * 0.35, -r * 0.35), r * 0.24, Color(colors[1], 0.85 * al))
 
 
 ## A padlock `s` tall with its middle at `c`: a box body with a keyhole, a shackle loop over it.
@@ -649,9 +665,15 @@ func lock(c: Vector2, s: float, colors: Array, al: float, ground_at := Vector2.I
 	if ground_at.is_finite():
 		drop_shadow(ground_at, ground_at.y - c.y, s * 0.5, al)
 	var body := c + Vector2(0, s * 0.45)
-	solid_loop(c - Vector2(0, s * 0.3), s * 0.3, s * 0.34, 0.0, s * 0.12, Color(colors[1], 1.0), al)
-	solid_box(body, s * 0.8, s * 0.35, s * 0.55, Color(colors[0], 1.0), al)
-	v._facet(body - Vector2(0, s * 0.3), s * 0.08, Color(style().ink, 0.9 * al))
+	var hw := s * 0.4
+	var hh := s * 0.3
+	var base := Color(colors[0], 1.0)
+	solid_loop(c - Vector2(0, s * 0.3), s * 0.3, s * 0.34, 0.0, s * 0.14, Color(colors[1], 1.0), al)
+	var pts := PackedVector2Array([body + Vector2(-hw, -hh), body + Vector2(hw, -hh), body + Vector2(hw, hh), body + Vector2(-hw, hh)])
+	thick(pts, side_vec(s * LOCK_DEPTH), base, al, 2.5, true)
+	v.draw_line(body + Vector2(-hw + 3.0, -hh + 3.0), body + Vector2(hw - 3.0, -hh + 3.0), Color(lit_tone(base), 0.9 * al), 2.0)
+	v._facet(body - Vector2(0, s * 0.04), s * 0.09, Color(style().ink, 0.9 * al))
+	v.draw_line(body - Vector2(0, s * 0.04), body + Vector2(0, s * 0.14), Color(style().ink, 0.9 * al), maxf(2.0, s * 0.06))
 
 
 ## A kite shield `h` tall with a cross on it: a slab (`thick`) that turns on its axis, so its face and its edge
@@ -771,7 +793,7 @@ func palm(c: Vector2, s: float, ang: float, colors: Array, al: float, ground_at 
 	var fd := Vector2(d.x, d.y / ArenaView.Y_SCALE).normalized()
 	var across := fd.orthogonal()
 	var col := Color(colors[0], 1.0)
-	var rise := s * 0.1
+	var rise := s * PALM_RISE
 	solid_box(c + Vector2(0, rise), s * 0.4, s * 0.56, rise, col, al, fd.angle())
 	var lift := Vector2(0, -rise)
 	var order := [0, 3, 1, 2]
@@ -844,3 +866,47 @@ func ground_strikes(run: Dictionary) -> Array:
 ## A floor-plane screen offset: x as it is, y squashed by the camera.
 func _flat(p: Vector2) -> Vector2:
 	return Vector2(p.x, p.y * ArenaView.Y_SCALE)
+
+
+## A jagged strip through `pts` (screen points), `width` wide at the top and thinner toward the end: one inked
+## polygon (`ink`) or a plain bright core. For bolts, lashes and rays of light.
+func bolt_strip(pts: Array, width: float, col: Color, al: float, ink := true) -> void:
+	if al <= 0.01 or pts.size() < 2:
+		return
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	for i in pts.size():
+		var d: Vector2 = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var w := width * 0.5 * (1.0 - 0.6 * float(i) / (pts.size() - 1))
+		left.append(pts[i] + d.orthogonal() * w)
+		right.append(pts[i] - d.orthogonal() * w)
+	right.reverse()
+	left.append_array(right)
+	if ink:
+		inked(left, Color(col, al), 2.5)
+	else:
+		v.draw_colored_polygon(left, Color(col, al))
+
+
+## A bank of cloud: a flat dark belly, two rows of big overlapping shaded puffs above it (the upper row lighter),
+## `w` wide at `c` (the belly's middle), `base` the cloud's tone, a glow in the belly (the run's core colour).
+func cloud_bank(c: Vector2, w: float, open: float, base: Color, colors: Array, al: float, puffs := 9, puff := 0.15) -> void:
+	if al <= 0.01 or open <= 0.01:
+		return
+	var dark := base.lerp(Color(colors[0]), CLOUD_TINT)
+	var half := w * 0.5 * (0.6 + 0.4 * open)
+	var pr := w * puff
+	for row in 2:
+		var n := puffs - row * 3
+		for k in n:
+			var t := (float(k) + 0.5) / n
+			var hump := 1.0 - pow(absf(t - 0.5) * 2.0, 2.0)
+			var x := lerpf(-half, half, t) * (1.0 - 0.2 * row)
+			var size := pr * (0.7 + 0.5 * hump) * (0.9 + 0.2 * noise(k + row * 9, 61))
+			var y := -row * pr * 0.8 - size * 0.4
+			var tone := dark.lerp(Color(colors[1]), 0.05 + 0.25 * row)
+			solid_ball(c + Vector2(x, y), size, Color(tone, 1.0), al)
+	var belly := PackedVector2Array([c + Vector2(-half * 1.05, -pr * 0.55), c + Vector2(half * 1.05, -pr * 0.55),
+		c + Vector2(half * 0.95, pr * 0.05), c + Vector2(-half * 0.95, pr * 0.05)])
+	v.draw_colored_polygon(belly, Color(dark.darkened(0.12), al))
+	v._facet(c + Vector2(0, -pr * 0.25), half * 0.55, Color(colors[1], 0.4 * al * open))

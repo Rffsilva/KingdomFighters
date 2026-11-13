@@ -37,7 +37,12 @@ const TRAIL_FIRES := 8
 const SMITE_CROSS := 130.0
 const SMITE_TICKS := 24
 ## A lash's width, the banner cloth's thickness, the cross's spin per tick.
-const LASH_WIDTH := 20.0
+const LASH_WIDTH := 30.0
+## The aura round the caster for the whole move: flames (zealot) or a gold halo (whip), their size and count.
+const AURA_R := 30.0
+const AURA_FLAMES := 6
+const AURA_FLAME_H := 64.0
+const AURA_HALO := 40.0
 ## Floor plate under a landed blow (px), the flames of a trail, the zealot trail count.
 const PLATE_R := 70.0
 const TRAIL_FLAME := 56.0
@@ -131,6 +136,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 		&"whip", &"zealot":
 			if ended(run):
 				return
+			_aura(run, feet, colors, al, front)
 			if _form(run) == &"zealot" and not front:
 				var from := to_screen(run.origin)
 				for k in TRAIL_FIRES:
@@ -212,6 +218,24 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 					var u := float(t) / SMITE_TICKS
 					column(hit, SMITE_CROSS * 1.6, 30.0, colors, al * (1.0 - u))
 					cross(hit - Vector2(0, SMITE_CROSS * 0.8), SMITE_CROSS * (0.8 + 0.2 * u), colors, al * (1.0 - u), tick() * CROSS_TURN)
+
+
+## What the caster wears while the blows fall: a ring of flames round the feet (the zealot), or a gold halo wheeling
+## round the body with a light pool (the whip), the far half behind the body and the near half in front.
+func _aura(run: Dictionary, feet: Vector2, colors: Array, al: float, front: bool) -> void:
+	if _form(run) == &"zealot":
+		if not front:
+			light_pool(feet, AURA_R * 2.4, colors[0], al * 0.7)
+		for k in AURA_FLAMES:
+			var ang := TAU * k / AURA_FLAMES + tick() * 0.05
+			var foot := feet + Vector2(cos(ang) * AURA_R, sin(ang) * AURA_R * ArenaView.Y_SCALE)
+			if (sin(ang) >= 0.0) != front:
+				continue
+			tongue(foot, AURA_FLAME_H * (0.8 + 0.4 * noise(k, 9)), 26.0, colors, al, k + 60)
+	else:
+		if not front:
+			light_pool(feet, AURA_R * 2.4, colors[0], al * 0.7)
+		halo(feet - Vector2(0, 30.0), AURA_HALO, colors, al, 0.45, 6.0, RING_PART_NEAR if front else RING_PART_FAR)
 
 
 ## A lash: a curling whip line out along `dir` from `hand`, `length` long (curls one way or the other by k).

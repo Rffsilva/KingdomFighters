@@ -17,11 +17,13 @@ const RING_FLAME_W := 36.0
 const LEAP := 0.35
 const LEAP_TICKS := 8
 ## Inferno: the column's radius, height and its flames; the field's flames.
-const COLUMN_RADIUS := 58.0
+const COLUMN_RADIUS := 30.0
 const COLUMN_HEIGHT := 230.0
-const COLUMN_FLAMES := 10
+const COLUMN_FLAMES := 6
 const FIELD_FLAMES := 14
-const FIELD_FLAME_H := 40.0
+## The field's flames stand on the outer share of the reach, so the fighters stay in view.
+const FIELD_INNER := 0.72
+const FIELD_FLAME_H := 58.0
 ## Pyre: log length and thickness, the stake's height, the flames round the caster.
 const LOG_LENGTH := 130.0
 const LOG_WIDTH := 14.0
@@ -148,7 +150,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 		&"inferno":
 			for k in count(FIELD_FLAMES):
 				var d := Vector2.from_angle(TAU * noise(k, 31))
-				var foot := ground(c, d * (COLUMN_RADIUS + (r - COLUMN_RADIUS) * sqrt(noise(k, 33))))
+				var foot := ground(c, d * r * (FIELD_INNER + (1.0 - FIELD_INNER) * noise(k, 33)))
 				if is_front(run, foot) != front:
 					continue
 				tongue(foot, FIELD_FLAME_H * burn * leap * (0.6 + 0.6 * noise(k, 35)), 20.0, colors, al, k + 40)

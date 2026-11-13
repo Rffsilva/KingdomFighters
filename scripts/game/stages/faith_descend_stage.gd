@@ -16,11 +16,11 @@ const REST_TICKS := 16
 const REST_FADE := 8
 const SHOCK_TICKS := 18
 ## Hammer: head width and height, haft length, wind-up angle (radians).
-const HEAD_W := 170.0
-const HEAD_H := 84.0
+const HEAD_W := 190.0
+const HEAD_H := 100.0
 const HAFT := 210.0
 const HEAD_D := 60.0
-const HAFT_W := 20.0
+const HAFT_W := 32.0
 const GLOW_TICKS := 90
 const WIND_UP := 1.1
 ## Crater rays.
@@ -149,16 +149,28 @@ func _hammer(head: Vector2, swing: float, colors: Array, al: float) -> void:
 	var side := up.orthogonal()
 	var grip := head + up * (HEAD_H * 0.5 + HAFT)
 	drop_shadow(Vector2(head.x, _ground_y), _ground_y - head.y, HEAD_W * 0.6, al)
-	solid_blade(grip, head, HAFT_W, Color(ArenaView.STYLE.wood_light, 1.0), al)
+	# A glow round the head, then the haft: a thick banded staff with a pommel ball.
+	v._facet(head, HEAD_W * 0.75, Color(colors[1], 0.22 * al))
+	var wood := Color(ArenaView.STYLE.wood_light, 1.0)
+	var hwid := HAFT_W * 0.5
+	var shaft := PackedVector2Array([head + side * hwid, grip + side * hwid * 0.8, grip - side * hwid * 0.8, head - side * hwid])
+	thick(shaft, side_vec(HAFT_W * 0.5), wood, al, 2.5, true)
+	for q in 3:
+		var at := head.lerp(grip, 0.3 + 0.22 * q)
+		v.draw_line(at + side * hwid * 1.15, at - side * hwid * 1.15, Color(colors[1], al), 5.0)
+	solid_ball(grip, HAFT_W * 0.8, Color(colors[0], 1.0), al)
 	var hw := HEAD_W * 0.5
 	var hh := HEAD_H * 0.5
-	var pts := PackedVector2Array([head + side * hw + up * hh, head - side * hw + up * hh, head - side * hw - up * hh,
-		head + side * hw - up * hh])
 	var gold := Color(colors[0], 1.0)
-	solid_box(head + Vector2(0, hh), HEAD_W, HEAD_D, hh * 2.0, gold, al, 0.0)
-	for band in [-0.8, 0.8]:
-		solid_box(head + Vector2(band * hw, hh), HEAD_W * 0.12, HEAD_D * 1.08, hh * 2.0 * 1.04, Color(colors[1], 1.0), al, 0.0)
-	v._facet(head + Vector2(0, hh * 0.9), hh * 0.5, Color(colors[1], 0.9 * al))
+	# The maul head side on: a waist block with a flared striking face at each end, thick, lit on the left.
+	thick(PackedVector2Array([head + side * hw + up * hh, head - side * hw + up * hh, head - side * hw - up * hh, head + side * hw - up * hh]),
+		side_vec(HEAD_D * 0.7), gold, al, 3.0, true)
+	for e in [-1.0, 1.0]:
+		var cap := PackedVector2Array([head + side * e * hw + up * hh * 1.25, head + side * e * hw * 0.78 + up * hh * 0.8,
+			head + side * e * hw * 0.78 - up * hh * 0.8, head + side * e * hw - up * hh * 1.25])
+		thick(cap, side_vec(HEAD_D * 0.7), Color(colors[1], 1.0), al, 3.0, true)
+	v._facet(head, hh * 0.55, Color(colors[1], 0.95 * al))
+	sun(head, hh * 0.4, 8, 1.8, colors, al * 0.9, 0.0)
 
 
 ## An open hand of light: a flat box palm with blade fingers (`palm`) coming down onto its shadow; once it has

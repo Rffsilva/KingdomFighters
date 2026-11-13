@@ -10,7 +10,7 @@ const LOOK := &"faith_sp_emblem"
 const AFTER_TICKS := 46
 ## The emblem: its size, how high over the feet it hangs, how far it rises while it fades, the fade.
 const SIZE := 78.0
-const HANG := 172.0
+const HANG := 205.0
 const RISE := 26.0
 const FADE_TICKS := 30
 ## The floor ring (a fighter's size) and the ticks it takes to open.
@@ -19,14 +19,15 @@ const RING_TICKS := 12
 const POOL_ALPHA := 0.9
 ## Plates, drops, notes and arcs.
 const PLATES := 4
-const PLATE_SIZE := 38.0
+const PLATE_SIZE := 66.0
 ## The standing pieces: sceptre width, banner size; floor glow and the rising motes.
 const SCEPTRE_WIDTH := 14.0
 const BANNER := 46.0
 const MOTE_COUNT := 10
 const MOTE_RISE := 120.0
-const PLATE_ORBIT := 52.0
-const DROPS := 9
+const PLATE_ORBIT := 64.0
+const DROPS := 12
+const DROP_COLUMN := 0.7
 const NOTES := 4
 const ARCS := 3
 const SCEPTRE_HEIGHT := 150.0
@@ -37,7 +38,7 @@ const SHIELD_FRONT := 44.0
 const SHIELD_FLOAT := 8.0
 const SHADOW_SIZE := 0.9
 const CROSS_TURN := 0.03
-const PLATE_HEIGHT := 52.0
+const PLATE_HEIGHT := 60.0
 
 ## Per Special: emblem.
 const VARIANTS := {
@@ -164,10 +165,13 @@ func _plates(c: Vector2, colors: Array, a: float) -> void:
 
 
 func _drops(at: Vector2, s: float, colors: Array, a: float, seed: int) -> void:
+	# A column of light the drops fall in, standing on the caster's feet.
+	var foot := at + Vector2(0, HANG)
+	solid_pillar(foot, HANG * 0.95, s * DROP_COLUMN, Color(colors[1], 0.35), a)
 	for k in DROPS:
 		var life := fmod(tick() * 0.025 + noise(k, seed), 1.0)
-		var p := at + Vector2((noise(k, seed + 3) - 0.5) * s * 1.6, s * 0.5 - life * s * 1.2)
-		var h := s * 0.5
+		var p := at + Vector2((noise(k, seed + 3) - 0.5) * s * DROP_COLUMN * 1.4, life * HANG * 0.8)
+		var h := s * 0.8
 		var col := Color(colors[0], 1.0)
 		solid_spike(p + Vector2(0, h * 0.2), h * 0.9, h * 0.7, col, a * (1.0 - life))
 		solid_ball(p + Vector2(0, h * 0.1), h * 0.34, col, a * (1.0 - life))
