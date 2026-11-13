@@ -20,6 +20,8 @@ var _failures: Array[String] = []
 
 
 func _initialize() -> void:
+	# A dead server is reported at once here (the game waits for a hosted server that is starting).
+	AccountClient.wake_msec = 0
 	_run.call_deferred()
 
 

@@ -77,6 +77,9 @@ extends Resource
 ## decided nothing; the room passes on what each player reports. True brings
 ## the server's copy back.
 @export var courtyard_sim := false
+## The biggest solo run in progress an account may keep, in characters (a run is
+## a few thousand to a few tens of thousands). Proposed.
+@export var run_max_bytes := 400000
 @export var allow_xp_start := 600000
 @export var allow_xp_cap := 90000
 @export var allow_xp_per_minute := 600

@@ -23,6 +23,8 @@ const BATTLE_CONFIG: BattleConfig = preload("res://data/battles/battle_config.tr
 const REALM_CONFIG: RealmConfig = preload("res://data/kingdom/realm_config.tres")
 const CASTLE_CONFIG: CastleConfig = preload("res://data/kingdom/castle_config.tres")
 
+## The kinds of solo run an account keeps in progress (RunSync).
+const RUN_KINDS := ["dungeon", "survivor"]
 var rules: ServerRules
 var accounts: AccountBook
 var kingdoms: KingdomBook
@@ -745,6 +747,27 @@ func _signed_in(name: String, op: Dictionary, account: Dictionary) -> Dictionary
 			current.rev = int(current.rev) + 1
 			store.write("vault_%d" % id, current)
 			return {"ok": true, "rev": current.rev}
+		"run_get":
+			# The solo runs in progress this account keeps (RunSync): kind -> the run as text.
+			var held_runs: Dictionary = store.read("runs_%d" % id)
+			var out_runs := {}
+			for kind in RUN_KINDS:
+				out_runs[kind] = str(held_runs.get(kind, ""))
+			return {"ok": true, "runs": out_runs}
+		"run_put":
+			var run_kind := _text(op, "kind")
+			var run_text: Variant = op.get("text", "")
+			if not RUN_KINDS.has(run_kind) or not run_text is String:
+				return fail("invalid_run")
+			if run_text.length() > rules.run_max_bytes:
+				return fail("too_big")
+			var kept_runs: Dictionary = store.read("runs_%d" % id)
+			if run_text == "":
+				kept_runs.erase(run_kind)
+			else:
+				kept_runs[run_kind] = run_text
+			store.write("runs_%d" % id, kept_runs)
+			return {"ok": true}
 		"bank_get":
 			if kingdoms.role_of(code, id) == "":
 				return fail("forbidden")

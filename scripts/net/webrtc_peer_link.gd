@@ -1,7 +1,7 @@
 class_name WebRtcPeerLink
 extends PeerLink
 ## A direct link over a WebRTC data channel (Godot's `WebRTCPeerConnection`: built
-## into the web build, and on desktop present only with the webrtc-native add-on).
+## into the web build; on desktop it comes from the webrtc-native add-on, `addons/webrtc/`).
 ## The channel is unordered and never resends, like the "inp" channel: the netcode
 ## repeats what matters. Signals are "o|" + offer, "a|" + answer and
 ## "i|media|index|candidate", each part base64 so the room can carry them in its
@@ -11,6 +11,8 @@ extends PeerLink
 ## pair that can't reach each other plays through the room's host as before.
 static var ice_servers: Array = [{"urls": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"]}]
 const CHANNEL_ID := 1
+## Set by a tool that opens real links in a headless run (`tools/direct_link_probe.gd`).
+static var allow_headless := false
 
 var _pc: WebRTCPeerConnection
 var _channel: WebRTCDataChannel
@@ -23,6 +25,9 @@ static func supported() -> bool:
 	if OS.has_feature("web"):
 		return str(JavaScriptBridge.eval("(new URLSearchParams(location.search).get('kf_direct') || '')", true)) != "0"
 	if OS.get_cmdline_args().has("--direct=0"):
+		return false
+	# A headless run (the tests, the server) opens none, unless a tool asks (`allow_headless`).
+	if DisplayServer.get_name() == "headless" and not allow_headless:
 		return false
 	return ClassDB.class_exists(&"WebRTCLibPeerConnection")
 
