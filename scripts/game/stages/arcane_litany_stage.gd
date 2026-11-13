@@ -29,7 +29,13 @@ const CROSS_THICK := 5.0
 ## Chains binding the prey: how many, how many links, their size.
 const CHAINS := 6
 const LINKS := 7
-const LINK_R := 5.0
+const LINK_R := 8.0
+## Chain bands wrapping the prey: how many, their radius, width, rise (px) and rise ticks.
+const BANDS := 3
+const BAND_R := 30.0
+const BAND_W := 8.0
+const BAND_STEP := 26.0
+const BAND_RISE := 14
 
 
 func after_ticks() -> int:
@@ -69,6 +75,8 @@ func draw_floor(run: Dictionary, al: float) -> void:
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:
+	if not _amen(run):
+		return
 	_floor_cross(run, to_screen(run.target_pos if int(run.hit_tick) < 0 else run.hit_pos), al, 1.0)
 
 
@@ -103,6 +111,15 @@ func standing(run: Dictionary, al: float) -> void:
 			var rim := ground(c, Vector2.from_angle(ang2) * RING * 0.95) - Vector2(0, 8.0)
 			var link := rim.lerp(chest, ease_out(clampf(float(int(run.at) - q) / 8.0, 0.0, 1.0)))
 			ball_chain(rim, link, LINKS, LINK_R, LINK_R * 0.7, Color(colors[0], 1.0), al)
+		var rise := clampf(float(int(run.at) - a.startup) / BAND_RISE, 0.0, 1.0)
+		if rise > 0.0:
+			for part in [RING_PART_FAR, RING_PART_NEAR]:
+				var sort := -CROSS_BEHIND if part == RING_PART_FAR else CROSS_BEHIND
+				stand(c + Vector2(0, sort), func():
+					for b in BANDS:
+						var y := 6.0 + BAND_STEP * b * ease_out(rise)
+						var tilt := sin(float(tick()) * 0.1 + b) * 0.12
+						solid_loop(c - Vector2(0, y), BAND_R, BAND_R * ArenaView.Y_SCALE * 0.6, tilt, BAND_W, Color(colors[0] if b % 2 == 0 else colors[1], 1.0), al, part))
 		return
 	# Amen: a cross of light stands over the target for a moment, its foot on the floor cross.
 	var u := clampf(float(int(run.at)) / CROSS_TICKS, 0.0, 1.0)

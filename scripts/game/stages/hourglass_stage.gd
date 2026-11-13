@@ -14,7 +14,9 @@ const CLOCK_REWIND_TURNS := 2.5
 ## The hourglass stands on the floor at the clock's twelve (behind the caster, perspective pass 2026-11-12):
 ## its height, where on the face it stands (share of the face's radius, up the screen), how high it leaps
 ## while it flips over the active frames, and its contact shadow's width (share of its height).
-const HOURGLASS_HEIGHT := 92.0
+const HOURGLASS_HEIGHT := 150.0
+## Ticks it stays after the flip, fading.
+const HOURGLASS_HOLD := 16
 const HOURGLASS_AT := 1.0
 const HOURGLASS_FLIP_LIFT := 26.0
 const HOURGLASS_SHADOW := 0.42
@@ -45,7 +47,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 func standing(run: Dictionary, al: float) -> void:
 	var a: ActionData = run.action
 	var at := int(run.at)
-	if ended(run) or at >= a.startup + a.active:
+	if ended(run) or at >= a.startup + a.active + HOURGLASS_HOLD:
 		return
 	var feet := to_screen(run.pos)
 	var p := clampf(float(at + 1) / a.startup, 0.0, 1.0)
@@ -53,7 +55,7 @@ func standing(run: Dictionary, al: float) -> void:
 	var face := float(run.reach) * CLOCK_SCALE * (0.6 + 0.4 * ease_out(p))
 	var foot := ground(feet, Vector2(0, -face * HOURGLASS_AT))
 	var h := HOURGLASS_HEIGHT * (0.6 + 0.4 * ease_out(p * 2.0))
-	var shown := al * clampf(p * 3.0, 0.0, 1.0)
+	var shown := al * clampf(p * 3.0, 0.0, 1.0) * clampf(1.0 - float(at - a.startup - a.active) / HOURGLASS_HOLD, 0.0, 1.0)
 	var lift := HOURGLASS_FLIP_LIFT * sin(PI * flip)
 	var colors: Array = run.colors
 	stand(foot, func():

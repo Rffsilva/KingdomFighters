@@ -12,14 +12,14 @@ const PANE_WIDTH := 96.0
 const FRAME := 9.0
 const PANE_RISE := 4.0
 ## The shatter: pieces, how far they fly, ticks.
-const PIECES := 16
+const PIECES := 20
 const SHATTER_REACH := 120.0
-const SHATTER_TICKS := 20
+const SHATTER_TICKS := 38
 ## The nova at the end: ticks and reach (times the area).
 const NOVA_TICKS := 16
 const NOVA_REACH := 1.6
 ## Glass on the floor in the after.
-const GLASS := 12
+const GLASS := 16
 ## A shard's least tip and edge (px); the mirror's thickness (px).
 const SHARD_TIP_MIN := 0.3
 const SHARD_EDGE := 2.0
@@ -84,7 +84,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		var start_pt := foot - Vector2((noise(k, 165) - 0.5) * PANE_WIDTH, h)
 		var fly := ground(Vector2.ZERO, d * SHATTER_REACH * ease_out(u))
 		var p := start_pt + fly + Vector2(0, h * u * u)
-		var s := 20.0 + 12.0 * noise(k, 167)
+		var s := 32.0 + 16.0 * noise(k, 167)
 		var turn := u * 6.0 + k
 		var tilt := lerpf(SHARD_TIP_MIN, 1.0, absf(sin(turn * 0.7)))
 		var tri := PackedVector2Array()
@@ -101,7 +101,7 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	for k in GLASS:
 		var d := Vector2.from_angle(TAU * noise(int(run.seed), k + 161)) * SHATTER_REACH * (0.4 + 0.6 * noise(k, 169))
 		var p := ground(foot, d)
-		var s := 8.0 + 6.0 * noise(k, 167)
+		var s := 14.0 + 8.0 * noise(k, 167)
 		var pts := floor_poly(p, PackedVector2Array([Vector2.from_angle(k) * s, Vector2.from_angle(k + 2.3) * s * 0.6,
 			Vector2.from_angle(k + 4.1) * s * 0.8]))
 		thick(pts, Vector2(0, 1.5), style().bone.lerp(run.colors[1], 0.4), 0.85 * al, 1.5)

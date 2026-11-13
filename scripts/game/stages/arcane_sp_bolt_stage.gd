@@ -12,7 +12,7 @@ const AFTER_TICKS := 60
 const SIZE_DEFAULT := 13.0
 const TRAIL_LEN := 120.0
 const TRAIL_WIDTH := 5.0
-const HEAD_LIFT := 0.9
+const HEAD_LIFT := 0.55
 const POOL_SHARE := 1.6
 const BEAM_FADE := 10
 const BEAM_WIDTH_SHARE := 3.4
@@ -22,7 +22,14 @@ const VINE_WAVES := 3
 const TRAIL_BALLS := 9
 const VINE_AMP := 14.0
 const HIT_SIZE := 110.0
-const LINGER_TICKS := 14.0
+const LINGER_TICKS := 26.0
+const BOLT_SCALE := 1.5
+const TRAIL_TUBE_SHARE := 1.1
+const IMPACT_TICKS := 28
+const IMPACT_SPIKES := 9
+const IMPACT_LEN := 2.6
+const CHAIN_FORKS := 3
+const CHAIN_JUMP := 90.0
 const DRAW_CAP_SP := 60
 
 
@@ -62,7 +69,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	for sh in shots:
 		var foot: Vector2 = sh[0]
 		var d: Vector2 = sh[1]
-		var s: float = sh[2]
+		var s: float = sh[2] * BOLT_SCALE
 		var a: float = sh[3]
 		var head: Vector2 = foot - Vector2(0, SP_CHEST * HEAD_LIFT)
 		light_pool(foot, s * POOL_SHARE, run.colors[0], a)
@@ -72,8 +79,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			&"prism":
 				_prism(chest, head, s, run, a)
 			&"chain":
-				bolt(chest, head, Color(run.colors[1], a), 7.0, int(run.seed) + tick() / 2)
-				bolt(chest, head, Color(run.colors[0], 0.9 * a), 18.0, int(run.seed) + 7 + tick() / 2)
+				_chain(chest, head, s, run, a)
 				drop_shadow(foot, SP_CHEST * HEAD_LIFT, s * 1.2, a)
 				solid_ball(head, s * 1.8, Color(run.colors[0], 1.0), a)
 			&"vine":
@@ -81,14 +87,15 @@ func draw_air(run: Dictionary, al: float) -> void:
 			_:
 				_trail(head, d, s, run, a)
 				sp_motif(shape, head, s, d, run.colors, a, tick() - int(run.start), int(run.seed))
-	sp_hit_ring(run, al, HIT_SIZE)
+	_impact(run, al)
 
 
 func _trail(head: Vector2, d: Vector2, s: float, run: Dictionary, al: float) -> void:
 	var tail_len := float(vk(run, "trail", TRAIL_LEN))
 	if tail_len <= 0.0 or shape_has_own_tail(_shape(run)):
 		return
-	ball_chain(head - d * tail_len, head - d * s, TRAIL_BALLS, maxf(2.5, s * 0.3), maxf(5.0, s * 0.8), Color(run.colors[0], 1.0), al)
+	light_tube(head - d * tail_len, head - d * s * 0.5, s * TRAIL_TUBE_SHARE, Color(run.colors[0], 1.0), Color(run.colors[1], 1.0), al * 0.85)
+	ball_chain(head - d * tail_len * 0.6, head - d * s, TRAIL_BALLS, maxf(2.5, s * 0.3), maxf(5.0, s * 0.8), Color(run.colors[0], 1.0), al)
 
 
 ## Motifs that draw their own tail (a spark's bolt, an ink blob's drips).
@@ -125,3 +132,44 @@ func _vine(from: Vector2, to: Vector2, run: Dictionary, al: float) -> void:
 	for k in pts.size():
 		solid_ball(pts[k], lerpf(5.0, 9.0, float(k) / pts.size()), Color(run.colors[0], 1.0), al, false)
 	sp_motif(&"leaf", to, 12.0, side, run.colors, al, int(t), int(run.seed))
+
+
+## A forked bright bolt: a wide glow, a white core, forks off it, and a second arc that jumps on past the target.
+func _chain(from: Vector2, to: Vector2, s: float, run: Dictionary, a: float) -> void:
+	var sd := int(run.seed) + tick() / 2
+	bolt(from, to, Color(run.colors[0], 0.6 * a), s * 2.4, sd + 7)
+	bolt(from, to, Color(run.colors[1], a), s * 0.9, sd)
+	bolt(from, to, Color(style().bone, a), maxf(2.0, s * 0.3), sd + 3)
+	var side := (to - from).normalized().orthogonal()
+	for k in CHAIN_FORKS:
+		var u := 0.25 + 0.2 * k
+		var o := from.lerp(to, u)
+		bolt(o, o + side * s * (4.0 if k % 2 == 0 else -4.0) + (to - from).normalized() * s * 2.0, Color(run.colors[1], 0.9 * a), maxf(2.0, s * 0.4), sd + 11 * k)
+	var jump := to + (to - from).normalized() * CHAIN_JUMP + side * s * 2.0
+	bolt(to, jump, Color(run.colors[0], 0.7 * a), s * 1.6, sd + 5)
+	bolt(to, jump, Color(style().bone, a), maxf(2.0, s * 0.3), sd + 9)
+	solid_ball(jump, s * 1.0, Color(run.colors[0], 1.0), a * 0.8)
+
+
+## The hit: a bright core, a burst of solid spikes, a floor wave and a stain, for a good while.
+func _impact(run: Dictionary, al: float) -> void:
+	if int(run.hit_tick) < 0:
+		return
+	var u := float(tick() - int(run.hit_tick)) / IMPACT_TICKS
+	if u > 1.0:
+		return
+	var size := float(vk(run, "size", SIZE_DEFAULT))
+	var at := to_screen(run.hit_pos)
+	var c := at - Vector2(0, SP_CHEST * 0.7)
+	var e := ease_out(u)
+	var fade := 1.0 - u
+	floor_wave(at, HIT_SIZE * (0.4 + 0.5 * e), SP_HIT_WAVE_W * 0.6, SP_HIT_WAVE_H * 0.6, Color(run.colors[0], 1.0), al * fade)
+	wash(at, HIT_SIZE * 0.8, Color(run.colors[0], 0.35 * fade * al))
+	var len_px := size * BOLT_SCALE * IMPACT_LEN * (0.4 + 0.6 * e)
+	for k in IMPACT_SPIKES:
+		var ang := TAU * k / IMPACT_SPIKES + noise(int(run.seed), k) * 0.4
+		var dir := Vector2.from_angle(ang)
+		var l := len_px * (0.7 + 0.5 * noise(int(run.seed) + 3, k))
+		solid_blade(c + dir * l * 0.15, c + dir * l, size * BOLT_SCALE * 0.6 * fade + 2.0, Color(run.colors[k % 2], 1.0), al * minf(1.0, fade * 1.6))
+	solid_ball(c, size * BOLT_SCALE * (1.0 - 0.5 * u), Color(run.colors[1], 1.0), al * minf(1.0, fade * 1.8))
+	light(c, HIT_SIZE, Color(run.colors[0], 1.0)) if int(run.hit_tick) == tick() else null

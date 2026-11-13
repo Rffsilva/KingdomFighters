@@ -8,8 +8,8 @@ extends ArcaneStage
 ## Variant keys: kind (nova, repulse, frost, pages), pieces.
 
 const LOOK := &"arcane_sp_burst"
-const AFTER_TICKS := 34
-const BURST_TICKS := 16.0
+const AFTER_TICKS := 44
+const BURST_TICKS := 28.0
 const RAYS := 8
 const CHEVRONS := 10
 const SPIKES := 8
@@ -22,6 +22,9 @@ const WAVE_H := 9.0
 const ICICLE := 18.0
 const BOOK_SIZE := 32.0
 const PAGE_SIZE := 26.0
+const SPARKS := 12
+const SPARK_W := 10.0
+const SHELL_H := 0.55
 const DRAW_CAP_SP := 70
 
 
@@ -115,8 +118,28 @@ func _spike(run: Dictionary, foot: Vector2, k: int, grow: float, a: float) -> vo
 	sp_motif(&"icicle", foot, ICICLE * grow * (0.8 + 0.4 * noise(k, 3)), Vector2.UP, run.colors, a, 0, k)
 
 
+## The wave in the air: an expanding see-through dome at the reach with sparks flying out of it, lit, with a floor glow.
+func _wave(run: Dictionary, al: float) -> void:
+	var u := _u(run)
+	if u < 0.0:
+		return
+	var feet := to_screen(run.pos)
+	var r := _reach(run)
+	var e := ease_out(u)
+	var fade := al * (1.0 - u * u)
+	var colors: Array = run.colors
+	light_pool(feet, r * 1.1 * e, colors[0], fade)
+	solid_shell(feet - Vector2(0, 4.0), r * e, r * e * SHELL_H, Color(colors[0], 1.0), fade, true)
+	for k in count(SPARKS):
+		var d := Vector2.from_angle(TAU * k / SPARKS + noise(k, 5) * 0.3)
+		var from := ground(feet, d * r * e * 0.7) - Vector2(0, SP_CHEST * 0.5 * (1.0 - u))
+		var to := ground(feet, d * r * e * (1.05 + 0.2 * noise(k, 7))) - Vector2(0, SP_CHEST * 0.4 * (1.0 - u) + 6.0)
+		solid_blade(from, to, SPARK_W * (1.0 - u * 0.5), Color(colors[k % 2], 1.0), fade)
+
+
 func draw_air(run: Dictionary, al: float) -> void:
 	if _kind(run) != &"pages":
+		_wave(run, al)
 		return
 	var feet := to_screen(run.pos)
 	var chest := feet - Vector2(0, SP_CHEST)

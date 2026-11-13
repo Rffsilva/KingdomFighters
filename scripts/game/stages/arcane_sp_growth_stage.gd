@@ -12,7 +12,12 @@ const AFTER_TICKS := 300
 const RADIUS_DEFAULT := 60.0
 const RISE_TICKS := 8
 const PIECES_DEFAULT := 14
-const SPIKE_SIZE := 13.0
+const SPIKE_SIZE := 19.0
+const MIN_R := 52.0
+const HOLD_TICKS := 120
+const VINE_LOOPS := 2
+const VINE_W := 9.0
+const VINE_STEP := 22.0
 const LINE_PIECES := 9
 const LINE_LEN := 260.0
 const FADE_TICKS := 30
@@ -43,13 +48,22 @@ func standing(run: Dictionary, al: float) -> void:
 	if kind == &"ice":
 		_ice(run, live_p, al, t)
 		return
-	if live_p.is_empty():
+	var r := maxf(zone_radius(run, RADIUS_DEFAULT), MIN_R)
+	var spot: Vector2
+	var age: int
+	var a: float
+	if not live_p.is_empty():
+		var p: ProjectileState = live_p[0]
+		spot = to_screen(p.pos)
+		age = p.action.projectile.lifetime - p.ticks_left
+		a = al * clampf(life_left(p) * 10.0, 0.0, 1.0)
+	elif int(run.hit_tick) >= 0 and tick() - int(run.hit_tick) < HOLD_TICKS:
+		# The shot was spent on the target: the growth stays there a while, then withers.
+		spot = to_screen(run.hit_pos)
+		age = tick() - int(run.hit_tick)
+		a = al * clampf(float(HOLD_TICKS - (tick() - int(run.hit_tick))) / FADE_TICKS, 0.0, 1.0)
+	else:
 		return
-	var p: ProjectileState = live_p[0]
-	var r := zone_radius(run, RADIUS_DEFAULT)
-	var spot := to_screen(p.pos)
-	var age := p.action.projectile.lifetime - p.ticks_left
-	var a: float = al * clampf(life_left(p) * 10.0, 0.0, 1.0)
 	var n := count(int(vk(run, "pieces", PIECES_DEFAULT)))
 	for k in n:
 		var ang := TAU * k / n + noise(k, 5) * 0.4
@@ -59,6 +73,16 @@ func standing(run: Dictionary, al: float) -> void:
 		if kind == &"leaves":
 			continue
 		stand(foot, func(): _stalk(run, foot, k, grow, a, kind, t))
+	if kind == &"snare":
+		# Thorny vine loops coil round the prey: the far half sorts behind the fighters, the near half in front.
+		var rise := clampf(float(age) / RISE_TICKS, 0.0, 1.0)
+		for part in [RING_PART_FAR, RING_PART_NEAR]:
+			var dy := -2.0 if part == RING_PART_FAR else 2.0
+			stand(spot + Vector2(0, dy), func():
+				for q in VINE_LOOPS:
+					var y := 6.0 + VINE_STEP * q * rise
+					solid_loop(spot - Vector2(0, y), r * 0.9, r * 0.9 * ArenaView.Y_SCALE * 0.6, sin(float(t) * 0.1 + q) * 0.1,
+						VINE_W * (1.0 - 0.2 * q), Color(run.colors[0] if q == 0 else run.colors[1], 1.0), a, part))
 
 
 func _stalk(run: Dictionary, foot: Vector2, k: int, grow: float, a: float, kind: StringName, t: int) -> void:

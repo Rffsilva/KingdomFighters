@@ -10,7 +10,9 @@ const AFTER_TICKS := 340
 const SIZE_DEFAULT := 12.0
 const LIFT_DEFAULT := 34.0
 ## Variant sizes are written for a small piece; this makes them read at play distance.
-const SIZE_BOOST := 1.4
+const SIZE_BOOST := 2.2
+const TAIL_SHARE := 3.0
+const GLOW_SHARE := 2.6
 const WHEEL_ALPHA := 0.8
 const WHEEL_WIDTH := 5.0
 const SPOKE_ALPHA := 0.3
@@ -61,4 +63,9 @@ func _orbiters(run: Dictionary, live_p: Array, al: float, back: bool) -> void:
 		var fade := clampf(life_left(p) * 8.0, 0.0, 1.0)
 		drop_shadow(foot, lift, size * 1.1, al * fade)
 		var at := foot - Vector2(0, lift)
+		# A glow round it and a streak behind it along the way it circles, so the swarm reads as one wheel of things.
+		var rel := foot - feet
+		var tang := Vector2(-rel.y, rel.x).normalized() if rel.length() > 1.0 else Vector2.RIGHT
+		facet(at, size * GLOW_SHARE, Color(run.colors[0], 0.22 * al * fade))
+		light_tube(at - tang * size * TAIL_SHARE, at, size * 0.5, Color(run.colors[0], 1.0), Color(run.colors[1], 1.0), 0.6 * al * fade)
 		sp_motif(motif, at, size, Vector2.RIGHT, run.colors, al * fade, t, int(run.seed) + k * 7)
