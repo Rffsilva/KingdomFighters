@@ -360,27 +360,38 @@ const FIST_D := 0.7
 const FIST_W := 1.0
 const FIST_KNUCKLE := 0.13
 const FIST_MASS := 0.34
-func fist_block(c: Vector2, size: float, fill: Color, al: float) -> void:
+const FIST_PROFILE := [Vector2(-0.4, -0.38), Vector2(0.2, -0.46), Vector2(0.48, -0.34), Vector2(0.54, 0.0), Vector2(0.5, 0.3),
+	Vector2(0.3, 0.46), Vector2(-0.28, 0.44), Vector2(-0.46, 0.05)]
+const FIST_DEPTH := 0.3
+const FIST_FINGER_LINES := [-0.2, 0.0, 0.2]
+const FIST_KNUCKLES := 4
+## A clenched fist in profile, knuckles toward `facing`: a forearm blade, a faceted thick mass, ink lines between the
+## fingers, a row of lit knuckle balls on the front edge and a thumb across the fingers.
+func fist_block(c: Vector2, size: float, fill: Color, al: float, facing := 1.0) -> void:
 	if al <= 0.01:
 		return
-	var h := size * FIST_H
-	var front_y := c.y + h * 0.5 + size * FIST_D * 0.5 * ArenaView.Y_SCALE - h
-	solid_ball(c + Vector2(0, -h * 0.1), size * FIST_MASS, fill.lightened(0.08), al)
-	solid_ball(c + Vector2(-size * 0.22, -h * 0.05), size * FIST_MASS * 0.8, fill, al)
-	solid_ball(c + Vector2(size * 0.22, -h * 0.05), size * FIST_MASS * 0.8, fill, al)
-	for k in 4:
-		var p := Vector2(c.x + (k - 1.5) * size * FIST_W * 0.25, front_y + h * 0.55)
-		solid_ball(p, size * FIST_KNUCKLE, fill.lightened(0.15), al)
-		if k > 0:
-			v.draw_line(p + Vector2(-size * FIST_W * 0.125, size * FIST_KNUCKLE * 0.5),
-				p + Vector2(-size * FIST_W * 0.125, size * 0.22), Color(style().ink, 0.8 * al), 2.0)
-	var at := Vector2(c.x - size * FIST_W * 0.34, front_y + h * 0.3)
-	solid_blade(at + Vector2(-size * 0.1, 0), at + Vector2(size * FIST_W * 0.46, size * 0.04), size * 0.26, fill.darkened(0.1), al)
+	var ink := Color(style().ink, 0.9 * al)
+	var arm := PackedVector2Array([c + Vector2(-facing * size * 1.1, -size * 0.28), c + Vector2(-facing * size * 0.3, -size * 0.32),
+		c + Vector2(-facing * size * 0.3, size * 0.3), c + Vector2(-facing * size * 1.1, size * 0.26)])
+	thick(arm, side_vec(size * 0.2), fill.darkened(0.25), al, 3.0)
+	var mass := PackedVector2Array()
+	for q in FIST_PROFILE:
+		mass.append(c + Vector2(q.x * facing, q.y) * size)
+	thick(mass, side_vec(size * FIST_DEPTH), fill, al, 3.0)
+	for y in FIST_FINGER_LINES:
+		v.draw_line(c + Vector2(facing * size * 0.14, y * size), c + Vector2(facing * size * 0.5, y * size), ink, 2.0)
+	for k in FIST_KNUCKLES:
+		var ky := (-0.3 + 0.2 * k) * size
+		solid_ball(c + Vector2(facing * size * 0.5, ky), size * 0.11, fill.lightened(0.18), al, false)
+	var th := PackedVector2Array()
+	for q in [Vector2(-0.2, 0.18), Vector2(0.3, 0.1), Vector2(0.42, 0.28), Vector2(0.2, 0.42), Vector2(-0.15, 0.4)]:
+		th.append(c + Vector2(q.x * facing, q.y) * size)
+	thick(th, side_vec(size * 0.1), fill.darkened(0.08), al, 2.5)
 
 
 ## A fist `size` px across punching along `dir`: the fist solid (its knuckles the front edge).
-func fist(c: Vector2, size: float, _dir: Vector2, fill: Color, al: float) -> void:
-	fist_block(c, size, fill, al)
+func fist(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void:
+	fist_block(c, size, fill, al, -1.0 if dir.x < -0.1 else 1.0)
 
 
 ## A beast's head as solids in profile, facing `s` (+1 right): a cranium ball, a snout (a blade tipped by a dark nose
@@ -520,16 +531,32 @@ func palm(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void
 
 
 ## A bare foot or sole `size` px long, toes along `dir`: a sole block, a heel ball, four toe balls and a shin.
+const BOOT_LEG := [Vector2(-0.38, -1.0), Vector2(0.02, -1.0), Vector2(0.08, -0.12), Vector2(0.5, 0.0), Vector2(0.66, 0.14),
+	Vector2(0.62, 0.3), Vector2(-0.42, 0.3), Vector2(-0.44, -0.1)]
+const BOOT_SOLE := [Vector2(-0.42, 0.22), Vector2(0.62, 0.22), Vector2(0.62, 0.34), Vector2(-0.44, 0.34)]
+const BOOT_DEPTH := 0.24
+const BOOT_SCALE := 0.62
+## A leg and boot in profile (a thick two-tone silhouette, a dark sole, a lit toe cap), toes along `dir`, the shin
+## rising from the heel; `size` is the shin's height.
 func foot_shape(c: Vector2, size: float, dir: Vector2, fill: Color, al: float) -> void:
 	if al <= 0.01:
 		return
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
-	# A boot: a shin post rising at the heel, a sole box, a rounded toe cap and a bright sole edge.
-	var heel := c - dir * size * FOOT_HEEL
-	solid_box(c, size * FOOT_LEN, size * FOOT_WIDTH, size * FOOT_THICK, fill.darkened(0.1), al, dir.angle())
-	solid_post(heel + Vector2(0, -size * FOOT_THICK), size * FOOT_SHIN, size * FOOT_WIDTH * 0.8, fill, al)
-	solid_ball(c + dir * size * FOOT_LEN * 0.4 + Vector2(0, -size * FOOT_THICK), size * FOOT_WIDTH * 0.55, fill.lightened(0.1), al)
-	solid_box(heel + dir * size * 0.02, size * 0.16, size * FOOT_WIDTH * 1.1, size * FOOT_THICK * 1.4, fill.darkened(0.25), al, dir.angle())
+	var flip := dir.x < 0.0
+	var rot := dir.angle() + (PI if flip else 0.0)
+	var place_pt := func(q: Vector2) -> Vector2:
+		var l := Vector2(q.x * (-1.0 if flip else 1.0), q.y)
+		return c + l.rotated(rot * 0.0 + (rot if absf(sin(rot)) > 0.35 else 0.0)) * size * BOOT_SCALE
+	var leg := PackedVector2Array()
+	for q in BOOT_LEG:
+		leg.append(place_pt.call(q))
+	thick(leg, side_vec(size * BOOT_DEPTH), fill, al, 3.0)
+	var sole := PackedVector2Array()
+	for q in BOOT_SOLE:
+		sole.append(place_pt.call(q))
+	v.draw_colored_polygon(sole, Color(fill.darkened(0.55), al))
+	v.draw_polyline(sole + PackedVector2Array([sole[0]]), Color(style().ink, al), 2.0)
+	solid_ball(place_pt.call(Vector2(0.5, 0.12)), size * 0.17, fill.lightened(0.2), al, false)
 
 
 ## A skeletal hand rising from `foot`: a wrist pillar, a knuckle ball and four clawed finger blades, `size` px, curling by `curl`.
@@ -559,7 +586,7 @@ func bone_hand(foot: Vector2, size: float, curl: float, al: float, s := 1.0) -> 
 const RING_WIDEN := 1.6
 const RING_INK := 0.8
 ## Every emblem draws this much larger than the size its stage asks for, so a Special's motif reads at a glance.
-const SP_EMBLEM_BOOST := 2.4
+const SP_EMBLEM_BOOST := 3.0
 ## Small debris kinds (leaves, spray) keep the old, smaller boost.
 const SP_DEBRIS_BOOST := 1.6
 const SP_DEBRIS_KINDS := [&"leaf", &"spray", &"glob_bit"]
@@ -636,6 +663,13 @@ func strike_spot(run: Dictionary, feet: Vector2) -> Vector2:
 ## flat icon): flame, brand, ember, crownflame, sun, tongue, star, skull, wisp, hexagon, inkblot, scale, bomb, orb,
 ## ki, wolf, bear, lantern, axe, bone, rock, rubble, iceblock, shard, spray, spear, glob, cloud, crescent, bolt,
 ## palm, fist, foot, paw, leaf, lotus, eye, swirl, note, rings, net, moon, shield, blade, wing, bell, flag.
+const EMB_BELL_R := 0.6
+const EMB_BELL_H := 0.95
+const EMB_BELL_PROFILE := [Vector2(1.0, 0.0), Vector2(0.94, 0.04), Vector2(0.72, 0.1), Vector2(0.58, 0.2), Vector2(0.52, 0.32),
+	Vector2(0.5, 0.48), Vector2(0.5, 0.62), Vector2(0.48, 0.74), Vector2(0.44, 0.85), Vector2(0.38, 0.94), Vector2(0.32, 1.0)]
+## Stones are pushed toward the run's colour and lightened so they read bright on the dark floor.
+const ROCK_TINT := 0.3
+const ROCK_LIFT := 0.3
 const EMB_RAY_N := 8
 const EMB_STAR_PTS := 12
 func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float, dir := Vector2.RIGHT,
@@ -760,7 +794,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		&"axe":
 			var h0 := c - spin * size * 0.7
 			var h1 := c + spin * size * 0.7
-			solid_blade(h0, h1, size * 0.16, st.wood, al)
+			solid_blade(h0, h1, size * 0.24, st.wood, al)
 			var n := spin.orthogonal()
 			var head := PackedVector2Array([h1 - spin * size * 0.1, h1 + n * size * 0.5 + spin * size * 0.12,
 				h1 + spin * size * 0.22, h1 - n * size * 0.5 + spin * size * 0.12])
@@ -768,7 +802,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			var sq := PackedVector2Array()
 			for p in head:
 				sq.append(hc + Vector2(p.x - hc.x, (p.y - hc.y) * tilt))
-			thick(sq, side_vec(size * 0.16), st.iron.lightened(0.25), al, 2.5)
+			thick(sq, side_vec(size * 0.16), st.iron.lerp(Color.WHITE, 0.45), al, 2.5)
 			solid_blade(hc + (n * size * 0.46) * Vector2(1, tilt), hc - (n * size * 0.46) * Vector2(1, tilt), size * 0.08, glow, al)
 		&"bone":
 			# A femur: a thick tapered shaft, a ball head with a neck at one end, two condyle lobes at the other, a shaded side.
@@ -776,9 +810,9 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			var e1 := c + spin * size * 0.95
 			var nn := spin.orthogonal()
 			var bone: Color = st.bone.lerp(Color.WHITE, 0.15)
-			var shaft := PackedVector2Array([e0 + nn * size * 0.1, c - nn * 0.0 + nn * size * 0.14, e1 + nn * size * 0.17,
-				e1 - nn * size * 0.17, c - nn * size * 0.14, e0 - nn * size * 0.1])
-			thick(shaft, side_vec(size * 0.16), bone, al, 2.5)
+			var shaft := PackedVector2Array([e0 + nn * size * 0.16, c + nn * size * 0.2, e1 + nn * size * 0.24,
+				e1 - nn * size * 0.24, c - nn * size * 0.2, e0 - nn * size * 0.16])
+			thick(shaft, side_vec(size * 0.2), bone, al, 2.5)
 			solid_ball(e1 + nn * size * 0.16, size * 0.22, bone, al)
 			solid_ball(e1 - nn * size * 0.16, size * 0.22, bone.darkened(0.06), al)
 			solid_ball(e0 + nn * size * 0.12 + spin * size * 0.08, size * 0.26, bone.lightened(0.05), al)
@@ -790,11 +824,11 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			solid_blade(t1 - spin * size * 0.05, t1 + spin * size * 0.4, size * 0.3, st.bone.lightened(0.15), al)
 			solid_ball(t0, size * 0.08, glow, al, false)
 		&"rock":
-			solid_rock(c, size * 0.55, int(c.x) + 7, st.stone_light, al)
+			solid_rock(c, size * 0.55, int(c.x) + 7, st.stone_light.lerp(glow, ROCK_TINT).lightened(ROCK_LIFT), al)
 		&"rubble":
 			for k in 3:
 				var off := Vector2.from_angle(turn + TAU * k / 3.0) * size * 0.45
-				solid_rock(c + off * Vector2(1, 0.7), size * 0.3, k + 11, st.stone_light, al)
+				solid_rock(c + off * Vector2(1, 0.7), size * 0.3, k + 11, st.stone_light.lerp(glow, ROCK_TINT).lightened(ROCK_LIFT), al)
 		&"iceblock":
 			solid_rock(c, size * 0.6, int(c.x) + 3, glow.lightened(0.3), al)
 		&"shard":
@@ -843,16 +877,24 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 				dir.angle() + turn * 0.3, tilt)
 			solid_blade(c - dir * size * 0.5, c + dir * size * 0.5 + Vector2(0, -size * 0.06), size * 0.07, core, al)
 		&"lotus":
+			# Two rings of broad petals (the outer lying open, the inner upright and paler) round a glowing seed.
+			wash(c, size * 0.9, Color(glow, 0.3 * al))
 			var petals := func(near: bool) -> void:
-				for k in 7:
-					var a := TAU * k / 7.0
-					if (sin(a) >= 0.0) != near:
-						continue
-					var d := Vector2(cos(a), sin(a) * ArenaView.Y_SCALE)
-					solid_blade(c + d * size * 0.12, c + d * size * 0.7 + Vector2(0, -size * 0.35), size * 0.28,
-						glow.lightened(0.2 + 0.05 * float(k % 2)), al)
+				for ring in 2:
+					var n := 8 if ring == 0 else 6
+					for k in n:
+						var a := TAU * (k + 0.5 * ring) / n
+						if (sin(a) >= 0.0) != near:
+							continue
+						var d := Vector2(cos(a), sin(a) * ArenaView.Y_SCALE)
+						var tone := glow.lerp(Color.WHITE, 0.3 + 0.25 * ring)
+						var b0 := c + d * size * 0.1
+						var t0 := c + d * size * (0.72 if ring == 0 else 0.3) + Vector2(0, -size * (0.2 if ring == 0 else 0.6))
+						var pw := (t0 - b0).orthogonal().normalized() * size * (0.2 if ring == 0 else 0.14)
+						var pm := b0.lerp(t0, 0.55)
+						thick(PackedVector2Array([b0, pm + pw, t0, pm - pw]), side_vec(size * 0.07), tone, al, 2.5)
 			petals.call(false)
-			solid_ball(c, size * 0.16, core, al, false)
+			solid_ball(c + Vector2(0, -size * 0.1), size * 0.17, core, al, false)
 			petals.call(true)
 		&"eye":
 			solid_ball(c, size * 0.5, st.bone, al)
@@ -880,9 +922,17 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 				band_line(c + Vector2(-rad * 0.9, k * rad * 0.3), c + Vector2(rad * 0.9, k * rad * 0.3), Color(core, al), 2.0, 1.5, 0.5)
 			solid_loop(c, rad, rad * 0.6, 0.0, 3.5, Color(glow, 0.9), al, RING_PART_NEAR)
 		&"shield":
-			var shp := [Vector2(-0.45, -0.6), Vector2(0.45, -0.6), Vector2(0.45, 0.1), Vector2(0, 0.7), Vector2(-0.45, 0.1)]
-			plate(c, shp, size, st.iron.lightened(0.2), al, 0.0, 0.8)
-			solid_ball(c + Vector2(0, -size * 0.1), size * 0.17, glow, al)
+			# A kite shield angled toward the foe: a thick slab with a lit rim, a steel face and a boss.
+			var shp := PackedVector2Array()
+			for q in [Vector2(-0.45, -0.6), Vector2(0.45, -0.6), Vector2(0.45, 0.1), Vector2(0, 0.7), Vector2(-0.45, 0.1)]:
+				shp.append(c + Vector2(q.x * 0.62 * s, q.y) * size)
+			thick(shp, side_vec(size * 0.2), st.iron.lightened(0.25), al, 3.0)
+			var inner := PackedVector2Array()
+			for q in [Vector2(-0.34, -0.5), Vector2(0.34, -0.5), Vector2(0.34, 0.06), Vector2(0, 0.55), Vector2(-0.34, 0.06)]:
+				inner.append(c + Vector2(q.x * 0.62 * s, q.y) * size)
+			v.draw_colored_polygon(inner, Color(glow.darkened(0.15), al * 0.9))
+			v.draw_polyline(inner + PackedVector2Array([inner[0]]), Color(lit_tone(glow), al), 2.0)
+			solid_ball(c + Vector2(0, -size * 0.1), size * 0.17, core, al)
 		&"blade":
 			var b0 := c - spin * size * 0.8
 			var b1 := c + spin * size * 0.8
@@ -898,11 +948,13 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			thick(PackedVector2Array(Array(loc).map(func(p: Vector2) -> Vector2: return c + p)), side_vec(size * 0.12), glow, al, 2.5)
 			solid_blade(c, c + Vector2(s * size * 0.9 * tilt, -size * 0.3), size * 0.1, core, al)
 		&"bell":
-			var prof := [Vector2(size * 0.58, 0.0), Vector2(size * 0.5, size * 0.18), Vector2(size * 0.32, size * 0.62),
-				Vector2(size * 0.17, size * 0.95)]
+			var prof := []
+			for q in EMB_BELL_PROFILE:
+				prof.append(Vector2(q.x * size * EMB_BELL_R, q.y * size * EMB_BELL_H))
 			var sw := sin(tick() * 0.2) * 0.25
-			solid_ball(c + Vector2(sw * size * 0.5, size * 0.55), size * 0.12, st.iron, al)
-			solid_lathe(c + Vector2(0, size * 0.5), prof, st.grace, al, Vector2(sw, 0.2), 0.12)
+			solid_ball(c + Vector2(sw * size * 0.5, size * 0.55), size * 0.1, st.iron, al)
+			solid_lathe(c + Vector2(0, size * 0.55), prof, glow.lerp(st.grace, 0.5), al, Vector2(sw, 0.2), 0.12, true, true, [2, 6])
+			solid_pillar(c + Vector2(0, -size * 0.35), size * 0.12, size * 0.06, st.iron, al)
 		&"flag":
 			solid_pillar(c + Vector2(0, size * 0.8), size * 1.6, size * 0.09, st.wood, al)
 			var wave := sin(tick() * 0.2) * size * 0.08
@@ -976,27 +1028,48 @@ func gather_over(run: Dictionary, feet: Vector2, kind: StringName, al: float, si
 ## A tapered trail with volume behind a flying emblem: a dark underside, a lit body and a bright core line, three times
 ## as long as the head, with a soft shadow on the floor below.
 const TRAIL_LEN := 3.2
-const TRAIL_WIDTH := 1.0
-const TRAIL_TAIL := 0.25
+const TRAIL_BALLS := 7
+const TRAIL_R := 0.42
+const TRAIL_RIBBON := 0.5
+const TRAIL_GLOW := 1.5
+## A flying emblem's tail: a stream of shrinking, fading lit balls at its height (a comet, with volume), a glowing
+## ribbon lying on the floor under it and a wash of its colour; no flat wedge.
 func trail(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> void:
 	if size < 4.0 or al <= 0.01:
 		return
 	size *= SP_EMBLEM_BOOST
 	var back := -dir.normalized()
-	var side := back.orthogonal()
 	var span := size * TRAIL_LEN
-	var w := size * TRAIL_WIDTH * 0.5
 	var glow: Color = colors[0]
 	var core: Color = colors[1]
-	var tail := TRAIL_TAIL
-	var lift := Vector2(0, w * 0.25)
-	v.draw_colored_polygon(PackedVector2Array([c - side * w + lift, c + back * span - side * w * tail + lift,
-		c + back * span + side * w * tail + lift, c + side * w + lift]), Color(shade_tone(glow), 0.8 * al))
-	v.draw_colored_polygon(PackedVector2Array([c - side * w * 0.9 - lift, c + back * span * 0.92 - side * w * tail * 0.8 - lift,
-		c + back * span * 0.92 + side * w * tail * 0.8 - lift, c + side * w * 0.9 - lift]), Color(glow, 0.92 * al))
-	v.draw_colored_polygon(PackedVector2Array([c - side * w * 0.45 - lift, c + back * span * 0.7 - lift,
-		c + side * w * 0.45 - lift]), Color(lit_tone(core), 0.85 * al))
-	drop_shadow(c + Vector2(0, EMBLEM_FLOOR) + back * span * 0.5, EMBLEM_FLOOR, size * 0.5, al * 0.4)
+	# The ribbon on the floor: a thin tapered strip with a lit middle, under the stream.
+	var floor_c := c + Vector2(0, EMBLEM_FLOOR)
+	var side := back.orthogonal() * Vector2(1.0, ArenaView.Y_SCALE)
+	var w := size * TRAIL_RIBBON * 0.5
+	v.draw_colored_polygon(PackedVector2Array([floor_c - side * w, floor_c + back * span - side * w * 0.2,
+		floor_c + back * span + side * w * 0.2, floor_c + side * w]), Color(glow, 0.45 * al))
+	v.draw_colored_polygon(PackedVector2Array([floor_c - side * w * 0.4, floor_c + back * span * 0.8, floor_c + side * w * 0.4]),
+		Color(core, 0.45 * al))
+	wash(c + back * span * 0.35, size * TRAIL_GLOW * 0.5, Color(glow, 0.22 * al))
+	for k in range(TRAIL_BALLS, 0, -1):
+		var u := float(k) / TRAIL_BALLS
+		var at := c + back * span * u
+		solid_ball(at, size * TRAIL_R * (1.0 - 0.7 * u), glow.lerp(core, 0.5 * (1.0 - u)), al * (0.9 - 0.55 * u), false)
+
+
+## The thing that struck, kept where it landed so the motif reads in the hit frames too: the emblem sits at the hit spot
+## (lifted a little, a drop shadow under it), holds LINGER_HOLD ticks and fades by the end of the impact.
+const LINGER_HOLD := 8
+const LINGER_LIFT := 26.0
+func linger(kind: StringName, hit: Dictionary, size: float, colors: Array, al: float, dir := Vector2.RIGHT, turn := 0.0) -> void:
+	if hit.is_empty():
+		return
+	var age: int = hit.age
+	var life := 1.0 - clampf(float(age - LINGER_HOLD) / float(SP_IMPACT_TICKS - LINGER_HOLD), 0.0, 1.0)
+	if life <= 0.01:
+		return
+	var settle := ease_out(minf(float(age) / 4.0, 1.0))
+	emblem(kind, hit.foot - Vector2(0, LINGER_LIFT * (1.0 - 0.5 * settle)), size * (1.3 - 0.2 * settle), colors, al * life, dir, turn)
 
 
 ## Faded echoes of a flying emblem behind it, along -dir, `n` of them `gap` px apart.

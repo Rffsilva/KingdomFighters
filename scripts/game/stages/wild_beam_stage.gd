@@ -30,6 +30,7 @@ const HEAVEN_STEP := 13.0
 const HEAVEN_R := 95.0
 const FUNNEL_H := 210.0
 const FUNNEL_RINGS := 9
+const FUNNEL_SKIN := 0.85
 const FUNNEL_TOP := 70.0
 const CLOUD_PUFFS := 9
 
@@ -186,7 +187,7 @@ func _funnel(run: Dictionary, foot: Vector2, al: float, g: float) -> void:
 		var u := float(k) / (FUNNEL_RINGS - 1)
 		prof.append(Vector2(lerpf(18.0, FUNNEL_TOP, u * u) * g, FUNNEL_H * g * u))
 	var lean := Vector2(sin(tick() * 0.15 + 1.5) * 14.0 / maxf(FUNNEL_H * g, 1.0), 0.0)
-	solid_lathe(foot, prof, Color(colors[0], 0.55), al, lean, 0.0, false, true)
+	solid_lathe(foot, prof, Color(colors[0], FUNNEL_SKIN), al, lean, 0.0, false, true)
 	for k in FUNNEL_RINGS:
 		var u2 := float(k) / (FUNNEL_RINGS - 1)
 		var sway := sin(tick() * 0.15 + u2 * 3.0) * 14.0 * u2
@@ -194,13 +195,15 @@ func _funnel(run: Dictionary, foot: Vector2, al: float, g: float) -> void:
 		solid_loop(foot + Vector2(sway, -FUNNEL_H * g * u2), lerpf(18.0, FUNNEL_TOP, u2 * u2) * g * 1.06,
 			lerpf(18.0, FUNNEL_TOP, u2 * u2) * g * ArenaView.Y_SCALE * 0.5, turn * 0.2, 3.0, Color(colors[1], 0.7), al, RING_PART_NEAR)
 	var top := foot + Vector2(sin(tick() * 0.15 + 3.0) * 14.0, -FUNNEL_H * g)
+	drop_shadow(Vector2(top.x, foot.y), FUNNEL_H * g, FUNNEL_TOP * g * 1.4, al * 0.7)
+	v.draw_colored_polygon(ellipse_pts(top + Vector2(0, 4.0), FUNNEL_TOP * g * 1.25, 14), Color(style().ink, 0.4 * al))
 	for near in [false, true]:
 		for n in count(CLOUD_PUFFS):
 			var ang := TAU * n / CLOUD_PUFFS
 			if (sin(ang) >= 0.0) != near:
 				continue
 			var pc := top + Vector2(cos(ang) * FUNNEL_TOP * g * 1.1, sin(ang) * FUNNEL_TOP * g * 0.3)
-			solid_ball(pc, 18.0 * g, colors[1].lerp(colors[0], 0.4), 0.9 * al)
+			solid_ball(pc, 14.0 * g, style().stone_light.lerp(colors[0], 0.3).lightened(0.3), 0.9 * al)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:

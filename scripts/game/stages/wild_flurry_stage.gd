@@ -29,6 +29,8 @@ const HALO_LIFT := 96.0
 const POINTS := [Vector2(0.0, 58.0), Vector2(-14.0, 48.0), Vector2(14.0, 48.0), Vector2(0.0, 38.0),
 	Vector2(-10.0, 26.0), Vector2(10.0, 26.0), Vector2(0.0, 16.0), Vector2(-16.0, 34.0), Vector2(16.0, 34.0)]
 const POINT_R := 8.0
+## A lit point is a glowing star this many radii across.
+const POINT_SPARK := 2.2
 ## The points' chart: offsets times this, and the standing frame round the prey (px).
 const POINT_SCALE := 1.35
 const CHART_W := 62.0
@@ -232,8 +234,8 @@ func _points(run: Dictionary, pf: Vector2, al: float, g: float) -> void:
 	for k in lit:
 		var p := pf - Vector2(-POINTS[k].x, POINTS[k].y) * POINT_SCALE
 		var flare := 1.6 if _finishing(run) else 1.0
-		solid_ball(p, POINT_R * 1.3 * flare * g, colors[0], al)
-		solid_ball(p, POINT_R * 0.45 * g, colors[1], al, false)
+		wash(p, POINT_R * 3.0 * flare * g, Color(colors[1], 0.5 * al))
+		spark(p, POINT_R * POINT_SPARK * flare * g, 8, colors[0], colors[1], al, tick() * 0.05 + k)
 
 
 # --- The finisher ---

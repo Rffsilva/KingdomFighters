@@ -67,4 +67,5 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var hit := impact(run)
 	if not hit.is_empty():
 		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
+		linger(kind, hit, float(run.get("last_size", 20.0)) * 1.1, run.colors, al, run.get("last_dir", Vector2.RIGHT), tick() * SPIN)
 		burst(kind, hit.foot, int(hit.age), run.colors, size, al, &"pieces", BURST_PIECES)

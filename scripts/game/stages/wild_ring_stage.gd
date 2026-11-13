@@ -113,6 +113,10 @@ func _scythe(run: Dictionary, feet: Vector2, al: float) -> void:
 	blade_arc(feet, _reach(run) * 0.85, ang - 1.2, ang, 9.0, Color(colors[0], 0.8), al, ArenaView.Y_SCALE)
 
 
+## An orbiting axe is the kit's axe (haft, thick iron head) this share of the old size.
+const AXE_EMBLEM := 0.5
+
+
 func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
@@ -127,11 +131,9 @@ func _axes(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 			continue
 		var dir := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
 		var c := feet + dir * r - Vector2(0, AXE_HEIGHT * g)
-		solid_blade(chest(feet), c, 7.0, style().wood, al)
 		var tangent := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
 		drop_shadow(Vector2(c.x, feet.y + dir.y * r), AXE_HEIGHT * g, AXE * g * 0.8, al * 0.7)
-		thick(lune(c, AXE * g * 0.6, tangent, 0.42), side_vec(7.0), style().iron.lightened(0.25), al, 3.0)
-		thick(lune(c, AXE * g * 0.6, -tangent, 0.42), side_vec(7.0), style().iron.lightened(0.25), al, 3.0)
+		emblem(&"axe", c, AXE * g * AXE_EMBLEM, colors, al, tangent, spin + k * 1.7, false)
 		blade_arc(feet - Vector2(0, AXE_HEIGHT * g), r, ang - 0.9, ang, 7.0, Color(colors[1], 0.5), al, ArenaView.Y_SCALE, 6)
 
 

@@ -14,7 +14,7 @@ const FUNNEL_R := 36.0
 ## The flame wall: flames across the line, their spacing and height (px).
 const WALL_FLAMES := 7
 const WALL_GAP := 26.0
-const WALL_H := 64.0
+const WALL_H := 90.0
 ## The clap: ticks the hands take to meet.
 const CLAP_TICKS := 8
 ## The pressure ring on the floor under a wave's head (share of the head's size).
@@ -159,4 +159,6 @@ func draw_air(run: Dictionary, al: float) -> void:
 				pass
 	var hit := impact(run)
 	if not hit.is_empty():
+		if m != &"gust" and m != &"firewall":
+			linger(_burst_kind(run), hit, float(run.get("last_size", 20.0)) * 1.4, colors, al, run.get("last_dir", Vector2.RIGHT))
 		burst(_burst_kind(run), hit.foot, int(hit.age), colors, float(run.get("last_size", 20.0)) * 1.5, al, &"pieces", 5)

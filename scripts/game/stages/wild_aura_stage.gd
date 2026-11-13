@@ -12,6 +12,9 @@ const BELL_H := 140.0
 const BELL_W := 120.0
 const BELL_DROP := 160.0
 const BELL_WAVES := 3
+## The bell is a see-through steel skin (alpha) so the fighter shows; the lift after the cast fades over this many ticks.
+const BELL_SKIN := 0.42
+const BELL_LIFT_TICKS := 24.0
 const WAVE_REACH := 1.5
 ## The third eye: its length (px) and height over the head; the lotus's petals and size (times the reach).
 const EYE := 46.0
@@ -149,7 +152,7 @@ func _bell(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	if not front:
 		# The bell is a body of revolution round the caster: a flared wall lit on the left, a dark mouth, a lit crown.
 		drop_shadow(feet, BELL_DROP * drop + 8.0, w * 0.9, al * 0.6)
-		solid_lathe(lip, prof, iron, 0.97 * al, Vector2.ZERO, 0.1, true, true, [2, 3])
+		solid_lathe(lip, prof, iron, BELL_SKIN * al, Vector2.ZERO, 0.1, true, true, [2, 3])
 		var top := lip - Vector2(0, h)
 		solid_loop(top - Vector2(0, 8.0 * g), 9.0 * g, 5.0 * g, 0.0, 4.0, Color(colors[1], 1.0).lerp(iron, 0.35), al)
 	else:
@@ -161,12 +164,12 @@ func _bell(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 func _bell_lift(run: Dictionary, feet: Vector2, al: float) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
-	var up := float(since_end(run)) * 3.0
+	var up := float(since_end(run)) * 5.0
 	var lip := feet - Vector2(0, up)
 	var w := BELL_W * g
 	var h := BELL_H * g
 	solid_lathe(lip, [Vector2(w * 0.5, 0.0), Vector2(w * 0.43, h * 0.12), Vector2(w * 0.36, h * 0.4), Vector2(w * 0.33, h * 0.75),
-		Vector2(w * 0.2, h * 0.94), Vector2(w * 0.1, h)], style().iron.lerp(colors[0], 0.25), 0.7 * al, Vector2.ZERO, 0.1, true, true)
+		Vector2(w * 0.2, h * 0.94), Vector2(w * 0.1, h)], style().iron.lerp(colors[0], 0.25), BELL_SKIN * al * (1.0 - clampf(float(since_end(run)) / BELL_LIFT_TICKS, 0.0, 1.0)), Vector2.ZERO, 0.1, true, true)
 
 
 # --- The eye and the lotus (Inner Awakening) ---

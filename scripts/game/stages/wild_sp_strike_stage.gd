@@ -108,7 +108,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	match mode(run):
 		&"heel":
 			var drop := HEEL_DROP * (1.0 - ease_in(w)) if s < 0 else 0.0
-			emblem(&"foot", spot - Vector2(0, BODY_HEIGHT * 0.3 + drop), SHAPE * 1.4, colors, al * (1.0 if s < 0 else life), dir)
+			emblem(&"foot", spot - Vector2(0, BODY_HEIGHT * 0.3 + drop), SHAPE * 1.0, colors, al * (1.0 if s < 0 else life), dir)
 		&"knee":
 			var from := chest(feet)
 			var k := ease_out(w) if s < 0 else 1.0
@@ -145,7 +145,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for n in 3:
 				var hgt := COLUMN_H * rise * (0.25 + 0.25 * n)
 				emblem(&"bolt", base - Vector2(0, hgt), 30.0 - 4.0 * n, colors, al * life * (1.0 - 0.2 * n), dir)
-			emblem(&"fist", base - Vector2(0, COLUMN_H * rise * 0.25 + 10.0), 26.0, colors, al * life, Vector2(0, -1))
+			emblem(&"fist", base - Vector2(0, COLUMN_H * rise * 0.25 + 10.0), 26.0, colors, al * life, dir)
+			beast_head(&"dragon", base - Vector2(side * 10.0, COLUMN_H * rise * 0.95 + 36.0), 34.0, side, 0.5 * rise,
+				Color(colors[0].lightened(0.15), al * life), colors[1], al * life, -PI * 0.35 * side)
 		&"serpent":
 			var rise2 := ease_out(w) if s < 0 else 1.0
 			var pts := PackedVector2Array()
@@ -157,7 +159,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			beast_head(&"dragon", pts[pts.size() - 1] + Vector2(0, -18.0), 28.0, side, 0.5 * rise2, Color(colors[0].lightened(0.1), al * life), colors[1], al * life, -PI * 0.5 * side)
 		&"bash":
 			var k4 := ease_out(w) if s < 0 else 1.0
-			emblem(&"shield", chest(feet).lerp(at, k4) , SHAPE * 1.5, colors, al * life, dir)
+			emblem(&"shield", chest(feet).lerp(at, k4) , SHAPE * 1.0, colors, al * life, dir)
 		&"chop":
 			for n in 2:
 				var t0 := n * 6
