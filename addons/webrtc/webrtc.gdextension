@@ -1,0 +1,20 @@
+; Godot's WebRTC add-on (github.com/godotengine/webrtc-native, 1.2.0-stable), the
+; desktop libraries only: Windows, Linux and macOS, 64-bit. It gives the desktop
+; builds `WebRTCPeerConnection` for the direct links of a party
+; (docs/design/online.md, "Direct links"); the web build has WebRTC built in and
+; the server needs none, so their export presets leave this folder out.
+; The release libraries serve the editor and debug runs too (half the size).
+
+[configuration]
+
+entry_symbol = "webrtc_extension_init"
+compatibility_minimum = 4.3
+
+[libraries]
+
+linux.debug.x86_64 = "lib/libwebrtc_native.linux.template_release.x86_64.so"
+linux.release.x86_64 = "lib/libwebrtc_native.linux.template_release.x86_64.so"
+macos.debug = "lib/libwebrtc_native.macos.template_release.universal.framework"
+macos.release = "lib/libwebrtc_native.macos.template_release.universal.framework"
+windows.debug.x86_64 = "lib/libwebrtc_native.windows.template_release.x86_64.dll"
+windows.release.x86_64 = "lib/libwebrtc_native.windows.template_release.x86_64.dll"

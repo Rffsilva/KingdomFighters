@@ -16,6 +16,8 @@ var _failures: Array[String] = []
 
 
 func _initialize() -> void:
+	# A dead server is reported at once here (the game waits for a hosted server that is starting).
+	AccountClient.wake_msec = 0
 	_run.call_deferred()
 
 
@@ -122,6 +124,43 @@ func _run() -> void:
 	got.load(ProgressSync.tutorial_path)
 	var names: Array = got.get_value("tutorial", "completed", [])
 	_check(names.has("move") and names.has("combo") and KingdomTour.read_done().has(&"armory"), "and knows the lessons and the tour stop: %s" % [names])
+	# A solo run in progress is kept on the account too (RunSync).
+	DungeonSave.path_override = "user://t_sync_dungeon_run.dat"
+	SurvivorSave.path_override = "user://t_sync_survivor_run.dat"
+	_clean_file(DungeonSave.path_override)
+	_clean_file(SurvivorSave.path_override)
+	DungeonSave.store("RUN-A")
+	_check(await _until(func(): return _ask({"op": "run_get", "token": ann.token}).get("runs", {}).get("dungeon", "") == "RUN-A"), "a run in progress is sent")
+	# The run ends on this device (won, left, or the character fell): the account forgets it at once.
+	DungeonSave.clear()
+	_check(await _until(func(): return _ask({"op": "run_get", "token": ann.token}).get("runs", {}).get("dungeon", "x") == ""), "a run that ended is taken off the account")
+	# Another device left a run: a device that has none of its own takes it.
+	sync.end()
+	_clean("user://vault_%d" % id)
+	_check(_ask({"op": "run_put", "token": ann.token, "kind": "survivor", "text": "RUN-B"}).ok, "(another device saves a Survivors run)")
+	sync.begin(url, ann.token, id)
+	_check(await _until(func(): return FileAccess.file_exists(SurvivorSave.file_path())), "a device with no run of its own gets the account's")
+	_check(FileAccess.get_file_as_string(SurvivorSave.file_path()) == "RUN-B", "as it was saved")
+	# It ends here: gone from the account, and a later look at the server does not bring it back.
+	SurvivorSave.clear()
+	_check(await _until(func(): return _ask({"op": "run_get", "token": ann.token}).get("runs", {}).get("survivor", "x") == ""), "a run ended here is gone from the account")
+	sync._runs._since_poll = RunSync.POLL_SECONDS
+	for k in 40:
+		await process_frame
+	_check(not FileAccess.file_exists(SurvivorSave.file_path()), "and is never brought back")
+	# A run this device plays on wins over the account's older copy.
+	sync.end()
+	_clean("user://vault_%d" % id)
+	DungeonSave.store("RUN-MINE")
+	_check(_ask({"op": "run_put", "token": ann.token, "kind": "dungeon", "text": "RUN-OLD"}).ok, "(the account holds an older run)")
+	sync.begin(url, ann.token, id)
+	_check(await _until(func(): return _ask({"op": "run_get", "token": ann.token}).get("runs", {}).get("dungeon", "") == "RUN-MINE"), "the device's own run replaces the account's")
+	_check(FileAccess.get_file_as_string(DungeonSave.file_path()) == "RUN-MINE", "and stays on the device")
+	DungeonSave.clear()
+	await _until(func(): return _ask({"op": "run_get", "token": ann.token}).get("runs", {}).get("dungeon", "x") == "")
+	DungeonSave.path_override = ""
+	SurvivorSave.path_override = ""
+
 	# A hostile value is cleaned on the way in.
 	var held_now := _ask({"op": "vault_get", "token": ann.token})
 	var dirty := _ask({"op": "vault_put", "token": ann.token, "rev": held_now.rev, "roster": held_now.roster,

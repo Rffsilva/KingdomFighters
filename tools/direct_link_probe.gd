@@ -17,6 +17,7 @@ var _done := false
 
 
 func _ready() -> void:
+	WebRtcPeerLink.allow_headless = true
 	if not WebRtcPeerLink.supported():
 		_finish("not supported in this build (no WebRTC)")
 		return
