@@ -12,6 +12,8 @@ const PLATES := 6
 const PLATE_H := 26.0
 const ARCS := 3
 const EMBLEM := 56.0
+const SHELL_RX := 52.0
+const SHELL_H := 120.0
 
 
 func after_ticks() -> int:
@@ -27,7 +29,9 @@ func _fade(run: Dictionary, al: float) -> float:
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var fade := _fade(run, al)
 	var colors: Array = run.colors
-	solid_ring(feet, RING * sp_size(run) * 1.3, 3.5, colors[0], 0.8 * fade)
+	wash(feet, RING * sp_size(run) * 1.5, Color(colors[0], 0.45 * fade))
+	solid_ring(feet, RING * sp_size(run) * 1.3, 7.0, colors[0], 0.95 * fade)
+	solid_ring(feet, RING * sp_size(run) * 0.9, 4.0, colors[1], 0.9 * fade)
 	if run.v == &"skin":
 		_plates(run, feet, fade, false)
 
@@ -38,6 +42,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 	var top := feet - Vector2(0, 92)
 	var st := style()
 	var s := EMBLEM * sp_size(run) * 1.3
+	solid_shell(feet - Vector2(0, SHELL_H * 0.5), SHELL_RX, SHELL_H * 0.6, colors[0], 0.35 * fade)
 	match run.v:
 		&"crowd":
 			bar(top + Vector2(0, 8), top + Vector2(0, -34), 6.0, st.wood_light, fade)

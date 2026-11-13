@@ -12,10 +12,10 @@ extends "res://scripts/game/stages/might_parts.gd"
 
 const LOOK := &"might_sp_charge"
 const AFTER_TICKS := 40
-const FURROW := 11.0
+const FURROW := 22.0
 const LEAD := 80.0
 const LEAD_LIFT := 84.0
-const EMBLEM := 62.0
+const EMBLEM := 90.0
 const CHEVRONS := 3
 const CHEVRON_GAP := 14.0
 const STONES := 3
@@ -72,7 +72,8 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 	var c := feet + dir * LEAD - Vector2(0, LEAD_LIFT)
 	var colors: Array = run.colors
 	var st := style()
-	drop_shadow(feet + dir * LEAD, LEAD_LIFT, 26.0, al)
+	drop_shadow(feet + dir * LEAD, LEAD_LIFT, 44.0, al)
+	speed_lines(c, dir, 5, 60.0, 34.0, al, colors, int(run.seed) + 1)
 	speed_lines(c, dir, 3, 30.0, 26.0, al, colors, int(run.seed))
 	match run.v:
 		&"wedge", &"shoulder":
@@ -80,8 +81,8 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				var p := c - dir * k * CHEVRON_GAP
 				var o := dir.orthogonal() * s * 0.4
 				var tip := p + dir * s * 0.2
-				solid_blade(p - dir * s * 0.2 + o, tip, 9.0, colors[0], al)
-				solid_blade(p - dir * s * 0.2 - o, tip, 9.0, colors[0], al)
+				solid_blade(p - dir * s * 0.2 + o, tip, 16.0, lit_tone(colors[0]), al)
+				solid_blade(p - dir * s * 0.2 - o, tip, 16.0, lit_tone(colors[0]), al)
 			if run.v == &"shoulder" and int(run.hit_tick) >= 0:
 				floor_arc(to_screen(run.hit_pos), 30.0 + 40.0 * burst_u(run), 0.0, TAU, Color(colors[1], al * burst_fade(run)), 4.0)
 		&"rocks":
@@ -126,6 +127,11 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 			chain_line(c - dir * 6.0, ball, 3, colors, al, 8.0)
 			drop_shadow(feet + dir * LEAD + (ball - c), LEAD_LIFT, 18.0, al)
 			spiked_ball(ball, s * 0.2, 6, st.stone_light.lerp(colors[0], 0.25), al)
+
+
+func draw_floor(run: Dictionary, al: float) -> void:
+	if int(run.hit_tick) >= 0:
+		sp_impact(to_screen(run.hit_pos), sp_radius(run, 0.7), burst_u(run), burst_fade(run) * al, run.colors)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:

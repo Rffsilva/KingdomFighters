@@ -34,18 +34,35 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		drop_shadow(Vector2(sh.pos), LIFT, 34.0 * sp_size(run), al)
 
 
+## Above the caster's head, where a thrown thing is hoisted.
+const HOIST := 120.0
+func feet_lift(run: Dictionary) -> Vector2:
+	return to_screen(run.pos) - Vector2(0, HOIST)
+
+
 func draw_air(run: Dictionary, al: float) -> void:
 	var colors: Array = run.colors
 	var sh := shot(run)
 	if not sh.seen:
+		# The wind-up: the thing hoisted over the caster's head, growing until it is thrown.
+		if act_age(run) < SP_LIFE and run.v in [&"boulder", &"toss", &"fling", &"hatchet"]:
+			var up := feet_lift(run)
+			var r0: float = float(STONE.get(run.v, 16.0)) * sp_size(run) * 1.2 * (0.5 + 0.5 * startup_share(run))
+			if run.v == &"hatchet":
+				axe(up, Vector2(0.2, -1.0), r0 * 1.1, colors, al, 0.0)
+			else:
+				rock(up, r0, int(run.seed), al, colors[0])
 		return
 	var p: Vector2 = sh.pos
 	if not sh.alive:
-		dust(p, 40.0, clampf(float(tick() - int(run.shot_end if run.has("shot_end") else tick())) / 16.0, 0.0, 1.0), al, int(run.seed), 4)
+		var ut := clampf(float(tick() - int(run.shot_end if run.has("shot_end") else tick())) / 16.0, 0.0, 1.0)
+		dust(p, 70.0, ut, al, int(run.seed), 6)
+		sp_impact(p, sp_radius(run, 0.6), ut, al * (1.0 - ut), colors)
 		return
 	var c := p - Vector2(0, LIFT)
 	var back: Vector2 = (Vector2(sh.from) - p).normalized() if Vector2(sh.from).distance_to(p) > 2.0 else -ahead(run)
 	var spin := float(sh.age) * SPIN_SPEED
+	band_line(Vector2(sh.from) - Vector2(0, LIFT), c, Color(lit_tone(colors[1]), 0.55 * al), 14.0 * sp_size(run) * 0.5, 0.0, 0.0)
 	match run.v:
 		&"boulder", &"toss", &"fling":
 			var r: float = float(STONE[run.v]) * sp_size(run) * 1.2

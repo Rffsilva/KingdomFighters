@@ -14,6 +14,7 @@ const SWORDS := 2
 const SWORD_LIFT := 26.0
 const SWORD_LEN := 1.0
 const SWORD_W := 26.0
+const TITAN_AXE := 80.0
 const SWORD_SPIN := 0.42
 ## The sand spiral behind the titan: arcs laid along the path and their size.
 const SAND_ARCS := 7
@@ -26,16 +27,16 @@ const SAND_DEPTH := 3.0
 const QUAKE_TICKS := 18
 const QUAKE_SLABS := 10
 ## The tornado: rings, its height, the bottom and top radius (share of the reach), blade ticks per ring.
-const RINGS := 5
+const RINGS := 3
 const CONE_H := 170.0
 const CONE_BOTTOM := 0.45
 const CONE_TOP := 1.05
-const RING_BLADES := 4
+const RING_BLADES := 2
 const CONE_SPIN := 0.35
 ## The whirlwind: wind curls, axes and their size, radius (px; it has no area).
 const CURLS := 3
 const AXES := 3
-const AXE := 34.0
+const AXE := 60.0
 const WHIRL_R := 70.0
 const WHIRL_H := 90.0
 
@@ -71,12 +72,12 @@ func draw_after_floor(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.pos)
 	var span := feet - origin
 	var sand := style().grace_pale.lerp(run.colors[0], 0.4)
-	var n := SAND_ARCS if run.v != &"whirlwind" else 3
+	if run.v != &"tornado":
+		return
+	var n := SAND_ARCS
 	for k in n:
 		var c := origin + span * (k + 0.5) / n
 		_sand_arc(c, k * 1.3, sand, al * 0.7)
-	if run.v == &"titan":
-		ring(feet, maxf(float(run.reach), 100.0) * 0.9, [style().ink, sand], al * 0.6, 6.0)
 
 
 ## One arc of the sand spiral, turned `rot`, scored into the floor (a crack with a lit lip).
@@ -84,7 +85,7 @@ func _sand_arc(c: Vector2, rot: float, sand: Color, al: float) -> void:
 	var pts := PackedVector2Array()
 	for n in 11:
 		pts.append(ground(c, Vector2.from_angle(rot + SAND_SWEEP * n / 10.0) * SAND_R))
-	floor_crack(pts, SAND_W, SAND_DEPTH, sand, al, 0.0)
+	band_polyline(pts, Color(lit_tone(sand), 0.5 * al), SAND_W, 0.0, 0.0)
 
 
 # --- Titan of the Arena ---
@@ -146,8 +147,9 @@ func _swords(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var sweep := PackedVector2Array()
 		for n in 6:
 			sweep.append(ground(feet, Vector2.from_angle(ang - 0.15 * n) * reach * 0.85 * grow) - Vector2(0, SWORD_LIFT))
-		v.draw_polyline(sweep, Color(run.colors[1], 0.6 * al * out), 6.0)
+		band_polyline(sweep, Color(run.colors[1], 0.7 * al * out), 12.0, 3.0, 0.6)
 		blade(base, tip - base, (tip - base).length(), SWORD_W * sz, run.colors, al * out)
+		axe(tip, Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE), TITAN_AXE * sz, run.colors, al * out, float(at) * 0.3)
 
 
 # --- Spinning Titan ---
@@ -168,7 +170,7 @@ func _cone(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var r := reach * lerpf(CONE_BOTTOM, CONE_TOP, u) * (0.4 + 0.6 * grow)
 		var c := feet - Vector2(0, CONE_H * u * grow)
 		var turn := float(at) * CONE_SPIN * (1.0 + 0.3 * k)
-		var w := 7.0 - 3.0 * u
+		var w := 13.0 - 5.0 * u
 		solid_loop(c, r, r * ArenaView.Y_SCALE, 0.0, w, colors[0], al * out, RING_PART_FAR if back else RING_PART_NEAR)
 		# Blade ticks riding the ring.
 		for b in RING_BLADES:
@@ -177,7 +179,8 @@ func _cone(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 				continue
 			var p := c + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE) * r
 			var tang := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
-			thick(lune(p, 16.0 - 5.0 * u, tang, 0.35), side_vec(4.0), style().bone.lerp(colors[0], 0.3), al * out, INK_FINE)
+			thick(lune(p, 34.0 - 8.0 * u, tang, 0.4), side_vec(8.0), style().bone.lerp(colors[0], 0.3), al * out, INK)
+			drop_shadow(feet + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE) * r, CONE_H * u * grow, 26.0, al * out * 0.6)
 
 
 # --- Whirlwind ---
@@ -203,12 +206,12 @@ func _whirl(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 			if (sin(ang) >= 0.0) != back:
 				pts_b.append(p)
 			elif pts_b.size() > 1:
-				band_polyline(pts_b, Color(colors[1], 0.85 * al * out), 4.0, 3.0, 0.6)
+				band_polyline(pts_b, Color(colors[1], 0.9 * al * out), 10.0, 3.0, 0.6)
 				pts_b = PackedVector2Array()
 			else:
 				pts_b = PackedVector2Array()
 		if pts_b.size() > 1:
-			band_polyline(pts_b, Color(colors[1], 0.85 * al * out), 4.0, 3.0, 0.6)
+			band_polyline(pts_b, Color(colors[1], 0.9 * al * out), 10.0, 3.0, 0.6)
 	# Axe heads circling at waist height.
 	for k in AXES:
 		var ang := turn * 1.3 + TAU * k / AXES
