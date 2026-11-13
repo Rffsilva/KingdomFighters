@@ -12,8 +12,8 @@ from mesh import Mesh, box, loft
 
 CLOTH = "#e6e6e6"      # light grey; the game multiplies it by the family color
 CLOTH_DARK = "#c4c4c4"
-PAD = 3.4              # how far outside the bare torso the band lies (past plate and robes)
-WIDTH = 6.4            # the band's height on the torso
+PAD = 4.2              # how far outside the bare torso the band lies (past plate and robes)
+WIDTH = 9.0            # the band's height on the torso
 Z_MID = 40.0           # the band's height at the chest's side
 SWING = 6.5            # how far it rises to the shoulder and falls to the hip
 N = 16
