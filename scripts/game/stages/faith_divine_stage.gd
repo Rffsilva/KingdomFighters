@@ -163,7 +163,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var sky := c - Vector2(0, SKY_HEIGHT)
 	match _form(run):
 		&"hand":
-			cloud_ring(sky - Vector2(0, 20), CLOUD_RING, up, colors, al * up)
+			cloud_bank(sky - Vector2(0, 10), CLOUD_RING * 1.8, up, Color(0.78, 0.76, 0.8), colors, al * up, 9, 0.16)
 			var reach := ease_out(gather(run))
 			if age >= 0:
 				reach = 1.0 - 0.6 * clampf(float(age - BURST_TICKS) / 30.0, 0.0, 1.0)

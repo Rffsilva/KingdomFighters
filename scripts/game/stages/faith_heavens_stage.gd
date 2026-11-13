@@ -14,8 +14,8 @@ const LOOK := &"faith_heavens"
 const AFTER_TICKS := 300
 const FADE_TICKS := 30
 ## Gate: door height and width (share of the zone's radius), ticks to open, spiral arms.
-const DOOR_HEIGHT := 150.0
-const DOOR_WIDTH := 0.9
+const DOOR_HEIGHT := 230.0
+const DOOR_WIDTH := 1.25
 const OPEN_TICKS := 16
 const SPIRAL_ARMS := 4
 ## Thunder: the cloud ring's height and size (share of radius), a bolt's life, scorches kept.
@@ -249,25 +249,6 @@ func _zap(a: Vector2, b: Vector2, seed: int, colors: Array, al: float) -> void:
 	bolt_strip(fork, ZAP_WIDTH * 0.45, Color(colors[0], 1.0), al, true)
 
 
-## A cloud of storm: a flat dark belly, two banks of big overlapping shaded puffs above it (the lit top lighter),
-## and a glow in the belly while it opens.
+## A cloud of storm (see `cloud_bank`).
 func _storm(c: Vector2, w: float, open: float, colors: Array, al: float) -> void:
-	if al <= 0.01 or open <= 0.01:
-		return
-	var dark := STORM.lerp(Color(colors[0]), CLOUD_TINT)
-	var half := w * 0.5 * (0.6 + 0.4 * open)
-	var pr := w * STORM_PUFF
-	for row in 2:
-		var n := STORM_PUFFS - row * 3
-		for k in n:
-			var t := (float(k) + 0.5) / n
-			var hump := 1.0 - pow(absf(t - 0.5) * 2.0, 2.0)
-			var x := lerpf(-half, half, t) * (1.0 - 0.2 * row)
-			var size := pr * (0.7 + 0.5 * hump) * (0.9 + 0.2 * noise(k + row * 9, 61))
-			var y := -row * pr * 0.8 - size * 0.4
-			var tone := dark.lerp(Color(colors[1]), 0.05 + 0.25 * row)
-			solid_ball(c + Vector2(x, y), size, Color(tone, 1.0), al)
-	var belly := PackedVector2Array([c + Vector2(-half * 1.05, -pr * 0.55), c + Vector2(half * 1.05, -pr * 0.55),
-		c + Vector2(half * 0.95, pr * 0.05), c + Vector2(-half * 0.95, pr * 0.05)])
-	inked(belly, Color(dark.darkened(0.35), al), 2.5)
-	v._facet(c + Vector2(0, -pr * 0.25), half * 0.55, Color(colors[1], 0.4 * al * open))
+	cloud_bank(c, w, open, STORM, colors, al, STORM_PUFFS, STORM_PUFF)

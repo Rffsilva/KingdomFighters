@@ -886,3 +886,27 @@ func bolt_strip(pts: Array, width: float, col: Color, al: float, ink := true) ->
 		inked(left, Color(col, al), 2.5)
 	else:
 		v.draw_colored_polygon(left, Color(col, al))
+
+
+## A bank of cloud: a flat dark belly, two rows of big overlapping shaded puffs above it (the upper row lighter),
+## `w` wide at `c` (the belly's middle), `base` the cloud's tone, a glow in the belly (the run's core colour).
+func cloud_bank(c: Vector2, w: float, open: float, base: Color, colors: Array, al: float, puffs := 9, puff := 0.15) -> void:
+	if al <= 0.01 or open <= 0.01:
+		return
+	var dark := base.lerp(Color(colors[0]), CLOUD_TINT)
+	var half := w * 0.5 * (0.6 + 0.4 * open)
+	var pr := w * puff
+	for row in 2:
+		var n := puffs - row * 3
+		for k in n:
+			var t := (float(k) + 0.5) / n
+			var hump := 1.0 - pow(absf(t - 0.5) * 2.0, 2.0)
+			var x := lerpf(-half, half, t) * (1.0 - 0.2 * row)
+			var size := pr * (0.7 + 0.5 * hump) * (0.9 + 0.2 * noise(k + row * 9, 61))
+			var y := -row * pr * 0.8 - size * 0.4
+			var tone := dark.lerp(Color(colors[1]), 0.05 + 0.25 * row)
+			solid_ball(c + Vector2(x, y), size, Color(tone, 1.0), al)
+	var belly := PackedVector2Array([c + Vector2(-half * 1.05, -pr * 0.55), c + Vector2(half * 1.05, -pr * 0.55),
+		c + Vector2(half * 0.95, pr * 0.05), c + Vector2(-half * 0.95, pr * 0.05)])
+	v.draw_colored_polygon(belly, Color(dark.darkened(0.12), al))
+	v._facet(c + Vector2(0, -pr * 0.25), half * 0.55, Color(colors[1], 0.4 * al * open))
