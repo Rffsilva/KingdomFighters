@@ -101,11 +101,34 @@ func _run() -> void:
 	sync.begin(url, ann.token, id)
 	_check(await _until(func(): return FileAccess.file_exists(SavePaths.characters())), "a new device pulls again")
 	_check(AutoSettings.flags() == AutoFlags.SURVIVOR, "and takes the account's Combat options")
+	# What the player was taught (lessons, tour, tips) travels the same way.
+	for f in ["user://t_sync_tutorial.cfg", "user://t_sync_tips.cfg"]:
+		_clean_file(f)
+	ProgressSync.tutorial_path = "user://t_sync_tutorial.cfg"
+	KingdomTour.save_path = "user://t_sync_tutorial.cfg"
+	Tips.save_path = "user://t_sync_tips.cfg"
+	Tips.load_again()
+	var lessons := ConfigFile.new()
+	lessons.set_value("tutorial", "completed", ["move", "03_combo"])
+	lessons.save(ProgressSync.tutorial_path)
+	KingdomTour.mark_done(&"armory")
+	_check(await _until(func(): return _ask({"op": "vault_get", "token": ann.token}).get("settings", {}).get("progress", {}).get("tour_done", []) == ["armory"]), "the lessons and the tour are sent")
+	sync.end()
+	_clean("user://vault_%d" % id)
+	_clean_file("user://t_sync_tutorial.cfg")
+	sync.begin(url, ann.token, id)
+	_check(await _until(func(): return FileAccess.file_exists(SavePaths.characters())), "a new device pulls once more")
+	var got := ConfigFile.new()
+	got.load(ProgressSync.tutorial_path)
+	var names: Array = got.get_value("tutorial", "completed", [])
+	_check(names.has("move") and names.has("combo") and KingdomTour.read_done().has(&"armory"), "and knows the lessons and the tour stop: %s" % [names])
 	# A hostile value is cleaned on the way in.
 	var held_now := _ask({"op": "vault_get", "token": ann.token})
 	var dirty := _ask({"op": "vault_put", "token": ann.token, "rev": held_now.rev, "roster": held_now.roster,
 			"chest": held_now.chest, "settings": {"auto_flags": 9999, "evil": "x", "asked": 5}})
-	_check(dirty.ok and _ask({"op": "vault_get", "token": ann.token}).settings == {"auto_flags": AutoFlags.ALL}, "settings are cleaned on the server")
+	var cleaned: Dictionary = _ask({"op": "vault_get", "token": ann.token}).settings
+	_check(dirty.ok and cleaned.auto_flags == AutoFlags.ALL and not cleaned.has("evil") and not cleaned.has("asked")
+			and cleaned.get("progress", {}).get("tour_done", []) == ["armory"], "settings are cleaned on the server, the progress it holds stays: %s" % cleaned)
 
 	# Behind: another device saved first.
 	var rev_now := int(_ask({"op": "vault_get", "token": ann.token}).rev)
@@ -221,3 +244,8 @@ func _until(cond: Callable) -> bool:
 			return true
 		await process_frame
 	return cond.call()
+
+
+func _clean_file(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
