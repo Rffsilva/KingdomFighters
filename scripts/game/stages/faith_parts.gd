@@ -768,13 +768,16 @@ func palm(c: Vector2, s: float, ang: float, colors: Array, al: float, ground_at 
 	var rise := s * 0.1
 	solid_box(c + Vector2(0, rise), s * 0.4, s * 0.56, rise, col, al, fd.angle())
 	var lift := Vector2(0, -rise)
-	for k in 4:
+	var order := [0, 3, 1, 2]
+	for k in order:
 		var side := (float(k) - 1.5) * s * 0.17
 		var len := s * (0.58 if k == 1 or k == 2 else 0.46)
 		var f0 := c + lift + _flat(fd * s * 0.18 + across * side)
-		solid_blade(f0, c + lift + _flat(fd * (s * 0.18 + len) + across * side), s * 0.12, col, al)
+		var mid := f0 + _flat(fd * len * 0.5)
+		solid_box(mid + Vector2(0, rise * 0.7), len, s * 0.15, rise * 0.8, col, al, fd.angle())
+		solid_ball(f0 + _flat(fd * len) + Vector2(0, rise * 0.1), s * 0.075, col, al, false)
 	var thumb := c + lift + _flat(fd * -s * 0.02 + across * s * 0.3)
-	solid_blade(thumb, thumb + _flat(fd * s * 0.22 + across * s * 0.18), s * 0.12, col, al)
+	solid_box(thumb + _flat(fd * s * 0.1 + across * s * 0.09) + Vector2(0, rise * 0.7), s * 0.3, s * 0.15, rise * 0.8, col, al, (fd + across * 0.6).angle())
 
 
 ## A lotus of `r` radius opened `open` 0..1 standing on `c`: petals as blades round a floor ellipse leaning out and
