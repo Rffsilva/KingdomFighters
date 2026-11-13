@@ -109,6 +109,12 @@ const STAR_RAY := 1.6
 const STAR_RAY_W := 0.5
 const STAR_BALL := 0.7
 const STAR_PALE := 0.35
+## A flame: the tallest, its height factor, sway (share of size), width (share), alpha.
+const FLAME_TALL := 60.0
+const FLAME_BASE_H := 1.15
+const FLAME_SWAY := 0.22
+const FLAME_WIDTH := 0.9
+const FLAME_ALPHA := 0.92
 
 static var _variants := {}
 static var _variants_read := false
@@ -617,3 +623,19 @@ func page_leaf(c: Vector2, size: float, spin: float, colors: Array, al: float) -
 		pts.append(c + Vector2(p.x, p.y * tip))
 	thick(pts, Vector2(0, PAGE_EDGE), Color(colors[0], 1.0), al, 2.0)
 	v.draw_line(pts[0], pts[2], Color(colors[1], al), 1.5)
+
+
+## A tongue of fire standing at `base` as a volume: three solid spikes, the dark outer flame, a mid one and a pale core,
+## swaying with the tick, a glow round its foot and a shadow along the light. Never taller than FLAME_TALL.
+func flame(base: Vector2, size: float, colors: Array, al: float, seed: int) -> void:
+	size = minf(size, FLAME_TALL)
+	if size < 1.0 or al <= 0.01:
+		return
+	var tt := tick() + seed * 7
+	var height := size * (FLAME_BASE_H + 0.2 * sin(tt * 0.45 + seed * 1.7))
+	var sway := sin(tt * 0.3 + seed) * size * FLAME_SWAY
+	cast(base, size * 0.3, height * 0.8, al * 0.6)
+	var layers := [[1.0, Color(colors[0], 1.0)], [0.68, Color(colors[0], 1.0).lerp(colors[1], 0.55)], [0.38, Color(colors[1], 1.0).lightened(0.35)]]
+	for layer in layers:
+		var k: float = layer[0]
+		solid_spike(base, height * (0.55 + 0.45 * k), size * FLAME_WIDTH * k, layer[1], al * FLAME_ALPHA, sway * k)
