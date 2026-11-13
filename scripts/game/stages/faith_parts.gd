@@ -447,18 +447,24 @@ func bell(c: Vector2, h: float, colors: Array, al: float, swing := 0.0) -> void:
 	var pts := PackedVector2Array()
 	for k in 11:
 		var u := float(k) / 10.0
-		var half := w * (0.28 + 0.45 * sin(clampf(u * 1.6, 0.0, 1.0) * PI * 0.5) + 0.27 * pow(u, 4.0))
+		var half := w * (0.12 + 0.62 * sin(clampf(u * 2.5, 0.0, 1.0) * PI * 0.5) + 0.26 * pow(u, 3.0))
 		pts.append(Vector2(-half, h * u))
 	for k in range(10, -1, -1):
 		var u := float(k) / 10.0
-		var half := w * (0.28 + 0.45 * sin(clampf(u * 1.6, 0.0, 1.0) * PI * 0.5) + 0.27 * pow(u, 4.0))
+		var half := w * (0.12 + 0.62 * sin(clampf(u * 2.5, 0.0, 1.0) * PI * 0.5) + 0.26 * pow(u, 3.0))
 		pts.append(Vector2(half, h * u))
 	var out := PackedVector2Array()
 	for p in pts:
 		out.append(c + Vector2(p.x * cos_s - p.y * s * 0.6, p.y * cos_s + p.x * s * 0.2))
-	inked(out, Color(colors[0], al), 3.0)
+	inked(out, Color(colors[0], al), 4.0)
 	var lip := c + Vector2(-s * h * 0.6, h * cos_s)
-	v.draw_line(lip + Vector2(-w, 0), lip + Vector2(w, 0), Color(colors[1], al), 4.0)
+	# A crown loop on top, a bold flared lip band and a hanging clapper so it reads as a bell, not a cone.
+	v.draw_arc(c + Vector2(0, -h * 0.05), h * 0.1, PI, TAU, 10, Color(style().ink, al), 6.0)
+	v.draw_arc(c + Vector2(0, -h * 0.05), h * 0.1, PI, TAU, 10, Color(colors[1], al), 3.0)
+	v.draw_line(lip + Vector2(-w, 0), lip + Vector2(w, 0), Color(style().ink, al), 9.0)
+	v.draw_line(lip + Vector2(-w, 0), lip + Vector2(w, 0), Color(colors[1], al), 5.0)
+	v.draw_circle(lip + Vector2(0, h * 0.1), h * 0.09, Color(style().ink, al))
+	v.draw_circle(lip + Vector2(0, h * 0.1), h * 0.06, Color(colors[1], al))
 	v.draw_line(c + Vector2(-w * 0.35, h * 0.2), c + Vector2(-w * 0.45, h * 0.8), Color(colors[1], 0.7 * al), 3.0)
 	v._facet(lip + Vector2(0, h * 0.12), h * 0.1, Color(colors[1], al))
 
@@ -468,10 +474,10 @@ func feather(c: Vector2, length: float, ang: float, colors: Array, al: float) ->
 	if al <= 0.01 or length <= 1.0:
 		return
 	var d := Vector2.from_angle(ang)
-	var o := d.orthogonal() * length * 0.16
+	var o := d.orthogonal() * length * 0.26
 	var tip := c + d * length
-	inked(PackedVector2Array([c, c + d * length * 0.45 + o, tip, c + d * length * 0.45 - o]), Color(colors[0], 0.95 * al), 2.0)
-	v.draw_line(c, tip, Color(colors[1], al), 1.5)
+	inked(PackedVector2Array([c, c + d * length * 0.45 + o, tip, c + d * length * 0.45 - o]), Color(colors[0], 0.95 * al), 3.0)
+	v.draw_line(c, tip, Color(colors[1], al), 2.5)
 
 
 ## A music note `s` tall (a head, a stem, a flag).

@@ -15,10 +15,12 @@ const MOTES := 8
 const MOTE_RISE := 60.0
 const CANDLES := 4
 const FLAME_RING := 10
-const FLAME_HEIGHT := 40.0
+const FLAME_HEIGHT := 60.0
 const EMBERS := 9
-const CROSS_HEIGHT := 78.0
-const LOGS := 3
+const CROSS_HEIGHT := 117.0
+const LOGS := 4
+## A pyre log's thickness in px: pale wood with an ink rim so it reads against the stone.
+const LOG_WIDTH := 15.0
 const LOG_LENGTH := 0.8
 const PYRE_FLAMES := 5
 const SEAL_POINTS := 6
@@ -149,10 +151,10 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 					for n in LOGS:
 						var ang := PI * n / LOGS + 0.4
 						var d := Vector2(cos(ang), sin(ang) * 0.5) * r * LOG_LENGTH * 0.5
-						band_line(foot - d - Vector2(0, 6), foot + d - Vector2(0, 6), Color(ArenaView.STYLE.ink.lerp(colors[0], 0.5), a), 9.0, 3.0)
+						band_line(foot - d - Vector2(0, 6), foot + d - Vector2(0, 6), Color(ArenaView.STYLE.wood_light.lerp(colors[0], 0.2), a), LOG_WIDTH, 4.0)
 					for n in PYRE_FLAMES:
 						var d := (float(n) / (PYRE_FLAMES - 1) - 0.5) * r * 0.7
-						tongue(foot + Vector2(d, -4 - 6 * absf(d) / r), (FLAME_HEIGHT + 16.0 * (1.0 - absf(d) / r * 2.0)) * rise, 22.0, colors, a, n))
+						tongue(foot + Vector2(d, -4 - 6 * absf(d) / r), (FLAME_HEIGHT + 16.0 * (1.0 - absf(d) / r * 2.0)) * rise, 30.0, colors, a, n))
 			&"flames":
 				for n in count(FLAME_RING):
 					var ang := TAU * n / count(FLAME_RING) + 0.2

@@ -8,7 +8,7 @@ extends "res://scripts/game/stages/faith_parts.gd"
 const LOOK := &"faith_sp_strike"
 const AFTER_TICKS := 24
 const FADE_TICKS := 14
-const PALM_SIZE := 52.0
+const PALM_SIZE := 78.0
 const PALM_AHEAD := 36.0
 const PALM_HEIGHT := 44.0
 const SHOCK_ARCS := 2
@@ -16,7 +16,7 @@ const SWING_SPEED := 0.45
 const SWING_HEIGHT := 34.0
 const FALLBACK_R := 60.0
 const CHAIN_LINKS := 5
-const HEAD := 13.0
+const HEAD := 19.5
 const SPIKES := 8
 const WISPS := 3
 const FIRE_RING := 8

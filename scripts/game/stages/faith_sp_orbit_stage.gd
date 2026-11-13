@@ -11,15 +11,15 @@ const LOOK := &"faith_sp_orbit"
 const AFTER_TICKS := 10
 const FLY_HEIGHT := 30.0
 const FADE_TICKS := 20
-const TRACK_ALPHA := 0.6
-const FLAME_HEIGHT := 30.0
-const HALO_SIZE := 14.0
-const LANTERN := 16.0
+const TRACK_ALPHA := 0.85
+const FLAME_HEIGHT := 45.0
+const HALO_SIZE := 21.0
+const LANTERN := 24.0
 const LANTERN_HANG := 20.0
-const FEATHER := 54.0
+const FEATHER := 81.0
 const BACK_DIM := 0.65
 const VERSE_TICKS := 0.012
-const SPOKES_ALPHA := 0.7
+const SPOKES_ALPHA := 0.9
 
 ## Per Special: form.
 const VARIANTS := {

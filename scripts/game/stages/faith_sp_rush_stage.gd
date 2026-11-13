@@ -11,14 +11,14 @@ const AFTER_TICKS := 50
 const FADE_TICKS := 36
 const MARKS := 6
 const WISP_HEIGHT := 44.0
-const CENSER := 12.0
+const CENSER := 18.0
 const FEATHERS := 7
-const FEATHER_LENGTH := 26.0
-const WING_SPAN := 52.0
+const FEATHER_LENGTH := 39.0
+const WING_SPAN := 78.0
 const TRAIL_FLAMES := 7
-const FLAME_HEIGHT := 36.0
+const FLAME_HEIGHT := 54.0
 const WREATH := 5
-const PATH_WIDTH := 10.0
+const PATH_WIDTH := 15.0
 
 ## Per Special: form.
 const VARIANTS := {

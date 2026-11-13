@@ -15,20 +15,20 @@ const FADE_TICKS := 26
 const GATHER_RING := 0.4
 const FALLBACK_REACH := 60.0
 ## Emblems: size, height over the feet.
-const EMBLEM := 44.0
-const HANG := 96.0
+const EMBLEM := 66.0
+const HANG := 112.0
 ## Glyph pieces: rays, arrows, runes, chains.
 const RAYS := 8
 const ARROWS := 8
 const RUNES := 6
 const CHAINS := 8
-const WING_SPAN := 64.0
+const WING_SPAN := 96.0
 const FLAMES := 8
 ## Falling star: the height it falls from and its size.
 const STAR_HEIGHT := 190.0
-const STAR_SIZE := 34.0
+const STAR_SIZE := 51.0
 ## Planted sword.
-const SWORD_LENGTH := 70.0
+const SWORD_LENGTH := 105.0
 const SWORD_AHEAD := 26.0
 
 ## Per Special: form, and how big its emblem is next to the usual.

@@ -9,21 +9,21 @@ extends "res://scripts/game/stages/faith_parts.gd"
 const LOOK := &"faith_sp_emblem"
 const AFTER_TICKS := 46
 ## The emblem: its size, how high over the feet it hangs, how far it rises while it fades, the fade.
-const SIZE := 40.0
+const SIZE := 60.0
 const HANG := 100.0
 const RISE := 26.0
 const FADE_TICKS := 30
 ## The floor ring (a fighter's size) and the ticks it takes to open.
-const RING_RADIUS := 46.0
+const RING_RADIUS := 69.0
 const RING_TICKS := 12
-const POOL_ALPHA := 0.7
+const POOL_ALPHA := 0.9
 ## Plates, drops, notes and arcs.
 const PLATES := 4
-const PLATE_ORBIT := 30.0
+const PLATE_ORBIT := 45.0
 const DROPS := 5
 const NOTES := 3
 const ARCS := 3
-const SCEPTRE_HEIGHT := 78.0
+const SCEPTRE_HEIGHT := 117.0
 const SCEPTRE_AHEAD := 30.0
 
 ## Per Special: emblem.
