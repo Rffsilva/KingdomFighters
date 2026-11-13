@@ -49,15 +49,15 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var size: float = float(run.get("last_size", 20.0)) * BURST_SHARE
 		var age: int = hit.age
 		burst(_kind(run), hit.foot, age, run.colors, size, al, &"ring")
-		if age > IMPACT_TICKS and not reduced():
-			var fade := 1.0 - float(age - IMPACT_TICKS) / SCUFF_TICKS
+		if age > SP_IMPACT_TICKS and not reduced():
+			var fade := 1.0 - float(age - SP_IMPACT_TICKS) / SCUFF_TICKS
 			v.draw_colored_polygon(ellipse_pts(hit.foot, size * 0.8, 10), Color(style().ink, 0.25 * al * fade))
 
 
 func draw_air(run: Dictionary, al: float) -> void:
 	var kind := _kind(run)
 	for s in shots(run):
-		var c: Vector2 = s.foot - Vector2(0, SHOT_LIFT + ARC * sin(PI * s.u))
+		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT + ARC * sin(PI * s.u))
 		var turn := tick() * SPIN * (1.0 if int(run.seed) % 2 == 0 else -1.0)
 		if kind in [&"spear", &"shard", &"spray"]:
 			turn = s.dir.angle()

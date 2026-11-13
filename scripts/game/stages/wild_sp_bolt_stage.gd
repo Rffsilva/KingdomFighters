@@ -48,7 +48,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 func draw_air(run: Dictionary, al: float) -> void:
 	var kind := _kind(run)
 	for s in shots(run):
-		var c: Vector2 = s.foot - Vector2(0, SHOT_LIFT)
+		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		var turn := tick() * SPIN + float(run.seed)
 		echoes(kind, c, s.dir, s.size, run.colors, al, turn, count(ECHOES), ECHO_GAP)
 		emblem(kind, c, s.size, run.colors, al, s.dir, turn)

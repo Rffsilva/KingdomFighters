@@ -148,7 +148,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var m := mode(run)
 	var feet := to_screen(run.pos)
 	for s in shots(run):
-		var c: Vector2 = s.foot - Vector2(0, SHOT_LIFT)
+		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		if m == &"vine":
 			var hand := chest(feet) + screen_dir(int(run.facing)) * 14.0
 			var pts := PackedVector2Array()

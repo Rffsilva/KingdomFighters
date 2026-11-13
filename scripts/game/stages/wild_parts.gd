@@ -414,16 +414,16 @@ func bone_hand(foot: Vector2, size: float, curl: float, al: float, s := 1.0) -> 
 # --- Specials (2026-11-13): small named emblems and the shared run reading of the wild_sp_* stages ---
 
 ## A projectile's emblem size (px) is its radius times this, kept between the two.
-const SHOT_SCALE := 1.1
-const SHOT_MIN := 14.0
-const SHOT_MAX := 34.0
+const SP_SHOT_SCALE := 1.1
+const SP_SHOT_MIN := 14.0
+const SP_SHOT_MAX := 34.0
 ## A projectile's body height over its floor point (px), and the most projectiles one run draws.
-const SHOT_LIFT := 34.0
-const SHOTS_MAX := 4
+const SP_SHOT_LIFT := 34.0
+const SP_SHOTS_MAX := 4
 ## Ticks a hit or landing burst stays.
-const IMPACT_TICKS := 22
+const SP_IMPACT_TICKS := 22
 ## Fallback spot ahead of the caster (px) when a Skill has no live projectile.
-const AHEAD_PX := 70.0
+const SP_AHEAD_PX := 70.0
 
 
 ## +1 when the run faces right, -1 left.
@@ -441,10 +441,10 @@ func shots(run: Dictionary) -> Array:
 			continue
 		var life := maxf(float(d.lifetime), 1.0)
 		out.append({"foot": to_screen(p.pos), "u": clampf(1.0 - float(p.ticks_left) / life, 0.0, 1.0),
-			"size": clampf(float(d.radius) * SHOT_SCALE, SHOT_MIN, SHOT_MAX),
+			"size": clampf(float(d.radius) * SP_SHOT_SCALE, SP_SHOT_MIN, SP_SHOT_MAX),
 			"dir": screen_dir(int(p.facing)), "p": p})
-	if out.size() > count(SHOTS_MAX):
-		out.resize(count(SHOTS_MAX))
+	if out.size() > count(SP_SHOTS_MAX):
+		out.resize(count(SP_SHOTS_MAX))
 	if not out.is_empty():
 		run.last_foot = out[0].foot
 		run.last_tick = tick()
@@ -454,7 +454,7 @@ func shots(run: Dictionary) -> Array:
 
 
 ## Where and when the Skill struck: {foot, age} from its first hit, else where its projectile was last seen;
-## {} before (or once IMPACT_TICKS and `linger` more have passed).
+## {} before (or once SP_IMPACT_TICKS and `linger` more have passed).
 func impact(run: Dictionary, linger := 0) -> Dictionary:
 	var age := -1
 	var foot := Vector2.ZERO
@@ -464,7 +464,7 @@ func impact(run: Dictionary, linger := 0) -> Dictionary:
 	elif run.has("last_tick") and tick() - int(run.last_tick) > 2:
 		age = tick() - int(run.last_tick) - 2
 		foot = run.last_foot
-	if age < 0 or age > IMPACT_TICKS + linger:
+	if age < 0 or age > SP_IMPACT_TICKS + linger:
 		return {}
 	return {"foot": foot, "age": age}
 
@@ -473,7 +473,7 @@ func impact(run: Dictionary, linger := 0) -> Dictionary:
 func strike_spot(run: Dictionary, feet: Vector2) -> Vector2:
 	if int(run.get("target", -1)) >= 0:
 		return prey_feet(run)
-	return feet + screen_dir(int(run.facing)) * AHEAD_PX
+	return feet + screen_dir(int(run.facing)) * SP_AHEAD_PX
 
 
 ## A small named emblem, upright, centre `c`, about `size` px across, pointing along `dir` (screen), turned
@@ -758,13 +758,13 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 			v._facet(c, size * 0.4, Color(glow, al))
 
 
-## A burst of `kind` shards flying out of `foot` over a floor ring, age 0 to IMPACT_TICKS: the Specials' hit.
+## A burst of `kind` shards flying out of `foot` over a floor ring, age 0 to SP_IMPACT_TICKS: the Specials' hit.
 ## `part` &"ring" draws only the floor ring (call it under the fighters), &"pieces" only the flying shards (over them).
 func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float, al: float, part := &"ring",
 		pieces := 5) -> void:
-	if age < 0 or age > IMPACT_TICKS:
+	if age < 0 or age > SP_IMPACT_TICKS:
 		return
-	var u := float(age) / IMPACT_TICKS
+	var u := float(age) / SP_IMPACT_TICKS
 	var fade := al * (1.0 - u * u)
 	var e := ease_out(u)
 	if part == &"ring":
@@ -778,23 +778,23 @@ func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float
 
 ## The startup flourish of a Special: a ring closing on the floor at the feet (call under the body) and, in
 ## `gather_over`, the emblem swelling at the hand (call over the body). Short: it is over with the startup.
-const GATHER_RING := 52.0
-const GATHER_AHEAD := 30.0
-const GATHER_SIZE := 24.0
+const SP_GATHER_RING := 52.0
+const SP_GATHER_AHEAD := 30.0
+const SP_GATHER_SIZE := 24.0
 
 
 func gather_ring(run: Dictionary, feet: Vector2, al: float) -> void:
 	if int(run.ended) >= 0 or int(run.at) >= (run.action as ActionData).startup:
 		return
 	var u := ease_out(startup_share(run))
-	floor_ring(feet, GATHER_RING * (1.35 - 0.35 * u), Color(run.colors[0], 0.8 * al * u), 3.0)
+	floor_ring(feet, SP_GATHER_RING * (1.35 - 0.35 * u), Color(run.colors[0], 0.8 * al * u), 3.0)
 
 
-func gather_over(run: Dictionary, feet: Vector2, kind: StringName, al: float, size := GATHER_SIZE) -> void:
+func gather_over(run: Dictionary, feet: Vector2, kind: StringName, al: float, size := SP_GATHER_SIZE) -> void:
 	if int(run.ended) >= 0 or int(run.at) >= (run.action as ActionData).startup:
 		return
 	var u := ease_out(startup_share(run))
-	emblem(kind, chest(feet) + screen_dir(int(run.facing)) * GATHER_AHEAD, size * u, run.colors, al * u,
+	emblem(kind, chest(feet) + screen_dir(int(run.facing)) * SP_GATHER_AHEAD, size * u, run.colors, al * u,
 		screen_dir(int(run.facing)), tick() * 0.2)
 
 

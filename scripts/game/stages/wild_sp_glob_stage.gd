@@ -63,7 +63,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var body := _body(run)
 	var size: float = float(run.get("last_size", 20.0)) * SPLAT_SHARE
 	var age: int = hit.age
-	var fade := 1.0 - clampf(float(age - IMPACT_TICKS) / SPLAT_TICKS, 0.0, 1.0)
+	var fade := 1.0 - clampf(float(age - SP_IMPACT_TICKS) / SPLAT_TICKS, 0.0, 1.0)
 	var grow := ease_out(minf(float(age) / 8.0, 1.0))
 	if mode(run) == &"spores":
 		wash(hit.foot, size * 1.4, Color(body[0], 0.3 * al * fade))
@@ -85,7 +85,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var kind := _kind(run)
 	for s in shots(run):
 		var rise := sin(PI * s.u) if kind == &"glob" else 0.2
-		var c: Vector2 = s.foot - Vector2(0, SHOT_LIFT + ARC * rise)
+		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT + ARC * rise)
 		var size: float = s.size * (1.0 + WOBBLE * sin(tick() * 0.5))
 		echoes(kind, c, s.dir, size, body, al, 0.0, count(2), 16.0)
 		emblem(kind, c, size, body, al, s.dir, 0.0)
@@ -95,9 +95,9 @@ func draw_air(run: Dictionary, al: float) -> void:
 		elif mode(run) == &"magma":
 			band_line(c + Vector2(-size * 0.3, 0), c + Vector2(size * 0.1, size * 0.3), Color(body[1], al), 2.5, 1.5)
 	var hit := impact(run, SPLAT_TICKS)
-	if not hit.is_empty() and int(hit.age) <= IMPACT_TICKS:
+	if not hit.is_empty() and int(hit.age) <= SP_IMPACT_TICKS:
 		var size2: float = float(run.get("last_size", 20.0))
-		var u := float(hit.age) / IMPACT_TICKS
+		var u := float(hit.age) / SP_IMPACT_TICKS
 		for k in count(DROPLETS):
 			var ang := TAU * (k + noise(k, 9) * 0.5) / DROPLETS
 			var at: Vector2 = hit.foot + Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE) * size2 * 1.4 * ease_out(u) \

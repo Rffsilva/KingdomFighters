@@ -4,7 +4,7 @@ extends "res://scripts/game/stages/wild_parts.gd"
 ## foe stands, with the caster's body doing the rest. A heel falls from above; a knee drives in; a head crashes
 ## with a spiked ring; a fist with three tiger claws; the arc of a flip with the foot at its top; a fist rising with
 ## a column of bolts; a serpent of lightning rising to a dragon's head; a shield thrust; two crossing chops; a chain
-## cracking with a flame at its end; a cone of flames. The shape stays IMPACT_TICKS and a ring marks the floor.
+## cracking with a flame at its end; a cone of flames. The shape stays SP_IMPACT_TICKS and a ring marks the floor.
 
 const LOOK := &"wild_sp_strike"
 const AFTER_TICKS := 30
@@ -30,7 +30,7 @@ func after_ticks() -> int:
 
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
 	super.start(run, sim, i, f)
-	lock_prey(run, sim, i, f, SEEK_PX, AHEAD_PX)
+	lock_prey(run, sim, i, f, SEEK_PX, SP_AHEAD_PX)
 
 
 func _spot(run: Dictionary, feet: Vector2) -> Vector2:
@@ -44,7 +44,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 func draw_floor(run: Dictionary, al: float) -> void:
 	var feet := to_screen(run.pos)
 	var s := since_strike(run)
-	if s < 0 or s > IMPACT_TICKS:
+	if s < 0 or s > SP_IMPACT_TICKS:
 		return
 	var spot := _spot(run, feet)
 	burst(&"rock", spot, s, run.colors, SHAPE, al, &"ring")
@@ -53,22 +53,22 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var dir := screen_dir(int(run.facing))
 		var side := dir.orthogonal() * CONE_HALF * ArenaView.Y_SCALE
 		var tip := feet + dir * CONE_LEN
-		v.draw_colored_polygon(PackedVector2Array([feet, tip + side, tip - side]), Color(run.colors[0], 0.3 * al * (1.0 - float(s) / IMPACT_TICKS)))
+		v.draw_colored_polygon(PackedVector2Array([feet, tip + side, tip - side]), Color(run.colors[0], 0.3 * al * (1.0 - float(s) / SP_IMPACT_TICKS)))
 	if m == &"heel" or m == &"palm":
-		cracks(spot, SHAPE * 1.6, 5, int(run.seed), run.colors[0], al * (1.0 - float(s) / IMPACT_TICKS), ease_out(float(s) / 6.0))
+		cracks(spot, SHAPE * 1.6, 5, int(run.seed), run.colors[0], al * (1.0 - float(s) / SP_IMPACT_TICKS), ease_out(float(s) / 6.0))
 
 
 func standing(run: Dictionary, al: float) -> void:
 	if mode(run) != &"cone":
 		return
 	var s := since_strike(run)
-	if s < 0 or s > IMPACT_TICKS:
+	if s < 0 or s > SP_IMPACT_TICKS:
 		return
 	var feet := to_screen(run.pos)
 	var dir := screen_dir(int(run.facing))
 	var perp := dir.orthogonal()
 	var colors: Array = run.colors
-	var fade := 1.0 - float(s) / IMPACT_TICKS
+	var fade := 1.0 - float(s) / SP_IMPACT_TICKS
 	for k in count(CONE_FLAMES):
 		var u := (k + 1.0) / CONE_FLAMES
 		var off := (noise(k, int(run.seed)) - 0.5) * 2.0 * CONE_HALF * u
@@ -88,8 +88,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 	var w := wind_up(run)
 	var spot := _spot(run, feet)
 	var at := spot - Vector2(0, BODY_HEIGHT)
-	var life := 1.0 - clampf(float(s) / IMPACT_TICKS, 0.0, 1.0)
-	if s > IMPACT_TICKS:
+	var life := 1.0 - clampf(float(s) / SP_IMPACT_TICKS, 0.0, 1.0)
+	if s > SP_IMPACT_TICKS:
 		return
 	match mode(run):
 		&"heel":

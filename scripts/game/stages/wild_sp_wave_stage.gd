@@ -44,7 +44,7 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 		&"wail": &"skull", &"note": &"note", &"firewall": &"flame"}.get(m, &"orb")
 	if m == &"clap" and int(run.ended) < 0 and int(run.at) < (run.action as ActionData).startup:
 		var u := ease_out(startup_share(run))
-		var c := chest(feet) + screen_dir(int(run.facing)) * GATHER_AHEAD
+		var c := chest(feet) + screen_dir(int(run.facing)) * SP_GATHER_AHEAD
 		var gap := 30.0 * (1.0 - u) + 4.0
 		emblem(&"palm", c + Vector2(0, -gap), 22.0, run.colors, al, Vector2(0, 1), 0.0)
 		emblem(&"palm", c + Vector2(0, gap), 22.0, run.colors, al, Vector2(0, -1), 0.0)
@@ -103,7 +103,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 	for s in shots(run):
 		var dir: Vector2 = s.dir
 		var size: float = s.size
-		var c: Vector2 = s.foot - Vector2(0, SHOT_LIFT)
+		var c: Vector2 = s.foot - Vector2(0, SP_SHOT_LIFT)
 		match m:
 			&"crescent":
 				echoes(&"crescent", c, dir, size * 1.3, colors, al, 0.0, count(3), 16.0)

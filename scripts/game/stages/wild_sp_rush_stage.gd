@@ -106,6 +106,6 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 
 
 func draw_air(run: Dictionary, al: float) -> void:
-	if int(run.hit_tick) >= 0 and tick() - int(run.hit_tick) <= IMPACT_TICKS:
+	if int(run.hit_tick) >= 0 and tick() - int(run.hit_tick) <= SP_IMPACT_TICKS:
 		burst(_kind(run) if mode(run) != &"ram" else &"rock", to_screen(run.hit_pos), tick() - int(run.hit_tick),
 			run.colors, 34.0, al, &"pieces", 5)
