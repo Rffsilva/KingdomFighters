@@ -26,7 +26,6 @@ const ANKH_RISE := 70.0
 const BEATS := 2
 ## A hymn note's size, the ankh's turn per tick.
 const NOTE_SIZE := 34.0
-const ANKH_TURN := 0.03
 const BEAT_TICKS := 14
 ## Vow: sword length, ring radius, chain links.
 const SWORD := 84.0
@@ -157,7 +156,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			halo(c - Vector2(0, HALO_OVER), HALO_SIZE * ease_out(g), colors, al * stay, 0.35, 5.0)
 		&"ankh":
 			var rise := ease_out(g) + (clampf(float(age) / 60.0, 0.0, 1.0) if age >= 0 else 0.0)
-			_ankh(c - Vector2(0, 50.0 + ANKH_RISE * rise), ANKH_SIZE, colors, al * clampf(2.0 - rise, 0.0, 1.0), c)
+			ankh(c - Vector2(0, 50.0 + ANKH_RISE * rise), ANKH_SIZE, colors, al * clampf(2.0 - rise, 0.0, 1.0), c)
 		&"aegis":
 			var up := ease_out(g)
 			_crest(c - Vector2(0, CREST_OVER + 30.0 * up), CREST * (0.6 + 0.4 * up), colors, al * up * stay, c)
@@ -169,21 +168,6 @@ func _note(at: Vector2, k: int, colors: Array, al: float) -> void:
 	if k % 2 == 1:
 		var top := at + Vector2(NOTE_SIZE * 0.16, -NOTE_SIZE * 0.7)
 		solid_blade(top, top + Vector2(NOTE_SIZE * 0.38, NOTE_SIZE * 0.34), NOTE_SIZE * 0.16, Color(colors[0], 1.0), al)
-
-
-## An ankh in the air, turning on its axis: a post and a crossbar (boxes) under a loop (a tilted ring).
-func _ankh(c: Vector2, h: float, colors: Array, al: float, ground_at: Vector2) -> void:
-	if al <= 0.01:
-		return
-	var w := h * 0.12
-	var yaw := tick() * ANKH_TURN
-	var col := Color(colors[0], 1.0)
-	var foot := c + Vector2(0, h * 0.5)
-	drop_shadow(ground_at, ground_at.y - foot.y, h * 0.5, al)
-	var bar := foot - Vector2(0, h * 0.6)
-	solid_box(foot, w * 2.0, w * 2.0, h * 0.95, col, al, yaw)
-	solid_box(bar, h * 0.64, w * 1.6, w * 1.6, col, al, yaw)
-	solid_loop(bar - Vector2(0, h * 0.2), h * 0.16, h * 0.2, 0.0, w * 2.0, col, al)
 
 
 ## A heater shield crest (a turning slab) with a flame on its face.

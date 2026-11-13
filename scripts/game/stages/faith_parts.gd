@@ -173,6 +173,8 @@ const BELL_THROW := 0.3
 const BELL_CLAPPER_DROP := 0.62
 const BELL_CLAPPER_R := 0.11
 const BELL_LOOP_RISE := 0.16
+## The ankh's turn per tick.
+const ANKH_TURN := 0.03
 ## Floor plates' rise; seal walls: segments, opacity, top edge opacity and width.
 const FLOOR_POLY_RISE := 2.5
 const SEAL_WALL_SEGMENTS := 10
@@ -237,6 +239,22 @@ func wing(root: Vector2, side: float, span: float, open: float, lift: float, col
 		solid_blade(root, tips[k], w, Color(colors[0].lerp(colors[1], 0.35 * u), 0.95), al)
 	band_line(root, (tips[0] as Vector2).lerp(root, 0.3), Color(style().bone, al), 3.0, 2.0)
 	solid_ball(root, span * WING_JOINT, Color(colors[1], 1.0), al)
+
+
+## An ankh in the air, turning on its axis: a post and a crossbar (boxes) under a loop (a tilted ring), `h` tall with
+## its middle at `c`; its drop shadow lands on `ground_at`.
+func ankh(c: Vector2, h: float, colors: Array, al: float, ground_at: Vector2) -> void:
+	if al <= 0.01:
+		return
+	var w := h * 0.12
+	var yaw := tick() * ANKH_TURN
+	var col := Color(colors[0], 1.0)
+	var foot := c + Vector2(0, h * 0.5)
+	drop_shadow(ground_at, ground_at.y - foot.y, h * 0.5, al)
+	var bar := foot - Vector2(0, h * 0.6)
+	solid_box(foot, w * 2.0, w * 2.0, h * 0.95, col, al, yaw)
+	solid_box(bar, h * 0.64, w * 1.6, w * 1.6, col, al, yaw)
+	solid_loop(bar - Vector2(0, h * 0.2), h * 0.16, h * 0.2, 0.0, w * 2.0, col, al)
 
 
 ## A halo: a tilted loop `r` wide at `c` (`solid_loop`: far half thin and dim behind, near half thick and bright
