@@ -54,6 +54,7 @@ Each page starts from the character's picks, or the closest archetype's gear (wh
 - The player **names their family**.
 - The family has **multiple characters**, each with their own stats and Skills.
 - **New family members start at level 1.**
+- The family has **one family color** (account level, picked on the Characters screen, default from 8 heraldic colors): every member wears it as a sash and it shows on banners, name plates and in Versus and Online. See [art-style.md](art-style.md#family-color-built-2026-11-13-numbers-and-colors-proposed).
 - Family members can **mentor** each other (see [skills.md](skills.md)).
 
 
