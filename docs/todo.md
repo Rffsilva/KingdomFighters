@@ -54,6 +54,7 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 - [ ] **Measure the web build on a real iPad**: export the Web preset and record compressed `.pck` / `.wasm` size, load time, memory and frame time on an iPad Safari and a phone; decide on lazy loading `art/`, a custom export template and sim cost from those numbers. (added 2026-10-30, engine research thread)
   **Status:** ready · **Size:** S · **Waiting for:** nothing (Ricardo runs it or a Remote Control session does)
 - [ ] **Recommended build: check on screen and tune the spreads**: the 10 spreads (`recommended_stats`) are Claude's proposal and the Recommended/Auto-spend pages and the star have not been seen in the running game yet. A hand check on the Mac, then tune with the user.
+  Sim 2026-11-13: no sim measures the spreads; nothing changed. Left is Ricardo's look.
   **Status:** on request · **Size:** S · **Waiting for:** the user's check
 - [ ] **Ground depth: Ricardo's look in play** (added 2026-11-10, thread "Give the ground depth"; design: [design/art-style.md](design/art-style.md#environment), skill `depth-pass`). Every floor is built (PR #889 and its follow-up the same day: leaning tiles, dungeon steps and plinths, terraces, banks, god arena mounds, Survivor shelves, the plain arena's fighting platform, courtyard kerbs and yard daises, rugs fitted to one level). Left: Ricardo's look at the step, platform and kerb heights in play (`STEP_HEIGHT`, `TERRACE_HEIGHT`, `SHELF_HEIGHT`, `PLATFORM_HEIGHT`, `KERB_HEIGHT`, `DAIS_HEIGHT`). Status: ask (waiting for Ricardo's eyes).
   **Status:** ready · **Size:** S · **Waiting for:** nothing
@@ -81,6 +82,7 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 
 ## Weapon customization (built 2026-11-03, design: [design/weapon-customization.md](design/weapon-customization.md))
 - [ ] **Balance run for the enders and Uniques** (`tools/weapon_sim.gd` with each pick; the test only keeps damage per frame within 55-160% of the default). **Status:** ask · **Size:** S · **Waiting for:** the user asking (balance runs only on request)
+  Sim 2026-11-13: `weapon_sim` repaired and run (1 round a matchup, every round a timeout, so the ranking is Health at the timer); nothing changed.
 
 ## Skill rework 2 (decided 2026-11-03, design: [design/skill-rework.md](design/skill-rework.md))
 - [ ] **Super modifiers, what is left** (steps built 2026-11-03 and 2026-11-04, [skill-rework.md](design/skill-rework.md); every Super's hand names built 2026-11-12): the transformation "Ascend" kind (the design says only "you stay in the form after the cast" on some Supers: which Supers carry it and which form each takes are not decided), the counters in Online Survivors parties checked on real hardware; and a decision on Shadow Dance, Harvest of Souls, Eye of the Storm and Grasping Dead: `tools/gen_super_modifiers.gd` now keeps their stored lists (`KEEP_STORED`, so a rerun leaves no diff), but their sources moved: Shadow Dance and Harvest of Souls would Slow instead of Bleed, Eye of the Storm Stagger, and Grasping Dead gets Seeking and Following since it became a shot (gameplay, so left for a look; drop them from `KEEP_STORED` to take the new kinds).
@@ -89,30 +91,36 @@ Everything that waits only for Ricardo to look, listen or play, gathered from th
 
 ## Combat options (built 2026-11-01, design: [design/combat-options.md](design/combat-options.md))
 - [ ] **Combat options follow-ups** (added 2026-11-01; the tour line, the vault sync and the Tutorial lesson (the last Basics step, `LessonStep.auto_flags`) were built 2026-11-12): left is tuning the heal threshold (70% Health) and the 460 px range, Proposed, by play.
+  Sim 2026-11-13: no sim measures the 70% heal threshold or the 460 px range; nothing changed. Left is Ricardo's play check.
   **Status:** on request · **Size:** S · **Waiting for:** Ricardo's hands on the numbers
 
 ## First hour (built 2026-11-02, design: [design/first-hour.md](design/first-hour.md))
 - [ ] **First hour follow-ups** (added 2026-11-02; built 2026-11-11: the loadout check counts better gear in the Armory and its fix wears it, the Survive door opens the loadout card, the tour's last card mentions the closed stops; the lesson on the Combat options card's text was built 2026-11-12): left is a check of the quick start in the Online lobby on a real server.
   **Status:** ready · **Size:** S · **Waiting for:** a play check Online (Ricardo and friends)
 - [ ] **First hour tuning** (added 2026-11-02): the levels and quests that open each closed stop (`StopReveal.RULES`), the level 5 cut for everything, and the card's trigger are Proposed; check them with a first-time player.
+  Sim 2026-11-13: `pacing_sim` levels per dungeon and land are inside their bands; nothing changed. Left is a first-time player's play check.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking (and a first-time play test)
 
 ## Survivor mode (see [design/survivors.md](design/survivors.md))
 - [ ] **Survivors balance pass with play time** (added 2026-11-01, thread "Survivor mode"; design: [design/survivors.md](design/survivors.md#numbers)): every number is Proposed and was tuned only with the headless bot (`tools/survivor_sim.gd`), which never dashes or parries. Play runs with several archetypes and levels and retune the horde percents, monster levels, packs, shard costs and Race Fighter timing.
+  Sim 2026-11-13 (`survivor_sim.gd`, 300 s bot): Barbarian level 10 falls at 191 s, level 30 at 119 s; Wizard level 10 at 145 s, level 30 survives 300 s. Inside the doc's reading, nothing changed; left is Ricardo's play check with dashing and parrying.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking (and play time)
 
 ## In-game checks pending and release (added 2026-11-01, to-do refresh)
 Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the Full screen switch), checked 2026-11-01. Work after it is listed below with its own release entry.
 - [ ] **Survivors boons and Evolve balance pass** (2026-11-01 pass only touched Fighter damage and the bot; boons and Evolve still first guesses) (added 2026-11-01; design: [design/survivors.md](design/survivors.md)): the boon percents, their weights and the Evolve bonus are first guesses (`SurvivorConfig`, `SurvivorCards.EVOLVE_FX`). **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking
+  Sim 2026-11-13: the bot sims show no boon or Evolve outlier and the doc names no target for them; nothing changed. Left is Ricardo's play check.
 
 ## Combat rework (see [design/combat-rework.md](design/combat-rework.md))
 - [ ] **Balance pass after the damage growth rework** (added 2026-10-30, thread "Review early scaling and progression"; design: [design/progression.md](design/progression.md#damage-growth-decided-and-built-2026-10-30)): weapon damage now grows like a soldier's Health (x5.7 at level 30) and Neutral Skills scale 4.5x; `balance_sim`, `weapon_sim`, the Skill charts, presets' duel win rates, boss and Arena difficulty were not rerun, and typed Skills' own base damage (Specials about 12 to 14, Supers about 10) was not raised. Also the level 1 value of whole-point bases.
+  Sim 2026-11-13: `balance_sim` rounds average 4.6 s against a 30 to 60 s target (and 5.7 s at level 1), gauge 3.45 bars in band, duel win rates 16% to 76%. The 10x gap is present at level 1, so it is not the growth rework: the cause (combat or sim AI change) must be found before any Health or damage number moves. Nothing changed. `weapon_sim` and `weapon_chart` were repaired (a null light attack crashed them). Table: project files `todo-sweep/balance/before-after.md`. First lead: the sim's level 30 presets print 838 Health and 0 to 56 defense, so they look stale (no gear or stat points since the Skills redesign); check the presets before the combat.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 
   **Status:** on request · **Size:** M · **Waiting for:** Ricardo's numbers (they change how weapons are picked)
 
 ## Class identity and the Skill chart (decided 2026-10-31, design: [design/class-identity.md](design/class-identity.md))
 - [ ] **Balance pass after the pool redo** (added 2026-10-31). **Status:** on request · **Size:** M · **Waiting for:** Ricardo asking
+  Sim 2026-11-13: see the damage growth entry above (same `balance_sim` reading); `race_chart --check` ok, `skill_chart` ran. Nothing changed.
 
 ## Streamlining round 2 (decided 2026-10-27, see [decisions.md](decisions.md))
 
@@ -158,11 +166,13 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** on request · **Size:** S · **Waiting for:** Ricardo asking (answered 2026-11-12: a co-op party is not checked, the starter's progress decides)
 - [ ] **Dressing for the other themes and rooms**: the caves, flooded ruins and frozen keep each need a dressing set when they are built (add it in `tools/gen_dungeon_looks.py`, the create-dungeon skill says so). Every theme built today has its set (crypt, graveyard, warcamp, troll caverns, ember forge, dragon's roost; checked 2026-11-12, to-do sweep), and **wall torches are knocked by Skills** since 2026-11-12 (a Special or bigger, or a bomb's burst, near a torch ducks and leans its flame and dims its light for 40 ticks: `DungeonDressing.gust`, `GUST_*`, `dungeon.gd _knock_torches`, view only; shots `todo-sweep/art/torches_*`). Not built: light that reveals fog of war, other props that react to fights (banners, candles), standing props that block movement (they would need sim walls), the gate hall's and the courtyard's own dressing. Density and colors are Proposed: **Status:** on request · **Size:** S · **Waiting for:** Ricardo's eye after playing (tweak `every` and colors in the generator), (added 2026-10-25, dungeon dressing thread)
 - [ ] **Tombstone numbers and sounds** (built 2026-10-25): the tombstone's 5 hits, 30% Health on revive and 2 s of grace (`SimConfig`) are Proposed and need a play test; the tombstone reuses the bones' sounds and has no sound of its own; a revived player of a party that left (a gone player's tombstone) just stands idle. (added 2026-10-25, tombstone thread; design: [design/dungeons.md](design/dungeons.md)) 
+  Sim 2026-11-13: no sim for the tombstone's numbers; nothing changed (the sounds are another thread's).
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] **Continue dungeons, loose ends** (added 2026-10-25, continue dungeons thread; built: [design/dungeons.md](design/dungeons.md)): (2) built 2026-11-13 (solo continue, `DungeonSave`); (3) returning players come back with full Health and Mana, not as they were (**ask**: restoring them is a design choice, full is the generous one); (4) the checkpoint is 15 s old at most, because the server trusts the players' games and holds no copy (a stop already closes the rooms and keeps what the server has, `server_main.gd`); (5) not tried in two real browsers. Status: on request.
 - [ ] **Co-op descents, loose ends**: (built: a player silent for 4 seconds is dropped, late events of rollback frames are handed on, joining and rejoining a run, `tests/test_descent_bosses.gd`.) Left: the delay, prediction limit and save interval (`OnlineDescent.INPUT_DELAY`, `MAX_PREDICT`, `SAVE_EVERY`) were chosen from measurements in the headless build and need a real-browser play test with 3 or 4 players, which should also try joining and rejoining. (added 2026-10-25, co-op descents thread; design: [design/online.md](design/online.md#co-op-descents-built-2026-10-25))
   **Status:** on request · **Size:** M · **Waiting for:** the user's play test with friends
 - [ ] **Boss follow-ups**: tuning the six goblin and skeleton bosses after play. (The bomb that can be hit back, `ProjectileData.hit_back_*`, and the boss-dressing mode, `art_shots.gd -- bosses`, are built.) (added 2026-10-25, goblin bosses thread)
+  Sim 2026-11-13: `god_sim` meets the 900 s solo target in regions 3 and 5 and stalls on the bot in region 1; no sim for the six goblin and skeleton bosses; nothing changed.
   **Status:** on request · **Size:** M · **Waiting for:** the user's play-test
 
 ## Loot and chests (see [design/loot-drops.md](design/loot-drops.md))
@@ -170,8 +180,10 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** blocked · **Size:** M · **Waiting for:** Phases 3 to 6
 - [ ] **What gold buys, what is left** (2026-11-11: the Gambler and Chaos insurance are built, [loot-drops.md](design/loot-drops.md#what-gold-buys-built-2026-11-11-numbers-proposed)): Ricardo's look at the prices in play (100 gold x level a gamble; 1250 x tier x 1, 2, 3 insurance), the Gambler in an Online Kingdom played by hand, a sound of her own for the dice (she uses the loot stings), and a side quest that sends a character to her (`gambles_done` is counted already). Status: ask (prices), on request (the rest). Not taken: Kingdom building and gold costs on the forge; see also **Crafting on top of attributes**.
 - [ ] **Tune the chest numbers**: the tier, rarity and jewel odds per dungeon level, the Chaos jewel pace (about 5 runs a jewel at level 3, 2.5 at level 4, and a +12 try needs 3), the 150-piece Armory and the overflow prices, all in `data/loot/chest_config.tres`; and the upgrade level steps (extra jewels Power +2%, Chance +5%, Chaos +10%, the 75% cap) in `data/loot/jewel_table.tres`. Needs play time. (added 2026-10-25, gear drops thread; design: [loot-drops.md](design/loot-drops.md))
+  Sim 2026-11-13: the tier table matches `loot-drops.md`, Chaos pace is 1 per 5 runs at level 3 and 1 per 2.5 at level 4 as stated; nothing changed. Left is Ricardo's play check.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 - [ ] **Tune the usable-gear bias** (added 2026-10-27, chest drops thread): the 300% / 150% / 100% percents and the 15 point look-ahead (`ChestConfig` Usable gear, Proposed); also whether the 60% own-archetype roll should become a weight too, and whether jewels or gems should lean toward what the character wears. ([design](design/loot-drops.md))
+  Sim 2026-11-13: no sim measures it; nothing changed. Left is Ricardo's play check.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 
 ## Itemization (see [design/equipment-and-loot.md](design/equipment-and-loot.md))
@@ -181,13 +193,16 @@ Merged to `main` on 2026-11-01 and released: `live` is at `b534bfb4` (#627, the 
   **Status:** blocked · **Size:** L · **Waiting for:** Ricardo's crafting design
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] **Re-check attribute drop odds** (added 2026-11-05, attributes thread): the rarity weights ([80, 18, 2] at level 1, [35, 42, 23] at level 4) now decide how many attributes a chest gives; before, every chest gave 2 gems whatever the gear. Needs play time.
+  Sim 2026-11-13: `chest_config.tres` weights equal the doc's ([80, 18, 2] to [35, 42, 23]); no sim measures how many attributes a chest gives in play; nothing changed.
   **Status:** on request · **Size:** S · **Waiting for:** a balance pass asked for by Ricardo
 - [ ] **The attribute values**: every value is a first baseline (the gold prices went with the Gemsmith) in `data/attributes/attribute_table.tres` (`tools/gen_attributes.py`). Needs play time, then a tweak pass. (added 2026-10-25)
+  Sim 2026-11-13: no sim measures them; nothing changed. Left is Ricardo's play check.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking, after play time
 
 ## Boss uniques and the boss rework (decided 2026-11-05, design: [design/boss-uniques.md](design/boss-uniques.md))
 ## Races and enemies (see [design/races.md](design/races.md))
 - [ ] **Skeleton and Graveyard numbers**: the Graveyard reuses the Crypt's level rules and room weights (fewer rest rooms) untouched; and the stat chart, 5 seconds, half Health on rising and a pile that rises again every time are first guesses. (added 2026-10-25, Skeleton thread)
+  Sim 2026-11-13: no sim covers the Graveyard weights; nothing changed. Left is Ricardo's play check.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
 ## Menus and controls (see [design/controls.md](design/controls.md#menu-navigation-built-2026-10-25))
@@ -285,10 +300,12 @@ Audit of 2026-10-26 (Ricardo: "how characters hold items and how they use them s
 ## QA report follow-ups (2026-10-28 QA of release 927592f, thread "Fix issues from the QA report")
 Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (they swap now), Reset keys notice, sound gallery hint and width, the Training Room Training tab and the tutorial pause menu scroll, Versus HUD key names and the picker (a picked side stays picked, preset icons), preset stats in the Character tab, the Name step's gear and name limit, the archetype card, the full slots note, the cloud-save conflict text, the Duel Pit no-pad message, defeat prompts with real key names, the Arena soldier that idled outside its aggro range, the `!is_inside_tree()` Rect2 console errors, the Rock Throw 12 / 13 wording, the Info text on Medium and Hardcore. What is left:
 - [ ] **Stamina feel and the Super gauge fill** (QA: Stamina runs dry in combo spam (Combos cost no Stamina since 2026-11-01, #596; Uniques, Skills, dash and block still do), the Super bar fills slowly; the Champions part was built 2026-11-12: the first floor holds Grunts at monster level 1 and 2). Balance, so nothing was changed: leave Stamina (150 base, 10 s refill) and the Super fill alone until a play test with new players says otherwise. **Status:** on request · **Size:** S · **Waiting for:** a play test with new players
+  Sim 2026-11-13: `balance_sim` gauge is 3.45 bars per duel round (target 3 to 4), so the Super fill is in band for the sim; Stamina is play only; nothing changed.
 - [ ] **"?" on the fight HUD's status chips**: drawn chips cannot take focus; the "?" now sits on the Characters screen (Wardrobe, Trainer pages, gear and Skills pages); the level-up offer cards are gone with the Skill raffle. (2026-11-04) **Status:** ask · **Size:** S · **Waiting for:** a design for how a pad reaches a drawn chip (maybe the pause menu)
 
 ## Quests (see [design/quests.md](design/quests.md))
 - [ ] **Quest rewards review**: the rewards (gold and jewels, about 25,700 gold, 34 / 17 / 7 jewels in all) are Proposed. (added 2026-10-28, quests thread; design: [quests](design/quests.md)) **Status:** on request · **Size:** S · **Waiting for:** the user asking (and play time)
+  Sim 2026-11-13: `pacing_sim` shows the XP paid in band; the gold and jewel totals have no target to measure; nothing changed. `skill_quest_rates.gd` crashes (null `guard_cancel_frames` in `CombatSim._resolve_hits`) and needs a fix first.
 
 ## Gameplay loop and progression (review 2026-11-11: https://claude.ai/artifact/LEe3bV56Bdnud9nocXqvmD, numbers in project files `gameplay-review/2026-11-11/`, skill `gameplay-review`)
 - [ ] **Pacing and loot level, what is left** (the curve and the one loot level were built 2026-11-11, Proposed): Ricardo's feel of the new pace in play (a level every one to two floors); the Survivor chest's XP still uses the run's level twice (0.1 of a level at 3, 0.9 at 29) and rolls as Medium; Online, a land's chests are each rolled by the server as a whole chest with chest XP, where a solo outing pays a camp's share and none (`WorldKeeper.reward` against `WorldLoot.camp_chest`). (added 2026-11-11; design: [experience.md](design/experience.md#the-curve), [loot-drops.md](design/loot-drops.md#one-loot-level-2026-11-11))
@@ -312,15 +329,21 @@ Fixed 2026-10-28: wheel over a slider or the Glossary, duplicate key bindings (t
 
 ## Balance (only when the user asks)
 - [ ] A **play check of the melee Combos** (2026-10-28, numbers Proposed): every Combo hit is melee now, hit 1 about 72 px (`tools/gen_combo_reach.py`); the bows and the thrown-weapon families lost their ranged Combo, so check they still feel like their class, the 22 degree cone, and the AI soldiers' reach. Ricardo plays it. **Status** `on request`. See [design/weapon-attack-design.md](design/weapon-attack-design.md). (added 2026-10-28, Unique cones thread)
+  Sim 2026-11-13: nothing measurable; unchanged.
 - [ ] A **play check of the reviewed Uniques** (2026-10-27 review, numbers Proposed): Piercing Shot is the Bow's only ranged attack and may feel sluggish at startup 24; Colossus Crush's pull and link, the Orbiting Censer's spin into a front swipe and the narrow thrusts' diagonal reach all need a feel test; Ricardo said he will keep an eye on them. See [design/combat-rework.md](design/combat-rework.md). (added 2026-10-27, Uniques review)
+  Sim 2026-11-13: nothing measurable; unchanged.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] A **play check of Combo to Unique cancels** (2026-10-28, numbers Proposed): 12 Uniques can be canceled into from a Combo hit that connected (`combo_cancel`); check Combo into Earthshaker, Dawn Cleave and Fist Flurry for damage and stamina feel, and whether the other 8 should join. (added 2026-10-28, Combo to Unique cancels; design: [combat-rework.md](design/combat-rework.md#uniques-and-combo-chains-per-weapon-family))
+  Sim 2026-11-13: nothing measurable; unchanged.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 - [ ] A check of the **soldiers**: the soldier armor's defense (Grunt 5, Champion 11, Elite 18), the +5% damage per level line, level 30 soldiers against a level 30 preset, and a pack of Scrap Bow archers (none was done). See [design/races.md](design/races.md#soldier-gear). (added 2026-10-25, soldier gear thread)
+  Sim 2026-11-13: no sim for soldier packs; nothing changed.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] A balance pass after the gear tiers, the requirements ladder, the archetype starts and the gems (none was done; the diminishing-returns thresholds are unchanged). See [content/balance.md](content/balance.md). (added 2026-10-25)
+  Sim 2026-11-13: `balance_sim` and `race_chart --check` as in the damage growth entry; nothing changed.
   **Status:** on request · **Size:** M · **Waiting for:** the user asking
 - [ ] A **play check of the easier soldier packs** (speeds 80 / 75 / 70, attack speed 45 / 50 / 65, longer waits, two attackers at a time, fewer soldiers per room, all Proposed): is a Crypt level 3 or 4 pack fair for one player and for four? Knobs: `data/ai/soldier_*.tres`, `data/units/`, `DungeonTheme.enemies_per_room`. See [design/races.md](design/races.md). (added 2026-10-25, easier soldiers thread)
+  Sim 2026-11-13: nothing measurable; unchanged.
   **Status:** on request · **Size:** S · **Waiting for:** the user asking
 
 

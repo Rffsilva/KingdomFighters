@@ -101,6 +101,9 @@ func _move_sets() -> Array[WeaponData]:
 		if d == "training_dummy" or not ResourceLoader.exists(path):
 			continue
 		var w: WeaponData = load(path)
+		# Monster and Kingdom army weapons have no light attack: not a player move set.
+		if w.light_attack == null:
+			continue
 		var key := w.light_attack.resource_path
 		if by_light.has(key):
 			by_light[key].display_name += ", " + w.display_name
