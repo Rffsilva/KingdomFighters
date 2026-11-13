@@ -8,7 +8,7 @@ extends HuntStage
 
 const LOOK := &"hunt_sp_crescent"
 const AFTER_TICKS := 50
-const CRESCENT_RADIUS := 26.0
+const CRESCENT_RADIUS := 39.0
 const THICK := 0.3
 const COMET_LENGTH := 120.0
 const FALL_HEIGHT := 200.0
@@ -95,4 +95,4 @@ func draw_air(run: Dictionary, al: float) -> void:
 			for n in count(DUST_PUFFS):
 				var ang := (float(n) / (DUST_PUFFS - 1) - 0.5) * 1.6
 				var dv := d.rotated(ang) * DUST_REACH * ease_out(u) * (0.7 + 0.3 * noise(n, 4))
-				facet(me - lift * 0.4 + dv - Vector2(0, 8.0 * u), 9.0 * (1.0 - 0.4 * u), Color(colors[0], 0.7 * al * (1.0 - u)))
+				facet(me - lift * 0.4 + dv - Vector2(0, 8.0 * u), 9.0 * (1.0 - 0.4 * u), Color(colors[0], 0.9 * al * (1.0 - u)))

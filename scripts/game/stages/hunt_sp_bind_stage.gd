@@ -10,11 +10,11 @@ extends HuntStage
 const LOOK := &"hunt_sp_bind"
 const AFTER_TICKS := 50
 const HOLD_TICKS := 44
-const COIL_RADIUS := 22.0
-const NET_RADIUS := 36.0
+const COIL_RADIUS := 30.8
+const NET_RADIUS := 50.4
 const NET_FALL := 60.0
 const LINK := 11.0
-const JAVELIN_LENGTH := 64.0
+const JAVELIN_LENGTH := 89.6
 const PULL_CHEVRONS := 3
 
 

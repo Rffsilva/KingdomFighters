@@ -10,10 +10,10 @@ const LOOK := &"hunt_sp_orbit"
 const AFTER_TICKS := 300
 const ORBIT_RADIUS := 78.0
 const ORBIT_RATE := 0.09
-const CHAKRAM_RADIUS := 14.0
-const AXE_RADIUS := 13.0
+const CHAKRAM_RADIUS := 21.0
+const AXE_RADIUS := 19.5
 const CLONE_HEIGHT := 50.0
-const RAVEN_SPAN := 16.0
+const RAVEN_SPAN := 24.0
 const ANALYTIC_COUNT := {&"chakram": 2, &"hurricane": 2, &"clones": 3, &"raven": 1}
 
 
@@ -57,7 +57,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			&"hurricane":
 				shadow(floor_pt, 8.0, al, 0.7)
 				axe(head, AXE_RADIUS, spin, colors, al)
-				arc(head, AXE_RADIUS * 1.5, spin - 1.2, spin, Color(colors[1], 0.6 * al), 3.0)
+				arc(head, AXE_RADIUS * 1.5, spin - 1.2, spin, Color(colors[1], 0.9 * al), 3.0)
 			&"clones":
 				shadow(floor_pt, 14.0, al)
 				silhouette(floor_pt, CLONE_HEIGHT, Color(style().void_color, 0.6 * al), Color(colors[0], al), sin(spin) * 0.3)

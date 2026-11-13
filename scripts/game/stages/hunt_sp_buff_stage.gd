@@ -7,12 +7,12 @@ extends HuntStage
 
 const LOOK := &"hunt_sp_buff"
 const AFTER_TICKS := 45
-const RING_RADIUS := 34.0
-const EYE_WIDTH := 26.0
+const RING_RADIUS := 47.6
+const EYE_WIDTH := 36.4
 const EYE_LIFT := 40.0
 const GHOST_GAP := 26.0
 const GHOST_HEIGHT := 56.0
-const MOON_RADIUS := 20.0
+const MOON_RADIUS := 28.0
 const CHEVRONS := 3
 
 
@@ -54,7 +54,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		&"ghost":
 			for s in [-1.0, 1.0]:
 				var at := feet + Vector2(GHOST_GAP * s * (0.6 + 0.8 * u), 0)
-				silhouette(at, GHOST_HEIGHT, Color(colors[0], 0.35 * al * fade), Color(colors[1], al * fade), 0.3 * s)
+				silhouette(at, GHOST_HEIGHT, Color(colors[0], 0.9 * al * fade), Color(colors[1], al * fade), 0.3 * s)
 		&"night":
 			var c := head + Vector2(0, -6)
 			v._inked(lune(c, MOON_RADIUS, Vector2(1, 0), 0.3), Color(style().void_color, 0.95 * al * fade), 3.0)

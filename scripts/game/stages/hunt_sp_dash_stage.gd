@@ -8,17 +8,17 @@ extends HuntStage
 
 const LOOK := &"hunt_sp_dash"
 const AFTER_TICKS := 40
-const STREAK_WIDTH := 10.0
+const STREAK_WIDTH := 16.0
 const IMAGE_EVERY := 5
-const IMAGE_LIFE := 18
-const IMAGE_HEIGHT := 56.0
-const ARC_HEIGHT := 46.0
-const CUT_LENGTH := 30.0
+const IMAGE_LIFE := 28
+const IMAGE_HEIGHT := 78.0
+const ARC_HEIGHT := 60.0
+const CUT_LENGTH := 48.0
 const CUTS := 7
-const HIT_TICKS := 30
-const PUFF_RADIUS := 20.0
+const HIT_TICKS := 34
+const PUFF_RADIUS := 30.0
 const FOOT_EVERY := 6
-const WHEEL_RADIUS := 34.0
+const WHEEL_RADIUS := 48.0
 const ZIG := 22.0
 
 
@@ -27,7 +27,7 @@ func after_ticks() -> int:
 
 
 func ghost(_f: FighterState, colors: Array) -> Dictionary:
-	return {"color": Color(colors[0], 0.45 * yield_share()), "every": 2, "most": 5, "life": 12}
+	return {"color": Color(colors[0], 0.8 * yield_share()), "every": 2, "most": 7, "life": 16}
 
 
 func start(run: Dictionary, sim: CombatSim, i: int, f: FighterState) -> void:
@@ -63,27 +63,27 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 	# The path on the floor: a bold line while the move runs.
 	if path.size() > 1 and not ended(run):
 		var tail := to_screen(path[maxi(0, path.size() - 24)])
-		band_line(tail, to, Color(colors[1], 0.5 * al), 5.0, 2.0, 0.4)
+		band_line(tail, to, Color(colors[1], 0.9 * al), 9.0, 3.0, 0.5)
 	match kind_of:
 		&"foot":
 			for n in range(0, path.size(), FOOT_EVERY):
 				var u := 1.0 - clampf(float(_t(run) - n) / (IMAGE_LIFE * 2.0), 0.0, 1.0)
 				var at := to_screen(path[n])
 				if u > 0.0:
-					v.draw_colored_polygon(floor_disc(at, 6.0, 4), Color(colors[0], 0.8 * u * al))
+					v.draw_colored_polygon(floor_disc(at, 9.0, 4), Color(colors[0], 0.9 * u * al))
 		&"clock", &"moment":
-			floor_arc(to, 40.0, 0.0, TAU, Color(colors[0], 0.7 * al), 3.0)
+			floor_arc(to, 40.0, 0.0, TAU, Color(colors[0], 0.9 * al), 3.0)
 			var hand := _t(run) * 0.05
 			band_line(to, ground(to, Vector2.from_angle(hand) * 34.0), Color(colors[1], al), 3.0)
 		&"puffs":
 			if not ended(run):
-				floor_arc(from, PUFF_RADIUS * 1.2, 0.0, TAU, Color(colors[0], 0.6 * al), 3.0)
+				floor_arc(from, PUFF_RADIUS * 1.2, 0.0, TAU, Color(colors[0], 0.9 * al), 3.0)
 	if int(run.hit_tick) >= 0 and kind_of == &"tempest":
 		var prey := to_screen(run.hit_pos)
 		for n in 3:
 			var ang := PI * (0.15 + 0.3 * n)
 			var dv := ground(Vector2.ZERO, Vector2.from_angle(ang)) * ZIG * 1.6
-			band_line(prey - dv, prey + dv, Color(colors[n % 2], 0.7 * al), 3.0)
+			band_line(prey - dv, prey + dv, Color(colors[n % 2], 0.9 * al), 3.0)
 	if kind_of == &"waltz" and not ended(run) and a != null:
 		var spin := _t(run) * 0.5
 		floor_arc(to, WHEEL_RADIUS, spin, spin + 2.4, Color(colors[0], 0.8 * al), 5.0)
@@ -112,8 +112,8 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var u := 1.0 - clampf(float(t - n) / (IMAGE_LIFE * (1.0 if kind_of == &"images" else 2.0)), 0.0, 1.0)
 				if u > 0.0 and n > 0:
 					var at := to_screen(path[n])
-					shadow(at, 12.0, al * u)
-					silhouette(at, IMAGE_HEIGHT, Color(style().void_color, 0.55 * u * al), Color(colors[0], u * al), 0.2)
+					shadow(at, 18.0, al * u)
+					silhouette(at, IMAGE_HEIGHT, Color(style().void_color, 0.9 * u * al), Color(colors[0], u * al), 0.2)
 		&"puffs":
 			for end_pt in [run.origin, run.pos]:
 				var at := to_screen(end_pt)
@@ -126,7 +126,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			var pts := PackedVector2Array()
 			for n in 11:
 				pts.append(lob(from, to, float(n) / 10.0, ARC_HEIGHT) - Vector2(0, 24))
-			band_polyline(pts, Color(colors[0], 0.8 * al), 3.0)
+			band_polyline(pts, Color(colors[0], 0.9 * al), 5.0)
 			var apex := lob(from, to, 0.5, ARC_HEIGHT) - Vector2(0, 24)
 			shadow(from.lerp(to, 0.5) , 14.0, al, 0.4)
 			if kind_of == &"falcon":
@@ -142,7 +142,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
 				var reach: float = {&"thrust": 80.0, &"wraith": 130.0}.get(kind_of, 44.0)
 				var from := prey - d * reach
-				streak(prey, d, reach * 1.2, 9.0, Color(colors[1], 0.7 * fade * al))
+				streak(prey, d, reach * 1.2, 9.0, Color(colors[1], 0.9 * fade * al))
 				knife(prey, d, CUT_LENGTH * (1.6 if kind_of != &"strike" else 1.0), colors, fade * al, false)
 		&"cuts":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
@@ -151,26 +151,26 @@ func draw_air(run: Dictionary, al: float) -> void:
 					var ang := (noise(n, int(run.seed)) - 0.5) * 2.4 + PI * 0.25
 					var off := Vector2(noise(n, 4) - 0.5, noise(n, 5) - 0.5) * 24.0
 					var dv := Vector2.from_angle(ang) * CUT_LENGTH * (0.6 + 0.6 * noise(n, 6))
-					band_line(prey + off - dv, prey + off + dv, Color(colors[n % 2], fade * al), 2.5)
+					band_line(prey + off - dv, prey + off + dv, Color(colors[n % 2], fade * al), 4.5)
 		&"stab":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
 				var feet := prey + Vector2(0, 26)
 				var back := feet - d * 30.0
-				silhouette(back, IMAGE_HEIGHT, Color(style().void_color, 0.7 * fade * al), Color(colors[0], fade * al), 0.0)
+				silhouette(back, IMAGE_HEIGHT, Color(style().void_color, 0.9 * fade * al), Color(colors[0], fade * al), 0.0)
 				stuck(prey + Vector2(0, 8), 0.0, 50.0, colors, fade * al, &"needle")
 		&"slam":
 			if hit_age >= 0 and hit_age < HIT_TICKS:
 				var fade := 1.0 - float(hit_age) / HIT_TICKS
 				var feet := prey + Vector2(0, 26)
 				for n in 6:
-					var dv := ground(Vector2.ZERO, Vector2.from_angle(TAU * n / 6.0 + 0.3)) * 38.0
-					band_line(feet + dv * 0.3, feet + dv, Color(colors[n % 2], fade * al), 3.0)
+					var dv := ground(Vector2.ZERO, Vector2.from_angle(TAU * n / 6.0 + 0.3)) * 56.0
+					band_line(feet + dv * 0.3, feet + dv, Color(colors[n % 2], fade * al), 5.0)
 		&"volley":
 			if not ended(run) and t >= a.startup:
 				for n in 3:
 					var at := to_screen(run.pos) - lift + d * (16.0 + 18.0 * n)
-					arrow(at, d, 36.0, colors, al * (1.0 - 0.2 * n), 2.5)
+					arrow(at, d, 56.0, colors, al * (1.0 - 0.2 * n), 4.5)
 		&"waltz":
 			if not ended(run):
 				var spin := t * 0.5

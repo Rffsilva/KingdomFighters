@@ -121,10 +121,10 @@ func arrow(tip: Vector2, dir: Vector2, length: float, colors: Array, al: float, 
 	dir = dir.normalized()
 	var side := dir.orthogonal()
 	var tail := tip - dir * length
-	band_line(tip - dir * length * 0.12, tail, Color(style().bone, al), width, 3.0, 0.8)
+	band_line(tip - dir * length * 0.12, tail, Color(style().bone, al), width * 1.2, 3.0, 0.8)
 	var head := length * 0.2
-	v._inked(PackedVector2Array([tip, tip - dir * head + side * head * 0.42, tip - dir * head * 0.7,
-		tip - dir * head - side * head * 0.42]), Color(style().arrowhead, al), 2.0)
+	v._inked(PackedVector2Array([tip, tip - dir * head + side * head * 0.55, tip - dir * head * 0.7,
+		tip - dir * head - side * head * 0.55]), Color(style().arrowhead, al), 3.0)
 	for s in [-1.0, 1.0]:
 		var vane := PackedVector2Array([tail + dir * length * 0.22, tail + side * float(s) * length * 0.13 - dir * 2.0,
 			tail + dir * length * 0.04])

@@ -9,10 +9,10 @@ extends HuntStage
 
 const LOOK := &"hunt_sp_throw"
 const AFTER_TICKS := 40
-const KNIFE_LENGTH := 30.0
-const AXE_RADIUS := 13.0
+const KNIFE_LENGTH := 45.0
+const AXE_RADIUS := 19.5
 const SPIN_RATE := 0.5
-const TRAIL_LENGTH := 70.0
+const TRAIL_LENGTH := 105.0
 const GHOST_GAP := 14.0
 const DRIPS := 3
 const FLAKES := 3
@@ -45,13 +45,13 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 			var base := atan2(sim_dir(int(run.facing)).y, sim_dir(int(run.facing)).x)
 			for s in [-1.0, -0.5, 0.0, 0.5, 1.0]:
 				var tip := ground(feet, Vector2.from_angle(base + float(s) * WEDGE_HALF) * WEDGE_REACH * ease_out(u))
-				band_line(feet, tip, Color(colors[1], 0.7 * al), 2.0, 2.0, 0.5)
+				band_line(feet, tip, Color(colors[1], 0.9 * al), 2.0, 2.0, 0.5)
 		&"lotus":
 			for n in PETALS:
 				var ang := TAU * n / PETALS + u * 1.2
 				var tip := ground(feet, Vector2.from_angle(ang) * PETAL_REACH * ease_out(u))
 				var mid := ground(feet, Vector2.from_angle(ang + 0.35) * PETAL_REACH * 0.55 * ease_out(u))
-				v._inked(PackedVector2Array([feet, mid, tip]), Color(colors[n % 2], 0.6 * al), 2.0)
+				v._inked(PackedVector2Array([feet, mid, tip]), Color(colors[n % 2], 0.9 * al), 2.0)
 
 
 func draw_after_floor(run: Dictionary, al: float) -> void:

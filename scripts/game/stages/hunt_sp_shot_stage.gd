@@ -8,16 +8,18 @@ extends HuntStage
 
 const LOOK := &"hunt_sp_shot"
 const AFTER_TICKS := 50
-const SHOT_LENGTH := 70.0
+const SHOT_LENGTH := 105.0
 const LOW_LIFT := 14.0
-const SIGHT_RADIUS := 26.0
-const WAKE_LENGTH := 110.0
-const WAKE_WIDTH := 12.0
-const TWIN_GAP := 9.0
-const HIT_RADIUS := 30.0
-const HIT_TICKS := 40
+const SIGHT_RADIUS := 40.0
+const WAKE_LENGTH := 150.0
+const WAKE_WIDTH := 18.0
+const TWIN_GAP := 14.0
+const HIT_RADIUS := 46.0
+const HIT_TICKS := 44
 const DUST_CHEVRONS := 3
-const MARK_HEIGHT := 78.0
+const MARK_HEIGHT := 90.0
+## How much bigger the hit marks (heart, chevrons, legs, cross) draw than their base shapes.
+const MARK_BOOST := 1.6
 
 
 func after_ticks() -> int:
@@ -81,20 +83,20 @@ func draw_air(run: Dictionary, al: float) -> void:
 				for s in [-1.0, 1.0]:
 					var off := d.orthogonal() * TWIN_GAP * float(s)
 					streak(head + off, d, WAKE_LENGTH, WAKE_WIDTH * 0.6, Color(colors[1], 0.55 * al))
-					arrow(head + off - d * 14.0 * float(s) * -0.5, d, SHOT_LENGTH * 0.8, colors, al, 3.0)
+					arrow(head + off - d * 14.0 * float(s) * -0.5, d, SHOT_LENGTH * 0.8, colors, al, 5.0)
 			&"bolt":
-				bolt(head - d * WAKE_LENGTH, head, Color(colors[0], al), 4.0, v.sim.tick)
-				arrow(head, d, SHOT_LENGTH * 0.8, colors, al, 4.0)
+				bolt(head - d * WAKE_LENGTH, head, Color(colors[0], al), 6.0, v.sim.tick)
+				arrow(head, d, SHOT_LENGTH * 0.8, colors, al, 6.0)
 			&"line":
 				band_line(head - d * WAKE_LENGTH * 2.2, head, Color(colors[1], 0.8 * al), 3.0, 2.0, 0.5)
-				arrow(head, d, SHOT_LENGTH, colors, al, 3.0)
+				arrow(head, d, SHOT_LENGTH, colors, al, 5.0)
 			&"split":
 				for s in [-0.2, 0.0, 0.2]:
 					streak(head, d.rotated(float(s)), WAKE_LENGTH * 0.7, WAKE_WIDTH * 0.5, Color(colors[1], 0.5 * al))
-				arrow(head, d, SHOT_LENGTH, colors, al, 3.0)
+				arrow(head, d, SHOT_LENGTH, colors, al, 5.0)
 			_:
 				streak(head, d, WAKE_LENGTH, WAKE_WIDTH, Color(colors[1], 0.5 * al))
-				arrow(head, d, SHOT_LENGTH, colors, al, 3.0)
+				arrow(head, d, SHOT_LENGTH, colors, al, 5.0)
 	if StringName(variant(run).get("muzzle", &"")) == &"flip" and not ended(run):
 		var me := to_screen(run.pos)
 		var u := clampf(float(int(run.at)) / maxf(a_startup(run) + 8.0, 1.0), 0.0, 1.0)
@@ -127,21 +129,21 @@ func _hit_air(run: Dictionary, al: float) -> void:
 	match StringName(variant(run).get("hit", &"")):
 		&"heart":
 			for sx in [-1.0, 1.0]:
-				facet(c + Vector2(6.0 * sx, -4.0 - 8.0 * ease_out(float(s) / HIT_TICKS)), 7.0, Color(colors[0], al * fade))
-			v._inked(PackedVector2Array([c + Vector2(-12, -4), c + Vector2(12, -4), c + Vector2(0, 14)]), Color(colors[0], al * fade), 2.0)
+				facet(c + Vector2(6.0 * sx, -4.0 - 8.0 * ease_out(float(s) / HIT_TICKS)) * MARK_BOOST, 7.0 * MARK_BOOST, Color(colors[0], al * fade))
+			v._inked(PackedVector2Array([c + Vector2(-12, -4) * MARK_BOOST, c + Vector2(12, -4) * MARK_BOOST, c + Vector2(0, 14) * MARK_BOOST]), Color(colors[0], al * fade), 2.0)
 		&"pin":
-			stuck(feet + Vector2(0, 4), 0.25, 54.0, colors, al * fade)
+			stuck(feet + Vector2(0, 4), 0.25, 54.0 * MARK_BOOST, colors, al * fade)
 		&"chevron":
 			for n in 3:
 				var at := feet - Vector2(0, MARK_HEIGHT - 12.0 * n)
-				band_polyline(PackedVector2Array([at + Vector2(-9, -6), at + Vector2(0, 3), at + Vector2(9, -6)]),
-					Color(colors[n % 2], al * fade), 3.0)
+				band_polyline(PackedVector2Array([at + Vector2(-9, -6) * MARK_BOOST, at + Vector2(0, 3) * MARK_BOOST, at + Vector2(9, -6) * MARK_BOOST]),
+					Color(colors[n % 2], al * fade), 5.0)
 		&"legs":
-			band_line(feet + Vector2(-16, -6), feet + Vector2(16, -2), Color(colors[0], al * fade), 4.0)
-			band_line(feet + Vector2(-12, -1), feet + Vector2(12, 3), Color(colors[1], al * fade), 2.5)
+			band_line(feet + Vector2(-16, -6) * MARK_BOOST, feet + Vector2(16, -2) * MARK_BOOST, Color(colors[0], al * fade), 6.0)
+			band_line(feet + Vector2(-12, -1) * MARK_BOOST, feet + Vector2(12, 3) * MARK_BOOST, Color(colors[1], al * fade), 4.0)
 		&"cross":
 			for sg in [-1.0, 1.0]:
-				band_line(c + Vector2(-14, -14 * sg), c + Vector2(14, 14 * sg), Color(colors[0], al * fade), 3.5)
+				band_line(c + Vector2(-14, -14 * sg) * MARK_BOOST, c + Vector2(14, 14 * sg) * MARK_BOOST, Color(colors[0], al * fade), 5.5)
 
 
 func _hit_floor(run: Dictionary, al: float) -> void:
