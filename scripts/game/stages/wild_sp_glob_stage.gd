@@ -36,9 +36,9 @@ func _body(run: Dictionary) -> Array:
 		&"hoard":
 			return [style().dirt, style().grace]
 		&"magma":
-			return [style().stone.darkened(0.3), c[1]]
+			return [c[0], c[1]]
 		&"slag":
-			return [style().iron, c[0]]
+			return [c[0].darkened(0.1), c[1]]
 	return c
 
 

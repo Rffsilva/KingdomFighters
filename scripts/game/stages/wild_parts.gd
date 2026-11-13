@@ -1016,27 +1016,33 @@ func gather_over(run: Dictionary, feet: Vector2, kind: StringName, al: float, si
 ## A tapered trail with volume behind a flying emblem: a dark underside, a lit body and a bright core line, three times
 ## as long as the head, with a soft shadow on the floor below.
 const TRAIL_LEN := 3.2
-const TRAIL_WIDTH := 1.0
-const TRAIL_TAIL := 0.25
+const TRAIL_BALLS := 7
+const TRAIL_R := 0.42
+const TRAIL_RIBBON := 0.5
+const TRAIL_GLOW := 1.5
+## A flying emblem's tail: a stream of shrinking, fading lit balls at its height (a comet, with volume), a glowing
+## ribbon lying on the floor under it and a wash of its colour; no flat wedge.
 func trail(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> void:
 	if size < 4.0 or al <= 0.01:
 		return
 	size *= SP_EMBLEM_BOOST
 	var back := -dir.normalized()
-	var side := back.orthogonal()
 	var span := size * TRAIL_LEN
-	var w := size * TRAIL_WIDTH * 0.5
 	var glow: Color = colors[0]
 	var core: Color = colors[1]
-	var tail := TRAIL_TAIL
-	var lift := Vector2(0, w * 0.25)
-	v.draw_colored_polygon(PackedVector2Array([c - side * w + lift, c + back * span - side * w * tail + lift,
-		c + back * span + side * w * tail + lift, c + side * w + lift]), Color(shade_tone(glow), 0.8 * al))
-	v.draw_colored_polygon(PackedVector2Array([c - side * w * 0.9 - lift, c + back * span * 0.92 - side * w * tail * 0.8 - lift,
-		c + back * span * 0.92 + side * w * tail * 0.8 - lift, c + side * w * 0.9 - lift]), Color(glow, 0.92 * al))
-	v.draw_colored_polygon(PackedVector2Array([c - side * w * 0.45 - lift, c + back * span * 0.7 - lift,
-		c + side * w * 0.45 - lift]), Color(lit_tone(core), 0.85 * al))
-	drop_shadow(c + Vector2(0, EMBLEM_FLOOR) + back * span * 0.5, EMBLEM_FLOOR, size * 0.5, al * 0.4)
+	# The ribbon on the floor: a thin tapered strip with a lit middle, under the stream.
+	var floor_c := c + Vector2(0, EMBLEM_FLOOR)
+	var side := back.orthogonal() * Vector2(1.0, ArenaView.Y_SCALE)
+	var w := size * TRAIL_RIBBON * 0.5
+	v.draw_colored_polygon(PackedVector2Array([floor_c - side * w, floor_c + back * span - side * w * 0.2,
+		floor_c + back * span + side * w * 0.2, floor_c + side * w]), Color(glow, 0.45 * al))
+	v.draw_colored_polygon(PackedVector2Array([floor_c - side * w * 0.4, floor_c + back * span * 0.8, floor_c + side * w * 0.4]),
+		Color(core, 0.45 * al))
+	wash(c + back * span * 0.35, size * TRAIL_GLOW * 0.5, Color(glow, 0.22 * al))
+	for k in range(TRAIL_BALLS, 0, -1):
+		var u := float(k) / TRAIL_BALLS
+		var at := c + back * span * u
+		solid_ball(at, size * TRAIL_R * (1.0 - 0.7 * u), glow.lerp(core, 0.5 * (1.0 - u)), al * (0.9 - 0.55 * u), false)
 
 
 ## Faded echoes of a flying emblem behind it, along -dir, `n` of them `gap` px apart.
