@@ -20,6 +20,8 @@ const STAGES := {
 	&"faith_ascension": preload("res://scripts/game/stages/faith_ascension_stage.gd"),
 	&"faith_sp_emblem": preload("res://scripts/game/stages/faith_sp_emblem_stage.gd"),
 	&"faith_sp_burst": preload("res://scripts/game/stages/faith_sp_burst_stage.gd"),
+	&"faith_sp_pillar": preload("res://scripts/game/stages/faith_sp_pillar_stage.gd"),
+	&"faith_sp_zone": preload("res://scripts/game/stages/faith_sp_zone_stage.gd"),
 }
 
 ## Skill id (every follow-up of its chain too) -> look name.
@@ -103,4 +105,21 @@ const SKILLS := {
 	&"judgment_bell": &"faith_sp_burst",
 	&"temple_bell": &"faith_sp_burst",
 	&"chains_of_light": &"faith_sp_burst",
+	&"column_of_judgment": &"faith_sp_pillar",
+	&"holy_pillar": &"faith_sp_pillar",
+	&"pillar_of_dawn": &"faith_sp_pillar",
+	&"pillar_of_judgment": &"faith_sp_pillar",
+	&"judgment_smite": &"faith_sp_pillar",
+	&"bell_of_judgment": &"faith_sp_pillar",
+	&"sunlit_page": &"faith_sp_pillar",
+	&"thousand_prayers": &"faith_sp_pillar",
+	&"storm_lotus": &"faith_sp_pillar",
+	&"consecrate": &"faith_sp_zone",
+	&"consecrated_ground": &"faith_sp_zone",
+	&"sacred_brand": &"faith_sp_zone",
+	&"sacred_seal": &"faith_sp_zone",
+	&"sanctified_ground": &"faith_sp_zone",
+	&"pyre_of_faith": &"faith_sp_zone",
+	&"hallowed_embers": &"faith_sp_zone",
+	&"burning_ground": &"faith_sp_zone",
 }

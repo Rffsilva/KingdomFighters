@@ -529,3 +529,20 @@ func spikes(c: Vector2, r0: float, r1: float, n: int, colors: Array, al: float, 
 	for k in n:
 		var d := Vector2.from_angle(turn + TAU * k / n)
 		band_line(c + d * r0, c + d * r1, Color(colors[1], al), 3.0, 2.0)
+
+
+## The run's ground strike (a Special's pillar, bell, rune or fire that lands on one spot): the spot is
+## tracked through the startup and then kept; its age counts from the head's startup (not from the live
+## projectile, which a short strike may have left between two frames). One {foot (screen), r (the
+## projectile's radius px), age (ticks since it landed, -1 before), life (its lifetime), id, k, warn (0 once
+## landed, else 0..1 through the startup)}; none for a Skill without a projectile.
+func ground_strikes(run: Dictionary) -> Array:
+	var head: ActionData = run.head
+	if head == null or head.projectile == null:
+		return []
+	var me := int(run.get("me", -1))
+	var f: FighterState = v.sim.fighters[me] if me >= 0 and me < v.sim.fighters.size() else null
+	var foot := track_spot(run, f)
+	var age := since_peak(run)
+	return [{"foot": foot, "r": float(head.projectile.radius), "age": age if age >= 0 else -1,
+		"life": head.projectile.lifetime, "id": head.id, "k": 0, "warn": startup_share(run) if age < 0 else 0.0}]
