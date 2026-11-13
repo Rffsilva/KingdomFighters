@@ -9,21 +9,27 @@ extends "res://scripts/game/stages/faith_parts.gd"
 const LOOK := &"faith_sp_emblem"
 const AFTER_TICKS := 46
 ## The emblem: its size, how high over the feet it hangs, how far it rises while it fades, the fade.
-const SIZE := 60.0
-const HANG := 150.0
+const SIZE := 78.0
+const HANG := 172.0
 const RISE := 26.0
 const FADE_TICKS := 30
 ## The floor ring (a fighter's size) and the ticks it takes to open.
-const RING_RADIUS := 69.0
+const RING_RADIUS := 96.0
 const RING_TICKS := 12
 const POOL_ALPHA := 0.9
 ## Plates, drops, notes and arcs.
 const PLATES := 4
-const PLATE_ORBIT := 45.0
-const DROPS := 5
-const NOTES := 3
+const PLATE_SIZE := 38.0
+## The standing pieces: sceptre width, banner size; floor glow and the rising motes.
+const SCEPTRE_WIDTH := 14.0
+const BANNER := 46.0
+const MOTE_COUNT := 10
+const MOTE_RISE := 120.0
+const PLATE_ORBIT := 52.0
+const DROPS := 9
+const NOTES := 4
 const ARCS := 3
-const SCEPTRE_HEIGHT := 117.0
+const SCEPTRE_HEIGHT := 150.0
 const SCEPTRE_AHEAD := 30.0
 ## The drop shadow's width (share of the emblem), the cross's spin per tick, the plates' height over the feet.
 ## How far in front of the caster the shield stands (flat px) and how far it floats over the floor.
@@ -31,7 +37,7 @@ const SHIELD_FRONT := 44.0
 const SHIELD_FLOAT := 8.0
 const SHADOW_SIZE := 0.9
 const CROSS_TURN := 0.03
-const PLATE_HEIGHT := 38.0
+const PLATE_HEIGHT := 52.0
 
 ## Per Special: emblem.
 const VARIANTS := {
@@ -72,13 +78,17 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var g := gather(run)
 	var age := since_peak(run)
 	if age < 0:
-		wash(c, RING_RADIUS * g, Color(colors[0], 0.18 * al * g))
-		floor_ring(c, RING_RADIUS * 0.5 * g, colors, al * g * 0.8, 3.0)
+		wash(c, RING_RADIUS * g, Color(colors[0], 0.25 * al * g))
+		floor_oval(c, RING_RADIUS * 0.6 * g, colors, al * g * 0.8)
+		floor_ring(c, RING_RADIUS * 0.7 * g, colors, al * g * 0.8, 4.0)
 		return
 	var u := ease_out(float(age) / RING_TICKS)
 	var fade := clampf(1.0 - float(age) / (RING_TICKS + FADE_TICKS), 0.0, 1.0)
-	light_pool(c, RING_RADIUS * 0.7, colors[0], al * fade * POOL_ALPHA)
-	floor_ring(c, RING_RADIUS * u, colors, al * fade, 4.0)
+	floor_oval(c, RING_RADIUS * 0.8, colors, al * fade)
+	light_pool(c, RING_RADIUS * 0.9, colors[0], al * fade * POOL_ALPHA)
+	floor_wave(c, RING_RADIUS * u, 12.0, 6.0, Color(colors[0], 1.0), al * fade)
+	floor_ring(c, RING_RADIUS * u, colors, al * fade, 5.0)
+	motes(c, RING_RADIUS * 0.8, MOTE_COUNT, MOTE_RISE, colors, al * fade, int(run.seed))
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
@@ -122,21 +132,21 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		&"drops":
 			_drops(at, s, colors, a, int(run.seed))
 		&"sun":
-			sun(at, s * 0.5, 12, 1.7, colors, a, tick() * 0.04)
+			sun(at, s * 0.7, 12, 1.8, colors, a, tick() * 0.04)
 		&"prayer":
 			halo(at - Vector2(0, s * 0.5), s * 0.42, colors, a, 0.35, 3.0)
-			palm(at + Vector2(-s * 0.1, s * 0.1), s * 0.9, -PI * 0.5 - 0.2, colors, a)
-			palm(at + Vector2(s * 0.1, s * 0.1), s * 0.9, -PI * 0.5 + 0.2, colors, a)
+			palm(at + Vector2(-s * 0.1, s * 0.1), s * 1.3, -PI * 0.5 - 0.2, colors, a)
+			palm(at + Vector2(s * 0.1, s * 0.1), s * 1.3, -PI * 0.5 + 0.2, colors, a)
 		&"notes":
 			for k in NOTES:
 				var u := float(k) / NOTES
 				var p := at + Vector2((u - 0.33) * s * 1.7, -sin(u * PI) * s * 0.4 + sin(tick() * 0.15 + k) * 4.0)
-				note(p, s * 0.8, colors, a, c)
+				note(p, s * 1.15, colors, a, c)
 		&"arcs":
 			for k in ARCS:
 				var rise := fmod(tick() * 0.02 + float(k) / ARCS, 1.0)
 				var ring_a := a * sin(rise * PI)
-				halo(c - Vector2(0, 14.0 + rise * 80.0), PLATE_ORBIT * (1.3 - 0.3 * rise), colors, ring_a, 0.3, 3.0)
+				halo(c - Vector2(0, 14.0 + rise * 90.0), PLATE_ORBIT * (1.5 - 0.3 * rise), colors, ring_a, 0.3, 8.0)
 		&"flame":
 			flame(at + Vector2(0, s * 0.6), s * 1.4, colors, a, int(run.seed))
 			halo(at + Vector2(0, s * 0.6), s * 0.55, colors, a * 0.8, 0.3, 2.5)
@@ -150,14 +160,14 @@ func _plates(c: Vector2, colors: Array, a: float) -> void:
 	order.sort_custom(func(x, y): return sin(x) < sin(y))
 	for ang: float in order:
 		var p := c + Vector2(cos(ang) * PLATE_ORBIT, sin(ang) * PLATE_ORBIT * ArenaView.Y_SCALE - PLATE_HEIGHT)
-		shield(p, 20.0 * orbit_scale(ang), colors, a * (0.7 if sin(ang) < 0.0 else 1.0))
+		shield(p, PLATE_SIZE * orbit_scale(ang), colors, a * (0.7 if sin(ang) < 0.0 else 1.0))
 
 
 func _drops(at: Vector2, s: float, colors: Array, a: float, seed: int) -> void:
 	for k in DROPS:
 		var life := fmod(tick() * 0.025 + noise(k, seed), 1.0)
 		var p := at + Vector2((noise(k, seed + 3) - 0.5) * s * 1.6, s * 0.5 - life * s * 1.2)
-		var h := s * 0.32
+		var h := s * 0.5
 		var col := Color(colors[0], 1.0)
 		solid_spike(p + Vector2(0, h * 0.2), h * 0.9, h * 0.7, col, a * (1.0 - life))
 		solid_ball(p + Vector2(0, h * 0.1), h * 0.34, col, a * (1.0 - life))
@@ -169,6 +179,8 @@ func _sceptre(run: Dictionary, c: Vector2, colors: Array, a: float) -> void:
 	var foot := c + dir * SCEPTRE_AHEAD
 	var rise := ease_out(gather(run))
 	var top := foot - Vector2(0, SCEPTRE_HEIGHT * rise)
-	cast(foot, 8.0, SCEPTRE_HEIGHT * rise, a)
-	solid_pillar(foot, SCEPTRE_HEIGHT * rise, 8.0, Color(colors[0], 1.0), a)
-	cross(top - Vector2(0, 14), 28.0 * rise, colors, a, tick() * CROSS_TURN)
+	cast(foot, SCEPTRE_WIDTH, SCEPTRE_HEIGHT * rise, a)
+	solid_pillar(foot, SCEPTRE_HEIGHT * rise, SCEPTRE_WIDTH, Color(colors[0], 1.0), a)
+	var flag := PackedVector2Array([top + Vector2(4, 4), top + Vector2(BANNER * rise, 10), top + Vector2(BANNER * rise * 0.7, BANNER * 0.5 * rise), top + Vector2(BANNER * rise, BANNER * rise), top + Vector2(4, BANNER * rise * 0.9)])
+	thick(flag, side_vec(5.0), Color(colors[1], 1.0), a)
+	solid_ball(top - Vector2(0, 8), 10.0 * rise, Color(colors[1], 1.0), a)

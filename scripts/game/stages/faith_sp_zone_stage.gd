@@ -11,8 +11,15 @@ const LOOK := &"faith_sp_zone"
 const AFTER_TICKS := 30
 const FADE_TICKS := 20
 const FALLBACK_R := 60.0
-const MOTES := 8
-const MOTE_RISE := 60.0
+const MOTES := 16
+const PLATE_SHARE := 0.95
+const WAVE_BAND := 12.0
+const WAVE_RISE := 6.0
+const TILE_RISE := 9.0
+const MOTE_SIZE := 4.5
+const EMBER_SIZE := 8.0
+const BRAND_ARM := 0.8
+const MOTE_RISE := 100.0
 const CANDLES := 4
 const FLAME_RING := 10
 const FLAME_HEIGHT := 60.0
@@ -74,7 +81,10 @@ func floor_layer(run: Dictionary, al: float) -> void:
 		var a := al * live
 		var u := ease_out(float(int(s.age) + 1) / 6.0)
 		var turn := float(int(s.age)) * RING_TURN * TAU
-		wash(foot, r * u, Color(colors[0], 0.22 * a))
+		wash(foot, r * u, Color(colors[0], 0.3 * a))
+		if form not in [&"patch", &"flames"]:
+			floor_oval(foot, r * u * PLATE_SHARE, colors, a)
+			floor_wave(foot, r * u, WAVE_BAND, WAVE_RISE, Color(colors[0], 1.0), a)
 		match form:
 			&"circle":
 				floor_ring(foot, r * u, colors, a, 4.0)
@@ -84,10 +94,17 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				floor_crack(PackedVector2Array([ground(foot, Vector2(-arm * 0.6, -arm * 0.3)), ground(foot, Vector2(arm * 0.6, -arm * 0.3))]), 5.0, FLOOR_POLY_RISE, Color(colors[1], 1.0), a, 0.6)
 			&"patch":
 				var h := r * 0.95 * u
-				floor_poly(foot, PackedVector2Array([Vector2(-h, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)]), Color(colors[0], 0.4 * a), 3.0)
-				floor_poly(foot, PackedVector2Array([Vector2(-h * 0.6, -h * 0.6), Vector2(h * 0.6, -h * 0.6), Vector2(h * 0.6, h * 0.6), Vector2(-h * 0.6, h * 0.6)]), Color(colors[1], 0.25 * a), 2.0)
+				solid_slab(foot + Vector2(0, TILE_RISE), h * 2.0, h * 2.0, TILE_RISE, Color(colors[0], 1.0), a, 0.0)
+				var top := foot - Vector2(0, 0)
+				floor_oval(foot - Vector2(0, TILE_RISE), h * 0.7, colors, a)
+				for q in 4:
+					var d := Vector2.from_angle(PI * 0.25 + PI * 0.5 * q)
+					floor_crack(PackedVector2Array([ground(foot - Vector2(0, TILE_RISE), d * h * 0.35), ground(foot - Vector2(0, TILE_RISE), d * h * 0.9)]), 5.0, 1.0, Color(colors[1], 1.0), a, 0.9)
 			&"brand":
 				floor_ring(foot, r * u, colors, a, 4.0)
+				var arm := r * BRAND_ARM * u
+				floor_crack(PackedVector2Array([ground(foot, Vector2(0, -arm)), ground(foot, Vector2(0, arm))]), 9.0, 2.0, Color(colors[1], 1.0), a, 0.95)
+				floor_crack(PackedVector2Array([ground(foot, Vector2(-arm * 0.7, -arm * 0.2)), ground(foot, Vector2(arm * 0.7, -arm * 0.2))]), 9.0, 2.0, Color(colors[1], 1.0), a, 0.95)
 			&"seal":
 				floor_ring(foot, r * u, colors, a, 4.0)
 				seal_walls(foot, r * u, WALL_HEIGHT, colors, a)
@@ -113,7 +130,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				for n in count(EMBERS):
 					var at := ground(foot, Vector2.from_angle(TAU * noise(n, int(run.seed))) * r * sqrt(noise(n, 5)) * 1.2)
 					var blink := 0.6 + 0.4 * sin(tick() * 0.3 + n)
-					solid_rock(at, 4.0, n, Color(colors[1], 1.0), a * blink)
+					solid_rock(at, EMBER_SIZE, n, Color(colors[1], 1.0), a * blink)
 			&"flames":
 				floor_ring(foot, r * u, colors, a * 0.8, 3.0)
 
@@ -169,10 +186,10 @@ func stand_layer(run: Dictionary, al: float, _front: bool) -> void:
 					stand(p, func():
 						tongue(p, FLAME_HEIGHT * rise * (0.8 + 0.4 * noise(n, seed)), 22.0, colors, a, n))
 			&"embers":
-				for n in 2:
-					var p := ground(foot, Vector2(-r * 0.4 + n * r * 0.8, 0.0))
+				for n in 4:
+					var p := ground(foot, Vector2.from_angle(TAU * n / 4.0 + 0.7) * r * 0.55)
 					stand(p, func():
-						tongue(p, 24.0 * rise, 14.0, colors, a, n))
+						tongue(p, 40.0 * rise, 24.0, colors, a, n))
 
 
 func _motes(foot: Vector2, r: float, a: float, seed: int, colors: Array, burst: bool) -> void:
@@ -181,4 +198,4 @@ func _motes(foot: Vector2, r: float, a: float, seed: int, colors: Array, burst: 
 		var p := ground(foot, Vector2.from_angle(TAU * noise(n, seed + 7)) * r * 0.8 * sqrt(noise(n, seed + 9)))
 		var top := p - Vector2(0, life * MOTE_RISE * (1.6 if burst else 1.0))
 		stand(p, func():
-			solid_ball(top, 2.5, Color(colors[1], 1.0), a * (1.0 - life), false))
+			solid_ball(top, MOTE_SIZE, Color(colors[1], 1.0), a * (1.0 - life), false))

@@ -19,22 +19,25 @@ const DOOR_WIDTH := 0.9
 const OPEN_TICKS := 16
 const SPIRAL_ARMS := 4
 ## Thunder: the cloud ring's height and size (share of radius), a bolt's life, scorches kept.
-const CLOUD_HEIGHT := 220.0
+const CLOUD_HEIGHT := 170.0
 const CLOUD_SHARE := 0.8
-const BOLT_TICKS := 8
+const BOLT_TICKS := 14
+const STORM := Color(0.3, 0.32, 0.45)
+const BOLT_FLASH := 46.0
 const SCORCHES := 9
 ## Spears: one lands every this many ticks, how long it falls, its length, at most this many stand.
-const SPEAR_EVERY := 6
+const SPEAR_EVERY := 3
 const SPEAR_FALL := 6
-const SPEAR_LENGTH := 90.0
-const SPEARS_MAX := 30
+const SPEAR_LENGTH := 160.0
+const SPEARS_MAX := 36
 ## Doors: thickness, the light pool's offset; the cross's spin per tick; a bolt's steps, jag and width.
 const DOOR_DEPTH := 8.0
 const DOOR_POOL := 12.0
 const CROSS_TURN := 0.03
 const ZAP_STEPS := 5
-const ZAP_JAG := 30.0
-const ZAP_WIDTH := 9.0
+const ZAP_JAG := 48.0
+const ZAP_WIDTH := 24.0
+const SPEAR_WIDTH := 18.0
 const SPEAR_SLANT := Vector2(70.0, -220.0)
 
 ## Per Super: form (gate, thunder, spears).
@@ -104,8 +107,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				if int(s.age) >= SPEAR_FALL:
 					var u := float(int(s.age) - SPEAR_FALL) / 10.0
 					if u < 1.0:
-						floor_wave(s.foot, 26.0 * ease_out(u), 5.0, 4.0, Color(colors[1], 1.0), mark * (1.0 - u))
-					shadow(s.foot, 7.0, mark)
+						floor_wave(s.foot, 46.0 * ease_out(u), 8.0, 5.0, Color(colors[1], 1.0), mark * (1.0 - u))
+					light_pool(s.foot, 30.0, colors[1], mark * (1.0 - u))
+					shadow(s.foot, 10.0, mark)
 				else:
 					shadow(s.foot, 4.0 + 6.0 * float(s.age) / SPEAR_FALL, mark * 0.6)
 
@@ -176,9 +180,9 @@ func _spear(foot: Vector2, u: float, colors: Array, al: float) -> void:
 	if u >= 1.0:
 		tip = foot - slant * 6.0
 		butt = tip + slant * SPEAR_LENGTH
-	cast(foot, 5.0, SPEAR_LENGTH * 0.5, al * u)
-	solid_blade(butt, tip, 9.0, Color(colors[0], 1.0), al)
-	solid_blade(tip + slant * 26.0, tip - slant * 4.0, 20.0, Color(colors[1], 1.0), al)
+	cast(foot, 9.0, SPEAR_LENGTH * 0.5, al * u)
+	solid_blade(butt, tip, SPEAR_WIDTH, Color(colors[0], 1.0), al)
+	solid_blade(tip + slant * 50.0, tip - slant * 6.0, SPEAR_WIDTH * 2.2, Color(colors[1], 1.0), al)
 
 
 ## Two door leaves under an arch, standing on `foot`, swinging open with `open` (each leaf narrows as it turns):
@@ -211,7 +215,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 	var open := _open(run) if since_peak(run) >= 0 else 0.0
 	var sky := c - Vector2(0, CLOUD_HEIGHT)
 	var a := al * maxf(g, open)
-	cloud_ring(sky, r * CLOUD_SHARE, maxf(open, 0.3 * g), colors, a)
+	cloud_ring(sky, r * CLOUD_SHARE, maxf(open, 0.3 * g), colors, a, 14, STORM, 5)
 	# The small gate at the cloud's heart: a glowing ball.
 	solid_ball(sky, 16.0, Color(colors[1], 1.0), a * maxf(open, 0.4))
 	for s in _bolts(run):
@@ -222,6 +226,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		var spot: Vector2 = s.spot
 		var from := sky + (spot - c) * 0.5
 		_zap(from, spot, int(s.k) + tick(), colors, al * (1.0 - u))
+		solid_ball(spot - Vector2(0, 8.0), BOLT_FLASH * (1.0 - u), Color(colors[1], 1.0), al * (1.0 - u), false)
 		if age == 0:
 			light(spot, 120.0, colors[0])
 

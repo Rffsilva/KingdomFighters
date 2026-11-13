@@ -18,26 +18,31 @@ const AFTER_TICKS := 90
 const CHEST := 34.0
 const CONE := 0.7
 ## Whip: lash life and length (share of reach), the final lash's extra length.
-const LASH_TICKS := 6
+const LASH_TICKS := 14
 const LASH_SHARE := 1.4
 const FINAL_EXTRA := 1.9
 ## Zealot: star life and size; the finisher's star.
-const STAR_TICKS := 6
-const STAR_SIZE := 32.0
-const FINAL_STAR := 52.0
+const STAR_TICKS := 14
+const STAR_SIZE := 70.0
+const FINAL_STAR := 110.0
 ## Verdict: the sword's length and how high it hangs, ticks it holds after.
-const SWORD := 120.0
-const SWORD_HANG := 150.0
+const SWORD := 190.0
+const SWORD_HANG := 220.0
 const SWORD_HOLD := 50
 ## Crusade: banner size and pole height; fires on the trail; the smite cross.
-const POLE := 96.0
-const BANNER_W := 46.0
-const BANNER_H := 34.0
+const POLE := 150.0
+const BANNER_W := 96.0
+const BANNER_H := 62.0
 const TRAIL_FIRES := 8
-const SMITE_CROSS := 96.0
+const SMITE_CROSS := 130.0
 const SMITE_TICKS := 24
 ## A lash's width, the banner cloth's thickness, the cross's spin per tick.
-const LASH_WIDTH := 8.0
+const LASH_WIDTH := 20.0
+## Floor plate under a landed blow (px), the flames of a trail, the zealot trail count.
+const PLATE_R := 70.0
+const TRAIL_FLAME := 56.0
+const WAVE_BAND := 12.0
+const WAVE_RISE := 6.0
 const BANNER_DEPTH := 4.0
 const CROSS_TURN := 0.03
 
@@ -89,6 +94,10 @@ func floor_layer(run: Dictionary, al: float) -> void:
 					var tip := ground(to_screen(run.pos), d * _reach(run) * FINAL_EXTRA)
 					var base := ground(to_screen(run.pos), d * 30.0)
 					floor_crack(PackedVector2Array([base, tip]), 7.0, FLOOR_POLY_RISE, Color(ArenaView.STYLE.ink.lerp(colors[0], 0.5), 1.0), 0.8 * al, 0.5)
+		&"zealot":
+			var from := to_screen(run.origin)
+			if from.distance_to(feet) > 10.0:
+				floor_crack(PackedVector2Array([from, feet]), 14.0, FLOOR_POLY_RISE, Color(colors[0], 1.0), 0.6 * al, 1.0)
 		&"verdict":
 			var spot := ground(to_screen(run.origin), d * (float((run.head as ActionData).move_distance) + 60.0))
 			if not _is_finisher(run) and not ended(run):
@@ -98,7 +107,9 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				var u := clampf(float(t) / 16.0, 0.0, 1.0)
 				if not ended(run):
 					floor_ring(feet, float(run.reach) * ease_out(u), colors, al * (1.0 - u), 6.0)
-				shadow(spot, 12.0, al)
+				shadow(spot, 18.0, al)
+				floor_oval(spot, PLATE_R, colors, al * (1.0 - u * 0.5))
+				floor_wave(spot, float(run.reach) * 0.6 * ease_out(u), WAVE_BAND, WAVE_RISE, Color(colors[0], 1.0), al * (1.0 - u))
 				# Cracks from where the sword went in.
 				for k in 5:
 					var cd := Vector2.from_angle(TAU * k / 5.0 + 0.4)
@@ -120,6 +131,14 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 		&"whip", &"zealot":
 			if ended(run):
 				return
+			if _form(run) == &"zealot" and not front:
+				var from := to_screen(run.origin)
+				for k in TRAIL_FIRES:
+					var fu := (k + 0.5) / TRAIL_FIRES
+					var foot := from.lerp(feet, fu)
+					if foot.distance_to(feet) < 20.0:
+						continue
+					tongue(foot, TRAIL_FLAME * (0.6 + 0.6 * noise(k, 3)), 30.0, colors, al, k)
 			var tip_side := ground(feet, d * 40.0)
 			if is_front(run, tip_side) != front:
 				return
@@ -139,9 +158,13 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 					var dd := d.rotated(ang)
 					if whip:
 						_lash(feet - Vector2(0, CHEST), dd, _reach(run) * LASH_SHARE * ease_out(u * 2.0), k, colors, al * (1.0 - u))
+						var lt := ground(feet, dd * _reach(run) * LASH_SHARE * ease_out(u * 2.0)) - Vector2(0, CHEST)
+						sun(lt, 12.0 * (1.0 + u), 4, 2.6, colors, al * (1.0 - u), float(k))
 					else:
 						var spot := ground(feet, dd * _reach(run) * (0.6 + 0.6 * noise(k, 5))) - Vector2(0, CHEST)
-						sun(spot, STAR_SIZE * 0.4 * (1.0 + 0.4 * u), 6, 2.2, colors, al * (1.0 - u), float(k))
+						solid_ball(spot, STAR_SIZE * 0.35 * (1.0 + 0.4 * u), Color(colors[0], 1.0), al * (1.0 - u))
+						sun(spot, STAR_SIZE * 0.4 * (1.0 + 0.4 * u), 6, 2.4, colors, al * (1.0 - u), float(k))
+						tongue(ground(feet, dd * _reach(run) * (0.6 + 0.6 * noise(k, 5))), STAR_SIZE * 0.9 * (1.0 - u), STAR_SIZE * 0.5, colors, al * (1.0 - u), k)
 			else:
 				var t := at - a.startup
 				if t < 0:
@@ -159,10 +182,13 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 						var foot := ground(feet, d * _reach(run) + d.orthogonal() * (k - 2) * 16.0)
 						tongue(foot, 46.0 * (1.0 - u), 22.0, colors, al * (1.0 - u), k)
 		&"verdict":
-			if not (_is_finisher(run) or ended(run)):
-				return
 			var spot := ground(to_screen(run.origin), d * (float((run.head as ActionData).move_distance) + 60.0))
 			if is_front(run, spot) != front:
+				return
+			if not (_is_finisher(run) or ended(run)):
+				var lift := SWORD_HANG * (1.0 - ease_in(gather(run)))
+				drop_shadow(spot, lift + SWORD, 40.0, al * gather(run))
+				_sword(spot - Vector2(0, lift), colors, al * ease_out(gather(run) * 1.5), false)
 				return
 			var t := run_tick(run) - int(run.part_start) if not ended(run) else SWORD_HOLD
 			var hold := clampf(1.0 - float(t - SWORD_HOLD) / 30.0, 0.0, 1.0) if not ended(run) else clampf(1.0 - float(tick() - int(run.ended)) / 40.0, 0.0, 1.0)
@@ -177,7 +203,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 					var foot := from.lerp(feet, u)
 					if foot.distance_to(feet) < 20.0:
 						continue
-					tongue(foot, 30.0 * (0.6 + 0.6 * noise(k, 3)), 20.0, colors, al, k)
+					tongue(foot, TRAIL_FLAME * (0.6 + 0.6 * noise(k, 3)), 30.0, colors, al, k)
 				_banner(run, feet, colors, al)
 			if int(run.hit_tick) >= 0:
 				var hit := to_screen(run.hit_pos)
@@ -204,16 +230,17 @@ func _lash(hand: Vector2, dir: Vector2, length: float, k: int, colors: Array, al
 
 
 ## A great sword of light stuck point down in the floor at `foot`.
-func _sword(foot: Vector2, colors: Array, al: float) -> void:
+func _sword(foot: Vector2, colors: Array, al: float, grounded := true) -> void:
 	if al <= 0.01:
 		return
 	var top := foot - Vector2(0, SWORD)
 	var guard := top + Vector2(0, SWORD * 0.3)
-	cast(foot, 9.0, SWORD, al)
-	solid_blade(guard, foot, 20.0, Color(colors[0], 1.0), al)
-	solid_box(guard + Vector2(0, 4.0), 60.0, 10.0, 9.0, Color(colors[0], 1.0), al)
-	solid_post(guard - Vector2(0, 4.0), SWORD * 0.3, 8.0, Color(ArenaView.STYLE.wood_light, 1.0), al)
-	solid_ball(top, 8.0, Color(colors[1], 1.0), al)
+	if grounded:
+		cast(foot, 14.0, SWORD, al)
+	solid_blade(guard, foot, 34.0, Color(colors[0], 1.0), al)
+	solid_box(guard + Vector2(0, 4.0), 96.0, 16.0, 14.0, Color(colors[0], 1.0), al)
+	solid_post(guard - Vector2(0, 4.0), SWORD * 0.3, 12.0, Color(ArenaView.STYLE.wood_light, 1.0), al)
+	solid_ball(top, 12.0, Color(colors[1], 1.0), al)
 
 
 ## The crusade's banner: a pole held over the caster, a cloth with a cross streaming behind.
@@ -223,7 +250,7 @@ func _banner(run: Dictionary, feet: Vector2, colors: Array, al: float) -> void:
 	var base := feet - Vector2(0, 20) - flat * 10.0
 	var top := base - Vector2(0, POLE)
 	cast(base, 3.0, POLE, al)
-	solid_post(base, POLE, 6.0, Color(ArenaView.STYLE.wood_light, 1.0), al)
+	solid_post(base, POLE, 10.0, Color(ArenaView.STYLE.wood_light, 1.0), al)
 	var back := -flat
 	var wave := sin(tick() * 0.5) * 6.0
 	var cloth := PackedVector2Array([top, top + back * BANNER_W + Vector2(0, wave), top + back * BANNER_W * 0.85 + Vector2(0, BANNER_H * 0.5 + wave),

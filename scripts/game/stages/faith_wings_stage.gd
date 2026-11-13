@@ -11,7 +11,7 @@ const LOOK := &"faith_wings"
 const AFTER_TICKS := 110
 ## Wing span (angel, seraph), where the wings root on the body, ticks to unfurl, the beat while flying.
 const ANGEL_SPAN := 120.0
-const SERAPH_SPAN := 72.0
+const SERAPH_SPAN := 130.0
 const UNFURL_TICKS := 10
 const BEAT := 0.35
 ## The landing: the column's height and width, the ring's life.
@@ -88,6 +88,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 			pts.append((p as Vector2).rotated(dir.angle() + PI * 0.5))
 		var glow := 1.0 - 0.5 * clampf(float(age) / 40.0, 0.0, 1.0)
 		floor_poly(c, pts, Color(ArenaView.STYLE.ink.lerp(colors[0], 0.7 * glow), 0.9 * al), 3.0)
+		floor_oval(c, r * 0.7, colors, al * glow * 0.6)
 
 
 ## A feather lying on the floor (squashed).
@@ -123,7 +124,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				foot = ground(c, dir * size * 0.2)
 			if is_front(run, foot) != front:
 				continue
-			tongue(foot, 50.0 * burn * (0.7 + 0.5 * noise(k, 3)), 22.0, colors, al * burn, k)
+			tongue(foot, 90.0 * burn * (0.7 + 0.5 * noise(k, 3)), 40.0, colors, al * burn, k)
 		if age == 0:
 			light(c, size * 1.5, colors[0])
 
@@ -151,5 +152,5 @@ func _wings(run: Dictionary, al: float) -> void:
 			for side in [-1.0, 1.0]:
 				wing(root + Vector2(0, 8.0 * (p - 1)), side, SERAPH_SPAN * (1.0 if p == 1 else 0.8), open, float(lifts[p]) + beat,
 					colors, al, 5, dir)
-		halo(root - Vector2(0, 34), 16.0, colors, al * open)
+		halo(root - Vector2(0, 40), 30.0, colors, al * open, 0.35, 6.0)
 	drop_shadow(feet, ArenaView.RIG.shoulder_height, ANGEL_SPAN * 0.5, al * open * 0.6)

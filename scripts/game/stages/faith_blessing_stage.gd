@@ -15,29 +15,39 @@ extends "res://scripts/game/stages/faith_parts.gd"
 const LOOK := &"faith_blessing"
 const AFTER_TICKS := 120
 ## Hymn: notes, their rise and life, the halo's size and height over the feet.
-const NOTES := 9
-const NOTE_RISE := 110.0
+const NOTES := 12
+const NOTE_RISE := 150.0
 const NOTE_TICKS := 40
-const HALO_SIZE := 30.0
-const HALO_OVER := 92.0
+const HALO_SIZE := 46.0
+const HALO_OVER := 104.0
 ## Ankh: its size, rise and the beats.
-const ANKH_SIZE := 80.0
-const ANKH_RISE := 70.0
+const ANKH_SIZE := 150.0
+const ANKH_RISE := 30.0
+const ANKH_SIDE := 74.0
 const BEATS := 2
 ## A hymn note's size, the ankh's turn per tick.
-const NOTE_SIZE := 34.0
+const NOTE_SIZE := 58.0
 const BEAT_TICKS := 14
 ## Vow: sword length, ring radius, chain links.
-const SWORD := 84.0
-const VOW_RING := 56.0
+const SWORD := 150.0
+const VOW_RING := 78.0
 const VOW_LINKS := 16
 ## How far ahead of the caster the sword is planted.
 const VOW_AHEAD := 44.0
 ## Aegis: crest size and height, circling flames.
-const CREST := 64.0
-const CREST_OVER := 70.0
-const AURA_FLAMES := 6
-const AURA_RADIUS := 34.0
+const CREST := 104.0
+const CREST_OVER := 78.0
+## The Super-sized floor: glow plate (share of the reach), floor wave band and rise, rising motes, the crest's distance ahead.
+const PLATE_R := 110.0
+const WAVE_BAND := 14.0
+const WAVE_RISE := 7.0
+const MOTE_COUNT := 14
+const MOTE_RISE := 140.0
+const CREST_AHEAD := 50.0
+const SWORD_W := 26.0
+const LINK := 12.0
+const AURA_FLAMES := 8
+const AURA_RADIUS := 62.0
 
 ## Per Super: form (hymn, ankh, vow, aegis).
 const VARIANTS := {
@@ -75,10 +85,13 @@ func floor_layer(run: Dictionary, al: float) -> void:
 	var g := gather(run)
 	var age := since_peak(run)
 	var stay := _stay(run)
-	wash(c, 70.0, Color(colors[0], 0.2 * al * g * stay))
+	wash(c, PLATE_R, Color(colors[0], 0.3 * al * g * stay))
+	floor_oval(c, PLATE_R * 0.8 * ease_out(g), colors, al * stay)
+	floor_wave(c, PLATE_R * ease_out(g), WAVE_BAND, WAVE_RISE, Color(colors[0], 1.0), al * stay)
+	motes(c, PLATE_R * 0.8, MOTE_COUNT, MOTE_RISE, colors, al * stay * g, int(run.seed))
 	match _form(run):
 		&"hymn":
-			floor_ring(c, 50.0 * ease_out(g), colors, al * stay, 3.0)
+			floor_ring(c, PLATE_R * 0.9 * ease_out(g), colors, al * stay, 5.0)
 		&"ankh":
 			for b in BEATS:
 				var t := age - b * BEAT_TICKS
@@ -92,7 +105,7 @@ func floor_layer(run: Dictionary, al: float) -> void:
 				var a0 := TAU * k / VOW_LINKS
 				var p0 := ground(c, Vector2.from_angle(a0) * VOW_RING)
 				var p1 := ground(c, Vector2.from_angle(a0 + TAU / VOW_LINKS) * VOW_RING)
-				chain(p0, p1, colors, al * stay, 1, 7.0)
+				chain(p0, p1, colors, al * stay, 1, LINK)
 			var hr := float((run.head as ActionData).heal_radius)
 			if age >= 0 and hr > 0.0:
 				var u := clampf(float(age) / 24.0, 0.0, 1.0)
@@ -113,19 +126,20 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 	match _form(run):
 		&"ankh":
 			if not front:
-				tongue(c - Vector2(0, 2), 40.0 * g * stay, 30.0, colors, al * stay, 3)
+				tongue(c - Vector2(0, 2), 90.0 * g * stay, 64.0, colors, al * stay, 3)
 		&"vow":
 			var foot := ground(c, Vector2(Facing.VECTORS[int(run.facing)]) / Facing.SCALE * VOW_AHEAD)
 			if is_front(run, foot) == front:
 				var drive := ease_out(g)
 				var top := foot - Vector2(0, SWORD * (0.4 + 0.6 * drive) + (1.0 - drive) * 60.0)
-				shadow(foot, 14.0 * drive, al * stay)
+				shadow(foot, 24.0 * drive, al * stay)
 				var tip := top + Vector2(0, SWORD)
 				var guard := top + Vector2(0, 20)
 				var wa := al * stay
-				cast(foot, 8.0, SWORD * (0.4 + 0.6 * drive), wa)
-				solid_blade(guard, tip, 16.0, Color(colors[0], 1.0), wa)
-				solid_box(guard + Vector2(0, 3), 48.0, 9.0, 9.0, Color(colors[0], 1.0), wa)
+				cast(foot, 14.0, SWORD * (0.4 + 0.6 * drive), wa)
+				tongue(foot + Vector2(0, 2), 50.0 * drive, 38.0, colors, wa * 0.8, 5)
+				solid_blade(guard, tip, SWORD_W, Color(colors[0], 1.0), wa)
+				solid_box(guard + Vector2(0, 3), 84.0, 16.0, 14.0, Color(colors[0], 1.0), wa)
 				solid_post(guard - Vector2(0, 3), 26.0, 7.0, Color(ArenaView.STYLE.wood_light, 1.0), wa)
 				solid_ball(top - Vector2(0, 8), 6.0, Color(colors[1], 1.0), wa)
 		&"aegis":
@@ -133,7 +147,7 @@ func stand_layer(run: Dictionary, al: float, front: bool) -> void:
 				var d := Vector2.from_angle(tick() * 0.06 + TAU * k / AURA_FLAMES)
 				if (d.y >= 0.0) != front:
 					continue
-				tongue(ground(c, d * AURA_RADIUS), 32.0 * g * stay, 18.0, colors, al * stay, k)
+				tongue(ground(c, d * AURA_RADIUS), 60.0 * g * stay, 30.0, colors, al * stay, k)
 
 
 func sky_layer(run: Dictionary, al: float) -> void:
@@ -156,10 +170,14 @@ func sky_layer(run: Dictionary, al: float) -> void:
 			halo(c - Vector2(0, HALO_OVER), HALO_SIZE * ease_out(g), colors, al * stay, 0.35, 5.0)
 		&"ankh":
 			var rise := ease_out(g) + (clampf(float(age) / 60.0, 0.0, 1.0) if age >= 0 else 0.0)
-			ankh(c - Vector2(0, 50.0 + ANKH_RISE * rise), ANKH_SIZE, colors, al * clampf(2.0 - rise, 0.0, 1.0), c)
+			var h := ANKH_SIZE * 0.5 + 8.0 + ANKH_RISE * clampf(rise, 0.0, 1.0)
+			var side := Vector2(-ANKH_SIDE, -6.0)
+			ankh(c + side - Vector2(0, h), ANKH_SIZE, colors, al * stay, c + side)
+			v._facet(c + side - Vector2(0, h), ANKH_SIZE * 0.55, Color(colors[1], 0.2 * al * stay * g))
 		&"aegis":
 			var up := ease_out(g)
-			_crest(c - Vector2(0, CREST_OVER + 30.0 * up), CREST * (0.6 + 0.4 * up), colors, al * up * stay, c)
+			var front := c + screen_dir(int(run.facing)) * CREST_AHEAD
+			_crest(front - Vector2(0, CREST_OVER * 0.7 + 20.0 * up), CREST * (0.6 + 0.4 * up), colors, al * up * stay, front)
 
 
 ## A note: a ball head, a post stem and a blade flag (`note`); the odd ones carry a second flag.

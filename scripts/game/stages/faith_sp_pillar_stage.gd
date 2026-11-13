@@ -9,8 +9,8 @@ extends "res://scripts/game/stages/faith_parts.gd"
 
 const LOOK := &"faith_sp_pillar"
 const AFTER_TICKS := 40
-const COLUMN_HEIGHT := 150.0
-const WIDTH_SHARE := 1.2
+const COLUMN_HEIGHT := 210.0
+const WIDTH_SHARE := 1.7
 const DROP_TICKS := 4
 const FADE_TICKS := 16
 const SIGIL_SHARE := 1.1
@@ -19,8 +19,8 @@ const BELL_HEIGHT := 117.0
 const BELL_FALL := 150.0
 const PAGE_SIZE := 81.0
 const HANDS := 8
-const HAND_SIZE := 36.0
-const LOTUS_SIZE := 51.0
+const HAND_SIZE := 58.0
+const LOTUS_SIZE := 80.0
 const FIRE_TONGUES := 5
 const HALOS := 2
 ## The lotus's bolt width, the cross's spin per tick.

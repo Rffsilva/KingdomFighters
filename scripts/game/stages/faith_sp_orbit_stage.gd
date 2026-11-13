@@ -8,13 +8,13 @@ extends "res://scripts/game/stages/faith_parts.gd"
 ## over their shadow, those behind the caster dimmer.
 
 const LOOK := &"faith_sp_orbit"
-const AFTER_TICKS := 10
+const AFTER_TICKS := 20
 const FLY_HEIGHT := 30.0
 const FADE_TICKS := 20
 const TRACK_ALPHA := 0.85
-const FLAME_HEIGHT := 45.0
-const HALO_SIZE := 21.0
-const LANTERN := 24.0
+const FLAME_HEIGHT := 70.0
+const HALO_SIZE := 40.0
+const LANTERN := 36.0
 ## The drop shadow's width under what floats.
 const DROP_SIZE := 18.0
 const LANTERN_HANG := 20.0
