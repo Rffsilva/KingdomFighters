@@ -34,36 +34,61 @@ static func cast(canvas: CanvasItem, style: ArtStyle, feet: Vector2, half_width:
 		strength := 1.0) -> void:
 	if half_width <= 0.0 or strength <= 0.0:
 		return
+	if _cast_indices.is_empty():
+		_build_cast()
 	var alpha := style.shadow_alpha * strength
 	var reach := style.shadow_dir * height
-	for k in SOFT_LAYERS:
-		var grow := 1.0 + SOFT_GROW * k
-		canvas.draw_colored_polygon(_cast_shape(feet, half_width * grow, reach * (0.94 + 0.04 * k)),
-			Color(style.ink, alpha / float(SOFT_LAYERS)))
-	for k in SOFT_LAYERS:
-		var grow := 0.7 + SOFT_GROW * k
-		canvas.draw_colored_polygon(ellipse(feet, half_width * grow, half_width * BLOB_FLAT * grow),
-			Color(style.ink, alpha * BLOB_DARK / float(SOFT_LAYERS)))
-
-
-## The cast shadow's outline: a tapered shape from the feet to `feet + reach`,
-## rounded at both ends.
-static func _cast_shape(feet: Vector2, w: float, reach: Vector2) -> PackedVector2Array:
-	var tip := feet + reach
 	var dir := reach.normalized() if reach.length() > 0.01 else Vector2.RIGHT
 	var side := Vector2(-dir.y, dir.x)
-	var pts := PackedVector2Array()
+	# Every layer of the shadow goes to the renderer as one list of triangles (it used to be
+	# eight polygons, each cut into triangles again on every frame): the unit shapes are
+	# built once and only stretched and moved here.
+	var points := PackedVector2Array()
+	for k in SOFT_LAYERS:
+		var w := half_width * (1.0 + SOFT_GROW * k)
+		var tw := w * TIP_NARROW
+		points.append_array(Transform2D(side * w, dir * w, feet) * _cast_foot)
+		points.append_array(Transform2D(side * tw, dir * tw, feet + reach * (0.94 + 0.04 * k)) * _cast_tip)
+	for k in SOFT_LAYERS:
+		var w := half_width * (0.7 + SOFT_GROW * k)
+		points.append_array(Transform2D(Vector2(w, 0.0), Vector2(0.0, w * BLOB_FLAT), feet) * _cast_blob)
+	var colors := PackedColorArray()
+	colors.resize(_cast_points)
+	colors.fill(Color(style.ink, alpha / float(SOFT_LAYERS)))
+	var blob := PackedColorArray()
+	blob.resize(points.size() - _cast_points)
+	blob.fill(Color(style.ink, alpha * BLOB_DARK / float(SOFT_LAYERS)))
+	colors.append_array(blob)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _cast_indices, points, colors)
+
+
+## The unit shapes of a soft shadow and the triangles that fill its layers, built once:
+## the round end at the foot and the narrower one at the tip of a tapered shape laid from the
+## feet along the light, and the contact blob's circle.
+static var _cast_foot := PackedVector2Array()
+static var _cast_tip := PackedVector2Array()
+static var _cast_blob := PackedVector2Array()
+static var _cast_indices := PackedInt32Array()
+static var _cast_points := 0
+
+static func _build_cast() -> void:
 	var half := ELLIPSE_SIDES / 2
-	# The foot's round end, from one side round the back to the other.
 	for k in half + 1:
 		var t := PI * float(k) / half
-		pts.append(feet + side * cos(t) * w - dir * sin(t) * w * BLOB_FLAT)
-	# The tip's round end, from that side round the front and back.
-	var tw := w * TIP_NARROW
-	for k in half + 1:
-		var t := PI * float(k) / half
-		pts.append(tip - side * cos(t) * tw + dir * sin(t) * tw * BLOB_FLAT)
-	return pts
+		_cast_foot.append(Vector2(cos(t), -sin(t) * BLOB_FLAT))
+		_cast_tip.append(Vector2(-cos(t), sin(t) * BLOB_FLAT))
+	for k in ELLIPSE_SIDES:
+		var a := TAU * float(k) / ELLIPSE_SIDES
+		_cast_blob.append(Vector2(cos(a), sin(a)))
+	# Each layer is a convex outline: a fan of triangles from its first point.
+	var first := 0
+	for sizes in [(half + 1) * 2, ELLIPSE_SIDES]:
+		for layer in SOFT_LAYERS:
+			for k in range(1, sizes - 1):
+				_cast_indices.append_array([first, first + k, first + k + 1])
+			first += sizes
+		if sizes == (half + 1) * 2:
+			_cast_points = first
 
 
 ## The shadow of a box's footprint `corners` (screen) cast by `reach`: the hull

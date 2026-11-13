@@ -44,6 +44,7 @@ Rules of thumb that fall out of it:
 
 | I change … | Jump to |
 |---|---|
+| What a frame costs: a painter's drawing, the frame cap, a menu that should rest | [Performance](#24-performance-2026-11-13) |
 | An attack's frames, damage, range, cancel, hitbox | [Combat sim](#1-combat-sim-and-actions) |
 | A Combo / Unique / Special / Super / Ultimate | [Skills and attacks](#2-skills-and-weapon-attacks) |
 | A status, buff, poise, parry, block, dodge | [Statuses, buffs and defense](#3-statuses-buffs-poise-parry-and-defense) |
@@ -452,6 +453,14 @@ The throne room, goods, buildings and sworn fighters. Design [design/castle.md](
 - **The look** (`ThroneRoomPainter`, `CastleArt`, `BuildingPiece`): models in `tools/lowpoly/throne_room.py` and `castle_table.py`, rendered by `python3 tools/gen_terrain_art.py castle` (room and table) and `python3 tools/gen_item_icons.py castle` (icons); `CastleArt` copies the canvas, anchor, scale and spots of the generator (`test_throne_room` checks the canvas); the web art budget (`tools/art_audit.py sprites`).
 - **The sound**: `sfx_world.py` (`castle_*`), the `hall` track (`music_lib.py`), the `keep` space (`data/audio/spaces.json`), `data/audio/score.json` (`python3 tools/gen_audio.py --theme`), `SoundPlayer.TRACKS`, `test_sound`.
 - **Teaching**: Glossary part `castle` (`GlossaryView.GROUPS`, `PART_ICONS`), `Tips` `throne_door`, `data/tutorial/kingdom_tour.tres`, `test_guidance`, `test_glossary`.
+
+## 24. Performance (2026-11-13)
+What a frame costs. Rules and how to measure: the `performance-pass` skill, [tech.md](tech.md#performance).
+- **A painter's per-frame drawing changes** (`ArenaView._draw`, `CourtyardPainter`, `WorldPainter`, `DungeonPainter`, `CharacterPainter`, `Depth`, a scene's overlay): run that scene's `tools/play/perf/*.txt` before and after (headless for CPU a frame, under xvfb for draw calls); cull off screen, keep what never changes; `test_frame_pace`.
+- **A new scene or mode**: a `tools/play/perf/<scene>.txt` script for it, and a row in tech.md's table.
+- **A kept value** (`WorldPainter._cell_looks`, `_clutter_kept`, `_kinds_kept`; `CharacterPainter._stem_layers`, `_rim_inked`; `Courtyard._quest_stop`): whatever changes what it was made from must clear it (a new map makes a new painter; art files do not change at run time; `check_quests()` clears the guide's stop).
+- **A menu or HUD node that redraws or sets a property every frame** keeps the game from resting (`FramePace`, low processor mode): check `(0 of N frames drawn)` on a `perf` line without `raw`.
+- **`Engine.max_fps`, vsync, `OS.low_processor_usage_mode`**: only `FramePace` sets them; tools that record or measure turn it off (`FramePace.set_enabled(false)`, movie mode, headless).
 
 ## Cross-cutting: change-type checklists
 

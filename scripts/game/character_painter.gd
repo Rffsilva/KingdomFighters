@@ -111,6 +111,15 @@ var _tick := 0
 var _leveled := {}
 var _silhouettes := {}
 var _used_rects := {}
+## Kept answers the painter asked for on every frame: the layers a stem has (`_layers_at`),
+## the file the rim pass draws for a stem (with and without its outline) and the plain
+## shape of a file.
+const LAYER_INK := "ink"
+const LAYER_PLAIN := ""
+var _stem_layers := {}
+var _rim_inked := {}
+var _rim_plain := {}
+var _shapes := {}
 ## True while only the glows are drawn (behind the figure), and their alpha.
 var _glow_pass := false
 ## The rim light's pass: every piece as its shape in the rim's color (see SpriteRig.rim_color).
@@ -1388,13 +1397,37 @@ func _part_transform(bottom: Vector2, mirror: float, squash: Vector2, rotation :
 func _draw_layers(canvas: CanvasItem, stem: String, xf: Transform2D, drop: float, tint: Color,
 		ink := true) -> void:
 	if _rim_pass:
-		_draw_rim(canvas, stem + ("_ink.png" if ink and ResourceLoader.exists(stem + "_ink.png") else ".png"), xf, drop)
+		var shapes: Dictionary = _rim_inked if ink else _rim_plain
+		if not shapes.has(stem):
+			shapes[stem] = stem + ("_ink.png" if ink and ResourceLoader.exists(stem + "_ink.png") else ".png")
+		_draw_rim(canvas, shapes[stem], xf, drop)
 		return
-	if ink:
-		_draw_file(canvas, stem + "_ink.png", xf, drop, tint)
+	if not _stem_layers.has(stem):
+		_stem_layers[stem] = _layers_at(stem)
+	for layer in _stem_layers[stem]:
+		if layer[1] == LAYER_INK:
+			if ink:
+				_draw_file(canvas, layer[0], xf, drop, tint)
+		elif layer[1] == LAYER_PLAIN:
+			_draw_file(canvas, layer[0], xf, drop, tint)
+		else:
+			_draw_file(canvas, layer[0], xf, drop, tint * _tints.get(layer[1], Color.WHITE))
+
+
+## The files of the art at `stem` that exist, in the order they are drawn: [path, what tints
+## it (LAYER_INK, a TINT_LAYERS suffix or LAYER_PLAIN)]. A figure is some fifteen stems with
+## eight possible layers each, most of them absent: they are looked up once per stem
+## (`_stem_layers`), not on every frame.
+func _layers_at(stem: String) -> Array:
+	var out := []
+	if _texture(stem + "_ink.png"):
+		out.append([stem + "_ink.png", LAYER_INK])
 	for layer in TINT_LAYERS:
-		_draw_file(canvas, stem + layer[0] + ".png", xf, drop, tint * _tints.get(layer[0], Color.WHITE))
-	_draw_file(canvas, stem + ".png", xf, drop, tint)
+		if _texture(stem + layer[0] + ".png"):
+			out.append([stem + layer[0] + ".png", layer[0]])
+	if _texture(stem + ".png"):
+		out.append([stem + ".png", LAYER_PLAIN])
+	return out
 
 
 ## An armor piece's dyeable colors (<stem>_dye), over it, in the fighter's
@@ -1557,6 +1590,9 @@ func _draw_glow(canvas: CanvasItem, path: String, at: Vector2, level: int) -> vo
 
 ## The shape of the art at `path` in white, grown by `grow` art px all round.
 func _silhouette(path: String, grow: int) -> Texture2D:
+	# The shape itself (no growth) is asked for by every part on every rim pass.
+	if grow == 0 and _shapes.has(path):
+		return _shapes[path]
 	var key := "%s#%d" % [path, grow]
 	if not _silhouettes.has(key):
 		_silhouettes[key] = null
@@ -1575,6 +1611,8 @@ func _silhouette(path: String, grow: int) -> Texture2D:
 				out.blit_rect_mask(white, img, Rect2i(Vector2i.ZERO, size), o)
 			_silhouettes[key] = ImageTexture.create_from_image(out)
 			_used_rects[path] = img.get_used_rect()
+	if grow == 0:
+		_shapes[path] = _silhouettes[key]
 	return _silhouettes[key]
 
 

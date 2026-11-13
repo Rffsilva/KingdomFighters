@@ -1,0 +1,5 @@
+# Performance: the Training Room, nobody moving.
+scene res://scenes/training_room.tscn
+wait 60
+perf 300 training_idle raw
+shot training_room

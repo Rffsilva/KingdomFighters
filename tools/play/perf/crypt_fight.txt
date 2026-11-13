@@ -1,0 +1,12 @@
+# Performance: a Crypt fight room (the look book's crypt fight), measured while it plays.
+static res://scripts/game/view_settings.gd hints false
+character Ivo 10 res://data/presets/barbarian_war_hammer.tres
+dungeon crypt 2 7 10
+scene res://scenes/dungeon.tscn
+wait 20
+room combat 0
+wait 30
+hold W 40
+hold D 30
+perf 300 crypt_fight raw
+shot crypt_fight

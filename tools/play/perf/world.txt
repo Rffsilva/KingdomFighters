@@ -1,0 +1,6 @@
+# Performance: the world scene, standing still.
+character Ivo 10 res://data/presets/barbarian_war_hammer.tres
+scene res://scenes/world.tscn
+wait 90
+perf 300 world raw
+shot world
