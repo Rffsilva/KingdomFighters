@@ -17,9 +17,17 @@ MAP = (1600, 900)
 CENTERS = [(330 + 470 * (i % 3), 270 + 370 * (i // 3)) for i in range(6)]
 RING = 105          # distance of a land's five outer territories from its capital
 CROSS = 215         # territories of different lands closer than this are neighbours
-SITES = [(x, 40) for x in (240, 560, 880, 1200)] + [(x, 860) for x in (240, 560, 880, 1200)] + \
-        [(40, 270), (40, 630), (1560, 270), (1560, 630)]
-HOME = 0            # the castle's site: the first of the rim sites, beside the first land
+# The coast (view side, RealmMapPainter.COAST_*): a superellipse; the rim sites stand on it. The home site is the Kingdom's castle, on a small isle in the north-west sea with a causeway to the first land.
+COAST_CENTER = (800, 455)
+COAST_RADII = (700, 400)
+COAST_POWER = 2.9
+def coast(t):
+    c, s = math.cos(t), math.sin(t)
+    ex = 2.0 / COAST_POWER
+    return (round(COAST_CENTER[0] + math.copysign(abs(c) ** ex, c) * COAST_RADII[0]),
+            round(COAST_CENTER[1] + math.copysign(abs(s) ** ex, s) * COAST_RADII[1]))
+SITES = [(170, 115)] + [coast(math.radians(18 + 36 * k)) for k in range(10)]
+HOME = 0            # the castle's site
 SITE_REACH = 170    # a home site touches the territories within this distance (at least the nearest two)
 
 terr = []
