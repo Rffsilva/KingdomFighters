@@ -353,11 +353,17 @@ def update_dict_block(text, name, entries):
     """Replaces or adds `&"key": value` entries in the `name = { ... }` block of a .tres."""
     m = re.search(r"^%s = \{\n(.*?)\n\}" % name, text, flags=re.S | re.M)
     body = m.group(1)
+    # An existing key is changed where it stands (a rerun keeps the file's order); a new one is added at the end.
+    new = {}
     for key, value in entries.items():
-        body = re.sub(r'&"%s": [^,\n]+,? ?' % re.escape(key), "", body)
+        pattern = r'(&"%s": )[^,\n]+' % re.escape(key)
+        if re.search(pattern, body):
+            body = re.sub(pattern, lambda mm, v=value: mm.group(1) + v, body)
+        else:
+            new[key] = value
     body = body.rstrip().rstrip(",")
     body = "\n".join(l for l in body.split("\n") if l.strip())
-    add = ",\n".join('&"%s": %s' % (k, v) for k, v in entries.items())
+    add = ",\n".join('&"%s": %s' % (k, v) for k, v in new.items())
     if add:
         body = (body + ",\n" if body.strip() else "") + add
     return text[:m.start(1)] + body + text[m.end(1):]
@@ -503,6 +509,10 @@ def main(argv):
         text = update_dict_block(text, block, {k: '&"%s"' % v for k, v in entries.items()})
     open(EFFECTS, "w").write(text)
     text = open(RIG).read()
+    # A Skill that shares its id with a boss move (Hellfire Slam: Malphas) keeps the boss's motion.
+    shared = {k for k, v in re.findall(r'&"([^"]+)": "(boss_[a-z_]+)"', text) if k in motions and not motions[k].startswith("boss_")}
+    for k in shared:
+        motions.pop(k)
     text = update_dict_block(text, "attack_motions", {k: '"%s"' % v for k, v in motions.items()})
     open(RIG, "w").write(text)
     write_doc()

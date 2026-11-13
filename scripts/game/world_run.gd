@@ -126,6 +126,33 @@ static func go(sheet: CharacterSheet, zone: WorldRegion = null) -> WorldRun:
 	return WorldRun.new(to, DungeonRun.random_seed(), level)
 
 
+## The Race Fighter `id`'s name for a line.
+static func fighter_name(id: StringName) -> String:
+	var data := RaceFighters.find(id)
+	return data.display_name if data != null and data.display_name != "" else String(id).capitalize()
+
+
+## Waypoints (open-world.md section 3.3): walking out into a land writes its outpost's waypoint on the sheet
+## (`world_seen_<land>`) and the land as the last one used (`world_last`, the zone's place in REGIONS plus one), so
+## the gate's picker opens on it again in the next session. Two plain quest flags: no new sheet field.
+static func note_visit(sheet: CharacterSheet, zone: WorldRegion) -> void:
+	if sheet == null or zone == null or zone.god != null:
+		return
+	sheet.quest_flags["world_seen_%s" % zone.id] = 1
+	sheet.quest_flags["world_last"] = REGIONS.find(zone) + 1
+
+
+## Whether the character has been to `zone` (its waypoint is on the sheet).
+static func seen(sheet: CharacterSheet, zone: WorldRegion) -> bool:
+	return sheet != null and zone != null and int(sheet.quest_flags.get("world_seen_%s" % zone.id, 0)) > 0
+
+
+## The land the character walked out into last, null if none.
+static func last_zone(sheet: CharacterSheet) -> WorldRegion:
+	var n := int(sheet.quest_flags.get("world_last", 0)) if sheet != null else 0
+	return REGIONS[n - 1] if n >= 1 and n <= REGIONS.size() else null
+
+
 ## The sheet flag that says boss `id` of the region was beaten (set once, kept on the character).
 static func boss_flag(id: StringName) -> String:
 	return "world_boss_%s" % id

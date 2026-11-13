@@ -59,7 +59,7 @@ func _initialize() -> void:
 		while full.free_slots(cfg) > 2:
 			full.pieces.append(LootItem.new(pool.entries[0].weapons[0], 0, &"barbarian"))
 		AccountStore.save(full, ACCOUNT)
-	get_root().size = Vector2i(1280, 720)
+	get_root().size = Vector2i(maxi(int(OS.get_environment("KF_W")), 1280), maxi(int(OS.get_environment("KF_H")), 720))
 	if _mode == "kingdom_bank" or _mode == "armory" or _mode == "armory_menu":
 		Courtyard.arrive_at = &"kingdom_bank" if _mode == "kingdom_bank" else &"armory"
 		_scene = load("res://scenes/courtyard.tscn").instantiate()

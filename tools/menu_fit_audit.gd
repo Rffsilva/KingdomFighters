@@ -243,6 +243,14 @@ func _case(which: String) -> void:
 			m.open()
 			await _check(which, m)
 			m.queue_free()
+		"courtyard_pen":
+			# The Training pen's Esc menu page (its rows: dummy, race, unit, weapon, drops, level, ...).
+			var m: Node = _add(load("res://scripts/game/courtyard_menu.gd").new(InputBindings.new()))
+			m.pen = PenOptions.new()
+			m.open()
+			m._show_pen(true)
+			await _check(which, m)
+			m.queue_free()
 		"settings":
 			var m: Node = _add(load("res://scripts/game/settings_overlay.gd").new())
 			m.open()
@@ -456,7 +464,7 @@ func run() -> void:
 		else:
 			names.append(a)
 	if names.is_empty():
-		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu",
+		names = ["herald", "herald_online", "warden", "weapon_master", "marshal", "helper", "gate", "courtyard_menu", "courtyard_pen",
 			"settings", "help", "text_prompt", "color_prompt", "combat_ask", "versus", "tour_card", "tutorial_menu", "sound_test", "quest_log", "main", "characters", "online", "timeline", "world_gate", "gambler", "blacksmith", "bank", "armory", "kingdoms", "weapon_master_2", "help_all", "glossary_all", "courtyard_pages", "armory_super"]
 	for n in names:
 		await _case(n)

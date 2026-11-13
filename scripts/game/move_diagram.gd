@@ -133,6 +133,25 @@ static func extent_of(a: ActionData) -> Array:
 	return [behind, ahead, side]
 
 
+## What tells two moves of one job apart, read from the data: how many times the hit lands
+## (a barrage's `rehit_interval`), the startup in frames, the carry, the hyperarmor that stands through
+## hits, and the reach (already the size of the ground drawn). `tests/test_weapon_master_window.gd`.
+static func marks_of(a: ActionData) -> Dictionary:
+	if a == null:
+		return {"hits": 1, "startup": 0, "armor": 0, "reach": 0, "carry": 0}
+	var hits := 1
+	if a.rehit_interval > 0:
+		hits = clampi(1 + maxi(a.active - 1, 0) / a.rehit_interval, 1, HITS_SHOWN)
+	return {"hits": hits, "startup": a.startup, "armor": a.hyperarmor_percent, "reach": a.reach,
+			"carry": a.move_distance if a.move_distance >= MOVE_SHOWN else 0}
+
+
+## Startup is drawn as a bar this long at the most (frames); a longer wind-up fills it.
+const TEMPO_FRAMES := 40
+## The most hit stars drawn on one move.
+const HITS_SHOWN := 6
+
+
 static func _cone(a: ActionData) -> int:
 	if a.cone_percent != 0:
 		return maxi(a.cone_percent, 0)
@@ -209,8 +228,17 @@ func _draw() -> void:
 	if a.area_radius > 0:
 		land = at + Vector2(0, -s * 0.0)
 	var burst := s * (0.035 + clampf(a.damage_percent / 300.0, 0.2, 1.4) * 0.07)
+	var marks := marks_of(a)
 	if a.area_radius <= 0 and a.reach > 0:
-		_star(land, burst, Color(STYLE.grace_pale, 0.95 * fade))
+		var hits: int = marks.hits
+		if hits <= 1:
+			_star(land, burst, Color(STYLE.grace_pale, 0.95 * fade))
+		else:
+			# A barrage: a small star for each hit, in a row along the ground the move covers.
+			var from_hit: Vector2 = to_px.call(BODY + float(a.reach) * 0.25, 0.0)
+			var to_hit: Vector2 = to_px.call(BODY + float(a.reach) * 0.9, 0.0)
+			for h in hits:
+				_star(from_hit.lerp(to_hit, float(h) / float(hits - 1)), burst * 0.62, Color(STYLE.grace_pale, 0.95 * fade))
 	# A pull (toward the fighter) or a shove (away).
 	if a.push_distance < 0 or a.push_distance >= PUSH_SHOWN:
 		var tip: Vector2 = to_px.call(BODY + float(a.reach) + 6.0, float(a.half_width) + 10.0)
@@ -223,6 +251,10 @@ func _draw() -> void:
 		_arrow_head(end, dir, s * 0.08, Color(STYLE.barrier, fade))
 	# The fighter, facing right.
 	_body(at, s, Color(STYLE.bone, fade), Color(STYLE.ink, fade))
+	if int(marks.armor) > 0:
+		# Hyperarmor: a thick ring around the fighter, the hits it stands through.
+		var ring := maxf(BODY * k, s * 0.07) * 1.55
+		_ellipse_ring(at, ring, Color(STYLE.parry, 0.95 * fade), maxf(2.5, s * 0.035) * (1.0 + float(marks.armor) / 100.0))
 	if a.area_radius > 0:
 		_star(at + Vector2(0, -BODY * k * 0.2), burst * 0.9, Color(STYLE.grace_pale, 0.8 * fade))
 	# The status it leaves.
@@ -234,6 +266,7 @@ func _draw() -> void:
 			draw_texture_rect(tex, Rect2(spot, Vector2(side, side)), false, Color(1, 1, 1, fade))
 		else:
 			draw_circle(spot + Vector2(side, side) / 2.0, side * 0.3, Color(tint, fade))
+	_tempo(box, s, a, Color(tint, fade))
 	_emblem(box.position + Vector2(s * 0.82, s * 0.17), s * 0.11, Color(tint, fade))
 	if chip != "":
 		_chip(box, s)
@@ -310,6 +343,26 @@ func _ellipse(c: Vector2, r: float, color: Color, line: Color) -> void:
 	draw_colored_polygon(pts, color)
 	pts.append(pts[0])
 	draw_polyline(pts, line, maxf(1.5, r * 0.08))
+
+
+## The wind-up as a bar at the top, beside the equipped check: its length is the startup (a quick move a short
+## stub, a slow one the whole bar), a tick at its end where the hit lands.
+func _tempo(box: Rect2, s: float, a: ActionData, color: Color) -> void:
+	var full := s * 0.36
+	var len := maxf(full * clampf(float(a.startup) / float(TEMPO_FRAMES), 0.0, 1.0), s * 0.04)
+	var h := maxf(4.0, s * 0.045)
+	var at := box.position + Vector2(s * 0.34, s * 0.11)
+	draw_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(full + 3.0, h + 3.0)), Color(STYLE.ink, color.a * 0.8))
+	draw_rect(Rect2(at, Vector2(len, h)), color)
+	draw_rect(Rect2(at + Vector2(len - 1.0, -h * 0.5), Vector2(2.0, h * 2.0)), Color(STYLE.grace_pale, color.a))
+
+
+func _ellipse_ring(c: Vector2, r: float, color: Color, width: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 33:
+		var t := TAU * i / 32.0
+		pts.append(c + Vector2(cos(t) * r, sin(t) * r * Y_SCALE))
+	draw_polyline(pts, color, width)
 
 
 func _star(c: Vector2, r: float, color: Color) -> void:

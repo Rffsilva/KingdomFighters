@@ -60,6 +60,18 @@ extends Resource
 ## The board: how many bounties stand at once, and the gold of one a monster level (a jewel too).
 @export var bounty_count := 3
 @export var bounty_gold_per_level := 30
+@export_group("Hard camps and the ambush")
+## Hard camps (open-world.md section 4): this many ordinary camps of a map wear a red banner; their soldiers are
+## `hard_level_bonus` levels higher and their chest is `hard_chest_depth_bonus` deeper with `hard_chest_gear_bonus`
+## more pieces. A hard camp is only woken by walking up to it (it is on the minimap and the banner from afar).
+@export var hard_camps := 1
+@export var hard_level_bonus := 2
+@export var hard_chest_depth_bonus := 1
+@export var hard_chest_gear_bonus := 1
+## The wandering ambush: one Race Fighter finds the party `ambush_after_ticks` into the outing (once the party is
+## out of the outpost's ring), `ambush_distance_px` away. It is a Fighter of the region's race, at the monsters' level.
+@export var ambush_after_ticks := 14400
+@export var ambush_distance_px := 700
 @export_group("God arena")
 ## A region that is one god's arena (the Great Midden): its RaceGod, empty for a zone.
 @export var god: RaceGod

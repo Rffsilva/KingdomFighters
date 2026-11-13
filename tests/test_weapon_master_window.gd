@@ -20,6 +20,7 @@ func _initialize() -> void:
 func _run() -> void:
 	test_every_move_has_a_job_and_a_sentence()
 	test_every_move_has_a_picture()
+	test_same_job_moves_differ_in_marks()
 	await test_window_shows_six_tiles()
 	await test_locked_tile_takes_focus_but_no_pick()
 	await test_pick_equips_and_keeps_focus()
@@ -85,6 +86,31 @@ func test_every_move_has_a_picture() -> void:
 		for a in moves:
 			var e := MoveDiagram.extent_of(a)
 			_check(e[0] > 0 and e[1] > MoveDiagram.BODY and e[2] > 0, "%s has a picture with a size" % a.id)
+
+
+## Two moves of one job in a set must differ in what the diagram draws beyond the job's ground
+## (hits, startup, hyperarmor, reach), so the pictures tell them apart.
+func test_same_job_moves_differ_in_marks() -> void:
+	_count += 1
+	var barrage := ActionData.new()
+	barrage.active = 9
+	barrage.rehit_interval = 3
+	_check(MoveDiagram.marks_of(barrage).hits == 3, "a barrage shows a hit per rehit")
+	var armored := ActionData.new()
+	armored.hyperarmor_percent = 60
+	_check(MoveDiagram.marks_of(armored).armor == 60, "hyperarmor is a mark")
+	_check(MoveDiagram.marks_of(null).hits == 1, "no move, one hit")
+	for ms in _sets():
+		var seen := {}
+		var moves: Array = ms.enders + ms.uniques
+		for i in moves.size():
+			var a: ActionData = moves[i]
+			var kind: StringName = &"ender" if i < ms.enders.size() else &"unique"
+			var j := MoveDiagram.job_of(ms, kind, i if kind == &"ender" else i - ms.enders.size())
+			var m := MoveDiagram.marks_of(a)
+			var key := "%s %s %s %s %s %s" % [j, m.hits, m.startup / 3, m.armor > 0, m.reach / 12, m.carry / 25]
+			_check(not seen.has(key), "%s and %s share a job and look the same in the diagram" % [seen.get(key, ""), a.id])
+			seen[key] = a.id
 
 
 func test_window_shows_six_tiles() -> void:

@@ -659,8 +659,8 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 		&"cauldron":
 			_shadow(canvas, s, 34.0)
 			_fire(canvas, s + Vector2(0, 14), seed_v, 0.5)
-			_ellipse(canvas, s + Vector2(0, -22), 30.0, 24.0, c(&"iron"))
-			_ellipse(canvas, s + Vector2(0, -38), 26.0, 8.0, c(&"goblin").darkened(0.2))
+			TerrainArt.draw_prop(canvas, "prop_camp_cauldron", s, Color.WHITE, Vector2.ONE, false)
+			_ellipse(canvas, s + Vector2(0, -34), 19.0, 7.0, c(&"goblin").darkened(0.2))
 			var b := (tick_now + seed_v) % 50
 			_ellipse(canvas, s + Vector2(-8 + b * 0.3, -40 - b * 0.12), 4.0, 3.0, Color(c(&"goblin").lightened(0.3), 1.0 - b / 50.0), false)
 		&"rack":
@@ -672,7 +672,7 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 				_ellipse(canvas, s + Vector2(-24 + i * 16.0, -28 + sin(tick_now * 0.05 + i) * 1.5), 5.0, 9.0, c(&"goblin").lightened(0.1))
 		&"barrel":
 			_shadow(canvas, s, 30.0)
-			_box(canvas, s + Vector2(0, 6), 44.0, 36.0, 16.0, c(&"wood"), c(&"wood").lightened(0.12))
+			TerrainArt.draw_prop(canvas, "prop_camp_barrel", s + Vector2(0, 6), Color.WHITE, Vector2.ONE, false)
 			var roll := (tick_now / 14 + seed_v) % 6
 			for i in 2:
 				_box(canvas, s + Vector2(-6 + i * 14.0, -34), 9.0, 9.0, 3.0, c(&"bone"), c(&"bone").lightened(0.1))
@@ -680,20 +680,19 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 			_poly(canvas, [s + Vector2(-34, -2), s + Vector2(-26, -2), s + Vector2(-30, -20)], c(&"pennant_b"), false)
 		&"anvil":
 			_shadow(canvas, s, 30.0)
-			_box(canvas, s + Vector2(0, 4), 22.0, 14.0, 8.0, c(&"wood_dark"), c(&"wood"))
-			_poly(canvas, [s + Vector2(-26, -10), s + Vector2(26, -10), s + Vector2(18, -22), s + Vector2(-14, -22)], c(&"iron"))
+			TerrainArt.draw_prop(canvas, "prop_camp_anvil", s + Vector2(0, 4), Color.WHITE, Vector2.ONE, false)
 			if (tick_now / 7 + seed_v) % 5 == 0:
 				for i in 4:
 					canvas.draw_line(s + Vector2(0, -24), s + Vector2((i - 1.5) * 9.0, -40 - i % 2 * 6.0), c(&"fire"), 2.0)
 		&"bomb_crate":
 			_shadow(canvas, s, 34.0)
-			_box(canvas, s, 54.0, 36.0, 16.0, c(&"wood_dark"), c(&"wood"))
+			TerrainArt.draw_prop(canvas, "prop_camp_bomb_crate", s, Color.WHITE, Vector2.ONE, false)
 			for i in 3:
-				_ellipse(canvas, s + Vector2(-14 + i * 14.0, -44), 8.0, 8.0, c(&"iron").darkened(0.3))
-				canvas.draw_line(s + Vector2(-14 + i * 14.0, -52), s + Vector2(-12 + i * 14.0, -60), c(&"hide"), 2.0)
+				_ellipse(canvas, s + Vector2(-14 + i * 14.0, -38), 8.0, 8.0, c(&"iron").darkened(0.3))
+				canvas.draw_line(s + Vector2(-14 + i * 14.0, -46), s + Vector2(-12 + i * 14.0, -54), c(&"hide"), 2.0)
 			if seed_v % 2 == 0:
 				var spark := (tick_now / 4) % 3
-				canvas.draw_circle(s + Vector2(-12, -61 - spark), 2.5, c(&"fire"))
+				canvas.draw_circle(s + Vector2(-12, -55 - spark), 2.5, c(&"fire"))
 		&"pen":
 			for i in 14:
 				var a := TAU * i / 14.0
@@ -714,6 +713,14 @@ func _draw_decor(canvas: CanvasItem, d: Dictionary) -> void:
 		&"banner":
 			canvas.draw_line(s, s + Vector2(0, -92), c(&"wood_dark"), 4.0)
 			_flag(canvas, s + Vector2(0, -92), seed_v, c(&"pennant_a") if seed_v % 2 == 0 else c(&"pennant_b"))
+		&"hard_banner":
+			# A hard camp's red banner (open-world.md section 4): a tall pole, a long dark red cloth with a skull.
+			_shadow(canvas, s, 20.0)
+			canvas.draw_line(s, s + Vector2(0, -190), c(&"wood_dark"), 5.0)
+			var sway := sin(tick_now * 0.06 + seed_v) * 3.0
+			_poly(canvas, [s + Vector2(2, -186), s + Vector2(40, -184 + sway), s + Vector2(38, -120 + sway), s + Vector2(21, -132), s + Vector2(2, -118)], Color(0.62, 0.08, 0.08))
+			_ellipse(canvas, s + Vector2(21, -164 + sway * 0.5), 7.0, 8.0, c(&"bone"))
+			_ellipse(canvas, s + Vector2(0, -192), 5.0, 5.0, c(&"bone"))
 		&"waypoint":
 			_shadow(canvas, s, 24.0)
 			canvas.draw_line(s, s + Vector2(0, -70), c(&"wood_dark"), 6.0)

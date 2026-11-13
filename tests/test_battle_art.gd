@@ -151,3 +151,46 @@ func _test_painter() -> void:
 	_check(drawn.marks > 0, "the allies get their pennants")
 	canvas.queue_free()
 	view.queue_free()
+	await _test_castle_looks(config)
+
+
+## The wall, gate and towers by the Kingdom's building levels: the looks, the towers by Watchtower level, the archers'
+## posts, and every combination drawn at every gate strength without errors.
+func _test_castle_looks(config: SimConfig) -> void:
+	for pair in [[0, 1], [1, 1], [3, 4], [4, 5], [7, 8], [8, 9], [10, 10]]:
+		var want := CastleArt.stage_of(pair[0])
+		_check(want == (0 if pair[0] == 0 else (1 if pair[0] <= 3 else (2 if pair[0] <= 7 else 3))), "stage_of %d" % pair[0])
+	var counts := {0: 0, 1: 1, 4: 2, 8: 3, 10: 3}
+	for lvl in counts:
+		var sim := CombatSim.new(config, 5)
+		var player: FighterStats = load("res://data/fighters/player.tres")
+		var index := sim.add_fighter(player.duplicate(), Vector2i.ZERO, 2)
+		var run := BattleRunner.new(B, sim, 5, 1, {"grunt": 4}, [index] as Array[int], &"troll", {"wall_archers": 2})
+		var view := ArenaView.new()
+		view.sim = sim
+		view.hud_fighter = 0
+		root.add_child(view)
+		var painter := BattlePainter.new(STYLE, view, run, {"walls": lvl, "watchtower": lvl})
+		_check(painter.watch_towers_per_side() == counts[lvl], "Watchtower %d stands %d towers a side" % [lvl, counts[lvl]])
+		_check(painter.wall_stage() == CastleArt.stage_of(lvl) and painter.watch_stage() == CastleArt.stage_of(lvl), "level %d looks" % lvl)
+		var props := painter.props()
+		_check(props.size() == BattlePainter.new(STYLE, view, run).props().size() + (2 if lvl > 0 else 0), "level %d: a post under each wall archer" % lvl)
+		view.props = props
+		var canvas := Node2D.new()
+		root.add_child(canvas)
+		var frames := {"n": 0}
+		canvas.draw.connect(func():
+			for p in props:
+				p.draw.call(canvas)
+			frames.n += 1)
+		for percent in [100, 60, 30, 0]:
+			run.gate_milli = run.gate_max * 10 * percent
+			canvas.queue_redraw()
+			await process_frame
+			await process_frame
+		_check(frames.n >= 1, "level %d drew" % lvl)
+		canvas.queue_free()
+		view.queue_free()
+	var heights: Array = BattlePainter.WALL_STAGE_HEIGHT
+	_check(heights[3] > heights[2] and heights[2] > heights[1], "the wall grows from timber to the tallest stone")
+	_check(BattlePainter.WALL_STAGE_HEIGHT[0] == BattlePainter.WALL_HEIGHT, "level 0 keeps today's wall")

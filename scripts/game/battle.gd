@@ -6,7 +6,8 @@ extends Node2D
 ## or the touch buttons), draws the HUD (the gate's strength, the wave and clock, the order in force, a pointer to
 ## the gate when it is off screen, short event lines) and, at the end, settles the Kingdom (KingdomState.apply_battle,
 ## or the server's realm_battle), pays the character's XP and chest and leaves the loot summary for the courtyard.
-## Solo in step 1; an Online Kingdom only keeps the army and the result on its server (`BattleSetup.kingdom`).
+## Solo from the player's own castle, or Online lanes (`online`: the party's OnlineSiege, one rollback game where each
+## player leads a lane; the Kingdom is settled once on the server, each player is paid their own XP and chest).
 ## The field's art is BattlePainter (the dusk field, the gate's damage, the Kingdom soldiers' pennants).
 
 const BattlePainterRef := preload("res://scripts/game/battle_painter.gd")
@@ -22,6 +23,7 @@ const XP_CONFIG: XpConfig = preload("res://data/xp_config.tres")
 const CHEST_CONFIG: ChestConfig = preload("res://data/loot/chest_config.tres")
 const GEAR_POOL: GearPool = preload("res://data/loot/gear_pool.tres")
 const COURTYARD := "res://scenes/courtyard.tscn"
+const ONLINE := "res://scenes/online.tscn"
 const ArenaView := preload("res://scripts/game/arena_view.gd")
 const TouchControls := preload("res://scripts/game/touch_controls.gd")
 const CharactersScreen := preload("res://scripts/game/characters_screen.gd")
@@ -31,6 +33,10 @@ const SIEGE_TRACK := &"siege"
 const SIEGE_BED := &"siege"
 ## The siege's sounds (tools/audio/sfx_siege.py): the order cues by OrderWheel order (1 Push, 2 Hold, 3 Fall back).
 const ORDER_SOUNDS := [&"", &"siege_order_push", &"siege_order_hold", &"siege_order_fall"]
+## The lanes' names by BattleConfig lane index (left to right on the screen), for the HUD's marker.
+const LANE_NAMES := ["Left lane", "Middle lane", "Right lane"]
+## An online siege counts as over once it has stayed over this many ticks (a rollback can take an end back).
+const END_STABLE_TICKS := 45
 ## Blows on the gate sound at most this often (ticks), and a fallen soldier this often: both come in crowds.
 const GATE_HIT_GAP := 18
 const ALLY_DOWN_GAP := 24
@@ -74,6 +80,9 @@ static var roster_path := ""
 static var account_path := ""
 ## The siege's setup is BattleSetup's (the Marshal fills it, tests may too).
 
+## An online party's siege (null alone): its game holds the field, the sim and the runner; the session plays it.
+var online: OnlineSiege
+var server_pays := false
 var roster: CharacterRoster
 var account: AccountChest
 var character: CharacterSheet
@@ -117,6 +126,13 @@ var _settled := false
 var _settle_wait := 0
 var _summary_pushed := false
 var _saved_result := {}
+## The fighter slot of this player's character and its index among the runner's players (0 and 0 alone).
+var _me := 0
+var _pk := 0
+var _left := false
+var _over_ticks := 0
+var _siege_in := false
+var _pay_in := false
 
 
 func _ready() -> void:
@@ -125,6 +141,8 @@ func _ready() -> void:
 	InputBindings.add_gamepad_ui_buttons()
 	bindings.load_saved()
 	_font = ThemeDB.fallback_font
+	online = OnlineSiege.current
+	OnlineSiege.current = null
 	roster = CharacterRoster.new(roster_path)
 	roster.load_saved()
 	account = AccountStore.load_saved(account_path)
@@ -179,19 +197,48 @@ func start_siege() -> void:
 	_settled = false
 	_summary_pushed = false
 	_settle_wait = 0
-	_seed = BattleSetup.seed_value if BattleSetup.seed_value >= 0 else randi() & 0x3FFFFFFF
-	var config := BattleRunner.sim_config(CONFIG, battle)
-	sim = CombatSim.new(config, _seed)
-	sim.cache_stats = true
-	var player := character.to_preset(CATALOG.presets, BASE)
-	player.refill_on_ko = false
-	var index := sim.add_fighter(player, Vector2i.ZERO, 2)
-	var army: Dictionary = BattleSetup.army if not BattleSetup.army.is_empty() else _army()
-	run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race, _castle_effects())
-	painter = BattlePainterRef.new(STYLE, view, run)
+	_over_ticks = 0
+	_siege_in = false
+	_pay_in = false
+	var levels := {}
+	if online != null:
+		# The party's game: the field, the sim and the runner are the session's; the kit came with the start.
+		threat = online.threat
+		kingdom_code = ""
+		battle = online.game.battle
+		_seed = online.seed_value
+		sim = online.game.sim
+		run = online.game.runner
+		_me = online.game.slot_of[online.side]
+		_pk = online.game.player_index(online.side)
+		server_pays = online.link.transport is WsHubTransport
+		online.link.ended.connect(_on_link_ended)
+		online.link.server_said.connect(_on_server_said)
+		var names: Array[String] = []
+		names.resize(online.game.player_count())
+		for seat in BattleGame.SEATS:
+			if online.game.slot_of[seat] >= 0:
+				names[online.game.slot_of[seat]] = online.seat_names[seat]
+		view.party_names = names
+		levels = {"walls": int(online.kit.get("walls", 0)), "watchtower": int(online.kit.get("tower", 0))}
+	else:
+		_me = 0
+		_pk = 0
+		_seed = BattleSetup.seed_value if BattleSetup.seed_value >= 0 else randi() & 0x3FFFFFFF
+		var config := BattleRunner.sim_config(CONFIG, battle)
+		sim = CombatSim.new(config, _seed)
+		sim.cache_stats = true
+		var player := character.to_preset(CATALOG.presets, BASE)
+		player.refill_on_ko = false
+		var index := sim.add_fighter(player, Vector2i.ZERO, 2)
+		var army: Dictionary = BattleSetup.army if not BattleSetup.army.is_empty() else _army()
+		run = BattleRunner.new(battle, sim, _seed, threat, army, [index] as Array[int], BattleSetup.race, _castle_effects())
+		var state: KingdomState = BattleSetup.castle_state if BattleSetup.castle_state != null else account.realm
+		levels = {"walls": state.building_level(&"walls"), "watchtower": state.building_level(&"watchtower")}
+	painter = BattlePainterRef.new(STYLE, view, run, levels)
 	view.sim = sim
-	view.hud_fighter = 0
-	view.local_fighters = [0] as Array[int]
+	view.hud_fighter = _me
+	view.local_fighters = [_me] as Array[int]
 	view.bounds = Rect2i(Vector2i(-battle.field_half_x_px, -battle.field_half_y_px),
 		Vector2i(battle.field_half_x_px, battle.field_half_y_px) * 2)
 	view.banner = ""
@@ -202,9 +249,9 @@ func start_siege() -> void:
 	view.fighter_marks = painter.draw_fighter_mark
 	view.top_margin = BattlePainterRef.CAMERA_HEADROOM
 	view.light_scene(painter.ambient())
-	view.center_on(sim.fighters[0].pos)
+	view.center_on(sim.fighters[_me].pos)
 	touch.sim = sim
-	touch.fighter = 0
+	touch.fighter = _me
 	touch.visible = touch.wants_visible()
 	_pause_root.visible = false
 	bindings.poll()
@@ -218,7 +265,9 @@ func start_siege() -> void:
 	var order_tip := Tips.take(&"siege_orders")
 	if order_tip != "":
 		view.tips.show(order_tip)
-	if kingdom_code != "":
+	if online != null:
+		_say("You lead the %s." % LANE_NAMES[run.player_lane[_pk]].to_lower(), STYLE.grace)
+	elif kingdom_code != "":
 		_ask({"op": "realm_siege", "threat": threat}, func(a: Dictionary):
 			if not a.get("ok", false):
 				_say("The Kingdom's server did not take the siege: its result may not count.", STYLE.health.lightened(0.2)))
@@ -267,6 +316,10 @@ func _physics_process(_delta: float) -> void:
 	if sim == null:
 		return
 	if not _fighting:
+		if online != null and not _left:
+			# The room goes on: the server's answers about the settling come through the link.
+			online.link.poll()
+			online.link.idle_tick()
 		if outcome != "":
 			_end_ticks += 1
 			_settle_tick()
@@ -275,7 +328,7 @@ func _physics_process(_delta: float) -> void:
 				leave()
 		_overlay.queue_redraw()
 		return
-	if _pause_root.visible:
+	if _pause_root.visible and online == null:
 		return
 	tick_once(bindings.poll())
 	_overlay.queue_redraw()
@@ -283,6 +336,9 @@ func _physics_process(_delta: float) -> void:
 
 ## One tick of the siege from a poll() of the controls: the orders, the runner, the sim, the view, the events.
 func tick_once(state: Dictionary) -> void:
+	if online != null:
+		_tick_online(state)
+		return
 	var move := bindings.move_vector(state)
 	var given := wheel.update(state, move, run.orders[0])
 	if _touch_order != 0:
@@ -304,9 +360,16 @@ func tick_once(state: Dictionary) -> void:
 	_ticks += 1
 	_read_events()
 	_gate_warning()
-	touch.order_active = run.orders[0]
+	_after_tick()
+	if run.is_over():
+		finish(false)
+
+
+## The part of a tick the view keeps: the touch buttons, the camera, the banner and the lines' clocks.
+func _after_tick() -> void:
+	touch.order_active = run.orders[_pk]
 	touch.interact_name = ""
-	view.center_on(sim.fighters[0].pos, CAMERA_FOLLOW)
+	view.center_on(sim.fighters[_me].pos, CAMERA_FOLLOW)
 	if _banner_ticks > 0:
 		_banner_ticks -= 1
 		if _banner_ticks == 0:
@@ -314,8 +377,70 @@ func tick_once(state: Dictionary) -> void:
 	for line in _feed:
 		line.ticks -= 1
 	_feed = _feed.filter(func(l: Dictionary) -> bool: return l.ticks > 0)
-	if run.is_over():
+
+
+## One tick of an online siege: this player's input (and order) goes to the session, which plays the party's game. The
+## pause menu does not stop it: the character just stands.
+func _tick_online(state: Dictionary) -> void:
+	online.link.poll()
+	online.link.idle_tick()
+	var menu_open := _pause_root.visible
+	var move := bindings.move_vector(state)
+	var given := wheel.update(state, move, run.orders[_pk])
+	if _touch_order != 0:
+		given = _touch_order
+		_touch_order = 0
+	var input := bindings.sim_input(state)
+	if wheel.open or menu_open:
+		var calm := SimInput.new()
+		calm.auto_flags = input.auto_flags
+		input = calm
+	input.order = 0 if menu_open else given
+	var advanced := online.step(NetInput.pack(input))
+	if online.desynced():
+		OnlineMode.notice = "The party's game went out of step. You are back in the courtyard."
+		_fighting = false
+		_leave_online()
+		return
+	if advanced:
+		view.on_step(sim.events)
+		if WeaponMastery.note_events(character, _me, sim.events) > 0:
+			_say(WeaponMastery.rank_line(character), STYLE.grace)
+		_ticks += 1
+		_read_events()
+		_gate_warning()
+	if not online.session.late_events.is_empty():
+		view.play_late(online.session.late_events)
+		online.session.late_events.clear()
+	_after_tick()
+	# An end counts once it has held for a while: a rollback can take it back.
+	_over_ticks = _over_ticks + 1 if run.is_over() else 0
+	if _over_ticks >= END_STABLE_TICKS:
 		finish(false)
+
+
+func _on_link_ended(reason: String) -> void:
+	OnlineMode.notice = reason
+	get_tree().paused = false
+	_left = true
+	open_scene.call(ONLINE)
+
+
+## The server's answers: the Kingdom's settling ("SIEGE|{paid, won}", everyone in the siege hears it) and this player's
+## own pay ("SIEGEPAY|{levels, xp, chests}").
+func _on_server_said(text: String) -> void:
+	if text.begins_with("SIEGE|"):
+		var d: Variant = JSON.parse_string(text.substr(6))
+		if d is Dictionary:
+			paid = d.get("paid", {})
+		_siege_in = true
+	elif text.begins_with("SIEGEPAY|"):
+		var d: Variant = JSON.parse_string(text.substr(9))
+		if d is Dictionary:
+			levels_gained += int(d.get("levels", 0))
+			xp_banked += int(d.get("xp", 0))
+		_pay_in = true
+	_settled = _siege_in and (_pay_in or not server_pays)
 
 
 func _banner(text: String, color: Color) -> void:
@@ -335,15 +460,16 @@ func _say(text: String, color := Color(0, 0, 0, 0)) -> void:
 func kill_xp_of(rank: StringName, level: int) -> int:
 	var pool_rank: StringName = &"grunt" if rank == &"archer" else (&"fighter" if rank == &"warlord" else rank)
 	var pool := XpRules.kill_pool(XP_CONFIG, pool_rank, level, false, rank == &"warlord")
-	return XpRules.kill_xp(XP_CONFIG, pool, level, character.level, 1, 1)
+	return XpRules.kill_xp(XP_CONFIG, pool, level, character.level, maxi(online.ids.size(), 1) if online != null else 1, 1)
 
 
 func _read_events() -> void:
 	for e in run.events:
 		match e.type:
 			"order":
-				_say(["", "Push", "Hold", "Fall back to me"][e.order], STYLE.grace)
-				if int(e.player) == 0 and int(e.order) > 0 and int(e.order) < ORDER_SOUNDS.size():
+				var word: String = ["", "Push", "Hold", "Fall back to me"][e.order]
+				_say(word if int(e.player) == _pk else "%s: %s" % [_name_of_player(int(e.player)), word], STYLE.grace)
+				if int(e.player) == _pk and int(e.order) > 0 and int(e.order) < ORDER_SOUNDS.size():
 					SoundPlayer.sfx(ORDER_SOUNDS[int(e.order)])
 			"gate_hit":
 				if _ticks - _gate_hit_tick >= GATE_HIT_GAP:
@@ -369,6 +495,15 @@ func _read_events() -> void:
 			"final_push":
 				_banner("Out of time: they push the gate down", STYLE.health.lightened(0.25))
 				SoundPlayer.sfx(&"siege_final_push")
+
+
+## The name of the runner's player `k` (online).
+func _name_of_player(k: int) -> String:
+	if online != null:
+		for seat in BattleGame.SEATS:
+			if online.game.player_index(seat) == k:
+				return online.seat_names[seat]
+	return ""
 
 
 ## The music steps back under the end's sting.
@@ -409,12 +544,13 @@ func finish(retreat: bool) -> void:
 	_saved_result = result
 	var rules: StatRules = CONFIG.stat_rules if CONFIG.stat_rules else StatRules.new()
 	xp_banked = _kill_xp
-	if result.won:
+	if result.won and not (online != null and server_pays):
 		loot = ChestRoller.roll(CHEST_CONFIG, GEAR_POOL, battle.chest_depth_of(threat), run.enemy_level, 1, character.archetype,
-			_seed, 0, true, character.fighter_stats(), 1, &"", 0, [], account.unique_misses)
+			_seed + _me * 7919, 0, true, character.fighter_stats(), 1, &"", 0, [], account.unique_misses)
 		_chest_result = account.receive(loot, CHEST_CONFIG)
 		xp_banked += XpRules.chest_xp(XP_CONFIG, run.enemy_level, battle.chest_depth_of(threat), character.level, 1)
-	levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
+	if not (online != null and server_pays):
+		levels_gained = character.gain_xp(xp_banked, rules, XP_CONFIG)
 	view.super_tally.save_into(character)
 	roster.save()
 	AccountStore.save(account, account_path)
@@ -432,7 +568,9 @@ func finish(retreat: bool) -> void:
 		_:
 			_banner("You gave up the siege", STYLE.bone)
 	_banner_ticks = 0
-	if kingdom_code == "":
+	if online != null:
+		_settle_online(result, retreat)
+	elif kingdom_code == "":
 		paid = account.realm.apply_battle(result, character.name, int(Time.get_unix_time_from_system()), KINGDOM, battle)
 		AccountStore.save(account, account_path)
 		_settled = true
@@ -444,6 +582,28 @@ func finish(retreat: bool) -> void:
 
 
 var _chest_result := {}
+
+
+## An online siege ended for this player. A server pays each player's XP and chest ("SIEGEPAY"), and the settler's game
+## reports the result for the Kingdom, once ("SIEGE"); everyone hears what was paid. A player who gives up while friends
+## still fight leaves the siege: their lane holds, and the siege is not theirs to settle.
+func _settle_online(result: Dictionary, retreat: bool) -> void:
+	if retreat and online.present().size() > 1:
+		_siege_in = true
+		_pay_in = true
+		_settled = true
+		online.link.leave_descent()
+		return
+	if server_pays:
+		online.link.ask_server("SIEGEPAY|%d|%d|%d" % [xp_banked, 1 if result.won else 0, run.enemy_level])
+	if online.settler():
+		if not online.report(result.won, result.lost):
+			_siege_in = true
+	# The server's answers set `_settled`; without a server (a test) there is nothing to wait for.
+	if not server_pays:
+		_siege_in = true
+		_pay_in = true
+		_settled = true
 
 
 ## Once the Kingdom has settled the siege (at once on the device, or when the server answers), the loot summary is
@@ -493,9 +653,32 @@ func summary_note() -> String:
 
 
 func leave() -> void:
+	if online != null:
+		_leave_online()
+		return
 	get_tree().paused = false
 	CourtyardScene.arrive_at = &"marshal"
 	open_scene.call(COURTYARD)
+
+
+## Back to the Online courtyard, in the same room, at the Marshal.
+func _leave_online() -> void:
+	if server_pays and VaultSync.service() != null:
+		VaultSync.service().refresh()
+	_left = true
+	online.link.leave_descent()
+	online.link.release_listeners()
+	var back: Dictionary = online.resume.duplicate()
+	back.link = online.link
+	OnlineMode.resume = back
+	CourtyardScene.arrive_at = &"marshal"
+	get_tree().paused = false
+	open_scene.call(ONLINE)
+
+
+func _exit_tree() -> void:
+	if online != null and not _left:
+		online.link.leave_descent()
 
 
 # --- Pause ---
@@ -530,7 +713,7 @@ func _build_pause() -> void:
 	column.add_child(title)
 	var words := Label.new()
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.text = "Hold the Order button and push a direction (or press 1, 2, 3) to tell your battalion what to do. Giving up counts as a lost siege."
+	words.text = "Hold the Order button and push a direction (or press 1, 2, 3) to tell your battalion what to do. Giving up counts as a lost siege. Online, the game goes on while this menu is open, and leaving hands your lane to its soldiers."
 	column.add_child(words)
 	_resume = Button.new()
 	_resume.text = "Resume"
@@ -538,7 +721,7 @@ func _build_pause() -> void:
 	_resume.pressed.connect(_toggle_pause)
 	column.add_child(_resume)
 	var out := Button.new()
-	out.text = "Give up the siege"
+	out.text = "Leave the siege" if online != null and online.ids.size() > 1 else "Give up the siege"
 	out.custom_minimum_size = Vector2(0, 48)
 	out.pressed.connect(func():
 		_pause_root.visible = false
@@ -626,7 +809,10 @@ func _draw_order_badge(screen: Vector2) -> void:
 	var at := Vector2(screen.x - 54.0, 56.0)
 	_overlay.draw_circle(at, 28.0, Color(STYLE.ink, 0.8))
 	_overlay.draw_arc(at, 28.0, 0.0, TAU, 32, STYLE.grace_dark, 2.0)
-	_order_glyph(at, run.orders[0], 40.0)
+	_order_glyph(at, run.orders[_pk], 40.0)
+	if online != null:
+		# The lane this player leads, under the badge.
+		_centered(LANE_NAMES[run.player_lane[_pk]], at + Vector2(0.0, 46.0), 14, STYLE.grace)
 
 
 ## An order's icon (art/icons/menu/order_*.png), `size` across, dimmed when `lit` is false.
@@ -671,13 +857,13 @@ func _draw_gate_pointer(screen: Vector2) -> void:
 
 ## The wheel round the character while the Order button is held: up Push, the sides Hold, down Fall back.
 func _draw_wheel() -> void:
-	var middle := view.window_pos(sim.fighters[0].pos) + Vector2(0.0, -WHEEL_UP)
+	var middle := view.window_pos(sim.fighters[_me].pos) + Vector2(0.0, -WHEEL_UP)
 	var wedges := [[BattleConfig.ORDER_PUSH, Vector2(0, -WHEEL_REACH)], [BattleConfig.ORDER_HOLD, Vector2(-WHEEL_REACH, 0)],
 		[BattleConfig.ORDER_HOLD, Vector2(WHEEL_REACH, 0)], [BattleConfig.ORDER_FALL_BACK, Vector2(0, WHEEL_REACH)]]
 	for wedge in wedges:
 		var at: Vector2 = middle + wedge[1]
 		var lit: bool = wedge[0] == wheel.highlight
-		var current: bool = wedge[0] == run.orders[0]
+		var current: bool = wedge[0] == run.orders[_pk]
 		_overlay.draw_circle(at, 26.0, Color(STYLE.grace_dark if lit else STYLE.ink, 0.9))
 		_overlay.draw_arc(at, 26.0, 0.0, TAU, 28, STYLE.grace if (lit or current) else STYLE.bone.darkened(0.3), 3.0 if lit else 2.0)
 		_order_glyph(at, wedge[0], 36.0, lit or current)

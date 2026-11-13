@@ -2,7 +2,7 @@ extends SceneTree
 ## Screenshots of the Weapon Master's window (polish round 7, the pictures sample):
 ##   xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 \
 ##     --script res://tools/weapon_master_shots.gd -- out=<file.png> [weapon=war_hammer] [points=400]
-##     [picks=1,0] [focus=ender:1] [script=res://scripts/game/weapon_master.gd]
+##     [picks=1,0] [back=<png>] [focus=ender:1] [script=res://scripts/game/weapon_master.gd]
 ## For a phone, run the window at 844x390 (`--resolution 844x390`, screen 844x390x24).
 ## `weapon` is the main hand (data/weapons/<id>/<id>.tres), `points` its mastery,
 ## `picks` the equipped ender and Unique, `focus` the tile to focus (kind:index),
@@ -26,6 +26,18 @@ func _run() -> void:
 	layer.layer = 0
 	root.add_child(layer)
 	layer.add_child(back)
+	if args.has("back"):
+		# back=<png>: a picture (the courtyard) dimmed behind the window, as the game shows it.
+		var pic := TextureRect.new()
+		pic.texture = ImageTexture.create_from_image(Image.load_from_file(args.back))
+		pic.set_anchors_preset(Control.PRESET_FULL_RECT)
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_SCALE
+		layer.add_child(pic)
+		var dim := ColorRect.new()
+		dim.color = Color(0.05, 0.04, 0.07, 0.6)
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(dim)
 	var sheet := CharacterSheet.new()
 	sheet.name = args.get("name", "Brann")
 	sheet.start_as(load("res://data/archetypes/barbarian.tres"))

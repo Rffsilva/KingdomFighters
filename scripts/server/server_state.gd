@@ -190,9 +190,14 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			var sheet := CharacterSheet.from_code(str(op.get("code", "")), AccountVault.rules())
 			if sheet == null:
 				return fail("invalid")
-			var oath := state.swear(str(id), str(op.code), sheet.level, CASTLE_CONFIG)
-			if oath != "":
-				return fail(oath)
+			if bool(op.get("refresh", false)):
+				# A sworn fighter's oath renewed with its current code, in its place on the roll.
+				if not state.refresh_sworn(str(id), str(op.code)):
+					return fail("not_sworn")
+			else:
+				var oath := state.swear(str(id), str(op.code), sheet.level, CASTLE_CONFIG)
+				if oath != "":
+					return fail(oath)
 		"realm_unswear":
 			if not state.unswear(str(id), str(op.get("code", ""))):
 				return fail("invalid")
@@ -229,6 +234,39 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 		state.settle(int(kingdoms.clock.call()), CASTLE_CONFIG)
 	_save_realm(code)
 	return _realm_view(code, id)
+
+
+## What an online siege starts from (docs/design/battles.md, Online lanes): the Kingdom's soldiers and the castle's
+## effects as the Kingdom's own state has them, sent to every player's game with the start so all agree. Answers
+## {"ok": true, "kit": {army, gate, bonus, archers, sworn: [codes], walls, tower}} or an error (locked: the threat is
+## above the open one).
+func siege_kit(code: String, threat: int) -> Dictionary:
+	var state := realm(code)
+	if threat < 1 or threat > mini(state.siege_open, BATTLE_CONFIG.max_threat):
+		return fail("locked")
+	state.settle(int(kingdoms.clock.call()), CASTLE_CONFIG)
+	var codes: Array = []
+	var members: Array = state.sworn.keys()
+	members.sort()
+	for member in members:
+		codes.append_array(state.sworn_of(str(member)))
+	return {"ok": true, "kit": {"army": state.army.duplicate(), "gate": CastleEffects.gate_percent(state, CASTLE_CONFIG),
+		"bonus": CastleEffects.soldier_level_bonus(state, CASTLE_CONFIG), "archers": CastleEffects.wall_archers(state, CASTLE_CONFIG),
+		"sworn": codes, "walls": state.building_level(&"walls"), "tower": state.building_level(&"watchtower")}}
+
+
+## An online siege ended: the Kingdom is settled once, by the account `account_id` (the starter's, or the lowest seat
+## still there) naming the party's result. The pay is the config's for the threat the siege began at; a win sooner than
+## BattleConfig.min_real_seconds after `begun_at` counts as a loss (too_fast). The server does not run the sim, so it
+## takes the result as told. Answers {"ok": true, "paid": {spoils, renown, repair, levels, lost}, "won"}.
+func settle_siege(code: String, account_id: int, threat: int, begun_at: int, won: bool, lost: Variant) -> Dictionary:
+	var state := realm(code)
+	var now := int(kingdoms.clock.call())
+	var counted := won and now - begun_at >= BATTLE_CONFIG.min_real_seconds
+	var who := str(accounts.accounts.get(account_id, {}).get("name", ""))
+	var paid := state.apply_battle({"won": counted, "threat": threat, "lost": lost}, who, now, KINGDOM_CONFIG, BATTLE_CONFIG)
+	_save_realm(code)
+	return {"ok": true, "paid": paid, "won": counted}
 
 
 ## A member puts a piece of their Armory (the vault's chest) in the bank

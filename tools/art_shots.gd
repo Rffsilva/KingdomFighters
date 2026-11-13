@@ -6,12 +6,12 @@ extends SceneTree
 ## Modes:
 ##   sheet: every preset (and the Brigand) idle in the 5 drawn facings.
 ##     Options: only=barbarian prace=goblin (the fighter's race) punit=grunt.
-##     Options: set=2 (each preset's second weapon set).
+##     Options: set=2 (each preset's second weapon set), family=#rrggbb (the family sash in that color).
 ##   moves: one fighter's moves as a strip of frames, a row per move.
 ##     preset=<name> set=1|2 moves=light,medium,heavy,special_x,... facing=0..7 special=<id> super=<id>
 ##     weapon=<id> (that weapon alone in the main hand, set 1)
 ##     frames=<n> per row, spread from the press to the end of the move.
-##     moves also takes skill:<id> (a Special or Super entered directly) and hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
+##     tier=1..4 puts all the gear in that tier. moves also takes skill:<id> (a Special or Super entered directly) and hit1, hit2, hit3: the Combo's three hits, entered directly (a chain
 ##     needs a connecting hit), and defense, dodge (block or parry, dash); act:<action id> enters any
 ##     weapon move directly (a Weapon Master move set's ender or Unique; pair it with weapon=<family weapon>).
 ##     clear=1: a see-through back, no checker and no labels (the Weapon Master's move poses,
@@ -31,6 +31,8 @@ extends SceneTree
 ##   bossmove: a boss in the arena doing one of its moves: race=orc unit=orc_warchief move=<res path of the
 ##     action> phase=<n> (its boss phase) health=<percent> ticks=<n> gap=<px>; corpse=1 adds a dead grunt of its side; molt=<cracks>
 ##     molthits=<n> set Skarn's molt; then=<action> thenat=<tick> queues a second move.
+##     size=WxH sets the window, zoom=<x> the camera's zoom; playerpress=<light|medium|heavy|...> playerat=<tick> has the player press
+##     that button at that tick (the number of hits it lands is printed: BOSSMOVE_HITS n); tier=1..4 the player's gear tier.
 ##   drops: a mini-boss dummy dies (10 coins and 2 potions), `ticks` ticks (default 60)
 ##     later; `preset` is the player.
 ##   tiers: a preset in each of its gear tiers 1 to 4 (a row each; only=<preset>,
@@ -264,6 +266,11 @@ func _sheet() -> void:
 			if args.has("bare"):
 				for slot in ["helm", "gloves", "chest", "pants"]:
 					stats.set(slot, null)
+			if args.has("family"):
+				# family=#rrggbb: the family sash in that color (docs/design/art-style.md, Family color).
+				var look := Appearance.new()
+				look.family = Color(args.family)
+				stats.appearance = look
 			var sim := _new_sim(stats, SHEET_FACINGS[col])
 			_press(sim, "", -1)
 			_cells.append({"sim": sim, "col": col, "row": row, "label": names[row] if col == 0 else ""})
@@ -365,6 +372,11 @@ func _in_tier(s: FighterStats, tier: int) -> FighterStats:
 	return s
 
 
+func _player_tier(preset: String) -> FighterStats:
+	var s := _player(preset)
+	return _in_tier(s, int(args.tier)) if args.has("tier") else s
+
+
 func _moves() -> void:
 	_cell_size = Vector2(float(args.get("cellw", "170")), 215)
 	_feet_margin = 48.0
@@ -376,7 +388,7 @@ func _moves() -> void:
 		frames = args.ticks.split(",").size()
 	var facing := int(args.get("facing", "1"))
 	for row in moves.size():
-		var probe := _new_sim(_player(preset), facing, int(args.get("gap", "60")), args.get("opponent", ""))
+		var probe := _new_sim(_player_tier(preset), facing, int(args.get("gap", "60")), args.get("opponent", ""))
 		_press(probe, moves[row], 0)
 		var a := probe.fighters[0].action
 		var length := (a.startup + a.active + a.recovery) if a else 20
@@ -384,7 +396,7 @@ func _moves() -> void:
 			var at := int(round(float(col) * (length - 1) / maxf(frames - 1, 1)))
 			if args.has("ticks"):
 				at = int(args.ticks.split(",")[col])
-			var sim := _new_sim(_player(preset), facing, int(args.get("gap", "60")), args.get("opponent", ""))
+			var sim := _new_sim(_player_tier(preset), facing, int(args.get("gap", "60")), args.get("opponent", ""))
 			_press(sim, moves[row], at)
 			_cells.append({"sim": sim, "col": col, "row": row,
 				"label": "%s %d" % [moves[row], at] if a else moves[row]})
@@ -540,7 +552,21 @@ func _draw_hitbox(node: Node2D, sim: CombatSim, f: FighterState, feet: Vector2) 
 func _arena() -> void:
 	_vp.size = Vector2i(1280, 720)
 	var stats := _player(args.get("preset", "barbarian"))
-	var sim := _new_sim(stats, 0, int(args.get("gap", "60")), args.get("opponent", "dummy"))
+	var sim: CombatSim
+	if args.has("rival"):
+		# rival=<preset> family=#rrggbb family2=#rrggbb: two players of two families (Versus, Online).
+		var look := Appearance.new()
+		look.family = Color(args.get("family", "#3f78d0"))
+		stats.appearance = look
+		var other := _player(args.rival)
+		var look2 := Appearance.new()
+		look2.family = Color(args.get("family2", "#c23a3f"))
+		other.appearance = look2
+		sim = CombatSim.new(CONFIG, 1)
+		sim.add_fighter(stats, Vector2i(-int(args.get("gap", "90")), 0), 0)
+		sim.add_fighter(other, Vector2i(int(args.get("gap", "90")), 0), 4)
+	else:
+		sim = _new_sim(stats, 0, int(args.get("gap", "60")), args.get("opponent", "dummy"))
 	var view := ArenaView.new()
 	view.sim = sim
 	view.show_hitboxes = args.get("hitboxes", "0") == "1"
@@ -583,9 +609,12 @@ func _drops() -> void:
 
 
 func _bossmove() -> void:
-	_vp.size = Vector2i(1280, 720)
+	var wh: PackedStringArray = args.get("size", "1280x720").split("x")
+	_vp.size = Vector2i(int(wh[0]), int(wh[1]))
 	var sim := CombatSim.new(CONFIG, 1)
 	var player := _player(args.get("preset", "barbarian"))
+	if args.has("tier"):
+		player = _in_tier(player, int(args.tier))
 	player.max_health = 100000
 	sim.add_fighter(player, Vector2i(-int(args.get("gap", "260")), 0), 0)
 	var race := _race(args.get("race", "orc"))
@@ -603,9 +632,12 @@ func _bossmove() -> void:
 		sim.hazard_hit(g, 99999999)
 	var view := ArenaView.new()
 	view.sim = sim
+	if args.has("zoom"):
+		view.zoom = float(args.zoom)
 	_vp.add_child(view)
 	if args.has("move"):
 		f.boss_queue.append(load(args["move"]))
+	var hits := 0
 	for t in int(args.get("ticks", "60")):
 		f.ai_cooldown = 100000
 		if args.has("then") and t == int(args.get("thenat", "200")):
@@ -613,8 +645,13 @@ func _bossmove() -> void:
 		var inputs: Array[SimInput] = []
 		for i in sim.fighters.size():
 			inputs.append(SimInput.new())
+		if args.has("playerpress") and t == int(args.get("playerat", "10")):
+			inputs[0].set(_button_field(args.playerpress), true)
 		sim.step(inputs)
 		view.on_step(sim.events)
+		for e in sim.events:
+			if e.get("type", "") == "hit" and e.get("attacker", -1) == 0:
+				hits += 1
 		# The soldiers a boss calls stand round it (or where the call says).
 		for e in sim.events.duplicate():
 			if e.type != "summon":
@@ -624,6 +661,7 @@ func _bossmove() -> void:
 				called.team = boss.team
 				var at: Vector2i = e.at + Vector2i(k * 48, 0) if e.has("at") else f.pos / CombatSim.UNITS_PER_PX + Vector2i(-120 + 80 * k, 130)
 				sim.add_fighter(called, at, 4)
+	print("BOSSMOVE_HITS ", hits)
 
 
 func _lineup() -> void:

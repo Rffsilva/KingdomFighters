@@ -184,6 +184,16 @@ func _test_carts() -> void:
 
 func _test_sworn() -> void:
 	var s := KingdomState.new()
+	var ann_a := CharacterSheet.new()
+	ann_a.name = "Ann"
+	ann_a.level = 12
+	var old_code := ann_a.to_code()
+	s.swear("Ann", "other", 12, C)
+	s.swear("Ann", old_code, 12, C)
+	ann_a.level = 14
+	_check(s.refresh_sworn("Ann", ann_a.to_code()) and s.sworn_of("Ann") == ["other", ann_a.to_code()], "a refresh renews the oath in its place")
+	_check(not s.refresh_sworn("Ann", ann_a.to_code()) and not s.refresh_sworn("Bob", ann_a.to_code()), "...nothing to do when current or not sworn")
+	s = KingdomState.new()
 	_check(s.swear("Ann", "c1", C.sworn_min_level - 1, C) == "level" and s.sworn_of("Ann").is_empty(), "too low a level")
 	_check(s.swear("Ann", "c1", 10, C) == "" and s.swear("Ann", "c1", 10, C) == "already", "swear once")
 	_check(s.swear("Ann", "c2", 30, C) == "" and s.swear("Ann", "c3", 30, C) == "limit", "two a member")
@@ -308,6 +318,15 @@ func _test_server() -> void:
 	_check(_ask({"op": "realm_swear", "token": bob.token, "kingdom": code, "code": oath}).get("ok", false), "a member swears a fighter")
 	_check(_ask({"op": "realm_swear", "token": bob.token, "kingdom": code, "code": oath}).get("error") == "already", "...once")
 	_check(KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).sworn_of(str(bob.account.id)).size() == 1, "the roll is kept by member")
+	sheet.level = 15
+	var fresh := sheet.to_code()
+	_check(_ask({"op": "realm_swear", "token": bob.token, "kingdom": code, "code": fresh, "refresh": true}).get("ok", false), "a refresh renews the oath")
+	_check(KingdomState.from_dict(_ask({"op": "realm_get", "token": ann.token, "kingdom": code}).realm).sworn_of(str(bob.account.id)) == [fresh], "...with the current code, in its place")
+	var stranger := CharacterSheet.new()
+	stranger.name = "Nobody"
+	stranger.level = 12
+	_check(_ask({"op": "realm_swear", "token": bob.token, "kingdom": code, "code": stranger.to_code(), "refresh": true}).get("error") == "not_sworn", "a fighter not sworn is not taken in by a refresh")
+	oath = fresh
 	_check(_ask({"op": "realm_unswear", "token": bob.token, "kingdom": code, "code": oath}).get("ok", false), "...and unsworn")
 	var young := CharacterSheet.new()
 	young.level = 3
