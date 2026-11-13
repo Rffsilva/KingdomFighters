@@ -364,7 +364,15 @@ func axe(c: Vector2, haft: Vector2, size: float, colors: Array, al: float, spin 
 	var head := PackedVector2Array([c - h * size * 0.2, c + edge * size * 0.35 * turn - h * size * 0.45,
 		c + edge * size * 0.62 * turn - h * size * 0.15, c + edge * size * 0.66 * turn + h * size * 0.2,
 		c + edge * size * 0.35 * turn + h * size * 0.45, c + h * size * 0.2])
-	thick(head, side_vec(size * AXE_THICK), st.bone.lerp(colors[0], 0.4), al, INK)
+	var steel := st.stone_light.lerp(st.bone, 0.45).lerp(colors[0], 0.2)
+	thick(head, side_vec(size * AXE_THICK), steel, al, INK)
+	# The bevel: a bright strip along the cutting edge, a dark plane by the eye, a socket ball where the haft goes in.
+	var bevel := PackedVector2Array([c + edge * size * 0.45 * turn - h * size * 0.3, c + edge * size * 0.62 * turn - h * size * 0.15,
+		c + edge * size * 0.66 * turn + h * size * 0.2, c + edge * size * 0.45 * turn + h * size * 0.32])
+	v.draw_colored_polygon(bevel, Color(lit_tone(steel).lightened(0.15), al))
+	v.draw_colored_polygon(PackedVector2Array([c - h * size * 0.2, c + edge * size * 0.2 * turn - h * size * 0.3,
+		c + edge * size * 0.2 * turn + h * size * 0.3, c + h * size * 0.2]), Color(shade_tone(steel), al))
+	solid_ball(c, size * 0.1, st.wood_light.darkened(0.2), al)
 	v.draw_line(c + edge * size * 0.62 * turn - h * size * 0.15, c + edge * size * 0.66 * turn + h * size * 0.2,
 		Color(colors[1], al), maxf(2.0, size * 0.08))
 

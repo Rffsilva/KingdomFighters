@@ -35,6 +35,11 @@ const SWORD_AHEAD := 26.0
 const BELL_LIP := 150.0
 const SHADOW_SIZE := 0.9
 const CROSS_TURN := 0.03
+## The floor chains: reach, fan (radians), links, link size.
+const CHAIN_REACH := 110.0
+const CHAIN_FAN := 0.5
+const CHAIN_LINKS := 8
+const CHAIN_LINK := 7.0
 const LOG_HEIGHT := 70.0
 const LOG_ROPE := 0.8
 const LOG_DARK := 0.25
@@ -205,8 +210,15 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		&"temple":
 			_temple(c, s, colors, a, g, u)
 		&"chains":
+			# Three chains of light lying along the floor, fanned toward the foe, each ending in a shackle ring.
+			var fwd := screen_dir(int(run.facing))
+			var len := CHAIN_REACH * ease_out(maxf(g, 0.2))
 			for k in 3:
-				chain(at + Vector2(-s * 0.5, 40.0 - 22.0 * k), at + Vector2(s * 0.5, 40.0 - 22.0 * k), colors, a, 4, 8.0)
+				var d := fwd.rotated((k - 1) * CHAIN_FAN)
+				var end := c + d * len
+				light_pool(end, 26.0, colors[0], a * 0.5)
+				chain(c + d * 14.0, end, colors, a, CHAIN_LINKS, CHAIN_LINK)
+				solid_loop(end, CHAIN_LINK * 1.5, CHAIN_LINK * 1.5 * ArenaView.Y_SCALE, 0.0, 4.0, Color(colors[1], 1.0), a)
 
 
 ## The temple bell, hung high, and its striker log swung against it on two ropes.

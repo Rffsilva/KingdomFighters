@@ -102,7 +102,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			spiked_ball(c, s * 0.28, 8, style().stone_light.lerp(colors[0], 0.3), a_al)
 			bar(c, c - Vector2(0, 90), 6.0, style().wood_light, a_al)
 		&"fist":
-			fist_front(c - Vector2(0, 6), s * 0.9, style().stone_light.lerp(colors[0], 0.35), a_al)
+			fist_front(c - Vector2(0, 6), s * 0.9, style().stone_light.lerp(colors[0], 0.4).lerp(style().bone, 0.2), a_al)
 		&"axe":
 			axe(c, Vector2(0.15, -1.0), s * 1.2, colors, a_al)
 		&"oak":
