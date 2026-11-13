@@ -30,6 +30,19 @@ const CYCLONE_FEET := 8
 const CYCLONE_R := 80.0
 const CYCLONE_H := 190.0
 const CYCLONE_TURNS := 2.0
+## The tornado: loops, their width (px), the radius at the foot and the gain toward the top (shares of CYCLONE_R),
+## the crescent blades (count, spin per tick, arc, width, depth px) and the debris (count, rock size).
+const CYCLONE_LOOPS := 5
+const CYCLONE_LOOP_W := 7.0
+const CYCLONE_R_MIN := 0.45
+const CYCLONE_R_GAIN := 1.0
+const CYCLONE_BLADES := 7
+const CYCLONE_SPIN := 0.14
+const CYCLONE_BLADE_ARC := 0.9
+const CYCLONE_BLADE_W := 30.0
+const CYCLONE_BLADE_DEPTH := 6.0
+const CYCLONE_DEBRIS := 6
+const CYCLONE_ROCK := 7.0
 ## The bird: the blades' length (px), their height over the feet, feathers dropped along the way.
 const BLADE := 96.0
 const BLADE_HEIGHT := 34.0
@@ -230,29 +243,45 @@ func _cyclone(run: Dictionary, feet: Vector2, al: float, front: bool) -> void:
 	var colors: Array = run.colors
 	var g := grand(run)
 	var climb := ease_out(clampf(float(int(run.at)) / 12.0, 0.0, 1.0))
-	if not front:
-		# The wind itself: a see-through funnel of revolution, wider as it climbs, with a tilted loop round it.
-		var prof := []
-		for n in 5:
-			var un := float(n) / 4.0
-			prof.append(Vector2(CYCLONE_R * g * (0.7 + 0.75 * un), CYCLONE_H * g * climb * un * 0.6))
-		solid_lathe(feet, prof, Color(colors[0], 0.1), al, Vector2.ZERO, 0.0, false, false)
-	else:
-		for n in 3:
-			var un2 := (n + 1.0) / 3.0
-			solid_loop(feet - Vector2(0, CYCLONE_H * g * climb * un2), CYCLONE_R * g * (0.7 + 0.75 * un2), CYCLONE_R * g * (0.7 + 0.75 * un2) * ArenaView.Y_SCALE,
-				tick() * 0.1, 3.0, Color(colors[1], 0.6), al, RING_PART_NEAR)
-	for k in CYCLONE_FEET:
-		var u := fmod(float(k) / CYCLONE_FEET + tick() * 0.03, 1.0)
-		var ang := u * CYCLONE_TURNS * TAU + tick() * 0.35
+	# The tornado: stacked tilted loops widening upward, far halves behind the caster, near halves in front.
+	for n in CYCLONE_LOOPS:
+		var un := (n + 1.0) / CYCLONE_LOOPS
+		var r := CYCLONE_R * g * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un)
+		var tone: Color = colors[0].lerp(colors[1], 0.35 * un)
+		solid_loop(feet - Vector2(0, CYCLONE_H * g * climb * un), r, r * ArenaView.Y_SCALE, 0.0, CYCLONE_LOOP_W * g,
+			tone, al, RING_PART_NEAR if front else RING_PART_FAR)
+	# Crescent blades riding the loops, one on each, turning at their own pace.
+	for k in CYCLONE_BLADES:
+		var un := (k % CYCLONE_LOOPS + 1.0) / CYCLONE_LOOPS
+		var ang := tick() * CYCLONE_SPIN * (1.0 + 0.2 * un) + TAU * k / CYCLONE_BLADES * 1.7
 		if (sin(ang) >= 0.0) != front:
 			continue
-		var r := CYCLONE_R * g * (1.0 + 0.4 * u)
-		var c := feet + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE) - Vector2(0, CYCLONE_H * g * u * climb)
-		var tangent := Vector2(-sin(ang), cos(ang) * ArenaView.Y_SCALE).normalized()
-		var fade := al * sin(u * PI)
-		solid_blade(c - tangent * 46.0 * g, c + tangent * 10.0 * g, 16.0 * g, colors[0], fade * 0.9)
-		foot_shape(c, 50.0 * g, tangent, colors[1], fade)
+		var r := CYCLONE_R * g * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un)
+		var sc := orbit_scale(ang)
+		var c := feet - Vector2(0, CYCLONE_H * g * climb * un)
+		var pts := PackedVector2Array()
+		var wide := CYCLONE_BLADE_W * g * sc
+		for i in 7:
+			var t := ang - CYCLONE_BLADE_ARC + CYCLONE_BLADE_ARC * 1.5 * i / 6.0
+			pts.append(c + Vector2(cos(t) * (r + wide * 0.5), sin(t) * (r + wide * 0.5) * ArenaView.Y_SCALE))
+		for i in 7:
+			var t := ang + CYCLONE_BLADE_ARC * 0.5 - CYCLONE_BLADE_ARC * 1.5 * i / 6.0
+			var inner := r - wide * 0.5 + wide * 0.9 * sin(PI * (1.0 - i / 6.0))
+			pts.append(c + Vector2(cos(t) * inner, sin(t) * inner * ArenaView.Y_SCALE))
+		var fade := al * sin(clampf(un * 0.8 + 0.2, 0.0, 1.0) * PI * 0.5 + 0.5)
+		drop_shadow(Vector2(c.x + cos(ang) * r, feet.y + sin(ang) * r * ArenaView.Y_SCALE), CYCLONE_H * g * climb * un, wide * 0.8, fade * 0.5)
+		thick(pts, Vector2(0, CYCLONE_BLADE_DEPTH * g), orbit_tone(colors[0].lerp(colors[1], 0.2), ang), fade)
+	# Debris carried round with a shadow each.
+	for k in CYCLONE_DEBRIS:
+		var un := fmod(float(k) / CYCLONE_DEBRIS + tick() * 0.012, 1.0)
+		var ang := un * CYCLONE_TURNS * TAU + tick() * 0.3 + k
+		if (sin(ang) >= 0.0) != front:
+			continue
+		var r := CYCLONE_R * g * (CYCLONE_R_MIN + CYCLONE_R_GAIN * un) * 1.1
+		var h := CYCLONE_H * g * un * climb
+		var at := feet + Vector2(cos(ang) * r, sin(ang) * r * ArenaView.Y_SCALE)
+		drop_shadow(at, h, 7.0 * g, al * 0.5)
+		solid_rock(at - Vector2(0, h), CYCLONE_ROCK * g * orbit_scale(ang), k, style().stone_light, al * sin(un * PI))
 
 
 # --- The bird (Spinning Bird Kick) ---
