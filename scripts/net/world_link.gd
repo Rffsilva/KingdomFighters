@@ -30,8 +30,8 @@ extends RefCounted
 ## winner is -1 when no one won). A duelist who leaves loses.
 ##
 ## Challenges (the Duel Pit yard, Online): a player standing in the yard asks another standing there for a duel
-## (c|id); the host tells the one asked (c|from) and, when they accept (a|from|1), puts both on the dueling
-## ground's marks, so the duel is the one above. A decline or a player gone is told back (a|id|0, a|id|2).
+## (dc|id); the host tells the one asked (dc|from) and, when they accept (da|from|1), puts both on the dueling
+## ground's marks, so the duel is the one above. A decline or a player gone is told back (da|id|0, da|id|2). ("c|" is the join called off, below.)
 ##
 ## Descents (the gate hall): a player at the Gatekeeper asks the host to go
 ## down (S|theme|level|monster_level|mode|daily). The host takes everyone
@@ -352,7 +352,7 @@ func challenge(target: int) -> void:
 	if is_host:
 		_challenge(0, target)
 	else:
-		transport.send("", "ctl", "c|%d" % target)
+		transport.send("", "ctl", "dc|%d" % target)
 
 
 ## This player answers the challenge of `from`.
@@ -362,7 +362,7 @@ func answer_challenge(from: int, accept: bool) -> void:
 	if is_host:
 		_answer_challenge(0, from, accept)
 	else:
-		transport.send("", "ctl", "a|%d|%d" % [from, 1 if accept else 0])
+		transport.send("", "ctl", "da|%d|%d" % [from, 1 if accept else 0])
 
 
 ## The mark this player stands ready on, or -1.
@@ -775,9 +775,9 @@ func _host_gets(peer: String, channel: String, text: String) -> void:
 		_to_all("U|%d|%s" % [id, text.substr(2)], id)
 	elif channel == "ctl" and text.begins_with("Y|"):
 		_set_mark(id, int(text.substr(2)))
-	elif channel == "ctl" and text.begins_with("c|"):
-		_challenge(id, int(text.substr(2)))
-	elif channel == "ctl" and text.begins_with("a|"):
+	elif channel == "ctl" and text.begins_with("dc|"):
+		_challenge(id, int(text.substr(3)))
+	elif channel == "ctl" and text.begins_with("da|"):
 		var a := text.split("|")
 		if a.size() >= 3:
 			_answer_challenge(id, int(a[1]), a[2] == "1")
@@ -850,10 +850,10 @@ func _guest_gets(channel: String, text: String) -> void:
 			if parts.size() >= 3:
 				marks = [int(parts[1]), int(parts[2])]
 				marks_changed.emit()
-		"c":
+		"dc":
 			if parts.size() >= 2:
 				challenged.emit(int(parts[1]))
-		"a":
+		"da":
 			if parts.size() >= 3:
 				challenge_answered.emit(int(parts[1]), int(parts[2]))
 		"D":
@@ -1077,7 +1077,7 @@ func _challenge(from: int, target: int) -> void:
 	if target == 0:
 		challenged.emit(from)
 	else:
-		_send_id(target, "c|%d" % from)
+		_send_id(target, "dc|%d" % from)
 
 
 ## Host: `who` answers the challenge of `from`. Accepting puts both on the dueling ground's marks, which starts
@@ -1105,7 +1105,7 @@ func _tell(to: int, about: int, result: int) -> void:
 	if to == 0:
 		challenge_answered.emit(about, result)
 	else:
-		_send_id(to, "a|%d|%d" % [about, result])
+		_send_id(to, "da|%d|%d" % [about, result])
 
 
 func _send_id(id: int, text: String) -> void:
