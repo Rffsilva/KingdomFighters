@@ -36,7 +36,7 @@ const SLASH_LIFE := 12
 const SLASH_SIZE := 46.0
 ## A drift's height, the funnel's body alpha, a slash blade's width, the moon's corona (share of its radius, flat).
 const DRIFT_HEIGHT := 5.0
-const FUNNEL_BODY := 0.22
+const FUNNEL_BODY := 0.5
 const SLASH_WIDTH := 10.0
 const CORONA := 1.5
 const CORONA_FLAT := 0.3
@@ -164,7 +164,7 @@ func _funnel(run: Dictionary, al: float, front: bool) -> void:
 		var y := -FUNNEL_HEIGHT * u * g
 		# Each band is a tilted loop at its height, the far half behind the prey, the near half in front.
 		var centre := c + Vector2(sin(tick() * 0.05 + u * 2.0) * 10.0 * u, y)
-		solid_loop(centre, rad, rad * ArenaView.Y_SCALE * 0.5, sin(tick() * FUNNEL_SPIN * 0.2 + b) * 0.08, 4.0 + 2.0 * u,
+		solid_loop(centre, rad, rad * ArenaView.Y_SCALE * 0.5, sin(tick() * FUNNEL_SPIN * 0.2 + b) * 0.08, 6.0 + 3.0 * u,
 			Color(colors[0] if b % 2 == 0 else colors[1], 1.0), al, RING_PART_NEAR if front else RING_PART_FAR)
 	# Debris riding the funnel: chips of stone climbing and turning.
 	for k in count(DEBRIS):
