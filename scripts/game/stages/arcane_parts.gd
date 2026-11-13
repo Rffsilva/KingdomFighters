@@ -83,7 +83,7 @@ const BEAST_PARTS := {
 		["b", 0.5, -0.5, 0.05, 4]],
 }
 ## Beast tones: how far the body leans from ink to the glow, the dark parts' lean, the aura wash behind it.
-const BEAST_BODY := 0.62
+const BEAST_BODY := 0.5
 ## Beast models: depth vector of a polygon (x size); a wing's bone width, feather rows and their length, tone step.
 const BEAST_DEPTH_X := 0.07
 const BEAST_DEPTH_Y := 0.06
@@ -93,7 +93,8 @@ const BWING_ROWS := 3
 const BWING_FEATHERS := 5
 const BWING_FEATHER_LEN := 0.5
 const BWING_ROW_DARK := 0.18
-const BEAST_DARKER := 0.4
+const BEAST_DARKER := 0.2
+const BEAST_LIGHTEN := 0.15
 const BEAST_AURA := 0.14
 
 
@@ -262,7 +263,7 @@ func beast(kind: StringName, c: Vector2, size: float, dir_x: float, colors: Arra
 	if al <= 0.01 or not BEAST_PARTS.has(kind):
 		return
 	var ink: Color = style().ink
-	var tones := [Color(ink.lerp(colors[0], BEAST_BODY), 1.0), Color(colors[0], 1.0), Color(colors[1], 1.0),
+	var tones := [Color(ink.lerp(colors[0], BEAST_BODY), 1.0), Color(colors[0], 1.0).lightened(BEAST_LIGHTEN), Color(colors[1], 1.0),
 		Color(ink.lerp(colors[0], BEAST_DARKER), 1.0), Color(style().bone, 1.0)]
 	if not reduced():
 		facet(c, size * 0.9, Color(colors[0], BEAST_AURA * al))

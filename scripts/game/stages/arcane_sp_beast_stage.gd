@@ -15,6 +15,14 @@ const AURA_R := 26.0
 const AURA_PIECES := 4
 const AURA_LIFT := 14.0
 const DRAW_CAP_SP := 80
+## The familiar itself, fighter-sized: its half size (px), how far a flier hovers, the bob, its shadow size share.
+const FAMILIAR := 42.0
+const FAMILIAR_MAX_SIZE := 1.5
+const FLIER_LIFT := 30.0
+const BOB := 3.0
+const SHADOW_SHARE := 1.1
+const FLIERS := [&"owl", &"raven", &"phoenix"]
+const SPAWN_FADE := 6
 
 
 func after_ticks() -> int:
@@ -59,7 +67,27 @@ func draw_air(run: Dictionary, al: float) -> void:
 			drop_shadow(gp, gp.y - up.y, size * 0.9 * (1.0 - 0.4 * u2), al * (1.0 - u2))
 			beast(kind, up, size * (1.0 - 0.4 * u2), 1.0, run.colors, al * (1.0 - u2))
 	for k in live_p.size():
-		_aura(run, to_screen(live_p[k].pos), k, al)
+		var foot := to_screen(live_p[k].pos)
+		_aura(run, foot, k, al)
+		_familiar(run, live_p[k], kinds[k % kinds.size()], foot, k, al)
+
+
+## The familiar standing (or hovering) where its projectile is, facing along its way, with its shadow.
+func _familiar(run: Dictionary, p: ProjectileState, kind: StringName, foot: Vector2, k: int, al: float) -> void:
+	var born := float(clampi(tick() - int(run.start) - int((run.action as ActionData).startup) - RISE_TICKS, 0, SPAWN_FADE)) / SPAWN_FADE
+	if born <= 0.0:
+		return
+	var size: float = FAMILIAR * minf(float(vk(run, "size", 1.0)), FAMILIAR_MAX_SIZE)
+	var bob := sin(float(tick()) * 0.2 + k) * BOB
+	var lift := size * 0.75 + bob
+	if kind in FLIERS:
+		lift += FLIER_LIFT
+	var dx := signf(sp_dir(p).x)
+	if dx == 0.0:
+		dx = 1.0
+	cast(foot, size * 0.5, lift, al * born)
+	drop_shadow(foot, lift, size * SHADOW_SHARE, al * born)
+	beast(kind, foot - Vector2(0, lift), size, dx, run.colors, al * born)
 
 
 func _aura(run: Dictionary, foot: Vector2, k: int, al: float) -> void:
