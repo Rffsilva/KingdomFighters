@@ -42,8 +42,8 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 		return
 	var grow := ease_out(clampf(float(since_strike(run) + 1) / GROW_TICKS, 0.0, 1.0))
 	var m := mode(run)
-	floor_ring(feet, reach * grow, Color(colors[0], 0.75 * al), 3.5)
-	wash(feet, reach * grow, Color(colors[0], 0.1 * al))
+	floor_ring(feet, reach * grow, Color(colors[0], 0.95 * al), 3.5)
+	wash(feet, reach * grow, Color(colors[0], 0.3 * al))
 	if m == &"moon":
 		var a0 := tick() * float(_spec(run).speed)
 		floor_arc(feet, reach * 0.8, a0 - 2.4, a0, Color(colors[1], 0.9 * al), 9.0)

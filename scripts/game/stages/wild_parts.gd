@@ -165,7 +165,9 @@ func floor_poly(c: Vector2, pts: PackedVector2Array, turn: float, fill: Color, w
 
 ## A full inked ellipse on the floor in one colour.
 func floor_ring(c: Vector2, r: float, color: Color, width: float) -> void:
-	floor_arc(c, r, 0.0, TAU, color, width)
+	# Ink under the colour, and a wider stroke, so a ring reads on any floor instead of a faint line.
+	floor_arc(c, r, 0.0, TAU, Color(style().ink, color.a * RING_INK), width * RING_WIDEN + 4.0)
+	floor_arc(c, r, 0.0, TAU, color, width * RING_WIDEN)
 
 
 ## Jagged cracks running out from `c` on the floor to `r`: `n` of them, seeded.
@@ -413,6 +415,11 @@ func bone_hand(foot: Vector2, size: float, curl: float, al: float, s := 1.0) -> 
 
 # --- Specials (2026-11-13): small named emblems and the shared run reading of the wild_sp_* stages ---
 
+## A floor ring's stroke is this much wider, with an ink stroke under it at this share of its alpha.
+const RING_WIDEN := 1.6
+const RING_INK := 0.8
+## Every emblem draws this much larger than the size its stage asks for, so a Special's motif reads at a glance.
+const SP_EMBLEM_BOOST := 1.6
 ## A projectile's emblem size (px) is its radius times this, kept between the two.
 const SP_SHOT_SCALE := 1.1
 const SP_SHOT_MIN := 14.0
@@ -421,7 +428,7 @@ const SP_SHOT_MAX := 34.0
 const SP_SHOT_LIFT := 34.0
 const SP_SHOTS_MAX := 4
 ## Ticks a hit or landing burst stays.
-const SP_IMPACT_TICKS := 22
+const SP_IMPACT_TICKS := 28
 ## Fallback spot ahead of the caster (px) when a Skill has no live projectile.
 const SP_AHEAD_PX := 70.0
 
@@ -485,6 +492,7 @@ func emblem(kind: StringName, c: Vector2, size: float, colors: Array, al: float,
 		turn := 0.0) -> void:
 	if al <= 0.01 or size < 2.0:
 		return
+	size *= SP_EMBLEM_BOOST
 	dir = dir.normalized() if dir.length() > 0.0 else Vector2.RIGHT
 	var ink := Color(style().ink, al)
 	var glow: Color = colors[0]
@@ -778,8 +786,8 @@ func burst(kind: StringName, foot: Vector2, age: int, colors: Array, size: float
 
 ## The startup flourish of a Special: a ring closing on the floor at the feet (call under the body) and, in
 ## `gather_over`, the emblem swelling at the hand (call over the body). Short: it is over with the startup.
-const SP_GATHER_RING := 52.0
-const SP_GATHER_AHEAD := 30.0
+const SP_GATHER_RING := 72.0
+const SP_GATHER_AHEAD := 44.0
 const SP_GATHER_SIZE := 24.0
 
 

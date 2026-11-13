@@ -49,18 +49,18 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	if s < 0:
 		var w := wind_up(run)
 		shadow(land, SIZE * (0.4 + 0.6 * w), al * 0.7)
-		floor_ring(feet, reach * (1.3 - 0.3 * w), Color(colors[0], 0.7 * al * w), 3.0)
+		floor_ring(feet, reach * (1.3 - 0.3 * w), Color(colors[0], 0.95 * al * w), 3.0)
 		return
 	var u := clampf(float(s) / 14.0, 0.0, 1.0)
 	var fade := 1.0 - clampf(float(s - 14) / 24.0, 0.0, 1.0)
 	floor_ring(feet, reach * ease_out(u), Color(colors[0], al * fade), 5.0 * (1.0 - u) + 1.0)
-	wash(feet, reach, Color(colors[0], 0.14 * al * fade))
+	wash(feet, reach, Color(colors[0], 0.3 * al * fade))
 	cracks(feet, reach * 0.8, 7 if mode(run) == &"crown" else 5, int(run.seed), colors[1], al * fade, ease_out(minf(u * 2.5, 1.0)))
 	if mode(run) == &"toll":
 		for k in 3:
 			var uu := clampf(float(s - k * 4) / 14.0, 0.0, 1.0)
 			if uu > 0.0:
-				floor_ring(feet, reach * ease_out(uu), Color(colors[1], 0.6 * al * (1.0 - uu)), 2.5)
+				floor_ring(feet, reach * ease_out(uu), Color(colors[1], 0.95 * al * (1.0 - uu)), 2.5)
 	if mode(run) == &"crown":
 		var cr := PackedVector2Array()
 		for k in 9:

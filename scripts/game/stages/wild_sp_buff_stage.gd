@@ -33,7 +33,7 @@ func _fade(run: Dictionary) -> float:
 func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> void:
 	var f := _fade(run)
 	var colors: Array = run.colors
-	floor_ring(feet, RING * (1.4 - 0.4 * ease_out(_u(run) * 2.0)), Color(colors[0], 0.8 * al * f), 3.0)
+	floor_ring(feet, RING * (1.4 - 0.4 * ease_out(_u(run) * 2.0)), Color(colors[0], 0.95 * al * f), 3.0)
 	if mode(run) == &"avatar":
 		_avatar(run, feet, al * f)
 	_plates(run, feet, al * f, false)

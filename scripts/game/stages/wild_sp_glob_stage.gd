@@ -56,7 +56,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 		var drift := mode(run) == &"spores"
 		shadow(s.foot, s.size * (1.0 if drift else 0.7 + 0.3 * (1.0 - sin(PI * s.u))), al * 0.8)
 		if drift and not reduced():
-			wash(s.foot, s.size * 1.6, Color(run.colors[0], 0.18 * al))
+			wash(s.foot, s.size * 1.6, Color(run.colors[0], 0.3 * al))
 	var hit := impact(run, SPLAT_TICKS)
 	if hit.is_empty():
 		return
@@ -67,7 +67,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	var grow := ease_out(minf(float(age) / 8.0, 1.0))
 	if mode(run) == &"spores":
 		wash(hit.foot, size * 1.4, Color(body[0], 0.3 * al * fade))
-		floor_ring(hit.foot, size * (0.6 + 0.5 * grow), Color(body[0], 0.7 * al * fade), 2.5)
+		floor_ring(hit.foot, size * (0.6 + 0.5 * grow), Color(body[0], 0.95 * al * fade), 2.5)
 		return
 	var pts := PackedVector2Array()
 	for k in 10:
@@ -77,7 +77,7 @@ func draw_floor(run: Dictionary, al: float) -> void:
 	v.draw_colored_polygon(ellipse_pts(hit.foot + Vector2(-size * 0.15, -size * 0.1), size * 0.35 * grow, 8),
 		Color(body[1], 0.5 * al * fade))
 	if mode(run) == &"magma" or mode(run) == &"slag":
-		floor_ring(hit.foot, size * grow * 0.9, Color(body[1], 0.7 * al * fade), 2.5)
+		floor_ring(hit.foot, size * grow * 0.9, Color(body[1], 0.95 * al * fade), 2.5)
 
 
 func draw_air(run: Dictionary, al: float) -> void:

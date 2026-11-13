@@ -12,8 +12,8 @@ const AFTER_TICKS := 150
 const TRAIL_GAP := 26.0
 const TRAIL_H := 20.0
 ## The great spike: height (px), width, and the ticks it takes to rise and how long it holds.
-const BIG_H := 82.0
-const BIG_W := 30.0
+const BIG_H := 120.0
+const BIG_W := 44.0
 const RISE_TICKS := 5
 const HOLD_TICKS := 28
 ## Roots: strands, wave amplitude (px) and the roots round the target.

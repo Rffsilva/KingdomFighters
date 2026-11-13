@@ -46,14 +46,14 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 	if s < 0:
 		var w := wind_up(run)
 		if mode(run) == &"chi":
-			floor_ring(feet, reach * (1.0 - 0.7 * w), Color(colors[0], 0.7 * al * w), 3.0)
+			floor_ring(feet, reach * (1.0 - 0.7 * w), Color(colors[0], 0.95 * al * w), 3.0)
 		else:
 			gather_ring(run, feet, al)
 		return
 	var u := ease_out(_u(run))
 	var fade := _fade(run)
 	floor_ring(feet, reach * u, Color(colors[0], al * fade), 5.0 * fade + 1.0)
-	wash(feet, reach * u, Color(colors[0], 0.14 * al * fade))
+	wash(feet, reach * u, Color(colors[0], 0.3 * al * fade))
 	if mode(run) == &"palm":
 		for k in count(BOLTS):
 			var ang := TAU * (k + 0.3 * noise(k, 2)) / BOLTS
