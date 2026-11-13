@@ -79,6 +79,7 @@ Performance pass 2026-11-13 (Ricardo: "the game is heating my Mac"). The view dr
 
   The pictures match: with `--fixed-fps 60` the Open World's shots (`world_shots.gd camp0` and open ground, seed 7), the Crypt fight, the Training Room and the main menu are pixel for pixel the same before and after; in the courtyard only the NPCs' idle poses differ (the shot lands on another tick).
 
+- **Open World clutter, sweep 4 (2026-11-13)**: each tuft, weed and stone keeps its soft shadow (`Depth.cast_kept` / `draw_kept`: built once around the origin, laid at the feet with one native transform), its texture, anchor and tint, so a frame pays no script loop per piece. Ground drawing (`WorldPainter.draw_floor`, script ms a frame, headless, three runs each, a busy container): 5.6 before, 4.0 after. The shots (outpost seeds 7 and 11, camp 0, night, a god's arena, zoom 0.7) are pixel for pixel the same except one HUD pixel off by 4/255 (`/mnt/project-files/todo-sweep/perf/before` and `after`). No texture is cached (nothing new in memory). A rendered-ground cache like the plain arena's was not built: the camera moves in fractions of a pixel (a cached sprite would be resampled while walking, which changes the picture), and the ground holds animated water, mud bubbles and camp rings.
 - Not done yet (in [todo.md](todo.md), Performance): numbers from Ricardo's Mac and from the web build, static props kept by the renderer instead of redrawn, the rest of a figure's cost (posing).
 
 ## Prototype-Only Choices

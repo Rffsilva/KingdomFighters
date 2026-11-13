@@ -34,6 +34,24 @@ static func cast(canvas: CanvasItem, style: ArtStyle, feet: Vector2, half_width:
 		strength := 1.0) -> void:
 	if half_width <= 0.0 or strength <= 0.0:
 		return
+	var built := _cast_build(style, feet, half_width, height, strength)
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _cast_indices, built[0], built[1])
+
+
+## A soft shadow worked out once for a prop that never changes size (the Open World's clutter):
+## `cast_kept` builds it around the origin, `draw_kept` lays it at `feet` with one native
+## transform, so a frame pays no script loop for it (performance pass 2026-11-13).
+static func cast_kept(style: ArtStyle, half_width: float, height: float, strength := 1.0) -> Array:
+	return _cast_build(style, Vector2.ZERO, half_width, height, strength)
+
+
+static func draw_kept(canvas: CanvasItem, kept: Array, feet: Vector2) -> void:
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _cast_indices,
+		Transform2D(Vector2.RIGHT, Vector2.DOWN, feet) * (kept[0] as PackedVector2Array), kept[1])
+
+
+## The points and colors of a soft shadow at `feet`: [PackedVector2Array, PackedColorArray].
+static func _cast_build(style: ArtStyle, feet: Vector2, half_width: float, height: float, strength: float) -> Array:
 	if _cast_indices.is_empty():
 		_build_cast()
 	var alpha := style.shadow_alpha * strength
@@ -59,7 +77,7 @@ static func cast(canvas: CanvasItem, style: ArtStyle, feet: Vector2, half_width:
 	blob.resize(points.size() - _cast_points)
 	blob.fill(Color(style.ink, alpha * BLOB_DARK / float(SOFT_LAYERS)))
 	colors.append_array(blob)
-	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _cast_indices, points, colors)
+	return [points, colors]
 
 
 ## The unit shapes of a soft shadow and the triangles that fill its layers, built once:
