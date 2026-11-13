@@ -16,7 +16,7 @@ const GATHER_RING := 0.4
 const FALLBACK_REACH := 60.0
 ## Emblems: size, height over the feet.
 const EMBLEM := 84.0
-const HANG := 176.0
+const HANG := 215.0
 ## Glyph pieces: rays, arrows, runes, chains.
 const RAYS := 8
 const ARROWS := 8
@@ -200,7 +200,7 @@ func sky_layer(run: Dictionary, al: float) -> void:
 		&"sun":
 			sun(at, s * 0.5, 12, 1.8, colors, a, tick() * 0.04)
 		&"heart":
-			heart(at + Vector2(0, 34.0), s * (0.6 + 0.12 * pulse), colors, a)
+			heart(at + Vector2(0, 14.0), s * (0.7 + 0.12 * pulse), colors, a)
 		&"arrows":
 			palm(at + Vector2(0, 44.0), s * 1.1, -PI * 0.5, colors, a)
 		&"hush":
