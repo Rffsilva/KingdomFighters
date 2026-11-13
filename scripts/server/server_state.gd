@@ -190,9 +190,14 @@ func realm_op(name: String, code: String, account: Dictionary, op: Dictionary) -
 			var sheet := CharacterSheet.from_code(str(op.get("code", "")), AccountVault.rules())
 			if sheet == null:
 				return fail("invalid")
-			var oath := state.swear(str(id), str(op.code), sheet.level, CASTLE_CONFIG)
-			if oath != "":
-				return fail(oath)
+			if bool(op.get("refresh", false)):
+				# A sworn fighter's oath renewed with its current code, in its place on the roll.
+				if not state.refresh_sworn(str(id), str(op.code)):
+					return fail("not_sworn")
+			else:
+				var oath := state.swear(str(id), str(op.code), sheet.level, CASTLE_CONFIG)
+				if oath != "":
+					return fail(oath)
 		"realm_unswear":
 			if not state.unswear(str(id), str(op.get("code", ""))):
 				return fail("invalid")
