@@ -32,6 +32,9 @@ const ARCHES := 10
 const ARCH_H := 70.0
 const ARCH_W := 36.0
 const ARCH_SPIN := 0.012
+## An arch's leg width and its lintel's thickness (share of the arch width).
+const ARCH_LEG := 0.3
+const ARCH_LINTEL := 0.3
 
 
 func after_ticks() -> int:
@@ -103,21 +106,22 @@ func _standard(run: Dictionary, _f: FighterState, al: float, back: bool) -> void
 	var st := style()
 	var colors: Array = run.colors
 	var top := foot - Vector2(0, POLE_H * rise)
-	shadow(foot, 16.0, al * rise)
-	band_line(foot, top, Color(st.wood_light, al), 6.0, 4.0, 0.9)
+	cast(foot, 8.0, POLE_H * rise, al * rise)
+	solid_pillar(foot, POLE_H * rise, 7.0, st.wood_light, al)
 	# A banner hanging from the crossbar, then the laurel and the eagle over it.
 	var bar := top + Vector2(0, EAGLE * 0.45)
-	band_line(bar - Vector2(EAGLE * 0.45, 0), bar + Vector2(EAGLE * 0.45, 0), Color(st.grace_dark, al), 5.0, 3.0, 0.9)
+	solid_blade(bar - Vector2(EAGLE * 0.45, 0), bar + Vector2(EAGLE * 0.45, 0), 7.0, st.grace_dark, al)
 	var sway := sin(tick() * 0.12) * 4.0
-	inked(PackedVector2Array([bar + Vector2(-EAGLE * 0.36, 0), bar + Vector2(EAGLE * 0.36, 0),
+	thick(PackedVector2Array([bar + Vector2(-EAGLE * 0.36, 0), bar + Vector2(EAGLE * 0.36, 0),
 		bar + Vector2(EAGLE * 0.36 + sway, EAGLE * 0.75), bar + Vector2(sway, EAGLE * 0.6), bar + Vector2(-EAGLE * 0.36 + sway, EAGLE * 0.75)]),
-		Color(st.health, al * rise), INK)
-	laurel(top, EAGLE * 0.28, PI * 0.15, PI * 0.85, 4, colors, al * rise)
-	laurel(top, EAGLE * 0.28, PI * 0.85, PI * 1.15 + PI * 0.7, 4, colors, al * rise)
+		side_vec(EAGLE * 0.06), st.health, al * rise, INK)
+	laurel(top, EAGLE * 0.28, PI * 0.15, PI * 0.85, 4, colors, al * rise, ArenaView.Y_SCALE)
+	laurel(top, EAGLE * 0.28, PI * 0.85, PI * 1.85, 4, colors, al * rise, ArenaView.Y_SCALE)
 	_eagle(top - Vector2(0, EAGLE * 0.12), EAGLE * rise, al)
 
 
-## An eagle with spread wings: a gold body, two stepped wings, a hooked head.
+## An eagle with spread wings as solids: two stepped wings with thickness (tilted up from the body), a ball body, a
+## ball head and a hooked beak.
 func _eagle(c: Vector2, span: float, al: float) -> void:
 	if al <= 0.01 or span < 4.0:
 		return
@@ -128,13 +132,10 @@ func _eagle(c: Vector2, span: float, al: float) -> void:
 			c + Vector2(sgn * span * 0.55, -span * 0.2), c + Vector2(sgn * span * 0.42, -span * 0.12),
 			c + Vector2(sgn * span * 0.46, 0.0), c + Vector2(sgn * span * 0.3, -span * 0.02), c + Vector2(sgn * span * 0.32, span * 0.12),
 			c + Vector2(sgn * span * 0.1, span * 0.1)])
-		inked(wing, Color(gold, al), INK)
-	var body := PackedVector2Array([c + Vector2(-span * 0.1, -span * 0.12), c + Vector2(span * 0.1, -span * 0.12),
-		c + Vector2(span * 0.08, span * 0.18), c + Vector2(0, span * 0.28), c + Vector2(-span * 0.08, span * 0.18)])
-	inked(body, Color(st.grace_dark.lerp(gold, 0.5), al), INK)
-	var head := PackedVector2Array([c + Vector2(-span * 0.07, -span * 0.12), c + Vector2(-span * 0.02, -span * 0.27),
-		c + Vector2(span * 0.12, -span * 0.24), c + Vector2(span * 0.06, -span * 0.17), c + Vector2(span * 0.06, -span * 0.1)])
-	inked(head, Color(st.grace_pale, al), INK_FINE)
+		thick(wing, side_vec(span * 0.08), gold, al, INK)
+	solid_ball(c + Vector2(0, span * 0.08), span * 0.15, st.grace_dark.lerp(gold, 0.5), al)
+	solid_ball(c + Vector2(0, -span * 0.16), span * 0.09, st.grace_pale, al)
+	solid_blade(c + Vector2(span * 0.02, -span * 0.15), c + Vector2(span * 0.14, -span * 0.1), span * 0.07, st.bone, al)
 
 
 func _eagle_floor(run: Dictionary, feet: Vector2, al: float) -> void:
@@ -156,12 +157,12 @@ func _javelin(run: Dictionary, al: float) -> void:
 	var lift := Vector2(0, ArenaView.RIG.shoulder_height)
 	var a: Vector2 = s.from - lift
 	var b: Vector2 = s.pos - lift
-	shadow(s.pos, 10.0, al * fade)
+	drop_shadow(s.pos, ArenaView.RIG.shoulder_height, 24.0, al * fade)
 	band_line(a, b, Color(style().grace, 0.75 * al * fade), STREAK, 4.0, 0.7)
 	v.draw_line(a.lerp(b, 0.4), b, Color(style().grace_pale, al * fade), STREAK * 0.35)
 	if s.alive:
 		var d := (b - a).normalized() if b.distance_to(a) > 1.0 else ahead(run)
-		inked(PackedVector2Array([b + d * 22.0, b + d.orthogonal() * 8.0, b - d.orthogonal() * 8.0]), Color(style().bone, al), INK_FINE)
+		solid_blade(b - d * 4.0, b + d * 24.0, 14.0, style().bone, al)
 
 
 ## The great cleave: a crescent sweeping in front of the caster, laurel leaves on its back edge.
@@ -178,7 +179,7 @@ func _cleave(run: Dictionary, feet: Vector2, al: float, on: bool) -> void:
 	var c := feet + dir * r * 0.3 - Vector2(0, ArenaView.RIG.hip_height)
 	var colors := [style().grace, style().grace_pale]
 	shadow(ground(feet, flat_dir(run) * r * 0.6), r * 0.45, al * fade)
-	inked(lune(c, r, dir.rotated(-0.5 + 0.9 * ease_out(u)), 0.26), Color(colors[0], al * fade), INK_HEAVY)
+	thick(lune(c, r, dir.rotated(-0.5 + 0.9 * ease_out(u)), 0.26), side_vec(r * 0.07), colors[0], al * fade, INK_HEAVY)
 	v.draw_polyline(lune(c, r * 0.9, dir.rotated(-0.5 + 0.9 * ease_out(u)), 0.06), Color(colors[1], al * fade), 3.0)
 	var ang := dir.rotated(-0.5 + 0.9 * ease_out(u)).angle()
 	laurel(c, r * 0.62, ang - 1.2, ang + 1.2, 6, run.colors, al * fade)
@@ -223,39 +224,20 @@ func _hand_air(run: Dictionary, al: float) -> void:
 	elif at < a.startup:
 		fade = clampf(float(at + 1) / 5.0, 0.0, 1.0)
 	var c := prey - Vector2(0, HAND_LIFT + 40.0 * (1.0 - turn) - JAB * jab)
-	shadow(prey, HAND * 0.35, al * fade)
+	drop_shadow(prey, HAND_LIFT, HAND * 0.6, al * fade)
 	_thumb_hand(c, HAND * size_of(run), PI * 0.5 * (1.0 - turn), al * fade)
 
 
-## A fist with its thumb out, drawn with the thumb pointing down and turned by `rot` (PI/2: to the side).
-func _thumb_hand(c: Vector2, size: float, rot: float, al: float) -> void:
+## A fist with its thumb out and hanging down, with the forearm and a gold cuff coming down out of the sky: a pillar
+## arm, a ring cuff and the fist solid. `_rot` (the verdict's turn) no longer matters: it is a solid.
+func _thumb_hand(c: Vector2, size: float, _rot: float, al: float) -> void:
 	if al <= 0.01:
 		return
 	var st := style()
 	var skin := st.bone.lerp(st.grace, 0.25)
-	v.draw_set_transform(c, rot, Vector2.ONE)
-	var w := size * 0.5
-	var h := size * 0.42
-	# The thumb, straight down out of the fist.
-	inked(PackedVector2Array([Vector2(-w * 0.18, h * 0.3), Vector2(w * 0.16, h * 0.3), Vector2(w * 0.14, h * 1.25),
-		Vector2(0, h * 1.38), Vector2(-w * 0.16, h * 1.25)]), Color(skin, al), INK_HEAVY)
-	v.draw_line(Vector2(-w * 0.1, h * 1.12), Vector2(w * 0.08, h * 1.12), Color(st.ink, 0.6 * al), INK_FINE)
-	# The forearm up out of the sky, a gold cuff on it.
-	inked(PackedVector2Array([Vector2(-w * 0.32, -h * 0.4), Vector2(w * 0.32, -h * 0.4), Vector2(w * 0.28, -h * 1.9),
-		Vector2(-w * 0.28, -h * 1.9)]), Color(skin.darkened(0.12), al), INK)
-	inked(PackedVector2Array([Vector2(-w * 0.36, -h * 0.85), Vector2(w * 0.36, -h * 0.85), Vector2(w * 0.34, -h * 1.15),
-		Vector2(-w * 0.34, -h * 1.15)]), Color(st.grace, al), INK_FINE)
-	# The fist: a block with four curled knuckles bulging on the far side.
-	inked(PackedVector2Array([Vector2(-w * 0.5, -h * 0.5), Vector2(w * 0.45, -h * 0.5), Vector2(w * 0.5, h * 0.35),
-		Vector2(-w * 0.55, h * 0.35)]), Color(skin, al), INK_HEAVY)
-	for k in 4:
-		var y := -h * 0.5 + h * 0.85 * (k + 0.5) / 4.0
-		var bump := PackedVector2Array()
-		for n in 7:
-			var q := -PI * 0.5 + PI * n / 6.0
-			bump.append(Vector2(w * 0.45, y) + Vector2(cos(q) * w * 0.2, sin(q) * h * 0.11))
-		inked(bump, Color(skin, al), INK_FINE)
-	v.draw_set_transform(Vector2.ZERO)
+	solid_pillar(c + Vector2(0, size * 0.1), size * 1.1, size * 0.34, skin.darkened(0.12), al)
+	solid_ring(c - Vector2(0, size * 0.45), size * 0.2, 5.0, st.grace, al)
+	fist_block(c, size, skin, al, true)
 
 
 # --- Colosseum Finale ---
@@ -283,16 +265,14 @@ func _arches(run: Dictionary, feet: Vector2, al: float, back: bool) -> void:
 		var al_k := al * (1.0 - fall * fall)
 		if h < 2.0 or al_k <= 0.01:
 			continue
-		shadow(foot, ARCH_W * 0.6, al_k)
+		cast(foot, ARCH_W * 0.6, h, al_k)
 		var w := ARCH_W
 		var top := foot + Vector2(lean, -h)
-		var outline := PackedVector2Array([foot + Vector2(-w * 0.5, 0), top + Vector2(-w * 0.5, 0), top + Vector2(w * 0.5, 0),
-			foot + Vector2(w * 0.5, 0), foot + Vector2(w * 0.3, 0), foot + Vector2(w * 0.3 + lean * 0.5, -h * 0.55)])
-		for n in 7:
-			var q := TAU - PI * n / 6.0
-			outline.append(foot + Vector2(lean * 0.6, -h * 0.55) + Vector2(cos(q) * w * 0.3, sin(q) * h * 0.25))
-		outline.append(foot + Vector2(-w * 0.3, 0))
-		# Front-facing arches lit, side-on ones shaded.
-		var lit := 0.5 + 0.5 * sin(ang)
-		inked(outline, Color(st.stone_light.lerp(st.bone, 0.3 * lit).lerp(run.colors[0], 0.15), al_k), INK)
-		band_line(top + Vector2(-w * 0.55, 0), top + Vector2(w * 0.55, 0), Color(st.grace_dark, al_k), 4.0, 3.0, 0.9)
+		var tang := Vector2.from_angle(ang).orthogonal()
+		var tone := st.stone_light.lerp(st.bone, 0.3).lerp(run.colors[0], 0.15)
+		# An arch: two pillars and a lintel across their tops, standing across the radius.
+		var legs := [ground(foot, -tang * w * 0.45), ground(foot, tang * w * 0.45)]
+		legs.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.y < q.y)
+		for leg in legs:
+			solid_pillar(leg, h, w * ARCH_LEG, tone, al_k)
+		solid_box(top + Vector2(0, h * 0.02), w * 1.1, w * ARCH_LINTEL, w * ARCH_LINTEL, st.grace_dark.lerp(tone, 0.5), al_k, ang + PI * 0.5)
