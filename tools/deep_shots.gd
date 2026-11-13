@@ -44,7 +44,7 @@ func _initialize() -> void:
 	Courtyard.roster_path = SAVE
 	Dungeon.roster_path = SAVE
 	Dungeon.account_path = ACCOUNT
-	get_root().size = Vector2i(1280, 720)
+	get_root().size = Vector2i(maxi(int(OS.get_environment("KF_W")), 1280), maxi(int(OS.get_environment("KF_H")), 720))
 	if _mode == "hud":
 		var members: Array[Dictionary] = [{"name": "Ivo", "level": 30}]
 		DungeonRun.current = DungeonRun.deep(depth, int(_args.get("seed", "7")), members)

@@ -12,6 +12,7 @@ Design and setup steps: [docs/tech.md](../../../docs/tech.md#steam-release) (and
 - `scripts/game/steam_service.gd` (autoload `SteamService`): no-op unless the `desktop_release` feature, the `Steam` singleton and an App ID are all there. Never read it from `scripts/sim/` or `scripts/net/`.
 - `.github/workflows/release-steam.yml` (inputs `sha`, `branch`, `dry_run`) and `build-desktop.yml` (build only); they duplicate the Godot setup steps, change both together.
 - `tools/steam/make_vdf.py` writes the SteamPipe scripts from the config; `--check` tests it.
+- `tools/steam/store_art.py` builds the store art kit (capsules, library art, logo, soundtrack cover, 10 screenshots) from the shot tools and Pillow into `/mnt/project-files/steam/store/`; `--check` tests the sizes. Asset sizes are from memory: check them on the Steamworks "Graphical Assets" page.
 - `tests/test_steam_service.gd`, `tests/test_desktop_shell.gd`.
 
 ## Steps

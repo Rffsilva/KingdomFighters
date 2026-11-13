@@ -56,7 +56,7 @@ func _initialize() -> void:
 	AutoSettings.mark_asked()
 	Courtyard.roster_path = SAVE
 	if _mode == "overview":
-		get_root().size = Vector2i(1280, 720)
+		get_root().size = Vector2i(maxi(int(OS.get_environment("KF_W")), 1280), maxi(int(OS.get_environment("KF_H")), 720))
 	else:
 		DisplayServer.window_set_size(_size)
 		get_root().size = _size
