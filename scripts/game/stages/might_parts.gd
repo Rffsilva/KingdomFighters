@@ -501,6 +501,8 @@ const SKULL_R := 0.34
 const SKULL_JAW_W := 0.9
 const SKULL_JAW_H := 0.55
 const SKULL_SOCKET := 0.27
+## The thumb-down hand's side depth (share of its size).
+const THUMB_DEPTH := 0.14
 ## The cast shadow under a skull that has a floor point, its share of alpha; the bone is this much darker than the style's.
 const SKULL_SHADOW := 0.9
 const SKULL_BONE_DARK := 0.18
@@ -630,7 +632,24 @@ func sun(c: Vector2, r: float, rays: int, fill: Color, ray_fill: Color, al: floa
 
 ## A thumb pointing down (a fist with the thumb stuck out and hanging), `size` px, for the crowd's verdict.
 func thumb_down(c: Vector2, size: float, fill: Color, al: float) -> void:
-	fist_block(c, size, fill, al, true)
+	if al <= 0.01:
+		return
+	var st := style()
+	var sd := side_vec(size * THUMB_DEPTH)
+	var q := func(x0: float, x1: float, y0: float, y1: float) -> PackedVector2Array:
+		return _quad(c, size, x0, x1, y0, y1)
+	# The sleeve and a gold cuff coming down from above, then the fist's mass with four finger bars on its front.
+	thick(q.call(-0.2, 0.3, -1.0, -0.4), sd, st.health.darkened(0.1), al, INK)
+	thick(q.call(-0.26, 0.36, -0.5, -0.36), sd, st.grace, al, INK)
+	thick(PackedVector2Array([c + Vector2(-0.42, -0.36) * size, c + Vector2(0.42, -0.36) * size, c + Vector2(0.56, -0.1) * size,
+		c + Vector2(0.5, 0.34) * size, c + Vector2(-0.42, 0.36) * size]), sd, fill, al, INK, true)
+	for k in 4:
+		var y0 := -0.3 + 0.16 * k
+		thick(q.call(0.05, 0.56 - 0.02 * k, y0, y0 + 0.14), sd * 0.6, lit_tone(fill).lerp(st.bone, 0.1 * k), al, INK_FINE, false)
+	# The thumb: a thick finger hanging straight down from the fist's back edge with a nail at its tip.
+	thick(q.call(-0.5, -0.2, 0.0, 0.95), sd, fill.lerp(st.bone, 0.1), al, INK, true)
+	solid_ball(c + Vector2(-0.35, 0.95) * size, size * 0.15, fill.lerp(st.bone, 0.1), al)
+	solid_ball(c + Vector2(-0.35, 0.99) * size, size * 0.08, st.bone, al)
 
 
 ## A spiked ball (a morning star's head, a flail's) at `c`, `r` px, with `spikes` points round it: the spikes on its

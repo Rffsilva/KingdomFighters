@@ -24,7 +24,7 @@ const CRESCENT := 190.0
 const CRESCENT_TICKS := 14
 ## The hand of the verdict: size, how high over the prey's head, the jab at each hit (px, ticks).
 const HAND := 96.0
-const HAND_LIFT := 175.0
+const HAND_LIFT := 150.0
 const JAB := 22.0
 ## The verdict hand hangs this far beside the prey, not over it.
 const HAND_BESIDE := 0.0
@@ -244,7 +244,6 @@ func _thumb_hand(c: Vector2, size: float, _rot: float, al: float) -> void:
 	var st := style()
 	var skin := st.bone.lerp(st.grace, 0.4)
 	thumb_down(c + Vector2(0, size * 0.1), size * 1.0, skin, al)
-	solid_ring(c - Vector2(0, size * 0.62), size * 0.26, 5.0, st.grace, al)
 
 
 # --- Colosseum Finale ---

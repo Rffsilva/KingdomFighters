@@ -28,6 +28,8 @@ const SHIELD_W := 38.0
 const SHIELD_GAP := 44.0
 ## A branded cross and a footprint (flat px).
 const CROSS := 56.0
+## A cross stands this far to the near side of the step, so it never covers the health bars.
+const CROSS_SIDE := 70.0
 const FOOT := 100.0
 ## Stomp slabs and ticks a stomp rings out.
 const STOMP_SLABS := 8
@@ -205,7 +207,7 @@ func _crosses(run: Dictionary, al: float) -> void:
 	var planted: Array = run.planted
 	var colors: Array = run.colors
 	for k in planted.size():
-		var c := to_screen(planted[k])
+		var c := ground(to_screen(planted[k]), flat_dir(run).orthogonal() * CROSS_SIDE)
 		var age := run_tick(run) - (int(run.action.startup) + k * maxi(run.action.rehit_interval, 1)) if not ended(run) else 99
 		var flare := clampf(1.0 - float(age) / 8.0, 0.0, 1.0)
 		var s := CROSS * (1.0 + 0.4 * flare)

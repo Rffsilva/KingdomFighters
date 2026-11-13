@@ -113,7 +113,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		&"shove":
 			var slab_c := spot - flat_dir(run) * 20.0 * (1.0 - ease_out(clampf(float(age + 10) / 10.0, 0.0, 1.0)))
 			cast(slab_c, s * 0.5, s * 0.9, a_al)
-			solid_box(slab_c, s * 1.1, s * 0.4, s * 0.95, lit_tone(st.stone_light.lerp(colors[0], 0.2)), a_al, SHOVE_ANGLE)
+			solid_box(slab_c, s * 0.75, s * 0.3, s * 0.6, lit_tone(st.stone_light.lerp(colors[0], 0.2)), a_al, SHOVE_ANGLE)
 		&"maul":
 			# Three claw rakes in turn, each three thick curved cuts in the side plane, red sparks at their ends.
 			var side := Vector2(1.0 if ahead(run).x >= 0.0 else -1.0, ahead(run).y * 0.35)

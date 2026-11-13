@@ -11,9 +11,9 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_flurry"
 const AFTER_TICKS := 110
 ## The bone: length, knob size, height over the prey's feet; how far the halves fly.
-const BONE := 170.0
+const BONE := 150.0
 const KNOB := 36.0
-const BONE_LIFT := 110.0
+const BONE_LIFT := 56.0
 const SNAP_FLY := 70.0
 ## The flail heads: size, chain length, ticks a strike shows.
 const FLAIL := 58.0
@@ -30,8 +30,8 @@ const CROSS_TICKS := 16
 const CUTS_MAX := 30
 const CUT_LEN := 190.0
 ## A cut's width fresh and old, and the red flash behind the cuts.
-const CUT_W := 20.0
-const CUT_W_OLD := 10.0
+const CUT_W := 34.0
+const CUT_W_OLD := 18.0
 const CUT_FLASH := 90.0
 ## The bone's hit stars: size and the bone's tint toward the style's bone.
 const HIT_STAR := 46.0

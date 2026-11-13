@@ -17,7 +17,8 @@ const LEAD := 80.0
 const LEAD_LIFT := 84.0
 const EMBLEM := 90.0
 const CHEVRONS := 3
-const CHEVRON_GAP := 14.0
+const CHEVRON_GAP := 20.0
+const CHEV_W := 30.0
 const STONES := 3
 const CLAWS := 3
 const CLAW_GAP := 13.0
@@ -67,7 +68,7 @@ func draw_under(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> 
 func _gambit_blade(feet: Vector2, ang: float, k: int, s: float, colors: Array, al: float) -> void:
 	var p := ground(feet, Vector2.from_angle(ang) * GAMBIT_RING * orbit_scale(ang)) - Vector2(0, GAMBIT_LIFT)
 	var dir := Vector2.from_angle(ang + PI * 0.5) * Vector2(1, ArenaView.Y_SCALE).normalized()
-	blade(p, dir, s * 0.5 * orbit_scale(ang), 9.0, colors, al * (0.5 if k % 2 else 1.0))
+	blade(p, dir, s * 0.8 * orbit_scale(ang), 16.0, colors, al * (0.5 if k % 2 else 1.0))
 
 
 func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> void:
@@ -98,8 +99,8 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 				var p := c - dir * k * CHEVRON_GAP
 				var o := dir.orthogonal() * s * 0.4
 				var tip := p + dir * s * 0.2
-				solid_blade(p - dir * s * 0.2 + o, tip, 16.0, lit_tone(colors[0]), al)
-				solid_blade(p - dir * s * 0.2 - o, tip, 16.0, lit_tone(colors[0]), al)
+				solid_blade(p - dir * s * 0.2 + o, tip, CHEV_W, lit_tone(colors[0]), al)
+				solid_blade(p - dir * s * 0.2 - o, tip, CHEV_W, lit_tone(colors[0]), al)
 			if run.v == &"shoulder" and int(run.hit_tick) >= 0:
 				floor_arc(to_screen(run.hit_pos), 30.0 + 40.0 * burst_u(run), 0.0, TAU, Color(colors[1], al * burst_fade(run)), 4.0)
 		&"rocks":
@@ -126,7 +127,8 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		&"bull":
 			bull_head(c, s * 1.1, dir, st.stone_light.lerp(colors[0], 0.55).lerp(st.bone, 0.2), al, st.bone)
 		&"holy":
-			sun(c, s * 0.2, 6, colors[0], st.bone, al, float(tick()) * 0.05)
+			wash(c, s * 0.9, Color(colors[1], 0.35 * al))
+			spiked_ball(c, s * 0.3, 8, lit_tone(st.stone_light.lerp(colors[0], 0.35)), al)
 		&"skull":
 			skull(c - Vector2(0, 8), s * SKULL_SPLIT, al, true, feet + dir * LEAD)
 		&"decree":

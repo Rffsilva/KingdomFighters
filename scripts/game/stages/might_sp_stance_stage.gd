@@ -8,7 +8,10 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_sp_stance"
 const AFTER_TICKS := 30
 const RING := 44.0
-const PLATES := 6
+const PLATES := 9
+const BANDS := 2
+const BAND_LIFT := 26.0
+const PLATE_W := 20.0
 const PLATE_H := 26.0
 const ARCS := 3
 const EMBLEM := 56.0
@@ -66,9 +69,14 @@ func draw_over(run: Dictionary, _f: FighterState, feet: Vector2, al: float) -> v
 
 func _plates(run: Dictionary, feet: Vector2, fade: float, front: bool) -> void:
 	var colors: Array = run.colors
+	var steel := lit_tone(style().stone_light.lerp(colors[0], 0.2))
+	# Iron bands round the body (far half under the caster, near half over) and riveted plates standing on them.
+	for b in BANDS:
+		solid_ring(feet - Vector2(0, BAND_LIFT * (b + 1)), RING * 0.62, 7.0, steel, 0.95 * fade,
+			RING_PART_NEAR if front else RING_PART_FAR, 0.0, ArenaView.Y_SCALE)
 	for k in PLATES:
 		var ang := TAU * k / PLATES + float(tick()) * 0.02
 		if (sin(ang) >= 0.0) != front:
 			continue
-		var p := ground(feet, Vector2.from_angle(ang) * RING * 0.8)
-		solid_pillar(p, PLATE_H * 2.1, 16.0, style().stone_light.lerp(colors[0], 0.25), 0.7 * fade)
+		var p := ground(feet, Vector2.from_angle(ang) * RING * 0.62)
+		solid_box(p, PLATE_W, PLATE_W * 0.4, PLATE_H * 2.4, steel, 0.9 * fade, ang + PI * 0.5)

@@ -9,6 +9,10 @@ extends "res://scripts/game/stages/might_parts.gd"
 const LOOK := &"might_sp_slash"
 const AFTER_TICKS := 24
 const SLASH := 70.0
+const SLASH_SCALE := 0.9
+## The thumb-down hand over the cut: its size and how high above the cut it hangs.
+const THUMB_SIZE := 92.0
+const THUMB_LIFT := 62.0
 const LIFT := 46.0
 const GASH_LINES := 4
 const GASH_GAP := 11.0
@@ -59,7 +63,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 		return
 	var e := ease_out(clampf(float(age) / 8.0, 0.0, 1.0))
 	var c := spot - Vector2(0, LIFT)
-	var s := SLASH * sp_size(run) * 1.3
+	var s := SLASH * sp_size(run) * SLASH_SCALE
 	cast(spot, 16.0, LIFT, fade)
 	# The cut lies in the plane that holds the facing (seen from the side, wide), never edge on as a bar.
 	var span := Vector2(1.0 if d.x >= 0.0 else -1.0, d.y * SLASH_SLANT)
@@ -87,7 +91,7 @@ func draw_air(run: Dictionary, al: float) -> void:
 			band_line(seg2[0], seg2[1], Color(colors[0], fade), 16.0, 4.0, 0.7)
 			band_line(seg2[0], seg2[1], Color(colors[1], fade), 4.0, 0.0, 0.0)
 		&"thumb":
-			thumb_down(c - Vector2(0, 100), 56.0, style().bone.lerp(colors[1], 0.25), minf(1.0, fade * 1.6))
+			thumb_down(c - Vector2(0, THUMB_LIFT), THUMB_SIZE, style().bone.lerp(colors[1], 0.25), minf(1.0, fade * 1.6))
 			thick(turn_pts.call(lune(mid, s * 0.8 * e, Vector2(1.0, -0.9).normalized(), 0.24)), side_vec(s * 0.1), colors[0], minf(1.0, fade * 1.6), 3.5)
 	if run.v in [&"rend", &"rise"]:
 		for k in DROPS:
