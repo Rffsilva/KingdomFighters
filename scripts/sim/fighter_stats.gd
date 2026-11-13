@@ -36,6 +36,11 @@ enum Rank { NORMAL, CHAMPION, ELITE, BOSS }
 ## Levels a Deep monster has past StatRules.max_level (docs/design/the-deep.md): they count as levels for Health, Mana,
 ## Stamina and a monster's damage. 0 for everyone else (a player's level stops at the top).
 @export var deep_levels := 0
+## The Deep's curses on a monster (docs/design/the-deep.md): its damage and Health in percent on top of its race's
+## and unit's, and whether it drops no potions.
+@export var curse_damage_percent := 100
+@export var curse_health_percent := 100
+@export var curse_no_potions := false
 ## The 4 combat stats (Strength, Intelligence, Dexterity, Spirit) and the 3
 ## secondary stats (Speed, Carry Weight). All start at 0. What
 ## each one does is in StatRules; they count after diminishing returns.
@@ -204,7 +209,7 @@ func equipped_as_soldier(variant := 0, dungeon_only := false, archer := false) -
 
 
 func health_percent() -> int:
-	return _stacked(&"health_percent", &"health_percent")
+	return _stacked(&"health_percent", &"health_percent") * curse_health_percent / 100
 
 
 func mana_percent() -> int:
@@ -220,7 +225,7 @@ func spirit_percent() -> int:
 
 
 func damage_percent() -> int:
-	return _stacked(&"damage_percent", &"damage_percent")
+	return _stacked(&"damage_percent", &"damage_percent") * curse_damage_percent / 100
 
 
 func speed_percent() -> int:

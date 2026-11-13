@@ -84,6 +84,8 @@ var _monster_row: HBoxContainer
 var _deep_row: HBoxContainer
 ## The six themes a drawn Deep run may play, shown while the theme is not known yet (Online).
 var _drawn_row: HBoxContainer
+## The curses of the Depth picked, as icons (a cell standing for the drawn one while the seed is not known).
+var _curse_row: HBoxContainer
 var _daily_button: Button
 ## Quick play (first-hour streamlining): the Difficulty, Today's seed and Monster
 ## level controls stay folded under Advanced until the player opens them.
@@ -215,6 +217,9 @@ func _ready() -> void:
 	_drawn_row = HBoxContainer.new()
 	_drawn_row.add_theme_constant_override("separation", 8)
 	right.add_child(_drawn_row)
+	_curse_row = HBoxContainer.new()
+	_curse_row.add_theme_constant_override("separation", 14)
+	right.add_child(_curse_row)
 	_ranks = HBoxContainer.new()
 	_ranks.add_theme_constant_override("separation", 14)
 	right.add_child(_ranks)
@@ -708,9 +713,17 @@ class GlyphBox extends Control:
 
 ## What the Deep's card says in words: one short line, the rest is icons.
 func deep_text() -> String:
-	if depth_picked >= DEEP.last_depth:
-		return "Clear it before the sand runs out. The Deep goes deeper soon."
-	return "Clear it before the sand runs out and Depth %d opens. A late clear still pays." % (depth_picked + 1)
+	var text := "Clear it before the sand runs out. The Deep goes deeper soon." if depth_picked >= DEEP.last_depth \
+		else "Clear it before the sand runs out and Depth %d opens. A late clear still pays." % (depth_picked + 1)
+	if deep_theme_known:
+		for line in DeepRules.curse_lines(depth_picked, deep_seed):
+			text += "\n" + line
+		if DEEP.curse_count(depth_picked) > 0:
+			text += "\nCursed Depths pay %d%% gold and %d more jewel%s." % [DEEP.gold_percent(depth_picked),
+				DEEP.curse_jewel_rolls * DEEP.curse_count(depth_picked), "" if DEEP.curse_jewel_rolls * DEEP.curse_count(depth_picked) == 1 else "s"]
+	elif DEEP.curse_count(depth_picked) > 0:
+		text += "\nThis Depth is cursed: the host draws the curse with the theme."
+	return text
 
 
 ## The Deep's card as icons with numbers: the sand, the monsters' level, the theme, the first clear's jewel; then the
@@ -733,6 +746,14 @@ func _fill_deep_card(dungeon: DungeonTheme) -> void:
 		for t in DungeonRun.THEMES:
 			drawn.append({"texture": ItemIcons.dungeon_texture(t.id), "text": _race_name(t)})
 	_fill_cells(drawn, _drawn_row)
+	var curse_cells: Array = []
+	if deep_theme_known:
+		for id in DEEP.curses(depth_picked, deep_seed):
+			curse_cells.append(DeepRules.curse_cell(id, STYLE))
+	elif DEEP.curse_count(depth_picked) > 0:
+		curse_cells.append({"texture": SkillIcons.status_colored(STYLE, &"bleeding"), "text": "%d curse%s, drawn" % [
+			DEEP.curse_count(depth_picked), "s" if DEEP.curse_count(depth_picked) > 1 else ""]})
+	_fill_cells(curse_cells, _curse_row)
 	var lvl := dungeon.level_data(dungeon.level_of_floor(DEEP.floor_number if DEEP.floor_number > 0 else dungeon.floor_count()))
 	var ranks: Array = []
 	if lvl != null:
@@ -793,6 +814,7 @@ func _refresh(focus := true) -> void:
 		_fill_ranks(dungeon.level_data(level), dungeon)
 		_fill_cells([], _deep_row)
 		_fill_cells([], _drawn_row)
+		_fill_cells([], _curse_row)
 	_monster_label.text = "Level %d%s" % [monster_level,
 		"" if level_changed else "  (the party's)"]
 	for child in _party_box.get_children():

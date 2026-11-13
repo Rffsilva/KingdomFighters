@@ -30,6 +30,8 @@ func _initialize() -> void:
 	_test_fighter_depths()
 	_test_clock()
 	_test_pay()
+	_test_curses()
+	_test_roamer()
 	_test_saves()
 	_test_party()
 	_test_high_levels()
@@ -137,13 +139,13 @@ func _test_elite_packs() -> void:
 	for theme in DungeonRun.THEMES:
 		for seed_value in [2, 9, 40]:
 			var floor_level := theme.level_of_floor(theme.floor_count())
-			var below := DungeonGenerator.generate(theme, floor_level, seed_value, 1, 35, 0, 5)
+			var below := DungeonGenerator.generate(theme, floor_level, seed_value, 1, 33, 0, 3)
 			var plain := DungeonGenerator.generate(theme, floor_level, seed_value, 1, 35, 0, 0)
 			var same := true
 			for k in plain.spawns.size():
 				if below.spawns[k].rank != plain.spawns[k].rank:
 					same = false
-			_check(same, "%s: no Elite pack rule below Depth %d" % [theme.id, D.elite_from_depth])
+			_check(same, "%s: no Elite pack rule below Depth %d" % [theme.id, D.curse_from_depth])
 			var deep := DungeonGenerator.generate(theme, floor_level, seed_value, 1, 36, 0, 6)
 			var packs := _packs(deep)
 			_check(not packs.is_empty(), "%s: a Deep floor has packs" % theme.id)
@@ -165,7 +167,7 @@ func _test_elite_packs() -> void:
 func _fighters_in(map: DungeonMap) -> int:
 	var n := 0
 	for s in map.spawns:
-		if s.rank == &"fighter":
+		if s.rank == &"fighter" and s.trigger == &"enter":
 			n += 1
 	return n
 
@@ -181,7 +183,7 @@ func _test_fighter_depths() -> void:
 			_check(_fighters_in(map) == want, "%s Depth %d: %d Race Fighter(s) at the end" % [theme.id, depth, want])
 			if want == 1:
 				for s in map.spawns:
-					if s.rank == &"fighter":
+					if s.rank == &"fighter" and s.trigger == &"enter":
 						_check(s.room == map.boss_room and s.trigger == &"enter" and s.has("fighter") and s.level == 30 + depth,
 							"%s Depth %d: the Fighter guards the boss room at the monsters' level" % [theme.id, depth])
 				var taken := {}
@@ -284,7 +286,7 @@ func _test_pay() -> void:
 		var ml := 30 + depth
 		var with := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, depth, false)
 		var without := ChestRoller.roll(CHEST, POOL, 4, ml, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)
-		var fighter_jewels := D.fighter_chest_rolls * CHEST.fighter_jewel_rolls
+		var fighter_jewels := D.fighter_chest_rolls * CHEST.fighter_jewel_rolls + D.curse_jewel_rolls * D.curse_count(depth)
 		_check(_total(with) == _total(without) + D.extra_jewel_rolls + fighter_jewels, "Depth %d rolls %d extra jewel(s) and the Race Fighter's" % [depth, D.extra_jewel_rolls])
 		_check(with.gear.size() == without.gear.size() + D.fighter_chest_rolls * CHEST.fighter_gear_rolls, "Depth %d adds the Race Fighter's gear roll" % depth)
 	var first := ChestRoller.roll(CHEST, POOL, 4, 31, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 1, true)
@@ -497,3 +499,136 @@ func _test_gate() -> void:
 	gate.pick_theme(DungeonGate.deep_index())
 	_check(gate.depth_picked == 2, "a party's default Depth is its lowest")
 	gate.queue_free()
+
+
+func _test_curses() -> void:
+	_check(D.curse_ids.size() == 5 and D.curse_names.size() == 5 and D.curse_lines.size() == 5 and D.curse_icons.size() == 5 and D.curse_percents.size() == 5,
+		"the curse table has five entries of every column")
+	for depth in range(0, D.curse_from_depth):
+		_check(D.curse_count(depth) == 0 and D.curses(depth, 77).is_empty(), "Depth %d has no curse" % depth)
+	for depth in range(D.curse_from_depth, D.second_curse_from_depth):
+		_check(D.curse_count(depth) == 1 and D.curses(depth, 77).size() == 1, "Depth %d has one curse" % depth)
+	_check(D.curse_count(D.second_curse_from_depth) == 2, "two curses from Depth %d" % D.second_curse_from_depth)
+	var two := D.curses(D.second_curse_from_depth, 5)
+	_check(two.size() == 2 and two[0] != two[1], "two curses are different")
+	var seen := {}
+	for seed_value in 60:
+		var a := D.curses(5, seed_value)
+		_check(a == D.curses(5, seed_value) and a.size() == 1 and D.curse_ids.has(a[0]), "the curse is drawn from the seed, the same twice")
+		seen[a[0]] = true
+	_check(seen.size() == D.curse_ids.size(), "every curse is drawn by some seed")
+	for id in D.curse_ids:
+		_check(D.curse_name(id) != "" and D.curse_line(id) != "" and D.curse_icon(id) != "", "curse %s has a name, a line and an icon" % id)
+		var cell := DeepRules.curse_cell(id, load("res://art/style/kingdom.tres"))
+		_check(cell.has("texture") and cell.texture != null or cell.has("glyph"), "curse %s has a picture" % id)
+	# The levers on the monsters, through a runner built on a seed that draws each curse.
+	var theme: DungeonTheme = DungeonRun.THEMES[0]
+	var floor_level := theme.level_of_floor(theme.floor_count())
+	for id in D.curse_ids:
+		var seed_value := 1
+		while not D.curses(5, seed_value).has(id):
+			seed_value += 1
+		var runner := _runner_for(theme, floor_level, seed_value, 5)
+		var plain := _runner_for(theme, floor_level, seed_value, 3)
+		_check(runner.curses == [id] and plain.curses.is_empty(), "the runner carries its curse (%s)" % id)
+		var spawn: Dictionary = runner.map.spawns[0].duplicate()
+		spawn["party"] = 1
+		var base := DungeonRunner.monster_stats(theme, spawn)
+		var cursed := DungeonRunner.monster_stats(theme, spawn, runner.curses)
+		match id:
+			&"fury":
+				_check(cursed.damage_percent() == base.damage_percent() * D.curse_percent(id) / 100 and cursed.health_percent() == base.health_percent(), "Fury raises the monsters' damage only")
+			&"thick_hide":
+				_check(cursed.health_percent() == base.health_percent() * D.curse_percent(id) / 100 and cursed.damage_percent() == base.damage_percent(), "Thick hide raises Health only")
+			&"dry":
+				_check(cursed.curse_no_potions and not base.curse_no_potions, "Drought stops potions dropping")
+			&"fast_sand":
+				_check(runner.clock_limit == D.clock_ticks * 100 / D.curse_percent(id) and plain.clock_limit == D.clock_ticks, "Fast sand shortens the clock")
+			&"twin_elites":
+				for room in _packs(runner.map):
+					var pack: Array = _packs(runner.map)[room]
+					var grunts := pack.filter(func(r): return r != &"elite").size()
+					_check(pack.count(&"elite") >= mini(2, pack.size()) or grunts == 0, "Twin Elites: a pack holds two Elites: %s" % [pack])
+	# The potion curse works in the sim: a killed monster drops none.
+	var sim_runner := _runner_for(theme, floor_level, 1, 5)
+	var stats: FighterStats = PLAYER.duplicate()
+	stats.curse_no_potions = true
+	stats.drop_potions = 3
+	var sim := sim_runner.sim
+	var m := sim.add_fighter(stats, Vector2i.ZERO, 0)
+	var before := sim.pickups.size()
+	sim._drop_loot(sim.fighters[m])
+	_check(sim.pickups.size() == before, "a cursed monster drops no potion")
+	var stats2: FighterStats = PLAYER.duplicate()
+	stats2.drop_potions = 3
+	var m2 := sim.add_fighter(stats2, Vector2i.ZERO, 0)
+	sim._drop_loot(sim.fighters[m2])
+	_check(sim.pickups.size() > before, "...and an uncursed one drops them")
+	# The pay.
+	var boss := &"dragonkin_wyrm"
+	var cursed_loot := ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 5, false)
+	var clear := ChestRoller.roll(CHEST, POOL, 4, 33, 0, &"barbarian", 77, 0, true, null, 0, boss, 0, [], {}, false, 3, false)
+	_check(D.gold_percent(5) == 100 + D.curse_gold_percent and D.gold_percent(3) == 100, "a cursed Depth pays its gold knob more")
+	_check(cursed_loot.gold == CHEST.gold_per_level * 35 * D.gold_percent(5) / 100 and clear.gold == CHEST.gold_per_level * 33, "the chest gold follows it")
+	_check(_total(cursed_loot) == _total(ChestRoller.roll(CHEST, POOL, 4, 35, 0, &"barbarian", 77, 0, true, null, 0, boss, 0)) + D.extra_jewel_rolls + D.fighter_chest_rolls * CHEST.fighter_jewel_rolls + D.curse_jewel_rolls,
+		"a curse rolls its extra jewel")
+	_check(DeepRules.curse_lines(5, 1).size() == 1 and DeepRules.curse_lines(3, 1).is_empty(), "the card has a line for each curse")
+
+
+func _roamers_in(map: DungeonMap) -> Array:
+	return map.spawns.filter(func(s): return s.trigger == &"roam")
+
+
+func _test_roamer() -> void:
+	_check(not D.roams(D.roam_from_depth - 1) and D.roams(D.roam_from_depth) and D.roams(D.last_depth), "a Fighter roams from Depth %d" % D.roam_from_depth)
+	for theme in DungeonRun.THEMES:
+		var lvl := theme.level_of_floor(theme.floor_count())
+		for depth in [D.roam_from_depth - 1, D.roam_from_depth, D.last_depth]:
+			var map := DungeonGenerator.generate(theme, lvl, 23, 1, 30 + depth, 0, depth)
+			var roam := _roamers_in(map)
+			if not D.roams(depth):
+				_check(roam.is_empty(), "%s Depth %d: no roaming Fighter" % [theme.id, depth])
+				continue
+			_check(roam.size() == 1, "%s Depth %d: one roaming Fighter" % [theme.id, depth])
+			if roam.size() != 1:
+				continue
+			var r: Dictionary = roam[0]
+			var at := map.main_path.find(r.room)
+			_check(at > 0 and at < map.main_path.size() - 1 and r.rank == &"fighter" and r.has("fighter") and r.level == 30 + depth,
+				"%s Depth %d: it starts on the main path between the start and the boss room, at the monsters' level" % [theme.id, depth])
+			_check(_spawn_signature(map) == _spawn_signature(DungeonGenerator.generate(theme, lvl, 23, 1, 30 + depth, 0, depth)), "the roaming Fighter is deterministic")
+	var theme: DungeonTheme = DungeonRun.THEMES[1]
+	var lvl := theme.level_of_floor(theme.floor_count())
+	var runner := _runner_for(theme, lvl, 23, D.roam_from_depth)
+	var map := runner.map
+	_check(runner.roamer >= 0 and runner.sim.fighters[runner.roamer].dormant, "the roamer waits as a sleeper on the floor")
+	var guards := 0
+	for room in runner.rooms:
+		guards += room.monsters.has(runner.roamer) as int
+	_check(guards == 0, "it is no room's monster, so no room waits for its death")
+	runner.sim.fighters[0].pos = Vector2i(-10000000, -10000000)
+	var start := runner.roam_at
+	var moved := false
+	for k in 600:
+		runner.step()
+		moved = moved or runner.roam_at != start
+	_check(moved and not runner.roam_hunting, "it walks while nobody is near")
+	var off_floor := 0
+	for k in 600:
+		runner.step()
+		var tile := Vector2i((runner.roam_at - map.origin_px()) / map.tile_size)
+		if not map.is_floor(tile):
+			off_floor += 1
+	_check(off_floor == 0, "it keeps to the floor, corridors included")
+	var saved := runner.save()
+	var other := _runner_for(theme, lvl, 23, D.roam_from_depth)
+	other.load(saved)
+	_check(other.roam_at == runner.roam_at and other.roam_leg == runner.roam_leg and other.checksum() == runner.checksum(), "its walk is saved and loaded")
+	runner.sim.fighters[0].pos = runner.roam_at * U + Vector2i(D.roam_sight_px / 2 * U, 0)
+	runner.step()
+	_check(runner.roam_hunting and not runner.sim.fighters[runner.roamer].dormant, "it hunts a player within its sight")
+	_check(runner.events.any(func(e): return e.type == &"roamer_spotted"), "and says so")
+	var held := runner.roam_at
+	for k in 30:
+		runner.step()
+	_check(runner.roam_at == held, "a hunting roamer is no longer walked by the runner")

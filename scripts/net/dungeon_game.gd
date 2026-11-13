@@ -241,7 +241,7 @@ func unpack(text: String, seat_stats: Dictionary) -> bool:
 		var recipe: Dictionary = runner._spawn_of.get(i, runner._made.get(i, {}))
 		if recipe.is_empty():
 			return false
-		sim.add_fighter(DungeonRunner.monster_stats(run.theme, recipe), Vector2i.ZERO, 0)
+		sim.add_fighter(DungeonRunner.monster_stats(run.theme, recipe, runner.curses), Vector2i.ZERO, 0)
 	if sim.fighters.size() != total:
 		return false
 	sim.tick = saved.tick

@@ -55,3 +55,31 @@ static func label(depth: int) -> String:
 static func clock_text(ticks: int) -> String:
 	var seconds := (maxi(ticks, 0) + CombatSim.TICKS_PER_SECOND - 1) / CombatSim.TICKS_PER_SECOND
 	return "%d:%02d" % [seconds / 60, seconds % 60]
+
+
+## The curses of a run of `depth` with `seed_value` as short lines, one per curse ("Fury: Monsters hit 125% as hard").
+static func curse_lines(depth: int, seed_value: int) -> Array[String]:
+	var out: Array[String] = []
+	for id in CONFIG.curses(depth, seed_value):
+		out.append("%s: %s" % [CONFIG.curse_name(id), CONFIG.curse_line(id)])
+	return out
+
+
+## A curse's picture as a card cell ({texture or glyph, text}), from its icon spec in the config: a status glyph, a
+## monster rank, a potion or a HUD glyph (the hourglass).
+static func curse_cell(id: StringName, style: ArtStyle) -> Dictionary:
+	var spec := CONFIG.curse_icon(id).split(":", true, 1)
+	var kind := spec[0]
+	var key := spec[1] if spec.size() > 1 else ""
+	var cell := {"text": CONFIG.curse_name(id)}
+	match kind:
+		"status":
+			cell["texture"] = SkillIcons.status_colored(style, StringName(key))
+		"rank":
+			cell["texture"] = ItemIcons.rank_texture(StringName(key))
+		"potion":
+			cell["texture"] = ItemIcons.potion_texture(PickupState.Kind.HEALTH_POTION)
+		_:
+			cell["glyph"] = StringName(key)
+			cell["tint"] = style.health
+	return cell

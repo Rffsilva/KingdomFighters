@@ -445,7 +445,8 @@ static func _populate(map: DungeonMap, theme: DungeonTheme, lvl: DungeonLevel, l
 ## one Grunt in `champion_every` of it is a Champion; every `fighter_every`th Depth the boss room also holds a Race
 ## Fighter. Streams of their own, so the layout and the rest of the spawns are what they were.
 static func _deepen(map: DungeonMap, theme: DungeonTheme) -> void:
-	if DEEP.elite_packs(map.depth):
+	var twin := DEEP.curses(map.depth, map.seed_value).has(&"twin_elites")
+	if DEEP.elite_packs(map.depth) or twin:
 		var packs := {}
 		for k in map.spawns.size():
 			var s: Dictionary = map.spawns[k]
@@ -456,7 +457,33 @@ static func _deepen(map: DungeonMap, theme: DungeonTheme) -> void:
 		var rooms: Array = packs.keys()
 		rooms.sort()
 		for room in rooms:
-			_elite_pack(map, theme, room, packs[room])
+			_elite_pack(map, theme, room, packs[room], twin)
+	if DEEP.roams(map.depth) and map.main_path.size() >= 4:
+		# One Race Fighter walks the main path between the start room and the boss room (a stream of its own).
+		var rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 8000009)
+		var middle := map.main_path.size() - 2
+		var first := rng.range_int(0, middle - 1)
+		# The first of those rooms (from the drawn one on) that has a free tile; else the drawn room's middle.
+		var home := -1
+		var spot := Vector2i.ZERO
+		for k in middle:
+			var room: int = map.main_path[1 + (first + k) % middle]
+			var taken: Array[Vector2i] = []
+			for s in map.spawns:
+				if s.room == room:
+					taken.append(s.tile)
+			for f in map.features:
+				if f.room == room:
+					taken.append(f.tile)
+			var found := _scatter(map, room, 1, taken, DungeonRng.new(map.seed_value * 64 + map.attempt + 8000009 + k))
+			if not found.is_empty():
+				home = room
+				spot = found[0]
+				break
+		if home < 0:
+			home = map.main_path[1 + first]
+			spot = map.rooms[home].rect.get_center()
+		_spawn(map, theme, home, spot, &"fighter", &"roam")
 	if DEEP.fighter_depth(map.depth) and map.boss_room >= 0:
 		var taken: Array[Vector2i] = []
 		for s in map.spawns:
@@ -472,11 +499,24 @@ static func _deepen(map: DungeonMap, theme: DungeonTheme) -> void:
 
 ## One pack of a Deep run: an Elite when it has none (a Grunt, else a Champion, chosen from the seed), then one
 ## Grunt in `champion_every` a Champion.
-static func _elite_pack(map: DungeonMap, theme: DungeonTheme, room: int, pack: Array) -> void:
+## With the Twin Elites curse (`twin`) a pack holds a second Elite, and Champions come only from Depth `elite_from_depth`.
+static func _elite_pack(map: DungeonMap, theme: DungeonTheme, room: int, pack: Array, twin := false) -> void:
 	var has_elite := false
 	for k in pack:
 		if map.spawns[k].rank == &"elite":
 			has_elite = true
+	if twin:
+		var rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 5500013 + room)
+		var elites := pack.filter(func(k): return map.spawns[k].rank == &"elite").size()
+		while elites < 2:
+			var pool: Array = pack.filter(func(k): return map.spawns[k].rank == &"grunt" and not map.spawns[k].has("drop"))
+			if pool.is_empty():
+				pool = pack.filter(func(k): return map.spawns[k].rank == &"champion" and not map.spawns[k].has("drop"))
+			if pool.is_empty():
+				break
+			_rerank(map, theme, rng.pick(pool), &"elite")
+			elites += 1
+		has_elite = elites > 0
 	if not has_elite:
 		var rng := DungeonRng.new(map.seed_value * 64 + map.attempt + 5000011 + room)
 		var pool: Array = pack.filter(func(k): return map.spawns[k].rank == &"grunt" and not map.spawns[k].has("drop"))
@@ -489,7 +529,7 @@ static func _elite_pack(map: DungeonMap, theme: DungeonTheme, room: int, pack: A
 	for k in pack:
 		if map.spawns[k].rank == &"grunt":
 			grunts += 1
-			if DEEP.champion_every > 0 and grunts % DEEP.champion_every == 0:
+			if DEEP.elite_packs(map.depth) and DEEP.champion_every > 0 and grunts % DEEP.champion_every == 0:
 				_rerank(map, theme, k, &"champion")
 
 

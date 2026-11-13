@@ -48,6 +48,7 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	jewel_rolls += config.fighter_jewel_rolls * fighters
 	# The Deep (docs/design/the-deep.md): some Depths roll extra jewels.
 	jewel_rolls += DEEP.jewel_rolls(deep_depth)
+	jewel_rolls += DEEP.curse_jewel_rolls * DEEP.curse_count(deep_depth)
 	var jewels := ChestConfig.as_weights(config.jewel_row(level))
 	for i in jewel_rolls:
 		loot.jewels[rng.pick_weighted(jewels)] += 1
@@ -55,6 +56,8 @@ static func roll(config: ChestConfig, pool: GearPool, level: int, monster_level:
 	if deep_first_clear and deep_depth > 0:
 		loot.jewels[DEEP.first_clear_jewel] += DEEP.first_clear_jewels
 	loot.gold = config.gold_for(monster_level, level, difficulty)
+	if deep_depth > 0:
+		loot.gold = loot.gold * DEEP.gold_percent(deep_depth) / 100
 	loot.cart = CASTLE.cart_for(monster_level, level)
 	if boss_room_cleared and boss_id != &"":
 		_roll_unique(loot, config, boss_id, unique_misses, dungeon_seed, slot, stats, false, DEEP.unique_percent(deep_depth))
