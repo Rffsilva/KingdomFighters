@@ -706,3 +706,23 @@ func chop_axe(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -
 	bar(c, end, size * 0.09, st.wood_light, al)
 	var base := end - f * size * 0.18
 	thick(PackedVector2Array([base - o * size * 0.04, end - o * size * 0.04 + f * size * 0.06, end + o * size * 0.42 + f * size * 0.1, base + o * size * 0.42 - f * size * 0.14]), side_vec(size * 0.07), st.stone_light.lerp(colors[0], 0.3), al, INK)
+
+
+## A fighter's body as a solid (a torso bar, two legs, a head ball) with its feet toward `-dir`, `size` px long: the
+## prey lifted, thrown or swung. Drawn over `c` (the head end); give it a `drop_shadow` on the floor under it.
+const BODY_TORSO_W := 0.5
+const BODY_LEG_W := 0.24
+const BODY_HEAD_R := 0.3
+func prey_body(c: Vector2, dir: Vector2, size: float, colors: Array, al: float) -> void:
+	if al <= 0.01:
+		return
+	var st := style()
+	var d := dir.normalized()
+	var o := d.orthogonal()
+	var skin := st.bone.lerp(colors[1], 0.2)
+	var cloth := st.stone_light.lerp(colors[0], 0.5)
+	var hip := c - d * size * 0.9
+	bar(hip, c - d * size * 0.1, size * BODY_TORSO_W, cloth, al)
+	bar(hip, hip - d * size * 0.8 + o * size * 0.22, size * BODY_LEG_W, skin, al)
+	bar(hip, hip - d * size * 0.8 - o * size * 0.22, size * BODY_LEG_W, skin, al)
+	solid_ball(c + d * size * 0.22, size * BODY_HEAD_R, skin, al)
