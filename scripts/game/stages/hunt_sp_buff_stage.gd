@@ -9,7 +9,7 @@ const LOOK := &"hunt_sp_buff"
 const AFTER_TICKS := 45
 const RING_RADIUS := 72.0
 const EYE_WIDTH := 60.0
-const BIRD_SPAN := 70.0
+const BIRD_SPAN := 110.0
 const AURA_H := 120.0
 const AURA_W := 40.0
 const EYE_LIFT := 40.0
@@ -59,7 +59,7 @@ func draw_over(run: Dictionary, f: FighterState, feet: Vector2, al: float) -> vo
 		&"eye":
 			reticle(feet, EYE_WIDTH * 1.2, 6.0, colors, al * fade)
 			var dx := 1.0 if sim_dir(int(run.facing)).x >= 0.0 else -1.0
-			bird_solid(feet + Vector2(-dx * 30.0, -head_top(f) - 4.0), BIRD_SPAN, dx, Color(colors[0], 1.0), Color(colors[1], 1.0), al * fade, sin(u * 12.0))
+			bird_solid(feet + Vector2(-dx * 30.0, -head_top(f) - 4.0), BIRD_SPAN, dx, Color(colors[0], 1.0), Color(colors[1], 1.0), al * fade, 0.0, &"eagle")
 		&"ghost":
 			for s in [-1.0, 1.0]:
 				var at := feet + Vector2(GHOST_GAP * s * (0.6 + 0.8 * u), 0)
