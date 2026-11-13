@@ -7,9 +7,11 @@ extends RefCounted
 ## ArtStyle. View-side only: it reads the RealmState and the RealmConfig and changes nothing.
 
 ## Map units around a territory's picture, and around the land's patch.
-const SPOT_RADIUS := 30.0
-const PATCH_RADIUS := 78.0
-const HOME_RADIUS := 26.0
+const SPOT_RADIUS := 36.0
+const PATCH_RADIUS := 84.0
+## The part of the 1600 x 900 map that holds the lands and the home castle: the view fits this.
+const VIEW := Rect2(100, 0, 1400, 850)
+const HOME_RADIUS := 32.0
 const KIND_NAMES := {"farmland": "Farmland", "forest": "Forest", "hills": "Hills", "market_town": "Market town",
 	"shrine": "Shrine", "capital": "Capital"}
 
@@ -27,12 +29,11 @@ func _init(art: ArtStyle, cfg: RealmConfig) -> void:
 	config = cfg
 
 
-## Fits the 1600 x 900 map in `rect`, centred.
+## Fits the map's view in `rect`, centred.
 func fit(rect: Rect2) -> void:
 	area = rect
-	var size := Vector2(config.map_size)
-	scale = minf(rect.size.x / size.x, rect.size.y / size.y)
-	_origin = rect.position + (rect.size - size * scale) / 2.0
+	scale = minf(rect.size.x / VIEW.size.x, rect.size.y / VIEW.size.y)
+	_origin = rect.position + (rect.size - VIEW.size * scale) / 2.0 - VIEW.position * scale
 	_patches.clear()
 
 
@@ -150,8 +151,8 @@ func _draw_home(c: CanvasItem) -> void:
 	c.draw_circle(p, HOME_RADIUS * u * 1.15, Color(style.ink, 0.35))
 	c.draw_circle(p, HOME_RADIUS * u, style.keep_stone)
 	c.draw_arc(p, HOME_RADIUS * u, 0.0, TAU, 28, style.grace, 2.0)
-	draw_castle(c, p, u * 0.95, style.keep_light, style.keep_dark, style.ink)
-	draw_banner(c, p + Vector2(0, -16.0 * u), u * 1.1)
+	draw_castle(c, p + Vector2(0, 3.0 * u), u * 1.25, style.keep_light, style.keep_dark, style.ink)
+	draw_banner(c, p + Vector2(0, -22.0 * u), u * 1.5)
 
 
 func _draw_spot(c: CanvasItem, id: int, realm: RealmState, keep_level: int, glow: float) -> void:
@@ -160,18 +161,19 @@ func _draw_spot(c: CanvasItem, id: int, realm: RealmState, keep_level: int, glow
 	var held := realm.is_held(id)
 	var why := realm.can_attack(id, keep_level, config)
 	if why == "":
-		c.draw_circle(p, SPOT_RADIUS * u * (1.55 + 0.18 * glow), Color(style.grace_pale, 0.10 + 0.12 * glow))
-		c.draw_circle(p, SPOT_RADIUS * u * 1.3, Color(style.grace_pale, 0.22))
+		c.draw_circle(p, SPOT_RADIUS * u * (1.55 + 0.18 * glow), Color(style.grace_pale, 0.16 + 0.16 * glow))
+		c.draw_circle(p, SPOT_RADIUS * u * 1.3, Color(style.grace_pale, 0.3))
+		c.draw_arc(p, SPOT_RADIUS * u * 1.3, 0.0, TAU, 32, Color(style.grace_pale, 0.7), 2.0)
 	c.draw_circle(p + Vector2(0, 2.0 * u), SPOT_RADIUS * u, Color(style.ink, 0.35))
 	c.draw_circle(p, SPOT_RADIUS * u, style.realm_parchment.lightened(0.1) if not held else style.realm_parchment.lightened(0.22))
 	c.draw_arc(p, SPOT_RADIUS * u, 0.0, TAU, 28, style.banner if held else style.realm_line, 2.5 if held else 1.5)
-	draw_kind(c, config.kind_of(id), p, u * 0.95, config.land_of(id))
+	draw_kind(c, config.kind_of(id), p, u * 1.4, config.land_of(id))
 	if held:
-		draw_banner(c, p + Vector2(SPOT_RADIUS * 0.62, -SPOT_RADIUS * 0.75) * u, u * 1.05)
+		draw_banner(c, p + Vector2(SPOT_RADIUS * 0.7, -SPOT_RADIUS * 0.95) * u, u * 1.5)
 		if int(realm.chest_gold.get(id, 0)) > 0:
-			draw_coins(c, p + Vector2(-SPOT_RADIUS * 0.7, SPOT_RADIUS * 0.6) * u, u * 1.0, 3)
+			draw_coins(c, p + Vector2(-SPOT_RADIUS * 0.85, SPOT_RADIUS * 0.75) * u, u * 1.5, 3)
 	if realm.attacking == id:
-		draw_swords(c, p + Vector2(SPOT_RADIUS * 0.55, SPOT_RADIUS * 0.55) * u, u * 1.2)
+		draw_swords(c, p + Vector2(SPOT_RADIUS * 0.7, SPOT_RADIUS * 0.7) * u, u * 1.6)
 
 
 func _draw_cursor(c: CanvasItem, id: int) -> void:
