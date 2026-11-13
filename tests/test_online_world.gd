@@ -144,6 +144,7 @@ func _init() -> void:
 		test_a_duelist_who_leaves_loses,
 		test_replicas_are_not_pushed,
 		test_a_skip_ahead_is_eased,
+		test_every_message_to_a_guest_has_a_letter_of_its_own,
 	]
 	for t in tests:
 		_current = t.get_method()
