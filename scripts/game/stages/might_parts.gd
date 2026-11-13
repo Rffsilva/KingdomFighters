@@ -474,7 +474,7 @@ func bull_head(c: Vector2, size: float, dir: Vector2, fill: Color, al: float, ho
 		o = -o
 	var snout := c + f * r * 1.05 + Vector2(0, r * 0.2)
 	for sgn in [-1.0]:
-		horn(c + o * sgn * r * 0.7 - f * r * 0.1, o * sgn + Vector2(0, -0.3), f, size * 0.62, r * 0.7, horn_fill, al, 0.18)
+		horn(c + o * sgn * r * 0.7 - f * r * 0.1, o * sgn + Vector2(0, -0.3), f, size * 0.5, r * 1.0, horn_fill, al, 0.1)
 	solid_ball(c, r, fill, al)
 	for sgn in [-1.0, 1.0]:
 		solid_blade(c + o * sgn * r * 0.75 - f * r * 0.3, c + o * sgn * r * 1.25 - f * r * 0.5, r * 0.5, fill.darkened(0.15), al)
@@ -485,7 +485,7 @@ func bull_head(c: Vector2, size: float, dir: Vector2, fill: Color, al: float, ho
 		v.draw_circle(eye, r * 0.12, Color(st.ink, al))
 		v.draw_circle(eye, r * 0.05, Color(st.bone, al))
 	for sgn in [1.0]:
-		horn(c + o * sgn * r * 0.7 - f * r * 0.1, o * sgn + Vector2(0, -0.3), f, size * 0.62, r * 0.7, horn_fill, al, 0.18)
+		horn(c + o * sgn * r * 0.7 - f * r * 0.1, o * sgn + Vector2(0, -0.3), f, size * 0.5, r * 1.0, horn_fill, al, 0.1)
 
 
 # --- Specials (a motif a few times a second: quick, one bold shape, never a show) ---
@@ -521,6 +521,25 @@ func sp_radius(run: Dictionary, share := 1.0) -> float:
 ## Where a Special lands in front of the caster (its prey, else `ahead_px` along the facing).
 func sp_spot(run: Dictionary, ahead_px: float) -> Vector2:
 	return prey_feet(run, ahead_px)
+
+
+## A sun as a solid: a ball with `rays` blade rays in a ring parallel to the floor (an ellipse of rays), the far
+## rays drawn before the ball and the near ones over it; `spin` turns the ring.
+const SUN_RAY_FROM := 1.15
+const SUN_RAY_TO := 1.9
+const SUN_RAY_W := 0.5
+func sun(c: Vector2, r: float, rays: int, fill: Color, ray_fill: Color, al: float, spin: float) -> void:
+	if al <= 0.01:
+		return
+	for pass_near in [false, true]:
+		if pass_near:
+			solid_ball(c, r, fill, al)
+		for k in rays:
+			var ang := spin + TAU * k / rays
+			if (sin(ang) >= 0.0) != pass_near:
+				continue
+			var d := Vector2(cos(ang), sin(ang) * ArenaView.Y_SCALE)
+			solid_blade(c + d * r * SUN_RAY_FROM, c + d * r * SUN_RAY_TO, r * SUN_RAY_W, ray_fill, al)
 
 
 ## A thumb pointing down (a fist with the thumb stuck out and hanging), `size` px, for the crowd's verdict.
