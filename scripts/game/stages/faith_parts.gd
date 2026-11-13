@@ -180,7 +180,7 @@ func flight_ground(f: Dictionary, u: float) -> Vector2:
 
 ## A column's flare and body opacity (a pillar of light is see-through).
 const COLUMN_FLARE := 0.3
-const COLUMN_BODY := 0.55
+const COLUMN_BODY := 0.8
 
 ## Column: where the wall narrows (share of the width, share of the height), the core's share of the radius and its
 ## flare, its opacity.
