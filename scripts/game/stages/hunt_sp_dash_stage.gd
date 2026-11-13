@@ -71,7 +71,7 @@ func draw_under(run: Dictionary, _f: FighterState, _feet: Vector2, al: float) ->
 				var at := to_screen(path[n])
 				if u > 0.0:
 					v.draw_colored_polygon(floor_disc(at, 6.0, 4), Color(colors[0], 0.8 * u * al))
-		&"clock":
+		&"clock", &"moment":
 			floor_arc(to, 40.0, 0.0, TAU, Color(colors[0], 0.7 * al), 3.0)
 			var hand := _t(run) * 0.05
 			band_line(to, ground(to, Vector2.from_angle(hand) * 34.0), Color(colors[1], al), 3.0)
